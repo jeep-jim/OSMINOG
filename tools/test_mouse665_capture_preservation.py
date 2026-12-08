@@ -81,7 +81,52 @@ def fixture(directory):
                 row['screen'] = file_row(directory, prefix + '-screen.png', 'first production globalCapture.acquire(display) frame')
                 row['pixels'] = {'tolerance': 2, 'minimumInk': 16, 'rows': [{**w, 'ink': 64, 'missing': 0, 'eligible': True} for w in before['witnesses']], 'matched': True}
             proof['rows'].append(row)
+    proof['nativeMenus'] = native_menu_fixture(directory, notebook)
     return proof, notebook
+
+
+def native_menu_fixture(directory, notebook):
+    menus = reader.load('mouse665-native-menu-capture-evidence.py')
+    proof = {**notebook, 'schema': 'mouse65-native-menu-capture/v1', 'passed': True, 'actualInstalled': True,
+             'fixtureOnly': True, 'physicalUserDeviceVerified': False, 'platform': 'darwin', 'arch': 'arm64', 'version': '6.0.65', 'rows': []}
+    for trigger in ('button', 'shortcut'):
+        state = {'installed': True, 'owned': True, 'menuCount': 1, 'screenAlreadyAllowed': True,
+                 'lastTrigger': 1, 'pending': True, 'pendingSerial': 7, 'delivered': 7, 'deliveredAt': 1001}
+        row = {'scene': 'layout-native', 'trigger': trigger, 'startedAt': 1001, 'completedAt': 1010,
+               'menu': {'items': [{'id': 'mouse-context-layout-' + name} for name in ('1', '2-x', '2-y', '3', '4', '6', '8', '9', '12', 'custom')],
+                        'shownAt': 1000, 'closedAt': 1004}, 'menuState': state.copy(),
+               'acquisition': {'before': state.copy(), 'after': state.copy(), 'startedAt': 1002, 'completedAt': 1003,
+                               'display': {'bounds': {'x': 0, 'y': 0, 'width': 64, 'height': 64}}},
+               'completedNative': {'completed': 7, 'lastCaptured': True},
+               'layoutTarget': {'rect': {'x': 12, 'y': 60, 'width': 8, 'height': 8}, 'content': {'x': 0, 'y': 0, 'width': 64, 'height': 64}, 'zoom': 1, 'point': {'x': 16, 'y': 64}},
+               'input': {'source': 'CGEvent', 'trigger': trigger, 'pid': 77, 'posted': True, 'pointer': {'postAccess': True, 'warpResult': 0},
+                         'requests': {'before': 4, 'after': 5}, 'captures': {'before': 5, 'after': 6}},
+               'roomBefore': {'ids': ['owned-a']}, 'roomAfter': {'ids': ['owned-a']},
+               'liveBefore': [{'id': 'owned-a', 'webContentsId': 17}], 'liveAfter': [{'id': 'owned-a', 'webContentsId': 17}],
+               'cancel': {'source': 'CGEvent', 'key': 'ESC', 'pid': 77, 'posted': True}}
+        images = {}
+        prefix = 'capture65-native-menu-' + trigger
+        for key, suffix in [('closed', 'closed'), ('referenceFirst', 'menu-first'), ('referenceSecond', 'menu-second'), ('screen', 'screen'), ('frozen', 'frozen')]:
+            origin = 'production capture editor original bitmap' if key == 'frozen' else 'first production globalCapture.acquire(display) frame' if key == 'screen' else 'original OS reference; production globalCapture.acquire'
+            raw = image_bytes((30, 60, 90, 255) if key == 'closed' else (90, 120, 150, 255))
+            row[key] = file_row(directory, prefix + '-' + suffix + '.png', origin, raw)
+            images[key] = reader.pixels.decode_png(raw)
+        row['pixels'] = menus.menu_pixels(images['closed'], images['referenceFirst'], images['referenceSecond'], images['screen'], {'x': 0, 'y': 0, 'width': 64, 'height': 48})
+        proof['rows'].append(row)
+    (directory / 'native-menu-capture65.json').write_text(json.dumps(proof))
+    return proof
+
+
+def root_footer_target(row, root='documentElement'):
+    target = row['input']['target']
+    tag = 'HTML' if root == 'documentElement' else 'BODY'
+    target.update(direct=False, backdrop=False, hit=tag, rootRetarget={
+        'root': root, 'id': '', 'tag': tag,
+        'button': {'id': 'screenshot-button', 'tag': 'BUTTON', 'hidden': False, 'disabled': False, 'display': 'block', 'visibility': 'visible'},
+        'viewport': copy.deepcopy(row['before']['viewport']), 'dialogCount': 1,
+        'dialogs': [{'id': 'desktop-tray', 'tag': 'DIALOG', 'open': True, 'modal': True, 'hidden': False,
+                     'display': 'block', 'visibility': 'visible', 'rect': copy.deepcopy(row['before']['panel']['rect'])}]})
+    return target
 
 
 class NativeRefusals(unittest.TestCase):
@@ -99,6 +144,52 @@ class NativeRefusals(unittest.TestCase):
 
     def test_complete_native_matrix_and_actual_pngs(self):
         self.assertEqual(self.check()['caseCount'], 14)
+
+    def test_exact_nora_root_hits_keep_the_full_native_matrix_and_png_checks(self):
+        row = next(row for row in self.proof['rows'] if row['scene'] == 'nora' and row['trigger'] == 'button')
+        for root in ('documentElement', 'body'):
+            root_footer_target(row, root)
+            self.assertEqual(self.check()['caseCount'], 14)
+        row['input']['posted'] = False
+        with self.assertRaisesRegex(ValueError, 'real OS input'):
+            self.check()
+        row['input']['posted'] = True
+        row['input']['events'][0]['trusted'] = False
+        with self.assertRaisesRegex(ValueError, 'trusted initiating footer press'):
+            self.check()
+        row['input']['events'][0]['trusted'] = True
+        row['frozen'] = file_row(self.directory, row['frozen']['name'], row['frozen']['source'], image_bytes(changed=(2, 2)))
+        with self.assertRaisesRegex(ValueError, 'pixels'):
+            self.check()
+
+    def test_root_footer_refuses_boolean_foreign_extra_overlap_and_incomplete_witnesses(self):
+        row = next(row for row in self.proof['rows'] if row['scene'] == 'nora' and row['trigger'] == 'button')
+        original = copy.deepcopy(root_footer_target(row))
+        edits = [lambda t: t.update(rootRetarget=True), lambda t: t['rootRetarget'].update(root='foreign'),
+                 lambda t: t['rootRetarget'].update(tag='BODY'), lambda t: t.update(hit='foreign-control'),
+                 lambda t: t['rootRetarget']['button'].update(id='foreign-button'), lambda t: t['rootRetarget']['button'].update(hidden=True),
+                 lambda t: t['rootRetarget']['button'].update(disabled=True), lambda t: t['rootRetarget']['button'].update(display='none'),
+                 lambda t: t['rootRetarget']['button'].update(visibility='hidden'), lambda t: t['rootRetarget']['dialogs'][0].update(id='settings-dialog'),
+                 lambda t: t['rootRetarget']['dialogs'][0].update(open=False), lambda t: t['rootRetarget']['dialogs'][0].update(modal=False),
+                 lambda t: t['rootRetarget']['dialogs'][0].update(modal=1), lambda t: t['rootRetarget']['dialogs'][0].update(hidden=True),
+                 lambda t: t['rootRetarget']['dialogs'][0].update(visibility='hidden'), lambda t: t['rootRetarget']['dialogs'][0].update(display='none'),
+                 lambda t: t['rootRetarget'].update(dialogs=[*t['rootRetarget']['dialogs'], {**t['rootRetarget']['dialogs'][0], 'id': 'second-modal'}], dialogCount=2),
+                 lambda t: t['rootRetarget'].update(dialogs=[*t['rootRetarget']['dialogs'], {**t['rootRetarget']['dialogs'][0], 'id': 'covering-dialog', 'modal': False, 'rect': t['rect']}], dialogCount=2),
+                 lambda t: t['rootRetarget']['dialogs'][0]['rect'].update(height=56), lambda t: t['rootRetarget']['dialogs'][0]['rect'].update(width=True),
+                 lambda t: t['rootRetarget'].update(dialogCount=True), lambda t: t['rootRetarget'].update(dialogCount=2),
+                 lambda t: t['rootRetarget']['viewport'].update(width=True), lambda t: t['rootRetarget']['viewport'].update(width=100),
+                 lambda t: t['rect'].update(width=0), lambda t: t.update(x=True), lambda t: t.update(x=53), lambda t: t.update(direct='true')]
+        for index, edit in enumerate(edits):
+            with self.subTest(refusal=index):
+                row['input']['target'] = copy.deepcopy(original)
+                edit(row['input']['target'])
+                with self.assertRaisesRegex(ValueError, 'actual uncovered footer hit'):
+                    self.check()
+        row['input']['target'] = copy.deepcopy(original)
+        foreign = self.proof['rows'][0]
+        foreign['input']['target'] = copy.deepcopy(original)
+        with self.assertRaisesRegex(ValueError, 'actual uncovered footer hit'):
+            self.check()
 
     def test_refuses_missing_scenes_fake_input_bindings_and_cancel_losses(self):
         edits = [lambda p: p['rows'].pop(), lambda p: p.update(pid=78), lambda p: p.update(actualInstalled=False),
@@ -130,6 +221,28 @@ class NativeRefusals(unittest.TestCase):
 
     def test_refuses_tampered_png_and_decoded_identity(self):
         self.proof['rows'][0]['shell']['pixelsSha256'] = 'f' * 64
+        with self.assertRaisesRegex(ValueError, 'pixels'):
+            self.check()
+
+    def test_refuses_native_menu_dequeue_timing_ownership_or_missing_case(self):
+        original = copy.deepcopy(self.proof['nativeMenus'])
+        for edit in (lambda p: p['rows'].pop(), lambda p: p['rows'][0]['menu'].update(closedAt=1002),
+                     lambda p: p['rows'][0]['acquisition']['before'].update(deliveredAt=1004),
+                     lambda p: p['rows'][0]['acquisition']['after'].update(menuCount=0),
+                     lambda p: p['rows'][0]['acquisition']['before'].update(owned=False),
+                     lambda p: p['rows'][0]['acquisition']['before'].update(delivered=9)):
+            changed = copy.deepcopy(original)
+            edit(changed)
+            self.proof['nativeMenus'] = changed
+            (self.directory / 'native-menu-capture65.json').write_text(json.dumps(changed))
+            with self.assertRaises(ValueError):
+                self.check()
+
+    def test_refuses_menu_removed_from_real_screen_even_when_editor_matches(self):
+        row = self.proof['nativeMenus']['rows'][0]
+        for key in ('screen', 'frozen'):
+            row[key] = file_row(self.directory, row[key]['name'], row[key]['source'], image_bytes())
+        (self.directory / 'native-menu-capture65.json').write_text(json.dumps(self.proof['nativeMenus']))
         with self.assertRaisesRegex(ValueError, 'pixels'):
             self.check()
 

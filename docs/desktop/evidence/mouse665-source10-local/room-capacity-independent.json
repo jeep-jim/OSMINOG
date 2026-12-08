@@ -1,0 +1,203 @@
+{
+  "schema": 1,
+  "kind": "independent subset review of exact Source10 renderer archive",
+  "source": {
+    "sha": "0c753d7e9733641aabef85fc6e19a45bbb0ccee5",
+    "runId": "47991225353",
+    "attempt": "1"
+  },
+  "archiveSha256": "3c06b8eb8704234ef5dde9421bdb2a22b127c91ab0285b55ddb378054a6e7693",
+  "fixtureOnly": true,
+  "actualNative": false,
+  "reportedDriverCases": 20,
+  "verifiedPlacementTransitions": [
+    {
+      "index": 1,
+      "placed": true,
+      "pane": "p1",
+      "placedCount": 1,
+      "outsideCount": 8
+    },
+    {
+      "index": 2,
+      "placed": true,
+      "pane": "p2",
+      "placedCount": 2,
+      "outsideCount": 8
+    },
+    {
+      "index": 3,
+      "placed": true,
+      "pane": "p3",
+      "placedCount": 3,
+      "outsideCount": 8
+    },
+    {
+      "index": 4,
+      "placed": true,
+      "pane": "p4",
+      "placedCount": 4,
+      "outsideCount": 8
+    },
+    {
+      "index": 5,
+      "placed": true,
+      "pane": "p5",
+      "placedCount": 5,
+      "outsideCount": 8
+    },
+    {
+      "index": 6,
+      "placed": true,
+      "pane": "p6",
+      "placedCount": 6,
+      "outsideCount": 8
+    },
+    {
+      "index": 7,
+      "placed": true,
+      "pane": "p7",
+      "placedCount": 7,
+      "outsideCount": 8
+    },
+    {
+      "index": 8,
+      "placed": true,
+      "pane": "p8",
+      "placedCount": 8,
+      "outsideCount": 8
+    },
+    {
+      "index": 9,
+      "placed": true,
+      "pane": "p9",
+      "placedCount": 9,
+      "outsideCount": 8
+    },
+    {
+      "index": 10,
+      "placed": true,
+      "pane": "p10",
+      "placedCount": 10,
+      "outsideCount": 8
+    },
+    {
+      "index": 11,
+      "placed": true,
+      "pane": "p11",
+      "placedCount": 11,
+      "outsideCount": 8
+    },
+    {
+      "index": 12,
+      "placed": true,
+      "pane": "p12",
+      "placedCount": 12,
+      "outsideCount": 8
+    },
+    {
+      "index": 13,
+      "placed": false,
+      "pane": null,
+      "placedCount": 12,
+      "outsideCount": 9
+    },
+    {
+      "index": 14,
+      "placed": true,
+      "pane": "p12",
+      "placedCount": 12,
+      "outsideCount": 9
+    },
+    {
+      "index": 15,
+      "placed": false,
+      "pane": null,
+      "placedCount": 2,
+      "outsideCount": 9
+    },
+    {
+      "index": 16,
+      "placed": true,
+      "pane": "p3",
+      "placedCount": 3,
+      "outsideCount": 9
+    }
+  ],
+  "sourceHashes": {
+    "placed": true,
+    "pane": "p3"
+  },
+  "summary": {
+    "name": "summary.json",
+    "size": 246973,
+    "sha256": "7082373b38f28ac6ad4b8f73bb8e7f4d41c2cd2d4ab0c2a34f6af7f44d6a5ef1"
+  },
+  "pngMembers": [
+    {
+      "name": "room-capacity-thirteen.png",
+      "size": 78561,
+      "sha256": "c4faa963a0eccdeada2766769ff4cd14542a076d43e5eee3cd1e92f92812dc2d"
+    },
+    {
+      "name": "room-tabs-dark-grid.png",
+      "size": 109004,
+      "sha256": "63defb0495c205817a4830936de0088ca46f0751d4b8eddbe6b7127796ec8d58"
+    },
+    {
+      "name": "room-tabs-dark-list.png",
+      "size": 94922,
+      "sha256": "7a5ccbc2c4651fed565a34d1138e1569b998da88aab65b1c49659c2c73c3081e"
+    },
+    {
+      "name": "room-tabs-dark.png",
+      "size": 109004,
+      "sha256": "63defb0495c205817a4830936de0088ca46f0751d4b8eddbe6b7127796ec8d58"
+    },
+    {
+      "name": "room-tabs-empty.png",
+      "size": 55678,
+      "sha256": "517666aa5bee6f856a171043eef814b3264ee4f0727ca9a8b1685bcdf2416f81"
+    },
+    {
+      "name": "room-tabs-hundred-classic.png",
+      "size": 30682,
+      "sha256": "0600fc5dd4580307b8d9c026cb33d91feada0838eeafac0ec8651af873bd86ce"
+    },
+    {
+      "name": "room-tabs-light-grid.png",
+      "size": 104115,
+      "sha256": "691fb69fef5a45adc0653972da2f2af7afa843f638f4ff032b2cba4eaef4f119"
+    },
+    {
+      "name": "room-tabs-light-list.png",
+      "size": 89427,
+      "sha256": "9925249bba33a623191e2db85c8262eb2c3dfd1b339592d1c5331ae2f2738f99"
+    },
+    {
+      "name": "room-tabs-light.png",
+      "size": 104115,
+      "sha256": "691fb69fef5a45adc0653972da2f2af7afa843f638f4ff032b2cba4eaef4f119"
+    },
+    {
+      "name": "room-tabs-scroll-dark-bottom.png",
+      "size": 115274,
+      "sha256": "1e7dd44196b91d63da1272fa7e7fbcf9edf7d02f57d631ede87997ff7bffb70e"
+    },
+    {
+      "name": "room-tabs-scroll-dark-top.png",
+      "size": 113336,
+      "sha256": "f0e8fee4af10b1b2620dcc02657980d51807d269c4f8a89072f8543b89620e77"
+    },
+    {
+      "name": "room-tabs-scroll-light-bottom.png",
+      "size": 111965,
+      "sha256": "caeaf6c3bc34445b9aa7e022c21859467ab7c56ab684aaeecf4786e5a77bb47f"
+    },
+    {
+      "name": "room-tabs-scroll-light-top.png",
+      "size": 109945,
+      "sha256": "eaa679990dda6266312916de20467e89cbf79c370870aa3a6b8c03341ff330ff"
+    }
+  ]
+}

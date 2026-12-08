@@ -1,0 +1,78 @@
+{
+  "schema": "mouse665-freezer-atomic-review/v1",
+  "scope": "local manual review output finalization only",
+  "helper": {
+    "path": "tools/mouse665-freeze-macos-pin.py",
+    "size": 8264,
+    "sha256": "41b8099c6f0d49f30e3a69b63b79a97d66122cfaf9b2c9779a0b4ec01cafb80d"
+  },
+  "tests": {
+    "path": "tools/test_mouse665_freeze_pin.py",
+    "size": 7164,
+    "sha256": "457e865835a210217c99b1e1c87c7b298a69c241b30d3e1456a933e45680e342",
+    "command": [
+      "python3",
+      "-B",
+      "-m",
+      "unittest",
+      "tools.test_mouse665_freeze_pin",
+      "-v"
+    ],
+    "exitCode": 0,
+    "passed": 10,
+    "adapterOnly": true,
+    "actualSourceAcceptance": false
+  },
+  "preservedChecks": {
+    "baselineHelperSha256": "a3a2b03e2c0feff544b7bae944d24381a66a98fb93f04342880c4dbb7d91d44a",
+    "mainPrefixByteIdentical": true,
+    "mainPrefixSha256": "9f304fab9104808a0ce5f737a1dc5f6ce777c950de9f9a8041157cd901ea0d59"
+  },
+  "source10Negative": {
+    "source": "0c753d7e9733641aabef85fc6e19a45bbb0ccee5",
+    "run": 47991225353,
+    "attempt": 1,
+    "actualStatus": "completed",
+    "actualConclusion": "failure",
+    "metadata": {
+      "run.json": {
+        "size": 13515,
+        "sha256": "72903609f45b98620018b553141b9836d89687c7ee5807d697f5600672a0800c"
+      },
+      "jobs.json": {
+        "size": 8489,
+        "sha256": "4817912472b19dfe25154de5a322ad48eca49ce9ca91fd4fd1f916e8ac5a3bdb"
+      },
+      "artifacts.json": {
+        "size": 1795,
+        "sha256": "e1ec8339859cc1b03d96a5f546773cbb19d80da30fd31957f73fe97249cb9a42"
+      },
+      "source-ref.json": {
+        "size": 465,
+        "sha256": "e4bce2c389617be66a705d9c0569d29b16a358313457b30639a270570dcec412"
+      }
+    },
+    "exitCode": 1,
+    "requiredError": "Whole exact source run must have succeeded before pinning",
+    "reviewOutputCreated": false,
+    "stagingRemaining": false,
+    "activePublisherPinUnchanged": true,
+    "activePublisherPin": {
+      "size": 1762,
+      "sha256": "27eb8e4010c696666e2a1fad56f4fc01b53f276c2506e2dc9e1af8d72b7d0093"
+    }
+  },
+  "logs": {
+    "source10-early-refusal.log": {
+      "size": 532,
+      "sha256": "d84e7c065f74f635dd92cd845257033b62323bb0923b92091bc8a5b9f729bfa1"
+    },
+    "focused-tests.log": {
+      "size": 1787,
+      "sha256": "5eeabadfea00c0cb706f00d811bb91044875ceb59a1882562c30e9147d79382f"
+    }
+  },
+  "publicationActivated": false,
+  "acceptedSourceProduced": false,
+  "remoteWrites": false
+}

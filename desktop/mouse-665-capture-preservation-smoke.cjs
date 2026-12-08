@@ -6,6 +6,24 @@ const assert=require('node:assert/strict'),fs=require('node:fs/promises'),path=r
 const {decodePNG}=require('./mouse-660-avatar-pixels.cjs');
 const sha=bytes=>createHash('sha256').update(bytes).digest('hex');
 const SCENES=[['settings','light','#settings-button','#settings-dialog'],['room-tabs','dark','#room-tabs-button','#room-tabs-panel'],['nora','dark','#desktops-button','#desktop-tray'],['temperature','light','#temperature-button','#temperature-panel'],['address-menu','dark','.pane.active .pane-address-menu','#mouse-address-pages'],['hints','light','.pane.active .pane-address input','#address-suggestions'],['library','dark','#history-button','#library-dialog']];
+// Read-only diagnostics survive transient status messages. Never open a panel,
+// alter focus or manufacture an accepted readiness state from these records.
+function sourceDiagnostics({action='read',selector=''}={}){
+ const key='__mouse65CaptureDiagnostics';
+ if(action==='install'){
+  globalThis[key]?.dispose();const statuses=[],inputs=[],node=document.querySelector('#status');
+  const append=(rows,value)=>{rows.push(value);if(rows.length>48)rows.shift();};
+  const status=()=>{const value=node?.textContent?.trim().slice(0,320);if(value&&statuses.at(-1)?.text!==value)append(statuses,{at:Date.now(),text:value});};
+  const observer=new MutationObserver(status);if(node)observer.observe(node,{subtree:true,childList:true,characterData:true});status();
+  const pointer=event=>append(inputs,{at:Date.now(),type:event.type,trusted:event.isTrusted===true,button:event.button,x:event.clientX,y:event.clientY,path:event.composedPath().slice(0,12).map(node=>node.id||node.tagName||'').filter(Boolean)});
+  const types=['pointerdown','pointerup','click'];for(const type of types)window.addEventListener(type,pointer,{capture:true,passive:true});
+  globalThis[key]={statuses,inputs,dispose(){observer.disconnect();for(const type of types)window.removeEventListener(type,pointer,true);delete globalThis[key];}};return;
+ }
+ if(action==='dispose'){globalThis[key]?.dispose();return;}
+ const box=node=>{if(!node)return null;const r=node.getBoundingClientRect(),css=getComputedStyle(node);return{id:node.id,tag:node.tagName,open:node.open===true,popover:node.matches('[popover]')?node.matches(':popover-open'):null,hidden:node.hidden,connected:node.isConnected,rect:{x:r.x,y:r.y,width:r.width,height:r.height},display:css.display,visibility:css.visibility,opacity:css.opacity};};
+ const ui=globalThis.MouseTest?.desktopUI,ledger=globalThis[key];
+ return{panel:box(document.querySelector(selector)),status:box(document.querySelector('#status')),statuses:ledger?.statuses.slice()||[],inputs:ledger?.inputs.slice()||[],focus:{id:document.activeElement?.id,tag:document.activeElement?.tagName},nora:ui?{open:ui.isOpen,preparing:ui.isPreparing,presentation:ui.presentation,motion:ui.motion?.sample(),motionDiagnostics:ui.motion?.diagnostics(),backdrop:ui.diagnostics?.()}:null,dialogs:[...document.querySelectorAll('dialog')].slice(0,32).map(box),calls:globalThis.integration?.calls?.slice(-40)||null};
+}
 function readSource(selector){
  const node=document.querySelector(selector),r=node.getBoundingClientRect(),style=getComputedStyle(node),focus=document.activeElement,rect=r=>({x:r.x,y:r.y,width:r.width,height:r.height});
  const witnesses=[];
@@ -17,6 +35,34 @@ function readSource(selector){
   witnesses.push({bounds:rect(b),color:color.slice(1,4).map(Number)});
  }
  return{panel:{selector,open:node.matches('[popover]')?node.matches(':popover-open'):node.open===true,hidden:node.hidden,visible:r.width>0&&r.height>0&&style.visibility!=='hidden'&&style.display!=='none',rect:rect(r)},focus:{id:focus.id,tag:focus.tagName,start:typeof focus.selectionStart==='number'?focus.selectionStart:null,end:typeof focus.selectionEnd==='number'?focus.selectionEnd:null},workspace:{desktopId:MouseTest.model.desktopId,tree:MouseTest.model.tree,slots:MouseTest.model.slots,active:MouseTest.model.active,ids:MouseTest.model.state.tabs.map(page=>page.id)},viewport:{width:innerWidth,height:innerHeight},witnesses,captureOpen:MouseTest.capture.isOpen()};
+}
+function readCaptureTarget(){
+ const rect=node=>{const r=node.getBoundingClientRect();return{x:r.x,y:r.y,width:r.width,height:r.height};},inside=(r,x,y)=>x>=r.x&&x<r.x+r.width&&y>=r.y&&y<r.y+r.height;
+ const button=document.querySelector('#screenshot-button'),r=rect(button),x=r.x+r.width/2,y=r.y+r.height/2,hit=document.elementFromPoint(x,y);
+ const root=hit===document.documentElement?'documentElement':hit===document.body?'body':null;
+ let rootRetarget=null;
+ if(root){
+  const style=getComputedStyle(button),opened=[...document.querySelectorAll('dialog[open]')];
+  rootRetarget={root,id:hit.id||'',tag:hit.tagName,button:{id:button.id,tag:button.tagName,hidden:button.hidden,disabled:button.disabled,display:style.display,visibility:style.visibility},viewport:{width:innerWidth,height:innerHeight},dialogCount:opened.length,
+   dialogs:opened.slice(0,32).map(dialog=>{const css=getComputedStyle(dialog);return{id:dialog.id,tag:dialog.tagName,open:dialog.open,modal:dialog.matches(':modal'),hidden:dialog.hidden,display:css.display,visibility:css.visibility,rect:rect(dialog)};})};
+ }
+ return{rect:r,x,y,hit:hit?.id||hit?.tagName,direct:hit===button||button.contains(hit),backdrop:hit?.tagName==='DIALOG'&&hit.open===true&&!inside(rect(hit),x,y),rootRetarget};
+}
+// A root hit is evidence only with the actual visible Nora modal and uncovered
+// footer geometry. Never accept a caller-supplied root boolean as a hit proof.
+function noraRootTarget(target,before){
+ const object=value=>value!==null&&typeof value==='object'&&!Array.isArray(value),rectangle=(value,positive=true)=>object(value)&&['x','y','width','height'].every(k=>Number.isFinite(value[k]))&&(positive?value.width>0&&value.height>0:value.width>=0&&value.height>=0),inside=(r,x,y)=>x>=r.x&&x<r.x+r.width&&y>=r.y&&y<r.y+r.height;
+ if(!object(target)||target.direct!==false||target.backdrop!==false||!rectangle(target.rect)||!Number.isFinite(target.x)||!Number.isFinite(target.y))return false;
+ const w=target.rootRetarget,b=w?.button,v=w?.viewport;
+ if(!object(w)||!((w.root==='documentElement'&&w.tag==='HTML')||(w.root==='body'&&w.tag==='BODY'))||typeof w.id!=='string'||target.hit!==(w.id||w.tag))return false;
+ if(!object(b)||b.id!=='screenshot-button'||b.tag!=='BUTTON'||b.hidden!==false||b.disabled!==false||typeof b.display!=='string'||!b.display||b.display==='none'||b.visibility!=='visible')return false;
+ if(!object(v)||!Number.isFinite(v.width)||!Number.isFinite(v.height)||v.width<=0||v.height<=0||v.width!==before?.viewport?.width||v.height!==before?.viewport?.height)return false;
+ if(target.x!==target.rect.x+target.rect.width/2||target.y!==target.rect.y+target.rect.height/2||target.x<0||target.y<0||target.x>=v.width||target.y>=v.height)return false;
+ if(!Array.isArray(w.dialogs)||!Number.isInteger(w.dialogCount)||w.dialogCount!==w.dialogs.length||w.dialogCount<1||w.dialogCount>32)return false;
+ if(w.dialogs.some(d=>!object(d)||d.tag!=='DIALOG'||typeof d.id!=='string'||d.open!==true||typeof d.modal!=='boolean'||typeof d.hidden!=='boolean'||typeof d.display!=='string'||!d.display||typeof d.visibility!=='string'||!d.visibility||!rectangle(d.rect,false)))return false;
+ const modals=w.dialogs.filter(d=>d.modal),nora=modals[0],panel=before?.panel;
+ if(modals.length!==1||nora.id!=='desktop-tray'||nora.hidden||nora.display==='none'||nora.visibility!=='visible'||!rectangle(nora.rect)||panel?.selector!=='#desktop-tray'||panel.open!==true||panel.hidden!==false||panel.visible!==true||!rectangle(panel.rect)||!['x','y','width','height'].every(k=>nora.rect[k]===panel.rect[k]))return false;
+ return !w.dialogs.some(d=>!d.hidden&&d.display!=='none'&&d.visibility==='visible'&&inside(d.rect,target.x,target.y));
 }
 function opaquePanelMatch(reference,actual,rect,viewport){
  assert.equal(reference.width,actual.width);assert.equal(reference.height,actual.height);const sx=reference.width/viewport.width,sy=reference.height/viewport.height;let opaque=0,mismatched=0;
@@ -44,16 +90,16 @@ module.exports=async function preservation({app,win,browser,globalCapture,config
  const file=async(name,bytes,source)=>{await fs.writeFile(path.join(config.output,name),bytes);const pixels=decodePNG(bytes);return{name,size:bytes.length,sha256:sha(bytes),width:pixels.width,height:pixels.height,pixelsSha256:sha(pixels.data),source};};
  const frames=()=>js('new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)))');
  const nativeState=()=>[...browser.tabs.values(),...browser.providers.values()].map(page=>({id:page.id,webContentsId:page.view.webContents.id,epoch:page.navigationEpoch||0,visible:page.visible===true,viewVisible:page.view.getVisible(),bounds:page.view.getBounds(),parentBounds:page.clipView?.getBounds()||null,parentVisible:page.clipView?.getVisible()??true,attached:win.contentView.children.includes(page.clipView||page.view)}));
- let current=null,capturing=false,raw=null;const oldCapture=win.capturePage,oldAcquire=globalCapture.acquire,theme=await js('MouseTest.model.theme');
+ let current=null,capturing=false,raw=null,stage='initial';const oldCapture=win.capturePage,oldAcquire=globalCapture.acquire,theme=await js('MouseTest.model.theme');
  const read=()=>js(`(${readSource.toString()})(${JSON.stringify(current.selector)})`);
  const equalSource=(before,after)=>assert.deepEqual(after,before,'The first acquisition retains the source panel, focus, draft and room');
  win.capturePage=async function(...args){
   if(!capturing||current.trigger!=='button')return oldCapture.apply(this,args);assert.equal(raw,null,'Exactly one unchanged source shell acquisition');
   const startedAt=Date.now(),before=await read();equalSource(current.before,before);const image=await oldCapture.apply(this,args),bytes=image.toPNG();const after=await read();equalSource(before,after);raw={before,after,startedAt,completedAt:Date.now(),shell:bytes};return image;
  };
- globalCapture.acquire=async function(display,choose){
-  if(!capturing||current.trigger!=='shortcut')return oldAcquire.call(this,display,choose);assert.equal(raw,null,'Exactly one actual global frame acquisition');
-  const startedAt=Date.now(),before=await read();equalSource(current.before,before);const frame=await oldAcquire.call(this,display,choose);assert.ok(frame&&frame.kind==='screen'&&frame.backend);const completedAt=Date.now(),bytes=Buffer.from(frame.base.split(',')[1],'base64'),after=await read();equalSource(before,after);
+ globalCapture.acquire=async function(display,choose,options){
+  if(!capturing||current.trigger!=='shortcut')return oldAcquire.call(this,display,choose,options);assert.equal(raw,null,'Exactly one actual global frame acquisition');
+  const startedAt=Date.now(),before=await read();equalSource(current.before,before);const frame=await oldAcquire.call(this,display,choose,options);assert.ok(frame&&frame.kind==='screen'&&frame.backend);const completedAt=Date.now(),bytes=Buffer.from(frame.base.split(',')[1],'base64'),after=await read();equalSource(before,after);
   // The accepted OS frame is immutable before this diagnostic shell readback.
   const shellStartedAt=Date.now(),shell=(await oldCapture.call(win,undefined,{stayHidden:true,stayAwake:false})).toPNG(),shellCompletedAt=Date.now(),afterShell=await read();equalSource(after,afterShell);
   raw={before,after,afterShell,startedAt,completedAt,shellStartedAt,shellCompletedAt,screen:bytes,shell,backend:frame.backend,display:{id:display.id,bounds:display.bounds,scaleFactor:display.scaleFactor},contentBounds:win.getContentBounds(),zoom:win.webContents.getZoomFactor()};return frame;
@@ -66,15 +112,15 @@ module.exports=async function preservation({app,win,browser,globalCapture,config
  try{
   await save();
   for(const [scene,targetTheme,entry,selector]of SCENES)for(const trigger of ['button','shortcut']){
-   current={scene,theme:targetTheme,trigger,selector};raw=null;await chooseTheme(targetTheme);
+   current={scene,theme:targetTheme,trigger,selector};raw=null;stage='opening-source';await js(`(${sourceDiagnostics.toString()})({action:'install'})`);await chooseTheme(targetTheme);
    if(scene==='hints')await paste(entry,'Mouse screenshot fixture');else await click(entry);
    await until(async()=>{const value=await read();return value.panel.open&&value.panel.visible&&!value.panel.hidden;},'source '+scene+' visibly open');
    if(scene==='nora')await until(()=>js('MouseTest.desktopUI.motion.sample()?.state==="open"'),'settled live Nora');await frames();
    current.before=await read();current.nativeBefore=nativeState();assert.equal(current.before.captureOpen,false);const requestCount=globalCapture.requests,captureCount=globalCapture.captureCount,eventsBefore=await js('MouseCapturePriority.test.read().length');
-   capturing=true;const startedAt=Date.now();
+   stage='acquiring-source';capturing=true;const startedAt=Date.now();
    if(trigger==='button'){
-    const target=await js(`(()=>{const b=document.querySelector('#screenshot-button'),r=b.getBoundingClientRect(),x=r.x+r.width/2,y=r.y+r.height/2,hit=document.elementFromPoint(x,y);return{rect:{x:r.x,y:r.y,width:r.width,height:r.height},x,y,hit:hit?.id||hit?.tagName,direct:hit===b||b.contains(hit),backdrop:hit?.tagName==='DIALOG'&&hit.open&&!(x>=hit.getBoundingClientRect().left&&x<hit.getBoundingClientRect().right&&y>=hit.getBoundingClientRect().top&&y<hit.getBoundingClientRect().bottom)}})()`);
-    assert.ok(target.direct||target.backdrop);const content=win.getContentBounds(),zoom=win.webContents.getZoomFactor(),point={x:Math.round(content.x+target.x*zoom),y:Math.round(content.y+target.y*zoom)},pointer=native.testPointer(point.x,point.y);assert.equal(pointer.postAccess,true);assert.equal(pointer.warpResult,0);
+    const target=await js(`(${readCaptureTarget.toString()})()`);current.input={source:'CGEvent',type:'button',pid:process.pid,target};
+    assert.ok(target.direct===true||scene==='nora'&&(target.backdrop===true||noraRootTarget(target,current.before)),'actual uncovered footer hit required');const content=win.getContentBounds(),zoom=win.webContents.getZoomFactor(),point={x:Math.round(content.x+target.x*zoom),y:Math.round(content.y+target.y*zoom)},pointer=native.testPointer(point.x,point.y);assert.equal(pointer.postAccess,true);assert.equal(pointer.warpResult,0);
     current.input={source:'CGEvent',type:'button',pid:process.pid,target,point,content,zoom,pointer,posted:native.testClick(point.x,point.y)};assert.equal(current.input.posted,true);
     await until(()=>js('MouseTest.capture.isOpen()'),'actual footer capture editor');current.input.events=await js(`MouseCapturePriority.test.read().slice(${eventsBefore})`);assert.ok(current.input.events.some(event=>event.type==='pointerdown'&&event.trusted&&event.route==='button'&&event.button===0&&Math.abs(event.x-target.x)<=1&&Math.abs(event.y-target.y)<=1));
    }else{
@@ -85,13 +131,13 @@ module.exports=async function preservation({app,win,browser,globalCapture,config
    const evaluate=trigger==='button'?js:source=>globalCapture.editor.webContents.executeJavaScript(source),bitmap=await evaluate((trigger==='button'?'MouseTest.capture':'MouseCaptureTest')+'.test.getFull().toDataURL("image/png")'),bytes=Buffer.from(bitmap.split(',')[1],'base64'),frozen=decodePNG(bytes);current.frozen=await file(prefix+'-frozen.png',bytes,'production capture editor original bitmap');
    if(trigger==='button'){current.pixels=opaquePanelMatch(reference,frozen,current.before.panel.rect,current.before.viewport);assert.equal(current.pixels.matched,true,'Local capture retains opaque pixels from the visible source panel over native pages');assert.equal(globalCapture.requests,requestCount);}
    else{current.screen=await file(prefix+'-screen.png',raw.screen,'first production globalCapture.acquire(display) frame');assert.equal(current.frozen.pixelsSha256,current.screen.pixelsSha256);current.pixels=screenForegroundMatch(reference,decodePNG(raw.screen),current.before,raw.contentBounds,raw.display.bounds,raw.zoom);assert.equal(current.pixels.matched,true,'Actual first OS frame contains the still-open panel glyphs');}
-   const suspended=await read();assert.ok(suspended.panel.open&&!suspended.panel.hidden);assert.deepEqual(suspended.workspace,current.before.workspace);current.suspended=suspended;
+   const suspended=await read();assert.ok(suspended.panel.open&&!suspended.panel.hidden);assert.deepEqual(suspended.workspace,current.before.workspace);current.suspended=suspended;stage='restoring-source';
    current.cancel={source:'CGEvent',key:'ESC',pid:process.pid,posted:native.testKey('ESC')};assert.equal(current.cancel.posted,true);await until(()=>!globalCapture.editor&&js('!MouseTest.capture.isOpen()&&!MouseCapturePriority.active()'),'capture cancellation');await frames();
    current.restored=await read();equalSource(current.before,current.restored);await until(()=>JSON.stringify(nativeState())===JSON.stringify(current.nativeBefore),'same live native pages restored after capture');current.nativeAfter=nativeState();
-   await closeSource();current.closed=await read();current.completedAt=Date.now();proof.rows.push(current);await save();
+   stage='closing-source';await closeSource();current.closed=await read();current.completedAt=Date.now();proof.rows.push(current);await save();
   }
-  await chooseTheme(theme);proof.passed=true;proof.completedAt=Date.now();await save();return proof;
- }catch(error){proof.failure={name:error.name,message:error.message,current:{...current,acquisition:raw?{before:raw.before,after:raw.after,startedAt:raw.startedAt,completedAt:raw.completedAt}:null}};await save();throw error;}
- finally{capturing=false;win.capturePage=oldCapture;globalCapture.acquire=oldAcquire;}
+  stage='restoring-theme';await chooseTheme(theme);stage='native-menu-capture';proof.nativeMenus=await require('./mouse-665-native-menu-capture-smoke.cjs')({app,win,browser,globalCapture,config,installed,js,until,native,click});proof.passed=true;proof.completedAt=Date.now();await save();return proof;
+ }catch(error){const diagnostics=await js(`(${sourceDiagnostics.toString()})(${JSON.stringify({selector:current?.selector||'#desktop-tray'})})`).catch(reason=>({error:reason.message}));proof.failure={name:error.name,message:error.message,stage,diagnostics,current:{...current,acquisition:raw?{before:raw.before,after:raw.after,startedAt:raw.startedAt,completedAt:raw.completedAt}:null}};await save();throw error;}
+ finally{capturing=false;win.capturePage=oldCapture;globalCapture.acquire=oldAcquire;await js(`(${sourceDiagnostics.toString()})({action:'dispose'})`).catch(()=>{});}
 };
-module.exports.fixtures={SCENES,readSource,opaquePanelMatch,screenForegroundMatch};
+module.exports.fixtures={SCENES,readSource,readCaptureTarget,noraRootTarget,sourceDiagnostics,opaquePanelMatch,screenForegroundMatch};

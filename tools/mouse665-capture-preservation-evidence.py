@@ -22,7 +22,7 @@ SCENES = [('settings', 'light', '#settings-dialog'), ('room-tabs', 'dark', '#roo
 SOURCES = ['desktop/mouse/capture-priority.js', 'desktop/mouse/capture.js', 'desktop/mouse/capture-core.js',
            'desktop/mouse/browser.js', 'desktop/mouse/browsing.js', 'desktop/mouse/settings-panel.js', 'desktop/mouse/address-tools.js',
            'desktop/mouse/room-tabs.js', 'desktop/mouse/desktops.js', 'desktop/mouse/index.html',
-           'desktop/mouse/input-correction.js', 'desktop/mouse/input-language-ui.js',
+           'desktop/mouse/input-correction.js', 'desktop/mouse/input-language-ui.js', 'desktop/mouse-665-capture-preservation-smoke.cjs',
            'tools/mouse665-capture-preservation-ui-check.cjs', 'tools/mouse-room-tabs-ui-check.cjs',
            'tools/mouse-port-ui-check.cjs']
 
@@ -47,6 +47,54 @@ def numeric(value):
 
 def rectangle(value):
     return type(value) is dict and all(numeric(value.get(k)) for k in ('x', 'y', 'width', 'height')) and value['width'] > 0 and value['height'] > 0
+
+
+def nora_root_target(target, before):
+    """Independently reconstruct the narrowly allowed modal root hit."""
+    if type(target) is not dict or target.get('direct') is not False or target.get('backdrop') is not False or not rectangle(target.get('rect')):
+        return False
+    x, y = target.get('x'), target.get('y')
+    if not numeric(x) or not numeric(y):
+        return False
+    witness = target.get('rootRetarget')
+    if type(witness) is not dict or (witness.get('root'), witness.get('tag')) not in (('documentElement', 'HTML'), ('body', 'BODY')):
+        return False
+    if type(witness.get('id')) is not str or target.get('hit') != (witness['id'] or witness['tag']):
+        return False
+    button, viewport = witness.get('button'), witness.get('viewport')
+    if type(button) is not dict or button.get('id') != 'screenshot-button' or button.get('tag') != 'BUTTON' or button.get('hidden') is not False or button.get('disabled') is not False:
+        return False
+    if type(button.get('display')) is not str or button['display'] in ('', 'none') or button.get('visibility') != 'visible':
+        return False
+    if type(viewport) is not dict or not all(numeric(viewport.get(k)) and viewport[k] > 0 for k in ('width', 'height')) or viewport != before.get('viewport'):
+        return False
+    rect = target['rect']
+    if x != rect['x'] + rect['width'] / 2 or y != rect['y'] + rect['height'] / 2 or not 0 <= x < viewport['width'] or not 0 <= y < viewport['height']:
+        return False
+    dialogs, count = witness.get('dialogs'), witness.get('dialogCount')
+    if type(dialogs) is not list or type(count) is not int or not 1 <= count <= 32 or len(dialogs) != count:
+        return False
+    for dialog in dialogs:
+        if type(dialog) is not dict or dialog.get('tag') != 'DIALOG' or type(dialog.get('id')) is not str or dialog.get('open') is not True or type(dialog.get('modal')) is not bool or type(dialog.get('hidden')) is not bool:
+            return False
+        if any(type(dialog.get(k)) is not str or not dialog[k] for k in ('display', 'visibility')):
+            return False
+        bounds = dialog.get('rect')
+        if type(bounds) is not dict or not all(numeric(bounds.get(k)) for k in ('x', 'y', 'width', 'height')) or bounds['width'] < 0 or bounds['height'] < 0:
+            return False
+    modals = [dialog for dialog in dialogs if dialog['modal']]
+    if len(modals) != 1:
+        return False
+    nora, panel = modals[0], before.get('panel', {})
+    if nora['id'] != 'desktop-tray' or nora['hidden'] or nora['display'] == 'none' or nora['visibility'] != 'visible' or not rectangle(nora['rect']):
+        return False
+    if panel.get('selector') != '#desktop-tray' or panel.get('open') is not True or panel.get('hidden') is not False or panel.get('visible') is not True or nora['rect'] != panel.get('rect'):
+        return False
+    for dialog in dialogs:
+        bounds = dialog['rect']
+        if not dialog['hidden'] and dialog['display'] != 'none' and dialog['visibility'] == 'visible' and bounds['x'] <= x < bounds['x'] + bounds['width'] and bounds['y'] <= y < bounds['y'] + bounds['height']:
+            return False
+    return True
 
 
 def png(directory, row, name, origin):
@@ -153,7 +201,7 @@ def verify_native(directory, notebook):
         if trigger == 'button':
             target, point, content, zoom = event.get('target', {}), event.get('point', {}), event.get('content'), event.get('zoom')
             need(rectangle(target.get('rect')) and rectangle(content) and numeric(zoom) and zoom > 0
-                 and (target.get('direct') is True or scene == 'nora' and target.get('backdrop') is True), 'actual uncovered footer hit required')
+                 and (target.get('direct') is True or scene == 'nora' and (target.get('backdrop') is True or nora_root_target(target, before))), 'actual uncovered footer hit required')
             need(abs(point.get('x', -99999) - (content['x'] + target['x'] * zoom)) <= .51
                  and abs(point.get('y', -99999) - (content['y'] + target['y'] * zoom)) <= .51,
                  'CGEvent point differs from actual footer geometry')
@@ -182,7 +230,10 @@ def verify_native(directory, notebook):
              'each preserved native page must carry a unique concrete live identity')
         need(row.get('cancel') == {'source': 'CGEvent', 'key': 'ESC', 'pid': proof['pid'], 'posted': True}, 'native cancellation required')
         need(row.get('closed', {}).get('panel', {}).get('open') is False, 'ordinary close must still work after capture')
-    return {'schema': proof['schema'], 'passed': True, 'caseCount': len(rows), 'pid': proof['pid'], 'proofSha256': digest(file.read_bytes())}
+    menus = load('mouse665-native-menu-capture-evidence.py').verify_native(directory, notebook)
+    need(proof.get('nativeMenus') == read(directory / 'native-menu-capture65.json'), 'native menu proof differs from the preserved notebook report')
+    return {'schema': proof['schema'], 'passed': True, 'caseCount': len(rows), 'nativeMenus': menus,
+            'pid': proof['pid'], 'proofSha256': digest(file.read_bytes())}
 
 
 def verify_renderer(directory, tree, binding):

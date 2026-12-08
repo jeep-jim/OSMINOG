@@ -214,7 +214,10 @@ def escape_delivery(case, pid):
          'one original native Escape pair and its two actual AppKit deliveries required')
     for index, (post, event) in enumerate(zip(posts, observed)):
         kind = 10 + index
-        need(post.get('type') == event.get('type') == event.get('quartzType') == kind
+        need(all(type(post.get(key)) is int and type(event.get(key)) is int
+                 for key in ('type', 'keyCode', 'token', 'flags'))
+             and all(type(event.get(key)) is int for key in ('quartzType', 'windowNumber'))
+             and post.get('type') == event.get('type') == event.get('quartzType') == kind
              and post.get('keyCode') == event.get('keyCode') == 53
              and post.get('token') == event.get('token') == trace['token']
              and post.get('flags') == event.get('flags') == 0

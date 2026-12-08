@@ -1,0 +1,28 @@
+✔ the source screenshot press wins before outside dismissal, focus and its later click (3.323977ms)
+✔ keyboard activation and Escape belong only to the capture editor (0.534077ms)
+✔ visible screenshot icon under a modal backdrop works without accepting covered dialog controls (0.761521ms)
+✔ HTML/BODY footer retarget wins before the actual Nora outside-dismiss handler only at the uncovered icon (3.92751ms)
+✔ root retarget refuses a covered icon, other or additional modal, absent modal and dialog content (2.725852ms)
+✔ root retarget retains real screenshot visibility and bounds requirements (0.838688ms)
+✔ renderer failure snapshot retains actual hit and modal geometry without field contents (12.250135ms)
+✔ actual renderer diagnostic listener retains pre-dismiss pointer target/path and excludes input values (2.31458ms)
+✔ native footer witness observes exact root identity and visible Nora geometry without changing focus or UI (4.014061ms)
+✔ native root witness refuses booleans, foreign or extra modals, overlap, hidden buttons and stale geometry (4.876725ms)
+✔ native hit observation retains direct button and actual dialog-backdrop routes (1.18985ms)
+✔ ordinary outside clicks, right buttons and finished sessions retain dismissal behavior (0.303369ms)
+✔ global capture lease ignores stale completion and never steals source focus (0.394897ms)
+✔ a detached editor that rejects caret restoration cannot retain the capture lease (0.532786ms)
+✔ the actual Settings screenshot action preserves its panel while other navigation still closes it (3.024774ms)
+✔ actual View order places raised Settings/Nora shell over native pages and Flash (2.314811ms)
+✔ a changed actual native stack or sidebar navigation refuses a mixed frame (10.16359ms)
+✔ production editor reads a frozen frame before any show or focus and releases failures (4.251019ms)
+✔ capture diagnostics retain transient opening errors and trusted input without changing source UI (2.462654ms)
+✔ complete-shell capture transport has live Nora overlay and gesture acknowledgements (25.556278ms)
+ℹ tests 20
+ℹ suites 0
+ℹ pass 20
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 224.265069

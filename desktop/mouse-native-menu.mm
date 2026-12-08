@@ -493,6 +493,7 @@ static void collectDialogButtons(napi_env e,NSView* view,napi_value result,uint3
    if(rect.size.width>0&&rect.size.height>0){
     napi_value item,label,bounds,source,windowTitle;napi_create_object(e,&item);napi_create_object(e,&bounds);napi_create_string_utf8(e,title.UTF8String,NAPI_AUTO_LENGTH,&label);napi_set_named_property(e,item,"title",label);
     number(e,bounds,"x",NSMinX(rect));number(e,bounds,"y",primaryTop-NSMaxY(rect));number(e,bounds,"width",rect.size.width);number(e,bounds,"height",rect.size.height);napi_set_named_property(e,item,"bounds",bounds);boolean(e,item,"enabled",button.enabled);number(e,item,"pid",NSProcessInfo.processInfo.processIdentifier);
+    number(e,item,"windowNumber",button.window.windowNumber);boolean(e,item,"defaultButton",button.window.defaultButtonCell==button.cell);number(e,item,"keyEquivalent",button.keyEquivalent.length?[button.keyEquivalent characterAtIndex:0]:0);
     napi_create_string_utf8(e,"Cocoa",NAPI_AUTO_LENGTH,&source);napi_set_named_property(e,item,"source",source);napi_create_string_utf8(e,button.window.title.UTF8String?:"",NAPI_AUTO_LENGTH,&windowTitle);napi_set_named_property(e,item,"windowTitle",windowTitle);
     napi_set_element(e,result,count++,item);
    }
@@ -730,8 +731,10 @@ static napi_value decodeImage(napi_env e,napi_callback_info info){
 }
 #include "mouse-native/color-sampler-napi.h"
 #include "mouse-native/desktop-wheel-napi.h"
+#include "mouse-native/capture-priority-napi.h"
 static napi_value init(napi_env e,napi_value exports){
  napi_property_descriptor escapeProbe={"testEscapeTrace",0,testEscapeTrace,0,0,0,napi_default,0};napi_define_properties(e,exports,1,&escapeProbe);
+ mouse_capture_native::exports(e,exports);
  napi_property_descriptor sampler={"pickColor",0,pickColor,0,0,0,napi_default,0};napi_define_properties(e,exports,1,&sampler);
  napi_property_descriptor samplerProbe={"testColorSamplerPresentation",0,testColorSamplerPresentation,0,0,0,napi_default,0};napi_define_properties(e,exports,1,&samplerProbe);
  napi_property_descriptor decoder={"decodeImage",0,decodeImage,0,0,0,napi_default,0};napi_define_properties(e,exports,1,&decoder);

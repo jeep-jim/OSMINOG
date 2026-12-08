@@ -287,6 +287,7 @@ browser.mouseAdBlockExceptions=adBlockExceptions;browser.mouseAdBlockEnabled=()=
  browser.contextScope=[];
  globalCapture=await new (require('./mouse-global-capture.cjs').GlobalCapture)({electron:require('electron'),app,mainWindow:win,store,trusted,entryDirectory:__dirname,test,platform:process.platform}).init();
  require('./mouse-shell.cjs').install({win,browser,ipcMain,trusted,send,test,captureScreen:()=>globalCapture.request()});
+ if(isMac)globalCapture.installNativePriority();
  localCaptures=await require('./mouse-local-captures.cjs').install({e:require('electron'),app,win,store,ipcMain,trusted,isPrivate:()=>!!(privateMode?.current||privateMode?.busy),test});
  app.once('will-quit',()=>void localCaptures.dispose());
  if(isMac){notebookService=await require('./mouse-notebook.cjs').install({app,win,e:require('electron'),ipcMain,trusted,archive:localCaptures.archive,isPrivate:()=>!!(privateMode?.current||privateMode?.busy)});app.once('will-quit',()=>void notebookService.dispose().catch(error=>log('NOTEBOOK_CLOSE_FAILED '+error.message)));}

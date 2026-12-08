@@ -267,8 +267,9 @@ def verify_start_page(directory, tree, binding):
         base.need(interaction.get('navigations') == [{'value': 'мышь browser', 'pane': 'p1'}] and interaction.get('errors') == []
                   and interaction.get('choices') == ([{'id': 'open-a', 'pane': 'p1'}] if width >= 960 else [])
                   and interaction.get('engine') == ('bing' if width >= 960 else 'google')
-                  and interaction.get('keyboardFocusRestored') is (True if width >= 960 else None),
-                  'new-tab direct search, provider selection, keyboard focus or open-tab action differs')
+                  and interaction.get('keyboardFocusRestored') is (True if width >= 960 else None)
+                  and interaction.get('iconOnlineRecovered') is (True if width >= 960 else None),
+                  'new-tab direct search, provider selection, icon recovery, keyboard focus or open-tab action differs')
         file = base.exact(directory, proof, name + '.png')
         verified.append({'name': name, 'screenshot': base.identity(directory, name + '.png'), 'pixels': verify_start_pixels(file.read_bytes(), geometry)})
     return {'schema': 1, 'passed': True, 'fixtureOnly': True, 'actualNative': False, 'source': binding,

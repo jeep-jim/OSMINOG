@@ -1,0 +1,9 @@
+{
+  "testOnly": true,
+  "actualFailedSourceRun": 47991225353,
+  "actualFailedSourceSHA": "0c753d7e9733641aabef85fc6e19a45bbb0ccee5",
+  "exitCode": 1,
+  "expectedRefusal": "Whole exact source run must have succeeded before pinning",
+  "pinWritten": false,
+  "freezerSha256": "a3a2b03e2c0feff544b7bae944d24381a66a98fb93f04342880c4dbb7d91d44a"
+}

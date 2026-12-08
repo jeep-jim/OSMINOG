@@ -38,7 +38,7 @@ async function install({app,win,browser,store,libraryService,ipcMain,trusted,dia
   }
   return command(action,args);
  };
- const icon=url=>libraryService.icon(url);
+ const icon=(url,retry)=>libraryService.icon(url,retry);
  async function setBackground(file){
   if(privateMode)throw Error('Собственный фон меняется только в обычном режиме');
   const stat=await fs.stat(file);if(!stat.isFile()||stat.size>20*1024*1024)throw Error('Изображение должно быть не больше 20 МБ');
@@ -55,8 +55,8 @@ async function install({app,win,browser,store,libraryService,ipcMain,trusted,dia
    return frame&&e.sender.mainFrame!==frame?{engine:search.state().engine,suggestions:[]}:result;
   }
   if(action==='cancel-suggest'){suggestions.cancel(args.client);return true;}
-  if(action==='icon')return icon(args.url);
-  if(action==='search-icon')return libraryService.providerIcon(args.engine);
+  if(action==='icon')return icon(args.url,args.retry===true);
+  if(action==='search-icon')return libraryService.providerIcon(args.engine,args.retry===true);
   if(action==='bookmark'){
    const url=bookmarkURL(args.url),title=String(args.title||new URL(url).hostname).trim().slice(0,500);
    const row=args.id?library.data.bookmarks.find(x=>x.id===args.id):null;

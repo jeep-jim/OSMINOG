@@ -9,6 +9,7 @@ async function ordinaryJSON(file){const stat=await fsp.lstat(file);assert.ok(sta
 module.exports=async function owner(ctx){
  const {app}=ctx;
  assert.equal(process.env.CI,'true');assert.equal(process.platform,'darwin');assert.equal(process.arch,'arm64');assert.equal(app.isPackaged,true);assert.equal(app.getVersion(),'6.0.65');
+ if(process.env.MOUSE_665_RESTORE_STATE)return require('./mouse-665-workspace-restore-smoke.cjs')(ctx);
  const flags=['--mouse-665-owner-write','--mouse-665-owner-read'].filter(flag=>process.argv.includes(flag));assert.equal(flags.length,1);
  const configFile=process.env.MOUSE_665_OWNER_CONFIG;assert.ok(path.isAbsolute(configFile||''));
  const config=await ordinaryJSON(configFile);

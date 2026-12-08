@@ -1,0 +1,8 @@
+Traceback (most recent call last):
+  File "/tmp/mouse65-freeze-macos-pin.py", line 131, in <module>
+    main()
+  File "/tmp/mouse65-freeze-macos-pin.py", line 51, in main
+    P.require(run.get('status') == 'completed' and run.get('conclusion') == 'success', 'Whole exact source run must have succeeded before pinning')
+  File "/workspace/scratch/a374ff1d4465/mouse65-publisher/tools/mouse665-macos-publish.py", line 113, in require
+    raise ValueError(message)
+ValueError: Whole exact source run must have succeeded before pinning

@@ -444,7 +444,7 @@ def verify_processes(directory, summary):
     return owners, entries, exits
 
 
-def verify_fixture(directory, owners, entries, exits, accounts):
+def verify_fixture(directory, owners, entries, exits, accounts, *, restore_continuation=False):
     row = read(directory, 'owner-fixture.json')
     need(row.get('schema') == 1 and row.get('version') == VERSION and row.get('fixtureOnly') is True
          and type(row.get('pid')) is int and row['pid'] > 0 and row['pid'] not in {owner['pid'] for owner in owners.values()}
@@ -458,8 +458,9 @@ def verify_fixture(directory, owners, entries, exits, accounts):
     need(type(row.get('activeSessions')) is int and row['activeSessions'] == 0
          and type(row.get('revokedSessions')) is int and row['revokedSessions'] >= 1, 'explicit logout did not revoke the actual server device session')
     requests, controls = row.get('requests'), row.get('controls')
+    expected_controls = [True, False, True, False] + ([True, False] if restore_continuation else [])
     need(isinstance(requests, list) and 4 <= len(requests) <= 8192 and isinstance(controls, list)
-         and [item.get('deny') for item in controls] == [True, False, True, False], 'exact owned denial/restoration lifecycle required')
+         and [item.get('deny') for item in controls] == expected_controls, 'exact owned denial/restoration lifecycle required')
     for records, keys in ((requests, {'method', 'pathname', 'status', 'at', 'denied'}), (controls, {'at', 'deny'})):
         previous = row['startedAt']
         for item in records:
@@ -548,11 +549,12 @@ def verify(directory, summary):
     for mode in ('write', 'read'):
         need(passwords[mode]['accountId'] == accounts[mode]['accountId']
              and passwords[mode]['userData'] == accounts[mode]['directory'], 'password fixture used another account or native profile partition')
-    fixture = verify_fixture(directory, owners, entries, exits, accounts)
+    fixture = verify_fixture(directory, owners, entries, exits, accounts, restore_continuation=True)
     fullscreen = load('mouse665-fullscreen-evidence.py').verify(directory, summary, owners['write'], accounts['write'])
     gestures = load('mouse665-gestures-evidence.py').verify(directory, summary, owners['write'], accounts['write'])
+    workspace_restore = load('mouse665-workspace-restore-evidence.py').verify(directory, summary, owners, exits, accounts, fixture)
     need(fullscreen['startedAt'] >= passwords['write']['completedAt']
          and gestures['startedAt'] >= fullscreen['completedAt'] and accounts['write']['sealedAt'] >= gestures['completedAt']
          and accounts['read']['completedAt'] <= passwords['read']['startedAt'], 'owner helpers ran out of the approved account/save/fullscreen/gestures/seal/restart order')
     return {'processes': len(owners), 'account': True, 'passwords': True, 'fullscreen': True, 'gestures': True,
-            'persistentDeviceSessions': fixture['persistentDeviceSessions']}
+            'persistentDeviceSessions': fixture['persistentDeviceSessions'], 'workspaceRestore': workspace_restore}

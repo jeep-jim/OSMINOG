@@ -1,0 +1,447 @@
+{
+  "source": "af03b3c6a3bebbf2ea6cbc5b7a009697bea37355",
+  "runId": 47987376220,
+  "attempt": 1,
+  "runs": {
+    "workflow_runs": [
+      {
+        "id": 47987376220,
+        "name": "Mouse65 Mac session continuity, password saving and fullscreen release candidate",
+        "status": "completed",
+        "conclusion": "failure",
+        "run_number": 9,
+        "jobs_url": "https://api.github.com/repos/jeep-jim/OSMINOG/actions/runs/47987376220/jobs",
+        "logs_url": "https://api.github.com/repos/jeep-jim/OSMINOG/actions/runs/47987376220/logs",
+        "workflow_id": 444971550
+      }
+    ]
+  },
+  "jobs": {
+    "jobs": [
+      {
+        "id": 147211010867,
+        "name": "Mouse65 public identity and file rendezvous readiness",
+        "status": "completed",
+        "conclusion": "success",
+        "run_id": 47987376220,
+        "logs_url": null,
+        "steps": [
+          {
+            "name": "Set up job",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 1
+          },
+          {
+            "name": "Run actions/checkout@v4",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 2
+          },
+          {
+            "name": "Require actual public identity and rendezvous services",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 3
+          },
+          {
+            "name": "Run actions/upload-artifact@v4",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 4
+          },
+          {
+            "name": "Post Run actions/checkout@v4",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 8
+          },
+          {
+            "name": "Complete job",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 9
+          }
+        ]
+      },
+      {
+        "id": 147211011095,
+        "name": "Mouse65 glass chrome and retained profile contracts",
+        "status": "completed",
+        "conclusion": "success",
+        "run_id": 47987376220,
+        "logs_url": null,
+        "steps": [
+          {
+            "name": "Set up job",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 1
+          },
+          {
+            "name": "Run actions/checkout@v4",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 2
+          },
+          {
+            "name": "Run actions/setup-node@v4",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 3
+          },
+          {
+            "name": "Verify retired device runtime and retained profile migration",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 4
+          },
+          {
+            "name": "Verify Mac65 account, keyless saving, fullscreen, gestures and release readers",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 5
+          },
+          {
+            "name": "Verify scoped Mac material fixture and exact restoration",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 6
+          },
+          {
+            "name": "Verify quick panel composition and stateful window controls",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 7
+          },
+          {
+            "name": "Verify single-tab popovers, outside mouse/touch dismissal and transparent page area",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 8
+          },
+          {
+            "name": "Run actions/upload-artifact@v4",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 9
+          },
+          {
+            "name": "Post Run actions/setup-node@v4",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 17
+          },
+          {
+            "name": "Post Run actions/checkout@v4",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 18
+          },
+          {
+            "name": "Complete job",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 19
+          }
+        ]
+      },
+      {
+        "id": 147213271202,
+        "name": "Mouse65 installed macOS arm64 session continuity",
+        "status": "completed",
+        "conclusion": "failure",
+        "run_id": 47987376220,
+        "logs_url": null,
+        "steps": [
+          {
+            "name": "Set up job",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 1
+          },
+          {
+            "name": "Run actions/checkout@v4",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 2
+          },
+          {
+            "name": "Run actions/setup-node@v4",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 3
+          },
+          {
+            "name": "Require arm64 and install exact dependencies",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 4
+          },
+          {
+            "name": "Core contracts and retained browser, profile, vault and Flash",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 5
+          },
+          {
+            "name": "Prepare retained browser runtime and native modules",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 6
+          },
+          {
+            "name": "Restore reviewed Electron and builder downloads",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 7
+          },
+          {
+            "name": "Build Mac65 session continuity DMG and ZIP",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 8
+          },
+          {
+            "name": "Verify packaged native architecture and signature",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 9
+          },
+          {
+            "name": "Retain direct Flash transfer, disconnect resume and final hashes",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 10
+          },
+          {
+            "name": "Verify first avatar choice and saved collection in the installed Mac app",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 11
+          },
+          {
+            "name": "Install exact DMG and verify Port absence, native glass UI and profile restart",
+            "status": "completed",
+            "conclusion": "failure",
+            "number": 12
+          },
+          {
+            "name": "Preserve ui diagnostics immediately after a failed native scenario",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 13
+          },
+          {
+            "name": "Verify native notebook, durable restart and full-resolution archive editing",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 14
+          },
+          {
+            "name": "Preserve notebook diagnostics immediately after a failed native scenario",
+            "status": "completed",
+            "conclusion": "skipped",
+            "number": 15
+          },
+          {
+            "name": "Verify actual Finder drops, original document bytes and proportional ImageIO decoding",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 16
+          },
+          {
+            "name": "Preserve documents diagnostics immediately after a failed native scenario",
+            "status": "completed",
+            "conclusion": "skipped",
+            "number": 17
+          },
+          {
+            "name": "Verify installed owner continuity, keyless password saving, fullscreen and tab layout",
+            "status": "completed",
+            "conclusion": "failure",
+            "number": 18
+          },
+          {
+            "name": "Preserve owner continuity diagnostics",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 19
+          },
+          {
+            "name": "Verify actual published64 to65 profile upgrade and native Update button",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 20
+          },
+          {
+            "name": "Verify actual signed-in published64 profile and v1 password vault migrate to65",
+            "status": "completed",
+            "conclusion": "failure",
+            "number": 21
+          },
+          {
+            "name": "Bind candidate bytes and actual installed native evidence",
+            "status": "completed",
+            "conclusion": "skipped",
+            "number": 22
+          },
+          {
+            "name": "Run actions/upload-artifact@v4",
+            "status": "completed",
+            "conclusion": "skipped",
+            "number": 23
+          },
+          {
+            "name": "Preserve failed bytes without treating them as a release candidate",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 24
+          },
+          {
+            "name": "Run actions/upload-artifact@v4",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 25
+          },
+          {
+            "name": "Post Run actions/setup-node@v4",
+            "status": "completed",
+            "conclusion": "skipped",
+            "number": 49
+          },
+          {
+            "name": "Post Run actions/checkout@v4",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 50
+          },
+          {
+            "name": "Complete job",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 51
+          }
+        ]
+      }
+    ]
+  },
+  "artifacts": {
+    "artifacts": [
+      {
+        "id": 16136616288,
+        "name": "mouse65-macos-owner-failure-diagnostics-1",
+        "size_in_bytes": 193748,
+        "url": "https://api.github.com/repos/jeep-jim/OSMINOG/actions/artifacts/16136616288",
+        "archive_download_url": "https://api.github.com/repos/jeep-jim/OSMINOG/actions/artifacts/16136616288/zip",
+        "expired": false,
+        "created_at": "2026-12-08T04:48:57Z",
+        "expires_at": "2026-12-22T04:48:55Z",
+        "updated_at": "2026-12-08T04:48:57Z",
+        "digest": "sha256:7f8d5f7f814e965f0e552a2694b4a405443c3a72c74ff1f0d1ee4b7ff660e7c9",
+        "workflow_run": {
+          "id": 47987376220,
+          "repository_id": 1345931696,
+          "head_repository_id": 1345931696,
+          "head_branch": "mouse/macos65-session-continuity",
+          "head_sha": "af03b3c6a3bebbf2ea6cbc5b7a009697bea37355"
+        }
+      },
+      {
+        "id": 16136350103,
+        "name": "mouse65-tv-contracts-1",
+        "size_in_bytes": 27577295,
+        "url": "https://api.github.com/repos/jeep-jim/OSMINOG/actions/artifacts/16136350103",
+        "archive_download_url": "https://api.github.com/repos/jeep-jim/OSMINOG/actions/artifacts/16136350103/zip",
+        "expired": false,
+        "created_at": "2026-12-08T04:38:05Z",
+        "expires_at": "2026-12-22T04:38:04Z",
+        "updated_at": "2026-12-08T04:38:05Z",
+        "digest": "sha256:c5b5cef31dd41e9daa1981773373b151870b08d369ef45c57b924e14d193ee5f",
+        "workflow_run": {
+          "id": 47987376220,
+          "repository_id": 1345931696,
+          "head_repository_id": 1345931696,
+          "head_branch": "mouse/macos65-session-continuity",
+          "head_sha": "af03b3c6a3bebbf2ea6cbc5b7a009697bea37355"
+        }
+      },
+      {
+        "id": 16135995882,
+        "name": "mouse65-public-readiness-1",
+        "size_in_bytes": 498,
+        "url": "https://api.github.com/repos/jeep-jim/OSMINOG/actions/artifacts/16135995882",
+        "archive_download_url": "https://api.github.com/repos/jeep-jim/OSMINOG/actions/artifacts/16135995882/zip",
+        "expired": false,
+        "created_at": "2026-12-08T04:32:57Z",
+        "expires_at": "2026-12-22T04:32:56Z",
+        "updated_at": "2026-12-08T04:32:57Z",
+        "digest": "sha256:d5eb926b674ac404fe169e968634f725f627b4c64ff77a9af3b96237757a81a3",
+        "workflow_run": {
+          "id": 47987376220,
+          "repository_id": 1345931696,
+          "head_repository_id": 1345931696,
+          "head_branch": "mouse/macos65-session-continuity",
+          "head_sha": "af03b3c6a3bebbf2ea6cbc5b7a009697bea37355"
+        }
+      },
+      {
+        "id": 16135722807,
+        "name": "mouse65-macos-arm64-verification-1",
+        "size_in_bytes": 23871698,
+        "url": "https://api.github.com/repos/jeep-jim/OSMINOG/actions/artifacts/16135722807",
+        "archive_download_url": "https://api.github.com/repos/jeep-jim/OSMINOG/actions/artifacts/16135722807/zip",
+        "expired": false,
+        "created_at": "2026-12-08T04:51:12Z",
+        "expires_at": "2026-12-22T04:51:08Z",
+        "updated_at": "2026-12-08T04:51:12Z",
+        "digest": "sha256:9730bf9646cfb9a5b937ef0c948162cdb11cd22d0960814f0e138f0490da3478",
+        "workflow_run": {
+          "id": 47987376220,
+          "repository_id": 1345931696,
+          "head_repository_id": 1345931696,
+          "head_branch": "mouse/macos65-session-continuity",
+          "head_sha": "af03b3c6a3bebbf2ea6cbc5b7a009697bea37355"
+        }
+      },
+      {
+        "id": 16135608154,
+        "name": "mouse65-unverified-build-failure-1",
+        "size_in_bytes": 268766748,
+        "url": "https://api.github.com/repos/jeep-jim/OSMINOG/actions/artifacts/16135608154",
+        "archive_download_url": "https://api.github.com/repos/jeep-jim/OSMINOG/actions/artifacts/16135608154/zip",
+        "expired": false,
+        "created_at": "2026-12-08T04:51:08Z",
+        "expires_at": "2026-12-22T04:50:54Z",
+        "updated_at": "2026-12-08T04:51:08Z",
+        "digest": "sha256:37f9e0877b6e239dd5bc956ccdbf6d7ab1f861fe040089bba61af0e0e63542e1",
+        "workflow_run": {
+          "id": 47987376220,
+          "repository_id": 1345931696,
+          "head_repository_id": 1345931696,
+          "head_branch": "mouse/macos65-session-continuity",
+          "head_sha": "af03b3c6a3bebbf2ea6cbc5b7a009697bea37355"
+        }
+      },
+      {
+        "id": 16135014064,
+        "name": "mouse65-macos-ui-failure-diagnostics-1",
+        "size_in_bytes": 4399973,
+        "url": "https://api.github.com/repos/jeep-jim/OSMINOG/actions/artifacts/16135014064",
+        "archive_download_url": "https://api.github.com/repos/jeep-jim/OSMINOG/actions/artifacts/16135014064/zip",
+        "expired": false,
+        "created_at": "2026-12-08T04:43:04Z",
+        "expires_at": "2026-12-22T04:43:02Z",
+        "updated_at": "2026-12-08T04:43:04Z",
+        "digest": "sha256:f6c9541918a8a59071914f18a4b6481c2aa96641856f2cfe703cd38fe2a9b2e3",
+        "workflow_run": {
+          "id": 47987376220,
+          "repository_id": 1345931696,
+          "head_repository_id": 1345931696,
+          "head_branch": "mouse/macos65-session-continuity",
+          "head_sha": "af03b3c6a3bebbf2ea6cbc5b7a009697bea37355"
+        }
+      }
+    ]
+  }
+}

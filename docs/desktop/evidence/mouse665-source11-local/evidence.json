@@ -1,0 +1,444 @@
+{
+  "schema": 1,
+  "version": "6.0.65",
+  "scope": "local portable contract executions; overlapping tests are not unique coverage",
+  "actualInstalled": false,
+  "physicalUserDeviceVerified": false,
+  "allPortableSource": "84ca99c23290325891e2d8243434d94509e7ac92",
+  "portableSteps": [
+    {
+      "name": "Verify retired device runtime and retained profile migration",
+      "exitCode": 0,
+      "seconds": 45.74
+    },
+    {
+      "name": "Verify Mac65 account, keyless saving, fullscreen, gestures and release readers",
+      "exitCode": 0,
+      "seconds": 68.74
+    },
+    {
+      "name": "Verify scoped Mac material fixture and exact restoration",
+      "exitCode": 0,
+      "seconds": 0.18
+    },
+    {
+      "name": "Verify quick panel composition and stateful window controls",
+      "exitCode": 0,
+      "seconds": 1.5
+    }
+  ],
+  "portableTotals": {
+    "logs": 31,
+    "nodeTestInvocations": 20,
+    "nodeTests": 1260,
+    "nodePass": 1260,
+    "nodeFail": 0,
+    "nodeSkipped": 0,
+    "pythonTestInvocations": 11,
+    "pythonTests": 294,
+    "pythonAllOK": true
+  },
+  "portableLogs": [
+    {
+      "file": "account65-contracts.log",
+      "bytes": 16984,
+      "sha256": "6895fe026bc523b79024f564fae7754e46ca2b87b4ce062ddad2408321d437ab",
+      "node": {
+        "tests": 151,
+        "pass": 151,
+        "fail": 0,
+        "skipped": 0
+      },
+      "python": null,
+      "pythonOK": null
+    },
+    {
+      "file": "avatar-contracts.log",
+      "bytes": 8339,
+      "sha256": "f7bac22b3e5bd3f3c1a7dc99a466a36017f08451b03390e24126a7f99a4596d5",
+      "node": {
+        "tests": 70,
+        "pass": 70,
+        "fail": 0,
+        "skipped": 0
+      },
+      "python": null,
+      "pythonOK": null
+    },
+    {
+      "file": "avatar-pixel-contracts.log",
+      "bytes": 1632,
+      "sha256": "e980ae44966dc9eaf2d14c2d5b7b875c4091c064ff2ebcf2bf43bd74a667ca45",
+      "node": null,
+      "python": 7,
+      "pythonOK": true
+    },
+    {
+      "file": "capture-reader-contracts.log",
+      "bytes": 1873,
+      "sha256": "7f07da58ed8eb4445009d70edfe0ef8be262bd366f58874a8d8b80534c87f4bf",
+      "node": null,
+      "python": 10,
+      "pythonOK": true
+    },
+    {
+      "file": "controls-reader-contracts.log",
+      "bytes": 3693,
+      "sha256": "a0cac0bd782d98664c709afc9f282ce8f7abd9916a7840bf329e2eb82f0164ec",
+      "node": null,
+      "python": 17,
+      "pythonOK": true
+    },
+    {
+      "file": "document-contracts.log",
+      "bytes": 4886,
+      "sha256": "77a2a96b0be6d6e3c21b69e73a7e04ef677c900c2555a9dd7860d538cadfb4a3",
+      "node": {
+        "tests": 46,
+        "pass": 46,
+        "fail": 0,
+        "skipped": 0
+      },
+      "python": null,
+      "pythonOK": null
+    },
+    {
+      "file": "document-reader-contracts.log",
+      "bytes": 690,
+      "sha256": "450aca1c8fa49a5edb432209c3ead5239c4992c7e8783dfba5784289431cef6c",
+      "node": null,
+      "python": 3,
+      "pythonOK": true
+    },
+    {
+      "file": "editing-tools-contracts.log",
+      "bytes": 9253,
+      "sha256": "96234e5caebb7582fcc28822eabb3e02fbda4e6e86ca8ad74b57336158a5a634",
+      "node": {
+        "tests": 85,
+        "pass": 85,
+        "fail": 0,
+        "skipped": 0
+      },
+      "python": null,
+      "pythonOK": null
+    },
+    {
+      "file": "gesture65-contracts.log",
+      "bytes": 13878,
+      "sha256": "8e3a1d57213cb9f5570a286d1a91654889331fd74a44437cc30832d41c42d726",
+      "node": {
+        "tests": 127,
+        "pass": 127,
+        "fail": 0,
+        "skipped": 0
+      },
+      "python": null,
+      "pythonOK": null
+    },
+    {
+      "file": "glass-capture-contracts.log",
+      "bytes": 832,
+      "sha256": "c1bfd4825364bf60b61394bd1741bfa6bf512580fd8e18305b13f78daf0745d5",
+      "node": {
+        "tests": 7,
+        "pass": 7,
+        "fail": 0,
+        "skipped": 0
+      },
+      "python": null,
+      "pythonOK": null
+    },
+    {
+      "file": "glass-persistence-contracts.log",
+      "bytes": 482,
+      "sha256": "a78936773437b75b58cac5a444adc0b0da9e02af5e70c6ec0dabadc40a082f27",
+      "node": {
+        "tests": 3,
+        "pass": 3,
+        "fail": 0,
+        "skipped": 0
+      },
+      "python": null,
+      "pythonOK": null
+    },
+    {
+      "file": "identity65-contracts.log",
+      "bytes": 5021,
+      "sha256": "a323d73b7033c196448efea238ad93c65728636c02e90dc6c9433c4230667d10",
+      "node": {
+        "tests": 42,
+        "pass": 42,
+        "fail": 0,
+        "skipped": 0
+      },
+      "python": null,
+      "pythonOK": null
+    },
+    {
+      "file": "input-anchor-contracts.log",
+      "bytes": 8980,
+      "sha256": "df5221d5abb549bb77fb5e2449f93ba322fde9d5df5a18fc4b879edecee241be",
+      "node": {
+        "tests": 88,
+        "pass": 88,
+        "fail": 0,
+        "skipped": 0
+      },
+      "python": null,
+      "pythonOK": null
+    },
+    {
+      "file": "input-typing-reader-contracts.log",
+      "bytes": 1491,
+      "sha256": "73a96fde8c7b4347262c4802ae5e7fd1c031f9ff587b9f09e44df0096767147a",
+      "node": null,
+      "python": 7,
+      "pythonOK": true
+    },
+    {
+      "file": "library-thumbnail-contracts.log",
+      "bytes": 1030,
+      "sha256": "250521950ab975e5c2fd23957cf2e59b453e8e10e99a49ef4a9a2338a4edf008",
+      "node": {
+        "tests": 9,
+        "pass": 9,
+        "fail": 0,
+        "skipped": 0
+      },
+      "python": null,
+      "pythonOK": null
+    },
+    {
+      "file": "material-fixture-contracts.log",
+      "bytes": 5033,
+      "sha256": "7f69d7c04a2c34267601e6c8b6f152c4abcf7249a7cf681910f8d0db60ebf8a1",
+      "node": null,
+      "python": 25,
+      "pythonOK": true
+    },
+    {
+      "file": "native-entrypoint-contracts.log",
+      "bytes": 1983,
+      "sha256": "3b037a6bdbb29e6842f5c2e722f3b44fa3a2384c2bfbd1c1620afc05f846653b",
+      "node": null,
+      "python": 9,
+      "pythonOK": true
+    },
+    {
+      "file": "native-pointer-contracts.log",
+      "bytes": 8005,
+      "sha256": "f54f629636ade7527f8ae4aa6dd1b24b1464bc4bf28bb9225f343cc2d48cf052",
+      "node": {
+        "tests": 69,
+        "pass": 69,
+        "fail": 0,
+        "skipped": 0
+      },
+      "python": null,
+      "pythonOK": null
+    },
+    {
+      "file": "notebook-contracts.log",
+      "bytes": 3931,
+      "sha256": "c5f497ad110b23c8d18171542d7afe79fe98d75b1e11d2f3ec4d5826fb42cea6",
+      "node": {
+        "tests": 34,
+        "pass": 34,
+        "fail": 0,
+        "skipped": 0
+      },
+      "python": null,
+      "pythonOK": null
+    },
+    {
+      "file": "owner65-contracts.log",
+      "bytes": 7499,
+      "sha256": "2f7f6f2754fbc9852210927bdd7d75915b64a0138281864a9da6497aeb2c90c8",
+      "node": {
+        "tests": 69,
+        "pass": 69,
+        "fail": 0,
+        "skipped": 0
+      },
+      "python": null,
+      "pythonOK": null
+    },
+    {
+      "file": "page-theme-contracts.log",
+      "bytes": 2587,
+      "sha256": "ce465199898c83788d08c5de1ab0220f5793e372a7e542d08fbce6f92b22b05a",
+      "node": {
+        "tests": 23,
+        "pass": 23,
+        "fail": 0,
+        "skipped": 0
+      },
+      "python": null,
+      "pythonOK": null
+    },
+    {
+      "file": "public-policy65-contracts.log",
+      "bytes": 576,
+      "sha256": "4da77ac2e377504539c27933d750c2692bf5788d02ef392263e39c04bf3056d4",
+      "node": null,
+      "python": 3,
+      "pythonOK": true
+    },
+    {
+      "file": "release65-readers.log",
+      "bytes": 34739,
+      "sha256": "532309917d03d17891031524bc9d9e6e5a63e8cfbc59b465958ea9bac5bb4eec",
+      "node": null,
+      "python": 180,
+      "pythonOK": true
+    },
+    {
+      "file": "renderer-reader-contracts.log",
+      "bytes": 2619,
+      "sha256": "82703ed6f0cb469af1aa5160d3e6746b078d25ad6b13e571af4b164863ffc951",
+      "node": null,
+      "python": 12,
+      "pythonOK": true
+    },
+    {
+      "file": "room-capacity65-contracts.log",
+      "bytes": 2502,
+      "sha256": "b85b0204252dde0db02b6f022081bba0ebfed3a1a57791c9a9f7868bc8283ff0",
+      "node": {
+        "tests": 23,
+        "pass": 23,
+        "fail": 0,
+        "skipped": 0
+      },
+      "python": null,
+      "pythonOK": null
+    },
+    {
+      "file": "search-account.log",
+      "bytes": 4805,
+      "sha256": "1aa080f04bc85764f8c21ed93d75bda523988d00a11edac2b2270e7f4c2e7cb2",
+      "node": {
+        "tests": 44,
+        "pass": 44,
+        "fail": 0,
+        "skipped": 0
+      },
+      "python": null,
+      "pythonOK": null
+    },
+    {
+      "file": "start-page.log",
+      "bytes": 5305,
+      "sha256": "874ff345d1a8dce32aaad5870b584fe9b87417e92485983b6696284425a4d04c",
+      "node": {
+        "tests": 50,
+        "pass": 50,
+        "fail": 0,
+        "skipped": 0
+      },
+      "python": null,
+      "pythonOK": null
+    },
+    {
+      "file": "ui-contracts.log",
+      "bytes": 29305,
+      "sha256": "b8c4f3be8ca7d34464a1cdcc674872ad5d35c70a86d9d24fd94be7b03d4c67ac",
+      "node": {
+        "tests": 270,
+        "pass": 270,
+        "fail": 0,
+        "skipped": 0
+      },
+      "python": null,
+      "pythonOK": null
+    },
+    {
+      "file": "update-driver.log",
+      "bytes": 1679,
+      "sha256": "7ef82e5a8a7b268ca6e566ef3c16c18c8602c5afc95a0f9bbfc1e7bc60fe3a4a",
+      "node": {
+        "tests": 17,
+        "pass": 17,
+        "fail": 0,
+        "skipped": 0
+      },
+      "python": null,
+      "pythonOK": null
+    },
+    {
+      "file": "update65-driver.log",
+      "bytes": 3403,
+      "sha256": "fdad83824e398f6183f0e6efb613ebc5428b8c8c26f95c7200749ccaafc7bb24",
+      "node": {
+        "tests": 33,
+        "pass": 33,
+        "fail": 0,
+        "skipped": 0
+      },
+      "python": null,
+      "pythonOK": null
+    },
+    {
+      "file": "upgrade-contracts.log",
+      "bytes": 3476,
+      "sha256": "cec679fa6fe5e8895bc2ef6035ac778003527e1d10581ea59402955d4f6d8b1b",
+      "node": null,
+      "python": 21,
+      "pythonOK": true
+    }
+  ],
+  "laterFocusedChecks": [
+    {
+      "file": "targeted-node.log",
+      "language": "Node",
+      "tests": 44,
+      "passed": true,
+      "bytes": 4618,
+      "sha256": "37518b6e15a02ec5a07f7e3dc66194569a23841b0bd1bd6552a465b10a5c2493",
+      "source": "cde49130"
+    },
+    {
+      "file": "escape-reader.log",
+      "language": "Python",
+      "tests": 4,
+      "passed": true,
+      "bytes": 730,
+      "sha256": "9c01e1875f3682d1652b8f8fc034e3d9c94d5ca78b647cc28713b411db0fbdd3",
+      "source": "cde49130"
+    },
+    {
+      "file": "restore-reader.log",
+      "language": "Python",
+      "tests": 11,
+      "passed": true,
+      "bytes": 2466,
+      "sha256": "745bb89522148ca36058dbfbf86fcef550b864099bc4d02a588dcce55d72dd11",
+      "source": "aa601887"
+    },
+    {
+      "file": "root-hit-node.log",
+      "source": "daac678eaa22cc5f0499a5127c71fa451dcd907b",
+      "language": "Node",
+      "tests": 20,
+      "passed": true,
+      "bytes": 2218,
+      "sha256": "25792be397b06bcbf5574453128609b6a0cdcc65167e7e9e75ff82180b217c6d"
+    },
+    {
+      "file": "root-hit-reader.log",
+      "source": "daac678eaa22cc5f0499a5127c71fa451dcd907b",
+      "language": "Python",
+      "tests": 10,
+      "passed": true,
+      "bytes": 1967,
+      "sha256": "8a22fdd3782dea58409891d537436c77b161caf3a6dd968f6c1f2f47c0bbda72"
+    }
+  ],
+  "publicationActivated": false,
+  "publisherPin": "NOT_READY",
+  "allPortableWorkflow": ".github/workflows/mouse-macos-ui65.yml",
+  "allPortableWorkflowSha256": "a71087c53361cc34bc4402ba3b1ba0770a46b47a78cc409d6eb4207db96f63c6",
+  "portableExecution": "Each workflow tv-contracts run step before portable-ready, bash -eo pipefail, Linux local environment; no Chromium or installed package claimed",
+  "finalLocalPreparation": "daac678eaa22cc5f0499a5127c71fa451dcd907b"
+}

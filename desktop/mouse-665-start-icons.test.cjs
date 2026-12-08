@@ -45,6 +45,28 @@ test('failed icon caching expires and new favicon metadata invalidates the old r
  f.tick(300001);f.icons.site(item,f.node());await turn();assert.equal(f.calls.length,2);
  f.icons.site({...item,favicon:'https://example.invalid/new.svg'},f.node());await turn();assert.equal(f.calls.length,3);
 });
+test('an existing failed box retries on the next show after TTL without rebuilding a settled image',async()=>{
+ let available=false;const f=fixture(()=>available?data:''),box=f.node(),item={url:'https://example.invalid/'};
+ f.icons.site(item,box);await turn();const fallback=box.innerHTML;f.icons.site(item,box);f.icons.refresh([box]);await turn();assert.equal(f.calls.length,1);
+ available=true;f.tick(300001);f.icons.site(item,box);await turn();assert.equal(f.calls.length,2);assert.deepEqual(f.calls[1],['icon',{url:item.url,retry:true}]);assert.equal(box.innerHTML,fallback);
+ f.images[0].emit('load');const image=box.children[0];f.tick(300001);f.icons.refresh([box],{force:true});f.icons.site(item,box);await turn();assert.equal(f.calls.length,2);assert.equal(box.children[0],image);
+});
+test('online retries failed existing boxes once per key and leaves pending, loaded and detached owners alone',async()=>{
+ let available=false;const f=fixture(()=>available?data:''),boxes=[f.node(),f.node()],detached=f.node();for(const box of [...boxes,detached])f.icons.provider('bing',box);await turn();
+ detached.isConnected=false;available=true;f.icons.refresh([...boxes,detached],{force:true});f.icons.refresh(boxes,{force:true});await turn();assert.equal(f.calls.length,2);assert.deepEqual(f.calls[1],['search-icon',{engine:'bing',retry:true}]);assert.equal(f.images.length,2);
+ for(const image of f.images)image.emit('load');f.icons.refresh(boxes,{force:true});await turn();assert.equal(f.calls.length,2);assert.equal(detached.children.length,0);
+});
+test('a same-box decode failure can retry a cached response after TTL',async()=>{
+ const f=fixture(),box=f.node();f.icons.provider('bing',box);await turn();f.images[0].emit('error');f.tick(300001);f.icons.refresh([box]);await turn();assert.equal(f.calls.length,2);f.images[1].emit('load');assert.equal(box.children[0],f.images[1]);
+});
+test('online during a pending request permits one retry after failure without concurrent duplicate loads',async()=>{
+ let release;const f=fixture(()=>f.calls.length===1?new Promise(resolve=>release=resolve):data),box=f.node();f.icons.provider('bing',box);await turn();
+ f.icons.refresh([box],{force:true});await turn();assert.equal(f.calls.length,1);release('');await turn();assert.equal(f.calls.length,2);f.images[0].emit('load');assert.equal(box.children[0],f.images[0]);
+});
+test('a later retry for another failed box joins the already pending retry of its shared key',async()=>{
+ let release;const f=fixture(()=>f.calls.length===1?'':new Promise(resolve=>release=resolve)),a=f.node(),b=f.node();f.icons.provider('bing',a);f.icons.provider('bing',b);await turn();
+ f.icons.refresh([a],{force:true});await turn();f.icons.refresh([b],{force:true});await turn();assert.equal(f.calls.length,2);release(data);await turn();assert.equal(f.images.length,2);
+});
 test('large start pages keep at most three pending icon requests',async()=>{
  let active=0,maximum=0;const releases=[];const f=fixture(()=>{active++;maximum=Math.max(maximum,active);return new Promise(resolve=>releases.push(()=>{active--;resolve('');}));});
  for(let n=0;n<15;n++)f.icons.site({url:'https://example.invalid/'+n},f.node());await turn();assert.equal(active,3);
@@ -60,4 +82,12 @@ test('provider icon requests resolve only known IDs to their own favicon without
  for(const id of ['https://foreign.invalid/', '../google', null, {}, 'unknown'])assert.equal(await icons.provider(id),'');assert.equal(calls.length,0);
  for(const engine of require('./mouse-search.cjs').ENGINES){const result=await icons.provider(engine.id);assert.match(result,/^data:image\/svg\+xml;base64,/);await icons.provider(engine.id);const call=calls.at(-1);assert.equal(call.url,new URL('/favicon.ico',engine.home).href);assert.equal(call.options.credentials,'omit');assert.equal(call.options.signal.aborted,false);}
  assert.equal(calls.length,12);
+});
+test('trusted retries bypass settled backend failures but preserve pending deduplication for providers and sites',async()=>{
+ let calls=0;const responses=[],browser={session:{fetch:async()=>{calls++;return new Promise(resolve=>responses.push(resolve));}}};
+ const icons=createIcons({app:{},browser,library:{data:{history:[{url:'https://example.invalid/'}]}},nativeImage:{}});
+ for(const get of [retry=>icons.provider('bing',retry),retry=>icons.site('https://example.invalid/',retry)]){
+  const before=calls,first=get(false);await turn();assert.equal(calls,before+1);responses.shift()({ok:false});assert.equal(await first,'');assert.equal(await get(false),'');assert.equal(calls,before+1);
+  const retries=[get(true),get(true)];await turn();assert.equal(calls,before+2);responses.shift()({ok:false});assert.deepEqual(await Promise.all(retries),['','']);
+ }
 });

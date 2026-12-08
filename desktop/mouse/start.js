@@ -88,6 +88,7 @@ globalThis.createMouseStart=({N,overlays,navigate,locale,status,currentTabs=()=>
   if(info.recentKey!==recentKey){const recent=root.querySelector('.recent-grid');recent.replaceChildren();for(const item of data.recent)recent.append(tile(item,info.pane,true));info.recentKey=recentKey;}
   const section=root.querySelector('.home-recent');section.hidden=!pref.showRecent||!data.recent.length;root.querySelector('.home-recent-title').textContent=tr('Недавно посещённые','Recently visited');
   root.querySelector('.home-customize').textContent=tr('⚙ Настроить страницу','⚙ Customize start page');
+  startIcons.refresh(root.querySelectorAll('.home-site-icon,.home-search-provider-icon'));
  }
  async function refresh(){const id=++generation;const value=await N.start('get');if(id!==generation)return;data=value;for(const [root,info] of roots){if(!root.isConnected){info.suggestions?.destroy();roots.delete(root);continue;}paint(root,info);}if(settings.open)settings.querySelector('#start-recent-visible').checked=data.preferences.showRecent;}
  function mount(slot,pane,enabled){
@@ -106,5 +107,8 @@ globalThis.createMouseStart=({N,overlays,navigate,locale,status,currentTabs=()=>
   if(data)paint(root,info);else void run(refresh);
  }
  const later=()=>{clearTimeout(refreshTimer);refreshTimer=setTimeout(()=>run(refresh),100);};N.onStart(later);N.onLibrary(later);
+ // Retry only failed, still-visible icons when connectivity returns. Ordinary
+ // refreshes retry after the existing cache lifetime; no polling or DOM rebuild.
+ globalThis.addEventListener?.('online',()=>{const boxes=[];for(const [root]of roots)if(root.isConnected)boxes.push(...root.querySelectorAll('.home-site-icon,.home-search-provider-icon'));if(searchPicker.open)boxes.push(...searchPicker.querySelectorAll('.home-search-provider-icon'));startIcons.refresh(boxes,{force:true});});
  return{mount,refresh,syncTabs,customize,editBookmark};
 };

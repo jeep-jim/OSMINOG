@@ -37,6 +37,8 @@ jobs:
     name: Mouse65 glass chrome and retained profile contracts
     runs-on: ubuntu-24.04
     timeout-minutes: 20
+    outputs:
+      portable_ready: ${{ steps['portable-ready'].outputs.ok }}
     steps:
     - uses: actions/checkout@v4
       with: {persist-credentials: false}
@@ -49,7 +51,7 @@ jobs:
         node --test desktop/mouse-645-account-click-trace.test.cjs desktop/mouse-639-adblock-smoke.test.cjs desktop/mouse-647-vault-native-key.test.cjs desktop/mouse-smoke-hit-target.test.cjs > "$RUNNER_TEMP/mouse65-tv-contracts/native-pointer-contracts.log" 2>&1
         node --test desktop/mouse-659-glass-persistence.test.cjs > "$RUNNER_TEMP/mouse65-tv-contracts/glass-persistence-contracts.log" 2>&1
         node --test desktop/mouse-659-glass-capture.test.cjs > "$RUNNER_TEMP/mouse65-tv-contracts/glass-capture-contracts.log" 2>&1
-        node --test desktop/mouse-color-picker.test.cjs desktop/mouse-664-appearance-ui.test.cjs desktop/mouse-664-avatar-overlay.test.cjs desktop/mouse-664-capture.test.cjs desktop/mouse-665-capture-preservation.test.cjs desktop/mouse-global-capture.test.cjs desktop/mouse-647-vault-native-key.test.cjs desktop/mouse-extensions-ui.test.cjs desktop/mouse-web-store-manager.test.cjs > "$RUNNER_TEMP/mouse65-tv-contracts/editing-tools-contracts.log" 2>&1
+        node --test desktop/mouse-color-picker.test.cjs desktop/mouse-664-appearance-ui.test.cjs desktop/mouse-664-avatar-overlay.test.cjs desktop/mouse-664-capture.test.cjs desktop/mouse-665-capture-preservation.test.cjs desktop/mouse-665-native-capture-priority.test.cjs desktop/mouse-global-capture.test.cjs desktop/mouse-647-vault-native-key.test.cjs desktop/mouse-extensions-ui.test.cjs desktop/mouse-web-store-manager.test.cjs > "$RUNNER_TEMP/mouse65-tv-contracts/editing-tools-contracts.log" 2>&1
         node --test desktop/mouse-page-theme.test.cjs > "$RUNNER_TEMP/mouse65-tv-contracts/page-theme-contracts.log" 2>&1
         node --test desktop/mouse-input-language.test.cjs desktop/mouse-input-correction.test.cjs desktop/mouse-664-input-typing-smoke.test.cjs > "$RUNNER_TEMP/mouse65-tv-contracts/input-anchor-contracts.log" 2>&1
         node --test desktop/mouse-notebook.test.cjs desktop/mouse-notebook-core.test.cjs desktop/mouse-662-archive-edit.test.cjs > "$RUNNER_TEMP/mouse65-tv-contracts/notebook-contracts.log" 2>&1
@@ -82,7 +84,7 @@ jobs:
         python3 -B -m unittest discover -s tools -p 'test_mouse660_avatar_pixels.py' -v > "$RUNNER_TEMP/mouse65-tv-contracts/avatar-pixel-contracts.log" 2>&1
     - name: Verify Mac65 account, keyless saving, fullscreen, gestures and release readers
       run: |
-        node --test desktop/mouse-665-workspace-restore.test.cjs desktop/mouse-lifecycle.test.cjs desktop/mouse665-build.test.cjs desktop/mouse-html-fullscreen.test.cjs desktop/mouse-password-device-save.test.cjs desktop/mouse-665-native-input.test.cjs desktop/mouse-665-escape-evidence.test.cjs desktop/mouse-665-account-smoke.test.cjs desktop/mouse-665-glass-smoke.test.cjs > "$RUNNER_TEMP/mouse65-tv-contracts/owner65-contracts.log" 2>&1
+        node --test desktop/mouse-665-workspace-restore.test.cjs desktop/mouse-665-workspace-restore-smoke.test.cjs desktop/mouse-lifecycle.test.cjs desktop/mouse665-build.test.cjs desktop/mouse-html-fullscreen.test.cjs desktop/mouse-password-device-save.test.cjs desktop/mouse-665-native-input.test.cjs desktop/mouse-665-escape-evidence.test.cjs desktop/mouse-665-account-smoke.test.cjs desktop/mouse-665-glass-smoke.test.cjs > "$RUNNER_TEMP/mouse65-tv-contracts/owner65-contracts.log" 2>&1
         (cd desktop && node --test mouse-614.test.cjs mouse-665-room-capacity.test.cjs) > "$RUNNER_TEMP/mouse65-tv-contracts/room-capacity65-contracts.log" 2>&1
         (cd desktop && node --test mouse-gesture.test.cjs mouse-burrow.test.cjs mouse-desktop-previews.test.cjs mouse-647-settings-overlay-geometry.test.cjs mouse-overlay-metadata.test.cjs mouse-desktop-slide.test.cjs) > "$RUNNER_TEMP/mouse65-tv-contracts/gesture65-contracts.log" 2>&1
         node --test tools/mouse665-update-button.test.cjs tools/mouse665-account-upgrade.test.cjs desktop/mouse-665-glass-tabs.test.cjs desktop/mouse-665-sampler-selection.test.cjs > "$RUNNER_TEMP/mouse65-tv-contracts/update65-driver.log" 2>&1
@@ -101,6 +103,9 @@ jobs:
       run: |
         cd desktop
         node --test mouse-608.test.cjs mouse-chrome-material.test.cjs mouse-613.test.cjs mouse-616.test.cjs mouse-floating-overlay.test.cjs mouse-overlay-metadata.test.cjs mouse-647-settings-overlay-geometry.test.cjs mouse-settings-overlay.test.cjs mouse-659-quick-dismiss.test.cjs mouse-659-glass-ui.test.cjs mouse-659-home-rooms.test.cjs mouse-659-chrome-icons.test.cjs mouse-659-inbox-ui.test.cjs mouse-659-connections-ui.test.cjs mouse-room-surface.test.cjs mouse-room-tabs.test.cjs mouse-context-menu.test.cjs mouse-context-menu-ui.test.cjs mouse-tray-notifications.test.cjs mouse-notification-tray.test.cjs mouse-burrow.test.cjs mouse-update-burrow.test.cjs mouse-637-update-ui-smoke.test.cjs mouse662-build.test.cjs mouse664-build.test.cjs mouse-660-ui-smoke.test.cjs > "$RUNNER_TEMP/mouse65-tv-contracts/ui-contracts.log" 2>&1
+    - name: Record successful portable contracts for installed diagnostics
+      id: portable-ready
+      run: echo 'ok=true' >> "$GITHUB_OUTPUT"
     - name: Verify single-tab popovers, outside mouse/touch dismissal and transparent page area
       env:
         PLAYWRIGHT_MODULE: ${{ runner.temp }}/mouse65-playwright/node_modules/playwright
@@ -147,6 +152,11 @@ jobs:
   mouse-arm64:
     name: Mouse65 installed macOS arm64 session continuity
     needs: [public-readiness, tv-contracts]
+    # Keep installed diagnostics available when a later renderer scenario fails.
+    # A failed renderer job still fails the complete source run; both the pin
+    # freezer and publisher require all three exact jobs to succeed separately.
+    # No installed work runs after failed portable contracts or cancellation.
+    if: ${{ !cancelled() && needs['public-readiness'].result == 'success' && needs['tv-contracts'].outputs.portable_ready == 'true' }}
     runs-on: macos-26
     timeout-minutes: 100
     defaults:

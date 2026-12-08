@@ -15,13 +15,14 @@ base.support = load('mouse665-macos-native.py')
 # Mac65 adds two themes of screen-color controls, the native AppKit sampler,
 # pixel-lens/text capture actions, and an installed extension lifecycle. Their
 # independent ledgers and bounded PNG sets are additional to retained63 proofs.
-# Retained114 + preservation35 PNGs and one JSON = at most150 files.
-base.MAX_FILES = 150
+# Retained114 + preservation35 PNGs/JSON + native-menu10 PNGs/JSON =161.
+base.MAX_FILES = 161
 base.WRITE_TIMEOUT = 600
 _capture64 = load('mouse665-capture-evidence.py')
 _controls64 = load('mouse665-controls-evidence.py')
 _preservation65 = load('mouse665-capture-preservation-evidence.py')
 base.EXTRA_SOURCES += ['desktop/mouse-665-capture-preservation-smoke.cjs', 'desktop/mouse/capture-priority.js', 'desktop/mouse-shell.cjs', 'desktop/mouse-global-capture.cjs', 'tools/mouse665-capture-preservation-evidence.py']
+base.EXTRA_SOURCES += ['desktop/mouse-665-native-menu-capture-smoke.cjs', 'tools/mouse665-native-menu-capture-evidence.py']
 _original_verify = base.verify
 
 def verify(output, package, tree, binding, execution):

@@ -32,7 +32,7 @@ support = load('mouse665-macos-native.py')
 need, read, write, digest, identity = support.need, support.read, support.write, support.digest, support.identity
 VERSION = '6.0.65'
 MODES = ('write', 'read', 'guest-read')
-MAX_FILES = 100
+MAX_FILES = 132  # Original owner artifacts plus the three restore launch receipts and OS frames.
 MAX_BYTES = 128 * 1024**2
 
 
@@ -215,6 +215,7 @@ def run(args):
         with urllib.request.urlopen(request, timeout=5) as response:
             need(response.status == 200 and json.loads(response.read()) == {'ok': True, 'deny': True}, 'cold restart network-denial control failed')
         summary['processes']['read'] = drive(executable, 'read', output, env, summary)
+        summary['workspaceRestore'] = load('mouse665-workspace-restore-native.py').run(executable, output, env, summary, config_file)
         fixture.terminate(); need(fixture.wait(timeout=10) == 0, 'identity fixture did not close cleanly'); fixture = None
         summary['passed'] = True; summary['finishedAt'] = datetime.now(timezone.utc).isoformat(); summary['artifacts'] = inventory(output)
         write(output / 'owner-summary.json', summary)

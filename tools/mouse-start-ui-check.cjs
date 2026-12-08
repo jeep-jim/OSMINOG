@@ -8,14 +8,14 @@ const svg='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><rect x="
 function fixture(){
  const query=new URLSearchParams(location.search),engineList=JSON.parse(document.querySelector('#engine-fixture').textContent),icon=document.querySelector('#icon-fixture').textContent;
  document.documentElement.dataset.theme=query.get('theme');document.documentElement.dataset.platform='darwin';
- globalThis.fixture={calls:[],navigations:[],choices:[],errors:[]};
+ globalThis.fixture={calls:[],navigations:[],choices:[],errors:[],iconsAvailable:true};
  const items=Array.from({length:9},(_,index)=>({id:'bookmark-'+index,url:'https://site-'+index+'.example.invalid/',title:index===1?'Очень длинное название сохранённого сайта для проверки обрезания':'Сайт '+(index+1),favicon:index===8?'':icon}));
  const data={preferences:{background:query.get('background')||'dusk',showRecent:true},bookmarks:{items,total:items.length},recent:items.slice(0,6),search:{engine:'google',name:'Google',engines:engineList}};
  const N={platform:'darwin',onStart(){},onLibrary(){},async start(action,args={}){
   globalThis.fixture.calls.push({action,args});
   if(action==='get')return structuredClone(data);
   if(action==='icon')return args.url.includes('site-8')?'':icon;
-  if(action==='search-icon')return engineList.some(row=>row.id===args.engine)?icon:'';
+  if(action==='search-icon')return globalThis.fixture.iconsAvailable&&engineList.some(row=>row.id===args.engine)?icon:'';
   if(action==='cancel-suggest')return true;
   if(action==='suggest')return{engine:args.engine,suggestions:[]};
   if(action==='preferences'){if(args.searchEngine){data.search.engine=args.searchEngine;data.search.name=engineList.find(row=>row.id===args.searchEngine).name;}return true;}
@@ -58,14 +58,18 @@ async function main(){
    const screenshot=path.join(output,name+'.png'),bytes=await page.screenshot({path:screenshot});report.screenshots.push({name:path.basename(screenshot),size:bytes.length,sha256:createHash('sha256').update(bytes).digest('hex')});
    const query=page.locator('.home-query');await query.fill('мышь browser');await query.press('Enter');
    assert.deepEqual(await page.evaluate(()=>fixture.navigations),[{value:'мышь browser',pane:'p1'}]);
-   let keyboardFocusRestored=null;
+   let keyboardFocusRestored=null,iconOnlineRecovered=null;
    if(width>=960){
+    await page.evaluate(()=>{fixture.iconsAvailable=false;});
     await page.locator('.home-search-engine').click();await page.locator('#start-search-engine-dialog [data-search-engine="bing"]').click();
+    await page.waitForFunction(()=>document.querySelector('.home-search-engine').dataset.searchEngine==='bing'&&document.querySelector('.home-search-engine .home-search-provider-icon svg')&&!document.querySelector('#start-search-engine-dialog').open&&document.activeElement===document.querySelector('.home-search-engine'));
+    await page.evaluate(()=>{fixture.retryOwner=document.querySelector('.home-search-engine');fixture.retryQuery=document.querySelector('.home-query');fixture.retryCard=document.querySelector('.recent-open');fixture.retryFocus=document.activeElement;fixture.iconsAvailable=true;dispatchEvent(new Event('online'));});
     await page.waitForFunction(()=>document.querySelector('.home-search-engine').dataset.searchEngine==='bing'&&document.querySelector('.home-search-provider-icon img')?.src.startsWith('data:image/'));
+    iconOnlineRecovered=await page.evaluate(()=>fixture.retryOwner===document.querySelector('.home-search-engine')&&fixture.retryQuery===document.querySelector('.home-query')&&fixture.retryCard===document.querySelector('.recent-open')&&fixture.retryFocus===document.activeElement&&fixture.calls.some(row=>row.action==='search-icon'&&row.args.engine==='bing'&&row.args.retry===true));assert.equal(iconOnlineRecovered,true);
     await page.locator('.home-search-engine').press('ArrowDown');await page.locator('#start-search-engine-dialog').press('Escape');keyboardFocusRestored=await page.locator('.home-search-engine').evaluate(node=>document.activeElement===node);assert.equal(keyboardFocusRestored,true);
     await page.locator('[data-home-tab="open-a"]').click();assert.deepEqual(await page.evaluate(()=>fixture.choices),[{id:'open-a',pane:'p1'}]);
    }
-   assert.deepEqual(errors,[]);assert.deepEqual(await page.evaluate(()=>fixture.errors),[]);const interaction=await page.evaluate(()=>({navigations:fixture.navigations,choices:fixture.choices,engine:document.querySelector('.home-search-engine').dataset.searchEngine,errors:fixture.errors}));report.cases.push({name,theme,background,geometry,interaction:{...interaction,keyboardFocusRestored},passed:true});await page.close();
+   assert.deepEqual(errors,[]);assert.deepEqual(await page.evaluate(()=>fixture.errors),[]);const interaction=await page.evaluate(()=>({navigations:fixture.navigations,choices:fixture.choices,engine:document.querySelector('.home-search-engine').dataset.searchEngine,errors:fixture.errors}));report.cases.push({name,theme,background,geometry,interaction:{...interaction,keyboardFocusRestored,iconOnlineRecovered},passed:true});await page.close();
   }
   report.passed=true;console.log('MOUSE_665_START_UI_PASS',report.cases.length);
  }finally{await fs.writeFile(path.join(output,'start-ui.json'),JSON.stringify(report,null,2)+'\n');await browser?.close();await new Promise(resolve=>server.close(resolve));}

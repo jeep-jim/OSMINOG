@@ -1,0 +1,15 @@
+test_atomic_replace_failure_cleans_up_without_ready_output (tools.test_mouse665_freeze_pin.AtomicReviewPinTests.test_atomic_replace_failure_cleans_up_without_ready_output) ... ok
+test_candidate_failure_leaves_no_ready_output_or_staging (tools.test_mouse665_freeze_pin.AtomicReviewPinTests.test_candidate_failure_leaves_no_ready_output_or_staging) ... ok
+test_configure_failure_leaves_no_ready_output_or_staging (tools.test_mouse665_freeze_pin.AtomicReviewPinTests.test_configure_failure_leaves_no_ready_output_or_staging) ... ok
+test_configured_pin_changes_are_rejected_without_promotion (tools.test_mouse665_freeze_pin.AtomicReviewPinTests.test_configured_pin_changes_are_rejected_without_promotion) ... ok
+test_existing_output_is_preserved (tools.test_mouse665_freeze_pin.AtomicReviewPinTests.test_existing_output_is_preserved) ... ok
+test_fsync_failure_cleans_up_before_validation (tools.test_mouse665_freeze_pin.AtomicReviewPinTests.test_fsync_failure_cleans_up_before_validation) ... ok
+test_output_created_during_validation_is_preserved (tools.test_mouse665_freeze_pin.AtomicReviewPinTests.test_output_created_during_validation_is_preserved) ... ok
+test_serialization_failure_creates_no_staging_file (tools.test_mouse665_freeze_pin.AtomicReviewPinTests.test_serialization_failure_creates_no_staging_file) ... ok
+test_staged_bytes_changed_during_validation_cannot_be_promoted (tools.test_mouse665_freeze_pin.AtomicReviewPinTests.test_staged_bytes_changed_during_validation_cannot_be_promoted) ... ok
+test_success_atomically_finalizes_only_after_both_validators (tools.test_mouse665_freeze_pin.AtomicReviewPinTests.test_success_atomically_finalizes_only_after_both_validators) ... ok
+
+----------------------------------------------------------------------
+Ran 10 tests in 0.004s
+
+OK
