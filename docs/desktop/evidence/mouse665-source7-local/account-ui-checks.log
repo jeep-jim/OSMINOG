@@ -1,0 +1,22 @@
+✔ Mouse ID is optional and an unconfigured server never pretends login or sync works (54.510583ms)
+✔ a completed native state read removes the loading notice and enables optional sign-in (37.21424ms)
+✔ registration validates a long password and requires matching confirmation before native IPC (55.086969ms)
+✔ password and owner activation code leave the DOM before registration starts; recovery is shown until acknowledgement (109.605811ms)
+✔ hiding during login preserves the number, clears the password and never reopens for a late reply (74.641981ms)
+✔ recovery survives hiding through native state and Copy or TXT never acknowledge it (104.475439ms)
+✔ failed Copy or TXT reports failure without false success or acknowledgement (60.782155ms)
+✔ registration drafts survive hiding but visible secret fields are cleared and masked again (79.894127ms)
+✔ hiding a registration does not cancel its recoverable native result (77.812833ms)
+✔ incognito still cancels a pending native sign-in and discards the account draft (61.241965ms)
+✔ incognito clears pending recovery, password fields and account details without exposing asynchronous replies (35.029418ms)
+✔ locked state offers only supported local Touch ID and displays native sync failures honestly (68.63823ms)
+✔ offline or rejected network credentials retain the account view and never open a password form automatically (73.143717ms)
+✔ remote device names are plain text and disconnect targets only its exact native device id (45.982798ms)
+ℹ tests 14
+ℹ suites 0
+ℹ pass 14
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1028.948007

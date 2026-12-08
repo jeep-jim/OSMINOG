@@ -1,0 +1,450 @@
+✖ cold startup retains exact local rooms, raw pages, positions, pins, history and active pane when cloud replaces or deletes them (15.417506ms)
+✖ pristine startup adopts remote rooms, while an empty customized room or local-only page remains local (5.245756ms)
+✖ a retained startup baseline stages the remote layout without repeatedly overwriting either device on polling (11.62154ms)
+✖ cold startup still uploads genuine offline tabs and bookmarks without importing or deleting remote pages locally (7.429015ms)
+ℹ tests 4
+ℹ suites 0
+ℹ pass 0
+ℹ fail 4
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 156.294715
+
+✖ failing tests:
+
+test at desktop/mouse-config-sync.test.cjs:98:1
+✖ cold startup retains exact local rooms, raw pages, positions, pins, history and active pane when cloud replaces or deletes them (15.417506ms)
+  AssertionError [ERR_ASSERTION]: replace-layout mouseDesktopsV1
+  + actual - expected
+  ... Skipped lines
+  
+    {
+  +   active: 'desk-1',
+  -   active: 'desk-3',
+      items: [
+        {
+          id: 'desk-1',
+          layout: {
+            active: 'p1',
+  ...
+            current: {
+  +           createdAt: 1796701177959,
+  +           id: '3d72a25f-0407-4f42-8168-2d32fae75396',
+  +           reason: 'sync'
+  -           createdAt: 10,
+  -           id: 'local-current',
+  -           reason: 'pin'
+            },
+            future: [],
+            past: [
+              {
+  +             createdAt: 1796701177959,
+  +             id: 'sync-local-history',
+  -             createdAt: 9,
+  -             id: 'local-before',
+                layout: {
+  +               active: 'p1',
+  -               active: 'p3',
+                  aiId: '',
+                  aiOpen: false,
+                  aiPreviewRatio: 0.5,
+                  aiSessions: {},
+                  aiWidth: 360,
+                  mode: '',
+  +               slots: {},
+  +               tabOrder: [],
+  -               pinnedPanes: {
+  -                 p1: '784aae71-d278-47ae-a1d6-90c91661523d',
+  -                 p2: 'cbab0709-8a53-40bf-afb3-e8a9ae61ea8a',
+  -                 p3: '1715b2a4-99ce-4884-93fc-1804040e5481'
+  -               },
+  -               slots: {
+  -                 p1: '784aae71-d278-47ae-a1d6-90c91661523d',
+  -                 p2: 'cbab0709-8a53-40bf-afb3-e8a9ae61ea8a',
+  -                 p3: '1715b2a4-99ce-4884-93fc-1804040e5481',
+  -                 p4: '2595fba3-26d9-4157-8f81-f25e7f30224c'
+  -               },
+  -               tabOrder: [
+  -                 '784aae71-d278-47ae-a1d6-90c91661523d',
+  -                 '2595fba3-26d9-4157-8f81-f25e7f30224c',
+  -                 'cbab0709-8a53-40bf-afb3-e8a9ae61ea8a',
+  -                 '1715b2a4-99ce-4884-93fc-1804040e5481'
+  -               ],
+                  tree: {
+  +                 id: 'p1'
+  -                 a: {
+  -                   a: {
+  -                     id: 'p1'
+  -                   },
+  -                   axis: 'y',
+  -                   b: {
+  -                     id: 'p2'
+  -                   },
+  -                   ratio: 0.5
+  -                 },
+  -                 axis: 'x',
+  -                 b: {
+  -                   a: {
+  -                     id: 'p3'
+  -                   },
+  -                   axis: 'y',
+  -                   b: {
+  -                     id: 'p4'
+  -                   },
+  -                   ratio: 0.5
+  -                 },
+  -                 ratio: 0.5
+                  }
+                },
+  +             reason: 'Другой вариант с устройства'
+  -             reason: 'layout'
+              }
+            ],
+            schema: 1
+          },
+          id: 'desk-3',
+          layout: {
+  +         active: 'p1',
+  -         active: 'p3',
+            aiId: '',
+            aiOpen: false,
+            aiPreviewRatio: 0.5,
+            aiSessions: {},
+            aiWidth: 360,
+            mode: '',
+  +         slots: {},
+  -         pinnedPanes: {
+  -           p1: '784aae71-d278-47ae-a1d6-90c91661523d',
+  -           p2: 'cbab0709-8a53-40bf-afb3-e8a9ae61ea8a',
+  -           p3: '1715b2a4-99ce-4884-93fc-1804040e5481'
+  -         },
+  -         slots: {
+  -           p1: '784aae71-d278-47ae-a1d6-90c91661523d',
+  -           p2: 'cbab0709-8a53-40bf-afb3-e8a9ae61ea8a',
+  -           p3: '1715b2a4-99ce-4884-93fc-1804040e5481',
+  -           p4: '2595fba3-26d9-4157-8f81-f25e7f30224c'
+  -         },
+            tabOrder: [
+              '784aae71-d278-47ae-a1d6-90c91661523d',
+  -           '2595fba3-26d9-4157-8f81-f25e7f30224c',
+              'cbab0709-8a53-40bf-afb3-e8a9ae61ea8a',
+              '1715b2a4-99ce-4884-93fc-1804040e5481'
+            ],
+            tree: {
+              a: {
+  +             id: 'p1'
+  -             a: {
+  -               id: 'p1'
+  -             },
+  -             axis: 'y',
+  -             b: {
+  -               id: 'p2'
+  -             },
+  -             ratio: 0.5
+              },
+              axis: 'x',
+              b: {
+  +             id: 'p2'
+  -             a: {
+  -               id: 'p3'
+  -             },
+  -             axis: 'y',
+  -             b: {
+  -               id: 'p4'
+  -             },
+  -             ratio: 0.5
+              },
+              ratio: 0.5
+            }
+          },
+  +       name: 'Remote room'
+  -       name: 'Рабочие чаты'
+        },
+        {
+          id: 'desk-4',
+          layout: {
+            active: 'p1',
+  ...
+        '1715b2a4-99ce-4884-93fc-1804040e5481': 'desk-3',
+  -     '2595fba3-26d9-4157-8f81-f25e7f30224c': 'desk-3',
+        '784aae71-d278-47ae-a1d6-90c91661523d': 'desk-3',
+        'cbab0709-8a53-40bf-afb3-e8a9ae61ea8a': 'desk-3',
+        'fb03d06c-e9ee-478c-a2ca-aa2802830707': 'desk-3'
+      },
+  -   recovery: {
+  -     items: [],
+  -     reason: 'local recovery'
+  -   },
+      schema: 2
+    }
+  
+      at TestContext.<anonymous> (/workspace/scratch/14a9143b77c0/mouse65-integration/desktop/mouse-config-sync.test.cjs:112:113)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.start (node:internal/test_runner/test:1262:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: { schema: 2, active: 'desk-1', items: [ [Object], [Object], [Object], [Object], [Object] ], members: { '784aae71-d278-47ae-a1d6-90c91661523d': 'desk-3', '0f65ba4d-ddde-4dcc-9392-a01e1b28d7b9': 'desk-5', 'cbab0709-8a53-40bf-afb3-e8a9ae61ea8a': 'desk-3', '1715b2a4-99ce-4884-93fc-1804040e5481': 'desk-3', 'fb03d06c-e9ee-478c-a2ca-aa2802830707': 'desk-3' } },
+    expected: { schema: 2, active: 'desk-3', items: [ [Object], [Object], [Object], [Object], [Object] ], members: { '784aae71-d278-47ae-a1d6-90c91661523d': 'desk-3', '2595fba3-26d9-4157-8f81-f25e7f30224c': 'desk-3', '0f65ba4d-ddde-4dcc-9392-a01e1b28d7b9': 'desk-5', 'cbab0709-8a53-40bf-afb3-e8a9ae61ea8a': 'desk-3', '1715b2a4-99ce-4884-93fc-1804040e5481': 'desk-3', 'fb03d06c-e9ee-478c-a2ca-aa2802830707': 'desk-3' }, recovery: { reason: 'local recovery', items: [] } },
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at desktop/mouse-config-sync.test.cjs:120:1
+✖ pristine startup adopts remote rooms, while an empty customized room or local-only page remains local (5.245756ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  ... Skipped lines
+  
+    {
+  +   active: 'desk-2',
+  -   active: 'desk-3',
+      items: [
+        {
+          id: 'desk-1',
+          layout: {
+            active: 'p1',
+  ...
+            mode: '',
+  +         slots: {
+  +           p1: '077cb373-f0ed-4737-8ab0-f8bd63e5f111'
+  +         },
+  +         tabOrder: [
+  +           '077cb373-f0ed-4737-8ab0-f8bd63e5f111'
+  +         ],
+  -         slots: {},
+  -         tabOrder: [],
+            tree: {
+              id: 'p1'
+            }
+          },
+  +       name: 'Remote'
+  -       name: 'Стол 2'
+        },
+        {
+          id: 'desk-3',
+          layout: {
+            active: 'p1',
+  ...
+      ],
+  +   members: {
+  +     '077cb373-f0ed-4737-8ab0-f8bd63e5f111': 'desk-2'
+  +   },
+  -   members: {},
+      schema: 2
+    }
+  
+      at TestContext.<anonymous> (/workspace/scratch/14a9143b77c0/mouse65-integration/desktop/mouse-config-sync.test.cjs:125:9)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: { schema: 2, active: 'desk-2', items: [ [Object], [Object], [Object], [Object], [Object] ], members: { '077cb373-f0ed-4737-8ab0-f8bd63e5f111': 'desk-2' } },
+    expected: { schema: 2, active: 'desk-3', items: [ [Object], [Object], [Object], [Object], [Object] ], members: {} },
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at desktop/mouse-config-sync.test.cjs:131:1
+✖ a retained startup baseline stages the remote layout without repeatedly overwriting either device on polling (11.62154ms)
+  AssertionError [ERR_ASSERTION]: Polling must not write into retained local pages
+  + actual - expected
+  ... Skipped lines
+  
+    {
+      browserSessions: {
+        'other-project': [
+          {
+            id: 'other',
+  ...
+        },
+  +     lastSyncedAt: 1796701177975,
+        local: {
+          appearance: {
+            paneMode: 'rounded',
+            whiteTone: 55
+          },
+  ...
+                  mode: '',
+  -               pinnedPanes: {},
+                  slots: {},
+                  tabOrder: [
+                    'ac39c30c-fde9-4deb-bad9-310bd5e4a3d9',
+                    '3d34717e-2c0b-40a8-886a-e151fefb79d6'
+                  ],
+  
+      at TestContext.<anonymous> (/workspace/scratch/14a9143b77c0/mouse65-integration/desktop/mouse-config-sync.test.cjs:138:96)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: { mouseDesktopsV1: { schema: 2, active: 'desk-3', items: [Array], members: [Object] }, quadroPreferences: { localOnlyPreference: 'retained', theme: 'dark', locale: 'ru', libraryWidth: 380, settingsWidth: 760, aiSites: [], flashWidth: 420, tree: [Object], slots: {}, active: 'p1', tabOrder: [Array], aiOpen: false, aiWidth: 360, aiId: '', aiSessions: {}, mode: '', aiPreviewRatio: 0.5, desktopId: 'desk-3', appearance: [Object] }, browserSessions: { 'trader-os-main': [Array], 'other-project': [Array] }, quadroStartTabs: [ [Object] ], quadroLibrary: { bookmarks: [] }, mouseAppearance: { paneMode: 'rounded', whiteTone: 55 }, mouseControlSettings: { showBrandName: true, showFavicons: true, desktopGestures: true, downloadBounce: true, downloadBadge: true, blockAds: false, syncWebsiteTheme: true }, mouseSyncLayoutAlternatives: [ [Object] ], quadroStartPage: { background: 'dusk', showRecent: true }, mouseSearch: { engine: 'google' }, mouseGlobalZoom: 1, mouseAccountSyncV1: { schema: 1, accountId: 2, revision: 7, local: [Object], cloud: [Object], lastSyncedAt: 1796701177975 } },
+    expected: { mouseDesktopsV1: { schema: 2, active: 'desk-3', items: [Array], members: [Object] }, quadroPreferences: { localOnlyPreference: 'retained', theme: 'dark', locale: 'ru', libraryWidth: 380, settingsWidth: 760, aiSites: [], flashWidth: 420, tree: [Object], slots: {}, active: 'p1', tabOrder: [Array], aiOpen: false, aiWidth: 360, aiId: '', aiSessions: {}, mode: '', aiPreviewRatio: 0.5, desktopId: 'desk-3', appearance: [Object] }, browserSessions: { 'trader-os-main': [Array], 'other-project': [Array] }, quadroStartTabs: [ [Object] ], quadroLibrary: { bookmarks: [] }, mouseAppearance: { paneMode: 'rounded', whiteTone: 55 }, mouseControlSettings: { showBrandName: true, showFavicons: true, desktopGestures: true, downloadBounce: true, downloadBadge: true, blockAds: false, syncWebsiteTheme: true }, mouseSyncLayoutAlternatives: [ [Object] ], quadroStartPage: { background: 'dusk', showRecent: true }, mouseSearch: { engine: 'google' }, mouseGlobalZoom: 1, mouseAccountSyncV1: { schema: 1, accountId: 2, revision: 7, local: [Object], cloud: [Object] } },
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at desktop/mouse-config-sync.test.cjs:141:1
+✖ cold startup still uploads genuine offline tabs and bookmarks without importing or deleting remote pages locally (7.429015ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  ... Skipped lines
+  
+    {
+      active: 'desk-3',
+      items: [
+        {
+          id: 'desk-1',
+  ...
+            slots: {},
+  +         tabOrder: [
+  +           '4ef67c04-df48-4ffd-9a5a-212a719bfbba'
+  +         ],
+  -         tabOrder: [],
+            tree: {
+              id: 'p1'
+            }
+          },
+          name: 'Стол 1'
+  ...
+            current: {
+  +           createdAt: 1796701177983,
+  +           id: '5e892705-c640-44f1-9f9d-f470d3e397da',
+  +           reason: 'sync'
+  -           createdAt: 10,
+  -           id: 'local-current',
+  -           reason: 'pin'
+            },
+            future: [],
+            past: [
+              {
+  +             createdAt: 1796701177983,
+  +             id: 'sync-local-history',
+  -             createdAt: 9,
+  -             id: 'local-before',
+                layout: {
+  +               active: 'p1',
+  -               active: 'p3',
+                  aiId: '',
+                  aiOpen: false,
+                  aiPreviewRatio: 0.5,
+                  aiSessions: {},
+                  aiWidth: 360,
+                  mode: '',
+  +               slots: {},
+  +               tabOrder: [],
+  -               pinnedPanes: {
+  -                 p1: 'cc3c1578-de1c-4a67-ad35-0ebbf8ada2ae',
+  -                 p2: 'f10523e0-0eb0-424f-87d3-cae029a16147',
+  -                 p3: 'db2e0ead-d6bd-4d94-8c38-4dde3ca2a095'
+  -               },
+  -               slots: {
+  -                 p1: 'cc3c1578-de1c-4a67-ad35-0ebbf8ada2ae',
+  -                 p2: 'f10523e0-0eb0-424f-87d3-cae029a16147',
+  -                 p3: 'db2e0ead-d6bd-4d94-8c38-4dde3ca2a095',
+  -                 p4: '1eee4561-dddd-46a1-8b03-c092684dbb08'
+  -               },
+  -               tabOrder: [
+  -                 'cc3c1578-de1c-4a67-ad35-0ebbf8ada2ae',
+  -                 '1eee4561-dddd-46a1-8b03-c092684dbb08',
+  -                 'f10523e0-0eb0-424f-87d3-cae029a16147',
+  -                 'db2e0ead-d6bd-4d94-8c38-4dde3ca2a095'
+  -               ],
+                  tree: {
+  +                 id: 'p1'
+  -                 a: {
+  -                   a: {
+  -                     id: 'p1'
+  -                   },
+  -                   axis: 'y',
+  -                   b: {
+  -                     id: 'p2'
+  -                   },
+  -                   ratio: 0.5
+  -                 },
+  -                 axis: 'x',
+  -                 b: {
+  -                   a: {
+  -                     id: 'p3'
+  -                   },
+  -                   axis: 'y',
+  -                   b: {
+  -                     id: 'p4'
+  -                   },
+  -                   ratio: 0.5
+  -                 },
+  -                 ratio: 0.5
+                  }
+                },
+  +             reason: 'Другой вариант с устройства'
+  -             reason: 'layout'
+              }
+            ],
+            schema: 1
+          },
+          id: 'desk-3',
+  ...
+              p1: 'cc3c1578-de1c-4a67-ad35-0ebbf8ada2ae',
+  -           p2: 'f10523e0-0eb0-424f-87d3-cae029a16147',
+  -           p3: 'db2e0ead-d6bd-4d94-8c38-4dde3ca2a095'
+            },
+            slots: {
+              p1: 'cc3c1578-de1c-4a67-ad35-0ebbf8ada2ae',
+  +           p2: '',
+  +           p3: '',
+  -           p2: 'f10523e0-0eb0-424f-87d3-cae029a16147',
+  -           p3: 'db2e0ead-d6bd-4d94-8c38-4dde3ca2a095',
+              p4: '1eee4561-dddd-46a1-8b03-c092684dbb08'
+            },
+            tabOrder: [
+              'cc3c1578-de1c-4a67-ad35-0ebbf8ada2ae',
+              '1eee4561-dddd-46a1-8b03-c092684dbb08',
+  +           '7daeae72-b47a-4334-b244-6e4991b690da',
+              'f10523e0-0eb0-424f-87d3-cae029a16147',
+              'db2e0ead-d6bd-4d94-8c38-4dde3ca2a095',
+  -           '7daeae72-b47a-4334-b244-6e4991b690da'
+            ],
+            tree: {
+              a: {
+                a: {
+                  id: 'p1'
+  ...
+          },
+  +       name: 'Remote name'
+  -       name: 'Рабочие чаты'
+        },
+        {
+          id: 'desk-4',
+          layout: {
+            active: 'p1',
+  ...
+        '28b033f1-97bb-4528-a679-a8c89e25bade': 'desk-3',
+  +     '4ef67c04-df48-4ffd-9a5a-212a719bfbba': 'desk-1',
+        '7daeae72-b47a-4334-b244-6e4991b690da': 'desk-3',
+        'cc3c1578-de1c-4a67-ad35-0ebbf8ada2ae': 'desk-3',
+        'db2e0ead-d6bd-4d94-8c38-4dde3ca2a095': 'desk-3',
+        'f10523e0-0eb0-424f-87d3-cae029a16147': 'desk-3'
+      },
+  -   recovery: {
+  -     items: [],
+  -     reason: 'local recovery'
+  -   },
+      schema: 2
+    }
+  
+      at TestContext.<anonymous> (/workspace/scratch/14a9143b77c0/mouse65-integration/desktop/mouse-config-sync.test.cjs:156:9)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: { schema: 2, active: 'desk-3', items: [ [Object], [Object], [Object], [Object], [Object] ], members: { 'cc3c1578-de1c-4a67-ad35-0ebbf8ada2ae': 'desk-3', '1eee4561-dddd-46a1-8b03-c092684dbb08': 'desk-3', '0b81e3f1-5ac7-4309-b279-0a04b877cae0': 'desk-5', '7daeae72-b47a-4334-b244-6e4991b690da': 'desk-3', '4ef67c04-df48-4ffd-9a5a-212a719bfbba': 'desk-1', 'f10523e0-0eb0-424f-87d3-cae029a16147': 'desk-3', 'db2e0ead-d6bd-4d94-8c38-4dde3ca2a095': 'desk-3', '28b033f1-97bb-4528-a679-a8c89e25bade': 'desk-3' } },
+    expected: { schema: 2, active: 'desk-3', items: [ [Object], [Object], [Object], [Object], [Object] ], members: { 'cc3c1578-de1c-4a67-ad35-0ebbf8ada2ae': 'desk-3', '1eee4561-dddd-46a1-8b03-c092684dbb08': 'desk-3', '0b81e3f1-5ac7-4309-b279-0a04b877cae0': 'desk-5', 'f10523e0-0eb0-424f-87d3-cae029a16147': 'desk-3', 'db2e0ead-d6bd-4d94-8c38-4dde3ca2a095': 'desk-3', '28b033f1-97bb-4528-a679-a8c89e25bade': 'desk-3', '7daeae72-b47a-4334-b244-6e4991b690da': 'desk-3' }, recovery: { reason: 'local recovery', items: [] } },
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
