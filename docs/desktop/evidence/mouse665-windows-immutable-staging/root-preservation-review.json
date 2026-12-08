@@ -1,0 +1,47 @@
+{
+  "schema": 1,
+  "decision": "ROOT_VERIFIED_COMPLETE_WINDOWS_IMMUTABLE_PRESERVATION",
+  "recordedAtUTC": "2026-12-08T17:07:35.728652+00:00",
+  "source": "f9448d9d741d7e432004980e0fc583facb0b08a6",
+  "tree": "1afb60f8f51b55ce1793bec5b09a8016cad09e6b",
+  "index": {
+    "bytes": 7920,
+    "sha256": "8578a6ed31ae0b5cec9d8f2c4dcfc296b2d9fffd4b5c5cc17e354fc79a43dbe9"
+  },
+  "parts": 21,
+  "allPartJSONAndDecodedHashesVerified": true,
+  "decodedConcatenationExactlySavedArchive": true,
+  "archive": {
+    "file": "windows65-immutable-evidence.zip",
+    "bytes": 3601258,
+    "sha256": "5b0fc455399e96d5dbd278529429da8d81c20dca4077bc2a0a44c888abfbd9eb",
+    "members": 2530,
+    "uncompressedBytes": 10587970,
+    "reproducibleByteEqualityVerified": true
+  },
+  "ordinarySafeUniqueMembers": 2530,
+  "originalMembers": 2529,
+  "originalBytes": 10167502,
+  "allMemberBytesEqualCurrentSelectedOriginals": true,
+  "fullMemberMapReconstructedExactly": true,
+  "operationHistory": {
+    "createBlobCallsWithExactReturnedSHA": 633,
+    "priorReturnedSHAReused": 21,
+    "requiredBlobs": 654,
+    "treeCreateCalls": 2,
+    "treeCreateTimeouts": 1,
+    "treeCreateSuccesses": 1,
+    "plainTreeGETs": 3,
+    "plainTreeGET404s": 3,
+    "plainTreeGETSuccesses": 0,
+    "recursiveTreeGETs": 1,
+    "recursiveTreeGETSuccesses": 1,
+    "recursiveEntries": 4556,
+    "plainVersusRecursiveResponseCause": "not established",
+    "commitCreations": 0,
+    "refChanges": 0,
+    "ciDispatches": 0,
+    "publications": 0
+  },
+  "scope": "Read-only verification of preserved originals; no project tests, network, source Git writes, ref/CI/pin or publication mutation."
+}
