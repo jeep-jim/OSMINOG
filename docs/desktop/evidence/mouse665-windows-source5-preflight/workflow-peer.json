@@ -1,0 +1,78 @@
+{
+  "schema": 1,
+  "kind": "mouse65-windows-source5-workflow-scoped-peer-review",
+  "observedAtUTC": "2026-12-08T08:44:30.605942+00:00",
+  "reviewer": "publisher_review",
+  "verdict": "APPROVE",
+  "repository": "jeep-jim/OSMINOG",
+  "source": "3713cf4d5094ee0ec14df6613ce18e3d55e2185f",
+  "soleParent": "01314e9cfb65e332fb5c41753e7e1797d4feaac2",
+  "tree": "c2eb786c6c6458280122c7d99836c4ffc3dd6f08",
+  "parentTree": "a6676d82f4a4e97bf6f609d229cb0691b1a40c9b",
+  "actualChangedPaths": [
+    ".github/workflows/mouse-windows-ui65.yml",
+    "desktop/mouse-665-windows-window-capture.test.cjs"
+  ],
+  "reviewedScope": [
+    ".github/workflows/mouse-windows-ui65.yml"
+  ],
+  "unreviewedChangedPaths": [
+    "desktop/mouse-665-windows-window-capture.test.cjs"
+  ],
+  "workflow": {
+    "path": ".github/workflows/mouse-windows-ui65.yml",
+    "before": {
+      "size": 16507,
+      "sha256": "79ec5243bf541f65b890a4158dd7bdf1cf4bbc5c0e667804a6ca21c0a70860b7"
+    },
+    "after": {
+      "size": 16836,
+      "sha256": "cd7a74e66ef2980699226ab9ee089334af706968fe0678d96efde76df5e7e718"
+    },
+    "addedBlock": {
+      "lineCount": 8,
+      "size": 329,
+      "sha256": "b61f927a5bdce947b3903298e530c5d2cb30289c56693bb59fcddaeaf6293ffc",
+      "text": "    - name: Preserve complete failing portable contract logs\n      if: failure()\n      uses: actions/upload-artifact@v4\n      with:\n        name: mouse65-windows-portable-failure-${{ github.run_attempt }}\n        path: ${{ runner.temp }}/mouse65-windows-unit-logs/*.log\n        if-no-files-found: warn\n        retention-days: 14\n",
+      "occurrences": 1
+    },
+    "removingExactlyAddedBlockReproducesParentBytes": true
+  },
+  "sourceAcceptanceAuthorities": {
+    "publisher": {
+      "commit": "44010e1b141cb13995d8aab24eac197b552ba495",
+      "path": "tools/mouse665-windows-publish.py",
+      "size": 74190,
+      "sha256": "14f6e10b8d7dcf5e9b59511db6f29ab31e764b028857553f8a3e2025fd5a1dc5"
+    },
+    "sourceReviewer": {
+      "commit": "633f0aa3b973f93dfaab18b3c4bd08647eab8622",
+      "path": "tools/mouse665-windows-source-review.py",
+      "size": 32029,
+      "sha256": "578ad2454210727e38c179c8216aed1d98a61d6942d7155569f011313cd4f343"
+    }
+  },
+  "findings": {
+    "fullTapWasAlreadyWrittenTo": "$RUNNER_TEMP/mouse65-windows-unit-logs/ui.log",
+    "newArtifactOnlyIf": "failure()",
+    "successfulNewRunArtifactCountRemains": 5,
+    "successfulOriginalArtifactNamesUnchanged": true,
+    "rendererUploadPathAndMemberSchemaUnchanged": true,
+    "mandatoryNodeAndPythonCommandsUnchanged": true,
+    "stdoutStderrRedirectsAndExitBehaviorUnchanged": true,
+    "jobsDependenciesPermissionsUnchanged": true,
+    "existingTail100Unchanged": true,
+    "readerChangesRequired": false
+  },
+  "limitation": "The exact-five R4 check counts all artifacts of the run; successful reruns of an earlier failed run with retained artifacts are not asserted acceptable. Preserve failure evidence and use a new source run for the corrected commit.",
+  "verification": {
+    "method": "Read immutable Git objects and frozen P4/R4 source; verify sole parent/two-path diff and exact eight-line block removal.",
+    "suitesRun": false,
+    "nativeRun": false,
+    "chromiumRun": false,
+    "sourceAcceptanceClaimed": false,
+    "nativeAcceptanceClaimed": false,
+    "remoteMutation": false,
+    "publicationTriggered": false
+  }
+}

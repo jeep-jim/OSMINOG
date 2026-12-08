@@ -1,0 +1,87 @@
+{
+  "schema": 1,
+  "source": {
+    "sha": "01314e9cfb65e332fb5c41753e7e1797d4feaac2",
+    "runId": "48020559676",
+    "attempt": "1",
+    "tree": "a6676d82f4a4e97bf6f609d229cb0691b1a40c9b"
+  },
+  "wholeRun": "failure",
+  "jobs": [
+    {
+      "id": 147320302159,
+      "name": "Mouse65 public identity and file rendezvous readiness",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "id": 147320302366,
+      "name": "Mouse65 Windows renderer and retained profile contracts",
+      "status": "completed",
+      "conclusion": "failure"
+    },
+    {
+      "id": 147320867572,
+      "name": "Mouse65 installed Windows x64 editing tools",
+      "status": "completed",
+      "conclusion": "skipped"
+    },
+    {
+      "id": 147320869166,
+      "name": "Mouse65 installed Windows x64 modern runner",
+      "status": "completed",
+      "conclusion": "skipped"
+    }
+  ],
+  "originalPortableNode": {
+    "tests": 934,
+    "passed": 930,
+    "failed": 1,
+    "skipped": 3,
+    "assertionName": null,
+    "assertionRetained": false
+  },
+  "diagnosticLoss": {
+    "nodeStdoutAndStderrRedirectedTo": "RUNNER_TEMP/mouse65-windows-unit-logs/ui.log",
+    "onlyLastLinesPrinted": 100,
+    "rendererOutputNotCreated": true,
+    "rendererArtifactUploaded": false,
+    "onlyArtifact": "mouse65-windows-public-readiness-1"
+  },
+  "actualWindowsCompileExecuted": false,
+  "actualWindowsInstalledExecuted": false,
+  "files": {
+    "public-artifact-proof.json": {
+      "size": 336,
+      "sha256": "38f975d725b99bdd16f6b8e8d21c6526c7cca29b51dbc7c18d76bd37eb1c4b22"
+    },
+    "mouse65-public-readiness.json": {
+      "size": 1955,
+      "sha256": "2b55976a8513739841c410c71fd8ff11a09583f950651f6531a8449da2b115e6"
+    },
+    "public.zip": {
+      "size": 687,
+      "sha256": "6326eec73ac0451e2ce8044e7a39733ee0474fdabd20da90fa488e12bfa6a963"
+    },
+    "artifacts.json": {
+      "size": 855,
+      "sha256": "8a1fdc9973d912ea2c6e0c0efc360678b6259853d3d9b9e16e42e82ddadcb850"
+    },
+    "source-commit.json": {
+      "size": 2226,
+      "sha256": "2181c75037b9b55a6c052070df340c03e68a040f830b7a9002725a372ef9875f"
+    },
+    "closing-jobs.json": {
+      "size": 7495,
+      "sha256": "1ffd448e91dc9501acfaadb404f49f33863a66ac2d34bd1b386b109990b32ddb"
+    },
+    "closing-run.json": {
+      "size": 12905,
+      "sha256": "4f91c57faf65be5243f0d99d3690d1399aa0133430e29742a7ac43aadeb4945b"
+    },
+    "ui-job.log": {
+      "size": 79260,
+      "sha256": "ee5efa7621bec9452b29146840a91ec09f9e74f36bbea5153604b7d454547275"
+    }
+  }
+}

@@ -1,0 +1,251 @@
+{
+  "schema": 1,
+  "decision": "APPROVE",
+  "scope": "Independent read-only Source5 fixture/runtime and exact portable before/after peer; not native or CI22 acceptance",
+  "baseSource": "01314e9cfb65e332fb5c41753e7e1797d4feaac2",
+  "commits": [
+    "3713cf4d5094ee0ec14df6613ce18e3d55e2185f",
+    "a8a25a47d3b7d7974ef8c9e5c96c9d7cde8dde80"
+  ],
+  "codeTree": "be4fd3688ab35f6cdd96d8417c6d8669a3bd029d",
+  "changedFilesIndependentlyMatchedToGit": [
+    {
+      "path": ".github/workflows/mouse-windows-ui65.yml",
+      "bytes": 16836,
+      "sha256": "cd7a74e66ef2980699226ab9ee089334af706968fe0678d96efde76df5e7e718"
+    },
+    {
+      "path": "desktop/mouse-665-windows-window-capture.test.cjs",
+      "bytes": 41709,
+      "sha256": "4b7f70defcfccfd2e323e29640410b77cde2bbf125a99a56de6a90bf81cf3dba"
+    },
+    {
+      "path": "tools/test_mouse665_windows_owner_foundation.py",
+      "bytes": 18126,
+      "sha256": "1f4c1ce1b260213c7f6bcbdd768352d7b58a4e72408c3839735ca097175f6c9a"
+    }
+  ],
+  "authorReceipt": {
+    "path": "/tmp/mouse65-windows-source4-fix/docs/desktop/evidence/mouse665-windows-source5-preflight/receipt.json",
+    "bytes": 6423,
+    "sha256": "c3b0ce9ceb760a7aa3ba80df0e8dbf357b56cd0c50e7d1cecbb8a534d323302e"
+  },
+  "allAuthorEvidenceHashesVerified": {
+    "environment.json": {
+      "size": 1336,
+      "sha256": "fdd1ac3c734b3668690578fcb2adb5e0d111f670a6ed559d70ebf03fcfc3c78c"
+    },
+    "workflow-peer.json": {
+      "size": 3371,
+      "sha256": "1e7e4a68e3570b8f691f730aeaeefb46c98d38b5b5e90ac0f97eb13ed0055c18"
+    },
+    "after-public-probe.log": {
+      "size": 1943,
+      "sha256": "353d005203ebe3aace1082ccccaf969b9ce34c3e1db7a021460752233d043867"
+    },
+    "after-entrypoints.log": {
+      "size": 1983,
+      "sha256": "de98a72d866971a5a2751e842223c75565f0f730e233d336a0c668c5fab33fc9"
+    },
+    "after-capture-reader.log": {
+      "size": 1873,
+      "sha256": "fb8af4fca1482abe01ea635826535ec5f6fc848d0077c0f96ab446b4e54c8a97"
+    },
+    "after-retained-renderer.log": {
+      "size": 2619,
+      "sha256": "cc4a16861f968277c72361e8ca3eba7db10020441026e9416697de09d946fb0c"
+    },
+    "after-readers.log": {
+      "size": 72190,
+      "sha256": "43a74a99260c5c3cfc559bf739c73bea79ce4875a8aa013fdaca9723b5c17661"
+    },
+    "after-ui.log": {
+      "size": 103789,
+      "sha256": "79763e5efdcf706bc7504100c1243d1277139b4c2a1c02bee00980dd5b895163"
+    },
+    "step7.sh": {
+      "size": 2811,
+      "sha256": "19e43d8ebfb8b724c8e8553ed3e309c765cbaaff3dc498c8bff3a3e219f2490f"
+    },
+    "first-after-readers.log": {
+      "size": 140945,
+      "sha256": "3afeb4a4969bafc9987681d1aa25e4ed8f550a50609d9fd941e6990eb0ea2118"
+    },
+    "first-after-node.log": {
+      "size": 103732,
+      "sha256": "e3ccdfc1acb08a2700a5584414765d0c6970c3a087d7e71461768ee369d391f0"
+    },
+    "second-sparse-node.log": {
+      "size": 105758,
+      "sha256": "380d4aea7b43908382dc730dc8d3dce5c0cef6798ea0c6c3f738e7aa6d4abc63"
+    },
+    "initial-sparse-node.log": {
+      "size": 105765,
+      "sha256": "cd3e317157480649c390158fddb69bcfe5e1f2539ce299248ffccb84d8ada7a4"
+    },
+    "before-node.log": {
+      "size": 104706,
+      "sha256": "876a253197d5768e9d728d40e26d6f63226c0066e0314b53c5d9bc182fcf85a0"
+    }
+  },
+  "copiedOriginalLogsAndScriptByteMatched": {
+    "before-node.log": "/tmp/mouse65-windows-source4-failure/before-verified-source/mouse65-windows-unit-logs/ui.log",
+    "initial-sparse-node.log": "/tmp/mouse65-windows-source4-failure/before/mouse65-windows-unit-logs/ui.log",
+    "second-sparse-node.log": "/tmp/mouse65-windows-source4-failure/before-complete-source/mouse65-windows-unit-logs/ui.log",
+    "first-after-node.log": "/tmp/mouse65-windows-source4-failure/after/mouse65-windows-unit-logs/ui.log",
+    "first-after-readers.log": "/tmp/mouse65-windows-source4-failure/after/mouse65-windows-unit-logs/readers.log",
+    "step7.sh": "/tmp/mouse65-windows-source4-failure/step7.sh",
+    "after-ui.log": "/tmp/mouse65-windows-source4-failure/after-complete-environment/mouse65-windows-unit-logs/ui.log",
+    "after-readers.log": "/tmp/mouse65-windows-source4-failure/after-complete-environment/mouse65-windows-unit-logs/readers.log",
+    "after-retained-renderer.log": "/tmp/mouse65-windows-source4-failure/after-complete-environment/mouse65-windows-unit-logs/retained-renderer.log",
+    "after-capture-reader.log": "/tmp/mouse65-windows-source4-failure/after-complete-environment/mouse65-windows-unit-logs/capture-reader.log",
+    "after-entrypoints.log": "/tmp/mouse65-windows-source4-failure/after-complete-environment/mouse65-windows-unit-logs/entrypoints.log",
+    "after-public-probe.log": "/tmp/mouse65-windows-source4-failure/after-complete-environment/mouse65-windows-unit-logs/public-probe.log"
+  },
+  "verifiedFindings": {
+    "productionNativeAndReaderPathsUnchanged": true,
+    "realExportedHelper": "tabstripScrollPosition imported from shipped mouse-613-ui.js and directly injected into extracted fit VM",
+    "rectangles": "left/top/right/bottom derived from each current x/y/width/height; no constant expected edges",
+    "scrollLeft": "numeric zero models initial visible active first tab; existing header regression covers separate hidden/fractional edge case",
+    "padding": "endSpace read from actual fit CSS property, subtracted from fixture flex width and included in exact final edge equation",
+    "strictExistingAssertions": "28px minimum,8px room gap,1032px strip width,100-tab overflow,icons/compact density and1e-9 geometry tolerance retained; new endSpace=1 and scrollLeft=0 assertions added",
+    "foundationPositiveFixture": "12 ordered synthetic width observations; existing9 negative mutations preserved,3 missing/reversed/no-padding mutations added",
+    "step7BodyExactBeforeAfter": true,
+    "step7CommandCount": 6,
+    "oldLocalNode": {
+      "exitCode": 1,
+      "tests": 934,
+      "passed": 930,
+      "failed": 1,
+      "skipped": 3,
+      "failure": "ReferenceError: tabstripScrollPosition is not defined",
+      "test": "current65 Windows literal fit keeps classic tabs readable and scrollable with one small outside-room gap",
+      "log": "before-node.log",
+      "pythonCommandsExecuted": 0
+    },
+    "finalLocalResult": {
+      "exitCode": 0,
+      "node": {
+        "tests": 934,
+        "passed": 931,
+        "failed": 0,
+        "skipped": 3,
+        "log": "after-ui.log"
+      },
+      "python": [
+        {
+          "log": "after-readers.log",
+          "tests": 311,
+          "passed": 311,
+          "exitCode": 0
+        },
+        {
+          "log": "after-retained-renderer.log",
+          "tests": 12,
+          "passed": 12,
+          "exitCode": 0
+        },
+        {
+          "log": "after-capture-reader.log",
+          "tests": 10,
+          "passed": 10,
+          "exitCode": 0
+        },
+        {
+          "log": "after-entrypoints.log",
+          "tests": 9,
+          "passed": 9,
+          "exitCode": 0
+        },
+        {
+          "log": "after-public-probe.log",
+          "tests": 11,
+          "passed": 11,
+          "exitCode": 0
+        }
+      ],
+      "pythonTotal": 353,
+      "allSixCommandsCompleted": true
+    },
+    "intermediateFailuresPreserved": [
+      {
+        "logs": [
+          "initial-sparse-node.log",
+          "second-sparse-node.log"
+        ],
+        "cause": "Both contain real missing-helper ReferenceError plus one local sparse-checkout ENOENT for unchanged Source2 raw. The second sparse add was invoked from desktop and did not materialize the root path; root-cwd materialization then verified exact Git bytes."
+      },
+      {
+        "logs": [
+          "first-after-node.log",
+          "first-after-readers.log"
+        ],
+        "nodePassed": 931,
+        "nodeFailed": 0,
+        "nodeSkipped": 3,
+        "pythonTests": 311,
+        "pythonErrors": 8,
+        "cause": "One unchanged synthetic foundation row lacked the mandatory twelve width observations; seven ASAR path errors came from NODE_PATH-only setup without desktop/node_modules. Tests and strict reader were not relaxed: fixture was completed and same-lock dependencies exposed at expected local path."
+      }
+    ],
+    "packageLockMatchesSourceBeforeAfterAndReusedDependencies": true,
+    "asarInstalledBytesAndVersionMatchRecordedEnvironment": true,
+    "temporaryDependencySymlinkRemoved": true
+  },
+  "environment": {
+    "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+    "osRelease": "PRETTY_NAME=\"Debian GNU/Linux 13 (trixie)\"\nNAME=\"Debian GNU/Linux\"\nVERSION_ID=\"13\"\nVERSION=\"13 (trixie)\"\nVERSION_CODENAME=trixie\nDEBIAN_VERSION_FULL=13.7\nID=debian\nHOME_URL=\"https://www.debian.org/\"\nSUPPORT_URL=\"https://www.debian.org/support\"\nBUG_REPORT_URL=\"https://bugs.debian.org/\"\n",
+    "node": "v24.22.3",
+    "python": "Python 3.12.16",
+    "CI": null,
+    "GITHUB_ACTIONS": null,
+    "NODE_PATH": "/workspace/scratch/14a9143b77c0/OSMINOG/desktop/node_modules",
+    "sourcePackageLock": {
+      "size": 159502,
+      "sha256": "dd4779eb2f443d5fc3af2da093bdbdbf263ec142fa4c15ec77107fba82404c64"
+    },
+    "reusedPackageLock": {
+      "size": 159502,
+      "sha256": "dd4779eb2f443d5fc3af2da093bdbdbf263ec142fa4c15ec77107fba82404c64"
+    },
+    "asarInstalledVersion": "3.4.1",
+    "asarModule": {
+      "size": 13658,
+      "sha256": "91e89e96324626b140f3e897dffaca6e3cbb1135c4192ce6ceaa0e84af4ba152"
+    },
+    "dependencySymlink": {
+      "path": "/tmp/mouse65-windows-source4-fix/desktop/node_modules",
+      "target": "/workspace/scratch/14a9143b77c0/OSMINOG/desktop/node_modules",
+      "tracked": false
+    },
+    "ciBoundary": {
+      "os": "ubuntu-24.04",
+      "node": "22.23.5",
+      "python": "3.12.16",
+      "sameNodeRuntime": false,
+      "sameLinuxDistribution": false
+    }
+  },
+  "separateWorkflowPeer": {
+    "path": "/tmp/mouse65-windows-source4-fix/docs/desktop/evidence/mouse665-windows-source5-preflight/workflow-peer.json",
+    "bytes": 3371,
+    "sha256": "1e7e4a68e3570b8f691f730aeaeefb46c98d38b5b5e90ac0f97eb13ed0055c18"
+  },
+  "limits": {
+    "originalCiFailureAssertionRetained": false,
+    "localReproductionSeparatelyIdentified": true,
+    "localNode": "24.22.3",
+    "ciNode": "22.23.5",
+    "localOs": "Debian13",
+    "ciOs": "Ubuntu24.04",
+    "python": "3.12.16",
+    "platformSkippedNodeTests": 3,
+    "suitesRepeatedByPeer": false,
+    "downloadsByPeer": 0,
+    "chromiumRunByPeer": false,
+    "windowsSdkCompiledByPeer": false,
+    "nativeAccepted": false,
+    "refsChangedByPeer": false,
+    "publicationAttempted": false
+  }
+}

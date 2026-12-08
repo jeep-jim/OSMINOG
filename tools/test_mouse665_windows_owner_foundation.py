@@ -225,6 +225,10 @@ class CurrentRoomRawTests(unittest.TestCase):
     def test_complete_header_and_trusted_title_drag_then_refuse_old_12_cap_or_close_target(self):
         row=dict(hundred=header(100),newest=header(101),iconHit={'id':'room-a-extra-88','close':False,'title':True},
                  explicitlyClosedNewTab='fixture-new-1',roomPaneLimit=12,
+                 fractionalWidths=[dict(total=total,width=width,endPadding=1,
+                     strip=box(0,0,width-200,44),active=box(width-229,0,28,44),
+                     scrollWidth=total*28+9,clientWidth=width-200,scrollLeft=total*28+9-(width-200))
+                     for total in (100,101) for width in (1000,1015,1016,1017,1024,1440)],
                  drag={'id':'room-a-extra-88','pane':'p1','source':{'id':'room-a-extra-88','title':True,'control':False,
                       'point':{'x':386,'y':22},'closeBounds':box(386,0,14,14),
                       'down':{'trusted':True,'button':0,'id':'room-a-extra-88','title':True,'control':False}}})
@@ -233,7 +237,9 @@ class CurrentRoomRawTests(unittest.TestCase):
                    lambda v:v['hundred']['tabs'][12].update(gap=False),lambda v:v['hundred']['tabs'][1].update(group='outside'),
                    lambda v:v['hundred']['tabs'][-1].update(bounds=box(500,0,28,44)),
                    lambda v:v['drag']['source']['down'].update(trusted=False),lambda v:v['drag']['source'].update(control=True),
-                   lambda v:v['drag']['source'].update(point={'x':393,'y':7}),lambda v:v['iconHit'].update(close=True)]
+                   lambda v:v['drag']['source'].update(point={'x':393,'y':7}),lambda v:v['iconHit'].update(close=True),
+                   lambda v:v.pop('fractionalWidths'),lambda v:v['fractionalWidths'].reverse(),
+                   lambda v:v['fractionalWidths'][0].update(endPadding=0)]
         for mutate in mutations:
             value=copy.deepcopy(row);mutate(value)
             with self.subTest(mutate=mutate),self.assertRaises(ValueError):rooms.verify_room_header(value)

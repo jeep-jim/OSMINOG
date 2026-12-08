@@ -60,7 +60,7 @@ function polishPaintHost(theme='light',mode='rounded'){
  // This host models DOM rectangles and computed styles; actual native capture
  // remains in the installed fixture. Appearance supplies the real solid CSS.
  const base={display:'block',visibility:'visible',opacity:'1',filter:'none',backgroundColor:'rgba(0, 0, 0, 0)',backgroundImage:'none',boxShadow:'none',content:'none'};
- function node(tag,id,bounds,parent=null,style={}){return{tagName:tag,id,parentElement:parent,isConnected:true,bounds:{...bounds},style:{...base,...style},dataset:{},classList:{contains:()=>false},getBoundingClientRect(){return this.bounds;},contains(other){for(let e=other;e;e=e.parentElement)if(e===this)return true;return false;},querySelectorAll(){return[];}};}
+ function node(tag,id,bounds,parent=null,style={}){return{tagName:tag,id,parentElement:parent,isConnected:true,bounds:{...bounds},style:{...base,...style},dataset:{},classList:{contains:()=>false},getBoundingClientRect(){const b=this.bounds;return{...b,left:b.x,top:b.y,right:b.x+b.width,bottom:b.y+b.height};},contains(other){for(let e=other;e;e=e.parentElement)if(e===this)return true;return false;},querySelectorAll(){return[];}};}
  const root=node('HTML','',{x:0,y:0,width:1200,height:820}),body=node('BODY','',{x:0,y:0,width:1200,height:820},root),toolbar=node('HEADER','',{x:0,y:0,width:1200,height:40},body,{backgroundColor:A.surfaceCSS(appearance.surfaces[theme].top)}),strip=node('DIV','tabstrip',{x:42,y,width:1028,height:h},toolbar);
  root.dataset={platform:'win32',theme,paneMode:mode,viewMode:'grid',surfaceTop:'custom',glassTop:'false'};body.classList={contains:()=>false};
  const tabs=[node('DIV','',{x:42,y,width:230,height:h},strip),node('DIV','',{x:273,y,width:230,height:h},strip)],title=node('BUTTON','',{x:86,y,width:186,height:h},tabs[0]),close=node('BUTTON','',{x:37,y,width:20,height:h},tabs[0]),traffic=node('DIV','traffic',{x:1074,y:4,width:126,height:32},toolbar),buttons=[0,1,2].map((v)=>node('BUTTON','window-'+v,{x:1077+v*40,y:4,width:40,height:32},traffic)),newTab=node('BUTTON','new-tab',{x:8,y:4,width:28,height:32},toolbar,{backgroundColor:'rgba(255, 255, 255, 0.16)'});
@@ -73,17 +73,17 @@ function polishPaintHost(theme='light',mode='rounded'){
 
 
 function fitPolishPaintHost(host){
- const fs=require('node:fs'),vm=require('node:vm'),arrangement=fs.readFileSync(require.resolve('./mouse/mouse-613-ui.js'),'utf8'),css=fs.readFileSync(require.resolve('./mouse/mouse-613.css'),'utf8'),{tabstripAvailableWidth,tabstripFit}=require('./mouse/mouse-613-ui.js'),start=arrangement.indexOf('  function fit(){'),end=arrangement.indexOf('\n  function refresh(){',start);
+ const fs=require('node:fs'),vm=require('node:vm'),arrangement=fs.readFileSync(require.resolve('./mouse/mouse-613-ui.js'),'utf8'),css=fs.readFileSync(require.resolve('./mouse/mouse-613.css'),'utf8'),{tabstripAvailableWidth,tabstripFit,tabstripScrollPosition}=require('./mouse/mouse-613-ui.js'),start=arrangement.indexOf('  function fit(){'),end=arrangement.indexOf('\n  function refresh(){',start);
  assert.ok(start>=0&&end>start);assert.match(css,/\.toolbar #tabstrip\{flex:0 1 auto;min-width:0;/);assert.match(css,/\.toolbar #tabstrip \.tab-item\{flex:0 1 230px;min-width:var\(--mouse-tab-min-width,0px\);max-width:230px;/);
  const {toolbar,strip,tabs,scope}=host,frames=[];toolbar.clientWidth=toolbar.bounds.width;toolbar.style={...toolbar.style,paddingLeft:'8px',paddingRight:'126px',columnGap:'6px'};toolbar.children=host.nodes.filter(e=>e.parentElement===toolbar);host.nodes.find(e=>e.id==='traffic').style.position='absolute';
- strip.querySelectorAll=selector=>selector==='.tab-item'?tabs:[];strip.style.setProperty=(name,value)=>strip.style[name]=value;Object.defineProperty(strip.style,'width',{configurable:true,get:()=>strip.bounds.width+'px',set:value=>strip.bounds.width=parseFloat(value)});
- const context={sizeFrame:0,fitSignature:'',strip,$:selector=>selector==='.toolbar'?toolbar:null,N:scope.MouseNative,m:scope.MouseTest.model,getComputedStyle:scope.getComputedStyle,tabstripFit,tabstripAvailableWidth:(...args)=>tabstripAvailableWidth(...args,scope.getComputedStyle),requestAnimationFrame(fn){frames.push(fn);return frames.length;}};
+ strip.scrollLeft=0;strip.querySelectorAll=selector=>selector==='.tab-item'?tabs:[];strip.style.setProperty=(name,value)=>strip.style[name]=value;Object.defineProperty(strip.style,'width',{configurable:true,get:()=>strip.bounds.width+'px',set:value=>strip.bounds.width=parseFloat(value)});
+ const context={sizeFrame:0,fitSignature:'',strip,$:selector=>selector==='.toolbar'?toolbar:null,N:scope.MouseNative,m:scope.MouseTest.model,getComputedStyle:scope.getComputedStyle,tabstripFit,tabstripScrollPosition,tabstripAvailableWidth:(...args)=>tabstripAvailableWidth(...args,scope.getComputedStyle),requestAnimationFrame(fn){frames.push(fn);return frames.length;}};
  vm.runInNewContext(arrangement.slice(start,end)+';fit();',context);assert.equal(frames.length,1);frames[0]();
  // Only CSS flex geometry is modeled here. The sizing callback and available
  // width calculation above are the literal shipped production functions.
- const gap=parseFloat(strip.style['--mouse-tab-gap']),minWidth=parseFloat(strip.style['--mouse-tab-min-width']),group=tabs.some(tab=>tab.dataset.roomGap==='true')?8:0,width=Math.max(minWidth,Math.min(230,(strip.bounds.width-gap*(tabs.length-1)-group)/tabs.length));let x=strip.bounds.x;
+ const gap=parseFloat(strip.style['--mouse-tab-gap']),minWidth=parseFloat(strip.style['--mouse-tab-min-width']),endSpace=parseFloat(strip.style['--mouse-tab-end-space']),group=tabs.some(tab=>tab.dataset.roomGap==='true')?8:0,width=Math.max(minWidth,Math.min(230,(strip.bounds.width-gap*(tabs.length-1)-group-endSpace)/tabs.length));let x=strip.bounds.x;
  tabs.forEach(tab=>{if(tab.dataset.roomGap==='true')x+=8;tab.bounds.x=x;tab.bounds.width=width;x+=width+gap;});
- return{stripWidth:strip.bounds.width,lastTabRight:tabs.at(-1).bounds.x+tabs.at(-1).bounds.width,gap,minWidth,tabWidth:width,group,singleWindow:strip.dataset.singleWindow,density:strip.dataset.density};
+ return{stripWidth:strip.bounds.width,lastTabRight:tabs.at(-1).bounds.x+tabs.at(-1).bounds.width,gap,minWidth,endSpace,tabWidth:width,group,singleWindow:strip.dataset.singleWindow,density:strip.dataset.density};
 }
 
 test('current65 Windows literal fit keeps classic tabs readable and scrollable with one small outside-room gap',()=>{
@@ -92,10 +92,10 @@ test('current65 Windows literal fit keeps classic tabs readable and scrollable w
  for(const count of [13,100]){
   const f=polishPaintHost();f.scope.MouseTest.model.classicTabId='owned-selected';f.tabs[1].dataset.roomGap='true';
   while(f.tabs.length<count){const tab=f.node('DIV','',{x:0,y:4,width:230,height:32},f.strip);f.tabs.push(tab);f.nodes.push(tab);f.controls.push(tab);}
-  const fit=fitPolishPaintHost(f);assert.equal(fit.singleWindow,'true');assert.equal(fit.minWidth,28);assert.equal(fit.group,8);assert.equal(fit.stripWidth,1032);assert.ok(fit.tabWidth>=28);assert.ok(fit.gap>0&&fit.gap<=4);
+  const fit=fitPolishPaintHost(f);assert.equal(fit.singleWindow,'true');assert.equal(fit.minWidth,28);assert.equal(fit.group,8);assert.equal(fit.stripWidth,1032);assert.equal(fit.endSpace,1);assert.equal(f.strip.scrollLeft,0);assert.ok(fit.tabWidth>=28);assert.ok(fit.gap>0&&fit.gap<=4);
   assert.ok(Math.abs(f.tabs[1].bounds.x-(f.tabs[0].bounds.x+f.tabs[0].bounds.width)-fit.gap-8)<1e-9);
   if(count===100){assert.equal(fit.tabWidth,28);assert.equal(fit.density,'icons');assert.ok(fit.lastTabRight>f.strip.bounds.x+fit.stripWidth,'Long classic lists retain icon widths and use the shipped horizontal scroll');}
-  else{assert.equal(fit.density,'compact');assert.ok(Math.abs(fit.lastTabRight-f.strip.bounds.x-fit.stripWidth)<1e-9);}
+  else{assert.equal(fit.density,'compact');assert.ok(Math.abs(fit.lastTabRight+fit.endSpace-f.strip.bounds.x-fit.stripWidth)<1e-9);}
  }
 });
 

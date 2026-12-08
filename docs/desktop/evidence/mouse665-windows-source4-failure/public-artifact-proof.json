@@ -1,0 +1,13 @@
+{
+  "artifactId": 16148739058,
+  "size": 687,
+  "sha256": "6326eec73ac0451e2ce8044e7a39733ee0474fdabd20da90fa488e12bfa6a963",
+  "members": [
+    {
+      "path": "mouse65-public-readiness.json",
+      "size": 1955,
+      "crc32": "5c6edd5c",
+      "sha256": "2b55976a8513739841c410c71fd8ff11a09583f950651f6531a8449da2b115e6"
+    }
+  ]
+}
