@@ -1,0 +1,4504 @@
+{
+  "schema": 1,
+  "pass": true,
+  "browser": "151.0.7922.34",
+  "sandbox": true,
+  "reports": [
+    {
+      "name": "cached-page-preview-list-grid-and-room-wording",
+      "fixturePreview": true,
+      "views": [
+        {
+          "mode": "list",
+          "dimensions": [
+            {
+              "width": 384,
+              "height": 54,
+              "overflow": false
+            },
+            {
+              "width": 384,
+              "height": 54,
+              "overflow": false
+            }
+          ]
+        },
+        {
+          "mode": "grid",
+          "dimensions": [
+            {
+              "width": 187,
+              "height": 199.625,
+              "overflow": false
+            },
+            {
+              "width": 187,
+              "height": 199.625,
+              "overflow": false
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "twelve-visible-panes-outside-preview-close-and-native-viewport-preservation",
+      "initial": 3,
+      "afterClose": 2,
+      "visibleHeaderTabs": 14,
+      "roomPaneLimit": 12
+    },
+    {
+      "name": "ordinary-new-tab-and-outside-dismissal-preserve-table"
+    },
+    {
+      "name": "light-dark-sidebar-screenshots-and-bounded-layout"
+    },
+    {
+      "name": "right-edge-counter-with-one-tab-and-window-resize",
+      "widths": [
+        1440,
+        900,
+        1440
+      ],
+      "rightGaps": [
+        11,
+        11,
+        11
+      ]
+    },
+    {
+      "name": "zero-ninety-nine-one-hundred-counter-boundaries",
+      "counts": [
+        0,
+        99,
+        100
+      ],
+      "lastLabel": "99+",
+      "lastRows": 100
+    },
+    {
+      "name": "outside-card-scroll-keeps-close-actions-light",
+      "initialRows": 16,
+      "afterClose": 15,
+      "geometry": {
+        "scrollHeight": 1679,
+        "clientHeight": 759,
+        "scrollWidth": 408,
+        "clientWidth": 408,
+        "overflowY": "auto",
+        "rows": [
+          {
+            "id": "room-a-extra-1",
+            "card": {
+              "x": 1025,
+              "y": 163.890625,
+              "width": 187,
+              "height": 199.625,
+              "right": 1212,
+              "bottom": 363.515625
+            },
+            "actions": {
+              "x": 1032,
+              "y": 320.515625,
+              "width": 173,
+              "height": 36,
+              "right": 1205,
+              "bottom": 356.515625
+            },
+            "close": {
+              "x": 1177,
+              "y": 328.515625,
+              "width": 28,
+              "height": 28,
+              "right": 1205,
+              "bottom": 356.515625
+            }
+          },
+          {
+            "id": "room-a-extra-2",
+            "card": {
+              "x": 1222,
+              "y": 163.890625,
+              "width": 187,
+              "height": 199.625,
+              "right": 1409,
+              "bottom": 363.515625
+            },
+            "actions": {
+              "x": 1229,
+              "y": 320.515625,
+              "width": 173,
+              "height": 36,
+              "right": 1402,
+              "bottom": 356.515625
+            },
+            "close": {
+              "x": 1374,
+              "y": 328.515625,
+              "width": 28,
+              "height": 28,
+              "right": 1402,
+              "bottom": 356.515625
+            }
+          },
+          {
+            "id": "room-a-extra-3",
+            "card": {
+              "x": 1025,
+              "y": 373.515625,
+              "width": 187,
+              "height": 199.625,
+              "right": 1212,
+              "bottom": 573.140625
+            },
+            "actions": {
+              "x": 1032,
+              "y": 530.140625,
+              "width": 173,
+              "height": 36,
+              "right": 1205,
+              "bottom": 566.140625
+            },
+            "close": {
+              "x": 1177,
+              "y": 538.140625,
+              "width": 28,
+              "height": 28,
+              "right": 1205,
+              "bottom": 566.140625
+            }
+          },
+          {
+            "id": "room-a-extra-4",
+            "card": {
+              "x": 1222,
+              "y": 373.515625,
+              "width": 187,
+              "height": 199.625,
+              "right": 1409,
+              "bottom": 573.140625
+            },
+            "actions": {
+              "x": 1229,
+              "y": 530.140625,
+              "width": 173,
+              "height": 36,
+              "right": 1402,
+              "bottom": 566.140625
+            },
+            "close": {
+              "x": 1374,
+              "y": 538.140625,
+              "width": 28,
+              "height": 28,
+              "right": 1402,
+              "bottom": 566.140625
+            }
+          },
+          {
+            "id": "room-a-extra-5",
+            "card": {
+              "x": 1025,
+              "y": 583.140625,
+              "width": 187,
+              "height": 199.625,
+              "right": 1212,
+              "bottom": 782.765625
+            },
+            "actions": {
+              "x": 1032,
+              "y": 739.765625,
+              "width": 173,
+              "height": 36,
+              "right": 1205,
+              "bottom": 775.765625
+            },
+            "close": {
+              "x": 1177,
+              "y": 747.765625,
+              "width": 28,
+              "height": 28,
+              "right": 1205,
+              "bottom": 775.765625
+            }
+          },
+          {
+            "id": "room-a-extra-6",
+            "card": {
+              "x": 1222,
+              "y": 583.140625,
+              "width": 187,
+              "height": 199.625,
+              "right": 1409,
+              "bottom": 782.765625
+            },
+            "actions": {
+              "x": 1229,
+              "y": 739.765625,
+              "width": 173,
+              "height": 36,
+              "right": 1402,
+              "bottom": 775.765625
+            },
+            "close": {
+              "x": 1374,
+              "y": 747.765625,
+              "width": 28,
+              "height": 28,
+              "right": 1402,
+              "bottom": 775.765625
+            }
+          },
+          {
+            "id": "room-a-extra-7",
+            "card": {
+              "x": 1025,
+              "y": 792.765625,
+              "width": 187,
+              "height": 199.625,
+              "right": 1212,
+              "bottom": 992.390625
+            },
+            "actions": {
+              "x": 1032,
+              "y": 949.390625,
+              "width": 173,
+              "height": 36,
+              "right": 1205,
+              "bottom": 985.390625
+            },
+            "close": {
+              "x": 1177,
+              "y": 957.390625,
+              "width": 28,
+              "height": 28,
+              "right": 1205,
+              "bottom": 985.390625
+            }
+          },
+          {
+            "id": "room-a-extra-8",
+            "card": {
+              "x": 1222,
+              "y": 792.765625,
+              "width": 187,
+              "height": 199.625,
+              "right": 1409,
+              "bottom": 992.390625
+            },
+            "actions": {
+              "x": 1229,
+              "y": 949.390625,
+              "width": 173,
+              "height": 36,
+              "right": 1402,
+              "bottom": 985.390625
+            },
+            "close": {
+              "x": 1374,
+              "y": 957.390625,
+              "width": 28,
+              "height": 28,
+              "right": 1402,
+              "bottom": 985.390625
+            }
+          },
+          {
+            "id": "room-a-extra-9",
+            "card": {
+              "x": 1025,
+              "y": 1002.390625,
+              "width": 187,
+              "height": 199.625,
+              "right": 1212,
+              "bottom": 1202.015625
+            },
+            "actions": {
+              "x": 1032,
+              "y": 1159.015625,
+              "width": 173,
+              "height": 36,
+              "right": 1205,
+              "bottom": 1195.015625
+            },
+            "close": {
+              "x": 1177,
+              "y": 1167.015625,
+              "width": 28,
+              "height": 28,
+              "right": 1205,
+              "bottom": 1195.015625
+            }
+          },
+          {
+            "id": "room-a-extra-10",
+            "card": {
+              "x": 1222,
+              "y": 1002.390625,
+              "width": 187,
+              "height": 199.625,
+              "right": 1409,
+              "bottom": 1202.015625
+            },
+            "actions": {
+              "x": 1229,
+              "y": 1159.015625,
+              "width": 173,
+              "height": 36,
+              "right": 1402,
+              "bottom": 1195.015625
+            },
+            "close": {
+              "x": 1374,
+              "y": 1167.015625,
+              "width": 28,
+              "height": 28,
+              "right": 1402,
+              "bottom": 1195.015625
+            }
+          },
+          {
+            "id": "room-a-extra-11",
+            "card": {
+              "x": 1025,
+              "y": 1212.015625,
+              "width": 187,
+              "height": 199.625,
+              "right": 1212,
+              "bottom": 1411.640625
+            },
+            "actions": {
+              "x": 1032,
+              "y": 1368.640625,
+              "width": 173,
+              "height": 36,
+              "right": 1205,
+              "bottom": 1404.640625
+            },
+            "close": {
+              "x": 1177,
+              "y": 1376.640625,
+              "width": 28,
+              "height": 28,
+              "right": 1205,
+              "bottom": 1404.640625
+            }
+          },
+          {
+            "id": "room-a-extra-12",
+            "card": {
+              "x": 1222,
+              "y": 1212.015625,
+              "width": 187,
+              "height": 199.625,
+              "right": 1409,
+              "bottom": 1411.640625
+            },
+            "actions": {
+              "x": 1229,
+              "y": 1368.640625,
+              "width": 173,
+              "height": 36,
+              "right": 1402,
+              "bottom": 1404.640625
+            },
+            "close": {
+              "x": 1374,
+              "y": 1376.640625,
+              "width": 28,
+              "height": 28,
+              "right": 1402,
+              "bottom": 1404.640625
+            }
+          },
+          {
+            "id": "room-a-extra-13",
+            "card": {
+              "x": 1025,
+              "y": 1421.640625,
+              "width": 187,
+              "height": 199.625,
+              "right": 1212,
+              "bottom": 1621.265625
+            },
+            "actions": {
+              "x": 1032,
+              "y": 1578.265625,
+              "width": 173,
+              "height": 36,
+              "right": 1205,
+              "bottom": 1614.265625
+            },
+            "close": {
+              "x": 1177,
+              "y": 1586.265625,
+              "width": 28,
+              "height": 28,
+              "right": 1205,
+              "bottom": 1614.265625
+            }
+          },
+          {
+            "id": "room-a-extra-14",
+            "card": {
+              "x": 1222,
+              "y": 1421.640625,
+              "width": 187,
+              "height": 199.625,
+              "right": 1409,
+              "bottom": 1621.265625
+            },
+            "actions": {
+              "x": 1229,
+              "y": 1578.265625,
+              "width": 173,
+              "height": 36,
+              "right": 1402,
+              "bottom": 1614.265625
+            },
+            "close": {
+              "x": 1374,
+              "y": 1586.265625,
+              "width": 28,
+              "height": 28,
+              "right": 1402,
+              "bottom": 1614.265625
+            }
+          },
+          {
+            "id": "room-a-extra-15",
+            "card": {
+              "x": 1025,
+              "y": 1631.265625,
+              "width": 187,
+              "height": 199.625,
+              "right": 1212,
+              "bottom": 1830.890625
+            },
+            "actions": {
+              "x": 1032,
+              "y": 1787.890625,
+              "width": 173,
+              "height": 36,
+              "right": 1205,
+              "bottom": 1823.890625
+            },
+            "close": {
+              "x": 1177,
+              "y": 1795.890625,
+              "width": 28,
+              "height": 28,
+              "right": 1205,
+              "bottom": 1823.890625
+            }
+          },
+          {
+            "id": "room-a-extra-16",
+            "card": {
+              "x": 1222,
+              "y": 1631.265625,
+              "width": 187,
+              "height": 199.625,
+              "right": 1409,
+              "bottom": 1830.890625
+            },
+            "actions": {
+              "x": 1229,
+              "y": 1787.890625,
+              "width": 173,
+              "height": 36,
+              "right": 1402,
+              "bottom": 1823.890625
+            },
+            "close": {
+              "x": 1374,
+              "y": 1795.890625,
+              "width": 28,
+              "height": 28,
+              "right": 1402,
+              "bottom": 1823.890625
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "outside-card-scroll-keeps-close-actions-dark",
+      "initialRows": 16,
+      "afterClose": 15,
+      "geometry": {
+        "scrollHeight": 1679,
+        "clientHeight": 759,
+        "scrollWidth": 408,
+        "clientWidth": 408,
+        "overflowY": "auto",
+        "rows": [
+          {
+            "id": "room-a-extra-1",
+            "card": {
+              "x": 1025,
+              "y": 163.890625,
+              "width": 187,
+              "height": 199.625,
+              "right": 1212,
+              "bottom": 363.515625
+            },
+            "actions": {
+              "x": 1032,
+              "y": 320.515625,
+              "width": 173,
+              "height": 36,
+              "right": 1205,
+              "bottom": 356.515625
+            },
+            "close": {
+              "x": 1177,
+              "y": 328.515625,
+              "width": 28,
+              "height": 28,
+              "right": 1205,
+              "bottom": 356.515625
+            }
+          },
+          {
+            "id": "room-a-extra-2",
+            "card": {
+              "x": 1222,
+              "y": 163.890625,
+              "width": 187,
+              "height": 199.625,
+              "right": 1409,
+              "bottom": 363.515625
+            },
+            "actions": {
+              "x": 1229,
+              "y": 320.515625,
+              "width": 173,
+              "height": 36,
+              "right": 1402,
+              "bottom": 356.515625
+            },
+            "close": {
+              "x": 1374,
+              "y": 328.515625,
+              "width": 28,
+              "height": 28,
+              "right": 1402,
+              "bottom": 356.515625
+            }
+          },
+          {
+            "id": "room-a-extra-3",
+            "card": {
+              "x": 1025,
+              "y": 373.515625,
+              "width": 187,
+              "height": 199.625,
+              "right": 1212,
+              "bottom": 573.140625
+            },
+            "actions": {
+              "x": 1032,
+              "y": 530.140625,
+              "width": 173,
+              "height": 36,
+              "right": 1205,
+              "bottom": 566.140625
+            },
+            "close": {
+              "x": 1177,
+              "y": 538.140625,
+              "width": 28,
+              "height": 28,
+              "right": 1205,
+              "bottom": 566.140625
+            }
+          },
+          {
+            "id": "room-a-extra-4",
+            "card": {
+              "x": 1222,
+              "y": 373.515625,
+              "width": 187,
+              "height": 199.625,
+              "right": 1409,
+              "bottom": 573.140625
+            },
+            "actions": {
+              "x": 1229,
+              "y": 530.140625,
+              "width": 173,
+              "height": 36,
+              "right": 1402,
+              "bottom": 566.140625
+            },
+            "close": {
+              "x": 1374,
+              "y": 538.140625,
+              "width": 28,
+              "height": 28,
+              "right": 1402,
+              "bottom": 566.140625
+            }
+          },
+          {
+            "id": "room-a-extra-5",
+            "card": {
+              "x": 1025,
+              "y": 583.140625,
+              "width": 187,
+              "height": 199.625,
+              "right": 1212,
+              "bottom": 782.765625
+            },
+            "actions": {
+              "x": 1032,
+              "y": 739.765625,
+              "width": 173,
+              "height": 36,
+              "right": 1205,
+              "bottom": 775.765625
+            },
+            "close": {
+              "x": 1177,
+              "y": 747.765625,
+              "width": 28,
+              "height": 28,
+              "right": 1205,
+              "bottom": 775.765625
+            }
+          },
+          {
+            "id": "room-a-extra-6",
+            "card": {
+              "x": 1222,
+              "y": 583.140625,
+              "width": 187,
+              "height": 199.625,
+              "right": 1409,
+              "bottom": 782.765625
+            },
+            "actions": {
+              "x": 1229,
+              "y": 739.765625,
+              "width": 173,
+              "height": 36,
+              "right": 1402,
+              "bottom": 775.765625
+            },
+            "close": {
+              "x": 1374,
+              "y": 747.765625,
+              "width": 28,
+              "height": 28,
+              "right": 1402,
+              "bottom": 775.765625
+            }
+          },
+          {
+            "id": "room-a-extra-7",
+            "card": {
+              "x": 1025,
+              "y": 792.765625,
+              "width": 187,
+              "height": 199.625,
+              "right": 1212,
+              "bottom": 992.390625
+            },
+            "actions": {
+              "x": 1032,
+              "y": 949.390625,
+              "width": 173,
+              "height": 36,
+              "right": 1205,
+              "bottom": 985.390625
+            },
+            "close": {
+              "x": 1177,
+              "y": 957.390625,
+              "width": 28,
+              "height": 28,
+              "right": 1205,
+              "bottom": 985.390625
+            }
+          },
+          {
+            "id": "room-a-extra-8",
+            "card": {
+              "x": 1222,
+              "y": 792.765625,
+              "width": 187,
+              "height": 199.625,
+              "right": 1409,
+              "bottom": 992.390625
+            },
+            "actions": {
+              "x": 1229,
+              "y": 949.390625,
+              "width": 173,
+              "height": 36,
+              "right": 1402,
+              "bottom": 985.390625
+            },
+            "close": {
+              "x": 1374,
+              "y": 957.390625,
+              "width": 28,
+              "height": 28,
+              "right": 1402,
+              "bottom": 985.390625
+            }
+          },
+          {
+            "id": "room-a-extra-9",
+            "card": {
+              "x": 1025,
+              "y": 1002.390625,
+              "width": 187,
+              "height": 199.625,
+              "right": 1212,
+              "bottom": 1202.015625
+            },
+            "actions": {
+              "x": 1032,
+              "y": 1159.015625,
+              "width": 173,
+              "height": 36,
+              "right": 1205,
+              "bottom": 1195.015625
+            },
+            "close": {
+              "x": 1177,
+              "y": 1167.015625,
+              "width": 28,
+              "height": 28,
+              "right": 1205,
+              "bottom": 1195.015625
+            }
+          },
+          {
+            "id": "room-a-extra-10",
+            "card": {
+              "x": 1222,
+              "y": 1002.390625,
+              "width": 187,
+              "height": 199.625,
+              "right": 1409,
+              "bottom": 1202.015625
+            },
+            "actions": {
+              "x": 1229,
+              "y": 1159.015625,
+              "width": 173,
+              "height": 36,
+              "right": 1402,
+              "bottom": 1195.015625
+            },
+            "close": {
+              "x": 1374,
+              "y": 1167.015625,
+              "width": 28,
+              "height": 28,
+              "right": 1402,
+              "bottom": 1195.015625
+            }
+          },
+          {
+            "id": "room-a-extra-11",
+            "card": {
+              "x": 1025,
+              "y": 1212.015625,
+              "width": 187,
+              "height": 199.625,
+              "right": 1212,
+              "bottom": 1411.640625
+            },
+            "actions": {
+              "x": 1032,
+              "y": 1368.640625,
+              "width": 173,
+              "height": 36,
+              "right": 1205,
+              "bottom": 1404.640625
+            },
+            "close": {
+              "x": 1177,
+              "y": 1376.640625,
+              "width": 28,
+              "height": 28,
+              "right": 1205,
+              "bottom": 1404.640625
+            }
+          },
+          {
+            "id": "room-a-extra-12",
+            "card": {
+              "x": 1222,
+              "y": 1212.015625,
+              "width": 187,
+              "height": 199.625,
+              "right": 1409,
+              "bottom": 1411.640625
+            },
+            "actions": {
+              "x": 1229,
+              "y": 1368.640625,
+              "width": 173,
+              "height": 36,
+              "right": 1402,
+              "bottom": 1404.640625
+            },
+            "close": {
+              "x": 1374,
+              "y": 1376.640625,
+              "width": 28,
+              "height": 28,
+              "right": 1402,
+              "bottom": 1404.640625
+            }
+          },
+          {
+            "id": "room-a-extra-13",
+            "card": {
+              "x": 1025,
+              "y": 1421.640625,
+              "width": 187,
+              "height": 199.625,
+              "right": 1212,
+              "bottom": 1621.265625
+            },
+            "actions": {
+              "x": 1032,
+              "y": 1578.265625,
+              "width": 173,
+              "height": 36,
+              "right": 1205,
+              "bottom": 1614.265625
+            },
+            "close": {
+              "x": 1177,
+              "y": 1586.265625,
+              "width": 28,
+              "height": 28,
+              "right": 1205,
+              "bottom": 1614.265625
+            }
+          },
+          {
+            "id": "room-a-extra-14",
+            "card": {
+              "x": 1222,
+              "y": 1421.640625,
+              "width": 187,
+              "height": 199.625,
+              "right": 1409,
+              "bottom": 1621.265625
+            },
+            "actions": {
+              "x": 1229,
+              "y": 1578.265625,
+              "width": 173,
+              "height": 36,
+              "right": 1402,
+              "bottom": 1614.265625
+            },
+            "close": {
+              "x": 1374,
+              "y": 1586.265625,
+              "width": 28,
+              "height": 28,
+              "right": 1402,
+              "bottom": 1614.265625
+            }
+          },
+          {
+            "id": "room-a-extra-15",
+            "card": {
+              "x": 1025,
+              "y": 1631.265625,
+              "width": 187,
+              "height": 199.625,
+              "right": 1212,
+              "bottom": 1830.890625
+            },
+            "actions": {
+              "x": 1032,
+              "y": 1787.890625,
+              "width": 173,
+              "height": 36,
+              "right": 1205,
+              "bottom": 1823.890625
+            },
+            "close": {
+              "x": 1177,
+              "y": 1795.890625,
+              "width": 28,
+              "height": 28,
+              "right": 1205,
+              "bottom": 1823.890625
+            }
+          },
+          {
+            "id": "room-a-extra-16",
+            "card": {
+              "x": 1222,
+              "y": 1631.265625,
+              "width": 187,
+              "height": 199.625,
+              "right": 1409,
+              "bottom": 1830.890625
+            },
+            "actions": {
+              "x": 1229,
+              "y": 1787.890625,
+              "width": 173,
+              "height": 36,
+              "right": 1402,
+              "bottom": 1823.890625
+            },
+            "close": {
+              "x": 1374,
+              "y": 1795.890625,
+              "width": 28,
+              "height": 28,
+              "right": 1402,
+              "bottom": 1823.890625
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "explicit-placement-fills-empty-pane-without-replacing-occupants"
+    },
+    {
+      "name": "explicit-placement-adds-one-pane-under-twelve-and-preserves-pins"
+    },
+    {
+      "name": "room-ownership-background-popup-and-stale-event-boundaries"
+    },
+    {
+      "name": "serialized-production-room-bank-and-all-tab-ids-survive-shell-relaunch",
+      "tabs": 24,
+      "roomOrder": 17
+    },
+    {
+      "name": "english-controls-preserve-user-tab-title-and-custom-room-name"
+    },
+    {
+      "name": "hundred-tab-header-placement-groups-favicon-compression-new-tab-reveal-and-real-drag",
+      "hundred": {
+        "single": "true",
+        "density": "icons",
+        "scrollWidth": 2992,
+        "clientWidth": 1123,
+        "scrollLeft": 1869,
+        "bounds": {
+          "x": 203.90625,
+          "y": 4,
+          "width": 1123.09375,
+          "height": 32,
+          "top": 4,
+          "right": 1327,
+          "bottom": 36,
+          "left": 203.90625
+        },
+        "tabs": [
+          {
+            "id": "room-a-tab-1",
+            "group": "placed",
+            "gap": false,
+            "active": false,
+            "bounds": {
+              "x": -1665.09375,
+              "y": 4,
+              "width": 28,
+              "height": 32,
+              "top": 4,
+              "right": -1637.09375,
+              "bottom": 36,
+              "left": -1665.09375
+            },
+            "iconDisplay": "block"
+          },
+          {
+            "id": "room-a-tab-2",
+            "group": "placed",
+            "gap": false,
+            "active": false,
+            "bounds": {
+              "x": -1635.234375,
+              "y": 4,
+              "width": 28,
+              "height": 32,
+              "top": 4,
+              "right": -1607.234375,
+              "bottom": 36,
+              "left": -1635.234375
+            },
+            "iconDisplay": "block"
+          },
+          {
+            "id": "room-a-tab-3",
+            "group": "placed",
+            "gap": false,
+            "active": false,
+            "bounds": {
+              "x": -1605.375,
+              "y": 4,
+              "width": 28,
+              "height": 32,
+              "top": 4,
+              "right": -1577.375,
+              "bottom": 36,
+              "left": -1605.375
+            },
+            "iconDisplay": "block"
+          },
+          {
+            "id": "room-a-tab-4",
+            "group": "placed",
+            "gap": false,
+            "active": false,
+            "bounds": {
+              "x": -1575.515625,
+              "y": 4,
+              "width": 28,
+              "height": 32,
+              "top": 4,
+              "right": -1547.515625,
+              "bottom": 36,
+              "left": -1575.515625
+            },
+            "iconDisplay": "block"
+          },
+          {
+            "id": "room-a-tab-5",
+            "group": "placed",
+            "gap": false,
+            "active": false,
+            "bounds": {
+              "x": -1545.65625,
+              "y": 4,
+              "width": 28,
+              "height": 32,
+              "top": 4,
+              "right": -1517.65625,
+              "bottom": 36,
+              "left": -1545.65625
+            },
+            "iconDisplay": "block"
+          },
+          {
+            "id": "room-a-tab-6",
+            "group": "placed",
+            "gap": false,
+            "active": false,
+            "bounds": {
+              "x": -1515.796875,
+              "y": 4,
+              "width": 28,
+              "height": 32,
+              "top": 4,
+              "right": -1487.796875,
+              "bottom": 36,
+              "left": -1515.796875
+            },
+            "iconDisplay": "block"
+          },
+          {
+            "id": "room-a-tab-7",
+            "group": "placed",
+            "gap": false,
+            "active": false,
+            "bounds": {
+              "x": -1485.9375,
+              "y": 4,
+              "width": 28,
+              "height": 32,
+              "top": 4,
+              "right": -1457.9375,
+              "bottom": 36,
+              "left": -1485.9375
+            },
+            "iconDisplay": "block"
+          },
+          {
+            "id": "room-a-tab-8",
+            "group": "placed",
+            "gap": false,
+            "active": false,
+            "bounds": {
+              "x": -1456.078125,
+              "y": 4,
+              "width": 28,
+              "height": 32,
+              "top": 4,
+              "right": -1428.078125,
+              "bottom": 36,
+              "left": -1456.078125
+            },
+            "iconDisplay": "block"
+          },
+          {
+            "id": "room-a-tab-9",
+            "group": "placed",
+            "gap": false,
+            "active": false,
+            "bounds": {
+              "x": -1426.21875,
+              "y": 4,
+              "width": 28,
+              "height": 32,
+              "top": 4,
+              "right": -1398.21875,
+              "bottom": 36,
+              "left": -1426.21875
+            },
+            "iconDisplay": "block"
+          },
+          {
+            "id": "room-a-tab-10",
+            "group": "placed",
+            "gap": false,
+            "active": false,
+            "bounds": {
+              "x": -1396.359375,
+              "y": 4,
+              "width": 28,
+              "height": 32,
+              "top": 4,
+              "right": -1368.359375,
+              "bottom": 36,
+              "left": -1396.359375
+            },
+            "iconDisplay": "block"
+          },
+          {
+            "id": "room-a-tab-11",
+            "group": "placed",
+            "gap": false,
+            "active": false,
+            "bounds": {
+              "x": -1366.5,
+              "y": 4,
+              "width": 28,
+              "height": 32,
+              "top": 4,
+              "right": -1338.5,
+              "bottom": 36,
+              "left": -1366.5
+            },
+            "iconDisplay": "block"
+          },
+          {
+            "id": "room-a-tab-12",
+            "group": "placed",
+            "gap": false,
+            "active": false,
+            "bounds": {
+              "x": -1336.640625,
+              "y": 4,
+              "width": 28,
+              "height": 32,
+              "top": 4,
+              "right": -1308.640625,
+              "bottom": 36,
+              "left": -1336.640625
+            },
+            "iconDisplay": "block"
+          },
+          {
+            "id": "room-a-extra-1",
+            "group": "outside",
+            "gap": true,
+            "active": false,
+            "bounds": {
+              "x": -1298.78125,
+              "y": 4,
+              "width": 28,
+              "height": 32,
+              "top": 4,
+              "right": -1270.78125,
+              "bottom": 36,
+              "left": -1298.78125
+            },
+            "iconDisplay": "block"
+          },
+          {
+            "id": "room-a-extra-2",
+            "group": "outside",
+            "gap": false,
+            "active": false,
+            "bounds": {
+              "x": -1268.921875,
+              "y": 4,
+              "width": 28,
+              "height": 32,
+              "top": 4,
+              "right": -1240.921875,
+              "bottom": 36,
+              "left": -1268.921875
+            },
+            "iconDisplay": "block"
+          },
+          {
+            "id": "room-a-extra-3",
+            "group": "outside",
+            "gap": false,
+            "active": false,
+            "bounds": {
+              "x": -1239.0625,
+              "y": 4,
+              "width": 28,
+              "height": 32,
+              "top": 4,
+              "right": -1211.0625,
+              "bottom": 36,
+              "left": -1239.0625
+            },
+            "iconDisplay": "block"
+          },
+          {
+            "id": "room-a-extra-4",
+            "group": "outside",
+            "gap": false,
+            "active": false,
+            "bounds": {
+              "x": -1209.203125,
+              "y": 4,
+              "width": 28,
+              "height": 32,
+              "top": 4,
+              "right": -1181.203125,
+              "bottom": 36,
+              "left": -1209.203125
+            },
+            "iconDisplay": "block"
+          },
+          {
+            "id": "room-a-extra-5",
+            "group": "outside",
+            "gap": false,
+            "active": false,
+            "bounds": {
+              "x": -1179.34375,
+              "y": 4,
+              "width": 28,
+              "height": 32,
+              "top": 4,
+              "right": -1151.34375,
+              "bottom": 36,
+              "left": -1179.34375
+            },
+            "iconDisplay": "block"
+          },
+          {
+            "id": "room-a-extra-6",
+            "group": "outside",
+            "gap": false,
+            "active": false,
+            "bounds": {
+              "x": -1149.484375,
+              "y": 4,
+              "width": 28,
+              "height": 32,
+              "top": 4,
+              "right": -1121.484375,
+              "bottom": 36,
+              "left": -1149.484375
+            },
+            "iconDisplay": "block"
+          },
+          {
+            "id": "room-a-extra-7",
+            "group": "outside",
+            "gap": false,
+            "active": false,
+            "bounds": {
+              "x": -1119.625,
+              "y": 4,
+              "width": 28,
+              "height": 32,
+              "top": 4,
+              "right": -1091.625,
+              "bottom": 36,
+              "left": -1119.625
+            },
+            "iconDisplay": "block"
+          },
+          {
+            "id": "room-a-extra-8",
+            "group": "outside",
+            "gap": false,
+            "active": false,
+            "bounds": {
+              "x": -1089.765625,
+              "y": 4,
+              "width": 28,
+              "height": 32,
+              "top": 4,
+              "right": -1061.765625,
+              "bottom": 36,
+              "left": -1089.765625
+            },
+            "iconDisplay": "block"
+          },
+          {
+            "id": "room-a-extra-9",
+            "group": "outside",
+            "gap": false,
+            "active": false,
+            "bounds": {
+              "x": -1059.90625,
+              "y": 4,
+              "width": 28,
+              "height": 32,
+              "top": 4,
+              "right": -1031.90625,
+              "bottom": 36,
+              "left": -1059.90625
+            },
+            "iconDisplay": "block"
+          },
+          {
+            "id": "room-a-extra-10",
+            "group": "outside",
+            "gap": false,
+            "active": false,
+            "bounds": {
+              "x": -1030.046875,
+              "y": 4,
+              "width": 28,
+              "height": 32,
+              "top": 4,
+              "right": -1002.046875,
+              "bottom": 36,
+              "left": -1030.046875
+            },
+            "iconDisplay": "block"
+          },
+          {
+            "id": "room-a-extra-11",
+            "group": "outside",
+            "gap": false,
+            "active": false,
+            "bounds": {
+              "x": -1000.1875,
+              "y": 4,
+              "width": 28,
+              "height": 32,
+              "top": 4,
+              "right": -972.1875,
+              "bottom": 36,
+              "left": -1000.1875
+            },
+            "iconDisplay": "block"
+          },
+          {
+            "id": "room-a-extra-12",
+            "group": "outside",
+            "gap": false,
+            "active": false,
+            "bounds": {
+              "x": -970.328125,
+              "y": 4,
+              "width": 28,
+              "height": 32,
+              "top": 4,
+              "right": -942.328125,
+              "bottom": 36,
+              "left": -970.328125
+            },
+            "iconDisplay": "block"
+          },
+          {
+            "id": "room-a-extra-13",
+            "group": "outside",
+            "gap": false,
+            "active": false,
+            "bounds": {
+              "x": -940.46875,
+              "y": 4,
+              "width": 28,
+              "height": 32,
+              "top": 4,
+              "right": -912.46875,
+              "bottom": 36,
+              "left": -940.46875
+            },
+            "iconDisplay": "block"
+          },
+          {
+            "id": "room-a-extra-14",
+            "group": "outside",
+            "gap": false,
+            "active": false,
+            "bounds": {
+              "x": -910.609375,
+              "y": 4,
+              "width": 28,
+              "height": 32,
+              "top": 4,
+              "right": -882.609375,
+              "bottom": 36,
+              "left": -910.609375
+            },
+            "iconDisplay": "block"
+          },
+          {
+            "id": "room-a-extra-15",
+            "group": "outside",
+            "gap": false,
+            "active": false,
+            "bounds": {
+              "x": -880.75,
+              "y": 4,
+              "width": 28,
+              "height": 32,
+              "top": 4,
+              "right": -852.75,
+              "bottom": 36,
+              "left": -880.75
+            },
+            "iconDisplay": "block"
+          },
+          {
+            "id": "room-a-extra-16",
+            "group": "outside",
+            "gap": false,
+            "active": false,
+            "bounds": {
+              "x": -850.890625,
+              "y": 4,
+              "width": 28,
+              "height": 32,
+              "top": 4,
+              "right": -822.890625,
+              "bottom": 36,
+              "left": -850.890625
+            },
+            "iconDisplay": "block"
+          },
+          {
+            "id": "room-a-extra-17",
+            "group": "outside",
+            "gap": false,
+            "active": false,
+            "bounds": {
+              "x": -821.03125,
+              "y": 4,
+              "width": 28,
+              "height": 32,
+              "top": 4,
+              "right": -793.03125,
+              "bottom": 36,
+              "left": -821.03125
+            },
+            "iconDisplay": "block"
+          },
+          {
+            "id": "room-a-extra-18",
+            "group": "outside",
+            "gap": false,
+            "active": false,
+            "bounds": {
+              "x": -791.171875,
+              "y": 4,
+              "width": 28,
+              "height": 32,
+              "top": 4,
+              "right": -763.171875,
+              "bottom": 36,
+              "left": -791.171875
+            },
+            "iconDisplay": "block"
+          },
+          {
+            "id": "room-a-extra-19",
+            "group": "outside",
+            "gap": false,
+            "active": false,
+            "bounds": {
+              "x": -761.3125,
+              "y": 4,
+              "width": 28,
+              "height": 32,
+              "top": 4,
+              "right": -733.3125,
+              "bottom": 36,
+              "left": -761.3125
+            },
+            "iconDisplay": "block"
+          },
+          {
+            "id": "room-a-extra-20",
+            "group": "outside",
+            "gap": false,
+            "active": false,
+            "bounds": {
+              "x": -731.453125,
+              "y": 4,
+              "width": 28,
+              "height": 32,
+              "top": 4,
+              "right": -703.453125,
+              "bottom": 36,
+              "left": -731.453125
+            },
+            "iconDisplay": "block"
+          },
+          {
+            "id": "room-a-extra-21",
+            "group": "outside",
+            "gap": false,
+            "active": false,
+            "bounds": {
+              "x": -701.59375,
+              "y": 4,
+              "width": 28,
+              "height": 32,
+              "top": 4,
+              "right": -673.59375,
+              "bottom": 36,
+              "left": -701.59375
+            },
+            "iconDisplay": "block"
+          },
+          {
+            "id": "room-a-extra-22",
+            "group": "outside",
+            "gap": false,
+            "active": false,
+            "bounds": {
+              "x": -671.734375,
+              "y": 4,
+              "width": 28,
+              "height": 32,
+              "top": 4,
+              "right": -643.734375,
+              "bottom": 36,
+              "left": -671.734375
+            },
+            "iconDisplay": "block"
+          },
+          {
+            "id": "room-a-extra-23",
+            "group": "outside",
+            "gap": false,
+            "active": false,
+            "bounds": {
+              "x": -641.875,
+              "y": 4,
+              "width": 28,
+              "height": 32,
+              "top": 4,
+              "right": -613.875,
+              "bottom": 36,
+              "left": -641.875
+            },
+            "iconDisplay": "block"
+          },
+          {
+            "id": "room-a-extra-24",
+            "group": "outside",
+            "gap": false,
+            "active": false,
+            "bounds": {
+              "x": -612.015625,
+              "y": 4,
+              "width": 28,
+              "height": 32,
+              "top": 4,
+              "right": -584.015625,
+              "bottom": 36,
+              "left": -612.015625
+            },
+            "iconDisplay": "block"
+          },
+          {
+            "id": "room-a-extra-25",
+            "group": "outside",
+            "gap": false,
+            "active": false,
+            "bounds": {
+              "x": -582.15625,
+              "y": 4,
+              "width": 28,
+              "height": 32,
+              "top": 4,
+              "right": -554.15625,
+              "bottom": 36,
+              "left": -582.15625
+            },
+            "iconDisplay": "block"
+          },
+          {
+            "id": "room-a-extra-26",
+            "group": "outside",
+            "gap": false,
+            "active": false,
+            "bounds": {
+              "x": -552.296875,
+              "y": 4,
+              "width": 28,
+              "height": 32,
+              "top": 4,
+              "right": -524.296875,
+              "bottom": 36,
+              "left": -552.296875
+            },
+            "iconDisplay": "block"
+          },
+          {
+            "id": "room-a-extra-27",
+            "group": "outside",
+            "gap": false,
+            "active": false,
+            "bounds": {
+              "x": -522.4375,
+              "y": 4,
+              "width": 28,
+              "height": 32,
+              "top": 4,
+              "right": -494.4375,
+              "bottom": 36,
+              "left": -522.4375
+            },
+            "iconDisplay": "block"
+          },
+          {
+            "id": "room-a-extra-28",
+            "group": "outside",
+            "gap": false,
+            "active": false,
+            "bounds": {
+              "x": -492.578125,
+              "y": 4,
+              "width": 28,
+              "height": 32,
+              "top": 4,
+              "right": -464.578125,
+              "bottom": 36,
+              "left": -492.578125
+            },
+            "iconDisplay": "block"
+          },
+          {
+            "id": "room-a-extra-29",
+            "group": "outside",
+            "gap": false,
+            "active": false,
+            "bounds": {
+              "x": -462.71875,
+              "y": 4,
+              "width": 28,
+              "height": 32,
+              "top": 4,
+              "right": -434.71875,
+              "bottom": 36,
+              "left": -462.71875
+            },
+            "iconDisplay": "block"
+          },
+          {
+            "id": "room-a-extra-30",
+            "group": "outside",
+            "gap": false,
+            "active": false,
+            "bounds": {
+              "x": -432.859375,
+              "y": 4,
+              "width": 28,
+              "height": 32,
+              "top": 4,
+              "right": -404.859375,
+              "bottom": 36,
+              "left": -432.859375
+            },
+            "iconDisplay": "block"
+          },
+          {
+            "id": "room-a-extra-31",
+            "group": "outside",
+            "gap": false,
+            "active": false,
+            "bounds": {
+              "x": -403,
+              "y": 4,
+              "width": 28,
+              "height": 32,
+              "top": 4,
+              "right": -375,
+              "bottom": 36,
+              "left": -403
+            },
+            "iconDisplay": "block"
+          },
+          {
+            "id": "room-a-extra-32",
+            "group": "outside",
+            "gap": false,
+            "active": false,
+            "bounds": {
+              "x": -373.140625,
+              "y": 4,
+              "width": 28,
+              "height": 32,
+              "top": 4,
+              "right": -345.140625,
+              "bottom": 36,
+              "left": -373.140625
+            },
+            "iconDisplay": "block"
+          },
+          {
+            "id": "room-a-extra-33",
+            "group": "outside",
+            "gap": false,
+            "active": false,
+            "bounds": {
+              "x": -343.28125,
+              "y": 4,
+              "width": 28,
+              "height": 32,
+              "top": 4,
+              "right": -315.28125,
+              "bottom": 36,
+              "left": -343.28125
+            },
+            "iconDisplay": "block"
+          },
+          {
+            "id": "room-a-extra-34",
+            "group": "outside",
+            "gap": false,
+            "active": false,
+            "bounds": {
+              "x": -313.421875,
+              "y": 4,
+              "width": 28,
+              "height": 32,
+              "top": 4,
+              "right": -285.421875,
+              "bottom": 36,
+              "left": -313.421875
+            },
+            "iconDisplay": "block"
+          },
+          {
+            "id": "room-a-extra-35",
+            "group": "outside",
+            "gap": false,
+            "active": false,
+            "bounds": {
+              "x": -283.5625,
+              "y": 4,
+              "width": 28,
+              "height": 32,
+              "top": 4,
+              "right": -255.5625,
+              "bottom": 36,
+              "left": -283.5625
+            },
+            "iconDisplay": "block"
+          },
+          {
+            "id": "room-a-extra-36",
+            "group": "outside",
+            "gap": false,
+            "active": false,
+            "bounds": {
+              "x": -253.703125,
+              "y": 4,
+              "width": 28,
+              "height": 32,
+              "top": 4,
+              "right": -225.703125,
+              "bottom": 36,
+              "left": -253.703125
+            },
+            "iconDisplay": "block"
+          },
+          {
+            "id": "room-a-extra-37",
+            "group": "outside",
+            "gap": false,
+            "active": false,
+            "bounds": {
+              "x": -223.84375,
+              "y": 4,
+              "width": 28,
+              "height": 32,
+              "top": 4,
+              "right": -195.84375,
+              "bottom": 36,
+              "left": -223.84375
+            },
+            "iconDisplay": "block"
+          },
+          {
+            "id": "room-a-extra-38",
+            "group": "outside",
+            "gap": false,
+            "active": false,
+            "bounds": {
+              "x": -193.984375,
+              "y": 4,
+              "width": 28,
+              "height": 32,
+              "top": 4,
+              "right": -165.984375,
+              "bottom": 36,
+              "left": -193.984375
+            },
+            "iconDisplay": "block"
+          },
+          {
+            "id": "room-a-extra-39",
+            "group": "outside",
+            "gap": false,
+            "active": false,
+            "bounds": {
+              "x": -164.125,
+              "y": 4,
+              "width": 28,
+              "height": 32,
+              "top": 4,
+              "right": -136.125,
+              "bottom": 36,
+              "left": -164.125
+            },
+            "iconDisplay": "block"
+          },
+          {
+            "id": "room-a-extra-40",
+            "group": "outside",
+            "gap": false,
+            "active": false,
+            "bounds": {
+              "x": -134.265625,
+              "y": 4,
+              "width": 28,
+              "height": 32,
+              "top": 4,
+              "right": -106.265625,
+              "bottom": 36,
+              "left": -134.265625
+            },
+            "iconDisplay": "block"
+          },
+          {
+            "id": "room-a-extra-41",
+            "group": "outside",
+            "gap": false,
+            "active": false,
+            "bounds": {
+              "x": -104.40625,
+              "y": 4,
+              "width": 28,
+              "height": 32,
+              "top": 4,
+              "right": -76.40625,
+              "bottom": 36,
+              "left": -104.40625
+            },
+            "iconDisplay": "block"
+          },
+          {
+            "id": "room-a-extra-42",
+            "group": "outside",
+            "gap": false,
+            "active": false,
+            "bounds": {
+              "x": -74.546875,
+              "y": 4,
+              "width": 28,
+              "height": 32,
+              "top": 4,
+              "right": -46.546875,
+              "bottom": 36,
+              "left": -74.546875
+            },
+            "iconDisplay": "block"
+          },
+          {
+            "id": "room-a-extra-43",
+            "group": "outside",
+            "gap": false,
+            "active": false,
+            "bounds": {
+              "x": -44.6875,
+              "y": 4,
+              "width": 28,
+              "height": 32,
+              "top": 4,
+              "right": -16.6875,
+              "bottom": 36,
+              "left": -44.6875
+            },
+            "iconDisplay": "block"
+          },
+          {
+            "id": "room-a-extra-44",
+            "group": "outside",
+            "gap": false,
+            "active": false,
+            "bounds": {
+              "x": -14.828125,
+              "y": 4,
+              "width": 28,
+              "height": 32,
+              "top": 4,
+              "right": 13.171875,
+              "bottom": 36,
+              "left": -14.828125
+            },
+            "iconDisplay": "block"
+          },
+          {
+            "id": "room-a-extra-45",
+            "group": "outside",
+            "gap": false,
+            "active": false,
+            "bounds": {
+              "x": 15.03125,
+              "y": 4,
+              "width": 28,
+              "height": 32,
+              "top": 4,
+              "right": 43.03125,
+              "bottom": 36,
+              "left": 15.03125
+            },
+            "iconDisplay": "block"
+          },
+          {
+            "id": "room-a-extra-46",
+            "group": "outside",
+            "gap": false,
+            "active": false,
+            "bounds": {
+              "x": 44.890625,
+              "y": 4,
+              "width": 28,
+              "height": 32,
+              "top": 4,
+              "right": 72.890625,
+              "bottom": 36,
+              "left": 44.890625
+            },
+            "iconDisplay": "block"
+          },
+          {
+            "id": "room-a-extra-47",
+            "group": "outside",
+            "gap": false,
+            "active": false,
+            "bounds": {
+              "x": 74.75,
+              "y": 4,
+              "width": 28,
+              "height": 32,
+              "top": 4,
+              "right": 102.75,
+              "bottom": 36,
+              "left": 74.75
+            },
+            "iconDisplay": "block"
+          },
+          {
+            "id": "room-a-extra-48",
+            "group": "outside",
+            "gap": false,
+            "active": false,
+            "bounds": {
+              "x": 104.609375,
+              "y": 4,
+              "width": 28,
+              "height": 32,
+              "top": 4,
+              "right": 132.609375,
+              "bottom": 36,
+              "left": 104.609375
+            },
+            "iconDisplay": "block"
+          },
+          {
+            "id": "room-a-extra-49",
+            "group": "outside",
+            "gap": false,
+            "active": false,
+            "bounds": {
+              "x": 134.46875,
+              "y": 4,
+              "width": 28,
+              "height": 32,
+              "top": 4,
+              "right": 162.46875,
+              "bottom": 36,
+              "left": 134.46875
+            },
+            "iconDisplay": "block"
+          },
+          {
+            "id": "room-a-extra-50",
+            "group": "outside",
+            "gap": false,
+            "active": false,
+            "bounds": {
+              "x": 164.328125,
+              "y": 4,
+              "width": 28,
+              "height": 32,
+              "top": 4,
+              "right": 192.328125,
+              "bottom": 36,
+              "left": 164.328125
+            },
+            "iconDisplay": "block"
+          },
+          {
+            "id": "room-a-extra-51",
+            "group": "outside",
+            "gap": false,
+            "active": false,
+            "bounds": {
+              "x": 194.1875,
+              "y": 4,
+              "width": 28,
+              "height": 32,
+              "top": 4,
+              "right": 222.1875,
+              "bottom": 36,
+              "left": 194.1875
+            },
+            "iconDisplay": "block"
+          },
+          {
+            "id": "room-a-extra-52",
+            "group": "outside",
+            "gap": false,
+            "active": false,
+            "bounds": {
+              "x": 224.046875,
+              "y": 4,
+              "width": 28,
+              "height": 32,
+              "top": 4,
+              "right": 252.046875,
+              "bottom": 36,
+              "left": 224.046875
+            },
+            "iconDisplay": "block"
+          },
+          {
+            "id": "room-a-extra-53",
+            "group": "outside",
+            "gap": false,
+            "active": false,
+            "bounds": {
+              "x": 253.90625,
+              "y": 4,
+              "width": 28,
+              "height": 32,
+              "top": 4,
+              "right": 281.90625,
+              "bottom": 36,
+              "left": 253.90625
+            },
+            "iconDisplay": "block"
+          },
+          {
+            "id": "room-a-extra-54",
+            "group": "outside",
+            "gap": false,
+            "active": false,
+            "bounds": {
+              "x": 283.765625,
+              "y": 4,
+              "width": 28,
+              "height": 32,
+              "top": 4,
+              "right": 311.765625,
+              "bottom": 36,
+              "left": 283.765625
+            },
+            "iconDisplay": "block"
+          },
+          {
+            "id": "room-a-extra-55",
+            "group": "outside",
+            "gap": false,
+            "active": false,
+            "bounds": {
+              "x": 313.625,
+              "y": 4,
+              "width": 28,
+              "height": 32,
+              "top": 4,
+              "right": 341.625,
+              "bottom": 36,
+              "left": 313.625
+            },
+            "iconDisplay": "block"
+          },
+          {
+            "id": "room-a-extra-56",
+            "group": "outside",
+            "gap": false,
+            "active": false,
+            "bounds": {
+              "x": 343.484375,
+              "y": 4,
+              "width": 28,
+              "height": 32,
+              "top": 4,
+              "right": 371.484375,
+              "bottom": 36,
+              "left": 343.484375
+            },
+            "iconDisplay": "block"
+          },
+          {
+            "id": "room-a-extra-57",
+            "group": "outside",
+            "gap": false,
+            "active": false,
+            "bounds": {
+              "x": 373.34375,
+              "y": 4,
+              "width": 28,
+              "height": 32,
+              "top": 4,
+              "right": 401.34375,
+              "bottom": 36,
+              "left": 373.34375
+            },
+            "iconDisplay": "block"
+          },
+          {
+            "id": "room-a-extra-58",
+            "group": "outside",
+            "gap": false,
+            "active": false,
+            "bounds": {
+              "x": 403.203125,
+              "y": 4,
+              "width": 28,
+              "height": 32,
+              "top": 4,
+              "right": 431.203125,
+              "bottom": 36,
+              "left": 403.203125
+            },
+            "iconDisplay": "block"
+          },
+          {
+            "id": "room-a-extra-59",
+            "group": "outside",
+            "gap": false,
+            "active": false,
+            "bounds": {
+              "x": 433.0625,
+              "y": 4,
+              "width": 28,
+              "height": 32,
+              "top": 4,
+              "right": 461.0625,
+              "bottom": 36,
+              "left": 433.0625
+            },
+            "iconDisplay": "block"
+          },
+          {
+            "id": "room-a-extra-60",
+            "group": "outside",
+            "gap": false,
+            "active": false,
+            "bounds": {
+              "x": 462.921875,
+              "y": 4,
+              "width": 28,
+              "height": 32,
+              "top": 4,
+              "right": 490.921875,
+              "bottom": 36,
+              "left": 462.921875
+            },
+            "iconDisplay": "block"
+          },
+          {
+            "id": "room-a-extra-61",
+            "group": "outside",
+            "gap": false,
+            "active": false,
+            "bounds": {
+              "x": 492.78125,
+              "y": 4,
+              "width": 28,
+              "height": 32,
+              "top": 4,
+              "right": 520.78125,
+              "bottom": 36,
+              "left": 492.78125
+            },
+            "iconDisplay": "block"
+          },
+          {
+            "id": "room-a-extra-62",
+            "group": "outside",
+            "gap": false,
+            "active": false,
+            "bounds": {
+              "x": 522.640625,
+              "y": 4,
+              "width": 28,
+              "height": 32,
+              "top": 4,
+              "right": 550.640625,
+              "bottom": 36,
+              "left": 522.640625
+            },
+            "iconDisplay": "block"
+          },
+          {
+            "id": "room-a-extra-63",
+            "group": "outside",
+            "gap": false,
+            "active": false,
+            "bounds": {
+              "x": 552.5,
+              "y": 4,
+              "width": 28,
+              "height": 32,
+              "top": 4,
+              "right": 580.5,
+              "bottom": 36,
+              "left": 552.5
+            },
+            "iconDisplay": "block"
+          },
+          {
+            "id": "room-a-extra-64",
+            "group": "outside",
+            "gap": false,
+            "active": false,
+            "bounds": {
+              "x": 582.359375,
+              "y": 4,
+              "width": 28,
+              "height": 32,
+              "top": 4,
+              "right": 610.359375,
+              "bottom": 36,
+              "left": 582.359375
+            },
+            "iconDisplay": "block"
+          },
+          {
+            "id": "room-a-extra-65",
+            "group": "outside",
+            "gap": false,
+            "active": false,
+            "bounds": {
+              "x": 612.21875,
+              "y": 4,
+              "width": 28,
+              "height": 32,
+              "top": 4,
+              "right": 640.21875,
+              "bottom": 36,
+              "left": 612.21875
+            },
+            "iconDisplay": "block"
+          },
+          {
+            "id": "room-a-extra-66",
+            "group": "outside",
+            "gap": false,
+            "active": false,
+            "bounds": {
+              "x": 642.078125,
+              "y": 4,
+              "width": 28,
+              "height": 32,
+              "top": 4,
+              "right": 670.078125,
+              "bottom": 36,
+              "left": 642.078125
+            },
+            "iconDisplay": "block"
+          },
+          {
+            "id": "room-a-extra-67",
+            "group": "outside",
+            "gap": false,
+            "active": false,
+            "bounds": {
+              "x": 671.9375,
+              "y": 4,
+              "width": 28,
+              "height": 32,
+              "top": 4,
+              "right": 699.9375,
+              "bottom": 36,
+              "left": 671.9375
+            },
+            "iconDisplay": "block"
+          },
+          {
+            "id": "room-a-extra-68",
+            "group": "outside",
+            "gap": false,
+            "active": false,
+            "bounds": {
+              "x": 701.796875,
+              "y": 4,
+              "width": 28,
+              "height": 32,
+              "top": 4,
+              "right": 729.796875,
+              "bottom": 36,
+              "left": 701.796875
+            },
+            "iconDisplay": "block"
+          },
+          {
+            "id": "room-a-extra-69",
+            "group": "outside",
+            "gap": false,
+            "active": false,
+            "bounds": {
+              "x": 731.65625,
+              "y": 4,
+              "width": 28,
+              "height": 32,
+              "top": 4,
+              "right": 759.65625,
+              "bottom": 36,
+              "left": 731.65625
+            },
+            "iconDisplay": "block"
+          },
+          {
+            "id": "room-a-extra-70",
+            "group": "outside",
+            "gap": false,
+            "active": false,
+            "bounds": {
+              "x": 761.515625,
+              "y": 4,
+              "width": 28,
+              "height": 32,
+              "top": 4,
+              "right": 789.515625,
+              "bottom": 36,
+              "left": 761.515625
+            },
+            "iconDisplay": "block"
+          },
+          {
+            "id": "room-a-extra-71",
+            "group": "outside",
+            "gap": false,
+            "active": false,
+            "bounds": {
+              "x": 791.375,
+              "y": 4,
+              "width": 28,
+              "height": 32,
+              "top": 4,
+              "right": 819.375,
+              "bottom": 36,
+              "left": 791.375
+            },
+            "iconDisplay": "block"
+          },
+          {
+            "id": "room-a-extra-72",
+            "group": "outside",
+            "gap": false,
+            "active": false,
+            "bounds": {
+              "x": 821.234375,
+              "y": 4,
+              "width": 28,
+              "height": 32,
+              "top": 4,
+              "right": 849.234375,
+              "bottom": 36,
+              "left": 821.234375
+            },
+            "iconDisplay": "block"
+          },
+          {
+            "id": "room-a-extra-73",
+            "group": "outside",
+            "gap": false,
+            "active": false,
+            "bounds": {
+              "x": 851.09375,
+              "y": 4,
+              "width": 28,
+              "height": 32,
+              "top": 4,
+              "right": 879.09375,
+              "bottom": 36,
+              "left": 851.09375
+            },
+            "iconDisplay": "block"
+          },
+          {
+            "id": "room-a-extra-74",
+            "group": "outside",
+            "gap": false,
+            "active": false,
+            "bounds": {
+              "x": 880.953125,
+              "y": 4,
+              "width": 28,
+              "height": 32,
+              "top": 4,
+              "right": 908.953125,
+              "bottom": 36,
+              "left": 880.953125
+            },
+            "iconDisplay": "block"
+          },
+          {
+            "id": "room-a-extra-75",
+            "group": "outside",
+            "gap": false,
+            "active": false,
+            "bounds": {
+              "x": 910.8125,
+              "y": 4,
+              "width": 28,
+              "height": 32,
+              "top": 4,
+              "right": 938.8125,
+              "bottom": 36,
+              "left": 910.8125
+            },
+            "iconDisplay": "block"
+          },
+          {
+            "id": "room-a-extra-76",
+            "group": "outside",
+            "gap": false,
+            "active": false,
+            "bounds": {
+              "x": 940.671875,
+              "y": 4,
+              "width": 28,
+              "height": 32,
+              "top": 4,
+              "right": 968.671875,
+              "bottom": 36,
+              "left": 940.671875
+            },
+            "iconDisplay": "block"
+          },
+          {
+            "id": "room-a-extra-77",
+            "group": "outside",
+            "gap": false,
+            "active": false,
+            "bounds": {
+              "x": 970.53125,
+              "y": 4,
+              "width": 28,
+              "height": 32,
+              "top": 4,
+              "right": 998.53125,
+              "bottom": 36,
+              "left": 970.53125
+            },
+            "iconDisplay": "block"
+          },
+          {
+            "id": "room-a-extra-78",
+            "group": "outside",
+            "gap": false,
+            "active": false,
+            "bounds": {
+              "x": 1000.390625,
+              "y": 4,
+              "width": 28,
+              "height": 32,
+              "top": 4,
+              "right": 1028.390625,
+              "bottom": 36,
+              "left": 1000.390625
+            },
+            "iconDisplay": "block"
+          },
+          {
+            "id": "room-a-extra-79",
+            "group": "outside",
+            "gap": false,
+            "active": false,
+            "bounds": {
+              "x": 1030.25,
+              "y": 4,
+              "width": 28,
+              "height": 32,
+              "top": 4,
+              "right": 1058.25,
+              "bottom": 36,
+              "left": 1030.25
+            },
+            "iconDisplay": "block"
+          },
+          {
+            "id": "room-a-extra-80",
+            "group": "outside",
+            "gap": false,
+            "active": false,
+            "bounds": {
+              "x": 1060.109375,
+              "y": 4,
+              "width": 28,
+              "height": 32,
+              "top": 4,
+              "right": 1088.109375,
+              "bottom": 36,
+              "left": 1060.109375
+            },
+            "iconDisplay": "block"
+          },
+          {
+            "id": "room-a-extra-81",
+            "group": "outside",
+            "gap": false,
+            "active": false,
+            "bounds": {
+              "x": 1089.96875,
+              "y": 4,
+              "width": 28,
+              "height": 32,
+              "top": 4,
+              "right": 1117.96875,
+              "bottom": 36,
+              "left": 1089.96875
+            },
+            "iconDisplay": "block"
+          },
+          {
+            "id": "room-a-extra-82",
+            "group": "outside",
+            "gap": false,
+            "active": false,
+            "bounds": {
+              "x": 1119.828125,
+              "y": 4,
+              "width": 28,
+              "height": 32,
+              "top": 4,
+              "right": 1147.828125,
+              "bottom": 36,
+              "left": 1119.828125
+            },
+            "iconDisplay": "block"
+          },
+          {
+            "id": "room-a-extra-83",
+            "group": "outside",
+            "gap": false,
+            "active": false,
+            "bounds": {
+              "x": 1149.6875,
+              "y": 4,
+              "width": 28,
+              "height": 32,
+              "top": 4,
+              "right": 1177.6875,
+              "bottom": 36,
+              "left": 1149.6875
+            },
+            "iconDisplay": "block"
+          },
+          {
+            "id": "room-a-extra-84",
+            "group": "outside",
+            "gap": false,
+            "active": false,
+            "bounds": {
+              "x": 1179.546875,
+              "y": 4,
+              "width": 28,
+              "height": 32,
+              "top": 4,
+              "right": 1207.546875,
+              "bottom": 36,
+              "left": 1179.546875
+            },
+            "iconDisplay": "block"
+          },
+          {
+            "id": "room-a-extra-85",
+            "group": "outside",
+            "gap": false,
+            "active": false,
+            "bounds": {
+              "x": 1209.40625,
+              "y": 4,
+              "width": 28,
+              "height": 32,
+              "top": 4,
+              "right": 1237.40625,
+              "bottom": 36,
+              "left": 1209.40625
+            },
+            "iconDisplay": "block"
+          },
+          {
+            "id": "room-a-extra-86",
+            "group": "outside",
+            "gap": false,
+            "active": false,
+            "bounds": {
+              "x": 1239.265625,
+              "y": 4,
+              "width": 28,
+              "height": 32,
+              "top": 4,
+              "right": 1267.265625,
+              "bottom": 36,
+              "left": 1239.265625
+            },
+            "iconDisplay": "block"
+          },
+          {
+            "id": "room-a-extra-87",
+            "group": "outside",
+            "gap": false,
+            "active": false,
+            "bounds": {
+              "x": 1269.125,
+              "y": 4,
+              "width": 28,
+              "height": 32,
+              "top": 4,
+              "right": 1297.125,
+              "bottom": 36,
+              "left": 1269.125
+            },
+            "iconDisplay": "block"
+          },
+          {
+            "id": "room-a-extra-88",
+            "group": "outside",
+            "gap": false,
+            "active": true,
+            "bounds": {
+              "x": 1298.984375,
+              "y": 4,
+              "width": 28,
+              "height": 32,
+              "top": 4,
+              "right": 1326.984375,
+              "bottom": 36,
+              "left": 1298.984375
+            },
+            "iconDisplay": "block"
+          }
+        ]
+      },
+      "newest": {
+        "single": "true",
+        "density": "icons",
+        "scrollWidth": 3020,
+        "clientWidth": 1123,
+        "scrollLeft": 1897,
+        "bounds": {
+          "x": 203.90625,
+          "y": 4,
+          "width": 1123.09375,
+          "height": 32,
+          "top": 4,
+          "right": 1327,
+          "bottom": 36,
+          "left": 203.90625
+        },
+        "tabs": [
+          {
+            "id": "room-a-tab-1",
+            "group": "placed",
+            "gap": false,
+            "active": false,
+            "bounds": {
+              "x": -1693.09375,
+              "y": 4,
+              "width": 28,
+              "height": 32,
+              "top": 4,
+              "right": -1665.09375,
+              "bottom": 36,
+              "left": -1693.09375
+            },
+            "iconDisplay": "block"
+          },
+          {
+            "id": "room-a-tab-2",
+            "group": "placed",
+            "gap": false,
+            "active": false,
+            "bounds": {
+              "x": -1663.25,
+              "y": 4,
+              "width": 28,
+              "height": 32,
+              "top": 4,
+              "right": -1635.25,
+              "bottom": 36,
+              "left": -1663.25
+            },
+            "iconDisplay": "block"
+          },
+          {
+            "id": "room-a-tab-3",
+            "group": "placed",
+            "gap": false,
+            "active": false,
+            "bounds": {
+              "x": -1633.40625,
+              "y": 4,
+              "width": 28,
+              "height": 32,
+              "top": 4,
+              "right": -1605.40625,
+              "bottom": 36,
+              "left": -1633.40625
+            },
+            "iconDisplay": "block"
+          },
+          {
+            "id": "room-a-tab-4",
+            "group": "placed",
+            "gap": false,
+            "active": false,
+            "bounds": {
+              "x": -1603.5625,
+              "y": 4,
+              "width": 28,
+              "height": 32,
+              "top": 4,
+              "right": -1575.5625,
+              "bottom": 36,
+              "left": -1603.5625
+            },
+            "iconDisplay": "block"
+          },
+          {
+            "id": "room-a-tab-5",
+            "group": "placed",
+            "gap": false,
+            "active": false,
+            "bounds": {
+              "x": -1573.71875,
+              "y": 4,
+              "width": 28,
+              "height": 32,
+              "top": 4,
+              "right": -1545.71875,
+              "bottom": 36,
+              "left": -1573.71875
+            },
+            "iconDisplay": "block"
+          },
+          {
+            "id": "room-a-tab-6",
+            "group": "placed",
+            "gap": false,
+            "active": false,
+            "bounds": {
+              "x": -1543.875,
+              "y": 4,
+              "width": 28,
+              "height": 32,
+              "top": 4,
+              "right": -1515.875,
+              "bottom": 36,
+              "left": -1543.875
+            },
+            "iconDisplay": "block"
+          },
+          {
+            "id": "room-a-tab-7",
+            "group": "placed",
+            "gap": false,
+            "active": false,
+            "bounds": {
+              "x": -1514.03125,
+              "y": 4,
+              "width": 28,
+              "height": 32,
+              "top": 4,
+              "right": -1486.03125,
+              "bottom": 36,
+              "left": -1514.03125
+            },
+            "iconDisplay": "block"
+          },
+          {
+            "id": "room-a-tab-8",
+            "group": "placed",
+            "gap": false,
+            "active": false,
+            "bounds": {
+              "x": -1484.1875,
+              "y": 4,
+              "width": 28,
+              "height": 32,
+              "top": 4,
+              "right": -1456.1875,
+              "bottom": 36,
+              "left": -1484.1875
+            },
+            "iconDisplay": "block"
+          },
+          {
+            "id": "room-a-tab-9",
+            "group": "placed",
+            "gap": false,
+            "active": false,
+            "bounds": {
+              "x": -1454.34375,
+              "y": 4,
+              "width": 28,
+              "height": 32,
+              "top": 4,
+              "right": -1426.34375,
+              "bottom": 36,
+              "left": -1454.34375
+            },
+            "iconDisplay": "block"
+          },
+          {
+            "id": "room-a-tab-10",
+            "group": "placed",
+            "gap": false,
+            "active": false,
+            "bounds": {
+              "x": -1424.5,
+              "y": 4,
+              "width": 28,
+              "height": 32,
+              "top": 4,
+              "right": -1396.5,
+              "bottom": 36,
+              "left": -1424.5
+            },
+            "iconDisplay": "block"
+          },
+          {
+            "id": "room-a-tab-11",
+            "group": "placed",
+            "gap": false,
+            "active": false,
+            "bounds": {
+              "x": -1394.65625,
+              "y": 4,
+              "width": 28,
+              "height": 32,
+              "top": 4,
+              "right": -1366.65625,
+              "bottom": 36,
+              "left": -1394.65625
+            },
+            "iconDisplay": "block"
+          },
+          {
+            "id": "room-a-tab-12",
+            "group": "placed",
+            "gap": false,
+            "active": false,
+            "bounds": {
+              "x": -1364.8125,
+              "y": 4,
+              "width": 28,
+              "height": 32,
+              "top": 4,
+              "right": -1336.8125,
+              "bottom": 36,
+              "left": -1364.8125
+            },
+            "iconDisplay": "block"
+          },
+          {
+            "id": "room-a-extra-1",
+            "group": "outside",
+            "gap": true,
+            "active": false,
+            "bounds": {
+              "x": -1326.96875,
+              "y": 4,
+              "width": 28,
+              "height": 32,
+              "top": 4,
+              "right": -1298.96875,
+              "bottom": 36,
+              "left": -1326.96875
+            },
+            "iconDisplay": "block"
+          },
+          {
+            "id": "room-a-extra-2",
+            "group": "outside",
+            "gap": false,
+            "active": false,
+            "bounds": {
+              "x": -1297.125,
+              "y": 4,
+              "width": 28,
+              "height": 32,
+              "top": 4,
+              "right": -1269.125,
+              "bottom": 36,
+              "left": -1297.125
+            },
+            "iconDisplay": "block"
+          },
+          {
+            "id": "room-a-extra-3",
+            "group": "outside",
+            "gap": false,
+            "active": false,
+            "bounds": {
+              "x": -1267.28125,
+              "y": 4,
+              "width": 28,
+              "height": 32,
+              "top": 4,
+              "right": -1239.28125,
+              "bottom": 36,
+              "left": -1267.28125
+            },
+            "iconDisplay": "block"
+          },
+          {
+            "id": "room-a-extra-4",
+            "group": "outside",
+            "gap": false,
+            "active": false,
+            "bounds": {
+              "x": -1237.4375,
+              "y": 4,
+              "width": 28,
+              "height": 32,
+              "top": 4,
+              "right": -1209.4375,
+              "bottom": 36,
+              "left": -1237.4375
+            },
+            "iconDisplay": "block"
+          },
+          {
+            "id": "room-a-extra-5",
+            "group": "outside",
+            "gap": false,
+            "active": false,
+            "bounds": {
+              "x": -1207.59375,
+              "y": 4,
+              "width": 28,
+              "height": 32,
+              "top": 4,
+              "right": -1179.59375,
+              "bottom": 36,
+              "left": -1207.59375
+            },
+            "iconDisplay": "block"
+          },
+          {
+            "id": "room-a-extra-6",
+            "group": "outside",
+            "gap": false,
+            "active": false,
+            "bounds": {
+              "x": -1177.75,
+              "y": 4,
+              "width": 28,
+              "height": 32,
+              "top": 4,
+              "right": -1149.75,
+              "bottom": 36,
+              "left": -1177.75
+            },
+            "iconDisplay": "block"
+          },
+          {
+            "id": "room-a-extra-7",
+            "group": "outside",
+            "gap": false,
+            "active": false,
+            "bounds": {
+              "x": -1147.90625,
+              "y": 4,
+              "width": 28,
+              "height": 32,
+              "top": 4,
+              "right": -1119.90625,
+              "bottom": 36,
+              "left": -1147.90625
+            },
+            "iconDisplay": "block"
+          },
+          {
+            "id": "room-a-extra-8",
+            "group": "outside",
+            "gap": false,
+            "active": false,
+            "bounds": {
+              "x": -1118.0625,
+              "y": 4,
+              "width": 28,
+              "height": 32,
+              "top": 4,
+              "right": -1090.0625,
+              "bottom": 36,
+              "left": -1118.0625
+            },
+            "iconDisplay": "block"
+          },
+          {
+            "id": "room-a-extra-9",
+            "group": "outside",
+            "gap": false,
+            "active": false,
+            "bounds": {
+              "x": -1088.21875,
+              "y": 4,
+              "width": 28,
+              "height": 32,
+              "top": 4,
+              "right": -1060.21875,
+              "bottom": 36,
+              "left": -1088.21875
+            },
+            "iconDisplay": "block"
+          },
+          {
+            "id": "room-a-extra-10",
+            "group": "outside",
+            "gap": false,
+            "active": false,
+            "bounds": {
+              "x": -1058.375,
+              "y": 4,
+              "width": 28,
+              "height": 32,
+              "top": 4,
+              "right": -1030.375,
+              "bottom": 36,
+              "left": -1058.375
+            },
+            "iconDisplay": "block"
+          },
+          {
+            "id": "room-a-extra-11",
+            "group": "outside",
+            "gap": false,
+            "active": false,
+            "bounds": {
+              "x": -1028.53125,
+              "y": 4,
+              "width": 28,
+              "height": 32,
+              "top": 4,
+              "right": -1000.53125,
+              "bottom": 36,
+              "left": -1028.53125
+            },
+            "iconDisplay": "block"
+          },
+          {
+            "id": "room-a-extra-12",
+            "group": "outside",
+            "gap": false,
+            "active": false,
+            "bounds": {
+              "x": -998.6875,
+              "y": 4,
+              "width": 28,
+              "height": 32,
+              "top": 4,
+              "right": -970.6875,
+              "bottom": 36,
+              "left": -998.6875
+            },
+            "iconDisplay": "block"
+          },
+          {
+            "id": "room-a-extra-13",
+            "group": "outside",
+            "gap": false,
+            "active": false,
+            "bounds": {
+              "x": -968.84375,
+              "y": 4,
+              "width": 28,
+              "height": 32,
+              "top": 4,
+              "right": -940.84375,
+              "bottom": 36,
+              "left": -968.84375
+            },
+            "iconDisplay": "block"
+          },
+          {
+            "id": "room-a-extra-14",
+            "group": "outside",
+            "gap": false,
+            "active": false,
+            "bounds": {
+              "x": -939,
+              "y": 4,
+              "width": 28,
+              "height": 32,
+              "top": 4,
+              "right": -911,
+              "bottom": 36,
+              "left": -939
+            },
+            "iconDisplay": "block"
+          },
+          {
+            "id": "room-a-extra-15",
+            "group": "outside",
+            "gap": false,
+            "active": false,
+            "bounds": {
+              "x": -909.15625,
+              "y": 4,
+              "width": 28,
+              "height": 32,
+              "top": 4,
+              "right": -881.15625,
+              "bottom": 36,
+              "left": -909.15625
+            },
+            "iconDisplay": "block"
+          },
+          {
+            "id": "room-a-extra-16",
+            "group": "outside",
+            "gap": false,
+            "active": false,
+            "bounds": {
+              "x": -879.3125,
+              "y": 4,
+              "width": 28,
+              "height": 32,
+              "top": 4,
+              "right": -851.3125,
+              "bottom": 36,
+              "left": -879.3125
+            },
+            "iconDisplay": "block"
+          },
+          {
+            "id": "room-a-extra-17",
+            "group": "outside",
+            "gap": false,
+            "active": false,
+            "bounds": {
+              "x": -849.46875,
+              "y": 4,
+              "width": 28,
+              "height": 32,
+              "top": 4,
+              "right": -821.46875,
+              "bottom": 36,
+              "left": -849.46875
+            },
+            "iconDisplay": "block"
+          },
+          {
+            "id": "room-a-extra-18",
+            "group": "outside",
+            "gap": false,
+            "active": false,
+            "bounds": {
+              "x": -819.625,
+              "y": 4,
+              "width": 28,
+              "height": 32,
+              "top": 4,
+              "right": -791.625,
+              "bottom": 36,
+              "left": -819.625
+            },
+            "iconDisplay": "block"
+          },
+          {
+            "id": "room-a-extra-19",
+            "group": "outside",
+            "gap": false,
+            "active": false,
+            "bounds": {
+              "x": -789.78125,
+              "y": 4,
+              "width": 28,
+              "height": 32,
+              "top": 4,
+              "right": -761.78125,
+              "bottom": 36,
+              "left": -789.78125
+            },
+            "iconDisplay": "block"
+          },
+          {
+            "id": "room-a-extra-20",
+            "group": "outside",
+            "gap": false,
+            "active": false,
+            "bounds": {
+              "x": -759.9375,
+              "y": 4,
+              "width": 28,
+              "height": 32,
+              "top": 4,
+              "right": -731.9375,
+              "bottom": 36,
+              "left": -759.9375
+            },
+            "iconDisplay": "block"
+          },
+          {
+            "id": "room-a-extra-21",
+            "group": "outside",
+            "gap": false,
+            "active": false,
+            "bounds": {
+              "x": -730.09375,
+              "y": 4,
+              "width": 28,
+              "height": 32,
+              "top": 4,
+              "right": -702.09375,
+              "bottom": 36,
+              "left": -730.09375
+            },
+            "iconDisplay": "block"
+          },
+          {
+            "id": "room-a-extra-22",
+            "group": "outside",
+            "gap": false,
+            "active": false,
+            "bounds": {
+              "x": -700.25,
+              "y": 4,
+              "width": 28,
+              "height": 32,
+              "top": 4,
+              "right": -672.25,
+              "bottom": 36,
+              "left": -700.25
+            },
+            "iconDisplay": "block"
+          },
+          {
+            "id": "room-a-extra-23",
+            "group": "outside",
+            "gap": false,
+            "active": false,
+            "bounds": {
+              "x": -670.40625,
+              "y": 4,
+              "width": 28,
+              "height": 32,
+              "top": 4,
+              "right": -642.40625,
+              "bottom": 36,
+              "left": -670.40625
+            },
+            "iconDisplay": "block"
+          },
+          {
+            "id": "room-a-extra-24",
+            "group": "outside",
+            "gap": false,
+            "active": false,
+            "bounds": {
+              "x": -640.5625,
+              "y": 4,
+              "width": 28,
+              "height": 32,
+              "top": 4,
+              "right": -612.5625,
+              "bottom": 36,
+              "left": -640.5625
+            },
+            "iconDisplay": "block"
+          },
+          {
+            "id": "room-a-extra-25",
+            "group": "outside",
+            "gap": false,
+            "active": false,
+            "bounds": {
+              "x": -610.71875,
+              "y": 4,
+              "width": 28,
+              "height": 32,
+              "top": 4,
+              "right": -582.71875,
+              "bottom": 36,
+              "left": -610.71875
+            },
+            "iconDisplay": "block"
+          },
+          {
+            "id": "room-a-extra-26",
+            "group": "outside",
+            "gap": false,
+            "active": false,
+            "bounds": {
+              "x": -580.875,
+              "y": 4,
+              "width": 28,
+              "height": 32,
+              "top": 4,
+              "right": -552.875,
+              "bottom": 36,
+              "left": -580.875
+            },
+            "iconDisplay": "block"
+          },
+          {
+            "id": "room-a-extra-27",
+            "group": "outside",
+            "gap": false,
+            "active": false,
+            "bounds": {
+              "x": -551.03125,
+              "y": 4,
+              "width": 28,
+              "height": 32,
+              "top": 4,
+              "right": -523.03125,
+              "bottom": 36,
+              "left": -551.03125
+            },
+            "iconDisplay": "block"
+          },
+          {
+            "id": "room-a-extra-28",
+            "group": "outside",
+            "gap": false,
+            "active": false,
+            "bounds": {
+              "x": -521.1875,
+              "y": 4,
+              "width": 28,
+              "height": 32,
+              "top": 4,
+              "right": -493.1875,
+              "bottom": 36,
+              "left": -521.1875
+            },
+            "iconDisplay": "block"
+          },
+          {
+            "id": "room-a-extra-29",
+            "group": "outside",
+            "gap": false,
+            "active": false,
+            "bounds": {
+              "x": -491.34375,
+              "y": 4,
+              "width": 28,
+              "height": 32,
+              "top": 4,
+              "right": -463.34375,
+              "bottom": 36,
+              "left": -491.34375
+            },
+            "iconDisplay": "block"
+          },
+          {
+            "id": "room-a-extra-30",
+            "group": "outside",
+            "gap": false,
+            "active": false,
+            "bounds": {
+              "x": -461.5,
+              "y": 4,
+              "width": 28,
+              "height": 32,
+              "top": 4,
+              "right": -433.5,
+              "bottom": 36,
+              "left": -461.5
+            },
+            "iconDisplay": "block"
+          },
+          {
+            "id": "room-a-extra-31",
+            "group": "outside",
+            "gap": false,
+            "active": false,
+            "bounds": {
+              "x": -431.65625,
+              "y": 4,
+              "width": 28,
+              "height": 32,
+              "top": 4,
+              "right": -403.65625,
+              "bottom": 36,
+              "left": -431.65625
+            },
+            "iconDisplay": "block"
+          },
+          {
+            "id": "room-a-extra-32",
+            "group": "outside",
+            "gap": false,
+            "active": false,
+            "bounds": {
+              "x": -401.8125,
+              "y": 4,
+              "width": 28,
+              "height": 32,
+              "top": 4,
+              "right": -373.8125,
+              "bottom": 36,
+              "left": -401.8125
+            },
+            "iconDisplay": "block"
+          },
+          {
+            "id": "room-a-extra-33",
+            "group": "outside",
+            "gap": false,
+            "active": false,
+            "bounds": {
+              "x": -371.96875,
+              "y": 4,
+              "width": 28,
+              "height": 32,
+              "top": 4,
+              "right": -343.96875,
+              "bottom": 36,
+              "left": -371.96875
+            },
+            "iconDisplay": "block"
+          },
+          {
+            "id": "room-a-extra-34",
+            "group": "outside",
+            "gap": false,
+            "active": false,
+            "bounds": {
+              "x": -342.125,
+              "y": 4,
+              "width": 28,
+              "height": 32,
+              "top": 4,
+              "right": -314.125,
+              "bottom": 36,
+              "left": -342.125
+            },
+            "iconDisplay": "block"
+          },
+          {
+            "id": "room-a-extra-35",
+            "group": "outside",
+            "gap": false,
+            "active": false,
+            "bounds": {
+              "x": -312.28125,
+              "y": 4,
+              "width": 28,
+              "height": 32,
+              "top": 4,
+              "right": -284.28125,
+              "bottom": 36,
+              "left": -312.28125
+            },
+            "iconDisplay": "block"
+          },
+          {
+            "id": "room-a-extra-36",
+            "group": "outside",
+            "gap": false,
+            "active": false,
+            "bounds": {
+              "x": -282.4375,
+              "y": 4,
+              "width": 28,
+              "height": 32,
+              "top": 4,
+              "right": -254.4375,
+              "bottom": 36,
+              "left": -282.4375
+            },
+            "iconDisplay": "block"
+          },
+          {
+            "id": "room-a-extra-37",
+            "group": "outside",
+            "gap": false,
+            "active": false,
+            "bounds": {
+              "x": -252.59375,
+              "y": 4,
+              "width": 28,
+              "height": 32,
+              "top": 4,
+              "right": -224.59375,
+              "bottom": 36,
+              "left": -252.59375
+            },
+            "iconDisplay": "block"
+          },
+          {
+            "id": "room-a-extra-38",
+            "group": "outside",
+            "gap": false,
+            "active": false,
+            "bounds": {
+              "x": -222.75,
+              "y": 4,
+              "width": 28,
+              "height": 32,
+              "top": 4,
+              "right": -194.75,
+              "bottom": 36,
+              "left": -222.75
+            },
+            "iconDisplay": "block"
+          },
+          {
+            "id": "room-a-extra-39",
+            "group": "outside",
+            "gap": false,
+            "active": false,
+            "bounds": {
+              "x": -192.90625,
+              "y": 4,
+              "width": 28,
+              "height": 32,
+              "top": 4,
+              "right": -164.90625,
+              "bottom": 36,
+              "left": -192.90625
+            },
+            "iconDisplay": "block"
+          },
+          {
+            "id": "room-a-extra-40",
+            "group": "outside",
+            "gap": false,
+            "active": false,
+            "bounds": {
+              "x": -163.0625,
+              "y": 4,
+              "width": 28,
+              "height": 32,
+              "top": 4,
+              "right": -135.0625,
+              "bottom": 36,
+              "left": -163.0625
+            },
+            "iconDisplay": "block"
+          },
+          {
+            "id": "room-a-extra-41",
+            "group": "outside",
+            "gap": false,
+            "active": false,
+            "bounds": {
+              "x": -133.21875,
+              "y": 4,
+              "width": 28,
+              "height": 32,
+              "top": 4,
+              "right": -105.21875,
+              "bottom": 36,
+              "left": -133.21875
+            },
+            "iconDisplay": "block"
+          },
+          {
+            "id": "room-a-extra-42",
+            "group": "outside",
+            "gap": false,
+            "active": false,
+            "bounds": {
+              "x": -103.375,
+              "y": 4,
+              "width": 28,
+              "height": 32,
+              "top": 4,
+              "right": -75.375,
+              "bottom": 36,
+              "left": -103.375
+            },
+            "iconDisplay": "block"
+          },
+          {
+            "id": "room-a-extra-43",
+            "group": "outside",
+            "gap": false,
+            "active": false,
+            "bounds": {
+              "x": -73.53125,
+              "y": 4,
+              "width": 28,
+              "height": 32,
+              "top": 4,
+              "right": -45.53125,
+              "bottom": 36,
+              "left": -73.53125
+            },
+            "iconDisplay": "block"
+          },
+          {
+            "id": "room-a-extra-44",
+            "group": "outside",
+            "gap": false,
+            "active": false,
+            "bounds": {
+              "x": -43.6875,
+              "y": 4,
+              "width": 28,
+              "height": 32,
+              "top": 4,
+              "right": -15.6875,
+              "bottom": 36,
+              "left": -43.6875
+            },
+            "iconDisplay": "block"
+          },
+          {
+            "id": "room-a-extra-45",
+            "group": "outside",
+            "gap": false,
+            "active": false,
+            "bounds": {
+              "x": -13.84375,
+              "y": 4,
+              "width": 28,
+              "height": 32,
+              "top": 4,
+              "right": 14.15625,
+              "bottom": 36,
+              "left": -13.84375
+            },
+            "iconDisplay": "block"
+          },
+          {
+            "id": "room-a-extra-46",
+            "group": "outside",
+            "gap": false,
+            "active": false,
+            "bounds": {
+              "x": 16,
+              "y": 4,
+              "width": 28,
+              "height": 32,
+              "top": 4,
+              "right": 44,
+              "bottom": 36,
+              "left": 16
+            },
+            "iconDisplay": "block"
+          },
+          {
+            "id": "room-a-extra-47",
+            "group": "outside",
+            "gap": false,
+            "active": false,
+            "bounds": {
+              "x": 45.84375,
+              "y": 4,
+              "width": 28,
+              "height": 32,
+              "top": 4,
+              "right": 73.84375,
+              "bottom": 36,
+              "left": 45.84375
+            },
+            "iconDisplay": "block"
+          },
+          {
+            "id": "room-a-extra-48",
+            "group": "outside",
+            "gap": false,
+            "active": false,
+            "bounds": {
+              "x": 75.6875,
+              "y": 4,
+              "width": 28,
+              "height": 32,
+              "top": 4,
+              "right": 103.6875,
+              "bottom": 36,
+              "left": 75.6875
+            },
+            "iconDisplay": "block"
+          },
+          {
+            "id": "room-a-extra-49",
+            "group": "outside",
+            "gap": false,
+            "active": false,
+            "bounds": {
+              "x": 105.53125,
+              "y": 4,
+              "width": 28,
+              "height": 32,
+              "top": 4,
+              "right": 133.53125,
+              "bottom": 36,
+              "left": 105.53125
+            },
+            "iconDisplay": "block"
+          },
+          {
+            "id": "room-a-extra-50",
+            "group": "outside",
+            "gap": false,
+            "active": false,
+            "bounds": {
+              "x": 135.375,
+              "y": 4,
+              "width": 28,
+              "height": 32,
+              "top": 4,
+              "right": 163.375,
+              "bottom": 36,
+              "left": 135.375
+            },
+            "iconDisplay": "block"
+          },
+          {
+            "id": "room-a-extra-51",
+            "group": "outside",
+            "gap": false,
+            "active": false,
+            "bounds": {
+              "x": 165.21875,
+              "y": 4,
+              "width": 28,
+              "height": 32,
+              "top": 4,
+              "right": 193.21875,
+              "bottom": 36,
+              "left": 165.21875
+            },
+            "iconDisplay": "block"
+          },
+          {
+            "id": "room-a-extra-52",
+            "group": "outside",
+            "gap": false,
+            "active": false,
+            "bounds": {
+              "x": 195.0625,
+              "y": 4,
+              "width": 28,
+              "height": 32,
+              "top": 4,
+              "right": 223.0625,
+              "bottom": 36,
+              "left": 195.0625
+            },
+            "iconDisplay": "block"
+          },
+          {
+            "id": "room-a-extra-53",
+            "group": "outside",
+            "gap": false,
+            "active": false,
+            "bounds": {
+              "x": 224.90625,
+              "y": 4,
+              "width": 28,
+              "height": 32,
+              "top": 4,
+              "right": 252.90625,
+              "bottom": 36,
+              "left": 224.90625
+            },
+            "iconDisplay": "block"
+          },
+          {
+            "id": "room-a-extra-54",
+            "group": "outside",
+            "gap": false,
+            "active": false,
+            "bounds": {
+              "x": 254.75,
+              "y": 4,
+              "width": 28,
+              "height": 32,
+              "top": 4,
+              "right": 282.75,
+              "bottom": 36,
+              "left": 254.75
+            },
+            "iconDisplay": "block"
+          },
+          {
+            "id": "room-a-extra-55",
+            "group": "outside",
+            "gap": false,
+            "active": false,
+            "bounds": {
+              "x": 284.59375,
+              "y": 4,
+              "width": 28,
+              "height": 32,
+              "top": 4,
+              "right": 312.59375,
+              "bottom": 36,
+              "left": 284.59375
+            },
+            "iconDisplay": "block"
+          },
+          {
+            "id": "room-a-extra-56",
+            "group": "outside",
+            "gap": false,
+            "active": false,
+            "bounds": {
+              "x": 314.4375,
+              "y": 4,
+              "width": 28,
+              "height": 32,
+              "top": 4,
+              "right": 342.4375,
+              "bottom": 36,
+              "left": 314.4375
+            },
+            "iconDisplay": "block"
+          },
+          {
+            "id": "room-a-extra-57",
+            "group": "outside",
+            "gap": false,
+            "active": false,
+            "bounds": {
+              "x": 344.28125,
+              "y": 4,
+              "width": 28,
+              "height": 32,
+              "top": 4,
+              "right": 372.28125,
+              "bottom": 36,
+              "left": 344.28125
+            },
+            "iconDisplay": "block"
+          },
+          {
+            "id": "room-a-extra-58",
+            "group": "outside",
+            "gap": false,
+            "active": false,
+            "bounds": {
+              "x": 374.125,
+              "y": 4,
+              "width": 28,
+              "height": 32,
+              "top": 4,
+              "right": 402.125,
+              "bottom": 36,
+              "left": 374.125
+            },
+            "iconDisplay": "block"
+          },
+          {
+            "id": "room-a-extra-59",
+            "group": "outside",
+            "gap": false,
+            "active": false,
+            "bounds": {
+              "x": 403.96875,
+              "y": 4,
+              "width": 28,
+              "height": 32,
+              "top": 4,
+              "right": 431.96875,
+              "bottom": 36,
+              "left": 403.96875
+            },
+            "iconDisplay": "block"
+          },
+          {
+            "id": "room-a-extra-60",
+            "group": "outside",
+            "gap": false,
+            "active": false,
+            "bounds": {
+              "x": 433.8125,
+              "y": 4,
+              "width": 28,
+              "height": 32,
+              "top": 4,
+              "right": 461.8125,
+              "bottom": 36,
+              "left": 433.8125
+            },
+            "iconDisplay": "block"
+          },
+          {
+            "id": "room-a-extra-61",
+            "group": "outside",
+            "gap": false,
+            "active": false,
+            "bounds": {
+              "x": 463.65625,
+              "y": 4,
+              "width": 28,
+              "height": 32,
+              "top": 4,
+              "right": 491.65625,
+              "bottom": 36,
+              "left": 463.65625
+            },
+            "iconDisplay": "block"
+          },
+          {
+            "id": "room-a-extra-62",
+            "group": "outside",
+            "gap": false,
+            "active": false,
+            "bounds": {
+              "x": 493.5,
+              "y": 4,
+              "width": 28,
+              "height": 32,
+              "top": 4,
+              "right": 521.5,
+              "bottom": 36,
+              "left": 493.5
+            },
+            "iconDisplay": "block"
+          },
+          {
+            "id": "room-a-extra-63",
+            "group": "outside",
+            "gap": false,
+            "active": false,
+            "bounds": {
+              "x": 523.34375,
+              "y": 4,
+              "width": 28,
+              "height": 32,
+              "top": 4,
+              "right": 551.34375,
+              "bottom": 36,
+              "left": 523.34375
+            },
+            "iconDisplay": "block"
+          },
+          {
+            "id": "room-a-extra-64",
+            "group": "outside",
+            "gap": false,
+            "active": false,
+            "bounds": {
+              "x": 553.1875,
+              "y": 4,
+              "width": 28,
+              "height": 32,
+              "top": 4,
+              "right": 581.1875,
+              "bottom": 36,
+              "left": 553.1875
+            },
+            "iconDisplay": "block"
+          },
+          {
+            "id": "room-a-extra-65",
+            "group": "outside",
+            "gap": false,
+            "active": false,
+            "bounds": {
+              "x": 583.03125,
+              "y": 4,
+              "width": 28,
+              "height": 32,
+              "top": 4,
+              "right": 611.03125,
+              "bottom": 36,
+              "left": 583.03125
+            },
+            "iconDisplay": "block"
+          },
+          {
+            "id": "room-a-extra-66",
+            "group": "outside",
+            "gap": false,
+            "active": false,
+            "bounds": {
+              "x": 612.875,
+              "y": 4,
+              "width": 28,
+              "height": 32,
+              "top": 4,
+              "right": 640.875,
+              "bottom": 36,
+              "left": 612.875
+            },
+            "iconDisplay": "block"
+          },
+          {
+            "id": "room-a-extra-67",
+            "group": "outside",
+            "gap": false,
+            "active": false,
+            "bounds": {
+              "x": 642.71875,
+              "y": 4,
+              "width": 28,
+              "height": 32,
+              "top": 4,
+              "right": 670.71875,
+              "bottom": 36,
+              "left": 642.71875
+            },
+            "iconDisplay": "block"
+          },
+          {
+            "id": "room-a-extra-68",
+            "group": "outside",
+            "gap": false,
+            "active": false,
+            "bounds": {
+              "x": 672.5625,
+              "y": 4,
+              "width": 28,
+              "height": 32,
+              "top": 4,
+              "right": 700.5625,
+              "bottom": 36,
+              "left": 672.5625
+            },
+            "iconDisplay": "block"
+          },
+          {
+            "id": "room-a-extra-69",
+            "group": "outside",
+            "gap": false,
+            "active": false,
+            "bounds": {
+              "x": 702.40625,
+              "y": 4,
+              "width": 28,
+              "height": 32,
+              "top": 4,
+              "right": 730.40625,
+              "bottom": 36,
+              "left": 702.40625
+            },
+            "iconDisplay": "block"
+          },
+          {
+            "id": "room-a-extra-70",
+            "group": "outside",
+            "gap": false,
+            "active": false,
+            "bounds": {
+              "x": 732.25,
+              "y": 4,
+              "width": 28,
+              "height": 32,
+              "top": 4,
+              "right": 760.25,
+              "bottom": 36,
+              "left": 732.25
+            },
+            "iconDisplay": "block"
+          },
+          {
+            "id": "room-a-extra-71",
+            "group": "outside",
+            "gap": false,
+            "active": false,
+            "bounds": {
+              "x": 762.09375,
+              "y": 4,
+              "width": 28,
+              "height": 32,
+              "top": 4,
+              "right": 790.09375,
+              "bottom": 36,
+              "left": 762.09375
+            },
+            "iconDisplay": "block"
+          },
+          {
+            "id": "room-a-extra-72",
+            "group": "outside",
+            "gap": false,
+            "active": false,
+            "bounds": {
+              "x": 791.9375,
+              "y": 4,
+              "width": 28,
+              "height": 32,
+              "top": 4,
+              "right": 819.9375,
+              "bottom": 36,
+              "left": 791.9375
+            },
+            "iconDisplay": "block"
+          },
+          {
+            "id": "room-a-extra-73",
+            "group": "outside",
+            "gap": false,
+            "active": false,
+            "bounds": {
+              "x": 821.78125,
+              "y": 4,
+              "width": 28,
+              "height": 32,
+              "top": 4,
+              "right": 849.78125,
+              "bottom": 36,
+              "left": 821.78125
+            },
+            "iconDisplay": "block"
+          },
+          {
+            "id": "room-a-extra-74",
+            "group": "outside",
+            "gap": false,
+            "active": false,
+            "bounds": {
+              "x": 851.625,
+              "y": 4,
+              "width": 28,
+              "height": 32,
+              "top": 4,
+              "right": 879.625,
+              "bottom": 36,
+              "left": 851.625
+            },
+            "iconDisplay": "block"
+          },
+          {
+            "id": "room-a-extra-75",
+            "group": "outside",
+            "gap": false,
+            "active": false,
+            "bounds": {
+              "x": 881.46875,
+              "y": 4,
+              "width": 28,
+              "height": 32,
+              "top": 4,
+              "right": 909.46875,
+              "bottom": 36,
+              "left": 881.46875
+            },
+            "iconDisplay": "block"
+          },
+          {
+            "id": "room-a-extra-76",
+            "group": "outside",
+            "gap": false,
+            "active": false,
+            "bounds": {
+              "x": 911.3125,
+              "y": 4,
+              "width": 28,
+              "height": 32,
+              "top": 4,
+              "right": 939.3125,
+              "bottom": 36,
+              "left": 911.3125
+            },
+            "iconDisplay": "block"
+          },
+          {
+            "id": "room-a-extra-77",
+            "group": "outside",
+            "gap": false,
+            "active": false,
+            "bounds": {
+              "x": 941.15625,
+              "y": 4,
+              "width": 28,
+              "height": 32,
+              "top": 4,
+              "right": 969.15625,
+              "bottom": 36,
+              "left": 941.15625
+            },
+            "iconDisplay": "block"
+          },
+          {
+            "id": "room-a-extra-78",
+            "group": "outside",
+            "gap": false,
+            "active": false,
+            "bounds": {
+              "x": 971,
+              "y": 4,
+              "width": 28,
+              "height": 32,
+              "top": 4,
+              "right": 999,
+              "bottom": 36,
+              "left": 971
+            },
+            "iconDisplay": "block"
+          },
+          {
+            "id": "room-a-extra-79",
+            "group": "outside",
+            "gap": false,
+            "active": false,
+            "bounds": {
+              "x": 1000.84375,
+              "y": 4,
+              "width": 28,
+              "height": 32,
+              "top": 4,
+              "right": 1028.84375,
+              "bottom": 36,
+              "left": 1000.84375
+            },
+            "iconDisplay": "block"
+          },
+          {
+            "id": "room-a-extra-80",
+            "group": "outside",
+            "gap": false,
+            "active": false,
+            "bounds": {
+              "x": 1030.6875,
+              "y": 4,
+              "width": 28,
+              "height": 32,
+              "top": 4,
+              "right": 1058.6875,
+              "bottom": 36,
+              "left": 1030.6875
+            },
+            "iconDisplay": "block"
+          },
+          {
+            "id": "room-a-extra-81",
+            "group": "outside",
+            "gap": false,
+            "active": false,
+            "bounds": {
+              "x": 1060.53125,
+              "y": 4,
+              "width": 28,
+              "height": 32,
+              "top": 4,
+              "right": 1088.53125,
+              "bottom": 36,
+              "left": 1060.53125
+            },
+            "iconDisplay": "block"
+          },
+          {
+            "id": "room-a-extra-82",
+            "group": "outside",
+            "gap": false,
+            "active": false,
+            "bounds": {
+              "x": 1090.375,
+              "y": 4,
+              "width": 28,
+              "height": 32,
+              "top": 4,
+              "right": 1118.375,
+              "bottom": 36,
+              "left": 1090.375
+            },
+            "iconDisplay": "block"
+          },
+          {
+            "id": "room-a-extra-83",
+            "group": "outside",
+            "gap": false,
+            "active": false,
+            "bounds": {
+              "x": 1120.21875,
+              "y": 4,
+              "width": 28,
+              "height": 32,
+              "top": 4,
+              "right": 1148.21875,
+              "bottom": 36,
+              "left": 1120.21875
+            },
+            "iconDisplay": "block"
+          },
+          {
+            "id": "room-a-extra-84",
+            "group": "outside",
+            "gap": false,
+            "active": false,
+            "bounds": {
+              "x": 1150.0625,
+              "y": 4,
+              "width": 28,
+              "height": 32,
+              "top": 4,
+              "right": 1178.0625,
+              "bottom": 36,
+              "left": 1150.0625
+            },
+            "iconDisplay": "block"
+          },
+          {
+            "id": "room-a-extra-85",
+            "group": "outside",
+            "gap": false,
+            "active": false,
+            "bounds": {
+              "x": 1179.90625,
+              "y": 4,
+              "width": 28,
+              "height": 32,
+              "top": 4,
+              "right": 1207.90625,
+              "bottom": 36,
+              "left": 1179.90625
+            },
+            "iconDisplay": "block"
+          },
+          {
+            "id": "room-a-extra-86",
+            "group": "outside",
+            "gap": false,
+            "active": false,
+            "bounds": {
+              "x": 1209.75,
+              "y": 4,
+              "width": 28,
+              "height": 32,
+              "top": 4,
+              "right": 1237.75,
+              "bottom": 36,
+              "left": 1209.75
+            },
+            "iconDisplay": "block"
+          },
+          {
+            "id": "room-a-extra-87",
+            "group": "outside",
+            "gap": false,
+            "active": false,
+            "bounds": {
+              "x": 1239.59375,
+              "y": 4,
+              "width": 28,
+              "height": 32,
+              "top": 4,
+              "right": 1267.59375,
+              "bottom": 36,
+              "left": 1239.59375
+            },
+            "iconDisplay": "block"
+          },
+          {
+            "id": "room-a-extra-88",
+            "group": "outside",
+            "gap": false,
+            "active": false,
+            "bounds": {
+              "x": 1269.4375,
+              "y": 4,
+              "width": 28,
+              "height": 32,
+              "top": 4,
+              "right": 1297.4375,
+              "bottom": 36,
+              "left": 1269.4375
+            },
+            "iconDisplay": "block"
+          },
+          {
+            "id": "fixture-new-1",
+            "group": "outside",
+            "gap": false,
+            "active": true,
+            "bounds": {
+              "x": 1299.28125,
+              "y": 4,
+              "width": 28,
+              "height": 32,
+              "top": 4,
+              "right": 1327.28125,
+              "bottom": 36,
+              "left": 1299.28125
+            },
+            "iconDisplay": "block"
+          }
+        ]
+      },
+      "iconHit": {
+        "id": "room-a-extra-88",
+        "close": false,
+        "title": true
+      },
+      "explicitlyClosedNewTab": "fixture-new-1",
+      "drag": {
+        "id": "room-a-extra-88",
+        "pane": "p1",
+        "source": {
+          "point": {
+            "x": 1312.984375,
+            "y": 20
+          },
+          "id": "room-a-extra-88",
+          "title": true,
+          "control": false,
+          "closeBounds": {
+            "x": 1312.984375,
+            "y": 4,
+            "width": 14,
+            "height": 14,
+            "top": 4,
+            "right": 1326.984375,
+            "bottom": 18,
+            "left": 1312.984375
+          },
+          "down": {
+            "trusted": true,
+            "button": 0,
+            "id": "room-a-extra-88",
+            "title": true,
+            "control": false
+          }
+        }
+      },
+      "roomPaneLimit": 12
+    },
+    {
+      "name": "macos-only-feature-boundary-windows-tab-strip-preserved"
+    }
+  ],
+  "pageErrors": [],
+  "limitations": [
+    "Native macOS elevation and page rendering are host fixtures; installed-app proof is separate",
+    "Fixture pages contain no live websites; production DesktopBank handles ownership, pins and serialization"
+  ],
+  "sourceHashes": {
+    "browser.js": "eaf6134085f64d6ad500962b63889dd02ede33fd73f080a96d868a3552f7bedc",
+    "room-tabs.js": "3ae0aeb2e98828e670b472e6526646d79569b6436c5df3fd1f2fa637414ba09b",
+    "room-tabs.css": "2182489a2a7679288fa2135c016b9125ecd11f51d7ecb90be08b8134329c404e",
+    "index.html": "dbbaf1baa717768118a3340c0f0fbfa22625294939c06f1e3799cab9567d1cea",
+    "mouse-613-ui.js": "6f41b68f66e4d78c39f48471977527e65ed3dac1babf225db26e567bc505964c",
+    "mouse-613.css": "c9da4df8f61b7458ccfc7479db5ae9ad8a824805242c76734e5cb3074c66d790",
+    "mac-workspace-polish.css": "ce8394cf44c14a1c7cac1ec3be7e1b5171e87d1f25612670d8166955a1aa0394",
+    "browser.css": "27a8a2c13c3ba1454027576a552e9320ba6e3417f360fd46455ef084cc60c8b4",
+    "chrome-glass.css": "b98cef390281b63f3457bb427c426a8de53c21676ba48016e8119a50e69d6c3b",
+    "layout.js": "bdee4530a440047c39d9d59ca2a0e59b85fab8e7c33017b64a32576400e9acf5"
+  }
+}

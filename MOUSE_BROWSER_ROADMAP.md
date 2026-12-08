@@ -2,7 +2,7 @@
 
 08.12.2026 KRAT. **Поручение65: сохранять вход/живые страницы/пароли; исправить fullscreen, вкладки, превью, жесты и открытие Дома; выпустить Mac→Windows.** [Задача65](docs/desktop/2026-12-08-mouse665-session-vault-fullscreen.md). Публичные Mac64/Win56 сохранены; отдельный Windows64 не публиковать.
 
-Mac65 Source4 5b69ea2c/[47976891924/1](https://github.com/jeep-jim/OSMINOG/actions/runs/47976891924): IN_PROGRESS. Крестик больше не перекрывает центр сжатой вкладки; real click/close/drag gate. Source1/2 FAIL сохранены; Source3 промежуточный. Native/public65 pending.
+Mac65 Source5 8155100b/[47977634229/1](https://github.com/jeep-jim/OSMINOG/actions/runs/47977634229): IN_PROGRESS. Исправлен цвет активной вкладки; Source4 click/close/drag PASS. Source1–4 FAIL сохранены; native/public65 pending.
 
 **Опубликованный Mac64 и сохранённая подготовка Windows64.** [Mac: изменения и проверки](docs/desktop/2026-12-07-macos-colors-capture-extensions.md), [audit](docs/desktop/evidence/mouse664-macos-publication.json), [Windows: перенос и история](docs/desktop/2026-12-07-windows64-parity.md).
 

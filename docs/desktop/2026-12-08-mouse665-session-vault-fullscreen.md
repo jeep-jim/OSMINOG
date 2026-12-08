@@ -68,3 +68,12 @@ Source3 `65d4d45e2919c128d8ca195a9111d8f833bbfc28`, run `47976590948/1`, preserv
 Local preparation: JavaScript syntax and `git diff --check` passed. Actual renderer and installed-package acceptance remain pending the new whole source run; no publication or physical-input claim is made here. macOS publication still precedes Windows.
 
 Activated source `5b69ea2cf97f09442115d27156c8681addcf3031`, tree `aa91b3dc966c67707fd208c9a95bee1a9c2c6c42`, run `47976891924/1`; parent Source3 retained by a non-forced compare-and-swap. The new whole run is IN_PROGRESS. Source3's separate run has not been cancelled or reused for acceptance.
+
+
+### Source5: resolve the active tab palette inside its header
+
+Source3 `65d4d45e2919c128d8ca195a9111d8f833bbfc28` / `47976590948/1` and Source4 `5b69ea2cf97f09442115d27156c8681addcf3031` / `47976891924/1` remain whole FAILURE at the raster gate. Both stopped before the installed Mac job. The exact failure is custom header color in rounded light mode: selected-top `[255,255,255,255]`, expected neighbour composite `[247,249,254,255]`. The CSS alias was computed at the root, before the toolbar's local palette override. Source5 scopes the aliases to the toolbar for ordinary/custom/square colors; the same existing 48-case actual-pixel gate and tolerance remain mandatory and unchanged.
+
+Source4's complete room-header renderer check passed all 15 scenarios, including trusted favicon-centre selection/drag, the separate 14x14 corner close, 100 original tabs retained, and both themes' outside-card scroll/close checks. This remains partial renderer evidence, not an accepted installed package. Original Source3/4 artifact identities and exact failure logs are saved under the evidence directories in this commit. No earlier failure has been relabelled as success.
+
+Source5 exact `8155100b59d1d48a002143a54ad10d1f9b5d4de8`, tree `9a08d7567c93088091f9c3b43a26c8b008e61cb9`, run `47977634229/1` is IN_PROGRESS. The published feeds were read from release main `13ed6dddd0122a6454903eec72fc7d15dc5dc27a`: Mac64 blob `6561e1de4df71f6475c48090257de3bfc5c429f8` and Windows56 blob `073bdd823fab4dc37dcac312c6b11f9859506703` remain unchanged.
