@@ -27,6 +27,22 @@ class EscapeDelivery(unittest.TestCase):
     def test_complete_native_pair_and_owning_exit(self):
         E.escape_delivery(fixture(), 42)
 
+    def test_boolean_flags_are_not_numeric_native_flags(self):
+        for group in ('posts', 'events'):
+            for index in range(2):
+                with self.subTest(group=group, index=index):
+                    value = fixture()
+                    value['exitInput']['nativeKey'][group][index]['flags'] = False
+                    with self.assertRaises(ValueError): E.escape_delivery(value, 42)
+
+    def test_boolean_tags_are_not_native_pair_tokens(self):
+        for group in ('posts', 'events'):
+            for index in range(2):
+                with self.subTest(group=group, index=index):
+                    value = fixture()
+                    value['exitInput']['nativeKey'][group][index]['token'] = True
+                    with self.assertRaises(ValueError): E.escape_delivery(value, 42)
+
     def test_missing_duplicated_modified_foreign_or_late_delivery_is_refused(self):
         original = fixture()
         mutations = [

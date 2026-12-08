@@ -1,0 +1,97 @@
+$ node --test tools/mouse665-account-upgrade.test.cjs
+✔ published predecessor registration reads the nested account state without returning credentials (6.598393ms)
+✔ flat or incomplete registration responses cannot silently become a signed predecessor (4.576654ms)
+✔ failed installed assertion records locations without exception values or private paths (0.420884ms)
+✔ Source9 immediate dialog assertion rejects a still-pending shipped renderer offer (5.435292ms)
+✔ the actual save caller waits through shipped renderer state and overlay work before clicking (4.17193ms)
+✔ a late candidate does not grant a second deadline for its asynchronous prompt (21.94242ms)
+✔ missing overlay completion or an unavailable Save control expires without clicking (57.539073ms)
+✔ readiness preserves the strict no-key and no-manager assertions (6.713086ms)
+✔ before and after unlock mismatches retain distinguishable sanitized diagnostics (3.79978ms)
+ℹ tests 9
+ℹ suites 0
+ℹ pass 9
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 238.893655
+
+exit=0
+
+$ python3 -m unittest tools/test_mouse665_account_upgrade.py tools/test_mouse665_account_upgrade_evidence.py
+......................
+----------------------------------------------------------------------
+Ran 22 tests in 0.051s
+
+OK
+
+exit=0
+
+Actual presentOffer body matches exact published Mac64 e5c7d8a byte-for-byte: SHA256 df26afd0fe62826d37e8ad013547587ef31a9042ae3152bfc8f3e4909b827482
+
+Negative control exact driver af03b3c6a3bebbf2ea6cbc5b7a009697bea37355; published64 UI
+
+$ node --test --test-name-pattern=the actual save caller waits tools/mouse665-account-upgrade.test.cjs
+✖ the actual save caller waits through shipped renderer state and overlay work before clicking (9.330105ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 136.812218
+
+✖ failing tests:
+
+test at tools/mouse665-account-upgrade.test.cjs:89:1
+✖ the actual save caller waits through shipped renderer state and overlay work before clicking (9.330105ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  false !== true
+  
+      at saveForm (evalmachine.<anonymous>:11:260)
+      at async TestContext.<anonymous> (/tmp/mouse65-save-negative-e9ar6fi_/tools/mouse665-account-upgrade.test.cjs:90:41)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+exit=1
+
+Negative control exact driver 1e658521c00bf7f715b02c6aecb89a93982f4bfb; published64 UI
+
+$ node --test --test-name-pattern=a late candidate does not grant tools/mouse665-account-upgrade.test.cjs
+✖ a late candidate does not grant a second deadline for its asynchronous prompt (12.746918ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 91.186182
+
+✖ failing tests:
+
+test at tools/mouse665-account-upgrade.test.cjs:97:1
+✖ a late candidate does not grant a second deadline for its asynchronous prompt (12.746918ms)
+  AssertionError [ERR_ASSERTION]: Missing expected rejection.
+      at async TestContext.<anonymous> (/tmp/mouse65-save-negative-e9ar6fi_/tools/mouse665-account-upgrade.test.cjs:98:66)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    expected: /real page save candidate and actual visible dialog/,
+    operator: 'rejects',
+    diff: 'simple'
+  }
+
+exit=1

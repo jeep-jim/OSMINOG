@@ -1,0 +1,66 @@
+test_boolean_flags_are_not_numeric_native_flags (escape_test.EscapeDelivery.test_boolean_flags_are_not_numeric_native_flags) ... ok
+test_boolean_tags_are_not_native_pair_tokens (escape_test.EscapeDelivery.test_boolean_tags_are_not_native_pair_tokens) ... ok
+test_complete_native_pair_and_owning_exit (escape_test.EscapeDelivery.test_complete_native_pair_and_owning_exit) ... ok
+test_missing_duplicated_modified_foreign_or_late_delivery_is_refused (escape_test.EscapeDelivery.test_missing_duplicated_modified_foreign_or_late_delivery_is_refused) ... ok
+
+----------------------------------------------------------------------
+Ran 4 tests in 0.002s
+
+OK
+Original043c98e4-reader negative control: 2 test methods; 8 expected failing subtests; 0 errors
+test_boolean_flags_are_not_numeric_native_flags (escape_test.EscapeDelivery.test_boolean_flags_are_not_numeric_native_flags) (group='posts', index=0)
+Traceback (most recent call last):
+  File "/tmp/mouse65-native-escape/tools/test_mouse665_fullscreen_escape.py", line 36, in test_boolean_flags_are_not_numeric_native_flags
+    with self.assertRaises(ValueError): E.escape_delivery(value, 42)
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: ValueError not raised
+
+test_boolean_flags_are_not_numeric_native_flags (escape_test.EscapeDelivery.test_boolean_flags_are_not_numeric_native_flags) (group='posts', index=1)
+Traceback (most recent call last):
+  File "/tmp/mouse65-native-escape/tools/test_mouse665_fullscreen_escape.py", line 36, in test_boolean_flags_are_not_numeric_native_flags
+    with self.assertRaises(ValueError): E.escape_delivery(value, 42)
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: ValueError not raised
+
+test_boolean_flags_are_not_numeric_native_flags (escape_test.EscapeDelivery.test_boolean_flags_are_not_numeric_native_flags) (group='events', index=0)
+Traceback (most recent call last):
+  File "/tmp/mouse65-native-escape/tools/test_mouse665_fullscreen_escape.py", line 36, in test_boolean_flags_are_not_numeric_native_flags
+    with self.assertRaises(ValueError): E.escape_delivery(value, 42)
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: ValueError not raised
+
+test_boolean_flags_are_not_numeric_native_flags (escape_test.EscapeDelivery.test_boolean_flags_are_not_numeric_native_flags) (group='events', index=1)
+Traceback (most recent call last):
+  File "/tmp/mouse65-native-escape/tools/test_mouse665_fullscreen_escape.py", line 36, in test_boolean_flags_are_not_numeric_native_flags
+    with self.assertRaises(ValueError): E.escape_delivery(value, 42)
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: ValueError not raised
+
+test_boolean_tags_are_not_native_pair_tokens (escape_test.EscapeDelivery.test_boolean_tags_are_not_native_pair_tokens) (group='posts', index=0)
+Traceback (most recent call last):
+  File "/tmp/mouse65-native-escape/tools/test_mouse665_fullscreen_escape.py", line 44, in test_boolean_tags_are_not_native_pair_tokens
+    with self.assertRaises(ValueError): E.escape_delivery(value, 42)
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: ValueError not raised
+
+test_boolean_tags_are_not_native_pair_tokens (escape_test.EscapeDelivery.test_boolean_tags_are_not_native_pair_tokens) (group='posts', index=1)
+Traceback (most recent call last):
+  File "/tmp/mouse65-native-escape/tools/test_mouse665_fullscreen_escape.py", line 44, in test_boolean_tags_are_not_native_pair_tokens
+    with self.assertRaises(ValueError): E.escape_delivery(value, 42)
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: ValueError not raised
+
+test_boolean_tags_are_not_native_pair_tokens (escape_test.EscapeDelivery.test_boolean_tags_are_not_native_pair_tokens) (group='events', index=0)
+Traceback (most recent call last):
+  File "/tmp/mouse65-native-escape/tools/test_mouse665_fullscreen_escape.py", line 44, in test_boolean_tags_are_not_native_pair_tokens
+    with self.assertRaises(ValueError): E.escape_delivery(value, 42)
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: ValueError not raised
+
+test_boolean_tags_are_not_native_pair_tokens (escape_test.EscapeDelivery.test_boolean_tags_are_not_native_pair_tokens) (group='events', index=1)
+Traceback (most recent call last):
+  File "/tmp/mouse65-native-escape/tools/test_mouse665_fullscreen_escape.py", line 44, in test_boolean_tags_are_not_native_pair_tokens
+    with self.assertRaises(ValueError): E.escape_delivery(value, 42)
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: ValueError not raised
+

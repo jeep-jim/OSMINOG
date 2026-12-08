@@ -1,0 +1,161 @@
+{
+  "source": "af03b3c6a3bebbf2ea6cbc5b7a009697bea37355",
+  "run": 47987376220,
+  "attempt": 1,
+  "artifactId": 16136616288,
+  "size": 193748,
+  "sha256": "7f8d5f7f814e965f0e552a2694b4a405443c3a72c74ff1f0d1ee4b7ff660e7c9",
+  "allCRCVerified": true,
+  "members": [
+    {
+      "path": "account665-write.json",
+      "size": 448499,
+      "sha256": "5666d27be5f6ec3db56719f01d03645bad36d0693d1c0fd3506a92bac90a38b1",
+      "crc32": "c4c7fd18"
+    },
+    {
+      "path": "account665-write.png",
+      "size": 60475,
+      "sha256": "be57329f21868ee1f39838f9bc38c8617fe0aec65f200973a30459868628564f",
+      "crc32": "8aebe903"
+    },
+    {
+      "path": "display-preflight.json",
+      "size": 938,
+      "sha256": "c939bead7adc12749362b82cbf3ccdc1ba774c4e56f22ba8dd4a2c640c1ecf09",
+      "crc32": "79387f3c"
+    },
+    {
+      "path": "display-preflight.log",
+      "size": 938,
+      "sha256": "c939bead7adc12749362b82cbf3ccdc1ba774c4e56f22ba8dd4a2c640c1ecf09",
+      "crc32": "79387f3c"
+    },
+    {
+      "path": "mouse-631-665-fullscreen-geometry.json",
+      "size": 3060,
+      "sha256": "dae8c04d2be16a2405e997c777720baca1d75c9e914d645173804627a1bd073c",
+      "crc32": "16b87cc0"
+    },
+    {
+      "path": "mouse665-fullscreen-video-escape-display.png",
+      "size": 4368,
+      "sha256": "e65ea7e0cd2dca498ae22cab7be691638a2b34470ca740b5373c1eeeed2da887",
+      "crc32": "aba937a4"
+    },
+    {
+      "path": "mouse665-fullscreen-video-escape.png",
+      "size": 4368,
+      "sha256": "e65ea7e0cd2dca498ae22cab7be691638a2b34470ca740b5373c1eeeed2da887",
+      "crc32": "aba937a4"
+    },
+    {
+      "path": "mouse665-fullscreen-website-display.png",
+      "size": 9660,
+      "sha256": "28528c0a83c5afbd2ac8f3f5f8eae9158cacf330954f1d50b80a5d0e76222c5d",
+      "crc32": "cb940165"
+    },
+    {
+      "path": "mouse665-fullscreen-website.png",
+      "size": 9660,
+      "sha256": "28528c0a83c5afbd2ac8f3f5f8eae9158cacf330954f1d50b80a5d0e76222c5d",
+      "crc32": "cb940165"
+    },
+    {
+      "path": "mouse665-fullscreen.json",
+      "size": 94247,
+      "sha256": "8ed7cc5d82bd2e09c943acf9b1cf8b640d1f817dd8be08dbb10a4ebe0faefef0",
+      "crc32": "5562506f"
+    },
+    {
+      "path": "owner-fixture.json",
+      "size": 3083,
+      "sha256": "34fd3250c343453501211a6b5c1101dfc26e5a07c42e1a61511573a48b4a1d84",
+      "crc32": "eed53d8b"
+    },
+    {
+      "path": "owner-fixture.log",
+      "size": 169,
+      "sha256": "09fbcd10f0cb47c3b2c00bb3be847f37f08e841382da2a5776572bd536edb565",
+      "crc32": "fdb0c804"
+    },
+    {
+      "path": "owner-summary.json",
+      "size": 45862,
+      "sha256": "6d794cd9d0a009069eb572e438f02b039bea602f12374a5899af2a944dc7c6eb",
+      "crc32": "8bb3c065"
+    },
+    {
+      "path": "owner-write-avatar.json",
+      "size": 15706,
+      "sha256": "8b9c7cb9a2addbeaf696e1960578b172aec352904dec45006ef4d89bbe0eabf1",
+      "crc32": "80220051"
+    },
+    {
+      "path": "owner-write-entry.json",
+      "size": 1163,
+      "sha256": "7a8a06c7e12274371bd053df892b9045409b7c21983c069071e1b592f0735a60",
+      "crc32": "6f15d20d"
+    },
+    {
+      "path": "owner-write-exit.json",
+      "size": 1146,
+      "sha256": "899f3b68d35184185c36fddc5f8105e35eb2a54185c219bfdc1c3552e87dc56b",
+      "crc32": "c5e733f0"
+    },
+    {
+      "path": "owner-write-failure.json",
+      "size": 1444,
+      "sha256": "f3d12f0865c7d42e33c16010da180818cc66ecc64d031f0a30fd23ad56f50c11",
+      "crc32": "4c7c0b98"
+    },
+    {
+      "path": "owner-write-observed.json",
+      "size": 444,
+      "sha256": "600e9b744e1d78f747bdd2a7d1cd4d2edc66b5d74a802e596ffd3c010823d9f7",
+      "crc32": "ee2912ce"
+    },
+    {
+      "path": "owner-write-welcome.json",
+      "size": 25015,
+      "sha256": "ba8b5a9bb00df936557dceeb08e665f41761ee787c9b5bac24f2781a796c7afd",
+      "crc32": "07e9cb48"
+    },
+    {
+      "path": "owner-write.log",
+      "size": 5431,
+      "sha256": "3f050b052405e5b931a9b154b1ee1e848cccfaef011d4a9a3aca23c3fdda5cf9",
+      "crc32": "96683c69"
+    },
+    {
+      "path": "package-inspection.json",
+      "size": 61269,
+      "sha256": "32622032c6f2932555a32677b0a7795096936af827fd292f964931b3e2f4ce4d",
+      "crc32": "7cdf0a23"
+    },
+    {
+      "path": "password65-save-confirmation.png",
+      "size": 54321,
+      "sha256": "835e921b5f9949707eb49199ad30f09dd4b86fef85b5707977b3531bf854e54e",
+      "crc32": "78919a61"
+    },
+    {
+      "path": "password65-write.json",
+      "size": 246732,
+      "sha256": "d81ecfe5a08032b6d58fcb612e6cff82e08bfa55aa07635887fbfde61b29c0c4",
+      "crc32": "40b72ed8"
+    },
+    {
+      "path": "python-display-preflight.json",
+      "size": 929,
+      "sha256": "dd2571a6e568af84a6549764dd2161796a9b1d9450ca61d4c568a9db8e493321",
+      "crc32": "202ec37c"
+    },
+    {
+      "path": "python-display-preflight.log",
+      "size": 929,
+      "sha256": "dd2571a6e568af84a6549764dd2161796a9b1d9450ca61d4c568a9db8e493321",
+      "crc32": "202ec37c"
+    }
+  ]
+}

@@ -1,0 +1,63 @@
+{
+  "schema": 1,
+  "source": "af03b3c6a3bebbf2ea6cbc5b7a009697bea37355",
+  "run": 47987376220,
+  "attempt": 1,
+  "conclusion": "failure",
+  "nativeAcceptance": false,
+  "publisherPinReady": false,
+  "publicReleaseActivated": false,
+  "partialObservations": {
+    "accountWriteCompleted": true,
+    "passwordSavePassed": true,
+    "passwordChecks": {
+      "actualWebsiteSubmit": true,
+      "offeredWithoutKeyField": true,
+      "explicitYes": true,
+      "managerStayedClosed": true,
+      "savedWhileLocked": true,
+      "primaryVaultPreserved": true,
+      "pendingEncryptedAtRest": true,
+      "accountKeyNotStored": true,
+      "sameProcess": true
+    },
+    "actual64ProfileAndUpdateStep": "success",
+    "fullscreen": "Failed strict Escape input observation; real exit occurred but route still being diagnosed",
+    "signed64": "Registration/relaunch reached real save-form stage; false-versus-true predicate was not labelled in original raw, so exact failing predicate not established"
+  },
+  "independentArchiveChecks": [
+    "owner-root-readback.json",
+    "verification-root-readback.json"
+  ],
+  "glassPreparation": "5be092d02567d04c9290b244d95776b988ea433e",
+  "evidenceFiles": {
+    "glass-local-replay.json": {
+      "size": 2110,
+      "sha256": "1212ac0f5c0209205eed4beb961c07eebb12c4f9791473ab4f3861752d3c9a5f"
+    },
+    "owner-root-readback.json": {
+      "size": 4935,
+      "sha256": "8bc729f2abf3b41a3b0d8d89d961a9f36d72eebe36a0193ce3cf70ad4be4c543"
+    },
+    "owner-write-failure.json": {
+      "size": 1444,
+      "sha256": "f3d12f0865c7d42e33c16010da180818cc66ecc64d031f0a30fd23ad56f50c11"
+    },
+    "run-status.json": {
+      "size": 15510,
+      "sha256": "fc74f60c8dce2424e0e058c7a92199c55d150603dc53dc319fb988063b755800"
+    },
+    "signed64-failure-stage.json": {
+      "size": 731,
+      "sha256": "19b1702d134e9cdb7b89b0102602337ddd74c6f3e5162447a27ef880962553ca"
+    },
+    "signed64-failure.log": {
+      "size": 71,
+      "sha256": "39c7e8d8fd4ae32c29201fdb19378b8a608170b6b350448239baf05f3b57e404"
+    },
+    "verification-root-readback.json": {
+      "size": 54468,
+      "sha256": "6e9d4ef09a218c006fa1ce0a766a53bdf3b948ed9c45c9418966594e8376da3e"
+    }
+  }
+}
