@@ -1,0 +1,33 @@
+✖ integer reconstruction accepts pinned ARM64 encoder boundaries and rejects impossible straight bytes (2.590287ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 118.13339
+
+✖ failing tests:
+
+test at desktop/mouse-665-glass-tabs.test.cjs:111:1
+✖ integer reconstruction accepts pinned ARM64 encoder boundaries and rejects impossible straight bytes (2.590287ms)
+  AssertionError [ERR_ASSERTION]: PNG color has no compatible integer premultiplied byte
+  
+  43 !== 42
+  
+      at /workspace/scratch/14a9143b77c0/mouse65-account/desktop/mouse-665-glass-tabs.cjs:94:10
+      at Array.map (<anonymous>)
+      at premulBytes (/workspace/scratch/14a9143b77c0/mouse65-account/desktop/mouse-665-glass-tabs.cjs:92:33)
+      at TestContext.<anonymous> (/workspace/scratch/14a9143b77c0/mouse65-account/desktop/mouse-665-glass-tabs.test.cjs:119:40)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.start (node:internal/test_runner/test:1262:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 43,
+    expected: 42,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }

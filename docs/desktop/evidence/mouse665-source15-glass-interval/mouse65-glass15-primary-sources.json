@@ -1,0 +1,112 @@
+{
+  "schema": 1,
+  "scope": "Read-only primary-source chain review for Source15 Glass PNG observer, not runtime or installed acceptance.",
+  "source": "2c7708b3149533c07d11645795cb6e005ec77911",
+  "sources": [
+    {
+      "key": "glass_electron_deps",
+      "url": "https://github.com/electron/electron/blob/v44.5.0/DEPS",
+      "gitBlobSHA": "bec10f97e647e64e395b1ef390062efe61944b12",
+      "encoding": "utf-8",
+      "observation": "Electron44.5.0 pins Chromium152.0.7977.130."
+    },
+    {
+      "key": "glass_electron_webcontents",
+      "url": "https://github.com/electron/electron/blob/v44.5.0/shell/browser/api/electron_api_web_contents.cc",
+      "gitBlobSHA": "91683b6debb9ddf17e05481431d53f3415dce2e2",
+      "encoding": "utf-8",
+      "observation": "CapturePage obtains CopyFromSurface bitmap and wraps it in gfx::Image::CreateFrom1xBitmap, retaining transparency."
+    },
+    {
+      "key": "glass_chromium_deps",
+      "url": "https://github.com/chromium/chromium/blob/152.0.7977.130/DEPS",
+      "gitBlobSHA": "8b1839e8fabef10acfb8ea561a1e1f8e9ab8d4f8",
+      "encoding": "utf-8",
+      "observation": "Chromium152.0.7977.130 pins Skia e8efd15f214a4d59b427f55f7769b6dbbb09bbcc."
+    },
+    {
+      "key": "glass_chromium_copyoutput",
+      "url": "https://github.com/chromium/chromium/blob/152.0.7977.130/components/viz/common/frame_sinks/copy_output_result.cc",
+      "gitBlobSHA": "b18e12889669315a0b287dda6f13a655e06b130d",
+      "encoding": "utf-8",
+      "observation": "CopyOutputSkBitmapResult::AsSkBitmap normalizes the system-memory image to MakeN32Premul."
+    },
+    {
+      "key": "glass_chromium_delegatedframe",
+      "url": "https://github.com/chromium/chromium/blob/152.0.7977.130/content/browser/renderer_host/delegated_frame_host.cc",
+      "gitBlobSHA": "b9ac3d9e97966ee7f260b53774cc600d2c5fd9b6",
+      "encoding": "utf-8",
+      "observation": "CopyFromCompositingSurface passes the output's scoped SkBitmap and metadata to the capture callback."
+    },
+    {
+      "key": "glass_electron_native_image",
+      "url": "https://github.com/electron/electron/blob/v44.5.0/shell/common/api/electron_api_native_image.cc",
+      "gitBlobSHA": "71105a21b48f9bc92b9cbaf9ef5696306416b181",
+      "encoding": "utf-8",
+      "observation": "NativeImage::ToPNG uses As1xPNGBytes for scale1 or PNGCodec::EncodeBGRASkBitmap otherwise."
+    },
+    {
+      "key": "glass_chromium_image",
+      "url": "https://github.com/chromium/chromium/blob/152.0.7977.130/ui/gfx/image/image.cc",
+      "gitBlobSHA": "c680ae01fa2b0a73e0598ea783513408abdab384",
+      "encoding": "utf-8",
+      "observation": "CreateFrom1xBitmap stores ImageSkia; As1xPNGBytes converts that default representation through Get1xPNGBytesFromImageSkia."
+    },
+    {
+      "key": "glass_chromium_imagegeneric",
+      "url": "https://github.com/chromium/chromium/blob/152.0.7977.130/ui/gfx/image/image_generic.cc",
+      "gitBlobSHA": "1ce65c60f07a1a9a44bc23be39d170af5089e051",
+      "encoding": "utf-8",
+      "observation": "Get1xPNGBytesFromImageSkia encodes its bitmap through PNGCodec with transparency retained."
+    },
+    {
+      "key": "glass_chromium_pngcodec",
+      "url": "https://github.com/chromium/chromium/blob/152.0.7977.130/ui/gfx/codec/png_codec.cc",
+      "gitBlobSHA": "a784e6f134d6eb92d64858b6e98050fe290ca25b",
+      "encoding": "utf-8",
+      "observation": "PNGCodec::EncodeBGRASkBitmap forwards to SkPngRustEncoder with original bitmap pixmap."
+    },
+    {
+      "key": "glass_skia_pngencoder",
+      "url": "https://github.com/google/skia/blob/e8efd15f214a4d59b427f55f7769b6dbbb09bbcc/src/encode/SkPngRustEncoder.cpp",
+      "gitBlobSHA": "090ff44c6853ddc3ae0ef9db879a16871a4c87bc",
+      "encoding": "utf-8",
+      "observation": "Rust PNG wrapper delegates row encoding to SkPngRustEncoderImpl."
+    },
+    {
+      "key": "glass_skia_pngimpl",
+      "url": "https://github.com/google/skia/blob/e8efd15f214a4d59b427f55f7769b6dbbb09bbcc/src/encode/SkPngRustEncoderImpl.cpp",
+      "gitBlobSHA": "f9bd3d705cbda758674ee7ab6aa77c7330a990c4",
+      "encoding": "utf-8",
+      "observation": "Rust encoder derives target format from SkPngEncoderBase and streams encoded rows."
+    },
+    {
+      "key": "glass_skia_pngbase",
+      "url": "https://github.com/google/skia/blob/e8efd15f214a4d59b427f55f7769b6dbbb09bbcc/src/encode/SkPngEncoderBase.cpp",
+      "gitBlobSHA": "7050e9b84a2afe8816ab6c28cabf67783fca46fb",
+      "encoding": "utf-8",
+      "observation": "Eight-bit nonopaque output target is RGBA8888 unpremultiplied; row conversion invokes SkConvertPixels."
+    },
+    {
+      "key": "glass_skia_convertpixels",
+      "url": "https://github.com/google/skia/blob/e8efd15f214a4d59b427f55f7769b6dbbb09bbcc/src/core/SkConvertPixels.cpp",
+      "gitBlobSHA": "9f3eb7fa802e3756d03603c26e9310de81eb5f89",
+      "encoding": "utf-8",
+      "observation": "For ARM NEON, a BGRA/RGBA8888 alpha-unpremultiply conversion dispatches to SkOpts::rgbA_to_BGRA/RGBA."
+    },
+    {
+      "key": "glass_skia_swizzler",
+      "url": "https://github.com/google/skia/blob/e8efd15f214a4d59b427f55f7769b6dbbb09bbcc/src/opts/SkSwizzler_opts.inc",
+      "gitBlobSHA": "b643f3fee67b106e27113ab3f5debc8d8557cbd4",
+      "encoding": "utf-8",
+      "observation": "Default ARM64 path performs float32 normalization/division/denormalization and nearest-even rounding; fast-unpremultiply build option instead uses scalar reciprocal and half-up. Both preserve the integer premultiplied inverse."
+    },
+    {
+      "key": "glass_skia_dither_pinned",
+      "url": "https://github.com/google/skia/blob/e8efd15f214a4d59b427f55f7769b6dbbb09bbcc/src/gpu/DitherUtils.cpp",
+      "gitBlobSHA": "5edacd9d7ddc589b7550c959af9b57a4f8444d16",
+      "encoding": "utf-8",
+      "observation": "Pinned Skia retains the same fixed8x8 GPU dither table and1/255 range for RGBA/BGRA8888 as the current observer."
+    }
+  ]
+}

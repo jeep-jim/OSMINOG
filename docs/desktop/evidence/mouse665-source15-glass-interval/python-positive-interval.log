@@ -1,0 +1,14 @@
+test_integer_reconstruction_requires_compatible_encoding_and_strict_rgba_bytes (test_mouse665_glass_evidence.GlassEvidence.test_integer_reconstruction_requires_compatible_encoding_and_strict_rgba_bytes) ... ok
+test_preserves_inactive_translucency_and_requires_the65_gradient (test_mouse665_glass_evidence.GlassEvidence.test_preserves_inactive_translucency_and_requires_the65_gradient) ... ok
+test_reads_actual_png_pair_and_exact_fade_at_both_scales (test_mouse665_glass_evidence.GlassEvidence.test_reads_actual_png_pair_and_exact_fade_at_both_scales) ... ok
+test_rehashing_changed_pixels_cannot_turn_a_flat_active_fill_into_a_fade (test_mouse665_glass_evidence.GlassEvidence.test_rehashing_changed_pixels_cannot_turn_a_flat_active_fill_into_a_fade) ... ok
+test_rejects_claimed_samples_wrong_process_wrong_geometry_and_changed_archive_bytes (test_mouse665_glass_evidence.GlassEvidence.test_rejects_claimed_samples_wrong_process_wrong_geometry_and_changed_archive_bytes) ... ok
+test_source15_original_complete_scrim_pngs_at_unchanged_coordinates_and_bound (test_mouse665_glass_evidence.GlassEvidence.test_source15_original_complete_scrim_pngs_at_unchanged_coordinates_and_bound) ... ok
+test_source15_rehashed_visible_color_alpha_and_impossible_encoding_refusals (test_mouse665_glass_evidence.GlassEvidence.test_source15_rehashed_visible_color_alpha_and_impossible_encoding_refusals) ... ok
+test_source8_and_source9_extracted_pixels_replay_without_increasing_one_byte_limit (test_mouse665_glass_evidence.GlassEvidence.test_source8_and_source9_extracted_pixels_replay_without_increasing_one_byte_limit) ... ok
+test_upper_scrim_and_visible_foreground_are_independently_replayed (test_mouse665_glass_evidence.GlassEvidence.test_upper_scrim_and_visible_foreground_are_independently_replayed) ... ok
+
+----------------------------------------------------------------------
+Ran 9 tests in 18.288s
+
+OK

@@ -1,0 +1,18 @@
+test_source15_original_complete_scrim_pngs_at_unchanged_coordinates_and_bound (test_mouse665_glass_evidence.GlassEvidence.test_source15_original_complete_scrim_pngs_at_unchanged_coordinates_and_bound) ... ERROR
+
+======================================================================
+ERROR: test_source15_original_complete_scrim_pngs_at_unchanged_coordinates_and_bound (test_mouse665_glass_evidence.GlassEvidence.test_source15_original_complete_scrim_pngs_at_unchanged_coordinates_and_bound)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/scratch/14a9143b77c0/mouse65-account/tools/test_mouse665_glass_evidence.py", line 115, in test_source15_original_complete_scrim_pngs_at_unchanged_coordinates_and_bound
+    R.verify(case,root,'write',25956)
+  File "/workspace/scratch/14a9143b77c0/mouse65-account/tools/mouse665-glass-evidence.py", line 169, in verify
+    need(abs(actual[3]-out_alpha*255) <= 1 and all(abs(actual[i]*actual[3]/255 - (source[i]+under[i]*below*(1-alpha))) <= 1 for i in range(3)),
+  File "/workspace/scratch/14a9143b77c0/mouse65-account/tools/mouse665-glass-evidence.py", line 17, in need
+    raise ValueError('Mac65 Glass tabs: ' + message)
+ValueError: Mac65 Glass tabs: actual midpoint fade pixels differ: fade
+
+----------------------------------------------------------------------
+Ran 1 test in 3.981s
+
+FAILED (errors=1)

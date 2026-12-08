@@ -1,0 +1,328 @@
+{
+  "schema": 1,
+  "scope": "Portable paired observer/reader correction with original failed Source15 PNG replay; not native acceptance",
+  "commit": "5cb1348acd86229655f1bf3fb77ac4a29f190c6f",
+  "parent": "2c7708b3149533c07d11645795cb6e005ec77911",
+  "tree": "96c27e25489a4f9a546c066694d51b6d7d0efb2b",
+  "branch": "fix/mouse65-glass-scrim-integer-premul-20261208",
+  "worktreeClean": true,
+  "original": {
+    "source": {
+      "sha": "2c7708b3149533c07d11645795cb6e005ec77911",
+      "runId": "48010608593",
+      "attempt": "1"
+    },
+    "execution": {
+      "sha": "2c7708b3149533c07d11645795cb6e005ec77911",
+      "runId": "48010608593",
+      "attempt": "1"
+    },
+    "package": {
+      "name": "Mouse-Browser-6.0.65-mac-arm64.dmg",
+      "size": 134702357,
+      "sha256": "d628bd7374fa81f36fb304d469bb1f1b7ce8b60b6f77e8dcc757b5a926334faf"
+    },
+    "passed": false,
+    "failure": {
+      "name": "AssertionError",
+      "message": "fade actual fade color differs"
+    },
+    "artifact": {
+      "id": 16144979874,
+      "bytes": 6477525,
+      "sha256": "3be5ecf4bf13cdfc52daa77eba155dd596a8d4b779893fd516fede0b484ea3b4"
+    },
+    "receipt": {
+      "name": "installed-write.json",
+      "bytes": 24400462,
+      "sha256": "55853a97bee175440890982a8a9b9eb075aa2bdd5ebd39eb7389fc6d484ad842"
+    },
+    "conditions": {
+      "top": true,
+      "bottom": false
+    }
+  },
+  "change": "Recover unique integer premultiplied bytes only inside the closed nearest-encoding interval; keep current source-over, alpha, dither, gain, coordinates and one-byte paint tolerance.",
+  "inverse": "p=round(c*a/255), exact integer equivalent (2*c*a+255)//510",
+  "compatibility": "2*abs(c*a-255*p)<=a; alpha=0 requires RGB=0; allows both ARM64 float32/nearest-even boundary directions without accepting impossible bytes",
+  "source15FadeGreen": {
+    "point": {
+      "x": 160,
+      "y": 28
+    },
+    "actualRGBA": [
+      7,
+      9,
+      14,
+      217
+    ],
+    "underRGBA": [
+      7,
+      10,
+      13,
+      214
+    ],
+    "factor": "13/30",
+    "alpha": 0.06933333333333333,
+    "dither": -0.4607843137254902,
+    "scrimGain": 0.5,
+    "sourceContribution": 0.9136099231372548,
+    "oldFractionalPremulError": 1.0650870473202607,
+    "integerPremulError": 0.3589432564705888,
+    "paintTolerance": 1
+  },
+  "portableResults": {
+    "node": {
+      "passed": 11,
+      "failed": 0,
+      "log": {
+        "file": "/tmp/mouse65-source15-glass-premul-1pe5d83b/node-positive-interval.log",
+        "size": 1354,
+        "sha256": "e094487a0d6342332218d67ea4a9883045c88f19a01d2594afe83e2d1f4f12f4"
+      }
+    },
+    "python": {
+      "passed": 9,
+      "failed": 0,
+      "log": {
+        "file": "/tmp/mouse65-source15-glass-premul-1pe5d83b/python-positive-interval.log",
+        "size": 1891,
+        "sha256": "b3d64ddfd93cab7a52120683116dcab296a918e1a9c54b236094113757e24e7e"
+      }
+    },
+    "encoderEquationOutputsPerLanguage": 65790,
+    "equations": "Pinned ARM64 default float32 nearest-even and optional fast encoder; not ARM64 binary execution"
+  },
+  "negativeControls": {
+    "source": "2c7708b3149533c07d11645795cb6e005ec77911",
+    "exactSourceFiles": {
+      "desktop/mouse-665-glass-tabs.cjs": "dbc9f3d63987f3c048fb4454152df310d12b8b1a3a5376b7ef4c710c61a3362f",
+      "tools/mouse665-glass-evidence.py": "3a1e298d6d9261205a3485fd40922ba52dfde5a7c3d2029de52565bb5311285e"
+    },
+    "halfUpFiles": {
+      "desktop/mouse-665-glass-tabs.cjs": "7b4eab1d7095c63445cb92bf49a2d642955c5a836a963b7049c8f48b54432448",
+      "tools/mouse665-glass-evidence.py": "6f29f608954240faa2619f82e98b2aa65f2bf9f48e6c2e0603a67ac7fcb654eb"
+    },
+    "restoredFiles": {
+      "desktop/mouse-665-glass-tabs.cjs": "fba0c2d13f5f7ca76a89c846026ffffbcc4322f62c657a9efaef70b455cbe82d",
+      "tools/mouse665-glass-evidence.py": "85d044d70f43004be508effa1054c8ae6f575d17c9e5bc8c915d788a7fa7a7e2"
+    },
+    "results": [
+      {
+        "baseline": "exact2c770-final",
+        "name": "node",
+        "command": [
+          "node",
+          "--test",
+          "--test-name-pattern=Source15 original complete",
+          "desktop/mouse-665-glass-tabs.test.cjs"
+        ],
+        "exitCode": 1,
+        "expectedFailure": "fade actual fade color differs",
+        "elapsedSeconds": 0.36,
+        "log": "/tmp/mouse65-source15-glass-premul-1pe5d83b/node-exact2c770-final-negative.log",
+        "size": 1120,
+        "sha256": "140bbdf428895127e2b752261cb4cf1a2cead9f5d022c8007595f2bdb678dcd4"
+      },
+      {
+        "baseline": "exact2c770-final",
+        "name": "python",
+        "command": [
+          "python3",
+          "-m",
+          "unittest",
+          "discover",
+          "-s",
+          "tools",
+          "-p",
+          "test_mouse665_glass_evidence.py",
+          "-k",
+          "source15_original_complete",
+          "-v"
+        ],
+        "exitCode": 1,
+        "expectedFailure": "Mac65 Glass tabs: actual midpoint fade pixels differ: fade",
+        "elapsedSeconds": 4.313,
+        "log": "/tmp/mouse65-source15-glass-premul-1pe5d83b/python-exact2c770-final-negative.log",
+        "size": 1421,
+        "sha256": "8136203422e024ab49b415e1399e7b3f8b5230b2a8b178366677126ff69ca627"
+      },
+      {
+        "baseline": "half-up-final",
+        "name": "node",
+        "command": [
+          "node",
+          "--test",
+          "--test-name-pattern=integer reconstruction",
+          "desktop/mouse-665-glass-tabs.test.cjs"
+        ],
+        "exitCode": 1,
+        "expectedFailure": "PNG color has no compatible integer premultiplied byte",
+        "elapsedSeconds": 0.197,
+        "log": "/tmp/mouse65-source15-glass-premul-1pe5d83b/node-half-up-final-negative.log",
+        "size": 1296,
+        "sha256": "f6c0b2b091ccc49dd16fb8fd9d520633923f48e3251865604569454d84eef14e"
+      },
+      {
+        "baseline": "half-up-final",
+        "name": "python",
+        "command": [
+          "python3",
+          "-m",
+          "unittest",
+          "discover",
+          "-s",
+          "tools",
+          "-p",
+          "test_mouse665_glass_evidence.py",
+          "-k",
+          "integer_reconstruction",
+          "-v"
+        ],
+        "exitCode": 1,
+        "expectedFailure": "Mac65 Glass tabs: PNG color has no compatible integer premultiplied byte",
+        "elapsedSeconds": 0.267,
+        "log": "/tmp/mouse65-source15-glass-premul-1pe5d83b/python-half-up-final-negative.log",
+        "size": 1565,
+        "sha256": "bde253038b349ac78e7fe97a27c68c107f293f999266d3d8fe09386b04a31a49"
+      }
+    ]
+  },
+  "sourceClosure": {
+    "source": "2c7708b3149533c07d11645795cb6e005ec77911",
+    "unchangedProducerFunctions": [
+      "observe",
+      "assertTabs",
+      "points",
+      "cssColor",
+      "endpoint",
+      "scrimGain",
+      "paintColor",
+      "ditherByte",
+      "capture"
+    ],
+    "unchangedReaderFunctions": [
+      "need",
+      "number",
+      "rgba",
+      "css_color",
+      "compare_color",
+      "validate_tabs",
+      "sample_points",
+      "scrim_gain",
+      "paint_color",
+      "dither_byte"
+    ],
+    "fingerprintedPathCount": 421,
+    "changedFiles": {
+      "desktop/mouse-665-glass-tabs.cjs": {
+        "size": 12501,
+        "sha256": "fba0c2d13f5f7ca76a89c846026ffffbcc4322f62c657a9efaef70b455cbe82d"
+      },
+      "desktop/mouse-665-glass-tabs.test.cjs": {
+        "size": 11083,
+        "sha256": "3eaa70b3b22115f9c3a3282726c484c64089b8d99b0cbd4db1a2fa72bf200f9e"
+      },
+      "tools/mouse665-glass-evidence.py": {
+        "size": 10933,
+        "sha256": "85d044d70f43004be508effa1054c8ae6f575d17c9e5bc8c915d788a7fa7a7e2"
+      },
+      "tools/test_mouse665_glass_evidence.py": {
+        "size": 14300,
+        "sha256": "e97c89199e15bcbefa0fea89c8fc7a5583642acbe214a126dccf0c1b71741fcb"
+      },
+      "tools/mouse665-macos-native.py": {
+        "size": 10470,
+        "sha256": "cc062009cd7c793a24a564dc5b7583973bae8b90135c1b88d78d16a1862c8e93"
+      },
+      "tools/fixtures/mouse665-glass-source15-scrim.json": {
+        "size": 444602,
+        "sha256": "a06906f0656fc59632214992eb5d1b06202d9c61a522037d30badce4fe5b142a"
+      }
+    },
+    "productionCSSUnchanged": true,
+    "existingMandatoryTestCommandsRetained": true,
+    "initialHarnessCorrection": "fingerprints returns SHA strings; first harness incorrectly treated values as dictionaries, with TypeError before acceptance"
+  },
+  "encoderReferencePackets": [
+    {
+      "file": "/tmp/mouse65-source15-glass-premul-1pe5d83b/mouse65-glass15-arm64-encoder-review.json",
+      "size": 3247,
+      "sha256": "c62471a15243d8a265193e1d7bf3eb7c6a261b244985e86e01a159023d3094ac"
+    },
+    {
+      "file": "/tmp/mouse65-source15-glass-premul-1pe5d83b/mouse65-glass15-interval-review.json",
+      "size": 1973,
+      "sha256": "b70e952544739f18cf9fa17c2f1765390c2586186701323a31b1e8a4bc47d6d4"
+    },
+    {
+      "file": "/tmp/mouse65-source15-glass-premul-1pe5d83b/mouse65-glass15-primary-sources.json",
+      "size": 5891,
+      "sha256": "c84032728fa4953b2289e5252c4301dc2575d92b2c06bfcb5c49ecb481a79833"
+    },
+    {
+      "file": "/tmp/mouse65-source15-glass-premul-1pe5d83b/mouse65-glass15-interval-review.py",
+      "size": 3141,
+      "sha256": "2a6779031c1edc57bc803ab71f901e010902e2903ebe245e22bf7bb216e897cd"
+    }
+  ],
+  "supersededHalfUpPreparation": {
+    "status": "Rejected before commit after exact ARM64 counterexamples; initial focused pass does not establish final compatibility",
+    "logs": [
+      {
+        "file": "/tmp/mouse65-source15-glass-premul-1pe5d83b/node-positive.log",
+        "size": 1344,
+        "sha256": "7fef76c9145818872912a3ceb8fecdc14385787199b7ae10282c61ba3bcd4a39"
+      },
+      {
+        "file": "/tmp/mouse65-source15-glass-premul-1pe5d83b/python-positive.log",
+        "size": 1891,
+        "sha256": "27d167af55c21a2a52aa6b2f3f06362d91d094a94bce0e02b482401204ff8fbf"
+      }
+    ],
+    "preIntervalFiles": [
+      {
+        "path": "desktop/mouse-665-glass-tabs.cjs",
+        "size": 12421,
+        "sha256": "7b4eab1d7095c63445cb92bf49a2d642955c5a836a963b7049c8f48b54432448"
+      },
+      {
+        "path": "tools/mouse665-glass-evidence.py",
+        "size": 10927,
+        "sha256": "6f29f608954240faa2619f82e98b2aa65f2bf9f48e6c2e0603a67ac7fcb654eb"
+      }
+    ]
+  },
+  "preserved": {
+    "productionCSS": true,
+    "coordinates": true,
+    "preciseCSSAlpha": true,
+    "dither": true,
+    "scrimGain": true,
+    "paintTolerance": true,
+    "nativeProcessCaptureChecks": true,
+    "sourceExecutionPackageBindings": true,
+    "mandatoryGates": true
+  },
+  "installedNativePass": false,
+  "publicationReady": false,
+  "source15OutcomeStill": "failure",
+  "receiptFormatterCorrection": "First formatter expected TAP # pass but current Node outputs Unicode info markers; actual log and exit0 unchanged.",
+  "artifacts": [
+    {
+      "file": "/tmp/mouse65-source15-glass-premul-1pe5d83b/fix.patch",
+      "size": 468910,
+      "sha256": "3c4be98457679d84acbd8f7280e87e9ee39e20bc2072bbbecbad1c090966544f"
+    },
+    {
+      "file": "/tmp/mouse65-source15-glass-premul-1pe5d83b/source-closure.json",
+      "size": 1696,
+      "sha256": "bd2060bf685d2da2a3f1cebf565a002af132646567da587f3ab74eeb5d457e41"
+    },
+    {
+      "file": "/tmp/mouse65-source15-glass-premul-1pe5d83b/final-negative-controls.json",
+      "size": 3255,
+      "sha256": "f702f93be9c7e7e3e819e2fd6c7b6addf0ed051e634da599420a524ef63b662e"
+    }
+  ]
+}

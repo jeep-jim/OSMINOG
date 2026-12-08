@@ -1,0 +1,19 @@
+✔ the retained660 installed helper reproduces the exact65 alpha failure before any native-material inspection (6.69265ms)
+✔ foreground observations avoid visible close/title controls and refuse an obstructed tab (1.608069ms)
+✔ paint composition includes the actual Settings scrim above the tab without widening tolerance (10.018332ms)
+✔ 65 distinguishes an active midpoint fade from inactive translucent cards without dimming foreground (3.665184ms)
+✔ actual paint samples obey the same midpoint and transparent last row at DPR1 and DPR2 (4.022672ms)
+✔ 65 native entry uses its successor while the65 package excludes its test modules (4.191796ms)
+✔ Source8 and Source9 original failure samples retain the one-byte bound with device-coordinate dithering (5.698733ms)
+✔ Source15 original complete scrim PNGs replay at the unchanged four coordinates and one-byte bound (162.375031ms)
+✔ Source15 rejects changed visible color and alpha even with compatible integer PNG encodings (3.964605ms)
+✔ integer reconstruction accepts pinned ARM64 encoder boundaries and rejects impossible straight bytes (60.347714ms)
+✔ the fixed Skia dither LUT repeats every eight device pixels without changing alpha or tolerance (0.35907ms)
+ℹ tests 11
+ℹ suites 0
+ℹ pass 11
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 410.309447

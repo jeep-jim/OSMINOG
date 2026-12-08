@@ -1,0 +1,56 @@
+{
+  "source": "2c7708b3149533c07d11645795cb6e005ec77911",
+  "unchangedProducerFunctions": [
+    "observe",
+    "assertTabs",
+    "points",
+    "cssColor",
+    "endpoint",
+    "scrimGain",
+    "paintColor",
+    "ditherByte",
+    "capture"
+  ],
+  "unchangedReaderFunctions": [
+    "need",
+    "number",
+    "rgba",
+    "css_color",
+    "compare_color",
+    "validate_tabs",
+    "sample_points",
+    "scrim_gain",
+    "paint_color",
+    "dither_byte"
+  ],
+  "fingerprintedPathCount": 421,
+  "changedFiles": {
+    "desktop/mouse-665-glass-tabs.cjs": {
+      "size": 12501,
+      "sha256": "fba0c2d13f5f7ca76a89c846026ffffbcc4322f62c657a9efaef70b455cbe82d"
+    },
+    "desktop/mouse-665-glass-tabs.test.cjs": {
+      "size": 11083,
+      "sha256": "3eaa70b3b22115f9c3a3282726c484c64089b8d99b0cbd4db1a2fa72bf200f9e"
+    },
+    "tools/mouse665-glass-evidence.py": {
+      "size": 10933,
+      "sha256": "85d044d70f43004be508effa1054c8ae6f575d17c9e5bc8c915d788a7fa7a7e2"
+    },
+    "tools/test_mouse665_glass_evidence.py": {
+      "size": 14300,
+      "sha256": "e97c89199e15bcbefa0fea89c8fc7a5583642acbe214a126dccf0c1b71741fcb"
+    },
+    "tools/mouse665-macos-native.py": {
+      "size": 10470,
+      "sha256": "cc062009cd7c793a24a564dc5b7583973bae8b90135c1b88d78d16a1862c8e93"
+    },
+    "tools/fixtures/mouse665-glass-source15-scrim.json": {
+      "size": 444602,
+      "sha256": "a06906f0656fc59632214992eb5d1b06202d9c61a522037d30badce4fe5b142a"
+    }
+  },
+  "productionCSSUnchanged": true,
+  "existingMandatoryTestCommandsRetained": true,
+  "initialHarnessCorrection": "fingerprints returns SHA strings; first harness incorrectly treated values as dictionaries, with TypeError before acceptance"
+}

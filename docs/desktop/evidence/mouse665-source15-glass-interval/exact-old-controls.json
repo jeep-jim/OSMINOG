@@ -1,0 +1,50 @@
+{
+  "source": "2c7708b3149533c07d11645795cb6e005ec77911",
+  "oldFiles": {
+    "desktop/mouse-665-glass-tabs.cjs": "dbc9f3d63987f3c048fb4454152df310d12b8b1a3a5376b7ef4c710c61a3362f",
+    "tools/mouse665-glass-evidence.py": "3a1e298d6d9261205a3485fd40922ba52dfde5a7c3d2029de52565bb5311285e"
+  },
+  "restoredFiles": {
+    "desktop/mouse-665-glass-tabs.cjs": "7b4eab1d7095c63445cb92bf49a2d642955c5a836a963b7049c8f48b54432448",
+    "tools/mouse665-glass-evidence.py": "6f29f608954240faa2619f82e98b2aa65f2bf9f48e6c2e0603a67ac7fcb654eb"
+  },
+  "results": [
+    {
+      "name": "node",
+      "command": [
+        "node",
+        "--test",
+        "--test-name-pattern=Source15 original complete",
+        "desktop/mouse-665-glass-tabs.test.cjs"
+      ],
+      "exitCode": 1,
+      "expectedFailure": "fade actual fade color differs",
+      "elapsedSeconds": 0.449,
+      "log": "/tmp/mouse65-source15-glass-premul-1pe5d83b/node-exact2c770-negative.log",
+      "size": 1119,
+      "sha256": "252dec4ae900d1a8a6d5a7a94c97bbfc58edc53b4ff0078d8d52871c64bc1b18"
+    },
+    {
+      "name": "python",
+      "command": [
+        "python3",
+        "-m",
+        "unittest",
+        "discover",
+        "-s",
+        "tools",
+        "-p",
+        "test_mouse665_glass_evidence.py",
+        "-k",
+        "source15_original_complete",
+        "-v"
+      ],
+      "exitCode": 1,
+      "expectedFailure": "Mac65 Glass tabs: actual midpoint fade pixels differ: fade",
+      "elapsedSeconds": 4.529,
+      "log": "/tmp/mouse65-source15-glass-premul-1pe5d83b/python-exact2c770-negative.log",
+      "size": 1421,
+      "sha256": "be2ed68c253567fbd35de6ffe958bd70795785c3b07861c10f42bab1413bc4f6"
+    }
+  ]
+}

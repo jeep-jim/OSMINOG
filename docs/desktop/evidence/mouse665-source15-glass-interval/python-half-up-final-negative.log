@@ -1,0 +1,19 @@
+test_integer_reconstruction_requires_compatible_encoding_and_strict_rgba_bytes (test_mouse665_glass_evidence.GlassEvidence.test_integer_reconstruction_requires_compatible_encoding_and_strict_rgba_bytes) ... ERROR
+
+======================================================================
+ERROR: test_integer_reconstruction_requires_compatible_encoding_and_strict_rgba_bytes (test_mouse665_glass_evidence.GlassEvidence.test_integer_reconstruction_requires_compatible_encoding_and_strict_rgba_bytes)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/scratch/14a9143b77c0/mouse65-account/tools/test_mouse665_glass_evidence.py", line 150, in test_integer_reconstruction_requires_compatible_encoding_and_strict_rgba_bytes
+    channel=encode(stored,alpha);self.assertEqual(R.premul_bytes([channel]*3+[alpha]),[stored]*3+[alpha])
+                                                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/scratch/14a9143b77c0/mouse65-account/tools/mouse665-glass-evidence.py", line 139, in premul_bytes
+    need(math.floor(byte*255/alpha+.5) == channel, 'PNG color has no compatible integer premultiplied byte')
+  File "/workspace/scratch/14a9143b77c0/mouse65-account/tools/mouse665-glass-evidence.py", line 17, in need
+    raise ValueError('Mac65 Glass tabs: ' + message)
+ValueError: Mac65 Glass tabs: PNG color has no compatible integer premultiplied byte
+
+----------------------------------------------------------------------
+Ran 1 test in 0.001s
+
+FAILED (errors=1)

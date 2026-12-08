@@ -1,0 +1,134 @@
+{
+  "schema": 1,
+  "readOnlyCandidateReview": true,
+  "source": "2c7708b3149533c07d11645795cb6e005ec77911",
+  "runId": 48010608593,
+  "attempt": 1,
+  "jobId": 147292607705,
+  "archiveReadbacks": [
+    {
+      "schema": 1,
+      "source": "2c7708b3149533c07d11645795cb6e005ec77911",
+      "runId": 48010608593,
+      "attempt": 1,
+      "jobId": 147292607705,
+      "artifactId": 16147125088,
+      "archive": {
+        "path": "/tmp/mouse65-source15-notebook-failure/artifact.zip",
+        "bytes": 21819419,
+        "sha256": "fd3864d2aec86d304efbb011502215ba3cb6f8aa4ba0e176ada3bf653c4973d5"
+      },
+      "zipEntries": 123,
+      "allCrcAndShaRead": true,
+      "extractedFilesVerified": 123
+    },
+    {
+      "schema": 1,
+      "source": "2c7708b3149533c07d11645795cb6e005ec77911",
+      "runId": 48010608593,
+      "attempt": 1,
+      "jobId": 147292607705,
+      "artifactId": 16145833481,
+      "archive": {
+        "path": "/tmp/mouse65-source15-owner-failure/artifact.zip",
+        "bytes": 518862,
+        "sha256": "b7b11d6d66cdfab74038667761da4c006434f235b217d62031ccb5476a629640"
+      },
+      "zipEntries": 35,
+      "allCrcAndShaRead": true,
+      "extractedFilesVerified": 35
+    },
+    {
+      "schema": 1,
+      "source": "2c7708b3149533c07d11645795cb6e005ec77911",
+      "runId": 48010608593,
+      "attempt": 1,
+      "jobId": 147292607705,
+      "artifactId": 16146996631,
+      "archive": {
+        "path": "/tmp/mouse65-source15-native/artifact.zip",
+        "bytes": 31608640,
+        "sha256": "651fddf4a7b9d0b30a78b259209d271c4ec428a68539ea4aace7e2187bc5eb62"
+      },
+      "zipEntries": 305,
+      "allCrcAndShaRead": true,
+      "extractedFilesVerified": 12
+    }
+  ],
+  "duplicateArtifactComparison": {
+    "notebook": {
+      "exactSharedMembers": 123,
+      "different": [],
+      "missing": []
+    },
+    "owner": {
+      "exactSharedMembers": 35,
+      "different": [],
+      "missing": []
+    }
+  },
+  "notebook": {
+    "completedRows": 11,
+    "firstFailure": "Actual first OS frame contains the still-open panel glyphs\n\nfalse !== true\n",
+    "scene": "hints",
+    "trigger": "shortcut",
+    "sourceStateUnchanged": true,
+    "reportedGlyphInk": 263,
+    "reportedMissing": 263,
+    "frozenMatchesFirstOSPixels": true,
+    "rawCurrentMappingRetained": false,
+    "candidate": "bf2058bf9e6d0bc61311ad338daa4fdf7ca63833",
+    "verdict": "SCOPED_APPROVE; native acceptance pending"
+  },
+  "owner": {
+    "firstFailure": "The active or new tab is already visible without a fixture scroll",
+    "priorCases": [
+      {
+        "name": "website",
+        "passed": true
+      },
+      {
+        "name": "video-escape",
+        "passed": true
+      },
+      {
+        "name": "design-in-window-fullscreen",
+        "passed": true
+      },
+      {
+        "name": "design-in-pane-fullscreen",
+        "passed": true
+      }
+    ],
+    "priorCaptures": 6,
+    "activeRight": 903.859375,
+    "viewportRight": 903,
+    "overflow": 0.859375,
+    "scrollLeft": 2226,
+    "maxScrollLeft": 2226,
+    "candidateWorktree": "/tmp/mouse65-workspace-restore",
+    "candidateJS_SHA256": "a7d97cb6b2dd23ba5adc36ebdbad58026e2854f706d8fdc24599fa8b1c50dae8",
+    "candidateCSS_SHA256": "ccb7c37e715a225c3c7a3c9aa968df3c9ed6cd8c9080cf4ecb991088a0ca0e40",
+    "verdict": "SCOPED_PRODUCT_APPROVE; include newly referenced original raw doc in final tree; native acceptance pending"
+  },
+  "signed64Startup": {
+    "observerPreparation": "compile-failed",
+    "observerCompilerExitCode": 1,
+    "unavailableMacro": "PROC_PIDPATHINFO_MAXSIZE",
+    "SDKDefinition": "(4*MAXPATHLEN)",
+    "systemPromptStatus": "unavailable",
+    "lastStartupMarker": "identity:available:begin",
+    "sampleObservedCalls": [
+      "SecItemCopyMatching",
+      "SecKeychainItemCopyContent"
+    ],
+    "promptObserved": false,
+    "candidate": "180c24f71a0ce5ac7c4cce0678b6fd3344a210bb",
+    "candidateSwiftSHA256": "c755c3a2decea7c08ef841929a86b990e72ae392f44191bf6bc988f4ced3d894",
+    "verdict": "SCOPED_APPROVE exact macro expansion; actual macOS compilation and observation pending"
+  },
+  "suiteReruns": 0,
+  "newDownloads": 0,
+  "nativeExecuted": false,
+  "changedForeignWorktrees": false
+}
