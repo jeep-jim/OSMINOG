@@ -1,0 +1,72 @@
+{
+  "source": "9697d832e1d602e38e1ab4a45b6cf331b5d3a31c",
+  "files": [
+    {
+      "path": "tools/mouse-637-update-window.py",
+      "size": 50899,
+      "sha256": "e224e5730cf7043e350959ad3cc377e54f100ebc1645b44176ce9de34c468667",
+      "gitBlob": "26b4a2536cc9ce9a8af96003c2cf259395d7078b"
+    },
+    {
+      "path": "tools/test_mouse664_windows_process_identity.py",
+      "size": 20988,
+      "sha256": "029ceab99055f283e5ec3ffdadd8d31424508f437b04273aabe6d1392faf00ce",
+      "gitBlob": "bf07ebe5f3952763f9d7b1f863db478ebc865a92"
+    },
+    {
+      "path": "tools/mouse664-windows-profile-upgrade.cjs",
+      "size": 29131,
+      "sha256": "dfee66355f09e788fa317ba3b64515f65af9b89b300cd565568bdce552ad55ef",
+      "gitBlob": "1654fdbced964e5054e1f932eedb1c8dcbbf4007"
+    },
+    {
+      "path": "tools/mouse664-windows-update-button.cjs",
+      "size": 35730,
+      "sha256": "e8fdbe4b6c494b601f13e8da0f6d4739975acb81202af9c5c9888d0b35a84b9f",
+      "gitBlob": "9ad91280e35d3d68ebd49188ae69cfee7b13f4e0"
+    },
+    {
+      "path": "desktop/mouse-windows-runtime.test.cjs",
+      "size": 28216,
+      "sha256": "d8c93d7c7d35395ddb3c9454e519a5869c6cfbe234508780af5baa67fbdf6b87",
+      "gitBlob": "533b1719954360844c033d9c577596157174460a"
+    },
+    {
+      "path": "tools/mouse656-update-button.py",
+      "size": 27346,
+      "sha256": "57bf465c0b3dd1a5d327927f7805d4b4621e6ad236e476da75fb564ceef7aac7",
+      "gitBlob": "fcf7799f2e30832855b2e9bc187eb9e1af1373af"
+    },
+    {
+      "path": "tools/mouse664-windows-upgrade.py",
+      "size": 13808,
+      "sha256": "e05631b8f2bcbfe6cb15f837ea886d17c62b6811d5a8ebec0f7dec8aff6a4a99",
+      "gitBlob": "dd29c61111d820667e88c2ad62879f1483a7aef6"
+    },
+    {
+      "path": "tools/mouse664-windows-update-button.py",
+      "size": 7353,
+      "sha256": "80e6df9140ea50c08cda026c74425527e663ad40c2af89e3852e4bc546b070df",
+      "gitBlob": "d07a1758789b6bec62b1a95f8d8a20db47f23370"
+    },
+    {
+      "path": "tools/mouse656-upgrade-evidence.py",
+      "size": 10604,
+      "sha256": "f6b45fe0f0967fcdf2da173f6afcd562c161e113c6a7042d6f84768d6b88571e",
+      "gitBlob": "456a571ee9525d85d657de95cc7345c2338abbe6"
+    },
+    {
+      "path": "tools/mouse664-windows-upgrade-evidence.py",
+      "size": 11689,
+      "sha256": "40e18e6c9bf13890e34bcade354f35f9a310aff8cbc3f6385424be26a455499c",
+      "gitBlob": "9fdb81323a523d492b01626903fd63d195c94aea"
+    },
+    {
+      "path": "tools/test_mouse664_windows_upgrade.py",
+      "size": 54455,
+      "sha256": "fe05952feb8d3957e1e29ec1f09082388b7ca16126cb10d85afde885d6b01819",
+      "gitBlob": "f4b156da60ce79d9f8a4e1362edc0c6ecb4b0f41"
+    }
+  ],
+  "fullImmutableReadbacks": true
+}

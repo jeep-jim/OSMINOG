@@ -1,0 +1,26 @@
+✔ Windows update discovery uses its dedicated channel and cannot select any Mac or Trader package (2.508575ms)
+✔ Windows metadata rejects cross-platform, hashless, foreign, oversized and downgraded packages (0.642842ms)
+✔ Windows API fallback preserves platform filtering and network failures remain errors (0.52652ms)
+✔ Windows installer validates real package bytes and installed identity before preparing any replacement (20.291218ms)
+✔ Windows install path accepts an ordinary directory but rejects a junction or symlink in any ancestor (3.93706ms)
+✔ failed browser save cancels the held Windows helper and never acknowledges a new version (8.546285ms)
+✔ a Windows helper exiting zero before readiness fails immediately and preserves its diagnostic (58.348444ms)
+✔ a native helper creation error leaves Mouse open and cancels the prepared plan (8.930845ms)
+✔ a native helper status error stays observable even if releasing its handle also fails (59.104789ms)
+✔ the Windows helper resets only its inherited PowerShell module path and preserves the isolated profile (4.108124ms)
+✔ Windows acknowledgement is bound to the running version, executable and dedicated temp stage (12.326984ms)
+✔ Windows Ctrl+A stays editing; screenshot requires Ctrl+Alt+S and Mac Ctrl+A remains compatible (2.306635ms)
+✔ Windows capture registers only Ctrl+Alt+S and never opens Mac permissions or captures at startup (0.974052ms)
+✔ Windows bottom-corner chrome preserves the guest viewport and clears for Nora and square panes (2.250172ms)
+✔ Windows64 process identity accepts a reused PID only after an owned completed lifecycle and a different kernel birth (8.335844ms)
+✔ Windows64 identity capture binds a live actual child before and after the read-only observation (79.55696ms)
+✔ the installed profile handoff writes the original identity only after actual exit and both production log markers (8.381451ms)
+✔ actual Windows64 update input and relaunch sections retain the observed process tuple across all native actions (5.099561ms)
+ℹ tests 18
+ℹ suites 0
+ℹ pass 18
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 385.112265

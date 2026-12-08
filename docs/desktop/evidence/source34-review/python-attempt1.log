@@ -1,0 +1,78 @@
+test_windows_kernel_instance_replaces_only_the_numeric_pid_assumption (test_mouse664_windows_upgrade.Windows64UpgradeContracts.test_windows_kernel_instance_replaces_only_the_numeric_pid_assumption) ... ERROR
+test_complete_upgrade_reader_requires_six_distinct_owned_instances (test_mouse664_windows_upgrade.Windows64UpgradeContracts.test_complete_upgrade_reader_requires_six_distinct_owned_instances) ... ERROR
+test_replacement_uses_one_fresh_owned_sentinel_without_overwriting (test_mouse664_windows_upgrade.Windows64UpgradeContracts.test_replacement_uses_one_fresh_owned_sentinel_without_overwriting) ... ok
+
+======================================================================
+ERROR: test_windows_kernel_instance_replaces_only_the_numeric_pid_assumption (test_mouse664_windows_upgrade.Windows64UpgradeContracts.test_windows_kernel_instance_replaces_only_the_numeric_pid_assumption)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/mouse64-source34-python/tools/test_mouse664_windows_upgrade.py", line 559, in test_windows_kernel_instance_replaces_only_the_numeric_pid_assumption
+    upgrade, reader = load('mouse664-windows-upgrade.py'), load('mouse664-windows-upgrade-evidence.py')
+                                                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/mouse64-source34-python/tools/test_mouse664_windows_upgrade.py", line 17, in load
+    spec.loader.exec_module(module)
+  File "<frozen importlib._bootstrap_external>", line 999, in exec_module
+  File "<frozen importlib._bootstrap>", line 488, in _call_with_frames_removed
+  File "/tmp/mouse64-source34-python/tools/mouse664-windows-upgrade-evidence.py", line 18, in <module>
+    U, B = load('mouse664-windows-upgrade.py'), load('mouse664-windows-update-button.py')
+                                                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/mouse64-source34-python/tools/mouse664-windows-upgrade-evidence.py", line 14, in load
+    spec.loader.exec_module(module)
+  File "<frozen importlib._bootstrap_external>", line 999, in exec_module
+  File "<frozen importlib._bootstrap>", line 488, in _call_with_frames_removed
+  File "/tmp/mouse64-source34-python/tools/mouse664-windows-update-button.py", line 26, in <module>
+    base = load('mouse656-update-button.py')
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/mouse64-source34-python/tools/mouse664-windows-update-button.py", line 21, in load
+    spec.loader.exec_module(module)
+  File "<frozen importlib._bootstrap_external>", line 999, in exec_module
+  File "<frozen importlib._bootstrap>", line 488, in _call_with_frames_removed
+  File "/tmp/mouse64-source34-python/tools/mouse656-update-button.py", line 32, in <module>
+    K = U.sibling('mouse-637-test-keychain.py')
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/mouse64-source34-python/tools/mouse656-upgrade.py", line 154, in sibling
+    spec.loader.exec_module(module)
+  File "<frozen importlib._bootstrap_external>", line 995, in exec_module
+  File "<frozen importlib._bootstrap_external>", line 1132, in get_code
+  File "<frozen importlib._bootstrap_external>", line 1190, in get_data
+FileNotFoundError: [Errno 2] No such file or directory: '/tmp/mouse64-source34-python/tools/mouse-637-test-keychain.py'
+
+======================================================================
+ERROR: test_complete_upgrade_reader_requires_six_distinct_owned_instances (test_mouse664_windows_upgrade.Windows64UpgradeContracts.test_complete_upgrade_reader_requires_six_distinct_owned_instances)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/mouse64-source34-python/tools/test_mouse664_windows_upgrade.py", line 617, in test_complete_upgrade_reader_requires_six_distinct_owned_instances
+    reader = load('mouse664-windows-upgrade-evidence.py')
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/mouse64-source34-python/tools/test_mouse664_windows_upgrade.py", line 17, in load
+    spec.loader.exec_module(module)
+  File "<frozen importlib._bootstrap_external>", line 999, in exec_module
+  File "<frozen importlib._bootstrap>", line 488, in _call_with_frames_removed
+  File "/tmp/mouse64-source34-python/tools/mouse664-windows-upgrade-evidence.py", line 18, in <module>
+    U, B = load('mouse664-windows-upgrade.py'), load('mouse664-windows-update-button.py')
+                                                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/mouse64-source34-python/tools/mouse664-windows-upgrade-evidence.py", line 14, in load
+    spec.loader.exec_module(module)
+  File "<frozen importlib._bootstrap_external>", line 999, in exec_module
+  File "<frozen importlib._bootstrap>", line 488, in _call_with_frames_removed
+  File "/tmp/mouse64-source34-python/tools/mouse664-windows-update-button.py", line 26, in <module>
+    base = load('mouse656-update-button.py')
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/mouse64-source34-python/tools/mouse664-windows-update-button.py", line 21, in load
+    spec.loader.exec_module(module)
+  File "<frozen importlib._bootstrap_external>", line 999, in exec_module
+  File "<frozen importlib._bootstrap>", line 488, in _call_with_frames_removed
+  File "/tmp/mouse64-source34-python/tools/mouse656-update-button.py", line 32, in <module>
+    K = U.sibling('mouse-637-test-keychain.py')
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/mouse64-source34-python/tools/mouse656-upgrade.py", line 154, in sibling
+    spec.loader.exec_module(module)
+  File "<frozen importlib._bootstrap_external>", line 995, in exec_module
+  File "<frozen importlib._bootstrap_external>", line 1132, in get_code
+  File "<frozen importlib._bootstrap_external>", line 1190, in get_data
+FileNotFoundError: [Errno 2] No such file or directory: '/tmp/mouse64-source34-python/tools/mouse-637-test-keychain.py'
+
+----------------------------------------------------------------------
+Ran 3 tests in 0.027s
+
+FAILED (errors=2)

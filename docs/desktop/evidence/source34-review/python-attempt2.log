@@ -1,0 +1,7 @@
+test_windows_kernel_instance_replaces_only_the_numeric_pid_assumption (test_mouse664_windows_upgrade.Windows64UpgradeContracts.test_windows_kernel_instance_replaces_only_the_numeric_pid_assumption) ... ok
+test_complete_upgrade_reader_requires_six_distinct_owned_instances (test_mouse664_windows_upgrade.Windows64UpgradeContracts.test_complete_upgrade_reader_requires_six_distinct_owned_instances) ... ok
+
+----------------------------------------------------------------------
+Ran 2 tests in 0.146s
+
+OK

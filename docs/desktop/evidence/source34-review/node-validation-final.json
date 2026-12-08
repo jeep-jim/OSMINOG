@@ -1,0 +1,41 @@
+{
+  "schema": 1,
+  "parent": "4b602869bb34055fd8b9c2bd27215440cc937b31",
+  "runtime": {
+    "executable": "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node",
+    "version": "v24.22.3"
+  },
+  "command": [
+    "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node",
+    "--test",
+    "mouse-windows-runtime.test.cjs"
+  ],
+  "cwd": "/tmp/mouse64-source34-process-identity/desktop",
+  "exitCode": 0,
+  "elapsedMs": 496.88,
+  "stdout": {
+    "path": "/tmp/mouse64-source34-process-identity/node-runtime-suite.log",
+    "size": 2175,
+    "sha256": "7dc574345a9fd40a071a40e78fdef12efc2fd040ce6420064a8bf8524fe13203",
+    "provenance": "complete actual subprocess stdout and stderr bytes"
+  },
+  "files": [
+    {
+      "path": "tools/mouse664-windows-profile-upgrade.cjs",
+      "size": 29131,
+      "sha256": "dfee66355f09e788fa317ba3b64515f65af9b89b300cd565568bdce552ad55ef"
+    },
+    {
+      "path": "tools/mouse664-windows-update-button.cjs",
+      "size": 35730,
+      "sha256": "e8fdbe4b6c494b601f13e8da0f6d4739975acb81202af9c5c9888d0b35a84b9f"
+    },
+    {
+      "path": "desktop/mouse-windows-runtime.test.cjs",
+      "size": 28216,
+      "sha256": "d8c93d7c7d35395ddb3c9454e519a5869c6cfbe234508780af5baa67fbdf6b87"
+    }
+  ],
+  "nativeWindowsExecution": false,
+  "finalRunReason": "Exact strict grammar alignment with independent OS helper and Python reader: DWORD PID, canonical SID bounds, no parent path segments; final source byte verification"
+}

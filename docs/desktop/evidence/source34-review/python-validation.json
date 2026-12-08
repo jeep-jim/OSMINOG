@@ -1,0 +1,126 @@
+{
+  "schema": 1,
+  "parent": "4b602869bb34055fd8b9c2bd27215440cc937b31",
+  "files": {
+    "tools/mouse656-update-button.py": {
+      "size": 27346,
+      "sha256": "57bf465c0b3dd1a5d327927f7805d4b4621e6ad236e476da75fb564ceef7aac7"
+    },
+    "tools/mouse664-windows-upgrade.py": {
+      "size": 13808,
+      "sha256": "e05631b8f2bcbfe6cb15f837ea886d17c62b6811d5a8ebec0f7dec8aff6a4a99"
+    },
+    "tools/mouse664-windows-update-button.py": {
+      "size": 7353,
+      "sha256": "80e6df9140ea50c08cda026c74425527e663ad40c2af89e3852e4bc546b070df"
+    },
+    "tools/mouse656-upgrade-evidence.py": {
+      "size": 10604,
+      "sha256": "f6b45fe0f0967fcdf2da173f6afcd562c161e113c6a7042d6f84768d6b88571e"
+    },
+    "tools/mouse664-windows-upgrade-evidence.py": {
+      "size": 11689,
+      "sha256": "40e18e6c9bf13890e34bcade354f35f9a310aff8cbc3f6385424be26a455499c"
+    },
+    "tools/test_mouse664_windows_upgrade.py": {
+      "size": 54455,
+      "sha256": "fe05952feb8d3957e1e29ec1f09082388b7ca16126cb10d85afde885d6b01819"
+    }
+  },
+  "targetedMethodsPassed": 3,
+  "runtimeRuns": [
+    {
+      "path": "/tmp/mouse64-source34-python/validation-attempt1.json",
+      "size": 2042,
+      "sha256": "5e48db91ec0adbc152399ac717ac1e881018166abf31e018274343419be0ae4f",
+      "record": {
+        "schema": 1,
+        "parent": "4b602869bb34055fd8b9c2bd27215440cc937b31",
+        "runtime": {
+          "executable": "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3",
+          "version": "3.12.16 (main, Oct 26 2026, 14:08:45) [Clang 23.1.3 ]"
+        },
+        "command": [
+          "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3",
+          "-m",
+          "unittest",
+          "-v",
+          "test_mouse664_windows_upgrade.Windows64UpgradeContracts.test_windows_kernel_instance_replaces_only_the_numeric_pid_assumption",
+          "test_mouse664_windows_upgrade.Windows64UpgradeContracts.test_complete_upgrade_reader_requires_six_distinct_owned_instances",
+          "test_mouse664_windows_upgrade.Windows64UpgradeContracts.test_replacement_uses_one_fresh_owned_sentinel_without_overwriting"
+        ],
+        "cwd": "/tmp/mouse64-source34-python/tools",
+        "returncode": 1,
+        "elapsedMs": 112.277,
+        "log": {
+          "path": "/tmp/mouse64-source34-python/reader-tests-attempt1.log",
+          "size": 6081,
+          "sha256": "eb238c989cb3ed581c3b7bec4493a063e1875d936bb610008a31c4b01e793f93"
+        },
+        "files": {
+          "mouse656-update-button.py": {
+            "size": 27346,
+            "sha256": "57bf465c0b3dd1a5d327927f7805d4b4621e6ad236e476da75fb564ceef7aac7"
+          },
+          "mouse656-upgrade-evidence.py": {
+            "size": 10604,
+            "sha256": "f6b45fe0f0967fcdf2da173f6afcd562c161e113c6a7042d6f84768d6b88571e"
+          },
+          "mouse664-windows-update-button.py": {
+            "size": 7353,
+            "sha256": "80e6df9140ea50c08cda026c74425527e663ad40c2af89e3852e4bc546b070df"
+          },
+          "mouse664-windows-upgrade-evidence.py": {
+            "size": 11689,
+            "sha256": "40e18e6c9bf13890e34bcade354f35f9a310aff8cbc3f6385424be26a455499c"
+          },
+          "mouse664-windows-upgrade.py": {
+            "size": 13808,
+            "sha256": "e05631b8f2bcbfe6cb15f837ea886d17c62b6811d5a8ebec0f7dec8aff6a4a99"
+          },
+          "test_mouse664_windows_upgrade.py": {
+            "size": 54455,
+            "sha256": "fe05952feb8d3957e1e29ec1f09082388b7ca16126cb10d85afde885d6b01819"
+          }
+        },
+        "nativeExecution": false,
+        "sourceAccepted": false
+      }
+    },
+    {
+      "path": "/tmp/mouse64-source34-python/validation-attempt2.json",
+      "size": 1153,
+      "sha256": "a6ef5dea9652927dd85d1d55865dbc7421c8b72efa3674487f4b1f19571079ed",
+      "record": {
+        "schema": 1,
+        "parent": "4b602869bb34055fd8b9c2bd27215440cc937b31",
+        "runtime": {
+          "executable": "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3",
+          "version": "3.12.16 (main, Oct 26 2026, 14:08:45) [Clang 23.1.3 ]"
+        },
+        "command": [
+          "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3",
+          "-m",
+          "unittest",
+          "-v",
+          "test_mouse664_windows_upgrade.Windows64UpgradeContracts.test_windows_kernel_instance_replaces_only_the_numeric_pid_assumption",
+          "test_mouse664_windows_upgrade.Windows64UpgradeContracts.test_complete_upgrade_reader_requires_six_distinct_owned_instances"
+        ],
+        "cwd": "/tmp/mouse64-source34-python/tools",
+        "returncode": 0,
+        "elapsedMs": 247.434,
+        "log": {
+          "path": "/tmp/mouse64-source34-python/reader-tests-attempt2.log",
+          "size": 502,
+          "sha256": "a41602837bb3bfef82e16753edc1009687b25276a7ffba6006128da8407b177e"
+        },
+        "limitation": "Only the two import-blocked new tests; exact missing legacy keychain dependency restored without code changes. Third new test passed in attempt1.",
+        "nativeExecution": false,
+        "sourceAccepted": false
+      }
+    }
+  ],
+  "limits": "Controlled producer/raw-reader predicates and sentinel IO; no Windows kernel/native/full-source acceptance. Attempt1 preserved: one PASS and two imports blocked by omitted unchanged source dependency. Only those two rerun successfully after exact dependency restoration.",
+  "sourceAccepted": false,
+  "publicationAllowed": false
+}

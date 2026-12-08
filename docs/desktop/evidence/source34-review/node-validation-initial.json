@@ -1,0 +1,40 @@
+{
+  "schema": 1,
+  "parent": "4b602869bb34055fd8b9c2bd27215440cc937b31",
+  "runtime": {
+    "executable": "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node",
+    "version": "v24.22.3"
+  },
+  "command": [
+    "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node",
+    "--test",
+    "mouse-windows-runtime.test.cjs"
+  ],
+  "cwd": "/tmp/mouse64-source34-process-identity/desktop",
+  "exitCode": 0,
+  "elapsedMs": 450.22,
+  "stdout": {
+    "path": "/tmp/mouse64-source34-process-identity/node-runtime-suite.log",
+    "size": 2174,
+    "sha256": "3129b1d03ff656e329e798eb63217ead32d823d5d814a08040bdf09d63eaa179",
+    "provenance": "complete actual subprocess stdout and stderr bytes"
+  },
+  "files": [
+    {
+      "path": "tools/mouse664-windows-profile-upgrade.cjs",
+      "size": 29069,
+      "sha256": "c914aecd04881cc6d8fd434af3fbcde8651971b70091291e8c629cc9344cfc6e"
+    },
+    {
+      "path": "tools/mouse664-windows-update-button.cjs",
+      "size": 35730,
+      "sha256": "e8fdbe4b6c494b601f13e8da0f6d4739975acb81202af9c5c9888d0b35a84b9f"
+    },
+    {
+      "path": "desktop/mouse-windows-runtime.test.cjs",
+      "size": 27938,
+      "sha256": "9acf8604e8d1177190beaed48b106fcf3144fdb1d1444e66c38507762b157eb4"
+    }
+  ],
+  "nativeWindowsExecution": false
+}

@@ -1,0 +1,824 @@
+{
+  "baseSource": "4b602869bb34055fd8b9c2bd27215440cc937b31",
+  "evidenceInventory": [
+    {
+      "bytes": 16402,
+      "nlink": 1,
+      "path": "/tmp/mouse64-source34-process-identity/before/desktop/mouse-windows-runtime.test.cjs",
+      "role": "pre-change-source-snapshot",
+      "sha256": "ceff63e2688ee9be033183cd85886aeac6d01366b00b2777e538d4cec9aed267"
+    },
+    {
+      "bytes": 23741,
+      "nlink": 1,
+      "path": "/tmp/mouse64-source34-process-identity/before/tools/mouse664-windows-profile-upgrade.cjs",
+      "role": "pre-change-source-snapshot",
+      "sha256": "819497b968242f049f47028eecd728ac43c62f24448ceccf1ba103b5fc8b6afe"
+    },
+    {
+      "bytes": 34654,
+      "nlink": 1,
+      "path": "/tmp/mouse64-source34-process-identity/before/tools/mouse664-windows-update-button.cjs",
+      "role": "pre-change-source-snapshot",
+      "sha256": "3a6f235b88b2d8c6779571e05b4d70a58557e338119dadc3462fe46a615e7686"
+    },
+    {
+      "bytes": 31077,
+      "nlink": 1,
+      "path": "/tmp/mouse64-source34-process-identity/desktop/browser.cjs",
+      "role": "source-or-supporting-dependency",
+      "sha256": "3011cf8949ba91c45481ea03424c02af77d1abba7f4086220690c5b2f51e92df"
+    },
+    {
+      "bytes": 6249,
+      "nlink": 1,
+      "path": "/tmp/mouse64-source34-process-identity/desktop/mouse/capture-core.js",
+      "role": "source-or-supporting-dependency",
+      "sha256": "6e20ab01d569d61a5c72ecb8c591c9df4e6d67aba20c4f908a75dc91cb24645b"
+    },
+    {
+      "bytes": 893,
+      "nlink": 1,
+      "path": "/tmp/mouse64-source34-process-identity/desktop/mouse/favicon.js",
+      "role": "source-or-supporting-dependency",
+      "sha256": "72a674bc669bf8289da107d6ce0803dd03ca0475c95279f48785eb3ea3352113"
+    },
+    {
+      "bytes": 11477,
+      "nlink": 1,
+      "path": "/tmp/mouse64-source34-process-identity/desktop/mouse-global-capture.cjs",
+      "role": "source-or-supporting-dependency",
+      "sha256": "5d1df4ed3a426d849595f22a7433a98e0dc5ccd0146c9daba4949d3aac29db36"
+    },
+    {
+      "bytes": 18244,
+      "nlink": 1,
+      "path": "/tmp/mouse64-source34-process-identity/desktop/mouse-install-update.cjs",
+      "role": "source-or-supporting-dependency",
+      "sha256": "d1afe1107ae9de1e9ab104a6fb88011cae60b751ecdb9f136ebde2bf6b6100aa"
+    },
+    {
+      "bytes": 8909,
+      "nlink": 1,
+      "path": "/tmp/mouse64-source34-process-identity/desktop/mouse-shell.cjs",
+      "role": "source-or-supporting-dependency",
+      "sha256": "c1d0543f28e5c8578a6ca7364aa896fb68263083c8b4d9ef2524bbd6469ba781"
+    },
+    {
+      "bytes": 4136,
+      "nlink": 1,
+      "path": "/tmp/mouse64-source34-process-identity/desktop/mouse-smoke-hit-target.cjs",
+      "role": "source-or-supporting-dependency",
+      "sha256": "8c7d9890d3795427edf83cce35830bb5d9412b01ede77654c9bd5e87037da794"
+    },
+    {
+      "bytes": 7871,
+      "nlink": 1,
+      "path": "/tmp/mouse64-source34-process-identity/desktop/mouse-update.cjs",
+      "role": "source-or-supporting-dependency",
+      "sha256": "e15a7eba207d813b3b512b209e6afd85f38b4b5068c0e8f478dffe77bee15088"
+    },
+    {
+      "bytes": 28216,
+      "nlink": 1,
+      "path": "/tmp/mouse64-source34-process-identity/desktop/mouse-windows-runtime.test.cjs",
+      "role": "source-or-supporting-dependency",
+      "sha256": "d8c93d7c7d35395ddb3c9454e519a5869c6cfbe234508780af5baa67fbdf6b87"
+    },
+    {
+      "bytes": 2458,
+      "nlink": 1,
+      "path": "/tmp/mouse64-source34-process-identity/kernel-tests.log",
+      "role": "execution-log",
+      "sha256": "7d6e9bc15ec868d1d1ab316b44353856492809c0d244adbbec56919a4139ecfb"
+    },
+    {
+      "bytes": 1830,
+      "nlink": 1,
+      "path": "/tmp/mouse64-source34-process-identity/kernel-validation.json",
+      "role": "validation-record",
+      "sha256": "d6cd3d13a667ae25d82641ab21a5e538e0ed0ff86fdaaf8f585fdad77dd84172"
+    },
+    {
+      "bytes": 2174,
+      "nlink": 1,
+      "path": "/tmp/mouse64-source34-process-identity/node-runtime-suite-initial.log",
+      "role": "execution-log",
+      "sha256": "3129b1d03ff656e329e798eb63217ead32d823d5d814a08040bdf09d63eaa179"
+    },
+    {
+      "bytes": 2175,
+      "nlink": 1,
+      "path": "/tmp/mouse64-source34-process-identity/node-runtime-suite.log",
+      "role": "execution-log",
+      "sha256": "7dc574345a9fd40a071a40e78fdef12efc2fd040ce6420064a8bf8524fe13203"
+    },
+    {
+      "bytes": 50899,
+      "nlink": 1,
+      "path": "/tmp/mouse64-source34-process-identity/tools/mouse-637-update-window.py",
+      "role": "source-or-supporting-dependency",
+      "sha256": "e224e5730cf7043e350959ad3cc377e54f100ebc1645b44176ce9de34c468667"
+    },
+    {
+      "bytes": 29131,
+      "nlink": 1,
+      "path": "/tmp/mouse64-source34-process-identity/tools/mouse664-windows-profile-upgrade.cjs",
+      "role": "source-or-supporting-dependency",
+      "sha256": "dfee66355f09e788fa317ba3b64515f65af9b89b300cd565568bdce552ad55ef"
+    },
+    {
+      "bytes": 35730,
+      "nlink": 1,
+      "path": "/tmp/mouse64-source34-process-identity/tools/mouse664-windows-update-button.cjs",
+      "role": "source-or-supporting-dependency",
+      "sha256": "e8fdbe4b6c494b601f13e8da0f6d4739975acb81202af9c5c9888d0b35a84b9f"
+    },
+    {
+      "bytes": 20988,
+      "nlink": 1,
+      "path": "/tmp/mouse64-source34-process-identity/tools/test_mouse664_windows_process_identity.py",
+      "role": "source-or-supporting-dependency",
+      "sha256": "029ceab99055f283e5ec3ffdadd8d31424508f437b04273aabe6d1392faf00ce"
+    },
+    {
+      "bytes": 1300,
+      "nlink": 1,
+      "path": "/tmp/mouse64-source34-process-identity/validation-initial.json",
+      "role": "validation-record",
+      "sha256": "dce3d8b6319c4e535ef784ed7f586cd275f6fdc0a0fd84c2e083c372c5ac7f6f"
+    },
+    {
+      "bytes": 1489,
+      "nlink": 1,
+      "path": "/tmp/mouse64-source34-process-identity/validation.json",
+      "role": "validation-record",
+      "sha256": "494e233c808a5867648e18db2efc8b8f7fb0c83290e8135f3bf3f1a823b2e967"
+    },
+    {
+      "bytes": 6081,
+      "nlink": 1,
+      "path": "/tmp/mouse64-source34-python/reader-tests-attempt1.log",
+      "role": "execution-log",
+      "sha256": "eb238c989cb3ed581c3b7bec4493a063e1875d936bb610008a31c4b01e793f93"
+    },
+    {
+      "bytes": 502,
+      "nlink": 1,
+      "path": "/tmp/mouse64-source34-python/reader-tests-attempt2.log",
+      "role": "execution-log",
+      "sha256": "a41602837bb3bfef82e16753edc1009687b25276a7ffba6006128da8407b177e"
+    },
+    {
+      "bytes": 12589,
+      "nlink": 1,
+      "path": "/tmp/mouse64-source34-python/tools/mouse-637-test-keychain.py",
+      "role": "source-or-supporting-dependency",
+      "sha256": "e82bc070170c2c9d18a6290e2045cfc2fc65a636e7f43e6bacd4eaf379ea947e"
+    },
+    {
+      "bytes": 27346,
+      "nlink": 1,
+      "path": "/tmp/mouse64-source34-python/tools/mouse656-update-button.py",
+      "role": "source-or-supporting-dependency",
+      "sha256": "57bf465c0b3dd1a5d327927f7805d4b4621e6ad236e476da75fb564ceef7aac7"
+    },
+    {
+      "bytes": 10604,
+      "nlink": 1,
+      "path": "/tmp/mouse64-source34-python/tools/mouse656-upgrade-evidence.py",
+      "role": "source-or-supporting-dependency",
+      "sha256": "f6b45fe0f0967fcdf2da173f6afcd562c161e113c6a7042d6f84768d6b88571e"
+    },
+    {
+      "bytes": 18913,
+      "nlink": 1,
+      "path": "/tmp/mouse64-source34-python/tools/mouse656-upgrade.py",
+      "role": "source-or-supporting-dependency",
+      "sha256": "b99744e4ec67f14d4da7031e8de79aa4ce8e49ecbe735bc9143321716b689566"
+    },
+    {
+      "bytes": 7353,
+      "nlink": 1,
+      "path": "/tmp/mouse64-source34-python/tools/mouse664-windows-update-button.py",
+      "role": "source-or-supporting-dependency",
+      "sha256": "80e6df9140ea50c08cda026c74425527e663ad40c2af89e3852e4bc546b070df"
+    },
+    {
+      "bytes": 11689,
+      "nlink": 1,
+      "path": "/tmp/mouse64-source34-python/tools/mouse664-windows-upgrade-evidence.py",
+      "role": "source-or-supporting-dependency",
+      "sha256": "40e18e6c9bf13890e34bcade354f35f9a310aff8cbc3f6385424be26a455499c"
+    },
+    {
+      "bytes": 13808,
+      "nlink": 1,
+      "path": "/tmp/mouse64-source34-python/tools/mouse664-windows-upgrade.py",
+      "role": "source-or-supporting-dependency",
+      "sha256": "e05631b8f2bcbfe6cb15f837ea886d17c62b6811d5a8ebec0f7dec8aff6a4a99"
+    },
+    {
+      "bytes": 54455,
+      "nlink": 1,
+      "path": "/tmp/mouse64-source34-python/tools/test_mouse664_windows_upgrade.py",
+      "role": "source-or-supporting-dependency",
+      "sha256": "fe05952feb8d3957e1e29ec1f09082388b7ca16126cb10d85afde885d6b01819"
+    },
+    {
+      "bytes": 2042,
+      "nlink": 1,
+      "path": "/tmp/mouse64-source34-python/validation-attempt1.json",
+      "role": "validation-record",
+      "sha256": "5e48db91ec0adbc152399ac717ac1e881018166abf31e018274343419be0ae4f"
+    },
+    {
+      "bytes": 1153,
+      "nlink": 1,
+      "path": "/tmp/mouse64-source34-python/validation-attempt2.json",
+      "role": "validation-record",
+      "sha256": "a6ef5dea9652927dd85d1d55865dbc7421c8b72efa3674487f4b1f19571079ed"
+    },
+    {
+      "bytes": 5501,
+      "nlink": 1,
+      "path": "/tmp/mouse64-source34-python/validation.json",
+      "role": "validation-record",
+      "sha256": "37f70fbe4689a07c9e974b3769ee13ed655aec8aa2860cc48a3ffb401cf94b64"
+    }
+  ],
+  "finalSourceBindings": [
+    {
+      "bytes": 29131,
+      "gitBlobSha1CalculatedFromActualBytes": "1654fdbced964e5054e1f932eedb1c8dcbbf4007",
+      "group": "node-final",
+      "matchesExistingValidation": true,
+      "nlink": 1,
+      "path": "/tmp/mouse64-source34-process-identity/tools/mouse664-windows-profile-upgrade.cjs",
+      "repositoryPath": "tools/mouse664-windows-profile-upgrade.cjs",
+      "sha256": "dfee66355f09e788fa317ba3b64515f65af9b89b300cd565568bdce552ad55ef"
+    },
+    {
+      "bytes": 35730,
+      "gitBlobSha1CalculatedFromActualBytes": "9ad91280e35d3d68ebd49188ae69cfee7b13f4e0",
+      "group": "node-final",
+      "matchesExistingValidation": true,
+      "nlink": 1,
+      "path": "/tmp/mouse64-source34-process-identity/tools/mouse664-windows-update-button.cjs",
+      "repositoryPath": "tools/mouse664-windows-update-button.cjs",
+      "sha256": "e8fdbe4b6c494b601f13e8da0f6d4739975acb81202af9c5c9888d0b35a84b9f"
+    },
+    {
+      "bytes": 28216,
+      "gitBlobSha1CalculatedFromActualBytes": "533b1719954360844c033d9c577596157174460a",
+      "group": "node-final",
+      "matchesExistingValidation": true,
+      "nlink": 1,
+      "path": "/tmp/mouse64-source34-process-identity/desktop/mouse-windows-runtime.test.cjs",
+      "repositoryPath": "desktop/mouse-windows-runtime.test.cjs",
+      "sha256": "d8c93d7c7d35395ddb3c9454e519a5869c6cfbe234508780af5baa67fbdf6b87"
+    },
+    {
+      "bytes": 50899,
+      "gitBlobSha1CalculatedFromActualBytes": "26b4a2536cc9ce9a8af96003c2cf259395d7078b",
+      "group": "kernel-helper",
+      "matchesExistingValidation": true,
+      "nlink": 1,
+      "path": "/tmp/mouse64-source34-process-identity/tools/mouse-637-update-window.py",
+      "repositoryPath": "tools/mouse-637-update-window.py",
+      "sha256": "e224e5730cf7043e350959ad3cc377e54f100ebc1645b44176ce9de34c468667"
+    },
+    {
+      "bytes": 20988,
+      "gitBlobSha1CalculatedFromActualBytes": "bf07ebe5f3952763f9d7b1f863db478ebc865a92",
+      "group": "kernel-helper",
+      "matchesExistingValidation": true,
+      "nlink": 1,
+      "path": "/tmp/mouse64-source34-process-identity/tools/test_mouse664_windows_process_identity.py",
+      "repositoryPath": "tools/test_mouse664_windows_process_identity.py",
+      "sha256": "029ceab99055f283e5ec3ffdadd8d31424508f437b04273aabe6d1392faf00ce"
+    },
+    {
+      "bytes": 27346,
+      "gitBlobSha1CalculatedFromActualBytes": "fcf7799f2e30832855b2e9bc187eb9e1af1373af",
+      "group": "python-reader-final",
+      "matchesExistingValidation": true,
+      "nlink": 1,
+      "path": "/tmp/mouse64-source34-python/tools/mouse656-update-button.py",
+      "repositoryPath": "tools/mouse656-update-button.py",
+      "sha256": "57bf465c0b3dd1a5d327927f7805d4b4621e6ad236e476da75fb564ceef7aac7"
+    },
+    {
+      "bytes": 13808,
+      "gitBlobSha1CalculatedFromActualBytes": "dd29c61111d820667e88c2ad62879f1483a7aef6",
+      "group": "python-reader-final",
+      "matchesExistingValidation": true,
+      "nlink": 1,
+      "path": "/tmp/mouse64-source34-python/tools/mouse664-windows-upgrade.py",
+      "repositoryPath": "tools/mouse664-windows-upgrade.py",
+      "sha256": "e05631b8f2bcbfe6cb15f837ea886d17c62b6811d5a8ebec0f7dec8aff6a4a99"
+    },
+    {
+      "bytes": 7353,
+      "gitBlobSha1CalculatedFromActualBytes": "d07a1758789b6bec62b1a95f8d8a20db47f23370",
+      "group": "python-reader-final",
+      "matchesExistingValidation": true,
+      "nlink": 1,
+      "path": "/tmp/mouse64-source34-python/tools/mouse664-windows-update-button.py",
+      "repositoryPath": "tools/mouse664-windows-update-button.py",
+      "sha256": "80e6df9140ea50c08cda026c74425527e663ad40c2af89e3852e4bc546b070df"
+    },
+    {
+      "bytes": 10604,
+      "gitBlobSha1CalculatedFromActualBytes": "456a571ee9525d85d657de95cc7345c2338abbe6",
+      "group": "python-reader-final",
+      "matchesExistingValidation": true,
+      "nlink": 1,
+      "path": "/tmp/mouse64-source34-python/tools/mouse656-upgrade-evidence.py",
+      "repositoryPath": "tools/mouse656-upgrade-evidence.py",
+      "sha256": "f6b45fe0f0967fcdf2da173f6afcd562c161e113c6a7042d6f84768d6b88571e"
+    },
+    {
+      "bytes": 11689,
+      "gitBlobSha1CalculatedFromActualBytes": "9fdb81323a523d492b01626903fd63d195c94aea",
+      "group": "python-reader-final",
+      "matchesExistingValidation": true,
+      "nlink": 1,
+      "path": "/tmp/mouse64-source34-python/tools/mouse664-windows-upgrade-evidence.py",
+      "repositoryPath": "tools/mouse664-windows-upgrade-evidence.py",
+      "sha256": "40e18e6c9bf13890e34bcade354f35f9a310aff8cbc3f6385424be26a455499c"
+    },
+    {
+      "bytes": 54455,
+      "gitBlobSha1CalculatedFromActualBytes": "f4b156da60ce79d9f8a4e1362edc0c6ecb4b0f41",
+      "group": "python-reader-final",
+      "matchesExistingValidation": true,
+      "nlink": 1,
+      "path": "/tmp/mouse64-source34-python/tools/test_mouse664_windows_upgrade.py",
+      "repositoryPath": "tools/test_mouse664_windows_upgrade.py",
+      "sha256": "fe05952feb8d3957e1e29ec1f09082388b7ca16126cb10d85afde885d6b01819"
+    }
+  ],
+  "initialSourceSnapshotAvailability": [
+    {
+      "currentFile": {
+        "bytes": 29131,
+        "nlink": 1,
+        "path": "/tmp/mouse64-source34-process-identity/tools/mouse664-windows-profile-upgrade.cjs",
+        "sha256": "dfee66355f09e788fa317ba3b64515f65af9b89b300cd565568bdce552ad55ef"
+      },
+      "currentMatchesInitial": false,
+      "initialFullBytesRecovered": false,
+      "limitation": "Initial candidate bytes were superseded by the documented grammar alignment; the original validation/hash and actual run log survive. No source reconstruction performed.",
+      "recordedInitialBytes": 29069,
+      "recordedInitialSha256": "c914aecd04881cc6d8fd434af3fbcde8651971b70091291e8c629cc9344cfc6e",
+      "repositoryPath": "tools/mouse664-windows-profile-upgrade.cjs"
+    },
+    {
+      "currentFile": {
+        "bytes": 35730,
+        "nlink": 1,
+        "path": "/tmp/mouse64-source34-process-identity/tools/mouse664-windows-update-button.cjs",
+        "sha256": "e8fdbe4b6c494b601f13e8da0f6d4739975acb81202af9c5c9888d0b35a84b9f"
+      },
+      "currentMatchesInitial": true,
+      "initialFullBytesRecovered": true,
+      "limitation": null,
+      "recordedInitialBytes": 35730,
+      "recordedInitialSha256": "e8fdbe4b6c494b601f13e8da0f6d4739975acb81202af9c5c9888d0b35a84b9f",
+      "repositoryPath": "tools/mouse664-windows-update-button.cjs"
+    },
+    {
+      "currentFile": {
+        "bytes": 28216,
+        "nlink": 1,
+        "path": "/tmp/mouse64-source34-process-identity/desktop/mouse-windows-runtime.test.cjs",
+        "sha256": "d8c93d7c7d35395ddb3c9454e519a5869c6cfbe234508780af5baa67fbdf6b87"
+      },
+      "currentMatchesInitial": false,
+      "initialFullBytesRecovered": false,
+      "limitation": "Initial candidate bytes were superseded by the documented grammar alignment; the original validation/hash and actual run log survive. No source reconstruction performed.",
+      "recordedInitialBytes": 27938,
+      "recordedInitialSha256": "9acf8604e8d1177190beaed48b106fcf3144fdb1d1444e66c38507762b157eb4",
+      "repositoryPath": "desktop/mouse-windows-runtime.test.cjs"
+    }
+  ],
+  "kind": "source34-local-validation-recovery",
+  "notes": [
+    "Two actual Node executions are preserved separately, including the concrete grammar-alignment reason; no once-only claim.",
+    "The initial Node validation retains its original declared log path. The matching initial bytes now live under node-runtime-suite-initial.log, identified by exact original size and SHA256.",
+    "Kernel test log provenance is copied verbatim original tool output, as the existing kernel-validation.json states; it is not relabelled as a direct subprocess log capture.",
+    "All outcomes were read from preserved log bytes and existing validation JSONs. No tests, compile checks, CI, downloads or log APIs were invoked."
+  ],
+  "peerReviewRecovery": {
+    "limitation": "No standalone persisted peer verdict report was found in the reviewed local directories. Hash-pinned source and test material survives; this recovery manifest does not replace or invent a peer-review record.",
+    "preChangeSourceMaterial": [
+      {
+        "bytes": 41460,
+        "nlink": 1,
+        "path": "/tmp/mouse64-source34-peer-base/tools/mouse-637-update-window.py",
+        "sha256": "179585953564e3ec1308d545fbf7c50fff58ff7caa8355bdf392c986607fe2c5"
+      },
+      {
+        "bytes": 27161,
+        "nlink": 1,
+        "path": "/tmp/mouse64-source34-peer-base/tools/mouse656-update-button.py",
+        "sha256": "349279f5b64feea92da6d4b502b2df89e43641e0ce8ac41ab8a01679abb66fb2"
+      },
+      {
+        "bytes": 10273,
+        "nlink": 1,
+        "path": "/tmp/mouse64-source34-peer-base/tools/mouse656-upgrade-evidence.py",
+        "sha256": "689d3a44af7982cfbb4db39485be9caa665f93c62f556170671bbef7eb93da5c"
+      },
+      {
+        "bytes": 7288,
+        "nlink": 1,
+        "path": "/tmp/mouse64-source34-peer-base/tools/mouse664-windows-update-button.py",
+        "sha256": "2a8c2506035159c144efa6d8af7fe1d86b71d73672f04c4e72d2f4a79d58cff7"
+      },
+      {
+        "bytes": 3852,
+        "nlink": 1,
+        "path": "/tmp/mouse64-source34-peer-base/tools/mouse664-windows-upgrade-evidence.py",
+        "sha256": "4c2572ea29968add8ab652021806a08e37152d727f2c6c10f15e25e94363bdef"
+      },
+      {
+        "bytes": 7786,
+        "nlink": 1,
+        "path": "/tmp/mouse64-source34-peer-base/tools/mouse664-windows-upgrade.py",
+        "sha256": "8c1421e45ccd1a5369d42e597a29dba4ca5198ff1b34ccb5ce2090f914694643"
+      }
+    ],
+    "standalonePeerVerdictArtifactsRecovered": [],
+    "verdictReconstructedFromSummary": false
+  },
+  "pythonReaderAggregate": {
+    "allThreeInOneSuccessfulRun": false,
+    "attempt1FailureType": "FileNotFoundError while importing omitted unchanged local dependency",
+    "attempt1MissingPath": "/tmp/mouse64-source34-python/tools/mouse-637-test-keychain.py",
+    "attempt1Occurrences": 2,
+    "attempt2Scope": "Only the two import-blocked methods; the sentinel test already passed in attempt1",
+    "distinctTargetedMethodsEventuallyPassed": 3,
+    "embeddedAttemptRecordsMatchOriginalFiles": true,
+    "existingRecord": {
+      "bytes": 5501,
+      "nlink": 1,
+      "path": "/tmp/mouse64-source34-python/validation.json",
+      "sha256": "37f70fbe4689a07c9e974b3769ee13ed655aec8aa2860cc48a3ffb401cf94b64"
+    },
+    "noSourceCodeChangeClaimProvenance": "Recorded by validation-attempt2.json and validation.json; no independent historical filesystem snapshot comparison is invented",
+    "restoredDependencyCurrentBytes": {
+      "bytes": 12589,
+      "nlink": 1,
+      "path": "/tmp/mouse64-source34-python/tools/mouse-637-test-keychain.py",
+      "sha256": "e82bc070170c2c9d18a6290e2045cfc2fc65a636e7f43e6bacd4eaf379ea947e"
+    }
+  },
+  "recoveredAtUtc": "2026-12-08T03:04:03.315590+00:00",
+  "recoveryActions": {
+    "existingEvidenceChanged": false,
+    "networkRequests": false,
+    "remoteMutations": false,
+    "sourceFilesEdited": false,
+    "testsExecuted": false
+  },
+  "runs": [
+    {
+      "command": [
+        "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node",
+        "--test",
+        "mouse-windows-runtime.test.cjs"
+      ],
+      "cwd": "/tmp/mouse64-source34-process-identity/desktop",
+      "exitCode": 0,
+      "id": "node-initial",
+      "log": {
+        "bytes": 2174,
+        "declaredPathMatchesRecoveredPath": false,
+        "nlink": 1,
+        "path": "/tmp/mouse64-source34-process-identity/node-runtime-suite-initial.log",
+        "sha256": "3129b1d03ff656e329e798eb63217ead32d823d5d814a08040bdf09d63eaa179",
+        "validationDeclaredPath": "/tmp/mouse64-source34-process-identity/node-runtime-suite.log"
+      },
+      "measuredElapsedMsFromValidation": 450.22,
+      "outcomeFromPreservedLog": {
+        "cancelled": 0,
+        "fail": 0,
+        "pass": 18,
+        "reportedDurationMs": 385.112265,
+        "skipped": 0,
+        "status": "PASS",
+        "suites": 0,
+        "tests": 18,
+        "todo": 0
+      },
+      "outputProvenance": "complete actual subprocess stdout and stderr bytes",
+      "reason": "Initial execution before strict grammar alignment",
+      "recordedSourceFiles": [
+        {
+          "path": "tools/mouse664-windows-profile-upgrade.cjs",
+          "sha256": "c914aecd04881cc6d8fd434af3fbcde8651971b70091291e8c629cc9344cfc6e",
+          "size": 29069
+        },
+        {
+          "path": "tools/mouse664-windows-update-button.cjs",
+          "sha256": "e8fdbe4b6c494b601f13e8da0f6d4739975acb81202af9c5c9888d0b35a84b9f",
+          "size": 35730
+        },
+        {
+          "path": "desktop/mouse-windows-runtime.test.cjs",
+          "sha256": "9acf8604e8d1177190beaed48b106fcf3144fdb1d1444e66c38507762b157eb4",
+          "size": 27938
+        }
+      ],
+      "runtime": {
+        "executable": "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node",
+        "version": "v24.22.3"
+      },
+      "validation": {
+        "bytes": 1300,
+        "nlink": 1,
+        "path": "/tmp/mouse64-source34-process-identity/validation-initial.json",
+        "sha256": "dce3d8b6319c4e535ef784ed7f586cd275f6fdc0a0fd84c2e083c372c5ac7f6f"
+      }
+    },
+    {
+      "command": [
+        "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node",
+        "--test",
+        "mouse-windows-runtime.test.cjs"
+      ],
+      "cwd": "/tmp/mouse64-source34-process-identity/desktop",
+      "exitCode": 0,
+      "id": "node-final",
+      "log": {
+        "bytes": 2175,
+        "declaredPathMatchesRecoveredPath": true,
+        "nlink": 1,
+        "path": "/tmp/mouse64-source34-process-identity/node-runtime-suite.log",
+        "sha256": "7dc574345a9fd40a071a40e78fdef12efc2fd040ce6420064a8bf8524fe13203",
+        "validationDeclaredPath": "/tmp/mouse64-source34-process-identity/node-runtime-suite.log"
+      },
+      "measuredElapsedMsFromValidation": 496.88,
+      "outcomeFromPreservedLog": {
+        "cancelled": 0,
+        "fail": 0,
+        "pass": 18,
+        "reportedDurationMs": 412.368436,
+        "skipped": 0,
+        "status": "PASS",
+        "suites": 0,
+        "tests": 18,
+        "todo": 0
+      },
+      "outputProvenance": "complete actual subprocess stdout and stderr bytes",
+      "reason": "Exact strict grammar alignment with independent OS helper and Python reader: DWORD PID, canonical SID bounds, no parent path segments; final source byte verification",
+      "recordedSourceFiles": [
+        {
+          "path": "tools/mouse664-windows-profile-upgrade.cjs",
+          "sha256": "dfee66355f09e788fa317ba3b64515f65af9b89b300cd565568bdce552ad55ef",
+          "size": 29131
+        },
+        {
+          "path": "tools/mouse664-windows-update-button.cjs",
+          "sha256": "e8fdbe4b6c494b601f13e8da0f6d4739975acb81202af9c5c9888d0b35a84b9f",
+          "size": 35730
+        },
+        {
+          "path": "desktop/mouse-windows-runtime.test.cjs",
+          "sha256": "d8c93d7c7d35395ddb3c9454e519a5869c6cfbe234508780af5baa67fbdf6b87",
+          "size": 28216
+        }
+      ],
+      "runtime": {
+        "executable": "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node",
+        "version": "v24.22.3"
+      },
+      "validation": {
+        "bytes": 1489,
+        "nlink": 1,
+        "path": "/tmp/mouse64-source34-process-identity/validation.json",
+        "sha256": "494e233c808a5867648e18db2efc8b8f7fb0c83290e8135f3bf3f1a823b2e967"
+      }
+    },
+    {
+      "command": "python3 -B -m unittest discover -s /tmp/mouse64-source34-process-identity/tools -p test_mouse664_windows_process_identity.py -v",
+      "cwd": "/",
+      "exitCode": 0,
+      "gitObjectAsRecorded": "a32f6af9384d0fc8e2d77324e50bebe8e76b10fb",
+      "id": "kernel-helper",
+      "log": {
+        "bytes": 2458,
+        "declaredPathMatchesRecoveredPath": true,
+        "nlink": 1,
+        "path": "/tmp/mouse64-source34-process-identity/kernel-tests.log",
+        "sha256": "7d6e9bc15ec868d1d1ab316b44353856492809c0d244adbbec56919a4139ecfb",
+        "validationDeclaredPath": "/tmp/mouse64-source34-process-identity/kernel-tests.log"
+      },
+      "originalToolChunk": "9ba39f",
+      "outcomeFromPreservedLog": {
+        "errors": 0,
+        "failures": 0,
+        "methods": [
+          {
+            "method": "test_mouse664_windows_process_identity.ProcessIdentityTests.test_changed_birth_before_hold_or_exit_after_focus_prevents_click",
+            "outcome": "ok"
+          },
+          {
+            "method": "test_mouse664_windows_process_identity.ProcessIdentityTests.test_current_click_holds_the_exact_process_through_focus_and_input",
+            "outcome": "ok"
+          },
+          {
+            "method": "test_mouse664_windows_process_identity.ProcessIdentityTests.test_current_scope_and_owned_profile_refuse_before_native_observation",
+            "outcome": "ok"
+          },
+          {
+            "method": "test_mouse664_windows_process_identity.ProcessIdentityTests.test_identity_action_is_one_live_handle_read_without_window_focus_input_or_sleep",
+            "outcome": "ok"
+          },
+          {
+            "method": "test_mouse664_windows_process_identity.ProcessIdentityTests.test_identity_tuple_rejects_lossy_noncanonical_missing_or_foreign_fields",
+            "outcome": "ok"
+          },
+          {
+            "method": "test_mouse664_windows_process_identity.ProcessIdentityTests.test_kernel_failure_exit_and_wrong_owner_never_return_identity_or_leak_handles",
+            "outcome": "ok"
+          },
+          {
+            "method": "test_mouse664_windows_process_identity.ProcessIdentityTests.test_legacy_click_keeps_the_original_default_without_current_handle_hooks",
+            "outcome": "ok"
+          },
+          {
+            "method": "test_mouse664_windows_process_identity.ProcessIdentityTests.test_reused_pid_witness_uses_held_identity_and_actual_graceful_exit_result",
+            "outcome": "ok"
+          },
+          {
+            "method": "test_mouse664_windows_process_identity.ProcessIdentityTests.test_same_handle_image_binding_rejects_the_old_separate_lookup_race",
+            "outcome": "ok"
+          },
+          {
+            "method": "test_mouse664_windows_process_identity.ProcessIdentityTests.test_same_instance_dead_before_quit_and_failed_exit_remain_failures",
+            "outcome": "ok"
+          },
+          {
+            "method": "test_mouse664_windows_process_identity.ProcessIdentityTests.test_tuple_exclusion_allows_reused_pid_but_rejects_same_instance_and_ambiguity",
+            "outcome": "ok"
+          }
+        ],
+        "passed": 11,
+        "reportedDurationSeconds": 0.009,
+        "skipped": 0,
+        "status": "PASS",
+        "tests": 11
+      },
+      "outputProvenance": "Verbatim combined output copied from the original exec_command result; unittest writes its progress to stderr. Tests were not rerun.",
+      "recordedSourceFiles": [
+        {
+          "blob": "26b4a2536cc9ce9a8af96003c2cf259395d7078b",
+          "bytes": 50899,
+          "path": "tools/mouse-637-update-window.py",
+          "sha256": "e224e5730cf7043e350959ad3cc377e54f100ebc1645b44176ce9de34c468667"
+        },
+        {
+          "blob": "bf07ebe5f3952763f9d7b1f863db478ebc865a92",
+          "bytes": 20988,
+          "path": "tools/test_mouse664_windows_process_identity.py",
+          "sha256": "029ceab99055f283e5ec3ffdadd8d31424508f437b04273aabe6d1392faf00ce"
+        }
+      ],
+      "runtimeObservedAfterExecution": {
+        "executable": "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3",
+        "note": "Same python3 command context queried after the successful test invocation; no test rerun.",
+        "observedAt": "2026-12-08T02:48:22.287700+00:00",
+        "platform": "linux",
+        "sha256": "23bc148d2b48964b621c5561ff2b81c1d9c7b717967a7491efbf12f4304882b5",
+        "version": "3.12.16 (main, Oct 26 2026, 14:08:45) [Clang 23.1.3 ]"
+      },
+      "validation": {
+        "bytes": 1830,
+        "nlink": 1,
+        "path": "/tmp/mouse64-source34-process-identity/kernel-validation.json",
+        "sha256": "d6cd3d13a667ae25d82641ab21a5e538e0ed0ff86fdaaf8f585fdad77dd84172"
+      }
+    },
+    {
+      "command": [
+        "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3",
+        "-m",
+        "unittest",
+        "-v",
+        "test_mouse664_windows_upgrade.Windows64UpgradeContracts.test_windows_kernel_instance_replaces_only_the_numeric_pid_assumption",
+        "test_mouse664_windows_upgrade.Windows64UpgradeContracts.test_complete_upgrade_reader_requires_six_distinct_owned_instances",
+        "test_mouse664_windows_upgrade.Windows64UpgradeContracts.test_replacement_uses_one_fresh_owned_sentinel_without_overwriting"
+      ],
+      "cwd": "/tmp/mouse64-source34-python/tools",
+      "exitCode": 1,
+      "id": "python-reader-attempt1",
+      "log": {
+        "bytes": 6081,
+        "declaredPathMatchesRecoveredPath": true,
+        "nlink": 1,
+        "path": "/tmp/mouse64-source34-python/reader-tests-attempt1.log",
+        "sha256": "eb238c989cb3ed581c3b7bec4493a063e1875d936bb610008a31c4b01e793f93",
+        "validationDeclaredPath": "/tmp/mouse64-source34-python/reader-tests-attempt1.log"
+      },
+      "measuredElapsedMsFromValidation": 112.277,
+      "outcomeFromPreservedLog": {
+        "errors": 2,
+        "failures": 0,
+        "methods": [
+          {
+            "method": "test_mouse664_windows_upgrade.Windows64UpgradeContracts.test_windows_kernel_instance_replaces_only_the_numeric_pid_assumption",
+            "outcome": "ERROR"
+          },
+          {
+            "method": "test_mouse664_windows_upgrade.Windows64UpgradeContracts.test_complete_upgrade_reader_requires_six_distinct_owned_instances",
+            "outcome": "ERROR"
+          },
+          {
+            "method": "test_mouse664_windows_upgrade.Windows64UpgradeContracts.test_replacement_uses_one_fresh_owned_sentinel_without_overwriting",
+            "outcome": "ok"
+          }
+        ],
+        "passed": 1,
+        "reportedDurationSeconds": 0.027,
+        "skipped": 0,
+        "status": "ERROR_OR_FAILURE",
+        "tests": 3
+      },
+      "outputProvenance": "Existing log bytes matched to their existing validation record; no execution during recovery",
+      "recordedLimitation": null,
+      "runtime": {
+        "executable": "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3",
+        "version": "3.12.16 (main, Oct 26 2026, 14:08:45) [Clang 23.1.3 ]"
+      },
+      "validation": {
+        "bytes": 2042,
+        "nlink": 1,
+        "path": "/tmp/mouse64-source34-python/validation-attempt1.json",
+        "sha256": "5e48db91ec0adbc152399ac717ac1e881018166abf31e018274343419be0ae4f"
+      }
+    },
+    {
+      "command": [
+        "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3",
+        "-m",
+        "unittest",
+        "-v",
+        "test_mouse664_windows_upgrade.Windows64UpgradeContracts.test_windows_kernel_instance_replaces_only_the_numeric_pid_assumption",
+        "test_mouse664_windows_upgrade.Windows64UpgradeContracts.test_complete_upgrade_reader_requires_six_distinct_owned_instances"
+      ],
+      "cwd": "/tmp/mouse64-source34-python/tools",
+      "exitCode": 0,
+      "id": "python-reader-attempt2",
+      "log": {
+        "bytes": 502,
+        "declaredPathMatchesRecoveredPath": true,
+        "nlink": 1,
+        "path": "/tmp/mouse64-source34-python/reader-tests-attempt2.log",
+        "sha256": "a41602837bb3bfef82e16753edc1009687b25276a7ffba6006128da8407b177e",
+        "validationDeclaredPath": "/tmp/mouse64-source34-python/reader-tests-attempt2.log"
+      },
+      "measuredElapsedMsFromValidation": 247.434,
+      "outcomeFromPreservedLog": {
+        "errors": 0,
+        "failures": 0,
+        "methods": [
+          {
+            "method": "test_mouse664_windows_upgrade.Windows64UpgradeContracts.test_windows_kernel_instance_replaces_only_the_numeric_pid_assumption",
+            "outcome": "ok"
+          },
+          {
+            "method": "test_mouse664_windows_upgrade.Windows64UpgradeContracts.test_complete_upgrade_reader_requires_six_distinct_owned_instances",
+            "outcome": "ok"
+          }
+        ],
+        "passed": 2,
+        "reportedDurationSeconds": 0.146,
+        "skipped": 0,
+        "status": "PASS",
+        "tests": 2
+      },
+      "outputProvenance": "Existing log bytes matched to their existing validation record; no execution during recovery",
+      "recordedLimitation": "Only the two import-blocked new tests; exact missing legacy keychain dependency restored without code changes. Third new test passed in attempt1.",
+      "runtime": {
+        "executable": "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3",
+        "version": "3.12.16 (main, Oct 26 2026, 14:08:45) [Clang 23.1.3 ]"
+      },
+      "validation": {
+        "bytes": 1153,
+        "nlink": 1,
+        "path": "/tmp/mouse64-source34-python/validation-attempt2.json",
+        "sha256": "a6ef5dea9652927dd85d1d55865dbc7421c8b72efa3674487f4b1f19571079ed"
+      }
+    }
+  ],
+  "schema": 1,
+  "scope": {
+    "localExecutionObservationOnly": true,
+    "nativeWindowsExecutionClaimed": false,
+    "publicationAllowed": false,
+    "sourceAccepted": false
+  }
+}

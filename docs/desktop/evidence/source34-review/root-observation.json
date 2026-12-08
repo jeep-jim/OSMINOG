@@ -1,0 +1,65 @@
+{
+  "schema": 1,
+  "source": "9697d832e1d602e38e1ab4a45b6cf331b5d3a31c",
+  "tree": "61f3708dcd3188a6238ca7a49254efc8f76365c1",
+  "parent": "4b602869bb34055fd8b9c2bd27215440cc937b31",
+  "authorObjects": {
+    "kernel": "a32f6af9384d0fc8e2d77324e50bebe8e76b10fb",
+    "node": "e4ddf41db4ca3a143395fcf13be0a8792f2f11f2",
+    "python": "6e95f0028a888db8197d1380683789e7a417668f"
+  },
+  "run": 47974430754,
+  "attempt": 1,
+  "fullReadbacks": {
+    "exactElevenFiles": true,
+    "oneParent": true,
+    "closedCompare": true,
+    "workflowUnchanged": true
+  },
+  "reviewHistory": {
+    "priorTurnRootRecord": "Before source activation, all three authored sets received independent peer PASS and root source review.",
+    "standaloneOriginalPeerFilesRecovered": false,
+    "limitation": "Peer signoffs were collaboration messages. The current checkpoint does not fabricate original standalone peer reports. Recovery-manifest documents surviving evidence."
+  },
+  "source32": {
+    "source": "20bce7ca723ad2915ab2bfbb29cd66f65e1080c7",
+    "run": 47968604310,
+    "attempt": 1,
+    "conclusion": "failure",
+    "checkpoint": "1ab340fb110a5c76b0ddee7c2f04f7ffa9de02e2",
+    "observedWriterPid": 7444,
+    "observedReaderPid": 7444,
+    "bothOwnChildExit": {
+      "code": 0,
+      "signal": null
+    },
+    "writerVersion": "6.0.56",
+    "readerVersion": "6.0.64",
+    "profileProcessBirthTimesAbsent": true,
+    "doNotBackfillBirthTimes": true
+  },
+  "change": "For explicit current Windows64 scope, bind each native process to exact GetProcessTimes PID+creationTime100ns, owner SID, installed executable and profile/sentinel. Preserve original ChildProcess exit lifecycle. Distinct process instances may reuse a PID; repeated or missing exact identities fail closed. Current input and graceful exit keep the validated process handle. Legacy/Mac defaults are unchanged.",
+  "references": [
+    {
+      "title": "PROCESS_INFORMATION: process IDs may be reused after process object release",
+      "url": "https://learn.microsoft.com/windows/win32/api/processthreadsapi/ns-processthreadsapi-process_information"
+    },
+    {
+      "title": "GetProcessTimes: process creation time and FILETIME precision",
+      "url": "https://learn.microsoft.com/windows/win32/api/processthreadsapi/nf-processthreadsapi-getprocesstimes"
+    }
+  ],
+  "currentStatus": "Readiness and whole UI SUCCESS; primary native step active since 2026-12-08T03:02:50Z. No whole source acceptance.",
+  "source33": {
+    "run": 47970099028,
+    "attempt": 1,
+    "conclusion": "failure",
+    "terminalCheckpoint": "5b88c62ad592329b0065e1bdecb2cb7f2e123852",
+    "failure": "Notebook native fixture timeout: actual owned native archive deletion confirmation",
+    "separateEvidence": true
+  },
+  "acceptance": false,
+  "publicationTriggered": false,
+  "publisherPin": "NOT_READY",
+  "priority": "Fresh main records Mac65 first and Windows65 fixes before Windows publication; clarification from earlier turn unanswered. Source verification continues."
+}

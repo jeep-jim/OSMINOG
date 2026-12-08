@@ -1,0 +1,105 @@
+{
+  "schema": 1,
+  "source": "9697d832e1d602e38e1ab4a45b6cf331b5d3a31c",
+  "run": 47974430754,
+  "attempt": 1,
+  "files": [
+    {
+      "path": "docs/desktop/evidence/source34-review/node-validation-initial.json",
+      "size": 1300,
+      "sha256": "dce3d8b6319c4e535ef784ed7f586cd275f6fdc0a0fd84c2e083c372c5ac7f6f"
+    },
+    {
+      "path": "docs/desktop/evidence/source34-review/node-runtime-initial.log",
+      "size": 2174,
+      "sha256": "3129b1d03ff656e329e798eb63217ead32d823d5d814a08040bdf09d63eaa179"
+    },
+    {
+      "path": "docs/desktop/evidence/source34-review/node-validation-final.json",
+      "size": 1489,
+      "sha256": "494e233c808a5867648e18db2efc8b8f7fb0c83290e8135f3bf3f1a823b2e967"
+    },
+    {
+      "path": "docs/desktop/evidence/source34-review/node-runtime-final.log",
+      "size": 2175,
+      "sha256": "7dc574345a9fd40a071a40e78fdef12efc2fd040ce6420064a8bf8524fe13203"
+    },
+    {
+      "path": "docs/desktop/evidence/source34-review/kernel-validation.json",
+      "size": 1830,
+      "sha256": "d6cd3d13a667ae25d82641ab21a5e538e0ed0ff86fdaaf8f585fdad77dd84172"
+    },
+    {
+      "path": "docs/desktop/evidence/source34-review/kernel-tests.log",
+      "size": 2458,
+      "sha256": "7d6e9bc15ec868d1d1ab316b44353856492809c0d244adbbec56919a4139ecfb"
+    },
+    {
+      "path": "docs/desktop/evidence/source34-review/python-validation.json",
+      "size": 5501,
+      "sha256": "37f70fbe4689a07c9e974b3769ee13ed655aec8aa2860cc48a3ffb401cf94b64"
+    },
+    {
+      "path": "docs/desktop/evidence/source34-review/python-attempt1.json",
+      "size": 2042,
+      "sha256": "5e48db91ec0adbc152399ac717ac1e881018166abf31e018274343419be0ae4f"
+    },
+    {
+      "path": "docs/desktop/evidence/source34-review/python-attempt1.log",
+      "size": 6081,
+      "sha256": "eb238c989cb3ed581c3b7bec4493a063e1875d936bb610008a31c4b01e793f93"
+    },
+    {
+      "path": "docs/desktop/evidence/source34-review/python-attempt2.json",
+      "size": 1153,
+      "sha256": "a6ef5dea9652927dd85d1d55865dbc7421c8b72efa3674487f4b1f19571079ed"
+    },
+    {
+      "path": "docs/desktop/evidence/source34-review/python-attempt2.log",
+      "size": 502,
+      "sha256": "a41602837bb3bfef82e16753edc1009687b25276a7ffba6006128da8407b177e"
+    },
+    {
+      "path": "docs/desktop/evidence/source34-review/recovery-manifest.json",
+      "size": 34630,
+      "sha256": "c8a32d1de279aba1b3164c7ae0e90a9836de32cc7de2e1909b65b3e26d57b939"
+    },
+    {
+      "path": "docs/desktop/evidence/source34-review/source-commit-original.json",
+      "size": 1807,
+      "sha256": "30c668fbd870166c8517f681d3eada9e4c7de29c57741782cba69ff3671d33f4"
+    },
+    {
+      "path": "docs/desktop/evidence/source34-review/source-compare-original.json",
+      "size": 138025,
+      "sha256": "71d928e4b0d4528b0d17bb0b00b55da64bd7818fe2bf21d699049268df49a6d3"
+    },
+    {
+      "path": "docs/desktop/evidence/source34-review/workflow-original.yml",
+      "size": 15376,
+      "sha256": "2591265e0028a32c9d0d1f6a72071b3e27df2433ce180d1777328527da73fa74"
+    },
+    {
+      "path": "docs/desktop/evidence/source34-review/source-files.json",
+      "size": 2681,
+      "sha256": "d9af237f976952b2ac15b428d95597d333679e6654890e20d42819a816e9184a"
+    },
+    {
+      "path": "docs/desktop/evidence/source34-review/run-original.json",
+      "size": 12488,
+      "sha256": "eac7799646069142937e71b0f3ce4dd39af07e77d86cef273d1de4f2bdfedb69"
+    },
+    {
+      "path": "docs/desktop/evidence/source34-review/jobs-original.json",
+      "size": 9407,
+      "sha256": "528b806dc9fac5e770c98d55b39716dcb67131e43dffab2412b934fb55d18ec8"
+    },
+    {
+      "path": "docs/desktop/evidence/source34-review/root-observation.json",
+      "size": 3009,
+      "sha256": "502a0966d33a87785def4408212ab677d78692a5bf717df7576f8f5b88a34463"
+    }
+  ],
+  "wholeSourceAccepted": false,
+  "localChecksAreNotNativeAcceptance": true
+}
