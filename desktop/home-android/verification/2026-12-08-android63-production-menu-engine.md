@@ -46,6 +46,14 @@ Producer `7aac732e8af07228bae83151bc3a105cda0a9880`, [run48037870781/1](https://
 
 Retry source `279d661df78173b8a0a26cb7eeedbeeb1554cd17`, [run48041115992/1](https://github.com/jeep-jim/OSMINOG/actions/runs/48041115992), создан, но фактический API показывает pending/jobs=[]: dedicated concurrency group ещё занят7aac. В новом commit только scheduling меняется на `cancel-in-progress: true`: свежий push этой producer-ветки заменяет предыдущий неготовый cohort. Старый7aac x86 результат сохраняется отдельно; автоматическая отмена не является доказательством ошибки компиляции. Pending279d не компилировал ABI. Recipe wrapperf70, source/patch/config, все три ABI и проверка итоговых артефактов неизменны. Новый фактический run/BuildID записывается после наблюдения, не предсказывается.
 
+## Полная recovery-попытка после незавершённого ARM64 job
+
+Producer17eedf3f314b9a68a93864b4337cb45783a25d28, [run48041467761/1](https://github.com/jeep-jim/OSMINOG/actions/runs/48041467761), BuildID20261208103729: все3 configure/dependency preflight фактически SUCCESS с первой попытки. Original3prebuild artifact16159287093/16157899188/16159706424 и90members полностью проверены. Wrapperf70/init6fa/всеrecipe/config совпадают.
+
+ARM64job147392117854 compile step завершился FAILURE10:52:13UTC; более40мин после этого самjob остаётсяin_progress, последующиеstepspending, joblogs404BlobNotFound. Fresh connector11:32 и прямые anonymous no-cache API11:33:42–51 подтверждают это состояние; check-run title/summary/textnull, annotations0. Историческая причина неизвестна; OOM/source/compiler/network/runnerloss не утверждаются. x86 и ARMv7 в этой группе продолжалиcompile, но полного успешногоcohort из неё ещё нет.
+
+После восстановления среды пользователя новые собственные checkout получены из точных17eed/d74commits. Private /work и /tmp отсутствовали; сохранённые workspace и Git intact. Новая полная recovery-попытка меняет только комментарий workflow для push-trigger и Android-документы. Все исполняемые workflow bytes после нового комментария,8recipe files, версии/source/patch/ABI/flags и gates неизменны. Это один повтор для выхода из неготовогоcohort без доступного причинного лога, не доказательство устранения причины. Existing cancel-in-progress заменит предыдущую группу; исходный ARM64 stepfailure сохраняется отдельно от последующей отмены. Новый actual run/BuildID фиксируется после APIнаблюдения; предыдущиеABIbytes не смешиваются.
+
 ## Оставшаяся приёмка
 
 Общая3ABI сборка движка, штатный полный source/native run с24 группами, подпись ровно проверенного APK, сохранение данных при настоящем signed662→663 и публикация с полным сравнением public bytes ещё не завершены. AVD не является физическим телефоном. Публичным проверенным Android остаётся6.0.62/code662. Не объявлять menu-only/producer success успехом всего выпуска.

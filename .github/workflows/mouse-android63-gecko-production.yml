@@ -1,3 +1,4 @@
+# Full cohort recovery after run48041467761 ARM64 failed without terminal logs; recipe unchanged.
 name: Mouse Android63 whole Gecko production candidate
 'on':
   push:
