@@ -9,6 +9,7 @@ import android.os.Looper
 import android.os.Process
 import android.os.SystemClock
 import android.view.Choreographer
+import android.view.PixelCopy
 import android.view.SurfaceView
 import android.view.View
 import android.view.ViewGroup
@@ -48,7 +49,6 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.suspendCancellableCoroutine
 import kotlinx.coroutines.withContext
-import org.mozilla.geckoview.GeckoDisplay
 import java.util.concurrent.atomic.AtomicBoolean
 import kotlin.coroutines.resume
 import kotlin.coroutines.resumeWithException
@@ -192,11 +192,11 @@ private val pageCopyPending = AtomicBoolean(false)
 private const val MIN_SAMPLE_FRAME_NANOS = 16_666_666L
 private val glassMainHandler = Handler(Looper.getMainLooper())
 // One process-owned callback/processing thread; no page is retained after a request.
-// Keep it alive while a cancelled sampler's actual Gecko screenshot can still complete.
+// Keep it alive while a cancelled sampler's actual PixelCopy can still complete.
 private val glassCopyHandler by lazy {
     // Copy delivery and the bounded blur produce the next visible frame.
     // Give this single-flight worker Android's display-work priority; the
-    // Gecko's native screenshot completion can still wait for its buffer on Main.
+    // actual PixelCopy readback remains on Android's own RenderThread.
     val worker = object : HandlerThread("MouseGlassCopy") {
         override fun onLooperPrepared() {
             try {
@@ -216,13 +216,31 @@ private val glassCopyHandler by lazy {
  */
 private suspend fun nextBrowserFrameNanos(): Long = suspendCancellableCoroutine { continuation ->
     val choreographer = Choreographer.getInstance()
+    // Resume in a separate Main message after the current frame dispatch.
+    // This changes submission order; it does not signal compositor/GPU completion.
+    var delivery: Runnable? = null // Read and written only on Main.
     val callback = Choreographer.FrameCallback { time ->
-        if (continuation.isActive) continuation.resume(time)
+        if (continuation.isActive) {
+            val resume = Runnable {
+                delivery = null
+                if (continuation.isActive) continuation.resume(time)
+            }
+            delivery = resume
+            if (!glassMainHandler.post(resume)) {
+                delivery = null
+                continuation.cancel()
+            }
+        }
     }
     choreographer.postFrameCallback(callback)
     continuation.invokeOnCancellation {
-        if (Looper.myLooper() === Looper.getMainLooper()) choreographer.removeFrameCallback(callback)
-        else glassMainHandler.post { choreographer.removeFrameCallback(callback) }
+        val cancel = Runnable {
+            choreographer.removeFrameCallback(callback)
+            delivery?.let(glassMainHandler::removeCallbacks)
+            delivery = null
+        }
+        if (Looper.myLooper() === Looper.getMainLooper()) cancel.run()
+        else glassMainHandler.post(cancel)
     }
 }
 
@@ -301,7 +319,7 @@ private suspend fun nextBrowserFrameNanos(): Long = suspendCancellableCoroutine 
                                     val sampleWidth = sampling.width
                                     val sampleHeight = sampling.height
                                     // Copy the real 2D document behind search. No edge-row extension.
-                                    val copied = copyDisplay(display, source, sampleWidth, sampleHeight, sampling.blurRadius,
+                                    val copied = copySurface(surface, source, sampleWidth, sampleHeight, sampling.blurRadius,
                                         target.sampleRegion(), regions.map { it.sampleRegion() })
                                     if (copied != null) {
                                         val bitmap = copied.bitmap
@@ -365,7 +383,7 @@ private fun findSurface(view: View): SurfaceView? {
     return null
 }
 
-/** The callback time includes Gecko's native completion and Main dispatch, not just GPU work. */
+/** The callback time includes PixelCopy's worker-handler dispatch, not just GPU work. */
 private data class GlassSurfaceCopy(
     val bitmap: Bitmap, val requestedAtNanos: Long, val completedAtNanos: Long,
     val sourceRoughness: Double, val blurredRoughness: Double,
@@ -419,8 +437,8 @@ private fun processGlassCopy(
         blurFinishedThreadCpu, processingFinishedThreadCpu)
 }
 
-private suspend fun copyDisplay(
-    display: GeckoDisplay, source: Rect, width: Int, height: Int, blurRadius: Int,
+private suspend fun copySurface(
+    surface: SurfaceView, source: Rect, width: Int, height: Int, blurRadius: Int,
     target: GlassSampleRegion, regions: List<GlassSampleRegion>
 ): GlassSurfaceCopy? =
     suspendCancellableCoroutine { continuation ->
@@ -430,96 +448,64 @@ private suspend fun copyDisplay(
             GlassSamplerTrace.busySkips++
             continuation.resume(null); return@suspendCancellableCoroutine
         }
-        // ScreenshotBuilder has no cancellation delegate. Keep the global flight
-        // until its actual value/error callback, then through worker processing
-        // and Main transfer, even when the waiting sampler has been cancelled.
+        // Cancelling our coroutine does not cancel PixelCopy. Keep the global
+        // flight and destination through the worker's copy/processing and Main
+        // transfer, even when an older sampler has already been cancelled.
         val requestedAt = SystemClock.elapsedRealtimeNanos()
         val requestId = GlassSamplerTrace.requested(requestedAt)
-        var submitted = false
+        var destination: Bitmap? = null
         try {
-            val request = display.screenshot().source(Rect(source)).size(width, height).capture()
-            submitted = true
-            request.accept({ bitmap ->
+            val bitmap = Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888)
+            destination = bitmap
+            PixelCopy.request(surface, source, bitmap, { result ->
                 val completedAt = SystemClock.elapsedRealtimeNanos()
-                check(Looper.myLooper() === Looper.getMainLooper())
-                if (bitmap == null) {
+                var invalidBitmap = false
+                var processingFailure: Throwable? = null
+                val processed = try {
+                    invalidBitmap = bitmap.width != width || bitmap.height != height
+                    if (result == PixelCopy.SUCCESS && !invalidBitmap && continuation.isActive)
+                        processGlassCopy(bitmap, width, height, blurRadius, target, regions, requestedAt, completedAt)
+                    else null
+                } catch (failure: Throwable) {
+                    processingFailure = failure
+                    null
+                }
+                val copied = if (continuation.isActive) processed else null
+                // Diagnostics and continuation delivery share Main; no Compose
+                // state or plain diagnostic counter is touched by the worker.
+                // Processing failures return to the original coroutine, never
+                // escape the process-owned HandlerThread or strand its bitmap.
+                var deliveryFailure: Throwable? = null
+                val delivered = try { glassMainHandler.post {
                     pageCopyPending.set(false)
-                    GlassSamplerTrace.valueCallbacks++
-                    GlassSamplerTrace.invalidBitmaps++
-                    GlassSamplerTrace.callback(requestId, completedAt, "value")
+                    GlassSamplerTrace.lastPixelCopyResult = result.toLong()
+                    if (result == PixelCopy.SUCCESS) GlassSamplerTrace.valueCallbacks++
+                    else GlassSamplerTrace.errorCallbacks++
+                    GlassSamplerTrace.callback(requestId, completedAt, if (result == PixelCopy.SUCCESS) "value" else "error")
+                    if (invalidBitmap) GlassSamplerTrace.invalidBitmaps++
                     if (!continuation.isActive) GlassSamplerTrace.inactiveCallbacks++
-                    if (continuation.isActive) continuation.resume(null)
-                    return@accept
+                    val failure = processingFailure
+                    if (failure != null) {
+                        bitmap.recycle()
+                        if (continuation.isActive) continuation.resumeWithException(failure)
+                    } else if (copied != null && continuation.isActive)
+                        continuation.resume(copied) { _, resource, _ ->
+                            resource?.bitmap?.recycle(); GlassSamplerTrace.cancelledDelivery()
+                        }
+                    else { bitmap.recycle(); if (continuation.isActive) continuation.resume(null) }
+                } } catch (failure: Throwable) { deliveryFailure = failure; false }
+                if (!delivered) {
+                    // The Main looper is shutting down; no consumer can own this result.
+                    pageCopyPending.set(false); bitmap.recycle(); continuation.cancel(deliveryFailure)
                 }
-                // The public result arrives on Main after Gecko's native readback.
-                // Hand off only the owned bitmap and immutable sampling geometry.
-                var handoffFailure: Throwable? = null
-                val queued = try { glassCopyHandler.post {
-                    var invalidBitmap = false
-                    var processingFailure: Throwable? = null
-                    val processed = try {
-                        invalidBitmap = bitmap.width != width || bitmap.height != height
-                        if (!invalidBitmap && continuation.isActive)
-                            processGlassCopy(bitmap, width, height, blurRadius, target, regions, requestedAt, completedAt)
-                        else null
-                    } catch (failure: Throwable) {
-                        processingFailure = failure
-                        null
-                    }
-                    val copied = if (continuation.isActive) processed else null
-                    // Diagnostics and continuation delivery share Main; no Compose
-                    // state or plain diagnostic counter is touched by the worker.
-                    // Processing failures return to the original coroutine, never
-                    // escape the process-owned HandlerThread or strand its bitmap.
-                    var deliveryFailure: Throwable? = null
-                    val delivered = try { glassMainHandler.post {
-                        pageCopyPending.set(false)
-                        GlassSamplerTrace.valueCallbacks++
-                        GlassSamplerTrace.callback(requestId, completedAt, "value")
-                        if (invalidBitmap) GlassSamplerTrace.invalidBitmaps++
-                        if (!continuation.isActive) GlassSamplerTrace.inactiveCallbacks++
-                        val failure = processingFailure
-                        if (failure != null) {
-                            bitmap.recycle()
-                            if (continuation.isActive) continuation.resumeWithException(failure)
-                        } else if (copied != null && continuation.isActive)
-                            continuation.resume(copied) { _, resource, _ ->
-                                resource?.bitmap?.recycle(); GlassSamplerTrace.cancelledDelivery()
-                            }
-                        else { bitmap.recycle(); if (continuation.isActive) continuation.resume(null) }
-                    } } catch (failure: Throwable) { deliveryFailure = failure; false }
-                    if (!delivered) {
-                        // The Main looper is shutting down; no consumer can own this result.
-                        pageCopyPending.set(false); bitmap.recycle(); continuation.cancel(deliveryFailure)
-                    }
-                } } catch (failure: Throwable) { handoffFailure = failure; false }
-                if (!queued) {
-                    pageCopyPending.set(false); bitmap.recycle()
-                    GlassSamplerTrace.valueCallbacks++
-                    GlassSamplerTrace.callback(requestId, completedAt, "value")
-                    if (!continuation.isActive) GlassSamplerTrace.inactiveCallbacks++
-                    if (continuation.isActive) continuation.resumeWithException(handoffFailure
-                        ?: IllegalStateException("Glass processing handler rejected screenshot"))
-                }
-            }, { failure ->
-                val completedAt = SystemClock.elapsedRealtimeNanos()
-                check(Looper.myLooper() === Looper.getMainLooper())
-                pageCopyPending.set(false)
-                GlassSamplerTrace.errorCallbacks++
-                GlassSamplerTrace.lastErrorClass = failure?.javaClass?.name?.take(160).orEmpty()
-                GlassSamplerTrace.callback(requestId, completedAt, "error")
-                if (!continuation.isActive) GlassSamplerTrace.inactiveCallbacks++
-                if (continuation.isActive) continuation.resume(null)
-            })
+            }, glassCopyHandler)
         } catch (failure: Throwable) {
-            // A returned request may already own native work. If listener setup
-            // fails, only an actual registered callback can release that flight.
-            if (!submitted) pageCopyPending.set(false)
+            pageCopyPending.set(false); destination?.recycle()
             GlassSamplerTrace.setupErrors++
             GlassSamplerTrace.lastSetupErrorAtNanos = SystemClock.elapsedRealtimeNanos()
             GlassSamplerTrace.lastErrorClass = failure.javaClass.name.take(160)
-            if (!submitted) GlassSamplerTrace.settled(requestId)
-            if (!submitted && failure is IllegalArgumentException) { if (continuation.isActive) continuation.resume(null) }
+            GlassSamplerTrace.settled(requestId)
+            if (failure is IllegalArgumentException) { if (continuation.isActive) continuation.resume(null) }
             else throw failure
         }
     }

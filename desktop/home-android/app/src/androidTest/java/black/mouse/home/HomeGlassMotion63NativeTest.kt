@@ -240,7 +240,7 @@ class HomeGlassMotion63NativeTest {
         val trace = JSONObject().put("schema", "mouse-home63-motion-phases/v1").put("diagnosticOnly", true)
             .put("fixture", true).put("physicalPhoneVerified", false).put("theme", theme)
             .put("startedAtNanos", start).put("endedAtNanos", end)
-            .put("copyCompletedMeaning", "GeckoResult main-handler callback entry, including callback dispatch")
+            .put("copyCompletedMeaning", "PixelCopy worker-handler callback entry, including callback dispatch")
             .put("samples", JSONArray(rows.map(::sampleWithPhases)))
         val bytes = trace.toString().toByteArray(Charsets.UTF_8)
         check(rows.size <= 480 && bytes.size <= 512 * 1024) { "Motion phase diagnostics exceed their archive bound" }
@@ -473,7 +473,7 @@ class HomeGlassMotion63NativeTest {
                     .put("sameOwnerAcrossMeasurement", sameOwner(beforeMeasurement.getJSONObject("owner"),
                         afterMeasurement.getJSONObject("owner")))
                     .put("unfilteredScope", "sequence > firstSequence; before interval timestamp filtering")
-                    .put("copyCompletedMeaning", "GeckoResult main-handler callback entry, including callback dispatch")
+                    .put("copyCompletedMeaning", "PixelCopy worker-handler callback entry, including callback dispatch")
                     .put("unfilteredPresentations", JSONArray(unfilteredRows.map(::sampleWithPhases)))
                     .put("filterCounts", JSONObject().put("unfiltered", unfilteredRows.size).put("accepted", rows.size)
                         .put("excludedAny", unfilteredRows.size - rows.size)
