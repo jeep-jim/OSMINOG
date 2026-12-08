@@ -1,0 +1,113 @@
+{
+  "schema": 1,
+  "source": "c63ac730638173fda88d4e296021261ecbef55eb",
+  "tree": "b23576870b4b9d824534128cb350a72f8a93759a",
+  "baseActualSource": "71abc086ce584a3b3da14e8fed21038137f3bc4e",
+  "workflow": {
+    "bytes": 16919,
+    "sha256": "ed4c7a78fe77f4f574e19a8858e8947ac06b98c54e390129a06c61e826f7b8d8"
+  },
+  "script": {
+    "bytes": 2894,
+    "sha256": "6b6b252644c3d8e0446a60c6e369be6a9fffc94eb11418de9d15b264b686d548"
+  },
+  "sourceFilesCount": 2196,
+  "sourceFilesUnchanged": true,
+  "headUnchanged": true,
+  "elapsedSeconds": 120.713,
+  "exitCode": 0,
+  "testResults": {
+    "node": {
+      "total": 951,
+      "passed": 948,
+      "failed": 0,
+      "skipped": 3,
+      "skips": [
+        "﹣ the Windows PowerShell driver parses and its public native ABI compiles (0.281954ms) # SKIP",
+        "﹣ actual Windows addon refuses malformed and foreign HWNDs before installing any hook (0.145739ms) # SKIP",
+        "﹣ actual Windows addon rejects malformed or foreign owner handles before showing a sampler (0.164187ms) # SKIP"
+      ]
+    },
+    "python": {
+      "readers.log": 343,
+      "retained-renderer.log": 12,
+      "capture-reader.log": 10,
+      "entrypoints.log": 9,
+      "public-probe.log": 11
+    },
+    "pythonTotal": 385,
+    "totalPassed": 1333
+  },
+  "environment": {
+    "host": "Linux-6.18.64-x86_64-with-glibc2.41",
+    "node": "v24.22.3",
+    "python": "3.12.16",
+    "CI": null,
+    "deps": "/workspace/scratch/14a9143b77c0/OSMINOG/desktop/node_modules",
+    "localDependencyLink": "/mouse65-artifacts/windows65-integration/desktop/node_modules",
+    "actualWindows": false,
+    "nativeExecuted": false,
+    "ciExecuted": false
+  },
+  "originalFiles": {
+    "run.py": {
+      "bytes": 3499,
+      "sha256": "310f3baff401a9fbf9531255b49077eaccfa6aaee5a7222bb4321c6db439bc38"
+    },
+    "step7.sh": {
+      "bytes": 2894,
+      "sha256": "6b6b252644c3d8e0446a60c6e369be6a9fffc94eb11418de9d15b264b686d548"
+    },
+    "before.json": {
+      "bytes": 255498,
+      "sha256": "3df0ade4b2c3b16fe9e0ed34107357fd42bf7da68f5483eddfeb04e6214553ea"
+    },
+    "after.json": {
+      "bytes": 256573,
+      "sha256": "621939d5713d172d3754db86316fd005de3b214430997b69fce96454fcfec157"
+    },
+    "driver.log": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "capture-reader.log": {
+      "bytes": 1873,
+      "sha256": "fb8af4fca1482abe01ea635826535ec5f6fc848d0077c0f96ab446b4e54c8a97"
+    },
+    "entrypoints.log": {
+      "bytes": 1983,
+      "sha256": "b1cb27921f3e74eb432546e0c264fab09ab0f47c5027c8cffcbfd18a6517b1af"
+    },
+    "public-probe.log": {
+      "bytes": 1943,
+      "sha256": "7c3215cacd1f88a508c522ac9fcc2082170a0f9a7092b7346e6a4703584459a8"
+    },
+    "readers.log": {
+      "bytes": 79015,
+      "sha256": "59a1d0ae5fa740566934041f89dfbf48f331f9ac8b5265e6e45726c543fb4ddb"
+    },
+    "retained-renderer.log": {
+      "bytes": 2619,
+      "sha256": "fa45b1800af37a0d29b1490014cd363dc122f878ca597db80806da0cb4587b1d"
+    },
+    "ui.log": {
+      "bytes": 105779,
+      "sha256": "94033e335ffddc0bc5236bf923964d0602a70eb990632c5586d70d0505dadccc"
+    },
+    "integration-peer.json": {
+      "bytes": 39355,
+      "sha256": "1dda768e0e18b247aafe825ef59f1306642d13f8abd60f9639064fc7d372d87a"
+    }
+  },
+  "reviewCoverage": {
+    "integrationPeer": "b929f95a2a4c89d9f0353030323ba166752271c1",
+    "subsequent641": "117802c2fb17e7245fce6c1989dbd3106bd16a2a",
+    "641Peer": "6074953199a89adc062451597a3b3ee063c4c1705e675a465ac6bd067eb57f7f"
+  },
+  "scope": "The exact existing six-command portable workflow block, including newly mandatory tests; local Linux preflight only. No renderer, installed Windows SDK/native process, remote ref or release acceptance is inferred.",
+  "remaining": [
+    "Complete actual Windows source renderer and both installed Windows jobs",
+    "Final accepted published Mac source is a real ancestor of final Windows source",
+    "Mac-first publication and independent Windows source/fresh/public review"
+  ]
+}
