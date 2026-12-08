@@ -1,0 +1,45 @@
+{
+  "schema": 1,
+  "base": "90ba7f1dd362071d2cc8647139758ff9f63797a0",
+  "source": "dbb35ec7bfcb38cc9ab5d3d57633f8ba4e1ad9ce",
+  "tree": "39a2ba109fa82d9ce67a2ac9608ce5f515f884f7",
+  "actualSourceOwnedCount": 492,
+  "actualPackagedSourceCount": 226,
+  "allSourcePathsExist": true,
+  "changedFiles": [
+    {
+      "path": "tools/mouse665-update-button.cjs",
+      "bytes": 42211,
+      "sha256": "8245d1075f8b0f682594639b40f016444c9392ab136cc7677be9caa6ba4d1a83",
+      "gitBlob": "5dd8a855e56bab29935b71d7ee9c0c2467628bbb",
+      "sourceOwned": true,
+      "packagedRuntime": false
+    },
+    {
+      "path": "tools/mouse665-update-button.test.cjs",
+      "bytes": 20372,
+      "sha256": "30d31ab22d6720d1dd4ad9633d3f39d2ce2e5c5860c95a9df6b79a74b26bf7e3",
+      "gitBlob": "df72d1c47a615776235434b442f59dc93cca9fea",
+      "sourceOwned": true,
+      "packagedRuntime": false
+    }
+  ],
+  "sourceMetadataEditRequired": false,
+  "packagingEditRequired": false,
+  "existingWorkflowIncludesFocusedSuite": true,
+  "original17TestsPrefixByteExact": true,
+  "originalTestCount": 17,
+  "newTestCount": 20,
+  "preservedFunctionsSHA256": {
+    "preparePredecessorAvatar": "cc2e429e1bfbdbd0e6cf245a27901ac3165f9c6a722b50c692833a714c020ce4",
+    "fixtureTransport": "975d36effcbdd91511f925df1b20062d2f5ccac7a1dc062621fa66e60dbde677",
+    "attachTransport": "50cf251f945854f2bffa17e3e5d75eb9c55a8b14bdfb014546ed1188f79fb9f6",
+    "injection": "4b30794aaadb05dbb9ddbf870122841d52953b915137e188ce2fb45ed55e81b6",
+    "prepareMacPredecessorWindow": "12894542b3c0ccd4ae0caaee5f414be229c51f8a4831a754bb061a0466882ef4",
+    "macTargetPoint": "7b308932fe3714662e61fcebdfb7c40e0765b579c0184b798ceeb0584e4b2266",
+    "waitNativeTarget": "97dcbdb4ef2eb417a8c36fac67c37464b764d4a23128ee7c5c6ba49b35d7edad"
+  },
+  "untilBodyByteExact": true,
+  "failureReporterAndCleanupBodyByteExact": true,
+  "initialInspectorFailure": "A read-only inspector used two leading spaces to locate until; the actual source has one. Its StopIteration was corrected with lstrip. No product/test change or repeated suite followed."
+}

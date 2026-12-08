@@ -177,7 +177,28 @@ function macTargetPoint(geometry,hit,prepared){
 async function observePredecessorAvatar(){
  if(globalThis.MouseNative?.version!=='6.0.64'||MouseNative.platform!=='darwin'||MouseNative.test!==true||typeof MouseNative.profile!=='function')throw Error('Expected the owned published64 profile observer');
  const profile=await MouseNative.profile('state'),picker=document.querySelector('#mouse-avatar-picker');
- return{profile,picker:{present:!!picker,open:picker?.open===true,modal:!!picker?.matches(':modal')}};
+ const value={profile,picker:{present:!!picker,open:picker?.open===true,modal:!!picker?.matches(':modal')}};
+ // Observe a rejected pending sample during its existing read, never after the
+ // deadline. No profile text, page URLs, modal commands or extra IPC is added.
+ if(profile?.avatarChoicePending===true&&!(value.picker.present&&value.picker.open&&value.picker.modal)){
+  try{
+   const model=globalThis.MouseTest?.model,ui=globalThis.MouseTest?.settingsUI?.avatarPicker,dialogs=document.querySelectorAll('dialog[open]');
+   const known=new Set(['mouse-avatar-picker','settings-dialog','choice-dialog','mouse-account-dialog','mouse-welcome-dialog']);
+   const flag=value=>typeof value==='boolean'?value:null,choice=(value,allowed)=>allowed.includes(value)?value:null;
+   value.passive={schema:1,observedAt:Date.now(),documentTimeOrigin:Number.isFinite(globalThis.performance?.timeOrigin)?performance.timeOrigin:null,
+    readyState:choice(document.readyState,['loading','interactive','complete']),mouseReady:choice(document.documentElement.dataset.mouseReady,['true','false','error']),
+    visibility:choice(document.visibilityState,['visible','hidden']),modelReady:flag(model?.ready),privateMode:flag(model?.privateMode),settingsOpen:flag(model?.settingsOpen),
+    avatarRendererOpen:typeof ui?.isOpen==='function'?flag(ui.isOpen()):null,avatarNativeOverlay:picker?.hasAttribute('data-native-page-overlay')===true,
+    avatarBodyOverlay:document.body.classList.contains('avatar-overlay-open'),settingsBodyOverlay:document.body.classList.contains('settings-overlay-open'),
+    openDialogCount:dialogs.length,openDialogs:Array.from(dialogs).slice(0,16).map(dialog=>({id:known.has(dialog.id)?dialog.id:'other',modal:dialog.matches(':modal')}))};
+  }catch{value.passive={schema:1,unavailable:true};}
+ }
+ return value;
+}
+function predecessorAvatarReadExpression(){
+ // The same owned WebContents and the same one renderer evaluation supply the
+ // sample. Optional synchronous getters cannot replace its original refusal.
+ return `(async()=>{const w=__mouse657Button.win,wc=w.webContents,value=await wc.executeJavaScript(${JSON.stringify('('+observePredecessorAvatar.toString()+')()')});if(value.passive){try{value.passive.main={pid:process.pid,windowId:w.id,webContentsId:wc.id,isLoading:wc.isLoading(),isLoadingMainFrame:wc.isLoadingMainFrame()};}catch{value.passive.main={unavailable:true};}}return value;})()`;
 }
 function avatarObservation(value){
  assert.ok(value&&value.profile&&typeof value.profile==='object'&&!Array.isArray(value.profile),'Actual predecessor profile state required');
@@ -187,7 +208,9 @@ function avatarObservation(value){
  // Hash the complete public state except the one choice flag. Neither the
  // driver nor the evidence contains profile text or avatar data URLs.
  const canonical=value=>Array.isArray(value)?value.map(canonical):value&&typeof value==='object'?Object.fromEntries(Object.keys(value).sort().map(key=>[key,canonical(value[key])])):value;
- return{profile:{avatarChoicePending,avatarPresent:value.profile.avatar!==null,preservedSha256:hash(JSON.stringify(canonical(preserved)))},picker:{...value.picker}};
+ const observed={profile:{avatarChoicePending,avatarPresent:value.profile.avatar!==null,preservedSha256:hash(JSON.stringify(canonical(preserved)))},picker:{...value.picker}};
+ if(avatarChoicePending&&!(value.picker.present&&value.picker.open&&value.picker.modal)&&value.passive)observed.passive=value.passive;
+ return observed;
 }
 async function preparePredecessorAvatar({read,click,capture,until,receipt}){
  Object.assign(receipt,{schema:1,version:'6.0.64',performed:false,complete:false,nativeInputs:[],captures:[]});
@@ -317,7 +340,7 @@ async function main(input){
   }
   failureSnapshot=()=>snapshot('failure',facts.failureCaptures??=[]);
   facts.stage='predecessor-avatar';
-  await preparePredecessorAvatar({read:async()=>avatarObservation(await shell('('+observePredecessorAvatar.toString()+')()')),click,capture:snapshot,until,receipt:facts.predecessorPreparation={}});
+  await preparePredecessorAvatar({read:async()=>avatarObservation(await evaluate(client,predecessorAvatarReadExpression())),click,capture:snapshot,until,receipt:facts.predecessorPreparation={}});
   await save();facts.stage='native-settings';
   const state=()=>evaluate(client,'__mouse657Button.updates&&({...__mouse657Button.updates.state})');
   if(usesSettingsUpdate(FROM)){await click('#settings-button');await until(()=>shell('document.querySelector("#settings-dialog").open'),'published predecessor Settings opens');await click('#settings-sidebar-update');}
@@ -370,5 +393,5 @@ async function main(input){
   for(const server of [fixture,profileFixture])if(server){server.closeAllConnections();await new Promise(resolve=>server.close(resolve));}
  }
 }
-module.exports={validateInput,channelFor,fixtureTransport,attachTransport,injection,ownedMacWindow,fitMacWindowBounds,prepareMacPredecessorWindow,macTargetPoint,observePredecessorAvatar,avatarObservation,preparePredecessorAvatar,waitNativeTarget,AVATAR_CANCEL,versionFor,usesSettingsUpdate,FROM,TO,SOURCE,UPDATER_BLOB,PREFIX};
+module.exports={validateInput,channelFor,fixtureTransport,attachTransport,injection,ownedMacWindow,fitMacWindowBounds,prepareMacPredecessorWindow,macTargetPoint,observePredecessorAvatar,predecessorAvatarReadExpression,avatarObservation,preparePredecessorAvatar,waitNativeTarget,AVATAR_CANCEL,versionFor,usesSettingsUpdate,FROM,TO,SOURCE,UPDATER_BLOB,PREFIX};
 if(require.main===module)main(JSON.parse(process.argv[2]||'{}')).catch(error=>{console.error(error);process.exitCode=1;});

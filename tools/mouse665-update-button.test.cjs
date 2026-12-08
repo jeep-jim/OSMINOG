@@ -164,3 +164,49 @@ test('rejected target diagnostics keep the real clipping reason and open dialog 
  const ready={ready:true,x:988,y:647,viewport:{width:1008,height:661}};
  assert.equal(await D.waitNativeTarget({read:async()=>ready,until:oneRead,receipt:{},selector:'#settings-button'}),ready);
 });
+
+function passiveAvatarFixture({pending=true,open=false,domFault=false,nativeFault=false}={}){
+ const vm=require('node:vm'),secret='fixture-private-text-must-not-leak',calls={profile:[],evaluations:0,dom:0,native:0};
+ const profile={name:secret,avatar:null,avatarChoicePending:pending},picker={open,matches:selector=>selector===':modal'&&picker.open,hasAttribute:()=>false};
+ const document={querySelector:selector=>{assert.equal(selector,'#mouse-avatar-picker');return picker;},
+  querySelectorAll:selector=>{calls.dom++;assert.equal(selector,'dialog[open]');return[{id:secret,matches:()=>true}];},
+  get readyState(){if(domFault)throw Error(secret);return'interactive';},documentElement:{dataset:{mouseReady:'true'}},visibilityState:'visible',
+  body:{classList:{contains:()=>false}},get URL(){throw Error('URL must not be read');}};
+ const renderer={document,performance:{timeOrigin:1234},MouseTest:{model:{ready:true,privateMode:false,settingsOpen:false},settingsUI:{avatarPicker:{isOpen:()=>false}}},
+  MouseNative:{version:'6.0.64',platform:'darwin',test:true,profile:async action=>{calls.profile.push(action);return{...profile};}}};
+ const wc={id:19,executeJavaScript:async expression=>{calls.evaluations++;return vm.runInNewContext(expression,renderer);},
+  isLoading:()=>{calls.native++;if(nativeFault)throw Error(secret);return true;},isLoadingMainFrame:()=>false};
+ const read=async()=>D.avatarObservation(JSON.parse(JSON.stringify(await vm.runInNewContext(D.predecessorAvatarReadExpression(),{__mouse657Button:{win:{id:7,webContents:wc}},process:{pid:4321}}))));
+ return{read,calls,profile,picker,secret};
+}
+test('pending nonmodal refusal retains passive owned state without a post-timeout read or input',async()=>{
+ const f=passiveAvatarFixture(),receipt={},expired=Error('original observed-modal deadline');
+ await assert.rejects(D.preparePredecessorAvatar({read:f.read,receipt,click:async()=>assert.fail('No dismissal'),capture:async()=>assert.fail('No capture'),
+  until:async read=>{assert.equal(await read(),false);throw expired;}}),error=>error===expired);
+ assert.equal(receipt.complete,false);assert.equal(receipt.performed,false);assert.equal(f.calls.evaluations,2);assert.deepEqual(f.calls.profile,['state','state']);
+ const sample=receipt.lastObserved.passive;assert.equal(sample.readyState,'interactive');assert.equal(sample.mouseReady,'true');assert.equal(sample.privateMode,false);
+ assert.equal(sample.modelReady,true);assert.equal(sample.documentTimeOrigin,1234);assert.equal(typeof sample.observedAt,'number');
+ assert.deepEqual(sample.openDialogs,[{id:'other',modal:true}]);assert.deepEqual(sample.main,{pid:4321,windowId:7,webContentsId:19,isLoading:true,isLoadingMainFrame:false});
+ assert.equal(JSON.stringify(receipt).includes(f.secret),false);assert.deepEqual(receipt.nativeInputs,[]);assert.deepEqual(receipt.captures,[]);
+});
+test('optional passive getter failures cannot mask the original pending-modal refusal',async()=>{
+ for(const fault of ['domFault','nativeFault']){
+  const f=passiveAvatarFixture({[fault]:true}),receipt={},expired=Error('unchanged original refusal');
+  await assert.rejects(D.preparePredecessorAvatar({read:f.read,receipt,click:async()=>assert.fail('No native action'),capture:async()=>assert.fail('No capture'),
+   until:async read=>{assert.equal(await read(),false);throw expired;}}),error=>error===expired);
+  assert.equal(f.calls.evaluations,2);assert.deepEqual(f.calls.profile,['state','state']);assert.equal(receipt.lastObserved.picker.open,false);
+  assert.equal(fault==='domFault'?receipt.lastObserved.passive.unavailable:receipt.lastObserved.passive.main.unavailable,true);
+  assert.equal(JSON.stringify(receipt).includes(f.secret),false);assert.equal(receipt.complete,false);
+ }
+});
+test('accepted avatar receipts keep their old observations and completion without passive failure fields',async()=>{
+ for(const mode of ['settled','modal','late-modal']){
+  const pending=mode!=='settled',late=mode==='late-modal',f=passiveAvatarFixture({pending,open:pending&&!late,domFault:true,nativeFault:true}),receipt={};
+  const read=async()=>{if(late&&f.calls.evaluations===1)f.picker.open=true;return f.read();};
+  await D.preparePredecessorAvatar({read,receipt,until:oneRead,capture:async(_label,ledger)=>ledger.push({source:'unit capture fixture'}),
+   click:async(selector,{ledger})=>{assert.equal(selector,D.AVATAR_CANCEL);ledger.push({selector});f.profile.avatarChoicePending=false;f.picker.open=false;}});
+  assert.equal(receipt.complete,true);assert.equal(receipt.performed,pending);assert.equal(f.calls.dom,late?1:0);assert.equal(f.calls.native,late?1:0);
+  for(const sample of [receipt.before,receipt.after,receipt.lastObserved].filter(Boolean))assert.equal(Object.hasOwn(sample,'passive'),false);
+  assert.equal(JSON.stringify(receipt).includes(f.secret),false);
+ }
+});

@@ -1,0 +1,77 @@
+{
+  "schema": 1,
+  "verdict": "SCOPED_APPROVE_PASSIVE_DIAGNOSTICS",
+  "blockers": [],
+  "reviewer": "audit_requested_fixes",
+  "source": "dbb35ec7bfcb38cc9ab5d3d57633f8ba4e1ad9ce",
+  "tree": "39a2ba109fa82d9ce67a2ac9608ce5f515f884f7",
+  "parent": "90ba7f1dd362071d2cc8647139758ff9f63797a0",
+  "authorEvidenceHead": "0ee23a99a0286ea6922fbe2d49f4df946535557a",
+  "reviewedPaths": [
+    "tools/mouse665-update-button.cjs",
+    "tools/mouse665-update-button.test.cjs"
+  ],
+  "preservedFunctionsSha256": {
+    "preparePredecessorAvatar": "fdeac52b555b06c641cce933148976769a8c67f224d6dfb2ab2f847644e94eb1",
+    "fixtureTransport": "7b39caeefd9aca5322b6c5f97079d65b829cf037357087ee143a09f5f2403507",
+    "attachTransport": "bdb9da85d01b70ce01246dd0350b230845562bfabfcc58aa5c220c397f0265fa",
+    "injection": "bbbf4029cdc8af7c2f64e89dc86426f740c092fa4f51d4d3691cd670e62520c2",
+    "prepareMacPredecessorWindow": "dc99598805eb94bcceea4ba1cb342e76ab05ce9cd50b1142ebd60392211c9c2f",
+    "macTargetPoint": "dcf1ceefcb36b9266a342d3c694c52ac94ad768a577ad8fbc921345b6ea27559",
+    "waitNativeTarget": "51b348ccbc137373f7da6a3c458f41a0830d68e979c5451fab3fd1fe476d74b0",
+    "ownedMacWindow": "0ca8cf20a754899a97b993e968c61564e1e5ff278866a26395a48a574ce27d2f",
+    "validateInput": "fe80b6858bbf01c2724d9fe430a3c8232084dc791d5335b3e137ca4d4843c316"
+  },
+  "originalTestsByteExactPrefix": 17,
+  "appendedFocusedTests": 3,
+  "untilByteExact": true,
+  "failureReporterCleanupByteExact": true,
+  "nativeInputsAndSnapshotByteExact": true,
+  "reviewFindings": [
+    "Owned published64 version/platform/test guard remains before the existing profile state read. The main evaluation uses the same __mouse657Button.win.webContents captured by the unchanged fixture injection.",
+    "Exactly one existing renderer evaluation and one profile state call supply each sample; optional synchronous main getters add process/window/WebContents IDs and loading booleans only to a rejected pending/nonmodal sample.",
+    "The diagnostic projection includes whitelisted readiness/privacy/overlay flags, timestamps, dialog count and at most 16 whitelisted dialog-ID/modal pairs. Unknown IDs become other. No additional page URL, profile text, avatar payload or optional exception message is retained.",
+    "Optional DOM/main getter exceptions yield unavailable flags and cannot bypass or replace the original strict modal refusal.",
+    "No new read, await, native action, capture or I/O is added after timeout; the original until/deadline and failure cleanup remain byte-exact.",
+    "Accepted observations omit passive fields, including a modal becoming ready after an initial rejected sample; the original receipt.before replacement and completion predicates are unchanged."
+  ],
+  "sourceClosure": {
+    "method": "Imported actual tools/mouse665-macos-native.py; inspected base.OWNED_FILES and packaged_source_files().",
+    "sourceCount": 492,
+    "packagedCount": 226,
+    "bothChangedToolsFilesOwned": true,
+    "packagedDelta": 0
+  },
+  "validation": {
+    "method": "Read original committed raw log and all 3 appended controls; did not rerun suite.",
+    "observedOriginalTests": 20,
+    "observedPassed": 20,
+    "observedFailed": 0,
+    "observedSkipped": 0,
+    "originalArtifacts": {
+      "update-button-focused.log": {
+        "bytes": 1997,
+        "sha256": "578990c02b89dbca4e363c80bae0811fe2ce3da8655721337ed428adef7d88a5"
+      },
+      "receipt.json": {
+        "bytes": 2747,
+        "sha256": "7a2d7a892db5cd724e1ced0c133cae88ee4676fb21e6b35b25762c47bd5d1ec7"
+      },
+      "source-closure.json": {
+        "bytes": 2086,
+        "sha256": "95b0e05fb7f5155e06d00dd99be8bb94971c6ef36d0e3d08ccb1cd43ccb7d40c"
+      }
+    }
+  },
+  "limits": [
+    "Approval covers passive diagnostic implementation only.",
+    "The source18 predecessor modal failure is neither repaired nor causally explained by this patch.",
+    "No installed/native acceptance, new CI run or release readiness is asserted."
+  ],
+  "canonicalWrites": false,
+  "testsRerun": false,
+  "ciStarted": false,
+  "authorWorktreeHeadAtReview": "0ee23a99a0286ea6922fbe2d49f4df946535557a",
+  "authorWorktreeStatusAtReview": "",
+  "reviewInspectionNote": "An initial read-only preservation inspector assumed three leading spaces around the native click function and failed to locate it; corrected only the inspector to use whitespace-insensitive boundaries. No source or test edits or suite run followed."
+}
