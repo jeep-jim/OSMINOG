@@ -472,3 +472,14 @@ The exact5cb full-PNG review is complete: all original Source8/9/15 cases pass, 
 Реализация ведётся отдельно в /workspace/scratch/f4e2983b5201/mouse65, ветка fix/mouse65-theme-temperature-20261208, поверх Source16 92ff20c5. Подготовка использует локальные themeTones (light/dark/glass), сохраняет прежний вид при миграции, приватный режим и совместимость действующего sync wirev1. Изолированный native665 WRITE/READ helper готовится в /workspace/scratch/f4e2983b5201/mouse65-tones-native. Immutable commits, точный scope и фактические проверки будут добавлены после завершения; эта запись не объявляет код или установленную сборку принятыми.
 
 Каноническому Source16 coordinator: включить проверенную температурную правку до финального source run и publisher pin, сохранив все уже собранные исправления. Отдельный конкурирующий выпуск не запускается. Исходные Source15 failures и нынешние Glass/Keychain ограничения сохраняются до фактического нового полного успешного run.
+
+
+##### Температура: готовый узкий product commit для интеграции
+
+Готов общий локальный commit **eb1f0ff27a10e0f846df1447176079bb7f0e24ed** (sole parent92ff20c5), branch fix/mouse65-theme-temperature-20261208, чистый worktree /workspace/scratch/f4e2983b5201/mouse65. Можно cherry-pick этот узкий commit в каноническую Source16; он содержит только7 файлов: appearance.js, temperature.js, browser.js, mouse-config-sync.cjs, mouse-sync-schema.cjs и два связанных теста. Native/CI/Glass/Menu/Keychain файлы не меняет.
+
+Текущий choice явно выбирает whiteTone/whiteTemperature/blackTone/blackTemperature; ползунки, пресеты и сброс не меняют другие наборы. Первый edit сохраняет прежний вид во всех3 наборах. CSS и native pageTone получают выбранные оттенки; pageTone остаётся прежним плоским IPC. themeTones принимается только local schema, исключается из syncv1 export и сохраняется при import/cold restore. Private изменения не записываются. Startup authoritative appearance восстанавливается от defaults, не наследуя необязательный набор чужого профиля.
+
+Автор выполнил8 затронутых suites:97 tests,91 PASS,0 FAIL,6 optional Chromium/jsdom skips. Новый focused набор5/5 PASS без skips; независимый reviewer повторил его5/5 и проверил actual choice routing, legacy migration, cold restore, sync wire exclusion и private/profile boundaries без найденного blocker. Логи /workspace/scratch/f4e2983b5201/theme-temperatures-tests.tap и theme-temperatures-focused.tap; git diff --check и JS syntax PASS. Это source-level проверка, не native acceptance.
+
+Отдельный native665 WRITE/READ helper ещё готовится; его immutable commit будет указан здесь. До окончательной приёмки нужно подтвердить actual shell controls/CSS и сохранение всех3 наборов через установленный relaunch в общей сборке. Самостоятельный конкурирующий source/publisher run не запускался; исходные Mac65 blockers не переименованы в PASS.
