@@ -9,7 +9,7 @@ function createMouseDesktopGesture({N,tray,content,model,switchBehind,switchClos
  hint.setAttribute('aria-label','Переключение рабочих столов жестом');
  hint.innerHTML='<div class="desktop-gesture-art" aria-hidden="true"><span class="desktop-gesture-arrow desktop-gesture-arrow-left">‹</span><svg class="desktop-gesture-hand" viewBox="0 0 96 84"><rect x="32" y="17" width="13" height="45" rx="6.5"/><rect x="51" y="8" width="13" height="54" rx="6.5"/><path d="M29 48H67V57C67 72 61 79 48 79S29 72 29 57Z"/></svg><span class="desktop-gesture-arrow desktop-gesture-arrow-right">›</span></div><div class="desktop-gesture-copy"><strong>Листайте столы, не закрывая Нору</strong><span>Два пальца влево или вправо — либо колесо мыши.</span><details><summary>Где работает жест</summary><p>Наведите указатель на миниатюры столов. Свайп двумя пальцами или прокрутка колеса переключает стол внутри Mouse. Списки истории и вкладок прокручиваются отдельно. С закрытой Норой свайп работает внутри страницы, а колесо — над кнопкой столов. Прокрутка таблиц и галерей сохраняется.</p></details></div>';
  content.append(hint);
- let learned=false,supported=false,disposed=false,contextOpen=null,contextDesktop='',contextClassic='',revision=0,running=false,currentId='',lastResult=null;
+ let learned=false,supported=false,disposed=false,contextOpen=null,contextDesktop='',contextClassic='',contextSync=null,revision=0,running=false,currentId='',lastResult=null;
  let wheelTotal=0,wheelAxis='',wheelLatched=false,lastWheelAt=-Infinity,lastInput=null;
  const received=new Set();
  const feedback=globalThis.createMouseDesktopGestureFeedback?.({N,tray,model,changed});
@@ -65,13 +65,18 @@ function createMouseDesktopGesture({N,tray,content,model,switchBehind,switchClos
   void N.desktopGesture('wheel',{direction:wheelTotal>0?'left':'right'}).catch(error=>{if(!disposed)status(error.message);});
  }
  async function sync(){
-  if(disposed)return;
+  if(disposed)return false;
   paint();const open=visible(),desktopId=active(),classicTabId=model.classicTabId||'';
-  if(contextOpen===open&&contextDesktop===desktopId&&contextClassic===classicTabId)return;
+  if(contextOpen===open&&contextDesktop===desktopId&&contextClassic===classicTabId)return contextSync;
   if(contextOpen!==open)resetWheel();
   contextOpen=open;contextDesktop=desktopId;contextClassic=classicTabId;const ticket=++revision;
-  try{const result=await N.desktopGesture('context',{open,desktopId,classicTabId});if(ticket===revision)apply(result);}
-  catch(error){if(ticket===revision){contextOpen=null;status(error.message);}}
+  // renderTree/syncView may already have submitted this exact transition.
+  // Its acknowledgement still belongs to the current gesture's completion.
+  contextSync=(async()=>{
+   try{const result=await N.desktopGesture('context',{open,desktopId,classicTabId});if(ticket===revision)apply(result);return ticket===revision;}
+   catch(error){if(ticket===revision){contextOpen=null;status(error.message);}return false;}
+  })();
+  return contextSync;
  }
  async function receive(packet){
   if(disposed||!packet||!['nora-wheel','trusted-wheel'].includes(packet.source)||!['left','right'].includes(packet.direction)||typeof packet.id!=='string'||typeof packet.to!=='string'||received.has(packet.id))return;
@@ -84,8 +89,8 @@ function createMouseDesktopGesture({N,tray,content,model,switchBehind,switchClos
   running=true;currentId=packet.id;
   try{
    if(restore){
-    const result=await returnToGrid();await sync();
-    const returnedToGrid=result!==false&&!disposed&&visible()===wasOpen&&(!wasOpen||!content.inert)&&active()===packet.from&&!model.classicTabId;
+    const result=await returnToGrid(),contextReady=await sync();
+    const returnedToGrid=contextReady===true&&result!==false&&!disposed&&visible()===wasOpen&&(!wasOpen||!content.inert)&&active()===packet.from&&!model.classicTabId;
     const response=await N.desktopGesture('finish',{id:packet.id,changed:false,returnedToGrid});
     lastResult={id:packet.id,from:packet.from,to:packet.to,completed:false,returnedToGrid:response?.returnedToGrid===true};apply(response);return;
    }

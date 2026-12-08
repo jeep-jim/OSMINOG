@@ -35,7 +35,7 @@ async function install({win,store,ipcMain,trusted,getContext,enabled=()=>true,re
   return{supported:supported&&enabled(),enabled:enabled(),learned:current?.privateMode?privateLearned.has(current.privateMode):learned,recognizer:'two-finger-or-wheel'};
  }
  function clearPending(){if(pending?.timer)clearTimer(pending.timer);pending=null;}
- function reset(){armed=null;clearPending();intent.reset();feedback.reset();}
+ function reset(keepClassic=false){armed=null;if(keepClassic!==true)classicView=null;clearPending();intent.reset();feedback.reset();}
  function destination(current,direction){
   const index=current.items.findIndex(item=>item.id===current.active);
   return index<0?null:current.items[current.classicTabId?index:index+(direction==='left'?1:-1)];
@@ -136,11 +136,13 @@ async function install({win,store,ipcMain,trusted,getContext,enabled=()=>true,re
   throw Error('Неизвестная команда жеста');
  }
  const navigation=(_event,_url,_inPlace,isMainFrame)=>{if(isMainFrame!==false)reset();},blur=()=>{clearPending();intent.reset();feedback.reset();};
- const dispose=()=>{if(disposed)return;disposed=true;reset();win.removeListener('closed',dispose);win.removeListener('blur',blur);shellContents.removeListener('did-start-navigation',navigation);shellContents.removeListener('render-process-gone',reset);ipcMain.removeListener(PAGE_CHANNEL,pageWheel);powerMonitor?.removeListener('lock-screen',reset);powerMonitor?.removeListener('unlock-screen',reset);};
+ // Locking ends the input stream, but does not replace the renderer's view.
+ const lock=()=>reset(true);
+ const dispose=()=>{if(disposed)return;disposed=true;reset();win.removeListener('closed',dispose);win.removeListener('blur',blur);shellContents.removeListener('did-start-navigation',navigation);shellContents.removeListener('render-process-gone',reset);ipcMain.removeListener(PAGE_CHANNEL,pageWheel);powerMonitor?.removeListener('lock-screen',lock);powerMonitor?.removeListener('unlock-screen',lock);};
  ipcMain.handle(CHANNEL,command);
  ipcMain.on(PAGE_CHANNEL,pageWheel);win.once('closed',dispose);win.on('blur',blur);
  shellContents.on('did-start-navigation',navigation);shellContents.on('render-process-gone',reset);
- powerMonitor?.on('lock-screen',reset);powerMonitor?.on('unlock-screen',reset);
+ powerMonitor?.on('lock-screen',lock);powerMonitor?.on('unlock-screen',lock);
  return{dispose,reset};
 }
 

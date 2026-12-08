@@ -140,7 +140,7 @@ async function uiFixture({changeBank=true,fail=false,open=true,disabled=false,cl
  const wheel=direction=>input({deltaX:direction==='left'?72:-72});
  const control={nodeType:1,matches:selector=>selector==='#desktops-button'};
  const windowInput=(values={})=>{const event={isTrusted:true,target:control,cancelable:true,defaultPrevented:false,deltaX:0,deltaY:0,deltaMode:0,composedPath:()=>[control],preventDefault(){this.defaultPrevented=true;},...values};windowListeners.get('wheel')?.(event);return event;};
- return{...native,ui,tray,content,model,errors,input,wheel,windowInput,windowListeners,windows,returns:()=>returns,setDisabled:value=>{disabled=value;},calls:()=>calls,changes:()=>changed,finish:()=>resolveSwitch(),dispose:()=>{ui.dispose();native.controller.dispose();global.document=oldDocument;global.MutationObserver=oldObserver;global.window=oldWindow;}};
+ return{...native,N,ui,tray,content,model,errors,input,wheel,windowInput,windowListeners,windows,returns:()=>returns,setDisabled:value=>{disabled=value;},calls:()=>calls,changes:()=>changed,finish:()=>resolveSwitch(),dispose:()=>{ui.dispose();native.controller.dispose();global.document=oldDocument;global.MutationObserver=oldObserver;global.window=oldWindow;}};
 }
 
 test('the hint stays until a panel wheel really changes the bank, then stays hidden after reopening Nora',async()=>{
@@ -359,6 +359,53 @@ test('classic trusted context is bound to its current room and privacy session',
   f.pageWheel();f.advance(20);f.pageWheel();assert.equal(f.latest(),undefined);
   const privatePage=privateBrowser.tabs.get('private');f.pageWheel(privatePage);f.advance(20);f.pageWheel(privatePage);assert.equal(f.latest().returnToGrid,undefined,'normal classic context cannot route a private gesture');assert.equal(f.latest().to,'c');await f.command('finish',{id:f.latest().id,changed:false});
   f.advance(500);await f.command('context',{open:false,desktopId:'b',classicTabId:'private'});f.pageWheel(privatePage);f.advance(20);f.pageWheel(privatePage);assert.equal(f.latest().returnToGrid,true);assert.equal(f.latest().classicTabId,'private');assert.equal(f.latest().to,'b');assert.equal(f.writes.length,0);
+ }finally{f.controller.dispose();}
+});
+
+test('classic grid return awaits the existing in-flight context before acknowledging it',async()=>{
+ const f=await uiFixture({open:false,classicTabId:'normal'}),command=f.N.desktopGesture,finished=[];let release;
+ f.N.desktopGesture=(action,args)=>{
+  if(action==='context'&&args.classicTabId==='')return new Promise(resolve=>{release=()=>resolve(command(action,args));});
+  if(action==='finish')finished.push(args);return command(action,args);
+ };
+ try{
+  f.windowInput({deltaY:64});await tick();assert.equal(typeof release,'function');const premature=finished.length;
+  release();await tick();await tick();assert.equal(premature,0,'finish must await the context already sent by actual returnToGrid/renderTree');
+  assert.equal(finished.length,1);assert.equal(finished[0].returnedToGrid,true);assert.equal(f.ui.diagnostics().lastResult.returnedToGrid,true);assert.equal(f.active(),'b');assert.equal(f.returns(),1);assert.equal(f.calls(),0);
+ }finally{f.dispose();}
+});
+
+test('classic grid return reports a rejected pending context without claiming an acknowledged return',async()=>{
+ const f=await uiFixture({open:false,classicTabId:'normal'}),command=f.N.desktopGesture,finished=[];let rejectContext;
+ f.N.desktopGesture=(action,args)=>{
+  if(action==='context'&&args.classicTabId==='')return new Promise((_resolve,reject)=>{rejectContext=reject;});
+  if(action==='finish')finished.push(args);return command(action,args);
+ };
+ try{
+  f.windowInput({deltaY:64});await tick();const premature=finished.length;rejectContext(Error('context rejected'));await tick();await tick();
+  assert.equal(premature,0);assert.equal(finished.length,1);assert.equal(finished[0].returnedToGrid,false);assert.equal(f.ui.diagnostics().lastResult.returnedToGrid,false);assert.ok(f.errors.includes('context rejected'));assert.equal(f.active(),'b');assert.equal(f.calls(),0);assert.equal(f.writes.length,0);
+ }finally{f.dispose();}
+});
+
+test('classic renderer context is cleared by navigation, renderer loss and explicit session reset',async()=>{
+ for(const reason of ['navigation','renderer-gone','reset']){
+  const f=await fixture();
+  try{
+   await f.command('context',{open:false,desktopId:'b',classicTabId:'normal'});
+   if(reason==='navigation')f.win.webContents.emit('did-start-navigation',{},'file:///replacement',false,true);
+   else if(reason==='renderer-gone')f.win.webContents.emit('render-process-gone',{},{});
+   else f.controller.reset();
+   await f.closedWheel();assert.equal(f.latest().returnToGrid,undefined,reason+' must not reuse the old renderer classic binding');assert.equal(f.latest().to,'c');assert.equal(f.writes.length,0);
+  }finally{f.controller.dispose();}
+ }
+});
+
+test('classic current view survives ordinary blur and lock/unlock while their pending gesture is cleared',async()=>{
+ const power=new EventEmitter(),f=await fixture({powerMonitor:power});
+ try{
+  await f.command('context',{open:false,desktopId:'b',classicTabId:'normal'});await f.closedWheel();const old=f.latest().id;
+  f.win.emit('blur');power.emit('lock-screen');power.emit('unlock-screen');assert.equal((await f.command('finish',{id:old,returnedToGrid:true})).accepted,false);
+  f.advance(500);await f.closedWheel();assert.equal(f.latest().returnToGrid,true);assert.equal(f.latest().classicTabId,'normal');assert.equal(f.latest().to,'b');assert.equal(f.writes.length,0);
  }finally{f.controller.dispose();}
 });
 
