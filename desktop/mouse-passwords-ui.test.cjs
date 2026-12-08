@@ -81,10 +81,28 @@ test('authenticated offer saves only after the explicit action and sends only th
   assert.ok(f.calls.every(row=>!['configure','bind-account','change-password','recover'].includes(row.action)));
  }finally{f.close();}
 });
-test('a locked Mouse ID vault opens management in Settings without auto-saving or changing credentials',async()=>{
- const f=await fixture({...ACCOUNT,unlocked:false});try{
-  f.emit(offer());await flush();assert.match(f.$('#password-save-now').textContent,/настройках/);await f.click('#password-save-now');
-  assert.deepEqual(f.management,['settings']);assert.equal(f.calls.some(row=>['save','configure','bind-account'].includes(row.action)),false);assert.equal(f.$('#password-save-prompt').open,false);
+test('a signed-in locked vault saves by yes/no without opening Settings or requesting a key',async()=>{
+ const f=await fixture({...ACCOUNT,unlocked:false,saveWithoutUnlock:true});try{
+  f.emit(offer());await flush();assert.equal(f.$('#password-save-now').textContent,'Да, сохранить');assert.equal(f.$('#password-save-later').textContent,'Нет');
+  assert.equal(f.$('#password-save-prompt').querySelectorAll('input').length,0);await f.click('#password-save-now');
+  assert.deepEqual(f.management,[]);assert.deepEqual(f.calls.filter(row=>row.action==='save'),[{action:'save',args:{id:'owned-offer'}}]);
+  assert.equal(f.calls.some(row=>['unlock','authorize','configure','bind-account'].includes(row.action)),false);assert.equal(f.$('#password-save-prompt').open,false);
+ }finally{f.close();}
+});
+test('one explicit view session authorizes row actions without another key and closing revokes viewing',async()=>{
+ const f=await fixture({...ACCOUNT,revealSession:true,saveWithoutUnlock:true});
+ const native=f.N.passwords.bind(f.N),actions=[];
+ f.N.passwords=async(action,args)=>{
+  if(action==='list')return{items:[{id:'owned-entry',origin:'https://login.example',username:'owned-user'}],total:1,offset:0};
+  if(['authorize','reveal','lock-view'].includes(action)){actions.push({action,args});return action==='reveal'?{password:'owned-visible-secret'}:{authorized:true};}
+  return native(action,args);
+ };
+ try{
+  await f.ui.open();await flush();await f.click('#password-entries .password-actions button:nth-child(2)');
+  assert.equal(f.$('#password-auth').hidden,true);assert.equal(f.$('.password-revealed').value,'owned-visible-secret');
+  assert.deepEqual(clone(actions[0]),{action:'authorize',args:{id:'owned-entry',purpose:'reveal',origin:'https://login.example'}});
+  assert.equal(actions.some(row=>row.args&&Object.hasOwn(row.args,'password')),false);
+  f.ui.close();await flush();assert.equal(f.$('.password-revealed'),null);assert.equal(actions.filter(row=>row.action==='lock-view').length,1);
  }finally{f.close();}
 });
 test('a real PasswordManager state-read notification lets the same locked account or guest open management',async()=>{

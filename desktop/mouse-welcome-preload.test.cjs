@@ -12,12 +12,13 @@ test('welcome exposes only its native onboarding and account capabilities to the
  const f=fixture();assert.deepEqual(Object.keys(f.api).sort(),['account','onAccount','onOnboarding','onboarding','platform']);assert.equal(Object.isFrozen(f.api),true);
  assert.equal(fixture(false).api,undefined);
 });
-test('welcome action allowlists reject unrelated browser, vault, device and logout operations before IPC',async()=>{
- const f=fixture();for(const action of ['register','devices','set-touch-id','logout','sync-now','shell','get-password'])await assert.rejects(f.api.account(action));
+test('welcome action allowlists permit explicit logout and reject unrelated browser, vault and device operations before IPC',async()=>{
+ const f=fixture();for(const action of ['register','devices','set-touch-id','sync-now','shell','get-password'])await assert.rejects(f.api.account(action));
  for(const action of ['profile','login','open-page','delete'])await assert.rejects(f.api.onboarding(action));
  assert.equal(f.calls.length,0);
  await f.api.account('login',{accountId:7,password:'owned synthetic phrase'});await f.api.onboarding('set-language',{locale:'en'});
  assert.equal(f.calls[0][0],'mouse:account');assert.equal(f.calls[1][0],'mouse:onboarding');
+ await f.api.account('logout');assert.equal(JSON.stringify(f.calls[2]),JSON.stringify(['mouse:account','logout',{}]));
 });
 test('welcome subscriptions strip the Electron event and are actually removable',()=>{
  const f=fixture();let received;

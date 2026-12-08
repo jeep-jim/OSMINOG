@@ -47,7 +47,7 @@
     Promise.resolve().then(()=>N.desktops('room-thumbnail',{id:record.id,desk})).then(result=>{
      if(!currentPreview(record,ticket,request)||record.url!==url)return;
      record.previewState='done';
-     if(result?.url===url&&typeof result.src==='string'&&result.src.length<=360000&&/^data:image\/jpeg;base64,[a-zA-Z0-9+/]+=*$/.test(result.src)){
+     if(result?.url===url&&typeof result.src==='string'&&result.src.length<=700000&&/^data:image\/jpeg;base64,[a-zA-Z0-9+/]+=*$/.test(result.src)){
       record.image.src=result.src;record.image.hidden=false;record.picture.dataset.state='image';
      }
     }).catch(()=>{if(currentPreview(record,ticket,request))record.previewState='done';}).finally(()=>{previewActive--;drainPreviews();});

@@ -1,0 +1,45 @@
+#!/usr/bin/env python3
+"""Mac65 exact-version installed gates, retaining every existing native check.
+
+No environment can change version, branch, executable or source fingerprints.
+New owner continuity, password saving and HTML fullscreen are separate mandatory
+raw receipts in mouse665-owner-native.py; this adapter retains the Mac64 suite.
+"""
+from pathlib import Path
+import importlib.util
+
+def load(filename):
+    spec = importlib.util.spec_from_file_location('mouse665_' + filename.replace('-', '_').replace('.', '_'), Path(__file__).with_name(filename))
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+base = load('mouse665-macos-core.py')
+retained = load('mouse664-macos-native.py')
+base.VERSION = '6.0.65'
+base.PACKAGE = 'Mouse-Browser-6.0.65-mac-arm64.dmg'
+base.SOURCE_BRANCH = 'mouse/macos65-session-continuity'
+base.PUBLISHER_BRANCH = 'mouse/publish65-macos-session'
+base.OWNED_FILES = list(dict.fromkeys(retained.OWNED_FILES + ['.github/workflows/mouse-macos-ui65.yml', 'desktop/browser.cjs', 'desktop/mouse-665-account-smoke.cjs', 'desktop/mouse-665-appearance-smoke.cjs', 'desktop/mouse-665-avatar-overlay-smoke.cjs', 'desktop/mouse-665-avatar-smoke.cjs', 'desktop/mouse-665-capture-smoke.cjs', 'desktop/mouse-665-connections-smoke.cjs', 'desktop/mouse-665-documents-smoke.cjs', 'desktop/mouse-665-extensions-smoke.cjs', 'desktop/mouse-665-fullscreen-smoke.cjs', 'desktop/mouse-665-input-smoke.cjs', 'desktop/mouse-665-input-typing-smoke.cjs', 'desktop/mouse-665-notebook-smoke.cjs', 'desktop/mouse-665-owner-smoke.cjs', 'desktop/mouse-665-passwords-smoke.cjs', 'desktop/mouse-665-tools-smoke.cjs', 'desktop/mouse-665-ui-smoke.cjs', 'desktop/mouse-665-welcome-smoke.cjs', 'desktop/mouse-account-client.cjs', 'desktop/mouse-html-fullscreen.cjs', 'desktop/mouse-html-fullscreen.test.cjs', 'desktop/mouse-mac-chrome.cjs', 'desktop/mouse-overlays.cjs', 'desktop/mouse-password-account.cjs', 'desktop/mouse-password-device-save.test.cjs', 'desktop/mouse-password-device-store.cjs', 'desktop/mouse-password-manager.cjs', 'desktop/mouse-password-vault.cjs', 'desktop/mouse-private.cjs', 'desktop/mouse-profile-context.cjs', 'desktop/mouse-profile.cjs', 'desktop/mouse/browser.css', 'desktop/mouse/passwords-ui.js', 'desktop/mouse/start.js', 'desktop/mouse665-build.cjs', 'desktop/mouse665-build.test.cjs', 'tools/mouse665-avatar-native.py', 'tools/mouse665-branding.swift', 'tools/mouse665-capture-evidence.py', 'tools/mouse665-controls-evidence.py', 'tools/mouse665-documents-native.py', 'tools/mouse665-fixture.py', 'tools/mouse665-macos-native.py', 'tools/mouse665-notebook-core.py', 'tools/mouse665-notebook-native.py', 'tools/mouse665-owner-evidence.py', 'tools/mouse665-owner-fixture.cjs', 'tools/mouse665-owner-native.py', 'tools/mouse665-profile-upgrade.cjs', 'tools/mouse665-renderer-evidence.py', 'tools/mouse665-update-button.cjs', 'tools/mouse665-update-button.py', 'tools/mouse665-update-button.test.cjs', 'tools/mouse665-upgrade-evidence.py', 'tools/mouse665-upgrade.py', 'tools/test_mouse665_input_typing.py', 'tools/test_mouse665_native_entrypoints.py', 'tools/test_mouse665_owner_evidence.py', 'tools/test_mouse665_upgrade.py']))
+base.OWNED_FILES = list(dict.fromkeys(base.OWNED_FILES + ['tools/mouse665-macos-core.py', 'desktop/mouse-665-home-smoke.cjs', 'tools/test_mouse665_capture_evidence.py', 'tools/test_mouse665_controls_evidence.py', 'tools/test_mouse665_input_typing.py']))
+base.OWNED_FILES = list(dict.fromkeys(base.OWNED_FILES + ['infra/mouse-services/public-probe.py', 'infra/mouse-services/test_public_probe65.py']))
+base.OWNED_FILES = list(dict.fromkeys(base.OWNED_FILES + [
+    'tools/mouse665-fullscreen-evidence.py', 'tools/test_mouse665_owner_fixture.py', 'desktop/mouse-665-native-input.test.cjs',
+    'desktop/mouse-global-capture.cjs', 'desktop/mouse-smoke-frames.cjs', 'desktop/mouse-631-smoke-helpers.cjs',
+    'desktop/mouse-628-ui-smoke.cjs', 'desktop/mouse-account-client.test.cjs', 'desktop/mouse-account-ui.test.cjs',
+    'desktop/mouse-onboarding.cjs', 'desktop/mouse-onboarding.test.cjs', 'desktop/mouse-startup-gate.cjs',
+    'desktop/mouse-startup-gate.test.cjs', 'desktop/mouse-welcome-preload.cjs', 'desktop/mouse-welcome-preload.test.cjs',
+    'desktop/mouse-profile-context.test.cjs', 'desktop/mouse-profile.test.cjs', 'desktop/mouse-config-sync.test.cjs',
+    'desktop/mouse/onboarding-ui.js', 'desktop/mouse/mouse-621.css', 'desktop/mouse/mouse-622.css',
+    'desktop/mouse/workspace-view.css', 'desktop/mouse/mouse-613.css', 'desktop/mouse/layout.js',
+]))
+_retained_packaged_source_files = base.packaged_source_files
+
+def packaged_source_files():
+    return [name for name in _retained_packaged_source_files() if name != 'desktop/mouse665-build.cjs']
+
+base.packaged_source_files = packaged_source_files
+globals().update({key: value for key, value in vars(base).items() if not key.startswith('__')})
+
+if __name__ == '__main__':
+    base.main()

@@ -62,7 +62,7 @@ function install(browser,{run=execute,report=()=>{}}={}){
  const oldLayout=browser.layout,oldDispose=browser.dispose;
  browser.layout=function(...args){
   const result=oldLayout.apply(this,args),selected=this.layoutPages||new Set(),panels=new Map((this.panels||[]).map(p=>[p.id,p]));
-  for(const page of new Set([...active,...selected]))update(page,selected.has(page)&&page.lane!=='side'&&!page.provider&&panels.get(page.id)?.sidebarDim===true);
+  for(const page of new Set([...active,...selected]))update(page,!this.mouseHtmlFullscreen?.active&&selected.has(page)&&page.lane!=='side'&&!page.provider&&panels.get(page.id)?.sidebarDim===true);
   return result;
  };
  browser.dispose=function(...args){disposed=true;for(const record of records.values())forget(record);return oldDispose.apply(this,args);};

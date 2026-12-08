@@ -1,28 +1,26 @@
 /* 643 shared Mac and Windows presentation. Each component owns its paint;
    changing a bar color preserves OS controls, tab labels and Nora's image. */
 :root:is([data-platform=darwin],[data-platform=win32]){
- --mouse-active-tab-surface:var(--panel);
+ --mouse-active-tab-surface:var(--bg);
  --mouse-active-tab-ink:var(--text);
 }
 
-/* The selected tab is the actual flex item, not a measured overlay. Capture
-   its neutral surface at the root so a custom header cannot turn it into the
-   separator color or change its text contrast. Titles never size the strip. */
+/* The selected tab shares its neighbours' base paint. Only its lower half
+   fades into the local header; titles never change the strip's geometry. */
 :root:is([data-platform=darwin],[data-platform=win32]) .toolbar #tabstrip .tab-item{
- flex:0 1 230px;min-width:0;max-width:230px;transition:none;
+ flex:0 1 230px;min-width:var(--mouse-tab-min-width,0px);max-width:230px;transition:none;
 }
 :root:is([data-platform=darwin],[data-platform=win32]) .toolbar #tabstrip .tab-item.active{
  background:var(--mouse-active-tab-surface);color:var(--mouse-active-tab-ink);
  border-color:transparent;box-shadow:none;
 }
-/* Keep the neutral surface behind the label, then fade only the lower edge
-   into the exact local header, including custom gradients. */
-:root[data-platform=darwin]{--mouse-active-tab-surface:color-mix(in srgb,var(--panel) 80%,var(--text) 20%)}
-:root[data-platform=darwin][data-theme]:not([data-glass-top=true]) .toolbar #tabstrip .tab-item.active{
- background:linear-gradient(180deg in srgb,var(--mouse-active-tab-surface) calc(100% - 8px),transparent calc(100% - 1px))!important;
+/* Keep an exact transparent final pixel row at either display scale. */
+:root:is([data-platform=darwin],[data-platform=win32])[data-theme]:not([data-glass-top=true]) .toolbar #tabstrip .tab-item.active{
+ background:linear-gradient(180deg in srgb,var(--mouse-active-tab-surface) 50%,transparent calc(100% - 1px))!important;
  opacity:1;
 }
 :root[data-platform=darwin][data-theme]:not([data-glass-top=true]) .toolbar #tabstrip .tab-item.active .tab-title{font-weight:600}
+:root:is([data-platform=darwin],[data-platform=win32])[data-surface-top=custom]{--mouse-active-tab-surface:var(--panel)}
 :root:is([data-platform=darwin],[data-platform=win32]) .toolbar #tabstrip .tab-item :is(.tab-title,.tab-close,.tab-mute){color:inherit}
 :root:is([data-platform=darwin],[data-platform=win32]) .toolbar #tabstrip .tab-title{background:transparent!important;box-shadow:none}
 :root:is([data-platform=darwin],[data-platform=win32])[data-pane-mode=square] .toolbar #tabstrip .tab-item,
@@ -76,12 +74,13 @@
    Rounded mode keeps its original 4px toolbar inset, 9px tabs and 6px gap. */
 :root[data-platform=darwin][data-pane-mode=square][data-view-mode=grid] .toolbar{padding-top:var(--chrome-inset);padding-bottom:0;border-bottom:0!important}
 :root[data-platform=darwin][data-pane-mode=square][data-view-mode=grid] #workspace{padding-top:var(--workspace-gap)}
-:root[data-platform=darwin][data-pane-mode=square][data-view-mode=grid] .toolbar #tabstrip{align-self:stretch;height:auto;margin-block:0;padding-block:0;gap:1px}
+:root[data-platform=darwin][data-pane-mode=square][data-view-mode=grid] .toolbar #tabstrip{align-self:stretch;height:auto;margin-block:0;padding-block:0;gap:var(--mouse-tab-gap,1px)}
 :root[data-platform=darwin][data-pane-mode=square][data-view-mode=grid] .toolbar #tabstrip .tab-item,
 :root[data-platform=darwin][data-pane-mode=square][data-view-mode=grid] .toolbar #tabstrip .tab-item>button{margin-block:0;border-radius:0}
 :root[data-platform=darwin][data-pane-mode=square][data-view-mode=grid][data-theme] .toolbar #tabstrip .tab-item:not(.active){
  background:color-mix(in srgb,var(--panel) 50%,transparent)!important;background-image:none!important;
 }
+:root[data-platform=darwin][data-pane-mode=square][data-view-mode=grid]{--mouse-active-tab-surface:color-mix(in srgb,var(--panel) 50%,transparent)}
 /* Compose the existing MingCute T and plus without replacing either asset. */
 :root[data-platform=darwin] #statusbar #footer-library>#global-zoom-button{display:inline-flex;align-items:center;justify-content:center;gap:0;width:25px;min-width:25px;padding:0}
 :root[data-platform=darwin] #statusbar #global-zoom-button>.mouse-text-plus{display:inline-flex;align-items:center;width:8px;height:8px;margin-left:-2px;align-self:flex-start;margin-top:3px;pointer-events:none}

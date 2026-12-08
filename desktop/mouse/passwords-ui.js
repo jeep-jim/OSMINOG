@@ -20,15 +20,15 @@ globalThis.createMousePasswordsUI=({N,show,locale=()=> 'ru',status=()=>{},onAcco
  const fillOrigins=new WeakMap();
  const text=(selector,ru,en)=>{$(selector).textContent=tr(ru,en);};
  function renderPrompt(){
-  const guest=!state?.accountId,canSave=!!state?.accountBound&&state?.configured&&state?.unlocked&&state?.recoveryAcknowledged;
+  const guest=!state?.accountId;
   promptElement('#password-save-title').textContent=tr('Сохранить пароль сайта?','Save this website password?');
   promptElement('#password-save-site').textContent=offer?offer.origin+(offer.username?' · '+offer.username:''):'';
   promptElement('#password-save-explanation').textContent=guest?
    tr('Для сохранения создайте Mouse ID или войдите. Пароли сайтов хранятся только на этом устройстве и открываются вашим паролем Mouse ID. После входа в ID повторите вход на сайте.','Create a Mouse ID or sign in to save passwords. Website passwords stay on this device and unlock with your Mouse ID password. After signing in to your ID, sign in to this website again.'):
-   tr('Пароль останется только на этом устройстве. Для доступа используется ваш пароль Mouse ID.','This password stays on this device. Your Mouse ID password protects access.');
-  promptElement('#password-save-now').hidden=guest;promptElement('#password-save-now').textContent=canSave?tr('Сохранить','Save'):tr('Открыть пароли в настройках','Open Passwords in Settings');
+   tr('Пароль сохранится в зашифрованном виде на этом устройстве. Ключ нужен только для просмотра сохранённых паролей.','The password will be saved encrypted on this device. Your key is only needed to view saved passwords.');
+  promptElement('#password-save-now').hidden=guest;promptElement('#password-save-now').textContent=tr('Да, сохранить','Yes, save');
   promptElement('#password-save-register').hidden=!guest;promptElement('#password-save-login').hidden=!guest;
-  promptElement('#password-save-register').textContent=tr('Создать Mouse ID','Create Mouse ID');promptElement('#password-save-login').textContent=tr('Войти','Sign in');promptElement('#password-save-later').textContent=tr('Не сейчас','Not now');
+  promptElement('#password-save-register').textContent=tr('Создать Mouse ID','Create Mouse ID');promptElement('#password-save-login').textContent=tr('Войти','Sign in');promptElement('#password-save-later').textContent=tr('Нет','No');
   promptElement('#password-save-close').setAttribute('aria-label',tr('Не сохранять сейчас','Not now'));
   for(const button of prompt.querySelectorAll('button'))button.disabled=promptBusy||busy;
  }
@@ -52,7 +52,6 @@ globalThis.createMousePasswordsUI=({N,show,locale=()=> 'ru',status=()=>{},onAcco
   if(!offer)return closePrompt();const id=offer.id,next=await N.passwords('state');
   if(disposed||offer?.id!==id)return;state=next;render();
   if(state.private===true)return dismissOffer();if(!state.accountId)return;
-  if(!state.accountBound||!state.configured||!state.unlocked||!state.recoveryAcknowledged){closePrompt();await onManage();return;}
   await command('save',{id});if(offer?.id===id)offer=null;closePrompt();await refresh();status(tr('Пароль сохранён на этом устройстве.','Password saved on this device.'));
  });
  promptElement('#password-save-register').onclick=()=>void promptAction(()=>goAccount('register'));
@@ -75,8 +74,8 @@ globalThis.createMousePasswordsUI=({N,show,locale=()=> 'ru',status=()=>{},onAcco
   text('#password-account-form label:nth-child(2) span','Прежний пароль сохранённых входов, если отличается','Previous saved-passwords password, if different');
   text('#password-account-form button[type="submit"]','Связать с Mouse ID','Use Mouse ID password');text('[data-pw="bind-system"]','Прежний системный доступ','Confirm previous system access');text('[data-pw="bind-mode"]','После смены пароля Mouse ID','After changing Mouse ID password');
   if(state?.accountId){
-   text('#password-setup h3','Сохранять входы на этом устройстве','Save sign-ins on this device');
-   text('#password-setup p','Подтвердите пароль своего Mouse ID. Он же откроет сохранённые входы; дополнительный пароль и код не нужны. Пароли сайтов остаются только на устройстве.','Confirm your Mouse ID password. The same password unlocks saved sign-ins, with no additional password or code. Website passwords remain on this device.');
+   text('#password-setup h3','Посмотреть сохранённые пароли','View saved passwords');
+   text('#password-setup p','Введите ключ своего Mouse ID для просмотра сохранённых входов. Для сохранения нового пароля ключ не нужен. Пароли сайтов остаются только на этом устройстве.','Enter your Mouse ID key to view saved sign-ins. Saving a new password does not require the key. Website passwords stay on this device.');
    text('#password-setup-form label:nth-child(1) span','Пароль Mouse ID','Mouse ID password');text('#password-setup-form button','Подтвердить Mouse ID','Confirm Mouse ID');
    if(state.accountBound){text('#password-unlock-form label span','Пароль Mouse ID','Mouse ID password');text('#password-auth-form label span','Пароль Mouse ID','Mouse ID password');}
    else if(state.configured)text('#password-unlock-form label span','Прежний пароль сохранённых входов','Previous saved-passwords password');
@@ -111,7 +110,7 @@ globalThis.createMousePasswordsUI=({N,show,locale=()=> 'ru',status=()=>{},onAcco
   $('#password-offer').hidden=!offer||!!auth;$('#password-offer p').textContent=offer?offer.origin+(offer.username?' · '+offer.username:''):'';
   $('#password-setup').hidden=!accountMode||configured||!!auth;$('#password-unlock').hidden=!accountMode||!configured||unlocked||recoveryMode||!!auth||state?.migrationRequired||bindingMode;$('#password-recover').hidden=!accountMode||bound||!configured||!recoveryMode||!!auth;
   $('#password-list-section').hidden=!accountMode||!bound||!configured||!unlocked||!ack||!!auth||recoveryMode;$('#password-security').hidden=!accountMode||!bound||!configured||!unlocked||!ack||!!auth||recoveryMode;$('#password-auth').hidden=!auth;
-  $('[data-pw="save"]').disabled=busy||!accountMode||!bound||!configured||!unlocked||!ack;
+  $('[data-pw="save"]').disabled=busy||!accountMode||(!state?.saveWithoutUnlock&&(!bound||!configured||!unlocked||!ack));
   $('[data-pw="system-unlock"]').hidden=!(state?.systemAvailable&&state?.systemEnabled);$('[data-pw="system-auth"]').hidden=!(state?.systemAvailable&&state?.systemEnabled);
   $('#password-save-enabled').checked=state?.settings?.offerSave!==false;$('#password-fill-enabled').checked=state?.settings?.fill!==false;$('#password-system-enabled').checked=state?.systemEnabled===true;$('#password-system-enabled').disabled=!state?.systemAvailable||busy;
   $('#password-timeout').value=String(state?.settings?.autoLockMinutes||5);
@@ -141,7 +140,9 @@ globalThis.createMousePasswordsUI=({N,show,locale=()=> 'ru',status=()=>{},onAcco
     const actions=doc.createElement('div');actions.className='password-actions';
     for(const [action,ru,en]of [['fill','Заполнить','Fill'],['reveal','Показать','Reveal'],['copy','Копировать','Copy'],['remove','Удалить','Delete']]){
      const button=doc.createElement('button');button.type='button';button.textContent=tr(ru,en);if(action==='fill')fillOrigins.set(button,item.origin);
-     button.onclick=()=>{if(busy||listPending||button.disabled||!row.isConnected||row.parentElement!==box)return;cancelSearch();auth={id:item.id,purpose:action,origin:item.origin,username:item.username,row};$('#password-auth p').textContent=item.origin+' · '+(item.username||'');render();$('#password-auth-form input').focus();};actions.append(button);
+     button.onclick=()=>{if(busy||listPending||button.disabled||!row.isConnected||row.parentElement!==box)return;cancelSearch();auth={id:item.id,purpose:action,origin:item.origin,username:item.username,row};
+      if(state?.revealSession&&state?.unlocked){void run(()=>authenticate('session'));return;}
+      $('#password-auth p').textContent=item.origin+' · '+(item.username||'');render();$('#password-auth-form input').focus();};actions.append(button);
     }
     row.append(actions);box.append(row);
    }
@@ -151,13 +152,13 @@ globalThis.createMousePasswordsUI=({N,show,locale=()=> 'ru',status=()=>{},onAcco
   finally{finishList(ticket);}
  }
  async function authenticate(method,password){
-  if(!auth)return;const request=auth,ticket=epoch,credentials=method==='system'?{method:'system'}:{password};
+  if(!auth)return;const request=auth,ticket=epoch,credentials=method==='session'?{}:method==='system'?{method:'system'}:{password};
   if(request.purpose==='system-enabled'){absorb(await N.passwords('system-enabled',{...credentials,enabled:request.enabled}));if(ticket!==epoch)return;auth=null;await refresh();return;}
   if(request.purpose==='remove'){await N.passwords('authorize',{id:request.id,purpose:'remove',...credentials});if(ticket!==epoch||auth!==request)return;await N.passwords('remove',{id:request.id});auth=null;await refresh();return;}
   await N.passwords('authorize',{id:request.id,purpose:request.purpose,origin:request.origin,...credentials});if(ticket!==epoch||auth!==request||!dialog.open)return;
   if(request.purpose==='copy'){const result=await N.import('credentials/copy',{id:request.id});auth=null;notice(tr('Пароль скопирован на 30 секунд.','Password copied for 30 seconds.'));}
   else if(request.purpose==='fill'){await N.passwords('fill',{id:request.id});auth=null;close();status(tr('Форма заполнена. Вход подтвердите на сайте.','Form filled. Submit sign-in on the website.'));}
-  else if(request.purpose==='reveal'){const result=await N.passwords('reveal',{id:request.id});if(ticket!==epoch)return;auth=null;render();const output=doc.createElement('input');output.readOnly=true;output.className='password-revealed';output.value=result.password;output.ariaLabel=tr('Показанный пароль','Revealed password');request.row.append(output);clearTimeout(revealTimer);revealTimer=setTimeout(()=>{output.value='';output.remove();},20000);}
+  else if(request.purpose==='reveal'){const result=await N.passwords('reveal',{id:request.id});if(ticket!==epoch)return;auth=null;clearDisplayed();render();const output=doc.createElement('input');output.readOnly=true;output.className='password-revealed';output.value=result.password;output.ariaLabel=tr('Показанный пароль','Revealed password');request.row.append(output);clearTimeout(revealTimer);revealTimer=setTimeout(()=>{output.value='';output.remove();},20000);}
  }
  async function open(){
   if(disposed||opening||dialog.open)return;closePrompt();opening=true;const ticket=epoch;
@@ -170,7 +171,9 @@ globalThis.createMousePasswordsUI=({N,show,locale=()=> 'ru',status=()=>{},onAcco
   }finally{opening=false;}
  }
  function close(){onClose();if(dialog.open)dialog.close();}
- const onClose=()=>{epoch++;cancelSearch();auth=null;recoveryMode=false;bindingMode=false;clearDisplayed();$('#password-search').value='';$('#password-entries').replaceChildren();};dialog.addEventListener('close',onClose);dialog.addEventListener('cancel',onClose);dialog.querySelector('.password-close').onclick=close;dialog.addEventListener('click',event=>{if(event.target===dialog){const r=dialog.getBoundingClientRect();if(event.clientX<r.left||event.clientX>r.right||event.clientY<r.top||event.clientY>r.bottom)close();}});
+ const onClose=()=>{epoch++;cancelSearch();auth=null;recoveryMode=false;bindingMode=false;clearDisplayed();$('#password-search').value='';$('#password-entries').replaceChildren();
+  if(state?.revealSession&&state?.unlocked){state={...state,unlocked:false};void N.passwords('lock-view').catch(()=>{});}
+ };dialog.addEventListener('close',onClose);dialog.addEventListener('cancel',onClose);dialog.querySelector('.password-close').onclick=close;dialog.addEventListener('click',event=>{if(event.target===dialog){const r=dialog.getBoundingClientRect();if(event.clientX<r.left||event.clientX>r.right||event.clientY<r.top||event.clientY>r.bottom)close();}});
  const values=form=>Object.fromEntries(new FormData(form));
  $('#password-setup-form').onsubmit=event=>{event.preventDefault();void run(async()=>{const v=values(event.target);event.target.reset();if(!state?.accountId)return goAccount('register');absorb(await command('configure',{password:v.password}));await refresh();});};
  async function bindAccount(system=false){const form=$('#password-account-form');if(!form.reportValidity())return;const v=values(form);form.reset();await command('bind-account',{password:v.password,auth:system?{method:'system'}:{password:v.previous||v.password}});bindingMode=false;recoveryCode='';notice(tr('Сохранённые входы теперь открываются паролем Mouse ID.','Saved sign-ins now use your Mouse ID password.'));await refresh();}

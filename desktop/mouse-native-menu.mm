@@ -187,6 +187,10 @@ static bool nativeInputProbeAllowed(){
  // Owner feedback has its own isolated installed verification process.
  return ci&&std::strcmp(ci,"true")==0&&profile&&profile[0]=='/'&&
   ([NSProcessInfo.processInfo.arguments containsObject:@"--mouse-smoke-write"]||
+   ([NSBundle.mainBundle.infoDictionary[@"CFBundleShortVersionString"] isEqualToString:@"6.0.65"]&&
+    ([NSProcessInfo.processInfo.arguments containsObject:@"--mouse-665-owner-write"]||
+     [NSProcessInfo.processInfo.arguments containsObject:@"--mouse-665-owner-read"]||
+     [NSProcessInfo.processInfo.arguments containsObject:@"--mouse-665-fullscreen-smoke"]))||
    [NSProcessInfo.processInfo.arguments containsObject:@"--mouse-645-smoke"]||
    [NSProcessInfo.processInfo.arguments containsObject:@"--mouse-645-read"]||
    [NSProcessInfo.processInfo.arguments containsObject:@"--mouse-645-account-smoke"]||
@@ -228,6 +232,10 @@ static bool nativePresentationProbeAllowed(){
  const char* ci=std::getenv("CI"),*profile=std::getenv("MOUSE_TEST_PROFILE");
  return ci&&std::strcmp(ci,"true")==0&&profile&&profile[0]=='/'&&
   ([NSProcessInfo.processInfo.arguments containsObject:@"--mouse-645-account-smoke"]||
+   ([NSBundle.mainBundle.infoDictionary[@"CFBundleShortVersionString"] isEqualToString:@"6.0.65"]&&
+    ([NSProcessInfo.processInfo.arguments containsObject:@"--mouse-665-owner-write"]||
+     [NSProcessInfo.processInfo.arguments containsObject:@"--mouse-665-owner-read"]||
+     [NSProcessInfo.processInfo.arguments containsObject:@"--mouse-665-fullscreen-smoke"]))||
    [NSProcessInfo.processInfo.arguments containsObject:@"--mouse-660-ui-smoke"]||
    [NSProcessInfo.processInfo.arguments containsObject:@"--mouse-660-ui-read"]||
    [NSProcessInfo.processInfo.arguments containsObject:@"--mouse-662-notebook-smoke"]||

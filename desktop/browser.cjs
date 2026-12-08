@@ -21,8 +21,10 @@ class BrowserWorkspace{
   const ua=this.session.getUserAgent?.();if(ua)this.session.setUserAgent(require('./network.cjs').browserUserAgent(ua));
   this.connectionDiagnostics=new (require('./connection-diagnostics.cjs').ConnectionDiagnostics)({channel:id=>{const t=[...this.tabs.values(),...this.providers.values()].find(t=>t.view.webContents.id===id);return t?(t.ephemeral?'service-tab':'user-tab'):'session-or-worker'}});
   if(!options.privateMode)this.connectionDiagnostics.attach(this.session);
-  this.session.setPermissionCheckHandler(()=>false);
+  const fullscreenAllowed=wc=>this.mouseHtmlFullscreen?.canEnter(this,[...this.tabs.values(),...this.providers.values()].find(t=>t.view.webContents===wc))===true;
+  this.session.setPermissionCheckHandler((wc,permission)=>permission==='fullscreen'&&fullscreenAllowed(wc));
   this.session.setPermissionRequestHandler(async(wc,permission,callback,details)=>{
+   if(permission==='fullscreen'){callback(fullscreenAllowed(wc));return;}
    const owned=[...this.tabs.values(),...this.providers.values()].some(t=>!t.managedExtension&&t?.view.webContents===wc);
    if(!owned||!['media','geolocation','notifications','clipboard-read'].includes(permission)){callback(false);return}
    try{const origin=new URL(details.requestingUrl||wc.getURL()).origin;
@@ -58,7 +60,7 @@ class BrowserWorkspace{
  }
  state(){return{activeProvider:this.ai?.id||'',sessions:[...this.providers.values()].filter(t=>t.project===this.project&&!t.ephemeral).map(t=>({id:t.id,title:t.title,favicon:t.favicon||'',url:t.view.webContents.getURL()||t.url,loading:t.loading,session:true,provider:t.provider,error:t.error||'',back:t.view.webContents.navigationHistory.canGoBack(),forward:t.view.webContents.navigationHistory.canGoForward(),contextEnabled:!!t.contextOrigin&&t.contextOrigin===new URL(t.view.webContents.getURL()||t.url).origin})),project:this.project,tabs:[...this.tabs.values()].filter(t=>t.project===this.project).map(t=>({id:t.id,contextEnabled:!!t.contextOrigin&&t.contextOrigin===new URL(t.view.webContents.getURL()||t.url).origin,lane:t.lane||'main',...(t.previewOf?{previewOf:t.previewOf}:{}),url:t.view.webContents.getURL()||t.url,title:t.title||t.url,favicon:t.favicon||'',...(this.mouseRoundedPanes?{audible:t.view.webContents.isCurrentlyAudible?.()===true,muted:t.view.webContents.isAudioMuted?.()===true}:{}),loading:t.loading,error:t.error||'',back:t.view.webContents.navigationHistory.canGoBack(),forward:t.view.webContents.navigationHistory.canGoForward()})),provider:this.provider,contextScope:this.contextScope,contextRevision:this.contextRevision||0}}
  make(url,project,ai=false,{background=false,lane,previewOf='',[OPEN_MANAGED_EXTENSION]:managedExtension}={}){
-  const view=new WebContentsView({webPreferences:{session:this.session,additionalArguments:this.privateMode?['--mouse-private-page']:[],backgroundThrottling:!background,sandbox:true,contextIsolation:true,nodeIntegration:false,webSecurity:true,allowRunningInsecureContent:false,webviewTag:false,...(managedExtension?{}:{preload:path.join(__dirname,'page-pointer-preload.cjs')})}}),wc=view.webContents;
+  const view=new WebContentsView({webPreferences:{session:this.session,additionalArguments:this.privateMode?['--mouse-private-page']:[],backgroundThrottling:!background,sandbox:true,contextIsolation:true,nodeIntegration:false,webSecurity:true,allowRunningInsecureContent:false,webviewTag:false,...(this.mouseHtmlFullscreen?{disableHtmlFullscreenWindowResize:true}:{}),...(managedExtension?{}:{preload:path.join(__dirname,'page-pointer-preload.cjs')})}}),wc=view.webContents;
   const t={id:randomUUID(),project,url,title:url,view,loading:true,error:'',visible:false,...(managedExtension?{managedExtension}:{}),...(lane==='side'?{lane:'side'}:{}),...(previewOf?{previewOf}:{})};
   view.setBorderRadius?.(0);view.setBounds({x:0,y:0,width:1000,height:800});view.setVisible(false);this.win.contentView.addChildView(view);
   wc.setWindowOpenHandler(({url:next})=>{if(managedExtension)return{action:'deny'};try{if(t.project===this.project){const url=address(next);if(this.mouseOpenFrom&&require('./mouse-page-interactions.cjs').createPageInteractionTools().sameSite(url,wc.getURL()||t.url)){void wc.loadURL(url).catch(error=>{if(!wc.isDestroyed()){t.error=error.message;this.pageStateChanged(t);}});}else if(this.mouseOpenFrom)this.mouseOpenFrom(t,url);else this.open({url,lane:t.provider?'side':t.lane});}}catch{}return{action:'deny'}});
@@ -80,6 +82,7 @@ class BrowserWorkspace{
   wc.on('preload-error',(_e,_path,error)=>{t.error='Не удалось загрузить коннектор: '+error.message;this.pageStateChanged(t)});
   wc.on('render-process-gone',()=>{t.error='Вкладка остановлена. Нажмите обновить.';this.pageStateChanged(t)});
   if(!ai)this.tabs.set(t.id,t);
+  this.mouseHtmlFullscreen?.track(this,t);
   this.mouseTrackPage?.(wc,t);
   wc.loadURL(url).catch(e=>{t.error=e.message;this.pageStateChanged(t)});return t;
  }
@@ -110,7 +113,7 @@ class BrowserWorkspace{
   for(const [id,t] of this.tabs)if(t.managedExtension===extensionId){this.tabs.delete(id);this.destroy(t)}
   this.emit();
  }
- destroy(t){if(!t)return;this.layoutPages?.delete(t);this.win.contentView.removeChildView(t.clipView||t.view);if(!t.view.webContents.isDestroyed())t.view.webContents.close({waitForBeforeUnload:false})}
+ destroy(t){if(!t)return;this.mouseHtmlFullscreen?.remove(this,t);this.layoutPages?.delete(t);this.win.contentView.removeChildView(t.clipView||t.view);if(!t.view.webContents.isDestroyed())t.view.webContents.close({waitForBeforeUnload:false})}
  async command(action,args={}){
   switch(action){
    case 'project':{const id=String(args.id||'').slice(0,200);if(id!==this.project){this.ai=null;this.provider='';this.contextIds=[]}if(id!==this.project){this.contextScopes.set(this.project,this.contextScope);this.contextScope=this.contextScopes.has(id)?this.contextScopes.get(id):null;this.contextRevision=(this.contextRevision||0)+1;this.agentTools?.stop();this.originalActions?.stop();this.context?.invalidate();this.pointerTarget=null;this.pointerEnabled=false}this.project=id;await this.restore(id);this.layout([]);this.emit();return this.state()}
@@ -171,9 +174,10 @@ class BrowserWorkspace{
   if(this.disposed||this.win.isDestroyed())return;
   if(this.mouseDesktops)this.mouseLayoutCalls=(this.mouseLayoutCalls||0)+1;
   this.panels=Array.isArray(panels)?panels.slice(0,100):[];const contextIds=this.panels.filter(p=>p.id!=='ai'&&this.tabs.get(p.id)?.project===this.project&&this.tabs.get(p.id)?.lane!=='side').map(p=>p.id);if(contextIds.length)this.contextIds=contextIds;
+  const presented=this.mouseHtmlFullscreen?.panels(this,this.panels)||this.panels;
   const desired=new Map();
   const [width,height]=this.win.getContentSize(),seen=new Set();
-  for(const p of this.panels){const t=p.id==='ai'?this.ai:this.tabs.get(p.id)||[...this.providers.values()].find(t=>t.id===p.id);if(!t||seen.has(t.id)||(p.id!=='ai'&&t.project!==this.project)||this.mouseDesktops&&this.mouseDesktops.bank.members[t.id]!==this.mouseDesktops.bank.active)continue;seen.add(t.id);
+  for(const p of presented){const t=p.id==='ai'?this.ai:this.tabs.get(p.id)||[...this.providers.values()].find(t=>t.id===p.id);if(!t||seen.has(t.id)||(p.id!=='ai'&&t.project!==this.project)||this.mouseDesktops&&this.mouseDesktops.bank.members[t.id]!==this.mouseDesktops.bank.active)continue;seen.add(t.id);
    const {x,y,width:w,height:h}=p;if(![x,y,w,h].every(Number.isFinite)||w<1||h<1)continue;
    // Snap shared endpoints for Mouse to avoid one-pixel rims at fractional layouts.
    const bounds=this.mouseRoundedPanes?{x:Math.round(x),y:Math.round(y),width:Math.round(x+w)-Math.round(x),height:Math.round(y+h)-Math.round(y)}:{x:Math.round(x),y:Math.round(y),width:Math.round(w),height:Math.round(h)};
@@ -226,8 +230,9 @@ class BrowserWorkspace{
   this.layoutPages=selected;
   // Native corner chrome is Mouse-only, noninteractive, and never modifies website geometry.
   if(this.mouseCornerMask)this.mouseCornerMask(this.mouseSurfaceHold?[]:[...desired.values()].filter(p=>p.radius===12).map(p=>({...p.clipped,color:p.cornerColor,...(p.cornerGradient?{gradient:p.cornerGradient}:{})})));
+  this.mouseHtmlFullscreen?.enforce();
  }
- dispose(){if(this.disposed)return;this.disposed=true;clearTimeout(this.pageStateTimer);this.pageStateTimer=null;this.mouseCornerMask?.([]);this.mouseCornerMask?.dispose?.();for(const t of [...this.tabs.values(),...this.providers.values()])if(!t.view.webContents.isDestroyed())t.view.webContents.close({waitForBeforeUnload:false});this.tabs.clear();this.providers.clear();this.layoutPages?.clear();this.ai=null}
+ dispose(){if(this.disposed)return;this.disposed=true;this.mouseHtmlFullscreen?.detach(this);clearTimeout(this.pageStateTimer);this.pageStateTimer=null;this.mouseCornerMask?.([]);this.mouseCornerMask?.dispose?.();for(const t of [...this.tabs.values(),...this.providers.values()])if(!t.view.webContents.isDestroyed())t.view.webContents.close({waitForBeforeUnload:false});this.tabs.clear();this.providers.clear();this.layoutPages?.clear();this.ai=null}
 }
 module.exports={BrowserWorkspace,address,readPage};
 

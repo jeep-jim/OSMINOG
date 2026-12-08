@@ -28,11 +28,11 @@ function avatarBytes(value) {
 }
 function avatarHash(value) { const bytes = avatarBytes(value); return bytes ? createHash('sha256').update(bytes).digest('hex') : null; }
 class MouseProfile {
-  constructor({directory, electron, window, canUse = () => true, getIdentity, serverPublicKey = null, flashAvailable = () => false,
+  constructor({directory, electron, window, canUse = () => true, getIdentity, getLocalIdentity = () => null, serverPublicKey = null, flashAvailable = () => false,
     avatarCatalog = null, getAvatarAccess = null, selectAvatarPreset = null}) {
     need(path.isAbsolute(directory), 'Absolute profile directory required');
     this.directory = directory; this.e = electron; this.window = window; this.canUse = canUse; this.getIdentity = getIdentity;
-    this.serverPublicKey = serverPublicKey; this.flashAvailable = flashAvailable;
+    this.serverPublicKey = serverPublicKey; this.flashAvailable = flashAvailable; this.getLocalIdentity = getLocalIdentity;
     Object.assign(this, {avatarCatalog, getAvatarAccess, selectAvatarPreset});
     this.value = {v: 1, name: '', avatar: null, certificate: null, avatarChoiceVersion: 0}; this.epoch = 0; this.picker = false; this.selectingAvatar = false; this.activeAvatarIO = new Set();
     this.queue = Promise.resolve(); this.lastWrite = this.queue; this.ready = this.initialize(); this.ready.catch(() => {});
@@ -76,6 +76,12 @@ class MouseProfile {
           result.mouseId = verified.accountId; result.verified = true;
         }
       } catch { /* A draft or invalid/expired certificate never becomes a public Mouse ID. */ }
+    }
+    // A signed-in local owner remains visible offline. This flag is display
+    // data only; fresh certificate verification above still owns `verified`.
+    const local = this.getLocalIdentity(); this.check(epoch);
+    if (Number.isSafeInteger(local?.accountId) && local.accountId > 0) {
+      result.mouseId = local.accountId; result.localSignedIn = true;
     }
     result.avatarChoicePending = !!this.avatarCatalog && value.avatar === null && value.avatarChoiceVersion !== 1;
     const preset = value.avatar && this.avatarCatalog?.byHash(avatarHash(value.avatar));

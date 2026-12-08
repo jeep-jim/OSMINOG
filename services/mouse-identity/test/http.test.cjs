@@ -72,6 +72,7 @@ test('native-only origin policy, HTTPS proxy trust, route/query and header rejec
   assert.equal((await request(f, 'GET', '/v1/accounts/info')).json.error, 'HTTPS_REQUIRED');
   const proxy = {'X-Forwarded-Proto': 'https', 'X-Real-IP': '192.0.2.25'};
   const info = await request(f, 'GET', '/v1/accounts/info', undefined, proxy);
+  assert.equal(info.json.persistentDeviceSessions, 1);
   assert.equal(info.status, 200); assert.equal(info.headers['strict-transport-security'], 'max-age=31536000');
   assert.equal((await request(f, 'GET', '/v1/accounts/info', undefined, {...proxy, Origin: 'https://evil.example'})).status, 403);
   assert.equal((await request(f, 'GET', '/v1/accounts/info', undefined, {...proxy, Origin: 'null'})).status, 403);

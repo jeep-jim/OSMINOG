@@ -115,6 +115,7 @@ class PasswordManager{
    else throw Error('Войдите в Mouse ID.');
   }
   else if(action==='unlock')result=await this.vault.unlock(args);
+  else if(action==='lock-view'){this.lastRecovery='';this.vault.lock('view-closed');result=await this.vault.status();}
   else if(action==='lock'){this.cancel('user');return this.vault.status();}
   else if(action==='settings')result=await this.vault.setSettings(args);
   else if(action==='system-enabled')result=await this.vault.setSystemEnabled(args);

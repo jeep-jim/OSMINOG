@@ -54,6 +54,15 @@ class MouseOnboarding {
     else if (this.activeAccountId !== null) this.access = {...this.access, allowed: false, reason: 'authentication'};
     this.prepared = true; this.emit(); return this.state();
   }
+  async accountActivated(id) {
+    accountId(id); await this.ready;
+    const access = await this.account.startupAccess(id);
+    if (!access.allowed || access.accountId !== id) throw error('ONBOARDING_AUTH_REQUIRED', 'Не удалось подтвердить локальный профиль Mouse ID.');
+    this.activeAccountId = id; this.access = access;
+    // Authentication in Settings happens after welcome was dismissed. It must
+    // update installation preferences without reopening or closing a window.
+    await this.save({completed: true}); return this.state();
+  }
   async save(patch) {
     const work = this.queue.then(async () => {
       const next = {...this.saved, ...patch};
@@ -82,15 +91,15 @@ class MouseOnboarding {
       // existing account; UI booleans and an earlier success are not authority.
       await this.prepare();
       const current = this.state();
-      const guest = action === 'guest' || action === 'dismiss' && current.blocked;
+      const guest = action === 'guest';
+      if (guest && this.activeAccountId !== null) throw error('ONBOARDING_SIGNOUT_REQUIRED', 'Профиль сохранён. Для выхода используйте «Выйти из аккаунта».');
       if (!guest && current.blocked) throw error('ONBOARDING_AUTH_REQUIRED', 'Профиль защищён. Войдите в Mouse ID или продолжите без аккаунта.');
       if (action === 'continue' && !current.languageChosen) throw error('ONBOARDING_LANGUAGE', 'Сначала выберите язык Mouse.');
-      // Record preferences before any relaunch; neither callback may rewrite
-      // profile bytes. Guest/dismiss on a locked gate is an explicit new-user
-      // action. Ordinary close never selects a different account/guest.
+      // Only the labelled guest action selects a different profile. Closing
+      // a window is never a sign-out intent, including a damaged startup gate.
       await this.save({completed: true, ...(action === 'dismiss' && this.saved.locale === null ? {locale: this.fallbackLocale} : {})});
       if (guest) await this.onGuest({reason: action, preserveExisting: true});
-      else await this.onContinue({reason: action, locale: this.state().locale, access: {...this.access}});
+      await this.onContinue({reason: action, locale: this.state().locale, access: {...this.access}});
       this.closed = true;
       return {...this.state(), busy: false, closed: true, continuedAs: guest ? 'guest' : 'current'};
     } finally { this.busy = false; this.emit(); }

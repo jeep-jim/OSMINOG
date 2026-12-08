@@ -15,6 +15,9 @@ const {verify: verifyDevice} = require('../../desktop/mouse-flash-identity.cjs')
 
 const ACCESS_TTL_MS = 10 * 60 * 1000;
 const REFRESH_TTL_MS = 30 * 24 * 60 * 60 * 1000;
+// A device remains signed in until logout, revocation or account recovery.
+// This finite wire value is exactly representable by every supported client.
+const DEVICE_SESSION_EXPIRES_AT = Number.MAX_SAFE_INTEGER;
 const INVITE_TTL_MS = 5 * 60 * 1000;
 const PRESENCE_TTL_MS = 90 * 1000;
 const MAX_CHALLENGES = 1024;
@@ -91,6 +94,7 @@ class IdentityService {
           access_hash TEXT NOT NULL UNIQUE, refresh_hash TEXT NOT NULL UNIQUE,
           access_expires INTEGER NOT NULL, refresh_expires INTEGER NOT NULL,
           created_at INTEGER NOT NULL, updated_at INTEGER NOT NULL, revoked_at INTEGER, refresh_count INTEGER NOT NULL DEFAULT 0,
+          persistent INTEGER NOT NULL DEFAULT 0 CHECK(persistent IN (0,1)),
           FOREIGN KEY(account_id,device_id) REFERENCES devices(account_id,device_id)
         ) STRICT;
         CREATE INDEX IF NOT EXISTS sessions_account_device ON sessions(account_id,device_id);
@@ -113,6 +117,9 @@ class IdentityService {
       this.transaction(() => {
         if (!this.all('PRAGMA table_info(sessions)').some(column => column.name === 'refresh_count')) {
           this.db.exec('ALTER TABLE sessions ADD COLUMN refresh_count INTEGER NOT NULL DEFAULT 0');
+        }
+        if (!this.all('PRAGMA table_info(sessions)').some(column => column.name === 'persistent')) {
+          this.db.exec('ALTER TABLE sessions ADD COLUMN persistent INTEGER NOT NULL DEFAULT 0 CHECK(persistent IN (0,1))');
         }
         const version = this.get('SELECT value FROM meta WHERE key=?', 'schema_version');
         if (version && version.value !== '1') fail('STORAGE_SCHEMA_UNSUPPORTED', 503);
@@ -158,7 +165,7 @@ class IdentityService {
     let avatarPresets = 0;
     try { this.avatarCatalog.entries(); avatarPresets = 1; } catch { /* Existing account discovery remains available if the bundle is damaged. */ }
     return {v: 1, registryId: this.registryId, issuerKeyId: this.issuerKeyId, serverPublicKey: this.serverPublicKey,
-      connectionRequests: {version: 1, purposes: [...PURPOSES]}, avatarPresets};
+      connectionRequests: {version: 1, purposes: [...PURPOSES]}, avatarPresets, persistentDeviceSessions: 1};
   }
   rate(context, operation, accountId) {
     const ip = context?.ip || 'internal';
@@ -177,7 +184,7 @@ class IdentityService {
     for (const [key, value] of this.invitations) if (value.expiresAt <= now) this.invitations.delete(key);
     if (!this.lastPrune || now - this.lastPrune > 60000) {
       this.run('DELETE FROM used_refresh WHERE expires_at<=?', now);
-      this.run('DELETE FROM sessions WHERE refresh_expires<=?', now);
+      this.run('DELETE FROM sessions WHERE refresh_expires<=? OR revoked_at<=?', now, now - REFRESH_TTL_MS);
       this.rates.prune(now); this.lastPrune = now;
     }
   }
@@ -239,11 +246,11 @@ class IdentityService {
     // A fresh password login supersedes this device's old family. Its hashes
     // are no longer useful for replay detection once the entire family ends.
     this.run('DELETE FROM sessions WHERE account_id=? AND device_id=?', account.id, device.device_id);
-    this.run(`INSERT INTO sessions(id,account_id,device_id,access_hash,refresh_hash,access_expires,refresh_expires,created_at,updated_at)
-      VALUES(?,?,?,?,?,?,?,?,?)`, token(), account.id, device.device_id, digest('access', accessToken), digest('refresh', refreshToken),
-    now + ACCESS_TTL_MS, now + REFRESH_TTL_MS, now, now);
+    this.run(`INSERT INTO sessions(id,account_id,device_id,access_hash,refresh_hash,access_expires,refresh_expires,created_at,updated_at,persistent)
+      VALUES(?,?,?,?,?,?,?,?,?,1)`, token(), account.id, device.device_id, digest('access', accessToken), digest('refresh', refreshToken),
+    now + ACCESS_TTL_MS, DEVICE_SESSION_EXPIRES_AT, now, now);
     return {account: this.publicAccount(account), certificate: this.certificate(account, device), accessToken, refreshToken,
-      accessExpiresAt: now + ACCESS_TTL_MS, refreshExpiresAt: now + REFRESH_TTL_MS, ...(recoveryCode ? {recoveryCode} : {})};
+      accessExpiresAt: now + ACCESS_TTL_MS, refreshExpiresAt: DEVICE_SESSION_EXPIRES_AT, ...(recoveryCode ? {recoveryCode} : {})};
   }
   async register(body, context, {owner = false} = {}) {
     this.available(); record(body, ['challengeId', 'signature', 'password', 'avatar'], owner ? ['ownerBootstrapSecret'] : []);
@@ -363,7 +370,7 @@ class IdentityService {
     const session = this.get('SELECT * FROM sessions WHERE refresh_hash=?', hash);
     if (!session) {
       const used = this.get('SELECT s.* FROM used_refresh u JOIN sessions s ON s.id=u.session_id WHERE u.hash=? AND u.expires_at>?', hash, now);
-      if (used && used.account_id === challenge.accountId && used.device_id === challenge.identity.deviceId) {
+      if (used && !used.persistent && used.account_id === challenge.accountId && used.device_id === challenge.identity.deviceId) {
         this.run('UPDATE sessions SET revoked_at=? WHERE id=?', now, used.id); this.clearAddressing(used.account_id, used.device_id);
       }
       fail('AUTH_FAILED', 401);
@@ -371,17 +378,19 @@ class IdentityService {
     const account = this.account(session.account_id), device = this.device(session.account_id, session.device_id);
     if (!account || !device || session.revoked_at !== null || session.refresh_expires <= now || session.account_id !== challenge.accountId
       || session.device_id !== challenge.identity.deviceId || device.public_key !== challenge.identity.publicKey
-      || device.encryption_key !== challenge.encryptionKey || session.refresh_count >= 8192) fail('AUTH_FAILED', 401);
-    const accessToken = token(), refreshToken = token();
+      || device.encryption_key !== challenge.encryptionKey) fail('AUTH_FAILED', 401);
+    const accessToken = token(), refreshToken = body.refreshToken;
     return this.transaction(() => {
-      // Keep the original family expiry: rotating a dormant credential never
-      // turns a thirty-day sign-in into an indefinitely valid credential.
-      this.run('INSERT INTO used_refresh(hash,session_id,expires_at) VALUES(?,?,?)', hash, session.id, session.refresh_expires);
-      this.run('UPDATE sessions SET access_hash=?,refresh_hash=?,access_expires=?,updated_at=?,refresh_count=refresh_count+1 WHERE id=? AND revoked_at IS NULL',
-        digest('access', accessToken), digest('refresh', refreshToken), now + ACCESS_TTL_MS, now, session.id);
+      // The refresh secret is device-bound by the freshly signed challenge.
+      // Keeping it stable makes a lost response recoverable without accepting
+      // an expired/revoked session, replayed challenge or another device key.
+      // A legacy family migrates only after every existing proof check passes.
+      this.run('UPDATE sessions SET access_hash=?,access_expires=?,refresh_expires=?,persistent=1,updated_at=?,refresh_count=MIN(refresh_count+1,9007199254740991) WHERE id=? AND revoked_at IS NULL',
+        digest('access', accessToken), now + ACCESS_TTL_MS, DEVICE_SESSION_EXPIRES_AT, now, session.id);
+      this.run('DELETE FROM used_refresh WHERE session_id=?', session.id);
       this.run('UPDATE devices SET last_seen_at=? WHERE account_id=? AND device_id=?', now, account.id, device.device_id);
       return {account: this.publicAccount(account), certificate: this.certificate(account, device), accessToken, refreshToken,
-        accessExpiresAt: now + ACCESS_TTL_MS, refreshExpiresAt: session.refresh_expires};
+        accessExpiresAt: now + ACCESS_TTL_MS, refreshExpiresAt: DEVICE_SESSION_EXPIRES_AT};
     });
   }
   me(auth) {
@@ -580,4 +589,4 @@ class IdentityService {
 }
 
 module.exports = {IdentityService, IdentityError, cleanError, privateDirectory, token,
-  ACCESS_TTL_MS, REFRESH_TTL_MS, INVITE_TTL_MS, PRESENCE_TTL_MS};
+  ACCESS_TTL_MS, REFRESH_TTL_MS, DEVICE_SESSION_EXPIRES_AT, INVITE_TTL_MS, PRESENCE_TTL_MS};

@@ -183,7 +183,7 @@ class MouseConfigSync{
    guard();this.pendingRemote=!equal(cloud,observed);this.phase=this.pendingRemote?'pending':'synced';this.lastSyncedAt=syncedAt;this.emit();return this.state();
   })().catch(error=>{if(!current()){if(generation===this.generation&&!this.closed){this.phase='idle';this.error='';this.emit();}return this.state();}this.phase='error';this.error=error.code==='SYNC_FORMAT'?'Рабочее пространство превышает лимит синхронизации или содержит недопустимое поле.':'Синхронизация временно недоступна. Локальные настройки сохранены.';this.emit();return this.state();}).finally(()=>{if(this.controller===controller)this.controller=null;this.work=null;});return this.work;
  }
- start(){if(this.timer)return;this.closed=false;this.generation++;this.timer=setInterval(()=>void this.tick(),30000);this.timer.unref?.();}
+ start(){if(this.timer)return;this.closed=false;this.generation++;this.timer=setInterval(()=>void (async()=>{try{await this.account.restore?.();if(!this.closed)await this.tick();}catch{}})(),30000);this.timer.unref?.();}
  async flush(){return this.tick();}
  async stop(){this.closed=true;this.generation++;this.controller?.abort();clearInterval(this.timer);this.timer=null;this.phase='idle';this.emit();await this.work;}
 }

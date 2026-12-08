@@ -38,8 +38,8 @@ function nativeJSON({origin,pathname,method,body,bearer,signal,allowLoopback=fal
  });
 }
 class MouseAccountClient{
- constructor({directory,origin,serverPublicKey,getIdentity,protect,unprotect,keychain=null,canUse=()=>true,onState=()=>{},onActivate=async()=>{},onPasswordAuthenticated=async()=>{},beforeLogout=async()=>true,onLogout=async()=>{},allowLoopback=false,transport=nativeJSON,now=Date.now}){
-  Object.assign(this,{directory,origin,serverPublicKey,getIdentity,protect,unprotect,keychain,canUse,onState,onActivate,onPasswordAuthenticated,beforeLogout,onLogout,allowLoopback,transport,now});
+ constructor({directory,origin,serverPublicKey,getIdentity,protect,unprotect,keychain=null,canUse=()=>true,onState=()=>{},onActivate=async()=>{},beforeAuthenticate=async()=>{},onPrepareActivation=async()=>{},onPasswordAuthenticated=async()=>{},beforeLogout=async()=>true,onLogout=async()=>{},allowLoopback=false,transport=nativeJSON,now=Date.now}){
+  Object.assign(this,{directory,origin,serverPublicKey,getIdentity,protect,unprotect,keychain,canUse,onState,onActivate,beforeAuthenticate,onPrepareActivation,onPasswordAuthenticated,beforeLogout,onLogout,allowLoopback,transport,now});
   this.filename=path.join(directory,'session.json');this.registrationFile=path.join(directory,'registration.json');this.signoutFile=path.join(directory,'signed-out.json');this.rejectedFile=path.join(directory,'session-rejected.json');this.tokens=null;this.record=null;this.phase='guest';this.touchIdEnabled=false;this.touchIdFailed=false;this.recoveryKey=null;this.recoveryPending=false;this.activationRegistration=false;this.epoch=0;this.logoutSerial=0;this.storageQueue=Promise.resolve();this.loggingOut=null;this.busy=false;this.refreshing=null;this.requests=new Set();this.sync={phase:'idle',lastSyncedAt:null,error:''};this.sessionIssue='';this.restoreError=null;this.initializationError=null;this.startupAttempted=false;this.ready=this.initialize().catch(error=>{this.initializationError=error;throw error;});this.ready.catch(()=>{});
  }
  configured(){try{return !!this.origin&&!!proof.publicKey(this.serverPublicKey);}catch{return false;}}
@@ -52,24 +52,25 @@ class MouseAccountClient{
   if(await fs.lstat(this.signoutFile).then(()=>true,error=>{if(error.code==='ENOENT')return false;throw error;}))return;
   const saved=await readPrivateJSON(this.filename);if(!saved)return;
   if(saved.v!==1||!saved.account||!Number.isSafeInteger(saved.account.id)||saved.account.id<1||!['os','keychain'].includes(saved.storage))throw failure('ACCOUNT_STORAGE','Повреждены локальные данные входа Mouse ID.');
-  // A locked account label still comes from a pinned certificate. Expiry is
-  // allowed only for restoring the refresh credential, never for Flash auth.
+  // Local ownership survives network credential/certificate expiry. It still
+  // comes from this device's pinned, signed account proof; Flash and HTTP keep
+  // their separate fresh-proof/access-token checks.
   const identity=await this.getIdentity();this.verifyOwn(saved,identity,{allowExpired:true});
-  current();this.record=saved;this.phase='locked';this.touchIdEnabled=saved.storage==='keychain';
+  current();this.record=saved;this.phase='authenticated';this.touchIdEnabled=saved.storage==='keychain';
   const rejected=await readPrivateJSON(this.rejectedFile,2048);
   if(rejected){
    if(rejected.v!==1||!Number.isSafeInteger(rejected.accountId)||typeof rejected.digest!=='string'||!/^[a-f0-9]{64}$/.test(rejected.digest)||!Number.isSafeInteger(rejected.at))throw failure('ACCOUNT_STORAGE','Повреждена запись блокировки сессии Mouse ID.');
    current();if(rejected.accountId===saved.account.id&&rejected.digest===sessionDigest(saved)){this.sessionIssue='authentication';return;}
   }
   if(!this.touchIdEnabled&&saved.ciphertext&&this.configured()){
-   try{const raw=await this.unprotect(Buffer.from(saved.ciphertext,'base64')),tokens=this.tokenValue(JSON.parse(raw));current();this.tokens=tokens;this.restoreRecovery(this.tokens);
+   try{const raw=await this.unprotect(Buffer.from(saved.ciphertext,'base64')),tokens=this.tokenValue(JSON.parse(raw),{allowExpired:true});current();this.tokens=tokens;this.restoreRecovery(this.tokens);
     this.sessionIssue='';
     if(this.tokens.accessExpiresAt>this.now()&&saved.certificate.claims.expiresAt>this.now())this.phase='authenticated';
    }catch(error){current();this.tokens=null;this.sessionIssue=error.reason==='expired'?'expired':'storage';}
   }
  }
- tokenValue(v){if(!v||!TOKEN.test(v.accessToken)||!TOKEN.test(v.refreshToken)||![v.accessExpiresAt,v.refreshExpiresAt].every(Number.isSafeInteger))throw failure('ACCOUNT_SESSION','Недействительная сессия Mouse ID.');if(v.refreshExpiresAt<=this.now())throw Object.assign(failure('ACCOUNT_SESSION','Срок сессии Mouse ID истёк. Войдите снова.'),{reason:'expired'});const value={accessToken:v.accessToken,refreshToken:v.refreshToken,accessExpiresAt:v.accessExpiresAt,refreshExpiresAt:v.refreshExpiresAt};if(v.pendingRecoveryCode!==undefined){if(!TOKEN.test(v.pendingRecoveryCode)||typeof v.pendingRegistration!=='boolean')throw failure('ACCOUNT_SESSION','Недействительная запись восстановления Mouse ID.');value.pendingRecoveryCode=v.pendingRecoveryCode;value.pendingRegistration=v.pendingRegistration;}return value;}
- restoreRecovery(value){this.recoveryKey=value.pendingRecoveryCode||null;this.recoveryPending=!!this.recoveryKey;this.activationRegistration=this.recoveryPending&&value.pendingRegistration===true;}
+ tokenValue(v,{allowExpired=false}={}){if(!v||!TOKEN.test(v.accessToken)||!TOKEN.test(v.refreshToken)||![v.accessExpiresAt,v.refreshExpiresAt].every(Number.isSafeInteger))throw failure('ACCOUNT_SESSION','Недействительная сессия Mouse ID.');if(!allowExpired&&v.refreshExpiresAt<=this.now())throw Object.assign(failure('ACCOUNT_SESSION','Срок сетевой сессии Mouse ID истёк.'),{reason:'expired'});const value={accessToken:v.accessToken,refreshToken:v.refreshToken,accessExpiresAt:v.accessExpiresAt,refreshExpiresAt:v.refreshExpiresAt};if(v.pendingRecoveryCode!==undefined){if(!TOKEN.test(v.pendingRecoveryCode)||typeof v.pendingRegistration!=='boolean')throw failure('ACCOUNT_SESSION','Недействительная запись восстановления Mouse ID.');value.pendingRecoveryCode=v.pendingRecoveryCode;value.pendingRegistration=v.pendingRegistration;}return value;}
+ restoreRecovery(value){this.recoveryKey=this.record?.recoveryPending===false?null:value.pendingRecoveryCode||null;this.recoveryPending=!!this.recoveryKey;this.activationRegistration=this.recoveryPending&&value.pendingRegistration===true;}
  verifyCertificate(certificate,expected={},options={}){
   const now=this.now(),expires=certificate?.claims?.expiresAt;
   if(options.allowExpired&&(!Number.isSafeInteger(expires)||certificate.claims.issuedAt>now+60000))throw failure('ACCOUNT_PROOF_INVALID','Некорректный срок подписи Mouse ID.');
@@ -79,7 +80,8 @@ class MouseAccountClient{
  verifyOwn(value,identity,options){const claims=this.verifyCertificate(value.certificate,{deviceId:identity.identity.deviceId,publicKey:identity.identity.publicKey},options);
   if(claims.v!==2||claims.encryptionKey!==identity.encryptionKey||claims.accountId!==value.account.id||claims.name!==value.account.name||claims.avatarHash!==avatarHash(value.account.avatar??null))throw failure('ACCOUNT_PROOF_INVALID','Профиль Mouse ID не совпадает с подписью сервера.');return claims;}
  snapshot(){if(this.phase!=='authenticated'||!this.record||!this.tokens)return null;try{const claims=this.verifyCertificate(this.record.certificate);return{accountId:claims.accountId,name:claims.name,avatar:this.record.account.avatar??null,certificate:clone(this.record.certificate)};}catch{return null;}}
- state(){const current=this.snapshot(),known=this.record?.account;return{available:this.configured(),phase:this.phase,accountId:current?.accountId||known?.id||null,name:current?.name||known?.name||'',avatar:current?.avatar||known?.avatar||null,deviceName:this.deviceName||'',touchIdAvailable:this.touchAvailable(),touchIdReason:this.keychain?.reason||'',touchIdEnabled:this.touchIdEnabled,recoveryPending:this.recoveryPending,...(this.recoveryPending&&this.recoveryKey?{recoveryKey:this.recoveryKey}:{}),connection:networkFailure(this.restoreError)?'offline':'unknown',sessionIssue:this.sessionIssue,sync:{...this.sync},busy:this.busy};}
+ localIdentity(){if(this.phase!=='authenticated'||!this.record)return null;try{const claims=this.verifyCertificate(this.record.certificate,{}, {allowExpired:true});return{accountId:claims.accountId,name:claims.name,avatar:this.record.account.avatar??null,certificate:clone(this.record.certificate)};}catch{return null;}}
+ state(){const current=this.localIdentity(),known=this.record?.account;return{available:this.configured(),phase:this.phase,accountId:current?.accountId||known?.id||null,name:current?.name||known?.name||'',avatar:current?.avatar||known?.avatar||null,deviceName:this.deviceName||'',touchIdAvailable:this.touchAvailable(),touchIdReason:this.keychain?.reason||'',touchIdEnabled:this.touchIdEnabled,recoveryPending:this.recoveryPending,...(this.recoveryPending&&this.recoveryKey?{recoveryKey:this.recoveryKey}:{}),connection:networkFailure(this.restoreError)?'offline':'unknown',networkAuthenticated:!!this.snapshot()&&this.tokens.accessExpiresAt>this.now(),sessionIssue:this.sessionIssue,sync:{...this.sync},busy:this.busy};}
  emit(){this.onState(this.state());}
  setSync(value){this.sync={...value};this.emit();}
  async raw(method,endpoint,body,bearer,{signal}={}){const controller=new AbortController(),cancel=()=>controller.abort();if(signal?.aborted)cancel();else signal?.addEventListener('abort',cancel,{once:true});this.requests.add(controller);try{return await this.transport({origin:this.origin,pathname:'/v1/accounts'+endpoint,method,body,bearer,signal:controller.signal,allowLoopback:this.allowLoopback});}finally{this.requests.delete(controller);signal?.removeEventListener('abort',cancel);}}
@@ -91,10 +93,10 @@ class MouseAccountClient{
   return{identity,challengeId:challenge.challengeId,signature:identity.sign(hash).signature};
  }
  serializeStorage(callback){const pending=this.storageQueue.then(callback);this.storageQueue=pending.catch(()=>{});return pending;}
- async persist({clearSignoutIntent=false,guard=()=>{}}={}){
+ async persist({clearSignoutIntent=false,keychainWrite=false,guard=()=>{}}={}){
   if(!this.record||!this.tokens)throw failure('ACCOUNT_SESSION','Нет сессии Mouse ID.');
   const t=this.tokens,secret=JSON.stringify({accessToken:t.accessToken,refreshToken:t.refreshToken,accessExpiresAt:t.accessExpiresAt,refreshExpiresAt:t.refreshExpiresAt,
-   ...(this.recoveryPending&&this.recoveryKey?{pendingRecoveryCode:this.recoveryKey,pendingRegistration:this.activationRegistration}:{})}),serial=this.logoutSerial,touch=this.touchIdEnabled;let saved={...this.record,v:1,storage:touch?'keychain':'os',recoveryPending:this.recoveryPending};delete saved.ciphertext;
+   ...(this.recoveryPending&&this.recoveryKey?{pendingRecoveryCode:this.recoveryKey,pendingRegistration:this.activationRegistration}:{})}),serial=this.logoutSerial,touch=keychainWrite===true,wasTouch=this.touchIdEnabled;let saved={...this.record,v:1,storage:touch?'keychain':'os',recoveryPending:this.recoveryPending};delete saved.ciphertext;
   return this.serializeStorage(async()=>{
    guard();
    if(serial!==this.logoutSerial)throw failure('ACCOUNT_CANCELLED','Действие отменено.');
@@ -106,7 +108,11 @@ class MouseAccountClient{
    // Only a new password/recovery/registration proof may remove a previous
    // sign-out intent, and only after its replacement protected session is durable.
    if(clearSignoutIntent){await fs.unlink(this.signoutFile).catch(error=>{if(error.code!=='ENOENT')throw error;});await syncDirectory(this.directory);}
-   if(serial!==this.logoutSerial)throw failure('ACCOUNT_CANCELLED','Действие отменено.');this.record=saved;
+   if(serial!==this.logoutSerial)throw failure('ACCOUNT_CANCELLED','Действие отменено.');this.record=saved;this.touchIdEnabled=touch;
+   // Network persistence never invokes the biometric keychain write API.
+   // A legacy secret can migrate only when it is already legitimately present
+   // in memory (an explicit unlock/login); startup never reads that keychain.
+   if(wasTouch&&!touch)await this.keychain?.remove(saved.account.id).catch(()=>{});
   });
  }
  async accept(value,{identity,expectedId,recovery=false,registration=false,preserveRecovery=false,persist=true,clearSignoutIntent=false,serial=this.logoutSerial}={}){
@@ -120,7 +126,7 @@ class MouseAccountClient{
  }
  async rejectSession(error,serial,id,expectedTokens){
   if(serial!==this.logoutSerial||this.record?.account?.id!==id||this.tokens!==expectedTokens)return;
-  const digest=sessionDigest(this.record);this.tokens=null;this.phase='locked';this.sessionIssue='authentication';this.restoreError=error;this.emit();
+  const digest=sessionDigest(this.record);this.tokens=null;this.sessionIssue='authentication';this.restoreError=error;this.emit();
   // A definitive server rejection must not be forgotten by a cold/offline
   // restart. Keep the encrypted session and all profile data for recovery;
   // bind this fence to precisely that record so a newer login is unaffected.
@@ -142,13 +148,13 @@ class MouseAccountClient{
   try{const value=await this.raw(method,endpoint,body,tokens.accessToken,{signal});current();return value;}
   catch(error){if(error.status===401)await this.rejectSession(error,serial,id,tokens);throw error;}
  }
- async restore(){await this.ready;if(this.tokens){try{await this.refresh();}catch{} }return this.state();}
+ async restore(){await this.ready;if(this.tokens&&(this.tokens.accessExpiresAt<=this.now()+30000||!this.snapshot())){try{await this.refresh();}catch{} }return this.state();}
  async startupAccess(activeId,{retry=false}={}){
   if(activeId!==null)accountId(activeId);
   const serial=this.logoutSerial,epoch=this.epoch;
   const decision=(allowed,reason,retryable=false)=>({allowed,accountId:activeId,reason,retryable,offline:networkFailure(this.restoreError)});
-  // This is a native decision, not an authorization granted by renderer state.
-  // It never changes the selected profile, deletes data, or invents a guest.
+  // Local ownership is independent of an online session. This path never
+  // contacts the service or opens a biometric/password prompt at startup.
   if(activeId===null)return decision(true,'guest');
   if(retry&&(this.initializationError||this.sessionIssue==='storage')){
    this.initializationError=null;this.sessionIssue='';this.restoreError=null;this.startupAttempted=false;
@@ -157,21 +163,7 @@ class MouseAccountClient{
   try{await this.ready;}catch{return this.initializationError?.code==='ACCOUNT_PROOF_INVALID'?decision(false,'authentication'):decision(false,'storage',true);}
   if(serial!==this.logoutSerial||epoch!==this.epoch)return decision(false,'authentication');
   if(this.record?.account?.id!==activeId)return decision(false,this.record?'mismatch':'authentication');
-  if(this.sessionIssue==='authentication')return decision(false,'authentication');
-  const verified=()=>this.record?.account?.id===activeId&&this.tokens?.accessExpiresAt>this.now()&&this.tokens?.refreshExpiresAt>this.now()&&!!this.snapshot();
-  if(!verified()&&(!this.startupAttempted||retry)){
-   this.startupAttempted=true;
-   try{if(this.touchIdEnabled&&!this.tokens)await this.unlockStoredSession();else if(this.tokens)await this.refresh();}
-   catch(error){this.restoreError=error;}
-  }
-  if(serial!==this.logoutSerial||epoch!==this.epoch)return decision(false,'authentication');
-  if(this.recoveryPending)return decision(false,'recovery');
-  if(verified())return decision(true,'verified');
-  if(networkFailure(this.restoreError))return decision(false,'network',true);
-  if(this.sessionIssue==='storage')return decision(false,'storage',true);
-  if(this.sessionIssue==='expired'||this.tokens?.refreshExpiresAt<=this.now())return decision(false,'expired');
-  if(this.touchIdEnabled&&this.sessionIssue!=='authentication')return decision(false,'storage',true);
-  return decision(false,'authentication');
+  return this.localIdentity()?.accountId===activeId?decision(true,'verified'):decision(false,'authentication');
  }
  async unlockStoredSession(){
   await this.ready;if(!this.canUse())throw failure('ACCOUNT_PRIVATE','Mouse ID недоступен в этом режиме.');
@@ -179,8 +171,9 @@ class MouseAccountClient{
   const serial=this.logoutSerial,epoch=this.epoch,id=this.record.account.id,secret=await this.keychain.get(id);
   if(serial!==this.logoutSerial||epoch!==this.epoch||this.record?.account?.id!==id)throw failure('ACCOUNT_CANCELLED','Действие отменено.');
   if(!secret)throw failure('ACCOUNT_SESSION','Войдите с паролем и включите Touch ID заново.');
-  this.tokens=this.tokenValue(JSON.parse(secret));this.restoreRecovery(this.tokens);
-  this.phase=this.tokens.accessExpiresAt>this.now()&&this.record.certificate.claims.expiresAt>this.now()?'authenticated':'locked';
+  this.tokens=this.tokenValue(JSON.parse(secret),{allowExpired:true});this.restoreRecovery(this.tokens);
+  this.phase='authenticated';
+  await this.persist();
   await this.refresh();if(serial!==this.logoutSerial||epoch!==this.epoch||this.record?.account?.id!==id)throw failure('ACCOUNT_CANCELLED','Действие отменено.');
   return this.state();
  }
@@ -220,7 +213,7 @@ class MouseAccountClient{
    if(action==='revoke-device'){if(typeof payload.deviceId!=='string'||!/^([a-f0-9]{32})$/.test(payload.deviceId))throw Error('Некорректное устройство');const value=await this.request('DELETE','/devices/'+payload.deviceId);const own=await this.getIdentity();if(payload.deviceId===own.identity.deviceId)return this.logout();return value;}
    if(action==='set-touch-id'){
     if(typeof payload.enabled!=='boolean')throw Error('Некорректная настройка Touch ID');if(!this.tokens||!this.record)throw failure('AUTH_REQUIRED',messages.AUTH_REQUIRED);
-    if(payload.enabled){if(!this.touchAvailable())throw failure('MOUSE_TOUCH_ID_UNAVAILABLE','Touch ID недоступен на этом устройстве или в этой сборке.');this.touchIdEnabled=true;try{await this.persist();}catch(error){if(serial===this.logoutSerial)this.touchIdEnabled=false;this.touchIdFailed=true;throw error;}}
+    if(payload.enabled){if(!this.touchAvailable())throw failure('MOUSE_TOUCH_ID_UNAVAILABLE','Touch ID недоступен на этом устройстве или в этой сборке.');this.touchIdEnabled=true;try{await this.persist({keychainWrite:true});}catch(error){if(serial===this.logoutSerial)this.touchIdEnabled=false;this.touchIdFailed=true;throw error;}}
     else{const id=this.record.account.id;this.touchIdEnabled=false;await this.persist();await this.serializeStorage(()=>this.keychain?.remove(id));}this.emit();return this.state();
    }
    if(action==='ack-recovery'){if(!this.recoveryPending||!this.recoveryKey)throw failure('ACCOUNT_RECOVERY','Код уже подтверждён.');const registration=this.activationRegistration;this.recoveryKey=null;this.recoveryPending=false;this.activationRegistration=false;delete this.tokens.pendingRecoveryCode;delete this.tokens.pendingRegistration;await this.persist();await this.serializeStorage(()=>fs.unlink(this.registrationFile).catch(e=>{if(e.code!=='ENOENT')throw e;}));if(serial!==this.logoutSerial)throw failure('ACCOUNT_CANCELLED','Действие отменено.');await this.onActivate(this.record.account.id,{registration});this.emit();return this.state();}
@@ -230,6 +223,7 @@ class MouseAccountClient{
    if(!['register','login','unlock','recover'].includes(action))throw failure('ACCOUNT_ACTION','Неизвестное действие Mouse ID.');
    const password=String(payload.password||'').normalize('NFC');if([...password].length<15||[...password].length>128)throw failure('INVALID_PASSWORD',messages.INVALID_PASSWORD);
    const registration=action==='register',recovery=action==='recover',id=registration?null:accountId(action==='unlock'?this.record?.account?.id:Number(payload.accountId));
+   await this.beforeAuthenticate(id,{registration,recovery});
    let registrationId,profile;
    if(registration){
     const pending=await readPrivateJSON(this.registrationFile,4096);registrationId=TOKEN.test(pending?.registrationId)?pending.registrationId:randomBytes(32).toString('base64url');
@@ -244,8 +238,9 @@ class MouseAccountClient{
    // A registration that completed while its panel closed remains pending
    // acknowledgement; its new ID/recovery key are not silently abandoned.
    await this.accept(value,{identity:signed.identity,expectedId:id,recovery:registration||recovery,registration,clearSignoutIntent:true,serial});
+   await this.onPrepareActivation(this.record.account.id,{registration,recovery});
    // No account password is persisted. The local vault consumes it while this
-   // verified login is still in memory, before profile activation can relaunch.
+   // verified login is still in memory, after its live directory is bound.
    await this.onPasswordAuthenticated({accountId:this.record.account.id,password,registration,recovery});
    if(serial!==this.logoutSerial||!this.canUse()||epoch!==this.epoch&&!registration&&!recovery)throw failure('ACCOUNT_CANCELLED','Действие отменено.');
    if(!this.recoveryPending)await this.onActivate(this.record.account.id,{registration:false});

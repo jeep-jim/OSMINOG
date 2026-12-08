@@ -12,12 +12,13 @@ function current(account, accountId, guard) {
   }
 }
 
-async function initializeAccountVault({account, accountId, password, directory, safeStorage, isAllowed = () => true, report = () => {}}) {
+async function initializeAccountVault({account, accountId, password, directory, safeStorage, vault: liveVault, isAllowed = () => true, report = () => {}}) {
   const guard = () => { if (!isAllowed()) throw Object.assign(Error('Действие отменено.'), {code: 'MOUSE_PASSWORD_CANCELLED'}); };
   current(account, accountId, guard);
-  const vault = new PasswordVault({file: path.join(directory, 'mouse-credentials.enc'), namespace: directory, accountId, safeStorage,
+  const vault = liveVault || new PasswordVault({file: path.join(directory, 'mouse-credentials.enc'), namespace: directory, accountId, safeStorage,
     isAllowed: () => isAllowed() && account.snapshot()?.accountId === accountId});
   try {
+    if (liveVault) vault.adoptAccountId(accountId);
     await vault.init(); current(account, accountId, guard);
     await vault.configureAccount({accountId, password}); current(account, accountId, guard);
     return {configured: true, accountBound: true};
@@ -28,7 +29,11 @@ async function initializeAccountVault({account, accountId, password, directory, 
     const reason = error?.code === 'MOUSE_PASSWORD_AUTH' ? 'previous-password' : 'unavailable';
     report('MOUSE_PASSWORD_ACCOUNT_SETUP_DEFERRED ' + reason);
     return {configured: false, accountBound: false, reason};
-  } finally { vault.dispose(); await vault.flush(); }
+  } finally {
+    // Signing in enables saving; it does not reveal the password manager.
+    if (liveVault) vault.lock('account-ready'); else vault.dispose();
+    await vault.flush();
+  }
 }
 
 async function bindAccountVault({vault, account, accountId, password, auth, guard = () => {}}) {

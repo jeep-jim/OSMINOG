@@ -9,6 +9,7 @@ class PaneFocus {
   win.webContents?.on('did-start-navigation',(_event,_url,_inPlace,main)=>{if(main)this.leave();});
   const app=process.versions.electron?require('electron').app:null;
   const created=(_event,wc)=>wc.on('before-input-event',(event,input)=>{
+   if(win.mouseHtmlFullscreen?.active)return;
    if(this.active&&input.type==='keyDown'&&input.key==='Escape'&&wc.getLastWebPreferences().additionalArguments?.includes('--mouse-private-page')&&wc.getOwnerBrowserWindow()===win){event.preventDefault();this.leave();}
   });
   app?.on('web-contents-created',created);win.on('closed',()=>{this.returnState=null;this.windowReturnState=null;this.exitRequested=false;app?.removeListener('web-contents-created',created);});

@@ -54,6 +54,49 @@ async function create(client, extra = {}) {
   return client.operation('register', {name: 'Антон', password: PASSWORD, ...extra}, {avatar: null});
 }
 
+test('real signup and same-account reauthentication execute main activation without replacing four live views or their directory', async t => {
+  const f = await environment(t), {MouseProfileContext} = require('./mouse-profile-context.cjs'), {Store} = require('./storage.cjs');
+  const base = path.join(f.directory, 'live-profile'), profileContext = new MouseProfileContext(base), store = new Store(base);
+  await store.set(require('./mouse-config-sync.cjs').importWorkspace({}, state()));
+  const workspace = require('./mouse-config-sync.cjs').exportWorkspace(await store.get(null));
+  const views = Array.from({length: 4}, (_, i) => ({webContentsId: 100 + i, timeOrigin: 1000 + i, draft: 'unsent chat ' + i, destroyed: false}));
+  const before = structuredClone(views), directory = profileContext.directory; let relaunches = 0, exits = 0;
+  const main = await fs.readFile(path.join(__dirname, 'mouse-main.cjs'), 'utf8');
+  const start = main.indexOf('   onActivate:async'), end = main.indexOf('   onLogout:', start); assert.ok(start > 0 && end > start);
+  const context = {require, isMac: true, isWindows: false, profileContext, store, entry: 'owned-shell', accountTransitionId: null,
+    win: {webContents: {getURL: () => 'owned-shell', executeJavaScript: async () => {}}, hide() {}},
+    browser: {save: async () => {}}, libraryService: {flush: async () => {}}, flashService: {pause: async () => {}}, connectionInbox: {clear() {}},
+    profileService: {acceptPresentation: async current => assert.equal(current.accountId, profileContext.active)},
+    onboardingService: {save: async () => {}, prepare: async () => {}, accountActivated: async () => {}},
+    app: {exit() { exits++; }}, relaunchAccount() { relaunches++; }, writeAccountPresentation: async () => {},
+    exitController: {request: async ({beforeQuit}) => { exits++; views.forEach(view => { view.destroyed = true; }); await beforeQuit(); }, isClosing: () => exits > 0}};
+  const activation = require('node:vm').runInNewContext('({' + main.slice(start, end) + '}).onActivate', context);
+  const first = f.client('four-live-chats', {beforeAuthenticate: id => profileContext.assertActivation(id),
+    onPrepareActivation: id => profileContext.activate(id), onActivate: activation,
+    onPasswordAuthenticated: async ({accountId}) => { assert.equal(profileContext.active, accountId); assert.equal(profileContext.directoryFor(accountId), directory); }});
+  context.accountClient = first;
+  context.accountSync = new MouseConfigSync({store, account: first, canSync: () => profileContext.active === first.snapshot()?.accountId}); t.after(() => context.accountSync.stop());
+  await create(first); assert.equal(profileContext.active, 2); await first.operation('ack-recovery');
+  await first.operation('login', {accountId: 2, password: PASSWORD});
+  assert.equal(relaunches, 0); assert.equal(exits, 0); assert.deepEqual(views, before); assert.equal(profileContext.directory, directory);
+  assert.deepEqual(require('./mouse-config-sync.cjs').exportWorkspace(await store.get(null)), workspace);
+  assert.equal(new MouseProfileContext(base).directory, directory); assert.equal(new MouseProfileContext(base).active, 2);
+  const saved = await fs.readFile(first.filename); let requests = 0; first.transport = async () => { requests++; throw Error('must never be called'); };
+  await assert.rejects(first.operation('login', {accountId: 3, password: PASSWORD}), code('ACCOUNT_PROFILE_OWNED'));
+  await assert.rejects(create(first), code('ACCOUNT_PROFILE_OWNED'));
+  assert.equal(requests, 0); assert.deepEqual(await fs.readFile(first.filename), saved); assert.deepEqual(views, before);
+});
+
+test('losing a refresh response preserves local identity and the same device can recover with its stored secret', async t => {
+  const f = await environment(t), client = f.client('lost-refresh'); await create(client); await client.operation('ack-recovery');
+  const saved = await fs.readFile(client.filename), refresh = client.tokens.refreshToken; f.clock.value += 25 * 60 * 60 * 1000; let lost = false;
+  client.transport = async options => { const response = await nativeJSON(options); if (!lost && options.pathname.endsWith('/refresh')) { lost = true; throw Object.assign(Error('fixture lost response after commit'), {code: 'ACCOUNT_NETWORK'}); } return response; };
+  await client.restore(); assert.equal(client.state().phase, 'authenticated'); assert.equal(client.localIdentity().accountId, 2); assert.equal(client.snapshot(), null);
+  assert.deepEqual(await fs.readFile(client.filename), saved); assert.equal(client.tokens.refreshToken, refresh);
+  await client.restore(); assert.equal(client.tokens.refreshToken, refresh); assert.equal((await client.request('GET', '/me')).account.id, 2);
+  await assert.rejects(fs.stat(client.rejectedFile), {code: 'ENOENT'});
+});
+
 test('verified password hook runs before profile activation and never receives an unverified login', async t => {
   const f = await environment(t), events = [];
   const first = f.client('vault-hook', {
@@ -337,11 +380,11 @@ test('native registration retry after a lost response reuses the durable pending
   await resumed.operation('ack-recovery'); await assert.rejects(fs.stat(resumed.registrationFile), error => error.code === 'ENOENT');
 });
 
-test('a valid thirty-day refresh survives expired access and a twenty-four-hour certificate on cold start', async t => {
+test('local identity survives expired access and certificate while network proof refreshes separately', async t => {
   const f = await environment(t), first = f.client('expiry'); await create(first); await first.operation('ack-recovery');
   first.dispose(); f.clock.value += 25 * 60 * 60 * 1000;
   const reopened = f.client('expiry'); await reopened.ready;
-  assert.equal(reopened.state().phase, 'locked'); assert.ok(reopened.tokens?.refreshToken);
+  assert.equal(reopened.state().phase, 'authenticated'); assert.equal(reopened.snapshot(), null); assert.equal(reopened.localIdentity().accountId, 2); assert.ok(reopened.tokens?.refreshToken);
   await reopened.restore(); assert.equal(reopened.state().phase, 'authenticated');
   assert.ok(reopened.snapshot().certificate.claims.expiresAt > f.clock.value);
 });
@@ -358,18 +401,20 @@ test('startup preserves an authenticated encrypted session without needing an on
   assert.equal((await reopened.startupAccess(3)).reason, 'mismatch');
 });
 
-test('expired online proof and offline refresh keep the exact stored session and account identity behind a locked startup gate', async t => {
+test('expired online proof and offline refresh keep local identity open without network or password prompts at startup', async t => {
   const f = await environment(t), first = f.client('startup-offline');
   await create(first); await first.operation('ack-recovery');
   const bytes = await fs.readFile(first.filename); first.dispose(); f.clock.value += 25 * 60 * 60 * 1000;
-  const reopened = f.client('startup-offline', {transport: async () => { throw Object.assign(Error('owned offline fixture'), {code: 'ACCOUNT_NETWORK'}); }});
-  assert.deepEqual(await reopened.startupAccess(2), {allowed: false, accountId: 2, reason: 'network', retryable: true, offline: true});
-  assert.equal(reopened.state().phase, 'locked'); assert.equal(reopened.state().accountId, 2);
+  let requests = 0; const reopened = f.client('startup-offline', {transport: async () => { requests++; throw Object.assign(Error('owned offline fixture'), {code: 'ACCOUNT_NETWORK'}); }});
+  assert.deepEqual(await reopened.startupAccess(2), {allowed: true, accountId: 2, reason: 'verified', retryable: false, offline: false});
+  assert.equal(requests, 0); assert.equal(reopened.snapshot(), null); await reopened.restore();
+  assert.deepEqual(await reopened.startupAccess(2), {allowed: true, accountId: 2, reason: 'verified', retryable: false, offline: true});
+  assert.equal(reopened.state().phase, 'authenticated'); assert.equal(reopened.state().accountId, 2);
   assert.equal(reopened.state().connection, 'offline'); assert.ok(reopened.tokens.refreshToken);
   assert.deepEqual(await fs.readFile(reopened.filename), bytes);
   await assert.rejects(fs.stat(reopened.signoutFile), {code: 'ENOENT'});
   await assert.rejects(fs.stat(reopened.rejectedFile), {code: 'ENOENT'});
-  reopened.transport = nativeJSON;
+  reopened.transport = nativeJSON; await reopened.restore();
   assert.equal((await reopened.startupAccess(2, {retry: true})).allowed, true);
   assert.equal(reopened.state().connection, 'unknown');
 });
@@ -379,7 +424,7 @@ test('a temporary OS credential refusal is recoverable in place without replacin
   await create(first); await first.operation('ack-recovery');
   const bytes = await fs.readFile(first.filename); first.dispose(); let denied = true;
   const reopened = f.client('startup-storage', {unprotect: async value => { if (denied) throw Error('owned OS storage denial'); return f.unprotect(value); }});
-  assert.deepEqual(await reopened.startupAccess(2), {allowed: false, accountId: 2, reason: 'storage', retryable: true, offline: false});
+  assert.deepEqual(await reopened.startupAccess(2), {allowed: true, accountId: 2, reason: 'verified', retryable: false, offline: false});
   assert.equal(reopened.record.account.id, 2); assert.equal(reopened.tokens, null);
   assert.deepEqual(await fs.readFile(reopened.filename), bytes);
   denied = false;
@@ -388,26 +433,49 @@ test('a temporary OS credential refusal is recoverable in place without replacin
   await assert.rejects(fs.stat(reopened.signoutFile), {code: 'ENOENT'});
 });
 
-test('an expired refresh cannot unlock a protected profile or erase its recoverable account label', async t => {
+test('a legacy expired refresh cannot authenticate online but leaves the signed local owner open', async t => {
   const f = await environment(t), first = f.client('startup-expired');
   await create(first); await first.operation('ack-recovery');
+  // Reproduce the retained pre65 wire record. New registrations deliberately
+  // receive a persistent device family and cannot stand in for an old expiry.
+  first.tokens.refreshExpiresAt = f.clock.value + 30 * 24 * 60 * 60 * 1000;
+  f.service.run('UPDATE sessions SET persistent=0,refresh_expires=? WHERE account_id=2', first.tokens.refreshExpiresAt);
+  await first.persist();
   const bytes = await fs.readFile(first.filename); first.dispose(); f.clock.value += 31 * 24 * 60 * 60 * 1000;
   const reopened = f.client('startup-expired');
-  assert.deepEqual(await reopened.startupAccess(2), {allowed: false, accountId: 2, reason: 'expired', retryable: false, offline: false});
-  assert.equal(reopened.state().accountId, 2); assert.equal(reopened.tokens, null);
+  assert.deepEqual(await reopened.startupAccess(2), {allowed: true, accountId: 2, reason: 'verified', retryable: false, offline: false});
+  assert.equal(reopened.state().accountId, 2); assert.equal(reopened.snapshot(), null);
+  await reopened.restore(); assert.equal(reopened.tokens, null); assert.equal(reopened.state().phase, 'authenticated');
+  assert.equal((await reopened.startupAccess(2)).allowed, true); assert.equal(reopened.state().sessionIssue, 'authentication');
+  await assert.rejects(reopened.request('GET', '/me'), code('AUTH_REQUIRED'));
   assert.deepEqual(await fs.readFile(reopened.filename), bytes);
 });
 
-test('a server-rejected session stays locked across an offline restart until a new real login', async t => {
+test('the desktop client can refresh a new persistent device family after thirty-one days', async t => {
+  const f = await environment(t), first = f.client('persistent-compatible');
+  await create(first); await first.operation('ack-recovery');
+  const refresh = first.tokens.refreshToken;
+  assert.equal(first.tokens.refreshExpiresAt, Number.MAX_SAFE_INTEGER);
+  first.dispose(); f.clock.value += 31 * 24 * 60 * 60 * 1000;
+  const reopened = f.client('persistent-compatible');
+  assert.equal((await reopened.startupAccess(2)).allowed, true);
+  await reopened.request('GET', '/me');
+  assert.equal(reopened.tokens.refreshToken, refresh);
+  assert.equal(reopened.tokens.refreshExpiresAt, Number.MAX_SAFE_INTEGER);
+  assert.ok(reopened.tokens.accessExpiresAt > f.clock.value);
+  assert.equal(reopened.state().accountId, 2);
+});
+
+test('a server-rejected network session keeps local identity across offline restart until explicit logout', async t => {
   const f = await environment(t), first = f.client('startup-rejected');
   await create(first); await first.operation('ack-recovery'); const bytes = await fs.readFile(first.filename);
   first.transport = async () => { throw Object.assign(Error('owned revoked-session response'), {status: 401, code: 'AUTH_REQUIRED'}); };
   await assert.rejects(first.request('GET', '/me'), code('AUTH_REQUIRED'));
-  assert.equal(first.state().phase, 'locked'); assert.deepEqual(await fs.readFile(first.filename), bytes);
+  assert.equal(first.state().phase, 'authenticated'); assert.deepEqual(await fs.readFile(first.filename), bytes);
   const fence = JSON.parse(await fs.readFile(first.rejectedFile)); assert.equal(fence.accountId, 2); assert.match(fence.digest, /^[a-f0-9]{64}$/);
   first.dispose(); let requests = 0;
   const reopened = f.client('startup-rejected', {transport: async () => { requests++; throw Object.assign(Error('owned offline fixture'), {code: 'ACCOUNT_NETWORK'}); }});
-  assert.deepEqual(await reopened.startupAccess(2, {retry: true}), {allowed: false, accountId: 2, reason: 'authentication', retryable: false, offline: false});
+  assert.deepEqual(await reopened.startupAccess(2, {retry: true}), {allowed: true, accountId: 2, reason: 'verified', retryable: false, offline: false});
   assert.equal(requests, 0); assert.equal(reopened.tokens, null);
   reopened.transport = nativeJSON;
   await reopened.operation('login', {accountId: 2, password: PASSWORD});
@@ -660,10 +728,26 @@ test('native-only cold Touch ID unlock validates and refreshes without triggerin
   const first = f.client('cold-touch', {keychain}); await create(first); await first.operation('ack-recovery');
   await first.operation('set-touch-id', {enabled: true}); first.dispose();
   const reopened = f.client('cold-touch', {keychain, onActivate: async () => { activated++; }}); await reopened.ready;
-  assert.equal(reopened.state().phase, 'locked'); assert.equal(reopened.tokens, null); assert.equal(reads, 0);
+  assert.equal(reopened.state().phase, 'authenticated'); assert.equal(reopened.tokens, null); assert.equal(reads, 0);
+  assert.equal((await reopened.startupAccess(2)).allowed, true); await reopened.restore(); assert.equal(reads, 0, 'startup and background restore never ask for biometrics');
   await reopened.unlockStoredSession(); assert.equal(reads, 1); assert.equal(activated, 0); assert.equal(reopened.snapshot().accountId, 2);
   assert.equal(reopened.state().touchIdReason, '');
   await assert.rejects(reopened.operation('unlockStoredSession'), code('ACCOUNT_ACTION'));
+});
+test('legacy biometric credentials migrate only after explicit unlock and background refresh never writes the biometric keychain', async t => {
+  const f = await environment(t), entries = new Map(); let reads = 0, writes = 0;
+  const keychain = {available: () => true, put: async (id, secret) => { writes++; entries.set(id, secret); },
+    get: async id => { reads++; return entries.get(id); }, remove: async id => entries.delete(id)};
+  const first = f.client('legacy-touch-migration', {keychain}); await create(first); await first.operation('ack-recovery');
+  // Retained explicit opt-in makes an actual old-format protected session.
+  await first.operation('set-touch-id', {enabled: true}); assert.equal(writes, 1); first.dispose();
+  const reopened = f.client('legacy-touch-migration', {keychain}); await reopened.ready;
+  assert.equal((await reopened.startupAccess(2)).allowed, true); await reopened.restore(); assert.equal(reads, 0); assert.equal(writes, 1);
+  await reopened.operation('unlock', {touchId: true}); assert.equal(reads, 1); assert.equal(writes, 1); assert.equal(reopened.state().touchIdEnabled, false);
+  const saved = JSON.parse(await fs.readFile(reopened.filename)); assert.equal(saved.storage, 'os'); assert.ok(saved.ciphertext); assert.equal(entries.size, 0);
+  f.clock.value += 25 * 60 * 60 * 1000; await reopened.restore(); assert.equal(writes, 1); assert.equal(reads, 1); reopened.dispose();
+  const durable = f.client('legacy-touch-migration', {keychain}); await durable.ready; assert.equal(durable.state().phase, 'authenticated');
+  assert.ok(durable.tokens); await durable.restore(); assert.equal(reads, 1); assert.equal(writes, 1); assert.equal((await durable.request('GET', '/me')).account.id, 2);
 });
 
 test('expected account pin rejects a request before network and stopping sync does not cancel another account request', async t => {

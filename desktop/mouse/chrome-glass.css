@@ -17,10 +17,10 @@
  background:color-mix(in srgb,var(--panel) 24%,transparent)!important;
 }
 :root[data-platform=darwin][data-glass-top=true][data-theme] .toolbar #tabstrip .tab-item.active{
- background:color-mix(in srgb,var(--panel) 32%,transparent)!important;
+ background:linear-gradient(180deg in srgb,color-mix(in srgb,var(--panel) 16%,transparent) 50%,transparent calc(100% - 1px))!important;
 }
 :root[data-platform=darwin][data-glass-top=true][data-theme] .toolbar #tabstrip .tab-item.active:hover{
- background:color-mix(in srgb,var(--panel) 40%,transparent)!important;
+ background:linear-gradient(180deg in srgb,color-mix(in srgb,var(--panel) 24%,transparent) 50%,transparent calc(100% - 1px))!important;
 }
 :root[data-platform=darwin][data-glass-top=true] .toolbar .tab-item.active .tab-title{font-weight:600}
 :root[data-platform=darwin][data-glass-top=true] .toolbar .mouse-tab-flow{fill:transparent!important}

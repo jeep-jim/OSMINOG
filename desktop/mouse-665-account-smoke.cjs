@@ -1,0 +1,130 @@
+'use strict';
+
+// Runs only inside the installed Mac65 owner fixture. The external runner owns
+// the HTTP/SQLite service and observes each real process, including app.relaunch.
+const assert=require('node:assert/strict'),fs=require('node:fs'),fsp=require('node:fs/promises'),path=require('node:path');
+const {createHash,randomBytes}=require('node:crypto');
+const {writePrivateJSON,readPrivateJSON}=require('./mouse-profile-context.cjs');
+const sha=value=>createHash('sha256').update(value).digest('hex');
+const COOKIE='mouse665_session',MARKER='mouse665-owned-marker.json';
+const NAMES={write:'account665-write.json',read:'account665-read.json',logout:'account665-logout-request.json',guest:'account665-guest-read.json'};
+const sleep=ms=>new Promise(resolve=>setTimeout(resolve,ms));
+async function until(check,label,ms=12000){const end=Date.now()+ms;do{const value=await check();if(value)return value;await sleep(40);}while(Date.now()<end);throw Error('Mouse65 account fixture timeout: '+label);}
+function accountState(account){const value=account.state();return{phase:value.phase,accountId:value.accountId,name:value.name,recoveryPending:value.recoveryPending,networkAuthenticated:value.networkAuthenticated,sessionIssue:value.sessionIssue,connection:value.connection,busy:value.busy};}
+function binding(config){return{source:config.source,execution:config.execution,package:config.package,installed:config.installed};}
+function pageSnapshot(){return{fixture:globalThis.mouse665ChatFixture===true,url:location.href,timeOrigin:performance.timeOrigin,draft:document.querySelector('#mouse665-draft')?.value??null,local:localStorage.getItem('mouse665_chat_'+new URL(location.href).searchParams.get('i')),navigation:performance.getEntriesByType('navigation').map(value=>({type:value.type,startTime:value.startTime})),input:globalThis.__mouse665DraftInput||[]};}
+function rooms(snapshot){return{active:snapshot.active,items:snapshot.items.map(({id,name,layout})=>({id,name,layout})),members:snapshot.members};}
+function sameLive(before,after){
+ assert.equal(after.pid,before.pid);assert.equal(after.directory,before.directory);assert.equal(after.sessionStoragePath,before.sessionStoragePath);
+ assert.deepEqual(after.pages,before.pages,'The same four native WebContents retain their time origin, draft, local state and navigation');
+ assert.deepEqual(after.rooms,before.rooms,'Authentication does not replace live rooms or their layout');assert.deepEqual(after.cookies,before.cookies);
+}
+function syncJSON(filename,value){
+ const temporary=filename+'.'+randomBytes(8).toString('hex')+'.tmp',fd=fs.openSync(temporary,'wx',0o600);
+ try{fs.writeFileSync(fd,JSON.stringify(value));fs.fsyncSync(fd);}finally{fs.closeSync(fd);}
+ fs.renameSync(temporary,filename);const directory=fs.openSync(path.dirname(filename),'r');try{fs.fsyncSync(directory);}finally{fs.closeSync(directory);}
+}
+function trackedFiles(directory,sessionStoragePath){
+ const candidates=[path.join(directory,'workspace.json'),path.join(directory,MARKER),...['Cookies','Network/Cookies'].map(file=>path.join(sessionStoragePath,...file.split('/')))];
+ return candidates.filter(file=>fs.existsSync(file)).map(file=>{const relative=path.relative(directory,file);assert.ok(relative&&!relative.startsWith('..')&&!path.isAbsolute(relative));const stat=fs.lstatSync(file);assert.ok(stat.isFile()&&!stat.isSymbolicLink());const bytes=fs.readFileSync(file);return{relative,bytes:bytes.length,sha256:sha(bytes)};});
+}
+
+module.exports=async function accountSmoke(ctx){
+ const {app,win,browser,store,desktopService,accountService,profileContext,accountFixture,globalCapture}=ctx,config=ctx.config,mode=ctx.mode||config?.mode,phase=ctx.phase||'start';
+ assert.equal(process.env.CI,'true');assert.equal(process.platform,'darwin');assert.equal(process.arch,'arm64');assert.equal(app.isPackaged,true);assert.equal(app.getVersion(),'6.0.65');
+ assert.equal(config?.schema,1);assert.equal(config.fixtureOnly,true);assert.ok(path.isAbsolute(config.output));assert.equal(path.resolve(config.profile),path.resolve(profileContext.base));assert.equal(path.resolve(process.env.MOUSE_TEST_PROFILE),path.resolve(profileContext.base));
+ assert.ok(['write','read'].includes(mode));assert.ok(['start','finish','guest-read'].includes(phase));
+ const output=config.output;await fsp.mkdir(output,{recursive:true,mode:0o700});
+ const processFact={pid:process.pid,executable:process.execPath,version:app.getVersion(),platform:process.platform,arch:process.arch};
+ const receipt={schema:1,fixtureOnly:true,mode,phase,...binding(config),process:processFact,startedAt:Date.now(),completed:false,physicalUserDeviceVerified:false,nativeInputs:[],fieldInputs:[],captures:[]};
+ const finish=async(name)=>{receipt.completed=true;receipt.completedAt=Date.now();await writePrivateJSON(path.join(output,name),receipt);return{receipt,accountKey:accountFixture?.password};};
+ const origin=new URL(accountFixture.pageOrigin||accountFixture.origin).origin;assert.equal(new URL(origin).hostname,'127.0.0.1');
+ const cookieValue='mouse665-'+String(config.source.runId),js=source=>win.webContents.executeJavaScript(source);
+ const control=async deny=>{const response=await fetch(accountFixture.controlURL,{method:'POST',headers:{Authorization:'Bearer '+accountFixture.controlToken,'Content-Type':'application/json'},body:JSON.stringify({deny})});assert.equal(response.ok,true,'Owned fixture control accepted');return{deny,at:Date.now()};};
+ const snapshot=async ids=>{
+  const pages=[];for(const id of ids){const tab=browser.get(id),wc=tab.view.webContents;assert.equal(wc.isDestroyed(),false);const value=await wc.executeJavaScript('('+pageSnapshot.toString()+')()');assert.equal(value.fixture,true);pages.push({tabId:id,webContentsId:wc.id,...value});}
+  const cookies=(await browser.session.cookies.get({url:origin,name:COOKIE})).map(({name,value,path:cookiePath,domain})=>({name,valueHash:sha(value),path:cookiePath,domain}));
+  return{pid:process.pid,directory:profileContext.directory,sessionStoragePath:browser.session.storagePath,pages,rooms:rooms(desktopService.bank.snapshot()),cookies};
+ };
+ const capture=async(label)=>{
+  assert.equal(accountService.recoveryPending,false);assert.equal(await js('[...document.querySelectorAll("[data-account-secret]")].every(input=>!input.value)&&!document.querySelector("#mouse-recovery-key")?.textContent'),true,'Fixture secrets are absent before screen capture');
+  const {screen,nativeImage}=require('electron'),display=screen.getDisplayMatching(win.getBounds()),contentBounds=win.getContentBounds();
+  await js('new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)))');
+  const frame=await globalCapture.acquire(display);assert.equal(frame.kind,'screen');assert.ok(frame.backend);
+  const full=Buffer.from(frame.base.slice(frame.base.indexOf(',')+1),'base64'),pixelSize={width:full.readUInt32BE(16),height:full.readUInt32BE(20)};
+  const geometry=require('./mouse-628-ui-smoke.cjs').screenCropGeometry(display.bounds,contentBounds,pixelSize),image=nativeImage.createFromBuffer(full).crop(geometry.cropPixels),png=image.toPNG({scaleFactor:1});
+  const file='account665-'+label+'.png';await fsp.writeFile(path.join(output,file),png,{mode:0o600});
+  const record={file,bytes:png.length,sha256:sha(png),width:png.readUInt32BE(16),height:png.readUInt32BE(20),source:'globalCapture.acquire(display)',backend:frame.backend,pid:process.pid,shellWebContentsId:win.webContents.id,capturedAt:Date.now(),contentBounds,display:{id:display.id,bounds:display.bounds,scaleFactor:display.scaleFactor},...geometry,secretFree:true};receipt.captures.push(record);return record;
+ };
+ if(phase==='guest-read'){
+  const request=await readPrivateJSON(path.join(output,NAMES.logout));assert.equal(request?.schema,1);assert.equal(request.logoutRequested,true);assert.ok(request.parentExit&&request.parentExit.code===0);assert.notEqual(request.process.pid,process.pid);
+  assert.equal(profileContext.active,null);assert.equal(accountService.state().phase,'guest');assert.equal(accountService.state().accountId,null);assert.notEqual(profileContext.directory,request.owner.directory);assert.equal(app.getPath('userData'),profileContext.directory);
+  const cookies=await browser.session.cookies.get({url:origin,name:COOKIE});assert.equal(cookies.length,0);
+  const data=await store.get(null);assert.ok(!JSON.stringify(data).includes('/fixture/chat?i='),'The fresh guest never mounts the signed-out account tabs');
+  const retained=request.parentExit.files.map(file=>{const filename=path.join(request.owner.directory,file.relative),stat=fs.lstatSync(filename);assert.ok(stat.isFile()&&!stat.isSymbolicLink());const bytes=fs.readFileSync(filename);assert.equal(bytes.length,file.bytes);assert.equal(sha(bytes),file.sha256);return{...file,matched:true};});
+  assert.ok(retained.some(file=>file.relative==='workspace.json'));assert.ok(retained.some(file=>file.relative===MARKER));assert.ok(retained.some(file=>/Cookies$/.test(file.relative)));
+  receipt.logoutRequest={file:NAMES.logout,sha256:sha(await fsp.readFile(path.join(output,NAMES.logout))),parentPid:request.process.pid};receipt.account=accountState(accountService);receipt.directory=profileContext.directory;receipt.previousOwner=request.owner;receipt.retainedFiles=retained;receipt.guestCookieCount=cookies.length;receipt.guestsOwnStorage=browser.session.storagePath.startsWith(profileContext.directory+path.sep);assert.equal(receipt.guestsOwnStorage,true);
+  await capture('guest-read');return finish(NAMES.guest);
+ }
+ if(phase==='finish'){
+  if(mode==='write'){
+   const written=await readPrivateJSON(path.join(output,NAMES.write));assert.equal(written?.completed,true);assert.equal(written.process.pid,process.pid);
+   const ids=written.before.pages.map(page=>page.tabId);await browser.save();await desktopService.flush();await browser.session.cookies.flushStore();browser.session.flushStorageData();
+   written.sealed=await snapshot(ids);assert.deepEqual(written.sealed.pages,written.before.pages,'Other owner checks preserve all four live account documents');assert.deepEqual(written.sealed.cookies,written.before.cookies);assert.equal(written.sealed.directory,written.before.directory);assert.equal(written.sealed.sessionStoragePath,written.before.sessionStoragePath);
+   written.sealedAt=Date.now();written.completedAt=written.sealedAt;await writePrivateJSON(path.join(output,NAMES.write),written);return{receipt:written};
+  }
+  assert.equal(mode,'read');const written=await readPrivateJSON(path.join(output,NAMES.write));assert.equal(profileContext.active,written.accountId);assert.equal(accountService.state().accountId,written.accountId);
+  receipt.logoutRequested=true;receipt.owner={accountId:profileContext.active,directory:profileContext.directory,sessionStoragePath:browser.session.storagePath};receipt.before=accountState(accountService);
+  await writePrivateJSON(path.join(output,NAMES.logout),receipt);
+  process.once('exit',code=>{const value={...receipt,parentExit:{code,pid:process.pid,at:Date.now(),files:trackedFiles(receipt.owner.directory,receipt.owner.sessionStoragePath)}};syncJSON(path.join(output,NAMES.logout),value);});
+  // Call the actual account operation and its untouched main logout callbacks.
+  // The parent exits; the real app.relaunch child proves the new guest state.
+  await accountService.operation('logout');return{receipt};
+ }
+ const nativeInput=require('./mouse-native-menu.node'),helpers=require('./mouse-645-account-smoke.cjs');
+ app.focus({steal:true});win.show();win.focus();win.webContents.focus();
+ await js('('+require('./mouse-633-smoke-helpers.cjs').installInputProbe.toString()+')()');
+ const click=async(selector,options={})=>{await js('document.querySelector('+JSON.stringify(selector)+')?.scrollIntoView({block:"nearest",inline:"nearest"});new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)))');return helpers.postNativeClick({selector,win,nativeInput,js,until:options.until||until,beforePost:options.beforePost,ledger:receipt.nativeInputs});};
+ const type=(selector,value)=>helpers.replaceAccountControlText({selector,value,win,js,until,proof:receipt,click:options=>click(selector,options)});
+ const openAccount=async()=>{if(!await js('document.querySelector("#settings-dialog").open'))await click('#settings-button');await until(()=>js('!document.querySelector("#settings-profile-open").disabled'),'account control enabled');if(!await js('MouseTest.settingsUI.account?.isOpen()===true'))await click('#settings-profile-open');await until(()=>js('MouseTest.settingsUI.account?.isOpen()===true&&document.querySelector("#mouse-account-notice").hidden'),'account pane ready');};
+ const closeAccount=async()=>{if(await js('document.querySelector("#settings-dialog").open'))await click('#settings-dialog [data-close-dialog]');await until(()=>js('!document.querySelector("#settings-dialog").open'),'account pane closed');};
+ if(await js('document.querySelector("#mouse-avatar-picker")?.open===true')){await click('#mouse-avatar-picker .avatar-picker-footer [data-avatar-action="cancel"]');await until(()=>js('!document.querySelector("#mouse-avatar-picker").open'),'optional avatar choice closed');}
+ if(mode==='write'){
+  assert.equal(profileContext.active,null);assert.equal(accountService.state().phase,'guest');assert.ok(typeof accountFixture.password==='string'&&accountFixture.password.length>=15);
+  await js('MouseTest.changeLayout(4);true');const panes=require('./mouse/layout.js').leaves(await js('MouseTest.model.tree'));assert.equal(panes.length,4);
+  const ids=[];for(let i=0;i<4;i++){const result=await js('MouseTest.openPage('+JSON.stringify(origin+'/fixture/chat?i='+i)+','+JSON.stringify(panes[i])+')');ids.push(result.id);const tab=browser.get(result.id);await until(async()=>await tab.view.webContents.executeJavaScript('globalThis.mouse665ChatFixture===true').catch(()=>false),'chat page '+i);}
+  await until(()=>ids.every(id=>browser.get(id).view.getBounds().width>0&&desktopService.bank.members[id]===desktopService.bank.active),'four actual native views in the current room');
+  await browser.session.cookies.set({url:origin,name:COOKIE,value:cookieValue,path:'/',expirationDate:Math.floor(Date.now()/1000)+86400,sameSite:'lax'});
+  for(let i=0;i<ids.length;i++){
+   const wc=browser.get(ids[i]).view.webContents,draft='Mouse65 unsent chat '+i;
+   await wc.executeJavaScript('localStorage.setItem('+JSON.stringify('mouse665_chat_'+i)+','+JSON.stringify('persisted-'+i)+');globalThis.__mouse665DraftInput=[];document.querySelector("#mouse665-draft").addEventListener("input",event=>__mouse665DraftInput.push({trusted:event.isTrusted,type:event.type}));document.querySelector("#mouse665-draft").focus();true');
+   wc.focus();await wc.insertText(draft);await until(async()=>await wc.executeJavaScript('document.querySelector("#mouse665-draft").value==='+JSON.stringify(draft)),'real text insertion '+i);
+   const input=await wc.executeJavaScript('globalThis.__mouse665DraftInput');assert.ok(input.length&&input.every(event=>event.trusted));
+  }
+  win.webContents.focus();await browser.save();await desktopService.flush();await browser.session.cookies.flushStore();browser.session.flushStorageData();
+  await writePrivateJSON(path.join(profileContext.directory,MARKER),{schema:1,fixtureOnly:true,runId:config.source.runId,ids});
+  receipt.before=await snapshot(ids);assert.equal(receipt.before.cookies.length,1);assert.equal(receipt.before.cookies[0].valueHash,sha(cookieValue));
+  await openAccount();await click('[data-account-mode="register"]');await type('#mouse-register-name',accountFixture.name);await type('#mouse-register-password',accountFixture.password);await type('#mouse-register-confirm',accountFixture.password);await click('#mouse-account-register button[type="submit"]');
+  await until(()=>accountService.state().phase==='authenticated'&&accountService.recoveryPending&&!accountService.busy,'verified signup and live vault preparation');
+  receipt.accountId=accountService.state().accountId;assert.ok(Number.isSafeInteger(receipt.accountId)&&receipt.accountId>0);await click('#mouse-recovery-ack');
+  await until(()=>!accountService.recoveryPending&&!accountService.busy&&profileContext.active===receipt.accountId,'recovery acknowledged without relaunch');await closeAccount();
+  receipt.afterSignup=await snapshot(ids);sameLive(receipt.before,receipt.afterSignup);receipt.signup=accountState(accountService);
+  await accountService.operation('login',{accountId:receipt.accountId,password:accountFixture.password});receipt.afterLogin=await snapshot(ids);sameLive(receipt.before,receipt.afterLogin);receipt.sameAccountLogin={method:'native account service with real main activation callbacks',account:accountState(accountService)};
+  receipt.denial=await control(true);try{await assert.rejects(accountService.request('GET','/me'));receipt.deniedAccount=accountState(accountService);assert.equal(receipt.deniedAccount.phase,'authenticated');assert.equal(receipt.deniedAccount.accountId,receipt.accountId);receipt.afterDenial=await snapshot(ids);sameLive(receipt.before,receipt.afterDenial);}finally{receipt.connectionRestored=await control(false);}
+  await accountService.restore();await openAccount();receipt.noAutomaticPasswordForm=await js('document.querySelector("#mouse-account-unlock").hidden&&document.querySelector("#mouse-account-login").hidden');assert.equal(receipt.noAutomaticPasswordForm,true);await closeAccount();
+  ctx.passwordVault.lock('owner-account-fixture');receipt.vaultReady={accountId:ctx.passwordVault.state().accountId,configured:ctx.passwordVault.state().configured,unlocked:ctx.passwordVault.state().unlocked,primaryExists:(await fsp.stat(path.join(profileContext.directory,'mouse-credentials.enc'))).size>0};assert.equal(receipt.vaultReady.accountId,receipt.accountId);assert.equal(receipt.vaultReady.configured,true);assert.equal(receipt.vaultReady.unlocked,false);assert.equal(receipt.vaultReady.primaryExists,true);
+  await capture('write');await browser.save();await desktopService.flush();await browser.session.cookies.flushStore();browser.session.flushStorageData();receipt.account=accountState(accountService);receipt.directory=profileContext.directory;return finish(NAMES.write);
+ }
+ const written=await readPrivateJSON(path.join(output,NAMES.write));assert.equal(written?.completed,true);assert.notEqual(written.process.pid,process.pid);assert.deepEqual(written.source,config.source);
+ const ids=written.before.pages.map(page=>page.tabId);await until(()=>ids.every(id=>browser.tabs.has(id)),'restored account tab ids');for(const id of ids)await until(async()=>await browser.get(id).view.webContents.executeJavaScript('globalThis.mouse665ChatFixture===true').catch(()=>false),'restored fixture page');
+ assert.ok(written.sealed&&written.sealedAt>=written.startedAt);receipt.cold=await snapshot(ids);receipt.account=accountState(accountService);receipt.accountId=receipt.account.accountId;assert.equal(receipt.accountId,written.accountId);assert.equal(receipt.account.phase,'authenticated');assert.equal(profileContext.active,written.accountId);assert.equal(receipt.cold.directory,written.directory);assert.equal(app.getPath('userData'),written.directory);assert.deepEqual(receipt.cold.rooms,written.sealed.rooms);assert.deepEqual(receipt.cold.cookies,written.sealed.cookies);
+ for(let i=0;i<ids.length;i++){assert.equal(receipt.cold.pages[i].tabId,written.before.pages[i].tabId);assert.equal(receipt.cold.pages[i].url,written.before.pages[i].url);assert.equal(receipt.cold.pages[i].local,written.before.pages[i].local);}
+ receipt.noStartupGate=require('electron').BrowserWindow.getAllWindows().every(window=>!window.webContents.getURL().endsWith('/mouse/welcome.html'));assert.equal(receipt.noStartupGate,true);
+ receipt.startupAccess=await accountService.startupAccess(written.accountId);assert.equal(receipt.startupAccess.allowed,true);receipt.coldRecordedAt=Date.now();
+ // The runner keeps denial active through startup. Only after retaining the
+ // local facts may later explicit password-vault checks use the real service.
+ receipt.connectionRestored=await control(false);await accountService.restore();await openAccount();receipt.noAutomaticPasswordForm=await js('document.querySelector("#mouse-account-unlock").hidden&&document.querySelector("#mouse-account-login").hidden');assert.equal(receipt.noAutomaticPasswordForm,true);await closeAccount();await capture('read');receipt.directory=profileContext.directory;return finish(NAMES.read);
+};
+module.exports.NAMES=NAMES;
+module.exports.pageSnapshot=pageSnapshot;
+module.exports.sameLive=sameLive;

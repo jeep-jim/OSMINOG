@@ -282,10 +282,12 @@ if(process.env.MOUSE_ROOM_RASTER==='1')test('Chromium blends both bar edges and 
   },state(){
    const rect=selector=>document.querySelector(selector).getBoundingClientRect().toJSON();
    const active=document.querySelector('.tab-item.active'),inactive=document.querySelector('.tab-item:not(.active)');
+   const activeStyle=getComputedStyle(active),inactiveStyle=getComputedStyle(inactive),canvas=document.createElement('canvas');canvas.width=canvas.height=1;const context=canvas.getContext('2d');context.fillStyle=inactiveStyle.backgroundColor;context.fillRect(0,0,1,1);
    return{toolbar:rect('.toolbar'),workspace:rect('#workspace'),footer:rect('#statusbar'),active:rect('.tab-item.active'),inactive:rect('.tab-item:not(.active)'),
     stored:localStorage.getItem('mouseAppearance'),appearance:model.appearance,
     activeOpacity:getComputedStyle(active).opacity,inactiveOpacity:getComputedStyle(inactive).opacity,
     activeWeight:getComputedStyle(active.querySelector('.tab-title')).fontWeight,
+    tabPaint:{baseRGBA:Array.from(context.getImageData(0,0,1,1).data),inactiveBackground:inactiveStyle.backgroundColor,activeBackground:activeStyle.backgroundImage,origin:activeStyle.backgroundOrigin,borderTop:parseFloat(activeStyle.borderTopWidth),borderBottom:parseFloat(activeStyle.borderBottomWidth)},
     paint:{toolbar:getComputedStyle(document.querySelector('.toolbar')).background,workspace:getComputedStyle(document.querySelector('#workspace')).background,footer:getComputedStyle(document.querySelector('#statusbar')).background}};
   }};
  }
@@ -345,6 +347,7 @@ if(process.env.MOUSE_ROOM_RASTER==='1')test('Chromium blends both bar edges and 
      points.selectedTop={x:Math.floor((state.active.left+state.active.width/2)*dpr),y:Math.floor((state.active.top+3)*dpr)};
      points.selectedBottom={x:points.selectedTop.x,y:Math.ceil(state.active.bottom*dpr)-1};
      points.inactiveTop={x:Math.floor((state.inactive.left+state.inactive.width/2)*dpr),y:Math.floor((state.inactive.top+3)*dpr)};
+     for(const [key,fraction]of [['selectedUpper',.25],['selectedFade',.75],['selectedLower',.9]])points[key]={x:Math.floor((state.active.right-12)*dpr),y:Math.floor((state.active.top+state.active.height*fraction)*dpr)};
      const buffer=await page.screenshot({scale:'device'});fs.writeFileSync(path.join(output,name+'.png'),buffer);
      const actual=await pixels(page,buffer,points);
      await page.locator('.tab-item.active').evaluate(node=>node.style.visibility='hidden');await settled(page);
@@ -359,9 +362,14 @@ if(process.env.MOUSE_ROOM_RASTER==='1')test('Chromium blends both bar edges and 
       same(actual['topBar'+i],actual['topWorkspace'+i],name+' top edge '+i);same(actual['bottomBar'+i],actual['bottomWorkspace'+i],name+' bottom edge '+i);
      }
      same(actual.selectedBottom,under.selectedBottom,name+' selected tab fades to local header');
-     assert.ok(difference(actual.selectedTop,under.selectedTop)>=8,name+' selected tab has visible upper contrast');
+     assert.equal(state.tabPaint.origin,'padding-box');assert.match(state.tabPaint.activeBackground,/50%/);assert.equal(state.tabPaint.baseRGBA.length,4);
+     const height=state.active.height-state.tabPaint.borderTop-state.tabPaint.borderBottom,start=height*.5,end=height-1;
+     for(const key of ['selectedTop','selectedUpper','selectedFade','selectedLower']){
+      const y=(points[key].y+.5)/dpr-state.active.top-state.tabPaint.borderTop,factor=Math.max(0,Math.min(1,(end-y)/(end-start))),alpha=state.tabPaint.baseRGBA[3]/255*factor;
+      const expected=[...state.tabPaint.baseRGBA.slice(0,3).map((channel,i)=>Math.round(channel*alpha+under[key][i]*(1-alpha))),255];same(actual[key],expected,name+' shared tab paint and midpoint fade '+key);
+     }
      if(definition.id==='default'){
-      assert.ok(difference(actual.selectedTop,actual.inactiveTop)>=8,name+' selected tab differs from other tabs');
+      same(actual.selectedTop,actual.inactiveTop,name+' active tab has the same upper color as its neighbours');
       if(theme==='light')assert.ok(Math.max(...actual.topWorkspace1.slice(0,3))-Math.min(...actual.topWorkspace1.slice(0,3))<=4,name+' light default is neutral gray');
      }
      if(definition.id==='horizontal')assert.ok(difference(actual.topWorkspace0,actual.topWorkspace2)>=20,name+' preserves spatial workspace gradient');

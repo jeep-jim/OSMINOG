@@ -33,6 +33,7 @@ class PrivateMode {
   const remember=(target,event)=>{const before=target.listeners(event);return()=>{for(const fn of target.listeners(event))if(!before.includes(fn))listeners.push([target,event,fn]);};};
   const collect=[remember(win,'resize'),remember(win,'closed'),remember(win.webContents,'did-start-navigation')];
   const browser=new (require('./browser.cjs').BrowserWorkspace)(win,store,{session:ses,privateMode:true});browser.mouseRoundedPanes=true;browser.mouseTrackPage=wc=>this.trackAdBlockPage?.(wc);browser.mouseAdBlockExceptions=this.adBlockExceptions;browser.mouseAdBlockEnabled=this.adBlockEnabled;
+  normalBrowser.mouseHtmlFullscreen?.attach(browser);
   require('./mouse-page-tone.cjs').install(browser);
   require('./mouse-page-theme.cjs').install(browser,{ipcMain:this.e.ipcMain,enabled:normalBrowser.mousePageTheme?.enabled!==false});
   if(process.platform==='darwin'){browser.mouseCornerMask=this.cornerMask?rects=>this.cornerMask(rects,browser):rects=>require('./mouse-native-menu.node').paneCorners(rects);}
@@ -45,6 +46,7 @@ class PrivateMode {
   // report no owning BrowserWindow while native fullscreen reparents them.
   const makePrivate=browser.make.bind(browser);
   browser.make=(...args)=>{const page=makePrivate(...args);page.view.webContents.on('before-input-event',(event,input)=>{
+   if(browser.mouseHtmlFullscreen?.active)return;
    if(input.type==='keyDown'&&input.key==='Escape'&&this.paneFocus?.active){event.preventDefault();this.paneFocus.leave();}
   });return page;};
   collect.forEach(fn=>fn());

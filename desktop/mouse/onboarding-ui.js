@@ -37,7 +37,7 @@
        <button type="button" class="onboarding-primary onboarding-wide" data-ob="continue"><span data-copy="continue"></span><span aria-hidden="true">→</span></button>
        <button type="button" class="onboarding-primary onboarding-wide" data-ob="show-login" data-copy="signIn"></button>
        <button type="button" class="onboarding-secondary" data-ob="retry" data-copy="retry"></button>
-       <button type="button" class="onboarding-link" data-ob="switch-user" data-copy="switchUser"></button>
+       <button type="button" class="onboarding-link" data-ob="switch-user" data-copy="switchUser"></button><button type="button" class="onboarding-link" data-ob="logout"></button>
       </div>
       <form class="onboarding-form" data-ob="login-form" autocomplete="off" hidden>
        <label for="onboarding-id"><span data-copy="idLabel"></span><input id="onboarding-id" name="username" type="text" inputmode="numeric" autocomplete="username" pattern="[1-9][0-9]{0,14}" required maxlength="15" placeholder="2"></label>
@@ -106,7 +106,9 @@
    field('entry-actions').hidden = mode !== 'entry' || recovery;
    field('continue').hidden = blocked || !known;
    field('show-login').hidden = !blocked && known;
-   field('switch-user').hidden = !known;
+   field('switch-user').hidden = true;
+   field('logout').hidden = !known && !blocked; field('logout').textContent = selectedLocale === 'en' ? 'Sign out of Mouse ID' : 'Выйти из Mouse ID';
+   field('guest-section').hidden = known || blocked;
    field('retry').hidden = !blocked || state?.access?.retryable !== true;
    field('login-form').hidden = mode !== 'login' || recovery;
    field('recover-form').hidden = mode !== 'recover' || recovery;
@@ -116,7 +118,7 @@
    for (const button of host.querySelectorAll('button')) button.disabled = busy || state?.busy === true;
    for (const input of host.querySelectorAll('input')) input.disabled = busy || state?.busy === true;
    // The user can always close/cancel a pending network operation. Native main
-   // decides whether that means current-profile continue or a clean guest.
+   // decides whether the current profile is available; close never signs out.
    field('dismiss').disabled = false;
    for (const key of ['show-login','switch-user']) field(key).disabled ||= account.available !== true;
    for (const form of [field('login-form'),field('recover-form')]) form.querySelector('button[type="submit"]').disabled ||= account.available !== true;
@@ -183,6 +185,7 @@
   field('continue').onclick = () => native('continue');
   field('guest').onclick = () => native(state?.blocked || state?.account?.accountId ? 'guest' : 'continue');
   field('retry').onclick = () => native('retry'); field('dismiss').onclick = dismiss;
+  field('logout').onclick = () => accountAction('logout');
   field('show-login').onclick = () => showLogin(); field('switch-user').onclick = () => showLogin({different: true});
   field('forgot').onclick = () => { clearSecrets(); $('#onboarding-recover-id').value = $('#onboarding-id').value; mode = 'recover'; notice(); render(); $('#onboarding-recovery-code').focus(); };
   for (const button of host.querySelectorAll('[data-ob="back"]')) button.onclick = () => { clearSecrets(); mode = 'entry'; notice(); render(); };

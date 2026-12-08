@@ -30,9 +30,9 @@ body[data-view-mode=classic] #stage>.pane{width:100%;height:100%;flex:1;min-widt
 /* Drag chrome never changes live pane geometry or persists preview transforms. */
 body.mouse-tab-dragging #stage .pane{overflow:hidden}
 body.mouse-tab-dragging #stage .pane>:is(.pane-head,.page-slot,.mouse-pane-downloads,.mouse-pane-progress){transform:translate(var(--drop-x,0px),var(--drop-y,0px));transition:transform 140ms cubic-bezier(.2,.8,.2,1)}
-.mouse-drag-pane-cover{position:absolute;inset:0;width:100%;height:100%;object-fit:fill;pointer-events:none;z-index:5}
+.mouse-drag-pane-cover{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;object-position:center;pointer-events:none;z-index:5}
 #mouse-drag-label{z-index:1300;width:178px;max-width:178px;padding:6px;border-radius:14px;background:color-mix(in srgb,var(--panel) 90%,transparent);border:1px solid color-mix(in srgb,var(--text) 20%,transparent);box-shadow:0 16px 46px #0005,inset 0 1px #ffffff1a;backdrop-filter:blur(24px);-webkit-backdrop-filter:blur(24px)}
-#mouse-drag-label .drag-preview{display:block;width:164px;height:92px;object-fit:cover;border-radius:9px;background:color-mix(in srgb,var(--accent) 14%,var(--panel))}
+#mouse-drag-label .drag-preview{display:block;width:164px;height:92px;object-fit:contain;object-position:center;border-radius:9px;background:color-mix(in srgb,var(--accent) 14%,var(--panel))}
 #mouse-drag-label .drag-fallback{display:grid;place-items:center}
 #mouse-drag-label .drag-fallback svg{width:40px;height:30px;fill:none;stroke:var(--muted);stroke-width:1.5}
 #mouse-drag-label .drag-name{display:block;overflow:hidden;text-overflow:ellipsis;padding:7px 5px 3px;font-size:11px;white-space:nowrap}

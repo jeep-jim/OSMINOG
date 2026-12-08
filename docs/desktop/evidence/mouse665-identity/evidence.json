@@ -1,0 +1,36 @@
+{
+  "schema": 1,
+  "deployedSource": "9fdbe348c4dae889f26fcd107c74badefe4d00c4",
+  "deployment": {
+    "run": 47966271535,
+    "attempt": 1,
+    "conclusion": "failure",
+    "serviceReadyObserved": true,
+    "failure": "Runner lacked rg after the identity-only deployment reported READY; the public probe step did not run."
+  },
+  "verification": {
+    "source": "9b72adafbeb10fa4a0761f17a3c8a12df5550eb9",
+    "run": 47967357307,
+    "attempt": 1,
+    "conclusion": "success",
+    "artifact": 16125093907,
+    "bytes": 2012,
+    "sha256": "8940af63ed214a4075927e67471859a9c7e3c40c050da1465a7b8ad0f5447a73",
+    "readOnly": true
+  },
+  "desktop65Published": false,
+  "files": {
+    "mouse65-identity-exact-inspection.txt": {
+      "bytes": 1814,
+      "sha256": "8840cf59f67cd1653bb57e6b26e9cd523c7dde2f108bdee766039a9937cecc92"
+    },
+    "mouse65-identity-exact-review.json": {
+      "bytes": 457,
+      "sha256": "f9c695ee83d900dfd039f331b645768e93519b527b3f660a07d27f18dc92e661"
+    },
+    "mouse65-identity-public-probe.json": {
+      "bytes": 806,
+      "sha256": "3bfb0ebcb062b0010bc50e51c9824a59ac12d50f552613b0a71a1b43f952c614"
+    }
+  }
+}

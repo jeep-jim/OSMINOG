@@ -7,6 +7,16 @@ const GENERATION=/^[a-f0-9]{32}$/;
 function accountId(value){if(!Number.isSafeInteger(value)||value<1||value>999999999999999)throw Error('Некорректный Mouse ID');return value;}
 function directorySync(value){fs.mkdirSync(value,{recursive:true,mode:0o700});const s=fs.lstatSync(value);if(!s.isDirectory()||s.isSymbolicLink())throw Error('Unsafe Mouse profile directory');}
 function guestGeneration(value){if(value!==null&&(typeof value!=='string'||!GENERATION.test(value)))throw Error('Invalid Mouse guest generation');return value;}
+function profileBindings(value){
+ if(!Array.isArray(value))throw Error('Invalid Mouse profile bindings');
+ const seen=new Set();
+ return value.map(binding=>{
+  if(!binding||typeof binding!=='object'||Array.isArray(binding)||Object.keys(binding).sort().join(',')!=='accountId,storage')throw Error('Invalid Mouse profile binding');
+  accountId(binding.accountId);
+  if(typeof binding.storage!=='string'||!(/^(base|mouse-guest)$/.test(binding.storage)||/^mouse-guests\/[a-f0-9]{32}$/.test(binding.storage))||seen.has(binding.storage))throw Error('Invalid Mouse profile binding storage');
+  seen.add(binding.storage);return{accountId:binding.accountId,storage:binding.storage};
+ });
+}
 async function syncDirectory(value){
  // Node cannot fsync a directory on Windows. Persist the file before rename;
  // still reject symlink/reparse-point directory replacements.
@@ -26,19 +36,22 @@ function readSelector(filename){
   descriptor=fs.openSync(filename,fs.constants.O_RDONLY|(fs.constants.O_NOFOLLOW||0));const stat=fs.fstatSync(descriptor);
   const opened=fs.fstatSync(descriptor,{bigint:true}),after=fs.lstatSync(filename,{bigint:true});
   if(after.isSymbolicLink()||before.dev!==opened.dev||before.ino!==opened.ino||after.dev!==opened.dev||after.ino!==opened.ino)throw Error('Mouse profile selector changed while opening');
-  if(!stat.isFile()||stat.size>1024)throw Error('Invalid active Mouse profile');
+  if(!stat.isFile()||stat.size>1024*1024)throw Error('Invalid active Mouse profile');
   const value=JSON.parse(fs.readFileSync(descriptor,'utf8'));
-  if(!value||typeof value!=='object'||Array.isArray(value)||![1,2,3].includes(value.v))throw Error('Invalid Mouse profile selector');
-  const fields=value.v===1?['v','accountId']:value.v===2?['v','accountId','guestIsolated']:['v','accountId','guestIsolated','guestGeneration'];
+  if(!value||typeof value!=='object'||Array.isArray(value)||![1,2,3,4].includes(value.v)||value.v<4&&stat.size>1024)throw Error('Invalid Mouse profile selector');
+  const fields=value.v===1?['v','accountId']:value.v===2?['v','accountId','guestIsolated']:value.v===3?['v','accountId','guestIsolated','guestGeneration']:['v','accountId','guestIsolated','guestGeneration','bindings'];
   if(Object.keys(value).length!==fields.length||Object.keys(value).some(key=>!fields.includes(key)))throw Error('Invalid Mouse profile selector');
   if(value.accountId!==null)accountId(value.accountId);
   if(value.v>=2&&(typeof value.guestIsolated!=='boolean'||value.accountId!==null&&!value.guestIsolated))throw Error('Invalid isolated Mouse guest selector');
-  const generation=value.v===3?guestGeneration(value.guestGeneration):null;
-  if(value.v===3&&!value.guestIsolated&&generation!==null)throw Error('Invalid unisolated Mouse guest generation');
+  const generation=value.v>=3?guestGeneration(value.guestGeneration):null;
+  if(value.v>=3&&!value.guestIsolated&&generation!==null)throw Error('Invalid unisolated Mouse guest generation');
+  const bindings=value.v===4?profileBindings(value.bindings):[];
+  if(bindings.length&&!value.guestIsolated)throw Error('Invalid owned Mouse guest selector');
+  if(value.accountId===null&&bindings.some(binding=>binding.storage===(value.guestIsolated?(generation===null?'mouse-guest':'mouse-guests/'+generation):'base')))throw Error('Owned Mouse storage cannot be selected as a guest');
   // V1 account profiles keep their exact directory. Their existence already
   // means authentication happened, so future logout must use the clean guest.
-  return{accountId:value.accountId,guestIsolated:value.v>=2?value.guestIsolated:value.accountId!==null,guestGeneration:generation};
- }catch(error){if(error.code==='ENOENT')return{accountId:null,guestIsolated:false,guestGeneration:null};throw error;}
+  return{accountId:value.accountId,guestIsolated:value.v>=2?value.guestIsolated:value.accountId!==null,guestGeneration:generation,bindings};
+ }catch(error){if(error.code==='ENOENT')return{accountId:null,guestIsolated:false,guestGeneration:null,bindings:[]};throw error;}
  finally{if(descriptor!==undefined)fs.closeSync(descriptor);}
 }
 function queueSelection(marker,action){
@@ -169,7 +182,7 @@ class MouseProfileContext{
   this.base=base;this.control=path.join(base,'mouse-account');directorySync(this.control);
   this.marker=path.join(this.control,'active-profile.json');this.active=null;
   this.namespace=createHash('sha256').update(path.resolve(base)).digest('hex').slice(0,24);
-  const selected=readSelector(this.marker);this.active=selected.accountId;this._guestIsolated=selected.guestIsolated;this._guestGeneration=selected.guestGeneration;
+  const selected=readSelector(this.marker);this.active=selected.accountId;this._guestIsolated=selected.guestIsolated;this._guestGeneration=selected.guestGeneration;this._bindings=selected.bindings;
   this.directory=this.directoryFor(this.active);
  }
  get guestIsolated(){return this._guestIsolated;}
@@ -183,7 +196,35 @@ class MouseProfileContext{
   }
   accountId(id);const profiles=path.join(this.base,'mouse-accounts');directorySync(profiles);const dir=path.join(profiles,String(id));directorySync(dir);return dir;
  }
- directoryFor(id){return this._directoryFor(id,this.guestIsolated,this.guestGeneration);}
+ _boundDirectory(id,bindings=this._bindings){
+  const binding=bindings.findLast(value=>value.accountId===id);if(!binding)return null;
+  const directory=binding.storage==='base'?this.base:path.join(this.base,...binding.storage.split('/'));
+  if(binding.storage.startsWith('mouse-guests/'))directorySync(path.dirname(directory));directorySync(directory);return directory;
+ }
+ directoryFor(id){if(id!==null){accountId(id);const bound=this._boundDirectory(id);if(bound)return bound;}return this._directoryFor(id,this.guestIsolated,this.guestGeneration);}
+ assertActivation(id){
+  if(id!==null)accountId(id);
+  if(this.active!==null&&this.active!==id)throw Object.assign(Error('Сначала выйдите из текущего Mouse ID. Открытые страницы сохранены.'),{code:'ACCOUNT_PROFILE_OWNED'});
+ }
+ async activate(id){
+  accountId(id);this.assertActivation(id);
+  return queueSelection(this.marker,async()=>{
+   const selected=readSelector(this.marker),bindings=selected.bindings;
+   if(selected.accountId!==null&&selected.accountId!==id)throw Object.assign(Error('Этот профиль уже принадлежит другому Mouse ID.'),{code:'ACCOUNT_PROFILE_OWNED'});
+   const selectedDirectory=selected.accountId===null?this._directoryFor(null,selected.guestIsolated,selected.guestGeneration):(this._boundDirectory(selected.accountId,bindings)||this._directoryFor(selected.accountId,true,selected.guestGeneration));
+   if(selectedDirectory!==this.directory)throw Object.assign(Error('Выбранный профиль изменился. Открытые страницы сохранены.'),{code:'ACCOUNT_PROFILE_CHANGED'});
+   if(selected.accountId===id){this.active=id;this._bindings=bindings;return{accountId:id,directory:this.directory,adopted:false};}
+   const storage=this.directory===this.base?'base':path.relative(this.base,this.directory).split(path.sep).join('/');
+   const owner=bindings.find(value=>value.storage===storage);
+   if(owner&&owner.accountId!==id)throw Object.assign(Error('Этот каталог принадлежит другому Mouse ID.'),{code:'ACCOUNT_PROFILE_OWNED'});
+   // Claim the already-open, unowned directory. Chromium's paths, partitions,
+   // stores and WebContents stay exactly where they are; no bytes are moved.
+   const next=owner?bindings:[...bindings,{accountId:id,storage}];profileBindings(next);
+   await writePrivateJSON(this.marker,{v:4,accountId:id,guestIsolated:true,guestGeneration:selected.guestGeneration,bindings:next});
+   this.active=id;this._guestIsolated=true;this._guestGeneration=selected.guestGeneration;this._bindings=next;
+   return{accountId:id,directory:this.directory,adopted:true};
+  });
+ }
  async _newGuestGeneration(){
   const guests=path.join(this.base,'mouse-guests');directorySync(guests);
   for(let attempt=0;attempt<8;attempt++){
@@ -208,9 +249,9 @@ class MouseProfileContext{
    // explicit flag. Plain guest restarts retain the most recently committed
    // generation, including when invoked by a stale in-process context.
    if(isolated&&(freshRequested||!previouslyIsolated||id===null&&persisted.accountId!==null))generation=await this._newGuestGeneration();
-   this._directoryFor(id,isolated,generation);if(isolated)this._directoryFor(null,true,generation);
-   await writePrivateJSON(this.marker,{v:3,accountId:id,guestIsolated:isolated,guestGeneration:generation});
-   this._guestIsolated=isolated;this._guestGeneration=generation;
+   if(id===null||!this._boundDirectory(id,persisted.bindings))this._directoryFor(id,isolated,generation);if(isolated)this._directoryFor(null,true,generation);
+   await writePrivateJSON(this.marker,{v:persisted.bindings.length?4:3,accountId:id,guestIsolated:isolated,guestGeneration:generation,...(persisted.bindings.length?{bindings:persisted.bindings}:{})});
+   this._guestIsolated=isolated;this._guestGeneration=generation;this._bindings=persisted.bindings;
    // Chromium still owns this.active/this.directory until the relaunch. Never
    // make existing pages or writes adopt the next account in the same process.
   });

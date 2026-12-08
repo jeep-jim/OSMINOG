@@ -160,7 +160,7 @@ globalThis.createMouseSettings=({N,model:m,action,setTheme,setLocale,setAppearan
   if(!value||typeof value!=='object'||Array.isArray(value))return null;
   const name=typeof value.name==='string'?value.name.trim().slice(0,80):'';
   const avatar=typeof value.avatar==='string'&&value.avatar.length<=2*1024*1024&&/^data:image\/png;base64,[A-Za-z0-9+/]+={0,2}$/.test(value.avatar)?value.avatar:null;
-  return{name,avatar,avatarPresetId:typeof value.avatarPresetId==='string'?value.avatarPresetId:null,avatarChoicePending:value.avatarChoicePending===true,mouseId:value.verified===true&&Number.isSafeInteger(value.mouseId)&&value.mouseId>0?value.mouseId:null,verified:value.verified===true,flashAvailable:value.flashAvailable===true};
+  return{name,avatar,avatarPresetId:typeof value.avatarPresetId==='string'?value.avatarPresetId:null,avatarChoicePending:value.avatarChoicePending===true,mouseId:(value.verified===true||value.localSignedIn===true)&&Number.isSafeInteger(value.mouseId)&&value.mouseId>0?value.mouseId:null,verified:value.verified===true,localSignedIn:value.localSignedIn===true,flashAvailable:value.flashAvailable===true};
  }
  function renderProfile(){
   const available=typeof N.profile==='function',privateMode=!!m.privateMode,state=privateMode?null:profileState;

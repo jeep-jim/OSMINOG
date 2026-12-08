@@ -120,6 +120,42 @@ async function openPanel(page){if(!await page.locator('#room-tabs-panel').evalua
 async function closePanel(page){if(await page.locator('#room-tabs-panel').evaluate(node=>node.open))await page.keyboard.press('Escape');await page.waitForFunction(()=>!document.querySelector('#room-tabs-panel')?.open);await settle(page);}
 const row=(page,id)=>page.locator('.room-tab-row[data-tab="'+id+'"]');
 
+async function drawerScrollReadback(page){
+ const value=await page.evaluate(()=>{
+  const list=document.querySelector('.room-tabs-list'),bounds=node=>{const r=node.getBoundingClientRect();return{x:r.x,y:r.y,width:r.width,height:r.height,right:r.right,bottom:r.bottom};};
+  return{scrollHeight:list.scrollHeight,clientHeight:list.clientHeight,scrollWidth:list.scrollWidth,clientWidth:list.clientWidth,
+   overflowY:getComputedStyle(list).overflowY,rows:[...list.querySelectorAll('.room-tab-row')].map(card=>({id:card.dataset.tab,
+    card:bounds(card),actions:bounds(card.querySelector('.room-tab-actions')),close:bounds(card.querySelector('.room-tab-close'))}))};
+ });
+ assert.ok(value.scrollHeight>value.clientHeight,'Long outside list scrolls vertically instead of compressing cards');
+ assert.equal(value.overflowY,'auto');assert.ok(value.scrollWidth<=value.clientWidth+1,'No sideways clipped action buttons');
+ for(const item of value.rows){
+  assert.ok(item.close.width>=28&&item.close.height>=28,'Every card retains its complete close target');
+  for(const name of ['actions','close']){const box=item[name],card=item.card;
+   assert.ok(box.x>=card.x-.5&&box.y>=card.y-.5&&box.right<=card.right+.5&&box.bottom<=card.bottom+.5,
+    'All '+item.id+' '+name+' controls remain inside their unclipped card');
+  }
+ }
+ return value;
+}
+
+async function classicHeaderReadback(page,total){
+ await settle(page);
+ const value=await page.evaluate(()=>{
+  const strip=document.querySelector('#tabstrip'),rect=node=>node.getBoundingClientRect().toJSON();
+  return{single:strip.dataset.singleWindow,density:strip.dataset.density,scrollWidth:strip.scrollWidth,clientWidth:strip.clientWidth,scrollLeft:strip.scrollLeft,bounds:rect(strip),
+   tabs:[...strip.querySelectorAll('.tab-item')].map(tab=>({id:tab.dataset.tab,group:tab.dataset.roomGroup,gap:tab.dataset.roomGap==='true',active:tab.classList.contains('active'),bounds:rect(tab),iconDisplay:getComputedStyle(tab.querySelector('.favicon')).display}))};
+ });
+ assert.equal(value.single,'true');assert.equal(value.tabs.length,total);
+ const placed=value.tabs.filter(tab=>tab.group==='placed'),outside=value.tabs.filter(tab=>tab.group==='outside');
+ assert.deepEqual(value.tabs.map(tab=>tab.id),[...placed,...outside].map(tab=>tab.id),'Placed tabs lead, followed by all outside tabs');
+ assert.equal(value.tabs.filter(tab=>tab.gap).length,placed.length&&outside.length?1:0);
+ if(placed.length&&outside.length){assert.equal(outside[0].gap,true);assert.ok(outside[0].bounds.left-placed.at(-1).bounds.right>=8,'A small gap separates the two groups');}
+ const selected=value.tabs.find(tab=>tab.active);assert.ok(selected&&selected.bounds.left>=value.bounds.left-.5&&selected.bounds.right<=value.bounds.right+.5,'Active/new tab is visible inside the scrollable header');
+ assert.ok(value.tabs.every(tab=>tab.bounds.width>=28-.5&&tab.iconDisplay!=='none'),'Dense single-window tabs retain actual favicon targets');
+ return value;
+}
+
 async function prepareLiteralRoomLocale(page){
  // Keep the host task owned by the page until its outcome has been read. The
  // affected scenario must not leave a CDP-awaited async evaluation spanning
@@ -186,7 +222,7 @@ async function main(){
   await row(page,'room-a-extra-1').locator('[data-room-tab-open]').click();
   await page.waitForFunction(()=>MouseTest.model.classicTabId==='room-a-extra-1');await count(page,3);
   assert.deepEqual(await grid(page),original,'Viewing an outside tab does not move it onto the table');
-  assert.equal(await page.locator('#tabstrip .tab-item').count(),12);
+  assert.equal(await page.locator('#tabstrip .tab-item').count(),15,'Single-window header includes placed and outside tabs');
   await openPanel(page);await row(page,'room-a-extra-2').locator('[data-room-tab-close]').click();await count(page,2);
   assert.equal(host.tabs.some(tab=>tab.id==='room-a-extra-2'),false);assert.equal(host.tabs.some(tab=>tab.id==='room-b-extra-2'),true);
   assert.deepEqual(await grid(page),original);
@@ -209,12 +245,12 @@ async function main(){
   }
   record('cached-page-preview-list-grid-and-room-wording',{fixturePreview:true,views});
   await closePanel(page);await page.waitForFunction(()=>integration.calls.filter(call=>call.method==='settingsOverlay').at(-1)?.value.open===false);
-  record('twelve-visible-panes-outside-preview-close-and-native-viewport-preservation',{initial:3,afterClose:2,visibleHeaderTabs:12});
+  record('twelve-visible-panes-outside-preview-close-and-native-viewport-preservation',{initial:3,afterClose:2,visibleHeaderTabs:14,roomPaneLimit:12});
 
   await page.evaluate(()=>MouseTest.returnToGrid());
   await page.locator('#new-tab').click();await count(page,3);
   assert.deepEqual(await grid(page),original,'The ordinary plus keeps twelve occupied panes and creates an outside tab');
-  assert.equal(await page.locator('#tabstrip .tab-item').count(),12);
+  assert.equal(await page.locator('#tabstrip .tab-item').count(),15,'The newly opened outside tab stays in the complete single-window header');
   assert.equal(await page.evaluate(()=>MouseTest.model.state.tabs.find(tab=>tab.id===MouseTest.model.classicTabId)?.internal),true);
   await page.evaluate(()=>MouseTest.returnToGrid());await openPanel(page);
   const outside=await page.locator('.pane .page-slot').first().boundingBox();assert.ok(outside);
@@ -244,6 +280,19 @@ async function main(){
   assert.equal(await page.locator('.room-tab-row').count(),100,'99+ caps the label, never the accessible tab list');
   assert.equal(await page.locator('#tabstrip .tab-item').count(),1);
   record('zero-ninety-nine-one-hundred-counter-boundaries',{counts:[0,99,100],lastLabel:'99+',lastRows:100});
+
+  for(const theme of ['light','dark']){
+   await fresh({placed:7,extra:16});await page.evaluate(theme=>MouseTest.setTheme(theme),theme);const before=await grid(page);await openPanel(page);
+   const geometry=await drawerScrollReadback(page);assert.equal(geometry.rows.length,16);
+   await page.screenshot({path:path.join(output,'room-tabs-scroll-'+theme+'-top.png'),scale:'css'});
+   await page.locator('.room-tabs-list').hover();await page.mouse.wheel(0,geometry.scrollHeight);
+   await page.waitForFunction(()=>{const list=document.querySelector('.room-tabs-list');return list.scrollTop+list.clientHeight>=list.scrollHeight-2;});
+   const last=row(page,'room-a-extra-16');await last.locator('[data-room-tab-close]').click();await count(page,15);
+   assert.equal(host.tabs.some(tab=>tab.id==='room-a-extra-16'),false,'The last scrolled card has a usable close button');
+   assert.deepEqual(await grid(page),before,'Closing an outside card preserves all placed windows');
+   await drawerScrollReadback(page);await page.screenshot({path:path.join(output,'room-tabs-scroll-'+theme+'-bottom.png'),scale:'css'});
+   record('outside-card-scroll-keeps-close-actions-'+theme,{initialRows:16,afterClose:15,geometry});
+  }
 
   await fresh({placed:2,panes:3,extra:2});const emptyBefore=await grid(page),shortHeader=await headerGeometry(page);await openPanel(page);
   await row(page,'room-a-extra-1').locator('[data-room-tab-place]').click();
@@ -293,12 +342,32 @@ async function main(){
   assert.equal(await page.locator('#room-tabs-room').textContent(),'Настройки');
   record('english-controls-preserve-user-tab-title-and-custom-room-name');
 
+  await fresh({placed:12,extra:88});const hundredGrid=await grid(page),hundredIds=host.tabs.map(tab=>tab.id),dragId='room-a-extra-88';
+  await page.evaluate(id=>MouseTest.showClassic(id),dragId);
+  const hundred=await classicHeaderReadback(page,100);assert.equal(hundred.density,'icons');assert.ok(hundred.scrollWidth>hundred.clientWidth);
+  assert.equal(hundred.tabs.filter(tab=>tab.group==='placed').length,12);assert.equal(hundred.tabs.filter(tab=>tab.group==='outside').length,88);
+  await page.screenshot({path:path.join(output,'room-tabs-hundred-classic.png'),scale:'css'});
+  await page.locator('#new-tab').click();await page.waitForFunction(()=>MouseTest.model.classicTabId.startsWith('fixture-new-'));
+  const newest=await classicHeaderReadback(page,101);assert.equal(newest.tabs.find(tab=>tab.active).id,await page.evaluate(()=>MouseTest.model.classicTabId));
+  assert.deepEqual(await grid(page),hundredGrid,'Opening the 101st tab preserves all twelve room placements');
+  await page.evaluate(id=>MouseTest.showClassic(id),dragId);await classicHeaderReadback(page,101);
+  const source=await page.locator('#tabstrip .tab-item[data-tab="'+dragId+'"] .tab-title').boundingBox();assert.ok(source);
+  await page.mouse.move(source.x+source.width/2,source.y+source.height/2);await page.mouse.down();
+  await page.mouse.move(source.x+source.width/2,source.y+source.height/2+12,{steps:2});await page.waitForFunction(()=>MouseTest.model.swapDrag&&!MouseTest.model.classicTabId);
+  const destination=await page.locator('.pane[data-pane="p1"] .page-slot').boundingBox();assert.ok(destination);
+  await page.mouse.move(destination.x+destination.width/2,destination.y+destination.height/2,{steps:12});await page.mouse.up();
+  await page.waitForFunction(id=>MouseTest.model.slots.p1===id&&!MouseTest.model.swapDrag,dragId);await page.evaluate(()=>MouseFlush());
+  assert.equal(await page.locator('#tabstrip .tab-item').count(),12,'Only the room view retains the twelve-tab limit');
+  assert.equal(host.preferences().slots.p1,dragId,'Real pointer drag places the outside header tab through DesktopBank');
+  assert.deepEqual(host.tabs.filter(tab=>hundredIds.includes(tab.id)).map(tab=>tab.id),hundredIds,'Header navigation and dragging preserve every original tab');
+  record('hundred-tab-header-placement-groups-favicon-compression-new-tab-reveal-and-real-drag',{hundred,newest,drag:{id:dragId,pane:'p1'},roomPaneLimit:12});
+
   await fresh({placed:2,extra:3,platform:'win32'});
   assert.equal(await page.locator('#room-tabs-button').isVisible(),false);assert.equal(await page.locator('#room-tabs-panel').isVisible(),false);
   assert.equal(await page.locator('#tabstrip .tab-item').count(),5,'Windows retains its previous complete tab strip');
   record('macos-only-feature-boundary-windows-tab-strip-preserved');
   assert.deepEqual(errors,[],'Complete shipped shell must not emit uncaught page errors');
-  const summary={schema:1,pass:true,browser:await browser.version(),sandbox:true,reports,pageErrors:errors,limitations:['Native macOS elevation and page rendering are host fixtures; installed-app proof is separate','Fixture pages contain no live websites; production DesktopBank handles ownership, pins and serialization'],sourceHashes:Object.fromEntries(['browser.js','room-tabs.js','room-tabs.css','index.html'].filter(name=>fs.existsSync(path.join(root,name))).map(name=>[name,crypto.createHash('sha256').update(fs.readFileSync(path.join(root,name))).digest('hex')]))};
+  const summary={schema:1,pass:true,browser:await browser.version(),sandbox:true,reports,pageErrors:errors,limitations:['Native macOS elevation and page rendering are host fixtures; installed-app proof is separate','Fixture pages contain no live websites; production DesktopBank handles ownership, pins and serialization'],sourceHashes:Object.fromEntries(['browser.js','room-tabs.js','room-tabs.css','index.html','mouse-613-ui.js','mouse-613.css','mac-workspace-polish.css','browser.css','chrome-glass.css','layout.js'].map(name=>[name,crypto.createHash('sha256').update(fs.readFileSync(path.join(root,name))).digest('hex')]))};
   fs.writeFileSync(path.join(output,'summary.json'),JSON.stringify(summary,null,2)+'\n');console.log('MOUSE_ROOM_TABS_UI_PASS '+reports.length);
  }catch(error){await page?.screenshot({path:path.join(output,'failure.png')}).catch(()=>{});fs.writeFileSync(path.join(output,'failure.json'),JSON.stringify({pass:false,message:error.message,stack:error.stack,errors,reports},null,2)+'\n');throw error;}
  finally{await browser?.close();await new Promise(resolve=>server.close(resolve));}

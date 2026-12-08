@@ -161,17 +161,27 @@ function encodeData(doc, key, value) {
 
 class PasswordVault {
   #file; #safeStorage; #profile; #fs; #auth; #isAllowed; #now; #setTimer; #clearTimer; #onChange; #accountId; #accountBound = false;
+  #deviceStore = null;
   #generation = 0; #pending = 0; #queue = Promise.resolve(); #key = null; #vaultId = null; #grant = null; #timer = null; #expiresAt = 0;
   #initialized = false; #configured = false; #legacy = false; #disposed = false; #count = 0; #ack = false;
   #settings = {...DEFAULT_SETTINGS}; #system = null; #systemStatus = {available: false, touchIdAvailable: false, reason: 'MOUSE_LOCAL_AUTH_UNAVAILABLE'};
   constructor({file, legacyFile, safeStorage, localAuth, namespace = path.dirname(file || ''), accountId = null, isAllowed = () => true,
-    onChange = () => {}, now = Date.now, fsImpl = fs, setTimer = setTimeout, clearTimer = clearTimeout} = {}) {
+    onChange = () => {}, now = Date.now, fsImpl = fs, setTimer = setTimeout, clearTimer = clearTimeout, deviceSave = false} = {}) {
     if (typeof file !== 'string' || !path.isAbsolute(file) || file.includes('\0') || !namespace || typeof namespace !== 'string'
       || legacyFile && path.resolve(legacyFile) !== path.resolve(file) || accountId !== null && !validAccountId(accountId)) throw fail('MOUSE_PASSWORD_INPUT');
     this.#accountId = accountId;
     this.#file = path.resolve(file); this.#profile = hash(namespace); this.#safeStorage = safeStorage;
     this.#fs = fsImpl; this.#isAllowed = isAllowed; this.#now = now; this.#onChange = onChange; this.#setTimer = setTimer; this.#clearTimer = clearTimer;
     this.#auth = localAuth || new LocalAuth({namespace, isAllowed});
+    if (deviceSave) this.#deviceStore = new (require('./mouse-password-device-store.cjs').PasswordDeviceStore)({
+      file: this.#file + '.pending', namespace, accountId: () => this.#accountId, safeStorage,
+      settings: DEFAULT_SETTINGS, now, fsImpl});
+  }
+  // Only the verified, native profile-adoption path may claim a guest vault.
+  // Neither its physical file nor the Chromium/storage namespace changes.
+  adoptAccountId(accountId) {
+    if (!validAccountId(accountId) || this.#accountId !== null && this.#accountId !== accountId) throw fail('MOUSE_PASSWORD_ACCOUNT');
+    if (this.#accountId !== accountId) { this.lock('account-adopted'); this.#accountId = accountId; this.#initialized = false; }
   }
   #guard(ticket) {
     if (this.#disposed || ticket !== this.#generation) throw fail('MOUSE_PASSWORD_CANCELLED');
@@ -201,6 +211,8 @@ class PasswordVault {
     const available = !this.#disposed && this.#isAllowed();
     return {available, configured: this.#configured, legacy: this.#legacy, unlocked: available && !!this.#key,
       accountId: this.#accountId, accountBound: this.#accountBound,
+      saveWithoutUnlock: available && this.#accountId !== null && !!this.#deviceStore?.available(),
+      revealSession: !!this.#deviceStore,
       migrationRequired: this.#accountId !== null && (this.#configured || this.#legacy) && !this.#accountBound,
       count: available && this.#key ? this.#count : 0, recoveryAcknowledged: this.#ack,
       settings: {...this.#settings}, expiresAt: available && this.#key ? this.#expiresAt : null,
@@ -221,6 +233,9 @@ class PasswordVault {
       this.#configured = read.kind === 'vault'; this.#legacy = read.kind === 'legacy'; this.#system = read.doc?.system || null;
       this.#accountBound = this.#accountId !== null && read.doc?.accountId === this.#accountId;
       this.#systemStatus = await this.#auth.status(); this.#guard(ticket);
+      if (this.#deviceStore && this.#accountId !== null && this.#deviceStore.available()) {
+        this.#settings = await this.#deviceStore.loadSettings(() => this.#guard(ticket)); this.#guard(ticket);
+      }
       this.#initialized = true; return this.state();
     });
   }
@@ -293,6 +308,27 @@ class PasswordVault {
     try { data = decodeData(read.doc, this.#key); }
     catch (error) { this.lock('changed'); throw error; }
     return {...read, data};
+  }
+  async #mergeDeviceSaves(ticket) {
+    if (!this.#deviceStore || this.#accountId === null || !this.#accountBound || !this.#key) return;
+    await this.#deviceStore.drain(async entries => {
+      const read = await this.#loaded(ticket, true);
+      try {
+        for (const item of entries) {
+          const old = read.data.entries.find(row => row.origin === item.origin && row.username === item.username);
+          if (old) {
+            if (item.mode === 'save' && old.password !== item.password) {
+              old.password = item.password; old.title = item.title; old.updatedAt = Math.max(old.createdAt, item.updatedAt);
+            }
+          } else {
+            if (read.data.entries.length >= MAX_ENTRIES) throw fail('MOUSE_PASSWORD_LIMIT');
+            const {mode: _mode, ...row} = item; read.data.entries.push({...row});
+          }
+        }
+        encodeData(read.doc, this.#key, read.data); await this.#write(read.doc, read.hash, ticket); this.#guard(ticket);
+        this.#count = read.data.entries.length;
+      } finally { clearSecrets(read.data.entries); }
+    }, () => this.#guard(ticket));
   }
   async #authenticated(read, auth, ticket) {
     if (read.kind !== 'vault') throw fail('MOUSE_PASSWORD_UNCONFIGURED');
@@ -427,7 +463,7 @@ class PasswordVault {
   unlock(auth = {}) {
     return this.#run(async ticket => {
       const read = await this.#read(); this.#guard(ticket); let unlocked;
-      try { unlocked = await this.#authenticated(read, auth, ticket); this.#guard(ticket); this.#adopt(read.doc, unlocked.key, unlocked.data); this.#notify(); return this.state(); }
+      try { unlocked = await this.#authenticated(read, auth, ticket); this.#guard(ticket); this.#adopt(read.doc, unlocked.key, unlocked.data); await this.#mergeDeviceSaves(ticket); this.#notify(); return this.state(); }
       finally { read.legacyBytes?.fill(0); unlocked?.key.fill(0); unlocked?.wrapping.fill(0); clearSecrets(unlocked?.data.entries); }
     });
   }
@@ -446,6 +482,7 @@ class PasswordVault {
   }
   list({query = '', offset = 0} = {}) {
     return this.#run(async ticket => {
+      await this.#mergeDeviceSaves(ticket);
       const read = await this.#loaded(ticket);
       try {
         const q = String(query).slice(0, 500).toLocaleLowerCase();
@@ -458,6 +495,9 @@ class PasswordVault {
   upsert(record) {
     return this.#run(async ticket => {
       if (!validCredential(record)) throw fail('MOUSE_PASSWORD_INPUT');
+      if (this.#deviceStore && this.#accountId !== null) {
+        const saved = await this.#deviceStore.upsert(record, () => this.#guard(ticket)); this.#guard(ticket); this.#notify(); return saved;
+      }
       const read = await this.#loaded(ticket, true);
       try {
         if (!read.data.settings.offerSave) throw fail('MOUSE_PASSWORD_DISABLED');
@@ -479,6 +519,7 @@ class PasswordVault {
   merge(records, externalGuard = () => {}) {
     return this.#run(async ticket => {
       if (!Array.isArray(records) || records.length > MAX_ENTRIES) throw fail('MOUSE_PASSWORD_LIMIT');
+      await this.#mergeDeviceSaves(ticket);
       externalGuard(); const read = await this.#loaded(ticket, true);
       try {
         externalGuard();
@@ -519,6 +560,20 @@ class PasswordVault {
       this.#grant = null;
       if (!validId(auth.id) || !['fill', 'reveal', 'copy', 'remove'].includes(auth.purpose)
         || auth.purpose === 'fill' && (!auth.origin || origin(auth.origin) !== auth.origin)) throw fail('MOUSE_PASSWORD_INPUT');
+      if (this.#deviceStore && auth.password === undefined && auth.method === undefined) {
+        // One explicit key entry opens the manager. Row actions retain their
+        // origin/purpose/expiry-bound grants without asking for that key again.
+        await this.#mergeDeviceSaves(ticket);
+        const read = await this.#loaded(ticket, true);
+        try {
+          const row = read.data.entries.find(item => item.id === auth.id);
+          if (!row) throw fail('MOUSE_PASSWORD_NOT_FOUND');
+          if (auth.purpose === 'fill' && (auth.origin !== row.origin || !read.data.settings.fill)) throw fail('MOUSE_PASSWORD_DISABLED');
+          this.#grant = {id: row.id, purpose: auth.purpose, origin: auth.purpose === 'fill' ? row.origin : null,
+            hash: read.hash, generation: ticket, expiresAt: Math.min(this.#expiresAt, this.#now() + GRANT_TTL_MS)};
+          return {authorized: true, expiresAt: this.#grant.expiresAt};
+        } finally { clearSecrets(read.data.entries); }
+      }
       const read = await this.#read(); this.#guard(ticket); let unlocked;
       try {
         unlocked = await this.#authenticated(read, auth, ticket); this.#guard(ticket);
@@ -572,6 +627,7 @@ class PasswordVault {
       try {
         const next = {...read.data.settings, ...changes}; if (!validSettings(next)) throw fail('MOUSE_PASSWORD_INPUT');
         read.data.settings = next; encodeData(read.doc, this.#key, read.data); await this.#write(read.doc, read.hash, ticket); this.#guard(ticket);
+        if (this.#deviceStore && this.#accountId !== null) await this.#deviceStore.setSettings(next, () => this.#guard(ticket));
         this.#adopt(read.doc, this.#key, read.data); this.#notify(); return this.state();
       } finally { clearSecrets(read.data.entries); }
     });
