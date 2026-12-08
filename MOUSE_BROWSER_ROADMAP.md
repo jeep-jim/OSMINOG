@@ -8,7 +8,7 @@ Source `2035505a`/[47687344913/1](https://github.com/jeep-jim/OSMINOG/actions/ru
 
 ## Android63 — в работе
 
-Source34 `8911ab7f`/[47995907593](https://github.com/jeep-jim/OSMINOG/actions/runs/47995907593): build144 PASS, native FAIL22/40. [Source35 CPU NativeWindow](docs/desktop/2026-12-08-mouse663-emulator-renderer.md): candidate,24 gates прежние; signed662→663/publish pending.
+Source35 `1f5aa84b`/[47999102356](https://github.com/jeep-jim/OSMINOG/actions/runs/47999102356): build144 PASS; native boot/XCB FAIL до APK. [Audit/retry](desktop/home-android/verification/2026-12-08-source35-boot.md): app/24 gates прежние; signed662→663/publish pending.
 
 ## Android62 — опубликован
 
