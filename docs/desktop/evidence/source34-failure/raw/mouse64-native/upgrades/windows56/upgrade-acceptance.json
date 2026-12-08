@@ -1,0 +1,125 @@
+{
+  "schema": 1,
+  "status": "PASS",
+  "from": "6.0.56",
+  "to": "6.0.64",
+  "platform": "win32",
+  "package": {
+    "name": "Mouse-Browser-6.0.64-Windows-x64.exe",
+    "size": 119634759,
+    "sha256": "77d4fe554456a2c4c7b5da9efed8d3fd034c895747f66ba2161ee2f8a5c95dfe"
+  },
+  "baseline": {
+    "name": "Mouse-Browser-6.0.56-Windows-x64.exe",
+    "tag": "mouse-windows-v6.0.56-x64",
+    "size": 123386906,
+    "sha256": "baa29c268f0dbe51eea00318dfb4e0529e042a2eae4e6173e0d4f88013fafb3a",
+    "source": "c258f519821f5d3240463145c27f5c893dbf83a2"
+  },
+  "nativePids": [
+    5156,
+    5136,
+    5668,
+    3100,
+    2732,
+    7260
+  ],
+  "publicChannelDownloadVerified": false,
+  "raw": [
+    {
+      "file": "mouse-637-update-button-available.png",
+      "bytes": 112307,
+      "sha256": "1a3cfdb48be9b62e10f32514686778c75deba4148a5e2f0206598fbafa3797d8"
+    },
+    {
+      "file": "mouse-637-update-button-native-app.log",
+      "bytes": 1818,
+      "sha256": "9be95ab874d9bafb4b0f4aa8540a4c37a9232ce83060aa08c9680d165bec2f6e"
+    },
+    {
+      "file": "mouse-637-update-button-native-ready.log",
+      "bytes": 6,
+      "sha256": "d4ad6e1ee005507fd2ec0dd11a5ff0864efe6a69daae68dea9a3caf3dc61c64f"
+    },
+    {
+      "file": "mouse-637-update-button-native-startup-quit.log",
+      "bytes": 585,
+      "sha256": "201884071c1445def77d81008e898a791cc5156b87ed5a2aa7b43e9f2a7baaf9"
+    },
+    {
+      "file": "mouse-637-update-button-native-startup-ready.log",
+      "bytes": 458,
+      "sha256": "8e897cd6e347f5e85f682eae7851fc8130d164645b4a38289036d7344b574bde"
+    },
+    {
+      "file": "mouse-637-update-button-native.json",
+      "bytes": 17763,
+      "sha256": "7248e22afff491e18b0cdaccd74f31c37a4c04bfdda7c5e550c1ae40594f0d4e"
+    },
+    {
+      "file": "mouse-637-update-button-native.log",
+      "bytes": 36,
+      "sha256": "c3c0da4cde56c3796222fdee45edb4149cdc306a46e12d7be6e73d1381a1387c"
+    },
+    {
+      "file": "mouse-637-update-button-profile-read.json",
+      "bytes": 2679,
+      "sha256": "cfbd74a06fcd9e4c57c522a5e4545ab53b1573db409cf0ae93441a0ea61c4fcd"
+    },
+    {
+      "file": "mouse-637-update-button-profile-read.log",
+      "bytes": 36,
+      "sha256": "01f8f85ddbe06f42ec1c4d6ba64d9c5e7bf29c105e91e2c40dc858f9585d1a19"
+    },
+    {
+      "file": "mouse-637-update-button-profile-write.json",
+      "bytes": 2521,
+      "sha256": "3c89027d33b1b9ebbba34a5db6958cba82cb1951c246cf91986fc53d77a27d07"
+    },
+    {
+      "file": "mouse-637-update-button-profile-write.log",
+      "bytes": 37,
+      "sha256": "68c411e8b2b4b88c1b2616fba84c53517e9d7978d8819fbce470e80894cd0864"
+    },
+    {
+      "file": "mouse-637-update-button-ready.png",
+      "bytes": 127860,
+      "sha256": "7b9bcd1ba738b229479225ef0d7ac64aa992cb1dfaf24b53e1878152dced83a9"
+    },
+    {
+      "file": "mouse-637-update-button.json",
+      "bytes": 29619,
+      "sha256": "63c81a663535f1755a26a99aa9b0ba2e1bcaef999b115b19df0fd6129a041319"
+    },
+    {
+      "file": "mouse-637-upgrade-read.json",
+      "bytes": 2931,
+      "sha256": "1dd45ba5481962686512bb855ae5b75b85b2da7fd581b43ddc05934fd86f7ec6"
+    },
+    {
+      "file": "mouse-637-upgrade-read.log",
+      "bytes": 36,
+      "sha256": "01f8f85ddbe06f42ec1c4d6ba64d9c5e7bf29c105e91e2c40dc858f9585d1a19"
+    },
+    {
+      "file": "mouse-637-upgrade-write.json",
+      "bytes": 2587,
+      "sha256": "e9929a12235c085ddeaa9f76823bc5857c1623706fd949e20c991a044a141687"
+    },
+    {
+      "file": "mouse-637-upgrade-write.log",
+      "bytes": 37,
+      "sha256": "68c411e8b2b4b88c1b2616fba84c53517e9d7978d8819fbce470e80894cd0864"
+    },
+    {
+      "file": "mouse-637-upgrade.json",
+      "bytes": 9430,
+      "sha256": "fe175cfa6d8f5fb230492b0eda9b25f79df00cd4da516496879f290da39561ff"
+    }
+  ],
+  "passed": true,
+  "actual56Upgrade": true,
+  "physicalUserDeviceVerified": false,
+  "predecessorInstallerBlob": "8ca34a6e68975ff4775f2e3e753e7b237a4142a9",
+  "predecessorInstallerSha256": "d1afe1107ae9de1e9ab104a6fb88011cae60b751ecdb9f136ebde2bf6b6100aa"
+}

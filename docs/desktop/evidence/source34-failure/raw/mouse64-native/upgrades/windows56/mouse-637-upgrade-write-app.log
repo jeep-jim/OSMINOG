@@ -1,0 +1,14 @@
+
+
+DevTools listening on ws://127.0.0.1:56728/devtools/browser/e630f60d-4710-48ca-82a6-f86010f86ac1
+MOUSE_656_WELCOME_NATIVE_PASS
+(node:5668) MaxListenersExceededWarning: Possible EventEmitter memory leak detected. 11 will-quit listeners added to [EventEmitter]. MaxListeners is 10. Use emitter.setMaxListeners() to increase limit
+(Use `Mouse Browser --trace-warnings ...` to show where the warning was created)
+(node:5668) MaxListenersExceededWarning: Possible EventEmitter memory leak detected. 11 did-start-navigation listeners added to [WebContents]. MaxListeners is 10. Use emitter.setMaxListeners() to increase limit
+(node:5668) MaxListenersExceededWarning: Possible EventEmitter memory leak detected. 11 closed listeners added to [BaseWindow]. MaxListeners is 10. Use emitter.setMaxListeners() to increase limit
+(node:5668) MaxListenersExceededWarning: Possible EventEmitter memory leak detected. 11 did-start-navigation listeners added to [WebContents]. MaxListeners is 10. Use emitter.setMaxListeners() to increase limit
+(node:5668) MaxListenersExceededWarning: Possible EventEmitter memory leak detected. 11 destroyed listeners added to [WebContents]. MaxListeners is 10. Use emitter.setMaxListeners() to increase limit
+MOUSE_READY 6.0.56
+MOUSE_EXIT_SAVED
+MOUSE_WINDOW_CLOSED
+MOUSE_APP_QUIT

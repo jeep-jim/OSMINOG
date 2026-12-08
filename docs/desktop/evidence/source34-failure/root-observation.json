@@ -1,0 +1,216 @@
+{
+  "schema": 1,
+  "source": "9697d832e1d602e38e1ab4a45b6cf331b5d3a31c",
+  "run": 47974430754,
+  "attempt": 1,
+  "job": 147170881997,
+  "wholeConclusion": "failure",
+  "archive": {
+    "id": 16132176514,
+    "size": 149216572,
+    "sha256": "a72b372acfc110ca8883255101a1ef7397ebbd3235d0e1e200b1b385f48ce7a1"
+  },
+  "allMembersVerified": 1198,
+  "totalMemberBytes": 236043754,
+  "artifactApiUnchanged": true,
+  "originalTerminalFetchedOnce": true,
+  "originalZipDownloadedOnce": true,
+  "phaseObservation": {
+    "scope": "Historical Source34 production56 upgrade phase only; not whole source/Source35/Windows65 acceptance",
+    "receiptStatus": "PASS",
+    "package": {
+      "name": "Mouse-Browser-6.0.64-Windows-x64.exe",
+      "size": 119634759,
+      "sha256": "77d4fe554456a2c4c7b5da9efed8d3fd034c895747f66ba2161ee2f8a5c95dfe"
+    },
+    "baseline": {
+      "name": "Mouse-Browser-6.0.56-Windows-x64.exe",
+      "tag": "mouse-windows-v6.0.56-x64",
+      "size": 123386906,
+      "sha256": "baa29c268f0dbe51eea00318dfb4e0529e042a2eae4e6173e0d4f88013fafb3a",
+      "source": "c258f519821f5d3240463145c27f5c893dbf83a2"
+    },
+    "rawBindingsVerified": [
+      {
+        "name": "mouse64-native/upgrades/windows56/mouse-637-update-button-available.png",
+        "size": 112307,
+        "sha256": "1a3cfdb48be9b62e10f32514686778c75deba4148a5e2f0206598fbafa3797d8"
+      },
+      {
+        "name": "mouse64-native/upgrades/windows56/mouse-637-update-button-native-app.log",
+        "size": 1818,
+        "sha256": "9be95ab874d9bafb4b0f4aa8540a4c37a9232ce83060aa08c9680d165bec2f6e"
+      },
+      {
+        "name": "mouse64-native/upgrades/windows56/mouse-637-update-button-native-ready.log",
+        "size": 6,
+        "sha256": "d4ad6e1ee005507fd2ec0dd11a5ff0864efe6a69daae68dea9a3caf3dc61c64f"
+      },
+      {
+        "name": "mouse64-native/upgrades/windows56/mouse-637-update-button-native-startup-quit.log",
+        "size": 585,
+        "sha256": "201884071c1445def77d81008e898a791cc5156b87ed5a2aa7b43e9f2a7baaf9"
+      },
+      {
+        "name": "mouse64-native/upgrades/windows56/mouse-637-update-button-native-startup-ready.log",
+        "size": 458,
+        "sha256": "8e897cd6e347f5e85f682eae7851fc8130d164645b4a38289036d7344b574bde"
+      },
+      {
+        "name": "mouse64-native/upgrades/windows56/mouse-637-update-button-native.json",
+        "size": 17763,
+        "sha256": "7248e22afff491e18b0cdaccd74f31c37a4c04bfdda7c5e550c1ae40594f0d4e"
+      },
+      {
+        "name": "mouse64-native/upgrades/windows56/mouse-637-update-button-native.log",
+        "size": 36,
+        "sha256": "c3c0da4cde56c3796222fdee45edb4149cdc306a46e12d7be6e73d1381a1387c"
+      },
+      {
+        "name": "mouse64-native/upgrades/windows56/mouse-637-update-button-profile-read.json",
+        "size": 2679,
+        "sha256": "cfbd74a06fcd9e4c57c522a5e4545ab53b1573db409cf0ae93441a0ea61c4fcd"
+      },
+      {
+        "name": "mouse64-native/upgrades/windows56/mouse-637-update-button-profile-read.log",
+        "size": 36,
+        "sha256": "01f8f85ddbe06f42ec1c4d6ba64d9c5e7bf29c105e91e2c40dc858f9585d1a19"
+      },
+      {
+        "name": "mouse64-native/upgrades/windows56/mouse-637-update-button-profile-write.json",
+        "size": 2521,
+        "sha256": "3c89027d33b1b9ebbba34a5db6958cba82cb1951c246cf91986fc53d77a27d07"
+      },
+      {
+        "name": "mouse64-native/upgrades/windows56/mouse-637-update-button-profile-write.log",
+        "size": 37,
+        "sha256": "68c411e8b2b4b88c1b2616fba84c53517e9d7978d8819fbce470e80894cd0864"
+      },
+      {
+        "name": "mouse64-native/upgrades/windows56/mouse-637-update-button-ready.png",
+        "size": 127860,
+        "sha256": "7b9bcd1ba738b229479225ef0d7ac64aa992cb1dfaf24b53e1878152dced83a9"
+      },
+      {
+        "name": "mouse64-native/upgrades/windows56/mouse-637-update-button.json",
+        "size": 29619,
+        "sha256": "63c81a663535f1755a26a99aa9b0ba2e1bcaef999b115b19df0fd6129a041319"
+      },
+      {
+        "name": "mouse64-native/upgrades/windows56/mouse-637-upgrade-read.json",
+        "size": 2931,
+        "sha256": "1dd45ba5481962686512bb855ae5b75b85b2da7fd581b43ddc05934fd86f7ec6"
+      },
+      {
+        "name": "mouse64-native/upgrades/windows56/mouse-637-upgrade-read.log",
+        "size": 36,
+        "sha256": "01f8f85ddbe06f42ec1c4d6ba64d9c5e7bf29c105e91e2c40dc858f9585d1a19"
+      },
+      {
+        "name": "mouse64-native/upgrades/windows56/mouse-637-upgrade-write.json",
+        "size": 2587,
+        "sha256": "e9929a12235c085ddeaa9f76823bc5857c1623706fd949e20c991a044a141687"
+      },
+      {
+        "name": "mouse64-native/upgrades/windows56/mouse-637-upgrade-write.log",
+        "size": 37,
+        "sha256": "68c411e8b2b4b88c1b2616fba84c53517e9d7978d8819fbce470e80894cd0864"
+      },
+      {
+        "name": "mouse64-native/upgrades/windows56/mouse-637-upgrade.json",
+        "size": 9430,
+        "sha256": "fe175cfa6d8f5fb230492b0eda9b25f79df00cd4da516496879f290da39561ff"
+      }
+    ],
+    "kernelInstances": [
+      {
+        "role": "button-write",
+        "pid": 5156,
+        "creationTime100ns": "134411725877524222",
+        "userSID": "S-1-5-21-3699051342-101845505-2735656583-500",
+        "executable": "D:\\a\\_temp\\mouse664-windows-button-iv4ljbzo\\Mouse installed\\Mouse Browser.exe",
+        "profile": "D:\\a\\_temp\\mouse664-windows-button-iv4ljbzo\\Existing636 profile",
+        "sentinelSha256": "d814d542e812fdd7f02625de2d6dfde59b4c230aee550259362f1ab85280d04b",
+        "action": "identity"
+      },
+      {
+        "role": "button-old",
+        "pid": 2732,
+        "creationTime100ns": "134411725910530226",
+        "userSID": "S-1-5-21-3699051342-101845505-2735656583-500",
+        "executable": "D:\\a\\_temp\\mouse664-windows-button-iv4ljbzo\\Mouse installed\\Mouse Browser.exe",
+        "profile": "D:\\a\\_temp\\mouse664-windows-button-iv4ljbzo\\Existing636 profile",
+        "sentinelSha256": "d814d542e812fdd7f02625de2d6dfde59b4c230aee550259362f1ab85280d04b",
+        "action": "identity"
+      },
+      {
+        "role": "button-new",
+        "pid": 7260,
+        "creationTime100ns": "134411726196078463",
+        "userSID": "S-1-5-21-3699051342-101845505-2735656583-500",
+        "executable": "D:\\a\\_temp\\mouse664-windows-button-iv4ljbzo\\Mouse installed\\Mouse Browser.exe",
+        "profile": "D:\\a\\_temp\\mouse664-windows-button-iv4ljbzo\\Existing636 profile",
+        "sentinelSha256": "d814d542e812fdd7f02625de2d6dfde59b4c230aee550259362f1ab85280d04b",
+        "action": "witness-quit"
+      },
+      {
+        "role": "button-read",
+        "pid": 5136,
+        "creationTime100ns": "134411726210149601",
+        "userSID": "S-1-5-21-3699051342-101845505-2735656583-500",
+        "executable": "D:\\a\\_temp\\mouse664-windows-button-iv4ljbzo\\Mouse installed\\Mouse Browser.exe",
+        "profile": "D:\\a\\_temp\\mouse664-windows-button-iv4ljbzo\\Existing636 profile",
+        "sentinelSha256": "d814d542e812fdd7f02625de2d6dfde59b4c230aee550259362f1ab85280d04b",
+        "action": "identity"
+      },
+      {
+        "role": "replacement-write",
+        "pid": 5668,
+        "creationTime100ns": "134411726315139617",
+        "userSID": "S-1-5-21-3699051342-101845505-2735656583-500",
+        "executable": "D:\\a\\_temp\\mouse664-windows-replacement-o0kytfu5\\Mouse Browser обновление64\\Mouse Browser.exe",
+        "profile": "D:\\a\\_temp\\mouse664-windows-replacement-o0kytfu5\\Существующий профиль 56",
+        "sentinelSha256": "97e4d999abfb7779bb5f3041d961d877e0a098a63f062d74e49e780eec9a216e",
+        "action": "identity"
+      },
+      {
+        "role": "replacement-read",
+        "pid": 3100,
+        "creationTime100ns": "134411726451957529",
+        "userSID": "S-1-5-21-3699051342-101845505-2735656583-500",
+        "executable": "D:\\a\\_temp\\mouse664-windows-replacement-o0kytfu5\\Mouse Browser обновление64\\Mouse Browser.exe",
+        "profile": "D:\\a\\_temp\\mouse664-windows-replacement-o0kytfu5\\Существующий профиль 56",
+        "sentinelSha256": "97e4d999abfb7779bb5f3041d961d877e0a098a63f062d74e49e780eec9a216e",
+        "action": "identity"
+      }
+    ],
+    "allSixInstancesDistinct": true,
+    "sameUser": true,
+    "numericPidsAllDifferentInThisRun": true,
+    "nativeNumericPidReuseObserved": false,
+    "fourOriginalProfileChildrenExitedZeroWithoutSignal": true,
+    "originalSaveQuitMarkersRequired": true,
+    "previousWriterReceiptExact": true,
+    "fourNativeClickIdentityBindingsVerified": true,
+    "newWitnessGracefulExitVerified": true
+  },
+  "failure": {
+    "name": "Error",
+    "message": "Notebook native fixture timeout: actual owned native archive deletion confirmation",
+    "stack": "Error: Notebook native fixture timeout: actual owned native archive deletion confirmation\n    at until (D:\\a\\_temp\\Проверка Mouse Browser 8fe522cfdbcc\\Установленная копия x64\\resources\\app.asar\\mouse-664-windows-notebook-smoke.cjs:27:223)\n    at async confirmDelete (D:\\a\\_temp\\Проверка Mouse Browser 8fe522cfdbcc\\Установленная копия x64\\resources\\app.asar\\mouse-664-windows-notebook-smoke.cjs:123:18)\n    at async notebookSmoke (D:\\a\\_temp\\Проверка Mouse Browser 8fe522cfdbcc\\Установленная копия x64\\resources\\app.asar\\mouse-664-windows-notebook-smoke.cjs:148:239)\n    at async D:\\a\\_temp\\Проверка Mouse Browser 8fe522cfdbcc\\Установленная копия x64\\resources\\app.asar\\mouse-main.cjs:412:105",
+    "pid": 5584,
+    "completedKeys": 11,
+    "completedDialogs": 0,
+    "failedPollRowsUnavailable": true,
+    "image": {
+      "size": 217515,
+      "sha256": "c17b83e5307c5450ef7bafffc07a5a6df34e55159627fda96d182a2de34ed65a"
+    },
+    "shellCaptureIsNotNativeModalImage": true,
+    "alreadyAddressedBySource35": "43de3ed40471356d8f10238249dc535978d53611"
+  },
+  "sourceAccepted": false,
+  "publicChannelDownloadVerified": false,
+  "physicalUserDeviceVerified": false,
+  "publicationTriggered": false
+}

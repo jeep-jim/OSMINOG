@@ -1,0 +1,262 @@
+{
+  "ok": true,
+  "fromVersion": "6.0.56",
+  "toVersion": "6.0.64",
+  "platform": "win32",
+  "physicalUserDeviceVerified": false,
+  "method": "verified Windows package replacement and actual published56/new64 profile processes",
+  "baseline": {
+    "name": "Mouse-Browser-6.0.56-Windows-x64.exe",
+    "tag": "mouse-windows-v6.0.56-x64",
+    "size": 123386906,
+    "sha256": "baa29c268f0dbe51eea00318dfb4e0529e042a2eae4e6173e0d4f88013fafb3a",
+    "source": "c258f519821f5d3240463145c27f5c893dbf83a2",
+    "url": "https://github.com/jeep-jim/OSMINOG-Releases/releases/download/mouse-windows-v6.0.56-x64/Mouse-Browser-6.0.56-Windows-x64.exe"
+  },
+  "package": {
+    "name": "Mouse-Browser-6.0.64-Windows-x64.exe",
+    "size": 119634759,
+    "sha256": "77d4fe554456a2c4c7b5da9efed8d3fd034c895747f66ba2161ee2f8a5c95dfe"
+  },
+  "reportPrefix": "mouse-637-upgrade",
+  "oldInstallation": {
+    "pid": 8176,
+    "exitCode": 0,
+    "startedAtMs": 512717.99999999994,
+    "finishedAtMs": 520155.99999999994,
+    "elapsedMs": 7438,
+    "log": "mouse-637-upgrade-old-install.log",
+    "executable": "D:\\a\\_temp\\mouse664-windows-replacement-o0kytfu5\\Mouse Browser обновление64\\Mouse Browser.exe",
+    "peMachine": "0x8664",
+    "executableSha256": "4ad6c47d36885bdc692f05539fd08c694fce5b8ec3c8d2ea0593eab2c9537c37",
+    "unicodeAndSpaces": true
+  },
+  "ownerSentinel": {
+    "name": "mouse637-update-owner.txt",
+    "sha256": "97e4d999abfb7779bb5f3041d961d877e0a098a63f062d74e49e780eec9a216e",
+    "preserved": true
+  },
+  "oldWrite": {
+    "report": "mouse-637-upgrade-write.json",
+    "reportSha256": "e9929a12235c085ddeaa9f76823bc5857c1623706fd949e20c991a044a141687",
+    "log": "mouse-637-upgrade-write.log",
+    "logSha256": "68c411e8b2b4b88c1b2616fba84c53517e9d7978d8819fbce470e80894cd0864",
+    "result": {
+      "ok": true,
+      "mode": "write",
+      "version": "6.0.56",
+      "platform": "win32",
+      "arch": "x64",
+      "pid": 5668,
+      "launcherPid": 5668,
+      "reportPrefix": "mouse-637-upgrade",
+      "source": "real installed executable and owned loopback CDP fixture",
+      "physicalUserInputVerified": false,
+      "processIdentity": {
+        "schema": 1,
+        "action": "identity",
+        "ok": true,
+        "platform": "win32",
+        "profile": "D:\\a\\_temp\\mouse664-windows-replacement-o0kytfu5\\Существующий профиль 56",
+        "expectedExecutable": "D:\\a\\_temp\\mouse664-windows-replacement-o0kytfu5\\Mouse Browser обновление64\\Mouse Browser.exe",
+        "sentinelSha256": "97e4d999abfb7779bb5f3041d961d877e0a098a63f062d74e49e780eec9a216e",
+        "terminationUsed": false,
+        "ownerScope": {
+          "platform": "win32",
+          "version": "6.0.64"
+        },
+        "process": {
+          "pid": 5668,
+          "executable": "D:\\a\\_temp\\mouse664-windows-replacement-o0kytfu5\\Mouse Browser обновление64\\Mouse Browser.exe",
+          "sameUser": true,
+          "userSID": "S-1-5-21-3699051342-101845505-2735656583-500",
+          "identity": {
+            "pid": 5668,
+            "creationTime100ns": "134411726315139617",
+            "userSID": "S-1-5-21-3699051342-101845505-2735656583-500"
+          }
+        },
+        "elapsedMs": 93
+      },
+      "identity": {
+        "version": "6.0.56",
+        "platform": "win32",
+        "arch": "x64",
+        "test": true
+      },
+      "pageReadiness": {
+        "target": {
+          "id": "0D11380AE1EFE71CFDC547B3589C369A",
+          "url": "http://127.0.0.1:56727/persisted"
+        },
+        "expectedURL": "http://127.0.0.1:56727/persisted",
+        "expectedOrigin": "http://127.0.0.1:56727",
+        "attempts": 1,
+        "ready": true,
+        "last": {
+          "href": "http://127.0.0.1:56727/persisted",
+          "origin": "http://127.0.0.1:56727",
+          "readyState": "complete",
+          "title": "Mouse637 preserved profile fixture",
+          "input": true,
+          "storageAccessible": true,
+          "storageError": null
+        },
+        "evaluationError": null
+      },
+      "profile": {
+        "pageId": "36465a9e-8e3f-48f4-ab5a-a0f14fa57e15",
+        "url": "http://127.0.0.1:56727/persisted",
+        "tokenSha256": "ac2adfc172a2abbab3d2e3e6c2dd93a381c3d6f96a36328397fbb928e331566a",
+        "preferences": {
+          "theme": "dark",
+          "aiWidth": 413,
+          "libraryWidth": 417
+        },
+        "cookiePreserved": true,
+        "localStoragePreserved": true,
+        "bookmarkPreserved": true,
+        "tabPreserved": true,
+        "preferencesPreserved": true
+      },
+      "nativeExit": {
+        "code": 0,
+        "signal": null
+      },
+      "processLifecycle": {
+        "exitSaved": true,
+        "quit": true
+      }
+    }
+  },
+  "replacement": {
+    "pid": 3252,
+    "exitCode": 0,
+    "startedAtMs": 522530.99999999994,
+    "finishedAtMs": 533828.0,
+    "elapsedMs": 11297,
+    "log": "mouse-637-upgrade-new-install.log",
+    "executable": "D:\\a\\_temp\\mouse664-windows-replacement-o0kytfu5\\Mouse Browser обновление64\\Mouse Browser.exe",
+    "peMachine": "0x8664",
+    "executableSha256": "085c380fe87469f5c5df7893f746e04b8eeda5bb49d3412f937bb3d2bec52ca4",
+    "unicodeAndSpaces": true
+  },
+  "closedProfileSha256": "b56e624e98dcb0f34d58eb90e54a665a6a464edaaa991fa525e2dcc658468318",
+  "closedProfileUnchanged": true,
+  "newRead": {
+    "report": "mouse-637-upgrade-read.json",
+    "reportSha256": "1dd45ba5481962686512bb855ae5b75b85b2da7fd581b43ddc05934fd86f7ec6",
+    "log": "mouse-637-upgrade-read.log",
+    "logSha256": "01f8f85ddbe06f42ec1c4d6ba64d9c5e7bf29c105e91e2c40dc858f9585d1a19",
+    "result": {
+      "ok": true,
+      "mode": "read",
+      "version": "6.0.64",
+      "platform": "win32",
+      "arch": "x64",
+      "pid": 3100,
+      "launcherPid": 3100,
+      "reportPrefix": "mouse-637-upgrade",
+      "source": "real installed executable and owned loopback CDP fixture",
+      "physicalUserInputVerified": false,
+      "processIdentity": {
+        "schema": 1,
+        "action": "identity",
+        "ok": true,
+        "platform": "win32",
+        "profile": "D:\\a\\_temp\\mouse664-windows-replacement-o0kytfu5\\Существующий профиль 56",
+        "expectedExecutable": "D:\\a\\_temp\\mouse664-windows-replacement-o0kytfu5\\Mouse Browser обновление64\\Mouse Browser.exe",
+        "sentinelSha256": "97e4d999abfb7779bb5f3041d961d877e0a098a63f062d74e49e780eec9a216e",
+        "terminationUsed": false,
+        "ownerScope": {
+          "platform": "win32",
+          "version": "6.0.64"
+        },
+        "process": {
+          "pid": 3100,
+          "executable": "D:\\a\\_temp\\mouse664-windows-replacement-o0kytfu5\\Mouse Browser обновление64\\Mouse Browser.exe",
+          "sameUser": true,
+          "userSID": "S-1-5-21-3699051342-101845505-2735656583-500",
+          "identity": {
+            "pid": 3100,
+            "creationTime100ns": "134411726451957529",
+            "userSID": "S-1-5-21-3699051342-101845505-2735656583-500"
+          }
+        },
+        "elapsedMs": 94
+      },
+      "identity": {
+        "version": "6.0.64",
+        "platform": "win32",
+        "arch": "x64",
+        "test": true
+      },
+      "avatarStartup": {
+        "required": true,
+        "mainCompleted": true,
+        "ready": true,
+        "last": {
+          "pending": false,
+          "open": false
+        },
+        "receipt": {
+          "name": "mouse-637-upgrade-avatar-startup-3100.json",
+          "size": 5484,
+          "sha256": "c037f4925e94ab63122274ac1460fa3e7aa53581453edc1df4b3edf08024e668"
+        }
+      },
+      "pageReadiness": {
+        "target": {
+          "id": "C872F06C43522067509B6FAEA9803C4B",
+          "url": "http://127.0.0.1:56727/persisted"
+        },
+        "expectedURL": "http://127.0.0.1:56727/persisted",
+        "expectedOrigin": "http://127.0.0.1:56727",
+        "attempts": 1,
+        "ready": true,
+        "last": {
+          "href": "http://127.0.0.1:56727/persisted",
+          "origin": "http://127.0.0.1:56727",
+          "readyState": "complete",
+          "title": "Mouse637 preserved profile fixture",
+          "input": true,
+          "storageAccessible": true,
+          "storageError": null
+        },
+        "evaluationError": null
+      },
+      "profile": {
+        "pageId": "36465a9e-8e3f-48f4-ab5a-a0f14fa57e15",
+        "url": "http://127.0.0.1:56727/persisted",
+        "tokenSha256": "ac2adfc172a2abbab3d2e3e6c2dd93a381c3d6f96a36328397fbb928e331566a",
+        "preferences": {
+          "theme": "dark",
+          "aiWidth": 413,
+          "libraryWidth": 417
+        },
+        "cookiePreserved": true,
+        "localStoragePreserved": true,
+        "bookmarkPreserved": true,
+        "tabPreserved": true,
+        "preferencesPreserved": true
+      },
+      "nativeExit": {
+        "code": 0,
+        "signal": null
+      },
+      "processLifecycle": {
+        "exitSaved": true,
+        "quit": true
+      }
+    }
+  },
+  "differentProcesses": true,
+  "cleanup": {
+    "ok": true,
+    "attempts": 1,
+    "retryBudgetMs": 10000.0,
+    "nativeExitsVerified": true,
+    "errors": [],
+    "elapsedMs": 47.0
+  }
+}

@@ -1,0 +1,28 @@
+
+MOUSE_660_WELCOME_NATIVE_PASS
+(node:5584) MaxListenersExceededWarning: Possible EventEmitter memory leak detected. 11 closed listeners added to [BaseWindow]. MaxListeners is 10. Use emitter.setMaxListeners() to increase limit
+(Use `Mouse Browser --trace-warnings ...` to show where the warning was created)
+(node:5584) MaxListenersExceededWarning: Possible EventEmitter memory leak detected. 11 will-quit listeners added to [EventEmitter]. MaxListeners is 10. Use emitter.setMaxListeners() to increase limit
+(node:5584) MaxListenersExceededWarning: Possible EventEmitter memory leak detected. 11 did-start-navigation listeners added to [WebContents]. MaxListeners is 10. Use emitter.setMaxListeners() to increase limit
+MOUSE_READY 6.0.64
+MOUSE_660_AVATAR_PROMPT_NATIVE_PASS
+MOUSE_664_WINDOWS_AVATAR_STARTUP_COMPLETE 5584
+MOUSE_662_NOTEBOOK_FAILED write Error Notebook native fixture timeout: actual owned native archive deletion confirmation
+MOUSE_WINDOW_CLOSED
+
+Traceback (most recent call last):
+  File "D:\a\OSMINOG\OSMINOG\tools\mouse664-windows-notebook-evidence.py", line 763, in <module>
+    main()
+  File "D:\a\OSMINOG\OSMINOG\tools\mouse664-windows-notebook-evidence.py", line 759, in main
+    run(args)
+  File "D:\a\OSMINOG\OSMINOG\tools\mouse664-windows-notebook-evidence.py", line 719, in run
+    summary['processes'][mode] = support.command([executable, flag], output, env, output, 'notebook-' + mode,
+                                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\a\OSMINOG\OSMINOG\tools\mouse664-windows-common.py", line 241, in command
+    return run_command(argv, cwd, env, Path(output) / (name + '.log'), budget, marker)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\a\OSMINOG\OSMINOG\tools\mouse664-windows-common.py", line 227, in run_command
+    need(code == 0 and (marker is None or marker in text.splitlines()), 'installed phase failed: ' + logfile.name)
+  File "D:\a\OSMINOG\OSMINOG\tools\mouse664-windows-common.py", line 28, in need
+    raise ValueError('Windows64 native: ' + message)
+ValueError: Windows64 native: installed phase failed: notebook-write.log

@@ -1,0 +1,96 @@
+{
+  "ok": true,
+  "mode": "read",
+  "version": "6.0.64",
+  "platform": "win32",
+  "arch": "x64",
+  "pid": 5136,
+  "launcherPid": 5136,
+  "reportPrefix": "mouse-637-update-button-profile",
+  "source": "real installed executable and owned loopback CDP fixture",
+  "physicalUserInputVerified": false,
+  "processIdentity": {
+    "schema": 1,
+    "action": "identity",
+    "ok": true,
+    "platform": "win32",
+    "profile": "D:\\a\\_temp\\mouse664-windows-button-iv4ljbzo\\Existing636 profile",
+    "expectedExecutable": "D:\\a\\_temp\\mouse664-windows-button-iv4ljbzo\\Mouse installed\\Mouse Browser.exe",
+    "sentinelSha256": "d814d542e812fdd7f02625de2d6dfde59b4c230aee550259362f1ab85280d04b",
+    "terminationUsed": false,
+    "ownerScope": {
+      "platform": "win32",
+      "version": "6.0.64"
+    },
+    "process": {
+      "pid": 5136,
+      "executable": "D:\\a\\_temp\\mouse664-windows-button-iv4ljbzo\\Mouse installed\\Mouse Browser.exe",
+      "sameUser": true,
+      "userSID": "S-1-5-21-3699051342-101845505-2735656583-500",
+      "identity": {
+        "pid": 5136,
+        "creationTime100ns": "134411726210149601",
+        "userSID": "S-1-5-21-3699051342-101845505-2735656583-500"
+      }
+    },
+    "elapsedMs": 63
+  },
+  "identity": {
+    "version": "6.0.64",
+    "platform": "win32",
+    "arch": "x64",
+    "test": true
+  },
+  "avatarStartup": {
+    "required": false,
+    "mainCompleted": true,
+    "ready": true,
+    "last": {
+      "pending": false,
+      "open": false
+    }
+  },
+  "pageReadiness": {
+    "target": {
+      "id": "E0B5161A3AD1A7E679044A32471C5DFF",
+      "url": "http://127.0.0.1:56689/persisted"
+    },
+    "expectedURL": "http://127.0.0.1:56689/persisted",
+    "expectedOrigin": "http://127.0.0.1:56689",
+    "attempts": 1,
+    "ready": true,
+    "last": {
+      "href": "http://127.0.0.1:56689/persisted",
+      "origin": "http://127.0.0.1:56689",
+      "readyState": "complete",
+      "title": "Mouse637 preserved profile fixture",
+      "input": true,
+      "storageAccessible": true,
+      "storageError": null
+    },
+    "evaluationError": null
+  },
+  "profile": {
+    "pageId": "f871925f-b762-466e-8446-b947addb6b7c",
+    "url": "http://127.0.0.1:56689/persisted",
+    "tokenSha256": "be0fa9a5634dda540310b2f04c6e8247d60f3b798ae4b8ebbc223e76c4ede3dc",
+    "preferences": {
+      "theme": "dark",
+      "aiWidth": 413,
+      "libraryWidth": 417
+    },
+    "cookiePreserved": true,
+    "localStoragePreserved": true,
+    "bookmarkPreserved": true,
+    "tabPreserved": true,
+    "preferencesPreserved": true
+  },
+  "nativeExit": {
+    "code": 0,
+    "signal": null
+  },
+  "processLifecycle": {
+    "exitSaved": true,
+    "quit": true
+  }
+}
