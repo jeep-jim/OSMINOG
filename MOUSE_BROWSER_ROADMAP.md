@@ -16,7 +16,7 @@ Windows65: миграция56/641 и «+» включены; проверка с
 
 62/code662 опубликован; [audit/история](docs/desktop/evidence/mouse662-final-publication.json). Mac61/Win56/Linux42/TV1.0.1 сохранены.
 
-63: меню c10 — 4 viewport PASS; app prep d74, pin BLOCKED. Producer17eed / [48041467761/1](https://github.com/jeep-jim/OSMINOG/actions/runs/48041467761): 3 preflight PASS, ARM64 compile FAIL (причина неизвестна), 2 compile. Среда OFFLINE. Full24/signed662→663/publish PENDING. [Продолжение](docs/desktop/2026-12-08-android63-continuation.md).
+63: меню c10 — 4 viewport PASS; app d74 / publisher 7a331664, pin BLOCKED. Producer e01005b1 / [48053554676/1](https://github.com/jeep-jim/OSMINOG/actions/runs/48053554676), BuildID 20261208115105: swap×3/preflight PASS; 3 ABI compile IN_PROGRESS (11:59:54 UTC). Среда восстановлена. Full24/signed662→663/publish PENDING. [Продолжение](docs/desktop/2026-12-08-android63-continuation.md).
 
 ## Предыдущий опубликованный релиз60
 

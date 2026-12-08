@@ -1,6 +1,12 @@
-# Android63: точка продолжения после отключения рабочей среды
+# Android63: продолжение после восстановления рабочей среды
 
-Снимок 08.12.2026, 18:02 KRAT (11:02 UTC). Поручение владельца прежнее: завершить Mouse Android6.0.63/code663, включая нижнее меню сайтов, viewport/retained previews/glass, полные24 native группы, подпись точного APK, настоящее signed662→663 с сохранением данных и публикацию mouse.black. Публикация уже разрешена; повторное согласование не требуется. Mac/Windows/AvtoCena вне этой задачи.
+Обновлено 08.12.2026, 18:59:54 KRAT (11:59:54 UTC). Поручение владельца прежнее: завершить Mouse Android6.0.63/code663, включая нижнее меню сайтов, viewport/retained previews/glass, полные24 native группы, подпись точного APK, настоящее signed662→663 с сохранением данных и публикацию mouse.black. Публикация уже разрешена; повторное согласование не требуется. Mac/Windows/AvtoCena вне этой задачи.
+
+## Текущее состояние после восстановления
+
+Рабочая среда восстановлена; прежний OFFLINE ниже сохранён только как датированная история. Активный producer — [e01005b146adba641b4b3e7215e5b7b132e9e7e5](https://github.com/jeep-jim/OSMINOG/commit/e01005b146adba641b4b3e7215e5b7b132e9e7e5), [run48053554676/1](https://github.com/jeep-jim/OSMINOG/actions/runs/48053554676), общий фактический BuildID `20261208115105`. На 11:59:54 UTC все три swap steps, bootstrap/configure и dependency preflight SUCCESS; все три ABI компилируются: ARMv7 с 11:58:09, ARM64 с 11:58:32, x86_64 с 11:59:12 UTC. Завершённого общего движка ещё нет.
+
+Для 17eed последующее наблюдение установило тип отказа: runner потерял связь. OOM и ошибка компилятора не доказаны. Восстановительный [7fdd/run48051494541/1](https://github.com/jeep-jim/OSMINOG/actions/runs/48051494541) отменён заменяющим запуском; это не compiler failure. App preparation d74 и publisher 7a остаются указанными ниже; полная проверка 24 групп source/native, подпись, signed662→663 и публикация PENDING.
 
 ## Нижнее меню выполнено и отдельно проверено
 
@@ -10,7 +16,7 @@
 
 13 точных файлов этой правки интегрированы в app preparation [d74e7c8597c98351c09c85b561f1e721098e2a35](https://github.com/jeep-jim/OSMINOG/commit/d74e7c8597c98351c09c85b561f1e721098e2a35), ветка `mouse/android63-production-app`, parentdea7361b41a01dc95de1e0d89a9481f0b0f4f31c. Production engine pin остаётся null/BLOCKED; этот source ещё не проходил полный source/native CI. Source35 CPU startup и оригинальные motion gates сохранены; diagnostic blur probes не включены.
 
-## Текущая общая сборка движка
+## История 17eed: снимок до отключения, 11:02 UTC
 
 Producer [17eedf3f314b9a68a93864b4337cb45783a25d28](https://github.com/jeep-jim/OSMINOG/commit/17eedf3f314b9a68a93864b4337cb45783a25d28), ветка `mouse/android63-gecko-production`, treeba0c20a8a722cba015b51fd1edfc0291fa97e88e. [Run48041467761/1](https://github.com/jeep-jim/OSMINOG/actions/runs/48041467761), workflow445330276, общий фактический BuildID20261208103729.
 
@@ -32,7 +38,7 @@ Producer [17eedf3f314b9a68a93864b4337cb45783a25d28](https://github.com/jeep-jim/
 
 Wrapper `produce.py` SHA256 `f70cc8062474407590d93706240b2a691f8e83b1afd75c57caad360f69c026a4`; init `6fa3a721e06145ec41d833b08e39df905c1f58e42a770ba95c74fb3fb095f60f`. Exact Gecko source9c70d5d48c866afc2e581d6b7ff6de98a1371d99/tree2fb72f4dc9e429ee2d51f5879021cf6555a60291. Единственный engine patch — RGBA mapping в HelpersSkia, SHA256 `104474c318a89fcab57f6bdb0eb5e23b96dfac8b168b2b33f9eb3cede318acc5`.
 
-## Неустановленная причина ARM64 и недоступность среды
+## Архив 11:02 UTC: прежняя неизвестная причина и OFFLINE
 
 Причина ARM64 compile failure пока неизвестна. Прямой job-log connector10:54:57 UTC вернул404 BlobNotFound, stdout не получен. Check-run/annotations API10:56:17–18 UTC: statusin_progress, conclusionnull, output summary/textnull, annotations[]. Нельзя объявлять OOM, compiler/source bug, сетевой сбой или исправление причины без исходного журнала.
 
@@ -44,13 +50,15 @@ Wrapper `produce.py` SHA256 `f70cc8062474407590d93706240b2a691f8e83b1afd75c57caa
 
 Publisher source [7a3316640b56bbd37deef4a428446cfcdc110364](https://github.com/jeep-jim/OSMINOG-Releases/commit/7a3316640b56bbd37deef4a428446cfcdc110364), ветка `mouse/publish63-android`: viewport reader v2 и18 targeted checks, pins disabled. Подпись и публикация663 не выполнялись.
 
-1. Получить original ARM64 terminal log/phase evidence, установить причину, исправить подтверждённый дефект либо обработать подтверждённый инфраструктурный отказ. Не создавать догадочный source patch.
+1. Завершить наблюдение текущего e010/run48053554676/1. При отказе сохранить его original terminal log/phase evidence и действовать по подтверждённой причине; не объявлять OOM или compiler bug по одному прекращению связи. Не создавать догадочный source patch.
 2. Получить один полный успешный producer cohort: все5 jobs, все3 ABI, общий реальный BuildID/source/run/attempt. Не смешивать успешные ABI разных attempts/runs.
 3. Проверить оба финальных ZIP и native manifests; заполнить фактический production pin в d74 и его literal SHA в source workflow. Null нельзя заменять выдуманными identities. Receiver `tools/receive-gecko-production.py` SHA256 `8fe6f0be5215f44999bf3fcb9c41fa128bcc02e1972e45d7feeb3482d89665a3` проверяет complete Maven/AAR и API.
 4. Fresh-lease обновить canonical `mouse/android63-viewport` (последний проверенный headdea736…) новым потомком d74. Выполнить штатный source/native run всех24 групп; motion40draws/12signatures/p90≤120ms, PNG/owner/privacy/scroll/tap gates остаются.
 5. Проверить исходные полные unsigned/native/flashLayout artifacts и build stdout. Сформировать reviewed preparation pin, подписать именно проверенный APK без rebuild; проверить fresh install и настоящий signed662→663 с сохранением данных.
 6. По полному sealed evidence подготовить publication pin; опубликовать те же APK bytes и проверить полный anonymous public download, HEAD/Range, каталог/карточки, сохранив остальные каналы.
 
-Локальная reviewed pin-assembly процедура находится в `/work-android63-90d2cc84fff8/ci-production-pin-assembly/`; helper SHA256 `1419b7e300d5b1f7277c17a6cb9e82f9f629d995b2f0c6856ae2ff3b4da2ef62`. Он требует explicit source/run/attempt,7 actual API originals и2 actual ZIP; не заменяет полный receiver. После восстановления среды сначала проверить наличие файлов, не считать их автоматически утраченными и не переписывать чужие изменения.
+Восстановленные helpers находятся в `/workspace/scratch/90d2cc84fff8/android63-release-review/`. `assemble-production-pin.py` восстановлен побайтно, SHA256 `1419b7e300d5b1f7277c17a6cb9e82f9f629d995b2f0c6856ae2ff3b4da2ef62`: explicit source/run/attempt, 7 actual API originals и 2 actual ZIP; полный receiver остаётся обязательным. `receive-release-archive.py` — восстановленная реализация, SHA256 `a623712997ca6211520b0d1f2bee9e2adfc6e180dedeb230a29097a693d9fcc2`; режимы producer/source/signed, проверка целых bytes по API size/SHA. На старом artifact 16142114555 подтверждён только live transport через штатный proxy, без native/release acceptance. Receipt: `recovered-helpers-producer-transport-receipt.json` в том же каталоге.
+
+`review-source.py`, `assemble-preparation-pin.py` и `assemble-signed-preflight-anchor.py` сохранились. Для восстановленного publisher явно передавать `--publisher-source 7a3316640b56bbd37deef4a428446cfcdc110364` и `--publisher-checkout /work-android63-90d2cc84fff8/publisher-candidate`; прежние defaults 579e3e2 не использовать.
 
 Основной локальный checkpoint: `/workspace/scratch/90d2cc84fff8/ANDROID63_ACTIVE.json`. Собственные candidate checkouts: `/work-android63-90d2cc84fff8/{production-producer-candidate,production-source-candidate,publisher-candidate}`. Работы других roots не изменять. Последний проверенный публичный Android —6.0.62/code662; готовый подписанный663 пока отсутствует.
