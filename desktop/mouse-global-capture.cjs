@@ -103,7 +103,14 @@ class GlobalCapture {
    native:status.pickerAvailable&&status.granted?()=>this.nativeCapture.capture(Number(display.id),false):null,
    // A consent picker changes the source screen. The caller holding an open
    // native menu must return a permission error instead and leave it intact.
-   picker:status.pickerAvailable&&!preserveNativeMenu?()=>this.nativeCapture.capture(Number(display.id),true):null});
+   picker:status.pickerAvailable&&!preserveNativeMenu?()=>{
+    // A menu may open while the asynchronous backends fail. Check at the UI
+    // boundary as well: their earlier no-menu snapshot cannot permit a picker
+    // to replace a newer own menu before any preserved frame exists.
+    const current=this.nativePriority?.capturePriorityState();
+    if(current?.owned&&current.menuCount>0)throw Error('Меню изменилось до получения снимка. Откройте его и повторите снимок.');
+    return this.nativeCapture.capture(Number(display.id),true);
+   }:null});
   if(!frame){this.lastError='';return null;}
   require('./mouse-shell.cjs').pngBuffer(frame.base);this.captureCount++;return frame;
  }
@@ -115,7 +122,7 @@ class GlobalCapture {
   this.requests++;
   if(this.editor&&!this.editor.isDestroyed()){this.editor.show();this.editor.focus();return;}
   if(this.busy)return;this.busy=true;this.configureNativeBusy();const session=++this.sessionSerial;this.captureSession(true,session);
-  let nativeMenuSource=null;
+  let nativeMenuSource=null,nativeMenuAppeared=false;
   try{
    // Select the display containing the pointer BEFORE any Mouse window moves focus.
    const display=this.e.screen.getDisplayNearestPoint(this.e.screen.getCursorScreenPoint());
@@ -124,13 +131,20 @@ class GlobalCapture {
    if(nativeMenuSource&&nativeMenuSource.screenAlreadyAllowed!==true)throw Object.assign(Error('Для снимка открытого меню разрешите Mouse запись экрана в настройках macOS и повторите снимок.'),{code:'SCREEN_PERMISSION_DENIED'});
    const frame=this.test&&this.testFrame?this.testFrame:await this.acquire(display,choose,{preserveNativeMenu:!!nativeMenuSource});
    if(!frame)return;this.pending=frame;
-   if(nativeSource?.owned&&nativeSource.menuCount>0){const after=this.nativePriority.capturePriorityState();if(!after.owned||after.menuCount!==nativeSource.menuCount||after.windowNumber!==nativeSource.windowNumber||after.menuBeganAt!==nativeSource.menuBeganAt)throw Error('Меню изменилось до получения снимка. Откройте его и повторите снимок.');}
+   const after=this.nativePriority?.capturePriorityState();
+   nativeMenuAppeared=!nativeMenuSource&&!!after?.owned&&after.menuCount>0;
+   // A menu opened during acquisition belongs to a newer user action. Neither
+   // a serial-zero completion nor a modal error may dismiss that new menu.
+   if(nativeMenuAppeared||nativeMenuSource&&(!after?.owned||after.menuCount!==nativeSource.menuCount||after.windowNumber!==nativeSource.windowNumber||after.menuBeganAt!==nativeSource.menuBeganAt))throw Error('Меню изменилось до получения снимка. Откройте его и повторите снимок.');
    // AppKit receives no dismissing footer press before these actual OS pixels
    // exist. End its own menu tracking only now, so the editor can accept input.
    this.finishNativePriority(nativeRequest?.serial||0,true);nativeRequest=null;
    await this.openEditor(display);this.lastError='';
   }catch(error){
-   const nativeFailure=!!nativeRequest||!!nativeMenuSource;if(nativeRequest){this.finishNativePriority(nativeRequest.serial,false);nativeRequest=null;}
+   // Acquisition can also reject after a new menu opens. Preserve that current
+   // menu before deciding whether an error may use a modal presentation.
+   if(!nativeRequest&&!nativeMenuSource&&!nativeMenuAppeared){const after=this.nativePriority?.capturePriorityState();nativeMenuAppeared=!!after?.owned&&after.menuCount>0;}
+   const nativeFailure=!!nativeRequest||!!nativeMenuSource||nativeMenuAppeared;if(nativeRequest){this.finishNativePriority(nativeRequest.serial,false);nativeRequest=null;}
    this.pending=null;
    if(this.editor&&!this.editor.isDestroyed())this.editor.destroy();this.editor=null;
    const denied=this.isMac&&require('./mouse-capture-policy.cjs').permissionError(error);

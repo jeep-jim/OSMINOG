@@ -2,8 +2,11 @@
 import ast
 import copy
 import importlib.util
+import hashlib
 import json
 from pathlib import Path
+import re
+import subprocess
 import tempfile
 from types import SimpleNamespace
 import types
@@ -21,6 +24,90 @@ def load(name):
 driver = load('mouse665-account-upgrade.py')
 keychains = load('mouse-637-test-keychain.py')
 FakeSecurity = load('test_mouse637_keychain.py').FakeSecurity
+
+
+class StartupObserverPreparationTests(unittest.TestCase):
+    def setUp(self):
+        self.directory = tempfile.TemporaryDirectory()
+        self.addCleanup(self.directory.cleanup)
+        self.runner = Path(self.directory.name)
+        self.root = self.runner / 'mouse665-signed-upgrade-own'
+        self.root.mkdir(mode=0o700)
+        self.tree = Path(__file__).resolve().parent.parent
+        self.env = {'RUNNER_TEMP': str(self.runner), 'CI': 'true', 'GITHUB_ACTIONS': 'true', 'RUNNER_OS': 'macOS'}
+        self.calls = []
+
+    def backend(self, args, **options):
+        self.calls.append((args, options))
+        if args[0] == '/usr/bin/xcrun':
+            Path(args[-1]).write_bytes(b'controlled compiler boundary')
+            return SimpleNamespace(returncode=0, stderr='', stdout='')
+        return SimpleNamespace(returncode=0, stderr='', stdout=json.dumps({
+            'kind': 'mouse665-startup-observer', 'status': 'self-test-passed', 'selfTests': 33}))
+
+    def test_compile_and_self_test_once_before_any_live_process_with_owned_binary_and_source_hashes(self):
+        with patch.object(driver.subprocess, 'run', side_effect=self.backend):
+            result = driver.prepare_startup_observer(self.tree, self.root, self.env)
+        self.assertEqual(result['status'], 'prepared')
+        self.assertEqual(len(self.calls), 2)
+        self.assertEqual(self.calls[0][0][:3], ['/usr/bin/xcrun', 'swiftc', '-O'])
+        self.assertEqual(self.calls[0][1]['timeout'], 60)
+        self.assertEqual(self.calls[1][0][1:], ['--self-test'])
+        self.assertEqual(self.calls[1][1]['timeout'], 5)
+        executable = self.root / 'mouse665-startup-observer'
+        self.assertEqual(result['executable'], str(executable))
+        self.assertEqual(executable.stat().st_mode & 0o777, 0o700)
+        self.assertEqual(result['sha256'], hashlib.sha256(executable.read_bytes()).hexdigest())
+        self.assertEqual(result['sourceSha256'], hashlib.sha256((self.tree / 'tools/mouse665-startup-observer.swift').read_bytes()).hexdigest())
+        self.assertTrue(result['diagnosticOnly'])
+
+    def test_failed_compile_or_timeout_is_diagnostic_and_never_executes_a_stale_binary(self):
+        compiler = SimpleNamespace(returncode=1, stderr=str(self.tree) + ': compile error at ' + str(self.root), stdout='')
+        for error in [compiler, subprocess.TimeoutExpired('xcrun', 60)]:
+            with patch.object(driver.subprocess, 'run', side_effect=[error] if isinstance(error, Exception) else None,
+                              return_value=error) as run:
+                result = driver.prepare_startup_observer(self.tree, self.root, self.env)
+            self.assertNotEqual(result['status'], 'prepared')
+            self.assertEqual(run.call_count, 1)
+            self.assertNotIn('executable', result)
+            self.assertNotIn(str(self.tree), json.dumps(result))
+            self.assertNotIn(str(self.root), json.dumps(result))
+
+    def test_wrong_private_owner_permissions_and_old_binary_refuse_compilation(self):
+        self.root.chmod(0o755)
+        with patch.object(driver.subprocess, 'run', side_effect=AssertionError('must not compile')):
+            self.assertEqual(driver.prepare_startup_observer(self.tree, self.root, self.env)['status'], 'unavailable')
+        self.root.chmod(0o700)
+        (self.root / 'mouse665-startup-observer').write_bytes(b'stale')
+        with patch.object(driver.subprocess, 'run', side_effect=AssertionError('must not reuse')):
+            self.assertEqual(driver.prepare_startup_observer(self.tree, self.root, self.env)['status'], 'unavailable')
+
+    def test_failed_self_test_never_enables_observation(self):
+        def run(args, **kwargs):
+            answer = self.backend(args, **kwargs)
+            if args[0] != '/usr/bin/xcrun':
+                answer.stdout = json.dumps({'kind': 'mouse665-startup-observer', 'status': 'self-test-passed', 'selfTests': 0})
+            return answer
+        with patch.object(driver.subprocess, 'run', side_effect=run):
+            result = driver.prepare_startup_observer(self.tree, self.root, self.env)
+        self.assertEqual(result['status'], 'unavailable')
+        self.assertNotIn('executable', result)
+
+    def test_swift_api_surface_stays_read_only_and_source_is_independently_bound(self):
+        source = (self.tree / 'tools/mouse665-startup-observer.swift').read_text()
+        calls = set(re.findall(r'\b((?:AX|Sec|CG)[A-Za-z0-9_]+)\s*\(', source))
+        allowed = {'AXIsProcessTrusted', 'AXUIElementSetMessagingTimeout', 'AXUIElementCopyAttributeValue',
+                   'AXUIElementGetPid', 'AXValueGetTypeID', 'AXValueGetValue', 'AXUIElementCreateApplication',
+                   'CGWindowListCopyWindowInfo', 'CGRect', 'SecCSFlags', 'SecCodeCopyGuestWithAttributes',
+                   'SecRequirementCreateWithString', 'SecCodeCheckValidity', 'SecKeychainGetPath',
+                   'SecKeychainCopyDefault', 'SecKeychainCopySearchList'}
+        self.assertEqual(calls - allowed, set())
+        self.assertNotRegex(source, r'\b(?:Process|NSAppleScript|AXObserverCreate|CGEvent|CGRequest|dlopen|dlsym)\s*\(')
+        self.assertIn('alarm(UInt32(readBudgetSeconds))', source)
+        self.assertLess(source.index('report["phase"] = "windows-complete"'), source.index('try selection(budget: budget)'))
+        reader = load('mouse665-account-upgrade-evidence.py')
+        self.assertIn('tools/mouse665-startup-observer.swift', reader.SOURCES)
+        self.assertEqual(reader.source_hashes(self.tree)['tools/mouse665-startup-observer.swift'], hashlib.sha256(source.encode()).hexdigest())
 
 
 def lifecycles():

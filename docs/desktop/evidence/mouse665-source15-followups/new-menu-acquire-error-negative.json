@@ -1,0 +1,39 @@
+{
+  "fixtureOnly": true,
+  "actualNative": false,
+  "source": "267f4a17",
+  "rows": [
+    {
+      "platform": "darwin",
+      "modalAttempted": true,
+      "state": {
+        "owned": true,
+        "menuCount": 1,
+        "windowNumber": 42,
+        "menuBeganAt": 2000,
+        "screenAlreadyAllowed": true
+      },
+      "events": [
+        "modal",
+        "dispose"
+      ],
+      "lastError": "controlled OS acquisition failure"
+    },
+    {
+      "platform": "win32",
+      "modalAttempted": true,
+      "state": {
+        "owned": true,
+        "menuCount": 1,
+        "windowNumber": 42,
+        "menuBeganAt": 2000,
+        "screenAlreadyAllowed": true
+      },
+      "events": [
+        "modal",
+        "dispose"
+      ],
+      "lastError": "controlled OS acquisition failure"
+    }
+  ]
+}

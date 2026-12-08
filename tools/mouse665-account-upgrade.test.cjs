@@ -1,6 +1,6 @@
 'use strict';
 const test=require('node:test'),assert=require('node:assert/strict'),vm=require('node:vm'),fs=require('node:fs'),path=require('node:path');
-const {registrationExpression,savePromptState,failureFrames}=require('./mouse665-account-upgrade.cjs');
+const {registrationExpression,savePromptState,failureFrames,startupObserverReceipt,observeStartupFailure}=require('./mouse665-account-upgrade.cjs');
 
 test('published predecessor registration reads the nested account state without returning credentials',async()=>{
  const payload={password:'fixture-key-123',name:'Owned migration',email:'owned@example.invalid'};
@@ -115,4 +115,75 @@ test('before and after unlock mismatches retain distinguishable sanitized diagno
  const before=saveFixture({beforeUnlocked:false});await assert.rejects(before.run(),/starts with the expected vault unlock state/);assert.equal(before.report.saveFormObservation.stage,'vault-before');assert.deepEqual(before.clicks,[]);
  const after=saveFixture({afterUnlocked:false});await assert.rejects(after.run(),/preserves the vault unlock state/);assert.equal(after.report.saveFormObservation.stage,'vault-after');assert.equal(after.report.saveFormObservation.unlockedAfter,false);
  for(const f of [before,after])assert.equal(JSON.stringify(f.report).includes(f.secret),false);
+});
+
+function startupFixture(){
+ const crypto=require('node:crypto'),hash=bytes=>crypto.createHash('sha256').update(bytes).digest('hex');
+ const root='/owned/runner/mouse665-signed-upgrade-abc',binary=Buffer.from('controlled compiled boundary'),source=fs.readFileSync(path.join(__dirname,'mouse665-startup-observer.swift'));
+ const input={mode:'read',version:'6.0.65',state:root+'/private-state.json',executable:root+'/Applications/Mouse Browser.app/Contents/MacOS/Mouse Browser',
+  startupObserver:{status:'prepared',executable:root+'/mouse665-startup-observer',sha256:hash(binary),sourceSha256:hash(source)}};
+ const owned={closed:false,child:{pid:43277,spawnfile:input.executable,exitCode:null,signalCode:null}};
+ const runtime={platform:'darwin',arch:'arm64',pid:90,getuid:()=>501,geteuid:()=>501,env:{CI:'true',GITHUB_ACTIONS:'true',RUNNER_OS:'macOS',RUNNER_TEMP:'/owned/runner'}};
+ const stat={isFile:()=>true,isSymbolicLink:()=>false,uid:501,mode:0o100700,size:binary.length};
+ const observation={schema:1,kind:'mouse665-startup-observer',diagnosticOnly:true,readOnly:true,readBudgetMs:3000,status:'observed',phase:'complete',targetRevalidated:true,systemOwners:[],axTrusted:false,
+  target:{pid:43277,parentPID:90,uid:501,sameOwnedExecutable:true,executablePathSHA256:'a'.repeat(64)}};
+ const calls=[],dependencies={runtime,fs:{realpath:async file=>file,lstat:async()=>stat,readFile:async file=>file.endsWith('.swift')?source:binary},
+  execute:(...args)=>{calls.push(args);return JSON.stringify(observation)+'\n';}};
+ return{input,owned,runtime,stat,observation,calls,dependencies,run:()=>observeStartupFailure(input,owned,dependencies)};
+}
+
+test('startup failure executes the precompiled owned helper once with bounded output and no descriptor',async()=>{
+ const f=startupFixture(),value=await f.run();assert.equal(value.status,'observed');assert.equal(value.diagnosticOnly,true);assert.equal(f.calls.length,1);
+ const [file,args,options]=f.calls[0];assert.equal(file,f.input.startupObserver.executable);
+ assert.deepEqual(args,['--observe','43277','90','501',f.input.executable]);assert.equal(options.timeout,5000);assert.equal(options.maxBuffer,256*1024);assert.equal(options.killSignal,'SIGKILL');
+ assert.equal(JSON.stringify(args).includes('private-state'),false);assert.equal(JSON.stringify(value).includes('/owned/runner'),false);
+});
+
+test('the existing shell deadline invokes observation only on failure, before the existing sample',()=>{
+ const begin=driverSource.indexOf(' const startupDiagnostic=async'),end=driverSource.indexOf(' const launch=async');
+ const code=driverSource.slice(begin,end);assert.match(code,/catch\(error\)\{await startupDiagnostic\(expectedPid\);throw error;\}/);
+ assert.ok(code.indexOf('observeStartupFailure(input,owned)')<code.indexOf("'/usr/bin/sample'"));
+ assert.match(untilSource,/ms=20000/);assert.equal((driverSource.match(/await observeStartupFailure\(/g)||[]).length,1);
+});
+
+test('predecessor and ordinary sessions cannot execute the diagnostic helper',async()=>{
+ for(const change of [f=>f.input.mode='write',f=>f.input.version='6.0.64',f=>f.runtime.env.CI='false',f=>f.runtime.env.GITHUB_ACTIONS='false',f=>f.runtime.platform='linux']){
+  const f=startupFixture();change(f);const value=await f.run();assert.notEqual(value.status,'observed');assert.equal(f.calls.length,0);
+ }
+});
+
+test('foreign or exited child, unowned helper and source or binary changes fail without running',async()=>{
+ for(const change of [f=>f.owned.closed=true,f=>f.owned.child.exitCode=0,f=>f.owned.child.spawnfile='/foreign/Mouse',f=>f.stat.uid=502,
+  f=>f.stat.mode=0o100777,f=>f.stat.isSymbolicLink=()=>true,f=>f.input.startupObserver.executable='/foreign/helper',
+  f=>f.input.startupObserver.sha256='0'.repeat(64),f=>f.input.startupObserver.sourceSha256='0'.repeat(64),f=>f.input.startupObserver.status='compile-failed']){
+  const f=startupFixture();change(f);const value=await f.run();assert.equal(value.status,'unavailable');assert.equal(f.calls.length,0);
+ }
+});
+
+test('own helper expiry retains its completed AX snapshot and excludes command errors and stderr',async()=>{
+ for(const signal of ['SIGALRM','SIGKILL']){
+  const f=startupFixture();f.observation.phase='windows-complete';f.observation.status='observing';
+  f.dependencies.execute=(...args)=>{f.calls.push(args);throw Object.assign(Error('private-fixture-secret'),{stdout:JSON.stringify(f.observation)+'\n{"unfinished":',stderr:'private-fixture-secret',signal,status:null,code:signal==='SIGKILL'?'ETIMEDOUT':null});};
+  const value=await f.run();assert.equal(value.status,'incomplete');assert.equal(value.observation.phase,'windows-complete');assert.equal(value.termination.signal,signal);assert.equal(value.termination.timeout,signal==='SIGKILL');
+  assert.equal(JSON.stringify(value).includes('private-fixture-secret'),false);assert.equal(f.calls.length,1);
+ }
+});
+
+test('foreign owner, changed target and untrusted AX receipts are rejected',()=>{
+ const owner={pid:70,uid:501,bundleID:'com.apple.SecurityAgent',appleCodeVerified:true,axStatus:'untrusted-no-read'};
+ for(const change of [f=>f.observation.target.pid++,f=>f.observation.target.uid++,f=>f.observation.target.parentPID++,
+  f=>f.observation.systemOwners=[{...owner,uid:502}],f=>f.observation.systemOwners=[{...owner,bundleID:'foreign'}],
+  f=>f.observation.systemOwners=[{...owner,appleCodeVerified:false}],f=>f.observation.systemOwners=[{...owner,axWindows:[]}],
+  f=>{f.observation.axTrusted=true;f.observation.systemOwners=[{...owner,axWindows:[{ownerPID:70,referencesTargetName:false,texts:['foreign text']}]}];}]){
+  const f=startupFixture();change(f);assert.throws(()=>startupObserverReceipt(JSON.stringify(f.observation)+'\n',{pid:43277,parentPid:90,uid:501}));
+ }
+ const f=startupFixture();f.observation.systemOwners=[owner];assert.equal(startupObserverReceipt(JSON.stringify(f.observation)+'\n',{pid:43277,parentPid:90,uid:501}).axTrusted,false);
+});
+
+test('observer errors and oversized or incomplete output cannot replace the original failure with a new exception',async()=>{
+ for(const output of ['', '{"unterminated":', 'x'.repeat(256*1024+1), '{}\n']){
+  const f=startupFixture();f.dependencies.execute=()=>output;const value=await f.run();assert.equal(value.status,'unavailable');assert.equal(value.observation,undefined);
+ }
+ const f=startupFixture();f.dependencies.fs.readFile=async()=>{throw Error('private-keychain-secret');};
+ const value=await f.run();assert.equal(value.status,'unavailable');assert.equal(JSON.stringify(value).includes('private-keychain-secret'),false);
 });

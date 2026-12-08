@@ -1,0 +1,45 @@
+{
+  "schema": "mouse65-twelfth-logical-close-review/v1",
+  "source14": "0852c806a29cb039fbd018058efd0ae15647c0e5",
+  "run": 48002259008,
+  "source14ArtifactId": 16142318706,
+  "actualSource14TwelfthId": "b9cdac50-4df5-4dcb-bf51-78212d00dc7d",
+  "actualSource14OnlyTwelfthLogicalTabRemoved": true,
+  "actualSource14OnlyTwelfthSlotEmptied": true,
+  "actualSource14AllOtherReadbackFieldsUnchanged": true,
+  "actualSource14FullProofAccepted": false,
+  "actualSource14FullProofRefusal": "Mac65 room capacity: complete installed proof required",
+  "source14ReaderSha256": "3e03e7fa1ca7db1d725ffd54c668289aa42ae9c9975380cc361d210482b1b9b2",
+  "strictReaderSha256": "af4eca4fd5ced1977aa87d81945cb17b621edd27124db17c1a7c1d82dc5a99ae",
+  "negativeSyntheticChecks": {
+    "wrong_placed_tab": {
+      "syntheticOnly": true,
+      "source14ReaderAccepted": true,
+      "strictReaderAccepted": false,
+      "refusal": "Mac65 room capacity: only the actual twelfth tab may be closed before reusing its empty slot"
+    },
+    "not_logically_closed": {
+      "syntheticOnly": true,
+      "source14ReaderAccepted": true,
+      "strictReaderAccepted": false,
+      "refusal": "Mac65 room capacity: only the actual twelfth tab may be closed before reusing its empty slot"
+    }
+  },
+  "portableTests": {
+    "node": 15,
+    "python": 10,
+    "logs": {
+      "capacity-twelfth-reader-python.log": {
+        "size": 2065,
+        "sha256": "c0c98c9835ce97a37c0f81680d1fd1ebfde08f957eb94971392f37595e44ae28"
+      },
+      "capacity-close-witness-node.log": {
+        "size": 1664,
+        "sha256": "d449530f8d6185e5c61084eccb1ac5623a41ddef15075d27bc73869a568c6231"
+      }
+    }
+  },
+  "productionChanged": false,
+  "thresholdsRelaxed": false,
+  "newInstalledRunRequired": true
+}

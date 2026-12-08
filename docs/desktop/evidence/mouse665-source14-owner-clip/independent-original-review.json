@@ -1,0 +1,99 @@
+{
+  "schema": 1,
+  "source": {
+    "sha": "0852c806a29cb039fbd018058efd0ae15647c0e5",
+    "runId": "48002259008",
+    "attempt": "1"
+  },
+  "archive": {
+    "artifactId": 16142876248,
+    "bytes": 366931,
+    "sha256": "b3ab57e4e7f345f12f5cf2cf73aa1864aa9faef584bf7c1e792cefc09265f486",
+    "crcValid": true,
+    "ordinaryMembers": 32
+  },
+  "originalOwnerAccepted": false,
+  "originalFullscreenAccepted": false,
+  "restoreExecuted": false,
+  "readerSource": {
+    "sha": "0852c806a29cb039fbd018058efd0ae15647c0e5",
+    "path": "tools/mouse665-fullscreen-evidence.py",
+    "sha256": "6f48ca12f1e3a770a6902913e70faea9f608a6bc18eb159886b11de26beb2266"
+  },
+  "partialComponents": [
+    {
+      "name": "website",
+      "pid": 36695,
+      "expectedRGB": [
+        38,
+        78,
+        126
+      ],
+      "sameFourDocuments": true,
+      "originalOSPNGVerified": true,
+      "nativeEscapePairVerified": false
+    },
+    {
+      "name": "video-escape",
+      "pid": 36695,
+      "expectedRGB": [
+        44,
+        102,
+        70
+      ],
+      "sameFourDocuments": true,
+      "originalOSPNGVerified": true,
+      "nativeEscapePairVerified": true
+    },
+    {
+      "name": "design-in-window-fullscreen",
+      "pid": 36695,
+      "expectedRGB": [
+        38,
+        78,
+        126
+      ],
+      "sameFourDocuments": true,
+      "originalOSPNGVerified": true,
+      "nativeEscapePairVerified": false
+    },
+    {
+      "name": "design-in-pane-fullscreen",
+      "pid": 36695,
+      "expectedRGB": [
+        38,
+        78,
+        126
+      ],
+      "sameFourDocuments": true,
+      "originalOSPNGVerified": true,
+      "nativeEscapePairVerified": true
+    }
+  ],
+  "originalHeaderFailure": {
+    "attempts": 10,
+    "comparedPerAttempt": 38532,
+    "mismatchedPerAttempt": 46,
+    "referenceCornerRGBA": [
+      254,
+      254,
+      254,
+      255
+    ],
+    "nativeCornerRGBA": [
+      0,
+      0,
+      0,
+      255
+    ]
+  },
+  "geometryReplay": {
+    "actualNativeObservation": false,
+    "reason": "Source14 did not record root CALayer geometry. The synthetic radius12 circular identity mask matches production windowCorners() code and explains exactly46 original partial pixels. A new installed run must observe and validate the actual native mask.",
+    "allFullyVisiblePixels": 38486,
+    "fullyVisibleMismatches": 0,
+    "excludedPartialPixels": 46,
+    "strictRGBToleranceUnchanged": 2
+  },
+  "scope": "Partial re-read only; not a complete owner/fullscreen/restore acceptance."
+}

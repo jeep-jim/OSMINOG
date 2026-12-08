@@ -22,7 +22,7 @@ SCENES = [('settings', 'light', '#settings-dialog'), ('room-tabs', 'dark', '#roo
 SOURCES = ['desktop/mouse/capture-priority.js', 'desktop/mouse/capture.js', 'desktop/mouse/capture-core.js',
            'desktop/mouse/browser.js', 'desktop/mouse/browsing.js', 'desktop/mouse/settings-panel.js', 'desktop/mouse/address-tools.js',
            'desktop/mouse/room-tabs.js', 'desktop/mouse/desktops.js', 'desktop/mouse/index.html',
-           'desktop/mouse/input-correction.js', 'desktop/mouse/input-language-ui.js', 'desktop/mouse-665-capture-preservation-smoke.cjs',
+           'desktop/mouse/input-correction.js', 'desktop/mouse/input-language-ui.js', 'desktop/mouse/mouse-613-ui.js', 'desktop/mouse-665-capture-preservation-smoke.cjs',
            'tools/mouse665-capture-preservation-ui-check.cjs', 'tools/mouse-room-tabs-ui-check.cjs',
            'tools/mouse-port-ui-check.cjs']
 
@@ -47,6 +47,28 @@ def numeric(value):
 
 def rectangle(value):
     return type(value) is dict and all(numeric(value.get(k)) for k in ('x', 'y', 'width', 'height')) and value['width'] > 0 and value['height'] > 0
+
+
+def hints_ready(value):
+    """Bind the accepted popup to the actual input's nonempty library result."""
+    if type(value) is not dict:
+        return False
+    query, expected, ready = (value.get(key) for key in ('query', 'expected', 'ready'))
+    if type(query) is not str or not 0 < len(query) <= 2000 or '\n' in query or '\r' in query:
+        return False
+    if type(expected) is not list or not 0 < len(expected) <= 8 or type(ready) is not dict:
+        return False
+    if ready.get('query') != query or ready.get('focused') is not True or ready.get('expanded') != 'true' or ready.get('open') is not True or ready.get('visible') is not True:
+        return False
+    rows = ready.get('rows')
+    if type(rows) is not list or len(rows) != len(expected):
+        return False
+    for index, (source, row) in enumerate(zip(expected, rows)):
+        if type(source) is not dict or type(source.get('title')) is not str or type(source.get('value')) is not str or not source['value']:
+            return False
+        if type(row) is not dict or row.get('id') != 'address-option-' + str(index) or row.get('role') != 'option' or row.get('title') != source['title'] or row.get('value') != source['value']:
+            return False
+    return True
 
 
 def nora_root_target(target, before):
@@ -190,6 +212,8 @@ def verify_native(directory, notebook):
         need([row.get(k) for k in ('scene', 'theme', 'selector', 'trigger')] == [scene, theme, selector, trigger], 'native scene matrix differs')
         before, acquisition = row.get('before', {}), row.get('acquisition', {})
         source_state(before, selector)
+        if scene == 'hints':
+            need(hints_ready(row.get('hints')), 'typed owned query and matching actual suggestion rows required')
         need(acquisition.get('before') == acquisition.get('after') == before, 'panel/focus changed before the first immutable capture')
         times = [row.get('startedAt'), acquisition.get('startedAt'), acquisition.get('completedAt'), row.get('completedAt')]
         need(all(numeric(t) for t in times) and times == sorted(times), 'actual acquisition/cancel chronology required')

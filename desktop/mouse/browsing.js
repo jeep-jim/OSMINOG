@@ -139,11 +139,13 @@ globalThis.createMouseBrowsing=({N,openPage,selected,show,restore,status,locale,
  N.onLibrary(()=>{if(d.open)void run(render)});
  const pop=make('div','address-suggestions');pop.id='address-suggestions';pop.setAttribute('popover','manual');pop.setAttribute('role','listbox');document.body.append(pop);
  let anchor=null,options=[],active=-1,serial=0,delay=null;
- function hideHints(){serial++;clearTimeout(delay);const wasOpen=pop.matches(':popover-open');if(wasOpen)pop.hidePopover();anchor?.setAttribute('aria-expanded','false');anchor?.removeAttribute('aria-activedescendant');anchor=null;options=[];active=-1;if(wasOpen)restore()}
+ function hideHints(){if(globalThis.MouseCapturePriority?.active())return;serial++;clearTimeout(delay);const wasOpen=pop.matches(':popover-open');if(wasOpen)pop.hidePopover();anchor?.setAttribute('aria-expanded','false');anchor?.removeAttribute('aria-activedescendant');anchor=null;options=[];active=-1;if(wasOpen)restore()}
  function bounds(){return pop.matches(':popover-open')?pop.getBoundingClientRect():null}
  function highlight(){[...pop.children].forEach((e,i)=>e.setAttribute('aria-selected',String(i===active)));if(active>=0)anchor?.setAttribute('aria-activedescendant','address-option-'+active)}
  async function choose(index){if(!anchor||!options[index])return;const input=anchor,value=options[index].value;hideHints();input.value=value;input.focus();input.form?.requestSubmit()}
- async function suggest(input){const id=++serial;const result=await N.library('suggest',{query:input.value});if(id!==serial||document.activeElement!==input)return;anchor=input;options=result;active=-1;pop.replaceChildren();if(!options.length){hideHints();return}
+ // An earlier input debounce or IPC reply may finish while the screenshot
+ // reads its first frame. Keep the actual visible rows and their anchor intact.
+ async function suggest(input){if(globalThis.MouseCapturePriority?.active())return;const id=++serial;const result=await N.library('suggest',{query:input.value});if(id!==serial||document.activeElement!==input||globalThis.MouseCapturePriority?.active())return;anchor=input;options=result;active=-1;pop.replaceChildren();if(!options.length){hideHints();return}
   const host=input.closest('dialog')||document.body;if(pop.parentElement!==host)host.append(pop);
   options.forEach((o,i)=>{const row=make('div','suggestion');row.id='address-option-'+i;row.setAttribute('role','option');row.append(make('span','suggestion-symbol',o.kind==='bookmark'?'☆':o.kind==='search'?'⌕':'↶'),make('strong','suggestion-title',o.title),make('small','suggestion-url',o.value));row.onpointerdown=e=>{e.preventDefault();void run(()=>choose(i))};pop.append(row)});
   const r=input.getBoundingClientRect(),area=(input.closest('.pane')||input.closest('dialog')||input).getBoundingClientRect(),width=Math.min(innerWidth-16,Math.max(220,area.width-8));

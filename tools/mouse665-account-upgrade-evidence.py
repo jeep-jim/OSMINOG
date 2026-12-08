@@ -13,6 +13,7 @@ BASELINE = {'name': 'Mouse-Browser-6.0.64-mac-arm64.dmg', 'tag': 'quadro-macos-v
             'sha256': 'a6e4d55b554d78198421c3a6d5d17cd2c9574cdae2ee45bc927e10a6378dba3c',
             'source': 'e5c7d8a927fc320db8ff89d9599f438f136f3d23'}
 SOURCES = ('tools/mouse665-account-upgrade.cjs', 'tools/mouse665-account-upgrade.py', 'tools/mouse665-account-upgrade-evidence.py',
+           'tools/mouse665-startup-observer.swift',
            'tools/mouse665-account-upgrade.test.cjs', 'tools/test_mouse665_account_upgrade_evidence.py', 'tools/test_mouse665_account_upgrade.py',
            'tools/mouse665-owner-fixture.cjs', 'tools/mouse665-upgrade.py', 'tools/mouse665-update-button.py',
            'tools/mouse-637-test-keychain.py', 'tools/mouse-637-update-window.py',

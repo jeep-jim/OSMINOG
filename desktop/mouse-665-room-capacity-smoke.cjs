@@ -24,6 +24,22 @@ function assertTransition(before,after,id){
  return{placed:!!target,pane:target||null};
 }
 
+async function closeCreatedTabs({browser,created,original,close}){
+ const owned=[...created];
+ assert.ok(owned.every(id=>typeof id==='string'&&id&&!original.ids.includes(id)),'Capacity cleanup may only close its own created tabs');
+ const state=()=>{
+  const value=browser.state();assert.equal(value.desktopId,original.desktopId);assert.equal(value.snapshot.epoch,original.epoch);
+  assert.ok(original.ids.every(id=>value.tabs.some(tab=>tab.id===id)),'Capacity cleanup must retain every original logical tab');return value;
+ };
+ for(const id of owned){
+  // mouse://start is owned by mouse-start's internal map, without a native
+  // WebContents entry in browser.tabs. Inspect the complete logical state.
+  if(!state().tabs.some(tab=>tab.id===id))continue;
+  await close(id);
+  assert.equal(state().tabs.some(tab=>tab.id===id),false,'Owned capacity tab must be closed through its ordinary desktop action');
+ }
+}
+
 module.exports=async function roomCapacity({js,until,click,nativeInput,browser,desktopService,flush,capture,report,mode,persist}){
  const read=()=>js('('+readback.toString()+')()'),original=await read(),created=new Set(),allBefore=[...browser.tabs.keys()].sort();
  assert.equal(original.main.length,3);assert.equal(original.placed.length,2);assert.equal(original.outside.length,1);assert.deepEqual(original.pins,{});
@@ -64,7 +80,7 @@ module.exports=async function roomCapacity({js,until,click,nativeInput,browser,d
    if([1,12,13].includes(i)){row.capture=mode+'-room-capacity-'+i+'.png';await capture('room-capacity-'+i);}
   }
   const twelfth=proof.cases[11].id;await js('MouseTest.mutateDesktopTabs("close-tab",{id:'+JSON.stringify(twelfth)+'}).then(()=>true)');
-  await until(()=>!browser.tabs.has(twelfth),'close only the owned twelfth fixture');
+  await until(()=>!browser.state().tabs.some(tab=>tab.id===twelfth),'close only the owned twelfth fixture');
   const empty=await open('empty-twelfth');assert.equal(empty.before.placed.length,11);assert.equal(L.leaves(empty.before.tree).length,12);assert.equal(empty.placement.placed,true);
   const first=proof.cases[0].id,second=proof.cases[1].id;await setup(L.preset(2),{p1:first,p2:second});
   for(const pane of ['p1','p2'])await js('MouseTest.pinPane('+JSON.stringify(pane)+',true).then(()=>true)');
@@ -72,11 +88,11 @@ module.exports=async function roomCapacity({js,until,click,nativeInput,browser,d
   await js('MouseTest.pinPane("p2",false).then(()=>true)');const sibling=await open('unpinned-sibling');assert.equal(sibling.placement.placed,true);assert.equal(sibling.after.slots.p1,first);
  }finally{
   await setup(original.tree,original.slots,original.active);
-  for(const id of created)if(browser.tabs.has(id))await js('MouseTest.mutateDesktopTabs("close-tab",{id:'+JSON.stringify(id)+'}).then(()=>true)');
+  await closeCreatedTabs({browser,created,original,close:id=>js('MouseTest.mutateDesktopTabs("close-tab",{id:'+JSON.stringify(id)+'}).then(()=>true)')});
   await flush();proof.after=await read();proof.allAfter=[...browser.tabs.keys()].sort();proof.retainedAfter=await identity();
   for(const {wc}of originalPages)await wc.executeJavaScript('document.querySelector("#mouse665-capacity-draft")?.remove();true');
   await persist();
  }
  assert.deepEqual(proof.retainedAfter,proof.retainedBefore);assert.deepEqual(proof.allAfter,proof.allBefore);assert.deepEqual(proof.after,proof.original);proof.passed=true;await persist();return proof;
 };
-module.exports.fixtures={readback,assertTransition};
+module.exports.fixtures={readback,assertTransition,closeCreatedTabs};

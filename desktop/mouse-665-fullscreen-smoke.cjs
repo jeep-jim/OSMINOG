@@ -9,6 +9,7 @@ const {staticShellReadback,staticThemeProbe,nativeStaticFrameMatch}=require('./m
 const {nativeHitTarget}=require('./mouse-smoke-hit-target.cjs');
 const {installInputProbe}=require('./mouse-633-smoke-helpers.cjs');
 const {assertEscapeObserved}=require('./mouse-665-escape-evidence.cjs');
+const {windowClipGeometry}=require('./mouse-665-window-clip.cjs');
 const L=require('./mouse/layout.js');
 const FULL_RGB=[38,78,126],VIDEO_RGB=[44,102,70],CORNERS=[[213,47,71],[42,146,81],[47,103,209],[225,158,38]];
 const clone=value=>structuredClone(value);
@@ -113,16 +114,22 @@ module.exports=async function fullscreenSmoke(ctx){
    assert.equal(globalCapture.permission(),process.platform==='darwin'?'granted':'not-required');const parking=await park(),contentBounds=win.getContentBounds(),display=screen.getDisplayMatching(win.getBounds()),theme=regions.length?await js(`(${staticThemeProbe.toString()})()`):null,background=theme?{...theme,...cornerBackground(theme.css)}:null;
    const attempts=[],begin=performance.now();let last;
    for await(const sequence of captureAttempts(begin)){
+    const windowClip=process.platform==='darwin'?{startedAt:Date.now(),before:native.testWindowClip()}:null;
     assert.deepEqual(win.getContentBounds(),contentBounds);const reference=regions.length?await bounded(staticShellReadback(win.webContents,{windowCapture:process.platform==='win32'?{win,regions:[...regions,{label:'current theme',bounds:background.bounds}]}:null}),3500,'665 shell reference'):null;
+    if(windowClip)windowClip.acquisitionStartedAt=Date.now();
     const frame=await bounded(globalCapture.acquire(display),4500,'665 actual OS display');assert.equal(frame.kind,'screen');assert.ok(frame.backend);
-    const full=Buffer.from(frame.base.slice(frame.base.indexOf(',')+1),'base64'),screenPixelSize={width:full.readUInt32BE(16),height:full.readUInt32BE(20)},geometry=screenCropGeometry(display.bounds,contentBounds,screenPixelSize),image=nativeImage.createFromBuffer(full).crop(geometry.cropPixels),png=image.toPNG({scaleFactor:1}),pixelSize={width:png.readUInt32BE(16),height:png.readUInt32BE(20)},bitmap=image.toBitmap({scaleFactor:1});
+    if(windowClip){windowClip.acquisitionCompletedAt=Date.now();windowClip.after=native.testWindowClip();windowClip.completedAt=Date.now();}
+    const full=Buffer.from(frame.base.slice(frame.base.indexOf(',')+1),'base64');let clipGeometry=null;
+    try{clipGeometry=windowClip?windowClipGeometry(windowClip,{pid:process.pid,contentBounds,display}):null;}
+    catch(error){const filename='mouse665-fullscreen-'+name+'-clip-failure-display.png';await fs.writeFile(filename,full);facts.clipFailure={name,sequence,windowClip,filename,sha256:sha256(full),contentBounds,display:{id:display.id,bounds:display.bounds,scaleFactor:display.scaleFactor}};await save();throw error;}
+    const screenPixelSize={width:full.readUInt32BE(16),height:full.readUInt32BE(20)},geometry=screenCropGeometry(display.bounds,contentBounds,screenPixelSize),image=nativeImage.createFromBuffer(full).crop(geometry.cropPixels),png=image.toPNG({scaleFactor:1}),pixelSize={width:png.readUInt32BE(16),height:png.readUInt32BE(20)},bitmap=image.toBitmap({scaleFactor:1});
     const points=expectedRGB?[[3,3],[contentBounds.width/2,3],[contentBounds.width-4,3],[3,contentBounds.height/2],[contentBounds.width-4,contentBounds.height/2],[3,contentBounds.height-4],[contentBounds.width/2,contentBounds.height-4],[contentBounds.width-4,contentBounds.height-4]].map(([x,y])=>({cssPoint:{x,y},expectedRGB,tolerance:3})):[];
     const probes=[...points,...extraProbes].map(probe=>{const x=Math.floor(geometry.mapping.originX+probe.cssPoint.x*geometry.mapping.scaleX),y=Math.floor(geometry.mapping.originY+probe.cssPoint.y*geometry.mapping.scaleY);assert.ok(x>=0&&y>=0&&x<pixelSize.width&&y<pixelSize.height);const at=(y*pixelSize.width+x)*4;return{...probe,x,y,actualRGBA:[bitmap[at+2],bitmap[at+1],bitmap[at],bitmap[at+3]]};});
-    const match=reference?nativeStaticFrameMatch({reference,candidate:{...pixelSize,data:bitmap},viewport:{width:contentBounds.width,height:contentBounds.height},mapping:geometry.mapping,regions,background}):null;
-    const accepted=(!match||match.accepted)&&probes.every(probe=>probe.actualRGBA[3]===255&&probe.actualRGBA.slice(0,3).every((channel,i)=>Math.abs(channel-probe.expectedRGB[i])<=probe.tolerance));attempts.push({sequence,elapsedMs:performance.now()-begin,accepted,match});last={full,png,reference,screenPixelSize,pixelSize,...geometry,probes,backend:frame.backend,match};if(accepted)break;
+    const match=reference?nativeStaticFrameMatch({reference,candidate:{...pixelSize,data:bitmap},viewport:{width:contentBounds.width,height:contentBounds.height},mapping:geometry.mapping,regions,background,windowClip:clipGeometry}):null;
+    const accepted=(!match||match.accepted)&&probes.every(probe=>probe.actualRGBA[3]===255&&probe.actualRGBA.slice(0,3).every((channel,i)=>Math.abs(channel-probe.expectedRGB[i])<=probe.tolerance));attempts.push({sequence,elapsedMs:performance.now()-begin,accepted,match,...(windowClip?{windowClip}:{})});last={full,png,reference,screenPixelSize,pixelSize,...geometry,probes,backend:frame.backend,match,windowClip};if(accepted)break;
    }
    assert.ok(last);const file='mouse665-fullscreen-'+name+'.png',displayFile=file.replace('.png','-display.png');await fs.writeFile(file,last.png);await fs.writeFile(displayFile,last.full);
-   const row={filename:file,sha256:sha256(last.png),displayFilename:displayFile,displaySha256:sha256(last.full),source:'globalCapture.acquire(display)',kind:'screen',backend:last.backend,pid:process.pid,display:{id:display.id,bounds:display.bounds,workArea:display.workArea,scaleFactor:display.scaleFactor},contentBounds,screenPixelSize:last.screenPixelSize,pixelSize:last.pixelSize,cropPixels:last.cropPixels,mapping:last.mapping,probes:last.probes,attempts,parking};
+   const row={filename:file,sha256:sha256(last.png),displayFilename:displayFile,displaySha256:sha256(last.full),source:'globalCapture.acquire(display)',kind:'screen',backend:last.backend,pid:process.pid,display:{id:display.id,bounds:display.bounds,workArea:display.workArea,scaleFactor:display.scaleFactor},contentBounds,screenPixelSize:last.screenPixelSize,pixelSize:last.pixelSize,cropPixels:last.cropPixels,mapping:last.mapping,probes:last.probes,attempts,parking,...(last.windowClip?{windowClip:last.windowClip}:{})};
    if(last.reference){const referenceFile=file.replace('.png','-shell.png');await fs.writeFile(referenceFile,last.reference.png);row.shell={filename:referenceFile,sha256:sha256(last.reference.png),source:last.reference.source,regions,background,match:last.match};}
    facts.captures.push(row);await save();assert.equal(attempts.at(-1).accepted,true,'Actual OS pixels show the current fullscreen page or Mouse controls');return file;
   }

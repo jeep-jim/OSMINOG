@@ -6,6 +6,19 @@ const assert=require('node:assert/strict'),fs=require('node:fs/promises'),path=r
 const {decodePNG}=require('./mouse-660-avatar-pixels.cjs');
 const sha=bytes=>createHash('sha256').update(bytes).digest('hex');
 const SCENES=[['settings','light','#settings-button','#settings-dialog'],['room-tabs','dark','#room-tabs-button','#room-tabs-panel'],['nora','dark','#desktops-button','#desktop-tray'],['temperature','light','#temperature-button','#temperature-panel'],['address-menu','dark','.pane.active .pane-address-menu','#mouse-address-pages'],['hints','light','.pane.active .pane-address input','#address-suggestions'],['library','dark','#history-button','#library-dialog']];
+function hintsFixtureQuery(rows){
+ assert.ok(Array.isArray(rows)&&rows.length>0&&rows.length<=8,'real owned history must provide an address suggestion');
+ const first=rows[0];assert.ok(first&&typeof first.title==='string'&&typeof first.value==='string'&&first.value.trim());
+ const query=(first.title.trim()||first.value.trim()).slice(0,2000);assert.ok(query&&!/[\r\n]/.test(query),'owned suggestion query must be a single input line');return query;
+}
+function readHintsSource(entry){
+ const input=document.querySelector(entry),panel=document.querySelector('#address-suggestions'),r=panel.getBoundingClientRect(),style=getComputedStyle(panel);
+ return{query:input.value,focused:document.activeElement===input,expanded:input.getAttribute('aria-expanded'),open:panel.matches(':popover-open'),visible:r.width>0&&r.height>0&&style.visibility==='visible'&&style.display!=='none',rows:[...panel.children].map(row=>({id:row.id,role:row.getAttribute('role'),title:row.querySelector('.suggestion-title')?.textContent,value:row.querySelector('.suggestion-url')?.textContent}))};
+}
+function hintsSourceReady(value,query,expected){
+ if(!value||value.query!==query||value.focused!==true||value.expanded!=='true'||value.open!==true||value.visible!==true||!Array.isArray(expected)||!expected.length||expected.length>8||!Array.isArray(value.rows)||value.rows.length!==expected.length)return false;
+ return expected.every((row,index)=>row&&typeof row.title==='string'&&typeof row.value==='string'&&row.value.length>0&&value.rows[index]?.id==='address-option-'+index&&value.rows[index]?.role==='option'&&value.rows[index]?.title===row.title&&value.rows[index]?.value===row.value);
+}
 // Read-only diagnostics survive transient status messages. Never open a panel,
 // alter focus or manufacture an accepted readiness state from these records.
 function sourceDiagnostics({action='read',selector=''}={}){
@@ -113,7 +126,13 @@ module.exports=async function preservation({app,win,browser,globalCapture,config
   await save();
   for(const [scene,targetTheme,entry,selector]of SCENES)for(const trigger of ['button','shortcut']){
    current={scene,theme:targetTheme,trigger,selector};raw=null;stage='opening-source';await js(`(${sourceDiagnostics.toString()})({action:'install'})`);await chooseTheme(targetTheme);
-   if(scene==='hints')await paste(entry,'Mouse screenshot fixture');else await click(entry);
+   if(scene==='hints'){
+    // The real library filters existing records. An arbitrary new phrase has
+    // no result and can briefly expose the previous focus query's popup.
+    const query=hintsFixtureQuery(await js("MouseNative.library('suggest',{query:''})")),expected=await js(`MouseNative.library('suggest',{query:${JSON.stringify(query)}})`);
+    assert.ok(Array.isArray(expected)&&expected.length>0,'selected owned query must have real matching records');await paste(entry,query);
+    const ready=await until(async()=>{const value=await js(`(${readHintsSource.toString()})(${JSON.stringify(entry)})`);return hintsSourceReady(value,query,expected)?value:null;},'actual address suggestions match the typed owned query');current.hints={query,expected,ready};
+   }else await click(entry);
    await until(async()=>{const value=await read();return value.panel.open&&value.panel.visible&&!value.panel.hidden;},'source '+scene+' visibly open');
    if(scene==='nora')await until(()=>js('MouseTest.desktopUI.motion.sample()?.state==="open"'),'settled live Nora');await frames();
    current.before=await read();current.nativeBefore=nativeState();assert.equal(current.before.captureOpen,false);const requestCount=globalCapture.requests,captureCount=globalCapture.captureCount,eventsBefore=await js('MouseCapturePriority.test.read().length');
@@ -140,4 +159,4 @@ module.exports=async function preservation({app,win,browser,globalCapture,config
  }catch(error){const diagnostics=await js(`(${sourceDiagnostics.toString()})(${JSON.stringify({selector:current?.selector||'#desktop-tray'})})`).catch(reason=>({error:reason.message}));proof.failure={name:error.name,message:error.message,stage,diagnostics,current:{...current,acquisition:raw?{before:raw.before,after:raw.after,startedAt:raw.startedAt,completedAt:raw.completedAt}:null}};await save();throw error;}
  finally{capturing=false;win.capturePage=oldCapture;globalCapture.acquire=oldAcquire;await js(`(${sourceDiagnostics.toString()})({action:'dispose'})`).catch(()=>{});}
 };
-module.exports.fixtures={SCENES,readSource,readCaptureTarget,noraRootTarget,sourceDiagnostics,opaquePanelMatch,screenForegroundMatch};
+module.exports.fixtures={SCENES,hintsFixtureQuery,readHintsSource,hintsSourceReady,readSource,readCaptureTarget,noraRootTarget,sourceDiagnostics,opaquePanelMatch,screenForegroundMatch};

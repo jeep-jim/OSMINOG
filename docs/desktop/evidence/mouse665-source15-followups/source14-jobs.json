@@ -1,0 +1,415 @@
+{
+  "source": "0852c806a29cb039fbd018058efd0ae15647c0e5",
+  "run": 48002259008,
+  "attempt": 1,
+  "wholeSourceAccepted": false,
+  "publisherActivated": false,
+  "jobs": [
+    {
+      "id": 147259966285,
+      "name": "Mouse65 glass chrome and retained profile contracts",
+      "status": "completed",
+      "conclusion": "success",
+      "started_at": "2026-12-08T06:26:36Z",
+      "completed_at": "2026-12-08T06:33:40Z",
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 1,
+          "started_at": "2026-12-08T06:26:37Z",
+          "completed_at": "2026-12-08T06:26:38Z"
+        },
+        {
+          "name": "Run actions/checkout@v4",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 2,
+          "started_at": "2026-12-08T06:26:38Z",
+          "completed_at": "2026-12-08T06:26:41Z"
+        },
+        {
+          "name": "Run actions/setup-node@v4",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 3,
+          "started_at": "2026-12-08T06:26:41Z",
+          "completed_at": "2026-12-08T06:26:41Z"
+        },
+        {
+          "name": "Verify retired device runtime and retained profile migration",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 4,
+          "started_at": "2026-12-08T06:26:41Z",
+          "completed_at": "2026-12-08T06:27:17Z"
+        },
+        {
+          "name": "Verify Mac65 account, keyless saving, fullscreen, gestures and release readers",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 5,
+          "started_at": "2026-12-08T06:27:17Z",
+          "completed_at": "2026-12-08T06:28:16Z"
+        },
+        {
+          "name": "Verify scoped Mac material fixture and exact restoration",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 6,
+          "started_at": "2026-12-08T06:28:16Z",
+          "completed_at": "2026-12-08T06:28:17Z"
+        },
+        {
+          "name": "Verify quick panel composition and stateful window controls",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 7,
+          "started_at": "2026-12-08T06:28:17Z",
+          "completed_at": "2026-12-08T06:28:18Z"
+        },
+        {
+          "name": "Record successful portable contracts for installed diagnostics",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 8,
+          "started_at": "2026-12-08T06:28:18Z",
+          "completed_at": "2026-12-08T06:28:18Z"
+        },
+        {
+          "name": "Verify single-tab popovers, outside mouse/touch dismissal and transparent page area",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 9,
+          "started_at": "2026-12-08T06:28:18Z",
+          "completed_at": "2026-12-08T06:33:34Z"
+        },
+        {
+          "name": "Run actions/upload-artifact@v4",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 10,
+          "started_at": "2026-12-08T06:33:34Z",
+          "completed_at": "2026-12-08T06:33:37Z"
+        },
+        {
+          "name": "Post Run actions/setup-node@v4",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 19,
+          "started_at": "2026-12-08T06:33:37Z",
+          "completed_at": "2026-12-08T06:33:37Z"
+        },
+        {
+          "name": "Post Run actions/checkout@v4",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 20,
+          "started_at": "2026-12-08T06:33:37Z",
+          "completed_at": "2026-12-08T06:33:37Z"
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 21,
+          "started_at": "2026-12-08T06:33:38Z",
+          "completed_at": "2026-12-08T06:33:38Z"
+        }
+      ]
+    },
+    {
+      "id": 147259966609,
+      "name": "Mouse65 public identity and file rendezvous readiness",
+      "status": "completed",
+      "conclusion": "success",
+      "started_at": "2026-12-08T06:26:36Z",
+      "completed_at": "2026-12-08T06:26:45Z",
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 1,
+          "started_at": "2026-12-08T06:26:37Z",
+          "completed_at": "2026-12-08T06:26:37Z"
+        },
+        {
+          "name": "Run actions/checkout@v4",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 2,
+          "started_at": "2026-12-08T06:26:37Z",
+          "completed_at": "2026-12-08T06:26:40Z"
+        },
+        {
+          "name": "Require actual public identity and rendezvous services",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 3,
+          "started_at": "2026-12-08T06:26:40Z",
+          "completed_at": "2026-12-08T06:26:43Z"
+        },
+        {
+          "name": "Run actions/upload-artifact@v4",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 4,
+          "started_at": "2026-12-08T06:26:43Z",
+          "completed_at": "2026-12-08T06:26:44Z"
+        },
+        {
+          "name": "Post Run actions/checkout@v4",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 8,
+          "started_at": "2026-12-08T06:26:44Z",
+          "completed_at": "2026-12-08T06:26:44Z"
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 9,
+          "started_at": "2026-12-08T06:26:44Z",
+          "completed_at": "2026-12-08T06:26:44Z"
+        }
+      ]
+    },
+    {
+      "id": 147263147818,
+      "name": "Mouse65 installed macOS arm64 session continuity",
+      "status": "completed",
+      "conclusion": "failure",
+      "started_at": "2026-12-08T06:33:44Z",
+      "completed_at": "2026-12-08T06:48:41Z",
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 1,
+          "started_at": "2026-12-08T06:33:45Z",
+          "completed_at": "2026-12-08T06:33:47Z"
+        },
+        {
+          "name": "Run actions/checkout@v4",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 2,
+          "started_at": "2026-12-08T06:33:47Z",
+          "completed_at": "2026-12-08T06:33:52Z"
+        },
+        {
+          "name": "Run actions/setup-node@v4",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 3,
+          "started_at": "2026-12-08T06:33:52Z",
+          "completed_at": "2026-12-08T06:33:54Z"
+        },
+        {
+          "name": "Require arm64 and install exact dependencies",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 4,
+          "started_at": "2026-12-08T06:33:54Z",
+          "completed_at": "2026-12-08T06:34:05Z"
+        },
+        {
+          "name": "Core contracts and retained browser, profile, vault and Flash",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 5,
+          "started_at": "2026-12-08T06:34:05Z",
+          "completed_at": "2026-12-08T06:34:37Z"
+        },
+        {
+          "name": "Prepare retained browser runtime and native modules",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 6,
+          "started_at": "2026-12-08T06:34:37Z",
+          "completed_at": "2026-12-08T06:34:51Z"
+        },
+        {
+          "name": "Restore reviewed Electron and builder downloads",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 7,
+          "started_at": "2026-12-08T06:34:51Z",
+          "completed_at": "2026-12-08T06:34:52Z"
+        },
+        {
+          "name": "Build Mac65 session continuity DMG and ZIP",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 8,
+          "started_at": "2026-12-08T06:34:52Z",
+          "completed_at": "2026-12-08T06:36:17Z"
+        },
+        {
+          "name": "Verify packaged native architecture and signature",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 9,
+          "started_at": "2026-12-08T06:36:17Z",
+          "completed_at": "2026-12-08T06:36:35Z"
+        },
+        {
+          "name": "Retain direct Flash transfer, disconnect resume and final hashes",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 10,
+          "started_at": "2026-12-08T06:36:35Z",
+          "completed_at": "2026-12-08T06:37:08Z"
+        },
+        {
+          "name": "Verify first avatar choice and saved collection in the installed Mac app",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 11,
+          "started_at": "2026-12-08T06:37:08Z",
+          "completed_at": "2026-12-08T06:37:44Z"
+        },
+        {
+          "name": "Install exact DMG and verify Port absence, native glass UI and profile restart",
+          "status": "completed",
+          "conclusion": "failure",
+          "number": 12,
+          "started_at": "2026-12-08T06:37:44Z",
+          "completed_at": "2026-12-08T06:38:50Z"
+        },
+        {
+          "name": "Preserve ui diagnostics immediately after a failed native scenario",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 13,
+          "started_at": "2026-12-08T06:38:50Z",
+          "completed_at": "2026-12-08T06:38:53Z"
+        },
+        {
+          "name": "Verify native notebook, durable restart and full-resolution archive editing",
+          "status": "completed",
+          "conclusion": "failure",
+          "number": 14,
+          "started_at": "2026-12-08T06:38:53Z",
+          "completed_at": "2026-12-08T06:42:06Z"
+        },
+        {
+          "name": "Preserve notebook diagnostics immediately after a failed native scenario",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 15,
+          "started_at": "2026-12-08T06:42:06Z",
+          "completed_at": "2026-12-08T06:42:11Z"
+        },
+        {
+          "name": "Verify actual Finder drops, original document bytes and proportional ImageIO decoding",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 16,
+          "started_at": "2026-12-08T06:42:11Z",
+          "completed_at": "2026-12-08T06:44:07Z"
+        },
+        {
+          "name": "Preserve documents diagnostics immediately after a failed native scenario",
+          "status": "completed",
+          "conclusion": "skipped",
+          "number": 17,
+          "started_at": "2026-12-08T06:44:07Z",
+          "completed_at": "2026-12-08T06:44:07Z"
+        },
+        {
+          "name": "Verify installed owner continuity, keyless password saving, fullscreen and tab layout",
+          "status": "completed",
+          "conclusion": "failure",
+          "number": 18,
+          "started_at": "2026-12-08T06:44:07Z",
+          "completed_at": "2026-12-08T06:45:18Z"
+        },
+        {
+          "name": "Preserve owner continuity diagnostics",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 19,
+          "started_at": "2026-12-08T06:45:18Z",
+          "completed_at": "2026-12-08T06:45:20Z"
+        },
+        {
+          "name": "Verify actual published64 to65 profile upgrade and native Update button",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 20,
+          "started_at": "2026-12-08T06:45:21Z",
+          "completed_at": "2026-12-08T06:46:57Z"
+        },
+        {
+          "name": "Verify actual signed-in published64 profile and v1 password vault migrate to65",
+          "status": "completed",
+          "conclusion": "failure",
+          "number": 21,
+          "started_at": "2026-12-08T06:46:57Z",
+          "completed_at": "2026-12-08T06:48:11Z"
+        },
+        {
+          "name": "Bind candidate bytes and actual installed native evidence",
+          "status": "completed",
+          "conclusion": "skipped",
+          "number": 22,
+          "started_at": "2026-12-08T06:48:11Z",
+          "completed_at": "2026-12-08T06:48:11Z"
+        },
+        {
+          "name": "Run actions/upload-artifact@v4",
+          "status": "completed",
+          "conclusion": "skipped",
+          "number": 23,
+          "started_at": "2026-12-08T06:48:11Z",
+          "completed_at": "2026-12-08T06:48:11Z"
+        },
+        {
+          "name": "Preserve failed bytes without treating them as a release candidate",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 24,
+          "started_at": "2026-12-08T06:48:11Z",
+          "completed_at": "2026-12-08T06:48:26Z"
+        },
+        {
+          "name": "Run actions/upload-artifact@v4",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 25,
+          "started_at": "2026-12-08T06:48:26Z",
+          "completed_at": "2026-12-08T06:48:31Z"
+        },
+        {
+          "name": "Post Run actions/setup-node@v4",
+          "status": "completed",
+          "conclusion": "skipped",
+          "number": 49,
+          "started_at": "2026-12-08T06:48:31Z",
+          "completed_at": "2026-12-08T06:48:31Z"
+        },
+        {
+          "name": "Post Run actions/checkout@v4",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 50,
+          "started_at": "2026-12-08T06:48:31Z",
+          "completed_at": "2026-12-08T06:48:32Z"
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 51,
+          "started_at": "2026-12-08T06:48:32Z",
+          "completed_at": "2026-12-08T06:48:38Z"
+        }
+      ]
+    }
+  ]
+}

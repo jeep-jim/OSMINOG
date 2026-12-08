@@ -74,6 +74,12 @@ class Mac65Entrypoints(unittest.TestCase):
         self.assertIn('desktop/mouse-665-input-typing-smoke.cjs', installed)
         self.assertIn('desktop/mouse/appearance.css', installed)
         self.assertNotIn('desktop/mouse665-build.cjs', installed)
+        for name in ('desktop/mouse-native/test-window-clip.h', 'desktop/mouse-665-window-clip.cjs',
+                     'tools/mouse665-window-clip-evidence.py', 'tools/test_mouse665_window_clip.py',
+                     'tools/fixtures/mouse665-native-clip-synthetic.json'):
+            self.assertIn(name, names)
+        self.assertIn('desktop/mouse-665-window-clip.cjs', installed)
+        self.assertNotIn('desktop/mouse-native/test-window-clip.h', installed)
 
 
 def chrome_case(theme='light', mode='rounded', dpr=1, definition='default'):

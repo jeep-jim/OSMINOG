@@ -1,0 +1,205 @@
+{
+  "source": "0852c806a29cb039fbd018058efd0ae15647c0e5",
+  "run": 48002259008,
+  "attempt": 1,
+  "artifactId": 16142876248,
+  "archive": {
+    "bytes": 366931,
+    "sha256": "b3ab57e4e7f345f12f5cf2cf73aa1864aa9faef584bf7c1e792cefc09265f486"
+  },
+  "zipCrcValid": true,
+  "members": [
+    {
+      "name": "account665-write.json",
+      "bytes": 447782,
+      "sha256": "7f941b1086f75ee7a5aa32c8d433978887e5fcc71c9bda3a5463ac70ecbca98a",
+      "crc32": "ed2df6b4"
+    },
+    {
+      "name": "display-preflight.log",
+      "bytes": 938,
+      "sha256": "deb51735c2f6652eb651475665e8576d30eef02db38ca407673999be32b24288",
+      "crc32": "a9466883"
+    },
+    {
+      "name": "display-preflight.json",
+      "bytes": 938,
+      "sha256": "deb51735c2f6652eb651475665e8576d30eef02db38ca407673999be32b24288",
+      "crc32": "a9466883"
+    },
+    {
+      "name": "account665-write.png",
+      "bytes": 60544,
+      "sha256": "c2ed3349846a8b1e2f25f75bd561615bb751b13730631bc1fbd512aab96db5ef",
+      "crc32": "5b069e6b"
+    },
+    {
+      "name": "mouse-631-665-fullscreen-geometry.json",
+      "bytes": 3060,
+      "sha256": "4523173e5cf9506cca5c753b79ef82c428d4d04bde750db75ce854c52ce15f0e",
+      "crc32": "56a38301"
+    },
+    {
+      "name": "mouse665-fullscreen-design-in-pane-fullscreen-display.png",
+      "bytes": 10931,
+      "sha256": "80dbd9b841e4be746648b12f5a35a638dd0f7ff8a67919c0b638ba87f194432a",
+      "crc32": "70b42614"
+    },
+    {
+      "name": "mouse665-fullscreen-design-in-pane-fullscreen.png",
+      "bytes": 10931,
+      "sha256": "80dbd9b841e4be746648b12f5a35a638dd0f7ff8a67919c0b638ba87f194432a",
+      "crc32": "70b42614"
+    },
+    {
+      "name": "mouse665-fullscreen-design-in-window-fullscreen-display.png",
+      "bytes": 10758,
+      "sha256": "c30c53131efb04ba3db855f07110e76c5fe77c75b7b816883dcbe8dca73d42a3",
+      "crc32": "f8d2e79d"
+    },
+    {
+      "name": "mouse665-fullscreen-design-in-window-fullscreen.png",
+      "bytes": 10758,
+      "sha256": "c30c53131efb04ba3db855f07110e76c5fe77c75b7b816883dcbe8dca73d42a3",
+      "crc32": "f8d2e79d"
+    },
+    {
+      "name": "mouse665-fullscreen-thirteen-light-display.png",
+      "bytes": 87004,
+      "sha256": "d0c460cb03f6ca02f86d06cb5916d4a92e63d749cd083620701446e46a772adb",
+      "crc32": "26aac366"
+    },
+    {
+      "name": "mouse665-fullscreen-thirteen-light-shell.png",
+      "bytes": 24196,
+      "sha256": "9f618aa229fbbf1eb7cf3a89c347c2e56b1f6af5ec64652c2caf499cd674c20a",
+      "crc32": "a7d33d9e"
+    },
+    {
+      "name": "mouse665-fullscreen-thirteen-light.png",
+      "bytes": 38750,
+      "sha256": "654a3db0fa91daaefe869f4695347e49f9a08e774eaab19a1ae23aab070bbe3d",
+      "crc32": "6b40199f"
+    },
+    {
+      "name": "mouse665-fullscreen-video-escape-display.png",
+      "bytes": 4385,
+      "sha256": "91cfca4a27870debdac45d9433c942092d5a622f23316e4cf081356c7985ca33",
+      "crc32": "f5b202c0"
+    },
+    {
+      "name": "mouse665-fullscreen-video-escape.png",
+      "bytes": 4385,
+      "sha256": "91cfca4a27870debdac45d9433c942092d5a622f23316e4cf081356c7985ca33",
+      "crc32": "f5b202c0"
+    },
+    {
+      "name": "mouse665-fullscreen-website-display.png",
+      "bytes": 9660,
+      "sha256": "28528c0a83c5afbd2ac8f3f5f8eae9158cacf330954f1d50b80a5d0e76222c5d",
+      "crc32": "cb940165"
+    },
+    {
+      "name": "mouse665-fullscreen-website.png",
+      "bytes": 9660,
+      "sha256": "28528c0a83c5afbd2ac8f3f5f8eae9158cacf330954f1d50b80a5d0e76222c5d",
+      "crc32": "cb940165"
+    },
+    {
+      "name": "mouse665-fullscreen.json",
+      "bytes": 214764,
+      "sha256": "a1b8eb89181bdd1b26f81d2adc3d3e3c940341c11e284fd3bf8f188d312f01ff",
+      "crc32": "e189ccb2"
+    },
+    {
+      "name": "owner-fixture.json",
+      "bytes": 4481,
+      "sha256": "afe82a5ce0a1c68d550f7a884fff9c5d7040d9ef07dc651f9ce1a2c3439dbbc3",
+      "crc32": "c46c30f1"
+    },
+    {
+      "name": "owner-fixture.log",
+      "bytes": 169,
+      "sha256": "0cb80994267851906eb00548613803979eb210db4d084be3ec1d506b90cac048",
+      "crc32": "43cb651f"
+    },
+    {
+      "name": "owner-summary.json",
+      "bytes": 51690,
+      "sha256": "a68515befe263239cec1461d40468b36e552f5bda265778ab3047b3fb9f1ac4f",
+      "crc32": "0f4e686b"
+    },
+    {
+      "name": "owner-write-avatar.json",
+      "bytes": 15709,
+      "sha256": "ed8305e20cb5794674583983f48241e878effc9045ca3d5597cc5305d7617c23",
+      "crc32": "5e4976bb"
+    },
+    {
+      "name": "owner-write-entry.json",
+      "bytes": 1163,
+      "sha256": "3d19846c6736b0a841ddae113a999467c016918d74e2cf846cf949d2bab73ef2",
+      "crc32": "b3de03f1"
+    },
+    {
+      "name": "owner-write-exit.json",
+      "bytes": 1146,
+      "sha256": "a3b8e5d47aa9a29f66f0e0b5bae4c9e87c5d0cdb65a8a4530757e1ce4c904407",
+      "crc32": "c5f4891b"
+    },
+    {
+      "name": "owner-write-failure.json",
+      "bytes": 1335,
+      "sha256": "cb1f8b423444fd11ef794c819cd51fa314d7868d35593880e481c25383081073",
+      "crc32": "1ca3e485"
+    },
+    {
+      "name": "owner-write-observed.json",
+      "bytes": 444,
+      "sha256": "6c423fdfeef2cb951e7120c8f1694123d896a93b6048e8931817fc36677e177d",
+      "crc32": "2e26db44"
+    },
+    {
+      "name": "owner-write-welcome.json",
+      "bytes": 25017,
+      "sha256": "c82c89c46d91882704bce305d245148da95b343240ae6af59e00ad64a3c80b6e",
+      "crc32": "84ccb60e"
+    },
+    {
+      "name": "owner-write.log",
+      "bytes": 9079,
+      "sha256": "acdb8c1ae4e6e6abd5becc5e30f80e0f0dc90706a7ce2c9d4a619fad07c52483",
+      "crc32": "100d9cbf"
+    },
+    {
+      "name": "package-inspection.json",
+      "bytes": 63067,
+      "sha256": "e52b354be5005a5d683c4a708a653ddaf1c345ec01f86458abed96dd89ace2cb",
+      "crc32": "fb2ab6bf"
+    },
+    {
+      "name": "password65-save-confirmation.png",
+      "bytes": 54375,
+      "sha256": "dd84857d1dd262e3c831ef60066e17595fa7eef1912ede981127239996bc6a37",
+      "crc32": "15311f90"
+    },
+    {
+      "name": "password65-write.json",
+      "bytes": 253679,
+      "sha256": "992625d741209832ab52a4e80ce1ae7a015eef9a2a8c26a9545b10d928b20c92",
+      "crc32": "fa1a0f07"
+    },
+    {
+      "name": "python-display-preflight.json",
+      "bytes": 929,
+      "sha256": "12e7bb1b1652b9006fd682e61d8d188afd4f53855d526ab24668a001f0e334b0",
+      "crc32": "7ec864fc"
+    },
+    {
+      "name": "python-display-preflight.log",
+      "bytes": 929,
+      "sha256": "12e7bb1b1652b9006fd682e61d8d188afd4f53855d526ab24668a001f0e334b0",
+      "crc32": "7ec864fc"
+    }
+  ]
+}

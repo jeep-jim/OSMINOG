@@ -1,0 +1,41 @@
+✔ the actual bridge rectangle declarations compile with the platform global Rect type (231.159447ms)
+✔ compiled native dequeue policy consumes only the owned screenshot event and its paired release (210.234782ms)
+✔ a native footer request acquires the original OS bitmap before ending menu tracking or showing the editor (7.231746ms)
+✔ failed acquisition releases the request without dismissing its native source menu (1.614815ms)
+✔ foreign, ended and duplicate native requests never acquire a frame (0.67636ms)
+✔ a menu that changes during the OS read cannot be passed off as a preserved capture (4.198582ms)
+▶ a new own menu during a serial-zero OS read is preserved without completion, editor or modal error
+  ✔ darwin (0.806056ms)
+  ✔ win32 (0.310348ms)
+✔ a new own menu during a serial-zero OS read is preserved without completion, editor or modal error (1.724751ms)
+▶ an OS read rejection preserves a newly opened own menu and reports only status
+  ✔ darwin (0.806827ms)
+  ✔ win32 (0.306132ms)
+✔ an OS read rejection preserves a newly opened own menu and reports only status (1.59142ms)
+▶ ordinary no-menu and external-desktop reads still open their original frame
+  ✔ darwin/null (0.532153ms)
+  ✔ darwin/{"owned":true,"menuCount":0} (0.534747ms)
+  ✔ darwin/{"owned":false,"menuCount":0} (0.255335ms)
+  ✔ darwin/{"owned":false,"menuCount":1} (0.219561ms)
+  ✔ win32/null (0.306512ms)
+  ✔ win32/{"owned":true,"menuCount":0} (0.207673ms)
+  ✔ win32/{"owned":false,"menuCount":0} (0.163456ms)
+  ✔ win32/{"owned":false,"menuCount":1} (0.147883ms)
+✔ ordinary no-menu and external-desktop reads still open their original frame (3.419446ms)
+✔ missing screen consent preserves an explicit native footer or registered shortcut request without capture or a modal picker (1.064736ms)
+✔ a native menu read never falls back to consent UI when a granted backend subsequently denies access (1.088812ms)
+✔ only a trusted bounded footer region is mapped from CSS zoom to the native content view (2.303063ms)
+✔ global Ctrl+A registers without capturing at startup and is released on quit (1.969761ms)
+✔ screen permission denied is explicit and never bypassed (1.552721ms)
+✔ capture happens before showing editor, concurrent presses are coalesced, close clears frame (1.492641ms)
+✔ shortcut collision is visible and disabling is persisted; untrusted calls cannot capture (1.05452ms)
+✔ capture suspension begins before acquisition and ends once on cancellation or failure (1.181822ms)
+✔ a stale editor close cannot release the current capture suspension (0.420414ms)
+ℹ tests 30
+ℹ suites 0
+ℹ pass 30
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 574.995073

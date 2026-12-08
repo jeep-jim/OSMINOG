@@ -1,0 +1,7 @@
+{
+  "sourceCommit": "24fee2e52715c632e483602a735e6c1ac7602bbd",
+  "path": "desktop/mouse-native/test-window-clip.h",
+  "originalHeaderSha256": "ff753f2fda883ecbcf19934669c0e5f722b85d583ada379806c9994cb1eb279d",
+  "rejectConditionBeforeNapi": "!ci||std::strcmp(ci,\"true\")||!profile||profile[0]!='/'||\n    ![NSProcessInfo.processInfo.arguments containsObject:@\"--mouse-665-owner-smoke\"]||!NSThread.isMainThread",
+  "scope": "Original incorrect native admission only; no process or native acceptance is fabricated."
+}

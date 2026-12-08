@@ -1,0 +1,230 @@
+{
+  "schema": "mouse65-source14-capacity-cleanup-review/v1",
+  "source": "0852c806a29cb039fbd018058efd0ae15647c0e5",
+  "sourceTree": "af6a91eeea99951edf3a66254c0ba26efcc814a0",
+  "runId": 48002259008,
+  "runAttempt": 1,
+  "nativeJobId": 147263147818,
+  "failedStep": "Install exact DMG and verify Port absence, native glass UI and profile restart",
+  "artifact": {
+    "id": 16142318706,
+    "name": "mouse65-macos-ui-failure-diagnostics-1",
+    "size": 3475587,
+    "sha256": "69a7441396fba32738efdafb37312759cdec8e6a5094991f6bed57fbd4a671c8",
+    "memberCount": 38,
+    "allMemberCRCPassed": true
+  },
+  "installedWrite": {
+    "size": 13062721,
+    "sha256": "ad24e3e56b84f98f7a8d5b6682339df45d59b475b1591856d9079f6513153d6f",
+    "pass": false,
+    "pid": 26530,
+    "failureName": "AssertionError",
+    "failedAssertion": "proof.after deepEqual proof.original",
+    "originalLogicalTabs": 3,
+    "afterLogicalTabs": 23,
+    "originalOutsideCount": 1,
+    "afterOutsideCount": 21,
+    "nativeTabsBefore": 3,
+    "nativeTabsAfter": 3,
+    "nativeIdentitiesRestored": true,
+    "originalDocumentsAndDraftsRetained": true,
+    "differentReadbackKeys": [
+      "ids",
+      "main",
+      "outside",
+      "count"
+    ]
+  },
+  "cause": {
+    "kind": "fixture cleanup skipped internal start-page owner",
+    "seedInternalTabs": 5,
+    "ordinaryOpens": 16,
+    "explicitTwelfthClose": 1,
+    "remainingInternalTabs": 20,
+    "calculation": "5 + 16 - 1 = 20",
+    "source14Guard": "if(browser.tabs.has(id))",
+    "productionOwnership": "mouse-start.cjs stores mouse://start in a separate Map and exposes it through browser.state(); these tabs have no native WebContents in browser.tabs",
+    "source14DriverSha256": "1019265259d2ff64c1d827687d3e0f49b1810030338855007179485da5586438",
+    "unchangedProductionStartOwnerSha256": "d8c691ccf336f7b9344c3b26688c3a94b9fef094c8f8b191ac701dcbc0a00219"
+  },
+  "nativeTransitionSubset": {
+    "caseCount": 16,
+    "independentlyRecheckedWithExactSource14TransitionReader": true,
+    "fullProofStillRejected": "Mac65 room capacity: complete installed proof required",
+    "rows": [
+      {
+        "name": "growth-1",
+        "beforeMain": 8,
+        "afterMain": 9,
+        "placed": 1,
+        "outside": 8,
+        "sameOriginalLivePagesAndDrafts": true
+      },
+      {
+        "name": "growth-2",
+        "beforeMain": 9,
+        "afterMain": 10,
+        "placed": 2,
+        "outside": 8,
+        "sameOriginalLivePagesAndDrafts": true
+      },
+      {
+        "name": "growth-3",
+        "beforeMain": 10,
+        "afterMain": 11,
+        "placed": 3,
+        "outside": 8,
+        "sameOriginalLivePagesAndDrafts": true
+      },
+      {
+        "name": "growth-4",
+        "beforeMain": 11,
+        "afterMain": 12,
+        "placed": 4,
+        "outside": 8,
+        "sameOriginalLivePagesAndDrafts": true
+      },
+      {
+        "name": "growth-5",
+        "beforeMain": 12,
+        "afterMain": 13,
+        "placed": 5,
+        "outside": 8,
+        "sameOriginalLivePagesAndDrafts": true
+      },
+      {
+        "name": "growth-6",
+        "beforeMain": 13,
+        "afterMain": 14,
+        "placed": 6,
+        "outside": 8,
+        "sameOriginalLivePagesAndDrafts": true
+      },
+      {
+        "name": "growth-7",
+        "beforeMain": 14,
+        "afterMain": 15,
+        "placed": 7,
+        "outside": 8,
+        "sameOriginalLivePagesAndDrafts": true
+      },
+      {
+        "name": "growth-8",
+        "beforeMain": 15,
+        "afterMain": 16,
+        "placed": 8,
+        "outside": 8,
+        "sameOriginalLivePagesAndDrafts": true
+      },
+      {
+        "name": "growth-9",
+        "beforeMain": 16,
+        "afterMain": 17,
+        "placed": 9,
+        "outside": 8,
+        "sameOriginalLivePagesAndDrafts": true
+      },
+      {
+        "name": "growth-10",
+        "beforeMain": 17,
+        "afterMain": 18,
+        "placed": 10,
+        "outside": 8,
+        "sameOriginalLivePagesAndDrafts": true
+      },
+      {
+        "name": "growth-11",
+        "beforeMain": 18,
+        "afterMain": 19,
+        "placed": 11,
+        "outside": 8,
+        "sameOriginalLivePagesAndDrafts": true
+      },
+      {
+        "name": "growth-12",
+        "beforeMain": 19,
+        "afterMain": 20,
+        "placed": 12,
+        "outside": 8,
+        "sameOriginalLivePagesAndDrafts": true
+      },
+      {
+        "name": "growth-13",
+        "beforeMain": 20,
+        "afterMain": 21,
+        "placed": 12,
+        "outside": 9,
+        "sameOriginalLivePagesAndDrafts": true
+      },
+      {
+        "name": "empty-twelfth",
+        "beforeMain": 20,
+        "afterMain": 21,
+        "placed": 12,
+        "outside": 9,
+        "sameOriginalLivePagesAndDrafts": true
+      },
+      {
+        "name": "all-pinned",
+        "beforeMain": 21,
+        "afterMain": 22,
+        "placed": 2,
+        "outside": 20,
+        "sameOriginalLivePagesAndDrafts": true
+      },
+      {
+        "name": "unpinned-sibling",
+        "beforeMain": 22,
+        "afterMain": 23,
+        "placed": 3,
+        "outside": 20,
+        "sameOriginalLivePagesAndDrafts": true
+      }
+    ]
+  },
+  "fix": {
+    "scope": [
+      "desktop/mouse-665-room-capacity-smoke.cjs",
+      "desktop/mouse-665-room-capacity.test.cjs"
+    ],
+    "method": "Read complete logical state, reject original IDs/changed room or epoch, close only owned created IDs through the ordinary desktop action, and assert logical removal",
+    "sameSixteenTransitions": true,
+    "sameNativeInputsAndCaptures": true,
+    "strictFinalOriginalReadbackEqualityRetained": true,
+    "strictNativeIdentityAndDraftAssertionsRetained": true,
+    "productionFilesChanged": []
+  },
+  "portableVerification": {
+    "nodeTestsPassed": 15,
+    "pythonReaderTestsPassed": 9,
+    "faultInjectedOldNativeOnlyGuard": {
+      "expectedExit": 1,
+      "observedExit": 1,
+      "failure": "0 closes versus 20 required internal fixtures",
+      "driverRestoredExactly": true
+    },
+    "logs": {
+      "capacity-cleanup-node.log": {
+        "size": 1663,
+        "sha256": "4eba4be81357b972c61abb631c5278c23f5db367ac82b720035170cb1ced250f"
+      },
+      "capacity-reader-python.log": {
+        "size": 1825,
+        "sha256": "d421f225531c4efada7a13ef993059712b52db9a30e5de19f9549e3d2d86cc03"
+      },
+      "capacity-cleanup-old-guard.log": {
+        "size": 909,
+        "sha256": "de78cf17d833b75b4380ca62adeaa827788afc7e325e711e3ddcb4d7caf647ff"
+      }
+    }
+  },
+  "actualGlassFadeReached": false,
+  "actualGlassNoraCaptureReached": false,
+  "newCleanupInstalledNativePassed": false,
+  "limitations": [
+    "Source14 installed UI write remains failed; read/restart and later Glass cases were not reached.",
+    "The repaired cleanup is locally verified; a new installed source run is required.",
+    "The separate notebook capture scenario is outside this early UI artifact."
+  ]
+}

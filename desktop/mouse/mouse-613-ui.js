@@ -49,7 +49,7 @@
   }
   function endAddressEditing(target){if(target?.closest?.('#address-suggestions,#mouse-address-pages,.pane-address-copy,.pane-address-menu')||(!target&&document.documentElement.dataset.nativeEmoji==='true'))return;for(const head of document.querySelectorAll('.pane-head.address-editing')){const input=head.querySelector('.pane-address input');if(target===input)continue;head.classList.remove('address-editing');if(document.activeElement===input)input.blur();}}
   document.addEventListener('pointerdown',e=>endAddressEditing(e.target),true);
-  window.addEventListener('blur',()=>{endAddressEditing(null);hideHints();});
+  window.addEventListener('blur',()=>{if(root.MouseCapturePriority?.active())return;endAddressEditing(null);hideHints();});
   function swapTabs(a,b){if(!valid(a)||!valid(b)||a===b)return false;m.tabOrder=swapOrder(m.state.tabs,m.tabOrder,a,b);renderTabs();save('tab-order');return true;}
   function swapPanes(a,b){if(a===b||!L.leaves(m.tree).includes(a)||!L.leaves(m.tree).includes(b)||pinned(a)||pinned(b))return false;m.classicTabId='';m.slots=swapSlots(m.slots,a,b);m.active=b;renderTree();save('place-tab');return true;}
   function placeTab(id,pane,edge=''){if(!valid(id))return false;try{const next=L.place(m,id,pane,edge);m.classicTabId='';Object.assign(m,next);renderTree();save(edge?'insert-tab':'place-tab');return true;}catch(cause){error(cause.message);return false;}}

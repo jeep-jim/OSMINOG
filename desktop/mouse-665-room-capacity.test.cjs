@@ -121,3 +121,46 @@ test('installed capacity shortcut binds the guarded native Cmd+T pair to the exi
  const menu=fs.readFileSync('mouse-main.cjs','utf8');assert.match(menu,/accelerator:'CommandOrControl\+T',click:\(\)=>send\('new-tab'\)/);assert.match(source,/if\(name==='new-tab'\)return openPage\('mouse:\/\/start'\)/);
  const scenario=fs.readFileSync('mouse-665-room-capacity-smoke.cjs','utf8');assert.match(scenario,/nativeInput\.testKey\('NEW_TAB'\)/);assert.match(scenario,/MouseNative\.onMenu/);
 });
+
+async function installedStartOwnership(){
+ const vm=require('node:vm'),module={exports:{}},pages=Array.from({length:3},(_,i)=>({id:'retained-'+i,lane:'main',url:'http://127.0.0.1/owned-'+i,view:{webContents:{id:100+i}}}));
+ let saved={},desk='desk-3',epoch='owned-start-map',revision=0;const native=new Map(pages.map(page=>[page.id,page]));
+ const browser={tabs:native,state:()=>({desktopId:desk,snapshot:{epoch,revision:++revision},tabs:pages.map(({id,lane,url})=>({id,lane,url}))}),save:async()=>{},command:async()=>{throw Error('Original native pages must not be closed');},emit(){}};
+ // Execute the real start-page owner. Only Electron/IPC/persistence are fixtures;
+ // its internal Map, browser.state/open/close wrappers and persisted IDs are real.
+ vm.runInNewContext(fs.readFileSync(require.resolve('./mouse-start.cjs'),'utf8'),{module,exports:module.exports,require:id=>id==='electron'?{nativeImage:{}}:require(id)});
+ const service=await module.exports.install({app:{getPath:()=>'/tmp/mouse665-capacity-start-unit'},win:{isDestroyed:()=>false,webContents:{send(){}}},browser,
+  store:{get:async()=>saved,set:async value=>{saved=structuredClone(value);}},libraryService:{library:{},search:{}},ipcMain:{handle(){}},trusted(){}});
+ return{browser,service,pages,original:{ids:pages.map(p=>p.id),desktopId:desk,epoch},saved:()=>saved,room(value){desk=value;},epoch(value){epoch=value;}};
+}
+
+test('capacity cleanup closes all twenty internal start fixtures absent from the native WebContents map',async()=>{
+ const {closeCreatedTabs}=require('./mouse-665-room-capacity-smoke.cjs').fixtures,f=await installedStartOwnership(),created=new Set(),actions=[];
+ for(let i=0;i<5;i++)created.add((await f.browser.command('open',{url:'mouse://start'})).id);
+ for(let i=0;i<16;i++){const id=(await f.browser.command('open',{url:'mouse://start'})).id;created.add(id);actions.push(id);}
+ assert.equal(f.browser.tabs.has(actions[11]),false);assert.equal(f.browser.state().tabs.some(tab=>tab.id===actions[11]),true,'The twelfth logical tab is still open without a native WebContents entry');
+ await f.browser.command('close',{id:actions[11]});
+ assert.equal(f.browser.state().tabs.some(tab=>tab.id===actions[11]),false);
+ assert.equal(f.browser.tabs.size,3);assert.equal(f.browser.state().tabs.length,23);assert.equal(f.service.tabs.size,20);assert.equal(f.saved().quadroStartTabs.length,20);
+ assert.equal([...created].filter(id=>f.browser.tabs.has(id)).length,0,'The old native-only guard skips every remaining internal fixture');
+ const closed=[];await closeCreatedTabs({browser:f.browser,created,original:f.original,close:async id=>{closed.push(id);await f.browser.command('close',{id});}});
+ assert.equal(closed.length,20);assert.deepEqual(closed.slice().sort(),[...created].filter(id=>id!==actions[11]).sort());
+ assert.deepEqual(Array.from(f.browser.state().tabs,tab=>tab.id),f.original.ids);assert.equal(f.service.tabs.size,0);assert.equal(f.saved().quadroStartTabs.length,0);
+ assert.deepEqual([...f.browser.tabs.keys()],f.original.ids);for(const page of f.pages)assert.equal(f.browser.tabs.get(page.id),page);
+});
+
+test('capacity cleanup refuses original IDs and a changed room or profile before closing anything',async()=>{
+ const {closeCreatedTabs}=require('./mouse-665-room-capacity-smoke.cjs').fixtures;
+ for(const kind of ['original','room','epoch']){
+  const f=await installedStartOwnership(),id=(await f.browser.command('open',{url:'mouse://start'})).id,created=new Set([id]);let calls=0;
+  if(kind==='original')created.add(f.original.ids[0]);else if(kind==='room')f.room('desk-4');else f.epoch('another-profile');
+  await assert.rejects(closeCreatedTabs({browser:f.browser,created,original:f.original,close:async()=>{calls++;}}),assert.AssertionError);
+  assert.equal(calls,0);assert.equal(f.service.tabs.has(id),true);assert.equal(f.browser.tabs.size,3);
+ }
+});
+
+test('capacity cleanup rejects an acknowledged close that leaves its logical start tab present',async()=>{
+ const {closeCreatedTabs}=require('./mouse-665-room-capacity-smoke.cjs').fixtures,f=await installedStartOwnership(),id=(await f.browser.command('open',{url:'mouse://start'})).id;let calls=0;
+ await assert.rejects(closeCreatedTabs({browser:f.browser,created:new Set([id]),original:f.original,close:async()=>{calls++;return true;}}),/must be closed through its ordinary desktop action/);
+ assert.equal(calls,1);assert.equal(f.service.tabs.has(id),true);assert.equal(f.browser.tabs.size,3);
+});

@@ -65,6 +65,10 @@ def fixture(directory):
                    'nativeBefore': [{'id': 'tab-1', 'webContentsId': 20, 'visible': True, 'viewVisible': True, 'parentVisible': True, 'attached': True}],
                    'cancel': {'source': 'CGEvent', 'key': 'ESC', 'pid': 77, 'posted': True}, 'closed': {'panel': {'open': False}}}
             row['nativeAfter'] = copy.deepcopy(row['nativeBefore'])
+            if scene == 'hints':
+                row['hints'] = {'query': 'Owned suggestion', 'expected': [{'title': 'Owned suggestion', 'value': 'https://owned.invalid/'}],
+                                'ready': {'query': 'Owned suggestion', 'focused': True, 'expanded': 'true', 'open': True, 'visible': True,
+                                          'rows': [{'id': 'address-option-0', 'role': 'option', 'title': 'Owned suggestion', 'value': 'https://owned.invalid/'}]}}
             prefix = 'capture65-' + scene + '-' + trigger
             row['shell'] = file_row(directory, prefix + '-shell.png', 'original production shell acquisition' if trigger == 'button' else 'shell readback after immutable first OS acquisition')
             row['frozen'] = file_row(directory, prefix + '-frozen.png', 'production capture editor original bitmap')
@@ -143,6 +147,26 @@ class NativeRefusals(unittest.TestCase):
         return reader.verify_native(self.directory, self.notebook)
 
     def test_complete_native_matrix_and_actual_pngs(self):
+        self.assertEqual(self.check()['caseCount'], 14)
+
+    def test_hints_reject_stale_focus_query_empty_results_and_missing_actual_rows(self):
+        row = next(row for row in self.proof['rows'] if row['scene'] == 'hints')
+        original = copy.deepcopy(row['hints'])
+        edits = [lambda value: value.update(query=''), lambda value: value.update(expected=[]),
+                 lambda value: value['ready'].update(query='previous URL'), lambda value: value['ready'].update(focused=1),
+                 lambda value: value['ready'].update(open=False), lambda value: value['ready'].update(expanded='false'),
+                 lambda value: value['ready'].update(visible=False), lambda value: value['ready'].update(rows=[]),
+                 lambda value: value['ready']['rows'][0].update(title='Previous focus result'),
+                 lambda value: value['ready']['rows'][0].update(value='https://other.invalid/'),
+                 lambda value: value['ready']['rows'][0].update(id='address-option-1'),
+                 lambda value: value['ready']['rows'][0].update(role='listitem')]
+        for index, edit in enumerate(edits):
+            with self.subTest(refusal=index):
+                row['hints'] = copy.deepcopy(original)
+                edit(row['hints'])
+                with self.assertRaisesRegex(ValueError, 'matching actual suggestion rows'):
+                    self.check()
+        row['hints'] = original
         self.assertEqual(self.check()['caseCount'], 14)
 
     def test_exact_nora_root_hits_keep_the_full_native_matrix_and_png_checks(self):

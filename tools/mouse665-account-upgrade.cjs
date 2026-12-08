@@ -44,6 +44,56 @@ function failureFrames(error){
   return match?[{file:match[1],line:Number(match[2]),column:Number(match[3])}]:[];
  }).slice(0,8);
 }
+function startupObserverReceipt(stdout,expected){
+ // The helper emits bounded, complete snapshots before any potentially blocked
+ // SecurityServer metadata call. A partial final line is not an observation.
+ assert.equal(typeof stdout,'string');assert.ok(Buffer.byteLength(stdout)<=256*1024);
+ const lines=stdout.split('\n');lines.pop();assert.ok(lines.length>0&&lines.length<=16);
+ let result;
+ for(const line of lines){
+  assert.ok(Buffer.byteLength(line)<=64*1024);const value=JSON.parse(line);
+  assert.equal(value.schema,1);assert.equal(value.kind,'mouse665-startup-observer');assert.equal(value.diagnosticOnly,true);assert.equal(value.readOnly,true);assert.equal(value.readBudgetMs,3000);
+  assert.ok(Array.isArray(value.systemOwners)&&value.systemOwners.length<=4);
+  if(value.target){assert.equal(value.target.pid,expected.pid);assert.equal(value.target.parentPID,expected.parentPid);assert.equal(value.target.uid,expected.uid);assert.equal(value.target.sameOwnedExecutable,true);assert.match(value.target.executablePathSHA256,/^[a-f0-9]{64}$/);}
+  for(const owner of value.systemOwners){
+   assert.equal(owner.appleCodeVerified,true);assert.equal(owner.uid,expected.uid);assert.ok(Number.isSafeInteger(owner.pid)&&owner.pid>1);
+   assert.ok(['com.apple.SecurityAgent','com.apple.UserNotificationCenter'].includes(owner.bundleID));
+   if(value.axTrusted!==true)assert.equal(owner.axWindows,undefined,'Untrusted AX may retain only WindowServer metadata');
+   for(const window of owner.axWindows||[]){assert.equal(window.ownerPID,owner.pid);if(window.referencesTargetName!==true){assert.equal(window.texts,undefined);assert.equal(window.buttons,undefined);}}
+  }
+  if(value.status==='observed'){assert.ok(value.target);assert.equal(value.targetRevalidated,true);}
+  result=value;
+ }
+ return result;
+}
+async function observeStartupFailure(input,owned,dependencies={}){
+ const runtime=dependencies.runtime||process,io=dependencies.fs||fs,execute=dependencies.execute||cp.execFileSync;
+ const diagnostic={diagnosticOnly:true,readOnly:true,status:'unavailable',outerTimeoutMs:5000,readBudgetMs:3000};
+ // It is failure-only and successor-only. Successful startup never needs AX.
+ if(input.mode!=='read'||input.version!=='6.0.65')return{...diagnostic,status:'not-applicable'};
+ try{
+  assert.equal(runtime.platform,'darwin');assert.equal(runtime.arch,'arm64');assert.ok(runtime.getuid()>0);assert.equal(runtime.geteuid(),runtime.getuid());
+  assert.equal(runtime.env.CI,'true');assert.equal(runtime.env.GITHUB_ACTIONS,'true');assert.equal(runtime.env.RUNNER_OS,'macOS');
+  assert.ok(owned&&!owned.closed&&Number.isSafeInteger(owned.child.pid)&&owned.child.pid>1);
+  assert.equal(owned.child.spawnfile,input.executable);assert.equal(owned.child.exitCode,null);assert.equal(owned.child.signalCode,null);
+  const helper=input.startupObserver;assert.equal(helper?.status,'prepared');assert.match(helper.sha256,/^[a-f0-9]{64}$/);assert.match(helper.sourceSha256,/^[a-f0-9]{64}$/);
+  const runner=await io.realpath(runtime.env.RUNNER_TEMP),privateRoot=await io.realpath(path.dirname(input.state)),file=path.join(privateRoot,'mouse665-startup-observer');
+  assert.ok(privateRoot.startsWith(runner+path.sep+'mouse665-signed-upgrade-'));assert.equal(helper.executable,file);assert.equal(await io.realpath(file),file);
+  const stat=await io.lstat(file);assert.ok(stat.isFile()&&!stat.isSymbolicLink()&&stat.uid===runtime.getuid()&&(stat.mode&0o077)===0&&(stat.mode&0o100)!==0&&stat.size<=8*1024*1024);
+  assert.equal(sha(await io.readFile(file)),helper.sha256);assert.equal(sha(await io.readFile(path.join(__dirname,'mouse665-startup-observer.swift'))),helper.sourceSha256);
+  const expected={pid:owned.child.pid,parentPid:runtime.pid,uid:runtime.getuid()};
+  assert.equal(owned.closed,false);
+  const executable=await io.realpath(input.executable);let stdout='',termination;
+  try{stdout=execute(file,['--observe',String(expected.pid),String(expected.parentPid),String(expected.uid),executable],{encoding:'utf8',env:runtime.env,timeout:5000,killSignal:'SIGKILL',maxBuffer:256*1024,stdio:['ignore','pipe','pipe']});}
+  catch(error){
+   stdout=typeof error.stdout==='string'?error.stdout:Buffer.isBuffer(error.stdout)?error.stdout.toString('utf8'):'';
+   termination={status:Number.isInteger(error.status)?error.status:null,signal:['SIGALRM','SIGKILL','SIGTERM'].includes(error.signal)?error.signal:null,timeout:error.code==='ETIMEDOUT'};
+  }
+  assert.equal(owned.closed,false);
+  const observation=startupObserverReceipt(stdout,expected);
+  return{...diagnostic,status:termination||observation.status!=='observed'?'incomplete':'observed',helper:{sha256:helper.sha256,sourceSha256:helper.sourceSha256},observation,...(termination?{termination}:{})};
+ }catch(error){return{...diagnostic,error:failureFrames(error).length?'observer-validation-or-read-failed':'observer-unavailable'};}
+}
 async function privateJSON(file,value){const handle=await fs.open(file,'w',0o600);try{await handle.writeFile(JSON.stringify(value)+'\n');await handle.sync();}finally{await handle.close();}}
 function isGone(pid){try{process.kill(pid,0);return false;}catch(error){if(error.code==='ESRCH')return true;throw error;}}
 async function main(){
@@ -73,6 +123,7 @@ async function main(){
   try{diagnostic.targets=(await targets()).slice(0,100).map(row=>({type:String(row.type||'').slice(0,32),page:/\/mouse\/index\.html$/.test(row.url)?'shell':/\/mouse\/welcome\.html$/.test(row.url)?'welcome':String(row.url||'').startsWith(origin+'/fixture/')?'owned-fixture':'other'}));}catch(error){diagnostic.targetReadError=error.name;}
   const owned=sessions.find(row=>row.child.pid===expectedPid&&!row.closed);
   if(owned){
+   diagnostic.systemPrompt=await observeStartupFailure(input,owned);
    try{
     const fact=await processFact(expectedPid),uid=cp.execFileSync('/bin/ps',['-p',String(expectedPid),'-o','uid='],{encoding:'utf8',timeout:2000}).trim();assert.equal(uid,String(process.getuid()));
     const name='account-upgrade'+input.version.split('.').at(-1)+'-'+owned.label+'-startup.sample.txt';
@@ -194,5 +245,5 @@ async function main(){
   if(live?.pid&&!isGone(live.pid)){try{process.kill(live.pid,'SIGTERM');await until(()=>isGone(live.pid),'owned relaunch cleanup',5000);}catch{try{process.kill(live.pid,'SIGKILL');}catch{}}}
  }
 }
-module.exports={names,slimAccount,slimRooms,sameDocuments,sameLiveDocuments,primaryFact,registrationState,registrationExpression,savePromptState,failureFrames};
+module.exports={names,slimAccount,slimRooms,sameDocuments,sameLiveDocuments,primaryFact,registrationState,registrationExpression,savePromptState,failureFrames,startupObserverReceipt,observeStartupFailure};
 if(require.main===module)main().catch(error=>{console.error(error.name+': '+error.message);process.exitCode=1;});

@@ -123,6 +123,47 @@ test('ordinary outside clicks, right buttons and finished sessions retain dismis
 test('global capture lease ignores stale completion and never steals source focus',()=>{
  const f=priorityFixture();f.remote({id:1,active:true});f.remote({id:2,active:true});f.remote({id:1,active:false});assert.ok(f.scope.active());f.remote({id:2,active:false});assert.equal(f.scope.active(),false);assert.deepEqual(f.focusEvents,[]);f.scope.dispose();assert.equal(f.handlers.size,0);
 });
+test('the actual address window-blur listener preserves editing and hints only during capture',()=>{
+ const source=fs.readFileSync(path.join(__dirname,'mouse/mouse-613-ui.js'),'utf8'),start=source.indexOf('  function endAddressEditing('),end=source.indexOf('  function swapTabs(',start);assert.ok(start>0&&end>start);
+ let blur,hidden=0,editing=true,blurred=0;const f=priorityFixture(),input={blur(){blurred++;}},head={querySelector:()=>input,classList:{remove(){editing=false;}}};
+ const context={root:{MouseCapturePriority:f.scope},hideHints:()=>{hidden++;},document:{activeElement:input,documentElement:{dataset:{}},querySelectorAll:()=>[head],addEventListener(){}},window:{addEventListener:(type,fn)=>{assert.equal(type,'blur');blur=fn;}}};
+ vm.runInNewContext(source.slice(start,end),context);const release=f.scope.begin({restoreFocus:false});blur();assert.equal(hidden,0);assert.equal(blurred,0);assert.equal(editing,true);
+ release();blur();assert.equal(hidden,1);assert.equal(blurred,1);assert.equal(editing,false);
+});
+function hintsFixture(){
+ const source=fs.readFileSync(path.join(__dirname,'mouse/browsing.js'),'utf8'),start=source.indexOf(" const pop=make('div','address-suggestions')"),end=source.indexOf(' function bind(input)',start);assert.ok(start>0&&end>start);
+ const f=priorityFixture();let queries=0,reply=async()=>[{kind:'history',title:'Original visible suggestion',value:'https://owned.invalid/page'}],restores=0;
+ function make(tag,cls,text){return{tag,cls,text,style:{},children:[],attributes:{},open:false,setAttribute(name,value){this.attributes[name]=value;},removeAttribute(name){delete this.attributes[name];},append(...nodes){this.children.push(...nodes);for(const node of nodes)node.parentElement=this;},replaceChildren(...nodes){this.children=nodes;},matches(){return this.open;},showPopover(){this.open=true;},hidePopover(){this.open=false;}};}
+ const body=make('body'),input={value:'Original',closest:()=>null,getBoundingClientRect:()=>({x:20,y:30,width:300,height:24,bottom:54}),setAttribute(name,value){this[name]=value;},removeAttribute(name){delete this[name];}},context={make,document:{body,activeElement:input},N:{library:async(action,args)=>{assert.equal(action,'suggest');queries++;return reply(args.query);}},restore:()=>{restores++;},innerWidth:1000,innerHeight:760,clearTimeout,MouseCapturePriority:f.scope};
+ vm.createContext(context);vm.runInContext(source.slice(start,end)+';globalThis.hints={suggest,hideHints,pop};',context);
+ return{scope:f.scope,hints:context.hints,input,context,setReply:fn=>reply=fn,get queries(){return queries;},get restores(){return restores;}};
+}
+test('a pending real suggestion completion cannot replace or empty the visible source during capture',async()=>{
+ for(const result of [[],[{kind:'history',title:'Later different suggestion',value:'https://owned.invalid/new'}]]){
+  const f=hintsFixture();await f.hints.suggest(f.input);const before=f.hints.pop.children.slice(),restores=f.restores;let resolve;f.setReply(()=>new Promise(done=>resolve=done));const pending=f.hints.suggest(f.input);assert.equal(f.queries,2);
+  const release=f.scope.begin({restoreFocus:false});resolve(result);await pending;assert.equal(f.hints.pop.open,true);assert.deepEqual(f.hints.pop.children,before);assert.equal(f.restores,restores);assert.equal(f.input['aria-expanded'],'true');
+  f.hints.hideHints();assert.equal(f.hints.pop.open,true);await f.hints.suggest(f.input);assert.equal(f.queries,2,'capture does not start a replacement request');
+  release();f.setReply(async()=>[]);await f.hints.suggest(f.input);assert.equal(f.queries,3);assert.equal(f.hints.pop.open,false);assert.equal(f.input['aria-expanded'],'false','ordinary no-result dismissal resumes after capture');
+ }
+});
+test('installed hints select a real matching query and refuse stale focus-query rows',()=>{
+ const {Library}=require('./mouse-library.cjs'),{hintsFixtureQuery,hintsSourceReady}=require('./mouse-665-capture-preservation-smoke.cjs').fixtures;
+ const library=new Library({}),record={id:'owned',url:'https://owned.invalid/native-page',title:'Owned native notebook page',at:1000};library.data={history:[record],bookmarks:[],searches:[]};
+ assert.deepEqual(library.suggestions('Mouse screenshot fixture'),[],'the former arbitrary fixture phrase has no native library result');
+ const query=hintsFixtureQuery(library.suggestions('')),expected=library.suggestions(query);assert.equal(query,record.title);assert.equal(expected.length,1);
+ const ready={query,focused:true,expanded:'true',open:true,visible:true,rows:expected.map((row,index)=>({id:'address-option-'+index,role:'option',title:row.title,value:row.value}))};assert.equal(hintsSourceReady(ready,query,expected),true);
+ const changes=[value=>{value.query=record.url;},value=>{value.rows[0].title='Old focus query';},value=>{value.rows[0].value='https://other.invalid/';},value=>{value.rows=[];},value=>{value.rows[0].id='address-option-1';},value=>{value.rows[0].role='listitem';},value=>{value.focused=false;},value=>{value.expanded='false';},value=>{value.open=false;},value=>{value.visible=false;}];
+ for(const change of changes){const value=structuredClone(ready);change(value);assert.equal(hintsSourceReady(value,query,expected),false);}
+ assert.equal(hintsSourceReady(ready,query,[]),false);assert.throws(()=>hintsFixtureQuery([]),/real owned history/);
+});
+test('installed hint readiness only reads the actual typed input and existing popup rows',()=>{
+ const {readHintsSource,hintsSourceReady}=require('./mouse-665-capture-preservation-smoke.cjs').fixtures;
+ const query='Owned history title',expected=[{title:query,value:'https://owned.invalid/'}],input={value:query,getAttribute:name=>{assert.equal(name,'aria-expanded');return 'true';}},row={id:'address-option-0',getAttribute:name=>{assert.equal(name,'role');return 'option';},querySelector:selector=>({textContent:selector==='.suggestion-title'?query:expected[0].value})};
+ const panel={children:[row],getBoundingClientRect:()=>({width:500,height:61}),matches:selector=>{assert.equal(selector,':popover-open');return true;}};
+ const document={activeElement:input,querySelector:selector=>selector==='#address-suggestions'?panel:input},context={document,getComputedStyle:()=>({display:'block',visibility:'visible'})};
+ const ready=JSON.parse(JSON.stringify(vm.runInNewContext('('+readHintsSource.toString()+')('+JSON.stringify('.pane.active input')+')',context)));
+ assert.equal(hintsSourceReady(ready,query,expected),true);assert.equal(document.activeElement,input);assert.deepEqual(panel.children,[row]);
+});
 test('a detached editor that rejects caret restoration cannot retain the capture lease',()=>{
  const f=priorityFixture();f.source.setSelectionRange=()=>{throw Error('changed input type');};f.event('pointerdown');assert.throws(()=>f.release(),/changed input type/);assert.equal(f.scope.active(),false);f.release();
 });

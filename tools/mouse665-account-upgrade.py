@@ -7,6 +7,7 @@ account/vault writes go through the installed application's existing native IPC.
 """
 from __future__ import annotations
 import argparse
+import hashlib
 import importlib.util
 import json
 import os
@@ -15,6 +16,7 @@ import platform
 import re
 import shutil
 import signal
+import stat
 import subprocess
 import tempfile
 import time
@@ -134,6 +136,48 @@ def replace_closed_predecessor(processes, old, facts, replace, *, helpers):
     return replace()
 
 
+def prepare_startup_observer(tree, root, env):
+    """Compile once before launching either package; this is not an acceptance gate.
+
+    No compiler or self-test runs inside the installed shell's 20-second wait.
+    A preparation failure is diagnostic only and cannot replace a later startup
+    failure. Compiler output contains source paths, never a private descriptor.
+    """
+    source = Path(tree) / 'tools/mouse665-startup-observer.swift'
+    executable = Path(root).resolve() / 'mouse665-startup-observer'
+    result = {'status': 'unavailable', 'readOnly': True, 'diagnosticOnly': True}
+    try:
+        require(Path(root).resolve().is_relative_to(Path(env['RUNNER_TEMP']).resolve()), 'Owned observer build directory required')
+        info = Path(root).lstat()
+        require(stat.S_ISDIR(info.st_mode) and not Path(root).is_symlink() and info.st_uid == os.getuid()
+                and info.st_mode & 0o077 == 0 and not executable.exists(), 'Private ordinary observer build directory required')
+        require(source.is_file() and not source.is_symlink(), 'Ordinary observer source required')
+        with source.open('rb') as stream:
+            result['sourceSha256'] = hashlib.file_digest(stream, 'sha256').hexdigest()
+        build = subprocess.run(['/usr/bin/xcrun', 'swiftc', '-O', str(source), '-o', str(executable)],
+                               cwd=tree, env=env, capture_output=True, text=True, timeout=60)
+        if build.returncode != 0:
+            result.update(status='compile-failed', exitCode=build.returncode,
+                          compilerDiagnostic=build.stderr[:16384].replace(str(tree), '<source-tree>').replace(str(root), '<owned-temp>'))
+            return result
+        executable.chmod(0o700)
+        check = subprocess.run([str(executable), '--self-test'], cwd=tree, env=env,
+                               capture_output=True, text=True, timeout=5)
+        require(check.returncode == 0 and len(check.stdout.encode()) <= 64 * 1024, 'Observer self-test did not complete')
+        proof = json.loads(check.stdout)
+        require(proof.get('kind') == 'mouse665-startup-observer' and proof.get('status') == 'self-test-passed'
+                and type(proof.get('selfTests')) is int and proof['selfTests'] >= 30, 'Observer self-test contract differs')
+        info = executable.lstat()
+        require(stat.S_ISREG(info.st_mode) and not executable.is_symlink() and info.st_uid == os.getuid()
+                and info.st_mode & 0o077 == 0, 'Private observer binary required')
+        with executable.open('rb') as stream:
+            binary_sha = hashlib.file_digest(stream, 'sha256').hexdigest()
+        result.update(status='prepared', executable=str(executable), sha256=binary_sha, selfTests=proof['selfTests'])
+    except Exception as error:
+        result.update(status='unavailable', error=type(error).__name__)
+    return result
+
+
 def run(args):
     upgrade, owner, reader = load('mouse665-upgrade.py'), load('mouse665-owner-native.py'), load('mouse665-account-upgrade-evidence.py')
     need, read, write, digest, identity = owner.need, owner.read, owner.write, owner.digest, owner.identity
@@ -153,6 +197,8 @@ def run(args):
                'source': binding, 'execution': execution, 'package': identity(package), 'sourceFileHashes': reader.source_hashes(tree), 'startedAt': int(time.time() * 1000)}
     fixture = None
     try:
+        startup_observer = prepare_startup_observer(tree, root, env)
+        summary['startupObserverPreparation'] = {key: value for key, value in startup_observer.items() if key != 'executable'}
         baseline = upgrade.configure_baseline('6.0.64')
         summary['baseline'] = dict(baseline)
         if args.baseline_package:
@@ -178,7 +224,8 @@ def run(args):
 
         def drive(mode, executable, package_fact, version, installed_fact):
             config = {'executable': str(executable), 'profile': str(profile), 'output': str(output), 'state': str(state), 'descriptor': str(descriptor),
-                      'mode': mode, 'version': version, 'source': binding, 'execution': execution, 'package': package_fact, 'installed': installed_fact}
+                      'mode': mode, 'version': version, 'source': binding, 'execution': execution, 'package': package_fact, 'installed': installed_fact,
+                      'startupObserver': startup_observer}
             name = 'account-upgrade' + version.split('.')[-1]
             with (output / (name + '.log')).open('x') as stream:
                 result = subprocess.run(['node', str(tree / 'tools/mouse665-account-upgrade.cjs'), json.dumps(config)], cwd=tree, env=env,

@@ -69,6 +69,15 @@ base.OWNED_FILES = list(dict.fromkeys(base.OWNED_FILES + ['desktop/mouse-665-wor
     'tools/mouse665-workspace-restore-evidence.py', 'tools/test_mouse665_workspace_restore_evidence.py']))
 base.OWNED_FILES = list(dict.fromkeys(base.OWNED_FILES + ['desktop/mouse-native/test-escape-observer.h',
     'desktop/mouse-665-escape-evidence.cjs', 'desktop/mouse-665-escape-evidence.test.cjs', 'tools/test_mouse665_fullscreen_escape.py']))
+base.OWNED_FILES = list(dict.fromkeys(base.OWNED_FILES + ['desktop/mouse-native/test-window-clip.h',
+    'desktop/mouse-665-window-clip.cjs', 'desktop/mouse-665-window-clip.test.cjs',
+    'tools/mouse665-window-clip-evidence.py', 'tools/test_mouse665_window_clip.py',
+    'tools/fixtures/mouse665-native-clip-synthetic.json', 'tools/fixtures/mouse665-window-clip-original-admission.json']))
+base.OWNED_FILES = list(dict.fromkeys(base.OWNED_FILES + [
+    'docs/desktop/evidence/mouse665-source14-owner-clip/' + name for name in (
+        'mouse665-fullscreen.json', 'owner-write-failure.json', 'original-archive-manifest.json',
+        'mouse665-fullscreen-thirteen-light.png', 'mouse665-fullscreen-thirteen-light-display.png',
+        'mouse665-fullscreen-thirteen-light-shell.png')]))
 base.OWNED_FILES = list(dict.fromkeys(base.OWNED_FILES + [
     'desktop/mouse-native/capture-priority-napi.h', 'desktop/mouse-native/capture-priority-policy.h',
     'desktop/mouse-665-native-capture-priority.test.cjs', 'desktop/mouse-665-native-menu-capture-smoke.cjs',
@@ -80,7 +89,7 @@ def packaged_source_files():
     # addon is separately hashed. These build inputs are not runtime ASAR files.
     return [name for name in _retained_packaged_source_files()
             if name not in ('desktop/mouse665-build.cjs', 'desktop/mouse-native/desktop-wheel-napi.h',
-                            'desktop/mouse-native/test-escape-observer.h', 'desktop/mouse-native/capture-priority-napi.h',
+                            'desktop/mouse-native/test-escape-observer.h', 'desktop/mouse-native/test-window-clip.h', 'desktop/mouse-native/capture-priority-napi.h',
                             'desktop/mouse-native/capture-priority-policy.h')]
 
 base.packaged_source_files = packaged_source_files

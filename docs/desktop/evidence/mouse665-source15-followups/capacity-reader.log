@@ -1,0 +1,15 @@
+test_changed_live_webcontents_document_or_draft_is_rejected (test_mouse665_room_capacity_evidence.CapacityEvidence.test_changed_live_webcontents_document_or_draft_is_rejected) ... ok
+test_empty_twelfth_requires_its_exact_logical_close_not_another_removed_or_unplaced_tab (test_mouse665_room_capacity_evidence.CapacityEvidence.test_empty_twelfth_requires_its_exact_logical_close_not_another_removed_or_unplaced_tab) ... ok
+test_full_production_placement_fixture_and_independent_geometry_agree (test_mouse665_room_capacity_evidence.CapacityEvidence.test_full_production_placement_fixture_and_independent_geometry_agree) ... ok
+test_missing_case_shortcut_observation_or_native_click_is_rejected (test_mouse665_room_capacity_evidence.CapacityEvidence.test_missing_case_shortcut_observation_or_native_click_is_rejected) ... ok
+test_old_outside_auto_fill_or_lost_new_tab_is_rejected (test_mouse665_room_capacity_evidence.CapacityEvidence.test_old_outside_auto_fill_or_lost_new_tab_is_rejected) ... ok
+test_pin_content_or_geometry_change_is_rejected (test_mouse665_room_capacity_evidence.CapacityEvidence.test_pin_content_or_geometry_change_is_rejected) ... ok
+test_restoration_foreign_membership_and_native_order_are_required (test_mouse665_room_capacity_evidence.CapacityEvidence.test_restoration_foreign_membership_and_native_order_are_required) ... ok
+test_split_uses_actual_largest_leaf_and_aspect_even_when_classic_active_is_small (test_mouse665_room_capacity_evidence.CapacityEvidence.test_split_uses_actual_largest_leaf_and_aspect_even_when_classic_active_is_small) ... ok
+test_thirteenth_split_or_empty_twelfth_omission_is_rejected (test_mouse665_room_capacity_evidence.CapacityEvidence.test_thirteenth_split_or_empty_twelfth_omission_is_rejected) ... ok
+test_wrong_room_epoch_saved_layout_counter_header_or_capture_is_rejected (test_mouse665_room_capacity_evidence.CapacityEvidence.test_wrong_room_epoch_saved_layout_counter_header_or_capture_is_rejected) ... ok
+
+----------------------------------------------------------------------
+Ran 10 tests in 0.289s
+
+OK

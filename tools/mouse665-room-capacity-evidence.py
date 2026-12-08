@@ -143,6 +143,12 @@ def verify(proof, report, mode):
             need(all(before[k] == previous[k] for k in ('tree', 'slots', 'pins', 'active', 'classic', 'ids', 'main', 'placed', 'outside'))
                  and len(after['placed']) == min(index+1, 12) and len(after['outside']) == (8 if index < 12 else 9), 'sequential opens moved original outside tabs or skipped room capacity')
         elif index == 13:
+            previous, closed = cases[index-1]['after'], cases[11]['id']
+            need(closed in previous['placed']
+                 and all(before[k] == [id_ for id_ in previous[k] if id_ != closed] for k in ('ids', 'main', 'placed', 'header'))
+                 and before['slots'] == {pane: '' if id_ == closed else id_ for pane, id_ in previous['slots'].items()}
+                 and all(before[k] == previous[k] for k in ('desktopId', 'epoch', 'tree', 'pins', 'active', 'classic', 'outside', 'count', 'view', 'home', 'workspace')),
+                 'only the actual twelfth tab may be closed before reusing its empty slot')
             need(len(leaves(before['tree'])) == 12 and len(before['placed']) == 11 and placement['placed'], 'empty twelfth slot was not reused')
         elif index == 14:
             need(len(leaves(before['tree'])) == len(before['pins']) == 2 and placement['placed'] is False, 'fully pinned room was modified')

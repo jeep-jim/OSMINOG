@@ -19,6 +19,7 @@ def load(name):
 
 E = load('mouse665-owner-evidence.py')
 P = load('mouse-631-acceptance.py')
+C = load('mouse665-window-clip-evidence.py')
 need, read, regular, number = E.need, E.read, E.regular, E.number
 CASES = ('website', 'video-escape', 'design-in-window-fullscreen', 'design-in-pane-fullscreen')
 CORNERS = ((213, 47, 71), (42, 146, 81), (47, 103, 209), (225, 158, 38))
@@ -53,13 +54,15 @@ def point(mapping, css):
     return tuple(math.floor(mapping['origin' + axis] + css[key] * mapping['scale' + axis]) for key, axis in (('x', 'X'), ('y', 'Y')))
 
 
-def shell_pixels(directory, capture, native, label):
+def shell_pixels(directory, capture, native, label, clip):
     shell = capture.get('shell', {})
     need(shell.get('filename') == capture['filename'][:-4] + '-shell.png'
          and shell.get('source') == 'capturePage', 'current actual shell readback required')
     reference = image(directory, shell['filename'], shell.get('sha256'))
     content, mapping = capture['contentBounds'], capture['mapping']
     sx, sy = reference['width'] / content['width'], reference['height'] / content['height']
+    need(all(scale == clip['backingScaleFactor'] for scale in (sx, sy, mapping['scaleX'], mapping['scaleY'])),
+         'window clipping requires the original full-resolution shell and display pixels')
     regions, background = shell.get('regions'), shell.get('background', {})
     need(isinstance(regions, list) and len(regions) == 1 and regions[0].get('label') == label,
          'native shell must include the actual complete header or sidebar')
@@ -79,9 +82,10 @@ def shell_pixels(directory, capture, native, label):
         for y in range(top, bottom):
             for x in range(left, right):
                 actual = point(mapping, {'x': (x + .5) / sx, 'y': (y + .5) / sy})
-                yield P.pixel(reference, x, y), P.pixel(native, *actual)
+                yield P.pixel(reference, x, y), P.pixel(native, *actual), C.fully_visible(clip, x, y, sx, sy, actual, mapping)
     total, solid = 0, 0
-    for expected, actual in scan(background.get('bounds')):
+    for expected, actual, visible in scan(background.get('bounds')):
+        need(visible, 'opaque current theme witness intersects the native clipped edge')
         total += 1
         if P.close_rgba(expected, colors + [255], 2):
             solid += 1; need(P.close_rgba(actual, colors + [255], 2), 'native display does not show the current theme')
@@ -89,20 +93,25 @@ def shell_pixels(directory, capture, native, label):
     if foreground:
         need(background.get('source') == 'computed opaque settings heading' and background.get('selector') == '#settings-dialog > header strong', 'invalid foreground theme witness')
     need(solid >= max(16, math.ceil(total / (16 if foreground else 4))), 'current shell has not actually painted the theme')
-    seen_expected, seen_actual = set(), set(); compared = 0
-    for expected, actual in scan(region, 1):
+    seen_expected, seen_actual = set(), set(); compared = clipped = 0
+    for expected, actual, visible in scan(region, 1):
+        if not visible:
+            clipped += 1; continue
         compared += 1
         need(P.close_rgba(expected, actual, 2), 'actual OS pixels do not contain the current header/sidebar content')
         if len(seen_expected) < 3: seen_expected.add(tuple(expected))
         if len(seen_actual) < 3: seen_actual.add(tuple(actual))
     need(len(seen_expected) == len(seen_actual) == 3, 'native header/sidebar is a blank rectangle')
     match = shell.get('match', {})
+    need(C.same(match.get('windowClip'), clip), 'reported clipping differs from the actual unchanged owning native mask')
     need(match.get('accepted') is True and match.get('reasons') == [] and match.get('tolerance') == 2
          and match.get('theme', {}).get('referencePixels') == solid and match['theme'].get('mismatched') == 0
          and match['theme'].get('minimum') == max(16, math.ceil(total / (16 if foreground else 4))), 'reported theme result differs from independently decoded pixels')
     observed = match.get('regions', [])
     need(len(observed) == 1 and observed[0].get('label') == label and observed[0].get('bounds') == region
-         and observed[0].get('compared') == compared and observed[0].get('mismatched') == 0
+         and type(observed[0].get('compared')) is int and observed[0]['compared'] == compared
+         and type(observed[0].get('clipped')) is int and observed[0]['clipped'] == clipped
+         and type(observed[0].get('mismatched')) is int and observed[0]['mismatched'] == 0
          and observed[0].get('referenceColors') == observed[0].get('nativeColors') == 3,
          'reported shell result differs from independently decoded pixels')
     return match
@@ -116,8 +125,10 @@ def verify_capture(directory, row, pid, name, expected=None, shell_label=None, p
     need(row.get('displayFilename') == row['filename'][:-4] + '-display.png', 'full display PNG missing')
     full = image(directory, row['displayFilename'], row.get('displaySha256'), row.get('screenPixelSize'))
     display, content = rectangle(row.get('display', {}).get('bounds')), rectangle(row.get('contentBounds'))
+    clip = C.geometry(row.get('windowClip'), pid, content, row['display'])
     mapping = row.get('mapping', {})
     need(mapping.get('scaleX') == full['width'] / display['width'] and mapping.get('scaleY') == full['height'] / display['height'], 'native display scale differs from actual PNG dimensions')
+    need(mapping['scaleX'] == mapping['scaleY'] == clip['backingScaleFactor'], 'actual original OS pixel scale differs from the observed native mask')
     E.capture_geometry({**row, 'width': native['width'], 'height': native['height']})
     crop = row['cropPixels']
     # The whole archived crop must be the exact OS display region, including
@@ -135,6 +146,8 @@ def verify_capture(directory, row, pid, name, expected=None, shell_label=None, p
     probes = row.get('probes')
     need(isinstance(probes, list), 'native fullscreen probes required')
     if expected is not None:
+        need(clip['radius'] == 0 and row['windowClip']['before']['fullscreen'] is True,
+             'native fullscreen must retain the actual zero-radius root without clipping any pixel')
         positions = ((3, 3), (content['width'] / 2, 3), (content['width'] - 4, 3), (3, content['height'] / 2),
                      (content['width'] - 4, content['height'] / 2), (3, content['height'] - 4),
                      (content['width'] / 2, content['height'] - 4), (content['width'] - 4, content['height'] - 4))
@@ -160,9 +173,15 @@ def verify_capture(directory, row, pid, name, expected=None, shell_label=None, p
     for index, attempt in enumerate(attempts):
         need(attempt.get('sequence') == index + 1 and number(attempt.get('elapsedMs')) and previous <= attempt['elapsedMs'] <= 12000, 'native display acquisition chronology differs')
         previous = attempt['elapsedMs']
+        observed_clip = C.geometry(attempt.get('windowClip'), pid, content, row['display'])
+        need(C.same(observed_clip, clip), 'native frame retries changed their owning clipping geometry')
+        if index:
+            need(attempts[index - 1]['windowClip']['completedAt'] <= attempt['windowClip']['startedAt'],
+                 'native frame retry clipping intervals overlap or move backwards')
+    need(C.same(row['windowClip'], attempts[-1].get('windowClip')), 'final native PNG and its exact mask observations differ')
     if shell_label:
-        match = shell_pixels(directory, row, native, shell_label)
-        need(attempts[-1].get('match') == match, 'last captured OS frame and shell comparison differ')
+        match = shell_pixels(directory, row, native, shell_label, clip)
+        need(C.same(attempts[-1].get('match'), match), 'last captured OS frame and shell comparison differ')
     else:
         need(row.get('shell') is None and attempts[-1].get('match') is None, 'fullscreen must be observed as the page alone')
     parking = row.get('parking', {})
@@ -341,6 +360,17 @@ def verify(directory, summary, owner, account):
     cases, captures = row.get('cases'), row.get('captures')
     need(isinstance(cases, list) and [case.get('name') for case in cases] == list(CASES), 'all four native Fullscreen API transitions required')
     need(isinstance(captures, list) and len(captures) == 8 and len({shot.get('filename') for shot in captures}) == 8, 'exact fullscreen/header/sidebar OS screenshot cases required')
+    window_numbers = set()
+    for shot in captures:
+        clip = C.geometry(shot.get('windowClip'), row['pid'], shot.get('contentBounds'), shot.get('display'))
+        window_numbers.add(clip['windowNumber'])
+        need(type(shot.get('attempts')) is list and shot['attempts']
+             and all(row['startedAt'] <= attempt.get('windowClip', {}).get('startedAt', -1)
+                     <= attempt.get('windowClip', {}).get('completedAt', -1) <= row['completedAt'] for attempt in shot['attempts']),
+             'native clipping observation lies outside the installed fullscreen owner interval')
+    need(len(window_numbers) == 1, 'native screenshots changed the actual owning NSWindow')
+    need(all(case.get('exitInput', {}).get('nativeKey', {}).get('windowNumber') in window_numbers for case in (cases[1], cases[3])),
+         'native screenshot mask belongs to another window than the real Escape deliveries')
     shot_map = {shot['filename']: shot for shot in captures}
     initial = row.get('initialPages'); page_identities(initial, initial)
     need([page['index'] for page in initial] == [1, 2, 3, 4] and all(page['desk'] == row.get('fixtureRoom') for page in initial), 'independent local fullscreen room and four documents required')

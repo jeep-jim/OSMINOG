@@ -1,0 +1,316 @@
+{
+  "schema": "mouse65-source14-nora-partial-pixel-review/v1",
+  "source": {
+    "sha": "0852c806a29cb039fbd018058efd0ae15647c0e5",
+    "runId": "48002259008",
+    "attempt": "1"
+  },
+  "artifact": {
+    "id": 16141988027,
+    "name": "mouse65-macos-notebook-failure-diagnostics-1",
+    "size_in_bytes": 21016122,
+    "url": "https://api.github.com/repos/jeep-jim/OSMINOG/actions/artifacts/16141988027",
+    "archive_download_url": "https://api.github.com/repos/jeep-jim/OSMINOG/actions/artifacts/16141988027/zip",
+    "expired": false,
+    "created_at": "2026-12-08T06:42:11Z",
+    "expires_at": "2026-12-22T06:42:08Z",
+    "updated_at": "2026-12-08T06:42:11Z",
+    "digest": "sha256:1e6eccc4411bd09ae0e7fcb9af0bbcf564e688ad2b715b25f650657a0e8d2c9c",
+    "workflow_run": {
+      "id": 48002259008,
+      "repository_id": 1345931696,
+      "head_repository_id": 1345931696,
+      "head_branch": "mouse/macos65-session-continuity",
+      "head_sha": "0852c806a29cb039fbd018058efd0ae15647c0e5"
+    }
+  },
+  "archive": {
+    "size": 21016122,
+    "sha256": "1e6eccc4411bd09ae0e7fcb9af0bbcf564e688ad2b715b25f650657a0e8d2c9c",
+    "crcVerified": true,
+    "memberCount": 118
+  },
+  "archiveIndependentlyRehashedAndCRCVerified": true,
+  "pid": 28698,
+  "proofSha256": "1654cacb263738385a73efe659c03805d81375379fa33555764bf54d09febcf3",
+  "readerSha256": "757e00c643f5e523a00c9a74b96f0e099542ab8d6f38f560f3b6939393f874ba",
+  "completedCaptureRows": 10,
+  "reviewedNoraRows": [
+    {
+      "trigger": "button",
+      "sourceBeforeAfterAndRestoreExact": true,
+      "sameThreeNativePages": true,
+      "realCGEvent": true,
+      "nativeCancelAndOrdinaryClose": true,
+      "files": {
+        "shell": {
+          "name": "capture65-nora-button-shell.png",
+          "size": 67711,
+          "sha256": "16dc1d5512ba58a10283082a36694b6bf5e09ffd23f75edc028e9d84341d69d0",
+          "width": 1024,
+          "height": 677,
+          "pixelsSha256": "a28ba37a6a4688f55a2ef85700b106dfb06ce2d4f6b630375e555e1f3c2e30db",
+          "source": "original production shell acquisition"
+        },
+        "frozen": {
+          "name": "capture65-nora-button-frozen.png",
+          "size": 121228,
+          "sha256": "aea2caec4bd02dc96b89b76537857683f230d246c6b203c50e0b611cc93d3f20",
+          "width": 1024,
+          "height": 677,
+          "pixelsSha256": "068eaea85a109ae1246abb8e9723688b77b5eafe792bed19b6f481cf4320dbe6",
+          "source": "production capture editor original bitmap"
+        }
+      },
+      "rootRetargetVerified": true,
+      "actualTarget": {
+        "rect": {
+          "x": 802.71875,
+          "y": 652,
+          "width": 24,
+          "height": 22
+        },
+        "x": 814.71875,
+        "y": 663,
+        "hit": "HTML",
+        "direct": false,
+        "backdrop": false,
+        "rootRetarget": {
+          "root": "documentElement",
+          "id": "",
+          "tag": "HTML",
+          "button": {
+            "id": "screenshot-button",
+            "tag": "BUTTON",
+            "hidden": false,
+            "disabled": false,
+            "display": "grid",
+            "visibility": "visible"
+          },
+          "viewport": {
+            "width": 1024,
+            "height": 677
+          },
+          "dialogCount": 1,
+          "dialogs": [
+            {
+              "id": "desktop-tray",
+              "tag": "DIALOG",
+              "open": true,
+              "modal": true,
+              "hidden": false,
+              "display": "block",
+              "visibility": "visible",
+              "rect": {
+                "x": 12,
+                "y": 358,
+                "width": 1000,
+                "height": 291
+              }
+            }
+          ]
+        }
+      },
+      "pixels": {
+        "opaque": 268552,
+        "mismatched": 0,
+        "matched": true
+      }
+    },
+    {
+      "trigger": "shortcut",
+      "sourceBeforeAfterAndRestoreExact": true,
+      "sameThreeNativePages": true,
+      "realCGEvent": true,
+      "nativeCancelAndOrdinaryClose": true,
+      "files": {
+        "shell": {
+          "name": "capture65-nora-shortcut-shell.png",
+          "size": 67711,
+          "sha256": "16dc1d5512ba58a10283082a36694b6bf5e09ffd23f75edc028e9d84341d69d0",
+          "width": 1024,
+          "height": 677,
+          "pixelsSha256": "a28ba37a6a4688f55a2ef85700b106dfb06ce2d4f6b630375e555e1f3c2e30db",
+          "source": "shell readback after immutable first OS acquisition"
+        },
+        "frozen": {
+          "name": "capture65-nora-shortcut-frozen.png",
+          "size": 191170,
+          "sha256": "29b09be10fc6cb9748cb993ca933935d73631e7b8948602d846f040b98fdfa25",
+          "width": 1024,
+          "height": 768,
+          "pixelsSha256": "9279e1f55a3611f88f652417b7011fc16dbb0b6484540d36c8b25f7d697b2526",
+          "source": "production capture editor original bitmap"
+        },
+        "screen": {
+          "name": "capture65-nora-shortcut-screen.png",
+          "size": 131606,
+          "sha256": "85a63cb424759b864bf0ca1ee9e1615ab008917a8a819b88905a26287477c549",
+          "width": 1024,
+          "height": 768,
+          "pixelsSha256": "9279e1f55a3611f88f652417b7011fc16dbb0b6484540d36c8b25f7d697b2526",
+          "source": "first production globalCapture.acquire(display) frame"
+        }
+      },
+      "backend": "desktopCapturer",
+      "oneRequestOneAcquisition": true,
+      "firstOSImageEqualsEditorBitmap": true,
+      "pixels": {
+        "tolerance": 2,
+        "minimumInk": 16,
+        "rows": [
+          {
+            "bounds": {
+              "x": 74,
+              "y": 382,
+              "width": 67,
+              "height": 18
+            },
+            "color": [
+              212,
+              212,
+              212
+            ],
+            "ink": 197,
+            "missing": 0,
+            "eligible": true
+          },
+          {
+            "bounds": {
+              "x": 488.546875,
+              "y": 384.5,
+              "width": 74.890625,
+              "height": 13
+            },
+            "color": [
+              40,
+              185,
+              101
+            ],
+            "ink": 37,
+            "missing": 0,
+            "eligible": true
+          },
+          {
+            "bounds": {
+              "x": 791.234375,
+              "y": 381.5,
+              "width": 70.765625,
+              "height": 19
+            },
+            "color": [
+              212,
+              212,
+              212
+            ],
+            "ink": 63,
+            "missing": 0,
+            "eligible": true
+          },
+          {
+            "bounds": {
+              "x": 97,
+              "y": 428,
+              "width": 29.78125,
+              "height": 8
+            },
+            "color": [
+              212,
+              212,
+              212
+            ],
+            "ink": 1,
+            "missing": 0,
+            "eligible": false
+          },
+          {
+            "bounds": {
+              "x": 173.5,
+              "y": 428,
+              "width": 29.78125,
+              "height": 8
+            },
+            "color": [
+              212,
+              212,
+              212
+            ],
+            "ink": 1,
+            "missing": 0,
+            "eligible": false
+          },
+          {
+            "bounds": {
+              "x": 87.765625,
+              "y": 487,
+              "width": 140.453125,
+              "height": 13
+            },
+            "color": [
+              212,
+              212,
+              212
+            ],
+            "ink": 193,
+            "missing": 0,
+            "eligible": true
+          },
+          {
+            "bounds": {
+              "x": 95.578125,
+              "y": 507.296875,
+              "width": 124.828125,
+              "height": 11
+            },
+            "color": [
+              39,
+              155,
+              82
+            ],
+            "ink": 47,
+            "missing": 0,
+            "eligible": true
+          },
+          {
+            "bounds": {
+              "x": 295.265625,
+              "y": 446,
+              "width": 79.453125,
+              "height": 12
+            },
+            "color": [
+              178,
+              191,
+              211
+            ],
+            "ink": 22,
+            "missing": 0,
+            "eligible": true
+          }
+        ],
+        "matched": true
+      }
+    }
+  ],
+  "fullProofPassed": false,
+  "fullReaderRefusal": "capture preservation: installed Mac65 proof required",
+  "laterFailure": {
+    "scene": "hints",
+    "trigger": "button",
+    "stage": "acquiring-source",
+    "message": "Notebook native fixture timeout: actual footer capture editor"
+  },
+  "limitations": [
+    "This is a partial review of two completed Nora rows from a failed native notebook run.",
+    "No complete capture, native menu, Glass tab or release acceptance is claimed."
+  ],
+  "installedMac65FixtureHeadersVerified": true,
+  "nativePageIdentitiesUniqueAndMatchRoom": true,
+  "visuallyInspected": [
+    "capture65-nora-button-frozen.png",
+    "capture65-nora-shortcut-screen.png"
+  ],
+  "visualObservation": "The Nora room drawer remains visibly open in both captured images.",
+  "eligibleShortcutGlyphRegions": 6,
+  "eligibleShortcutInkPixels": 559
+}

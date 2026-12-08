@@ -90,6 +90,18 @@ class CapacityEvidence(unittest.TestCase):
             data = self.case();row = data['proof']['cases'][index];row['after']['tree'] = {'id': 'p1'}
             with self.subTest(index=index), self.assertRaises(ValueError): self.verify(data)
 
+    def test_empty_twelfth_requires_its_exact_logical_close_not_another_removed_or_unplaced_tab(self):
+        variants = {
+            'wrong placed tab closed': FIXTURE.replace('const closed=proof.cases[11].id;', 'const closed=proof.cases[10].id;'),
+            'slot emptied without logical close': FIXTURE.replace('m.state.tabs=m.state.tabs.filter(t=>t.id!==closed);', ''),
+        }
+        for name, script in variants.items():
+            data = json.loads(subprocess.check_output(['node', '-e', script], cwd=ROOT, text=True))
+            row = data['proof']['cases'][13]
+            self.assertEqual(reader.transition(row['before'], row['after'], row['id']), row['placement'])
+            with self.subTest(name=name), self.assertRaisesRegex(ValueError, 'actual twelfth tab'):
+                self.verify(data)
+
     def test_pin_content_or_geometry_change_is_rejected(self):
         for index, change in ((14, 'contents'), (15, 'geometry')):
             data = self.case();row = data['proof']['cases'][index]

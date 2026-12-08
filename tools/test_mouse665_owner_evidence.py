@@ -356,13 +356,21 @@ def fullscreen_capture(directory):
     data = png(width, height, color); name = 'mouse665-fullscreen-website.png'; display = name[:-4] + '-display.png'
     (directory / name).write_bytes(data); (directory / display).write_bytes(data)
     positions = ((3, 3), (width / 2, 3), (width - 4, 3), (3, height / 2), (width - 4, height / 2), (3, height - 4), (width / 2, height - 4), (width - 4, height - 4))
+    clip = json.loads(Path(__file__).with_name('fixtures').joinpath('mouse665-native-clip-synthetic.json').read_text())['pair']
+    bounds = {'x': 0, 'y': 0, 'width': width, 'height': height}
+    for key in ('before', 'after'):
+        clip[key].update(pid=12, fullscreen=True, cornerRadius=0,
+                         layerPosition={'x': width / 2, 'y': height / 2},
+                         rootToContent={'origin': {'x': 0, 'y': height}, 'unitX': {'x': 1, 'y': height}, 'unitY': {'x': 0, 'y': height - 1}})
+        for field in ('contentBounds', 'displayBounds', 'rootInContent', 'rootBounds', 'rootFrame', 'layerBounds', 'layerFrame'):
+            clip[key][field] = dict(bounds)
     return {'filename': name, 'sha256': E.sha(data), 'displayFilename': display, 'displaySha256': E.sha(data), 'pid': 12,
             'source': 'globalCapture.acquire(display)', 'kind': 'screen', 'backend': 'ScreenCaptureKit',
             'pixelSize': {'width': width, 'height': height}, 'screenPixelSize': {'width': width, 'height': height},
-            'display': {'bounds': {'x': 0, 'y': 0, 'width': width, 'height': height}}, 'contentBounds': {'x': 0, 'y': 0, 'width': width, 'height': height},
+            'display': {'id': 1, 'scaleFactor': 1, 'bounds': bounds}, 'contentBounds': bounds,
             'cropPixels': {'x': 0, 'y': 0, 'width': width, 'height': height}, 'mapping': {'scaleX': 1, 'scaleY': 1, 'originX': 0, 'originY': 0},
             'probes': [{'cssPoint': {'x': x, 'y': y}, 'expectedRGB': color[:3], 'tolerance': 3, 'x': int(x), 'y': int(y), 'actualRGBA': color} for x, y in positions],
-            'attempts': [{'sequence': 1, 'elapsedMs': 100, 'accepted': True, 'match': None}],
+            'windowClip': clip, 'attempts': [{'sequence': 1, 'elapsedMs': 100, 'accepted': True, 'match': None, 'windowClip': copy.deepcopy(clip)}],
             'parking': {'point': {'x': 125, 'y': 216}, 'actual': {'x': 125, 'y': 216}, 'result': {'postAccess': True, 'warpResult': 0}}}
 
 
@@ -389,6 +397,14 @@ class FullscreenPixelContracts(unittest.TestCase):
         row = fullscreen_capture(self.directory); value = bytearray((self.directory / row['filename']).read_bytes()); value[40] ^= 1
         (self.directory / row['filename']).write_bytes(value); row['sha256'] = E.sha(value)
         with self.assertRaises(ValueError): F.verify_capture(self.directory, row, 12, 'website', expected=(38, 78, 126))
+
+    def test_fullscreen_requires_its_actual_zero_radius_mask_bracket(self):
+        row = fullscreen_capture(self.directory); row.pop('windowClip')
+        with self.assertRaises(ValueError): F.verify_capture(self.directory, row, 12, 'website', expected=(38, 78, 126))
+        row = fullscreen_capture(self.directory)
+        for key in ('before', 'after'): row['windowClip'][key].update(fullscreen=False, cornerRadius=12)
+        row['attempts'][-1]['windowClip'] = copy.deepcopy(row['windowClip'])
+        with self.assertRaisesRegex(ValueError, 'zero-radius'): F.verify_capture(self.directory, row, 12, 'website', expected=(38, 78, 126))
 
 
 def header_fixture(count):

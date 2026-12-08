@@ -63,12 +63,12 @@ int main(){
   cp.execFileSync(compiler,['-std=c++17','-Wall','-Wextra','-Werror','-include','initializer_list',path.join(dir,'check.cc'),'-o',binary]);cp.execFileSync(binary);
  }finally{fs.rmSync(dir,{recursive:true,force:true});}
 });
-function fixture(){
+function fixture(platform='darwin'){
  const app=new EventEmitter(),win=new EventEmitter(),events=[],handlers=new Map();let callback;
  Object.assign(win,{isDestroyed:()=>false,webContents:{getZoomFactor:()=>1.5,send:(name,value)=>{if(name==='browser:error')events.push(['status-error',value]);}}});
  const electron={ipcMain:{handle:(name,fn)=>handlers.set(name,fn)},globalShortcut:{register:()=>true,unregister:()=>{}},systemPreferences:{getMediaAccessStatus:()=> 'granted'},screen:{getCursorScreenPoint:()=>({x:50,y:50}),getDisplayNearestPoint:()=>({id:1})},dialog:{showMessageBox:async()=>{events.push('modal');return{response:0};}}};
  const activity=[],native={capturePriorityInstall:fn=>{callback=fn;events.push('install');},capturePriorityConfigure:(rect,shortcut)=>events.push(['configure',rect,shortcut]),capturePriorityFinish:(serial,captured)=>events.push(['finish',serial,captured]),capturePriorityState:()=>({owned:true,menuCount:1,windowNumber:42,menuBeganAt:1000,screenAlreadyAllowed:true}),capturePriorityBusy:value=>activity.push(value),capturePriorityDispose:()=>events.push('dispose')};
- const service=new GlobalCapture({electron,app,mainWindow:win,store:{get:async()=>({}),set:async()=>{}},trusted:e=>{if(!e?.trusted)throw Error('Untrusted');},entryDirectory:'/app',test:true,platform:'darwin'});
+ const service=new GlobalCapture({electron,app,mainWindow:win,store:{get:async()=>({}),set:async()=>{}},trusted:e=>{if(!e?.trusted)throw Error('Untrusted');},entryDirectory:'/app',test:true,platform});
  return{service,native,events,activity,handlers,callback:value=>callback(value)};
 }
 test('a native footer request acquires the original OS bitmap before ending menu tracking or showing the editor',async()=>{
@@ -89,8 +89,53 @@ test('foreign, ended and duplicate native requests never acquire a frame',async(
  assert.equal(f.service.requests,0);assert.deepEqual(f.events.filter(row=>Array.isArray(row)&&row[0]==='finish'),[["finish",1,false],["finish",2,false],["finish",3,false]]);f.service.dispose();
 });
 test('a menu that changes during the OS read cannot be passed off as a preserved capture',async()=>{
- const f=fixture();await f.service.init();f.service.installNativePriority(f.native);f.service.acquire=async()=>{f.native.capturePriorityState=()=>({owned:false,menuCount:0,windowNumber:42,menuBeganAt:1000});return{base:'already changed'};};f.service.openEditor=async()=>assert.fail('changed source must not be shown');
- f.callback({serial:10,owned:true,tracking:true,trigger:'button'});while(f.service.busy)await new Promise(setImmediate);assert.match(f.service.lastError,/Меню изменилось/);assert.deepEqual(f.events.filter(row=>Array.isArray(row)&&row[0]==='finish'),[['finish',10,false]]);assert.equal(f.service.pending,null);f.service.dispose();
+ for(const after of [{owned:false,menuCount:0,windowNumber:42,menuBeganAt:1000},{owned:true,menuCount:1,windowNumber:42,menuBeganAt:2000}]){
+  const f=fixture();f.service.test=false;await f.service.init();f.service.installNativePriority(f.native);f.service.acquire=async()=>{f.native.capturePriorityState=()=>({...after});return{base:'already changed'};};f.service.openEditor=async()=>assert.fail('changed source must not be shown');
+  f.callback({serial:10,owned:true,tracking:true,trigger:'button'});while(f.service.busy)await new Promise(setImmediate);assert.match(f.service.lastError,/Меню изменилось/);assert.deepEqual(f.events.filter(row=>Array.isArray(row)&&row[0]==='finish'),[['finish',10,false]]);assert.equal(f.service.pending,null);assert.equal(f.events.includes('modal'),false);f.service.dispose();
+ }
+});
+test('a new own menu during a serial-zero OS read is preserved without completion, editor or modal error',async t=>{
+ for(const platform of ['darwin','win32'])await t.test(platform,async()=>{
+  const f=fixture(platform);f.service.test=false;await f.service.init();
+  // Isolate the shared request method with its native state boundary. Actual
+  // adapter installation and OS delivery remain separate platform gates.
+  f.service.nativePriority=f.native;
+  let state={owned:true,menuCount:0,windowNumber:42,menuBeganAt:0,screenAlreadyAllowed:true},release;
+  f.native.capturePriorityState=()=>({...state});
+  f.native.capturePriorityFinish=(serial,captured)=>{f.events.push(['finish',serial,captured]);if(captured)state={...state,menuCount:0};};
+  f.service.acquire=()=>new Promise(resolve=>{release=resolve;});f.service.openEditor=async()=>f.events.push('editor');
+  const pending=f.service.request();assert.equal(f.service.busy,true);assert.equal(typeof release,'function');
+  state={...state,menuCount:1,menuBeganAt:2000};release({base:'completed OS read'});await pending;
+  assert.match(f.service.lastError,/Меню изменилось/);assert.equal(state.menuCount,1);assert.equal(state.menuBeganAt,2000);
+  assert.equal(f.events.some(row=>Array.isArray(row)&&row[0]==='finish'),false);assert.equal(f.events.includes('editor'),false);assert.equal(f.events.includes('modal'),false);
+  assert.equal(f.events.filter(row=>Array.isArray(row)&&row[0]==='status-error').length,1);
+  assert.equal(f.service.pending,null);assert.equal(f.service.busy,false);assert.equal(f.service.activeSession,0);f.service.dispose();
+ });
+});
+test('an OS read rejection preserves a newly opened own menu and reports only status',async t=>{
+ for(const platform of ['darwin','win32'])await t.test(platform,async()=>{
+  const f=fixture(platform);f.service.test=false;await f.service.init();f.service.nativePriority=f.native;
+  let state={owned:true,menuCount:0,windowNumber:42,menuBeganAt:0,screenAlreadyAllowed:true},reject;
+  f.native.capturePriorityState=()=>({...state});
+  f.service.acquire=()=>new Promise((resolve,no)=>{reject=no;});f.service.openEditor=async()=>f.events.push('editor');
+  const pending=f.service.request();assert.equal(typeof reject,'function');
+  state={...state,menuCount:1,menuBeganAt:2000};reject(Error('controlled OS acquisition failure'));await pending;
+  assert.equal(f.service.lastError,'controlled OS acquisition failure');assert.equal(state.menuCount,1);
+  assert.equal(f.events.some(row=>Array.isArray(row)&&row[0]==='finish'),false);assert.equal(f.events.includes('editor'),false);assert.equal(f.events.includes('modal'),false);
+  assert.equal(f.events.filter(row=>Array.isArray(row)&&row[0]==='status-error').length,1);
+  assert.equal(f.service.pending,null);assert.equal(f.service.busy,false);assert.equal(f.service.activeSession,0);f.service.dispose();
+ });
+});
+test('ordinary no-menu and external-desktop reads still open their original frame',async t=>{
+ for(const platform of ['darwin','win32'])for(const state of [null,{owned:true,menuCount:0},{owned:false,menuCount:0},{owned:false,menuCount:1}])await t.test(platform+'/'+JSON.stringify(state),async()=>{
+  const f=fixture(platform);f.service.test=false;await f.service.init();
+  if(state){f.service.nativePriority=f.native;f.native.capturePriorityState=()=>({...state,windowNumber:42,menuBeganAt:1000});}
+  const frame={base:'original external or no-menu frame'};let release;
+  f.service.acquire=()=>new Promise(resolve=>{release=resolve;});f.service.openEditor=async()=>{assert.equal(f.service.pending,frame);f.events.push('editor');};
+  const pending=f.service.request();release(frame);await pending;
+  assert.equal(f.service.lastError,'');assert.equal(f.events.includes('editor'),true);assert.equal(f.events.includes('modal'),false);
+  assert.deepEqual(f.events.filter(row=>Array.isArray(row)&&row[0]==='finish'),state?[['finish',0,true]]:[]);assert.equal(f.service.busy,false);f.service.dispose();
+ });
 });
 test('missing screen consent preserves an explicit native footer or registered shortcut request without capture or a modal picker',async()=>{
  for(const trigger of ['button','shortcut','registered-os-shortcut']){
@@ -107,6 +152,31 @@ test('a native menu read never falls back to consent UI when a granted backend s
  const f=fixture();let pickerCalls=0;f.service.nativeCapture={status:()=>({granted:true,pickerAvailable:true}),capture:async(_id,choose)=>{if(choose){pickerCalls++;return null;}throw Object.assign(Error('revoked'),{code:'SCREEN_PERMISSION_DENIED'});}};
  f.service.legacyFrame=async()=>{throw Object.assign(Error('revoked'),{code:'SCREEN_PERMISSION_DENIED'});};
  await assert.rejects(()=>f.service.acquire({id:1},false,{preserveNativeMenu:true}),error=>error.code==='SCREEN_PERMISSION_DENIED');assert.equal(pickerCalls,0);
+});
+test('the actual backend fallback chain refuses a picker when an own menu opens during either failed OS read',async t=>{
+ for(const phase of ['legacy','native'])await t.test(phase,async()=>{
+  const f=fixture();f.service.test=false;await f.service.init();f.service.nativePriority=f.native;
+  let state={owned:true,menuCount:0,windowNumber:42,menuBeganAt:0,screenAlreadyAllowed:true},rejectRead;const backends=[];
+  f.native.capturePriorityState=()=>({...state});
+  f.service.legacyFrame=async()=>{backends.push('legacy');if(phase==='legacy')return new Promise((resolve,reject)=>{rejectRead=reject;});throw Error('controlled legacy failure');};
+  f.service.nativeCapture={status:()=>({granted:true,pickerAvailable:true}),cancel(){},capture:async(_id,choose)=>{backends.push(choose?'picker':'native');if(choose)return null;if(phase==='native')return new Promise((resolve,reject)=>{rejectRead=reject;});throw Error('controlled native failure');}};
+  f.service.openEditor=async()=>f.events.push('editor');
+  // request, acquire and acquireFrame are the actual product methods. Only
+  // OS backend boundaries and the observed menu state are controlled here.
+  const pending=f.service.request();for(let attempt=0;!rejectRead&&attempt<20;attempt++)await new Promise(setImmediate);assert.equal(typeof rejectRead,'function');state={...state,menuCount:1,menuBeganAt:2000};rejectRead(Error('controlled in-flight OS failure'));await pending;
+  assert.deepEqual(backends,['legacy','native'],'no consent UI may replace the new own menu');assert.equal(state.menuCount,1);assert.equal(state.menuBeganAt,2000);
+  assert.equal(f.events.some(row=>Array.isArray(row)&&row[0]==='finish'),false);assert.equal(f.events.includes('editor'),false);assert.equal(f.events.includes('modal'),false);assert.match(f.service.lastError,/Меню изменилось/);
+  assert.equal(f.events.filter(row=>Array.isArray(row)&&row[0]==='status-error').length,1);assert.equal(f.service.captureCount,0);assert.equal(f.service.pending,null);assert.equal(f.service.busy,false);assert.equal(f.service.activeSession,0);f.service.dispose();
+ });
+});
+test('actual no-menu and foreign desktop consent requests retain picker and cancellation behavior',async t=>{
+ for(const choose of [false,true])for(const state of [null,{owned:true,menuCount:0},{owned:false,menuCount:1}])await t.test(JSON.stringify({choose,state}),async()=>{
+  const f=fixture();f.service.test=false;await f.service.init();if(state){f.service.nativePriority=f.native;f.native.capturePriorityState=()=>({...state,windowNumber:42,menuBeganAt:1000});}const backends=[];
+  f.service.legacyFrame=async()=>{backends.push('legacy');throw Error('controlled legacy failure');};
+  f.service.nativeCapture={status:()=>({granted:true,pickerAvailable:true}),cancel(){},capture:async(_id,picker)=>{backends.push(picker?'picker':'native');if(!picker)throw Error('controlled native failure');return null;}};f.service.openEditor=async()=>f.events.push('editor');
+  await f.service.request(choose);assert.deepEqual(backends,choose?['picker']:['legacy','native','picker']);assert.equal(f.events.includes('modal'),false);assert.equal(f.events.includes('editor'),false);
+  assert.equal(f.events.some(row=>Array.isArray(row)&&['finish','status-error'].includes(row[0])),false);assert.equal(f.service.lastError,'');assert.equal(f.service.captureCount,0);assert.equal(f.service.pending,null);assert.equal(f.service.busy,false);assert.equal(f.service.activeSession,0);f.service.dispose();
+ });
 });
 test('only a trusted bounded footer region is mapped from CSS zoom to the native content view',async()=>{
  const f=fixture();await f.service.init();f.service.installNativePriority(f.native);const call=f.handlers.get('mouse:global-capture-admin'),rect={x:900,y:720,width:30,height:30,viewportWidth:1000,viewportHeight:760};

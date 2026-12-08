@@ -1,0 +1,28 @@
+✖ capacity cleanup closes all twenty internal start fixtures absent from the native WebContents map (10.705112ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 96.941165
+
+✖ failing tests:
+
+test at mouse-665-room-capacity.test.cjs:137:1
+✖ capacity cleanup closes all twenty internal start fixtures absent from the native WebContents map (10.705112ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  0 !== 20
+  
+      at TestContext.<anonymous> (/tmp/mouse65-glass-pixels-source8/desktop/mouse-665-room-capacity.test.cjs:145:9)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 0,
+    expected: 20,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
