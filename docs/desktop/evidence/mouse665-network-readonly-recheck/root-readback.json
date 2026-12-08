@@ -1,0 +1,31 @@
+{
+  "schema": 1,
+  "source": "5ef7d9b13a446ebf95e6e00f4b1682aa92205852",
+  "runId": "47997863970",
+  "attempt": "1",
+  "jobId": 147245526180,
+  "artifactId": 16140400248,
+  "zipBytes": 2013,
+  "zipSHA256": "34d6b86acde049be65ffcdb539d8f4d7ce6c1a4bb31069d2df903734db1a41fd",
+  "allCRCVerified": true,
+  "members": [
+    {
+      "name": "mouse65-identity-exact-inspection.txt",
+      "bytes": 1814,
+      "sha256": "8840cf59f67cd1653bb57e6b26e9cd523c7dde2f108bdee766039a9937cecc92",
+      "crc32": 2181572321
+    },
+    {
+      "name": "mouse65-identity-exact-review.json",
+      "bytes": 457,
+      "sha256": "f9c695ee83d900dfd039f331b645768e93519b527b3f660a07d27f18dc92e661",
+      "crc32": 1608500426
+    },
+    {
+      "name": "mouse65-identity-public-probe.json",
+      "bytes": 806,
+      "sha256": "2dfd2f9a598871727bda918922090cfd3d93d5ebcfac9dea4e7c7eb356a680cd",
+      "crc32": 3370428384
+    }
+  ]
+}

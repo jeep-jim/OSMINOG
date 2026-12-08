@@ -1,0 +1,12 @@
+{
+  "schema": 1,
+  "source": "9fdbe348c4dae889f26fcd107c74badefe4d00c4",
+  "bundleSHA256": "9e83b8ff2fd9e5fc0cec019a634b9ab71eb60c456160ef7cc63ad552f536a834",
+  "manifestSHA256": "5bdba465f58a85fece550bda54fde5b40c6c75633d9095e23754ef73a21340bd",
+  "runningExecutableSHA256": "a7ec1b37e6ff9d187e4198c5b6df9a4eb1c74dd31804fb3bac55cc4ceca1ac01",
+  "verifiedFiles": 50,
+  "readOnly": true,
+  "servicesRestarted": 0,
+  "accountMutations": 0,
+  "passed": true
+}
