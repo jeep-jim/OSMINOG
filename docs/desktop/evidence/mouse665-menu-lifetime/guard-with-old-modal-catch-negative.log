@@ -1,0 +1,63 @@
+✔ a menu that changes during the OS read cannot be passed off as a preserved capture (8.123041ms)
+▶ a new own menu during a serial-zero OS read is preserved without completion, editor or modal error
+  ✖ darwin (1.648132ms)
+  ✖ win32 (0.292271ms)
+✖ a new own menu during a serial-zero OS read is preserved without completion, editor or modal error (2.407666ms)
+▶ ordinary no-menu and external-desktop reads still open their original frame
+  ✔ darwin/null (0.738232ms)
+  ✔ darwin/{"owned":true,"menuCount":0} (0.585932ms)
+  ✔ darwin/{"owned":false,"menuCount":0} (0.458651ms)
+  ✔ darwin/{"owned":false,"menuCount":1} (0.394484ms)
+  ✔ win32/null (0.563208ms)
+  ✔ win32/{"owned":true,"menuCount":0} (0.627214ms)
+  ✔ win32/{"owned":false,"menuCount":0} (0.281363ms)
+  ✔ win32/{"owned":false,"menuCount":1} (0.230247ms)
+✔ ordinary no-menu and external-desktop reads still open their original frame (5.756137ms)
+ℹ tests 13
+ℹ suites 0
+ℹ pass 10
+ℹ fail 3
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 157.590756
+
+✖ failing tests:
+
+test at desktop/mouse-665-native-capture-priority.test.cjs:98:51
+✖ darwin (1.648132ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  true !== false
+  
+      at TestContext.<anonymous> (/workspace/scratch/14a9143b77c0/mouse65-account/desktop/mouse-665-native-capture-priority.test.cjs:110:136)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async TestContext.<anonymous> (/workspace/scratch/14a9143b77c0/mouse65-account/desktop/mouse-665-native-capture-priority.test.cjs:98:43)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: true,
+    expected: false,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at desktop/mouse-665-native-capture-priority.test.cjs:98:51
+✖ win32 (0.292271ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  true !== false
+  
+      at TestContext.<anonymous> (/workspace/scratch/14a9143b77c0/mouse65-account/desktop/mouse-665-native-capture-priority.test.cjs:110:136)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async TestContext.<anonymous> (/workspace/scratch/14a9143b77c0/mouse65-account/desktop/mouse-665-native-capture-priority.test.cjs:98:43)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: true,
+    expected: false,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }

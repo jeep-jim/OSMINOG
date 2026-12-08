@@ -1,0 +1,37 @@
+✔ the actual bridge rectangle declarations compile with the platform global Rect type (221.671373ms)
+✔ compiled native dequeue policy consumes only the owned screenshot event and its paired release (210.76325ms)
+✔ a native footer request acquires the original OS bitmap before ending menu tracking or showing the editor (6.072314ms)
+✔ failed acquisition releases the request without dismissing its native source menu (1.212153ms)
+✔ foreign, ended and duplicate native requests never acquire a frame (0.619923ms)
+✔ a menu that changes during the OS read cannot be passed off as a preserved capture (1.12376ms)
+▶ a new own menu during a serial-zero OS read is preserved without completion, editor or modal error
+  ✔ darwin (1.105002ms)
+  ✔ win32 (0.183496ms)
+✔ a new own menu during a serial-zero OS read is preserved without completion, editor or modal error (1.705646ms)
+▶ ordinary no-menu and external-desktop reads still open their original frame
+  ✔ darwin/null (0.484048ms)
+  ✔ darwin/{"owned":true,"menuCount":0} (0.26623ms)
+  ✔ darwin/{"owned":false,"menuCount":0} (0.223316ms)
+  ✔ darwin/{"owned":false,"menuCount":1} (0.210346ms)
+  ✔ win32/null (0.122904ms)
+  ✔ win32/{"owned":true,"menuCount":0} (0.213742ms)
+  ✔ win32/{"owned":false,"menuCount":0} (0.149876ms)
+  ✔ win32/{"owned":false,"menuCount":1} (0.090026ms)
+✔ ordinary no-menu and external-desktop reads still open their original frame (2.879401ms)
+✔ missing screen consent preserves an explicit native footer or registered shortcut request without capture or a modal picker (0.712692ms)
+✔ a native menu read never falls back to consent UI when a granted backend subsequently denies access (0.63179ms)
+✔ only a trusted bounded footer region is mapped from CSS zoom to the native content view (0.618981ms)
+✔ global Ctrl+A registers without capturing at startup and is released on quit (2.452719ms)
+✔ screen permission denied is explicit and never bypassed (2.18089ms)
+✔ capture happens before showing editor, concurrent presses are coalesced, close clears frame (1.620086ms)
+✔ shortcut collision is visible and disabling is persisted; untrusted calls cannot capture (1.168648ms)
+✔ capture suspension begins before acquisition and ends once on cancellation or failure (1.211963ms)
+✔ a stale editor close cannot release the current capture suspension (0.497218ms)
+ℹ tests 27
+ℹ suites 0
+ℹ pass 27
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 546.786046
