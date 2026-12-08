@@ -15,6 +15,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import black.mouse.home.BuildConfig
 import black.mouse.home.HomeApplication
 import black.mouse.home.MainActivity
 import black.mouse.home.model.HomeState
@@ -100,7 +101,13 @@ class HomeController(private val activity: Activity, val state: HomeState) {
     private var pagePreviewPendingCause: PagePreviewCause? = null
     private class ScrollPreviewRequest(val view: HomeGeckoView, val session: MediaGeckoSession,
         val key: HomePreviewKey, val generation: Int, val document: Long, val binding: Long,
-        var lastScrollElapsedMs: Long)
+        var lastScrollElapsedMs: Long) {
+        // Diagnostic scalars only; none participates in scheduling or ownership.
+        var traceScrollSequence = 0L
+        var traceScrollX = 0
+        var traceScrollY = 0
+        var traceDeliveredAtNanos = 0L
+    }
     private var scrollPreviewRequest: ScrollPreviewRequest? = null
     // Automatic thumbnails can wait half a second after the viewport settles.
     // Explicit Home/window captures and page-ready deadlines stay unchanged.
@@ -111,6 +118,13 @@ class HomeController(private val activity: Activity, val state: HomeState) {
     private var previewScrollRequestsStarted = 0L
     private var previewScrollDeferrals = 0L
     private var previewExplicitRequestsDuringTouch = 0L
+    private data class PreviewTraceOwner(val view: Int, val session: Int, val generation: Int,
+        val document: Long, val binding: Long)
+    private val previewTrace = if (BuildConfig.DEBUG) ArrayDeque<Map<String, Any>>(128) else null
+    private var previewTraceSequence = 0L
+    private var previewScrollTraceSequence = 0L
+    private var previewTouchEndOwner: PreviewTraceOwner? = null
+    private var previewTouchEndAtNanos = 0L
     private val contentPainted = mutableSetOf<GeckoSession>()
     private val imagesScope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
     private val previewIo = Dispatchers.IO.limitedParallelism(1)
@@ -222,6 +236,22 @@ class HomeController(private val activity: Activity, val state: HomeState) {
         val generation = imageGeneration
         val epoch = mediaSession.previewDocumentEpoch
         val binding = view.sessionBindingEpoch
+        val traceContext = if (BuildConfig.DEBUG) {
+            val owner = previewTraceOwner(view, mediaSession)
+            val scroll = scrollPreviewRequest?.takeIf { it.view === view && it.session === session && it.key == key }
+            previewTraceOwnerFields(owner).apply {
+                put("requestId", previewRequestsStarted + 1)
+                put("cause", cause.name)
+                put("triggerScrollSequence", scroll?.traceScrollSequence ?: 0L)
+                put("scrollX", scroll?.traceScrollX ?: 0)
+                put("scrollY", scroll?.traceScrollY ?: 0)
+                put("scrollDeliveredAtNanos", scroll?.traceDeliveredAtNanos ?: 0L)
+                put("lastScrollElapsedMs", scroll?.lastScrollElapsedMs ?: 0L)
+                put("quietDeadlineElapsedMs", scroll?.let { it.lastScrollElapsedMs + scrollPreviewQuietMs } ?: 0L)
+                put("lastTouchEndAtNanos", if (previewTouchEndOwner == owner) previewTouchEndAtNanos else 0L)
+                put("touchActive", view.pointerGestureActive)
+            }
+        } else null
         // This request includes the latest scroll already observed on this
         // document. A subsequent callback creates one new final snapshot.
         if (scrollPreviewRequest?.let { it.view === view && it.session === session && it.key == key } == true)
@@ -230,17 +260,27 @@ class HomeController(private val activity: Activity, val state: HomeState) {
         previewRequestsStarted++
         if (cause == PagePreviewCause.SCROLL) previewScrollRequestsStarted++
         if (cause == PagePreviewCause.EXPLICIT && view.pointerGestureActive) previewExplicitRequestsDuringTouch++
+        if (traceContext != null) {
+            val startedAt = SystemClock.elapsedRealtimeNanos()
+            traceContext["requestStartedAtNanos"] = startedAt
+            recordPreviewTrace("copy-start", startedAt, traceContext)
+        }
         var completed = false
-        fun completeRequest() {
+        fun completeRequest(outcome: String) {
             if (completed) return
             completed = true; capturePending = false; previewCompletions++
+            if (traceContext != null) {
+                val completedAt = SystemClock.elapsedRealtimeNanos()
+                recordPreviewTrace("copy-end", completedAt, traceContext + mapOf(
+                    "mainCompletedAtNanos" to completedAt, "outcome" to outcome))
+            }
             // A quiet scroll request may have met the existing in-flight copy.
             // Keep it until completion instead of dropping its final viewport.
             scheduleScrollPreview()
         }
         try {
             HomePagePreviewCapture.capture(view, sourceBounds, captureWidth, captureHeight) { bitmap ->
-                completeRequest()
+                completeRequest(if (bitmap != null) "bitmap-delivered" else "no-bitmap")
                 if (bitmap != null) {
                     try {
                         // Switching windows or returning Home does not navigate
@@ -255,13 +295,29 @@ class HomeController(private val activity: Activity, val state: HomeState) {
                     } finally { bitmap.recycle() }
                 }
             }
-        } catch (_: Exception) { completeRequest() }
+        } catch (_: Exception) { completeRequest("capture-exception") }
+    }
+
+    private fun previewTraceOwner(view: HomeGeckoView, session: MediaGeckoSession) = PreviewTraceOwner(
+        System.identityHashCode(view), System.identityHashCode(session), imageGeneration,
+        session.previewDocumentEpoch, view.sessionBindingEpoch)
+
+    private fun previewTraceOwnerFields(owner: PreviewTraceOwner): MutableMap<String, Any> = linkedMapOf(
+        "viewId" to owner.view, "sessionId" to owner.session, "generation" to owner.generation,
+        "documentEpoch" to owner.document, "bindingEpoch" to owner.binding)
+
+    /** Bounded DEBUG observations on Main. No page bytes, URLs, profiles, I/O or scheduling. */
+    private fun recordPreviewTrace(event: String, atNanos: Long, fields: Map<String, Any>) {
+        val trace = previewTrace ?: return
+        if (trace.size == 128) trace.removeFirst()
+        trace.addLast(linkedMapOf<String, Any>("sequence" to ++previewTraceSequence,
+            "event" to event, "observedAtNanos" to atNanos).apply { putAll(fields) })
     }
 
     /** Passive Main-thread facts for the existing fixture; never captures a page. */
     internal fun previewSamplerSnapshot(): Map<String, Any> {
         check(Looper.myLooper() == Looper.getMainLooper())
-        return linkedMapOf(
+        return linkedMapOf<String, Any>(
             "observedAtNanos" to SystemClock.elapsedRealtimeNanos(),
             "requestsStarted" to previewRequestsStarted, "completions" to previewCompletions,
             "scrollRequestsStarted" to previewScrollRequestsStarted, "scrollDeferrals" to previewScrollDeferrals,
@@ -269,7 +325,15 @@ class HomeController(private val activity: Activity, val state: HomeState) {
             "inFlight" to capturePending, "pending" to (pagePreviewPending != null || scrollPreviewRequest != null),
             "pendingFromScroll" to (scrollPreviewRequest != null),
             "touchActive" to (currentView?.pointerGestureActive == true),
-            "scrollDeferredForTouch" to scrollPreviewDeferredForTouch)
+            "scrollDeferredForTouch" to scrollPreviewDeferredForTouch).apply {
+            previewTrace?.let { trace -> put("trace", linkedMapOf(
+                "schema" to "mouse-home63-preview-trace/v1", "diagnosticOnly" to true,
+                "capacity" to 128, "lastSequence" to previewTraceSequence,
+                "copyStartMeaning" to "Controller capture attempt before calling the existing helper",
+                "copyEndMeaning" to "Main completion before retained-preview validation; not a worker or GPU timestamp",
+                "touchEndMeaning" to "Pointer became inactive: UP, CANCEL or an unhandled DOWN",
+                "events" to trace.toList())) }
+        }
     }
 
     private fun previewKey(window: HomeWindow) = HomePreviewKey.of(state.profileKey, window)
@@ -399,7 +463,8 @@ class HomeController(private val activity: Activity, val state: HomeState) {
         request.view.session === request.session && sessions[request.key.window] === request.session &&
         imageGeneration == request.generation && request.session.previewDocumentEpoch == request.document &&
         request.view.sessionBindingEpoch == request.binding && state.current?.let(::previewKey) == request.key
-    private fun notePageScroll(session: GeckoSession) {
+    private fun notePageScroll(session: GeckoSession, scrollX: Int, scrollY: Int) {
+        val deliveredAt = if (BuildConfig.DEBUG) SystemClock.elapsedRealtimeNanos() else 0L
         val view = currentView ?: return
         val mediaSession = session as? MediaGeckoSession ?: return
         val key = state.current?.let(::previewKey) ?: return
@@ -411,10 +476,33 @@ class HomeController(private val activity: Activity, val state: HomeState) {
         if (previous != null && ownsScrollPreview(previous)) previous.lastScrollElapsedMs = now
         else scrollPreviewRequest = ScrollPreviewRequest(view, mediaSession, key, imageGeneration,
             mediaSession.previewDocumentEpoch, view.sessionBindingEpoch, now)
+        if (BuildConfig.DEBUG) scrollPreviewRequest?.let { request ->
+            request.traceScrollSequence = ++previewScrollTraceSequence
+            request.traceScrollX = scrollX; request.traceScrollY = scrollY
+            request.traceDeliveredAtNanos = deliveredAt
+            recordPreviewTrace("scroll", deliveredAt, previewTraceOwnerFields(previewTraceOwner(view, mediaSession)).apply {
+                put("scrollSequence", request.traceScrollSequence)
+                put("scrollX", scrollX); put("scrollY", scrollY)
+                put("lastScrollElapsedMs", now)
+                put("quietDeadlineElapsedMs", now + scrollPreviewQuietMs)
+                put("touchActive", view.pointerGestureActive)
+            })
+        }
         scheduleScrollPreview()
     }
     private fun onPreviewPointerGestureChanged(view: HomeGeckoView) {
         if (currentView !== view) return
+        if (BuildConfig.DEBUG) (view.session as? MediaGeckoSession)?.let { session ->
+            val at = SystemClock.elapsedRealtimeNanos()
+            val owner = previewTraceOwner(view, session)
+            if (!view.pointerGestureActive) {
+                previewTouchEndOwner = owner; previewTouchEndAtNanos = at
+            }
+            recordPreviewTrace("touch", at, previewTraceOwnerFields(owner).apply {
+                put("touchActive", view.pointerGestureActive)
+                put("lastTouchEndAtNanos", if (previewTouchEndOwner == owner) previewTouchEndAtNanos else 0L)
+            })
+        }
         if (scrollPreviewRequest != null) scheduleScrollPreview()
     }
     private fun scheduleScrollPreview() {
@@ -885,7 +973,7 @@ class HomeController(private val activity: Activity, val state: HomeState) {
         }
         session.scrollDelegate = object : GeckoSession.ScrollDelegate {
             override fun onScrollChanged(s: GeckoSession, scrollX: Int, scrollY: Int) {
-                if (owns(s) && s === activeSession && !overviewVisible) notePageScroll(s)
+                if (owns(s) && s === activeSession && !overviewVisible) notePageScroll(s, scrollX, scrollY)
             }
         }
         if (openNow) session.open(runtime)

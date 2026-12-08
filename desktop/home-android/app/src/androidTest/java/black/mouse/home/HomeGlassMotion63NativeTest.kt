@@ -231,6 +231,11 @@ class HomeGlassMotion63NativeTest {
         .put("copyRequestedAtNanos", row.copyRequestedAtNanos).put("copyCompletedAtNanos", row.copyCompletedAtNanos)
         .put("processingStartedAtNanos", row.processingStartedAtNanos).put("blurStartedAtNanos", row.blurStartedAtNanos)
         .put("blurFinishedAtNanos", row.blurFinishedAtNanos).put("processingFinishedAtNanos", row.processingFinishedAtNanos)
+        .put("processingThreadId", row.processingThreadId)
+        .put("processingStartedThreadCpuNanos", row.processingStartedThreadCpuNanos)
+        .put("blurStartedThreadCpuNanos", row.blurStartedThreadCpuNanos)
+        .put("blurFinishedThreadCpuNanos", row.blurFinishedThreadCpuNanos)
+        .put("processingFinishedThreadCpuNanos", row.processingFinishedThreadCpuNanos)
     private fun phases(theme: String, start: Long, end: Long, rows: List<GlassPresentation>) {
         val trace = JSONObject().put("schema", "mouse-home63-motion-phases/v1").put("diagnosticOnly", true)
             .put("fixture", true).put("physicalPhoneVerified", false).put("theme", theme)
@@ -243,11 +248,15 @@ class HomeGlassMotion63NativeTest {
     }
     /** Passive snapshots share the existing Main reads at both interval edges.
      * Their timestamps expose dispatch delay without moving the measured edges.
+     * Keep preview history once at measurement end; repeated reference snapshots retain counters only.
      */
-    private fun pipelineMomentOnMain(readAtNanos: Long, profile: String, url: String, windowId: String) =
+    private fun pipelineMomentOnMain(readAtNanos: Long, profile: String, url: String, windowId: String,
+        includePreviewTrace: Boolean = false) =
         JSONObject().put("readAtNanos", readAtNanos)
             .put("counters", JSONObject(GlassDiagnostics.samplerSnapshot()))
-            .put("preview", JSONObject(activity.controller.previewSamplerSnapshot()))
+            .put("preview", JSONObject(activity.controller.previewSamplerSnapshot().let {
+                if (includePreviewTrace) it else it - "trace"
+            }))
             .put("owner", ownerOnMain(profile, url, windowId))
             .put("readFinishedAtNanos", SystemClock.elapsedRealtimeNanos())
     private fun persistPipeline(theme: String, trace: JSONObject) {
@@ -441,7 +450,8 @@ class HomeGlassMotion63NativeTest {
                 val unfilteredRows = onMain {
                     val readAt = SystemClock.elapsedRealtimeNanos()
                     val presentations = GlassDiagnostics.presentationSnapshot(firstSequence)
-                    afterMeasurement = pipelineMomentOnMain(readAt, fixtureProfile, fixture.url, windowId)
+                    afterMeasurement = pipelineMomentOnMain(readAt, fixtureProfile, fixture.url, windowId,
+                        includePreviewTrace = true)
                     presentations
                 }
                 val rows = unfilteredRows.filter { it.sampledAtNanos >= start && it.drawnAtNanos <= end }

@@ -2,9 +2,11 @@ package black.mouse.home.ui
 
 import android.graphics.Bitmap
 import android.graphics.Rect
+import android.os.Debug
 import android.os.Handler
 import android.os.HandlerThread
 import android.os.Looper
+import android.os.Process
 import android.os.SystemClock
 import android.view.Choreographer
 import android.view.PixelCopy
@@ -62,7 +64,10 @@ internal data class GlassFrame(
     val signature: Long = 0,
     val copyRequestedAtNanos: Long = 0, val copyCompletedAtNanos: Long = 0,
     val processingStartedAtNanos: Long = 0, val blurStartedAtNanos: Long = 0,
-    val blurFinishedAtNanos: Long = 0, val processingFinishedAtNanos: Long = 0
+    val blurFinishedAtNanos: Long = 0, val processingFinishedAtNanos: Long = 0,
+    val processingThreadId: Int = -1,
+    val processingStartedThreadCpuNanos: Long = -1, val blurStartedThreadCpuNanos: Long = -1,
+    val blurFinishedThreadCpuNanos: Long = -1, val processingFinishedThreadCpuNanos: Long = -1
 )
 /** Keep changing pixels in the draw phase; do not recompose the browser/session
  * host, address editor and player for every copied compositor frame.
@@ -75,7 +80,10 @@ internal data class GlassPresentation(
     val drawnAtNanos: Long, val pixels: Int, val signature: Long,
     val copyRequestedAtNanos: Long, val copyCompletedAtNanos: Long,
     val processingStartedAtNanos: Long, val blurStartedAtNanos: Long,
-    val blurFinishedAtNanos: Long, val processingFinishedAtNanos: Long
+    val blurFinishedAtNanos: Long, val processingFinishedAtNanos: Long,
+    val processingThreadId: Int,
+    val processingStartedThreadCpuNanos: Long, val blurStartedThreadCpuNanos: Long,
+    val blurFinishedThreadCpuNanos: Long, val processingFinishedThreadCpuNanos: Long
 )
 
 internal object GlassDiagnostics {
@@ -109,7 +117,9 @@ internal object GlassDiagnostics {
         presentations.addLast(GlassPresentation(frame.sequence, frame.sampledAtNanos, frame.readyAtNanos,
             drawnAt, frame.image.width * frame.image.height, frame.signature,
             frame.copyRequestedAtNanos, frame.copyCompletedAtNanos, frame.processingStartedAtNanos,
-            frame.blurStartedAtNanos, frame.blurFinishedAtNanos, frame.processingFinishedAtNanos))
+            frame.blurStartedAtNanos, frame.blurFinishedAtNanos, frame.processingFinishedAtNanos,
+            frame.processingThreadId, frame.processingStartedThreadCpuNanos, frame.blurStartedThreadCpuNanos,
+            frame.blurFinishedThreadCpuNanos, frame.processingFinishedThreadCpuNanos))
         GlassSamplerTrace.presented++
         GlassSamplerTrace.lastPresentedSequence = frame.sequence
         GlassSamplerTrace.lastPresentedAtNanos = drawnAt
@@ -295,7 +305,10 @@ private suspend fun nextBrowserFrameNanos(): Long = suspendCancellableCoroutine 
                                             frames.address.value = GlassFrame(bitmap.asImageBitmap(), target, Color(copied.foreground), regionalInk,
                                                 GlassDiagnostics.frames, sampledAt, readyAt, copied.signature,
                                                 copied.requestedAtNanos, copied.completedAtNanos, copied.processingStartedAtNanos,
-                                                copied.blurStartedAtNanos, copied.blurFinishedAtNanos, copied.processingFinishedAtNanos)
+                                                copied.blurStartedAtNanos, copied.blurFinishedAtNanos, copied.processingFinishedAtNanos,
+                                                copied.processingThreadId, copied.processingStartedThreadCpuNanos,
+                                                copied.blurStartedThreadCpuNanos, copied.blurFinishedThreadCpuNanos,
+                                                copied.processingFinishedThreadCpuNanos)
                                             GlassSamplerTrace.published++
                                             GlassSamplerTrace.lastPublishedSequence = GlassDiagnostics.frames
                                             GlassSamplerTrace.lastPublishedAtNanos = readyAt
@@ -346,7 +359,10 @@ private data class GlassSurfaceCopy(
     val sourceRoughness: Double, val blurredRoughness: Double,
     val foreground: Int, val regionalInk: List<GlassSampleInk>, val signature: Long,
     val processingStartedAtNanos: Long, val blurStartedAtNanos: Long,
-    val blurFinishedAtNanos: Long, val processingFinishedAtNanos: Long
+    val blurFinishedAtNanos: Long, val processingFinishedAtNanos: Long,
+    val processingThreadId: Int,
+    val processingStartedThreadCpuNanos: Long, val blurStartedThreadCpuNanos: Long,
+    val blurFinishedThreadCpuNanos: Long, val processingFinishedThreadCpuNanos: Long
 )
 private data class GlassSampleInk(val bounds: GlassSampleRegion, val foreground: Int)
 private fun Rect.sampleRegion() = GlassSampleRegion(left, top, right, bottom)
@@ -356,13 +372,19 @@ private fun processGlassCopy(
     bitmap: Bitmap, width: Int, height: Int, target: GlassSampleRegion, regions: List<GlassSampleRegion>,
     requestedAt: Long, completedAt: Long
 ): GlassSurfaceCopy {
+    // This worker's CPU clock is separate from elapsedRealtime; -1 means unavailable.
+    // Their difference does not identify GC, JIT or scheduling as a cause.
+    val processingThreadId = if (BuildConfig.DEBUG) Process.myTid() else -1
     val processingStartedAt = SystemClock.elapsedRealtimeNanos()
+    val processingStartedThreadCpu = if (BuildConfig.DEBUG) Debug.threadCpuTimeNanos() else -1L
     val pixels = IntArray(width * height)
     bitmap.getPixels(pixels, 0, width, 0, 0, width, height)
     val before = GlassPixels.roughness(pixels, width, height)
     val blurStartedAt = SystemClock.elapsedRealtimeNanos()
+    val blurStartedThreadCpu = if (BuildConfig.DEBUG) Debug.threadCpuTimeNanos() else -1L
     GlassPixels.blur(pixels, width, height, 3)
     val blurFinishedAt = SystemClock.elapsedRealtimeNanos()
+    val blurFinishedThreadCpu = if (BuildConfig.DEBUG) Debug.threadCpuTimeNanos() else -1L
     val after = GlassPixels.roughness(pixels, width, height)
     val foreground = PageControlsInk.foreground(pixels, pixels.size, 1)
     var signature = 1L
@@ -377,8 +399,11 @@ private fun processGlassCopy(
     // Compose retain it until their old display list is done.
     bitmap.setPixels(pixels, 0, width, 0, 0, width, height)
     val processingFinishedAt = SystemClock.elapsedRealtimeNanos()
+    val processingFinishedThreadCpu = if (BuildConfig.DEBUG) Debug.threadCpuTimeNanos() else -1L
     return GlassSurfaceCopy(bitmap, requestedAt, completedAt, before, after, foreground, regionalInk, signature,
-        processingStartedAt, blurStartedAt, blurFinishedAt, processingFinishedAt)
+        processingStartedAt, blurStartedAt, blurFinishedAt, processingFinishedAt,
+        processingThreadId, processingStartedThreadCpu, blurStartedThreadCpu,
+        blurFinishedThreadCpu, processingFinishedThreadCpu)
 }
 
 private suspend fun copySurface(
