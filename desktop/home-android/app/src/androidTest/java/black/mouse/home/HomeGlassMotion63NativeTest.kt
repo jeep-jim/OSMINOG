@@ -504,6 +504,12 @@ class HomeGlassMotion63NativeTest {
                     assertTrue("The original page animation must continue", lastDom.getInt("frame") > firstDom.getInt("frame") + 20)
                 } catch (originalFailure: AssertionError) {
                     runCatching { referenceAfterFailure(theme, fixtureProfile, fixture.url, windowId, fixture, originalFailure) }
+                    runCatching {
+                        HomeGlassFailureProfiler.collect(evidence, theme, fixture.url, originalFailure,
+                            afterFinalCapture.getJSONObject("owner")) {
+                            pipelineMomentOnMain(SystemClock.elapsedRealtimeNanos(), fixtureProfile, fixture.url, windowId)
+                        }
+                    }
                     throw originalFailure
                 }
                 row.put("p90DrawIntervalMs", percentile(intervals, .90))
