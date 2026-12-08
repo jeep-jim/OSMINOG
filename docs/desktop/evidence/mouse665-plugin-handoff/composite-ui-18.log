@@ -1,0 +1,118 @@
+TAP version 13
+# Subtest: the puzzle and pins sit before the window layout controls
+ok 1 - the puzzle and pins sit before the window layout controls
+  ---
+  duration_ms: 1.885338
+  type: 'test'
+  ...
+# Subtest: build and IPC isolate the manager to the persistent page session and trusted shell
+ok 2 - build and IPC isolate the manager to the persistent page session and trusted shell
+  ---
+  duration_ms: 1.68754
+  type: 'test'
+  ...
+# Subtest: extensions entry waits for bootstrap privacy classification before showing normal loading UI
+ok 3 - extensions entry waits for bootstrap privacy classification before showing normal loading UI
+  ---
+  duration_ms: 15.957902
+  type: 'test'
+  ...
+# Subtest: extensions entry remains closed when bootstrap classifies the shell as private
+ok 4 - extensions entry remains closed when bootstrap classifies the shell as private
+  ---
+  duration_ms: 4.664372
+  type: 'test'
+  ...
+# Subtest: extensions entry remains visible and opens while the initial state is still loading on Mac and Windows
+ok 5 - extensions entry remains visible and opens while the initial state is still loading on Mac and Windows
+  ---
+  duration_ms: 6.358251
+  type: 'test'
+  ...
+# Subtest: extensions entry survives a failed initial state and retries when reopened on Mac and Windows
+ok 6 - extensions entry survives a failed initial state and retries when reopened on Mac and Windows
+  ---
+  duration_ms: 3.42777
+  type: 'test'
+  ...
+# Subtest: extensions entry stays private and refreshes after a private transition overlaps an unfinished state on Mac and Windows
+ok 7 - extensions entry stays private and refreshes after a private transition overlaps an unfinished state on Mac and Windows
+  ---
+  duration_ms: 3.337484
+  type: 'test'
+  ...
+# Subtest: Mac installed cards retain a named icon and a separate action row; pinned icons use the same safe resource
+ok 8 - Mac installed cards retain a named icon and a separate action row; pinned icons use the same safe resource
+  ---
+  duration_ms: 3.138235
+  type: 'test'
+  ...
+# Subtest: Mac icons fail to an explicit puzzle when a verified resource cannot decode, while remote image URLs never load
+ok 9 - Mac icons fail to an explicit puzzle when a verified resource cannot decode, while remote image URLs never load
+  ---
+  duration_ms: 2.308134
+  type: 'test'
+  ...
+# Subtest: Mac disabled and failed extensions keep identity but cannot open or expose settings
+ok 10 - Mac disabled and failed extensions keep identity but cannot open or expose settings
+  ---
+  duration_ms: 2.121223
+  type: 'test'
+  ...
+# Subtest: the browser install control appears only for a verified current store page and reports the real result
+ok 11 - the browser install control appears only for a verified current store page and reports the real result
+  ---
+  duration_ms: 3.764596
+  type: 'test'
+  ...
+# Subtest: store installation consumes one UI request while busy and rejects a stale selected tab
+ok 12 - store installation consumes one UI request while busy and rejects a stale selected tab
+  ---
+  duration_ms: 2.347484
+  type: 'test'
+  ...
+# Subtest: late store context cannot reopen a closed manager or reappear in private mode
+ok 13 - late store context cannot reopen a closed manager or reappear in private mode
+  ---
+  duration_ms: 3.189451
+  type: 'test'
+  ...
+# Subtest: restoration errors remain distinct from disabled extensions and explain reinstall in RU and EN
+ok 14 - restoration errors remain distinct from disabled extensions and explain reinstall in RU and EN
+  ---
+  duration_ms: 2.848779
+  type: 'test'
+  ...
+# Subtest: trusted managed extension guest reuses a pane tab and cannot persist, navigate or grant permissions
+ok 15 - trusted managed extension guest reuses a pane tab and cannot persist, navigate or grant permissions
+  ---
+  duration_ms: 8.407656
+  type: 'test'
+  ...
+# Subtest: a missing extension view getter alone never proves destruction of its retained WebContents
+ok 16 - a missing extension view getter alone never proves destruction of its retained WebContents
+  ---
+  duration_ms: 1.134928
+  type: 'test'
+  ...
+# Subtest: installed default proof binds the signed packaged bytes to the actual persistent-session identity
+ok 17 - installed default proof binds the signed packaged bytes to the actual persistent-session identity
+  ---
+  duration_ms: 1337.159527
+  type: 'test'
+  ...
+# Subtest: Google popup observation only reads the real extension runtime and packaged DOM
+ok 18 - Google popup observation only reads the real extension runtime and packaged DOM
+  ---
+  duration_ms: 1.283572
+  type: 'test'
+  ...
+1..18
+# tests 18
+# suites 0
+# pass 18
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 1531.86634

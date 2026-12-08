@@ -1,0 +1,14 @@
+.F
+======================================================================
+FAIL: test_signed_source_actual_session_card_pin_popup_and_cleanup_are_required (tools.test_mouse665_controls_evidence.PackagedGoogleEvidence.test_signed_source_actual_session_card_pin_popup_and_cleanup_are_required) (index=5)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/mouse65-default-google-native-proof/tools/test_mouse665_controls_evidence.py", line 93, in test_signed_source_actual_session_card_pin_popup_and_cleanup_are_required
+    with self.subTest(index=index), self.assertRaises(ValueError):
+                                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: ValueError not raised
+
+----------------------------------------------------------------------
+Ran 2 tests in 2.534s
+
+FAILED (failures=1)

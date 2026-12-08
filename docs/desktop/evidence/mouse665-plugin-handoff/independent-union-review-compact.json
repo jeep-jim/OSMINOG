@@ -1,0 +1,115 @@
+{
+  "schema": 1,
+  "reviewer": "/root/recover_release",
+  "verdict": "SCOPED_APPROVE_MINIMAL_PLUGIN_UNION",
+  "blockers": [],
+  "localHead": "8b507a0ffb70c54e33c1e1ce1b74199512ea6715",
+  "tree": "d14fed5b9d1ab502993d09bc319d2ddc223951bc",
+  "remoteCommitIndependentlyRead": "25d92979a04346eb9c79d24e4a7138a8d91110b6",
+  "remoteTreeIndependentlyRead": "d14fed5b9d1ab502993d09bc319d2ddc223951bc",
+  "remoteSoleParentIndependentlyRead": "6d2d1d902beb898e805628acb962bcc5fab27590",
+  "remoteMetadataURL": "https://api.github.com/repos/jeep-jim/OSMINOG/git/commits/25d92979a04346eb9c79d24e4a7138a8d91110b6",
+  "minimalBase": "2e5a8d8a99ff6e05014c09ff55362f486a43c289",
+  "changedPaths": 29,
+  "approvedProductPaths": 10,
+  "allOtherBaseLeavesPreserved": 3345,
+  "noRemovedPaths": true,
+  "noModeChanges": true,
+  "sourceCount": 464,
+  "packagedCount": 225,
+  "changedSourceCovered": 10,
+  "changedRuntimeCovered": 6,
+  "missingSource": [],
+  "missingRuntime": [],
+  "deltaVersusVendor": {
+    "paths": 26,
+    "allUtf8NoNul": true,
+    "bytes": 201203
+  },
+  "reviewExecution": {
+    "suitesRun": false,
+    "productFilesEdited": false,
+    "remoteRefsChanged": false,
+    "ciStarted": false,
+    "actualSourceAndPackagedFunctionsCalled": true
+  },
+  "scope": "Exact approved UI/backend/metadata plus original evidence and verified official package receipt only; other base leaves unchanged. Canonical Home, Keychain and Source18 diagnostic repairs are outside this minimal handoff.",
+  "limits": [
+    "This is composition and closure review, not a repeated audit of the common code.",
+    "Final installed Mac/Windows default-extension proof is separately owned and pending.",
+    "Diagnostic Source18 is not a final publication anchor; all final source/native and Mac-first gates remain."
+  ],
+  "approvedProductFiles": {
+    "desktop/mouse/extensions.js": {
+      "approvedSource": "36e07f90ca31e780edf2c772bcaf922f32efccd6",
+      "bytes": 13054,
+      "sha256": "7d9eaeba63fd209e7bed70d759023b27657913724b8c2ce85d9c3fe7eac054ec",
+      "gitBlob": "9e6050868af827bdda1ec87cc3d14cfc2cd3f0f9"
+    },
+    "desktop/mouse/index.html": {
+      "approvedSource": "36e07f90ca31e780edf2c772bcaf922f32efccd6",
+      "bytes": 28607,
+      "sha256": "58419177ae3fe2d30ab5b86dbe2e3e9eb925bc42ec4eef6fa605f0c083ed82cf",
+      "gitBlob": "738fdd768fd4ba8350d388e46930420439898867"
+    },
+    "desktop/mouse-extensions-ui.test.cjs": {
+      "approvedSource": "36e07f90ca31e780edf2c772bcaf922f32efccd6",
+      "bytes": 22057,
+      "sha256": "0a5783f61532fe26ce66bd447e4182c18391d9f3ff58466392842380b9dcd311",
+      "gitBlob": "ff09eb89373a06df7bfe5708143f7f888d7f17ea"
+    },
+    "desktop/mouse-extension-defaults.cjs": {
+      "approvedSource": "48e5926e78d557e44285da437392383b24914316",
+      "bytes": 1423,
+      "sha256": "04b14269843b0510be83871b04da6ab33dd4bc24affeeb3bb01f52ebddcef075",
+      "gitBlob": "3eef6ed8a4158b16a4525c4abfe3b384f0ee48d2"
+    },
+    "desktop/mouse/extension-defaults/google-translate.crx": {
+      "approvedSource": "48e5926e78d557e44285da437392383b24914316",
+      "bytes": 1156366,
+      "sha256": "f2717e06e01c458959f5935c45eb2bff9286ca66cff0fc51980803f3a3dbd1fd",
+      "gitBlob": "e0070db4ae6e107d66399f641b8c55774133f343"
+    },
+    "desktop/mouse-extensions.cjs": {
+      "approvedSource": "48e5926e78d557e44285da437392383b24914316",
+      "bytes": 15692,
+      "sha256": "68e157f1021a35363bceac1a6109499ee4f98725852557ab300235738aa8d95e",
+      "gitBlob": "6bfd41d3336dffd68a3cc9c868b1227f0e2b420b"
+    },
+    "desktop/mouse-extensions.test.cjs": {
+      "approvedSource": "48e5926e78d557e44285da437392383b24914316",
+      "bytes": 10625,
+      "sha256": "ca405b766958c4b16e6df9fcfd514e342f1242be825ed6f813f0fb1efe467e21",
+      "gitBlob": "e4448bcadc9cc12afc40f789ce21e40618da1af7"
+    },
+    "desktop/mouse-web-store-manager.cjs": {
+      "approvedSource": "48e5926e78d557e44285da437392383b24914316",
+      "bytes": 17418,
+      "sha256": "cfd841488d0a63656e8578387761ba9b59dc321fdabce3f3a4064f912f810efa",
+      "gitBlob": "a7fe2d30b53da16f7d6b5ae05bb2f0da2409ff4e"
+    },
+    "desktop/mouse-web-store-manager.test.cjs": {
+      "approvedSource": "48e5926e78d557e44285da437392383b24914316",
+      "bytes": 30545,
+      "sha256": "41ba68feaaaf2848dc81eeb168a6749e117839728ecf71b53a0a4ce092f12ef6",
+      "gitBlob": "56c9c01815c749568ea5ea7997872b4c578a1092"
+    },
+    "tools/mouse665-macos-native.py": {
+      "approvedSource": "37bc7324546347557e2701c8c1b469b8f134fbbd",
+      "bytes": 12875,
+      "sha256": "1ca51fca5e9136ae467c21fa9bc357cdb2e53379a79fed27d9afe2165e9a2ff3",
+      "gitBlob": "0eb032a7094e7995529adf7e65cd39b816e6011f"
+    }
+  },
+  "originalEvidence": {
+    "backendFiles": 13,
+    "uiFiles": 4,
+    "officialPackageReceiptFiles": 2,
+    "allByteExactApprovedReferences": true
+  },
+  "fullInspection": {
+    "path": "/tmp/mouse65-plugins-handoff-transport/independent-union-review.json",
+    "bytes": 10875,
+    "sha256": "32f453c7a20fff047e2c7fd44b5a1e5b680c6be5465a42d62dce609899ba5a2f"
+  }
+}

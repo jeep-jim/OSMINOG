@@ -1,0 +1,155 @@
+{
+  "schema": 1,
+  "remoteCommit": "25d92979a04346eb9c79d24e4a7138a8d91110b6",
+  "remoteParent": "6d2d1d902beb898e805628acb962bcc5fab27590",
+  "tree": "d14fed5b9d1ab502993d09bc319d2ddc223951bc",
+  "localEquivalent": "8b507a0ffb70c54e33c1e1ce1b74199512ea6715",
+  "branch": "fix/mouse65-plugins-handoff-20261208",
+  "expectedParentNonforceUpdate": true,
+  "refReadback": true,
+  "pushWorkflowRuns": 0,
+  "utf8Readbacks": [
+    {
+      "path": "desktop/mouse-extension-defaults.cjs",
+      "ok": true,
+      "blob": "3eef6ed8a4158b16a4525c4abfe3b384f0ee48d2"
+    },
+    {
+      "path": "desktop/mouse-extensions-ui.test.cjs",
+      "ok": true,
+      "blob": "ff09eb89373a06df7bfe5708143f7f888d7f17ea"
+    },
+    {
+      "path": "desktop/mouse-extensions.cjs",
+      "ok": true,
+      "blob": "6bfd41d3336dffd68a3cc9c868b1227f0e2b420b"
+    },
+    {
+      "path": "desktop/mouse-extensions.test.cjs",
+      "ok": true,
+      "blob": "e4448bcadc9cc12afc40f789ce21e40618da1af7"
+    },
+    {
+      "path": "desktop/mouse-web-store-manager.cjs",
+      "ok": true,
+      "blob": "a7fe2d30b53da16f7d6b5ae05bb2f0da2409ff4e"
+    },
+    {
+      "path": "desktop/mouse-web-store-manager.test.cjs",
+      "ok": true,
+      "blob": "56c9c01815c749568ea5ea7997872b4c578a1092"
+    },
+    {
+      "path": "desktop/mouse/extensions.js",
+      "ok": true,
+      "blob": "9e6050868af827bdda1ec87cc3d14cfc2cd3f0f9"
+    },
+    {
+      "path": "desktop/mouse/index.html",
+      "ok": true,
+      "blob": "738fdd768fd4ba8350d388e46930420439898867"
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-default-google-translate/before-commit-boundary.json",
+      "ok": true,
+      "blob": "237ac039a8f189a65a433a2b0ebc1abcb360b1e0"
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-default-google-translate/before-commit-boundary.log",
+      "ok": true,
+      "blob": "625c95a2cb6a5feab1dea9694b9d070d17046736"
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-default-google-translate/commit-boundary-followup.json",
+      "ok": true,
+      "blob": "129b145e6c14d03766c8dd621a301d627b87c9a7"
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-default-google-translate/final-manager-extensions-31.json",
+      "ok": true,
+      "blob": "db91a2d6802bdfd5359b4d43fdd56281909aeccf"
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-default-google-translate/final-manager-extensions-31.log",
+      "ok": true,
+      "blob": "d6ce398857b94c4acc4ac3200f94a193d646b492"
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-default-google-translate/final-source-inspection.json",
+      "ok": true,
+      "blob": "6e3d6f222deddf7edc5bf2d2a88791a939549642"
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-default-google-translate/manager-extensions-30.json",
+      "ok": true,
+      "blob": "c7f973e7849509384aed4bceaa40f4adf3d9da9f"
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-default-google-translate/manager-extensions-30.log",
+      "ok": true,
+      "blob": "5415d48bde38f37d54be6c2335d42d24684f1230"
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-default-google-translate/package-provenance.json",
+      "ok": true,
+      "blob": "61858bc2f5a2cba2ee5c8bb0b7b61a84ce931b4e"
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-default-google-translate/peer-final-cb68.json",
+      "ok": true,
+      "blob": "4f2f28b9caf87ed94d7761577db55e2d285a9ab4"
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-default-google-translate/peer-repro-after-save.cjs",
+      "ok": true,
+      "blob": "dfc90d020e51a1e6eaa263ab024be305a9be6b91"
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-default-google-translate/peer-repro-after-save.json",
+      "ok": true,
+      "blob": "02eecb3e5e38fb81c5272a5a9752ce7b360e7447"
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-default-google-translate/receipt.json",
+      "ok": true,
+      "blob": "0df983594c0d5c94e1a344b8053035f5171610de"
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-extensions-entry/before-visibility-fix.log",
+      "ok": true,
+      "blob": "eefa5989c019ec0c4683458a17a08be06ca6a1b0"
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-extensions-entry/final-extensions-ui.log",
+      "ok": true,
+      "blob": "1c2357bf3c94243244d4a5c661308c9e78ec6a49"
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-extensions-entry/peer.json",
+      "ok": true,
+      "blob": "857a2995216bd63b36a563377cd634ba1cdcc37f"
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-extensions-entry/receipt.json",
+      "ok": true,
+      "blob": "5d1d1daebde090c8b30fe653154f923010fc4a82"
+    },
+    {
+      "path": "tools/mouse665-macos-native.py",
+      "ok": true,
+      "blob": "0eb032a7094e7995529adf7e65cd39b816e6011f"
+    }
+  ],
+  "packagedCrx": {
+    "path": "desktop/mouse/extension-defaults/google-translate.crx",
+    "bytes": 1156366,
+    "sha256": "f2717e06e01c458959f5935c45eb2bff9286ca66cff0fc51980803f3a3dbd1fd",
+    "gitBlob": "e0070db4ae6e107d66399f641b8c55774133f343",
+    "fullBase64ReadbackMatched": true
+  },
+  "boundaries": [
+    "Inactive handoff; no native acceptance or publisher activation.",
+    "Canonical Source18 repairs are not part of this minimal integration.",
+    "New unknown-private bootstrap finding requires the separately owned canonical UI follow-up."
+  ]
+}

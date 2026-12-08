@@ -1,0 +1,9 @@
+# Source19 plugin entry: unclassified bootstrap
+
+The unchanged real browser creates `createMouseExtensionsUI` before awaiting `N.init()` and `N.settings('state')`, and only later sets `data-private`. The original HTML has no privacy attribute. A new read-only factory replay with this actual initial condition showed that aa96 displays the tray and allows the manager to open while a private backend refuses state; its parent leaves the tray hidden/closed. This is a synthetic-controller UI counterexample, not installed OS capture or a backend authorization bypass. The original replay and observations are retained unchanged.
+
+The follow-up starts from exact36e07f. It restores hidden initial markup and treats every state other than explicit `data-private=false` as unavailable. A mutation to known normal renders the existing control immediately and starts state loading; opening works while that request remains unresolved. A mutation to private keeps the tray closed and performs no extension action. Existing state retries, private/fullscreen constraints, footer placement, artwork and backend are unchanged.
+
+Only two new cases were added to the existing UI file, each covering darwin/win32. Their exact focused command failed2/2 before the runtime fix and passed2/2 after it. The original14 cases and original PASS log were not rerun or rewritten. A byte comparison verifies that all their bodies remain unchanged; the shared fixture gained only an option to omit the initial privacy attribute. No new gate family is introduced. Current source fingerprints already cover all three modified paths and both runtime files.
+
+Normal/private initialized values retain the existing behavior; only unknown/invalid classification now fails closed. Native/Chromium acceptance of the combined release remains pending. No source activation, publisher operation, foreign checkout change or broad suite run occurred in this handoff.

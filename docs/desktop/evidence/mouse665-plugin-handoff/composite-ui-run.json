@@ -1,0 +1,15 @@
+{
+  "head": "17904532a414f7039e23618e334f5946dbc0e6aa",
+  "command": [
+    "node",
+    "--test",
+    "--test-reporter=tap",
+    "desktop/mouse-extensions-ui.test.cjs"
+  ],
+  "exit": 0,
+  "seconds": 1.6482062439972651,
+  "log": "composite-ui-18.log",
+  "bytes": 4705,
+  "sha256": "7214a2ff79421a8f781e45224128efa3fe72602474c55fbdf0b70818bad9efa2",
+  "scope": "Merged prior persistent-entry, canonical privacy bootstrap and existing installed-proof UI cases only; no native acceptance."
+}

@@ -1,0 +1,103 @@
+{
+  "schema": 1,
+  "head": "8b507a0ffb70c54e33c1e1ce1b74199512ea6715",
+  "tree": "d14fed5b9d1ab502993d09bc319d2ddc223951bc",
+  "base": "2e5a8d8a99ff6e05014c09ff55362f486a43c289",
+  "changedExistingPaths": [
+    "desktop/mouse-extensions-ui.test.cjs",
+    "desktop/mouse-extensions.cjs",
+    "desktop/mouse-extensions.test.cjs",
+    "desktop/mouse-web-store-manager.cjs",
+    "desktop/mouse-web-store-manager.test.cjs",
+    "desktop/mouse/extensions.js",
+    "desktop/mouse/index.html",
+    "tools/mouse665-macos-native.py"
+  ],
+  "addedPaths": [
+    "desktop/mouse-extension-defaults.cjs",
+    "desktop/mouse/extension-defaults/google-translate.crx",
+    "docs/desktop/evidence/mouse665-default-google-translate/before-commit-boundary.json",
+    "docs/desktop/evidence/mouse665-default-google-translate/before-commit-boundary.log",
+    "docs/desktop/evidence/mouse665-default-google-translate/commit-boundary-followup.json",
+    "docs/desktop/evidence/mouse665-default-google-translate/final-manager-extensions-31.json",
+    "docs/desktop/evidence/mouse665-default-google-translate/final-manager-extensions-31.log",
+    "docs/desktop/evidence/mouse665-default-google-translate/final-source-inspection.json",
+    "docs/desktop/evidence/mouse665-default-google-translate/manager-extensions-30.json",
+    "docs/desktop/evidence/mouse665-default-google-translate/manager-extensions-30.log",
+    "docs/desktop/evidence/mouse665-default-google-translate/package-provenance.json",
+    "docs/desktop/evidence/mouse665-default-google-translate/peer-final-cb68.json",
+    "docs/desktop/evidence/mouse665-default-google-translate/peer-repro-after-save.cjs",
+    "docs/desktop/evidence/mouse665-default-google-translate/peer-repro-after-save.json",
+    "docs/desktop/evidence/mouse665-default-google-translate/receipt.json",
+    "docs/desktop/evidence/mouse665-extensions-entry/before-visibility-fix.log",
+    "docs/desktop/evidence/mouse665-extensions-entry/final-extensions-ui.log",
+    "docs/desktop/evidence/mouse665-extensions-entry/peer.json",
+    "docs/desktop/evidence/mouse665-extensions-entry/receipt.json",
+    "docs/desktop/evidence/mouse665-google-translate-package/README.md",
+    "docs/desktop/evidence/mouse665-google-translate-package/official-download.json"
+  ],
+  "deletedPaths": [],
+  "unchangedBaseLeaves": 3345,
+  "productAuthorEquality": [
+    {
+      "path": "desktop/mouse/extensions.js",
+      "owner": "36e07f90ca31e780edf2c772bcaf922f32efccd6",
+      "exact": true
+    },
+    {
+      "path": "desktop/mouse/index.html",
+      "owner": "36e07f90ca31e780edf2c772bcaf922f32efccd6",
+      "exact": true
+    },
+    {
+      "path": "desktop/mouse-extensions-ui.test.cjs",
+      "owner": "36e07f90ca31e780edf2c772bcaf922f32efccd6",
+      "exact": true
+    },
+    {
+      "path": "desktop/mouse-extension-defaults.cjs",
+      "owner": "48e5926e78d557e44285da437392383b24914316",
+      "exact": true
+    },
+    {
+      "path": "desktop/mouse/extension-defaults/google-translate.crx",
+      "owner": "48e5926e78d557e44285da437392383b24914316",
+      "exact": true
+    },
+    {
+      "path": "desktop/mouse-web-store-manager.cjs",
+      "owner": "48e5926e78d557e44285da437392383b24914316",
+      "exact": true
+    },
+    {
+      "path": "desktop/mouse-extensions.cjs",
+      "owner": "48e5926e78d557e44285da437392383b24914316",
+      "exact": true
+    },
+    {
+      "path": "desktop/mouse-web-store-manager.test.cjs",
+      "owner": "48e5926e78d557e44285da437392383b24914316",
+      "exact": true
+    },
+    {
+      "path": "desktop/mouse-extensions.test.cjs",
+      "owner": "48e5926e78d557e44285da437392383b24914316",
+      "exact": true
+    },
+    {
+      "path": "tools/mouse665-macos-native.py",
+      "owner": "37bc7324546347557e2701c8c1b469b8f134fbbd",
+      "exact": true
+    }
+  ],
+  "sourceCount": 464,
+  "packagedCount": 225,
+  "missingProductSource": [],
+  "missingRuntimePackage": [],
+  "nativeAcceptance": "PENDING",
+  "remoteFullReadback": {
+    "commit": "25d92979a04346eb9c79d24e4a7138a8d91110b6",
+    "changedTextFiles": 26,
+    "matched": 26
+  }
+}

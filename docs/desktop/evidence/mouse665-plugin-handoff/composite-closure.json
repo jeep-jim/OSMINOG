@@ -1,0 +1,33 @@
+{
+  "head": "17904532a414f7039e23618e334f5946dbc0e6aa",
+  "source": 465,
+  "packaged": 225,
+  "metadataResolution": "Kept both37bc four-path block and75b existing638 reader append; packaged filter unchanged.",
+  "exactFiles": [
+    {
+      "path": "desktop/mouse/extensions.js",
+      "reference": "9d8fe7895ed98c2ee0d470c58e00d92c42f6f12e",
+      "exact": true
+    },
+    {
+      "path": "desktop/mouse/index.html",
+      "reference": "9d8fe7895ed98c2ee0d470c58e00d92c42f6f12e",
+      "exact": true
+    },
+    {
+      "path": "desktop/mouse-665-extensions-smoke.cjs",
+      "reference": "75b2753a8c412b31ad28bb965a8fc85394339fae",
+      "exact": true
+    },
+    {
+      "path": "tools/mouse665-controls-evidence.py",
+      "reference": "75b2753a8c412b31ad28bb965a8fc85394339fae",
+      "exact": true
+    },
+    {
+      "path": "tools/test_mouse665_controls_evidence.py",
+      "reference": "75b2753a8c412b31ad28bb965a8fc85394339fae",
+      "exact": true
+    }
+  ]
+}

@@ -1,0 +1,55 @@
+{
+  "macos": {
+    "head": "75b2753a8c412b31ad28bb965a8fc85394339fae",
+    "tree": "b5478856a6ad33952c56f822294527f72f2e120c",
+    "sourceCount": 461,
+    "packagedCount": 222,
+    "changed": [
+      "desktop/mouse-665-extensions-smoke.cjs",
+      "desktop/mouse-extensions-ui.test.cjs",
+      "tools/mouse665-controls-evidence.py",
+      "tools/mouse665-macos-native.py",
+      "tools/test_mouse665_controls_evidence.py"
+    ],
+    "runtime": [
+      "desktop/mouse-665-extensions-smoke.cjs"
+    ],
+    "missingSource": [],
+    "missingPackaged": [],
+    "independentCrxReaderSourceCovered": true,
+    "oldUiTestPrefixExact": true,
+    "oldExtensionAssertionsExact": true,
+    "originalCaptureCalls": 2,
+    "originalCaptureFrames": 3,
+    "oldReaderFunctionsUnchanged": 35,
+    "trackedWorktreeClean": true
+  },
+  "windows": {
+    "head": "75cc73ede4a437be703508eba6675276510b350a",
+    "tree": "aeefd9a60db96f1db1ec5d9866415e7041f4df98",
+    "sourceCount": 2202,
+    "packagedCount": 622,
+    "changed": [
+      "desktop/mouse-665-windows-extensions-smoke.cjs",
+      "desktop/mouse-665-windows-retained-637-features-smoke.cjs",
+      "desktop/mouse-extensions-ui.test.cjs",
+      "tools/mouse665-windows-controls-evidence.py",
+      "tools/mouse665-windows-retained-637-appearance-evidence.py",
+      "tools/test_mouse665_windows_native_contracts.py",
+      "tools/test_mouse665_windows_retained_temperatures.py"
+    ],
+    "runtime": [
+      "desktop/mouse-665-windows-extensions-smoke.cjs",
+      "desktop/mouse-665-windows-retained-637-features-smoke.cjs"
+    ],
+    "missingSource": [],
+    "missingPackaged": [],
+    "independentCrxReaderSourceCovered": true,
+    "oldUiTestPrefixExact": true,
+    "oldExtensionAssertionsExact": true,
+    "originalCaptureCalls": 2,
+    "originalCaptureFrames": 3,
+    "oldReaderFunctionsUnchanged": 20,
+    "trackedWorktreeClean": true
+  }
+}

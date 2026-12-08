@@ -121,6 +121,8 @@ base.OWNED_FILES = list(dict.fromkeys(base.OWNED_FILES + [
     'desktop/mouse-extensions.cjs', 'desktop/mouse-extensions.test.cjs',
 ]))
 
+base.OWNED_FILES = list(dict.fromkeys(base.OWNED_FILES + ['tools/mouse-638-crx-proof.cjs']))
+
 def packaged_source_files():
     # Native source is fingerprinted with the full source, while its compiled
     # addon is separately hashed. These build inputs are not runtime ASAR files.

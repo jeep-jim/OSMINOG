@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """Refusal tests for independent Mac65 controls evidence validation."""
+import base64
 import copy
 import importlib.util
 from pathlib import Path
@@ -8,6 +9,98 @@ import unittest
 spec = importlib.util.spec_from_file_location('mouse665_controls_evidence', Path(__file__).with_name('mouse665-controls-evidence.py'))
 reader = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(reader)
+
+
+def google_default_case(module=reader, platform='darwin'):
+    """Synthetic reader inputs using the real signed icon; never native proof."""
+    source = module.packaged_google_source();ident, signed = source['id'], source['signed']
+    icon = source['files']['icons/32.png'];icon_src = 'data:image/png;base64,'+base64.b64encode(icon).decode()
+    entry = {'id': ident, 'name': source['name'], 'version': source['version'], 'source': 'chrome-web-store',
+             'enabled': True, 'pinned': True, 'actionPopup': True, 'browserAction': True, 'icon': icon_src}
+    saved = {'id': ident, 'version': source['version'], 'enabled': True, 'pinned': True,
+             'package': '01234567-89ab-cdef-0123-456789abcdef', 'crxSha256': signed['sha256']}
+    evidence = {key: signed[key] for key in ('format', 'bytes', 'sha256', 'developerVerified', 'publisherVerified')}
+    evidence.update(extensionId=ident, proofs=[{**proof, 'verified': True} for proof in signed['proofs']])
+    profile = '/tmp/owned-profile' if platform == 'darwin' else 'C:\\owned\\profile'
+    path_type = module.PurePosixPath if platform == 'darwin' else module.PureWindowsPath
+    root = path_type(profile) / 'mouse-local-extensions/web-store/packages' / saved['package'] / 'extension'
+    value = {'scope': 'packaged-default-google-translate', 'fixtureOnly': False, 'translationVerified': False, 'liveStoreDownloadVerified': False,
+             'id': ident, 'version': source['version'], 'entry': entry, 'collectionBefore': [entry], 'collectionAfter': [copy.deepcopy(entry)],
+             'profile': profile, 'marker': {'schema': 1, 'googleTranslate': ident}, 'registry': [saved], 'registryAfter': [copy.deepcopy(saved)],
+             'packaged': {**evidence, 'path': 'mouse/extension-defaults/google-translate.crx'},
+             'signed': {**evidence, 'version': source['version'], 'installedFilesVerified': source['count']},
+             'installedPackage': {key: signed[key] for key in ('bytes', 'sha256')},
+             'resources': [{'name': name, 'bytes': len(raw), 'sha256': module.hashlib.sha256(raw).hexdigest()} for name, raw in source['files'].items()],
+             'session': {'id': ident, 'chromiumId': ident, 'version': source['version'], 'manifestVersion': source['version'], 'popup': 'popup.html', 'path': str(root)}, 'cards': []}
+    images = {};extension = {'captures': [], 'inputs': [], 'workspaceBefore': {'pages': [{'webContentsId': 3}]}}
+    parent = {'pid': 1234, 'nativeInputs': []}
+    def box(x, y, w, h):
+        return {'x': x, 'y': y, 'width': w, 'height': h}
+    def image_record(area):
+        return {'src': icon_src, 'complete': True, 'width': 32, 'height': 32, 'rect': area}
+    canonical = module.pixels.decode_png(icon)
+    def shot(name, area, dark=False):
+        width, height = 800, 600;back = (24, 32, 44) if dark else (240, 244, 250)
+        pixels = bytearray(bytes((*back, 255))*(width*height))
+        for y in range(area['height']):
+            for x in range(area['width']):
+                color = module.sample(canonical, int((x+.5)*32/area['width']), int((y+.5)*32/area['height']))
+                rgba = [round(color[c]*color[3]/255+back[c]*(1-color[3]/255)) for c in range(3)]+[255]
+                offset = ((area['y']+y)*width+area['x']+x)*4;pixels[offset:offset+4] = bytes(rgba)
+        images[name] = {'width': width, 'height': height, 'data': bytes(pixels)}
+        return {'name': name, 'bounds': box(0, 0, width, height), 'contentBounds': box(0, 0, width, height), 'shellZoom': 1}
+    for theme in ('dark', 'light'):
+        area = box(128, 260, 28, 28)
+        controls = [{'action': action, 'disabled': False, 'rect': box(128+i*80, 320, 76, 30)}
+                    for i, action in enumerate(('activate', 'set-enabled', 'set-pinned', 'remove', 'open-store'))]
+        value['cards'].append({'theme': theme, 'open': True, 'dialog': box(100, 40, 550, 450), 'list': box(114, 160, 520, 280),
+                              'row': {'id': ident, 'state': 'enabled', 'rect': box(114, 246, 520, 120),
+                                      'name': {'text': source['name'], 'rect': box(170, 260, 390, 20)},
+                                      'heading': box(128, 260, 492, 40), 'actions': box(128, 320, 492, 30),
+                                      'controls': controls, 'image': image_record(area)}})
+        extension['captures'].append(shot('extensions-'+theme+'.png', area, theme == 'dark'))
+    area = box(740, 560, 16, 16);value['pin'] = {'pin': {'id': ident, 'title': source['name'], 'image': image_record(area)}}
+    extension['pinCapture'] = shot('extensions-pinned.png', area)
+    def click(selector):
+        row = {'source': 'CGEvent' if platform == 'darwin' else 'User32', 'pid': 1234, 'posted': True, 'webContentsId': 2,
+               'selector': selector, 'point': {'x': 740, 'y': 560}, 'events': [{'type': 'click', 'trusted': True, 'matches': True}]}
+        parent['nativeInputs'].append(row);extension['inputs'].append(row);return row
+    nodes = [{'id': 'text-input', 'tag': 'INPUT', 'type': 'text'}, {'id': 'help', 'tag': 'A', 'href': 'https://support.google.com/chrome/answer/173424?hl=en'},
+             {'id': 'options-link', 'tag': 'A'}, {'id': 'translate-link', 'tag': 'A', 'href': 'https://translate.google.com/?source=gtx'}]
+    value['popup'] = {'pid': 1234, 'windowId': 2, 'parentWindowId': 1, 'ownerWebContentsId': 2, 'webContentsId': 10,
+                      'sessionMatches': True, 'visible': True, 'bounds': box(400, 300, 280, 180),
+                      'dom': {'id': ident, 'url': 'chrome-extension://'+ident+'/popup.html', 'version': source['version'],
+                              'timeOrigin': 1000000, 'readyState': 'complete', 'bodyClass': 'gtx-content', 'bodyText': '2024 Google', 'nodes': nodes},
+                      'openInput': click('.mouse-extension-pin[data-id="'+ident+'"]'), 'closeInput': click('#mouse-extensions-button'),
+                      'cleanup': {'windowId': 2, 'webContentsId': 10, 'windowDestroyed': True, 'webContentsDestroyed': True, 'registered': False}}
+    return value, extension, parent, images
+
+
+class PackagedGoogleEvidence(unittest.TestCase):
+    def test_signed_source_actual_session_card_pin_popup_and_cleanup_are_required(self):
+        value, extension, parent, images = google_default_case()
+        result = reader.verify_default_google(value, extension, parent, lambda proof: images[proof['name']])
+        self.assertTrue(result['genuinePopupDOM']);self.assertFalse(result['translationVerified'])
+        changes = [lambda v: v['packaged'].update(sha256='0'*64), lambda v: v['signed'].update(installedFilesVerified=1),
+                   lambda v: v['resources'][1].update(sha256='0'*64), lambda v: v['session'].update(path='/foreign/extension'),
+                   lambda v: v['collectionAfter'][0].update(pinned=False), lambda v: v['registryAfter'][0].update(enabled=1),
+                   lambda v: v['cards'][0]['list'].update(height=40), lambda v: v['pin']['pin'].update(id='fixture'),
+                   lambda v: v['popup']['dom'].update(id='b'*32), lambda v: v['popup']['dom']['nodes'][1].update(href='https://foreign.example/'), lambda v: v['popup'].update(webContentsId=3),
+                   lambda v: v['popup']['openInput'].update(source='DOM'), lambda v: v['popup']['cleanup'].update(windowDestroyed=False),
+                   lambda v: v.update(translationVerified=True)]
+        for index, change in enumerate(changes):
+            candidate = copy.deepcopy(value);change(candidate)
+            with self.subTest(index=index), self.assertRaises(ValueError):
+                reader.verify_default_google(candidate, extension, parent, lambda proof: images[proof['name']])
+
+    def test_actual_default_icon_pixels_cannot_be_replaced_by_blank_or_inverted_capture(self):
+        value, extension, parent, images = google_default_case()
+        for key in images:
+            for inverted in (False, True):
+                frames = copy.deepcopy(images);raw = frames[key]['data']
+                frames[key]['data'] = bytes((255-channel if i%4 != 3 else channel) for i, channel in enumerate(raw)) if inverted else bytes([240, 244, 250, 255])*(800*600)
+                with self.subTest(capture=key, inverted=inverted), self.assertRaises(ValueError):
+                    reader.verify_default_google(value, extension, parent, lambda proof: frames[proof['name']])
 
 
 def sample_case():
