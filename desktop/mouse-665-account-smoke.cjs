@@ -19,6 +19,40 @@ function sameLive(before,after){
  assert.deepEqual(after.pages,before.pages,'The same four native WebContents retain their time origin, draft, local state and navigation');
  assert.deepEqual(after.rooms,before.rooms,'Authentication does not replace live rooms or their layout');assert.deepEqual(after.cookies,before.cookies);
 }
+function syncCache(data){
+ const value=data[require('./mouse-config-sync.cjs').CACHE];assert.equal(value?.schema,1);
+ return structuredClone({schema:value.schema,accountId:value.accountId,revision:value.revision,local:value.local,cloud:value.cloud});
+}
+async function stageRestartConflict({accountSync,accountService,store,snapshot,accountId}){
+ // Exercise the production polling/cache path and the actual owned HTTP
+ // service. Never manufacture a cache or apply a remote layout to live tabs.
+ const {exportWorkspace}=require('./mouse-config-sync.cjs'),{validateSyncState}=require('./mouse-sync-schema.cjs'),L=require('./mouse/layout.js');
+ assert.ok(accountSync&&typeof accountSync.tick==='function');
+ const startedAt=Date.now();if(accountSync.work)await accountSync.work;
+ const first=await accountSync.tick();assert.equal(first.phase,'synced');assert.equal(first.pendingRemote,false);
+ const before=await snapshot(),data=await store.get(null),stagedLocal=exportWorkspace(data),cacheBefore=syncCache(data);
+ const baselineRequest={method:'GET',route:'/sync',startedAt:Date.now()};
+ const baseline=await accountService.request('GET','/sync');baselineRequest.completedAt=Date.now();
+ assert.equal(cacheBefore.accountId,accountId);assert.equal(baseline.revision,cacheBefore.revision);
+ assert.deepEqual(cacheBefore.local,stagedLocal);assert.deepEqual(cacheBefore.cloud,stagedLocal);assert.deepEqual(baseline.state,stagedLocal);
+ const targetDesktopId=before.rooms.active,tabId=before.pages[0].tabId;
+ assert.equal(stagedLocal.desktops.members[tabId],targetDesktopId);
+ const stagedRemote=structuredClone(stagedLocal),target=stagedRemote.desktops.items.find(room=>room.id===targetDesktopId),original=stagedLocal.desktops.items.find(room=>room.id===targetDesktopId);
+ assert.ok(target&&original);target.name=original.name==='Mouse65 staged remote room'?'Mouse65 other remote room':'Mouse65 staged remote room';
+ target.layout.tree=L.preset(L.leaves(original.layout.tree).length===1?2:1);const panes=L.leaves(target.layout.tree);
+ target.layout.slots=Object.fromEntries(panes.map((pane,index)=>[pane,index===0?tabId:'']));target.layout.active=panes[0];
+ if(Object.keys(original.layout.pinnedPanes||{}).length)delete target.layout.pinnedPanes;else target.layout.pinnedPanes={[panes[0]]:tabId};
+ const remote=validateSyncState(stagedRemote);assert.notDeepEqual(remote.desktops,stagedLocal.desktops);
+ const put={method:'PUT',route:'/sync',startedAt:Date.now(),baseRevision:baseline.revision};
+ const written=await accountService.request('PUT','/sync',{revision:baseline.revision,state:remote});put.completedAt=Date.now();put.revision=written.revision;
+ assert.equal(written.revision,baseline.revision+1);assert.deepEqual(written.state,remote);
+ if(accountSync.work)await accountSync.work;
+ const poll={startedAt:Date.now()},syncState=await accountSync.tick();poll.completedAt=Date.now();
+ assert.equal(syncState.phase,'pending');assert.equal(syncState.pendingRemote,true);assert.equal(syncState.error,'');
+ const cache=syncCache(await store.get(null));assert.equal(cache.accountId,accountId);assert.equal(cache.revision,written.revision);assert.deepEqual(cache.local,stagedLocal);assert.deepEqual(cache.cloud,remote);
+ const after=await snapshot();sameLive(before,after);
+ return{schema:1,accountId,targetDesktopId,startedAt,baselineRequest,put,poll,completedAt:Date.now(),stagedLocal,stagedRemote:remote,stagedRevision:written.revision,cache,syncState,before,after};
+}
 function syncJSON(filename,value){
  const temporary=filename+'.'+randomBytes(8).toString('hex')+'.tmp',fd=fs.openSync(temporary,'wx',0o600);
  try{fs.writeFileSync(fd,JSON.stringify(value));fs.fsyncSync(fd);}finally{fs.closeSync(fd);}
@@ -30,7 +64,7 @@ function trackedFiles(directory,sessionStoragePath){
 }
 
 module.exports=async function accountSmoke(ctx){
- const {app,win,browser,store,desktopService,accountService,profileContext,accountFixture,globalCapture}=ctx,config=ctx.config,mode=ctx.mode||config?.mode,phase=ctx.phase||'start';
+ const {app,win,browser,store,desktopService,accountService,accountSync,profileContext,accountFixture,globalCapture}=ctx,config=ctx.config,mode=ctx.mode||config?.mode,phase=ctx.phase||'start';
  assert.equal(process.env.CI,'true');assert.equal(process.platform,'darwin');assert.equal(process.arch,'arm64');assert.equal(app.isPackaged,true);assert.equal(app.getVersion(),'6.0.65');
  assert.equal(config?.schema,1);assert.equal(config.fixtureOnly,true);assert.ok(path.isAbsolute(config.output));assert.equal(path.resolve(config.profile),path.resolve(profileContext.base));assert.equal(path.resolve(process.env.MOUSE_TEST_PROFILE),path.resolve(profileContext.base));
  assert.ok(['write','read'].includes(mode));assert.ok(['start','finish','guest-read'].includes(phase));
@@ -70,7 +104,9 @@ module.exports=async function accountSmoke(ctx){
   if(mode==='write'){
    const written=await readPrivateJSON(path.join(output,NAMES.write));assert.equal(written?.completed,true);assert.equal(written.process.pid,process.pid);
    const ids=written.before.pages.map(page=>page.tabId);await browser.save();await desktopService.flush();await browser.session.cookies.flushStore();browser.session.flushStorageData();
+   written.stagedWorkspace=await stageRestartConflict({accountSync,accountService,store,snapshot:()=>snapshot(ids),accountId:written.accountId});
    written.sealed=await snapshot(ids);assert.deepEqual(written.sealed.pages,written.before.pages,'Other owner checks preserve all four live account documents');assert.deepEqual(written.sealed.cookies,written.before.cookies);assert.equal(written.sealed.directory,written.before.directory);assert.equal(written.sealed.sessionStoragePath,written.before.sessionStoragePath);
+   sameLive(written.stagedWorkspace.after,written.sealed);
    written.sealedAt=Date.now();written.completedAt=written.sealedAt;await writePrivateJSON(path.join(output,NAMES.write),written);return{receipt:written};
   }
   assert.equal(mode,'read');const written=await readPrivateJSON(path.join(output,NAMES.write));assert.equal(profileContext.active,written.accountId);assert.equal(accountService.state().accountId,written.accountId);
@@ -118,6 +154,7 @@ module.exports=async function accountSmoke(ctx){
  const written=await readPrivateJSON(path.join(output,NAMES.write));assert.equal(written?.completed,true);assert.notEqual(written.process.pid,process.pid);assert.deepEqual(written.source,config.source);
  const ids=written.before.pages.map(page=>page.tabId);await until(()=>ids.every(id=>browser.tabs.has(id)),'restored account tab ids');for(const id of ids)await until(async()=>await browser.get(id).view.webContents.executeJavaScript('globalThis.mouse665ChatFixture===true').catch(()=>false),'restored fixture page');
  assert.ok(written.sealed&&written.sealedAt>=written.startedAt);receipt.cold=await snapshot(ids);receipt.account=accountState(accountService);receipt.accountId=receipt.account.accountId;assert.equal(receipt.accountId,written.accountId);assert.equal(receipt.account.phase,'authenticated');assert.equal(profileContext.active,written.accountId);assert.equal(receipt.cold.directory,written.directory);assert.equal(app.getPath('userData'),written.directory);assert.deepEqual(receipt.cold.rooms,written.sealed.rooms);assert.deepEqual(receipt.cold.cookies,written.sealed.cookies);
+ receipt.coldWorkspace=syncCache(await store.get(null));assert.deepEqual(receipt.coldWorkspace,written.stagedWorkspace.cache,'The cold process retains the staged remote conflict and its previous local baseline');
  for(let i=0;i<ids.length;i++){assert.equal(receipt.cold.pages[i].tabId,written.before.pages[i].tabId);assert.equal(receipt.cold.pages[i].url,written.before.pages[i].url);assert.equal(receipt.cold.pages[i].local,written.before.pages[i].local);}
  receipt.noStartupGate=require('electron').BrowserWindow.getAllWindows().every(window=>!window.webContents.getURL().endsWith('/mouse/welcome.html'));assert.equal(receipt.noStartupGate,true);
  receipt.startupAccess=await accountService.startupAccess(written.accountId);assert.equal(receipt.startupAccess.allowed,true);receipt.coldRecordedAt=Date.now();
@@ -128,3 +165,5 @@ module.exports=async function accountSmoke(ctx){
 module.exports.NAMES=NAMES;
 module.exports.pageSnapshot=pageSnapshot;
 module.exports.sameLive=sameLive;
+module.exports.stageRestartConflict=stageRestartConflict;
+module.exports.syncCache=syncCache;

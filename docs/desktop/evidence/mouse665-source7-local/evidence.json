@@ -1,0 +1,63 @@
+{
+  "schema": 1,
+  "kind": "mouse65-source7-local-regressions",
+  "productCommit": "07b73ccc384ad434b9d6900e71f31c6a5ea4fe48",
+  "overlayCommit": "6de90d5c5363219bbc47a3ae526e0defa1a04847",
+  "previousSource": "8155100b59d1d48a002143a54ad10d1f9b5d4de8",
+  "targetedTests": {
+    "total": 113,
+    "passed": 113,
+    "failed": 0
+  },
+  "previousStartupNegativeControl": {
+    "total": 4,
+    "passed": 0,
+    "failed": 4,
+    "algorithm": "Source5 mouse-main.cjs importWorkspace(data, mergeWorkspace(cached.local, exportWorkspace(data), cached.cloud)); baseline=cached.cloud",
+    "fixtureOnly": true,
+    "commandFromRepositoryRoot": "node --require ./docs/desktop/evidence/mouse665-source7-local/source5-startup-negative.cjs --test --test-name-pattern='cold startup|pristine startup|retained startup' desktop/mouse-config-sync.test.cjs"
+  },
+  "actualInstalledAccepted": false,
+  "files": {
+    "account-ui-checks.log": {
+      "size": 1643,
+      "sha256": "2c11ee57235830ebdd8ed010d1f8c9b2b374c8bb02acc272e73b627172ed56cb"
+    },
+    "native-entrypoint-checks.log": {
+      "size": 2625,
+      "sha256": "4628de54181577045537dd29ffccabab0aa15c075cefb87d758f85f8b11fa899"
+    },
+    "owner-reader-checks.log": {
+      "size": 3763,
+      "sha256": "aea833e1f2cce2713862e3036d18c4164b71ca859b65bad9ec0fddc494523ef6"
+    },
+    "source5-startup-negative.cjs": {
+      "size": 1180,
+      "sha256": "d56de8e3260491260f2d3fb90c269493d9060a4c7c1865d85522ac3aaf11326c"
+    },
+    "source5-startup-negative.log": {
+      "size": 18803,
+      "sha256": "11de3402941c82b90b3c4cc9bdd170a21f86480e317677a55a5ab05e29821cba"
+    },
+    "targeted-checks.log": {
+      "size": 12801,
+      "sha256": "8c48db367bec59c2b9152274bdd85bcf14c571662fad494c52356aa649c3916f"
+    }
+  },
+  "accountUiTests": {
+    "total": 14,
+    "passed": 14,
+    "failed": 0
+  },
+  "nativeConflictCommit": "27a6493381c0e61a2e3381eff7edbee80783b271",
+  "ownerReaderTests": {
+    "total": 18,
+    "passed": 18,
+    "failed": 0
+  },
+  "nativeEntrypointTests": {
+    "total": 12,
+    "passed": 12,
+    "failed": 0
+  }
+}

@@ -1,0 +1,54 @@
+'use strict';
+const test=require('node:test'),assert=require('node:assert/strict');
+const {randomUUID}=require('node:crypto');
+const {stageRestartConflict}=require('./mouse-665-account-smoke.cjs');
+const {exportWorkspace,importWorkspace,mergeWorkspace,restoreWorkspaceAtStartup,MouseConfigSync,CACHE}=require('./mouse-config-sync.cjs');
+const {validateSyncState}=require('./mouse-sync-schema.cjs'),L=require('./mouse/layout.js');
+const clone=value=>structuredClone(value);
+function fixture({pinned=false,single=false}={}){
+ const state=exportWorkspace({}),room=state.desktops.items.find(item=>item.id===state.desktops.active),ids=Array.from({length:4},()=>randomUUID());
+ state.tabs=ids.map((id,index)=>({id,url:'http://127.0.0.1:2345/fixture/chat?i='+index,lane:'main'}));state.desktops.members=Object.fromEntries(ids.map(id=>[id,room.id]));
+ room.layout.tree=L.preset(single?1:4);room.layout.slots=Object.fromEntries(L.leaves(room.layout.tree).map((pane,index)=>[pane,ids[index]]));room.layout.tabOrder=ids;room.layout.active='p1';
+ if(pinned)room.layout.pinnedPanes={p1:ids[0]};
+ const store={value:importWorkspace({},state),async get(){return clone(this.value);},async set(value){Object.assign(this.value,clone(value));},async mutate(callback){return callback(this.value);}};
+ const remote={revision:0,state:null},requests=[],accountId=100001;
+ const accountService={snapshot:()=>({accountId}),async request(method,route,body){
+  requests.push({method,route,body:clone(body)});
+  if(method==='GET'&&route==='/sync/revision')return{revision:remote.revision};
+  assert.equal(route,'/sync');if(method==='GET')return clone(remote);
+  assert.equal(method,'PUT');assert.equal(body.revision,remote.revision);remote.revision++;remote.state=validateSyncState(body.state);return clone(remote);
+ }};
+ const accountSync=new MouseConfigSync({store,account:accountService});
+ const snapshot=async()=>({pid:process.pid,directory:'/owned/profile',sessionStoragePath:'/owned/profile/Partitions/mouse',
+  pages:ids.map((tabId,index)=>({tabId,webContentsId:index+2,timeOrigin:1000+index,draft:'unsent '+index})),rooms:exportWorkspace(await store.get()).desktops,cookies:[{name:'mouse665_session',valueHash:'a'.repeat(64)}]});
+ return{store,accountService,accountSync,snapshot,accountId,requests,remote};
+}
+test('installed65 conflict helper uses real sync polling and accepted revision before the cold boundary',async()=>{
+ const f=fixture(),proof=await stageRestartConflict(f),data=await f.store.get(),cache=data[CACHE];
+ assert.deepEqual(f.requests.map(({method,route})=>[method,route]),[['GET','/sync/revision'],['GET','/sync'],['PUT','/sync'],['GET','/sync'],['PUT','/sync'],['GET','/sync/revision'],['GET','/sync']]);
+ assert.equal(proof.put.baseRevision,1);assert.equal(proof.stagedRevision,2);assert.equal(proof.syncState.pendingRemote,true);
+ assert.deepEqual(proof.before,proof.after);assert.deepEqual(proof.cache.local,proof.stagedLocal);assert.deepEqual(proof.cache.cloud,proof.stagedRemote);
+ const restored=restoreWorkspaceAtStartup(data,cache.local,cache.cloud);
+ assert.deepEqual(restored.data.mouseDesktopsV1,data.mouseDesktopsV1);assert.deepEqual(restored.data.browserSessions,data.browserSessions);assert.deepEqual(restored.baseline,cache.local);
+ // This is the exact pre-fix startup formula. It applies the remote grid,
+ // name and pins even though all four account tabs remain in the session.
+ const old=importWorkspace(data,mergeWorkspace(cache.local,exportWorkspace(data),cache.cloud));
+ assert.deepEqual(exportWorkspace(old).tabs,proof.stagedLocal.tabs);
+ assert.throws(()=>assert.deepEqual(exportWorkspace(old).desktops,proof.stagedLocal.desktops),{code:'ERR_ASSERTION'});
+});
+test('both an existing pin and a single-pane baseline receive a different valid remote layout',async()=>{
+ const f=fixture({pinned:true,single:true}),proof=await stageRestartConflict(f),target=proof.targetDesktopId;
+ const old=proof.stagedLocal.desktops.items.find(room=>room.id===target),remote=proof.stagedRemote.desktops.items.find(room=>room.id===target);
+ assert.equal(L.leaves(old.layout.tree).length,1);assert.equal(L.leaves(remote.layout.tree).length,2);assert.equal(remote.layout.pinnedPanes,undefined);assert.notEqual(old.name,remote.name);
+ assert.deepEqual(validateSyncState(proof.stagedRemote),proof.stagedRemote);
+});
+test('an unbound accepted revision cannot become staged native proof',async()=>{
+ const f=fixture(),request=f.accountService.request.bind(f.accountService);
+ f.accountService.request=async(method,route,body)=>{const value=await request(method,route,body);if(method==='PUT'&&body.revision===1)value.revision+=1;return value;};
+ await assert.rejects(stageRestartConflict(f),{code:'ERR_ASSERTION'});
+});
+test('a pending flag cannot replace the actual persisted cloud/local conflict',async()=>{
+ const f=fixture(),tick=f.accountSync.tick.bind(f.accountSync);let polls=0;
+ f.accountSync.tick=async()=>{const state=await tick();if(++polls===2)f.store.value[CACHE].cloud=clone(f.store.value[CACHE].local);return state;};
+ await assert.rejects(stageRestartConflict(f),{code:'ERR_ASSERTION'});
+});

@@ -13,6 +13,7 @@ const tabID=x=>typeof x==='string'&&/^[a-f0-9-]{36}$/.test(x);
 const PROJECT='trader-os-main',CACHE='mouseAccountSyncV1';
 const SYNC_STORE_KEYS=['mouseDesktopsV1','quadroPreferences','browserSessions','quadroStartTabs','quadroLibrary',
  'mouseAppearance','mouseControlSettings','mouseSyncLayoutAlternatives','quadroStartPage','mouseSearch','mouseGlobalZoom'];
+const WORKSPACE_PREF_KEYS=['desktopId','tree','slots','pinnedPanes','active','tabOrder','aiOpen','aiWidth','aiPreviewRatio','aiId','aiSessions','mode','presetTabs'];
 const SYNC_PREF_KEYS=new Set(['theme','locale','libraryWidth','settingsWidth','flashWidth','aiSites','appearance','desktopId',
  'tree','slots','pinnedPanes','active','tabOrder','aiOpen','aiWidth','aiPreviewRatio','aiId','aiSessions','mode','presetTabs','agentOpen','agentPreviewId']);
 
@@ -133,6 +134,35 @@ function mergeWorkspace(base,local,remote){
  return validateSyncState(out);
 }
 
+function restoreWorkspaceAtStartup(data,base,cloud){
+ const local=exportWorkspace(data),merged=mergeWorkspace(base,local,cloud),out=importWorkspace(data,merged),baseline=validateSyncState(cloud||local);
+ // A restart restores this device's working rooms. An unchanged local grid
+ // is not permission for another device to close, move or unpin its pages.
+ // Check raw local tabs too: documents, auth callbacks and provider sessions
+ // intentionally do not appear in the privacy-filtered sync representation.
+ const saved=data.mouseDesktopsV1,hasLocalTabs=(Array.isArray(data.browserSessions?.[PROJECT])&&data.browserSessions[PROJECT].length>0)||(Array.isArray(data.quadroStartTabs)&&data.quadroStartTabs.length>0);
+ const hasHistory=!!saved?.recovery||(Array.isArray(saved?.items)&&saved.items.some(d=>d?.history?.past?.length||d?.history?.future?.length));
+ const existing=hasLocalTabs||hasHistory||Object.keys(saved?.members||{}).length>0||!equal(local.desktops,exportWorkspace({}).desktops);
+ // Only a pristine browsing workspace may adopt cloud rooms automatically.
+ // Global preferences and bookmarks still sync on an established device; the
+ // full remote workspace remains in CACHE.cloud for explicit later review.
+ if(existing){
+  for(const key of ['mouseDesktopsV1','browserSessions','quadroStartTabs','mouseSyncLayoutAlternatives']){
+   if(Object.hasOwn(data,key))out[key]=clone(data[key]);else delete out[key];
+  }
+  for(const key of WORKSPACE_PREF_KEYS){
+   if(Object.hasOwn(data.quadroPreferences||{},key))out.quadroPreferences[key]=clone(data.quadroPreferences[key]);else delete out.quadroPreferences[key];
+  }
+  // Preserve the previous workspace observation, so edits made offline still
+  // upload. Imported metadata uses the cloud baseline for the same reason:
+  // an actual local bookmark/theme edit remains different until it is sent.
+  const previous=base?validateSyncState(base):exportWorkspace({});
+  baseline.desktops=clone(previous.desktops);baseline.tabs=clone(previous.tabs);
+  if(Object.hasOwn(previous,'layoutAlternatives'))baseline.layoutAlternatives=clone(previous.layoutAlternatives);else delete baseline.layoutAlternatives;
+ }
+ return{data:out,baseline:validateSyncState(baseline)};
+}
+
 class MouseConfigSync{
  constructor({store,account,onState=()=>{},beforeRead=async()=>{},canSync=()=>true,now=Date.now}){Object.assign(this,{store,account,onState,beforeRead,canSync,now});this.timer=null;this.work=null;this.controller=null;this.generation=0;this.closed=false;this.phase='idle';this.lastSyncedAt=null;this.error='';this.pendingRemote=false;}
  state(){return{phase:this.phase,lastSyncedAt:this.lastSyncedAt,error:this.error,pendingRemote:this.pendingRemote};}
@@ -187,4 +217,4 @@ class MouseConfigSync{
  async flush(){return this.tick();}
  async stop(){this.closed=true;this.generation++;this.controller?.abort();clearInterval(this.timer);this.timer=null;this.phase='idle';this.emit();await this.work;}
 }
-module.exports={exportWorkspace,importWorkspace,mergeWorkspace,MouseConfigSync,CACHE,PROJECT};
+module.exports={exportWorkspace,importWorkspace,mergeWorkspace,restoreWorkspaceAtStartup,MouseConfigSync,CACHE,PROJECT};

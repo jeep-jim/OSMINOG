@@ -1,0 +1,83 @@
+{
+  "schema": 1,
+  "kind": "mouse65-source5-native-failure-readback",
+  "source": "8155100b59d1d48a002143a54ad10d1f9b5d4de8",
+  "run": 47977634229,
+  "attempt": 1,
+  "job": 147181876180,
+  "artifact": {
+    "id": 16132095571,
+    "name": "mouse65-macos-arm64-verification-1",
+    "size": 123557,
+    "sha256": "e98309e36b85bce8b647c2f693122d9c20b3a6047e280504bf3a9b93e141c843",
+    "allZipCrcVerified": true,
+    "members": {
+      "mouse65-audit.json": {
+        "size": 365,
+        "sha256": "b133959a852a700e9db593b7bf50fca220f451189a2a6dada777e989a4cbef4d",
+        "crc32": "9b2abb1f"
+      },
+      "mouse65-avatars/avatar-package-inspection.json": {
+        "size": 5435,
+        "sha256": "8bf7b166a97c997c30d3149612e92000d5be15db5dbe9c9b1a54080191d6e355",
+        "crc32": "7d6b101a"
+      },
+      "mouse65-avatars/avatar-summary.json": {
+        "size": 888,
+        "sha256": "34475adfc205b168d61a97941256b4f4526b2f1f1342cd13a78911009134b1d8",
+        "crc32": "a7497b5e"
+      },
+      "mouse65-avatars/avatar-write.json": {
+        "size": 1264,
+        "sha256": "2147e6da8675f0c8bbe25b43ae24e7ef187164c553b9a4e54d116f429daf1e39",
+        "crc32": "803079b1"
+      },
+      "mouse65-avatars/avatar-write.log": {
+        "size": 1510,
+        "sha256": "232fab818d840fcdc77212336b196251a81910d70c226cd6b11dd4d739024312",
+        "crc32": "5b5c3526"
+      },
+      "mouse65-file-rtc/flash-complete.png": {
+        "size": 56723,
+        "sha256": "15a2c9a6c8f6c79d03e8a244dd8b0a70e38291cc62a36ef4db63abf32c7acfdd",
+        "crc32": "0e749fce"
+      },
+      "mouse65-file-rtc/flash-receiving.png": {
+        "size": 56903,
+        "sha256": "0179644af627352777a29797884de916ddf980b00fcb062a7d84f970b44c5ad7",
+        "crc32": "4710302f"
+      },
+      "mouse65-file-rtc/mouse-flash-rtc-route-diagnostics.json": {
+        "size": 2967,
+        "sha256": "299caba8edaee3ba95f336ed5a6095187c1a865f4a0c449103b5462a549373a9",
+        "crc32": "aaf92719"
+      },
+      "mouse65-file-rtc/mouse-flash-rtc.json": {
+        "size": 2550,
+        "sha256": "a27dfed50bb0ffa65fb4f70632b508672cce12d8e28301f3d3480bcbac9b793f",
+        "crc32": "0048e5a0"
+      },
+      "mouse65-file-rtc.log": {
+        "size": 143883,
+        "sha256": "863235f8fdaa8a4de83782c9145f31d424fbd099df30ee835706889cf88aecc5",
+        "crc32": "7222eec0"
+      },
+      "mouse65-room-preview-contracts.log": {
+        "size": 15265,
+        "sha256": "5c363a08cbfd81392d2c4e19cc3702e66640be5226827dfaa45c2b909c564a4e",
+        "crc32": "31969c09"
+      }
+    }
+  },
+  "failedStep": 11,
+  "failure": "Avatar native fixture timeout: 30 actual bundled avatar images",
+  "precedingRuntimeError": "Settings document is navigating",
+  "nativePid": 25492,
+  "actualSourceAccepted": false,
+  "changesNativeAcceptance": false,
+  "wholeRunConclusion": "failure",
+  "publicReadiness": "success",
+  "portableRendererRaster": "success",
+  "installedNative": "failure",
+  "rootFullZipShaAndCrcVerified": true
+}

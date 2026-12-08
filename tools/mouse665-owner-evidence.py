@@ -240,6 +240,79 @@ def account_pages(value, pid):
     return pages
 
 
+def verify_staged_workspace(first, second):
+    stage = first.get('stagedWorkspace')
+    need(isinstance(stage, dict) and stage.get('schema') == 1 and stage.get('accountId') == first['accountId'],
+         'actual staged remote workspace conflict is required')
+    baseline, put, poll = (stage.get(key, {}) for key in ('baselineRequest', 'put', 'poll'))
+    times = [first['startedAt'], stage.get('startedAt'), baseline.get('startedAt'), baseline.get('completedAt'),
+             put.get('startedAt'), put.get('completedAt'), poll.get('startedAt'), poll.get('completedAt'),
+             stage.get('completedAt'), first.get('sealedAt'), first['completedAt']]
+    need(all(number(value) for value in times) and times == sorted(times), 'staged workspace HTTP/cache/seal chronology differs')
+    need(baseline.get('method') == 'GET' and baseline.get('route') == '/sync'
+         and put.get('method') == 'PUT' and put.get('route') == '/sync'
+         and type(put.get('baseRevision')) is int and put['baseRevision'] >= 1
+         and type(put.get('revision')) is int and put['revision'] == put['baseRevision'] + 1
+         and type(stage.get('stagedRevision')) is int and stage['stagedRevision'] == put['revision'],
+         'remote conflict was not written against its actual preceding revision')
+    local, remote = stage.get('stagedLocal'), stage.get('stagedRemote')
+    need(isinstance(local, dict) and isinstance(remote, dict) and local.get('schema') == remote.get('schema') == 1
+         and isinstance(local.get('desktops'), dict) and isinstance(remote.get('desktops'), dict)
+         and {key: value for key, value in local.items() if key != 'desktops'} == {key: value for key, value in remote.items() if key != 'desktops'},
+         'staged remote fixture changed unrelated cloud data or omitted its original state')
+    target = stage.get('targetDesktopId'); old_bank, new_bank = local['desktops'], remote['desktops']
+    need(isinstance(target, str) and target == old_bank.get('active') == new_bank.get('active')
+         and old_bank.get('members') == new_bank.get('members') and isinstance(old_bank.get('members'), dict),
+         'staged conflict must retain the active room and account tab membership')
+    old_items, new_items = old_bank.get('items'), new_bank.get('items')
+    need(isinstance(old_items, list) and isinstance(new_items, list) and 1 <= len(old_items) <= 5
+         and len(old_items) == len(new_items) and all(isinstance(item, dict) for item in old_items + new_items)
+         and [item.get('id') for item in old_items] == [item.get('id') for item in new_items]
+         and len({item.get('id') for item in old_items}) == len(old_items), 'staged conflict replaced another room or its order')
+    old = next((item for item in old_items if item.get('id') == target), None)
+    new = next((item for item in new_items if item.get('id') == target), None)
+    need(old is not None and new is not None and isinstance(old.get('layout'), dict) and isinstance(new.get('layout'), dict)
+         and isinstance(old.get('name'), str) and isinstance(new.get('name'), str) and old['name'] != new['name']
+         and all(a == b for a, b in zip(old_items, new_items) if a.get('id') != target), 'remote name/layout conflict is absent or changed another room')
+    before, after = stage.get('before'), stage.get('after')
+    same_live(before, after); same_live(after, first['sealed'])
+    live = next((item for item in before['rooms']['items'] if item.get('id') == target), None)
+    need(live is not None and live.get('name') == old['name'] and before['rooms'].get('active') == target
+         and all(live.get('layout', {}).get(key, {}) == old['layout'].get(key, {}) for key in ('tree', 'slots', 'pinnedPanes')),
+         'staged baseline was not read from the actual unchanged live room')
+    old_layout, new_layout = old['layout'], new['layout']
+    def leaves(tree, depth=0):
+        need(isinstance(tree, dict) and depth <= 12, 'actual bounded staged layout tree required')
+        if 'id' in tree:
+            need(set(tree) == {'id'} and isinstance(tree['id'], str) and re.fullmatch(r'p[0-9]{1,8}', tree['id']), 'staged pane identity differs')
+            return [tree['id']]
+        need(set(tree) == {'axis', 'ratio', 'a', 'b'} and tree['axis'] in ('x', 'y')
+             and number(tree['ratio']) and .08 <= tree['ratio'] <= .92, 'staged split geometry differs')
+        panes = leaves(tree['a'], depth + 1) + leaves(tree['b'], depth + 1)
+        need(len(panes) <= 12 and len(set(panes)) == len(panes), 'staged layout exceeds distinct pane limit')
+        return panes
+    original_panes = leaves(old_layout.get('tree'))
+    expected_tree = {'axis': 'x', 'ratio': .5, 'a': {'id': 'p1'}, 'b': {'id': 'p2'}} if len(original_panes) == 1 else {'id': 'p1'}
+    expected_panes = leaves(expected_tree); tab_id = before['pages'][0]['tabId']
+    need(old_bank['members'].get(tab_id) == target and new_layout.get('tree') == expected_tree
+         and new_layout.get('tree') != old_layout['tree']
+         and new_layout.get('slots') == {pane: tab_id if index == 0 else '' for index, pane in enumerate(expected_panes)}
+         and new_layout.get('active') == 'p1', 'remote fixture did not change the actual grid while retaining its account tab')
+    expected_pins = {} if old_layout.get('pinnedPanes') else {'p1': tab_id}
+    changed = {'tree', 'slots', 'active', 'pinnedPanes'}
+    need(new_layout.get('pinnedPanes', {}) == expected_pins and old_layout.get('pinnedPanes', {}) != expected_pins
+         and {key: value for key, value in old_layout.items() if key not in changed} == {key: value for key, value in new_layout.items() if key not in changed},
+         'remote fixture did not change pins or changed unrelated layout metadata')
+    expected_cache = {'schema': 1, 'accountId': first['accountId'], 'revision': stage['stagedRevision'], 'local': local, 'cloud': remote}
+    need(stage.get('cache') == expected_cache and second.get('coldWorkspace') == expected_cache,
+         'actual staged cache/local baseline or cold process cache differs')
+    state = stage.get('syncState', {})
+    need(state.get('phase') == 'pending' and state.get('pendingRemote') is True and state.get('error') == ''
+         and number(state.get('lastSyncedAt')) and put['completedAt'] <= state['lastSyncedAt'] <= poll['completedAt'],
+         'production polling did not stage the remote workspace without applying it')
+    return stage
+
+
 def verify_account(directory, summary, owners):
     rows = {}
     for mode, name in (('write', 'account665-write.json'), ('read', 'account665-read.json'), ('guest-read', 'account665-guest-read.json')):
@@ -274,6 +347,7 @@ def verify_account(directory, summary, owners):
     account_pages(sealed, owners['write']['pid'])
     need(all(sealed.get(key) == before.get(key) for key in ('pid', 'directory', 'sessionStoragePath', 'pages', 'cookies')),
          'another owner helper reloaded the original four live chats')
+    verify_staged_workspace(first, second)
     cold = second.get('cold', {}); cold_pages = account_pages(cold, owners['read']['pid'])
     need(second.get('accountId') == first['accountId'] and second.get('account', {}).get('phase') == 'authenticated'
          and second.get('account', {}).get('accountId') == first['accountId'] and second.get('noStartupGate') is True
@@ -403,6 +477,15 @@ def verify_fixture(directory, owners, entries, exits, accounts):
         if pathname.endswith('/logout'):
             need(any(owners['read']['completedAt'] <= item['at'] <= exits['read']['endedAt'] for item in matching), 'server logout did not precede the actual relaunch')
     first, second = accounts['write'], accounts['read']
+    stage = first['stagedWorkspace']; baseline, put, poll = (stage[key] for key in ('baselineRequest', 'put', 'poll'))
+    def accepted(method, route, start, end):
+        return [item for item in requests if item['method'] == method and item['pathname'] == '/v1/accounts' + route
+                and item['status'] == 200 and item['denied'] is False and start <= item['at'] <= end]
+    need(accepted('GET', '/sync', baseline['startedAt'], baseline['completedAt']), 'no actual HTTP baseline read for the remote conflict')
+    writes = accepted('PUT', '/sync', put['startedAt'], put['completedAt'])
+    need(writes and accepted('GET', '/sync', writes[0]['at'], poll['completedAt'])
+         and accepted('GET', '/sync/revision', poll['startedAt'], poll['completedAt']),
+         'staged conflict lacks an actual accepted PUT and subsequent production polling reads')
     need(first['startedAt'] <= controls[0]['at'] <= first.get('denial', {}).get('at', 0)
          <= controls[1]['at'] <= first.get('connectionRestored', {}).get('at', 0) <= first['completedAt'], 'native denial proof differs from the actual HTTP fixture control ledger')
     need(any(item['method'] == 'GET' and item['pathname'] == '/v1/accounts/me' and item['denied'] is True

@@ -25,7 +25,7 @@ base.OWNED_FILES = list(dict.fromkeys(base.OWNED_FILES + ['tools/mouse665-macos-
 base.OWNED_FILES = list(dict.fromkeys(base.OWNED_FILES + ['infra/mouse-services/public-probe.py', 'infra/mouse-services/test_public_probe65.py']))
 base.OWNED_FILES = list(dict.fromkeys(base.OWNED_FILES + ['tools/test_mouse665_home_presentation.py']))
 base.OWNED_FILES = list(dict.fromkeys(base.OWNED_FILES + [
-    'tools/mouse665-fullscreen-evidence.py', 'tools/test_mouse665_owner_fixture.py', 'desktop/mouse-665-native-input.test.cjs',
+    'tools/mouse665-fullscreen-evidence.py', 'tools/test_mouse665_owner_fixture.py', 'desktop/mouse-665-native-input.test.cjs', 'desktop/mouse-665-account-smoke.test.cjs',
     'desktop/mouse-global-capture.cjs', 'desktop/mouse-smoke-frames.cjs', 'desktop/mouse-631-smoke-helpers.cjs',
     'desktop/mouse-628-ui-smoke.cjs', 'desktop/mouse-account-client.test.cjs', 'desktop/mouse-account-ui.test.cjs',
     'desktop/mouse-onboarding.cjs', 'desktop/mouse-onboarding.test.cjs', 'desktop/mouse-startup-gate.cjs',

@@ -143,9 +143,9 @@ if(ownsProfile)app.whenReady().then(async()=>{
     }});
    }
   }
-  // Apply already-received metadata before creating pages. Network polling
-  // during browsing only stages changes; it never tears down a live web form.
-  if(profileContext.active){const sync=require('./mouse-config-sync.cjs'),data=await store.get(null),cached=data[sync.CACHE];if(cached?.accountId===profileContext.active&&cached.cloud&&cached.local){try{const merged=sync.mergeWorkspace(cached.local,sync.exportWorkspace(data),cached.cloud);await store.set({...sync.importWorkspace(data,merged),[sync.CACHE]:{...cached,local:cached.cloud}});}catch{log('MOUSE_SYNC_CACHE_NOT_APPLIED');}}}
+  // Restore this device's rooms before creating pages. Cached metadata may
+  // update preferences, but never replaces an existing local working layout.
+  if(profileContext.active){const sync=require('./mouse-config-sync.cjs'),data=await store.get(null),cached=data[sync.CACHE];if(cached?.accountId===profileContext.active&&cached.cloud&&cached.local){try{const restored=sync.restoreWorkspaceAtStartup(data,cached.local,cached.cloud);await store.set({...restored.data,[sync.CACHE]:{...cached,local:restored.baseline}});}catch{log('MOUSE_SYNC_CACHE_NOT_APPLIED');}}}
  }
  // Set Chromium's preference before any restored page makes its first request.
  // A fixed light Dock icon is independent of this website/UI preference.
@@ -385,7 +385,7 @@ browser.mouseAdBlockExceptions=adBlockExceptions;browser.mouseAdBlockEnabled=()=
   const avatarSmoke=require('./mouse-665-avatar-smoke.cjs'),avatarContext={expectedVersion:app.getVersion(),app,win,profileService,profileContext};
   await avatarSmoke.normal(avatarContext);
   if(process.argv.some(flag=>['--mouse-665-owner-write','--mouse-665-owner-read'].includes(flag))){
-   await require('./mouse-665-owner-smoke.cjs')({app,win,browser,store,privateMode,desktopService,flashService,libraryService,profileService,profileContext,accountService:accountClient,onboardingService,passwordVault,passwordManager,globalCapture,paneFocus,localCaptures,settingsService,documentService,notebookService,updates,extensions});return;
+   await require('./mouse-665-owner-smoke.cjs')({app,win,browser,store,privateMode,desktopService,flashService,libraryService,profileService,profileContext,accountService:accountClient,accountSync,onboardingService,passwordVault,passwordManager,globalCapture,paneFocus,localCaptures,settingsService,documentService,notebookService,updates,extensions});return;
   }
   if(process.argv.includes('--mouse-665-fullscreen-smoke')){await require('./mouse-665-fullscreen-smoke.cjs')({app,win,browser,paneFocus,globalCapture});return;}
   if(process.argv.some(flag=>['--mouse-660-avatar-smoke','--mouse-660-avatar-read'].includes(flag))){await avatarSmoke.run(avatarContext);return;}

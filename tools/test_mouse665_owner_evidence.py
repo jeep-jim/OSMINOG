@@ -94,6 +94,8 @@ def account_fixture(directory, summary, owners):
     before = {'pid': 100, 'directory': path, 'sessionStoragePath': path + '/Partitions/mouse', 'pages': pages,
               'rooms': {'active': 'main', 'items': [{'id': 'main', 'name': 'Owned', 'layout': {}}], 'members': {page['tabId']: 'main' for page in pages}},
               'cookies': [{'name': 'mouse665_session', 'valueHash': E.sha(b'mouse665-123'), 'path': '/', 'domain': '127.0.0.1'}]}
+    before['rooms']['items'][0]['layout'] = {'tree': {'axis': 'x', 'ratio': .5, 'a': {'id': 'p1'}, 'b': {'id': 'p2'}},
+         'slots': {'p1': pages[0]['tabId'], 'p2': pages[1]['tabId']}, 'active': 'p1', 'tabOrder': [page['tabId'] for page in pages]}
     rows = {}
     for mode, start, end in (('write', 100100, 107500), ('read', 110100, 111000), ('guest-read', 120100, 121000)):
         process = {key: owners[mode][key] for key in ('pid', 'executable', 'version', 'platform', 'arch')}
@@ -112,6 +114,18 @@ def account_fixture(directory, summary, owners):
     rows['read'].update(cold=cold, accountId=100001, account=account, directory=path, noStartupGate=True, noAutomaticPasswordForm=True,
          startupAccess={'allowed': True}, coldRecordedAt=110500, connectionRestored={'deny': False, 'at': 110601})
     rows['read']['nativeInputs'] = [click(selector, 101, 110700 + index * 15) for index, selector in enumerate(('#settings-button', '#settings-profile-open'))]
+    local = {'schema': 1, 'desktops': copy.deepcopy(before['rooms']), 'tabs': [{'id': page['tabId'], 'url': page['url'], 'lane': 'main'} for page in pages]}
+    remote = copy.deepcopy(local); remote['desktops']['items'][0]['name'] = 'Mouse65 staged remote room'
+    remote['desktops']['items'][0]['layout'].update(tree={'id': 'p1'}, slots={'p1': pages[0]['tabId']}, pinnedPanes={'p1': pages[0]['tabId']})
+    cache = {'schema': 1, 'accountId': 100001, 'revision': 2, 'local': local, 'cloud': remote}
+    rows['write']['stagedWorkspace'] = {'schema': 1, 'accountId': 100001, 'targetDesktopId': 'main', 'startedAt': 107000,
+         'baselineRequest': {'method': 'GET', 'route': '/sync', 'startedAt': 107010, 'completedAt': 107020},
+         'put': {'method': 'PUT', 'route': '/sync', 'baseRevision': 1, 'revision': 2, 'startedAt': 107030, 'completedAt': 107040},
+         'poll': {'startedAt': 107050, 'completedAt': 107080}, 'completedAt': 107090,
+         'stagedLocal': local, 'stagedRemote': remote, 'stagedRevision': 2, 'cache': cache,
+         'syncState': {'phase': 'pending', 'pendingRemote': True, 'error': '', 'lastSyncedAt': 107070},
+         'before': copy.deepcopy(before), 'after': copy.deepcopy(before)}
+    rows['read']['coldWorkspace'] = copy.deepcopy(cache)
     files = [{'relative': name, 'bytes': 123, 'sha256': '1' * 64} for name in ('workspace.json', 'mouse665-owned-marker.json', 'Partitions/mouse/Cookies')]
     request = {'schema': 1, 'fixtureOnly': True, 'physicalUserDeviceVerified': False, **bindings, 'logoutRequested': True,
                'process': rows['read']['process'], 'owner': {'accountId': 100001, 'directory': path, 'sessionStoragePath': before['sessionStoragePath']},
@@ -280,6 +294,29 @@ class OwnerFeatureContracts(unittest.TestCase):
             self.mutate(self.accounts, 'guest-read', 'account665-guest-read.json', change)
             with self.assertRaises(ValueError): E.verify_account(self.directory, self.summary, self.owners)
 
+    def test_staged_remote_grid_name_and_pin_conflict_is_mandatory_and_cold_bound(self):
+        E.verify_account(self.directory, self.summary, self.owners)
+        changes = (
+            lambda row: row.pop('stagedWorkspace'),
+            lambda row: row['stagedWorkspace'].update(stagedRevision=3),
+            lambda row: row['stagedWorkspace']['put'].update(revision=True),
+            lambda row: row['stagedWorkspace']['stagedRemote']['desktops']['items'][0].update(name='Owned'),
+            lambda row: row['stagedWorkspace']['stagedRemote']['desktops']['items'][0]['layout'].pop('pinnedPanes'),
+            lambda row: row['stagedWorkspace']['stagedRemote']['tabs'].pop(),
+            lambda row: row['stagedWorkspace']['after']['pages'][0].update(webContentsId=900),
+            lambda row: row['stagedWorkspace']['cache'].update(cloud={}),
+            lambda row: row['stagedWorkspace']['syncState'].update(pendingRemote=False),
+        )
+        for change in changes:
+            self.mutate(self.accounts, 'write', 'account665-write.json', change)
+            with self.assertRaises(ValueError): E.verify_account(self.directory, self.summary, self.owners)
+        self.mutate(self.accounts, 'write', 'account665-write.json', lambda row: None)
+        for change in (lambda row: row.pop('coldWorkspace'), lambda row: row['coldWorkspace'].update(revision=1),
+                       lambda row: row['coldWorkspace'].update(local=row['coldWorkspace']['cloud']),
+                       lambda row: row['cold'].update(rooms=copy.deepcopy(self.accounts['write']['stagedWorkspace']['stagedRemote']['desktops']))):
+            self.mutate(self.accounts, 'read', 'account665-read.json', change)
+            with self.assertRaises(ValueError): E.verify_account(self.directory, self.summary, self.owners)
+
     def test_password_save_and_view_bind_real_encrypted_files_across_distinct_processes(self):
         E.verify_passwords(self.directory, self.summary, self.owners)
         for change in (lambda row: row['cipherBeforeView'].update(pendingSha256='0' * 64), lambda row: row.update(previousPid=999),
@@ -299,11 +336,17 @@ class OwnerFeatureContracts(unittest.TestCase):
                    'requests': [{'method': 'POST', 'pathname': '/v1/accounts/register', 'status': 200, 'at': 100300, 'denied': False},
                                 {'method': 'POST', 'pathname': '/v1/accounts/login', 'status': 200, 'at': 100500, 'denied': False},
                                 {'method': 'GET', 'pathname': '/v1/accounts/me', 'status': 503, 'at': 100650, 'denied': True},
+                                {'method': 'GET', 'pathname': '/v1/accounts/sync', 'status': 200, 'at': 107015, 'denied': False},
+                                {'method': 'PUT', 'pathname': '/v1/accounts/sync', 'status': 200, 'at': 107035, 'denied': False},
+                                {'method': 'GET', 'pathname': '/v1/accounts/sync/revision', 'status': 200, 'at': 107055, 'denied': False},
+                                {'method': 'GET', 'pathname': '/v1/accounts/sync', 'status': 200, 'at': 107065, 'denied': False},
                                 {'method': 'POST', 'pathname': '/v1/accounts/logout', 'status': 200, 'at': 118500, 'denied': False}]}
         save(self.directory, 'owner-fixture.json', fixture); E.verify_fixture(self.directory, self.owners, self.entries, self.exits, self.accounts)
         for change in (lambda row: row.update(persistentDeviceSessions=True), lambda row: row.update(activeSessions=1),
                        lambda row: row['controls'][3].update(at=110400), lambda row: row['requests'][-1].update(status=503, denied=True),
-                       lambda row: row['requests'][0].update(authorization='forbidden-secret')):
+                       lambda row: row['requests'][0].update(authorization='forbidden-secret'),
+                       lambda row: row['requests'][4].update(status=409), lambda row: row['requests'].pop(4),
+                       lambda row: row['requests'][6].update(pathname='/v1/accounts/me')):
             bad = copy.deepcopy(fixture); change(bad); save(self.directory, 'owner-fixture.json', bad)
             with self.assertRaises(ValueError): E.verify_fixture(self.directory, self.owners, self.entries, self.exits, self.accounts)
 
