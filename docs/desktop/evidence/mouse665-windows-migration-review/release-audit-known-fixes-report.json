@@ -1,0 +1,172 @@
+{
+  "schema": 1,
+  "kind": "read-only-existing-windows65-four-fix-migration-audit",
+  "observedAtUtc": "2026-12-08T03:38:16.729836+00:00",
+  "root": "/tmp/mouse65-windows-release",
+  "branch": "fix/mouse65-windows-release",
+  "headStart": "38068d0bd79b5bfc488f769181c5cd66f3e4b588",
+  "headAtSecondSnapshot": "439806994d4a9cd16815e2b29dfaa1269252b62e",
+  "headEnd": "439806994d4a9cd16815e2b29dfaa1269252b62e",
+  "liveDraftAdvancedDuringReview": true,
+  "checkedFileCount": 25,
+  "changedScopedFiles": [
+    ".github/workflows/mouse-windows-ui65.yml",
+    "tools/mouse665-windows-common.py",
+    "tools/mouse665-windows-update-button.cjs",
+    "tools/mouse665-windows-profile-upgrade.cjs"
+  ],
+  "changedFilesReread": [
+    ".github/workflows/mouse-windows-ui65.yml",
+    "tools/mouse665-windows-common.py",
+    "tools/mouse665-windows-update-button.cjs",
+    "tools/mouse665-windows-profile-upgrade.cjs"
+  ],
+  "lastSnapshotStable": true,
+  "scope": "Only four known fixes Source32/33/34/35 and their selected Windows65 producer/reader/runtime links.",
+  "checks": [
+    {
+      "fix": "Source32 Notebook logical Ctrl+A",
+      "status": "present_in_selected_65_source_paths",
+      "producer": "desktop/mouse-665-windows-notebook-smoke.cjs:17-19,53,70-99",
+      "reader": "tools/mouse665-windows-notebook-evidence.py:159-168,704-720",
+      "dispatch": "desktop/mouse-main.cjs:405-409",
+      "observed": [
+        "Native event key and code both recorded.",
+        "keyDown with KeyA or exact a/A plus control and no meta/alt/shift.",
+        "Focused selection start0/end=length and reader length>=0 retained.",
+        "Own User32/posted/PID and exact4/4/2/1 keyboard counts retained.",
+        "Bounded failedKey diagnostic is preserved and does not enter acceptance."
+      ],
+      "limitation": "Source-only semantic review; no Windows65 runtime or reader execution."
+    },
+    {
+      "fix": "Source33 Tools logical Ctrl+A",
+      "status": "present_in_selected_65_source_paths",
+      "producer": "desktop/mouse-665-windows-tools-smoke.cjs:6-9,34-47",
+      "reader": "tools/mouse665-windows-controls-evidence.py:115-136,146-150,331-339",
+      "dispatch": "desktop/mouse-main.cjs:452; tools/mouse665-windows-tools-evidence.py:143,190-201",
+      "observed": [
+        "Native key captured and exact KeyA or a/A identity retained.",
+        "Independent reader retains positive integer selected length and exact8 SelectAll/8 Paste/2 Escape.",
+        "Own PID/User32/posted and control/no meta-alt-shift guards retained.",
+        "The reused input64 adapter is version-neutral for SelectAll and maps it to actual CTRL+A; name64 alone is not a dead runtime branch."
+      ],
+      "limitation": "Source-only semantic review; no Windows65 runtime or reader execution."
+    },
+    {
+      "fix": "Source34 kernel process-instance identity and completed lifecycle",
+      "status": "present_in_selected_65_source_paths_after_external_draft_correction",
+      "producer": "tools/mouse665-windows-profile-upgrade.cjs:157-194,213-220,248-253; tools/mouse665-windows-update-button.cjs:193-205,249,292-293",
+      "reader": "tools/mouse665-windows-upgrade-evidence.py:85-153",
+      "routing": "tools/mouse665-windows-native.py:288-294; tools/mouse665-windows-update-button.py:25-28; tools/mouse665-windows-upgrade.py:161-185",
+      "observed": [
+        "CJS65 and Python65 preserve exact decimal FILETIME string, own PID/SID/exe/profile/sentinel and completed exit0/null plus save/quit.",
+        "State is saved after actual child exit and production log markers.",
+        "Updater carries previous writer receipt/lifecycle, exact click identity and excludeIdentity witness.",
+        "Reader65 installs instance-aware hooks and requires six unique (pid,birth) tuples rather than six numeric PIDs.",
+        "Both dedicated65 CJS callers now select mouse665-windows-update-window.py.",
+        "Dedicated65 kernel helper is byte-for-byte the known shared Source34 helper after only exact6.0.64→6.0.65 / Windows64→Windows65 / WINDOWS64_OWNER→WINDOWS65_OWNER replacements. No kernel identity, handle lifetime or refusal predicate is otherwise changed."
+      ],
+      "limitation": "Source-only semantic review. No Windows65 kernel/helper, profile, updater, native reader or CI execution was performed by reviewer.",
+      "helper": "tools/mouse665-windows-update-window.py:30,45-50,80-85,115-127,691-711,803-811",
+      "helperSha256": "56e16d024038a61715c05d2d6b2f22bfc9199a760df10c7cc3f9d3aadc069c5f"
+    },
+    {
+      "fix": "Source35 measured enabled native modal button",
+      "status": "present_in_selected_65_source_paths",
+      "producer": "tools/mouse665-windows-retained.py:644-678",
+      "consumer": "desktop/mouse-665-windows-notebook-smoke.cjs:122-124; tools/mouse665-windows-notebook-evidence.py:190-196",
+      "routing": "tools/mouse665-windows-common.py:254-260 -> desktop/mouse-windows-input.cjs:29-36",
+      "observed": [
+        "Returned row includes enabled:true only after the existing actual IsWindowEnabled filter.",
+        "Existing visible/owned PID/dialog class/button class/nonminimized/positive bounds checks preserved.",
+        "Shared adapter spreads that measured field and converts bounds; installed65 Notebook predicate and reader require it.",
+        "No executable or foreground gate is invented for this modal enumeration path."
+      ],
+      "limitation": "Source-only semantic review; no actual65 modal receipt or native acceptance claimed."
+    }
+  ],
+  "snapshots": [
+    {
+      "path": "/tmp/mouse64-to65-migration/release-audit-known-fixes-before.json",
+      "size": 4367,
+      "sha256": "0f29f2b334313190d8a079206c2366038a2d18282d22fd34144dfb9a2b8af6ac"
+    },
+    {
+      "path": "/tmp/mouse64-to65-migration/release-audit-known-fixes-after.json",
+      "size": 4528,
+      "sha256": "7ce5484b4fdf8a0d00980e5552b8c2b84285aafb7e8f3afcf5a32c890d87ac99"
+    },
+    {
+      "path": "/tmp/mouse64-to65-migration/release-audit-known-fixes-final.json",
+      "size": 4737,
+      "sha256": "2435b928ecf63d85d5a1264bc2b6a5a2832d5e185c2fa9a772d195e945a82a3e"
+    },
+    {
+      "path": "/tmp/mouse64-to65-migration/release-audit-known-fixes-helper65.json",
+      "size": 443,
+      "sha256": "4261fff82622ce7eb8da0dee763338bb4c285b90df315376aed728d2318fe23a"
+    },
+    {
+      "path": "/tmp/mouse64-to65-migration/release-audit-known-fixes-closing.json",
+      "size": 4718,
+      "sha256": "b8b754368a596b86f5c40adc2cb680a40bf6757eaa1e0175d095456ae5838136"
+    },
+    {
+      "path": "/tmp/mouse64-to65-migration/release-audit-known-fixes-initial-gap.json",
+      "size": 6905,
+      "sha256": "b2c7b9da111ea90756e2d378218bfdff4627d020a68fea58455e3e1ceca4ec90"
+    }
+  ],
+  "constraints": {
+    "worktreeModifiedByReviewer": false,
+    "gitMutations": false,
+    "fetches": false,
+    "testsRun": false,
+    "nativeRuns": false,
+    "ciActivated": false,
+    "sourceAcceptanceClaim": false,
+    "publicationAcceptanceClaim": false,
+    "uncommittedDraftIsNotCommitProof": true,
+    "noOld64PassRelabeled65": true
+  },
+  "historicalFindingDuringRead": {
+    "finding": {
+      "helper": "tools/mouse-637-update-window.py:30,45-50,80-85,807",
+      "helperSha256": "e224e5730cf7043e350959ad3cc377e54f100ebc1645b44176ce9de34c468667",
+      "expectedOwnerScope": {
+        "platform": "win32",
+        "version": "6.0.64"
+      },
+      "sentOwnerScope": {
+        "platform": "win32",
+        "version": "6.0.65"
+      },
+      "exactError": "Exact current Windows64 owner scope is required",
+      "explanation": "Profile driver65 sends action identity to the shared helper using ownerScope65. The helper configuration calls current_windows_owner and rejects that exact mismatching scope before observing a process. The native updater sends the same incompatible65 scope to the same helper.",
+      "firstAffectedPhase": "production-update, initial predecessor profile WRITE identity observation",
+      "requiredDecision": "Active Windows65 author must explicitly align its kernel helper contract/routing with the validated65 owner scope while retaining existing identity/lifecycle safety; no change made by reviewer."
+    },
+    "state": "externally_corrected_in_live_draft_before_final_readback",
+    "reviewerMadeCorrection": false,
+    "correctedFiles": [
+      {
+        "path": "tools/mouse665-windows-update-button.cjs",
+        "size": 35737,
+        "sha256": "cac83c87f6b6b8ec8a1df3bdd6000f8c923c4372eea2d13a92c784b838e17862"
+      },
+      {
+        "path": "tools/mouse665-windows-profile-upgrade.cjs",
+        "size": 29138,
+        "sha256": "7bb127646ba1818ea8fa426d35a091552c120f979728482ab8b8aacc2af16f8d"
+      },
+      {
+        "path": "tools/mouse665-windows-update-window.py",
+        "size": 50899,
+        "sha256": "56e16d024038a61715c05d2d6b2f22bfc9199a760df10c7cc3f9d3aadc069c5f"
+      }
+    ]
+  },
+  "newlyObservedFile": "tools/mouse665-windows-update-window.py",
+  "remainingConcreteBlockersInTheseFourFixes": []
+}

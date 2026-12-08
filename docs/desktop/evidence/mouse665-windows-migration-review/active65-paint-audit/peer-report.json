@@ -1,0 +1,248 @@
+{
+  "schema": 1,
+  "kind": "mouse65-working-tree-active-tab-paint-read-only-peer",
+  "createdAtUTC": "2026-12-08T03:44:16.371926+00:00",
+  "verdict": "CONCRETE_SOURCE_CONTRACT_MISMATCH",
+  "scope": "Only actual Windows65 retained643 active-tab paint producer/reader against linked current product CSS",
+  "worktree": "/tmp/mouse65-windows-release",
+  "beforeTimeUTC": "2026-12-08T03:40:37.946980+00:00",
+  "afterTimeUTC": "2026-12-08T03:42:13.806511+00:00",
+  "headBefore": "d33a3dd095f0b01bd3c6ad61b106001af694a585",
+  "headAfter": "d33a3dd095f0b01bd3c6ad61b106001af694a585",
+  "selectedFileCount": 71,
+  "allSelectedBytesStable": true,
+  "workingTreeBytesNotInferredFromHead": true,
+  "scopedGitStatus": " A desktop/mouse-665-windows-retained-643-polish-smoke.cjs\n A desktop/mouse-665-windows-retained-dispatch.cjs\n A desktop/mouse665-windows-build.cjs\n A tools/mouse665-windows-common.py\n A tools/mouse665-windows-features.py\n A tools/mouse665-windows-native.py\n A tools/mouse665-windows-retained-643-polish-acceptance.py\n A tools/mouse665-windows-retained-643-polish-run.py\n A tools/mouse665-windows-retained-adapters.json\n",
+  "actualRuntimeChain": [
+    "desktop/mouse-main.cjs retainedSmoke17 + installed dispatch439",
+    "desktop/mouse-665-windows-retained-dispatch.cjs24",
+    "desktop/mouse-665-windows-retained-643-polish-smoke.cjs152/163-166",
+    "tools/mouse665-windows-features.py52-58",
+    "tools/mouse665-windows-retained-643-polish-run.py121-123 + finalize107-114",
+    "tools/mouse665-windows-retained-643-polish-acceptance.py501 +545 +chrome119 +windows_active_tab_paint84-103"
+  ],
+  "observations": [
+    "Actual main selects dedicated65 retained dispatcher for win32/app6.0.65; its643 entry points at the inspected versioned65 producer.",
+    "Actual feature runner invokes versioned65 two-process polish runner, whose finalize calls the inspected versioned65 acceptance reader. Verified facts.version is forwarded to chrome for all four rounded/square and light/dark rows.",
+    "Producer applies the unchanged CUSTOM top surfaces EACB92/1D4B5C and captures real computed backgroundColor/backgroundImage/color/opacity/titleWeight for active and inactive tabs; no invented active-tab RGB is substituted.",
+    "Current linked CSS at mac-workspace-polish.css19-23 matches Win32 and non-glass top, sets the active gradient first stop50%, final transparent stop calc(100% - 1px), opacity1 and title weight600.",
+    "For custom top, appearance.css67-69 establishes toolbar-local panel/bg/text from the actual custom surface palette. Polish CSS24 uses that local panel; inactive sibling CSS33-35 uses the same panel. Square/grid CSS74-77 uses50% of the local panel with transparency for both active base and inactive siblings.",
+    "The inspected65 reader still accepts only the old last8px first stop, opaque three-channel sRGB color and80/20 GLOBAL root panel/text mix; it also compares active ink to GLOBAL root text. No local/neighbor65 paint branch exists there.",
+    "The57 stylesheets linked by the captured index were read for this paint cascade; later chrome-glass active rules require glassTop=true and still use midpoint50%, so they do not restore the obsolete8px rule in the scoped non-glass scene."
+  ],
+  "staticCounterexample": {
+    "kind": "Source constraint contradiction; no execution",
+    "scene": "Valid actual65 Win32 renderer, CUSTOM top, rounded mode, non-glass top, one active tab and its inactive sibling",
+    "productConstraint": "active backgroundImage = linear-gradient(180deg in srgb, toolbar-local panel50%, transparent calc(100% - 1px)); palette and ink resolve on the toolbar",
+    "readerConstraint": "exact regex first stop calc(100% - 8px) plus80/20 global root panel/text opaque color",
+    "reason": "The currently selected reader has no path accepting the new midpoint50% declaration. Square/grid additionally uses alpha in its shared sibling surface. This is sufficient to establish incompatible source contracts without fabricating native receipts or a runtime exception."
+  },
+  "needed65Contract": [
+    "Keep exact trusted current owner and actual renderer win32/6.0.65, exact selected theme, CUSTOM surface and scene mode/view/glass binding.",
+    "Bind active upper paint and ink to the actual toolbar-local palette and inactive neighbour paint. Account for the real rounded surface alpha and square/grid50% alpha; do not assume opaque root80/20.",
+    "Require exact two-stop downward sRGB gradient with first stop50% and final transparent stop calc(100% - 1px), matching current CSS; no broad arbitrary-gradient acceptance.",
+    "Preserve opacity1/titleWeight600, actual native inputs, original captures, page/window/process/source ownership, pixel tolerances and deadlines.",
+    "Current readback already captures sibling backgrounds/images/colors/opacity; if new reader needs explicit viewMode/glass/local custom properties, bind those to actual measured DOM fields. Do not synthesize fields in old reports.",
+    "Coordinate this fix with the existing active Windows65 author. This reviewer made no implementation or test changes."
+  ],
+  "evidence": [
+    {
+      "path": "desktop/mouse-main.cjs",
+      "snapshot": "/tmp/mouse64-to65-migration/active65-paint-audit/before/desktop/mouse-main.cjs",
+      "bytes": 73039,
+      "sha256": "cb0cd849ffc150b703f1a1a3a52ea83ca72f58059397c24c738785c73497f03f",
+      "gitBlob": "c8b442dbfbb464f512489442995e590d7fd3102f",
+      "lines": [
+        17,
+        17
+      ],
+      "text": "17: function retainedSmoke(name){if(isWindows&&app.getVersion()==='6.0.65')return require('./mouse-665-windows-retained-dispatch.cjs').resolve(name);return isWindows&&app.getVersion()==='6.0.64'?require('./mouse-664-windows-retained-dispatch.cjs').resolve(name):name;}"
+    },
+    {
+      "path": "desktop/mouse-main.cjs",
+      "snapshot": "/tmp/mouse64-to65-migration/active65-paint-audit/before/desktop/mouse-main.cjs",
+      "bytes": 73039,
+      "sha256": "cb0cd849ffc150b703f1a1a3a52ea83ca72f58059397c24c738785c73497f03f",
+      "gitBlob": "c8b442dbfbb464f512489442995e590d7fd3102f",
+      "lines": [
+        438,
+        440
+      ],
+      "text": "438:  if(test&&process.argv.some(x=>['--mouse-644-sync-smoke','--mouse-644-sync-read'].includes(x)))await require(isMac&&app.getVersion()==='6.0.58'?'./mouse-658-sync-smoke.cjs':retainedSmoke('./mouse-644-sync-smoke.cjs'))({app,win,browser,store,privateMode,startService,libraryService,globalCapture,settingsService,adBlock});\n439:  if(test&&process.argv.some(x=>['--mouse-643-polish-smoke','--mouse-643-polish-read'].includes(x)))await require(isMac&&app.getVersion()==='6.0.58'?'./mouse-658-polish-smoke.cjs':retainedSmoke('./mouse-643-polish-smoke.cjs'))({app,win,browser,store,privateMode,startService,libraryService,globalCapture,settingsService});\n440:  if(test&&process.argv.some(x=>['--mouse-642-controls-smoke','--mouse-642-controls-read'].includes(x)))await require(retainedSmoke('./mouse-642-controls-smoke.cjs'))({app,win,browser,store,privateMode,globalCapture,inputLanguageService:inputLanguage});"
+    },
+    {
+      "path": "desktop/mouse-665-windows-retained-dispatch.cjs",
+      "snapshot": "/tmp/mouse64-to65-migration/active65-paint-audit/before/desktop/mouse-665-windows-retained-dispatch.cjs",
+      "bytes": 2943,
+      "sha256": "fd0189dde3a560842d60f021b7f3cdb34dda1984a80e16146dca9f25835ddd33",
+      "gitBlob": "c780646836afaf3a2f43f0bf2ea47ac485ebf96d",
+      "lines": [
+        22,
+        25
+      ],
+      "text": "22:   \"./mouse-641-workspace-smoke.cjs\": \"./mouse-665-windows-retained-641-workspace-smoke.cjs\",\n23:   \"./mouse-642-controls-smoke.cjs\": \"./mouse-665-windows-retained-642-controls-smoke.cjs\",\n24:   \"./mouse-643-polish-smoke.cjs\": \"./mouse-665-windows-retained-643-polish-smoke.cjs\",\n25:   \"./mouse-644-sync-smoke.cjs\": \"./mouse-665-windows-retained-644-sync-smoke.cjs\","
+    },
+    {
+      "path": "desktop/mouse-665-windows-retained-643-polish-smoke.cjs",
+      "snapshot": "/tmp/mouse64-to65-migration/active65-paint-audit/before/desktop/mouse-665-windows-retained-643-polish-smoke.cjs",
+      "bytes": 40051,
+      "sha256": "c7130ca89536dc7e233731343a824095d5689b1796ed1bd27fe33485dfd67191",
+      "gitBlob": "ff0638dcce9ea857a49ff7a617016e4e372f6a44",
+      "lines": [
+        85,
+        92
+      ],
+      "text": "85: function chromeReadback(){\n86:  const rect=e=>{const r=e.getBoundingClientRect();return{x:r.x,y:r.y,width:r.width,height:r.height};};\n87:  const style=e=>{const s=getComputedStyle(e);return{bounds:rect(e),background:s.backgroundColor,image:s.backgroundImage,color:s.color,radii:[s.borderTopLeftRadius,s.borderTopRightRadius,s.borderBottomRightRadius,s.borderBottomLeftRadius],appRegion:s.webkitAppRegion,outline:s.outlineWidth,opacity:s.opacity};};\n88:  return{renderer:{platform:MouseNative.platform,version:MouseNative.version},theme:MouseTest.model.theme,appearance:structuredClone(MouseTest.model.appearance),platform:document.documentElement.dataset.platform,mode:document.documentElement.dataset.paneMode,rootPanel:getComputedStyle(document.documentElement).getPropertyValue('--panel').trim(),rootText:getComputedStyle(document.documentElement).getPropertyValue('--text').trim(),\n89:   toolbar:style(document.querySelector('.toolbar')),workspace:style(document.querySelector('#workspace')),traffic:[...document.querySelectorAll('.traffic-space button')].map(e=>({action:e.dataset.window,...style(e)})),\n90:   tabs:[...document.querySelectorAll('#tabstrip .tab-item')].map(e=>({id:e.dataset.tab,active:e.classList.contains('active'),title:e.title,text:e.querySelector('.tab-title').textContent,tooltip:e.querySelector('.tab-title').title,titleWeight:getComputedStyle(e.querySelector('.tab-title')).fontWeight,buttons:[...e.children].map(b=>style(b)),...style(e)})),\n91:   flowCount:document.querySelectorAll('.mouse-tab-flow').length,panes:[...document.querySelectorAll('#stage .pane')].map(e=>({id:e.dataset.pane,tab:MouseTest.model.slots[e.dataset.pane],...style(e)})),\n92:   dividers:[...document.querySelectorAll('#stage .divider')].map(e=>({path:e.dataset.path,axis:e.dataset.axis,guide:(()=>{const g=getComputedStyle(e,'::before');return{width:g.width,height:g.height,left:g.left,top:g.top,transform:g.transform,borderRadius:g.borderRadius}})(),...style(e)})),slots:structuredClone(MouseTest.model.slots),tree:structuredClone(MouseTest.model.tree)};"
+    },
+    {
+      "path": "desktop/mouse-665-windows-retained-643-polish-smoke.cjs",
+      "snapshot": "/tmp/mouse64-to65-migration/active65-paint-audit/before/desktop/mouse-665-windows-retained-643-polish-smoke.cjs",
+      "bytes": 40051,
+      "sha256": "c7130ca89536dc7e233731343a824095d5689b1796ed1bd27fe33485dfd67191",
+      "gitBlob": "ff0638dcce9ea857a49ff7a617016e4e372f6a44",
+      "lines": [
+        109,
+        113
+      ],
+      "text": "109:  const {app,win,browser,store,privateMode,startService,globalCapture}=ctx,read=process.argv.includes('--mouse-643-polish-read'),started=Date.now(),budget=read?90000:270000,exit=require('./mouse-smoke-exit.cjs')({app,win});\n110:  let facts={schema:1,version:app.getVersion(),platform:process.platform,arch:process.arch,packaged:app.isPackaged,profile:path.resolve(app.getPath('userData')),pid:process.pid,writePid:process.pid,phase:read?'read':'write',ok:false,writeComplete:false,awaitingRestart:false,physicalUserDeviceVerified:false,nativeInputs:[],drags:[],captures:[]},fixture,native,server,base,error,wrappedWC,originalLoad,originalMake;\n111:  const ownerScope={platform:process.platform,version:app.getVersion()},currentWindows65=ownerScope.platform==='win32'&&ownerScope.version==='6.0.65';\n112:  // Restart retains these exact custom surfaces, so both phases observe the same owned paint.\n113:  const readThemeProbe=()=>fixture.js(currentWindows65?`(${polishThemeProbe.toString()})(${JSON.stringify(ownerScope)})`:`(${staticThemeProbe.toString()})()`);"
+    },
+    {
+      "path": "desktop/mouse-665-windows-retained-643-polish-smoke.cjs",
+      "snapshot": "/tmp/mouse64-to65-migration/active65-paint-audit/before/desktop/mouse-665-windows-retained-643-polish-smoke.cjs",
+      "bytes": 40051,
+      "sha256": "c7130ca89536dc7e233731343a824095d5689b1796ed1bd27fe33485dfd67191",
+      "gitBlob": "ff0638dcce9ea857a49ff7a617016e4e372f6a44",
+      "lines": [
+        162,
+        166
+      ],
+      "text": "162:    await stage('native-theme-and-custom-header',async()=>{\n163:     await fixture.js(`MouseTest.setAppearance({surfaces:${JSON.stringify(CUSTOM)}})`);\n164:     for(const mode of ['rounded','square']){\n165:      await fixture.js(`MouseTest.setAppearance({paneMode:${JSON.stringify(mode)}})`);await fixture.setLayout(records);\n166:      for(const color of ['light','dark']){await theme(color);await fixture.until(async()=>{const r=await media(first);return r.dark===(color==='dark');},'643 existing page media query');const row={mode,theme:color,state:await fixture.js('('+chromeReadback.toString()+')()'),pages:await Promise.all(records.map(fixture.identity)),media:await media(first),native:{source:nativeTheme.themeSource,dark:nativeTheme.shouldUseDarkColors}};assert.equal(row.state.mode,mode);assert.equal(row.state.flowCount,0);assert.equal(row.state.traffic.length,3);if(mode==='square')assert.ok(row.state.tabs.every(t=>t.radii.every(r=>parseFloat(r)===0)));facts.write.chrome.push(row);await save();row.capture=await capture('chrome-'+mode+'-'+color,'.toolbar',records);if(mode==='square'){const b=win.getContentBounds(),action=process.platform==='win32'?'quit':'minimize',target=row.state.traffic.find(control=>control.action===action).bounds,point={x:Math.round(b.x+target.x+target.width/2),y:Math.round(b.y+target.y+target.height/2)};"
+    },
+    {
+      "path": "tools/mouse665-windows-features.py",
+      "snapshot": "/tmp/mouse64-to65-migration/active65-paint-audit/before/tools/mouse665-windows-features.py",
+      "bytes": 5647,
+      "sha256": "0c56ad1aa1278cb71d95804b7e7c823453f160573ef3b320b0f161519478fb15",
+      "gitBlob": "97e17ec926af869c179203e49a70efc77e1b908b",
+      "lines": [
+        50,
+        58
+      ],
+      "text": "50:         ui.run(executable, directory, root / 'UI profile', env=environment)\n51:         for key, script, profile_name in (\n52:                 ('polish643', 'mouse665-windows-retained-643-polish-run.py', 'Chrome and search profile'),\n53:                 ('sync644', 'mouse665-windows-retained-644-sync-run.py', 'Filters and page themes profile')):\n54:             spec = importlib.util.spec_from_file_location('mouse645_windows_' + key, Path(__file__).with_name(script))\n55:             runner = importlib.util.module_from_spec(spec)\n56:             spec.loader.exec_module(runner)\n57:             result[key] = runner.run(executable, directory, root / profile_name,\n58:                                      platform='win32', arch='x64', env=environment)"
+    },
+    {
+      "path": "tools/mouse665-windows-retained-643-polish-run.py",
+      "snapshot": "/tmp/mouse64-to65-migration/active65-paint-audit/before/tools/mouse665-windows-retained-643-polish-run.py",
+      "bytes": 7584,
+      "sha256": "1b48568da8d2d2b828bff4db3d3329a1835796544bea1cb5cb0062c7303c73b4",
+      "gitBlob": "74f098010011ae3445e2c945c7a9110e71eb6e4d",
+      "lines": [
+        104,
+        123
+      ],
+      "text": "104: def finalize(directory, *, platform, arch):\n105:     directory = Path(directory).resolve()\n106:     receipts = json.loads((directory / 'mouse-643-polish-processes.json').read_text(encoding='utf-8'))\n107:     spec = importlib.util.spec_from_file_location('mouse643_polish_acceptance', Path(__file__).with_name('mouse665-windows-retained-643-polish-acceptance.py'))\n108:     checker = importlib.util.module_from_spec(spec)\n109:     spec.loader.exec_module(checker)\n110:     def read(name):\n111:         if not isinstance(name, str) or Path(name).name != name or '..' in name:\n112:             raise ValueError('Unsafe polish evidence filename')\n113:         return (directory / name).read_bytes()\n114:     accepted = checker.verify(read, expected_platform=platform, expected_arch=arch)\n115:     target = directory / 'mouse-643-polish-acceptance.json'\n116:     target.write_text(json.dumps(accepted, indent=2) + '\\n', encoding='utf-8')\n117:     print('MOUSE_643_POLISH_ACCEPTANCE_PASS', flush=True)\n118:     return {**receipts, 'acceptanceSha256': digest(target)}\n119: \n120: \n121: def run(executable, directory, profile, *, platform, arch, env=None):\n122:     run_native(executable, directory, profile, platform=platform, arch=arch, env=env)\n123:     return finalize(directory, platform=platform, arch=arch)"
+    },
+    {
+      "path": "tools/mouse665-windows-retained-643-polish-acceptance.py",
+      "snapshot": "/tmp/mouse64-to65-migration/active65-paint-audit/before/tools/mouse665-windows-retained-643-polish-acceptance.py",
+      "bytes": 45681,
+      "sha256": "a5a4c197e35789e9ef6bfc1e227b2b8e7f6cf345461b31c91bc14a063407afe3",
+      "gitBlob": "fd19dddd65194184e3784ca6ee83a4bc91b33801",
+      "lines": [
+        84,
+        123
+      ],
+      "text": "84: def windows_active_tab_paint(value, active):\n85:     # mac-workspace-polish.css owns this exact non-glass Win64 paint. Chromium\n86:     # serializes color-mix in sRGB; the six-decimal serialization error is at\n87:     # most 0.5e-6 per normalized channel, independently of native pixel limits.\n88:     need(value.get('renderer') == {'platform': 'win32', 'version': '6.0.65'},\n89:          'current active tab has no matching actual renderer identity')\n90:     need(active.get('background') == 'rgba(0, 0, 0, 0)' and active.get('opacity') == '1'\n91:          and active.get('titleWeight') == '600', 'current active tab base, opacity or title weight differs')\n92:     panel, ink = rgb(value.get('rootPanel')), rgb(value.get('rootText'))\n93:     need(all(0 <= channel <= 255 for color in (panel, ink) for channel in color)\n94:          and rgb(active.get('color')) == ink, 'current active tab no longer uses the root theme ink')\n95:     channel = r'(0(?:\\.\\d+)?|1(?:\\.0+)?)'\n96:     match = re.fullmatch(\n97:         r'linear-gradient\\((?:180deg )?in srgb, color\\(srgb ' + channel + r' ' + channel + r' ' + channel\n98:         + r'\\) calc\\(100% - 8px\\), rgba\\(0, 0, 0, 0\\) calc\\(100% - 1px\\)\\)', active.get('image') or '')\n99:     need(match is not None, 'current active tab does not have its exact two-stop downward sRGB fade')\n100:     observed = tuple(float(value) for value in match.groups())\n101:     expected = tuple((4 * a + b) / (5 * 255) for a, b in zip(panel, ink))\n102:     need(all(abs(a - b) <= .000000500001 for a, b in zip(observed, expected)),\n103:          'current active tab surface is not the root panel/text 80/20 mix')\n104: \n105: \n106: def chrome(value, theme, mode, platform='darwin', *, version=None):\n107:     need(platform in PLATFORMS, 'unsupported chrome platform')\n108:     need(value.get('platform') == platform and value.get('theme') == theme and value.get('mode') == mode\n109:          and value.get('appearance', {}).get('paneMode') == mode and value.get('flowCount') == 0,\n110:          'platform theme/shape or retired SVG flow differs')\n111:     custom = value.get('appearance', {}).get('surfaces', {}).get(theme, {}).get('top', {})\n112:     need(custom == {'mode': 'solid', 'color': '#EACB92' if theme == 'light' else '#1D4B5C',\n113:                     'endColor': '#EACB92' if theme == 'light' else '#1D4B5C', 'opacity': 100, 'angle': 0},\n114:          'custom top surface fixture was not applied')\n115:     tabs = value.get('tabs', [])\n116:     need(len(tabs) >= 2 and len({t.get('id') for t in tabs}) == len(tabs), 'actual top tabs missing')\n117:     active = [t for t in tabs if t.get('active') is True]\n118:     need(len(active) == 1, 'exactly one actual active top tab is required')\n119:     if platform == 'win32' and version == '6.0.65':\n120:         windows_active_tab_paint(value, active[0])\n121:     else:\n122:         need(rgb(active[0].get('background')) == rgb(value.get('rootPanel')),\n123:              'active tab does not use the root page paint')"
+    },
+    {
+      "path": "tools/mouse665-windows-retained-643-polish-acceptance.py",
+      "snapshot": "/tmp/mouse64-to65-migration/active65-paint-audit/before/tools/mouse665-windows-retained-643-polish-acceptance.py",
+      "bytes": 45681,
+      "sha256": "a5a4c197e35789e9ef6bfc1e227b2b8e7f6cf345461b31c91bc14a063407afe3",
+      "gitBlob": "fd19dddd65194184e3784ca6ee83a4bc91b33801",
+      "lines": [
+        539,
+        553
+      ],
+      "text": "539:     rows = write.get('chrome', [])\n540:     need([(r.get('mode'), r.get('theme')) for r in rows] == [('rounded', 'light'), ('rounded', 'dark'), ('square', 'light'), ('square', 'dark')], 'both real shapes/themes are required')\n541:     captures = facts.get('captures', [])\n542:     need([c.get('filename') for c in captures] == list(CAPTURES) and written.get('captures') == captures[:-1], 'native frame ledger differs')\n543:     by_name = {c['filename']: c for c in captures}\n544:     for row in rows:\n545:         chrome(row.get('state', {}), row['theme'], row['mode'], platform, version=facts['version']); media(row.get('media', {}), row['theme'])\n546:         need(row.get('native') == {'source': row['theme'], 'dark': row['theme'] == 'dark'}, 'actual native theme differs')\n547:         name = 'mouse-643-chrome-' + row['mode'] + '-' + row['theme'] + '.png'\n548:         need(row.get('capture') == name, 'chrome is not bound to its actual frame')\n549:         P.verify_capture(bound, by_name[name], name, row.get('pages', []), shell=True, shell_count=1)\n550:         if row['mode'] == 'square':\n551:             hover = row.get('hover', {}); name = 'mouse-643-traffic-' + row['theme'] + '.png'\n552:             need(hover.get('capture') == name, 'traffic native frame missing')\n553:             traffic_hover(hover, row['theme'], platform, by_name[name].get('contentBounds'), version=facts['version'])"
+    },
+    {
+      "path": "desktop/mouse/mac-workspace-polish.css",
+      "snapshot": "/tmp/mouse64-to65-migration/active65-paint-audit/before/desktop/mouse/mac-workspace-polish.css",
+      "bytes": 16634,
+      "sha256": "08db3610b12b37398e24b3622a5a0ea009ea27ed55256f50199bff6ec833c6f5",
+      "gitBlob": "e486a4039b83e5b12589d2b197fbbb6a12f071b2",
+      "lines": [
+        3,
+        35
+      ],
+      "text": "3: :root:is([data-platform=darwin],[data-platform=win32]) .toolbar{\n4:  /* Resolve against this bar's local palette, including custom header colors. */\n5:  --mouse-active-tab-surface:var(--bg);\n6:  --mouse-active-tab-ink:var(--text);\n7: }\n8: \n9: /* The selected tab shares its neighbours' base paint. Only its lower half\n10:    fades into the local header; titles never change the strip's geometry. */\n11: :root:is([data-platform=darwin],[data-platform=win32]) .toolbar #tabstrip .tab-item{\n12:  flex:0 1 230px;min-width:var(--mouse-tab-min-width,0px);max-width:230px;transition:none;\n13: }\n14: :root:is([data-platform=darwin],[data-platform=win32]) .toolbar #tabstrip .tab-item.active{\n15:  background:var(--mouse-active-tab-surface);color:var(--mouse-active-tab-ink);\n16:  border-color:transparent;box-shadow:none;\n17: }\n18: /* Keep an exact transparent final pixel row at either display scale. */\n19: :root:is([data-platform=darwin],[data-platform=win32])[data-theme]:not([data-glass-top=true]) .toolbar #tabstrip .tab-item.active{\n20:  background:linear-gradient(180deg in srgb,var(--mouse-active-tab-surface) 50%,transparent calc(100% - 1px))!important;\n21:  opacity:1;\n22: }\n23: :root:is([data-platform=darwin],[data-platform=win32])[data-theme]:not([data-glass-top=true]) .toolbar #tabstrip .tab-item.active .tab-title{font-weight:600}\n24: :root:is([data-platform=darwin],[data-platform=win32])[data-surface-top=custom] .toolbar{--mouse-active-tab-surface:var(--panel)}\n25: :root:is([data-platform=darwin],[data-platform=win32]) .toolbar #tabstrip .tab-item :is(.tab-title,.tab-close,.tab-mute){color:inherit}\n26: :root:is([data-platform=darwin],[data-platform=win32]) .toolbar #tabstrip .tab-title{background:transparent!important;box-shadow:none}\n27: :root:is([data-platform=darwin],[data-platform=win32])[data-pane-mode=square] .toolbar #tabstrip .tab-item,\n28: :root:is([data-platform=darwin],[data-platform=win32])[data-pane-mode=square] .toolbar #tabstrip .tab-item>button{\n29:  border-radius:0;\n30: }\n31: \n32: /* Fields and inactive tab cards own a surface; ordinary tools reveal the bar. */\n33: :root:is([data-platform=darwin],[data-platform=win32])[data-surface-top=custom] .toolbar input,\n34: :root:is([data-platform=darwin],[data-platform=win32])[data-surface-top=custom] .toolbar #tabstrip .tab-item:not(.active){\n35:  background:var(--panel)!important;color:var(--text);border-color:var(--line);box-shadow:none;"
+    },
+    {
+      "path": "desktop/mouse/mac-workspace-polish.css",
+      "snapshot": "/tmp/mouse64-to65-migration/active65-paint-audit/before/desktop/mouse/mac-workspace-polish.css",
+      "bytes": 16634,
+      "sha256": "08db3610b12b37398e24b3622a5a0ea009ea27ed55256f50199bff6ec833c6f5",
+      "gitBlob": "e486a4039b83e5b12589d2b197fbbb6a12f071b2",
+      "lines": [
+        66,
+        77
+      ],
+      "text": "66: /* Square grid tabs meet the top edge. The space below is actual workspace\n67:    backdrop, matching the gaps between panes, never a painted header rule.\n68:    Rounded mode keeps its original 4px toolbar inset, 9px tabs and 6px gap. */\n69: :root:is([data-platform=darwin],[data-platform=win32])[data-pane-mode=square][data-view-mode=grid] .toolbar{padding-top:var(--chrome-inset);padding-bottom:0;border-bottom:0!important}\n70: :root:is([data-platform=darwin],[data-platform=win32])[data-pane-mode=square][data-view-mode=grid] #workspace{padding-top:var(--workspace-gap)}\n71: :root:is([data-platform=darwin],[data-platform=win32])[data-pane-mode=square][data-view-mode=grid] .toolbar #tabstrip{align-self:stretch;height:auto;margin-block:0;padding-block:0;gap:var(--mouse-tab-gap,1px)}\n72: :root:is([data-platform=darwin],[data-platform=win32])[data-pane-mode=square][data-view-mode=grid] .toolbar #tabstrip .tab-item,\n73: :root:is([data-platform=darwin],[data-platform=win32])[data-pane-mode=square][data-view-mode=grid] .toolbar #tabstrip .tab-item>button{margin-block:0;border-radius:0}\n74: :root:is([data-platform=darwin],[data-platform=win32])[data-pane-mode=square][data-view-mode=grid][data-theme] .toolbar #tabstrip .tab-item:not(.active){\n75:  background:color-mix(in srgb,var(--panel) 50%,transparent)!important;background-image:none!important;\n76: }\n77: :root:is([data-platform=darwin],[data-platform=win32])[data-pane-mode=square][data-view-mode=grid] .toolbar{--mouse-active-tab-surface:color-mix(in srgb,var(--panel) 50%,transparent)}"
+    },
+    {
+      "path": "desktop/mouse/appearance.css",
+      "snapshot": "/tmp/mouse64-to65-migration/active65-paint-audit/before/desktop/mouse/appearance.css",
+      "bytes": 8339,
+      "sha256": "51b3c95aac93b29b4ca74b141a94bc02fa736c3ed8e69f05cc63cade5cd7ca47",
+      "gitBlob": "3944951247ff6cce166655e6ad6d30b60bc404d6",
+      "lines": [
+        63,
+        80
+      ],
+      "text": "63: :root:is([data-platform=darwin],[data-platform=win32]):not([data-surface-top=custom]):not([data-glass-top=true]) .toolbar{\n64:  background:var(--mouse-top-default-background,linear-gradient(180deg in srgb,var(--panel),var(--mouse-grid-seam,var(--line))))!important;\n65:  background-color:var(--bg)!important;\n66: }\n67: :root[data-surface-top=custom] .toolbar {\n68:  --text:var(--mouse-top-ink);--muted:var(--mouse-top-ink);--panel:var(--mouse-top-control);--bg:var(--mouse-top-control);--line:var(--mouse-top-line);--hover:var(--mouse-top-hover);--glass:var(--mouse-top-control);--accent:var(--mouse-top-focus);\n69:  background:var(--mouse-top-background)!important;color:var(--mouse-top-ink);color-scheme:var(--mouse-top-scheme);border-bottom-color:var(--mouse-top-line);\n70: }\n71: :root[data-surface-bottom=custom] #statusbar,\n72: :root[data-surface-bottom=custom] body:has(#desktop-tray[open]) #statusbar {\n73:  --text:var(--mouse-bottom-ink);--muted:var(--mouse-bottom-ink);--panel:var(--mouse-bottom-control);--bg:var(--mouse-bottom-control);--line:var(--mouse-bottom-line);--hover:var(--mouse-bottom-hover);--glass:var(--mouse-bottom-control);--accent:var(--mouse-bottom-focus);\n74:  background:var(--mouse-bottom-background)!important;color:var(--mouse-bottom-ink);color-scheme:var(--mouse-bottom-scheme);border-top-color:var(--mouse-bottom-line);\n75: }\n76: /* A nearly opaque local control surface keeps even opposite gradient stops\n77:    readable. It never changes the requested header alpha or whole-element opacity. */\n78: :root:not([data-platform=darwin]):not([data-platform=win32])[data-surface-top=custom] .toolbar :is(button,select,input,.tab-item),\n79: :root:not([data-platform=darwin]):not([data-platform=win32])[data-surface-bottom=custom] #statusbar :is(button,select,input,.brand,.layout-label,#status) {\n80:  background:var(--panel)!important;color:var(--text);border-color:var(--line);box-shadow:0 1px 0 rgba(255,255,255,.08) inset;"
+    },
+    {
+      "path": "desktop/mouse/chrome-glass.css",
+      "snapshot": "/tmp/mouse64-to65-migration/active65-paint-audit/before/desktop/mouse/chrome-glass.css",
+      "bytes": 3116,
+      "sha256": "921eded4f6d6fb54c9e8be407596c2bea4f6c25f044adb0ee1136abd8d29af8d",
+      "gitBlob": "fecb393dbc034a1d8c9477d6429f2c47053291f6",
+      "lines": [
+        19,
+        25
+      ],
+      "text": "19: :root:is([data-platform=darwin],[data-platform=win32])[data-glass-top=true][data-theme] .toolbar #tabstrip .tab-item.active{\n20:  background:linear-gradient(180deg in srgb,color-mix(in srgb,var(--panel) 16%,transparent) 50%,transparent calc(100% - 1px))!important;\n21: }\n22: :root:is([data-platform=darwin],[data-platform=win32])[data-glass-top=true][data-theme] .toolbar #tabstrip .tab-item.active:hover{\n23:  background:linear-gradient(180deg in srgb,color-mix(in srgb,var(--panel) 24%,transparent) 50%,transparent calc(100% - 1px))!important;\n24: }\n25: :root:is([data-platform=darwin],[data-platform=win32])[data-glass-top=true] .toolbar .tab-item.active .tab-title{font-weight:600}"
+    }
+  ],
+  "limits": {
+    "testsRun": false,
+    "browserRun": false,
+    "nativeRun": false,
+    "newNativeReceipt": false,
+    "actualNativeFailureClaim": false,
+    "sourceOrActiveWorktreeEdited": false,
+    "refsEdited": false,
+    "networkFetch": false,
+    "logsOrArchivesFetched": false,
+    "acceptanceClaim": false,
+    "futureDraftMayChange": true
+  },
+  "supportArtifacts": [
+    {
+      "path": "/tmp/mouse64-to65-migration/active65-paint-audit/before.json",
+      "bytes": 6814,
+      "sha256": "c0f16fb594b2aa6d35071f88f6ff2664ab1033f96ea39ef83ac5e17e5bd8964a"
+    },
+    {
+      "path": "/tmp/mouse64-to65-migration/active65-paint-audit/after.json",
+      "bytes": 13966,
+      "sha256": "87b2fa4942d88a0e756a511f98331fae5426d27fb84832c3aac33d688dbce7ab"
+    },
+    {
+      "path": "/tmp/mouse64-to65-migration/active65-paint-audit/stylesheet-cascade.json",
+      "bytes": 21333,
+      "sha256": "14a05dd10ab1b7abec2b6fe1743fd7bf1d4a1db804e8ee60b70c189c77524a88"
+    }
+  ]
+}

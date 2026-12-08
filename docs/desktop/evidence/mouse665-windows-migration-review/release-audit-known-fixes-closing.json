@@ -1,0 +1,139 @@
+{
+  "schema": 1,
+  "observedAtUtc": "2026-12-08T03:38:16.729836+00:00",
+  "root": "/tmp/mouse65-windows-release",
+  "headBeforeHashing": "439806994d4a9cd16815e2b29dfaa1269252b62e",
+  "branch": "fix/mouse65-windows-release",
+  "readOnly": true,
+  "files": [
+    {
+      "path": ".github/workflows/mouse-windows-ui65.yml",
+      "size": 15604,
+      "sha256": "581b271e60fc65b24873a4a2e753fff79c1c0a2603aa3bae7fa56d96722fef96"
+    },
+    {
+      "path": "desktop/mouse665-windows-build.cjs",
+      "size": 500,
+      "sha256": "6b3407d79559aa825940403a5ca228ac30a4aa39a33066bc34f46da3853bd9a0"
+    },
+    {
+      "path": "desktop/mouse-main.cjs",
+      "size": 73040,
+      "sha256": "a939f3942615ef00ea316592be4560de5f7798e76168a1949d7f4c9d3a8468cd"
+    },
+    {
+      "path": "desktop/mouse-665-windows-notebook-smoke.cjs",
+      "size": 33307,
+      "sha256": "b0fb7c18dabb523e98ec2ddb1eef39bf899eff91a60dfb3b197a3e21c86e1231"
+    },
+    {
+      "path": "desktop/mouse-664-windows-notebook-smoke.cjs",
+      "size": 33307,
+      "sha256": "bed6adc36d2882d250149dd821f44d9a25ec87617c6c5368cb40cce8af852b48"
+    },
+    {
+      "path": "desktop/mouse-665-windows-tools-smoke.cjs",
+      "size": 13019,
+      "sha256": "b01de4bbb8517f5171d89a8052d97209a9fee8874357f15e5339a80d2b5d9aa9"
+    },
+    {
+      "path": "desktop/mouse-664-windows-tools-smoke.cjs",
+      "size": 13019,
+      "sha256": "f87f967994fef3c7a959301530ca9096daa540ce451b032f628a2c0ad109db47"
+    },
+    {
+      "path": "desktop/mouse-665-windows-input.cjs",
+      "size": 3432,
+      "sha256": "cdad51fa4029fe3b717c88da1997fe9fa6086b6e21b3e79460e28913d0857476"
+    },
+    {
+      "path": "desktop/mouse-664-windows-input.cjs",
+      "size": 1461,
+      "sha256": "dca2be819e811b7e6cd02c5087d5da190e800689dced2f793431015ea322d357"
+    },
+    {
+      "path": "desktop/mouse-windows-input.cjs",
+      "size": 3149,
+      "sha256": "dfcc59fbeccae1a25a464b0a169c1882b603b8ab3d6a2f79ec8ae365b34cbd11"
+    },
+    {
+      "path": "tools/mouse665-windows-native.py",
+      "size": 27163,
+      "sha256": "3a5a7d89c0abbc04fc3772565d082115fb2f574a9d373c59b56d8ebe3bc38ac3"
+    },
+    {
+      "path": "tools/mouse665-windows-common.py",
+      "size": 20029,
+      "sha256": "96f23c4bcc600f29bba78ad883786d4f3ab34fbf44682ce458095d65efbbbb31"
+    },
+    {
+      "path": "tools/mouse665-windows-notebook-evidence.py",
+      "size": 61035,
+      "sha256": "90d8a2e35d78018cc4974ffac9ef1f68e1ce073eb52f12c37647168625caf132"
+    },
+    {
+      "path": "tools/mouse665-windows-tools-evidence.py",
+      "size": 18385,
+      "sha256": "35245c442b1e27dbb5ca25b34b5f19c1d5a027c38305818db503e93c6cf68b8c"
+    },
+    {
+      "path": "tools/mouse665-windows-controls-evidence.py",
+      "size": 38252,
+      "sha256": "7015b11a663ae1d8a33b75f4044cc3f250754c52bc7dab234f5a7e73d3ac3853"
+    },
+    {
+      "path": "tools/mouse665-windows-retained.py",
+      "size": 86232,
+      "sha256": "fe4cd77f01c913b8a86d1f4975806c3c33147ffeffae5c5925cc713414c391b7"
+    },
+    {
+      "path": "tools/mouse665-windows-update-button.py",
+      "size": 7353,
+      "sha256": "6c9687a21eb916ddb2d77773d178c46bb1dbbd9234bbb385e08007876b763a4c"
+    },
+    {
+      "path": "tools/mouse665-windows-update-button.cjs",
+      "size": 35737,
+      "sha256": "cac83c87f6b6b8ec8a1df3bdd6000f8c923c4372eea2d13a92c784b838e17862"
+    },
+    {
+      "path": "tools/mouse665-windows-profile-upgrade.cjs",
+      "size": 29138,
+      "sha256": "7bb127646ba1818ea8fa426d35a091552c120f979728482ab8b8aacc2af16f8d"
+    },
+    {
+      "path": "tools/mouse665-windows-upgrade.py",
+      "size": 13808,
+      "sha256": "aea8e697d0b3293524198544e2ee4fd76064698915ebb70475f49f68c4a79d7e"
+    },
+    {
+      "path": "tools/mouse665-windows-upgrade-evidence.py",
+      "size": 11689,
+      "sha256": "e0d01b681999c6539d401c47c5f7f13199008fadaf9f2d2a9cd16775e089fb0e"
+    },
+    {
+      "path": "tools/mouse656-update-button.py",
+      "size": 27346,
+      "sha256": "57bf465c0b3dd1a5d327927f7805d4b4621e6ad236e476da75fb564ceef7aac7"
+    },
+    {
+      "path": "tools/mouse656-upgrade-evidence.py",
+      "size": 10604,
+      "sha256": "f6b45fe0f0967fcdf2da173f6afcd562c161e113c6a7042d6f84768d6b88571e"
+    },
+    {
+      "path": "tools/mouse-637-update-window.py",
+      "size": 50899,
+      "sha256": "e224e5730cf7043e350959ad3cc377e54f100ebc1645b44176ce9de34c468667"
+    },
+    {
+      "path": "tools/mouse665-windows-update-window.py",
+      "size": 50899,
+      "sha256": "56e16d024038a61715c05d2d6b2f22bfc9199a760df10c7cc3f9d3aadc069c5f"
+    }
+  ],
+  "headAfterHashing": "439806994d4a9cd16815e2b29dfaa1269252b62e",
+  "changedSinceLastSnapshot": [],
+  "newHelperMatchesRead": true,
+  "scopedReadbackStable": true
+}

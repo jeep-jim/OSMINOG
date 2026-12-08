@@ -1,0 +1,57 @@
+{
+  "schema": 1,
+  "kind": "mouse64-to65-migration-read-only-evidence-manifest",
+  "createdAtUTC": "2026-12-08T03:38:00.391306+00:00",
+  "base": "e5c7d8a927fc320db8ff89d9599f438f136f3d23",
+  "windows35": "43de3ed40471356d8f10238249dc535978d53611",
+  "mac65Source5": "8155100b59d1d48a002143a54ad10d1f9b5d4de8",
+  "artifacts": [
+    {
+      "name": "closed-inventory.json",
+      "path": "/tmp/mouse64-to65-migration/closed-inventory.json",
+      "bytes": 408322,
+      "sha256": "50e398f08d476921e8a57155bb9a4e6dc219efab65c0e985ffbe75dc16332b34"
+    },
+    {
+      "name": "changed-paths.tsv",
+      "path": "/tmp/mouse64-to65-migration/changed-paths.tsv",
+      "bytes": 59335,
+      "sha256": "3e942c1e08c510a1c6b8baad9bc93945f22e09d306f11b271eaf6ce4c77e73bf"
+    },
+    {
+      "name": "textual-overlap.json",
+      "path": "/tmp/mouse64-to65-migration/textual-overlap.json",
+      "bytes": 58760,
+      "sha256": "649bc179b16e2e43d15cad221f1b269bd4f1440f8c9b0a54005ed4e64455ba57"
+    },
+    {
+      "name": "version64-scan.json",
+      "path": "/tmp/mouse64-to65-migration/version64-scan.json",
+      "bytes": 203462,
+      "sha256": "c2bc6cd5fcba6aa0ec2e2a3cb51db2f6386c063dfefe91bc8c5ecef90168edb5"
+    },
+    {
+      "name": "local-draft-inventory.json",
+      "path": "/tmp/mouse64-to65-migration/local-draft-inventory.json",
+      "bytes": 51144,
+      "sha256": "880f9976380e9a221e795590eff78042696bc638d8775e7e1423b7dd974af4f1"
+    },
+    {
+      "name": "migration-impact.json",
+      "path": "/tmp/mouse64-to65-migration/migration-impact.json",
+      "bytes": 110407,
+      "sha256": "46cd6d477cfa871605d50e7e5dbaa50a34c1367186987b10a86bfab631335d38"
+    },
+    {
+      "name": "MIGRATION_IMPACT.md",
+      "path": "/tmp/mouse64-to65-migration/MIGRATION_IMPACT.md",
+      "bytes": 38712,
+      "sha256": "d04832bd4f8cf79ee59be31ab5e76456df6f27d63b45cc7f1a122c8b98d9b585"
+    }
+  ],
+  "sourceCopiesAreAnalysisOnly": true,
+  "runtimeTestsRun": false,
+  "sourceOrWorktreeMutated": false,
+  "refsMutated": false,
+  "noAcceptanceClaim": true
+}
