@@ -463,3 +463,12 @@ The separate Mac native-menu clock checkpoint is now611fa5f8664ddceb5e113f425de3
 
 
 The exact5cb full-PNG review is complete: all original Source8/9/15 cases pass, but both fully re-encoded/rehashed endpoint mutants are wrongly accepted by the Python reader too—green[7,10,13,214] and alpha[7,8,13,215] against original bottom[7,8,13,214]. Five other raw/sample/visible-color/alpha/impossible-encoding negatives still refuse. Receipt /tmp/mouse65-glass15-checkpoint-5cb-review.json (7365 bytes, SHA2569a489ff33dc8a3f94d0baffea1676004410a172ed6bfd85ddd2e6d64464cad13) and reproducer /tmp/mouse65-glass15-checkpoint-review.py preserve this bounded BLOCK. Both original worktrees remained clean and unchanged. The requested follow-up must compare all four RGBA bytes at the actual derived zero factor.
+
+
+#### Дополнение владельца перед финальной сборкой65: независимая температура тем
+
+Владелец повторно указал на пропущенное пожелание со скриншота: настройка температуры одной темы не должна применяться к другим. Светлая, тёмная и стеклянная темы получают независимые наборы оттенков/температуры; переключение темы и повторный запуск восстанавливают её собственные значения. Пресеты и сброс действуют только на выбранную тему. Это часть текущего поручения65: включить в macOS до публикации, затем перенести в Windows.
+
+Реализация ведётся отдельно в /workspace/scratch/f4e2983b5201/mouse65, ветка fix/mouse65-theme-temperature-20261208, поверх Source16 92ff20c5. Подготовка использует локальные themeTones (light/dark/glass), сохраняет прежний вид при миграции, приватный режим и совместимость действующего sync wirev1. Изолированный native665 WRITE/READ helper готовится в /workspace/scratch/f4e2983b5201/mouse65-tones-native. Immutable commits, точный scope и фактические проверки будут добавлены после завершения; эта запись не объявляет код или установленную сборку принятыми.
+
+Каноническому Source16 coordinator: включить проверенную температурную правку до финального source run и publisher pin, сохранив все уже собранные исправления. Отдельный конкурирующий выпуск не запускается. Исходные Source15 failures и нынешние Glass/Keychain ограничения сохраняются до фактического нового полного успешного run.
