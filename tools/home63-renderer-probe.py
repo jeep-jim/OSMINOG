@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Probe ASG transport with frozen source25 APKs; never release acceptance."""
+"""Probe ASG Mesa worker limits with frozen source25 APKs; never release acceptance."""
 import argparse
 import difflib
 import hashlib
@@ -17,7 +17,9 @@ import time
 SOURCE = '5043cecfecceadd2b9a741596585ab270c0c605c'
 AVD = 'mouse-home60-source'
 RENDERERS = {
-    'host-mesa-asg': ('host', 'skiagl', 'Skia (OpenGL)', 'glass-motion63', None),
+    'host-mesa-asg-lp0': ('host', 'skiagl', 'Skia (OpenGL)', 'glass-motion63', 0),
+    'host-mesa-asg-lp1': ('host', 'skiagl', 'Skia (OpenGL)', 'glass-motion63', 1),
+    'host-mesa-asg-lp2': ('host', 'skiagl', 'Skia (OpenGL)', 'glass-motion63', 2),
 }
 RENDERER_ENVIRONMENT = ('DISPLAY', 'LIBGL_ALWAYS_SOFTWARE', 'GALLIUM_DRIVER', 'LP_NUM_THREADS')
 TRANSPORT_BOOT_KEYS = ('androidboot.hardware.gltransport', 'androidboot.qemu.gltransport.name')
@@ -64,14 +66,15 @@ def changed_ini_keys(before, after):
     return sorted(key for key in before.keys() | after.keys() if before.get(key) != after.get(key))
 
 
-def prepare_asg_avd(output):
+def prepare_asg_avd(output, requested_threads):
     """Change only the freshly created named AVD's command transport before boot."""
     output.mkdir(parents=True, exist_ok=True)
     receipt = {'schema': 'mouse-home63-asg-avd-change/v1', 'diagnosticOnly': True,
                'harnessSource': os.environ.get('GITHUB_SHA'), 'expectedAvd': AVD,
-               'requestedTransport': 'asg', 'verified': False}
+               'requestedTransport': 'asg', 'requestedLpNumThreads': requested_threads, 'verified': False}
     try:
-        assert 'LP_NUM_THREADS' not in os.environ, 'Mesa worker override must be absent'
+        assert type(requested_threads) is int and requested_threads in (0, 1, 2), 'Expected zero, one or two Mesa workers'
+        assert os.environ.get('LP_NUM_THREADS') == str(requested_threads), 'AVD hook Mesa worker request differs from environment'
         assert not any(entry.name.isdigit() and 'qemu-system' in read(entry / 'comm')
                        for entry in Path('/proc').iterdir()), 'AVD hook must run before emulator launch'
         config = owned_avd_config()
@@ -130,6 +133,7 @@ def verify_asg_runtime(output, verification):
         receipt = json.loads((output / 'asg-avd-change.json').read_text())
         assert receipt.get('schema') == 'mouse-home63-asg-avd-change/v1' and receipt.get('verified') is True, 'AVD hook did not succeed'
         assert receipt.get('harnessSource') == os.environ.get('GITHUB_SHA') and receipt.get('expectedAvd') == AVD, 'AVD hook is not bound to this job'
+        assert type(receipt.get('requestedLpNumThreads')) is int and receipt['requestedLpNumThreads'] == verification['requestedLpNumThreads'], 'AVD hook Mesa worker request differs from this variant'
         before_raw = bounded_file(output / 'asg-avd-before.ini')
         after_raw = bounded_file(output / 'asg-avd-after.ini')
         assert hashlib.sha256(before_raw).hexdigest() == receipt['beforeSha256'], 'Before-AVD hash mismatch'
@@ -235,9 +239,10 @@ def verify_mesa_runtime(output, requested_threads, verification):
                'emulators': []}
     try:
         assert runtime['hostLogicalCpus'] == 4 and len(runtime['hostCpuAffinity']) == 4, 'Expected four hosted logical CPUs'
-        assert requested_threads is None, 'ASG diagnostic must use Source25 default Mesa workers'
-        expected = {'DISPLAY': ':99', 'LIBGL_ALWAYS_SOFTWARE': '1', 'GALLIUM_DRIVER': 'llvmpipe'}
-        assert runtime['wrapperEnvironment'] == dict(expected, LP_NUM_THREADS=None), 'Mesa default worker environment was not preserved'
+        assert type(requested_threads) is int and requested_threads in (0, 1, 2), 'Expected zero, one or two Mesa workers'
+        expected = {'DISPLAY': ':99', 'LIBGL_ALWAYS_SOFTWARE': '1',
+                    'GALLIUM_DRIVER': 'llvmpipe', 'LP_NUM_THREADS': str(requested_threads)}
+        assert runtime['wrapperEnvironment'] == expected, 'Mesa worker environment was not set before emulator launch'
         for entry in Path('/proc').iterdir():
             if not entry.name.isdigit() or 'qemu-system' not in read(entry / 'comm'):
                 continue
@@ -258,8 +263,11 @@ def verify_mesa_runtime(output, requested_threads, verification):
             observed = {'pid': int(entry.name), 'startTicks': int(before[19]),
                         'stableIdentity': before[19] == after[19], 'rendererEnvironment': environment,
                         'threadNames': names, 'rendererLibraryMappings': maps}
+            workers = sorted(name for name in names.values() if re.fullmatch(r'llvmpipe-\d+', name))
+            observed.update(llvmpipeWorkerNames=workers, llvmpipeWorkerCount=len(workers))
             runtime['emulators'].append(observed)
-            assert observed['stableIdentity'] and environment == expected, 'Live QEMU did not retain default Mesa workers'
+            assert observed['stableIdentity'] and environment == expected, 'Live QEMU did not inherit the requested Mesa workers'
+            assert workers == ['llvmpipe-' + str(index) for index in range(requested_threads)], 'Observed Mesa workers differ from the requested bootstrap limit'
         assert len(runtime['emulators']) == 1, 'Expected one owned emulator process'
         graphics = observe_command(output, 'surfaceflinger-before-native.txt',
                                    ['adb', 'shell', 'dumpsys', 'SurfaceFlinger'])
@@ -324,7 +332,8 @@ def main():
         'requestedRenderer': args.renderer, 'requestedEmulatorGpu': gpu,
         'requestedHwuiRenderer': hwui, 'expectedPipeline': expected_pipeline,
         'requestedLpNumThreads': lp_threads,
-        'requestedTransport': 'asg', 'mesaWorkerPolicy': 'Source25 default; LP_NUM_THREADS absent',
+        'requestedTransport': 'asg', 'mesaWorkerPolicy': 'Explicit LP_NUM_THREADS; observed before native setup',
+        'lpNumThreadsDocumentation': 'https://docs.mesa3d.org/envvars.html#envvar-LP_NUM_THREADS',
         'mesaRuntimeObservationScope': 'live QEMU environment, thread names and guest GLES before native setup',
         'diagnosticStopAfter': stop_after,
         'pipelineObservationScope': 'initial owned app launch before welcome; no test or measurement active',
@@ -403,6 +412,8 @@ if __name__ == '__main__':
     if sys.argv[1:2] == ['prepare-asg-avd']:
         parser = argparse.ArgumentParser(description='Change only the owned AVD transport before emulator launch')
         parser.add_argument('--output', type=Path, required=True)
-        prepare_asg_avd(parser.parse_args(sys.argv[2:]).output)
+        parser.add_argument('--lp-num-threads', type=int, choices=(0, 1, 2), required=True)
+        hook_args = parser.parse_args(sys.argv[2:])
+        prepare_asg_avd(hook_args.output, hook_args.lp_num_threads)
     else:
         main()
