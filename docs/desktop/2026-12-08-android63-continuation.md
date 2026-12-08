@@ -1,5 +1,15 @@
 # Android63: продолжение после восстановления рабочей среды
 
+## 09.12.2026, 06:39 KRAT — исправлен подтверждённый трёхчасовой обрыв, новый producer
+
+Producer `b43264481c9c55a25a78320efdb9f81c1eb38178`, tree `8c039f045afe34e878c93c8e1f6f3b7088d28e35`, [run48188766421/1](https://github.com/jeep-jim/OSMINOG/actions/runs/48188766421) начат08.12.2026 в23:39:27UTC. Readback branch/source подтверждён; identity SUCCESS, все3 ABI jobs выполняются. Новый полный engine ещё не получен.
+
+Предыдущий a442/run48099405591 завершился FAILURE на всех3ABI: original logs показывают `Phase deadline exceeded: build` и timeout180min. ARM64 original phase:10800.341s,exit-15; полный final evidence ZIP16201468499 проверен по API size/SHA/CRC. Это подтверждённый лимит времени, не установленный compiler/source bug. [Полные факты и изменение](https://github.com/jeep-jim/OSMINOG/blob/b43264481c9c55a25a78320efdb9f81c1eb38178/desktop/home-android/verification/2026-12-09-android63-build-deadline.md).
+
+В новом producer native hard deadline18000s, background305min, job360min; j1,16GiBswap, upstream/patch/config/dependencies сохранены.26 checkpoints×720s и bounded1204 stdout samples покрывают новое окно.16 helper tests PASS, включая полный720s simulated-clock window с реальными file I/O. Receiver d74 и publisher7a не требуют старого10800s. Это верхние границы времени, не обещание завершения за указанное время. Повторный запуск, пока этот cohort работает, не нужен.
+
+Авторизованное продолжение: дождаться всех5 SUCCESS одной source/run/attempt; скачать оба finalZIP и original API; заполнить фактический engine pin и literal hash в app d74; fresh-lease push `mouse/android63-viewport`; все24 native группы; populate reviewed preparation pin в publisher7a; подпись exact APK и настоящий signed662→663 с сохранением данных; reviewed sealed publication pin; публикация тех же bytes и полный anonymous public GET/HEAD/Range/catalog. Старый assembly helper отсутствует; существующие receiver/validators и pin templates сохранены в репозиториях. Не ослаблять проверки, не смешивать attempts/ABI, не повторять разрешение владельца на выпуск. Mac/Windows/AvtoCena вне задачи. Android62 остаётся опубликованным до завершения этих этапов.
+
 ## Текущая точка: точное Gradle routing, новый producer a442 — 08.12.2026
 
 Новый source `a4423ce2e8df143b90e7101cea5339fb4dbe39ba`, parent `3b395a2060c548f64067047fb5135da01d83e23f`, tree `e337c9bf43631b22212f4c5c7c63e688f13ac3d8`: [run48099405591/1](https://github.com/jeep-jim/OSMINOG/actions/runs/48099405591), workflow445330276. Push/readback подтверждён15:54:56UTC; run создан15:54:58UTC. При чтении API run имеет `in_progress`, conclusion=null, updated_at15:56:09UTC (22:56:09 KRAT). Identity job [147594743181](https://github.com/jeep-jim/OSMINOG/actions/runs/48099405591/job/147594743181) SUCCESS: actual BuildID `20261208155546`, original output15:55:46.392642UTC, referenceBuildIdReused=false. Полного успешного producer нет. [Точная задача, исходные отказы и проверки](https://github.com/jeep-jim/OSMINOG/blob/a4423ce2e8df143b90e7101cea5339fb4dbe39ba/desktop/home-android/verification/2026-12-08-android63-production-menu-engine.md).
