@@ -388,14 +388,34 @@ test('a temporary OS credential refusal is recoverable in place without replacin
   await assert.rejects(fs.stat(reopened.signoutFile), {code: 'ENOENT'});
 });
 
-test('an expired refresh cannot unlock a protected profile or erase its recoverable account label', async t => {
+test('an expired legacy refresh cannot unlock a protected profile or erase its recoverable account label', async t => {
   const f = await environment(t), first = f.client('startup-expired');
   await create(first); await first.operation('ack-recovery');
+  // Reproduce the retained pre65 wire record. New registrations deliberately
+  // receive a persistent device family and cannot stand in for an old expiry.
+  first.tokens.refreshExpiresAt = f.clock.value + 30 * 24 * 60 * 60 * 1000;
+  f.service.run('UPDATE sessions SET persistent=0,refresh_expires=? WHERE account_id=2', first.tokens.refreshExpiresAt);
+  await first.persist();
   const bytes = await fs.readFile(first.filename); first.dispose(); f.clock.value += 31 * 24 * 60 * 60 * 1000;
   const reopened = f.client('startup-expired');
   assert.deepEqual(await reopened.startupAccess(2), {allowed: false, accountId: 2, reason: 'expired', retryable: false, offline: false});
   assert.equal(reopened.state().accountId, 2); assert.equal(reopened.tokens, null);
   assert.deepEqual(await fs.readFile(reopened.filename), bytes);
+});
+
+test('the retained desktop client can refresh a new persistent device family after thirty-one days', async t => {
+  const f = await environment(t), first = f.client('persistent-compatible');
+  await create(first); await first.operation('ack-recovery');
+  const refresh = first.tokens.refreshToken;
+  assert.equal(first.tokens.refreshExpiresAt, Number.MAX_SAFE_INTEGER);
+  first.dispose(); f.clock.value += 31 * 24 * 60 * 60 * 1000;
+  const reopened = f.client('persistent-compatible');
+  assert.equal((await reopened.startupAccess(2)).allowed, true);
+  await reopened.request('GET', '/me');
+  assert.equal(reopened.tokens.refreshToken, refresh);
+  assert.equal(reopened.tokens.refreshExpiresAt, Number.MAX_SAFE_INTEGER);
+  assert.ok(reopened.tokens.accessExpiresAt > f.clock.value);
+  assert.equal(reopened.state().accountId, 2);
 });
 
 test('a server-rejected session stays locked across an offline restart until a new real login', async t => {
