@@ -1,7 +1,7 @@
 /* mouse.black: scoped browser chrome; webpage styles are not touched. */
 .toolbar #tabstrip{flex:0 1 auto;min-width:0;gap:var(--mouse-tab-gap,4px);overflow:hidden}
 .toolbar #tabstrip .tab-item{flex:0 1 230px;min-width:var(--mouse-tab-min-width,0px);max-width:230px;position:relative}
-.toolbar #tabstrip[data-single-window=true]{overflow-x:auto;overflow-y:hidden;overscroll-behavior-x:contain;scrollbar-width:none}
+.toolbar #tabstrip[data-single-window=true]{overflow-x:auto;overflow-y:hidden;overscroll-behavior-x:contain;scrollbar-width:none;padding-inline-end:var(--mouse-tab-end-space,0px)}
 .toolbar #tabstrip .tab-item[data-room-gap=true]{margin-left:8px}
 .toolbar #new-tab{flex:0 0 28px;margin-left:0}
 #tabstrip[data-density=compact] .tab-close,#tabstrip[data-density=icons] .tab-close,#tabstrip[data-density=micro] .tab-close{width:0;min-width:0;padding:0;overflow:hidden}

@@ -1,0 +1,144 @@
+{
+  "schema": 1,
+  "source": {
+    "sha": "2c7708b3149533c07d11645795cb6e005ec77911",
+    "runId": "48010608593",
+    "attempt": "1"
+  },
+  "pid": 33820,
+  "package": {
+    "name": "Mouse-Browser-6.0.65-mac-arm64.dmg",
+    "size": 134702357,
+    "sha256": "d628bd7374fa81f36fb304d469bb1f1b7ce8b60b6f77e8dcc757b5a926334faf"
+  },
+  "installed": {
+    "executableSha256": "39bf52f6b070c39500efdc52f2d5a0e0ceabad4d50a1cbdfa48612b2f311c0cf",
+    "asarSha256": "982dd8670c72123af301a5ae3a8ee48eed0d43799ef3f60abde6b0c72b1a847c",
+    "nativeAddonSha256": "862401b408ba5e36789edbcfc7dee2a51d51416515839b5ff8d5a7f729bb2635"
+  },
+  "archive": {
+    "artifactId": 16145833481,
+    "bytes": 518862,
+    "sha256": "b7b11d6d66cdfab74038667761da4c006434f235b217d62031ccb5476a629640",
+    "crcValid": true,
+    "ordinaryMembers": 35
+  },
+  "originalOwnerAccepted": false,
+  "originalFullscreenAccepted": false,
+  "restoreExecuted": false,
+  "rawFullscreenSha256": "053e17969cf916ef7b62f00923afda266c3934d27ec328aea5cf9a8754703ba7",
+  "readers": {
+    "mouse665-fullscreen-evidence.py": "b39dd1506cd603ebf8b1927463775d1aeeb69550b2a23c34843e1e10634cde0e",
+    "mouse665-window-clip-evidence.py": "012e60dc7a3b761c40ecc96c2f6c83fc3d00c218e770b2468d34f3f7a7209c15"
+  },
+  "partialComponents": [
+    {
+      "name": "website",
+      "nativePNG": "28528c0a83c5afbd2ac8f3f5f8eae9158cacf330954f1d50b80a5d0e76222c5d",
+      "displayPNG": "28528c0a83c5afbd2ac8f3f5f8eae9158cacf330954f1d50b80a5d0e76222c5d",
+      "windowNumber": 255,
+      "radius": 0,
+      "expectedRGB": [
+        38,
+        78,
+        126
+      ],
+      "identicalFourDocuments": true,
+      "nativeGeometryRestored": true,
+      "nativeEscapePairVerified": false
+    },
+    {
+      "name": "video-escape",
+      "nativePNG": "42d5bd084378e484ba70c11f87a1d87668ee15d555c59d7fb44c5431491c3107",
+      "displayPNG": "42d5bd084378e484ba70c11f87a1d87668ee15d555c59d7fb44c5431491c3107",
+      "windowNumber": 255,
+      "radius": 0,
+      "expectedRGB": [
+        44,
+        102,
+        70
+      ],
+      "identicalFourDocuments": true,
+      "nativeGeometryRestored": true,
+      "nativeEscapePairVerified": true
+    },
+    {
+      "name": "design-in-window-fullscreen",
+      "nativePNG": "c30c53131efb04ba3db855f07110e76c5fe77c75b7b816883dcbe8dca73d42a3",
+      "displayPNG": "c30c53131efb04ba3db855f07110e76c5fe77c75b7b816883dcbe8dca73d42a3",
+      "windowNumber": 255,
+      "radius": 0,
+      "expectedRGB": [
+        38,
+        78,
+        126
+      ],
+      "identicalFourDocuments": true,
+      "nativeGeometryRestored": true,
+      "nativeEscapePairVerified": false
+    },
+    {
+      "name": "design-in-pane-fullscreen",
+      "nativePNG": "80dbd9b841e4be746648b12f5a35a638dd0f7ff8a67919c0b638ba87f194432a",
+      "displayPNG": "80dbd9b841e4be746648b12f5a35a638dd0f7ff8a67919c0b638ba87f194432a",
+      "windowNumber": 255,
+      "radius": 0,
+      "expectedRGB": [
+        38,
+        78,
+        126
+      ],
+      "identicalFourDocuments": true,
+      "nativeGeometryRestored": true,
+      "nativeEscapePairVerified": true
+    },
+    {
+      "name": "thirteen-light",
+      "nativePNG": "000e13dd408e85285cdbd68f7d5b046ff50093efdcf90e22522d592e05a35bcf",
+      "displayPNG": "5d3f3b8e25c70da704094482bc57fc799a66f6444c4afbea4499e8ea0ab36f29",
+      "shellPNG": "287317e7d61b44380f3ec0a639bcadd8531e4b1f6721f1afb5fc9f906bc078c0",
+      "windowNumber": 255,
+      "radius": 12,
+      "compared": 38486,
+      "mismatched": 0,
+      "clipped": 46,
+      "actualNativeMaskObserved": true
+    },
+    {
+      "name": "thirteen-dark",
+      "nativePNG": "82e20e5c3b3e516ed40e71352192a36f438a0615e821544e105ee49932e16430",
+      "displayPNG": "5da0e4fa62b4eec6e3b0caf900e71b1eedc65f9eaa9302a7e1813ed7a7502bd3",
+      "shellPNG": "0dbeae01e24aec2fd1b0c4efc7704476dd4467ea657528cda414769d209634fc",
+      "windowNumber": 255,
+      "radius": 12,
+      "compared": 38486,
+      "mismatched": 0,
+      "clipped": 46,
+      "actualNativeMaskObserved": true
+    }
+  ],
+  "header100Failure": {
+    "stripBounds": {
+      "x": 207.390625,
+      "y": 4,
+      "width": 695.609375,
+      "height": 32,
+      "right": 903,
+      "bottom": 36
+    },
+    "activeBounds": {
+      "x": 875.859375,
+      "y": 4,
+      "width": 28,
+      "height": 32,
+      "right": 903.859375,
+      "bottom": 36
+    },
+    "scrollLeft": 2226,
+    "scrollWidth": 2922,
+    "clientWidth": 696,
+    "rightOverflowCSSPixels": 0.859375,
+    "independentReaderRefusal": "new/selected tab was not automatically exposed within the header"
+  },
+  "scope": "Only the six preceding original captures, mask observations, document/native geometry and two Escape pairs were independently verified. The original final header and whole owner gate remain rejected; no restore executed."
+}

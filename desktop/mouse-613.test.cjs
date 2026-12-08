@@ -1,6 +1,6 @@
 'use strict';
 const test=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs');
-const {ordered,swapOrder,swapSlots,headerTabs,tabstripFit,moveLibraryControls,tabstripAvailableWidth}=require('./mouse/mouse-613-ui.js');
+const {ordered,swapOrder,swapSlots,headerTabs,tabstripFit,tabstripScrollPosition,moveLibraryControls,tabstripAvailableWidth}=require('./mouse/mouse-613-ui.js');
 test('actual classic-tab transition captures only the still-visible prior page and rejects a stale room/request',async()=>{
  const vm=require('node:vm'),source=fs.readFileSync(require('node:path').join(__dirname,'mouse/browser.js'),'utf8'),line=source.split('\n').find(line=>line.includes('async function showClassic('));
  for(const stale of ['', 'room', 'request', 'visible']){
@@ -30,6 +30,32 @@ test('single-window fitting retains real favicon width and scrolls overflow inst
  const thirteen=tabstripFit(1000,13,{single:true,groupGap:true}),hundred=tabstripFit(1000,100,{single:true,groupGap:true});
  assert.equal(thirteen.overflow,false);assert.ok(thirteen.tabWidth>55);assert.equal(hundred.width,1000);assert.equal(hundred.minWidth,28);assert.equal(hundred.tabWidth,28);assert.equal(hundred.density,'icons');assert.equal(hundred.overflow,true);
  assert.equal(tabstripFit(1000,12,{roomGrid:true}).minWidth,0);assert.equal(tabstripFit(1000,12,{roomGrid:true}).gap,1);
+});
+test('Source15 fractional final edge receives real end space and an outward scroll target; original visibility guard still rejects it',()=>{
+ const path=require('node:path'),fixture=JSON.parse(fs.readFileSync(path.join(__dirname,'../tools/fixtures/mouse665-header-source15.json'),'utf8'));
+ const original=fs.readFileSync(path.join(__dirname,'../docs/desktop/evidence/mouse665-source15-owner-header/mouse665-fullscreen.json'));
+ assert.equal(require('node:crypto').createHash('sha256').update(original).digest('hex'),fixture.originalReceiptSha256);assert.deepEqual(fixture.hundred,JSON.parse(original).tabs.hundred);assert.equal(fixture.originalOwnerAccepted,false);
+ const value=fixture.hundred,active=value.tabs.find(tab=>tab.active),bounds={left:value.bounds.x,right:value.bounds.right},tab={left:active.bounds.x,right:active.bounds.right};
+ assert.equal(active.bounds.right-value.bounds.right,.859375);assert.equal(value.scrollLeft,value.scrollWidth-value.clientWidth);
+ const source=fs.readFileSync(path.join(__dirname,'mouse-665-fullscreen-smoke.cjs'),'utf8'),guard=source.match(/function assertHeader\([\s\S]*?\n\}/)?.[0];assert.ok(guard);
+ const assertHeader=new(require('node:vm').Script)('('+guard+')').runInNewContext({assert});
+ assert.throws(()=>assertHeader(value,100),/already visible/);
+ const fit=tabstripFit(value.bounds.width,100,{single:true,groupGap:true}),target=tabstripScrollPosition(value.scrollLeft,bounds,tab);
+ assert.equal(fit.endSpace,1);assert.equal(fit.minWidth,28);assert.equal(fit.tabWidth,28);assert.equal(target,2227);
+ const actualEnd=active.bounds.right+value.scrollLeft-value.bounds.x,newMaximum=Math.round(actualEnd+fit.endSpace)-value.clientWidth;
+ assert.equal(newMaximum,2227);assert.ok(active.bounds.right-(Math.min(target,newMaximum)-value.scrollLeft)<=value.bounds.right);
+ assert.equal(tabstripFit(1000,12,{roomGrid:true}).endSpace,0);assert.equal(tabstripFit(1000,0,{single:true}).endSpace,0);
+});
+test('automatic tab reveal rounds toward the hidden edge and leaves already visible/manual positions unchanged',()=>{
+ const bounds={left:207.390625,right:903};
+ assert.equal(tabstripScrollPosition(2226,bounds,{left:875.859375,right:903.859375}),2227);
+ assert.equal(tabstripScrollPosition(100,bounds,{left:207.25,right:235.25}),99);
+ assert.equal(tabstripScrollPosition(5.5,bounds,{left:220,right:248}),5.5);
+ for(let fractional=1;fractional<64;fractional++){
+  const delta=fractional/64;
+  assert.equal(tabstripScrollPosition(200,bounds,{left:875+delta,right:903+delta}),201);
+  assert.equal(tabstripScrollPosition(200,bounds,{left:bounds.left-delta,right:bounds.left+28-delta}),199);
+ }
 });
 test('saved tab order uses live IDs and appends new tabs without duplication',()=>{const tabs=['a','b','c'].map(id=>({id}));assert.deepEqual(ordered(tabs,['b','missing','b']).map(t=>t.id),['b','a','c']);assert.deepEqual(ordered(tabs,null).map(t=>t.id),['a','b','c']);assert.deepEqual(swapOrder(tabs,[],'a','c'),['c','b','a']);assert.deepEqual(swapOrder(tabs,[],'a','unknown'),['a','b','c']);assert.deepEqual(tabs.map(t=>t.id),['a','b','c']);});
 test('pane drop exchanges occupied or empty slots without altering original layout',()=>{const slots={p1:'a',p2:'b',p3:''};assert.deepEqual(swapSlots(slots,'p1','p2'),{p1:'b',p2:'a',p3:''});assert.deepEqual(swapSlots(slots,'p1','p3'),{p1:'',p2:'b',p3:'a'});assert.deepEqual(slots,{p1:'a',p2:'b',p3:''});});

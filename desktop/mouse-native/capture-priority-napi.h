@@ -62,7 +62,12 @@ static void callJS(napi_env env,napi_value callback,void*,void* raw){
  napi_get_undefined(env,&undefined);if(napi_call_function(env,undefined,callback,1,&value,&result)!=napi_ok){held.pending=false;pendingSerial=0;}
 }
 static napi_value status(napi_env env,napi_callback_info){
+ const double observedAt=now();
  napi_value value;napi_create_object(env,&value);boolean(env,value,"installed",installed);boolean(env,value,"owned",owned());boolean(env,value,"pending",held.pending);boolean(env,value,"shortcutEnabled",shortcutEnabled);boolean(env,value,"screenAlreadyAllowed",CGPreflightScreenCaptureAccess());boolean(env,value,"buttonRegion",valid(region));number(env,value,"menuCount",menus.count);number(env,value,"windowNumber",mouseWindow?mouseWindow.windowNumber:0);number(env,value,"serial",serial);number(env,value,"pendingSerial",pendingSerial);number(env,value,"delivered",delivered);number(env,value,"completed",completed);number(env,value,"queuedAt",queuedAt);number(env,value,"deliveredAt",deliveredAt);number(env,value,"completedAt",completedAt);number(env,value,"menuBeganAt",menuBeganAt);number(env,value,"menuEndedAt",menuEndedAt);number(env,value,"lastTrigger",lastTrigger);boolean(env,value,"lastCaptured",lastCaptured);
+ // A read-only clock witness shares the exact source and precision of native
+ // delivery. JS Date.now() truncates milliseconds and cannot order that event.
+ napi_value clock;napi_create_string_utf8(env,"NSDate.timeIntervalSince1970*1000",NAPI_AUTO_LENGTH,&clock);napi_set_named_property(env,value,"clock",clock);
+ number(env,value,"observedAt",observedAt);number(env,value,"pid",NSProcessInfo.processInfo.processIdentifier);
  return value;
 }
 static void clear(void*){

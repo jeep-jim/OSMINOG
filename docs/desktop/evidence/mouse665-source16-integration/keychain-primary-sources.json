@@ -1,0 +1,46 @@
+{
+  "schema": 1,
+  "scope": "Official Electron44.5.0 primary source provenance, independently re-fetched through GitHub and byte identity verified; no runtime or cipher migration acceptance",
+  "sources": [
+    {
+      "local": "docs_api_safe-storage.md",
+      "path": "docs/api/safe-storage.md",
+      "url": "https://github.com/electron/electron/blob/v44.5.0/docs/api/safe-storage.md",
+      "remoteRef": "v44.5.0",
+      "remoteGitBlob": "30d76a8b9bd888f988d95be3feb0927a12037d49",
+      "localGitBlob": "30d76a8b9bd888f988d95be3feb0927a12037d49",
+      "bytes": 7555,
+      "sha256": "a6cba163c4fb5853352e44bd4508ef78f3ea87ec2bf963599f7cf68b5616f536"
+    },
+    {
+      "local": "shell_browser_api_electron_api_safe_storage.cc",
+      "path": "shell/browser/api/electron_api_safe_storage.cc",
+      "url": "https://github.com/electron/electron/blob/v44.5.0/shell/browser/api/electron_api_safe_storage.cc",
+      "remoteRef": "v44.5.0",
+      "remoteGitBlob": "a5a765fe8ebfac1796f1d0be2ff03ed8f6ffbe5a",
+      "localGitBlob": "a5a765fe8ebfac1796f1d0be2ff03ed8f6ffbe5a",
+      "bytes": 12506,
+      "sha256": "8cbfe4b077759bf3c7f0228416bd6c63d887af8876e04cfd62c97e61e2cb6c64"
+    },
+    {
+      "local": "shell_browser_electron_browser_main_parts.cc",
+      "path": "shell/browser/electron_browser_main_parts.cc",
+      "url": "https://github.com/electron/electron/blob/v44.5.0/shell/browser/electron_browser_main_parts.cc",
+      "remoteRef": "v44.5.0",
+      "remoteGitBlob": "d1c59d2dd365f89e9ce807849aab1d32b4b5acf9",
+      "localGitBlob": "d1c59d2dd365f89e9ce807849aab1d32b4b5acf9",
+      "bytes": 29013,
+      "sha256": "a98dca5d63bb89a2904fcb3318590b9f52d885a390c95e2a6c1ce183938ff846"
+    },
+    {
+      "local": "DEPS",
+      "path": "DEPS",
+      "url": "https://github.com/electron/electron/blob/v44.5.0/DEPS",
+      "remoteRef": "v44.5.0",
+      "remoteGitBlob": "bec10f97e647e64e395b1ef390062efe61944b12",
+      "localGitBlob": "bec10f97e647e64e395b1ef390062efe61944b12",
+      "bytes": 8472,
+      "sha256": "c2b7667829993049e7a9ee9038b0f754fa5e7e50d250e35edefe8030a97e4068"
+    }
+  ]
+}

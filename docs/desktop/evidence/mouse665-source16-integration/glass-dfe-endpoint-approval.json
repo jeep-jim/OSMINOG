@@ -1,0 +1,107 @@
+{
+  "schema": 1,
+  "decision": "APPROVE",
+  "scope": "Exact Glass endpoint observer/reader followup only; no new installed acceptance",
+  "checkpoint": "dfe347779cac67f798a6d88768a7656de257ca18",
+  "soleParent": "5cb1348acd86229655f1bf3fb77ac4a29f190c6f",
+  "tree": "3db4d5907b87cc961650c32e6462dd79993bae9b",
+  "fileHashes": {
+    "desktop/mouse-665-glass-tabs.cjs": "3c6fc5aaf6d73855b23a7a50b0150d7734df34fe3511c6c197b6e88c6d82b640",
+    "desktop/mouse-665-glass-tabs.test.cjs": "ed446bd090bb8e52ee1f523b1664cf641b13eafcccb0747405c9ea888710fb9d",
+    "tools/mouse665-glass-evidence.py": "f9982e3d6985919c32561489048151c8efd5b27e5532b58da9ac12744726cb50",
+    "tools/test_mouse665_glass_evidence.py": "14bb28cebb967494f6c1d8356b76aee0d603fc6e8415b907cd2955785fdd0d82"
+  },
+  "original15": {
+    "source": {
+      "sha": "2c7708b3149533c07d11645795cb6e005ec77911",
+      "runId": "48010608593",
+      "attempt": "1"
+    },
+    "originalFailure": {
+      "name": "AssertionError",
+      "message": "fade actual fade color differs"
+    },
+    "reportSHA256": "55853a97bee175440890982a8a9b9eb075aa2bdd5ebd39eb7389fc6d484ad842",
+    "pngs": {
+      "paint": {
+        "size": 164564,
+        "sha256": "98d2c0bf86993c21594f9050b2b39922b4c5a8723aaa051a284c1fb024e0eb66"
+      },
+      "under": {
+        "size": 164364,
+        "sha256": "3c6179aa9fb70c19d0bcf72990ab1708ae1352e93d0cacd8addfa8db0a9ac258"
+      }
+    },
+    "independentReaderAccepted": true
+  },
+  "mutants": [
+    {
+      "name": "bottom-one-premul",
+      "RGBA": [
+        7,
+        10,
+        13,
+        214
+      ],
+      "compatiblePremul": [
+        6,
+        8,
+        11,
+        214
+      ],
+      "updatedDeclaredSample": true,
+      "updatedHash": true,
+      "paintSHA256": "047c905866088d75f41b1a764cea995cba6951b9a530136707ed74eca8bf8fc4",
+      "readerRefusal": "Mac65 Glass tabs: actual midpoint fade pixels differ at transparent endpoint: bottom"
+    },
+    {
+      "name": "bottom-one-alpha",
+      "RGBA": [
+        7,
+        8,
+        13,
+        215
+      ],
+      "compatiblePremul": [
+        6,
+        7,
+        11,
+        215
+      ],
+      "updatedDeclaredSample": true,
+      "updatedHash": true,
+      "paintSHA256": "a7ff2f5eb3e97b428ccd0b9bc14837b72c506a5267450db4eadb6290013c9bd4",
+      "readerRefusal": "Mac65 Glass tabs: actual midpoint fade pixels differ at transparent endpoint: bottom"
+    }
+  ],
+  "js": [
+    {
+      "name": "original15",
+      "accepted": true,
+      "reason": null
+    },
+    {
+      "name": "bottom-one-premul",
+      "accepted": false,
+      "reason": "bottom actual fade color or alpha differs at transparent endpoint\n+ actual - expected\n\n  [\n    7,\n+   10,\n-   8,\n    13,\n    214\n  ]\n"
+    },
+    {
+      "name": "bottom-one-alpha",
+      "accepted": false,
+      "reason": "bottom actual fade color or alpha differs at transparent endpoint\n+ actual - expected\n\n  [\n    7,\n    8,\n    13,\n+   215\n-   214\n  ]\n"
+    }
+  ],
+  "priorReview": {
+    "path": "/tmp/mouse65-glass15-checkpoint-5cb-review.json",
+    "sha256": "9a489ff33dc8a3f94d0baffea1676004410a172ed6bfd85ddd2e6d64464cad13",
+    "Source8And9OriginalPositiveReplays": "previously verified; not repeated"
+  },
+  "unchanged": {
+    "premulInterval": true,
+    "CSSAndDither": true,
+    "nonzeroFactorOneByteAlphaAndRGBBound": true,
+    "rawPNGAndDeclaredSampleBinding": true
+  },
+  "observedFollowup": "Both readers derive factor from actual point/viewport/geometry then require exact RGBA equality when factor is zero",
+  "workingTreeCleanBeforeAndAfter": true
+}

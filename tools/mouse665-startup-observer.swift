@@ -182,7 +182,9 @@ func kernelFact(_ pid: Int32, budget: ReadBudget) throws -> OwnerFact {
     var info = proc_bsdinfo()
     let size = MemoryLayout<proc_bsdinfo>.stride
     try need(proc_pidinfo(pid, PROC_PIDTBSDINFO, 0, &info, Int32(size)) == Int32(size), "kernel-process-unavailable")
-    var bytes = [CChar](repeating: 0, count: Int(PROC_PIDPATHINFO_MAXSIZE))
+    // sys/proc_info.h defines PROC_PIDPATHINFO_MAXSIZE as (4*MAXPATHLEN).
+    // Swift does not import that expression macro; keep the SDK bound exactly.
+    var bytes = [CChar](repeating: 0, count: 4 * Int(MAXPATHLEN))
     let length = bytes.withUnsafeMutableBytes { proc_pidpath(pid, $0.baseAddress, UInt32($0.count)) }
     try need(length > 0 && Int(length) < bytes.count && info.pbi_pid == UInt32(pid), "kernel-path-unavailable")
     try budget.check()

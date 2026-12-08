@@ -1,0 +1,86 @@
+{
+  "schema": 1,
+  "scope": "Local source integration and independent original-evidence review; not new installed acceptance",
+  "files": {
+    "README.md": {
+      "bytes": 4098,
+      "sha256": "62457d0b955a648df62d2ba4dceea534fe3cdfdd97c747b1743c5cac7f44e7ee"
+    },
+    "glass-arm64-encoder-review.json": {
+      "bytes": 3247,
+      "sha256": "c62471a15243d8a265193e1d7bf3eb7c6a261b244985e86e01a159023d3094ac"
+    },
+    "glass-dfe-endpoint-approval.json": {
+      "bytes": 3576,
+      "sha256": "0aa14f3f95e0c7add0ffaa21ecdab28e6284208eb1401aea4d02397d496107d8"
+    },
+    "glass-endpoint-replay.py": {
+      "bytes": 5600,
+      "sha256": "43caa6733902070f4b0ae2bac31912feb3293c8359af543c5cde24d72d2d1248"
+    },
+    "glass-interval-replay.py": {
+      "bytes": 3141,
+      "sha256": "2a6779031c1edc57bc803ab71f901e010902e2903ebe245e22bf7bb216e897cd"
+    },
+    "glass-interval-review.json": {
+      "bytes": 1973,
+      "sha256": "b70e952544739f18cf9fa17c2f1765390c2586186701323a31b1e8a4bc47d6d4"
+    },
+    "glass-original-5cb-block.json": {
+      "bytes": 7365,
+      "sha256": "9a489ff33dc8a3f94d0baffea1676004410a172ed6bfd85ddd2e6d64464cad13"
+    },
+    "glass-original-block-replay.py": {
+      "bytes": 6085,
+      "sha256": "d9ea5b1293403cbe387c71ebeaae48807c4221b096f74290464ae776fb4d7a1a"
+    },
+    "glass-primary-sources.json": {
+      "bytes": 5891,
+      "sha256": "c84032728fa4953b2289e5252c4301dc2575d92b2c06bfcb5c49ecb481a79833"
+    },
+    "glass-root-node.log": {
+      "bytes": 1586,
+      "sha256": "7c9c888e024e2f54084b0cb25e9dc2a596dc709500ad2dfab7db80e22a12d2b9"
+    },
+    "glass-root-python.log": {
+      "bytes": 2142,
+      "sha256": "16f6232b3cca6de45f55410720cd8ce2f650b194aa0919a4f83aad62a0e30526"
+    },
+    "keychain-primary-sources.json": {
+      "bytes": 2104,
+      "sha256": "36ab08a6fe4f3124f1ca983cf9e27b33aaf1d81d04c0d136eaa36e11ee9f4195"
+    },
+    "kinds-final-node.log": {
+      "bytes": 1430,
+      "sha256": "9b0e4c44e2546c9da182e13a9692a442acfe9bb52f10190d88af87f73d8233a6"
+    },
+    "kinds-final-reader.log": {
+      "bytes": 1678,
+      "sha256": "9de073e9ba5d741bd7aef4aefd984dc686f59296f57b31e9a55d48f96fdd8a39"
+    },
+    "kinds-final-source-closure.log": {
+      "bytes": 2625,
+      "sha256": "ea8a3d5d2181c469001d98d4c109ccbce2ccc6af41eddffc8dc3ddaf927277e6"
+    },
+    "kinds-followup-review.json": {
+      "bytes": 2314,
+      "sha256": "98133ec2aef1451a705d65e08a148ffc831aa2a661466fd3bbf58ad9abafd5d5"
+    },
+    "kinds-retained-compatibility.json": {
+      "bytes": 4059,
+      "sha256": "7f176be625412124ef045f92dd3278465f91d8c3ee8449fde9cc8343cbdb420d"
+    },
+    "kinds-retained-replay.cjs": {
+      "bytes": 6327,
+      "sha256": "8596b20cafe53a1420a2fd094c1b3df324fa0f40525e0ea1ef0f802524440710"
+    },
+    "kinds-runtime-root.log": {
+      "bytes": 6474,
+      "sha256": "0280301adae114d9475eadd0601378c7b9f7f7c22d4a79083bc763e8fc3582a8"
+    },
+    "publisher-source-closure.json": {
+      "bytes": 1781,
+      "sha256": "2e1149759d97453d4774b4a18a97121446f27e4d9c6be7a58256f0f9837247c7"
+    }
+  }
+}

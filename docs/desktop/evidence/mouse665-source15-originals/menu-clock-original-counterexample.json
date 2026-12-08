@@ -1,0 +1,12 @@
+{
+  "diagnosticOnly": true,
+  "syntheticCounterexample": true,
+  "actualNativeExecution": false,
+  "source": "2c7708b3149533c07d11645795cb6e005ec77911",
+  "nativeDeliveryMs": 1002.25,
+  "acquisitionWallClockMs": 1002.75,
+  "acquisitionDateNowMs": 1002,
+  "actualHelperRejected": true,
+  "actualReaderRejected": true,
+  "readerError": "capture preservation: real native footer dequeue must call Node while the original menu is still open"
+}

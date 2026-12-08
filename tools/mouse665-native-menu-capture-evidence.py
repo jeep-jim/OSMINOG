@@ -14,6 +14,15 @@ def load(name):
 
 base = load('mouse665-capture-preservation-evidence.py')
 need = base.need
+CLOCK = 'NSDate.timeIntervalSince1970*1000'
+
+
+def native_clock(value, pid):
+    need(type(value) is dict and value.get('clock') == CLOCK
+         and type(value.get('pid')) is int and value['pid'] == pid and pid > 1
+         and base.numeric(value.get('observedAt')) and value['observedAt'] > 0,
+         'same installed native process and clock observation required')
+    return value['observedAt']
 
 
 def menu_pixels(closed, first, second, actual, region):
@@ -44,7 +53,7 @@ def verify_native(directory, notebook):
     directory = Path(directory)
     file = directory / 'native-menu-capture65.json'
     proof = base.read(file)
-    need(proof.get('schema') == 'mouse65-native-menu-capture/v1' and proof.get('passed') is True
+    need(proof.get('schema') == 'mouse65-native-menu-capture/v2' and proof.get('clock') == CLOCK and proof.get('passed') is True
          and proof.get('actualInstalled') is True and proof.get('fixtureOnly') is True
          and proof.get('physicalUserDeviceVerified') is False and proof.get('platform') == 'darwin'
          and proof.get('arch') == 'arm64' and proof.get('version') == '6.0.65', 'actual installed native menu capture required')
@@ -57,10 +66,24 @@ def verify_native(directory, notebook):
         need(row.get('scene') == 'layout-native' and row.get('trigger') == trigger, 'actual native layout menu matrix differs')
         menu, acquisition, event = row.get('menu', {}), row.get('acquisition', {}), row.get('input', {})
         need([item.get('id') for item in menu.get('items', [])] == ids, 'actual shipped native menu items required')
+        # Every timestamp is an original read of the same native NSDate clock
+        # that recorded deliveredAt. Never floor, tolerate, or infer a time.
+        for receipt, value in ((menu.get('shown'), menu.get('shownAt')),
+                               (row.get('inputStarted'), row.get('startedAt')),
+                               (acquisition.get('before'), acquisition.get('startedAt')),
+                               (acquisition.get('after'), acquisition.get('completedAt')),
+                               (menu.get('closed'), menu.get('closedAt')),
+                               (row.get('completed'), row.get('completedAt'))):
+            need(native_clock(receipt, proof['pid']) == value, 'native clock receipt differs from acquisition/menu milestone')
+        completion_observed = native_clock(row.get('completedNative'), proof['pid'])
+        menu_observed = native_clock(row.get('menuState'), proof['pid'])
         times = [menu.get('shownAt'), row.get('startedAt'), acquisition.get('startedAt'), acquisition.get('completedAt'),
                  menu.get('closedAt'), row.get('completedAt')]
         need(all(base.numeric(value) for value in times) and times == sorted(times), 'native menu closed before the immutable first OS frame')
+        need(times[0] <= menu_observed <= times[1] and times[4] <= completion_observed <= times[5],
+             'native menu observations must lie inside their original milestone boundaries')
         for state in (row.get('menuState', {}), acquisition.get('before', {}), acquisition.get('after', {})):
+            native_clock(state, proof['pid'])
             need(state.get('installed') is True and state.get('owned') is True and state.get('menuCount', 0) >= 1
                  and state.get('screenAlreadyAllowed') is True, 'own native menu must remain tracking throughout acquisition')
         need(event.get('source') == 'CGEvent' and event.get('trigger') == trigger and event.get('pid') == proof['pid']

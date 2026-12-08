@@ -124,6 +124,23 @@ def dither_byte(point):
     return math.floor((m+.5)*255/64+.5)/255-.5
 
 
+def premul_bytes(value):
+    rgba(value)
+    alpha = value[3]
+    if alpha == 0:
+        need(value == [0, 0, 0, 0], 'transparent PNG has no premultiplied color')
+        return [0, 0, 0, 0]
+    # The integer nearest-encoding interval allows either half-tie direction:
+    # pinned ARM64 Skia float32/nearest-even differs from scalar half-up there.
+    # A channel outside that interval cannot represent the recovered byte.
+    result = []
+    for channel in value[:3]:
+        byte = math.floor(channel*alpha/255+.5)
+        need(2*abs(channel*alpha-255*byte) <= alpha, 'PNG color has no compatible integer premultiplied byte')
+        result.append(byte)
+    return result + [alpha]
+
+
 def verify(case, directory, mode, pid, used=None):
     tab = validate_tabs(case.get('tabs'))
     proof = case.get('tabPaint', {})
@@ -163,9 +180,11 @@ def verify(case, directory, mode, pid, used=None):
         need(sample.get('actual') == actual and sample.get('under') == under, 'declared samples differ from raw PNG bytes')
         y = (point['y']+.5)/(height/viewport['height'])-tab['bounds']['y']-tab['borderTop']
         factor = max(0, min(1, (end-y)/(end-start)))
+        need(factor != 0 or actual == under, 'actual midpoint fade pixels differ at transparent endpoint: ' + key)
         alpha, below = color[3]/255*factor, under[3]/255
         out_alpha = alpha+below*(1-alpha)
         source = [max(0, min(alpha*255, value*alpha+dither_byte(point)))*gain for value in color[:3]]
-        need(abs(actual[3]-out_alpha*255) <= 1 and all(abs(actual[i]*actual[3]/255 - (source[i]+under[i]*below*(1-alpha))) <= 1 for i in range(3)),
+        actual_bytes, under_bytes = premul_bytes(actual), premul_bytes(under)
+        need(abs(actual[3]-out_alpha*255) <= 1 and all(abs(actual_bytes[i] - (source[i]+under_bytes[i]*(1-alpha))) <= 1 for i in range(3)),
              'actual midpoint fade pixels differ: ' + key)
     return proof

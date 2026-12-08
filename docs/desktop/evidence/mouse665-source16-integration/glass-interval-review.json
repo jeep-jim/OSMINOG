@@ -1,0 +1,102 @@
+{
+  "schema": 1,
+  "scope": "Read-only exact pinned Skia encoder equation replay, not an ARM64 binary execution or installed acceptance",
+  "skiaRevision": "e8efd15f214a4d59b427f55f7769b6dbbb09bbcc",
+  "sourceBlob": "b643f3fee67b106e27113ab3f5debc8d8557cbd4",
+  "source": "https://github.com/google/skia/blob/e8efd15f214a4d59b427f55f7769b6dbbb09bbcc/src/opts/SkSwizzler_opts.inc",
+  "sourceLines": {
+    "defaultSelection": [
+      44,
+      48
+    ],
+    "scalarArm64Round": [
+      123,
+      125
+    ],
+    "neonConversion": [
+      510,
+      559
+    ]
+  },
+  "domain": "a=1..255, p=0..a; both default ARM64 and optional fast encoder equations",
+  "inverse": "p=(2*c*a+255)//510; exact integer nearest rounding of c*a/255",
+  "representability": "2*abs(c*a-255*p)<=a; both tie directions allowed; for a=0 require all RGB bytes zero",
+  "compared": 65790,
+  "inverseFailures": [],
+  "intervalRefusals": [],
+  "halfUpCanonicalFalseRefusalsForDefault": 291,
+  "examples": [
+    [
+      "arm64-default",
+      6,
+      1,
+      42,
+      1,
+      true
+    ],
+    [
+      "arm64-default",
+      6,
+      5,
+      212,
+      5,
+      true
+    ],
+    [
+      "arm64-default",
+      12,
+      2,
+      42,
+      2,
+      true
+    ],
+    [
+      "arm64-default",
+      12,
+      10,
+      212,
+      10,
+      true
+    ],
+    [
+      "arm64-default",
+      18,
+      3,
+      42,
+      3,
+      true
+    ],
+    [
+      "arm64-default",
+      24,
+      4,
+      42,
+      4,
+      true
+    ],
+    [
+      "arm64-default",
+      24,
+      20,
+      212,
+      20,
+      true
+    ],
+    [
+      "arm64-default",
+      30,
+      1,
+      8,
+      1,
+      true
+    ]
+  ],
+  "impossibleExample": {
+    "alpha": 128,
+    "channel": 1,
+    "restoredPremul": 1,
+    "intervalAccepted": false
+  },
+  "allRowsSHA256": "bff5efe4cc2bc9e2467eff305536ba8305e84f3d50bb255603df7ddd14f07483",
+  "paintTolerance": "No production observer or RGB/alpha paint tolerance modified by this analysis"
+}

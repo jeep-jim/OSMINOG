@@ -1,0 +1,12 @@
+✔ Mac hints raise the existing shell over unchanged live native pages in single and split rooms (11.335078ms)
+✔ Windows, Linux and unavailable Mac compositor retain the original hint clip path (3.510866ms)
+✔ an older native layout ACK cannot raise hints after the current owner closes them (2.50446ms)
+✔ the shell uses current hint bounds after the native ACK and preserves a different open owner (1.666028ms)
+ℹ tests 4
+ℹ suites 0
+ℹ pass 4
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 148.325825

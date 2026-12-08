@@ -91,17 +91,20 @@ def fixture(directory):
 
 def native_menu_fixture(directory, notebook):
     menus = reader.load('mouse665-native-menu-capture-evidence.py')
-    proof = {**notebook, 'schema': 'mouse65-native-menu-capture/v1', 'passed': True, 'actualInstalled': True,
+    clock = 'NSDate.timeIntervalSince1970*1000'
+    stamp = lambda value: {'clock': clock, 'pid': notebook['pid'], 'observedAt': value}
+    proof = {**notebook, 'schema': 'mouse65-native-menu-capture/v2', 'clock': clock, 'passed': True, 'actualInstalled': True,
              'fixtureOnly': True, 'physicalUserDeviceVerified': False, 'platform': 'darwin', 'arch': 'arm64', 'version': '6.0.65', 'rows': []}
     for trigger in ('button', 'shortcut'):
-        state = {'installed': True, 'owned': True, 'menuCount': 1, 'screenAlreadyAllowed': True,
+        state = {**stamp(1000.5), 'installed': True, 'owned': True, 'menuCount': 1, 'screenAlreadyAllowed': True,
                  'lastTrigger': 1, 'pending': True, 'pendingSerial': 7, 'delivered': 7, 'deliveredAt': 1001}
         row = {'scene': 'layout-native', 'trigger': trigger, 'startedAt': 1001, 'completedAt': 1010,
+               'inputStarted': stamp(1001), 'completed': stamp(1010),
                'menu': {'items': [{'id': 'mouse-context-layout-' + name} for name in ('1', '2-x', '2-y', '3', '4', '6', '8', '9', '12', 'custom')],
-                        'shownAt': 1000, 'closedAt': 1004}, 'menuState': state.copy(),
-               'acquisition': {'before': state.copy(), 'after': state.copy(), 'startedAt': 1002, 'completedAt': 1003,
+                        'shownAt': 1000, 'closedAt': 1004, 'shown': stamp(1000), 'closed': stamp(1004)}, 'menuState': state.copy(),
+               'acquisition': {'before': {**state, **stamp(1002)}, 'after': {**state, **stamp(1003)}, 'startedAt': 1002, 'completedAt': 1003,
                                'display': {'bounds': {'x': 0, 'y': 0, 'width': 64, 'height': 64}}},
-               'completedNative': {'completed': 7, 'lastCaptured': True},
+               'completedNative': {**stamp(1005), 'completed': 7, 'lastCaptured': True},
                'layoutTarget': {'rect': {'x': 12, 'y': 60, 'width': 8, 'height': 8}, 'content': {'x': 0, 'y': 0, 'width': 64, 'height': 64}, 'zoom': 1, 'point': {'x': 16, 'y': 64}},
                'input': {'source': 'CGEvent', 'trigger': trigger, 'pid': 77, 'posted': True, 'pointer': {'postAccess': True, 'warpResult': 0},
                          'requests': {'before': 4, 'after': 5}, 'captures': {'before': 5, 'after': 6}},
@@ -257,6 +260,43 @@ class NativeRefusals(unittest.TestCase):
                      lambda p: p['rows'][0]['acquisition']['before'].update(delivered=9)):
             changed = copy.deepcopy(original)
             edit(changed)
+            self.proof['nativeMenus'] = changed
+            (self.directory / 'native-menu-capture65.json').write_text(json.dumps(changed))
+            with self.assertRaises(ValueError):
+                self.check()
+
+    def test_native_menu_preserves_same_millisecond_order_without_rounding_or_tolerance(self):
+        row = self.proof['nativeMenus']['rows'][0]
+        acquisition = row['acquisition']
+        acquisition['before'].update(deliveredAt=1002.25, observedAt=1002.75)
+        acquisition['after'].update(deliveredAt=1002.25, observedAt=1003.125)
+        acquisition.update(startedAt=1002.75, completedAt=1003.125)
+        path = self.directory / 'native-menu-capture65.json'
+        path.write_text(json.dumps(self.proof['nativeMenus']))
+        self.assertEqual(self.check()['nativeMenus']['caseCount'], 2)
+        acquisition['before']['deliveredAt'] = 1002.875
+        path.write_text(json.dumps(self.proof['nativeMenus']))
+        with self.assertRaisesRegex(ValueError, 'native footer dequeue'):
+            self.check()
+
+    def test_native_menu_rejects_mixed_clocks_foreign_processes_and_rewritten_observation_times(self):
+        original = copy.deepcopy(self.proof['nativeMenus'])
+        edits = [lambda p: p.update(schema='mouse65-native-menu-capture/v1'),
+                 lambda p: p.update(clock='Date.now'),
+                 lambda p: p['rows'][0]['menu']['shown'].update(clock='Date.now'),
+                 lambda p: p['rows'][0]['inputStarted'].update(pid=78),
+                 lambda p: p['rows'][0]['acquisition']['before'].pop('observedAt'),
+                 lambda p: p['rows'][0]['acquisition']['after'].update(observedAt=1002.99),
+                 lambda p: p['rows'][0]['menu']['closed'].update(observedAt=1003.99),
+                 lambda p: p['rows'][0]['completed'].update(observedAt=True),
+                 lambda p: p['rows'][0]['menuState'].update(pid=78),
+                 lambda p: p['rows'][0]['menuState'].update(observedAt=999.875),
+                 lambda p: p['rows'][0]['menuState'].update(observedAt=1001.125),
+                 lambda p: p['rows'][0]['completedNative'].update(clock='Date.now'),
+                 lambda p: p['rows'][0]['completedNative'].update(observedAt=1003.875),
+                 lambda p: p['rows'][0]['completedNative'].update(observedAt=1010.125)]
+        for edit in edits:
+            changed = copy.deepcopy(original); edit(changed)
             self.proof['nativeMenus'] = changed
             (self.directory / 'native-menu-capture65.json').write_text(json.dumps(changed))
             with self.assertRaises(ValueError):

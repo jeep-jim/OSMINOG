@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
-"""Synthetic refusal regressions, not installed native acceptance."""
+"""Portable original-PNG replays and refusals, not installed native acceptance."""
+import base64
 import binascii
 import copy
 import hashlib
@@ -24,6 +25,28 @@ def png(width, height, data):
     return b'\x89PNG\r\n\x1a\n'+chunk(b'IHDR', struct.pack('>IIBBBBB', width,height,8,6,0,0,0))+chunk(b'IDAT',zlib.compress(rows))+chunk(b'IEND',b'')
 
 
+def encode_pixel(channels, alpha):
+    # Independent PNG encoding of already quantized compositor storage.
+    return [(510*value+alpha)//(2*alpha) for value in channels]+[alpha]
+
+
+def stored_channels(value):
+    result = []
+    for channel in value[:3]:
+        matches = [n for n in range(value[3]+1) if (510*n+value[3])//(2*value[3]) == channel]
+        assert len(matches) == 1
+        result.append(matches[0])
+    return result
+
+
+def original_source15(root):
+    raw = json.loads((Path(__file__).parent/'fixtures/mouse665-glass-source15-scrim.json').read_text())
+    case = raw['case']
+    for phase in ('paint', 'under'):
+        (root/case['tabPaint'][phase]['name']).write_bytes(base64.b64decode(raw['pngs'][phase]['data'], validate=True))
+    return raw, case
+
+
 def fixture(root, scale=1, scrim=None, foreground=None):
     active = {'index': 0, 'active': True, 'hovered': False, 'background': 'rgba(0, 0, 0, 0)',
               'image': 'linear-gradient(rgba(25, 37, 50, 0.16) 50%, rgba(0, 0, 0, 0) calc(100% - 1px))',
@@ -33,13 +56,14 @@ def fixture(root, scale=1, scrim=None, foreground=None):
                 'image':'none','alpha':41/255,'opacity':1,'backgroundRGBA':[25,37,50,41]}
     viewport, width, height = {'width':300,'height':60},300*scale,60*scale
     proof = {'schema':1,'source':'installed shell capturePage','pid':72,'webContentsId':9,'viewport':viewport,'activeIndex':0,'scrim':scrim,'samples':{}}
-    color = R.paint_color(active,scrim)
-    data = {phase:bytearray(bytes([50,60,70,180])*(width*height)) for phase in ('paint','under')}
+    under = encode_pixel([35,42,49],180)
+    data = {phase:bytearray(bytes(under)*(width*height)) for phase in ('paint','under')}
     for key, point in R.sample_points(active,viewport,width,height).items():
         y = (point['y']+.5)/scale-active['bounds']['y']-1
-        factor = max(0,min(1,(29-y)/14));alpha=41/255*factor;under=[50,60,70,180]
+        factor = max(0,min(1,(29-y)/14));alpha=.16*factor
         out_alpha=math.floor((alpha+180/255*(1-alpha))*255+.5)
-        actual=[math.floor((color[i]*alpha+under[i]*180/255*(1-alpha))*255/out_alpha+.5) for i in range(3)]+[out_alpha]
+        stored=[math.floor(color*alpha*(.5 if scrim else 1)+[35,42,49][i]*(1-alpha)+.5) for i,color in enumerate([25,37,50])]
+        actual=encode_pixel(stored,out_alpha)
         offset=(point['y']*width+point['x'])*4;data['paint'][offset:offset+4]=bytes(actual)
         proof['samples'][key]={'point':point,'actual':actual,'under':under}
     def save(phase):
@@ -67,9 +91,81 @@ class GlassEvidence(unittest.TestCase):
                     raw=png(width,height,buffers[phase]);(root/proof[phase]['name']).write_bytes(raw)
                     proof[phase].update(size=len(raw),sha256=hashlib.sha256(raw).hexdigest())
                 save('paint');save('under');R.verify(case,root,'write',proof['pid'])
-                sample=proof['samples']['fade'];sample['actual'][0]+=5
+                sample=proof['samples']['fade'];stored=stored_channels(sample['actual']);stored[0]+=5;sample['actual']=encode_pixel(stored,sample['actual'][3])
                 at=(sample['point']['y']*width+sample['point']['x'])*4;buffers['paint'][at:at+4]=bytes(sample['actual']);save('paint')
                 with self.assertRaisesRegex(ValueError,'fade pixels'):R.verify(case,root,'write',proof['pid'])
+
+    def test_source15_original_complete_scrim_pngs_at_unchanged_coordinates_and_bound(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root=Path(directory);raw,case=original_source15(root);proof=case['tabPaint']
+            self.assertEqual(raw['original']['source'],{'sha':'2c7708b3149533c07d11645795cb6e005ec77911','runId':'48010608593','attempt':'1'})
+            self.assertIs(raw['original']['passed'],False);self.assertEqual(raw['original']['conditions'],{'top':True,'bottom':False})
+            self.assertEqual(raw['original']['failure']['message'],'fade actual fade color differs')
+            expected={'paint':(164564,'98d2c0bf86993c21594f9050b2b39922b4c5a8723aaa051a284c1fb024e0eb66'),
+                      'under':(164364,'3c6179aa9fb70c19d0bcf72990ab1708ae1352e93d0cacd8addfa8db0a9ac258')}
+            for phase in ('paint','under'):
+                self.assertEqual(raw['pngs'][phase]['encoding'],'base64');data=(root/proof[phase]['name']).read_bytes()
+                self.assertEqual((len(data),hashlib.sha256(data).hexdigest()),expected[phase])
+                self.assertEqual((proof[phase]['size'],proof[phase]['sha256']),expected[phase])
+                image=R.png.decode_png(data);self.assertEqual((image['width'],image['height']),(1024,678))
+                for sample in proof['samples'].values():
+                    at=(sample['point']['y']*image['width']+sample['point']['x'])*4
+                    self.assertEqual(list(image['data'][at:at+4]),sample['actual' if phase=='paint' else 'under'])
+            self.assertEqual([row['point'] for row in proof['samples'].values()],[{'x':160,'y':12},{'x':160,'y':28},{'x':160,'y':32},{'x':160,'y':35}])
+            R.verify(case,root,'write',25956)
+            # Replaying these bytes does not change the original failed run.
+            sample=proof['samples']['fade'];alpha=.16*13/30;source=(33.00006*alpha+(10/255-.5))*.5
+            old_error=abs(sample['actual'][1]*217/255-(source+sample['under'][1]*214/255*(1-alpha)))
+            self.assertGreater(old_error,1);self.assertLess(old_error,1.07)
+            self.assertEqual(proof['samples']['bottom']['actual'],proof['samples']['bottom']['under'])
+
+    def test_source15_rehashed_visible_color_alpha_and_impossible_encoding_refusals(self):
+        for change in ('visible-color','alpha','impossible'):
+            with self.subTest(change=change),tempfile.TemporaryDirectory() as directory:
+                root=Path(directory);_,case=original_source15(root);proof=case['tabPaint'];sample=proof['samples']['fade']
+                image=R.png.decode_png((root/proof['paint']['name']).read_bytes());data=bytearray(image['data'])
+                if change=='visible-color':
+                    stored=stored_channels(sample['actual']);stored[1]+=5;sample['actual']=encode_pixel(stored,sample['actual'][3])
+                elif change=='alpha':
+                    sample['actual']=encode_pixel(stored_channels(sample['actual']),sample['actual'][3]-8)
+                    self.assertGreater(abs(sample['actual'][3]-(.16*13/30+214/255*(1-.16*13/30))*255),1)
+                else:
+                    sample['actual'][1]=10
+                at=(sample['point']['y']*image['width']+sample['point']['x'])*4;data[at:at+4]=bytes(sample['actual'])
+                changed=png(image['width'],image['height'],data);(root/proof['paint']['name']).write_bytes(changed)
+                proof['paint'].update(size=len(changed),sha256=hashlib.sha256(changed).hexdigest())
+                message='no compatible integer premultiplied byte' if change=='impossible' else 'fade pixels'
+                with self.assertRaisesRegex(ValueError,message):R.verify(case,root,'write',25956)
+
+    def test_integer_reconstruction_requires_compatible_encoding_and_strict_rgba_bytes(self):
+        # Pinned Skia e8efd15f SkSwizzler_opts.inc float32/nearest-even and
+        # optional fast equations; this is not an ARM64 binary execution.
+        def f32(value):return struct.unpack('<f',struct.pack('<f',value))[0]
+        def arm(p,a):return round(f32(f32(f32(1/f32(a*f32(1/255)))*f32(p*f32(1/255)))*255))
+        def fast(p,a):return int(min(255,f32(f32(p*f32(255/a))+.5)))
+        self.assertEqual(arm(1,6),42);self.assertEqual(arm(5,6),212)
+        for alpha in range(1,256):
+            for stored in range(alpha+1):
+                for encode in (arm,fast):
+                    channel=encode(stored,alpha);self.assertEqual(R.premul_bytes([channel]*3+[alpha]),[stored]*3+[alpha])
+        for value,expected in [([9,9,9,217],[8,8,8,217]),([10,10,10,214],[8,8,8,214]),([127,128,127,2],[1,1,1,2]),
+                               ([255,0,0,1],[1,0,0,1]),([25,37,50,255],[25,37,50,255]),([0,0,0,0],[0,0,0,0])]:
+            self.assertEqual(R.premul_bytes(value),expected)
+        for value in [[1,0,0,128],[1,0,0,1],[1,0,0,0],[True,0,0,255],[0,0,0,True],[0,0,0,256],[.5,0,0,255]]:
+            with self.subTest(value=value),self.assertRaises(ValueError):R.premul_bytes(value)
+
+    def test_source15_zero_factor_endpoint_rejects_rehashed_one_byte_changes(self):
+        for change,rgba in [('one-premultiplied-byte',[7,10,13,214]),('one-alpha-byte',[7,8,13,215])]:
+            with self.subTest(change=change),tempfile.TemporaryDirectory() as directory:
+                root=Path(directory);_,case=original_source15(root);proof=case['tabPaint'];sample=proof['samples']['bottom']
+                self.assertEqual(sample['actual'],[7,8,13,214]);self.assertEqual(sample['actual'],sample['under'])
+                R.premul_bytes(rgba)
+                image=R.png.decode_png((root/proof['paint']['name']).read_bytes());data=bytearray(image['data'])
+                offset=(sample['point']['y']*image['width']+sample['point']['x'])*4
+                data[offset:offset+4]=bytes(rgba);sample['actual']=rgba
+                changed=png(image['width'],image['height'],data);(root/proof['paint']['name']).write_bytes(changed)
+                proof['paint'].update(size=len(changed),sha256=hashlib.sha256(changed).hexdigest())
+                with self.assertRaisesRegex(ValueError,'transparent endpoint'):R.verify(case,root,'write',25956)
 
     def test_upper_scrim_and_visible_foreground_are_independently_replayed(self):
         scrim={'background':'rgba(0, 0, 0, 0.5)','rgba':[0,0,0,128],'image':'none','opacity':1,'position':'fixed','top':'0px','right':'0px','bottom':'0px','left':'0px','backdrop':'none'}

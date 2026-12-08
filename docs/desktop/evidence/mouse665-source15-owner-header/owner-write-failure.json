@@ -1,0 +1,39 @@
+{
+  "schema": 1,
+  "version": "6.0.65",
+  "mode": "write",
+  "pid": 33820,
+  "platform": "darwin",
+  "arch": "arm64",
+  "fixtureOnly": true,
+  "actualInstalled": true,
+  "physicalUserDeviceVerified": false,
+  "source": {
+    "sha": "2c7708b3149533c07d11645795cb6e005ec77911",
+    "runId": "48010608593",
+    "attempt": "1"
+  },
+  "execution": {
+    "sha": "2c7708b3149533c07d11645795cb6e005ec77911",
+    "runId": "48010608593",
+    "attempt": "1"
+  },
+  "package": {
+    "name": "Mouse-Browser-6.0.65-mac-arm64.dmg",
+    "size": 134702357,
+    "sha256": "d628bd7374fa81f36fb304d469bb1f1b7ce8b60b6f77e8dcc757b5a926334faf"
+  },
+  "installed": {
+    "executableSha256": "39bf52f6b070c39500efdc52f2d5a0e0ceabad4d50a1cbdfa48612b2f311c0cf",
+    "asarSha256": "982dd8670c72123af301a5ae3a8ee48eed0d43799ef3f60abde6b0c72b1a847c",
+    "nativeAddonSha256": "862401b408ba5e36789edbcfc7dee2a51d51416515839b5ff8d5a7f729bb2635"
+  },
+  "executable": "/Users/runner/work/_temp/mouse65-owner-rsyw45dm/Installed/Mouse Browser.app/Contents/MacOS/Mouse Browser",
+  "executableSha256": "39bf52f6b070c39500efdc52f2d5a0e0ceabad4d50a1cbdfa48612b2f311c0cf",
+  "startedAt": 1796715896481,
+  "passed": false,
+  "error": {
+    "name": "AssertionError",
+    "message": "The active or new tab is already visible without a fixture scroll"
+  }
+}

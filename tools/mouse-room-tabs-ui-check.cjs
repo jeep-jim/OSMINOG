@@ -420,9 +420,22 @@ async function main(){
   await page.evaluate(id=>MouseTest.showClassic(id),dragId);
   const hundred=await classicHeaderReadback(page,100);assert.equal(hundred.density,'icons');assert.ok(hundred.scrollWidth>hundred.clientWidth);
   assert.equal(hundred.tabs.filter(tab=>tab.group==='placed').length,12);assert.equal(hundred.tabs.filter(tab=>tab.group==='outside').length,88);
+  const fractionalWidths=[];
+  const checkHeaderWidths=async total=>{
+   for(const width of [1000,1015,1016,1017,1024,1440]){
+    await page.setViewportSize({width,height:669});const value=await classicHeaderReadback(page,total),selected=value.tabs.find(tab=>tab.active);
+    const endPadding=await page.locator('#tabstrip').evaluate(node=>parseFloat(getComputedStyle(node).paddingInlineEnd));
+    assert.equal(endPadding,1,'Scrollable header retains actual layout padding after its final tab');
+    assert.ok(selected.bounds.left>=value.bounds.left-.01&&selected.bounds.right<=value.bounds.right+.01,'Fractional active/new tab is fully visible after ordinary resize, without fixture scrolling');
+    fractionalWidths.push({total,width,endPadding,strip:value.bounds,active:selected.bounds,scrollLeft:value.scrollLeft,scrollWidth:value.scrollWidth,clientWidth:value.clientWidth});
+   }
+   await page.setViewportSize({width:1440,height:960});await settle(page);
+  };
+  await checkHeaderWidths(100);
   await page.screenshot({path:path.join(output,'room-tabs-hundred-classic.png'),scale:'css'});
   await page.locator('#new-tab').click();await page.waitForFunction(()=>MouseTest.model.classicTabId.startsWith('fixture-new-'));
   const newest=await classicHeaderReadback(page,101);assert.equal(newest.tabs.find(tab=>tab.active).id,await page.evaluate(()=>MouseTest.model.classicTabId));
+  await checkHeaderWidths(101);
   assert.deepEqual(await grid(page),hundredGrid,'Opening the 101st tab preserves all twelve room placements');
   const newTabId=await page.evaluate(()=>MouseTest.model.classicTabId);
   const dragTitle=page.locator('#tabstrip .tab-item[data-tab="'+dragId+'"] .tab-title');await dragTitle.scrollIntoViewIfNeeded();
@@ -443,7 +456,7 @@ async function main(){
   assert.equal(await page.locator('#tabstrip .tab-item').count(),12,'Only the room view retains the twelve-tab limit');
   assert.equal(host.preferences().slots.p1,dragId,'Real pointer drag places the outside header tab through DesktopBank');
   assert.deepEqual(host.tabs.filter(tab=>hundredIds.includes(tab.id)).map(tab=>tab.id),hundredIds,'Header navigation and dragging preserve every original tab');
-  record('hundred-tab-header-placement-groups-favicon-compression-new-tab-reveal-and-real-drag',{hundred,newest,iconHit,explicitlyClosedNewTab:newTabId,drag:{id:dragId,pane:'p1',source:dragSource},roomPaneLimit:12});
+  record('hundred-tab-header-placement-groups-favicon-compression-new-tab-reveal-and-real-drag',{hundred,newest,fractionalWidths,iconHit,explicitlyClosedNewTab:newTabId,drag:{id:dragId,pane:'p1',source:dragSource},roomPaneLimit:12});
 
   await fresh({placed:2,extra:3,platform:'win32'});
   assert.equal(await page.locator('#room-tabs-button').isVisible(),false);assert.equal(await page.locator('#room-tabs-panel').isVisible(),false);

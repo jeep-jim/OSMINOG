@@ -83,6 +83,20 @@ function ditherByte({x,y}){
  const m=((y&1)<<5)|((x&1)<<4)|((y&2)<<2)|((x&2)<<1)|((y&4)>>1)|((x&4)>>2);
  return Math.round((m+.5)*255/64)/255-.5;
 }
+function premulBytes(rgba){
+ assert.ok(Array.isArray(rgba)&&rgba.length===4&&rgba.every(n=>Number.isInteger(n)&&n>=0&&n<=255),'PNG RGBA bytes required');
+ const alpha=rgba[3];
+ if(alpha===0){assert.deepEqual(rgba,[0,0,0,0],'Transparent PNG has no premultiplied color');return[0,0,0,0];}
+ // Invert RGBA8 only inside the integer byte's nearest-encoding interval.
+ // Pinned ARM64 Skia float32/nearest-even can choose either half-tie direction;
+ // requiring a half-up forward encoding would reject valid observed PNGs.
+ const channels=rgba.slice(0,3).map(channel=>{
+  const value=Math.round(channel*alpha/255);
+  assert.ok(2*Math.abs(channel*alpha-255*value)<=alpha,'PNG color has no compatible integer premultiplied byte');
+  return value;
+ });
+ return[...channels,alpha];
+}
 
 function assertPixels(tab,proof){
  const expectedPoints=points(tab,proof.viewport,proof.paint.width,proof.paint.height),sy=proof.paint.height/proof.viewport.height;
@@ -95,11 +109,13 @@ function assertPixels(tab,proof){
   const y=(point.y+.5)/sy-tab.bounds.y-tab.borderTop,factor=Math.max(0,Math.min(1,(end-y)/(end-start))),alpha=color[3]/255*factor;
   const underAlpha=sample.under[3]/255,outAlpha=alpha+underAlpha*(1-alpha);
   assert.ok(Math.abs(sample.actual[3]-outAlpha*255)<=1,key+' actual fade alpha differs');
-  // Compare premultiplied channels, preserving a one-byte tolerance when the
-  // shell PNG itself is translucent; unpremultiplication magnifies rounding.
+  if(factor===0)assert.deepEqual(sample.actual,sample.under,key+' actual fade color or alpha differs at transparent endpoint');
+  // Recover compatible integer compositor bytes before source-over. Comparing
+  // fractional inverses would count PNG unpremultiplication rounding as paint.
+  const actual=premulBytes(sample.actual),under=premulBytes(sample.under);
   for(let channel=0;channel<3;channel++){
    const source=Math.max(0,Math.min(alpha*255,color[channel]*alpha+ditherByte(point)))*gain;
-   assert.ok(Math.abs(sample.actual[channel]*sample.actual[3]/255-(source+sample.under[channel]*underAlpha*(1-alpha)))<=1,key+' actual fade color differs');
+   assert.ok(Math.abs(actual[channel]-(source+under[channel]*(1-alpha)))<=1,key+' actual fade color differs');
   }
  }
 }
@@ -126,4 +142,4 @@ async function capture({win,js,output,name,observation,record={}}){
  for(const [key,point]of Object.entries(samplePoints))proof.samples[key]={point,actual:actual[key],under:below[key]};
  assertPixels(tab,proof);return proof;
 }
-module.exports={observe,assertTabs,points,cssColor,ditherByte,paintColor,assertPixels,capture};
+module.exports={observe,assertTabs,points,cssColor,ditherByte,paintColor,premulBytes,assertPixels,capture};

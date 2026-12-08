@@ -1,0 +1,81 @@
+✖ Mac hints raise the existing shell over unchanged live native pages in single and split rooms (4.268251ms)
+✔ Windows, Linux and unavailable Mac compositor retain the original hint clip path (6.536582ms)
+✖ an older native layout ACK cannot raise hints after the current owner closes them (2.383995ms)
+✖ the shell uses current hint bounds after the native ACK and preserves a different open owner (1.894ms)
+ℹ tests 4
+ℹ suites 0
+ℹ pass 1
+ℹ fail 3
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 149.108552
+
+✖ failing tests:
+
+test at mouse-665-hints-compositor.test.cjs:56:1
+✖ Mac hints raise the existing shell over unchanged live native pages in single and split rooms (4.268251ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  false !== true
+  
+      at TestContext.<anonymous> (/tmp/mouse65-hints-compositor-source15/desktop/mouse-665-hints-compositor.test.cjs:62:10)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at mouse-665-hints-compositor.test.cjs:83:1
+✖ an older native layout ACK cannot raise hints after the current owner closes them (2.383995ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+    {
+      height: 569,
+      width: 509,
+      x: 0,
+  +   y: 0
+  -   y: 74
+    }
+  
+      at unchanged (/tmp/mouse65-hints-compositor-source15/desktop/mouse-665-hints-compositor.test.cjs:52:108)
+      at TestContext.<anonymous> (/tmp/mouse65-hints-compositor-source15/desktop/mouse-665-hints-compositor.test.cjs:89:170)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: { x: 0, y: 0, width: 509, height: 569 },
+    expected: { x: 0, y: 74, width: 509, height: 569 },
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at mouse-665-hints-compositor.test.cjs:92:1
+✖ the shell uses current hint bounds after the native ACK and preserves a different open owner (1.894ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+  + undefined
+  - {
+  -   anchor: {
+  -     x: 765,
+  -     y: 125.5
+  -   },
+  -   open: true
+  - }
+  
+      at TestContext.<anonymous> (/tmp/mouse65-hints-compositor-source15/desktop/mouse-665-hints-compositor.test.cjs:95:9)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    expected: { open: true, anchor: { x: 765, y: 125.5 } },
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }

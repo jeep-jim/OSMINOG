@@ -1,6 +1,27 @@
 'use strict';
-const test=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),os=require('node:os'),path=require('node:path'),cp=require('node:child_process'),{EventEmitter}=require('node:events');
+const test=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),os=require('node:os'),path=require('node:path'),cp=require('node:child_process'),vm=require('node:vm'),{EventEmitter}=require('node:events');
 const {GlobalCapture}=require('./mouse-global-capture.cjs');
+test('the native menu clock preserves its fractional observation and refuses foreign or missing clock facts',()=>{
+ const {nativeClockState}=require('./mouse-665-native-menu-capture-smoke.cjs');
+ const original={clock:'NSDate.timeIntervalSince1970*1000',pid:process.pid,observedAt:1002.75};
+ assert.equal(nativeClockState({capturePriorityState:()=>original}),original);
+ for(const edit of [value=>{delete value.clock;},value=>{value.clock='Date.now';},value=>{value.pid++;},value=>{delete value.observedAt;},...([NaN,Infinity,0,-1,true].map(time=>value=>{value.observedAt=time;}))]){
+  const value={...original};edit(value);assert.throws(()=>nativeClockState({capturePriorityState:()=>value}),{code:'ERR_ASSERTION'});
+ }
+});
+test('the shipped menu acquisition brackets the first frame with one native clock and keeps strict fractional order',async()=>{
+ const {nativeClockState}=require('./mouse-665-native-menu-capture-smoke.cjs'),source=fs.readFileSync(path.join(__dirname,'mouse-665-native-menu-capture-smoke.cjs'),'utf8');
+ const start=source.indexOf(' globalCapture.acquire=async function('),end=source.indexOf('\n const capture=async(',start);assert.ok(start>0&&end>start);
+ const delivery=1002.25,times=[1002.75,1003.125],events=[],base={clock:'NSDate.timeIntervalSince1970*1000',pid:process.pid,installed:true,owned:true,menuCount:1,pending:true,pendingSerial:7,delivered:7,lastTrigger:1,deliveredAt:delivery};
+ const native={capturePriorityState:()=>{const observedAt=times.shift();events.push(observedAt);return{...base,observedAt};}},row={startedAt:1001.5,menu:{closedAt:null},roomBefore:{ids:['owned']},liveBefore:[{id:'owned'}],completedNative:{completed:7,lastCaptured:true}};
+ const frame={kind:'screen',backend:'controlled-OS-boundary',base:'data:image/png;base64,AQID',capturedAt:1002};
+ const context={assert,Buffer,row,trigger:'button',state:()=>nativeClockState(native),room:async()=>row.roomBefore,live:()=>row.liveBefore,globalCapture:{},oldAcquire:async()=>{events.push('first-frame');return frame;},Date:{now(){throw Error('Mixed JavaScript clock');}}};
+ vm.runInNewContext('let capturing=true,acquisition=null;'+source.slice(start,end)+';globalThis.readAcquisition=()=>acquisition;globalThis.runOrderCheck=()=>{'+source.split('\n').find(value=>value.includes("if(trigger==='button'){assert.equal(acquisition.before.lastTrigger,1)"))+'};',context);
+ assert.equal(await context.globalCapture.acquire({id:1,bounds:{x:0,y:0,width:64,height:64},scaleFactor:1},false,{preserveNativeMenu:true}),frame);
+ const acquisition=context.readAcquisition();assert.deepEqual(events,[1002.75,'first-frame',1003.125]);assert.equal(acquisition.startedAt,1002.75);assert.equal(acquisition.completedAt,1003.125);assert.equal(acquisition.before.deliveredAt,1002.25);
+ context.runOrderCheck();acquisition.startedAt=1002;assert.throws(()=>context.runOrderCheck(),{code:'ERR_ASSERTION'},'The original mixed-precision counterexample still fails');
+ acquisition.startedAt=1002.75;acquisition.before.deliveredAt=1002.875;assert.throws(()=>context.runOrderCheck(),{code:'ERR_ASSERTION'},'A truly late callback fails without any tolerance');
+});
 test('the actual bridge rectangle declarations compile with the platform global Rect type',()=>{
  const dir=fs.mkdtempSync(path.join(os.tmpdir(),'mouse-capture-native-types-'));
  try{

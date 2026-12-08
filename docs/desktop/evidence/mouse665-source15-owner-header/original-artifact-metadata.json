@@ -1,0 +1,19 @@
+{
+  "id": 16145833481,
+  "name": "mouse65-macos-owner-failure-diagnostics-1",
+  "size_in_bytes": 518862,
+  "url": "https://api.github.com/repos/jeep-jim/OSMINOG/actions/artifacts/16145833481",
+  "archive_download_url": "https://api.github.com/repos/jeep-jim/OSMINOG/actions/artifacts/16145833481/zip",
+  "expired": false,
+  "created_at": "2026-12-08T07:45:42Z",
+  "expires_at": "2026-12-22T07:45:40Z",
+  "updated_at": "2026-12-08T07:45:42Z",
+  "digest": "sha256:b7b11d6d66cdfab74038667761da4c006434f235b217d62031ccb5476a629640",
+  "workflow_run": {
+    "id": 48010608593,
+    "repository_id": 1345931696,
+    "head_repository_id": 1345931696,
+    "head_branch": "mouse/macos65-session-continuity",
+    "head_sha": "2c7708b3149533c07d11645795cb6e005ec77911"
+  }
+}
