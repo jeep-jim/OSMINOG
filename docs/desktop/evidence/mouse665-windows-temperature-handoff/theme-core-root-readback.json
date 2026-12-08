@@ -1,0 +1,89 @@
+{
+  "schema": 1,
+  "kind": "windows65-theme-core-root-readback",
+  "commit": "9fe1485d247f39cabc449ed1210b25b85080cf7c",
+  "tree": "8c99baf60972dc48269cc3a6102653e5bd015be0",
+  "parent": "71abc086ce584a3b3da14e8fed21038137f3bc4e",
+  "files": [
+    {
+      "path": ".github/workflows/mouse-windows-ui65.yml",
+      "bytes": 16867,
+      "sha256": "9d21da2e529c7c79280d459a37d809ad8eab4ede27acf2ef9d2b888d661ac356",
+      "fullRootRemoteReadbackVerified": true
+    },
+    {
+      "path": "desktop/mouse-665-theme-tones.test.cjs",
+      "bytes": 13254,
+      "sha256": "968225f7a9e6501ba5eb376bb43e6f6a87a0f982d576d150f6053611f53c90cd",
+      "fullRootRemoteReadbackVerified": true
+    },
+    {
+      "path": "desktop/mouse-665-windows-retained-643-polish-smoke.cjs",
+      "bytes": 44185,
+      "sha256": "246bdf3d7fcbaf102202b8b7051cd9077364caa1c1425611037881621ccd8392",
+      "fullRootRemoteReadbackVerified": true
+    },
+    {
+      "path": "desktop/mouse-665-windows-window-capture.test.cjs",
+      "bytes": 49787,
+      "sha256": "297b3bbb202e88ab65b87040b2e1cad6ca894cd623856d0530b77d0deb6f8714",
+      "fullRootRemoteReadbackVerified": true
+    },
+    {
+      "path": "desktop/mouse-config-sync.cjs",
+      "bytes": 21231,
+      "sha256": "806ad2291a606e1fa14eef8b2ed2ba74d31b6787e3718c97e980d8b887258eaa",
+      "fullRootRemoteReadbackVerified": true
+    },
+    {
+      "path": "desktop/mouse-settings-ui.test.cjs",
+      "bytes": 65488,
+      "sha256": "2d44a01fc09cb6d96c815864df3789cd4ce7208494eede72b3083b24d7dbea93",
+      "fullRootRemoteReadbackVerified": true
+    },
+    {
+      "path": "desktop/mouse-sync-schema.cjs",
+      "bytes": 11038,
+      "sha256": "c8ec1dd4a8afe80541af44d09228bddba2b4f1bbd41e4c8ed26504747f10f3e7",
+      "fullRootRemoteReadbackVerified": true
+    },
+    {
+      "path": "desktop/mouse/appearance.js",
+      "bytes": 22671,
+      "sha256": "a3592478d696d8799dcfa52b13151b42c491ea446e83d33204575d2384599d35",
+      "fullRootRemoteReadbackVerified": true
+    },
+    {
+      "path": "desktop/mouse/browser.js",
+      "bytes": 83930,
+      "sha256": "8e8e951828ea7c6cd80e44c15ee6c0c91d848c4776ae622143e260871c043f0e",
+      "fullRootRemoteReadbackVerified": true
+    },
+    {
+      "path": "desktop/mouse/temperature.js",
+      "bytes": 9298,
+      "sha256": "41337f70349cdd71825d0071a8f3fa1373706b4a048dbf8a7a68ce36f9176051",
+      "fullRootRemoteReadbackVerified": true
+    },
+    {
+      "path": "tools/mouse665-windows-retained-643-polish-acceptance.py",
+      "bytes": 50405,
+      "sha256": "006d8649696b76eed38f60f93d26071b5d51b7e4ce3269d4972ed3bd34e8cc9e",
+      "fullRootRemoteReadbackVerified": true
+    },
+    {
+      "path": "tools/test_mouse665_windows_polish_restart.py",
+      "bytes": 10025,
+      "sha256": "14abe17578e81147b8c4ab37c8bb46c095ac606b7aa6edcd6bf1c1de8e2f0a65",
+      "fullRootRemoteReadbackVerified": true
+    }
+  ],
+  "totalBytes": 398179,
+  "delegateFull50ReadbacksReceipt": {
+    "path": "/workspace/scratch/45f4a6378df3/mouse65-theme-core-publication/remote/closure.json",
+    "bytes": 49369,
+    "sha256": "5eaf89564c4268ef590e43e3075f9db4b6e0c00ea3609a252fca04963ffe9db3"
+  },
+  "sourceAccepted": false,
+  "publicationAllowed": false
+}

@@ -1,0 +1,420 @@
+{
+  "schema": 1,
+  "kind": "Source16 actual failures: bounded Windows implication review",
+  "createdAtUTC": "2026-12-08T09:31:16.471976+00:00",
+  "mode": "Read-only source and preserved-original inspection; no test or native replay",
+  "macSource": {
+    "sha": "a72dcbd306abd3969b5366917fdba0dd3cb436fd",
+    "run": "48023281778",
+    "attempt": 1,
+    "nativeJob": "147334010080"
+  },
+  "windowsScope": {
+    "remoteCore": "9fe1485d247f39cabc449ed1210b25b85080cf7c",
+    "tree": "8c99baf60972dc48269cc3a6102653e5bd015be0",
+    "localCodeEvidence": "2006c714a4a7ece9d34cc61db8a34a2850fbfe97",
+    "sourceEquality": "Every listed Windows source blob matches the fully verified remote core tree. No live native-temperature-port files were reviewed."
+  },
+  "task65": {
+    "main": "b87b5678926c4faba3c20acac4b180e6333a6d06",
+    "path": "docs/desktop/2026-12-08-mouse665-session-vault-fullscreen.md",
+    "bytes": 166622,
+    "sha256": "3f881fe23228af3f010e2396c3a5a8ec39858c40c3f750ce62be4bda066b7086",
+    "fullSnapshot": "task65-snapshot.md",
+    "relevantLines": "599–675"
+  },
+  "conclusion": {
+    "coreTemperatureDefectDemonstrated": false,
+    "windowsNativeFailureDemonstrated": false,
+    "sharedOracleCompatibilityIssuePresent": true,
+    "ready": false,
+    "action": "Retain the scoped temperature success. Follow the canonical strict sidebar-composition successor for the matching Windows owner route. Await actual post-input diagnosis before changing shared native capture. Do not relax pixel, owner, timing, inventory or acceptance gates."
+  },
+  "findings": [
+    {
+      "id": "ui-inventory",
+      "observedFailure": "Mac62 native: missing/bloated proof inventory",
+      "originalFilesCount": 130,
+      "immutablePredicate": {
+        "path": "tools/mouse665-macos-core.py",
+        "lines": "289–299",
+        "maximum": 106
+      },
+      "actualCITraceAuthority": "Pinned full Task65 records the original completed native-job traceback at671–675. This peer did not download or reread that original remote job log. The saved regular-file count and exact immutable predicate were independently inspected.",
+      "categoryAccountingAsRecordedByOwner": {
+        "retained": 100,
+        "glass": 18,
+        "capacity": 6,
+        "temperature": 6,
+        "sum": 130
+      },
+      "windowsImplication": "The Mac core106 gate is not selected by current Windows feature verification. Windows features.py42/50 invokes mouse665-windows-ui-verify.py, which imports the dedicated retained643 reader. common.inventory198–217 separately retains <=10000 and <=2GiB. Do not import the incomplete Mac106 count into the separately owned Windows native-temperature port; future original members still need its own exact inventory closure.",
+      "classification": "Mac proof-inventory defect; no direct core9fe product runtime defect."
+    },
+    {
+      "id": "temperature",
+      "scope": "Existing canonical owner replay of original installed WRITE/READ and six renderer PNGs. This peer read and hashed the saved report/log only.",
+      "ownerVerdict": "PASS",
+      "writePid": 26048,
+      "readPid": 27854,
+      "ownerReportedChecks": [
+        "12 real control edits",
+        "3 visits in each phase",
+        "applied guest palette and current-document identity",
+        "6 original PNG checks",
+        "cold persisted profiles and restart"
+      ],
+      "windowsImplication": "No product-temperature counterexample is established by these Source16 failures. The Mac scoped PASS cannot accept Windows User32/HWND/OS pixels, owner ordering or actual56 migration.",
+      "classification": "Scoped Mac temperature success preserved; Windows proof remains independent."
+    },
+    {
+      "id": "notebook-native-menu",
+      "rawFile": "/tmp/mouse65-source16-notebook-failure/files/native-menu-capture65.json",
+      "schema": "mouse65-native-menu-capture/v2",
+      "passed": false,
+      "completedRows": 1,
+      "completedTriggers": [
+        "button"
+      ],
+      "failure": "Notebook native fixture timeout: actual menu screenshot editor",
+      "failedTrigger": "shortcut",
+      "posted": true,
+      "inputSource": "CGEvent",
+      "lastSavedStateTiming": "menuState precedes inputStarted and is not a post-input observation. No acquisition/first OS frame/editor outcome is persisted after the failing shortcut.",
+      "sourceTrace": "Mac producer8fabd659 requires darwin6.0.65 at22 and posts CGEvent CAPTURE at60; waits actual editor at61. Windows producer8dee75ff requires win32/x64/6.0.65 at40 and uses runKeySequence with observed CTRL/ALT/S phases for four positives and three negatives at80–126.",
+      "windowsImplication": "The raw Mac receipt does not establish whether admission, native tracking, JS delivery or acquisition caused the timeout. No shared failure may be inferred from it. Preserve Windows strict acknowledged-input and original-frame guards.",
+      "classification": "Actual Mac native-menu shortcut failure; internal cause and Windows effect not proved."
+    },
+    {
+      "id": "owner-sidebar-pixels",
+      "rawFile": "/tmp/mouse65-source16-owner-failure/files/mouse665-fullscreen.json",
+      "passed": false,
+      "error": {
+        "name": "AssertionError",
+        "message": "Actual OS pixels show the current fullscreen page or Mouse controls\n\nfalse !== true\n",
+        "stack": "AssertionError [ERR_ASSERTION]: Actual OS pixels show the current fullscreen page or Mouse controls\n\nfalse !== true\n\n    at capture (/Users/runner/work/_temp/mouse65-owner-dypp9vsh/Installed/Mouse Browser.app/Contents/Resources/app.asar/mouse-665-fullscreen-smoke.cjs:134:49)\n    at async fullscreenSmoke (/Users/runner/work/_temp/mouse65-owner-dypp9vsh/Installed/Mouse Browser.app/Contents/Resources/app.asar/mouse-665-fullscreen-smoke.cjs:211:235)\n    at async owner (/Users/runner/work/_temp/mouse65-owner-dypp9vsh/Installed/Mouse Browser.app/Contents/Resources/app.asar/mouse-665-owner-smoke.cjs:54:36)\n    at async /Users/runner/work/_temp/mouse65-owner-dypp9vsh/Installed/Mouse Browser.app/Contents/Resources/app.asar/mouse-main.cjs:402:4"
+      },
+      "captureIndex": 7,
+      "captureFile": "mouse665-fullscreen-sidebar-preview.png",
+      "actualPixelMatch": {
+        "accepted": false,
+        "reasons": [
+          "#room-tabs-panel: native pixels differ from the current static shell readback"
+        ],
+        "theme": {
+          "bounds": {
+            "x": 913,
+            "y": 10,
+            "width": 20,
+            "height": 20
+          },
+          "css": "rgb(25, 33, 46)",
+          "rgb": [
+            25,
+            33,
+            46
+          ],
+          "referencePixels": 364,
+          "mismatched": 0,
+          "minimum": 100
+        },
+        "regions": [
+          {
+            "label": "#room-tabs-panel",
+            "bounds": {
+              "x": 588,
+              "y": 48,
+              "width": 420,
+              "height": 585
+            },
+            "compared": 243694,
+            "mismatched": 84,
+            "referenceColors": 3,
+            "nativeColors": 3,
+            "clipped": 0,
+            "firstMismatch": {
+              "reference": {
+                "x": 589,
+                "y": 622
+              },
+              "actual": {
+                "x": 589,
+                "y": 622
+              },
+              "css": {
+                "x": 589.5,
+                "y": 622.5
+              },
+              "referenceRGBA": [
+                34,
+                39,
+                47,
+                184
+              ],
+              "nativeRGBA": [
+                47,
+                68,
+                105,
+                255
+              ]
+            }
+          }
+        ],
+        "tolerance": 2,
+        "windowClip": {
+          "schema": "mouse665-native-window-clip/v1",
+          "source": "AppKit CALayer window clip",
+          "pid": 39228,
+          "windowNumber": 356,
+          "bounds": {
+            "x": 0,
+            "y": 0,
+            "width": 1016,
+            "height": 669
+          },
+          "radius": 12,
+          "backingScaleFactor": 1
+        }
+      },
+      "ownerComponentReview": "Existing unchanged-reader review reports seven prior captures and13/100/101 headers accepted. All84 mismatches are partial-alpha shell corners; no clipping. The original PNG is straight RGBA, while producer nativeImage bitmap is premultiplied. Correct source-over against fixture colors explains them within one byte, but the necessary current12-pane underlay observation is absent and the original frame remains REFUSED. This peer did not rerun PNG comparison.",
+      "sharedWindowsTrace": [
+        "desktop/mouse-665-windows-owner-smoke.cjs57 selects dedicated fullscreen on WRITE.",
+        "desktop/mouse-665-windows-fullscreen-smoke.cjs102–111 obtains capturePage reference and calls nativeStaticFrameMatch;194 passes the whole room-tabs-panel region.",
+        "desktop/mouse-smoke-frames.cjs127 and148 require opaque alpha255 samples and scan the region with1px inset. This opacity predicate is identical to the failed Mac source.",
+        "tools/mouse665-windows-fullscreen-evidence.py98 and397 independently retain the corresponding whole-sidebar pixel comparison."
+      ],
+      "windowsImplication": "A shared opaque-reference assumption exists on the real Windows route. It would reject a partially transparent reference sample regardless of a correct native composite. Source16 proves that this reference condition occurred on Mac, not on Windows. Review the canonical strict composition design once frozen and bind actual Windows underlay/geometry before porting. Do not skip corners, enlarge tolerance or label the unseen Windows frame failed.",
+      "classification": "Concrete shared pixel-oracle limitation; Windows native manifestation remains unobserved."
+    },
+    {
+      "id": "new-user-notebook-copy",
+      "authority": "Pinned Task65 lines655–668",
+      "localFrozenCommit": "ecf6b712f3719e86092b29610e0617b0c4b6773c",
+      "remoteReviewCommit": "91929167802298399a71892fa29b71fb13f3138e",
+      "paths": [
+        "desktop/mouse/notebook.js",
+        "desktop/mouse/notebook.css",
+        "tools/mouse-notebook-ui-check.cjs"
+      ],
+      "implication": "New explicit shared product requirement removes notebook badge/count while preserving notes/autosave. It is absent from failed Source16 and the earlier core9fe. It is separate from the actual native-menu failure. Owner follow-up is already frozen; do not author a competing fix.",
+      "reviewBoundary": "Task-recorded approved handoff. Its three-file implementation was not semantically re-reviewed by this task.",
+      "currentWindowsSourceConfirmation": "Frozen core9fe notebook.js13 still sets the count/title and dataset.count; notebook.css2 still paints its darwin/win32 badge. Both full bytes are pinned below."
+    }
+  ],
+  "sourcePins": [
+    {
+      "platform": "mac",
+      "path": "tools/mouse665-macos-core.py",
+      "readFromLocalImmutable": "a72dcbd306abd3969b5366917fdba0dd3cb436fd",
+      "bytes": 127913,
+      "sha256": "d2c165a5a97f2f6dbee267652b5a5f46c338ed8748363056a29e2d9cd71346c5",
+      "gitBlob": "da038abea4690521951b56049498fac29fbf4e06"
+    },
+    {
+      "platform": "mac",
+      "path": "desktop/mouse-665-native-menu-capture-smoke.cjs",
+      "readFromLocalImmutable": "a72dcbd306abd3969b5366917fdba0dd3cb436fd",
+      "bytes": 10841,
+      "sha256": "8fabd659d1488d91aecfbbf48f2aa8bb804f12446e6290c93d17f62d466bcc8b",
+      "gitBlob": "bb779c5c705ab9fe18b5b3e824ce3c917f9927e3"
+    },
+    {
+      "platform": "mac",
+      "path": "desktop/mouse-665-fullscreen-smoke.cjs",
+      "readFromLocalImmutable": "a72dcbd306abd3969b5366917fdba0dd3cb436fd",
+      "bytes": 40589,
+      "sha256": "2c63876eab1fba324086a8252bab538019600117ad1f5b235c0d16c3fe57ca2b",
+      "gitBlob": "992e0ce18a6eee90c51a428b0e7900fa6e8f6cb8"
+    },
+    {
+      "platform": "mac",
+      "path": "desktop/mouse-smoke-frames.cjs",
+      "readFromLocalImmutable": "a72dcbd306abd3969b5366917fdba0dd3cb436fd",
+      "bytes": 18728,
+      "sha256": "8d38b57d349501bc554f5857a577f4aaafb2faa4ca3c659e9ef04f10f9bf3340",
+      "gitBlob": "a0de1635fa8970ae8990fb517570a3f9fb4fffbd"
+    },
+    {
+      "platform": "mac",
+      "path": "desktop/mouse-main-window.cjs",
+      "readFromLocalImmutable": "a72dcbd306abd3969b5366917fdba0dd3cb436fd",
+      "bytes": 3396,
+      "sha256": "26a10dcf01141532f0b7b3b42fe01e334fb98ece26af8bfd71e644d9b20b9fae",
+      "gitBlob": "a2cc622bf14485c43e9966765fa1bb4b67a17fc6"
+    },
+    {
+      "platform": "windows",
+      "path": "tools/mouse665-windows-features.py",
+      "readFromLocalImmutable": "2006c714a4a7ece9d34cc61db8a34a2850fbfe97",
+      "bytes": 5647,
+      "sha256": "0c56ad1aa1278cb71d95804b7e7c823453f160573ef3b320b0f161519478fb15",
+      "gitBlob": "97e17ec926af869c179203e49a70efc77e1b908b",
+      "matchesRemoteCore9feTree": true
+    },
+    {
+      "platform": "windows",
+      "path": "tools/mouse665-windows-ui-verify.py",
+      "readFromLocalImmutable": "2006c714a4a7ece9d34cc61db8a34a2850fbfe97",
+      "bytes": 19496,
+      "sha256": "a8d93399f29d2fc1ef677e3e7328ebc6d4c076ac518f75a7ea5f21dee9697224",
+      "gitBlob": "5edebe832285c18348735bd451af00336fd8cdbb",
+      "matchesRemoteCore9feTree": true
+    },
+    {
+      "platform": "windows",
+      "path": "tools/mouse665-windows-common.py",
+      "readFromLocalImmutable": "2006c714a4a7ece9d34cc61db8a34a2850fbfe97",
+      "bytes": 20305,
+      "sha256": "420d695e895f6a6075a7895ed25c8bef72fb3663d0a269c6aa47e0d410bffc1c",
+      "gitBlob": "b5c0a792023c902570c4268a4e2a0c8e84ad0e3c",
+      "matchesRemoteCore9feTree": true
+    },
+    {
+      "platform": "windows",
+      "path": "desktop/mouse-665-windows-native-menu-capture-smoke.cjs",
+      "readFromLocalImmutable": "2006c714a4a7ece9d34cc61db8a34a2850fbfe97",
+      "bytes": 19336,
+      "sha256": "8dee75ffd3c9a9fcaeb6a43db0e821c82468b0348a2b31fa7b05cf835e8c4de3",
+      "gitBlob": "d108140237e24437eec7e8cfc3fbcf0be196856b",
+      "matchesRemoteCore9feTree": true
+    },
+    {
+      "platform": "windows",
+      "path": "desktop/mouse-665-windows-owner-smoke.cjs",
+      "readFromLocalImmutable": "2006c714a4a7ece9d34cc61db8a34a2850fbfe97",
+      "bytes": 6958,
+      "sha256": "3d965e96c1ed5201fd2e241b44ed358ded9aac4c5f4c5192e3f62462171a35ce",
+      "gitBlob": "d54e578d737ab02069aff2dc6e7fb7318329a8fc",
+      "matchesRemoteCore9feTree": true
+    },
+    {
+      "platform": "windows",
+      "path": "desktop/mouse-665-windows-fullscreen-smoke.cjs",
+      "readFromLocalImmutable": "2006c714a4a7ece9d34cc61db8a34a2850fbfe97",
+      "bytes": 39203,
+      "sha256": "8752ecec933f24270d97ee9f5cbb3330e8e29f34823ef1b5920e1f99c100ae49",
+      "gitBlob": "d20f4bb27d3a91503603ec62181ad30b88965048",
+      "matchesRemoteCore9feTree": true
+    },
+    {
+      "platform": "windows",
+      "path": "tools/mouse665-windows-fullscreen-evidence.py",
+      "readFromLocalImmutable": "2006c714a4a7ece9d34cc61db8a34a2850fbfe97",
+      "bytes": 33944,
+      "sha256": "f6866d872bfb44c03ee176f5983c4fcff0e513894b6edbfd4765e04b5dd6e041",
+      "gitBlob": "2371a9ce0ce426b1dc8dbf8c4d5498e902b2561c",
+      "matchesRemoteCore9feTree": true
+    },
+    {
+      "platform": "windows",
+      "path": "desktop/mouse-smoke-frames.cjs",
+      "readFromLocalImmutable": "2006c714a4a7ece9d34cc61db8a34a2850fbfe97",
+      "bytes": 18063,
+      "sha256": "f47f98790515c2b1bfb3074efbc4bb97d7d22c873029bea69c4e4dc2ee977ff2",
+      "gitBlob": "941179b1751ada3f18e80e3aba6a0375c916a8d0",
+      "matchesRemoteCore9feTree": true
+    },
+    {
+      "platform": "windows",
+      "path": "desktop/mouse-main-window.cjs",
+      "readFromLocalImmutable": "2006c714a4a7ece9d34cc61db8a34a2850fbfe97",
+      "bytes": 3396,
+      "sha256": "26a10dcf01141532f0b7b3b42fe01e334fb98ece26af8bfd71e644d9b20b9fae",
+      "gitBlob": "a2cc622bf14485c43e9966765fa1bb4b67a17fc6",
+      "matchesRemoteCore9feTree": true
+    },
+    {
+      "platform": "windows",
+      "path": "desktop/mouse/notebook.js",
+      "readFromLocalImmutable": "2006c714a4a7ece9d34cc61db8a34a2850fbfe97",
+      "bytes": 20868,
+      "sha256": "0f961cadfeb60f991c6fcdfd7932fb26bc713a1e4b711c0d40aede4839a764c0",
+      "gitBlob": "10eed99cc50c32edb765776242dcf9d8610a31b2",
+      "matchesRemoteCore9feTree": true
+    },
+    {
+      "platform": "windows",
+      "path": "desktop/mouse/notebook.css",
+      "readFromLocalImmutable": "2006c714a4a7ece9d34cc61db8a34a2850fbfe97",
+      "bytes": 12985,
+      "sha256": "45325b69c7361035c99c2ace3a408c30b1470be404caa7b096265acf63ff1b27",
+      "gitBlob": "3d08c2c154c97137aa8194f5038ff78dc1de6708",
+      "matchesRemoteCore9feTree": true
+    }
+  ],
+  "preservedLocalInputs": [
+    {
+      "path": "/tmp/mouse65-source16-notebook-failure/source-binding.json",
+      "bytes": 1610,
+      "sha256": "7e0d8b19a1690001cb1b3f08b06f4bc7240caeaca41bf2e00a5e00dd8196ca5b"
+    },
+    {
+      "path": "/tmp/mouse65-source16-notebook-failure/diagnosis.json",
+      "bytes": 23701,
+      "sha256": "5f2afbec54b464e3f8d8af23cf8d88c806eb8d65e24a55f8821b99fd07077f5e"
+    },
+    {
+      "path": "/tmp/mouse65-source16-notebook-failure/files/native-menu-capture65.json",
+      "bytes": 19894,
+      "sha256": "af3bb67f611efe7de7f7b2fe0d4fbbda7e558a2eaa6b90ccaca354ac478264e0"
+    },
+    {
+      "path": "/tmp/mouse65-source16-notebook-failure/files/notebook-write.log",
+      "bytes": 2137,
+      "sha256": "f3dccb11cc766430a869366356fcbb36d31151d9848793054303a6289aca5007"
+    },
+    {
+      "path": "/tmp/mouse65-source16-owner-failure/README.md",
+      "bytes": 5253,
+      "sha256": "682115d7ec5edf3fc009d47c97f0bbed5041f343e25f37fc0f6de752270f6cab"
+    },
+    {
+      "path": "/tmp/mouse65-source16-owner-failure/archive-verification.json",
+      "bytes": 642,
+      "sha256": "0fa95436815c19aedba64daabdb63a8cf451bdb39c29b74010c7347d73d6e6ac"
+    },
+    {
+      "path": "/tmp/mouse65-source16-owner-failure/independent-component-review.json",
+      "bytes": 6857,
+      "sha256": "2be0496ec48baef77f53483b83c18d2521d0681bb4e54708d042778b87de07de"
+    },
+    {
+      "path": "/tmp/mouse65-source16-owner-failure/files/mouse665-fullscreen.json",
+      "bytes": 650401,
+      "sha256": "7905acb8ee6f2ff6ef69c13e6316ab16a8c5e8dd68de0775a289eb856074f594"
+    },
+    {
+      "path": "/tmp/mouse65-source16-owner-failure/files/owner-write-failure.json",
+      "bytes": 1335,
+      "sha256": "b278ce66c94f79150719cd62482e6152200043fbd4cf923b469f6de24aea4ed2"
+    },
+    {
+      "path": "/tmp/mouse65-source16-temperature-readonly/review/temperature-review.json",
+      "bytes": 9457,
+      "sha256": "f4a14f4a023fd8df7291c6ce29989684b1f9fcd76a3090c6c7d5a5bd34ac1931"
+    },
+    {
+      "path": "/tmp/mouse65-source16-temperature-readonly/review/temperature-review.log",
+      "bytes": 964,
+      "sha256": "89583e9765fc3ce50f33a4fa750b4e8969bb5bcaadce3715874d75f1ab6f9a95"
+    },
+    {
+      "path": "/tmp/mouse65-source16-temperature-readonly/native-ui/files/installed-write.log",
+      "bytes": 4589,
+      "sha256": "e8e7e45cfc9fe1692a84233209a0bfac1990267acddc09b39295d08211f8af89"
+    },
+    {
+      "path": "/tmp/mouse65-source16-temperature-readonly/native-ui/files/installed-read.log",
+      "bytes": 4522,
+      "sha256": "834bf93e20e5a918f2bbb5b4d9df02f9d5084fde3ddd9493fcafde7e1a530cb4"
+    }
+  ],
+  "limits": [
+    "No original API job-log/ZIP downloads or archive re-extraction.",
+    "No suites, native sessions, image replays or modified acceptance reports.",
+    "No source, owner worktree/index, CI, ref, main or publisher mutation.",
+    "Signed64 failure and Windows Source5 missing-tab diagnosis are outside this bounded task.",
+    "No independent repetition of other owners archive CRC or execution observations. Exact saved report bytes were hashed and selected original raw JSON/logs inspected.",
+    "Full Mac/Windows source and publication acceptance remain false."
+  ]
+}

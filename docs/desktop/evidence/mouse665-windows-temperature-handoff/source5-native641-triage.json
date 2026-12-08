@@ -1,0 +1,583 @@
+{
+  "schema": 1,
+  "kind": "mouse665-windows-source5-readonly-native-triage",
+  "reviewer": "/root/release_audit",
+  "createdAtUTC": "2026-12-08T09:28:29.011984+00:00",
+  "status": "FIRST_FATAL_ASSERTION_LOCALIZED_WITH_SOURCE_CONTRACT_COUNTEREXAMPLE",
+  "source": {
+    "sha": "71abc086ce584a3b3da14e8fed21038137f3bc4e",
+    "runId": "48024764129",
+    "attempt": "1",
+    "conclusion": "failure",
+    "completedObservationUpdatedAt": "2026-12-08T09:17:24Z",
+    "url": "https://github.com/jeep-jim/OSMINOG/actions/runs/48024764129",
+    "tree": "93ca87e6ec28c772e55e79336684417f67037a76",
+    "localEquivalent": {
+      "repo": "/tmp/mouse65-windows-source4-fix",
+      "commit": "060dd0270348413d3d4283d6ce4a680de4c286a3",
+      "tree": "93ca87e6ec28c772e55e79336684417f67037a76",
+      "cleanObserved": true
+    },
+    "bindingEvidence": {
+      "path": "/tmp/mouse65-peer-source5-triage/remote-metadata-originals.json",
+      "size": 3147,
+      "sha256": "999cbacad8070c34379095304d62030e10512c7823bc05ab85712df7c8a7e7bd"
+    }
+  },
+  "originals": {
+    "jobLog": {
+      "path": "/tmp/mouse65-windows-source5-failure/primary-job.log",
+      "size": 110802,
+      "sha256": "9af0f1e0a566576dbcddde1a85eb5c00ef4c3db88234d53e52bc9dbefbea7e5f"
+    },
+    "closingRun": {
+      "path": "/tmp/mouse65-windows-source5-failure/closing-run.json",
+      "size": 12948,
+      "sha256": "11579d7f0412501e4524679d5e7729e0f2ad602b407b9e1c9fd5df54a8bd30d3"
+    },
+    "closingJobs": {
+      "path": "/tmp/mouse65-windows-source5-failure/closing-jobs.json",
+      "size": 11040,
+      "sha256": "69f36ff33b9a69200b6dc41a30aca90ae73e5b2bc476ee1b57abc2bc982bfe8b"
+    },
+    "artifacts": {
+      "path": "/tmp/mouse65-windows-source5-failure/artifacts.json",
+      "size": 2526,
+      "sha256": "ec98ae6ff24d3c37dcf7033b9f101f6278c893f25f1cbc7a0f8b4107640a6983"
+    },
+    "ownerFullArchiveReceipt": {
+      "path": "/tmp/mouse65-windows-source5-failure/native-artifact-proof.json",
+      "size": 86415,
+      "sha256": "9e39ac1a21a1888a2eedde360ce0a28dd3e0e64aadbb65718e9c4503732146d2"
+    },
+    "selectedRaw": [
+      {
+        "path": "/tmp/mouse65-windows-source5-failure/selected/mouse65-native/retained/mouse-641-workspace.json",
+        "size": 56971,
+        "sha256": "b496d1193b0c60913b5136935c64bf036d7a82b4653f2bb8a309bb64c782e1d6",
+        "archiveMember": "mouse65-native/retained/mouse-641-workspace.json",
+        "matchesOwnerOriginalMemberReceipt": true
+      },
+      {
+        "path": "/tmp/mouse65-windows-source5-failure/selected/mouse65-native/retained/mouse-641-workspace-write.log",
+        "size": 5146,
+        "sha256": "8ff509180a73c3af7759fdb6820d588b3cce4709205eb0e039bb741757d723b2",
+        "archiveMember": "mouse65-native/retained/mouse-641-workspace-write.log",
+        "matchesOwnerOriginalMemberReceipt": true
+      },
+      {
+        "path": "/tmp/mouse65-windows-source5-failure/selected/mouse65-native/retained/mouse-631-workspace641-write-geometry.json",
+        "size": 1874,
+        "sha256": "ecc1b703cf0160cfb369938db4cd28389541080d6786d2bdf6a305373a17d144",
+        "archiveMember": "mouse65-native/retained/mouse-631-workspace641-write-geometry.json",
+        "matchesOwnerOriginalMemberReceipt": true
+      },
+      {
+        "path": "/tmp/mouse65-windows-source5-failure/selected/mouse65-native/retained/mouse-641-http-write.json",
+        "size": 20210,
+        "sha256": "a28ffc7ce2b5db7bd209bb077ff1d625b0fbd79cc5d8133859191eea15f3bdba",
+        "archiveMember": "mouse65-native/retained/mouse-641-http-write.json",
+        "matchesOwnerOriginalMemberReceipt": true
+      },
+      {
+        "path": "/tmp/mouse65-windows-source5-failure/selected/mouse65-native/summary.json",
+        "size": 319782,
+        "sha256": "024923109f178d2e038f7c1690d4cb80ee26283ac488ee2dbbf164dfa712392c",
+        "archiveMember": "mouse65-native/summary.json",
+        "matchesOwnerOriginalMemberReceipt": true
+      },
+      {
+        "path": "/tmp/mouse65-windows-source5-failure/selected/mouse65-native/upgrades/windows56/upgrade-acceptance.json",
+        "size": 4126,
+        "sha256": "3d9b4c6780a54366fad396fc25d9eb2d01cf54365addc44dc91d5dca36b81f6f",
+        "archiveMember": "mouse65-native/upgrades/windows56/upgrade-acceptance.json",
+        "matchesOwnerOriginalMemberReceipt": true
+      },
+      {
+        "path": "/tmp/mouse65-windows-source5-failure/selected/mouse65-native/retained/mouse-642-controls-acceptance.json",
+        "size": 4275,
+        "sha256": "161d085a62cbac54367db7e14e2eda8d232ae80a7b87d65ecd46f55079256b58",
+        "archiveMember": "mouse65-native/retained/mouse-642-controls-acceptance.json",
+        "matchesOwnerOriginalMemberReceipt": true
+      }
+    ],
+    "archiveReceiptBoundary": {
+      "artifactId": 16152371907,
+      "size": 24734884,
+      "sha256": "22178e3dc0fb62a40bba9bf0c315840e31e20aab23f863f72f582c8c1f784bda",
+      "memberCount": 297,
+      "ownerRecordedAllMembersReadAndCrcVerified": true,
+      "peerDownloadedOrReadArchive": false,
+      "peerVerifiedSelectedFileHashesAgainstExistingReceipt": true
+    }
+  },
+  "jobs": [
+    {
+      "id": 147334552609,
+      "name": "Mouse65 Windows renderer and retained profile contracts",
+      "conclusion": "success",
+      "failedSteps": []
+    },
+    {
+      "id": 147334553163,
+      "name": "Mouse65 public identity and file rendezvous readiness",
+      "conclusion": "success",
+      "failedSteps": []
+    },
+    {
+      "id": 147340476117,
+      "name": "Mouse65 installed Windows x64 editing tools",
+      "conclusion": "failure",
+      "failedSteps": [
+        {
+          "number": 11,
+          "name": "Install exact bytes, prove both published56 upgrades and all retained and new native phases"
+        }
+      ]
+    },
+    {
+      "id": 147345007559,
+      "name": "Mouse65 installed Windows x64 modern runner",
+      "conclusion": "skipped",
+      "failedSteps": []
+    }
+  ],
+  "firstFatalAssertion": {
+    "phase": "retained-windows -> retained641 WRITE -> classic-navigation -> new-tab",
+    "message": "Only the ordinary new tab is created",
+    "producer": "desktop/mouse-665-windows-retained-641-workspace-smoke.cjs",
+    "assertionLine": 102,
+    "callerLine": 157,
+    "pid": 6440,
+    "processExitCode": 1,
+    "processElapsedMs": 4843,
+    "rawOk": false,
+    "rawAwaitingRestart": false,
+    "logFirstLine": 839,
+    "originalLogExcerpt": "2026-12-08T09:17:18.4662620Z MOUSE_641_WORKSPACE_FAIL AssertionError [ERR_ASSERTION]: Only the ordinary new tab is created\n2026-12-08T09:17:18.4662918Z + actual - expected\n2026-12-08T09:17:18.4662998Z \n2026-12-08T09:17:18.4663078Z   [\n2026-12-08T09:17:18.4663235Z     '39238e1a-63c6-4813-9267-bc2797fa1b15',\n2026-12-08T09:17:18.4663438Z     '95f17b50-c67b-41fd-be44-4289dbe6e6b0',\n2026-12-08T09:17:18.4663642Z     '9e841c78-567c-4859-bb21-d23f23f7da53',\n2026-12-08T09:17:18.4663862Z -   'c5b33777-94e0-4a2b-b680-b32eae6a4f57',\n2026-12-08T09:17:18.4664132Z     'd59e7f43-6d61-41f2-80d6-b8b0059f43fc',\n2026-12-08T09:17:18.4664335Z     'f4162ca7-141c-4bef-a086-147b893736dd'\n2026-12-08T09:17:18.4664515Z   ]\n2026-12-08T09:17:18.4664596Z \n2026-12-08T09:17:18.4665033Z     at assertClassicNavigation (D:\\a\\_temp\\Проверка Mouse Browser a305f7837062\\Установленная копия x64\\resources\\app.asar\\mouse-665-windows-retained-641-workspace-smoke.cjs:102:9)\n2026-12-08T09:17:18.4665781Z     at run (D:\\a\\_temp\\Проверка Mouse Browser a305f7837062\\Установленная копия x64\\resources\\app.asar\\mouse-665-windows-retained-641-workspace-smoke.cjs:157:136)\n2026-12-08T09:17:18.4666358Z     at async D:\\a\\_temp\\Проверка Mouse Browser a305f7837062\\Установленная копия x64\\resources\\app.asar\\mouse-main.cjs:455:106",
+    "rawError": {
+      "stage": "classic-navigation",
+      "message": "Only the ordinary new tab is created\n+ actual - expected\n\n  [\n    '39238e1a-63c6-4813-9267-bc2797fa1b15',\n    '95f17b50-c67b-41fd-be44-4289dbe6e6b0',\n    '9e841c78-567c-4859-bb21-d23f23f7da53',\n-   'c5b33777-94e0-4a2b-b680-b32eae6a4f57',\n    'd59e7f43-6d61-41f2-80d6-b8b0059f43fc',\n    'f4162ca7-141c-4bef-a086-147b893736dd'\n  ]\n",
+      "stack": "AssertionError [ERR_ASSERTION]: Only the ordinary new tab is created\n+ actual - expected\n\n  [\n    '39238e1a-63c6-4813-9267-bc2797fa1b15',\n    '95f17b50-c67b-41fd-be44-4289dbe6e6b0',\n    '9e841c78-567c-4859-bb21-d23f23f7da53',\n-   'c5b33777-94e0-4a2b-b680-b32eae6a4f57',\n    'd59e7f43-6d61-41f2-80d6-b8b0059f43fc',\n    'f4162ca7-141c-4bef-a086-147b893736dd'\n  ]\n\n    at assertClassicNavigation (D:\\a\\_temp\\Проверка Mouse Browser a305f7837062\\Установленная копия x64\\resources\\app.asar\\mouse-665-windows-retained-641-workspace-smoke.cjs:102:9)\n    at run (D:\\a\\_temp\\Проверка Mouse Browser a305f7837062\\Установленная копия x64\\resources\\app.asar\\mouse-665-windows-retained-641-workspace-smoke.cjs:157:136)\n    at async D:\\a\\_temp\\Проверка Mouse Browser a305f7837062\\Установленная копия x64\\resources\\app.asar\\mouse-main.cjs:455:106"
+    },
+    "actualNativeIdsFromAssertion": [
+      "39238e1a-63c6-4813-9267-bc2797fa1b15",
+      "95f17b50-c67b-41fd-be44-4289dbe6e6b0",
+      "9e841c78-567c-4859-bb21-d23f23f7da53",
+      "d59e7f43-6d61-41f2-80d6-b8b0059f43fc",
+      "f4162ca7-141c-4bef-a086-147b893736dd"
+    ],
+    "expectedIdsFromAssertion": [
+      "39238e1a-63c6-4813-9267-bc2797fa1b15",
+      "95f17b50-c67b-41fd-be44-4289dbe6e6b0",
+      "9e841c78-567c-4859-bb21-d23f23f7da53",
+      "c5b33777-94e0-4a2b-b680-b32eae6a4f57",
+      "d59e7f43-6d61-41f2-80d6-b8b0059f43fc",
+      "f4162ca7-141c-4bef-a086-147b893736dd"
+    ],
+    "onlyMissingId": "c5b33777-94e0-4a2b-b680-b32eae6a4f57"
+  },
+  "observations": {
+    "completedClassicCaseKinds": [
+      "link",
+      "blank-link",
+      "window-open"
+    ],
+    "ownedPageIdentities": [
+      {
+        "origin": "initial owned page",
+        "id": "39238e1a-63c6-4813-9267-bc2797fa1b15",
+        "webContentsId": 3,
+        "url": "http://127.0.0.1:59144/page/0/",
+        "navigationEpoch": 1,
+        "timeOrigin": 1796721435283.6
+      },
+      {
+        "origin": "initial owned page",
+        "id": "f4162ca7-141c-4bef-a086-147b893736dd",
+        "webContentsId": 4,
+        "url": "http://127.0.0.1:59144/page/1/",
+        "navigationEpoch": 1,
+        "timeOrigin": 1796721435371.1
+      },
+      {
+        "origin": "link",
+        "id": "d59e7f43-6d61-41f2-80d6-b8b0059f43fc",
+        "webContentsId": 5,
+        "url": "http://localhost:59144/page/3/",
+        "documentReadyState": "complete",
+        "visible": true,
+        "attached": true
+      },
+      {
+        "origin": "blank-link",
+        "id": "9e841c78-567c-4859-bb21-d23f23f7da53",
+        "webContentsId": 6,
+        "url": "http://localhost:59144/page/2/",
+        "documentReadyState": "complete",
+        "visible": true,
+        "attached": true
+      },
+      {
+        "origin": "window-open",
+        "id": "95f17b50-c67b-41fd-be44-4289dbe6e6b0",
+        "webContentsId": 7,
+        "url": "http://localhost:59144/page/5/",
+        "documentReadyState": "complete",
+        "visible": true,
+        "attached": true
+      }
+    ],
+    "allFiveActualIdsEqualPreviouslyObservedNativePageIds": true,
+    "originalTwoPageIdentitiesPreservedThroughThreeCompletedCases": true,
+    "lastRealInput": {
+      "id": "1722fc1d-1f4f-4f3d-96e4-355d4c26090d",
+      "selector": "#new-tab",
+      "tabId": null,
+      "pid": 6440,
+      "source": "User32",
+      "action": "click",
+      "point": {
+        "x": 527,
+        "y": 24
+      },
+      "at": 1796721437680,
+      "events": [
+        {
+          "type": "pointermove",
+          "trusted": true,
+          "matches": true,
+          "at": 1796721437691,
+          "x": 523,
+          "y": 20,
+          "key": null
+        },
+        {
+          "type": "pointerdown",
+          "trusted": true,
+          "matches": true,
+          "at": 1796721437693,
+          "x": 523,
+          "y": 20,
+          "key": null
+        },
+        {
+          "type": "pointerup",
+          "trusted": true,
+          "matches": true,
+          "at": 1796721437694,
+          "x": 523,
+          "y": 20,
+          "key": null
+        },
+        {
+          "type": "click",
+          "trusted": true,
+          "matches": true,
+          "at": 1796721437694,
+          "x": 523,
+          "y": 20,
+          "key": null
+        }
+      ]
+    },
+    "failedPlacementPersisted": false,
+    "missingIdDirectRawClassification": "Unknown: the missing ID occurs only in the error message/stack in the selected JSON and corresponding logs. No per-ID URL/loading/pending-navigation/WebContents row for this ID was saved before the failing assertion.",
+    "newTabLogicalGuardInference": "The exact synchronous assertTransition before line102 returned successfully. It requires the new classic ID absent in before logical IDs, after IDs and main set equal before plus that ID, classic home true, previous IDs preserved, correct placement and preserved pinned panes. This is inferred from the observed failure at the immediately following assert, not a fabricated saved transition snapshot.",
+    "cleanupError": "Mouse631 fixture cleanup failed",
+    "failureCaptureReference": "mouse-641-write-failure.png"
+  },
+  "concreteSourceBoundary": {
+    "finding": "The fixture adds a logical mouse://start ID to an expected native WebContents-map set. Actual product intentionally keeps internal home tabs in the mouse-start private Map, merges them into browser.state().tabs, and adds a native WebContents entry only on later navigation. Consequently this assertion is not a valid invariant for the actual ordinary home action.",
+    "claimLimits": "The source contradiction is established. The raw failed row does not directly label the missing UUID as internal, and this report does not invent a disappearance, cleanup or live/loading-page destruction event. All five IDs in the actual error set match observed original/native destinations. No user-page-loss conclusion is drawn.",
+    "productChangeJustifiedByThisEvidence": false,
+    "strictFixBoundary": [
+      "Keep the existing capacity logical-set transition and complete exact grid/slot/pin/desktop/epoch checks.",
+      "Observe logical new-home membership separately from native browser.tabs; independently retain every pre-existing native page and its actual WebContents/URL/epoch/timeOrigin and pending/loading state where relevant.",
+      "Adapt the paired reader consistently: its current idsBefore/idsAfter condition repeats the same mixed logical/native-set requirement. Preserve global/native ownership coverage instead of silently narrowing to a filtered room list.",
+      "Persist the failed transition observations before asserting so a future refusal retains actual before/after IDs, logical URL/internal/loading fields and native identity records. Do not backfill Source5 raw.",
+      "Use the existing actual product start-page constructor and actual producer/reader in a focused regression, including original old assertion refusal and native/live/loading loss negatives. No tests are run or authored by this peer."
+    ],
+    "evidence": [
+      {
+        "source": "desktop/mouse-665-windows-retained-641-workspace-smoke.cjs",
+        "lines": {
+          "first": 91,
+          "last": 103
+        },
+        "text": "function sameGrid(before,after){for(const key of ['tree','slots','pinnedPanes','desktopId'])assert.deepEqual(after[key],before[key],'Classic navigation preserves grid '+key);}\nfunction assertClassic(value,id){assert.equal(value.classicTabId,id);assert.equal(value.mode,'classic');assert.equal(value.panes.length,1);assert.equal(value.panes[0].id,'p0');assert.equal(value.panes[0].view,'classic');assert.equal(value.returnVisible,true);}\nfunction assertClassicNavigation(kind,before,state,placement){\n assertClassic(state,state.classicTabId);\n if(kind!=='new-tab'){assert.equal(placement,undefined);sameGrid(before,state);return;}\n assert.ok(placement,'The ordinary new tab needs its actual room placement readback');\n for(const [grid,snapshot]of [[before,placement.before],[state,placement.after]]){\n  for(const [key,other]of [['tree','tree'],['slots','slots'],['pinnedPanes','pins'],['desktopId','desktopId'],['active','active'],['classicTabId','classic'],['mode','view']])assert.deepEqual(grid[key],snapshot[other],'The placement snapshot belongs to the actual classic navigation '+key);\n }\n placement.result=require('./mouse-665-windows-room-capacity-smoke.cjs').fixtures.assertTransition(placement.before,placement.after,state.classicTabId);\n assert.equal(placement.result.placed,true,'The owned two-pane room places its new third tab');\n assert.deepEqual(placement.idsAfter.slice().sort(),[...placement.idsBefore,state.classicTabId].sort(),'Only the ordinary new tab is created');\n}"
+      },
+      {
+        "source": "desktop/mouse-665-windows-retained-641-workspace-smoke.cjs",
+        "lines": {
+          "first": 150,
+          "last": 169
+        },
+        "text": "  }else{\n   const records=[await fixture.open(base+'/page/0/',0),await fixture.open(base+'/page/1/',1)];await fixture.setLayout(records);part.initial=await grid();part.identitiesBefore=await Promise.all(records.map(fixture.identity));\n   facts.stage='classic-navigation';const classic={cases:[]};part.classic=classic;\n   for(const kind of ['link','blank-link','window-open','new-tab','top-tab']){\n    const before=await grid(),beforeIds=new Set(browser.tabs.keys()),capacity=kind==='new-tab'?require('./mouse-665-windows-room-capacity-smoke.cjs').fixtures:null,placement=capacity?{before:await js('('+capacity.readback.toString()+')()'),idsBefore:[...beforeIds].sort()}:undefined;\n    const input=['link','blank-link','window-open'].includes(kind)?await click(kind==='link'?'#ordinary-link':kind==='blank-link'?'#new-tab-link':'#window-open-link',records[0]):await click(kind==='new-tab'?'#new-tab':'.tab-item[data-tab=\"'+records[1].id+'\"] .tab-title');let state;\n    await until(async()=>{state=await grid();return state.classicTabId&&(kind!=='top-tab'||state.classicTabId===records[1].id);},'native641 classic '+kind);\n    if(placement){placement.after=await js('('+capacity.readback.toString()+')()');placement.idsAfter=[...browser.tabs.keys()].sort();}assertClassicNavigation(kind,before,state,placement);\n    const active=state.classicTabId;for(const page of browser.tabs.values())if(!beforeIds.has(page.id))fixture.created.push({id:page.id,index:2,desk:fixture.bank.active,page});\n    let committed;const linkedIndex={link:3,'blank-link':2,'window-open':5}[kind];\n    if(kind==='new-tab'){assert.equal(state.panes[0].home.visible,true);assert.equal(state.panes[0].home.search,true);assert.equal(state.panes[0].home.favorites,true);}\n    else if(linkedIndex!==undefined)committed=await waitClassicNativePage({browser,active,expectedURL:externalBase+'/page/'+linkedIndex+'/',index:linkedIndex,nativePages,until,readPage:(page,script)=>fixture.pageJS({page,index:linkedIndex},script)});\n    else await until(()=>nativePages().length===1&&nativePages()[0].id===active,'one actual641 native page');\n    const row={kind,input,before,active,state,...(placement?{newTabPlacement:placement}:{}),native:committed?.native||nativePages(),document:committed?.document,capture:await capture('classic-'+kind),returnInput:await click(kind==='link'?'[data-window=\"minimize\"]':'#return-to-grid')};await until(async()=>{row.returned=await grid();return row.returned.mode==='grid'&&!row.returned.classicTabId;},'native641 grid return');row.returnedWindow={visible:win.isVisible(),minimized:win.isMinimized()};assert.equal(row.returnedWindow.visible,true);assert.equal(row.returnedWindow.minimized,false);sameGrid(state,row.returned);row.identities=await Promise.all(records.map(fixture.identity));for(let i=0;i<records.length;i++)fixture.assertIdentity(part.identitiesBefore[i],row.identities[i]);classic.cases.push(row);\n    if(placement){\n     // After observing the real three-pane return, reset only this fixture's\n     // new tab and layout before the independent native split/reorder case.\n     await js(`MouseTest.mutateDesktopTabs('close-tab',{id:${JSON.stringify(active)}})`);await until(()=>!browser.tabs.has(active),'owned new tab closes');await fixture.setLayout(records);\n     placement.cleanup={closedId:active,idsAfter:[...browser.tabs.keys()].sort(),grid:await grid(),identities:await Promise.all(records.map(fixture.identity))};\n     assert.deepEqual(placement.cleanup.idsAfter,placement.idsBefore);sameGrid(before,placement.cleanup.grid);for(let i=0;i<records.length;i++)fixture.assertIdentity(part.identitiesBefore[i],placement.cleanup.identities[i]);"
+      },
+      {
+        "source": "desktop/mouse-665-windows-room-capacity-smoke.cjs",
+        "lines": {
+          "first": 6,
+          "last": 26
+        },
+        "text": "function readback(){\n const m=MouseTest.model,main=m.state.tabs.filter(tab=>tab.lane!=='side').map(tab=>tab.id).sort(),placed=Object.values(m.slots).filter(id=>main.includes(id)).sort(),r=document.querySelector('#stage').getBoundingClientRect();\n return{desktopId:m.desktopId,epoch:m.state.snapshot.epoch,tree:m.tree,slots:m.slots,pins:m.pinnedPanes,active:m.active,classic:m.classicTabId,\n  ids:m.state.tabs.map(tab=>tab.id).sort(),main,placed,outside:main.filter(id=>!placed.includes(id)),count:Number(document.querySelector('#room-tabs-button').dataset.count),\n  header:[...document.querySelectorAll('#tabstrip .tab-item')].map(tab=>tab.dataset.tab),view:document.documentElement.dataset.viewMode,\n  home:!!document.querySelector('#stage .pane[data-pane=\"p0\"] .home-page'),workspace:{width:r.width,height:r.height,gap:MouseAppearance.gap(m.appearance)}};\n}\nfunction assertTransition(before,after,id){\n assert.equal(after.desktopId,before.desktopId);assert.equal(after.epoch,before.epoch);assert.ok(!before.ids.includes(id));\n assert.deepEqual(after.ids.slice().sort(),[...before.ids,id].sort());assert.deepEqual(after.main.slice().sort(),[...before.main,id].sort());\n assert.equal(after.classic,id);assert.equal(after.view,'classic');assert.equal(after.home,true);assert.deepEqual(after.header.slice().sort(),after.main.slice().sort());assert.deepEqual(after.pins,before.pins);\n const panes=L.leaves(before.tree),free=panes.find(pane=>!Object.hasOwn(before.pins,pane)&&!before.main.includes(before.slots[pane])),unpinned=panes.filter(pane=>!Object.hasOwn(before.pins,pane));\n let tree=before.tree,target=free;\n if(!target&&panes.length<12&&unpinned.length){\n  const {width,height,gap}=before.workspace,boxes=L.pixelLayout(tree,width,height,gap).panes.filter(p=>unpinned.includes(p.id));\n  const largest=boxes.reduce((best,p)=>p.width*p.height>best.width*best.height?p:best),split=L.split(tree,largest.id,largest.height>largest.width?'y':'x');tree=split.tree;target=split.id;\n }\n assert.deepEqual(after.tree,tree);assert.deepEqual(after.slots,target?{...before.slots,[target]:id}:before.slots);assert.equal(after.active,target||before.active);\n assert.deepEqual(after.outside.slice().sort(),(target?before.outside:[...before.outside,id]).slice().sort());assert.equal(after.count,after.outside.length);\n assert.equal(L.preservesPins({tree:before.tree,slots:before.slots,pinnedPanes:before.pins},{tree:after.tree,slots:after.slots}),true);\n return{placed:!!target,pane:target||null};"
+      },
+      {
+        "source": "desktop/mouse-start.cjs",
+        "lines": {
+          "first": 19,
+          "last": 39
+        },
+        "text": " const tabs=new Map((Array.isArray(saved.quadroStartTabs)?saved.quadroStartTabs:[]).filter(t=>t&&/^[a-f0-9-]{36}$/.test(t.id)).map(t=>[t.id,{id:t.id}]));\n let preferences={background:BACKGROUNDS.has(saved.quadroStartPage?.background)?saved.quadroStartPage.background:'dusk',showRecent:saved.quadroStartPage?.showRecent!==false};\n const wallpaper=path.join(app.getPath('userData'),'quadro-start-background.jpg');let backgroundData='',queue=Promise.resolve(),lastPersisted='';\n if(preferences.background==='custom'){try{const stat=await fs.stat(wallpaper);if(stat.size<=8*1024*1024)backgroundData='data:image/jpeg;base64,'+(await fs.readFile(wallpaper)).toString('base64');}catch{}if(!backgroundData)preferences.background='dusk';}\n const notify=()=>{if(!win.isDestroyed())win.webContents.send('mouse:start-changed');};\n function persist(){const value={quadroStartTabs:[...tabs.values()],quadroStartPage:{...preferences}},signature=JSON.stringify(value);if(signature===lastPersisted)return queue;lastPersisted=signature;queue=queue.catch(()=>{}).then(()=>store.set(value)).catch(error=>{if(lastPersisted===signature)lastPersisted='';throw error;});return queue;}\n const state=browser.state.bind(browser);\n browser.state=()=>{const s=state();return{...s,tabs:[...s.tabs,...[...tabs.keys()].map(id=>({id,lane:'main',url:START,title:'Новая вкладка',internal:true,loading:false,back:false,forward:false,favicon:''}))]};};\n const save=browser.save.bind(browser);browser.save=()=>Promise.all([save(),persist()]);\n const command=browser.command.bind(browser);\n browser.command=async(action,args={})=>{\n  if(action==='open'&&args.url===START){const id=randomUUID();tabs.set(id,{id});browser.mouseAssignDesk?.(id);await persist();browser.emit();return{id};}\n  if(tabs.has(args.id)){\n   if(action==='close'){tabs.delete(args.id);await persist();browser.emit();return browser.state();}\n   if(action==='navigate'){\n    const url=search.resolve(args.url);library.input(args.url,url);\n    const t=browser.make(url,browser.project);browser.tabs.delete(t.id);t.id=args.id;t.lane='main';browser.tabs.set(t.id,t);tabs.delete(t.id);await browser.save();browser.emit();return browser.state();\n   }\n   if(['back','forward','reload'].includes(action))return true;\n  }\n  return command(action,args);"
+      },
+      {
+        "source": "desktop/mouse/browser.js",
+        "lines": {
+          "first": 288,
+          "last": 310
+        },
+        "text": " async function openPage(value,pane){\n  while(m.switching)await deskSwitch;\n  const request=m.viewRequest=(m.viewRequest||0)+1,desk=m.desktopId,epoch=m.state.snapshot?.epoch,previous=m.classicTabId;\n  const current=()=>!m.switching&&m.desktopId===desk&&m.state.desktopId===desk&&m.state.snapshot?.epoch===epoch;\n  await rememberClassicPreview();if(!current()||(pane&&(request!==m.viewRequest||previous!==m.classicTabId)))return null;\n  if(m.focusAI&&request===m.viewRequest){restorePane();await N.window('pane-restore');if(!current()||(pane&&request!==m.viewRequest))return null;}\n  const place=pane&&pane!=='p0'?placementPane(pane):'',occupant=place?(m.slots[place]||''):'',result=await N.browser('open',{url:value,lane:'main'});\n  if(!current())return result;\n  const next=await N.browser('state');if(!current()||!stateReceiver.refresh(next,desk)||!tab(result.id))return result;\n  if(place){\n   if(request!==m.viewRequest||!L.leaves(m.tree).includes(place)||Object.hasOwn(m.pinnedPanes,place)||(m.slots[place]||'')!==occupant)return result;\n   m.classicTabId='';m.slots[place]=result.id;m.active=place;renderTree();applySide();save('place-tab');setStatus('');return result;\n  }\n  let placed=false;\n  if(!pane){\n   const bounds=$('#stage').getBoundingClientRect(),placement=MouseRoomTabs.newPlacement(m,L,result.id,{width:bounds.width,height:bounds.height,gap:MouseAppearance.gap(m.appearance)});\n   if(placement){m.tree=placement.tree;m.slots=placement.slots;if(request===m.viewRequest)m.active=placement.active;placed=true;save('new-tab');}\n  }\n  // Room placement belongs to every completed open. Only the newest view\n  // request may select it; a late sibling result must not steal focus.\n  const shown=request===m.viewRequest&&await showClassic(result.id,{remember:false});\n  if(!shown&&placed&&current()){if(m.classicTabId)renderTabs();else{renderTree();applySide();}}\n  if(shown)setStatus('');return result;"
+      },
+      {
+        "source": "desktop/mouse-desktops.cjs",
+        "lines": {
+          "first": 275,
+          "last": 289
+        },
+        "text": " browser.state=state;\n const assign=id=>{bank.assign(id,creationDesk||bank.active);roomCreation?.assign(id);};\n browser.mouseAssignDesk=assign;\n browser.make=(...args)=>{const t=oldMake(...args);assign(t.id);return t;};\n browser.save=()=>Promise.all([oldSave(),persist()]);\n browser.layout=panels=>oldLayout((Array.isArray(panels)?panels:[]).filter(p=>bank.members[p.id]===bank.active));\n browser.command=async(action,args={})=>{\n  if(pendingRoomTab&&args.id===pendingRoomTab&&['close','navigate','back','forward','reload','mute'].includes(action))throw Error('Создание окна ещё выполняется');\n  if(['close','navigate','back','forward','reload','mute'].includes(action)&&bank.members[args.id]!==bank.active)throw Error('Вкладка принадлежит другому рабочему столу');\n  if(action==='close')bank.assertTabUnpinned(args.id);\n  const targetDesk=creationDesk||bank.active;\n  const result=await oldCommand(action,args);\n  if(action==='open'&&result?.id){bank.assign(result.id,targetDesk);await persist();browser.emit();}\n  if(action==='close'){previews.drop(args.id);await persist();}\n  return result;"
+      },
+      {
+        "source": "desktop/mouse-main.cjs",
+        "lines": {
+          "first": 303,
+          "last": 311
+        },
+        "text": " if(isMac||isWindows){notebookService=await require('./mouse-notebook.cjs').install({app,win,e:require('electron'),ipcMain,trusted,archive:localCaptures.archive,isPrivate:()=>!!(privateMode?.current||privateMode?.busy)});app.once('will-quit',()=>void notebookService.dispose().catch(error=>log('NOTEBOOK_CLOSE_FAILED '+error.message)));}\n libraryService=await require('./mouse-browsing.cjs').install({app,win,browser,store,ipcMain,trusted,shell,dialog,test,isAvailable:()=>!privateMode?.current&&!privateMode?.busy&&(!(isMac||isWindows)||!accountProfileLocked)&&!exitController?.isClosing()});\n importService=require('./mouse-browser-import.cjs').install({app,win,browser,library:libraryService.library,...(passwordVault?{store:passwordVault.facade({requireAccount:true})}:{}),ipcMain,trusted,dialog,safeStorage:require('electron').safeStorage,clipboard:require('electron').clipboard,powerMonitor:require('electron').powerMonitor,isPrivate:()=>!!(privateMode?.current||privateMode?.busy||exitController?.isClosing()),notify:()=>{if(!win.isDestroyed())win.webContents.send('mouse:library-changed');}});\n app.once('will-quit',()=>void importService.dispose());\n startService=await require('./mouse-start.cjs').install({app,win,browser,store,libraryService,ipcMain,trusted,dialog,test});\n require('./mouse-ai-icons.cjs').install({win,browser,store,ipcMain,trusted});\n documentService=new (require('./mouse-documents.cjs').DocumentService)({win,dialog,ipcMain,trusted,readOnly:true,...((isMac||isWindows)?{decodeImage:require(isMac?'./mouse-native-menu.node':'./mouse-windows-image-codec.cjs').decodeImage}:{}),isPrivate:()=>!!privateMode?.current,emit:state=>{if(!win.isDestroyed()&&!win.webContents.isDestroyed())win.webContents.send('mouse:documents-state',state);}});\n require('./mouse-document-tabs.cjs').install({browser,documents:documentService,closeDocument:closeDocumentTab,library:libraryService.library});\n desktopService=await require('./mouse-desktops.cjs').install({win,browser,store,ipcMain,trusted,powerMonitor:require('electron').powerMonitor,screen:require('electron').screen,canCreateRoomWindow:()=>!privateMode?.busy&&!privateMode?.current&&!accountProfileLocked&&!exitController?.isClosing()});"
+      },
+      {
+        "source": "tools/mouse665-windows-retained-641-workspace-acceptance.py",
+        "lines": {
+          "first": 115,
+          "last": 147
+        },
+        "text": "def verify_classic_return(row, initial, platform, pid, inputs):\n    if row.get('kind') == 'new-tab' and platform == 'win32':\n        placement = row.get('newTabPlacement', {})\n        for grid, snapshot in ((row['before'], placement.get('before', {})), (row['state'], placement.get('after', {}))):\n            for key, other in (('tree', 'tree'), ('slots', 'slots'), ('pinnedPanes', 'pins'), ('desktopId', 'desktopId'),\n                               ('active', 'active'), ('classicTabId', 'classic'), ('mode', 'view')):\n                need(key in grid and other in snapshot and grid[key] == snapshot[other], 'new-tab placement is not bound to actual navigation '+key)\n        transition = CAPACITY.transition(placement['before'], placement['after'], row.get('active'))\n        need(transition['placed'] is True and placement.get('result') == transition,\n             'ordinary new tab must be placed in the existing two-pane room')\n        before_ids, after_ids = placement.get('idsBefore'), placement.get('idsAfter')\n        need(isinstance(before_ids, list) and all(isinstance(v, str) and v for v in before_ids)\n             and len(before_ids) == len(set(before_ids)) and set(placement['before']['ids']) <= set(before_ids)\n             and row['active'] not in before_ids and after_ids == sorted(before_ids+[row['active']]),\n             'only the actual ordinary new tab may be added to global membership')\n        cleanup = placement.get('cleanup', {})\n        need(cleanup.get('closedId') == row['active'] and cleanup.get('idsAfter') == before_ids,\n             'only the owned new tab may be removed by fixture cleanup')\n        same_grid(row['before'], cleanup.get('grid', {}))\n        need(cleanup['grid'].get('mode') == 'grid' and not cleanup['grid'].get('classicTabId')\n             and len(cleanup.get('identities', [])) == len(initial), 'the independent layout scenario needs its restored original fixture')\n        for old, new in zip(initial, cleanup['identities']):\n            same_page(old, new)\n        input_receipt(row['input'], platform, pid, inputs, selector='#new-tab')\n    else:\n        need('newTabPlacement' not in row, 'unrelated classic navigation cannot claim new-tab placement')\n        same_grid(row['before'], row['state'])\n    same_grid(row['state'], row['returned']); classic(row['state'], row.get('active'))\n    selector = '[data-window=\"minimize\"]' if row.get('kind') == 'link' else '#return-to-grid'\n    input_receipt(row['input'], platform, pid, inputs)\n    input_receipt(row['returnInput'], platform, pid, inputs, selector=selector)\n    need(row['returned'].get('mode') == 'grid' and not row['returned'].get('classicTabId'), '641 classic return did not restore the grid')\n    need(row.get('returnedWindow') == {'visible': True, 'minimized': False}, 'classic return minimized or hid the actual native window')"
+      },
+      {
+        "source": "desktop/mouse-665-windows-retained-641-workspace-smoke.cjs",
+        "lines": {
+          "first": 204,
+          "last": 209
+        },
+        "text": "  facts.cleanup=await fixture.cleanup();fixture=null;\n  if(!read){await js(`MouseTest.setAppearance(${JSON.stringify(part.persisted.appearance)});MouseFlush()`);await store.queue;assert.deepEqual((await store.get('mouseAppearance')).mouseAppearance,part.persisted.appearance,'The measured surfaces survive fixture cleanup in the native profile');}\n  part.completedAt=Date.now();part.elapsedMs=part.completedAt-startedAt;facts.writeComplete=true;facts.awaitingRestart=!read;facts.ok=read;facts.restored=read;\n }catch(cause){error=cause;facts.ok=false;facts.error={stage:facts.stage,message:cause.message,stack:cause.stack};if(fixture){try{part.failureCapture=await capture('failure');}catch(e){facts.captureError=e.message;}try{facts.failureCleanup=await fixture.cleanup();}catch(e){facts.cleanupError=e.message;}}}\n finally{browser.mouseCornerMask=originalMask;if(server){const file='mouse-641-http-'+phase+'.json',raw=JSON.stringify({schema:1,synthetic:true,version:VERSION,pid:process.pid,origin:part.origin,hits:httpHits,html:Object.fromEntries(httpHTML)},null,2)+'\\n';await fs.writeFile(file,raw);part.http={file,sha256:sha(raw)};server.closeAllConnections();await new Promise(resolve=>server.close(resolve));}clearTimeout(watchdog);await save();}\n if(error){console.error('MOUSE_641_WORKSPACE_FAIL',error.stack);return exit(1);}console.log(read?'MOUSE_641_WORKSPACE_NATIVE_PASS':'MOUSE_641_WORKSPACE_WRITE_PASS');return exit(0);"
+      }
+    ]
+  },
+  "completedBoundedGates": {
+    "buildMetadata": "Primary steps8 native compilation,9 core contracts and10 NSIS build completed success.",
+    "upgrades": {
+      "scope": "Original Source5 ordinary published56 Update-button and replacement/profile routes; not the new appearance migration implementation.",
+      "productionUpdate": {
+        "pid": 7280,
+        "exitCode": 0,
+        "startedAt": 1796721133619,
+        "finishedAt": 1796721166011,
+        "elapsedMs": 32391,
+        "log": "production-update.log",
+        "logSha256": "be2751e992f25be6150efd3df7f620c295f062a8293abbcc7e9a7b98b01afa69",
+        "requiredMarker": "MOUSE_665_WINDOWS_REAL_656_TO_665_UPDATE_BUTTON_PASS"
+      },
+      "productionReplacement": {
+        "pid": 4768,
+        "exitCode": 0,
+        "startedAt": 1796721166011,
+        "finishedAt": 1796721182964,
+        "elapsedMs": 16953,
+        "log": "production-replacement.log",
+        "logSha256": "3531cac04b6ee8124a191358b3765c6377c2a6267f38771378c76d072b7b8f91",
+        "requiredMarker": "MOUSE_665_WINDOWS_REAL_656_TO_665_PROFILE_PASS"
+      },
+      "originalIndependentAcceptance": {
+        "status": "PASS",
+        "passed": true,
+        "actual56Upgrade": true,
+        "from": "6.0.56",
+        "to": "6.0.65",
+        "package": {
+          "name": "Mouse-Browser-6.0.65-Windows-x64.exe",
+          "size": 119932033,
+          "sha256": "d9d3fdd4c531dc68fbe5f311ff7338fdf200257d1d8999d1597f70add1cc9ff7"
+        }
+      },
+      "embeddedSummaryEqualsOriginalAcceptance": true
+    },
+    "controls642": {
+      "ok": true,
+      "version": "6.0.65",
+      "receipt": {
+        "path": "/tmp/mouse65-windows-source5-failure/selected/mouse65-native/retained/mouse-642-controls-acceptance.json",
+        "size": 4275,
+        "sha256": "161d085a62cbac54367db7e14e2eda8d232ae80a7b87d65ecd46f55079256b58",
+        "archiveMember": "mouse65-native/retained/mouse-642-controls-acceptance.json",
+        "matchesOwnerOriginalMemberReceipt": true
+      }
+    },
+    "laterStagesNotAccepted": [
+      "retained641 READ and full retained acceptance",
+      "retained-features",
+      "avatar/notebook/documents/connections/tools",
+      "owner including final temperature proof",
+      "signed account56 route",
+      "modern native job",
+      "whole successful source and publication"
+    ],
+    "outerNativeSummaryStatus": "FAIL",
+    "outerNativeFeatures": {},
+    "sourceEvidence": [
+      {
+        "source": "tools/mouse665-windows-native.py",
+        "lines": {
+          "first": 291,
+          "last": 330
+        },
+        "text": "    tools = source_tree / 'tools'\n    try:\n        upgrades = output / 'upgrades/windows56'\n        upgrades.mkdir(parents=True)\n        command('production-update', [sys.executable, tools / 'mouse665-windows-update-button.py', package], upgrades, 1200,\n                'MOUSE_665_WINDOWS_REAL_656_TO_665_UPDATE_BUTTON_PASS')\n        command('production-replacement', [sys.executable, tools / 'mouse665-windows-upgrade.py', package], upgrades, 1200,\n                'MOUSE_665_WINDOWS_REAL_656_TO_665_PROFILE_PASS')\n        upgrade_reader = load('mouse665-windows-upgrade-evidence.py', source_tree)\n        write(upgrades / 'upgrade-acceptance.json', upgrade_reader.compute(upgrades, package))\n        summary['upgrades'] = [upgrade_reader.verify(upgrades, package)]\n        retained = output / 'retained'\n        retained.mkdir()\n        command('retained-windows', [sys.executable, tools / 'mouse665-windows-retained.py', package, '--output', retained],\n                retained, 7200, 'MOUSE_WINDOWS_INSTALLED_X64_VERIFICATION_PASS')\n        wrapper = read(retained / 'mouse-windows-verification.json')\n        executable = Path(wrapper['checks']['installation']['executable'])\n        installed = identity(executable)\n        need(installed['sha256'] == wrapper['checks']['installation']['executableSha256'], 'installed executable changed after retention')\n        inspection = C.inspect_package(executable.parent, source_tree, output)\n        summary['installed'] = {**installed, 'path': str(executable), 'package': candidate,\n                                'asar': inspection['installedAsar'], 'nativeAddon': inspection['nativeAddon']}\n        command('retained-features', [sys.executable, tools / 'mouse665-windows-features.py', '--output', retained],\n                retained, 3300, 'MOUSE_645_WINDOWS_ACCOUNT_UI_PASS')\n        summary['retained'] = verify_retained(retained, 'win32', 'x64', candidate, installed['sha256'], source_tree)\n        for name, budget in (('avatar', 360), ('notebook', 1200), ('documents', 600), ('connections', 600), ('tools', 1200)):\n            command(name, [sys.executable, tools / ('mouse665-windows-' + name + '-evidence.py'),\n                           '--executable', executable, '--package', package, '--source-tree', source_tree,\n                           '--source', options.source, '--run', options.run, '--attempt', options.attempt,\n                           '--output', output / name], output, budget, 'MOUSE_665_WINDOWS_' + name.upper() + '_PASS')\n            summary['features'][name] = load('mouse665-windows-' + name + '-evidence.py', source_tree).verify(\n                output / name, package, source_tree, binding, execution)\n        command('owner', [sys.executable, tools / 'mouse665-windows-owner-native.py', '--executable', executable,\n                         '--package', package, '--source-tree', source_tree, '--source', options.source, '--run', options.run,\n                         '--attempt', options.attempt, '--output', output / 'owner'], output, 1680, 'MOUSE_665_WINDOWS_OWNER_NATIVE_PASS')\n        summary['owner'] = load('mouse665-windows-owner-native.py', source_tree).verify(output / 'owner', package, source_tree, binding, execution)\n        summary['ownerContinuityVerified'] = True\n        command('account-upgrade', [sys.executable, tools / 'mouse665-windows-account-upgrade.py', '--executable', executable,\n                         '--package', package, '--source-tree', source_tree, '--source', options.source, '--run', options.run,\n                         '--attempt', options.attempt, '--output', output / 'upgrades/account56'], output, 1200,"
+      },
+      {
+        "source": "tools/mouse665-windows-retained.py",
+        "lines": {
+          "first": 1303,
+          "last": 1323
+        },
+        "text": "        baseline = run_logged([sys.executable, str(Path(__file__).with_name(\"mouse665-windows-retained-637-baseline-performance.py\")), \"--output\", str(output)], env,\n                              output / \"mouse-637-baseline-performance.log\", 900)\n        verify_markers(baseline.pop(\"output\"), [\"MOUSE_637_BASELINE_PERFORMANCE_PASS\"])\n        baseline[\"requiredMarkers\"] = [\"MOUSE_637_BASELINE_PERFORMANCE_PASS\"]\n        baseline[\"reportSha256\"] = sha256(output / \"mouse-637-baseline-performance.json\")\n        evidence[\"checks\"][\"baselinePerformance\"] = baseline\n        save()\n        # Published56->64 replacement and real Update-button have their own\n        # independent raw directory in the outer Windows65 native envelope.\n        evidence[\"checks\"][\"installation\"] = install(installer, target, env, output / \"mouse-windows-install.log\")\n        executable = target / \"Mouse Browser.exe\"\n        # Exercise new controls first, then all isolated641 native phases.\n        # The full641 reader still waits for both required637 media reports.\n        evidence[\"checks\"][\"controls642\"] = controls642(executable, output, root / \"controls642\", env)\n        workspace641_native(executable, output, root / \"Mouse651 Workspace and restore\", env)\n        retained636_env = {**env, \"MOUSE_TEST_PROFILE\": str(root / \"Mouse636 retained pane feedback\")}\n        retained636 = run_logged([str(executable), \"--mouse-636-retained-smoke\"], retained636_env,\n                              output / \"mouse-636-retained-owner-feedback.log\", 270)\n        verify_markers(retained636.pop(\"output\"), [\"MOUSE_636_RETAINED_OWNER_FEEDBACK_PASS\"])\n        retained636[\"requiredMarkers\"] = [\"MOUSE_636_RETAINED_OWNER_FEEDBACK_PASS\"]\n        retained636[\"reportSha256\"] = sha256(output / \"mouse-636-retained-owner-feedback.json\")"
+      }
+    ]
+  },
+  "task65": {
+    "initialMain": "4097d8874a633a53aa0abb07dd8e53fb5cc16256",
+    "closingMain": "b87b5678926c4faba3c20acac4b180e6333a6d06",
+    "fullSnapshots": [
+      {
+        "path": "/tmp/mouse65-peer-source5-triage/task65-4097d887.md",
+        "size": 165453,
+        "sha256": "55bbb3c5b58882179a81c20e0d5445788b362958433030b41592ad1533028e80"
+      },
+      {
+        "path": "/tmp/mouse65-peer-source5-triage/task65-b87b5678.md",
+        "size": 166622,
+        "sha256": "3f881fe23228af3f010e2396c3a5a8ec39858c40c3f750ce62be4bda066b7086"
+      }
+    ],
+    "closingChange": "Append-only Mac Source16 result note; Windows Source5 section still contains earlier IN_PROGRESS observations. Completed saved Source5 run/jobs and original log establish the later FAILURE.",
+    "knownOwnership": "Task65 records native temperature owner at /tmp/mouse65-windows-temperature-parity and separate637/642 owner. No frozen641 Source5 fix is documented in the inspected Task65 or observed source5-prefixed paths. No duplicate implementation is created.",
+    "coreOrMigrationTemperatureFailureAttributed": false,
+    "macSource16FailureReclassifiedAsWindowsFailure": false
+  },
+  "sources": {
+    "desktop/mouse-665-windows-retained-641-workspace-smoke.cjs": {
+      "repository": "jeep-jim/OSMINOG",
+      "sourceCommit": "71abc086ce584a3b3da14e8fed21038137f3bc4e",
+      "localEquivalentCommit": "060dd0270348413d3d4283d6ce4a680de4c286a3",
+      "repositoryPath": "desktop/mouse-665-windows-retained-641-workspace-smoke.cjs",
+      "size": 37600,
+      "sha256": "f2d4a8449e0acfd55b07ad207751fff17aab21d635f80413e7d84471d357484e",
+      "immutableUrl": "https://github.com/jeep-jim/OSMINOG/blob/71abc086ce584a3b3da14e8fed21038137f3bc4e/desktop/mouse-665-windows-retained-641-workspace-smoke.cjs"
+    },
+    "desktop/mouse-665-windows-room-capacity-smoke.cjs": {
+      "repository": "jeep-jim/OSMINOG",
+      "sourceCommit": "71abc086ce584a3b3da14e8fed21038137f3bc4e",
+      "localEquivalentCommit": "060dd0270348413d3d4283d6ce4a680de4c286a3",
+      "repositoryPath": "desktop/mouse-665-windows-room-capacity-smoke.cjs",
+      "size": 18785,
+      "sha256": "dcf26c740146b6a660e5c328715354884e1b2da981cb6c2f7179ca377b1537e2",
+      "immutableUrl": "https://github.com/jeep-jim/OSMINOG/blob/71abc086ce584a3b3da14e8fed21038137f3bc4e/desktop/mouse-665-windows-room-capacity-smoke.cjs"
+    },
+    "desktop/mouse-start.cjs": {
+      "repository": "jeep-jim/OSMINOG",
+      "sourceCommit": "71abc086ce584a3b3da14e8fed21038137f3bc4e",
+      "localEquivalentCommit": "060dd0270348413d3d4283d6ce4a680de4c286a3",
+      "repositoryPath": "desktop/mouse-start.cjs",
+      "size": 8758,
+      "sha256": "d8c691ccf336f7b9344c3b26688c3a94b9fef094c8f8b191ac701dcbc0a00219",
+      "immutableUrl": "https://github.com/jeep-jim/OSMINOG/blob/71abc086ce584a3b3da14e8fed21038137f3bc4e/desktop/mouse-start.cjs"
+    },
+    "desktop/mouse/browser.js": {
+      "repository": "jeep-jim/OSMINOG",
+      "sourceCommit": "71abc086ce584a3b3da14e8fed21038137f3bc4e",
+      "localEquivalentCommit": "060dd0270348413d3d4283d6ce4a680de4c286a3",
+      "repositoryPath": "desktop/mouse/browser.js",
+      "size": 83839,
+      "sha256": "265d2aa9752a62f8c61794841777808ac0880cb1c13ce4e205e512d463ef1fd6",
+      "immutableUrl": "https://github.com/jeep-jim/OSMINOG/blob/71abc086ce584a3b3da14e8fed21038137f3bc4e/desktop/mouse/browser.js"
+    },
+    "desktop/mouse-desktops.cjs": {
+      "repository": "jeep-jim/OSMINOG",
+      "sourceCommit": "71abc086ce584a3b3da14e8fed21038137f3bc4e",
+      "localEquivalentCommit": "060dd0270348413d3d4283d6ce4a680de4c286a3",
+      "repositoryPath": "desktop/mouse-desktops.cjs",
+      "size": 44125,
+      "sha256": "b4e2a3a5a3d309ac00b70fd84cd631ae4f717086aa95dde57aa51738941ba6cc",
+      "immutableUrl": "https://github.com/jeep-jim/OSMINOG/blob/71abc086ce584a3b3da14e8fed21038137f3bc4e/desktop/mouse-desktops.cjs"
+    },
+    "desktop/mouse-main.cjs": {
+      "repository": "jeep-jim/OSMINOG",
+      "sourceCommit": "71abc086ce584a3b3da14e8fed21038137f3bc4e",
+      "localEquivalentCommit": "060dd0270348413d3d4283d6ce4a680de4c286a3",
+      "repositoryPath": "desktop/mouse-main.cjs",
+      "size": 75376,
+      "sha256": "3faef0a136ca66f1a7935088a806ad633cdf48a35f3861a33adb9c01e37d0479",
+      "immutableUrl": "https://github.com/jeep-jim/OSMINOG/blob/71abc086ce584a3b3da14e8fed21038137f3bc4e/desktop/mouse-main.cjs"
+    },
+    "tools/mouse665-windows-retained-641-workspace-acceptance.py": {
+      "repository": "jeep-jim/OSMINOG",
+      "sourceCommit": "71abc086ce584a3b3da14e8fed21038137f3bc4e",
+      "localEquivalentCommit": "060dd0270348413d3d4283d6ce4a680de4c286a3",
+      "repositoryPath": "tools/mouse665-windows-retained-641-workspace-acceptance.py",
+      "size": 71293,
+      "sha256": "505d5b76a6587e6586b64bbc166fa58d8e3b7068bd26c0b2ee93b7d2b6fdf1d2",
+      "immutableUrl": "https://github.com/jeep-jim/OSMINOG/blob/71abc086ce584a3b3da14e8fed21038137f3bc4e/tools/mouse665-windows-retained-641-workspace-acceptance.py"
+    },
+    "tools/mouse665-windows-retained-641-workspace-run.py": {
+      "repository": "jeep-jim/OSMINOG",
+      "sourceCommit": "71abc086ce584a3b3da14e8fed21038137f3bc4e",
+      "localEquivalentCommit": "060dd0270348413d3d4283d6ce4a680de4c286a3",
+      "repositoryPath": "tools/mouse665-windows-retained-641-workspace-run.py",
+      "size": 11517,
+      "sha256": "3fc99b10ce04c4940c536df16658ac84190321829b79a553cd9e1686677a6e14",
+      "immutableUrl": "https://github.com/jeep-jim/OSMINOG/blob/71abc086ce584a3b3da14e8fed21038137f3bc4e/tools/mouse665-windows-retained-641-workspace-run.py"
+    },
+    "tools/mouse665-windows-retained.py": {
+      "repository": "jeep-jim/OSMINOG",
+      "sourceCommit": "71abc086ce584a3b3da14e8fed21038137f3bc4e",
+      "localEquivalentCommit": "060dd0270348413d3d4283d6ce4a680de4c286a3",
+      "repositoryPath": "tools/mouse665-windows-retained.py",
+      "size": 86232,
+      "sha256": "fe4cd77f01c913b8a86d1f4975806c3c33147ffeffae5c5925cc713414c391b7",
+      "immutableUrl": "https://github.com/jeep-jim/OSMINOG/blob/71abc086ce584a3b3da14e8fed21038137f3bc4e/tools/mouse665-windows-retained.py"
+    },
+    "tools/mouse665-windows-native.py": {
+      "repository": "jeep-jim/OSMINOG",
+      "sourceCommit": "71abc086ce584a3b3da14e8fed21038137f3bc4e",
+      "localEquivalentCommit": "060dd0270348413d3d4283d6ce4a680de4c286a3",
+      "repositoryPath": "tools/mouse665-windows-native.py",
+      "size": 28454,
+      "sha256": "d4544d1c3bc363c8896f2f4a02a232f96cbda6fb51fd973e814c024e7e87f753",
+      "immutableUrl": "https://github.com/jeep-jim/OSMINOG/blob/71abc086ce584a3b3da14e8fed21038137f3bc4e/tools/mouse665-windows-native.py"
+    }
+  },
+  "limits": {
+    "readOnly": true,
+    "sourceFilesWritten": false,
+    "ownerWorktreeTouched": false,
+    "newTestsOrReplays": false,
+    "nativeJobLogsDownloaded": false,
+    "archivesDownloadedOrOpenedByThisPeer": false,
+    "remoteMutations": false,
+    "newRemoteReads": "Only main ref, pinned Task65 and source commit metadata; all runtime logs and selected raw files reused from the owner preservation.",
+    "preservedMissingFailedPlacementLimitation": true
+  },
+  "readiness": "NOT_READY",
+  "sourceAccepted": false,
+  "publicationAllowed": false,
+  "nativeAcceptanceClaimed": false,
+  "closingRawPinsUnchanged": true
+}

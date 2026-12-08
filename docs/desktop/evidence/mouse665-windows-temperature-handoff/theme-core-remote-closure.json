@@ -1,0 +1,1124 @@
+{
+  "schema": 1,
+  "kind": "mouse665-windows-theme-tone-core-remote-handoff",
+  "closedAtUTC": "2026-12-08 09:22:05 UTC",
+  "status": "DURABLE_INACTIVE_REVIEW_HANDOFF_NOT_READY",
+  "repository": "jeep-jim/OSMINOG",
+  "branch": "mouse/prepare65-windows-theme-tones",
+  "head": "9fe1485d247f39cabc449ed1210b25b85080cf7c",
+  "tree": "8c99baf60972dc48269cc3a6102653e5bd015be0",
+  "soleParent": "71abc086ce584a3b3da14e8fed21038137f3bc4e",
+  "parentTree": "93ca87e6ec28c772e55e79336684417f67037a76",
+  "localParentEquivalent": "060dd0270348413d3d4283d6ce4a680de4c286a3",
+  "localSource": "2006c714a4a7ece9d34cc61db8a34a2850fbfe97",
+  "localFinalCode": "eb92b68e1e81830b8264b4811fcd752422ee8f8b",
+  "historicalReviewBase": "da5d5cf4484a10a4693f5dcc7d75cdc1280d635f",
+  "frozenPayload": {
+    "path": "/workspace/scratch/45f4a6378df3/mouse65-theme-core-publication/payload.json",
+    "bytes": 3248759,
+    "sha256": "d03d59138e5ffbf0c936491ca4d65a7a1f14ccbc6e0f7dbacc11de63a97aeae5",
+    "originalPaths": 49,
+    "codePaths": 12,
+    "evidencePaths": 37,
+    "originalFileBytes": 3024441
+  },
+  "derivedHandoff": {
+    "path": "docs/desktop/evidence/mouse665-windows-theme-tones-port/REMOTE-HANDOFF.md",
+    "kind": "derived-handoff",
+    "bytes": 3199,
+    "sha256": "8eea80d42f5ee6a5ff4febfeffb3996390861636332cc7801bb60d93faa71ced",
+    "blob": "a5939132438c0c9334adff3cc90d3d0b6fcbe6e1"
+  },
+  "totalPaths": 50,
+  "totalFileBytes": 3027640,
+  "files": [
+    {
+      "path": ".github/workflows/mouse-windows-ui65.yml",
+      "kind": "code",
+      "bytes": 16867,
+      "sha256": "9d21da2e529c7c79280d459a37d809ad8eab4ede27acf2ef9d2b888d661ac356",
+      "blob": "11782bd9b28b2b6e931bfcd2bb8bc6ec7861148d",
+      "mode": "100644",
+      "fullRemoteReadbackVerified": true
+    },
+    {
+      "path": "desktop/mouse-665-theme-tones.test.cjs",
+      "kind": "code",
+      "bytes": 13254,
+      "sha256": "968225f7a9e6501ba5eb376bb43e6f6a87a0f982d576d150f6053611f53c90cd",
+      "blob": "272f89f3e39059ff1433e8b37662fc424cfcfe99",
+      "mode": "100644",
+      "fullRemoteReadbackVerified": true
+    },
+    {
+      "path": "desktop/mouse-665-windows-retained-643-polish-smoke.cjs",
+      "kind": "code",
+      "bytes": 44185,
+      "sha256": "246bdf3d7fcbaf102202b8b7051cd9077364caa1c1425611037881621ccd8392",
+      "blob": "032b8aae2ca8eca4f9194c2a7a132cb65835d9f6",
+      "mode": "100644",
+      "fullRemoteReadbackVerified": true
+    },
+    {
+      "path": "desktop/mouse-665-windows-window-capture.test.cjs",
+      "kind": "code",
+      "bytes": 49787,
+      "sha256": "297b3bbb202e88ab65b87040b2e1cad6ca894cd623856d0530b77d0deb6f8714",
+      "blob": "1e1746e85f244ad342bf5a05ceeab305cdaf6579",
+      "mode": "100644",
+      "fullRemoteReadbackVerified": true
+    },
+    {
+      "path": "desktop/mouse-config-sync.cjs",
+      "kind": "code",
+      "bytes": 21231,
+      "sha256": "806ad2291a606e1fa14eef8b2ed2ba74d31b6787e3718c97e980d8b887258eaa",
+      "blob": "a199ce229e76620195b5e83ac93997dd3ef5d6b8",
+      "mode": "100644",
+      "fullRemoteReadbackVerified": true
+    },
+    {
+      "path": "desktop/mouse-settings-ui.test.cjs",
+      "kind": "code",
+      "bytes": 65488,
+      "sha256": "2d44a01fc09cb6d96c815864df3789cd4ce7208494eede72b3083b24d7dbea93",
+      "blob": "d78de94ac6fe75694c9cdd80bf43342493f607ba",
+      "mode": "100644",
+      "fullRemoteReadbackVerified": true
+    },
+    {
+      "path": "desktop/mouse-sync-schema.cjs",
+      "kind": "code",
+      "bytes": 11038,
+      "sha256": "c8ec1dd4a8afe80541af44d09228bddba2b4f1bbd41e4c8ed26504747f10f3e7",
+      "blob": "b97441ab96a64722cf5668a4e42f5e3f4f41cef4",
+      "mode": "100644",
+      "fullRemoteReadbackVerified": true
+    },
+    {
+      "path": "desktop/mouse/appearance.js",
+      "kind": "code",
+      "bytes": 22671,
+      "sha256": "a3592478d696d8799dcfa52b13151b42c491ea446e83d33204575d2384599d35",
+      "blob": "bc2a72bfb18fa331331942d40222c555c923108e",
+      "mode": "100644",
+      "fullRemoteReadbackVerified": true
+    },
+    {
+      "path": "desktop/mouse/browser.js",
+      "kind": "code",
+      "bytes": 83930,
+      "sha256": "8e8e951828ea7c6cd80e44c15ee6c0c91d848c4776ae622143e260871c043f0e",
+      "blob": "a8125adcdc23f616b7cf5235b5e58b0697de3664",
+      "mode": "100644",
+      "fullRemoteReadbackVerified": true
+    },
+    {
+      "path": "desktop/mouse/temperature.js",
+      "kind": "code",
+      "bytes": 9298,
+      "sha256": "41337f70349cdd71825d0071a8f3fa1373706b4a048dbf8a7a68ce36f9176051",
+      "blob": "fe1d898227072568c46b4da79ccc58a2b38ccf71",
+      "mode": "100644",
+      "fullRemoteReadbackVerified": true
+    },
+    {
+      "path": "tools/mouse665-windows-retained-643-polish-acceptance.py",
+      "kind": "code",
+      "bytes": 50405,
+      "sha256": "006d8649696b76eed38f60f93d26071b5d51b7e4ce3269d4972ed3bd34e8cc9e",
+      "blob": "60a082c02f380c500aee704547bd4c94a2e46a1c",
+      "mode": "100644",
+      "fullRemoteReadbackVerified": true
+    },
+    {
+      "path": "tools/test_mouse665_windows_polish_restart.py",
+      "kind": "code",
+      "bytes": 10025,
+      "sha256": "14abe17578e81147b8c4ab37c8bb46c095ac606b7aa6edcd6bf1c1de8e2f0a65",
+      "blob": "5f5280bca35df5934fdd20214a77c6a9248bec31",
+      "mode": "100644",
+      "fullRemoteReadbackVerified": true
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-windows-theme-tones-port/README.md",
+      "kind": "evidence",
+      "bytes": 5354,
+      "sha256": "0bd7d170c48ae65b5705a60e6b1221a2b5bddaa5e12287e72ffcd9d8b6f9ee4a",
+      "blob": "20cbe4844376959411db3e5a4f3fa0c985b9dec7",
+      "mode": "100644",
+      "fullRemoteReadbackVerified": true
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-windows-theme-tones-port/assemble_manifest.py",
+      "kind": "evidence",
+      "bytes": 11110,
+      "sha256": "2729c416d94d0653543b872b4a4ff342ebf34ff87710b1011a4b9c4a7aaa6c74",
+      "blob": "6bdad599d1b920d9952e57b52e21737d93c534fa",
+      "mode": "100644",
+      "fullRemoteReadbackVerified": true
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-windows-theme-tones-port/candidate.patch",
+      "kind": "evidence",
+      "bytes": 111106,
+      "sha256": "e03bb14e791b1f36fdc2061221113e9d662484e80153fa08aee1c2daaef156bb",
+      "blob": "7847d3f5e7f934960a57a2abad525638a713e895",
+      "mode": "100644",
+      "fullRemoteReadbackVerified": true
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-windows-theme-tones-port/core-port-tracked.patch",
+      "kind": "evidence",
+      "bytes": 47319,
+      "sha256": "eea20de3b928e7af2cac2db3e309c9c605923ee1e7033b4554b0377552c776d0",
+      "blob": "5ccb6a8549c24a89f789aaf44b7c7fe3eeba617d",
+      "mode": "100644",
+      "fullRemoteReadbackVerified": true
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-windows-theme-tones-port/core-port.json",
+      "kind": "evidence",
+      "bytes": 3747,
+      "sha256": "9f72f070a275fd785de6025e99b1e698206cf89303a10712d41b1168d30f948e",
+      "blob": "c615e473d747e3b58a7f38a541b6826c3e819c8a",
+      "mode": "100644",
+      "fullRemoteReadbackVerified": true
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-windows-theme-tones-port/final-candidate.patch",
+      "kind": "evidence",
+      "bytes": 115544,
+      "sha256": "6975f4e4d17fcfab7a9cabbe7971b1887dc5f1e6524a7c876ec102befc0f61b4",
+      "blob": "a63ec5d61243367da832b66f7dfebfb6d113a3e6",
+      "mode": "100644",
+      "fullRemoteReadbackVerified": true
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-windows-theme-tones-port/final-manifest.json",
+      "kind": "evidence",
+      "bytes": 23962,
+      "sha256": "c1d7c0fc67fc21af40fd6730853772b7d3c1915cb8ef0189f60b5d80e6ce9493",
+      "blob": "17b3cd7c14f986a56de66fc7a7dd3e00f9186181",
+      "mode": "100644",
+      "fullRemoteReadbackVerified": true
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-windows-theme-tones-port/independent-peer.json",
+      "kind": "evidence",
+      "bytes": 30678,
+      "sha256": "e348fc8a731aed69b5be6bec674f394cf3f41286c764e221a75672cf00da42c1",
+      "blob": "e5f60dd2d605f454fb1e8d572b3ed88bdcee3264",
+      "mode": "100644",
+      "fullRemoteReadbackVerified": true
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-windows-theme-tones-port/manifest.json",
+      "kind": "evidence",
+      "bytes": 21229,
+      "sha256": "29768b2ea5cb1aa02d16c64f1d538a993f0de493803bf91d82f39349eabe9ff1",
+      "blob": "c3ca29df638badec79d034ed569537c30a47ae61",
+      "mode": "100644",
+      "fullRemoteReadbackVerified": true
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-windows-theme-tones-port/opening.json",
+      "kind": "evidence",
+      "bytes": 547,
+      "sha256": "7621aec93ef6d2cad1914e8ec66f3ff4dff7977ee2e8c507cf48805ce00540c3",
+      "blob": "69885d01e4168d9691cbc17419d2d43c1fcd1845",
+      "mode": "100644",
+      "fullRemoteReadbackVerified": true
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-windows-theme-tones-port/originals-index.json",
+      "kind": "evidence",
+      "bytes": 9765,
+      "sha256": "471f689d1b643eebb2e7dfc4b6fe3c9a7b8e8c1311cb913fb4fce6767902ebf0",
+      "blob": "653667c14b205fd8867a5f6956ad58cb7cccb820",
+      "mode": "100644",
+      "fullRemoteReadbackVerified": true
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-windows-theme-tones-port/owner-3713-adoption.json",
+      "kind": "evidence",
+      "bytes": 768,
+      "sha256": "c31db896db490f937009a0a9fd048432a42ac0f3b0f851bd818c3c543ee588f6",
+      "blob": "6b9c7d82a7489dfc825fc320b1113e8bc6fe914e",
+      "mode": "100644",
+      "fullRemoteReadbackVerified": true
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-windows-theme-tones-port/owner-3713-workflow.patch",
+      "kind": "evidence",
+      "bytes": 841,
+      "sha256": "9ece84cb56d50bcb52ac185ee2b17219339db6d59ad1bf8c2d6208e503c9c525",
+      "blob": "e47f8a996b6bfedb0bccede65e0885f04fe081ad",
+      "mode": "100644",
+      "fullRemoteReadbackVerified": true
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-windows-theme-tones-port/port_core.py",
+      "kind": "evidence",
+      "bytes": 5424,
+      "sha256": "de57d0937154360fb5563bdd9dd7a6010876d61a15cc4bea9ace699bb3bbcc6e",
+      "blob": "9af6772900c05b4578c33bebd95655f1a62f0a8a",
+      "mode": "100644",
+      "fullRemoteReadbackVerified": true
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-windows-theme-tones-port/preservation-notes.json",
+      "kind": "evidence",
+      "bytes": 945,
+      "sha256": "790e2838ab537d997058e4f9c48405079deeb853bd1f81b93a2a4835fe7bf56e",
+      "blob": "1953405620ce1a166308ee9cd4db5458beb81a26",
+      "mode": "100644",
+      "fullRemoteReadbackVerified": true
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-windows-theme-tones-port/validate-counterexample.py",
+      "kind": "evidence",
+      "bytes": 3476,
+      "sha256": "b62dbf0f2cd40cfd370f66c2c9db7d8b0e763b99765dcf90fbb4aef4cec43379",
+      "blob": "093e99a9a6217f4dd71f962cecb4516498028b7f",
+      "mode": "100644",
+      "fullRemoteReadbackVerified": true
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-windows-theme-tones-port/validate-recovery.py",
+      "kind": "evidence",
+      "bytes": 3335,
+      "sha256": "4c12398df31f6fa2e389f41e136ae92c62c3527e54393892f604c634209d4a07",
+      "blob": "ef29acfe809e6a988c1cd93fbdea67c995c73b46",
+      "mode": "100644",
+      "fullRemoteReadbackVerified": true
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-windows-theme-tones-port/validate.py",
+      "kind": "evidence",
+      "bytes": 3652,
+      "sha256": "c3212411b90f1e7f6e759878e165da18d98810dc69c125eb393e92214ce8ed99",
+      "blob": "69eb41b3972bcc6ba620fb5e53485fbc349a5f45",
+      "mode": "100644",
+      "fullRemoteReadbackVerified": true
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-windows-theme-tones-port/validation-attempt1/execution.json",
+      "kind": "evidence",
+      "bytes": 3184,
+      "sha256": "e718673f300efddfe654cd1d4a3583c1a4e15d95a234a1e73104a5805cb8705e",
+      "blob": "2cd4d5678d8dbe22ef599b86f4495026ea8c3a15",
+      "mode": "100644",
+      "fullRemoteReadbackVerified": true
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-windows-theme-tones-port/validation-attempt1/inputs-after.json",
+      "kind": "evidence",
+      "bytes": 358621,
+      "sha256": "153bde1ce6cb571120dc8a21cfe79eb5a70f22fec82c825b7bafdc77f86cf6c8",
+      "blob": "d158dc490421b234fc7099af7853021d43c3fd23",
+      "mode": "100644",
+      "fullRemoteReadbackVerified": true
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-windows-theme-tones-port/validation-attempt1/inputs-before.json",
+      "kind": "evidence",
+      "bytes": 358621,
+      "sha256": "153bde1ce6cb571120dc8a21cfe79eb5a70f22fec82c825b7bafdc77f86cf6c8",
+      "blob": "d158dc490421b234fc7099af7853021d43c3fd23",
+      "mode": "100644",
+      "fullRemoteReadbackVerified": true
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-windows-theme-tones-port/validation-attempt1/node-stderr.log",
+      "kind": "evidence",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "blob": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+      "mode": "100644",
+      "fullRemoteReadbackVerified": true
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-windows-theme-tones-port/validation-attempt1/node-stdout.log",
+      "kind": "evidence",
+      "bytes": 15462,
+      "sha256": "3a4d286f4e5b9b0e705d681883dd577f3660dd7e7e03c6d9d6d73d5b6076d9e6",
+      "blob": "70e7f2a6cabb52096942acea99b1b9f336e431e7",
+      "mode": "100644",
+      "fullRemoteReadbackVerified": true
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-windows-theme-tones-port/validation-attempt1/python-stderr.log",
+      "kind": "evidence",
+      "bytes": 2319,
+      "sha256": "70e86c9098a8a89460678f735a0bfcc06338dbb8af3648f55df9ce67e567068f",
+      "blob": "abfbc8c7c3d0c90683c517dc8213e7a08a50adb9",
+      "mode": "100644",
+      "fullRemoteReadbackVerified": true
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-windows-theme-tones-port/validation-attempt1/python-stdout.log",
+      "kind": "evidence",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "blob": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+      "mode": "100644",
+      "fullRemoteReadbackVerified": true
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-windows-theme-tones-port/validation-attempt1/source-reconstruction.json",
+      "kind": "evidence",
+      "bytes": 380,
+      "sha256": "43ef8aecf1c35a607bca4d67b7bf279dc3deeceb61b09a3fcb489088676673db",
+      "blob": "36140e81061622a3a077cf809f646c5972f28bdc",
+      "mode": "100644",
+      "fullRemoteReadbackVerified": true
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-windows-theme-tones-port/validation-attempt1/window-capture-tested-source.cjs",
+      "kind": "evidence",
+      "bytes": 49463,
+      "sha256": "0e4713e960cadb93945a91f72765a980a470a40b9c620ccca1c68cff2ffb1e0c",
+      "blob": "76a22a08885926514f29b810ed6fd6a30a9c496e",
+      "mode": "100644",
+      "fullRemoteReadbackVerified": true
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-windows-theme-tones-port/validation-attempt2/execution.json",
+      "kind": "evidence",
+      "bytes": 1220,
+      "sha256": "9587904e637f59d85f95b38bd4da3214ca4aab4c8081828f57a032152fdb7ac3",
+      "blob": "b2916efedea774fa4fd057f0cf2cb72ae0440560",
+      "mode": "100644",
+      "fullRemoteReadbackVerified": true
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-windows-theme-tones-port/validation-attempt2/inputs-after.json",
+      "kind": "evidence",
+      "bytes": 358621,
+      "sha256": "f0a3c6c0bccef957a1ac11ac4ac7af0dcd848f144f647f4dd40200ffcbe63288",
+      "blob": "9efd70117c4b2cce6d124dad35b01c6cbb54eb29",
+      "mode": "100644",
+      "fullRemoteReadbackVerified": true
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-windows-theme-tones-port/validation-attempt2/inputs-before.json",
+      "kind": "evidence",
+      "bytes": 358621,
+      "sha256": "f0a3c6c0bccef957a1ac11ac4ac7af0dcd848f144f647f4dd40200ffcbe63288",
+      "blob": "9efd70117c4b2cce6d124dad35b01c6cbb54eb29",
+      "mode": "100644",
+      "fullRemoteReadbackVerified": true
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-windows-theme-tones-port/validation-attempt2/node-window-capture-stderr.log",
+      "kind": "evidence",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "blob": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+      "mode": "100644",
+      "fullRemoteReadbackVerified": true
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-windows-theme-tones-port/validation-attempt2/node-window-capture-stdout.log",
+      "kind": "evidence",
+      "bytes": 1969,
+      "sha256": "53b168bb76aadac34dbbdfac53ae4a2afa89f44e3f8e067a8a5ed30130d17d94",
+      "blob": "90920f02ab26908086c76ddf423563dee8d7210d",
+      "mode": "100644",
+      "fullRemoteReadbackVerified": true
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-windows-theme-tones-port/validation-attempt3/execution.json",
+      "kind": "evidence",
+      "bytes": 1407,
+      "sha256": "87bca57ed3736fd590fab45e451f3e4a29583f9b94c7bdab38f42af0aa6271e3",
+      "blob": "c87e6e1cd796af220957828d1a58cf4d5855a3fa",
+      "mode": "100644",
+      "fullRemoteReadbackVerified": true
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-windows-theme-tones-port/validation-attempt3/inputs-after.json",
+      "kind": "evidence",
+      "bytes": 358622,
+      "sha256": "1db12249c730bad58488e1afa5c8d4eea97544e71c355593ee9b64d54ea6e2cb",
+      "blob": "b1199dcef6cfce30a76b4122440bcbb4c8596a46",
+      "mode": "100644",
+      "fullRemoteReadbackVerified": true
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-windows-theme-tones-port/validation-attempt3/inputs-before.json",
+      "kind": "evidence",
+      "bytes": 358622,
+      "sha256": "1db12249c730bad58488e1afa5c8d4eea97544e71c355593ee9b64d54ea6e2cb",
+      "blob": "b1199dcef6cfce30a76b4122440bcbb4c8596a46",
+      "mode": "100644",
+      "fullRemoteReadbackVerified": true
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-windows-theme-tones-port/validation-attempt3/python-old-restart-counterexample-stderr.log",
+      "kind": "evidence",
+      "bytes": 328,
+      "sha256": "193dba6caec91405df06d57fcc2502fed4795aec155a97f7b35e66bb1b585c36",
+      "blob": "0e24f558e3ac6f96dbd78851355367d933df0d19",
+      "mode": "100644",
+      "fullRemoteReadbackVerified": true
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-windows-theme-tones-port/validation-attempt3/python-old-restart-counterexample-stdout.log",
+      "kind": "evidence",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "blob": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+      "mode": "100644",
+      "fullRemoteReadbackVerified": true
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-windows-theme-tones-port/REMOTE-HANDOFF.md",
+      "kind": "derived-handoff",
+      "bytes": 3199,
+      "sha256": "8eea80d42f5ee6a5ff4febfeffb3996390861636332cc7801bb60d93faa71ced",
+      "blob": "a5939132438c0c9334adff3cc90d3d0b6fcbe6e1",
+      "mode": "100644",
+      "fullRemoteReadbackVerified": true
+    }
+  ],
+  "remoteRecursiveTree": {
+    "baseEntries": 3783,
+    "baseLeaves": 3465,
+    "candidateEntries": 3827,
+    "candidateLeaves": 3505,
+    "changedPaths": [
+      ".github/workflows/mouse-windows-ui65.yml",
+      "desktop/mouse-665-theme-tones.test.cjs",
+      "desktop/mouse-665-windows-retained-643-polish-smoke.cjs",
+      "desktop/mouse-665-windows-window-capture.test.cjs",
+      "desktop/mouse-config-sync.cjs",
+      "desktop/mouse-settings-ui.test.cjs",
+      "desktop/mouse-sync-schema.cjs",
+      "desktop/mouse/appearance.js",
+      "desktop/mouse/browser.js",
+      "desktop/mouse/temperature.js",
+      "docs/desktop/evidence/mouse665-windows-theme-tones-port/README.md",
+      "docs/desktop/evidence/mouse665-windows-theme-tones-port/REMOTE-HANDOFF.md",
+      "docs/desktop/evidence/mouse665-windows-theme-tones-port/assemble_manifest.py",
+      "docs/desktop/evidence/mouse665-windows-theme-tones-port/candidate.patch",
+      "docs/desktop/evidence/mouse665-windows-theme-tones-port/core-port-tracked.patch",
+      "docs/desktop/evidence/mouse665-windows-theme-tones-port/core-port.json",
+      "docs/desktop/evidence/mouse665-windows-theme-tones-port/final-candidate.patch",
+      "docs/desktop/evidence/mouse665-windows-theme-tones-port/final-manifest.json",
+      "docs/desktop/evidence/mouse665-windows-theme-tones-port/independent-peer.json",
+      "docs/desktop/evidence/mouse665-windows-theme-tones-port/manifest.json",
+      "docs/desktop/evidence/mouse665-windows-theme-tones-port/opening.json",
+      "docs/desktop/evidence/mouse665-windows-theme-tones-port/originals-index.json",
+      "docs/desktop/evidence/mouse665-windows-theme-tones-port/owner-3713-adoption.json",
+      "docs/desktop/evidence/mouse665-windows-theme-tones-port/owner-3713-workflow.patch",
+      "docs/desktop/evidence/mouse665-windows-theme-tones-port/port_core.py",
+      "docs/desktop/evidence/mouse665-windows-theme-tones-port/preservation-notes.json",
+      "docs/desktop/evidence/mouse665-windows-theme-tones-port/validate-counterexample.py",
+      "docs/desktop/evidence/mouse665-windows-theme-tones-port/validate-recovery.py",
+      "docs/desktop/evidence/mouse665-windows-theme-tones-port/validate.py",
+      "docs/desktop/evidence/mouse665-windows-theme-tones-port/validation-attempt1/execution.json",
+      "docs/desktop/evidence/mouse665-windows-theme-tones-port/validation-attempt1/inputs-after.json",
+      "docs/desktop/evidence/mouse665-windows-theme-tones-port/validation-attempt1/inputs-before.json",
+      "docs/desktop/evidence/mouse665-windows-theme-tones-port/validation-attempt1/node-stderr.log",
+      "docs/desktop/evidence/mouse665-windows-theme-tones-port/validation-attempt1/node-stdout.log",
+      "docs/desktop/evidence/mouse665-windows-theme-tones-port/validation-attempt1/python-stderr.log",
+      "docs/desktop/evidence/mouse665-windows-theme-tones-port/validation-attempt1/python-stdout.log",
+      "docs/desktop/evidence/mouse665-windows-theme-tones-port/validation-attempt1/source-reconstruction.json",
+      "docs/desktop/evidence/mouse665-windows-theme-tones-port/validation-attempt1/window-capture-tested-source.cjs",
+      "docs/desktop/evidence/mouse665-windows-theme-tones-port/validation-attempt2/execution.json",
+      "docs/desktop/evidence/mouse665-windows-theme-tones-port/validation-attempt2/inputs-after.json",
+      "docs/desktop/evidence/mouse665-windows-theme-tones-port/validation-attempt2/inputs-before.json",
+      "docs/desktop/evidence/mouse665-windows-theme-tones-port/validation-attempt2/node-window-capture-stderr.log",
+      "docs/desktop/evidence/mouse665-windows-theme-tones-port/validation-attempt2/node-window-capture-stdout.log",
+      "docs/desktop/evidence/mouse665-windows-theme-tones-port/validation-attempt3/execution.json",
+      "docs/desktop/evidence/mouse665-windows-theme-tones-port/validation-attempt3/inputs-after.json",
+      "docs/desktop/evidence/mouse665-windows-theme-tones-port/validation-attempt3/inputs-before.json",
+      "docs/desktop/evidence/mouse665-windows-theme-tones-port/validation-attempt3/python-old-restart-counterexample-stderr.log",
+      "docs/desktop/evidence/mouse665-windows-theme-tones-port/validation-attempt3/python-old-restart-counterexample-stdout.log",
+      "tools/mouse665-windows-retained-643-polish-acceptance.py",
+      "tools/test_mouse665_windows_polish_restart.py"
+    ],
+    "unchangedBaseLeaves": 3455,
+    "protectedFoundation": {
+      "mode": "100644",
+      "type": "blob",
+      "sha": "68bce4362863ef1155d4b6791899cde0837471b1"
+    },
+    "allUndeclaredLeavesPreserved": true,
+    "truncated": false,
+    "independentlyCalculatedLocalRoot": "8c99baf60972dc48269cc3a6102653e5bd015be0",
+    "localAndRemoteRootEqual": true,
+    "modifications": 10,
+    "additions": 40,
+    "deletions": 0
+  },
+  "newerOwnerPreimages": [
+    {
+      "path": ".github/workflows/mouse-windows-ui65.yml",
+      "reviewBaseBlob": "e5299d4b4d31b6c32ecccaf33cd398937aba5e41",
+      "remoteBaseBlob": "b971d8e688cbdd9fb4dbb0ddc0963acb3128a247",
+      "candidateBlob": "11782bd9b28b2b6e931bfcd2bb8bc6ec7861148d"
+    },
+    {
+      "path": "desktop/mouse-665-windows-window-capture.test.cjs",
+      "reviewBaseBlob": "d28a4c96f21919ed07b92b37404a3d09ac92883f",
+      "remoteBaseBlob": "86faf2f1494be57d51f49cb890f69c48415f3b53",
+      "candidateBlob": "1e1746e85f244ad342bf5a05ceeab305cdaf6579"
+    }
+  ],
+  "preservation": {
+    "owner3713HostAndWorkflowHunksRetained": true,
+    "ownerA8Foundation": {
+      "path": "tools/test_mouse665_windows_owner_foundation.py",
+      "mode": "100644",
+      "blob": "68bce4362863ef1155d4b6791899cde0837471b1",
+      "unchanged": true
+    },
+    "undeclaredSource5LeavesByteIdentityPreserved": true,
+    "original37EvidenceFilesUnchanged": true
+  },
+  "blobReadbacks": [
+    {
+      "blob": "11782bd9b28b2b6e931bfcd2bb8bc6ec7861148d",
+      "bytes": 16867,
+      "sha256": "9d21da2e529c7c79280d459a37d809ad8eab4ede27acf2ef9d2b888d661ac356",
+      "fullContentEqual": true,
+      "paths": [
+        ".github/workflows/mouse-windows-ui65.yml"
+      ],
+      "url": "https://api.github.com/repos/jeep-jim/OSMINOG/git/blobs/11782bd9b28b2b6e931bfcd2bb8bc6ec7861148d"
+    },
+    {
+      "blob": "272f89f3e39059ff1433e8b37662fc424cfcfe99",
+      "bytes": 13254,
+      "sha256": "968225f7a9e6501ba5eb376bb43e6f6a87a0f982d576d150f6053611f53c90cd",
+      "fullContentEqual": true,
+      "paths": [
+        "desktop/mouse-665-theme-tones.test.cjs"
+      ],
+      "url": "https://api.github.com/repos/jeep-jim/OSMINOG/git/blobs/272f89f3e39059ff1433e8b37662fc424cfcfe99"
+    },
+    {
+      "blob": "032b8aae2ca8eca4f9194c2a7a132cb65835d9f6",
+      "bytes": 44185,
+      "sha256": "246bdf3d7fcbaf102202b8b7051cd9077364caa1c1425611037881621ccd8392",
+      "fullContentEqual": true,
+      "paths": [
+        "desktop/mouse-665-windows-retained-643-polish-smoke.cjs"
+      ],
+      "url": "https://api.github.com/repos/jeep-jim/OSMINOG/git/blobs/032b8aae2ca8eca4f9194c2a7a132cb65835d9f6"
+    },
+    {
+      "blob": "1e1746e85f244ad342bf5a05ceeab305cdaf6579",
+      "bytes": 49787,
+      "sha256": "297b3bbb202e88ab65b87040b2e1cad6ca894cd623856d0530b77d0deb6f8714",
+      "fullContentEqual": true,
+      "paths": [
+        "desktop/mouse-665-windows-window-capture.test.cjs"
+      ],
+      "url": "https://api.github.com/repos/jeep-jim/OSMINOG/git/blobs/1e1746e85f244ad342bf5a05ceeab305cdaf6579"
+    },
+    {
+      "blob": "a199ce229e76620195b5e83ac93997dd3ef5d6b8",
+      "bytes": 21231,
+      "sha256": "806ad2291a606e1fa14eef8b2ed2ba74d31b6787e3718c97e980d8b887258eaa",
+      "fullContentEqual": true,
+      "paths": [
+        "desktop/mouse-config-sync.cjs"
+      ],
+      "url": "https://api.github.com/repos/jeep-jim/OSMINOG/git/blobs/a199ce229e76620195b5e83ac93997dd3ef5d6b8"
+    },
+    {
+      "blob": "d78de94ac6fe75694c9cdd80bf43342493f607ba",
+      "bytes": 65488,
+      "sha256": "2d44a01fc09cb6d96c815864df3789cd4ce7208494eede72b3083b24d7dbea93",
+      "fullContentEqual": true,
+      "paths": [
+        "desktop/mouse-settings-ui.test.cjs"
+      ],
+      "url": "https://api.github.com/repos/jeep-jim/OSMINOG/git/blobs/d78de94ac6fe75694c9cdd80bf43342493f607ba"
+    },
+    {
+      "blob": "b97441ab96a64722cf5668a4e42f5e3f4f41cef4",
+      "bytes": 11038,
+      "sha256": "c8ec1dd4a8afe80541af44d09228bddba2b4f1bbd41e4c8ed26504747f10f3e7",
+      "fullContentEqual": true,
+      "paths": [
+        "desktop/mouse-sync-schema.cjs"
+      ],
+      "url": "https://api.github.com/repos/jeep-jim/OSMINOG/git/blobs/b97441ab96a64722cf5668a4e42f5e3f4f41cef4"
+    },
+    {
+      "blob": "bc2a72bfb18fa331331942d40222c555c923108e",
+      "bytes": 22671,
+      "sha256": "a3592478d696d8799dcfa52b13151b42c491ea446e83d33204575d2384599d35",
+      "fullContentEqual": true,
+      "paths": [
+        "desktop/mouse/appearance.js"
+      ],
+      "url": "https://api.github.com/repos/jeep-jim/OSMINOG/git/blobs/bc2a72bfb18fa331331942d40222c555c923108e"
+    },
+    {
+      "blob": "a8125adcdc23f616b7cf5235b5e58b0697de3664",
+      "bytes": 83930,
+      "sha256": "8e8e951828ea7c6cd80e44c15ee6c0c91d848c4776ae622143e260871c043f0e",
+      "fullContentEqual": true,
+      "paths": [
+        "desktop/mouse/browser.js"
+      ],
+      "url": "https://api.github.com/repos/jeep-jim/OSMINOG/git/blobs/a8125adcdc23f616b7cf5235b5e58b0697de3664"
+    },
+    {
+      "blob": "fe1d898227072568c46b4da79ccc58a2b38ccf71",
+      "bytes": 9298,
+      "sha256": "41337f70349cdd71825d0071a8f3fa1373706b4a048dbf8a7a68ce36f9176051",
+      "fullContentEqual": true,
+      "paths": [
+        "desktop/mouse/temperature.js"
+      ],
+      "url": "https://api.github.com/repos/jeep-jim/OSMINOG/git/blobs/fe1d898227072568c46b4da79ccc58a2b38ccf71"
+    },
+    {
+      "blob": "60a082c02f380c500aee704547bd4c94a2e46a1c",
+      "bytes": 50405,
+      "sha256": "006d8649696b76eed38f60f93d26071b5d51b7e4ce3269d4972ed3bd34e8cc9e",
+      "fullContentEqual": true,
+      "paths": [
+        "tools/mouse665-windows-retained-643-polish-acceptance.py"
+      ],
+      "url": "https://api.github.com/repos/jeep-jim/OSMINOG/git/blobs/60a082c02f380c500aee704547bd4c94a2e46a1c"
+    },
+    {
+      "blob": "5f5280bca35df5934fdd20214a77c6a9248bec31",
+      "bytes": 10025,
+      "sha256": "14abe17578e81147b8c4ab37c8bb46c095ac606b7aa6edcd6bf1c1de8e2f0a65",
+      "fullContentEqual": true,
+      "paths": [
+        "tools/test_mouse665_windows_polish_restart.py"
+      ],
+      "url": "https://api.github.com/repos/jeep-jim/OSMINOG/git/blobs/5f5280bca35df5934fdd20214a77c6a9248bec31"
+    },
+    {
+      "blob": "20cbe4844376959411db3e5a4f3fa0c985b9dec7",
+      "bytes": 5354,
+      "sha256": "0bd7d170c48ae65b5705a60e6b1221a2b5bddaa5e12287e72ffcd9d8b6f9ee4a",
+      "fullContentEqual": true,
+      "paths": [
+        "docs/desktop/evidence/mouse665-windows-theme-tones-port/README.md"
+      ],
+      "url": "https://api.github.com/repos/jeep-jim/OSMINOG/git/blobs/20cbe4844376959411db3e5a4f3fa0c985b9dec7"
+    },
+    {
+      "blob": "6bdad599d1b920d9952e57b52e21737d93c534fa",
+      "bytes": 11110,
+      "sha256": "2729c416d94d0653543b872b4a4ff342ebf34ff87710b1011a4b9c4a7aaa6c74",
+      "fullContentEqual": true,
+      "paths": [
+        "docs/desktop/evidence/mouse665-windows-theme-tones-port/assemble_manifest.py"
+      ],
+      "url": "https://api.github.com/repos/jeep-jim/OSMINOG/git/blobs/6bdad599d1b920d9952e57b52e21737d93c534fa"
+    },
+    {
+      "blob": "7847d3f5e7f934960a57a2abad525638a713e895",
+      "bytes": 111106,
+      "sha256": "e03bb14e791b1f36fdc2061221113e9d662484e80153fa08aee1c2daaef156bb",
+      "fullContentEqual": true,
+      "paths": [
+        "docs/desktop/evidence/mouse665-windows-theme-tones-port/candidate.patch"
+      ],
+      "url": "https://api.github.com/repos/jeep-jim/OSMINOG/git/blobs/7847d3f5e7f934960a57a2abad525638a713e895"
+    },
+    {
+      "blob": "5ccb6a8549c24a89f789aaf44b7c7fe3eeba617d",
+      "bytes": 47319,
+      "sha256": "eea20de3b928e7af2cac2db3e309c9c605923ee1e7033b4554b0377552c776d0",
+      "fullContentEqual": true,
+      "paths": [
+        "docs/desktop/evidence/mouse665-windows-theme-tones-port/core-port-tracked.patch"
+      ],
+      "url": "https://api.github.com/repos/jeep-jim/OSMINOG/git/blobs/5ccb6a8549c24a89f789aaf44b7c7fe3eeba617d"
+    },
+    {
+      "blob": "c615e473d747e3b58a7f38a541b6826c3e819c8a",
+      "bytes": 3747,
+      "sha256": "9f72f070a275fd785de6025e99b1e698206cf89303a10712d41b1168d30f948e",
+      "fullContentEqual": true,
+      "paths": [
+        "docs/desktop/evidence/mouse665-windows-theme-tones-port/core-port.json"
+      ],
+      "url": "https://api.github.com/repos/jeep-jim/OSMINOG/git/blobs/c615e473d747e3b58a7f38a541b6826c3e819c8a"
+    },
+    {
+      "blob": "a63ec5d61243367da832b66f7dfebfb6d113a3e6",
+      "bytes": 115544,
+      "sha256": "6975f4e4d17fcfab7a9cabbe7971b1887dc5f1e6524a7c876ec102befc0f61b4",
+      "fullContentEqual": true,
+      "paths": [
+        "docs/desktop/evidence/mouse665-windows-theme-tones-port/final-candidate.patch"
+      ],
+      "url": "https://api.github.com/repos/jeep-jim/OSMINOG/git/blobs/a63ec5d61243367da832b66f7dfebfb6d113a3e6"
+    },
+    {
+      "blob": "17b3cd7c14f986a56de66fc7a7dd3e00f9186181",
+      "bytes": 23962,
+      "sha256": "c1d7c0fc67fc21af40fd6730853772b7d3c1915cb8ef0189f60b5d80e6ce9493",
+      "fullContentEqual": true,
+      "paths": [
+        "docs/desktop/evidence/mouse665-windows-theme-tones-port/final-manifest.json"
+      ],
+      "url": "https://api.github.com/repos/jeep-jim/OSMINOG/git/blobs/17b3cd7c14f986a56de66fc7a7dd3e00f9186181"
+    },
+    {
+      "blob": "e5f60dd2d605f454fb1e8d572b3ed88bdcee3264",
+      "bytes": 30678,
+      "sha256": "e348fc8a731aed69b5be6bec674f394cf3f41286c764e221a75672cf00da42c1",
+      "fullContentEqual": true,
+      "paths": [
+        "docs/desktop/evidence/mouse665-windows-theme-tones-port/independent-peer.json"
+      ],
+      "url": "https://api.github.com/repos/jeep-jim/OSMINOG/git/blobs/e5f60dd2d605f454fb1e8d572b3ed88bdcee3264"
+    },
+    {
+      "blob": "c3ca29df638badec79d034ed569537c30a47ae61",
+      "bytes": 21229,
+      "sha256": "29768b2ea5cb1aa02d16c64f1d538a993f0de493803bf91d82f39349eabe9ff1",
+      "fullContentEqual": true,
+      "paths": [
+        "docs/desktop/evidence/mouse665-windows-theme-tones-port/manifest.json"
+      ],
+      "url": "https://api.github.com/repos/jeep-jim/OSMINOG/git/blobs/c3ca29df638badec79d034ed569537c30a47ae61"
+    },
+    {
+      "blob": "69885d01e4168d9691cbc17419d2d43c1fcd1845",
+      "bytes": 547,
+      "sha256": "7621aec93ef6d2cad1914e8ec66f3ff4dff7977ee2e8c507cf48805ce00540c3",
+      "fullContentEqual": true,
+      "paths": [
+        "docs/desktop/evidence/mouse665-windows-theme-tones-port/opening.json"
+      ],
+      "url": "https://api.github.com/repos/jeep-jim/OSMINOG/git/blobs/69885d01e4168d9691cbc17419d2d43c1fcd1845"
+    },
+    {
+      "blob": "653667c14b205fd8867a5f6956ad58cb7cccb820",
+      "bytes": 9765,
+      "sha256": "471f689d1b643eebb2e7dfc4b6fe3c9a7b8e8c1311cb913fb4fce6767902ebf0",
+      "fullContentEqual": true,
+      "paths": [
+        "docs/desktop/evidence/mouse665-windows-theme-tones-port/originals-index.json"
+      ],
+      "url": "https://api.github.com/repos/jeep-jim/OSMINOG/git/blobs/653667c14b205fd8867a5f6956ad58cb7cccb820"
+    },
+    {
+      "blob": "6b9c7d82a7489dfc825fc320b1113e8bc6fe914e",
+      "bytes": 768,
+      "sha256": "c31db896db490f937009a0a9fd048432a42ac0f3b0f851bd818c3c543ee588f6",
+      "fullContentEqual": true,
+      "paths": [
+        "docs/desktop/evidence/mouse665-windows-theme-tones-port/owner-3713-adoption.json"
+      ],
+      "url": "https://api.github.com/repos/jeep-jim/OSMINOG/git/blobs/6b9c7d82a7489dfc825fc320b1113e8bc6fe914e"
+    },
+    {
+      "blob": "e47f8a996b6bfedb0bccede65e0885f04fe081ad",
+      "bytes": 841,
+      "sha256": "9ece84cb56d50bcb52ac185ee2b17219339db6d59ad1bf8c2d6208e503c9c525",
+      "fullContentEqual": true,
+      "paths": [
+        "docs/desktop/evidence/mouse665-windows-theme-tones-port/owner-3713-workflow.patch"
+      ],
+      "url": "https://api.github.com/repos/jeep-jim/OSMINOG/git/blobs/e47f8a996b6bfedb0bccede65e0885f04fe081ad"
+    },
+    {
+      "blob": "9af6772900c05b4578c33bebd95655f1a62f0a8a",
+      "bytes": 5424,
+      "sha256": "de57d0937154360fb5563bdd9dd7a6010876d61a15cc4bea9ace699bb3bbcc6e",
+      "fullContentEqual": true,
+      "paths": [
+        "docs/desktop/evidence/mouse665-windows-theme-tones-port/port_core.py"
+      ],
+      "url": "https://api.github.com/repos/jeep-jim/OSMINOG/git/blobs/9af6772900c05b4578c33bebd95655f1a62f0a8a"
+    },
+    {
+      "blob": "1953405620ce1a166308ee9cd4db5458beb81a26",
+      "bytes": 945,
+      "sha256": "790e2838ab537d997058e4f9c48405079deeb853bd1f81b93a2a4835fe7bf56e",
+      "fullContentEqual": true,
+      "paths": [
+        "docs/desktop/evidence/mouse665-windows-theme-tones-port/preservation-notes.json"
+      ],
+      "url": "https://api.github.com/repos/jeep-jim/OSMINOG/git/blobs/1953405620ce1a166308ee9cd4db5458beb81a26"
+    },
+    {
+      "blob": "093e99a9a6217f4dd71f962cecb4516498028b7f",
+      "bytes": 3476,
+      "sha256": "b62dbf0f2cd40cfd370f66c2c9db7d8b0e763b99765dcf90fbb4aef4cec43379",
+      "fullContentEqual": true,
+      "paths": [
+        "docs/desktop/evidence/mouse665-windows-theme-tones-port/validate-counterexample.py"
+      ],
+      "url": "https://api.github.com/repos/jeep-jim/OSMINOG/git/blobs/093e99a9a6217f4dd71f962cecb4516498028b7f"
+    },
+    {
+      "blob": "ef29acfe809e6a988c1cd93fbdea67c995c73b46",
+      "bytes": 3335,
+      "sha256": "4c12398df31f6fa2e389f41e136ae92c62c3527e54393892f604c634209d4a07",
+      "fullContentEqual": true,
+      "paths": [
+        "docs/desktop/evidence/mouse665-windows-theme-tones-port/validate-recovery.py"
+      ],
+      "url": "https://api.github.com/repos/jeep-jim/OSMINOG/git/blobs/ef29acfe809e6a988c1cd93fbdea67c995c73b46"
+    },
+    {
+      "blob": "69eb41b3972bcc6ba620fb5e53485fbc349a5f45",
+      "bytes": 3652,
+      "sha256": "c3212411b90f1e7f6e759878e165da18d98810dc69c125eb393e92214ce8ed99",
+      "fullContentEqual": true,
+      "paths": [
+        "docs/desktop/evidence/mouse665-windows-theme-tones-port/validate.py"
+      ],
+      "url": "https://api.github.com/repos/jeep-jim/OSMINOG/git/blobs/69eb41b3972bcc6ba620fb5e53485fbc349a5f45"
+    },
+    {
+      "blob": "2cd4d5678d8dbe22ef599b86f4495026ea8c3a15",
+      "bytes": 3184,
+      "sha256": "e718673f300efddfe654cd1d4a3583c1a4e15d95a234a1e73104a5805cb8705e",
+      "fullContentEqual": true,
+      "paths": [
+        "docs/desktop/evidence/mouse665-windows-theme-tones-port/validation-attempt1/execution.json"
+      ],
+      "url": "https://api.github.com/repos/jeep-jim/OSMINOG/git/blobs/2cd4d5678d8dbe22ef599b86f4495026ea8c3a15"
+    },
+    {
+      "blob": "d158dc490421b234fc7099af7853021d43c3fd23",
+      "bytes": 358621,
+      "sha256": "153bde1ce6cb571120dc8a21cfe79eb5a70f22fec82c825b7bafdc77f86cf6c8",
+      "fullContentEqual": true,
+      "paths": [
+        "docs/desktop/evidence/mouse665-windows-theme-tones-port/validation-attempt1/inputs-after.json",
+        "docs/desktop/evidence/mouse665-windows-theme-tones-port/validation-attempt1/inputs-before.json"
+      ],
+      "url": "https://api.github.com/repos/jeep-jim/OSMINOG/git/blobs/d158dc490421b234fc7099af7853021d43c3fd23"
+    },
+    {
+      "blob": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "fullContentEqual": true,
+      "paths": [
+        "docs/desktop/evidence/mouse665-windows-theme-tones-port/validation-attempt1/node-stderr.log",
+        "docs/desktop/evidence/mouse665-windows-theme-tones-port/validation-attempt1/python-stdout.log",
+        "docs/desktop/evidence/mouse665-windows-theme-tones-port/validation-attempt2/node-window-capture-stderr.log",
+        "docs/desktop/evidence/mouse665-windows-theme-tones-port/validation-attempt3/python-old-restart-counterexample-stdout.log"
+      ],
+      "url": "https://api.github.com/repos/jeep-jim/OSMINOG/git/blobs/e69de29bb2d1d6434b8b29ae775ad8c2e48c5391"
+    },
+    {
+      "blob": "70e7f2a6cabb52096942acea99b1b9f336e431e7",
+      "bytes": 15462,
+      "sha256": "3a4d286f4e5b9b0e705d681883dd577f3660dd7e7e03c6d9d6d73d5b6076d9e6",
+      "fullContentEqual": true,
+      "paths": [
+        "docs/desktop/evidence/mouse665-windows-theme-tones-port/validation-attempt1/node-stdout.log"
+      ],
+      "url": "https://api.github.com/repos/jeep-jim/OSMINOG/git/blobs/70e7f2a6cabb52096942acea99b1b9f336e431e7"
+    },
+    {
+      "blob": "abfbc8c7c3d0c90683c517dc8213e7a08a50adb9",
+      "bytes": 2319,
+      "sha256": "70e86c9098a8a89460678f735a0bfcc06338dbb8af3648f55df9ce67e567068f",
+      "fullContentEqual": true,
+      "paths": [
+        "docs/desktop/evidence/mouse665-windows-theme-tones-port/validation-attempt1/python-stderr.log"
+      ],
+      "url": "https://api.github.com/repos/jeep-jim/OSMINOG/git/blobs/abfbc8c7c3d0c90683c517dc8213e7a08a50adb9"
+    },
+    {
+      "blob": "36140e81061622a3a077cf809f646c5972f28bdc",
+      "bytes": 380,
+      "sha256": "43ef8aecf1c35a607bca4d67b7bf279dc3deeceb61b09a3fcb489088676673db",
+      "fullContentEqual": true,
+      "paths": [
+        "docs/desktop/evidence/mouse665-windows-theme-tones-port/validation-attempt1/source-reconstruction.json"
+      ],
+      "url": "https://api.github.com/repos/jeep-jim/OSMINOG/git/blobs/36140e81061622a3a077cf809f646c5972f28bdc"
+    },
+    {
+      "blob": "76a22a08885926514f29b810ed6fd6a30a9c496e",
+      "bytes": 49463,
+      "sha256": "0e4713e960cadb93945a91f72765a980a470a40b9c620ccca1c68cff2ffb1e0c",
+      "fullContentEqual": true,
+      "paths": [
+        "docs/desktop/evidence/mouse665-windows-theme-tones-port/validation-attempt1/window-capture-tested-source.cjs"
+      ],
+      "url": "https://api.github.com/repos/jeep-jim/OSMINOG/git/blobs/76a22a08885926514f29b810ed6fd6a30a9c496e"
+    },
+    {
+      "blob": "b2916efedea774fa4fd057f0cf2cb72ae0440560",
+      "bytes": 1220,
+      "sha256": "9587904e637f59d85f95b38bd4da3214ca4aab4c8081828f57a032152fdb7ac3",
+      "fullContentEqual": true,
+      "paths": [
+        "docs/desktop/evidence/mouse665-windows-theme-tones-port/validation-attempt2/execution.json"
+      ],
+      "url": "https://api.github.com/repos/jeep-jim/OSMINOG/git/blobs/b2916efedea774fa4fd057f0cf2cb72ae0440560"
+    },
+    {
+      "blob": "9efd70117c4b2cce6d124dad35b01c6cbb54eb29",
+      "bytes": 358621,
+      "sha256": "f0a3c6c0bccef957a1ac11ac4ac7af0dcd848f144f647f4dd40200ffcbe63288",
+      "fullContentEqual": true,
+      "paths": [
+        "docs/desktop/evidence/mouse665-windows-theme-tones-port/validation-attempt2/inputs-after.json",
+        "docs/desktop/evidence/mouse665-windows-theme-tones-port/validation-attempt2/inputs-before.json"
+      ],
+      "url": "https://api.github.com/repos/jeep-jim/OSMINOG/git/blobs/9efd70117c4b2cce6d124dad35b01c6cbb54eb29"
+    },
+    {
+      "blob": "90920f02ab26908086c76ddf423563dee8d7210d",
+      "bytes": 1969,
+      "sha256": "53b168bb76aadac34dbbdfac53ae4a2afa89f44e3f8e067a8a5ed30130d17d94",
+      "fullContentEqual": true,
+      "paths": [
+        "docs/desktop/evidence/mouse665-windows-theme-tones-port/validation-attempt2/node-window-capture-stdout.log"
+      ],
+      "url": "https://api.github.com/repos/jeep-jim/OSMINOG/git/blobs/90920f02ab26908086c76ddf423563dee8d7210d"
+    },
+    {
+      "blob": "c87e6e1cd796af220957828d1a58cf4d5855a3fa",
+      "bytes": 1407,
+      "sha256": "87bca57ed3736fd590fab45e451f3e4a29583f9b94c7bdab38f42af0aa6271e3",
+      "fullContentEqual": true,
+      "paths": [
+        "docs/desktop/evidence/mouse665-windows-theme-tones-port/validation-attempt3/execution.json"
+      ],
+      "url": "https://api.github.com/repos/jeep-jim/OSMINOG/git/blobs/c87e6e1cd796af220957828d1a58cf4d5855a3fa"
+    },
+    {
+      "blob": "b1199dcef6cfce30a76b4122440bcbb4c8596a46",
+      "bytes": 358622,
+      "sha256": "1db12249c730bad58488e1afa5c8d4eea97544e71c355593ee9b64d54ea6e2cb",
+      "fullContentEqual": true,
+      "paths": [
+        "docs/desktop/evidence/mouse665-windows-theme-tones-port/validation-attempt3/inputs-after.json",
+        "docs/desktop/evidence/mouse665-windows-theme-tones-port/validation-attempt3/inputs-before.json"
+      ],
+      "url": "https://api.github.com/repos/jeep-jim/OSMINOG/git/blobs/b1199dcef6cfce30a76b4122440bcbb4c8596a46"
+    },
+    {
+      "blob": "0e24f558e3ac6f96dbd78851355367d933df0d19",
+      "bytes": 328,
+      "sha256": "193dba6caec91405df06d57fcc2502fed4795aec155a97f7b35e66bb1b585c36",
+      "fullContentEqual": true,
+      "paths": [
+        "docs/desktop/evidence/mouse665-windows-theme-tones-port/validation-attempt3/python-old-restart-counterexample-stderr.log"
+      ],
+      "url": "https://api.github.com/repos/jeep-jim/OSMINOG/git/blobs/0e24f558e3ac6f96dbd78851355367d933df0d19"
+    },
+    {
+      "blob": "a5939132438c0c9334adff3cc90d3d0b6fcbe6e1",
+      "bytes": 3199,
+      "sha256": "8eea80d42f5ee6a5ff4febfeffb3996390861636332cc7801bb60d93faa71ced",
+      "fullContentEqual": true,
+      "paths": [
+        "docs/desktop/evidence/mouse665-windows-theme-tones-port/REMOTE-HANDOFF.md"
+      ],
+      "url": "https://api.github.com/repos/jeep-jim/OSMINOG/git/blobs/a5939132438c0c9334adff3cc90d3d0b6fcbe6e1"
+    }
+  ],
+  "independentFilesystemVerification": {
+    "fullRemoteBlobJson": {
+      "bytes": 2067806,
+      "sha256": "4e71ba5a91caba66c45a6d1f9b864b045aa39214671374d5b96c5b8ffb421f0c"
+    },
+    "files": 50,
+    "uniqueBlobs": 44,
+    "bytesAcrossFiles": 3027640,
+    "allIndependentPythonSha1Sha256SizeAndFullBytesMatched": true,
+    "workflowCount": 66,
+    "createEventWorkflows": [],
+    "modifiedWorkflowOnByteParsedEqual": true,
+    "productTestsExecuted": false
+  },
+  "branchMutation": {
+    "operation": "create new branch from exact commit",
+    "freshAbsenceChecks": 4,
+    "existingBranchOverwritten": false,
+    "forceUsed": false,
+    "expectedPreviouslyAbsent": true,
+    "finalRef": {
+      "ref": "refs/heads/mouse/prepare65-windows-theme-tones",
+      "node_id": "REF_kwDOUDlJsNoALnJlZnMvaGVhZHMvbW91c2UvcHJlcGFyZTY1LXdpbmRvd3MtdGhlbWUtdG9uZXM",
+      "url": "https://api.github.com/repos/jeep-jim/OSMINOG/git/refs/heads/mouse/prepare65-windows-theme-tones",
+      "object": {
+        "sha": "9fe1485d247f39cabc449ed1210b25b85080cf7c",
+        "type": "commit",
+        "url": "https://api.github.com/repos/jeep-jim/OSMINOG/git/commits/9fe1485d247f39cabc449ed1210b25b85080cf7c"
+      }
+    },
+    "commitReadbackVerified": true,
+    "soleParentAndMessageVerified": true,
+    "onlyAuthorizedBranchWritten": true
+  },
+  "workflowBoundary": {
+    "all66WorkflowDefinitionsInspected": true,
+    "pushBranchMatches": 0,
+    "createEventWorkflows": [],
+    "modifiedWorkflowEventsUnchanged": true,
+    "ciApiCalls": 0,
+    "activationRequested": false
+  },
+  "acceptance": {
+    "sourceAccepted": false,
+    "nativeAccepted": false,
+    "screenshotsAccepted": false,
+    "published56MigrationAccepted": false,
+    "acceptedMacAncestryClaimed": false,
+    "publicationAccepted": false,
+    "testsRunForHandoff": 0
+  },
+  "sourceAndOwnershipLimits": [
+    "No active source/main/publisher ref was mutated by this task.",
+    "No owner worktree/index or original local evidence was edited.",
+    "Local observations remain local; preserved initial failures and optional skips are not converted to passes.",
+    "Actual56 migration and native theme-temperature integration are separate work.",
+    "Exclusive write ownership of the new preparation branch is returned to root on completion."
+  ],
+  "exactCommit": {
+    "sha": "9fe1485d247f39cabc449ed1210b25b85080cf7c",
+    "node_id": "C_kwDOUDlJsNoAKDlmZTE0ODVkMjQ3ZjM5Y2FiYzQ0OWVkMTIxMGIyNWI4NTA4MGNmN2M",
+    "url": "https://api.github.com/repos/jeep-jim/OSMINOG/git/commits/9fe1485d247f39cabc449ed1210b25b85080cf7c",
+    "html_url": "https://github.com/jeep-jim/OSMINOG/commit/9fe1485d247f39cabc449ed1210b25b85080cf7c",
+    "author": {
+      "name": "jeep-jim",
+      "email": "yokkey@ya.ru",
+      "date": "2026-12-08T09:20:21Z"
+    },
+    "committer": {
+      "name": "jeep-jim",
+      "email": "yokkey@ya.ru",
+      "date": "2026-12-08T09:20:21Z"
+    },
+    "tree": {
+      "sha": "8c99baf60972dc48269cc3a6102653e5bd015be0",
+      "url": "https://api.github.com/repos/jeep-jim/OSMINOG/git/trees/8c99baf60972dc48269cc3a6102653e5bd015be0"
+    },
+    "message": "Preserve reviewed Windows65 theme-tone core on diagnostic Source5\n\nSole parent is actual remote Source5 71abc086ce584a3b3da14e8fed21038137f3bc4e (tree 93ca87e6ec28c772e55e79336684417f67037a76). Overlay exactly 12 reviewed code files and 37 original evidence files from immutable local 2006c714a4a7ece9d34cc61db8a34a2850fbfe97; final code eb92b68e1e81830b8264b4811fcd752422ee8f8b. One additional REMOTE-HANDOFF.md explains the newer remote base and limits.\n\nPreserve the owner's 3713 host/workflow corrections and a8 owner-foundation fixture, every undeclared Source5 file and all original failed/skipped validation observations. Full recursive tree and all 50 file paths were verified by remote blob readback, UTF-8 byte sizes and SHA256. No tests rerun for this handoff.\n\nInactive review proposal only: NOT_READY. This commit is not whole-source/native, screenshot, published56 migration, accepted Mac ancestry or publication acceptance. No active source, main, feed or publisher ref is changed.",
+    "parents": [
+      {
+        "sha": "71abc086ce584a3b3da14e8fed21038137f3bc4e",
+        "url": "https://api.github.com/repos/jeep-jim/OSMINOG/git/commits/71abc086ce584a3b3da14e8fed21038137f3bc4e",
+        "html_url": "https://github.com/jeep-jim/OSMINOG/commit/71abc086ce584a3b3da14e8fed21038137f3bc4e"
+      }
+    ],
+    "verification": {
+      "verified": false,
+      "reason": "unsigned",
+      "signature": null,
+      "payload": null,
+      "verified_at": null
+    }
+  },
+  "finalRefVerified": true
+}

@@ -1,0 +1,514 @@
+{
+  "schema": 1,
+  "kind": "mouse665-windows-native-tones-existing-dynamic-publication-closure-review",
+  "reviewer": "/root/release_audit",
+  "createdAtUTC": "2026-12-08T09:17:08.966602+00:00",
+  "status": "EXISTING_DYNAMIC_CLOSURE_SUFFICIENT_FOR_FINAL_SOURCE_OWNER_READER",
+  "decision": {
+    "newPublisherAuthorityChainRequiredForEmbeddedOwnerToneProofAlone": false,
+    "required77BaselineRenameNeeded": false,
+    "concreteMissingPublisherGuardExportOrCrossBindingFound": false,
+    "scope": "Embedded owner proof and six additional ordinary PNG members under mouse65-native/owner/ in the final Windows source; not a review or acceptance of an uncommitted/future native port.",
+    "interpretation": "Sufficiency is established at the frozen publication boundary. Actual mandatory semantics must be supplied unconditionally by the final pinned source owner reader, which this boundary already calls and whose whole summary it binds."
+  },
+  "preparedCommit": "080938dd32ea0d3b3147b8bfbd2175e73b296844",
+  "preparedTree": "dc88cdf184e53f4cc91d75a3c5ac947c66ac26e5",
+  "authorities": {
+    "P": {
+      "path": "/workspace/scratch/45f4a6378df3/mouse65-review-stage-p4/snapshot/candidate/tools/mouse665-windows-publish.py",
+      "size": 74190,
+      "sha256": "14f6e10b8d7dcf5e9b59511db6f29ab31e764b028857553f8a3e2025fd5a1dc5",
+      "repository": "jeep-jim/OSMINOG-Releases",
+      "commit": "44010e1b141cb13995d8aab24eac197b552ba495",
+      "repositoryPath": "tools/mouse665-windows-publish.py",
+      "immutableUrl": "https://github.com/jeep-jim/OSMINOG-Releases/blob/44010e1b141cb13995d8aab24eac197b552ba495/tools/mouse665-windows-publish.py",
+      "matchesPreviouslyVerifiedFullRemoteFile": true,
+      "blob": "d176a32d3c853695a68b13200694f87d270b7e25",
+      "closureReceipt": "/workspace/scratch/45f4a6378df3/mouse65-review-stage-p4/remote/closed-receipt.json"
+    },
+    "R": {
+      "path": "/workspace/scratch/45f4a6378df3/mouse65-review-stage-r4/snapshot/candidate/tools/mouse665-windows-source-review.py",
+      "size": 32029,
+      "sha256": "578ad2454210727e38c179c8216aed1d98a61d6942d7155569f011313cd4f343",
+      "repository": "jeep-jim/OSMINOG-Releases",
+      "commit": "633f0aa3b973f93dfaab18b3c4bd08647eab8622",
+      "repositoryPath": "tools/mouse665-windows-source-review.py",
+      "immutableUrl": "https://github.com/jeep-jim/OSMINOG-Releases/blob/633f0aa3b973f93dfaab18b3c4bd08647eab8622/tools/mouse665-windows-source-review.py",
+      "matchesPreviouslyVerifiedFullRemoteFile": true,
+      "blob": "7fa95b623dd0c93c15a50dfa8ed2086f8b28ee39",
+      "closureReceipt": "/workspace/scratch/45f4a6378df3/mouse65-review-stage-r4/remote/closed-receipt.json"
+    },
+    "W": {
+      "path": "/workspace/scratch/45f4a6378df3/mouse65-review-stage-r4/snapshot/candidate/verify-mouse665-windows-publisher-proofs.py",
+      "size": 12810,
+      "sha256": "2bac84fc54c482dec7a67a34d4e449b03307a57378862dbe0738408f1a3dd59a",
+      "repository": "jeep-jim/OSMINOG-Releases",
+      "commit": "633f0aa3b973f93dfaab18b3c4bd08647eab8622",
+      "repositoryPath": "verify-mouse665-windows-publisher-proofs.py",
+      "immutableUrl": "https://github.com/jeep-jim/OSMINOG-Releases/blob/633f0aa3b973f93dfaab18b3c4bd08647eab8622/verify-mouse665-windows-publisher-proofs.py",
+      "matchesPreviouslyVerifiedFullRemoteFile": true,
+      "blob": "8119c27e20a9c2600506cd9c7e641373594b2615",
+      "closureReceipt": "/workspace/scratch/45f4a6378df3/mouse65-review-stage-r4/remote/closed-receipt.json"
+    },
+    "Q": {
+      "path": "/workspace/scratch/45f4a6378df3/mouse65-review-stage-q4/snapshot/candidate/tools/mouse665-windows-publication-review.py",
+      "size": 37832,
+      "sha256": "9c05d3179282be4fee353196eb83accfd307f71f7d59d990fdd42a0653813544",
+      "repository": "jeep-jim/OSMINOG-Releases",
+      "commit": "e4bac27dbfb68765d3cef1c4112edb1b75dafe03",
+      "repositoryPath": "tools/mouse665-windows-publication-review.py",
+      "immutableUrl": "https://github.com/jeep-jim/OSMINOG-Releases/blob/e4bac27dbfb68765d3cef1c4112edb1b75dafe03/tools/mouse665-windows-publication-review.py",
+      "matchesPreviouslyVerifiedFullRemoteFile": true,
+      "blob": "1de18dfdabfc0e19effa6977996e06de1ea66569",
+      "closureReceipt": "/workspace/scratch/45f4a6378df3/mouse65-review-stage-q4/remote/closed-receipt.json"
+    },
+    "T": {
+      "path": "/workspace/scratch/45f4a6378df3/mouse65-review-stage-t4/candidate/tools/mouse665-windows-final-audit.cjs",
+      "size": 63491,
+      "sha256": "67af7b0e12a0a55cd474dce409a7060bba97093a9b4ec36381d8026ee1c3b032",
+      "repository": "jeep-jim/OSMINOG-Releases",
+      "commit": "5e9422b5b881df305fc18bddb6b82eb6a3d9d862",
+      "repositoryPath": "tools/mouse665-windows-final-audit.cjs",
+      "immutableUrl": "https://github.com/jeep-jim/OSMINOG-Releases/blob/5e9422b5b881df305fc18bddb6b82eb6a3d9d862/tools/mouse665-windows-final-audit.cjs",
+      "matchesPreviouslyVerifiedFullRemoteFile": true,
+      "blob": "2d6060b55290d902732040564203fa21b7919c0a",
+      "closureReceipt": "/workspace/scratch/45f4a6378df3/mouse65-review-stage-t4/remote/closed-receipt.json"
+    },
+    "C": {
+      "path": "/workspace/scratch/45f4a6378df3/mouse65-review-stage-t4/candidate/tools/mouse665-windows-final-report-contract.json",
+      "size": 36409,
+      "sha256": "6b37b69a0203c8a790974918190e239e87c0a5b2fd7f97603b89f20d0f93e095",
+      "repository": "jeep-jim/OSMINOG-Releases",
+      "commit": "5e9422b5b881df305fc18bddb6b82eb6a3d9d862",
+      "repositoryPath": "tools/mouse665-windows-final-report-contract.json",
+      "immutableUrl": "https://github.com/jeep-jim/OSMINOG-Releases/blob/5e9422b5b881df305fc18bddb6b82eb6a3d9d862/tools/mouse665-windows-final-report-contract.json",
+      "matchesPreviouslyVerifiedFullRemoteFile": true,
+      "blob": "596f085deaf257a0d3276b551c70617e5d3a1f8d",
+      "closureReceipt": "/workspace/scratch/45f4a6378df3/mouse65-review-stage-t4/remote/closed-receipt.json"
+    },
+    "WF": {
+      "path": "/workspace/scratch/45f4a6378df3/mouse65-review-stage-q4/snapshot/candidate/.github/workflows/publish-mouse665-windows.yml",
+      "size": 9294,
+      "sha256": "0a33aafceb3c1cb57dc42841f6aa68044b407d8e736e238ea5557accfe747d0d",
+      "repository": "jeep-jim/OSMINOG-Releases",
+      "commit": "080938dd32ea0d3b3147b8bfbd2175e73b296844",
+      "repositoryPath": ".github/workflows/publish-mouse665-windows.yml",
+      "immutableUrl": "https://github.com/jeep-jim/OSMINOG-Releases/blob/080938dd32ea0d3b3147b8bfbd2175e73b296844/.github/workflows/publish-mouse665-windows.yml",
+      "provenance": "Unchanged prepared publisher workflow from the Q4 input snapshot; exact bytes rehashed locally."
+    }
+  },
+  "existingRemoteClosureReceipts": {
+    "p4": {
+      "path": "/workspace/scratch/45f4a6378df3/mouse65-review-stage-p4/remote/closed-receipt.json",
+      "size": 5283,
+      "sha256": "f3101ca9ad75d42f9e871b8f9709633897ef6e09f6908810704e4bbb5b1ff6c4",
+      "commit": "44010e1b141cb13995d8aab24eac197b552ba495",
+      "tree": "49cf2d6806b7a6c0f3e2e09be9655ffca533a60e",
+      "parent": "e11f1cf797cc559009bb45eab5382a5640eba52b",
+      "closedAtUTC": "2026-12-08 07:34:10 UTC",
+      "allFullReadbacksAndRefVerified": true,
+      "provenance": "Previously saved original remote closure receipt, read locally; no new API call during this audit."
+    },
+    "r4": {
+      "path": "/workspace/scratch/45f4a6378df3/mouse65-review-stage-r4/remote/closed-receipt.json",
+      "size": 6729,
+      "sha256": "21cf50ff877fbf884c0a826c685b8e567952c941525a851ccd950ce16de88b47",
+      "commit": "633f0aa3b973f93dfaab18b3c4bd08647eab8622",
+      "tree": "9ae055306ba97d3588de6d099547e0cc8b8adc9d",
+      "parent": "44010e1b141cb13995d8aab24eac197b552ba495",
+      "closedAtUTC": "2026-12-08 07:37:43 UTC",
+      "allFullReadbacksAndRefVerified": true,
+      "provenance": "Previously saved original remote closure receipt, read locally; no new API call during this audit."
+    },
+    "q4": {
+      "path": "/workspace/scratch/45f4a6378df3/mouse65-review-stage-q4/remote/closed-receipt.json",
+      "size": 6545,
+      "sha256": "ead72a13a8fa2ae99ec2606d85ec61e8a886506280e54a8a505089bee591a685",
+      "commit": "e4bac27dbfb68765d3cef1c4112edb1b75dafe03",
+      "tree": "03c037fb831623e547c681406b23ea46a582f3af",
+      "parent": "633f0aa3b973f93dfaab18b3c4bd08647eab8622",
+      "closedAtUTC": "2026-12-08 07:41:02 UTC",
+      "allFullReadbacksAndRefVerified": true,
+      "provenance": "Previously saved original remote closure receipt, read locally; no new API call during this audit."
+    },
+    "t4": {
+      "path": "/workspace/scratch/45f4a6378df3/mouse65-review-stage-t4/remote/closed-receipt.json",
+      "size": 7895,
+      "sha256": "f1d6894a1d70c0d0d2e5a66c88a9ef27cf59d67ceffbc5b2f87a5695bf346356",
+      "commit": "5e9422b5b881df305fc18bddb6b82eb6a3d9d862",
+      "tree": "95d464a43ce9dbb77fefde837bb3545efeae88fc",
+      "parent": "e4bac27dbfb68765d3cef1c4112edb1b75dafe03",
+      "closedAtUTC": "2026-12-08 07:52:29 UTC",
+      "allFullReadbacksAndRefVerified": true,
+      "provenance": "Previously saved original remote closure receipt, read locally; no new API call during this audit."
+    },
+    "E77": {
+      "path": "/workspace/scratch/45f4a6378df3/mouse65-review-preservation-77/remote/closed-receipt.json",
+      "size": 39474,
+      "sha256": "ab3457bc569a636d7f6e56d4b2e512c50f770b31e25778c5ead2499d304c2542",
+      "commit": "080938dd32ea0d3b3147b8bfbd2175e73b296844",
+      "tree": "dc88cdf184e53f4cc91d75a3c5ac947c66ac26e5",
+      "parent": "5e9422b5b881df305fc18bddb6b82eb6a3d9d862",
+      "closedAtUTC": "2026-12-08 07:56:20 UTC",
+      "fileCount": 69,
+      "totalBytes": 768946,
+      "allFullReadbacksAndRefVerified": true,
+      "provenance": "Existing add-only E77 full remote closure; source authority bytes inherited unchanged from P4/R4/Q4/T4. No live remote state queried."
+    }
+  },
+  "findings": [
+    {
+      "id": "required77_is_subset",
+      "verdict": "CONFIRMED",
+      "fact": "The baseline workspace/layout-menu/SystemMenu member lists are required subsets, not a closed native archive or owner inventory. New ordinary owner files are permitted and remain pinned by the complete member map.",
+      "evidence": [
+        {
+          "authority": "P",
+          "functionOrSectionLines": {
+            "first": 567,
+            "last": 587
+          },
+          "source": "tools/mouse665-windows-publish.py",
+          "exactExcerpt": "    require(isinstance(artifacts, dict) and set(artifacts) == {'windows-candidate', *PLATFORM_PROOFS['windows']},\n            'Candidate and all four Windows65 proof archives required')\n    ids = []\n    for key, item in artifacts.items():\n        require(isinstance(item, dict) and set(item) == {'id', 'name', 'job', 'size', 'sha256', 'members'}\n                and type(item['id']) is int and item['id'] > 0, 'Exact bounded source artifact identity required')\n        validate_file_pin({k: item[k] for k in ('size', 'sha256')})\n        purpose = key.removesuffix('-candidate')\n        name = KINDS['windows']['candidate'] if key == 'windows-candidate' else PROOF_NAMES[key] + str(pin['attempt'])\n        require(item['name'] == name and item['job'] == ARTIFACT_JOBS[purpose], 'Source artifact purpose/job differs')\n        validate_member_map(item['members'])\n        if key in REQUIRED_PROOF_MEMBERS:\n            require(REQUIRED_PROOF_MEMBERS[key] <= set(item['members']), 'Required raw proof members absent: ' + key)\n        ids.append(item['id'])\n    require(len(set(ids)) == len(ids), 'Source artifact IDs must be distinct')\n    require(isinstance(pin['files'], dict) and set(pin['files']) == {'windows'}, 'Only the reviewed Windows candidate may publish')\n    names = {KINDS['windows']['package'], KINDS['windows']['manifest'], 'SHA256SUMS.txt'}\n    require(set(pin['files']['windows']) == names, 'Exactly three Windows65 candidate files required')\n    for item in pin['files']['windows'].values():\n        validate_file_pin(item)\n    require(artifacts['windows-candidate']['members'] == pin['files']['windows'], 'Candidate archive member pins differ')"
+        },
+        {
+          "authority": "T",
+          "functionOrSectionLines": {
+            "first": 157,
+            "last": 167
+          },
+          "source": "tools/mouse665-windows-final-audit.cjs",
+          "exactExcerpt": "  function nativePaths(members) {\n    const prefix='mouse65-native/',up=prefix+c.sourceExport.upgradeRoot+'/',owner=prefix+c.sourceExport.ownerRoot+'/',signed=prefix+c.sourceExport.accountUpgradeRoot+'/';\n    const names=new Set(c.sourceExport.requiredNativeRelativeJson.map(n=>prefix+n));\n    for(const n of c.sourceExport.requiredUpgradeRelativeJson)need(own(members,up+n),'required upgrade JSON absent: '+n);\n    for(const n of c.sourceExport.requiredAccountUpgradeRelativeJson)need(own(members,signed+n),'required signed56 JSON absent: '+n);\n    for(const n of c.sourceExport.requiredWorkspaceRelativeMembers)need(own(members,owner+n),'required workspace original absent: '+n);\n    for(const n of c.sourceExport.requiredNativeMenuRelativeMembers)need(own(members,prefix+n),'required native-menu original absent: '+n);\n    for(const n of c.sourceExport.requiredSystemMenuRelativeMembers)need(own(members,owner+n),'required SystemMenu original absent: '+n);\n    for(const n of Object.keys(members))if((n.startsWith(up)||n.startsWith(owner)||n.startsWith(signed))&&n.endsWith('.json'))names.add(n);\n    for(const n of names)need(own(members,n),'required native JSON absent: '+n);\n    return [...names].sort();"
+        }
+      ],
+      "baselineMemberCounts": {
+        "workspace": 28,
+        "nativeMenu": 28,
+        "systemMenu": 21
+      },
+      "sumExplanation": "28 + 28 + 21 = 77 mandatory baseline members; this is not the total original owner/native member count."
+    },
+    {
+      "id": "source_reader_is_current_source_authority",
+      "verdict": "CONFIRMED",
+      "fact": "The frozen publisher imports the owner-native verifier from the exact clean pinned Windows source checkout. Both primary and modern prepared proofs must pass it; the returned whole owner summary must match the original summary. It is not an optional named-feature dispatch.",
+      "evidence": [
+        {
+          "authority": "P",
+          "functionOrSectionLines": {
+            "first": 593,
+            "last": 612
+          },
+          "source": "tools/mouse665-windows-publish.py",
+          "exactExcerpt": "def verify_checkout(source_tree, pin):\n    tree = Path(source_tree).resolve()\n    require(subprocess.check_output(['git', '-C', str(tree), 'rev-parse', 'HEAD'], text=True).strip() == pin['source'],\n            'Verifier checkout is not the exact pinned Windows source')\n    result = subprocess.run(['git', '-C', str(tree), 'diff', '--quiet', 'HEAD', '--',\n                             'tools', 'desktop', 'shared', 'website', 'infra/mouse-services', SOURCE_WORKFLOW], check=False)\n    require(result.returncode == 0, 'Verifier or shipped source bytes were modified')\n    ancestor = subprocess.run(['git', '-C', str(tree), 'merge-base', '--is-ancestor', pin['macosPublished']['source'], pin['source']],\n                              check=False, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)\n    require(ancestor.returncode == 0, 'Windows source does not contain the final published Mac65 source')\n    return tree\n\n\ndef source_reader(tree, filename):\n    path = Path(tree) / 'tools' / filename\n    require(path.is_file() and not path.is_symlink(), 'Exact source verifier is missing: ' + filename)\n    spec = importlib.util.spec_from_file_location('windows65_publication_' + filename.replace('-', '_').replace('.', '_'), path)\n    module = importlib.util.module_from_spec(spec)\n    spec.loader.exec_module(module)\n    return module"
+        },
+        {
+          "authority": "P",
+          "functionOrSectionLines": {
+            "first": 659,
+            "last": 685
+          },
+          "source": "tools/mouse665-windows-publish.py",
+          "exactExcerpt": "def owner_verify(source_tree, directory, package, pin, execution=None):\n    \"\"\"Replay raw installed Windows owner/vault/fullscreen/gesture evidence.\"\"\"\n    expected = binding(pin) if execution is None else execution\n    for name in sorted(WORKSPACE_MEMBERS):\n        required_raw_receipt(directory, name, 64 * 1024**2 if name.endswith('-display.png') else 16 * 1024**2)\n    for name in sorted(SYSTEM_MENU_MEMBERS):\n        required_raw_receipt(directory, name, 32 * 1024**2 if name.endswith('.png') else 16 * 1024**2)\n    original = read(required_raw_receipt(directory, 'owner-summary.json'))\n    require(isinstance(original, dict), 'Original Windows65 owner summary object required')\n    chain = original.get('workspaceRestore', {})\n    require(isinstance(chain, dict), 'Original Windows65 workspace continuation object required')\n    observed = chain.get('observedPids', {})\n    require(chain.get('phases') == list(WORKSPACE_PHASES) and isinstance(observed, dict)\n            and set(observed) == set(WORKSPACE_PHASES) and all(type(pid) is int and pid > 0 for pid in observed.values())\n            and len(set(observed.values())) == 3 and type(chain.get('pid')) is int and chain['pid'] == observed['b']\n            and type(chain.get('exitCode')) is int and chain['exitCode'] == 0\n            and chain.get('flag') == '--mouse-665-owner-read' and type(chain.get('elapsedMs')) is int\n            and 0 < chain['elapsedMs'] <= 370000 and chain.get('log') == 'workspace65-native.log'\n            and chain.get('logSha256') == identity(Path(directory) / 'workspace65-native.log')['sha256'],\n            'Complete observed Windows65 workspace continuation is required')\n    result = source_reader(source_tree, 'mouse665-windows-owner-native.py').verify(\n        Path(directory), Path(package), Path(source_tree), binding(pin), expected)\n    require(result == original and result.get('source') == binding(pin) and result.get('execution') == expected\n            and result.get('version') == VERSION and result.get('passed') is True and result.get('actualInstalled') is True\n            and result.get('fixtureOnly') is True and result.get('physicalUserDeviceVerified') is False,\n            'Complete source/execution-bound installed Windows65 owner evidence required')\n    return identity(Path(directory) / 'owner-summary.json')"
+        },
+        {
+          "authority": "P",
+          "functionOrSectionLines": {
+            "first": 880,
+            "last": 914
+          },
+          "source": "tools/mouse665-windows-publish.py",
+          "exactExcerpt": "def verify_prepared(output, source_tree, pin):\n    require_ready(pin)\n    output = Path(output)\n    tree = verify_checkout(source_tree, pin)\n    require(read(output / 'reviewed-pin.json') == pin, 'Prepared reviewed pin differs')\n    verify_source_archives(output, pin)\n    directory = output / 'candidates/windows'\n    metadata = verify_candidate('windows', directory, pin, tree)\n    package = directory / KINDS['windows']['package']\n    native = {}\n    for purpose in ('windows', 'windows-modern'):\n        proof = output / 'proofs' / purpose / 'mouse65-native'\n        native[purpose] = native_verify(tree, proof, package, pin)\n        native[purpose]['actual56Upgrade'] = upgrade_verify(tree, proof / 'upgrades/windows56', package)\n        native[purpose]['owner'] = owner_verify(tree, proof / 'owner', package, pin)\n        native[purpose]['signedIn56Upgrade'] = account_upgrade_verify(tree, proof / 'upgrades/account56', package, pin)\n    require(native['windows']['installed']['sha256'] == native['windows-modern']['installed']['sha256']\n            and native['windows']['installed']['asar'] == native['windows-modern']['installed']['asar']\n            and native['windows']['installed']['nativeAddon'] == native['windows-modern']['installed']['nativeAddon'],\n            'The two source Windows runners did not install identical runtime bytes')\n    for field, relative in {'nativeProof': 'mouse65-native/summary.json', 'ownerProof': 'mouse65-native/owner/owner-summary.json',\n                            'accountUpgradeProof': 'mouse65-native/upgrades/account56/account-upgrade-acceptance.json',\n                            'upgradeProof': 'mouse65-native/upgrades/windows56/upgrade-acceptance.json'}.items():\n        file = output / 'proofs/windows' / relative\n        require(metadata.get(field) == {'path': relative, **identity(file)}, 'Candidate/source proof binding differs: ' + field)\n    require(metadata.get('ownerContinuityVerified') is True, 'Candidate did not complete its independently verified owner lifecycle')\n    require(metadata.get('actualSignedIn56UpgradeVerified') is True, 'Candidate lacks the independently verified signed-in56 account/vault migration')\n    auxiliary = verify_auxiliary_proofs(output / 'proofs', tree, pin)\n    mac = read(output / 'macos-anchor/verified-macos.json')\n    require(mac.get('anchor') == pin['macosPublished']\n            and json_sha(mac.get('releaseSnapshot')) == pin['macosPublished']['releaseSnapshotSHA256'],\n            'Prepared final Mac65 publication anchor differs')\n    validate_mac_receipts(pin['macosPublished'], output / 'macos-anchor', mac['releaseSnapshot'], mac['feed'])\n    verify_source_archives(output, pin)\n    return {'native': native, 'auxiliary': auxiliary, 'macosPublished': pin['macosPublished']}"
+        }
+      ]
+    },
+    {
+      "id": "fresh_repeats_same_current_source_authority",
+      "verdict": "CONFIRMED",
+      "fact": "Publisher fresh execution uses the pinned source native driver. Before publication, fresh native, upgrade, owner and signed-account verifiers run; the independent post-publication wrapper repeats the fresh verifiers and checks the original receipt binding.",
+      "evidence": [
+        {
+          "authority": "WF",
+          "functionOrSectionLines": {
+            "first": 99,
+            "last": 107
+          },
+          "source": ".github/workflows/publish-mouse665-windows.yml",
+          "exactExcerpt": "      - uses: actions/checkout@v4\n        with: {persist-credentials: false}\n      - uses: actions/checkout@v4\n        with:\n          repository: jeep-jim/OSMINOG\n          ref: ${{ needs.preflight.outputs.source }}\n          path: source\n          fetch-depth: 0\n          persist-credentials: false"
+        },
+        {
+          "authority": "WF",
+          "functionOrSectionLines": {
+            "first": 126,
+            "last": 147
+          },
+          "source": ".github/workflows/publish-mouse665-windows.yml",
+          "exactExcerpt": "      - name: Re-read all prepared source bytes and proofs before installing the same EXE\n        run: |\n          python -B tools/mouse665-windows-publish.py verify-prepared --output \"$env:RUNNER_TEMP/mouse65-windows-prepared\" --source-tree \"$env:GITHUB_WORKSPACE/source\"\n          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }\n      - name: Install the same EXE and repeat native owner, both56 update paths and signed56 account/vault migration\n        run: |\n          python -B source/tools/mouse665-windows-native.py `\n            --package \"$env:RUNNER_TEMP/mouse65-windows-prepared/candidates/windows/Mouse-Browser-6.0.65-Windows-x64.exe\" `\n            --output \"$env:RUNNER_TEMP/mouse65-windows-publisher/mouse65-native\" `\n            --source-tree \"$env:GITHUB_WORKSPACE/source\" `\n            --source '${{ needs.preflight.outputs.source }}' `\n            --run '${{ needs.preflight.outputs.source_run }}' `\n            --attempt '${{ needs.preflight.outputs.source_attempt }}'\n          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }\n      - uses: actions/upload-artifact@v4\n        id: evidence\n        if: always()\n        with:\n          name: mouse65-windows-publisher-windows-${{ github.run_attempt }}\n          path: ${{ runner.temp }}/mouse65-windows-publisher/\n          if-no-files-found: error\n          retention-days: 14"
+        },
+        {
+          "authority": "P",
+          "functionOrSectionLines": {
+            "first": 975,
+            "last": 987
+          },
+          "source": "tools/mouse665-windows-publish.py",
+          "exactExcerpt": "        original = verify_prepared(prepared, source_tree, pin)\n        receipt['sourceProvenance'] = source_provenance(pin)\n        fresh = output / 'fresh-windows'\n        provenance = read_publisher_artifact(windows_artifact, 'windows', fresh, publisher)\n        package = prepared / 'candidates/windows' / KINDS['windows']['package']\n        execution = {'sha': publisher, 'runId': os.environ['GITHUB_RUN_ID'], 'attempt': os.environ['GITHUB_RUN_ATTEMPT']}\n        native = native_verify(source_tree, fresh / 'mouse65-native', package, pin, execution)\n        compare_installed(original['native']['windows'], native)\n        upgrade = upgrade_verify(source_tree, fresh / 'mouse65-native/upgrades/windows56', package)\n        owner = owner_verify(source_tree, fresh / 'mouse65-native/owner', package, pin, execution)\n        account_upgrade = account_upgrade_verify(source_tree, fresh / 'mouse65-native/upgrades/account56', package, pin, execution)\n        receipt['fresh'] = {'windows': {'provenance': provenance, 'native': native, 'actual56Upgrade': upgrade, 'owner': owner,\n                                      'signedIn56Upgrade': account_upgrade}}"
+        },
+        {
+          "authority": "W",
+          "functionOrSectionLines": {
+            "first": 150,
+            "last": 181
+          },
+          "source": "verify-mouse665-windows-publisher-proofs.py",
+          "exactExcerpt": "    tree = p.verify_checkout(args.source_tree, pin)\n    candidates = args.source_prepared / 'candidates/windows'\n    no_links(candidates)\n    p.verify_member_tree(candidates, pin['files']['windows'])\n    package = candidates / p.KINDS['windows']['package']\n    expected_package = {'name': package.name, **pin['files']['windows'][package.name]}\n    for purpose in ('windows', 'windows-modern'):\n        original_native = source_review['verified']['native'][purpose]\n        accepted_native_owner(p, purpose, original_native, pin, expected_package)\n    execution = {'sha': args.publisher_sha, 'runId': str(args.run), 'attempt': str(args.attempt)}\n    fresh = evidence / 'fresh-windows/mouse65-native'\n    native = p.native_verify(tree, fresh, package, pin, execution)\n    p.compare_installed(source_review['verified']['native']['windows'], native)\n    upgrade = p.upgrade_verify(tree, fresh / 'upgrades/windows56', package)\n    owner = p.owner_verify(tree, fresh / 'owner', package, pin, execution)\n    account_upgrade = p.account_upgrade_verify(tree, fresh / 'upgrades/account56', package, pin, execution)\n    receipt = p.read(evidence / 'publication/receipt.json')\n    need(receipt['pin'] == pin and receipt['publisher'] == args.publisher_sha and receipt['publisherRun'] == args.run\n         and receipt['publisherAttempt'] == args.attempt and receipt['pass'] is True and receipt['scope'] == 'windows'\n         and receipt['version'] == p.VERSION and receipt['source'] == pin['source'] and receipt['sourceRun'] == pin['run']\n         and receipt['sourceAttempt'] == pin['attempt'], 'Publication receipt binding differs')\n    for purpose, provenance in [('prepared', receipt['preparedProvenance']),\n                                ('fresh-windows', receipt['fresh']['windows']['provenance'])]:\n        job = by_job[ARTIFACTS[purpose][1]]\n        need(set(provenance) == {'job', 'artifact'}\n             and all(provenance['job'].get(key) == job[key] for key in\n                     ('id', 'name', 'run_id', 'run_attempt', 'head_sha', 'status', 'conclusion', 'labels', 'started_at', 'completed_at'))\n             and all(provenance['artifact'].get(key) == artifact_records[purpose][key] for key in\n                     ('id', 'name', 'size_in_bytes', 'digest', 'expired', 'workflow_run', 'created_at', 'updated_at')),\n             'Receipt consumed another exact publisher job/archive: ' + purpose)\n        p.verify_artifact_record(provenance['artifact'], metadata_pins[purpose], run, job)\n    fresh_native_owner(receipt, native, upgrade, owner, account_upgrade)"
+        }
+      ]
+    },
+    {
+      "id": "source_and_post_exports_are_dynamic_owner_json",
+      "verdict": "CONFIRMED",
+      "fact": "R exports every original pinned ordinary .json under the owner root for both source native archives. Q computes the same dynamic set from full source/fresh archive member maps. Original raw bytes are base64-encoded only after exact length/SHA/member binding; they are not reconstructed from parsed reports.",
+      "evidence": [
+        {
+          "authority": "R",
+          "functionOrSectionLines": {
+            "first": 299,
+            "last": 320
+          },
+          "source": "tools/mouse665-windows-source-review.py",
+          "exactExcerpt": "        require({prefix + name for name in upgrade_json} <= upgrades,\n                'Both exact published56 process chains are required for raw export')\n        names = {'mouse65-native/' + name for name in native_json} | upgrades\n        names |= {'mouse65-native/' + name for name in p.NATIVE_MENU_JSON}\n        owners = {name for name in members if name.startswith(owner_prefix) and name.endswith('.json')}\n        require({owner_prefix + name for name in ('owner-summary.json', 'owner-write.json', 'owner-read.json', 'owner-guest-read.json',\n                'account665-write.json', 'account665-read.json', 'account665-guest-read.json', 'password65-write.json', 'password65-read.json',\n                'mouse665-fullscreen.json', 'mouse665-gestures.json')} <= owners, 'All original installed owner scenarios must be exported')\n        require({owner_prefix + name for name in p.WORKSPACE_JSON} <= owners,\n                'All original workspace continuation JSON must be exported')\n        require({owner_prefix + name for name in p.SYSTEM_MENU_JSON} <= owners,\n                'All original system menu capture JSON must be exported')\n        names |= owners\n        account_prefix = 'mouse65-native/upgrades/account56/'\n        accounts = {name for name in members if name.startswith(account_prefix) and name.endswith('.json')}\n        require({account_prefix + name for name in p.ACCOUNT_UPGRADE_JSON} <= accounts,\n                'Actual signed56 account/vault and all four kernel process chains must be exported')\n        names |= accounts\n        require(names <= set(members), 'Already accepted native JSON export member missing')\n        for name in names:\n            expected['proofs/' + purpose + '/' + name] = members[name]\n    for purpose, name in ("
+        },
+        {
+          "authority": "R",
+          "functionOrSectionLines": {
+            "first": 331,
+            "last": 345
+          },
+          "source": "tools/mouse665-windows-source-review.py",
+          "exactExcerpt": "        path = prepared / relative\n        for parent in (path.parent, *path.parent.parents):\n            if parent == prepared.parent:\n                break\n            require(stat.S_ISDIR(parent.lstat().st_mode) and not parent.is_symlink(),\n                    'Raw readback export directory must remain ordinary')\n        info = path.lstat()\n        require(stat.S_ISREG(info.st_mode) and info.st_nlink == 1\n                and 0 < info.st_size <= MAX_RESULT_BYTES, 'Bounded ordinary raw JSON export required: ' + relative)\n        raw = path.read_bytes()\n        actual = digest(raw)\n        require(actual['size'] == info.st_size and (identity is None or actual == identity)\n                and p.identity(path) == actual, 'Accepted raw JSON changed before export: ' + relative)\n        files[relative] = {**actual, 'encoding': 'base64', 'data': base64.b64encode(raw).decode('ascii')}\n    return {'schema': 1, 'kind': 'source-readback-files', 'source': p.binding(pin), 'files': files}"
+        },
+        {
+          "authority": "Q",
+          "functionOrSectionLines": {
+            "first": 236,
+            "last": 262
+          },
+          "source": "tools/mouse665-windows-publication-review.py",
+          "exactExcerpt": "def native_exports(members):\n    owner_prefix = 'mouse65-native/owner/'\n    need({owner_prefix + name for name in WORKSPACE_MEMBERS} <= set(members),\n         'All original workspace continuation files required')\n    need({'mouse65-native/' + name for name in NATIVE_MENU_MEMBERS} <= set(members),\n         'All original native menu capture files required')\n    need({owner_prefix + name for name in SYSTEM_MENU_MEMBERS} <= set(members),\n         'All original system menu capture files required')\n    prefix = 'mouse65-native/upgrades/windows56/'\n    upgrades = {name for name in members if name.startswith(prefix) and name.endswith('.json')}\n    need({prefix + name for name in UPGRADE_JSON} <= upgrades, 'Both original published56 process chains required')\n    names = {'mouse65-native/' + name for name in NATIVE_JSON} | upgrades\n    names |= {'mouse65-native/' + name for name in NATIVE_MENU_JSON}\n    owners = {name for name in members if name.startswith(owner_prefix) and name.endswith('.json')}\n    need({owner_prefix + name for name in ('owner-summary.json', 'owner-write.json', 'owner-read.json', 'owner-guest-read.json',\n          'account665-write.json', 'account665-read.json', 'account665-guest-read.json', 'password65-write.json', 'password65-read.json',\n          'mouse665-fullscreen.json', 'mouse665-gestures.json')} <= owners, 'All installed65 owner raw scenarios required')\n    need({owner_prefix + name for name in WORKSPACE_JSON} <= owners, 'All original workspace continuation JSON required')\n    need({owner_prefix + name for name in SYSTEM_MENU_JSON} <= owners, 'All original system menu capture JSON required')\n    names |= owners\n    account_prefix = 'mouse65-native/upgrades/account56/'\n    accounts = {name for name in members if name.startswith(account_prefix) and name.endswith('.json')}\n    need({account_prefix + name for name in ACCOUNT_UPGRADE_JSON} <= accounts,\n         'Actual signed56 account/vault and all four kernel process chains required')\n    names |= accounts\n    need(names <= set(members), 'Mandatory native raw readback member missing')\n    return names"
+        },
+        {
+          "authority": "Q",
+          "functionOrSectionLines": {
+            "first": 274,
+            "last": 302
+          },
+          "source": "tools/mouse665-windows-publication-review.py",
+          "exactExcerpt": "        for name in native_exports(members):\n            expected['proofs/' + purpose + '/' + name] = members[name]\n    for purpose, name in (('ui-contracts', 'windows-renderer.json'),\n                          ('ui-contracts', 'capture-preservation65/summary.json'),\n                          ('ui-contracts', 'start-page/start-ui.json'),\n                          ('public-readiness', 'mouse65-public-readiness.json')):\n        need(name in pin['artifacts'][purpose]['members'], 'Mandatory source auxiliary raw readback member missing')\n        expected['proofs/' + purpose + '/' + name] = pin['artifacts'][purpose]['members'][name]\n    need(isinstance(bundle['files'], dict) and set(bundle['files']) == set(expected),\n         'Closed complete source raw readback file list required')\n    decoded = {}\n    for name, item in bundle['files'].items():\n        p.safe_name(name)\n        need(isinstance(item, dict) and set(item) == {'size', 'sha256', 'encoding', 'data'}\n             and item['encoding'] == 'base64', 'Exact byte-preserving source export required')\n        raw = base64.b64decode(item['data'], validate=True)\n        identity = digest(raw)\n        need(identity == {key: item[key] for key in ('size', 'sha256')}\n             and (expected[name] is None or identity == expected[name]), 'Source raw export hash differs: ' + name)\n        if name in ('prepared.json', 'macos-anchor/verified-macos.json'):\n            decoded[name] = json.loads(raw)\n        if name == 'public-services.json' or name == 'proofs/public-readiness/mouse65-public-readiness.json':\n            p.persistent_public_policy(json.loads(raw))\n    prepared = decoded['prepared.json']\n    need(prepared.get('pass') is True and prepared.get('scope') == 'windows'\n         and prepared.get('source') == p.binding(pin) and prepared.get('verified') == accepted['verified'],\n         'Original frozen prepared result differs from accepted source')\n    need(decoded['macos-anchor/verified-macos.json'].get('anchor') == pin['macosPublished'],\n         'Original current Mac65 public readback belongs to another anchor')"
+        },
+        {
+          "authority": "Q",
+          "functionOrSectionLines": {
+            "first": 513,
+            "last": 525
+          },
+          "source": "tools/mouse665-windows-publication-review.py",
+          "exactExcerpt": "    raw_files = {}\n    for purpose, item in native['archives'].items():\n        names = native_exports(item['members']) if purpose == 'fresh-windows' else set(item['members'])\n        for name in sorted(names):\n            record = raw_record(evidence / purpose / name)\n            need({key: record[key] for key in ('size', 'sha256')} == item['members'][name],\n                 'Exported publisher member differs from its whole ZIP pin')\n            raw_files[purpose + '/' + name] = record\n    for name, path in (\n        ('review/independent-native-acceptance.json', evidence / 'independent-native-acceptance.json'),\n        ('review/independent-github-readback.json', work / 'independent-github-readback.json'),\n        ('review/publisher-api.json', api_path),\n    ):"
+        }
+      ],
+      "contractAdditionalOwnerJson": "Every already-pinned ordinary .json member strictly under mouse65-native/owner/, including original package inspection, fixture, native process entry/observation/exit and startup receipts.",
+      "contractAdditionalFreshOwnerJson": "All original pinned .json members strictly under fresh-windows/mouse65-native/owner/; identities bind the original owner summary inventory and reader verdict."
+    },
+    {
+      "id": "all_png_bytes_verified_original_archives",
+      "verdict": "CONFIRMED_WITH_TRANSPORT_DISTINCTION",
+      "fact": "Terminal JSON bundles do not export PNG image bytes. Hosted source/fresh paths fully read the original archives and verify the extracted tree against every member pin; the current source owner reader supplies actual PNG/native semantic validation. All PNG identities remain in original complete ZIP maps and owner inventory. The staged final JSON retains these identities rather than duplicating all PNG bytes.",
+      "evidence": [
+        {
+          "authority": "P",
+          "functionOrSectionLines": {
+            "first": 205,
+            "last": 239
+          },
+          "source": "tools/mouse665-windows-publish.py",
+          "exactExcerpt": "def validate_member_map(members):\n    require(isinstance(members, dict) and 0 < len(members) <= 10000,\n            'Complete bounded artifact member map required')\n    require(len({name.casefold() for name in members if isinstance(name, str)}) == len(members),\n            'Duplicate or invalid pinned archive member')\n    total = 0\n    for name, item in members.items():\n        safe_name(name)\n        require(isinstance(item, dict) and set(item) == {'size', 'sha256'}\n                and type(item['size']) is int and 0 <= item['size'] <= 1024**3\n                and exact_sha(item['sha256']), 'Exact bounded member identity required: ' + name)\n        total += item['size']\n    require(total <= 3 * 1024**3, 'Pinned expanded archive is oversized')\n\n\ndef verify_member_tree(directory, members):\n    validate_member_map(members)\n    directory = Path(directory)\n    require(directory.is_dir() and not directory.is_symlink(), 'Ordinary extracted artifact directory required')\n    observed = {}\n    for path in directory.rglob('*'):\n        require(not path.is_symlink(), 'Extracted artifact contains a symbolic link')\n        if path.is_dir():\n            continue\n        name = path.relative_to(directory).as_posix()\n        safe_name(name)\n        observed[name] = identity(path)\n    require(observed == members, 'Extracted artifact members or exact bytes differ')\n\n\ndef verify_source_archives(output, pin):\n    output = Path(output)\n    for key, item in pin['artifacts'].items():\n        directory = output / 'candidates' / key.removesuffix('-candidate') if key.endswith('-candidate') else output / 'proofs' / key\n        verify_member_tree(directory, item['members'])"
+        },
+        {
+          "authority": "R",
+          "functionOrSectionLines": {
+            "first": 214,
+            "last": 245
+          },
+          "source": "tools/mouse665-windows-source-review.py",
+          "exactExcerpt": "def inventory(p, archive):\n    \"\"\"Read every member fully: zipfile checks CRC at EOF, then SHA binds bytes.\"\"\"\n    result = {}\n    with zipfile.ZipFile(archive) as bundle:\n        members = bundle.infolist()\n        require(0 < len(members) <= 10000, 'Bounded complete ZIP inventory required')\n        names = [member.filename for member in members]\n        require(len(set(names)) == len(names) and len({name.casefold() for name in names}) == len(names),\n                'Duplicate or case-colliding ZIP member')\n        total = 0\n        for member in members:\n            require(member.orig_filename == member.filename, 'Noncanonical ZIP member name')\n            p.safe_name(member.filename.rstrip('/') if member.is_dir() else member.filename)\n            require(not member.flag_bits & 1 and not stat.S_ISLNK(member.external_attr >> 16)\n                    and stat.S_IFMT(member.external_attr >> 16) in (0, stat.S_IFREG, stat.S_IFDIR),\n                    'Encrypted, linked or special ZIP member')\n            require(0 <= member.file_size <= 1024**3, 'Oversized ZIP member')\n            total += member.file_size\n            require(total <= 3 * 1024**3, 'Expanded ZIP exceeds the frozen reader limit')\n            value, size = hashlib.sha256(), 0\n            with bundle.open(member) as stream:\n                for block in iter(lambda: stream.read(1024 * 1024), b''):\n                    size += len(block)\n                    require(size <= member.file_size, 'ZIP stream exceeds declared size')\n                    value.update(block)\n            require(size == member.file_size, 'ZIP stream size differs')\n            if member.is_dir():\n                require(size == 0, 'Directory member has unexpected bytes')\n            else:\n                result[member.filename] = {'size': size, 'sha256': value.hexdigest()}\n    p.validate_member_map(result)\n    return result"
+        },
+        {
+          "authority": "R",
+          "functionOrSectionLines": {
+            "first": 411,
+            "last": 424
+          },
+          "source": "tools/mouse665-windows-source-review.py",
+          "exactExcerpt": "                'Cached whole ZIP changed')\n        # Move exactly the checked file; no second transfer, copy, symlink or hardlink.\n        original.rename(destination)\n        del cache[key]\n    p.download_artifact = cached_download\n    print('MOUSE65_REVIEW_STAGE frozen-publisher-prepare', flush=True)\n    prepared = work / 'prepared'\n    p.prepare(prepared, source_tree, pin)\n    require(not cache, 'Not every independently inventoried archive was consumed')\n    result = p.read(prepared / 'prepared.json')\n    require(result.get('pass') is True and result.get('scope') == 'windows'\n            and result.get('source') == p.binding(pin), 'Complete frozen source preparation did not pass')\n    p.verify_source_archives(prepared, pin)\n    for name in ('proofs', 'candidates'):"
+        },
+        {
+          "authority": "W",
+          "functionOrSectionLines": {
+            "first": 125,
+            "last": 149
+          },
+          "source": "verify-mouse665-windows-publisher-proofs.py",
+          "exactExcerpt": "    pins, artifact_records, metadata_pins = {}, {}, {}\n    for purpose, (stem, job_name) in ARTIFACTS.items():\n        item = by_name['mouse65-windows-' + stem + '-' + str(args.attempt)]\n        pin_row = {'id': item['id'], 'name': item['name'], 'job': job_name,\n                   'size': item['size_in_bytes'], 'sha256': item['digest'].removeprefix('sha256:')}\n        p.validate_file_pin({key: pin_row[key] for key in ('size', 'sha256')})\n        p.verify_artifact_record(item, pin_row, run, by_job[job_name])\n        artifact_records[purpose], metadata_pins[purpose] = item, dict(pin_row)\n        if purpose == 'prepared':\n            continue  # Hosted prepare/publish already consumed it; do not duplicate its candidate bytes.\n        archive, directory = evidence / (purpose + '.zip'), evidence / purpose\n        ordinary(archive)\n        need(p.identity(archive) == {key: pin_row[key] for key in ('size', 'sha256')}, 'Whole publisher ZIP differs: ' + purpose)\n        pin_row['members'] = h.inventory(p, archive)\n        if not directory.exists():\n            p.extract(archive, directory, pin_row['members'])\n        no_links(directory)\n        p.verify_member_tree(directory, pin_row['members'])\n        for path, value in [(evidence / (purpose + '.pin.json'), pin_row), (evidence / (purpose + '.api.json'), item)]:\n            if path.exists():\n                ordinary(path)\n                need(p.read(path) == value, 'Existing immutable archive metadata differs: ' + str(path))\n            else:\n                p.write(path, value)\n        pins[purpose] = pin_row"
+        },
+        {
+          "authority": "W",
+          "functionOrSectionLines": {
+            "first": 182,
+            "last": 198
+          },
+          "source": "verify-mouse665-windows-publisher-proofs.py",
+          "exactExcerpt": "    for purpose, item in pins.items():\n        no_links(evidence / purpose)\n        p.verify_member_tree(evidence / purpose, item['members'])\n        need(p.identity(evidence / (purpose + '.zip')) == {key: item[key] for key in ('size', 'sha256')},\n             'Publisher ZIP changed during review')\n    no_links(evidence)\n    no_links(args.source_prepared)\n    p.verify_member_tree(candidates, pin['files']['windows'])\n    p.verify_checkout(tree, pin)\n    need(publisher_file.read_bytes() == publisher_bytes and helper_file.read_bytes() == helper_bytes\n         and all(path.read_bytes() == raw for path, raw in original.items()), 'Reviewed executable or input bytes changed')\n    p.write(report, {'pass': True, 'source': p.binding(pin), 'execution': execution,\n                    'native': native, 'actual56Upgrade': upgrade, 'owner': owner, 'ownerContinuityVerified': True,\n                    'signedIn56Upgrade': account_upgrade, 'actualSignedIn56UpgradeVerified': True, 'sameSourceAndFreshInstalledBytes': True,\n                    'wholePublisherSuccessObserved': True, 'originalEvidenceUnmodified': True,\n                    'archives': pins, 'api': p.identity(args.api), 'reviewer': p.identity(Path(__file__)),\n                    'physicalUserDeviceVerified': False, 'independentPublicPackageStreamsCompleted': False})"
+        },
+        {
+          "authority": "Q",
+          "functionOrSectionLines": {
+            "first": 491,
+            "last": 512
+          },
+          "source": "tools/mouse665-windows-publication-review.py",
+          "exactExcerpt": "    need(registry_after == registry_before and predecessors_after == predecessors_before\n         and p.release_snapshot(definition['tag'], value['publisher']) == snapshot,\n         'A public channel, predecessor or current release changed during full streams')\n    for purpose, item in native['archives'].items():\n        w.no_links(evidence / purpose)\n        p.verify_member_tree(evidence / purpose, item['members'])\n        need(p.identity(evidence / (purpose + '.zip')) == {key: item[key] for key in ('size', 'sha256')},\n             'Original publisher archive changed during public readback')\n    w.no_links(prepared)\n    p.verify_member_tree(prepared / 'candidates/windows', candidate['members'])\n    need(p.identity(candidate_zip) == {key: candidate[key] for key in ('size', 'sha256')}\n         and p.identity(work / 'source-review.zip') == {key: review_artifact[key] for key in ('size', 'sha256')},\n         'Exact source input archive changed during public readback')\n    w.no_links(work)\n    need(native_path.read_bytes() == native_bytes and p.identity(api_path) == native['api'],\n         'Original independent native result or bound API bytes changed')\n    w.no_links(source_review)\n    p.verify_member_tree(source_review, review_artifact['members'])\n    for path, commit in zip(roots, (execution['sha'], READER_COMMIT, REVIEWER_COMMIT,\n                                    value['publisher'], value['source'])):\n        h.clean_tracked(path, commit)\n    p.verify_checkout(source_tree, pin)"
+        }
+      ]
+    },
+    {
+      "id": "final_assembler_preserves_complete_owner_payload",
+      "verdict": "CONFIRMED",
+      "fact": "T derives expected raw JSON dynamically from actual source/fresh maps. It demands exact equality between all owner archive members except owner-summary itself and the whole owner inventory. It binds every item to the original archive identity, retains every original JSON report and the complete owner summary, and binds that summary to the native summary. Embedded themeTemperatures fields and six additional inventory PNGs are not filtered away.",
+      "evidence": [
+        {
+          "authority": "T",
+          "functionOrSectionLines": {
+            "first": 138,
+            "last": 167
+          },
+          "source": "tools/mouse665-windows-final-audit.cjs",
+          "exactExcerpt": "  function rawBundle(bundle,expected,kind,source,label,ledger) {\n    const fields=kind==='source-readback-files'?['schema','kind','source','files']:\n      ['schema','kind','source','publisher','publisherRun','publisherAttempt','files'];\n    keys(bundle,fields,label);need(bundle.schema===1&&bundle.kind===kind,label+' schema/kind differs');same(bundle.source,source,label+' source');\n    keys(bundle.files,Object.keys(expected),label+' complete raw file set');\n    const parsed={};\n    for(const [name,pin] of Object.entries(expected)){\n      safePath(name);const row=bundle.files[name];keys(row,['size','sha256','encoding','data'],label+'/'+name);\n      need(row.encoding==='base64',label+'/'+name+' encoding');\n      const raw=d.base64Decode(row.data,row.size),actual={size:raw.length,sha256:d.sha256(raw)};\n      same(actual,identity(row),label+'/'+name+' original raw bytes');\n      if(pin!==null)same(actual,identity(pin),label+'/'+name+' original ZIP member');\n      const text=d.utf8Decode(raw);\n      parsed[name]={identity:actual,text};\n      if(name.endsWith('.json'))parsed[name].value=d.parseStrictJson(text).value;\n      ledger[label+'/'+name]=actual;\n    }\n    return parsed;\n  }\n  function nativePaths(members) {\n    const prefix='mouse65-native/',up=prefix+c.sourceExport.upgradeRoot+'/',owner=prefix+c.sourceExport.ownerRoot+'/',signed=prefix+c.sourceExport.accountUpgradeRoot+'/';\n    const names=new Set(c.sourceExport.requiredNativeRelativeJson.map(n=>prefix+n));\n    for(const n of c.sourceExport.requiredUpgradeRelativeJson)need(own(members,up+n),'required upgrade JSON absent: '+n);\n    for(const n of c.sourceExport.requiredAccountUpgradeRelativeJson)need(own(members,signed+n),'required signed56 JSON absent: '+n);\n    for(const n of c.sourceExport.requiredWorkspaceRelativeMembers)need(own(members,owner+n),'required workspace original absent: '+n);\n    for(const n of c.sourceExport.requiredNativeMenuRelativeMembers)need(own(members,prefix+n),'required native-menu original absent: '+n);\n    for(const n of c.sourceExport.requiredSystemMenuRelativeMembers)need(own(members,owner+n),'required SystemMenu original absent: '+n);\n    for(const n of Object.keys(members))if((n.startsWith(up)||n.startsWith(owner)||n.startsWith(signed))&&n.endsWith('.json'))names.add(n);\n    for(const n of names)need(own(members,n),'required native JSON absent: '+n);\n    return [...names].sort();"
+        },
+        {
+          "authority": "T",
+          "functionOrSectionLines": {
+            "first": 296,
+            "last": 332
+          },
+          "source": "tools/mouse665-windows-final-audit.cjs",
+          "exactExcerpt": "  function bindOwner(raw,root,members,summary,ownerIdentity,source,run,packageValue,label) {\n    const prefix=root+'/owner/',memberPrefix='mouse65-native/owner/',record=raw[prefix+'owner-summary.json'];\n    need(record!==undefined,label+' original owner summary absent');\n    same(record.identity,identity(ownerIdentity),label+' original owner summary identity');\n    const value=record.value;\n    need(value.schema===1&&value.version===VERSION&&value.platform==='win32'&&value.arch==='x64'&&value.passed===true&&\n      value.fixtureOnly===true&&value.actualInstalled===true&&value.physicalUserDeviceVerified===false&&\n      summary.ownerContinuityVerified===true,label+' exact installed owner lifecycle verdict');\n    same(value,summary.owner,label+' original nested owner verdict');\n    same(value.source,source,label+' owner source');same(value.execution,run,label+' owner execution');\n    same(value.package,packageValue,label+' owner package');\n    same(value.installed,{executableSha256:summary.installed.sha256,asarSha256:summary.installed.asar.sha256,\n      nativeAddonSha256:summary.installed.nativeAddon.sha256},label+' owner installed bytes');\n    need(Array.isArray(value.artifacts)&&value.artifacts.length>0,label+' complete owner file inventory required');\n    const pinned=Object.keys(members).filter(n=>n.startsWith(memberPrefix)&&n!==memberPrefix+'owner-summary.json');\n    const names=value.artifacts.map(item=>{need(obj(item)&&typeof item.name==='string'&&!item.name.includes('/'),label+' owner inventory basename');return memberPrefix+safePath(item.name);});\n    same(names.slice().sort(),pinned.slice().sort(),label+' complete owner inventory membership');\n    for(const name of c.sourceExport.requiredWorkspaceRelativeMembers)need(own(members,memberPrefix+name),label+' original workspace continuation absent: '+name);\n    for(const name of c.sourceExport.requiredSystemMenuRelativeMembers)need(own(members,memberPrefix+name),label+' original SystemMenu evidence absent: '+name);\n    const chain=value.workspaceRestore,phases=['b','return-a','restored-a'];\n    need(obj(chain)&&equal(chain.phases,phases)&&obj(chain.observedPids)&&\n      equal(Object.keys(chain.observedPids).sort(),phases.slice().sort())&&\n      phases.every(phase=>positive(chain.observedPids[phase]))&&new Set(Object.values(chain.observedPids)).size===3&&\n      positive(chain.pid)&&chain.pid===chain.observedPids.b&&Number.isSafeInteger(chain.exitCode)&&chain.exitCode===0&&\n      chain.flag==='--mouse-665-owner-read'&&positive(chain.elapsedMs)&&chain.elapsedMs<=370000&&\n      chain.log==='workspace65-native.log'&&chain.logSha256===members[memberPrefix+chain.log].sha256,\n      label+' complete typed workspace process continuation required');\n    const files={};\n    for(const item of value.artifacts){\n      const name=item.name,pin=members[memberPrefix+name];same(identity(item),pin,label+' owner inventoried original '+name);\n      if(name.endsWith('.json')){\n        const original=raw[prefix+name];need(original!==undefined,label+' owner original JSON missing: '+name);\n        same(original.identity,pin,label+' exported owner original '+name);files[name]={identity:original.identity,report:original.value};\n      }\n    }\n    return {identity:record.identity,report:value,files,verificationAuthority:\n      'Frozen source-owned Windows65 owner reader; original native process/input/pixel reports retain their measured scope. This assembler binds original bytes, source/execution and installed payload.'};"
+        },
+        {
+          "authority": "T",
+          "functionOrSectionLines": {
+            "first": 527,
+            "last": 535
+          },
+          "source": "tools/mouse665-windows-final-audit.cjs",
+          "exactExcerpt": "    for(const purpose of ['windows','windows-modern'])for(const name of nativePaths(pin.artifacts[purpose].members))\n      sourceExpected['proofs/'+purpose+'/'+name]=pin.artifacts[purpose].members[name];\n    Object.assign(sourceExpected,sourceAuxiliaryPaths(pin.artifacts));\n    const sourceRaw=rawBundle(sv['source-readback-files.json'],sourceExpected,'source-readback-files',source,'source-raw',ledger);\n    persistentPolicy(sourceRaw['public-services.json'].value,'source services');\n    persistentPolicy(sourceRaw['proofs/public-readiness/mouse65-public-readiness.json'].value,'source readiness');\n    const prepared=sourceRaw['prepared.json'].value;\n    need(prepared.pass===true&&prepared.scope==='windows','original prepared verdict');\n    same(prepared.source,source,'prepared source');same(prepared.verified,accepted.verified,'prepared exact verified native results');"
+        },
+        {
+          "authority": "T",
+          "functionOrSectionLines": {
+            "first": 558,
+            "last": 585
+          },
+          "source": "tools/mouse665-windows-final-audit.cjs",
+          "exactExcerpt": "    same(native.reviewer,{size:A.publisherRawReviewer.size,sha256:A.publisherRawReviewer.sha256},'frozen independent native reviewer');\n    same(native.archives,archiveDocument.verifiedArchives,'original native archive maps');\n    const postBundle=pv['publication-readback-files.json'];\n    need(postBundle.publisher===publisher.sha&&String(postBundle.publisherRun)===publisher.runId&&String(postBundle.publisherAttempt)===publisher.attempt,'post raw bundle publisher');\n    const postExpected={};\n    for(const [purpose,row] of Object.entries(native.archives)){\n      const names=purpose==='fresh-windows'?nativePaths(row.members):Object.keys(row.members);\n      for(const name of names)postExpected[purpose+'/'+name]=row.members[name];\n    }\n    for(const name of ['review/independent-native-acceptance.json','review/independent-github-readback.json','review/publisher-api.json'])postExpected[name]=null;\n    const publicNames=Object.keys(postBundle.files).filter(n=>n.startsWith('independent-public-readback/'));\n    need(publicNames.includes('independent-public-readback/public-downloads.json'),'independent public raw result missing');\n    for(const name of publicNames)postExpected[name]=null;\n    const postRaw=rawBundle(postBundle,postExpected,'publication-readback-files',source,'publication-raw',ledger);\n    persistentPolicy(postRaw['publication/public-services.json'].value,'publisher services');\n    same(postRaw['review/independent-native-acceptance.json'].value,native,'original native report');\n    same(postRaw['review/publisher-api.json'].value,publisherAPI,'original independent publisher API');\n    same(postRaw['review/publisher-api.json'].identity,native.api,'native input API original bytes');\n    const instances={};\n    for(const purpose of ['windows','windows-modern']){\n      const verdict=accepted.verified.native[purpose];\n      instances[purpose]=bindNative(sourceRaw,'proofs/'+purpose+'/mouse65-native',pin.artifacts[purpose].members,verdict,\n        verdict.actual56Upgrade,source,source,packageValue,purpose);\n    }\n    instances['fresh-windows']=bindNative(postRaw,'fresh-windows/mouse65-native',native.archives['fresh-windows'].members,native.native,\n      native.actual56Upgrade,source,publisher,packageValue,'fresh-windows',native.owner,native.signedIn56Upgrade);\n    installedEqual(accepted.verified.native.windows,accepted.verified.native['windows-modern'],'two source installs');\n    installedEqual(accepted.verified.native.windows,native.native,'source/fresh installed bytes');"
+        },
+        {
+          "authority": "T",
+          "functionOrSectionLines": {
+            "first": 675,
+            "last": 714
+          },
+          "source": "tools/mouse665-windows-final-audit.cjs",
+          "exactExcerpt": "        oldLocalGeneratorRecovered:false,executionRuntime:'V8-compatible JavaScript; no native tests or network requests performed by this assembler'},\n      executions:{\n        source:{identity:source,repository:SR,workflow:c.sourceExecution.workflow,branch:c.sourceExecution.branch,run:sourceAPI.run,\n          workflowBytes:{sha256:pin.workflowSha256},jobs:sourceJobs,archives:sourceArchives,\n          links:{run:'https://github.com/'+SR+'/actions/runs/'+source.runId+'/attempts/'+source.attempt,commit:'https://github.com/'+SR+'/commit/'+source.sha}},\n        sourceReview:sr,publisher:{identity:publisher,repository:RR,workflow:c.publisherExecution.workflow,branch:c.publisherExecution.branch,\n          run:publisherAPI.run,jobs:publisherJobs,archives:publisherArchives,\n          links:{run:'https://github.com/'+RR+'/actions/runs/'+publisher.runId+'/attempts/'+publisher.attempt,commit:'https://github.com/'+RR+'/commit/'+publisher.sha}},\n        publicationReview:pr\n      },\n      transport:{\n        source:{terminalTransportVerification:{verified:true,log:s.log,files:s.manifest,manifest:s.manifestIdentity,execution:sr.execution},\n          originalProofZipVerification:{verified:true,count:5,execution:sr.execution,archives:pin.artifacts},\n          resultArchiveInventoryVerification:{verified:true,execution:pr.execution,archive:reviewPin}},\n        publication:{terminalTransportVerification:{verified:true,log:p.log,files:p.manifest,manifest:p.manifestIdentity,execution:pr.execution},\n          originalProofZipVerification:{verified:true,count:3,execution:pr.execution,archives:native.archives},\n          preparedArchive:{verification:'API metadata only in independent post-review',pin:publisherPins.prepared},\n          resultArchiveInventoryVerification:{verified:false,verification:'API metadata only; no result-ZIP download or CRC claim',artifact:pr.artifact}},\n        noRecursiveResultArchiveGate:true\n      },\n      candidate:{name:PACKAGE,...identity(packageValue),files:pin.files.windows,identicalSourceAndFreshInstalledBytes:true},\n      nativeInstances:instances,ownerContinuityVerified:true,actualSignedIn56UpgradeVerified:true,\n      sourceAuxiliary:{renderer:{identity:sourceRaw['proofs/ui-contracts/windows-renderer.json'].identity,report:sourceRaw['proofs/ui-contracts/windows-renderer.json'].value},\n        capturePreservation65:{identity:sourceRaw['proofs/ui-contracts/capture-preservation65/summary.json'].identity,report:sourceRaw['proofs/ui-contracts/capture-preservation65/summary.json'].value},\n        startPage65:{identity:sourceRaw['proofs/ui-contracts/start-page/start-ui.json'].identity,report:sourceRaw['proofs/ui-contracts/start-page/start-ui.json'].value},\n        publicReadiness:{identity:sourceRaw['proofs/public-readiness/mouse65-public-readiness.json'].identity,report:sourceRaw['proofs/public-readiness/mouse65-public-readiness.json'].value},\n        publicServices:{identity:sourceRaw['public-services.json'].identity,report:sourceRaw['public-services.json'].value}},\n      unchangedVerdicts:{source:accepted,independentNative:native,postReview:status},\n      publication:{receipt:{identity:receiptRecord.identity,report:receipt},websiteArtifactResult:archivedSite,\n        releaseSnapshot:release,feed,registry:preserved,macosAnchor:pin.macosPublished,\n        currentMacReadback:{identity:sourceRaw['macos-anchor/verified-macos.json'].identity,report:sourceRaw['macos-anchor/verified-macos.json'].value}},\n      publicBytes:{github,sameOrigin:publicSite,\n        authority:{github:A.publisher,website:A.site,readerCommit:A.frozenPublisherCommit,\n          explanation:'Original full-stream receipts and unchanged readers enforce EOF, exact bytes, anonymous headers, same-origin redirects, attachment and Range checks. Unrecorded raw HTTP headers are not fabricated.'}},\n      authenticode:Object.fromEntries(Object.entries(instances).map(([key,value])=>[key,value.authenticode])),\n      physicalUserDeviceVerified:false,physicalPhoneVerified:false,physicalTVVerified:false,fullAcceptance:false,\n      limits:{physicalUserDeviceVerified:false,physicalPhoneVerified:false,physicalTVVerified:false,fullAcceptance:false,\n        signatureMeaning:'Measured original Authenticode fields only; no inferred reputation, notarization or device result.',\n        noRebuildOrNativeReplayByAssembler:true,lastResultZipDownloadedByAssembler:false},\n      inputIdentities:ledger,rawNumberPolicy:'Original input bytes and hashes are authoritative; unsafe integral values retain their exact decimal lexeme in serialized output.'"
+        }
+      ]
+    },
+    {
+      "id": "immutability_and_cas_preserved",
+      "verdict": "CONFIRMED",
+      "fact": "The existing complete-member maps, before/after archive checks, exact source SHA, final API comparisons and publisher registry compare-and-swap remain in force. The additional owner proof does not select another publisher or bypass these gates.",
+      "evidence": [
+        {
+          "authority": "R",
+          "functionOrSectionLines": {
+            "first": 432,
+            "last": 445
+          },
+          "source": "tools/mouse665-windows-source-review.py",
+          "exactExcerpt": "    api_after, final_jobs, final_artifacts, final_workflow_sha = collect_source_api(p, spec, source_tree)\n    require(final_jobs == job_pins and final_workflow_sha == workflow_sha\n            and final_artifacts == {key: {field: value for field, value in item.items() if field != 'members'}\n                                    for key, item in artifact_pins.items()},\n            'Source execution/archive identities changed during review')\n    provenance = p.source_provenance(pin)\n    require(p.registry_state() == state_before, 'Canonical channels changed during complete source review')\n    clean_tracked(root, execution['sha'])\n    clean_tracked(readers, READER_COMMIT)\n    clean_tracked(source_tree, spec['source'])\n    require(template_path.read_bytes() == template_bytes and p.read(template_path).get('readiness') == 'NOT_READY',\n            'Repository publisher pin changed during review')\n    require(p.read(internal_pin) == pin and p.configure(internal_pin) == pin,\n            'Candidate pin changed during reader execution')"
+        },
+        {
+          "authority": "Q",
+          "functionOrSectionLines": {
+            "first": 483,
+            "last": 512
+          },
+          "source": "tools/mouse665-windows-publication-review.py",
+          "exactExcerpt": "    print('MOUSE65_PUBLICATION_REVIEW_STAGE final-api-registry-and-byte-immutability', flush=True)\n    publisher_after, final_metadata = publisher_api(p, w, value)\n    review_after = source_review_api(p, value)\n    source_after = checked_source_api(p, h, pin, source_tree)\n    registry_after, predecessors_after = p.registry_state(), p.predecessor_state(pin)\n    need(publisher_after == publisher_before and final_metadata == metadata_pins\n         and review_after == review_before and source_after == source_before,\n         'A completed source/review/publisher execution changed during independent readback')\n    need(registry_after == registry_before and predecessors_after == predecessors_before\n         and p.release_snapshot(definition['tag'], value['publisher']) == snapshot,\n         'A public channel, predecessor or current release changed during full streams')\n    for purpose, item in native['archives'].items():\n        w.no_links(evidence / purpose)\n        p.verify_member_tree(evidence / purpose, item['members'])\n        need(p.identity(evidence / (purpose + '.zip')) == {key: item[key] for key in ('size', 'sha256')},\n             'Original publisher archive changed during public readback')\n    w.no_links(prepared)\n    p.verify_member_tree(prepared / 'candidates/windows', candidate['members'])\n    need(p.identity(candidate_zip) == {key: candidate[key] for key in ('size', 'sha256')}\n         and p.identity(work / 'source-review.zip') == {key: review_artifact[key] for key in ('size', 'sha256')},\n         'Exact source input archive changed during public readback')\n    w.no_links(work)\n    need(native_path.read_bytes() == native_bytes and p.identity(api_path) == native['api'],\n         'Original independent native result or bound API bytes changed')\n    w.no_links(source_review)\n    p.verify_member_tree(source_review, review_artifact['members'])\n    for path, commit in zip(roots, (execution['sha'], READER_COMMIT, REVIEWER_COMMIT,\n                                    value['publisher'], value['source'])):\n        h.clean_tracked(path, commit)\n    p.verify_checkout(source_tree, pin)"
+        },
+        {
+          "authority": "P",
+          "functionOrSectionLines": {
+            "first": 1039,
+            "last": 1079
+          },
+          "source": "tools/mouse665-windows-publish.py",
+          "exactExcerpt": "        require(registry_state() == before and predecessor_state(pin) == predecessors,\n                'Canonical channels or predecessor releases changed before activation')\n        release = api(f'{base}/releases/{release[\"id\"]}', 'PATCH', {'draft': False, 'prerelease': True, 'make_latest': 'false'})\n        verify_release(release, 'windows', publisher, payload, False)\n        tag = api(f'{base}/git/ref/tags/{definition[\"tag\"]}')\n        validate_release_tag(tag, definition['tag'], publisher)\n        item.update(published=True, release=release, tagObject=tag['object'], publicAssets={})\n        record()\n        for asset in release['assets']:\n            item['publicAssets'][asset['name']] = anonymous_asset(asset['browser_download_url'], payload[asset['name']])\n            record()\n        require(registry_state() == before and predecessor_state(pin) == predecessors,\n                'Publication lease or predecessor release changed during full public downloads')\n        validate_release_tag(api(f'{base}/git/ref/tags/{definition[\"tag\"]}'), definition['tag'], publisher)\n        package_identity = pin['files']['windows'][definition['package']]\n        feed = {'schema': 1, 'version': VERSION, 'platform': 'win32', 'arch': 'x64',\n                'url': f'https://github.com/{RELEASE_REPO}/releases/download/{definition[\"tag\"]}/{definition[\"package\"]}',\n                'size': package_identity['size'], 'digest': 'sha256:' + package_identity['sha256'], 'publishedAt': release['published_at'],\n                'prerelease': True, 'source': pin['source'], 'sourceRun': pin['run'], 'sourceAttempt': pin['attempt'],\n                'publisher': publisher, 'freshPublisherInstallVerified': True, 'physicalPhoneVerified': False,\n                'fullAcceptance': False, 'notes': '\\n'.join(pin['changes'])}\n        content = json.dumps(feed, ensure_ascii=False, indent=2) + '\\n'\n        raw = content.encode('utf-8')\n        blob = hashlib.sha1(b'blob ' + str(len(raw)).encode() + b'\\0' + raw).hexdigest()\n        expected_blobs = {definition['feed']: blob}\n        tree = api(f'{base}/git/trees', 'POST', {'base_tree': before['tree'],\n                   'tree': [{'path': definition['feed'], 'mode': '100644', 'type': 'blob', 'content': content}]})\n        commit = api(f'{base}/git/commits', 'POST', {'message': 'Publish verified Mouse65 Windows update feed after Mac65',\n                                                  'tree': tree['sha'], 'parents': [before['commit']]})\n        require(api(f'{base}/git/ref/heads/main')['object']['sha'] == before['commit'], 'Main lease changed before compare-and-swap')\n        receipt['feedIntent'] = {'parent': before['commit'], 'commit': commit['sha'], 'blobs': expected_blobs, 'feeds': {'windows': feed}}\n        record()\n        api(f'{base}/git/refs/heads/main', 'PATCH', {'sha': commit['sha'], 'force': False})\n        after = registry_state()\n        require(after['commit'] == commit['sha'], 'Activated main commit readback differs')\n        check_registry_change(before, after, expected_blobs, 'windows')\n        require(predecessor_state(pin) == predecessors, 'A historical or Mac65 release was changed')\n        receipt.update({'registryAfter': after, 'channelsActivated': True, 'protectedFeedsAndPredecessorsPreserved': True,\n                        'freshPublisherInstallVerified': True, 'actual56UpgradeVerified': True, 'actualSignedIn56UpgradeVerified': True,\n                        'ownerContinuityVerified': True, 'windowsOnlyPublication': True,\n                        'macos65PublicationVerified': True, 'mouseTvPreserved': True, 'physicalTVVerified': False, 'pass': True})"
+        }
+      ]
+    }
+  ],
+  "prospectiveSourcePeerBoundary": [
+    "Inspect the actual frozen Windows source successor: owner-native.verify must unconditionally reach its strict theme proof verifier for accepted owner WRITE and READ reports. No optional present-field shortcut.",
+    "That source verifier must refuse missing or malformed embedded proof and each of the six required actual image captures, with the intended guest, type, ownership, clock, cold-start and account-seal semantics. These semantics are not supplied by a publisher filename list.",
+    "All new original owner files must be under the existing owner root, included in the complete source-produced owner inventory and complete native archive member map. The existing publisher will compare these whole sets.",
+    "The helper/reader must be in the actual pinned source closure and the actual native dispatch. Successful whole primary, modern and fresh executions remain required; their evidence cannot be supplied by core tests or a Mac report.",
+    "Existing complete-export and ordinary-file bounds remain unchanged. Overflow fails closed. This audit does not assert the size of a future runtime proof."
+  ],
+  "correction": {
+    "priorReportsUnmodified": [
+      {
+        "path": "/tmp/mouse65-peer-tones-publication-impact/report.json",
+        "size": 20041,
+        "sha256": "0a3290b3db5a754926d1648380cb474082ac1a03440cf72436a5b9a8ceed5222"
+      },
+      {
+        "path": "/tmp/mouse65-peer-tones-native-design/plan.json",
+        "size": 39095,
+        "sha256": "90e1f2e5faf290871c2e642c39fb144fab1f88ed4b4e33eb9b3c48a210fd8fd8"
+      }
+    ],
+    "supersededConclusion": "A new P/R/Q/T successor is necessarily required solely to name the new owner tone field and six owner PNGs.",
+    "correctedConclusion": "That was too strong. The prepared dynamic current-source reader invocation, all-owner JSON export and full owner member/inventory binding already cover this placement. A new authority chain is not justified merely by those additions.",
+    "preservedPlanContent": "Owner hook/seal/guest/type observations in the separate native design remain a handoff for the assigned owner. This review does not author or approve a duplicate native implementation."
+  },
+  "limits": {
+    "staticCodeAndSavedOriginalReceiptsOnly": true,
+    "newRemoteRequests": false,
+    "testsOrRuntimeReplays": false,
+    "nativeLogsOrArchivesDownloaded": false,
+    "sourceOrOwnerWorktreeModified": false,
+    "refsOrCIOrPublicationModified": false,
+    "newNativeImplementationCreated": false,
+    "futureWindowsSourcePortReadOrAccepted": false,
+    "actualWindows56MigrationReadAgainOrAccepted": false,
+    "newLibraryOrSystemMenuBaselineAcceptanceClaimed": false,
+    "pngByteTransport": "Original PNG bytes stay in the original hosted verified ZIPs; full PNG identities are retained in member maps/owner inventory. They are not exported as image base64 in terminal JSON."
+  },
+  "readiness": "NOT_READY",
+  "sourceAccepted": false,
+  "publicationAccepted": false,
+  "publicationAllowed": false,
+  "physicalDisplayTested": false,
+  "closingAuthorityPinsStable": true,
+  "closingPriorReportsUnchanged": true
+}
