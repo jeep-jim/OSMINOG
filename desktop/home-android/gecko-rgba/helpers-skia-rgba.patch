@@ -1,0 +1,12 @@
+--- a/gfx/2d/HelpersSkia.h
++++ b/gfx/2d/HelpersSkia.h
+@@ -56,6 +56,9 @@
+ static inline SurfaceFormat SkiaColorTypeToGfxFormat(
+     SkColorType aColorType, SkAlphaType aAlphaType = kPremul_SkAlphaType) {
+   switch (aColorType) {
++    case kRGBA_8888_SkColorType:
++      return aAlphaType == kOpaque_SkAlphaType ? SurfaceFormat::R8G8B8X8
++                                               : SurfaceFormat::R8G8B8A8;
+     case kBGRA_8888_SkColorType:
+       return aAlphaType == kOpaque_SkAlphaType ? SurfaceFormat::B8G8R8X8
+                                                : SurfaceFormat::B8G8R8A8;

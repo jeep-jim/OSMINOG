@@ -1,0 +1,15 @@
+{
+  "upstreamGit": "9c70d5d48c866afc2e581d6b7ff6de98a1371d99",
+  "upstreamHg": "b00bde68873aedb80bea5c3ff8eba8344b50d3b4",
+  "file": "gfx/2d/HelpersSkia.h",
+  "upstreamSha256": "00aca29746d96c2bd0d2fd34d32f14dd6c231b78773935f168481d2dd246f072",
+  "patchedSha256": "f8dbd4a2d212a67f6eea2aec52e5f499df2fcbbbec95f2ef9e3025a24e5cbcc2",
+  "patchSha256": "104474c318a89fcab57f6bdb0eb5e23b96dfac8b168b2b33f9eb3cede318acc5",
+  "patchBytes": 595,
+  "onlyChange": "Add missing RGBA8888 reverse mapping preserving opaque versus premul format",
+  "sourceInference": "SWGL LockBits format guard should reject RGBA direct-buffer path and use existing BGRA intermediate with DrawTargetSkia CopySurface conversion",
+  "compiled": false,
+  "runtimeVerified": false,
+  "fullAcceptance": false,
+  "generatedAtUtc": "2026-12-08T07:17:33.021952+00:00"
+}

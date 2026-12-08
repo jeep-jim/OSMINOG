@@ -1,0 +1,6 @@
+# Full native source build: artifact mode cannot compile the reviewed C++ fix.
+mk_add_options MOZ_OBJDIR=@TOPSRCDIR@/obj-mouse-gecko161-x86_64
+ac_add_options --enable-project=mobile/android
+ac_add_options --target=x86_64-linux-android
+ac_add_options --disable-debug
+ac_add_options --disable-android-debuggable
