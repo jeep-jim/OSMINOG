@@ -8,7 +8,7 @@ Source `2035505a`/[47687344913/1](https://github.com/jeep-jim/OSMINOG/actions/ru
 
 ## Android63 — в работе
 
-[Задача/замеры](docs/desktop/2026-12-08-mouse663-preview-readback.md). Source25 `5043cecf`/[run47955899930](https://github.com/jeep-jim/OSMINOG/actions/runs/47955899930): build PASS, motion FAIL. LP1/2 FAIL; далее26 CPU/preview trace. Whole24/signed662→663/publish pending; Android only.
+[Задача/замеры](docs/desktop/2026-12-08-mouse663-preview-readback.md). Source26 `53c74bc9`/[run47962064545](https://github.com/jeep-jim/OSMINOG/actions/runs/47962064545): build PASS, motion FAIL. Processing CPU median2.318ms; ASG probe в работе. Whole24/signed662→663/publish pending; Android only.
 
 ## Android62 — опубликован
 
