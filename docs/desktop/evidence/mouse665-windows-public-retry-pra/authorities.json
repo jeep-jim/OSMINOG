@@ -1,0 +1,57 @@
+{
+  "P": "9d4d70fd1b3aa0b867a329d5fd3d2535207e8456",
+  "R": "d35a6452004d6cdf3a1051f5f654bc0b9a8c3953",
+  "A": "19a6f785a0b27de0ee4ffbdb5896b66ae9da320d",
+  "contract": {
+    "size": 36409,
+    "sha256": "f19618b1927a86397e57e75376d31502df24b366b87f617e2550785662bd1852"
+  },
+  "hashes": {
+    "sourceReviewWorkflow": "2c02edfd21fc7881425fb7045116cea9aacc297afada592a2dbaab4b7c9722b4",
+    "publisherWorkflow": "0a33aafceb3c1cb57dc42841f6aa68044b407d8e736e238ea5557accfe747d0d",
+    "postWorkflow": "872c9dd2d177a555069555dafafdb7a400924e4ffeec7d57cbf80dcf2467f71d",
+    "postHelper": "ca7134781fdb53c3ead192627c58e1af60a382f82b5204fb24b95ac2c60f30fa"
+  },
+  "files": {
+    "tools/mouse665-windows-publish.py": {
+      "size": 74190,
+      "sha256": "14f6e10b8d7dcf5e9b59511db6f29ab31e764b028857553f8a3e2025fd5a1dc5"
+    },
+    "tools/mouse665-windows-source-review.py": {
+      "size": 32029,
+      "sha256": "441b354c914b59f0dbd04a1f838552b7be7c9714c184a8a936a9a940b3880acd"
+    },
+    "tools/mouse665-windows-publication-review.py": {
+      "size": 37832,
+      "sha256": "ca7134781fdb53c3ead192627c58e1af60a382f82b5204fb24b95ac2c60f30fa"
+    },
+    "verify-mouse665-windows-publisher-proofs.py": {
+      "size": 12810,
+      "sha256": "bc3a8967e5c7b3f69585b388fb303829e7a4ae643e36edd516e147c80566d41c"
+    },
+    ".github/workflows/review-mouse665-windows-source.yml": {
+      "size": 2760,
+      "sha256": "2c02edfd21fc7881425fb7045116cea9aacc297afada592a2dbaab4b7c9722b4"
+    },
+    ".github/workflows/review-mouse665-windows-publication.yml": {
+      "size": 3529,
+      "sha256": "872c9dd2d177a555069555dafafdb7a400924e4ffeec7d57cbf80dcf2467f71d"
+    },
+    ".github/workflows/publish-mouse665-windows.yml": {
+      "size": 9294,
+      "sha256": "0a33aafceb3c1cb57dc42841f6aa68044b407d8e736e238ea5557accfe747d0d"
+    },
+    "tools/mouse665-windows-site.py": {
+      "size": 19300,
+      "sha256": "e6921917e7cd248ec1ca905dfa83e5eb7534c94f0487e375c3ff35f2b85b2a3e"
+    }
+  },
+  "D": "23d5becec380d15a00099c4a23fa8e35e387187a",
+  "actualV8Report": {
+    "size": 11648,
+    "sha256": "8a43a75996fd95158fbff1f68e2509324417a222a10271dc29f759b9f075ca23",
+    "passed": 92,
+    "actualSourceAccepted": false,
+    "actualPublicationAccepted": false
+  }
+}

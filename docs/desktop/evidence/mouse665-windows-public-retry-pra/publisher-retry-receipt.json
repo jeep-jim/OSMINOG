@@ -1,0 +1,87 @@
+{
+  "commit": "9d4d70fd1b3aa0b867a329d5fd3d2535207e8456",
+  "parent": "ccf249543c5d9fc6b3f96df0013f572498302a9d",
+  "scope": [
+    "tools/mouse665-windows-publish.py",
+    "tools/test_mouse665_windows_publish.py"
+  ],
+  "files": {
+    "tools/mouse665-windows-publish.py": {
+      "bytes": 74190,
+      "sha256": "14f6e10b8d7dcf5e9b59511db6f29ab31e764b028857553f8a3e2025fd5a1dc5"
+    },
+    "tools/test_mouse665_windows_publish.py": {
+      "bytes": 40822,
+      "sha256": "c4aafe829852c388a5003d74afad537baf65185eb75c3316d07577c92d5a8e7a"
+    }
+  },
+  "tests": {
+    "original": {
+      "tests": 27,
+      "pass": true
+    },
+    "updated": {
+      "tests": 29,
+      "pass": true
+    },
+    "negativeControls": {
+      "fixtureOnly": true,
+      "networkAccess": false,
+      "controls": [
+        {
+          "control": "original-ccf2495",
+          "sourceSha256": "2236ef7eac81be1e1f91020fd2f25ac22f7c3576e84e4d372d753b2ddd933c88",
+          "tests": 2,
+          "expectedFailures": 8,
+          "unexpectedErrors": 0
+        },
+        {
+          "control": "attempts3-with-old-90s-cap",
+          "sourceSha256": "67ed149583c3a7955071bc01179fd9b2d9302d0f08daee538d8e1d78437bee23",
+          "tests": 2,
+          "expectedFailures": 8,
+          "unexpectedErrors": 0
+        }
+      ]
+    }
+  },
+  "artifacts": {
+    "attempts3-with-old-90s-cap-negative.log": {
+      "bytes": 22495,
+      "sha256": "63862ca31a3cc0de4fa695aa2ab54e6ae1c2f8bbc04a0c148023a80db22b7486"
+    },
+    "fix.patch": {
+      "bytes": 7384,
+      "sha256": "c70d8fe57a1b94e792257d968d87f740b38493fc52ce20d594933f96718bc807"
+    },
+    "negative-controls.json": {
+      "bytes": 512,
+      "sha256": "b895eb96cd90b54d400f45506445306bf51c10766fcb1355318245f3fcdcb866"
+    },
+    "original-ccf2495-negative.log": {
+      "bytes": 27055,
+      "sha256": "a8603729f81eb9ebcb7d81bbf6832bec8d746599381e4e6015fa2ad422899d0e"
+    },
+    "original-tests.log": {
+      "bytes": 5438,
+      "sha256": "58f848f2ac7f25cd0f27c9d48ba48447aabf709e9f54bce657d5347960297a75"
+    },
+    "original.json": {
+      "bytes": 626,
+      "sha256": "6ba92b53afdd3614b1a6d52468d625b8f4af6ed9cdccf1bac8c9331e07963eb4"
+    },
+    "portable-first-run-fixture-error.log": {
+      "bytes": 24976,
+      "sha256": "304b9ba7eee96be8f6aa25732c8c13b5dbdbb419df69be51b55dcb6d8785c034"
+    },
+    "portable-tests.log": {
+      "bytes": 5858,
+      "sha256": "55ea25462edd5cfdef41dc85bc10611f1e3552df8225dae72254d3d8ed875ddf"
+    }
+  },
+  "fixtureOnly": true,
+  "networkAccess": false,
+  "nativeAcceptance": false,
+  "remoteWrites": false,
+  "bindingsChanged": false
+}
