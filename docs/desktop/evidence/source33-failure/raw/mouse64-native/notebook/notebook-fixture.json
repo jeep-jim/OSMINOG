@@ -1,0 +1,11 @@
+{
+  "title": "Mouse62 owned native note",
+  "markdown": "# Mouse 62 native notebook\n\n**Bold fixture** and *italic fixture*.\n\n- first owned item\n- [x] completed task\n\n> only this isolated profile\n\n| Feature | Result |\n| --- | --- |\n| Notebook | saved |\n\nneedle first, then needle second.\n\n`const local = true;`\n\n<script>never executed</script>\n",
+  "archiveText": "Original owned archive text.\nThis source must remain unchanged.\n",
+  "editedArchiveText": "# Separate notebook copy\n\nEdited in the installed Windows UI.\n",
+  "image": {
+    "name": "owned-archive-source.png",
+    "size": 314348,
+    "sha256": "d2ac790b771070f2d2d258b131bd8931d09cc3161e7ee6bab27c7e9f5a9fb0a3"
+  }
+}

@@ -1,0 +1,76 @@
+{
+  "schema": 1,
+  "parentTerminalCheckpoint": "5b88c62ad592329b0065e1bdecb2cb7f2e123852",
+  "source": "4b602869bb34055fd8b9c2bd27215440cc937b31",
+  "run": 47970099028,
+  "attempt": 1,
+  "files": [
+    {
+      "path": "docs/desktop/evidence/source33-failure/archive-inventory.json",
+      "size": 227268,
+      "sha256": "0b18ef39457cc6c2f8d0914a001918d0c215e7d18638324edb714d03ba193e3e"
+    },
+    {
+      "path": "docs/desktop/evidence/source33-failure/raw/mouse64-native/notebook/notebook-write.json",
+      "size": 423000,
+      "sha256": "8f1f3f23ef7c4359a16f64c024a9a1bb1b81e0f5bae5711eaba09dd18fdbd1ba"
+    },
+    {
+      "path": "docs/desktop/evidence/source33-failure/raw/mouse64-native/notebook/notebook-summary.json",
+      "size": 226665,
+      "sha256": "09a66580f486a693c43ac323f7951588b30f4032ee560a4156a7109e3a13f528"
+    },
+    {
+      "path": "docs/desktop/evidence/source33-failure/raw/mouse64-native/notebook/notebook-fixture.json",
+      "size": 714,
+      "sha256": "3b15ad4346cfb011f54ca009ede1aae4a264b493912b5bde38b7cc8cdc4701e7"
+    },
+    {
+      "path": "docs/desktop/evidence/source33-failure/raw/mouse64-native/notebook/package-inspection.json",
+      "size": 103847,
+      "sha256": "a163e30adb65e8200b1bc682179fa4196172c18886388c16af8789feca157088"
+    },
+    {
+      "path": "docs/desktop/evidence/source33-failure/raw/mouse64-native/notebook/notebook-write.log",
+      "size": 1175,
+      "sha256": "0ded81d3f9f8688f9cf0a7066fac2c843ac0766a47ee8e053c39b1c4a86e269c"
+    },
+    {
+      "path": "docs/desktop/evidence/source33-failure/raw/mouse64-native/notebook.log",
+      "size": 2436,
+      "sha256": "4be1b3c034d9c76bd032e1c5b1ada2b43e568b14ab3260d908a97cd87d912c5e"
+    },
+    {
+      "path": "docs/desktop/evidence/source33-failure/raw/mouse64-native/avatar.log",
+      "size": 3678,
+      "sha256": "efd960dc9911b02494f48f0fdadfb76d10e790a9b8d9ffaffb5382f033397c36"
+    },
+    {
+      "path": "docs/desktop/evidence/source33-failure/archive-final-api-original.json",
+      "size": 2168,
+      "sha256": "e209c75b3ab0b39c20be9c6494353c4f9aa912c9c34c2f8c9c7e6b08d176d362"
+    },
+    {
+      "path": "docs/desktop/evidence/source33-failure/archive-inspection.py",
+      "size": 3701,
+      "sha256": "49984b27f1970aa220713ba78d8019109699efc77343f9ea301a4295d7f399fb"
+    },
+    {
+      "path": "docs/desktop/evidence/source33-failure/archive-execution.json",
+      "size": 5411,
+      "sha256": "96dcee6dd319e0b06bd963defd9acbfefd3d565e8d6be32bacc48b1c5e1b0062"
+    },
+    {
+      "path": "docs/desktop/evidence/source33-failure/root-observation.json",
+      "size": 12140,
+      "sha256": "8a4ca3df961030cc451d6db2703b3ad140f3bac686a111e25f099a5ae6537e14"
+    }
+  ],
+  "binaryEvidence": {
+    "notebook-write-failure.png": {
+      "size": 217528,
+      "sha256": "bec930fa08c1ee28cad7a7fa74f50213e2056a3b27dfdcb89bb279f83f05c4c8"
+    }
+  },
+  "wholeSourceAccepted": false
+}

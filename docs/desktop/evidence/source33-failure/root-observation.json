@@ -1,0 +1,398 @@
+{
+  "schema": 1,
+  "source": "4b602869bb34055fd8b9c2bd27215440cc937b31",
+  "run": 47970099028,
+  "attempt": 1,
+  "job": 147157420431,
+  "wholeConclusion": "failure",
+  "archive": {
+    "id": 16130275913,
+    "size": 149426543,
+    "sha256": "45a8ce4a56a4d4b9d287e3809f1855cc9b296537ef6484b45e22d791f5039e7a"
+  },
+  "memberCount": 1198,
+  "totalMemberBytes": 237643905,
+  "fullZipHashAndAllMemberCRCAndHashesVerified": true,
+  "downloadedOnce": true,
+  "finalArtifactApiUnchanged": true,
+  "terminalFetchedOnce": true,
+  "terminalCheckpoint": "5b88c62ad592329b0065e1bdecb2cb7f2e123852",
+  "originalFailure": {
+    "name": "Error",
+    "message": "Notebook native fixture timeout: actual owned native archive deletion confirmation",
+    "stack": "Error: Notebook native fixture timeout: actual owned native archive deletion confirmation\n    at until (D:\\a\\_temp\\Проверка Mouse Browser b5e346ec506f\\Установленная копия x64\\resources\\app.asar\\mouse-664-windows-notebook-smoke.cjs:27:223)\n    at async confirmDelete (D:\\a\\_temp\\Проверка Mouse Browser b5e346ec506f\\Установленная копия x64\\resources\\app.asar\\mouse-664-windows-notebook-smoke.cjs:123:18)\n    at async notebookSmoke (D:\\a\\_temp\\Проверка Mouse Browser b5e346ec506f\\Установленная копия x64\\resources\\app.asar\\mouse-664-windows-notebook-smoke.cjs:148:239)\n    at async D:\\a\\_temp\\Проверка Mouse Browser b5e346ec506f\\Установленная копия x64\\resources\\app.asar\\mouse-main.cjs:412:105"
+  },
+  "observed": {
+    "pid": 5188,
+    "completedKeys": 11,
+    "completedDialogs": 0,
+    "lastRemoveNativeInput": {
+      "selector": "#local-preview-dialog [data-preview-action=\"remove\"]",
+      "source": "User32",
+      "action": "click",
+      "pid": 5188,
+      "webContentsId": 2,
+      "point": {
+        "x": 1010,
+        "y": 187
+      },
+      "clientPoint": {
+        "x": 1010,
+        "y": 187
+      },
+      "contentBounds": {
+        "x": 0,
+        "y": 0,
+        "width": 1280,
+        "height": 860
+      },
+      "zoom": 1,
+      "at": 1796698894219,
+      "events": [
+        {
+          "type": "click",
+          "trusted": true,
+          "matches": true,
+          "selector": "#local-preview-dialog [data-preview-action=\"remove\"]",
+          "target": "BUTTON",
+          "key": null,
+          "at": 1796698894417,
+          "x": 1010,
+          "y": 187
+        }
+      ],
+      "posted": true,
+      "delivery": {
+        "nativeEvents": [
+          {
+            "at": 1796698894398,
+            "type": "mouseMove",
+            "defaultPrevented": false,
+            "x": 1010,
+            "y": 187,
+            "globalX": 1010,
+            "globalY": 187,
+            "clickCount": 0,
+            "button": null,
+            "defaultPreventedAfterDispatch": false
+          },
+          {
+            "at": 1796698894398,
+            "type": "mouseDown",
+            "defaultPrevented": false,
+            "x": 1010,
+            "y": 187,
+            "globalX": 1010,
+            "globalY": 187,
+            "clickCount": 1,
+            "button": "left",
+            "defaultPreventedAfterDispatch": false
+          },
+          {
+            "at": 1796698894398,
+            "type": "mouseUp",
+            "defaultPrevented": false,
+            "x": 1010,
+            "y": 187,
+            "globalX": 1010,
+            "globalY": 187,
+            "clickCount": 1,
+            "button": "left",
+            "defaultPreventedAfterDispatch": false
+          }
+        ],
+        "nativeDropped": 0,
+        "beforeNative": {
+          "windowBounds": {
+            "x": 0,
+            "y": 0,
+            "width": 1280,
+            "height": 860
+          },
+          "contentBounds": {
+            "x": 0,
+            "y": 0,
+            "width": 1280,
+            "height": 860
+          },
+          "windowFocused": true,
+          "windowVisible": true,
+          "webContentsFocused": true,
+          "shellBounds": {
+            "x": 0,
+            "y": 0,
+            "width": 1280,
+            "height": 860
+          },
+          "shellIndex": 0,
+          "rootChildCount": 1,
+          "rootChildren": [
+            {
+              "index": 0,
+              "shell": true,
+              "webContentsId": 2,
+              "bounds": {
+                "x": 0,
+                "y": 0,
+                "width": 1280,
+                "height": 860
+              },
+              "visible": true
+            }
+          ],
+          "native": {
+            "available": false
+          }
+        },
+        "beforeDOM": {
+          "focused": true,
+          "visibility": "visible",
+          "targetCurrent": true,
+          "bodyClass": "",
+          "rootClass": "",
+          "activeElement": {
+            "id": "",
+            "tag": "BUTTON"
+          },
+          "target": {
+            "id": "",
+            "tag": "BUTTON"
+          },
+          "targetBounds": {
+            "x": 973.609375,
+            "y": 171.125,
+            "width": 73.390625,
+            "height": 32
+          },
+          "targetStyle": {
+            "display": "flex",
+            "visibility": "visible",
+            "opacity": "1",
+            "pointerEvents": "auto",
+            "zIndex": "auto",
+            "webkitAppRegion": "no-drag"
+          },
+          "elementAtPoint": {
+            "id": "",
+            "tag": "BUTTON"
+          },
+          "settingsDialogOpen": false,
+          "settingsDialogModal": false,
+          "targetInSettings": false,
+          "model": {
+            "settingsOpen": false,
+            "flashOpen": false,
+            "libraryOpen": true,
+            "switching": false,
+            "desktopSliding": false
+          },
+          "settingsOverlayEnabled": true,
+          "overlaysActive": true
+        },
+        "nativeObserverInstalled": true,
+        "nativeObserverRemoved": true,
+        "afterNative": {
+          "windowBounds": {
+            "x": 0,
+            "y": 0,
+            "width": 1280,
+            "height": 860
+          },
+          "contentBounds": {
+            "x": 0,
+            "y": 0,
+            "width": 1280,
+            "height": 860
+          },
+          "windowFocused": false,
+          "windowVisible": true,
+          "webContentsFocused": false,
+          "shellBounds": {
+            "x": 0,
+            "y": 0,
+            "width": 1280,
+            "height": 860
+          },
+          "shellIndex": 0,
+          "rootChildCount": 1,
+          "rootChildren": [
+            {
+              "index": 0,
+              "shell": true,
+              "webContentsId": 2,
+              "bounds": {
+                "x": 0,
+                "y": 0,
+                "width": 1280,
+                "height": 860
+              },
+              "visible": true
+            }
+          ],
+          "native": {
+            "available": false
+          }
+        },
+        "afterDOM": {
+          "events": [
+            {
+              "type": "pointerdown",
+              "at": 1796698894415,
+              "trusted": true,
+              "target": {
+                "id": "",
+                "tag": "BUTTON"
+              },
+              "matches": true,
+              "x": 1010,
+              "y": 187,
+              "button": 0,
+              "buttons": 1,
+              "eventPhase": 1,
+              "defaultPrevented": false,
+              "defaultPreventedAtRead": false
+            },
+            {
+              "type": "mousedown",
+              "at": 1796698894415,
+              "trusted": true,
+              "target": {
+                "id": "",
+                "tag": "BUTTON"
+              },
+              "matches": true,
+              "x": 1010,
+              "y": 187,
+              "button": 0,
+              "buttons": 1,
+              "eventPhase": 1,
+              "defaultPrevented": false,
+              "defaultPreventedAtRead": false
+            },
+            {
+              "type": "pointerup",
+              "at": 1796698894417,
+              "trusted": true,
+              "target": {
+                "id": "",
+                "tag": "BUTTON"
+              },
+              "matches": true,
+              "x": 1010,
+              "y": 187,
+              "button": 0,
+              "buttons": 0,
+              "eventPhase": 1,
+              "defaultPrevented": false,
+              "defaultPreventedAtRead": false
+            },
+            {
+              "type": "mouseup",
+              "at": 1796698894417,
+              "trusted": true,
+              "target": {
+                "id": "",
+                "tag": "BUTTON"
+              },
+              "matches": true,
+              "x": 1010,
+              "y": 187,
+              "button": 0,
+              "buttons": 0,
+              "eventPhase": 1,
+              "defaultPrevented": false,
+              "defaultPreventedAtRead": false
+            },
+            {
+              "type": "click",
+              "at": 1796698894417,
+              "trusted": true,
+              "target": {
+                "id": "",
+                "tag": "BUTTON"
+              },
+              "matches": true,
+              "x": 1010,
+              "y": 187,
+              "button": 0,
+              "buttons": 0,
+              "eventPhase": 1,
+              "defaultPrevented": false,
+              "defaultPreventedAtRead": false
+            }
+          ],
+          "dropped": 0,
+          "state": {
+            "focused": false,
+            "visibility": "visible",
+            "targetCurrent": true,
+            "bodyClass": "",
+            "rootClass": "",
+            "activeElement": {
+              "id": "",
+              "tag": "BUTTON"
+            },
+            "target": {
+              "id": "",
+              "tag": "BUTTON"
+            },
+            "targetBounds": {
+              "x": 973.609375,
+              "y": 171.125,
+              "width": 73.390625,
+              "height": 32
+            },
+            "targetStyle": {
+              "display": "flex",
+              "visibility": "visible",
+              "opacity": "1",
+              "pointerEvents": "auto",
+              "zIndex": "auto",
+              "webkitAppRegion": "no-drag"
+            },
+            "elementAtPoint": {
+              "id": "",
+              "tag": "BUTTON"
+            },
+            "settingsDialogOpen": false,
+            "settingsDialogModal": false,
+            "targetInSettings": false,
+            "model": {
+              "settingsOpen": false,
+              "flashOpen": false,
+              "libraryOpen": true,
+              "switching": false,
+              "desktopSliding": false
+            },
+            "settingsOverlayEnabled": true,
+            "overlaysActive": true
+          }
+        }
+      },
+      "observedAt": 1796698894464
+    },
+    "image": {
+      "name": "notebook-write-failure.png",
+      "size": 217528,
+      "sha256": "bec930fa08c1ee28cad7a7fa74f50213e2056a3b27dfdcb89bb279f83f05c4c8",
+      "width": 1280,
+      "height": 860,
+      "source": "installed shell WebContents.capturePage",
+      "diagnosticOnly": true
+    },
+    "windowFocused": false,
+    "shellCaptureIsNotNativeModalImage": true
+  },
+  "unknown": {
+    "failedModalPollRows": "not saved by original producer",
+    "nativeDialogPresenceAndTitle": "not inferred from missing rows or shell-only image"
+  },
+  "sourceReview": {
+    "finding": "native_dialog_buttons checks real IsWindowEnabled but omits enabled in its returned row; input adapter preserves fields; both actual Notebook confirmDelete predicate and independent reader require enabled. The helper row therefore cannot satisfy the current producer contract.",
+    "measuredFixProposed": "Emit enabled true only after the existing successful IsWindowEnabled guard; preserve all existing PID/class/visibility/geometry filters and strict reader checks.",
+    "separateSource34": "Source34 fixes process lifetime identity elsewhere; this modal producer/helper/reader chain is unchanged from Source33.",
+    "acceptance": false
+  },
+  "physicalUserDeviceVerified": false,
+  "publicationTriggered": false
+}
