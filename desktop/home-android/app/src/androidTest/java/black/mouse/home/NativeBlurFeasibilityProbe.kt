@@ -64,6 +64,8 @@ internal object NativeBlurFeasibilityProbe {
             .put("ink", "Fixed diagnostic colors; adaptive ink and its freshness are not tested")
             .put("frameEvidence", "No callback, timestamp, PNG count or codec PTS is a glass frame/signature")
             .put("blurRadiusReadback", "Window exposes a public setter, no public getter; pixels require visual review")
+            .put("nativeVisibleMeaning", "Controller ownership/layout eligibility; not compositor presentation")
+            .put("captureStateAndPixelsAreAtomic", false)
         val report = File(output, "home63-native-blur-$theme.json")
         fun persist() {
             val bytes = trace.toString(2).toByteArray(Charsets.UTF_8)
@@ -183,7 +185,7 @@ internal object NativeBlurFeasibilityProbe {
                 .put("systemBars", JSONArray(listOf(bars.left, bars.top, bars.right, bars.bottom)))
         } ?: JSONObject.NULL
 
-        fun snapshot(label: String): JSONObject = onMain {
+        fun snapshot(label: String, record: Boolean = true): JSONObject = onMain {
             val owner = readOwner()
             val metrics = activity.getSystemService(WindowManager::class.java).currentWindowMetrics
             val row = JSONObject().put("phase", label).put("atNanos", SystemClock.elapsedRealtimeNanos())
@@ -226,7 +228,7 @@ internal object NativeBlurFeasibilityProbe {
             row
         }.also { row ->
             row.put("source", latestSource() ?: JSONObject.NULL)
-            observations.put(row)
+            if (record) observations.put(row)
         }
 
         fun shapesNow(): List<OwnedNativeBlurCapsules.Shape> {
@@ -327,12 +329,17 @@ internal object NativeBlurFeasibilityProbe {
             return false
         }
 
-        fun accessibilityWindows(): JSONArray = offMain {
-            JSONArray(instrumentation.uiAutomation.windows.map { w ->
+        fun accessibilityWindows(timing: JSONObject): JSONArray = offMain {
+            timing.put("accessibilityFlagsBeforeWindows", instrumentation.uiAutomation.serviceInfo.flags)
+                .put("accessibilityWindowsStartedAtNanos", SystemClock.elapsedRealtimeNanos())
+            val windows = JSONArray(instrumentation.uiAutomation.windows.map { w ->
                 val bounds = Rect(); w.getBoundsInScreen(bounds)
                 JSONObject().put("id", w.id).put("type", w.type).put("focused", w.isFocused)
                     .put("active", w.isActive).put("boundsScreen", rect(bounds))
             })
+            timing.put("accessibilityWindowsFinishedAtNanos", SystemClock.elapsedRealtimeNanos())
+                .put("accessibilityFlagsAfterWindows", instrumentation.uiAutomation.serviceInfo.flags)
+            windows
         }
 
         fun capture(label: String) {
@@ -340,13 +347,28 @@ internal object NativeBlurFeasibilityProbe {
             val png = File(output, "home63-native-blur-$theme-$label.png")
             val xml = File(output, "home63-native-blur-$theme-$label.xml")
             try {
-                offMain {
-                    check(device.takeScreenshot(png)); check(png.length() in 1..12L * 1024 * 1024)
-                    device.dumpWindowHierarchy(xml); check(xml.length() in 1..2L * 1024 * 1024)
+                val before = snapshot("$label-before-screenshot", record = false)
+                val timing = offMain {
+                    val brackets = JSONObject()
+                        .put("accessibilityFlagsBeforeScreenshot", instrumentation.uiAutomation.serviceInfo.flags)
+                        .put("screenshotStartedAtNanos", SystemClock.elapsedRealtimeNanos())
+                    val screenshotWritten = device.takeScreenshot(png)
+                    brackets.put("screenshotFinishedAtNanos", SystemClock.elapsedRealtimeNanos())
+                        .put("accessibilityFlagsAfterScreenshot", instrumentation.uiAutomation.serviceInfo.flags)
+                    check(screenshotWritten); check(png.length() in 1..12L * 1024 * 1024)
+                    brackets.put("accessibilityFlagsBeforeXml", instrumentation.uiAutomation.serviceInfo.flags)
+                        .put("xmlStartedAtNanos", SystemClock.elapsedRealtimeNanos())
+                    device.dumpWindowHierarchy(xml)
+                    brackets.put("xmlFinishedAtNanos", SystemClock.elapsedRealtimeNanos())
+                        .put("accessibilityFlagsAfterXml", instrumentation.uiAutomation.serviceInfo.flags)
+                    check(xml.length() in 1..2L * 1024 * 1024)
+                    brackets
                 }
                 check(onMain { ownedFocus() })
                 val row = snapshot(label)
-                row.put("accessibilityWindows", accessibilityWindows())
+                row.put("beforeScreenshotState", before).put("captureTiming", timing)
+                    .put("captureOrder", "before state -> PNG -> XML -> row state -> accessibility windows; non-atomic")
+                row.put("accessibilityWindows", accessibilityWindows(timing))
                 val imeWindows = row.getJSONArray("accessibilityWindows")
                 val imeBounds = (0 until imeWindows.length()).map { imeWindows.getJSONObject(it) }
                     .filter { it.getInt("type") == AccessibilityWindowInfo.TYPE_INPUT_METHOD }
@@ -383,6 +405,18 @@ internal object NativeBlurFeasibilityProbe {
             out.put("details", "See the separate recorder sidecar; raw PTS are not acceptance evidence")
         }
 
+        // Main-thread input readiness only. A small child above the IME has
+        // ime.bottom == 0 even when visible; use the full Activity metrics.
+        // This diagnostic exercises a bottom-docked keyboard, not a floating IME.
+        fun imeReadyForInput(): Boolean {
+            val p = panels[OwnedNativeBlurCapsules.Slot.ADDRESS] ?: return false
+            if (!nativeVisible || expected?.let { controller?.ownsEditorFocus(it) } != true ||
+                p.editor?.hasFocus() != true ||
+                p.window.decorView.rootWindowInsets?.isVisible(WindowInsets.Type.ime()) != true) return false
+            val insets = activity.getSystemService(WindowManager::class.java).currentWindowMetrics.windowInsets
+            return insets.isVisible(WindowInsets.Type.ime()) && insets.getInsets(WindowInsets.Type.ime()).bottom > 0
+        }
+
         fun run() {
             trace.put("startedAtNanos", began).put("deadlineNanos", deadline)
                 .put("workDeadlineNanos", workDeadline).put("events", events).put("observations", observations)
@@ -396,8 +430,10 @@ internal object NativeBlurFeasibilityProbe {
                     originalGlassScreen = Rect(checkNotNull(device.findObject(By.res("home_glass_backdrop"))).visibleBounds)
                     val info = instrumentation.uiAutomation.serviceInfo
                     originalAccessibilityFlags = info.flags
+                    trace.put("originalAccessibilityFlags", info.flags)
                     info.flags = info.flags or AccessibilityServiceInfo.FLAG_RETRIEVE_INTERACTIVE_WINDOWS
                     instrumentation.uiAutomation.serviceInfo = info
+                    trace.put("configuredAccessibilityFlags", instrumentation.uiAutomation.serviceInfo.flags)
                 }
                 onMain {
                     expected = checkNotNull(readOwner()); sourceSessionId = System.identityHashCode(expected!!.session)
@@ -450,14 +486,20 @@ internal object NativeBlurFeasibilityProbe {
                 val startedEditing = onMain { checkNotNull(panels[OwnedNativeBlurCapsules.Slot.ADDRESS]).actions.beginEditing() }
                 trace.put("beginEditingAccepted", startedEditing)
                 check(startedEditing)
-                val imeObserved = await(2_000) { onMain {
-                    val p = panels[OwnedNativeBlurCapsules.Slot.ADDRESS]
-                    expected?.let { controller?.ownsEditorFocus(it) } == true &&
-                        p?.window?.decorView?.rootWindowInsets?.isVisible(WindowInsets.Type.ime()) == true
-                } }
+                trace.put("imeReadinessWaitRequestedMs", 6_000)
+                    .put("imeReadinessWaitStartedAtNanos", SystemClock.elapsedRealtimeNanos())
+                    .put("imeReadinessCondition", "Owned editor/field focus, child IME visible, Activity metrics IME visible with positive bottom inset; not presentation evidence")
+                val imeObserved = await(6_000) { onMain { imeReadyForInput() } }
                 trace.put("childImeVisibleObserved", imeObserved)
+                    .put("imeReadinessWaitFinishedAtNanos", SystemClock.elapsedRealtimeNanos())
                 capture("ime")
-                if (imeObserved) {
+                // PNG/XML collection may outlive the readiness wait. Recheck
+                // current ownership/insets; never use an earlier false or true
+                // result as permission to inject into a different focus state.
+                val readyBeforeInput = onMain { imeReadyForInput() }
+                trace.put("imeReadinessVerifiedBeforeInput", readyBeforeInput)
+                    .put("imeReadinessBeforeInputAtNanos", SystemClock.elapsedRealtimeNanos())
+                if (readyBeforeInput) {
                     check(onMain { panels[OwnedNativeBlurCapsules.Slot.ADDRESS]?.editor?.hasFocus() == true })
                     offMain { instrumentation.sendKeyDownUpSync(KeyEvent.KEYCODE_X) }
                     val inputObserved = await(700) { onMain { draft.endsWith("x") } }
@@ -482,6 +524,8 @@ internal object NativeBlurFeasibilityProbe {
                             beforeGeometry.getString("text") == afterGeometry.getString("text") &&
                             beforeGeometry.getInt("selectionStart") == afterGeometry.getInt("selectionStart") &&
                             beforeGeometry.getInt("selectionEnd") == afterGeometry.getInt("selectionEnd"))
+                } else {
+                    trace.put("inputAndGeometrySkipped", "Owned editor and bottom-docked IME readiness not verified after capture")
                 }
                 onMain { panels[OwnedNativeBlurCapsules.Slot.ADDRESS]?.actions?.finishEditing() }
                 trace.put("parentFocusRestored", await(1_500) { onMain { activity.hasWindowFocus() &&
