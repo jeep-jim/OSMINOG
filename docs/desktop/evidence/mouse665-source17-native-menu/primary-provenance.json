@@ -1,0 +1,62 @@
+{
+  "schema": "mouse65-source17-native-menu-primary-provenance/v1",
+  "evidenceKind": "retained versioned-source retrieval record; not an installed event observation",
+  "retrievalHistory": "Original versioned source files and Git-blob/content hashes were checked before the temporary environment reset. This compact provenance retains their exact identities; it does not recreate the lost downloaded files.",
+  "sources": [
+    {
+      "url": "https://github.com/electron/electron/blob/v44.5.0/DEPS",
+      "gitBlobSHA1": "bec10f97e647e64e395b1ef390062efe61944b12",
+      "contentSHA256": "c2b7667829993049e7a9ee9038b0f754fa5e7e50d250e35edefe8030a97e4068"
+    },
+    {
+      "url": "https://github.com/electron/electron/blob/v44.5.0/shell/browser/api/electron_api_global_shortcut.cc",
+      "gitBlobSHA1": "6dd4799e620d674a9fed74f6cb50f5c0ed2b3594",
+      "contentSHA256": "d2d9c6124e97162c5dd9fb95ba64769367ff227c5fc8618c2af409dd6b0b1a14"
+    },
+    {
+      "url": "https://github.com/chromium/chromium/blob/152.0.7977.130/ui/base/accelerators/global_accelerator_listener/global_accelerator_listener_mac.mm",
+      "gitBlobSHA1": "2b0ae166c1a37356d689b8e72cd279529fddc88e",
+      "contentSHA256": "e2999fc5a8ad0aa215570531d9e78222439afdc636d8f94c2ab7914ab7c86b80"
+    },
+    {
+      "url": "https://github.com/electron/electron/blob/v44.5.0/shell/browser/api/electron_api_menu_mac.mm",
+      "gitBlobSHA1": "65d13a8c75cd6d6c51764f990bc06a54461ef030",
+      "contentSHA256": "6a788845b6613fe2900675c64ff7b53ef64b69501a943a679042b156dd854fc4"
+    },
+    {
+      "url": "https://github.com/electron/electron/blob/v44.5.0/patches/chromium/fix_multiple_scopedpumpmessagesinprivatemodes_instances.patch",
+      "gitBlobSHA1": "0ac46024d51e0bfae71aeb7dce8c4edf96131062",
+      "contentSHA256": "479eb07e7a3029b7632c75fbc9734de70b20461bff4391e605e81c30507a8731"
+    },
+    {
+      "url": "https://github.com/chromium/chromium/blob/152.0.7977.130/base/message_loop/message_pump_apple.mm",
+      "gitBlobSHA1": "a682d58e28ce946c82b6b9fbdcf799f2cf3ca322",
+      "contentSHA256": "3bee91215cad476f4d89493ae908466097bec08b3370eb0dc83c28eabe382df8"
+    },
+    {
+      "url": "https://github.com/chromium/chromium/blob/152.0.7977.130/base/message_loop/message_pump_apple.h",
+      "gitBlobSHA1": "148b5a149d72fe485cf3cb78216abccb3c23d27c",
+      "contentSHA256": "654f01f6a62be9eda22aacc4376747cb7203a7cd1631053b3ed2429c56efd6be"
+    },
+    {
+      "url": "https://github.com/chromium/chromium/blob/152.0.7977.130/ui/base/cocoa/menu_utils.mm",
+      "gitBlobSHA1": "e76c47b552a7bfe47400b69f9a6c25613e089852",
+      "contentSHA256": "fa1c5cb0497b20a6f132de1884fafdeea6a918c540fa749937ee9864f6d95b8c"
+    }
+  ],
+  "publicAPI": {
+    "url": "https://developer.apple.com/documentation/appkit/nsevent/eventref",
+    "use": "Read-only metadata of an already returned NSEvent; no handler registration or event dispatch."
+  },
+  "establishedSourceRelationships": [
+    "Electron 44.5.0 DEPS selects Chromium 152.0.7977.130.",
+    "Electron GlobalShortcut registration reaches the Chromium Mac global accelerator listener; nonmedia shortcuts register an application-target Carbon hotkey and observe kEventHotKeyPressed.",
+    "The Electron MenuMac popup path calls NSMenu popUpMenuPositioningItem directly under the native nested-loop scopes.",
+    "The separate Chromium ui::ShowContextMenu private-mode helper does not establish dispatch on that direct Electron popup path.",
+    "Posted-task/common-mode pumping is distinct from observing receipt of this actual Carbon hotkey."
+  ],
+  "notEstablished": [
+    "No primary-source guarantee or prohibition of delivery of this exact hotkey during this own NSMenu attempt was found.",
+    "Source inspection does not establish the actual Source17 cause or prove that a key was received."
+  ]
+}

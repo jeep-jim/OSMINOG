@@ -1,0 +1,190 @@
+{
+  "counts.json": {
+    "size": 15341,
+    "sha256": "e57a0d82fb8df2d5cc9ad4813129f7c9395d30cc75e994570c285f03803abea9"
+  },
+  "plan.json": {
+    "size": 22923,
+    "sha256": "6f576be41eb7ae3269992af0dc55211d550af49061f3d56f9d05b4f3cea16c88"
+  },
+  "runner-temp/mouse65-tv-contracts/account65-contracts.log": {
+    "size": 16982,
+    "sha256": "f605362af4280db5cebdaf96178071b062e19629757544f993f9976cc2443839"
+  },
+  "runner-temp/mouse65-tv-contracts/avatar-contracts.log": {
+    "size": 8320,
+    "sha256": "899ffa7e7ce521a8c7c2a83fefb66a9fbc7f7a6758b591f1902c1d94046df228"
+  },
+  "runner-temp/mouse65-tv-contracts/avatar-pixel-contracts.log": {
+    "size": 1632,
+    "sha256": "4cc1c4948f289376f8a856b9c529b4c32a5d0a7f8d8ac47b24fad27c7fd37227"
+  },
+  "runner-temp/mouse65-tv-contracts/capture-reader-contracts.log": {
+    "size": 1873,
+    "sha256": "dd65a2a2434cde9f8d9123292bbbb769afd7946deb8f6b65a57995f89004c932"
+  },
+  "runner-temp/mouse65-tv-contracts/controls-reader-contracts.log": {
+    "size": 3693,
+    "sha256": "b5f881b410924f7d04920f16c6abd1e1e48cf63b24e0a2f7ed8a99c5c6dac08d"
+  },
+  "runner-temp/mouse65-tv-contracts/document-contracts.log": {
+    "size": 4886,
+    "sha256": "053bddc6a2563fc9455caf986e7a672b5e337f2039f0b5bc36922461d6e21234"
+  },
+  "runner-temp/mouse65-tv-contracts/document-reader-contracts.log": {
+    "size": 690,
+    "sha256": "35b60c0f264d654b30fefba50682a70a9c7c198ef22af6b4d05f9dbf0ecdfe9d"
+  },
+  "runner-temp/mouse65-tv-contracts/editing-tools-contracts.log": {
+    "size": 15564,
+    "sha256": "e5becb5e05176a40cb314c430580a63a046c99fa2e955e3d8f9e0511c30ad282"
+  },
+  "runner-temp/mouse65-tv-contracts/gesture65-contracts.log": {
+    "size": 15265,
+    "sha256": "c1981b17a14c6a204574d38c53a61f350761f23bbb3c1da22f14cd920ba91449"
+  },
+  "runner-temp/mouse65-tv-contracts/glass-capture-contracts.log": {
+    "size": 829,
+    "sha256": "2fe034e4acb38ab2cc16745188824a20683d615dd7746fd9ce8c0c91e8e196de"
+  },
+  "runner-temp/mouse65-tv-contracts/glass-persistence-contracts.log": {
+    "size": 483,
+    "sha256": "4e930ffd05bbe4489088647838ae10b72c47770333d40ade63201c1b6560fb0a"
+  },
+  "runner-temp/mouse65-tv-contracts/identity65-contracts.log": {
+    "size": 5022,
+    "sha256": "baaf25d18fbf859e3fed23440b081a35f632413fe0b621736f77fa83cf887776"
+  },
+  "runner-temp/mouse65-tv-contracts/input-anchor-contracts.log": {
+    "size": 8978,
+    "sha256": "797107120eda66d98bf7276aed30fa1487818cfe26357e2112a461451627cb38"
+  },
+  "runner-temp/mouse65-tv-contracts/input-typing-reader-contracts.log": {
+    "size": 1491,
+    "sha256": "05c4533399a4854665f35806e046eb5d1efa6213c1efd7174cb8b0e30573866c"
+  },
+  "runner-temp/mouse65-tv-contracts/library-thumbnail-contracts.log": {
+    "size": 1029,
+    "sha256": "4b20ddc6c4a7d26bef6cdbf3d3e359f90bc0bffed9d5743a5b8830e1606b8da4"
+  },
+  "runner-temp/mouse65-tv-contracts/material-fixture-contracts.log": {
+    "size": 5033,
+    "sha256": "318f9366b213e7ddb8788602339dd7d4ddb32afad1f190b2af65a96c78026fe8"
+  },
+  "runner-temp/mouse65-tv-contracts/native-entrypoint-contracts.log": {
+    "size": 1983,
+    "sha256": "d4b85e2fd2ae5727803d1e17db1e0ac91631b51624ac823410becc37f36d2897"
+  },
+  "runner-temp/mouse65-tv-contracts/native-pointer-contracts.log": {
+    "size": 8014,
+    "sha256": "e5b3bb44562290f343b93dcafacc3d66e99905be9d9c9af842d8adfdbbd548a3"
+  },
+  "runner-temp/mouse65-tv-contracts/notebook-contracts.log": {
+    "size": 3935,
+    "sha256": "8b037f833cac020d099894f47971f57838ba7a530f2c538911b3c19b9281fc16"
+  },
+  "runner-temp/mouse65-tv-contracts/owner65-contracts.log": {
+    "size": 9219,
+    "sha256": "f47262674616f719f662727c48d4213379c34be71379b2e0ac23a14facabd5ca"
+  },
+  "runner-temp/mouse65-tv-contracts/page-theme-contracts.log": {
+    "size": 2587,
+    "sha256": "42fe3aa75ec23b1aa0a01e7b7493824859d5a40599a232b418cf4cddca5a1c09"
+  },
+  "runner-temp/mouse65-tv-contracts/public-policy65-contracts.log": {
+    "size": 1943,
+    "sha256": "c54e015a79415628130c5713130c411584a14d104ae2f5907a561da7ff4fe593"
+  },
+  "runner-temp/mouse65-tv-contracts/release65-readers.log": {
+    "size": 50016,
+    "sha256": "d3ae13a46a62a472b1dad83cb445b20dd75a1f1af1e4d80e111aceb92b235b0c"
+  },
+  "runner-temp/mouse65-tv-contracts/renderer-reader-contracts.log": {
+    "size": 2619,
+    "sha256": "aec1eac66ce636fbc55959b1a709ad4d5af701a9dae836fc440004747e42182f"
+  },
+  "runner-temp/mouse65-tv-contracts/room-capacity65-contracts.log": {
+    "size": 2930,
+    "sha256": "097ed1cde7963395cc409f70a382a4886ec691ad48ff8210cf6254b1e693d635"
+  },
+  "runner-temp/mouse65-tv-contracts/search-account.log": {
+    "size": 4804,
+    "sha256": "417856a76b07a372aab682d1f47d5e064e950005a93dad58d533e42ada2f489b"
+  },
+  "runner-temp/mouse65-tv-contracts/start-page.log": {
+    "size": 5312,
+    "sha256": "155769ad8a971a713a751c00accb91a3229fa5d1f619597a5ef374b4d8815189"
+  },
+  "runner-temp/mouse65-tv-contracts/theme-temperature65-contracts.log": {
+    "size": 1429,
+    "sha256": "4058305ba6da99dbefb4f61ec4d606924d0277d1456927cdba3ead0f513b0405"
+  },
+  "runner-temp/mouse65-tv-contracts/ui-contracts.log": {
+    "size": 30744,
+    "sha256": "e8a944d6bdc34934c470378266e7f83cafc45969e61896c0e0c4b0e0c73b79ae"
+  },
+  "runner-temp/mouse65-tv-contracts/update-driver.log": {
+    "size": 1679,
+    "sha256": "33bc321983ccaff7edd1ac791abaf0300a5c7fb44814910ff4933f6035aaa7a3"
+  },
+  "runner-temp/mouse65-tv-contracts/update65-driver.log": {
+    "size": 6319,
+    "sha256": "ada8fcaa017666591a19ccb51585e9107410d5fe24d3201a00006520a580a8da"
+  },
+  "runner-temp/mouse65-tv-contracts/upgrade-contracts.log": {
+    "size": 3476,
+    "sha256": "ef2c45435751cc7cfa3fc24d563520a4f846aedc29088d3b6beb7ff5fd59bd9e"
+  },
+  "runner.py": {
+    "size": 20126,
+    "sha256": "a3227d9f6f44340a4b8f123f35efc469fbd9b488b99ed5a777f0162cc2ce8942"
+  },
+  "source-after.json": {
+    "size": 1196460,
+    "sha256": "17acb5c2291bad5c3e45d9d1b3f4c014284fddfc8e8f3ed3160901a26d1074ed"
+  },
+  "source-before.json": {
+    "size": 1196460,
+    "sha256": "17acb5c2291bad5c3e45d9d1b3f4c014284fddfc8e8f3ed3160901a26d1074ed"
+  },
+  "step-1-process.log": {
+    "size": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "step-1.sh": {
+    "size": 4726,
+    "sha256": "c23b930ef45663c77a7293e453d8045796d099e5a4fd91dfd3135190b1c0bb0d"
+  },
+  "step-2-process.log": {
+    "size": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "step-2.sh": {
+    "size": 2440,
+    "sha256": "ba2c327a9d112fcdfd7ce04bc67ff5e00949154a98efdc77320d150c0499d684"
+  },
+  "step-3-process.log": {
+    "size": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "step-3.sh": {
+    "size": 154,
+    "sha256": "220e1c663701c3e3942dc021efa47efb2cc0ae4d34b339f5cecc9de63d6687b8"
+  },
+  "step-4-process.log": {
+    "size": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "step-4.sh": {
+    "size": 838,
+    "sha256": "e8cbb07e0f74c3bdb4b38ac7c6b001b29046254488e248a8d68f34fcd949b373"
+  },
+  "versions.json": {
+    "size": 1149,
+    "sha256": "ac87b9226a25f670af4ff222f653e2d851868d63daa9be18bd74aeee9eaee847"
+  },
+  "workflow.yml": {
+    "size": 32703,
+    "sha256": "8ce6967f67e641420b2c2dfd8ffa4bd9d51a0372180bc5a023c06f48f5d715c1"
+  }
+}

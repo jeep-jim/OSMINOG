@@ -92,8 +92,14 @@ base.OWNED_FILES = list(dict.fromkeys(base.OWNED_FILES + [
         'mouse665-fullscreen-thirteen-light-shell.png')]))
 base.OWNED_FILES = list(dict.fromkeys(base.OWNED_FILES + [
     'desktop/mouse-native/capture-priority-napi.h', 'desktop/mouse-native/capture-priority-policy.h',
+    'desktop/mouse-native/capture-priority-observation.h', 'desktop/mouse-native/capture-priority-observation-napi.h',
     'desktop/mouse-665-native-capture-priority.test.cjs', 'desktop/mouse-665-native-menu-capture-smoke.cjs',
     'tools/mouse665-native-menu-capture-evidence.py',
+    *['docs/desktop/evidence/mouse665-source17-native-menu/' + name for name in (
+        'native-menu-capture65.json', 'original-helper.cjs.txt', 'diagnosis.json',
+        'primary-provenance.json', 'README.md')],
+    *['docs/desktop/evidence/mouse665-source18-native-macro/' + name for name in (
+        'original-observation.h.txt', 'apple-header-reproduction.json')],
 ]))
 base.OWNED_FILES = list(dict.fromkeys(base.OWNED_FILES + [
     'desktop/mouse-665-theme-tones.test.cjs', 'desktop/mouse-settings-ui.test.cjs', 'desktop/mouse-page-tone.cjs',
@@ -109,6 +115,25 @@ base.OWNED_FILES = list(dict.fromkeys(base.OWNED_FILES + [
     'tools/mouse665-keychain-consent.cjs', 'tools/mouse665-keychain-consent-evidence.py',
     'tools/mouse665-keychain-consent.test.cjs', 'tools/test_mouse665_keychain_consent.py',
 ]))
+base.OWNED_FILES = list(dict.fromkeys(base.OWNED_FILES + [
+    'desktop/mouse-613-smoke.cjs', 'desktop/mouse-621.test.cjs', 'desktop/mouse-smoke-frames.test.cjs',
+    'desktop/mouse/mouse-612.css', 'desktop/mouse/mouse-615.css', 'desktop/mouse/mouse-620.css',
+    'desktop/mouse/mouse-628.css', 'desktop/mouse/tab-flow.css',
+]))
+
+base.OWNED_FILES = list(dict.fromkeys(base.OWNED_FILES + [
+    'desktop/mouse/mac-polish.css', 'desktop/mouse-room-tabs.test.cjs',
+    *['docs/desktop/evidence/mouse665-source17-owner-drawer/' + name for name in (
+        'mouse665-fullscreen.json', 'owner-write-failure.json', 'package-inspection.json', 'original-archive-manifest.json',
+        'mouse665-fullscreen-sidebar-preview.png', 'mouse665-fullscreen-sidebar-preview-display.png',
+        'mouse665-fullscreen-sidebar-preview-shell.png', 'mouse665-fullscreen-sidebar-underlay.png',
+        'mouse665-fullscreen-sidebar-underlay-display.png',
+        'mouse665-fullscreen-sidebar-underlay-attempt-5-page-9-before.png',
+        'mouse665-fullscreen-sidebar-underlay-attempt-5-page-9-after.png',
+        'mouse665-fullscreen-sidebar-underlay-attempt-5-page-12-before.png',
+        'mouse665-fullscreen-sidebar-underlay-attempt-5-page-12-after.png',
+        'independent-component-review.json', 'sidebar-mismatches.json', 'sidebar-corner-localization.json')],
+]))
 
 def packaged_source_files():
     # Native source is fingerprinted with the full source, while its compiled
@@ -116,7 +141,8 @@ def packaged_source_files():
     return [name for name in _retained_packaged_source_files()
             if name not in ('desktop/mouse665-build.cjs', 'desktop/mouse-native/desktop-wheel-napi.h',
                             'desktop/mouse-native/test-escape-observer.h', 'desktop/mouse-native/test-window-clip.h', 'desktop/mouse-native/capture-priority-napi.h',
-                            'desktop/mouse-native/capture-priority-policy.h')]
+                            'desktop/mouse-native/capture-priority-policy.h', 'desktop/mouse-native/capture-priority-observation.h',
+                            'desktop/mouse-native/capture-priority-observation-napi.h')]
 
 base.packaged_source_files = packaged_source_files
 globals().update({key: value for key, value in vars(base).items() if not key.startswith('__')})

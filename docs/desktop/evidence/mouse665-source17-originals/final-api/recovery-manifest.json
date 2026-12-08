@@ -1,0 +1,29 @@
+{
+  "origin": "Original final GitHub API responses and complete original native job log, recovered from retained tool results after executor reset. No new run or rerun.",
+  "run_id": 48039342857,
+  "attempt": 1,
+  "job_id": 147391628351,
+  "source": "3be3fd9179bef4f51c083b4a8d33d51bbf9208d8",
+  "files": [
+    {
+      "path": "artifacts.json",
+      "bytes": 5101,
+      "sha256": "4f491da9487924b039355334d9ee88786ab86efd30b5e077833d07ba0b5c44e6"
+    },
+    {
+      "path": "jobs.json",
+      "bytes": 11881,
+      "sha256": "0cc6fc80e792ad3ed3837a4863ce0bf9a6273c5b825ada46b4a99c9f74ed5ec8"
+    },
+    {
+      "path": "native-job.log",
+      "bytes": 312720,
+      "sha256": "cc240bf1e8f636aae722b2710ea87c5170a53f7cc01b92b4198b5ab9c976f2fd"
+    },
+    {
+      "path": "run.json",
+      "bytes": 12454,
+      "sha256": "c423dfbf08845ced2a4a43469661b2c63e8b2c2c36676426b7b1eac2319c8e0a"
+    }
+  ]
+}

@@ -1,0 +1,37 @@
+{
+  "schema": 1,
+  "testOnly": true,
+  "loginKeychainModified": false,
+  "originalSelectionStoredInMemoryOnly": true,
+  "ok": false,
+  "activated": true,
+  "restored": true,
+  "ownedKeychainRemoved": false,
+  "originalSelectionSHA256": "778ed9d11536e339aa6f724b097d5428d3bf87f7824b12b7306f3af0d94a59d0",
+  "originalSearchCount": 1,
+  "ownedConsentResource": {
+    "name": "mouse665-consent-a982f83545a4b362104e3c772eb7bfb5",
+    "nonce": "a982f83545a4b362104e3c772eb7bfb5",
+    "pathSHA256": "d1eb1f22abb586d4421414858e92ccdcc979cfb6f1008bc98e3580429bef5b2f",
+    "uid": 501,
+    "directoryDevice": 16777228,
+    "directoryInode": 3146154,
+    "fileDevice": 16777228,
+    "fileInode": 3146158
+  },
+  "privateMaterialReleased": true,
+  "consentScope": "only actual signed65-read after closed immutable64 replacement",
+  "consentResourceCreation": {
+    "filename": "account-upgrade-keychain-create.json",
+    "size": 506,
+    "sha256": "585216a42a98329b0cbee61d6155ba74bbce06869efa0170b7331d427583a7eb"
+  },
+  "isolatedSearchCount": 1,
+  "scenarioSucceeded": false,
+  "ownedProcessesExitedBeforeRestore": false,
+  "cleanupErrors": [
+    "owned-process-exit-unverified"
+  ],
+  "cleanupDiagnostics": [],
+  "cleanupSucceeded": false
+}

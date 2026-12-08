@@ -1,0 +1,15 @@
+✔ opaque drawer glyphs match over independently different translucent backdrops (1.819269ms)
+✔ old native scene, blank glyph-colored image and transparent-only shell cannot supply drawer proof (1.00325ms)
+✔ insufficient opaque ink and invalid pixel mapping are rejected (6.379817ms)
+✔ the single native image precedes shell readback and is not replaced when later pixels are newer (2.349778ms)
+✔ ownership refusal and changed geometry never fall through to a replacement capture (1.49375ms)
+✔ the existing absolute capture budget cannot be extended by a late native result (0.599102ms)
+✔ renderer frame observation is bounded and cannot masquerade as a native presentation acknowledgement (1.48043ms)
+ℹ tests 7
+ℹ suites 0
+ℹ pass 7
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 106.486022

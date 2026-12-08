@@ -49,6 +49,68 @@ function assertCreated(before,after,created,room,source){
  assert.equal(before.active,source);assert.equal(after.active,room);assert.equal(after.ui.desktopId,room);assert.equal(after.ui.classic,created.id);assert.equal(after.ui.homeOpen,false);
  assert.deepEqual(after.members,{...before.members,[created.id]:room});
 }
+// Serialized into the installed renderer. This observes the actual pointer and
+// DOM hit without changing capture, targets, layout or the product drag state.
+function observeHomeDrag(from,to,hitTarget){
+ const source=document.querySelector(from),destination=document.querySelector(to),a=hitTarget(source),b=hitTarget(destination);
+ if(document.querySelectorAll(from).length!==1||document.querySelectorAll(to).length!==1||!a.ready||!b.ready)throw Error('Home drag endpoint is covered or ambiguous');
+ const owner=source.closest('.desk-tab-chip[data-tab]');if(!owner)throw Error('Home drag source has no logical owner');
+ const rect=node=>{const r=node.getBoundingClientRect();return{x:r.x,y:r.y,width:r.width,height:r.height};};
+ const identity=node=>{const chip=node?.closest?.('.desk-tab-chip[data-tab]'),room=node?.closest?.('.desktop-card[data-desk]');return{tab:chip?.dataset.tab||'',room:room?.dataset.desk||'',tag:node?.tagName||'',connected:node?.isConnected===true};};
+ const destinationIdentity=node=>{const chip=node?.closest?.('.desk-tab-chip[data-tab]');return chip?{kind:'tab',id:chip.dataset.tab}:{kind:'room',id:node?.dataset.desk||''};};
+ const contains=(node,target)=>!!node&&!!target&&(node===target||node.contains(target));
+ const witness={schema:1,installedAt:Date.now(),source:{tab:owner.dataset.tab,unique:true,connected:source.isConnected===true,bounds:rect(source)},destination:{...destinationIdentity(destination),unique:true,connected:destination.isConnected===true,bounds:rect(destination)}};
+ globalThis.__mouse662HomeDrag?.dispose();const events=[],captures=[];let overflow=false;
+ const record=e=>{
+  if(events.length>=80){overflow=true;return;}
+  const current=document.querySelector(to),hit=document.elementFromPoint(e.clientX,e.clientY),style=current?getComputedStyle(current):null;
+  events.push({type:e.type,trusted:e.isTrusted,pointerId:e.pointerId,pointerType:e.pointerType,isPrimary:e.isPrimary,button:e.button,buttons:e.buttons,
+   source:contains(owner,e.target),sourceTab:owner.dataset.tab,sourceConnected:owner.isConnected===true,
+   sourceCurrent:document.querySelectorAll(from).length===1&&document.querySelector(from)?.closest('.desk-tab-chip[data-tab]')===owner,
+   captured:owner.hasPointerCapture(e.pointerId),target:identity(e.target),hit:identity(hit),x:e.clientX,y:e.clientY,at:Date.now(),
+   destination:{...destinationIdentity(current),unique:document.querySelectorAll(to).length===1,connected:current?.isConnected===true,
+    enabled:!!current&&!current.disabled,visible:!!style&&style.display!=='none'&&style.visibility==='visible'&&Number(style.opacity)>0,
+    bounds:current?rect(current):null,target:contains(current,e.target),hit:contains(current,hit)}});
+ };
+ const capture=e=>{if(captures.length>=20){overflow=true;return;}captures.push({type:e.type,trusted:e.isTrusted,pointerId:e.pointerId,source:contains(owner,e.target),sourceConnected:owner.isConnected===true,captured:owner.hasPointerCapture(e.pointerId),at:Date.now()});};
+ for(const name of ['pointerdown','pointermove','pointerup'])document.addEventListener(name,record,true);
+ for(const name of ['gotpointercapture','lostpointercapture'])document.addEventListener(name,capture,true);
+ globalThis.__mouse662HomeDrag={events,read(){return{events:events.slice(),captureEvents:captures.slice(),overflow,readAt:Date.now()};},dispose(){
+  for(const name of ['pointerdown','pointermove','pointerup'])document.removeEventListener(name,record,true);
+  for(const name of ['gotpointercapture','lostpointercapture'])document.removeEventListener(name,capture,true);
+  delete globalThis.__mouse662HomeDrag;
+ }};
+ return{points:{a:{x:a.x,y:a.y},b:{x:b.x,y:b.y}},witness};
+}
+function assertHomeDrag(row,pid){
+ const chip=/^\.desk-tab-chip\[data-tab="([a-zA-Z0-9_-]+)"\] \.desk-chip-select$/,
+  source=chip.exec(row.from),tab=chip.exec(row.to),room=/^\[data-desk="(desk-[1-5])"\]$/.exec(row.to);
+ assert.ok(source&&(tab||room),'Home drag logical endpoints');const destination={kind:tab?'tab':'room',id:(tab||room)[1]};
+ const number=value=>typeof value==='number'&&Number.isFinite(value),integer=value=>Number.isSafeInteger(value),
+  rectangle=value=>!!value&&['x','y','width','height'].every(key=>number(value[key]))&&value.width>0&&value.height>0,
+  inside=(point,bounds)=>rectangle(bounds)&&number(point?.x)&&number(point?.y)&&point.x>=bounds.x&&point.x<bounds.x+bounds.width&&point.y>=bounds.y&&point.y<bounds.y+bounds.height;
+ assert.equal(row.source,'CGEvent');assert.equal(row.pid,pid);assert.ok(integer(pid)&&pid>0);assert.ok(rectangle(row.contentBounds)&&number(row.zoom)&&row.zoom>0);
+ const witness=row.witness;assert.equal(witness?.schema,1);assert.ok(integer(witness.installedAt)&&witness.installedAt>0&&integer(row.readAt)&&row.readAt>=witness.installedAt);assert.equal(row.overflow,false);
+ assert.equal(witness.source?.tab,source[1]);assert.equal(witness.source.unique,true);assert.equal(witness.source.connected,true);assert.ok(inside(row.points?.a,witness.source.bounds));
+ assert.equal(witness.destination?.kind,destination.kind);assert.equal(witness.destination.id,destination.id);assert.equal(witness.destination.unique,true);assert.equal(witness.destination.connected,true);assert.ok(inside(row.points?.b,witness.destination.bounds));
+ const native=point=>({x:Math.round(row.contentBounds.x+point.x*row.zoom),y:Math.round(row.contentBounds.y+point.y*row.zoom)}),a=native(row.points.a),b=native(row.points.b);
+ assert.equal(row.posted?.length,18);
+ row.posted.forEach((post,index)=>{const fraction=Math.min(index,16)/16,point={x:Math.round(a.x+(b.x-a.x)*fraction),y:Math.round(a.y+(b.y-a.y)*fraction)};assert.equal(post.phase,index===0?0:index===17?2:1);assert.equal(post.posted,true);assert.equal(post.x,point.x);assert.equal(post.y,point.y);});
+ const events=row.events;assert.ok(Array.isArray(events)&&events.length>=3&&events.length<=80);assert.ok(Array.isArray(row.captureEvents)&&row.captureEvents.length<=20);
+ let clock=witness.installedAt;for(const event of events){assert.ok(['pointerdown','pointermove','pointerup'].includes(event.type));assert.ok(integer(event.at)&&event.at>=clock&&event.at<=row.readAt);clock=event.at;}
+ const downs=events.filter(event=>event.type==='pointerdown'),ups=events.filter(event=>event.type==='pointerup');assert.equal(downs.length,1);assert.equal(ups.length,1);
+ const down=downs[0],up=ups[0],start=events.indexOf(down),end=events.indexOf(up),moves=events.slice(start+1,end);assert.ok(end>start+1&&moves.every(event=>event.type==='pointermove'));
+ assert.ok(integer(down.pointerId)&&down.pointerId>0);const pointer=down.pointerId;
+ for(const event of events){assert.equal(event.trusted,true);assert.equal(event.pointerId,pointer);assert.equal(event.pointerType,'mouse');assert.equal(event.isPrimary,true);assert.ok(number(event.x)&&number(event.y));assert.equal(event.sourceTab,source[1]);assert.equal(typeof event.source,'boolean');assert.equal(typeof event.captured,'boolean');}
+ for(const event of events.slice(0,start).concat(events.slice(end+1))){assert.equal(event.type,'pointermove');assert.equal(event.buttons,0);}
+ for(const event of [down,...moves]){assert.equal(event.source,true);assert.equal(event.sourceCurrent,true);assert.equal(event.sourceConnected,true);assert.equal(event.target?.tab,source[1]);assert.equal(event.target.connected,true);assert.equal(event.buttons,1);}
+ assert.equal(down.button,0);assert.equal(up.button,0);assert.equal(up.buttons,0);assert.deepEqual(native(down),a);assert.deepEqual(native(up),b);
+ let lastPost=0;for(const event of moves){const point=native(event),index=row.posted.findIndex((post,index)=>index>=Math.max(1,lastPost)&&index<=16&&post.x===point.x&&post.y===point.y);assert.ok(index>=1,'Home pointer move differs from its native path');lastPost=index;}
+ const current=up.destination;assert.equal(current?.kind,destination.kind);assert.equal(current.id,destination.id);for(const key of ['unique','connected','enabled','visible','hit'])assert.equal(current[key],true);assert.equal(typeof current.target,'boolean');assert.ok(inside(up,current.bounds));
+ const key=destination.kind==='tab'?'tab':'room';assert.equal(up.hit?.[key],destination.id);assert.equal(up.hit.connected,true);assert.equal(up.target?.connected,true);
+ if(up.source){assert.equal(up.sourceCurrent,true);assert.equal(up.sourceConnected,true);assert.equal(up.target.tab,source[1]);assert.equal(current.target,false);}
+ else{assert.equal(current.target,true);assert.equal(up.target[key],destination.id);assert.notEqual(up.target.tab,source[1]);}
+}
 module.exports=async function homeSmoke({app,win,browser,desktopService,libraryService,js,until,nativeInput,capture,flush,config,mode,report,expectedVersion='6.0.65'}){
  assert.equal(process.platform,'darwin');assert.ok(['6.0.65'].includes(expectedVersion));assert.equal(app.getVersion(),expectedVersion);
  const bank=desktopService.bank,original=copy(bank.snapshot()),globals=copy(bank.global),originalPrefs=await js('MouseTest.prefs()'),room='desk-5',target='desk-1',initialIds=new Set(Object.keys(bank.members)),fixtureIds=[];
@@ -98,12 +160,12 @@ module.exports=async function homeSmoke({app,win,browser,desktopService,libraryS
  }
  async function drag(from,to){
   let previous;await until(async()=>{const state=await driver.nativeClickPresentation({selector:from,win,browser,js}),ready=state.ready&&state.signature===previous;previous=state.ready?state.signature:undefined;return ready;},'Home drag source readiness');
-  const points=await js(`(()=>{const source=document.querySelector(${JSON.stringify(from)}),destination=document.querySelector(${JSON.stringify(to)}),a=(${hit.toString()})(source),b=(${hit.toString()})(destination);if(!a.ready||!b.ready)throw Error('Home drag endpoint is covered');globalThis.__mouse662HomeDrag?.dispose();const owner=source.closest('.desk-tab-chip')||source,events=[],record=e=>{if(events.length<80)events.push({type:e.type,trusted:e.isTrusted,source:owner===e.target||owner.contains(e.target),x:e.clientX,y:e.clientY,at:Date.now()});};for(const name of ['pointerdown','pointermove','pointerup'])document.addEventListener(name,record,true);globalThis.__mouse662HomeDrag={events,dispose(){for(const name of ['pointerdown','pointermove','pointerup'])document.removeEventListener(name,record,true);delete globalThis.__mouse662HomeDrag;}};return{a:{x:a.x,y:a.y},b:{x:b.x,y:b.y}}})()`);
-  const bounds=win.getContentBounds(),zoom=win.webContents.getZoomFactor(),row={from,to,source:'CGEvent',pid:process.pid,points,contentBounds:bounds,zoom,posted:[],events:[]};facts.drags.push(row);
+  const {points,witness}=await js(`(${observeHomeDrag.toString()})(${JSON.stringify(from)},${JSON.stringify(to)},${hit.toString()})`);
+  const bounds=win.getContentBounds(),zoom=win.webContents.getZoomFactor(),row={from,to,source:'CGEvent',pid:process.pid,points,witness,contentBounds:bounds,zoom,posted:[],events:[]};facts.drags.push(row);
   const point=p=>({x:Math.round(bounds.x+p.x*zoom),y:Math.round(bounds.y+p.y*zoom)}),a=point(points.a),b=point(points.b),post=(p,phase)=>{const posted=nativeInput.testMouse(p.x,p.y,phase);row.posted.push({...p,phase,posted});assert.equal(posted,true);};
   try{const pointer=nativeInput.testPointer(a.x,a.y);assert.equal(pointer.postAccess,true);assert.equal(pointer.warpResult,0);await until(()=>js('document.querySelector('+JSON.stringify(from)+').matches(":hover")'),'Home real drag hover');post(a,0);for(let index=1;index<=16;index++){post({x:Math.round(a.x+(b.x-a.x)*index/16),y:Math.round(a.y+(b.y-a.y)*index/16)},1);await sleep(25);if(index===2)await until(()=>js('!!document.querySelector(".desk-chip-ghost")'),'Home native drag ghost');}}
-  finally{post(b,2);await until(()=>js('__mouse662HomeDrag.events.some(event=>event.type==="pointerup")'),'Home trusted drag release');row.events=await js('__mouse662HomeDrag.events.slice()');await js('__mouse662HomeDrag.dispose();true');}
-  assert.ok(row.events.some(event=>event.type==='pointerdown'&&event.trusted&&event.source));assert.ok(row.events.some(event=>event.type==='pointermove'&&event.trusted&&event.source));assert.ok(row.events.some(event=>event.type==='pointerup'&&event.trusted&&event.source));
+  finally{post(b,2);await until(()=>js('__mouse662HomeDrag.events.some(event=>event.type==="pointerup")'),'Home trusted drag release');Object.assign(row,await js('__mouse662HomeDrag.read()'));await js('__mouse662HomeDrag.dispose();true');}
+  assertHomeDrag(row,process.pid);
  }
  let failure;
  try{
@@ -167,4 +229,4 @@ module.exports=async function homeSmoke({app,win,browser,desktopService,libraryS
  }
  return facts;
 };
-module.exports.fixtures={readHome,waitForHome,assertCapacity,assertCreated};
+module.exports.fixtures={readHome,waitForHome,assertCapacity,assertCreated,observeHomeDrag,assertHomeDrag};

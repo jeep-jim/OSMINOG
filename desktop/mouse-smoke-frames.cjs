@@ -100,7 +100,7 @@ function staticThemeProbe(scope=globalThis){
  // opaque --panel surface inside the top chrome, without adding test paint.
  const backgroundAlpha=css=>{const match=/^rgba?\(\s*(\d+(?:\.\d+)?)\s*,\s*(\d+(?:\.\d+)?)\s*,\s*(\d+(?:\.\d+)?)(?:\s*,\s*(\d+(?:\.\d+)?))?\s*\)$/i.exec(String(css).trim());if(!match||!match.slice(1,4).map(Number).every(n=>Number.isInteger(n)&&n>=0&&n<=255))return NaN;const alpha=match[4]===undefined?1:Number(match[4]);return alpha>=0&&alpha<=1?alpha:NaN;};
  const settingsDimmed=scope.document.body?.classList?.contains('sidebar-dimmed')===true;
- let inset=settingsDimmed?0:4;const dataset=scope.document.documentElement.dataset;let selector=settingsDimmed?'#settings-dialog > header strong':'.toolbar>#new-tab',source=settingsDimmed?'computed opaque settings heading':'computed opaque toolbar button',e=scope.document.querySelector(selector);if(!e)throw Error('Static theme button is missing');
+ let inset=settingsDimmed?0:4;const dataset=scope.document.documentElement.dataset;let selector=settingsDimmed?'#settings-dialog > header strong':'.toolbar #new-tab',source=settingsDimmed?'computed opaque settings heading':'computed opaque toolbar button',e=scope.document.querySelector(selector);if(!e)throw Error('Static theme button is missing');
  let style=scope.getComputedStyle(e);
  // Custom Mac and Windows headers give their ordinary controls translucent
  // paint. Its actual active tab keeps the opaque root theme surface instead.

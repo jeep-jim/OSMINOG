@@ -8,6 +8,18 @@ const CLOCK='NSDate.timeIntervalSince1970*1000';
 function nativeClockState(native,pid=process.pid){
  const value=native.capturePriorityState();assert.equal(value.clock,CLOCK);assert.equal(value.pid,pid);assert.ok(Number.isFinite(value.observedAt)&&value.observedAt>0);return value;
 }
+function readDequeueObservation(native,action,{pid,windowNumber,menuBeganAt,token=null}){
+ if(action!=='begin')assert.ok(Number.isSafeInteger(token)&&token>0,'Native dequeue observation token unavailable');
+ const value=action==='begin'?native.testCapturePriorityObservation(action):native.testCapturePriorityObservation(action,token);
+ assert.equal(value.schema,'mouse65-native-capture-dequeue/v1');assert.equal(value.clock,CLOCK);assert.equal(value.pid,pid);assert.equal(value.windowNumber,windowNumber);assert.equal(value.menuBeganAt,menuBeganAt);
+ assert.equal(value.diagnosticOnly,true);assert.equal(value.fixtureOnly,true);assert.ok(Number.isSafeInteger(value.token)&&value.token>0);if(token!==null)assert.equal(value.token,token);
+ assert.ok(Number.isFinite(value.startedAt)&&value.startedAt>=menuBeganAt&&Number.isFinite(value.observedAt)&&value.observedAt>=value.startedAt&&Number.isFinite(value.deadlineAt));assert.equal(value.deadlineAt-value.startedAt,20000);
+ for(const key of ['active','captureBusy','deliveryReady','pending','heldKey','heldButton','owned'])assert.equal(typeof value[key],'boolean');
+ if(action==='begin')assert.equal(value.active,true);if(action==='end')assert.equal(value.active,false);
+ assert.equal(value.eventLimit,16);assert.ok(Array.isArray(value.events)&&value.events.length<=value.eventLimit);
+ for(const key of ['returns','irrelevant','foreignWindow','omitted','errors'])assert.ok(Number.isSafeInteger(value[key])&&value[key]>=0);
+ return value;
+}
 function menuPixels(closed,first,second,actual,region){
  for(const image of [first,second,actual])assert.equal(image.width*image.height,closed.width*closed.height);
  const mask=Buffer.alloc(closed.width*closed.height),counts={stable:0,missing:0};
@@ -33,7 +45,7 @@ module.exports=async function nativeMenuCapture({app,win,browser,globalCapture,c
  const live=()=>[...browser.tabs.values(),...browser.providers.values()].map(page=>({id:page.id,webContentsId:page.view.webContents.id,url:page.view.webContents.getURL(),epoch:page.navigationEpoch||0,visible:page.visible===true,bounds:page.view.getBounds()}));
  const room=()=>js('(({desktopId,tree,slots,active,state})=>({desktopId,tree,slots,active,ids:state.tabs.map(tab=>tab.id)}))(MouseTest.model)');
  const target=async selector=>{const rect=await js(`(()=>{const e=document.querySelector(${JSON.stringify(selector)}),r=e.getBoundingClientRect();return{x:r.x,y:r.y,width:r.width,height:r.height}})()`),content=win.getContentBounds(),zoom=win.webContents.getZoomFactor();return{rect,content,zoom,point:{x:Math.round(content.x+(rect.x+rect.width/2)*zoom),y:Math.round(content.y+(rect.y+rect.height/2)*zoom)}};};
- const oldPopup=Menu.prototype.popup,oldAcquire=globalCapture.acquire,oldRequest=globalCapture.request;let row=null,activeMenu=null,acquisition=null,capturing=false,observing=true,requestSerial=0,acquireSerial=0,invokingRequest=null;
+ const oldPopup=Menu.prototype.popup,oldAcquire=globalCapture.acquire,oldRequest=globalCapture.request;let row=null,activeMenu=null,acquisition=null,capturing=false,observing=true,requestSerial=0,acquireSerial=0,invokingRequest=null,dequeueAttempted=false,dequeueIdentity=null;
  const describe=error=>({name:String(error?.name||'Error').slice(0,80),message:String(error?.message||error).slice(0,1500)});
  const nativeRead=()=>{try{return{value:state()};}catch(error){return{error};}};
  const observationError=(value,error)=>{if(value.errors.length<8)value.errors.push(describe(error));else value.omittedErrors++;};
@@ -46,10 +58,28 @@ module.exports=async function nativeMenuCapture({app,win,browser,globalCapture,c
    if(read.error)event.nativeError=describe(read.error);else event.native=read.value;
    try{const editor=globalCapture.editor;event.capture={requests:globalCapture.requests,captureCount:globalCapture.captureCount,busy:globalCapture.busy,enabled:globalCapture.enabled,registered:globalCapture.registered,shortcut:globalCapture.shortcut,lastError:String(globalCapture.lastError||'').slice(0,1500),activeSession:globalCapture.activeSession,pending:!!globalCapture.pending,editor:editor?{present:true,id:editor.id,destroyed:editor.isDestroyed(),webContentsId:editor.webContents?.id}: {present:false}};}catch(error){event.captureError=describe(error);}
    try{const mediaSourceId=win.getMediaSourceId(),match=/^window:([1-9][0-9]*):[0-9]+$/.exec(mediaSourceId);event.owner={pid:process.pid,browserWindowId:win.id,webContentsId:win.webContents.id,destroyed:win.isDestroyed(),mediaSourceId,windowNumber:match?Number(match[1]):null};}catch(error){event.ownerError=describe(error);}
+   // Read the bounded native witness only at these three stage boundaries.
+   // Failure retains the latest original state before any popup cleanup.
+   if(dequeueAttempted&&['input-before','input-after','failure-before-cleanup'].includes(stage)){
+    try{event.dequeue=readDequeueObservation(native,'read',dequeueIdentity);}catch(error){event.dequeueError=describe(error);}
+   }
    if(stage==='failure-before-cleanup')value.failureBeforeCleanup=event;
    if(value.events.length<value.eventLimit)value.events.push(event);else value.omittedEvents++;
    save();return event;
   }catch(error){observationError(value,error);}
+ };
+ const beginDequeue=()=>{
+  row.dequeueObservation={diagnosticOnly:true};dequeueAttempted=true;
+  try{
+   const source=state(),match=/^window:([1-9][0-9]*):[0-9]+$/.exec(win.getMediaSourceId());assert.ok(match);assert.equal(source.windowNumber,Number(match[1]));
+   dequeueIdentity={pid:process.pid,windowNumber:source.windowNumber,menuBeganAt:source.menuBeganAt};
+   const value=readDequeueObservation(native,'begin',dequeueIdentity);dequeueIdentity.token=value.token;row.dequeueObservation.begin=value;
+  }catch(error){row.dequeueObservation.beginError=describe(error);}
+ };
+ const endDequeue=()=>{
+  if(!dequeueAttempted)return;
+  try{row.dequeueObservation.end=readDequeueObservation(native,'end',dequeueIdentity);}catch(error){row.dequeueObservation.endError=describe(error);}
+  finally{dequeueAttempted=false;dequeueIdentity=null;}
  };
  const returnedFrame=(observedRow,frame)=>{
   if(!observing||!observedRow||observedRow.returnedFrame||!frame||typeof frame.base!=='string')return;
@@ -108,7 +138,7 @@ module.exports=async function nativeMenuCapture({app,win,browser,globalCapture,c
    row.menuState=state();assert.ok(row.menuState.owned&&row.menuState.menuCount>0&&row.menuState.buttonRegion&&row.menuState.screenAlreadyAllowed);assert.equal(row.menu.closedAt,null);
    const first=await capture(prefix+'-menu-first.png',display);await new Promise(resolve=>setTimeout(resolve,60));const second=await capture(prefix+'-menu-second.png',display);
    row.closed=closed.file;row.referenceFirst=first.file;row.referenceSecond=second.file;row.roomBefore=await room();row.liveBefore=live();const requestCount=globalCapture.requests,captureCount=globalCapture.captureCount;
-   capturing=true;row.inputStarted=stamp();row.startedAt=row.inputStarted.observedAt;observe(row,'input-before',{requests:requestCount,captures:captureCount});row.input={source:'CGEvent',trigger,pid:process.pid,pointer,posted:trigger==='button'?native.testClick(screenshot.point.x,screenshot.point.y):native.testKey('CAPTURE')};observe(row,'input-after',{input:row.input});assert.equal(row.input.posted,true);
+   beginDequeue();capturing=true;row.inputStarted=stamp();row.startedAt=row.inputStarted.observedAt;observe(row,'input-before',{requests:requestCount,captures:captureCount});row.input={source:'CGEvent',trigger,pid:process.pid,pointer,posted:trigger==='button'?native.testClick(screenshot.point.x,screenshot.point.y):native.testKey('CAPTURE')};observe(row,'input-after',{input:row.input});assert.equal(row.input.posted,true);
    await until(()=>globalCapture.editor&&!globalCapture.busy,'actual menu screenshot editor');capturing=false;assert.ok(acquisition);assert.equal(globalCapture.requests,requestCount+1);assert.equal(globalCapture.captureCount,captureCount+1);
    row.input.requests={before:requestCount,after:globalCapture.requests};row.input.captures={before:captureCount,after:globalCapture.captureCount};assert.ok(row.screen,'Original returned OS frame was persisted before editor readiness');
    const data=await globalCapture.editor.webContents.executeJavaScript('MouseCaptureTest.test.getFull().toDataURL("image/png")'),frozen=Buffer.from(data.split(',')[1],'base64');row.frozen=await file(prefix+'-frozen.png',frozen,'production capture editor original bitmap');assert.equal(row.frozen.pixelsSha256,row.screen.pixelsSha256);
@@ -116,11 +146,12 @@ module.exports=async function nativeMenuCapture({app,win,browser,globalCapture,c
    row.pixels=menuPixels(closed.pixels,first.pixels,second.pixels,decodePNG(acquisition.bytes),{x:left,y:top,width:right-left,height:bottom-top});assert.equal(row.pixels.matched,true,'Actual first OS bitmap retains stable native menu pixels');
    await until(()=>row.menu.closedAt!==null,'native tracking ends only after OS frame');assert.ok(row.menu.closedAt>=acquisition.completedAt);row.completedNative=state();
    if(trigger==='button'){assert.equal(acquisition.before.lastTrigger,1);assert.equal(acquisition.before.pending,true);assert.ok(acquisition.before.deliveredAt>=row.startedAt);assert.ok(acquisition.before.deliveredAt<=acquisition.startedAt);assert.equal(acquisition.after.delivered,acquisition.before.pendingSerial);assert.equal(row.completedNative.completed,acquisition.before.pendingSerial);assert.equal(row.completedNative.lastCaptured,true);}
-   row.cancel={source:'CGEvent',key:'ESC',pid:process.pid,posted:native.testKey('ESC')};assert.equal(row.cancel.posted,true);await until(()=>!globalCapture.editor,'actual menu capture cancellation');await frames();row.roomAfter=await room();row.liveAfter=live();assert.deepEqual(row.roomAfter,row.roomBefore);assert.deepEqual(row.liveAfter,row.liveBefore);row.completed=stamp();row.completedAt=row.completed.observedAt;proof.rows.push(row);await save();
+   endDequeue();row.cancel={source:'CGEvent',key:'ESC',pid:process.pid,posted:native.testKey('ESC')};assert.equal(row.cancel.posted,true);await until(()=>!globalCapture.editor,'actual menu capture cancellation');await frames();row.roomAfter=await room();row.liveAfter=live();assert.deepEqual(row.roomAfter,row.roomBefore);assert.deepEqual(row.liveAfter,row.liveBefore);row.completed=stamp();row.completedAt=row.completed.observedAt;proof.rows.push(row);await save();
   }
   delete proof.inProgress;proof.passed=true;await save();return proof;
- }catch(error){proof.failure={name:error.name,message:error.message,current:row};observe(row,'failure-before-cleanup',{error:describe(error)});try{await save();}catch(writeError){if(row?.observation)observationError(row.observation,writeError);}throw error;}
- finally{observing=false;capturing=false;Menu.prototype.popup=oldPopup;globalCapture.acquire=oldAcquire;globalCapture.request=oldRequest;if(activeMenu)try{activeMenu.closePopup(win);}catch{}}
+ }catch(error){proof.failure={name:error.name,message:error.message,current:row};observe(row,'failure-before-cleanup',{error:describe(error)});endDequeue();try{await save();}catch(writeError){if(row?.observation)observationError(row.observation,writeError);}throw error;}
+ finally{endDequeue();observing=false;capturing=false;Menu.prototype.popup=oldPopup;globalCapture.acquire=oldAcquire;globalCapture.request=oldRequest;if(activeMenu)try{activeMenu.closePopup(win);}catch{}}
 };
 module.exports.menuPixels=menuPixels;
 module.exports.nativeClockState=nativeClockState;
+module.exports.readDequeueObservation=readDequeueObservation;

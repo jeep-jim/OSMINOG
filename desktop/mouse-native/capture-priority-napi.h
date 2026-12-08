@@ -5,7 +5,10 @@
 // https://developer.apple.com/documentation/appkit/nsapplication/nextevent(matching:until:inmode:dequeue:)
 // https://developer.apple.com/documentation/appkit/nsmenu/didbegintrackingnotification
 #import <objc/runtime.h>
+#include <Carbon/Carbon.h>
+#include <cstdio>
 #include "capture-priority-policy.h"
+#include "capture-priority-observation.h"
 #include <memory>
 namespace mouse_capture_native {
 using namespace mouse_capture_priority;
@@ -27,12 +30,14 @@ static bool lastCaptured=false;
 struct Request {uint64_t serial;unsigned trigger;double at,x,y;NSInteger window;NSUInteger flags;};
 static double now(){return NSDate.date.timeIntervalSince1970*1000;}
 static bool owned(){return mouseWindow&&owner==mouseWindow&&!windowClosing&&NSApp.active&&mouseWindow.visible&&NSApp.mainWindow==mouseWindow&&!NSApp.modalWindow&&!mouseWindow.attachedSheet;}
+#include "capture-priority-observation-napi.h"
 static SEL selector(){return @selector(nextEventMatchingMask:untilDate:inMode:dequeue:);}
 static NSEvent* next(id app,SEL method,NSEventMask mask,NSDate* date,NSRunLoopMode mode,BOOL dequeue){
  NSEvent* event=original?original(app,method,mask,date,mode,dequeue):nil;
+ CaptureDequeueObservation observation(app,event,mask,mode,dequeue);
  if(!installed||app!=NSApp||!dequeue||!event||!NSThread.isMainThread)return event;
- if(!menus.count&&!held.button&&!held.key)return event;
- Event input;switch(event.type){case NSEventTypeLeftMouseDown:input.kind=Kind::leftDown;break;case NSEventTypeLeftMouseUp:input.kind=Kind::leftUp;break;case NSEventTypeLeftMouseDragged:input.kind=Kind::leftDrag;break;case NSEventTypeKeyDown:input.kind=Kind::keyDown;break;case NSEventTypeKeyUp:input.kind=Kind::keyUp;break;default:return event;}
+ if(!menus.count&&!held.button&&!held.key){observation.row.reason=mouse_capture_observation::Reason::noTrackedMenu;return event;}
+ Event input;switch(event.type){case NSEventTypeLeftMouseDown:input.kind=Kind::leftDown;break;case NSEventTypeLeftMouseUp:input.kind=Kind::leftUp;break;case NSEventTypeLeftMouseDragged:input.kind=Kind::leftDrag;break;case NSEventTypeKeyDown:input.kind=Kind::keyDown;break;case NSEventTypeKeyUp:input.kind=Kind::keyUp;break;default:observation.row.reason=mouse_capture_observation::Reason::outsidePolicy;return event;}
  const auto flags=event.modifierFlags;
  input.modifiers=((flags&NSEventModifierFlagControl)?control:0)|((flags&NSEventModifierFlagShift)?shift:0)|((flags&NSEventModifierFlagOption)?option:0)|((flags&NSEventModifierFlagCommand)?command:0);
  if(input.kind==Kind::keyDown||input.kind==Kind::keyUp){input.key=event.keyCode;input.repeat=event.isARepeat;}
@@ -48,9 +53,11 @@ static NSEvent* next(id app,SEL method,NSEventMask mask,NSDate* date,NSRunLoopMo
  // must remain its own click target. The query reads no window content.
  scope.buttonUncovered=scope.active&&input.kind==Kind::leftDown&&[NSWindow windowNumberAtPoint:point belowWindowWithWindowNumber:0]==mouseWindow.windowNumber;
  const Held before=held;const Decision result=decide(input,scope,region,held);
+ observation.policy(input,scope,before,result);
  if(result==Decision::pass)return event;if(result==Decision::consume)return nil;
  const uint64_t request=++serial;const double at=now();const unsigned trigger=result==Decision::button?1u:2u;auto* value=new Request{request,trigger,at,input.x,input.y,mouseWindow.windowNumber,flags};
- if(napi_call_threadsafe_function(delivery,value,napi_tsfn_nonblocking)!=napi_ok){delete value;held=before;return event;}
+ const napi_status queued=napi_call_threadsafe_function(delivery,value,napi_tsfn_nonblocking);observation.queued(queued,request);
+ if(queued!=napi_ok){delete value;held=before;return event;}
  held.pending=true;pendingSerial=request;queuedAt=at;lastTrigger=trigger;return nil;
 }
 static void callJS(napi_env env,napi_value callback,void*,void* raw){
@@ -71,6 +78,7 @@ static napi_value status(napi_env env,napi_callback_info){
  return value;
 }
 static void clear(void*){
+ if(captureObservation.active)captureObservation.end(mouse_capture_observation::Stop::disposed,now());
  installed=false;captureBusy=false;held={};region={};owner=nil;menus=nil;
  for(id token in tokens)[NSNotificationCenter.defaultCenter removeObserver:token];tokens=nil;
  if(applicationClass&&original){Method method=class_getInstanceMethod(applicationClass,selector());if(method&&method_getImplementation(method)==(IMP)next)class_replaceMethod(applicationClass,selector(),(IMP)original,methodTypes);}
@@ -94,7 +102,7 @@ static napi_value install(napi_env env,napi_callback_info info){
   if(!installed||!NSThread.isMainThread||![note.object isKindOfClass:NSMenu.class]||!mouseWindow||!NSApp.active||NSApp.keyWindow!=mouseWindow||NSApp.modalWindow||mouseWindow.attachedSheet)return;
   owner=mouseWindow;[menus addObject:note.object];menuBeganAt=now();
  }]];
- [tokens addObject:[center addObserverForName:NSMenuDidEndTrackingNotification object:nil queue:nil usingBlock:^(NSNotification* note){if([menus containsObject:note.object]){[menus removeObject:note.object];menuEndedAt=now();if(!menus.count)owner=nil;}}]];
+ [tokens addObject:[center addObserverForName:NSMenuDidEndTrackingNotification object:nil queue:nil usingBlock:^(NSNotification* note){if([menus containsObject:note.object]){[menus removeObject:note.object];menuEndedAt=now();if(!menus.count){captureObservation.end(mouse_capture_observation::Stop::ended,menuEndedAt);owner=nil;}}}]];
  [tokens addObject:[center addObserverForName:NSWindowWillCloseNotification object:mouseWindow queue:nil usingBlock:^(NSNotification* note){(void)note;clear(nullptr);}]];
  napi_add_env_cleanup_hook(env,clear,nullptr);return status(env,nullptr);
 }
@@ -128,7 +136,7 @@ static napi_value busy(napi_env env,napi_callback_info info){
  captureBusy=value;return status(env,nullptr);
 }
 static void exports(napi_env env,napi_value target){
- napi_property_descriptor methods[]={{"capturePriorityInstall",0,install,0,0,0,napi_default,0},{"capturePriorityConfigure",0,configure,0,0,0,napi_default,0},{"capturePriorityFinish",0,finish,0,0,0,napi_default,0},{"capturePriorityState",0,status,0,0,0,napi_default,0},{"capturePriorityBusy",0,busy,0,0,0,napi_default,0},{"capturePriorityDispose",0,dispose,0,0,0,napi_default,0}};
+ napi_property_descriptor methods[]={{"capturePriorityInstall",0,install,0,0,0,napi_default,0},{"capturePriorityConfigure",0,configure,0,0,0,napi_default,0},{"capturePriorityFinish",0,finish,0,0,0,napi_default,0},{"capturePriorityState",0,status,0,0,0,napi_default,0},{"capturePriorityBusy",0,busy,0,0,0,napi_default,0},{"capturePriorityDispose",0,dispose,0,0,0,napi_default,0},{"testCapturePriorityObservation",0,testCapturePriorityObservation,0,0,0,napi_default,0}};
  napi_define_properties(env,target,sizeof(methods)/sizeof(methods[0]),methods);
 }
 }

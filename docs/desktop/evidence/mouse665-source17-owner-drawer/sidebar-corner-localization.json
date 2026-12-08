@@ -1,0 +1,701 @@
+{
+  "source": "3be3fd9179bef4f51c083b4a8d33d51bbf9208d8",
+  "declaredPanelRadius": 17,
+  "radiusSource": "desktop/mouse/room-tabs.css:17",
+  "boundsSource": "mouse665-fullscreen.json captures[-1].shell.regions[0].bounds",
+  "pixelMapSha256": "f293040f959b5fe40ae4bba4b30a720c89c8a4f53138e7edb6f1c50d61cb5d7b",
+  "allIntersections": true,
+  "pixels": [
+    {
+      "group": "opaque",
+      "x": 597,
+      "y": 49,
+      "quarter": "top-left",
+      "centerDistance": 17.219175357722563,
+      "minimumDistance": 16.55294535724685,
+      "maximumDistance": 17.88854381999832,
+      "intersectsOuterBorderCircle": true,
+      "delta": [
+        9,
+        3,
+        3
+      ]
+    },
+    {
+      "group": "opaque",
+      "x": 598,
+      "y": 49,
+      "quarter": "top-left",
+      "centerDistance": 16.80773631397161,
+      "minimumDistance": 16.15549442140351,
+      "maximumDistance": 17.46424919657298,
+      "intersectsOuterBorderCircle": true,
+      "delta": [
+        9,
+        3,
+        4
+      ]
+    },
+    {
+      "group": "opaque",
+      "x": 997,
+      "y": 49,
+      "quarter": "top-right",
+      "centerDistance": 16.80773631397161,
+      "minimumDistance": 16.15549442140351,
+      "maximumDistance": 17.46424919657298,
+      "intersectsOuterBorderCircle": true,
+      "delta": [
+        -1,
+        6,
+        2
+      ]
+    },
+    {
+      "group": "opaque",
+      "x": 998,
+      "y": 49,
+      "quarter": "top-right",
+      "centerDistance": 17.219175357722563,
+      "minimumDistance": 16.55294535724685,
+      "maximumDistance": 17.88854381999832,
+      "intersectsOuterBorderCircle": true,
+      "delta": [
+        0,
+        5,
+        1
+      ]
+    },
+    {
+      "group": "opaque",
+      "x": 595,
+      "y": 50,
+      "quarter": "top-left",
+      "centerDistance": 17.334935823359714,
+      "minimumDistance": 16.64331697709324,
+      "maximumDistance": 18.027756377319946,
+      "intersectsOuterBorderCircle": true,
+      "delta": [
+        7,
+        2,
+        2
+      ]
+    },
+    {
+      "group": "opaque",
+      "x": 596,
+      "y": 50,
+      "quarter": "top-left",
+      "centerDistance": 16.80773631397161,
+      "minimumDistance": 16.1245154965971,
+      "maximumDistance": 17.4928556845359,
+      "intersectsOuterBorderCircle": true,
+      "delta": [
+        10,
+        3,
+        4
+      ]
+    },
+    {
+      "group": "opaque",
+      "x": 999,
+      "y": 50,
+      "quarter": "top-right",
+      "centerDistance": 16.80773631397161,
+      "minimumDistance": 16.1245154965971,
+      "maximumDistance": 17.4928556845359,
+      "intersectsOuterBorderCircle": true,
+      "delta": [
+        -1,
+        6,
+        2
+      ]
+    },
+    {
+      "group": "opaque",
+      "x": 1000,
+      "y": 50,
+      "quarter": "top-right",
+      "centerDistance": 17.334935823359714,
+      "minimumDistance": 16.64331697709324,
+      "maximumDistance": 18.027756377319946,
+      "intersectsOuterBorderCircle": true,
+      "delta": [
+        0,
+        4,
+        1
+      ]
+    },
+    {
+      "group": "opaque",
+      "x": 594,
+      "y": 51,
+      "quarter": "top-left",
+      "centerDistance": 17.10263137648707,
+      "minimumDistance": 16.401219466856727,
+      "maximumDistance": 17.804493814764857,
+      "intersectsOuterBorderCircle": true,
+      "delta": [
+        11,
+        5,
+        4
+      ]
+    },
+    {
+      "group": "opaque",
+      "x": 1001,
+      "y": 51,
+      "quarter": "top-right",
+      "centerDistance": 17.10263137648707,
+      "minimumDistance": 16.401219466856727,
+      "maximumDistance": 17.804493814764857,
+      "intersectsOuterBorderCircle": true,
+      "delta": [
+        1,
+        7,
+        1
+      ]
+    },
+    {
+      "group": "opaque",
+      "x": 593,
+      "y": 52,
+      "quarter": "top-left",
+      "centerDistance": 16.98528775146303,
+      "minimumDistance": 16.278820596099706,
+      "maximumDistance": 17.69180601295413,
+      "intersectsOuterBorderCircle": true,
+      "delta": [
+        12,
+        3,
+        4
+      ]
+    },
+    {
+      "group": "opaque",
+      "x": 1002,
+      "y": 52,
+      "quarter": "top-right",
+      "centerDistance": 16.98528775146303,
+      "minimumDistance": 16.278820596099706,
+      "maximumDistance": 17.69180601295413,
+      "intersectsOuterBorderCircle": true,
+      "delta": [
+        -1,
+        7,
+        1
+      ]
+    },
+    {
+      "group": "opaque",
+      "x": 592,
+      "y": 53,
+      "quarter": "top-left",
+      "centerDistance": 16.98528775146303,
+      "minimumDistance": 16.278820596099706,
+      "maximumDistance": 17.69180601295413,
+      "intersectsOuterBorderCircle": true,
+      "delta": [
+        12,
+        3,
+        4
+      ]
+    },
+    {
+      "group": "opaque",
+      "x": 1003,
+      "y": 53,
+      "quarter": "top-right",
+      "centerDistance": 16.98528775146303,
+      "minimumDistance": 16.278820596099706,
+      "maximumDistance": 17.69180601295413,
+      "intersectsOuterBorderCircle": true,
+      "delta": [
+        0,
+        8,
+        1
+      ]
+    },
+    {
+      "group": "opaque",
+      "x": 591,
+      "y": 54,
+      "quarter": "top-left",
+      "centerDistance": 17.10263137648707,
+      "minimumDistance": 16.401219466856727,
+      "maximumDistance": 17.804493814764857,
+      "intersectsOuterBorderCircle": true,
+      "delta": [
+        11,
+        0,
+        -3
+      ]
+    },
+    {
+      "group": "opaque",
+      "x": 1004,
+      "y": 54,
+      "quarter": "top-right",
+      "centerDistance": 17.10263137648707,
+      "minimumDistance": 16.401219466856727,
+      "maximumDistance": 17.804493814764857,
+      "intersectsOuterBorderCircle": true,
+      "delta": [
+        0,
+        7,
+        2
+      ]
+    },
+    {
+      "group": "opaque",
+      "x": 590,
+      "y": 55,
+      "quarter": "top-left",
+      "centerDistance": 17.334935823359714,
+      "minimumDistance": 16.64331697709324,
+      "maximumDistance": 18.027756377319946,
+      "intersectsOuterBorderCircle": true,
+      "delta": [
+        6,
+        -1,
+        -3
+      ]
+    },
+    {
+      "group": "opaque",
+      "x": 1005,
+      "y": 55,
+      "quarter": "top-right",
+      "centerDistance": 17.334935823359714,
+      "minimumDistance": 16.64331697709324,
+      "maximumDistance": 18.027756377319946,
+      "intersectsOuterBorderCircle": true,
+      "delta": [
+        0,
+        4,
+        1
+      ]
+    },
+    {
+      "group": "opaque",
+      "x": 590,
+      "y": 56,
+      "quarter": "top-left",
+      "centerDistance": 16.80773631397161,
+      "minimumDistance": 16.1245154965971,
+      "maximumDistance": 17.4928556845359,
+      "intersectsOuterBorderCircle": true,
+      "delta": [
+        11,
+        -1,
+        -2
+      ]
+    },
+    {
+      "group": "opaque",
+      "x": 1005,
+      "y": 56,
+      "quarter": "top-right",
+      "centerDistance": 16.80773631397161,
+      "minimumDistance": 16.1245154965971,
+      "maximumDistance": 17.4928556845359,
+      "intersectsOuterBorderCircle": true,
+      "delta": [
+        1,
+        6,
+        2
+      ]
+    },
+    {
+      "group": "opaque",
+      "x": 589,
+      "y": 57,
+      "quarter": "top-left",
+      "centerDistance": 17.219175357722563,
+      "minimumDistance": 16.55294535724685,
+      "maximumDistance": 17.88854381999832,
+      "intersectsOuterBorderCircle": true,
+      "delta": [
+        11,
+        -1,
+        -4
+      ]
+    },
+    {
+      "group": "opaque",
+      "x": 1006,
+      "y": 57,
+      "quarter": "top-right",
+      "centerDistance": 17.219175357722563,
+      "minimumDistance": 16.55294535724685,
+      "maximumDistance": 17.88854381999832,
+      "intersectsOuterBorderCircle": true,
+      "delta": [
+        1,
+        8,
+        1
+      ]
+    },
+    {
+      "group": "opaque",
+      "x": 589,
+      "y": 58,
+      "quarter": "top-left",
+      "centerDistance": 16.80773631397161,
+      "minimumDistance": 16.15549442140351,
+      "maximumDistance": 17.46424919657298,
+      "intersectsOuterBorderCircle": true,
+      "delta": [
+        11,
+        -1,
+        -3
+      ]
+    },
+    {
+      "group": "opaque",
+      "x": 1006,
+      "y": 58,
+      "quarter": "top-right",
+      "centerDistance": 16.80773631397161,
+      "minimumDistance": 16.15549442140351,
+      "maximumDistance": 17.46424919657298,
+      "intersectsOuterBorderCircle": true,
+      "delta": [
+        0,
+        6,
+        1
+      ]
+    },
+    {
+      "group": "alpha",
+      "x": 589,
+      "y": 622,
+      "quarter": "bottom-left",
+      "centerDistance": 16.80773631397161,
+      "minimumDistance": 16.15549442140351,
+      "maximumDistance": 17.46424919657298,
+      "intersectsOuterBorderCircle": true,
+      "delta": [
+        9,
+        6,
+        3
+      ]
+    },
+    {
+      "group": "alpha",
+      "x": 1006,
+      "y": 622,
+      "quarter": "bottom-right",
+      "centerDistance": 16.80773631397161,
+      "minimumDistance": 16.15549442140351,
+      "maximumDistance": 17.46424919657298,
+      "intersectsOuterBorderCircle": true,
+      "delta": [
+        1,
+        1,
+        -4
+      ]
+    },
+    {
+      "group": "alpha",
+      "x": 589,
+      "y": 623,
+      "quarter": "bottom-left",
+      "centerDistance": 17.219175357722563,
+      "minimumDistance": 16.55294535724685,
+      "maximumDistance": 17.88854381999832,
+      "intersectsOuterBorderCircle": true,
+      "delta": [
+        8,
+        6,
+        2
+      ]
+    },
+    {
+      "group": "alpha",
+      "x": 1006,
+      "y": 623,
+      "quarter": "bottom-right",
+      "centerDistance": 17.219175357722563,
+      "minimumDistance": 16.55294535724685,
+      "maximumDistance": 17.88854381999832,
+      "intersectsOuterBorderCircle": true,
+      "delta": [
+        1,
+        0,
+        -3
+      ]
+    },
+    {
+      "group": "alpha",
+      "x": 590,
+      "y": 624,
+      "quarter": "bottom-left",
+      "centerDistance": 16.80773631397161,
+      "minimumDistance": 16.1245154965971,
+      "maximumDistance": 17.4928556845359,
+      "intersectsOuterBorderCircle": true,
+      "delta": [
+        9,
+        6,
+        3
+      ]
+    },
+    {
+      "group": "alpha",
+      "x": 1005,
+      "y": 624,
+      "quarter": "bottom-right",
+      "centerDistance": 16.80773631397161,
+      "minimumDistance": 16.1245154965971,
+      "maximumDistance": 17.4928556845359,
+      "intersectsOuterBorderCircle": true,
+      "delta": [
+        1,
+        1,
+        -4
+      ]
+    },
+    {
+      "group": "alpha",
+      "x": 590,
+      "y": 625,
+      "quarter": "bottom-left",
+      "centerDistance": 17.334935823359714,
+      "minimumDistance": 16.64331697709324,
+      "maximumDistance": 18.027756377319946,
+      "intersectsOuterBorderCircle": true,
+      "delta": [
+        5,
+        4,
+        2
+      ]
+    },
+    {
+      "group": "alpha",
+      "x": 1005,
+      "y": 625,
+      "quarter": "bottom-right",
+      "centerDistance": 17.334935823359714,
+      "minimumDistance": 16.64331697709324,
+      "maximumDistance": 18.027756377319946,
+      "intersectsOuterBorderCircle": true,
+      "delta": [
+        1,
+        0,
+        -3
+      ]
+    },
+    {
+      "group": "alpha",
+      "x": 591,
+      "y": 626,
+      "quarter": "bottom-left",
+      "centerDistance": 17.10263137648707,
+      "minimumDistance": 16.401219466856727,
+      "maximumDistance": 17.804493814764857,
+      "intersectsOuterBorderCircle": true,
+      "delta": [
+        9,
+        7,
+        3
+      ]
+    },
+    {
+      "group": "alpha",
+      "x": 1004,
+      "y": 626,
+      "quarter": "bottom-right",
+      "centerDistance": 17.10263137648707,
+      "minimumDistance": 16.401219466856727,
+      "maximumDistance": 17.804493814764857,
+      "intersectsOuterBorderCircle": true,
+      "delta": [
+        2,
+        0,
+        -4
+      ]
+    },
+    {
+      "group": "alpha",
+      "x": 592,
+      "y": 627,
+      "quarter": "bottom-left",
+      "centerDistance": 16.98528775146303,
+      "minimumDistance": 16.278820596099706,
+      "maximumDistance": 17.69180601295413,
+      "intersectsOuterBorderCircle": true,
+      "delta": [
+        11,
+        7,
+        3
+      ]
+    },
+    {
+      "group": "alpha",
+      "x": 1003,
+      "y": 627,
+      "quarter": "bottom-right",
+      "centerDistance": 16.98528775146303,
+      "minimumDistance": 16.278820596099706,
+      "maximumDistance": 17.69180601295413,
+      "intersectsOuterBorderCircle": true,
+      "delta": [
+        2,
+        -1,
+        -4
+      ]
+    },
+    {
+      "group": "alpha",
+      "x": 593,
+      "y": 628,
+      "quarter": "bottom-left",
+      "centerDistance": 16.98528775146303,
+      "minimumDistance": 16.278820596099706,
+      "maximumDistance": 17.69180601295413,
+      "intersectsOuterBorderCircle": true,
+      "delta": [
+        11,
+        8,
+        3
+      ]
+    },
+    {
+      "group": "alpha",
+      "x": 1002,
+      "y": 628,
+      "quarter": "bottom-right",
+      "centerDistance": 16.98528775146303,
+      "minimumDistance": 16.278820596099706,
+      "maximumDistance": 17.69180601295413,
+      "intersectsOuterBorderCircle": true,
+      "delta": [
+        2,
+        -1,
+        -5
+      ]
+    },
+    {
+      "group": "alpha",
+      "x": 594,
+      "y": 629,
+      "quarter": "bottom-left",
+      "centerDistance": 17.10263137648707,
+      "minimumDistance": 16.401219466856727,
+      "maximumDistance": 17.804493814764857,
+      "intersectsOuterBorderCircle": true,
+      "delta": [
+        11,
+        8,
+        3
+      ]
+    },
+    {
+      "group": "alpha",
+      "x": 1001,
+      "y": 629,
+      "quarter": "bottom-right",
+      "centerDistance": 17.10263137648707,
+      "minimumDistance": 16.401219466856727,
+      "maximumDistance": 17.804493814764857,
+      "intersectsOuterBorderCircle": true,
+      "delta": [
+        1,
+        -1,
+        -5
+      ]
+    },
+    {
+      "group": "alpha",
+      "x": 595,
+      "y": 630,
+      "quarter": "bottom-left",
+      "centerDistance": 17.334935823359714,
+      "minimumDistance": 16.64331697709324,
+      "maximumDistance": 18.027756377319946,
+      "intersectsOuterBorderCircle": true,
+      "delta": [
+        6,
+        4,
+        1
+      ]
+    },
+    {
+      "group": "alpha",
+      "x": 596,
+      "y": 630,
+      "quarter": "bottom-left",
+      "centerDistance": 16.80773631397161,
+      "minimumDistance": 16.1245154965971,
+      "maximumDistance": 17.4928556845359,
+      "intersectsOuterBorderCircle": true,
+      "delta": [
+        10,
+        7,
+        2
+      ]
+    },
+    {
+      "group": "alpha",
+      "x": 999,
+      "y": 630,
+      "quarter": "bottom-right",
+      "centerDistance": 16.80773631397161,
+      "minimumDistance": 16.1245154965971,
+      "maximumDistance": 17.4928556845359,
+      "intersectsOuterBorderCircle": true,
+      "delta": [
+        1,
+        0,
+        -3
+      ]
+    },
+    {
+      "group": "alpha",
+      "x": 597,
+      "y": 631,
+      "quarter": "bottom-left",
+      "centerDistance": 17.219175357722563,
+      "minimumDistance": 16.55294535724685,
+      "maximumDistance": 17.88854381999832,
+      "intersectsOuterBorderCircle": true,
+      "delta": [
+        10,
+        7,
+        3
+      ]
+    },
+    {
+      "group": "alpha",
+      "x": 598,
+      "y": 631,
+      "quarter": "bottom-left",
+      "centerDistance": 16.80773631397161,
+      "minimumDistance": 16.15549442140351,
+      "maximumDistance": 17.46424919657298,
+      "intersectsOuterBorderCircle": true,
+      "delta": [
+        10,
+        7,
+        2
+      ]
+    },
+    {
+      "group": "alpha",
+      "x": 997,
+      "y": 631,
+      "quarter": "bottom-right",
+      "centerDistance": 16.80773631397161,
+      "minimumDistance": 16.15549442140351,
+      "maximumDistance": 17.46424919657298,
+      "intersectsOuterBorderCircle": true,
+      "delta": [
+        1,
+        0,
+        -3
+      ]
+    }
+  ],
+  "scope": "Declared CSS geometry localization only; not a native computed-style observation or replay."
+}

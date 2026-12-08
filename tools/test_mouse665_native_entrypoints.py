@@ -74,6 +74,20 @@ class Mac65Entrypoints(unittest.TestCase):
         self.assertIn('desktop/mouse-665-input-typing-smoke.cjs', installed)
         self.assertIn('desktop/mouse/appearance.css', installed)
         self.assertNotIn('desktop/mouse665-build.cjs', installed)
+        for name in ('desktop/mouse-native/capture-priority-observation.h',
+                     'desktop/mouse-native/capture-priority-observation-napi.h'):
+            self.assertIn(name, names)
+            self.assertNotIn(name, installed)
+        for name in ('desktop/mouse-665-native-menu-capture-smoke.cjs',
+                     'desktop/mouse-native-build.cjs'):
+            self.assertIn(name, names)
+        self.assertIn('desktop/mouse-665-native-menu-capture-smoke.cjs', installed)
+        for leaf in ('native-menu-capture65.json', 'original-helper.cjs.txt', 'diagnosis.json',
+                     'primary-provenance.json', 'README.md'):
+            name = 'docs/desktop/evidence/mouse665-source17-native-menu/' + leaf
+            self.assertIn(name, names)
+            self.assertNotIn(name, installed)
+            self.assertTrue((Path(__file__).resolve().parents[1] / name).is_file())
         for name in ('desktop/mouse-native/test-window-clip.h', 'desktop/mouse-665-window-clip.cjs',
                      'tools/mouse665-window-clip-evidence.py', 'tools/test_mouse665_window_clip.py',
                      'tools/fixtures/mouse665-native-clip-synthetic.json'):

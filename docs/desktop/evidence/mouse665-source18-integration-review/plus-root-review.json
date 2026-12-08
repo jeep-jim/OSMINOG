@@ -1,0 +1,183 @@
+{
+  "schema": 1,
+  "verdict": "SCOPED_APPROVE_FOR_INTEGRATION_ONLY",
+  "reviewed": {
+    "commit": "4bbc2023565c9db2a4962ae8787a80dd46debb28",
+    "tree": "5c19faab2751649e136774700dba7d625f7e5796",
+    "parents": [
+      "3be3fd9179bef4f51c083b4a8d33d51bbf9208d8"
+    ]
+  },
+  "base": {
+    "commit": "3be3fd9179bef4f51c083b4a8d33d51bbf9208d8",
+    "tree": "d662957aa1f06deca054ea20dad79aa23498cdc6",
+    "parents": [
+      "a72dcbd306abd3969b5366917fdba0dd3cb436fd"
+    ]
+  },
+  "method": "Root inspected the complete cumulative 25-file patch, live tab insertion and fitting implementation, paired producer/readers and original retained guards. Remote commit and file blobs were read back. No new broad or native run was performed by this review.",
+  "files": [
+    {
+      "path": "desktop/mouse-613-smoke.cjs",
+      "bytes": 12727,
+      "sha256": "17049741b113d278b631fd1f42ad8725bfb9433fca2f2c2502bd38d39fc585a2",
+      "blob": "cde2464343b5ef8fcdd5f4835eab5e7360f129e2"
+    },
+    {
+      "path": "desktop/mouse-613.test.cjs",
+      "bytes": 18569,
+      "sha256": "6f85dedad09717745c23d800f9d3f9cc8c156bae2f4aca06da500a6c3ed5abcd",
+      "blob": "24197914942d4f59b9aefd5dc173a416c4f9c377"
+    },
+    {
+      "path": "desktop/mouse-621.test.cjs",
+      "bytes": 26218,
+      "sha256": "6c70bc7cb3c5ddd369b6c27d21be8192133c5946d47dbff541144e2957fc5b71",
+      "blob": "a26fd017ce3b9649a3d5b6a37057b97ccb9f36b8"
+    },
+    {
+      "path": "desktop/mouse-665-fullscreen-smoke.cjs",
+      "bytes": 44081,
+      "sha256": "94ef3296b7ee16773647d345c179852c3e905e7f62b6a76b7ddf805c62ad61b7",
+      "blob": "e478d3e64a7d1e29a9a9f060cfc22efc78441de8"
+    },
+    {
+      "path": "desktop/mouse-665-room-capacity.test.cjs",
+      "bytes": 17864,
+      "sha256": "f08991cdfa5c4f642d763b81da955ccc5659b5834a5bef2cb5540120d6eec479",
+      "blob": "60498084061a5dcfb1821895c7ac9ccb2900c364"
+    },
+    {
+      "path": "desktop/mouse-burrow.test.cjs",
+      "bytes": 59093,
+      "sha256": "69999d138e6c0563575ac8f57006608cc0e08050858baff9aa64d2945c60cc8c",
+      "blob": "e25ac2d2a6128455351d2b17035e2db5a453ae8a"
+    },
+    {
+      "path": "desktop/mouse-smoke-frames.cjs",
+      "bytes": 20239,
+      "sha256": "e5d401ab831ef9b1e279ae118d1dac1a1c92c102e844921d1f13a870ea4aa178",
+      "blob": "907ab739a9d281998b7f43e487800285f80832e7"
+    },
+    {
+      "path": "desktop/mouse-smoke-frames.test.cjs",
+      "bytes": 41264,
+      "sha256": "94e25040de86b8eca92c0f654416ef047cf6f9550f35353389f9a6d86e3d561f",
+      "blob": "f9a4b274a7dbb88c1ed3b4281fd0901894ac5178"
+    },
+    {
+      "path": "desktop/mouse/browser.css",
+      "bytes": 9224,
+      "sha256": "74372021e62476d71c815cec52dda18556b1d50195abe78bdde72bfa190ff333",
+      "blob": "77a1e58ac6eaf465290fd481eb67cf3ced6c2a7b"
+    },
+    {
+      "path": "desktop/mouse/browser.js",
+      "bytes": 84128,
+      "sha256": "9c90fd6eaecc367db1965e245573fca7ebf7bbcf2d49fdcbec97672a8e2d4979",
+      "blob": "9c9f69fc495fa3809f75cabad9a47fd877bf28fc"
+    },
+    {
+      "path": "desktop/mouse/index.html",
+      "bytes": 28614,
+      "sha256": "e4cc4409493fd7b59865f7f7a8430f65586c290e3d8d3bc3b54760bbed3c5c4c",
+      "blob": "a3896753833706779529bcbe3ca1949578b0d038"
+    },
+    {
+      "path": "desktop/mouse/mouse-612.css",
+      "bytes": 1674,
+      "sha256": "c0936daeb756b85f9846a8b12f9e9fdb750f2351acb3a68c817be7cac3b535e4",
+      "blob": "6069516acf4be96b915fadd5e47ab9ae1f8e0732"
+    },
+    {
+      "path": "desktop/mouse/mouse-613-ui.js",
+      "bytes": 25999,
+      "sha256": "484bef4bc1ffcf8954c9981e60a862313cf49b4e3d3a235253219c744953bac4",
+      "blob": "113038212b391f7766503819740d6989aee5ed40"
+    },
+    {
+      "path": "desktop/mouse/mouse-613.css",
+      "bytes": 4338,
+      "sha256": "c957c9fd46ef19072524b0a71db79e10f0a9d58d49af0e0723dc4f6d7de34ec2",
+      "blob": "067c193106289dae9b2fc00d06cde50406dcb9cb"
+    },
+    {
+      "path": "desktop/mouse/mouse-615.css",
+      "bytes": 1599,
+      "sha256": "81d5909e9d65a92e5459243bb4f499911549d76c2d9e59b5845a93ec4bd8c38f",
+      "blob": "0b324ca0167493af5b73639b3339e78063963367"
+    },
+    {
+      "path": "desktop/mouse/mouse-620.css",
+      "bytes": 7685,
+      "sha256": "d2bebad6c51d1b03ae7d965e3318e3a5b286ec6140ed8fe796bb6907ce6c0727",
+      "blob": "d15fe70ae61b7e3ced64bee5485e0f560f14d533"
+    },
+    {
+      "path": "desktop/mouse/mouse-621.css",
+      "bytes": 7201,
+      "sha256": "bc5c4988592728505fd95f69945f59929e504ad4f97d934f63ec132201afa0cd",
+      "blob": "0a70ca60ff692ab5c0223835388f671499c16705"
+    },
+    {
+      "path": "desktop/mouse/mouse-628.css",
+      "bytes": 6633,
+      "sha256": "0ce04cd7396402e7e0320e9e2ba5b25f60da9927c20ea009d724bb7d6939a997",
+      "blob": "1c919763e320125101c2eb28722158b833c010d2"
+    },
+    {
+      "path": "desktop/mouse/tab-flow.css",
+      "bytes": 785,
+      "sha256": "daabcc66b3b68495707406cdde1e42551a60dce80c6ea3df17d0a562eadb6269",
+      "blob": "ca6077a8651f0ef9ef644d2693a708b626d07bc5"
+    },
+    {
+      "path": "tools/mouse-room-tabs-ui-check.cjs",
+      "bytes": 47728,
+      "sha256": "3ab86a77a164724e1d20103f917006a9011d402249fcc9db91278c9a7a5b1def",
+      "blob": "37332c18b415b918301f50554abdbf3367279596"
+    },
+    {
+      "path": "tools/mouse665-fullscreen-evidence.py",
+      "bytes": 41012,
+      "sha256": "ad5446b55881ce95f9f9c04ab0307ac9869be407c2bba68b991d4e5ebbfcba5b",
+      "blob": "3643634bdbdcd56794f038ce75745fac2c987d6c"
+    },
+    {
+      "path": "tools/mouse665-gestures-evidence.py",
+      "bytes": 39557,
+      "sha256": "575c699a6e76f4a0672716c837df234c57240423763f3c1faf67a877147bfadb",
+      "blob": "381b9a42d83ceb6d7207e0f9f78bf99296d338b7"
+    },
+    {
+      "path": "tools/mouse665-macos-native.py",
+      "bytes": 12633,
+      "sha256": "dbb03d97f07dd3d2ff7f8c46ef1b5f696422b0486470a00260ede86c16231593",
+      "blob": "1b105ecfd78d3f51b4b8d4f3420882aa87e7949d"
+    },
+    {
+      "path": "tools/test_mouse665_gestures_evidence.py",
+      "bytes": 17911,
+      "sha256": "ea26aeec47fb8f8a88472848af887d0aac91574640dc1ec36fe4f8ac453c5b79",
+      "blob": "93d2bcf3ac6c32459a7e1a55c0b79464887a828e"
+    },
+    {
+      "path": "tools/test_mouse665_owner_evidence.py",
+      "bytes": 39311,
+      "sha256": "646809957b7417f91441d9753fa2bcee5fa34e988be9f1ddfc27f48000b56e2d",
+      "blob": "62d171462883b4442c820e58958150d598640fef"
+    }
+  ],
+  "findings": [
+    "Existing new-tab button and handler remain the sole room/outside boundary; no second separator is introduced.",
+    "Only the newly created live ID moves to the final available placed slot or the first outside position, retaining the other order, sides and room/profile/latest-request guards.",
+    "Renderer reserves 28px for the reachable plus, keeps the active tab visible and notices changed active index without resetting unrelated manual scrolling.",
+    "Existing 13/100/101 producer and paired reader require one plus, placed/plus/outside ordering, no overlap and the actual 101st new ID at index12.",
+    "All original native input, live identity, navigation and pixel comparisons remain required."
+  ],
+  "limits": [
+    "Author scoped executions overlap and are not summed as independent suites.",
+    "Source inventories do not assert built ASAR equality.",
+    "Integrated installed/native acceptance remains pending."
+  ]
+}

@@ -1,0 +1,19 @@
+{
+  "schema": "mouse65-apple-assertmacros-primary/v1",
+  "repository": "apple-oss-distributions/xnu",
+  "refRequested": "main",
+  "path": "EXTERNAL_HEADERS/AssertMacros.h",
+  "url": "https://github.com/apple-oss-distributions/xnu/blob/main/EXTERNAL_HEADERS/AssertMacros.h",
+  "remoteGitBlob": "f2d3274885c5e8b4c533e3614c14e90c6cf2c771",
+  "localGitBlob": "f2d3274885c5e8b4c533e3614c14e90c6cf2c771",
+  "original": {
+    "path": "/workspace/scratch/a374ff1d4465/native-menu-peer-review/AssertMacros.h",
+    "bytes": 59202,
+    "sha256": "62b668ee469e7f9724e6772678cfebd9b8fad034697b0a17f303a14735f51dfd"
+  },
+  "relevantLines": {
+    "defaultEnabled": 1285,
+    "checkMacro": 1291
+  },
+  "actualInstalledAppleSDKInspected": false
+}

@@ -84,3 +84,59 @@ test('Home empty capacity never promotes background windows and a full room does
  const tree=L.preset(12),tabs=Array.from({length:12},(_,i)=>({id:'placed-'+i,url:'https://placed.test/'+i})),slots=Object.fromEntries(L.leaves(tree).map((pane,i)=>[pane,tabs[i].id])),full=preview.roomSlots({id:'desk-2',tree,slots,tabs:[...tabs,outside]});
  assert.equal(full.positions.filter(position=>position.tab).length,12);assert.deepEqual(Array.from(full.outside,tab=>tab.id),['outside']);assert.ok(full.positions.every(position=>position.tab.id!=='outside'));
 });
+
+const home65=require('./mouse-665-home-smoke.cjs').fixtures,{nativeHitTarget}=require('./mouse-smoke-hit-target.cjs');
+// Portable DOM doubles execute the exact serialized observer. They do not
+// represent native input; installed receipts still require actual CGEvent.
+function observedHomeDrag({kind='room',retarget=false,covered=false}={}){
+ const from='.desk-tab-chip[data-tab="source-tab"] .desk-chip-select',to=kind==='room'?'[data-desk="desk-1"]':'.desk-tab-chip[data-tab="destination-tab"] .desk-chip-select';
+ const listeners=new Map(),style={display:'block',visibility:'visible',opacity:'1',pointerEvents:'auto',overflowX:'visible',overflowY:'visible'};
+ let clock=1000,captured=false;const document={defaultView:{innerWidth:1024,innerHeight:678,getComputedStyle:()=>style},addEventListener(type,fn){listeners.set(type,fn);},removeEventListener(type,fn){assert.equal(listeners.get(type),fn);listeners.delete(type);}};
+ function element(tag,box,dataset={},parent=null){const node={tagName:tag,dataset,parentElement:parent,ownerDocument:document,isConnected:true,disabled:false,clientLeft:0,clientTop:0,clientWidth:box.width,clientHeight:box.height,
+  getBoundingClientRect(){return{...box,left:box.x,top:box.y,right:box.x+box.width,bottom:box.y+box.height};},getClientRects(){return[this.getBoundingClientRect()];},
+  matches(){return false;},closest(selector){for(let current=this;current;current=current.parentElement){if(selector==='.desk-tab-chip[data-tab]'&&current.dataset.tab)return current;if(selector==='.desktop-card[data-desk]'&&current.dataset.desk)return current;}return null;},
+  contains(other){for(let current=other;current;current=current.parentElement)if(current===this)return true;return false;},hasPointerCapture(id){assert.equal(id,7);return captured;},
+  setPointerCapture(){throw Error('observer must not set capture');},releasePointerCapture(){throw Error('observer must not release capture');}};return node;}
+ const sourceBounds={x:200,y:338,width:168,height:26},destinationBounds=kind==='room'?{x:250,y:450,width:170,height:70}:{x:40,y:338,width:132,height:26};
+ const owner=element('DIV',sourceBounds,{tab:'source-tab'}),source=element('BUTTON',sourceBounds,{},owner),destinationOwner=element('DIV',destinationBounds,kind==='room'?{desk:'desk-1'}:{tab:'destination-tab'}),destination=kind==='room'?destinationOwner:element('BUTTON',destinationBounds,{},destinationOwner),destinationChild=element('SPAN',destinationBounds,{},destination),foreign=element('DIV',{x:0,y:0,width:1024,height:678});
+ const inside=(x,y,box)=>x>=box.x&&x<box.x+box.width&&y>=box.y&&y<box.y+box.height;
+ document.querySelector=selector=>selector===from?source:selector===to?destination:null;document.querySelectorAll=selector=>document.querySelector(selector)?[document.querySelector(selector)]:[];
+ let cover=false;document.elementFromPoint=(x,y)=>inside(x,y,destinationBounds)?(cover?foreign:destinationChild):inside(x,y,sourceBounds)?source:foreign;
+ const context=vm.createContext({document,getComputedStyle:()=>style,Date:{now:()=>++clock}}),observed=vm.runInContext(`(${home65.observeHomeDrag.toString()})(${JSON.stringify(from)},${JSON.stringify(to)},${nativeHitTarget.toString()})`,context);
+ const row={from,to,source:'CGEvent',pid:26884,...JSON.parse(JSON.stringify(observed)),contentBounds:{x:0,y:30,width:1024,height:678},zoom:1,posted:[]},a={x:row.points.a.x,y:row.points.a.y+30},b={x:row.points.b.x,y:row.points.b.y+30};
+ const emit=(type,target,point,buttons,button)=>listeners.get(type)({type,target,isTrusted:true,pointerId:7,pointerType:'mouse',isPrimary:true,buttons,button,clientX:point.x,clientY:point.y});
+ emit('pointermove',source,row.points.a,0,-1);emit('pointerdown',source,row.points.a,1,0);
+ for(let index=0;index<18;index++){const fraction=Math.min(index,16)/16,post={x:Math.round(a.x+(b.x-a.x)*fraction),y:Math.round(a.y+(b.y-a.y)*fraction),phase:index===0?0:index===17?2:1,posted:true};row.posted.push(post);if(index>=1&&index<=16){captured=true;emit('pointermove',owner,{x:post.x,y:post.y-30},1,-1);}}
+ cover=covered;captured=!retarget;emit('pointerup',retarget?destinationChild:owner,row.points.b,0,0);
+ Object.assign(row,JSON.parse(JSON.stringify(context.__mouse662HomeDrag.read())));context.__mouse662HomeDrag.dispose();assert.equal(listeners.size,0);
+ return row;
+}
+test('Home native witness accepts captured source and independently hit destination releases for both drag kinds',()=>{
+ for(const kind of ['room','tab'])for(const retarget of [false,true]){
+  const row=observedHomeDrag({kind,retarget});home65.assertHomeDrag(row,26884);const up=row.events.at(-1);
+  assert.equal(up.source,!retarget);assert.equal(up.destination.target,retarget);assert.equal(up.destination.hit,true);
+  if(retarget)assert.equal(row.events.some(event=>event.type==='pointerup'&&event.trusted&&event.source),false,'The historical predicate refuses this otherwise completely witnessed release');
+ }
+});
+test('Home release observer uses the current hit, not the product transfer outcome or desired selector',()=>{
+ const row=observedHomeDrag({retarget:true,covered:true});assert.equal(row.events.at(-1).destination.hit,false);assert.throws(()=>home65.assertHomeDrag(row,26884));
+});
+test('Home pointer witness rejects foreign pointers, targets, geometry, buttons and untrusted releases',()=>{
+ const positive=observedHomeDrag({retarget:true});
+ const changes=[
+  row=>row.events.at(-1).pointerId++,row=>row.events.at(-1).pointerId=true,row=>row.events.at(-1).trusted=false,
+  row=>row.events[2].source=false,row=>row.events[2].sourceTab='foreign',row=>row.events.at(-1).pointerType='touch',
+  row=>row.events.at(-1).target.room='desk-2',row=>row.events.at(-1).destination.target=false,
+  row=>row.events.at(-1).hit.room='desk-2',row=>row.events.at(-1).destination.hit=false,
+  row=>row.events.at(-1).destination.unique=false,row=>row.events.at(-1).destination.connected=false,
+  row=>row.events.at(-1).destination.bounds.x=400,row=>row.events.at(-1).x++,row=>row.posted.at(-1).x++,
+  row=>row.events.at(-1).button=2,row=>row.events.at(-1).buttons=1,row=>row.events.at(-1).buttons=false,
+  row=>row.events.at(-1).at=row.readAt+1,row=>row.events.push({...row.events.at(-1)}),row=>row.overflow=true,
+  row=>delete row.witness,row=>delete row.events.at(-1).destination,row=>row.witness.source.tab='foreign',
+ ];
+ for(const change of changes){const row=structuredClone(positive);change(row);assert.throws(()=>home65.assertHomeDrag(row,26884),String(change));}
+});
+test('Home witness does not accept an old source-false release without the new original evidence',()=>{
+ const row=observedHomeDrag({retarget:true});delete row.witness;delete row.readAt;delete row.overflow;delete row.captureEvents;
+ row.events=row.events.map(({type,trusted,source,x,y,at})=>({type,trusted,source,x,y,at}));assert.throws(()=>home65.assertHomeDrag(row,26884));
+});

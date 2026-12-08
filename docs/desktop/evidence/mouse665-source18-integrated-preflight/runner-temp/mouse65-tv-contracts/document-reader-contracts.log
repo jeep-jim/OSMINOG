@@ -1,0 +1,8 @@
+test_native_gesture_refuses_synthetic_wrong_owner_or_different_file (test_mouse662_documents_native.DocumentEvidenceTests.test_native_gesture_refuses_synthetic_wrong_owner_or_different_file) ... ok
+test_source_context_does_not_accept_an_unrelated_or_old_version_branch (test_mouse662_documents_native.DocumentEvidenceTests.test_source_context_does_not_accept_an_unrelated_or_old_version_branch) ... ok
+test_tiff_and_exif_orientation_are_read_from_actual_binary_tags (test_mouse662_documents_native.DocumentEvidenceTests.test_tiff_and_exif_orientation_are_read_from_actual_binary_tags) ... ok
+
+----------------------------------------------------------------------
+Ran 3 tests in 0.005s
+
+OK

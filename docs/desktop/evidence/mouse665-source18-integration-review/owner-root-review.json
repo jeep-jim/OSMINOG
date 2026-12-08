@@ -1,0 +1,108 @@
+{
+  "schema": 1,
+  "verdict": "SCOPED_APPROVE_FOR_INTEGRATION_ONLY",
+  "author": "363e70d7c2157a3bfa108f3ef8d384201331eb34",
+  "tree": "9a116d54f81caf6e38694e89f228163cf20ab75e",
+  "soleParent": "3be3fd9179bef4f51c083b4a8d33d51bbf9208d8",
+  "integratedAt": "dfd8e58e6cab3a5a2dbafeae54e5e3201daf792c",
+  "productScope": "Only backdrop-filter:none and -webkit-backdrop-filter:none on the existing opaque Darwin room drawer. General dialog material and appearance palettes are unchanged.",
+  "originalMembersByteEqualToVerifiedFullArchive": [
+    "mouse65-owner/mouse665-fullscreen.json",
+    "mouse65-owner/owner-write-failure.json",
+    "mouse65-owner/package-inspection.json",
+    "mouse65-owner/mouse665-fullscreen-sidebar-preview.png",
+    "mouse65-owner/mouse665-fullscreen-sidebar-preview-display.png",
+    "mouse65-owner/mouse665-fullscreen-sidebar-preview-shell.png",
+    "mouse65-owner/mouse665-fullscreen-sidebar-underlay.png",
+    "mouse65-owner/mouse665-fullscreen-sidebar-underlay-display.png",
+    "mouse65-owner/mouse665-fullscreen-sidebar-underlay-attempt-5-page-9-before.png",
+    "mouse65-owner/mouse665-fullscreen-sidebar-underlay-attempt-5-page-12-before.png",
+    "mouse65-owner/mouse665-fullscreen-sidebar-underlay-attempt-5-page-9-after.png",
+    "mouse65-owner/mouse665-fullscreen-sidebar-underlay-attempt-5-page-12-after.png"
+  ],
+  "retainedSources": {
+    "desktop/mouse/mac-polish.css": {
+      "combinedDelta": "byte-exact original",
+      "sha256": "e7d7519ef540773ec74519be970a6634ad5c217199a0c12022f2012855d867e9"
+    },
+    "desktop/mouse/appearance.js": {
+      "combinedDelta": "byte-exact original",
+      "sha256": "240ac5ca92dd5a68a54cb1fd021f624a635172b2526b706ed74e0fd18b98a6f2"
+    },
+    "desktop/mouse/appearance.css": {
+      "combinedDelta": "byte-exact original",
+      "sha256": "747830367bd65c02d20558bc94ba5e4668bc4b4d87bbf5525d9d086055335409"
+    },
+    "desktop/mouse/chrome-glass.css": {
+      "combinedDelta": "byte-exact original",
+      "sha256": "b98cef390281b63f3457bb427c426a8de53c21676ba48016e8119a50e69d6c3b"
+    },
+    "desktop/mouse/room-tabs.js": {
+      "combinedDelta": "byte-exact original",
+      "sha256": "6eb26b2633ea79c616d52a69f5e58807d0e4191c754508698c61bd56df6f67d6"
+    },
+    "desktop/mouse-smoke-frames.cjs": {
+      "ownerDelta": "byte-exact original",
+      "combinedDelta": "exact separately reviewed plus4bbc"
+    },
+    "desktop/mouse-665-sidebar-underlay.cjs": {
+      "combinedDelta": "byte-exact original",
+      "sha256": "3cab23871cd9784c6a972732647174ff36983fa9598dbb35b3afe86765d1f955"
+    },
+    "tools/mouse665-sidebar-underlay-evidence.py": {
+      "combinedDelta": "byte-exact original",
+      "sha256": "71aa621c5a5220eccb49cd82cd837c7a6c6b257947af8a60d95ef6061738da89"
+    },
+    "desktop/mouse-665-window-clip.cjs": {
+      "combinedDelta": "byte-exact original",
+      "sha256": "94dcc603d13d6755a783433800693ac5a4193474f7e787dae53e2d6fff61f172"
+    },
+    "tools/mouse665-window-clip-evidence.py": {
+      "combinedDelta": "byte-exact original",
+      "sha256": "012e60dc7a3b761c40ecc96c2f6c83fc3d00c218e770b2468d34f3f7a7209c15"
+    },
+    "desktop/mouse-native/test-window-clip.h": {
+      "combinedDelta": "byte-exact original",
+      "sha256": "e943d7b614ccea373f8a8d6ec3c1afc96a35084f2f077f666bf5a869167b541c"
+    },
+    "desktop/mouse-665-escape-evidence.cjs": {
+      "combinedDelta": "byte-exact original",
+      "sha256": "2754e5c04f8a62184d6dcec2aac0a6dcf943f139b38868da47a72398af1ba746"
+    },
+    "desktop/mouse-665-workspace-restore-smoke.cjs": {
+      "combinedDelta": "byte-exact original",
+      "sha256": "36fb3bcc5333626f4f48846961520ee9904fb8a14cd23b9ebba2917f3b0c3f3e"
+    },
+    "tools/mouse665-workspace-restore-evidence.py": {
+      "combinedDelta": "byte-exact original",
+      "sha256": "615a58ab8dd02cff31c0fc26a1348654c316fb4ebb28fcef855add5a10753bdb"
+    }
+  },
+  "mergeReview": {
+    "fullscreenHeaderAndVerifyASTExactPlus": true,
+    "fullscreenDrawerASTExactOwner": true,
+    "allOtherFullscreenReaderFunctionsASTExactSource17": true,
+    "actualReaderFunctionsChangedFromSource17": [
+      "drawer",
+      "header",
+      "verify"
+    ],
+    "sourceMetadataEveryAuthorStringRetained": true,
+    "initialComparisonCorrection": "Initial read-only comparison against Source17 for all functions except header/drawer failed correctly because the separately reviewed plus patch also changes verify. Exact combined comparison now uses plus for header/verify and owner for drawer; no code or assertion gate changed."
+  },
+  "findings": [
+    "Original 46 mismatches remain 24 opaque and22 translucent, all on rounded outer boundary; complete84-pixel observed underlay and12live guest proofs remain required.",
+    "Existing computed-style producer observes actual DIALOG surface and exact CSS.supports value, without changing opening animation/deadlines.",
+    "Strict drawer consumer additionally requires opaque RGB, no background image and no supported backdrop filter; absent or altered witnesses refuse.",
+    "Existing renderer theme loop records light/dark/glass and requires the ordinary website dialog to retain blur22px/saturate1.15.",
+    "No matcher pixels, tolerance2, clip/input/navigation/live identity/Escape/workspace restore gates were removed or relaxed."
+  ],
+  "nativeCausalEffect": "PENDING successor actual OS capture",
+  "originalFullOwner": "FAILURE; missing completedAt is not fabricated",
+  "testsRepeatedByThisReview": false,
+  "independentPeer": {
+    "path": "owner-independent-review.json",
+    "sha256": "20c53493fb034dd9573121371f93b76f2d5fb6a0c6690fe64d048d2da300cecf",
+    "verdict": "APPROVE_SOURCE_INTEGRATION_ONLY"
+  }
+}

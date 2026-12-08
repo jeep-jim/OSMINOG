@@ -669,6 +669,109 @@ def verify_home_creation(value, room, source):
          and value.get('tab') == {'id': tab, 'internal': True, 'url': 'mouse://start', 'lane': 'main'},
          'Home creation lost existing guests, changed another room or did not activate the new window')
 
+def verify_home_drag(row, pid):
+    """Bind a real drag to its logical source and current destination DOM hit.
+
+    Pointer capture can keep the release target on the source. A release on the
+    destination instead needs its own observed hit/geometry, never a transfer
+    summary substituted for missing pointer evidence. The surrounding Home
+    reader separately requires the exact live-guest transfer outcome.
+    """
+    chip = r'\.desk-tab-chip\[data-tab="([a-zA-Z0-9_-]+)"\] \.desk-chip-select'
+    source = re.fullmatch(chip, row.get('from', ''))
+    tab = re.fullmatch(chip, row.get('to', ''))
+    room = re.fullmatch(r'\[data-desk="(desk-[1-5])"\]', row.get('to', ''))
+    need(source and (tab or room), 'Home drag logical endpoints differ')
+    destination_kind, destination_id = ('tab' if tab else 'room'), (tab or room)[1]
+
+    def inside(point, bounds):
+        return type(point) is dict and rectangle(bounds) and numeric(point.get('x')) and numeric(point.get('y')) \
+            and bounds['x'] <= point['x'] < bounds['x'] + bounds['width'] \
+            and bounds['y'] <= point['y'] < bounds['y'] + bounds['height']
+
+    need(row.get('source') == 'CGEvent' and type(row.get('pid')) is int and row['pid'] == pid
+         and type(pid) is int and pid > 0 and rectangle(row.get('contentBounds'))
+         and numeric(row.get('zoom')) and row['zoom'] > 0, 'Home drag native window ownership differs')
+    witness = row.get('witness')
+    need(type(witness) is dict and type(witness.get('schema')) is int and witness['schema'] == 1
+         and type(witness.get('installedAt')) is int and witness['installedAt'] > 0
+         and type(row.get('readAt')) is int and row['readAt'] >= witness['installedAt']
+         and row.get('overflow') is False, 'Home drag lacks the bounded new pointer witness')
+    initial_source, destination = witness.get('source', {}), witness.get('destination', {})
+    points = row.get('points', {})
+    need(initial_source.get('tab') == source[1] and initial_source.get('unique') is True
+         and initial_source.get('connected') is True and inside(points.get('a'), initial_source.get('bounds'))
+         and destination.get('kind') == destination_kind and destination.get('id') == destination_id
+         and destination.get('unique') is True and destination.get('connected') is True
+         and inside(points.get('b'), destination.get('bounds')), 'Home drag observed endpoint identity/geometry differs')
+    bounds, zoom = row['contentBounds'], row['zoom']
+
+    def native(point):
+        return {axis: math.floor(bounds[axis] + point[axis] * zoom + .5) for axis in ('x', 'y')}
+
+    a, b, posted = native(points['a']), native(points['b']), row.get('posted', [])
+    need(type(posted) is list and len(posted) == 18, 'Home drag requires all 18 native posts')
+    for index, post in enumerate(posted):
+        fraction = min(index, 16) / 16
+        point = {axis: math.floor(a[axis] + (b[axis] - a[axis]) * fraction + .5) for axis in ('x', 'y')}
+        need(type(post.get('phase')) is int and post['phase'] == (0 if index == 0 else 2 if index == 17 else 1)
+             and post.get('posted') is True and all(type(post.get(axis)) is int and post[axis] == point[axis] for axis in ('x', 'y')),
+             'Home native drag phase or exact endpoint/interpolation differs')
+    events, captures = row.get('events'), row.get('captureEvents')
+    need(type(events) is list and 3 <= len(events) <= 80 and type(captures) is list and len(captures) <= 20,
+         'Home bounded raw pointer events absent')
+    clock = witness['installedAt']
+    for event in events:
+        need(event.get('type') in ('pointerdown', 'pointermove', 'pointerup')
+             and type(event.get('at')) is int and clock <= event['at'] <= row['readAt'], 'Home pointer chronology differs')
+        clock = event['at']
+    downs, ups = ([event for event in events if event.get('type') == kind] for kind in ('pointerdown', 'pointerup'))
+    need(len(downs) == len(ups) == 1, 'Home drag requires one native down and release')
+    down, up = downs[0], ups[0]
+    start, end = events.index(down), events.index(up)
+    moves = events[start + 1:end]
+    need(end > start + 1 and all(event.get('type') == 'pointermove' for event in moves)
+         and type(down.get('pointerId')) is int and down['pointerId'] > 0, 'Home drag pointer sequence differs')
+    for event in events:
+        need(event.get('trusted') is True and type(event.get('pointerId')) is int and event['pointerId'] == down['pointerId']
+             and event.get('pointerType') == 'mouse' and event.get('isPrimary') is True
+             and numeric(event.get('x')) and numeric(event.get('y')) and event.get('sourceTab') == source[1]
+             and type(event.get('source')) is bool and type(event.get('captured')) is bool,
+             'Home drag lacks a single real trusted mouse pointer and logical source')
+    for event in events[:start] + events[end + 1:]:
+        need(event.get('type') == 'pointermove' and type(event.get('buttons')) is int and event['buttons'] == 0,
+             'Home drag contains another button sequence')
+    for event in [down, *moves]:
+        need(event.get('source') is True and event.get('sourceCurrent') is True and event.get('sourceConnected') is True
+             and event.get('target', {}).get('tab') == source[1] and event['target'].get('connected') is True
+             and type(event.get('buttons')) is int and event['buttons'] == 1, 'Home pressed pointer left its original chip owner')
+    need(type(down.get('button')) is int and down['button'] == 0 and type(up.get('button')) is int and up['button'] == 0
+         and type(up.get('buttons')) is int and up['buttons'] == 0 and native(down) == a and native(up) == b,
+         'Home down/release does not bind the exact native endpoint and left button')
+    last_post = 0
+    for event in moves:
+        point = native(event)
+        index = next((index for index, post in enumerate(posted) if max(1, last_post) <= index <= 16
+                      and all(post[axis] == point[axis] for axis in ('x', 'y'))), None)
+        need(index is not None, 'Home pointer move differs from its native path')
+        last_post = index
+    current = up.get('destination', {})
+    need(current.get('kind') == destination_kind and current.get('id') == destination_id
+         and all(current.get(key) is True for key in ('unique', 'connected', 'enabled', 'visible', 'hit'))
+         and type(current.get('target')) is bool and inside(up, current.get('bounds')),
+         'Home release lacks a current exposed destination hit and geometry')
+    key = 'tab' if destination_kind == 'tab' else 'room'
+    need(up.get('hit', {}).get(key) == destination_id and up['hit'].get('connected') is True
+         and up.get('target', {}).get('connected') is True, 'Home release hit identity differs')
+    if up['source']:
+        need(up.get('sourceCurrent') is True and up.get('sourceConnected') is True
+             and up['target'].get('tab') == source[1] and current['target'] is False,
+             'Home captured release lost its original logical owner')
+    else:
+        need(current['target'] is True and up['target'].get(key) == destination_id and up['target'].get('tab') != source[1],
+             'Home release was retargeted to a foreign element')
+
+
 def verify_home_overview(value, output, mode, pid, url_sha256):
     room, source = 'desk-5', 'desk-3'
     need(value.get('schema') == 1 and value.get('fixtureOnly') is True and value.get('actualCGEvent') is True
@@ -817,12 +920,7 @@ def verify_home_overview(value, output, mode, pid, url_sha256):
                       ('.desk-tab-chip[data-tab="' + fixture[4] + '"] .desk-chip-select', '[data-desk="desk-1"]')]
     need([(row.get('from'), row.get('to')) for row in drags] == expected_drags, 'Home native chip drag endpoints differ')
     for row in drags:
-        need(row.get('source') == 'CGEvent' and row.get('pid') == pid and len(row.get('posted', [])) == 18
-             and [event.get('phase') for event in row['posted']] == [0] + [1] * 16 + [2]
-             and all(event.get('posted') is True and numeric(event.get('x')) and numeric(event.get('y')) for event in row['posted'])
-             and all(any(event.get('type') == kind and event.get('trusted') is True and event.get('source') is True
-                         for event in row.get('events', [])) for kind in ('pointerdown', 'pointermove', 'pointerup')),
-             'Home chip drag lacks native posting or trusted pointer ownership')
+        verify_home_drag(row, pid)
 
 def verify_glass_tab_paint(case, top, pid):
     tabs = case.get('tabs', [])

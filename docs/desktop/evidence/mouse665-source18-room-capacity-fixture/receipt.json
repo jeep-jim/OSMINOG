@@ -1,0 +1,110 @@
+{
+  "schema": 1,
+  "scope": "existing new-tab VM regression dependency and room-boundary assertions only",
+  "baseHead": "4ade95b88a961eb7b6b983cc641b6a213c9d3d5c",
+  "originalFailure": {
+    "output": "/mouse65-artifacts/source18-portable-preflight",
+    "sourceHead": "4ade95b88a961eb7b6b983cc641b6a213c9d3d5c",
+    "receipt": {
+      "size": 3513,
+      "sha256": "4181573ee2242e769790cc873dc1219a42306eabbe07e8455200e0c5271d368e"
+    },
+    "manifest": {
+      "size": 5716,
+      "sha256": "c3720728296bef9f39ac23789e2a4485abeac807ee291af985ab4154e27afea7"
+    },
+    "stepStatuses": [
+      "passed",
+      "failed",
+      "not-run",
+      "not-run"
+    ],
+    "failingStepReturncode": 1,
+    "originalLog": {
+      "size": 3462,
+      "sha256": "e164fc4f7a84ceade7546acc64c0c36e79353c40d08fddfea81bcbf7a9b6376b"
+    },
+    "tests": 27,
+    "pass": 26,
+    "fail": 1,
+    "error": "ReferenceError: roomTabsUI is not defined in actual extracted openPage"
+  },
+  "fixtureChange": {
+    "path": "desktop/mouse-614.test.cjs",
+    "size": 15942,
+    "sha256": "cdf7cdecaf9c70949f02b05da98472ca393817f7011f0889264a146ff098ccec",
+    "dependencies": [
+      "actual MouseTabOrder module",
+      "roomTabsUI availability marker, the only property read by extracted openPage"
+    ],
+    "assertions": [
+      "IPC state alone cannot finish the existing wait",
+      "order stays unchanged until accepted state",
+      "new tab occupies p2 and becomes the classic active Home",
+      "retained outside tab stays unplaced",
+      "actual boundary order and saved order are main,new-home,outside",
+      "actual header placedIds and firstOutside match that boundary"
+    ]
+  },
+  "unchangedProductionAndGateInputs": {
+    "desktop/mouse/browser.js": {
+      "size": 84173,
+      "sha256": "5e93e0eb324affffba4430fa6d19cfcc239ddc099d82cda277f35666e23f51ae"
+    },
+    "desktop/mouse/mouse-613-ui.js": {
+      "size": 25999,
+      "sha256": "484bef4bc1ffcf8954c9981e60a862313cf49b4e3d3a235253219c744953bac4"
+    },
+    "desktop/mouse/room-tabs.js": {
+      "size": 17767,
+      "sha256": "6eb26b2633ea79c616d52a69f5e58807d0e4191c754508698c61bd56df6f67d6"
+    },
+    "desktop/mouse-614-badge-smoke.cjs": {
+      "size": 6979,
+      "sha256": "2f4d1e4c67356d778b57928872be0c4e0e7ae594571790efba3c6f470f4b7cca"
+    },
+    "desktop/mouse-665-room-capacity.test.cjs": {
+      "size": 17864,
+      "sha256": "f08991cdfa5c4f642d763b81da955ccc5659b5834a5bef2cb5540120d6eec479"
+    },
+    "tools/mouse665-macos-native.py": {
+      "size": 14288,
+      "sha256": "146ea201aea1b3015f8bb4e38dc3678ae2b469088d4d7702cbc53a95f7e3fb47"
+    }
+  },
+  "sourceClosure": {
+    "actualOwnedFileCount": 487,
+    "changedTestOccurrences": 1,
+    "fingerprintEditsRequired": false
+  },
+  "focused": {
+    "command": {
+      "argv": [
+        "node",
+        "--test",
+        "mouse-614.test.cjs",
+        "mouse-665-room-capacity.test.cjs"
+      ],
+      "cwd": "/mouse65-artifacts/source18-room-capacity-fixture/desktop",
+      "returncode": 0,
+      "logSHA256": "a5c956e645fab11d113ec1c8177b4f6d4636800bf33e1a09d9297f059ce300ad"
+    },
+    "node": "v24.22.3",
+    "counts": {
+      "tests": 27,
+      "pass": 27,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0,
+      "todo": 0
+    },
+    "rawLog": {
+      "size": 2935,
+      "sha256": "a5c956e645fab11d113ec1c8177b4f6d4636800bf33e1a09d9297f059ce300ad"
+    }
+  },
+  "fullPortableRerun": false,
+  "native": false,
+  "chromiumRenderer": false,
+  "originalFailureRemainsFailed": true
+}

@@ -15,6 +15,7 @@ import secrets
 import stat
 import subprocess
 import tempfile
+import time
 
 _spec = importlib.util.spec_from_file_location('mouse665_consent_base', Path(__file__).with_name('mouse-637-test-keychain.py'))
 BASE = importlib.util.module_from_spec(_spec)
@@ -129,12 +130,38 @@ class OwnedFixtureKeychain(BASE.OwnedTestKeychain):
         self._file_identity = None
         self._admission_issued = False
         self._material_consumed = False
+        self._identity_phase = 'fixture-create'
+
+    def _observe_identity(self, subject, observed, expected):
+        """Retain the actual stat behind a refusal; never alter its predicates.
+
+        A keychain database may be written between creation and admission. The
+        original combined error did not identify which stat field differed.
+        This bounded public metadata contains neither file contents nor a path
+        or credential, and it never rebinds the admitted filesystem identity.
+        """
+        value = self.facts.setdefault('consentIdentityObservations', {'limit': 12, 'omitted': 0, 'rows': []})
+        if len(value['rows']) >= value['limit']:
+            value['omitted'] += 1
+        else:
+            expected_kind = stat.S_ISDIR if subject == 'directory' else stat.S_ISREG
+            value['rows'].append({
+                'phase': self._identity_phase, 'subject': subject, 'observedAt': int(time.time() * 1000),
+                'actual': {'device': observed.st_dev, 'inode': observed.st_ino, 'uid': observed.st_uid,
+                           'mode': stat.S_IMODE(observed.st_mode), 'type': stat.S_IFMT(observed.st_mode)},
+                'expected': {'device': expected[0], 'inode': expected[1], 'uid': os.getuid()} if expected is not None else None,
+                'predicates': {'kind': expected_kind(observed.st_mode), 'notSymlink': not stat.S_ISLNK(observed.st_mode),
+                               'uid': observed.st_uid == os.getuid(), 'privateMode': observed.st_mode & 0o077 == 0,
+                               'identity': expected is not None and (observed.st_dev, observed.st_ino) == expected},
+            })
+        self._save()
 
     def _owned_file(self):
         need(self._created_path is not None and self.keychain == self._created_path
              and self.directory is not None and self.keychain.parent == self.directory,
              'Consent cleanup is limited to the exact generated resource')
         info = self.directory.lstat()
+        self._observe_identity('directory', info, self.directory_identity)
         need(stat.S_ISDIR(info.st_mode) and not self.directory.is_symlink() and info.st_uid == os.getuid()
              and info.st_mode & 0o077 == 0
              and (info.st_dev, info.st_ino) == self.directory_identity, 'Owned consent directory identity changed')
@@ -142,6 +169,7 @@ class OwnedFixtureKeychain(BASE.OwnedTestKeychain):
         if not self.keychain.exists() and not self.keychain.is_symlink():
             return False
         value = self.keychain.lstat()
+        self._observe_identity('keychain', value, self._file_identity)
         need(stat.S_ISREG(value.st_mode) and not self.keychain.is_symlink() and value.st_uid == os.getuid()
              and value.st_mode & 0o077 == 0 and self._file_identity is not None
              and (value.st_dev, value.st_ino) == self._file_identity, 'Owned consent keychain identity changed')
@@ -259,6 +287,7 @@ class OwnedFixtureKeychain(BASE.OwnedTestKeychain):
              and admission.get('predecessorExited') is True and type(admission.get('predecessorPID')) is int
              and admission['predecessorPID'] > 1, 'Actual signed65-read admission required')
         need(not self._admission_issued, 'Consent admission is single-use')
+        self._identity_phase = 'signed65-admission'
         need(self.backend.snapshot() == {'default': str(self.keychain), 'search': [str(self.keychain)]} and self._owned_file(),
              'Owned scope changed before actual65 launch')
         self._admission_issued = True
@@ -293,6 +322,7 @@ class OwnedFixtureKeychain(BASE.OwnedTestKeychain):
             pipes.close_parent()
 
     def __exit__(self, *args):
+        self._identity_phase = 'scope-restoration'
         try:
             return super().__exit__(*args)
         finally:

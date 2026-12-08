@@ -1,6 +1,6 @@
 /* Owner's grounded burrow. Curved feet are tangent to the toolbar line. */
 :root{--burrow-plus:#8b9098}
-:root[data-theme] .toolbar>#new-tab{
+:root[data-theme] .toolbar #new-tab{
  width:36px;height:29px;min-height:29px;flex:0 0 36px;padding:5px 6px 2px;
  align-self:flex-end;margin-bottom:-5px;display:grid;place-items:center;overflow:visible;
  border:0;border-bottom:0;border-radius:0;background:transparent url("burrow.svg") center/100% 100% no-repeat!important;
@@ -8,7 +8,7 @@
  -webkit-app-region:no-drag;transition:none;
 }
 #new-tab .burrow-plus{display:block;width:12px;height:12px;color:var(--burrow-plus);pointer-events:none;opacity:0;transition:opacity .12s ease;shape-rendering:auto}
-:root[data-theme] .toolbar>#new-tab:hover{background:transparent url("burrow.svg") center/100% 100% no-repeat!important;box-shadow:none!important}
+:root[data-theme] .toolbar #new-tab:hover{background:transparent url("burrow.svg") center/100% 100% no-repeat!important;box-shadow:none!important}
 #new-tab:hover .burrow-plus{opacity:1}
 #new-tab:focus-visible .burrow-plus{opacity:1}
 #new-tab:focus-visible{outline:2px solid var(--accent);outline-offset:2px}

@@ -42,12 +42,12 @@ function observationPNG(){
  const header=Buffer.alloc(13);header.writeUInt32BE(1);header.writeUInt32BE(1,4);header[8]=8;header[9]=6;
  return Buffer.concat([Buffer.from('89504e470d0a1a0a','hex'),chunk('IHDR',header),chunk('IDAT',require('node:zlib').deflateSync(Buffer.from([0,45,90,135,255]))),chunk('IEND',Buffer.alloc(0))]);
 }
-async function nativeMenuObservationFixture(t,{mode,route='native-serial',writeFailure=false}){
+async function nativeMenuObservationFixture(t,{mode,route='native-serial',writeFailure=false,nativeWitness=null,witnessFailure=null,sourceText=null}){
  const output=fs.mkdtempSync(path.join(os.tmpdir(),'mouse65-native-menu-observation-'));t.after(()=>fs.rmSync(output,{recursive:true,force:true}));
- const source=fs.readFileSync(path.join(__dirname,'mouse-665-native-menu-capture-smoke.cjs'),'utf8'),localRequire=require('node:module').createRequire(__filename),f=fixture(),service=f.service,win=service.main,png=observationPNG(),frame={kind:'screen',backend:'controlled-OS-boundary',base:'data:image/png;base64,'+png.toString('base64')};
+ const source=sourceText??fs.readFileSync(path.join(__dirname,'mouse-665-native-menu-capture-smoke.cjs'),'utf8'),localRequire=require('node:module').createRequire(__filename),f=fixture(),service=f.service,win=service.main,png=observationPNG(),frame={kind:'screen',backend:'controlled-OS-boundary',base:'data:image/png;base64,'+png.toString('base64')};
  const timeout=Error('Notebook native fixture timeout: actual menu screenshot editor'),osFailure=Error('controlled original OS read rejection'),room={desktopId:'owned-room',tree:{leaf:'owned-pane'},slots:{'owned-pane':'owned-page'},active:'owned-pane',ids:['owned-page']};
  let tick=1000,menu=null,menuCount=0,menuBeganAt=0,pending=false,serial=0,delivered=0,completed=0,lastCaptured=false,queuedAt=0,deliveredAt=0,completedAt=0,writeBlocked=false,registeredCallback,inputCalls=0,originalAcquires=0;
- const cleanupReads=[],display={id:1,bounds:{x:0,y:0,width:800,height:700},size:{width:800,height:700},scaleFactor:1};
+ const cleanupReads=[],witnessCalls=[],display={id:1,bounds:{x:0,y:0,width:800,height:700},size:{width:800,height:700},scaleFactor:1};
  class Menu extends EventEmitter{
   constructor(){super();this.items=['1','2-x','2-y','3','4','6','8','9','12','custom'].map(id=>({id:'mouse-context-layout-'+id,enabled:true,visible:true}));}
   popup(){menu=this;menuCount=1;menuBeganAt=tick+=.25;this.emit('menu-will-show');return 'original popup result';}
@@ -55,6 +55,16 @@ async function nativeMenuObservationFixture(t,{mode,route='native-serial',writeF
  }
  Object.assign(win,{id:42,getContentBounds:()=>display.bounds,getMediaSourceId:()=> 'window:209:0'});Object.assign(win.webContents,{id:43,getZoomFactor:()=>1});
  Object.assign(f.native,{capturePriorityState:()=>({clock:'NSDate.timeIntervalSince1970*1000',pid:process.pid,observedAt:tick+=.25,installed:true,owned:true,pending,shortcutEnabled:true,screenAlreadyAllowed:true,buttonRegion:true,menuCount,windowNumber:209,serial,pendingSerial:pending?serial:0,delivered,completed,queuedAt,deliveredAt,completedAt,menuBeganAt,lastTrigger:1,lastCaptured}),capturePriorityFinish:(id,captured)=>{completed=id;lastCaptured=captured;completedAt=tick+=.25;pending=false;if(captured)menu.closePopup(win);},testPointer:()=>({postAccess:true,warpResult:0})});
+ if(nativeWitness){
+  let startedAt=0,armed=false;
+  f.native.testCapturePriorityObservation=(action,token)=>{
+   assert.equal(token,action==='begin'?undefined:1);
+   witnessCalls.push({action,menuCount,inputCalls});if(action===witnessFailure)throw Error('controlled native witness '+action+' error');
+   if(action==='begin'){assert.equal(armed,false);assert.equal(menuCount,1);armed=true;startedAt=tick+=.25;}else assert.equal(armed,true);
+   if(action==='end')armed=false;
+   return{schema:'mouse65-native-capture-dequeue/v1',clock:'NSDate.timeIntervalSince1970*1000',source:'original NSApplication.nextEventMatchingMask return',diagnosticOnly:true,fixtureOnly:true,pid:process.pid,windowNumber:209,menuBeganAt,token:1,startedAt,deadlineAt:startedAt+20000,observedAt:tick+=.25,active:armed,captureBusy:nativeWitness.busy,deliveryReady:true,pending,heldKey:false,heldButton:false,owned:true,eventLimit:16,returns:inputCalls,irrelevant:0,foreignWindow:0,omitted:0,errors:0,events:inputCalls?nativeWitness.events:[]};
+  };
+ }
  service.e.screen.getDisplayNearestPoint=()=>display;service.e.globalShortcut.register=(_chord,callback)=>{registeredCallback=callback;return true;};
  await service.init();service.enabled=true;service.register();service.installNativePriority(f.native);
  service.acquire=async function(actual,choose,options){assert.equal(this,service);assert.equal(actual,display);assert.equal(choose,false);originalAcquires++;if(options?.preserveNativeMenu){if(mode==='acquire-pending'||mode==='request-burst')return new Promise(()=>{});if(mode==='acquire-error')throw osFailure;if(mode==='postflight-error')menu.closePopup(win);}this.captureCount++;return frame;};
@@ -68,7 +78,7 @@ async function nativeMenuObservationFixture(t,{mode,route='native-serial',writeF
  const until=async(check,label)=>{if(label==='actual menu screenshot editor'){for(let i=0;i<6;i++)await new Promise(setImmediate);throw timeout;}const result=await check();assert.ok(result,label);return result;};
  let actualError;try{await mod.exports({app:{getVersion:()=> '6.0.65',isPackaged:true},win,browser:{tabs:new Map(),providers:new Map()},globalCapture:service,config:{output,source:{sha:'a'.repeat(40),runId:'123',attempt:'1'},execution:{sha:'a'.repeat(40),runId:'123',attempt:'1'},package:{asarSha256:'b'.repeat(64)}},installed:{executableSha256:'c'.repeat(64)},js,until,native:f.native,click:async selector=>{assert.equal(selector,'#layout-menu-button');new Menu().popup({window:win});}});}catch(error){actualError=error;}
  assert.equal(actualError,timeout,'Diagnostic errors must not replace the original editor timeout');assert.equal(service.request,oldRequest);assert.equal(service.acquire,oldAcquire);assert.equal(Menu.prototype.popup,oldPopup);assert.equal(inputCalls,1);
- const report=JSON.parse(fs.readFileSync(path.join(output,'native-menu-capture65.json'),'utf8'));return{report,service,png,frame,output,cleanupReads,originalAcquires,osFailure};
+ const report=JSON.parse(fs.readFileSync(path.join(output,'native-menu-capture65.json'),'utf8'));return{report,service,png,frame,output,cleanupReads,originalAcquires,osFailure,witnessCalls};
 }
 test('durable installed helper observes queued native state before cleanup even when no request runs',async t=>{
  const f=await nativeMenuObservationFixture(t,{mode:'queued-only'}),events=f.report.failure.current.observation.events,last=events.at(-1);
@@ -101,6 +111,105 @@ test('durable installed helper cannot replace an original timeout with an observ
 test('durable installed helper bounds its event history while always retaining the latest pre-cleanup failure state',async t=>{
  const f=await nativeMenuObservationFixture(t,{mode:'request-burst'}),observation=f.report.failure.current.observation;
  assert.equal(observation.events.length,64);assert.ok(observation.omittedEvents>0);assert.equal(observation.failureBeforeCleanup.stage,'failure-before-cleanup');assert.equal(observation.failureBeforeCleanup.capture.requests,80);assert.equal(observation.failureBeforeCleanup.capture.busy,true);assert.equal(observation.failureBeforeCleanup.native.menuCount,1);assert.equal(f.originalAcquires,4);assert.equal(f.report.passed,false);assert.deepEqual(f.cleanupReads.at(-1).failure,f.report.failure);
+});
+test('the dequeue read binds its native clock, process, window, epoch, token and bounded numeric facts',()=>{
+ const {readDequeueObservation}=require('./mouse-665-native-menu-capture-smoke.cjs'),identity={pid:process.pid,windowNumber:209,menuBeganAt:1000.125,token:7};
+ const sample={schema:'mouse65-native-capture-dequeue/v1',clock:'NSDate.timeIntervalSince1970*1000',diagnosticOnly:true,fixtureOnly:true,pid:process.pid,windowNumber:209,menuBeganAt:1000.125,token:7,startedAt:1001.25,observedAt:1002.75,deadlineAt:21001.25,active:true,captureBusy:false,deliveryReady:true,pending:false,heldKey:false,heldButton:false,owned:true,eventLimit:16,returns:1,irrelevant:0,foreignWindow:0,omitted:0,errors:0,events:[]};
+ assert.equal(readDequeueObservation({testCapturePriorityObservation:()=>sample},'read',identity),sample);
+ for(const token of [null,0,true,7.5,Number.MAX_SAFE_INTEGER+1]){
+  let called=false;assert.throws(()=>readDequeueObservation({testCapturePriorityObservation:()=>{called=true;return sample;}},'end',{...identity,token}),{code:'ERR_ASSERTION'});assert.equal(called,false);
+ }
+ for(const change of [value=>{value.pid++;},value=>{value.windowNumber++;},value=>{value.menuBeganAt++;},value=>{value.token++;},value=>{value.clock='Date.now';},value=>{value.startedAt=999;},value=>{value.observedAt=1000;},value=>{value.deadlineAt=String(value.deadlineAt);},value=>{value.captureBusy=0;},value=>{value.returns=true;},value=>{value.events=Array(17).fill({});},value=>{value.omitted=-1;},value=>{value.errors=Infinity;}]){
+  const altered=structuredClone(sample);change(altered);assert.throws(()=>readDequeueObservation({testCapturePriorityObservation:()=>altered},'read',identity),{code:'ERR_ASSERTION'});
+ }
+ assert.throws(()=>readDequeueObservation({testCapturePriorityObservation:()=>sample},'end',identity),{code:'ERR_ASSERTION'});
+});
+test('installed helper persists the actual pre-policy busy/refusal witness before closing the original menu',async t=>{
+ const nativeWitness={busy:true,events:[{at:1005.125,type:10,keyCode:0,flags:'262144',mask:'18446744073709551615',captureBusy:true,deliveryReady:true,decision:0,reason:'policy-not-ready'}]};
+ const f=await nativeMenuObservationFixture(t,{mode:'queued-only',nativeWitness}),row=f.report.failure.current,last=row.observation.failureBeforeCleanup;
+ assert.deepEqual(f.witnessCalls.map(value=>value.action),['begin','read','read','read','end']);assert.ok(f.witnessCalls.every(value=>value.menuCount===1));
+ assert.equal(row.dequeueObservation.begin.captureBusy,true);assert.equal(row.dequeueObservation.end.active,false);assert.equal(last.capture.busy,false);assert.equal(last.dequeue.captureBusy,true);assert.deepEqual(last.dequeue.events,nativeWitness.events);
+ assert.deepEqual(f.cleanupReads.at(-1).failure.current.observation.failureBeforeCleanup.dequeue,last.dequeue);assert.equal(f.originalAcquires,3);assert.equal(f.service.requests,0);assert.equal(row.screen,undefined);assert.equal(f.report.passed,false);
+});
+test('native dequeue witness errors preserve the original input, timeout and menu cleanup',async t=>{
+ for(const witnessFailure of ['begin','read','end'])await t.test(witnessFailure,async t=>{
+  const f=await nativeMenuObservationFixture(t,{mode:'queued-only',nativeWitness:{busy:false,events:[]},witnessFailure}),row=f.report.failure.current;
+  assert.equal(f.report.failure.message,'Notebook native fixture timeout: actual menu screenshot editor');assert.equal(f.service.requests,0);assert.equal(f.originalAcquires,3);assert.equal(f.report.passed,false);assert.equal(row.screen,undefined);
+  const error=witnessFailure==='read'?row.observation.failureBeforeCleanup.dequeueError:row.dequeueObservation[witnessFailure+'Error'];assert.match(error.message,/controlled native witness/);
+  assert.equal(f.witnessCalls.filter(value=>value.action==='end').length,witnessFailure==='begin'?0:1);assert.equal(f.witnessCalls.at(-1).menuCount,1);
+ });
+});
+test('the frozen Source17 helper is a negative control for missing pre-policy evidence, not an accepted capture',async t=>{
+ const file=path.join(__dirname,'../docs/desktop/evidence/mouse665-source17-native-menu/original-helper.cjs.txt'),raw=fs.readFileSync(file);
+ assert.equal(require('node:crypto').createHash('sha256').update(raw).digest('hex'),'c8d3d3e51e7ba02ca15731080e755f8e9c9b5bcfe514d6b3f36531702e400b8b');
+ const f=await nativeMenuObservationFixture(t,{mode:'queued-only',nativeWitness:{busy:true,events:[]},sourceText:raw.toString('utf8')});
+ assert.deepEqual(f.witnessCalls,[]);assert.equal(f.report.failure.current.observation.failureBeforeCleanup.dequeue,undefined);assert.equal(f.report.failure.current.dequeueObservation,undefined);assert.equal(f.report.passed,false);assert.equal(f.service.requests,0);assert.equal(f.originalAcquires,3);
+});
+test('the original Source17 failed shortcut remains source-bound without invented request or first-frame evidence',()=>{
+ const raw=fs.readFileSync(path.join(__dirname,'../docs/desktop/evidence/mouse665-source17-native-menu/native-menu-capture65.json'));
+ assert.equal(require('node:crypto').createHash('sha256').update(raw).digest('hex'),'1efaa5872a9a170e6c5fe144d509133cfab249fb73eeb3bef07947bf98d1b848');
+ const proof=JSON.parse(raw),row=proof.failure.current;assert.equal(proof.source.sha,'3be3fd9179bef4f51c083b4a8d33d51bbf9208d8');assert.equal(proof.source.runId,'48039342857');assert.equal(proof.passed,false);assert.equal(row.trigger,'shortcut');
+ assert.deepEqual(row.observation.events.map(value=>value.stage),['input-before','input-after','failure-before-cleanup']);assert.equal(row.observation.omittedEvents,0);assert.deepEqual(row.observation.errors,[]);
+ for(const event of row.observation.events){assert.equal(event.capture.requests,8);assert.equal(event.capture.captureCount,14);assert.equal(event.native.serial,1);assert.equal(event.native.delivered,1);assert.equal(event.native.pending,false);assert.equal(event.native.menuCount,1);assert.equal(event.native.windowNumber,86);assert.equal(event.native.owned,true);}
+ assert.equal(row.acquisition,undefined);assert.equal(row.screen,undefined);assert.equal(row.menu.closedAt,null);
+ const receipt=JSON.parse(fs.readFileSync(path.join(__dirname,'../docs/desktop/evidence/mouse665-source17-native-menu/diagnosis.json'),'utf8'));
+ assert.equal(receipt.acceptance.source17,'FAIL');assert.equal(receipt.acceptance.runtimeShortcutFixClaimed,false);assert.deepEqual(receipt.source,proof.source);assert.deepEqual(receipt.package,proof.package);assert.deepEqual(receipt.installed,proof.installed);
+ assert.equal(receipt.shortcut.elapsedObservedMilliseconds,row.observation.events.at(-1).native.observedAt-row.observation.events[0].native.observedAt);
+ for(const file of receipt.frozenFiles){const bytes=fs.readFileSync(path.join(__dirname,'../docs/desktop/evidence/mouse665-source17-native-menu',file.name));assert.equal(require('node:crypto').createHash('sha256').update(bytes).digest('hex'),file.sha256);if(file.bytes!==undefined)assert.equal(bytes.length,file.bytes);}
+});
+test('compiled numeric dequeue recorder binds token and menu epoch, expires and bounds evidence without changing the policy',()=>{
+ const dir=fs.mkdtempSync(path.join(os.tmpdir(),'mouse65-dequeue-recorder-'));
+ try{
+  const header=path.join(__dirname,'mouse-native/capture-priority-observation.h').replaceAll('\\','/'),source=path.join(dir,'check.cc'),binary=path.join(dir,process.platform==='win32'?'check.exe':'check');
+  fs.writeFileSync(source,[
+   '#include <cassert>', '#include <cstring>', '#include <limits>', '#include "'+header+'"',
+   'using namespace mouse_capture_observation;using namespace mouse_capture_priority;',
+   'int main(){Recorder r;Row row;row.at=1002.75;row.mask=UINT64_MAX;row.flags=UINT64_MAX;row.reason=Reason::notReady;',
+   'assert(!r.begin(0,20,86,900,1000));assert(!r.begin(1,1,86,900,1000));assert(!r.begin(1,20,0,900,1000));assert(!r.begin(1,20,86,1100,1000));assert(!r.begin(1,20,86,900,NAN));',
+   'assert(r.begin(1,20,86,900,1000));assert(!r.begin(2,20,86,900,1001));assert(r.checkOwnershipInterval(20,86,900,true,1001));assert(r.ownsToken(1)&&!r.ownsToken(0)&&!r.ownsToken(1.5)&&!r.ownsToken(NAN)&&!r.ownsToken(INFINITY)&&!r.ownsToken(9007199254740992.0));',
+   'for(unsigned i=0;i<21;i++){r.append(1,row);}assert(r.count==16&&r.omitted==5&&r.rows[0].at==1002.75&&r.rows[0].mask==UINT64_MAX);',
+   'r.end(Stop::ended,1003);r.append(1,row);assert(r.count==16);assert(r.begin(2,20,86,1004,1005));assert(!r.ownsToken(1)&&r.ownsToken(2));r.append(1,row);assert(r.count==0);r.append(2,row);assert(r.count==0);row.at=1006;r.append(2,row);assert(r.count==1);',
+   'assert(!r.checkOwnershipInterval(20,86,1005,true,1007)&&r.stop==Stop::menuChanged);r.append(2,row);assert(r.count==1);',
+   'for(int changed=0;changed<4;changed++){Recorder x;assert(x.begin(1,20,86,900,1000));assert(!x.checkOwnershipInterval(changed==0?21:20,changed==1?87:86,900,changed!=2,changed==3?21000:1001));assert(!x.active);assert(x.stop==(changed==3?Stop::expired:Stop::ownerChanged));}',
+   'Recorder expired;assert(expired.begin(1,20,86,900,1000));row.at=expired.deadlineAt;expired.append(1,row);assert(expired.count==0);assert(!expired.checkOwnershipInterval(20,86,900,true,999));',
+   'const Rect rect{900,720,30,30,1000,760};',
+   'for(unsigned bits=0;bits<256;bits++)for(unsigned modifiers=0;modifiers<16;modifiers++)for(Kind kind:{Kind::keyDown,Kind::keyUp}){',
+   'Scope scope{bool(bits&1),bool(bits&2),bool(bits&4),true,bool(bits&8),1000,760};Held before{bool(bits&16),bool(bits&32),bool(bits&64)},without=before,with=before;Event event{kind,0,0,0,modifiers,bool(bits&128)};',
+   'const Decision expected=decide(event,scope,rect,without),actual=decide(event,scope,rect,with);const unsigned heldBefore=heldBits(before),heldAfter=heldBits(with);const Reason reason=policyReason(actual,event,scope,before);',
+   'assert(expected==actual&&heldBits(without)==heldAfter&&heldBits(before)==heldBefore);assert(reasonName(reason)[0]);if(actual==Decision::shortcut)assert(reason==Reason::shortcut);if(actual==Decision::consume)assert(reason==Reason::consumed);',
+   'if(actual==Decision::pass&&scope.active&&scope.menu&&!scope.ready)assert(reason==Reason::notReady);',
+   '}',
+   '}'
+  ].join('\n'));
+  const compiler=process.platform==='win32'?'g++':process.env.CXX||'c++';cp.execFileSync(compiler,['-std=c++17','-Wall','-Wextra','-Werror','-include','initializer_list',source,'-o',binary],{stdio:'pipe',timeout:30000});cp.execFileSync(binary,[],{stdio:'pipe',timeout:5000});
+ }finally{fs.rmSync(dir,{recursive:true,force:true});}
+});
+test('the recorder preserves the Apple check macro and rejects the frozen conflicting declaration',()=>{
+ const dir=fs.mkdtempSync(path.join(os.tmpdir(),'mouse65-apple-check-'));
+ try{
+  const evidence=path.join(__dirname,'../docs/desktop/evidence/mouse665-source18-native-macro'),original=fs.readFileSync(path.join(evidence,'original-observation.h.txt'));
+  const proof=JSON.parse(fs.readFileSync(path.join(evidence,'apple-header-reproduction.json'),'utf8'));
+  assert.equal(require('node:crypto').createHash('sha256').update(original).digest('hex'),proof.originalObservation.sha256);
+  const previous=path.join(dir,'previous.h');fs.writeFileSync(previous,original);
+  // Exact conflicting declaration from the preserved Apple primary source;
+  // the full original-header negative/positive compile is bound in the receipt.
+  const macro='#define check(assertion)  __Check(assertion)\n';assert.equal(proof.appleHeader.conflictingDefinition,macro.trim());
+  const source=path.join(dir,'check.cc'),binary=path.join(dir,process.platform==='win32'?'check.exe':'check'),compiler=process.platform==='win32'?'g++':process.env.CXX||'c++',include=path.join(__dirname,'mouse-native');
+  fs.writeFileSync(source,macro+'#include "'+previous.replaceAll('\\','/')+'"\nint main(){mouse_capture_observation::Recorder value;return value.active;}\n');
+  const failed=cp.spawnSync(compiler,['-std=c++17','-I',include,'-fsyntax-only',source],{encoding:'utf8',timeout:30000});assert.notEqual(failed.status,0);assert.match(failed.stderr,/macro/);assert.match(failed.stderr,/check/);
+  fs.writeFileSync(source,macro+'#include <cassert>\n#include "capture-priority-observation.h"\n#ifndef check\n#error The Apple macro was removed\n#endif\nint main(){mouse_capture_observation::Recorder value;assert(value.begin(1,20,86,900,1000));assert(value.checkOwnershipInterval(20,86,900,true,1001));assert(!value.checkOwnershipInterval(20,87,900,true,1002));}\n');
+  cp.execFileSync(compiler,['-std=c++17','-Wall','-Wextra','-Werror','-I',include,source,'-o',binary],{stdio:'pipe',timeout:30000});cp.execFileSync(binary,[],{stdio:'pipe',timeout:5000});
+ }finally{fs.rmSync(dir,{recursive:true,force:true});}
+});
+test('native observation is bound to the actual Notebook WRITE argument and never installs a hotkey or input handler',()=>{
+ const bridge=fs.readFileSync(path.join(__dirname,'mouse-native/capture-priority-observation-napi.h'),'utf8'),driver=fs.readFileSync(path.join(__dirname,'../tools/mouse665-notebook-core.py'),'utf8'),binding=fs.readFileSync(path.join(__dirname,'mouse-native/capture-priority-napi.h'),'utf8'),native=fs.readFileSync(path.join(__dirname,'mouse-native-menu.mm'),'utf8');
+ const write=driver.match(/for mode, flag, timeout in \[\('write', '([^']+)'/)[1],read=driver.match(/\('read', '([^']+)'/)[1],guard=bridge.match(/static bool captureObservationAllowed\(\)\{([\s\S]*?)\n\}/)[1];
+ assert.ok(guard.includes(write)&&!guard.includes(read));assert.match(guard,/nativeInputProbeAllowed\(\)&&NSThread\.isMainThread/);assert.match(guard,/isEqualToString:@"6\.0\.65"/);
+ assert.match(native,/include "mouse-native\/capture-priority-napi\.h"/);assert.match(binding,/include "capture-priority-observation-napi\.h"/);assert.match(binding,/"testCapturePriorityObservation",0,testCapturePriorityObservation/);
+ assert.doesNotMatch(bridge,/\b(?:InstallEventHandler|InstallApplicationEventHandler|RegisterEventHotKey|UnregisterEventHotKey|CGEventPost|CGEventTapCreate|CGEventSet\w+)\s*\(|addLocalMonitorForEvents|addGlobalMonitorForEvents|charactersIgnoringModifiers|\.characters\b|\.data[12]\b/);
+ assert.match(bridge,/if\(!NSThread\.isMainThread\|\|app!=NSApp\|\|!captureObservation\.active\)return/);assert.match(bridge,/eventWindow&&eventWindow!=mouseWindow/);assert.match(bridge,/captureObservation\.append\(token,row\)/);
+ assert.ok(bridge.indexOf('!captureObservation.ownsToken(expectedToken)')<bridge.indexOf('if(end)captureObservation.end('));
+ assert.ok(binding.indexOf('original(app,method,mask,date,mode,dequeue)')<binding.indexOf('CaptureDequeueObservation observation(app,event,mask,mode,dequeue)'));
 });
 test('the actual bridge rectangle declarations compile with the platform global Rect type',()=>{
  const dir=fs.mkdtempSync(path.join(os.tmpdir(),'mouse-capture-native-types-'));

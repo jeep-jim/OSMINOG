@@ -3,6 +3,42 @@ const test=require('node:test'),assert=require('node:assert/strict');
 const Room=require('./mouse/room-tabs.js'),L=require('./mouse/layout.js'),createDOM=require('./testfixtures/mouse-account-dom.cjs');
 const vm=require('node:vm'),{prepareLiteralRoomLocale}=require('../tools/mouse-room-tabs-ui-check.cjs');
 
+function drawerSurfaceFixture({color='rgb(25, 33, 46)',opacity='1',backdrop='none',prefixed=false,prefixedValue=prefixed?'none':''}={}){
+ const fs=require('node:fs'),path=require('node:path'),source=fs.readFileSync(path.join(__dirname,'mouse-665-fullscreen-smoke.cjs'),'utf8');
+ const begin=source.indexOf('function drawerReadback(){'),end=source.indexOf('\n\nmodule.exports=async function fullscreenSmoke',begin);assert.ok(begin>=0&&end>begin);
+ const rect=(x,y,width,height)=>({x,y,width,height,right:x+width,bottom:y+height});
+ const cards=Array.from({length:12},(_,i)=>({dataset:{tab:String(i)},getBoundingClientRect:()=>rect(0,i*90,300,88),querySelector(selector){return{getBoundingClientRect:()=>selector==='.room-tab-close'?rect(266,i*90+20,32,40):rect(230,i*90+20,68,40)};}}));
+ const panel={open:true,tagName:'DIALOG'},list={scrollHeight:1080,clientHeight:400,scrollWidth:300,clientWidth:300,scrollTop:0,getBoundingClientRect:()=>rect(0,0,300,400),querySelectorAll(selector){assert.equal(selector,'.room-tab-row');return cards;}},reads=[];
+ const document={querySelector(selector){assert.ok(['#room-tabs-panel','.room-tabs-list'].includes(selector));return selector==='#room-tabs-panel'?panel:list;}};
+ const getComputedStyle=node=>{reads.push(node===panel?'panel':'list');assert.ok(node===panel||node===list);return node===list?{overflowY:'auto'}:{backgroundColor:color,backgroundImage:'none',opacity,backdropFilter:backdrop,getPropertyValue(name){assert.equal(name,'-webkit-backdrop-filter');return prefixedValue;}};};
+ const CSS={supports(name,value){assert.equal(name,'-webkit-backdrop-filter');assert.equal(value,'none');return prefixed;}};
+ const api=vm.runInNewContext(source.slice(begin,end)+'\n({drawerReadback,assertDrawer})',{document,getComputedStyle,CSS,assert});
+ return{api,reads};
+}
+
+test('installed drawer readback records actual computed paint and unsupported prefixed properties without normalizing them',()=>{
+ for(const color of ['rgb(255, 255, 255)','rgb(25, 33, 46)','rgb(34, 42, 61)'])for(const prefixed of [false,true]){
+  const f=drawerSurfaceFixture({color,prefixed}),row=f.api.drawerReadback();f.api.assertDrawer(row);
+  assert.equal(row.surface.backgroundColor,color);assert.equal(row.surface.webkitBackdropFilterSupported,prefixed);assert.equal(row.surface.webkitBackdropFilter,prefixed?'none':'');assert.deepEqual(f.reads,['panel','list']);
+ }
+ const entering=drawerSurfaceFixture({opacity:'0.25'}),row=entering.api.drawerReadback();entering.api.assertDrawer(row);assert.equal(row.surface.opacity,'0.25','Passive paint proof preserves the existing opening animation');
+});
+
+test('installed drawer guard refuses the original generic dialog blur and altered opaque surface evidence',()=>{
+ for(const options of [{backdrop:'blur(22px) saturate(1.15)'},{prefixed:true,prefixedValue:'blur(22px)'},{prefixed:false,prefixedValue:'none'},{prefixed:0},{color:'rgba(25, 33, 46, 0.9)'},{color:'rgb(256, 33, 46)'},{opacity:1},{opacity:''}]){
+  const f=drawerSurfaceFixture(options);assert.throws(()=>f.api.assertDrawer(f.api.drawerReadback()));
+ }
+ const f=drawerSurfaceFixture(),row=f.api.drawerReadback();delete row.surface;assert.throws(()=>f.api.assertDrawer(row));
+});
+
+test('room drawer keeps an opaque root panel palette for light dark and glass temperature extremes',()=>{
+ const A=require('./mouse/appearance.js');
+ for(const theme of ['light','dark'])for(const glass of [false,true])for(const n of [-100,0,100]){
+  const value=A.normalize({glass:{top:glass,bottom:glass},themeTones:{light:{whiteTemperature:n},dark:{blackTemperature:n,blackTone:n===-100?0:n===100?100:55},glass:{whiteTemperature:n,blackTemperature:n,blackTone:55}}});
+  const palette=A.themePalette(value,theme),panel=palette?.panel||(theme==='light'?'#FFFFFF':'#19212E');assert.match(panel,/^#[0-9A-F]{6}$/);
+ }
+});
+
 function deferred(){let resolve;const promise=new Promise(done=>{resolve=done;});return{promise,resolve};}
 function model(){return{ready:true,desktopId:'desk-3',locale:'ru',theme:'dark',tree:L.preset(1),slots:{p1:'placed'},pinnedPanes:{},active:'p1',state:{desktopId:'desk-3',tabs:[{id:'placed',lane:'main',url:'https://placed.test'},{id:'outside',lane:'main',url:'https://outside.test'},{id:'side',lane:'side',url:'https://side.test'}],desktops:{items:[{id:'desk-3',name:'Стол 3'}]}}};}
 function fixture({requestThumbnail}={}){

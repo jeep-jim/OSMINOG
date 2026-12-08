@@ -123,6 +123,13 @@ async function openPanel(page){if(!await page.locator('#room-tabs-panel').evalua
 async function closePanel(page){if(await page.locator('#room-tabs-panel').evaluate(node=>node.open))await page.keyboard.press('Escape');await page.waitForFunction(()=>!document.querySelector('#room-tabs-panel')?.open);await settle(page);}
 const row=(page,id)=>page.locator('.room-tab-row[data-tab="'+id+'"]');
 
+async function drawerSurfaceReadback(page){
+ const value=await page.evaluate(()=>{const panel=document.querySelector('#room-tabs-panel'),s=getComputedStyle(panel),ordinary=getComputedStyle(document.querySelector('#website-dialog'));return{open:panel.open,theme:document.documentElement.dataset.theme,themeChoice:document.documentElement.dataset.themeChoice,backgroundColor:s.backgroundColor,backgroundImage:s.backgroundImage,backdropFilter:s.backdropFilter,webkitBackdropFilter:s.getPropertyValue('-webkit-backdrop-filter'),webkitBackdropFilterSupported:CSS.supports('-webkit-backdrop-filter','none'),borderRadius:s.borderRadius,ordinaryDialogBackdrop:ordinary.backdropFilter};});
+ assert.equal(value.open,true);assert.equal(value.backgroundImage,'none');assert.equal(value.backdropFilter,'none');assert.equal(value.webkitBackdropFilter,value.webkitBackdropFilterSupported?'none':'');assert.equal(value.borderRadius,'17px');
+ const color=/^rgb\(\s*(\d{1,3})\s*,\s*(\d{1,3})\s*,\s*(\d{1,3})\s*\)$/.exec(value.backgroundColor);assert.ok(color&&color.slice(1).every(channel=>Number(channel)<=255),'Room drawer stays opaque in the selected appearance');
+ assert.equal(value.ordinaryDialogBackdrop,'blur(22px) saturate(1.15)','The opaque drawer override does not remove other dialogs’ material');return value;
+}
+
 async function drawerScrollReadback(page){
  const value=await page.evaluate(()=>{
   const list=document.querySelector('.room-tabs-list'),bounds=node=>{const r=node.getBoundingClientRect();return{x:r.x,y:r.y,width:r.width,height:r.height,right:r.right,bottom:r.bottom};};
@@ -145,17 +152,21 @@ async function drawerScrollReadback(page){
 async function classicHeaderReadback(page,total){
  await settle(page);
  const value=await page.evaluate(()=>{
-  const strip=document.querySelector('#tabstrip'),rect=node=>node.getBoundingClientRect().toJSON();
+  const strip=document.querySelector('#tabstrip'),plus=document.querySelector('#new-tab'),rect=node=>node.getBoundingClientRect().toJSON(),button=rect(plus);
   return{single:strip.dataset.singleWindow,density:strip.dataset.density,scrollWidth:strip.scrollWidth,clientWidth:strip.clientWidth,scrollLeft:strip.scrollLeft,bounds:rect(strip),
-   tabs:[...strip.querySelectorAll('.tab-item')].map(tab=>({id:tab.dataset.tab,group:tab.dataset.roomGroup,gap:tab.dataset.roomGap==='true',active:tab.classList.contains('active'),bounds:rect(tab),iconDisplay:getComputedStyle(tab.querySelector('.favicon')).display}))};
+   newTab:{count:document.querySelectorAll('#new-tab').length,action:plus.dataset.action,label:plus.getAttribute('aria-label'),bounds:button,order:[...strip.children].map(node=>node===plus?'+':node.dataset.tab||''),gap:parseFloat(getComputedStyle(strip).columnGap)||0,hit:plus.contains(document.elementFromPoint(button.x+button.width/2,button.y+button.height/2))},
+   tabs:[...strip.querySelectorAll('.tab-item')].map(tab=>({id:tab.dataset.tab,group:tab.dataset.roomGroup,active:tab.classList.contains('active'),bounds:rect(tab),iconDisplay:getComputedStyle(tab.querySelector('.favicon')).display}))};
  });
  assert.equal(value.single,'true');assert.equal(value.tabs.length,total);
  const placed=value.tabs.filter(tab=>tab.group==='placed'),outside=value.tabs.filter(tab=>tab.group==='outside');
  assert.deepEqual(value.tabs.map(tab=>tab.id),[...placed,...outside].map(tab=>tab.id),'Placed tabs lead, followed by all outside tabs');
- assert.equal(value.tabs.filter(tab=>tab.gap).length,placed.length&&outside.length?1:0);
- if(placed.length&&outside.length){assert.equal(outside[0].gap,true);assert.ok(outside[0].bounds.left-placed.at(-1).bounds.right>=8,'A small gap separates the two groups');}
  const selected=value.tabs.find(tab=>tab.active);assert.ok(selected&&selected.bounds.left>=value.bounds.left-.5&&selected.bounds.right<=value.bounds.right+.5,'Active/new tab is visible inside the scrollable header');
  assert.ok(value.tabs.every(tab=>tab.bounds.width>=28-.5&&tab.iconDisplay!=='none'),'Dense single-window tabs retain actual favicon targets');
+ const plus=value.newTab;assert.equal(plus.count,1);assert.equal(plus.action,'new-tab');assert.ok(plus.label);assert.equal(plus.hit,true);
+ assert.deepEqual(plus.order,[...placed.map(tab=>tab.id),'+',...outside.map(tab=>tab.id)],'Only the existing + separates room tabs from outside tabs');
+ assert.ok(plus.bounds.width>=27.5&&plus.bounds.left>=value.bounds.left-.5&&plus.bounds.right<=value.bounds.right+.5,'The boundary + remains visible after scrolling');
+ if(placed.length&&outside.length)assert.ok(Math.abs(outside[0].bounds.left-placed.at(-1).bounds.right-plus.bounds.width-2*plus.gap)<.6,'No additional separator or spacer divides the groups');
+ assert.ok(selected.bounds.right<=plus.bounds.left+.5||selected.bounds.left>=plus.bounds.right-.5,'The boundary + does not cover the active tab');
  return value;
 }
 
@@ -331,8 +342,11 @@ async function main(){
   await page.mouse.click(outside.x+20,outside.y+20);await page.waitForFunction(()=>!document.querySelector('#room-tabs-panel')?.open);
   assert.deepEqual(await grid(page),original,'Outside dismissal does not activate or rearrange a page underneath');
   record('ordinary-new-tab-and-outside-dismissal-preserve-table');
+  const drawerSurfaces=[];
   for(const theme of ['light','dark']){
    await page.evaluate(theme=>MouseTest.setTheme(theme),theme);await openPanel(page);
+   drawerSurfaces.push(await drawerSurfaceReadback(page));await page.evaluate(()=>MouseTest.setTheme('glass'));await settle(page);drawerSurfaces.push(await drawerSurfaceReadback(page));
+   await page.evaluate(theme=>MouseTest.setTheme(theme),theme);await settle(page);
    const bounds=await page.locator('#room-tabs-panel').boundingBox();assert.ok(bounds&&bounds.x>=0&&bounds.x+bounds.width<=1441&&bounds.y>=0&&bounds.y+bounds.height<=961);
    assert.equal(await page.locator('#room-tabs-button').getAttribute('aria-expanded'),'true');
    assert.equal(await page.locator('#room-tabs-panel').evaluate(node=>node.scrollWidth<=node.clientWidth+1),true);
@@ -342,7 +356,7 @@ async function main(){
    }
    await page.screenshot({path:path.join(output,'room-tabs-'+theme+'.png'),scale:'css'});await closePanel(page);
   }
-  record('light-dark-sidebar-screenshots-and-bounded-layout');
+  record('light-dark-sidebar-screenshots-and-bounded-layout',{drawerSurfaces});
 
   await fresh({placed:1,extra:0});await count(page,0);await openPanel(page);assert.equal(await page.locator('.room-tab-row').count(),0);
   assert.equal(await page.locator('.room-tabs-empty strong').textContent(),'За комнатой пока нет окон');
@@ -434,7 +448,7 @@ async function main(){
   await checkHeaderWidths(100);
   await page.screenshot({path:path.join(output,'room-tabs-hundred-classic.png'),scale:'css'});
   await page.locator('#new-tab').click();await page.waitForFunction(()=>MouseTest.model.classicTabId.startsWith('fixture-new-'));
-  const newest=await classicHeaderReadback(page,101);assert.equal(newest.tabs.find(tab=>tab.active).id,await page.evaluate(()=>MouseTest.model.classicTabId));
+  const newest=await classicHeaderReadback(page,101);assert.equal(newest.tabs.find(tab=>tab.active).id,await page.evaluate(()=>MouseTest.model.classicTabId));assert.equal(newest.tabs[12].id,newest.tabs.find(tab=>tab.active).id,'A new outside tab sits immediately after +');
   await checkHeaderWidths(101);
   assert.deepEqual(await grid(page),hundredGrid,'Opening the 101st tab preserves all twelve room placements');
   const newTabId=await page.evaluate(()=>MouseTest.model.classicTabId);

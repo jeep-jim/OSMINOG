@@ -409,11 +409,24 @@ class FullscreenPixelContracts(unittest.TestCase):
 
 def header_fixture(count):
     def rect(x, y, width, height): return {'x': x, 'y': y, 'width': width, 'height': height, 'right': x + width, 'bottom': y + height}
-    width = count * 28 + 8; scroll = max(0, width - 500)
+    width = count * 32 + 29; scroll = max(0, width - 500)
     return {'theme': 'dark', 'single': 'true', 'density': 'icons', 'bounds': rect(0, 0, 500, 40), 'scrollWidth': max(500, width), 'clientWidth': 500, 'scrollLeft': scroll,
             'paint': {'activeBaseRGBA': [40, 50, 60, 255], 'inactiveRGBA': [40, 50, 60, 255], 'activeBackground': 'linear-gradient(rgb(40,50,60) 50%, transparent 100%)'},
-            'tabs': [{'id': 'tab-' + str(index), 'group': 'placed' if index < 12 else 'outside', 'gap': index == 12, 'active': index == count - 1,
-                      'bounds': rect(index * 28 + (8 if index >= 12 else 0) - scroll, 0, 28, 40), 'iconDisplay': 'block'} for index in range(count)]}
+            'newTab': {'count': 1, 'action': 'new-tab', 'label': 'New tab', 'bounds': rect(max(0, min(472, 12 * 32 - scroll)), 6, 28, 28), 'gap': 4, 'hit': True,
+                       'order': ['tab-' + str(index) for index in range(12)] + ['+'] + ['tab-' + str(index) for index in range(12, count)]},
+            'tabs': [{'id': 'tab-' + str(index), 'group': 'placed' if index < 12 else 'outside', 'active': index == count - 1,
+                      'bounds': rect(index * 32 + (32 if index >= 12 else 0) - scroll, 0, 28, 40), 'iconDisplay': 'block'} for index in range(count)]}
+
+
+def drawer_fixture():
+    def rect(x, y, width, height): return {'x': x, 'y': y, 'width': width, 'height': height, 'right': x + width, 'bottom': y + height}
+    return {'open': True, 'bounds': rect(0, 0, 300, 400), 'scrollHeight': 1080, 'clientHeight': 400,
+            'scrollWidth': 300, 'clientWidth': 300, 'scrollTop': 0, 'overflowY': 'auto',
+            'surface': {'source': 'getComputedStyle', 'selector': '#room-tabs-panel', 'tagName': 'DIALOG',
+                        'backgroundColor': 'rgb(25, 33, 46)', 'backgroundImage': 'none', 'opacity': '1',
+                        'backdropFilter': 'none', 'webkitBackdropFilter': '', 'webkitBackdropFilterSupported': False},
+            'rows': [{'id': str(index), 'card': rect(0, index * 90, 300, 88), 'actions': rect(230, index * 90 + 20, 68, 40),
+                      'close': rect(266, index * 90 + 20, 32, 40)} for index in range(12)]}
 
 
 class HeaderAndSidebarContracts(unittest.TestCase):
@@ -429,7 +442,9 @@ class HeaderAndSidebarContracts(unittest.TestCase):
         for count in (13, 100, 101): F.header(header_fixture(count), count)
         row = header_fixture(100)
         for change in (lambda value: value['tabs'].pop(), lambda value: value['tabs'][-1]['bounds'].update(x=501, right=529),
-                       lambda value: value['tabs'][20].update(iconDisplay='none'), lambda value: value['tabs'][12].update(gap=False),
+                       lambda value: value['tabs'][20].update(iconDisplay='none'), lambda value: value['newTab'].update(hit=False),
+                       lambda value: value['newTab']['order'].insert(12, 'separator'), lambda value: value['newTab'].update(count=2), lambda value: value['newTab'].update(count=True),
+                       lambda value: value['newTab']['bounds'].update(x=-30, right=-2),
                        lambda value: value['tabs'][0].update(group='outside'), lambda value: value['paint'].update(activeBaseRGBA=[128, 128, 128, 255]),
                        lambda value: value['paint'].update(activeBackground='linear-gradient(gray 10%, transparent)'),
                        lambda value: value['tabs'][30]['bounds'].update(width=20, right=value['tabs'][30]['bounds']['x'] + 20)):
@@ -437,15 +452,31 @@ class HeaderAndSidebarContracts(unittest.TestCase):
             with self.assertRaises(ValueError): F.header(bad, 100)
 
     def test_sidebar_close_and_actions_must_fit_each_complete_card(self):
-        def rect(x, y, width, height): return {'x': x, 'y': y, 'width': width, 'height': height, 'right': x + width, 'bottom': y + height}
-        row = {'open': True, 'bounds': rect(0, 0, 300, 400), 'scrollHeight': 1080, 'clientHeight': 400, 'scrollWidth': 300, 'clientWidth': 300, 'scrollTop': 0, 'overflowY': 'auto',
-               'rows': [{'id': str(index), 'card': rect(0, index * 90, 300, 88), 'actions': rect(230, index * 90 + 20, 68, 40), 'close': rect(266, index * 90 + 20, 32, 40)} for index in range(12)]}
+        row = drawer_fixture()
         F.drawer(row)
         for change in (lambda value: value.update(scrollWidth=400), lambda value: value.update(overflowY='hidden'),
                        lambda value: value['rows'][3]['close'].update(x=290, right=322), lambda value: value['rows'][3]['actions'].update(height=90, bottom=380),
                        lambda value: value['rows'][3]['close'].update(width=20, right=286)):
             bad = copy.deepcopy(row); change(bad)
             with self.assertRaises(ValueError): F.drawer(bad)
+
+    def test_sidebar_computed_surface_requires_opaque_paint_and_no_supported_backdrop_filter(self):
+        for color in ('rgb(255, 255, 255)', 'rgb(25, 33, 46)', 'rgb(34, 42, 61)'):
+            for supported in (False, True):
+                row = drawer_fixture()
+                row['surface'].update(backgroundColor=color, webkitBackdropFilterSupported=supported,
+                                      webkitBackdropFilter='none' if supported else '', opacity='0.25')
+                F.drawer(row)
+        for change in ({'backdropFilter': 'blur(22px) saturate(1.15)'}, {'webkitBackdropFilterSupported': True, 'webkitBackdropFilter': 'blur(22px)'},
+                       {'webkitBackdropFilterSupported': False, 'webkitBackdropFilter': 'none'}, {'webkitBackdropFilterSupported': 0},
+                       {'webkitBackdropFilterSupported': 1, 'webkitBackdropFilter': 'none'}, {'backgroundColor': 'rgba(25, 33, 46, 0.9)'},
+                       {'backgroundColor': 'rgb(256, 33, 46)'}, {'backgroundColor': True}, {'backgroundImage': 'linear-gradient(red, blue)'},
+                       {'opacity': 1}, {'opacity': True}, {'opacity': ''}, {'opacity': '1.1'}, {'selector': '#settings-dialog'}):
+            with self.subTest(change=change):
+                row = drawer_fixture(); row['surface'].update(change)
+                with self.assertRaisesRegex(ValueError, 'drawer|backdrop'): F.drawer(row)
+        row = drawer_fixture(); row.pop('surface')
+        with self.assertRaisesRegex(ValueError, 'computed room drawer'): F.drawer(row)
 
 
 if __name__ == '__main__': unittest.main()

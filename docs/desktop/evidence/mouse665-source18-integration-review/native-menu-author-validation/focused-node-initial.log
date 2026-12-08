@@ -1,0 +1,107 @@
+✔ the native menu clock preserves its fractional observation and refuses foreign or missing clock facts (9.01384ms)
+✔ the shipped menu acquisition brackets the first frame with one native clock and keeps strict fractional order (3.158645ms)
+✔ the installed request observer preserves this, arguments, Promise identity and original thrown errors (1.126356ms)
+✔ durable installed helper observes queued native state before cleanup even when no request runs (240.462318ms)
+✔ durable installed helper distinguishes entered acquisition from a returned OS frame (229.319379ms)
+▶ durable installed helper saves the original first frame before an editor timeout on either request route
+  ✔ native-serial (230.861555ms)
+  ✔ serial-zero (229.588621ms)
+✔ durable installed helper saves the original first frame before an editor timeout on either request route (461.377481ms)
+▶ durable installed helper keeps original OS errors and frames rejected by later assertions distinct
+  ✔ acquire-error (228.657723ms)
+  ✔ postflight-error (228.92727ms)
+✔ durable installed helper keeps original OS errors and frames rejected by later assertions distinct (458.351647ms)
+✔ durable installed helper cannot replace an original timeout with an observation write error (229.047096ms)
+✔ durable installed helper bounds its event history while always retaining the latest pre-cleanup failure state (244.973656ms)
+✔ the dequeue read binds its native clock, process, window, epoch, token and bounded numeric facts (2.70978ms)
+✔ installed helper persists the actual pre-policy busy/refusal witness before closing the original menu (226.487532ms)
+▶ native dequeue witness errors preserve the original input, timeout and menu cleanup
+  ✔ begin (229.782441ms)
+  ✔ read (227.592268ms)
+  ✔ end (226.448184ms)
+✔ native dequeue witness errors preserve the original input, timeout and menu cleanup (684.560404ms)
+✔ the frozen Source17 helper is a negative control for missing pre-policy evidence, not an accepted capture (242.036522ms)
+✔ the original Source17 failed shortcut remains source-bound without invented request or first-frame evidence (2.601227ms)
+✖ compiled numeric dequeue recorder binds token and menu epoch, expires and bounds evidence without changing the policy (206.047001ms)
+✔ native observation is bound to the actual Notebook WRITE argument and never installs a hotkey or input handler (1.117663ms)
+✔ the actual bridge rectangle declarations compile with the platform global Rect type (224.500025ms)
+✔ compiled native dequeue policy consumes only the owned screenshot event and its paired release (214.128229ms)
+✔ a native footer request acquires the original OS bitmap before ending menu tracking or showing the editor (5.965613ms)
+✔ failed acquisition releases the request without dismissing its native source menu (0.641386ms)
+✔ foreign, ended and duplicate native requests never acquire a frame (0.304238ms)
+✔ a menu that changes during the OS read cannot be passed off as a preserved capture (1.000927ms)
+▶ a new own menu during a serial-zero OS read is preserved without completion, editor or modal error
+  ✔ darwin (0.585431ms)
+  ✔ win32 (0.171288ms)
+✔ a new own menu during a serial-zero OS read is preserved without completion, editor or modal error (1.08936ms)
+▶ an OS read rejection preserves a newly opened own menu and reports only status
+  ✔ darwin (0.278059ms)
+  ✔ win32 (0.120191ms)
+✔ an OS read rejection preserves a newly opened own menu and reports only status (0.601215ms)
+▶ ordinary no-menu and external-desktop reads still open their original frame
+  ✔ darwin/null (0.246291ms)
+  ✔ darwin/{"owned":true,"menuCount":0} (0.168273ms)
+  ✔ darwin/{"owned":false,"menuCount":0} (0.323437ms)
+  ✔ darwin/{"owned":false,"menuCount":1} (0.156355ms)
+  ✔ win32/null (0.148714ms)
+  ✔ win32/{"owned":true,"menuCount":0} (0.081122ms)
+  ✔ win32/{"owned":false,"menuCount":0} (0.101232ms)
+  ✔ win32/{"owned":false,"menuCount":1} (0.067842ms)
+✔ ordinary no-menu and external-desktop reads still open their original frame (2.194083ms)
+✔ missing screen consent preserves an explicit native footer or registered shortcut request without capture or a modal picker (0.559092ms)
+✔ a native menu read never falls back to consent UI when a granted backend subsequently denies access (0.570039ms)
+▶ the actual backend fallback chain refuses a picker when an own menu opens during either failed OS read
+  ✔ legacy (0.641365ms)
+  ✔ native (4.699406ms)
+✔ the actual backend fallback chain refuses a picker when an own menu opens during either failed OS read (5.699021ms)
+▶ actual no-menu and foreign desktop consent requests retain picker and cancellation behavior
+  ✔ {"choose":false,"state":null} (0.619593ms)
+  ✔ {"choose":false,"state":{"owned":true,"menuCount":0}} (0.538411ms)
+  ✔ {"choose":false,"state":{"owned":false,"menuCount":1}} (0.375115ms)
+  ✔ {"choose":true,"state":null} (0.190257ms)
+  ✔ {"choose":true,"state":{"owned":true,"menuCount":0}} (0.230747ms)
+  ✔ {"choose":true,"state":{"owned":false,"menuCount":1}} (0.293322ms)
+✔ actual no-menu and foreign desktop consent requests retain picker and cancellation behavior (3.0089ms)
+✔ only a trusted bounded footer region is mapped from CSS zoom to the native content view (0.653484ms)
+ℹ tests 57
+ℹ suites 0
+ℹ pass 56
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 3794.616696
+
+✖ failing tests:
+
+test at desktop/mouse-665-native-capture-priority.test.cjs:152:1
+✖ compiled numeric dequeue recorder binds token and menu epoch, expires and bounds evidence without changing the policy (206.047001ms)
+  Error: Command failed: c++ -std=c++17 -Wall -Wextra -Werror -include initializer_list /tmp/mouse65-dequeue-recorder-UdOhaf/check.cc -o /tmp/mouse65-dequeue-recorder-UdOhaf/check
+  /tmp/mouse65-dequeue-recorder-UdOhaf/check.cc: In function ‘int main()’:
+  /tmp/mouse65-dequeue-recorder-UdOhaf/check.cc:9:1: error: this ‘for’ clause does not guard... [-Werror=misleading-indentation]
+      9 | for(unsigned i=0;i<21;i++)r.append(1,row);assert(r.count==16&&r.omitted==5&&r.rows[0].at==1002.75&&r.rows[0].mask==UINT64_MAX);
+        | ^~~
+  In file included from /usr/include/c++/14/cassert:44,
+                   from /tmp/mouse65-dequeue-recorder-UdOhaf/check.cc:1:
+  /tmp/mouse65-dequeue-recorder-UdOhaf/check.cc:9:43: note: ...this statement, but the latter is misleadingly indented as if it were guarded by the ‘for’
+      9 | for(unsigned i=0;i<21;i++)r.append(1,row);assert(r.count==16&&r.omitted==5&&r.rows[0].at==1002.75&&r.rows[0].mask==UINT64_MAX);
+        |                                           ^~~~~~
+  cc1plus: all warnings being treated as errors
+  
+      at genericNodeError (node:internal/errors:986:15)
+      at wrappedFn (node:internal/errors:540:14)
+      at checkExecSyncError (node:child_process:943:11)
+      at Object.execFileSync (node:child_process:979:15)
+      at TestContext.<anonymous> (/mouse65-artifacts/source18-native-menu/desktop/mouse-665-native-capture-priority.test.cjs:176:77)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12) {
+    status: 1,
+    signal: null,
+    output: [ null, <Buffer >, <Buffer 2f 74 6d 70 2f 6d 6f 75 73 65 36 35 2d 64 65 71 75 65 75 65 2d 72 65 63 6f 72 64 65 72 2d 55 64 4f 68 61 66 2f 63 68 65 63 6b 2e 63 63 3a 20 49 6e 20 ... 826 more bytes> ],
+    pid: 25,
+    stdout: <Buffer >,
+    stderr: <Buffer 2f 74 6d 70 2f 6d 6f 75 73 65 36 35 2d 64 65 71 75 65 75 65 2d 72 65 63 6f 72 64 65 72 2d 55 64 4f 68 61 66 2f 63 68 65 63 6b 2e 63 63 3a 20 49 6e 20 ... 826 more bytes>
+  }

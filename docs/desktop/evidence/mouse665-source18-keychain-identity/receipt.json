@@ -1,0 +1,126 @@
+{
+  "schema": 1,
+  "scope": "passive CI filesystem-refusal metadata only",
+  "base": "3be3fd9179bef4f51c083b4a8d33d51bbf9208d8",
+  "actualOriginal": {
+    "runId": "48039342857",
+    "attempt": "1",
+    "artifactId": 16158294754,
+    "archiveBytes": 32409120,
+    "archiveSHA256": "9cde9e81989b5009a0c00d3ed9f95bdcd655e9ea0c95fc56f53bdad680ddf7ff",
+    "wholeResult": "FAIL",
+    "observedFailure": "Owned consent keychain identity changed",
+    "actualChangedPredicate": "not retained by original; UNKNOWN",
+    "files": [
+      {
+        "name": "account665-upgrade.json",
+        "bytes": 13881,
+        "sha256": "9209351d9aa67de599afa6859a83ff1d04ce011ef796255452455166f8f487fb"
+      },
+      {
+        "name": "account-upgrade-keychain-create.json",
+        "bytes": 506,
+        "sha256": "585216a42a98329b0cbee61d6155ba74bbce06869efa0170b7331d427583a7eb"
+      },
+      {
+        "name": "account-upgrade-keychain.json",
+        "bytes": 1231,
+        "sha256": "c41b54d92e18d0a71474c412fe8c880c6a2528b9d6e189d133d3094612221a22"
+      },
+      {
+        "name": "account-upgrade64.json",
+        "bytes": 10307,
+        "sha256": "e037ca5db99908a77bd73c0f845a0c0bffe6c1730f817da923e35e7a219fc64a"
+      }
+    ]
+  },
+  "change": {
+    "maxRows": 12,
+    "omittedCount": true,
+    "records": [
+      "actual stat type, UID, mode, device and inode",
+      "expected original identities",
+      "each named predicate",
+      "phase and observation time"
+    ],
+    "containsFileContents": false,
+    "containsPaths": false,
+    "containsCredentials": false,
+    "changesAdmissionOrRebindsIdentity": false,
+    "changesNativeActionsOrDeadlines": false
+  },
+  "astGuardEquivalence": {
+    "methods": [
+      "__init__",
+      "_owned_file",
+      "_release",
+      "_create",
+      "public_resource",
+      "__enter__",
+      "public_config",
+      "material_pipe",
+      "__exit__"
+    ],
+    "removedOnly": [
+      "observer calls",
+      "phase metadata assignments"
+    ],
+    "equal": true
+  },
+  "retainedExactFiles": [
+    {
+      "path": "tools/mouse665-keychain-consent.swift",
+      "bytes": 40660,
+      "sha256": "bcdd02defdc8dd7c017cd87fb5d85cfffc736c8a5c99580dce876b4468b36d8c"
+    },
+    {
+      "path": "tools/mouse665-keychain-consent.cjs",
+      "bytes": 15500,
+      "sha256": "1519e1a54d940a1837b2320ce800d190e5670f4e415d05a4a16579b185767f22"
+    },
+    {
+      "path": "tools/mouse665-keychain-consent-evidence.py",
+      "bytes": 17244,
+      "sha256": "107651705f3065e95b272aeef18de36296ef3d8d22837075010c2e4247c88691"
+    },
+    {
+      "path": "tools/mouse665-account-upgrade.py",
+      "bytes": 21851,
+      "sha256": "3c24b234164be6fc709d381e1d1e84efb998ef29240fa6a2ea0a00be13b3ec72"
+    },
+    {
+      "path": "tools/mouse665-account-upgrade.cjs",
+      "bytes": 36944,
+      "sha256": "27cb19bb6d8458e94b1f3d6b598f22fa79315fcde4903896ece72e91898b89b9"
+    },
+    {
+      "path": "tools/mouse665-account-upgrade-evidence.py",
+      "bytes": 22374,
+      "sha256": "5015c6aecf496bb98bb49d41d272560415166b6292306447050dc8c979408cb9"
+    },
+    {
+      "path": "tools/mouse-637-test-keychain.py",
+      "bytes": 12589,
+      "sha256": "e82bc070170c2c9d18a6290e2045cfc2fc65a636e7f43e6bacd4eaf379ea947e"
+    },
+    {
+      "path": ".github/workflows/mouse-macos-ui65.yml",
+      "bytes": 32703,
+      "sha256": "8ce6967f67e641420b2c2dfd8ffa4bd9d51a0372180bc5a023c06f48f5d715c1"
+    }
+  ],
+  "sourceClosure": {
+    "checkedBy": "actual account-upgrade reader.source_hashes(root)",
+    "changedCodeAndTestCovered": true
+  },
+  "focusedTests": {
+    "command": "python3 -B -m unittest tools.test_mouse665_keychain_consent -v",
+    "observedReturnCode": 0,
+    "passed": 15,
+    "failed": 0,
+    "elapsedReportedSeconds": 0.234,
+    "outputRetention": "observed exec tool stdout/stderr; no separate original log file was captured"
+  },
+  "nativeExecution": "not run for this successor",
+  "readiness": "DIAGNOSTIC_ONLY; does not repair or accept the original refusal"
+}

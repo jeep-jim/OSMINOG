@@ -1,0 +1,11 @@
+{
+  "sourceBase": "3be3fd9179bef4f51c083b4a8d33d51bbf9208d8",
+  "ownedFiles": 459,
+  "packagedFiles": 216,
+  "missing": [],
+  "source17OriginalReaderRefusal": "capture preservation: actual installed native menu capture required",
+  "source17OriginalSHA256": "1efaa5872a9a170e6c5fe144d509133cfab249fb73eeb3bef07947bf98d1b848",
+  "nativeCompilePerformed": false,
+  "nativeRuntimePerformed": false,
+  "unchangedInputCaptureAndStrictReaderFiles": 7
+}

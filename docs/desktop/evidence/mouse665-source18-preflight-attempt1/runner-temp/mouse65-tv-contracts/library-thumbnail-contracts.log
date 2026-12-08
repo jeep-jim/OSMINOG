@@ -1,0 +1,17 @@
+✔ Linux without OS thumbnail API decodes bounded file bytes and preserves aspect ratio (9.058609ms)
+✔ platform thumbnail API is retained and final portrait preview stays within both bounds (2.402087ms)
+✔ preview cache invalidates on replaced download bytes and path changes (4.467476ms)
+✔ preview rejects unknown, unfinished, non-image, empty, oversized and symlink files before decode (2.486735ms)
+✔ replacing an image during thumbnail generation is rejected even with matching size and mtime (3.062872ms)
+✔ empty or unbounded decoded images do not reach thumbnail serialization (5.191157ms)
+✔ Mac previews use the proportional in-memory decoder and never the fixed-size OS thumbnail (2.327815ms)
+✔ Mac thumbnail bounds and decoder failure cannot publish an invalid cached image (7.389226ms)
+✔ Mac thumbnail rejects a source replaced during decoding even with matching size and mtime (1.60721ms)
+ℹ tests 9
+ℹ suites 0
+ℹ pass 9
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 119.092341

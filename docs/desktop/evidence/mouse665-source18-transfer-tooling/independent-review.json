@@ -1,0 +1,63 @@
+{
+  "schema": "mouse65-transfer-preparer-static-peer/v1",
+  "decision": "APPROVE_LOCAL_PREPARATION_TOOL_ONLY",
+  "script": {
+    "path": "/mouse65-artifacts/source18-transfer-tooling/prepare_transfer.py",
+    "bytes": 14467,
+    "sha256": "75836244e9830b130630db22787985850a98b11fd8d65b7a304fd2d4b8ccd71b"
+  },
+  "staticReview": {
+    "gitSubcommands": [
+      "cat-file",
+      "ls-files",
+      "ls-tree",
+      "merge-base",
+      "rev-parse"
+    ],
+    "gitWrites": false,
+    "apiOrNetworkCalls": false,
+    "requiresFullExpectedHEADAndAncestor": true,
+    "indexMustMatchFrozenTreeBeforeAndAfter": true,
+    "indexBytesAndHEADCheckedAfter": true,
+    "fullTrackedWorkingBlobAndModeChecksBeforeAndAfter": true,
+    "outputFreshAndOutsideSource": true,
+    "changedPathsDerivedFromFullModeOIDMaps": true,
+    "blobsDeduplicatedByGitOID": true,
+    "UTF8StrictDecodingAndNoNormalization": true,
+    "NULAndNonUTF8UseValidatedBase64": true,
+    "emptyAndAstralTextPreservedByJSON": true,
+    "fullTreeReconstructionChecked": true
+  },
+  "independentExistingDryOutput": {
+    "preparedCommit": "4ade95b88a961eb7b6b983cc641b6a213c9d3d5c",
+    "baseCommit": "3be3fd9179bef4f51c083b4a8d33d51bbf9208d8",
+    "manifestSHA256": "f42f7af85bf30edd34978f340612404fe9339ca0962b9505f6cb71df1ce9df82",
+    "changedPaths": 127,
+    "uniqueBlobs": 123,
+    "chunks": 447,
+    "encodings": {
+      "utf-8": 116,
+      "base64": 7
+    },
+    "decodedChunkMaxima": {
+      "utf-8": 15000,
+      "base64": 12000
+    },
+    "astralCharactersObserved": false,
+    "fullReconstructedTrackedFiles": 3428,
+    "reconstructedTree": "bc207113fe548e78f2c6397210f38b900018da98",
+    "allChunkSizesSHA256AndRawGitBlobsMatched": true,
+    "allPreviousMetadataMatchedGit": true,
+    "fullTreeMatchedGit": true
+  },
+  "limits": {
+    "preparerExecuted": false,
+    "mutableSourceCheckoutRead": false,
+    "sourceOrIndexEdited": false,
+    "apiCalls": false,
+    "futureFinalSourcePreparedOrApproved": false,
+    "historicalWorkingFileMeasurementsIndependentlyReexecuted": false,
+    "broadTests": false,
+    "nativeOrRendererVerified": false
+  }
+}

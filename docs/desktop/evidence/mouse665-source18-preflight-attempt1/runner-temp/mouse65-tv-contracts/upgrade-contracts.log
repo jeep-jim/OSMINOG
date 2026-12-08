@@ -1,0 +1,27 @@
+test_missing_preparation_cannot_silently_bypass_observation (test_mouse664_upgrade.PredecessorPreparationContracts.test_missing_preparation_cannot_silently_bypass_observation) ... ok
+test_native_skip_rejects_synthetic_unowned_or_changed_target (test_mouse664_upgrade.PredecessorPreparationContracts.test_native_skip_rejects_synthetic_unowned_or_changed_target) ... ok
+test_no_pending_offer_permits_only_no_action (test_mouse664_upgrade.PredecessorPreparationContracts.test_no_pending_offer_permits_only_no_action) ... ok
+test_observed_native_skip_requires_its_separate_complete_receipt (test_mouse664_upgrade.PredecessorPreparationContracts.test_observed_native_skip_requires_its_separate_complete_receipt) ... ok
+test_offer_capture_requires_exact_raw_bound_compositor_bytes (test_mouse664_upgrade.PredecessorPreparationContracts.test_offer_capture_requires_exact_raw_bound_compositor_bytes) ... ok
+test_one_preparation_event_never_replaces_the_four_updater_clicks (test_mouse664_upgrade.PredecessorPreparationContracts.test_one_preparation_event_never_replaces_the_four_updater_clicks) ... ok
+test_unobserved_modal_and_changed_profile_cannot_be_accepted (test_mouse664_upgrade.PredecessorPreparationContracts.test_unobserved_modal_and_changed_profile_cannot_be_accepted) ... ok
+test_configuration_rejects_other_platforms_and_predecessors (test_mouse664_upgrade.UpgradeContracts.test_configuration_rejects_other_platforms_and_predecessors) ... ok
+test_duplicate_and_nonfinite_evidence_rejected (test_mouse664_upgrade.UpgradeContracts.test_duplicate_and_nonfinite_evidence_rejected) ... ok
+test_emitted_updater_profile_passes_both_real_input_guards (test_mouse664_upgrade.UpgradeContracts.test_emitted_updater_profile_passes_both_real_input_guards)
+Stop before native work; only the owned configuration is exercised. ... ok
+test_missing_receipts_cannot_be_accepted (test_mouse664_upgrade.UpgradeContracts.test_missing_receipts_cannot_be_accepted) ... ok
+test_native_updater_branding_dependency_matches_target_version (test_mouse664_upgrade.UpgradeContracts.test_native_updater_branding_dependency_matches_target_version) ... ok
+test_null_raw_hash_cannot_remove_binding (test_mouse664_upgrade.UpgradeContracts.test_null_raw_hash_cannot_remove_binding) ... ok
+test_only_immutable_mac63_baseline (test_mouse664_upgrade.UpgradeContracts.test_only_immutable_mac63_baseline) ... ok
+test_portable_verifier_rejects_noncanonical_package_identity (test_mouse664_upgrade.UpgradeContracts.test_portable_verifier_rejects_noncanonical_package_identity) ... ok
+test_portable_verifier_rejects_other_platforms_and_predecessors (test_mouse664_upgrade.UpgradeContracts.test_portable_verifier_rejects_other_platforms_and_predecessors) ... ok
+test_profile_exit_is_observed_and_not_boolean_zero (test_mouse664_upgrade.UpgradeContracts.test_profile_exit_is_observed_and_not_boolean_zero) ... ok
+test_symlink_evidence_rejected (test_mouse664_upgrade.UpgradeContracts.test_symlink_evidence_rejected) ... ok
+test_welcome_only_63_and_64_real_driver_optins (test_mouse664_upgrade.UpgradeContracts.test_welcome_only_63_and_64_real_driver_optins) ... ok
+test_welcome_rejects_symlink_and_tampering (test_mouse664_upgrade.UpgradeContracts.test_welcome_rejects_symlink_and_tampering) ... ok
+test_welcome_requires_owned_ci_path (test_mouse664_upgrade.UpgradeContracts.test_welcome_requires_owned_ci_path) ... ok
+
+----------------------------------------------------------------------
+Ran 21 tests in 0.616s
+
+OK

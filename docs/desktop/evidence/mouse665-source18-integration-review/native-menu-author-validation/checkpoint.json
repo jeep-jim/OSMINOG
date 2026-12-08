@@ -1,0 +1,59 @@
+{
+  "commit": "5b7c6c184124f1c52c775c489f8ae619d303774d",
+  "parent": "3be3fd9179bef4f51c083b4a8d33d51bbf9208d8",
+  "tree": "99c197a997cd5b4cf64c2f04c7ed52cfebb937be",
+  "branch": "recover/mouse65-native-menu-witness-source18-20261208",
+  "worktree": "/mouse65-artifacts/source18-native-menu",
+  "clean": true,
+  "files": {
+    "desktop/mouse-665-native-capture-priority.test.cjs": "79749807e74993a0c07fc954ada05219a2d170a228f5076b900b2d1e648588b6",
+    "desktop/mouse-665-native-menu-capture-smoke.cjs": "478a3e420a6ac519d32763c8f53a4967e4ea2446b7534e6e03646df47c51cf84",
+    "desktop/mouse-native-build.cjs": "68fadac612e84e43527ab0db48c8f59aff21204df207f7e071d82eeda743bec8",
+    "desktop/mouse-native/capture-priority-napi.h": "22736c46bb204f3bf4396149defa77c5f933785a1f506aec31e9ae27af04ae90",
+    "desktop/mouse-native/capture-priority-observation-napi.h": "43136afd90a36d03c806abe2d96a1177709032394bdddb6afd2e9d9d86a37872",
+    "desktop/mouse-native/capture-priority-observation.h": "28d942ec8ac00c2c6021e44db4b3f94525388ef31cec36344d2189f4874d80c1",
+    "docs/desktop/evidence/mouse665-source17-native-menu/README.md": "d17698ae3179b425d41a3a047c49d20390bcdc854e22d64acffc3712b5e6a435",
+    "docs/desktop/evidence/mouse665-source17-native-menu/diagnosis.json": "6fae531f51aa87793ece290acdeb2c70491a87ddca500ab6b54b380eb9b77df9",
+    "docs/desktop/evidence/mouse665-source17-native-menu/native-menu-capture65.json": "1efaa5872a9a170e6c5fe144d509133cfab249fb73eeb3bef07947bf98d1b848",
+    "docs/desktop/evidence/mouse665-source17-native-menu/original-helper.cjs.txt": "c8d3d3e51e7ba02ca15731080e755f8e9c9b5bcfe514d6b3f36531702e400b8b",
+    "docs/desktop/evidence/mouse665-source17-native-menu/primary-provenance.json": "652c15f063c7e0c69961adc7ab87c39ac11e7d6dfe3aaf816c655ec6a40e4f7e",
+    "tools/mouse665-macos-native.py": "4919be31b16ad18361f5719ca1402752ed495f3d1f0cba187248215ff8e0d3dc",
+    "tools/test_mouse665_native_entrypoints.py": "9fde8104db1671534dc5fd149042506f43351e5d8b9b6fb37b027f390e153148"
+  },
+  "validation": {
+    "node": {
+      "tests": 57,
+      "pass": 57,
+      "fail": 0
+    },
+    "python": {
+      "tests": 16,
+      "pass": 16,
+      "fail": 0
+    },
+    "ownedFiles": 459,
+    "packagedFiles": 216,
+    "allChangedFilesOwned": true,
+    "originalSource17StillRejected": true,
+    "nativeMacCompilePerformed": false,
+    "nativeMacExecutionPerformed": false
+  },
+  "logs": {
+    "closure-original-refusal.json": {
+      "bytes": 447,
+      "sha256": "75702f0f16476a0e442d3ee4e31f8384229c391d0215ad23d30739a1829e3de1"
+    },
+    "focused-node-initial.log": {
+      "bytes": 7916,
+      "sha256": "2911becbd0e17c24374ed05d12827323896b0161eb62f13311de1fb330e275df"
+    },
+    "focused-node.log": {
+      "bytes": 5475,
+      "sha256": "3872d6ff5e891587174cf42f915b2a3a6417c9fa8a277021a4e66d953e589b25"
+    },
+    "focused-python.log": {
+      "bytes": 3296,
+      "sha256": "e3dc6b9e6f78a9f9fab1f52d42a7e9279911093ece183edec39a469ae5a2d4ab"
+    }
+  }
+}

@@ -39,7 +39,7 @@ def capture_fixture(directory):
     name = 'mouse665-gestures-held.png'; display = name[:-4] + '-display.png'; shell = name[:-4] + '-shell.png'
     for filename, raw in ((name, png(width, height, pixels)), (display, png(500, 300, full)), (shell, png(width, height, pixels))):
         (directory / filename).write_bytes(raw)
-    background = {'source': 'computed opaque toolbar button', 'selector': '.toolbar>#new-tab', 'theme': 'light',
+    background = {'source': 'computed opaque toolbar button', 'selector': '.toolbar #new-tab', 'theme': 'light',
                   'bounds': {'x': 20, 'y': 10, 'width': 20, 'height': 5}, 'css': 'rgb(255, 255, 255)', 'rgb': [255, 255, 255]}
     match = {'accepted': True, 'reasons': [], 'tolerance': 2,
              'theme': {'bounds': background['bounds'], 'css': background['css'], 'rgb': background['rgb'], 'referencePixels': 100, 'mismatched': 0, 'minimum': 25},
@@ -130,7 +130,7 @@ class GestureEvidence(unittest.TestCase):
             directory = Path(tmp); row = nora_capture_fixture(directory)
             facts = {'pid': 12, 'startedAt': 1000, 'completedAt': 12000}
             G.verify_capture(directory, row, facts, 'nora')
-            changes = [lambda r: r['shell']['background'].update(source='computed opaque toolbar button', selector='.toolbar>#new-tab'),
+            changes = [lambda r: r['shell']['background'].update(source='computed opaque toolbar button', selector='.toolbar #new-tab'),
                        lambda r: r['shell']['background']['ownerState'].update(modal=False),
                        lambda r: r['shell']['background']['points'][0].update(owned=False),
                        lambda r: (r['shell']['background'].update(css='rgb(1, 2, 3)'), r['shell']['match']['theme'].update(css='rgb(1, 2, 3)')),

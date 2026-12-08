@@ -1,0 +1,23 @@
+{
+  "status": "verified-local-preparation",
+  "baseCommit": "3be3fd9179bef4f51c083b4a8d33d51bbf9208d8",
+  "preparedHEAD": "4ade95b88a961eb7b6b983cc641b6a213c9d3d5c",
+  "preparedTree": "bc207113fe548e78f2c6397210f38b900018da98",
+  "manifestSHA256": "f42f7af85bf30edd34978f340612404fe9339ca0962b9505f6cb71df1ce9df82",
+  "changedPaths": 127,
+  "deletedPaths": 0,
+  "uniqueBlobs": 123,
+  "utf8Blobs": 116,
+  "base64Blobs": 7,
+  "chunks": 447,
+  "uniqueContentBytes": 5221337,
+  "trackedWorkingFilesVerifiedTwice": {
+    "files": 3428,
+    "bytes": 83651996
+  },
+  "reconstructedTreeMatches": true,
+  "gitIndexAndHEADUnchanged": true,
+  "networkCalls": 0,
+  "remoteActivation": false,
+  "output": "/mouse65-artifacts/source18-transfer-tooling/dry-4ade95b8"
+}

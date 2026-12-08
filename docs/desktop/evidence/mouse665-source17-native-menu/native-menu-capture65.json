@@ -1,0 +1,1937 @@
+{
+  "schema": "mouse65-native-menu-capture/v2",
+  "clock": "NSDate.timeIntervalSince1970*1000",
+  "passed": false,
+  "actualInstalled": true,
+  "fixtureOnly": true,
+  "physicalUserDeviceVerified": false,
+  "platform": "darwin",
+  "arch": "arm64",
+  "version": "6.0.65",
+  "pid": 29508,
+  "source": {
+    "sha": "3be3fd9179bef4f51c083b4a8d33d51bbf9208d8",
+    "runId": "48039342857",
+    "attempt": "1"
+  },
+  "execution": {
+    "sha": "3be3fd9179bef4f51c083b4a8d33d51bbf9208d8",
+    "runId": "48039342857",
+    "attempt": "1"
+  },
+  "package": {
+    "name": "Mouse-Browser-6.0.65-mac-arm64.dmg",
+    "size": 134697077,
+    "sha256": "9dfc3b3b65655b8ceeff86bb1f0c95e22f3dd09314688ce304c02069c9cf1a46"
+  },
+  "installed": {
+    "executableSha256": "0ca783f35f7c5e09c435ecc80eaca866963017efbad6d92cf33ff1a71d268cda",
+    "asarSha256": "17b2f11343a7d2fa9d493d412e68b69c608e6fed2410bed0d7e89689415b61ad",
+    "nativeAddonSha256": "b92493f70cf161a0c2182ed3533f1cb3e90f420b822d3eaa74f9648db9103bf2"
+  },
+  "rows": [
+    {
+      "scene": "layout-native",
+      "trigger": "button",
+      "target": {
+        "rect": {
+          "x": 802.71875,
+          "y": 652,
+          "width": 24,
+          "height": 22
+        },
+        "content": {
+          "x": 0,
+          "y": 31,
+          "width": 1024,
+          "height": 677
+        },
+        "zoom": 1,
+        "point": {
+          "x": 815,
+          "y": 694
+        }
+      },
+      "layoutTarget": {
+        "rect": {
+          "x": 112.3125,
+          "y": 652,
+          "width": 54,
+          "height": 22
+        },
+        "content": {
+          "x": 0,
+          "y": 31,
+          "width": 1024,
+          "height": 677
+        },
+        "zoom": 1,
+        "point": {
+          "x": 139,
+          "y": 694
+        }
+      },
+      "menu": {
+        "items": [
+          {
+            "id": "mouse-context-layout-1",
+            "enabled": true,
+            "visible": true
+          },
+          {
+            "id": "mouse-context-layout-2-x",
+            "enabled": true,
+            "visible": true
+          },
+          {
+            "id": "mouse-context-layout-2-y",
+            "enabled": true,
+            "visible": true
+          },
+          {
+            "id": "mouse-context-layout-3",
+            "enabled": true,
+            "visible": true
+          },
+          {
+            "id": "mouse-context-layout-4",
+            "enabled": true,
+            "visible": true
+          },
+          {
+            "id": "mouse-context-layout-6",
+            "enabled": true,
+            "visible": true
+          },
+          {
+            "id": "mouse-context-layout-8",
+            "enabled": true,
+            "visible": true
+          },
+          {
+            "id": "mouse-context-layout-9",
+            "enabled": true,
+            "visible": true
+          },
+          {
+            "id": "mouse-context-layout-12",
+            "enabled": true,
+            "visible": true
+          },
+          {
+            "id": "mouse-context-layout-custom",
+            "enabled": false,
+            "visible": true
+          }
+        ],
+        "shownAt": 1796726655529.292,
+        "closedAt": 1796726656211.492,
+        "shown": {
+          "clock": "NSDate.timeIntervalSince1970*1000",
+          "pid": 29508,
+          "observedAt": 1796726655529.292
+        },
+        "closed": {
+          "clock": "NSDate.timeIntervalSince1970*1000",
+          "pid": 29508,
+          "observedAt": 1796726656211.492
+        }
+      },
+      "menuState": {
+        "installed": true,
+        "owned": true,
+        "pending": false,
+        "shortcutEnabled": true,
+        "screenAlreadyAllowed": true,
+        "buttonRegion": true,
+        "menuCount": 1,
+        "windowNumber": 86,
+        "serial": 0,
+        "pendingSerial": 0,
+        "delivered": 0,
+        "completed": 0,
+        "queuedAt": 0,
+        "deliveredAt": 0,
+        "completedAt": 0,
+        "menuBeganAt": 1796726655518.719,
+        "menuEndedAt": 0,
+        "lastTrigger": 0,
+        "lastCaptured": false,
+        "clock": "NSDate.timeIntervalSince1970*1000",
+        "observedAt": 1796726655753.7542,
+        "pid": 29508
+      },
+      "closed": {
+        "name": "capture65-native-menu-button-closed.png",
+        "size": 103270,
+        "sha256": "f255da6a2da1369788e06782e0b65f64f682c0e0b294d0c73dfa8da0525da362",
+        "width": 1024,
+        "height": 768,
+        "pixelsSha256": "54ca538c6692962d64866e05ceefeebed85a6d06c2f1bc88d32477deb1bfe48d",
+        "source": "original OS reference; production globalCapture.acquire"
+      },
+      "referenceFirst": {
+        "name": "capture65-native-menu-button-menu-first.png",
+        "size": 115782,
+        "sha256": "9ff5853f3426e61969e2218793ffd9dc2dc0b314e1edb862887617a5cb19f6ef",
+        "width": 1024,
+        "height": 768,
+        "pixelsSha256": "0a77b9b3b958e107a0f1ee76532baf8f7b99204632ba3bbdf7600b2e1058c975",
+        "source": "original OS reference; production globalCapture.acquire"
+      },
+      "referenceSecond": {
+        "name": "capture65-native-menu-button-menu-second.png",
+        "size": 115782,
+        "sha256": "0ced0ede1424dafc798eb381eaa4c497f24dfabf46f85685271ac0d5906ac616",
+        "width": 1024,
+        "height": 768,
+        "pixelsSha256": "2bf4332d26278e75a61df8f30f0739d3af9a618319806a04cbc33c539013b225",
+        "source": "original OS reference; production globalCapture.acquire"
+      },
+      "roomBefore": {
+        "desktopId": "desk-3",
+        "tree": {
+          "axis": "x",
+          "ratio": 0.5,
+          "a": {
+            "id": "p1"
+          },
+          "b": {
+            "id": "p2"
+          }
+        },
+        "slots": {
+          "p1": "a50b54dc-b726-46bb-8c9c-e468cb2f4c65",
+          "p2": "8b1d93cd-503d-4e0f-b996-a58593107e84"
+        },
+        "active": "p1",
+        "ids": [
+          "a50b54dc-b726-46bb-8c9c-e468cb2f4c65",
+          "8b1d93cd-503d-4e0f-b996-a58593107e84",
+          "0a7e8b27-b652-4d59-b110-fd1b7a331374"
+        ]
+      },
+      "liveBefore": [
+        {
+          "id": "a50b54dc-b726-46bb-8c9c-e468cb2f4c65",
+          "webContentsId": 3,
+          "url": "http://127.0.0.1:49244/owned-profile",
+          "epoch": 1,
+          "visible": true,
+          "bounds": {
+            "x": 0,
+            "y": 0,
+            "width": 509,
+            "height": 569
+          }
+        },
+        {
+          "id": "8b1d93cd-503d-4e0f-b996-a58593107e84",
+          "webContentsId": 4,
+          "url": "http://127.0.0.1:49244/owned-profile",
+          "epoch": 1,
+          "visible": true,
+          "bounds": {
+            "x": 0,
+            "y": 0,
+            "width": 509,
+            "height": 569
+          }
+        },
+        {
+          "id": "0a7e8b27-b652-4d59-b110-fd1b7a331374",
+          "webContentsId": 5,
+          "url": "http://127.0.0.1:49244/owned-profile",
+          "epoch": 1,
+          "visible": false,
+          "bounds": {
+            "x": 0,
+            "y": 0,
+            "width": 1000,
+            "height": 800
+          }
+        }
+      ],
+      "inputStarted": {
+        "clock": "NSDate.timeIntervalSince1970*1000",
+        "pid": 29508,
+        "observedAt": 1796726656116.585
+      },
+      "startedAt": 1796726656116.585,
+      "observation": {
+        "schema": "mouse65-native-menu-observation/v1",
+        "diagnosticOnly": true,
+        "eventLimit": 64,
+        "events": [
+          {
+            "sequence": 1,
+            "stage": "input-before",
+            "requests": 7,
+            "captures": 10,
+            "native": {
+              "installed": true,
+              "owned": true,
+              "pending": false,
+              "shortcutEnabled": true,
+              "screenAlreadyAllowed": true,
+              "buttonRegion": true,
+              "menuCount": 1,
+              "windowNumber": 86,
+              "serial": 0,
+              "pendingSerial": 0,
+              "delivered": 0,
+              "completed": 0,
+              "queuedAt": 0,
+              "deliveredAt": 0,
+              "completedAt": 0,
+              "menuBeganAt": 1796726655518.719,
+              "menuEndedAt": 0,
+              "lastTrigger": 0,
+              "lastCaptured": false,
+              "clock": "NSDate.timeIntervalSince1970*1000",
+              "observedAt": 1796726656116.771,
+              "pid": 29508
+            },
+            "capture": {
+              "requests": 7,
+              "captureCount": 10,
+              "busy": false,
+              "enabled": true,
+              "registered": true,
+              "shortcut": "Control+A",
+              "lastError": "",
+              "activeSession": 0,
+              "pending": false,
+              "editor": {
+                "present": false
+              }
+            },
+            "owner": {
+              "pid": 29508,
+              "browserWindowId": 2,
+              "webContentsId": 2,
+              "destroyed": false,
+              "mediaSourceId": "window:86:0",
+              "windowNumber": 86
+            }
+          },
+          {
+            "sequence": 2,
+            "stage": "input-after",
+            "input": {
+              "source": "CGEvent",
+              "trigger": "button",
+              "pid": 29508,
+              "pointer": {
+                "warpResult": 0,
+                "postAccess": true
+              },
+              "posted": true,
+              "requests": {
+                "before": 7,
+                "after": 8
+              },
+              "captures": {
+                "before": 10,
+                "after": 11
+              }
+            },
+            "native": {
+              "installed": true,
+              "owned": true,
+              "pending": false,
+              "shortcutEnabled": true,
+              "screenAlreadyAllowed": true,
+              "buttonRegion": true,
+              "menuCount": 1,
+              "windowNumber": 86,
+              "serial": 0,
+              "pendingSerial": 0,
+              "delivered": 0,
+              "completed": 0,
+              "queuedAt": 0,
+              "deliveredAt": 0,
+              "completedAt": 0,
+              "menuBeganAt": 1796726655518.719,
+              "menuEndedAt": 0,
+              "lastTrigger": 0,
+              "lastCaptured": false,
+              "clock": "NSDate.timeIntervalSince1970*1000",
+              "observedAt": 1796726656119.5479,
+              "pid": 29508
+            },
+            "capture": {
+              "requests": 7,
+              "captureCount": 10,
+              "busy": false,
+              "enabled": true,
+              "registered": true,
+              "shortcut": "Control+A",
+              "lastError": "",
+              "activeSession": 0,
+              "pending": false,
+              "editor": {
+                "present": false
+              }
+            },
+            "owner": {
+              "pid": 29508,
+              "browserWindowId": 2,
+              "webContentsId": 2,
+              "destroyed": false,
+              "mediaSourceId": "window:86:0",
+              "windowNumber": 86
+            }
+          },
+          {
+            "sequence": 3,
+            "stage": "request-entry",
+            "requestId": 1,
+            "choose": false,
+            "route": "native-serial",
+            "nativeRequest": {
+              "serial": 1,
+              "trigger": "button",
+              "owned": true,
+              "tracking": true
+            },
+            "native": {
+              "installed": true,
+              "owned": true,
+              "pending": true,
+              "shortcutEnabled": true,
+              "screenAlreadyAllowed": true,
+              "buttonRegion": true,
+              "menuCount": 1,
+              "windowNumber": 86,
+              "serial": 1,
+              "pendingSerial": 1,
+              "delivered": 1,
+              "completed": 0,
+              "queuedAt": 1796726656121.683,
+              "deliveredAt": 1796726656121.8162,
+              "completedAt": 0,
+              "menuBeganAt": 1796726655518.719,
+              "menuEndedAt": 0,
+              "lastTrigger": 1,
+              "lastCaptured": false,
+              "clock": "NSDate.timeIntervalSince1970*1000",
+              "observedAt": 1796726656122.0132,
+              "pid": 29508
+            },
+            "capture": {
+              "requests": 7,
+              "captureCount": 10,
+              "busy": false,
+              "enabled": true,
+              "registered": true,
+              "shortcut": "Control+A",
+              "lastError": "",
+              "activeSession": 0,
+              "pending": false,
+              "editor": {
+                "present": false
+              }
+            },
+            "owner": {
+              "pid": 29508,
+              "browserWindowId": 2,
+              "webContentsId": 2,
+              "destroyed": false,
+              "mediaSourceId": "window:86:0",
+              "windowNumber": 86
+            }
+          },
+          {
+            "sequence": 4,
+            "stage": "acquire-entry",
+            "acquireId": 1,
+            "requestId": 1,
+            "choose": false,
+            "preserveNativeMenu": true,
+            "native": {
+              "installed": true,
+              "owned": true,
+              "pending": true,
+              "shortcutEnabled": true,
+              "screenAlreadyAllowed": true,
+              "buttonRegion": true,
+              "menuCount": 1,
+              "windowNumber": 86,
+              "serial": 1,
+              "pendingSerial": 1,
+              "delivered": 1,
+              "completed": 0,
+              "queuedAt": 1796726656121.683,
+              "deliveredAt": 1796726656121.8162,
+              "completedAt": 0,
+              "menuBeganAt": 1796726655518.719,
+              "menuEndedAt": 0,
+              "lastTrigger": 1,
+              "lastCaptured": false,
+              "clock": "NSDate.timeIntervalSince1970*1000",
+              "observedAt": 1796726656122.8481,
+              "pid": 29508
+            },
+            "capture": {
+              "requests": 8,
+              "captureCount": 10,
+              "busy": true,
+              "enabled": true,
+              "registered": true,
+              "shortcut": "Control+A",
+              "lastError": "",
+              "activeSession": 8,
+              "pending": false,
+              "editor": {
+                "present": false
+              }
+            },
+            "owner": {
+              "pid": 29508,
+              "browserWindowId": 2,
+              "webContentsId": 2,
+              "destroyed": false,
+              "mediaSourceId": "window:86:0",
+              "windowNumber": 86
+            }
+          },
+          {
+            "sequence": 5,
+            "stage": "acquire-return",
+            "acquireId": 1,
+            "requestId": 1,
+            "frame": {
+              "kind": "screen",
+              "backend": "desktopCapturer",
+              "hasBase": true
+            },
+            "native": {
+              "installed": true,
+              "owned": true,
+              "pending": true,
+              "shortcutEnabled": true,
+              "screenAlreadyAllowed": true,
+              "buttonRegion": true,
+              "menuCount": 1,
+              "windowNumber": 86,
+              "serial": 1,
+              "pendingSerial": 1,
+              "delivered": 1,
+              "completed": 0,
+              "queuedAt": 1796726656121.683,
+              "deliveredAt": 1796726656121.8162,
+              "completedAt": 0,
+              "menuBeganAt": 1796726655518.719,
+              "menuEndedAt": 0,
+              "lastTrigger": 1,
+              "lastCaptured": false,
+              "clock": "NSDate.timeIntervalSince1970*1000",
+              "observedAt": 1796726656183.4868,
+              "pid": 29508
+            },
+            "capture": {
+              "requests": 8,
+              "captureCount": 11,
+              "busy": true,
+              "enabled": true,
+              "registered": true,
+              "shortcut": "Control+A",
+              "lastError": "",
+              "activeSession": 8,
+              "pending": false,
+              "editor": {
+                "present": false
+              }
+            },
+            "owner": {
+              "pid": 29508,
+              "browserWindowId": 2,
+              "webContentsId": 2,
+              "destroyed": false,
+              "mediaSourceId": "window:86:0",
+              "windowNumber": 86
+            }
+          },
+          {
+            "sequence": 6,
+            "stage": "first-frame-written",
+            "file": {
+              "name": "capture65-native-menu-button-screen.png",
+              "size": 115782,
+              "sha256": "0ced0ede1424dafc798eb381eaa4c497f24dfabf46f85685271ac0d5906ac616",
+              "source": "first production globalCapture.acquire(display) frame"
+            },
+            "native": {
+              "installed": true,
+              "owned": true,
+              "pending": true,
+              "shortcutEnabled": true,
+              "screenAlreadyAllowed": true,
+              "buttonRegion": true,
+              "menuCount": 1,
+              "windowNumber": 86,
+              "serial": 1,
+              "pendingSerial": 1,
+              "delivered": 1,
+              "completed": 0,
+              "queuedAt": 1796726656121.683,
+              "deliveredAt": 1796726656121.8162,
+              "completedAt": 0,
+              "menuBeganAt": 1796726655518.719,
+              "menuEndedAt": 0,
+              "lastTrigger": 1,
+              "lastCaptured": false,
+              "clock": "NSDate.timeIntervalSince1970*1000",
+              "observedAt": 1796726656184.608,
+              "pid": 29508
+            },
+            "capture": {
+              "requests": 8,
+              "captureCount": 11,
+              "busy": true,
+              "enabled": true,
+              "registered": true,
+              "shortcut": "Control+A",
+              "lastError": "",
+              "activeSession": 8,
+              "pending": false,
+              "editor": {
+                "present": false
+              }
+            },
+            "owner": {
+              "pid": 29508,
+              "browserWindowId": 2,
+              "webContentsId": 2,
+              "destroyed": false,
+              "mediaSourceId": "window:86:0",
+              "windowNumber": 86
+            }
+          },
+          {
+            "sequence": 7,
+            "stage": "first-frame-decoded",
+            "file": {
+              "name": "capture65-native-menu-button-screen.png",
+              "size": 115782,
+              "sha256": "0ced0ede1424dafc798eb381eaa4c497f24dfabf46f85685271ac0d5906ac616",
+              "source": "first production globalCapture.acquire(display) frame",
+              "width": 1024,
+              "height": 768,
+              "pixelsSha256": "2bf4332d26278e75a61df8f30f0739d3af9a618319806a04cbc33c539013b225"
+            },
+            "native": {
+              "installed": true,
+              "owned": true,
+              "pending": true,
+              "shortcutEnabled": true,
+              "screenAlreadyAllowed": true,
+              "buttonRegion": true,
+              "menuCount": 1,
+              "windowNumber": 86,
+              "serial": 1,
+              "pendingSerial": 1,
+              "delivered": 1,
+              "completed": 0,
+              "queuedAt": 1796726656121.683,
+              "deliveredAt": 1796726656121.8162,
+              "completedAt": 0,
+              "menuBeganAt": 1796726655518.719,
+              "menuEndedAt": 0,
+              "lastTrigger": 1,
+              "lastCaptured": false,
+              "clock": "NSDate.timeIntervalSince1970*1000",
+              "observedAt": 1796726656206.8792,
+              "pid": 29508
+            },
+            "capture": {
+              "requests": 8,
+              "captureCount": 11,
+              "busy": true,
+              "enabled": true,
+              "registered": true,
+              "shortcut": "Control+A",
+              "lastError": "",
+              "activeSession": 8,
+              "pending": false,
+              "editor": {
+                "present": false
+              }
+            },
+            "owner": {
+              "pid": 29508,
+              "browserWindowId": 2,
+              "webContentsId": 2,
+              "destroyed": false,
+              "mediaSourceId": "window:86:0",
+              "windowNumber": 86
+            }
+          },
+          {
+            "sequence": 8,
+            "stage": "acquire-checks-complete",
+            "acquireId": 1,
+            "requestId": 1,
+            "native": {
+              "installed": true,
+              "owned": true,
+              "pending": true,
+              "shortcutEnabled": true,
+              "screenAlreadyAllowed": true,
+              "buttonRegion": true,
+              "menuCount": 1,
+              "windowNumber": 86,
+              "serial": 1,
+              "pendingSerial": 1,
+              "delivered": 1,
+              "completed": 0,
+              "queuedAt": 1796726656121.683,
+              "deliveredAt": 1796726656121.8162,
+              "completedAt": 0,
+              "menuBeganAt": 1796726655518.719,
+              "menuEndedAt": 0,
+              "lastTrigger": 1,
+              "lastCaptured": false,
+              "clock": "NSDate.timeIntervalSince1970*1000",
+              "observedAt": 1796726656210.1199,
+              "pid": 29508
+            },
+            "capture": {
+              "requests": 8,
+              "captureCount": 11,
+              "busy": true,
+              "enabled": true,
+              "registered": true,
+              "shortcut": "Control+A",
+              "lastError": "",
+              "activeSession": 8,
+              "pending": false,
+              "editor": {
+                "present": false
+              }
+            },
+            "owner": {
+              "pid": 29508,
+              "browserWindowId": 2,
+              "webContentsId": 2,
+              "destroyed": false,
+              "mediaSourceId": "window:86:0",
+              "windowNumber": 86
+            }
+          },
+          {
+            "sequence": 9,
+            "stage": "request-return",
+            "requestId": 1,
+            "native": {
+              "installed": true,
+              "owned": false,
+              "pending": false,
+              "shortcutEnabled": true,
+              "screenAlreadyAllowed": true,
+              "buttonRegion": true,
+              "menuCount": 0,
+              "windowNumber": 86,
+              "serial": 1,
+              "pendingSerial": 0,
+              "delivered": 1,
+              "completed": 1,
+              "queuedAt": 1796726656121.683,
+              "deliveredAt": 1796726656121.8162,
+              "completedAt": 1796726656211.057,
+              "menuBeganAt": 1796726655518.719,
+              "menuEndedAt": 1796726656243.112,
+              "lastTrigger": 1,
+              "lastCaptured": true,
+              "clock": "NSDate.timeIntervalSince1970*1000",
+              "observedAt": 1796726656546.948,
+              "pid": 29508
+            },
+            "capture": {
+              "requests": 8,
+              "captureCount": 11,
+              "busy": false,
+              "enabled": true,
+              "registered": true,
+              "shortcut": "Control+A",
+              "lastError": "",
+              "activeSession": 8,
+              "pending": false,
+              "editor": {
+                "present": true,
+                "id": 10,
+                "destroyed": false,
+                "webContentsId": 15
+              }
+            },
+            "owner": {
+              "pid": 29508,
+              "browserWindowId": 2,
+              "webContentsId": 2,
+              "destroyed": false,
+              "mediaSourceId": "window:86:0",
+              "windowNumber": 86
+            }
+          }
+        ],
+        "omittedEvents": 0,
+        "errors": [],
+        "omittedErrors": 0
+      },
+      "input": {
+        "source": "CGEvent",
+        "trigger": "button",
+        "pid": 29508,
+        "pointer": {
+          "warpResult": 0,
+          "postAccess": true
+        },
+        "posted": true,
+        "requests": {
+          "before": 7,
+          "after": 8
+        },
+        "captures": {
+          "before": 10,
+          "after": 11
+        }
+      },
+      "returnedFrame": {
+        "name": "capture65-native-menu-button-screen.png",
+        "size": 115782,
+        "sha256": "0ced0ede1424dafc798eb381eaa4c497f24dfabf46f85685271ac0d5906ac616",
+        "source": "first production globalCapture.acquire(display) frame",
+        "diagnosticOnly": true
+      },
+      "screen": {
+        "name": "capture65-native-menu-button-screen.png",
+        "size": 115782,
+        "sha256": "0ced0ede1424dafc798eb381eaa4c497f24dfabf46f85685271ac0d5906ac616",
+        "source": "first production globalCapture.acquire(display) frame",
+        "width": 1024,
+        "height": 768,
+        "pixelsSha256": "2bf4332d26278e75a61df8f30f0739d3af9a618319806a04cbc33c539013b225"
+      },
+      "acquisition": {
+        "before": {
+          "installed": true,
+          "owned": true,
+          "pending": true,
+          "shortcutEnabled": true,
+          "screenAlreadyAllowed": true,
+          "buttonRegion": true,
+          "menuCount": 1,
+          "windowNumber": 86,
+          "serial": 1,
+          "pendingSerial": 1,
+          "delivered": 1,
+          "completed": 0,
+          "queuedAt": 1796726656121.683,
+          "deliveredAt": 1796726656121.8162,
+          "completedAt": 0,
+          "menuBeganAt": 1796726655518.719,
+          "menuEndedAt": 0,
+          "lastTrigger": 1,
+          "lastCaptured": false,
+          "clock": "NSDate.timeIntervalSince1970*1000",
+          "observedAt": 1796726656123.832,
+          "pid": 29508
+        },
+        "after": {
+          "installed": true,
+          "owned": true,
+          "pending": true,
+          "shortcutEnabled": true,
+          "screenAlreadyAllowed": true,
+          "buttonRegion": true,
+          "menuCount": 1,
+          "windowNumber": 86,
+          "serial": 1,
+          "pendingSerial": 1,
+          "delivered": 1,
+          "completed": 0,
+          "queuedAt": 1796726656121.683,
+          "deliveredAt": 1796726656121.8162,
+          "completedAt": 0,
+          "menuBeganAt": 1796726655518.719,
+          "menuEndedAt": 0,
+          "lastTrigger": 1,
+          "lastCaptured": false,
+          "clock": "NSDate.timeIntervalSince1970*1000",
+          "observedAt": 1796726656183.4868,
+          "pid": 29508
+        },
+        "startedAt": 1796726656123.832,
+        "completedAt": 1796726656183.4868,
+        "backend": "desktopCapturer",
+        "display": {
+          "id": 1,
+          "bounds": {
+            "x": 0,
+            "y": 0,
+            "width": 1024,
+            "height": 768
+          },
+          "scaleFactor": 1
+        }
+      },
+      "frozen": {
+        "name": "capture65-native-menu-button-frozen.png",
+        "size": 171154,
+        "sha256": "d71135a960c2dff2dff1996cea523a196267b37b3db6df5a6de7eb189dce84c2",
+        "width": 1024,
+        "height": 768,
+        "pixelsSha256": "2bf4332d26278e75a61df8f30f0739d3af9a618319806a04cbc33c539013b225",
+        "source": "production capture editor original bitmap"
+      },
+      "pixels": {
+        "algorithm": "stable-menu-difference/v1",
+        "region": {
+          "x": 123,
+          "y": 94,
+          "width": 396,
+          "height": 584
+        },
+        "differenceTolerance": 8,
+        "frameTolerance": 2,
+        "maskSha256": "820640aad4aa1a6012c1de898b38e1660836821cd6dac730e51b1d9f371c204e",
+        "stable": 47374,
+        "missing": 0,
+        "matched": true
+      },
+      "completedNative": {
+        "installed": true,
+        "owned": false,
+        "pending": false,
+        "shortcutEnabled": true,
+        "screenAlreadyAllowed": true,
+        "buttonRegion": true,
+        "menuCount": 0,
+        "windowNumber": 86,
+        "serial": 1,
+        "pendingSerial": 0,
+        "delivered": 1,
+        "completed": 1,
+        "queuedAt": 1796726656121.683,
+        "deliveredAt": 1796726656121.8162,
+        "completedAt": 1796726656211.057,
+        "menuBeganAt": 1796726655518.719,
+        "menuEndedAt": 1796726656243.112,
+        "lastTrigger": 1,
+        "lastCaptured": true,
+        "clock": "NSDate.timeIntervalSince1970*1000",
+        "observedAt": 1796726656803.727,
+        "pid": 29508
+      },
+      "cancel": {
+        "source": "CGEvent",
+        "key": "ESC",
+        "pid": 29508,
+        "posted": true
+      },
+      "roomAfter": {
+        "desktopId": "desk-3",
+        "tree": {
+          "axis": "x",
+          "ratio": 0.5,
+          "a": {
+            "id": "p1"
+          },
+          "b": {
+            "id": "p2"
+          }
+        },
+        "slots": {
+          "p1": "a50b54dc-b726-46bb-8c9c-e468cb2f4c65",
+          "p2": "8b1d93cd-503d-4e0f-b996-a58593107e84"
+        },
+        "active": "p1",
+        "ids": [
+          "a50b54dc-b726-46bb-8c9c-e468cb2f4c65",
+          "8b1d93cd-503d-4e0f-b996-a58593107e84",
+          "0a7e8b27-b652-4d59-b110-fd1b7a331374"
+        ]
+      },
+      "liveAfter": [
+        {
+          "id": "a50b54dc-b726-46bb-8c9c-e468cb2f4c65",
+          "webContentsId": 3,
+          "url": "http://127.0.0.1:49244/owned-profile",
+          "epoch": 1,
+          "visible": true,
+          "bounds": {
+            "x": 0,
+            "y": 0,
+            "width": 509,
+            "height": 569
+          }
+        },
+        {
+          "id": "8b1d93cd-503d-4e0f-b996-a58593107e84",
+          "webContentsId": 4,
+          "url": "http://127.0.0.1:49244/owned-profile",
+          "epoch": 1,
+          "visible": true,
+          "bounds": {
+            "x": 0,
+            "y": 0,
+            "width": 509,
+            "height": 569
+          }
+        },
+        {
+          "id": "0a7e8b27-b652-4d59-b110-fd1b7a331374",
+          "webContentsId": 5,
+          "url": "http://127.0.0.1:49244/owned-profile",
+          "epoch": 1,
+          "visible": false,
+          "bounds": {
+            "x": 0,
+            "y": 0,
+            "width": 1000,
+            "height": 800
+          }
+        }
+      ],
+      "completed": {
+        "clock": "NSDate.timeIntervalSince1970*1000",
+        "pid": 29508,
+        "observedAt": 1796726656909.359
+      },
+      "completedAt": 1796726656909.359
+    }
+  ],
+  "inProgress": {
+    "scene": "layout-native",
+    "trigger": "shortcut",
+    "target": {
+      "rect": {
+        "x": 802.71875,
+        "y": 652,
+        "width": 24,
+        "height": 22
+      },
+      "content": {
+        "x": 0,
+        "y": 31,
+        "width": 1024,
+        "height": 677
+      },
+      "zoom": 1,
+      "point": {
+        "x": 815,
+        "y": 694
+      }
+    },
+    "layoutTarget": {
+      "rect": {
+        "x": 112.3125,
+        "y": 652,
+        "width": 54,
+        "height": 22
+      },
+      "content": {
+        "x": 0,
+        "y": 31,
+        "width": 1024,
+        "height": 677
+      },
+      "zoom": 1,
+      "point": {
+        "x": 139,
+        "y": 694
+      }
+    },
+    "menu": {
+      "items": [
+        {
+          "id": "mouse-context-layout-1",
+          "enabled": true,
+          "visible": true
+        },
+        {
+          "id": "mouse-context-layout-2-x",
+          "enabled": true,
+          "visible": true
+        },
+        {
+          "id": "mouse-context-layout-2-y",
+          "enabled": true,
+          "visible": true
+        },
+        {
+          "id": "mouse-context-layout-3",
+          "enabled": true,
+          "visible": true
+        },
+        {
+          "id": "mouse-context-layout-4",
+          "enabled": true,
+          "visible": true
+        },
+        {
+          "id": "mouse-context-layout-6",
+          "enabled": true,
+          "visible": true
+        },
+        {
+          "id": "mouse-context-layout-8",
+          "enabled": true,
+          "visible": true
+        },
+        {
+          "id": "mouse-context-layout-9",
+          "enabled": true,
+          "visible": true
+        },
+        {
+          "id": "mouse-context-layout-12",
+          "enabled": true,
+          "visible": true
+        },
+        {
+          "id": "mouse-context-layout-custom",
+          "enabled": false,
+          "visible": true
+        }
+      ],
+      "shownAt": 1796726657229.083,
+      "closedAt": null,
+      "shown": {
+        "clock": "NSDate.timeIntervalSince1970*1000",
+        "pid": 29508,
+        "observedAt": 1796726657229.083
+      }
+    },
+    "menuState": {
+      "installed": true,
+      "owned": true,
+      "pending": false,
+      "shortcutEnabled": true,
+      "screenAlreadyAllowed": true,
+      "buttonRegion": true,
+      "menuCount": 1,
+      "windowNumber": 86,
+      "serial": 1,
+      "pendingSerial": 0,
+      "delivered": 1,
+      "completed": 1,
+      "queuedAt": 1796726656121.683,
+      "deliveredAt": 1796726656121.8162,
+      "completedAt": 1796726656211.057,
+      "menuBeganAt": 1796726657213.667,
+      "menuEndedAt": 1796726656243.112,
+      "lastTrigger": 1,
+      "lastCaptured": true,
+      "clock": "NSDate.timeIntervalSince1970*1000",
+      "observedAt": 1796726657454.51,
+      "pid": 29508
+    },
+    "closed": {
+      "name": "capture65-native-menu-shortcut-closed.png",
+      "size": 103268,
+      "sha256": "483dd8966c3a5d878a376b07e6b5d72c9608b79079e6113af6829bf8485c3335",
+      "width": 1024,
+      "height": 768,
+      "pixelsSha256": "32174f30b63c7460f82f767231f4ffb0e889fed2802acbe238c93f56011aac1a",
+      "source": "original OS reference; production globalCapture.acquire"
+    },
+    "referenceFirst": {
+      "name": "capture65-native-menu-shortcut-menu-first.png",
+      "size": 115781,
+      "sha256": "88c491d1238e824cf5d7d1894d311ca3538afbc85d4edc84af3d110cf87f2117",
+      "width": 1024,
+      "height": 768,
+      "pixelsSha256": "f091aa35894f26f9994c3dea6f030dc30393f02abddc4e408a644b295a2876a8",
+      "source": "original OS reference; production globalCapture.acquire"
+    },
+    "referenceSecond": {
+      "name": "capture65-native-menu-shortcut-menu-second.png",
+      "size": 115781,
+      "sha256": "b4f2098da3631c76894045f0c446c7eecb44e78588ed685c0fc1b7c7a47e1321",
+      "width": 1024,
+      "height": 768,
+      "pixelsSha256": "d34accbb04ff00b36675337a81e690d5f0ff4da5c35b0088c0cb7749c291de2f",
+      "source": "original OS reference; production globalCapture.acquire"
+    },
+    "roomBefore": {
+      "desktopId": "desk-3",
+      "tree": {
+        "axis": "x",
+        "ratio": 0.5,
+        "a": {
+          "id": "p1"
+        },
+        "b": {
+          "id": "p2"
+        }
+      },
+      "slots": {
+        "p1": "a50b54dc-b726-46bb-8c9c-e468cb2f4c65",
+        "p2": "8b1d93cd-503d-4e0f-b996-a58593107e84"
+      },
+      "active": "p1",
+      "ids": [
+        "a50b54dc-b726-46bb-8c9c-e468cb2f4c65",
+        "8b1d93cd-503d-4e0f-b996-a58593107e84",
+        "0a7e8b27-b652-4d59-b110-fd1b7a331374"
+      ]
+    },
+    "liveBefore": [
+      {
+        "id": "a50b54dc-b726-46bb-8c9c-e468cb2f4c65",
+        "webContentsId": 3,
+        "url": "http://127.0.0.1:49244/owned-profile",
+        "epoch": 1,
+        "visible": true,
+        "bounds": {
+          "x": 0,
+          "y": 0,
+          "width": 509,
+          "height": 569
+        }
+      },
+      {
+        "id": "8b1d93cd-503d-4e0f-b996-a58593107e84",
+        "webContentsId": 4,
+        "url": "http://127.0.0.1:49244/owned-profile",
+        "epoch": 1,
+        "visible": true,
+        "bounds": {
+          "x": 0,
+          "y": 0,
+          "width": 509,
+          "height": 569
+        }
+      },
+      {
+        "id": "0a7e8b27-b652-4d59-b110-fd1b7a331374",
+        "webContentsId": 5,
+        "url": "http://127.0.0.1:49244/owned-profile",
+        "epoch": 1,
+        "visible": false,
+        "bounds": {
+          "x": 0,
+          "y": 0,
+          "width": 1000,
+          "height": 800
+        }
+      }
+    ],
+    "inputStarted": {
+      "clock": "NSDate.timeIntervalSince1970*1000",
+      "pid": 29508,
+      "observedAt": 1796726657780.429
+    },
+    "startedAt": 1796726657780.429,
+    "observation": {
+      "schema": "mouse65-native-menu-observation/v1",
+      "diagnosticOnly": true,
+      "eventLimit": 64,
+      "events": [
+        {
+          "sequence": 1,
+          "stage": "input-before",
+          "requests": 8,
+          "captures": 14,
+          "native": {
+            "installed": true,
+            "owned": true,
+            "pending": false,
+            "shortcutEnabled": true,
+            "screenAlreadyAllowed": true,
+            "buttonRegion": true,
+            "menuCount": 1,
+            "windowNumber": 86,
+            "serial": 1,
+            "pendingSerial": 0,
+            "delivered": 1,
+            "completed": 1,
+            "queuedAt": 1796726656121.683,
+            "deliveredAt": 1796726656121.8162,
+            "completedAt": 1796726656211.057,
+            "menuBeganAt": 1796726657213.667,
+            "menuEndedAt": 1796726656243.112,
+            "lastTrigger": 1,
+            "lastCaptured": true,
+            "clock": "NSDate.timeIntervalSince1970*1000",
+            "observedAt": 1796726657780.652,
+            "pid": 29508
+          },
+          "capture": {
+            "requests": 8,
+            "captureCount": 14,
+            "busy": false,
+            "enabled": true,
+            "registered": true,
+            "shortcut": "Control+A",
+            "lastError": "",
+            "activeSession": 0,
+            "pending": false,
+            "editor": {
+              "present": false
+            }
+          },
+          "owner": {
+            "pid": 29508,
+            "browserWindowId": 2,
+            "webContentsId": 2,
+            "destroyed": false,
+            "mediaSourceId": "window:86:0",
+            "windowNumber": 86
+          }
+        },
+        {
+          "sequence": 2,
+          "stage": "input-after",
+          "input": {
+            "source": "CGEvent",
+            "trigger": "shortcut",
+            "pid": 29508,
+            "pointer": {
+              "warpResult": 0,
+              "postAccess": true
+            },
+            "posted": true
+          },
+          "native": {
+            "installed": true,
+            "owned": true,
+            "pending": false,
+            "shortcutEnabled": true,
+            "screenAlreadyAllowed": true,
+            "buttonRegion": true,
+            "menuCount": 1,
+            "windowNumber": 86,
+            "serial": 1,
+            "pendingSerial": 0,
+            "delivered": 1,
+            "completed": 1,
+            "queuedAt": 1796726656121.683,
+            "deliveredAt": 1796726656121.8162,
+            "completedAt": 1796726656211.057,
+            "menuBeganAt": 1796726657213.667,
+            "menuEndedAt": 1796726656243.112,
+            "lastTrigger": 1,
+            "lastCaptured": true,
+            "clock": "NSDate.timeIntervalSince1970*1000",
+            "observedAt": 1796726657781.6282,
+            "pid": 29508
+          },
+          "capture": {
+            "requests": 8,
+            "captureCount": 14,
+            "busy": false,
+            "enabled": true,
+            "registered": true,
+            "shortcut": "Control+A",
+            "lastError": "",
+            "activeSession": 0,
+            "pending": false,
+            "editor": {
+              "present": false
+            }
+          },
+          "owner": {
+            "pid": 29508,
+            "browserWindowId": 2,
+            "webContentsId": 2,
+            "destroyed": false,
+            "mediaSourceId": "window:86:0",
+            "windowNumber": 86
+          }
+        },
+        {
+          "sequence": 3,
+          "stage": "failure-before-cleanup",
+          "error": {
+            "name": "Error",
+            "message": "Notebook native fixture timeout: actual menu screenshot editor"
+          },
+          "native": {
+            "installed": true,
+            "owned": true,
+            "pending": false,
+            "shortcutEnabled": true,
+            "screenAlreadyAllowed": true,
+            "buttonRegion": true,
+            "menuCount": 1,
+            "windowNumber": 86,
+            "serial": 1,
+            "pendingSerial": 0,
+            "delivered": 1,
+            "completed": 1,
+            "queuedAt": 1796726656121.683,
+            "deliveredAt": 1796726656121.8162,
+            "completedAt": 1796726656211.057,
+            "menuBeganAt": 1796726657213.667,
+            "menuEndedAt": 1796726656243.112,
+            "lastTrigger": 1,
+            "lastCaptured": true,
+            "clock": "NSDate.timeIntervalSince1970*1000",
+            "observedAt": 1796726672795.372,
+            "pid": 29508
+          },
+          "capture": {
+            "requests": 8,
+            "captureCount": 14,
+            "busy": false,
+            "enabled": true,
+            "registered": true,
+            "shortcut": "Control+A",
+            "lastError": "",
+            "activeSession": 0,
+            "pending": false,
+            "editor": {
+              "present": false
+            }
+          },
+          "owner": {
+            "pid": 29508,
+            "browserWindowId": 2,
+            "webContentsId": 2,
+            "destroyed": false,
+            "mediaSourceId": "window:86:0",
+            "windowNumber": 86
+          }
+        }
+      ],
+      "omittedEvents": 0,
+      "errors": [],
+      "omittedErrors": 0,
+      "failureBeforeCleanup": {
+        "sequence": 3,
+        "stage": "failure-before-cleanup",
+        "error": {
+          "name": "Error",
+          "message": "Notebook native fixture timeout: actual menu screenshot editor"
+        },
+        "native": {
+          "installed": true,
+          "owned": true,
+          "pending": false,
+          "shortcutEnabled": true,
+          "screenAlreadyAllowed": true,
+          "buttonRegion": true,
+          "menuCount": 1,
+          "windowNumber": 86,
+          "serial": 1,
+          "pendingSerial": 0,
+          "delivered": 1,
+          "completed": 1,
+          "queuedAt": 1796726656121.683,
+          "deliveredAt": 1796726656121.8162,
+          "completedAt": 1796726656211.057,
+          "menuBeganAt": 1796726657213.667,
+          "menuEndedAt": 1796726656243.112,
+          "lastTrigger": 1,
+          "lastCaptured": true,
+          "clock": "NSDate.timeIntervalSince1970*1000",
+          "observedAt": 1796726672795.372,
+          "pid": 29508
+        },
+        "capture": {
+          "requests": 8,
+          "captureCount": 14,
+          "busy": false,
+          "enabled": true,
+          "registered": true,
+          "shortcut": "Control+A",
+          "lastError": "",
+          "activeSession": 0,
+          "pending": false,
+          "editor": {
+            "present": false
+          }
+        },
+        "owner": {
+          "pid": 29508,
+          "browserWindowId": 2,
+          "webContentsId": 2,
+          "destroyed": false,
+          "mediaSourceId": "window:86:0",
+          "windowNumber": 86
+        }
+      }
+    },
+    "input": {
+      "source": "CGEvent",
+      "trigger": "shortcut",
+      "pid": 29508,
+      "pointer": {
+        "warpResult": 0,
+        "postAccess": true
+      },
+      "posted": true
+    }
+  },
+  "failure": {
+    "name": "Error",
+    "message": "Notebook native fixture timeout: actual menu screenshot editor",
+    "current": {
+      "scene": "layout-native",
+      "trigger": "shortcut",
+      "target": {
+        "rect": {
+          "x": 802.71875,
+          "y": 652,
+          "width": 24,
+          "height": 22
+        },
+        "content": {
+          "x": 0,
+          "y": 31,
+          "width": 1024,
+          "height": 677
+        },
+        "zoom": 1,
+        "point": {
+          "x": 815,
+          "y": 694
+        }
+      },
+      "layoutTarget": {
+        "rect": {
+          "x": 112.3125,
+          "y": 652,
+          "width": 54,
+          "height": 22
+        },
+        "content": {
+          "x": 0,
+          "y": 31,
+          "width": 1024,
+          "height": 677
+        },
+        "zoom": 1,
+        "point": {
+          "x": 139,
+          "y": 694
+        }
+      },
+      "menu": {
+        "items": [
+          {
+            "id": "mouse-context-layout-1",
+            "enabled": true,
+            "visible": true
+          },
+          {
+            "id": "mouse-context-layout-2-x",
+            "enabled": true,
+            "visible": true
+          },
+          {
+            "id": "mouse-context-layout-2-y",
+            "enabled": true,
+            "visible": true
+          },
+          {
+            "id": "mouse-context-layout-3",
+            "enabled": true,
+            "visible": true
+          },
+          {
+            "id": "mouse-context-layout-4",
+            "enabled": true,
+            "visible": true
+          },
+          {
+            "id": "mouse-context-layout-6",
+            "enabled": true,
+            "visible": true
+          },
+          {
+            "id": "mouse-context-layout-8",
+            "enabled": true,
+            "visible": true
+          },
+          {
+            "id": "mouse-context-layout-9",
+            "enabled": true,
+            "visible": true
+          },
+          {
+            "id": "mouse-context-layout-12",
+            "enabled": true,
+            "visible": true
+          },
+          {
+            "id": "mouse-context-layout-custom",
+            "enabled": false,
+            "visible": true
+          }
+        ],
+        "shownAt": 1796726657229.083,
+        "closedAt": null,
+        "shown": {
+          "clock": "NSDate.timeIntervalSince1970*1000",
+          "pid": 29508,
+          "observedAt": 1796726657229.083
+        }
+      },
+      "menuState": {
+        "installed": true,
+        "owned": true,
+        "pending": false,
+        "shortcutEnabled": true,
+        "screenAlreadyAllowed": true,
+        "buttonRegion": true,
+        "menuCount": 1,
+        "windowNumber": 86,
+        "serial": 1,
+        "pendingSerial": 0,
+        "delivered": 1,
+        "completed": 1,
+        "queuedAt": 1796726656121.683,
+        "deliveredAt": 1796726656121.8162,
+        "completedAt": 1796726656211.057,
+        "menuBeganAt": 1796726657213.667,
+        "menuEndedAt": 1796726656243.112,
+        "lastTrigger": 1,
+        "lastCaptured": true,
+        "clock": "NSDate.timeIntervalSince1970*1000",
+        "observedAt": 1796726657454.51,
+        "pid": 29508
+      },
+      "closed": {
+        "name": "capture65-native-menu-shortcut-closed.png",
+        "size": 103268,
+        "sha256": "483dd8966c3a5d878a376b07e6b5d72c9608b79079e6113af6829bf8485c3335",
+        "width": 1024,
+        "height": 768,
+        "pixelsSha256": "32174f30b63c7460f82f767231f4ffb0e889fed2802acbe238c93f56011aac1a",
+        "source": "original OS reference; production globalCapture.acquire"
+      },
+      "referenceFirst": {
+        "name": "capture65-native-menu-shortcut-menu-first.png",
+        "size": 115781,
+        "sha256": "88c491d1238e824cf5d7d1894d311ca3538afbc85d4edc84af3d110cf87f2117",
+        "width": 1024,
+        "height": 768,
+        "pixelsSha256": "f091aa35894f26f9994c3dea6f030dc30393f02abddc4e408a644b295a2876a8",
+        "source": "original OS reference; production globalCapture.acquire"
+      },
+      "referenceSecond": {
+        "name": "capture65-native-menu-shortcut-menu-second.png",
+        "size": 115781,
+        "sha256": "b4f2098da3631c76894045f0c446c7eecb44e78588ed685c0fc1b7c7a47e1321",
+        "width": 1024,
+        "height": 768,
+        "pixelsSha256": "d34accbb04ff00b36675337a81e690d5f0ff4da5c35b0088c0cb7749c291de2f",
+        "source": "original OS reference; production globalCapture.acquire"
+      },
+      "roomBefore": {
+        "desktopId": "desk-3",
+        "tree": {
+          "axis": "x",
+          "ratio": 0.5,
+          "a": {
+            "id": "p1"
+          },
+          "b": {
+            "id": "p2"
+          }
+        },
+        "slots": {
+          "p1": "a50b54dc-b726-46bb-8c9c-e468cb2f4c65",
+          "p2": "8b1d93cd-503d-4e0f-b996-a58593107e84"
+        },
+        "active": "p1",
+        "ids": [
+          "a50b54dc-b726-46bb-8c9c-e468cb2f4c65",
+          "8b1d93cd-503d-4e0f-b996-a58593107e84",
+          "0a7e8b27-b652-4d59-b110-fd1b7a331374"
+        ]
+      },
+      "liveBefore": [
+        {
+          "id": "a50b54dc-b726-46bb-8c9c-e468cb2f4c65",
+          "webContentsId": 3,
+          "url": "http://127.0.0.1:49244/owned-profile",
+          "epoch": 1,
+          "visible": true,
+          "bounds": {
+            "x": 0,
+            "y": 0,
+            "width": 509,
+            "height": 569
+          }
+        },
+        {
+          "id": "8b1d93cd-503d-4e0f-b996-a58593107e84",
+          "webContentsId": 4,
+          "url": "http://127.0.0.1:49244/owned-profile",
+          "epoch": 1,
+          "visible": true,
+          "bounds": {
+            "x": 0,
+            "y": 0,
+            "width": 509,
+            "height": 569
+          }
+        },
+        {
+          "id": "0a7e8b27-b652-4d59-b110-fd1b7a331374",
+          "webContentsId": 5,
+          "url": "http://127.0.0.1:49244/owned-profile",
+          "epoch": 1,
+          "visible": false,
+          "bounds": {
+            "x": 0,
+            "y": 0,
+            "width": 1000,
+            "height": 800
+          }
+        }
+      ],
+      "inputStarted": {
+        "clock": "NSDate.timeIntervalSince1970*1000",
+        "pid": 29508,
+        "observedAt": 1796726657780.429
+      },
+      "startedAt": 1796726657780.429,
+      "observation": {
+        "schema": "mouse65-native-menu-observation/v1",
+        "diagnosticOnly": true,
+        "eventLimit": 64,
+        "events": [
+          {
+            "sequence": 1,
+            "stage": "input-before",
+            "requests": 8,
+            "captures": 14,
+            "native": {
+              "installed": true,
+              "owned": true,
+              "pending": false,
+              "shortcutEnabled": true,
+              "screenAlreadyAllowed": true,
+              "buttonRegion": true,
+              "menuCount": 1,
+              "windowNumber": 86,
+              "serial": 1,
+              "pendingSerial": 0,
+              "delivered": 1,
+              "completed": 1,
+              "queuedAt": 1796726656121.683,
+              "deliveredAt": 1796726656121.8162,
+              "completedAt": 1796726656211.057,
+              "menuBeganAt": 1796726657213.667,
+              "menuEndedAt": 1796726656243.112,
+              "lastTrigger": 1,
+              "lastCaptured": true,
+              "clock": "NSDate.timeIntervalSince1970*1000",
+              "observedAt": 1796726657780.652,
+              "pid": 29508
+            },
+            "capture": {
+              "requests": 8,
+              "captureCount": 14,
+              "busy": false,
+              "enabled": true,
+              "registered": true,
+              "shortcut": "Control+A",
+              "lastError": "",
+              "activeSession": 0,
+              "pending": false,
+              "editor": {
+                "present": false
+              }
+            },
+            "owner": {
+              "pid": 29508,
+              "browserWindowId": 2,
+              "webContentsId": 2,
+              "destroyed": false,
+              "mediaSourceId": "window:86:0",
+              "windowNumber": 86
+            }
+          },
+          {
+            "sequence": 2,
+            "stage": "input-after",
+            "input": {
+              "source": "CGEvent",
+              "trigger": "shortcut",
+              "pid": 29508,
+              "pointer": {
+                "warpResult": 0,
+                "postAccess": true
+              },
+              "posted": true
+            },
+            "native": {
+              "installed": true,
+              "owned": true,
+              "pending": false,
+              "shortcutEnabled": true,
+              "screenAlreadyAllowed": true,
+              "buttonRegion": true,
+              "menuCount": 1,
+              "windowNumber": 86,
+              "serial": 1,
+              "pendingSerial": 0,
+              "delivered": 1,
+              "completed": 1,
+              "queuedAt": 1796726656121.683,
+              "deliveredAt": 1796726656121.8162,
+              "completedAt": 1796726656211.057,
+              "menuBeganAt": 1796726657213.667,
+              "menuEndedAt": 1796726656243.112,
+              "lastTrigger": 1,
+              "lastCaptured": true,
+              "clock": "NSDate.timeIntervalSince1970*1000",
+              "observedAt": 1796726657781.6282,
+              "pid": 29508
+            },
+            "capture": {
+              "requests": 8,
+              "captureCount": 14,
+              "busy": false,
+              "enabled": true,
+              "registered": true,
+              "shortcut": "Control+A",
+              "lastError": "",
+              "activeSession": 0,
+              "pending": false,
+              "editor": {
+                "present": false
+              }
+            },
+            "owner": {
+              "pid": 29508,
+              "browserWindowId": 2,
+              "webContentsId": 2,
+              "destroyed": false,
+              "mediaSourceId": "window:86:0",
+              "windowNumber": 86
+            }
+          },
+          {
+            "sequence": 3,
+            "stage": "failure-before-cleanup",
+            "error": {
+              "name": "Error",
+              "message": "Notebook native fixture timeout: actual menu screenshot editor"
+            },
+            "native": {
+              "installed": true,
+              "owned": true,
+              "pending": false,
+              "shortcutEnabled": true,
+              "screenAlreadyAllowed": true,
+              "buttonRegion": true,
+              "menuCount": 1,
+              "windowNumber": 86,
+              "serial": 1,
+              "pendingSerial": 0,
+              "delivered": 1,
+              "completed": 1,
+              "queuedAt": 1796726656121.683,
+              "deliveredAt": 1796726656121.8162,
+              "completedAt": 1796726656211.057,
+              "menuBeganAt": 1796726657213.667,
+              "menuEndedAt": 1796726656243.112,
+              "lastTrigger": 1,
+              "lastCaptured": true,
+              "clock": "NSDate.timeIntervalSince1970*1000",
+              "observedAt": 1796726672795.372,
+              "pid": 29508
+            },
+            "capture": {
+              "requests": 8,
+              "captureCount": 14,
+              "busy": false,
+              "enabled": true,
+              "registered": true,
+              "shortcut": "Control+A",
+              "lastError": "",
+              "activeSession": 0,
+              "pending": false,
+              "editor": {
+                "present": false
+              }
+            },
+            "owner": {
+              "pid": 29508,
+              "browserWindowId": 2,
+              "webContentsId": 2,
+              "destroyed": false,
+              "mediaSourceId": "window:86:0",
+              "windowNumber": 86
+            }
+          }
+        ],
+        "omittedEvents": 0,
+        "errors": [],
+        "omittedErrors": 0,
+        "failureBeforeCleanup": {
+          "sequence": 3,
+          "stage": "failure-before-cleanup",
+          "error": {
+            "name": "Error",
+            "message": "Notebook native fixture timeout: actual menu screenshot editor"
+          },
+          "native": {
+            "installed": true,
+            "owned": true,
+            "pending": false,
+            "shortcutEnabled": true,
+            "screenAlreadyAllowed": true,
+            "buttonRegion": true,
+            "menuCount": 1,
+            "windowNumber": 86,
+            "serial": 1,
+            "pendingSerial": 0,
+            "delivered": 1,
+            "completed": 1,
+            "queuedAt": 1796726656121.683,
+            "deliveredAt": 1796726656121.8162,
+            "completedAt": 1796726656211.057,
+            "menuBeganAt": 1796726657213.667,
+            "menuEndedAt": 1796726656243.112,
+            "lastTrigger": 1,
+            "lastCaptured": true,
+            "clock": "NSDate.timeIntervalSince1970*1000",
+            "observedAt": 1796726672795.372,
+            "pid": 29508
+          },
+          "capture": {
+            "requests": 8,
+            "captureCount": 14,
+            "busy": false,
+            "enabled": true,
+            "registered": true,
+            "shortcut": "Control+A",
+            "lastError": "",
+            "activeSession": 0,
+            "pending": false,
+            "editor": {
+              "present": false
+            }
+          },
+          "owner": {
+            "pid": 29508,
+            "browserWindowId": 2,
+            "webContentsId": 2,
+            "destroyed": false,
+            "mediaSourceId": "window:86:0",
+            "windowNumber": 86
+          }
+        }
+      },
+      "input": {
+        "source": "CGEvent",
+        "trigger": "shortcut",
+        "pid": 29508,
+        "pointer": {
+          "warpResult": 0,
+          "postAccess": true
+        },
+        "posted": true
+      }
+    }
+  }
+}

@@ -1,11 +1,12 @@
 """Original failed pixels plus explicitly synthetic missing-proof unit data.
 
-Nothing in this file is an installed run. The Source16 raw receipt and PNGs are
+Nothing in this file is an installed run. The Source16/17 raw receipts and PNGs are
 never rewritten; only temporary unit directories contain the model's new PNGs.
 """
 import copy
 import importlib.util
 import json
+import math
 from pathlib import Path
 import shutil
 import struct
@@ -248,6 +249,37 @@ class SidebarCurrentUnderlay(unittest.TestCase):
         self.assertEqual(owner.MAX_FILES, 132 + 2 + 4 * 10 + 3)
         self.assertEqual(owner.MAX_BYTES, 128 * 1024**2)
         self.assertIn('desktop/mouse-665-sidebar-underlay.test.cjs', (ROOT / '.github/workflows/mouse-macos-ui65.yml').read_text())
+
+
+class Source17OriginalDrawerFailure(unittest.TestCase):
+    def test_original_46_corner_pixels_stay_refused_with_complete_actual_underlay_proof(self):
+        directory = ROOT / 'docs/desktop/evidence/mouse665-source17-owner-drawer'
+        manifest = E.read(directory, 'original-archive-manifest.json')
+        self.assertEqual(manifest['artifact']['digest'], 'sha256:9cde9e81989b5009a0c00d3ed9f95bdcd655e9ea0c95fc56f53bdad680ddf7ff')
+        for member in manifest['retainedOriginalMembers']:
+            raw = (directory / member['name'].removeprefix('mouse65-owner/')).read_bytes()
+            self.assertEqual(len(raw), member['bytes']); self.assertEqual(E.sha(raw), member['sha256'])
+        row = E.read(directory, 'mouse665-fullscreen.json'); capture = row['captures'][-1]
+        self.assertEqual(row['source'], {'sha': '3be3fd9179bef4f51c083b4a8d33d51bbf9208d8', 'runId': '48039342857', 'attempt': '1'})
+        self.assertIs(row['passed'], False); self.assertNotIn('completedAt', row)
+        with self.assertRaisesRegex(KeyError, 'completedAt'): U.bind_fullscreen(row, capture)
+        reference = F.image(directory, capture['shell']['filename'], capture['shell']['sha256'])
+        native = F.image(directory, capture['filename'], capture['sha256'], capture['pixelSize'])
+        clip = C.geometry(capture['windowClip'], row['pid'], capture['contentBounds'], capture['display'])
+        composition = U.verify(directory, capture, reference, clip)
+        self.assertEqual(len(composition), 84)
+        with self.assertRaisesRegex(ValueError, 'actual OS pixels do not contain'): F.shell_pixels(directory, capture, native, '#room-tabs-panel', clip)
+        mismatch = {'opaque': [], 'alpha': []}; bounds = capture['shell']['regions'][0]['bounds']
+        scale, mapping = clip['backingScaleFactor'], capture['mapping']; compared = 0
+        for y in range(math.ceil((bounds['y'] + 1) * scale), math.floor((bounds['y'] + bounds['height'] - 1) * scale)):
+            for x in range(math.ceil((bounds['x'] + 1) * scale), math.floor((bounds['x'] + bounds['width'] - 1) * scale)):
+                actual = F.point(mapping, {'x': (x + .5) / scale, 'y': (y + .5) / scale})
+                self.assertTrue(C.fully_visible(clip, x, y, scale, scale, actual, mapping)); compared += 1
+                pixel = P.pixel(reference, x, y); expected = composition.get((x, y), pixel)
+                if not P.close_rgba(expected, P.pixel(native, *actual), 2): mismatch['opaque' if pixel[3] == 255 else 'alpha'].append([x, y])
+        original_map = E.read(directory, 'sidebar-mismatches.json')
+        self.assertEqual(mismatch, {group: [[pixel['x'], pixel['y']] for pixel in pixels] for group, pixels in original_map.items()})
+        self.assertEqual(compared, 243694); self.assertEqual([len(mismatch[group]) for group in ('opaque', 'alpha')], [24, 22])
 
 
 if __name__ == '__main__': unittest.main()

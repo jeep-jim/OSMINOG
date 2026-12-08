@@ -1,0 +1,77 @@
+{
+  "schema": 1,
+  "verdict": "SCOPED_APPROVE_FOR_INTEGRATION_ONLY",
+  "reviewed": {
+    "commit": "a9c9c54ba93b277d8de85a7df0abcbddd8921834",
+    "tree": "20108b99cd38315aa2298dc62cad8f8a863a844f",
+    "parents": [
+      "d1f029f3269a3de663e1284574186222c71b3122"
+    ]
+  },
+  "base": {
+    "commit": "4bbc2023565c9db2a4962ae8787a80dd46debb28",
+    "tree": "5c19faab2751649e136774700dba7d625f7e5796",
+    "parents": [
+      "3be3fd9179bef4f51c083b4a8d33d51bbf9208d8"
+    ]
+  },
+  "integratedAt": {
+    "commit": "d164557407829f3172fa19baf103f3efba71234a",
+    "tree": "10d47c46105992ef8eebf707232d3714bfb462de",
+    "parents": [
+      "605194323cccf8d56eb880c15302e5463d94dab7"
+    ]
+  },
+  "files": [
+    {
+      "path": "desktop/mouse-gesture-feedback.cjs",
+      "bytes": 5859,
+      "sha256": "704d63eb3a3880e72aeee1c0d8c7db6c7b91489dca04673da5dbf3e9f03001b6",
+      "integratedByteEqual": true
+    },
+    {
+      "path": "desktop/mouse-gesture.cjs",
+      "bytes": 10797,
+      "sha256": "02677d60499fa6b75fcde4dcfc8678cbb16ca7ca51c131b66288fd4b2a79396d",
+      "integratedByteEqual": true
+    },
+    {
+      "path": "desktop/mouse-gesture.test.cjs",
+      "bytes": 58513,
+      "sha256": "befa8d7745316d968067cab75cef46961f1447b65acce4f2e0a3d90cde2e5081",
+      "integratedByteEqual": true
+    },
+    {
+      "path": "desktop/mouse/browser.js",
+      "bytes": 84173,
+      "sha256": "5e93e0eb324affffba4430fa6d19cfcc239ddc099d82cda277f35666e23f51ae",
+      "integratedByteEqual": true
+    },
+    {
+      "path": "desktop/mouse/desktop-gesture.js",
+      "bytes": 10016,
+      "sha256": "30fa4e09fce88172e5125316525b5ba93374ebdb99cbaacb4902844ace47d94d",
+      "integratedByteEqual": true
+    },
+    {
+      "path": "desktop/mouse/desktops.js",
+      "bytes": 37257,
+      "sha256": "d620ee19a96887c19b1df1adf2510ba6d4ce03baf3f0d3ff7e65d4db0355b417",
+      "integratedByteEqual": true
+    }
+  ],
+  "method": "Root read the six-path cumulative patch and full main recognizer/feedback implementations, including the actual returnToGrid path, renderer context acknowledgement, gesture lifecycle and focused regression changes. The six integrated files are byte-identical to the frozen author. No duplicate broad or native suite was run.",
+  "findings": [
+    "Recognized input in classic single-tab mode selects the current room even at either edge or with one room; original returnToGrid restores the saved model.",
+    "One committed gesture remains latched through its held phase and momentum; a subsequent separate gesture in the grid keeps ordinary adjacent-room behavior.",
+    "No neighbor preview is requested for a same-room return and it is not recorded as a learned room switch.",
+    "Renderer awaits the matching context acknowledgement before claiming returnedToGrid; stale room/tab/privacy bindings, missing acknowledgement and reset fail closed.",
+    "Page scroll ownership, trusted input, native fullscreen, visible guest and profile guards remain.",
+    "Internal logical start tabs use state lookup only on view transitions, avoiding cloning all tabs on physical-release polling."
+  ],
+  "limits": [
+    "Scope is recognized gesture input; normal vertical page scrolling is preserved.",
+    "No physical-device or installed acceptance is asserted.",
+    "Author original logs and independent evidence-only handoff remain separately owned."
+  ]
+}

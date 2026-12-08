@@ -1,0 +1,499 @@
+{
+  "source": {
+    "sha": "3be3fd9179bef4f51c083b4a8d33d51bbf9208d8",
+    "runId": "48039342857",
+    "attempt": "1"
+  },
+  "artifact": {
+    "id": 16158294754,
+    "node_id": "MDg6QXJ0aWZhY3QxNjE1ODI5NDc1NA==",
+    "name": "mouse65-macos-arm64-verification-1",
+    "size_in_bytes": 32409120,
+    "url": "https://api.github.com/repos/jeep-jim/OSMINOG/actions/artifacts/16158294754",
+    "archive_download_url": "https://api.github.com/repos/jeep-jim/OSMINOG/actions/artifacts/16158294754/zip",
+    "expired": false,
+    "digest": "sha256:9cde9e81989b5009a0c00d3ed9f95bdcd655e9ea0c95fc56f53bdad680ddf7ff",
+    "created_at": "2026-12-08T10:55:34Z",
+    "updated_at": "2026-12-08T10:55:34Z",
+    "expires_at": "2026-12-22T10:55:30Z",
+    "workflow_run": {
+      "id": 48039342857,
+      "repository_id": 1345931696,
+      "head_repository_id": 1345931696,
+      "head_branch": "mouse/macos65-session-continuity",
+      "head_sha": "3be3fd9179bef4f51c083b4a8d33d51bbf9208d8"
+    }
+  },
+  "archiveVerification": {
+    "artifactId": 16158294754,
+    "zipBytes": 32409120,
+    "zipSHA256": "9cde9e81989b5009a0c00d3ed9f95bdcd655e9ea0c95fc56f53bdad680ddf7ff",
+    "members": 338,
+    "expandedBytes": 129191053,
+    "safePaths": true,
+    "crcAll": true,
+    "allMemberSHA256AndExtractedBytesVerified": true,
+    "recoveredAfterEnvironmentReset": true,
+    "elapsedSeconds": 1.863
+  },
+  "allOwnerMembers": [
+    {
+      "name": "mouse65-owner/account665-write.json",
+      "bytes": 448428,
+      "sha256": "39898b61757cc35acf543d181043fb6bd233b1fb45fad75a6f18a0610a6ab66c",
+      "crc32": 1960480095
+    },
+    {
+      "name": "mouse65-owner/account665-write.png",
+      "bytes": 60213,
+      "sha256": "f8b2733d277a69edc4f6c1a06df4923d28c127653b94647ca3fb43fc96c84007",
+      "crc32": 3900002379
+    },
+    {
+      "name": "mouse65-owner/display-preflight.json",
+      "bytes": 938,
+      "sha256": "0da759fbfd7cf1f13e2364b815aa9ba771b16244020ada81d485611c6d0fab9c",
+      "crc32": 1179949289
+    },
+    {
+      "name": "mouse65-owner/display-preflight.log",
+      "bytes": 938,
+      "sha256": "0da759fbfd7cf1f13e2364b815aa9ba771b16244020ada81d485611c6d0fab9c",
+      "crc32": 1179949289
+    },
+    {
+      "name": "mouse65-owner/mouse-631-665-fullscreen-geometry.json",
+      "bytes": 3060,
+      "sha256": "4cc368b01a0058319a6c23994e1df39001b853eb40b27ace84c26a383e300f2a",
+      "crc32": 1923189908
+    },
+    {
+      "name": "mouse65-owner/mouse665-fullscreen-design-in-pane-fullscreen-display.png",
+      "bytes": 10931,
+      "sha256": "80dbd9b841e4be746648b12f5a35a638dd0f7ff8a67919c0b638ba87f194432a",
+      "crc32": 1890854420
+    },
+    {
+      "name": "mouse65-owner/mouse665-fullscreen-design-in-pane-fullscreen.png",
+      "bytes": 10931,
+      "sha256": "80dbd9b841e4be746648b12f5a35a638dd0f7ff8a67919c0b638ba87f194432a",
+      "crc32": 1890854420
+    },
+    {
+      "name": "mouse65-owner/mouse665-fullscreen-design-in-window-fullscreen-display.png",
+      "bytes": 10758,
+      "sha256": "c30c53131efb04ba3db855f07110e76c5fe77c75b7b816883dcbe8dca73d42a3",
+      "crc32": 4174571421
+    },
+    {
+      "name": "mouse65-owner/mouse665-fullscreen-design-in-window-fullscreen.png",
+      "bytes": 10758,
+      "sha256": "c30c53131efb04ba3db855f07110e76c5fe77c75b7b816883dcbe8dca73d42a3",
+      "crc32": 4174571421
+    },
+    {
+      "name": "mouse65-owner/mouse665-fullscreen-hundred-display.png",
+      "bytes": 86808,
+      "sha256": "10aef5eb574c375d5dc77d02745f7c20acb0900881b2eb565b23bc9383793358",
+      "crc32": 1572863593
+    },
+    {
+      "name": "mouse65-owner/mouse665-fullscreen-hundred-shell.png",
+      "bytes": 26737,
+      "sha256": "2fc60bff18fcee2f8a73a4a6f315785d162aa45aadb36aa609c91295f1953934",
+      "crc32": 1995341834
+    },
+    {
+      "name": "mouse65-owner/mouse665-fullscreen-hundred.png",
+      "bytes": 38596,
+      "sha256": "c9943844343f2bf51fabc92dd0f01452f824463953c8df0b0c65f5647af813af",
+      "crc32": 4096088189
+    },
+    {
+      "name": "mouse65-owner/mouse665-fullscreen-outside-preview.jpg",
+      "bytes": 26852,
+      "sha256": "c362c199c5f2bdb731cae46e3b8de5497218e0723c69fce82ab6790dce0b5c01",
+      "crc32": 4016637025
+    },
+    {
+      "name": "mouse65-owner/mouse665-fullscreen-sidebar-preview-display.png",
+      "bytes": 162564,
+      "sha256": "6a933c1924437d369d95bf628172259a81eaf115e151bfdc89e4dcd689d8326d",
+      "crc32": 3070335941
+    },
+    {
+      "name": "mouse65-owner/mouse665-fullscreen-sidebar-preview-shell.png",
+      "bytes": 85271,
+      "sha256": "5dc59b1fb45202a0c7a0c3e5101616570422272159392d339b8d84dba691212f",
+      "crc32": 3485160286
+    },
+    {
+      "name": "mouse65-owner/mouse665-fullscreen-sidebar-preview.png",
+      "bytes": 113203,
+      "sha256": "b3f5ccf621a00bc9ef0f961a9f9d12704d78c0838ec442cb36f302c134f90ed7",
+      "crc32": 4219365792
+    },
+    {
+      "name": "mouse65-owner/mouse665-fullscreen-sidebar-underlay-attempt-1-page-12-after.png",
+      "bytes": 7164,
+      "sha256": "b4205ba2ef23eb2b9044683c57a0819f67a1b9ac1601843658b749f8caacd111",
+      "crc32": 2633398560
+    },
+    {
+      "name": "mouse65-owner/mouse665-fullscreen-sidebar-underlay-attempt-1-page-12-before.png",
+      "bytes": 7164,
+      "sha256": "b4205ba2ef23eb2b9044683c57a0819f67a1b9ac1601843658b749f8caacd111",
+      "crc32": 2633398560
+    },
+    {
+      "name": "mouse65-owner/mouse665-fullscreen-sidebar-underlay-attempt-1-page-9-after.png",
+      "bytes": 8050,
+      "sha256": "209cd4198f6237dbb21004779b83c20c72709794e40081db096f52353daf1151",
+      "crc32": 2426802390
+    },
+    {
+      "name": "mouse65-owner/mouse665-fullscreen-sidebar-underlay-attempt-1-page-9-before.png",
+      "bytes": 8050,
+      "sha256": "209cd4198f6237dbb21004779b83c20c72709794e40081db096f52353daf1151",
+      "crc32": 2426802390
+    },
+    {
+      "name": "mouse65-owner/mouse665-fullscreen-sidebar-underlay-attempt-2-page-12-after.png",
+      "bytes": 7164,
+      "sha256": "b4205ba2ef23eb2b9044683c57a0819f67a1b9ac1601843658b749f8caacd111",
+      "crc32": 2633398560
+    },
+    {
+      "name": "mouse65-owner/mouse665-fullscreen-sidebar-underlay-attempt-2-page-12-before.png",
+      "bytes": 7164,
+      "sha256": "b4205ba2ef23eb2b9044683c57a0819f67a1b9ac1601843658b749f8caacd111",
+      "crc32": 2633398560
+    },
+    {
+      "name": "mouse65-owner/mouse665-fullscreen-sidebar-underlay-attempt-2-page-9-after.png",
+      "bytes": 8050,
+      "sha256": "209cd4198f6237dbb21004779b83c20c72709794e40081db096f52353daf1151",
+      "crc32": 2426802390
+    },
+    {
+      "name": "mouse65-owner/mouse665-fullscreen-sidebar-underlay-attempt-2-page-9-before.png",
+      "bytes": 8050,
+      "sha256": "209cd4198f6237dbb21004779b83c20c72709794e40081db096f52353daf1151",
+      "crc32": 2426802390
+    },
+    {
+      "name": "mouse65-owner/mouse665-fullscreen-sidebar-underlay-attempt-3-page-12-after.png",
+      "bytes": 7164,
+      "sha256": "b4205ba2ef23eb2b9044683c57a0819f67a1b9ac1601843658b749f8caacd111",
+      "crc32": 2633398560
+    },
+    {
+      "name": "mouse65-owner/mouse665-fullscreen-sidebar-underlay-attempt-3-page-12-before.png",
+      "bytes": 7164,
+      "sha256": "b4205ba2ef23eb2b9044683c57a0819f67a1b9ac1601843658b749f8caacd111",
+      "crc32": 2633398560
+    },
+    {
+      "name": "mouse65-owner/mouse665-fullscreen-sidebar-underlay-attempt-3-page-9-after.png",
+      "bytes": 8050,
+      "sha256": "209cd4198f6237dbb21004779b83c20c72709794e40081db096f52353daf1151",
+      "crc32": 2426802390
+    },
+    {
+      "name": "mouse65-owner/mouse665-fullscreen-sidebar-underlay-attempt-3-page-9-before.png",
+      "bytes": 8050,
+      "sha256": "209cd4198f6237dbb21004779b83c20c72709794e40081db096f52353daf1151",
+      "crc32": 2426802390
+    },
+    {
+      "name": "mouse65-owner/mouse665-fullscreen-sidebar-underlay-attempt-4-page-12-after.png",
+      "bytes": 7164,
+      "sha256": "b4205ba2ef23eb2b9044683c57a0819f67a1b9ac1601843658b749f8caacd111",
+      "crc32": 2633398560
+    },
+    {
+      "name": "mouse65-owner/mouse665-fullscreen-sidebar-underlay-attempt-4-page-12-before.png",
+      "bytes": 7164,
+      "sha256": "b4205ba2ef23eb2b9044683c57a0819f67a1b9ac1601843658b749f8caacd111",
+      "crc32": 2633398560
+    },
+    {
+      "name": "mouse65-owner/mouse665-fullscreen-sidebar-underlay-attempt-4-page-9-after.png",
+      "bytes": 8050,
+      "sha256": "209cd4198f6237dbb21004779b83c20c72709794e40081db096f52353daf1151",
+      "crc32": 2426802390
+    },
+    {
+      "name": "mouse65-owner/mouse665-fullscreen-sidebar-underlay-attempt-4-page-9-before.png",
+      "bytes": 8050,
+      "sha256": "209cd4198f6237dbb21004779b83c20c72709794e40081db096f52353daf1151",
+      "crc32": 2426802390
+    },
+    {
+      "name": "mouse65-owner/mouse665-fullscreen-sidebar-underlay-attempt-5-page-12-after.png",
+      "bytes": 7164,
+      "sha256": "b4205ba2ef23eb2b9044683c57a0819f67a1b9ac1601843658b749f8caacd111",
+      "crc32": 2633398560
+    },
+    {
+      "name": "mouse65-owner/mouse665-fullscreen-sidebar-underlay-attempt-5-page-12-before.png",
+      "bytes": 7164,
+      "sha256": "b4205ba2ef23eb2b9044683c57a0819f67a1b9ac1601843658b749f8caacd111",
+      "crc32": 2633398560
+    },
+    {
+      "name": "mouse65-owner/mouse665-fullscreen-sidebar-underlay-attempt-5-page-9-after.png",
+      "bytes": 8050,
+      "sha256": "209cd4198f6237dbb21004779b83c20c72709794e40081db096f52353daf1151",
+      "crc32": 2426802390
+    },
+    {
+      "name": "mouse65-owner/mouse665-fullscreen-sidebar-underlay-attempt-5-page-9-before.png",
+      "bytes": 8050,
+      "sha256": "209cd4198f6237dbb21004779b83c20c72709794e40081db096f52353daf1151",
+      "crc32": 2426802390
+    },
+    {
+      "name": "mouse65-owner/mouse665-fullscreen-sidebar-underlay-display.png",
+      "bytes": 132331,
+      "sha256": "870794c1ca6f1d0f6b0063677265025d9233d1df6ace548cfe4f36ff2d983821",
+      "crc32": 1919682805
+    },
+    {
+      "name": "mouse65-owner/mouse665-fullscreen-sidebar-underlay.png",
+      "bytes": 83736,
+      "sha256": "27135cfdceb28ed4635308625c8f6e40e326e37a3eb9969edd8af31e3a66b889",
+      "crc32": 1114914933
+    },
+    {
+      "name": "mouse65-owner/mouse665-fullscreen-thirteen-dark-display.png",
+      "bytes": 89010,
+      "sha256": "c06e4c152e0f3907e67f07203a533700fec3d8f25aa62edd41332ce9daf88913",
+      "crc32": 732581767
+    },
+    {
+      "name": "mouse65-owner/mouse665-fullscreen-thirteen-dark-shell.png",
+      "bytes": 26287,
+      "sha256": "7a1b6a8a656b76015aaa65f07c674f6dc1088075a53a65d82706995e69ddcdfc",
+      "crc32": 677582574
+    },
+    {
+      "name": "mouse65-owner/mouse665-fullscreen-thirteen-dark.png",
+      "bytes": 40708,
+      "sha256": "dfac35c12c9d32ef92942bacc92cb1dadd993d544f99b4ba2ae027c2fa17c6eb",
+      "crc32": 4261654856
+    },
+    {
+      "name": "mouse65-owner/mouse665-fullscreen-thirteen-light-display.png",
+      "bytes": 86787,
+      "sha256": "e716b9fff8ce31d6257fdf91c9086f2bd95ccc8f29298c561e646fe88886b693",
+      "crc32": 991370889
+    },
+    {
+      "name": "mouse65-owner/mouse665-fullscreen-thirteen-light-shell.png",
+      "bytes": 24084,
+      "sha256": "0b16ea9b6f91340fce6d3bf96c38a061e81e7f5c4e3e7009805f5703244060b9",
+      "crc32": 1539034857
+    },
+    {
+      "name": "mouse65-owner/mouse665-fullscreen-video-escape-display.png",
+      "bytes": 4367,
+      "sha256": "42d5bd084378e484ba70c11f87a1d87668ee15d555c59d7fb44c5431491c3107",
+      "crc32": 351004850
+    },
+    {
+      "name": "mouse65-owner/mouse665-fullscreen-thirteen-light.png",
+      "bytes": 38649,
+      "sha256": "dfeb0a5050479976f073346e0d8829f8076e71ca6ea8dc03f9e937fb759e8980",
+      "crc32": 1958157871
+    },
+    {
+      "name": "mouse65-owner/mouse665-fullscreen-website-display.png",
+      "bytes": 9660,
+      "sha256": "28528c0a83c5afbd2ac8f3f5f8eae9158cacf330954f1d50b80a5d0e76222c5d",
+      "crc32": 3415474533
+    },
+    {
+      "name": "mouse65-owner/mouse665-fullscreen-website.png",
+      "bytes": 9660,
+      "sha256": "28528c0a83c5afbd2ac8f3f5f8eae9158cacf330954f1d50b80a5d0e76222c5d",
+      "crc32": 3415474533
+    },
+    {
+      "name": "mouse65-owner/mouse665-fullscreen-video-escape.png",
+      "bytes": 4367,
+      "sha256": "42d5bd084378e484ba70c11f87a1d87668ee15d555c59d7fb44c5431491c3107",
+      "crc32": 351004850
+    },
+    {
+      "name": "mouse65-owner/mouse665-fullscreen.json",
+      "bytes": 2382316,
+      "sha256": "f20dd6cfeed51b332bfda2614d7a51a8e404a0bc1fe4b93beebc1cbcdf8c4518",
+      "crc32": 360476266
+    },
+    {
+      "name": "mouse65-owner/owner-fixture.json",
+      "bytes": 21323,
+      "sha256": "a83ae4025bade41d1b044648d5c3a387d515ce93da749d884cb5966f8e43922e",
+      "crc32": 73957396
+    },
+    {
+      "name": "mouse65-owner/owner-fixture.log",
+      "bytes": 169,
+      "sha256": "5f21c02995623249f43ee0f4a4b23076c9c49e355879dad438b23f459f312ce5",
+      "crc32": 4052814456
+    },
+    {
+      "name": "mouse65-owner/owner-summary.json",
+      "bytes": 63659,
+      "sha256": "0599b36c3f805ea92fcb48d326a414ca6cbdb7fcec0008217eda9b9d9b225544",
+      "crc32": 3338747751
+    },
+    {
+      "name": "mouse65-owner/owner-write-avatar.json",
+      "bytes": 15674,
+      "sha256": "896833fb79c71453f2aaa9db4e99c2f6bf7328cb16c708beda8ffd6ba17883f3",
+      "crc32": 1856132117
+    },
+    {
+      "name": "mouse65-owner/owner-write-entry.json",
+      "bytes": 1163,
+      "sha256": "3b0b08e677729f10b38b06d043e409d197b0d7d17d2cc22e9a22862eb86bc578",
+      "crc32": 4257638189
+    },
+    {
+      "name": "mouse65-owner/owner-write-exit.json",
+      "bytes": 1146,
+      "sha256": "fb0c63ef5eaac896a4d36728db3f0d80a77dd2144d3d0c9b693597297d8537e7",
+      "crc32": 1766957042
+    },
+    {
+      "name": "mouse65-owner/owner-write-failure.json",
+      "bytes": 1335,
+      "sha256": "3c9181ea65e0cb1f0b636ca2fe70cfd9bc0f22f61327c4568116d7a924b0aceb",
+      "crc32": 3018952148
+    },
+    {
+      "name": "mouse65-owner/owner-write-observed.json",
+      "bytes": 444,
+      "sha256": "7360de3bc76f38a7b231240bbd06005191cbf9213189370ca468a464aaaa7b57",
+      "crc32": 2236280823
+    },
+    {
+      "name": "mouse65-owner/owner-write-welcome.json",
+      "bytes": 25013,
+      "sha256": "8f6b2bb63f877ad078d5cc21c359a3f523177a2be2c25b22fa12e62f70511ed5",
+      "crc32": 3747207368
+    },
+    {
+      "name": "mouse65-owner/package-inspection.json",
+      "bytes": 63603,
+      "sha256": "a7399b24e23bb59b93fe168ab2479b7b6968fbc26fed7e428dcb0d9a980d8eab",
+      "crc32": 4144349138
+    },
+    {
+      "name": "mouse65-owner/password65-save-confirmation.png",
+      "bytes": 56860,
+      "sha256": "9aa8acc4e7e20796991ba156cc34eae36d2b1fd2ca7288ab7cc454d6743d642d",
+      "crc32": 4105821071
+    },
+    {
+      "name": "mouse65-owner/owner-write.log",
+      "bytes": 45010,
+      "sha256": "d7ebc473c82f84d64f03fa12f79ee3504438466f17d90d1b5dc1f0f2712b5089",
+      "crc32": 131629370
+    },
+    {
+      "name": "mouse65-owner/password65-write.json",
+      "bytes": 247177,
+      "sha256": "3dfcbacff8be203e21015bf1283d9000c67c66cd4d312c09494d54e669066c49",
+      "crc32": 3379908275
+    },
+    {
+      "name": "mouse65-owner/python-display-preflight.json",
+      "bytes": 929,
+      "sha256": "3f163aeed8a3aec4d0c8fa5e63c0dccf5135d7e62f6fb868026c0005ff121565",
+      "crc32": 2805330056
+    },
+    {
+      "name": "mouse65-owner/python-display-preflight.log",
+      "bytes": 929,
+      "sha256": "3f163aeed8a3aec4d0c8fa5e63c0dccf5135d7e62f6fb868026c0005ff121565",
+      "crc32": 2805330056
+    }
+  ],
+  "retainedOriginalMembers": [
+    {
+      "name": "mouse65-owner/mouse665-fullscreen.json",
+      "bytes": 2382316,
+      "sha256": "f20dd6cfeed51b332bfda2614d7a51a8e404a0bc1fe4b93beebc1cbcdf8c4518",
+      "crc32": 360476266
+    },
+    {
+      "name": "mouse65-owner/owner-write-failure.json",
+      "bytes": 1335,
+      "sha256": "3c9181ea65e0cb1f0b636ca2fe70cfd9bc0f22f61327c4568116d7a924b0aceb",
+      "crc32": 3018952148
+    },
+    {
+      "name": "mouse65-owner/package-inspection.json",
+      "bytes": 63603,
+      "sha256": "a7399b24e23bb59b93fe168ab2479b7b6968fbc26fed7e428dcb0d9a980d8eab",
+      "crc32": 4144349138
+    },
+    {
+      "name": "mouse65-owner/mouse665-fullscreen-sidebar-preview.png",
+      "bytes": 113203,
+      "sha256": "b3f5ccf621a00bc9ef0f961a9f9d12704d78c0838ec442cb36f302c134f90ed7",
+      "crc32": 4219365792
+    },
+    {
+      "name": "mouse65-owner/mouse665-fullscreen-sidebar-preview-display.png",
+      "bytes": 162564,
+      "sha256": "6a933c1924437d369d95bf628172259a81eaf115e151bfdc89e4dcd689d8326d",
+      "crc32": 3070335941
+    },
+    {
+      "name": "mouse65-owner/mouse665-fullscreen-sidebar-preview-shell.png",
+      "bytes": 85271,
+      "sha256": "5dc59b1fb45202a0c7a0c3e5101616570422272159392d339b8d84dba691212f",
+      "crc32": 3485160286
+    },
+    {
+      "name": "mouse65-owner/mouse665-fullscreen-sidebar-underlay.png",
+      "bytes": 83736,
+      "sha256": "27135cfdceb28ed4635308625c8f6e40e326e37a3eb9969edd8af31e3a66b889",
+      "crc32": 1114914933
+    },
+    {
+      "name": "mouse65-owner/mouse665-fullscreen-sidebar-underlay-display.png",
+      "bytes": 132331,
+      "sha256": "870794c1ca6f1d0f6b0063677265025d9233d1df6ace548cfe4f36ff2d983821",
+      "crc32": 1919682805
+    },
+    {
+      "name": "mouse65-owner/mouse665-fullscreen-sidebar-underlay-attempt-5-page-9-before.png",
+      "bytes": 8050,
+      "sha256": "209cd4198f6237dbb21004779b83c20c72709794e40081db096f52353daf1151",
+      "crc32": 2426802390
+    },
+    {
+      "name": "mouse65-owner/mouse665-fullscreen-sidebar-underlay-attempt-5-page-12-before.png",
+      "bytes": 7164,
+      "sha256": "b4205ba2ef23eb2b9044683c57a0819f67a1b9ac1601843658b749f8caacd111",
+      "crc32": 2633398560
+    },
+    {
+      "name": "mouse65-owner/mouse665-fullscreen-sidebar-underlay-attempt-5-page-9-after.png",
+      "bytes": 8050,
+      "sha256": "209cd4198f6237dbb21004779b83c20c72709794e40081db096f52353daf1151",
+      "crc32": 2426802390
+    },
+    {
+      "name": "mouse65-owner/mouse665-fullscreen-sidebar-underlay-attempt-5-page-12-after.png",
+      "bytes": 7164,
+      "sha256": "b4205ba2ef23eb2b9044683c57a0819f67a1b9ac1601843658b749f8caacd111",
+      "crc32": 2633398560
+    }
+  ]
+}

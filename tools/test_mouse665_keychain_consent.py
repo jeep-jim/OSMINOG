@@ -140,6 +140,61 @@ class PrivateScopeTests(unittest.TestCase):
             self.assertEqual(backend.snapshot(), backend.original)
             self.assertIsNone(scope._material)
 
+    def test_admission_refusal_retains_exact_mode_or_inode_without_rebinding(self):
+        for field in ('mode', 'inode'):
+            with self.subTest(field=field), tempfile.TemporaryDirectory() as directory:
+                scope, backend, calls, material = self.setup_scope(directory)
+                with scope:
+                    scope.processes_started()
+                    original = scope._file_identity
+                    saved = scope.keychain.with_suffix('.original')
+                    if field == 'inode':
+                        scope.keychain.rename(saved)
+                        scope.keychain.write_bytes(b'foreign replacement')
+                    scope.keychain.chmod(0o640 if field == 'mode' else 0o600)
+                    actual = scope.keychain.lstat()
+                    with self.assertRaisesRegex(RuntimeError, 'identity changed'):
+                        scope.public_config(self.admission())
+                    row = scope.facts['consentIdentityObservations']['rows'][-1]
+                    self.assertEqual((row['phase'], row['subject']), ('signed65-admission', 'keychain'))
+                    self.assertEqual(row['actual'], {'device': actual.st_dev, 'inode': actual.st_ino,
+                        'uid': actual.st_uid, 'mode': support.stat.S_IMODE(actual.st_mode),
+                        'type': support.stat.S_IFMT(actual.st_mode)})
+                    self.assertEqual(row['expected'], {'device': original[0], 'inode': original[1], 'uid': os.getuid()})
+                    self.assertEqual([key for key, ok in row['predicates'].items() if not ok],
+                        ['privateMode' if field == 'mode' else 'identity'])
+                    self.assertEqual(scope._file_identity, original)
+                    self.assertFalse(scope._admission_issued)
+                    self.assertFalse(scope._material_consumed)
+                    self.assertNotIn(material[0], json.dumps(scope.facts))
+                    self.assertEqual(len(calls), 1)
+                    self.assertEqual(backend.deleted, [])
+                    if field == 'inode':
+                        scope.keychain.unlink()
+                        saved.rename(scope.keychain)
+                    scope.keychain.chmod(0o600)
+                    scope.confirm_processes_exited()
+                self.assertEqual(backend.snapshot(), backend.original)
+
+    def test_identity_observations_are_bounded_public_metadata_and_keep_first_samples(self):
+        with tempfile.TemporaryDirectory() as directory:
+            scope, backend, calls, material = self.setup_scope(directory)
+            with scope:
+                initial = copy.deepcopy(scope.facts['consentIdentityObservations']['rows'])
+                for _ in range(10):
+                    self.assertTrue(scope._owned_file())
+                trace = scope.facts['consentIdentityObservations']
+                self.assertEqual(trace['limit'], 12)
+                self.assertEqual(len(trace['rows']), 12)
+                self.assertEqual(trace['omitted'], len(initial) + 20 - 12)
+                self.assertEqual(trace['rows'][:len(initial)], initial)
+                self.assertTrue(all(all(row['predicates'].values()) for row in trace['rows']))
+                self.assertNotIn(str(scope.keychain), json.dumps(trace))
+                self.assertNotIn(material[0], json.dumps(trace))
+                self.assertEqual(len(calls), 1)
+                self.assertEqual(backend.deleted, [])
+            self.assertEqual(backend.snapshot(), backend.original)
+
     def test_unverified_native_exit_restores_selection_but_retains_owned_keychain(self):
         with tempfile.TemporaryDirectory() as directory:
             scope, backend, _, _ = self.setup_scope(directory)

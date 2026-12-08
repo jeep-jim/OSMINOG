@@ -1,0 +1,85 @@
+{
+  "schema": 1,
+  "source": "3be3fd9179bef4f51c083b4a8d33d51bbf9208d8",
+  "runId": 48039342857,
+  "attempt": 1,
+  "retainedConclusion": "FAILURE",
+  "files": [
+    {
+      "path": "final-api/artifacts.json",
+      "bytes": 5101,
+      "sha256": "4f491da9487924b039355334d9ee88786ab86efd30b5e077833d07ba0b5c44e6"
+    },
+    {
+      "path": "final-api/jobs.json",
+      "bytes": 11881,
+      "sha256": "0cc6fc80e792ad3ed3837a4863ce0bf9a6273c5b825ada46b4a99c9f74ed5ec8"
+    },
+    {
+      "path": "final-api/native-job.log",
+      "bytes": 312720,
+      "sha256": "cc240bf1e8f636aae722b2710ea87c5170a53f7cc01b92b4198b5ab9c976f2fd"
+    },
+    {
+      "path": "final-api/recovery-manifest.json",
+      "bytes": 901,
+      "sha256": "d5d9fe3c04de299db4e16aa1f59defdc5d8795e5d65100c251d79077f95d1e74"
+    },
+    {
+      "path": "final-api/run.json",
+      "bytes": 12454,
+      "sha256": "c423dfbf08845ced2a4a43469661b2c63e8b2c2c36676426b7b1eac2319c8e0a"
+    },
+    {
+      "path": "full-native/artifact.json",
+      "bytes": 807,
+      "sha256": "ffb1c1d2edd73557b62a02976e126f39d06a9498ce7f76f35098a90326628d07"
+    },
+    {
+      "path": "full-native/members.json",
+      "bytes": 67704,
+      "sha256": "c41aa9e0f5715cb08759ac3f9dd3468b04f1356ada6d058678f5856913758358"
+    },
+    {
+      "path": "full-native/verification.json",
+      "bytes": 347,
+      "sha256": "5d8ed6eaff5ee3067d106e9f8c1e4ad26afe9a42bcb362f60fcbaaa7c1609c38"
+    },
+    {
+      "path": "selected-originals/mouse65-native/installed-write.log",
+      "bytes": 4703,
+      "sha256": "f395a43ecff032ce0934812ae9da1d327976155e7949de1b9891a7aec7748ef2"
+    },
+    {
+      "path": "selected-originals/mouse65-native/summary.json",
+      "bytes": 61475,
+      "sha256": "b4ad7a44f078742243873d47754d2352a4a917018dbd8c356029792f8dc1f176"
+    },
+    {
+      "path": "selected-originals/mouse65-notebook/notebook-summary.json",
+      "bytes": 51344,
+      "sha256": "6acebc51f161c8b36a19b9cb28cfab0f32e17b01f8f2464125bc4794334f3462"
+    },
+    {
+      "path": "selected-originals/mouse65-notebook/notebook-write.log",
+      "bytes": 2137,
+      "sha256": "ad6942900ba407a3e4b29f5380ead7672a8981fb5f55c8e3aa613829a14e9f76"
+    },
+    {
+      "path": "selected-originals/mouse65-owner/owner-summary.json",
+      "bytes": 63659,
+      "sha256": "0599b36c3f805ea92fcb48d326a414ca6cbdb7fcec0008217eda9b9d9b225544"
+    },
+    {
+      "path": "selected-originals/mouse65-owner/owner-write-failure.json",
+      "bytes": 1335,
+      "sha256": "3c9181ea65e0cb1f0b636ca2fe70cfd9bc0f22f61327c4568116d7a924b0aceb"
+    },
+    {
+      "path": "selected-originals/mouse65-owner/owner-write.log",
+      "bytes": 45010,
+      "sha256": "d7ebc473c82f84d64f03fa12f79ee3504438466f17d90d1b5dc1f0f2712b5089"
+    }
+  ],
+  "note": "Exact recovered API/log and selected raw originals. Full native ZIP membership is preserved; image-rich large originals remain reconstructable from the verified artifact and are not copied into Git. Existing four signed64 originals are retained in mouse665-source18-keychain-identity."
+}

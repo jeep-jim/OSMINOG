@@ -1,0 +1,71 @@
+{
+  "schema": 1,
+  "reviewedAtUTC": "2026-12-08T11:38:44.871668+00:00",
+  "scope": "read-only conditional owned CI Keychain identity design",
+  "reviewedSource": "dfd8e58e6cab3a5a2dbafeae54e5e3201daf792c",
+  "sourceHeadObservedAfter": "f43cc937811fb98517114ba94854ba0c4031efaf",
+  "sourceFiles": {
+    "tools/mouse665-keychain-consent.py": {
+      "size": 18857,
+      "sha256": "794ef4f531c375261d0c80fb989984cb1d1618f0e87f77c64fc4cf7e37abfd4b",
+      "gitBlob": "bc0233666c61471f5816303801316ddc1d30de5d",
+      "currentMatchesReviewedCommit": true
+    },
+    "tools/mouse665-keychain-consent.swift": {
+      "size": 40660,
+      "sha256": "bcdd02defdc8dd7c017cd87fb5d85cfffc736c8a5c99580dce876b4468b36d8c",
+      "gitBlob": "b478828d7fcf371a94956b96a750a0bb43012a09",
+      "currentMatchesReviewedCommit": true
+    },
+    "tools/mouse665-keychain-consent.cjs": {
+      "size": 15500,
+      "sha256": "1519e1a54d940a1837b2320ce800d190e5670f4e415d05a4a16579b185767f22",
+      "gitBlob": "810bdbe991e006f922774a31b60838fe70e68a34",
+      "currentMatchesReviewedCommit": true
+    },
+    "tools/mouse665-account-upgrade.py": {
+      "size": 21851,
+      "sha256": "3c24b234164be6fc709d381e1d1e84efb998ef29240fa6a2ea0a00be13b3ec72",
+      "gitBlob": "375bcb3c55b5907ce9c82789ab66bfb120eabc6c",
+      "currentMatchesReviewedCommit": true
+    },
+    "tools/mouse665-account-upgrade.cjs": {
+      "size": 36944,
+      "sha256": "27cb19bb6d8458e94b1f3d6b598f22fa79315fcde4903896ece72e91898b89b9",
+      "gitBlob": "243738ba0bae60df37a13e94c52a8a5ffe17acbf",
+      "currentMatchesReviewedCommit": true
+    },
+    "tools/mouse-637-test-keychain.py": {
+      "size": 12589,
+      "sha256": "e82bc070170c2c9d18a6290e2045cfc2fc65a636e7f43e6bacd4eaf379ea947e",
+      "gitBlob": "d2c85beed8787e81edcfe67be30c134492a86c76",
+      "currentMatchesReviewedCommit": true
+    }
+  },
+  "primaryRepository": "apple-oss-distributions/Security",
+  "primaryCommit": "db15acbe6a7f257a859ad9a3bb86097bfe0679d9",
+  "primaryOriginalDirectory": "/workspace/scratch/a374ff1d4465/mouse65-source18-keychain-review/apple-sources",
+  "allEightPrimaryFilesSHA256AndGitBlobReverified": true,
+  "primaryManifest": {
+    "size": 4259,
+    "sha256": "18779c491be9af58a5a7a6f48413b9544e439f6de83ac3ba0eb3b10c018137db"
+  },
+  "review": {
+    "size": 13769,
+    "sha256": "fc4ddf0c712bdad6234d56a47f5638a21b8b82f33ca70fa37813f45b66461f45"
+  },
+  "actualNamedPredicateAvailable": false,
+  "actualSource17Cause": "unknown composite stat refusal; no differing field inferred",
+  "candidate": "quiescent material reauthentication and phase-limited admission identity only if actual inode-only rotation is observed",
+  "liveConsentInodeGuards": "retain strict admitted current-file identity; no blanket acceptance of rotations",
+  "implementationCreated": false,
+  "sourceFilesModified": false,
+  "nativeActions": false,
+  "testsExecuted": false,
+  "workflowOrPublisherActions": false,
+  "remaining": [
+    "Actual Source18 named predicate row must show only file inode rotation with all other ownership predicates true.",
+    "Proposed authentication path has not been implemented/compiled or exercised on target macOS.",
+    "Future live-consent/cleanup rotations remain unknown; no generic safe relaxation is claimed."
+  ]
+}

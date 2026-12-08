@@ -1,0 +1,182 @@
+{
+  "schema": 1,
+  "purpose": "Source17 actual Home failure and Source18 passive pointer-witness repair",
+  "original": {
+    "source": "3be3fd9179bef4f51c083b4a8d33d51bbf9208d8",
+    "tree": "d662957aa1f06deca054ea20dad79aa23498cdc6",
+    "run": 48039342857,
+    "attempt": 1,
+    "artifact": {
+      "artifactId": 16159911299,
+      "source": "3be3fd9179bef4f51c083b4a8d33d51bbf9208d8",
+      "run": 48039342857,
+      "attempt": 1,
+      "archive": "/mouse65-artifacts/source17/early-ui/artifact.zip",
+      "size": 4851502,
+      "sha256": "767b594a73e9ad07ea03ed457fc210c3c1a31ffbfd7c7873a284cc665f5faf00",
+      "members": 49,
+      "expandedBytes": 22425070,
+      "allCRCAndSHA256Verified": true,
+      "nativeAccepted": false
+    },
+    "independentlyReverifiedAll49CRCMemberSHAAndExtractedBytes": true,
+    "installedPID": 26884,
+    "package": {
+      "size": 134697077,
+      "sha256": "9dfc3b3b65655b8ceeff86bb1f0c95e22f3dd09314688ce304c02069c9cf1a46"
+    },
+    "raw": {
+      "name": "installed-write.json",
+      "size": 18898573,
+      "sha256": "40f993c993ff70a74b53919264ced712bda2129e0a9a82ba71f3a16fffea8089"
+    },
+    "failure": {
+      "name": "AssertionError",
+      "message": "The expression evaluated to a falsy value:\n\n  assert.ok(row.events.some(event=>event.type==='pointerup'&&event.trusted&&event.source))\n"
+    },
+    "failurePNG": {
+      "name": "write-home-failure.png",
+      "size": 92152,
+      "sha256": "310ff2d38750b62d11cb2c947f3d14e3fc3067f018f6e5a3b2abd13164b8d3b1",
+      "width": 1024,
+      "height": 678
+    },
+    "drags": [
+      {
+        "from": ".desk-tab-chip[data-tab=\"fd9c2126-990b-49f0-b708-8fc8c319ae46\"] .desk-chip-select",
+        "to": ".desk-tab-chip[data-tab=\"5c0797df-9b36-42a2-883a-524e04352ef7\"] .desk-chip-select",
+        "points": {
+          "a": {
+            "x": 284,
+            "y": 351
+          },
+          "b": {
+            "x": 106,
+            "y": 351
+          }
+        },
+        "nativePosts": 18,
+        "allPostsTrue": true,
+        "events": 17,
+        "release": [
+          {
+            "type": "pointerup",
+            "trusted": true,
+            "source": true,
+            "x": 106,
+            "y": 351,
+            "at": 1796726495006
+          }
+        ],
+        "allPointerCoordinatesOnExactNativePath": true
+      },
+      {
+        "from": ".desk-tab-chip[data-tab=\"97f95429-fa2f-4aea-8e6c-876de776fab6\"] .desk-chip-select",
+        "to": "[data-desk=\"desk-1\"]",
+        "points": {
+          "a": {
+            "x": 284,
+            "y": 351
+          },
+          "b": {
+            "x": 335,
+            "y": 485
+          }
+        },
+        "nativePosts": 18,
+        "allPostsTrue": true,
+        "events": 19,
+        "release": [
+          {
+            "type": "pointerup",
+            "trusted": true,
+            "source": false,
+            "x": 335,
+            "y": 485,
+            "at": 1796726495613
+          }
+        ],
+        "allPointerCoordinatesOnExactNativePath": true
+      }
+    ],
+    "beforeCleanup": {
+      "diagnosticOnly": true,
+      "startedAt": 1796726495668,
+      "finishedAt": 1796726495746,
+      "moved": {
+        "id": "97f95429-fa2f-4aea-8e6c-876de776fab6",
+        "room": "desk-1",
+        "live": true,
+        "visible": false,
+        "navigationEpoch": 1
+      },
+      "remainingChips": [
+        {
+          "id": "fd9c2126-990b-49f0-b708-8fc8c319ae46",
+          "title": "Mouse62 Home window 5 · За комнатой"
+        },
+        {
+          "id": "5c0797df-9b36-42a2-883a-524e04352ef7",
+          "title": "Mouse62 Home window 3 · За комнатой"
+        }
+      ],
+      "active": "desk-5"
+    },
+    "homeViewsCompleted": 2,
+    "lifecycleKeys": [
+      "paneClose",
+      "reorder"
+    ],
+    "restored": true,
+    "laterGlassExerciseReached": false,
+    "writeThemeTemperaturesReached": false,
+    "installedReadReceiptPresent": false,
+    "acceptance": "FAIL",
+    "newReaderOldOriginalRefusals": [
+      {
+        "drag": 0,
+        "error": "Mac62 native: Home drag lacks the bounded new pointer witness"
+      },
+      {
+        "drag": 1,
+        "error": "Mac62 native: Home drag lacks the bounded new pointer witness"
+      }
+    ],
+    "unknown": "Old events omit pointerId, button state, actual target identity, capture state and destination hit; the exact reason source ownership changed is not proved."
+  },
+  "repair": {
+    "files": {
+      "desktop/mouse-665-home-smoke.cjs": "5ced7c0d4e3a6c665b5507b0ea86e8ceeb370191397438f599612d6a532b500e",
+      "desktop/mouse-659-home-rooms.test.cjs": "5d152a77fa467111f5a1af14c4cc02f167936fc3d46a8ea00fd16084427bb4af",
+      "tools/mouse665-macos-core.py": "833afbef68dd4be85cf2675ab8b1972ad6f58c116c067b1ba1020ed895ef64f7",
+      "tools/test_mouse665_home_presentation.py": "e7cf1bae60e8d76f326664a3464fb0cc64fc6c8e6e8341fa2710b2187a9cf577"
+    },
+    "allFourAlreadySourceOwned": true,
+    "smokeAlreadyPackaged": true,
+    "unchangedSource17Files": {
+      "desktop/mouse/desktops.js": "c4dae8f5c90cdf670a33e4bd8bc7e962b2cdf6589120b288c480bafb2b61d987",
+      "desktop/mouse-native-menu.mm": "cf2544aa4155ad523db87ea1947ab2c2135902f5876a87f9fefa8c543b2b4a3f",
+      "desktop/mouse-665-ui-smoke.cjs": "a125edb1d1cc58593f715ef16e1cb0e09bb8e5f14661b6065cb759e66e62bc84",
+      ".github/workflows/mouse-macos-ui65.yml": "8ce6967f67e641420b2c2dfd8ffa4bd9d51a0372180bc5a023c06f48f5d715c1"
+    },
+    "source16To17ProductHomeAndOldObserverIdentical": true,
+    "sameNative18PostsInterpolationAnd25msAndUntil": true,
+    "sameFixtureActionsAndOutcomeAssertionsAndCleanup": true,
+    "nodeCommand": "node --test --test-name-pattern='Home native witness|Home release observer|Home pointer witness|Home witness does' desktop/mouse-659-home-rooms.test.cjs",
+    "nodeGroupsPassed": 4,
+    "pythonCommand": "python3 -B -m unittest discover -s tools -p 'test_mouse665_home_presentation.py' -v",
+    "pythonTestsPassed": 5,
+    "controls": [
+      "captured release on original source",
+      "retargeted release on current destination",
+      "old source=false without new witness refused",
+      "same pointerId and actual mouse buttons",
+      "wrong pointer/target/untrusted/covered hit/out-of-bounds/refused",
+      "exact native endpoints and interpolated path",
+      "missing transfer/navigationEpoch or WC replacement refused by existing lifecycle block"
+    ],
+    "nativeExecutionPerformed": false,
+    "source17FailureReclassified": false,
+    "activationPerformed": false
+  }
+}
