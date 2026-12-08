@@ -1,0 +1,30 @@
+{
+  "schema": 1,
+  "source": "a99d59858094bed392537ff090c7672cde224f90",
+  "run": 47960471372,
+  "attempt": 1,
+  "job": 147124360755,
+  "status": "failure",
+  "sourceAccepted": false,
+  "readiness": "NOT_READY",
+  "publicationTriggered": false,
+  "originalTerminalFetchedOnce": true,
+  "files": {
+    "primary-job.log": {
+      "size": 145691,
+      "sha256": "27232c334b1901ca82fe53b4ce00f45591b8853e1797b3610dcd9193032de66a"
+    },
+    "run.json": {
+      "size": 11814,
+      "sha256": "7fec69f537656e2d3757f8b9edf03915aad4d5bffdcbdfed7b4e059466fdb1c0"
+    },
+    "jobs.json": {
+      "size": 10766,
+      "sha256": "d3a864c7e1ceb8463c362368cc4a342eeae3bb72633e05090f6693c4ecc4c9ca"
+    },
+    "artifacts.json": {
+      "size": 2168,
+      "sha256": "7f65299dc16de23dae64423bf4f5bc82c4b2005a8d5225f24a6e05c29404e789"
+    }
+  }
+}
