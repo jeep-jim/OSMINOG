@@ -33,13 +33,13 @@ async function controls64({app,win,browser,extensions,globalCapture,config}){
  };
  const key=async(name,selector)=>{
   await js('__mouse633Input.begin('+JSON.stringify(selector)+');');assert.equal(win.isFocused(),true);assert.equal(win.webContents.isFocused(),true);
-  const nativeEvents=[],observe=(_event,input)=>nativeEvents.push({type:input.type,code:input.code,meta:input.meta,control:input.control,alt:input.alt,shift:input.shift});win.webContents.on('before-input-event',observe);
+  const nativeEvents=[],observe=(_event,input)=>nativeEvents.push({type:input.type,key:input.key,code:input.code,meta:input.meta,control:input.control,alt:input.alt,shift:input.shift});win.webContents.on('before-input-event',observe);
   try{
    const posted=native.testKey(name);assert.equal(posted,true);
    const observed=await until(async()=>{const events=await js('__mouse633Input.read()');
     if(name==='SELECT_ALL'){
      const selection=await js(`(()=>{const e=document.querySelector(${JSON.stringify(selector)});return{focused:document.activeElement===e,start:e.selectionStart,end:e.selectionEnd,length:e.value.length}})()`);
-     return nativeEvents.some(e=>e.type==='keyDown'&&e.code==='KeyA'&&e.control&&!e.meta&&!e.alt&&!e.shift)&&selection.focused&&selection.start===0&&selection.end===selection.length?{events,selection}:null;
+     return nativeEvents.some(e=>e.type==='keyDown'&&(e.code==='KeyA'||e.key==='a'||e.key==='A')&&e.control&&!e.meta&&!e.alt&&!e.shift)&&selection.focused&&selection.start===0&&selection.end===selection.length?{events,selection}:null;
     }
     return events.some(row=>row.trusted&&row.matches&&row.type===(name==='PASTE'?'input':'keydown'))?{events}:null;
    },'native key '+name);

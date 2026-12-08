@@ -126,7 +126,7 @@ def validate_keys(keys, pid):
             selection = row.get('selection', {})
             need(selection.get('focused') is True and selection.get('start') == 0
                  and type(selection.get('length')) is int and selection['length'] > 0 and selection.get('end') == selection['length'], 'Select All did not select the actual code field')
-            need(any(event.get('type') == 'keyDown' and event.get('code') == 'KeyA' and event.get('control') is True
+            need(any(event.get('type') == 'keyDown' and (event.get('code') == 'KeyA' or event.get('key') in ('a', 'A')) and event.get('control') is True
                      and all(event.get(key) is False for key in ('meta', 'alt', 'shift')) for event in row.get('nativeEvents', [])), 'Ctrl+A was not observed natively')
         else:
             kind = 'input' if row['name'] == 'PASTE' else 'keydown'

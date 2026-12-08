@@ -108,6 +108,28 @@ def notebook_input_ledger(reader):
     return value
 
 
+
+def tools_key_ledger(reader):
+    # The native events are the original Source31 address receipts above.
+    # HEX fields, selection lengths and the complete 8/8/2 ledger are unit data,
+    # not claimed Tools execution or additions to an original native report.
+    owner = {'pid': 5336, 'source': 'User32', 'posted': True}
+    rows = []
+    for colors in (('#253149', '#30455E', '#182635'), ('#E5EDF8', '#CCDDEF', '#F3F5FA')):
+        fields = list(zip(('top', 'bottom', 'workspace'), colors)) + [('top', 'invalid')]
+        for index, (name, text) in enumerate(fields):
+            selector = '#surface-' + name + '-color-value'
+            rows.append({**owner, 'name': 'SELECT_ALL', 'selector': selector,
+                         'nativeEvents': [copy.deepcopy(SOURCE31_SELECT_ALL_EVENTS[index % 2])],
+                         'selection': {'focused': True, 'start': 0, 'end': 7, 'length': 7}})
+            rows.append({**owner, 'name': 'PASTE', 'selector': selector,
+                         'events': [{'type': 'input', 'trusted': True, 'matches': True}],
+                         'textSha256': reader.hashlib.sha256(text.encode()).hexdigest(), 'bytes': len(text.encode())})
+        rows.append({**owner, 'name': 'ESC', 'selector': '#surface-top-color-value',
+                     'events': [{'type': 'keydown', 'trusted': True, 'matches': True}]})
+    return rows
+
+
 class Windows64NativeContracts(unittest.TestCase):
     def test_source_and_publisher_execution_cannot_be_inferred_from_report(self):
         common = load('mouse664-windows-common.py')
@@ -287,6 +309,101 @@ class Windows64NativeContracts(unittest.TestCase):
             mutation(candidate)
             with self.assertRaises(ValueError):
                 reader.validate_inputs(candidate, 'write')
+
+
+    def test_windows_tools_select_all_accepts_actual_source31_command_identity(self):
+        reader = load('mouse664-windows-controls-evidence.py')
+        keys = tools_key_ledger(reader)
+        self.assertEqual(reader.Counter(row['name'] for row in keys), {'SELECT_ALL': 8, 'PASTE': 8, 'ESC': 2})
+        reader.validate_keys(keys, 5336)
+        source = inspect.getsource(reader.validate_keys)
+        current = "(event.get('code') == 'KeyA' or event.get('key') in ('a', 'A'))"
+        self.assertEqual(source.count(current), 1)
+        namespace = dict(vars(reader))
+        exec(compile(source.replace(current, "event.get('code') == 'KeyA'"),
+                     '<Source32 original validate_keys>', 'exec'), namespace)
+        original = namespace['validate_keys']
+        for index, event in enumerate(SOURCE31_SELECT_ALL_EVENTS):
+            candidate = tools_key_ledger(reader)
+            for row in candidate:
+                if row['name'] == 'SELECT_ALL':
+                    row['nativeEvents'] = [copy.deepcopy(event)]
+            with self.subTest(original_receipt=index):
+                reader.validate_keys(candidate, 5336)
+                with self.assertRaisesRegex(ValueError, r'Ctrl\+A'):
+                    original(candidate, 5336)
+        for code, key in (('KeyA', ''), ('', 'A')):
+            candidate = tools_key_ledger(reader)
+            for row in candidate:
+                if row['name'] == 'SELECT_ALL':
+                    row['nativeEvents'][0].update(code=code, key=key)
+            with self.subTest(code=code, key=key):
+                reader.validate_keys(candidate, 5336)
+                if code == 'KeyA':
+                    original(candidate, 5336)
+
+    def test_windows_tools_select_all_keeps_positive_length_counts_and_native_refusals(self):
+        reader = load('mouse664-windows-controls-evidence.py')
+        cases = [
+            ('event', {'type': 'keyUp'}),
+            ('event', {'code': 'KeyB', 'key': 'b'}),
+            ('event', {'code': '', 'key': None}),
+            ('event', {'code': 'KeyA ', 'key': ''}),
+            ('event', {'code': '', 'key': 'a '}),
+            ('event', {'code': '', 'key': 'А'}),
+            ('event', {'control': False}),
+            ('event', {'control': 1}),
+            ('event', {'control': None}),
+            ('event', {'meta': True}),
+            ('event', {'alt': True}),
+            ('event', {'shift': True}),
+            ('event', {'meta': None}),
+            ('event', {'alt': None}),
+            ('event', {'shift': None}),
+            ('selection', {'focused': False}),
+            ('selection', {'focused': 1}),
+            ('selection', {'start': 1}),
+            ('selection', {'end': 6}),
+            ('selection', {'length': 6}),
+            ('selection', {'start': 0, 'end': 0, 'length': 0}),
+            ('selection', {'length': -1, 'end': -1}),
+            ('selection', {'length': True, 'end': 1}),
+            ('selection', {'length': 7.0}),
+            ('key', {'nativeEvents': []}),
+            ('key', {'selection': {}}),
+            ('key', {'source': 'CGEvent'}),
+            ('key', {'pid': 5337}),
+            ('key', {'posted': False}),
+            ('key', {'posted': 1}),
+        ]
+        for target, changes in cases:
+            candidate = tools_key_ledger(reader)
+            row = candidate[0]
+            field = row['nativeEvents'][0] if target == 'event' else row['selection'] if target == 'selection' else row
+            field.update(changes)
+            with self.subTest(target=target, changes=changes), self.assertRaises(ValueError):
+                reader.validate_keys(candidate, 5336)
+        # Preserve all three exact counts and the independent paste/ESC checks.
+        for removed in ('SELECT_ALL', 'PASTE', 'ESC'):
+            candidate = tools_key_ledger(reader)
+            candidate.pop(next(i for i, row in enumerate(candidate) if row['name'] == removed))
+            with self.subTest(removed=removed), self.assertRaisesRegex(ValueError, 'scenarios'):
+                reader.validate_keys(candidate, 5336)
+        candidate = tools_key_ledger(reader)
+        candidate.append(copy.deepcopy(candidate[0]))
+        with self.assertRaisesRegex(ValueError, 'scenarios'):
+            reader.validate_keys(candidate, 5336)
+        for changes in ({'textSha256': '0' * 64}, {'bytes': 0}, {'selector': '#other-owned-field'}):
+            candidate = tools_key_ledger(reader)
+            candidate[1].update(changes)
+            with self.subTest(paste=changes), self.assertRaises(ValueError):
+                reader.validate_keys(candidate, 5336)
+        for name in ('PASTE', 'ESC'):
+            for changes in ({'trusted': False}, {'matches': False}, {'type': 'click'}):
+                candidate = tools_key_ledger(reader)
+                next(row for row in candidate if row['name'] == name)['events'][0].update(changes)
+                with self.subTest(name=name, event=changes), self.assertRaises(ValueError):
+                    reader.validate_keys(candidate, 5336)
 
     def test_windows_643_current_fade_matches_actual_css_and_original_raw_counterexample(self):
         reader = load('mouse664-windows-retained-643-polish-acceptance.py')
