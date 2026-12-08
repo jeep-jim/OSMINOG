@@ -1,0 +1,155 @@
+{
+  "schema": 1,
+  "kind": "mouse64-source32-review",
+  "source": {
+    "sha": "20bce7ca723ad2915ab2bfbb29cd66f65e1080c7",
+    "tree": "f1fa08a69fbda8491c663bff2adfb46b75e8ee08",
+    "parent": "a99d59858094bed392537ff090c7672cde224f90",
+    "branch": "mouse/windows-parity64",
+    "run": 47968604310,
+    "attempt": 1,
+    "url": "https://github.com/jeep-jim/OSMINOG/actions/runs/47968604310"
+  },
+  "source31Failure": {
+    "run": 47960471372,
+    "attempt": 1,
+    "checkpoint": "20a08ed206c2da4753b293ada4c0b36808a6d901",
+    "originalNotebookReport": {
+      "size": 30919,
+      "sha256": "594fed831e435dc251dc3bb0ab87714af1b06dbccfc13b36a1b884378bb8a05c"
+    },
+    "actualSuccessfulAddressReceipts": {
+      "member": "mouse64-native/retained/mouse-windows-smoke-write.json",
+      "size": 40036,
+      "sha256": "bc708ce45f6cd311ce8d828d698cfb8835331c2eb354c4f8348adab3a1ee14e1",
+      "key": "a",
+      "code": "",
+      "control": true,
+      "selectionLengths": [
+        29,
+        28
+      ]
+    },
+    "failedNotebookNativeKeyDetailsAvailable": false
+  },
+  "changes": {
+    "files": [
+      {
+        "path": "desktop/mouse-664-windows-notebook-smoke.cjs",
+        "sha": "1e8c9ba6036db46c4c77e0b0a59127ac1d2ff5c1",
+        "size": 33307,
+        "sha256": "bed6adc36d2882d250149dd821f44d9a25ec87617c6c5368cb40cce8af852b48"
+      },
+      {
+        "path": "desktop/mouse-664-windows-input.test.cjs",
+        "sha": "9fedbce06e602a0b4de0461bbab6a551369dc2d9",
+        "size": 14291,
+        "sha256": "efb8861b60ebb51354380cca03eb5a2513dcfdeafee4951f0713ad2d573c7fdd"
+      },
+      {
+        "path": "tools/mouse664-windows-notebook-evidence.py",
+        "sha": "02e1c0a6cd6feb77a4af2cce67255860b3bcd3b5",
+        "size": 61035,
+        "sha256": "3e6bdc018bdf3f445badd91f44c0e88e58cde5533981094e30e2994c794ae322"
+      },
+      {
+        "path": "tools/test_mouse664_windows_native_contracts.py",
+        "sha": "4f60a0d1ff8625e7a10686376a2f12d6571b1026",
+        "size": 36248,
+        "sha256": "eff92475bd4686533f1fabdaae5be15f0811d8e89171da017dc52be942b95293"
+      },
+      {
+        "path": "desktop/mouse/notebook.js",
+        "sha": "10eed99cc50c32edb765776242dcf9d8610a31b2",
+        "size": 20868,
+        "sha256": "0f961cadfeb60f991c6fcdfd7932fb26bc713a1e4b711c0d40aede4839a764c0"
+      }
+    ],
+    "nativeCommandIdentity": "Accept actual KeyA OR logical a/A, matching existing product handler; Control-only, native source/posted/PID/focus/full-selection gates remain intact.",
+    "failureDiagnostics": "Passive and bounded; original error rethrown; no additional input, renderer read, focus, deadline or retry.",
+    "copy": "Only three Windows-specific Notebook local/saved labels; original Mac/default expressions retained."
+  },
+  "workflow": {
+    "path": ".github/workflows/mouse-windows-ui64.yml",
+    "unchanged": true,
+    "size": 15376,
+    "sha256": "2591265e0028a32c9d0d1f6a72071b3e27df2433ce180d1777328527da73fa74",
+    "mandatoryNode": "working-directory desktop; mouse-664-windows-input.test.cjs in Node UI suite",
+    "mandatoryPython": "python -B -m unittest discover -s ../tools -p 'test_mouse664_windows*.py' -v includes test_mouse664_windows_native_contracts.py"
+  },
+  "validation": {
+    "node": {
+      "passed": 6,
+      "total": 6,
+      "runtime": "v24.22.3",
+      "durationMs": 226.558867,
+      "native": false
+    },
+    "python": {
+      "passed": 3,
+      "total": 3,
+      "runtime": "3.12.16",
+      "durationSeconds": 0.062,
+      "native": false
+    },
+    "bothCriticalPairsAndCopyIndependentPeerPass": true
+  },
+  "limits": {
+    "hostedPinnedNode22FullRunPending": true,
+    "nativeSourceAcceptance": false,
+    "sealedCandidate": false,
+    "modernWindows": false,
+    "freshPublisher": false,
+    "publicationAllowed": false,
+    "pin": "NOT_READY",
+    "source31RemainsWholeFailure": true,
+    "latestOtherTaskMac65FirstPriorityPendingUserConfirmation": true
+  },
+  "files": [
+    {
+      "path": "docs/desktop/evidence/source32-review/source-commit.json",
+      "size": 1576,
+      "sha256": "6a32824aa62f3c93f0439d3205ba6abaec51e6a92aaf903764e8296ec2c62e00"
+    },
+    {
+      "path": "docs/desktop/evidence/source32-review/source-compare.json",
+      "size": 49276,
+      "sha256": "376878fc995990a5f25ee646bc9fc8cce45cb47a8d02b7bdc20e30acc2570c8a"
+    },
+    {
+      "path": "docs/desktop/evidence/source32-review/source-workflow.yml",
+      "size": 15376,
+      "sha256": "2591265e0028a32c9d0d1f6a72071b3e27df2433ce180d1777328527da73fa74"
+    },
+    {
+      "path": "docs/desktop/evidence/source32-review/source-change.diff",
+      "size": 35743,
+      "sha256": "ee6431d043a05aeab7e8df08bda0584bdd2d17a49454ca102f1dac0ce75136c0"
+    },
+    {
+      "path": "docs/desktop/evidence/source32-review/node-validation.json",
+      "size": 2797,
+      "sha256": "bfbb2416fa1f0289177a5f1b595fef7ea048aded302ff6d11cfc79a81eb60796"
+    },
+    {
+      "path": "docs/desktop/evidence/source32-review/python-validation.json",
+      "size": 2870,
+      "sha256": "be08775758be23e6c97e442c78708c6b3222258e73ff589d2a6504bc3288f8f6"
+    },
+    {
+      "path": "docs/desktop/evidence/source32-review/peer-review.json",
+      "size": 1231,
+      "sha256": "991b7d1892674d9c9da4a54888371b66899716fcee6dde82b54bfe3a5e5c936f"
+    },
+    {
+      "path": "docs/desktop/evidence/source32-review/run-initial.json",
+      "size": 12260,
+      "sha256": "423fee97b10f65dba7adfce9de9ab9a0393f963c5cdfb1152673aea41be95552"
+    },
+    {
+      "path": "docs/desktop/evidence/source32-review/jobs-initial.json",
+      "size": 5106,
+      "sha256": "72be385434555bb9d905760385441469518e75354147a58b4481ed9ba503b792"
+    }
+  ]
+}

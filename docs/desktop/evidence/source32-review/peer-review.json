@@ -1,0 +1,26 @@
+{
+  "schema": 1,
+  "kind": "root-recorded-peer-review",
+  "reviews": {
+    "producer": {
+      "reviewer": "release_audit",
+      "result": "PASS",
+      "proposal": "6dbef432a0cc5e35768f11d49e72eb6904ca1b35",
+      "scope": "Full remote bytes, exact old body and old test prefix, all bytes outside key unchanged; predicate matches reader; passive diagnostic bounds and same original error preserved; no extra input/focus/read/retry."
+    },
+    "reader": {
+      "reviewer": "macos_audit",
+      "result": "PASS",
+      "proposal": "022d5a9a4daf6dff61073d8dddcc9a99327d5cb6",
+      "scope": "Full remote bytes, exact two files; one expression reversal recovers complete old reader; actual whole validate_inputs exercised, exact old counterexample and 31 negatives; no gate removal."
+    },
+    "copy": {
+      "reviewer": "release_audit",
+      "result": "PASS",
+      "proposal": "f8e43828a044924e6dc02aa24a0c5176ba7a64b8",
+      "scope": "Three visible label expressions only; reversing them recovers complete parent. N.platform bound to process.platform via frozen MouseNative. Mac/default and all service/state/error/saving paths preserved."
+    }
+  },
+  "remoteFullReadbacksVerified": true,
+  "fullSourceAcceptance": false
+}

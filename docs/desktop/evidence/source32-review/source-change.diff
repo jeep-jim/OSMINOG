@@ -1,0 +1,390 @@
+diff --git a/desktop/mouse-664-windows-input.test.cjs b/desktop/mouse-664-windows-input.test.cjs
+--- a/desktop/mouse-664-windows-input.test.cjs
++++ b/desktop/mouse-664-windows-input.test.cjs
+@@ -6,3 +6,130 @@ function fixture(){const calls=[],runtime={platform:'win32',pid:77,argv:['Mouse
+ test('Windows64 field edit aliases use actual Control chords and one DIP conversion',()=>{const f=fixture(),input=createWindowsInput64(f.options);for(const key of ['SELECT_ALL','PASTE','COPY','SAVE','FIND'])assert.equal(input.testKey(key),true);input.testClick(12,15);assert.deepEqual(f.calls.map(row=>row.args.slice(1)),[['--input','key','CTRL+A'],['--input','key','CTRL+V'],['--input','key','CTRL+C'],['--input','key','CTRL+S'],['--input','key','CTRL+F'],['--input','click','24','30']]);});
+ test('one-character fixture refuses scope expansion and incomplete driver delivery',()=>{const f=fixture(),input=createWindowsInput64(f.options);assert.equal(input.testCharacter('g'),true);assert.equal(input.testCharacter(' '),true);for(const value of ['','abc','Г','\n'])assert.throws(()=>input.testCharacter(value));f.runtime.argv=[];assert.throws(()=>input.testCharacter('g'));f.runtime.argv=['--mouse-662-notebook-smoke'];f.runtime.env.MOUSE_664_NATIVE_TYPING='0';assert.throws(()=>input.testCharacter('g'));f.runtime.env.MOUSE_664_NATIVE_TYPING='1';assert.throws(()=>createWindowsInput64({...f.options,spawnSync:()=>({status:1,stdout:'MOUSE_WINDOWS_INPUT_OK'})}).testCharacter('g'));});
+ test('ordinary runtime and unowned paths cannot invoke Windows64 fixture input',()=>{for(const change of [r=>r.platform='darwin',r=>r.env.CI='false',r=>r.env.MOUSE_TEST_PROFILE='relative',r=>r.env.MOUSE_WINDOWS_TEST_DRIVER='relative']){const f=fixture();change(f.runtime);assert.throws(()=>createWindowsInput64(f.options));}});
++
++// The native key below is copied from Source31 a99d59858094bed392537ff090c7672cde224f90,
++// mouse64-native/retained/mouse-windows-smoke-write.json (40,036 bytes,
++// SHA256 bc708ce45f6cd311ce8d828d698cfb8835331c2eb354c4f8348adab3a1ee14e1).
++// It is an actual address-input receipt, not missing Notebook failure evidence.
++const SOURCE31_ADDRESS_CTRL_A={webContentsId:2,currentShell:true,type:'keyDown',key:'a',code:'',control:true,alt:false,meta:false,shift:false,isAutoRepeat:false,at:1796693983364};
++const SOURCE31_NOTEBOOK_KEY="  const key=async(name,selector)=>{\n   assert.equal(win.isFocused(),true);assert.equal(win.webContents.isFocused(),true);await js('__mouse633Input.begin('+JSON.stringify(selector)+')');\n   // The shell deliberately consumes Ctrl+A in before-input-event. Windows can\n   // likewise deliver Paste through its menu role without a DOM keydown.\n   // Observe their real effect and native receipt instead of demanding an\n   // event the product intentionally prevents from reaching the document.\n   const nativeEvents=[],observe=(_event,input)=>{if(nativeEvents.length<12)nativeEvents.push({type:input.type,key:input.key,code:input.code,meta:input.meta===true,control:input.control===true,alt:input.alt===true,shift:input.shift===true});};\n   win.webContents.on('before-input-event',observe);\n   try{\n    const posted=native.testKey(name);assert.equal(posted,true);\n    const observed=await until(async()=>{\n     const events=await js('__mouse633Input.read()');\n     if(name==='SELECT_ALL'){\n      const selection=await js(`(()=>{const input=document.querySelector(${JSON.stringify(selector)});return{focused:document.activeElement===input,start:input.selectionStart,end:input.selectionEnd,length:input.value.length}})()`);\n      return nativeEvents.some(event=>event.type==='keyDown'&&event.code==='KeyA'&&event.control&&!event.meta&&!event.alt&&!event.shift)&&selection.focused&&selection.start===0&&selection.end===selection.length?{events,selection}:null;\n     }\n     return events.some(event=>event.type===(name==='PASTE'?'input':'keydown')&&event.trusted&&event.matches)?{events}:null;\n    },'native key '+name+' reaches '+selector);\n    const value={name,selector,source:'User32',posted,pid:process.pid,nativeEvents,...observed};report.keys.push(value);return value;\n   }finally{win.webContents.removeListener('before-input-event',observe);}\n  };\n";
++
++const fs=require('node:fs'),path=require('node:path'),vm=require('node:vm'),{EventEmitter}=require('node:events');
++function installedNotebookKeySource(){
++ const source=fs.readFileSync(path.join(__dirname,'mouse-664-windows-notebook-smoke.cjs'),'utf8'),start=source.indexOf('  const key=async(name,selector)=>{'),end=source.indexOf('  const paste=',start);
++ assert.ok(start>=0&&end>start,'installed key-function boundaries remain explicit');return source.slice(start,end);
++}
++function notebookKeyFixture(options={}){
++ // Actual shell and installed observer bodies run here. The Electron event
++ // transport and DOM selection acknowledgment are modeled, not native evidence.
++ const selector='#mouse-notebook .notebook-title',value=options.value??'http://localhost:56630/second';
++ const target={id:'',tagName:'INPUT',value,selectionStart:value.length,selectionEnd:value.length,contains(node){return node===this;}};
++ const listeners=new Map(),document={activeElement:target,querySelector:s=>s===selector?target:null,
++  addEventListener(type,fn){const set=listeners.get(type)||new Set();set.add(fn);listeners.set(type,set);},
++  removeEventListener(type,fn){listeners.get(type)?.delete(fn);}};
++ const realm=vm.createContext({document,Date}),inputProbe=require('./mouse-633-smoke-helpers.cjs').installInputProbe;
++ vm.runInContext('('+inputProbe.toString()+')()',realm);
++ const report={keys:[]},state={posts:0,polls:0,selectionCommands:0,pending:false,jsCalls:[],untilCalls:[],prevented:[]};
++ const wc=new EventEmitter();wc.isFocused=()=>options.shellFocused!==false;
++ wc.selectAll=()=>{state.selectionCommands++;state.pending=true;};
++ const win={webContents:wc,isFocused:()=>options.windowFocused!==false};
++ const shell=fs.readFileSync(path.join(__dirname,'mouse-shell.cjs'),'utf8').split('\n'),isA=shell.filter(line=>line.includes('const isA=input=>')),handler=shell.filter(line=>line.includes("win.webContents.on('before-input-event'")&&line.includes('win.webContents.selectAll()'));
++ assert.equal(isA.length,1);assert.equal(handler.length,1);
++ new Function('win','reuseChrome','process',isA[0]+'\n'+handler[0])(win,false,{platform:'win32'});
++ const dispatchDOM=event=>{for(const fn of listeners.get(event.type)||[])fn(event);};
++ const deliver=event=>{
++  const before={defaultPrevented:false,preventDefault(){this.defaultPrevented=true;}};
++  wc.emit('before-input-event',before,event);state.prevented.push({key:event.key,prevented:before.defaultPrevented});
++  if(!before.defaultPrevented&&event.type==='keyDown')dispatchDOM({type:'keydown',isTrusted:true,target,key:event.key});
++ };
++ const f=fixture(),native=createWindowsInput64({...f.options,spawnSync:(file,args,opts)=>{
++  f.calls.push({file,args,opts});state.posts++;assert.equal(file,f.runtime.env.MOUSE_WINDOWS_TEST_PYTHON);
++  assert.deepEqual(args.slice(1),['--input','key','CTRL+A']);
++  if(options.nativeError)throw options.nativeError;
++  for(let i=0;i<(options.extraNative||0);i++)deliver({type:'keyDown',key:options.padding||'Noise',code:options.padding||'',control:false,meta:false,alt:false,shift:false});
++  deliver({type:'keyDown',key:'Control',code:'',control:true,meta:false,alt:false,shift:false});
++  if(!options.omitCommand)deliver({...SOURCE31_ADDRESS_CTRL_A,...options.event});
++  for(let i=0;i<(options.extraDOM||0);i++)dispatchDOM({type:'keydown',isTrusted:false,target,key:options.padding||'noise'});
++  return{status:0,stdout:'MOUSE_WINDOWS_INPUT_OK\r\n'};
++ }});
++ const originalTimeout=options.timeout||Error('owned original key deadline');
++ const js=async source=>{
++  state.jsCalls.push(source);if(options.readError&&source==='__mouse633Input.read()')throw options.readError;
++  const result=vm.runInContext(source,realm);return result===undefined?undefined:JSON.parse(JSON.stringify(result));
++ };
++ const until=async(check,label,limit)=>{
++  state.untilCalls.push({label,limit});
++  for(let i=0;i<4;i++){state.polls++;
++   if(state.pending&&state.polls>(options.selectionDelay||0)){
++    state.pending=false;if(options.selectionEffect)options.selectionEffect({target,document});else{target.selectionStart=0;target.selectionEnd=target.value.length;}
++   }
++   const result=await check();if(result)return result;
++  }
++  throw originalTimeout;
++ };
++ const key=new Function('assert','win','js','native','until','report','process',(options.keySource||installedNotebookKeySource())+'\nreturn key;')(assert,win,js,native,until,report,{pid:f.runtime.pid});
++ return{key,selector,report,state,target,document,wc,native,originalTimeout,calls:f.calls};
++}
++test('installed Notebook accepts the actual Source31 Control+A representation and awaits actual selection',async()=>{
++ for(const [event,value]of [[SOURCE31_ADDRESS_CTRL_A,'http://localhost:56630/second'],[{...SOURCE31_ADDRESS_CTRL_A,at:1796693984219},'http://127.0.0.1:56630/first']]){
++  const f=notebookKeyFixture({event,value,selectionDelay:2}),row=await f.key('SELECT_ALL',f.selector);
++  assert.deepEqual(row.selection,{focused:true,start:0,end:value.length,length:value.length});
++  assert.equal(row.source,'User32');assert.equal(row.pid,77);assert.equal(row.posted,true);
++  assert.equal(row.nativeEvents.find(event=>event.key==='a').code,'');
++  assert.equal(f.state.selectionCommands,1);assert.equal(f.state.posts,1);assert.equal(f.state.polls,3);
++  assert.deepEqual(f.state.untilCalls,[{label:'native key SELECT_ALL reaches '+f.selector,limit:undefined}]);
++  assert.equal(f.state.prevented.find(event=>event.key==='a').prevented,true);
++  assert.equal(row.events.some(event=>event.key==='a'),false,'actual shell prevents the A DOM event');
++  assert.equal(f.report.keys.length,1);assert.equal(f.report.failedKey,undefined);
++  assert.equal(f.wc.listenerCount('before-input-event'),1,'only the actual shell listener remains');
++ }
++ const old=notebookKeyFixture({keySource:SOURCE31_NOTEBOOK_KEY});
++ let failure;try{await old.key('SELECT_ALL',old.selector);}catch(error){failure=error;}
++ assert.equal(failure,old.originalTimeout,'exact Source31 key body rejects this real successful command representation');
++ assert.equal(old.target.selectionStart,0);assert.equal(old.target.selectionEnd,29);assert.equal(old.state.selectionCommands,1);
++ assert.equal(old.report.keys.length,0);assert.equal(old.state.posts,1);
++});
++test('Notebook Select All still requires the exact native chord and focused complete selection',async()=>{
++ for(const event of [{code:'KeyA',key:'ф'},{code:'',key:'A'}]){
++  const f=notebookKeyFixture({event});await f.key('SELECT_ALL',f.selector);assert.equal(f.report.keys.length,1);
++ }
++ for(const change of [
++  {event:{type:'keyUp'}},{event:{key:'x',code:''}},{event:{key:'x',code:'KeyX'}},
++  {event:{control:false}},{event:{meta:true}},{event:{alt:true}},{event:{shift:true}},
++  {event:{control:'true'}},{omitCommand:true,value:''},
++  {selectionEffect:({target})=>{target.selectionStart=1;target.selectionEnd=target.value.length;}},
++  {selectionEffect:({target})=>{target.selectionStart=0;target.selectionEnd=target.value.length-1;}},
++  {selectionEffect:({target,document})=>{target.selectionStart=0;target.selectionEnd=target.value.length;document.activeElement={};}}
++ ]){
++  const f=notebookKeyFixture(change);let failure;try{await f.key('SELECT_ALL',f.selector);}catch(error){failure=error;}
++  assert.equal(failure,f.originalTimeout,JSON.stringify(change));assert.equal(f.report.keys.length,0);assert.equal(f.state.posts,1);
++  assert.equal(f.report.failedKey.diagnosticOnly,true);assert.equal(f.report.failedKey.name,'SELECT_ALL');assert.equal(f.report.failedKey.selector,f.selector);
++  assert.equal(f.wc.listenerCount('before-input-event'),1);
++ }
++ for(const option of [{windowFocused:false},{shellFocused:false}]){
++  const f=notebookKeyFixture(option);await assert.rejects(f.key('SELECT_ALL',f.selector),{code:'ERR_ASSERTION'});
++  assert.equal(f.state.posts,0);assert.equal(f.report.keys.length,0);
++ }
++});
++test('failed Notebook keys retain bounded passive diagnostics and rethrow the original failure',async()=>{
++ const padding='\0'.repeat(2000),f=notebookKeyFixture({event:{key:'x'},extraNative:30,extraDOM:350,padding});
++ let error;try{await f.key('SELECT_ALL',f.selector);}catch(value){error=value;}
++ assert.equal(error,f.originalTimeout);assert.equal(f.state.posts,1);assert.equal(f.state.polls,4);
++ assert.equal(f.state.jsCalls.length,9,'failure snapshot performs no new renderer reads');
++ const row=f.report.failedKey;
++ assert.equal(row.diagnosticOnly,true);assert.equal(row.source,'User32');assert.equal(row.pid,77);assert.equal(row.posted,true);
++ assert.equal(row.nativeEventCount,32);assert.equal(row.nativeEvents.length,12);assert.equal(row.nativeTruncated,true);
++ assert.equal(row.eventCount,300);assert.equal(row.events.length,32);assert.equal(row.eventsTruncated,true);
++ assert.ok(row.nativeEvents.every(event=>event.key.length<=128&&event.code.length<=64));
++ assert.ok(row.events.every(event=>event.key.length<=128));
++ assert.ok(JSON.stringify(row).length<65536,'worst escaped captured strings remain bounded');
++ assert.deepEqual(row.selection,{focused:true,start:29,end:29,length:29});assert.equal(f.report.keys.length,0);
++ assert.equal('passed' in row,false);assert.equal(f.wc.listenerCount('before-input-event'),1);
++ for(const name of ['nativeError','readError']){
++  const original=Error('owned '+name),item=notebookKeyFixture({[name]:original});let observed;
++  try{await item.key('SELECT_ALL',item.selector);}catch(value){observed=value;}
++  assert.equal(observed,original);assert.equal(item.state.posts,1);assert.equal(item.report.keys.length,0);
++  assert.equal(item.report.failedKey.diagnosticOnly,true);assert.equal(item.report.failedKey.selection,null);
++  assert.equal(item.wc.listenerCount('before-input-event'),1);
++ }
++});
+
+diff --git a/desktop/mouse-664-windows-notebook-smoke.cjs b/desktop/mouse-664-windows-notebook-smoke.cjs
+--- a/desktop/mouse-664-windows-notebook-smoke.cjs
++++ b/desktop/mouse-664-windows-notebook-smoke.cjs
+@@ -73,19 +73,29 @@ module.exports=async function notebookSmoke({app,win,browser,store,desktopServic
+    // likewise deliver Paste through its menu role without a DOM keydown.
+    // Observe their real effect and native receipt instead of demanding an
+    // event the product intentionally prevents from reaching the document.
+-   const nativeEvents=[],observe=(_event,input)=>{if(nativeEvents.length<12)nativeEvents.push({type:input.type,key:input.key,code:input.code,meta:input.meta===true,control:input.control===true,alt:input.alt===true,shift:input.shift===true});};
++   let posted=false,nativeEventCount=0,lastEvents=[],selection=null;
++   const nativeEvents=[],observe=(_event,input)=>{nativeEventCount++;if(nativeEvents.length<12)nativeEvents.push({type:input.type,key:input.key,code:input.code,meta:input.meta===true,control:input.control===true,alt:input.alt===true,shift:input.shift===true});};
+    win.webContents.on('before-input-event',observe);
+    try{
+-    const posted=native.testKey(name);assert.equal(posted,true);
++    posted=native.testKey(name);assert.equal(posted,true);
+     const observed=await until(async()=>{
+-     const events=await js('__mouse633Input.read()');
++     const events=await js('__mouse633Input.read()');lastEvents=events;
+      if(name==='SELECT_ALL'){
+-      const selection=await js(`(()=>{const input=document.querySelector(${JSON.stringify(selector)});return{focused:document.activeElement===input,start:input.selectionStart,end:input.selectionEnd,length:input.value.length}})()`);
+-      return nativeEvents.some(event=>event.type==='keyDown'&&event.code==='KeyA'&&event.control&&!event.meta&&!event.alt&&!event.shift)&&selection.focused&&selection.start===0&&selection.end===selection.length?{events,selection}:null;
++      selection=await js(`(()=>{const input=document.querySelector(${JSON.stringify(selector)});return{focused:document.activeElement===input,start:input.selectionStart,end:input.selectionEnd,length:input.value.length}})()`);
++      return nativeEvents.some(event=>event.type==='keyDown'&&(event.code==='KeyA'||event.key==='a'||event.key==='A')&&event.control&&!event.meta&&!event.alt&&!event.shift)&&selection.focused&&selection.start===0&&selection.end===selection.length?{events,selection}:null;
+      }
+      return events.some(event=>event.type===(name==='PASTE'?'input':'keydown')&&event.trusted&&event.matches)?{events}:null;
+     },'native key '+name+' reaches '+selector);
+     const value={name,selector,source:'User32',posted,pid:process.pid,nativeEvents,...observed};report.keys.push(value);return value;
++   }catch(error){
++    // Preserve the failed attempt before outer cleanup. These bounded observations
++    // never satisfy a key gate and do not issue another input or renderer read.
++    try{const clip=(value,limit)=>typeof value==='string'?value.slice(0,limit):null,finite=value=>Number.isFinite(value)?value:null;
++     report.failedKey={diagnosticOnly:true,name:clip(name,32),selector:clip(selector,256),source:'User32',posted:posted===true,pid:process.pid,nativeEventCount,nativeTruncated:nativeEventCount>nativeEvents.length,
++      nativeEvents:nativeEvents.map(event=>({...event,type:clip(event.type,32),key:clip(event.key,128),code:clip(event.code,64)})),eventCount:lastEvents.length,eventsTruncated:lastEvents.length>32,
++      events:lastEvents.slice(0,32).map(event=>({type:clip(event.type,32),key:clip(event.key,128),trusted:event.trusted===true,matches:event.matches===true})),
++      selection:selection?{focused:selection.focused===true,start:finite(selection.start),end:finite(selection.end),length:finite(selection.length)}:null};
++    }catch{}throw error;
+    }finally{win.webContents.removeListener('before-input-event',observe);}
+   };
+   const paste=async(selector,text)=>{
+
+diff --git a/desktop/mouse/notebook.js b/desktop/mouse/notebook.js
+--- a/desktop/mouse/notebook.js
++++ b/desktop/mouse/notebook.js
+@@ -11,7 +11,7 @@ globalThis.createMouseNotebook=({N,locale=()=> 'ru',layout=()=>{},status=()=>{},
+  function saveStatus(text,error=false){$('.notebook-save-state').textContent=text;$('.notebook-save-state').dataset.error=String(error);$('[data-note-command=retry]').hidden=!error;}
+  function sync(){
+   button.hidden=document.documentElement.dataset.private==='true';button.title=tr('Блокнот','Notebook')+(notes.length?' · '+notes.length:'');button.setAttribute('aria-label',button.title);button.setAttribute('aria-expanded',String(!panel.hidden));button.dataset.count=notes.length?String(Math.min(notes.length,99))+(notes.length>99?'+':''):'';
+-  $('.notebook-heading').textContent=tr('Блокнот','Notebook');$('.notebook-local').textContent=tr('На этом Mac','On this Mac');panel.setAttribute('aria-label',tr('Блокнот','Notebook'));
++  $('.notebook-heading').textContent=tr('Блокнот','Notebook');$('.notebook-local').textContent=N.platform==='win32'?tr('На этом компьютере','On this computer'):tr('На этом Mac','On this Mac');panel.setAttribute('aria-label',tr('Блокнот','Notebook'));
+   const labels={minimize:tr('Свернуть в блокнот','Minimize to notebook'),maximize:tr('Развернуть окно','Expand window'),close:tr('Закрыть окно, сохранив заметку','Close window and keep note'),list:tr('Список заметок','Note list'),new:tr('+ Новая заметка','+ New note'),copy:tr('Скопировать','Copy'), 'export-md':tr('Сохранить Markdown…','Save Markdown…'),'export-txt':tr('Сохранить текст…','Save text…'),'archive-delete':tr('Удалить исходную копию из архива','Delete original archive copy'),delete:tr('Удалить заметку','Delete note'),retry:tr('Повторить сохранение','Retry save'),'find-next':tr('Следующее совпадение','Next match'),'find-close':tr('Закрыть поиск','Close search')};
+   for(const element of panel.querySelectorAll('[data-note-command]')){const label=labels[element.dataset.noteCommand];if(!label)continue;element.title=label;element.setAttribute('aria-label',label);if(['new','copy','export-md','export-txt','archive-delete','delete','retry'].includes(element.dataset.noteCommand))element.textContent=label;}
+   for(const view of ['edit','preview']){const element=$('[data-note-view='+view+']');element.textContent=view==='edit'?tr('Редактировать','Edit'):tr('Просмотр','Preview');element.setAttribute('aria-pressed',String(ui.view===view));}
+@@ -36,7 +36,7 @@ globalThis.createMouseNotebook=({N,locale=()=> 'ru',layout=()=>{},status=()=>{},
+  async function saveUI(){clearTimeout(uiTimer);uiTimer=0;if(blocked)return;const value={...ui,active};const previous=uiPending;const work=(async()=>{await previous?.catch(()=>{});return N.notebook('ui',value);})();uiPending=work;try{await work;}finally{if(uiPending===work)uiPending=null;}}
+  async function save(rec=record()){
+   if(!rec||rec.saved===rec.version)return;if(rec.pending)return rec.pending;
+-  const work=(async()=>{while(rec.saved!==rec.version){const version=rec.version,payload={id:rec.note.id,revision:rec.note.revision,title:rec.note.title,text:rec.note.text};rec.attempt=payload;try{const result=await N.notebook('save',payload);rec.note.revision=result.revision;rec.note.updatedAt=result.updatedAt;rec.saved=version;rec.error='';updateMeta(rec.note);if(active===rec.note.id)saveStatus(tr('Сохранено на этом Mac','Saved on this Mac'));}catch(error){rec.error=error.message;if(active===rec.note.id&&!blocked)saveStatus(error.message,true);throw error;}}})();rec.pending=work;
++  const work=(async()=>{while(rec.saved!==rec.version){const version=rec.version,payload={id:rec.note.id,revision:rec.note.revision,title:rec.note.title,text:rec.note.text};rec.attempt=payload;try{const result=await N.notebook('save',payload);rec.note.revision=result.revision;rec.note.updatedAt=result.updatedAt;rec.saved=version;rec.error='';updateMeta(rec.note);if(active===rec.note.id)saveStatus(N.platform==='win32'?tr('Сохранено на этом компьютере','Saved on this computer'):tr('Сохранено на этом Mac','Saved on this Mac'));}catch(error){rec.error=error.message;if(active===rec.note.id&&!blocked)saveStatus(error.message,true);throw error;}}})();rec.pending=work;
+   try{await work;}finally{if(rec.pending===work)rec.pending=null;}
+  }
+  function changed(){const rec=record();if(!rec||blocked)return;rec.note.text=editor.value;rec.note.title=title.value;rec.version++;rec.error='';saveStatus(tr('Сохраняем…','Saving…'));clearTimeout(rec.timer);rec.timer=setTimeout(()=>void save(rec).catch(()=>{}),300);updateCount();}
+@@ -45,7 +45,7 @@ globalThis.createMouseNotebook=({N,locale=()=> 'ru',layout=()=>{},status=()=>{},
+   const rec=record();if(!rec)return;title.value=rec.note.title;editor.value=rec.note.text;panel.dataset.noteId=active;panel.dataset.view=ui.view;panel.dataset.list=String(ui.listOpen);$('.notebook-list').hidden=!ui.listOpen;$('[data-note-command=list]').setAttribute('aria-expanded',String(ui.listOpen));
+   editor.hidden=ui.view!=='edit';preview.hidden=ui.view!=='preview';$('.notebook-tools').hidden=ui.view!=='edit';$('[data-note-command=archive-delete]').hidden=!rec.note.sourceId;
+   if(ui.view==='preview'){const result=core.markdown(rec.note.text);preview.innerHTML=result.html;if(result.truncated)preview.prepend(make('p','notebook-preview-limit',tr('Предпросмотр первых 200 000 символов. Полный текст доступен в редакторе.','Preview of the first 200,000 characters. The editor contains the complete text.')));}
+-  saveStatus(rec.error||tr(rec.saved===rec.version?'Сохранено на этом Mac':'Сохраняем…',rec.saved===rec.version?'Saved on this Mac':'Saving…'),!!rec.error);updateCount();renderList();sync();
++  saveStatus(rec.error||(N.platform==='win32'?tr(rec.saved===rec.version?'Сохранено на этом компьютере':'Сохраняем…',rec.saved===rec.version?'Saved on this computer':'Saving…'):tr(rec.saved===rec.version?'Сохранено на этом Mac':'Сохраняем…',rec.saved===rec.version?'Saved on this Mac':'Saving…')),!!rec.error);updateCount();renderList();sync();
+  }
+  async function select(id){
+   const serial=++ticket;await save();if(serial!==ticket||blocked)return;let rec=records.get(id);if(!rec){const note=await N.notebook('get',{id});if(serial!==ticket||blocked)return;rec={note,version:0,saved:0,pending:null,timer:0,error:''};records.set(id,rec);}active=id;renderContent();uiChanged();
+
+diff --git a/tools/mouse664-windows-notebook-evidence.py b/tools/mouse664-windows-notebook-evidence.py
+--- a/tools/mouse664-windows-notebook-evidence.py
++++ b/tools/mouse664-windows-notebook-evidence.py
+@@ -162,7 +162,7 @@ def validate_inputs(value, mode):
+     for row in keys:
+         if row['name'] == 'SELECT_ALL':
+             selection = row.get('selection', {})
+-            need(any(event.get('type') == 'keyDown' and event.get('code') == 'KeyA' and event.get('control') is True
++            need(any(event.get('type') == 'keyDown' and (event.get('code') == 'KeyA' or event.get('key') in ('a', 'A')) and event.get('control') is True
+                      and all(event.get(modifier) is False for modifier in ('meta', 'alt', 'shift')) for event in row.get('nativeEvents', []))
+                  and selection.get('focused') is True and selection.get('start') == 0
+                  and type(selection.get('length')) is int and selection['length'] >= 0 and selection.get('end') == selection['length'],
+
+diff --git a/tools/test_mouse664_windows_native_contracts.py b/tools/test_mouse664_windows_native_contracts.py
+--- a/tools/test_mouse664_windows_native_contracts.py
++++ b/tools/test_mouse664_windows_native_contracts.py
+@@ -1,5 +1,6 @@
+ import copy
+ import importlib.util
++import inspect
+ import json
+ from pathlib import Path
+ import tempfile
+@@ -47,6 +48,66 @@ def polish_state(theme='light', mode='rounded'):
+     return state
+ 
+ 
++
++# Exact native event rows from Source31's original successful retained address
++# input receipts, mouse64-native/retained/mouse-windows-smoke-write.json:
++# 40,036 bytes; SHA256 bc708ce45f6cd311ce8d828d698cfb8835331c2eb354c4f8348adab3a1ee14e1.
++# These are not the missing failed Notebook key events. The surrounding Notebook
++# ledger below is explicit unit data; selection fields are projected from those
++# two original address selections (0..29 and 0..28), never backfilled evidence.
++SOURCE31_SELECT_ALL_EVENTS = [
++    {'webContentsId': 2, 'currentShell': True, 'type': 'keyDown', 'key': 'a', 'code': '',
++     'control': True, 'alt': False, 'meta': False, 'shift': False, 'isAutoRepeat': False, 'at': 1796693983364},
++    {'webContentsId': 2, 'currentShell': True, 'type': 'keyDown', 'key': 'a', 'code': '',
++     'control': True, 'alt': False, 'meta': False, 'shift': False, 'isAutoRepeat': False, 'at': 1796693984219},
++]
++
++
++def notebook_input_ledger(reader):
++    pid = 5336
++    clicks = {
++        '#notebook-button': 4, '#mouse-notebook [data-note-command="minimize"]': 5,
++        '#mouse-notebook [data-note-view="preview"]': 2, '#mouse-notebook [data-note-view="edit"]': 1,
++        '#mouse-notebook [data-note-command="copy"]': 1, '#mouse-notebook [data-note-command="find-next"]': 2,
++        '#local-preview-dialog [data-preview-action="copy"]': 1,
++        '#local-preview-dialog [data-preview-action="edit"]': 1,
++        '#local-preview-dialog [data-preview-action="remove"]': 1,
++        '#capture-dialog [data-tool="rect"]': 1, '#capture-save-copy': 1, '#capture-close': 1,
++        '#history-button': 1, '[data-library="captures"]': 1, '#library-close': 1,
++    }
++    owner = {'source': 'User32', 'pid': pid, 'posted': True}
++    value = {'pid': pid, 'nativeInputs': [
++        {**owner, 'selector': selector, 'events': [{'type': 'click', 'trusted': True, 'matches': True}]}
++        for selector, count in clicks.items() for _ in range(count)], 'keys': [], 'gestures': []}
++    pastes = [
++        ('#mouse-notebook .notebook-title', reader.TITLE),
++        ('#mouse-notebook .notebook-editor', reader.MARKDOWN),
++        ('#mouse-notebook .notebook-find input', 'needle'),
++        ('#mouse-notebook .notebook-editor', reader.EDITED_ARCHIVE_TEXT),
++    ]
++    for index, (selector, text) in enumerate(pastes):
++        event = copy.deepcopy(SOURCE31_SELECT_ALL_EVENTS[index % 2])
++        length = (29, 28)[index % 2]
++        value['keys'].append({**owner, 'name': 'SELECT_ALL', 'selector': selector, 'events': [],
++                              'nativeEvents': [event],
++                              'selection': {'focused': True, 'start': 0, 'end': length, 'length': length}})
++        value['keys'].append({**owner, 'name': 'PASTE', 'selector': selector,
++                              'events': [{'type': 'input', 'trusted': True, 'matches': True}],
++                              'textSha256': reader.hashlib.sha256(text.encode()).hexdigest(), 'bytes': len(text.encode())})
++    for name in ('SAVE', 'SAVE', 'FIND'):
++        value['keys'].append({**owner, 'name': name, 'selector': '#mouse-notebook .notebook-editor',
++                              'events': [{'type': 'keydown', 'trusted': True, 'matches': True}]})
++    for selector in ('#mouse-notebook .notebook-resize', '#mouse-notebook .notebook-header', '#capture-canvas'):
++        value['gestures'].append({**owner, 'selector': selector,
++                                  'posts': [{'x': 40 + index, 'y': 80 + index, 'phase': phase, 'posted': True}
++                                            for index, phase in enumerate([0] + [1] * 8 + [2])],
++                                  'events': [{'type': kind, 'trusted': True, 'matches': True}
++                                             for kind in ('pointerdown', 'pointermove', 'pointerup')]})
++    chosen = {'source': 'User32', 'pid': pid, 'enabled': True, 'title': 'Удалить локальные копии'}
++    value['dialogs'] = [{**owner, 'buttons': [chosen], 'chosen': chosen}]
++    return value
++
++
+ class Windows64NativeContracts(unittest.TestCase):
+     def test_source_and_publisher_execution_cannot_be_inferred_from_report(self):
+         common = load('mouse664-windows-common.py')
+@@ -139,6 +200,94 @@ def test_windows_notebook_rejects_legacy_mac_input(self):
+         with self.assertRaises(ValueError):
+             reader.validate_inputs(value, 'read')
+ 
++
++    def test_windows_notebook_select_all_matches_actual_source31_native_receipts(self):
++        reader = load('mouse664-windows-notebook-evidence.py')
++        value = notebook_input_ledger(reader)
++        reader.validate_inputs(value, 'write')
++        # Execute the exact old reader function after reversing its sole
++        # command-identity change; no native event or selection is synthesized
++        # by the reader. The old predicate rejects these two real event shapes.
++        source = inspect.getsource(reader.validate_inputs)
++        current = "(event.get('code') == 'KeyA' or event.get('key') in ('a', 'A'))"
++        self.assertEqual(source.count(current), 1)
++        old_source = source.replace(current, "event.get('code') == 'KeyA'")
++        namespace = dict(vars(reader))
++        exec(compile(old_source, '<Source31 original validate_inputs>', 'exec'), namespace)
++        old_validate = namespace['validate_inputs']
++        for index, event in enumerate(SOURCE31_SELECT_ALL_EVENTS):
++            candidate = notebook_input_ledger(reader)
++            for row in candidate['keys']:
++                if row['name'] == 'SELECT_ALL':
++                    row['nativeEvents'] = [copy.deepcopy(event)]
++                    length = (29, 28)[index]
++                    row['selection'] = {'focused': True, 'start': 0, 'end': length, 'length': length}
++            with self.subTest(original_receipt=index):
++                reader.validate_inputs(candidate, 'write')
++                with self.assertRaisesRegex(ValueError, 'native Select All'):
++                    old_validate(candidate, 'write')
++        # Both identities accepted by the actual shell remain valid. Empty
++        # fields keep the original full-selection 0..0 behavior.
++        for code, key in (('KeyA', ''), ('', 'A'), ('', 'a')):
++            candidate = notebook_input_ledger(reader)
++            for row in candidate['keys']:
++                if row['name'] == 'SELECT_ALL':
++                    row['nativeEvents'][0].update(code=code, key=key)
++                    row['selection'].update(start=0, end=0, length=0)
++            with self.subTest(code=code, key=key):
++                reader.validate_inputs(candidate, 'write')
++                if code == 'KeyA':
++                    old_validate(candidate, 'write')
++
++    def test_windows_notebook_select_all_preserves_native_owner_and_selection_refusals(self):
++        reader = load('mouse664-windows-notebook-evidence.py')
++        cases = [
++            ('event', {'type': 'keyUp'}),
++            ('event', {'code': 'KeyB', 'key': 'b'}),
++            ('event', {'code': '', 'key': None}),
++            ('event', {'code': 'KeyA ', 'key': ''}),
++            ('event', {'code': '', 'key': 'a '}),
++            ('event', {'code': '', 'key': 'А'}),
++            ('event', {'control': False}),
++            ('event', {'control': 1}),
++            ('event', {'control': None}),
++            ('event', {'meta': True}),
++            ('event', {'alt': True}),
++            ('event', {'shift': True}),
++            ('event', {'meta': None}),
++            ('event', {'alt': None}),
++            ('event', {'shift': None}),
++            ('selection', {'focused': False}),
++            ('selection', {'focused': 1}),
++            ('selection', {'start': 1}),
++            ('selection', {'end': 28}),
++            ('selection', {'length': 28}),
++            ('selection', {'length': -1, 'end': -1}),
++            ('selection', {'length': True, 'end': 1}),
++            ('key', {'nativeEvents': []}),
++            ('key', {'selection': {}}),
++            ('key', {'source': 'CGEvent'}),
++            ('key', {'pid': 5337}),
++            ('key', {'posted': False}),
++        ]
++        for target, changes in cases:
++            candidate = notebook_input_ledger(reader)
++            row = candidate['keys'][0]
++            field = row['nativeEvents'][0] if target == 'event' else row['selection'] if target == 'selection' else row
++            field.update(changes)
++            with self.subTest(target=target, changes=changes), self.assertRaises(ValueError):
++                reader.validate_inputs(candidate, 'write')
++        for mutation in (
++            lambda row: row['keys'].pop(),
++            lambda row: row['keys'][1]['events'][0].update(trusted=False),
++            lambda row: row['keys'][1]['events'][0].update(matches=False),
++            lambda row: row['keys'][1].update(textSha256='0' * 64),
++        ):
++            candidate = notebook_input_ledger(reader)
++            mutation(candidate)
++            with self.assertRaises(ValueError):
++                reader.validate_inputs(candidate, 'write')
++
+     def test_windows_643_current_fade_matches_actual_css_and_original_raw_counterexample(self):
+         reader = load('mouse664-windows-retained-643-polish-acceptance.py')
+         css = (Path(__file__).resolve().parents[1] / 'desktop/mouse/mac-workspace-polish.css').read_text(encoding='utf-8')

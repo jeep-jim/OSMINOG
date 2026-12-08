@@ -1,0 +1,58 @@
+{
+  "schema": 1,
+  "kind": "Mouse64 Notebook reader scoped validation",
+  "diagnosticOnly": true,
+  "sourceAccepted": false,
+  "publicationAllowed": false,
+  "parent": "a99d59858094bed392537ff090c7672cde224f90",
+  "proposal": "022d5a9a4daf6dff61073d8dddcc9a99327d5cb6",
+  "runtime": {
+    "name": "Python",
+    "version": "3.12.16"
+  },
+  "execution": {
+    "tool": "exec_command",
+    "chunkId": "0838ab",
+    "exitCode": 0,
+    "selectedTests": 3,
+    "passedTests": 3,
+    "unittestElapsedSeconds": 0.062,
+    "command": "python3 -B -m unittest -v test_mouse664_windows_native_contracts.Windows64NativeContracts.test_windows_notebook_select_all_matches_actual_source31_native_receipts test_mouse664_windows_native_contracts.Windows64NativeContracts.test_windows_notebook_select_all_preserves_native_owner_and_selection_refusals test_mouse664_windows_native_contracts.Windows64NativeContracts.test_windows_notebook_rejects_legacy_mac_input",
+    "workingDirectory": "/tmp/mouse64-source32-notebook-reader/tools",
+    "output": "test_windows_notebook_select_all_matches_actual_source31_native_receipts (test_mouse664_windows_native_contracts.Windows64NativeContracts.test_windows_notebook_select_all_matches_actual_source31_native_receipts) ... ok\ntest_windows_notebook_select_all_preserves_native_owner_and_selection_refusals (test_mouse664_windows_native_contracts.Windows64NativeContracts.test_windows_notebook_select_all_preserves_native_owner_and_selection_refusals) ... ok\ntest_windows_notebook_rejects_legacy_mac_input (test_mouse664_windows_native_contracts.Windows64NativeContracts.test_windows_notebook_rejects_legacy_mac_input) ... ok\n\n----------------------------------------------------------------------\nRan 3 tests in 0.062s\n\nOK\n"
+  },
+  "files": [
+    {
+      "path": "tools/mouse664-windows-notebook-evidence.py",
+      "size": 61035,
+      "sha256": "3e6bdc018bdf3f445badd91f44c0e88e58cde5533981094e30e2994c794ae322",
+      "blob": "02e1c0a6cd6feb77a4af2cce67255860b3bcd3b5"
+    },
+    {
+      "path": "tools/test_mouse664_windows_native_contracts.py",
+      "size": 36248,
+      "sha256": "eff92475bd4686533f1fabdaae5be15f0811d8e89171da017dc52be942b95293",
+      "blob": "4f60a0d1ff8625e7a10686376a2f12d6571b1026"
+    }
+  ],
+  "sourceEvidence": {
+    "member": "mouse64-native/retained/mouse-windows-smoke-write.json",
+    "size": 40036,
+    "sha256": "bc708ce45f6cd311ce8d828d698cfb8835331c2eb354c4f8348adab3a1ee14e1",
+    "pid": 5336,
+    "shellWebContentsId": 2,
+    "observedSelectAllEvents": 2,
+    "selectionRanges": [
+      [
+        0,
+        29
+      ],
+      [
+        0,
+        28
+      ]
+    ],
+    "notebookFailedKeyEventKnown": false
+  },
+  "limits": "Only the named Python unit tests ran. No native or full suite rerun. Source31 remains failed. Source evidence was read from the already verified local archive extraction."
+}
