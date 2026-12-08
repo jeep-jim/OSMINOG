@@ -8,7 +8,7 @@ Source `2035505a`/[47687344913/1](https://github.com/jeep-jim/OSMINOG/actions/ru
 
 ## Android63 — в работе
 
-[Задача/замеры25](docs/desktop/2026-12-08-mouse663-preview-readback.md). Source24: build PASS, motion FAIL; отдельно viewport/previews PASS. Далее25: worker/scroll debounce/Mesa. Whole24/signed662→663/publish pending; только Android.
+[Задача/замеры25](docs/desktop/2026-12-08-mouse663-preview-readback.md). Source25 `5043cecf`/[run47955899930](https://github.com/jeep-jim/OSMINOG/actions/runs/47955899930): build PASS, motion FAIL. Далее frozen-APK Mesa threads probe; whole24/signed662→663/publish pending. Только Android.
 
 ## Android62 — опубликован
 
