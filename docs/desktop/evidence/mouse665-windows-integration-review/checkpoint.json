@@ -1,0 +1,186 @@
+{
+  "schema": 1,
+  "kind": "full-original-local-integration-evidence-and-dated-handoff",
+  "createdAtUTC": "2026-12-08T04:58:44.050067+00:00",
+  "sourceCommit": "3a309c15bce642e8bb6ee45dd378a294cc421c99",
+  "sourceTree": "9e0d43e669894571b75941c9565f3dfb61a80786",
+  "sourceParent": "ff96e4b0c0acbdae0ef73ab4f27eb15785970731",
+  "sourceFilesChangedInThisEvidenceCommit": false,
+  "files": [
+    {
+      "path": "docs/desktop/evidence/mouse665-windows-integration-review/README.md",
+      "bytes": 3305,
+      "sha256": "82d89f669b9b0a2da3b77d05d770007a6c8ff6df3c20c660627aa9d60eea65b0"
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-windows-integration-review/adoption-observation-ca71.json",
+      "bytes": 22499,
+      "sha256": "e6a3bc6891a6e1a95cd51bd6bb2d6c8805f6b3522222367bce64c0352a71c34d"
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-windows-integration-review/candidate.patch",
+      "bytes": 197046,
+      "sha256": "544a067313eb35393d96605aad21e68582ceb4ce3eaf0409c93c9b1f65937b23"
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-windows-integration-review/code-full-readbacks.json",
+      "bytes": 3689,
+      "sha256": "3d281e0f3154b661000d4b178810a0c5b4fc053a56b36e2bd9934168643552db"
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-windows-integration-review/dependencies-asar.json",
+      "bytes": 25057,
+      "sha256": "aac931065beed08b58a6a0090a592cecbcb568934815deba8a5bc21deb57083d"
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-windows-integration-review/dependencies-electron.json",
+      "bytes": 13799,
+      "sha256": "2597f20aadbd2f6f76e2497e238e3c45a1db9c9e871c217dd51941f5c2df724f"
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-windows-integration-review/gate-attempt1/capture-reader.log",
+      "bytes": 1873,
+      "sha256": "07259f53071c187040e7ce2e937631ea67205218e5e564093110f103b1a30bcf"
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-windows-integration-review/gate-attempt1/entrypoints.log",
+      "bytes": 1983,
+      "sha256": "d7c383cf0b8d1131e71fa336427377731740dca1bc40c4b075ac9056730211fd"
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-windows-integration-review/gate-attempt1/execution.json",
+      "bytes": 12756,
+      "sha256": "80110306e1f53e9005b2ddd5253ce73f3d339046d86e9d5bcdf6b184a54d093a"
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-windows-integration-review/gate-attempt1/readers.log",
+      "bytes": 42366,
+      "sha256": "b5f7daf207c8de3128876f5748779c2bc0fe769131d9e8f2412e28b285103029"
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-windows-integration-review/gate-attempt1/retained-renderer.log",
+      "bytes": 2619,
+      "sha256": "cc4a16861f968277c72361e8ca3eba7db10020441026e9416697de09d946fb0c"
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-windows-integration-review/gate-attempt1/source-inputs-after.json",
+      "bytes": 332606,
+      "sha256": "aea43d9e1501cc6183989c8f9942d3c77fdbf528c30cb240dbdbe0a4981fe344"
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-windows-integration-review/gate-attempt1/source-inputs-before.json",
+      "bytes": 332606,
+      "sha256": "aea43d9e1501cc6183989c8f9942d3c77fdbf528c30cb240dbdbe0a4981fe344"
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-windows-integration-review/gate-attempt1/ui.log",
+      "bytes": 79569,
+      "sha256": "17d672d0e3d4d6f1fc9eb91df5a56e1401011e60d10ab2596e7fffaf4d51ce0e"
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-windows-integration-review/handoff-peer-review.json",
+      "bytes": 35643,
+      "sha256": "780b9cd5739bc1263eff4c4b11cc65a8e76d89d41ff2ca9de30fcfea0ae512d2"
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-windows-integration-review/handoff-remote-git-readback.json",
+      "bytes": 62318,
+      "sha256": "22a8c7c42eb4f7b111b38c008d7d7302bc095b53a7da9732cdcfa93b7f23aa62"
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-windows-integration-review/integration-files.json",
+      "bytes": 35759,
+      "sha256": "81d45c36456a7ea2ac0be301dec83cafbe14ea7c3b6b5f582b3aa13137fd1d37"
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-windows-integration-review/integration-initial.json",
+      "bytes": 4362,
+      "sha256": "0741f0839816794cbddf4ae44d18249577df1a1118c4cd623e59b2a745e96fd3"
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-windows-integration-review/integration-root-tree-parsed.json",
+      "bytes": 65404,
+      "sha256": "24fac9a95eada559b53825626835cf860a7766b3629cff0948353274c507abf7"
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-windows-integration-review/node-recovery-attempt1/execution.json",
+      "bytes": 4824,
+      "sha256": "bb192016665b5a24931998365bb79b79bcc2ed0fc72817256f49fe52b18a793f"
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-windows-integration-review/node-recovery-attempt1/ui.log",
+      "bytes": 78201,
+      "sha256": "a3a240463e433e83a875c63d74d437359a25bcf92043ab3fdc7ea54d23e873a1"
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-windows-integration-review/portable-peer-review.json",
+      "bytes": 19719,
+      "sha256": "674c90612b40f06460dcec8a153660a173a05233dc985c62bd388e158d2a7267"
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-windows-integration-review/publication-boundary-review.json",
+      "bytes": 30278,
+      "sha256": "9a6de61e8f986c8238feb0987c2a4b25c3dd9a6dd50df0628b83bd72d8de48b5"
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-windows-integration-review/root-review-revision1.json",
+      "bytes": 5780,
+      "sha256": "a8602afeaedc22b0c5d3a7dcb7410b31e93d143c35b3f9a7c7cab449000fb56e"
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-windows-integration-review/root-review-revision2.json",
+      "bytes": 6602,
+      "sha256": "f1bccde0cb4862bacf2a054d0689a42f91686a950c6990db92b4091b8ab7f5ab"
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-windows-integration-review/root-review.json",
+      "bytes": 7076,
+      "sha256": "3577f7612480ccf95358217e80e667e8456fad19dbf67560a752c6b89a0cca17"
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-windows-integration-review/run-integration-gate-revision1.py",
+      "bytes": 4807,
+      "sha256": "63babacee9681200a36a06c79e2a79959b6cd676f9ed19f9162aa6fc1e7e6a50"
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-windows-integration-review/run-integration-gate.py",
+      "bytes": 4873,
+      "sha256": "938ce809a16c1ac734321cfc775827bc01fc00c9e9da33eefa4d5fc2fb716503"
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-windows-integration-review/run-node-recovery.py",
+      "bytes": 3430,
+      "sha256": "a2b43c05f26c9da9aa27e8dd218a562631280272cdadfa571631d72ded62d03d"
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-windows-integration-review/runner-preparation-failure.json",
+      "bytes": 575,
+      "sha256": "86837532040cd4f66cb11c6bcd9e9060b1dc837220443b74f66d50c4e93f35d6"
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-windows-integration-review/runner-preparation-failure.log",
+      "bytes": 269,
+      "sha256": "b4bb9aa1d7af9acdbb77f0cfb1f9fee25f999dae59e35f8cd1797955b952324a"
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-windows-integration-review/source1-jobs-api.json",
+      "bytes": 7491,
+      "sha256": "7faaffb7c6efe60ed318f1b532c37b2d54881db2deb20729a69b77eea85f7928"
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-windows-integration-review/source1-root-tree-api.json",
+      "bytes": 52335,
+      "sha256": "545e142c8b5d718020c7f1874f7fe7acf5f016184679ad88a4ae8ca83e9b94ea"
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-windows-integration-review/source1-run-api.json",
+      "bytes": 12120,
+      "sha256": "858e7c9ad5d98158225b961eca421089027271ca5712b1258cd82a98c0b71e0d"
+    }
+  ],
+  "localPortableCommandsSatisfiedAcrossPreservedAttempts": true,
+  "singleCleanWholeRun": false,
+  "nativeExecuted": false,
+  "sourceAccepted": false,
+  "publicationAllowed": false
+}

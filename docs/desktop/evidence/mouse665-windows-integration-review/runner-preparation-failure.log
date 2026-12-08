@@ -1,0 +1,5 @@
+Traceback (most recent call last):
+  File "/workspace/scratch/45f4a6378df3/mouse64-root/run-windows65-integration-gate.py", line 32, in <module>
+    command, redirect = s.split(' > ', 1)
+    ^^^^^^^^^^^^^^^^^
+ValueError: not enough values to unpack (expected 2, got 1)

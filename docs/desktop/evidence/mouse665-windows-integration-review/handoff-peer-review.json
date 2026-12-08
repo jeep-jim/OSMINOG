@@ -1,0 +1,839 @@
+{
+  "schema": 1,
+  "kind": "windows65-read-only-safe-handoff",
+  "reviewer": "/root/macos_audit",
+  "createdAtUTC": "2026-12-08T04:54:20.673111+00:00",
+  "conclusion": "SAFE_CLOSED16_REVIEW_HANDOFF_ON_FF96; active owner retains canonical Source2 and migration integration",
+  "independentlyObserved": {
+    "remoteGitEvidence": {
+      "path": "/tmp/mouse65-peer-handoff/remote-git-readback.json",
+      "bytes": 62318,
+      "sha256": "22a8c7c42eb4f7b111b38c008d7d7302bc095b53a7da9732cdcfa93b7f23aa62"
+    },
+    "remoteCommit": {
+      "sha": "ff96e4b0c0acbdae0ef73ab4f27eb15785970731",
+      "parents": [
+        "00655ed25e2a70439c7092df88a14fe72bec103d"
+      ],
+      "tree": "40c71c2b238252c0d7a6bedf31c43be3ae822cea",
+      "branch": "refs/heads/mouse/windows65-session-continuity",
+      "branchHead": "ff96e4b0c0acbdae0ef73ab4f27eb15785970731",
+      "message": "Freeze diagnostic Windows65 source1 with installed continuity and retained acceptance\n\nExact reviewed Windows foundation495 plus renderer four-pane baseline repair1abacc29. Fresh main and unrelated project/docs paths are preserved. Native Windows/Chromium results are pending; signed56 account/v1-vault migration must be added and verified before publication. No release/feed writes."
+    },
+    "localBase": {
+      "sha": "c559c8a12870801652be307e06ae60392c96e02f",
+      "tree": "5a59e39427d6e45eb26b7b5703de3299ef9fbcb6",
+      "branch": "fix/mouse65-windows-release",
+      "worktree": "/tmp/mouse65-windows-release",
+      "commonGitDir": "/workspace/scratch/14a9143b77c0/OSMINOG/.git",
+      "remoteSanitized": "https://github.com/jeep-jim/OSMINOG.git",
+      "noUpstreamShownForLocalBranch": true
+    },
+    "rootTreeComparison": {
+      "localRoot": "5a59e39427d6e45eb26b7b5703de3299ef9fbcb6",
+      "remoteRoot": "40c71c2b238252c0d7a6bedf31c43be3ae822cea",
+      "localEntries": 228,
+      "remoteEntries": 228,
+      "differences": [
+        {
+          "path": "MOUSE_BROWSER_ROADMAP.md",
+          "local": {
+            "path": "MOUSE_BROWSER_ROADMAP.md",
+            "mode": "100644",
+            "type": "blob",
+            "sha": "8ad8a12613f5b4b9c9464965f799e03c6ddfd5df"
+          },
+          "remote": {
+            "path": "MOUSE_BROWSER_ROADMAP.md",
+            "mode": "100644",
+            "type": "blob",
+            "sha": "4e8661c7215ddf727e91fd39d38e12bc5eef0850",
+            "size": 7960,
+            "url": "https://api.github.com/repos/jeep-jim/OSMINOG/git/blobs/4e8661c7215ddf727e91fd39d38e12bc5eef0850"
+          }
+        },
+        {
+          "path": "docs",
+          "local": {
+            "path": "docs",
+            "mode": "040000",
+            "type": "tree",
+            "sha": "5e6fc27b22d73270bbedf051b71fb45ff12222ac"
+          },
+          "remote": {
+            "path": "docs",
+            "mode": "040000",
+            "type": "tree",
+            "sha": "dc4ca936c4156bd69502919ec1fc0597caaa962c",
+            "url": "https://api.github.com/repos/jeep-jim/OSMINOG/git/trees/dc4ca936c4156bd69502919ec1fc0597caaa962c"
+          }
+        },
+        {
+          "path": "infra",
+          "local": {
+            "path": "infra",
+            "mode": "040000",
+            "type": "tree",
+            "sha": "62936e96098c951363623d72bdd701c3ecc97e46"
+          },
+          "remote": {
+            "path": "infra",
+            "mode": "040000",
+            "type": "tree",
+            "sha": "213382d7a98238bfa37a4fcbb302a6580b9e3dac",
+            "url": "https://api.github.com/repos/jeep-jim/OSMINOG/git/trees/213382d7a98238bfa37a4fcbb302a6580b9e3dac"
+          }
+        },
+        {
+          "path": "website",
+          "local": {
+            "path": "website",
+            "mode": "040000",
+            "type": "tree",
+            "sha": "b56d062754f1b7758715bfc917ef87d979ec716d"
+          },
+          "remote": {
+            "path": "website",
+            "mode": "040000",
+            "type": "tree",
+            "sha": "4c2128eeb96b3efefb5fd032e140ec8a098187ea",
+            "url": "https://api.github.com/repos/jeep-jim/OSMINOG/git/trees/4c2128eeb96b3efefb5fd032e140ec8a098187ea"
+          }
+        }
+      ]
+    },
+    "sourceAndWorkflowSubtrees": [
+      {
+        "path": "desktop",
+        "localC559": "7d0f0121fee6ed61eb0f36468a5ec13042821f8e",
+        "remoteFf96": "7d0f0121fee6ed61eb0f36468a5ec13042821f8e",
+        "exactTreeIdentity": true
+      },
+      {
+        "path": "tools",
+        "localC559": "9790863b723bd35176ec3bd04f22653df4e1cc97",
+        "remoteFf96": "9790863b723bd35176ec3bd04f22653df4e1cc97",
+        "exactTreeIdentity": true
+      },
+      {
+        "path": ".github",
+        "localC559": "3da18b112f9f0502668865c9d97b275d6caa35a7",
+        "remoteFf96": "3da18b112f9f0502668865c9d97b275d6caa35a7",
+        "exactTreeIdentity": true
+      }
+    ],
+    "localHandoffDocuments": [
+      {
+        "path": "docs/desktop/evidence/mouse665-windows-source1-local/README.md",
+        "commit": "c559c8a12870801652be307e06ae60392c96e02f",
+        "bytes": 1116,
+        "sha256": "fd7cb0e47176269c0b2a1b750083f7d4c4909801f9c16f52758344dc07f4e555",
+        "gitBlob": "0c5199748e11aa9b82ef0939df3c1e17f55c3b8a"
+      },
+      {
+        "path": "docs/desktop/evidence/mouse665-windows-source1-local/evidence.json",
+        "commit": "c559c8a12870801652be307e06ae60392c96e02f",
+        "bytes": 5018,
+        "sha256": "6f85079ca1be7460eb8c932b42c46aa69dfd7a1dedbfb892ff88eecf5b615203",
+        "gitBlob": "8d4bd5df3dff81bfeaa319daeea821eb5f60a7ad"
+      },
+      {
+        "path": "docs/desktop/evidence/mouse665-windows-source1-local/parallel-foundation-paths.tsv",
+        "commit": "c559c8a12870801652be307e06ae60392c96e02f",
+        "bytes": 10481,
+        "sha256": "3e5bf4ede6106ef5f54af02098791cd65c7cdec31080644b1b25c815c567eb09",
+        "gitBlob": "f3799abb1dc1e0f3c0f60def232625e4a2b64525"
+      }
+    ],
+    "integrationSnapshot": {
+      "root": "/workspace/scratch/45f4a6378df3/mouse65-integration",
+      "head": "c559c8a12870801652be307e06ae60392c96e02f",
+      "firstObservation": "Only seven paint/input paths materialized; retained9 were still pending then.",
+      "lastObservation": "All16 reviewed outputs matched their frozen packet bytes; no extra source modification was shown by status.",
+      "reviewedOutputBytes": 542364
+    },
+    "liveOwnerWip": {
+      "headAtBothObservedStatuses": "c559c8a12870801652be307e06ae60392c96e02f",
+      "initialStatus": [
+        "?? tools/mouse665-windows-account-upgrade.cjs",
+        "?? tools/mouse665-windows-account-upgrade.py",
+        "?? tools/mouse665-windows-account-upgrade-evidence.py",
+        "?? tools/test_mouse665_windows_account_upgrade.py"
+      ],
+      "laterStatus": [
+        " M .github/workflows/mouse-windows-ui65.yml",
+        " M infra/mouse-services/public-probe.py",
+        " M tools/mouse-settings-overlay-ui-check.cjs",
+        " M tools/mouse665-windows-common.py",
+        " M tools/mouse665-windows-native.py",
+        " M tools/mouse665-windows-verify.py",
+        " M tools/test_mouse665_windows_renderer_evidence.py",
+        "?? infra/mouse-services/test_public_probe65.py",
+        "?? tools/mouse665-windows-account-upgrade.cjs",
+        "?? tools/mouse665-windows-account-upgrade.py",
+        "?? tools/mouse665-windows-account-upgrade-evidence.py",
+        "?? tools/test_mouse665_windows_account_upgrade.py"
+      ],
+      "accountFourBytesMatchedF064": [
+        {
+          "path": "tools/mouse665-windows-account-upgrade.cjs",
+          "sourceCommit": "f06489dd555879a661cae4eb73d73f49d4b9487e",
+          "bytes": 27258,
+          "sha256": "8e46b9a8b6f88870ec51977748d8b64edba7b5926b9fa3074e21e35e0ce05814",
+          "gitBlob": "a0c8b7f465f7df233b9f04011cc605e52439d1ac",
+          "untrackedLiveBytesMatchedAtEarlierObservation": true
+        },
+        {
+          "path": "tools/mouse665-windows-account-upgrade.py",
+          "sourceCommit": "f06489dd555879a661cae4eb73d73f49d4b9487e",
+          "bytes": 16150,
+          "sha256": "630cd41e216145932aa15e452a800a53b28aea996eebbdc8e0657038a8ceb660",
+          "gitBlob": "008546729368b9047807a274a8235f6e1dbb0dbf",
+          "untrackedLiveBytesMatchedAtEarlierObservation": true
+        },
+        {
+          "path": "tools/mouse665-windows-account-upgrade-evidence.py",
+          "sourceCommit": "f06489dd555879a661cae4eb73d73f49d4b9487e",
+          "bytes": 27004,
+          "sha256": "a6159d6eb5343328d35c9c36ef5ebb0b54479785916ffab7f6c0b26e00b56663",
+          "gitBlob": "f8fdd8a9d32b5a811729f3b4e38babf89cb46093",
+          "untrackedLiveBytesMatchedAtEarlierObservation": true
+        },
+        {
+          "path": "tools/test_mouse665_windows_account_upgrade.py",
+          "sourceCommit": "f06489dd555879a661cae4eb73d73f49d4b9487e",
+          "bytes": 18281,
+          "sha256": "646b5b210d34796fa64be0ef58a19d5a610dadcad87358dea986d228e408472b",
+          "gitBlob": "f0584e6c9a2a3af2a57e34a77e433bbf8bec2273",
+          "untrackedLiveBytesMatchedAtEarlierObservation": true
+        }
+      ],
+      "overlapWithReviewed16": [],
+      "note": "These are historical read-only observations from this task, not a claim about the worktree after root reported subsequent paint/input application."
+    }
+  },
+  "ancestryAndMigrationBoundary": {
+    "localFirstParentChainToWindows32": [
+      {
+        "sha": "c559c8a12870801652be307e06ae60392c96e02f",
+        "parents": [
+          "73dfb44c2cad22a50c56cfe0eda528281e99dc06"
+        ],
+        "subject": "docs(mouse65-windows): retain original stdout bytes with explicit whitespace note"
+      },
+      {
+        "sha": "73dfb44c2cad22a50c56cfe0eda528281e99dc06",
+        "parents": [
+          "1abacc29783c15f096522ee3d243c6360c820a2a"
+        ],
+        "subject": "docs(mouse65-windows): preserve exact diagnostic source preflight and migration boundary"
+      },
+      {
+        "sha": "1abacc29783c15f096522ee3d243c6360c820a2a",
+        "parents": [
+          "495546cd5134c765f4b45b9bef3268355c084222"
+        ],
+        "subject": "Flush all four Windows owner panes before the authentication baseline"
+      },
+      {
+        "sha": "495546cd5134c765f4b45b9bef3268355c084222",
+        "parents": [
+          "8d3708817b44d90cccda7a8bcc30eff89561ab6a"
+        ],
+        "subject": "test(mouse65-windows): enforce staged owner continuity and safe child cleanup"
+      },
+      {
+        "sha": "8d3708817b44d90cccda7a8bcc30eff89561ab6a",
+        "parents": [
+          "ecf80915b971ac44b403e923c1cc3943214e5ab4"
+        ],
+        "subject": "Retain Windows readiness while waiting for the committed overlay document"
+      },
+      {
+        "sha": "ecf80915b971ac44b403e923c1cc3943214e5ab4",
+        "parents": [
+          "1a8c16ba3f911f8f564bd098b7ea000747990d27"
+        ],
+        "subject": "Require the Windows65 cold owner to preserve a real staged room conflict"
+      },
+      {
+        "sha": "1a8c16ba3f911f8f564bd098b7ea000747990d27",
+        "parents": [
+          "cf47d10255c48f9b1b28cc2a72d73c2639403b3d"
+        ],
+        "subject": "build(mouse65-windows): bind installed continuity and retained65 acceptance"
+      },
+      {
+        "sha": "cf47d10255c48f9b1b28cc2a72d73c2639403b3d",
+        "parents": [
+          "d33a3dd095f0b01bd3c6ad61b106001af694a585"
+        ],
+        "subject": "fix(mouse65-windows): describe staged sync with preserved rooms"
+      },
+      {
+        "sha": "d33a3dd095f0b01bd3c6ad61b106001af694a585",
+        "parents": [
+          "439806994d4a9cd16815e2b29dfaa1269252b62e"
+        ],
+        "subject": "fix(mouse65-windows): retain exact local rooms through cold startup"
+      },
+      {
+        "sha": "439806994d4a9cd16815e2b29dfaa1269252b62e",
+        "parents": [
+          "38068d0bd79b5bfc488f769181c5cd66f3e4b588"
+        ],
+        "subject": "fix(mouse65-windows): preserve local square palette and DOM readiness"
+      },
+      {
+        "sha": "38068d0bd79b5bfc488f769181c5cd66f3e4b588",
+        "parents": [
+          "823e0a9e62e6e1d552e5e65d5d5a39228397d006"
+        ],
+        "subject": "test(mouse65-windows): route dedicated retained native acceptance"
+      },
+      {
+        "sha": "823e0a9e62e6e1d552e5e65d5d5a39228397d006",
+        "parents": [
+          "2abee087cdeda528dbd595eb85ce89ab9f6f5cdc"
+        ],
+        "subject": "fix(mouse65-windows): retain shell ownership and local tab palette"
+      },
+      {
+        "sha": "2abee087cdeda528dbd595eb85ce89ab9f6f5cdc",
+        "parents": [
+          "d72148326ffa8989f22d673c6feb8b9adf620dc6"
+        ],
+        "subject": "Port final Mouse65 pointer and dense-header renderer checks to Windows"
+      },
+      {
+        "sha": "d72148326ffa8989f22d673c6feb8b9adf620dc6",
+        "parents": [
+          "314eb96c57ce4e3dfbc1fcbe4819264de3df5a54"
+        ],
+        "subject": "Keep Windows65 dense tab centres available for native input"
+      },
+      {
+        "sha": "314eb96c57ce4e3dfbc1fcbe4819264de3df5a54",
+        "parents": [
+          "dc693d4ac429d5d2917c407bc99361a27d56a39e"
+        ],
+        "subject": "Refresh signed Mouse65 account presentation without gating local startup"
+      },
+      {
+        "sha": "dc693d4ac429d5d2917c407bc99361a27d56a39e",
+        "parents": [
+          "894bc495633a75c3f6f5c12baab4739b75697455"
+        ],
+        "subject": "Bind Windows65 Nora captures to the actual modal heading"
+      },
+      {
+        "sha": "894bc495633a75c3f6f5c12baab4739b75697455",
+        "parents": [
+          "f5e255353396e48c014f67dd909c0d5137606100"
+        ],
+        "subject": "fix(mouse65): retain HTML fullscreen ownership in Windows chrome"
+      },
+      {
+        "sha": "f5e255353396e48c014f67dd909c0d5137606100",
+        "parents": [
+          "bdea238952b1ea755f346b8df395e34ded919024"
+        ],
+        "subject": "fix(windows64): identify upgrade process instances by kernel lifetime"
+      },
+      {
+        "sha": "bdea238952b1ea755f346b8df395e34ded919024",
+        "parents": [
+          "f81961ed3a2cf1df630b823451c28dd5933bc6b8"
+        ],
+        "subject": "fix(mouse65): preserve newer authentication against delayed refresh responses"
+      },
+      {
+        "sha": "f81961ed3a2cf1df630b823451c28dd5933bc6b8",
+        "parents": [
+          "4e352426241f79b30ec6a6638ae91da025855f6b"
+        ],
+        "subject": "Add owned Windows65 wheel and live Nora native evidence"
+      },
+      {
+        "sha": "4e352426241f79b30ec6a6638ae91da025855f6b",
+        "parents": [
+          "575cbf51252d22c2c6e8f5dc1a69a0f09346d680"
+        ],
+        "subject": "Port live Nora and gesture feedback presentation to Windows"
+      },
+      {
+        "sha": "575cbf51252d22c2c6e8f5dc1a69a0f09346d680",
+        "parents": [
+          "8dc1f15ff5204c15133edaf602bb05b4eb0a7c80"
+        ],
+        "subject": "Bind Windows regression fixtures to Mouse65 tab presentation"
+      },
+      {
+        "sha": "8dc1f15ff5204c15133edaf602bb05b4eb0a7c80",
+        "parents": [
+          "37db1054fa64933cbce3d407186d26b4880a26d7"
+        ],
+        "subject": "fix(windows64): retain logical Ctrl+A identity in native color controls"
+      },
+      {
+        "sha": "37db1054fa64933cbce3d407186d26b4880a26d7",
+        "parents": [
+          "d1a13b04d82e11ccb931320e41b9ec0d68364a9e"
+        ],
+        "subject": "fix(mouse65): recover stale access with one signed device refresh"
+      },
+      {
+        "sha": "d1a13b04d82e11ccb931320e41b9ec0d68364a9e",
+        "parents": [
+          "20bce7ca723ad2915ab2bfbb29cd66f65e1080c7"
+        ],
+        "subject": "Port Mouse65 account, vault and live-view fixes to Windows"
+      },
+      {
+        "sha": "20bce7ca723ad2915ab2bfbb29cd66f65e1080c7",
+        "parents": [
+          "a99d59858094bed392537ff090c7672cde224f90"
+        ],
+        "subject": "fix(windows64): accept native Notebook Select All receipts and retain failed key diagnostics"
+      }
+    ],
+    "localCommitsAfterWindows32": 25,
+    "rawWindows35ParentChain": [
+      {
+        "sha": "43de3ed40471356d8f10238249dc535978d53611",
+        "parents": [
+          "9697d832e1d602e38e1ab4a45b6cf331b5d3a31c"
+        ]
+      },
+      {
+        "sha": "9697d832e1d602e38e1ab4a45b6cf331b5d3a31c",
+        "parents": [
+          "4b602869bb34055fd8b9c2bd27215440cc937b31"
+        ]
+      },
+      {
+        "sha": "4b602869bb34055fd8b9c2bd27215440cc937b31",
+        "parents": [
+          "20bce7ca723ad2915ab2bfbb29cd66f65e1080c7"
+        ]
+      },
+      {
+        "sha": "20bce7ca723ad2915ab2bfbb29cd66f65e1080c7",
+        "parents": [
+          "a99d59858094bed392537ff090c7672cde224f90"
+        ]
+      }
+    ],
+    "sharedBranchPointProvedByRawParentHeaders": "20bce7ca723ad2915ab2bfbb29cd66f65e1080c7",
+    "shallowCaution": "Repository reports shallow=true; ordinary merge-base(local,Windows35) returned no result. Raw exact parent headers independently connect both chains to20bce7ca. Do not interpret the shallow command failure as unrelated histories.",
+    "mac64Ancestor": "e5c7d8a927fc320db8ff89d9599f438f136f3d23",
+    "localVsMac65Source5MergeBase": "e5c7d8a927fc320db8ff89d9599f438f136f3d23",
+    "mac65Source5": "8155100b59d1d48a002143a54ad10d1f9b5d4de8",
+    "localBranchNotAnAncestryMergeOfMac65Source5": true,
+    "parallelFoundation": {
+      "sha": "ca4053854d4083a3b7dfab40275f342a88cb995e",
+      "parents": [
+        "f06489dd555879a661cae4eb73d73f49d4b9487e",
+        "c607b27fd3e75580e9e943e555550ed376ce0155"
+      ],
+      "localMergeBase": "894bc495633a75c3f6f5c12baab4739b75697455",
+      "exclusiveCommitCountsParallelLocal": [
+        27,
+        16
+      ],
+      "originalTsvMatchesNoRenameDiff": "495546cd5134c765f4b45b9bef3268355c084222..ca4053854d4083a3b7dfab40275f342a88cb995e",
+      "originalTsvPaths": 223,
+      "statusCounts": {
+        "A": 117,
+        "M": 90,
+        "D": 16
+      },
+      "sameProductionVerifiedByBlob": [
+        {
+          "path": "desktop/mouse-config-sync.cjs",
+          "blob": "2ae80b321a042dc477c868901ed6c40f0d06585c"
+        },
+        {
+          "path": "desktop/mouse-config-sync.test.cjs",
+          "blob": "46aa1cf9afbe2eccd9d56c889bc2225e7e79a422"
+        },
+        {
+          "path": "desktop/mouse/account-ui.js",
+          "blob": "f009fb833307717f6ff9dc341171d781a18e6a9c"
+        },
+        {
+          "path": "desktop/mouse/mac-workspace-polish.css",
+          "blob": "e486a4039b83e5b12589d2b197fbbb6a12f071b2"
+        },
+        {
+          "path": "desktop/mouse/mouse-613.css",
+          "blob": "94fc159283647e341401e8c212823ed6ed062af5"
+        }
+      ],
+      "differentProductionVerifiedByBlob": [
+        {
+          "path": "desktop/mouse-main.cjs",
+          "localBlob": "c8b442dbfbb464f512489442995e590d7fd3102f",
+          "parallelBlob": "a0997323d7a2d850ddd1ef63f17f53ed63f4e2cc",
+          "existingHandoffReason": "Keep reviewed Windows routes and accountSync passed to the owner context; parallel branch omits that required context. Its additional native-phase argument is Mac-only."
+        },
+        {
+          "path": "desktop/mouse-settings-overlay.cjs",
+          "localBlob": "faf93878601b410d1faea544b0286c28fc7fb4e3",
+          "parallelBlob": "d97a6a59a7a264e9e25861133d0a0957fa5ed603",
+          "existingHandoffReason": "Both keep document waiters and committed DOM boundary; queue and close ordering differ. Keep reviewed Windows29-test implementation."
+        },
+        {
+          "path": "desktop/mouse-native-menu.mm",
+          "localBlob": "6cad23331ba1cbd5d786a1b252a6a16a8d790171",
+          "parallelBlob": "deff0c76f072de0939d21a1cd986055ac253e9b2",
+          "existingHandoffReason": "Parallel branch retains additional canonical Mac native-phase implementation; Windows build does not compile this Objective-C module."
+        }
+      ]
+    },
+    "productContentAlreadyInC559": {
+      "changedPathsFromWindows32": 253,
+      "statusCounts": {
+        "A": 172,
+        "M": 81
+      },
+      "relevantProductChangedPaths": [
+        "M\tdesktop/mouse-config-sync.cjs",
+        "M\tdesktop/mouse-main.cjs",
+        "M\tdesktop/mouse-settings-overlay.cjs",
+        "M\tdesktop/mouse/account-ui.js",
+        "M\tdesktop/mouse/browser.css",
+        "M\tdesktop/mouse/browser.js",
+        "M\tdesktop/mouse/chrome-glass.css",
+        "A\tdesktop/mouse/desktop-gesture-feedback.js",
+        "M\tdesktop/mouse/desktop-gesture.css",
+        "M\tdesktop/mouse/desktop-gesture.js",
+        "M\tdesktop/mouse/desktops.js",
+        "M\tdesktop/mouse/index.html",
+        "M\tdesktop/mouse/mac-workspace-polish.css",
+        "M\tdesktop/mouse/mouse-613-ui.js",
+        "M\tdesktop/mouse/mouse-613.css",
+        "M\tdesktop/mouse/mouse-621.css",
+        "M\tdesktop/mouse/mouse-622.css",
+        "M\tdesktop/mouse/onboarding-ui.js",
+        "M\tdesktop/mouse/overlays.js",
+        "M\tdesktop/mouse/passwords-ui.js",
+        "M\tdesktop/mouse/room-tabs.css",
+        "M\tdesktop/mouse/room-tabs.js",
+        "M\tdesktop/mouse/settings-overlay.css",
+        "M\tdesktop/mouse/settings-overlay.js",
+        "M\tdesktop/mouse/settings-panel.js",
+        "M\tdesktop/mouse/workspace-view.css"
+      ],
+      "interpretation": "Commit subjects and tree paths establish included source work:65 account/vault/live views, signed refresh handling, HTML fullscreen, gesture/Nora, dense header/local palette, staged room preservation, overlay readiness and four-pane owner baseline. This audit does not re-prove those product behaviors or native acceptance.",
+      "workflowAdded": ".github/workflows/mouse-windows-ui65.yml"
+    },
+    "signed56Migration": {
+      "requiredBeforePublication": true,
+      "notPartOfImmutableFf96ToolsTree": true,
+      "fourFilesBeingImportedByActiveOwner": [
+        "tools/mouse665-windows-account-upgrade.cjs",
+        "tools/mouse665-windows-account-upgrade.py",
+        "tools/mouse665-windows-account-upgrade-evidence.py",
+        "tools/test_mouse665_windows_account_upgrade.py"
+      ],
+      "existingHandoffStates": "Current56 replacement/Update and65 owner continuity do not prove signed56 account/v1-vault migration. The dedicated gate still needs integration and its own successful evidence.",
+      "doNotMergeParallelFoundationWholesale": true
+    }
+  },
+  "reviewedPacket": {
+    "groups": {
+      "paint": 3,
+      "input": 4,
+      "retained": 9
+    },
+    "distinctPaths": 16,
+    "modifiedExistingPaths": 14,
+    "newPaths": 2,
+    "manifests": [
+      {
+        "group": "paint",
+        "path": "/tmp/mouse65-peer-paint/manifest.json",
+        "bytes": 9655,
+        "sha256": "ede1e523825f5852044e115b168e127d1d4c05addec411d8c9986c77aea8308b"
+      },
+      {
+        "group": "input",
+        "path": "/tmp/mouse65-peer-input/input-manifest.json",
+        "bytes": 4467,
+        "sha256": "3575034e1a6f4c524e0fce61dc73efbce0bca016b1d9e98f4c89222b14fbfbd3"
+      },
+      {
+        "group": "retained",
+        "path": "/tmp/mouse65-peer-retained-optins/manifest.json",
+        "bytes": 16442,
+        "sha256": "bd2bf91d685fcb02233803bf37f56260007ad4bee98ca0736af0eab5c2a5a486"
+      }
+    ],
+    "paths": [
+      {
+        "group": "paint",
+        "path": "desktop/mouse-665-windows-retained-643-polish-smoke.cjs",
+        "preimageAtLocalC559AndRemoteFf96": {
+          "bytes": 40051,
+          "sha256": "c7130ca89536dc7e233731343a824095d5689b1796ed1bd27fe33485dfd67191",
+          "gitBlob": "ff0638dcce9ea857a49ff7a617016e4e372f6a44"
+        },
+        "reviewedOutput": {
+          "bytes": 40514,
+          "sha256": "9e35d87e540e2d2cf6353559fb415366f9aa6078d84daa4ba7b4a776fb72b363"
+        },
+        "candidatePath": "/tmp/mouse65-peer-paint/candidate/desktop/mouse-665-windows-retained-643-polish-smoke.cjs"
+      },
+      {
+        "group": "paint",
+        "path": "tools/mouse665-windows-retained-643-polish-acceptance.py",
+        "preimageAtLocalC559AndRemoteFf96": {
+          "bytes": 45681,
+          "sha256": "a5a4c197e35789e9ef6bfc1e227b2b8e7f6cf345461b31c91bc14a063407afe3",
+          "gitBlob": "fd19dddd65194184e3784ca6ee83a4bc91b33801"
+        },
+        "reviewedOutput": {
+          "bytes": 48446,
+          "sha256": "c64bb35259b9fb40f726c5fc0f5cbb075c38f163699b325ad6c66699e7dc9ed8"
+        },
+        "candidatePath": "/tmp/mouse65-peer-paint/candidate/tools/mouse665-windows-retained-643-polish-acceptance.py"
+      },
+      {
+        "group": "paint",
+        "path": "tools/test_mouse665_windows_native_contracts.py",
+        "preimageAtLocalC559AndRemoteFf96": {
+          "bytes": 54766,
+          "sha256": "baae319b60a471f0a2e4331aa489832955b2f0e7b782e921b19740a51a81ec9e",
+          "gitBlob": "0cd742a23ab3e3b58b21714588f4c644d84f627a"
+        },
+        "reviewedOutput": {
+          "bytes": 71286,
+          "sha256": "a6cdbc9d9e51ca83686d8d75a7e0660522df66fca2a6c4cb3dc31b590ed0ec3d"
+        },
+        "candidatePath": "/tmp/mouse65-peer-paint/candidate/tools/test_mouse665_windows_native_contracts.py"
+      },
+      {
+        "group": "input",
+        "path": "desktop/mouse-665-windows-input-typing-smoke.cjs",
+        "preimageAtLocalC559AndRemoteFf96": {
+          "bytes": 14290,
+          "sha256": "3546fbd7b263bb1fc1f09a79565f866d8313505d3902975bb595ade9c1b2a0cf",
+          "gitBlob": "37185ff30bec542146c34b289618d5b3b3b4b9c5"
+        },
+        "reviewedOutput": {
+          "bytes": 14500,
+          "sha256": "243e9159cff114145eaaaa6d2a96bba55cb84cab41611499b2dc30f16565a1ec"
+        },
+        "candidatePath": "/tmp/mouse65-peer-input/desktop/mouse-665-windows-input-typing-smoke.cjs"
+      },
+      {
+        "group": "input",
+        "path": "tools/mouse665-windows-notebook-evidence.py",
+        "preimageAtLocalC559AndRemoteFf96": {
+          "bytes": 61035,
+          "sha256": "90d8a2e35d78018cc4974ffac9ef1f68e1ce073eb52f12c37647168625caf132",
+          "gitBlob": "1335154e07ab711117245c800f5dc8b376fb2bd6"
+        },
+        "reviewedOutput": {
+          "bytes": 61039,
+          "sha256": "5a56cb231f3a625b6141ac696eb5e3fd86f3a8fabba00e78584d7d282bf94161"
+        },
+        "candidatePath": "/tmp/mouse65-peer-input/tools/mouse665-windows-notebook-evidence.py"
+      },
+      {
+        "group": "input",
+        "path": "tools/mouse665-windows-capture-evidence.py",
+        "preimageAtLocalC559AndRemoteFf96": {
+          "bytes": 21428,
+          "sha256": "06359f2c83b9672035e2d8223c5b4b3727fa6b033f5b801d8e9758bcb6247467",
+          "gitBlob": "6c863d963954f331374d9760d422e57a97afaaee"
+        },
+        "reviewedOutput": {
+          "bytes": 21460,
+          "sha256": "44203222f9b8343ae449d4e48e9b7c59a2740551ffe96278db04f477cdd93386"
+        },
+        "candidatePath": "/tmp/mouse65-peer-input/tools/mouse665-windows-capture-evidence.py"
+      },
+      {
+        "group": "input",
+        "path": "tools/test_mouse665_windows_input_observations.py",
+        "preimageAtLocalC559AndRemoteFf96": null,
+        "reviewedOutput": {
+          "bytes": 27905,
+          "sha256": "135b94b04313b48d148a04a2e43f5efc1ac647362c13d3e528510928a6d76c8a"
+        },
+        "candidatePath": "/tmp/mouse65-peer-input/tools/test_mouse665_windows_input_observations.py"
+      },
+      {
+        "group": "retained",
+        "path": "desktop/mouse-625-search-smoke.cjs",
+        "preimageAtLocalC559AndRemoteFf96": {
+          "bytes": 29185,
+          "sha256": "a091c28ba765ed24c1277d6b62c6324f0dd1ac7b8bba60aefc3135078060d337",
+          "gitBlob": "b32d74e430049845c04a811601990e46c53154c4"
+        },
+        "reviewedOutput": {
+          "bytes": 29304,
+          "sha256": "feae168ccbb4ee36b73d2c98b7ceaddc5fcce43177d6b7ce0f2876fa2d935be2"
+        },
+        "candidatePath": "/tmp/mouse65-peer-retained-optins/candidate/desktop/mouse-625-search-smoke.cjs"
+      },
+      {
+        "group": "retained",
+        "path": "desktop/mouse-632-controls-smoke.cjs",
+        "preimageAtLocalC559AndRemoteFf96": {
+          "bytes": 8080,
+          "sha256": "b7ab31a5a79cb41631982ec15a2a36c4204bf50a6a262449ada1b8f202ce0d8d",
+          "gitBlob": "23635cedee2299a5d74e82a21f656cc9783c89f4"
+        },
+        "reviewedOutput": {
+          "bytes": 8224,
+          "sha256": "6370f72329bfc1b9449fe0b2c19e1da1a8c9a5a3296d4ecdafae530df2fad750"
+        },
+        "candidatePath": "/tmp/mouse65-peer-retained-optins/candidate/desktop/mouse-632-controls-smoke.cjs"
+      },
+      {
+        "group": "retained",
+        "path": "desktop/mouse-633-context-smoke.cjs",
+        "preimageAtLocalC559AndRemoteFf96": {
+          "bytes": 20040,
+          "sha256": "0764c2a2624b31077e741bf90c31063b8fc5a1e3ead23bb4baa6e64bc90922b4",
+          "gitBlob": "8b096cc229dee1faed03447d917363516e8b3cd1"
+        },
+        "reviewedOutput": {
+          "bytes": 20059,
+          "sha256": "717fc26f356c1d7b972cf05a911420930b3bce5fcbe14ba0cd4fbf5b3911dd12"
+        },
+        "candidatePath": "/tmp/mouse65-peer-retained-optins/candidate/desktop/mouse-633-context-smoke.cjs"
+      },
+      {
+        "group": "retained",
+        "path": "desktop/mouse-634-chrome-reference.cjs",
+        "preimageAtLocalC559AndRemoteFf96": {
+          "bytes": 8081,
+          "sha256": "ef59e06396b43873755739062cd79211ef132e4a0e4a36871631a9718e102096",
+          "gitBlob": "fc334a6189ff474934ab8b65966ab5257183d952"
+        },
+        "reviewedOutput": {
+          "bytes": 8747,
+          "sha256": "4fe2f5f1669eb71719c70cd23c9da8010e2be6be0a865b93d2eb23642e127ca1"
+        },
+        "candidatePath": "/tmp/mouse65-peer-retained-optins/candidate/desktop/mouse-634-chrome-reference.cjs"
+      },
+      {
+        "group": "retained",
+        "path": "desktop/mouse-635-layout-smoke.cjs",
+        "preimageAtLocalC559AndRemoteFf96": {
+          "bytes": 16241,
+          "sha256": "4a269a75e4783e8b40016e07c1bce97cf7c1ebbe86dfe5e6e62181e8fea8f973",
+          "gitBlob": "19a54026611077bd72b8ad1fdc6286095f6d8bb9"
+        },
+        "reviewedOutput": {
+          "bytes": 16260,
+          "sha256": "d95b76d26a4ca8cbc68c0ea0990b99a9226fa860c56653778759616ab9269bdd"
+        },
+        "candidatePath": "/tmp/mouse65-peer-retained-optins/candidate/desktop/mouse-635-layout-smoke.cjs"
+      },
+      {
+        "group": "retained",
+        "path": "desktop/mouse-635-library-smoke.cjs",
+        "preimageAtLocalC559AndRemoteFf96": {
+          "bytes": 26063,
+          "sha256": "285413f4df7be0378b413e4939ce0aa0e44e72dabf45ad6bc2f040a540834024",
+          "gitBlob": "6f2a8f44efb0dc9af36ac149dea56103d746bbc2"
+        },
+        "reviewedOutput": {
+          "bytes": 26233,
+          "sha256": "2f53678a5024cbba9c65382db302cdea37cc8f2c89d2b58141c4c83ac749bfb1"
+        },
+        "candidatePath": "/tmp/mouse65-peer-retained-optins/candidate/desktop/mouse-635-library-smoke.cjs"
+      },
+      {
+        "group": "retained",
+        "path": "desktop/mouse-637-library-actions-smoke.cjs",
+        "preimageAtLocalC559AndRemoteFf96": {
+          "bytes": 34141,
+          "sha256": "c15232948f85dd10962beacddc3dacf0954d2b6ca801b8fbf8e94cf98ae2faca",
+          "gitBlob": "358322a9596236d843f643dfbc7054d7af517820"
+        },
+        "reviewedOutput": {
+          "bytes": 34272,
+          "sha256": "3d2ffcce1230a9fdad551e1d9ac42bf3490fad911e89113409b5a37cf23d8d7e"
+        },
+        "candidatePath": "/tmp/mouse65-peer-retained-optins/candidate/desktop/mouse-637-library-actions-smoke.cjs"
+      },
+      {
+        "group": "retained",
+        "path": "desktop/mouse-637-update-ui-smoke.cjs",
+        "preimageAtLocalC559AndRemoteFf96": {
+          "bytes": 18349,
+          "sha256": "5519e79f5ec92c1139f57ce95d0e9d425958a478ce5e5687019eeea89895b380",
+          "gitBlob": "49f4ff6ee0b72b50db871c6c2ef53c8be129499c"
+        },
+        "reviewedOutput": {
+          "bytes": 18387,
+          "sha256": "ba7919da582d997f9f0c2bfa9fcc63f0ba137bf9f7f857f547debe779eb398ce"
+        },
+        "candidatePath": "/tmp/mouse65-peer-retained-optins/candidate/desktop/mouse-637-update-ui-smoke.cjs"
+      },
+      {
+        "group": "retained",
+        "path": "tools/test_mouse665_windows_retained_dispatch.py",
+        "preimageAtLocalC559AndRemoteFf96": null,
+        "reviewedOutput": {
+          "bytes": 95728,
+          "sha256": "db7ec0393903710cb3a5a160c551c627468adbb18f3e401b08e9d48f643add37"
+        },
+        "candidatePath": "/tmp/mouse65-peer-retained-optins/candidate/tools/test_mouse665_windows_retained_dispatch.py"
+      }
+    ],
+    "preimagesProvedAtRemoteFf96": "desktop/tools whole tree IDs are identical to immutable localc559. Both new test paths are absent in that base. No per-file assumption or whole-root equivalence is used."
+  },
+  "safeHandoffProcedure": [
+    {
+      "step": 1,
+      "action": "Keep the active owner worktree, index, canonical Source1 ref and running/finished Source1 evidence untouched."
+    },
+    {
+      "step": 2,
+      "action": "Use remoteff96 as the review commit parent and40c71c2b238252c0d7a6bedf31c43be3ae822cea as its base tree. Overlay only the16 reviewed paths and verify each preimage/output identity; preserve every other root entry, including fresh roadmap/docs/infra/website."
+    },
+    {
+      "step": 3,
+      "action": "Persist that non-trigger review packet plus manifest/peer/integration evidence. It is a source handoff, not a second canonical Source1 activation or publication."
+    },
+    {
+      "step": 4,
+      "action": "Let the existing owner compose futureSource2 after its signed56 migration and otherWIP changes. At that immutable new parent, each path must still equal the recorded preimage or already equal the reviewed output; any third value requires a targeted merge/review. Keep disjoint account-upgrade/workflow/native/common changes."
+    },
+    {
+      "step": 5,
+      "action": "Bind any later source/native acceptance to the actual composedSource2 bytes. Root has integration execution evidence separately; this metadata audit does not transfer Source1/local/64 acceptance or replace required published-Mac65 ancestry and publication order."
+    }
+  ],
+  "rootReportedUpdatesNotIndependentlyFetchedHere": {
+    "reviewBranch": "mouse/prepare65-windows-integration",
+    "commit": "3a309c15bce642e8bb6ee45dd378a294cc421c99",
+    "parent": "ff96e4b0c0acbdae0ef73ab4f27eb15785970731",
+    "tree": "9e0d43e669894571b75941c9565f3dfb61a80786",
+    "rootVerification": "Full16 remote readbacks542364 bytes; all228 root entries checked, only desktop/tools changed.",
+    "retainedEvidenceCommit": "80c9ee61",
+    "integrationEvidenceRoot": "/workspace/scratch/45f4a6378df3/mouse64-root/windows65-integration-evidence/",
+    "integrationResult": "198 Python tests passed. Initial Node missing-local-Electron import failure preserved; recovery686 passed of688 total,2 skipped, command27.546s;2172 source files unchanged.",
+    "source1Status": "Root reports wholeFAIL; UI147209956840 step9 renderer failed and readiness147209957186 step3 probe/upload failed; two native jobs skipped. This reviewer did not fetch run logs/artifacts.",
+    "activeOwnerNewState": "Root reports our seven paint/input paths already applied by owner; retained9 not yet observed there. Not independently reread after that update.",
+    "mainHandoff": "dba63695 currently contains earlier IN_PROGRESS wording; root plans to correct it with observed Source1 FAILURE after checkpoint."
+  },
+  "limits": {
+    "testsExecuted": false,
+    "nativeExecuted": false,
+    "logsOrArchivesFetched": false,
+    "credentialsAccessed": false,
+    "sourceWorktreesModified": false,
+    "gitRefsModified": false,
+    "source65Accepted": false,
+    "publicationAllowed": false,
+    "remoteReadsOnly": "Three Git metadata GETs: exact commit, canonical ref and untruncated root tree. No action/log/ZIP requests."
+  }
+}

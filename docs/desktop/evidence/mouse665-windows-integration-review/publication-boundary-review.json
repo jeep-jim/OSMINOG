@@ -1,0 +1,669 @@
+{
+  "schema": 1,
+  "kind": "mouse665-windows-publication-boundary-readonly",
+  "status": "NOT_READY",
+  "createdAtUTC": "2026-12-08T04:55:47.328412+00:00",
+  "author": "/root/release_audit",
+  "publicationAllowed": false,
+  "sourceAcceptanceClaimed": false,
+  "physicalPhoneVerified": false,
+  "fullAcceptanceClaimed": false,
+  "scope": {
+    "task": "Map existing Windows65 publication preparation and unresolved factual preconditions; Mac65 must publish first; do not publish Windows64.",
+    "sourceRepositoriesReadOnly": [
+      "jeep-jim/OSMINOG",
+      "jeep-jim/OSMINOG-Releases"
+    ],
+    "artifactOnlyWrite": "/tmp/mouse65-publication-boundary/report.json",
+    "scaffoldCreated": false,
+    "foreignWorktreesModified": false,
+    "refsModified": false,
+    "testsRun": false,
+    "nativeLogsOrArchivesFetched": false,
+    "publicationExecuted": false
+  },
+  "authoritativeProjectContext": {
+    "independentlyReadMain": "d6de59d2bc79fbf077fc03d95f81d1547f3777bb",
+    "taskUrl": "https://github.com/jeep-jim/OSMINOG/blob/d6de59d2bc79fbf077fc03d95f81d1547f3777bb/docs/desktop/2026-12-08-mouse665-session-vault-fullscreen.md",
+    "taskBlob": "abeba1bc6dedc89e0606bc77bdc96de3478786e3",
+    "roadmapUrl": "https://github.com/jeep-jim/OSMINOG/blob/d6de59d2bc79fbf077fc03d95f81d1547f3777bb/MOUSE_BROWSER_ROADMAP.md",
+    "roadmapBlob": "bbb56aa2a3f0030e79c30908daf250b9be47c8c0",
+    "recordedOrder": [
+      "macOS 6.0.65 arm64",
+      "Windows 6.0.65 x64"
+    ],
+    "separateWindows64PublicationForbidden": true,
+    "laterRootSteering": {
+      "mainShort": "dba63695",
+      "integrationCheckpointShort": "3a309c15",
+      "source1Outcome": "FAIL",
+      "source1CompletionUTCClock": "04:32:37",
+      "failedJobs": [
+        "public-readiness",
+        "ui-contracts"
+      ],
+      "nativeJobs": "both skipped",
+      "provenance": "Parent /root metadata report; original logs/archives and active repair belong to the other owner. No duplicate fetch performed."
+    }
+  },
+  "existingPublisher": {
+    "root": "/tmp/mouse65-windows-publisher",
+    "head": {
+      "exitCode": 0,
+      "stdout": "94238b8c39eaca64f23e13ee63f859e31d552ad2\n",
+      "stderr": ""
+    },
+    "branch": {
+      "exitCode": 0,
+      "stdout": "fix/mouse65-windows-publisher\n",
+      "stderr": ""
+    },
+    "status": {
+      "exitCode": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    "codeAndSpecPins": [
+      {
+        "path": "tools/mouse665-windows-publish.py",
+        "size": 69917,
+        "sha256": "c9a1f5c96ef645208b1865767f57e02fcfd042cccc0ba4b5134d78d3d1f18399"
+      },
+      {
+        "path": "tools/mouse665-windows-site.py",
+        "size": 19300,
+        "sha256": "e6921917e7cd248ec1ca905dfa83e5eb7534c94f0487e375c3ff35f2b85b2a3e"
+      },
+      {
+        "path": "tools/mouse665-windows-source-review.py",
+        "size": 30828,
+        "sha256": "897c9b60acd9aa8ece0312da5d155ef56f32f2e16130fbbedddced047c6f25e8"
+      },
+      {
+        "path": "tools/mouse665-windows-publication-review.py",
+        "size": 35132,
+        "sha256": "87aa3479b9ec38ae1772555b0195acbf5b8738d31a8c8d8d0bb8bd0a7d7f8fe9"
+      },
+      {
+        "path": "verify-mouse665-windows-publisher-proofs.py",
+        "size": 12810,
+        "sha256": "ef75b2babbf09f90e828a70f08a66b4344a17d9b2ae92338079674c9969392b9"
+      },
+      {
+        "path": ".github/workflows/review-mouse665-windows-source.yml",
+        "size": 2760,
+        "sha256": "1e77b2525bff80646fba253b2ea679c9b3ce49a431d881b74129cf2edefac763"
+      },
+      {
+        "path": ".github/workflows/review-mouse665-windows-publication.yml",
+        "size": 3529,
+        "sha256": "ae5b72af35604511ee097f9c090da73f46fd0b0dbd8b0e85810f70e60c8f9e10"
+      },
+      {
+        "path": ".github/workflows/publish-mouse665-windows.yml",
+        "size": 9294,
+        "sha256": "0a33aafceb3c1cb57dc42841f6aa68044b407d8e736e238ea5557accfe747d0d"
+      },
+      {
+        "path": "tools/mouse665-windows-pin.json",
+        "size": 1931,
+        "sha256": "c253649c2513ac2eedd6d3ae85d077955e4bd87d0c20f9b1551e0552a7ba8789"
+      },
+      {
+        "path": "tools/mouse665-windows-macos-prerequisite.json",
+        "size": 119,
+        "sha256": "e1c770707e3b49d55bfe2701d87355de7dee8b1b3c8ab0e26749b491f748dcd9"
+      },
+      {
+        "path": "tools/mouse665-windows-source-review.json",
+        "size": 70,
+        "sha256": "b6e1c865243b57e8ff3a6ffde3b96ed43012a6edaa10c94cdd2a929382300112"
+      },
+      {
+        "path": "tools/mouse665-windows-publication-review.json",
+        "size": 304,
+        "sha256": "a665cceff2a6d5b257d9ff126e387502821472cd00df1b5dcbee4eeffb99911c"
+      },
+      {
+        "path": "tools/mouse665-windows-publication-contract.md",
+        "size": 8544,
+        "sha256": "51f9b02e210b88366e54095fe5605494d7850522aa302816a1af92708a545e04"
+      },
+      {
+        "path": "tools/mouse665-windows-final-report-contract.json",
+        "size": 26857,
+        "sha256": "ad8078610a6c69d7fb4fb90a2910f656e21c04c4d4c0829b921e24d849ea99cd"
+      },
+      {
+        "path": "tools/mouse665-windows-final-report-contract.md",
+        "size": 5689,
+        "sha256": "385278fea13efb77d6ee2c3ecdb6d8dcb88f58d7f77ee1361cab366cf4b634da"
+      },
+      {
+        "path": "tools/mouse665-windows-final-audit.cjs",
+        "size": 61280,
+        "sha256": "31d226b3fbee6fe03c2dbbd93c137ac9fbe7b2708b41c76755db08207946c425"
+      },
+      {
+        "path": "tools/mouse665-review-transport.cjs",
+        "size": 23552,
+        "sha256": "365e5d1361f932b6bead037b8162c340999b4b99f3945536b9e301116e9cbf92"
+      }
+    ],
+    "specs": {
+      "tools/mouse665-windows-pin.json": {
+        "schema": 1,
+        "version": "6.0.65",
+        "scope": "windows",
+        "template": true,
+        "readiness": "NOT_READY",
+        "publicationMode": "desktop-channels-and-website",
+        "physicalPhoneVerified": false,
+        "fullAcceptance": false,
+        "source": null,
+        "workflow": ".github/workflows/mouse-windows-ui65.yml",
+        "workflowSha256": null,
+        "branch": "mouse/windows65-session-continuity",
+        "run": null,
+        "attempt": null,
+        "jobs": {},
+        "artifacts": {},
+        "files": {},
+        "macosPublished": null,
+        "protectedFeeds": {},
+        "changes": [
+          "Вход и регистрация Mouse ID сохраняют открытые страницы и черновики; аккаунт остаётся выбранным до явного выхода.",
+          "Пароли сайтов сохраняются без ввода ключа; ключ нужен для явного просмотра сохранённых паролей.",
+          "Полноэкранный режим сайтов скрывает панели Mouse; вкладки одного окна помещаются в одной строке с уменьшением до значков.",
+          "Активная вкладка сохраняет общий цвет карточек и плавно становится прозрачной от середины к нижнему краю; превью показывают изображение целиком без обрезки.",
+          "При переключении комнат видны их названия и край соседней комнаты. Нора начинает открываться без ожидания снимков страниц.",
+          "Сохранены блокнот, документы, редактор снимков, локальный профиль и Флэш; проверяются оба пути обновления с опубликованной Windows 6.0.56."
+        ]
+      },
+      "tools/mouse665-windows-macos-prerequisite.json": {
+        "schema": 1,
+        "version": "6.0.65",
+        "readiness": "NOT_READY",
+        "macosPublished": null,
+        "protectedFeeds": {}
+      },
+      "tools/mouse665-windows-source-review.json": {
+        "schema": 1,
+        "source": null,
+        "run": null,
+        "attempt": null
+      },
+      "tools/mouse665-windows-publication-review.json": {
+        "schema": 1,
+        "source": null,
+        "publisher": null,
+        "run": null,
+        "attempt": null,
+        "sourceReview": {
+          "sha": null,
+          "run": null,
+          "attempt": null,
+          "artifact": {
+            "id": null,
+            "name": null,
+            "job": "review-source",
+            "size": null,
+            "sha256": null
+          }
+        }
+      }
+    },
+    "runtimeValidationByThisReview": false,
+    "ownership": "Existing active-owner checkout; reuse and coordinate, do not create a second scaffold."
+  },
+  "sourceObservation": {
+    "root": "/tmp/mouse65-windows-release",
+    "head": {
+      "exitCode": 0,
+      "stdout": "ca71a6452b4dfd41c8ab3590c16d245b64fb926e\n",
+      "stderr": ""
+    },
+    "status": {
+      "exitCode": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    "selectedPins": [
+      {
+        "path": ".github/workflows/mouse-windows-ui65.yml",
+        "size": 15890,
+        "sha256": "d051a3379f89f99a5cbbabd8fe4f977d9d6c777711bc929d541a183ba1c6cf30"
+      },
+      {
+        "path": "infra/mouse-services/public-probe.py",
+        "size": 6621,
+        "sha256": "20da3dd3d0dacf1c77d5cfb68c8baa7ebc1fa515868061492da47addd11ed989"
+      },
+      {
+        "path": "infra/mouse-services/test_public_probe65.py",
+        "size": 3616,
+        "sha256": "35e72a25826d2ec3ae6a3bed434414b7ebe90255862e88f9c37da80f534cbdf0"
+      },
+      {
+        "path": "tools/mouse665-windows-account-upgrade.py",
+        "size": 17626,
+        "sha256": "278f1ea86c4ccf3949478b351c60dc834f365e99b87365e65f7370b767facf15"
+      },
+      {
+        "path": "tools/mouse665-windows-account-upgrade.cjs",
+        "size": 27258,
+        "sha256": "8e46b9a8b6f88870ec51977748d8b64edba7b5926b9fa3074e21e35e0ce05814"
+      },
+      {
+        "path": "tools/mouse665-windows-account-upgrade-evidence.py",
+        "size": 27007,
+        "sha256": "ca882c5bc3d5c2b61bc9ef88093b39398b70287d96df809c0b88ac0ef5961a55"
+      },
+      {
+        "path": "tools/test_mouse665_windows_account_upgrade.py",
+        "size": 25664,
+        "sha256": "8ec5b75d6305575a223f8b38ec8eff526d3fc7d4a08773cb8ed48cb52b4a012f"
+      },
+      {
+        "path": "tools/mouse665-windows-common.py",
+        "size": 20188,
+        "sha256": "c924a404ec97b17c9552f8239e4c9c0e25828f7c3428bc1936bbc902ba905744"
+      },
+      {
+        "path": "tools/mouse665-windows-native.py",
+        "size": 28454,
+        "sha256": "42e78fc8a67bc53b9d4fce033e8a0b2d444ba37fef5cb31d0dbec181d1303d45"
+      },
+      {
+        "path": "tools/mouse665-windows-verify.py",
+        "size": 7233,
+        "sha256": "f140a6556296fb0b6f128ae7e91031de8a8e0b1217f62de66042cceb2e7b8460"
+      }
+    ],
+    "diagnosticSource1": {
+      "sha": "ff96e4b0c0acbdae0ef73ab4f27eb15785970731",
+      "run": 47987054655,
+      "attempt": 1,
+      "url": "https://github.com/jeep-jim/OSMINOG/actions/runs/47987054655",
+      "workflowBlob": "8aa16bfbdfde584f1cfbf28db108ac58c100f314",
+      "workflowSha256": "1fbf6c0f41b6b51166644379abf9c8f346c89e9d60867c1235d6ee34b3e87d12",
+      "persistentFlagPresent": false,
+      "accepted": false,
+      "basis": "Immutable Source1 workflow was fetched independently; terminal status comes from the later parent metadata report."
+    },
+    "ownerCorrectionsNowObserved": [
+      {
+        "path": ".github/workflows/mouse-windows-ui65.yml",
+        "line": 28,
+        "fact": "Actual staged command now includes --require-persistent-device-sessions."
+      },
+      {
+        "path": ".github/workflows/mouse-windows-ui65.yml",
+        "line": 65,
+        "fact": "Actual staged mandatory command discovers test_public_probe65.py."
+      },
+      {
+        "path": "tools/mouse665-windows-native.py",
+        "lines": [
+          249,
+          328,
+          332,
+          334
+        ],
+        "fact": "Actual staged driver invokes and independently verifies the dedicated signed-in56 account-upgrade and records actualSignedIn56UpgradeVerified."
+      }
+    ],
+    "qualification": "These are observed working-tree changes, not accepted source/native/publication evidence. The source workflow changed during this read-only review; the obsolete Source1 deficiency is not asserted against the corrected live bytes."
+  },
+  "remotePreparation": {
+    "releasesMainObserved": "13ed6dddd0122a6454903eec72fc7d15dc5dc27a",
+    "matchingRefsEndpoint": "https://api.github.com/repos/jeep-jim/OSMINOG-Releases/git/matching-refs/heads/mouse/",
+    "matchingRefsCount": 53,
+    "relevantTriggerRefsAbsentAtObservation": [
+      "mouse/review65-windows-source",
+      "mouse/publish65-windows-session",
+      "mouse/review65-windows-publication"
+    ],
+    "observationLimit": "Closed mouse/ refs inventory earlier in this pass, not a perpetual guarantee. Re-read only immediately before any authorized activation.",
+    "frozenCheckoutDependencies": [
+      {
+        "sha": "24dee34c706b2c5da03e185ea2493617ded58e84",
+        "localCommit": {
+          "exitCode": 0,
+          "stdout": "24dee34c706b2c5da03e185ea2493617ded58e84\ne2d84e3e07ea28772b805f5a8411a4a83951194b\ndd47753892399a21c5d1e3cc5741c4a078d1df86\nRequire actual signed-in Windows56 vault migration before publishing65\n",
+          "stderr": ""
+        },
+        "references": [
+          ".github/workflows/review-mouse665-windows-source.yml:36",
+          ".github/workflows/review-mouse665-windows-publication.yml:42",
+          "tools/mouse665-windows-source-review.py:22",
+          "tools/mouse665-windows-publication-review.py:24"
+        ],
+        "remoteObservation": {
+          "status": 404,
+          "repository": "jeep-jim/OSMINOG-Releases",
+          "url": "https://api.github.com/repos/jeep-jim/OSMINOG-Releases/git/commits/24dee34c706b2c5da03e185ea2493617ded58e84",
+          "basis": "Actual GitHub GET earlier in this same read-only review; not re-fetched during report assembly.",
+          "meaning": "The workflow hardcoded checkout target was not available remotely at that observation. Persist the exact existing objects under non-trigger preparation refs before attempting hosted review; do not invent replacement identities."
+        }
+      },
+      {
+        "sha": "159a3c85b4c3e38a7c3d9c59cda8c9766e1bc2cb",
+        "localCommit": {
+          "exitCode": 0,
+          "stdout": "159a3c85b4c3e38a7c3d9c59cda8c9766e1bc2cb\n24dee34c706b2c5da03e185ea2493617ded58e84\n1348e144e128f9079474ecbd2d992530ebb2f3c0\nBind signed56 original source and fresh proof bytes in hosted review\n",
+          "stderr": ""
+        },
+        "references": [
+          ".github/workflows/review-mouse665-windows-publication.yml:35",
+          "tools/mouse665-windows-publication-review.py:25"
+        ],
+        "remoteObservation": {
+          "status": 404,
+          "repository": "jeep-jim/OSMINOG-Releases",
+          "url": "https://api.github.com/repos/jeep-jim/OSMINOG-Releases/git/commits/159a3c85b4c3e38a7c3d9c59cda8c9766e1bc2cb",
+          "basis": "Actual GitHub GET earlier in this same read-only review; not re-fetched during report assembly.",
+          "meaning": "The workflow hardcoded checkout target was not available remotely at that observation. Persist the exact existing objects under non-trigger preparation refs before attempting hosted review; do not invent replacement identities."
+        }
+      }
+    ]
+  },
+  "frozen64Boundary": {
+    "publisherCommit": "762624b93db92a63140707c9b45e4ae121a760ce",
+    "reviewPreparationCommit": "416639e4db0058fed2fbe42416db5c2051b6bc54",
+    "publisherSha256": "c8e317b66b80ab3f32d0403512804099a1772d10a827101d31462926daee4795",
+    "sourceReviewSha256": "f539b7d6d5602ff0138b17375263bada94bc33713e99475c97116c93f35ba51b",
+    "mac64FeedBlob": "6561e1de4df71f6475c48090257de3bfc5c429f8",
+    "mac64Source": "e5c7d8a927fc320db8ff89d9599f438f136f3d23",
+    "mac64Publisher": "e7189de4f62763215ad0aa8458922505db39636a",
+    "limitation": "These frozen64 contracts intentionally bind version64, its specific source/publisher and Mac64 protected feed. Mac65 publication changes the protected feed/registry state. They must remain historical; do not edit their pins or relabel64 acceptance as65."
+  },
+  "existing65Changes": [
+    {
+      "area": "Source contract",
+      "implementation": [
+        "tools/mouse665-windows-publish.py:23-44",
+        ".github/workflows/publish-mouse665-windows.yml"
+      ],
+      "implemented": "Version6.0.65; exact source branch/workflow; two native Windows jobs plus readiness/UI; exact five artifacts; candidate EXE/build/SHA256SUMS; modern job reuses candidate.",
+      "remaining": "Actual eligible exact-source whole4 SUCCESS and all5 original archive bytes/pins."
+    },
+    {
+      "area": "Mac prerequisite and protected feeds",
+      "implementation": [
+        "tools/mouse665-windows-source-review.py:71",
+        "tools/mouse665-windows-publish.py:485",
+        "tools/mouse665-windows-publish.py:567",
+        "tools/mouse665-windows-publish.py:686"
+      ],
+      "implemented": "Closed actualMac65 publication anchor replaces fixedMac64 anchor; finalMac65source must be ancestor; actual publication/site receipts and protected feed/registry bindings required.",
+      "remaining": "The final publicMac65 anchor and postMac65 protected bytes are still unknown; template fields must remain empty/NOT_READY."
+    },
+    {
+      "area": "Source/native semantics",
+      "implementation": [
+        "tools/mouse665-windows-publish.py:601",
+        "tools/mouse665-windows-publish.py:614",
+        "tools/mouse665-windows-publish.py:623",
+        "tools/mouse665-windows-publish.py:635",
+        "tools/mouse665-windows-publish.py:651"
+      ],
+      "implemented": "Original native65/guest56 upgrade guards plus actualowner continuity, independent signed-in56/v1vault migration and required persistent-device capability.",
+      "remaining": "New source and publisher-fresh executions must produce genuine corresponding raw reports; current owner is integrating source driver/probe changes."
+    },
+    {
+      "area": "Hosted source review",
+      "implementation": [
+        ".github/workflows/review-mouse665-windows-source.yml",
+        "tools/mouse665-windows-source-review.py"
+      ],
+      "implemented": "Exact current65 execution and source API binding, original5 source ZIP verification, Mac prerequisite verification, nine JSON outputs plus byte-preserving raw export and 16MiB bound.",
+      "remaining": "Frozen remote checkout availability, actualMac65 prerequisite, actual eligible source specification and successful hosted review."
+    },
+    {
+      "area": "Publisher/fresh/website",
+      "implementation": [
+        ".github/workflows/publish-mouse665-windows.yml",
+        "tools/mouse665-windows-publish.py",
+        "tools/mouse665-windows-site.py"
+      ],
+      "implemented": "Five-job publisher; same candidate freshinstall with real publisher execution; both56 update routes, owner and signed56 migration; anonymous package streams; Windowsfeed-only change; preserved nonWindows feeds/history; same-origin website checks.",
+      "remaining": "An independently reviewed READY65 pin from actual acceptedsource; all five real publisher jobs and public readbacks. No mutation is authorized by this report."
+    },
+    {
+      "area": "Hosted post-review and final audit",
+      "implementation": [
+        "tools/mouse665-windows-publication-review.py",
+        "verify-mouse665-windows-publisher-proofs.py",
+        "tools/mouse665-windows-final-audit.cjs",
+        "tools/mouse665-windows-final-report-contract.json",
+        "tools/mouse665-review-transport.cjs"
+      ],
+      "implemented": "Dedicated65 source-review artifact/API binding; fresh/publication/site full-byte checks; sixteen outputs and original raw owner/signed56 proof bytes; final assembly with actual APIs and falsephysical flags.",
+      "remaining": "Actual completed publisher/source-review executions, artifacts and streams. Final transport artifact may remain metadata-only per staged contract; do not add recursive archive gates."
+    }
+  ],
+  "remainingPreconditions": [
+    {
+      "id": "remote-frozen-checkouts",
+      "state": "CONCRETE_PREPARATION_GAP",
+      "action": "Owner/root can preserve exact existing24dee and159a commits in OSMINOG-Releases under non-trigger preparation refs and verify full bytes; currently both hardcoded remote GETs were404. Keep trigger branches absent until their actual specifications are ready.",
+      "mustNot": "Do not swap arbitrary HEADs or invent commit pins."
+    },
+    {
+      "id": "source1-repair",
+      "state": "ALREADY_BEING_CORRECTED_BY_OWNER",
+      "action": "Use the owner corrected workflow/probe/signed56 driver in a new exact source execution. Source1 remains FAIL and cannot become finalpin.",
+      "mustNot": "Do not duplicate these staged edits, relabel diagnostic evidence, or backfill reports."
+    },
+    {
+      "id": "mac65-public-anchor",
+      "state": "REQUIRES_FUTURE_ACTUAL_PUBLICATION",
+      "action": "After actual accepted Mac65 release, bind source/run/attempt, publisher/run/attempt, releaseId, feedBlob, package size/SHA256, release snapshot/receipt/site result SHA256 and two original publication/site artifact inventories.",
+      "mustNot": "No guessed anchor or copied Mac64 pin."
+    },
+    {
+      "id": "post-mac-protected-state",
+      "state": "REQUIRES_FUTURE_ACTUAL_PUBLICATION",
+      "action": "Capture Mac/Android/TV/Linux feeds and registry exact blobs after finalMac65; preserve the actualWindows56 predecessor. Ensure Windows65 contains the finalMac65 source ancestor.",
+      "mustNot": "Do not freeze preMac65 state as the finalprotected65 map."
+    },
+    {
+      "id": "eligible-source-acceptance",
+      "state": "REQUIRES_ACTUAL_RUN_AND_FULL_PROOFS",
+      "action": "Exact final source: all4 jobs SUCCESS, all5 archives fully verified, samecandidate primary/modern, persistent-required readiness, native/currentowner/guest56/signed56 proofs and original process identities.",
+      "mustNot": "No64PASS reuse, no acceptance based on unit tests or metadata alone."
+    },
+    {
+      "id": "publication-and-post",
+      "state": "REQUIRES_ACTUAL_LATER_EXECUTIONS",
+      "action": "After source-reviewSUCCESS and concretepin review, original publisher5jobchain, freshsamepackage, release/feed/site readbacks, then independentpostreview and completefinalaudit.",
+      "mustNot": "No publication from templates, missing evidence or this read-only report."
+    }
+  ],
+  "safePreparationBeforeMac65Public": [
+    "Coordinate with the existing publisher/source owner; keep their checkout intact and avoid a parallel scaffold.",
+    "Review/freeze the already present65 code/spec schemas and preserve exact required frozen Git objects under non-trigger preparation refs when separately authorized.",
+    "Complete the already active source corrections and portable gates; run only the separately authorized current65 source CI. Every later change requires honest exact-source binding.",
+    "Keep publisher/mac-prerequisite NOT_READY, source/review specs null and all physical/fullacceptance flags false until actual evidence permits them.",
+    "Preserve existingWindows64 fixes/evidence as historical material and regression inputs; do not activate64 publication."
+  ],
+  "handoffOrder": [
+    "Actual public Mac65 anchor and protected state",
+    "Eligible Windows65 exact source containing that finalMac65source; whole4/5 evidence",
+    "Hosted independent source review; actual9 outputs and APIs",
+    "Concrete reviewed READY65 publisher pin",
+    "Publisher preflight/prepare/fresh-windows/publish/website",
+    "Independent post-review16 outputs and final65 audit with original raw evidence"
+  ],
+  "limits": [
+    "No publisher/source runtime tests were run in this review. Presence and linkage of the existing scaffold are not runtime acceptance.",
+    "No native job log, original ZIP, package, release asset, or website stream was downloaded by this review.",
+    "Source1 terminal FAIL is attributed to root metadata; the immutable workflow deficiency was independently read.",
+    "The active source working tree changed during the review. The closing pins below describe only the exact currently observed files, not a future commit.",
+    "The frozen commits remote404 and closed refs inventory are time-bounded observations; publication activation requires fresh metadata verification by the authorized owner."
+  ],
+  "closing": {
+    "publisherHead": {
+      "exitCode": 0,
+      "stdout": "94238b8c39eaca64f23e13ee63f859e31d552ad2\n",
+      "stderr": ""
+    },
+    "publisherStatus": {
+      "exitCode": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    "publisherSelectedFilesUnchangedDuringAssembly": true,
+    "sourceHead": {
+      "exitCode": 0,
+      "stdout": "ca71a6452b4dfd41c8ab3590c16d245b64fb926e\n",
+      "stderr": ""
+    },
+    "sourceStatus": {
+      "exitCode": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    "sourceSelectedFilesUnchangedDuringAssembly": true,
+    "publisherPins": [
+      {
+        "path": "tools/mouse665-windows-publish.py",
+        "size": 69917,
+        "sha256": "c9a1f5c96ef645208b1865767f57e02fcfd042cccc0ba4b5134d78d3d1f18399"
+      },
+      {
+        "path": "tools/mouse665-windows-site.py",
+        "size": 19300,
+        "sha256": "e6921917e7cd248ec1ca905dfa83e5eb7534c94f0487e375c3ff35f2b85b2a3e"
+      },
+      {
+        "path": "tools/mouse665-windows-source-review.py",
+        "size": 30828,
+        "sha256": "897c9b60acd9aa8ece0312da5d155ef56f32f2e16130fbbedddced047c6f25e8"
+      },
+      {
+        "path": "tools/mouse665-windows-publication-review.py",
+        "size": 35132,
+        "sha256": "87aa3479b9ec38ae1772555b0195acbf5b8738d31a8c8d8d0bb8bd0a7d7f8fe9"
+      },
+      {
+        "path": "verify-mouse665-windows-publisher-proofs.py",
+        "size": 12810,
+        "sha256": "ef75b2babbf09f90e828a70f08a66b4344a17d9b2ae92338079674c9969392b9"
+      },
+      {
+        "path": ".github/workflows/review-mouse665-windows-source.yml",
+        "size": 2760,
+        "sha256": "1e77b2525bff80646fba253b2ea679c9b3ce49a431d881b74129cf2edefac763"
+      },
+      {
+        "path": ".github/workflows/review-mouse665-windows-publication.yml",
+        "size": 3529,
+        "sha256": "ae5b72af35604511ee097f9c090da73f46fd0b0dbd8b0e85810f70e60c8f9e10"
+      },
+      {
+        "path": ".github/workflows/publish-mouse665-windows.yml",
+        "size": 9294,
+        "sha256": "0a33aafceb3c1cb57dc42841f6aa68044b407d8e736e238ea5557accfe747d0d"
+      },
+      {
+        "path": "tools/mouse665-windows-pin.json",
+        "size": 1931,
+        "sha256": "c253649c2513ac2eedd6d3ae85d077955e4bd87d0c20f9b1551e0552a7ba8789"
+      },
+      {
+        "path": "tools/mouse665-windows-macos-prerequisite.json",
+        "size": 119,
+        "sha256": "e1c770707e3b49d55bfe2701d87355de7dee8b1b3c8ab0e26749b491f748dcd9"
+      },
+      {
+        "path": "tools/mouse665-windows-source-review.json",
+        "size": 70,
+        "sha256": "b6e1c865243b57e8ff3a6ffde3b96ed43012a6edaa10c94cdd2a929382300112"
+      },
+      {
+        "path": "tools/mouse665-windows-publication-review.json",
+        "size": 304,
+        "sha256": "a665cceff2a6d5b257d9ff126e387502821472cd00df1b5dcbee4eeffb99911c"
+      },
+      {
+        "path": "tools/mouse665-windows-publication-contract.md",
+        "size": 8544,
+        "sha256": "51f9b02e210b88366e54095fe5605494d7850522aa302816a1af92708a545e04"
+      },
+      {
+        "path": "tools/mouse665-windows-final-report-contract.json",
+        "size": 26857,
+        "sha256": "ad8078610a6c69d7fb4fb90a2910f656e21c04c4d4c0829b921e24d849ea99cd"
+      },
+      {
+        "path": "tools/mouse665-windows-final-report-contract.md",
+        "size": 5689,
+        "sha256": "385278fea13efb77d6ee2c3ecdb6d8dcb88f58d7f77ee1361cab366cf4b634da"
+      },
+      {
+        "path": "tools/mouse665-windows-final-audit.cjs",
+        "size": 61280,
+        "sha256": "31d226b3fbee6fe03c2dbbd93c137ac9fbe7b2708b41c76755db08207946c425"
+      },
+      {
+        "path": "tools/mouse665-review-transport.cjs",
+        "size": 23552,
+        "sha256": "365e5d1361f932b6bead037b8162c340999b4b99f3945536b9e301116e9cbf92"
+      }
+    ],
+    "sourcePins": [
+      {
+        "path": ".github/workflows/mouse-windows-ui65.yml",
+        "size": 15890,
+        "sha256": "d051a3379f89f99a5cbbabd8fe4f977d9d6c777711bc929d541a183ba1c6cf30"
+      },
+      {
+        "path": "infra/mouse-services/public-probe.py",
+        "size": 6621,
+        "sha256": "20da3dd3d0dacf1c77d5cfb68c8baa7ebc1fa515868061492da47addd11ed989"
+      },
+      {
+        "path": "infra/mouse-services/test_public_probe65.py",
+        "size": 3616,
+        "sha256": "35e72a25826d2ec3ae6a3bed434414b7ebe90255862e88f9c37da80f534cbdf0"
+      },
+      {
+        "path": "tools/mouse665-windows-account-upgrade.py",
+        "size": 17626,
+        "sha256": "278f1ea86c4ccf3949478b351c60dc834f365e99b87365e65f7370b767facf15"
+      },
+      {
+        "path": "tools/mouse665-windows-account-upgrade.cjs",
+        "size": 27258,
+        "sha256": "8e46b9a8b6f88870ec51977748d8b64edba7b5926b9fa3074e21e35e0ce05814"
+      },
+      {
+        "path": "tools/mouse665-windows-account-upgrade-evidence.py",
+        "size": 27007,
+        "sha256": "ca882c5bc3d5c2b61bc9ef88093b39398b70287d96df809c0b88ac0ef5961a55"
+      },
+      {
+        "path": "tools/test_mouse665_windows_account_upgrade.py",
+        "size": 25664,
+        "sha256": "8ec5b75d6305575a223f8b38ec8eff526d3fc7d4a08773cb8ed48cb52b4a012f"
+      },
+      {
+        "path": "tools/mouse665-windows-common.py",
+        "size": 20188,
+        "sha256": "c924a404ec97b17c9552f8239e4c9c0e25828f7c3428bc1936bbc902ba905744"
+      },
+      {
+        "path": "tools/mouse665-windows-native.py",
+        "size": 28454,
+        "sha256": "42e78fc8a67bc53b9d4fce033e8a0b2d444ba37fef5cb31d0dbec181d1303d45"
+      },
+      {
+        "path": "tools/mouse665-windows-verify.py",
+        "size": 7233,
+        "sha256": "f140a6556296fb0b6f128ae7e91031de8a8e0b1217f62de66042cceb2e7b8460"
+      }
+    ]
+  }
+}

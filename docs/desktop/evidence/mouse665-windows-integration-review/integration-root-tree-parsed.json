@@ -1,0 +1,1809 @@
+{
+  "sha": "9e0d43e669894571b75941c9565f3dfb61a80786",
+  "url": "https://api.github.com/repos/jeep-jim/OSMINOG/git/trees/9e0d43e669894571b75941c9565f3dfb61a80786",
+  "tree": [
+    {
+      "path": ".github",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "3da18b112f9f0502668865c9d97b275d6caa35a7",
+      "url": "https://api.github.com/repos/jeep-jim/OSMINOG/git/trees/3da18b112f9f0502668865c9d97b275d6caa35a7"
+    },
+    {
+      "path": "AGENTS.md",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "02de612d3998d19ff2d281e3b7f870a9409b8ab4",
+      "size": 8453,
+      "url": "https://api.github.com/repos/jeep-jim/OSMINOG/git/blobs/02de612d3998d19ff2d281e3b7f870a9409b8ab4"
+    },
+    {
+      "path": "MOUSE_BROWSER_ROADMAP.md",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "4e8661c7215ddf727e91fd39d38e12bc5eef0850",
+      "size": 7960,
+      "url": "https://api.github.com/repos/jeep-jim/OSMINOG/git/blobs/4e8661c7215ddf727e91fd39d38e12bc5eef0850"
+    },
+    {
+      "path": "OSMINOG_BROWSER_ROADMAP.md",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "33fdb0644a531d0561acf6089cf50d6e6b8c3072",
+      "size": 427785,
+      "url": "https://api.github.com/repos/jeep-jim/OSMINOG/git/blobs/33fdb0644a531d0561acf6089cf50d6e6b8c3072"
+    },
+    {
+      "path": "OSMINOG_BUILD.json",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "9471df80853ba651ca6592201621385d791fd531",
+      "size": 1181,
+      "url": "https://api.github.com/repos/jeep-jim/OSMINOG/git/blobs/9471df80853ba651ca6592201621385d791fd531"
+    },
+    {
+      "path": "OSMINOG_MOBILE_ROADMAP.md",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "4070645f65c2da03a0a8c68bf42e17c806c894d8",
+      "size": 117763,
+      "url": "https://api.github.com/repos/jeep-jim/OSMINOG/git/blobs/4070645f65c2da03a0a8c68bf42e17c806c894d8"
+    },
+    {
+      "path": "OSMINOG_PROJECT_LOG.md",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "3c39afa2583f686bb951e75b43831314600ace37",
+      "size": 354845,
+      "url": "https://api.github.com/repos/jeep-jim/OSMINOG/git/blobs/3c39afa2583f686bb951e75b43831314600ace37"
+    },
+    {
+      "path": "OSMINOG_ROADMAP.md",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "3d9569b7898d144ed3ebfb24d15ecbfa666fbbb6",
+      "size": 211682,
+      "url": "https://api.github.com/repos/jeep-jim/OSMINOG/git/blobs/3d9569b7898d144ed3ebfb24d15ecbfa666fbbb6"
+    },
+    {
+      "path": "OSMINOG_ROADMAP_3.18.2_EXECUTION_CORE.md",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "09cd322a663706e692367aaa41baab9cd2dc5896",
+      "size": 2839,
+      "url": "https://api.github.com/repos/jeep-jim/OSMINOG/git/blobs/09cd322a663706e692367aaa41baab9cd2dc5896"
+    },
+    {
+      "path": "OSMINOG_ROADMAP_3.19.0_CORE_RESET.md",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "c06952a7fbc5bbd9bab0b20f22c6d2131981cc67",
+      "size": 2268,
+      "url": "https://api.github.com/repos/jeep-jim/OSMINOG/git/blobs/c06952a7fbc5bbd9bab0b20f22c6d2131981cc67"
+    },
+    {
+      "path": "OSMINOG_ROADMAP_3.19.1_GRAPHICS_STUDIO_V2.md",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "d47dafb121e653372aa0824e8dcee4e9b48c17a2",
+      "size": 2010,
+      "url": "https://api.github.com/repos/jeep-jim/OSMINOG/git/blobs/d47dafb121e653372aa0824e8dcee4e9b48c17a2"
+    },
+    {
+      "path": "OSMINOG_ROADMAP_3.19.2_GRAPHICS_STUDIO_UX.md",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "e90941d28ce5fd79a455d21989b105617e0015c9",
+      "size": 2616,
+      "url": "https://api.github.com/repos/jeep-jim/OSMINOG/git/blobs/e90941d28ce5fd79a455d21989b105617e0015c9"
+    },
+    {
+      "path": "OSMINOG_ROADMAP_3.19.3_STABILITY.md",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "5560be9d1fca1923464206e1279475e6e0412640",
+      "size": 562,
+      "url": "https://api.github.com/repos/jeep-jim/OSMINOG/git/blobs/5560be9d1fca1923464206e1279475e6e0412640"
+    },
+    {
+      "path": "OSMINOG_ROADMAP_3.19.4_CORE_HERO_DROP.md",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "774a5d60c4df57f4f029d76269fced7073b19f7c",
+      "size": 1676,
+      "url": "https://api.github.com/repos/jeep-jim/OSMINOG/git/blobs/774a5d60c4df57f4f029d76269fced7073b19f7c"
+    },
+    {
+      "path": "OSMINOG_ROADMAP_3.20.6_ANIMATION.md",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "c8faa17c087af7b6a378b0708f031ac888a0b3a0",
+      "size": 2573,
+      "url": "https://api.github.com/repos/jeep-jim/OSMINOG/git/blobs/c8faa17c087af7b6a378b0708f031ac888a0b3a0"
+    },
+    {
+      "path": "RELEASE_NOTES_3.11.57.md",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "321461b0cf3fa54170aaab29c1a13d2679f5aed1",
+      "size": 663,
+      "url": "https://api.github.com/repos/jeep-jim/OSMINOG/git/blobs/321461b0cf3fa54170aaab29c1a13d2679f5aed1"
+    },
+    {
+      "path": "RELEASE_NOTES_3.12.0.md",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "d6f05d59df8da15aabb1202ff26b478c21f2b113",
+      "size": 940,
+      "url": "https://api.github.com/repos/jeep-jim/OSMINOG/git/blobs/d6f05d59df8da15aabb1202ff26b478c21f2b113"
+    },
+    {
+      "path": "RELEASE_NOTES_3.12.1.md",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "c2a4075ff326ecc8417ec43b5266ce8fa3c73838",
+      "size": 808,
+      "url": "https://api.github.com/repos/jeep-jim/OSMINOG/git/blobs/c2a4075ff326ecc8417ec43b5266ce8fa3c73838"
+    },
+    {
+      "path": "RELEASE_NOTES_3.12.2.md",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "dd9f572a8c2115bdca47ee6c908c5960c370c6db",
+      "size": 3315,
+      "url": "https://api.github.com/repos/jeep-jim/OSMINOG/git/blobs/dd9f572a8c2115bdca47ee6c908c5960c370c6db"
+    },
+    {
+      "path": "RELEASE_NOTES_3.12.3.md",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "64005dbaa4d9ccd98f751670290cad3f27e01717",
+      "size": 1914,
+      "url": "https://api.github.com/repos/jeep-jim/OSMINOG/git/blobs/64005dbaa4d9ccd98f751670290cad3f27e01717"
+    },
+    {
+      "path": "RELEASE_NOTES_3.12.4.md",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "b351cdb1fe990eee436b081304c893a735a1dc87",
+      "size": 1219,
+      "url": "https://api.github.com/repos/jeep-jim/OSMINOG/git/blobs/b351cdb1fe990eee436b081304c893a735a1dc87"
+    },
+    {
+      "path": "RELEASE_NOTES_3.13.0.md",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "e643598f861f4702c101d6f577edda5efec2d25f",
+      "size": 2343,
+      "url": "https://api.github.com/repos/jeep-jim/OSMINOG/git/blobs/e643598f861f4702c101d6f577edda5efec2d25f"
+    },
+    {
+      "path": "RELEASE_NOTES_3.13.1.md",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "849fd0fcf1135c56a21da0574bf0b748ce980264",
+      "size": 903,
+      "url": "https://api.github.com/repos/jeep-jim/OSMINOG/git/blobs/849fd0fcf1135c56a21da0574bf0b748ce980264"
+    },
+    {
+      "path": "RELEASE_NOTES_3.13.2.md",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "d220f9b28f76638e354cc54e94990be2a244e0f1",
+      "size": 1351,
+      "url": "https://api.github.com/repos/jeep-jim/OSMINOG/git/blobs/d220f9b28f76638e354cc54e94990be2a244e0f1"
+    },
+    {
+      "path": "RELEASE_NOTES_3.13.3.md",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "45f421ad068a21052aa09822ad6319a5d8629fc3",
+      "size": 1785,
+      "url": "https://api.github.com/repos/jeep-jim/OSMINOG/git/blobs/45f421ad068a21052aa09822ad6319a5d8629fc3"
+    },
+    {
+      "path": "RELEASE_NOTES_3.14.0.md",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "b06c0a91bcaad747d776e8353d0f3216d33169f5",
+      "size": 4823,
+      "url": "https://api.github.com/repos/jeep-jim/OSMINOG/git/blobs/b06c0a91bcaad747d776e8353d0f3216d33169f5"
+    },
+    {
+      "path": "RELEASE_NOTES_3.14.1.md",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "cf3f29d3d6a00c030b661cc7d87c0e76b780b481",
+      "size": 1632,
+      "url": "https://api.github.com/repos/jeep-jim/OSMINOG/git/blobs/cf3f29d3d6a00c030b661cc7d87c0e76b780b481"
+    },
+    {
+      "path": "RELEASE_NOTES_3.14.2.md",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "ad05f0676653e203b89324b0c88c38355c63f019",
+      "size": 2405,
+      "url": "https://api.github.com/repos/jeep-jim/OSMINOG/git/blobs/ad05f0676653e203b89324b0c88c38355c63f019"
+    },
+    {
+      "path": "RELEASE_NOTES_3.14.3.md",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "9aab7fe30b0ec97ee6eced640334ec03152dc937",
+      "size": 984,
+      "url": "https://api.github.com/repos/jeep-jim/OSMINOG/git/blobs/9aab7fe30b0ec97ee6eced640334ec03152dc937"
+    },
+    {
+      "path": "RELEASE_NOTES_3.14.4.md",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "a74b1a23a654047149f7caf802045beb0c0e5bc0",
+      "size": 872,
+      "url": "https://api.github.com/repos/jeep-jim/OSMINOG/git/blobs/a74b1a23a654047149f7caf802045beb0c0e5bc0"
+    },
+    {
+      "path": "RELEASE_NOTES_3.14.5.md",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "8ec4c3ba6e65868f7a4f69997aa3bc1d858e2db8",
+      "size": 661,
+      "url": "https://api.github.com/repos/jeep-jim/OSMINOG/git/blobs/8ec4c3ba6e65868f7a4f69997aa3bc1d858e2db8"
+    },
+    {
+      "path": "RELEASE_NOTES_3.15.0.md",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "595e60f6cf2e0ece739dbd5f64490b340c7309a0",
+      "size": 1518,
+      "url": "https://api.github.com/repos/jeep-jim/OSMINOG/git/blobs/595e60f6cf2e0ece739dbd5f64490b340c7309a0"
+    },
+    {
+      "path": "RELEASE_NOTES_3.15.1.md",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "72b76e9642872febc8ee4ce901984687f828adce",
+      "size": 1190,
+      "url": "https://api.github.com/repos/jeep-jim/OSMINOG/git/blobs/72b76e9642872febc8ee4ce901984687f828adce"
+    },
+    {
+      "path": "RELEASE_NOTES_3.15.2.md",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "dca184ea32a941e168d80d5f3b8940b87ca3f01a",
+      "size": 773,
+      "url": "https://api.github.com/repos/jeep-jim/OSMINOG/git/blobs/dca184ea32a941e168d80d5f3b8940b87ca3f01a"
+    },
+    {
+      "path": "RELEASE_NOTES_3.16.0.md",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "2cb15e2de1e09e562137c6fedc2fc8a78ac0cc67",
+      "size": 1881,
+      "url": "https://api.github.com/repos/jeep-jim/OSMINOG/git/blobs/2cb15e2de1e09e562137c6fedc2fc8a78ac0cc67"
+    },
+    {
+      "path": "RELEASE_NOTES_3.17.0.md",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "2dd811387f643ced03410f52b6aa9225dcca92a5",
+      "size": 1338,
+      "url": "https://api.github.com/repos/jeep-jim/OSMINOG/git/blobs/2dd811387f643ced03410f52b6aa9225dcca92a5"
+    },
+    {
+      "path": "RELEASE_NOTES_3.18.0.md",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "c827fa257a78ef9193a4e3576d0f3336fce34be5",
+      "size": 1744,
+      "url": "https://api.github.com/repos/jeep-jim/OSMINOG/git/blobs/c827fa257a78ef9193a4e3576d0f3336fce34be5"
+    },
+    {
+      "path": "RELEASE_NOTES_3.18.1.md",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "3c8f11080bb8faac6d877a532e8d1a112e1aea5b",
+      "size": 556,
+      "url": "https://api.github.com/repos/jeep-jim/OSMINOG/git/blobs/3c8f11080bb8faac6d877a532e8d1a112e1aea5b"
+    },
+    {
+      "path": "RELEASE_NOTES_3.19.12.md",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "6e888f5d33bb486f0d5e82659d695fd3dc5e4943",
+      "size": 916,
+      "url": "https://api.github.com/repos/jeep-jim/OSMINOG/git/blobs/6e888f5d33bb486f0d5e82659d695fd3dc5e4943"
+    },
+    {
+      "path": "RELEASE_NOTES_3.20.3.md",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "9f3089dd7e5606b09299ed61eb2561b52c38d314",
+      "size": 1060,
+      "url": "https://api.github.com/repos/jeep-jim/OSMINOG/git/blobs/9f3089dd7e5606b09299ed61eb2561b52c38d314"
+    },
+    {
+      "path": "RELEASE_NOTES_3.20.4.md",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "b2d0c6549ed8080d587e6efa99458ef15fafb01e",
+      "size": 5226,
+      "url": "https://api.github.com/repos/jeep-jim/OSMINOG/git/blobs/b2d0c6549ed8080d587e6efa99458ef15fafb01e"
+    },
+    {
+      "path": "RELEASE_NOTES_3.20.5.md",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "7a867b5ea0d3da111a569055fc74347d3e091d16",
+      "size": 3540,
+      "url": "https://api.github.com/repos/jeep-jim/OSMINOG/git/blobs/7a867b5ea0d3da111a569055fc74347d3e091d16"
+    },
+    {
+      "path": "RELEASE_NOTES_3.20.6.md",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "c2c348acf7ee43a574b7d9b8a6de05bf18dcfc3b",
+      "size": 2652,
+      "url": "https://api.github.com/repos/jeep-jim/OSMINOG/git/blobs/c2c348acf7ee43a574b7d9b8a6de05bf18dcfc3b"
+    },
+    {
+      "path": "RELEASE_NOTES_3.20.7.md",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "839ee7ace0eee48b86b912abaf8d82b369291841",
+      "size": 1854,
+      "url": "https://api.github.com/repos/jeep-jim/OSMINOG/git/blobs/839ee7ace0eee48b86b912abaf8d82b369291841"
+    },
+    {
+      "path": "RELEASE_NOTES_3.20.8.md",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "90f5700dea162d29baf56fc214acf2485b5ff45e",
+      "size": 1856,
+      "url": "https://api.github.com/repos/jeep-jim/OSMINOG/git/blobs/90f5700dea162d29baf56fc214acf2485b5ff45e"
+    },
+    {
+      "path": "RELEASE_NOTES_3.20.9.md",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "cdca907189b3f4287b11cda2ebabf86e47770c20",
+      "size": 1335,
+      "url": "https://api.github.com/repos/jeep-jim/OSMINOG/git/blobs/cdca907189b3f4287b11cda2ebabf86e47770c20"
+    },
+    {
+      "path": "RELEASE_NOTES_3.21.0.md",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "38e91cbb5d0cd1a897fd718bc31166b74a7aaa45",
+      "size": 2924,
+      "url": "https://api.github.com/repos/jeep-jim/OSMINOG/git/blobs/38e91cbb5d0cd1a897fd718bc31166b74a7aaa45"
+    },
+    {
+      "path": "RELEASE_NOTES_3.21.1.md",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "b6ef481b17aba54d94910b249b3864a3cf88d5fd",
+      "size": 1417,
+      "url": "https://api.github.com/repos/jeep-jim/OSMINOG/git/blobs/b6ef481b17aba54d94910b249b3864a3cf88d5fd"
+    },
+    {
+      "path": "RELEASE_NOTES_3.21.10.md",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "c5ae38ececbbb6f5bd585c3aec588f594d8de514",
+      "size": 387,
+      "url": "https://api.github.com/repos/jeep-jim/OSMINOG/git/blobs/c5ae38ececbbb6f5bd585c3aec588f594d8de514"
+    },
+    {
+      "path": "RELEASE_NOTES_3.21.2.md",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "e46bfad5a257265727a5e9c3cc91b4262d0f60db",
+      "size": 2456,
+      "url": "https://api.github.com/repos/jeep-jim/OSMINOG/git/blobs/e46bfad5a257265727a5e9c3cc91b4262d0f60db"
+    },
+    {
+      "path": "RELEASE_NOTES_3.21.3.md",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "d8662d84dda3392d3d44e05c5f6438ffef9af338",
+      "size": 3209,
+      "url": "https://api.github.com/repos/jeep-jim/OSMINOG/git/blobs/d8662d84dda3392d3d44e05c5f6438ffef9af338"
+    },
+    {
+      "path": "RELEASE_NOTES_3.21.4.md",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "0d4b72e4e5f776e5411c0f6044e7c43d424323c7",
+      "size": 2430,
+      "url": "https://api.github.com/repos/jeep-jim/OSMINOG/git/blobs/0d4b72e4e5f776e5411c0f6044e7c43d424323c7"
+    },
+    {
+      "path": "RELEASE_NOTES_3.21.5.md",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "ec67b77f3c668cada6203ba70f8341da6d6c6269",
+      "size": 3363,
+      "url": "https://api.github.com/repos/jeep-jim/OSMINOG/git/blobs/ec67b77f3c668cada6203ba70f8341da6d6c6269"
+    },
+    {
+      "path": "RELEASE_NOTES_3.21.6.md",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "e1a7190161776d3a4b846caf56557e6fe585c36b",
+      "size": 3920,
+      "url": "https://api.github.com/repos/jeep-jim/OSMINOG/git/blobs/e1a7190161776d3a4b846caf56557e6fe585c36b"
+    },
+    {
+      "path": "RELEASE_NOTES_3.21.7.md",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "0e6c7b10f301c296fd01edce75b694e444ebc40a",
+      "size": 1560,
+      "url": "https://api.github.com/repos/jeep-jim/OSMINOG/git/blobs/0e6c7b10f301c296fd01edce75b694e444ebc40a"
+    },
+    {
+      "path": "RELEASE_NOTES_3.21.8.md",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "1decc5488af28ce1fbbf36edf9aab59a76e19b6e",
+      "size": 1007,
+      "url": "https://api.github.com/repos/jeep-jim/OSMINOG/git/blobs/1decc5488af28ce1fbbf36edf9aab59a76e19b6e"
+    },
+    {
+      "path": "RELEASE_NOTES_3.21.9.md",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "33da16468e11214de522bbed8af3d6ee5a8747fc",
+      "size": 764,
+      "url": "https://api.github.com/repos/jeep-jim/OSMINOG/git/blobs/33da16468e11214de522bbed8af3d6ee5a8747fc"
+    },
+    {
+      "path": "RELEASE_NOTES_3.22.0.md",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "92c0985e46f4ee03e69a41f6b13552103dfa2597",
+      "size": 1018,
+      "url": "https://api.github.com/repos/jeep-jim/OSMINOG/git/blobs/92c0985e46f4ee03e69a41f6b13552103dfa2597"
+    },
+    {
+      "path": "RELEASE_NOTES_3.23.0.md",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "65f890d8e3a4449abcbcc133066d0604bda1f0d5",
+      "size": 1404,
+      "url": "https://api.github.com/repos/jeep-jim/OSMINOG/git/blobs/65f890d8e3a4449abcbcc133066d0604bda1f0d5"
+    },
+    {
+      "path": "RELEASE_NOTES_4.0.0.md",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "55ccaab44b9cc066521f5f596c0a6978feff92c9",
+      "size": 3578,
+      "url": "https://api.github.com/repos/jeep-jim/OSMINOG/git/blobs/55ccaab44b9cc066521f5f596c0a6978feff92c9"
+    },
+    {
+      "path": "RELEASE_NOTES_4.0.1.md",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "1eddfff6ac90962c92c06a1187469977a1cbdcdf",
+      "size": 1337,
+      "url": "https://api.github.com/repos/jeep-jim/OSMINOG/git/blobs/1eddfff6ac90962c92c06a1187469977a1cbdcdf"
+    },
+    {
+      "path": "RELEASE_NOTES_4.0.10.md",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "85b77374faca0d85f48809b1f162fb9cb9a6e357",
+      "size": 1295,
+      "url": "https://api.github.com/repos/jeep-jim/OSMINOG/git/blobs/85b77374faca0d85f48809b1f162fb9cb9a6e357"
+    },
+    {
+      "path": "RELEASE_NOTES_4.0.11.md",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "3604d4c80ce53b4b62c5e8d71a5e28fa14934b8c",
+      "size": 1042,
+      "url": "https://api.github.com/repos/jeep-jim/OSMINOG/git/blobs/3604d4c80ce53b4b62c5e8d71a5e28fa14934b8c"
+    },
+    {
+      "path": "RELEASE_NOTES_4.0.12.md",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "cd135c974b6ccf2d67e74c9767a5a0357587ad5f",
+      "size": 879,
+      "url": "https://api.github.com/repos/jeep-jim/OSMINOG/git/blobs/cd135c974b6ccf2d67e74c9767a5a0357587ad5f"
+    },
+    {
+      "path": "RELEASE_NOTES_4.0.13.md",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "e558b5a18827f76eef37161e1dfbcbada7f038bf",
+      "size": 173,
+      "url": "https://api.github.com/repos/jeep-jim/OSMINOG/git/blobs/e558b5a18827f76eef37161e1dfbcbada7f038bf"
+    },
+    {
+      "path": "RELEASE_NOTES_4.0.14.md",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "c4499581962d5f729830c8191049a7bddd87a2f7",
+      "size": 2824,
+      "url": "https://api.github.com/repos/jeep-jim/OSMINOG/git/blobs/c4499581962d5f729830c8191049a7bddd87a2f7"
+    },
+    {
+      "path": "RELEASE_NOTES_4.0.15.md",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "6f2c90ae295b5b55d16fada5a2718fe67edd6f04",
+      "size": 1863,
+      "url": "https://api.github.com/repos/jeep-jim/OSMINOG/git/blobs/6f2c90ae295b5b55d16fada5a2718fe67edd6f04"
+    },
+    {
+      "path": "RELEASE_NOTES_4.0.16.md",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "fdcdd494e2c58c248c049bd9d6efd69dbd7962b1",
+      "size": 2722,
+      "url": "https://api.github.com/repos/jeep-jim/OSMINOG/git/blobs/fdcdd494e2c58c248c049bd9d6efd69dbd7962b1"
+    },
+    {
+      "path": "RELEASE_NOTES_4.0.17.md",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "37f9d841cc326135ef32a82faaf5605eb23235a8",
+      "size": 2250,
+      "url": "https://api.github.com/repos/jeep-jim/OSMINOG/git/blobs/37f9d841cc326135ef32a82faaf5605eb23235a8"
+    },
+    {
+      "path": "RELEASE_NOTES_4.0.18.md",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "c2d2861ab77b4f5141a09495ef528efba54a259d",
+      "size": 953,
+      "url": "https://api.github.com/repos/jeep-jim/OSMINOG/git/blobs/c2d2861ab77b4f5141a09495ef528efba54a259d"
+    },
+    {
+      "path": "RELEASE_NOTES_4.0.19.md",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "2292aaf028b0c77a758c873619dd9846bdc19d3f",
+      "size": 1008,
+      "url": "https://api.github.com/repos/jeep-jim/OSMINOG/git/blobs/2292aaf028b0c77a758c873619dd9846bdc19d3f"
+    },
+    {
+      "path": "RELEASE_NOTES_4.0.2.md",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "4673b429c431805d08aea999b2a096e7d095272d",
+      "size": 1813,
+      "url": "https://api.github.com/repos/jeep-jim/OSMINOG/git/blobs/4673b429c431805d08aea999b2a096e7d095272d"
+    },
+    {
+      "path": "RELEASE_NOTES_4.0.20.md",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "898f66ed6db3379cf4db72d35221cc6436de34fe",
+      "size": 2002,
+      "url": "https://api.github.com/repos/jeep-jim/OSMINOG/git/blobs/898f66ed6db3379cf4db72d35221cc6436de34fe"
+    },
+    {
+      "path": "RELEASE_NOTES_4.0.3.md",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "524006f0c849ab7e933b3231257c760354b4abf7",
+      "size": 1668,
+      "url": "https://api.github.com/repos/jeep-jim/OSMINOG/git/blobs/524006f0c849ab7e933b3231257c760354b4abf7"
+    },
+    {
+      "path": "RELEASE_NOTES_4.0.4.md",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "a18e924732e634fb027cfb6ad7b5360f8f4aa014",
+      "size": 1574,
+      "url": "https://api.github.com/repos/jeep-jim/OSMINOG/git/blobs/a18e924732e634fb027cfb6ad7b5360f8f4aa014"
+    },
+    {
+      "path": "RELEASE_NOTES_4.0.5.md",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "22ca995bb6d97d39235f4eaf7d9218eca689ad86",
+      "size": 960,
+      "url": "https://api.github.com/repos/jeep-jim/OSMINOG/git/blobs/22ca995bb6d97d39235f4eaf7d9218eca689ad86"
+    },
+    {
+      "path": "RELEASE_NOTES_4.0.6.md",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "a0246dff04ec818f076bde2843c5bc33874eef11",
+      "size": 1000,
+      "url": "https://api.github.com/repos/jeep-jim/OSMINOG/git/blobs/a0246dff04ec818f076bde2843c5bc33874eef11"
+    },
+    {
+      "path": "RELEASE_NOTES_4.0.7.md",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "186ba90c297ee548a14d26ab9d5256abbf9700db",
+      "size": 1123,
+      "url": "https://api.github.com/repos/jeep-jim/OSMINOG/git/blobs/186ba90c297ee548a14d26ab9d5256abbf9700db"
+    },
+    {
+      "path": "RELEASE_NOTES_4.0.8.md",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "69770d830071e1d2250575be45cecb8194cd24d6",
+      "size": 5370,
+      "url": "https://api.github.com/repos/jeep-jim/OSMINOG/git/blobs/69770d830071e1d2250575be45cecb8194cd24d6"
+    },
+    {
+      "path": "RELEASE_NOTES_4.0.9.md",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "9b7b42d2f204da4ec10af329042d4c680269f42a",
+      "size": 6371,
+      "url": "https://api.github.com/repos/jeep-jim/OSMINOG/git/blobs/9b7b42d2f204da4ec10af329042d4c680269f42a"
+    },
+    {
+      "path": "RELEASE_NOTES_BROWSER_0.3.0.md",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "be9b8ad11996e48b23f91cfbe5146a79b516f97f",
+      "size": 4953,
+      "url": "https://api.github.com/repos/jeep-jim/OSMINOG/git/blobs/be9b8ad11996e48b23f91cfbe5146a79b516f97f"
+    },
+    {
+      "path": "RELEASE_NOTES_CHROME_4.0.21.md",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "6eea1de85fc893c9b7fe08f8b2d4b2e46a0023c0",
+      "size": 4108,
+      "url": "https://api.github.com/repos/jeep-jim/OSMINOG/git/blobs/6eea1de85fc893c9b7fe08f8b2d4b2e46a0023c0"
+    },
+    {
+      "path": "RELEASE_NOTES_CHROME_4.0.22.md",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "fd89c777f587a80b1d324d72d39b51d135de26e6",
+      "size": 6606,
+      "url": "https://api.github.com/repos/jeep-jim/OSMINOG/git/blobs/fd89c777f587a80b1d324d72d39b51d135de26e6"
+    },
+    {
+      "path": "RELEASE_NOTES_CHROME_4.0.23.md",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "117b2871c86306063c8600eae6250cf34dd4f011",
+      "size": 2971,
+      "url": "https://api.github.com/repos/jeep-jim/OSMINOG/git/blobs/117b2871c86306063c8600eae6250cf34dd4f011"
+    },
+    {
+      "path": "RELEASE_NOTES_CHROME_4.0.24.md",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "a0c8f96765c1544c043e0f6ed75b8b25e5823e8a",
+      "size": 3960,
+      "url": "https://api.github.com/repos/jeep-jim/OSMINOG/git/blobs/a0c8f96765c1544c043e0f6ed75b8b25e5823e8a"
+    },
+    {
+      "path": "RELEASE_NOTES_CHROME_4.0.25.md",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "ba97636de802526bb9018a9fe9d51aaa37dac2ef",
+      "size": 944,
+      "url": "https://api.github.com/repos/jeep-jim/OSMINOG/git/blobs/ba97636de802526bb9018a9fe9d51aaa37dac2ef"
+    },
+    {
+      "path": "RELEASE_NOTES_CHROME_4.0.28.md",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "ec4184ecbfa758b50bba8ed5a958aa1e08d5e06c",
+      "size": 1683,
+      "url": "https://api.github.com/repos/jeep-jim/OSMINOG/git/blobs/ec4184ecbfa758b50bba8ed5a958aa1e08d5e06c"
+    },
+    {
+      "path": "RELEASE_NOTES_CHROME_4.0.29.md",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "a5fd1d71381ac9f0d45143c080917f8f63e66373",
+      "size": 2339,
+      "url": "https://api.github.com/repos/jeep-jim/OSMINOG/git/blobs/a5fd1d71381ac9f0d45143c080917f8f63e66373"
+    },
+    {
+      "path": "RELEASE_NOTES_CHROME_4.0.30.md",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "63f5b0145a60cea992c77ab21bd2d7dc7820c66f",
+      "size": 1424,
+      "url": "https://api.github.com/repos/jeep-jim/OSMINOG/git/blobs/63f5b0145a60cea992c77ab21bd2d7dc7820c66f"
+    },
+    {
+      "path": "RELEASE_NOTES_CHROME_4.0.31.md",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "f09923d8127a60433f4015e4a0666d927d456ed4",
+      "size": 1253,
+      "url": "https://api.github.com/repos/jeep-jim/OSMINOG/git/blobs/f09923d8127a60433f4015e4a0666d927d456ed4"
+    },
+    {
+      "path": "RELEASE_NOTES_CHROME_4.0.32.md",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "a7ae51788abac951ebc5acdc1ecd4d697ff0f8fd",
+      "size": 3144,
+      "url": "https://api.github.com/repos/jeep-jim/OSMINOG/git/blobs/a7ae51788abac951ebc5acdc1ecd4d697ff0f8fd"
+    },
+    {
+      "path": "RELEASE_NOTES_CHROME_4.0.33.md",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "af5a540c7c0b5c8b5e8444fcecf90374fe2d85b1",
+      "size": 1987,
+      "url": "https://api.github.com/repos/jeep-jim/OSMINOG/git/blobs/af5a540c7c0b5c8b5e8444fcecf90374fe2d85b1"
+    },
+    {
+      "path": "RELEASE_NOTES_CHROME_4.0.34.md",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "1c154d3a327f886cf2669b573406409a9a6a7dfe",
+      "size": 2733,
+      "url": "https://api.github.com/repos/jeep-jim/OSMINOG/git/blobs/1c154d3a327f886cf2669b573406409a9a6a7dfe"
+    },
+    {
+      "path": "RELEASE_NOTES_CHROME_4.0.35.md",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "1953cd0a3c90e48d1e4f7465de8ee485865268d9",
+      "size": 3851,
+      "url": "https://api.github.com/repos/jeep-jim/OSMINOG/git/blobs/1953cd0a3c90e48d1e4f7465de8ee485865268d9"
+    },
+    {
+      "path": "RELEASE_NOTES_CHROME_4.0.36.md",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "1301d435f8e2dc208d0a71ee5330f3201d6f283c",
+      "size": 2717,
+      "url": "https://api.github.com/repos/jeep-jim/OSMINOG/git/blobs/1301d435f8e2dc208d0a71ee5330f3201d6f283c"
+    },
+    {
+      "path": "RELEASE_NOTES_CHROME_4.0.37.md",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "600101787989a65971e1c2e031c998bbbb0316d7",
+      "size": 2402,
+      "url": "https://api.github.com/repos/jeep-jim/OSMINOG/git/blobs/600101787989a65971e1c2e031c998bbbb0316d7"
+    },
+    {
+      "path": "RELEASE_NOTES_CHROME_4.0.38.md",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "91a12e7c8ee737ba65c6daed162c117d0c93c5f9",
+      "size": 5434,
+      "url": "https://api.github.com/repos/jeep-jim/OSMINOG/git/blobs/91a12e7c8ee737ba65c6daed162c117d0c93c5f9"
+    },
+    {
+      "path": "RELEASE_NOTES_CHROME_4.0.39.md",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "0a72a30494984afeb74a3bd28fb0eed57b237fae",
+      "size": 6092,
+      "url": "https://api.github.com/repos/jeep-jim/OSMINOG/git/blobs/0a72a30494984afeb74a3bd28fb0eed57b237fae"
+    },
+    {
+      "path": "RELEASE_NOTES_CHROME_4.0.40.md",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "4ff3e3b9efc79a0c9e3b92a78c443040c72e7495",
+      "size": 2721,
+      "url": "https://api.github.com/repos/jeep-jim/OSMINOG/git/blobs/4ff3e3b9efc79a0c9e3b92a78c443040c72e7495"
+    },
+    {
+      "path": "RELEASE_NOTES_CHROME_4.0.41.md",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "eee651578b4d7fec30dee88a3444e58ed76be0f9",
+      "size": 845,
+      "url": "https://api.github.com/repos/jeep-jim/OSMINOG/git/blobs/eee651578b4d7fec30dee88a3444e58ed76be0f9"
+    },
+    {
+      "path": "THIRD_PARTY_NOTICES.md",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "94d931d5a532985ab84a0b5a9faf0219043ed530",
+      "size": 631,
+      "url": "https://api.github.com/repos/jeep-jim/OSMINOG/git/blobs/94d931d5a532985ab84a0b5a9faf0219043ed530"
+    },
+    {
+      "path": "_locales",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "fb517bd782200ff531fdf48e2754353fb10e6cde",
+      "url": "https://api.github.com/repos/jeep-jim/OSMINOG/git/trees/fb517bd782200ff531fdf48e2754353fb10e6cde"
+    },
+    {
+      "path": "android-vision",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "f46855b3921ccc91aaae30c073e1057724b8bb32",
+      "url": "https://api.github.com/repos/jeep-jim/OSMINOG/git/trees/f46855b3921ccc91aaae30c073e1057724b8bb32"
+    },
+    {
+      "path": "android",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "d3871a32047143c921e00e32ac0b3d423ba9d437",
+      "url": "https://api.github.com/repos/jeep-jim/OSMINOG/git/trees/d3871a32047143c921e00e32ac0b3d423ba9d437"
+    },
+    {
+      "path": "assets",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "fe2982699c34699a74e714742ece18e6aa2f881e",
+      "url": "https://api.github.com/repos/jeep-jim/OSMINOG/git/trees/fe2982699c34699a74e714742ece18e6aa2f881e"
+    },
+    {
+      "path": "background-service.js",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "4fe944a7a97fbdad1d75bd93a1b01e5daca7e460",
+      "size": 127,
+      "url": "https://api.github.com/repos/jeep-jim/OSMINOG/git/blobs/4fe944a7a97fbdad1d75bd93a1b01e5daca7e460"
+    },
+    {
+      "path": "background.js",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "2cb0db9bd81c9cce90684f23378fef83a1cd6734",
+      "size": 130345,
+      "url": "https://api.github.com/repos/jeep-jim/OSMINOG/git/blobs/2cb0db9bd81c9cce90684f23378fef83a1cd6734"
+    },
+    {
+      "path": "brand",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "0dfe0fff922686f15b5a25695920fc09c6ba6375",
+      "url": "https://api.github.com/repos/jeep-jim/OSMINOG/git/trees/0dfe0fff922686f15b5a25695920fc09c6ba6375"
+    },
+    {
+      "path": "bridge.js",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "94419c07ca88725195284124d125e2ecec575fd0",
+      "size": 85277,
+      "url": "https://api.github.com/repos/jeep-jim/OSMINOG/git/blobs/94419c07ca88725195284124d125e2ecec575fd0"
+    },
+    {
+      "path": "chatgpt-lite-bridge.js",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "b81fae8bbe1a66ab7467302f5db9f6a8aaa1bb74",
+      "size": 21977,
+      "url": "https://api.github.com/repos/jeep-jim/OSMINOG/git/blobs/b81fae8bbe1a66ab7467302f5db9f6a8aaa1bb74"
+    },
+    {
+      "path": "cloud-config.js",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "e7f10d8d37cb916eae03e4f2ad67c09e68169777",
+      "size": 356,
+      "url": "https://api.github.com/repos/jeep-jim/OSMINOG/git/blobs/e7f10d8d37cb916eae03e4f2ad67c09e68169777"
+    },
+    {
+      "path": "collector.html",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "855b2c0b92b17c8d9b5dd07d2bc033f281a7f3b8",
+      "size": 210,
+      "url": "https://api.github.com/repos/jeep-jim/OSMINOG/git/blobs/855b2c0b92b17c8d9b5dd07d2bc033f281a7f3b8"
+    },
+    {
+      "path": "collector.js",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "55c56819bebe5c495543e66b4fa2469b01b07687",
+      "size": 8878,
+      "url": "https://api.github.com/repos/jeep-jim/OSMINOG/git/blobs/55c56819bebe5c495543e66b4fa2469b01b07687"
+    },
+    {
+      "path": "config",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "1fe9d1829118cc2dd0facadefb4f8419334a2a62",
+      "url": "https://api.github.com/repos/jeep-jim/OSMINOG/git/trees/1fe9d1829118cc2dd0facadefb4f8419334a2a62"
+    },
+    {
+      "path": "desktop",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "f7a00ae26376a02e5900fbea928d0161ea94c495",
+      "url": "https://api.github.com/repos/jeep-jim/OSMINOG/git/trees/f7a00ae26376a02e5900fbea928d0161ea94c495"
+    },
+    {
+      "path": "docs",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "dc4ca936c4156bd69502919ec1fc0597caaa962c",
+      "url": "https://api.github.com/repos/jeep-jim/OSMINOG/git/trees/dc4ca936c4156bd69502919ec1fc0597caaa962c"
+    },
+    {
+      "path": "editor.css",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "df1cda3eeabdf48fdfab8178c3f2323db2a52318",
+      "size": 406164,
+      "url": "https://api.github.com/repos/jeep-jim/OSMINOG/git/blobs/df1cda3eeabdf48fdfab8178c3f2323db2a52318"
+    },
+    {
+      "path": "editor.html",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "3c0f1edc0b510310e7c620c352b03a9591600f20",
+      "size": 51359,
+      "url": "https://api.github.com/repos/jeep-jim/OSMINOG/git/blobs/3c0f1edc0b510310e7c620c352b03a9591600f20"
+    },
+    {
+      "path": "editor.js",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "2b3f11a4b9a0f726e3642baeb171d0be01153069",
+      "size": 422000,
+      "url": "https://api.github.com/repos/jeep-jim/OSMINOG/git/blobs/2b3f11a4b9a0f726e3642baeb171d0be01153069"
+    },
+    {
+      "path": "gpt-presence.js",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "cc0514436d53f6fb8ba92079a8295d788ff0eafb",
+      "size": 248047,
+      "url": "https://api.github.com/repos/jeep-jim/OSMINOG/git/blobs/cc0514436d53f6fb8ba92079a8295d788ff0eafb"
+    },
+    {
+      "path": "icons",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "500cba448d16bca1a2c12a70f98843b684cb5a00",
+      "url": "https://api.github.com/repos/jeep-jim/OSMINOG/git/trees/500cba448d16bca1a2c12a70f98843b684cb5a00"
+    },
+    {
+      "path": "infra",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "213382d7a98238bfa37a4fcbb302a6580b9e3dac",
+      "url": "https://api.github.com/repos/jeep-jim/OSMINOG/git/trees/213382d7a98238bfa37a4fcbb302a6580b9e3dac"
+    },
+    {
+      "path": "light",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "d16c30d9e9c1ca4f36e1f6352dcef87b32ef762f",
+      "url": "https://api.github.com/repos/jeep-jim/OSMINOG/git/trees/d16c30d9e9c1ca4f36e1f6352dcef87b32ef762f"
+    },
+    {
+      "path": "logs",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "f6f02ea0b51c8bfb3e1d79b5bf64515beeb836cf",
+      "url": "https://api.github.com/repos/jeep-jim/OSMINOG/git/trees/f6f02ea0b51c8bfb3e1d79b5bf64515beeb836cf"
+    },
+    {
+      "path": "manifest.json",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "9342724814808c5b7ddbb2385449842c42ac6eae",
+      "size": 3266,
+      "url": "https://api.github.com/repos/jeep-jim/OSMINOG/git/blobs/9342724814808c5b7ddbb2385449842c42ac6eae"
+    },
+    {
+      "path": "module-frame.html",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "6439460207c4ab693f8fbbedc7921e7e63333958",
+      "size": 409,
+      "url": "https://api.github.com/repos/jeep-jim/OSMINOG/git/blobs/6439460207c4ab693f8fbbedc7921e7e63333958"
+    },
+    {
+      "path": "module-frame.js",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "a9c111d7af243064cbd051405c976b242712cd89",
+      "size": 229,
+      "url": "https://api.github.com/repos/jeep-jim/OSMINOG/git/blobs/a9c111d7af243064cbd051405c976b242712cd89"
+    },
+    {
+      "path": "modules.js",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "6e06e7317babb58166e0c12516551589080f003f",
+      "size": 20584,
+      "url": "https://api.github.com/repos/jeep-jim/OSMINOG/git/blobs/6e06e7317babb58166e0c12516551589080f003f"
+    },
+    {
+      "path": "notes",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "091b2d44aa9906ec5fc6c8ac6fd537874811e71a",
+      "url": "https://api.github.com/repos/jeep-jim/OSMINOG/git/trees/091b2d44aa9906ec5fc6c8ac6fd537874811e71a"
+    },
+    {
+      "path": "osminog-access-center.js",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "5bda01532e5193416bd1c1e9ce09dc903f42f4bb",
+      "size": 8640,
+      "url": "https://api.github.com/repos/jeep-jim/OSMINOG/git/blobs/5bda01532e5193416bd1c1e9ce09dc903f42f4bb"
+    },
+    {
+      "path": "osminog-app-dock.css",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "c2ce91163709e45e590bd5c0da81150c3f718176",
+      "size": 2243,
+      "url": "https://api.github.com/repos/jeep-jim/OSMINOG/git/blobs/c2ce91163709e45e590bd5c0da81150c3f718176"
+    },
+    {
+      "path": "osminog-app-dock.js",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "234bf3a69edf2c78133c5995228de8bb897dd1a8",
+      "size": 3560,
+      "url": "https://api.github.com/repos/jeep-jim/OSMINOG/git/blobs/234bf3a69edf2c78133c5995228de8bb897dd1a8"
+    },
+    {
+      "path": "osminog-builtin-modules.js",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "b1cd3cff1e3352a1645a7d895d0b036ea94b6c8d",
+      "size": 5311,
+      "url": "https://api.github.com/repos/jeep-jim/OSMINOG/git/blobs/b1cd3cff1e3352a1645a7d895d0b036ea94b6c8d"
+    },
+    {
+      "path": "osminog-canvas-budget.js",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "baf88dec877f9ac6c99fa445b43f2cec74bc9086",
+      "size": 2339,
+      "url": "https://api.github.com/repos/jeep-jim/OSMINOG/git/blobs/baf88dec877f9ac6c99fa445b43f2cec74bc9086"
+    },
+    {
+      "path": "osminog-canvas-ux.css",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "beeec6cdd0c511020f100bddb197c38c4852a978",
+      "size": 7380,
+      "url": "https://api.github.com/repos/jeep-jim/OSMINOG/git/blobs/beeec6cdd0c511020f100bddb197c38c4852a978"
+    },
+    {
+      "path": "osminog-canvas-ux.js",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "0e330226014ca42f98159c1d135eb5e3a85a0db8",
+      "size": 23256,
+      "url": "https://api.github.com/repos/jeep-jim/OSMINOG/git/blobs/0e330226014ca42f98159c1d135eb5e3a85a0db8"
+    },
+    {
+      "path": "osminog-capture-store.js",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "9eb58d3da606f26d7eb9e523132d5478fa239d98",
+      "size": 7587,
+      "url": "https://api.github.com/repos/jeep-jim/OSMINOG/git/blobs/9eb58d3da606f26d7eb9e523132d5478fa239d98"
+    },
+    {
+      "path": "osminog-chat-bridge.js",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "ab20ff71243b6f515e3951059324db5d970f09b6",
+      "size": 4842,
+      "url": "https://api.github.com/repos/jeep-jim/OSMINOG/git/blobs/ab20ff71243b6f515e3951059324db5d970f09b6"
+    },
+    {
+      "path": "osminog-chat-content.js",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "0ff6063ba90c12002bf77a53364125efccdcd169",
+      "size": 3754,
+      "url": "https://api.github.com/repos/jeep-jim/OSMINOG/git/blobs/0ff6063ba90c12002bf77a53364125efccdcd169"
+    },
+    {
+      "path": "osminog-chat-sync-router.js",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "af603979f14f22691918fc08b7ac1aeb26b16347",
+      "size": 4616,
+      "url": "https://api.github.com/repos/jeep-jim/OSMINOG/git/blobs/af603979f14f22691918fc08b7ac1aeb26b16347"
+    },
+    {
+      "path": "osminog-chat-sync.js",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "cdba2a2e83f4eb07566d9e549a3eaaf5a78e98a0",
+      "size": 809,
+      "url": "https://api.github.com/repos/jeep-jim/OSMINOG/git/blobs/cdba2a2e83f4eb07566d9e549a3eaaf5a78e98a0"
+    },
+    {
+      "path": "osminog-chat-ux-lite.js",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "18090ad2bb81e24986008f88a76c736d6958982e",
+      "size": 5398,
+      "url": "https://api.github.com/repos/jeep-jim/OSMINOG/git/blobs/18090ad2bb81e24986008f88a76c736d6958982e"
+    },
+    {
+      "path": "osminog-collector-background.js",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "2d6927aa9806f41ca400281fd1dd968178f65e44",
+      "size": 7229,
+      "url": "https://api.github.com/repos/jeep-jim/OSMINOG/git/blobs/2d6927aa9806f41ca400281fd1dd968178f65e44"
+    },
+    {
+      "path": "osminog-command-registry.js",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "183384c171a26bfb3a7ccbe8eebb5ebaf5964623",
+      "size": 5133,
+      "url": "https://api.github.com/repos/jeep-jim/OSMINOG/git/blobs/183384c171a26bfb3a7ccbe8eebb5ebaf5964623"
+    },
+    {
+      "path": "osminog-core-chat-worker.js",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "920b2b7275802d4e42a7a1929d7da64740b06c33",
+      "size": 2168,
+      "url": "https://api.github.com/repos/jeep-jim/OSMINOG/git/blobs/920b2b7275802d4e42a7a1929d7da64740b06c33"
+    },
+    {
+      "path": "osminog-core-chat.css",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "44632e2e7e29fd9a236097b07366d6796f7dfca6",
+      "size": 7374,
+      "url": "https://api.github.com/repos/jeep-jim/OSMINOG/git/blobs/44632e2e7e29fd9a236097b07366d6796f7dfca6"
+    },
+    {
+      "path": "osminog-core-chat.js",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "c6808c1430d71e0340156b2de8aebb944451eb3b",
+      "size": 68878,
+      "url": "https://api.github.com/repos/jeep-jim/OSMINOG/git/blobs/c6808c1430d71e0340156b2de8aebb944451eb3b"
+    },
+    {
+      "path": "osminog-core-media-worker.js",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "8b5b38afbc2c17bbe484993082543debcf3e2150",
+      "size": 2920,
+      "url": "https://api.github.com/repos/jeep-jim/OSMINOG/git/blobs/8b5b38afbc2c17bbe484993082543debcf3e2150"
+    },
+    {
+      "path": "osminog-core-search-worker.js",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "600e1d805f91dea063bf9092a91aacd4e995f21f",
+      "size": 865,
+      "url": "https://api.github.com/repos/jeep-jim/OSMINOG/git/blobs/600e1d805f91dea063bf9092a91aacd4e995f21f"
+    },
+    {
+      "path": "osminog-core-store.js",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "5a1131c344f12992bfda6c3431ecaa2f3f20ec40",
+      "size": 33795,
+      "url": "https://api.github.com/repos/jeep-jim/OSMINOG/git/blobs/5a1131c344f12992bfda6c3431ecaa2f3f20ec40"
+    },
+    {
+      "path": "osminog-desktop-v3.css",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "e32ff42fe808b3242bff3f2709da294751fcee8c",
+      "size": 36757,
+      "url": "https://api.github.com/repos/jeep-jim/OSMINOG/git/blobs/e32ff42fe808b3242bff3f2709da294751fcee8c"
+    },
+    {
+      "path": "osminog-desktop-v3.js",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "e7ac2e5bdf2eca253512ffeff42f7e4ecdac42d0",
+      "size": 16187,
+      "url": "https://api.github.com/repos/jeep-jim/OSMINOG/git/blobs/e7ac2e5bdf2eca253512ffeff42f7e4ecdac42d0"
+    },
+    {
+      "path": "osminog-documents.css",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "0ec4b54c09db650bc62ecce6925b71f955a3fd06",
+      "size": 2090,
+      "url": "https://api.github.com/repos/jeep-jim/OSMINOG/git/blobs/0ec4b54c09db650bc62ecce6925b71f955a3fd06"
+    },
+    {
+      "path": "osminog-documents.js",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "1de39524aa8f8b38ffcba1a4d0fac073b2026154",
+      "size": 20299,
+      "url": "https://api.github.com/repos/jeep-jim/OSMINOG/git/blobs/1de39524aa8f8b38ffcba1a4d0fac073b2026154"
+    },
+    {
+      "path": "osminog-essential-ui.js",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "220c3477e0cf841a8e743de1f7246b4f984c76f5",
+      "size": 5325,
+      "url": "https://api.github.com/repos/jeep-jim/OSMINOG/git/blobs/220c3477e0cf841a8e743de1f7246b4f984c76f5"
+    },
+    {
+      "path": "osminog-extension-studio.js",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "f9d45495be868355496c6202f4350834f51387e7",
+      "size": 18821,
+      "url": "https://api.github.com/repos/jeep-jim/OSMINOG/git/blobs/f9d45495be868355496c6202f4350834f51387e7"
+    },
+    {
+      "path": "osminog-figma-ux.css",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "f95d9f5941a115c54313854296707fbf455dc986",
+      "size": 13842,
+      "url": "https://api.github.com/repos/jeep-jim/OSMINOG/git/blobs/f95d9f5941a115c54313854296707fbf455dc986"
+    },
+    {
+      "path": "osminog-figma-ux.js",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "b91ac14fd9f0c8513281b79ae1196c67f86a762e",
+      "size": 5431,
+      "url": "https://api.github.com/repos/jeep-jim/OSMINOG/git/blobs/b91ac14fd9f0c8513281b79ae1196c67f86a762e"
+    },
+    {
+      "path": "osminog-folder-updater.js",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "32e24361b5fb55a66ade6f3b551d9489ff41ee49",
+      "size": 45490,
+      "url": "https://api.github.com/repos/jeep-jim/OSMINOG/git/blobs/32e24361b5fb55a66ade6f3b551d9489ff41ee49"
+    },
+    {
+      "path": "osminog-generated-media.js",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "3fbb6968e5a74d5f17d04814d19c8a177156f29b",
+      "size": 8148,
+      "url": "https://api.github.com/repos/jeep-jim/OSMINOG/git/blobs/3fbb6968e5a74d5f17d04814d19c8a177156f29b"
+    },
+    {
+      "path": "osminog-graphics-studio.css",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "f874acb80b26ed78363422604eda17fe7c99828c",
+      "size": 6095,
+      "url": "https://api.github.com/repos/jeep-jim/OSMINOG/git/blobs/f874acb80b26ed78363422604eda17fe7c99828c"
+    },
+    {
+      "path": "osminog-graphics-studio.js",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "dc4003aecb49d3387d20d57961e3e4fb7ef7100f",
+      "size": 65310,
+      "url": "https://api.github.com/repos/jeep-jim/OSMINOG/git/blobs/dc4003aecb49d3387d20d57961e3e4fb7ef7100f"
+    },
+    {
+      "path": "osminog-icon-registry.js",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "d6f54429a28e703bc22682b3eb021998e1f31ece",
+      "size": 1880,
+      "url": "https://api.github.com/repos/jeep-jim/OSMINOG/git/blobs/d6f54429a28e703bc22682b3eb021998e1f31ece"
+    },
+    {
+      "path": "osminog-icons.js",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "64a30577b784ba3878ab22d13a468c6e04782210",
+      "size": 5696,
+      "url": "https://api.github.com/repos/jeep-jim/OSMINOG/git/blobs/64a30577b784ba3878ab22d13a468c6e04782210"
+    },
+    {
+      "path": "osminog-image-generation-ui.js",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "bdb4340bd182c5ee94c0fbce17fe0ecfe7e5319c",
+      "size": 5384,
+      "url": "https://api.github.com/repos/jeep-jim/OSMINOG/git/blobs/bdb4340bd182c5ee94c0fbce17fe0ecfe7e5319c"
+    },
+    {
+      "path": "osminog-image-generation.css",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "1a287c3e7317eedbb6f6cbb1e75ee7550ccf9819",
+      "size": 1310,
+      "url": "https://api.github.com/repos/jeep-jim/OSMINOG/git/blobs/1a287c3e7317eedbb6f6cbb1e75ee7550ccf9819"
+    },
+    {
+      "path": "osminog-image-generation.js",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "cf99243a2455362fbcf453b5de5342d1c2b73b3c",
+      "size": 4608,
+      "url": "https://api.github.com/repos/jeep-jim/OSMINOG/git/blobs/cf99243a2455362fbcf453b5de5342d1c2b73b3c"
+    },
+    {
+      "path": "osminog-inspector.css",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "f8776a86936f67e3269838d43b385902ba965e04",
+      "size": 15145,
+      "url": "https://api.github.com/repos/jeep-jim/OSMINOG/git/blobs/f8776a86936f67e3269838d43b385902ba965e04"
+    },
+    {
+      "path": "osminog-inspector.js",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "ae866c2c3b0703f8778c9b757edb89679ec27e92",
+      "size": 11707,
+      "url": "https://api.github.com/repos/jeep-jim/OSMINOG/git/blobs/ae866c2c3b0703f8778c9b757edb89679ec27e92"
+    },
+    {
+      "path": "osminog-io-budget.js",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "dd3a3f1627adaa431c014514008dddbab115dd88",
+      "size": 1485,
+      "url": "https://api.github.com/repos/jeep-jim/OSMINOG/git/blobs/dd3a3f1627adaa431c014514008dddbab115dd88"
+    },
+    {
+      "path": "osminog-item-edits.js",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "432e8f91467bc882d8e5ec4bf7058d30811e4ae6",
+      "size": 6377,
+      "url": "https://api.github.com/repos/jeep-jim/OSMINOG/git/blobs/432e8f91467bc882d8e5ec4bf7058d30811e4ae6"
+    },
+    {
+      "path": "osminog-library.css",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "394a3b1e1396e154f5dc3314c3a39608f1712937",
+      "size": 2227,
+      "url": "https://api.github.com/repos/jeep-jim/OSMINOG/git/blobs/394a3b1e1396e154f5dc3314c3a39608f1712937"
+    },
+    {
+      "path": "osminog-library.js",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "e343c93e05394eaa1e4fb2f2fbe28b9482073305",
+      "size": 30105,
+      "url": "https://api.github.com/repos/jeep-jim/OSMINOG/git/blobs/e343c93e05394eaa1e4fb2f2fbe28b9482073305"
+    },
+    {
+      "path": "osminog-live-presence.js",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "55ebe2df586eda6a23092d1b9bb4b8b4df2ebcbd",
+      "size": 15153,
+      "url": "https://api.github.com/repos/jeep-jim/OSMINOG/git/blobs/55ebe2df586eda6a23092d1b9bb4b8b4df2ebcbd"
+    },
+    {
+      "path": "osminog-markdown.js",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "5d425a67abc47c9ff18819153f3024b09c1616f2",
+      "size": 5451,
+      "url": "https://api.github.com/repos/jeep-jim/OSMINOG/git/blobs/5d425a67abc47c9ff18819153f3024b09c1616f2"
+    },
+    {
+      "path": "osminog-module-migration.js",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "5b6a8431e643b0422136f30357a458c333845943",
+      "size": 1177,
+      "url": "https://api.github.com/repos/jeep-jim/OSMINOG/git/blobs/5b6a8431e643b0422136f30357a458c333845943"
+    },
+    {
+      "path": "osminog-module-runtime.js",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "42c0b05fd05bd5efbf89d740733f8d9ffc2a99fa",
+      "size": 15506,
+      "url": "https://api.github.com/repos/jeep-jim/OSMINOG/git/blobs/42c0b05fd05bd5efbf89d740733f8d9ffc2a99fa"
+    },
+    {
+      "path": "osminog-native-module-runtime.js",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "d7a3e2c40a3d64874d02fac719f3d58959d585db",
+      "size": 6889,
+      "url": "https://api.github.com/repos/jeep-jim/OSMINOG/git/blobs/d7a3e2c40a3d64874d02fac719f3d58959d585db"
+    },
+    {
+      "path": "osminog-native-module.css",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "362200b22569311d3a964d99c24e893aa09ee77c",
+      "size": 3054,
+      "url": "https://api.github.com/repos/jeep-jim/OSMINOG/git/blobs/362200b22569311d3a964d99c24e893aa09ee77c"
+    },
+    {
+      "path": "osminog-ocean-shell.css",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "bd524bcf71797f5db5c4f059d5f8372dfa1a24ac",
+      "size": 21965,
+      "url": "https://api.github.com/repos/jeep-jim/OSMINOG/git/blobs/bd524bcf71797f5db5c4f059d5f8372dfa1a24ac"
+    },
+    {
+      "path": "osminog-ocean-shell.js",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "d78a931363b200ac9d74794e89bf7b821ac14666",
+      "size": 19349,
+      "url": "https://api.github.com/repos/jeep-jim/OSMINOG/git/blobs/d78a931363b200ac9d74794e89bf7b821ac14666"
+    },
+    {
+      "path": "osminog-owner-guard.js",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "303ce01d29948f049b9814eadb66b019672a9966",
+      "size": 15275,
+      "url": "https://api.github.com/repos/jeep-jim/OSMINOG/git/blobs/303ce01d29948f049b9814eadb66b019672a9966"
+    },
+    {
+      "path": "osminog-panel-stack.js",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "d1c801172b3b3659a9ad1e62ea66f5222b26ab7b",
+      "size": 616,
+      "url": "https://api.github.com/repos/jeep-jim/OSMINOG/git/blobs/d1c801172b3b3659a9ad1e62ea66f5222b26ab7b"
+    },
+    {
+      "path": "osminog-photo-editor.css",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "d568130f1ca2f904b2ce6fdc5eee07062f638004",
+      "size": 3169,
+      "url": "https://api.github.com/repos/jeep-jim/OSMINOG/git/blobs/d568130f1ca2f904b2ce6fdc5eee07062f638004"
+    },
+    {
+      "path": "osminog-photo-editor.js",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "0288a6cb9829d836f6548b928b5c7b7506cdf31e",
+      "size": 19589,
+      "url": "https://api.github.com/repos/jeep-jim/OSMINOG/git/blobs/0288a6cb9829d836f6548b928b5c7b7506cdf31e"
+    },
+    {
+      "path": "osminog-photo-pixels.js",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "958a94ed0d28332a1e3cb687d87d1ae588b139e2",
+      "size": 2063,
+      "url": "https://api.github.com/repos/jeep-jim/OSMINOG/git/blobs/958a94ed0d28332a1e3cb687d87d1ae588b139e2"
+    },
+    {
+      "path": "osminog-presence-router.js",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "074407957d88c05912849c62b5f161dccbf3205c",
+      "size": 8932,
+      "url": "https://api.github.com/repos/jeep-jim/OSMINOG/git/blobs/074407957d88c05912849c62b5f161dccbf3205c"
+    },
+    {
+      "path": "osminog-product-core-recovery.css",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "04393c311d9d566ce7bd4fd0b70bcbb4d6a8da84",
+      "size": 12618,
+      "url": "https://api.github.com/repos/jeep-jim/OSMINOG/git/blobs/04393c311d9d566ce7bd4fd0b70bcbb4d6a8da84"
+    },
+    {
+      "path": "osminog-product-core-recovery.js",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "14dddaf022d1a3ec2c70f861051ed6cf29603c09",
+      "size": 17484,
+      "url": "https://api.github.com/repos/jeep-jim/OSMINOG/git/blobs/14dddaf022d1a3ec2c70f861051ed6cf29603c09"
+    },
+    {
+      "path": "osminog-project-memory.js",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "efaeb91f478780e5a21f33be7134a484eda3e4a1",
+      "size": 2362,
+      "url": "https://api.github.com/repos/jeep-jim/OSMINOG/git/blobs/efaeb91f478780e5a21f33be7134a484eda3e4a1"
+    },
+    {
+      "path": "osminog-project-trash.js",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "44fbf9308a102954601da65d7577ebdd21091656",
+      "size": 2395,
+      "url": "https://api.github.com/repos/jeep-jim/OSMINOG/git/blobs/44fbf9308a102954601da65d7577ebdd21091656"
+    },
+    {
+      "path": "osminog-provider-connections.js",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "30f39fcd52e1cc3c158b3e9abfcc143c32ed0e84",
+      "size": 503,
+      "url": "https://api.github.com/repos/jeep-jim/OSMINOG/git/blobs/30f39fcd52e1cc3c158b3e9abfcc143c32ed0e84"
+    },
+    {
+      "path": "osminog-provider-registry.js",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "b07b0bad4b22f7b45fb5ff331ef95fa4dbb93bce",
+      "size": 16026,
+      "url": "https://api.github.com/repos/jeep-jim/OSMINOG/git/blobs/b07b0bad4b22f7b45fb5ff331ef95fa4dbb93bce"
+    },
+    {
+      "path": "osminog-release-notes.js",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "13f6bc6c0249422e2365458e373a1db2be618e76",
+      "size": 26913,
+      "url": "https://api.github.com/repos/jeep-jim/OSMINOG/git/blobs/13f6bc6c0249422e2365458e373a1db2be618e76"
+    },
+    {
+      "path": "osminog-restore-438.js",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "0cb04d0927a4dad0b9a8c5ab2056848c814f0b1e",
+      "size": 26287,
+      "url": "https://api.github.com/repos/jeep-jim/OSMINOG/git/blobs/0cb04d0927a4dad0b9a8c5ab2056848c814f0b1e"
+    },
+    {
+      "path": "osminog-session-manager.js",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "e2eb6b10e6adec2f16bd7f816810fdda586a27b7",
+      "size": 11867,
+      "url": "https://api.github.com/repos/jeep-jim/OSMINOG/git/blobs/e2eb6b10e6adec2f16bd7f816810fdda586a27b7"
+    },
+    {
+      "path": "osminog-storage-onboarding.js",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "5c25576d1d5bfb9540e567b11b34d2c2996a4f76",
+      "size": 1914,
+      "url": "https://api.github.com/repos/jeep-jim/OSMINOG/git/blobs/5c25576d1d5bfb9540e567b11b34d2c2996a4f76"
+    },
+    {
+      "path": "osminog-today.js",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "a0308311e44cafb68d8b9f29f3b808b6a48a5d2e",
+      "size": 680,
+      "url": "https://api.github.com/repos/jeep-jim/OSMINOG/git/blobs/a0308311e44cafb68d8b9f29f3b808b6a48a5d2e"
+    },
+    {
+      "path": "osminog-unified-chat.js",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "95d47e6d2bfe069b9d533d57d0e50a692efdd029",
+      "size": 394,
+      "url": "https://api.github.com/repos/jeep-jim/OSMINOG/git/blobs/95d47e6d2bfe069b9d533d57d0e50a692efdd029"
+    },
+    {
+      "path": "osminog-update-handoff.js",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "1954a36f7523555f593d12790f4d44eed9b08138",
+      "size": 4654,
+      "url": "https://api.github.com/repos/jeep-jim/OSMINOG/git/blobs/1954a36f7523555f593d12790f4d44eed9b08138"
+    },
+    {
+      "path": "osminog-update-recovery.js",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "f3a14aca0cdca3c69b3c0948146754ba57023452",
+      "size": 3381,
+      "url": "https://api.github.com/repos/jeep-jim/OSMINOG/git/blobs/f3a14aca0cdca3c69b3c0948146754ba57023452"
+    },
+    {
+      "path": "osminog-window-manager.js",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "3386e2f606db66a4ebd4209f311f000b8be4dd24",
+      "size": 13320,
+      "url": "https://api.github.com/repos/jeep-jim/OSMINOG/git/blobs/3386e2f606db66a4ebd4209f311f000b8be4dd24"
+    },
+    {
+      "path": "osminog-windows-folders.js",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "0663fe9b05dc035890bf90ef8ef686a1202865a4",
+      "size": 60644,
+      "url": "https://api.github.com/repos/jeep-jim/OSMINOG/git/blobs/0663fe9b05dc035890bf90ef8ef686a1202865a4"
+    },
+    {
+      "path": "osminog-workdesk.css",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "57d831b3c3c35ae66ea596f64bb82717e9782c7c",
+      "size": 14710,
+      "url": "https://api.github.com/repos/jeep-jim/OSMINOG/git/blobs/57d831b3c3c35ae66ea596f64bb82717e9782c7c"
+    },
+    {
+      "path": "osminog-workdesk.js",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "553edadfe6f49a418f0809aaf77b36535ac8fc83",
+      "size": 43477,
+      "url": "https://api.github.com/repos/jeep-jim/OSMINOG/git/blobs/553edadfe6f49a418f0809aaf77b36535ac8fc83"
+    },
+    {
+      "path": "osminog-workspace-language.js",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "4ec07ff6da12022ea9bcb1560d695a3ece689262",
+      "size": 33076,
+      "url": "https://api.github.com/repos/jeep-jim/OSMINOG/git/blobs/4ec07ff6da12022ea9bcb1560d695a3ece689262"
+    },
+    {
+      "path": "osminog-workspace-polish.css",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "1c4f8f93720f2dcca1578d17e9e0ffeb3dd550db",
+      "size": 17360,
+      "url": "https://api.github.com/repos/jeep-jim/OSMINOG/git/blobs/1c4f8f93720f2dcca1578d17e9e0ffeb3dd550db"
+    },
+    {
+      "path": "osminog-workspace-polish.js",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "18ba5a2fbdb4ca7f6fa1e3467721032af51be4fc",
+      "size": 11467,
+      "url": "https://api.github.com/repos/jeep-jim/OSMINOG/git/blobs/18ba5a2fbdb4ca7f6fa1e3467721032af51be4fc"
+    },
+    {
+      "path": "osminog-workspace-unification.css",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "78f9e27bbd446cf0b38d0893f2762dbbdf285480",
+      "size": 6679,
+      "url": "https://api.github.com/repos/jeep-jim/OSMINOG/git/blobs/78f9e27bbd446cf0b38d0893f2762dbbdf285480"
+    },
+    {
+      "path": "osminog-workspace-v2.css",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "e1d5029d5ee4c678bb3fd1eed56cecd36b9aeeca",
+      "size": 16841,
+      "url": "https://api.github.com/repos/jeep-jim/OSMINOG/git/blobs/e1d5029d5ee4c678bb3fd1eed56cecd36b9aeeca"
+    },
+    {
+      "path": "osminog-workspace-v2.js",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "8a99ba27c0d691abe7178bd244c80cb2bf7c696d",
+      "size": 14492,
+      "url": "https://api.github.com/repos/jeep-jim/OSMINOG/git/blobs/8a99ba27c0d691abe7178bd244c80cb2bf7c696d"
+    },
+    {
+      "path": "popup-2.2.css",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "7baa4c905a6ebd8d79d0b605b4afd85949ef0612",
+      "size": 1078,
+      "url": "https://api.github.com/repos/jeep-jim/OSMINOG/git/blobs/7baa4c905a6ebd8d79d0b605b4afd85949ef0612"
+    },
+    {
+      "path": "popup.css",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "f2933792b958b11e4150c9cf3a9fcfcd9dbbed0b",
+      "size": 4181,
+      "url": "https://api.github.com/repos/jeep-jim/OSMINOG/git/blobs/f2933792b958b11e4150c9cf3a9fcfcd9dbbed0b"
+    },
+    {
+      "path": "popup.html",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "9788b9bb64d12725fd98954bd58dfffccd123336",
+      "size": 1693,
+      "url": "https://api.github.com/repos/jeep-jim/OSMINOG/git/blobs/9788b9bb64d12725fd98954bd58dfffccd123336"
+    },
+    {
+      "path": "popup.js",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "393a4b7b2cbfb3f5c1c9510b58bfa2cc615caf36",
+      "size": 7132,
+      "url": "https://api.github.com/repos/jeep-jim/OSMINOG/git/blobs/393a4b7b2cbfb3f5c1c9510b58bfa2cc615caf36"
+    },
+    {
+      "path": "project-log-archive",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "c1e7d9ec67ba3da534b6b771d24f0ed30ec93f81",
+      "url": "https://api.github.com/repos/jeep-jim/OSMINOG/git/trees/c1e7d9ec67ba3da534b6b771d24f0ed30ec93f81"
+    },
+    {
+      "path": "provider-tab-bridge.js",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "c95a7cc2cad2d8d9a2e3fb0bd56ef4c9ecef53a8",
+      "size": 34241,
+      "url": "https://api.github.com/repos/jeep-jim/OSMINOG/git/blobs/c95a7cc2cad2d8d9a2e3fb0bd56ef4c9ecef53a8"
+    },
+    {
+      "path": "screenshot.css",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "4ecfee834bef5fe854c396a0088f2eadcc0d1c39",
+      "size": 4155,
+      "url": "https://api.github.com/repos/jeep-jim/OSMINOG/git/blobs/4ecfee834bef5fe854c396a0088f2eadcc0d1c39"
+    },
+    {
+      "path": "screenshot.html",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "773ab794545831c2e9258ee0e4e3700384c1d6c1",
+      "size": 2352,
+      "url": "https://api.github.com/repos/jeep-jim/OSMINOG/git/blobs/773ab794545831c2e9258ee0e4e3700384c1d6c1"
+    },
+    {
+      "path": "screenshot.js",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "68d3dd939cc58f637d43634d4beac7e4494e54bf",
+      "size": 15223,
+      "url": "https://api.github.com/repos/jeep-jim/OSMINOG/git/blobs/68d3dd939cc58f637d43634d4beac7e4494e54bf"
+    },
+    {
+      "path": "services",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "333a4de83f22c3d294bcf9c948b1378ebeb3258e",
+      "url": "https://api.github.com/repos/jeep-jim/OSMINOG/git/trees/333a4de83f22c3d294bcf9c948b1378ebeb3258e"
+    },
+    {
+      "path": "sha3.js",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "0ce319515f72923b3c1c185ba12821f6e267c233",
+      "size": 2097,
+      "url": "https://api.github.com/repos/jeep-jim/OSMINOG/git/blobs/0ce319515f72923b3c1c185ba12821f6e267c233"
+    },
+    {
+      "path": "shared",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "7bdad0f10ed3e6443430b9954767514bda26afdf",
+      "url": "https://api.github.com/repos/jeep-jim/OSMINOG/git/trees/7bdad0f10ed3e6443430b9954767514bda26afdf"
+    },
+    {
+      "path": "tests",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "430c8a6ec16e4916b16777b9260268fede83de77",
+      "url": "https://api.github.com/repos/jeep-jim/OSMINOG/git/trees/430c8a6ec16e4916b16777b9260268fede83de77"
+    },
+    {
+      "path": "tools",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "fd4795c0df386726b20692b2f8e7a23cf36d9f49",
+      "url": "https://api.github.com/repos/jeep-jim/OSMINOG/git/trees/fd4795c0df386726b20692b2f8e7a23cf36d9f49"
+    },
+    {
+      "path": "vendor",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "b61a3c2d9e4ac10e8c28c2590e1618f7dcb7bb49",
+      "url": "https://api.github.com/repos/jeep-jim/OSMINOG/git/trees/b61a3c2d9e4ac10e8c28c2590e1618f7dcb7bb49"
+    },
+    {
+      "path": "versions",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "009e2b5458c43ffd365ca0ab4de63715fd24d21e",
+      "url": "https://api.github.com/repos/jeep-jim/OSMINOG/git/trees/009e2b5458c43ffd365ca0ab4de63715fd24d21e"
+    },
+    {
+      "path": "website",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "4c2128eeb96b3efefb5fd032e140ec8a098187ea",
+      "url": "https://api.github.com/repos/jeep-jim/OSMINOG/git/trees/4c2128eeb96b3efefb5fd032e140ec8a098187ea"
+    }
+  ],
+  "truncated": false
+}

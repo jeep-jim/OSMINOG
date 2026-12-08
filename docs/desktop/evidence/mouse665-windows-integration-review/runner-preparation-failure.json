@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "kind": "local-gate-runner-preparation-failure",
+  "exitCode": 1,
+  "originalOutput": "Traceback (most recent call last):\n  File \"/workspace/scratch/45f4a6378df3/mouse64-root/run-windows65-integration-gate.py\", line 32, in <module>\n    command, redirect = s.split(' > ', 1)\n    ^^^^^^^^^^^^^^^^^\nValueError: not enough values to unpack (expected 2, got 1)\n",
+  "testsStarted": false,
+  "reason": "Workflow command extractor selected an additional native Node command without the portable-log redirection; it failed before any child test command."
+}

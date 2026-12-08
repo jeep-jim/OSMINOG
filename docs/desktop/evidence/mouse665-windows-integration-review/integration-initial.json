@@ -1,0 +1,97 @@
+{
+  "schema": 1,
+  "createdAtUTC": "2026-12-08T04:24:19.524961+00:00",
+  "baseCommit": "c559c8a12870801652be307e06ae60392c96e02f",
+  "isolatedRoot": "/workspace/scratch/45f4a6378df3/mouse65-integration",
+  "liveWorktreeMutated": false,
+  "testsRun": false,
+  "filesApplied": 7,
+  "checks": [
+    {
+      "path": "desktop/mouse-665-windows-retained-643-polish-smoke.cjs",
+      "beforeSha256": "c7130ca89536dc7e233731343a824095d5689b1796ed1bd27fe33485dfd67191",
+      "afterSha256": "9e35d87e540e2d2cf6353559fb415366f9aa6078d84daa4ba7b4a776fb72b363"
+    },
+    {
+      "path": "tools/mouse665-windows-retained-643-polish-acceptance.py",
+      "beforeSha256": "a5a4c197e35789e9ef6bfc1e227b2b8e7f6cf345461b31c91bc14a063407afe3",
+      "afterSha256": "c64bb35259b9fb40f726c5fc0f5cbb075c38f163699b325ad6c66699e7dc9ed8"
+    },
+    {
+      "path": "tools/test_mouse665_windows_native_contracts.py",
+      "beforeSha256": "baae319b60a471f0a2e4331aa489832955b2f0e7b782e921b19740a51a81ec9e",
+      "afterSha256": "a6cdbc9d9e51ca83686d8d75a7e0660522df66fca2a6c4cb3dc31b590ed0ec3d"
+    },
+    {
+      "protected": "desktop/mouse/mac-workspace-polish.css",
+      "sha256": "08db3610b12b37398e24b3622a5a0ea009ea27ed55256f50199bff6ec833c6f5"
+    },
+    {
+      "protected": "desktop/mouse/chrome-glass.css",
+      "sha256": "921eded4f6d6fb54c9e8be407596c2bea4f6c25f044adb0ee1136abd8d29af8d"
+    },
+    {
+      "protected": "desktop/mouse/appearance.css",
+      "sha256": "51b3c95aac93b29b4ca74b141a94bc02fa736c3ed8e69f05cc63cade5cd7ca47"
+    },
+    {
+      "protected": "desktop/mouse/appearance.js",
+      "sha256": "c88da93cb4f86dc03075d427b6a33e3bdc2a26d5401f183725790e21080cf886"
+    },
+    {
+      "protected": "desktop/mouse/browser.css",
+      "sha256": "27a8a2c13c3ba1454027576a552e9320ba6e3417f360fd46455ef084cc60c8b4"
+    },
+    {
+      "protected": "desktop/mouse/browser.js",
+      "sha256": "fb2afb09e047bde02ab34dca24cfe9c225755743ed47280c09db4b3228ace409"
+    },
+    {
+      "protected": "desktop/mouse/index.html",
+      "sha256": "68f871616b4d7f78795427d61b11c8ac3cdf09695ce4ff8bf8295a8fd652dce3"
+    },
+    {
+      "protected": "desktop/mouse-631-smoke-helpers.cjs",
+      "sha256": "e4125d27d4908c4d7685eb0736daaf7078564c2bed21ef34c4dd89a697fd082d"
+    },
+    {
+      "protected": "tools/mouse665-windows-retained-631-acceptance.py",
+      "sha256": "45733318fff7795d0cd7c199b40111462fe9e0fbbfac86a118b2398f1514c691"
+    },
+    {
+      "path": "desktop/mouse-665-windows-input-typing-smoke.cjs",
+      "beforeSha256": "3546fbd7b263bb1fc1f09a79565f866d8313505d3902975bb595ade9c1b2a0cf",
+      "afterSha256": "243e9159cff114145eaaaa6d2a96bba55cb84cab41611499b2dc30f16565a1ec"
+    },
+    {
+      "path": "tools/mouse665-windows-notebook-evidence.py",
+      "beforeSha256": "90d8a2e35d78018cc4974ffac9ef1f68e1ce073eb52f12c37647168625caf132",
+      "afterSha256": "5a56cb231f3a625b6141ac696eb5e3fd86f3a8fabba00e78584d7d282bf94161"
+    },
+    {
+      "path": "tools/mouse665-windows-capture-evidence.py",
+      "beforeSha256": "06359f2c83b9672035e2d8223c5b4b3727fa6b033f5b801d8e9758bcb6247467",
+      "afterSha256": "44203222f9b8343ae449d4e48e9b7c59a2740551ffe96278db04f477cdd93386"
+    },
+    {
+      "path": "tools/test_mouse665_windows_input_observations.py",
+      "beforeSha256": null,
+      "afterSha256": "135b94b04313b48d148a04a2e43f5efc1ac647362c13d3e528510928a6d76c8a"
+    },
+    {
+      "protected": "desktop/mouse-shell.cjs",
+      "sha256": "c1d0543f28e5c8578a6ca7364aa896fb68263083c8b4d9ef2524bbd6469ba781"
+    },
+    {
+      "protected": "tools/mouse665-windows-common.py",
+      "sha256": "96f23c4bcc600f29bba78ad883786d4f3ab34fbf44682ce458095d65efbbbb31"
+    },
+    {
+      "mandatoryWorkflow": ".github/workflows/mouse-windows-ui65.yml",
+      "sha256": "1fbf6c0f41b6b51166644379abf9c8f346c89e9d60867c1235d6ee34b3e87d12"
+    }
+  ],
+  "status": " M desktop/mouse-665-windows-input-typing-smoke.cjs\n M desktop/mouse-665-windows-retained-643-polish-smoke.cjs\n M tools/mouse665-windows-capture-evidence.py\n M tools/mouse665-windows-notebook-evidence.py\n M tools/mouse665-windows-retained-643-polish-acceptance.py\n M tools/test_mouse665_windows_native_contracts.py\n?? tools/test_mouse665_windows_input_observations.py\n",
+  "paintReview": "9e706d033749f49cb372d9c0efe482ba05c05179",
+  "inputReview": "c354f1b1dd2660fe567b477be52e5374e2f8ede6"
+}

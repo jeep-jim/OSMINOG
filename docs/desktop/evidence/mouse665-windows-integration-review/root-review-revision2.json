@@ -1,0 +1,198 @@
+{
+  "schema": 1,
+  "kind": "closed-windows65-source-integration-portable-preflight",
+  "createdAtUTC": "2026-12-08T04:52:34.561981+00:00",
+  "verdict": "PORTABLE_COMMANDS_SATISFIED_AFTER_RECORDED_LOCAL_DEPENDENCY_RECOVERY",
+  "sourceReview": {
+    "branch": "mouse/prepare65-windows-integration",
+    "commit": "3a309c15bce642e8bb6ee45dd378a294cc421c99",
+    "tree": "9e0d43e669894571b75941c9565f3dfb61a80786",
+    "parent": "ff96e4b0c0acbdae0ef73ab4f27eb15785970731",
+    "actualSourceFiles": 16,
+    "fullSourceReadbackBytes": 542364,
+    "allSourceFullReadbacksVerified": true,
+    "otherRootEntriesPreserved": 226
+  },
+  "isolatedLocalBase": "c559c8a12870801652be307e06ae60392c96e02f",
+  "wholeLocalBaseEqualsRemoteParent": false,
+  "equalCompleteSourceSubtrees": {
+    "desktop": "7d0f0121fee6ed61eb0f36468a5ec13042821f8e",
+    "tools": "9790863b723bd35176ec3bd04f22653df4e1cc97",
+    ".github": "3da18b112f9f0502668865c9d97b275d6caa35a7"
+  },
+  "reviewedPackages": {
+    "paint": "9e706d033749f49cb372d9c0efe482ba05c05179",
+    "input": "c354f1b1dd2660fe567b477be52e5374e2f8ede6",
+    "retained": "80c9ee61d51242b5ac2dc30f18f0a6c55125ba7d"
+  },
+  "originalWholeGate": {
+    "verdict": "FAIL",
+    "execution": {
+      "bytes": 12756,
+      "sha256": "80110306e1f53e9005b2ddd5253ce73f3d339046d86e9d5bcdf6b184a54d093a"
+    },
+    "node": {
+      "tests": 688,
+      "pass": 685,
+      "fail": 1,
+      "skip": 2,
+      "failure": "Cannot find module electron at browser.cjs:2 required by mouse-desktops.test.cjs:140"
+    },
+    "pythonPassed": [
+      167,
+      12,
+      10,
+      9
+    ]
+  },
+  "nodeRecovery": {
+    "verdict": "PASS",
+    "execution": {
+      "bytes": 4824,
+      "sha256": "bb192016665b5a24931998365bb79b79bcc2ed0fc72817256f49fe52b18a793f"
+    },
+    "log": {
+      "bytes": 78201,
+      "sha256": "a3a240463e433e83a875c63d74d437359a25bcf92043ab3fdc7ea54d23e873a1"
+    },
+    "stats": {
+      "tests": 688,
+      "pass": 686,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 2
+    },
+    "skipped": [
+      "﹣ the Windows PowerShell driver parses and its public native ABI compiles (0.202804ms) # SKIP",
+      "﹣ actual Windows addon rejects malformed or foreign owner handles before showing a sampler (0.338628ms) # SKIP"
+    ],
+    "sameMandatory43FileCommand": true,
+    "sourceFilesChecked": 2172,
+    "codeChangedForRecovery": false,
+    "pythonRepeated": false
+  },
+  "runtime": {
+    "python": "3.12.16",
+    "node": "v24.22.3",
+    "platform": "linux"
+  },
+  "dependencies": {
+    "asarClosure": {
+      "bytes": 25057,
+      "sha256": "aac931065beed08b58a6a0090a592cecbcb568934815deba8a5bc21deb57083d"
+    },
+    "actualElectronPackage": {
+      "bytes": 13799,
+      "sha256": "2597f20aadbd2f6f76e2497e238e3c45a1db9c9e871c217dd51941f5c2df724f"
+    },
+    "sourceAndCopyBytesRechecked": true,
+    "networkUsed": false,
+    "mocksAdded": false,
+    "environmentOverridesAdded": false,
+    "nativeElectronProcessExecuted": false,
+    "tarballIntegrityRecomputed": false
+  },
+  "runnerPreparation": {
+    "failedBeforeAnyChildTest": true,
+    "failureRecord": {
+      "bytes": 575,
+      "sha256": "86837532040cd4f66cb11c6bcd9e9060b1dc837220443b74f66d50c4e93f35d6"
+    },
+    "originalRunner": {
+      "bytes": 4807,
+      "sha256": "63babacee9681200a36a06c79e2a79959b6cd676f9ed19f9162aa6fc1e7e6a50"
+    },
+    "correction": "Select only the five exact portable-log workflow commands; native commands without that redirection were not test children."
+  },
+  "latestParallelSource1Observation": {
+    "id": 47987054655,
+    "attempt": 1,
+    "head": "ff96e4b0c0acbdae0ef73ab4f27eb15785970731",
+    "status": "completed",
+    "conclusion": "failure",
+    "updatedAtUTC": "2026-12-08T04:32:37Z",
+    "jobs": [
+      {
+        "id": 147209956840,
+        "name": "Mouse65 Windows renderer and retained profile contracts",
+        "status": "completed",
+        "conclusion": "failure",
+        "failedSteps": [
+          {
+            "number": 9,
+            "name": "Run all nine Windows renderer families and independently read their raw PNGs"
+          }
+        ]
+      },
+      {
+        "id": 147209957186,
+        "name": "Mouse65 public identity and file rendezvous readiness",
+        "status": "completed",
+        "conclusion": "failure",
+        "failedSteps": [
+          {
+            "number": 3,
+            "name": "Require public identity, avatar and files-only rendezvous services"
+          },
+          {
+            "number": 4,
+            "name": "Run actions/upload-artifact@v4"
+          }
+        ]
+      },
+      {
+        "id": 147210954764,
+        "name": "Mouse65 installed Windows x64 modern runner",
+        "status": "completed",
+        "conclusion": "skipped",
+        "failedSteps": []
+      },
+      {
+        "id": 147210955250,
+        "name": "Mouse65 installed Windows x64 editing tools",
+        "status": "completed",
+        "conclusion": "skipped",
+        "failedSteps": []
+      }
+    ],
+    "rootFetchedOriginalJobLogs": false,
+    "rootFetchedArtifactArchives": false,
+    "rawEvidenceOwner": "parallel Windows65 source owner"
+  },
+  "handoff": {
+    "mainCommit": "dba63695cab906b55791d31710f3b3baa420d005",
+    "preserveActiveSigned56UpgradeAndReadinessChanges": true,
+    "requiresFreshPreimageAndDependencyComparison": true,
+    "noDuplicateSourceActivation": true
+  },
+  "limits": {
+    "singleCleanWholeLocalExecution": false,
+    "hostedNode22ExecutedByRoot": false,
+    "nativeWindowsExecutedByRoot": false,
+    "actualChromiumRasterExecutedByRoot": false,
+    "physicalDeviceVerified": false,
+    "wholeSourceAccepted": false,
+    "publicationAllowed": false,
+    "liveOwnerWorktreeWritten": false,
+    "sourceRefChangedByRoot": false,
+    "releaseFeedChangedByRoot": false
+  },
+  "independentFinalReviews": [
+    {
+      "file": "handoff-peer-review.json",
+      "bytes": 35643,
+      "sha256": "780b9cd5739bc1263eff4c4b11cc65a8e76d89d41ff2ca9de30fcfea0ae512d2"
+    },
+    {
+      "file": "handoff-remote-git-readback.json",
+      "bytes": 62318,
+      "sha256": "22a8c7c42eb4f7b111b38c008d7d7302bc095b53a7da9732cdcfa93b7f23aa62"
+    },
+    {
+      "file": "portable-peer-review.json",
+      "bytes": 19719,
+      "sha256": "674c90612b40f06460dcec8a153660a173a05233dc985c62bd388e158d2a7267"
+    }
+  ],
+  "rootReviewRevision": "Final scoped portable review independently checks2172source files, all original logs and181dependency files; handoff review independently verifies original remote parent and complete equal source subtrees. Root-reported later facts remain labeled in that handoff report."
+}

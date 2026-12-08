@@ -1,0 +1,745 @@
+{
+  "schema": 1,
+  "kind": "single-observation-active-windows65-sixteen-path-adoption-audit",
+  "reviewer": "/root/windows_review",
+  "referencePins": [
+    {
+      "path": "/workspace/scratch/45f4a6378df3/mouse64-root/windows65-integration-files.json",
+      "bytes": 35759,
+      "sha256": "81d45c36456a7ea2ac0be301dec83cafbe14ea7c3b6b5f582b3aa13137fd1d37"
+    },
+    {
+      "path": "/tmp/mouse65-peer-paint/manifest.json",
+      "bytes": 9655,
+      "sha256": "ede1e523825f5852044e115b168e127d1d4c05addec411d8c9986c77aea8308b"
+    },
+    {
+      "path": "/tmp/mouse65-peer-input/input-manifest.json",
+      "bytes": 4467,
+      "sha256": "3575034e1a6f4c524e0fce61dc73efbce0bca016b1d9e98f4c89222b14fbfbd3"
+    },
+    {
+      "path": "/tmp/mouse65-peer-retained-optins/manifest.json",
+      "bytes": 16442,
+      "sha256": "bd2bf91d685fcb02233803bf37f56260007ad4bee98ca0736af0eab5c2a5a486"
+    }
+  ],
+  "activeWorktree": "/tmp/mouse65-windows-release",
+  "before": {
+    "observedAtUTC": "2026-12-08T04:56:59.330506+00:00",
+    "head": {
+      "argv": [
+        "rev-parse",
+        "HEAD"
+      ],
+      "exitCode": 0,
+      "stdout": "ca71a6452b4dfd41c8ab3590c16d245b64fb926e\n",
+      "stderr": ""
+    },
+    "status": {
+      "argv": [
+        "status",
+        "--porcelain=v1",
+        "--untracked-files=normal"
+      ],
+      "exitCode": 0,
+      "stdout": "",
+      "stderr": ""
+    }
+  },
+  "after": {
+    "observedAtUTC": "2026-12-08T04:56:59.344541+00:00",
+    "head": {
+      "argv": [
+        "rev-parse",
+        "HEAD"
+      ],
+      "exitCode": 0,
+      "stdout": "ca71a6452b4dfd41c8ab3590c16d245b64fb926e\n",
+      "stderr": ""
+    },
+    "status": {
+      "argv": [
+        "status",
+        "--porcelain=v1",
+        "--untracked-files=normal"
+      ],
+      "exitCode": 0,
+      "stdout": "",
+      "stderr": ""
+    }
+  },
+  "stableWithinObservedWindow": true,
+  "headAndStatusStable": true,
+  "targetBytesStable": true,
+  "overallCounts": {
+    "preimage": 8,
+    "candidate": 7,
+    "absent": 1
+  },
+  "groupCounts": {
+    "paint": {
+      "candidate": 3
+    },
+    "input": {
+      "candidate": 4
+    },
+    "retained": {
+      "preimage": 8,
+      "absent": 1
+    }
+  },
+  "files": [
+    {
+      "path": "desktop/mouse-625-search-smoke.cjs",
+      "group": "retained",
+      "classification": "preimage",
+      "expectedPreimage": {
+        "bytes": 29185,
+        "sha256": "a091c28ba765ed24c1277d6b62c6324f0dd1ac7b8bba60aefc3135078060d337"
+      },
+      "expectedCandidate": {
+        "bytes": 29304,
+        "sha256": "feae168ccbb4ee36b73d2c98b7ceaddc5fcce43177d6b7ce0f2876fa2d935be2"
+      },
+      "observed": {
+        "exists": true,
+        "regular": true,
+        "bytes": 29185,
+        "sha256": "a091c28ba765ed24c1277d6b62c6324f0dd1ac7b8bba60aefc3135078060d337",
+        "fileStableDuringRead": true,
+        "stat": {
+          "device": 39,
+          "inode": 1179091,
+          "mtimeNs": 1796699314991571544,
+          "ctimeNs": 1796699314991571544,
+          "nlink": 1
+        }
+      },
+      "closingObserved": {
+        "exists": true,
+        "regular": true,
+        "bytes": 29185,
+        "sha256": "a091c28ba765ed24c1277d6b62c6324f0dd1ac7b8bba60aefc3135078060d337",
+        "fileStableDuringRead": true,
+        "stat": {
+          "device": 39,
+          "inode": 1179091,
+          "mtimeNs": 1796699314991571544,
+          "ctimeNs": 1796699314991571544,
+          "nlink": 1
+        }
+      },
+      "sameAcrossTwoImmediateReads": true
+    },
+    {
+      "path": "desktop/mouse-632-controls-smoke.cjs",
+      "group": "retained",
+      "classification": "preimage",
+      "expectedPreimage": {
+        "bytes": 8080,
+        "sha256": "b7ab31a5a79cb41631982ec15a2a36c4204bf50a6a262449ada1b8f202ce0d8d"
+      },
+      "expectedCandidate": {
+        "bytes": 8224,
+        "sha256": "6370f72329bfc1b9449fe0b2c19e1da1a8c9a5a3296d4ecdafae530df2fad750"
+      },
+      "observed": {
+        "exists": true,
+        "regular": true,
+        "bytes": 8080,
+        "sha256": "b7ab31a5a79cb41631982ec15a2a36c4204bf50a6a262449ada1b8f202ce0d8d",
+        "fileStableDuringRead": true,
+        "stat": {
+          "device": 39,
+          "inode": 1179113,
+          "mtimeNs": 1796699314991571544,
+          "ctimeNs": 1796699314991571544,
+          "nlink": 1
+        }
+      },
+      "closingObserved": {
+        "exists": true,
+        "regular": true,
+        "bytes": 8080,
+        "sha256": "b7ab31a5a79cb41631982ec15a2a36c4204bf50a6a262449ada1b8f202ce0d8d",
+        "fileStableDuringRead": true,
+        "stat": {
+          "device": 39,
+          "inode": 1179113,
+          "mtimeNs": 1796699314991571544,
+          "ctimeNs": 1796699314991571544,
+          "nlink": 1
+        }
+      },
+      "sameAcrossTwoImmediateReads": true
+    },
+    {
+      "path": "desktop/mouse-633-context-smoke.cjs",
+      "group": "retained",
+      "classification": "preimage",
+      "expectedPreimage": {
+        "bytes": 20040,
+        "sha256": "0764c2a2624b31077e741bf90c31063b8fc5a1e3ead23bb4baa6e64bc90922b4"
+      },
+      "expectedCandidate": {
+        "bytes": 20059,
+        "sha256": "717fc26f356c1d7b972cf05a911420930b3bce5fcbe14ba0cd4fbf5b3911dd12"
+      },
+      "observed": {
+        "exists": true,
+        "regular": true,
+        "bytes": 20040,
+        "sha256": "0764c2a2624b31077e741bf90c31063b8fc5a1e3ead23bb4baa6e64bc90922b4",
+        "fileStableDuringRead": true,
+        "stat": {
+          "device": 39,
+          "inode": 1179121,
+          "mtimeNs": 1796699314991571544,
+          "ctimeNs": 1796699314991571544,
+          "nlink": 1
+        }
+      },
+      "closingObserved": {
+        "exists": true,
+        "regular": true,
+        "bytes": 20040,
+        "sha256": "0764c2a2624b31077e741bf90c31063b8fc5a1e3ead23bb4baa6e64bc90922b4",
+        "fileStableDuringRead": true,
+        "stat": {
+          "device": 39,
+          "inode": 1179121,
+          "mtimeNs": 1796699314991571544,
+          "ctimeNs": 1796699314991571544,
+          "nlink": 1
+        }
+      },
+      "sameAcrossTwoImmediateReads": true
+    },
+    {
+      "path": "desktop/mouse-634-chrome-reference.cjs",
+      "group": "retained",
+      "classification": "preimage",
+      "expectedPreimage": {
+        "bytes": 8081,
+        "sha256": "ef59e06396b43873755739062cd79211ef132e4a0e4a36871631a9718e102096"
+      },
+      "expectedCandidate": {
+        "bytes": 8747,
+        "sha256": "4fe2f5f1669eb71719c70cd23c9da8010e2be6be0a865b93d2eb23642e127ca1"
+      },
+      "observed": {
+        "exists": true,
+        "regular": true,
+        "bytes": 8081,
+        "sha256": "ef59e06396b43873755739062cd79211ef132e4a0e4a36871631a9718e102096",
+        "fileStableDuringRead": true,
+        "stat": {
+          "device": 39,
+          "inode": 1179130,
+          "mtimeNs": 1796699314995571670,
+          "ctimeNs": 1796699314995571670,
+          "nlink": 1
+        }
+      },
+      "closingObserved": {
+        "exists": true,
+        "regular": true,
+        "bytes": 8081,
+        "sha256": "ef59e06396b43873755739062cd79211ef132e4a0e4a36871631a9718e102096",
+        "fileStableDuringRead": true,
+        "stat": {
+          "device": 39,
+          "inode": 1179130,
+          "mtimeNs": 1796699314995571670,
+          "ctimeNs": 1796699314995571670,
+          "nlink": 1
+        }
+      },
+      "sameAcrossTwoImmediateReads": true
+    },
+    {
+      "path": "desktop/mouse-635-layout-smoke.cjs",
+      "group": "retained",
+      "classification": "preimage",
+      "expectedPreimage": {
+        "bytes": 16241,
+        "sha256": "4a269a75e4783e8b40016e07c1bce97cf7c1ebbe86dfe5e6e62181e8fea8f973"
+      },
+      "expectedCandidate": {
+        "bytes": 16260,
+        "sha256": "d95b76d26a4ca8cbc68c0ea0990b99a9226fa860c56653778759616ab9269bdd"
+      },
+      "observed": {
+        "exists": true,
+        "regular": true,
+        "bytes": 16241,
+        "sha256": "4a269a75e4783e8b40016e07c1bce97cf7c1ebbe86dfe5e6e62181e8fea8f973",
+        "fileStableDuringRead": true,
+        "stat": {
+          "device": 39,
+          "inode": 1179138,
+          "mtimeNs": 1796699314995571670,
+          "ctimeNs": 1796699314995571670,
+          "nlink": 1
+        }
+      },
+      "closingObserved": {
+        "exists": true,
+        "regular": true,
+        "bytes": 16241,
+        "sha256": "4a269a75e4783e8b40016e07c1bce97cf7c1ebbe86dfe5e6e62181e8fea8f973",
+        "fileStableDuringRead": true,
+        "stat": {
+          "device": 39,
+          "inode": 1179138,
+          "mtimeNs": 1796699314995571670,
+          "ctimeNs": 1796699314995571670,
+          "nlink": 1
+        }
+      },
+      "sameAcrossTwoImmediateReads": true
+    },
+    {
+      "path": "desktop/mouse-635-library-smoke.cjs",
+      "group": "retained",
+      "classification": "preimage",
+      "expectedPreimage": {
+        "bytes": 26063,
+        "sha256": "285413f4df7be0378b413e4939ce0aa0e44e72dabf45ad6bc2f040a540834024"
+      },
+      "expectedCandidate": {
+        "bytes": 26233,
+        "sha256": "2f53678a5024cbba9c65382db302cdea37cc8f2c89d2b58141c4c83ac749bfb1"
+      },
+      "observed": {
+        "exists": true,
+        "regular": true,
+        "bytes": 26063,
+        "sha256": "285413f4df7be0378b413e4939ce0aa0e44e72dabf45ad6bc2f040a540834024",
+        "fileStableDuringRead": true,
+        "stat": {
+          "device": 39,
+          "inode": 1179139,
+          "mtimeNs": 1796699314995571670,
+          "ctimeNs": 1796699314995571670,
+          "nlink": 1
+        }
+      },
+      "closingObserved": {
+        "exists": true,
+        "regular": true,
+        "bytes": 26063,
+        "sha256": "285413f4df7be0378b413e4939ce0aa0e44e72dabf45ad6bc2f040a540834024",
+        "fileStableDuringRead": true,
+        "stat": {
+          "device": 39,
+          "inode": 1179139,
+          "mtimeNs": 1796699314995571670,
+          "ctimeNs": 1796699314995571670,
+          "nlink": 1
+        }
+      },
+      "sameAcrossTwoImmediateReads": true
+    },
+    {
+      "path": "desktop/mouse-637-library-actions-smoke.cjs",
+      "group": "retained",
+      "classification": "preimage",
+      "expectedPreimage": {
+        "bytes": 34141,
+        "sha256": "c15232948f85dd10962beacddc3dacf0954d2b6ca801b8fbf8e94cf98ae2faca"
+      },
+      "expectedCandidate": {
+        "bytes": 34272,
+        "sha256": "3d2ffcce1230a9fdad551e1d9ac42bf3490fad911e89113409b5a37cf23d8d7e"
+      },
+      "observed": {
+        "exists": true,
+        "regular": true,
+        "bytes": 34141,
+        "sha256": "c15232948f85dd10962beacddc3dacf0954d2b6ca801b8fbf8e94cf98ae2faca",
+        "fileStableDuringRead": true,
+        "stat": {
+          "device": 39,
+          "inode": 1179164,
+          "mtimeNs": 1796699314995571670,
+          "ctimeNs": 1796699314995571670,
+          "nlink": 1
+        }
+      },
+      "closingObserved": {
+        "exists": true,
+        "regular": true,
+        "bytes": 34141,
+        "sha256": "c15232948f85dd10962beacddc3dacf0954d2b6ca801b8fbf8e94cf98ae2faca",
+        "fileStableDuringRead": true,
+        "stat": {
+          "device": 39,
+          "inode": 1179164,
+          "mtimeNs": 1796699314995571670,
+          "ctimeNs": 1796699314995571670,
+          "nlink": 1
+        }
+      },
+      "sameAcrossTwoImmediateReads": true
+    },
+    {
+      "path": "desktop/mouse-637-update-ui-smoke.cjs",
+      "group": "retained",
+      "classification": "preimage",
+      "expectedPreimage": {
+        "bytes": 18349,
+        "sha256": "5519e79f5ec92c1139f57ce95d0e9d425958a478ce5e5687019eeea89895b380"
+      },
+      "expectedCandidate": {
+        "bytes": 18387,
+        "sha256": "ba7919da582d997f9f0c2bfa9fcc63f0ba137bf9f7f857f547debe779eb398ce"
+      },
+      "observed": {
+        "exists": true,
+        "regular": true,
+        "bytes": 18349,
+        "sha256": "5519e79f5ec92c1139f57ce95d0e9d425958a478ce5e5687019eeea89895b380",
+        "fileStableDuringRead": true,
+        "stat": {
+          "device": 39,
+          "inode": 1179185,
+          "mtimeNs": 1796699314995571670,
+          "ctimeNs": 1796699314995571670,
+          "nlink": 1
+        }
+      },
+      "closingObserved": {
+        "exists": true,
+        "regular": true,
+        "bytes": 18349,
+        "sha256": "5519e79f5ec92c1139f57ce95d0e9d425958a478ce5e5687019eeea89895b380",
+        "fileStableDuringRead": true,
+        "stat": {
+          "device": 39,
+          "inode": 1179185,
+          "mtimeNs": 1796699314995571670,
+          "ctimeNs": 1796699314995571670,
+          "nlink": 1
+        }
+      },
+      "sameAcrossTwoImmediateReads": true
+    },
+    {
+      "path": "desktop/mouse-665-windows-input-typing-smoke.cjs",
+      "group": "input",
+      "classification": "candidate",
+      "expectedPreimage": {
+        "bytes": 14290,
+        "sha256": "3546fbd7b263bb1fc1f09a79565f866d8313505d3902975bb595ade9c1b2a0cf"
+      },
+      "expectedCandidate": {
+        "bytes": 14500,
+        "sha256": "243e9159cff114145eaaaa6d2a96bba55cb84cab41611499b2dc30f16565a1ec"
+      },
+      "observed": {
+        "exists": true,
+        "regular": true,
+        "bytes": 14500,
+        "sha256": "243e9159cff114145eaaaa6d2a96bba55cb84cab41611499b2dc30f16565a1ec",
+        "fileStableDuringRead": true,
+        "stat": {
+          "device": 39,
+          "inode": 1549279,
+          "mtimeNs": 1796704896872989079,
+          "ctimeNs": 1796704896872989079,
+          "nlink": 1
+        }
+      },
+      "closingObserved": {
+        "exists": true,
+        "regular": true,
+        "bytes": 14500,
+        "sha256": "243e9159cff114145eaaaa6d2a96bba55cb84cab41611499b2dc30f16565a1ec",
+        "fileStableDuringRead": true,
+        "stat": {
+          "device": 39,
+          "inode": 1549279,
+          "mtimeNs": 1796704896872989079,
+          "ctimeNs": 1796704896872989079,
+          "nlink": 1
+        }
+      },
+      "sameAcrossTwoImmediateReads": true
+    },
+    {
+      "path": "desktop/mouse-665-windows-retained-643-polish-smoke.cjs",
+      "group": "paint",
+      "classification": "candidate",
+      "expectedPreimage": {
+        "bytes": 40051,
+        "sha256": "c7130ca89536dc7e233731343a824095d5689b1796ed1bd27fe33485dfd67191"
+      },
+      "expectedCandidate": {
+        "bytes": 40514,
+        "sha256": "9e35d87e540e2d2cf6353559fb415366f9aa6078d84daa4ba7b4a776fb72b363"
+      },
+      "observed": {
+        "exists": true,
+        "regular": true,
+        "bytes": 40514,
+        "sha256": "9e35d87e540e2d2cf6353559fb415366f9aa6078d84daa4ba7b4a776fb72b363",
+        "fileStableDuringRead": true,
+        "stat": {
+          "device": 39,
+          "inode": 1549283,
+          "mtimeNs": 1796704896892756529,
+          "ctimeNs": 1796704896892756529,
+          "nlink": 1
+        }
+      },
+      "closingObserved": {
+        "exists": true,
+        "regular": true,
+        "bytes": 40514,
+        "sha256": "9e35d87e540e2d2cf6353559fb415366f9aa6078d84daa4ba7b4a776fb72b363",
+        "fileStableDuringRead": true,
+        "stat": {
+          "device": 39,
+          "inode": 1549283,
+          "mtimeNs": 1796704896892756529,
+          "ctimeNs": 1796704896892756529,
+          "nlink": 1
+        }
+      },
+      "sameAcrossTwoImmediateReads": true
+    },
+    {
+      "path": "tools/mouse665-windows-capture-evidence.py",
+      "group": "input",
+      "classification": "candidate",
+      "expectedPreimage": {
+        "bytes": 21428,
+        "sha256": "06359f2c83b9672035e2d8223c5b4b3727fa6b033f5b801d8e9758bcb6247467"
+      },
+      "expectedCandidate": {
+        "bytes": 21460,
+        "sha256": "44203222f9b8343ae449d4e48e9b7c59a2740551ffe96278db04f477cdd93386"
+      },
+      "observed": {
+        "exists": true,
+        "regular": true,
+        "bytes": 21460,
+        "sha256": "44203222f9b8343ae449d4e48e9b7c59a2740551ffe96278db04f477cdd93386",
+        "fileStableDuringRead": true,
+        "stat": {
+          "device": 39,
+          "inode": 1549281,
+          "mtimeNs": 1796704896873043171,
+          "ctimeNs": 1796704896873043171,
+          "nlink": 1
+        }
+      },
+      "closingObserved": {
+        "exists": true,
+        "regular": true,
+        "bytes": 21460,
+        "sha256": "44203222f9b8343ae449d4e48e9b7c59a2740551ffe96278db04f477cdd93386",
+        "fileStableDuringRead": true,
+        "stat": {
+          "device": 39,
+          "inode": 1549281,
+          "mtimeNs": 1796704896873043171,
+          "ctimeNs": 1796704896873043171,
+          "nlink": 1
+        }
+      },
+      "sameAcrossTwoImmediateReads": true
+    },
+    {
+      "path": "tools/mouse665-windows-notebook-evidence.py",
+      "group": "input",
+      "classification": "candidate",
+      "expectedPreimage": {
+        "bytes": 61035,
+        "sha256": "90d8a2e35d78018cc4974ffac9ef1f68e1ce073eb52f12c37647168625caf132"
+      },
+      "expectedCandidate": {
+        "bytes": 61039,
+        "sha256": "5a56cb231f3a625b6141ac696eb5e3fd86f3a8fabba00e78584d7d282bf94161"
+      },
+      "observed": {
+        "exists": true,
+        "regular": true,
+        "bytes": 61039,
+        "sha256": "5a56cb231f3a625b6141ac696eb5e3fd86f3a8fabba00e78584d7d282bf94161",
+        "fileStableDuringRead": true,
+        "stat": {
+          "device": 39,
+          "inode": 1549280,
+          "mtimeNs": 1796704896872989079,
+          "ctimeNs": 1796704896872989079,
+          "nlink": 1
+        }
+      },
+      "closingObserved": {
+        "exists": true,
+        "regular": true,
+        "bytes": 61039,
+        "sha256": "5a56cb231f3a625b6141ac696eb5e3fd86f3a8fabba00e78584d7d282bf94161",
+        "fileStableDuringRead": true,
+        "stat": {
+          "device": 39,
+          "inode": 1549280,
+          "mtimeNs": 1796704896872989079,
+          "ctimeNs": 1796704896872989079,
+          "nlink": 1
+        }
+      },
+      "sameAcrossTwoImmediateReads": true
+    },
+    {
+      "path": "tools/mouse665-windows-retained-643-polish-acceptance.py",
+      "group": "paint",
+      "classification": "candidate",
+      "expectedPreimage": {
+        "bytes": 45681,
+        "sha256": "a5a4c197e35789e9ef6bfc1e227b2b8e7f6cf345461b31c91bc14a063407afe3"
+      },
+      "expectedCandidate": {
+        "bytes": 48446,
+        "sha256": "c64bb35259b9fb40f726c5fc0f5cbb075c38f163699b325ad6c66699e7dc9ed8"
+      },
+      "observed": {
+        "exists": true,
+        "regular": true,
+        "bytes": 48446,
+        "sha256": "c64bb35259b9fb40f726c5fc0f5cbb075c38f163699b325ad6c66699e7dc9ed8",
+        "fileStableDuringRead": true,
+        "stat": {
+          "device": 39,
+          "inode": 1549284,
+          "mtimeNs": 1796704896892756529,
+          "ctimeNs": 1796704896892756529,
+          "nlink": 1
+        }
+      },
+      "closingObserved": {
+        "exists": true,
+        "regular": true,
+        "bytes": 48446,
+        "sha256": "c64bb35259b9fb40f726c5fc0f5cbb075c38f163699b325ad6c66699e7dc9ed8",
+        "fileStableDuringRead": true,
+        "stat": {
+          "device": 39,
+          "inode": 1549284,
+          "mtimeNs": 1796704896892756529,
+          "ctimeNs": 1796704896892756529,
+          "nlink": 1
+        }
+      },
+      "sameAcrossTwoImmediateReads": true
+    },
+    {
+      "path": "tools/test_mouse665_windows_input_observations.py",
+      "group": "input",
+      "classification": "candidate",
+      "expectedPreimage": null,
+      "expectedCandidate": {
+        "bytes": 27905,
+        "sha256": "135b94b04313b48d148a04a2e43f5efc1ac647362c13d3e528510928a6d76c8a"
+      },
+      "observed": {
+        "exists": true,
+        "regular": true,
+        "bytes": 27905,
+        "sha256": "135b94b04313b48d148a04a2e43f5efc1ac647362c13d3e528510928a6d76c8a",
+        "fileStableDuringRead": true,
+        "stat": {
+          "device": 39,
+          "inode": 1549282,
+          "mtimeNs": 1796704896873057913,
+          "ctimeNs": 1796704896873057913,
+          "nlink": 1
+        }
+      },
+      "closingObserved": {
+        "exists": true,
+        "regular": true,
+        "bytes": 27905,
+        "sha256": "135b94b04313b48d148a04a2e43f5efc1ac647362c13d3e528510928a6d76c8a",
+        "fileStableDuringRead": true,
+        "stat": {
+          "device": 39,
+          "inode": 1549282,
+          "mtimeNs": 1796704896873057913,
+          "ctimeNs": 1796704896873057913,
+          "nlink": 1
+        }
+      },
+      "sameAcrossTwoImmediateReads": true
+    },
+    {
+      "path": "tools/test_mouse665_windows_native_contracts.py",
+      "group": "paint",
+      "classification": "candidate",
+      "expectedPreimage": {
+        "bytes": 54766,
+        "sha256": "baae319b60a471f0a2e4331aa489832955b2f0e7b782e921b19740a51a81ec9e"
+      },
+      "expectedCandidate": {
+        "bytes": 71286,
+        "sha256": "a6cdbc9d9e51ca83686d8d75a7e0660522df66fca2a6c4cb3dc31b590ed0ec3d"
+      },
+      "observed": {
+        "exists": true,
+        "regular": true,
+        "bytes": 71286,
+        "sha256": "a6cdbc9d9e51ca83686d8d75a7e0660522df66fca2a6c4cb3dc31b590ed0ec3d",
+        "fileStableDuringRead": true,
+        "stat": {
+          "device": 39,
+          "inode": 1549285,
+          "mtimeNs": 1796704896892813674,
+          "ctimeNs": 1796704896892813674,
+          "nlink": 1
+        }
+      },
+      "closingObserved": {
+        "exists": true,
+        "regular": true,
+        "bytes": 71286,
+        "sha256": "a6cdbc9d9e51ca83686d8d75a7e0660522df66fca2a6c4cb3dc31b590ed0ec3d",
+        "fileStableDuringRead": true,
+        "stat": {
+          "device": 39,
+          "inode": 1549285,
+          "mtimeNs": 1796704896892813674,
+          "ctimeNs": 1796704896892813674,
+          "nlink": 1
+        }
+      },
+      "sameAcrossTwoImmediateReads": true
+    },
+    {
+      "path": "tools/test_mouse665_windows_retained_dispatch.py",
+      "group": "retained",
+      "classification": "absent",
+      "expectedPreimage": null,
+      "expectedCandidate": {
+        "bytes": 95728,
+        "sha256": "db7ec0393903710cb3a5a160c551c627468adbb18f3e401b08e9d48f643add37"
+      },
+      "observed": {
+        "exists": false
+      },
+      "closingObserved": {
+        "exists": false
+      },
+      "sameAcrossTwoImmediateReads": true
+    }
+  ],
+  "observationLimit": "Two immediate reads inside one bounded observation; no wait loop. Stability applies only to this observed interval, not later owner activity. Classification is exact byte identity, not semantic equivalence or committed/native acceptance.",
+  "canonicalRemoteRefQueried": false,
+  "testsExecuted": false,
+  "activeWorktreeWritten": false,
+  "refsChanged": false,
+  "sourceAccepted": false,
+  "publicationAllowed": false
+}
