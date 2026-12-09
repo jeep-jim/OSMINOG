@@ -1,0 +1,33 @@
+{
+  "enabled": true,
+  "engine": {
+    "aar": {
+      "sha256": "0898dba71f099f55565f7ccb748d07e65e17f0305e5cb7cd67af635321b57ce2",
+      "size": 237876916
+    },
+    "coordinate": "black.mouse.geckoview:geckoview-rgba:161.0.20261209005154-mouse-rgba1",
+    "kind": "diagnostic-custom-rgba",
+    "provenance": {
+      "aarMember": "black/mouse/geckoview/geckoview-rgba/161.0.20261209005154-mouse-rgba1/geckoview-rgba-161.0.20261209005154-mouse-rgba1.aar",
+      "artifact": {
+        "id": 16293120885,
+        "name": "mouse63-test-gecko-maven-48315167640-1",
+        "sha256": "736e29cdbc9d04205cd9d099a98edeea9c798af11fc855ab3487695e49fa8f9c",
+        "size": 240238951
+      },
+      "attempt": 1,
+      "job": 148342506274,
+      "repository": "jeep-jim/OSMINOG",
+      "run": 48315167640,
+      "source": "a92a6d06dd441fd1c5451888a532f0f1ca647165"
+    }
+  },
+  "evidenceArtifact": {
+    "id": 16292546585,
+    "name": "mouse63-fat-package-diagnostic-48315167640-1",
+    "sha256": "034ff81ef981ac317ae5b0e163ab76c7de38350755e81a6d3e571ecd1ed56c09",
+    "size": 1325967
+  },
+  "schema": "mouse-home63-test-engine-pin/v1",
+  "template": false
+}
