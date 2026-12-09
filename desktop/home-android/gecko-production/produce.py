@@ -45,6 +45,11 @@ PLUGIN_MARKER_VERSIONS = {
     "org.jetbrains.kotlin.plugin.compose": "2.4.21",
     "com.google.devtools.ksp": "2.3.12",
 }
+DEPENDENCY_REPOSITORY_ENDPOINTS = (
+    "https://maven.mozilla.org/maven2/", "https://maven.google.com/",
+    "https://repo.maven.apache.org/maven2/", "https://plugins.gradle.org/m2/",
+)
+DEPENDENCY_RETRY_LOG_LIMIT = 16 * MIB
 
 
 def require(value, message):
@@ -455,25 +460,196 @@ def configure(source, state, evidence):
     resolved(source, evidence)
 
 
-def retryable_dependency_failure(evidence, label):
-    # Retry a terminal failure only for a verified pinned plugin marker whose
-    # exact POM request returned HTTP 429 at a configured repository. Missing
-    # versions, other failures, interrupted processes and existing proof fail.
+def dependency_repository_url(url):
+    # These are the existing configured endpoints, not a fallback or a new route.
+    for endpoint in DEPENDENCY_REPOSITORY_ENDPOINTS:
+        if url.startswith(endpoint):
+            path = url[len(endpoint):]
+            return (len(url) <= 2048 and re.fullmatch(r"[A-Za-z0-9_./+\-]+", path) is not None
+                    and all(part not in ("", ".", "..") for part in path.split("/")))
+    return False
+
+
+def dependency_failure_node(message):
+    patterns = {
+        "plugin": r"Error resolving plugin \[id: '[A-Za-z0-9_.-]+'(?:, version: '[A-Za-z0-9_.+\-]+')?\]",
+        "project": r"A problem occurred configuring (?:root project|project) '[A-Za-z0-9:_. /\-]+'\.",
+        "task": r"Execution failed for task ':[A-Za-z0-9:_.\-]+'\.",
+        "configuration": r"Could not resolve all (?:artifacts|files|dependencies) for configuration '[A-Za-z0-9:_.\-]+'\.",
+        "module": r"Could not resolve [A-Za-z0-9_.+\-]+:[A-Za-z0-9_.+\-]+:[A-Za-z0-9_.+\-]+\.",
+        "repository": r"Repository [A-Za-z0-9_.\-]+ is disabled due to earlier error below:",
+        "download": r"Could not download [A-Za-z0-9_.+\-]+\.(?:pom|module|jar|aar) \([A-Za-z0-9_.+\-]+:[A-Za-z0-9_.+\-]+:[A-Za-z0-9_.+\-]+\)\.?",
+        "rate": r"Received status code 429 from server: Too Many Requests",
+    }
+    for kind, pattern in patterns.items():
+        if re.fullmatch(pattern, message):
+            return kind, None
+    resource = re.fullmatch(r"Could not get resource '(https://[^'\s]+)'\.", message)
+    if resource and dependency_repository_url(resource[1]):
+        return "resource", resource[1]
+    request = re.fullmatch(r"Could not (GET|HEAD) '(https://[^'\s]+)'\."
+                           r"( Received status code 429 from server: Too Many Requests)?", message)
+    if request and dependency_repository_url(request[2]):
+        return ("request429" if request[3] else "request"), (request[1], request[2])
+    return None
+
+
+DEPENDENCY_FAILURE_CHILDREN = {
+    "plugin": {"project", "configuration"}, "project": {"configuration"},
+    "task": {"configuration"}, "configuration": {"module", "download"},
+    "module": {"module", "repository", "resource"},
+    "repository": {"module", "download", "resource"}, "download": {"resource"},
+    "resource": {"request", "request429"}, "request": {"rate"},
+    "rate": set(), "request429": set(),
+}
+
+
+def dependency_failure_edge(parent, child):
+    return (child[0] in DEPENDENCY_FAILURE_CHILDREN[parent[0]]
+            and (parent[0] != "resource" or parent[1] == child[1][1]))
+
+
+def dependency_summary_requests(summary):
+    # Every causal branch must terminate in HTTP 429. Recognized wrappers alone
+    # never authorize a retry, and unrecognized/semantic leaves fail closed.
+    lines = summary.strip().splitlines()
+    if not lines or len(summary) > 64 * 1024:
+        return None
+    root = dependency_failure_node(lines[0])
+    if root is None or root[0] not in {"plugin", "project", "task", "configuration"}:
+        return None
+    nodes, stack, required_by, identical = [[root, 0]], [(-3, 0)], None, None
+    coordinate = r"[A-Za-z0-9_.+\-]+:[A-Za-z0-9_.+\-]+:[A-Za-z0-9_.+\-]+"
+    required_path = (r"(?:buildscript of (?:root )?project '[A-Za-z0-9:_. /\-]+'"
+                     r"|project :[A-Za-z0-9:_.\-]*|root project '[A-Za-z0-9_. /\-]+')"
+                     r"(?: > " + coordinate + r")*")
+    for line in lines[1:]:
+        if not line.strip():
+            continue
+        duplicate = re.fullmatch(r"> There are ([1-9][0-9]{0,5}) more failures with identical causes\.", line)
+        if duplicate:
+            if identical is not None:
+                return None
+            identical = int(duplicate[1])
+            continue
+        if identical is not None:
+            return None
+        cause = re.fullmatch(r"( *)> (.+)", line)
+        if cause is None:
+            indent = len(line) - len(line.lstrip(" "))
+            if line.strip() == "Required by:" and nodes[-1][0][0] in {"module", "download"}:
+                if indent <= stack[-1][0]:
+                    return None
+                required_by = indent
+            elif required_by is None or indent <= required_by or re.fullmatch(required_path, line.strip()) is None:
+                return None
+            continue
+        required_by = None
+        indent, message = len(cause[1]), cause[2]
+        node = dependency_failure_node(message)
+        if node is None or indent > 96:
+            return None
+        while stack and stack[-1][0] >= indent:
+            stack.pop()
+        if not stack or indent != stack[-1][0] + 3:
+            return None
+        parent = nodes[stack[-1][1]]
+        if not dependency_failure_edge(parent[0], node):
+            return None
+        parent[1] += 1
+        nodes.append([node, 0])
+        stack.append((indent, len(nodes) - 1))
+    if any(children == 0 and node[0] not in {"rate", "request429"} for node, children in nodes):
+        return None
+    requests = {node[1] for node, _ in nodes if node[0] in {"request", "request429"}}
+    return (requests, identical) if requests else None
+
+
+def dependency_exception_requests(headers):
+    # Gradle may shorten the summary with "more failures with identical causes".
+    # Verify every numbered exception chain as well, including its terminal leaf.
+    classes = {
+        "org.gradle.api.GradleException": {"plugin"},
+        "org.gradle.api.ProjectConfigurationException": {"project"},
+        "org.gradle.api.tasks.TaskExecutionException": {"task"},
+        "org.gradle.api.internal.artifacts.ivyservice.TypedResolveException": {"configuration"},
+        "org.gradle.internal.resolve.ModuleVersionResolveException": {"module", "repository"},
+        "org.gradle.internal.resolve.ArtifactResolveException": {"download"},
+        "org.gradle.api.resources.ResourceException": {"resource"},
+        "org.gradle.internal.resource.transport.http.HttpRequestException": {"request", "request429"},
+        "org.gradle.internal.resource.HttpErrorStatusCodeException": {"rate"},
+    }
+    previous, branch, count, requests = None, None, 0, set()
+    for prefix, cls, message in headers:
+        node = dependency_failure_node(message)
+        if node is None or node[0] not in classes.get(cls, set()):
+            return None
+        if prefix.startswith("Cause "):
+            ordinal = int(prefix[6:-2])
+            if ordinal != count + 1 or previous is None:
+                return None
+            if count == 0:
+                branch = previous
+            elif previous[0] not in {"rate", "request429"}:
+                return None
+            if not dependency_failure_edge(branch, node):
+                return None
+            count += 1
+        elif previous is None:
+            if prefix or node[0] not in {"plugin", "project", "task", "configuration"}:
+                return None
+        elif prefix != "Caused by: " or not dependency_failure_edge(previous, node):
+            return None
+        if node[0] in {"request", "request429"}:
+            requests.add(node[1])
+        previous = node
+    return (requests, count) if previous and previous[0] in {"rate", "request429"} else None
+
+
+def retryable_dependency_failure(evidence, label, phase_record=None, log_record=None):
+    # Classify the exact finished attempt already inventoried in the receipt.
+    # Never rewrite evidence, retry signals/deadlines, or accept a partial proof.
     if (evidence / "gradle-dependencies.json").exists():
         return False
     try:
-        log = evidence / (label + ".log")
-        phase = json.loads((evidence / ("phase-" + label + ".json")).read_text())
-        size = log.stat().st_size
+        payloads = []
+        for name, expected, limit in (("phase-" + label + ".json", phase_record, 64 * 1024),
+                                      (label + ".log", log_record, DEPENDENCY_RETRY_LOG_LIMIT)):
+            path = evidence / name
+            if (not isinstance(expected, dict) or expected.get("path") != name or path.is_symlink()
+                    or type(expected.get("bytes")) is not int or not 0 < expected["bytes"] <= limit):
+                return False
+            with path.open("rb") as stream:
+                data = stream.read(limit + 1)
+            if len(data) != expected["bytes"] or hashlib.sha256(data).hexdigest() != expected.get("sha256"):
+                return False
+            payloads.append(data)
+        phase = json.loads(payloads[0])
         if (phase.get("finished") is not True or type(phase.get("exitCode")) is not int
-                or phase["exitCode"] <= 0 or size > 2 * MIB or phase.get("logBytes") != size):
+                or not 0 < phase["exitCode"] < 128 or phase.get("logBytes") != len(payloads[1])
+                or phase.get("wrapperFailure") != "RuntimeError"):
             return False
-        text = log.read_text(errors="replace")
-    except (OSError, ValueError, KeyError):
+        text = payloads[1].decode("utf-8")
+    except (OSError, ValueError, KeyError, TypeError):
         return False
     summaries = re.findall(r"(?ms)^\* What went wrong:\s*\n(.*?)(?=^\* Try:|^\* Exception is:)", text)
-    if len(summaries) != 1:
+    if (len(summaries) != 1 or re.findall(r"(?m)^FAILURE: (.*)$", text) != ["Build failed with an exception."]
+            or len(re.findall(r"(?m)^BUILD FAILED(?: in [^\n]+)?$", text)) != 1
+            or "BUILD SUCCESSFUL" in text or "TaskSelectionException" in text):
         return False
+    diagnostic_lines = re.findall(r"(?m)^Failed to get resource:.*$", text)
+    diagnostics = set()
+    for line in diagnostic_lines:
+        diagnostic = re.fullmatch(r"Failed to get resource: (GET|HEAD)\. \[HTTP 429: (https://[^\s\]]+?)\)?\]", line)
+        if diagnostic is None or not dependency_repository_url(diagnostic[2]):
+            return False
+        diagnostics.add((diagnostic[1], diagnostic[2]))
+    headers = re.findall(r"(?m)^((?:Caused by: |Cause [0-9]+: )?)([\w.$]+(?:Exception|Error|Throwable))(?:: ?(.*))?$", text)
+    nested = dependency_summary_requests(summaries[0])
+    if nested is not None:
+        exceptions = dependency_exception_requests(headers)
+        return (exceptions is not None and nested[0] <= diagnostics and exceptions[0] == nested[0]
+                and (nested[1] is None or exceptions[1] == nested[1] + 1))
     match = re.match(r"Plugin \[id: '([A-Za-z0-9_.-]+)', version: '([A-Za-z0-9_.+-]+)'\] "
                      r"was not found in any of the following sources:", summaries[0].lstrip())
     if match is None:
@@ -485,16 +661,17 @@ def retryable_dependency_failure(evidence, label):
     module = plugin + ".gradle.plugin"
     coordinate = plugin + ":" + module + ":" + version
     marker_path = plugin.replace(".", "/") + "/" + module + "/" + version + "/" + module + "-" + version + ".pom"
-    endpoints = ("https://maven.mozilla.org/maven2/", "https://maven.google.com/",
-                 "https://repo.maven.apache.org/maven2/", "https://plugins.gradle.org/m2/")
-    expected_urls = {endpoint + marker_path for endpoint in endpoints}
-    throttled_urls = re.findall(r"(?m)^Failed to get resource: (?:GET|HEAD)\. \[HTTP 429: (https://[^\s\]]+)\]$", text)
-    matching_throttle = any(url.removesuffix(")") in expected_urls for url in throttled_urls)
-    return (re.findall(r"(?m)^FAILURE: (.*)$", text) == ["Build failed with an exception."]
-            and matching_throttle
-            and "org.gradle.api.plugins.UnknownPluginException: " + message in text
-            and coordinate in summaries[0]
-            and "TaskSelectionException" not in text and "BUILD FAILED" in text)
+    expected_urls = {endpoint + marker_path for endpoint in DEPENDENCY_REPOSITORY_ENDPOINTS}
+    known_lines = {message, "- Gradle Core Plugins (plugin is not in 'org.gradle' namespace)",
+                   "- Included Builds (No included builds contain this plugin)",
+                   "- Plugin Repositories (could not resolve plugin artifact '" + coordinate + "')",
+                   "  Searched in the following repositories:"}
+    if any(line.strip() and line not in known_lines and not re.fullmatch(
+            r"    [A-Za-z0-9_. -]+\(https://[^\s()]+\)", line) for line in summaries[0].splitlines()):
+        return False
+    return (any(url in expected_urls for _, url in diagnostics)
+            and headers == [("", "org.gradle.api.plugins.UnknownPluginException", message)]
+            and coordinate in summaries[0])
 
 
 def dependencies(source, state, evidence):
@@ -531,16 +708,17 @@ def dependencies(source, state, evidence):
             row = {"attempt": ordinal, "refreshDependencies": ordinal > 1,
                    "phase": {"path": phase_path.name, **file_record(phase_path)} if phase_path.is_file() else None,
                    "log": {"path": log_path.name, **file_record(log_path)} if log_path.is_file() else None,
-                   "retryablePluginMarkerFailure": failure is not None and retryable_dependency_failure(evidence, label),
                    "backoffSeconds": 0}
+            row["retryableDependencyFailure"] = failure is not None and retryable_dependency_failure(
+                evidence, label, row["phase"], row["log"])
             attempts.append(row)
-            if failure is None or ordinal == 3 or not row["retryablePluginMarkerFailure"]:
+            if failure is None or ordinal == 3 or not row["retryableDependencyFailure"]:
                 break
             backoff = 60 * ordinal
             if deadline - time.monotonic() <= backoff + 10:
                 break
             row["backoffSeconds"] = backoff
-            print("Retrying the same pinned Gradle plugin marker after HTTP 429 and " + str(backoff)
+            print("Retrying the same pinned Gradle dependency preflight after HTTP 429 and " + str(backoff)
                   + " seconds; original failure and HTTP diagnostics retained", flush=True)
             time.sleep(backoff)
         if failure is not None:
