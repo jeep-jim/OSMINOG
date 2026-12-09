@@ -54,8 +54,61 @@ function installedSingleGrid(){
  // Native-only top-level imports are unused by these exported actual guards.
  // The real installed functions, assertions, recognizer and controller stay intact.
  const dep=id=>id.startsWith('node:')||['./mouse-gesture.cjs','./mouse/desktop-wheel.js'].includes(id)?require(id):{};
- new Function('require','module','exports',source)(dep,module,module.exports);return{...module.exports.singleGrid,readUI:module.exports.readUI,source};
+ new Function('require','module','exports',source)(dep,module,module.exports);return{...module.exports.singleGrid,...module.exports.noraMotion,readUI:module.exports.readUI,source};
 }
+function noraMotionHost({inherited=false,attached=false,setError=false,clearError=false}={}){
+ const H=installedSingleGrid(),filename=require.resolve('./mouse-burrow.test.cjs'),from=require('node:module').createRequire(filename),source=fs.readFileSync(filename,'utf8');
+ // Reuse the existing host for the real motion controller; no tests from the
+ // other suite are registered and no native/native-PASS receipt is simulated.
+ const dep=id=>id==='node:test'?()=>{}:from(id);dep.resolve=id=>from.resolve(id);const factory=new Function('require',source+'\nreturn controllerFixture;')(dep);
+ const f=factory({trace:true}),panel=f.created.find(row=>row.className==='desk-burrow-panel'),originalQuery=f.tray.querySelector;
+ f.tray.querySelector=selector=>selector==='.desk-burrow-panel'?panel:originalQuery(selector);f.tray.hidden=true;f.tray.open=false;
+ let reduced=inherited;f.reduced(reduced);const calls=[],receipt={},scope={Date,performance:{now:()=>f.time,timeOrigin:10000},matchMedia:()=>({matches:reduced}),
+  document:{querySelector:selector=>selector==='#desktop-tray'?f.tray:null},MouseTest:{desktopUI:{motion:f.motion,get isOpen(){return f.tray.open&&!f.tray.hidden&&f.motion.goal===1;},isPreparing:false}}};
+ const debug={isAttached:()=>attached,attach(protocol){calls.push(['attach',protocol]);attached=true;},async sendCommand(method,params){calls.push([method,structuredClone(params)]);const clear=params.features.length===0;reduced=clear?inherited:false;f.reduced(reduced);if(clear?clearError:setError)throw Error(clear?'clear failed':'setup failed');},detach(){calls.push(['detach']);attached=false;}};
+ const lease=H.createNoraMotionScope({webContents:{id:2,debugger:debug},js:async code=>vm.runInNewContext(code,scope),receipt});
+ return{H,f,panel,scope,receipt,calls,lease,debug,reduced:()=>reduced};
+}
+async function noraFailureFinally(host){
+ const line=host.H.source.split('\n').find(value=>value.startsWith(' finally{if(restoreNoraMotion)'));assert.ok(line,'actual installed failure-finally must own the media cleanup');
+ const body=line.slice(' finally{'.length,-1),AsyncFunction=Object.getPrototypeOf(async function(){}).constructor,facts={nora:{motionMedia:host.receipt},error:{message:'original assertion'}},saved=[];
+ const run=new AsyncFunction('restoreNoraMotion','facts','save','process',`let failure=Error('original assertion'),stopGridDelivery=null,restore=[],ctx={},fixture=null,cleaned=false,server=null,previousCwd='before';${body};return failure;`);
+ const failure=await run(()=>host.lease.restore(),facts,async()=>saved.push(structuredClone(facts)),{chdir:value=>assert.equal(value,'before')});
+ assert.equal(failure.message,'original assertion');assert.equal(saved.length,1);return saved[0];
+}
+test('the actual normal-motion Nora scope preserves either inherited preference and the300ms product animation',async()=>{
+ for(const inherited of [false,true]){
+  const h=noraMotionHost({inherited});await h.lease.begin();assert.equal(h.receipt.before.reduced,inherited);assert.equal(h.receipt.scoped.reduced,false);assert.equal(h.receipt.scoped.animateType,'function');
+  h.f.tray.hidden=false;h.f.tray.open=true;const opening=h.f.motion.open();await h.f.warm();const progress=[];
+  for(const at of [40,80,120]){await h.f.at(at);progress.push(h.f.motion.progress);}assert.ok(progress.every(value=>value>0&&value<1));assert.ok(h.f.animations.every(value=>value.options.duration===300));
+  await h.f.at(300);assert.equal(await opening,true);const closing=h.f.motion.close();await h.f.warm();await h.f.at(600);assert.equal(await closing,true);h.f.motion.release();h.f.tray.open=false;h.f.tray.hidden=true;
+  await h.lease.restore();assert.equal(h.receipt.restored.reduced,inherited);assert.equal(h.reduced(),inherited);assert.equal(h.receipt.debuggerAfter,false);assert.ok(Number.isSafeInteger(h.receipt.appliedAt)&&Number.isSafeInteger(h.receipt.clearedAt));
+  assert.deepEqual(h.calls,[['attach','1.3'],['Emulation.setEmulatedMedia',{features:[{name:'prefers-reduced-motion',value:'no-preference'}]}],['Emulation.setEmulatedMedia',{media:'',features:[]}],['detach']]);
+  await h.lease.restore();assert.equal(h.calls.length,4,'cleanup is idempotent and does not replay the case');
+ }
+ const h=noraMotionHost({inherited:true});h.f.tray.hidden=false;h.f.tray.open=true;assert.equal(await h.f.motion.open(),true);assert.equal(h.f.animations.length,0);
+ assert.deepEqual(Array.from(h.f.motion.diagnostics().events,row=>row.event),['request','complete'],'the documented reduced-motion branch remains unchanged');
+});
+test('Nora conditioning refuses a foreign debugger, missing animate API or nonclosed initial state without taking ownership',async()=>{
+ for(const kind of ['foreign','api','open']){
+  const h=noraMotionHost({attached:kind==='foreign'});if(kind==='api')h.panel.animate=undefined;if(kind==='open')h.f.tray.open=true;
+  await assert.rejects(h.lease.begin());assert.ok(h.receipt.before);await h.lease.restore();assert.deepEqual(h.calls,[]);assert.equal(h.debug.isAttached(),kind==='foreign');
+ }
+});
+test('the actual installed failure-finally clears and persists its inherited preference after setup or scenario failure',async()=>{
+ for(const setError of [false,true]){
+  const h=noraMotionHost({inherited:true,setError});if(setError)await assert.rejects(h.lease.begin(),/setup failed/);else await h.lease.begin();
+  const saved=await noraFailureFinally(h);assert.equal(saved.nora.motionMedia.restored.reduced,true);assert.equal(saved.nora.motionMedia.debuggerAfter,false);assert.ok(saved.nora.motionMedia.clearedAt);assert.equal(h.reduced(),true);
+  assert.deepEqual(h.calls.at(-2),['Emulation.setEmulatedMedia',{media:'',features:[]}]);assert.deepEqual(h.calls.at(-1),['detach']);
+ }
+});
+test('a failed clear or changed shell document stays a failure while the owned debugger is detached and readbacks survive',async()=>{
+ for(const kind of ['clear','document']){
+  const h=noraMotionHost({inherited:true,clearError:kind==='clear'});await h.lease.begin();if(kind==='document')h.scope.performance.timeOrigin++;
+  const saved=await noraFailureFinally(h);assert.ok(saved.nora.motionMedia.cleanupError);assert.equal(saved.nora.motionMedia.debuggerAfter,false);assert.ok(saved.nora.motionMedia.restored);assert.equal(h.debug.isAttached(),false);
+  if(kind==='clear')assert.equal(saved.nora.motionMedia.clearedAt,undefined);else assert.notEqual(saved.nora.motionMedia.restored.timeOrigin,saved.nora.motionMedia.before.timeOrigin);
+ }
+});
 function singleGridNativeHost(){
  const {DesktopBank}=require('./mouse-desktops.cjs'),L=require('./mouse/layout.js'),bank=new DesktopBank(null,{},'darwin'),browser={project:'normal',tabs:new Map()},records=[];
  bank.select('desk-1');const shell={getVisible:()=>true},win={mouseShellView:shell,getContentBounds:()=>({x:10,y:20,width:1200,height:800}),contentView:{children:[]}};

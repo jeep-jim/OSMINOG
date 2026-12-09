@@ -131,6 +131,133 @@ def no_secrets(value):
             no_secrets(item)
 
 
+AVATAR_CONTROLS = {
+    'settings': '#settings-button', 'accountPage': '#settings-dialog .settings-nav-item[data-settings-page="account"]',
+    'guestPicker': '#mouse-account-choose-mouse', 'editProfile': '#mouse-account-edit-profile',
+    'profilePicker': '#settings-profile-mouse-choose',
+    'skip': '#mouse-avatar-picker .avatar-picker-footer [data-avatar-action="cancel"]',
+    'choose': '#mouse-avatar-picker .avatar-picker-footer [data-avatar-action="choose"]',
+    'closeSettings': '#settings-dialog .settings-close'}
+PRESET = re.compile(r'mouse-[mf][0-9]{2}-[a-z]+')
+
+
+def avatar_initialization(row, *, version, pid, started, completed, log_name):
+    need(type(row.get('schema')) is int and row.get('schema') == 2 and row.get('version') == version and type(row.get('pid')) is int and row.get('pid') == pid
+         and row.get('method') == 'owned loopback CDP visible profile initialization', 'versioned owned avatar initialization required')
+    for key in ('startedAt', 'deadlineAt', 'completedAt'):
+        need(type(row.get(key)) is int, 'avatar initialization time missing')
+    need(started <= row['startedAt'] <= row['completedAt'] < completed
+         and row['deadlineAt'] == row['startedAt'] + 20000 and row['completedAt'] < row['deadlineAt']
+         and row.get('complete') is True, 'avatar initialization exceeded its original deadline')
+    initial, after = row['initial'], row['after']
+    need(row.get('lastObserved') == after, 'final avatar readback differs')
+    need(isinstance(row.get('inputs'), list) and len(row['inputs']) <= 7, 'bounded deliberate avatar inputs required')
+    observations = [initial, after, row['lastObserved']] + [row[key] for key in ('before', 'selected') if key in row] + [item['before'] for item in row['inputs']]
+    def closed(value):
+        return value['picker']['open'] is False and value['picker']['modal'] is False and value['ui']['avatarRendererOpen'] is False
+    def settings_closed(value):
+        return value['ui']['settingsOpen'] is False and value['ui']['settingsRendererOpen'] is False and value['ui']['settingsModal'] is False
+    def ready(value):
+        return value['ui']['readyState'] == 'complete' and value['ui']['mouseReady'] is True and value['ui']['otherModalCount'] == 0
+    for value in observations:
+        profile, picker, ui = value['profile'], value['picker'], value['ui']
+        need(set(profile) == {'avatarChoicePending', 'avatarPresent', 'avatarPresetId', 'avatarSha256', 'preservedSha256'}, 'bounded avatar profile observation required')
+        need(type(profile['avatarChoicePending']) is bool and type(profile['avatarPresent']) is bool
+             and SHA.fullmatch(profile.get('preservedSha256', '')), 'avatar profile state or unrelated-field hash missing')
+        need(profile['avatarPresetId'] is None or isinstance(profile['avatarPresetId'], str) and PRESET.fullmatch(profile['avatarPresetId']), 'avatar preset identity malformed')
+        need(isinstance(profile['avatarSha256'], str) and SHA.fullmatch(profile['avatarSha256']) if profile['avatarPresent']
+             else profile['avatarSha256'] is None and profile['avatarPresetId'] is None, 'avatar bytes observation differs')
+        need(profile['preservedSha256'] == initial['profile']['preservedSha256'], 'unrelated profile fields changed during initialization')
+        need(set(picker) == {'present', 'open', 'modal', 'cancelReady'} and all(type(v) is bool for v in picker.values()) and picker['present'], 'actual avatar picker state missing')
+        need(type(ui.get('documentTimeOrigin')) in (int, float) and ui['documentTimeOrigin'] > 0
+             and ui['documentTimeOrigin'] == initial['ui']['documentTimeOrigin'], 'avatar initialization changed its live shell')
+        need(ui.get('readyState') in ('loading', 'interactive', 'complete'), 'avatar document state missing')
+        for key in ('mouseReady', 'avatarRendererOpen', 'settingsRendererOpen', 'settingsOpen', 'settingsModal'):
+            need(type(ui.get(key)) is bool, 'avatar UI state missing: ' + key)
+        need(type(ui.get('otherModalCount')) is int and 0 <= ui['otherModalCount'] <= 16, 'bounded modal observation required')
+        need(set(ui.get('controls', {})) == set(AVATAR_CONTROLS) and all(type(v) is bool for v in ui['controls'].values()), 'exact visible control observations required')
+        candidate = ui.get('candidate')
+        if candidate is not None:
+            need(set(candidate) == {'presetId', 'rarity', 'unlocked'} and PRESET.fullmatch(candidate.get('presetId', ''))
+                 and candidate['rarity'] == 'common' and candidate['unlocked'] is True, 'only a visible common unlocked preset is allowed')
+        need(ui.get('selectedPresetId') is None or isinstance(ui['selectedPresetId'], str) and PRESET.fullmatch(ui['selectedPresetId']), 'selected preset observation malformed')
+    need(ready(after) and closed(after) and settings_closed(after) and after['profile']['avatarChoicePending'] is False, 'pending or open avatar UI cannot complete initialization')
+    path = row.get('path')
+    if path == 'already-initialized':
+        steps = []
+        need(initial['profile']['avatarChoicePending'] is False and after['profile'] == initial['profile']
+             and closed(initial) and settings_closed(initial), 'an existing avatar or editor must remain untouched')
+    else:
+        before = row['before']
+        need(initial['profile']['avatarChoicePending'] is True and initial['profile']['avatarPresent'] is False
+             and before['profile'] == initial['profile'] and ready(before) and settings_closed(before), 'pending first choice must be observed in the ready owned document')
+        if path == 'first-run-skip':
+            steps = ['skip']
+            need(before['picker']['open'] and before['picker']['modal'] and before['picker']['cancelReady'] and before['ui']['avatarRendererOpen'], 'Skip requires the existing visible automatic offer')
+            need(after['profile'] == {**initial['profile'], 'avatarChoicePending': False}, 'Skip changed more than the choice flag')
+        else:
+            need(path == 'settings-common-avatar' and version == '6.0.64', 'manual initialization is restricted to the immutable predecessor')
+            startup = row.get('startup', {})
+            need(startup == before.get('startup') and type(startup.get('schema')) is int and startup.get('schema') == 1
+                 and type(startup.get('pid')) is int and startup.get('pid') == pid and startup.get('logName') == log_name
+                 and startup.get('originalFrame') is True and startup.get('rejectedBeforeReady') is True, 'original owned predecessor startup refusal missing')
+            need(type(startup.get('prefixBytes')) is int and 0 < startup['prefixBytes'] <= 65536 and SHA.fullmatch(startup.get('prefixSha256', ''))
+                 and type(startup.get('rejectionLine')) is int and type(startup.get('readyLine')) is int
+                 and 0 < startup['rejectionLine'] < startup['readyLine'] <= 65536, 'bounded original predecessor startup prefix missing')
+            need(closed(before) and before['ui']['controls']['settings'], 'manual path must start from a closed pending picker and visible Settings')
+            route = row.get('accountRoute'); need(route in ('guest', 'signed'), 'actual account UI route missing')
+            steps = ['settings', 'accountPage'] + (['guestPicker'] if route == 'guest' else ['editProfile', 'profilePicker']) + ['preset', 'choose', 'closeSettings']
+            preset = row.get('selectedPresetId', '')
+            need(PRESET.fullmatch(preset) and after['profile']['avatarPresent'] is True and after['profile']['avatarPresetId'] == preset
+                 and row['selected']['profile'] == after['profile'], 'the explicit selected avatar was not persisted')
+    need([item.get('step') for item in row['inputs']] == steps and row.get('performed') is bool(steps), 'missing, extra, or reordered avatar inputs')
+    previous = row['startedAt']
+    for item in row['inputs']:
+        need(set(item) == {'step', 'selector', 'before', 'source', 'postedAt', 'completedAt', 'events'}, 'exact trusted avatar input receipt required')
+        step, before = item['step'], item['before']; ui = before['ui']
+        selector = '#mouse-avatar-grid .avatar-picker-item[data-preset-id="' + row['selectedPresetId'] + '"]' if step == 'preset' else AVATAR_CONTROLS[step]
+        need(item['selector'] == selector and item['source'] == 'CDP Input.dispatchMouseEvent'
+             and item['events'] == [{'type': 'click', 'trusted': True, 'selector': selector}]
+             and item['events'][0].get('trusted') is True, 'exact single trusted avatar click required')
+        need(type(item['postedAt']) is int and type(item['completedAt']) is int
+             and previous <= item['postedAt'] <= item['completedAt'] <= row['completedAt'] < row['deadlineAt'], 'avatar input chronology or deadline differs')
+        previous = item['completedAt']; need(ready(before), 'avatar input was posted before complete document readiness')
+        need(before['profile'] == (after['profile'] if step == 'closeSettings' else initial['profile']), 'profile changed before its explicit choice')
+        if step == 'preset':
+            need(before['picker']['open'] and before['picker']['modal'] and ui['avatarRendererOpen']
+                 and ui['candidate'] == {'presetId': row['selectedPresetId'], 'rarity': 'common', 'unlocked': True}, 'preset click lacked the observed common unlocked card')
+        else:
+            need(ui['controls'][step] is True, 'avatar click lacked its actual visible enabled target')
+            if step in ('skip', 'choose'):
+                need(before['picker']['open'] and before['picker']['modal'] and ui['avatarRendererOpen'], 'choice click lacked the live avatar modal')
+                if step == 'choose':
+                    need(ui['selectedPresetId'] == row['selectedPresetId'], 'Choose did not target the explicitly selected preset')
+            else:
+                need(closed(before), 'Settings input cannot pass through an avatar modal')
+                if step == 'settings':
+                    need(settings_closed(before), 'Settings path opened twice')
+                else:
+                    need(ui['settingsOpen'] and ui['settingsRendererOpen'] and not ui['settingsModal'], 'Settings control lacks its visible sidebar')
+            if step == 'guestPicker':
+                need(ui['controls']['editProfile'] is False, 'guest and signed account routes overlap')
+            if step == 'editProfile':
+                need(ui['controls']['guestPicker'] is False, 'guest and signed account routes overlap')
+    return True
+
+
+def verify_avatar_startup_log(row, output):
+    if row['path'] != 'settings-common-avatar':
+        return
+    startup = row['startup']; data = (Path(output) / startup['logName']).read_bytes(); prefix = data[:startup['prefixBytes']]
+    need(len(prefix) == startup['prefixBytes'] and prefix.endswith(b'\n') and hashlib.sha256(prefix).hexdigest() == startup['prefixSha256'], 'original predecessor startup prefix differs')
+    lines = prefix.decode('utf-8').splitlines()
+    exact = "Error occurred in handler for 'mouse:settings-overlay': Error: Settings document is navigating"
+    rejection = lines.index(exact) + 1 if exact in lines else 0
+    ready = lines.index('MOUSE_READY 6.0.64') + 1 if 'MOUSE_READY 6.0.64' in lines else 0
+    need(rejection == startup['rejectionLine'] and ready == startup['readyLine'] and 0 < rejection < ready
+         and re.search(r'/Resources/app\.asar/mouse-settings-overlay\.cjs:39:28\)', lines[rejection]), 'published64 rejection/frame/readiness order differs')
+
+
 def verify_facts(summary, old, new, fixture, binding, execution):
     for expected in (binding, execution):
         need(set(expected) == {'sha', 'runId', 'attempt'} and re.fullmatch(r'[a-f0-9]{40}', expected.get('sha', ''))
@@ -170,6 +297,23 @@ def verify_facts(summary, old, new, fixture, binding, execution):
     registration = old['registration']; need(registration['accountId'] == owner and type(registration.get('originalExit', {}).get('code')) is int and registration['originalExit'] == {'code': 0, 'signal': None} and registration['relaunchedQuitObserved'] is True, 'actual64 registration/relaunch incomplete')
     process(registration['original']); process(registration['relaunched'])
     need(len({registration['original']['pid'], registration['relaunched']['pid'], old['process']['pid'], new['process']['pid']}) == 4, 'distinct64 registration/relaunch/seed and65 processes required')
+    for raw, expected in ((old, [(registration['original'], 'account-upgrade64-register-app.log'), (old['process'], 'account-upgrade64-signed-write-app.log')]),
+                          (new, [(new['process'], 'account-upgrade65-signed-read-app.log')])):
+        rows = raw.get('initialAvatars')
+        need(isinstance(rows, list) and len(rows) == len(expected), 'every actual account process needs its versioned avatar initialization')
+        for row, (owner_process, log_name) in zip(rows, expected):
+            avatar_initialization(row, version=raw['version'], pid=owner_process['pid'], started=owner_process['observedAt'], completed=raw['completedAt'], log_name=log_name)
+
+    need(old['initialAvatars'][0]['initial']['profile']['avatarChoicePending'] is True
+         and old['initialAvatars'][0]['path'] != 'already-initialized', 'fresh predecessor registration requires a real initial avatar choice')
+    need(old['initialAvatars'][0]['completedAt'] <= registration['relaunched']['observedAt']
+         and new['initialAvatars'][0]['completedAt'] <= new['coldAt'], 'avatar initialization does not precede the dependent native lifecycle work')
+    avatar_fields = ('avatarChoicePending', 'avatarPresent', 'avatarPresetId', 'avatarSha256')
+    prior_avatar, cold_avatar = old['initialAvatars'][-1]['after']['profile'], new['initialAvatars'][0]['initial']['profile']
+    need(all(prior_avatar[key] == cold_avatar[key] for key in avatar_fields), 'cold successor lost the initialized predecessor avatar choice')
+    if old['initialAvatars'][0]['after']['profile']['avatarPresent']:
+        chosen, signed_avatar = old['initialAvatars'][0]['after']['profile'], old['initialAvatars'][1]['initial']['profile']
+        need(all(chosen[key] == signed_avatar[key] for key in avatar_fields), 'registration lost its explicit local avatar choice')
     scope, exits, keychain = summary.get('keychainScope', {}), summary.get('keychainNativeExit', {}), summary.get('keychain', {})
     need(scope.get('enabled') is True and scope.get('boundary') == 'before actual64 registration through actual65 signed read and native exit'
          and scope.get('oldWriteInsideScope') is True and scope.get('newReadBeforeRestore') is True,
@@ -212,7 +356,8 @@ def verify_facts(summary, old, new, fixture, binding, execution):
     controls = fixture.get('controls', [])
     need(len(controls) == 2 and controls[0]['deny'] is True and controls[1]['deny'] is False and controls[0]['at'] <= denied and new['coldAt'] <= controls[1]['at'] <= reconnected['at'], 'server did not deny networking throughout cold local startup')
     requests = fixture.get('requests', [])
-    need(any(row['method'] == 'POST' and row['pathname'] == '/v1/accounts/register' and row['status'] == 200 for row in requests), 'real predecessor signed registration absent')
+    need(any(row['method'] == 'POST' and row['pathname'] == '/v1/accounts/register' and row['status'] == 200
+             and row['at'] >= old['initialAvatars'][0]['completedAt'] for row in requests), 'real predecessor signed registration absent or before avatar initialization')
     need(all(row.get('denied') is True and row.get('status') == 503 for row in requests if controls[0]['at'] <= row['at'] < controls[1]['at']), 'cold startup received successful network authentication')
     blob(new['pending']); need(new['pending'].get('plaintextPresent') is False, 'OS-encrypted locked save evidence missing')
     reveals = new.get('reveal', [])
@@ -255,6 +400,9 @@ def verify(output, package, tree, binding, execution):
         text = (output / name).read_text(encoding='utf-8', errors='replace')
         need('MOUSE_EXIT_SAVED' in text and 'MOUSE_APP_QUIT' in text, 'real native lifecycle markers missing')
     verify_facts(summary, old, new, fixture, binding, execution)
+    for raw in (old, new):
+        for row in raw['initialAvatars']:
+            verify_avatar_startup_log(row, output)
     return summary
 
 

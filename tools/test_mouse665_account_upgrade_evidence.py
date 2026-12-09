@@ -12,6 +12,51 @@ reader = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(reader)
 
 
+def avatar_receipt(kind, *, version='6.0.64', pid=101, at=1700000000106, route='guest', log_name='account-upgrade64-register-app.log'):
+    """Synthetic contract example only; never a claim of native UI execution."""
+    preset = 'mouse-m01-max'
+    profile = {'avatarChoicePending': kind != 'already-initialized', 'avatarPresent': False, 'avatarPresetId': None,
+               'avatarSha256': None, 'preservedSha256': 'a' * 64}
+    def state(*, controls=(), modal=False, settings=False, selected=False, chosen=False):
+        p = {**profile, **({'avatarChoicePending': False, 'avatarPresent': True, 'avatarPresetId': preset, 'avatarSha256': 'b' * 64} if chosen else {})}
+        return {'profile': p, 'picker': {'present': True, 'open': modal, 'modal': modal, 'cancelReady': modal},
+                'ui': {'documentTimeOrigin': 1000, 'readyState': 'complete', 'mouseReady': True, 'avatarRendererOpen': modal,
+                       'settingsRendererOpen': settings, 'settingsOpen': settings, 'settingsModal': False, 'otherModalCount': 0,
+                       'controls': {key: key in controls for key in reader.AVATAR_CONTROLS},
+                       'candidate': {'presetId': preset, 'rarity': 'common', 'unlocked': True} if modal else None,
+                       'selectedPresetId': preset if selected else None}}
+    row = {'schema': 2, 'version': version, 'pid': pid, 'method': 'owned loopback CDP visible profile initialization',
+           'path': kind, 'startedAt': at, 'deadlineAt': at + 20000, 'performed': kind != 'already-initialized', 'complete': True, 'inputs': []}
+    if kind == 'already-initialized':
+        row['initial'] = state(); row['after'] = state()
+    elif kind == 'first-run-skip':
+        row['initial'] = state(); row['before'] = state(controls=['skip'], modal=True)
+        steps = [('skip', row['before'])]; row['after'] = state(); row['after']['profile']['avatarChoicePending'] = False
+    else:
+        text = ("Error occurred in handler for 'mouse:settings-overlay': Error: Settings document is navigating\n"
+                '    at set (/owned/Applications/Mouse Browser.app/Contents/Resources/app.asar/mouse-settings-overlay.cjs:39:28)\nMOUSE_READY 6.0.64\n')
+        row['startup'] = {'schema': 1, 'pid': pid, 'logName': log_name, 'prefixBytes': len(text.encode()),
+                          'prefixSha256': hashlib.sha256(text.encode()).hexdigest(), 'rejectionLine': 1, 'readyLine': 3,
+                          'originalFrame': True, 'rejectedBeforeReady': True}
+        row['accountRoute'] = route; row['selectedPresetId'] = preset
+        row['initial'] = state(controls=['settings']); row['before'] = state(controls=['settings']); row['before']['startup'] = copy.deepcopy(row['startup'])
+        steps = [('settings', row['before']), ('accountPage', state(controls=['accountPage'], settings=True))]
+        if route == 'signed':
+            steps.extend([('editProfile', state(controls=['editProfile'], settings=True)), ('profilePicker', state(controls=['profilePicker'], settings=True))])
+        else:
+            steps.append(('guestPicker', state(controls=['guestPicker'], settings=True)))
+        steps.extend([('preset', state(controls=['choose'], modal=True, settings=True)), ('choose', state(controls=['choose'], modal=True, settings=True, selected=True))])
+        row['selected'] = state(controls=['closeSettings'], settings=True, chosen=True)
+        steps.append(('closeSettings', row['selected'])); row['after'] = state(chosen=True)
+    if kind != 'already-initialized':
+        for i, (step, before) in enumerate(steps):
+            selector = '#mouse-avatar-grid .avatar-picker-item[data-preset-id="' + preset + '"]' if step == 'preset' else reader.AVATAR_CONTROLS[step]
+            row['inputs'].append({'step': step, 'selector': selector, 'before': copy.deepcopy(before), 'source': 'CDP Input.dispatchMouseEvent',
+                                  'postedAt': at + i + 1, 'completedAt': at + i + 1, 'events': [{'type': 'click', 'trusted': True, 'selector': selector}]})
+    row['completedAt'] = at + len(row['inputs']) + 2; row['lastObserved'] = copy.deepcopy(row['after'])
+    return row
+
+
 def fixture():
     binding = {'sha': 'a' * 40, 'runId': '101', 'attempt': '1'}
     execution = {'sha': 'b' * 40, 'runId': '102', 'attempt': '2'}
@@ -74,7 +119,11 @@ def fixture():
               'issuerSha256': 'a' * 64, 'activeSessions': 1, 'controls': [{'deny': True, 'at': 289}, {'deny': False, 'at': 339}],
               'requests': [{'method': 'POST', 'pathname': '/v1/accounts/register', 'status': 200, 'denied': False, 'at': 110},
                            {'method': 'GET', 'pathname': '/v1/accounts/me', 'status': 503, 'denied': True, 'at': 315}], 'startedAt': 90, 'completedAt': 410}
-    return consent_fixture((summary, old, new, server, binding, execution))
+    values = consent_fixture((summary, old, new, server, binding, execution))
+    old['initialAvatars'] = [avatar_receipt('first-run-skip', pid=101, at=old['startedAt'] + 6),
+                             avatar_receipt('already-initialized', pid=103, at=old['startedAt'] + 25, log_name='account-upgrade64-signed-write-app.log')]
+    new['initialAvatars'] = [avatar_receipt('already-initialized', version='6.0.65', pid=104, at=new['startedAt'] + 25, log_name='account-upgrade65-signed-read-app.log')]
+    return values
 
 
 def consent_fixture(values):
@@ -175,6 +224,80 @@ def consent_events(native):
 class SignedAccountUpgradeEvidenceTests(unittest.TestCase):
     def test_complete_bounded_owned_example_passes(self):
         self.assertTrue(reader.verify_facts(*fixture()))
+
+    def test_visible_guest_and_signed64_paths_validate_independently(self):
+        for route in ('guest', 'signed'):
+            row = avatar_receipt('settings-common-avatar', route=route)
+            self.assertTrue(reader.avatar_initialization(row, version='6.0.64', pid=101, started=row['startedAt'] - 1,
+                                                       completed=row['completedAt'] + 1, log_name='account-upgrade64-register-app.log'))
+
+    def test_manual_avatar_fields_survive_registration_and_cold_migration(self):
+        values = fixture(); summary, old, new, server, _, _ = values
+        old['initialAvatars'][0] = avatar_receipt('settings-common-avatar', at=old['startedAt'] + 6)
+        chosen = old['initialAvatars'][0]['after']['profile']
+        for receipt in (old['initialAvatars'][1], new['initialAvatars'][0]):
+            for key in ('initial', 'after', 'lastObserved'):
+                receipt[key]['profile'] = copy.deepcopy(chosen)
+        server['requests'][0]['at'] = old['initialAvatars'][0]['completedAt']
+        self.assertTrue(reader.verify_facts(*values))
+        new['initialAvatars'][0]['initial']['profile']['avatarSha256'] = 'c' * 64
+        with self.assertRaises(ValueError):
+            reader.verify_facts(*values)
+
+    def manual_rejected(self, mutate):
+        row = avatar_receipt('settings-common-avatar'); mutate(row)
+        with self.assertRaises((ValueError, KeyError, TypeError)):
+            reader.avatar_initialization(row, version='6.0.64', pid=101, started=1700000000105,
+                                         completed=1700000000200, log_name='account-upgrade64-register-app.log')
+
+    def test_avatar_reader_rejects_missing_extra_reordered_and_untrusted_clicks(self):
+        for index in range(6):
+            self.manual_rejected(lambda row: row['inputs'].pop(index))
+            self.manual_rejected(lambda row: row['inputs'].insert(index, copy.deepcopy(row['inputs'][index])))
+            self.manual_rejected(lambda row: row['inputs'][index]['events'][0].__setitem__('trusted', False))
+            self.manual_rejected(lambda row: row['inputs'][index]['events'][0].__setitem__('trusted', 1))
+            self.manual_rejected(lambda row: row['inputs'][index].__setitem__('source', 'javascript-click'))
+        self.manual_rejected(lambda row: row['inputs'].reverse())
+        self.manual_rejected(lambda row: row['inputs'][0].__setitem__('selector', '#wrong-control'))
+
+    def test_avatar_reader_refuses_pending_closed_false_success_or_unrelated_changes(self):
+        self.manual_rejected(lambda row: row['after']['profile'].__setitem__('avatarChoicePending', True))
+        self.manual_rejected(lambda row: row['after']['profile'].__setitem__('preservedSha256', 'f' * 64))
+        self.manual_rejected(lambda row: row['inputs'][3]['before']['profile'].__setitem__('avatarPresent', True))
+        self.manual_rejected(lambda row: row['after']['ui'].__setitem__('settingsOpen', True))
+        self.manual_rejected(lambda row: row['after']['ui'].__setitem__('documentTimeOrigin', 2000))
+        self.manual_rejected(lambda row: row['inputs'][3]['before']['ui']['candidate'].__setitem__('rarity', 'rare'))
+        self.manual_rejected(lambda row: row['inputs'][4]['before']['ui'].__setitem__('selectedPresetId', 'mouse-f01-other'))
+        self.manual_rejected(lambda row: row['inputs'][0]['before']['ui']['controls'].__setitem__('settings', False))
+
+    def test_avatar_reader_requires_original_deadline_complete_document_and_owned64_refusal(self):
+        self.manual_rejected(lambda row: row.__setitem__('schema', 1))
+        self.manual_rejected(lambda row: row.__setitem__('version', '6.0.65'))
+        self.manual_rejected(lambda row: row.__setitem__('deadlineAt', row['deadlineAt'] + 1000))
+        self.manual_rejected(lambda row: row['inputs'][0].__setitem__('postedAt', row['deadlineAt']))
+        self.manual_rejected(lambda row: row['inputs'][0]['before']['ui'].__setitem__('readyState', 'interactive'))
+        self.manual_rejected(lambda row: row['startup'].__setitem__('pid', 999))
+        self.manual_rejected(lambda row: row['startup'].__setitem__('logName', 'account-upgrade64-signed-write-app.log'))
+        self.manual_rejected(lambda row: row['startup'].__setitem__('readyLine', 1))
+        self.manual_rejected(lambda row: row['startup'].__setitem__('originalFrame', False))
+        self.manual_rejected(lambda row: row['startup'].__setitem__('rejectedBeforeReady', False))
+
+    def test_avatar_reader_replays_original_owned_log_prefix_without_matching_later_text(self):
+        row = avatar_receipt('settings-common-avatar')
+        text = ("Error occurred in handler for 'mouse:settings-overlay': Error: Settings document is navigating\n"
+                '    at set (/owned/Applications/Mouse Browser.app/Contents/Resources/app.asar/mouse-settings-overlay.cjs:39:28)\nMOUSE_READY 6.0.64\n')
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / row['startup']['logName']; path.write_text(text + 'MOUSE_EXIT_SAVED\nMOUSE_APP_QUIT\n')
+            reader.verify_avatar_startup_log(row, directory)
+            path.write_text(text.replace(':39:28', ':40:28'))
+            with self.assertRaises(ValueError):
+                reader.verify_avatar_startup_log(row, directory)
+
+    def test_all_three_initializations_bind_actual_pids_and_order_before_their_work(self):
+        self.rejected(lambda s, o, n, f, b, e: o['initialAvatars'].pop())
+        self.rejected(lambda s, o, n, f, b, e: n['initialAvatars'][0].__setitem__('pid', 103))
+        self.rejected(lambda s, o, n, f, b, e: o['initialAvatars'][0].__setitem__('startedAt', o['startedAt']))
+        self.rejected(lambda s, o, n, f, b, e: f['requests'][0].__setitem__('at', o['startedAt']))
 
     def rejected(self, mutate):
         values = copy.deepcopy(fixture())

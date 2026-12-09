@@ -19,6 +19,7 @@ static void clearMouseEscapeMonitor(){
  mouseEscapeResponder=nil;
 }
 static void markMouseEscapePost(CGEventRef event){
+ markMouseSamplerEscapePost(event);
  if(!mouseEscapeMonitor||!event||CGEventGetIntegerValueField(event,kCGKeyboardEventKeycode)!=53)return;
  // This test-only tag correlates the received pair with this one native post;
  // it does not change the key, flags, timestamp, target or dispatch path.
@@ -46,7 +47,7 @@ static napi_value testEscapeTrace(napi_env e,napi_callback_info info){
  const bool begin=std::strcmp(action,"begin")==0,read=std::strcmp(action,"read")==0,end=std::strcmp(action,"end")==0;
  if(!begin&&!read&&!end){napi_throw_error(e,nullptr,"Unsupported Escape observer action");return nullptr;}
  if(begin){
-  if(mouseEscapeMonitor||!mouseWindow||!NSApp.isActive||NSApp.keyWindow!=mouseWindow||!mouseWindow.isKeyWindow||!mouseWindow.firstResponder){
+  if(mouseEscapeMonitor||mouseSamplerEscapeRecordingActive()||!mouseWindow||!NSApp.isActive||NSApp.keyWindow!=mouseWindow||!mouseWindow.isKeyWindow||!mouseWindow.firstResponder){
    napi_throw_error(e,nullptr,"Escape observer requires the already focused Mouse window");return nullptr;
   }
   mouseEscapeSerial++;mouseEscapeWindowNumber=mouseWindow.windowNumber;mouseEscapeStartedAt=NSDate.date.timeIntervalSince1970*1000;

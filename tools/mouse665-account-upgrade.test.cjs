@@ -1,6 +1,6 @@
 'use strict';
 const test=require('node:test'),assert=require('node:assert/strict'),vm=require('node:vm'),fs=require('node:fs'),path=require('node:path');
-const {registrationExpression,revealExpression,savePromptState,accountAvatarState,accountAvatarObservation,settleAccountAvatar,failureFrames,startupObserverReceipt,observeStartupFailure}=require('./mouse665-account-upgrade.cjs');
+const {registrationExpression,revealExpression,savePromptState,AVATAR_CONTROLS,accountAvatarState,accountAvatarObservation,predecessorAvatarStartup,settleAccountAvatar,failureFrames,startupObserverReceipt,observeStartupFailure}=require('./mouse665-account-upgrade.cjs');
 require('./mouse665-keychain-consent.test.cjs');
 
 test('published predecessor registration reads the nested account state without returning credentials',async()=>{
@@ -132,24 +132,48 @@ const avatarSource=fs.readFileSync(path.join(__dirname,'../desktop/mouse/avatar-
 const functionBody=(source,start,end)=>source.slice(source.indexOf(start),source.indexOf(end,source.indexOf(start)));
 const promptAvatarSource=functionBody(settingsSource,' async function promptAvatar(','\n async function refreshProfile(');
 const avatarOpenSource=functionBody(avatarSource,' async function open(','\n async function save(');
+const avatarSaveSource=functionBody(avatarSource,' async function save(','\n async function cancel(');
 const avatarCancelSource=functionBody(avatarSource,' async function cancel(','\n for(const button of dialog.querySelectorAll');
 const avatarHideSource=functionBody(avatarSource,' function hide(','\n async function load(');
 function accountAvatarFixture(options={}){
- let clock=0,stateReads=0,skipCalls=0;const initialState=deferred(),show=deferred(),skip=deferred(),inputs=[],receipt={};
- const profile={avatar:null,avatarChoicePending:options.pending!==false,name:'private fixture presentation',mouseId:2};
- const picker={open:options.open===true,isConnected:true,matches:()=>picker.open,close(){picker.open=false;},querySelector(selector){return selector==='[tabindex="0"]'?null:button;}};
- const button={hidden:false,disabled:false,getBoundingClientRect:()=>({width:picker.open?100:0,height:picker.open?30:0})};
- const doc={activeElement:null,querySelector(selector){
-  if(selector==='#mouse-avatar-picker')return picker;
-  if(selector==='dialog[open]:not([data-nonmodal])')return picker.open?picker:null;
-  throw Error('Unexpected avatar selector: '+selector);
- }};
- const context=vm.createContext({MouseNative:{profile:async()=>structuredClone(profile)},document:doc,doc,dialog:picker,m:{ready:true,privateMode:false},
-  N:{profile:async action=>{if(action==='state')return ++stateReads===1?initialState.promise:structuredClone(profile);assert.equal(action,'skip-avatar');skipCalls++;return skip.promise;}},
-  show:async(d,{isCurrent})=>{await show.promise;if(!isCurrent())return false;d.open=true;return true;},
-  profileValue:value=>value,renderProfile(){},render(){},notice(){},status(){},tr:ru=>ru,onChange(){},load:async()=>true,
+ let clock=0,stateReads=0,skipCalls=0,selectCalls=0,settingsOpen=false,accountPage=false,editing=false,loaded=false;
+ const initialState=deferred(),show=deferred(),skip=deferred(),inputs=[],receipt={version:options.version||'6.0.65',pid:1234};
+ const preset='mouse-m01-max',profile={avatar:null,avatarPresetId:null,avatarChoicePending:options.pending!==false,name:'private fixture presentation',mouseId:options.signed?2:null};
+ let context;
+ const visible={settings:()=>!picker.open&&!settingsOpen,accountPage:()=>settingsOpen&&!picker.open,
+  guestPicker:()=>settingsOpen&&accountPage&&!options.signed&&!picker.open,editProfile:()=>settingsOpen&&accountPage&&options.signed&&!picker.open,
+  profilePicker:()=>settingsOpen&&editing&&!picker.open,skip:()=>picker.open,choose:()=>picker.open&&loaded,closeSettings:()=>settingsOpen&&!picker.open};
+ const nodes=Object.fromEntries(Object.keys(AVATAR_CONTROLS).map((key,i)=>[key,{hidden:false,disabled:false,closest:()=>null,contains:()=>false,
+  getBoundingClientRect:()=>({x:10,y:10+i*30,width:visible[key]()?100:0,height:visible[key]()?20:0})}]));
+ const card={dataset:{presetId:preset,rarity:'common',locked:'false'},hidden:false,disabled:false,closest:()=>null,contains:()=>false,
+  getBoundingClientRect:()=>({x:250,y:100,width:picker.open&&loaded?100:0,height:picker.open&&loaded?100:0})};
+ const picker={open:options.open===true,isConnected:true,matches:()=>picker.open,close(){picker.open=false;},querySelector(selector){
+  if(selector==='[tabindex="0"]')return null;
+  if(selector==='.avatar-picker-item[aria-selected="true"]')return picker.open&&loaded&&vm.runInContext('selected',context)===preset?card:null;
+  return nodes.skip;
+ },querySelectorAll:()=>picker.open&&loaded?[card]:[]};
+ const settings={get open(){return settingsOpen;},matches:()=>false};
+ const doc={activeElement:null,get readyState(){return clock>=(options.readyAt??200)?'complete':'interactive';},documentElement:{dataset:{mouseReady:'true'},clientWidth:1000,clientHeight:700},
+  querySelector(selector){
+   if(selector==='#mouse-avatar-picker')return picker;if(selector==='#settings-dialog')return settings;
+   if(selector==='dialog[open]:not([data-nonmodal])')return picker.open?picker:null;
+   const key=Object.keys(AVATAR_CONTROLS).find(key=>AVATAR_CONTROLS[key]===selector);if(key)return nodes[key];
+   throw Error('Unexpected avatar selector: '+selector);
+  },querySelectorAll:()=>[...(picker.open?[picker]:[]),...(settingsOpen?[settings]:[])],elementFromPoint(x,y){
+   return [...Object.values(nodes),card].find(node=>{const r=node.getBoundingClientRect();return r.width>0&&x>=r.x&&x<=r.x+r.width&&y>=r.y&&y<=r.y+r.height;})||null;
+  }};
+ context=vm.createContext({MouseNative:{profile:async()=>structuredClone(profile)},MouseTest:{settingsUI:{isOpen:()=>settingsOpen,avatarPicker:{isOpen:()=>vm.runInContext('opened',context)}}},
+  performance:{timeOrigin:1000},document:doc,doc,dialog:picker,m:{ready:true,privateMode:false},
+  N:{profile:async action=>{
+   if(action==='state')return ++stateReads===1?initialState.promise:structuredClone(profile);
+   if(action==='skip-avatar'){skipCalls++;return skip.promise;}
+   assert.equal(action,'select-avatar');selectCalls++;if(options.selectNever)return new Promise(()=>{});profile.avatar='data:image/png;base64,fixture';profile.avatarPresetId=preset;profile.avatarChoicePending=false;
+   if(options.changeIdentity)profile.mouseId=3;return structuredClone(profile);
+  }},
+  show:async(d,{isCurrent})=>{if(options.showFailure&&stateReads===1&&!settingsOpen)throw Error('Settings document is navigating');await show.promise;if(!isCurrent())return false;d.open=true;return true;},
+  profileValue:value=>value,renderProfile(){},render(){},notice(){},status(){},tr:ru=>ru,onChange(){},load:async()=>{loaded=true;vm.runInContext('items=[{presetId:"'+preset+'",rarity:"common"}];selected="'+preset+'";loading=false',context);return true;},
   $:()=>({querySelector:()=>null})});
- vm.runInContext('let avatarPrompted=false,profileSerial=0,profileState=null,profile=null,opened=false,opening=false,firstRun=false,busy=false,loading=false,serial=0,selected=null,filter="all",items=[],unlocked=new Set(),catalogue=null,anchor=null;'+avatarHideSource+avatarOpenSource+avatarCancelSource+promptAvatarSource+';const avatarPicker={open};',context);
+ vm.runInContext('let avatarPrompted=false,profileSerial=0,profileState=null,profile=null,opened=false,opening=false,firstRun=false,busy=false,loading=false,serial=0,selected=null,filter="all",items=[],unlocked=new Set(),catalogue=null,anchor=null;const current=()=>items.find(item=>item.presetId===selected),allowed=item=>item?.rarity==="common";'+avatarHideSource+avatarOpenSource+avatarCancelSource+avatarSaveSource+promptAvatarSource+';const avatarPicker={open};',context);
  if(options.startup!==false)vm.runInContext('void promptAvatar()',context);
  const advance=async()=>{
   if(clock>=(options.profileAt??100))initialState.resolve(structuredClone(profile));
@@ -158,9 +182,26 @@ function accountAvatarFixture(options={}){
   await flush();
  };
  const realUntil=vm.runInNewContext('('+untilSource+')',{Date:{now:()=>clock},sleep:async ms=>{clock+=ms;await advance();}});
- const read=async()=>accountAvatarObservation(await vm.runInContext('('+accountAvatarState.toString()+')()',context));
- const click=async selector=>{inputs.push({at:clock,selector});void vm.runInContext('cancel()',context);return[{type:'click',trusted:options.trusted!==false,selector}];};
- return{profile,picker,inputs,receipt,read,async tick(to){clock=to;await advance();},get now(){return clock;},get skipCalls(){return skipCalls;},
+ const read=async()=>{
+  const value=accountAvatarObservation(await vm.runInContext('('+accountAvatarState.toString()+')('+JSON.stringify(AVATAR_CONTROLS)+')',context));
+  if(options.version==='6.0.64'&&options.showFailure&&clock>=(options.readyAt??200)&&options.startupProof!==false)
+   value.startup=predecessorAvatarStartup("Error occurred in handler for 'mouse:settings-overlay': Error: Settings document is navigating\n    at set (/owned/Applications/Mouse Browser.app/Contents/Resources/app.asar/mouse-settings-overlay.cjs:39:28)\nMOUSE_READY 6.0.64\n",{pid:1234,logName:'account-upgrade64-register-app.log'});
+  return value;
+ };
+ const click=async selector=>{
+  const step=Object.keys(AVATAR_CONTROLS).find(key=>AVATAR_CONTROLS[key]===selector)||'preset';inputs.push({at:clock,selector,step});
+  if(step==='skip')void vm.runInContext('cancel()',context);
+  else if(step==='settings')settingsOpen=true;
+  else if(step==='accountPage')accountPage=true;
+  else if(step==='editProfile')editing=true;
+  else if(step==='guestPicker'||step==='profilePicker')void vm.runInContext('open({profile:'+JSON.stringify(profile)+',firstRun:false})',context);
+  else if(step==='preset'){assert.equal(selector,'#mouse-avatar-grid .avatar-picker-item[data-preset-id="'+preset+'"]');vm.runInContext('selected="'+preset+'"',context);}
+  else if(step==='choose')void vm.runInContext('save()',context);
+  else if(step==='closeSettings')settingsOpen=false;
+  else throw Error('Unexpected user input');
+  await flush();return[{type:'click',trusted:options.trusted!==false&&step!==options.untrustedStep,selector}];
+ };
+ return{profile,picker,inputs,receipt,read,async tick(to){clock=to;await advance();},get now(){return clock;},get skipCalls(){return skipCalls;},get selectCalls(){return selectCalls;},
   run:()=>settleAccountAvatar({read,click,until:realUntil,receipt,now:()=>clock})};
 }
 
@@ -189,13 +230,53 @@ test('a completed avatar choice performs no click and an ordinary editor is neve
 });
 
 test('avatar readiness and persistence share one20s deadline without repeating Skip',async()=>{
- const never=accountAvatarFixture({showAt:Infinity});await assert.rejects(never.run(),/offer is visible/);assert.equal(never.now,20000);assert.deepEqual(never.inputs,[]);
+ const never=accountAvatarFixture({showAt:Infinity});await assert.rejects(never.run(),/offer or witnessed predecessor/);assert.equal(never.now,20000);assert.deepEqual(never.inputs,[]);
  const late=accountAvatarFixture({showAt:19900,skipAt:20100});await assert.rejects(late.run(),/Skip persists and closes/);assert.equal(late.now,20000);assert.equal(late.inputs.length,1);assert.equal(late.skipCalls,1);assert.equal(late.receipt.complete,false);
 });
 
 test('untrusted Skip and profile changes cannot complete account initialization',async()=>{
- const untrusted=accountAvatarFixture({trusted:false});await assert.rejects(untrusted.run(),/One trusted/);assert.equal(untrusted.inputs.length,1);assert.equal(untrusted.receipt.complete,false);
+ const untrusted=accountAvatarFixture({trusted:false});await assert.rejects(untrusted.run(),/one trusted click/);assert.equal(untrusted.inputs.length,1);assert.equal(untrusted.receipt.complete,false);
  const changed=accountAvatarFixture({changeIdentity:true});await assert.rejects(changed.run(),/Skip persists and closes/);assert.equal(changed.inputs.length,1);assert.equal(changed.receipt.complete,false);
+});
+
+test('published64 refused startup uses one visible guest Settings sequence and the shipped avatar save',async()=>{
+ const f=accountAvatarFixture({version:'6.0.64',showFailure:true});await f.run();
+ assert.equal(f.receipt.schema,2);assert.equal(f.receipt.path,'settings-common-avatar');assert.equal(f.receipt.accountRoute,'guest');
+ assert.equal(f.receipt.before.picker.open,false);assert.equal(f.receipt.before.profile.avatarChoicePending,true);
+ assert.equal(f.receipt.startup.rejectedBeforeReady,true);assert.equal(f.receipt.before.ui.readyState,'complete');
+ assert.deepEqual(f.inputs.map(row=>row.step),['settings','accountPage','guestPicker','preset','choose','closeSettings']);
+ assert.ok(f.inputs.every(row=>row.at>=200&&row.at<20000));assert.equal(f.selectCalls,1);assert.equal(f.skipCalls,0);
+ assert.equal(f.receipt.after.profile.avatarChoicePending,false);assert.equal(f.receipt.after.profile.avatarPresent,true);
+ assert.equal(f.receipt.after.profile.avatarPresetId,f.receipt.selectedPresetId);assert.equal(f.receipt.after.ui.settingsOpen,false);
+ assert.equal(f.receipt.after.profile.preservedSha256,f.receipt.initial.profile.preservedSha256);
+ assert.equal(JSON.stringify(f.receipt).includes('data:image/png'),false);assert.equal(JSON.stringify(f.receipt).includes('private fixture presentation'),false);
+});
+
+test('the visible signed64 profile route adds exactly its existing Name and photo control',async()=>{
+ const f=accountAvatarFixture({version:'6.0.64',showFailure:true,signed:true});await f.run();
+ assert.equal(f.receipt.accountRoute,'signed');assert.deepEqual(f.inputs.map(row=>row.step),['settings','accountPage','editProfile','profilePicker','preset','choose','closeSettings']);
+ assert.equal(f.selectCalls,1);assert.equal(f.skipCalls,0);assert.equal(f.receipt.complete,true);
+});
+
+test('manual initialization requires the exact64 startup refusal and never masks a65 failure',async()=>{
+ for(const options of [{version:'6.0.64',showFailure:true,startupProof:false},{version:'6.0.65',showFailure:true},{version:'6.0.64',showAt:Infinity}]){
+  const f=accountAvatarFixture(options);await assert.rejects(f.run(),/offer or witnessed predecessor/);assert.equal(f.now,20000);assert.deepEqual(f.inputs,[]);assert.equal(f.receipt.complete,false);
+ }
+});
+
+test('manual initialization never retries an untrusted input or a failed avatar write',async()=>{
+ const steps=['settings','accountPage','guestPicker','preset','choose','closeSettings'];
+ for(const untrustedStep of steps){const f=accountAvatarFixture({version:'6.0.64',showFailure:true,untrustedStep});await assert.rejects(f.run(),/one trusted click/);assert.equal(f.inputs.length,steps.indexOf(untrustedStep)+1);assert.equal(f.receipt.complete,false);}
+ const f=accountAvatarFixture({version:'6.0.64',showFailure:true,selectNever:true});await assert.rejects(f.run(),/selection persists and closes/);
+ assert.equal(f.now,20000);assert.equal(f.inputs.length,5);assert.equal(f.selectCalls,1);assert.equal(f.receipt.complete,false);
+ const changed=accountAvatarFixture({version:'6.0.64',showFailure:true,changeIdentity:true});await assert.rejects(changed.run(),/selection persists and closes/);assert.equal(changed.inputs.length,5);assert.equal(changed.receipt.complete,false);
+});
+
+test('predecessor readiness parsing binds complete original lines, exact frame, and the owned process log',()=>{
+ const refusal="Error occurred in handler for 'mouse:settings-overlay': Error: Settings document is navigating\n    at set (/owned/Applications/Mouse Browser.app/Contents/Resources/app.asar/mouse-settings-overlay.cjs:39:28)\n",ready='MOUSE_READY 6.0.64\n',owner={pid:1234,logName:'account-upgrade64-register-app.log'};
+ const good=predecessorAvatarStartup(refusal+ready,owner);assert.equal(good.rejectedBeforeReady,true);assert.equal(good.rejectionLine,1);assert.equal(good.readyLine,3);
+ for(const text of [ready+refusal,refusal+ready.trimEnd(),refusal.replace(':39:28',':40:28')+ready,refusal+ready.replace('64','65')])assert.equal(predecessorAvatarStartup(text,owner).rejectedBeforeReady,false);
+ assert.throws(()=>predecessorAvatarStartup(refusal+ready,{...owner,logName:'other.log'}));assert.throws(()=>predecessorAvatarStartup('x'.repeat(65537),owner));
 });
 
 test('save readiness retains bounded whitelisted modal facts without copying private IDs or page text',()=>{

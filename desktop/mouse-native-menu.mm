@@ -13,6 +13,10 @@ static void clearPaneTrim();
 static void observeMouseScroll();
 static void clearMouseScroll();
 static void cancelMouseScroll();
+static void clearMouseSamplerEscape(const char* reason);
+static void expireMouseSamplerEscape();
+static void markMouseSamplerEscapePost(CGEventRef event);
+static bool mouseSamplerEscapeRecordingActive();
 #include <initializer_list>
 static __weak NSWindow* mouseWindow=nil;
 static NSMutableArray* observers;
@@ -171,7 +175,7 @@ static napi_value install(napi_env e,napi_callback_info info){
  [observers addObject:[c addObserverForName:NSWindowDidBecomeKeyNotification object:w queue:NSOperationQueue.mainQueue usingBlock:^(NSNotification* note){ensureSystemMenu();}]];
  [observers addObject:[c addObserverForName:NSWindowWillExitFullScreenNotification object:w queue:NSOperationQueue.mainQueue usingBlock:^(NSNotification* note){restoreHover();}]];
  [observers addObject:[c addObserverForName:NSWindowDidExitFullScreenNotification object:w queue:NSOperationQueue.mainQueue usingBlock:^(NSNotification* note){menuHeld=NO;windowCorners();if(hasSaved){@try{NSApp.presentationOptions=savedOptions;}@catch(NSException* e){}hasSaved=NO;}}]];
- [observers addObject:[c addObserverForName:NSWindowWillCloseNotification object:w queue:NSOperationQueue.mainQueue usingBlock:^(NSNotification* note){windowClosing=YES;clearMouseScroll();clearAccountMouseMonitor();clearPaneTrim();restoreHover();for(id token in observers)[NSNotificationCenter.defaultCenter removeObserver:token];observers=nil;mouseWindow=nil;}]];
+ [observers addObject:[c addObserverForName:NSWindowWillCloseNotification object:w queue:NSOperationQueue.mainQueue usingBlock:^(NSNotification* note){windowClosing=YES;clearMouseSamplerEscape("window-closed");clearMouseScroll();clearAccountMouseMonitor();clearPaneTrim();restoreHover();for(id token in observers)[NSNotificationCenter.defaultCenter removeObserver:token];observers=nil;mouseWindow=nil;}]];
  return state(e,info);
 }
 static napi_value reveal(napi_env e,napi_callback_info info){
@@ -337,6 +341,7 @@ static NSString* colorSamplerProcessExecutable(pid_t pid){
 // list. Visibility is not an acknowledgement of input delivery.
 static napi_value testColorSamplerPresentation(napi_env e,napi_callback_info info){
  if(!colorSamplerPresentationProbeAllowed()||!NSThread.isMainThread||!mouseWindow||!mouseWindow.contentView){napi_throw_error(e,nullptr,"Color sampler presentation probe is owned notebook CI-only on the main thread");return nullptr;}
+ expireMouseSamplerEscape();
  size_t n=3;napi_value args[3];double x=0,y=0;
  if(napi_get_cb_info(e,info,&n,args,nullptr,nullptr)!=napi_ok||n!=2||napi_get_value_double(e,args[0],&x)!=napi_ok||napi_get_value_double(e,args[1],&y)!=napi_ok||!std::isfinite(x)||!std::isfinite(y)){napi_throw_error(e,nullptr,"Invalid color sampler presentation point");return nullptr;}
  NSWindow* w=mouseWindow;
@@ -572,6 +577,7 @@ static napi_value testRightClick(napi_env e,napi_callback_info info){
  napi_value value;napi_get_boolean(e,CGPreflightPostEventAccess(),&value);return value;
 }
 #include "mouse-native/test-escape-observer.h"
+#include "mouse-native/test-sampler-escape-observer.h"
 static napi_value testKey(napi_env e,napi_callback_info info){
  if(!nativeInputProbeAllowed()){napi_throw_error(e,nullptr,"Key probe is CI smoke-only");return nullptr;}
  size_t n=1,size=0;napi_value args[1];napi_get_cb_info(e,info,&n,args,nullptr,nullptr);char key[16];
@@ -757,6 +763,7 @@ static napi_value decodeImage(napi_env e,napi_callback_info info){
 static napi_value init(napi_env e,napi_value exports){
  napi_property_descriptor clipProbe={"testWindowClip",0,testWindowClip,0,0,0,napi_default,0};napi_define_properties(e,exports,1,&clipProbe);
  napi_property_descriptor escapeProbe={"testEscapeTrace",0,testEscapeTrace,0,0,0,napi_default,0};napi_define_properties(e,exports,1,&escapeProbe);
+ napi_property_descriptor samplerEscapeProbe={"testSamplerEscapeTrace",0,testSamplerEscapeTrace,0,0,0,napi_default,0};napi_define_properties(e,exports,1,&samplerEscapeProbe);
  mouse_capture_native::exports(e,exports);
  napi_property_descriptor sampler={"pickColor",0,pickColor,0,0,0,napi_default,0};napi_define_properties(e,exports,1,&sampler);
  napi_property_descriptor samplerProbe={"testColorSamplerPresentation",0,testColorSamplerPresentation,0,0,0,napi_default,0};napi_define_properties(e,exports,1,&samplerProbe);

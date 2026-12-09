@@ -58,41 +58,117 @@ function savePromptState(){
   prompt:{open:dialog?.open===true,inputs:dialog?.querySelectorAll('input').length,managerOpen:document.querySelector('#mouse-password-dialog')?.open===true},
   ready:dialog?.open===true&&!dialog.hidden&&!!button&&!button.hidden&&!button.disabled&&rect?.width>0&&rect?.height>0,passive};
 }
-async function accountAvatarState(){
- const profile=await MouseNative.profile('state'),picker=document.querySelector('#mouse-avatar-picker');
- const button=picker?.querySelector('.avatar-picker-footer [data-avatar-action="cancel"]'),rect=button?.getBoundingClientRect();
- return{profile,picker:{present:!!picker,open:picker?.open===true,modal:picker?.matches(':modal')===true,
-  cancelReady:!!button&&!button.hidden&&!button.disabled&&rect?.width>0&&rect?.height>0}};
+const AVATAR_CONTROLS=Object.freeze({
+ settings:'#settings-button',accountPage:'#settings-dialog .settings-nav-item[data-settings-page="account"]',
+ guestPicker:'#mouse-account-choose-mouse',editProfile:'#mouse-account-edit-profile',profilePicker:'#settings-profile-mouse-choose',
+ skip:'#mouse-avatar-picker .avatar-picker-footer [data-avatar-action="cancel"]',
+ choose:'#mouse-avatar-picker .avatar-picker-footer [data-avatar-action="choose"]',closeSettings:'#settings-dialog .settings-close'
+});
+async function accountAvatarState(selectors){
+ const profile=await MouseNative.profile('state'),picker=document.querySelector('#mouse-avatar-picker'),settings=document.querySelector('#settings-dialog');
+ const ready=element=>{
+  if(!element||element.hidden||element.disabled||element.closest('[hidden]'))return false;
+  const rect=element.getBoundingClientRect(),x=rect.x+rect.width/2,y=rect.y+rect.height/2;
+  if(!(rect.width>0&&rect.height>0&&x>=0&&y>=0&&x<document.documentElement.clientWidth&&y<document.documentElement.clientHeight))return false;
+  const hit=document.elementFromPoint(x,y);return !!hit&&(element===hit||element.contains(hit));
+ };
+ const candidate=Array.from(picker?.querySelectorAll('.avatar-picker-item[data-rarity="common"][data-locked="false"]')||[]).find(ready);
+ const selected=picker?.querySelector('.avatar-picker-item[aria-selected="true"]');
+ const ui=globalThis.MouseTest?.settingsUI;
+ return{profile,picker:{present:!!picker,open:picker?.open===true,modal:picker?.matches(':modal')===true,cancelReady:ready(document.querySelector(selectors.skip))},
+  ui:{documentTimeOrigin:performance.timeOrigin,readyState:document.readyState,mouseReady:document.documentElement.dataset.mouseReady==='true',
+   avatarRendererOpen:typeof ui?.avatarPicker?.isOpen==='function'?ui.avatarPicker.isOpen():null,
+   settingsRendererOpen:typeof ui?.isOpen==='function'?ui.isOpen():null,settingsOpen:settings?.open===true,settingsModal:settings?.matches(':modal')===true,
+   otherModalCount:Array.from(document.querySelectorAll('dialog[open]')).filter(value=>value!==picker&&value.matches(':modal')).length,
+   controls:Object.fromEntries(Object.entries(selectors).map(([key,selector])=>[key,ready(document.querySelector(selector))])),
+   candidate:candidate?{presetId:candidate.dataset.presetId,rarity:candidate.dataset.rarity,unlocked:candidate.dataset.locked==='false'}:null,
+   selectedPresetId:selected?.dataset.presetId||null}};
 }
 function accountAvatarObservation(value){
  assert.ok(value?.profile&&typeof value.profile==='object'&&!Array.isArray(value.profile));
- const {avatarChoicePending,...preserved}=value.profile;assert.equal(typeof avatarChoicePending,'boolean');
+ const {avatarChoicePending,avatar,avatarPresetId,...preserved}=value.profile;assert.equal(typeof avatarChoicePending,'boolean');
+ assert.ok(avatar===null||typeof avatar==='string');assert.ok(avatarPresetId===null||/^mouse-[mf]\d{2}-[a-z]+$/.test(avatarPresetId));
  assert.ok(value.picker&&['present','open','modal','cancelReady'].every(key=>typeof value.picker[key]==='boolean'));
+ const ui=value.ui;assert.ok(ui&&Number.isFinite(ui.documentTimeOrigin)&&ui.documentTimeOrigin>0&&['loading','interactive','complete'].includes(ui.readyState));
+ for(const key of ['mouseReady','avatarRendererOpen','settingsRendererOpen','settingsOpen','settingsModal'])assert.equal(typeof ui[key],'boolean');
+ assert.ok(Number.isSafeInteger(ui.otherModalCount)&&ui.otherModalCount>=0&&ui.otherModalCount<=16);
+ assert.deepEqual(Object.keys(ui.controls).sort(),Object.keys(AVATAR_CONTROLS).sort());for(const value of Object.values(ui.controls))assert.equal(typeof value,'boolean');
+ if(ui.candidate)assert.ok(/^mouse-[mf]\d{2}-[a-z]+$/.test(ui.candidate.presetId)&&ui.candidate.rarity==='common'&&ui.candidate.unlocked===true);
+ assert.ok(ui.selectedPresetId===null||/^mouse-[mf]\d{2}-[a-z]+$/.test(ui.selectedPresetId));
  const canonical=value=>Array.isArray(value)?value.map(canonical):value&&typeof value==='object'?Object.fromEntries(Object.keys(value).sort().map(key=>[key,canonical(value[key])])):value;
- return{profile:{avatarChoicePending,avatarPresent:value.profile.avatar!==null,preservedSha256:sha(JSON.stringify(canonical(preserved)))},picker:{...value.picker}};
+ return{profile:{avatarChoicePending,avatarPresent:avatar!==null,avatarPresetId,avatarSha256:avatar===null?null:sha(avatar),preservedSha256:sha(JSON.stringify(canonical(preserved)))},picker:{...value.picker},ui};
+}
+function predecessorAvatarStartup(stdout,{pid,logName}){
+ assert.equal(typeof stdout,'string');assert.ok(Buffer.byteLength(stdout)<=65536);assert.ok(Number.isSafeInteger(pid)&&pid>1);
+ assert.match(logName,/^account-upgrade64-(register|signed-write)-app\.log$/);
+ const end=stdout.lastIndexOf('\n')+1,prefix=stdout.slice(0,end),lines=prefix.split('\n');lines.pop();
+ const rejectionLine=lines.findIndex(line=>line==="Error occurred in handler for 'mouse:settings-overlay': Error: Settings document is navigating");
+ const readyLine=lines.findIndex(line=>line==='MOUSE_READY 6.0.64');
+ const originalFrame=rejectionLine>=0&&/\/Resources\/app\.asar\/mouse-settings-overlay\.cjs:39:28\)/.test(lines[rejectionLine+1]||'');
+ return{schema:1,pid,logName,prefixBytes:Buffer.byteLength(prefix),prefixSha256:sha(prefix),rejectionLine:rejectionLine+1,readyLine:readyLine+1,
+  originalFrame,rejectedBeforeReady:originalFrame&&readyLine>rejectionLine&&rejectionLine>=0};
 }
 async function settleAccountAvatar({read,click,until,receipt,now=Date.now}){
- const selector='#mouse-avatar-picker .avatar-picker-footer [data-avatar-action="cancel"]',startedAt=now(),deadline=startedAt+20000;
- Object.assign(receipt,{schema:1,method:'owned loopback CDP first-run Skip',startedAt,deadlineAt:deadline,performed:false,complete:false});
+ assert.ok(['6.0.64','6.0.65'].includes(receipt.version));
+ const startedAt=now(),deadline=startedAt+20000;
+ Object.assign(receipt,{schema:2,method:'owned loopback CDP visible profile initialization',startedAt,deadlineAt:deadline,performed:false,complete:false,inputs:[]});
  const initial=receipt.initial=await read();assert.equal(initial.picker.present,true,'Installed account avatar picker must exist');
+ const same=value=>{
+  assert.equal(value.profile.preservedSha256,initial.profile.preservedSha256,'Avatar initialization changed unrelated profile fields');
+  assert.equal(value.ui.documentTimeOrigin,initial.ui.documentTimeOrigin,'Avatar initialization changed the shell document');
+ };
+ const wait=(label,predicate,{changed=false}={})=>until(async()=>{
+  const value=await read();receipt.lastObserved=value;same(value);
+  if(!changed)assert.deepEqual(value.profile,initial.profile,'Profile changed before its one deliberate choice');
+  return predicate(value)&&value;
+ },label,20000,deadline);
+ const documentReady=value=>value.ui.readyState==='complete'&&value.ui.mouseReady;
+ const closed=value=>!value.picker.open&&!value.picker.modal&&!value.ui.avatarRendererOpen;
+ const settingsClosed=value=>!value.ui.settingsOpen&&!value.ui.settingsRendererOpen&&!value.ui.settingsModal;
+ const input=async(step,selector,before)=>{
+  assert.ok(now()<deadline,'Avatar input stays within its one deadline');
+  const row={step,selector,before,source:'CDP Input.dispatchMouseEvent',postedAt:now()};receipt.inputs.push(row);
+  row.events=await click(selector);row.completedAt=now();assert.deepEqual(row.events,[{type:'click',trusted:true,selector}],'Each avatar initialization step requires one trusted click');
+  assert.ok(now()<deadline,'Avatar input acknowledgement stays within its one deadline');receipt.performed=true;
+ };
  if(!initial.profile.avatarChoicePending){
-  assert.equal(initial.picker.open,false,'An ordinary avatar editor is not the first-run offer');assert.equal(initial.picker.modal,false);
-  receipt.after=await read();assert.deepEqual(receipt.after,initial);assert.ok(now()<deadline,'Initial avatar observation stays within its one deadline');receipt.complete=true;receipt.completedAt=now();return receipt;
+  receipt.path='already-initialized';assert.ok(closed(initial)&&settingsClosed(initial),'An ordinary avatar editor is not the first-run offer');
+  receipt.after=await wait('initialized account profile document is complete',value=>documentReady(value)&&closed(value)&&settingsClosed(value)&&value.ui.otherModalCount===0);
+ }else{
+  assert.equal(initial.profile.avatarPresent,false,'An existing avatar must never be replaced as a first-run choice');
+  receipt.before=await wait('initial account avatar offer or witnessed predecessor startup refusal',value=>documentReady(value)&&settingsClosed(value)&&value.ui.otherModalCount===0&&(
+   value.picker.open&&value.picker.modal&&value.picker.cancelReady&&value.ui.avatarRendererOpen||
+   receipt.version==='6.0.64'&&closed(value)&&value.ui.controls.settings&&value.startup?.pid===receipt.pid&&value.startup.rejectedBeforeReady===true));
+  if(receipt.before.picker.open){
+   receipt.path='first-run-skip';await input('skip',AVATAR_CONTROLS.skip,receipt.before);
+   receipt.after=await wait('initial account avatar Skip persists and closes',value=>!value.profile.avatarChoicePending&&!value.profile.avatarPresent&&value.profile.avatarPresetId===initial.profile.avatarPresetId&&value.profile.avatarSha256===initial.profile.avatarSha256&&closed(value)&&settingsClosed(value)&&value.ui.otherModalCount===0,{changed:true});
+  }else{
+   // Published64's one-shot prompt can already have declined during startup.
+   // Its owned log and completed document permit one normal UI choice; never a
+   // second automatic prompt, forced show, profile write, or timeout fallback.
+   receipt.path='settings-common-avatar';receipt.startup=receipt.before.startup;
+   await input('settings',AVATAR_CONTROLS.settings,receipt.before);
+   let value=await wait('visible predecessor Settings',value=>documentReady(value)&&closed(value)&&value.ui.settingsOpen&&value.ui.settingsRendererOpen&&!value.ui.settingsModal&&value.ui.controls.accountPage&&value.ui.otherModalCount===0);
+   await input('accountPage',AVATAR_CONTROLS.accountPage,value);
+   value=await wait('visible predecessor account avatar control',value=>closed(value)&&value.ui.settingsOpen&&value.ui.settingsRendererOpen&&!value.ui.settingsModal&&value.ui.otherModalCount===0&&(value.ui.controls.guestPicker!==value.ui.controls.editProfile));
+   receipt.accountRoute=value.ui.controls.guestPicker?'guest':'signed';
+   if(receipt.accountRoute==='signed'){
+    await input('editProfile',AVATAR_CONTROLS.editProfile,value);
+    value=await wait('visible predecessor profile avatar control',value=>closed(value)&&value.ui.settingsOpen&&value.ui.settingsRendererOpen&&value.ui.controls.profilePicker&&value.ui.otherModalCount===0);
+   }
+   const openStep=receipt.accountRoute==='guest'?'guestPicker':'profilePicker';await input(openStep,AVATAR_CONTROLS[openStep],value);
+   value=await wait('visible predecessor common avatar collection',value=>value.picker.open&&value.picker.modal&&value.ui.avatarRendererOpen&&value.ui.candidate&&value.ui.controls.choose&&value.ui.otherModalCount===0);
+   receipt.selectedPresetId=value.ui.candidate.presetId;
+   const selector='#mouse-avatar-grid .avatar-picker-item[data-preset-id="'+receipt.selectedPresetId+'"]';
+   await input('preset',selector,value);
+   value=await wait('explicit predecessor common avatar selection',value=>value.picker.open&&value.picker.modal&&value.ui.selectedPresetId===receipt.selectedPresetId&&value.ui.controls.choose&&value.ui.otherModalCount===0);
+   await input('choose',AVATAR_CONTROLS.choose,value);
+   value=await wait('predecessor avatar selection persists and closes',value=>!value.profile.avatarChoicePending&&value.profile.avatarPresent&&value.profile.avatarPresetId===receipt.selectedPresetId&&value.profile.avatarSha256!==null&&closed(value)&&value.ui.settingsOpen&&value.ui.settingsRendererOpen&&value.ui.controls.closeSettings&&value.ui.otherModalCount===0,{changed:true});
+   receipt.selected=value;await input('closeSettings',AVATAR_CONTROLS.closeSettings,value);
+   receipt.after=await wait('predecessor Settings closes after the avatar choice',value=>closed(value)&&settingsClosed(value)&&value.ui.otherModalCount===0&&JSON.stringify(value.profile)===JSON.stringify(receipt.selected.profile),{changed:true});
+  }
  }
- assert.equal(initial.profile.avatarPresent,false,'An existing avatar must never be dismissed as a first-run offer');
- // mouseReady precedes the shipped promptAvatar profile read and modal show.
- // Observe that single pending offer; never call promptAvatar or showModal.
- receipt.before=await until(async()=>{const value=await read();receipt.lastObserved=value;assert.deepEqual(value.profile,initial.profile);
-  return value.picker.present&&value.picker.open&&value.picker.modal&&value.picker.cancelReady&&value;
- },'initial account avatar offer is visible',20000,deadline);
- assert.ok(now()<deadline,'Initial avatar Skip stays within its one deadline');
- receipt.input={selector,source:'CDP Input.dispatchMouseEvent',postedAt:now()};receipt.input.events=await click(selector);receipt.input.completedAt=now();
- assert.deepEqual(receipt.input.events,[{type:'click',trusted:true,selector}],'One trusted first-run Skip click is required');receipt.performed=true;
- receipt.after=await until(async()=>{const value=await read();receipt.lastObserved=value;
-  assert.equal(value.profile.preservedSha256,initial.profile.preservedSha256,'First-run Skip changed account profile presentation or identity');
-  return !value.profile.avatarChoicePending&&!value.profile.avatarPresent&&value.picker.present&&!value.picker.open&&!value.picker.modal&&value;
- },'initial account avatar Skip persists and closes',20000,deadline);
- receipt.complete=true;receipt.completedAt=now();return receipt;
+ assert.ok(now()<deadline,'Avatar initialization stays within its one deadline');receipt.complete=true;receipt.completedAt=now();return receipt;
 }
 function failureFrames(error){
  // Retain the actual assertion location without copying an exception's values,
@@ -231,12 +307,21 @@ async function main(){
  };
  const closeAvatar=async()=>{
   const receipt={pid:live.pid,version:input.version};(report.initialAvatars??=[]).push(receipt);
-  const skip=async selector=>{
-   await evaluate(live.shell,'(()=>{globalThis.__mouse665AvatarSkip=[];const selector='+JSON.stringify(selector)+';globalThis.__mouse665AvatarSkipListener=e=>{if(e.target.closest?.(selector))__mouse665AvatarSkip.push({type:e.type,trusted:e.isTrusted,selector});};document.addEventListener("click",__mouse665AvatarSkipListener,true);return true;})()');
-   try{await click(live.shell,selector);return await evaluate(live.shell,'globalThis.__mouse665AvatarSkip');}
-   finally{await evaluate(live.shell,'document.removeEventListener("click",__mouse665AvatarSkipListener,true);delete globalThis.__mouse665AvatarSkipListener;delete globalThis.__mouse665AvatarSkip;true');}
+  const trustedClick=async selector=>{
+   await evaluate(live.shell,'(()=>{globalThis.__mouse665AvatarInput=[];const selector='+JSON.stringify(selector)+';globalThis.__mouse665AvatarInputListener=e=>{if(e.target.closest?.(selector))__mouse665AvatarInput.push({type:e.type,trusted:e.isTrusted,selector});};document.addEventListener("click",__mouse665AvatarInputListener,true);return true;})()');
+   try{await click(live.shell,selector);return await evaluate(live.shell,'globalThis.__mouse665AvatarInput');}
+   finally{await evaluate(live.shell,'document.removeEventListener("click",__mouse665AvatarInputListener,true);delete globalThis.__mouse665AvatarInputListener;delete globalThis.__mouse665AvatarInput;true');}
   };
-  try{return await settleAccountAvatar({read:async()=>accountAvatarObservation(await evaluate(live.shell,'('+accountAvatarState.toString()+')()')),click:skip,until,receipt});}
+  const read=async()=>{
+   const value=accountAvatarObservation(await evaluate(live.shell,'('+accountAvatarState.toString()+')('+JSON.stringify(AVATAR_CONTROLS)+')'));
+   if(input.version==='6.0.64'&&value.profile.avatarChoicePending&&!value.picker.open){
+    const row=sessions.find(row=>row.child.pid===live.pid&&!row.closed);assert.ok(row,'Only the currently owned predecessor startup log may initialize its avatar');
+    const file=path.join(input.output,row.logName),stat=await fs.lstat(file);assert.ok(stat.isFile()&&!stat.isSymbolicLink()&&stat.size<=65536);
+    value.startup=predecessorAvatarStartup(await fs.readFile(file,'utf8'),{pid:live.pid,logName:row.logName});
+   }
+   return value;
+  };
+  try{return await settleAccountAvatar({read,click:trustedClick,until,receipt});}
   finally{await save();}
  };
  const account=async()=>slimAccount(await evaluate(live.shell,'MouseNative.account("state")'));
@@ -331,5 +416,5 @@ async function main(){
   if(live?.pid&&!isGone(live.pid)){try{process.kill(live.pid,'SIGTERM');await until(()=>isGone(live.pid),'owned relaunch cleanup',5000);}catch{try{process.kill(live.pid,'SIGKILL');}catch{}}}
  }
 }
-module.exports={names,slimAccount,slimRooms,sameDocuments,sameLiveDocuments,primaryFact,registrationState,registrationExpression,revealExpression,savePromptState,accountAvatarState,accountAvatarObservation,settleAccountAvatar,failureFrames,startupObserverReceipt,observeStartupFailure};
+module.exports={names,slimAccount,slimRooms,sameDocuments,sameLiveDocuments,primaryFact,registrationState,registrationExpression,revealExpression,savePromptState,AVATAR_CONTROLS,accountAvatarState,accountAvatarObservation,predecessorAvatarStartup,settleAccountAvatar,failureFrames,startupObserverReceipt,observeStartupFailure};
 if(require.main===module)main().catch(error=>{console.error(error.name+': '+error.message);process.exitCode=1;});

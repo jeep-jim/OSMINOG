@@ -142,3 +142,50 @@ test('sampler presentation retains only the actual installed AppKit helper witho
  for(const file of ['mouse-main.cjs','mouse-preload.cjs','mouse-color-picker.cjs','mouse-native/color-sampler-napi.h'])assert.equal(fs.readFileSync(path.join(__dirname,file),'utf8').includes('testColorSamplerPresentation'),false,'CI observation is not part of ordinary '+file);
  assert.match(code,/samplerProbe=\{"testColorSamplerPresentation",0,testColorSamplerPresentation,0,0,0,napi_default,0\}/);
 });
+
+test('sampler Escape diagnosis is exact65 notebook-only, passive, identity-bound and part of the native source fingerprint',()=>{
+ const fs=require('node:fs'),path=require('node:path'),vm=require('node:vm');
+ const read=name=>fs.readFileSync(path.join(__dirname,name),'utf8');
+ const source=read('mouse-native/test-sampler-escape-observer.h'),native=read('mouse-native-menu.mm');
+ const guard=source.match(/static napi_value testSamplerEscapeTrace[^\n]+\{\n if\(([^\n]+)\)\{napi_throw_error/)[1];
+ const refused=vm.runInNewContext('(lifetime,input,main)=>'+guard.replace('colorSamplerLifetimeProbeAllowed()','lifetime').replace('nativeInputProbeAllowed()','input').replace('NSThread.isMainThread','main'));
+ for(const lifetime of [true,false])for(const input of [true,false])for(const main of [true,false])assert.equal(refused(lifetime,input,main),!(lifetime&&input&&main));
+ assert.ok(source.indexOf('if(!colorSamplerLifetimeProbeAllowed()')<source.indexOf('napi_get_cb_info('));
+ assert.match(source,/mouseColorSamplerRequestSerial!=static_cast<uint64_t>\(request\)/);assert.match(source,/mouseColorSamplerLifetime.requestSerial!=static_cast<uint64_t>\(request\)/);
+ assert.match(source,/mouseColorSamplerLifetime.callbackEntered\|\|mouseEscapeMonitor/);
+ assert.match(source,/CGWindowListCopyWindowInfo\(kCGWindowListOptionIncludingWindow,window\)/);
+ assert.match(source,/!onScreen.boolValue/);assert.match(source,/!CGRectIntersectsRect\(frame,region\)/);assert.match(source,/!\[actual isEqualToString:expected\]/);
+ assert.match(source,/CGPreflightListenEventAccess\(\)/);assert.match(source,/if\(!mouseSamplerEscapeListenAllowed\)break/);
+ assert.match(source,/CGEventTapCreateForPid\(observer.pid,kCGTailAppendEventTap,kCGEventTapOptionListenOnly,CGEventMaskBit\(kCGEventKeyDown\)\|CGEventMaskBit\(kCGEventKeyUp\),observeMouseSamplerEscape,&observer\)/);
+ assert.ok(source.indexOf('if(token!=mouseSamplerEscape.token)return event;')<source.indexOf('row.keyCode='),'Unrelated keys are not read into rows');
+ assert.doesNotMatch(source,/CGEventTapEnable\s*\(|CGRequest\w*Access\s*\(|CGEventPost\s*\(|CGEventSetTimestamp\s*\(|CGEventSetFlags\s*\(|CGEventCreate|dispatch_async|dispatch_after|sleep\s*\(|sendEvent:|kill\s*\(|xpc_connection|kCGWindowName|kCGWindowOwnerName/);
+ assert.match(source,/"tapBoundRecipientPid",observer.pid/);assert.match(source,/"sourcePid",row.sourcePid/);assert.match(source,/"targetPid",row.targetPid/);
+ assert.match(source,/"quartzTimestamp",std::to_string\(row.timestamp\)/);assert.match(source,/"disabledTimeout",observer.disabledTimeout/);assert.match(source,/"disabledUserInput",observer.disabledUserInput/);
+ assert.match(source,/if\(!mouseSamplerEscape.armed\)clearMouseSamplerEscape\("unavailable"\)/);assert.match(source,/if\(end\)clearMouseSamplerEscape\("end"\)/);
+ assert.match(native,/clearMouseSamplerEscape\("window-closed"\)/);assert.match(native,/samplerEscapeProbe=\{"testSamplerEscapeTrace",0,testSamplerEscapeTrace,0,0,0,napi_default,0\}/);
+ assert.match(read('mouse-native-build.cjs'),/'testSamplerEscapeTrace'/);
+ const fingerprint=read('../tools/mouse665-macos-native.py');
+ for(const file of ['test-sampler-escape-observer.h','sampler-escape-policy.h'])assert.equal(fingerprint.split("'desktop/mouse-native/"+file+"'").length-1,2,'compiled input must be fingerprinted and excluded from runtime ASAR');
+ for(const file of ['mouse-main.cjs','mouse-preload.cjs','mouse-color-picker.cjs','../tools/mouse665-controls-evidence.py'])assert.equal(read(file).includes('testSamplerEscapeTrace'),false,'diagnostic API is not UI or a functional acceptance shortcut');
+ const lifecycle=read('mouse-native/color-sampler-napi.h');for(const [flag,phase] of [['callbackEntered',0],['releaseQueued',1],['releaseTurnReached',2]])assert.match(lifecycle,new RegExp('mouseColorSamplerLifetime\\.'+flag+'=true;\\n +if\\(observeLifetime\\)noteMouseSamplerEscapePhase\\(serial,'+phase+'\\);'));
+});
+
+test('the two CI Escape observers refuse coexistence in either begin order before any token can be replaced',()=>{
+ const fs=require('node:fs'),path=require('node:path'),vm=require('node:vm');
+ const sampler=fs.readFileSync(path.join(__dirname,'mouse-native/test-sampler-escape-observer.h'),'utf8');
+ const fullscreen=fs.readFileSync(path.join(__dirname,'mouse-native/test-escape-observer.h'),'utf8');
+ const active=sampler.match(/static bool mouseSamplerEscapeRecordingActive\(\)\{return ([^;]+);\}/)[1];
+ const fullscreenGuard=fullscreen.match(/if\((mouseEscapeMonitor\|\|[^\n]+)\)\{/)[1];
+ const samplerGuard=sampler.match(/if\((!mouseWindow\|\|!mouseWindow.contentView[^\n]+)\)break;/)[1].replaceAll('static_cast<uint64_t>(request)','request');
+ const window={contentView:{},windowNumber:123,isKeyWindow:true,firstResponder:{}};
+ const context={mouseWindow:window,NSApp:{isActive:true,keyWindow:window},mouseEscapeMonitor:null,mouseSamplerEscapeBegun:false,mouseSamplerEscapeStopped:true,mouseColorSamplerActive:true,mouseActiveColorSampler:{},mouseColorSamplerRequestSerial:2,mouseColorSamplerLifetime:{requestSerial:2,callbackEntered:false},request:2};
+ context.mouseSamplerEscapeRecordingActive=()=>vm.runInNewContext(active,context);
+ const refused=guard=>!!vm.runInNewContext(guard,context);
+ assert.equal(refused(fullscreenGuard),false);assert.equal(refused(samplerGuard),false);
+ context.mouseSamplerEscapeBegun=true;context.mouseSamplerEscapeStopped=false;
+ assert.equal(refused(fullscreenGuard),true,'sampler first blocks fullscreen begin');
+ context.mouseSamplerEscapeStopped=true;assert.equal(refused(fullscreenGuard),false,'stopped diagnostic no longer owns a token');
+ context.mouseEscapeMonitor={};assert.equal(refused(samplerGuard),true,'fullscreen first blocks sampler begin');
+ assert.ok(fullscreen.indexOf(fullscreenGuard)<fullscreen.indexOf('mouseEscapeSerial++;'),'refusal occurs before assigning a fullscreen token');
+ assert.ok(sampler.indexOf(samplerGuard)<sampler.indexOf('CGEventTapCreateForPid(observer.pid'),'refusal occurs before creating either sampler tap');
+});

@@ -69,6 +69,7 @@ base.OWNED_FILES = list(dict.fromkeys(base.OWNED_FILES + ['desktop/mouse-665-wor
     'desktop/mouse-665-workspace-restore-smoke.test.cjs', 'tools/mouse665-workspace-restore-native.py',
     'tools/mouse665-workspace-restore-evidence.py', 'tools/test_mouse665_workspace_restore_evidence.py']))
 base.OWNED_FILES = list(dict.fromkeys(base.OWNED_FILES + ['desktop/mouse-native/test-escape-observer.h',
+    'desktop/mouse-native/test-sampler-escape-observer.h', 'desktop/mouse-native/sampler-escape-policy.h',
     'desktop/mouse-665-escape-evidence.cjs', 'desktop/mouse-665-escape-evidence.test.cjs', 'tools/test_mouse665_fullscreen_escape.py']))
 base.OWNED_FILES = list(dict.fromkeys(base.OWNED_FILES + ['desktop/mouse-native/test-window-clip.h',
     'desktop/mouse-665-window-clip.cjs', 'desktop/mouse-665-window-clip.test.cjs',
@@ -162,7 +163,8 @@ def packaged_source_files():
     # addon is separately hashed. These build inputs are not runtime ASAR files.
     return [name for name in _retained_packaged_source_files()
             if name not in ('desktop/mouse665-build.cjs', 'desktop/mouse-native/desktop-wheel-napi.h', 'desktop/mouse-native/passive-wheel-owner.h',
-                            'desktop/mouse-native/test-escape-observer.h', 'desktop/mouse-native/test-window-clip.h', 'desktop/mouse-native/capture-priority-napi.h',
+                            'desktop/mouse-native/test-escape-observer.h', 'desktop/mouse-native/test-sampler-escape-observer.h',
+                            'desktop/mouse-native/sampler-escape-policy.h', 'desktop/mouse-native/test-window-clip.h', 'desktop/mouse-native/capture-priority-napi.h',
                             'desktop/mouse-native/capture-priority-policy.h', 'desktop/mouse-native/capture-priority-observation.h',
                             'desktop/mouse-native/capture-priority-observation-napi.h')]
 

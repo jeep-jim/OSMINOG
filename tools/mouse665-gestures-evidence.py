@@ -637,6 +637,42 @@ def single_view_returns(facts, native_inputs):
     return proof
 
 
+def motion_scope(nora, facts):
+    scope = nora.get('motionMedia', {})
+    need(type(scope.get('schema')) is int and scope['schema'] == 1 and scope.get('scope') == 'nora-opening' and scope.get('method') == 'Emulation.setEmulatedMedia'
+         and scope.get('feature') == {'name': 'prefers-reduced-motion', 'value': 'no-preference'}
+         and scope.get('debuggerBefore') is False and scope.get('debuggerScoped') is True and scope.get('debuggerAfter') is False
+         and 'cleanupError' not in scope, 'Nora animation requires its own cleared and detached normal-motion scope')
+    owner = facts['singleViewReturns']['controlOwner']; before, scoped, restored = (scope.get(key, {}) for key in ('before', 'scoped', 'restored'))
+    need(type(owner.get('webContentsId')) is int and owner['webContentsId'] > 0, 'Nora motion scope requires the exact numeric shell WebContents owner')
+    applied, cleared = scope.get('appliedAt'), scope.get('clearedAt')
+    need(number(applied) and number(cleared), 'Nora media override lacks its actual apply and clear acknowledgements')
+    windows = ((before, nora['before']['ui']['at'], applied), (scoped, applied, nora['click']['at']),
+               (restored, cleared, facts['noraWheel']['before']['ui']['at']))
+    for row, first, last in windows:
+        need(type(row.get('webContentsId')) is int and row['webContentsId'] == owner['webContentsId'] and row.get('timeOrigin') == owner['timeOrigin']
+             and type(row.get('reduced')) is bool and row.get('animateType') == 'function'
+             and number(row.get('performanceNow')), 'Nora motion readback belongs to another shell or lacks its actual animation capability')
+        interval(row.get('at'), first, last, 'Nora motion preference readback')
+        interval(row['timeOrigin'] + row['performanceNow'], first - 1, last + 1, 'Nora renderer motion clock')
+        motion = row.get('motion', {}); current = motion.get('current', {})
+        need(all(motion.get(key) is False for key in ('active', 'open', 'preparing', 'trayOpen'))
+             and all(motion.get(key) is True for key in ('settled', 'trayHidden'))
+             and all(number(motion.get(key)) and motion[key] == 0 for key in ('goal', 'progress'))
+             and number(current.get('goal')) and current['goal'] == 0 and current.get('preparing') is False and current.get('phase') == 'closed'
+             and 'movement' in current and current['movement'] is None and 'shade' in current and current['shade'] is None
+             and type(current.get('generation')) is int and current['generation'] >= 0,
+             'Nora motion scope must observe the actual closed zero-player baseline')
+    need(scoped['reduced'] is False and restored['reduced'] is before['reduced'], 'Nora normal-motion scope did not restore the inherited public preference')
+    need(before['motion']['current']['generation'] == scoped['motion']['current']['generation'] == nora['before']['ui']['nora']['diagnostics']['current']['generation']
+         and restored['motion']['current']['generation'] == nora['after']['ui']['nora']['diagnostics']['current']['generation'],
+         'Nora media scope changed the initial motion generation or crossed another close')
+    need(nora['close']['at'] <= nora['after']['ui']['at'] <= cleared <= restored['at']
+         and all(type(nora[key].get('webContentsId')) is int and nora[key]['webContentsId'] == owner['webContentsId'] and nora[key].get('tabId') is None for key in ('click', 'close'))
+         and all(nora[key]['ui']['timeOrigin'] == owner['timeOrigin'] for key in ('before', 'opened', 'after'))
+         and nora['trace']['click']['timeOrigin'] == owner['timeOrigin'], 'Nora override was not cleared after its own close in the same shell document')
+
+
 def opening(nora, facts):
     trace = nora.get('trace', {}); click = trace.get('click', {}); rows = trace.get('frames')
     need(trace.get('done') is True and click.get('trusted') is True and number(click.get('at')) and number(click.get('timeOrigin'))
@@ -770,7 +806,7 @@ def verify(directory, summary, owner, account):
          and nora['after']['native'] == nora['before']['native'], 'Nora replaced or resized live native pages or failed exact close restoration')
     need(nora.get('click') in native_inputs and nora['click'].get('selector') == '#desktops-button'
          and nora.get('close') in native_inputs and nora['close'].get('selector') == '#desks-close', 'Nora opening/closing lacks actual native controls')
-    opening(nora, facts)
+    motion_scope(nora, facts); opening(nora, facts)
     need(nora.get('capture') == by_capture['nora']['filename'] and nora['opened']['ui']['at'] <= by_capture['nora']['startedAt']
          <= by_capture['nora']['capturedAt'] <= nora['close']['at'], 'Nora OS frame was not acquired during its actual live opening')
     snapshot(wheel.get('before'), facts, rooms[0]); snapshot(wheel.get('after'), facts, rooms[1])

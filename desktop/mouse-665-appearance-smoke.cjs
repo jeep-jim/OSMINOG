@@ -134,6 +134,7 @@ async function selectNativeSampler({native,until,snapshot,readPage,color,capture
 }
 async function cancelNativeSampler({native,until,snapshot,readPage,color,capture,open,sampling,save=async()=>{}}){
  const cancellation=sampling.cancellation={source:'AppKit NSColorSampler cancelled by one CGEvent Escape',name:'ESC',pid:process.pid,point:{...sampling.point},passed:false};
+ let escapeTraceBegun=false;
  const inspect=()=>native.testColorSamplerPresentation(sampling.point.x,sampling.point.y),observe=async()=>({settings:await snapshot(),page:await readPage(),color:await color(),native:native.state(),presentation:inspect(),at:Date.now()});
  const pending=value=>{
   assert.equal(value.native.colorSamplerActive,true);assert.equal(value.settings.open,true);assert.equal(value.settings.picking,true);
@@ -146,7 +147,13 @@ async function cancelNativeSampler({native,until,snapshot,readPage,color,capture
   await open();
   await prepareSamplerInput({native,until,point:sampling.point,baseline:cancellation.baseline.presentation,ledger:cancellation,capture,name:'appearance-'+sampling.theme+'-cancel-sampling',save,onOpened:async()=>{cancellation.opened=await observe();pending(cancellation.opened);}});
   cancellation.captureStartedAt=cancellation.presentation.captureStartedAt;cancellation.captureCompletedAt=cancellation.presentation.captureCompletedAt;
-  cancellation.before=await observe();pending(cancellation.before);assert.ok(samplerPresented(cancellation.before.presentation,sampling.point,cancellation.baseline.presentation));assert.ok(cancellation.before.presentation.helpers.some(helper=>same(helper,cancellation.presentation.helper)));await save();
+  cancellation.before=await observe();pending(cancellation.before);assert.ok(samplerPresented(cancellation.before.presentation,sampling.point,cancellation.baseline.presentation));assert.ok(cancellation.before.presentation.helpers.some(helper=>same(helper,cancellation.presentation.helper)));
+  // Passive diagnosis of this original pair only. Unavailable observation
+  // neither substitutes for nor changes the callback/helper-disappearance gate.
+  cancellation.escapeTrace={diagnosticOnly:true};
+  try{cancellation.escapeTrace.begin=native.testSamplerEscapeTrace('begin',cancellation.before.presentation.completion.requestSerial,cancellation.presentation.helper.windowNumber,sampling.point.x,sampling.point.y);escapeTraceBegun=true;}
+  catch(error){cancellation.escapeTrace.beginError={name:error.name,message:error.message};}
+  await save();
   cancellation.postedAt=Date.now();cancellation.deadlineAt=cancellation.postedAt+15000;cancellation.posted=native.testKey('ESC');assert.equal(cancellation.posted,true);
   cancellation.callback=await until(async()=>{
    const value={settings:await snapshot(),native:native.state(),presentation:inspect(),at:Date.now()};cancellation.lastObserved=value;
@@ -169,7 +176,10 @@ async function cancelNativeSampler({native,until,snapshot,readPage,color,capture
   assert.deepEqual(cancellation.after.settings,sampling.after);assert.deepEqual(cancellation.after.page,sampling.pageAfter);assert.equal(cancellation.after.color,sampling.color);
   sampling.cancelled=cancellation.after.settings;cancellation.passed=true;
  }catch(error){await samplerFailure({ledger:cancellation,error,native,point:sampling.point,snapshot,readPage,color,capture,name:'appearance-'+sampling.theme+'-cancel',save});throw error;}
- finally{await save();}
+ finally{
+  if(escapeTraceBegun)try{cancellation.escapeTrace.end=native.testSamplerEscapeTrace('end');}catch(error){cancellation.escapeTrace.endError={name:error.name,message:error.message};}
+  await save();
+ }
  return cancellation;
 }
 module.exports=async function appearanceSmoke({app,win,browser,native,js,until,click,key,paste,capture,clipboard,facts,fixture,output,save=async()=>{}}){

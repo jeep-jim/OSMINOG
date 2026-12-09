@@ -206,6 +206,34 @@ async function singleGridProof({facts,fixture,win,browser,records,rooms,focus,ta
  assert.equal(proof.observerReset.before,proof.cases[0].quiet.ack.count);assert.equal(proof.observerReset.after,0);proof.nextGridRequestIndex=facts.swipeRequests.length;proof.complete=true;proof.completedAt=Date.now();
  }finally{await js("removeEventListener('wheel',__mouse665ReturnListener);delete window.__mouse665ReturnListener;delete window.__mouse665ReturnWheels").catch(()=>{});}
 }
+function readNoraMotionEnvironment(scope=globalThis){
+ const ui=scope.MouseTest.desktopUI,tray=scope.document.querySelector('#desktop-tray'),panel=tray?.querySelector('.desk-burrow-panel'),motion=ui.motion;
+ return{at:scope.Date.now(),performanceNow:scope.performance.now(),timeOrigin:scope.performance.timeOrigin,reduced:scope.matchMedia('(prefers-reduced-motion: reduce)').matches,animateType:typeof panel?.animate,
+  motion:{active:motion.active,goal:motion.goal,progress:motion.progress,settled:motion.isSettled,open:ui.isOpen,preparing:ui.isPreparing,trayOpen:tray?.open,trayHidden:tray?.hidden,current:motion.diagnostics().current}};
+}
+function assertClosedNoraMotion(value){
+ assert.equal(typeof value.reduced,'boolean');assert.equal(value.animateType,'function','Nora animation requires the actual panel.animate API');
+ const motion=value.motion,current=motion.current;
+ for(const key of ['active','open','preparing','trayOpen'])assert.equal(motion[key],false,'Nora motion baseline '+key);
+ for(const key of ['settled','trayHidden'])assert.equal(motion[key],true,'Nora motion baseline '+key);
+ assert.equal(motion.goal,0);assert.equal(motion.progress,0);assert.equal(current.goal,0);assert.equal(current.preparing,false);assert.equal(current.phase,'closed');assert.equal(current.movement,null);assert.equal(current.shade,null);
+}
+function createNoraMotionScope({webContents,js,receipt}){
+ const debug=webContents.debugger,read=async()=>({webContentsId:webContents.id,...await js(`(${readNoraMotionEnvironment.toString()})()`)});let owned=false;
+ Object.assign(receipt,{schema:1,scope:'nora-opening',method:'Emulation.setEmulatedMedia',feature:{name:'prefers-reduced-motion',value:'no-preference'}});
+ return{async begin(){
+  receipt.before=await read();assertClosedNoraMotion(receipt.before);receipt.debuggerBefore=debug.isAttached();assert.equal(receipt.debuggerBefore,false,'Nora fixture cannot take an already-owned debugger');
+  debug.attach('1.3');owned=true;await debug.sendCommand(receipt.method,{features:[receipt.feature]});receipt.appliedAt=Date.now();
+  receipt.scoped=await read();receipt.debuggerScoped=debug.isAttached();assert.equal(receipt.debuggerScoped,true);assertClosedNoraMotion(receipt.scoped);assert.equal(receipt.scoped.reduced,false);
+  assert.equal(receipt.scoped.timeOrigin,receipt.before.timeOrigin);assert.equal(receipt.scoped.motion.current.generation,receipt.before.motion.current.generation);
+ },async restore(){
+  if(!owned)return;owned=false;let failure;
+  try{await debug.sendCommand('Emulation.setEmulatedMedia',{media:'',features:[]});receipt.clearedAt=Date.now();}catch(error){failure=error;}
+  try{debug.detach();}catch(error){failure??=error;}
+  try{receipt.debuggerAfter=debug.isAttached();receipt.restored=await read();assert.equal(receipt.debuggerAfter,false);assert.equal(receipt.restored.timeOrigin,receipt.before.timeOrigin);assert.equal(receipt.restored.reduced,receipt.before.reduced,'Nora fixture restores the inherited motion preference');}catch(error){failure??=error;}
+  if(failure){receipt.cleanupError={message:failure.message,stack:failure.stack};throw failure;}
+ }};
+}
 function observeOpening(){
  globalThis.__mouse665Opening={click:null,frames:[],done:false};
  const handler=event=>{
@@ -223,7 +251,7 @@ module.exports=async function gestureSmoke(ctx){
  assert.equal(process.platform,'darwin');assert.equal(app.getVersion(),'6.0.65');assert.equal(app.isPackaged,true);assert.equal(process.env.CI,'true');assert.equal(config.schema,1);assert.equal(config.fixtureOnly,true);assert.ok(path.isAbsolute(config.output)&&path.isAbsolute(config.profile));assert.equal(path.resolve(process.env.MOUSE_TEST_PROFILE),path.resolve(config.profile));
  for(const key of ['source','execution','package','installed'])assert.ok(config[key]&&typeof config[key]==='object');
  const native=ctx.nativeInput||require('./mouse-native-menu.node'),previousCwd=process.cwd(),facts={schema:1,version:app.getVersion(),mode:'write',fixtureOnly:true,actualInstalled:true,physicalUserDeviceVerified:false,platform:process.platform,arch:process.arch,pid:process.pid,profile:config.profile,source:config.source,execution:config.execution,package:config.package,installed:config.installed,startedAt:Date.now(),passed:false,nativeInputs:[],captures:[],feedbackEvents:[],swipeRequests:[],pageCaptures:[],limitations:['Quartz posted trackpad phases; no physical user trackpad was exercised','Lock clearing dispatches the Electron lock-screen notification; it does not lock the CI desktop']};
- let readGridDelivery=null,stopGridDelivery=null;
+ let readGridDelivery=null,stopGridDelivery=null,restoreNoraMotion=null;
  const save=()=>fs.writeFile(path.join(config.output,'mouse665-gestures.json'),JSON.stringify(facts,null,2)+'\n',{mode:0o600});let fixture,server,failure,cleaned=false;const restore=[],records=[];
  const send=win.webContents.send;win.webContents.send=function(channel,...args){if(channel===EVENT){const {preview,...packet}=args[0];facts.feedbackEvents.push({at:Date.now(),packet,hasCachedPreview:!!preview});}if(channel===SWIPE_EVENT)facts.swipeRequests.push({at:Date.now(),packet:structuredClone(args[0])});return send.call(this,channel,...args);};restore.push(()=>{win.webContents.send=send;});
  try{
@@ -290,11 +318,15 @@ module.exports=async function gestureSmoke(ctx){
   assert.ok(Math.abs(releasedAt-gesture.end.nativeAfter.at)<=1);await sleep(Math.max(0,releasedAt+700-Date.now()));gesture.at700=await js(`(${readUI.toString()})()`);assert.equal(gesture.at700.hud.hidden,false);assert.equal(gesture.at700.feedback.packet.releasedAt,releasedAt);assert.equal(fixture.bank.active,rooms[1]);await scroll(where,0,0,'none','ended');
   await until(()=>js('document.querySelector("#desktop-gesture-status").hidden'),'fade after native end');gesture.after=await snapshot();const hidden=gesture.after.ui.feedback.events.findLast(row=>row.state==='hidden');assert.ok(hidden.at-releasedAt>=1000&&hidden.at-releasedAt<=1200);retain(gesture.before.pages,gesture.after.pages);const next=facts.swipeRequests[facts.singleViewReturns.nextGridRequestIndex];assert.equal(next.packet.from,rooms[0]);assert.equal(next.packet.to,rooms[1]);assert.equal(next.packet.returnToGrid,undefined);assert.equal(gesture.after.ui.gesture.lastResult.id,next.packet.id);assert.equal(gesture.after.ui.gesture.lastResult.completed,true);assert.ok(gesture.begin.nativeAfter.gesture>facts.nativeInputs[facts.singleViewReturns.cases.at(-1).posts.at(-1).index].nativeAfter.gesture);await save();
   await readGridDelivery('after');await stopGridDelivery();readGridDelivery=stopGridDelivery=null;
-  await fixture.switchDesk(rooms[0]);await fixture.frame();const nora=facts.nora={before:await snapshot(),captureCountBefore:facts.pageCaptures.length};await js(`(${observeOpening.toString()})()`);nora.click=await click('#desktops-button');
+  await fixture.switchDesk(rooms[0]);await fixture.frame();const nora=facts.nora={before:await snapshot(),captureCountBefore:facts.pageCaptures.length,motionMedia:{}};
+  // This case measures normal motion. Scope the inherited preference exactly
+  // as the retained630 fixture does, without changing the product's policy.
+  const motionScope=createNoraMotionScope({webContents:win.webContents,js,receipt:nora.motionMedia});restoreNoraMotion=()=>motionScope.restore();await motionScope.begin();
+  await js(`(${observeOpening.toString()})()`);nora.click=await click('#desktops-button');
   await until(()=>win.contentView.children.at(-1)===win.mouseShellView,'live shell compositor ACK');nora.nativeDuring=nativeState();await until(()=>js('__mouse665Opening.done&&!MouseTest.desktopUI.isPreparing'),'unchanged Nora animation completes');nora.opened=await snapshot();nora.trace=await js('__mouse665Opening');assert.equal(nora.trace.click.trusted,true);
   const first=nora.trace.frames.find(row=>row.progress>0&&row.progress<1),complete=nora.opened.ui.nora.diagnostics.events.findLast(row=>row.event==='complete'&&row.to===1);assert.ok(first&&complete);nora.firstMovingDelayMs=first.at-nora.trace.click.at;assert.ok(nora.firstMovingDelayMs>=0&&nora.firstMovingDelayMs<=150,'The first moving frame must start within150ms of the actual click');assert.ok(nora.trace.frames.filter(row=>row.progress>0&&row.progress<1).length>=3);assert.equal(first.overlay,true);assert.equal(first.holdsNative,false);
   assert.equal(nora.opened.ui.nora.presentation,'live-overlay');assert.equal(nora.opened.ui.nora.usesLivePages,true);assert.equal(nora.opened.ui.nora.holdsNative,false);assert.deepEqual(nora.opened.native.pages,nora.before.native.pages);assert.equal(nora.opened.native.shellLast,true);retain(nora.before.pages,nora.opened.pages);
-  nora.captureCalls=facts.pageCaptures.slice(nora.captureCountBefore);assert.ok(nora.captureCalls.every(row=>row.at>=nora.trace.click.timeOrigin+complete.performanceNow-2),'Only post-animation thumbnails may capture live pages');nora.capture=await capture('nora',['#desktop-tray .desktop-list']);nora.close=await click('#desks-close');await until(()=>js('!MouseTest.desktopUI.isOpen&&!document.querySelector("#desktop-tray").open'),'Nora closed');await fixture.frame();nora.after=await snapshot();assert.deepEqual(nora.after.native,nora.before.native);retain(nora.before.pages,nora.after.pages);
+  nora.captureCalls=facts.pageCaptures.slice(nora.captureCountBefore);assert.ok(nora.captureCalls.every(row=>row.at>=nora.trace.click.timeOrigin+complete.performanceNow-2),'Only post-animation thumbnails may capture live pages');nora.capture=await capture('nora',['#desktop-tray .desktop-list']);nora.close=await click('#desks-close');await until(()=>js('!MouseTest.desktopUI.isOpen&&!document.querySelector("#desktop-tray").open'),'Nora closed');await fixture.frame();nora.after=await snapshot();assert.deepEqual(nora.after.native,nora.before.native);retain(nora.before.pages,nora.after.pages);await restoreNoraMotion();restoreNoraMotion=null;
   const wheel=facts.noraWheel={before:await snapshot()};wheel.open=await click('#desktops-button');await until(()=>js('MouseTest.desktopUI.isOpen&&!MouseTest.desktopUI.isPreparing'),'live Nora for ordinary wheel');await js('window.__mouse665ShellWheels=[];window.__mouse665ShellWheelListener=e=>__mouse665ShellWheels.push({trusted:e.isTrusted,deltaY:e.deltaY,at:Date.now()});addEventListener("wheel",__mouse665ShellWheelListener)');const list=await target('#desktop-tray .desktop-list');wheel.calibrationInput=await scroll(list,0,2,'none');let observed;await until(async()=>{observed=(await js('__mouse665ShellWheels')).find(row=>row.trusted&&row.deltaY);return observed;},'trusted Nora wheel');wheel.calibration=observed;
   wheel.input=await scroll(list,0,Math.sign(observed.deltaY)*80,'none');await until(()=>js(`MouseTest.desktopUI.isOpen&&!MouseTest.model.switching&&MouseTest.model.desktopId===${JSON.stringify(rooms[1])}`),'wheel selects adjacent room with Nora open');wheel.after=await snapshot();wheel.events=await js('__mouse665ShellWheels');wheel.slide=await js('MouseDesktopSlide.last');assert.equal(wheel.slide.strategy,'live');assert.equal(wheel.slide.snapshotCaptures,0);retain(wheel.before.pages,wheel.after.pages);wheel.capture=await capture('nora-wheel',['#desktop-tray .desktop-list']);wheel.close=await click('#desks-close');await until(()=>js('!document.querySelector("#desktop-tray").open'),'wheel Nora closes');
   // Production lock listeners are exercised, without locking the CI desktop.
@@ -302,11 +334,12 @@ module.exports=async function gestureSmoke(ctx){
   assert.ok(ctx.privateMode);await click('#desktops-button');await until(()=>js('MouseTest.desktopUI.isOpen&&!MouseTest.desktopUI.isPreparing'),'Nora before private context');facts.privacy={before:await snapshot()};await js('MouseTest.save()');await ctx.privateMode.toggle();await until(()=>js('globalThis.MouseTest?.model.privateMode===true&&document.documentElement.dataset.mouseReady==="true"'),'actual private renderer');facts.privacy.private=await js(`(${readUI.toString()})()`);assert.equal(facts.privacy.private.hud.hidden,true);assert.equal(facts.privacy.private.nora.open,false);await ctx.privateMode.toggle();await until(()=>js('globalThis.MouseTest?.model.privateMode===false&&document.documentElement.dataset.mouseReady==="true"'),'normal renderer restored');await fixture.frame();facts.privacy.after=await snapshot();retain(facts.initialPages,facts.privacy.after.pages);assert.equal(facts.privacy.after.ui.hud.hidden,true);assert.equal(facts.privacy.after.ui.nora.open,false);
   for(const release of restore.splice(0).reverse())release();facts.cleanup=await fixture.cleanup();cleaned=true;facts.originalPagesAfter=originalRows();assert.deepEqual(facts.originalPagesAfter,facts.originalPages);facts.passed=true;facts.completedAt=Date.now();await save();console.log('MOUSE_665_GESTURES_PASS');
  }catch(error){failure=error;facts.error={message:error.message,stack:error.stack};if(readGridDelivery)try{await readGridDelivery('failure');}catch(readError){facts.pageGesture.delivery.readError=readError.message;}await save().catch(()=>{});}
- finally{if(stopGridDelivery)try{await stopGridDelivery();}catch{}for(const release of restore.splice(0).reverse())release();if(ctx.privateMode?.current)try{await ctx.privateMode.toggle();}catch{}if(fixture&&!cleaned)try{facts.cleanup=await fixture.cleanup();}catch(error){facts.cleanupError=error.message;}if(server)await closeFixtureServer(server);await save().catch(()=>{});process.chdir(previousCwd);}
+ finally{if(restoreNoraMotion)try{await restoreNoraMotion();}catch(error){if(!failure)failure=error;}if(stopGridDelivery)try{await stopGridDelivery();}catch{}for(const release of restore.splice(0).reverse())release();if(ctx.privateMode?.current)try{await ctx.privateMode.toggle();}catch{}if(fixture&&!cleaned)try{facts.cleanup=await fixture.cleanup();}catch(error){facts.cleanupError=error.message;}if(server)await closeFixtureServer(server);await save().catch(()=>{});process.chdir(previousCwd);}
  if(failure)throw failure;if(!ctx.embedded)app.exit(0);return facts;
 };
 module.exports.readUI=readUI;
 module.exports.observeOpening=observeOpening;
+module.exports.noraMotion={readNoraMotionEnvironment,createNoraMotionScope};
 module.exports.themeProbeFor=themeProbeFor;
 module.exports.frameMatchFor=frameMatchFor;
 module.exports.singleGrid={observeSingleGridNative,assertSingleGridNative,singleGridNativeState,assertSingleGridRoom,assertSingleGridViews,assertSingleGridRequest,assertSingleGridInputStage,assertSingleGridPhase,assertMomentumHandoff};

@@ -110,6 +110,27 @@ def opening_fixture(matrix3d=False):
     return nora, facts
 
 
+def motion_scope_fixture(inherited=False):
+    nora, facts = opening_fixture()
+    facts['singleViewReturns'] = {'controlOwner': {'webContentsId': 2, 'timeOrigin': 10000}}
+    facts['noraWheel'] = {'before': {'ui': {'at': 11000}}}
+    nora['click'].update(webContentsId=2, tabId=None)
+    nora['close'] = {'at': 10450, 'webContentsId': 2, 'tabId': None}
+    nora['before']['ui'].update(timeOrigin=10000, nora={'diagnostics': {'current': {'generation': 30}}})
+    nora['opened']['ui']['timeOrigin'] = 10000
+    nora['after'] = {'ui': {'at': 10800, 'timeOrigin': 10000, 'nora': {'diagnostics': {'current': {'generation': 33}}}}}
+    def observation(at, reduced, generation):
+        return {'webContentsId': 2, 'at': at, 'performanceNow': at - 10000, 'timeOrigin': 10000, 'reduced': reduced, 'animateType': 'function',
+                'motion': {'active': False, 'goal': 0, 'progress': 0, 'settled': True, 'open': False, 'preparing': False,
+                           'trayOpen': False, 'trayHidden': True,
+                           'current': {'generation': generation, 'goal': 0, 'preparing': False, 'phase': 'closed', 'movement': None, 'shade': None}}}
+    nora['motionMedia'] = {'schema': 1, 'scope': 'nora-opening', 'method': 'Emulation.setEmulatedMedia',
+        'feature': {'name': 'prefers-reduced-motion', 'value': 'no-preference'}, 'debuggerBefore': False, 'debuggerScoped': True, 'debuggerAfter': False,
+        'appliedAt': 10094, 'clearedAt': 10805, 'before': observation(10092, inherited, 30),
+        'scoped': observation(10096, False, 30), 'restored': observation(10806, inherited, 33)}
+    return nora, facts
+
+
 def release_fixture():
     packet = {'id': 'feedback-1', 'state': 'released', 'releasedAt': 2000, 'fadeMs': 1000, 'native': {'held': False}}
     return {'end': {'nativeAfter': {'at': 2000}},
@@ -120,6 +141,65 @@ def release_fixture():
 
 
 class GestureEvidence(unittest.TestCase):
+    def test_normal_motion_scope_restores_either_inherited_preference_before_the_next_case(self):
+        for inherited in (False, True):
+            nora, facts = motion_scope_fixture(inherited); G.motion_scope(nora, facts); G.opening(nora, facts)
+
+    def test_normal_motion_scope_rejects_missing_foreign_uncleared_or_unrestored_evidence(self):
+        changes = [lambda n, f: n.pop('motionMedia'),
+                   lambda n, f: n['motionMedia'].update(schema=True),
+                   lambda n, f: n['motionMedia'].update(scope='whole-fixture'),
+                   lambda n, f: n['motionMedia'].update(method='fake'),
+                   lambda n, f: n['motionMedia']['feature'].update(value='reduce'),
+                   lambda n, f: n['motionMedia'].update(debuggerBefore=True),
+                   lambda n, f: n['motionMedia'].update(debuggerScoped=False),
+                   lambda n, f: n['motionMedia'].update(debuggerAfter=True),
+                   lambda n, f: n['motionMedia'].update(cleanupError={'message': 'failed'}),
+                   lambda n, f: n['motionMedia'].pop('clearedAt'),
+                   lambda n, f: n['motionMedia'].update(appliedAt=10101),
+                   lambda n, f: n['motionMedia'].update(clearedAt=10440),
+                   lambda n, f: n['motionMedia']['scoped'].update(at=10093),
+                   lambda n, f: n['motionMedia']['restored'].update(at=11001),
+                   lambda n, f: n['motionMedia']['scoped'].update(reduced=True),
+                   lambda n, f: n['motionMedia']['before'].update(reduced=1),
+                   lambda n, f: n['motionMedia']['restored'].update(reduced=False),
+                   lambda n, f: n['motionMedia']['scoped']['motion']['current'].update(generation=31),
+                   lambda n, f: n['motionMedia']['restored']['motion']['current'].update(generation=32),
+                   lambda n, f: n['click'].update(webContentsId=3),
+                   lambda n, f: n['close'].update(tabId='page1'),
+                   lambda n, f: n['trace']['click'].update(timeOrigin=9999)]
+        for change in changes:
+            nora, facts = motion_scope_fixture(True); change(nora, facts)
+            with self.subTest(change=changes.index(change)), self.assertRaises(ValueError): G.motion_scope(nora, facts)
+        for stage in ('before', 'scoped', 'restored'):
+            for change in ({'webContentsId': 3}, {'timeOrigin': 10001}, {'animateType': 'undefined'}, {'performanceNow': -1}):
+                nora, facts = motion_scope_fixture(); nora['motionMedia'][stage].update(change)
+                with self.subTest(stage=stage, change=change), self.assertRaises(ValueError): G.motion_scope(nora, facts)
+            for change in ({'active': True}, {'open': True}, {'preparing': True}, {'trayOpen': True}, {'settled': False}, {'trayHidden': False}, {'goal': 1}, {'progress': 1}):
+                nora, facts = motion_scope_fixture(); nora['motionMedia'][stage]['motion'].update(change)
+                with self.subTest(stage=stage, change=change), self.assertRaises(ValueError): G.motion_scope(nora, facts)
+            for change in ({'phase': 'open'}, {'goal': False}, {'preparing': True}, {'movement': {}}, {'shade': {}}, {'generation': True}):
+                nora, facts = motion_scope_fixture(); nora['motionMedia'][stage]['motion']['current'].update(change)
+                with self.subTest(stage=stage, change=change), self.assertRaises(ValueError): G.motion_scope(nora, facts)
+
+    def test_normal_motion_shell_owner_rejects_booleans_even_when_the_real_id_is_one(self):
+        nora, facts = motion_scope_fixture()
+        facts['singleViewReturns']['controlOwner']['webContentsId'] = 1
+        for stage in ('before', 'scoped', 'restored'): nora['motionMedia'][stage]['webContentsId'] = 1
+        for key in ('click', 'close'): nora[key]['webContentsId'] = 1
+        G.motion_scope(nora, facts)
+        for target in ('owner', 'before', 'scoped', 'restored', 'click', 'close'):
+            bad, report = copy.deepcopy(nora), copy.deepcopy(facts)
+            row = report['singleViewReturns']['controlOwner'] if target == 'owner' else bad[target] if target in ('click', 'close') else bad['motionMedia'][target]
+            row['webContentsId'] = True
+            with self.subTest(target=target), self.assertRaises(ValueError): G.motion_scope(bad, report)
+
+    def test_normal_motion_precondition_cannot_replace_the_original_moving_frame_gate(self):
+        nora, facts = motion_scope_fixture(True)
+        for row in nora['trace']['frames']: row.update(progress=1, state='open')
+        G.motion_scope(nora, facts)
+        with self.assertRaisesRegex(ValueError, 'exceeded150ms'): G.opening(nora, facts)
+
     def test_two_regions_recomputed_from_actual_pngs(self):
         with tempfile.TemporaryDirectory() as tmp:
             directory = Path(tmp); row, _, _ = capture_fixture(directory)

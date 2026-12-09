@@ -51,16 +51,19 @@ static napi_value pickColor(napi_env env,napi_callback_info){
    if(mouseActiveColorSampler==sampler){mouseActiveColorSampler=nil;mouseColorSamplerActive=NO;}
    sampler=nil; // Break callback ownership only after its AppKit invocation returned.
    if(observeLifetime&&mouseColorSamplerLifetime.requestSerial==serial)mouseColorSamplerLifetime.releaseTurnReached=true;
+   if(observeLifetime)noteMouseSamplerEscapePhase(serial,2);
    mouseColorSamplerCompletedSerial=serial;mouseColorSamplerDisposition=sample->failed?"error":sample->cancelled?"cancelled":"selected";
    mouseColorSamplerCompletedAt=NSDate.date.timeIntervalSince1970*1000;
    if(napi_call_threadsafe_function(completion,sample,napi_tsfn_nonblocking)!=napi_ok)delete sample;
    napi_release_threadsafe_function(completion,napi_tsfn_release);
   });
   if(observeLifetime&&mouseColorSamplerLifetime.requestSerial==serial)mouseColorSamplerLifetime.releaseQueued=true;
+  if(observeLifetime)noteMouseSamplerEscapePhase(serial,1);
  };
  @try{
   [sampler showSamplerWithSelectionHandler:^(NSColor* color){
    if(observeLifetime&&mouseColorSamplerLifetime.requestSerial==serial)mouseColorSamplerLifetime.callbackEntered=true;
+   if(observeLifetime)noteMouseSamplerEscapePhase(serial,0);
    auto* sample=new MouseColorSample();
    if(color){
     NSColor* rgb=[color colorUsingColorSpace:NSColorSpace.sRGBColorSpace];
