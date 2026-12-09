@@ -16,7 +16,7 @@ Windows65 Source9 `ad7c57e7`/[48321277968/1](https://github.com/jeep-jim/OSMINOG
 
 62/code662 опубликован; [audit/история](docs/desktop/evidence/mouse662-final-publication.json). Mac61/Win56/Linux42/TV1.0.1 сохранены.
 
-63 TEST — только «Обновить». Движок a92a6d06/run48315167640/1 SUCCESS; app cadd997b: исправлено подключение Maven; проверка запущена. [Продолжение](docs/desktop/2026-12-08-android63-continuation.md).
+63 TEST — только «Обновить». Движок48315167640/1 SUCCESS; app cadd997b/run48321104999/1 выполняется. [Продолжение](docs/desktop/2026-12-08-android63-continuation.md).
 
 ## Предыдущий опубликованный релиз60
 
@@ -30,7 +30,7 @@ Mac/Android6.0.59, TV1.0.1. [Хеши, подписи, проверки и ис�
 
 [Control, страны, поиск и экономика](docs/desktop/2026-12-04-mouse-control-countries-search.md).
 
-- Сайт: Дом/комнаты/окна; RU «Свобода действий», EN «Freedom of action». Текст проверен, публикация ожидается. [Текущая правка](docs/website/2026-12-09-home-rooms-copy.md); [ранее без $3](docs/desktop/evidence/mouse-free-site-publication.json).
+- Сайт: Дом/комнаты/окна; «Свобода действий» / «Freedom of action» опубликованы RU/EN, run48321509403/1 SUCCESS. [Проверка](docs/website/2026-12-09-home-rooms-copy.md); [ранее без $3](docs/desktop/evidence/mouse-free-site-publication.json).
 - Подготовлены 12 вариантов поиска: прежние4 + Baidu/Naver/Seznam/Cốc Cốc/Ecosia/Brave/Yahoo US/Yahoo JP. Новые8 ID локальные, syncv1 сохранён. Android: 11 адаптеров подсказок проверены на fixture; YahooJP — ручной поиск; native preview ещё открыт. Глазик входа/регистрации: пароль скрыт по умолчанию, сохранение курсора, remask в фоне, FLAG_SECURE.
 - Control: вход из Дома desktop/mobile; серверная роль владельца управляет ID1. Права/отзыв устройств/recovery/audit ещё не реализованы; ID1 автоматически не активировать.
 - Новая вкладка: страна/категории/сайты; личные закладки и выбор поиска сохранять; детали в поручении выше.

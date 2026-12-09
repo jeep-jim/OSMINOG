@@ -1,0 +1,212 @@
+{
+  "schema": "mouse-website-home-copy-publication/v1",
+  "recordedAt": "2026-12-09T14:20:40.899991+00:00",
+  "source": "8d61b83719639aad59e7b985cf5860c12b651f8b",
+  "workflow": {
+    "run": 48321509403,
+    "attempt": 1,
+    "path": ".github/workflows/mouse-website.yml",
+    "url": "https://github.com/jeep-jim/OSMINOG/actions/runs/48321509403",
+    "status": "completed",
+    "conclusion": "success",
+    "startedAt": "2026-12-09T14:14:50Z",
+    "updatedAt": "2026-12-09T14:18:05Z",
+    "jobs": [
+      {
+        "id": 148364999357,
+        "name": "validate",
+        "conclusion": "success",
+        "started_at": "2026-12-09T14:14:54Z",
+        "completed_at": "2026-12-09T14:15:24Z"
+      },
+      {
+        "id": 148365393624,
+        "name": "website",
+        "conclusion": "success",
+        "started_at": "2026-12-09T14:15:27Z",
+        "completed_at": "2026-12-09T14:18:05Z"
+      }
+    ]
+  },
+  "artifact": {
+    "artifact": 16293944259,
+    "run": 48321509403,
+    "attempt": 1,
+    "source": "8d61b83719639aad59e7b985cf5860c12b651f8b",
+    "size": 2818,
+    "sha256": "76a82612e0b9a68573fe17f6ad799fc4f585e47bda9ef2f9b4926168fba64dbd",
+    "zipCrcPassed": true,
+    "files": {
+      "mouse-current-downloads.json": {
+        "size": 1455,
+        "sha256": "19502f73d4f00876490bf0fd0e7af5c7e5cbb5578787800c9042e633bafeab6e"
+      },
+      "mouse-deployment-id": {
+        "size": 40,
+        "sha256": "c1f5dac49d097722b0039016deb03b11031db992f6fe3bf36530587294e2aa18"
+      },
+      "mouse-website-live.txt": {
+        "size": 1207,
+        "sha256": "0d3fb40ea62201be94b7f02f8bb1396263ccb8dd7b4906af4eb0271eb7107160"
+      },
+      "mouse-website-sync.txt": {
+        "size": 3107,
+        "sha256": "805082509a5697fb3a8c1a5c84fbbc09d233af4577b4325fcf8c8dd2642e2ba2"
+      }
+    }
+  },
+  "deploymentId": "fee1fe4ed5bcdd482c4e720a6f141eb2f80b47a0",
+  "automaticTimer": {
+    "observed": true,
+    "source": "8d61b83719639aad59e7b985cf5860c12b651f8b",
+    "checkedAt": "2026-12-09T14:16:54.831191+00:00",
+    "result": "success",
+    "execMainStatus": 0
+  },
+  "publicReadback": {
+    "observedAt": "2026-12-09T14:17:22.935721+00:00",
+    "publisherSource": "8d61b83719639aad59e7b985cf5860c12b651f8b",
+    "run": 48321509403,
+    "attempt": 1,
+    "responses": {
+      "ru.html": {
+        "url": "https://mouse.black/ru/",
+        "finalUrl": "https://mouse.black/ru/",
+        "status": 200,
+        "size": 60441,
+        "sha256": "6a34a364070a3e7f8fab92124c2bf211e94318dcb2bfb0736012521615aedc81",
+        "headers": {
+          "content-type": "text/html",
+          "last-modified": "Wed, 09 Dec 2026 14:15:45 GMT",
+          "etag": "\"6b196291-ec19\"",
+          "cache-control": "no-cache"
+        },
+        "anonymousFullGet": true,
+        "equalsReviewedRenderedBytes": true
+      },
+      "en.html": {
+        "url": "https://mouse.black/en/",
+        "finalUrl": "https://mouse.black/en/",
+        "status": 200,
+        "size": 56883,
+        "sha256": "e25f020706425528844bb323d1c30da388ddf398153b4e3a2573474d0eff9505",
+        "headers": {
+          "content-type": "text/html",
+          "last-modified": "Wed, 09 Dec 2026 14:15:45 GMT",
+          "etag": "\"6b196291-de33\"",
+          "cache-control": "no-cache"
+        },
+        "anonymousFullGet": true,
+        "equalsReviewedRenderedBytes": true
+      },
+      "downloads.json": {
+        "url": "https://mouse.black/downloads.json",
+        "finalUrl": "https://mouse.black/downloads.json",
+        "status": 200,
+        "size": 1232,
+        "sha256": "d67e44e0c004dc459c8813ef4d6cdc1b592166b8e2f65bfe2f3efa62d3ede7dd",
+        "headers": {
+          "content-type": "application/json",
+          "last-modified": "Wed, 09 Dec 2026 14:15:45 GMT",
+          "etag": "\"6b196291-4d0\"",
+          "cache-control": "no-cache"
+        },
+        "anonymousFullGet": true,
+        "equalsReviewedRenderedBytes": true
+      },
+      "downloads-current.js": {
+        "url": "https://mouse.black/downloads-current.js",
+        "finalUrl": "https://mouse.black/downloads-current.js",
+        "status": 200,
+        "size": 1264,
+        "sha256": "f834d91916dc181991ea7b57b125d7f87a42e98edfe8104a9621de940239ed86",
+        "headers": {
+          "content-type": "application/javascript",
+          "last-modified": "Wed, 09 Dec 2026 14:15:45 GMT",
+          "etag": "\"6b196291-4f0\"",
+          "cache-control": "no-cache"
+        },
+        "anonymousFullGet": true,
+        "equalsReviewedRenderedBytes": true
+      }
+    }
+  },
+  "visibleCopy": {
+    "ru": {
+      "headlineLine1": "Твой дом",
+      "headlineLine2": "— твои правила",
+      "introLine1": "Свобода действий",
+      "demoTitle": "Визуальный пример работы комнат и сетки окон"
+    },
+    "en": {
+      "headlineLine1": "Your home",
+      "headlineLine2": "— Your rules",
+      "introLine1": "Freedom of action",
+      "demoTitle": "Visual example of rooms and the window grid"
+    }
+  },
+  "catalogByteIdenticalToBefore": true,
+  "catalogEqualsCiObservedManifest": true,
+  "allFivePlatformRecords": {
+    "macos": {
+      "platform": "macos",
+      "version": "6.0.64",
+      "filename": "Mouse-Browser-6.0.64-mac-arm64.dmg",
+      "url": "/downloads/Mouse-Browser-6.0.64-mac-arm64.dmg",
+      "size": 134499671,
+      "sha256": "a6e4d55b554d78198421c3a6d5d17cd2c9574cdae2ee45bc927e10a6378dba3c"
+    },
+    "windows": {
+      "platform": "windows",
+      "version": "6.0.56",
+      "filename": "Mouse-Browser-6.0.56-Windows-x64.exe",
+      "url": "/downloads/Mouse-Browser-6.0.56-Windows-x64.exe",
+      "size": 123386906,
+      "sha256": "baa29c268f0dbe51eea00318dfb4e0529e042a2eae4e6173e0d4f88013fafb3a"
+    },
+    "linux": {
+      "platform": "linux",
+      "version": "6.0.42",
+      "filename": "Mouse-Browser-6.0.42-Linux-x64.AppImage",
+      "url": "/downloads/Mouse-Browser-6.0.42-Linux-x64.AppImage",
+      "size": 128892006,
+      "sha256": "47663773e021d28b0d0ac97cc3689f6c5f3ce0d20975d88dbcef91480de38fde"
+    },
+    "android": {
+      "platform": "android",
+      "version": "6.0.62",
+      "filename": "Mouse-Home-6.0.62-Android.apk",
+      "url": "/downloads/Mouse-Home-6.0.62-Android.apk",
+      "size": 272947606,
+      "sha256": "2e068bbe0835602e5c795eab071195880c708a0c46932edd374cba1f52b8669c"
+    },
+    "androidTv": {
+      "platform": "androidTv",
+      "version": "1.0.1",
+      "filename": "Mouse-TV-1.0.1-Android.apk",
+      "url": "/downloads/Mouse-TV-1.0.1-Android.apk",
+      "size": 1471713,
+      "sha256": "66e2fd71ff35bb66b7326b554471146fbcaaca8c6d9b3038cff43347f3277407"
+    }
+  },
+  "ciLiveChecks": {
+    "sitemapLanguages": 72,
+    "sampledHtmlLanguages": [
+      "ru",
+      "en",
+      "ar"
+    ],
+    "completeInstallerHashChecks": 5
+  },
+  "observerInstallerDownloads": 0,
+  "observerRemoteMutations": false,
+  "evidenceFiles": {
+    "fullRun": "workflow-run-48321509403-1.json",
+    "fullJobs": "workflow-jobs-48321509403-1.json",
+    "originalZip": "mouse-website-deployment-evidence-48321509403-1.zip",
+    "originalSync": "workflow-evidence-48321509403/mouse-website-sync.txt",
+    "originalLive": "workflow-evidence-48321509403/mouse-website-live.txt",
+    "independentPublic": "public-readback-48321509403/readback.json",
+    "rootIndependentPublic": "root-public-readback.json"
+  }
+}
