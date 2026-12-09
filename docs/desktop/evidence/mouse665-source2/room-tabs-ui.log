@@ -1,0 +1,5 @@
+page.waitForFunction: Timeout 20000ms exceeded.
+    at main (/home/runner/work/OSMINOG/OSMINOG/tools/mouse-room-tabs-ui-check.cjs:356:99) {
+  log: [],
+  name: 'TimeoutError'
+}

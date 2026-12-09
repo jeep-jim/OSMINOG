@@ -1,0 +1,16 @@
+{
+  "schema": 1,
+  "source": "4ade95b88a961eb7b6b983cc641b6a213c9d3d5c",
+  "tree": "bc207113fe548e78f2c6397210f38b900018da98",
+  "originalConclusion": "failed",
+  "originalReceiptSHA256": "4181573ee2242e769790cc873dc1219a42306eabbe07e8455200e0c5271d368e",
+  "preservedManifestFiles": 39,
+  "originalTestLogsPresent": 24,
+  "unexecutedSteps": [
+    3,
+    4
+  ],
+  "sourceUnchanged": true,
+  "failure": "room-capacity65-contracts.log: mouse-614.test.cjs extracted openPage fixture lacks the declared production roomTabsUI binding; ReferenceError. Original run remains failed. A separate narrow fixture review is in progress.",
+  "noRerunRelabelledSuccessful": true
+}

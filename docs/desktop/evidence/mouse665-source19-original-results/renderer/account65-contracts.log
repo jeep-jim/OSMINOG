@@ -1,0 +1,920 @@
+TAP version 13
+# (node:3181) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: real signup and same-account reauthentication execute main activation without replacing four live views or their directory
+ok 1 - real signup and same-account reauthentication execute main activation without replacing four live views or their directory
+  ---
+  duration_ms: 599.096938
+  type: 'test'
+  ...
+# Subtest: losing a refresh response preserves local identity and the same device can recover with its stored secret
+ok 2 - losing a refresh response preserves local identity and the same device can recover with its stored secret
+  ---
+  duration_ms: 298.426798
+  type: 'test'
+  ...
+# Subtest: a stale but locally unexpired bearer recovers from a lost refresh response without another login or profile activation
+ok 3 - a stale but locally unexpired bearer recovers from a lost refresh response without another login or profile activation
+  ---
+  duration_ms: 238.80822
+  type: 'test'
+  ...
+# Subtest: offline recovery after a stale bearer leaves its protected family available for a cold automatic retry
+ok 4 - offline recovery after a stale bearer leaves its protected family available for a cold automatic retry
+  ---
+  duration_ms: 237.982581
+  type: 'test'
+  ...
+# Subtest: concurrent stale-bearer requests share one signed refresh and retry independently
+ok 5 - concurrent stale-bearer requests share one signed refresh and retry independently
+  ---
+  duration_ms: 233.217032
+  type: 'test'
+  ...
+# Subtest: a delayed successful refresh cannot replace a newer login session
+ok 6 - a delayed successful refresh cannot replace a newer login session
+  ---
+  duration_ms: 414.967489
+  type: 'test'
+  ...
+# Subtest: a delayed successful refresh cannot replace a newer recover session
+ok 7 - a delayed successful refresh cannot replace a newer recover session
+  ---
+  duration_ms: 425.353617
+  type: 'test'
+  ...
+# Subtest: a delayed successful refresh cannot replace a newer verify-password session
+ok 8 - a delayed successful refresh cannot replace a newer verify-password session
+  ---
+  duration_ms: 411.309608
+  type: 'test'
+  ...
+# Subtest: explicit logout cancels stale-bearer recovery before another challenge can be sent
+ok 9 - explicit logout cancels stale-bearer recovery before another challenge can be sent
+  ---
+  duration_ms: 214.063259
+  type: 'test'
+  ...
+# Subtest: verified password hook runs before profile activation and never receives an unverified login
+ok 10 - verified password hook runs before profile activation and never receives an unverified login
+  ---
+  duration_ms: 588.504717
+  type: 'test'
+  ...
+# Subtest: native vault reauthentication preserves account recovery and never activates or invokes the login hook
+ok 11 - native vault reauthentication preserves account recovery and never activates or invokes the login hook
+  ---
+  duration_ms: 587.054551
+  type: 'test'
+  ...
+# Subtest: cancel while a verified password hook is pending prevents later profile activation
+ok 12 - cancel while a verified password hook is pending prevents later profile activation
+  ---
+  duration_ms: 401.117531
+  type: 'test'
+  ...
+# Subtest: Windows ACL diagnostics preserve real subprocess failure and deadline facts without the encoded command
+ok 13 - Windows ACL diagnostics preserve real subprocess failure and deadline facts without the encoded command
+  ---
+  duration_ms: 75.858992
+  type: 'test'
+  ...
+# Subtest: native client registers, stores only protected secrets, restores and syncs on another device, then logs out
+ok 14 - native client registers, stores only protected secrets, restores and syncs on another device, then logs out
+  ---
+  duration_ms: 417.741928
+  type: 'test'
+  ...
+# Subtest: native registration retry after a lost response reuses the durable pending registrationId
+ok 15 - native registration retry after a lost response reuses the durable pending registrationId
+  ---
+  duration_ms: 397.477092
+  type: 'test'
+  ...
+# Subtest: local identity survives expired access and certificate while network proof refreshes separately
+ok 16 - local identity survives expired access and certificate while network proof refreshes separately
+  ---
+  duration_ms: 217.083782
+  type: 'test'
+  ...
+# Subtest: startup preserves an authenticated encrypted session without needing an online refresh
+ok 17 - startup preserves an authenticated encrypted session without needing an online refresh
+  ---
+  duration_ms: 208.149567
+  type: 'test'
+  ...
+# Subtest: expired online proof and offline refresh keep local identity open without network or password prompts at startup
+ok 18 - expired online proof and offline refresh keep local identity open without network or password prompts at startup
+  ---
+  duration_ms: 218.735274
+  type: 'test'
+  ...
+# Subtest: a temporary OS credential refusal is recoverable in place without replacing the account or protected record
+ok 19 - a temporary OS credential refusal is recoverable in place without replacing the account or protected record
+  ---
+  duration_ms: 202.936062
+  type: 'test'
+  ...
+# Subtest: a legacy expired refresh cannot authenticate online but leaves the signed local owner open
+ok 20 - a legacy expired refresh cannot authenticate online but leaves the signed local owner open
+  ---
+  duration_ms: 217.398357
+  type: 'test'
+  ...
+# Subtest: the desktop client can refresh a new persistent device family after thirty-one days
+ok 21 - the desktop client can refresh a new persistent device family after thirty-one days
+  ---
+  duration_ms: 210.086502
+  type: 'test'
+  ...
+# Subtest: a server-rejected network session keeps local identity across offline restart until explicit logout
+ok 22 - a server-rejected network session keeps local identity across offline restart until explicit logout
+  ---
+  duration_ms: 398.787341
+  type: 'test'
+  ...
+# Subtest: a late rejection for an older bearer cannot lock a newer successful login to the same account
+ok 23 - a late rejection for an older bearer cannot lock a newer successful login to the same account
+  ---
+  duration_ms: 395.57002
+  type: 'test'
+  ...
+# Subtest: disposing during a repeated native storage read prevents late credentials from reopening the startup gate
+ok 24 - disposing during a repeated native storage read prevents late credentials from reopening the startup gate
+  ---
+  duration_ms: 205.311739
+  type: 'test'
+  ...
+# Subtest: a damaged saved identity never authenticates but a new verified password login can recover the same profile
+ok 25 - a damaged saved identity never authenticates but a new verified password login can recover the same profile
+  ---
+  duration_ms: 400.781772
+  type: 'test'
+  ...
+# Subtest: pending recovery survives a cold restart only in encrypted storage and ack removes it before activating
+ok 26 - pending recovery survives a cold restart only in encrypted storage and ack removes it before activating
+  ---
+  duration_ms: 217.464808
+  type: 'test'
+  ...
+# Subtest: native recovery revokes old sessions and logging in to another Mouse ID exposes only that account settings
+ok 27 - native recovery revokes old sessions and logging in to another Mouse ID exposes only that account settings
+  ---
+  duration_ms: 812.121376
+  type: 'test'
+  ...
+# Subtest: certificate pin mismatch and edited local ID never become an authenticated or locked identity label
+ok 28 - certificate pin mismatch and edited local ID never become an authenticated or locked identity label
+  ---
+  duration_ms: 211.400302
+  type: 'test'
+  ...
+# Subtest: panel cancel does not discard a completed registration, but explicit logout prevents late credentials from returning
+ok 29 - panel cancel does not discard a completed registration, but explicit logout prevents late credentials from returning
+  ---
+  duration_ms: 400.435813
+  type: 'test'
+  ...
+# Subtest: beforeLogout may cancel without dropping auth; successful logout still changes profile when Keychain removal or network fails
+ok 30 - beforeLogout may cancel without dropping auth; successful logout still changes profile when Keychain removal or network fails
+  ---
+  duration_ms: 205.165045
+  type: 'test'
+  ...
+# Subtest: normal logout receives the server revoke acknowledgment before onLogout disposes the native client
+ok 31 - normal logout receives the server revoke acknowledgment before onLogout disposes the native client
+  ---
+  duration_ms: 209.124108
+  type: 'test'
+  ...
+# Subtest: logout invalidates an older login before waiting for the document and final-sync gate
+ok 32 - logout invalidates an older login before waiting for the document and final-sync gate
+  ---
+  duration_ms: 400.603795
+  type: 'test'
+  ...
+# Subtest: an unresponsive logout transport cannot delay guest transition beyond the revoke deadline or retain local credentials
+ok 33 - an unresponsive logout transport cannot delay guest transition beyond the revoke deadline or retain local credentials
+  ---
+  duration_ms: 2706.839084
+  type: 'test'
+  ...
+# Subtest: durable sign-out intent prevents restoration when real filesystem permissions leave an old protected session behind
+ok 34 - durable sign-out intent prevents restoration when real filesystem permissions leave an old protected session behind
+  ---
+  duration_ms: 406.892763
+  type: 'test'
+  ...
+# Retained-session logout assertions passed under real filesystem denial
+# Subtest: logout is explicitly blocked without relaunch when both intent and session deletion fail on the real filesystem
+ok 35 - logout is explicitly blocked without relaunch when both intent and session deletion fail on the real filesystem
+  ---
+  duration_ms: 207.468947
+  type: 'test'
+  ...
+# Blocked-logout assertions passed under real filesystem denial
+# Subtest: a genuine server certificate for another account on the same device cannot replace the active profile
+ok 36 - a genuine server certificate for another account on the same device cannot replace the active profile
+  ---
+  duration_ms: 391.877654
+  type: 'test'
+  ...
+# Subtest: late profile responses cannot restore an account label or session after logout
+ok 37 - late profile responses cannot restore an account label or session after logout
+  ---
+  duration_ms: 210.548808
+  type: 'test'
+  ...
+# Subtest: native-only cold Touch ID unlock validates and refreshes without triggering a profile switch
+ok 38 - native-only cold Touch ID unlock validates and refreshes without triggering a profile switch
+  ---
+  duration_ms: 220.015173
+  type: 'test'
+  ...
+# Subtest: legacy biometric credentials migrate only after explicit unlock and background refresh never writes the biometric keychain
+ok 39 - legacy biometric credentials migrate only after explicit unlock and background refresh never writes the biometric keychain
+  ---
+  duration_ms: 237.254854
+  type: 'test'
+  ...
+# Subtest: expected account pin rejects a request before network and stopping sync does not cancel another account request
+ok 40 - expected account pin rejects a request before network and stopping sync does not cancel another account request
+  ---
+  duration_ms: 207.362129
+  type: 'test'
+  ...
+# Subtest: a protected unlock completed after logout cannot restore credentials
+ok 41 - a protected unlock completed after logout cannot restore credentials
+  ---
+  duration_ms: 210.576095
+  type: 'test'
+  ...
+# Subtest: Mouse ID is optional and an unconfigured server never pretends login or sync works
+ok 42 - Mouse ID is optional and an unconfigured server never pretends login or sync works
+  ---
+  duration_ms: 61.90645
+  type: 'test'
+  ...
+# Subtest: a completed native state read removes the loading notice and enables optional sign-in
+ok 43 - a completed native state read removes the loading notice and enables optional sign-in
+  ---
+  duration_ms: 46.79042
+  type: 'test'
+  ...
+# Subtest: registration validates a long password and requires matching confirmation before native IPC
+ok 44 - registration validates a long password and requires matching confirmation before native IPC
+  ---
+  duration_ms: 51.42964
+  type: 'test'
+  ...
+# Subtest: password and owner activation code leave the DOM before registration starts; recovery is shown until acknowledgement
+ok 45 - password and owner activation code leave the DOM before registration starts; recovery is shown until acknowledgement
+  ---
+  duration_ms: 139.54915
+  type: 'test'
+  ...
+# Subtest: hiding during login preserves the number, clears the password and never reopens for a late reply
+ok 46 - hiding during login preserves the number, clears the password and never reopens for a late reply
+  ---
+  duration_ms: 74.480473
+  type: 'test'
+  ...
+# Subtest: recovery survives hiding through native state and Copy or TXT never acknowledge it
+ok 47 - recovery survives hiding through native state and Copy or TXT never acknowledge it
+  ---
+  duration_ms: 106.438022
+  type: 'test'
+  ...
+# Subtest: failed Copy or TXT reports failure without false success or acknowledgement
+ok 48 - failed Copy or TXT reports failure without false success or acknowledgement
+  ---
+  duration_ms: 55.973326
+  type: 'test'
+  ...
+# Subtest: registration drafts survive hiding but visible secret fields are cleared and masked again
+ok 49 - registration drafts survive hiding but visible secret fields are cleared and masked again
+  ---
+  duration_ms: 91.028167
+  type: 'test'
+  ...
+# Subtest: hiding a registration does not cancel its recoverable native result
+ok 50 - hiding a registration does not cancel its recoverable native result
+  ---
+  duration_ms: 103.275595
+  type: 'test'
+  ...
+# Subtest: incognito still cancels a pending native sign-in and discards the account draft
+ok 51 - incognito still cancels a pending native sign-in and discards the account draft
+  ---
+  duration_ms: 71.045837
+  type: 'test'
+  ...
+# Subtest: incognito clears pending recovery, password fields and account details without exposing asynchronous replies
+ok 52 - incognito clears pending recovery, password fields and account details without exposing asynchronous replies
+  ---
+  duration_ms: 40.201517
+  type: 'test'
+  ...
+# Subtest: locked state offers only supported local Touch ID and displays native sync failures honestly
+ok 53 - locked state offers only supported local Touch ID and displays native sync failures honestly
+  ---
+  duration_ms: 97.141514
+  type: 'test'
+  ...
+# Subtest: offline or rejected network credentials retain the account view and never open a password form automatically
+ok 54 - offline or rejected network credentials retain the account view and never open a password form automatically
+  ---
+  duration_ms: 91.75254
+  type: 'test'
+  ...
+# Subtest: remote device names are plain text and disconnect targets only its exact native device id
+ok 55 - remote device names are plain text and disconnect targets only its exact native device id
+  ---
+  duration_ms: 44.869929
+  type: 'test'
+  ...
+# Subtest: login displays a separate read-only workspace offer and never requests a restore automatically
+ok 56 - login displays a separate read-only workspace offer and never requests a restore automatically
+  ---
+  duration_ms: 76.418737
+  type: 'test'
+  ...
+# Subtest: only an explicit restore click sends an opaque choice; cancellation retains the current account
+ok 57 - only an explicit restore click sends an opaque choice; cancellation retains the current account
+  ---
+  duration_ms: 50.847327
+  type: 'test'
+  ...
+# Subtest: Later hides the offer for the current panel and reopening reads history again without a switch
+ok 58 - Later hides the offer for the current panel and reopening reads history again without a switch
+  ---
+  duration_ms: 78.349574
+  type: 'test'
+  ...
+# Subtest: a delayed A history response cannot reopen a closed panel or appear in owner B
+ok 59 - a delayed A history response cannot reopen a closed panel or appear in owner B
+  ---
+  duration_ms: 54.493801
+  type: 'test'
+  ...
+# Subtest: offline local owner can choose history without working network configuration
+ok 60 - offline local owner can choose history without working network configuration
+  ---
+  duration_ms: 38.881214
+  type: 'test'
+  ...
+# Subtest: foreign or failed history is never rendered as a selectable workspace; retry remains separate
+ok 61 - foreign or failed history is never rendered as a selectable workspace; retry remains separate
+  ---
+  duration_ms: 58.917043
+  type: 'test'
+  ...
+# Subtest: same-owner reauthentication revision discards old choices, including a delayed read
+ok 62 - same-owner reauthentication revision discards old choices, including a delayed read
+  ---
+  duration_ms: 36.960502
+  type: 'test'
+  ...
+# Subtest: restore errors preserve the account and require a fresh opaque history before retry
+ok 63 - restore errors preserve the account and require a fresh opaque history before retry
+  ---
+  duration_ms: 46.592873
+  type: 'test'
+  ...
+# Subtest: explicit export contains layouts/bookmarks/themes only; files, page text, history and passwords remain local
+ok 64 - explicit export contains layouts/bookmarks/themes only; files, page text, history and passwords remain local
+  ---
+  duration_ms: 8.0614
+  type: 'test'
+  ...
+# Subtest: server schema rejects unknown nested data, URLs with credentials and unbounded metadata
+ok 65 - server schema rejects unknown nested data, URLs with credentials and unbounded metadata
+  ---
+  duration_ms: 55.990165
+  type: 'test'
+  ...
+# Subtest: twelve-pane grid, pinned empty pane, AI, styles and tab identities round-trip into a new local profile
+ok 66 - twelve-pane grid, pinned empty pane, AI, styles and tab identities round-trip into a new local profile
+  ---
+  duration_ms: 2.895679
+  type: 'test'
+  ...
+# Subtest: three-way merge preserves independent additions and respects intentional deletions
+ok 67 - three-way merge preserves independent additions and respects intentional deletions
+  ---
+  duration_ms: 1.983177
+  type: 'test'
+  ...
+# Subtest: one-device bookmark additions retain the exact native newest-first order without sorting existing imported rows
+ok 68 - one-device bookmark additions retain the exact native newest-first order without sorting existing imported rows
+  ---
+  duration_ms: 2.444277
+  type: 'test'
+  ...
+# Subtest: simultaneous bookmark additions use newest-first order and the same ID tie break on either device
+ok 69 - simultaneous bookmark additions use newest-first order and the same ID tie break on either device
+  ---
+  duration_ms: 1.81791
+  type: 'test'
+  ...
+# Subtest: two sync engines preserve final bookmark order and converge without repeated reorder uploads
+ok 70 - two sync engines preserve final bookmark order and converge without repeated reorder uploads
+  ---
+  duration_ms: 34.731774
+  type: 'test'
+  ...
+# Subtest: edit versus delete retains edited bookmark; concurrent title edits keep both values
+ok 71 - edit versus delete retains edited bookmark; concurrent title edits keep both values
+  ---
+  duration_ms: 2.532702
+  type: 'test'
+  ...
+# Subtest: concurrent grid edits preserve the other complete grid in existing layout history
+ok 72 - concurrent grid edits preserve the other complete grid in existing layout history
+  ---
+  duration_ms: 2.472374
+  type: 'test'
+  ...
+# Subtest: two real sync engines converge without one inactive device wiping remote changes
+ok 73 - two real sync engines converge without one inactive device wiping remote changes
+  ---
+  duration_ms: 11.573874
+  type: 'test'
+  ...
+# Subtest: cloud pull stays pending during browsing; next startup applies it without page disruption
+ok 74 - cloud pull stays pending during browsing; next startup applies it without page disruption
+  ---
+  duration_ms: 6.124369
+  type: 'test'
+  ...
+# Subtest: cold startup retains exact local rooms, raw pages, positions, pins, history and active pane when cloud replaces or deletes them
+ok 75 - cold startup retains exact local rooms, raw pages, positions, pins, history and active pane when cloud replaces or deletes them
+  ---
+  duration_ms: 8.312002
+  type: 'test'
+  ...
+# Subtest: pristine startup adopts remote rooms, while an empty customized room or local-only page remains local
+ok 76 - pristine startup adopts remote rooms, while an empty customized room or local-only page remains local
+  ---
+  duration_ms: 4.72143
+  type: 'test'
+  ...
+# Subtest: a retained startup baseline stages the remote layout without repeatedly overwriting either device on polling
+ok 77 - a retained startup baseline stages the remote layout without repeatedly overwriting either device on polling
+  ---
+  duration_ms: 9.393659
+  type: 'test'
+  ...
+# Subtest: cold startup still uploads genuine offline tabs and bookmarks without importing or deleting remote pages locally
+ok 78 - cold startup still uploads genuine offline tabs and bookmarks without importing or deleting remote pages locally
+  ---
+  duration_ms: 7.779251
+  type: 'test'
+  ...
+# Subtest: offline failure and CAS race never rewrite local data or claim successful sync
+ok 79 - offline failure and CAS race never rewrite local data or claim successful sync
+  ---
+  duration_ms: 1.293733
+  type: 'test'
+  ...
+# Subtest: logout/account rotation during a cloud request cannot import another account configuration
+ok 80 - logout/account rotation during a cloud request cannot import another account configuration
+  ---
+  duration_ms: 13.564733
+  type: 'test'
+  ...
+# Subtest: account context is captured before beforeRead; a profile cannot be uploaded after account or privacy changes
+ok 81 - account context is captured before beforeRead; a profile cannot be uploaded after account or privacy changes
+  ---
+  duration_ms: 7.614098
+  type: 'test'
+  ...
+# Subtest: stop aborts only its own request and start allows a fresh sync after a cancelled profile switch
+ok 82 - stop aborts only its own request and start allows a fresh sync after a cancelled profile switch
+  ---
+  duration_ms: 2.385574
+  type: 'test'
+  ...
+# Subtest: atomic apply merges edits made during HTTP and preserves latest local download/history/private records
+ok 83 - atomic apply merges edits made during HTTP and preserves latest local download/history/private records
+  ---
+  duration_ms: 12.901511
+  type: 'test'
+  ...
+# Subtest: first offline account changes survive an eventual nonempty remote state while a pristine login accepts remote settings
+ok 84 - first offline account changes survive an eventual nonempty remote state while a pristine login accepts remote settings
+  ---
+  duration_ms: 4.118524
+  type: 'test'
+  ...
+# Subtest: unchanged polling fetches only a tiny revision and performs no full-state download or local rewrite
+ok 85 - unchanged polling fetches only a tiny revision and performs no full-state download or local rewrite
+  ---
+  duration_ms: 539.032825
+  type: 'test'
+  ...
+# Subtest: an account-mismatched local cache is never sent or silently adopted
+ok 86 - an account-mismatched local cache is never sent or silently adopted
+  ---
+  duration_ms: 0.672635
+  type: 'test'
+  ...
+# Subtest: cloud metadata import preserves excluded local tabs, bookmark URLs and unsynchronized local preferences
+ok 87 - cloud metadata import preserves excluded local tabs, bookmark URLs and unsynchronized local preferences
+  ---
+  duration_ms: 0.727422
+  type: 'test'
+  ...
+# Subtest: language is installation-wide and survives account selection, guest rotation and service recreation
+ok 88 - language is installation-wide and survives account selection, guest rotation and service recreation
+  ---
+  duration_ms: 15.204028
+  type: 'test'
+  ...
+# Subtest: startup failure preserves selected account, its cookies and every existing guest without selecting a new profile
+ok 89 - startup failure preserves selected account, its cookies and every existing guest without selecting a new profile
+  ---
+  duration_ms: 5.07441
+  type: 'test'
+  ...
+# Subtest: renderer-visible account phase cannot bypass the native startup decision
+ok 90 - renderer-visible account phase cannot bypass the native startup decision
+  ---
+  duration_ms: 15.122972
+  type: 'test'
+  ...
+# Subtest: continue rechecks authentication after an earlier successful startup and never opens an expired profile
+ok 91 - continue rechecks authentication after an earlier successful startup and never opens an expired profile
+  ---
+  duration_ms: 3.964382
+  type: 'test'
+  ...
+# Subtest: closing an unavailable startup screen never signs out or selects a guest
+ok 92 - closing an unavailable startup screen never signs out or selects a guest
+  ---
+  duration_ms: 7.270204
+  type: 'test'
+  ...
+# Subtest: ordinary welcome close preserves an already authorized profile and never invokes guest selection
+ok 93 - ordinary welcome close preserves an already authorized profile and never invokes guest selection
+  ---
+  duration_ms: 6.324089
+  type: 'test'
+  ...
+# Subtest: signup after welcome dismissal records the live owner without reopening onboarding or invoking logout
+ok 94 - signup after welcome dismissal records the live owner without reopening onboarding or invoking logout
+  ---
+  duration_ms: 10.877992
+  type: 'test'
+  ...
+# Subtest: guest onboarding cannot sign an account out and an unowned guest continues without a relaunch
+ok 95 - guest onboarding cannot sign an account out and an unowned guest continues without a relaunch
+  ---
+  duration_ms: 8.976442
+  type: 'test'
+  ...
+# Subtest: a selected language is required for continue, invalid payloads never persist, and preferences contain no account secrets
+ok 96 - a selected language is required for continue, invalid payloads never persist, and preferences contain no account secrets
+  ---
+  duration_ms: 4.297936
+  type: 'test'
+  ...
+# Subtest: network retry is explicit, remains fail-closed, and returns a settled busy flag
+ok 97 - network retry is explicit, remains fail-closed, and returns a settled busy flag
+  ---
+  duration_ms: 6.537439
+  type: 'test'
+  ...
+# Subtest: duplicate continue clicks cannot invoke profile callbacks twice
+ok 98 - duplicate continue clicks cannot invoke profile callbacks twice
+  ---
+  duration_ms: 2.497783
+  type: 'test'
+  ...
+# Subtest: failed preference persistence never transitions or destroys existing data
+ok 99 - failed preference persistence never transitions or destroys existing data
+  ---
+  duration_ms: 7.62599
+  type: 'test'
+  ...
+# Subtest: unsafe or malformed language records fail closed without replacing their bytes
+ok 100 - unsafe or malformed language records fail closed without replacing their bytes
+  ---
+  duration_ms: 1.759254
+  type: 'test'
+  ...
+# Subtest: verified guest adoption retains the exact open directory and bytes across restart
+ok 101 - verified guest adoption retains the exact open directory and bytes across restart
+  ---
+  duration_ms: 12.776644
+  type: 'test'
+  ...
+# Subtest: explicit logout allocates an empty guest and a different account can claim only that unowned storage
+ok 102 - explicit logout allocates an empty guest and a different account can claim only that unowned storage
+  ---
+  duration_ms: 9.95889
+  type: 'test'
+  ...
+# Subtest: ownership commit failure leaves the live guest and durable selector untouched
+ok 103 - ownership commit failure leaves the live guest and durable selector untouched
+  ---
+  duration_ms: 3.478768
+  type: 'test'
+  ...
+# Subtest: binding records reject path aliases, duplicate owners and an owned directory selected as guest
+ok 104 - binding records reject path aliases, duplicate owners and an owned directory selected as guest
+  ---
+  duration_ms: 2.071358
+  type: 'test'
+  ...
+# Subtest: private JSON atomically replaces the exact record after transient Windows rename denials
+ok 105 - private JSON atomically replaces the exact record after transient Windows rename denials
+  ---
+  duration_ms: 84.294243
+  type: 'test'
+  ...
+# Subtest: permanent Windows rename denial preserves the old record and cleans the owned temporary
+ok 106 - permanent Windows rename denial preserves the old record and cleans the owned temporary
+  ---
+  duration_ms: 1002.086581
+  type: 'test'
+  ...
+# Subtest: private JSON does not retry other rename errors or non-Windows failures
+ok 107 - private JSON does not retry other rename errors or non-Windows failures
+  ---
+  duration_ms: 2.385337
+  type: 'test'
+  ...
+# Subtest: private account records reject existing and dangling symbolic links
+ok 108 - private account records reject existing and dangling symbolic links
+  ---
+  duration_ms: 6.692459
+  type: 'test'
+  ...
+# Subtest: first login preserves legacy bytes, while logout opens a clean guest separate from both accounts
+ok 109 - first login preserves legacy bytes, while logout opens a clean guest separate from both accounts
+  ---
+  duration_ms: 16.958034
+  type: 'test'
+  ...
+# Subtest: locked startup can commit clean guest before creating any account pages
+ok 110 - locked startup can commit clean guest before creating any account pages
+  ---
+  duration_ms: 9.884258
+  type: 'test'
+  ...
+# Subtest: v1 account migration retains its exact directory and upgrades to isolated guest on logout
+ok 111 - v1 account migration retains its exact directory and upgrades to isolated guest on logout
+  ---
+  duration_ms: 3.048244
+  type: 'test'
+  ...
+# Subtest: v1 guest and never-authenticated v2 guest preserve the published legacy profile
+ok 112 - v1 guest and never-authenticated v2 guest preserve the published legacy profile
+  ---
+  duration_ms: 1.943211
+  type: 'test'
+  ...
+# Subtest: v2 guest migration retains its data on ordinary restart, then replaces the selected guest after logout
+ok 113 - v2 guest migration retains its data on ordinary restart, then replaces the selected guest after logout
+  ---
+  duration_ms: 4.234902
+  type: 'test'
+  ...
+# Subtest: ordinary guest restart preserves its generation, while explicit fresh guest rotates even before profile activation
+ok 114 - ordinary guest restart preserves its generation, while explicit fresh guest rotates even before profile activation
+  ---
+  duration_ms: 5.809226
+  type: 'test'
+  ...
+# Subtest: stale contexts and queued selections cannot clear committed guest isolation
+ok 115 - stale contexts and queued selections cannot clear committed guest isolation
+  ---
+  duration_ms: 6.00011
+  type: 'test'
+  ...
+# Subtest: failed selector commit cannot switch the running profile or claim isolation was saved
+ok 116 - failed selector commit cannot switch the running profile or claim isolation was saved
+  ---
+  duration_ms: 3.13846
+  type: 'test'
+  ...
+# Subtest: profile selectors reject traversal, malformed IDs, symlink directories and unsafe marker files
+ok 117 - profile selectors reject traversal, malformed IDs, symlink directories and unsafe marker files
+  ---
+  duration_ms: 2.4063
+  type: 'test'
+  ...
+# Subtest: selectors reject malformed fields and an account marker that disables guest isolation
+ok 118 - selectors reject malformed fields and an account marker that disables guest isolation
+  ---
+  duration_ms: 4.017321
+  type: 'test'
+  ...
+# Subtest: v3 generation paths reject traversal, aliases, malformed types and symlink generations
+ok 119 - v3 generation paths reject traversal, aliases, malformed types and symlink generations
+  ---
+  duration_ms: 3.050575
+  type: 'test'
+  ...
+# Subtest: Windows isolated profile receives only the wrapped key and its true audit provenance
+ok 120 - Windows isolated profile receives only the wrapped key and its true audit provenance
+  ---
+  duration_ms: 3.597813
+  type: 'test'
+  ...
+# Subtest: Windows key seeding supports a fresh guest and never replaces a different existing key or audit
+ok 121 - Windows key seeding supports a fresh guest and never replaces a different existing key or audit
+  ---
+  duration_ms: 5.161234
+  type: 'test'
+  ...
+# Subtest: Windows source keys must be canonical wrapped DPAPI with real audit provenance
+ok 122 - Windows source keys must be canonical wrapped DPAPI with real audit provenance
+  ---
+  duration_ms: 4.316236
+  type: 'test'
+  ...
+# Subtest: Windows key preparation refuses foreign paths, links, hardlinks and oversized records
+ok 123 - Windows key preparation refuses foreign paths, links, hardlinks and oversized records
+  ---
+  duration_ms: 15.783152
+  type: 'test'
+  ...
+# Subtest: Windows key preparation fails closed when a state file changes before commit
+ok 124 - Windows key preparation fails closed when a state file changes before commit
+  ---
+  duration_ms: 7.321805
+  type: 'test'
+  ...
+# Subtest: Windows key preparation binds the opened descriptor and preserves records on read or write failure
+ok 125 - Windows key preparation binds the opened descriptor and preserves records on read or write failure
+  ---
+  duration_ms: 2.337041
+  type: 'test'
+  ...
+# Subtest: Windows no-replace publication cannot overwrite a foreign target created at the commit boundary
+ok 126 - Windows no-replace publication cannot overwrite a foreign target created at the commit boundary
+  ---
+  duration_ms: 1.609368
+  type: 'test'
+  ...
+# Subtest: Windows production directory guard uses the native all-reparse-tag check
+ok 127 - Windows production directory guard uses the native all-reparse-tag check
+  ---
+  duration_ms: 0.980965
+  type: 'test'
+  ...
+# Subtest: Windows protection retains every directory lease through commit and releases them on failure
+ok 128 - Windows protection retains every directory lease through commit and releases them on failure
+  ---
+  duration_ms: 3.01751
+  type: 'test'
+  ...
+# Subtest: new installs are local drafts; local numeric ID fields and forged certificates never assign ID1
+ok 129 - new installs are local drafts; local numeric ID fields and forged certificates never assign ID1
+  ---
+  duration_ms: 13.074598
+  type: 'test'
+  ...
+# Subtest: an expired online certificate does not hide the native local owner or turn display identity into fresh proof
+ok 130 - an expired online certificate does not hide the native local owner or turn display identity into fresh proof
+  ---
+  duration_ms: 13.411332
+  type: 'test'
+  ...
+# Subtest: saved presentation profile refuses a symbolic link before reading another file
+ok 131 - saved presentation profile refuses a symbolic link before reading another file
+  ---
+  duration_ms: 3.584491
+  type: 'test'
+  ...
+# Subtest: name and native-selected PNG persist without renderer-controlled file paths
+ok 132 - name and native-selected PNG persist without renderer-controlled file paths
+  ---
+  duration_ms: 6.089694
+  type: 'test'
+  ...
+# Subtest: cancelled avatar selection preserves the previous profile
+ok 133 - cancelled avatar selection preserves the previous profile
+  ---
+  duration_ms: 6.377746
+  type: 'test'
+  ...
+# Subtest: a privacy transition revokes an outstanding picker before reading or saving the image
+ok 134 - a privacy transition revokes an outstanding picker before reading or saving the image
+  ---
+  duration_ms: 4.315885
+  type: 'test'
+  ...
+# Subtest: privacy drains a pending avatar stat and prevents thumbnail I/O after cancellation
+ok 135 - privacy drains a pending avatar stat and prevents thumbnail I/O after cancellation
+  ---
+  duration_ms: 8.931797
+  type: 'test'
+  ...
+# Subtest: privacy waits for an already started native thumbnail and rejects it without saving
+ok 136 - privacy waits for an already started native thumbnail and rejects it without saving
+  ---
+  duration_ms: 3.512491
+  type: 'test'
+  ...
+# Subtest: ID1 is displayed only for the owner certificate, matching profile and matching local device
+ok 137 - ID1 is displayed only for the owner certificate, matching profile and matching local device
+  ---
+  duration_ms: 14.142034
+  type: 'test'
+  ...
+# Subtest: ordinary registration starts at2 and the local client cannot promote its valid certificate to1
+ok 138 - ordinary registration starts at2 and the local client cannot promote its valid certificate to1
+  ---
+  duration_ms: 9.607881
+  type: 'test'
+  ...
+# Subtest: an edit during identity lookup cannot verify one profile snapshot using another snapshot certificate
+ok 139 - an edit during identity lookup cannot verify one profile snapshot using another snapshot certificate
+  ---
+  duration_ms: 9.140079
+  type: 'test'
+  ...
+# Subtest: image metadata rejects external URLs, SVG and oversized PNG dimensions
+ok 140 - image metadata rejects external URLs, SVG and oversized PNG dimensions
+  ---
+  duration_ms: 0.237074
+  type: 'test'
+  ...
+# Subtest: without startup ownership, completing the sole welcome window reproduces default quit
+ok 141 - without startup ownership, completing the sole welcome window reproduces default quit
+  ---
+  duration_ms: 9.982284
+  type: 'test'
+  ...
+# Subtest: startup ownership survives continue and the async zero-window gap, then hands closing to the save lifecycle
+ok 142 - startup ownership survives continue and the async zero-window gap, then hands closing to the save lifecycle
+  ---
+  duration_ms: 5.729546
+  type: 'test'
+  ...
+# Subtest: startup ownership survives dismiss and the async zero-window gap, then hands closing to the save lifecycle
+ok 143 - startup ownership survives dismiss and the async zero-window gap, then hands closing to the save lifecycle
+  ---
+  duration_ms: 2.719229
+  type: 'test'
+  ...
+# Subtest: explicit app.quit during the actual welcome gate is not blocked and releases startup ownership
+ok 144 - explicit app.quit during the actual welcome gate is not blocked and releases startup ownership
+  ---
+  duration_ms: 1.70975
+  type: 'test'
+  ...
+# Subtest: a cancelled will-quit preserves startup ownership until a final quit
+ok 145 - a cancelled will-quit preserves startup ownership until a final quit
+  ---
+  duration_ms: 0.240596
+  type: 'test'
+  ...
+# Subtest: release is idempotent and removes only its own listeners, including with overlapping ownership
+ok 146 - release is idempotent and removes only its own listeners, including with overlapping ownership
+  ---
+  duration_ms: 0.161487
+  type: 'test'
+  ...
+# Subtest: startup loadURL rejection destroys the gate before error cleanup releases ownership
+ok 147 - startup loadURL rejection destroys the gate before error cleanup releases ownership
+  ---
+  duration_ms: 1.560662
+  type: 'test'
+  ...
+# Subtest: startup onReady rejection destroys the gate before error cleanup releases ownership
+ok 148 - startup onReady rejection destroys the gate before error cleanup releases ownership
+  ---
+  duration_ms: 1.00293
+  type: 'test'
+  ...
+# Subtest: welcome exposes only its native onboarding and account capabilities to the main frame
+ok 149 - welcome exposes only its native onboarding and account capabilities to the main frame
+  ---
+  duration_ms: 2.042786
+  type: 'test'
+  ...
+# Subtest: welcome action allowlists permit explicit logout and reject unrelated browser, vault and device operations before IPC
+ok 150 - welcome action allowlists permit explicit logout and reject unrelated browser, vault and device operations before IPC
+  ---
+  duration_ms: 1.049086
+  type: 'test'
+  ...
+# Subtest: welcome subscriptions strip the Electron event and are actually removable
+ok 151 - welcome subscriptions strip the Electron event and are actually removable
+  ---
+  duration_ms: 1.208121
+  type: 'test'
+  ...
+1..151
+# tests 151
+# suites 0
+# pass 151
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 15553.17

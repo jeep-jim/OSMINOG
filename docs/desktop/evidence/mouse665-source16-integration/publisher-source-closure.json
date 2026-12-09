@@ -1,0 +1,37 @@
+{
+  "schema": 1,
+  "scope": "Read-only source and fresh publisher evidence closure review; not an executed publisher or acceptance",
+  "publisher": "be27288c8ec5c058820e00c89d3bd043a9cef64f",
+  "sourceHashes": {
+    "tools/mouse665-macos-publish.py": "b0399891242b2ea3ba31e5d45abfc36b68fe70062405b68ded860c518864ac8b",
+    ".github/workflows/publish-mouse665-macos.yml": "ec6b554bba4d0ac8bf50d4a46e00a54a7e8e101d43baccc0dca661c4fbe7519d"
+  },
+  "decision": "No stale100 inventory limit or summary-only bypass in inspected callgraph",
+  "callgraph": {
+    "acceptedSource": [
+      "verify_prepared verifies pinned checkout",
+      "verify_source_archives verifies complete archive member map",
+      "native_verify invokes pinned source tools/mouse665-macos-native.py --verify-only using subprocess check=True",
+      "summary hash returned only after independent reader success"
+    ],
+    "freshPublisher": [
+      "publish repeats verify_prepared",
+      "native_verify checks publisher execution SHA/run/attempt",
+      "same pinned source native reader invoked for fresh original evidence",
+      "fresh workflow runs source driver and uploads full evidence directory"
+    ]
+  },
+  "requiredFinalSourceOriginals": [
+    "mouse65-native/installed-write.json",
+    "mouse65-native/installed-read.json",
+    "mouse65-native/write-theme-temperatures-light.png",
+    "mouse65-native/write-theme-temperatures-dark.png",
+    "mouse65-native/write-theme-temperatures-glass.png",
+    "mouse65-native/read-theme-temperatures-light.png",
+    "mouse65-native/read-theme-temperatures-dark.png",
+    "mouse65-native/read-theme-temperatures-glass.png"
+  ],
+  "newWorkflowRawLog": "theme-temperature65-contracts.log",
+  "nativeTemperatureHoldStillOpen": true,
+  "publisherActivated": false
+}

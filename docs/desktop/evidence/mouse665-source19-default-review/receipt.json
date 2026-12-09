@@ -1,0 +1,197 @@
+{
+  "schema": "mouse665-independent-default-translate-review-v1",
+  "reviewer": "/root/native_capture_menu",
+  "decision": "SCOPED_APPROVE_IMPLEMENTATION_AND_SEPARATE_METADATA_HUNK",
+  "source": {
+    "checkout": "/tmp/mouse65-default-google-translate",
+    "head": "48e5926e78d557e44285da437392383b24914316",
+    "tree": "d7364477c9c1f5543e5866d02a98e979bdc14eef",
+    "parent": "fe5082967b403db16554f73b03565ccd52752584",
+    "base": "d164557407829f3172fa19baf103f3efba71234a",
+    "initialProduct": "98232cdac5bc0ed03ccb8fc07bfb0db18f3353b9",
+    "finalProduct": "cb68b614ff6c17a266053254b8d2359985e32f68",
+    "finalProductTree": "2f04b465c0254e42c4f53a800eeb86498cad5f8a",
+    "cleanBeforeAndAfter": true,
+    "finalProductBytesUnchangedByLaterEvidenceCommits": true
+  },
+  "findings": [
+    {
+      "topic": "Pinned real package",
+      "result": "PASS",
+      "basis": "Executed the actual packaged reader and unchanged production CRX verifier, without mocking verification, installation or network. 1,156,366 bytes and expected SHA-256; signed version 2.0.18; developer RSA and pinned Store ECDSA proofs; 73 verified runtime files.",
+      "references": [
+        "desktop/mouse-extension-defaults.cjs:8-19",
+        "desktop/mouse-extension-crx.cjs:31-54",
+        "package-verification.json"
+      ]
+    },
+    {
+      "topic": "One-time profile default",
+      "result": "APPROVED_CODE_SCOPE",
+      "basis": "The existing normal-profile restore invokes seedDefaults after local and Store restoration. A fixed schema/ID marker and an existing-entry branch prevent replacing disabled, unpinned, newer or failed Store entries. Explicit removal first records completion. No caller-selected URL, ID, verifier or default consent-bypass flag is accepted.",
+      "references": [
+        "desktop/mouse-extensions.cjs:212-229",
+        "desktop/mouse-web-store-manager.cjs:68-79",
+        "desktop/mouse-web-store-manager.cjs:118-142"
+      ]
+    },
+    {
+      "topic": "Commit boundary",
+      "result": "APPROVED_CODE_SCOPE",
+      "basis": "cb68 runs the final availability guard, commit callback, notification and result snapshot synchronously after marker rename, before awaited cleanup. Existing registry rollback encloses marker completion. Only a newly written marker is undone on guarded commit failure. This is two separate filesystem renames with recovery, not a single atomic two-file transaction.",
+      "references": [
+        "desktop/mouse-web-store-manager.cjs:72-79",
+        "desktop/mouse-web-store-manager.cjs:95-110",
+        "docs/desktop/evidence/mouse665-default-google-translate/commit-boundary-followup.json"
+      ]
+    },
+    {
+      "topic": "Manual install, private and profile boundaries",
+      "result": "APPROVED_CODE_SCOPE",
+      "basis": "Manual Store confirmation, navigation/abort/private guards, verified package loading and allowFileAccess:false remain. Main still selects account profile before session/manager creation and passes the normal browser session with profile-local storage. Local unpacked installation is unchanged. No first-install CRX network request is introduced.",
+      "references": [
+        "desktop/mouse-web-store-manager.cjs:91-92",
+        "desktop/mouse-web-store-manager.cjs:128-135",
+        "desktop/mouse-main.cjs:14-23",
+        "desktop/mouse-main.cjs:274-283",
+        "evidence-integrity.json"
+      ]
+    },
+    {
+      "topic": "Build selection",
+      "result": "PASS_CONFIGURATION_ONLY",
+      "basis": "Loaded the actual Mouse65 build config: version6.0.65, main mouse-main.cjs, existing wildcard rules select the new module and CRX. No build hooks or ASAR inspection were executed.",
+      "references": [
+        "builder-inclusion.json"
+      ]
+    },
+    {
+      "topic": "Source and installed-payload fingerprint closure",
+      "result": "PASS_SEPARATE_HUNK_REQUIRED",
+      "basis": "Final48 alone lacks4 source/3 packaged entries (460/222). Immutable sibling37bc adds exactly those paths and no exclusions/removals. Evaluating its actual functions against sibling backend dependencies yields464/225 and covers all6 changed code files/all4 changed runtime files. Integrate the additive hunk into the final Source19 reader; do not replace newer Source18 reader wholesale.",
+      "references": [
+        "source-closure.json",
+        "metadata-followup-review.json"
+      ]
+    },
+    {
+      "topic": "Author evidence integrity",
+      "result": "PASS_READ_ONLY",
+      "basis": "Verified9 evidence size/SHA references and6 final code file hashes. Read preserved old-boundary refusal and final31/31 portable log. OS loading is stubbed in those tests. Did not repeat either suite.",
+      "references": [
+        "evidence-integrity.json",
+        "docs/desktop/evidence/mouse665-default-google-translate/before-commit-boundary.log",
+        "docs/desktop/evidence/mouse665-default-google-translate/final-manager-extensions-31.log"
+      ]
+    },
+    {
+      "topic": "Wrapper regression in CI",
+      "result": "INTEGRATION_FOLLOWUP_REQUIRED",
+      "basis": "Frozen mouse-macos-ui65.yml explicitly invokes mouse-web-store-manager.test.cjs, but neither its Node commands nor desktop/package.json npm test invoke mouse-extensions.test.cjs. The latter now includes normal-profile restore seeding and restart/profile/private isolation coverage. Metadata37 fingerprints the test but does not execute it. Add the existing suite to the Source19 editing-tools command.",
+      "references": [
+        ".github/workflows/mouse-macos-ui65.yml:56",
+        "desktop/package.json:scripts.test",
+        "desktop/mouse-extensions.test.cjs:118-132"
+      ]
+    }
+  ],
+  "metadataDependency": {
+    "commit": "37bc7324546347557e2701c8c1b469b8f134fbbd",
+    "tree": "83c625382dc247183d859677d63481c4288b26cb",
+    "parent": "9fe490c2bf35d811575d0e6b9b9ea28179eacad0",
+    "isAncestorOfBackendFinal": false,
+    "scope": "six added lines/four entries in tools/mouse665-macos-native.py",
+    "hunkReviewed": true,
+    "integratedIntoFinalSource19ByThisReviewer": false
+  },
+  "workflowTestReferences": [
+    {
+      "test": "mouse-web-store-manager.test.cjs",
+      "workflow": ".github/workflows/mouse-macos-ui65.yml",
+      "mentions": [
+        {
+          "line": 56,
+          "text": "node --test desktop/mouse-color-picker.test.cjs desktop/mouse-664-appearance-ui.test.cjs desktop/mouse-664-avatar-overlay.test.cjs desktop/mouse-664-capture.test.cjs desktop/mouse-665-capture-preservation.test.cjs desktop/mouse-665-hints-compositor.test.cjs desktop/mouse-665-native-capture-priority.test.cjs desktop/mouse-global-capture.test.cjs desktop/mouse-647-vault-native-key.test.cjs desktop/mouse-extensions-ui.test.cjs desktop/mouse-web-store-manager.test.cjs > \"$RUNNER_TEMP/mouse65-tv-contracts/editing-tools-contracts.log\" 2>&1"
+        }
+      ]
+    },
+    {
+      "test": "mouse-extensions.test.cjs",
+      "workflow": ".github/workflows/mouse-macos-ui65.yml",
+      "mentions": [],
+      "npmTestMentions": false
+    }
+  ],
+  "openAcceptance": [
+    "Include the existing desktop/mouse-extensions.test.cjs wrapper suite in Source19 CI; the frozen source currently runs only the Store manager suite.",
+    "Final combined Source19 identity and complete source/package fingerprint inventory after integration.",
+    "Actual packaged Mac and Windows official Google Translate load and toolbar/popup behavior, not the existing synthetic unpacked extension fixture.",
+    "Installed normal-profile restart, disable/unpin/remove persistence and private-session exclusion using actual Electron APIs.",
+    "Actual translation behavior and any unsupported Chrome API behavior; this reader inspected signed bytes and configuration, not a native application."
+  ],
+  "limits": {
+    "nativeMacExecuted": false,
+    "nativeWindowsExecuted": false,
+    "actualPackagedAsarInspected": false,
+    "actualNetworkTranslationVerified": false,
+    "authorSuitesRepeated": false,
+    "foreignCodeEdited": false,
+    "source18Edited": false,
+    "remoteWritten": false,
+    "publicationApproved": false
+  },
+  "supportingArtifacts": [
+    {
+      "name": "package-verification.json",
+      "bytes": 2353,
+      "sha256": "5cc6d952c1aa6166f3e3c258a30805328bf1ece9e909b083248893291328003b"
+    },
+    {
+      "name": "source-closure.json",
+      "bytes": 29922,
+      "sha256": "a8fca66a6d3eeed0197fd1068784c7e35beaf41048d8819558d5f3b527e41a1c"
+    },
+    {
+      "name": "metadata-followup-review.json",
+      "bytes": 1833,
+      "sha256": "5292afd230ba63a08b9822ed27c9e93326eed886f3af36f7837e5b43184ac13b"
+    },
+    {
+      "name": "builder-inclusion.json",
+      "bytes": 7081,
+      "sha256": "c1139e5705392f33b94633e08e7a0f4f2e8b66b1029274b7fcd013e786806cf6"
+    },
+    {
+      "name": "evidence-integrity.json",
+      "bytes": 3793,
+      "sha256": "c40fd2d789e7fbfe26df377d6e205b526313379dae5cd22c78883fcf6206a00b"
+    }
+  ],
+  "integrationRequirements": [
+    "Final backend product cb68 plus preserved evidence48.",
+    "Apply additive37bc source metadata hunk without replacing newer Source18 reader changes.",
+    "Run the existing wrapper regression in Source19 CI.",
+    "Retain existing installed gates and add separately owned official extension installed/restart proof before acceptance."
+  ],
+  "changedPaths": [
+    "A\tdesktop/mouse-extension-defaults.cjs",
+    "M\tdesktop/mouse-extensions.cjs",
+    "M\tdesktop/mouse-extensions.test.cjs",
+    "M\tdesktop/mouse-web-store-manager.cjs",
+    "M\tdesktop/mouse-web-store-manager.test.cjs",
+    "A\tdesktop/mouse/extension-defaults/google-translate.crx",
+    "A\tdocs/desktop/evidence/mouse665-default-google-translate/before-commit-boundary.json",
+    "A\tdocs/desktop/evidence/mouse665-default-google-translate/before-commit-boundary.log",
+    "A\tdocs/desktop/evidence/mouse665-default-google-translate/commit-boundary-followup.json",
+    "A\tdocs/desktop/evidence/mouse665-default-google-translate/final-manager-extensions-31.json",
+    "A\tdocs/desktop/evidence/mouse665-default-google-translate/final-manager-extensions-31.log",
+    "A\tdocs/desktop/evidence/mouse665-default-google-translate/final-source-inspection.json",
+    "A\tdocs/desktop/evidence/mouse665-default-google-translate/manager-extensions-30.json",
+    "A\tdocs/desktop/evidence/mouse665-default-google-translate/manager-extensions-30.log",
+    "A\tdocs/desktop/evidence/mouse665-default-google-translate/package-provenance.json",
+    "A\tdocs/desktop/evidence/mouse665-default-google-translate/peer-final-cb68.json",
+    "A\tdocs/desktop/evidence/mouse665-default-google-translate/peer-repro-after-save.cjs",
+    "A\tdocs/desktop/evidence/mouse665-default-google-translate/peer-repro-after-save.json",
+    "A\tdocs/desktop/evidence/mouse665-default-google-translate/receipt.json"
+  ]
+}

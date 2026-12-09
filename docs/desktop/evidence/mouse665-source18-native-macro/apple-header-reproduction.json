@@ -1,0 +1,71 @@
+{
+  "schema": "mouse65-source18-apple-assert-macro-reproduction/v1",
+  "base": "5b7c6c184124f1c52c775c489f8ae619d303774d",
+  "runtimeChange": "Rename Recorder.check to checkOwnershipInterval and its sole NAPI call; no control-flow or state change.",
+  "hostPlatform": "linux",
+  "compilerVersion": "c++ (Debian 14.2.0-19) 14.2.0",
+  "appleHeader": {
+    "repository": "apple-oss-distributions/xnu",
+    "path": "EXTERNAL_HEADERS/AssertMacros.h",
+    "retrievedRef": "main",
+    "url": "https://github.com/apple-oss-distributions/xnu/blob/main/EXTERNAL_HEADERS/AssertMacros.h",
+    "gitBlobSHA1": "f2d3274885c5e8b4c533e3614c14e90c6cf2c771",
+    "sha256": "62b668ee469e7f9724e6772678cfebd9b8fad034697b0a17f303a14735f51dfd",
+    "bytes": 59202,
+    "defaultAliasEnableLine": 1285,
+    "conflictingDefinitionLine": 1291,
+    "conflictingDefinition": "#define check(assertion)  __Check(assertion)",
+    "licenseNotice": "Original full primary file retains its Apple Public Source License notice in the peer review directory; this receipt includes only the short conflicting macro definition."
+  },
+  "originalObservation": {
+    "gitSource": "5b7c6c184124f1c52c775c489f8ae619d303774d:desktop/mouse-native/capture-priority-observation.h",
+    "fixture": "original-observation.h.txt",
+    "sha256": "28d942ec8ac00c2c6021e44db4b3f94525388ef31cec36344d2189f4874d80c1",
+    "bytes": 4925
+  },
+  "fullOriginalHeaderCompilation": {
+    "original5b": {
+      "source": "#include \"/workspace/scratch/a374ff1d4465/native-menu-peer-review/AssertMacros.h\"\n#include \"/tmp/mouse65-original-apple-header-_l9fj0o8/previous.h\"\n#include <cassert>\n#ifndef check\n#error The Apple macro was removed\n#endif\nint main(){mouse_capture_observation::Recorder value;return value.active;}\n",
+      "sourceSHA256": "61fd595edc2a1df33c8cd41e439bf20013524eaa789e0d30640a8d06900d7c97",
+      "command": [
+        "c++",
+        "-std=c++17",
+        "-I",
+        "/mouse65-artifacts/source18-native-menu/desktop/mouse-native",
+        "/tmp/mouse65-original-apple-header-_l9fj0o8/original5b.cc",
+        "-o",
+        "/tmp/mouse65-original-apple-header-_l9fj0o8/original5b"
+      ],
+      "compileExitCode": 1,
+      "stdout": "",
+      "stderr": "In file included from /tmp/mouse65-original-apple-header-_l9fj0o8/original5b.cc:2:\n/tmp/mouse65-original-apple-header-_l9fj0o8/previous.h:67:76: error: macro \"check\" passed 5 arguments, but takes just 1\n   67 |  bool check(int64_t process,int64_t owner,double epoch,bool owned,double at){\n      |                                                                            ^\nIn file included from /tmp/mouse65-original-apple-header-_l9fj0o8/original5b.cc:1:\n/workspace/scratch/a374ff1d4465/native-menu-peer-review/AssertMacros.h:1291:17: note: macro \"check\" defined here\n 1291 |         #define check(assertion)  __Check(assertion)\n      |                 ^~~~~\n/tmp/mouse65-original-apple-header-_l9fj0o8/previous.h:73:2: error: expected \u2018;\u2019 at end of member declaration\n   73 |  }\n      |  ^\n      |   ;\n/tmp/mouse65-original-apple-header-_l9fj0o8/previous.h:68:3: error: expected primary-expression before \u2018if\u2019\n   68 |   if(!active)return false;\n      |   ^~\n/tmp/mouse65-original-apple-header-_l9fj0o8/previous.h:68:3: error: expected \u2018}\u2019 before \u2018if\u2019\n/tmp/mouse65-original-apple-header-_l9fj0o8/previous.h:67:77: note: to match this \u2018{\u2019\n   67 |  bool check(int64_t process,int64_t owner,double epoch,bool owned,double at){\n      |                                                                             ^\n/tmp/mouse65-original-apple-header-_l9fj0o8/previous.h:68:3: error: cannot convert \u2018<brace-enclosed initializer list>\u2019 to \u2018bool\u2019 in initialization\n   68 |   if(!active)return false;\n      |   ^~\n/tmp/mouse65-original-apple-header-_l9fj0o8/previous.h:68:3: error: expected \u2018;\u2019 before \u2018if\u2019\n",
+      "execution": null
+    },
+    "renamed": {
+      "source": "#include \"/workspace/scratch/a374ff1d4465/native-menu-peer-review/AssertMacros.h\"\n#include \"/mouse65-artifacts/source18-native-menu/desktop/mouse-native/capture-priority-observation.h\"\n#include <cassert>\n#ifndef check\n#error The Apple macro was removed\n#endif\nint main(){mouse_capture_observation::Recorder value;assert(value.begin(1,20,86,900,1000));assert(value.checkOwnershipInterval(20,86,900,true,1001));assert(!value.checkOwnershipInterval(20,87,900,true,1002));}\n",
+      "sourceSHA256": "09f806a7a8d265d185119979154ba93b574baecb6ce179e33f061fe9120c89bb",
+      "command": [
+        "c++",
+        "-std=c++17",
+        "-I",
+        "/mouse65-artifacts/source18-native-menu/desktop/mouse-native",
+        "/tmp/mouse65-original-apple-header-_l9fj0o8/renamed.cc",
+        "-o",
+        "/tmp/mouse65-original-apple-header-_l9fj0o8/renamed"
+      ],
+      "compileExitCode": 0,
+      "stdout": "",
+      "stderr": "",
+      "execution": {
+        "exitCode": 0,
+        "stdout": "",
+        "stderr": ""
+      }
+    }
+  },
+  "newHeaderOnlyIdentifierRenamed": true,
+  "napiOnlyIdentifierRenamed": true,
+  "macroUndefOrOptOutAdded": false,
+  "nativeMacSDKCompilePerformed": false,
+  "nativeMacRuntimePerformed": false
+}

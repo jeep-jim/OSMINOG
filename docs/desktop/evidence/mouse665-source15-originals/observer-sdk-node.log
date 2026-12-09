@@ -1,0 +1,24 @@
+✔ published predecessor registration reads the nested account state without returning credentials (3.629469ms)
+✔ flat or incomplete registration responses cannot silently become a signed predecessor (4.815166ms)
+✔ failed installed assertion records locations without exception values or private paths (0.41152ms)
+✔ Source9 immediate dialog assertion rejects a still-pending shipped renderer offer (8.669608ms)
+✔ the actual save caller waits through shipped renderer state and overlay work before clicking (6.070136ms)
+✔ a late candidate does not grant a second deadline for its asynchronous prompt (14.285111ms)
+✔ missing overlay completion or an unavailable Save control expires without clicking (33.780542ms)
+✔ readiness preserves the strict no-key and no-manager assertions (4.559076ms)
+✔ before and after unlock mismatches retain distinguishable sanitized diagnostics (4.057733ms)
+✔ startup failure executes the precompiled owned helper once with bounded output and no descriptor (1.651377ms)
+✔ the existing shell deadline invokes observation only on failure, before the existing sample (0.196671ms)
+✔ predecessor and ordinary sessions cannot execute the diagnostic helper (1.121301ms)
+✔ foreign or exited child, unowned helper and source or binary changes fail without running (6.311534ms)
+✔ own helper expiry retains its completed AX snapshot and excludes command errors and stderr (0.572849ms)
+✔ foreign owner, changed target and untrusted AX receipts are rejected (2.048045ms)
+✔ observer errors and oversized or incomplete output cannot replace the original failure with a new exception (1.853457ms)
+ℹ tests 16
+ℹ suites 0
+ℹ pass 16
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 212.735873

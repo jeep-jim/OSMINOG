@@ -1,0 +1,36 @@
+............E...E
+======================================================================
+ERROR: test_actual_two_direction_phase_ledger_requires_classic_and_following_grid_counterexample (__main__.SingleGridGestureContracts.test_actual_two_direction_phase_ledger_requires_classic_and_following_grid_counterexample)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/mouse65-macos-single-grid-proof/tools/test_mouse665_gestures_evidence.py", line 370, in test_actual_two_direction_phase_ledger_requires_classic_and_following_grid_counterexample
+    facts = single_grid_ledger(); self.assertFalse(facts['actualInstalled']); self.assertTrue(facts['synthetic']); self.assertIs(self.checked(facts), facts['singleViewReturns'])
+                                                                                                                                 ^^^^^^^^^^^^^^^^^^^
+  File "/tmp/mouse65-macos-single-grid-proof/tools/test_mouse665_gestures_evidence.py", line 367, in checked
+    def checked(self, facts): return G.single_view_returns(facts, G.inputs(facts))
+                                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/mouse65-macos-single-grid-proof/tools/mouse665-gestures-evidence.py", line 441, in single_view_returns
+    need(exact_value(row.get('request'), packet) and isinstance(packet.get('id'), str) and packet['id'] and packet.get('source') == 'trusted-wheel'
+  File "/tmp/mouse65-macos-single-grid-proof/tools/mouse665-owner-evidence.py", line 31, in need
+    raise ValueError(message)
+ValueError: single-grid main request selected a neighbor or another page
+
+======================================================================
+ERROR: test_zero_delta_dom_delivery_is_optional_but_cannot_replace_native_release (__main__.SingleGridGestureContracts.test_zero_delta_dom_delivery_is_optional_but_cannot_replace_native_release)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/mouse65-macos-single-grid-proof/tools/test_mouse665_gestures_evidence.py", line 460, in test_zero_delta_dom_delivery_is_optional_but_cannot_replace_native_release
+    self.checked(facts)
+  File "/tmp/mouse65-macos-single-grid-proof/tools/test_mouse665_gestures_evidence.py", line 367, in checked
+    def checked(self, facts): return G.single_view_returns(facts, G.inputs(facts))
+                                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/mouse65-macos-single-grid-proof/tools/mouse665-gestures-evidence.py", line 441, in single_view_returns
+    need(exact_value(row.get('request'), packet) and isinstance(packet.get('id'), str) and packet['id'] and packet.get('source') == 'trusted-wheel'
+  File "/tmp/mouse65-macos-single-grid-proof/tools/mouse665-owner-evidence.py", line 31, in need
+    raise ValueError(message)
+ValueError: single-grid main request selected a neighbor or another page
+
+----------------------------------------------------------------------
+Ran 17 tests in 2.013s
+
+FAILED (errors=2)

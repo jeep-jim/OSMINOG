@@ -1,0 +1,10 @@
+✔ extensions entry waits for bootstrap privacy classification before showing normal loading UI (10.643964ms)
+✔ extensions entry remains closed when bootstrap classifies the shell as private (4.24505ms)
+ℹ tests 2
+ℹ suites 0
+ℹ pass 2
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 140.961604

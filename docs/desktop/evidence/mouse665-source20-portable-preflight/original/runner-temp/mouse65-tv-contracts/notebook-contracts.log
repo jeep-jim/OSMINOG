@@ -1,0 +1,42 @@
+✔ editing loads the complete original bitmap, while ordinary thumbnails still resize (16.593433ms)
+✔ explicit image edits create a new durable copy with collection still off (8.914168ms)
+✔ archive editor rejects untrusted, invalid, missing and non-Mac requests (14.637495ms)
+✔ late original/preview results are discarded after lock, privacy epoch or deletion (6.399416ms)
+✔ an edit waiting in the archive queue cannot write after its original is removed (3.332864ms)
+✔ note Markdown renders headings, emphasis, lists, tasks, quotes, code and tables (2.720151ms)
+✔ untrusted note text cannot create HTML, load images or inject executable link attributes (0.839546ms)
+✔ format commands preserve all unrelated text and select the edited text (1.06194ms)
+✔ large preview is bounded while source and code content remain exact (54.979367ms)
+✔ notes and window preferences survive a real atomic write and restart without exposing mutable state (28.517719ms)
+✔ fractional notebook coordinates persist and restart at the exact existing integer normalization (6.60036ms)
+✔ concurrent edits with the same revision commit once and preserve the winning text after restart (8.067691ms)
+✔ flush waits for the accepted durable write, while a failed atomic commit retains memory and every old byte until retry (10.50796ms)
+✔ corrupt records, including valid JSON null and false, are never replaced and unused corrupt initialization does not block exit (14.735669ms)
+✔ text, collection, aggregate byte and UI bounds reject oversized changes without touching retained notes (114.126247ms)
+✔ profile-local notebooks refuse linked directories and records and never adopt another profile (5.868407ms)
+✔ an external record replacement and a swapped notebook directory fail closed before commit (79.96ms)
+✔ a second stale store cannot overwrite a record already committed by the first instance (12.450102ms)
+✔ capture-to-notebook is deduplicated and later editing or deleting the note preserves the original archive bytes (31.591116ms)
+✔ trusted IPC enforces request bounds, private/lock state and disposal before any read or side effect (42.844975ms)
+✔ settling privacy restores notebook availability only after normal mode and device unlock (2.390323ms)
+✔ late state, read, copy and export results cannot cross a lock/unlock epoch (9.58572ms)
+✔ a late archive read or delete confirmation cannot create or remove notes after privacy changes (3.001204ms)
+✔ an already accepted edit completes in its original profile after lock, while its late response is withheld (4.577901ms)
+✔ export writes the selected Markdown or text bytes atomically and failed commit preserves the chosen original (4.41078ms)
+✔ export refuses a late save-dialog choice and never returns a success receipt after a lock during the final rename (5.02196ms)
+✔ native notebook copy acceptance awaits the real asynchronous text and hashes only an exact match (2.154698ms)
+✔ native notebook image acceptance reads asynchronous PNG ClipboardItems without the removed readImage API (1.566061ms)
+✔ native input field snapshots execute in a separate guest without main-process lexical variables (4.595527ms)
+✔ native correction preservation accepts only the observed full-pane host transition without rewriting raw snapshots (1.450045ms)
+✔ native correction preservation rejects shifted, clipped, resized, hidden, detached or replaced panes (20.691341ms)
+✔ native correction composites retain stale frames and reject a changed proposal before accepting pixels (2.240829ms)
+✔ native correction readiness rejects visible geometry until both DOM and native elevation are observed (1.03477ms)
+✔ native correction pixel witnesses allow only an opaque self backdrop and still reject altered pixels (2.49375ms)
+ℹ tests 34
+ℹ suites 0
+ℹ pass 34
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 551.221539

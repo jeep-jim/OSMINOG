@@ -1,0 +1,12 @@
+{
+  "artifactId": 16158294754,
+  "zipBytes": 32409120,
+  "zipSHA256": "9cde9e81989b5009a0c00d3ed9f95bdcd655e9ea0c95fc56f53bdad680ddf7ff",
+  "members": 338,
+  "expandedBytes": 129191053,
+  "safePaths": true,
+  "crcAll": true,
+  "allMemberSHA256AndExtractedBytesVerified": true,
+  "recoveredAfterEnvironmentReset": true,
+  "elapsedSeconds": 1.863
+}

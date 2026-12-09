@@ -43,13 +43,13 @@ with tempfile.TemporaryDirectory(prefix='.install-', dir=root) as scratch:
     target = scratch / 'release'; target.mkdir()
     with tarfile.open(bundle, 'r:gz') as archive:
         members = archive.getmembers()
-        assert 10 <= len(members) <= 60 and sum(m.size for m in members) <= 150 * 1024 * 1024
+        assert 41 <= len(members) <= 92 and sum(m.size for m in members) <= 150 * 1024 * 1024
         names = set()
         for entry in members:
             name = entry.name
             assert entry.isfile() and not name.startswith('/') and all(p not in ('', '.', '..') for p in name.split('/'))
             assert re.fullmatch('[A-Za-z0-9._/-]+', name) and name not in names
-            assert name == 'manifest.json' or name == 'runtime/bin/node' or name.startswith(('desktop/', 'services/mouse-identity/', 'tools/', 'infra/mouse-services/'))
+            assert name == 'manifest.json' or name == 'runtime/bin/node' or name.startswith(('desktop/', 'services/mouse-identity/', 'tools/', 'infra/mouse-services/', 'shared/mouse-avatars/'))
             names.add(name)
             destination = target / name; destination.parent.mkdir(parents=True, mode=0o700, exist_ok=True)
             with archive.extractfile(entry) as source, destination.open('xb') as out:
@@ -57,6 +57,11 @@ with tempfile.TemporaryDirectory(prefix='.install-', dir=root) as scratch:
             destination.chmod(0o700 if name == 'runtime/bin/node' else 0o600)
     manifest = json.loads((target / 'manifest.json').read_text())
     assert manifest['schema'] == 1 and manifest['source'] == args.source
+    assert manifest.get('features') == {'connectionRequests': 1, 'avatarPresets': 1}
+    assert 'services/mouse-identity/connections.cjs' in manifest['files']
+    assert 'services/mouse-identity/avatar-catalog.cjs' in manifest['files']
+    assert 'shared/mouse-avatars/manifest.json' in manifest['files']
+    assert len([name for name in manifest['files'] if name.startswith('shared/mouse-avatars/png/')]) == 30
     assert set(manifest['files']) == names - {'manifest.json'}
     for name, expected in manifest['files'].items():
         file = target / name
@@ -73,7 +78,9 @@ with tempfile.TemporaryDirectory(prefix='.install-', dir=root) as scratch:
 env = dict(os.environ, MOUSE_ID_DATA_DIR=str(root / 'identity'), MOUSE_ID_PORT='8788', MOUSE_ID_TRUST_LOOPBACK_PROXY='1')
 public = json.loads(subprocess.check_output([str(release / 'runtime/bin/node'),
                     str(release / 'services/mouse-identity/main.cjs'), '--init'], env=env, text=True))
-assert set(public) == {'v', 'registryId', 'issuerKeyId', 'serverPublicKey'}
+assert set(public) == {'v', 'registryId', 'issuerKeyId', 'serverPublicKey', 'connectionRequests', 'avatarPresets'}
+assert public['connectionRequests'] == {'version': 1, 'purposes': ['files', 'screen']}
+assert public['avatarPresets'] == 1
 current = root / 'current'; previous = os.readlink(current) if current.is_symlink() else None
 assert not current.exists() or current.is_symlink()
 next_link = root / 'next'; assert not next_link.exists() and not next_link.is_symlink()
@@ -126,6 +133,11 @@ try:
         except OSError:
             time.sleep(0.5)
     assert health == {'ok': True, 'service': 'mouse-identity', 'schema': 1}
+    running_request = urllib.request.Request('http://127.0.0.1:8788/v1/accounts/info',
+        headers={'X-Forwarded-Proto': 'https', 'X-Real-IP': '127.0.0.1'})
+    with urllib.request.urlopen(running_request, timeout=2) as response:
+        running_public = json.loads(response.read(4096))
+    assert running_public == public
     for name in units:
         subprocess.run(['systemctl', '--user', 'is-active', '--quiet', name + '.service'], check=True)
 except BaseException:

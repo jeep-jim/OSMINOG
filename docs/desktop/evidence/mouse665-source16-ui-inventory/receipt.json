@@ -1,0 +1,50 @@
+{
+  "schema": 1,
+  "source16": {
+    "sha": "a72dcbd306abd3969b5366917fdba0dd3cb436fd",
+    "runId": "48023281778",
+    "attempt": "1"
+  },
+  "artifact": {
+    "id": 16151474797,
+    "name": "mouse65-macos-ui-failure-diagnostics-1",
+    "bytes": 15157959,
+    "sha256": "898bc35638ed3a6008a654a933f80eb4be3c3a0b66c872128a27a695a3767806"
+  },
+  "actualSource16UIStep": {
+    "number": 12,
+    "conclusion": "failure"
+  },
+  "originalFailure": {
+    "inventoryCount": 130,
+    "sourceLimit": 106,
+    "message": "Mac62 native: missing/bloated proof inventory",
+    "summaryPresent": false,
+    "originalInventoryUnchanged": true
+  },
+  "budget": {
+    "retained": 100,
+    "glassPaintUnderPNG": 18,
+    "roomCapacityPNG": 6,
+    "themeTemperaturePNG": 6,
+    "total": 130
+  },
+  "patchedInventoryReplay": {
+    "allOriginal130NamesSizesAndSHA256Match": true,
+    "firstExtra131Refused": true,
+    "extraMessage": "Mac62 native: missing/bloated proof inventory",
+    "originalsChanged": false,
+    "temporaryCopyRemoved": true
+  },
+  "sourceFiles": {
+    "tools/mouse665-macos-core.py": "ebea5cc1cec89d069ddf5e342ea1871203caf543d5cd15c3167616da70025eeb",
+    "tools/mouse665-macos-native.py": "7a6175c37677179b19907ae008d7ed7be910ada046d23233f2abdc830b9aaa9c",
+    "tools/test_mouse665_ui_inventory.py": "a5c6a8724a2a796479ea6e41b275e6d8ce499743fa58bc3283058d98a169f7d6",
+    "tools/fixtures/mouse665-ui-source16-inventory.json": "a0e31635dc883a6b22d1800e5d266fca878603c12fb8e575370fcf82fd560c85"
+  },
+  "originalCoreSHA256": "d2c165a5a97f2f6dbee267652b5a5f46c338ed8748363056a29e2d9cd71346c5",
+  "wholeSource16Acceptance": false,
+  "boundary": "Original Source16 failure remains failed. This proves only the corrected inventory budget. No synthetic candidate summary, native rerun, pin, source activation or publication is performed.",
+  "focusedRegressionCommand": "python3 -B -m unittest discover -s tools -p test_mouse665_ui_inventory.py -v",
+  "focusedRegressionsExecutedByReplay": false
+}

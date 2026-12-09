@@ -1,0 +1,677 @@
+{
+  "passed": true,
+  "fixture": "owned IPC, real Chromium renderer and bundled PNGs",
+  "checks": [
+    {
+      "name": "first-run-opens-once-through-native-overlay-hold-and-loads-all-30-bundled-images",
+      "passed": true
+    },
+    {
+      "name": "locked-rare-portraits-remain-browsable-with-real-condition-and-cannot-submit",
+      "passed": true
+    },
+    {
+      "name": "keyboard-selection-submits-only-preset-id-and-completed-first-run-does-not-repeat",
+      "passed": true
+    },
+    {
+      "name": "settings-reopens-current-character-and-keeps-custom-photo-action",
+      "passed": true
+    },
+    {
+      "name": "first-run-Escape-is-one-persisted-skip-without-selecting-a-character",
+      "passed": true
+    },
+    {
+      "name": "existing-photo-and-previous-skip-are-preserved-without-an-automatic-picker",
+      "passed": true
+    },
+    {
+      "name": "grant-refresh-enables-rare-selection-and-refusal-keeps-dialog-and-previous-avatar",
+      "passed": true
+    },
+    {
+      "name": "dark-and-light-layouts-keep-all-30-circular-portraits-and-readable-names-with-scrolling-at-normal-and-800x600-sizes",
+      "passed": true
+    },
+    {
+      "name": "English-copy-updates-without-changing-selected-character",
+      "passed": true
+    },
+    {
+      "name": "private-mode-closes-picker-and-a-late-selection-reply-cannot-reveal-the-profile",
+      "passed": true
+    }
+  ],
+  "errors": [],
+  "geometry": {
+    "x": 20,
+    "y": 20,
+    "right": 780,
+    "bottom": 580,
+    "width": 760,
+    "scrollWidth": 758,
+    "clientWidth": 758,
+    "gridScroll": true,
+    "cards": [
+      {
+        "id": "mouse-m01-erik",
+        "height": 120,
+        "portraitWidth": 84,
+        "portraitHeight": 84,
+        "nameHeight": 14.296875,
+        "portraitBottom": 92,
+        "nameTop": 97,
+        "nameBottom": 111.296875
+      },
+      {
+        "id": "mouse-m02-tobi",
+        "height": 120,
+        "portraitWidth": 84,
+        "portraitHeight": 84,
+        "nameHeight": 14.296875,
+        "portraitBottom": 92,
+        "nameTop": 97,
+        "nameBottom": 111.296875
+      },
+      {
+        "id": "mouse-m03-kai",
+        "height": 120,
+        "portraitWidth": 84,
+        "portraitHeight": 84,
+        "nameHeight": 14.296875,
+        "portraitBottom": 92,
+        "nameTop": 97,
+        "nameBottom": 111.296875
+      },
+      {
+        "id": "mouse-m04-rio",
+        "height": 120,
+        "portraitWidth": 84,
+        "portraitHeight": 84,
+        "nameHeight": 14.296875,
+        "portraitBottom": 92,
+        "nameTop": 97,
+        "nameBottom": 111.296875
+      },
+      {
+        "id": "mouse-m05-finn",
+        "height": 120,
+        "portraitWidth": 84,
+        "portraitHeight": 84,
+        "nameHeight": 14.296875,
+        "portraitBottom": 92,
+        "nameTop": 97,
+        "nameBottom": 111.296875
+      },
+      {
+        "id": "mouse-m06-bruno",
+        "height": 120,
+        "portraitWidth": 84,
+        "portraitHeight": 84,
+        "nameHeight": 14.296875,
+        "portraitBottom": 92,
+        "nameTop": 97,
+        "nameBottom": 111.296875
+      },
+      {
+        "id": "mouse-m07-niko",
+        "height": 120,
+        "portraitWidth": 84,
+        "portraitHeight": 84,
+        "nameHeight": 14.296875,
+        "portraitBottom": 92,
+        "nameTop": 97,
+        "nameBottom": 111.296875
+      },
+      {
+        "id": "mouse-m08-rami",
+        "height": 120,
+        "portraitWidth": 84,
+        "portraitHeight": 84,
+        "nameHeight": 14.296875,
+        "portraitBottom": 92,
+        "nameTop": 97,
+        "nameBottom": 111.296875
+      },
+      {
+        "id": "mouse-m09-oskar",
+        "height": 120,
+        "portraitWidth": 84,
+        "portraitHeight": 84,
+        "nameHeight": 14.296875,
+        "portraitBottom": 92,
+        "nameTop": 97,
+        "nameBottom": 111.296875
+      },
+      {
+        "id": "mouse-m10-lev",
+        "height": 120,
+        "portraitWidth": 84,
+        "portraitHeight": 84,
+        "nameHeight": 14.296875,
+        "portraitBottom": 92,
+        "nameTop": 97,
+        "nameBottom": 111.296875
+      },
+      {
+        "id": "mouse-m11-ben",
+        "height": 120,
+        "portraitWidth": 84,
+        "portraitHeight": 84,
+        "nameHeight": 14.296875,
+        "portraitBottom": 92,
+        "nameTop": 97,
+        "nameBottom": 111.296875
+      },
+      {
+        "id": "mouse-m12-arlo",
+        "height": 120,
+        "portraitWidth": 84,
+        "portraitHeight": 84,
+        "nameHeight": 14.296875,
+        "portraitBottom": 92,
+        "nameTop": 97,
+        "nameBottom": 111.296875
+      },
+      {
+        "id": "mouse-m13-zed",
+        "height": 120,
+        "portraitWidth": 84,
+        "portraitHeight": 84,
+        "nameHeight": 14.296875,
+        "portraitBottom": 92,
+        "nameTop": 97,
+        "nameBottom": 111.296875
+      },
+      {
+        "id": "mouse-m14-milo",
+        "height": 120,
+        "portraitWidth": 84,
+        "portraitHeight": 84,
+        "nameHeight": 14.296875,
+        "portraitBottom": 92,
+        "nameTop": 97,
+        "nameBottom": 111.296875
+      },
+      {
+        "id": "mouse-m15-rudi",
+        "height": 120,
+        "portraitWidth": 84,
+        "portraitHeight": 84,
+        "nameHeight": 14.296875,
+        "portraitBottom": 92,
+        "nameTop": 97,
+        "nameBottom": 111.296875
+      },
+      {
+        "id": "mouse-f01-leya",
+        "height": 120,
+        "portraitWidth": 84,
+        "portraitHeight": 84,
+        "nameHeight": 14.296875,
+        "portraitBottom": 92,
+        "nameTop": 97,
+        "nameBottom": 111.296875
+      },
+      {
+        "id": "mouse-f02-nika",
+        "height": 120,
+        "portraitWidth": 84,
+        "portraitHeight": 84,
+        "nameHeight": 14.296875,
+        "portraitBottom": 92,
+        "nameTop": 97,
+        "nameBottom": 111.296875
+      },
+      {
+        "id": "mouse-f03-iskra",
+        "height": 120,
+        "portraitWidth": 84,
+        "portraitHeight": 84,
+        "nameHeight": 14.296875,
+        "portraitBottom": 92,
+        "nameTop": 97,
+        "nameBottom": 111.296875
+      },
+      {
+        "id": "mouse-f04-mei",
+        "height": 120,
+        "portraitWidth": 84,
+        "portraitHeight": 84,
+        "nameHeight": 14.296875,
+        "portraitBottom": 92,
+        "nameTop": 97,
+        "nameBottom": 111.296875
+      },
+      {
+        "id": "mouse-f05-rina",
+        "height": 120,
+        "portraitWidth": 84,
+        "portraitHeight": 84,
+        "nameHeight": 14.296875,
+        "portraitBottom": 92,
+        "nameTop": 97,
+        "nameBottom": 111.296875
+      },
+      {
+        "id": "mouse-f06-vera",
+        "height": 120,
+        "portraitWidth": 84,
+        "portraitHeight": 84,
+        "nameHeight": 14.296875,
+        "portraitBottom": 92,
+        "nameTop": 97,
+        "nameBottom": 111.296875
+      },
+      {
+        "id": "mouse-f07-luna",
+        "height": 120,
+        "portraitWidth": 84,
+        "portraitHeight": 84,
+        "nameHeight": 14.296875,
+        "portraitBottom": 92,
+        "nameTop": 97,
+        "nameBottom": 111.296875
+      },
+      {
+        "id": "mouse-f08-taya",
+        "height": 120,
+        "portraitWidth": 84,
+        "portraitHeight": 84,
+        "nameHeight": 14.296875,
+        "portraitBottom": 92,
+        "nameTop": 97,
+        "nameBottom": 111.296875
+      },
+      {
+        "id": "mouse-f09-zoya",
+        "height": 120,
+        "portraitWidth": 84,
+        "portraitHeight": 84,
+        "nameHeight": 14.296875,
+        "portraitBottom": 92,
+        "nameTop": 97,
+        "nameBottom": 111.296875
+      },
+      {
+        "id": "mouse-f10-yuna",
+        "height": 120,
+        "portraitWidth": 84,
+        "portraitHeight": 84,
+        "nameHeight": 14.296875,
+        "portraitBottom": 92,
+        "nameTop": 97,
+        "nameBottom": 111.296875
+      },
+      {
+        "id": "mouse-f11-mira",
+        "height": 120,
+        "portraitWidth": 84,
+        "portraitHeight": 84,
+        "nameHeight": 14.296875,
+        "portraitBottom": 92,
+        "nameTop": 97,
+        "nameBottom": 111.296875
+      },
+      {
+        "id": "mouse-f12-fibi",
+        "height": 120,
+        "portraitWidth": 84,
+        "portraitHeight": 84,
+        "nameHeight": 14.296875,
+        "portraitBottom": 92,
+        "nameTop": 97,
+        "nameBottom": 111.296875
+      },
+      {
+        "id": "mouse-f13-dara",
+        "height": 120,
+        "portraitWidth": 84,
+        "portraitHeight": 84,
+        "nameHeight": 14.296875,
+        "portraitBottom": 92,
+        "nameTop": 97,
+        "nameBottom": 111.296875
+      },
+      {
+        "id": "mouse-f14-elya",
+        "height": 120,
+        "portraitWidth": 84,
+        "portraitHeight": 84,
+        "nameHeight": 14.296875,
+        "portraitBottom": 92,
+        "nameTop": 97,
+        "nameBottom": 111.296875
+      },
+      {
+        "id": "mouse-f15-kira",
+        "height": 120,
+        "portraitWidth": 84,
+        "portraitHeight": 84,
+        "nameHeight": 14.296875,
+        "portraitBottom": 92,
+        "nameTop": 97,
+        "nameBottom": 111.296875
+      }
+    ]
+  },
+  "normalGeometry": {
+    "x": 160,
+    "y": 90,
+    "right": 1020,
+    "bottom": 790,
+    "width": 860,
+    "scrollWidth": 858,
+    "clientWidth": 858,
+    "gridScroll": true,
+    "cards": [
+      {
+        "id": "mouse-m01-erik",
+        "height": 120,
+        "portraitWidth": 84,
+        "portraitHeight": 84,
+        "nameHeight": 14.296875,
+        "portraitBottom": 92,
+        "nameTop": 97,
+        "nameBottom": 111.296875
+      },
+      {
+        "id": "mouse-m02-tobi",
+        "height": 120,
+        "portraitWidth": 84,
+        "portraitHeight": 84,
+        "nameHeight": 14.296875,
+        "portraitBottom": 92,
+        "nameTop": 97,
+        "nameBottom": 111.296875
+      },
+      {
+        "id": "mouse-m03-kai",
+        "height": 120,
+        "portraitWidth": 84,
+        "portraitHeight": 84,
+        "nameHeight": 14.296875,
+        "portraitBottom": 92,
+        "nameTop": 97,
+        "nameBottom": 111.296875
+      },
+      {
+        "id": "mouse-m04-rio",
+        "height": 120,
+        "portraitWidth": 84,
+        "portraitHeight": 84,
+        "nameHeight": 14.296875,
+        "portraitBottom": 92,
+        "nameTop": 97,
+        "nameBottom": 111.296875
+      },
+      {
+        "id": "mouse-m05-finn",
+        "height": 120,
+        "portraitWidth": 84,
+        "portraitHeight": 84,
+        "nameHeight": 14.296875,
+        "portraitBottom": 92,
+        "nameTop": 97,
+        "nameBottom": 111.296875
+      },
+      {
+        "id": "mouse-m06-bruno",
+        "height": 120,
+        "portraitWidth": 84,
+        "portraitHeight": 84,
+        "nameHeight": 14.296875,
+        "portraitBottom": 92,
+        "nameTop": 97,
+        "nameBottom": 111.296875
+      },
+      {
+        "id": "mouse-m07-niko",
+        "height": 120,
+        "portraitWidth": 84,
+        "portraitHeight": 84,
+        "nameHeight": 14.296875,
+        "portraitBottom": 92,
+        "nameTop": 97,
+        "nameBottom": 111.296875
+      },
+      {
+        "id": "mouse-m08-rami",
+        "height": 120,
+        "portraitWidth": 84,
+        "portraitHeight": 84,
+        "nameHeight": 14.296875,
+        "portraitBottom": 92,
+        "nameTop": 97,
+        "nameBottom": 111.296875
+      },
+      {
+        "id": "mouse-m09-oskar",
+        "height": 120,
+        "portraitWidth": 84,
+        "portraitHeight": 84,
+        "nameHeight": 14.296875,
+        "portraitBottom": 92,
+        "nameTop": 97,
+        "nameBottom": 111.296875
+      },
+      {
+        "id": "mouse-m10-lev",
+        "height": 120,
+        "portraitWidth": 84,
+        "portraitHeight": 84,
+        "nameHeight": 14.296875,
+        "portraitBottom": 92,
+        "nameTop": 97,
+        "nameBottom": 111.296875
+      },
+      {
+        "id": "mouse-m11-ben",
+        "height": 120,
+        "portraitWidth": 84,
+        "portraitHeight": 84,
+        "nameHeight": 14.296875,
+        "portraitBottom": 92,
+        "nameTop": 97,
+        "nameBottom": 111.296875
+      },
+      {
+        "id": "mouse-m12-arlo",
+        "height": 120,
+        "portraitWidth": 84,
+        "portraitHeight": 84,
+        "nameHeight": 14.296875,
+        "portraitBottom": 92,
+        "nameTop": 97,
+        "nameBottom": 111.296875
+      },
+      {
+        "id": "mouse-m13-zed",
+        "height": 120,
+        "portraitWidth": 84,
+        "portraitHeight": 84,
+        "nameHeight": 14.296875,
+        "portraitBottom": 92,
+        "nameTop": 97,
+        "nameBottom": 111.296875
+      },
+      {
+        "id": "mouse-m14-milo",
+        "height": 120,
+        "portraitWidth": 84,
+        "portraitHeight": 84,
+        "nameHeight": 14.296875,
+        "portraitBottom": 92,
+        "nameTop": 97,
+        "nameBottom": 111.296875
+      },
+      {
+        "id": "mouse-m15-rudi",
+        "height": 120,
+        "portraitWidth": 84,
+        "portraitHeight": 84,
+        "nameHeight": 14.296875,
+        "portraitBottom": 92,
+        "nameTop": 97,
+        "nameBottom": 111.296875
+      },
+      {
+        "id": "mouse-f01-leya",
+        "height": 120,
+        "portraitWidth": 84,
+        "portraitHeight": 84,
+        "nameHeight": 14.296875,
+        "portraitBottom": 92,
+        "nameTop": 97,
+        "nameBottom": 111.296875
+      },
+      {
+        "id": "mouse-f02-nika",
+        "height": 120,
+        "portraitWidth": 84,
+        "portraitHeight": 84,
+        "nameHeight": 14.296875,
+        "portraitBottom": 92,
+        "nameTop": 97,
+        "nameBottom": 111.296875
+      },
+      {
+        "id": "mouse-f03-iskra",
+        "height": 120,
+        "portraitWidth": 84,
+        "portraitHeight": 84,
+        "nameHeight": 14.296875,
+        "portraitBottom": 92,
+        "nameTop": 97,
+        "nameBottom": 111.296875
+      },
+      {
+        "id": "mouse-f04-mei",
+        "height": 120,
+        "portraitWidth": 84,
+        "portraitHeight": 84,
+        "nameHeight": 14.296875,
+        "portraitBottom": 92,
+        "nameTop": 97,
+        "nameBottom": 111.296875
+      },
+      {
+        "id": "mouse-f05-rina",
+        "height": 120,
+        "portraitWidth": 84,
+        "portraitHeight": 84,
+        "nameHeight": 14.296875,
+        "portraitBottom": 92,
+        "nameTop": 97,
+        "nameBottom": 111.296875
+      },
+      {
+        "id": "mouse-f06-vera",
+        "height": 120,
+        "portraitWidth": 84,
+        "portraitHeight": 84,
+        "nameHeight": 14.296875,
+        "portraitBottom": 92,
+        "nameTop": 97,
+        "nameBottom": 111.296875
+      },
+      {
+        "id": "mouse-f07-luna",
+        "height": 120,
+        "portraitWidth": 84,
+        "portraitHeight": 84,
+        "nameHeight": 14.296875,
+        "portraitBottom": 92,
+        "nameTop": 97,
+        "nameBottom": 111.296875
+      },
+      {
+        "id": "mouse-f08-taya",
+        "height": 120,
+        "portraitWidth": 84,
+        "portraitHeight": 84,
+        "nameHeight": 14.296875,
+        "portraitBottom": 92,
+        "nameTop": 97,
+        "nameBottom": 111.296875
+      },
+      {
+        "id": "mouse-f09-zoya",
+        "height": 120,
+        "portraitWidth": 84,
+        "portraitHeight": 84,
+        "nameHeight": 14.296875,
+        "portraitBottom": 92,
+        "nameTop": 97,
+        "nameBottom": 111.296875
+      },
+      {
+        "id": "mouse-f10-yuna",
+        "height": 120,
+        "portraitWidth": 84,
+        "portraitHeight": 84,
+        "nameHeight": 14.296875,
+        "portraitBottom": 92,
+        "nameTop": 97,
+        "nameBottom": 111.296875
+      },
+      {
+        "id": "mouse-f11-mira",
+        "height": 120,
+        "portraitWidth": 84,
+        "portraitHeight": 84,
+        "nameHeight": 14.296875,
+        "portraitBottom": 92,
+        "nameTop": 97,
+        "nameBottom": 111.296875
+      },
+      {
+        "id": "mouse-f12-fibi",
+        "height": 120,
+        "portraitWidth": 84,
+        "portraitHeight": 84,
+        "nameHeight": 14.296875,
+        "portraitBottom": 92,
+        "nameTop": 97,
+        "nameBottom": 111.296875
+      },
+      {
+        "id": "mouse-f13-dara",
+        "height": 120,
+        "portraitWidth": 84,
+        "portraitHeight": 84,
+        "nameHeight": 14.296875,
+        "portraitBottom": 92,
+        "nameTop": 97,
+        "nameBottom": 111.296875
+      },
+      {
+        "id": "mouse-f14-elya",
+        "height": 120,
+        "portraitWidth": 84,
+        "portraitHeight": 84,
+        "nameHeight": 14.296875,
+        "portraitBottom": 92,
+        "nameTop": 97,
+        "nameBottom": 111.296875
+      },
+      {
+        "id": "mouse-f15-kira",
+        "height": 120,
+        "portraitWidth": 84,
+        "portraitHeight": 84,
+        "nameHeight": 14.296875,
+        "portraitBottom": 92,
+        "nameTop": 97,
+        "nameBottom": 111.296875
+      }
+    ]
+  },
+  "scroll": {
+    "top": 718,
+    "selectedTop": 182,
+    "selectedBottom": 302,
+    "height": 307.5
+  }
+}

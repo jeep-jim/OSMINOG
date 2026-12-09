@@ -1,0 +1,230 @@
+{
+  "schema": 1,
+  "decision": "SCOPED_APPROVE",
+  "scope": "Immutable successor delta resolves the original renderer card-completeness HOLD. Native CSS/compositor causality remains pending.",
+  "source": {
+    "sha": "a0afd7136cccd631827d88bf97fd207eef27f725",
+    "tree": "8d5332397eeac5509102768049f85db84bfa66a2",
+    "parent": "886f9704f967bfd2141191ae8e727ff13dd6d2ad",
+    "path": "/mouse65-artifacts/source19-owner-controls",
+    "cleanBeforeAndAfter": true
+  },
+  "changedCode": [
+    "desktop/mouse-room-tabs.test.cjs",
+    "tools/mouse-room-tabs-ui-check.cjs",
+    "tools/mouse665-renderer-evidence.py",
+    "tools/test_mouse665_owner_evidence.py"
+  ],
+  "appendOnlyDocumentationFiles": 7,
+  "originalHoldPreserved": {
+    "path": "/mouse65-artifacts/source19-owner-controls/docs/desktop/evidence/mouse665-source18-owner-controls/receipt-886-hold.json",
+    "sha256": "833246581ae85f10f14e71c8b550dbcd00c8b9d25f48005bf0d727403c213a7c"
+  },
+  "originalCounterexamplePreserved": {
+    "path": "/mouse65-artifacts/source19-owner-controls/docs/desktop/evidence/mouse665-source18-owner-controls/empty-card-controls-counterexample.json",
+    "sha256": "d6ce60d1eebc5807694dd9c0ba8cf38a802d76997c4a66532755cf40696812dc"
+  },
+  "expectedIdentityBinding": {
+    "rows": [
+      "fixture-new-1",
+      "room-a-extra-1",
+      "room-a-extra-3"
+    ],
+    "controlsPerState": 12,
+    "states": [
+      [
+        "light",
+        "light"
+      ],
+      [
+        "light",
+        "glass"
+      ],
+      [
+        "dark",
+        "dark"
+      ],
+      [
+        "dark",
+        "glass"
+      ]
+    ],
+    "derivation": [
+      "Fresh RoomHost resets sequence to0 and seeds12 placed plus3 named outside tabs.",
+      "Existing native transport fixture closes room-a-extra-2.",
+      "Exactly one ordinary new-tab in this fresh-host section returns fixture-new-1.",
+      "Existing browser openPage calls MouseTabOrder.insertAtRoomBoundary; an outside new tab is inserted before remaining outside tabs.",
+      "Read-only before/opened/afterDismiss snapshots retain exact12 placed, expected outside IDs, epoch/tree/slots/pins/active; host independently supplies current main IDs and slots.",
+      "Reader uses three fixed scenario identities for each DOM row list and shared control validation; report rowIds cannot define its own expected set."
+    ],
+    "membershipSortBoundary": "capacity.readback.outside and host.main are sorted membership observations. The fixed scenario order independently constrains DOM rows/controls; those host arrays are not represented as a separate ordered-tab witness."
+  },
+  "sourceMap": {
+    "ownedFiles": 509,
+    "ownerFingerprintFiles": 518,
+    "packagedFiles": 226,
+    "allChangedInputsCovered": true,
+    "changedPackagedRuntimeFiles": 0,
+    "metadataChanged": false,
+    "nineAuthorFiles": {
+      "desktop/mouse-665-fullscreen-smoke.cjs": {
+        "bytes": 47550,
+        "sha256": "5bedb51e982727c1af6350edffb8472ca7e9a52a80be79ce76ab23ad91ce07c8"
+      },
+      "desktop/mouse-room-tabs.test.cjs": {
+        "bytes": 26571,
+        "sha256": "494d60cf56be9d24038e9f7d7be044c88ab94a28d08c4c28dc06bb8317c45522"
+      },
+      "desktop/mouse/room-tabs.css": {
+        "bytes": 10032,
+        "sha256": "37db711ebec69230bb625cd2ebd85c6d28d260b6d095eb1326496b552a16ac8c"
+      },
+      "tools/mouse-room-tabs-ui-check.cjs": {
+        "bytes": 53043,
+        "sha256": "6e87762b56151c7ce84147e0285f86ec378e793d7574862024f6b5a76a592fd6"
+      },
+      "tools/mouse665-fullscreen-evidence.py": {
+        "bytes": 44596,
+        "sha256": "d26b5d461653e6e1ce03b109ca4964d8ae2954c5fe77bc5b935af77a7d06b259"
+      },
+      "tools/mouse665-macos-native.py": {
+        "bytes": 15630,
+        "sha256": "1625a2856bd1a09fc0185a13449bdaa751280fbeba19840fd19a47264a358413"
+      },
+      "tools/mouse665-renderer-evidence.py": {
+        "bytes": 26278,
+        "sha256": "8c72561b82ce415b653de151fff556de838cd6f78263b48d156036aeb42ff238"
+      },
+      "tools/test_mouse665_owner_evidence.py": {
+        "bytes": 50311,
+        "sha256": "961e26ff0d580dc45e0991ebce6245ad5ffc332474d594e6b3d9d5e3071db853"
+      },
+      "tools/test_mouse665_sidebar_underlay.py": {
+        "bytes": 26718,
+        "sha256": "94cd31017ca1d8406c55548d2db579f68d011fd0a59fb4bc3fb1919286e9cdc0"
+      }
+    }
+  },
+  "retainedExactFrom886": {
+    "desktop/mouse/room-tabs.css": {
+      "bytes": 10032,
+      "sha256": "37db711ebec69230bb625cd2ebd85c6d28d260b6d095eb1326496b552a16ac8c"
+    },
+    "desktop/mouse-665-fullscreen-smoke.cjs": {
+      "bytes": 47550,
+      "sha256": "5bedb51e982727c1af6350edffb8472ca7e9a52a80be79ce76ab23ad91ce07c8"
+    },
+    "tools/mouse665-fullscreen-evidence.py": {
+      "bytes": 44596,
+      "sha256": "d26b5d461653e6e1ce03b109ca4964d8ae2954c5fe77bc5b935af77a7d06b259"
+    },
+    "tools/mouse665-macos-native.py": {
+      "bytes": 15630,
+      "sha256": "1625a2856bd1a09fc0185a13449bdaa751280fbeba19840fd19a47264a358413"
+    },
+    ".github/workflows/mouse-macos-ui65.yml": {
+      "bytes": 32737,
+      "sha256": "b40443986a604b35a39b4cdb26ccafd06c75089561d8d938e1a33720927733aa"
+    }
+  },
+  "retainedGates": "Whole native fullscreen producer/reader, shared drawer_controls, CSS, workflow, pixel/alpha tolerance2, inputs and deadlines are byte-identical; none are in the four-file delta.",
+  "authorFocusedLogs": {
+    "node": {
+      "passed": 1,
+      "failed": 0,
+      "skipped": 0,
+      "sha256": "4f134c8754d738309d5506f1758cec0e0529ee0c7f0972338f21cc7285388b32"
+    },
+    "python": {
+      "passed": 2,
+      "failed": 0,
+      "sha256": "8a71d5cf6f17c1ea2985a55297c00652d0620a3137ee5c94561628df95e93924"
+    },
+    "repeatedByPeer": false
+  },
+  "independentReplay": {
+    "path": "/mouse65-artifacts/source19-drawer-successor-review/omission-order-replay.json",
+    "bytes": 1800,
+    "sha256": "c928e0f2d7c6bb619aa9b40bb3703ee9eae5a67e7f9b99963cc57ce6facf84e3",
+    "results": [
+      {
+        "case": "complete",
+        "old886": {
+          "accepted": true,
+          "controlCounts": [
+            12,
+            12,
+            12,
+            12
+          ]
+        },
+        "newA0": {
+          "accepted": true,
+          "controlCounts": [
+            12,
+            12,
+            12,
+            12
+          ]
+        }
+      },
+      {
+        "case": "all-card-controls-removed",
+        "old886": {
+          "accepted": true,
+          "controlCounts": [
+            3,
+            3,
+            3,
+            3
+          ]
+        },
+        "newA0": {
+          "accepted": false,
+          "error": "Mac62 native: all three exact outside cards from the preceding transition are required"
+        }
+      },
+      {
+        "case": "two-of-three-cards-removed",
+        "old886": {
+          "accepted": true,
+          "controlCounts": [
+            6,
+            6,
+            6,
+            6
+          ]
+        },
+        "newA0": {
+          "accepted": false,
+          "error": "Mac62 native: all three exact outside cards from the preceding transition are required"
+        }
+      },
+      {
+        "case": "reversed-cards-and-controls",
+        "old886": {
+          "accepted": true,
+          "controlCounts": [
+            12,
+            12,
+            12,
+            12
+          ]
+        },
+        "newA0": {
+          "accepted": false,
+          "error": "Mac62 native: all three exact outside cards from the preceding transition are required"
+        }
+      }
+    ]
+  },
+  "limits": {
+    "broadSuitesRun": false,
+    "original13MemberReplayRepeated": false,
+    "actualLocalChromium": false,
+    "actualNative": false,
+    "source18OriginalFailureChanged": false,
+    "foreignFilesModified": false,
+    "keychainAuthoredTreeModified": false
+  }
+}

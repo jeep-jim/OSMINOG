@@ -1,0 +1,323 @@
+{
+  "schema": 1,
+  "scope": "Bounded read-only facts/design review; no permission determination, UI action, credential entry, implementation, ACL/item operation or migration acceptance",
+  "source": {
+    "sha": "a72dcbd306abd3969b5366917fdba0dd3cb436fd",
+    "runId": "48023281778",
+    "attempt": "1"
+  },
+  "execution": {
+    "sha": "a72dcbd306abd3969b5366917fdba0dd3cb436fd",
+    "runId": "48023281778",
+    "attempt": "1"
+  },
+  "sourceClean": true,
+  "originalInputs": [
+    {
+      "path": "/mouse65-artifacts/source16/precheck/macos/upgrades/account64/account-upgrade-keychain.json",
+      "bytes": 556,
+      "sha256": "7b481b5eab7a13bf9755fcf49ea9eb85386d37220fad3318fb68dc88a13969b3"
+    },
+    {
+      "path": "/mouse65-artifacts/source16/precheck/macos/upgrades/account64/account-upgrade64.json",
+      "bytes": 10310,
+      "sha256": "cf4e875daea854da010a23df072fee01cc3506fc59d967f51053dfdb7a3376b7"
+    },
+    {
+      "path": "/mouse65-artifacts/source16/precheck/macos/upgrades/account64/account-upgrade65.json",
+      "bytes": 4684,
+      "sha256": "fcdcf8da7ccc6a37a17b0460cf3c59fa5d9ee0af46c27db4a2ffec6f62ca8071"
+    },
+    {
+      "path": "/mouse65-artifacts/source16/precheck/macos/upgrades/account64/account665-upgrade.json",
+      "bytes": 7811,
+      "sha256": "3e18d88351d709849f7fa322e53c39a6c28510f89e41bdaa9d527b24f89ef4b0"
+    },
+    {
+      "path": "/mouse65-artifacts/source16/precheck/macos/upgrades/account64/account-upgrade65-signed-read-app.log",
+      "bytes": 447,
+      "sha256": "ec880634d49f7b411c9514c6eda7f971f5b0d92cc98934ccc26270cd2ae1f586"
+    },
+    {
+      "path": "/mouse65-artifacts/source16/precheck/macos/upgrades/account64/account-upgrade65-signed-read-startup.sample.txt",
+      "bytes": 250637,
+      "sha256": "932538242d21dadc53ac233a8de636c851f60bcd88ffe8e5e234089ef5290d2e"
+    }
+  ],
+  "matchedSourceFiles": [
+    {
+      "path": "/tmp/mouse65-keychain-observe-source15/tools/mouse-637-test-keychain.py",
+      "bytes": 12589,
+      "sha256": "e82bc070170c2c9d18a6290e2045cfc2fc65a636e7f43e6bacd4eaf379ea947e"
+    },
+    {
+      "path": "/tmp/mouse65-keychain-observe-source15/tools/mouse665-account-upgrade.py",
+      "bytes": 19249,
+      "sha256": "7437dd9636ec953e618f4a2ee1577fbca7cbc85ad0bee8663b9feff10f1a2ccc"
+    },
+    {
+      "path": "/tmp/mouse65-keychain-observe-source15/tools/mouse665-account-upgrade.cjs",
+      "bytes": 35330,
+      "sha256": "2d254824fa0b9ebe9e0cf50d31974d1250b2f3110ef4f207b0d7e038c76d0d6e"
+    },
+    {
+      "path": "/tmp/mouse65-keychain-observe-source15/tools/mouse665-startup-observer.swift",
+      "bytes": 26963,
+      "sha256": "c755c3a2decea7c08ef841929a86b990e72ae392f44191bf6bc988f4ced3d894"
+    },
+    {
+      "path": "/tmp/mouse65-keychain-observe-source15/desktop/mouse-main.cjs",
+      "bytes": 69562,
+      "sha256": "60601c3f8974926715c6a78940cd137908c51f96c167d1892be26251de0bc047"
+    }
+  ],
+  "actualResult": {
+    "old64Ok": true,
+    "old64Phase": "signed:save-and-native-quit",
+    "old64NativeExit": {
+      "code": 0,
+      "signal": null
+    },
+    "new65Ok": false,
+    "new65Phase": "signed-read:launch",
+    "new65Failure": "installed Mouse shell (TimeoutError)",
+    "upgradePassed": false,
+    "lastStartupStoragePhase": "identity:available:begin",
+    "observerPreparation": {
+      "status": "prepared",
+      "readOnly": true,
+      "diagnosticOnly": true,
+      "sourceSha256": "c755c3a2decea7c08ef841929a86b990e72ae392f44191bf6bc988f4ced3d894",
+      "sha256": "6dc6577471ddfb1d81ed7cc4d5a8707ba650932890241bdc3e19989dd44c586a",
+      "selfTests": 33
+    },
+    "observerStatus": "observed"
+  },
+  "actualObservedOwnership": {
+    "target": {
+      "executableName": "Mouse Browser",
+      "executablePathSHA256": "7ff277724c7782a5c6b14c6fdf4e5ca4e020ff2c4ae6b2e897be85066102047d",
+      "parentPID": 56701,
+      "pid": 56702,
+      "sameOwnedExecutable": true,
+      "startMicroseconds": 404404,
+      "startSeconds": 1796721444,
+      "uid": 501
+    },
+    "targetRevalidated": true,
+    "securityAgent": {
+      "pid": 56706,
+      "uid": 501,
+      "bundleID": "com.apple.SecurityAgent",
+      "executable": "/System/Library/Frameworks/Security.framework/Versions/A/MachServices/SecurityAgent.bundle/Contents/MacOS/SecurityAgent",
+      "appleCodeVerified": true,
+      "startSeconds": 1796721445,
+      "startMicroseconds": 443136,
+      "cgWindows": [
+        {
+          "bounds": {
+            "height": 186,
+            "width": 434,
+            "x": 295,
+            "y": 155
+          },
+          "layer": 1000,
+          "onScreen": true,
+          "ownerPID": 56706,
+          "windowID": 529
+        }
+      ]
+    },
+    "prompt": {
+      "bounds": {
+        "height": 186,
+        "width": 434,
+        "x": 295,
+        "y": 155
+      },
+      "buttonCount": 4,
+      "buttons": [
+        "Help",
+        "Always Allow",
+        "Deny",
+        "Allow"
+      ],
+      "inputFieldsSkipped": 1,
+      "ownerPID": 56706,
+      "readNodes": 10,
+      "referencesTargetName": true,
+      "requestPIDNotProvenByName": true,
+      "role": "AXWindow",
+      "textCount": 3,
+      "textRedacted": false,
+      "texts": [
+        "Mouse wants to use your confidential information stored in “Mouse Safe Storage” in your keychain.",
+        "To allow this, enter the “isolated” keychain password.",
+        "Password:"
+      ]
+    },
+    "keychainSelection": {
+      "default": {
+        "name": "isolated.keychain-db",
+        "pathSHA256": "6b88cf092c9024a9777cea0201efeed01fc97232a88442ca98ee2aaeab330f45"
+      },
+      "defaultStatus": 0,
+      "readOnly": true,
+      "search": [
+        {
+          "name": "isolated.keychain-db",
+          "pathSHA256": "6b88cf092c9024a9777cea0201efeed01fc97232a88442ca98ee2aaeab330f45"
+        },
+        {
+          "name": "System.keychain",
+          "pathSHA256": "fb2b63894837680590f21b8ade98340b2a2f283e20324d963fcab49c794bf16d"
+        }
+      ],
+      "searchStatus": 0,
+      "status": "observed"
+    },
+    "requestPIDProven": false
+  },
+  "currentOwnedKeychain": {
+    "receipt": {
+      "schema": 1,
+      "testOnly": true,
+      "loginKeychainModified": false,
+      "originalSelectionStoredInMemoryOnly": true,
+      "ok": false,
+      "activated": true,
+      "restored": true,
+      "ownedKeychainRemoved": false,
+      "originalSelectionSHA256": "778ed9d11536e339aa6f724b097d5428d3bf87f7824b12b7306f3af0d94a59d0",
+      "originalSearchCount": 1,
+      "isolatedSearchCount": 1,
+      "scenarioSucceeded": false,
+      "ownedProcessesExitedBeforeRestore": false,
+      "cleanupErrors": [
+        "owned-process-exit-unverified"
+      ],
+      "cleanupDiagnostics": [],
+      "cleanupSucceeded": false
+    },
+    "sourceGuards": [
+      "macOS GitHub Actions CI; unprivileged owned RUNNER_TEMP",
+      "random directory mode0700 with UID and directory device/inode binding",
+      "fixed file isolated.keychain-db, regular non-symlink owned file, mode0600",
+      "generated secrets.token_urlsafe(48) used for create/unlock; local variable explicitly set to None before returning active scope",
+      "user-domain default/search read back as exactly the created keychain; original selection retained privately and restored on exit",
+      "cleanup deletion requires exact restored original selection and all native lifecycles confirmed; empty diagnostic scan alone does not authorize deletion"
+    ],
+    "existingCredentialAvailableToScenario": false,
+    "expectedCreatedPathSHARecorded": false,
+    "lateFrameworkSearchEntries": 2,
+    "scopeInitialUserSearchCount": 1,
+    "cleanupMeaning": "Selection restoration succeeded. Owned deletion refused because four-process native completion was not established; this is not evidence that a process necessarily remained alive."
+  },
+  "oldNewIdentity": {
+    "sameOwnedExecutablePath": true,
+    "old64": {
+      "executable": {
+        "size": 52496,
+        "sha256": "710cdf3db3f0b68cc93f63cf360695b6527db4ff09f4ab2fb02f09a4e6fac212"
+      },
+      "asar": {
+        "size": 22073553,
+        "sha256": "8c67d289b1286f5733b70f16b7f27023fa99c05f8e513c058565f051cffa5bfe"
+      },
+      "nativeAddon": {
+        "size": 392992,
+        "sha256": "86b9f43ad6f811c5e0dc7da9647741add9f03cc52c016f441d02f35d2879d4d9"
+      }
+    },
+    "new65": {
+      "executable": {
+        "size": 52496,
+        "sha256": "a1185b0ec167d74a80606d90d04f626d68d8f83fc0727d937739e00f0bc47b61"
+      },
+      "asar": {
+        "size": 22760711,
+        "sha256": "8605b6884b7bdf923d2c32a83de64854091e3ac62e6ae041621d4aecdc0fbd04"
+      },
+      "nativeAddon": {
+        "size": 468736,
+        "sha256": "b92493f70cf161a0c2182ed3533f1cb3e90f420b822d3eaa74f9648db9103bf2"
+      }
+    },
+    "old64Source": "e5c7d8a927fc320db8ff89d9599f438f136f3d23",
+    "oldPackage": {
+      "name": "Mouse-Browser-6.0.64-mac-arm64.dmg",
+      "tag": "quadro-macos-v6.0.64-arm64",
+      "size": 134499671,
+      "sha256": "a6e4d55b554d78198421c3a6d5d17cd2c9574cdae2ee45bc927e10a6378dba3c",
+      "source": "e5c7d8a927fc320db8ff89d9599f438f136f3d23"
+    },
+    "sourceAppName64": "Mouse",
+    "sourceAppName65": "Mouse",
+    "new65SampleBundleIdentifier": "com.osminog.desktop.preview",
+    "new65SampleVersion": "6.0.65 (6.0.65)",
+    "new65SampleOS": "macOS 26.7.2 (25G332)",
+    "candidateBuildLogReportsAdHoc": true,
+    "macInstallVerifiesBothPackages": "codesign --verify --deep --strict before and after copy, version plist check",
+    "actualOldAndNewTeamIdentifierCDHashDesignatedRequirementAvailableInAccountReceipts": false,
+    "actual64SafeStoragePromptCaptured": false,
+    "actual65PromptItem": "Mouse Safe Storage",
+    "inferenceBoundary": "Different executable hashes and same app name/path are observed; exact code-signing identity/ACL comparison and causal reason for reauthorization are not established."
+  },
+  "officialAppleSources": [
+    {
+      "url": "https://developer.apple.com/documentation/security/access-control-lists.md",
+      "title": "Access Control Lists",
+      "retrieved": "2026-12-08",
+      "toolReference": "turn398806437view0",
+      "facts": "For file-based macOS keychain item ACLs, an untrusted app triggers Deny/Allow/Always Allow. Always Allow adds the app to the trusted-app list for that ACL entry; ordinary Allow is distinct from this persistent trust grant."
+    },
+    {
+      "url": "https://support.apple.com/en-lb/guide/keychain-access/kyca1243/mac",
+      "title": "If you are asked for access to your keychain on Mac",
+      "retrieved": "2026-12-08",
+      "toolReference": "turn146152124search1",
+      "facts": "Allow Once is for the current access; another access asks again. Always Allow enables retrieval without further authorization."
+    },
+    {
+      "url": "https://developer.apple.com/documentation/technotes/tn3137-on-mac-keychains.md",
+      "title": "TN3137: On Mac keychain APIs and implementations",
+      "retrieved": "2026-12-08",
+      "toolReference": "turn398806437view1",
+      "facts": "File-based keychains use SecAccess ACLs. File-based SecItemAdd uses the default keychain; reads consult the search list, which can include System.keychain in user context."
+    }
+  ],
+  "newSyntheticScopeDesignReview": {
+    "proposalReviewed": "New test-only nonce-named disposable keychain; retain generated password in private memory until exit; bind actual created path SHA and current selection, candidate identity, Apple-verified unique dialog; one exact Allow only; old observer unchanged; no login/ACL/item edits or secret artifacts; original deadline/assertions retained.",
+    "hardInstructionBlockerFoundBeyondCurrentReadOnlyScope": false,
+    "instructionBoundary": "Root/desktop AGENTS forbid weakening macOS protection, exposing secrets, changing unrelated credentials and losing profiles. They do not contain a blanket prohibition on standard one-time consent for a newly generated wholly synthetic owned CI keychain. The current assignment remains read-only. The Source15 next-diagnostic text and existing observer are explicitly read-only; no authorization is inferred from this review.",
+    "currentCodeAdjustmentsThatWouldBeRequired": [
+      "OwnedTestKeychain currently discards the password before scenario; new lifetime cannot reuse an existing exposed credential",
+      "_owned_file currently requires exactly isolated.keychain-db; nonce naming must remain generated-and-bound by the owning scope, preserving exact path/directory/UID checks rather than broadening deletion to arbitrary paths",
+      "Late observed keychain path SHA needs equality to actual created path, not only basename; expected System entry must be specifically identified",
+      "Any consent helper must act before the existing 20-second shell deadline; the failure-only observer is invoked after that deadline and remains non-mutating"
+    ],
+    "unresolvedTechnicalLimits": [
+      "Secure text-field input and exact Allow action have not been tested on the actual runner; AX read permission is not proof of write/action success",
+      "Requesting PID is not supplied by this AX text. Unique keychain naming and created-path/selection binding prove the intended synthetic resource more strongly, but cannot be described as requester-PID proof",
+      "No before/after ACL receipt exists. Apple documents ordinary Allow as distinct from persistent Always Allow, but raw file/ACL byte invariance has not been measured",
+      "Consent may unblock one request only. No success of startup, session/vault restoration, later request behavior or whole migration can be inferred before actual unchanged assertions pass"
+    ],
+    "scopeAssessment": "No additional categorical technical impossibility found in the proposed bounded design; native feasibility and admission conditions remain unverified. Root retains scope/permission decision. This review does not authorize or execute it."
+  },
+  "actionsPerformed": [
+    "read local original receipts and exact source",
+    "hash relevant inputs/source bindings",
+    "read official Apple documentation",
+    "write this sanitized review"
+  ],
+  "actionsNotPerformed": [
+    "macOS UI interaction",
+    "password or other secret read/entry",
+    "Keychain item/ACL query or edit",
+    "login keychain operation",
+    "source/workflow/observer modification",
+    "test rerun",
+    "remote write",
+    "migration acceptance"
+  ]
+}

@@ -1,0 +1,561 @@
+{
+  "schema": 1,
+  "purpose": "Independent read-only analysis of original Source16 sidebar pixel refusal; not native acceptance",
+  "source": {
+    "sha": "a72dcbd306abd3969b5366917fdba0dd3cb436fd",
+    "tree": "0dad531a91774cb4f75921321e5f4fd6d1da692d",
+    "directory": "/tmp/mouse65-keychain-observe-source15",
+    "clean": true,
+    "files": [
+      {
+        "path": "/tmp/mouse65-keychain-observe-source15/desktop/mouse-smoke-frames.cjs",
+        "bytes": 18728,
+        "sha256": "8d38b57d349501bc554f5857a577f4aaafb2faa4ca3c659e9ef04f10f9bf3340"
+      },
+      {
+        "path": "/tmp/mouse65-keychain-observe-source15/desktop/mouse-665-fullscreen-smoke.cjs",
+        "bytes": 40589,
+        "sha256": "2c63876eab1fba324086a8252bab538019600117ad1f5b235c0d16c3fe57ca2b"
+      },
+      {
+        "path": "/tmp/mouse65-keychain-observe-source15/desktop/mouse/room-tabs.css",
+        "bytes": 9645,
+        "sha256": "2182489a2a7679288fa2135c016b9125ecd11f51d7ecb90be08b8134329c404e"
+      }
+    ]
+  },
+  "run": 48023281778,
+  "attempt": 1,
+  "pid": 39228,
+  "actualOwnerReportPassed": false,
+  "inputs": [
+    {
+      "path": "/tmp/mouse65-source16-owner-failure/files/mouse665-fullscreen.json",
+      "bytes": 650401,
+      "sha256": "7905acb8ee6f2ff6ef69c13e6316ab16a8c5e8dd68de0775a289eb856074f594"
+    },
+    {
+      "path": "/tmp/mouse65-source16-owner-failure/files/mouse665-fullscreen-sidebar-preview.png",
+      "bytes": 113160,
+      "sha256": "83abb1caea00a2fc320f99a6c77345a34cb6a5ea00bb4dd0b2c62ca02a6b33c6"
+    },
+    {
+      "path": "/tmp/mouse65-source16-owner-failure/files/mouse665-fullscreen-sidebar-preview-display.png",
+      "bytes": 162599,
+      "sha256": "8ba36d1c227617db63f8bb72ad6b3716b51cff8950058eb1d058dfbaa9cf6b39"
+    },
+    {
+      "path": "/tmp/mouse65-source16-owner-failure/files/mouse665-fullscreen-sidebar-preview-shell.png",
+      "bytes": 85274,
+      "sha256": "0f208b7425d38c854864e563196fa373d6a5c19cb270cdb03bf55033175cfa29"
+    },
+    {
+      "path": "/tmp/mouse65-source16-owner-failure/files/mouse665-fullscreen-hundred.png",
+      "bytes": 38482,
+      "sha256": "7f930397eda316b2ec9c0ecd1e90d3be7c2e5322d58bd8bdf5e7466eef8c9a16"
+    }
+  ],
+  "boundCaptureIndex": 7,
+  "captureDisplayCropExact": true,
+  "referencePNGFormat": "straight RGBA; raw match.firstMismatch is premultiplied nativeImage bitmap",
+  "region": {
+    "selector": "#room-tabs-panel",
+    "bounds": {
+      "x": 588,
+      "y": 48,
+      "width": 420,
+      "height": 585
+    },
+    "existingInset": 1,
+    "scannedPixels": 243694,
+    "nativeRootClippedPixels": 0
+  },
+  "currentMatcherRule": {
+    "sourceFile": "desktop/mouse-smoke-frames.cjs",
+    "predicate": "a[3]===255 && b[3]===255 && abs(a.rgb-b.rgb)<=2",
+    "effect": "Every one of these 84 reference partial-alpha pixels is refused irrespective of displayed composite color"
+  },
+  "independentScan": {
+    "opaquePixels": 243610,
+    "opaqueMismatchAtExistingTolerance2": 0,
+    "partialAlphaPixels": 84,
+    "bySide": {
+      "left": 42,
+      "right": 42
+    },
+    "byY": {
+      "622": 2,
+      "623": 2,
+      "624": 4,
+      "625": 4,
+      "626": 6,
+      "627": 8,
+      "628": 10,
+      "629": 12,
+      "630": 16,
+      "631": 20
+    },
+    "alphaValues": [
+      20,
+      21,
+      22,
+      23,
+      24,
+      25,
+      26,
+      63,
+      65,
+      89,
+      91,
+      116,
+      117,
+      144,
+      184,
+      185
+    ],
+    "sameCoordinatesAsSiblingIndependentScan": true,
+    "siblingScan": {
+      "path": "/tmp/mouse65-source16-owner-failure/sidebar-mismatches.json",
+      "bytes": 20335,
+      "sha256": "5139fea32ca12f445c7ddf630079eaf0d7d464a358739cfc4f25d23936faee27"
+    },
+    "premulInverseIntervalFailures": []
+  },
+  "conditionalSourceOver": {
+    "backgroundSource": "CORNERS exact RGB in fullscreenPage(): blue third fixed bottom-left element and yellow fourth fixed bottom-right element",
+    "leftRGB": [
+      47,
+      103,
+      209
+    ],
+    "rightRGB": [
+      225,
+      158,
+      38
+    ],
+    "reconstruction": "premul8=floor(straight8*alpha8/255+0.5), checked against exact inverse interval 2*abs(straight8*alpha8-255*premul8)<=alpha8",
+    "prediction": "floor(premul8 + background8*(255-alpha8)/255 + 0.5)",
+    "channels": 252,
+    "residualHistogram": {
+      "0": 249,
+      "-1": 3
+    },
+    "maximumAbsoluteByteResidual": 1,
+    "samples": [
+      {
+        "x": 589,
+        "y": 622,
+        "shellStraightRGBA": [
+          47,
+          54,
+          65,
+          184
+        ],
+        "shellPremulRGB": [
+          34,
+          39,
+          47
+        ],
+        "nativeRGBA": [
+          47,
+          68,
+          105,
+          255
+        ],
+        "conditionalBackgroundRGB": [
+          47,
+          103,
+          209
+        ],
+        "conditionalPredictionRGB": [
+          47,
+          68,
+          105
+        ],
+        "residualRGB": [
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "x": 1006,
+        "y": 622,
+        "shellStraightRGBA": [
+          47,
+          54,
+          65,
+          184
+        ],
+        "shellPremulRGB": [
+          34,
+          39,
+          47
+        ],
+        "nativeRGBA": [
+          97,
+          83,
+          58,
+          255
+        ],
+        "conditionalBackgroundRGB": [
+          225,
+          158,
+          38
+        ],
+        "conditionalPredictionRGB": [
+          97,
+          83,
+          58
+        ],
+        "residualRGB": [
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "x": 589,
+        "y": 623,
+        "shellStraightRGBA": [
+          40,
+          46,
+          54,
+          89
+        ],
+        "shellPremulRGB": [
+          14,
+          16,
+          19
+        ],
+        "nativeRGBA": [
+          45,
+          83,
+          155,
+          255
+        ],
+        "conditionalBackgroundRGB": [
+          47,
+          103,
+          209
+        ],
+        "conditionalPredictionRGB": [
+          45,
+          83,
+          155
+        ],
+        "residualRGB": [
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "x": 1006,
+        "y": 623,
+        "shellStraightRGBA": [
+          40,
+          46,
+          54,
+          89
+        ],
+        "shellPremulRGB": [
+          14,
+          16,
+          19
+        ],
+        "nativeRGBA": [
+          160,
+          119,
+          44,
+          255
+        ],
+        "conditionalBackgroundRGB": [
+          225,
+          158,
+          38
+        ],
+        "conditionalPredictionRGB": [
+          160,
+          119,
+          44
+        ],
+        "residualRGB": [
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "x": 1005,
+        "y": 631,
+        "shellStraightRGBA": [
+          0,
+          0,
+          0,
+          21
+        ],
+        "shellPremulRGB": [
+          0,
+          0,
+          0
+        ],
+        "nativeRGBA": [
+          206,
+          145,
+          35,
+          255
+        ],
+        "conditionalBackgroundRGB": [
+          225,
+          158,
+          38
+        ],
+        "conditionalPredictionRGB": [
+          206,
+          145,
+          35
+        ],
+        "residualRGB": [
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "x": 1006,
+        "y": 631,
+        "shellStraightRGBA": [
+          0,
+          0,
+          0,
+          20
+        ],
+        "shellPremulRGB": [
+          0,
+          0,
+          0
+        ],
+        "nativeRGBA": [
+          207,
+          146,
+          35,
+          255
+        ],
+        "conditionalBackgroundRGB": [
+          225,
+          158,
+          38
+        ],
+        "conditionalPredictionRGB": [
+          207,
+          146,
+          35
+        ],
+        "residualRGB": [
+          0,
+          0,
+          0
+        ]
+      }
+    ],
+    "nonzeroResidualPixels": [
+      {
+        "x": 1002,
+        "y": 629,
+        "shellStraightRGBA": [
+          0,
+          0,
+          0,
+          25
+        ],
+        "shellPremulRGB": [
+          0,
+          0,
+          0
+        ],
+        "nativeRGBA": [
+          203,
+          142,
+          34,
+          255
+        ],
+        "conditionalBackgroundRGB": [
+          225,
+          158,
+          38
+        ],
+        "conditionalPredictionRGB": [
+          203,
+          143,
+          34
+        ],
+        "residualRGB": [
+          0,
+          -1,
+          0
+        ]
+      },
+      {
+        "x": 1001,
+        "y": 630,
+        "shellStraightRGBA": [
+          0,
+          0,
+          0,
+          25
+        ],
+        "shellPremulRGB": [
+          0,
+          0,
+          0
+        ],
+        "nativeRGBA": [
+          203,
+          142,
+          34,
+          255
+        ],
+        "conditionalBackgroundRGB": [
+          225,
+          158,
+          38
+        ],
+        "conditionalPredictionRGB": [
+          203,
+          143,
+          34
+        ],
+        "residualRGB": [
+          0,
+          -1,
+          0
+        ]
+      },
+      {
+        "x": 1000,
+        "y": 631,
+        "shellStraightRGBA": [
+          0,
+          0,
+          0,
+          25
+        ],
+        "shellPremulRGB": [
+          0,
+          0,
+          0
+        ],
+        "nativeRGBA": [
+          203,
+          142,
+          34,
+          255
+        ],
+        "conditionalBackgroundRGB": [
+          225,
+          158,
+          38
+        ],
+        "conditionalPredictionRGB": [
+          203,
+          143,
+          34
+        ],
+        "residualRGB": [
+          0,
+          -1,
+          0
+        ]
+      }
+    ],
+    "fullComputedRowsSHA256": "44704b108d28c5a51b075e99a48df167f708e069fb23fedc6a5d4eaf0d9ba48f"
+  },
+  "currentAdjacentObservedPixels": {
+    "540,620": {
+      "shell": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "native": [
+        47,
+        103,
+        209,
+        255
+      ]
+    },
+    "560,622": {
+      "shell": [
+        0,
+        0,
+        0,
+        3
+      ],
+      "native": [
+        46,
+        102,
+        207,
+        255
+      ]
+    },
+    "1009,622": {
+      "shell": [
+        0,
+        0,
+        0,
+        21
+      ],
+      "native": [
+        206,
+        145,
+        35,
+        255
+      ]
+    },
+    "970,634": {
+      "shell": [
+        0,
+        0,
+        0,
+        36
+      ],
+      "native": [
+        193,
+        136,
+        33,
+        255
+      ]
+    }
+  },
+  "earlierFrameIsNotUnderlayWitness": {
+    "filename": "mouse665-fullscreen-hundred.png",
+    "firstLeft": {
+      "x": 589,
+      "y": 622,
+      "earlierRGBA": [
+        243,
+        240,
+        232,
+        255
+      ],
+      "currentRGBA": [
+        47,
+        68,
+        105,
+        255
+      ]
+    },
+    "conditionalCompositionRefusalsAtExistingTolerance2": 42,
+    "maxByteError": 181,
+    "sourceSequence": "hundred frame captured classic page before real drag restored twelve-pane grid and before drawer opening"
+  },
+  "limitations": [
+    "Current receipt does not bind separate actual native bounds and underlay capture for p9/p12 to sidebar frame; constant background composition is conditional evidence, not complete per-pixel ownership proof.",
+    "Earlier hundred frame is a different layout and cannot supply missing underlay.",
+    "Only the retained final PNG was independently scanned; ten original attempt records report the same mismatch count and first mismatch, not all earlier full frames.",
+    "No source, thresholds, gates, original PNGs or acceptance result were modified."
+  ],
+  "recommendation": "Keep Source16 failure. Any follow-up must observe and bind current underlying page pixels/geometry or another independently justified complete composition, retaining all compared pixels and existing tolerance."
+}

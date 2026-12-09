@@ -1,0 +1,2119 @@
+{
+  "schema": "mouse62-notebook-renderer/v1",
+  "passed": true,
+  "actualInstalledMac": false,
+  "chromiumSandbox": true,
+  "fixtureBoundaries": [
+    "Electron clipboard/confirmation/save dialog",
+    "owned archive/download transport",
+    "owned room page transport"
+  ],
+  "productionNotebook": true,
+  "durableProfile": "/home/runner/work/_temp/mouse65-tv-contracts/notebook/owned-profile-tVaZfj",
+  "source": {
+    "sha": "4d664d3677bb49662e9d2eeecb906164f7aa5b69",
+    "runId": "48077834775",
+    "attempt": "1"
+  },
+  "profileFile": {
+    "name": "owned-profile-tVaZfj/mouse-notebook/notes.json",
+    "size": 1190,
+    "sha256": "087b22c6ecd406468ab2eead25b47b1d66b282e872ca55af4e93cf70f1809630"
+  },
+  "fixtureImages": [
+    {
+      "name": "fixture-portrait.png",
+      "size": 6067,
+      "sha256": "fce1f985df949944d17902900190eb66ba655b029b2343ce0a671e6393e1850b"
+    },
+    {
+      "name": "fixture-landscape.png",
+      "size": 6140,
+      "sha256": "157cfb0f693d49a7dd7cc255819d32a9cdbe2246a430fe79cf2848032219e8c1"
+    }
+  ],
+  "sourceFiles": {
+    "desktop/mouse/notebook.js": "a9691e278b46c99169431cf2c3d0f37a44d2e69c66becc66bcc8dcab4e4dc1a1",
+    "desktop/mouse/notebook-core.js": "673b3927381d651108595569eed6a707469d03d4df2fa3ad3324a27c0408ced4",
+    "desktop/mouse/notebook.css": "c657c604e0f8086346dbb605c9a50e7a14902cbb1698bb1b25bc53fd0893ac62",
+    "desktop/mouse-notebook.cjs": "4597286b702e0b11568dba965dd4454d221ec4bf83e1b2f7b83d4dc46d8ae9ce",
+    "desktop/mouse-profile-context.cjs": "8b153401692d64e6825c3e004f10af0afc2a64d675b7e1cda701383c0524638b",
+    "desktop/mouse/browser.js": "5e93e0eb324affffba4430fa6d19cfcc239ddc099d82cda277f35666e23f51ae",
+    "desktop/mouse/index.html": "e4cc4409493fd7b59865f7f7a8430f65586c290e3d8d3bc3b54760bbed3c5c4c",
+    "desktop/mouse/browsing.js": "36b93f3d099ed94db8ffdfb14732704c571c507b702deca1206ef746766f0b2a",
+    "desktop/mouse/library-view.css": "8c13e5e72c00d6fdabdc0734991735acb7b8b39c94f0a39743fa7c17fae1329d",
+    "tools/mouse-notebook-ui-check.cjs": "3be4776130644015fada8db81a16ce82a098958798f74f7b9ae98356881dc3ba",
+    "tools/mouse-room-tabs-ui-check.cjs": "6e87762b56151c7ce84147e0285f86ec378e793d7574862024f6b5a76a592fd6",
+    "tools/mouse-port-ui-check.cjs": "6b1ef98d8a74111ed211711dab33d64298bd5d8746d65d8cef72a77729359694"
+  },
+  "reports": [
+    {
+      "name": "real-keyboard-format-and-production-save",
+      "id": "7b5c11b1-30f8-4210-acaa-8ee9e1bcf722",
+      "saved": {
+        "id": "7b5c11b1-30f8-4210-acaa-8ee9e1bcf722",
+        "title": "Проверенная заметка",
+        "text": "Сохраняемый текст",
+        "sourceId": "",
+        "revision": 2,
+        "createdAt": 1796739314751,
+        "updatedAt": 1796739314866
+      },
+      "formatted": "***Выделенный текст***"
+    },
+    {
+      "name": "safe-markdown-and-native-editor-search",
+      "externalRequests": 0,
+      "markdownBytes": 572,
+      "markdownSha256": "18171a7b5a57ea830f9dd83e21ccb92ac68342c8428e50de2e533e704149f8bf",
+      "readback": {
+        "heading": "Заголовок",
+        "strong": "Жирный",
+        "taskCount": 2,
+        "tableCells": 2,
+        "executableNodes": 0,
+        "hrefs": [
+          "https://example.invalid/owned"
+        ],
+        "unsafeValue": null,
+        "selectedText": "Жирный",
+        "findVisible": false,
+        "notebookOpen": true
+      }
+    },
+    {
+      "name": "move-resize-keyboard-maximize-minimize",
+      "before": {
+        "x": 330,
+        "y": 166,
+        "width": 780,
+        "height": 560,
+        "workspace": {
+          "width": 1440,
+          "height": 892
+        }
+      },
+      "moved": {
+        "x": 400,
+        "y": 206,
+        "width": 780,
+        "height": 560,
+        "workspace": {
+          "width": 1440,
+          "height": 892
+        }
+      },
+      "resized": {
+        "x": 400,
+        "y": 206,
+        "width": 870,
+        "height": 615,
+        "workspace": {
+          "width": 1440,
+          "height": 892
+        }
+      },
+      "keyboardMoved": {
+        "x": 388,
+        "y": 206,
+        "width": 870,
+        "height": 615,
+        "workspace": {
+          "width": 1440,
+          "height": 892
+        }
+      },
+      "expanded": {
+        "x": 8,
+        "y": 8,
+        "width": 1424,
+        "height": 876,
+        "workspace": {
+          "width": 1440,
+          "height": 892
+        }
+      },
+      "restored": {
+        "x": 388,
+        "y": 206,
+        "width": 870,
+        "height": 615,
+        "workspace": {
+          "width": 1440,
+          "height": 892
+        }
+      },
+      "gridBefore": {
+        "tree": {
+          "axis": "x",
+          "ratio": 0.5,
+          "a": {
+            "id": "p1"
+          },
+          "b": {
+            "id": "p2"
+          }
+        },
+        "slots": {
+          "p1": "room-a-tab-1",
+          "p2": "room-a-tab-2"
+        },
+        "active": "p1",
+        "desktopId": "desk-3"
+      },
+      "gridAfter": {
+        "tree": {
+          "axis": "x",
+          "ratio": 0.5,
+          "a": {
+            "id": "p1"
+          },
+          "b": {
+            "id": "p2"
+          }
+        },
+        "slots": {
+          "p1": "room-a-tab-1",
+          "p2": "room-a-tab-2"
+        },
+        "active": "p1",
+        "desktopId": "desk-3"
+      },
+      "viewportBefore": [
+        {
+          "id": "room-a-tab-2",
+          "x": 723,
+          "y": 74,
+          "width": 717,
+          "height": 852,
+          "roundBottom": 12
+        }
+      ],
+      "viewportAfter": [
+        {
+          "id": "room-a-tab-2",
+          "x": 723,
+          "y": 74,
+          "width": 717,
+          "height": 852,
+          "roundBottom": 12
+        }
+      ]
+    },
+    {
+      "name": "internal-note-list-copy-export",
+      "first": "7b5c11b1-30f8-4210-acaa-8ee9e1bcf722",
+      "second": "75de12f1-2332-4730-af1f-84269b77d87c",
+      "exportDialogs": 2,
+      "clipboard": {
+        "size": 50,
+        "sha256": "3e64c2225eb873a280553a40741002c1671e2f6722f85d01769ddf859126e56c"
+      },
+      "exports": [
+        {
+          "name": "exported-note.md",
+          "size": 50,
+          "sha256": "3e64c2225eb873a280553a40741002c1671e2f6722f85d01769ddf859126e56c"
+        },
+        {
+          "name": "exported-note.txt",
+          "size": 50,
+          "sha256": "3e64c2225eb873a280553a40741002c1671e2f6722f85d01769ddf859126e56c"
+        }
+      ],
+      "notes": {
+        "notes": [
+          {
+            "id": "75de12f1-2332-4730-af1f-84269b77d87c",
+            "title": "Вторая заметка",
+            "sourceId": "",
+            "revision": 2,
+            "createdAt": 1796739315982,
+            "updatedAt": 1796739316039,
+            "snippet": "Вторая сохранённая заметка"
+          },
+          {
+            "id": "7b5c11b1-30f8-4210-acaa-8ee9e1bcf722",
+            "title": "Проверенная заметка",
+            "sourceId": "",
+            "revision": 3,
+            "createdAt": 1796739314751,
+            "updatedAt": 1796739314957,
+            "snippet": "# Заголовок\n\n**Жирный** и *курсив*\n\n- [x] Готово\n- [ ] Ещё задача\n\n| Столбец | Значение |\n| --- | --- |\n| A | B |\n\n```html\n<img src=x onerro"
+          }
+        ],
+        "ui": {
+          "active": "75de12f1-2332-4730-af1f-84269b77d87c",
+          "view": "edit",
+          "listOpen": true,
+          "rect": {
+            "x": 8,
+            "y": 9,
+            "width": 684,
+            "height": 615
+          }
+        }
+      }
+    },
+    {
+      "name": "save-error-keeps-editor-and-retry-persists",
+      "note": "75de12f1-2332-4730-af1f-84269b77d87c",
+      "before": {
+        "id": "75de12f1-2332-4730-af1f-84269b77d87c",
+        "title": "Вторая заметка",
+        "text": "Вторая сохранённая заметка",
+        "sourceId": "",
+        "revision": 2,
+        "createdAt": 1796739315982,
+        "updatedAt": 1796739316039
+      },
+      "retained": {
+        "open": true,
+        "text": "Несохранённый текст должен остаться в редакторе",
+        "persisted": {
+          "id": "75de12f1-2332-4730-af1f-84269b77d87c",
+          "title": "Вторая заметка",
+          "text": "Вторая сохранённая заметка",
+          "sourceId": "",
+          "revision": 2,
+          "createdAt": 1796739315982,
+          "updatedAt": 1796739316039
+        },
+        "retryVisible": true
+      },
+      "after": {
+        "id": "75de12f1-2332-4730-af1f-84269b77d87c",
+        "title": "Вторая заметка",
+        "text": "Несохранённый текст должен остаться в редакторе",
+        "sourceId": "",
+        "revision": 3,
+        "createdAt": 1796739315982,
+        "updatedAt": 1796739316582
+      }
+    },
+    {
+      "name": "independent-process-and-shell-restart",
+      "savedFile": {
+        "name": "notebook-restart-profile.json",
+        "size": 1190,
+        "sha256": "087b22c6ecd406468ab2eead25b47b1d66b282e872ca55af4e93cf70f1809630"
+      },
+      "processFile": {
+        "name": "notebook-restart-process.json",
+        "size": 2052,
+        "sha256": "57002225e0323f914d1d44faadb889ffb5bdd3632e63654652227476c08e8dd6"
+      },
+      "parentPid": 5517,
+      "childPid": 5644,
+      "persistedNotes": 2,
+      "active": "75de12f1-2332-4730-af1f-84269b77d87c",
+      "text": "Несохранённый текст должен остаться в редакторе",
+      "rect": {
+        "x": 8,
+        "y": 9,
+        "width": 684,
+        "height": 615,
+        "workspace": {
+          "width": 1440,
+          "height": 892
+        }
+      },
+      "inputLedger": [
+        {
+          "type": "input",
+          "trusted": true,
+          "key": "",
+          "meta": false,
+          "ctrl": false,
+          "target": "notebook-title",
+          "prevented": false
+        },
+        {
+          "type": "input",
+          "trusted": true,
+          "key": "",
+          "meta": false,
+          "ctrl": false,
+          "target": "notebook-editor",
+          "prevented": false
+        },
+        {
+          "type": "keydown",
+          "trusted": true,
+          "key": "Meta",
+          "meta": true,
+          "ctrl": false,
+          "target": "notebook-editor",
+          "prevented": false
+        },
+        {
+          "type": "keydown",
+          "trusted": true,
+          "key": "s",
+          "meta": true,
+          "ctrl": false,
+          "target": "notebook-editor",
+          "prevented": true
+        },
+        {
+          "type": "input",
+          "trusted": true,
+          "key": "",
+          "meta": false,
+          "ctrl": false,
+          "target": "notebook-editor",
+          "prevented": false
+        },
+        {
+          "type": "keydown",
+          "trusted": true,
+          "key": "Control",
+          "meta": false,
+          "ctrl": true,
+          "target": "notebook-editor",
+          "prevented": false
+        },
+        {
+          "type": "keydown",
+          "trusted": true,
+          "key": "a",
+          "meta": false,
+          "ctrl": true,
+          "target": "notebook-editor",
+          "prevented": false
+        },
+        {
+          "type": "keydown",
+          "trusted": true,
+          "key": "Meta",
+          "meta": true,
+          "ctrl": false,
+          "target": "notebook-editor",
+          "prevented": false
+        },
+        {
+          "type": "keydown",
+          "trusted": true,
+          "key": "b",
+          "meta": true,
+          "ctrl": false,
+          "target": "notebook-editor",
+          "prevented": true
+        },
+        {
+          "type": "input",
+          "trusted": true,
+          "key": "",
+          "meta": false,
+          "ctrl": false,
+          "target": "notebook-editor",
+          "prevented": false
+        },
+        {
+          "type": "keydown",
+          "trusted": true,
+          "key": "Meta",
+          "meta": true,
+          "ctrl": false,
+          "target": "notebook-editor",
+          "prevented": false
+        },
+        {
+          "type": "keydown",
+          "trusted": true,
+          "key": "i",
+          "meta": true,
+          "ctrl": false,
+          "target": "notebook-editor",
+          "prevented": true
+        },
+        {
+          "type": "input",
+          "trusted": true,
+          "key": "",
+          "meta": false,
+          "ctrl": false,
+          "target": "notebook-editor",
+          "prevented": false
+        },
+        {
+          "type": "input",
+          "trusted": true,
+          "key": "",
+          "meta": false,
+          "ctrl": false,
+          "target": "notebook-editor",
+          "prevented": false
+        },
+        {
+          "type": "input",
+          "trusted": true,
+          "key": "",
+          "meta": false,
+          "ctrl": false,
+          "target": "notebook-editor",
+          "prevented": false
+        },
+        {
+          "type": "input",
+          "trusted": true,
+          "key": "",
+          "meta": false,
+          "ctrl": false,
+          "target": "notebook-editor",
+          "prevented": false
+        },
+        {
+          "type": "input",
+          "trusted": true,
+          "key": "",
+          "meta": false,
+          "ctrl": false,
+          "target": "notebook-editor",
+          "prevented": false
+        },
+        {
+          "type": "input",
+          "trusted": true,
+          "key": "",
+          "meta": false,
+          "ctrl": false,
+          "target": "notebook-editor",
+          "prevented": false
+        },
+        {
+          "type": "input",
+          "trusted": true,
+          "key": "",
+          "meta": false,
+          "ctrl": false,
+          "target": "notebook-editor",
+          "prevented": false
+        },
+        {
+          "type": "input",
+          "trusted": true,
+          "key": "",
+          "meta": false,
+          "ctrl": false,
+          "target": "notebook-editor",
+          "prevented": false
+        },
+        {
+          "type": "input",
+          "trusted": true,
+          "key": "",
+          "meta": false,
+          "ctrl": false,
+          "target": "notebook-editor",
+          "prevented": false
+        },
+        {
+          "type": "input",
+          "trusted": true,
+          "key": "",
+          "meta": false,
+          "ctrl": false,
+          "target": "notebook-editor",
+          "prevented": false
+        },
+        {
+          "type": "input",
+          "trusted": true,
+          "key": "",
+          "meta": false,
+          "ctrl": false,
+          "target": "notebook-editor",
+          "prevented": false
+        },
+        {
+          "type": "input",
+          "trusted": true,
+          "key": "",
+          "meta": false,
+          "ctrl": false,
+          "target": "notebook-editor",
+          "prevented": false
+        },
+        {
+          "type": "input",
+          "trusted": true,
+          "key": "",
+          "meta": false,
+          "ctrl": false,
+          "target": "notebook-editor",
+          "prevented": false
+        },
+        {
+          "type": "input",
+          "trusted": true,
+          "key": "",
+          "meta": false,
+          "ctrl": false,
+          "target": "notebook-editor",
+          "prevented": false
+        },
+        {
+          "type": "input",
+          "trusted": true,
+          "key": "",
+          "meta": false,
+          "ctrl": false,
+          "target": "notebook-editor",
+          "prevented": false
+        },
+        {
+          "type": "input",
+          "trusted": true,
+          "key": "",
+          "meta": false,
+          "ctrl": false,
+          "target": "notebook-editor",
+          "prevented": false
+        },
+        {
+          "type": "input",
+          "trusted": true,
+          "key": "",
+          "meta": false,
+          "ctrl": false,
+          "target": "notebook-editor",
+          "prevented": false
+        },
+        {
+          "type": "input",
+          "trusted": true,
+          "key": "",
+          "meta": false,
+          "ctrl": false,
+          "target": "notebook-editor",
+          "prevented": false
+        },
+        {
+          "type": "input",
+          "trusted": true,
+          "key": "",
+          "meta": false,
+          "ctrl": false,
+          "target": "notebook-editor",
+          "prevented": false
+        },
+        {
+          "type": "input",
+          "trusted": true,
+          "key": "",
+          "meta": false,
+          "ctrl": false,
+          "target": "notebook-editor",
+          "prevented": false
+        },
+        {
+          "type": "input",
+          "trusted": true,
+          "key": "",
+          "meta": false,
+          "ctrl": false,
+          "target": "notebook-editor",
+          "prevented": false
+        },
+        {
+          "type": "input",
+          "trusted": true,
+          "key": "",
+          "meta": false,
+          "ctrl": false,
+          "target": "notebook-editor",
+          "prevented": false
+        },
+        {
+          "type": "input",
+          "trusted": true,
+          "key": "",
+          "meta": false,
+          "ctrl": false,
+          "target": "notebook-editor",
+          "prevented": false
+        },
+        {
+          "type": "input",
+          "trusted": true,
+          "key": "",
+          "meta": false,
+          "ctrl": false,
+          "target": "notebook-editor",
+          "prevented": false
+        },
+        {
+          "type": "input",
+          "trusted": true,
+          "key": "",
+          "meta": false,
+          "ctrl": false,
+          "target": "notebook-editor",
+          "prevented": false
+        },
+        {
+          "type": "input",
+          "trusted": true,
+          "key": "",
+          "meta": false,
+          "ctrl": false,
+          "target": "notebook-editor",
+          "prevented": false
+        },
+        {
+          "type": "input",
+          "trusted": true,
+          "key": "",
+          "meta": false,
+          "ctrl": false,
+          "target": "notebook-editor",
+          "prevented": false
+        },
+        {
+          "type": "input",
+          "trusted": true,
+          "key": "",
+          "meta": false,
+          "ctrl": false,
+          "target": "notebook-editor",
+          "prevented": false
+        },
+        {
+          "type": "input",
+          "trusted": true,
+          "key": "",
+          "meta": false,
+          "ctrl": false,
+          "target": "notebook-editor",
+          "prevented": false
+        },
+        {
+          "type": "input",
+          "trusted": true,
+          "key": "",
+          "meta": false,
+          "ctrl": false,
+          "target": "notebook-editor",
+          "prevented": false
+        },
+        {
+          "type": "input",
+          "trusted": true,
+          "key": "",
+          "meta": false,
+          "ctrl": false,
+          "target": "notebook-editor",
+          "prevented": false
+        },
+        {
+          "type": "input",
+          "trusted": true,
+          "key": "",
+          "meta": false,
+          "ctrl": false,
+          "target": "notebook-editor",
+          "prevented": false
+        },
+        {
+          "type": "input",
+          "trusted": true,
+          "key": "",
+          "meta": false,
+          "ctrl": false,
+          "target": "notebook-editor",
+          "prevented": false
+        },
+        {
+          "type": "input",
+          "trusted": true,
+          "key": "",
+          "meta": false,
+          "ctrl": false,
+          "target": "notebook-editor",
+          "prevented": false
+        },
+        {
+          "type": "input",
+          "trusted": true,
+          "key": "",
+          "meta": false,
+          "ctrl": false,
+          "target": "notebook-editor",
+          "prevented": false
+        },
+        {
+          "type": "input",
+          "trusted": true,
+          "key": "",
+          "meta": false,
+          "ctrl": false,
+          "target": "notebook-editor",
+          "prevented": false
+        },
+        {
+          "type": "input",
+          "trusted": true,
+          "key": "",
+          "meta": false,
+          "ctrl": false,
+          "target": "notebook-editor",
+          "prevented": false
+        },
+        {
+          "type": "input",
+          "trusted": true,
+          "key": "",
+          "meta": false,
+          "ctrl": false,
+          "target": "notebook-editor",
+          "prevented": false
+        },
+        {
+          "type": "input",
+          "trusted": true,
+          "key": "",
+          "meta": false,
+          "ctrl": false,
+          "target": "notebook-editor",
+          "prevented": false
+        },
+        {
+          "type": "keydown",
+          "trusted": true,
+          "key": "Meta",
+          "meta": true,
+          "ctrl": false,
+          "target": "notebook-editor",
+          "prevented": false
+        },
+        {
+          "type": "keydown",
+          "trusted": true,
+          "key": "s",
+          "meta": true,
+          "ctrl": false,
+          "target": "notebook-editor",
+          "prevented": true
+        },
+        {
+          "type": "pointerdown",
+          "trusted": true,
+          "key": "",
+          "meta": false,
+          "ctrl": false,
+          "target": "BUTTON",
+          "prevented": false
+        },
+        {
+          "type": "pointerup",
+          "trusted": true,
+          "key": "",
+          "meta": false,
+          "ctrl": false,
+          "target": "BUTTON",
+          "prevented": false
+        },
+        {
+          "type": "pointerdown",
+          "trusted": true,
+          "key": "",
+          "meta": false,
+          "ctrl": false,
+          "target": "BUTTON",
+          "prevented": false
+        },
+        {
+          "type": "pointerup",
+          "trusted": true,
+          "key": "",
+          "meta": false,
+          "ctrl": false,
+          "target": "BUTTON",
+          "prevented": false
+        },
+        {
+          "type": "keydown",
+          "trusted": true,
+          "key": "Meta",
+          "meta": true,
+          "ctrl": false,
+          "target": "notebook-editor",
+          "prevented": false
+        },
+        {
+          "type": "keydown",
+          "trusted": true,
+          "key": "f",
+          "meta": true,
+          "ctrl": false,
+          "target": "notebook-editor",
+          "prevented": true
+        },
+        {
+          "type": "input",
+          "trusted": true,
+          "key": "",
+          "meta": false,
+          "ctrl": false,
+          "target": "INPUT",
+          "prevented": false
+        },
+        {
+          "type": "keydown",
+          "trusted": true,
+          "key": "Enter",
+          "meta": false,
+          "ctrl": false,
+          "target": "INPUT",
+          "prevented": true
+        },
+        {
+          "type": "keydown",
+          "trusted": true,
+          "key": "Escape",
+          "meta": false,
+          "ctrl": false,
+          "target": "notebook-editor",
+          "prevented": true
+        },
+        {
+          "type": "pointerdown",
+          "trusted": true,
+          "key": "",
+          "meta": false,
+          "ctrl": false,
+          "target": "notebook-heading",
+          "prevented": true
+        },
+        {
+          "type": "pointerup",
+          "trusted": true,
+          "key": "",
+          "meta": false,
+          "ctrl": false,
+          "target": "notebook-header",
+          "prevented": false
+        },
+        {
+          "type": "pointerdown",
+          "trusted": true,
+          "key": "",
+          "meta": false,
+          "ctrl": false,
+          "target": "notebook-resize",
+          "prevented": true
+        },
+        {
+          "type": "pointerup",
+          "trusted": true,
+          "key": "",
+          "meta": false,
+          "ctrl": false,
+          "target": "notebook-resize",
+          "prevented": false
+        },
+        {
+          "type": "keydown",
+          "trusted": true,
+          "key": "ArrowLeft",
+          "meta": false,
+          "ctrl": false,
+          "target": "notebook-header",
+          "prevented": true
+        },
+        {
+          "type": "pointerdown",
+          "trusted": true,
+          "key": "",
+          "meta": false,
+          "ctrl": false,
+          "target": "BUTTON",
+          "prevented": false
+        },
+        {
+          "type": "pointerup",
+          "trusted": true,
+          "key": "",
+          "meta": false,
+          "ctrl": false,
+          "target": "BUTTON",
+          "prevented": false
+        },
+        {
+          "type": "pointerdown",
+          "trusted": true,
+          "key": "",
+          "meta": false,
+          "ctrl": false,
+          "target": "BUTTON",
+          "prevented": false
+        },
+        {
+          "type": "pointerup",
+          "trusted": true,
+          "key": "",
+          "meta": false,
+          "ctrl": false,
+          "target": "BUTTON",
+          "prevented": false
+        },
+        {
+          "type": "keydown",
+          "trusted": true,
+          "key": "Meta",
+          "meta": true,
+          "ctrl": false,
+          "target": "notebook-editor",
+          "prevented": false
+        },
+        {
+          "type": "keydown",
+          "trusted": true,
+          "key": "w",
+          "meta": true,
+          "ctrl": false,
+          "target": "notebook-editor",
+          "prevented": true
+        },
+        {
+          "type": "pointerdown",
+          "trusted": true,
+          "key": "",
+          "meta": false,
+          "ctrl": false,
+          "target": "BUTTON",
+          "prevented": false
+        },
+        {
+          "type": "pointerup",
+          "trusted": true,
+          "key": "",
+          "meta": false,
+          "ctrl": false,
+          "target": "BUTTON",
+          "prevented": false
+        },
+        {
+          "type": "input",
+          "trusted": true,
+          "key": "",
+          "meta": false,
+          "ctrl": false,
+          "target": "notebook-title",
+          "prevented": false
+        },
+        {
+          "type": "input",
+          "trusted": true,
+          "key": "",
+          "meta": false,
+          "ctrl": false,
+          "target": "notebook-editor",
+          "prevented": false
+        },
+        {
+          "type": "keydown",
+          "trusted": true,
+          "key": "Meta",
+          "meta": true,
+          "ctrl": false,
+          "target": "notebook-editor",
+          "prevented": false
+        },
+        {
+          "type": "keydown",
+          "trusted": true,
+          "key": "s",
+          "meta": true,
+          "ctrl": false,
+          "target": "notebook-editor",
+          "prevented": true
+        },
+        {
+          "type": "pointerdown",
+          "trusted": true,
+          "key": "",
+          "meta": false,
+          "ctrl": false,
+          "target": "SMALL",
+          "prevented": false
+        },
+        {
+          "type": "pointerup",
+          "trusted": true,
+          "key": "",
+          "meta": false,
+          "ctrl": false,
+          "target": "SMALL",
+          "prevented": false
+        },
+        {
+          "type": "pointerdown",
+          "trusted": true,
+          "key": "",
+          "meta": false,
+          "ctrl": false,
+          "target": "SMALL",
+          "prevented": false
+        },
+        {
+          "type": "pointerup",
+          "trusted": true,
+          "key": "",
+          "meta": false,
+          "ctrl": false,
+          "target": "SMALL",
+          "prevented": false
+        },
+        {
+          "type": "pointerdown",
+          "trusted": true,
+          "key": "",
+          "meta": false,
+          "ctrl": false,
+          "target": "SUMMARY",
+          "prevented": false
+        },
+        {
+          "type": "pointerup",
+          "trusted": true,
+          "key": "",
+          "meta": false,
+          "ctrl": false,
+          "target": "SUMMARY",
+          "prevented": false
+        },
+        {
+          "type": "pointerdown",
+          "trusted": true,
+          "key": "",
+          "meta": false,
+          "ctrl": false,
+          "target": "BUTTON",
+          "prevented": false
+        },
+        {
+          "type": "pointerup",
+          "trusted": true,
+          "key": "",
+          "meta": false,
+          "ctrl": false,
+          "target": "BUTTON",
+          "prevented": false
+        },
+        {
+          "type": "pointerdown",
+          "trusted": true,
+          "key": "",
+          "meta": false,
+          "ctrl": false,
+          "target": "SUMMARY",
+          "prevented": false
+        },
+        {
+          "type": "pointerup",
+          "trusted": true,
+          "key": "",
+          "meta": false,
+          "ctrl": false,
+          "target": "SUMMARY",
+          "prevented": false
+        },
+        {
+          "type": "pointerdown",
+          "trusted": true,
+          "key": "",
+          "meta": false,
+          "ctrl": false,
+          "target": "BUTTON",
+          "prevented": false
+        },
+        {
+          "type": "pointerup",
+          "trusted": true,
+          "key": "",
+          "meta": false,
+          "ctrl": false,
+          "target": "BUTTON",
+          "prevented": false
+        },
+        {
+          "type": "pointerdown",
+          "trusted": true,
+          "key": "",
+          "meta": false,
+          "ctrl": false,
+          "target": "SUMMARY",
+          "prevented": false
+        },
+        {
+          "type": "pointerup",
+          "trusted": true,
+          "key": "",
+          "meta": false,
+          "ctrl": false,
+          "target": "SUMMARY",
+          "prevented": false
+        },
+        {
+          "type": "pointerdown",
+          "trusted": true,
+          "key": "",
+          "meta": false,
+          "ctrl": false,
+          "target": "BUTTON",
+          "prevented": false
+        },
+        {
+          "type": "pointerup",
+          "trusted": true,
+          "key": "",
+          "meta": false,
+          "ctrl": false,
+          "target": "BUTTON",
+          "prevented": false
+        },
+        {
+          "type": "input",
+          "trusted": true,
+          "key": "",
+          "meta": false,
+          "ctrl": false,
+          "target": "notebook-editor",
+          "prevented": false
+        },
+        {
+          "type": "keydown",
+          "trusted": true,
+          "key": "Meta",
+          "meta": true,
+          "ctrl": false,
+          "target": "notebook-editor",
+          "prevented": false
+        },
+        {
+          "type": "keydown",
+          "trusted": true,
+          "key": "s",
+          "meta": true,
+          "ctrl": false,
+          "target": "notebook-editor",
+          "prevented": true
+        },
+        {
+          "type": "keydown",
+          "trusted": true,
+          "key": "Meta",
+          "meta": true,
+          "ctrl": false,
+          "target": "notebook-editor",
+          "prevented": false
+        },
+        {
+          "type": "keydown",
+          "trusted": true,
+          "key": "w",
+          "meta": true,
+          "ctrl": false,
+          "target": "notebook-editor",
+          "prevented": true
+        },
+        {
+          "type": "pointerdown",
+          "trusted": true,
+          "key": "",
+          "meta": false,
+          "ctrl": false,
+          "target": "BUTTON",
+          "prevented": false
+        },
+        {
+          "type": "pointerup",
+          "trusted": true,
+          "key": "",
+          "meta": false,
+          "ctrl": false,
+          "target": "BUTTON",
+          "prevented": false
+        },
+        {
+          "type": "pointerdown",
+          "trusted": true,
+          "key": "",
+          "meta": false,
+          "ctrl": false,
+          "target": "BUTTON",
+          "prevented": false
+        },
+        {
+          "type": "pointerup",
+          "trusted": true,
+          "key": "",
+          "meta": false,
+          "ctrl": false,
+          "target": "BUTTON",
+          "prevented": false
+        }
+      ]
+    },
+    {
+      "name": "archive-copy-is-independent-and-note-delete-confirms",
+      "sourceId": "65c0fc15-a14a-4d17-855e-c0d6bca81824",
+      "noteId": "450c7b1e-028d-45a5-a845-dbfde8ef8055",
+      "sourceBefore": "# Исходная копия\n\nАрхив хранит этот текст без изменений.",
+      "sourceAfter": "# Исходная копия\n\nАрхив хранит этот текст без изменений.",
+      "sourceSha256": "82086f94ddb792d78235e76b8e9ded6c20d02496c6b6b558b9f7199a1a4376c7",
+      "confirmations": [
+        0,
+        1
+      ],
+      "notesAfter": {
+        "notes": [
+          {
+            "id": "75de12f1-2332-4730-af1f-84269b77d87c",
+            "title": "Вторая заметка",
+            "sourceId": "",
+            "revision": 3,
+            "createdAt": 1796739315982,
+            "updatedAt": 1796739316582,
+            "snippet": "Несохранённый текст должен остаться в редакторе"
+          },
+          {
+            "id": "7b5c11b1-30f8-4210-acaa-8ee9e1bcf722",
+            "title": "Проверенная заметка",
+            "sourceId": "",
+            "revision": 3,
+            "createdAt": 1796739314751,
+            "updatedAt": 1796739314957,
+            "snippet": "# Заголовок\n\n**Жирный** и *курсив*\n\n- [x] Готово\n- [ ] Ещё задача\n\n| Столбец | Значение |\n| --- | --- |\n| A | B |\n\n```html\n<img src=x onerro"
+          }
+        ],
+        "ui": {
+          "active": "75de12f1-2332-4730-af1f-84269b77d87c",
+          "view": "edit",
+          "listOpen": true,
+          "rect": {
+            "x": 8,
+            "y": 9,
+            "width": 684,
+            "height": 615
+          }
+        }
+      }
+    },
+    {
+      "name": "archive-download-thumbnails-preserve-natural-ratio",
+      "cases": [
+        {
+          "theme": "dark",
+          "kind": "captures",
+          "view": "list",
+          "images": [
+            {
+              "id": "9da4dd04-34b5-4395-88c1-75b42166d97c",
+              "natural": {
+                "width": 240,
+                "height": 480
+              },
+              "rendered": {
+                "width": 54,
+                "height": 108
+              },
+              "parent": {
+                "width": 302,
+                "height": 108
+              }
+            },
+            {
+              "id": "138c82ae-46b9-4f54-a831-983573271823",
+              "natural": {
+                "width": 480,
+                "height": 240
+              },
+              "rendered": {
+                "width": 216,
+                "height": 108
+              },
+              "parent": {
+                "width": 302,
+                "height": 108
+              }
+            }
+          ]
+        },
+        {
+          "theme": "dark",
+          "kind": "captures",
+          "view": "grid",
+          "images": [
+            {
+              "id": "9da4dd04-34b5-4395-88c1-75b42166d97c",
+              "natural": {
+                "width": 240,
+                "height": 480
+              },
+              "rendered": {
+                "width": 56,
+                "height": 112
+              },
+              "parent": {
+                "width": 149.5,
+                "height": 112
+              }
+            },
+            {
+              "id": "138c82ae-46b9-4f54-a831-983573271823",
+              "natural": {
+                "width": 480,
+                "height": 240
+              },
+              "rendered": {
+                "width": 149.5,
+                "height": 74.75
+              },
+              "parent": {
+                "width": 149.5,
+                "height": 112
+              }
+            }
+          ]
+        },
+        {
+          "theme": "dark",
+          "kind": "downloads",
+          "view": "list",
+          "images": [
+            {
+              "id": "owned-portrait",
+              "natural": {
+                "width": 240,
+                "height": 480
+              },
+              "rendered": {
+                "width": 54,
+                "height": 108
+              },
+              "parent": {
+                "width": 302,
+                "height": 108
+              }
+            },
+            {
+              "id": "owned-landscape",
+              "natural": {
+                "width": 480,
+                "height": 240
+              },
+              "rendered": {
+                "width": 216,
+                "height": 108
+              },
+              "parent": {
+                "width": 302,
+                "height": 108
+              }
+            }
+          ]
+        },
+        {
+          "theme": "dark",
+          "kind": "downloads",
+          "view": "grid",
+          "images": [
+            {
+              "id": "owned-portrait",
+              "natural": {
+                "width": 240,
+                "height": 480
+              },
+              "rendered": {
+                "width": 56,
+                "height": 112
+              },
+              "parent": {
+                "width": 149.5,
+                "height": 112
+              }
+            },
+            {
+              "id": "owned-landscape",
+              "natural": {
+                "width": 480,
+                "height": 240
+              },
+              "rendered": {
+                "width": 149.5,
+                "height": 74.75
+              },
+              "parent": {
+                "width": 149.5,
+                "height": 112
+              }
+            }
+          ]
+        },
+        {
+          "theme": "light",
+          "kind": "captures",
+          "view": "list",
+          "images": [
+            {
+              "id": "9da4dd04-34b5-4395-88c1-75b42166d97c",
+              "natural": {
+                "width": 240,
+                "height": 480
+              },
+              "rendered": {
+                "width": 54,
+                "height": 108
+              },
+              "parent": {
+                "width": 302,
+                "height": 108
+              }
+            },
+            {
+              "id": "138c82ae-46b9-4f54-a831-983573271823",
+              "natural": {
+                "width": 480,
+                "height": 240
+              },
+              "rendered": {
+                "width": 216,
+                "height": 108
+              },
+              "parent": {
+                "width": 302,
+                "height": 108
+              }
+            }
+          ]
+        },
+        {
+          "theme": "light",
+          "kind": "captures",
+          "view": "grid",
+          "images": [
+            {
+              "id": "9da4dd04-34b5-4395-88c1-75b42166d97c",
+              "natural": {
+                "width": 240,
+                "height": 480
+              },
+              "rendered": {
+                "width": 56,
+                "height": 112
+              },
+              "parent": {
+                "width": 149.5,
+                "height": 112
+              }
+            },
+            {
+              "id": "138c82ae-46b9-4f54-a831-983573271823",
+              "natural": {
+                "width": 480,
+                "height": 240
+              },
+              "rendered": {
+                "width": 149.5,
+                "height": 74.75
+              },
+              "parent": {
+                "width": 149.5,
+                "height": 112
+              }
+            }
+          ]
+        },
+        {
+          "theme": "light",
+          "kind": "downloads",
+          "view": "list",
+          "images": [
+            {
+              "id": "owned-portrait",
+              "natural": {
+                "width": 240,
+                "height": 480
+              },
+              "rendered": {
+                "width": 54,
+                "height": 108
+              },
+              "parent": {
+                "width": 302,
+                "height": 108
+              }
+            },
+            {
+              "id": "owned-landscape",
+              "natural": {
+                "width": 480,
+                "height": 240
+              },
+              "rendered": {
+                "width": 216,
+                "height": 108
+              },
+              "parent": {
+                "width": 302,
+                "height": 108
+              }
+            }
+          ]
+        },
+        {
+          "theme": "light",
+          "kind": "downloads",
+          "view": "grid",
+          "images": [
+            {
+              "id": "owned-portrait",
+              "natural": {
+                "width": 240,
+                "height": 480
+              },
+              "rendered": {
+                "width": 56,
+                "height": 112
+              },
+              "parent": {
+                "width": 149.5,
+                "height": 112
+              }
+            },
+            {
+              "id": "owned-landscape",
+              "natural": {
+                "width": 480,
+                "height": 240
+              },
+              "rendered": {
+                "width": 149.5,
+                "height": 74.75
+              },
+              "parent": {
+                "width": 149.5,
+                "height": 112
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "other-platform-notebook-ui-unchanged",
+      "platform": "win32",
+      "buttonVisible": false,
+      "panelCount": 0
+    }
+  ],
+  "screenshots": [
+    {
+      "name": "notebook-dark-preview.png",
+      "size": 107644,
+      "sha256": "4f8d9de8da92bbabe05317a437f2155b540e2adee679bd27b3ec0bf90919554f",
+      "width": 1440,
+      "height": 960,
+      "source": "Chromium shipped shell screenshot"
+    },
+    {
+      "name": "notebook-light-preview.png",
+      "size": 111883,
+      "sha256": "58d5906ee72292b1288d053b092e856d1c0f7ad7cf25049f00f0139e72568047",
+      "width": 1440,
+      "height": 960,
+      "source": "Chromium shipped shell screenshot"
+    },
+    {
+      "name": "notebook-narrow-editor.png",
+      "size": 63015,
+      "sha256": "ee1b2e4d4024ff1fda51f9e0ba06665ee4540e5e03f694ef472da4d9dc846cfb",
+      "width": 700,
+      "height": 700,
+      "source": "Chromium shipped shell screenshot"
+    },
+    {
+      "name": "thumbnails-dark-captures-list.png",
+      "size": 165271,
+      "sha256": "8902ab1ffd4f081badb4df17650e6e541c429ddad4c7ae4e7040414e64bd8e30",
+      "width": 1440,
+      "height": 960,
+      "source": "Chromium shipped shell screenshot"
+    },
+    {
+      "name": "thumbnails-dark-captures-grid.png",
+      "size": 165404,
+      "sha256": "d5854033c50bb9668e21a5a1e15437b1f27812980f8e8763bfac13d035568deb",
+      "width": 1440,
+      "height": 960,
+      "source": "Chromium shipped shell screenshot"
+    },
+    {
+      "name": "thumbnails-dark-downloads-list.png",
+      "size": 138148,
+      "sha256": "120fd6821582aaa3dac000d88383fa99623372aa5d20ec18553a077eec4a0c21",
+      "width": 1440,
+      "height": 960,
+      "source": "Chromium shipped shell screenshot"
+    },
+    {
+      "name": "thumbnails-dark-downloads-grid.png",
+      "size": 136627,
+      "sha256": "0e8d2dca78fc4d00551ac3f8444a2421bc4255e4304bcd1f20ff17ed8297ed6c",
+      "width": 1440,
+      "height": 960,
+      "source": "Chromium shipped shell screenshot"
+    },
+    {
+      "name": "thumbnails-light-captures-list.png",
+      "size": 137390,
+      "sha256": "1142db2958675156163700df72cd43d11284c0f5aad47182dbc5030d63405f70",
+      "width": 1440,
+      "height": 960,
+      "source": "Chromium shipped shell screenshot"
+    },
+    {
+      "name": "thumbnails-light-captures-grid.png",
+      "size": 137401,
+      "sha256": "b05daf26de63f4730e216f1fa0587af3ab28d66995082bd63b16709ce6699788",
+      "width": 1440,
+      "height": 960,
+      "source": "Chromium shipped shell screenshot"
+    },
+    {
+      "name": "thumbnails-light-downloads-list.png",
+      "size": 111976,
+      "sha256": "1a74e48e1e5714fb6211fd10b9a478b825c44824cbf77483f2af246a809f7735",
+      "width": 1440,
+      "height": 960,
+      "source": "Chromium shipped shell screenshot"
+    },
+    {
+      "name": "thumbnails-light-downloads-grid.png",
+      "size": 112874,
+      "sha256": "5867e69d61a7e0faea64405aa718bcbc5fce82415b6e008d671dd4201a3f7b30",
+      "width": 1440,
+      "height": 960,
+      "source": "Chromium shipped shell screenshot"
+    }
+  ],
+  "calls": [
+    {
+      "channel": "library",
+      "action": "download-activity",
+      "args": {}
+    },
+    {
+      "channel": "notebook",
+      "action": "state",
+      "args": {}
+    },
+    {
+      "channel": "archive",
+      "action": "state",
+      "args": {}
+    },
+    {
+      "channel": "notebook",
+      "action": "create",
+      "args": {
+        "title": "",
+        "text": ""
+      }
+    },
+    {
+      "channel": "notebook",
+      "action": "save",
+      "args": {
+        "id": "7b5c11b1-30f8-4210-acaa-8ee9e1bcf722",
+        "revision": 1,
+        "title": "Проверенная заметка",
+        "text": "Сохраняемый текст"
+      }
+    },
+    {
+      "channel": "notebook",
+      "action": "ui",
+      "args": {
+        "active": "7b5c11b1-30f8-4210-acaa-8ee9e1bcf722",
+        "view": "edit",
+        "listOpen": true,
+        "rect": {
+          "x": 330,
+          "y": 166,
+          "width": 780,
+          "height": 560
+        }
+      }
+    },
+    {
+      "channel": "notebook",
+      "action": "save",
+      "args": {
+        "id": "7b5c11b1-30f8-4210-acaa-8ee9e1bcf722",
+        "revision": 2,
+        "title": "Проверенная заметка",
+        "text": "# Заголовок\n\n**Жирный** и *курсив*\n\n- [x] Готово\n- [ ] Ещё задача\n\n| Столбец | Значение |\n| --- | --- |\n| A | B |\n\n```html\n<img src=x onerror=\"globalThis.notebookUnsafe=1\">\n```\n\n<script>globalThis.notebookUnsafe=2</script>\n<svg onload=\"globalThis.notebookUnsafe=3\"></svg>\n[Опасно](javascript:alert(1))\n[Данные](data:text/html,hi)\n[Пароль](https://u:p@example.invalid/)\n![Чужая картинка](https://external.invalid/image.png)\n[Безопасная ссылка](https://example.invalid/owned)"
+      }
+    },
+    {
+      "channel": "notebook",
+      "action": "ui",
+      "args": {
+        "active": "7b5c11b1-30f8-4210-acaa-8ee9e1bcf722",
+        "view": "edit",
+        "listOpen": true,
+        "rect": {
+          "x": 388,
+          "y": 206,
+          "width": 870,
+          "height": 615
+        }
+      }
+    },
+    {
+      "channel": "notebook",
+      "action": "create",
+      "args": {
+        "title": "",
+        "text": ""
+      }
+    },
+    {
+      "channel": "notebook",
+      "action": "save",
+      "args": {
+        "id": "75de12f1-2332-4730-af1f-84269b77d87c",
+        "revision": 1,
+        "title": "Вторая заметка",
+        "text": "Вторая сохранённая заметка"
+      }
+    },
+    {
+      "channel": "notebook",
+      "action": "ui",
+      "args": {
+        "active": "75de12f1-2332-4730-af1f-84269b77d87c",
+        "view": "edit",
+        "listOpen": true,
+        "rect": {
+          "x": 8,
+          "y": 9,
+          "width": 684,
+          "height": 615
+        }
+      }
+    },
+    {
+      "channel": "notebook",
+      "action": "copy",
+      "args": {
+        "id": "75de12f1-2332-4730-af1f-84269b77d87c"
+      }
+    },
+    {
+      "channel": "notebook",
+      "action": "export",
+      "args": {
+        "id": "75de12f1-2332-4730-af1f-84269b77d87c",
+        "format": "md"
+      }
+    },
+    {
+      "channel": "notebook",
+      "action": "export",
+      "args": {
+        "id": "75de12f1-2332-4730-af1f-84269b77d87c",
+        "format": "txt"
+      }
+    },
+    {
+      "channel": "notebook",
+      "action": "ui",
+      "args": {
+        "active": "75de12f1-2332-4730-af1f-84269b77d87c",
+        "view": "edit",
+        "listOpen": true,
+        "rect": {
+          "x": 8,
+          "y": 9,
+          "width": 684,
+          "height": 615
+        }
+      }
+    },
+    {
+      "channel": "notebook",
+      "action": "save",
+      "args": {
+        "id": "75de12f1-2332-4730-af1f-84269b77d87c",
+        "revision": 2,
+        "title": "Вторая заметка",
+        "text": "Несохранённый текст должен остаться в редакторе"
+      }
+    },
+    {
+      "channel": "notebook",
+      "action": "save",
+      "args": {
+        "id": "75de12f1-2332-4730-af1f-84269b77d87c",
+        "revision": 2,
+        "title": "Вторая заметка",
+        "text": "Несохранённый текст должен остаться в редакторе"
+      }
+    },
+    {
+      "channel": "notebook",
+      "action": "save",
+      "args": {
+        "id": "75de12f1-2332-4730-af1f-84269b77d87c",
+        "revision": 2,
+        "title": "Вторая заметка",
+        "text": "Несохранённый текст должен остаться в редакторе"
+      }
+    },
+    {
+      "channel": "library",
+      "action": "download-activity",
+      "args": {}
+    },
+    {
+      "channel": "notebook",
+      "action": "state",
+      "args": {}
+    },
+    {
+      "channel": "archive",
+      "action": "state",
+      "args": {}
+    },
+    {
+      "channel": "notebook",
+      "action": "get",
+      "args": {
+        "id": "75de12f1-2332-4730-af1f-84269b77d87c"
+      }
+    },
+    {
+      "channel": "notebook",
+      "action": "ui",
+      "args": {
+        "active": "75de12f1-2332-4730-af1f-84269b77d87c",
+        "view": "edit",
+        "listOpen": true,
+        "rect": {
+          "x": 8,
+          "y": 9,
+          "width": 684,
+          "height": 615
+        }
+      }
+    },
+    {
+      "channel": "library",
+      "action": "list",
+      "args": {
+        "kind": "history",
+        "query": "",
+        "offset": 0
+      }
+    },
+    {
+      "channel": "archive",
+      "action": "state",
+      "args": {}
+    },
+    {
+      "channel": "archive",
+      "action": "list",
+      "args": {
+        "kind": "captures",
+        "query": "",
+        "offset": 0
+      }
+    },
+    {
+      "channel": "archive",
+      "action": "preview",
+      "args": {
+        "id": "9da4dd04-34b5-4395-88c1-75b42166d97c"
+      }
+    },
+    {
+      "channel": "archive",
+      "action": "preview",
+      "args": {
+        "id": "138c82ae-46b9-4f54-a831-983573271823"
+      }
+    },
+    {
+      "channel": "notebook",
+      "action": "from-archive",
+      "args": {
+        "id": "65c0fc15-a14a-4d17-855e-c0d6bca81824"
+      }
+    },
+    {
+      "channel": "notebook",
+      "action": "save",
+      "args": {
+        "id": "450c7b1e-028d-45a5-a845-dbfde8ef8055",
+        "revision": 1,
+        "title": "Исходный текст",
+        "text": "Самостоятельно отредактированная заметка"
+      }
+    },
+    {
+      "channel": "notebook",
+      "action": "ui",
+      "args": {
+        "active": "450c7b1e-028d-45a5-a845-dbfde8ef8055",
+        "view": "edit",
+        "listOpen": true,
+        "rect": {
+          "x": 8,
+          "y": 9,
+          "width": 684,
+          "height": 615
+        }
+      }
+    },
+    {
+      "channel": "notebook",
+      "action": "remove",
+      "args": {
+        "id": "450c7b1e-028d-45a5-a845-dbfde8ef8055"
+      }
+    },
+    {
+      "channel": "notebook",
+      "action": "remove",
+      "args": {
+        "id": "450c7b1e-028d-45a5-a845-dbfde8ef8055"
+      }
+    },
+    {
+      "channel": "notebook",
+      "action": "ui",
+      "args": {
+        "active": "75de12f1-2332-4730-af1f-84269b77d87c",
+        "view": "edit",
+        "listOpen": true,
+        "rect": {
+          "x": 8,
+          "y": 9,
+          "width": 684,
+          "height": 615
+        }
+      }
+    },
+    {
+      "channel": "archive",
+      "action": "state",
+      "args": {}
+    },
+    {
+      "channel": "archive",
+      "action": "list",
+      "args": {
+        "kind": "captures",
+        "query": "",
+        "offset": 0
+      }
+    },
+    {
+      "channel": "library",
+      "action": "download-seen",
+      "args": {}
+    },
+    {
+      "channel": "library",
+      "action": "list",
+      "args": {
+        "kind": "downloads",
+        "query": "",
+        "offset": 0
+      }
+    },
+    {
+      "channel": "library",
+      "action": "preview",
+      "args": {
+        "id": "owned-portrait"
+      }
+    },
+    {
+      "channel": "library",
+      "action": "preview",
+      "args": {
+        "id": "owned-landscape"
+      }
+    },
+    {
+      "channel": "archive",
+      "action": "state",
+      "args": {}
+    },
+    {
+      "channel": "archive",
+      "action": "list",
+      "args": {
+        "kind": "captures",
+        "query": "",
+        "offset": 0
+      }
+    },
+    {
+      "channel": "archive",
+      "action": "preview",
+      "args": {
+        "id": "9da4dd04-34b5-4395-88c1-75b42166d97c"
+      }
+    },
+    {
+      "channel": "archive",
+      "action": "preview",
+      "args": {
+        "id": "138c82ae-46b9-4f54-a831-983573271823"
+      }
+    },
+    {
+      "channel": "library",
+      "action": "download-seen",
+      "args": {}
+    },
+    {
+      "channel": "library",
+      "action": "list",
+      "args": {
+        "kind": "downloads",
+        "query": "",
+        "offset": 0
+      }
+    },
+    {
+      "channel": "library",
+      "action": "preview",
+      "args": {
+        "id": "owned-portrait"
+      }
+    },
+    {
+      "channel": "library",
+      "action": "preview",
+      "args": {
+        "id": "owned-landscape"
+      }
+    },
+    {
+      "channel": "archive",
+      "action": "state",
+      "args": {}
+    }
+  ],
+  "errors": [],
+  "externalRequests": []
+}

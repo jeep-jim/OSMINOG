@@ -1,0 +1,1 @@
+python3 -B -m unittest discover -s tools -p 'test_mouse662_macos_material.py' -v > "$RUNNER_TEMP/mouse65-tv-contracts/material-fixture-contracts.log" 2>&1

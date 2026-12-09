@@ -1,0 +1,549 @@
+{
+  "schema": "mouse665-source17-owner-component-review/v1",
+  "source": "3be3fd9179bef4f51c083b4a8d33d51bbf9208d8",
+  "runId": "48039342857",
+  "wholeOwner": "FAILURE",
+  "nativeAcceptance": false,
+  "rawDirectory": "/mouse65-artifacts/source17/full-native/files/mouse65-owner",
+  "rawHashes": {
+    "account665-write.json": "39898b61757cc35acf543d181043fb6bd233b1fb45fad75a6f18a0610a6ab66c",
+    "account665-write.png": "f8b2733d277a69edc4f6c1a06df4923d28c127653b94647ca3fb43fc96c84007",
+    "display-preflight.json": "0da759fbfd7cf1f13e2364b815aa9ba771b16244020ada81d485611c6d0fab9c",
+    "display-preflight.log": "0da759fbfd7cf1f13e2364b815aa9ba771b16244020ada81d485611c6d0fab9c",
+    "mouse-631-665-fullscreen-geometry.json": "4cc368b01a0058319a6c23994e1df39001b853eb40b27ace84c26a383e300f2a",
+    "mouse665-fullscreen-design-in-pane-fullscreen-display.png": "80dbd9b841e4be746648b12f5a35a638dd0f7ff8a67919c0b638ba87f194432a",
+    "mouse665-fullscreen-design-in-pane-fullscreen.png": "80dbd9b841e4be746648b12f5a35a638dd0f7ff8a67919c0b638ba87f194432a",
+    "mouse665-fullscreen-design-in-window-fullscreen-display.png": "c30c53131efb04ba3db855f07110e76c5fe77c75b7b816883dcbe8dca73d42a3",
+    "mouse665-fullscreen-design-in-window-fullscreen.png": "c30c53131efb04ba3db855f07110e76c5fe77c75b7b816883dcbe8dca73d42a3",
+    "mouse665-fullscreen-hundred-display.png": "10aef5eb574c375d5dc77d02745f7c20acb0900881b2eb565b23bc9383793358",
+    "mouse665-fullscreen-hundred-shell.png": "2fc60bff18fcee2f8a73a4a6f315785d162aa45aadb36aa609c91295f1953934",
+    "mouse665-fullscreen-hundred.png": "c9943844343f2bf51fabc92dd0f01452f824463953c8df0b0c65f5647af813af",
+    "mouse665-fullscreen-outside-preview.jpg": "c362c199c5f2bdb731cae46e3b8de5497218e0723c69fce82ab6790dce0b5c01",
+    "mouse665-fullscreen-sidebar-preview-display.png": "6a933c1924437d369d95bf628172259a81eaf115e151bfdc89e4dcd689d8326d",
+    "mouse665-fullscreen-sidebar-preview-shell.png": "5dc59b1fb45202a0c7a0c3e5101616570422272159392d339b8d84dba691212f",
+    "mouse665-fullscreen-sidebar-preview.png": "b3f5ccf621a00bc9ef0f961a9f9d12704d78c0838ec442cb36f302c134f90ed7",
+    "mouse665-fullscreen-sidebar-underlay-attempt-1-page-12-after.png": "b4205ba2ef23eb2b9044683c57a0819f67a1b9ac1601843658b749f8caacd111",
+    "mouse665-fullscreen-sidebar-underlay-attempt-1-page-12-before.png": "b4205ba2ef23eb2b9044683c57a0819f67a1b9ac1601843658b749f8caacd111",
+    "mouse665-fullscreen-sidebar-underlay-attempt-1-page-9-after.png": "209cd4198f6237dbb21004779b83c20c72709794e40081db096f52353daf1151",
+    "mouse665-fullscreen-sidebar-underlay-attempt-1-page-9-before.png": "209cd4198f6237dbb21004779b83c20c72709794e40081db096f52353daf1151",
+    "mouse665-fullscreen-sidebar-underlay-attempt-2-page-12-after.png": "b4205ba2ef23eb2b9044683c57a0819f67a1b9ac1601843658b749f8caacd111",
+    "mouse665-fullscreen-sidebar-underlay-attempt-2-page-12-before.png": "b4205ba2ef23eb2b9044683c57a0819f67a1b9ac1601843658b749f8caacd111",
+    "mouse665-fullscreen-sidebar-underlay-attempt-2-page-9-after.png": "209cd4198f6237dbb21004779b83c20c72709794e40081db096f52353daf1151",
+    "mouse665-fullscreen-sidebar-underlay-attempt-2-page-9-before.png": "209cd4198f6237dbb21004779b83c20c72709794e40081db096f52353daf1151",
+    "mouse665-fullscreen-sidebar-underlay-attempt-3-page-12-after.png": "b4205ba2ef23eb2b9044683c57a0819f67a1b9ac1601843658b749f8caacd111",
+    "mouse665-fullscreen-sidebar-underlay-attempt-3-page-12-before.png": "b4205ba2ef23eb2b9044683c57a0819f67a1b9ac1601843658b749f8caacd111",
+    "mouse665-fullscreen-sidebar-underlay-attempt-3-page-9-after.png": "209cd4198f6237dbb21004779b83c20c72709794e40081db096f52353daf1151",
+    "mouse665-fullscreen-sidebar-underlay-attempt-3-page-9-before.png": "209cd4198f6237dbb21004779b83c20c72709794e40081db096f52353daf1151",
+    "mouse665-fullscreen-sidebar-underlay-attempt-4-page-12-after.png": "b4205ba2ef23eb2b9044683c57a0819f67a1b9ac1601843658b749f8caacd111",
+    "mouse665-fullscreen-sidebar-underlay-attempt-4-page-12-before.png": "b4205ba2ef23eb2b9044683c57a0819f67a1b9ac1601843658b749f8caacd111",
+    "mouse665-fullscreen-sidebar-underlay-attempt-4-page-9-after.png": "209cd4198f6237dbb21004779b83c20c72709794e40081db096f52353daf1151",
+    "mouse665-fullscreen-sidebar-underlay-attempt-4-page-9-before.png": "209cd4198f6237dbb21004779b83c20c72709794e40081db096f52353daf1151",
+    "mouse665-fullscreen-sidebar-underlay-attempt-5-page-12-after.png": "b4205ba2ef23eb2b9044683c57a0819f67a1b9ac1601843658b749f8caacd111",
+    "mouse665-fullscreen-sidebar-underlay-attempt-5-page-12-before.png": "b4205ba2ef23eb2b9044683c57a0819f67a1b9ac1601843658b749f8caacd111",
+    "mouse665-fullscreen-sidebar-underlay-attempt-5-page-9-after.png": "209cd4198f6237dbb21004779b83c20c72709794e40081db096f52353daf1151",
+    "mouse665-fullscreen-sidebar-underlay-attempt-5-page-9-before.png": "209cd4198f6237dbb21004779b83c20c72709794e40081db096f52353daf1151",
+    "mouse665-fullscreen-sidebar-underlay-display.png": "870794c1ca6f1d0f6b0063677265025d9233d1df6ace548cfe4f36ff2d983821",
+    "mouse665-fullscreen-sidebar-underlay.png": "27135cfdceb28ed4635308625c8f6e40e326e37a3eb9969edd8af31e3a66b889",
+    "mouse665-fullscreen-thirteen-dark-display.png": "c06e4c152e0f3907e67f07203a533700fec3d8f25aa62edd41332ce9daf88913",
+    "mouse665-fullscreen-thirteen-dark-shell.png": "7a1b6a8a656b76015aaa65f07c674f6dc1088075a53a65d82706995e69ddcdfc",
+    "mouse665-fullscreen-thirteen-dark.png": "dfac35c12c9d32ef92942bacc92cb1dadd993d544f99b4ba2ae027c2fa17c6eb",
+    "mouse665-fullscreen-thirteen-light-display.png": "e716b9fff8ce31d6257fdf91c9086f2bd95ccc8f29298c561e646fe88886b693",
+    "mouse665-fullscreen-thirteen-light-shell.png": "0b16ea9b6f91340fce6d3bf96c38a061e81e7f5c4e3e7009805f5703244060b9",
+    "mouse665-fullscreen-thirteen-light.png": "dfeb0a5050479976f073346e0d8829f8076e71ca6ea8dc03f9e937fb759e8980",
+    "mouse665-fullscreen-video-escape-display.png": "42d5bd084378e484ba70c11f87a1d87668ee15d555c59d7fb44c5431491c3107",
+    "mouse665-fullscreen-video-escape.png": "42d5bd084378e484ba70c11f87a1d87668ee15d555c59d7fb44c5431491c3107",
+    "mouse665-fullscreen-website-display.png": "28528c0a83c5afbd2ac8f3f5f8eae9158cacf330954f1d50b80a5d0e76222c5d",
+    "mouse665-fullscreen-website.png": "28528c0a83c5afbd2ac8f3f5f8eae9158cacf330954f1d50b80a5d0e76222c5d",
+    "mouse665-fullscreen.json": "f20dd6cfeed51b332bfda2614d7a51a8e404a0bc1fe4b93beebc1cbcdf8c4518",
+    "owner-fixture.json": "a83ae4025bade41d1b044648d5c3a387d515ce93da749d884cb5966f8e43922e",
+    "owner-fixture.log": "5f21c02995623249f43ee0f4a4b23076c9c49e355879dad438b23f459f312ce5",
+    "owner-summary.json": "0599b36c3f805ea92fcb48d326a414ca6cbdb7fcec0008217eda9b9d9b225544",
+    "owner-write-avatar.json": "896833fb79c71453f2aaa9db4e99c2f6bf7328cb16c708beda8ffd6ba17883f3",
+    "owner-write-entry.json": "3b0b08e677729f10b38b06d043e409d197b0d7d17d2cc22e9a22862eb86bc578",
+    "owner-write-exit.json": "fb0c63ef5eaac896a4d36728db3f0d80a77dd2144d3d0c9b693597297d8537e7",
+    "owner-write-failure.json": "3c9181ea65e0cb1f0b636ca2fe70cfd9bc0f22f61327c4568116d7a924b0aceb",
+    "owner-write-observed.json": "7360de3bc76f38a7b231240bbd06005191cbf9213189370ca468a464aaaa7b57",
+    "owner-write-welcome.json": "8f6b2bb63f877ad078d5cc21c359a3f523177a2be2c25b22fa12e62f70511ed5",
+    "owner-write.log": "d7ebc473c82f84d64f03fa12f79ee3504438466f17d90d1b5dc1f0f2712b5089",
+    "package-inspection.json": "a7399b24e23bb59b93fe168ab2479b7b6968fbc26fed7e428dcb0d9a980d8eab",
+    "password65-save-confirmation.png": "9aa8acc4e7e20796991ba156cc34eae36d2b1fd2ca7288ab7cc454d6743d642d",
+    "password65-write.json": "3dfcbacff8be203e21015bf1283d9000c67c66cd4d312c09494d54e669066c49",
+    "python-display-preflight.json": "3f163aeed8a3aec4d0c8fa5e63c0dccf5135d7e62f6fb868026c0005ff121565",
+    "python-display-preflight.log": "3f163aeed8a3aec4d0c8fa5e63c0dccf5135d7e62f6fb868026c0005ff121565"
+  },
+  "readerHashes": {
+    "mouse665-fullscreen-evidence.py": "359fa0f2a9d89e46523aecbe7171b9134fc62f2a979e950a88e9f4ef6acef8ac",
+    "mouse665-sidebar-underlay-evidence.py": "71aa621c5a5220eccb49cd82cd837c7a6c6b257947af8a60d95ef6061738da89",
+    "mouse665-window-clip-evidence.py": "012e60dc7a3b761c40ecc96c2f6c83fc3d00c218e770b2468d34f3f7a7209c15",
+    "mouse665-owner-evidence.py": "48b02cf6fc77494b7eefd1108088e22ac9fb88211a9c2b3cc454c19a7ddd9dbc"
+  },
+  "checks": {
+    "sourceAndRuntimeBinding": {
+      "result": "COMPONENT_PASS",
+      "details": {
+        "pid": 36665,
+        "sourceFileCount": 461,
+        "package": {
+          "name": "Mouse-Browser-6.0.65-mac-arm64.dmg",
+          "size": 134697077,
+          "sha256": "9dfc3b3b65655b8ceeff86bb1f0c95e22f3dd09314688ce304c02069c9cf1a46"
+        },
+        "installed": {
+          "executableSha256": "0ca783f35f7c5e09c435ecc80eaca866963017efbad6d92cf33ff1a71d268cda",
+          "asarSha256": "17b2f11343a7d2fa9d493d412e68b69c608e6fed2410bed0d7e89689415b61ad",
+          "nativeAddonSha256": "b92493f70cf161a0c2182ed3533f1cb3e90f420b822d3eaa74f9648db9103bf2"
+        }
+      }
+    },
+    "geometry:website": {
+      "result": "COMPONENT_PASS",
+      "details": {
+        "tabId": "a1fb7f59-425b-4e86-873c-dcade6711a15",
+        "webContentsId": 8,
+        "fullBounds": {
+          "x": 0,
+          "y": 0,
+          "width": 1024,
+          "height": 768
+        }
+      }
+    },
+    "geometry:video-escape": {
+      "result": "COMPONENT_PASS",
+      "details": {
+        "tabId": "545e7bfa-f344-4071-b2f3-d361bf7a0e3f",
+        "webContentsId": 9,
+        "fullBounds": {
+          "x": 0,
+          "y": 0,
+          "width": 1024,
+          "height": 768
+        }
+      }
+    },
+    "nativeEscape:video-escape": {
+      "result": "COMPONENT_PASS",
+      "details": null
+    },
+    "geometry:design-in-window-fullscreen": {
+      "result": "COMPONENT_PASS",
+      "details": {
+        "tabId": "f399de19-bbf4-4a74-9244-894b73e60744",
+        "webContentsId": 10,
+        "fullBounds": {
+          "x": 0,
+          "y": 0,
+          "width": 1024,
+          "height": 768
+        }
+      }
+    },
+    "geometry:design-in-pane-fullscreen": {
+      "result": "COMPONENT_PASS",
+      "details": {
+        "tabId": "b151050a-dfb6-4c66-82c3-6efdc510e5eb",
+        "webContentsId": 11,
+        "fullBounds": {
+          "x": 0,
+          "y": 0,
+          "width": 1024,
+          "height": 768
+        }
+      }
+    },
+    "nativeEscape:design-in-pane-fullscreen": {
+      "result": "COMPONENT_PASS",
+      "details": null
+    },
+    "capture:website": {
+      "result": "COMPONENT_PASS",
+      "details": {
+        "filename": "mouse665-fullscreen-website.png",
+        "sha256": "28528c0a83c5afbd2ac8f3f5f8eae9158cacf330954f1d50b80a5d0e76222c5d",
+        "attempts": 1,
+        "regions": null
+      }
+    },
+    "capture:video-escape": {
+      "result": "COMPONENT_PASS",
+      "details": {
+        "filename": "mouse665-fullscreen-video-escape.png",
+        "sha256": "42d5bd084378e484ba70c11f87a1d87668ee15d555c59d7fb44c5431491c3107",
+        "attempts": 9,
+        "regions": null
+      }
+    },
+    "capture:design-in-window-fullscreen": {
+      "result": "COMPONENT_PASS",
+      "details": {
+        "filename": "mouse665-fullscreen-design-in-window-fullscreen.png",
+        "sha256": "c30c53131efb04ba3db855f07110e76c5fe77c75b7b816883dcbe8dca73d42a3",
+        "attempts": 1,
+        "regions": null
+      }
+    },
+    "capture:design-in-pane-fullscreen": {
+      "result": "COMPONENT_PASS",
+      "details": {
+        "filename": "mouse665-fullscreen-design-in-pane-fullscreen.png",
+        "sha256": "80dbd9b841e4be746648b12f5a35a638dd0f7ff8a67919c0b638ba87f194432a",
+        "attempts": 1,
+        "regions": null
+      }
+    },
+    "capture:thirteen-light": {
+      "result": "COMPONENT_PASS",
+      "details": {
+        "filename": "mouse665-fullscreen-thirteen-light.png",
+        "sha256": "dfeb0a5050479976f073346e0d8829f8076e71ca6ea8dc03f9e937fb759e8980",
+        "attempts": 1,
+        "regions": [
+          {
+            "label": ".toolbar",
+            "bounds": {
+              "x": 0,
+              "y": 0,
+              "width": 1016,
+              "height": 40
+            },
+            "compared": 38486,
+            "mismatched": 0,
+            "referenceColors": 3,
+            "nativeColors": 3,
+            "clipped": 46
+          }
+        ]
+      }
+    },
+    "capture:thirteen-dark": {
+      "result": "COMPONENT_PASS",
+      "details": {
+        "filename": "mouse665-fullscreen-thirteen-dark.png",
+        "sha256": "dfac35c12c9d32ef92942bacc92cb1dadd993d544f99b4ba2ae027c2fa17c6eb",
+        "attempts": 1,
+        "regions": [
+          {
+            "label": ".toolbar",
+            "bounds": {
+              "x": 0,
+              "y": 0,
+              "width": 1016,
+              "height": 40
+            },
+            "compared": 38486,
+            "mismatched": 0,
+            "referenceColors": 3,
+            "nativeColors": 3,
+            "clipped": 46
+          }
+        ]
+      }
+    },
+    "capture:hundred": {
+      "result": "COMPONENT_PASS",
+      "details": {
+        "filename": "mouse665-fullscreen-hundred.png",
+        "sha256": "c9943844343f2bf51fabc92dd0f01452f824463953c8df0b0c65f5647af813af",
+        "attempts": 1,
+        "regions": [
+          {
+            "label": ".toolbar",
+            "bounds": {
+              "x": 0,
+              "y": 0,
+              "width": 1016,
+              "height": 40
+            },
+            "compared": 38486,
+            "mismatched": 0,
+            "referenceColors": 3,
+            "nativeColors": 3,
+            "clipped": 46
+          }
+        ]
+      }
+    },
+    "capture:sidebar-preview": {
+      "result": "REFUSED",
+      "exception": "ValueError",
+      "reason": "native display acquisition did not complete within its bounded attempts"
+    },
+    "header:thirteen": {
+      "result": "COMPONENT_PASS",
+      "details": {
+        "count": 13,
+        "active": [
+          "e9f4212b-853e-4ca7-b5cf-5d86680d2da2"
+        ],
+        "scrollLeft": 0,
+        "scrollWidth": 696,
+        "clientWidth": 696
+      }
+    },
+    "header:hundred": {
+      "result": "COMPONENT_PASS",
+      "details": {
+        "count": 100,
+        "active": [
+          "a62065b1-0258-42c8-8934-571e30c98a9e"
+        ],
+        "scrollLeft": 2227,
+        "scrollWidth": 2923,
+        "clientWidth": 696
+      }
+    },
+    "header:newest": {
+      "result": "COMPONENT_PASS",
+      "details": {
+        "count": 101,
+        "active": [
+          "5d03ffd4-6944-4f4c-b429-9186cc539af3"
+        ],
+        "scrollLeft": 2255,
+        "scrollWidth": 2951,
+        "clientWidth": 696
+      }
+    },
+    "header:grid": {
+      "result": "COMPONENT_PASS",
+      "details": {
+        "count": 12,
+        "active": [
+          "a62065b1-0258-42c8-8934-571e30c98a9e"
+        ],
+        "scrollLeft": 0,
+        "scrollWidth": 789,
+        "clientWidth": 789
+      }
+    },
+    "nativeDrag": {
+      "result": "COMPONENT_PASS",
+      "details": {
+        "tabId": "a62065b1-0258-42c8-8934-571e30c98a9e",
+        "placed": {
+          "tree": {
+            "axis": "x",
+            "ratio": 0.25,
+            "a": {
+              "axis": "y",
+              "ratio": 0.3333333333333333,
+              "a": {
+                "id": "p1"
+              },
+              "b": {
+                "axis": "y",
+                "ratio": 0.5,
+                "a": {
+                  "id": "p2"
+                },
+                "b": {
+                  "id": "p3"
+                }
+              }
+            },
+            "b": {
+              "axis": "x",
+              "ratio": 0.3333333333333333,
+              "a": {
+                "axis": "y",
+                "ratio": 0.3333333333333333,
+                "a": {
+                  "id": "p4"
+                },
+                "b": {
+                  "axis": "y",
+                  "ratio": 0.5,
+                  "a": {
+                    "id": "p5"
+                  },
+                  "b": {
+                    "id": "p6"
+                  }
+                }
+              },
+              "b": {
+                "axis": "x",
+                "ratio": 0.5,
+                "a": {
+                  "axis": "y",
+                  "ratio": 0.3333333333333333,
+                  "a": {
+                    "id": "p7"
+                  },
+                  "b": {
+                    "axis": "y",
+                    "ratio": 0.5,
+                    "a": {
+                      "id": "p8"
+                    },
+                    "b": {
+                      "id": "p9"
+                    }
+                  }
+                },
+                "b": {
+                  "axis": "y",
+                  "ratio": 0.3333333333333333,
+                  "a": {
+                    "id": "p10"
+                  },
+                  "b": {
+                    "axis": "y",
+                    "ratio": 0.5,
+                    "a": {
+                      "id": "p11"
+                    },
+                    "b": {
+                      "id": "p12"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "slots": {
+            "p1": "a62065b1-0258-42c8-8934-571e30c98a9e",
+            "p2": "545e7bfa-f344-4071-b2f3-d361bf7a0e3f",
+            "p3": "f399de19-bbf4-4a74-9244-894b73e60744",
+            "p4": "b151050a-dfb6-4c66-82c3-6efdc510e5eb",
+            "p5": "9188aa3c-318e-496b-bab4-c5b6e0da100b",
+            "p6": "27a50d44-58ed-4015-b031-987acc2a41fe",
+            "p7": "3db94435-62c0-4ceb-81a0-48933f4237a8",
+            "p8": "9897bd97-0d37-422e-9911-4f6793a59370",
+            "p9": "1b198ce5-7bb3-4f88-8048-e5794db47ac4",
+            "p10": "d671eb67-de77-437d-8f1f-7684ae84a5a1",
+            "p11": "279fc0e0-0b0d-43d1-9f4a-c6c7c78d6294",
+            "p12": "d243cc09-5e26-42a2-8a78-c8a166cc811c"
+          }
+        }
+      }
+    },
+    "drawerBefore": {
+      "result": "COMPONENT_PASS",
+      "details": {
+        "rowCount": 88
+      }
+    },
+    "underlayWholeRunBinding": {
+      "result": "REFUSED",
+      "exception": "KeyError",
+      "reason": "'completedAt'"
+    },
+    "underlayIndependent": {
+      "result": "COMPONENT_PASS",
+      "details": {
+        "alphaPixels": 84,
+        "actualGuestReadback": true
+      }
+    }
+  },
+  "originalError": {
+    "name": "AssertionError",
+    "message": "Actual OS pixels show the current fullscreen page or Mouse controls\n\nfalse !== true\n",
+    "stack": "AssertionError [ERR_ASSERTION]: Actual OS pixels show the current fullscreen page or Mouse controls\n\nfalse !== true\n\n    at capture (/Users/runner/work/_temp/mouse65-owner-5mgs5nfd/Installed/Mouse Browser.app/Contents/Resources/app.asar/mouse-665-fullscreen-smoke.cjs:156:49)\n    at async fullscreenSmoke (/Users/runner/work/_temp/mouse65-owner-5mgs5nfd/Installed/Mouse Browser.app/Contents/Resources/app.asar/mouse-665-fullscreen-smoke.cjs:234:235)\n    at async owner (/Users/runner/work/_temp/mouse65-owner-5mgs5nfd/Installed/Mouse Browser.app/Contents/Resources/app.asar/mouse-665-owner-smoke.cjs:54:36)\n    at async /Users/runner/work/_temp/mouse65-owner-5mgs5nfd/Installed/Mouse Browser.app/Contents/Resources/app.asar/mouse-main.cjs:402:4"
+  },
+  "failurePixels": {
+    "compared": 243694,
+    "clipped": 0,
+    "alphaPixels": 84,
+    "opaqueMismatches": 24,
+    "alphaMismatches": 22,
+    "firstMismatch": {
+      "x": 597,
+      "y": 49,
+      "referenceRGBA": [
+        34,
+        42,
+        56,
+        255
+      ],
+      "expectedRGBA": [
+        34,
+        42,
+        56,
+        255
+      ],
+      "nativeRGBA": [
+        43,
+        45,
+        59,
+        255
+      ],
+      "preOpenOSRGBA": [
+        25,
+        33,
+        46,
+        255
+      ]
+    },
+    "rows": {
+      "49": 4,
+      "50": 4,
+      "51": 2,
+      "52": 2,
+      "53": 2,
+      "54": 2,
+      "55": 2,
+      "56": 2,
+      "57": 2,
+      "58": 2
+    },
+    "region": {
+      "x": 588,
+      "y": 48,
+      "width": 420,
+      "height": 585
+    },
+    "tolerance": 2,
+    "producer": {
+      "label": "#room-tabs-panel",
+      "bounds": {
+        "x": 588,
+        "y": 48,
+        "width": 420,
+        "height": 585
+      },
+      "compared": 243694,
+      "mismatched": 46,
+      "referenceColors": 3,
+      "nativeColors": 3,
+      "clipped": 0,
+      "firstMismatch": {
+        "reference": {
+          "x": 597,
+          "y": 49
+        },
+        "actual": {
+          "x": 597,
+          "y": 49
+        },
+        "css": {
+          "x": 597.5,
+          "y": 49.5
+        },
+        "referenceRGBA": [
+          34,
+          42,
+          56,
+          255
+        ],
+        "nativeRGBA": [
+          43,
+          45,
+          59,
+          255
+        ],
+        "expectedRGBA": [
+          34,
+          42,
+          56,
+          255
+        ]
+      }
+    }
+  },
+  "workspaceRestore": {
+    "reached": false,
+    "observedMembers": []
+  }
+}

@@ -1,0 +1,80 @@
+{
+  "schema": 1,
+  "version": "6.0.65",
+  "source": {
+    "sha": "0c753d7e9733641aabef85fc6e19a45bbb0ccee5",
+    "run": 47991225353,
+    "attempt": 1,
+    "url": "https://github.com/jeep-jim/OSMINOG/actions/runs/47991225353"
+  },
+  "status": "completed",
+  "conclusion": "failure",
+  "passed": false,
+  "publisherPin": "NOT_READY",
+  "actualNative": false,
+  "physicalUserDeviceVerified": false,
+  "jobs": [
+    {
+      "id": 147223676001,
+      "name": "Mouse65 public identity and file rendezvous readiness",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "id": 147223676210,
+      "name": "Mouse65 glass chrome and retained profile contracts",
+      "status": "completed",
+      "conclusion": "failure"
+    },
+    {
+      "id": 147225720179,
+      "name": "Mouse65 installed macOS arm64 session continuity",
+      "status": "completed",
+      "conclusion": "skipped"
+    }
+  ],
+  "artifacts": [
+    {
+      "id": 16137332962,
+      "name": "mouse65-tv-contracts-1",
+      "size": 31723965,
+      "digest": "sha256:3c06b8eb8704234ef5dde9421bdb2a22b127c91ab0285b55ddb378054a6e7693"
+    },
+    {
+      "id": 16136253159,
+      "name": "mouse65-public-readiness-1",
+      "size": 498,
+      "digest": "sha256:07d6e5eb8b8fccbdd30098ccb1cee6ed73007125fa0a182d5a3fd1b4af8cb31a"
+    }
+  ],
+  "verifiedRendererArchive": {
+    "bytes": 31723965,
+    "sha256": "3c06b8eb8704234ef5dde9421bdb2a22b127c91ab0285b55ddb378054a6e7693",
+    "members": 275,
+    "zipCRCVerified": true
+  },
+  "failure": {
+    "gate": "capture-preservation renderer",
+    "scene": "darwin/nora/dark/button",
+    "stage": "waiting for capture editor after footer screenshot click",
+    "message": "page.waitForFunction: Timeout 12000ms exceeded.",
+    "location": {
+      "source": "0c753d7e9733641aabef85fc6e19a45bbb0ccee5",
+      "file": "tools/mouse665-capture-preservation-ui-check.cjs",
+      "line": 53,
+      "predicate": "MouseTest.capture.isOpen()",
+      "sourcePanelOpenWaitCompletedAtLine": 51,
+      "physicalFooterClickCompletedAtLine": 52
+    },
+    "rawStageRecorded": false,
+    "rawInputTargetRecorded": false,
+    "finalScreenshotObservation": "Nora was already dismissed after the editor wait timed out",
+    "rootCauseVerified": false
+  },
+  "independentSubsetReceipts": [
+    "start-independent.json",
+    "room-capacity-independent.json",
+    "capture-partial-independent.json"
+  ],
+  "negativePublicationReceipt": "failed-source-pin-refusal.json"
+}

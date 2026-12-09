@@ -1,0 +1,9 @@
+{"case": "input", "priorCommit": "7d5906f9d4b5fa8790456e718b123cf32ce7a299", "reader": "current", "readerSHA256": "8b0c8eec3eeb98ebc4501146a8d885234ec6d519b35109af907122053d13bbe7", "sameFixtureSHA256": "f420b604bb8d34f7874d594ec488281d722ae29fb7450ce28c88ce1866897475", "scope": "synthetic paired reader regression; no installed/native/PNG proof"}
+test_native_input_prefix_must_begin_at_zero_and_have_no_gaps (ledger_tests.SingleGridGestureContracts.test_native_input_prefix_must_begin_at_zero_and_have_no_gaps) ... ok
+test_retained_native_input_suffix_preserves_15_to_40_boundary (ledger_tests.SingleGridGestureContracts.test_retained_native_input_suffix_preserves_15_to_40_boundary) ... ok
+test_first_suffix_input_and_next_request_bind_the_original_grid_begin (ledger_tests.SingleGridGestureContracts.test_first_suffix_input_and_next_request_bind_the_original_grid_begin) ... ok
+
+----------------------------------------------------------------------
+Ran 3 tests in 0.442s
+
+OK

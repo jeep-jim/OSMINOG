@@ -1,0 +1,20 @@
+{
+  "id": 16177085891,
+  "node_id": "MDg6QXJ0aWZhY3QxNjE3NzA4NTg5MQ==",
+  "name": "mouse65-tv-contracts-1",
+  "size_in_bytes": 39602794,
+  "url": "https://api.github.com/repos/jeep-jim/OSMINOG/actions/artifacts/16177085891",
+  "archive_download_url": "https://api.github.com/repos/jeep-jim/OSMINOG/actions/artifacts/16177085891/zip",
+  "expired": false,
+  "digest": "sha256:95527436fe3ec4c03c5e276e601d81beadd00617617765c6e0f88d2bafda6d2c",
+  "created_at": "2026-12-08T14:19:46Z",
+  "updated_at": "2026-12-08T14:19:46Z",
+  "expires_at": "2026-12-22T14:19:42Z",
+  "workflow_run": {
+    "id": 48077834775,
+    "repository_id": 1345931696,
+    "head_repository_id": 1345931696,
+    "head_branch": "mouse/macos65-session-continuity",
+    "head_sha": "4d664d3677bb49662e9d2eeecb906164f7aa5b69"
+  }
+}

@@ -1,0 +1,28 @@
+{
+  "schema": "mouse65-source19-root-ui-integration/v1",
+  "author": "9d8fe7895ed98c2ee0d470c58e00d92c42f6f12e",
+  "integrated": "1ac61c6c7fc53410edc2eb937bbcca636f1bc0f9",
+  "exactFiles": [
+    {
+      "path": "desktop/mouse/extensions.js",
+      "bytes": 13213,
+      "sha256": "938254f3f6bc76942874573b60613aa7582f6192db88bc09b58c8c6a0e873123"
+    },
+    {
+      "path": "desktop/mouse/index.html",
+      "bytes": 28614,
+      "sha256": "e4cc4409493fd7b59865f7f7a8430f65586c290e3d8d3bc3b54760bbed3c5c4c"
+    },
+    {
+      "path": "desktop/mouse-extensions-ui.test.cjs",
+      "bytes": 24011,
+      "sha256": "898e4b7beb5ca14dda3a6fd4d6fe2bfdc3d9ee96a04c5f2f4f5ef8c1e68b8265"
+    }
+  ],
+  "independentPeerSHA256": "adcb37577cb96abaf26615b2e9aa1d6590cb98fc94aa806d7d4ccdcf0af6c6c7",
+  "rootReadCompleteRuntimeDiff": true,
+  "rootReadNewFocusedCases": true,
+  "originalTestsNotRerun": true,
+  "wholeCombinedPreflightPending": true,
+  "nativeAcceptancePending": true
+}

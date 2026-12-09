@@ -1,0 +1,110 @@
+function popupReturnHandleReadback(scope=globalThis){
+ const selector='.toolbar .mouse-window-drag-handle',document=scope.document,nodes=document.querySelectorAll(selector),node=nodes[0];
+ if(nodes.length!==1||!node)return{selector,count:nodes.length,ready:false};
+ const r=node.getBoundingClientRect(),style=scope.getComputedStyle(node),point={x:r.x+r.width/2,y:r.y+r.height/2};
+ const interactive='button,input,select,textarea,a,[role="button"],[contenteditable="true"],[data-action],[data-window]';
+ return{selector,count:1,tag:node.tagName,connected:node.isConnected,children:node.children.length,
+  interactive:!!node.closest(interactive)||!!node.querySelector(interactive),exactHit:document.elementFromPoint(point.x,point.y)===node,
+  visibility:document.visibilityState,viewport:{width:scope.innerWidth,height:scope.innerHeight},
+  bounds:{x:r.x,y:r.y,width:r.width,height:r.height},point,
+  style:{display:style.display,visibility:style.visibility,opacity:style.opacity,pointerEvents:style.pointerEvents,appRegion:style.webkitAppRegion}};
+}
+// Installed65 only: a focused browser-action child can prevent a background
+// owner's hover ACK before the click which would activate it. Keep that strict
+// semantic-click gate. First perform one ordinary native click on the existing
+// inert drag handle, and prove actual owner focus plus the child's lifecycle.
+// This activation is explicitly not represented as a trusted DOM click.
+async function returnFromOwnedGooglePopup({win,browser,popup,google,native,js,until,ledger,save,source,now=Date.now}){
+ const helper=require('./mouse-645-account-smoke.cjs'),contents=popup.webContents,pid=process.pid;
+ const number=window=>{const match=/^window:([1-9]\d*):\d+$/.exec(window.getMediaSourceId());assert.ok(match,'Owned native window source identity');const value=Number(match[1]);assert.ok(Number.isSafeInteger(value));return value;};
+ const ownerNumber=number(win),popupNumber=number(popup),windowId=popup.id,webContentsId=contents.id;
+ const startedAt=now(),deadlineAt=startedAt+12000,record=google.popup.activation={schema:1,kind:'owned-popup-native-activation',fixtureOnly:true,
+  pid,source,startedAt,deadlineAt,ownerWindowId:win.id,ownerWebContentsId:win.webContents.id,ownerWindowNumber:ownerNumber,
+  popupWindowId:windowId,popupWebContentsId:webContentsId,popupWindowNumber:popupNumber,selector:'.toolbar .mouse-window-drag-handle',
+  trustedDOMClaim:false,events:[],observersInstalled:0,observersRemoved:0,passed:false};
+ const deadline=()=>{assert.ok(now()<deadlineAt,'Google popup return exceeded its original12s deadline');};
+ const bounded=async work=>{deadline();let timer;try{const value=await Promise.race([Promise.resolve().then(()=>{deadline();return work();}),new Promise((_,reject)=>{timer=setTimeout(()=>reject(Error('Google popup return exceeded its original12s deadline')),Math.max(0,deadlineAt-now()));})]);deadline();return value;}finally{clearTimeout(timer);}};
+ const wait=(check,label)=>bounded(()=>until(async()=>{deadline();const value=await check();deadline();return value;},label,Math.max(1,deadlineAt-now())));
+ const owned=()=>{
+  assert.notEqual(browser.privateMode,true);
+  assert.equal(google.id,'aapbdbdomjkkjkaonfhkkikfgjllcleb');assert.equal(google.version,'2.0.18');assert.equal(google.popup.pid,pid);
+  assert.equal(google.popup.windowId,windowId);assert.equal(google.popup.webContentsId,webContentsId);assert.equal(google.popup.parentWindowId,win.id);
+  assert.equal(google.popup.ownerWebContentsId,win.webContents.id);assert.notEqual(ownerNumber,popupNumber);assert.notEqual(windowId,win.id);
+  assert.equal(win.isDestroyed(),false);assert.equal(win.webContents.isDestroyed(),false);assert.equal(win.isVisible(),true);
+  assert.equal(popup.isDestroyed(),false);assert.equal(contents.isDestroyed(),false);assert.equal(popup.getParentWindow(),win);
+  assert.equal(popup.webContents,contents);assert.equal(contents.session,browser.session);assert.equal(popup.isVisible(),true);
+  assert.equal(contents.getURL(),'chrome-extension://'+google.id+'/popup.html');assert.equal(number(win),ownerNumber);assert.equal(number(popup),popupNumber);
+ };
+ const state=()=>{
+  const value=native.testWindowPresentation(),pointer=value.pointer;
+  return{at:now(),bounds:win.getBounds(),contentBounds:win.getContentBounds(),zoom:win.webContents.getZoomFactor(),
+   ownerFocused:win.isFocused(),ownerVisible:win.isVisible(),popupDestroyed:popup.isDestroyed(),contentsDestroyed:contents.isDestroyed(),
+   popupFocused:!popup.isDestroyed()&&popup.isFocused(),
+   native:{pid:value.pid,attached:value.attached,appActive:value.appActive,visible:value.visible,keyWindow:value.keyWindow,
+    keyWindowNumber:value.keyWindowNumber,modalWindowNumber:value.modalWindowNumber,attachedSheetWindowNumber:value.attachedSheetWindowNumber,
+    pointer:pointer?{screenX:pointer.screenX,screenY:pointer.screenY,windowNumber:pointer.windowNumber,frontWindowNumber:pointer.frontWindowNumber,
+     contentX:pointer.contentX,contentY:pointer.contentY,pressedMouseButtons:pointer.pressedMouseButtons,insideContent:pointer.insideContent,
+     hasHit:pointer.hasHit,ancestors:pointer.ancestors,windowServerOwn:pointer.windowServerOwn,windowServerTarget:pointer.windowServerTarget}:null}};
+ };
+ const nativeOwner=value=>{assert.equal(value.native.pid,pid);assert.equal(value.native.attached,true);assert.equal(value.native.appActive,true);
+  assert.equal(value.native.visible,true);assert.equal(value.native.modalWindowNumber,0);assert.equal(value.native.attachedSheetWindowNumber,0);};
+ const handle=value=>{
+  assert.equal(value.selector,record.selector);assert.equal(value.count,1);assert.equal(value.tag,'DIV');assert.equal(value.connected,true);
+  assert.equal(value.children,0);assert.equal(value.interactive,false);assert.equal(value.exactHit,true);assert.equal(value.visibility,'visible');
+  assert.equal(value.style.visibility,'visible');assert.equal(value.style.opacity,'1');assert.notEqual(value.style.display,'none');
+  assert.equal(value.style.pointerEvents,'auto');assert.equal(value.style.appRegion,'drag');
+  for(const key of ['x','y','width','height'])assert.ok(Number.isFinite(value.bounds[key]));
+  assert.ok(value.bounds.width>=20&&value.bounds.height>=20&&value.bounds.x>=0&&value.bounds.y>=0
+   &&value.bounds.x+value.bounds.width<=value.viewport.width&&value.bounds.y+value.bounds.height<=value.viewport.height);
+  assert.deepEqual(value.point,{x:value.bounds.x+value.bounds.width/2,y:value.bounds.y+value.bounds.height/2});
+ };
+ const listeners=[],listen=(object,event,type,id,wc)=>{const callback=()=>{if(record.events.length<8)record.events.push({type,at:now(),pid,windowId:id,webContentsId:wc});else record.eventsOverflow=true;};
+  object.prependListener(event,callback);listeners.push([object,event,callback]);record.observersInstalled++;};
+ let failure;
+ try{
+  owned();await wait(()=>{owned();record.before=state();nativeOwner(record.before);return record.before.popupFocused&&!record.before.ownerFocused
+   &&record.before.native.keyWindow===false&&record.before.native.keyWindowNumber===popupNumber;},'focused owned Google child before native activation');
+  record.target=await bounded(()=>js('('+popupReturnHandleReadback.toString()+')()'));handle(record.target);
+  const before=record.before,b=before.contentBounds,z=before.zoom;assert.ok(Number.isFinite(z)&&z>0);
+  assert.equal(record.target.viewport.width*z,b.width);assert.equal(record.target.viewport.height*z,b.height);
+  const point={x:Math.round(b.x+record.target.point.x*z),y:Math.round(b.y+record.target.point.y*z)},pb=popup.getBounds();
+  assert.ok(point.x>=b.x&&point.y>=b.y&&point.x<b.x+b.width&&point.y<b.y+b.height);
+  assert.ok(!(point.x>=pb.x&&point.y>=pb.y&&point.x<pb.x+pb.width&&point.y<pb.y+pb.height),'Activation handle lies outside the popup');
+  record.point=point;record.popupBounds=pb;
+  listen(win,'focus','owner-focus',win.id,win.webContents.id);listen(popup,'blur','popup-blur',windowId,webContentsId);
+  listen(popup,'closed','popup-closed',windowId,webContentsId);listen(contents,'destroyed','popup-contents-destroyed',windowId,webContentsId);
+  await bounded(save);owned();deadline();record.pointer={source:'CGEvent',action:'move',point,at:now(),posted:native.testPointer(point.x,point.y)};
+  assert.equal(record.pointer.posted?.warpResult,0);assert.equal(record.pointer.posted?.postAccess,true);
+  record.targetAtPointer=await bounded(()=>js('('+popupReturnHandleReadback.toString()+')()'));assert.deepEqual(record.targetAtPointer,record.target);
+  // The renderer read above is an await boundary. Re-read native geometry and
+  // ownership after it; no further await separates this evidence from the click.
+  record.atPointer=state();nativeOwner(record.atPointer);owned();assert.equal(record.atPointer.ownerFocused,false);assert.equal(record.atPointer.popupFocused,true);
+  assert.equal(record.atPointer.native.keyWindowNumber,popupNumber);assert.deepEqual(record.atPointer.bounds,before.bounds);
+  assert.deepEqual(record.atPointer.contentBounds,b);assert.equal(record.atPointer.zoom,z);
+  const pointer=record.atPointer.native.pointer;assert.equal(pointer.screenX,point.x);assert.equal(pointer.screenY,point.y);
+  assert.equal(pointer.windowNumber,ownerNumber);assert.equal(pointer.frontWindowNumber,ownerNumber);assert.equal(pointer.pressedMouseButtons,0);
+  assert.equal(pointer.insideContent,true);assert.equal(pointer.hasHit,true);assert.ok(Array.isArray(pointer.ancestors)&&pointer.ancestors.length>0
+   &&pointer.ancestors.every(value=>value.inMouseWindow===true)&&pointer.ancestors.some(value=>value.className==='RenderWidgetHostViewCocoa'));
+  for(const hit of [pointer.windowServerOwn,pointer.windowServerTarget]){assert.equal(hit.found,true);assert.equal(hit.ownedByCurrentProcess,true);
+   assert.equal(hit.ownerPID,pid);assert.equal(hit.windowNumber,ownerNumber);assert.equal(hit.onScreen,true);assert.equal(hit.alpha,1);assert.deepEqual(hit.bounds,before.bounds);}
+  assert.ok(Math.abs(pointer.contentX-record.target.point.x*z)<=1&&Math.abs(pointer.contentY-record.target.point.y*z)<=1);
+  // A single normal activation click. Positive focus/lifecycle observations,
+  // never a posted-only or synthesized DOM receipt, admit the semantic click.
+  owned();record.click={source:'CGEvent',action:'native-window-activation',pid,point,at:now(),posted:false,trustedDOMClaim:false};deadline();
+  record.click.posted=native.testClick(point.x,point.y);assert.equal(record.click.posted,true);
+  await wait(()=>{record.after=state();nativeOwner(record.after);return record.after.ownerFocused&&record.after.native.keyWindow
+   &&record.after.native.keyWindowNumber===ownerNumber&&record.after.popupDestroyed&&record.after.contentsDestroyed
+   &&['owner-focus','popup-blur','popup-closed','popup-contents-destroyed'].every(type=>record.events.some(row=>row.type===type));},'native owner activation and Google child release');
+  assert.equal(record.eventsOverflow,undefined);assert.equal(record.events.length,4);assert.ok(record.events.every(row=>row.at>=record.click.at&&row.at<deadlineAt));
+  assert.deepEqual(record.after.bounds,before.bounds);assert.deepEqual(record.after.contentBounds,b);assert.equal(record.after.zoom,z);
+  assert.equal(record.after.native.pointer.pressedMouseButtons,0);record.activatedAt=now();
+  await bounded(()=>js('document.querySelector("#mouse-extensions-button")?.scrollIntoView({block:"nearest",inline:"nearest"});true'));
+  record.managerInputIndex=ledger.length;
+  const closeInput=await bounded(()=>helper.postNativeClick({selector:'#mouse-extensions-button',win,nativeInput:native,js,until:wait,ledger,
+   settlePresentation:()=>helper.nativeClickPresentation({selector:'#mouse-extensions-button',win,browser,js}),now,beforePost:deadline,platform:'darwin',absoluteDeadline:deadlineAt}));
+  await wait(()=>js('document.querySelector("#mouse-extensions-dialog").open'),'ordinary manager click returns from Google popup');
+  record.managerOpen=true;record.completedAt=now();record.passed=true;return closeInput;
+ }catch(error){failure=error;record.failure={name:error.name,message:error.message};throw error;}
+ finally{for(const [object,event,callback]of listeners){object.removeListener(event,callback);record.observersRemoved++;}
+  try{await save();}catch(error){record.persistenceError={name:error.name,message:error.message};if(!failure)throw error;}}
+}

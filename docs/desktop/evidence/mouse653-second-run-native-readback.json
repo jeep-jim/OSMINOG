@@ -1,0 +1,23 @@
+{
+  "source": "c16271e776b71bba01db01b952166ca1093dd038",
+  "runId": "46587169811",
+  "runAttempt": "1",
+  "pass": false,
+  "actualAndroidEmulator": true,
+  "physicalPhoneVerified": false,
+  "protocolEchoOnly": false,
+  "checks": {
+    "independentReadbackOracleInstalled": true,
+    "homeFirstLaunchAndCameraDenialRecovery": true,
+    "apk52To53SameSignerAndPackageIdentity": true,
+    "controlInitiallyOff": true
+  },
+  "error": "ValueError: Independent native readback did not finish successfully",
+  "traceback": "Traceback (most recent call last):\n  File \"/home/runner/work/OSMINOG/OSMINOG/tools/mouse653-android-native.py\", line 857, in main\n    device.accessibility(True, from_home=True)\n  File \"/home/runner/work/OSMINOG/OSMINOG/tools/mouse653-android-native.py\", line 613, in accessibility\n    current = self.dump()\n              ^^^^^^^^^^^\n  File \"/home/runner/work/OSMINOG/OSMINOG/tools/mouse653-android-native.py\", line 413, in dump\n    data, tree = readback_xml(result, request)\n                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/runner/work/OSMINOG/OSMINOG/tools/mouse653-android-native.py\", line 233, in readback_xml\n    need(codes == ['INSTRUMENTATION_CODE: -1'], 'Independent native readback did not finish successfully')\n  File \"/home/runner/work/OSMINOG/OSMINOG/tools/mouse653-android-native.py\", line 51, in need\n    raise ValueError(message)\nValueError: Independent native readback did not finish successfully\n",
+  "artifact": {
+    "id": 15457937073,
+    "bytes": 514343,
+    "sha256": "bf5c29b97fe450fa4aa97854cdec9a1a806fa0c81d440d85cd320dd385c9849b"
+  },
+  "oracleUnderlyingErrorKnown": false
+}

@@ -1,0 +1,115 @@
+def verify_google_popup_activation(popup, parent):
+    """One actual inert native activation, distinct from the retained DOM click."""
+    exact = lambda left, right: json.dumps(left, sort_keys=True) == json.dumps(right, sort_keys=True)
+    value = popup.get('activation')
+    need(type(value) is dict and type(value.get('schema')) is int and value['schema'] == 1
+         and value.get('kind') == 'owned-popup-native-activation' and value.get('fixtureOnly') is True
+         and value.get('passed') is True and value.get('trustedDOMClaim') is False,
+         'Google popup ordinary native activation evidence missing')
+    pid = parent['pid']
+    need(type(value.get('pid')) is int and value['pid'] == pid and exact(value.get('source'), parent.get('source'))
+         and type(value.get('source')) is dict, 'Google activation PID/source differs')
+    binding = {'ownerWindowId': 'parentWindowId', 'ownerWebContentsId': 'ownerWebContentsId',
+               'popupWindowId': 'windowId', 'popupWebContentsId': 'webContentsId'}
+    for key, expected in binding.items():
+        need(type(value.get(key)) is int and value[key] > 0 and exact(value[key], popup[expected]), 'Google activation owner/child identity differs')
+    for key in ('ownerWindowNumber', 'popupWindowNumber'):
+        need(type(value.get(key)) is int and 0 < value[key] <= 2**32-1, 'Google activation native window identity missing')
+    own, child = value['ownerWindowNumber'], value['popupWindowNumber']
+    need(own != child and value['ownerWindowId'] != value['popupWindowId']
+         and value['ownerWebContentsId'] != value['popupWebContentsId'], 'Google activation owner and child were aliased')
+    for key in ('startedAt', 'deadlineAt', 'activatedAt', 'completedAt'):
+        need(type(value.get(key)) is int and 0 < value[key] < 2**53, 'Google activation clock missing')
+    start, deadline = value['startedAt'], value['deadlineAt']
+    need(deadline == start+12000 and start <= value['activatedAt'] <= value['completedAt'] < deadline,
+         'Google activation extended the original twelve-second budget')
+    need(exact(value.get('observersInstalled'), 4) and exact(value.get('observersRemoved'), 4)
+         and 'eventsOverflow' not in value and 'failure' not in value and 'persistenceError' not in value,
+         'Google activation observation failed or leaked')
+    target = value.get('target', {})
+    need(target.get('selector') == value.get('selector') == '.toolbar .mouse-window-drag-handle'
+         and exact(target.get('count'), 1) and target.get('tag') == 'DIV' and target.get('connected') is True
+         and exact(target.get('children'), 0) and target.get('interactive') is False and target.get('exactHit') is True
+         and target.get('visibility') == 'visible', 'Google activation was not the existing inert handle')
+    css = target.get('style', {})
+    need(css.get('visibility') == 'visible' and css.get('opacity') == '1' and css.get('display') not in (None, 'none')
+         and css.get('pointerEvents') == 'auto' and css.get('appRegion') == 'drag', 'Google activation handle is hidden or interactive')
+    area = rect(target.get('bounds'));viewport = target.get('viewport', {})
+    need(finite(viewport.get('width')) and finite(viewport.get('height')) and area['width'] >= 20 and area['height'] >= 20
+         and area['x'] >= 0 and area['y'] >= 0 and area['x']+area['width'] <= viewport['width']
+         and area['y']+area['height'] <= viewport['height'], 'Google activation handle left the owned viewport')
+    local = target.get('point', {})
+    need(type(local) is dict and set(local) == {'x', 'y'} and finite(local.get('x')) and finite(local.get('y'))
+         and local['x'] == area['x']+area['width']/2 and local['y'] == area['y']+area['height']/2
+         and exact(value.get('targetAtPointer'), target), 'Google activation handle changed during positioning')
+    before = value.get('before', {});bounds = rect(before.get('bounds'));content = rect(before.get('contentBounds'));zoom = before.get('zoom')
+    need(finite(zoom) and zoom > 0 and viewport['width']*zoom == content['width'] and viewport['height']*zoom == content['height'],
+         'Google activation shell/native scale differs')
+    point = value.get('point', {})
+    need(type(point.get('x')) is int and type(point.get('y')) is int
+         and point == {'x': math.floor(content['x']+local['x']*zoom+.5), 'y': math.floor(content['y']+local['y']*zoom+.5)}
+         and content['x'] <= point['x'] < content['x']+content['width'] and content['y'] <= point['y'] < content['y']+content['height'],
+         'Google activation point differs from the measured owned handle')
+    popup_bounds = rect(value.get('popupBounds'))
+    need(exact(popup_bounds, popup['bounds']) and not (popup_bounds['x'] <= point['x'] < popup_bounds['x']+popup_bounds['width']
+         and popup_bounds['y'] <= point['y'] < popup_bounds['y']+popup_bounds['height']), 'Google activation point overlaps its child')
+    for key, activated in (('before', False), ('atPointer', False), ('after', True)):
+        state = value.get(key, {});native = state.get('native', {})
+        need(type(state.get('at')) is int and start <= state['at'] < deadline and exact(state.get('bounds'), bounds)
+             and exact(state.get('contentBounds'), content) and exact(state.get('zoom'), zoom)
+             and state.get('ownerVisible') is True and state.get('ownerFocused') is activated
+             and state.get('popupFocused') is (not activated) and state.get('popupDestroyed') is activated
+             and state.get('contentsDestroyed') is activated, 'Google activation changed geometry or did not release its focused child')
+        need(type(native.get('pid')) is int and native['pid'] == pid and native.get('attached') is True
+             and native.get('appActive') is True and native.get('visible') is True and native.get('keyWindow') is activated
+             and exact(native.get('keyWindowNumber'), own if activated else child)
+             and exact(native.get('modalWindowNumber'), 0) and exact(native.get('attachedSheetWindowNumber'), 0),
+             'Google native activation did not retain exact own key window ownership')
+    pointer = value['atPointer']['native'].get('pointer', {})
+    need(exact(pointer.get('screenX'), point['x']) and exact(pointer.get('screenY'), point['y'])
+         and exact(pointer.get('windowNumber'), own) and exact(pointer.get('frontWindowNumber'), own)
+         and exact(pointer.get('pressedMouseButtons'), 0) and pointer.get('insideContent') is True and pointer.get('hasHit') is True,
+         'Google activation actual OS point does not hit the owner')
+    ancestors = pointer.get('ancestors', [])
+    need(type(ancestors) is list and ancestors and all(row.get('inMouseWindow') is True for row in ancestors)
+         and any(row.get('className') == 'RenderWidgetHostViewCocoa' for row in ancestors), 'Google activation native hit left the shell')
+    for name in ('windowServerOwn', 'windowServerTarget'):
+        hit = pointer.get(name, {})
+        need(hit.get('found') is True and hit.get('ownedByCurrentProcess') is True and hit.get('onScreen') is True
+             and exact(hit.get('ownerPID'), pid) and exact(hit.get('windowNumber'), own) and exact(hit.get('alpha'), 1)
+             and exact(hit.get('bounds'), bounds), 'Google activation WindowServer hit is foreign or stale')
+    need(finite(pointer.get('contentX')) and finite(pointer.get('contentY'))
+         and abs(pointer['contentX']-local['x']*zoom) <= 1 and abs(pointer['contentY']-local['y']*zoom) <= 1
+         and exact(value['after']['native'].get('pointer', {}).get('pressedMouseButtons'), 0), 'Google activation pointer coordinates/button state differ')
+    move, click = value.get('pointer', {}), value.get('click', {})
+    need(move.get('source') == 'CGEvent' and move.get('action') == 'move' and exact(move.get('point'), point)
+         and exact(move.get('posted', {}).get('warpResult'), 0) and move.get('posted', {}).get('postAccess') is True,
+         'Google activation pointer was not actually posted')
+    need(click.get('source') == 'CGEvent' and click.get('action') == 'native-window-activation' and exact(click.get('pid'), pid)
+         and exact(click.get('point'), point) and click.get('posted') is True and click.get('trustedDOMClaim') is False,
+         'Google activation incorrectly claims a DOM click or omits its native post')
+    need(type(move.get('at')) is int and type(click.get('at')) is int
+         and start <= before['at'] <= move['at'] <= value['atPointer']['at'] <= click['at'] <= value['after']['at'] <= value['activatedAt'],
+         'Google activation observations do not surround the actual post')
+    events = value.get('events', []);kinds = ['owner-focus', 'popup-blur', 'popup-closed', 'popup-contents-destroyed']
+    need(type(events) is list and len(events) == 4 and sorted(row.get('type', '') for row in events) == sorted(kinds), 'Google activation lacks four actual lifecycle events')
+    for event in events:
+        owner = event['type'] == 'owner-focus'
+        need(type(event.get('at')) is int and click['at'] <= event['at'] <= value['after']['at'] and exact(event.get('pid'), pid)
+             and exact(event.get('windowId'), value['ownerWindowId'] if owner else value['popupWindowId'])
+             and exact(event.get('webContentsId'), value['ownerWebContentsId'] if owner else value['popupWebContentsId']),
+             'Google activation lifecycle event belongs to a foreign window or time')
+    times = {row['type']: row['at'] for row in events}
+    need(times['popup-blur'] <= times['popup-closed'] and times['popup-blur'] <= times['popup-contents-destroyed'], 'Google popup release preceded observed blur')
+    close = popup.get('closeInput', {});index = value.get('managerInputIndex')
+    opened = popup.get('openInput', {})
+    need(type(opened.get('at')) is int and type(opened.get('observedAt')) is int and 0 < opened['at'] <= opened['observedAt'] <= start
+         and opened in parent.get('nativeInputs', []) and type(index) is int and index > parent['nativeInputs'].index(opened),
+         'Google activation does not follow the actual native popup opening')
+    need(type(index) is int and 0 <= index < len(parent.get('nativeInputs', [])) and exact(parent['nativeInputs'][index], close)
+         and type(close.get('at')) is int and type(close.get('observedAt')) is int
+         and value['activatedAt'] <= close['at'] <= close['observedAt'] <= value['completedAt']
+         and exact(close.get('absoluteDeadline'), deadline) and exact(close.get('pointerReadiness', {}).get('deadlineAt'), deadline)
+         and close.get('pointerReadiness', {}).get('completed') is True and value.get('managerOpen') is True,
+         'Google manager click renewed the budget or was not observed after activation')
+    return {'actualOwnerActivation': True, 'trustedDOMClaim': False, 'singleDeadlineMs': 12000}

@@ -1,0 +1,405 @@
+{
+  "schema": 1,
+  "testOnly": true,
+  "loginKeychainModified": false,
+  "originalSelectionStoredInMemoryOnly": true,
+  "ok": false,
+  "activated": true,
+  "restored": true,
+  "ownedKeychainRemoved": false,
+  "originalSelectionSHA256": "778ed9d11536e339aa6f724b097d5428d3bf87f7824b12b7306f3af0d94a59d0",
+  "originalSearchCount": 1,
+  "ownedConsentResource": {
+    "name": "mouse665-consent-f805cbd07cdcb899c58fececf16dc4c1",
+    "nonce": "f805cbd07cdcb899c58fececf16dc4c1",
+    "pathSHA256": "62f8fb83ebb09fba17f7368d3ce4b04f068311ef81b8da289b183c0158d95a80",
+    "uid": 501,
+    "directoryDevice": 16777229,
+    "directoryInode": 3148558,
+    "fileDevice": 16777229,
+    "fileInode": 3148562
+  },
+  "privateMaterialReleased": true,
+  "consentScope": "only actual signed65-read after closed immutable64 replacement",
+  "consentResourceCreation": {
+    "filename": "account-upgrade-keychain-create.json",
+    "size": 506,
+    "sha256": "530c44c9652eb7817093d73102fca0f60804dad8290f3c9d9e5adb8e7f9d929a"
+  },
+  "consentIdentityObservations": {
+    "limit": 12,
+    "omitted": 0,
+    "rows": [
+      {
+        "phase": "fixture-create",
+        "subject": "directory",
+        "observedAt": 1796740600375,
+        "actual": {
+          "device": 16777229,
+          "inode": 3148558,
+          "uid": 501,
+          "mode": 448,
+          "type": 16384
+        },
+        "expected": {
+          "device": 16777229,
+          "inode": 3148558,
+          "uid": 501
+        },
+        "predicates": {
+          "kind": true,
+          "notSymlink": true,
+          "uid": true,
+          "privateMode": true,
+          "identity": true
+        }
+      },
+      {
+        "phase": "fixture-create",
+        "subject": "keychain",
+        "observedAt": 1796740600376,
+        "actual": {
+          "device": 16777229,
+          "inode": 3148562,
+          "uid": 501,
+          "mode": 384,
+          "type": 32768
+        },
+        "expected": {
+          "device": 16777229,
+          "inode": 3148562,
+          "uid": 501
+        },
+        "predicates": {
+          "kind": true,
+          "notSymlink": true,
+          "uid": true,
+          "privateMode": true,
+          "identity": true
+        }
+      },
+      {
+        "phase": "signed65-admission",
+        "subject": "directory",
+        "observedAt": 1796740623972,
+        "actual": {
+          "device": 16777229,
+          "inode": 3148558,
+          "uid": 501,
+          "mode": 448,
+          "type": 16384
+        },
+        "expected": {
+          "device": 16777229,
+          "inode": 3148558,
+          "uid": 501
+        },
+        "predicates": {
+          "kind": true,
+          "notSymlink": true,
+          "uid": true,
+          "privateMode": true,
+          "identity": true
+        }
+      },
+      {
+        "phase": "signed65-admission",
+        "subject": "keychain",
+        "observedAt": 1796740623973,
+        "actual": {
+          "device": 16777229,
+          "inode": 3148715,
+          "uid": 501,
+          "mode": 384,
+          "type": 32768
+        },
+        "expected": {
+          "device": 16777229,
+          "inode": 3148562,
+          "uid": 501
+        },
+        "predicates": {
+          "kind": true,
+          "notSymlink": true,
+          "uid": true,
+          "privateMode": true,
+          "identity": false
+        }
+      },
+      {
+        "phase": "signed65-admission",
+        "subject": "directory",
+        "observedAt": 1796740624070,
+        "actual": {
+          "device": 16777229,
+          "inode": 3148558,
+          "uid": 501,
+          "mode": 448,
+          "type": 16384
+        },
+        "expected": {
+          "device": 16777229,
+          "inode": 3148558,
+          "uid": 501
+        },
+        "predicates": {
+          "kind": true,
+          "notSymlink": true,
+          "uid": true,
+          "privateMode": true,
+          "identity": true
+        }
+      },
+      {
+        "phase": "signed65-admission",
+        "subject": "keychain",
+        "observedAt": 1796740624071,
+        "actual": {
+          "device": 16777229,
+          "inode": 3148715,
+          "uid": 501,
+          "mode": 384,
+          "type": 32768
+        },
+        "expected": {
+          "device": 16777229,
+          "inode": 3148562,
+          "uid": 501
+        },
+        "predicates": {
+          "kind": true,
+          "notSymlink": true,
+          "uid": true,
+          "privateMode": true,
+          "identity": false
+        }
+      },
+      {
+        "phase": "signed65-admission",
+        "subject": "directory",
+        "observedAt": 1796740624099,
+        "actual": {
+          "device": 16777229,
+          "inode": 3148558,
+          "uid": 501,
+          "mode": 448,
+          "type": 16384
+        },
+        "expected": {
+          "device": 16777229,
+          "inode": 3148558,
+          "uid": 501
+        },
+        "predicates": {
+          "kind": true,
+          "notSymlink": true,
+          "uid": true,
+          "privateMode": true,
+          "identity": true
+        }
+      },
+      {
+        "phase": "signed65-admission",
+        "subject": "keychain",
+        "observedAt": 1796740624099,
+        "actual": {
+          "device": 16777229,
+          "inode": 3148715,
+          "uid": 501,
+          "mode": 384,
+          "type": 32768
+        },
+        "expected": {
+          "device": 16777229,
+          "inode": 3148715,
+          "uid": 501
+        },
+        "predicates": {
+          "kind": true,
+          "notSymlink": true,
+          "uid": true,
+          "privateMode": true,
+          "identity": true
+        }
+      }
+    ]
+  },
+  "isolatedSearchCount": 1,
+  "consentClosedAdmission": {
+    "schema": 1,
+    "fixtureOnly": true,
+    "status": "authenticated",
+    "boundary": {
+      "mode": "read",
+      "version": "6.0.65",
+      "predecessorExited": true,
+      "predecessorPID": 52805,
+      "closedAt": 1796740618454,
+      "replacementAt": 1796740623871,
+      "coldNetworkDeniedAt": 1796740623893
+    },
+    "before": {
+      "observedAt": 1796740623971,
+      "processes": []
+    },
+    "after": {
+      "observedAt": 1796740624070,
+      "processes": []
+    },
+    "resource": {
+      "name": "mouse665-consent-f805cbd07cdcb899c58fececf16dc4c1",
+      "nonce": "f805cbd07cdcb899c58fececf16dc4c1",
+      "pathSHA256": "62f8fb83ebb09fba17f7368d3ce4b04f068311ef81b8da289b183c0158d95a80",
+      "uid": 501,
+      "directoryDevice": 16777229,
+      "directoryInode": 3148558,
+      "fileDevice": 16777229,
+      "fileInode": 3148715
+    },
+    "authentication": {
+      "execution": {
+        "pid": 53509,
+        "returncode": 0,
+        "timedOut": false,
+        "parentPid": 51700,
+        "uid": 501,
+        "startedAt": 1796740623975,
+        "deadline": 1796740628975,
+        "completedAt": 1796740624020,
+        "stderr": ""
+      },
+      "raw": {
+        "filename": "account-upgrade-keychain-admit.json",
+        "size": 1876,
+        "sha256": "990491bdafe720b6bfd94551dc2f29ed21a17babc48e22373b9bb60537e0296a"
+      },
+      "receipt": {
+        "authentication": {
+          "aclOperations": 0,
+          "finalStatus": {
+            "flags": 7,
+            "result": 0
+          },
+          "finalUnlocked": true,
+          "initialStatus": {
+            "flags": 7,
+            "result": 0
+          },
+          "initialUnlocked": true,
+          "lockedObserved": true,
+          "lockedStatus": {
+            "flags": 2,
+            "result": 0
+          },
+          "lockResult": 0,
+          "loginKeychainOperations": 0,
+          "openResult": 0,
+          "resourceRevalidated": true,
+          "restoreLockResult": null,
+          "secretReadbacks": 0,
+          "unlockedObserved": true,
+          "unlockedStatus": {
+            "flags": 7,
+            "result": 0
+          },
+          "unlockResult": 0
+        },
+        "boundary": {
+          "closedAt": 1796740618454,
+          "coldNetworkDeniedAt": 1796740623893,
+          "predecessorPID": 52805,
+          "replacementAt": 1796740623871
+        },
+        "creation": {
+          "directoryDevice": 16777229,
+          "directoryInode": 3148558,
+          "fileDevice": 16777229,
+          "fileInode": 3148562,
+          "name": "mouse665-consent-f805cbd07cdcb899c58fececf16dc4c1",
+          "nonce": "f805cbd07cdcb899c58fececf16dc4c1",
+          "pathSHA256": "62f8fb83ebb09fba17f7368d3ce4b04f068311ef81b8da289b183c0158d95a80",
+          "uid": 501
+        },
+        "fixtureOnly": true,
+        "kind": "mouse665-owned-keychain-consent",
+        "mode": "admit",
+        "process": {
+          "parentPid": 51700,
+          "pid": 53509,
+          "uid": 501
+        },
+        "resource": {
+          "directoryDevice": 16777229,
+          "directoryInode": 3148558,
+          "fileDevice": 16777229,
+          "fileInode": 3148715,
+          "name": "mouse665-consent-f805cbd07cdcb899c58fececf16dc4c1",
+          "nonce": "f805cbd07cdcb899c58fececf16dc4c1",
+          "pathSHA256": "62f8fb83ebb09fba17f7368d3ce4b04f068311ef81b8da289b183c0158d95a80",
+          "uid": 501
+        },
+        "schema": 1,
+        "secretTransport": "private-pipe",
+        "selection": {
+          "defaultPathSHA256": "62f8fb83ebb09fba17f7368d3ce4b04f068311ef81b8da289b183c0158d95a80",
+          "search": [
+            {
+              "isOwned": true,
+              "name": "mouse665-consent-f805cbd07cdcb899c58fececf16dc4c1.keychain-db",
+              "pathSHA256": "62f8fb83ebb09fba17f7368d3ce4b04f068311ef81b8da289b183c0158d95a80"
+            },
+            {
+              "isOwned": false,
+              "name": "System.keychain",
+              "pathSHA256": "fb2b63894837680590f21b8ade98340b2a2f283e20324d963fcab49c794bf16d"
+            }
+          ]
+        },
+        "status": "authenticated",
+        "timing": {
+          "completedAt": 1796740624014,
+          "deadline": 1796740628975,
+          "helperStartedAt": 1796740623989,
+          "startedAt": 1796740623975
+        }
+      }
+    }
+  },
+  "consentAdmissionIssued": true,
+  "consentMaterialConsumed": true,
+  "consentPipeBinding": {
+    "origin": "python-os.pipe",
+    "creatorPID": 51700,
+    "creatorUID": 501,
+    "endpoints": {
+      "materialRead": {
+        "device": "0",
+        "inode": "12812794108142975752",
+        "linkCount": "0",
+        "accessMode": "read",
+        "nonblocking": false
+      },
+      "packetRead": {
+        "device": "0",
+        "inode": "16363441625803568801",
+        "linkCount": "0",
+        "accessMode": "read",
+        "nonblocking": false
+      },
+      "packetWrite": {
+        "device": "0",
+        "inode": "4871635168919799658",
+        "linkCount": "0",
+        "accessMode": "write",
+        "nonblocking": true
+      }
+    }
+  },
+  "scenarioSucceeded": false,
+  "ownedProcessesExitedBeforeRestore": false,
+  "cleanupErrors": [
+    "owned-process-exit-unverified"
+  ],
+  "cleanupDiagnostics": [],
+  "cleanupSucceeded": false
+}

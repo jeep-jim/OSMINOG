@@ -1,0 +1,24 @@
+{
+  "purpose": "Sanitized exact failure-stage excerpt; complete original is bound by the native archive member SHA",
+  "source": {
+    "sha": "af03b3c6a3bebbf2ea6cbc5b7a009697bea37355",
+    "runId": "47987376220",
+    "attempt": "1"
+  },
+  "execution": {
+    "sha": "af03b3c6a3bebbf2ea6cbc5b7a009697bea37355",
+    "runId": "47987376220",
+    "attempt": "1"
+  },
+  "stage": {
+    "phase": "write:save-real-site-form",
+    "at": 1796705448258
+  },
+  "failure": {
+    "name": "AssertionError",
+    "message": "Expected values to be strictly equal:\n\nfalse !== true\n"
+  },
+  "originalFile": "upgrades/account64/account-upgrade64.json",
+  "size": 6212,
+  "sha256": "da89086de20612c199110400b5502dd31b57a934a518e9f1393603e32c8ee1a7"
+}

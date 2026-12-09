@@ -1,0 +1,113 @@
+{
+  "schema": "mouse65-source18-native-observer-peer/v1",
+  "reviewedCommit": "5b7c6c184124f1c52c775c489f8ae619d303774d",
+  "reviewedTree": "99c197a997cd5b4cf64c2f04c7ed52cfebb937be",
+  "parent": "3be3fd9179bef4f51c083b4a8d33d51bbf9208d8",
+  "decision": "BLOCK_SOURCE_INTEGRATION_UNTIL_MACRO_COLLISION_FIXED",
+  "readOnlyTargetTree": true,
+  "scope": [
+    "new native recorder and N-API header",
+    "original nextEvent insertion and policy transparency",
+    "native export build check",
+    "actual notebook write admission",
+    "token, owned process/window/menu lifetime and numeric-only bounded rows"
+  ],
+  "sourceFiles": {
+    "desktop/mouse-native/capture-priority-observation.h": {
+      "bytes": 4925,
+      "sha256": "28d942ec8ac00c2c6021e44db4b3f94525388ef31cec36344d2189f4874d80c1",
+      "gitBlob": "771e5b107c608c9e0453f400df03cdcab21f96b2"
+    },
+    "desktop/mouse-native/capture-priority-observation-napi.h": {
+      "bytes": 10184,
+      "sha256": "43136afd90a36d03c806abe2d96a1177709032394bdddb6afd2e9d9d86a37872",
+      "gitBlob": "d0d3278038e971223e6e23fd18bd08542737d029"
+    },
+    "desktop/mouse-native/capture-priority-napi.h": {
+      "bytes": 14044,
+      "sha256": "22736c46bb204f3bf4396149defa77c5f933785a1f506aec31e9ae27af04ae90",
+      "gitBlob": "cbcb73f7d7a9d38866c11f6217d834ba17321a00"
+    },
+    "desktop/mouse-native/capture-priority-policy.h": {
+      "bytes": 2184,
+      "sha256": "0cfb07127452d2899ca215d4d6f1fd2539710a70c86635e164ca72a4cd446196",
+      "gitBlob": "01a37cdac0b3e97d6e782e506185e6bed0806ac2"
+    },
+    "desktop/mouse-native-menu.mm": {
+      "bytes": 70669,
+      "sha256": "cf2544aa4155ad523db87ea1947ab2c2135902f5876a87f9fefa8c543b2b4a3f",
+      "gitBlob": "92a88cae31d9b122140c989413656959e010c160"
+    },
+    "desktop/mouse-native-build.cjs": {
+      "bytes": 5260,
+      "sha256": "68fadac612e84e43527ab0db48c8f59aff21204df207f7e071d82eeda743bec8",
+      "gitBlob": "17e0b0dfa15fafe3d10edef234364ef7cecf6ca0"
+    },
+    "tools/mouse665-notebook-native.py": {
+      "bytes": 2746,
+      "sha256": "97d35ad55a2b3855e842172ff91b3c3fd9d19e43be95b77364c7130585ec8e26",
+      "gitBlob": "e2d89ed825e87cd7f164074c804b1f00378b3392"
+    },
+    "tools/mouse665-notebook-core.py": {
+      "bytes": 60752,
+      "sha256": "2597adeb010c8310d8efd884c84c5c1f0c569ff7dc952676f9996ae5ad4cb9cb",
+      "gitBlob": "4f47362b4883df6815a3c8dd41166a7a6f43eec3"
+    },
+    "desktop/mouse-main.cjs": {
+      "bytes": 69562,
+      "sha256": "60601c3f8974926715c6a78940cd137908c51f96c167d1892be26251de0bc047",
+      "gitBlob": "b045a83603596797c4ec095f750aa3e4570c11cd"
+    }
+  },
+  "blockers": [
+    {
+      "id": "APPLE_ASSERTMACROS_CHECK",
+      "file": "desktop/mouse-native/capture-priority-observation.h",
+      "line": 67,
+      "callSite": "desktop/mouse-native/capture-priority-observation-napi.h:12",
+      "primaryFile": "/workspace/scratch/a374ff1d4465/native-menu-peer-review/primary-provenance.json",
+      "fact": "Apple default AssertMacros.h defines function-like check(assertion); Recorder::check declares five parameters after Carbon header inclusion.",
+      "compiler": "c++ (Debian 14.2.0-19) 14.2.0",
+      "observedCompileExit": 1,
+      "diagnostic": "macro \"check\" passed 5 arguments, but takes just 1",
+      "input": {
+        "path": "/workspace/scratch/a374ff1d4465/native-menu-peer-review/macro-repro.cc",
+        "bytes": 196,
+        "sha256": "7e0ee6b05d9f54b1ac8904550d6083459aa41d9a609ec265731363d7d5b1aac9"
+      },
+      "stderr": {
+        "path": "/workspace/scratch/a374ff1d4465/native-menu-peer-review/macro-repro.stderr",
+        "bytes": 1921,
+        "sha256": "d5687966b1175d642ca44016635dd7d8a6b88e25b157305eb366ad6bc9046b61"
+      },
+      "recommendation": "Rename the recorder method and its calls; preserve Apple macros and input policy."
+    }
+  ],
+  "otherReviewedProperties": {
+    "policyDecisionAndQueueRollbackUnchanged": true,
+    "originalDequeueArgumentsAndReturnedEventUnchanged": true,
+    "newEventMonitorOrTapOrCarbonHandler": false,
+    "newOSInput": false,
+    "eventReferenceRetainedAcrossReturn": false,
+    "observerBudgetMilliseconds": 20000,
+    "maximumRows": 16,
+    "eventMetadataNumericOnly": true,
+    "foreignNonNullWindowMetadataExcluded": true,
+    "tokenAndOwnedPIDWindowMenuEpochChecked": true,
+    "realWriteFlag": "--mouse-662-notebook-smoke",
+    "readFlagAdmitted": false,
+    "normalProductionCallsObserverBegin": false,
+    "readerAcceptanceRelaxed": false
+  },
+  "limits": {
+    "actualMacOSSDKCompilation": false,
+    "nativeRuntimeExecuted": false,
+    "broadSuitesRepeated": false,
+    "CarbonDispatchCauseEstablished": false
+  },
+  "drawerPeerReceipt": {
+    "path": "/mouse65-artifacts/source18-owner-independent-review/review.json",
+    "bytes": 8402,
+    "sha256": "20c53493fb034dd9573121371f93b76f2d5fb6a0c6690fe64d048d2da300cecf"
+  }
+}

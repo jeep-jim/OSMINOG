@@ -1,0 +1,395 @@
+name: Mouse65 Mac session continuity, password saving and fullscreen release candidate
+# Repeat only transport timeouts, retaining each complete public observation.
+# All three source jobs must still succeed before pinning or publication.
+'on':
+  push:
+    branches: [mouse/macos65-session-continuity]
+    paths:
+    - shared/mouse-avatars/**
+    - desktop/**
+    - tools/**
+    - infra/mouse-services/**
+    - services/mouse-identity/**
+    - .github/workflows/mouse-*65.yml
+  workflow_dispatch: null
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: mouse-macos-ui65-${{ github.ref }}-${{ github.sha }}
+  cancel-in-progress: false
+jobs:
+  public-readiness:
+    name: Mouse65 public identity and file rendezvous readiness
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+    - uses: actions/checkout@v4
+      with: {persist-credentials: false}
+    - name: Require actual public identity and rendezvous services
+      run: python3 infra/mouse-services/public-probe.py --output "$RUNNER_TEMP/mouse65-public-readiness.json" --require-ready --require-connections --require-avatars --require-persistent-device-sessions --attempts 3
+    - uses: actions/upload-artifact@v4
+      if: always()
+      with:
+        name: mouse65-public-readiness-${{ github.run_attempt }}
+        path: ${{ runner.temp }}/mouse65-public-readiness.json
+        if-no-files-found: error
+        retention-days: 14
+  tv-contracts:
+    name: Mouse65 glass chrome and retained profile contracts
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    outputs:
+      portable_ready: ${{ steps['portable-ready'].outputs.ok }}
+    steps:
+    - uses: actions/checkout@v4
+      with: {persist-credentials: false}
+    - uses: actions/setup-node@v4
+      with: {node-version: '22'}
+    - name: Verify retired device runtime and retained profile migration
+      run: |
+        mkdir -p "$RUNNER_TEMP/mouse65-tv-contracts"
+        node --test tools/mouse664-update-button.test.cjs > "$RUNNER_TEMP/mouse65-tv-contracts/update-driver.log" 2>&1
+        node --test desktop/mouse-645-account-click-trace.test.cjs desktop/mouse-639-adblock-smoke.test.cjs desktop/mouse-647-vault-native-key.test.cjs desktop/mouse-smoke-hit-target.test.cjs > "$RUNNER_TEMP/mouse65-tv-contracts/native-pointer-contracts.log" 2>&1
+        node --test desktop/mouse-659-glass-persistence.test.cjs > "$RUNNER_TEMP/mouse65-tv-contracts/glass-persistence-contracts.log" 2>&1
+        node --test desktop/mouse-659-glass-capture.test.cjs > "$RUNNER_TEMP/mouse65-tv-contracts/glass-capture-contracts.log" 2>&1
+        node --test desktop/mouse-color-picker.test.cjs desktop/mouse-664-appearance-ui.test.cjs desktop/mouse-664-avatar-overlay.test.cjs desktop/mouse-664-capture.test.cjs desktop/mouse-665-capture-preservation.test.cjs desktop/mouse-665-hints-compositor.test.cjs desktop/mouse-665-native-capture-priority.test.cjs desktop/mouse-global-capture.test.cjs desktop/mouse-647-vault-native-key.test.cjs desktop/mouse-extensions-ui.test.cjs desktop/mouse-extensions.test.cjs desktop/mouse-web-store-manager.test.cjs > "$RUNNER_TEMP/mouse65-tv-contracts/editing-tools-contracts.log" 2>&1
+        node --test desktop/mouse-page-theme.test.cjs > "$RUNNER_TEMP/mouse65-tv-contracts/page-theme-contracts.log" 2>&1
+        node --test desktop/mouse-input-language.test.cjs desktop/mouse-input-correction.test.cjs desktop/mouse-664-input-typing-smoke.test.cjs > "$RUNNER_TEMP/mouse65-tv-contracts/input-anchor-contracts.log" 2>&1
+        node --test desktop/mouse-notebook.test.cjs desktop/mouse-notebook-core.test.cjs desktop/mouse-662-archive-edit.test.cjs > "$RUNNER_TEMP/mouse65-tv-contracts/notebook-contracts.log" 2>&1
+        node --test desktop/mouse-library-icons.test.cjs > "$RUNNER_TEMP/mouse65-tv-contracts/library-thumbnail-contracts.log" 2>&1
+        node --test desktop/mouse-document-drop.test.cjs desktop/mouse-document-images.test.cjs desktop/mouse-documents.test.cjs > "$RUNNER_TEMP/mouse65-tv-contracts/document-contracts.log" 2>&1
+        python3 -B -m unittest discover -s tools -p 'test_mouse664_upgrade.py' -v > "$RUNNER_TEMP/mouse65-tv-contracts/upgrade-contracts.log" 2>&1
+        python3 -B -m unittest discover -s tools -p 'test_mouse664_native_entrypoints.py' -v > "$RUNNER_TEMP/mouse65-tv-contracts/native-entrypoint-contracts.log" 2>&1
+        python3 -B -m unittest discover -s tools -p 'test_mouse664_capture_evidence.py' -v > "$RUNNER_TEMP/mouse65-tv-contracts/capture-reader-contracts.log" 2>&1
+        python3 -B -m unittest discover -s tools -p 'test_mouse664_controls_evidence.py' -v > "$RUNNER_TEMP/mouse65-tv-contracts/controls-reader-contracts.log" 2>&1
+        python3 -B -m unittest discover -s tools -p 'test_mouse663_input_typing.py' -v > "$RUNNER_TEMP/mouse65-tv-contracts/input-typing-reader-contracts.log" 2>&1
+        python3 -B -m unittest discover -s tools -p 'test_mouse662_documents_native.py' -v > "$RUNNER_TEMP/mouse65-tv-contracts/document-reader-contracts.log" 2>&1
+        python3 -B -m unittest discover -s tools -p 'test_mouse662_renderer_evidence.py' -v > "$RUNNER_TEMP/mouse65-tv-contracts/renderer-reader-contracts.log" 2>&1
+        python3 -m py_compile tools/mouse665-macos-native.py
+        python3 -m py_compile tools/mouse665-notebook-native.py
+        python3 -m py_compile tools/mouse665-documents-native.py tools/mouse665-renderer-evidence.py
+        node --check desktop/mouse-662-notebook-smoke.cjs
+        node --check desktop/mouse-662-documents-smoke.cjs
+        node --check desktop/mouse-660-ui-smoke.cjs
+        node --check desktop/mouse-662-connections-smoke.cjs
+        node --check desktop/mouse-662-welcome-smoke.cjs
+        node --check desktop/mouse-664-welcome-smoke.cjs
+        node --check desktop/mouse-664-input-typing-smoke.cjs
+        node --check desktop/mouse-662-avatar-smoke.cjs
+        node --test desktop/mouse-search.test.cjs desktop/mouse-search-international.test.cjs desktop/mouse-search-sync-compat.test.cjs desktop/mouse-account-ui.test.cjs > "$RUNNER_TEMP/mouse65-tv-contracts/search-account.log" 2>&1
+        (cd desktop && node --test mouse-665-start-icons.test.cjs mouse-start.test.cjs mouse-start-contrast.test.cjs mouse-638-start-paint.test.cjs mouse-library-view.test.cjs mouse-search-suggestions.test.cjs) > "$RUNNER_TEMP/mouse65-tv-contracts/start-page.log" 2>&1
+        node --check desktop/mouse-main.cjs
+        node --check desktop/mouse-preload.cjs
+        node --check desktop/mouse/browser.js
+        node --test desktop/mouse-avatar-native.test.cjs desktop/mouse-profile.test.cjs desktop/mouse-settings-ui.test.cjs desktop/mouse-659-avatar-smoke.test.cjs services/mouse-identity/test/avatar-presets.test.cjs > "$RUNNER_TEMP/mouse65-tv-contracts/avatar-contracts.log" 2>&1
+        python3 -B -m unittest discover -s tools -p 'test_mouse660_avatar_pixels.py' -v > "$RUNNER_TEMP/mouse65-tv-contracts/avatar-pixel-contracts.log" 2>&1
+    - name: Verify Mac65 account, keyless saving, fullscreen, gestures and release readers
+      run: |
+        node --test desktop/mouse-665-workspace-restore.test.cjs desktop/mouse-665-workspace-restore-smoke.test.cjs desktop/mouse-lifecycle.test.cjs desktop/mouse665-build.test.cjs desktop/mouse-html-fullscreen.test.cjs desktop/mouse-password-device-save.test.cjs desktop/mouse-665-native-input.test.cjs desktop/mouse-665-escape-evidence.test.cjs desktop/mouse-665-window-clip.test.cjs desktop/mouse-665-sidebar-underlay.test.cjs desktop/mouse-665-account-smoke.test.cjs desktop/mouse-665-glass-smoke.test.cjs > "$RUNNER_TEMP/mouse65-tv-contracts/owner65-contracts.log" 2>&1
+        node --test desktop/mouse-665-theme-tones.test.cjs desktop/mouse-665-theme-temperatures-smoke.test.cjs > "$RUNNER_TEMP/mouse65-tv-contracts/theme-temperature65-contracts.log" 2>&1
+        (cd desktop && node --test mouse-614.test.cjs mouse-665-room-capacity.test.cjs) > "$RUNNER_TEMP/mouse65-tv-contracts/room-capacity65-contracts.log" 2>&1
+        (cd desktop && node --test mouse-gesture.test.cjs mouse-burrow.test.cjs mouse-desktop-previews.test.cjs mouse-647-settings-overlay-geometry.test.cjs mouse-overlay-metadata.test.cjs mouse-desktop-slide.test.cjs) > "$RUNNER_TEMP/mouse65-tv-contracts/gesture65-contracts.log" 2>&1
+        node --test tools/mouse665-update-button.test.cjs tools/mouse665-account-upgrade.test.cjs desktop/mouse-665-glass-tabs.test.cjs desktop/mouse-665-sampler-selection.test.cjs > "$RUNNER_TEMP/mouse65-tv-contracts/update65-driver.log" 2>&1
+        node --test desktop/mouse-account-client.test.cjs desktop/mouse-profile-context.test.cjs desktop/mouse-profile.test.cjs desktop/mouse-onboarding.test.cjs desktop/mouse-startup-gate.test.cjs desktop/mouse-welcome-preload.test.cjs desktop/mouse-account-ui.test.cjs desktop/mouse-config-sync.test.cjs > "$RUNNER_TEMP/mouse65-tv-contracts/account65-contracts.log" 2>&1
+        node --test services/mouse-identity/test/*.test.cjs > "$RUNNER_TEMP/mouse65-tv-contracts/identity65-contracts.log" 2>&1
+        python3 -B -m unittest discover -s tools -p 'test_mouse665_*.py' -v > "$RUNNER_TEMP/mouse65-tv-contracts/release65-readers.log" 2>&1
+        python3 -B -m unittest discover -s infra/mouse-services -p 'test_public_probe65.py' -v > "$RUNNER_TEMP/mouse65-tv-contracts/public-policy65-contracts.log" 2>&1
+        node --check desktop/mouse-665-owner-smoke.cjs
+        node --check desktop/mouse-665-account-smoke.cjs
+        node --check desktop/mouse-665-passwords-smoke.cjs
+        node --check desktop/mouse-665-fullscreen-smoke.cjs
+        node --check desktop/mouse-665-gesture-smoke.cjs
+    - name: Verify scoped Mac material fixture and exact restoration
+      run: python3 -B -m unittest discover -s tools -p 'test_mouse662_macos_material.py' -v > "$RUNNER_TEMP/mouse65-tv-contracts/material-fixture-contracts.log" 2>&1
+    - name: Verify quick panel composition and stateful window controls
+      run: |
+        cd desktop
+        node --test mouse-608.test.cjs mouse-chrome-material.test.cjs mouse-613.test.cjs mouse-616.test.cjs mouse-floating-overlay.test.cjs mouse-overlay-metadata.test.cjs mouse-647-settings-overlay-geometry.test.cjs mouse-settings-overlay.test.cjs mouse-659-quick-dismiss.test.cjs mouse-659-glass-ui.test.cjs mouse-659-home-rooms.test.cjs mouse-659-chrome-icons.test.cjs mouse-659-inbox-ui.test.cjs mouse-659-connections-ui.test.cjs mouse-room-surface.test.cjs mouse-room-tabs.test.cjs mouse-context-menu.test.cjs mouse-context-menu-ui.test.cjs mouse-tray-notifications.test.cjs mouse-notification-tray.test.cjs mouse-burrow.test.cjs mouse-update-burrow.test.cjs mouse-637-update-ui-smoke.test.cjs mouse662-build.test.cjs mouse664-build.test.cjs mouse-660-ui-smoke.test.cjs > "$RUNNER_TEMP/mouse65-tv-contracts/ui-contracts.log" 2>&1
+    - name: Record successful portable contracts for installed diagnostics
+      id: portable-ready
+      run: echo 'ok=true' >> "$GITHUB_OUTPUT"
+    - name: Verify single-tab popovers, outside mouse/touch dismissal and transparent page area
+      env:
+        PLAYWRIGHT_MODULE: ${{ runner.temp }}/mouse65-playwright/node_modules/playwright
+        MOUSE_SETTINGS_UI_OUTPUT: ${{ runner.temp }}/mouse65-tv-contracts/ui
+      run: |
+        npm install --prefix "$RUNNER_TEMP/mouse65-playwright" --package-lock=false --ignore-scripts playwright@1.62.1
+        "$RUNNER_TEMP/mouse65-playwright/node_modules/.bin/playwright" install --with-deps chromium
+        MOUSE59_CHROMIUM="$(node -e 'process.stdout.write(require(process.env.PLAYWRIGHT_MODULE).chromium.executablePath())')"
+        test -x "$MOUSE59_CHROMIUM"
+        # Ubuntu 24.04 restricts user namespaces for downloaded executables.
+        # Permit only this exact Chromium binary to create its own sandbox;
+        # retain the global restriction and chromiumSandbox:true in the gate.
+        # https://chromium.googlesource.com/chromium/src/+/main/docs/security/apparmor-userns-restrictions.md
+        MOUSE59_USERNS_POLICY=/proc/sys/kernel/apparmor_restrict_unprivileged_userns
+        if test -f "$MOUSE59_USERNS_POLICY" && test "$(cat "$MOUSE59_USERNS_POLICY")" = 1; then
+          case "$MOUSE59_CHROMIUM" in
+            "$HOME"/.cache/ms-playwright/chromium-*/chrome-linux64/chrome) ;;
+            *) echo 'Unexpected Playwright executable path' >&2; exit 1 ;;
+          esac
+          printf 'abi <abi/4.0>,\ninclude <tunables/global>\nprofile mouse65-playwright "%s" flags=(unconfined) {\n  userns,\n}\n' "$MOUSE59_CHROMIUM" > "$RUNNER_TEMP/mouse65-tv-contracts/chromium-apparmor.profile"
+          sudo install -m 0644 "$RUNNER_TEMP/mouse65-tv-contracts/chromium-apparmor.profile" /etc/apparmor.d/mouse65-playwright
+          sudo apparmor_parser -r /etc/apparmor.d/mouse65-playwright
+          test "$(cat "$MOUSE59_USERNS_POLICY")" = 1
+        fi
+        MOUSE_UI_VERSION=6.0.65 PLAYWRIGHT_EXECUTABLE="$MOUSE59_CHROMIUM" node tools/mouse-settings-overlay-ui-check.cjs > "$RUNNER_TEMP/mouse65-tv-contracts/ui-shell.log" 2>&1
+        MOUSE_ROOM_TABS_UI_OUTPUT="$RUNNER_TEMP/mouse65-tv-contracts/room-tabs" PLAYWRIGHT_EXECUTABLE="$MOUSE59_CHROMIUM" node tools/mouse-room-tabs-ui-check.cjs > "$RUNNER_TEMP/mouse65-tv-contracts/room-tabs-ui.log" 2>&1
+        MOUSE_START_UI_OUTPUT="$RUNNER_TEMP/mouse65-tv-contracts/start-page" PLAYWRIGHT_EXECUTABLE="$MOUSE59_CHROMIUM" node tools/mouse-start-ui-check.cjs > "$RUNNER_TEMP/mouse65-tv-contracts/start-page-ui.log" 2>&1
+        MOUSE_OWN_SITE_THEME_UI_OUTPUT="$RUNNER_TEMP/mouse65-tv-contracts/own-site-theme" PLAYWRIGHT_EXECUTABLE="$MOUSE59_CHROMIUM" node tools/mouse-own-site-theme-ui-check.cjs > "$RUNNER_TEMP/mouse65-tv-contracts/own-site-theme-ui.log" 2>&1
+        MOUSE_NOTEBOOK_UI_OUTPUT="$RUNNER_TEMP/mouse65-tv-contracts/notebook" PLAYWRIGHT_EXECUTABLE="$MOUSE59_CHROMIUM" node tools/mouse-notebook-ui-check.cjs > "$RUNNER_TEMP/mouse65-tv-contracts/notebook-ui.log" 2>&1
+        MOUSE_DOCUMENTS_UI_OUTPUT="$RUNNER_TEMP/mouse65-tv-contracts/documents" PLAYWRIGHT_EXECUTABLE="$MOUSE59_CHROMIUM" node tools/mouse-documents-ui-check.cjs > "$RUNNER_TEMP/mouse65-tv-contracts/documents-ui.log" 2>&1
+        MOUSE_INPUT_ANCHOR_UI_OUTPUT="$RUNNER_TEMP/mouse65-tv-contracts/input-anchor" PLAYWRIGHT_EXECUTABLE="$MOUSE59_CHROMIUM" node tools/mouse-input-anchor-ui-check.cjs > "$RUNNER_TEMP/mouse65-tv-contracts/input-anchor-ui.log" 2>&1
+        MOUSE_AVATAR_UI_OUTPUT="$RUNNER_TEMP/mouse65-tv-contracts/avatars" PLAYWRIGHT_EXECUTABLE="$MOUSE59_CHROMIUM" node tools/mouse-avatar-ui-check.cjs > "$RUNNER_TEMP/mouse65-tv-contracts/avatar-renderer.log" 2>&1
+        MOUSE_ROOM_RASTER=1 MOUSE_ROOM_RASTER_OUTPUT="$RUNNER_TEMP/mouse65-tv-contracts/room-raster" PLAYWRIGHT_EXECUTABLE="$MOUSE59_CHROMIUM" node --test desktop/mouse-room-surface.test.cjs > "$RUNNER_TEMP/mouse65-tv-contracts/room-raster.log" 2>&1
+        MOUSE_664_CAPTURE_UI_OUTPUT="$RUNNER_TEMP/mouse65-tv-contracts/capture64" PLAYWRIGHT_EXECUTABLE="$MOUSE59_CHROMIUM" node tools/mouse664-capture-ui-check.cjs > "$RUNNER_TEMP/mouse65-tv-contracts/capture64-ui.log" 2>&1
+        MOUSE_665_CAPTURE_PRESERVATION_OUTPUT="$RUNNER_TEMP/mouse65-tv-contracts/capture-preservation65" PLAYWRIGHT_EXECUTABLE="$MOUSE59_CHROMIUM" node tools/mouse665-capture-preservation-ui-check.cjs > "$RUNNER_TEMP/mouse65-tv-contracts/capture-preservation65-ui.log" 2>&1
+        python3 -B tools/mouse665-renderer-evidence.py --directory "$RUNNER_TEMP/mouse65-tv-contracts" --source-tree "$GITHUB_WORKSPACE" --source "$GITHUB_SHA" --run "$GITHUB_RUN_ID" --attempt "$GITHUB_RUN_ATTEMPT" --output "$RUNNER_TEMP/mouse65-tv-contracts/renderer-acceptance.json" > "$RUNNER_TEMP/mouse65-tv-contracts/renderer-evidence.log" 2>&1
+    - uses: actions/upload-artifact@v4
+      if: always()
+      with:
+        name: mouse65-tv-contracts-${{ github.run_attempt }}
+        path: ${{ runner.temp }}/mouse65-tv-contracts/
+        if-no-files-found: error
+        retention-days: 14
+  mouse-arm64:
+    name: Mouse65 installed macOS arm64 session continuity
+    needs: [public-readiness, tv-contracts]
+    # Keep installed diagnostics available after a public transport failure or
+    # a later renderer failure. Either still fails the whole run; both the pin
+    # freezer and publisher require all three exact jobs to succeed separately.
+    # No installed work runs after failed portable contracts or cancellation.
+    if: ${{ !cancelled() && needs['tv-contracts'].outputs.portable_ready == 'true' }}
+    runs-on: macos-26
+    timeout-minutes: 100
+    defaults:
+      run: {working-directory: desktop}
+    env:
+      CSC_IDENTITY_AUTO_DISCOVERY: 'false'
+      CSC_FOR_PULL_REQUEST: 'true'
+    steps:
+    - uses: actions/checkout@v4
+      with: {persist-credentials: false}
+    - uses: actions/setup-node@v4
+      with: {node-version: '22'}
+    - name: Require arm64 and install exact dependencies
+      run: |
+        test "$(uname -m)" = arm64
+        npm ci
+    - name: Core contracts and retained browser, profile, vault and Flash
+      run: |
+        mkdir -p mouse65-proof
+        npm test
+        node --test mouse-desktop-previews.test.cjs mouse-desktops.test.cjs > mouse65-proof/mouse65-room-preview-contracts.log 2>&1
+        node ../tools/mouse-unit-tests.cjs mouse-main-window.test.cjs mouse-onboarding.test.cjs mouse-startup-gate.test.cjs mouse-profile-context.test.cjs mouse-input-correction.test.cjs mouse-input-language.test.cjs mouse-password-account.test.cjs mouse-password-vault.test.cjs mouse-password-manager.test.cjs mouse-password-page.test.cjs mouse-passwords-ui.test.cjs mouse-flash-transfer.test.cjs mouse-flash-window.test.cjs mouse-flash-ui.test.cjs mouse-flash-requests.test.cjs mouse-flash-inbox.test.cjs mouse-account-connection-cache.test.cjs mouse-646-downloads.test.cjs mouse-library-ui.test.cjs
+        node --test ../tools/mouse-flash-rtc-route.test.cjs
+        npm audit --omit=dev --audit-level=high --json > mouse65-proof/mouse65-audit.json
+    - name: Prepare retained browser runtime and native modules
+      run: |
+        npm run prepare:runtime
+        node mouse-native-build.cjs
+        node mouse-icon.cjs
+    - name: Restore reviewed Electron and builder downloads
+      uses: actions/cache/restore@v4
+      with:
+        path: |
+          ${{ runner.temp }}/mouse-electron-cache
+          ${{ runner.temp }}/mouse-builder-cache
+        key: mouse-macos-arm64-downloads-v1-${{ hashFiles('desktop/package-lock.json') }}
+    - name: Build Mac65 session continuity DMG and ZIP
+      env:
+        ELECTRON_CACHE: ${{ runner.temp }}/mouse-electron-cache
+        ELECTRON_BUILDER_CACHE: ${{ runner.temp }}/mouse-builder-cache
+      run: npx electron-builder --config mouse665-build.cjs --mac dmg zip --arm64 --publish never
+    - name: Verify packaged native architecture and signature
+      run: |
+        test "$(lipo -archs 'dist-mouse/mac-arm64/Mouse Browser.app/Contents/MacOS/Mouse Browser')" = arm64
+        codesign --verify --deep --strict 'dist-mouse/mac-arm64/Mouse Browser.app'
+        xcrun swift ../tools/mouse-647-macos-ci-prompts.swift --self-test
+    - name: Retain direct Flash transfer, disconnect resume and final hashes
+      env:
+        MOUSE_FLASH_SMOKE_ROOT: ${{ runner.temp }}/mouse65-file-rtc-profile
+        MOUSE_FLASH_EVIDENCE: ${{ github.workspace }}/desktop/mouse65-proof/mouse65-file-rtc
+      run: node node_modules/electron/cli.js ../tools/mouse-flash-rtc-smoke.cjs > mouse65-proof/mouse65-file-rtc.log 2>&1
+    - name: Verify first avatar choice and saved collection in the installed Mac app
+      id: installed-avatars
+      run: >-
+        python3 ../tools/mouse665-avatar-native.py
+        --package "$PWD/dist-mouse/Mouse-Browser-6.0.65-mac-arm64.dmg"
+        --output "$PWD/mouse65-proof/mouse65-avatars"
+        --source-tree "$GITHUB_WORKSPACE" --source "$GITHUB_SHA"
+        --run "$GITHUB_RUN_ID" --attempt "$GITHUB_RUN_ATTEMPT"
+    - name: Install exact DMG and verify Port absence, native glass UI and profile restart
+      id: installed-ui
+      # Each native driver owns a separate fixture installation/profile. Keep
+      # independent diagnostics after avatar failure, as for notebook/documents
+      # below. Any failure still fails the job and prevents candidate sealing.
+      if: ${{ !cancelled() && (steps.installed-avatars.outcome == 'success' || steps.installed-avatars.outcome == 'failure') }}
+      run: >-
+        python3 ../tools/mouse665-macos-native.py
+        --package "$PWD/dist-mouse/Mouse-Browser-6.0.65-mac-arm64.dmg"
+        --output "$PWD/mouse65-proof/mouse65-native"
+        --source-tree "$GITHUB_WORKSPACE" --source "$GITHUB_SHA"
+        --run "$GITHUB_RUN_ID" --attempt "$GITHUB_RUN_ATTEMPT"
+    - name: Preserve ui diagnostics immediately after a failed native scenario
+      if: ${{ !cancelled() && steps.installed-ui.outcome == 'failure' }}
+      uses: actions/upload-artifact@v4
+      with:
+        name: mouse65-macos-ui-failure-diagnostics-${{ github.run_attempt }}
+        path: desktop/mouse65-proof/mouse65-native/
+        if-no-files-found: warn
+        retention-days: 14
+    - name: Verify native notebook, durable restart and full-resolution archive editing
+      id: installed-notebook
+      # Keep notebook failure diagnostics available even if the independent new
+      # Home UI scenario fails first. Either failure still fails this whole job;
+      # candidate binding/upload requires the normal all-success condition.
+      if: ${{ !cancelled() && (steps.installed-ui.outcome == 'success' || steps.installed-ui.outcome == 'failure') }}
+      run: >-
+        python3 ../tools/mouse665-notebook-native.py
+        --package "$PWD/dist-mouse/Mouse-Browser-6.0.65-mac-arm64.dmg"
+        --output "$PWD/mouse65-proof/mouse65-notebook"
+        --source-tree "$GITHUB_WORKSPACE" --source "$GITHUB_SHA"
+        --run "$GITHUB_RUN_ID" --attempt "$GITHUB_RUN_ATTEMPT"
+    - name: Preserve notebook diagnostics immediately after a failed native scenario
+      if: ${{ !cancelled() && steps.installed-notebook.outcome == 'failure' }}
+      uses: actions/upload-artifact@v4
+      with:
+        name: mouse65-macos-notebook-failure-diagnostics-${{ github.run_attempt }}
+        path: desktop/mouse65-proof/mouse65-notebook/
+        if-no-files-found: warn
+        retention-days: 14
+    - name: Verify actual Finder drops, original document bytes and proportional ImageIO decoding
+      id: installed-documents
+      # Each driver installs the exact DMG into its own fixture profile. Preserve
+      # independent diagnostics after a prior native failure; never bind/upload
+      # a candidate unless every required step succeeds.
+      if: ${{ !cancelled() && (steps.installed-notebook.outcome == 'success' || steps.installed-notebook.outcome == 'failure') }}
+      run: >-
+        python3 ../tools/mouse665-documents-native.py
+        --package "$PWD/dist-mouse/Mouse-Browser-6.0.65-mac-arm64.dmg"
+        --output "$PWD/mouse65-proof/mouse65-documents"
+        --source-tree "$GITHUB_WORKSPACE" --source "$GITHUB_SHA"
+        --run "$GITHUB_RUN_ID" --attempt "$GITHUB_RUN_ATTEMPT"
+    - name: Preserve documents diagnostics immediately after a failed native scenario
+      if: ${{ !cancelled() && steps.installed-documents.outcome == 'failure' }}
+      uses: actions/upload-artifact@v4
+      with:
+        name: mouse65-macos-documents-failure-diagnostics-${{ github.run_attempt }}
+        path: desktop/mouse65-proof/mouse65-documents/
+        if-no-files-found: warn
+        retention-days: 14
+    - name: Verify installed owner continuity, keyless password saving, fullscreen and tab layout
+      id: installed-owner
+      if: ${{ !cancelled() && (steps.installed-documents.outcome == 'success' || steps.installed-documents.outcome == 'failure') }}
+      run: >-
+        python3 ../tools/mouse665-owner-native.py
+        --package "$PWD/dist-mouse/Mouse-Browser-6.0.65-mac-arm64.dmg"
+        --output "$PWD/mouse65-proof/mouse65-owner"
+        --source-tree "$GITHUB_WORKSPACE" --source "$GITHUB_SHA"
+        --run "$GITHUB_RUN_ID" --attempt "$GITHUB_RUN_ATTEMPT"
+    - name: Preserve owner continuity diagnostics
+      if: ${{ !cancelled() && steps.installed-owner.outcome == 'failure' }}
+      uses: actions/upload-artifact@v4
+      with:
+        name: mouse65-macos-owner-failure-diagnostics-${{ github.run_attempt }}
+        path: desktop/mouse65-proof/mouse65-owner/
+        if-no-files-found: warn
+        retention-days: 14
+    - name: Verify actual published64 to65 profile upgrade and native Update button
+      id: installed-upgrade
+      if: ${{ !cancelled() && (steps.installed-owner.outcome == 'success' || steps.installed-owner.outcome == 'failure') }}
+      run: |
+        mkdir -p mouse65-proof/upgrades/mac64
+        cd mouse65-proof/upgrades/mac64
+        python3 "$GITHUB_WORKSPACE/tools/mouse665-upgrade.py" "$GITHUB_WORKSPACE/desktop/dist-mouse/Mouse-Browser-6.0.65-mac-arm64.dmg" --from-version 6.0.64
+        python3 "$GITHUB_WORKSPACE/tools/mouse665-update-button.py" "$GITHUB_WORKSPACE/desktop/dist-mouse/Mouse-Browser-6.0.65-mac-arm64.dmg" --from-version 6.0.64
+        python3 "$GITHUB_WORKSPACE/tools/mouse665-upgrade-evidence.py" --directory "$PWD" --platform darwin --previous 6.0.64 --package "$GITHUB_WORKSPACE/desktop/dist-mouse/Mouse-Browser-6.0.65-mac-arm64.dmg" --output "$PWD/upgrade-acceptance.json"
+    - name: Verify actual signed-in published64 profile and v1 password vault migrate to65
+      if: ${{ !cancelled() && (steps.installed-upgrade.outcome == 'success' || steps.installed-upgrade.outcome == 'failure') }}
+      run: >-
+        python3 ../tools/mouse665-account-upgrade.py
+        "$PWD/dist-mouse/Mouse-Browser-6.0.65-mac-arm64.dmg"
+        --output "$PWD/mouse65-proof/upgrades/account64"
+        --source-tree "$GITHUB_WORKSPACE" --source "$GITHUB_SHA"
+        --run "$GITHUB_RUN_ID" --attempt "$GITHUB_RUN_ATTEMPT"
+    - name: Bind candidate bytes and actual installed native evidence
+      if: ${{ success() && needs['public-readiness'].result == 'success' && needs['tv-contracts'].result == 'success' }}
+      run: |
+        python3 ../tools/mouse665-macos-native.py --verify-only --package "$PWD/dist-mouse/Mouse-Browser-6.0.65-mac-arm64.dmg" --output "$PWD/mouse65-proof/mouse65-native" --source-tree "$GITHUB_WORKSPACE" --source "$GITHUB_SHA" --run "$GITHUB_RUN_ID" --attempt "$GITHUB_RUN_ATTEMPT"
+        python3 ../tools/mouse665-notebook-native.py --verify-only --package "$PWD/dist-mouse/Mouse-Browser-6.0.65-mac-arm64.dmg" --output "$PWD/mouse65-proof/mouse65-notebook" --source-tree "$GITHUB_WORKSPACE" --source "$GITHUB_SHA" --run "$GITHUB_RUN_ID" --attempt "$GITHUB_RUN_ATTEMPT"
+        python3 ../tools/mouse665-documents-native.py --verify-only --package "$PWD/dist-mouse/Mouse-Browser-6.0.65-mac-arm64.dmg" --output "$PWD/mouse65-proof/mouse65-documents" --source-tree "$GITHUB_WORKSPACE" --source "$GITHUB_SHA" --run "$GITHUB_RUN_ID" --attempt "$GITHUB_RUN_ATTEMPT"
+        python3 ../tools/mouse665-owner-native.py --verify-only --package "$PWD/dist-mouse/Mouse-Browser-6.0.65-mac-arm64.dmg" --output "$PWD/mouse65-proof/mouse65-owner" --source-tree "$GITHUB_WORKSPACE" --source "$GITHUB_SHA" --run "$GITHUB_RUN_ID" --attempt "$GITHUB_RUN_ATTEMPT"
+        python3 ../tools/mouse665-account-upgrade-evidence.py "$PWD/mouse65-proof/upgrades/account64" --package "$PWD/dist-mouse/Mouse-Browser-6.0.65-mac-arm64.dmg" --source-tree "$GITHUB_WORKSPACE" --source "$GITHUB_SHA" --run "$GITHUB_RUN_ID" --attempt "$GITHUB_RUN_ATTEMPT"
+        python3 - <<'PY'
+        import hashlib, json, os
+        from pathlib import Path
+        def identity(file):
+            return {'name': file.name, 'size': file.stat().st_size, 'sha256': hashlib.sha256(file.read_bytes()).hexdigest()}
+        package = Path('dist-mouse/Mouse-Browser-6.0.65-mac-arm64.dmg')
+        files = [package, package.with_suffix('.zip')]
+        proof = Path('mouse65-proof/mouse65-native/summary.json')
+        native = json.loads(proof.read_text())
+        if native['status'] != 'PASS' or native['package'] != identity(package):
+            raise ValueError('Installed package/native proof differs')
+        notebook_proof = Path('mouse65-proof/mouse65-notebook/notebook-summary.json')
+        notebook = json.loads(notebook_proof.read_text())
+        if notebook.get('passed') is not True or notebook.get('fixtureOnly') is not True or notebook.get('package') != identity(package):
+            raise ValueError('Installed notebook/archive proof differs')
+        documents_proof = Path('mouse65-proof/mouse65-documents/documents-summary.json')
+        documents = json.loads(documents_proof.read_text())
+        if documents.get('passed') is not True or documents.get('fixtureOnly') is not True or documents.get('package') != identity(package):
+            raise ValueError('Installed Finder/document/ImageIO proof differs')
+        owner_proof = Path('mouse65-proof/mouse65-owner/owner-summary.json')
+        owner = json.loads(owner_proof.read_text())
+        if owner.get('passed') is not True or owner.get('actualInstalled') is not True or owner.get('fixtureOnly') is not True or owner.get('package') != identity(package):
+            raise ValueError('Installed owner continuity/password/fullscreen proof differs')
+        upgrade_proof = Path('mouse65-proof/upgrades/mac64/upgrade-acceptance.json')
+        upgrade = json.loads(upgrade_proof.read_text())
+        if upgrade.get('passed') is not True or upgrade.get('actual64Upgrade') is not True or upgrade.get('physicalUserDeviceVerified') is not False:
+            raise ValueError('Actual64 to65 upgrade evidence did not pass')
+        account_upgrade_proof = Path('mouse65-proof/upgrades/account64/account665-upgrade.json')
+        account_upgrade = json.loads(account_upgrade_proof.read_text())
+        if account_upgrade.get('passed') is not True or account_upgrade.get('actualSignedIn64Upgrade') is not True or account_upgrade.get('fixtureOnly') is not True or account_upgrade.get('package') != identity(package):
+            raise ValueError('Actual signed-in64 to65 account and v1 vault evidence did not pass')
+        value = {'version': '6.0.65', 'displayName': 'Mouse', 'source': os.environ['GITHUB_SHA'],
+                 'runId': os.environ['GITHUB_RUN_ID'], 'runAttempt': os.environ['GITHUB_RUN_ATTEMPT'],
+                 'platform': 'darwin', 'arch': 'arm64', 'package': identity(package),
+                 'packages': [identity(file) for file in files], 'nativeProof': identity(proof),
+                 'notebookProof': identity(notebook_proof), 'documentsProof': identity(documents_proof), 'upgradeProof': identity(upgrade_proof), 'ownerProof': identity(owner_proof), 'accountUpgradeProof': identity(account_upgrade_proof),
+                 'signing': 'ad-hoc', 'notarized': False, 'actualInstalled': True,
+                 'physicalTVVerified': False, 'actual64Upgrade': True, 'actualSignedIn64Upgrade': True,
+                 'publicChannelDownloadVerified': False, 'freshPublisherInstallVerified': False,
+                 'scope': 'Installed Mac65 account continuity, save-without-key password vault, HTML fullscreen and tab layout; retained color/capture/extension, input correction, rooms, profiles, archive, documents and file-only Flash; immutable published64 to65 signed-in profile/v1-vault migration, guest replacement and actual native Update button verified.'}
+        (package.parent / 'mouse-build.json').write_text(json.dumps(value, indent=2) + '\n')
+        (package.parent / 'SHA256SUMS').write_text(''.join(identity(file)['sha256'] + '  ' + file.name + '\n' for file in files))
+        print('MOUSE_665_MACOS_CANDIDATE_BYTES_BOUND')
+        PY
+    - uses: actions/upload-artifact@v4
+      if: ${{ success() && needs['public-readiness'].result == 'success' && needs['tv-contracts'].result == 'success' }}
+      with:
+        name: mouse65-macos-arm64-candidate
+        path: |
+          desktop/dist-mouse/*.dmg
+          desktop/dist-mouse/*.zip
+          desktop/dist-mouse/SHA256SUMS
+          desktop/dist-mouse/mouse-build.json
+        if-no-files-found: error
+        retention-days: 14
+    - uses: actions/upload-artifact@v4
+      if: ${{ !cancelled() && (failure() || needs['public-readiness'].result != 'success' || needs['tv-contracts'].result != 'success') }}
+      name: Preserve failed bytes without treating them as a release candidate
+      with:
+        name: mouse65-unverified-build-failure-${{ github.run_attempt }}
+        path: |
+          desktop/dist-mouse/*.dmg
+          desktop/dist-mouse/*.zip
+        if-no-files-found: warn
+        retention-days: 14
+    - uses: actions/upload-artifact@v4
+      if: always()
+      with:
+        name: mouse65-macos-arm64-verification-${{ github.run_attempt }}
+        path: desktop/mouse65-proof/
+        if-no-files-found: warn
+        retention-days: 14

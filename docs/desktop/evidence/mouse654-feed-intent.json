@@ -1,0 +1,28 @@
+{
+  "expectedParent": "8ea2da128da815ec9a4a9a0479e2d9256122f293",
+  "commit": "048ce903eb08d7442f7e515aae497e2559a936b1",
+  "onlyChangedPath": "channels/mouse/home-android.json",
+  "feed": {
+    "schema": 1,
+    "platform": "android",
+    "arch": "universal",
+    "applicationId": "black.mouse.home",
+    "versionCode": 654,
+    "version": "6.0.54",
+    "url": "https://github.com/jeep-jim/OSMINOG-Releases/releases/download/mouse-home-android-v6.0.54/Mouse-Home-6.0.54-Android.apk",
+    "size": 268952411,
+    "digest": "sha256:3cbc315138acf33707fd6f40085e0da4f45266234707a9eae8e5a1e58d9a9652",
+    "minSdk": 26,
+    "targetSdk": 35,
+    "signerSha256": "d0f552cda0525bb67de53c8dabd5452f3ad84afe5f0bc2746d506f310f4497bf",
+    "source": "0318f22d660b846592a448e27193a409a1b71c9b",
+    "sourceRun": 46657507183,
+    "sourceAttempt": 1,
+    "publishedAt": "2026-12-01T13:47:49Z",
+    "prerelease": true,
+    "physicalPhoneVerified": false,
+    "fullAcceptance": false,
+    "actualSignedApkEmulatorVerified": true,
+    "notes": "Дом для ежедневной работы с сайтами: адрес, окна, комнаты и Норка внизу.\nИнкогнито, светлая, тёмная и системная темы; локальные входы с паролем Mouse ID или системным отпечатком.\nСовместимая синхронизация настроек и прямой Флэш без TURN-передачи файлов.\nФильтры сетевой рекламы и трекеров из настольного Mouse."
+  }
+}

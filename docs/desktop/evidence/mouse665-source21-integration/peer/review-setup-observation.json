@@ -1,0 +1,7 @@
+{
+  "scope": "Reviewer setup only; no project test or source failure",
+  "firstReviewScriptSHA256": "e8f8b1db6dfe4804c9c6aa2ff2bcef70bbcdb776d47fc92a9e32014d0c438183",
+  "observedException": "AssertionError at review.py:66: exact WORKFLOW membership in push.paths",
+  "actualSourceFilter": ".github/workflows/mouse-*65.yml",
+  "explanation": "The existing immutable push filter is a wildcard matching this workflow, not a literal identical path. All prior workflow byte/parsed equality assertions passed. Reviewer assertion will be corrected to require this exact existing pattern and verify its match. Source and author evidence remain unchanged."
+}

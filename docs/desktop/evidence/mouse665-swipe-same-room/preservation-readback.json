@@ -1,0 +1,474 @@
+{
+  "sha": "d1f029f3269a3de663e1284574186222c71b3122",
+  "tree": "51414a61a670208b6fa7b6fbe6708a7df68264a1",
+  "parent": "4bbc2023565c9db2a4962ae8787a80dd46debb28",
+  "files": [
+    {
+      "path": "desktop/mouse/browser.js",
+      "size": 84173,
+      "sha256": "5e93e0eb324affffba4430fa6d19cfcc239ddc099d82cda277f35666e23f51ae",
+      "git_blob": "9ef2bf2d3daa7c5f96e5301468f71e080f0bc2a7"
+    },
+    {
+      "path": "desktop/mouse/desktop-gesture.js",
+      "size": 9700,
+      "sha256": "bfb15dc08a79a800d22e8f487bd52e48216fa45d62feff0043184fc61a27e230",
+      "git_blob": "ea0b81a3ba72914733aca5c5a3a7af7677040e68"
+    },
+    {
+      "path": "desktop/mouse/desktops.js",
+      "size": 37257,
+      "sha256": "d620ee19a96887c19b1df1adf2510ba6d4ce03baf3f0d3ff7e65d4db0355b417",
+      "git_blob": "54526bbf0530e52febfb48d79bc51492a2f1446e"
+    },
+    {
+      "path": "desktop/mouse-gesture-feedback.cjs",
+      "size": 5859,
+      "sha256": "704d63eb3a3880e72aeee1c0d8c7db6c7b91489dca04673da5dbf3e9f03001b6",
+      "git_blob": "edb4eb552759de88f26022b12d5dcab94da6c84b"
+    },
+    {
+      "path": "desktop/mouse-gesture.cjs",
+      "size": 10639,
+      "sha256": "434a4652621f06ae51f640eec41b19c4339b00125d24170ea3151483b5fa50f5",
+      "git_blob": "62b0b4d92194102a8501b767a3a468e27e3a5ee4"
+    },
+    {
+      "path": "desktop/mouse-gesture.test.cjs",
+      "size": 55125,
+      "sha256": "c26c8874c209d789615aefa11e1ed63c8272bade1fe8573657e4a2aebdd73f7a",
+      "git_blob": "4b8039f853497fe6932e8e9cb5132ce12e7cd627"
+    }
+  ],
+  "changedFiles": 6,
+  "unchangedLeaves": 3339,
+  "totalBytes": 202753,
+  "branchAdmission": {
+    "parent": "4bbc2023565c9db2a4962ae8787a80dd46debb28",
+    "workflowCount": 66,
+    "pushWorkflowCount": 57,
+    "branch": "fix/mouse65-swipe-same-room-wip-20261208",
+    "admitted": false,
+    "workflows": [
+      {
+        "path": ".github/workflows/agent-media-3207.yml",
+        "patterns": [
+          "main"
+        ],
+        "admitted": false
+      },
+      {
+        "path": ".github/workflows/android-preview.yml",
+        "patterns": [
+          "feat/android-mobile-preview"
+        ],
+        "admitted": false
+      },
+      {
+        "path": ".github/workflows/android-vision.yml",
+        "patterns": [
+          "main",
+          "feat/android-ocean-*",
+          "fix/android-vision-*",
+          "codex/vision-character-0213"
+        ],
+        "admitted": false
+      },
+      {
+        "path": ".github/workflows/build-3142-rc.yml",
+        "patterns": [
+          "repair/chat-owner-runtime-3.14.2"
+        ],
+        "admitted": false
+      },
+      {
+        "path": ".github/workflows/build-3145.yml",
+        "patterns": [
+          "repair/legacy-chat-polish-3.14.5"
+        ],
+        "admitted": false
+      },
+      {
+        "path": ".github/workflows/build-3150.yml",
+        "patterns": [
+          "repair/capability-runtime-3.15.0"
+        ],
+        "admitted": false
+      },
+      {
+        "path": ".github/workflows/build-3151.yml",
+        "patterns": [
+          "repair/owner-access-3.15.1"
+        ],
+        "admitted": false
+      },
+      {
+        "path": ".github/workflows/build-3152.yml",
+        "patterns": [
+          "repair/github-owner-sync-3.15.2"
+        ],
+        "admitted": false
+      },
+      {
+        "path": ".github/workflows/build-31912.yml",
+        "patterns": [
+          "main"
+        ],
+        "admitted": false
+      },
+      {
+        "path": ".github/workflows/finalize-chrome-428.yml",
+        "patterns": [
+          "chrome-4.0.28-trash"
+        ],
+        "admitted": false
+      },
+      {
+        "path": ".github/workflows/macos-preview.yml",
+        "patterns": [
+          "codex/macos-arm64-20261113",
+          "codex/macos-fullwidth-20261113"
+        ],
+        "admitted": false
+      },
+      {
+        "path": ".github/workflows/mouse-645-infra.yml",
+        "patterns": [
+          "mouse/645-flash-identity"
+        ],
+        "admitted": false
+      },
+      {
+        "path": ".github/workflows/mouse-645-services.yml",
+        "patterns": [
+          "mouse/645-flash-identity"
+        ],
+        "admitted": false
+      },
+      {
+        "path": ".github/workflows/mouse-android-home54.yml",
+        "patterns": [
+          "mouse/home-android54"
+        ],
+        "admitted": false
+      },
+      {
+        "path": ".github/workflows/mouse-android-home55.yml",
+        "patterns": [
+          "mouse/home-android55"
+        ],
+        "admitted": false
+      },
+      {
+        "path": ".github/workflows/mouse-android-home57.yml",
+        "patterns": [
+          "mouse/android57-layout"
+        ],
+        "admitted": false
+      },
+      {
+        "path": ".github/workflows/mouse-android-home58.yml",
+        "patterns": [
+          "mouse/port58-android-mac"
+        ],
+        "admitted": false
+      },
+      {
+        "path": ".github/workflows/mouse-android-home59.yml",
+        "patterns": [
+          "mouse/tv59-remote-desktop-off",
+          "mouse/home-avatar-collection"
+        ],
+        "admitted": false
+      },
+      {
+        "path": ".github/workflows/mouse-android-home60.yml",
+        "patterns": [
+          "mouse/ui60-port-retirement"
+        ],
+        "admitted": false
+      },
+      {
+        "path": ".github/workflows/mouse-desktop56.yml",
+        "patterns": [
+          "mouse/desktop56"
+        ],
+        "admitted": false
+      },
+      {
+        "path": ".github/workflows/mouse-flash-macos47.yml",
+        "patterns": [
+          "mouse/macos-47"
+        ],
+        "admitted": false
+      },
+      {
+        "path": ".github/workflows/mouse-flash.yml",
+        "patterns": [
+          "mouse/flash-direct-transfer",
+          "mouse/645-flash-identity",
+          "mouse/645-windows-parity",
+          "mouse/646-account-flash-polish",
+          "mouse/646-native-input-observation-fix"
+        ],
+        "admitted": false
+      },
+      {
+        "path": ".github/workflows/mouse-macos-home53.yml",
+        "patterns": [
+          "mouse/home-android53"
+        ],
+        "admitted": false
+      },
+      {
+        "path": ".github/workflows/mouse-macos-home55.yml",
+        "patterns": [
+          "mouse/home-android55"
+        ],
+        "admitted": false
+      },
+      {
+        "path": ".github/workflows/mouse-macos-port48-alternate.yml",
+        "patterns": [
+          "mouse/macos-port48-alternate"
+        ],
+        "admitted": false
+      },
+      {
+        "path": ".github/workflows/mouse-macos-port48.yml",
+        "patterns": [
+          "mouse/macos-port48"
+        ],
+        "admitted": false
+      },
+      {
+        "path": ".github/workflows/mouse-macos-port49.yml",
+        "patterns": [
+          "mouse/macos-port49",
+          "mouse/port49-scrcpy-control"
+        ],
+        "admitted": false
+      },
+      {
+        "path": ".github/workflows/mouse-macos-port50.yml",
+        "patterns": [
+          "mouse/port50-easy-connect"
+        ],
+        "admitted": false
+      },
+      {
+        "path": ".github/workflows/mouse-macos-port51.yml",
+        "patterns": [
+          "mouse/port51-control-route"
+        ],
+        "admitted": false
+      },
+      {
+        "path": ".github/workflows/mouse-macos-port52.yml",
+        "patterns": [
+          "mouse/port52-stable-setup"
+        ],
+        "admitted": false
+      },
+      {
+        "path": ".github/workflows/mouse-macos-port58.yml",
+        "patterns": [
+          "mouse/port58-android-mac"
+        ],
+        "admitted": false
+      },
+      {
+        "path": ".github/workflows/mouse-macos-tv59.yml",
+        "patterns": [
+          "mouse/tv59-remote-desktop-off",
+          "mouse/home-avatar-collection"
+        ],
+        "admitted": false
+      },
+      {
+        "path": ".github/workflows/mouse-macos-ui60.yml",
+        "patterns": [
+          "mouse/ui60-port-retirement"
+        ],
+        "admitted": false
+      },
+      {
+        "path": ".github/workflows/mouse-macos-ui61.yml",
+        "patterns": [
+          "mouse/macos-room-overflow"
+        ],
+        "admitted": false
+      },
+      {
+        "path": ".github/workflows/mouse-macos-ui62.yml",
+        "patterns": [
+          "mouse/macos-room-views62"
+        ],
+        "admitted": false
+      },
+      {
+        "path": ".github/workflows/mouse-macos-ui63.yml",
+        "patterns": [
+          "mouse/macos-input-stable63"
+        ],
+        "admitted": false
+      },
+      {
+        "path": ".github/workflows/mouse-macos-ui64.yml",
+        "patterns": [
+          "mouse/macos-tools64"
+        ],
+        "admitted": false
+      },
+      {
+        "path": ".github/workflows/mouse-macos-ui65.yml",
+        "patterns": [
+          "mouse/macos65-session-continuity"
+        ],
+        "admitted": false
+      },
+      {
+        "path": ".github/workflows/mouse-macos.yml",
+        "patterns": [
+          "mouse/macos-47"
+        ],
+        "admitted": false
+      },
+      {
+        "path": ".github/workflows/mouse-port50-ui.yml",
+        "patterns": [
+          "mouse/port50-ui-check"
+        ],
+        "admitted": false
+      },
+      {
+        "path": ".github/workflows/mouse-services59.yml",
+        "patterns": [
+          "mouse/659-connections",
+          "mouse/659-avatar-services"
+        ],
+        "admitted": false
+      },
+      {
+        "path": ".github/workflows/mouse-services65-verify.yml",
+        "patterns": [
+          "mouse/665-identity-verification"
+        ],
+        "admitted": false
+      },
+      {
+        "path": ".github/workflows/mouse-services65.yml",
+        "patterns": [
+          "mouse/665-identity-services"
+        ],
+        "admitted": false
+      },
+      {
+        "path": ".github/workflows/mouse-tv-android.yml",
+        "patterns": [
+          "mouse/tv-android-initial"
+        ],
+        "admitted": false
+      },
+      {
+        "path": ".github/workflows/mouse-tv-cross59.yml",
+        "patterns": [
+          "mouse/tv59-remote-desktop-off",
+          "mouse/home-avatar-collection"
+        ],
+        "admitted": false
+      },
+      {
+        "path": ".github/workflows/mouse-tv-port59.yml",
+        "patterns": [
+          "mouse/tv59-remote-desktop-off",
+          "mouse/home-avatar-collection"
+        ],
+        "admitted": false
+      },
+      {
+        "path": ".github/workflows/mouse-website.yml",
+        "patterns": [
+          "main"
+        ],
+        "admitted": false
+      },
+      {
+        "path": ".github/workflows/osminog-access-bootstrap-test.yml",
+        "patterns": [
+          "fix/android-vision-0212-contrast"
+        ],
+        "admitted": false
+      },
+      {
+        "path": ".github/workflows/osminog-character.yml",
+        "patterns": [
+          "fix/android-vision-ocean-0214"
+        ],
+        "admitted": false
+      },
+      {
+        "path": ".github/workflows/osminog-config-readiness.yml",
+        "patterns": [
+          "fix/android-vision-029-experience",
+          "fix/android-vision-0210-character",
+          "fix/android-vision-0211-design",
+          "fix/android-vision-0212-contrast"
+        ],
+        "admitted": false
+      },
+      {
+        "path": ".github/workflows/osminog-reg-ai-connect.yml",
+        "patterns": [
+          "fix/android-vision-0212-contrast"
+        ],
+        "admitted": false
+      },
+      {
+        "path": ".github/workflows/osminog-reg-preflight.yml",
+        "patterns": [
+          "feat/intent-ocean-pilot-20261107"
+        ],
+        "admitted": false
+      },
+      {
+        "path": ".github/workflows/osminog-runtime-check.yml",
+        "patterns": [
+          "codex/vision-character-0213"
+        ],
+        "admitted": false
+      },
+      {
+        "path": ".github/workflows/owner-auth.yml",
+        "patterns": [
+          "main"
+        ],
+        "admitted": false
+      },
+      {
+        "path": ".github/workflows/repair-build-3144.yml",
+        "patterns": [
+          "repair/chat-experience-3.14.4"
+        ],
+        "admitted": false
+      },
+      {
+        "path": ".github/workflows/repair-desktop-actions-3143.yml",
+        "patterns": [
+          "repair/desktop-widgets-assets-source-3.14.3"
+        ],
+        "admitted": false
+      },
+      {
+        "path": ".github/workflows/windows-preview.yml",
+        "patterns": [
+          "desktop/windows-foundation",
+          "codex/local-browser-20261013",
+          "codex/browser-workspace-030",
+          "codex/trader-os-foundation"
+        ],
+        "admitted": false
+      }
+    ]
+  }
+}

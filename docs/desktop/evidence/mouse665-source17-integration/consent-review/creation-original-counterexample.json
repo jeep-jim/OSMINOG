@@ -1,0 +1,11 @@
+{
+  "scope": "portable read-only typed-receipt counterexample; no native acceptance",
+  "file": "/mouse65-artifacts/source17-keychain-consent/tools/mouse665-keychain-consent-evidence.py",
+  "sha256": "6babb08fc42acd0f6a94a0ee6bc9a5e533e2aa5fe0c6918203aff40eaa21d2bd",
+  "mutation": {
+    "field": "fixtureOnly",
+    "original": true,
+    "replacement": 1
+  },
+  "invalidIntegerAliasAccepted": true
+}

@@ -1,0 +1,45 @@
+{
+  "diagnosticOnly": true,
+  "overallAccepted": false,
+  "source": {
+    "sha": "a72dcbd306abd3969b5366917fdba0dd3cb436fd",
+    "runId": "48023281778",
+    "attempt": "1"
+  },
+  "sourceBindings": [
+    {
+      "file": "tools/mouse665-capture-preservation-evidence.py",
+      "sourceHash": "33fd2962a04f4da3e5ab92a3a63032b5b97a141424fe05c2026ef49429b2feec",
+      "matchesRecordedSource": true
+    },
+    {
+      "file": "tools/mouse665-native-menu-capture-evidence.py",
+      "sourceHash": "3252b25c719b0c89c01a4b600518741ce9d17b7431905b0d3621e6d89b455182",
+      "matchesRecordedSource": true
+    },
+    {
+      "file": "desktop/mouse-665-capture-preservation-smoke.cjs",
+      "sourceHash": "c1ae18006f56369809622e2610f406beadf63a27717559259ac2760ce27e2337",
+      "matchesRecordedSource": true
+    },
+    {
+      "file": "desktop/mouse-665-native-menu-capture-smoke.cjs",
+      "sourceHash": "8fabd659d1488d91aecfbbf48f2aa8bb804f12446e6290c93d17f62d466bcc8b",
+      "matchesRecordedSource": true
+    },
+    {
+      "file": "desktop/mouse-native/capture-priority-napi.h",
+      "sourceHash": "f9bb8ef5fa77b86589fd4ee1084de3baf3e3c177e2c4a399cea18f15bdf77b84",
+      "matchesRecordedSource": true
+    },
+    {
+      "file": "desktop/mouse-native/capture-priority-policy.h",
+      "sourceHash": "0cfb07127452d2899ca215d4d6f1fd2539710a70c86635e164ca72a4cd446196",
+      "matchesRecordedSource": true
+    }
+  ],
+  "sourceExecutionPackageMatchSummary": true,
+  "installedExecutableAsarNativeAddonMatchSummary": true,
+  "installedAsarMatchesPackageInspection": true,
+  "packagedCaptureHelpersMatchSource": true
+}

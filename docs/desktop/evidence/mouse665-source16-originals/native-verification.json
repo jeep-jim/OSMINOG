@@ -1,0 +1,15 @@
+{
+  "source": "a72dcbd306abd3969b5366917fdba0dd3cb436fd",
+  "run": 48023281778,
+  "attempt": 1,
+  "artifact": 16153465710,
+  "bytes": 42399811,
+  "sha256": "f5f3ac6513d9d43674d0fd00c34b0ee8387a14f225e02a65d9d087b6f1f890ad",
+  "members": 399,
+  "expanded": 173956246,
+  "allCRCVerified": true,
+  "allMemberSHA256Verified": true,
+  "reviewedExtractorSucceeded": true,
+  "sourceAccepted": false,
+  "unverifiedPackageDownloaded": false
+}

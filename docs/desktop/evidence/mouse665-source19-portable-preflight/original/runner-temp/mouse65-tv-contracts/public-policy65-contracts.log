@@ -1,0 +1,16 @@
+test_exact_capability_from_pinned_issuer_is_required (test_public_probe65.PersistentReadinessTests.test_exact_capability_from_pinned_issuer_is_required) ... ok
+test_old_invalid_or_forged_service_cannot_pass (test_public_probe65.PersistentReadinessTests.test_old_invalid_or_forged_service_cannot_pass) ... ok
+test_retained_non65_probe_does_not_require_new_capability (test_public_probe65.PersistentReadinessTests.test_retained_non65_probe_does_not_require_new_capability) ... ok
+test_attempt_count_is_bounded_before_network_access (test_public_probe65.TransportRetryTests.test_attempt_count_is_bounded_before_network_access) ... ok
+test_complementary_partial_successes_never_form_a_ready_result (test_public_probe65.TransportRetryTests.test_complementary_partial_successes_never_form_a_ready_result) ... ok
+test_existing_callers_keep_one_attempt_and_original_report_shape (test_public_probe65.TransportRetryTests.test_existing_callers_keep_one_attempt_and_original_report_shape) ... ok
+test_invalid_stun_packet_cannot_be_hidden_by_later_timeouts (test_public_probe65.TransportRetryTests.test_invalid_stun_packet_cannot_be_hidden_by_later_timeouts) ... ok
+test_prior_udp_protocol_error_also_refuses_an_outer_retry (test_public_probe65.TransportRetryTests.test_prior_udp_protocol_error_also_refuses_an_outer_retry) ... ok
+test_protocol_capability_and_tls_failures_stop_without_retry (test_public_probe65.TransportRetryTests.test_protocol_capability_and_tls_failures_stop_without_retry) ... ok
+test_response_body_timeout_is_recorded_and_response_closed (test_public_probe65.TransportRetryTests.test_response_body_timeout_is_recorded_and_response_closed) ... ok
+test_timeout_then_success_repeats_every_endpoint_and_retains_failure (test_public_probe65.TransportRetryTests.test_timeout_then_success_repeats_every_endpoint_and_retains_failure) ... ok
+
+----------------------------------------------------------------------
+Ran 11 tests in 0.024s
+
+OK

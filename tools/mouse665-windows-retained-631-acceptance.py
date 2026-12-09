@@ -540,10 +540,57 @@ def verify_nora_capture_phase(facts, stage, nora, native):
     need(request.get('performanceNow') == requested['performanceBefore']
          and complete.get('performanceNow') == completed['performanceBefore']
          and requested['performanceAfter'] <= completed['performanceBefore']
-         and completed['performanceAfter'] <= last['performanceBefore'] <= settled['performanceBefore']
-         and first['wallAt'] <= start['wallAt'] + 2 and start['wallAt'] <= requested['wallAt'] + 2
-         and completed['wallAt'] <= end['wallAt'] + 2 and settled['wallAt'] <= end['wallAt'] + 2,
+         and completed['performanceAfter'] <= last['performanceBefore'] <= settled['performanceBefore'],
          'Nora completion clock is stale or outside the observed native interval')
+
+    # These are causal main-process brackets around the existing awaited IPC
+    # reads. Renderer and main Date.now offsets are not assumed to be equal.
+    def read_interval(value, anchor=None):
+        need(isinstance(value, dict), 'Nora renderer read lacks its actual main-process bracket')
+        read_start = clock(value.get('start'), anchor)
+        read_end = clock(value.get('end'), read_start)
+        return read_start, read_end
+
+    before_start, before_end = read_interval(nora.get('beforeObservation'))
+    clock(start, before_end)
+    _, opened_end = read_interval(nora.get('opened', {}).get('observation'), start)
+    _, remained_end = read_interval(nora.get('remained', {}).get('observation'), opened_end)
+    clock(end, remained_end)
+    need(stage['startedAt'] <= before_start['performanceBefore'], 'Nora renderer observation precedes its measured workload')
+
+    receipts, shell_frame = ledger.get('requests'), facts.get('shellFrame')
+    need(isinstance(receipts, list) and 1 <= len(receipts) <= ledger['limit']
+         and type(ledger.get('droppedRequests')) is int and ledger['droppedRequests'] == 0,
+         'Nora requires every bounded actual preview IPC receipt')
+    need(isinstance(shell_frame, dict) and integer(shell_frame.get('processId'), 1) and integer(shell_frame.get('routingId')),
+         'Nora preview receipt lacks the actual native shell frame identity')
+    previous_request = start
+    for index, receipt in enumerate(receipts):
+        need(isinstance(receipt, dict) and type(receipt.get('schema')) is int and receipt['schema'] == 1
+             and receipt.get('source') == 'actual mouse:desktops previews IPC'
+             and type(receipt.get('sequence')) is int and receipt['sequence'] == index + 1
+             and integer(receipt.get('pid'), 1) and receipt['pid'] == facts['pid']
+             and integer(receipt.get('senderWebContentsId'), 1) and receipt['senderWebContentsId'] == facts['shellWebContentsId']
+             and receipt.get('senderMainFrame') is True and isinstance(receipt.get('frame'), dict)
+             and integer(receipt['frame'].get('processId'), 1) and integer(receipt['frame'].get('routingId'))
+             and receipt['frame'] == shell_frame,
+             'Nora preview IPC came from another process or shell frame')
+        received = clock(receipt.get('received'), previous_request)
+        need(received['performanceAfter'] <= end['performanceBefore'], 'Nora preview IPC lies outside the actual native interval')
+        previous_request = received
+        marker = receipt.get('renderer')
+        need(isinstance(marker, dict) and type(marker.get('schema')) is int and marker['schema'] == 1
+             and marker.get('enabled') is True and marker.get('request') == request and marker.get('complete') == complete,
+             'Nora preview IPC does not contain the same actual request and completion trace')
+        sent = marker.get('current')
+        need(isinstance(sent, dict) and integer(sent.get('generation'), 1) and sent['generation'] == complete['generation']
+             and type(sent.get('goal')) is int and sent['goal'] == 1 and sent.get('phase') == 'open',
+             'Nora preview IPC was sent before a settled current opening')
+        sent_clock = clock(sent.get('clock'), first)
+        need(sent.get('performanceNow') == sent_clock['performanceBefore']
+             and completed['performanceAfter'] <= sent_clock['performanceBefore']
+             and sent_clock['performanceAfter'] <= settled['performanceBefore'],
+             'The same renderer must send preview IPC after completion and before its settled observation')
     pages = {row['id']: row for row in stage.get('beforePages', [])}
     owners = {}
     for owner in native:
@@ -557,8 +604,8 @@ def verify_nora_capture_phase(facts, stage, nora, native):
         observed = clock(row.get('clock'), start)
         need(row.get('sequence') == index + 1 and type(row.get('sequence')) is int
              and previous['performanceAfter'] <= observed['performanceBefore'] <= observed['performanceAfter'] <= end['performanceBefore']
-             and completed['wallAt'] <= observed['wallAt'] <= end['wallAt'] + 2,
-             'Nora native capture happened before animation completion or outside its complete ledger')
+             and observed['wallAt'] <= end['wallAt'] + 2,
+             'Nora native capture lies outside its complete ledger')
         previous = observed
         owner = row.get('native', {})
         need(isinstance(owner, dict) and owner.get('tabId') in owners and owner == owners[owner['tabId']]
@@ -570,6 +617,16 @@ def verify_nora_capture_phase(facts, stage, nora, native):
              and call.get('stayHidden') is True and call.get('stayAwake') is False
              and call == {'argumentCount': 2, 'rectangleUndefined': True, 'optionKeys': ['stayAwake', 'stayHidden'],
                                     'stayHidden': True, 'stayAwake': False}, 'Nora thumbnail changed passive capture arguments')
+        observation = row.get('previewObservation')
+        need(isinstance(observation, dict) and integer(observation.get('requestSequence'), 1)
+             and observation['requestSequence'] <= len(receipts)
+             and observation.get('tabId') == owner['tabId']
+             and integer(observation.get('webContentsId'), 1) and observation['webContentsId'] == owner['webContentsId'],
+             'Nora capture lacks its original owned preview request context')
+        receipt = receipts[observation['requestSequence'] - 1]
+        need(receipt['sequence'] == observation['requestSequence']
+             and receipt['received']['performanceAfter'] <= observed['performanceBefore'],
+             'The same main process must receive the original preview request before capture')
 
 
 def verify_stress(read, facts):

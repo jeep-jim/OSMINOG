@@ -1,0 +1,108 @@
+{
+  "schema": 1,
+  "passed": true,
+  "source": {
+    "sha": "a72dcbd306abd3969b5366917fdba0dd3cb436fd",
+    "run": 48023281778,
+    "attempt": 1
+  },
+  "job": {
+    "id": 147329491726,
+    "conclusion": "success"
+  },
+  "artifactId": 16150424612,
+  "artifactSHA256": "sha256:d59666cd55d4264dc91683febfc0fb69c8c580a6d2a9675f2120a3f0bb35e22e",
+  "proof": {
+    "path": "/tmp/mouse65-source16-acceptance/precheck/public-readiness/mouse65-public-readiness.json",
+    "bytes": 1955,
+    "sha256": "f96c8d4842f6c4410b64c4ffc8fa2eb5d4b728ea3de54ec756792d61c6110373"
+  },
+  "observed": {
+    "schema": 1,
+    "checkedAt": "2026-12-08T08:49:48.229410+00:00",
+    "website": {
+      "status": 200,
+      "ok": true
+    },
+    "identity": {
+      "status": 200,
+      "json": true,
+      "ok": true,
+      "pinnedIssuerMatches": true,
+      "connectionRequestsReady": true,
+      "avatarPresetsReady": true,
+      "persistentDeviceSessionsVersion": 1,
+      "persistentDeviceSessionsReady": true
+    },
+    "broker": {
+      "status": 404,
+      "json": true,
+      "ok": true
+    },
+    "stun": {
+      "host": "mouse.black",
+      "port": 3478,
+      "transport": "udp",
+      "ok": true,
+      "responseBytes": 40,
+      "attempts": 1
+    },
+    "connectionRequestsRequired": true,
+    "avatarPresetsRequired": true,
+    "persistentDeviceSessionsRequired": true,
+    "accountsCreated": 0,
+    "transferRoomsCreated": 0,
+    "filesUploaded": 0,
+    "ready": true,
+    "maxAttempts": 3,
+    "retryDelaySeconds": 10,
+    "probeAttempts": [
+      {
+        "attempt": 1,
+        "result": {
+          "schema": 1,
+          "checkedAt": "2026-12-08T08:49:48.229410+00:00",
+          "website": {
+            "status": 200,
+            "ok": true
+          },
+          "identity": {
+            "status": 200,
+            "json": true,
+            "ok": true,
+            "pinnedIssuerMatches": true,
+            "connectionRequestsReady": true,
+            "avatarPresetsReady": true,
+            "persistentDeviceSessionsVersion": 1,
+            "persistentDeviceSessionsReady": true
+          },
+          "broker": {
+            "status": 404,
+            "json": true,
+            "ok": true
+          },
+          "stun": {
+            "host": "mouse.black",
+            "port": 3478,
+            "transport": "udp",
+            "ok": true,
+            "responseBytes": 40,
+            "attempts": 1
+          },
+          "connectionRequestsRequired": true,
+          "avatarPresetsRequired": true,
+          "persistentDeviceSessionsRequired": true,
+          "accountsCreated": 0,
+          "transferRoomsCreated": 0,
+          "filesUploaded": 0,
+          "ready": true
+        }
+      }
+    ]
+  },
+  "sourceFiles": {
+    "infra/mouse-services/public-probe.py": "49317560a1fafaff77003c85405012721d572cdf746b9a1c6a4dce3ae4d9f024",
+    ".github/workflows/mouse-macos-ui65.yml": "f953117026ace16182f442184de2f7b2954be50c651f5548e51710f26911bec8"
+  },
+  "boundary": "Independent read of original exact-run CI public probe; no new service request or account/transfer mutation."
+}

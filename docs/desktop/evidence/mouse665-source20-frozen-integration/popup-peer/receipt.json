@@ -1,0 +1,114 @@
+{
+  "schema": 1,
+  "reviewedAtUTC": "2026-12-08T15:30:24.034705+00:00",
+  "verdict": "SCOPED_APPROVE",
+  "scope": "Read-only frozen reconstructed Mac popup-return source/identity/closure review; no test-suite, native or OS-input execution",
+  "commit": "214208843810124f664b561e8699d41b6f77e5f2",
+  "tree": "f3ee676171eb7d090752c6e8af54bfc38647a045",
+  "base": "4d664d3677bb49662e9d2eeecb906164f7aa5b69",
+  "authorReceiptSHA256": "67afb4f5ff7750935a873023592eefef4ec7cc019cbed3044ca1f9990062a0d1",
+  "codeFiles": [
+    {
+      "path": "desktop/mouse-645-account-smoke.cjs",
+      "bytes": 107861,
+      "sha256": "3673fcaa650b0d8f3a52d644a89a0c43aba8da0ab0058063f785266b5603492c",
+      "gitBlob": "adf74993b5f352f6155ec1152df9bd9ce3ecd635"
+    },
+    {
+      "path": "desktop/mouse-665-extensions-smoke.cjs",
+      "bytes": 34465,
+      "sha256": "66815864369e8032c45b17eef5decf16c771b92e971fe9b612b4d41c7f65d324",
+      "gitBlob": "5f805da10afc97cb7d6d81f7a46ff0c8f2847152"
+    },
+    {
+      "path": "desktop/mouse-extensions-ui.test.cjs",
+      "bytes": 39878,
+      "sha256": "9e1ffd491da5dffb2311dfc0631ba2c4c304b3f2cc8e1179a92b4b87c0091687",
+      "gitBlob": "aa69a850966b948fa168c130f8decd727245e245"
+    },
+    {
+      "path": "tools/mouse665-controls-evidence.py",
+      "bytes": 85790,
+      "sha256": "a94558a52e7c5c36b21a3342de005cf469390c9ea8f1079284ffbcff488765af",
+      "gitBlob": "1868addc0201370982a9bcb144a99beac6b45be2"
+    },
+    {
+      "path": "tools/test_mouse665_controls_evidence.py",
+      "bytes": 55111,
+      "sha256": "7a60462d1f665d8d1ac418d698da8162e14f938cd12681364216ab5db1ff270d",
+      "gitBlob": "b76e31774f87dec06ca2b4a0a3adac5e83c53c2a"
+    }
+  ],
+  "source": {
+    "onlyFiveExistingCodePathsChanged": true,
+    "newRuntimeFiles": 0,
+    "packagedRuntimeBound": 2,
+    "sourceOnlyPaths": 3,
+    "original509SourceAnd226PackageBindingsAllMatchedGit": true,
+    "nativeAddonProductWorkflowAndMetadataUnchanged": true,
+    "remainingHelperSourceExactlyReconstructed": true,
+    "optionalDeadlineHunksOnlyInGenericHelper": true,
+    "oldNodeTestFileExactPrefix": true,
+    "twentyOriginalPythonTestMethodASTsIdentical": true,
+    "oldReaderBytesExactExceptOneAddedFunctionAndMandatoryCall": true,
+    "helperAndReaderMatchPeerRecoveredReviewedFragments": true
+  },
+  "inputContract": {
+    "inertExistingParentHandleOnly": true,
+    "ownChildSessionURLProcessAndCurrentNativeHitRequired": true,
+    "freshNativeGeometryAfterLastDOMAwaitBeforeActivationClick": true,
+    "singleActualCGEventActivationIntent": true,
+    "activationClaimsTrustedDOM": false,
+    "fourActualFocusBlurCloseDestroyObservationsRequired": true,
+    "originalTrustedManagerClickStillRequired": true,
+    "oneOriginalDeadlineMs": 12000,
+    "defaultGenericCallersPreserved": true,
+    "noProgrammaticFocusEscapeOrNativeAddonChange": true
+  },
+  "evidence": {
+    "all17ManifestMembersAndComplete18FileSetVerified": true,
+    "manifestBytes": 362509,
+    "eightImmutableOriginalObjectsStoredAndUncompressedHashesVerified": true,
+    "originalPreservationCommit": "853b341ec533fa38c1fa3027869d51ccbb859e37",
+    "original92EarlyFullMemberMapEqual": true,
+    "originalSource19RetainsFailureAndNoPostedManagerClick": true,
+    "nodeLog": {
+      "counts": {
+        "tests": 6,
+        "pass": 6,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      },
+      "sha256": "4a2e533ba1b81e746051cbb11447136d8a1af99649b2747f9ee468a7deb8de59"
+    },
+    "pythonLog": {
+      "methods": 3,
+      "result": "OK",
+      "sha256": "df88e05f7f9e6d0c6ee68991a2cfc0ed2e0be318b57db017efa2dde211e624f4"
+    },
+    "geometryControl": {
+      "reconstructedOldOrderClicks": 1,
+      "fixedOrderClicks": 0,
+      "nativeExecuted": false
+    },
+    "portableHelperReaderBridgeReadAndHashedNotRerun": true
+  },
+  "reviewFindingsResolved": [
+    "Pre-freeze native state before awaited DOM read could admit stale-screen activation; final state read moved after that await, reconstructed negative1 click vs fixed0.",
+    "Pre-freeze new reader lacked scoped exact; final defines it locally and uses finite numeric comparison for derived half coordinates."
+  ],
+  "recovery": {
+    "lostOriginalWipByteIdentityNotClaimed": true,
+    "lostOriginalLogsNotFabricated": true,
+    "newFocusedLogsExplicitlyFresh": true,
+    "peerEarlierNodeFragmentWasExplicitlyPreFinal": true
+  },
+  "limits": [
+    "Actual installed macOS execution remains pending.",
+    "Original Source19 continues to fail; no passed/completed values inserted into its original report.",
+    "Portable EventEmitter/native fixtures and helper-reader output are not native acceptance.",
+    "No original log restored by invention, no suites repeated by reviewer, no remote ref/source activation/publication."
+  ]
+}

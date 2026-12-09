@@ -1,0 +1,39 @@
+{
+  "schema": 1,
+  "verdict": "APPROVE_NARROW_EXISTING_FIXTURE_REPAIR",
+  "author": "b0a4f945480dbcd811c5ab3c9c717cc9f41aca48",
+  "parent": "4ade95b88a961eb7b6b983cc641b6a213c9d3d5c",
+  "tree": "4df572e8b3f7b7b3a8c53518835086b36966bca2",
+  "review": "Root read the exact existing test diff and verified actual browser declares roomTabsUI and initializes it with MouseRoomTabs.create. The VM now binds the real MouseTabOrder module and room availability; actual openPage, placement, header and wait predicate remain executed. The retained outside tab makes an append-at-end implementation fail the new boundary and save assertions.",
+  "onlyCodeFile": "desktop/mouse-614.test.cjs",
+  "runtimeSmokeWorkflowChanges": [],
+  "retainedChecks": [
+    "emitted count cannot satisfy completion",
+    "openPage reply and accepted browser state both required",
+    "active Home DOM and classicTabId required",
+    "original30ms polling",
+    "one render/one save and original pane retained",
+    "open/state IPC sequence"
+  ],
+  "newChecks": [
+    "new order main,new-home,outside",
+    "persisted new-tab order and slots",
+    "actual header placedIds and firstOutside"
+  ],
+  "originalAttempt": {
+    "directory": "../mouse665-source18-preflight-attempt1",
+    "conclusion": "failed",
+    "receiptSHA256": "4181573ee2242e769790cc873dc1219a42306eabbe07e8455200e0c5271d368e"
+  },
+  "authorFocusedResult": {
+    "command": "cd desktop && node --test mouse-614.test.cjs mouse-665-room-capacity.test.cjs",
+    "tests": 27,
+    "pass": 27,
+    "fail": 0,
+    "skipped": 0,
+    "notWholePreflight": true
+  },
+  "sourceClosure": "Changed test already occurs exactly once in the actual487-entry OWNED_FILES. Previous independent4ade closure applies to unchanged other inputs; no path-list change.",
+  "rootDuplicateTestsRun": false,
+  "nextGate": "Fresh complete four-block run on frozen combined source."
+}

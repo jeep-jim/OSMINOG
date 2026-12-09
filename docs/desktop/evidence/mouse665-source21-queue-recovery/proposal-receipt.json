@@ -1,0 +1,114 @@
+{
+  "schema": "mouse65-source21-queue-recovery-proposal/v1",
+  "recordedAtUTC": "2026-12-08T16:36:52.389455+00:00",
+  "scope": "Local documentary proposal; no execution, retry, pin or remote activation",
+  "base": {
+    "commit": "5340e422cf21f1052cba6e13e88152d6ca29462e",
+    "tree": "8f05395c1851893128875589c7bb6e6ab3179bdf"
+  },
+  "worktree": "/mouse65-artifacts/source21-queue-recovery",
+  "branch": "review/mouse65-source21-queue-recovery-20261208",
+  "changedExistingFiles": [
+    ".github/workflows/mouse-macos-ui65.yml"
+  ],
+  "workflow": {
+    "commentLinesAdded": 2,
+    "allOriginalBytesRestoredByRemovingOnlyComment": true,
+    "wholeYAMLAndAllJobsSemanticallyIdentical": true,
+    "runner": "macos-26",
+    "evidence": {
+      "name": "workflow-comparison.json",
+      "bytes": 1050,
+      "sha256": "e91316639998f20c16e105bbda6b0350c4d36dabc294c4aecf24726a5fac877d"
+    }
+  },
+  "sourceClosure": {
+    "ownedCount": 509,
+    "ownedByteExactExceptWorkflow": 508,
+    "packagedByteExact": 226,
+    "metadataSetChange": false,
+    "evidence": {
+      "name": "source-comparison.json",
+      "bytes": 244012,
+      "sha256": "d36753407b5e29c7a40ba2b2c7f0b100840ec15c91e3242d46cbdf90cdd8d5d4"
+    }
+  },
+  "originals": {
+    "nativeCopiedFilesIncludingManifest": 23,
+    "nativeOriginalManifestEntries": 22,
+    "allCopiedOriginals": 30,
+    "byteExact": true,
+    "evidence": {
+      "name": "copied-originals.json",
+      "bytes": 8977,
+      "sha256": "27e1990462421620aa106019ff2a29b261b4135042c7bf3beb6ba44270e5884a"
+    },
+    "nativeReadback": {
+      "name": "source20-native/readback-receipt.json",
+      "bytes": 6657,
+      "sha256": "0012563dffaf8a67069888bb87c87d8aee2f0c47130b5cc6a26c120772ec0816"
+    },
+    "publicReadback": {
+      "name": "source20-public/readback-receipt.json",
+      "bytes": 6533,
+      "sha256": "15b8263720e84ec5dd8277d8c156f1fd9b6c55585e03bcfecea65adc6c1a67a8"
+    },
+    "rendererReadback": {
+      "name": "source20-renderer/readback-receipt.json",
+      "bytes": 5093,
+      "sha256": "67de5e687ef7136f4cf8d5e13b6f1da7ba6f303481ab0d915de6bed06192d714"
+    }
+  },
+  "publisher": {
+    "commit": "366b99ebe8d1463cbac5f070b2baa5b3b315f4ae",
+    "tree": "45b058e8f3384b4f57523830c2b75fcc25b93107",
+    "requiredJobs": 3,
+    "requiredArtifacts": 4,
+    "sameRunAttemptSourceAndSuccessfulJobIntervalsRequired": true,
+    "partialNativeOnlyAttemptInsufficient": true,
+    "currentPin": {
+      "path": "tools/mouse665-macos-pin.json",
+      "gitBlob": "93d336bf8d85ed0b437624171d1b97afdf475261",
+      "bytes": 3752,
+      "sha256": "ffc1ee02a7a21e268452c3794cbcd3712119d53af03274697770f4e4c29c65c0",
+      "template": true,
+      "readiness": "NOT_READY",
+      "modified": false
+    },
+    "evidence": {
+      "name": "publisher-contract.json",
+      "bytes": 10731,
+      "sha256": "9e09077d4db544d55aa6e1294c0308720b8d25e2e97ef5647b25cf9ff550d4c1"
+    }
+  },
+  "capabilities": {
+    "wholeRunRerunOrDispatchCallableFound": false,
+    "writeToolsCalled": false,
+    "evidence": {
+      "name": "workflow-tool-capabilities.json",
+      "bytes": 10705,
+      "sha256": "a39cc49204319d82c444c9142da41b09b2d1cc0e86d3bab69899b8b6afb4ff67"
+    }
+  },
+  "inspection": {
+    "command": "python3 -B docs/desktop/evidence/mouse665-source21-queue-recovery/inspect-proposal.py",
+    "exitCode": 0,
+    "kind": "Metadata/file comparison and YAML parsing only",
+    "testSuitesRun": 0,
+    "appOrOSInputRun": false
+  },
+  "limits": {
+    "source20OverallConclusion": "failure",
+    "source20NativeConclusion": "cancelled",
+    "source20NativeSteps": [],
+    "source20CancellationCause": "UNKNOWN",
+    "source20CancellingActor": "UNKNOWN",
+    "source20ProductFailureInferred": false,
+    "source21Activated": false,
+    "source21NativeAccepted": false,
+    "publisherAccepted": false,
+    "remoteRefsChanged": false,
+    "pinsChanged": false,
+    "testOrRuntimeSourcesChanged": false
+  }
+}

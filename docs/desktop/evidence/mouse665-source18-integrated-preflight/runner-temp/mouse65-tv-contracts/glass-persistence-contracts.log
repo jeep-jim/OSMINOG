@@ -1,0 +1,11 @@
+✔ the actual Store restart retains local Glass without an unsupported DesktopBank appearance duplicate (13.499974ms)
+✔ restart evidence rejects missing, malformed or disabled local flags even if the legacy duplicate is enabled (1.819223ms)
+✔ canonical restart receipt is detached from local storage and never replaced with a stale legacy appearance (0.425241ms)
+ℹ tests 3
+ℹ suites 0
+ℹ pass 3
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 114.461712

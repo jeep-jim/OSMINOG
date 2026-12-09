@@ -1,0 +1,111 @@
+{
+  "schema": 1,
+  "purpose": "Independent local replay of the original failed Source9 PNGs; not native acceptance",
+  "source": {
+    "sha": "af03b3c6a3bebbf2ea6cbc5b7a009697bea37355",
+    "runId": "47987376220",
+    "attempt": "1"
+  },
+  "execution": {
+    "sha": "af03b3c6a3bebbf2ea6cbc5b7a009697bea37355",
+    "runId": "47987376220",
+    "attempt": "1"
+  },
+  "pid": 27326,
+  "originalFailure": {
+    "name": "AssertionError",
+    "message": "fade actual fade color differs"
+  },
+  "readerSha256": "8da1c69612a9431865412af8ce1726ed653f9a6ee25cceba3b1f6c14ccc22c4a",
+  "paint": {
+    "name": "write-glass-tabs-1-paint.png",
+    "size": 85866,
+    "sha256": "f708c46ba8bbb32b573b76ecfdca36a9c5dc4ceb8c006769991bae9644c35046",
+    "width": 1024,
+    "height": 678
+  },
+  "under": {
+    "name": "write-glass-tabs-1-under.png",
+    "size": 85252,
+    "sha256": "60b3a8d7027385101ee3d22d8a4cfcba1c817ef156b49f63bd57d428bd3590ec",
+    "width": 1024,
+    "height": 678
+  },
+  "fixedSamples": {
+    "upper": {
+      "point": {
+        "x": 160,
+        "y": 12
+      },
+      "actual": [
+        22,
+        29,
+        41,
+        186
+      ],
+      "under": [
+        22,
+        28,
+        40,
+        173
+      ]
+    },
+    "fade": {
+      "point": {
+        "x": 160,
+        "y": 28
+      },
+      "actual": [
+        17,
+        24,
+        34,
+        179
+      ],
+      "under": [
+        18,
+        24,
+        34,
+        173
+      ]
+    },
+    "lower": {
+      "point": {
+        "x": 160,
+        "y": 32
+      },
+      "actual": [
+        17,
+        22,
+        32,
+        175
+      ],
+      "under": [
+        18,
+        22,
+        32,
+        173
+      ]
+    },
+    "bottom": {
+      "point": {
+        "x": 160,
+        "y": 35
+      },
+      "actual": [
+        18,
+        22,
+        32,
+        173
+      ],
+      "under": [
+        18,
+        22,
+        32,
+        173
+      ]
+    }
+  },
+  "computedGradient": "linear-gradient(in srgb, color(srgb 0.0980392 0.129412 0.180392 / 0.16) 50%, rgba(0, 0, 0, 0) calc(100% - 1px))",
+  "localReplayPassed": true,
+  "nativeAcceptance": false
+}

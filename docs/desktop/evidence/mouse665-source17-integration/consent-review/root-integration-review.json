@@ -1,0 +1,175 @@
+{
+  "schema": 1,
+  "verdict": "APPROVE_SCOPED_INTEGRATION_REVIEW",
+  "reviewedAt": "2026-12-08T10:20:03.450195+00:00",
+  "authorCommit": "89d24fcb83c9535dd07ff092b94279750b96e300",
+  "integratedCommit": "14ad3c0431633f6bcd644d94c8f11b023e2a664c",
+  "files": [
+    {
+      "path": "docs/desktop/evidence/mouse665-source17-owned-consent/README.md",
+      "exactAuthor": true,
+      "sha256": "b45ddcc39b2aba5280c9fab2332b7f2f99c3de8c33a3cfd1b49df08d222fce98",
+      "bytes": 5056
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-source17-owned-consent/node.log",
+      "exactAuthor": true,
+      "sha256": "12afc9402d220c62d358c657822914377a1cf86c0a6630c5596697f5b505f18d",
+      "bytes": 2772
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-source17-owned-consent/python-consent.log",
+      "exactAuthor": true,
+      "sha256": "81355464b4014b87f3beb62745d48849b3547bb02c3e597f27198604df8bd67b",
+      "bytes": 2607
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-source17-owned-consent/python-retained.log",
+      "exactAuthor": true,
+      "sha256": "6405eef5a70471730d1f2d2e2b212fe7d20d5649bbb31f916cd17408bfed5abd",
+      "bytes": 5481
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-source17-owned-consent/receipt.json",
+      "exactAuthor": true,
+      "sha256": "45a44c2549bc1ab3b3c55bef3ec5b9b30c4958ea3fb4d8810e52f01d3bc4ccb4",
+      "bytes": 5115
+    },
+    {
+      "path": "tools/mouse665-account-upgrade-evidence.py",
+      "exactAuthor": true,
+      "sha256": "5015c6aecf496bb98bb49d41d272560415166b6292306447050dc8c979408cb9",
+      "bytes": 22374
+    },
+    {
+      "path": "tools/mouse665-account-upgrade.cjs",
+      "exactAuthor": true,
+      "sha256": "27cb19bb6d8458e94b1f3d6b598f22fa79315fcde4903896ece72e91898b89b9",
+      "bytes": 36944
+    },
+    {
+      "path": "tools/mouse665-account-upgrade.py",
+      "exactAuthor": true,
+      "sha256": "3c24b234164be6fc709d381e1d1e84efb998ef29240fa6a2ea0a00be13b3ec72",
+      "bytes": 21851
+    },
+    {
+      "path": "tools/mouse665-account-upgrade.test.cjs",
+      "exactAuthor": true,
+      "sha256": "92ce4ddf396bf69005818198f9e31dfd3c74929080070f90c6e55c0c1b2b9a3b",
+      "bytes": 17648
+    },
+    {
+      "path": "tools/mouse665-keychain-consent-evidence.py",
+      "exactAuthor": true,
+      "sha256": "107651705f3065e95b272aeef18de36296ef3d8d22837075010c2e4247c88691",
+      "bytes": 17244
+    },
+    {
+      "path": "tools/mouse665-keychain-consent.cjs",
+      "exactAuthor": true,
+      "sha256": "1519e1a54d940a1837b2320ce800d190e5670f4e415d05a4a16579b185767f22",
+      "bytes": 15500
+    },
+    {
+      "path": "tools/mouse665-keychain-consent.py",
+      "exactAuthor": true,
+      "sha256": "1a4791251acd4b497c7bedbd4fc69748fabb73610be7e2319840b1b144090b09",
+      "bytes": 16916
+    },
+    {
+      "path": "tools/mouse665-keychain-consent.swift",
+      "exactAuthor": true,
+      "sha256": "bcdd02defdc8dd7c017cd87fb5d85cfffc736c8a5c99580dce876b4468b36d8c",
+      "bytes": 40660
+    },
+    {
+      "path": "tools/mouse665-keychain-consent.test.cjs",
+      "exactAuthor": true,
+      "sha256": "633d9905b94046027bec3083f8f21800783ae24d9c8038141164b5d2d2fac097",
+      "bytes": 12824
+    },
+    {
+      "path": "tools/mouse665-macos-native.py",
+      "exactAuthor": false,
+      "sha256": "ef9fa4abdbc0e8ad6d33336b5f163d8127314757eeb83e590577948e015cd338",
+      "bytes": 12304
+    },
+    {
+      "path": "tools/test_mouse665_account_upgrade_evidence.py",
+      "exactAuthor": true,
+      "sha256": "53af278dc7c2e7a3b6e8cd16b014229bf7254dd8358ca61ab484493f9603fca6",
+      "bytes": 19555
+    },
+    {
+      "path": "tools/test_mouse665_keychain_consent.py",
+      "exactAuthor": true,
+      "sha256": "b42eac0f5006a37c12e4e5f13c67006dbf45e6f93049719eb795dd60138bdb2f",
+      "bytes": 18210
+    }
+  ],
+  "sharedNativeFileResolution": "Preserved exact source16 inventory, current sidebar-underlay and new six-file consent OWNED_FILES union",
+  "sourceReview": [
+    "Complete final Swift and Python/CJS bridge/reader read independently; exact immutable author bytes verified",
+    "Compilation/self-tests are required and bounded diagnostics retained before published64",
+    "Consent capability only after actual predecessor exit, exact immutable bundle replacement and cold network denial",
+    "Private generated material consumed once and descriptor closed before Electron; packet uses separately bound nonblocking real anonymous pipe",
+    "Original absolute20-second launch deadline bounds target lookup, native helper and action ledger",
+    "Exact successful13-file raw size/hash/content/source closure; original four normal native exits and strict cleanup remain required",
+    "Native-menu change is diagnostic only; acquire-entry is CI wrapper before room preflight, not proof of backend entry",
+    "No original Source16 failure is converted to success; no production auth/crypto/readonly-observer/default637 change"
+  ],
+  "portableWorkflowStatus": "PASS: exact four mandatory workflow blocks on unchanged14ad3c04; complete separate receipt/logs retained",
+  "actualMacCompilation": false,
+  "actualOSConsentPerformed": false,
+  "actualMigrationPassed": false,
+  "copiedEvidence": {
+    "native-author-review.json": {
+      "bytes": 1759,
+      "sha256": "006cf7f6729674e1691fea5c33349569c42d0ced4478046fb936b43d0696a7f4",
+      "originalPath": "/mouse65-artifacts/source17-consent-native-validation/review.json"
+    },
+    "native-root-review.json": {
+      "bytes": 2043,
+      "sha256": "ffde77fc068d01c056fafb1c2a56244916933e41fd1f80f5179666d72ff9880f",
+      "originalPath": "/mouse65-artifacts/source17-consent-native-validation/root-review.json"
+    },
+    "peer-review.json": {
+      "bytes": 6796,
+      "sha256": "c8484eacc01807d007c5fc5dc6715fdc910058e3930ca521a7a1a6b4c4dcc3d8",
+      "originalPath": "/mouse65-artifacts/source17-keychain-consent-review/frozen-review.json"
+    },
+    "deadline-original-counterexample.json": {
+      "bytes": 982,
+      "sha256": "890cc292ffea6d437869401d12766ffe327e0ae53365d9c3b609c4d8b3e4f20b",
+      "originalPath": "/mouse65-artifacts/source17-keychain-consent-review/deadline-counterexample.json"
+    },
+    "creation-original-counterexample.json": {
+      "bytes": 400,
+      "sha256": "1225b1d59fa431e27d4798cf5702603e1a2c23c067b19c5956c7527725ad9679",
+      "originalPath": "/mouse65-artifacts/source17-keychain-consent-review/creation-boolean-alias.json"
+    },
+    "deadline-frozen-replay.json": {
+      "bytes": 1792,
+      "sha256": "7da4913100c03e8566b9b9e00049e48524d3afa32ca1b382b9f3c7d3a7f01011",
+      "originalPath": "/mouse65-artifacts/source17-keychain-consent-review/deadline-frozen-replay.json"
+    },
+    "creation-frozen-replay.json": {
+      "bytes": 642,
+      "sha256": "a57076887099aed1a28e1e8460ee3df1a94edb336ddac3d33796bbe43648b45e",
+      "originalPath": "/mouse65-artifacts/source17-keychain-consent-review/creation-frozen-replay.json"
+    },
+    "linux-fd-inheritance.json": {
+      "bytes": 597,
+      "sha256": "b130be157914eee93aaae0c640cff16038962a5df23a691b98dc99287116927b",
+      "originalPath": "/mouse65-artifacts/source17-keychain-consent-review/linux-fd-inheritance.json"
+    },
+    "retained-product-scope.json": {
+      "bytes": 1463,
+      "sha256": "5ecbc7ff5fa209f7c3925f2827f426c2663686193bb169895d4274382bd8e4bb",
+      "originalPath": "/mouse65-artifacts/source17-keychain-consent-review/retained-product-scope.json"
+    }
+  },
+  "portableReceiptSHA256": "6e6102f9438ff948a9e808c50edd4d4974220a1983267151b38dd342a1470944",
+  "portableValidatedAt": "2026-12-08T10:21:18.039388+00:00"
+}

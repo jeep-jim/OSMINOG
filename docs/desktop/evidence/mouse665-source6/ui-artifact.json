@@ -1,0 +1,216 @@
+{
+  "artifact": {
+    "id": 16131399413,
+    "name": "mouse65-macos-ui-failure-diagnostics-1",
+    "size_in_bytes": 4288904,
+    "url": "https://api.github.com/repos/jeep-jim/OSMINOG/actions/artifacts/16131399413",
+    "archive_download_url": "https://api.github.com/repos/jeep-jim/OSMINOG/actions/artifacts/16131399413/zip",
+    "expired": false,
+    "created_at": "2026-12-08T03:50:43Z",
+    "expires_at": "2026-12-22T03:50:41Z",
+    "updated_at": "2026-12-08T03:50:43Z",
+    "digest": "sha256:766c697f0cbb6197b568b32bc8c06c0f57d701a15d10b51a6efd8e4691526a31",
+    "workflow_run": {
+      "id": 47980820302,
+      "repository_id": 1345931696,
+      "head_repository_id": 1345931696,
+      "head_branch": "mouse/macos65-session-continuity",
+      "head_sha": "6de90d5c5363219bbc47a3ae526e0defa1a04847"
+    }
+  },
+  "archive": "/tmp/mouse65-source6-ui-failure.zip",
+  "members": {
+    "display-preflight.log": {
+      "size": 1019,
+      "sha256": "1169e489a014ae5aaee50414fe2fef2e27a94042867695b8f64a3161b65929a6"
+    },
+    "display-preflight.json": {
+      "size": 1019,
+      "sha256": "1169e489a014ae5aaee50414fe2fef2e27a94042867695b8f64a3161b65929a6"
+    },
+    "installed-write.json": {
+      "size": 17360388,
+      "sha256": "168b73688f251da4eaee69c9f1192ee792ebaf047bc37ef0a0c18632c0f6a89d"
+    },
+    "installed-write.log": {
+      "size": 4662,
+      "sha256": "a9c5280b318964cb9b7b16f2ec46d44be19792cd763179d4fdd573f84df84140"
+    },
+    "material-fixture.json": {
+      "size": 576,
+      "sha256": "cbb06881f1586ac0b4e86cc8f624f575316cc73b731f5eb18c372b941bdf47bb"
+    },
+    "mouse-660-avatar-prompt-25071.json": {
+      "size": 20149,
+      "sha256": "df2e596dc38f3184202cf5bdc750c5f38fec7926d634a1ff5d604dd2ea47f444"
+    },
+    "package-inspection.json": {
+      "size": 61001,
+      "sha256": "7ad47ba327c70245fafdde1f210800e5b3e2713668a96929b61a68e23694d886"
+    },
+    "python-display-preflight.json": {
+      "size": 929,
+      "sha256": "cb0a97b06dbf5dc7d0e8cd104c3c393ab692b5a84729ad8ea12ae0316039e852"
+    },
+    "python-display-preflight.log": {
+      "size": 929,
+      "sha256": "cb0a97b06dbf5dc7d0e8cd104c3c393ab692b5a84729ad8ea12ae0316039e852"
+    },
+    "summary.json": {
+      "size": 49498,
+      "sha256": "ec93a83bb60be015b725d4e06ea47e707b3426c702e6ef4513dc37166edc7888"
+    },
+    "write-chrome-dark-rounded.png": {
+      "size": 33135,
+      "sha256": "01ba2abd002369998116dd5279962e79c2d8e7d8a406558c3360b3b72c6d0ef5"
+    },
+    "write-chrome-dark-square.png": {
+      "size": 36406,
+      "sha256": "8df5b9e8fcfb920848496241c76340f457c92de9782eb7a44aaa346ae8cfded2"
+    },
+    "write-chrome-light-rounded.png": {
+      "size": 30254,
+      "sha256": "b2909e90262c5898724837340891b8394c353fdef96f609bab3d5bb4711b05f0"
+    },
+    "write-chrome-light-square.png": {
+      "size": 33054,
+      "sha256": "abe39e8ea3c17d74021bc08692e6216d3bda11d62db498a6c50d328227d6513e"
+    },
+    "write-desktop-dark.png": {
+      "size": 32984,
+      "sha256": "96ebe37db6112406a0db3f29b0c6edb6f403af854304ca8186ecf214098e9f97"
+    },
+    "write-desktop-light.png": {
+      "size": 30110,
+      "sha256": "f18d4a916915e66372f70d4c92bc85c5eb7c5b57d1734ec5e08a97e0944def2c"
+    },
+    "write-home-created.png": {
+      "size": 386443,
+      "sha256": "87ed9681f1593bc8fe5187e425ead106dc9b36a73b66fd6a983c890894bca179"
+    },
+    "write-home-dark-1.jpg": {
+      "size": 15724,
+      "sha256": "ec3fd6d2e92ca5d5c20bc8163757ff929a4b7227217ae5a505484c5ce1b8bf21"
+    },
+    "write-home-dark-0.jpg": {
+      "size": 14972,
+      "sha256": "8ef429257f419cc9e27503f9ec395cdc7074824e8e3ca882b18828d882d7457c"
+    },
+    "write-home-dark.png": {
+      "size": 92383,
+      "sha256": "f17032359fbf3dbd98fe0270b2e1f0e146c88aeb1f7e6fe430ceebd87841ea02"
+    },
+    "write-home-light-0.jpg": {
+      "size": 14972,
+      "sha256": "8ef429257f419cc9e27503f9ec395cdc7074824e8e3ca882b18828d882d7457c"
+    },
+    "write-home-light-1.jpg": {
+      "size": 15724,
+      "sha256": "ec3fd6d2e92ca5d5c20bc8163757ff929a4b7227217ae5a505484c5ce1b8bf21"
+    },
+    "write-home-light.png": {
+      "size": 82713,
+      "sha256": "44b1e313f23f0faf4d33004b9330d4e83cfeaa0e80288707658d8bef03b7f2e6"
+    },
+    "write-home-notification.png": {
+      "size": 125376,
+      "sha256": "d28545f4bb6236178c5a27ea9d75a5240e19ee4a70c5224ba31c7803145d551b"
+    },
+    "write-password-eye-masked.png": {
+      "size": 175482,
+      "sha256": "fa590d5b2cffea63c86151610f8cb70e33e70c902e94893245da2fdabb3c17a7"
+    },
+    "write-quick-dark-global-zoom-panel.png": {
+      "size": 44657,
+      "sha256": "d742029d7257c0ebec38ebca098caad426a8e615ae8e8425cceb6050b491cbe4"
+    },
+    "write-quick-dark-input-language-menu.png": {
+      "size": 45443,
+      "sha256": "3dccca6a67de9e6576b0ffadca6e321d9ddb5b7a067ee2bc2524341c8e537614"
+    },
+    "write-quick-dark-mouse-address-pages.png": {
+      "size": 94094,
+      "sha256": "fbccca36f102299c77d29dab4a4c8dd0066538ec53e387e4397a27bf5b2eb710"
+    },
+    "write-quick-dark-temperature-panel.png": {
+      "size": 76519,
+      "sha256": "df2289e0edbe6afd06b23613f994c455844076e2e97daabd115252fa1ecc2065"
+    },
+    "write-quick-dark-room-tabs-panel.png": {
+      "size": 52386,
+      "sha256": "dddd583e91c8cd5943d0d5a60028c38b5ae8f1dc86459a64c91dc12e11777591"
+    },
+    "write-quick-light-global-zoom-panel.png": {
+      "size": 39528,
+      "sha256": "8b33cdfbdbe0f9db33c3fb5dd0c84194b6e242466417a9826d5e9cee48453047"
+    },
+    "write-quick-light-input-language-menu.png": {
+      "size": 41934,
+      "sha256": "d0473d942cd1ec12bb608174661bf7cab0a4e0c4a05163caa77892c578ee45d5"
+    },
+    "write-quick-light-mouse-address-pages.png": {
+      "size": 61883,
+      "sha256": "192dfb339f02ab5452d01142304dc92a99640be186578c46bb50aa2bb667d47d"
+    },
+    "write-quick-light-room-tabs-panel.png": {
+      "size": 49633,
+      "sha256": "70a15197a9a6faeed19b70421c7f7b9ecde1c660a5fac1ad7024e380c2351ff3"
+    },
+    "write-quick-light-temperature-panel.png": {
+      "size": 62537,
+      "sha256": "fcf41a863b3f1d81662b84d8c41c64eed01bf07943dbfc63f0f393b110ae1716"
+    },
+    "write-room-tab-thumbnail.jpg": {
+      "size": 16835,
+      "sha256": "2b292f506cc0d931916245a9a29edc41949a317834716878f474730f18a0b9f5"
+    },
+    "write-room-tabs-dark-grid.png": {
+      "size": 51755,
+      "sha256": "5088e36e9f3c3c748643565dacb9632dbf5082879753d1d5baf6dfb3520bff10"
+    },
+    "write-room-tabs-dark-list.png": {
+      "size": 47731,
+      "sha256": "802a8ae4a8deb106ad9eb8ab844e655dd54b71706cabefdb21fac4333664fa9d"
+    },
+    "write-room-tabs-light-grid.png": {
+      "size": 49085,
+      "sha256": "cc9ba2864652459c6248abdb2f97277d8934fafe27a076bd3851d743f969278c"
+    },
+    "write-switches-dark-archive.png": {
+      "size": 109023,
+      "sha256": "cd3aa593b9e4d64ed42c73be65f03744e4b8d8541857910f687e0c31c56e99e2"
+    },
+    "write-room-tabs-light-list.png": {
+      "size": 44997,
+      "sha256": "763cf39250b676c44f83c2f31d64ff30e59c8dc0dfe039d361727631aa955b2d"
+    },
+    "write-switches-dark-normal.png": {
+      "size": 186934,
+      "sha256": "ac651ad79a214f0c8d56bb4e0551778e6cfe86ec124ed67596e18f8ee6aa102e"
+    },
+    "write-switches-light-archive.png": {
+      "size": 88916,
+      "sha256": "3cec390965bb97893241702ac07ea2bb212d75de93e164fa774a80e904abf1a2"
+    },
+    "write-switches-light-normal.png": {
+      "size": 154288,
+      "sha256": "452281e986108cdab45775a7cad6f23ef50d92ec553965323a7c8bc0283bbf8b"
+    },
+    "write-updater-dark-details.png": {
+      "size": 130721,
+      "sha256": "c35e170a050a184df7c905419db5cfa137b079a3407dfd1866f2efa7827c5976"
+    },
+    "write-updater-dark-normal.png": {
+      "size": 115595,
+      "sha256": "9c5de85602e5c0fd2e9b4715faf9300cd46f73fe7b74f763e440939a67347e0e"
+    },
+    "write-updater-light-details.png": {
+      "size": 152008,
+      "sha256": "cf0488d10df6edfefc397dddc274c449059d4a5918583bf761aee4736a80113f"
+    },
+    "write-updater-light-normal.png": {
+      "size": 136270,
+      "sha256": "aacb131f9f9159872808c532bd843b125f8ab1ec5bec9e68a8793cd6907167cd"
+    }
+  }
+}

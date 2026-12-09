@@ -1,0 +1,163 @@
+{
+  "schema": "mouse65-source20-independent-renderer-readback/v1",
+  "verifiedAtUTC": "2026-12-08T16:19:40.707489+00:00",
+  "decision": "INDEPENDENT_RENDERER_EVIDENCE_PASS",
+  "source": "5340e422cf21f1052cba6e13e88152d6ca29462e",
+  "tree": "8f05395c1851893128875589c7bb6e6ab3179bdf",
+  "run": 48098884010,
+  "attempt": 1,
+  "runNumber": 20,
+  "job": {
+    "id": 147592434535,
+    "status": "completed",
+    "conclusion": "success",
+    "allFinalStepsSuccessful": true,
+    "finalStepCount": 13
+  },
+  "artifact": {
+    "id": 16185458068,
+    "name": "mouse65-tv-contracts-1",
+    "archive": {
+      "path": "original.zip",
+      "bytes": 39599749,
+      "sha256": "2f50c82604730045cd29994fbdd8f5bc50cf21aff9c25647ef1638fceb3bd0cc"
+    },
+    "regularFiles": 321,
+    "expandedBytes": 48393297,
+    "allCRCAndUniqueOrdinarySafePathsVerified": true,
+    "allMemberBytesAndSHA256Verified": true
+  },
+  "reader": {
+    "execution": {
+      "path": "reader-execution.json",
+      "bytes": 2640,
+      "sha256": "d55ce41f0c6a7b3b0684d04ed0017357e2d69ff1cb30f72f7dd94f7eee9dd43f"
+    },
+    "invocations": 1,
+    "seconds": 237.50434941200365,
+    "exitCode": 0,
+    "argv": [
+      "python3",
+      "-B",
+      "/mouse65-artifacts/source20-exact-source/tools/mouse665-renderer-evidence.py",
+      "--directory",
+      "/mouse65-artifacts/source20-renderer-readback/files",
+      "--source-tree",
+      "/mouse65-artifacts/source20-exact-source",
+      "--source",
+      "5340e422cf21f1052cba6e13e88152d6ca29462e",
+      "--run",
+      "48098884010",
+      "--attempt",
+      "1",
+      "--output",
+      "/mouse65-artifacts/source20-renderer-readback/renderer-independent.json"
+    ],
+    "cwd": "/mouse65-artifacts/source20-exact-source",
+    "sourceBefore": {
+      "head": "5340e422cf21f1052cba6e13e88152d6ca29462e",
+      "tree": "8f05395c1851893128875589c7bb6e6ab3179bdf",
+      "trackedStatus": "",
+      "entrypointsExact": true
+    },
+    "sourceAfter": {
+      "head": "5340e422cf21f1052cba6e13e88152d6ca29462e",
+      "tree": "8f05395c1851893128875589c7bb6e6ab3179bdf",
+      "trackedStatus": "",
+      "entrypointsExact": true
+    },
+    "independentAcceptance": {
+      "path": "renderer-independent.json",
+      "bytes": 63191,
+      "sha256": "4006ae559cbd2d5e03f9b96ecdbfe3de030dbe527729cf60224f6357d9f8a355"
+    },
+    "originalAcceptance": {
+      "path": "files/renderer-acceptance.json",
+      "bytes": 63191,
+      "sha256": "4006ae559cbd2d5e03f9b96ecdbfe3de030dbe527729cf60224f6357d9f8a355"
+    },
+    "parsedAndByteEquality": true,
+    "stdout": {
+      "path": "reader.stdout.log",
+      "bytes": 33,
+      "sha256": "2575bd2fc3680b0c14b9c4e6594583796f711ade84aaf7e3e8f4914fd0dc15d5"
+    },
+    "stderr": {
+      "path": "reader.stderr.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "originalCIMarkerMatchesIndependentStdout": true,
+    "rawBefore": {
+      "path": "raw-before.json",
+      "bytes": 58274,
+      "sha256": "5d5e73ef49e88eebee4e128fe3496b7e0670416e6ad9b25ff0a07af0b1500e33"
+    },
+    "rawAfter": {
+      "path": "raw-after.json",
+      "bytes": 58274,
+      "sha256": "5d5e73ef49e88eebee4e128fe3496b7e0670416e6ad9b25ff0a07af0b1500e33"
+    },
+    "allOriginal321MembersAndZipUnchanged": true
+  },
+  "sections": {
+    "notebook": true,
+    "ownSiteTheme": true,
+    "documents": true,
+    "inputCorrection": true,
+    "capture64": true,
+    "capturePreservation65": true,
+    "chromeEdges64": true,
+    "startPage65": true,
+    "roomDrawer65": true
+  },
+  "counts": {
+    "capturePreservationCases": 26,
+    "chromeCases": 48,
+    "chromePNGs": 96,
+    "startPageCases": 5,
+    "roomDrawerStates": [
+      [
+        "light",
+        "light"
+      ],
+      [
+        "light",
+        "glass"
+      ],
+      [
+        "dark",
+        "dark"
+      ],
+      [
+        "dark",
+        "glass"
+      ]
+    ],
+    "roomDrawerControlCounts": [
+      12,
+      12,
+      12,
+      12
+    ]
+  },
+  "provenance": {
+    "sourceRunAttemptExactInOriginalAndIndependentReports": true,
+    "actualSourceCheckout5340Used": true,
+    "fullOriginalJobLogSHA256": "fab511910b66b191def35662cf371e99c9563e82fdbe9717cfe7857d46583239",
+    "decodedJobLogToolReadbackExact": true,
+    "earlierIncompleteStepSnapshotsRetained": true,
+    "finalStepSnapshotAllCompleted": true
+  },
+  "limits": [
+    "Actual CI Chromium renderer with original sandbox/fixture/source guards; no local renderer or application was run.",
+    "Renderer capture-preservation host transport, global-shortcut delivery and frame acquisition are fixtures; this result does not establish installed native capture/menu behavior.",
+    "No actual macOS native material, Windows native delivery, physical-device or whole-source acceptance is established here.",
+    "Public/renderer results do not authorize pinning or publication before the separate native, candidate and publisher gates."
+  ],
+  "actualInstalledMac": false,
+  "nativeAccepted": false,
+  "wholeSourceAccepted": false,
+  "publicationAccepted": false,
+  "remoteMutations": false
+}

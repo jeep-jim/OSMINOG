@@ -1,0 +1,103 @@
+{
+  "schema": 1,
+  "scope": "Narrow renderer card completeness successor to frozen886 peer HOLD",
+  "base": "886f9704f967bfd2141191ae8e727ff13dd6d2ad",
+  "expectedOutsideIds": [
+    "fixture-new-1",
+    "room-a-extra-1",
+    "room-a-extra-3"
+  ],
+  "expectedControlsPerAppearance": 12,
+  "appearanceStates": [
+    [
+      "light",
+      "light"
+    ],
+    [
+      "light",
+      "glass"
+    ],
+    [
+      "dark",
+      "dark"
+    ],
+    [
+      "dark",
+      "glass"
+    ]
+  ],
+  "binding": "Fixed existing scenario identities, preceding before/opened/afterDismiss model ledger and independently observed RoomHost/DesktopBank; expected membership is not derived from surface rowIds.",
+  "sourceScenario": "fresh({placed:12,extra:3}) resets sequence; close room-a-extra-2; one ordinary plus creates fixture-new-1; boundary insertion places it first.",
+  "originalPeerFailurePreserved": true,
+  "originalSource18FailurePreserved": true,
+  "actualNativeSuccessorRun": false,
+  "actualLocalChromiumRun": false,
+  "runtime": {
+    "node": "v24.22.3",
+    "python": "3.12.16",
+    "platform": "Linux"
+  },
+  "focusedChecks": [
+    {
+      "command": [
+        "node",
+        "--test",
+        "--test-name-pattern=existing renderer appearance probe observes every drawer control",
+        "desktop/mouse-room-tabs.test.cjs"
+      ],
+      "log": "renderer-card-focused-node.log",
+      "passed": 1,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "command": [
+        "python3",
+        "-B",
+        "-m",
+        "unittest",
+        "tools.test_mouse665_owner_evidence.HeaderAndSidebarContracts.test_existing_renderer_drawer_surfaces_bind_controls_and_ordinary_material",
+        "tools.test_mouse665_owner_evidence.HeaderAndSidebarContracts.test_renderer_card_omissions_and_foreign_sets_cannot_redefine_expected_membership",
+        "-v"
+      ],
+      "log": "renderer-card-focused-reader.log",
+      "passed": 2,
+      "failed": 0
+    }
+  ],
+  "newReaderRefusals": [
+    "empty card set retaining only three header controls",
+    "only one expected card",
+    "only two expected cards",
+    "foreign identity with internally matching controls",
+    "missing preceding ledger",
+    "ledger ordered after appearance report",
+    "contradictory opened outside membership",
+    "host/model identity disagreement",
+    "boolean instead of exact outside count",
+    "foreign opened classic tab"
+  ],
+  "unchanged": "All product CSS, native producer and reader, pixel/alpha/tolerance2 comparison, guest and input identity checks, deadlines, original images and source metadata remain byte-identical to886. No additional native inputs, waits or test family.",
+  "files": {
+    "receipt-886-hold.json": {
+      "bytes": 8678,
+      "sha256": "833246581ae85f10f14e71c8b550dbcd00c8b9d25f48005bf0d727403c213a7c"
+    },
+    "empty-card-controls-counterexample.json": {
+      "bytes": 909,
+      "sha256": "d6ce60d1eebc5807694dd9c0ba8cf38a802d76997c4a66532755cf40696812dc"
+    },
+    "renderer-card-focused-node.log": {
+      "bytes": 239,
+      "sha256": "4f134c8754d738309d5506f1758cec0e0529ee0c7f0972338f21cc7285388b32"
+    },
+    "renderer-card-focused-reader.log": {
+      "bytes": 552,
+      "sha256": "8a71d5cf6f17c1ea2985a55297c00652d0620a3137ee5c94561628df95e93924"
+    },
+    "renderer-card-source-closure.json": {
+      "bytes": 2701,
+      "sha256": "d452e2f894b86fb3d6bb44e48b97e188d4484c2545d7f0df7070d688d8144bbb"
+    }
+  }
+}

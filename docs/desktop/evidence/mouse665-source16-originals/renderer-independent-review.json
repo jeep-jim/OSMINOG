@@ -1,0 +1,411 @@
+{
+  "schema": 1,
+  "scope": "Independent Source16 original public and renderer artifact review",
+  "passed": true,
+  "source": {
+    "sha": "a72dcbd306abd3969b5366917fdba0dd3cb436fd",
+    "runId": "48023281778",
+    "attempt": "1"
+  },
+  "sourceTree": {
+    "path": "/tmp/mouse65-keychain-observe-source15",
+    "tree": "0dad531a91774cb4f75921321e5f4fd6d1da692d",
+    "trackedCleanBeforeAndAfter": true
+  },
+  "archives": [
+    {
+      "path": "/tmp/mouse65-source16-acceptance/archives/public-readiness.zip",
+      "size": 686,
+      "sha256": "d59666cd55d4264dc91683febfc0fb69c8c580a6d2a9675f2120a3f0bb35e22e",
+      "artifactId": 16150424612,
+      "memberCount": 1,
+      "allCRCAndMemberSHA256Verified": true
+    },
+    {
+      "path": "/tmp/mouse65-source16-acceptance/archives/ui-contracts.zip",
+      "size": 39533994,
+      "sha256": "3a84bc88f35c7a527648b36c2afc4ea05ac495f148562bf17939978912bb6d01",
+      "artifactId": 16151217264,
+      "memberCount": 321,
+      "allCRCAndMemberSHA256Verified": true
+    }
+  ],
+  "publicReview": {
+    "path": "/tmp/mouse65-source16-acceptance/public-independent-review.json",
+    "bytes": 3074,
+    "sha256": "9f6e6b61f66942c6b5562ed114c0c19a4453d91d78fd778555c736c8f387c482"
+  },
+  "rendererReader": {
+    "entrypoint": "tools/mouse665-renderer-evidence.py",
+    "invocations": 1,
+    "returncode": 0,
+    "elapsedSeconds": 249.003,
+    "proof": {
+      "path": "/tmp/mouse65-source16-acceptance/renderer-independent.json",
+      "bytes": 62542,
+      "sha256": "abce654f231c05cda44114e4ea5a94c05758e0c0b950ab7d2364844e5a434912"
+    },
+    "originalCI": {
+      "path": "/tmp/mouse65-source16-acceptance/precheck/ui-contracts/renderer-acceptance.json",
+      "bytes": 62542,
+      "sha256": "abce654f231c05cda44114e4ea5a94c05758e0c0b950ab7d2364844e5a434912"
+    },
+    "parsedAndByteEquality": true,
+    "sections": {
+      "notebook": true,
+      "ownSiteTheme": true,
+      "documents": true,
+      "inputCorrection": true,
+      "capture64": true,
+      "capturePreservation65": true,
+      "chromeEdges64": true,
+      "startPage65": true
+    }
+  },
+  "startPage": {
+    "caseCount": 5,
+    "cases": [
+      {
+        "name": "dark-wide",
+        "viewport": {
+          "width": 1400,
+          "height": 1000
+        },
+        "searchSize": [
+          760,
+          60
+        ],
+        "inputWidth": 616,
+        "font": 16,
+        "radius": 999,
+        "horizontalOverflow": 0,
+        "decodedFixtureIcons": 8,
+        "providerGraphic": "search-providers/google.svg",
+        "onlineIconRecovered": true,
+        "keyboardFocusRestored": true
+      },
+      {
+        "name": "light-wide",
+        "viewport": {
+          "width": 1400,
+          "height": 1000
+        },
+        "searchSize": [
+          760,
+          60
+        ],
+        "inputWidth": 616,
+        "font": 16,
+        "radius": 999,
+        "horizontalOverflow": 0,
+        "decodedFixtureIcons": 8,
+        "providerGraphic": "search-providers/google.svg",
+        "onlineIconRecovered": true,
+        "keyboardFocusRestored": true
+      },
+      {
+        "name": "dark-plain",
+        "viewport": {
+          "width": 960,
+          "height": 850
+        },
+        "searchSize": [
+          760,
+          60
+        ],
+        "inputWidth": 616,
+        "font": 16,
+        "radius": 999,
+        "horizontalOverflow": 0,
+        "decodedFixtureIcons": 8,
+        "providerGraphic": "search-providers/google.svg",
+        "onlineIconRecovered": true,
+        "keyboardFocusRestored": true
+      },
+      {
+        "name": "light-narrow",
+        "viewport": {
+          "width": 380,
+          "height": 720
+        },
+        "searchSize": [
+          344,
+          50
+        ],
+        "inputWidth": 243,
+        "font": 14,
+        "radius": 999,
+        "horizontalOverflow": 0,
+        "decodedFixtureIcons": 8,
+        "providerGraphic": "search-providers/google.svg",
+        "onlineIconRecovered": null,
+        "keyboardFocusRestored": null
+      },
+      {
+        "name": "dark-room-tile",
+        "viewport": {
+          "width": 240,
+          "height": 190
+        },
+        "searchSize": [
+          216,
+          50
+        ],
+        "inputWidth": 119,
+        "font": 12,
+        "radius": 999,
+        "horizontalOverflow": 0,
+        "decodedFixtureIcons": 8,
+        "providerGraphic": "search-providers/google.svg",
+        "onlineIconRecovered": null,
+        "keyboardFocusRestored": null
+      }
+    ],
+    "visualReview": "All five original PNGs inspected: rounded search and Google logo visible, site/link cards have image or graphic fallback icons; no horizontal clipping observed. The eight repeated blue check icons are controlled fixture assets, not live website favicon retrieval."
+  },
+  "rooms": {
+    "summary": {
+      "path": "/tmp/mouse65-source16-acceptance/precheck/ui-contracts/room-tabs/summary.json",
+      "bytes": 255107,
+      "sha256": "03a6067e0f924297437b0d85481053d380df5ef90ed92b43ee5d844041ceb43b"
+    },
+    "originalDriverReports": 20,
+    "pageErrors": 0,
+    "sourceFilesVerified": 10,
+    "capacityRowsRecomputed": [
+      {
+        "created": 1,
+        "placed": 1,
+        "outside": 8,
+        "newTabPlaced": true
+      },
+      {
+        "created": 2,
+        "placed": 2,
+        "outside": 8,
+        "newTabPlaced": true
+      },
+      {
+        "created": 3,
+        "placed": 3,
+        "outside": 8,
+        "newTabPlaced": true
+      },
+      {
+        "created": 4,
+        "placed": 4,
+        "outside": 8,
+        "newTabPlaced": true
+      },
+      {
+        "created": 5,
+        "placed": 5,
+        "outside": 8,
+        "newTabPlaced": true
+      },
+      {
+        "created": 6,
+        "placed": 6,
+        "outside": 8,
+        "newTabPlaced": true
+      },
+      {
+        "created": 7,
+        "placed": 7,
+        "outside": 8,
+        "newTabPlaced": true
+      },
+      {
+        "created": 8,
+        "placed": 8,
+        "outside": 8,
+        "newTabPlaced": true
+      },
+      {
+        "created": 9,
+        "placed": 9,
+        "outside": 8,
+        "newTabPlaced": true
+      },
+      {
+        "created": 10,
+        "placed": 10,
+        "outside": 8,
+        "newTabPlaced": true
+      },
+      {
+        "created": 11,
+        "placed": 11,
+        "outside": 8,
+        "newTabPlaced": true
+      },
+      {
+        "created": 12,
+        "placed": 12,
+        "outside": 8,
+        "newTabPlaced": true
+      },
+      {
+        "created": 13,
+        "placed": 12,
+        "outside": 9,
+        "newTabPlaced": false
+      }
+    ],
+    "fractionalHeaderCasesRecomputed": [
+      {
+        "total": 100,
+        "width": 1000,
+        "endPadding": 1,
+        "rightMargin": 0.71875
+      },
+      {
+        "total": 100,
+        "width": 1015,
+        "endPadding": 1,
+        "rightMargin": 0.625
+      },
+      {
+        "total": 100,
+        "width": 1016,
+        "endPadding": 1,
+        "rightMargin": 0.625
+      },
+      {
+        "total": 100,
+        "width": 1017,
+        "endPadding": 1,
+        "rightMargin": 0.625
+      },
+      {
+        "total": 100,
+        "width": 1024,
+        "endPadding": 1,
+        "rightMargin": 1.078125
+      },
+      {
+        "total": 100,
+        "width": 1440,
+        "endPadding": 1,
+        "rightMargin": 1.015625
+      },
+      {
+        "total": 101,
+        "width": 1000,
+        "endPadding": 1,
+        "rightMargin": 0.59375
+      },
+      {
+        "total": 101,
+        "width": 1015,
+        "endPadding": 1,
+        "rightMargin": 1.03125
+      },
+      {
+        "total": 101,
+        "width": 1016,
+        "endPadding": 1,
+        "rightMargin": 1.03125
+      },
+      {
+        "total": 101,
+        "width": 1017,
+        "endPadding": 1,
+        "rightMargin": 1.03125
+      },
+      {
+        "total": 101,
+        "width": 1024,
+        "endPadding": 1,
+        "rightMargin": 1.46875
+      },
+      {
+        "total": 101,
+        "width": 1440,
+        "endPadding": 1,
+        "rightMargin": 0.71875
+      }
+    ],
+    "allActiveTabsInsideStrip": true,
+    "boundary": "Raw original sandboxed Chromium room-driver observations with exact source hashes and artifact/run provenance; no separate room section exists in the aggregate renderer reader."
+  },
+  "capturePreservation": {
+    "caseCount": 26,
+    "platformMarkers": {
+      "darwin": 14,
+      "win32": 12
+    },
+    "sceneNames": [
+      "address-menu",
+      "hints",
+      "library",
+      "nora",
+      "room-tabs",
+      "settings",
+      "temperature"
+    ],
+    "triggers": [
+      "button",
+      "keyboard-command"
+    ],
+    "errors": [],
+    "chromiumSandbox": true,
+    "actualInstalled": false,
+    "fixtureBoundaries": [
+      "native host transport",
+      "global shortcut delivery",
+      "frame acquisition"
+    ],
+    "visualReview": "Original frozen Nora/button and hints/keyboard-command PNGs inspected; both show the open surface."
+  },
+  "chrome": {
+    "caseCount": 48,
+    "screenshotCount": 96,
+    "edgeMaxDelta": 1,
+    "selectedBottomMaxDelta": 0,
+    "sharedTabPaintMaxDelta": 1,
+    "nativeMaterialVerified": false
+  },
+  "viewedOriginalPNGs": [
+    {
+      "path": "/tmp/mouse65-source16-acceptance/precheck/ui-contracts/start-page/dark-wide.png",
+      "bytes": 847685,
+      "sha256": "f717a0bfe970c214c3c727c7f1f52d8f43498c69147db020859227bf351130ea"
+    },
+    {
+      "path": "/tmp/mouse65-source16-acceptance/precheck/ui-contracts/start-page/light-wide.png",
+      "bytes": 854103,
+      "sha256": "68551ce8ec0a9d43c07208ea5836b76fa14f0cc0dada2e9609f0c3902c6f3d77"
+    },
+    {
+      "path": "/tmp/mouse65-source16-acceptance/precheck/ui-contracts/start-page/dark-plain.png",
+      "bytes": 83807,
+      "sha256": "6d355d33ab12b3e15e64d313196a822e858eb2afaa59d2d1a45f0bddb5fddef4"
+    },
+    {
+      "path": "/tmp/mouse65-source16-acceptance/precheck/ui-contracts/start-page/light-narrow.png",
+      "bytes": 61910,
+      "sha256": "da936483dd112d1d15e1ac6608b5cbb6575af0a1000ceeb064ab8be7473ea8b5"
+    },
+    {
+      "path": "/tmp/mouse65-source16-acceptance/precheck/ui-contracts/start-page/dark-room-tile.png",
+      "bytes": 38861,
+      "sha256": "72b8c6d34b22e2dd804966f768cb291301d3b9f7c9d425c9eb0d0896f9dd5d58"
+    },
+    {
+      "path": "/tmp/mouse65-source16-acceptance/precheck/ui-contracts/capture-preservation65/darwin-nora-button-frozen.png",
+      "bytes": 164171,
+      "sha256": "840baa0607aa36df732bbc0a72f969ff1dab3b7b41bb91526dced845b7d9a9ec"
+    },
+    {
+      "path": "/tmp/mouse65-source16-acceptance/precheck/ui-contracts/capture-preservation65/darwin-hints-keyboard-command-frozen.png",
+      "bytes": 146376,
+      "sha256": "241d2a0985b93c187d95ebf74c54742cf49a16ac1e0c6cb367e06d0dea5d6f0a"
+    }
+  ],
+  "limits": [
+    "Actual Chromium renderer on CI with sandbox enabled; native host transport, global shortcut delivery and frame acquisition remain fixtures.",
+    "Not installed macOS or Windows acceptance; actualInstalledMac remains false.",
+    "No source, publisher ref, pin, original archive or original evidence modified."
+  ]
+}

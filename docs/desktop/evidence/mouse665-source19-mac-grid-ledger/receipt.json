@@ -1,0 +1,166 @@
+{
+  "schema": 1,
+  "scope": "Narrow synthetic reader completeness repair; no installed/native/OS-input/PNG execution",
+  "parent": "7d5906f9d4b5fa8790456e718b123cf32ce7a299",
+  "status": "FOCUSED_PORTABLE_PASS_NATIVE_PENDING",
+  "source": [
+    {
+      "path": "tools/mouse665-gestures-evidence.py",
+      "bytes": 70908,
+      "sha256": "8b0c8eec3eeb98ebc4501146a8d885234ec6d519b35109af907122053d13bbe7",
+      "gitBlob": "29996d68735d6b615ffb1f012f24c3530a5b62bc"
+    },
+    {
+      "path": "tools/test_mouse665_gestures_evidence.py",
+      "bytes": 46259,
+      "sha256": "f420b604bb8d34f7874d594ec488281d722ae29fb7450ce28c88ce1866897475",
+      "gitBlob": "ee83336e3471fb7fc445172f3140cfa56e3aab27"
+    }
+  ],
+  "checks": {
+    "finalDistinctTests": 9,
+    "passed": 9,
+    "failed": 0,
+    "skipped": 0,
+    "priorExpectedTestFailures": 6,
+    "priorDistinctTests": 4,
+    "priorFailureClarification": "Three input tests report five assertion failures; one request test reports one. These prove old reader acceptance, not installed-build outcomes.",
+    "intermediateTestsNotDoubleCounted": 3,
+    "defaultModeledPrefix": 48,
+    "defaultModeledLegacySuffix": 17,
+    "positiveSuffixBoundaries": [
+      15,
+      40
+    ],
+    "refusedSuffixBoundaries": [
+      14,
+      41
+    ],
+    "nextGridRequestIndexBound": true,
+    "exactZeroBasedInputAndRequestPrefixes": true,
+    "globalInputMaximumRetained": 128
+  },
+  "preservation": {
+    "otherReaderAST": true,
+    "originalTestMethods": 17,
+    "unchangedProducerNativeTestsWorkflowMetadata": [
+      "desktop/mouse-665-gesture-smoke.cjs",
+      "desktop/mouse-665-native-input.test.cjs",
+      ".github/workflows/mouse-macos-ui65.yml",
+      "tools/mouse665-macos-native.py"
+    ],
+    "sourceOwned": 492,
+    "packaged": 226,
+    "noNewPackagedFile": true
+  },
+  "limitations": [
+    "No installed/native/physical device pass; all original CI failures remain unchanged.",
+    "The synthetic fixture models input phases and the existing pageGesture request/result linkage; it does not fabricate complete old OS/capture evidence.",
+    "Count15/40 controls test these two ledger predicates, not whole installed scenarios.",
+    "The broader suite and existing PNG/native acceptance were not rerun."
+  ],
+  "files": [
+    {
+      "path": "docs/desktop/evidence/mouse665-source19-mac-grid-ledger/README.md",
+      "bytes": 3123,
+      "sha256": "a3e4692db3847eee974234ad54324f8a1dadfe72820e9dc0d4c237d774555594",
+      "gitBlob": "bc62f8451f7c752d2536f4ab04e15a5c9526ab62"
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-source19-mac-grid-ledger/focused-current.log",
+      "bytes": 963,
+      "sha256": "3af0647ae7f0e12387884d17d345a69b0ff96c6ca83e76de1f4f300c13fb6a1d",
+      "gitBlob": "fc203d52c07f47a585977e5fb48a0bb6425f496a"
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-source19-mac-grid-ledger/focused-execution.json",
+      "bytes": 829,
+      "sha256": "6984e632410af333f94cf6b0834e9ca322edb6b3bf8861c76a7d100fe11f0487",
+      "gitBlob": "806070ad58065bc8201a36cdb5c685454e87640f"
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-source19-mac-grid-ledger/focused-input-final-execution.json",
+      "bytes": 439,
+      "sha256": "d69463831590ca6ba9f1ad5101d76f31140a1bcb7d4cab06a28a5f2e3a9a9843",
+      "gitBlob": "2f17409713b6cfa51b3c15246a43788caaff749a"
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-source19-mac-grid-ledger/focused-input-final.log",
+      "bytes": 980,
+      "sha256": "62a152b90fdaaff0e5faf8cd282fb7a032cd1e8851c7ef22037d0acbcaa19c7b",
+      "gitBlob": "d51cb24d412dd37b7a1cc02db796230a3ebfb012"
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-source19-mac-grid-ledger/focused-prior.log",
+      "bytes": 5461,
+      "sha256": "9c4ade30bb032a8c5331b43de1f3954100d00033d9047efa266626878f82ff44",
+      "gitBlob": "e60896d5eba41aa1e169d5b936635eae547e1ec7"
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-source19-mac-grid-ledger/focused-request-current.log",
+      "bytes": 627,
+      "sha256": "b152a7af6877aeec0563f9f9ba9b1ec66107a3a408b05adcafe283873ebbd467",
+      "gitBlob": "d1c212b81238f98a8abc64d4d74e4046f1f31bb8"
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-source19-mac-grid-ledger/focused-request-prior.log",
+      "bytes": 1410,
+      "sha256": "bc8b82537e2d262119c5ed5919cbf0a0ef6ca1d3b8e07f95307f10f4b0841671",
+      "gitBlob": "ed12c6756d26184ba656cb88644a5c51aebafc82"
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-source19-mac-grid-ledger/focused-request-retained-execution.json",
+      "bytes": 1440,
+      "sha256": "bb5e11000cb68f5aced679d8d84000b245b79e726734963ccffae125faa80511",
+      "gitBlob": "0acc21de10228dddd051fa83dd28634309eb9353"
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-source19-mac-grid-ledger/focused-retained-current.log",
+      "bytes": 1415,
+      "sha256": "b544058c91f8507ed8a248390d33d8694d3e0ee474a26903d8112e7a9028cf0e",
+      "gitBlob": "a10c7dbf1f4d64e92d90940e38265ae4352da71b"
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-source19-mac-grid-ledger/ledger-gap-counterexample.json",
+      "bytes": 958,
+      "sha256": "f02ca7c6bb60e6a63fb242cb815bb284282de6509df5f1c259e8b09f12a658f5",
+      "gitBlob": "4391a574c046d1f66bd646f60e0b5014faa55247"
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-source19-mac-grid-ledger/ledger-gap-counterexample.py",
+      "bytes": 2749,
+      "sha256": "2595a9aa8724b30d1a15747731ebbc04894205081469b40af74284676ff4b3fe",
+      "gitBlob": "ce716eb96fa416161e1acbc845c4a630dd9960e4"
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-source19-mac-grid-ledger/paired-ledger-replay.py",
+      "bytes": 2957,
+      "sha256": "c75a0ca8b1a0f6741a71c00b0fc77fde55c5b026b40ad1968fd6c7a3a1a64671",
+      "gitBlob": "da5fa439ae0fe4dbd6b0063102dc31f097a3a874"
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-source19-mac-grid-ledger/receipt-7aa-hold.json",
+      "bytes": 8776,
+      "sha256": "cbb3df61a9d084e7da5b31523b42667d68433aed5b2cce43dcd8d02f689abaf5",
+      "gitBlob": "de9c84a7a704efd371cad65001c88b54fa42653c"
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-source19-mac-grid-ledger/request-gap-counterexample.json",
+      "bytes": 1159,
+      "sha256": "b298ba322caf141bf73ae488c1944b8abe0f403cf94480568a22407db1311f73",
+      "gitBlob": "fd5f5d1b834c87c3a1394076d3a6da3c9deaca7d"
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-source19-mac-grid-ledger/request-gap-counterexample.py",
+      "bytes": 2256,
+      "sha256": "6c241e9d9d9570821cf003d4bdeaf55ebbe9177cfb9615edeacf85a80690a66e",
+      "gitBlob": "5bd4a747f17458b014ddbce91202d982086e3d52"
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-source19-mac-grid-ledger/source-preservation.json",
+      "bytes": 3131,
+      "sha256": "c978a839643acf97cdf923a83ceb5a3c38a393cf2954336ff87ad907011b2fb3",
+      "gitBlob": "7da7ee3fe579a1797189af5694b0847f5baf26f0"
+    }
+  ]
+}

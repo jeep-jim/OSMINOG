@@ -1,0 +1,15 @@
+{
+  "command": [
+    "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+    "-B",
+    "-m",
+    "unittest",
+    "tools/test_mouse665_keychain_consent.py",
+    "tools/test_mouse665_account_upgrade_evidence.py",
+    "tools/test_mouse665_account_upgrade.py"
+  ],
+  "returncode": 0,
+  "durationSeconds": 0.8357589244842529,
+  "nativeActions": false,
+  "scope": "portable contracts and one local Python private-pipe child; no Security or AX API"
+}

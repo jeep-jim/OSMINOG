@@ -1,0 +1,10 @@
+{
+  "pid": 37709,
+  "ppid": 37350,
+  "executable": "/Users/runner/work/_temp/mouse65-owner-lwjzf8me/Installed/Mouse Browser.app/Contents/MacOS/Mouse Browser",
+  "mode": "write",
+  "source": "ps",
+  "raw": "37709 37350 /Users/runner/work/_temp/mouse65-owner-lwjzf8me/Installed/Mouse Browser.app/Contents/MacOS/Mouse Browser\n",
+  "observedAt": 1796740237646,
+  "entrySha256": "bbcfc869800f78030f7c2a202e649d95099bb8acc0216acbb8ee6da8fd243d46"
+}

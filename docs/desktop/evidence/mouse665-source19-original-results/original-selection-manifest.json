@@ -1,0 +1,2872 @@
+{
+  "schema": 1,
+  "source": "4d664d3677bb49662e9d2eeecb906164f7aa5b69",
+  "run": 48077834775,
+  "attempt": 1,
+  "scope": "Declared documentary selection; not a complete native or renderer archive",
+  "files": {
+    "metadata/full-native/artifact.json": {
+      "sourcePath": "/mouse65-artifacts/source19/full-native/artifact.json",
+      "category": "original archive metadata",
+      "encoding": "original",
+      "original": {
+        "bytes": 807,
+        "sha256": "e8a462264f48ca2445897992c07b5b358f6157137a03216cec9bf0198e6c7b38"
+      },
+      "stored": {
+        "bytes": 807,
+        "sha256": "e8a462264f48ca2445897992c07b5b358f6157137a03216cec9bf0198e6c7b38"
+      },
+      "memberCRC32": null,
+      "roundTripByteExact": true
+    },
+    "metadata/full-native/members.json": {
+      "sourcePath": "/mouse65-artifacts/source19/full-native/members.json",
+      "category": "original archive metadata",
+      "encoding": "original",
+      "original": {
+        "bytes": 70720,
+        "sha256": "8afc33e5a0eaca34424ffc43668c5192f69e8e10256ab819b82fdbacde3f28ce"
+      },
+      "stored": {
+        "bytes": 70720,
+        "sha256": "8afc33e5a0eaca34424ffc43668c5192f69e8e10256ab819b82fdbacde3f28ce"
+      },
+      "memberCRC32": null,
+      "roundTripByteExact": true
+    },
+    "metadata/full-native/verification.json": {
+      "sourcePath": "/mouse65-artifacts/source19/full-native/verification.json",
+      "category": "original archive metadata",
+      "encoding": "original",
+      "original": {
+        "bytes": 481,
+        "sha256": "6184defe4d1804f06af926d4c4b6cfe748cb0ce31b9dc08d4990f9a24151eff0"
+      },
+      "stored": {
+        "bytes": 481,
+        "sha256": "6184defe4d1804f06af926d4c4b6cfe748cb0ce31b9dc08d4990f9a24151eff0"
+      },
+      "memberCRC32": null,
+      "roundTripByteExact": true
+    },
+    "metadata/early-notebook/artifact.json": {
+      "sourcePath": "/mouse65-artifacts/source19/early-notebook/artifact.json",
+      "category": "original archive metadata",
+      "encoding": "original",
+      "original": {
+        "bytes": 817,
+        "sha256": "16dbd3f6dc2e79dc6490a5639ed6c7f4218f1a9b0423e3bfafa0d3cb85c55ecb"
+      },
+      "stored": {
+        "bytes": 817,
+        "sha256": "16dbd3f6dc2e79dc6490a5639ed6c7f4218f1a9b0423e3bfafa0d3cb85c55ecb"
+      },
+      "memberCRC32": null,
+      "roundTripByteExact": true
+    },
+    "metadata/early-notebook/members.json": {
+      "sourcePath": "/mouse65-artifacts/source19/early-notebook/members.json",
+      "category": "original archive metadata",
+      "encoding": "original",
+      "original": {
+        "bytes": 16781,
+        "sha256": "800f42fa47433c63e1e29103a6e82f0c84ec99f9d5ed86ea63116e6cd88e731c"
+      },
+      "stored": {
+        "bytes": 16781,
+        "sha256": "800f42fa47433c63e1e29103a6e82f0c84ec99f9d5ed86ea63116e6cd88e731c"
+      },
+      "memberCRC32": null,
+      "roundTripByteExact": true
+    },
+    "metadata/early-notebook/verification.json": {
+      "sourcePath": "/mouse65-artifacts/source19/early-notebook/verification.json",
+      "category": "original archive metadata",
+      "encoding": "original",
+      "original": {
+        "bytes": 479,
+        "sha256": "2b71b344dc66030bf79737144486b36994c360e75e5052c898b8cb3146073416"
+      },
+      "stored": {
+        "bytes": 479,
+        "sha256": "2b71b344dc66030bf79737144486b36994c360e75e5052c898b8cb3146073416"
+      },
+      "memberCRC32": null,
+      "roundTripByteExact": true
+    },
+    "metadata/early-owner/artifact.json": {
+      "sourcePath": "/mouse65-artifacts/source19/early-owner/artifact.json",
+      "category": "original archive metadata",
+      "encoding": "original",
+      "original": {
+        "bytes": 813,
+        "sha256": "ffa7397616637a3b76b4aa65919fb7634911cd236d844a1e5ec69f068a7517d3"
+      },
+      "stored": {
+        "bytes": 813,
+        "sha256": "ffa7397616637a3b76b4aa65919fb7634911cd236d844a1e5ec69f068a7517d3"
+      },
+      "memberCRC32": null,
+      "roundTripByteExact": true
+    },
+    "metadata/early-owner/members.json": {
+      "sourcePath": "/mouse65-artifacts/source19/early-owner/members.json",
+      "category": "original archive metadata",
+      "encoding": "original",
+      "original": {
+        "bytes": 8904,
+        "sha256": "3bb54aa67eaa2fef50f0221ad3294e3d2fe4b453d6eb5205ae33da9a8d574b70"
+      },
+      "stored": {
+        "bytes": 8904,
+        "sha256": "3bb54aa67eaa2fef50f0221ad3294e3d2fe4b453d6eb5205ae33da9a8d574b70"
+      },
+      "memberCRC32": null,
+      "roundTripByteExact": true
+    },
+    "metadata/early-owner/verification.json": {
+      "sourcePath": "/mouse65-artifacts/source19/early-owner/verification.json",
+      "category": "original archive metadata",
+      "encoding": "original",
+      "original": {
+        "bytes": 477,
+        "sha256": "6c5935a61aebe1a649356db2e88591f37eacefc93cca6c18f27899d61e8b616f"
+      },
+      "stored": {
+        "bytes": 477,
+        "sha256": "6c5935a61aebe1a649356db2e88591f37eacefc93cca6c18f27899d61e8b616f"
+      },
+      "memberCRC32": null,
+      "roundTripByteExact": true
+    },
+    "metadata/renderer/artifact.json": {
+      "sourcePath": "/mouse65-artifacts/source19/renderer/artifact.json",
+      "category": "original archive metadata",
+      "encoding": "original",
+      "original": {
+        "bytes": 795,
+        "sha256": "8de8281036548569f59b811d810b2f86c850c046ef1afcf5b8ebf2f400413ecc"
+      },
+      "stored": {
+        "bytes": 795,
+        "sha256": "8de8281036548569f59b811d810b2f86c850c046ef1afcf5b8ebf2f400413ecc"
+      },
+      "memberCRC32": null,
+      "roundTripByteExact": true
+    },
+    "metadata/renderer/members.json": {
+      "sourcePath": "/mouse65-artifacts/source19/renderer/members.json",
+      "category": "original archive metadata",
+      "encoding": "original",
+      "original": {
+        "bytes": 62847,
+        "sha256": "49e0cec0f72e66f582ccd7912d1b4085ccfe584f4d7a12c866b8149d4c47754f"
+      },
+      "stored": {
+        "bytes": 62847,
+        "sha256": "49e0cec0f72e66f582ccd7912d1b4085ccfe584f4d7a12c866b8149d4c47754f"
+      },
+      "memberCRC32": null,
+      "roundTripByteExact": true
+    },
+    "metadata/renderer/verification.json": {
+      "sourcePath": "/mouse65-artifacts/source19/renderer/verification.json",
+      "category": "original archive metadata",
+      "encoding": "original",
+      "original": {
+        "bytes": 424,
+        "sha256": "a36085456fc349ec655771bb7e170f64819721ab4ada44152ccb1e9284718206"
+      },
+      "stored": {
+        "bytes": 424,
+        "sha256": "a36085456fc349ec655771bb7e170f64819721ab4ada44152ccb1e9284718206"
+      },
+      "memberCRC32": null,
+      "roundTripByteExact": true
+    },
+    "native/mouse65-audit.json": {
+      "sourcePath": "/mouse65-artifacts/source19/full-native/files/mouse65-audit.json",
+      "category": "native UI12 success summary/log context only",
+      "encoding": "original",
+      "original": {
+        "bytes": 365,
+        "sha256": "b133959a852a700e9db593b7bf50fca220f451189a2a6dada777e989a4cbef4d"
+      },
+      "stored": {
+        "bytes": 365,
+        "sha256": "b133959a852a700e9db593b7bf50fca220f451189a2a6dada777e989a4cbef4d"
+      },
+      "memberCRC32": 2603268895,
+      "roundTripByteExact": true
+    },
+    "native/mouse65-native/installed-read.log": {
+      "sourcePath": "/mouse65-artifacts/source19/full-native/files/mouse65-native/installed-read.log",
+      "category": "native UI12 success summary/log context only",
+      "encoding": "original",
+      "original": {
+        "bytes": 4775,
+        "sha256": "947e369091d8cc8af48d0c0b1643adcdc7910c513bfa4a5f694255b3cfacf4f1"
+      },
+      "stored": {
+        "bytes": 4775,
+        "sha256": "947e369091d8cc8af48d0c0b1643adcdc7910c513bfa4a5f694255b3cfacf4f1"
+      },
+      "memberCRC32": 1744511653,
+      "roundTripByteExact": true
+    },
+    "native/mouse65-native/installed-write.log": {
+      "sourcePath": "/mouse65-artifacts/source19/full-native/files/mouse65-native/installed-write.log",
+      "category": "native UI12 success summary/log context only",
+      "encoding": "original",
+      "original": {
+        "bytes": 4842,
+        "sha256": "3cc76df1c8d76f484216010758ba75c1825f50ca30280b9a9f2af913427423ce"
+      },
+      "stored": {
+        "bytes": 4842,
+        "sha256": "3cc76df1c8d76f484216010758ba75c1825f50ca30280b9a9f2af913427423ce"
+      },
+      "memberCRC32": 833657553,
+      "roundTripByteExact": true
+    },
+    "native/mouse65-native/summary.json": {
+      "sourcePath": "/mouse65-artifacts/source19/full-native/files/mouse65-native/summary.json",
+      "category": "native UI12 success summary/log context only",
+      "encoding": "original",
+      "original": {
+        "bytes": 88259,
+        "sha256": "5248da0f4862dc36448d5bd132966500b70820302577b65d9a827ce412a4679e"
+      },
+      "stored": {
+        "bytes": 88259,
+        "sha256": "5248da0f4862dc36448d5bd132966500b70820302577b65d9a827ce412a4679e"
+      },
+      "memberCRC32": 1460842531,
+      "roundTripByteExact": true
+    },
+    "native/mouse65-notebook/display-preflight.json": {
+      "sourcePath": "/mouse65-artifacts/source19/full-native/files/mouse65-notebook/display-preflight.json",
+      "category": "all Notebook JSON/log/text originals",
+      "encoding": "original",
+      "original": {
+        "bytes": 938,
+        "sha256": "b0a024d79b02c5ac33b3ccd239deee54993914b2d449bc8341e2f4fa6a4b5186"
+      },
+      "stored": {
+        "bytes": 938,
+        "sha256": "b0a024d79b02c5ac33b3ccd239deee54993914b2d449bc8341e2f4fa6a4b5186"
+      },
+      "memberCRC32": 881196745,
+      "roundTripByteExact": true
+    },
+    "native/mouse65-notebook/display-preflight.log": {
+      "sourcePath": "/mouse65-artifacts/source19/full-native/files/mouse65-notebook/display-preflight.log",
+      "category": "all Notebook JSON/log/text originals",
+      "encoding": "original",
+      "original": {
+        "bytes": 938,
+        "sha256": "b0a024d79b02c5ac33b3ccd239deee54993914b2d449bc8341e2f4fa6a4b5186"
+      },
+      "stored": {
+        "bytes": 938,
+        "sha256": "b0a024d79b02c5ac33b3ccd239deee54993914b2d449bc8341e2f4fa6a4b5186"
+      },
+      "memberCRC32": 881196745,
+      "roundTripByteExact": true
+    },
+    "native/mouse65-notebook/mouse-660-avatar-prompt-31659.json": {
+      "sourcePath": "/mouse65-artifacts/source19/full-native/files/mouse65-notebook/mouse-660-avatar-prompt-31659.json",
+      "category": "all Notebook JSON/log/text originals",
+      "encoding": "original",
+      "original": {
+        "bytes": 20198,
+        "sha256": "81d24ce1956c365bc6a334af349cca00d90271e503cd195fa3111440a4e4721c"
+      },
+      "stored": {
+        "bytes": 20198,
+        "sha256": "81d24ce1956c365bc6a334af349cca00d90271e503cd195fa3111440a4e4721c"
+      },
+      "memberCRC32": 3871786267,
+      "roundTripByteExact": true
+    },
+    "native/mouse65-notebook/notebook-fixture.json": {
+      "sourcePath": "/mouse65-artifacts/source19/full-native/files/mouse65-notebook/notebook-fixture.json",
+      "category": "all Notebook JSON/log/text originals",
+      "encoding": "original",
+      "original": {
+        "bytes": 699,
+        "sha256": "a40bff0149460cc3fbf200c2434c442346a15e371b65ad30e1243cd521e17e3b"
+      },
+      "stored": {
+        "bytes": 699,
+        "sha256": "a40bff0149460cc3fbf200c2434c442346a15e371b65ad30e1243cd521e17e3b"
+      },
+      "memberCRC32": 3494867201,
+      "roundTripByteExact": true
+    },
+    "native/mouse65-notebook/notebook-summary.json": {
+      "sourcePath": "/mouse65-artifacts/source19/full-native/files/mouse65-notebook/notebook-summary.json",
+      "category": "all Notebook JSON/log/text originals",
+      "encoding": "original",
+      "original": {
+        "bytes": 59915,
+        "sha256": "868d94316b129d6d23ec6a6c72fd2d507db0243780e00168cc46a6d9a18f9ca4"
+      },
+      "stored": {
+        "bytes": 59915,
+        "sha256": "868d94316b129d6d23ec6a6c72fd2d507db0243780e00168cc46a6d9a18f9ca4"
+      },
+      "memberCRC32": 1892864496,
+      "roundTripByteExact": true
+    },
+    "native/mouse65-notebook/notebook-write-failure-display.png": {
+      "sourcePath": "/mouse65-artifacts/source19/full-native/files/mouse65-notebook/notebook-write-failure-display.png",
+      "category": "three original Notebook failure PNGs",
+      "encoding": "original",
+      "original": {
+        "bytes": 140405,
+        "sha256": "6e3697109af6eaef87f669c1125d04d703479d1595faa2afc0b1b1afc1839dda"
+      },
+      "stored": {
+        "bytes": 140405,
+        "sha256": "6e3697109af6eaef87f669c1125d04d703479d1595faa2afc0b1b1afc1839dda"
+      },
+      "memberCRC32": 1443860745,
+      "roundTripByteExact": true
+    },
+    "native/mouse65-notebook/notebook-write-failure-window.png": {
+      "sourcePath": "/mouse65-artifacts/source19/full-native/files/mouse65-notebook/notebook-write-failure-window.png",
+      "category": "three original Notebook failure PNGs",
+      "encoding": "original",
+      "original": {
+        "bytes": 78611,
+        "sha256": "0bde65bae4e154f9a49bf70cee57156147da426cb1d0dee5afafa73a3462b4d5"
+      },
+      "stored": {
+        "bytes": 78611,
+        "sha256": "0bde65bae4e154f9a49bf70cee57156147da426cb1d0dee5afafa73a3462b4d5"
+      },
+      "memberCRC32": 2368258833,
+      "roundTripByteExact": true
+    },
+    "native/mouse65-notebook/notebook-write-failure.png": {
+      "sourcePath": "/mouse65-artifacts/source19/full-native/files/mouse65-notebook/notebook-write-failure.png",
+      "category": "three original Notebook failure PNGs",
+      "encoding": "original",
+      "original": {
+        "bytes": 33716,
+        "sha256": "018dda0d1c5d248e77b7f622ad3dd0e3f8031f69ca40f763432bd41b0cd01563"
+      },
+      "stored": {
+        "bytes": 33716,
+        "sha256": "018dda0d1c5d248e77b7f622ad3dd0e3f8031f69ca40f763432bd41b0cd01563"
+      },
+      "memberCRC32": 1624251609,
+      "roundTripByteExact": true
+    },
+    "native/mouse65-notebook/notebook-write-original.txt": {
+      "sourcePath": "/mouse65-artifacts/source19/full-native/files/mouse65-notebook/notebook-write-original.txt",
+      "category": "all Notebook JSON/log/text originals",
+      "encoding": "original",
+      "original": {
+        "bytes": 64,
+        "sha256": "9c11c217fef49d5f046da02bc8bd2e954368018399e8e976cf490c2646f4b67a"
+      },
+      "stored": {
+        "bytes": 64,
+        "sha256": "9c11c217fef49d5f046da02bc8bd2e954368018399e8e976cf490c2646f4b67a"
+      },
+      "memberCRC32": 3831336237,
+      "roundTripByteExact": true
+    },
+    "native/mouse65-notebook/notebook-write.json.gz": {
+      "sourcePath": "/mouse65-artifacts/source19/full-native/files/mouse65-notebook/notebook-write.json",
+      "category": "all Notebook JSON/log/text originals",
+      "encoding": "gzip-level9-mtime0-no-filename",
+      "original": {
+        "bytes": 21089326,
+        "sha256": "bb93e777190f062c4b282de0bfa9c4e55b2917ab9920ecefdd86c53e71d2508d"
+      },
+      "stored": {
+        "bytes": 954263,
+        "sha256": "72f2f0019c3c9680af71f834da04b64f6ed185078b065ea5b8567840b7651a8a"
+      },
+      "memberCRC32": 2836218364,
+      "roundTripByteExact": true
+    },
+    "native/mouse65-notebook/notebook-write.log": {
+      "sourcePath": "/mouse65-artifacts/source19/full-native/files/mouse65-notebook/notebook-write.log",
+      "category": "all Notebook JSON/log/text originals",
+      "encoding": "original",
+      "original": {
+        "bytes": 3120,
+        "sha256": "3601c8d56ee95bb2d3428ba7e41663b82b687a454905f56bc6c98238dda3a881"
+      },
+      "stored": {
+        "bytes": 3120,
+        "sha256": "3601c8d56ee95bb2d3428ba7e41663b82b687a454905f56bc6c98238dda3a881"
+      },
+      "memberCRC32": 3950690494,
+      "roundTripByteExact": true
+    },
+    "native/mouse65-notebook/package-inspection.json": {
+      "sourcePath": "/mouse65-artifacts/source19/full-native/files/mouse65-notebook/package-inspection.json",
+      "category": "all Notebook JSON/log/text originals",
+      "encoding": "original",
+      "original": {
+        "bytes": 64713,
+        "sha256": "247de8f6686ca3d74d9912e62c2ef0dc075f4a152daa55b5de66189c67361bf1"
+      },
+      "stored": {
+        "bytes": 64713,
+        "sha256": "247de8f6686ca3d74d9912e62c2ef0dc075f4a152daa55b5de66189c67361bf1"
+      },
+      "memberCRC32": 1171782754,
+      "roundTripByteExact": true
+    },
+    "native/mouse65-notebook/python-display-preflight.json": {
+      "sourcePath": "/mouse65-artifacts/source19/full-native/files/mouse65-notebook/python-display-preflight.json",
+      "category": "all Notebook JSON/log/text originals",
+      "encoding": "original",
+      "original": {
+        "bytes": 1008,
+        "sha256": "ea7c9135ea8d4f1276bdc9b78461f39efb4f20e65a36ca0bc86c86d73fda1279"
+      },
+      "stored": {
+        "bytes": 1008,
+        "sha256": "ea7c9135ea8d4f1276bdc9b78461f39efb4f20e65a36ca0bc86c86d73fda1279"
+      },
+      "memberCRC32": 3228940250,
+      "roundTripByteExact": true
+    },
+    "native/mouse65-notebook/python-display-preflight.log": {
+      "sourcePath": "/mouse65-artifacts/source19/full-native/files/mouse65-notebook/python-display-preflight.log",
+      "category": "all Notebook JSON/log/text originals",
+      "encoding": "original",
+      "original": {
+        "bytes": 1008,
+        "sha256": "ea7c9135ea8d4f1276bdc9b78461f39efb4f20e65a36ca0bc86c86d73fda1279"
+      },
+      "stored": {
+        "bytes": 1008,
+        "sha256": "ea7c9135ea8d4f1276bdc9b78461f39efb4f20e65a36ca0bc86c86d73fda1279"
+      },
+      "memberCRC32": 3228940250,
+      "roundTripByteExact": true
+    },
+    "native/mouse65-notebook/tools64-capture.json.gz": {
+      "sourcePath": "/mouse65-artifacts/source19/full-native/files/mouse65-notebook/tools64-capture.json",
+      "category": "all Notebook JSON/log/text originals",
+      "encoding": "gzip-level9-mtime0-no-filename",
+      "original": {
+        "bytes": 3373925,
+        "sha256": "13cce2210db033cb18a3d1aba87be1916454f849e101608df19460609514468a"
+      },
+      "stored": {
+        "bytes": 151546,
+        "sha256": "f4019dc011751ffea33d09a693ede214aed22bc7037e0bfa046f5a26ad9b061d"
+      },
+      "memberCRC32": 2522720183,
+      "roundTripByteExact": true
+    },
+    "native/mouse65-notebook/tools64-controls.json.gz": {
+      "sourcePath": "/mouse65-artifacts/source19/full-native/files/mouse65-notebook/tools64-controls.json",
+      "category": "all Notebook JSON/log/text originals",
+      "encoding": "gzip-level9-mtime0-no-filename",
+      "original": {
+        "bytes": 12693016,
+        "sha256": "43d39d9ba553880e709719442f7928427041c76fc2a1dd139854d185fdc90db7"
+      },
+      "stored": {
+        "bytes": 1045564,
+        "sha256": "568b404b31e71142303219f585978084995ebe4eed0ac9aec912b365edc36278"
+      },
+      "memberCRC32": 4015073694,
+      "roundTripByteExact": true
+    },
+    "native/mouse65-owner/account665-write.json.gz": {
+      "sourcePath": "/mouse65-artifacts/source19/full-native/files/mouse65-owner/account665-write.json",
+      "category": "entire owner failure family",
+      "encoding": "gzip-level9-mtime0-no-filename",
+      "original": {
+        "bytes": 447064,
+        "sha256": "3b382b0dbf7891f2a8d9e1334324aa5406ecbdc99af489d81aa9608ae93445ff"
+      },
+      "stored": {
+        "bytes": 14544,
+        "sha256": "b29b2604d133689418cf9687491fdf6b8acf319dea708e2579243235caa28ee1"
+      },
+      "memberCRC32": 3065961481,
+      "roundTripByteExact": true
+    },
+    "native/mouse65-owner/account665-write.png": {
+      "sourcePath": "/mouse65-artifacts/source19/full-native/files/mouse65-owner/account665-write.png",
+      "category": "entire owner failure family",
+      "encoding": "original",
+      "original": {
+        "bytes": 62065,
+        "sha256": "42225de38b0a89d78e6941622eb602f29aee82b77f5fdb8a8f10de425667dfb0"
+      },
+      "stored": {
+        "bytes": 62065,
+        "sha256": "42225de38b0a89d78e6941622eb602f29aee82b77f5fdb8a8f10de425667dfb0"
+      },
+      "memberCRC32": 1292912149,
+      "roundTripByteExact": true
+    },
+    "native/mouse65-owner/display-preflight.json": {
+      "sourcePath": "/mouse65-artifacts/source19/full-native/files/mouse65-owner/display-preflight.json",
+      "category": "entire owner failure family",
+      "encoding": "original",
+      "original": {
+        "bytes": 937,
+        "sha256": "dea6bb8ea1d052c9adc96ab733d264f072809d96588020780cabef1e9a4c0513"
+      },
+      "stored": {
+        "bytes": 937,
+        "sha256": "dea6bb8ea1d052c9adc96ab733d264f072809d96588020780cabef1e9a4c0513"
+      },
+      "memberCRC32": 855731310,
+      "roundTripByteExact": true
+    },
+    "native/mouse65-owner/display-preflight.log": {
+      "sourcePath": "/mouse65-artifacts/source19/full-native/files/mouse65-owner/display-preflight.log",
+      "category": "entire owner failure family",
+      "encoding": "original",
+      "original": {
+        "bytes": 937,
+        "sha256": "dea6bb8ea1d052c9adc96ab733d264f072809d96588020780cabef1e9a4c0513"
+      },
+      "stored": {
+        "bytes": 937,
+        "sha256": "dea6bb8ea1d052c9adc96ab733d264f072809d96588020780cabef1e9a4c0513"
+      },
+      "memberCRC32": 855731310,
+      "roundTripByteExact": true
+    },
+    "native/mouse65-owner/mouse-631-665-fullscreen-geometry.json": {
+      "sourcePath": "/mouse65-artifacts/source19/full-native/files/mouse65-owner/mouse-631-665-fullscreen-geometry.json",
+      "category": "entire owner failure family",
+      "encoding": "original",
+      "original": {
+        "bytes": 3061,
+        "sha256": "58b0b57d0f04c97d9161093455c010d3f5da447fca70ec80b2edeaede4fb548c"
+      },
+      "stored": {
+        "bytes": 3061,
+        "sha256": "58b0b57d0f04c97d9161093455c010d3f5da447fca70ec80b2edeaede4fb548c"
+      },
+      "memberCRC32": 1208620714,
+      "roundTripByteExact": true
+    },
+    "native/mouse65-owner/mouse665-fullscreen-design-in-pane-fullscreen-display.png": {
+      "sourcePath": "/mouse65-artifacts/source19/full-native/files/mouse65-owner/mouse665-fullscreen-design-in-pane-fullscreen-display.png",
+      "category": "entire owner failure family",
+      "encoding": "original",
+      "original": {
+        "bytes": 10758,
+        "sha256": "c30c53131efb04ba3db855f07110e76c5fe77c75b7b816883dcbe8dca73d42a3"
+      },
+      "stored": {
+        "bytes": 10758,
+        "sha256": "c30c53131efb04ba3db855f07110e76c5fe77c75b7b816883dcbe8dca73d42a3"
+      },
+      "memberCRC32": 4174571421,
+      "roundTripByteExact": true
+    },
+    "native/mouse65-owner/mouse665-fullscreen-design-in-pane-fullscreen.png": {
+      "sourcePath": "/mouse65-artifacts/source19/full-native/files/mouse65-owner/mouse665-fullscreen-design-in-pane-fullscreen.png",
+      "category": "entire owner failure family",
+      "encoding": "original",
+      "original": {
+        "bytes": 10758,
+        "sha256": "c30c53131efb04ba3db855f07110e76c5fe77c75b7b816883dcbe8dca73d42a3"
+      },
+      "stored": {
+        "bytes": 10758,
+        "sha256": "c30c53131efb04ba3db855f07110e76c5fe77c75b7b816883dcbe8dca73d42a3"
+      },
+      "memberCRC32": 4174571421,
+      "roundTripByteExact": true
+    },
+    "native/mouse65-owner/mouse665-fullscreen-design-in-window-fullscreen-display.png": {
+      "sourcePath": "/mouse65-artifacts/source19/full-native/files/mouse65-owner/mouse665-fullscreen-design-in-window-fullscreen-display.png",
+      "category": "entire owner failure family",
+      "encoding": "original",
+      "original": {
+        "bytes": 10931,
+        "sha256": "80dbd9b841e4be746648b12f5a35a638dd0f7ff8a67919c0b638ba87f194432a"
+      },
+      "stored": {
+        "bytes": 10931,
+        "sha256": "80dbd9b841e4be746648b12f5a35a638dd0f7ff8a67919c0b638ba87f194432a"
+      },
+      "memberCRC32": 1890854420,
+      "roundTripByteExact": true
+    },
+    "native/mouse65-owner/mouse665-fullscreen-design-in-window-fullscreen.png": {
+      "sourcePath": "/mouse65-artifacts/source19/full-native/files/mouse65-owner/mouse665-fullscreen-design-in-window-fullscreen.png",
+      "category": "entire owner failure family",
+      "encoding": "original",
+      "original": {
+        "bytes": 10931,
+        "sha256": "80dbd9b841e4be746648b12f5a35a638dd0f7ff8a67919c0b638ba87f194432a"
+      },
+      "stored": {
+        "bytes": 10931,
+        "sha256": "80dbd9b841e4be746648b12f5a35a638dd0f7ff8a67919c0b638ba87f194432a"
+      },
+      "memberCRC32": 1890854420,
+      "roundTripByteExact": true
+    },
+    "native/mouse65-owner/mouse665-fullscreen-hundred-shell.png": {
+      "sourcePath": "/mouse65-artifacts/source19/full-native/files/mouse65-owner/mouse665-fullscreen-hundred-shell.png",
+      "category": "entire owner failure family",
+      "encoding": "original",
+      "original": {
+        "bytes": 27295,
+        "sha256": "42b760470c203945d29155953bdb4acb9d6595733ee64017f7bcaf7c035b05d8"
+      },
+      "stored": {
+        "bytes": 27295,
+        "sha256": "42b760470c203945d29155953bdb4acb9d6595733ee64017f7bcaf7c035b05d8"
+      },
+      "memberCRC32": 1486051230,
+      "roundTripByteExact": true
+    },
+    "native/mouse65-owner/mouse665-fullscreen-hundred.png": {
+      "sourcePath": "/mouse65-artifacts/source19/full-native/files/mouse65-owner/mouse665-fullscreen-hundred.png",
+      "category": "entire owner failure family",
+      "encoding": "original",
+      "original": {
+        "bytes": 39118,
+        "sha256": "2a02e8055eba61762ef06e1e01f0b0301bc38875aa25b017dceadf26b62afe02"
+      },
+      "stored": {
+        "bytes": 39118,
+        "sha256": "2a02e8055eba61762ef06e1e01f0b0301bc38875aa25b017dceadf26b62afe02"
+      },
+      "memberCRC32": 2733491832,
+      "roundTripByteExact": true
+    },
+    "native/mouse65-owner/mouse665-fullscreen-hundred-display.png": {
+      "sourcePath": "/mouse65-artifacts/source19/full-native/files/mouse65-owner/mouse665-fullscreen-hundred-display.png",
+      "category": "entire owner failure family",
+      "encoding": "original",
+      "original": {
+        "bytes": 87338,
+        "sha256": "81837d33c897a82b717a43a2b8ad26c3f0548d2b880c59c35b410cb9a436a574"
+      },
+      "stored": {
+        "bytes": 87338,
+        "sha256": "81837d33c897a82b717a43a2b8ad26c3f0548d2b880c59c35b410cb9a436a574"
+      },
+      "memberCRC32": 3872924092,
+      "roundTripByteExact": true
+    },
+    "native/mouse65-owner/mouse665-fullscreen-outside-preview.jpg": {
+      "sourcePath": "/mouse65-artifacts/source19/full-native/files/mouse65-owner/mouse665-fullscreen-outside-preview.jpg",
+      "category": "entire owner failure family",
+      "encoding": "original",
+      "original": {
+        "bytes": 26852,
+        "sha256": "c362c199c5f2bdb731cae46e3b8de5497218e0723c69fce82ab6790dce0b5c01"
+      },
+      "stored": {
+        "bytes": 26852,
+        "sha256": "c362c199c5f2bdb731cae46e3b8de5497218e0723c69fce82ab6790dce0b5c01"
+      },
+      "memberCRC32": 4016637025,
+      "roundTripByteExact": true
+    },
+    "native/mouse65-owner/mouse665-fullscreen-sidebar-preview-display.png": {
+      "sourcePath": "/mouse65-artifacts/source19/full-native/files/mouse65-owner/mouse665-fullscreen-sidebar-preview-display.png",
+      "category": "entire owner failure family",
+      "encoding": "original",
+      "original": {
+        "bytes": 161966,
+        "sha256": "9e421e7c91674fdaf12374aa69029307d72e0047c2402850b5ac55776465f4c0"
+      },
+      "stored": {
+        "bytes": 161966,
+        "sha256": "9e421e7c91674fdaf12374aa69029307d72e0047c2402850b5ac55776465f4c0"
+      },
+      "memberCRC32": 3884064016,
+      "roundTripByteExact": true
+    },
+    "native/mouse65-owner/mouse665-fullscreen-sidebar-preview-shell.png": {
+      "sourcePath": "/mouse65-artifacts/source19/full-native/files/mouse65-owner/mouse665-fullscreen-sidebar-preview-shell.png",
+      "category": "entire owner failure family",
+      "encoding": "original",
+      "original": {
+        "bytes": 84718,
+        "sha256": "f81fe79d87bc4fef487eda2cc7b4370603ed015d6feb59737a9ea745bd864ceb"
+      },
+      "stored": {
+        "bytes": 84718,
+        "sha256": "f81fe79d87bc4fef487eda2cc7b4370603ed015d6feb59737a9ea745bd864ceb"
+      },
+      "memberCRC32": 186755979,
+      "roundTripByteExact": true
+    },
+    "native/mouse65-owner/mouse665-fullscreen-sidebar-preview.png": {
+      "sourcePath": "/mouse65-artifacts/source19/full-native/files/mouse65-owner/mouse665-fullscreen-sidebar-preview.png",
+      "category": "entire owner failure family",
+      "encoding": "original",
+      "original": {
+        "bytes": 112561,
+        "sha256": "03d0caefefedb103c9cfc7c0f30a9aef92dcc113d60691e844c45679df6ae21c"
+      },
+      "stored": {
+        "bytes": 112561,
+        "sha256": "03d0caefefedb103c9cfc7c0f30a9aef92dcc113d60691e844c45679df6ae21c"
+      },
+      "memberCRC32": 1042941503,
+      "roundTripByteExact": true
+    },
+    "native/mouse65-owner/mouse665-fullscreen-sidebar-underlay-attempt-1-page-12-after.png": {
+      "sourcePath": "/mouse65-artifacts/source19/full-native/files/mouse65-owner/mouse665-fullscreen-sidebar-underlay-attempt-1-page-12-after.png",
+      "category": "entire owner failure family",
+      "encoding": "original",
+      "original": {
+        "bytes": 7164,
+        "sha256": "b4205ba2ef23eb2b9044683c57a0819f67a1b9ac1601843658b749f8caacd111"
+      },
+      "stored": {
+        "bytes": 7164,
+        "sha256": "b4205ba2ef23eb2b9044683c57a0819f67a1b9ac1601843658b749f8caacd111"
+      },
+      "memberCRC32": 2633398560,
+      "roundTripByteExact": true
+    },
+    "native/mouse65-owner/mouse665-fullscreen-sidebar-underlay-attempt-1-page-12-before.png": {
+      "sourcePath": "/mouse65-artifacts/source19/full-native/files/mouse65-owner/mouse665-fullscreen-sidebar-underlay-attempt-1-page-12-before.png",
+      "category": "entire owner failure family",
+      "encoding": "original",
+      "original": {
+        "bytes": 7164,
+        "sha256": "b4205ba2ef23eb2b9044683c57a0819f67a1b9ac1601843658b749f8caacd111"
+      },
+      "stored": {
+        "bytes": 7164,
+        "sha256": "b4205ba2ef23eb2b9044683c57a0819f67a1b9ac1601843658b749f8caacd111"
+      },
+      "memberCRC32": 2633398560,
+      "roundTripByteExact": true
+    },
+    "native/mouse65-owner/mouse665-fullscreen-sidebar-underlay-attempt-1-page-9-after.png": {
+      "sourcePath": "/mouse65-artifacts/source19/full-native/files/mouse65-owner/mouse665-fullscreen-sidebar-underlay-attempt-1-page-9-after.png",
+      "category": "entire owner failure family",
+      "encoding": "original",
+      "original": {
+        "bytes": 8050,
+        "sha256": "209cd4198f6237dbb21004779b83c20c72709794e40081db096f52353daf1151"
+      },
+      "stored": {
+        "bytes": 8050,
+        "sha256": "209cd4198f6237dbb21004779b83c20c72709794e40081db096f52353daf1151"
+      },
+      "memberCRC32": 2426802390,
+      "roundTripByteExact": true
+    },
+    "native/mouse65-owner/mouse665-fullscreen-sidebar-underlay-attempt-1-page-9-before.png": {
+      "sourcePath": "/mouse65-artifacts/source19/full-native/files/mouse65-owner/mouse665-fullscreen-sidebar-underlay-attempt-1-page-9-before.png",
+      "category": "entire owner failure family",
+      "encoding": "original",
+      "original": {
+        "bytes": 8050,
+        "sha256": "209cd4198f6237dbb21004779b83c20c72709794e40081db096f52353daf1151"
+      },
+      "stored": {
+        "bytes": 8050,
+        "sha256": "209cd4198f6237dbb21004779b83c20c72709794e40081db096f52353daf1151"
+      },
+      "memberCRC32": 2426802390,
+      "roundTripByteExact": true
+    },
+    "native/mouse65-owner/mouse665-fullscreen-sidebar-underlay-display.png": {
+      "sourcePath": "/mouse65-artifacts/source19/full-native/files/mouse65-owner/mouse665-fullscreen-sidebar-underlay-display.png",
+      "category": "entire owner failure family",
+      "encoding": "original",
+      "original": {
+        "bytes": 133224,
+        "sha256": "979482e15a601e3c2565fb657bf4d30590dac81c4a879654bcf9a57e65f297de"
+      },
+      "stored": {
+        "bytes": 133224,
+        "sha256": "979482e15a601e3c2565fb657bf4d30590dac81c4a879654bcf9a57e65f297de"
+      },
+      "memberCRC32": 1519586533,
+      "roundTripByteExact": true
+    },
+    "native/mouse65-owner/mouse665-fullscreen-thirteen-dark-display.png": {
+      "sourcePath": "/mouse65-artifacts/source19/full-native/files/mouse65-owner/mouse665-fullscreen-thirteen-dark-display.png",
+      "category": "entire owner failure family",
+      "encoding": "original",
+      "original": {
+        "bytes": 89347,
+        "sha256": "7c9091dd676070ad8feb9c91a78fbe82f0d7fce12722450ff739c351e648f15e"
+      },
+      "stored": {
+        "bytes": 89347,
+        "sha256": "7c9091dd676070ad8feb9c91a78fbe82f0d7fce12722450ff739c351e648f15e"
+      },
+      "memberCRC32": 2353099878,
+      "roundTripByteExact": true
+    },
+    "native/mouse65-owner/mouse665-fullscreen-sidebar-underlay.png": {
+      "sourcePath": "/mouse65-artifacts/source19/full-native/files/mouse65-owner/mouse665-fullscreen-sidebar-underlay.png",
+      "category": "entire owner failure family",
+      "encoding": "original",
+      "original": {
+        "bytes": 84557,
+        "sha256": "033c7d22f8624b88c8ecd3d477f66f6e714c93c8b102b86ed74c6aa8e80619b1"
+      },
+      "stored": {
+        "bytes": 84557,
+        "sha256": "033c7d22f8624b88c8ecd3d477f66f6e714c93c8b102b86ed74c6aa8e80619b1"
+      },
+      "memberCRC32": 1551604105,
+      "roundTripByteExact": true
+    },
+    "native/mouse65-owner/mouse665-fullscreen-thirteen-dark-shell.png": {
+      "sourcePath": "/mouse65-artifacts/source19/full-native/files/mouse65-owner/mouse665-fullscreen-thirteen-dark-shell.png",
+      "category": "entire owner failure family",
+      "encoding": "original",
+      "original": {
+        "bytes": 26686,
+        "sha256": "1a04bc3031e98b63d01c667e02120f4a8c1715f10e538ba482aada2f6c8e5533"
+      },
+      "stored": {
+        "bytes": 26686,
+        "sha256": "1a04bc3031e98b63d01c667e02120f4a8c1715f10e538ba482aada2f6c8e5533"
+      },
+      "memberCRC32": 1518414572,
+      "roundTripByteExact": true
+    },
+    "native/mouse65-owner/mouse665-fullscreen-thirteen-dark.png": {
+      "sourcePath": "/mouse65-artifacts/source19/full-native/files/mouse65-owner/mouse665-fullscreen-thirteen-dark.png",
+      "category": "entire owner failure family",
+      "encoding": "original",
+      "original": {
+        "bytes": 41106,
+        "sha256": "24b696aa358d5187146fd426ab9b0d4d7a68b477f84e1cd9723b63d0b5a53d29"
+      },
+      "stored": {
+        "bytes": 41106,
+        "sha256": "24b696aa358d5187146fd426ab9b0d4d7a68b477f84e1cd9723b63d0b5a53d29"
+      },
+      "memberCRC32": 2237932720,
+      "roundTripByteExact": true
+    },
+    "native/mouse65-owner/mouse665-fullscreen-thirteen-light-display.png": {
+      "sourcePath": "/mouse65-artifacts/source19/full-native/files/mouse65-owner/mouse665-fullscreen-thirteen-light-display.png",
+      "category": "entire owner failure family",
+      "encoding": "original",
+      "original": {
+        "bytes": 87392,
+        "sha256": "86962e96f447d04004ab8a9d473c55793ab101e701da3c39519e8a2a976cf015"
+      },
+      "stored": {
+        "bytes": 87392,
+        "sha256": "86962e96f447d04004ab8a9d473c55793ab101e701da3c39519e8a2a976cf015"
+      },
+      "memberCRC32": 1396462227,
+      "roundTripByteExact": true
+    },
+    "native/mouse65-owner/mouse665-fullscreen-thirteen-light-shell.png": {
+      "sourcePath": "/mouse65-artifacts/source19/full-native/files/mouse65-owner/mouse665-fullscreen-thirteen-light-shell.png",
+      "category": "entire owner failure family",
+      "encoding": "original",
+      "original": {
+        "bytes": 24591,
+        "sha256": "e9fa4553ea89a3b665167a5818647aff5fd4f8d18dae82802f81df2167834025"
+      },
+      "stored": {
+        "bytes": 24591,
+        "sha256": "e9fa4553ea89a3b665167a5818647aff5fd4f8d18dae82802f81df2167834025"
+      },
+      "memberCRC32": 2947261472,
+      "roundTripByteExact": true
+    },
+    "native/mouse65-owner/mouse665-fullscreen-thirteen-light.png": {
+      "sourcePath": "/mouse65-artifacts/source19/full-native/files/mouse65-owner/mouse665-fullscreen-thirteen-light.png",
+      "category": "entire owner failure family",
+      "encoding": "original",
+      "original": {
+        "bytes": 39176,
+        "sha256": "552c9a7c2646d78c171843933c0a4d77c472919cd039be9b0b4b683f035d613d"
+      },
+      "stored": {
+        "bytes": 39176,
+        "sha256": "552c9a7c2646d78c171843933c0a4d77c472919cd039be9b0b4b683f035d613d"
+      },
+      "memberCRC32": 2132336616,
+      "roundTripByteExact": true
+    },
+    "native/mouse65-owner/mouse665-fullscreen-video-escape-display.png": {
+      "sourcePath": "/mouse65-artifacts/source19/full-native/files/mouse65-owner/mouse665-fullscreen-video-escape-display.png",
+      "category": "entire owner failure family",
+      "encoding": "original",
+      "original": {
+        "bytes": 4252,
+        "sha256": "559f97140b0e72e8c50051d8c8a2592af7e0d0fca7756df95cbdfd90f2bfe4c4"
+      },
+      "stored": {
+        "bytes": 4252,
+        "sha256": "559f97140b0e72e8c50051d8c8a2592af7e0d0fca7756df95cbdfd90f2bfe4c4"
+      },
+      "memberCRC32": 1965812232,
+      "roundTripByteExact": true
+    },
+    "native/mouse65-owner/mouse665-fullscreen-video-escape.png": {
+      "sourcePath": "/mouse65-artifacts/source19/full-native/files/mouse65-owner/mouse665-fullscreen-video-escape.png",
+      "category": "entire owner failure family",
+      "encoding": "original",
+      "original": {
+        "bytes": 4252,
+        "sha256": "559f97140b0e72e8c50051d8c8a2592af7e0d0fca7756df95cbdfd90f2bfe4c4"
+      },
+      "stored": {
+        "bytes": 4252,
+        "sha256": "559f97140b0e72e8c50051d8c8a2592af7e0d0fca7756df95cbdfd90f2bfe4c4"
+      },
+      "memberCRC32": 1965812232,
+      "roundTripByteExact": true
+    },
+    "native/mouse65-owner/mouse665-fullscreen-website-display.png": {
+      "sourcePath": "/mouse65-artifacts/source19/full-native/files/mouse65-owner/mouse665-fullscreen-website-display.png",
+      "category": "entire owner failure family",
+      "encoding": "original",
+      "original": {
+        "bytes": 9660,
+        "sha256": "28528c0a83c5afbd2ac8f3f5f8eae9158cacf330954f1d50b80a5d0e76222c5d"
+      },
+      "stored": {
+        "bytes": 9660,
+        "sha256": "28528c0a83c5afbd2ac8f3f5f8eae9158cacf330954f1d50b80a5d0e76222c5d"
+      },
+      "memberCRC32": 3415474533,
+      "roundTripByteExact": true
+    },
+    "native/mouse65-owner/mouse665-fullscreen-website.png": {
+      "sourcePath": "/mouse65-artifacts/source19/full-native/files/mouse65-owner/mouse665-fullscreen-website.png",
+      "category": "entire owner failure family",
+      "encoding": "original",
+      "original": {
+        "bytes": 9660,
+        "sha256": "28528c0a83c5afbd2ac8f3f5f8eae9158cacf330954f1d50b80a5d0e76222c5d"
+      },
+      "stored": {
+        "bytes": 9660,
+        "sha256": "28528c0a83c5afbd2ac8f3f5f8eae9158cacf330954f1d50b80a5d0e76222c5d"
+      },
+      "memberCRC32": 3415474533,
+      "roundTripByteExact": true
+    },
+    "native/mouse65-owner/mouse665-fullscreen.json.gz": {
+      "sourcePath": "/mouse65-artifacts/source19/full-native/files/mouse65-owner/mouse665-fullscreen.json",
+      "category": "entire owner failure family",
+      "encoding": "gzip-level9-mtime0-no-filename",
+      "original": {
+        "bytes": 2686945,
+        "sha256": "0a55c039c900d94ba01decde5a96a90ba3844d1f623496962bfcd1d206ae4c81"
+      },
+      "stored": {
+        "bytes": 102514,
+        "sha256": "6694c306d610d79fb66439c9f67be07de655acddc1d165c54e1c2c114305d596"
+      },
+      "memberCRC32": 3370269572,
+      "roundTripByteExact": true
+    },
+    "native/mouse65-owner/owner-fixture.log": {
+      "sourcePath": "/mouse65-artifacts/source19/full-native/files/mouse65-owner/owner-fixture.log",
+      "category": "entire owner failure family",
+      "encoding": "original",
+      "original": {
+        "bytes": 169,
+        "sha256": "e4881c0c7ffc16dc662430ad89f2bf63dafbf149fc8c69d7fa741d833ebd352e"
+      },
+      "stored": {
+        "bytes": 169,
+        "sha256": "e4881c0c7ffc16dc662430ad89f2bf63dafbf149fc8c69d7fa741d833ebd352e"
+      },
+      "memberCRC32": 643010309,
+      "roundTripByteExact": true
+    },
+    "native/mouse65-owner/owner-summary.json": {
+      "sourcePath": "/mouse65-artifacts/source19/full-native/files/mouse65-owner/owner-summary.json",
+      "category": "entire owner failure family",
+      "encoding": "original",
+      "original": {
+        "bytes": 69062,
+        "sha256": "ae3a475421e268cfca17aafad004de7c218d8cb084aa40ba30e9df638829b033"
+      },
+      "stored": {
+        "bytes": 69062,
+        "sha256": "ae3a475421e268cfca17aafad004de7c218d8cb084aa40ba30e9df638829b033"
+      },
+      "memberCRC32": 256412565,
+      "roundTripByteExact": true
+    },
+    "native/mouse65-owner/owner-fixture.json": {
+      "sourcePath": "/mouse65-artifacts/source19/full-native/files/mouse65-owner/owner-fixture.json",
+      "category": "entire owner failure family",
+      "encoding": "original",
+      "original": {
+        "bytes": 16519,
+        "sha256": "f951d4cd8b605f10459164dbd55b0632fcc6d4cfd42da3608e77c0c463aa06a9"
+      },
+      "stored": {
+        "bytes": 16519,
+        "sha256": "f951d4cd8b605f10459164dbd55b0632fcc6d4cfd42da3608e77c0c463aa06a9"
+      },
+      "memberCRC32": 496410974,
+      "roundTripByteExact": true
+    },
+    "native/mouse65-owner/owner-write-avatar.json": {
+      "sourcePath": "/mouse65-artifacts/source19/full-native/files/mouse65-owner/owner-write-avatar.json",
+      "category": "entire owner failure family",
+      "encoding": "original",
+      "original": {
+        "bytes": 15693,
+        "sha256": "e93e7d27bc95eb176b36bef0a639ad62d72e6feeafd3d961df78fdde2bd85b7d"
+      },
+      "stored": {
+        "bytes": 15693,
+        "sha256": "e93e7d27bc95eb176b36bef0a639ad62d72e6feeafd3d961df78fdde2bd85b7d"
+      },
+      "memberCRC32": 1298701050,
+      "roundTripByteExact": true
+    },
+    "native/mouse65-owner/owner-write-entry.json": {
+      "sourcePath": "/mouse65-artifacts/source19/full-native/files/mouse65-owner/owner-write-entry.json",
+      "category": "entire owner failure family",
+      "encoding": "original",
+      "original": {
+        "bytes": 1163,
+        "sha256": "bbcfc869800f78030f7c2a202e649d95099bb8acc0216acbb8ee6da8fd243d46"
+      },
+      "stored": {
+        "bytes": 1163,
+        "sha256": "bbcfc869800f78030f7c2a202e649d95099bb8acc0216acbb8ee6da8fd243d46"
+      },
+      "memberCRC32": 3183341828,
+      "roundTripByteExact": true
+    },
+    "native/mouse65-owner/owner-write-exit.json": {
+      "sourcePath": "/mouse65-artifacts/source19/full-native/files/mouse65-owner/owner-write-exit.json",
+      "category": "entire owner failure family",
+      "encoding": "original",
+      "original": {
+        "bytes": 1146,
+        "sha256": "215f60b9f30e4fd598e8ffacf052b345a52aae37750de02c0c445137b5db5e44"
+      },
+      "stored": {
+        "bytes": 1146,
+        "sha256": "215f60b9f30e4fd598e8ffacf052b345a52aae37750de02c0c445137b5db5e44"
+      },
+      "memberCRC32": 4212803108,
+      "roundTripByteExact": true
+    },
+    "native/mouse65-owner/owner-write-failure.json": {
+      "sourcePath": "/mouse65-artifacts/source19/full-native/files/mouse65-owner/owner-write-failure.json",
+      "category": "entire owner failure family",
+      "encoding": "original",
+      "original": {
+        "bytes": 1302,
+        "sha256": "987c2265d56a3fc2c8c742ace17eb2395ec22497b496467d53ff31c1a78f2619"
+      },
+      "stored": {
+        "bytes": 1302,
+        "sha256": "987c2265d56a3fc2c8c742ace17eb2395ec22497b496467d53ff31c1a78f2619"
+      },
+      "memberCRC32": 3195108550,
+      "roundTripByteExact": true
+    },
+    "native/mouse65-owner/owner-write-observed.json": {
+      "sourcePath": "/mouse65-artifacts/source19/full-native/files/mouse65-owner/owner-write-observed.json",
+      "category": "entire owner failure family",
+      "encoding": "original",
+      "original": {
+        "bytes": 444,
+        "sha256": "0988b2e7dee0bbbe324961f2bb41aadd71710c9dae50e2a95d83afdca4c17f60"
+      },
+      "stored": {
+        "bytes": 444,
+        "sha256": "0988b2e7dee0bbbe324961f2bb41aadd71710c9dae50e2a95d83afdca4c17f60"
+      },
+      "memberCRC32": 17090407,
+      "roundTripByteExact": true
+    },
+    "native/mouse65-owner/owner-write-welcome.json": {
+      "sourcePath": "/mouse65-artifacts/source19/full-native/files/mouse65-owner/owner-write-welcome.json",
+      "category": "entire owner failure family",
+      "encoding": "original",
+      "original": {
+        "bytes": 25027,
+        "sha256": "7f287687cafe49caa778fad571ad24e58b1428d2058958c41f88a18410007ab0"
+      },
+      "stored": {
+        "bytes": 25027,
+        "sha256": "7f287687cafe49caa778fad571ad24e58b1428d2058958c41f88a18410007ab0"
+      },
+      "memberCRC32": 3354991713,
+      "roundTripByteExact": true
+    },
+    "native/mouse65-owner/owner-write.log": {
+      "sourcePath": "/mouse65-artifacts/source19/full-native/files/mouse65-owner/owner-write.log",
+      "category": "entire owner failure family",
+      "encoding": "original",
+      "original": {
+        "bytes": 45355,
+        "sha256": "18217bd82001060e824ef5db76e848e5a641d9d631ab9ff59341884809227f76"
+      },
+      "stored": {
+        "bytes": 45355,
+        "sha256": "18217bd82001060e824ef5db76e848e5a641d9d631ab9ff59341884809227f76"
+      },
+      "memberCRC32": 1859592718,
+      "roundTripByteExact": true
+    },
+    "native/mouse65-owner/package-inspection.json": {
+      "sourcePath": "/mouse65-artifacts/source19/full-native/files/mouse65-owner/package-inspection.json",
+      "category": "entire owner failure family",
+      "encoding": "original",
+      "original": {
+        "bytes": 64713,
+        "sha256": "247de8f6686ca3d74d9912e62c2ef0dc075f4a152daa55b5de66189c67361bf1"
+      },
+      "stored": {
+        "bytes": 64713,
+        "sha256": "247de8f6686ca3d74d9912e62c2ef0dc075f4a152daa55b5de66189c67361bf1"
+      },
+      "memberCRC32": 1171782754,
+      "roundTripByteExact": true
+    },
+    "native/mouse65-owner/password65-save-confirmation.png": {
+      "sourcePath": "/mouse65-artifacts/source19/full-native/files/mouse65-owner/password65-save-confirmation.png",
+      "category": "entire owner failure family",
+      "encoding": "original",
+      "original": {
+        "bytes": 56965,
+        "sha256": "c2fef52a129ca1b4fe9fad57a0f70ab173cb56787b78bf675b570576d82262e0"
+      },
+      "stored": {
+        "bytes": 56965,
+        "sha256": "c2fef52a129ca1b4fe9fad57a0f70ab173cb56787b78bf675b570576d82262e0"
+      },
+      "memberCRC32": 1002462739,
+      "roundTripByteExact": true
+    },
+    "native/mouse65-owner/password65-write.json.gz": {
+      "sourcePath": "/mouse65-artifacts/source19/full-native/files/mouse65-owner/password65-write.json",
+      "category": "entire owner failure family",
+      "encoding": "gzip-level9-mtime0-no-filename",
+      "original": {
+        "bytes": 250274,
+        "sha256": "5971112947fdcb4c356f8e729a4aaf770b746c450b8e47b7585fb139de3d255f"
+      },
+      "stored": {
+        "bytes": 11514,
+        "sha256": "f7febb77f369aa7b61133fb4c7d33feac7deb2ad815e4bd3c34779d75607a127"
+      },
+      "memberCRC32": 2904769521,
+      "roundTripByteExact": true
+    },
+    "native/mouse65-owner/python-display-preflight.json": {
+      "sourcePath": "/mouse65-artifacts/source19/full-native/files/mouse65-owner/python-display-preflight.json",
+      "category": "entire owner failure family",
+      "encoding": "original",
+      "original": {
+        "bytes": 929,
+        "sha256": "a9221b31a900482a4861724e87079ffa4e37b90fadeba56f8a8b4034cd1a8048"
+      },
+      "stored": {
+        "bytes": 929,
+        "sha256": "a9221b31a900482a4861724e87079ffa4e37b90fadeba56f8a8b4034cd1a8048"
+      },
+      "memberCRC32": 4174006454,
+      "roundTripByteExact": true
+    },
+    "native/mouse65-owner/python-display-preflight.log": {
+      "sourcePath": "/mouse65-artifacts/source19/full-native/files/mouse65-owner/python-display-preflight.log",
+      "category": "entire owner failure family",
+      "encoding": "original",
+      "original": {
+        "bytes": 929,
+        "sha256": "a9221b31a900482a4861724e87079ffa4e37b90fadeba56f8a8b4034cd1a8048"
+      },
+      "stored": {
+        "bytes": 929,
+        "sha256": "a9221b31a900482a4861724e87079ffa4e37b90fadeba56f8a8b4034cd1a8048"
+      },
+      "memberCRC32": 4174006454,
+      "roundTripByteExact": true
+    },
+    "native/upgrades/account64/account-upgrade-keychain-admit.json": {
+      "sourcePath": "/mouse65-artifacts/source19/full-native/files/upgrades/account64/account-upgrade-keychain-admit.json",
+      "category": "entire signed account64/keychain/admission failure family",
+      "encoding": "original",
+      "original": {
+        "bytes": 1876,
+        "sha256": "990491bdafe720b6bfd94551dc2f29ed21a17babc48e22373b9bb60537e0296a"
+      },
+      "stored": {
+        "bytes": 1876,
+        "sha256": "990491bdafe720b6bfd94551dc2f29ed21a17babc48e22373b9bb60537e0296a"
+      },
+      "memberCRC32": 3327204104,
+      "roundTripByteExact": true
+    },
+    "native/upgrades/account64/account-upgrade-keychain-create.json": {
+      "sourcePath": "/mouse65-artifacts/source19/full-native/files/upgrades/account64/account-upgrade-keychain-create.json",
+      "category": "entire signed account64/keychain/admission failure family",
+      "encoding": "original",
+      "original": {
+        "bytes": 506,
+        "sha256": "530c44c9652eb7817093d73102fca0f60804dad8290f3c9d9e5adb8e7f9d929a"
+      },
+      "stored": {
+        "bytes": 506,
+        "sha256": "530c44c9652eb7817093d73102fca0f60804dad8290f3c9d9e5adb8e7f9d929a"
+      },
+      "memberCRC32": 1880284207,
+      "roundTripByteExact": true
+    },
+    "native/upgrades/account64/account-upgrade-keychain.json": {
+      "sourcePath": "/mouse65-artifacts/source19/full-native/files/upgrades/account64/account-upgrade-keychain.json",
+      "category": "entire signed account64/keychain/admission failure family",
+      "encoding": "original",
+      "original": {
+        "bytes": 10916,
+        "sha256": "1f87954121acd14a1e21dcde94a6d3ac759d4fc6557e5ad1dba10a890daee317"
+      },
+      "stored": {
+        "bytes": 10916,
+        "sha256": "1f87954121acd14a1e21dcde94a6d3ac759d4fc6557e5ad1dba10a890daee317"
+      },
+      "memberCRC32": 363024693,
+      "roundTripByteExact": true
+    },
+    "native/upgrades/account64/account-upgrade64-signed-write-app.log": {
+      "sourcePath": "/mouse65-artifacts/source19/full-native/files/upgrades/account64/account-upgrade64-signed-write-app.log",
+      "category": "entire signed account64/keychain/admission failure family",
+      "encoding": "original",
+      "original": {
+        "bytes": 3404,
+        "sha256": "4b1a526e8b78c54c5ab52714ef7105cfe8002d6971be8ecf60f0e4124e68e559"
+      },
+      "stored": {
+        "bytes": 3404,
+        "sha256": "4b1a526e8b78c54c5ab52714ef7105cfe8002d6971be8ecf60f0e4124e68e559"
+      },
+      "memberCRC32": 1516638443,
+      "roundTripByteExact": true
+    },
+    "native/upgrades/account64/account-upgrade64-register-app.log": {
+      "sourcePath": "/mouse65-artifacts/source19/full-native/files/upgrades/account64/account-upgrade64-register-app.log",
+      "category": "entire signed account64/keychain/admission failure family",
+      "encoding": "original",
+      "original": {
+        "bytes": 861,
+        "sha256": "c7bed435ab8fd004e4e599cfbd35f6164ed81921bda74fb1cb6f33a0259680bc"
+      },
+      "stored": {
+        "bytes": 861,
+        "sha256": "c7bed435ab8fd004e4e599cfbd35f6164ed81921bda74fb1cb6f33a0259680bc"
+      },
+      "memberCRC32": 3750342829,
+      "roundTripByteExact": true
+    },
+    "native/upgrades/account64/account-upgrade64.json": {
+      "sourcePath": "/mouse65-artifacts/source19/full-native/files/upgrades/account64/account-upgrade64.json",
+      "category": "entire signed account64/keychain/admission failure family",
+      "encoding": "original",
+      "original": {
+        "bytes": 10310,
+        "sha256": "39dcefafa6d2a3daefc825b1bef1b68c3d14293b90c06f6165055e7bef82f777"
+      },
+      "stored": {
+        "bytes": 10310,
+        "sha256": "39dcefafa6d2a3daefc825b1bef1b68c3d14293b90c06f6165055e7bef82f777"
+      },
+      "memberCRC32": 315560046,
+      "roundTripByteExact": true
+    },
+    "native/upgrades/account64/account-upgrade64.log": {
+      "sourcePath": "/mouse65-artifacts/source19/full-native/files/upgrades/account64/account-upgrade64.log",
+      "category": "entire signed account64/keychain/admission failure family",
+      "encoding": "original",
+      "original": {
+        "bytes": 36,
+        "sha256": "25399e5d4467c2acab31c670ea7e1b63e2819c55bfa338e6c753d7c849ccf12d"
+      },
+      "stored": {
+        "bytes": 36,
+        "sha256": "25399e5d4467c2acab31c670ea7e1b63e2819c55bfa338e6c753d7c849ccf12d"
+      },
+      "memberCRC32": 2540577860,
+      "roundTripByteExact": true
+    },
+    "native/upgrades/account64/account-upgrade65.json": {
+      "sourcePath": "/mouse65-artifacts/source19/full-native/files/upgrades/account64/account-upgrade65.json",
+      "category": "entire signed account64/keychain/admission failure family",
+      "encoding": "original",
+      "original": {
+        "bytes": 1575,
+        "sha256": "b981ca3d7d5096b0f6a91766817b64af1f5ee65b8caa0b77d29e33270b182994"
+      },
+      "stored": {
+        "bytes": 1575,
+        "sha256": "b981ca3d7d5096b0f6a91766817b64af1f5ee65b8caa0b77d29e33270b182994"
+      },
+      "memberCRC32": 1727437109,
+      "roundTripByteExact": true
+    },
+    "native/upgrades/account64/account665-upgrade.json": {
+      "sourcePath": "/mouse65-artifacts/source19/full-native/files/upgrades/account64/account665-upgrade.json",
+      "category": "entire signed account64/keychain/admission failure family",
+      "encoding": "original",
+      "original": {
+        "bytes": 28888,
+        "sha256": "5789fa67b8c2c6fb04e7a7701f3d02fd3a16c0cb39f51453fcfff713ac76bb13"
+      },
+      "stored": {
+        "bytes": 28888,
+        "sha256": "5789fa67b8c2c6fb04e7a7701f3d02fd3a16c0cb39f51453fcfff713ac76bb13"
+      },
+      "memberCRC32": 1872197555,
+      "roundTripByteExact": true
+    },
+    "native/upgrades/account64/account-upgrade65.log": {
+      "sourcePath": "/mouse65-artifacts/source19/full-native/files/upgrades/account64/account-upgrade65.log",
+      "category": "entire signed account64/keychain/admission failure family",
+      "encoding": "original",
+      "original": {
+        "bytes": 51,
+        "sha256": "fc6968d0ab32d9b2d6d77c2301a81b777d575928f09a207ae7b396bd4168de5a"
+      },
+      "stored": {
+        "bytes": 51,
+        "sha256": "fc6968d0ab32d9b2d6d77c2301a81b777d575928f09a207ae7b396bd4168de5a"
+      },
+      "memberCRC32": 971181885,
+      "roundTripByteExact": true
+    },
+    "native/upgrades/account64/owner-fixture.log": {
+      "sourcePath": "/mouse65-artifacts/source19/full-native/files/upgrades/account64/owner-fixture.log",
+      "category": "entire signed account64/keychain/admission failure family",
+      "encoding": "original",
+      "original": {
+        "bytes": 169,
+        "sha256": "ab5dbbed2ff906d805865238556776f43036621475ba50ad777e97f5207696a6"
+      },
+      "stored": {
+        "bytes": 169,
+        "sha256": "ab5dbbed2ff906d805865238556776f43036621475ba50ad777e97f5207696a6"
+      },
+      "memberCRC32": 1881573416,
+      "roundTripByteExact": true
+    },
+    "native/upgrades/mac64/mouse-637-keychain.json": {
+      "sourcePath": "/mouse65-artifacts/source19/full-native/files/upgrades/mac64/mouse-637-keychain.json",
+      "category": "entire successful ordinary64/update20 evidence family",
+      "encoding": "original",
+      "original": {
+        "bytes": 544,
+        "sha256": "656442f87ee16a9778bb34d37468bb6f83b8892da46bf9734d5966f1625efde6"
+      },
+      "stored": {
+        "bytes": 544,
+        "sha256": "656442f87ee16a9778bb34d37468bb6f83b8892da46bf9734d5966f1625efde6"
+      },
+      "memberCRC32": 2364369177,
+      "roundTripByteExact": true
+    },
+    "native/upgrades/account64/owner-fixture.json": {
+      "sourcePath": "/mouse65-artifacts/source19/full-native/files/upgrades/account64/owner-fixture.json",
+      "category": "entire signed account64/keychain/admission failure family",
+      "encoding": "original",
+      "original": {
+        "bytes": 1955,
+        "sha256": "385c70cb0459d9ddac60fac8c600a2031adb2bf4c70b408d5a305e34920a9440"
+      },
+      "stored": {
+        "bytes": 1955,
+        "sha256": "385c70cb0459d9ddac60fac8c600a2031adb2bf4c70b408d5a305e34920a9440"
+      },
+      "memberCRC32": 4265317459,
+      "roundTripByteExact": true
+    },
+    "native/upgrades/mac64/mouse-637-update-button-available.png": {
+      "sourcePath": "/mouse65-artifacts/source19/full-native/files/upgrades/mac64/mouse-637-update-button-available.png",
+      "category": "entire successful ordinary64/update20 evidence family",
+      "encoding": "original",
+      "original": {
+        "bytes": 111215,
+        "sha256": "80ec0be2ef10f2289f83f5e421850c1f6caa5929cff3243f61cba61b02a47b2c"
+      },
+      "stored": {
+        "bytes": 111215,
+        "sha256": "80ec0be2ef10f2289f83f5e421850c1f6caa5929cff3243f61cba61b02a47b2c"
+      },
+      "memberCRC32": 2375045671,
+      "roundTripByteExact": true
+    },
+    "native/upgrades/mac64/mouse-637-update-button-native-app.log": {
+      "sourcePath": "/mouse65-artifacts/source19/full-native/files/upgrades/mac64/mouse-637-update-button-native-app.log",
+      "category": "entire successful ordinary64/update20 evidence family",
+      "encoding": "original",
+      "original": {
+        "bytes": 2003,
+        "sha256": "a74f68d112c58f213c0ee588606bbea236cd3ab742f9ee0d09c6485149abe9e3"
+      },
+      "stored": {
+        "bytes": 2003,
+        "sha256": "a74f68d112c58f213c0ee588606bbea236cd3ab742f9ee0d09c6485149abe9e3"
+      },
+      "memberCRC32": 2836164080,
+      "roundTripByteExact": true
+    },
+    "native/upgrades/mac64/mouse-637-update-button-native-ready.log": {
+      "sourcePath": "/mouse65-artifacts/source19/full-native/files/upgrades/mac64/mouse-637-update-button-native-ready.log",
+      "category": "entire successful ordinary64/update20 evidence family",
+      "encoding": "original",
+      "original": {
+        "bytes": 6,
+        "sha256": "d556b405ae7b9913af8987c6bfd8017227ca969789863d403b5e977265ef6696"
+      },
+      "stored": {
+        "bytes": 6,
+        "sha256": "d556b405ae7b9913af8987c6bfd8017227ca969789863d403b5e977265ef6696"
+      },
+      "memberCRC32": 4657771,
+      "roundTripByteExact": true
+    },
+    "native/upgrades/mac64/mouse-637-update-button-native-startup-quit.log": {
+      "sourcePath": "/mouse65-artifacts/source19/full-native/files/upgrades/mac64/mouse-637-update-button-native-startup-quit.log",
+      "category": "entire successful ordinary64/update20 evidence family",
+      "encoding": "original",
+      "original": {
+        "bytes": 513,
+        "sha256": "4c3a0334d09d68725537f60f5ebf91d077f83213cca6c01aeb55d0ec6d708878"
+      },
+      "stored": {
+        "bytes": 513,
+        "sha256": "4c3a0334d09d68725537f60f5ebf91d077f83213cca6c01aeb55d0ec6d708878"
+      },
+      "memberCRC32": 1293829853,
+      "roundTripByteExact": true
+    },
+    "native/upgrades/mac64/mouse-637-update-button-native-startup-ready.log": {
+      "sourcePath": "/mouse65-artifacts/source19/full-native/files/upgrades/mac64/mouse-637-update-button-native-startup-ready.log",
+      "category": "entire successful ordinary64/update20 evidence family",
+      "encoding": "original",
+      "original": {
+        "bytes": 386,
+        "sha256": "88f2fbfe6fed1dfcff1e94cbb1b20e5d73798f16fc50144cf89e95a083728baf"
+      },
+      "stored": {
+        "bytes": 386,
+        "sha256": "88f2fbfe6fed1dfcff1e94cbb1b20e5d73798f16fc50144cf89e95a083728baf"
+      },
+      "memberCRC32": 494520375,
+      "roundTripByteExact": true
+    },
+    "native/upgrades/mac64/mouse-637-update-button-native.json": {
+      "sourcePath": "/mouse65-artifacts/source19/full-native/files/upgrades/mac64/mouse-637-update-button-native.json",
+      "category": "entire successful ordinary64/update20 evidence family",
+      "encoding": "original",
+      "original": {
+        "bytes": 58447,
+        "sha256": "0adede8259179611626f313eb45d9b9cef7976798a3bc463c82226e0aa22c0f6"
+      },
+      "stored": {
+        "bytes": 58447,
+        "sha256": "0adede8259179611626f313eb45d9b9cef7976798a3bc463c82226e0aa22c0f6"
+      },
+      "memberCRC32": 3788486675,
+      "roundTripByteExact": true
+    },
+    "native/upgrades/mac64/mouse-637-update-button-native.log": {
+      "sourcePath": "/mouse65-artifacts/source19/full-native/files/upgrades/mac64/mouse-637-update-button-native.log",
+      "category": "entire successful ordinary64/update20 evidence family",
+      "encoding": "original",
+      "original": {
+        "bytes": 36,
+        "sha256": "c3c0da4cde56c3796222fdee45edb4149cdc306a46e12d7be6e73d1381a1387c"
+      },
+      "stored": {
+        "bytes": 36,
+        "sha256": "c3c0da4cde56c3796222fdee45edb4149cdc306a46e12d7be6e73d1381a1387c"
+      },
+      "memberCRC32": 3292259290,
+      "roundTripByteExact": true
+    },
+    "native/upgrades/mac64/mouse-637-update-button-predecessor-avatar.png": {
+      "sourcePath": "/mouse65-artifacts/source19/full-native/files/upgrades/mac64/mouse-637-update-button-predecessor-avatar.png",
+      "category": "entire successful ordinary64/update20 evidence family",
+      "encoding": "original",
+      "original": {
+        "bytes": 275024,
+        "sha256": "c73b63084acbe03a21ceba9cfc36b7cb6a2fd6e7c2f5f7abdf9d168e5e91bca5"
+      },
+      "stored": {
+        "bytes": 275024,
+        "sha256": "c73b63084acbe03a21ceba9cfc36b7cb6a2fd6e7c2f5f7abdf9d168e5e91bca5"
+      },
+      "memberCRC32": 960682614,
+      "roundTripByteExact": true
+    },
+    "native/upgrades/mac64/mouse-637-update-button-profile-read-app.log": {
+      "sourcePath": "/mouse65-artifacts/source19/full-native/files/upgrades/mac64/mouse-637-update-button-profile-read-app.log",
+      "category": "entire successful ordinary64/update20 evidence family",
+      "encoding": "original",
+      "original": {
+        "bytes": 1522,
+        "sha256": "e807260406b888ea4f45300860b204628308c57f02de8fe1fcc89f4004e187d2"
+      },
+      "stored": {
+        "bytes": 1522,
+        "sha256": "e807260406b888ea4f45300860b204628308c57f02de8fe1fcc89f4004e187d2"
+      },
+      "memberCRC32": 3654627966,
+      "roundTripByteExact": true
+    },
+    "native/upgrades/mac64/mouse-637-update-button-profile-read.json": {
+      "sourcePath": "/mouse65-artifacts/source19/full-native/files/upgrades/mac64/mouse-637-update-button-profile-read.json",
+      "category": "entire successful ordinary64/update20 evidence family",
+      "encoding": "original",
+      "original": {
+        "bytes": 1525,
+        "sha256": "f050392be014dc5da122e19465f220bcff8624442e474464b44ea07874178e62"
+      },
+      "stored": {
+        "bytes": 1525,
+        "sha256": "f050392be014dc5da122e19465f220bcff8624442e474464b44ea07874178e62"
+      },
+      "memberCRC32": 1429430625,
+      "roundTripByteExact": true
+    },
+    "native/upgrades/mac64/mouse-637-update-button-profile-read.log": {
+      "sourcePath": "/mouse65-artifacts/source19/full-native/files/upgrades/mac64/mouse-637-update-button-profile-read.log",
+      "category": "entire successful ordinary64/update20 evidence family",
+      "encoding": "original",
+      "original": {
+        "bytes": 36,
+        "sha256": "01f8f85ddbe06f42ec1c4d6ba64d9c5e7bf29c105e91e2c40dc858f9585d1a19"
+      },
+      "stored": {
+        "bytes": 36,
+        "sha256": "01f8f85ddbe06f42ec1c4d6ba64d9c5e7bf29c105e91e2c40dc858f9585d1a19"
+      },
+      "memberCRC32": 1457333459,
+      "roundTripByteExact": true
+    },
+    "native/upgrades/mac64/mouse-637-update-button-profile-write-app.log": {
+      "sourcePath": "/mouse65-artifacts/source19/full-native/files/upgrades/mac64/mouse-637-update-button-profile-write-app.log",
+      "category": "entire successful ordinary64/update20 evidence family",
+      "encoding": "original",
+      "original": {
+        "bytes": 1929,
+        "sha256": "59bf3819ead0db5ce019fd2d9134315e32d905851ff864ce1615c7b736802251"
+      },
+      "stored": {
+        "bytes": 1929,
+        "sha256": "59bf3819ead0db5ce019fd2d9134315e32d905851ff864ce1615c7b736802251"
+      },
+      "memberCRC32": 1206089208,
+      "roundTripByteExact": true
+    },
+    "native/upgrades/mac64/mouse-637-update-button-profile-write.json": {
+      "sourcePath": "/mouse65-artifacts/source19/full-native/files/upgrades/mac64/mouse-637-update-button-profile-write.json",
+      "category": "entire successful ordinary64/update20 evidence family",
+      "encoding": "original",
+      "original": {
+        "bytes": 1526,
+        "sha256": "4d658a7dc5f7710e68550a32b130d6370f5aa6432428369362657d4f676c7fe8"
+      },
+      "stored": {
+        "bytes": 1526,
+        "sha256": "4d658a7dc5f7710e68550a32b130d6370f5aa6432428369362657d4f676c7fe8"
+      },
+      "memberCRC32": 3692133504,
+      "roundTripByteExact": true
+    },
+    "native/upgrades/mac64/mouse-637-update-button-profile-write.log": {
+      "sourcePath": "/mouse65-artifacts/source19/full-native/files/upgrades/mac64/mouse-637-update-button-profile-write.log",
+      "category": "entire successful ordinary64/update20 evidence family",
+      "encoding": "original",
+      "original": {
+        "bytes": 37,
+        "sha256": "68c411e8b2b4b88c1b2616fba84c53517e9d7978d8819fbce470e80894cd0864"
+      },
+      "stored": {
+        "bytes": 37,
+        "sha256": "68c411e8b2b4b88c1b2616fba84c53517e9d7978d8819fbce470e80894cd0864"
+      },
+      "memberCRC32": 2685160279,
+      "roundTripByteExact": true
+    },
+    "native/upgrades/mac64/mouse-637-update-button-ready.png": {
+      "sourcePath": "/mouse65-artifacts/source19/full-native/files/upgrades/mac64/mouse-637-update-button-ready.png",
+      "category": "entire successful ordinary64/update20 evidence family",
+      "encoding": "original",
+      "original": {
+        "bytes": 106713,
+        "sha256": "e1450ae6a8b51548c236feaccf0bd1fe1ff475525e2f355ad14141a45cd9be20"
+      },
+      "stored": {
+        "bytes": 106713,
+        "sha256": "e1450ae6a8b51548c236feaccf0bd1fe1ff475525e2f355ad14141a45cd9be20"
+      },
+      "memberCRC32": 2050885448,
+      "roundTripByteExact": true
+    },
+    "native/upgrades/mac64/mouse-637-update-button.json": {
+      "sourcePath": "/mouse65-artifacts/source19/full-native/files/upgrades/mac64/mouse-637-update-button.json",
+      "category": "entire successful ordinary64/update20 evidence family",
+      "encoding": "original",
+      "original": {
+        "bytes": 76765,
+        "sha256": "7d9f1d86fa6be6f6b0cc855f858b80815d560c0510fe9e7ed5681f2eedf2cefa"
+      },
+      "stored": {
+        "bytes": 76765,
+        "sha256": "7d9f1d86fa6be6f6b0cc855f858b80815d560c0510fe9e7ed5681f2eedf2cefa"
+      },
+      "memberCRC32": 2411927035,
+      "roundTripByteExact": true
+    },
+    "native/upgrades/mac64/mouse-637-upgrade-read-app.log": {
+      "sourcePath": "/mouse65-artifacts/source19/full-native/files/upgrades/mac64/mouse-637-upgrade-read-app.log",
+      "category": "entire successful ordinary64/update20 evidence family",
+      "encoding": "original",
+      "original": {
+        "bytes": 1595,
+        "sha256": "de9bbb922e981be55ba904c778de05b0dde3692b9cd8e0547312344c03ec8eeb"
+      },
+      "stored": {
+        "bytes": 1595,
+        "sha256": "de9bbb922e981be55ba904c778de05b0dde3692b9cd8e0547312344c03ec8eeb"
+      },
+      "memberCRC32": 3143697543,
+      "roundTripByteExact": true
+    },
+    "native/upgrades/mac64/mouse-637-upgrade-read.json": {
+      "sourcePath": "/mouse65-artifacts/source19/full-native/files/upgrades/mac64/mouse-637-upgrade-read.json",
+      "category": "entire successful ordinary64/update20 evidence family",
+      "encoding": "original",
+      "original": {
+        "bytes": 1511,
+        "sha256": "6dff315cf8e1bb7be6ac22a7d75cfa46ab8cecedec3f2932d1ffddf1ddc40cce"
+      },
+      "stored": {
+        "bytes": 1511,
+        "sha256": "6dff315cf8e1bb7be6ac22a7d75cfa46ab8cecedec3f2932d1ffddf1ddc40cce"
+      },
+      "memberCRC32": 3851896101,
+      "roundTripByteExact": true
+    },
+    "native/upgrades/mac64/mouse-637-upgrade-read.log": {
+      "sourcePath": "/mouse65-artifacts/source19/full-native/files/upgrades/mac64/mouse-637-upgrade-read.log",
+      "category": "entire successful ordinary64/update20 evidence family",
+      "encoding": "original",
+      "original": {
+        "bytes": 36,
+        "sha256": "01f8f85ddbe06f42ec1c4d6ba64d9c5e7bf29c105e91e2c40dc858f9585d1a19"
+      },
+      "stored": {
+        "bytes": 36,
+        "sha256": "01f8f85ddbe06f42ec1c4d6ba64d9c5e7bf29c105e91e2c40dc858f9585d1a19"
+      },
+      "memberCRC32": 1457333459,
+      "roundTripByteExact": true
+    },
+    "native/upgrades/mac64/mouse-637-upgrade-write-app.log": {
+      "sourcePath": "/mouse65-artifacts/source19/full-native/files/upgrades/mac64/mouse-637-upgrade-write-app.log",
+      "category": "entire successful ordinary64/update20 evidence family",
+      "encoding": "original",
+      "original": {
+        "bytes": 1073,
+        "sha256": "2f83aab4442bf64d816d2e18181bcb7dde495d9fd77ace8d018446715d61fd3b"
+      },
+      "stored": {
+        "bytes": 1073,
+        "sha256": "2f83aab4442bf64d816d2e18181bcb7dde495d9fd77ace8d018446715d61fd3b"
+      },
+      "memberCRC32": 2337852395,
+      "roundTripByteExact": true
+    },
+    "native/upgrades/mac64/mouse-637-upgrade-write.json": {
+      "sourcePath": "/mouse65-artifacts/source19/full-native/files/upgrades/mac64/mouse-637-upgrade-write.json",
+      "category": "entire successful ordinary64/update20 evidence family",
+      "encoding": "original",
+      "original": {
+        "bytes": 1512,
+        "sha256": "e2f09f054f51ec0b610c63cd2f8e6cfe9a35b58f75c4142fd57521c3f30a73fe"
+      },
+      "stored": {
+        "bytes": 1512,
+        "sha256": "e2f09f054f51ec0b610c63cd2f8e6cfe9a35b58f75c4142fd57521c3f30a73fe"
+      },
+      "memberCRC32": 1787605973,
+      "roundTripByteExact": true
+    },
+    "native/upgrades/mac64/mouse-637-upgrade-write.log": {
+      "sourcePath": "/mouse65-artifacts/source19/full-native/files/upgrades/mac64/mouse-637-upgrade-write.log",
+      "category": "entire successful ordinary64/update20 evidence family",
+      "encoding": "original",
+      "original": {
+        "bytes": 37,
+        "sha256": "68c411e8b2b4b88c1b2616fba84c53517e9d7978d8819fbce470e80894cd0864"
+      },
+      "stored": {
+        "bytes": 37,
+        "sha256": "68c411e8b2b4b88c1b2616fba84c53517e9d7978d8819fbce470e80894cd0864"
+      },
+      "memberCRC32": 2685160279,
+      "roundTripByteExact": true
+    },
+    "native/upgrades/mac64/mouse-644-branding-updated.json": {
+      "sourcePath": "/mouse65-artifacts/source19/full-native/files/upgrades/mac64/mouse-644-branding-updated.json",
+      "category": "entire successful ordinary64/update20 evidence family",
+      "encoding": "original",
+      "original": {
+        "bytes": 1357,
+        "sha256": "9eb454bbe7f3e7f5d8e25624f41feecd0fec4ecd60b17c75e8f687704c2577d8"
+      },
+      "stored": {
+        "bytes": 1357,
+        "sha256": "9eb454bbe7f3e7f5d8e25624f41feecd0fec4ecd60b17c75e8f687704c2577d8"
+      },
+      "memberCRC32": 3604095883,
+      "roundTripByteExact": true
+    },
+    "native/upgrades/mac64/mouse-637-upgrade.json": {
+      "sourcePath": "/mouse65-artifacts/source19/full-native/files/upgrades/mac64/mouse-637-upgrade.json",
+      "category": "entire successful ordinary64/update20 evidence family",
+      "encoding": "original",
+      "original": {
+        "bytes": 5269,
+        "sha256": "33a5b6154c43bfa6f1a4dcb2e1baabbe4abab103762e984b12c4642c3e85ca89"
+      },
+      "stored": {
+        "bytes": 5269,
+        "sha256": "33a5b6154c43bfa6f1a4dcb2e1baabbe4abab103762e984b12c4642c3e85ca89"
+      },
+      "memberCRC32": 1825740030,
+      "roundTripByteExact": true
+    },
+    "native/upgrades/mac64/upgrade-acceptance.json": {
+      "sourcePath": "/mouse65-artifacts/source19/full-native/files/upgrades/mac64/upgrade-acceptance.json",
+      "category": "entire successful ordinary64/update20 evidence family",
+      "encoding": "original",
+      "original": {
+        "bytes": 4186,
+        "sha256": "b02e5456a6d553833d83413b5222fc9895871e461f23681e521ad4a4dd1e4306"
+      },
+      "stored": {
+        "bytes": 4186,
+        "sha256": "b02e5456a6d553833d83413b5222fc9895871e461f23681e521ad4a4dd1e4306"
+      },
+      "memberCRC32": 1255851873,
+      "roundTripByteExact": true
+    },
+    "renderer/avatar-contracts.log": {
+      "sourcePath": "/mouse65-artifacts/source19/renderer/files/avatar-contracts.log",
+      "category": "all renderer JSON/log originals and actual Chromium profile; images excluded",
+      "encoding": "original",
+      "original": {
+        "bytes": 19001,
+        "sha256": "00f2ad5ad30668ea7f9df9df8eea88a2c5645d9f0223b8f3e228ad12d8bb5388"
+      },
+      "stored": {
+        "bytes": 19001,
+        "sha256": "00f2ad5ad30668ea7f9df9df8eea88a2c5645d9f0223b8f3e228ad12d8bb5388"
+      },
+      "memberCRC32": 1509648691,
+      "roundTripByteExact": true
+    },
+    "renderer/avatar-pixel-contracts.log": {
+      "sourcePath": "/mouse65-artifacts/source19/renderer/files/avatar-pixel-contracts.log",
+      "category": "all renderer JSON/log originals and actual Chromium profile; images excluded",
+      "encoding": "original",
+      "original": {
+        "bytes": 1632,
+        "sha256": "60e85e88ec654ae8b038d24a86fd76ab51851b3df9d63bdf57f870b159260fb9"
+      },
+      "stored": {
+        "bytes": 1632,
+        "sha256": "60e85e88ec654ae8b038d24a86fd76ab51851b3df9d63bdf57f870b159260fb9"
+      },
+      "memberCRC32": 1196347644,
+      "roundTripByteExact": true
+    },
+    "renderer/account65-contracts.log": {
+      "sourcePath": "/mouse65-artifacts/source19/renderer/files/account65-contracts.log",
+      "category": "all renderer JSON/log originals and actual Chromium profile; images excluded",
+      "encoding": "original",
+      "original": {
+        "bytes": 39215,
+        "sha256": "23847b2df6d7afe5e535389e2ae5d84d55e04906cbf9f6c49ed94c2aa1ac1948"
+      },
+      "stored": {
+        "bytes": 39215,
+        "sha256": "23847b2df6d7afe5e535389e2ae5d84d55e04906cbf9f6c49ed94c2aa1ac1948"
+      },
+      "memberCRC32": 3418519337,
+      "roundTripByteExact": true
+    },
+    "renderer/avatar-renderer.log": {
+      "sourcePath": "/mouse65-artifacts/source19/renderer/files/avatar-renderer.log",
+      "category": "all renderer JSON/log originals and actual Chromium profile; images excluded",
+      "encoding": "original",
+      "original": {
+        "bytes": 934,
+        "sha256": "85c3941dd49d2a2cf360e64366cd25e78425bc2371735d91a9dcb6436ff3fb19"
+      },
+      "stored": {
+        "bytes": 934,
+        "sha256": "85c3941dd49d2a2cf360e64366cd25e78425bc2371735d91a9dcb6436ff3fb19"
+      },
+      "memberCRC32": 3835557304,
+      "roundTripByteExact": true
+    },
+    "renderer/avatars/avatar-ui-result.json": {
+      "sourcePath": "/mouse65-artifacts/source19/renderer/files/avatars/avatar-ui-result.json",
+      "category": "all renderer JSON/log originals and actual Chromium profile; images excluded",
+      "encoding": "original",
+      "original": {
+        "bytes": 16911,
+        "sha256": "a1c75673b1cf35aadf22a3f04e671b527067c11d315a2aa1c1d590d9e7e580a5"
+      },
+      "stored": {
+        "bytes": 16911,
+        "sha256": "a1c75673b1cf35aadf22a3f04e671b527067c11d315a2aa1c1d590d9e7e580a5"
+      },
+      "memberCRC32": 3841546050,
+      "roundTripByteExact": true
+    },
+    "renderer/capture-preservation65/progress.json.gz": {
+      "sourcePath": "/mouse65-artifacts/source19/renderer/files/capture-preservation65/progress.json",
+      "category": "all renderer JSON/log originals and actual Chromium profile; images excluded",
+      "encoding": "gzip-level9-mtime0-no-filename",
+      "original": {
+        "bytes": 179519,
+        "sha256": "37d603d8d5ac9972b74ee6daf99335c7caf5d7c0a7c801cff9c9eec415a30fb7"
+      },
+      "stored": {
+        "bytes": 7207,
+        "sha256": "c3fbfc943d07c785a7a4cbe1285a10177581ef68e172f6a6eaeeb5f051445bae"
+      },
+      "memberCRC32": 4246286652,
+      "roundTripByteExact": true
+    },
+    "renderer/capture-preservation65/summary.json.gz": {
+      "sourcePath": "/mouse65-artifacts/source19/renderer/files/capture-preservation65/summary.json",
+      "category": "all renderer JSON/log originals and actual Chromium profile; images excluded",
+      "encoding": "gzip-level9-mtime0-no-filename",
+      "original": {
+        "bytes": 197887,
+        "sha256": "61d0e238bcbbcf778d763595580d64c063c4319a82a5b0e64777996fabe99e94"
+      },
+      "stored": {
+        "bytes": 8455,
+        "sha256": "4f8f34da01963f95c445c0918ea2e53e0978251f0754a04905ca8f753cf70e9f"
+      },
+      "memberCRC32": 134723656,
+      "roundTripByteExact": true
+    },
+    "renderer/capture-preservation65-ui.log": {
+      "sourcePath": "/mouse65-artifacts/source19/renderer/files/capture-preservation65-ui.log",
+      "category": "all renderer JSON/log originals and actual Chromium profile; images excluded",
+      "encoding": "original",
+      "original": {
+        "bytes": 48,
+        "sha256": "20d57301fa3bd1c115016443f54c8ec717fc7e56b105aed392e141a7d788d3c5"
+      },
+      "stored": {
+        "bytes": 48,
+        "sha256": "20d57301fa3bd1c115016443f54c8ec717fc7e56b105aed392e141a7d788d3c5"
+      },
+      "memberCRC32": 3969941525,
+      "roundTripByteExact": true
+    },
+    "renderer/capture-reader-contracts.log": {
+      "sourcePath": "/mouse65-artifacts/source19/renderer/files/capture-reader-contracts.log",
+      "category": "all renderer JSON/log originals and actual Chromium profile; images excluded",
+      "encoding": "original",
+      "original": {
+        "bytes": 1873,
+        "sha256": "460c7b5e49182298d0c1d2d130d02591a6971534885079282ddb04addbfb7356"
+      },
+      "stored": {
+        "bytes": 1873,
+        "sha256": "460c7b5e49182298d0c1d2d130d02591a6971534885079282ddb04addbfb7356"
+      },
+      "memberCRC32": 45342246,
+      "roundTripByteExact": true
+    },
+    "renderer/capture64/summary.json": {
+      "sourcePath": "/mouse65-artifacts/source19/renderer/files/capture64/summary.json",
+      "category": "all renderer JSON/log originals and actual Chromium profile; images excluded",
+      "encoding": "original",
+      "original": {
+        "bytes": 20443,
+        "sha256": "14c762c5117cf68c8d1d4062199a3552715d84fb879264c36061111c5bd04363"
+      },
+      "stored": {
+        "bytes": 20443,
+        "sha256": "14c762c5117cf68c8d1d4062199a3552715d84fb879264c36061111c5bd04363"
+      },
+      "memberCRC32": 2198638959,
+      "roundTripByteExact": true
+    },
+    "renderer/capture64-ui.log": {
+      "sourcePath": "/mouse65-artifacts/source19/renderer/files/capture64-ui.log",
+      "category": "all renderer JSON/log originals and actual Chromium profile; images excluded",
+      "encoding": "original",
+      "original": {
+        "bytes": 32,
+        "sha256": "833a9bf1fdad9af7f6491fa45186899554153428856541f455771a27a1222e07"
+      },
+      "stored": {
+        "bytes": 32,
+        "sha256": "833a9bf1fdad9af7f6491fa45186899554153428856541f455771a27a1222e07"
+      },
+      "memberCRC32": 1630001608,
+      "roundTripByteExact": true
+    },
+    "renderer/chromium-apparmor.profile": {
+      "sourcePath": "/mouse65-artifacts/source19/renderer/files/chromium-apparmor.profile",
+      "category": "all renderer JSON/log originals and actual Chromium profile; images excluded",
+      "encoding": "original",
+      "original": {
+        "bytes": 173,
+        "sha256": "3196a1753d30717c624359436e48a0fbb5b20dcae20e7db94fb148c1e6245659"
+      },
+      "stored": {
+        "bytes": 173,
+        "sha256": "3196a1753d30717c624359436e48a0fbb5b20dcae20e7db94fb148c1e6245659"
+      },
+      "memberCRC32": 3314601789,
+      "roundTripByteExact": true
+    },
+    "renderer/controls-reader-contracts.log": {
+      "sourcePath": "/mouse65-artifacts/source19/renderer/files/controls-reader-contracts.log",
+      "category": "all renderer JSON/log originals and actual Chromium profile; images excluded",
+      "encoding": "original",
+      "original": {
+        "bytes": 3693,
+        "sha256": "b950f614522f1e8c14c62a8dc07a287f876c8160b3fe4a7779c9bb1517f04af5"
+      },
+      "stored": {
+        "bytes": 3693,
+        "sha256": "b950f614522f1e8c14c62a8dc07a287f876c8160b3fe4a7779c9bb1517f04af5"
+      },
+      "memberCRC32": 2190220072,
+      "roundTripByteExact": true
+    },
+    "renderer/document-contracts.log": {
+      "sourcePath": "/mouse65-artifacts/source19/renderer/files/document-contracts.log",
+      "category": "all renderer JSON/log originals and actual Chromium profile; images excluded",
+      "encoding": "original",
+      "original": {
+        "bytes": 11305,
+        "sha256": "5e1da30ed883fd3ad1e7a1949bd7c4df78282dd55c45fad01b864b878231961f"
+      },
+      "stored": {
+        "bytes": 11305,
+        "sha256": "5e1da30ed883fd3ad1e7a1949bd7c4df78282dd55c45fad01b864b878231961f"
+      },
+      "memberCRC32": 2327136986,
+      "roundTripByteExact": true
+    },
+    "renderer/document-reader-contracts.log": {
+      "sourcePath": "/mouse65-artifacts/source19/renderer/files/document-reader-contracts.log",
+      "category": "all renderer JSON/log originals and actual Chromium profile; images excluded",
+      "encoding": "original",
+      "original": {
+        "bytes": 690,
+        "sha256": "450aca1c8fa49a5edb432209c3ead5239c4992c7e8783dfba5784289431cef6c"
+      },
+      "stored": {
+        "bytes": 690,
+        "sha256": "450aca1c8fa49a5edb432209c3ead5239c4992c7e8783dfba5784289431cef6c"
+      },
+      "memberCRC32": 835937924,
+      "roundTripByteExact": true
+    },
+    "renderer/documents/documents-ui.json": {
+      "sourcePath": "/mouse65-artifacts/source19/renderer/files/documents/documents-ui.json",
+      "category": "all renderer JSON/log originals and actual Chromium profile; images excluded",
+      "encoding": "original",
+      "original": {
+        "bytes": 40634,
+        "sha256": "51467d2f2d0364c46264bdd466686041cef21aac8fe5bf2a702fb4b6ce0665b0"
+      },
+      "stored": {
+        "bytes": 40634,
+        "sha256": "51467d2f2d0364c46264bdd466686041cef21aac8fe5bf2a702fb4b6ce0665b0"
+      },
+      "memberCRC32": 2564022712,
+      "roundTripByteExact": true
+    },
+    "renderer/documents-ui.log": {
+      "sourcePath": "/mouse65-artifacts/source19/renderer/files/documents-ui.log",
+      "category": "all renderer JSON/log originals and actual Chromium profile; images excluded",
+      "encoding": "original",
+      "original": {
+        "bytes": 24,
+        "sha256": "70796d36bde36fa00a229b34128e0b3fda2cfa91c849c88698209a800008016c"
+      },
+      "stored": {
+        "bytes": 24,
+        "sha256": "70796d36bde36fa00a229b34128e0b3fda2cfa91c849c88698209a800008016c"
+      },
+      "memberCRC32": 1051689519,
+      "roundTripByteExact": true
+    },
+    "renderer/editing-tools-contracts.log": {
+      "sourcePath": "/mouse65-artifacts/source19/renderer/files/editing-tools-contracts.log",
+      "category": "all renderer JSON/log originals and actual Chromium profile; images excluded",
+      "encoding": "original",
+      "original": {
+        "bytes": 42193,
+        "sha256": "6e2cfcfef692ecab4c29eb68b569ee0626660a0b6063677a77b402672a88a4bd"
+      },
+      "stored": {
+        "bytes": 42193,
+        "sha256": "6e2cfcfef692ecab4c29eb68b569ee0626660a0b6063677a77b402672a88a4bd"
+      },
+      "memberCRC32": 3587337090,
+      "roundTripByteExact": true
+    },
+    "renderer/gesture65-contracts.log": {
+      "sourcePath": "/mouse65-artifacts/source19/renderer/files/gesture65-contracts.log",
+      "category": "all renderer JSON/log originals and actual Chromium profile; images excluded",
+      "encoding": "original",
+      "original": {
+        "bytes": 35446,
+        "sha256": "f31724842160c8503880fe5006390b8dea2d14ed1cedcc73030f59daa5b750bd"
+      },
+      "stored": {
+        "bytes": 35446,
+        "sha256": "f31724842160c8503880fe5006390b8dea2d14ed1cedcc73030f59daa5b750bd"
+      },
+      "memberCRC32": 483835961,
+      "roundTripByteExact": true
+    },
+    "renderer/glass-capture-contracts.log": {
+      "sourcePath": "/mouse65-artifacts/source19/renderer/files/glass-capture-contracts.log",
+      "category": "all renderer JSON/log originals and actual Chromium profile; images excluded",
+      "encoding": "original",
+      "original": {
+        "bytes": 1799,
+        "sha256": "5ffae9fcd640acfe2f452d0dfa7f5a781af08feb3132bd8d43f70a5d302e6905"
+      },
+      "stored": {
+        "bytes": 1799,
+        "sha256": "5ffae9fcd640acfe2f452d0dfa7f5a781af08feb3132bd8d43f70a5d302e6905"
+      },
+      "memberCRC32": 1583033655,
+      "roundTripByteExact": true
+    },
+    "renderer/glass-persistence-contracts.log": {
+      "sourcePath": "/mouse65-artifacts/source19/renderer/files/glass-persistence-contracts.log",
+      "category": "all renderer JSON/log originals and actual Chromium profile; images excluded",
+      "encoding": "original",
+      "original": {
+        "bytes": 957,
+        "sha256": "30d393e224992d8d227aba55b57cab368f34026eeec82470cf8bb7fa7c96f9cd"
+      },
+      "stored": {
+        "bytes": 957,
+        "sha256": "30d393e224992d8d227aba55b57cab368f34026eeec82470cf8bb7fa7c96f9cd"
+      },
+      "memberCRC32": 3997256443,
+      "roundTripByteExact": true
+    },
+    "renderer/identity65-contracts.log": {
+      "sourcePath": "/mouse65-artifacts/source19/renderer/files/identity65-contracts.log",
+      "category": "all renderer JSON/log originals and actual Chromium profile; images excluded",
+      "encoding": "original",
+      "original": {
+        "bytes": 12210,
+        "sha256": "9035eb1e1989a366f4a8b29ae20735e8fede7cfd2457a142bed4aa08b5ffc8b4"
+      },
+      "stored": {
+        "bytes": 12210,
+        "sha256": "9035eb1e1989a366f4a8b29ae20735e8fede7cfd2457a142bed4aa08b5ffc8b4"
+      },
+      "memberCRC32": 2734995053,
+      "roundTripByteExact": true
+    },
+    "renderer/input-anchor/summary.json": {
+      "sourcePath": "/mouse65-artifacts/source19/renderer/files/input-anchor/summary.json",
+      "category": "all renderer JSON/log originals and actual Chromium profile; images excluded",
+      "encoding": "original",
+      "original": {
+        "bytes": 107394,
+        "sha256": "df8e8c026cad69114c38b3387abf2d9e86059d7f7584ba44855effd4d72c92e8"
+      },
+      "stored": {
+        "bytes": 107394,
+        "sha256": "df8e8c026cad69114c38b3387abf2d9e86059d7f7584ba44855effd4d72c92e8"
+      },
+      "memberCRC32": 1662507241,
+      "roundTripByteExact": true
+    },
+    "renderer/input-anchor-contracts.log": {
+      "sourcePath": "/mouse65-artifacts/source19/renderer/files/input-anchor-contracts.log",
+      "category": "all renderer JSON/log originals and actual Chromium profile; images excluded",
+      "encoding": "original",
+      "original": {
+        "bytes": 21002,
+        "sha256": "57bbc561d36698a1564230ef9a77b3269d436c951626dc201de3614b77816e0e"
+      },
+      "stored": {
+        "bytes": 21002,
+        "sha256": "57bbc561d36698a1564230ef9a77b3269d436c951626dc201de3614b77816e0e"
+      },
+      "memberCRC32": 3976533103,
+      "roundTripByteExact": true
+    },
+    "renderer/input-anchor-ui.log": {
+      "sourcePath": "/mouse65-artifacts/source19/renderer/files/input-anchor-ui.log",
+      "category": "all renderer JSON/log originals and actual Chromium profile; images excluded",
+      "encoding": "original",
+      "original": {
+        "bytes": 37,
+        "sha256": "e59754a90b7e71a12971f683fe038dc6eb14392f3ab09be371e4a93b8707d98e"
+      },
+      "stored": {
+        "bytes": 37,
+        "sha256": "e59754a90b7e71a12971f683fe038dc6eb14392f3ab09be371e4a93b8707d98e"
+      },
+      "memberCRC32": 3417437419,
+      "roundTripByteExact": true
+    },
+    "renderer/input-typing-reader-contracts.log": {
+      "sourcePath": "/mouse65-artifacts/source19/renderer/files/input-typing-reader-contracts.log",
+      "category": "all renderer JSON/log originals and actual Chromium profile; images excluded",
+      "encoding": "original",
+      "original": {
+        "bytes": 1491,
+        "sha256": "73a96fde8c7b4347262c4802ae5e7fd1c031f9ff587b9f09e44df0096767147a"
+      },
+      "stored": {
+        "bytes": 1491,
+        "sha256": "73a96fde8c7b4347262c4802ae5e7fd1c031f9ff587b9f09e44df0096767147a"
+      },
+      "memberCRC32": 2631249031,
+      "roundTripByteExact": true
+    },
+    "renderer/library-thumbnail-contracts.log": {
+      "sourcePath": "/mouse65-artifacts/source19/renderer/files/library-thumbnail-contracts.log",
+      "category": "all renderer JSON/log originals and actual Chromium profile; images excluded",
+      "encoding": "original",
+      "original": {
+        "bytes": 2264,
+        "sha256": "ea9d0b338868d47f15face0c228d6c66a019763593a50a85fc87a3045cccb936"
+      },
+      "stored": {
+        "bytes": 2264,
+        "sha256": "ea9d0b338868d47f15face0c228d6c66a019763593a50a85fc87a3045cccb936"
+      },
+      "memberCRC32": 1446267927,
+      "roundTripByteExact": true
+    },
+    "renderer/native-pointer-contracts.log": {
+      "sourcePath": "/mouse65-artifacts/source19/renderer/files/native-pointer-contracts.log",
+      "category": "all renderer JSON/log originals and actual Chromium profile; images excluded",
+      "encoding": "original",
+      "original": {
+        "bytes": 18561,
+        "sha256": "1c2932c55b5b562bef8bc81822e64a176bddc7c10df56a63afcbcfb13b4deb43"
+      },
+      "stored": {
+        "bytes": 18561,
+        "sha256": "1c2932c55b5b562bef8bc81822e64a176bddc7c10df56a63afcbcfb13b4deb43"
+      },
+      "memberCRC32": 4100020746,
+      "roundTripByteExact": true
+    },
+    "renderer/native-entrypoint-contracts.log": {
+      "sourcePath": "/mouse65-artifacts/source19/renderer/files/native-entrypoint-contracts.log",
+      "category": "all renderer JSON/log originals and actual Chromium profile; images excluded",
+      "encoding": "original",
+      "original": {
+        "bytes": 1983,
+        "sha256": "a5842b1f1106aaa053aaded9b13e48eb718386ed3a6390fd1f8ab7feadef272d"
+      },
+      "stored": {
+        "bytes": 1983,
+        "sha256": "a5842b1f1106aaa053aaded9b13e48eb718386ed3a6390fd1f8ab7feadef272d"
+      },
+      "memberCRC32": 3083214235,
+      "roundTripByteExact": true
+    },
+    "renderer/material-fixture-contracts.log": {
+      "sourcePath": "/mouse65-artifacts/source19/renderer/files/material-fixture-contracts.log",
+      "category": "all renderer JSON/log originals and actual Chromium profile; images excluded",
+      "encoding": "original",
+      "original": {
+        "bytes": 5033,
+        "sha256": "1fb21d1c664e854d8fb86b04c7a6de98fc592669aa0577a6994c0f8d3fc272bc"
+      },
+      "stored": {
+        "bytes": 5033,
+        "sha256": "1fb21d1c664e854d8fb86b04c7a6de98fc592669aa0577a6994c0f8d3fc272bc"
+      },
+      "memberCRC32": 236230465,
+      "roundTripByteExact": true
+    },
+    "renderer/notebook/notebook-restart-process.json": {
+      "sourcePath": "/mouse65-artifacts/source19/renderer/files/notebook/notebook-restart-process.json",
+      "category": "all renderer JSON/log originals and actual Chromium profile; images excluded",
+      "encoding": "original",
+      "original": {
+        "bytes": 2052,
+        "sha256": "57002225e0323f914d1d44faadb889ffb5bdd3632e63654652227476c08e8dd6"
+      },
+      "stored": {
+        "bytes": 2052,
+        "sha256": "57002225e0323f914d1d44faadb889ffb5bdd3632e63654652227476c08e8dd6"
+      },
+      "memberCRC32": 1099976889,
+      "roundTripByteExact": true
+    },
+    "renderer/notebook/notebook-restart-profile.json": {
+      "sourcePath": "/mouse65-artifacts/source19/renderer/files/notebook/notebook-restart-profile.json",
+      "category": "all renderer JSON/log originals and actual Chromium profile; images excluded",
+      "encoding": "original",
+      "original": {
+        "bytes": 1190,
+        "sha256": "087b22c6ecd406468ab2eead25b47b1d66b282e872ca55af4e93cf70f1809630"
+      },
+      "stored": {
+        "bytes": 1190,
+        "sha256": "087b22c6ecd406468ab2eead25b47b1d66b282e872ca55af4e93cf70f1809630"
+      },
+      "memberCRC32": 3320408860,
+      "roundTripByteExact": true
+    },
+    "renderer/notebook/owned-profile-tVaZfj/mouse-notebook/notes.json": {
+      "sourcePath": "/mouse65-artifacts/source19/renderer/files/notebook/owned-profile-tVaZfj/mouse-notebook/notes.json",
+      "category": "all renderer JSON/log originals and actual Chromium profile; images excluded",
+      "encoding": "original",
+      "original": {
+        "bytes": 1190,
+        "sha256": "087b22c6ecd406468ab2eead25b47b1d66b282e872ca55af4e93cf70f1809630"
+      },
+      "stored": {
+        "bytes": 1190,
+        "sha256": "087b22c6ecd406468ab2eead25b47b1d66b282e872ca55af4e93cf70f1809630"
+      },
+      "memberCRC32": 3320408860,
+      "roundTripByteExact": true
+    },
+    "renderer/notebook/summary.json": {
+      "sourcePath": "/mouse65-artifacts/source19/renderer/files/notebook/summary.json",
+      "category": "all renderer JSON/log originals and actual Chromium profile; images excluded",
+      "encoding": "original",
+      "original": {
+        "bytes": 53710,
+        "sha256": "5d3b8c5d618099d27a391c4b32ee80640639d67ac1fb46a7ca68527cfd4af3a3"
+      },
+      "stored": {
+        "bytes": 53710,
+        "sha256": "5d3b8c5d618099d27a391c4b32ee80640639d67ac1fb46a7ca68527cfd4af3a3"
+      },
+      "memberCRC32": 1016420053,
+      "roundTripByteExact": true
+    },
+    "renderer/notebook/progress.json": {
+      "sourcePath": "/mouse65-artifacts/source19/renderer/files/notebook/progress.json",
+      "category": "all renderer JSON/log originals and actual Chromium profile; images excluded",
+      "encoding": "original",
+      "original": {
+        "bytes": 39224,
+        "sha256": "64ead77fc5c2f9d4b5ff1a5629eef86d19aa63cf8b2ec48ba7f9fee94ea0f8d2"
+      },
+      "stored": {
+        "bytes": 39224,
+        "sha256": "64ead77fc5c2f9d4b5ff1a5629eef86d19aa63cf8b2ec48ba7f9fee94ea0f8d2"
+      },
+      "memberCRC32": 759520750,
+      "roundTripByteExact": true
+    },
+    "renderer/notebook-contracts.log": {
+      "sourcePath": "/mouse65-artifacts/source19/renderer/files/notebook-contracts.log",
+      "category": "all renderer JSON/log originals and actual Chromium profile; images excluded",
+      "encoding": "original",
+      "original": {
+        "bytes": 8957,
+        "sha256": "d4f45e4e24a46c76b25164e585906a2544e047c564c6ee5d08a5843bfe0dadd9"
+      },
+      "stored": {
+        "bytes": 8957,
+        "sha256": "d4f45e4e24a46c76b25164e585906a2544e047c564c6ee5d08a5843bfe0dadd9"
+      },
+      "memberCRC32": 1034398007,
+      "roundTripByteExact": true
+    },
+    "renderer/notebook-ui.log": {
+      "sourcePath": "/mouse65-artifacts/source19/renderer/files/notebook-ui.log",
+      "category": "all renderer JSON/log originals and actual Chromium profile; images excluded",
+      "encoding": "original",
+      "original": {
+        "bytes": 33,
+        "sha256": "1cc748dc6f231ec8711f618b8274ffc70326b91493b87bb25a89243dad581b45"
+      },
+      "stored": {
+        "bytes": 33,
+        "sha256": "1cc748dc6f231ec8711f618b8274ffc70326b91493b87bb25a89243dad581b45"
+      },
+      "memberCRC32": 2602867762,
+      "roundTripByteExact": true
+    },
+    "renderer/own-site-theme/summary.json": {
+      "sourcePath": "/mouse65-artifacts/source19/renderer/files/own-site-theme/summary.json",
+      "category": "all renderer JSON/log originals and actual Chromium profile; images excluded",
+      "encoding": "original",
+      "original": {
+        "bytes": 17036,
+        "sha256": "9e5caad3f49c087e28d2a8fa19fe0b849014ca9defbc0f841252dc2081fcabe1"
+      },
+      "stored": {
+        "bytes": 17036,
+        "sha256": "9e5caad3f49c087e28d2a8fa19fe0b849014ca9defbc0f841252dc2081fcabe1"
+      },
+      "memberCRC32": 1967771892,
+      "roundTripByteExact": true
+    },
+    "renderer/own-site-theme-ui.log": {
+      "sourcePath": "/mouse65-artifacts/source19/renderer/files/own-site-theme-ui.log",
+      "category": "all renderer JSON/log originals and actual Chromium profile; images excluded",
+      "encoding": "original",
+      "original": {
+        "bytes": 35,
+        "sha256": "ba1c6028b82dd06560400e185aba203afafdc049bad2080c90009f2377797bb2"
+      },
+      "stored": {
+        "bytes": 35,
+        "sha256": "ba1c6028b82dd06560400e185aba203afafdc049bad2080c90009f2377797bb2"
+      },
+      "memberCRC32": 2253348337,
+      "roundTripByteExact": true
+    },
+    "renderer/owner65-contracts.log": {
+      "sourcePath": "/mouse65-artifacts/source19/renderer/files/owner65-contracts.log",
+      "category": "all renderer JSON/log originals and actual Chromium profile; images excluded",
+      "encoding": "original",
+      "original": {
+        "bytes": 22557,
+        "sha256": "74639f9ad84feb905d6cc807040822c86215ec3e564cc1dc10bf587ef855ff14"
+      },
+      "stored": {
+        "bytes": 22557,
+        "sha256": "74639f9ad84feb905d6cc807040822c86215ec3e564cc1dc10bf587ef855ff14"
+      },
+      "memberCRC32": 969275431,
+      "roundTripByteExact": true
+    },
+    "renderer/page-theme-contracts.log": {
+      "sourcePath": "/mouse65-artifacts/source19/renderer/files/page-theme-contracts.log",
+      "category": "all renderer JSON/log originals and actual Chromium profile; images excluded",
+      "encoding": "original",
+      "original": {
+        "bytes": 5880,
+        "sha256": "66271a3eb837309cb748938f1ddb65da62b807d381f9c1762b6b58b2c18be40f"
+      },
+      "stored": {
+        "bytes": 5880,
+        "sha256": "66271a3eb837309cb748938f1ddb65da62b807d381f9c1762b6b58b2c18be40f"
+      },
+      "memberCRC32": 900085781,
+      "roundTripByteExact": true
+    },
+    "renderer/public-policy65-contracts.log": {
+      "sourcePath": "/mouse65-artifacts/source19/renderer/files/public-policy65-contracts.log",
+      "category": "all renderer JSON/log originals and actual Chromium profile; images excluded",
+      "encoding": "original",
+      "original": {
+        "bytes": 1943,
+        "sha256": "e0f0c45a6fd3b97e3ea8098a526c6b136157406193d5a8ade132a2e4bcf1cbf8"
+      },
+      "stored": {
+        "bytes": 1943,
+        "sha256": "e0f0c45a6fd3b97e3ea8098a526c6b136157406193d5a8ade132a2e4bcf1cbf8"
+      },
+      "memberCRC32": 3925638996,
+      "roundTripByteExact": true
+    },
+    "renderer/release65-readers.log": {
+      "sourcePath": "/mouse65-artifacts/source19/renderer/files/release65-readers.log",
+      "category": "all renderer JSON/log originals and actual Chromium profile; images excluded",
+      "encoding": "original",
+      "original": {
+        "bytes": 54410,
+        "sha256": "8264bccdc7e831cd21e0848d8b78cf7bd17e16d59b606d17ca57f53b8a3fd1bd"
+      },
+      "stored": {
+        "bytes": 54410,
+        "sha256": "8264bccdc7e831cd21e0848d8b78cf7bd17e16d59b606d17ca57f53b8a3fd1bd"
+      },
+      "memberCRC32": 3890128851,
+      "roundTripByteExact": true
+    },
+    "renderer/renderer-acceptance.json": {
+      "sourcePath": "/mouse65-artifacts/source19/renderer/files/renderer-acceptance.json",
+      "category": "all renderer JSON/log originals and actual Chromium profile; images excluded",
+      "encoding": "original",
+      "original": {
+        "bytes": 63191,
+        "sha256": "970907f91aae1bad492a33f04515d0a5abac6e42876fb5761b23284652f9a6cb"
+      },
+      "stored": {
+        "bytes": 63191,
+        "sha256": "970907f91aae1bad492a33f04515d0a5abac6e42876fb5761b23284652f9a6cb"
+      },
+      "memberCRC32": 3885392335,
+      "roundTripByteExact": true
+    },
+    "renderer/renderer-evidence.log": {
+      "sourcePath": "/mouse65-artifacts/source19/renderer/files/renderer-evidence.log",
+      "category": "all renderer JSON/log originals and actual Chromium profile; images excluded",
+      "encoding": "original",
+      "original": {
+        "bytes": 33,
+        "sha256": "2575bd2fc3680b0c14b9c4e6594583796f711ade84aaf7e3e8f4914fd0dc15d5"
+      },
+      "stored": {
+        "bytes": 33,
+        "sha256": "2575bd2fc3680b0c14b9c4e6594583796f711ade84aaf7e3e8f4914fd0dc15d5"
+      },
+      "memberCRC32": 748383966,
+      "roundTripByteExact": true
+    },
+    "renderer/renderer-reader-contracts.log": {
+      "sourcePath": "/mouse65-artifacts/source19/renderer/files/renderer-reader-contracts.log",
+      "category": "all renderer JSON/log originals and actual Chromium profile; images excluded",
+      "encoding": "original",
+      "original": {
+        "bytes": 2619,
+        "sha256": "cc4a16861f968277c72361e8ca3eba7db10020441026e9416697de09d946fb0c"
+      },
+      "stored": {
+        "bytes": 2619,
+        "sha256": "cc4a16861f968277c72361e8ca3eba7db10020441026e9416697de09d946fb0c"
+      },
+      "memberCRC32": 1093616902,
+      "roundTripByteExact": true
+    },
+    "renderer/room-capacity65-contracts.log": {
+      "sourcePath": "/mouse65-artifacts/source19/renderer/files/room-capacity65-contracts.log",
+      "category": "all renderer JSON/log originals and actual Chromium profile; images excluded",
+      "encoding": "original",
+      "original": {
+        "bytes": 6714,
+        "sha256": "f1b66252d9a219b40d5decc3bd03a3f7ba63017b49419b47a57e30176a22a031"
+      },
+      "stored": {
+        "bytes": 6714,
+        "sha256": "f1b66252d9a219b40d5decc3bd03a3f7ba63017b49419b47a57e30176a22a031"
+      },
+      "memberCRC32": 2261484246,
+      "roundTripByteExact": true
+    },
+    "renderer/room-raster/chrome-edges-raster.json.gz": {
+      "sourcePath": "/mouse65-artifacts/source19/renderer/files/room-raster/chrome-edges-raster.json",
+      "category": "all renderer JSON/log originals and actual Chromium profile; images excluded",
+      "encoding": "gzip-level9-mtime0-no-filename",
+      "original": {
+        "bytes": 391307,
+        "sha256": "28976256b72acaa4bd7943c82a18fa69303b8e937c52d26e5384cefff756afbb"
+      },
+      "stored": {
+        "bytes": 18075,
+        "sha256": "3be54fe8ce639e194015f873c192a34215ba0e128155a505edabdecd1be5b52f"
+      },
+      "memberCRC32": 1215123059,
+      "roundTripByteExact": true
+    },
+    "renderer/room-raster/room-surface-raster.json.gz": {
+      "sourcePath": "/mouse65-artifacts/source19/renderer/files/room-raster/room-surface-raster.json",
+      "category": "all renderer JSON/log originals and actual Chromium profile; images excluded",
+      "encoding": "gzip-level9-mtime0-no-filename",
+      "original": {
+        "bytes": 182480,
+        "sha256": "953a47c2374a173625e143b33fc6adf3c3b54c1e4fb1870812b39f3690e90753"
+      },
+      "stored": {
+        "bytes": 9350,
+        "sha256": "2c07e591c510494ffba59775256a610c68ae2c277c20ce8c8ee1784f97059183"
+      },
+      "memberCRC32": 3973364954,
+      "roundTripByteExact": true
+    },
+    "renderer/room-raster.log": {
+      "sourcePath": "/mouse65-artifacts/source19/renderer/files/room-raster.log",
+      "category": "all renderer JSON/log originals and actual Chromium profile; images excluded",
+      "encoding": "original",
+      "original": {
+        "bytes": 2486,
+        "sha256": "ff6306ba4cf195eb26d54e833915482e531f7a1abf76bc5f3ffbface5f189e40"
+      },
+      "stored": {
+        "bytes": 2486,
+        "sha256": "ff6306ba4cf195eb26d54e833915482e531f7a1abf76bc5f3ffbface5f189e40"
+      },
+      "memberCRC32": 3339169250,
+      "roundTripByteExact": true
+    },
+    "renderer/room-tabs/progress.json.gz": {
+      "sourcePath": "/mouse65-artifacts/source19/renderer/files/room-tabs/progress.json",
+      "category": "all renderer JSON/log originals and actual Chromium profile; images excluded",
+      "encoding": "gzip-level9-mtime0-no-filename",
+      "original": {
+        "bytes": 299837,
+        "sha256": "b3968cf6ef761e7434819e31121576bd7d78726b841d27bdefa329b3e0edc009"
+      },
+      "stored": {
+        "bytes": 12069,
+        "sha256": "f7d50463a3a19e811760f210e239cefc8b51523374198e654dc34e09631c8b20"
+      },
+      "memberCRC32": 2153948359,
+      "roundTripByteExact": true
+    },
+    "renderer/room-tabs/summary.json.gz": {
+      "sourcePath": "/mouse65-artifacts/source19/renderer/files/room-tabs/summary.json",
+      "category": "all renderer JSON/log originals and actual Chromium profile; images excluded",
+      "encoding": "gzip-level9-mtime0-no-filename",
+      "original": {
+        "bytes": 301352,
+        "sha256": "36040f4f6170640833b1a5f728515abe53b6aa23317363cf64dd0f198cbf42ee"
+      },
+      "stored": {
+        "bytes": 13027,
+        "sha256": "1ab38df1465eb6ae382e4e9e61528680559a1a64b2739c242cae0eb478b1c056"
+      },
+      "memberCRC32": 4017287709,
+      "roundTripByteExact": true
+    },
+    "renderer/room-tabs-ui.log": {
+      "sourcePath": "/mouse65-artifacts/source19/renderer/files/room-tabs-ui.log",
+      "category": "all renderer JSON/log originals and actual Chromium profile; images excluded",
+      "encoding": "original",
+      "original": {
+        "bytes": 27,
+        "sha256": "8f7ddf612538eb326c66e558ca50bd1496a5c1eeccb13dcf466d3d881b91cd2b"
+      },
+      "stored": {
+        "bytes": 27,
+        "sha256": "8f7ddf612538eb326c66e558ca50bd1496a5c1eeccb13dcf466d3d881b91cd2b"
+      },
+      "memberCRC32": 1900534435,
+      "roundTripByteExact": true
+    },
+    "renderer/search-account.log": {
+      "sourcePath": "/mouse65-artifacts/source19/renderer/files/search-account.log",
+      "category": "all renderer JSON/log originals and actual Chromium profile; images excluded",
+      "encoding": "original",
+      "original": {
+        "bytes": 11036,
+        "sha256": "31c34ee6d48c4594573fab317f8e91784efe93f9dd640e994b867168cf8707e0"
+      },
+      "stored": {
+        "bytes": 11036,
+        "sha256": "31c34ee6d48c4594573fab317f8e91784efe93f9dd640e994b867168cf8707e0"
+      },
+      "memberCRC32": 2894593498,
+      "roundTripByteExact": true
+    },
+    "renderer/start-page-ui.log": {
+      "sourcePath": "/mouse65-artifacts/source19/renderer/files/start-page-ui.log",
+      "category": "all renderer JSON/log originals and actual Chromium profile; images excluded",
+      "encoding": "original",
+      "original": {
+        "bytes": 26,
+        "sha256": "9971fa10ab44c37bd9d5478bca5c31dcf7c67e6085af644b1703f389db601fcc"
+      },
+      "stored": {
+        "bytes": 26,
+        "sha256": "9971fa10ab44c37bd9d5478bca5c31dcf7c67e6085af644b1703f389db601fcc"
+      },
+      "memberCRC32": 3357668946,
+      "roundTripByteExact": true
+    },
+    "renderer/start-page.log": {
+      "sourcePath": "/mouse65-artifacts/source19/renderer/files/start-page.log",
+      "category": "all renderer JSON/log originals and actual Chromium profile; images excluded",
+      "encoding": "original",
+      "original": {
+        "bytes": 12285,
+        "sha256": "f4cac2e50a88d7500b838c1768b0c05ddf639596da3640c02ed9b77eb1d8cff3"
+      },
+      "stored": {
+        "bytes": 12285,
+        "sha256": "f4cac2e50a88d7500b838c1768b0c05ddf639596da3640c02ed9b77eb1d8cff3"
+      },
+      "memberCRC32": 1419144026,
+      "roundTripByteExact": true
+    },
+    "renderer/start-page/start-ui.json": {
+      "sourcePath": "/mouse65-artifacts/source19/renderer/files/start-page/start-ui.json",
+      "category": "all renderer JSON/log originals and actual Chromium profile; images excluded",
+      "encoding": "original",
+      "original": {
+        "bytes": 18206,
+        "sha256": "91ff038b037745b0f39a4e6da84f291528e726b3b0c2d8baf9fff04382b16f25"
+      },
+      "stored": {
+        "bytes": 18206,
+        "sha256": "91ff038b037745b0f39a4e6da84f291528e726b3b0c2d8baf9fff04382b16f25"
+      },
+      "memberCRC32": 2521736820,
+      "roundTripByteExact": true
+    },
+    "renderer/theme-temperature65-contracts.log": {
+      "sourcePath": "/mouse65-artifacts/source19/renderer/files/theme-temperature65-contracts.log",
+      "category": "all renderer JSON/log originals and actual Chromium profile; images excluded",
+      "encoding": "original",
+      "original": {
+        "bytes": 3127,
+        "sha256": "a09060f26085465b729e45e89442e288f578101ee1594d135ad6e044cf7955ce"
+      },
+      "stored": {
+        "bytes": 3127,
+        "sha256": "a09060f26085465b729e45e89442e288f578101ee1594d135ad6e044cf7955ce"
+      },
+      "memberCRC32": 1375915448,
+      "roundTripByteExact": true
+    },
+    "renderer/ui/progress.json": {
+      "sourcePath": "/mouse65-artifacts/source19/renderer/files/ui/progress.json",
+      "category": "all renderer JSON/log originals and actual Chromium profile; images excluded",
+      "encoding": "original",
+      "original": {
+        "bytes": 62,
+        "sha256": "b1e5866258a9fc552ec5249efa81d9d8f32590d1110c614fa2fcf929f645da7e"
+      },
+      "stored": {
+        "bytes": 62,
+        "sha256": "b1e5866258a9fc552ec5249efa81d9d8f32590d1110c614fa2fcf929f645da7e"
+      },
+      "memberCRC32": 3873102419,
+      "roundTripByteExact": true
+    },
+    "renderer/ui/summary.json.gz": {
+      "sourcePath": "/mouse65-artifacts/source19/renderer/files/ui/summary.json",
+      "category": "all renderer JSON/log originals and actual Chromium profile; images excluded",
+      "encoding": "gzip-level9-mtime0-no-filename",
+      "original": {
+        "bytes": 187668,
+        "sha256": "fbb963f09354d899f0fa767e78f674cacede0c1bc3ed6563ce36ff194a8f7cc0"
+      },
+      "stored": {
+        "bytes": 12085,
+        "sha256": "e161debf044902266bceeba71aa93ca70e06962c490c64d2486bf22b34b2bf10"
+      },
+      "memberCRC32": 681310201,
+      "roundTripByteExact": true
+    },
+    "renderer/ui-contracts.log": {
+      "sourcePath": "/mouse65-artifacts/source19/renderer/files/ui-contracts.log",
+      "category": "all renderer JSON/log originals and actual Chromium profile; images excluded",
+      "encoding": "original",
+      "original": {
+        "bytes": 72657,
+        "sha256": "cc6b714f6b6645d4c46f643f17c8452d1109ffadf458cb4eeaff4de618777c22"
+      },
+      "stored": {
+        "bytes": 72657,
+        "sha256": "cc6b714f6b6645d4c46f643f17c8452d1109ffadf458cb4eeaff4de618777c22"
+      },
+      "memberCRC32": 3099101671,
+      "roundTripByteExact": true
+    },
+    "renderer/ui-shell.log": {
+      "sourcePath": "/mouse65-artifacts/source19/renderer/files/ui-shell.log",
+      "category": "all renderer JSON/log originals and actual Chromium profile; images excluded",
+      "encoding": "original",
+      "original": {
+        "bytes": 187668,
+        "sha256": "fbb963f09354d899f0fa767e78f674cacede0c1bc3ed6563ce36ff194a8f7cc0"
+      },
+      "stored": {
+        "bytes": 187668,
+        "sha256": "fbb963f09354d899f0fa767e78f674cacede0c1bc3ed6563ce36ff194a8f7cc0"
+      },
+      "memberCRC32": 681310201,
+      "roundTripByteExact": true
+    },
+    "renderer/update-driver.log": {
+      "sourcePath": "/mouse65-artifacts/source19/renderer/files/update-driver.log",
+      "category": "all renderer JSON/log originals and actual Chromium profile; images excluded",
+      "encoding": "original",
+      "original": {
+        "bytes": 3843,
+        "sha256": "19e1d621d372471cd94c6b85340ce4285f6f27c32ed66f47c3ad2f64e671b185"
+      },
+      "stored": {
+        "bytes": 3843,
+        "sha256": "19e1d621d372471cd94c6b85340ce4285f6f27c32ed66f47c3ad2f64e671b185"
+      },
+      "memberCRC32": 1790542985,
+      "roundTripByteExact": true
+    },
+    "renderer/update65-driver.log": {
+      "sourcePath": "/mouse65-artifacts/source19/renderer/files/update65-driver.log",
+      "category": "all renderer JSON/log originals and actual Chromium profile; images excluded",
+      "encoding": "original",
+      "original": {
+        "bytes": 15396,
+        "sha256": "572c8d8b8601575d5a5a09fe75fd1d4745a594693739b29f9d09f598f6416bf3"
+      },
+      "stored": {
+        "bytes": 15396,
+        "sha256": "572c8d8b8601575d5a5a09fe75fd1d4745a594693739b29f9d09f598f6416bf3"
+      },
+      "memberCRC32": 2062408720,
+      "roundTripByteExact": true
+    },
+    "renderer/upgrade-contracts.log": {
+      "sourcePath": "/mouse65-artifacts/source19/renderer/files/upgrade-contracts.log",
+      "category": "all renderer JSON/log originals and actual Chromium profile; images excluded",
+      "encoding": "original",
+      "original": {
+        "bytes": 3476,
+        "sha256": "3f2666c04abc29a4b6df6c952041338f2df180dbcd0e5c523caf0585220f3aad"
+      },
+      "stored": {
+        "bytes": 3476,
+        "sha256": "3f2666c04abc29a4b6df6c952041338f2df180dbcd0e5c523caf0585220f3aad"
+      },
+      "memberCRC32": 3007409186,
+      "roundTripByteExact": true
+    },
+    "metadata/renderer/independent-reader.json": {
+      "sourcePath": "/mouse65-artifacts/source19/renderer/independent-reader.json",
+      "category": "original independent renderer replay",
+      "encoding": "original",
+      "original": {
+        "bytes": 1244,
+        "sha256": "75f581c6d63c7f5e3268a2c4d1c74d68369c2583e29dac23abab0a8c044a091f"
+      },
+      "stored": {
+        "bytes": 1244,
+        "sha256": "75f581c6d63c7f5e3268a2c4d1c74d68369c2583e29dac23abab0a8c044a091f"
+      },
+      "memberCRC32": null,
+      "roundTripByteExact": true
+    },
+    "metadata/renderer/independent-reader.log": {
+      "sourcePath": "/mouse65-artifacts/source19/renderer/independent-reader.log",
+      "category": "original independent renderer replay",
+      "encoding": "original",
+      "original": {
+        "bytes": 33,
+        "sha256": "2575bd2fc3680b0c14b9c4e6594583796f711ade84aaf7e3e8f4914fd0dc15d5"
+      },
+      "stored": {
+        "bytes": 33,
+        "sha256": "2575bd2fc3680b0c14b9c4e6594583796f711ade84aaf7e3e8f4914fd0dc15d5"
+      },
+      "memberCRC32": null,
+      "roundTripByteExact": true
+    },
+    "metadata/renderer/independent-acceptance.json": {
+      "sourcePath": "/mouse65-artifacts/source19/renderer/independent-acceptance.json",
+      "category": "original independent renderer replay",
+      "encoding": "original",
+      "original": {
+        "bytes": 63191,
+        "sha256": "970907f91aae1bad492a33f04515d0a5abac6e42876fb5761b23284652f9a6cb"
+      },
+      "stored": {
+        "bytes": 63191,
+        "sha256": "970907f91aae1bad492a33f04515d0a5abac6e42876fb5761b23284652f9a6cb"
+      },
+      "memberCRC32": null,
+      "roundTripByteExact": true
+    },
+    "final-api/artifacts.json": {
+      "sourcePath": "/mouse65-artifacts/source19/final-api/artifacts.json",
+      "category": "original final API or complete native job log",
+      "encoding": "original",
+      "original": {
+        "bytes": 5364,
+        "sha256": "68ca89413cf9fa377eb720d71d1cd60fad203a1ff2f1509818c4a81174ebf983"
+      },
+      "stored": {
+        "bytes": 5364,
+        "sha256": "68ca89413cf9fa377eb720d71d1cd60fad203a1ff2f1509818c4a81174ebf983"
+      },
+      "memberCRC32": null,
+      "roundTripByteExact": true
+    },
+    "final-api/jobs.json": {
+      "sourcePath": "/mouse65-artifacts/source19/final-api/jobs.json",
+      "category": "original final API or complete native job log",
+      "encoding": "original",
+      "original": {
+        "bytes": 16775,
+        "sha256": "8ed7bfffda4a86854c2b02f010a52eb305088d693a35981207533bc4003f2085"
+      },
+      "stored": {
+        "bytes": 16775,
+        "sha256": "8ed7bfffda4a86854c2b02f010a52eb305088d693a35981207533bc4003f2085"
+      },
+      "memberCRC32": null,
+      "roundTripByteExact": true
+    },
+    "final-api/native-job.log": {
+      "sourcePath": "/mouse65-artifacts/source19/final-api/native-job.log",
+      "category": "original final API or complete native job log",
+      "encoding": "original",
+      "original": {
+        "bytes": 321886,
+        "sha256": "4be1022f7b4c83a0367d993af207456377d5d8982f4c6a50e7b5dc46a9c2b6a3"
+      },
+      "stored": {
+        "bytes": 321886,
+        "sha256": "4be1022f7b4c83a0367d993af207456377d5d8982f4c6a50e7b5dc46a9c2b6a3"
+      },
+      "memberCRC32": null,
+      "roundTripByteExact": true
+    },
+    "final-api/run.json": {
+      "sourcePath": "/mouse65-artifacts/source19/final-api/run.json",
+      "category": "original final API or complete native job log",
+      "encoding": "original",
+      "original": {
+        "bytes": 13512,
+        "sha256": "854438a76e90aa928f4c191ae98d34e60a54961041fecc7956382844e9d9f928"
+      },
+      "stored": {
+        "bytes": 13512,
+        "sha256": "854438a76e90aa928f4c191ae98d34e60a54961041fecc7956382844e9d9f928"
+      },
+      "memberCRC32": null,
+      "roundTripByteExact": true
+    }
+  },
+  "fileCount": 190,
+  "originalBytes": 46637894,
+  "storedBytes": 6717507,
+  "gzipFiles": 13,
+  "deterministicGzipSecondEncodingExact": true,
+  "everyDecompressedByteMatchesOriginal": true,
+  "archiveRehashes": 4,
+  "fullArchiveCRCReruns": 0,
+  "suiteRuns": 0,
+  "readerReruns": 0,
+  "downloads": 0,
+  "nativeActions": false,
+  "activation": false
+}

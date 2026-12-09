@@ -1,0 +1,108 @@
+{
+  "schema": 1,
+  "kind": "verbatim-json-values-extracted-from-original-receipt",
+  "original": {
+    "member": "installed-write.json",
+    "size": 17360388,
+    "sha256": "168b73688f251da4eaee69c9f1192ee792ebaf047bc37ef0a0c18632c0f6a89d"
+  },
+  "fields": {
+    "schema": 1,
+    "mode": "write",
+    "version": "6.0.65",
+    "platform": "darwin",
+    "arch": "arm64",
+    "pid": 25071,
+    "packaged": true,
+    "actualInstalled": true,
+    "fixtureOnly": true,
+    "source": {
+      "sha": "6de90d5c5363219bbc47a3ae526e0defa1a04847",
+      "runId": "47980820302",
+      "attempt": "1"
+    },
+    "execution": {
+      "sha": "6de90d5c5363219bbc47a3ae526e0defa1a04847",
+      "runId": "47980820302",
+      "attempt": "1"
+    },
+    "package": {
+      "name": "Mouse-Browser-6.0.65-mac-arm64.dmg",
+      "size": 134615666,
+      "sha256": "9db980866689fbe8c6b55c8f409af3ae76b4bf62c3742fdf42ec070d45b07173"
+    },
+    "installed": {
+      "executableSha256": "7fb46090d69a9fbd79c4394587d0cc0dd3b9b6f3c48724d4ad196d619623dfb3",
+      "asarSha256": "7a2941b226720ad2dbd1a3234e0efd7315993d2bf27bd71393f102b57b97ee5c"
+    },
+    "pass": false,
+    "failure": {
+      "name": "AssertionError",
+      "message": "Each visible top tab uses a translucent Glass tint"
+    }
+  },
+  "recordedCheckNames": [
+    "legacyPaneReconciled",
+    "glassStartup",
+    "portRetirement",
+    "chromeBars",
+    "quickPanels",
+    "updaterUI",
+    "roomTabs",
+    "switchesAndArchive",
+    "homeOverview",
+    "windowControls",
+    "retainedNavigation",
+    "accountAndSearch"
+  ],
+  "glassStartup": {
+    "afterRelaunch": false,
+    "initial": {
+      "state": {
+        "theme": "dark",
+        "colorScheme": "dark",
+        "requested": {
+          "top": false,
+          "bottom": false
+        },
+        "effective": {
+          "top": false,
+          "bottom": false
+        },
+        "reducedTransparency": false,
+        "material": null
+      },
+      "dataset": {
+        "nativeGlass": "false",
+        "glassTop": "false",
+        "glassBottom": "false"
+      },
+      "choice": "dark",
+      "tabs": [
+        {
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "linear-gradient(rgb(16, 21, 30) 50%, rgba(0, 0, 0, 0) calc(100% - 1px))",
+          "alpha": 0,
+          "opacity": 1
+        },
+        {
+          "background": "rgb(16, 21, 30)",
+          "image": "none",
+          "alpha": 1,
+          "opacity": 1
+        }
+      ],
+      "native": {
+        "attached": true,
+        "reducedTransparency": false,
+        "captureAlreadyAllowed": true,
+        "pid": 25071,
+        "windowNumber": 66,
+        "views": [],
+        "truncated": false
+      }
+    },
+    "unchangedPage": true
+  },
+  "nativeAcceptance": false
+}

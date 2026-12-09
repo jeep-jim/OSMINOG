@@ -1,0 +1,15 @@
+{
+  "schema": 1,
+  "verdict": "APPROVE_EXACT_FOUR_BLOCK_LOCAL_EXECUTION",
+  "toolCommit": "057bb7884c097fe1abb72e341ca08e1256629867",
+  "toolSHA256": "a3227d9f6f44340a4b8f123f35efc469fbd9b488b99ed5a777f0162cc2ce8942",
+  "method": "Root read all runner code: exact workflow YAML extraction; four expected steps only; no shell command rewriting; clean frozen tracked bytes and HEAD before/after; bash -e sequential execution with no retry; original logs, status and source manifest retained; exact counters with ambiguous/failed Python pass counts not invented.",
+  "testsExecutedByRootReview": false,
+  "executionNotYetStarted": true,
+  "limitations": [
+    "Local Node/Python version recorded separately from GitHub CI22/macOS.",
+    "Portable scripts cannot establish renderer or installed native behavior.",
+    "Root will inspect skipped/cancelled/fail counts independently after the run."
+  ],
+  "storage": "Output, cache and TMPDIR remain under a fresh /mouse65-artifacts directory."
+}

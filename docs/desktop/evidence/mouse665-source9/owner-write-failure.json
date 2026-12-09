@@ -1,0 +1,39 @@
+{
+  "schema": 1,
+  "version": "6.0.65",
+  "mode": "write",
+  "pid": 37675,
+  "platform": "darwin",
+  "arch": "arm64",
+  "fixtureOnly": true,
+  "actualInstalled": true,
+  "physicalUserDeviceVerified": false,
+  "source": {
+    "sha": "af03b3c6a3bebbf2ea6cbc5b7a009697bea37355",
+    "runId": "47987376220",
+    "attempt": "1"
+  },
+  "execution": {
+    "sha": "af03b3c6a3bebbf2ea6cbc5b7a009697bea37355",
+    "runId": "47987376220",
+    "attempt": "1"
+  },
+  "package": {
+    "name": "Mouse-Browser-6.0.65-mac-arm64.dmg",
+    "size": 134626411,
+    "sha256": "e1a422de729c22e2ec4fd35e55ef774c42563bff703c02513305e568155d1954"
+  },
+  "installed": {
+    "executableSha256": "53450ffa3d5f3ef419ad5c004cb675c1596fd0a1db5e03a6bbca459a1fcfccc5",
+    "asarSha256": "fa846995463ff9ec8fa53db4465a6c36a66d23a96101bfb77f2bbe3894c1a242",
+    "nativeAddonSha256": "7334b235a6ad692acbfe2c47721819b687316ac83458b9c5fc6e5284ec23a3a3"
+  },
+  "executable": "/Users/runner/work/_temp/mouse65-owner-xi6pwkqp/Installed/Mouse Browser.app/Contents/MacOS/Mouse Browser",
+  "executableSha256": "53450ffa3d5f3ef419ad5c004cb675c1596fd0a1db5e03a6bbca459a1fcfccc5",
+  "startedAt": 1796705309135,
+  "passed": false,
+  "error": {
+    "name": "AssertionError",
+    "message": "The expression evaluated to a falsy value:\n\n  assert.ok(row.after.events.some(event=>event.event==='before-input-event'&&event.type==='keyDown'&&event.key==='Escape'&&event.tabId===record.id))\n"
+  }
+}

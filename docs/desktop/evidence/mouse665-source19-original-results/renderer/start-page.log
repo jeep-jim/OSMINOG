@@ -1,0 +1,310 @@
+TAP version 13
+# Subtest: unchanged library notifications preserve bookmark/recent controls and decoded icon owners
+ok 1 - unchanged library notifications preserve bookmark/recent controls and decoded icon owners
+  ---
+  duration_ms: 3.933019
+  type: 'test'
+  ...
+# Subtest: real changes update their own lists, pagination and language without suppressing background preferences
+ok 2 - real changes update their own lists, pagination and language without suppressing background preferences
+  ---
+  duration_ms: 2.964385
+  type: 'test'
+  ...
+# Subtest: new favicon metadata refreshes only its own list without losing the other decoded controls
+ok 3 - new favicon metadata refreshes only its own list without losing the other decoded controls
+  ---
+  duration_ms: 1.055539
+  type: 'test'
+  ...
+# Subtest: Google uses the exact four Android brand paths locally; no network or text initial
+ok 4 - Google uses the exact four Android brand paths locally; no network or text initial
+  ---
+  duration_ms: 5.240478
+  type: 'test'
+  ...
+# Subtest: saved favicons decode before replacing the neutral icon and do not request the site
+ok 5 - saved favicons decode before replacing the neutral icon and do not request the site
+  ---
+  duration_ms: 0.683541
+  type: 'test'
+  ...
+# Subtest: a failed image or an unavailable icon leaves a graphic fallback
+ok 6 - a failed image or an unavailable icon leaves a graphic fallback
+  ---
+  duration_ms: 0.718078
+  type: 'test'
+  ...
+# Subtest: late provider replies and image decoding cannot overwrite a newer selection or detached owner
+ok 7 - late provider replies and image decoding cannot overwrite a newer selection or detached owner
+  ---
+  duration_ms: 0.662441
+  type: 'test'
+  ...
+# Subtest: one shared request serves favorite, recent and open-tab icons without rebuilding settled owners
+ok 8 - one shared request serves favorite, recent and open-tab icons without rebuilding settled owners
+  ---
+  duration_ms: 0.69965
+  type: 'test'
+  ...
+# Subtest: failed icon caching expires and new favicon metadata invalidates the old request
+ok 9 - failed icon caching expires and new favicon metadata invalidates the old request
+  ---
+  duration_ms: 0.934142
+  type: 'test'
+  ...
+# Subtest: an existing failed box retries on the next show after TTL without rebuilding a settled image
+ok 10 - an existing failed box retries on the next show after TTL without rebuilding a settled image
+  ---
+  duration_ms: 1.724617
+  type: 'test'
+  ...
+# Subtest: online retries failed existing boxes once per key and leaves pending, loaded and detached owners alone
+ok 11 - online retries failed existing boxes once per key and leaves pending, loaded and detached owners alone
+  ---
+  duration_ms: 0.637872
+  type: 'test'
+  ...
+# Subtest: a same-box decode failure can retry a cached response after TTL
+ok 12 - a same-box decode failure can retry a cached response after TTL
+  ---
+  duration_ms: 0.784035
+  type: 'test'
+  ...
+# Subtest: online during a pending request permits one retry after failure without concurrent duplicate loads
+ok 13 - online during a pending request permits one retry after failure without concurrent duplicate loads
+  ---
+  duration_ms: 0.775675
+  type: 'test'
+  ...
+# Subtest: a later retry for another failed box joins the already pending retry of its shared key
+ok 14 - a later retry for another failed box joins the already pending retry of its shared key
+  ---
+  duration_ms: 0.586163
+  type: 'test'
+  ...
+# Subtest: large start pages keep at most three pending icon requests
+ok 15 - large start pages keep at most three pending icon requests
+  ---
+  duration_ms: 1.19795
+  type: 'test'
+  ...
+# Subtest: raw external URLs and arbitrary data cannot bypass the bounded favicon loader
+ok 16 - raw external URLs and arbitrary data cannot bypass the bounded favicon loader
+  ---
+  duration_ms: 0.20717
+  type: 'test'
+  ...
+# Subtest: provider icon requests resolve only known IDs to their own favicon without credentials and are cached
+ok 17 - provider icon requests resolve only known IDs to their own favicon without credentials and are cached
+  ---
+  duration_ms: 5.99031
+  type: 'test'
+  ...
+# Subtest: trusted retries bypass settled backend failures but preserve pending deduplication for providers and sites
+ok 18 - trusted retries bypass settled backend failures but preserve pending deduplication for providers and sites
+  ---
+  duration_ms: 1.592005
+  type: 'test'
+  ...
+# Subtest: select-all applies to every matching page while excludes and active downloads survive
+ok 19 - select-all applies to every matching page while excludes and active downloads survive
+  ---
+  duration_ms: 5.61152
+  type: 'test'
+  ...
+# Subtest: unlimited bookmarks select-all snapshot is not truncated by the inbound ID batch bound
+ok 20 - unlimited bookmarks select-all snapshot is not truncated by the inbound ID batch bound
+  ---
+  duration_ms: 18.086615
+  type: 'test'
+  ...
+# Subtest: observed favicon is retained for exact visited records and saved origin bookmarks only
+ok 21 - observed favicon is retained for exact visited records and saved origin bookmarks only
+  ---
+  duration_ms: 1.121644
+  type: 'test'
+  ...
+# Subtest: library icon loading is restricted to saved websites, queued instead of dropping entries after four
+ok 22 - library icon loading is restricted to saved websites, queued instead of dropping entries after four
+  ---
+  duration_ms: 34.662684
+  type: 'test'
+  ...
+# Subtest: UI has one top toolbar, a count-adjacent show-all, scoped checkboxes and round remove controls
+ok 23 - UI has one top toolbar, a count-adjacent show-all, scoped checkboxes and round remove controls
+  ---
+  duration_ms: 0.81467
+  type: 'test'
+  ...
+# Subtest: only short plain searches are eligible for automatic remote suggestions
+ok 24 - only short plain searches are eligible for automatic remote suggestions
+  ---
+  duration_ms: 4.659756
+  type: 'test'
+  ...
+# Subtest: provider requests use only the selected fixed HTTPS origin and encoded typed query
+ok 25 - provider requests use only the selected fixed HTTPS origin and encoded typed query
+  ---
+  duration_ms: 0.658406
+  type: 'test'
+  ...
+# Subtest: the response parser accepts bound OpenSearch strings only and limits safe unique rows
+ok 26 - the response parser accepts bound OpenSearch strings only and limits safe unique rows
+  ---
+  duration_ms: 1.371668
+  type: 'test'
+  ...
+# Subtest: private, unavailable, invalid and stale-provider requests do not reach the transport
+ok 27 - private, unavailable, invalid and stale-provider requests do not reach the transport
+  ---
+  duration_ms: 0.55781
+  type: 'test'
+  ...
+# Subtest: new typing cancels its predecessor and a late response cannot replace current results
+ok 28 - new typing cancels its predecessor and a late response cannot replace current results
+  ---
+  duration_ms: 0.502291
+  type: 'test'
+  ...
+# Subtest: changing the provider, losing availability, explicit cancel and dispose discard in-flight data
+ok 29 - changing the provider, losing availability, explicit cancel and dispose discard in-flight data
+  ---
+  duration_ms: 0.612156
+  type: 'test'
+  ...
+# Subtest: separate home fields have separate cancellation and bounded concurrency
+ok 30 - separate home fields have separate cancellation and bounded concurrency
+  ---
+  duration_ms: 0.762695
+  type: 'test'
+  ...
+# Subtest: provider errors fail closed and the service never consults local library/history or persists data
+ok 31 - provider errors fail closed and the service never consults local library/history or persists data
+  ---
+  duration_ms: 0.275603
+  type: 'test'
+  ...
+# Subtest: test transport is absent by default and temporary transport restores even on a thrown fixture
+ok 32 - test transport is absent by default and temporary transport restores even on a thrown fixture
+  ---
+  duration_ms: 0.793094
+  type: 'test'
+  ...
+# Subtest: actual HTTPS transport sends no credentials/referrer and refuses redirects before reading a body
+ok 33 - actual HTTPS transport sends no credentials/referrer and refuses redirects before reading a body
+  ---
+  duration_ms: 2.735811
+  type: 'test'
+  ...
+# Subtest: actual HTTPS transport bounds streamed bytes and total time
+ok 34 - actual HTTPS transport bounds streamed bytes and total time
+  ---
+  duration_ms: 2.922104
+  type: 'test'
+  ...
+# Subtest: typing is debounced and only actual trusted non-IME input can request suggestions
+ok 35 - typing is debounced and only actual trusted non-IME input can request suggestions
+  ---
+  duration_ms: 10.474955
+  type: 'test'
+  ...
+# Subtest: late replies cannot repaint changed queries, provider choices, privacy or an unfocused field
+ok 36 - late replies cannot repaint changed queries, provider choices, privacy or an unfocused field
+  ---
+  duration_ms: 1.32396
+  type: 'test'
+  ...
+# Subtest: keyboard choices submit exact provider text once and stale row identities cannot select new results
+ok 37 - keyboard choices submit exact provider text once and stale row identities cannot select new results
+  ---
+  duration_ms: 0.79215
+  type: 'test'
+  ...
+# Subtest: unavailable or private suggestions leave direct typed submission intact
+ok 38 - unavailable or private suggestions leave direct typed submission intact
+  ---
+  duration_ms: 0.737003
+  type: 'test'
+  ...
+# Subtest: real renderer adapter exposes combobox state, navigates by keyboard and consumes one submission
+ok 39 - real renderer adapter exposes combobox state, navigates by keyboard and consumes one submission
+  ---
+  duration_ms: 260.629879
+  type: 'test'
+  ...
+# Subtest: pointer choice preserves the focused query, while Escape/blur/destroy close and cancel
+ok 40 - pointer choice preserves the focused query, while Escape/blur/destroy close and cancel
+  ---
+  duration_ms: 779.899638
+  type: 'test'
+  ...
+# Subtest: installed fixture hook requires every CI/profile/explicit smoke condition and is never IPC
+ok 41 - installed fixture hook requires every CI/profile/explicit smoke condition and is never IPC
+  ---
+  duration_ms: 5.91281
+  type: 'test'
+  ...
+# Subtest: actual start IPC cancels on shell navigation and discards a response from a replaced main frame
+ok 42 - actual start IPC cancels on shell navigation and discards a response from a replaced main frame
+  ---
+  duration_ms: 2.346093
+  type: 'test'
+  ...
+# Subtest: both shipped search buttons own opaque surfaces with at least7:1 control contrast
+ok 43 - both shipped search buttons own opaque surfaces with at least7:1 control contrast
+  ---
+  duration_ms: 2.776664
+  type: 'test'
+  ...
+# Subtest: the search field and both controls share one opaque surface without losing text contrast
+ok 44 - the search field and both controls share one opaque surface without losing text contrast
+  ---
+  duration_ms: 1.273449
+  type: 'test'
+  ...
+# Subtest: hover and expanded controls retain7:1 contrast while suggestion blur remains separate
+ok 45 - hover and expanded controls retain7:1 contrast while suggestion blur remains separate
+  ---
+  duration_ms: 1.768255
+  type: 'test'
+  ...
+# Subtest: visual bookmark addresses cannot open privileged schemes
+ok 46 - visual bookmark addresses cannot open privileged schemes
+  ---
+  duration_ms: 0.983953
+  type: 'test'
+  ...
+# Subtest: recent sites come only from real visits, ordered and deduplicated
+ok 47 - recent sites come only from real visits, ordered and deduplicated
+  ---
+  duration_ms: 1.60072
+  type: 'test'
+  ...
+# Subtest: bookmark collection survives 1305 additions and restart without trimming
+ok 48 - bookmark collection survives 1305 additions and restart without trimming
+  ---
+  duration_ms: 15.993694
+  type: 'test'
+  ...
+# Subtest: unchanged start tabs do not rewrite the profile on every webpage save; failed writes retry
+ok 49 - unchanged start tabs do not rewrite the profile on every webpage save; failed writes retry
+  ---
+  duration_ms: 6.591425
+  type: 'test'
+  ...
+# Subtest: window closure cancels suggestions and reaches the original browser disposal without reading the destroyed window
+ok 50 - window closure cancels suggestions and reaches the original browser disposal without reading the destroyed window
+  ---
+  duration_ms: 3.996476
+  type: 'test'
+  ...
+1..50
+# tests 50
+# suites 0
+# pass 50
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 1183.532689

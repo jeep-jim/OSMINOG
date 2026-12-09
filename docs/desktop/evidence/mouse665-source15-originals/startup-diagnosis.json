@@ -1,0 +1,49 @@
+{
+  "schema": 1,
+  "source": "2c7708b3149533c07d11645795cb6e005ec77911",
+  "runId": 48010608593,
+  "attempt": 1,
+  "jobId": 147292607705,
+  "overallAccepted": false,
+  "lastOriginalMarker": {
+    "phase": "identity:available:begin",
+    "pid": 38970
+  },
+  "mainThreadSamples": 654,
+  "observedBoundary": "synchronous OS Keychain read before shell creation",
+  "visiblePromptObserved": false,
+  "specificACLReasonEstablished": false,
+  "observerPreparationStatus": "compile-failed",
+  "observerActuallyExecuted": false,
+  "nativeSample": {
+    "name": "account-upgrade65-signed-read-startup.sample.txt",
+    "size": 252601,
+    "sha256": "c2385a44a537ff33e76516269cb88fbab4c82781a20394571035dc4fe57f1c0a"
+  },
+  "appLog": {
+    "name": "account-upgrade65-signed-read-app.log",
+    "size": 447,
+    "sha256": "669cfc6a9d5669aa53a1a27113503e6247524ca6ee5da50f6474ae9db5d38ac5"
+  },
+  "keychain": {
+    "schema": 1,
+    "testOnly": true,
+    "loginKeychainModified": false,
+    "originalSelectionStoredInMemoryOnly": true,
+    "ok": false,
+    "activated": true,
+    "restored": true,
+    "ownedKeychainRemoved": false,
+    "originalSelectionSHA256": "778ed9d11536e339aa6f724b097d5428d3bf87f7824b12b7306f3af0d94a59d0",
+    "originalSearchCount": 1,
+    "isolatedSearchCount": 1,
+    "scenarioSucceeded": false,
+    "ownedProcessesExitedBeforeRestore": false,
+    "cleanupErrors": [
+      "owned-process-exit-unverified"
+    ],
+    "cleanupDiagnostics": [],
+    "cleanupSucceeded": false
+  },
+  "scope": "Original Source15 diagnostics only. The successor changes the Swift SDK expression; native compilation and system-window observation remain required."
+}

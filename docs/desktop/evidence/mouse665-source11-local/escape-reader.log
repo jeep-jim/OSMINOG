@@ -1,0 +1,9 @@
+test_boolean_flags_are_not_numeric_native_flags (test_mouse665_fullscreen_escape.EscapeDelivery.test_boolean_flags_are_not_numeric_native_flags) ... ok
+test_boolean_tags_are_not_native_pair_tokens (test_mouse665_fullscreen_escape.EscapeDelivery.test_boolean_tags_are_not_native_pair_tokens) ... ok
+test_complete_native_pair_and_owning_exit (test_mouse665_fullscreen_escape.EscapeDelivery.test_complete_native_pair_and_owning_exit) ... ok
+test_missing_duplicated_modified_foreign_or_late_delivery_is_refused (test_mouse665_fullscreen_escape.EscapeDelivery.test_missing_duplicated_modified_foreign_or_late_delivery_is_refused) ... ok
+
+----------------------------------------------------------------------
+Ran 4 tests in 0.001s
+
+OK

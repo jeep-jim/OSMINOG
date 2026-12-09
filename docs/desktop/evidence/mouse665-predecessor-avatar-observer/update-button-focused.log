@@ -1,0 +1,28 @@
+✔ only actual published Mac64 selects native64 (2.924786ms)
+✔ the serialized installed-window guard accepts64 and rejects unrelated versions (14.462116ms)
+✔ recorded 47 CI geometry fits without becoming work-area maximized (0.501255ms)
+✔ actual preparation algorithm settles a normal inset and validates renderer geometry (1.033758ms)
+✔ recorded59 persistent zoomed frame is placed before the strict normal-mode readback (8.312743ms)
+✔ fitting never makes a still-maximized predecessor eligible for native clicks (6.549256ms)
+✔ serialized placement still refuses fullscreen, undersized and offscreen frames (8.988195ms)
+✔ maximized or invisible predecessor still fails before any native click (0.532312ms)
+✔ unchanged minimum size that cannot fit a normal window fails closed (0.40551ms)
+✔ profile probe permits only actual Mac64 baseline and Mac65 candidate (4.125424ms)
+✔ avatar observer only reads state in the actual published64 test shell (3.482926ms)
+✔ native first-run preparation observes modal, preserves identity and keeps its own ledger (1.293058ms)
+✔ a profile without a pending choice gets no synthetic dismissal or capture (0.34477ms)
+✔ a normal open picker or an existing avatar cannot be treated as a first-run offer (0.818403ms)
+✔ a pending flag alone does not authorize dismissal without an observed modal (0.299231ms)
+✔ failed native skip, altered identity and a still-open dialog fail closed (0.841498ms)
+✔ rejected target diagnostics keep the real clipping reason and open dialog observation (0.375295ms)
+✔ pending nonmodal refusal retains passive owned state without a post-timeout read or input (3.984142ms)
+✔ optional passive getter failures cannot mask the original pending-modal refusal (6.590508ms)
+✔ accepted avatar receipts keep their old observations and completion without passive failure fields (11.120127ms)
+ℹ tests 20
+ℹ suites 0
+ℹ pass 20
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 218.83015

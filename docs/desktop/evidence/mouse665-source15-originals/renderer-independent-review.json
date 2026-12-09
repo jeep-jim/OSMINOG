@@ -1,0 +1,183 @@
+{
+  "schema": 1,
+  "source": {
+    "sha": "2c7708b3149533c07d11645795cb6e005ec77911",
+    "runId": "48010608593",
+    "attempt": "1"
+  },
+  "artifact": {
+    "id": 16145664255,
+    "name": "mouse65-tv-contracts-1",
+    "size_in_bytes": 39536809,
+    "url": "https://api.github.com/repos/jeep-jim/OSMINOG/actions/artifacts/16145664255",
+    "archive_download_url": "https://api.github.com/repos/jeep-jim/OSMINOG/actions/artifacts/16145664255/zip",
+    "expired": false,
+    "created_at": "2026-12-08T07:37:16Z",
+    "expires_at": "2026-12-22T07:37:13Z",
+    "updated_at": "2026-12-08T07:37:16Z",
+    "digest": "sha256:a7a79b4c51f50b1a608c4ffaf4a73d774b27edadabba6e2f538e3981ecab53d2",
+    "workflow_run": {
+      "id": 48010608593,
+      "repository_id": 1345931696,
+      "head_repository_id": 1345931696,
+      "head_branch": "mouse/macos65-session-continuity",
+      "head_sha": "2c7708b3149533c07d11645795cb6e005ec77911"
+    }
+  },
+  "archive": {
+    "path": "/tmp/mouse65-source15-acceptance/archives/ui-contracts.zip",
+    "bytes": 39536809,
+    "sha256": "a7a79b4c51f50b1a608c4ffaf4a73d774b27edadabba6e2f538e3981ecab53d2",
+    "allMemberCRCValid": true,
+    "memberCount": 320,
+    "ordinaryFileCount": 320,
+    "uncompressedBytes": 48191174
+  },
+  "rendererReader": {
+    "exitCode": 0,
+    "invocations": 1,
+    "file": "/tmp/mouse65-source15-acceptance/renderer-independent.json",
+    "bytes": 62542,
+    "sha256": "050ed2b49019320da4b00e8dad9a319c35b9e27456d0db74c68f1f0e7a7ddac0",
+    "parsedEqualsOriginalCI": true,
+    "byteEqualsOriginalCI": true,
+    "passed": true,
+    "actualInstalledMac": false
+  },
+  "sectionsPassed": {
+    "notebook": true,
+    "ownSiteTheme": true,
+    "documents": true,
+    "inputCorrection": true,
+    "capture64": true,
+    "capturePreservation65": true,
+    "chromeEdges64": true,
+    "startPage65": true
+  },
+  "capturePreservation": {
+    "cases": 26,
+    "darwinMarkerCases": 14,
+    "win32MarkerCases": 12,
+    "errors": [],
+    "chromiumSandbox": true,
+    "actualInstalled": false
+  },
+  "startPage": {
+    "cases": [
+      {
+        "name": "dark-wide",
+        "viewport": {
+          "width": 1400,
+          "height": 1000
+        },
+        "searchForm": {
+          "x": 320,
+          "y": 114,
+          "width": 760,
+          "height": 60
+        },
+        "overflow": 0,
+        "providerLogo": "search-providers/google.svg",
+        "keyboardFocusRestored": true,
+        "iconOnlineRecovered": true
+      },
+      {
+        "name": "light-wide",
+        "viewport": {
+          "width": 1400,
+          "height": 1000
+        },
+        "searchForm": {
+          "x": 320,
+          "y": 114,
+          "width": 760,
+          "height": 60
+        },
+        "overflow": 0,
+        "providerLogo": "search-providers/google.svg",
+        "keyboardFocusRestored": true,
+        "iconOnlineRecovered": true
+      },
+      {
+        "name": "dark-plain",
+        "viewport": {
+          "width": 960,
+          "height": 850
+        },
+        "searchForm": {
+          "x": 100,
+          "y": 102,
+          "width": 760,
+          "height": 60
+        },
+        "overflow": 0,
+        "providerLogo": "search-providers/google.svg",
+        "keyboardFocusRestored": true,
+        "iconOnlineRecovered": true
+      },
+      {
+        "name": "light-narrow",
+        "viewport": {
+          "width": 380,
+          "height": 720
+        },
+        "searchForm": {
+          "x": 18,
+          "y": 52,
+          "width": 344,
+          "height": 50
+        },
+        "overflow": 0,
+        "providerLogo": "search-providers/google.svg",
+        "keyboardFocusRestored": null,
+        "iconOnlineRecovered": null
+      },
+      {
+        "name": "dark-room-tile",
+        "viewport": {
+          "width": 240,
+          "height": 190
+        },
+        "searchForm": {
+          "x": 12,
+          "y": 34,
+          "width": 216,
+          "height": 50
+        },
+        "overflow": 0,
+        "providerLogo": "search-providers/google.svg",
+        "keyboardFocusRestored": null,
+        "iconOnlineRecovered": null
+      }
+    ],
+    "actualNative": false
+  },
+  "chrome": {
+    "cases": 48,
+    "screenshots": 96
+  },
+  "visuallyReviewed": [
+    {
+      "name": "start-page/dark-wide.png",
+      "bytes": 847685,
+      "compressedBytes": 847537,
+      "crc32": "b79a1630",
+      "sha256": "f717a0bfe970c214c3c727c7f1f52d8f43498c69147db020859227bf351130ea"
+    },
+    {
+      "name": "start-page/dark-room-tile.png",
+      "bytes": 38785,
+      "compressedBytes": 38800,
+      "crc32": "af07fa08",
+      "sha256": "8f471b21bd79f1f11d9c9bd94023f211ba177444479d0b9a09a18376a2cfd952"
+    },
+    {
+      "name": "capture-preservation65/darwin-nora-button-frozen.png",
+      "bytes": 164171,
+      "compressedBytes": 150231,
+      "crc32": "b52b5b40",
+      "sha256": "840baa0607aa36df732bbc0a72f969ff1dab3b7b41bb91526dced845b7d9a9ec"
+    }
+  ],
+  "scope": "Original sandboxed Chromium renderer evidence only. The win32 marker is not an installed Windows run. Native Mac/Glass/OS-menu/upgrade acceptance is separate and is not claimed here."
+}

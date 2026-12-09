@@ -1,0 +1,359 @@
+{
+  "observations": {
+    "17": {
+      "source": "3be3fd9179bef4f51c083b4a8d33d51bbf9208d8",
+      "ok": true,
+      "wrapperOK": true,
+      "stage": "complete",
+      "elapsedMs": 36234,
+      "baseline": {
+        "name": "Mouse-Browser-6.0.64-mac-arm64.dmg",
+        "tag": "quadro-macos-v6.0.64-arm64",
+        "size": 134499671,
+        "sha256": "a6e4d55b554d78198421c3a6d5d17cd2c9574cdae2ee45bc927e10a6378dba3c",
+        "source": "e5c7d8a927fc320db8ff89d9599f438f136f3d23",
+        "url": "https://github.com/jeep-jim/OSMINOG-Releases/releases/download/quadro-macos-v6.0.64-arm64/Mouse-Browser-6.0.64-mac-arm64.dmg",
+        "updaterBlobSHA": "91ab363f926774825caf8055b2d3d81bf0d51264"
+      },
+      "oldProcess": {
+        "version": "6.0.64",
+        "platform": "darwin",
+        "arch": "arm64",
+        "pid": 52948,
+        "packaged": true,
+        "executable": "/Users/runner/work/_temp/mouse657-button-cs489dcq/Applications/Mouse Browser.app/Contents/MacOS/Mouse Browser",
+        "profile": "/Users/runner/Library/Application Support/Trader OS",
+        "appPath": "/Users/runner/work/_temp/mouse657-button-cs489dcq/Applications/Mouse Browser.app/Contents/Resources/app.asar",
+        "updaterBlobSHA": "91ab363f926774825caf8055b2d3d81bf0d51264",
+        "installerSha256": "d1afe1107ae9de1e9ab104a6fb88011cae60b751ecdb9f136ebde2bf6b6100aa",
+        "transportOnly": true,
+        "selectionUnchanged": true,
+        "verificationUnchanged": true,
+        "installerUnchanged": true
+      },
+      "predecessorPreparation": {
+        "schema": 1,
+        "version": "6.0.64",
+        "performed": true,
+        "complete": true,
+        "before": {
+          "profile": {
+            "avatarChoicePending": true,
+            "avatarPresent": false,
+            "preservedSha256": "6a03e7d6cd0d3c5375a84e5b861a710c11ba3f5c06a3fd5ee8fd943fb38a97ab"
+          },
+          "picker": {
+            "present": true,
+            "open": true,
+            "modal": true
+          }
+        },
+        "lastObserved": {
+          "profile": {
+            "avatarChoicePending": false,
+            "avatarPresent": false,
+            "preservedSha256": "6a03e7d6cd0d3c5375a84e5b861a710c11ba3f5c06a3fd5ee8fd943fb38a97ab"
+          },
+          "picker": {
+            "present": true,
+            "open": false,
+            "modal": false
+          }
+        },
+        "after": {
+          "profile": {
+            "avatarChoicePending": false,
+            "avatarPresent": false,
+            "preservedSha256": "6a03e7d6cd0d3c5375a84e5b861a710c11ba3f5c06a3fd5ee8fd943fb38a97ab"
+          },
+          "picker": {
+            "present": true,
+            "open": false,
+            "modal": false
+          }
+        }
+      },
+      "nativeInputs": 4,
+      "captures": 2,
+      "fixtureRequests": 2,
+      "preparationNativeInputs": 1,
+      "preparationCaptures": 1,
+      "failureCaptures": [],
+      "hasNavigatingIPCError": false,
+      "errorBeforeMouseReady": false,
+      "error": null,
+      "directReplacement": {
+        "mouse-637-upgrade.json": true,
+        "mouse-637-upgrade-write.json": true,
+        "mouse-637-upgrade-read.json": true
+      }
+    },
+    "18": {
+      "source": "2d9230e32e9f6a58782b0db0c313d2c172363121",
+      "ok": false,
+      "wrapperOK": false,
+      "stage": "predecessor-avatar",
+      "elapsedMs": 29630,
+      "baseline": {
+        "name": "Mouse-Browser-6.0.64-mac-arm64.dmg",
+        "tag": "quadro-macos-v6.0.64-arm64",
+        "size": 134499671,
+        "sha256": "a6e4d55b554d78198421c3a6d5d17cd2c9574cdae2ee45bc927e10a6378dba3c",
+        "source": "e5c7d8a927fc320db8ff89d9599f438f136f3d23",
+        "url": "https://github.com/jeep-jim/OSMINOG-Releases/releases/download/quadro-macos-v6.0.64-arm64/Mouse-Browser-6.0.64-mac-arm64.dmg",
+        "updaterBlobSHA": "91ab363f926774825caf8055b2d3d81bf0d51264"
+      },
+      "oldProcess": {
+        "version": "6.0.64",
+        "platform": "darwin",
+        "arch": "arm64",
+        "pid": 49407,
+        "packaged": true,
+        "executable": "/Users/runner/work/_temp/mouse657-button-nkot0u0w/Applications/Mouse Browser.app/Contents/MacOS/Mouse Browser",
+        "profile": "/Users/runner/Library/Application Support/Trader OS",
+        "appPath": "/Users/runner/work/_temp/mouse657-button-nkot0u0w/Applications/Mouse Browser.app/Contents/Resources/app.asar",
+        "updaterBlobSHA": "91ab363f926774825caf8055b2d3d81bf0d51264",
+        "installerSha256": "d1afe1107ae9de1e9ab104a6fb88011cae60b751ecdb9f136ebde2bf6b6100aa",
+        "transportOnly": true,
+        "selectionUnchanged": true,
+        "verificationUnchanged": true,
+        "installerUnchanged": true
+      },
+      "predecessorPreparation": {
+        "schema": 1,
+        "version": "6.0.64",
+        "performed": false,
+        "complete": false,
+        "before": {
+          "profile": {
+            "avatarChoicePending": true,
+            "avatarPresent": false,
+            "preservedSha256": "5fbf614aa1452b314cb831b958045807f66b405b0e2665ab01017533520acac8"
+          },
+          "picker": {
+            "present": true,
+            "open": false,
+            "modal": false
+          }
+        },
+        "lastObserved": {
+          "profile": {
+            "avatarChoicePending": true,
+            "avatarPresent": false,
+            "preservedSha256": "5fbf614aa1452b314cb831b958045807f66b405b0e2665ab01017533520acac8"
+          },
+          "picker": {
+            "present": true,
+            "open": false,
+            "modal": false
+          }
+        }
+      },
+      "nativeInputs": 0,
+      "captures": 0,
+      "fixtureRequests": 0,
+      "preparationNativeInputs": 0,
+      "preparationCaptures": 0,
+      "failureCaptures": [
+        {
+          "filename": "mouse-637-update-button-failure.png",
+          "bytes": 27970,
+          "sha256": "bea2c48ab8066183500227dcc3fabd643fddb1fa934c8f6de9b233b2ebba8b3c",
+          "source": "installed shell compositor",
+          "width": 1024,
+          "height": 674
+        }
+      ],
+      "hasNavigatingIPCError": true,
+      "errorBeforeMouseReady": true,
+      "error": {
+        "stage": "predecessor-avatar",
+        "message": "observed published64 first-run avatar offer: false",
+        "stack": "Error: observed published64 first-run avatar offer: false\n    at until (/Users/runner/work/OSMINOG/OSMINOG/tools/mouse665-update-button.cjs:251:220)\n    at async preparePredecessorAvatar (/Users/runner/work/OSMINOG/OSMINOG/tools/mouse665-update-button.cjs:204:17)\n    at async main (/Users/runner/work/OSMINOG/OSMINOG/tools/mouse665-update-button.cjs:320:3)"
+      },
+      "directReplacement": {
+        "mouse-637-upgrade.json": true,
+        "mouse-637-upgrade-write.json": true,
+        "mouse-637-upgrade-read.json": true
+      }
+    }
+  },
+  "rawOriginals": [
+    {
+      "source": "3be3fd9179bef4f51c083b4a8d33d51bbf9208d8",
+      "path": "/mouse65-artifacts/source17/full-native/files/upgrades/mac64/mouse-637-update-button-native.json",
+      "bytes": 58447,
+      "sha256": "49bb0c8787fbfbf76aed613f1e967a68ca99a5faec53ca8962dba781ab0d6a6e",
+      "sharedOriginalMemberMatched": true
+    },
+    {
+      "source": "3be3fd9179bef4f51c083b4a8d33d51bbf9208d8",
+      "path": "/mouse65-artifacts/source17/full-native/files/upgrades/mac64/mouse-637-update-button-native-app.log",
+      "bytes": 1791,
+      "sha256": "394a7ad1f7bdbbaf2939b07cfa83798695eb08c4dfc8c96e460bfca79549ffcc",
+      "sharedOriginalMemberMatched": true
+    },
+    {
+      "source": "3be3fd9179bef4f51c083b4a8d33d51bbf9208d8",
+      "path": "/mouse65-artifacts/source17/full-native/files/upgrades/mac64/mouse-637-update-button-native.log",
+      "bytes": 36,
+      "sha256": "c3c0da4cde56c3796222fdee45edb4149cdc306a46e12d7be6e73d1381a1387c",
+      "sharedOriginalMemberMatched": true
+    },
+    {
+      "source": "3be3fd9179bef4f51c083b4a8d33d51bbf9208d8",
+      "path": "/mouse65-artifacts/source17/full-native/files/upgrades/mac64/mouse-637-update-button.json",
+      "bytes": 76765,
+      "sha256": "4f23d3eb4bb7dcace6dece5352e99f6ab79638e9382cab7d262857ced0a19cf9",
+      "sharedOriginalMemberMatched": true
+    },
+    {
+      "source": "3be3fd9179bef4f51c083b4a8d33d51bbf9208d8",
+      "path": "/mouse65-artifacts/source17/full-native/files/upgrades/mac64/mouse-637-upgrade.json",
+      "bytes": 5269,
+      "sha256": "624bc76083b422809fde1ad2f585b3fa2ea8d14a71c44db12ba1bf0db0ac2f27",
+      "sharedOriginalMemberMatched": true
+    },
+    {
+      "source": "3be3fd9179bef4f51c083b4a8d33d51bbf9208d8",
+      "path": "/mouse65-artifacts/source17/full-native/files/upgrades/mac64/mouse-637-upgrade-write.json",
+      "bytes": 1512,
+      "sha256": "3ca3a6c9fe69d830495672acfe7dc9cad3e107e6dc9457a4168b230351e4a2b8",
+      "sharedOriginalMemberMatched": true
+    },
+    {
+      "source": "3be3fd9179bef4f51c083b4a8d33d51bbf9208d8",
+      "path": "/mouse65-artifacts/source17/full-native/files/upgrades/mac64/mouse-637-upgrade-read.json",
+      "bytes": 1511,
+      "sha256": "ce67c77a7e2c1af62edbac13997799be47100e747e92291279a860f7e93d9b46",
+      "sharedOriginalMemberMatched": true
+    },
+    {
+      "source": "3be3fd9179bef4f51c083b4a8d33d51bbf9208d8",
+      "path": "/mouse65-artifacts/source17/full-native/files/upgrades/mac64/mouse-637-update-button-predecessor-avatar.png",
+      "bytes": 272139,
+      "sha256": "0a6eeaa044f884a72b41b305850df3fdd8f85bbe6cc046e269b68d5a3eb647b2",
+      "sharedOriginalMemberMatched": true
+    },
+    {
+      "source": "2d9230e32e9f6a58782b0db0c313d2c172363121",
+      "path": "/mouse65-artifacts/source18/full-native/files/upgrades/mac64/mouse-637-update-button-native.json",
+      "bytes": 3761,
+      "sha256": "a385f5081a426445a5b19cd4ae34e0d7e832c32c2f0998fd0b87a577c2eb44fa",
+      "sharedOriginalMemberMatched": true
+    },
+    {
+      "source": "2d9230e32e9f6a58782b0db0c313d2c172363121",
+      "path": "/mouse65-artifacts/source18/full-native/files/upgrades/mac64/mouse-637-update-button-native-app.log",
+      "bytes": 1938,
+      "sha256": "7de654ef39f2a97eeab8d559d6c646f925392316b2a69c42f532402e29cb6b89",
+      "sharedOriginalMemberMatched": true
+    },
+    {
+      "source": "2d9230e32e9f6a58782b0db0c313d2c172363121",
+      "path": "/mouse65-artifacts/source18/full-native/files/upgrades/mac64/mouse-637-update-button-native.log",
+      "bytes": 358,
+      "sha256": "3cc70700dd531b9ae0b6899305705bec6d476db372e64856c508aaa015d354f9",
+      "sharedOriginalMemberMatched": true
+    },
+    {
+      "source": "2d9230e32e9f6a58782b0db0c313d2c172363121",
+      "path": "/mouse65-artifacts/source18/full-native/files/upgrades/mac64/mouse-637-update-button.json",
+      "bytes": 4856,
+      "sha256": "c902afa1ebaec37460ce899397662981ab32903d5b249bcdb3383d12a6b37a8e",
+      "sharedOriginalMemberMatched": true
+    },
+    {
+      "source": "2d9230e32e9f6a58782b0db0c313d2c172363121",
+      "path": "/mouse65-artifacts/source18/full-native/files/upgrades/mac64/mouse-637-upgrade.json",
+      "bytes": 5269,
+      "sha256": "0488cf90fafea2d09c7d280468514339a90b8bac4e88b2d14454690ac8e73658",
+      "sharedOriginalMemberMatched": true
+    },
+    {
+      "source": "2d9230e32e9f6a58782b0db0c313d2c172363121",
+      "path": "/mouse65-artifacts/source18/full-native/files/upgrades/mac64/mouse-637-upgrade-write.json",
+      "bytes": 1512,
+      "sha256": "44288010fa1661bdca1b1346acecd204f540ea5312906fb81252dee0352771cd",
+      "sharedOriginalMemberMatched": true
+    },
+    {
+      "source": "2d9230e32e9f6a58782b0db0c313d2c172363121",
+      "path": "/mouse65-artifacts/source18/full-native/files/upgrades/mac64/mouse-637-upgrade-read.json",
+      "bytes": 1511,
+      "sha256": "6b8e88f0f180f619676a721e2d697c7b5f3708bcbbc5172904521e29e9e4a292",
+      "sharedOriginalMemberMatched": true
+    },
+    {
+      "source": "2d9230e32e9f6a58782b0db0c313d2c172363121",
+      "path": "/mouse65-artifacts/source18/full-native/files/upgrades/mac64/mouse-637-update-button-failure.png",
+      "bytes": 27970,
+      "sha256": "bea2c48ab8066183500227dcc3fabd643fddb1fa934c8f6de9b233b2ebba8b3c",
+      "sharedOriginalMemberMatched": true
+    }
+  ],
+  "archives": [
+    {
+      "source": "3be3fd9179bef4f51c083b4a8d33d51bbf9208d8",
+      "artifactId": 16158294754,
+      "runId": 48039342857,
+      "size": 32409120,
+      "digest": "sha256:9cde9e81989b5009a0c00d3ed9f95bdcd655e9ea0c95fc56f53bdad680ddf7ff",
+      "existingFullVerification": "/mouse65-artifacts/source17/full-native/verification.json",
+      "redownloaded": false
+    },
+    {
+      "source": "2d9230e32e9f6a58782b0db0c313d2c172363121",
+      "artifactId": 16167960992,
+      "runId": 48056171123,
+      "size": 20942510,
+      "digest": "sha256:3ed4bc4108608af3b6fb349be7cad9d0e8f50b445fed211e5a5f56687ced5a9a",
+      "existingFullVerification": "/mouse65-artifacts/source18/full-native/verification.json",
+      "redownloaded": false
+    }
+  ],
+  "unchangedSource17To18": [
+    {
+      "path": "tools/mouse665-update-button.cjs",
+      "bytes": 39707,
+      "sha256": "ab318bc6ccb041eb16b46cc620705aac6ce0af4d13e8cbb534bd9e4b4394d047",
+      "source17EqualsSource18": true
+    },
+    {
+      "path": "tools/mouse665-update-button.py",
+      "bytes": 27108,
+      "sha256": "332d393b8ecd66ecd2cfed93137e97d36ab3748be11c92fa5026b93ee5d42d92",
+      "source17EqualsSource18": true
+    },
+    {
+      "path": "tools/mouse665-update-button.test.cjs",
+      "bytes": 15529,
+      "sha256": "2cd0779905809a6b05d3fd5181361140f1c0f55caa9b89ac1aa356a7f85c0c63",
+      "source17EqualsSource18": true
+    },
+    {
+      "path": "desktop/mouse/avatar-picker.js",
+      "bytes": 15227,
+      "sha256": "3bc306523769241d37f98bb449c537199ccad54c962175e4d13d623b93457ee9",
+      "source17EqualsSource18": true
+    },
+    {
+      "path": "desktop/mouse/settings-panel.js",
+      "bytes": 49578,
+      "sha256": "a75a3793599cb215531139377551284cfa76a7a73a8d16eaa127d69c78b2a11c",
+      "source17EqualsSource18": true
+    },
+    {
+      "path": "desktop/mouse/overlays.js",
+      "bytes": 11451,
+      "sha256": "979c1aa7d9656cbcdbce12b12f6ea0bb261b2be09fddd8d788aa5cc1eabcb224",
+      "source17EqualsSource18": true
+    },
+    {
+      "path": "desktop/mouse-settings-overlay.cjs",
+      "bytes": 6401,
+      "sha256": "21730465cf793087dc21e03384a68356b8ec24e290aa450f6be6f986f987b7f6",
+      "source17EqualsSource18": true
+    }
+  ]
+}

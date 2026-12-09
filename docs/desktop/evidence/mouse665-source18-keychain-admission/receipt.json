@@ -1,0 +1,235 @@
+{
+  "schema": 1,
+  "status": "portable-complete-native-pending",
+  "base": "90ba7f1dd362071d2cc8647139758ff9f63797a0",
+  "codeFiles": [
+    {
+      "path": "tools/mouse665-account-upgrade-evidence.py",
+      "bytes": 22832,
+      "sha256": "22a7b866c7b7e02973062c20f0bb9523b893cea5407cad14d7056f8b2344a7e1",
+      "sourceClosure": true,
+      "accountClosure": true,
+      "packagedRuntime": false
+    },
+    {
+      "path": "tools/mouse665-account-upgrade.py",
+      "bytes": 21924,
+      "sha256": "33a2735bda4c26f66fb09ae983c4d43d45f77875752a4081f16494443118b86a",
+      "sourceClosure": true,
+      "accountClosure": true,
+      "packagedRuntime": false
+    },
+    {
+      "path": "tools/mouse665-keychain-consent-evidence.py",
+      "bytes": 25495,
+      "sha256": "e18128d649d7e1b34b37497be68317d932aca23ef128b59c4b370db6e89d179d",
+      "sourceClosure": true,
+      "accountClosure": true,
+      "packagedRuntime": false
+    },
+    {
+      "path": "tools/mouse665-keychain-consent.py",
+      "bytes": 28220,
+      "sha256": "dae1d1c495c1c27b4e4170a93e97fe7880b1f7bc4142fb365b7aae85cbeb618e",
+      "sourceClosure": true,
+      "accountClosure": true,
+      "packagedRuntime": false
+    },
+    {
+      "path": "tools/mouse665-keychain-consent.swift",
+      "bytes": 50266,
+      "sha256": "31b01b6dc03b3b9c60552eadb49af3bae7d4ffdc66a2fe9f4f52e72d7b63f000",
+      "sourceClosure": true,
+      "accountClosure": true,
+      "packagedRuntime": false
+    },
+    {
+      "path": "tools/test_mouse665_account_upgrade_evidence.py",
+      "bytes": 20159,
+      "sha256": "6468693440a79f0a4d6dcc2bde0690ac99a05f61a1f6402d75ef99e6679aab00",
+      "sourceClosure": true,
+      "accountClosure": true,
+      "packagedRuntime": false
+    },
+    {
+      "path": "tools/test_mouse665_keychain_consent.py",
+      "bytes": 41596,
+      "sha256": "c79fb45fa34b52cbf880c66923c9d83378fd0d72cb62c816a90cc0f13cc91cea",
+      "sourceClosure": true,
+      "accountClosure": true,
+      "packagedRuntime": false
+    }
+  ],
+  "actualSource18": {
+    "source": "2d9230e32e9f6a58782b0db0c313d2c172363121",
+    "run": 48056171123,
+    "attempt": 1,
+    "nativeArtifact": 16167960992,
+    "wholeRun": "failure",
+    "onlyChangedObservedFileStat": "inode",
+    "new65Admitted": false
+  },
+  "newScope": "one conditional authenticated inode admission after actual closed64 replacement and before65 launch, private synthetic fixture only",
+  "positivePortableCases": [
+    "unchanged-inode no Security child",
+    "rotated inode, initially unlocked",
+    "rotated inode, initially locked and restored",
+    "real local Python anonymous pipe",
+    "full14-file rotated evidence"
+  ],
+  "negativePortableCases": [
+    "wrong material returned by synthetic API transcript",
+    "not actually locked despite unlock success",
+    "foreign helper PID or private-material parent",
+    "foreign UID/keychain/device",
+    "live owned process before or after",
+    "second replacement or symlink",
+    "expired absolute deadline and killed child",
+    "second admission attempt",
+    "future live inode substitution",
+    "missing raw admission",
+    "fully rehashed invalid locked-status transcript",
+    "missing verified native exits",
+    "forbidden private evidence field; generated material remains absent from artifacts"
+  ],
+  "finalTests": {
+    "command": [
+      "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+      "-B",
+      "-m",
+      "unittest",
+      "tools/test_mouse665_keychain_consent.py",
+      "tools/test_mouse665_account_upgrade_evidence.py",
+      "tools/test_mouse665_account_upgrade.py"
+    ],
+    "passed": 47,
+    "failed": 0,
+    "skipped": 0,
+    "returncode": 0,
+    "durationSeconds": 0.8357589244842529,
+    "log": "focused-final.log"
+  },
+  "intermediateTests": [
+    {
+      "metadata": "focused-attempt1.json",
+      "passed": 33
+    },
+    {
+      "metadata": "focused-attempt2.json",
+      "passed": 46
+    }
+  ],
+  "nativeValidation": {
+    "swiftCompilerAvailableLocally": false,
+    "SecurityActionsLocally": false,
+    "AXActionsLocally": false,
+    "actualMacAdmission": false,
+    "actualMacWrongMaterialTest": false,
+    "actualSignedMigration": false
+  },
+  "retained": {
+    "files": [
+      "tools/mouse-637-test-keychain.py",
+      "tools/mouse665-startup-observer.swift",
+      "tools/mouse665-keychain-consent.cjs",
+      "tools/mouse665-account-upgrade.cjs",
+      "tools/mouse665-update-button.py",
+      ".github/workflows/mouse-macos-ui65.yml",
+      "desktop/mouse-account-client.cjs",
+      "desktop/mouse-profile-context.cjs",
+      "desktop/mouse-password-vault.cjs",
+      "desktop/mouse-password-device-store.cjs",
+      "desktop/mouse-main.cjs",
+      "tools/mouse665-macos-native.py"
+    ],
+    "pythonMethods": [
+      "OwnedFixtureKeychain._owned_file",
+      "native_exit_facts",
+      "isolated_signed_native",
+      "replace_closed_predecessor"
+    ],
+    "swiftMethods": [
+      "create",
+      "consent",
+      "resourceCheck",
+      "selectionCheck",
+      "candidateFiles",
+      "processFact",
+      "armDeadline"
+    ],
+    "sourceFileCount": 492,
+    "packagedFileCount": 226,
+    "changedPackagedRuntimeFiles": 0
+  },
+  "boundaries": [
+    "Original creation raw and ownedConsentResource remain immutable.",
+    "Only the unlock bit is restored; full status flag equality is not claimed.",
+    "SIGALRM may leave incomplete stdout; exit and output hashes do not establish partial action history or restoration.",
+    "Closed private resource plus no competing clients is required; public Security APIs are separate calls, not an atomic FD-based authentication.",
+    "Authentication covers the DBBlob identified in pinned primary source, not whole-file integrity/anti-rollback or exact installed framework equivalence.",
+    "Future live or cleanup inode changes remain hard refusals.",
+    "No source/reference/publisher activation or production runtime change."
+  ],
+  "evidenceFiles": [
+    {
+      "file": "README.md",
+      "bytes": 8816,
+      "sha256": "9285fba21511a4f4931ad73dd9440ce6373093d322ead861178db78932631d25"
+    },
+    {
+      "file": "focused-attempt1.json",
+      "bytes": 326,
+      "sha256": "ea459971a50ad38a9bdb525e188c9a274bccd3233b0d9192577ef130d363274f"
+    },
+    {
+      "file": "focused-attempt1.log",
+      "bytes": 132,
+      "sha256": "5f9d8d995f68d0608e4f8d0b3659bf61f80f73aa0932d949d5c049454742deb7"
+    },
+    {
+      "file": "focused-attempt2.json",
+      "bytes": 372,
+      "sha256": "a70824c8ef3b234f80d2fd5ff8b03bf8d2548c8b6a158c822d3606d1c40ecf0b"
+    },
+    {
+      "file": "focused-attempt2.log",
+      "bytes": 145,
+      "sha256": "ff6579cfbcc5a3b42a832a6a0db49d9615c5a3d34851372eee9bfacb82152c00"
+    },
+    {
+      "file": "focused-final.json",
+      "bytes": 468,
+      "sha256": "f2feece084748be0259d5a832457c37e037f9dac2afbf8e2d3aed2b895d9d663"
+    },
+    {
+      "file": "focused-final.log",
+      "bytes": 146,
+      "sha256": "a390ea7cb58c4800e67528ce60caf8ec046c475b5c7afa3d7d3a2f4db814ec4f"
+    },
+    {
+      "file": "primary-cache-peer-review.json",
+      "bytes": 17113,
+      "sha256": "03293b8f7cea392dfd9cb3c3a4ba31fe8afde3444a5f80514f87f74709022f49"
+    },
+    {
+      "file": "source-check.json",
+      "bytes": 2922,
+      "sha256": "9b31871b92bdc85a8828246353fd67655d792e8934d33d0d85dde365e70cb3f1"
+    },
+    {
+      "file": "source18-account-upgrade-keychain-create.json",
+      "bytes": 506,
+      "sha256": "7246d5834ce17be0d0f176980ad679557ef6a5b47312704717e1294bb9b43c95"
+    },
+    {
+      "file": "source18-account-upgrade-keychain.json",
+      "bytes": 3572,
+      "sha256": "85e54a4e216a00b061b3999cdb5f79ade0bc2a92ce2efc19c1442823efc0353a"
+    },
+    {
+      "file": "source18-diagnosis.json",
+      "bytes": 6039,
+      "sha256": "b4cd9b56d0a58d3e61ce592b387595c4e6acddd42d373125891ccbed82d917aa"
+    }
+  ]
+}

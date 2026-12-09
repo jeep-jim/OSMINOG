@@ -20,6 +20,9 @@
 }
 :root[data-platform=win32] #room-tabs-panel{backdrop-filter:none;-webkit-backdrop-filter:none}
 :root[data-platform=win32] #room-tabs-panel :is(button,select){backdrop-filter:none;-webkit-backdrop-filter:none}
+/* Preserve the verified Mac drawer material while retaining Windows selectors. */
+:root[data-platform=darwin] #room-tabs-panel{backdrop-filter:none;-webkit-backdrop-filter:none}
+:root[data-platform=darwin] #room-tabs-panel :is(button,select){backdrop-filter:none;-webkit-backdrop-filter:none}
 :root:is([data-platform=darwin],[data-platform=win32]) #room-tabs-panel[open]{display:flex;flex-direction:column;animation:mouse-room-tabs-enter .18s ease-out}
 :root:is([data-platform=darwin],[data-platform=win32]) #room-tabs-panel[hidden]{display:none!important}
 :root:is([data-platform=darwin],[data-platform=win32]) #room-tabs-panel>header{

@@ -1,0 +1,57 @@
+{
+  "ok": true,
+  "mode": "write",
+  "version": "6.0.64",
+  "platform": "darwin",
+  "arch": "arm64",
+  "pid": 48770,
+  "launcherPid": 48770,
+  "reportPrefix": "mouse-637-update-button-profile",
+  "source": "real installed executable and owned loopback CDP fixture",
+  "physicalUserInputVerified": false,
+  "identity": {
+    "version": "6.0.64",
+    "platform": "darwin",
+    "arch": "arm64",
+    "test": true
+  },
+  "pageReadiness": {
+    "target": {
+      "id": "10E331009BD07E9D9E5A1A2FE1869D5D",
+      "url": "http://127.0.0.1:49438/persisted"
+    },
+    "expectedURL": "http://127.0.0.1:49438/persisted",
+    "expectedOrigin": "http://127.0.0.1:49438",
+    "attempts": 1,
+    "ready": true,
+    "last": {
+      "href": "http://127.0.0.1:49438/persisted",
+      "origin": "http://127.0.0.1:49438",
+      "readyState": "complete",
+      "title": "Mouse637 preserved profile fixture",
+      "input": true,
+      "storageAccessible": true,
+      "storageError": null
+    },
+    "evaluationError": null
+  },
+  "profile": {
+    "pageId": "e73e077b-fe83-45bc-85b2-4ea8beaf5b53",
+    "url": "http://127.0.0.1:49438/persisted",
+    "tokenSha256": "094e3341d2d2d1c8a0a722bdf7557d193591e35b1b4e6ece888dee2fc2b6047b",
+    "preferences": {
+      "theme": "dark",
+      "aiWidth": 413,
+      "libraryWidth": 417
+    },
+    "cookiePreserved": true,
+    "localStoragePreserved": true,
+    "bookmarkPreserved": true,
+    "tabPreserved": true,
+    "preferencesPreserved": true
+  },
+  "nativeExit": {
+    "code": 0,
+    "signal": null
+  }
+}

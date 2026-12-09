@@ -1,0 +1,21 @@
+✔ the puzzle and pins sit before the window layout controls (2.240653ms)
+✔ build and IPC isolate the manager to the persistent page session and trusted shell (1.272555ms)
+✔ Mac installed cards retain a named icon and a separate action row; pinned icons use the same safe resource (13.19176ms)
+✔ Mac icons fail to an explicit puzzle when a verified resource cannot decode, while remote image URLs never load (2.940277ms)
+✔ Mac disabled and failed extensions keep identity but cannot open or expose settings (2.395126ms)
+✔ the browser install control appears only for a verified current store page and reports the real result (3.333258ms)
+✔ store installation consumes one UI request while busy and rejects a stale selected tab (4.413284ms)
+✔ late store context cannot reopen a closed manager or reappear in private mode (1.843456ms)
+✔ restoration errors remain distinct from disabled extensions and explain reinstall in RU and EN (2.240633ms)
+✔ trusted managed extension guest reuses a pane tab and cannot persist, navigate or grant permissions (6.704794ms)
+✔ a missing extension view getter alone never proves destruction of its retained WebContents (1.058363ms)
+✔ installed default proof binds the signed packaged bytes to the actual persistent-session identity (1115.487772ms)
+✔ Google popup observation only reads the real extension runtime and packaged DOM (1.505857ms)
+ℹ tests 13
+ℹ suites 0
+ℹ pass 13
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1314.962711

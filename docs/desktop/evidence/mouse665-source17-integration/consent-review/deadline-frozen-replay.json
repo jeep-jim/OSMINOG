@@ -1,0 +1,64 @@
+{
+  "scope": "Exact two previously reproduced deadline regressions plus on-time control. No Electron, native input or network.",
+  "commit": "89d24fcb83c9535dd07ff092b94279750b96e300",
+  "file": "/mouse65-artifacts/source17-keychain-consent/tools/mouse665-account-upgrade.cjs",
+  "sha256": "27cb19bb6d8458e94b1f3d6b598f22fa79315fcde4903896ece72e91898b89b9",
+  "originalCounterexampleSHA256": "890cc292ffea6d437869401d12766ffe327e0ae53365d9c3b609c4d8b3e4f20b",
+  "rows": [
+    {
+      "before": {
+        "case": "initial-deadline-already-expired",
+        "initial": 20001,
+        "deadline": 20000,
+        "finishedAt": 20001,
+        "calls": 1,
+        "accepted": true,
+        "value": "actual-target",
+        "error": null
+      },
+      "after": {
+        "case": "initial-deadline-already-expired",
+        "initial": 20001,
+        "deadline": 20000,
+        "finishedAt": 20001,
+        "calls": 0,
+        "accepted": false,
+        "value": null,
+        "error": "owned shell (not ready)"
+      }
+    },
+    {
+      "before": {
+        "case": "read-completes-after-deadline",
+        "initial": 19999,
+        "deadline": 20000,
+        "finishedAt": 20001,
+        "calls": 1,
+        "accepted": true,
+        "value": "actual-target",
+        "error": null
+      },
+      "after": {
+        "case": "read-completes-after-deadline",
+        "initial": 19999,
+        "deadline": 20000,
+        "finishedAt": 20001,
+        "calls": 1,
+        "accepted": false,
+        "value": null,
+        "error": "owned shell (not ready)"
+      }
+    }
+  ],
+  "control": {
+    "case": "on-time-control",
+    "initial": 19999,
+    "deadline": 20000,
+    "finishedAt": 19999,
+    "calls": 1,
+    "accepted": true,
+    "value": "actual-target",
+    "error": null
+  },
+  "passed": true
+}

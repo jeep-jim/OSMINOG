@@ -1,0 +1,26 @@
+✔ native tab oracle independently reserves the grip before or after the strip (3.143633ms)
+✔ no trailing control means no extra leading gap and left controls remain reserved (0.392293ms)
+✔ an undersized strip moves its trailing controls too but cannot shrink its expected interval (1.651995ms)
+✔ hidden in-flow grip still consumes space while overlays and display-none controls do not (0.293747ms)
+✔ the oracle retains maximum tab width and rejects an incorrect density (1.04305ms)
+✔ the serialized installed measurement uses only renderer geometry and its report is uploaded (2.19937ms)
+✔ actual classic-tab transition captures only the still-visible prior page and rejects a stale room/request (5.196735ms)
+✔ single-window headers keep all 13 or 100 live tabs with placed windows first and one gap before outside windows (3.03463ms)
+✔ single-window fitting retains real favicon width and scrolls overflow instead of hiding the 100th tab (0.239596ms)
+✔ Source15 fractional final edge receives real end space and an outward scroll target; original visibility guard still rejects it (5.074663ms)
+✔ automatic tab reveal rounds toward the hidden edge and leaves already visible/manual positions unchanged (0.314087ms)
+✔ saved tab order uses live IDs and appends new tabs without duplication (0.308949ms)
+✔ pane drop exchanges occupied or empty slots without altering original layout (0.210292ms)
+✔ tab fitting reserves the drag grip, sibling margins and gaps while ignoring overlays and display-none controls (0.400806ms)
+✔ chrome-only changes preserve capture, wallet, privacy and fixed Dock controls (1.099514ms)
+✔ history bookmarks downloads and screenshot move intact into their separate footer group, without duplicates on reload (0.380205ms)
+✔ normalizing existing footer controls keeps Flash after downloads without replacing nodes or click handlers (0.245014ms)
+✔ native screenshot requests the complete display including system menu and desktop without changing permission policy (0.328619ms)
+ℹ tests 18
+ℹ suites 0
+ℹ pass 18
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 177.324088

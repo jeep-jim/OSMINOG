@@ -1,0 +1,24 @@
+{
+  "scope": "portable read-only counterexample; no application or OS input",
+  "file": "/mouse65-artifacts/source17-keychain-consent/tools/mouse665-account-upgrade.cjs",
+  "sha256": "617c7a2968792db9f4636b16b214877b842ea9e176617b79637678b77ca08947",
+  "functionSource": "async function until(read,label,ms=20000,deadline){const end=deadline===undefined?Date.now()+ms:deadline;let last='not ready';do{try{const value=await read();if(value)return value;}catch(error){last=error.name;}await sleep(100);}while(Date.now()<end);throw Error(label+' ('+last+')');}",
+  "outcomes": [
+    {
+      "case": "initial-deadline-already-expired",
+      "result": "actual-target",
+      "calls": 1,
+      "finishedAt": 20001,
+      "deadline": 20000,
+      "acceptedAfterDeadline": true
+    },
+    {
+      "case": "read-completes-after-deadline",
+      "result": "actual-target",
+      "calls": 1,
+      "finishedAt": 20001,
+      "deadline": 20000,
+      "acceptedAfterDeadline": true
+    }
+  ]
+}

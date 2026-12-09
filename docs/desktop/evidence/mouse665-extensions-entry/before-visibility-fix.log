@@ -1,0 +1,66 @@
+✖ extensions entry remains visible and opens while the initial state is still loading on Mac and Windows (5.864983ms)
+✖ extensions entry survives a failed initial state and retries when reopened on Mac and Windows (6.925262ms)
+✖ extensions entry stays private and refreshes after a private transition overlaps an unfinished state on Mac and Windows (4.918719ms)
+ℹ tests 3
+ℹ suites 0
+ℹ pass 0
+ℹ fail 3
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 152.845359
+
+✖ failing tests:
+
+test at mouse-extensions-ui.test.cjs:54:1
+✖ extensions entry remains visible and opens while the initial state is still loading on Mac and Windows (5.864983ms)
+  AssertionError [ERR_ASSERTION]: darwin
+  
+  true !== false
+  
+      at TestContext.<anonymous> (/tmp/mouse65-extensions-entry/desktop/mouse-extensions-ui.test.cjs:57:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.start (node:internal/test_runner/test:1262:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: true,
+    expected: false,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at mouse-extensions-ui.test.cjs:64:1
+✖ extensions entry survives a failed initial state and retries when reopened on Mac and Windows (6.925262ms)
+  AssertionError [ERR_ASSERTION]: darwin
+  
+  true !== false
+  
+      at TestContext.<anonymous> (/tmp/mouse65-extensions-entry/desktop/mouse-extensions-ui.test.cjs:67:10)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: true,
+    expected: false,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at mouse-extensions-ui.test.cjs:74:1
+✖ extensions entry stays private and refreshes after a private transition overlaps an unfinished state on Mac and Windows (4.918719ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  true !== false
+  
+      at TestContext.<anonymous> (/tmp/mouse65-extensions-entry/desktop/mouse-extensions-ui.test.cjs:78:68)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: true,
+    expected: false,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }

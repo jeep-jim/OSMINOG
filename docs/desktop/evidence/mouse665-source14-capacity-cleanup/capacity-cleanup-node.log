@@ -1,0 +1,23 @@
+✔ new placement at zero in/eight outside fills only the new tab and is pure (2.18558ms)
+✔ automatic placement grows one through twelve and the thirteenth stays outside (3.790136ms)
+✔ split uses the largest actual unpinned leaf, not the current tiny classic selection (0.551718ms)
+✔ an empty twelfth pane fills without another split; an empty pin stays empty (0.586039ms)
+✔ automatic placement rejects stale/side/missing or already placed tabs and invalid split dimensions (0.835854ms)
+✔ ordinary + from classic or grid fills the room and shows only the new classic tab (11.819384ms)
+✔ rapid + requests all create/place their tab even when responses finish out of order (4.863838ms)
+✔ a later view change prevents stale focus but does not lose a newly created room placement (0.677327ms)
+✔ room and snapshot changes refuse stale placement without touching another room (1.186871ms)
+✔ explicit pane replacement and explicit classic p0 keep their previous semantics (1.472309ms)
+✔ delayed renderer host replies preserve creation-room ownership and real captured reply order (18.029643ms)
+✔ installed capacity shortcut binds the guarded native Cmd+T pair to the existing menu action (1.271117ms)
+✔ capacity cleanup closes all twenty internal start fixtures absent from the native WebContents map (9.086383ms)
+✔ capacity cleanup refuses original IDs and a changed room or profile before closing anything (6.287434ms)
+✔ capacity cleanup rejects an acknowledged close that leaves its logical start tab present (1.996015ms)
+ℹ tests 15
+ℹ suites 0
+ℹ pass 15
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 242.603254

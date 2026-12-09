@@ -1,0 +1,47 @@
+✔ the source screenshot press wins before outside dismissal, focus and its later click (4.505716ms)
+✔ keyboard activation and Escape belong only to the capture editor (0.509907ms)
+✔ visible screenshot icon under a modal backdrop works without accepting covered dialog controls (0.49198ms)
+✔ HTML/BODY footer retarget wins before the actual Nora outside-dismiss handler only at the uncovered icon (4.562371ms)
+✔ root retarget refuses a covered icon, other or additional modal, absent modal and dialog content (5.982567ms)
+✔ root retarget retains real screenshot visibility and bounds requirements (0.684699ms)
+✔ renderer failure snapshot retains actual hit and modal geometry without field contents (16.09262ms)
+✔ actual renderer diagnostic listener retains pre-dismiss pointer target/path and excludes input values (1.896202ms)
+✔ native footer witness observes exact root identity and visible Nora geometry without changing focus or UI (4.640669ms)
+✔ native root witness refuses booleans, foreign or extra modals, overlap, hidden buttons and stale geometry (2.129012ms)
+✔ native hit observation retains direct button and actual dialog-backdrop routes (0.862157ms)
+✔ ordinary outside clicks, right buttons and finished sessions retain dismissal behavior (0.27261ms)
+✔ global capture lease ignores stale completion and never steals source focus (0.293742ms)
+✔ the actual address window-blur listener preserves editing and hints only during capture (1.094606ms)
+✔ a pending real suggestion completion cannot replace or empty the visible source during capture (2.811749ms)
+✔ installed hints select a real matching query and refuse stale focus-query rows (3.309557ms)
+✔ installed hint readiness only reads the actual typed input and existing popup rows (1.02385ms)
+✔ a detached editor that rejects caret restoration cannot retain the capture lease (0.148533ms)
+✔ the actual Settings screenshot action preserves its panel while other navigation still closes it (1.763112ms)
+✔ actual View order places raised Settings/Nora shell over native pages and Flash (1.927088ms)
+✔ a changed actual native stack or sidebar navigation refuses a mixed frame (6.991143ms)
+✔ production editor reads a frozen frame before any show or focus and releases failures (1.793157ms)
+✔ capture diagnostics retain transient opening errors and trusted input without changing source UI (1.511754ms)
+✔ complete-shell capture transport has live Nora overlay and gesture acknowledgements (15.308702ms)
+✔ new placement at zero in/eight outside fills only the new tab and is pure (3.960065ms)
+✔ automatic placement grows one through twelve and the thirteenth stays outside (5.093841ms)
+✔ split uses the largest actual unpinned leaf, not the current tiny classic selection (0.752091ms)
+✔ an empty twelfth pane fills without another split; an empty pin stays empty (0.763889ms)
+✔ automatic placement rejects stale/side/missing or already placed tabs and invalid split dimensions (1.061967ms)
+✔ ordinary + from classic or grid fills the room and shows only the new classic tab (13.576376ms)
+✔ rapid + requests all create/place their tab even when responses finish out of order (1.984394ms)
+✔ a later view change prevents stale focus but does not lose a newly created room placement (0.734725ms)
+✔ room and snapshot changes refuse stale placement without touching another room (1.436941ms)
+✔ explicit pane replacement and explicit classic p0 keep their previous semantics (1.648429ms)
+✔ delayed renderer host replies preserve creation-room ownership and real captured reply order (23.864409ms)
+✔ installed capacity shortcut binds the guarded native Cmd+T pair to the existing menu action (1.491593ms)
+✔ capacity cleanup closes all twenty internal start fixtures absent from the native WebContents map (6.97611ms)
+✔ capacity cleanup refuses original IDs and a changed room or profile before closing anything (3.514254ms)
+✔ capacity cleanup rejects an acknowledged close that leaves its logical start tab present (1.061907ms)
+ℹ tests 39
+ℹ suites 0
+ℹ pass 39
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 223.564125

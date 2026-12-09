@@ -1,0 +1,15 @@
+✔ the original Source16 archive members and 84-pixel rejection remain unchanged (432.865765ms)
+✔ PNG straight-alpha roundtrip recovers every valid 8-bit premultiplied channel (3.222181ms)
+✔ explicit synthetic current-owner model checks all 84 alpha and 243610 opaque pixels (243.175843ms)
+✔ an earlier hundred-tab frame is not a current native underlay witness (155.655959ms)
+✔ reload, foreign process/view, changed native geometry and moving paint are refused (48.241515ms)
+✔ wrong native/guest paint, alpha owner, omitted alpha and channel encodings are refused (511.568228ms)
+✔ one changed opaque pixel or one changed alpha-composited pixel still rejects the OS frame (306.466099ms)
+ℹ tests 7
+ℹ suites 0
+ℹ pass 7
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1836.904353

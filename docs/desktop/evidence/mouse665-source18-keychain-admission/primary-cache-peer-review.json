@@ -1,0 +1,152 @@
+{
+  "schema": 1,
+  "decision": "NO_CONFIRMED_STALE_COMMON_BLOB_BYPASS_IN_CLOSED_FIXTURE_PATH",
+  "swift": {
+    "gitBlob": "46aeae08ad0c800130049a1551ecf0adaf0121a0",
+    "sha256": "31b01b6dc03b3b9c60552eadb49af3bae7d4ffdc66a2fe9f4f52e72d7b63f000"
+  },
+  "primary": {
+    "repository": "apple-oss-distributions/Security",
+    "commit": "db15acbe6a7f257a859ad9a3bb86097bfe0679d9",
+    "verifiedLocalOriginals": [
+      {
+        "path": "OSX/libsecurity_keychain/lib/SecKeychain.cpp",
+        "blob": "567630196cc9ce8e7a0f445c1f58894fc8840b63",
+        "sha256": "dabca3273002e61693d831879f0c5f9929fa7b3e9ed3f5c3f24b9b82631e9c79",
+        "size": 56860,
+        "url": "https://github.com/apple-oss-distributions/Security/blob/db15acbe6a7f257a859ad9a3bb86097bfe0679d9/OSX/libsecurity_keychain/lib/SecKeychain.cpp"
+      },
+      {
+        "path": "OSX/libsecurity_keychain/lib/Keychains.cpp",
+        "blob": "f265bc04c94ae3914deb94ca9a26ec644bacdf5f",
+        "sha256": "429a138205eb5c98b3b7fa36aad8e21e46ffe4d172de2fdb29e5a73a810aba5a",
+        "size": 59255,
+        "url": "https://github.com/apple-oss-distributions/Security/blob/db15acbe6a7f257a859ad9a3bb86097bfe0679d9/OSX/libsecurity_keychain/lib/Keychains.cpp"
+      },
+      {
+        "path": "OSX/libsecurity_apple_cspdl/lib/SSDatabase.cpp",
+        "blob": "003497414d5e3a2b76a463494191aafa89426901",
+        "sha256": "4cee13a1a78ae7a519b78b725ff3be3e782fd7bcb1078b1694fbd2285d5de9d9",
+        "size": 26331,
+        "url": "https://github.com/apple-oss-distributions/Security/blob/db15acbe6a7f257a859ad9a3bb86097bfe0679d9/OSX/libsecurity_apple_cspdl/lib/SSDatabase.cpp"
+      },
+      {
+        "path": "OSX/libsecurityd/lib/transition.cpp",
+        "blob": "be7ec6309cc686504a9ae2c0c1ed176559a8242a",
+        "sha256": "67bdaec38614960c67e5f5d0fd4573b01214c456f42d88f3c7b368972203625e",
+        "size": 33591,
+        "url": "https://github.com/apple-oss-distributions/Security/blob/db15acbe6a7f257a859ad9a3bb86097bfe0679d9/OSX/libsecurityd/lib/transition.cpp"
+      },
+      {
+        "path": "securityd/src/kcdatabase.cpp",
+        "blob": "6e01fbb77e0a684cf16c88747994360fedfcb7b4",
+        "sha256": "69aff47ad5388ae42d44fe083053878b7f767b224fd57d87159ce1fd5d55770a",
+        "size": 81896,
+        "url": "https://github.com/apple-oss-distributions/Security/blob/db15acbe6a7f257a859ad9a3bb86097bfe0679d9/securityd/src/kcdatabase.cpp"
+      },
+      {
+        "path": "securityd/src/dbcrypto.cpp",
+        "blob": "2d1898b9bd23eb2af188b7b4acfe91f3fb34e996",
+        "sha256": "80df3c143e5c31dd0758364b4ec8603eda52bd85ebc558145481601f213d85fa",
+        "size": 21496,
+        "url": "https://github.com/apple-oss-distributions/Security/blob/db15acbe6a7f257a859ad9a3bb86097bfe0679d9/securityd/src/dbcrypto.cpp"
+      },
+      {
+        "path": "OSX/libsecurity_keychain/lib/SecKeychainPriv.h",
+        "blob": "26737a5de0c461a45c8d394c60ee269e6007ff4b",
+        "sha256": "6799164f62575824291137b04db205d83326eb9a3b19f09c0b8ffac6eaedf0d0",
+        "size": 10176,
+        "url": "https://github.com/apple-oss-distributions/Security/blob/db15acbe6a7f257a859ad9a3bb86097bfe0679d9/OSX/libsecurity_keychain/lib/SecKeychainPriv.h"
+      },
+      {
+        "path": "OSX/libsecurity_filedb/lib/AtomicFile.cpp",
+        "blob": "69413d5d7aeedd32616838e32427c7ef52ab39db",
+        "sha256": "7a8961388569be8b628f4845e0900d7342b4349dc799a969623f4da4fca7c441",
+        "size": 31426,
+        "url": "https://github.com/apple-oss-distributions/Security/blob/db15acbe6a7f257a859ad9a3bb86097bfe0679d9/OSX/libsecurity_filedb/lib/AtomicFile.cpp"
+      }
+    ]
+  },
+  "chain": [
+    {
+      "path": "OSX/libsecurity_apple_cspdl/lib/SSDatabase.cpp",
+      "firstLine": 482,
+      "lastLine": 500,
+      "point": "Fresh client SSDatabase opens the DB and reads its DBBlob relation before decodeDb.",
+      "excerpt": "SSDatabaseImpl::ssOpen(const DLDbIdentifier &dlDbIdentifier)\n{\n    load(dlDbIdentifier);\n\n    CssmDataContainer dbb(allocator());\n    getDbBlobId(&dbb);\n\n    // Pull our version out of the database blob\n\tmSSDbHandle = mClientSession.decodeDb(dlDbIdentifier, AccessCredentials::overlay(accessCredentials()), dbb);\n}\n\nvoid\nSSDatabaseImpl::load(const DLDbIdentifier &dlDbIdentifier) {\n    mIdentifier = dlDbIdentifier;\n    Db::Impl::open();\n\n    CssmDataContainer dbb(allocator());\n    getDbBlobId(&dbb);\n"
+    },
+    {
+      "path": "securityd/src/kcdatabase.cpp",
+      "firstLine": 320,
+      "lastLine": 345,
+      "point": "Every new KeychainDatabase copies the supplied blob to its own mBlob before possibly joining a cached common.",
+      "excerpt": "KeychainDatabase::KeychainDatabase(const DLDbIdentifier &id, const DbBlob *blob, Process &proc,\n    const AccessCredentials *cred)\n\t: LocalDatabase(proc), mValidData(false), mSecret(Allocator::standard(Allocator::sensitive)), mSaveSecret(false), version(0), mBlob(NULL), mRecoded(false)\n{\n\tvalidateBlob(blob);\n\n    // save a copy of the credentials for later access control\n    mCred = DataWalkers::copy(cred, Allocator::standard());\n    mBlob = blob->copy();\n    \n    // check to see if we already know about this database\n    DbIdentifier ident(id, blob->randomSignature);\n\tSession &session = process().session();\n\tRefPointer<KeychainDbCommon> com;\n    secinfo(\"kccommon\", \"looking for a common at %s\", ident.dbName());\n\tif (KeychainDbCommon::find(ident, session, com)) {\n\t\tparent(*com);\n        secinfo(\"KCdb\", \"joining keychain %p %s with common %p\", this, (char*)this->dbName(), &common());\n\t} else {\n\t\t// DbCommon not present; make a new one\n        secinfo(\"kccommon\", \"no common found\");\n\t\tparent(*com);\n\t\tcommon().mParams = blob->params;\n        secinfo(\"KCdb\", \"making keychain %p %s with common %p\", this, (char*)this->dbName(), &common());\n\t\t// this DbCommon is locked; no timer or reference setting\n\t}"
+    },
+    {
+      "path": "securityd/src/kcdatabase.cpp",
+      "firstLine": 363,
+      "lastLine": 404,
+      "point": "Common lookup keys include session and DbIdentifier constructed from identifier plus randomSignature.",
+      "excerpt": "bool KeychainDbCommon::find(const DbIdentifier &ident, Session &session, RefPointer<KeychainDbCommon> &common, uint32 requestedVersion, KeychainDbCommon* cloneFrom)\n{\n    // Prepare to drop the mRWCommonLock.\n    {\n        StReadWriteLock _(mRWCommonLock, StReadWriteLock::Read);\n        for (CommonSet::const_iterator it = mCommonSet.begin(); it != mCommonSet.end(); ++it) {\n            if (&session == &(*it)->session() && ident == (*it)->identifier()) {\n                common = *it;\n                secinfo(\"kccommon\", \"found a common for %s at %p\", ident.dbName(), common.get());\n                return true;\n            }\n        }\n    }\n\n    // not found. Grab the write lock, ensure that nobody has beaten us to adding,\n    // and then create a DbCommon and add it to the map.\n    {\n        StReadWriteLock _(mRWCommonLock, StReadWriteLock::Write);\n        for (CommonSet::const_iterator it = mCommonSet.begin(); it != mCommonSet.end(); ++it) {\n            if (&session == &(*it)->session() && ident == (*it)->identifier()) {\n                common = *it;\n                secinfo(\"kccommon\", \"found a common for %s at %p\", ident.dbName(), common.get());\n                return true;\n            }\n        }\n\n        // not found\n        if(cloneFrom) {\n            common = new KeychainDbCommon(session, ident, *cloneFrom);\n        } else if(requestedVersion != CommonBlob::version_none) {\n            common = new KeychainDbCommon(session, ident, requestedVersion);\n        } else {\n            common = new KeychainDbCommon(session, ident);\n        }\n\n        secinfo(\"kccommon\", \"made a new common for %s at %p\", ident.dbName(), common.get());\n\n        // Can't call insert() here, because it grabs the write lock (which we have).\n        common->insertHoldingLock();\n    }\n    common->initializeKeybag();\n    return false;"
+    },
+    {
+      "path": "securityd/src/kcdatabase.cpp",
+      "firstLine": 2123,
+      "lastLine": 2137,
+      "point": "Lock invalidates common crypto and marks locked.",
+      "excerpt": "void KeychainDbCommon::lockDb()\n{\n    {\n        StLock<Mutex> _(*this);\n        if (!isLocked()) {\n            DatabaseCryptoCore::invalidate();\n            notify(kNotificationEventLocked);\n            secinfo(\"KCdb\", \"locking keychain %p %s\", this, (char*)this->dbName());\n            Server::active().clearTimer(this);\n\n            mIsLocked = true;\t\t// mark locked\n            \n            // this call may destroy us if we have no databases anymore\n            session().removeReference(*this);\n        }"
+    },
+    {
+      "path": "securityd/src/dbcrypto.cpp",
+      "firstLine": 67,
+      "lastLine": 74,
+      "point": "Invalidation releases master, encryption, and signing keys.",
+      "excerpt": "void DatabaseCryptoCore::invalidate()\n{\n\tmMasterKey.release();\n\tmHaveMaster = false;\n\t\n\tmEncryptionKey.release();\n\tmSigningKey.release();\n\tmIsValid = false;"
+    },
+    {
+      "path": "securityd/src/kcdatabase.cpp",
+      "firstLine": 1080,
+      "lastLine": 1116,
+      "point": "Explicit-password unlock derives/decodes only on locked path; a competing unlock can bypass supplied-password proof.",
+      "excerpt": "void KeychainDatabase::unlockDb(const CssmData &passphrase, bool unlockKeybag)\n{\n\tStLock<Mutex> _(common());\n\tmakeUnlocked(passphrase, unlockKeybag);\n}\n\nvoid KeychainDatabase::unlockKeybag(const CssmData &passphrase)\n{\n    StLock<Mutex> _(common());\n    makeKeybagUnlocked(passphrase);\n}\n\nvoid KeychainDatabase::makeUnlocked(const CssmData &passphrase, bool unlockKeybag)\n{\n\tif (isLocked()) {\n\t\tif (decode(passphrase))\n\t\t\treturn;\n\t\telse\n\t\t\tCssmError::throwMe(CSSM_ERRCODE_OPERATION_AUTH_DENIED);\n\t} else if (!mValidData)\t{\t// need to decode to get our ACLs, passphrase available\n\t\tif (!decode())\n\t\t\tCssmError::throwMe(CSSM_ERRCODE_OPERATION_AUTH_DENIED);\n\t}\n\n\tif (unlockKeybag) {\n\t\tmakeKeybagUnlocked(passphrase);\n\t}\n\n\tassert(!isLocked());\n\tassert(mValidData);\n}\n\nvoid KeychainDatabase::makeKeybagUnlocked(const CssmData &passphrase)\n{\n    if (common().isLoginKeychain()) {\n        bool locked = false;\n        service_context_t context = common().session().get_current_service_context();"
+    },
+    {
+      "path": "securityd/src/kcdatabase.cpp",
+      "firstLine": 1129,
+      "lastLine": 1160,
+      "point": "Locked decode uses this new database object's mBlob, not a blob in the common.",
+      "excerpt": "bool KeychainDatabase::decode(const CssmData &passphrase)\n{\n\tassert(mBlob);\n\tcommon().setup(mBlob, passphrase);\n\tbool success = decode();\n    if (success && common().isLoginKeychain()) {\n        unlock_keybag(*this, passphrase.data(), (int)passphrase.length());\n    }\n    return success;\n}\n\n\n//\n// Given the established master secret, decode the working keys and other\n// functional secrets for this database. Return false (do NOT throw) if\n// the decode fails. Call this in low(er) level code once you established\n// the master key.\n//\nbool KeychainDatabase::decode()\n{\n\tassert(mBlob);\n\tassert(common().hasMaster());\n\tvoid *privateAclBlob;\n\tif (common().unlockDb(mBlob, &privateAclBlob)) {\n\t\tif (!mValidData) {\n\t\t\tacl().importBlob(mBlob->publicAclBlob(), privateAclBlob);\n\t\t\tmValidData = true;\n\t\t}\n\t\tAllocator::standard().free(privateAclBlob);\n\t\treturn true;\n\t}\n\tsecinfo(\"KCdb\", \"%p decode failed\", this);"
+    },
+    {
+      "path": "securityd/src/dbcrypto.cpp",
+      "firstLine": 137,
+      "lastLine": 152,
+      "point": "Master key is derived from supplied passphrase and salt in that mBlob.",
+      "excerpt": "void DatabaseCryptoCore::setup(const DbBlob *blob, const CssmData &passphrase, bool copyVersion /* = true */)\n{\n    if (blob) {\n        if(copyVersion) {\n            mBlobVersion = blob->version();\n        }\n        memcpy(mSalt, blob->salt, sizeof(mSalt));\n    } else {\n        MacOSError::check(SecRandomCopyBytes(kSecRandomDefault, sizeof(mSalt), mSalt));\n    }\n\n    mMasterKey = deriveDbMasterKey(passphrase);\n\tmHaveMaster = true;\n}\n\n"
+    },
+    {
+      "path": "securityd/src/dbcrypto.cpp",
+      "firstLine": 302,
+      "lastLine": 337,
+      "point": "Decode verifies HMAC of the DBBlob after decrypting its private section.",
+      "excerpt": "void DatabaseCryptoCore::decodeCore(const DbBlob *blob, void **privateAclBlob)\n{\n\tassert(mHaveMaster);\t// must have master key installed\n    \n    // try to decrypt the cryptoblob section\n    Decrypt decryptor(Server::csp(), CSSM_ALGID_3DES_3KEY_EDE);\n    decryptor.mode(CSSM_ALGMODE_CBCPadIV8);\n    decryptor.padding(CSSM_PADDING_PKCS1);\n    decryptor.key(mMasterKey);\n    CssmData ivd = CssmData::wrap(blob->iv); decryptor.initVector(ivd);\n    CssmData cryptoBlob = CssmData::wrap(blob->cryptoBlob(), blob->cryptoBlobLength());\n    CssmData decryptedBlob, remData;\n    decryptor.decrypt(cryptoBlob, decryptedBlob, remData);\n    DbBlob::PrivateBlob *privateBlob = decryptedBlob.interpretedAs<DbBlob::PrivateBlob>();\n    \n    // tentatively establish keys\n    mEncryptionKey = makeRawKey(privateBlob->encryptionKey,\n        sizeof(privateBlob->encryptionKey), CSSM_ALGID_3DES_3KEY_EDE,\n        CSSM_KEYUSE_WRAP | CSSM_KEYUSE_UNWRAP);\n    mSigningKey = makeRawKey(privateBlob->signingKey,\n        sizeof(privateBlob->signingKey), CSSM_ALGID_SHA1HMAC,\n        CSSM_KEYUSE_SIGN | CSSM_KEYUSE_VERIFY);\n    \n    // verify signature on the whole blob\n    CssmData signChunk[] = {\n\t\tCssmData::wrap(blob->data(), fieldOffsetOf(&DbBlob::blobSignature)),\n    \tCssmData::wrap(blob->publicAclBlob(), blob->publicAclBlobLength() + blob->cryptoBlobLength())\n\t};\n    CSSM_ALGORITHMS verifyAlgorithm = CSSM_ALGID_SHA1HMAC;\n#if defined(COMPAT_OSX_10_0)\n    if (blob->version() == blob->version_MacOS_10_0)\n        verifyAlgorithm = CSSM_ALGID_SHA1HMAC_LEGACY;\t// BSafe bug compatibility\n#endif\n    VerifyMac verifier(Server::csp(), verifyAlgorithm);\n    verifier.key(mSigningKey);\n    verifier.verify(signChunk, 2, CssmData::wrap(blob->blobSignature));"
+    },
+    {
+      "path": "OSX/libsecurity_filedb/lib/AtomicFile.cpp",
+      "firstLine": 411,
+      "lastLine": 448,
+      "point": "File reader opens the current path and inspects the actual file descriptor.",
+      "excerpt": "AtomicBufferedFile::open()\n{\n\tconst char *path = mPath.c_str();\n\tif (mFileRef >= 0)\n\t{\n\t\tsecinfo(\"atomicfile\", \"open %s: already open, closing and reopening\", path);\n\t\tclose();\n\t}\n\n\tmFileRef = AtomicFile::ropen(path, O_RDONLY, 0);\n    if (mFileRef == -1)\n    {\n        int error = errno;\n\t\tsecinfo(\"atomicfile\", \"open %s: %s\", path, strerror(error));\n\n        // Do the obvious error code translations here.\n\t\t// @@@ Consider moving these up a level.\n        if (error == ENOENT)\n\t\t\tCssmError::throwMe(CSSMERR_DL_DATASTORE_DOESNOT_EXIST);\n\t\telse if (error == EACCES)\n\t\t\tCssmError::throwMe(CSSM_ERRCODE_OS_ACCESS_DENIED);\n\t\telse\n\t\t\tUnixError::throwMe(error);\n    }\n\n\tstruct stat st;\n\tint result = fstat(mFileRef, &st);\n\tif (result == 0)\n\t{\n\t\tmLength = st.st_size;\n\t}\n\telse\n\t{\n\t\tint error = errno;\n\t\tsecinfo(\"atomicfile\", \"lseek(%s, END): %s\", path, strerror(error));\n\t\tAtomicFile::rclose(mFileRef);\n\t\tmFileRef = -1;\n\t\tUnixError::throwMe(error);"
+    }
+  ],
+  "conclusion": "In the examined published implementation, a new helper loads a separate DBBlob. Reusing daemon common state does not replace that per-object blob. A Lock with observed locked state followed by explicit Unlock, with no competing client, derives keys from the original material and verifies that loaded DBBlob.",
+  "limits": [
+    "Published source is not attested byte equality with the CI installed Security.framework. No native compile or Lock/Unlock was executed by this review.",
+    "The operation authenticates DBBlob key material, not every file record or rollback freshness.",
+    "Public APIs accept paths/keychain references, not the held verification FD. The exact path/device/inode/UID/mode checks constrain the fixture; they are not atomic proof against a concurrent adversarial replacement.",
+    "Lock, GetStatus, and Unlock are separate IPC calls. Another client unlocking the same common between observed locked status and explicit Unlock invalidates a supplied-password proof. The closed one-shot fixture boundary remains essential.",
+    "On refusal, signal, timeout, or crash, restoring the original lock state is not guaranteed. Failure must remain failure and cannot be admitted or launched as an authenticated candidate.",
+    "Actual wrong-material behavior and current-framework cache behavior still require the native gated run."
+  ],
+  "execution": "Read-only bounded primary-source verification; reused eight originals, no network download, OS actions, suite rerun, or foreign edits."
+}

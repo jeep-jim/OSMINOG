@@ -1,0 +1,7 @@
+
+DevTools listening on ws://127.0.0.1:49426/devtools/browser/5ea22ba5-dc86-4285-91e4-73767025868e
+MOUSE_665_SIGNED_STARTUP {"phase":"app-ready","pid":43277}
+MOUSE_665_SIGNED_STARTUP {"phase":"account-keychain:begin","pid":43277}
+MOUSE_665_SIGNED_STARTUP {"phase":"account-keychain:end","pid":43277}
+MOUSE_665_SIGNED_STARTUP {"phase":"account-initialize:begin","pid":43277}
+MOUSE_665_SIGNED_STARTUP {"phase":"identity:available:begin","pid":43277}

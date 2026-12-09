@@ -1,0 +1,110 @@
+{
+  "schema": "mouse65-source18-native-observer-peer/v1",
+  "reviewedCommit": "c34cc38824a1cd118a2a044e2c5641e1e8602f79",
+  "reviewedTree": "7aebeaf298f88159e5433c1cf9ceb4e52af03bc0",
+  "parent": "5b7c6c184124f1c52c775c489f8ae619d303774d",
+  "decision": "APPROVE_SOURCE_INTEGRATION_ONLY",
+  "priorBlockedReview": {
+    "path": "/workspace/scratch/a374ff1d4465/native-menu-peer-review/review-5b-blocked.json",
+    "bytes": 4873,
+    "sha256": "9d762250017b084bee454d2493cf2b218a8516475fa85f9eed98ef2b524e92e2"
+  },
+  "resolvedBlocker": "APPLE_ASSERTMACROS_CHECK",
+  "runtimeChanges": {
+    "desktop/mouse-native/capture-priority-observation.h": {
+      "originalSHA256": "28d942ec8ac00c2c6021e44db4b3f94525388ef31cec36344d2189f4874d80c1",
+      "fixedSHA256": "949f0d738446d8c45c6ba7586d6533c60b3959168d104400186909ef1d5106c2",
+      "reverseRenameMatchesExactOriginal": true
+    },
+    "desktop/mouse-native/capture-priority-observation-napi.h": {
+      "originalSHA256": "43136afd90a36d03c806abe2d96a1177709032394bdddb6afd2e9d9d86a37872",
+      "fixedSHA256": "cb264573a58bb86631d2c2b3ad44142acc7f43c308fede87f40459d10fdc5bec",
+      "reverseRenameMatchesExactOriginal": true
+    }
+  },
+  "unchanged": {
+    "desktop/mouse-native/capture-priority-napi.h": "22736c46bb204f3bf4396149defa77c5f933785a1f506aec31e9ae27af04ae90",
+    "desktop/mouse-native/capture-priority-policy.h": "0cfb07127452d2899ca215d4d6f1fd2539710a70c86635e164ca72a4cd446196",
+    "desktop/mouse-native-menu.mm": "cf2544aa4155ad523db87ea1947ab2c2135902f5876a87f9fefa8c543b2b4a3f",
+    "desktop/mouse-native-build.cjs": "68fadac612e84e43527ab0db48c8f59aff21204df207f7e071d82eeda743bec8",
+    "desktop/mouse-665-native-menu-capture-smoke.cjs": "478a3e420a6ac519d32763c8f53a4967e4ea2446b7534e6e03646df47c51cf84",
+    "tools/mouse665-native-menu-capture-evidence.py": "3252b25c719b0c89c01a4b600518741ce9d17b7431905b0d3621e6d89b455182"
+  },
+  "independentCompilation": {
+    "original5b": {
+      "command": [
+        "c++",
+        "-std=c++17",
+        "/workspace/scratch/a374ff1d4465/native-menu-peer-review/independent-compile/original5b/proof.cc",
+        "-o",
+        "/workspace/scratch/a374ff1d4465/native-menu-peer-review/independent-compile/original5b/proof"
+      ],
+      "exitCode": 1,
+      "source": {
+        "path": "/workspace/scratch/a374ff1d4465/native-menu-peer-review/independent-compile/original5b/proof.cc",
+        "bytes": 387,
+        "sha256": "6d6f2bb93c39690f0c3737b1239928741ee1e13fdefdcbafde7aa01ab6f88af3"
+      },
+      "stdout": {
+        "path": "/workspace/scratch/a374ff1d4465/native-menu-peer-review/independent-compile/original5b/compile.stdout",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "stderr": {
+        "path": "/workspace/scratch/a374ff1d4465/native-menu-peer-review/independent-compile/original5b/compile.stderr",
+        "bytes": 3549,
+        "sha256": "e9d074f558bcd4b38052b2a7221ad4a503ddcdff03ea30c303014c50f0a89245"
+      }
+    },
+    "fixedc34": {
+      "command": [
+        "c++",
+        "-std=c++17",
+        "/workspace/scratch/a374ff1d4465/native-menu-peer-review/independent-compile/fixedc34/proof.cc",
+        "-o",
+        "/workspace/scratch/a374ff1d4465/native-menu-peer-review/independent-compile/fixedc34/proof"
+      ],
+      "exitCode": 0,
+      "source": {
+        "path": "/workspace/scratch/a374ff1d4465/native-menu-peer-review/independent-compile/fixedc34/proof.cc",
+        "bytes": 421,
+        "sha256": "f7bd99e72670da584cc260703d5a203879b713a7224ade7dbedcb9154a2460f5"
+      },
+      "stdout": {
+        "path": "/workspace/scratch/a374ff1d4465/native-menu-peer-review/independent-compile/fixedc34/compile.stdout",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "stderr": {
+        "path": "/workspace/scratch/a374ff1d4465/native-menu-peer-review/independent-compile/fixedc34/compile.stderr",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "run": {
+        "exitCode": 0,
+        "stdout": "",
+        "stderr": ""
+      }
+    }
+  },
+  "primaryProvenance": {
+    "path": "/workspace/scratch/a374ff1d4465/native-menu-peer-review/primary-provenance.json",
+    "bytes": 730,
+    "sha256": "87cb32d715a2ecb85a6db961b61ab12b0471e8426a2a0683debbc1589863abd0"
+  },
+  "sourceClosure": {
+    "newOriginalHeaderFixtureOwned": true,
+    "newReproductionReceiptOwned": true
+  },
+  "targetTreeCleanBeforeAndAfter": true,
+  "foreignTreeEdits": false,
+  "otherReviewConclusion": "No additional concrete blocker in scoped native API, insertion transparency, actual WRITE admission, owned PID/window/menu epoch, token or numeric row lifetime review.",
+  "limits": {
+    "actualMacSDKCompilation": false,
+    "actualNativeRuntime": false,
+    "CarbonDispatchCauseEstablished": false,
+    "broadSuitesRepeated": false
+  },
+  "originalFixtureMatchesFrozen5b": true,
+  "authorFullHeaderReceiptMatchesIndependentPrimary": true
+}

@@ -1,0 +1,11 @@
+test_all_hundred_favicons_with_scroll_and_new_tab_reveal_preserve_group_boundary (tools.test_mouse665_owner_evidence.HeaderAndSidebarContracts.test_all_hundred_favicons_with_scroll_and_new_tab_reveal_preserve_group_boundary) ... ok
+test_existing_renderer_drawer_surfaces_bind_controls_and_ordinary_material (tools.test_mouse665_owner_evidence.HeaderAndSidebarContracts.test_existing_renderer_drawer_surfaces_bind_controls_and_ordinary_material) ... ok
+test_sidebar_close_and_actions_must_fit_each_complete_card (tools.test_mouse665_owner_evidence.HeaderAndSidebarContracts.test_sidebar_close_and_actions_must_fit_each_complete_card) ... ok
+test_sidebar_computed_surface_requires_opaque_paint_and_no_supported_backdrop_filter (tools.test_mouse665_owner_evidence.HeaderAndSidebarContracts.test_sidebar_computed_surface_requires_opaque_paint_and_no_supported_backdrop_filter) ... ok
+test_sidebar_controls_reject_original_button_blur_missing_foreign_and_boolean_evidence (tools.test_mouse665_owner_evidence.HeaderAndSidebarContracts.test_sidebar_controls_reject_original_button_blur_missing_foreign_and_boolean_evidence) ... ok
+test_source15_original_fractional_header_remains_refused (tools.test_mouse665_owner_evidence.HeaderAndSidebarContracts.test_source15_original_fractional_header_remains_refused) ... ok
+
+----------------------------------------------------------------------
+Ran 6 tests in 0.340s
+
+OK

@@ -1,0 +1,49 @@
+{
+  "schema": 1,
+  "conclusion": "BOUNDED_NO_FIX_NO_CONTROLLABLE_LIFECYCLE_DIFFERENCE_PROVEN",
+  "source17": "3be3fd9179bef4f51c083b4a8d33d51bbf9208d8",
+  "source18": "2d9230e32e9f6a58782b0db0c313d2c172363121",
+  "actualSource18SamplerFailed": true,
+  "actualSource17SamplerComponentPassed": true,
+  "first49ObservedUIInputSignaturesMatch": true,
+  "sameNativeStateAt": {
+    "baseline": true,
+    "before": true,
+    "callback": true
+  },
+  "samePointGeometryColorAndNeutralMove": true,
+  "verifiedCodeFacts": [
+    "testClick emits one unchanged moved/down/up CGEvent sequence at the same owned field point. Its Boolean result is posting permission, not delivery acknowledgment for each event.",
+    "The unchanged sampler schedules main-queue cleanup from its callback, clears own active ownership, releases its reference, records completion and queues TSFN delivery.",
+    "The unchanged renderer awaits the promise, applies the sampled value, then removes picking/disabled state and restores focus in finally.",
+    "The unchanged fixture observes the selected completion and restored settings, then posts exactly one ordinary neutral pointer movement and retains the original 15000ms deadline.",
+    "Failure snapshot and display capture occur before appearance cleanup. Cleanup does not retry selection and conditionally posts Escape only if native colorSamplerActive remains true.",
+    "The Source18 new dequeue recorder begins inactive. Its only begin is in the later native-menu helper after the menu and two reference frames; that helper was not reached. The existing nextEvent wrapper is installed earlier, but inactive observation returns without reading the event or altering it."
+  ],
+  "observedDifferences": [
+    "The Source17 callback observation already has zero helper windows. The Source18 callback and last pre-deadline observation retain one matching system ColorSampler helper.",
+    "Source18 already sees the helper at the opened snapshot, whereas Source17 sees none there. Both subsequently pass the same before-input presentation gate with the same helper rectangle and pointer location.",
+    "Native completion/callback/pointer timings differ by the recorded small intervals; the originals provide no causal timing threshold.",
+    "Source17 proceeds to its normal light cancellation. Source18 instead records failure and only then closes Settings/restores the original appearance. This post-failure difference cannot explain the already captured failure."
+  ],
+  "limits": [
+    "No paired per-event receipt from the system helper records when it consumed mouse-down or mouse-up; posted=true cannot fill that gap.",
+    "The product completion stamp records own-reference cleanup, not disappearance of the XPC helper window or the exact system callback entry/return/deallocation ordering.",
+    "The two executions do not isolate an AppKit/WindowServer timing variable, and no native experiment or new observer was executed here.",
+    "The previously verified visible loupe and pixel analysis are retained by reference; no full pixel replay was repeated."
+  ],
+  "actions": {
+    "sourceEdited": false,
+    "inputPosted": false,
+    "timeoutChanged": false,
+    "gateChanged": false,
+    "suiteRun": false,
+    "downloaded": false,
+    "productFixProposed": false
+  },
+  "comparison": {
+    "path": "/mouse65-artifacts/source19-sampler-lifecycle-review/comparison.json",
+    "bytes": 103622,
+    "sha256": "5c7d441a4ccbff4de8bb889149f8e132a3fd7bc26aa06e7a22b5f0fa140371cd"
+  }
+}

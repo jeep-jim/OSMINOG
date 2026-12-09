@@ -1,0 +1,989 @@
+{
+  "pass": false,
+  "message": "page.waitForFunction: Timeout 20000ms exceeded.",
+  "stack": "page.waitForFunction: Timeout 20000ms exceeded.\n    at main (/home/runner/work/OSMINOG/OSMINOG/tools/mouse-room-tabs-ui-check.cjs:356:99)",
+  "errors": [],
+  "reports": [
+    {
+      "name": "cached-page-preview-list-grid-and-room-wording",
+      "fixturePreview": true,
+      "views": [
+        {
+          "mode": "list",
+          "dimensions": [
+            {
+              "width": 384,
+              "height": 54,
+              "overflow": false
+            },
+            {
+              "width": 384,
+              "height": 54,
+              "overflow": false
+            }
+          ]
+        },
+        {
+          "mode": "grid",
+          "dimensions": [
+            {
+              "width": 187,
+              "height": 199.625,
+              "overflow": false
+            },
+            {
+              "width": 187,
+              "height": 199.625,
+              "overflow": false
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "twelve-visible-panes-outside-preview-close-and-native-viewport-preservation",
+      "initial": 3,
+      "afterClose": 2,
+      "visibleHeaderTabs": 14,
+      "roomPaneLimit": 12
+    },
+    {
+      "name": "ordinary-new-tab-and-outside-dismissal-preserve-table"
+    },
+    {
+      "name": "light-dark-sidebar-screenshots-and-bounded-layout"
+    },
+    {
+      "name": "right-edge-counter-with-one-tab-and-window-resize",
+      "widths": [
+        1440,
+        900,
+        1440
+      ],
+      "rightGaps": [
+        11,
+        11,
+        11
+      ]
+    },
+    {
+      "name": "zero-ninety-nine-one-hundred-counter-boundaries",
+      "counts": [
+        0,
+        99,
+        100
+      ],
+      "lastLabel": "99+",
+      "lastRows": 100
+    },
+    {
+      "name": "outside-card-scroll-keeps-close-actions-light",
+      "initialRows": 16,
+      "afterClose": 15,
+      "geometry": {
+        "scrollHeight": 1679,
+        "clientHeight": 759,
+        "scrollWidth": 408,
+        "clientWidth": 408,
+        "overflowY": "auto",
+        "rows": [
+          {
+            "id": "room-a-extra-1",
+            "card": {
+              "x": 1025,
+              "y": 163.890625,
+              "width": 187,
+              "height": 199.625,
+              "right": 1212,
+              "bottom": 363.515625
+            },
+            "actions": {
+              "x": 1032,
+              "y": 320.515625,
+              "width": 173,
+              "height": 36,
+              "right": 1205,
+              "bottom": 356.515625
+            },
+            "close": {
+              "x": 1177,
+              "y": 328.515625,
+              "width": 28,
+              "height": 28,
+              "right": 1205,
+              "bottom": 356.515625
+            }
+          },
+          {
+            "id": "room-a-extra-2",
+            "card": {
+              "x": 1222,
+              "y": 163.890625,
+              "width": 187,
+              "height": 199.625,
+              "right": 1409,
+              "bottom": 363.515625
+            },
+            "actions": {
+              "x": 1229,
+              "y": 320.515625,
+              "width": 173,
+              "height": 36,
+              "right": 1402,
+              "bottom": 356.515625
+            },
+            "close": {
+              "x": 1374,
+              "y": 328.515625,
+              "width": 28,
+              "height": 28,
+              "right": 1402,
+              "bottom": 356.515625
+            }
+          },
+          {
+            "id": "room-a-extra-3",
+            "card": {
+              "x": 1025,
+              "y": 373.515625,
+              "width": 187,
+              "height": 199.625,
+              "right": 1212,
+              "bottom": 573.140625
+            },
+            "actions": {
+              "x": 1032,
+              "y": 530.140625,
+              "width": 173,
+              "height": 36,
+              "right": 1205,
+              "bottom": 566.140625
+            },
+            "close": {
+              "x": 1177,
+              "y": 538.140625,
+              "width": 28,
+              "height": 28,
+              "right": 1205,
+              "bottom": 566.140625
+            }
+          },
+          {
+            "id": "room-a-extra-4",
+            "card": {
+              "x": 1222,
+              "y": 373.515625,
+              "width": 187,
+              "height": 199.625,
+              "right": 1409,
+              "bottom": 573.140625
+            },
+            "actions": {
+              "x": 1229,
+              "y": 530.140625,
+              "width": 173,
+              "height": 36,
+              "right": 1402,
+              "bottom": 566.140625
+            },
+            "close": {
+              "x": 1374,
+              "y": 538.140625,
+              "width": 28,
+              "height": 28,
+              "right": 1402,
+              "bottom": 566.140625
+            }
+          },
+          {
+            "id": "room-a-extra-5",
+            "card": {
+              "x": 1025,
+              "y": 583.140625,
+              "width": 187,
+              "height": 199.625,
+              "right": 1212,
+              "bottom": 782.765625
+            },
+            "actions": {
+              "x": 1032,
+              "y": 739.765625,
+              "width": 173,
+              "height": 36,
+              "right": 1205,
+              "bottom": 775.765625
+            },
+            "close": {
+              "x": 1177,
+              "y": 747.765625,
+              "width": 28,
+              "height": 28,
+              "right": 1205,
+              "bottom": 775.765625
+            }
+          },
+          {
+            "id": "room-a-extra-6",
+            "card": {
+              "x": 1222,
+              "y": 583.140625,
+              "width": 187,
+              "height": 199.625,
+              "right": 1409,
+              "bottom": 782.765625
+            },
+            "actions": {
+              "x": 1229,
+              "y": 739.765625,
+              "width": 173,
+              "height": 36,
+              "right": 1402,
+              "bottom": 775.765625
+            },
+            "close": {
+              "x": 1374,
+              "y": 747.765625,
+              "width": 28,
+              "height": 28,
+              "right": 1402,
+              "bottom": 775.765625
+            }
+          },
+          {
+            "id": "room-a-extra-7",
+            "card": {
+              "x": 1025,
+              "y": 792.765625,
+              "width": 187,
+              "height": 199.625,
+              "right": 1212,
+              "bottom": 992.390625
+            },
+            "actions": {
+              "x": 1032,
+              "y": 949.390625,
+              "width": 173,
+              "height": 36,
+              "right": 1205,
+              "bottom": 985.390625
+            },
+            "close": {
+              "x": 1177,
+              "y": 957.390625,
+              "width": 28,
+              "height": 28,
+              "right": 1205,
+              "bottom": 985.390625
+            }
+          },
+          {
+            "id": "room-a-extra-8",
+            "card": {
+              "x": 1222,
+              "y": 792.765625,
+              "width": 187,
+              "height": 199.625,
+              "right": 1409,
+              "bottom": 992.390625
+            },
+            "actions": {
+              "x": 1229,
+              "y": 949.390625,
+              "width": 173,
+              "height": 36,
+              "right": 1402,
+              "bottom": 985.390625
+            },
+            "close": {
+              "x": 1374,
+              "y": 957.390625,
+              "width": 28,
+              "height": 28,
+              "right": 1402,
+              "bottom": 985.390625
+            }
+          },
+          {
+            "id": "room-a-extra-9",
+            "card": {
+              "x": 1025,
+              "y": 1002.390625,
+              "width": 187,
+              "height": 199.625,
+              "right": 1212,
+              "bottom": 1202.015625
+            },
+            "actions": {
+              "x": 1032,
+              "y": 1159.015625,
+              "width": 173,
+              "height": 36,
+              "right": 1205,
+              "bottom": 1195.015625
+            },
+            "close": {
+              "x": 1177,
+              "y": 1167.015625,
+              "width": 28,
+              "height": 28,
+              "right": 1205,
+              "bottom": 1195.015625
+            }
+          },
+          {
+            "id": "room-a-extra-10",
+            "card": {
+              "x": 1222,
+              "y": 1002.390625,
+              "width": 187,
+              "height": 199.625,
+              "right": 1409,
+              "bottom": 1202.015625
+            },
+            "actions": {
+              "x": 1229,
+              "y": 1159.015625,
+              "width": 173,
+              "height": 36,
+              "right": 1402,
+              "bottom": 1195.015625
+            },
+            "close": {
+              "x": 1374,
+              "y": 1167.015625,
+              "width": 28,
+              "height": 28,
+              "right": 1402,
+              "bottom": 1195.015625
+            }
+          },
+          {
+            "id": "room-a-extra-11",
+            "card": {
+              "x": 1025,
+              "y": 1212.015625,
+              "width": 187,
+              "height": 199.625,
+              "right": 1212,
+              "bottom": 1411.640625
+            },
+            "actions": {
+              "x": 1032,
+              "y": 1368.640625,
+              "width": 173,
+              "height": 36,
+              "right": 1205,
+              "bottom": 1404.640625
+            },
+            "close": {
+              "x": 1177,
+              "y": 1376.640625,
+              "width": 28,
+              "height": 28,
+              "right": 1205,
+              "bottom": 1404.640625
+            }
+          },
+          {
+            "id": "room-a-extra-12",
+            "card": {
+              "x": 1222,
+              "y": 1212.015625,
+              "width": 187,
+              "height": 199.625,
+              "right": 1409,
+              "bottom": 1411.640625
+            },
+            "actions": {
+              "x": 1229,
+              "y": 1368.640625,
+              "width": 173,
+              "height": 36,
+              "right": 1402,
+              "bottom": 1404.640625
+            },
+            "close": {
+              "x": 1374,
+              "y": 1376.640625,
+              "width": 28,
+              "height": 28,
+              "right": 1402,
+              "bottom": 1404.640625
+            }
+          },
+          {
+            "id": "room-a-extra-13",
+            "card": {
+              "x": 1025,
+              "y": 1421.640625,
+              "width": 187,
+              "height": 199.625,
+              "right": 1212,
+              "bottom": 1621.265625
+            },
+            "actions": {
+              "x": 1032,
+              "y": 1578.265625,
+              "width": 173,
+              "height": 36,
+              "right": 1205,
+              "bottom": 1614.265625
+            },
+            "close": {
+              "x": 1177,
+              "y": 1586.265625,
+              "width": 28,
+              "height": 28,
+              "right": 1205,
+              "bottom": 1614.265625
+            }
+          },
+          {
+            "id": "room-a-extra-14",
+            "card": {
+              "x": 1222,
+              "y": 1421.640625,
+              "width": 187,
+              "height": 199.625,
+              "right": 1409,
+              "bottom": 1621.265625
+            },
+            "actions": {
+              "x": 1229,
+              "y": 1578.265625,
+              "width": 173,
+              "height": 36,
+              "right": 1402,
+              "bottom": 1614.265625
+            },
+            "close": {
+              "x": 1374,
+              "y": 1586.265625,
+              "width": 28,
+              "height": 28,
+              "right": 1402,
+              "bottom": 1614.265625
+            }
+          },
+          {
+            "id": "room-a-extra-15",
+            "card": {
+              "x": 1025,
+              "y": 1631.265625,
+              "width": 187,
+              "height": 199.625,
+              "right": 1212,
+              "bottom": 1830.890625
+            },
+            "actions": {
+              "x": 1032,
+              "y": 1787.890625,
+              "width": 173,
+              "height": 36,
+              "right": 1205,
+              "bottom": 1823.890625
+            },
+            "close": {
+              "x": 1177,
+              "y": 1795.890625,
+              "width": 28,
+              "height": 28,
+              "right": 1205,
+              "bottom": 1823.890625
+            }
+          },
+          {
+            "id": "room-a-extra-16",
+            "card": {
+              "x": 1222,
+              "y": 1631.265625,
+              "width": 187,
+              "height": 199.625,
+              "right": 1409,
+              "bottom": 1830.890625
+            },
+            "actions": {
+              "x": 1229,
+              "y": 1787.890625,
+              "width": 173,
+              "height": 36,
+              "right": 1402,
+              "bottom": 1823.890625
+            },
+            "close": {
+              "x": 1374,
+              "y": 1795.890625,
+              "width": 28,
+              "height": 28,
+              "right": 1402,
+              "bottom": 1823.890625
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "outside-card-scroll-keeps-close-actions-dark",
+      "initialRows": 16,
+      "afterClose": 15,
+      "geometry": {
+        "scrollHeight": 1679,
+        "clientHeight": 759,
+        "scrollWidth": 408,
+        "clientWidth": 408,
+        "overflowY": "auto",
+        "rows": [
+          {
+            "id": "room-a-extra-1",
+            "card": {
+              "x": 1025,
+              "y": 163.890625,
+              "width": 187,
+              "height": 199.625,
+              "right": 1212,
+              "bottom": 363.515625
+            },
+            "actions": {
+              "x": 1032,
+              "y": 320.515625,
+              "width": 173,
+              "height": 36,
+              "right": 1205,
+              "bottom": 356.515625
+            },
+            "close": {
+              "x": 1177,
+              "y": 328.515625,
+              "width": 28,
+              "height": 28,
+              "right": 1205,
+              "bottom": 356.515625
+            }
+          },
+          {
+            "id": "room-a-extra-2",
+            "card": {
+              "x": 1222,
+              "y": 163.890625,
+              "width": 187,
+              "height": 199.625,
+              "right": 1409,
+              "bottom": 363.515625
+            },
+            "actions": {
+              "x": 1229,
+              "y": 320.515625,
+              "width": 173,
+              "height": 36,
+              "right": 1402,
+              "bottom": 356.515625
+            },
+            "close": {
+              "x": 1374,
+              "y": 328.515625,
+              "width": 28,
+              "height": 28,
+              "right": 1402,
+              "bottom": 356.515625
+            }
+          },
+          {
+            "id": "room-a-extra-3",
+            "card": {
+              "x": 1025,
+              "y": 373.515625,
+              "width": 187,
+              "height": 199.625,
+              "right": 1212,
+              "bottom": 573.140625
+            },
+            "actions": {
+              "x": 1032,
+              "y": 530.140625,
+              "width": 173,
+              "height": 36,
+              "right": 1205,
+              "bottom": 566.140625
+            },
+            "close": {
+              "x": 1177,
+              "y": 538.140625,
+              "width": 28,
+              "height": 28,
+              "right": 1205,
+              "bottom": 566.140625
+            }
+          },
+          {
+            "id": "room-a-extra-4",
+            "card": {
+              "x": 1222,
+              "y": 373.515625,
+              "width": 187,
+              "height": 199.625,
+              "right": 1409,
+              "bottom": 573.140625
+            },
+            "actions": {
+              "x": 1229,
+              "y": 530.140625,
+              "width": 173,
+              "height": 36,
+              "right": 1402,
+              "bottom": 566.140625
+            },
+            "close": {
+              "x": 1374,
+              "y": 538.140625,
+              "width": 28,
+              "height": 28,
+              "right": 1402,
+              "bottom": 566.140625
+            }
+          },
+          {
+            "id": "room-a-extra-5",
+            "card": {
+              "x": 1025,
+              "y": 583.140625,
+              "width": 187,
+              "height": 199.625,
+              "right": 1212,
+              "bottom": 782.765625
+            },
+            "actions": {
+              "x": 1032,
+              "y": 739.765625,
+              "width": 173,
+              "height": 36,
+              "right": 1205,
+              "bottom": 775.765625
+            },
+            "close": {
+              "x": 1177,
+              "y": 747.765625,
+              "width": 28,
+              "height": 28,
+              "right": 1205,
+              "bottom": 775.765625
+            }
+          },
+          {
+            "id": "room-a-extra-6",
+            "card": {
+              "x": 1222,
+              "y": 583.140625,
+              "width": 187,
+              "height": 199.625,
+              "right": 1409,
+              "bottom": 782.765625
+            },
+            "actions": {
+              "x": 1229,
+              "y": 739.765625,
+              "width": 173,
+              "height": 36,
+              "right": 1402,
+              "bottom": 775.765625
+            },
+            "close": {
+              "x": 1374,
+              "y": 747.765625,
+              "width": 28,
+              "height": 28,
+              "right": 1402,
+              "bottom": 775.765625
+            }
+          },
+          {
+            "id": "room-a-extra-7",
+            "card": {
+              "x": 1025,
+              "y": 792.765625,
+              "width": 187,
+              "height": 199.625,
+              "right": 1212,
+              "bottom": 992.390625
+            },
+            "actions": {
+              "x": 1032,
+              "y": 949.390625,
+              "width": 173,
+              "height": 36,
+              "right": 1205,
+              "bottom": 985.390625
+            },
+            "close": {
+              "x": 1177,
+              "y": 957.390625,
+              "width": 28,
+              "height": 28,
+              "right": 1205,
+              "bottom": 985.390625
+            }
+          },
+          {
+            "id": "room-a-extra-8",
+            "card": {
+              "x": 1222,
+              "y": 792.765625,
+              "width": 187,
+              "height": 199.625,
+              "right": 1409,
+              "bottom": 992.390625
+            },
+            "actions": {
+              "x": 1229,
+              "y": 949.390625,
+              "width": 173,
+              "height": 36,
+              "right": 1402,
+              "bottom": 985.390625
+            },
+            "close": {
+              "x": 1374,
+              "y": 957.390625,
+              "width": 28,
+              "height": 28,
+              "right": 1402,
+              "bottom": 985.390625
+            }
+          },
+          {
+            "id": "room-a-extra-9",
+            "card": {
+              "x": 1025,
+              "y": 1002.390625,
+              "width": 187,
+              "height": 199.625,
+              "right": 1212,
+              "bottom": 1202.015625
+            },
+            "actions": {
+              "x": 1032,
+              "y": 1159.015625,
+              "width": 173,
+              "height": 36,
+              "right": 1205,
+              "bottom": 1195.015625
+            },
+            "close": {
+              "x": 1177,
+              "y": 1167.015625,
+              "width": 28,
+              "height": 28,
+              "right": 1205,
+              "bottom": 1195.015625
+            }
+          },
+          {
+            "id": "room-a-extra-10",
+            "card": {
+              "x": 1222,
+              "y": 1002.390625,
+              "width": 187,
+              "height": 199.625,
+              "right": 1409,
+              "bottom": 1202.015625
+            },
+            "actions": {
+              "x": 1229,
+              "y": 1159.015625,
+              "width": 173,
+              "height": 36,
+              "right": 1402,
+              "bottom": 1195.015625
+            },
+            "close": {
+              "x": 1374,
+              "y": 1167.015625,
+              "width": 28,
+              "height": 28,
+              "right": 1402,
+              "bottom": 1195.015625
+            }
+          },
+          {
+            "id": "room-a-extra-11",
+            "card": {
+              "x": 1025,
+              "y": 1212.015625,
+              "width": 187,
+              "height": 199.625,
+              "right": 1212,
+              "bottom": 1411.640625
+            },
+            "actions": {
+              "x": 1032,
+              "y": 1368.640625,
+              "width": 173,
+              "height": 36,
+              "right": 1205,
+              "bottom": 1404.640625
+            },
+            "close": {
+              "x": 1177,
+              "y": 1376.640625,
+              "width": 28,
+              "height": 28,
+              "right": 1205,
+              "bottom": 1404.640625
+            }
+          },
+          {
+            "id": "room-a-extra-12",
+            "card": {
+              "x": 1222,
+              "y": 1212.015625,
+              "width": 187,
+              "height": 199.625,
+              "right": 1409,
+              "bottom": 1411.640625
+            },
+            "actions": {
+              "x": 1229,
+              "y": 1368.640625,
+              "width": 173,
+              "height": 36,
+              "right": 1402,
+              "bottom": 1404.640625
+            },
+            "close": {
+              "x": 1374,
+              "y": 1376.640625,
+              "width": 28,
+              "height": 28,
+              "right": 1402,
+              "bottom": 1404.640625
+            }
+          },
+          {
+            "id": "room-a-extra-13",
+            "card": {
+              "x": 1025,
+              "y": 1421.640625,
+              "width": 187,
+              "height": 199.625,
+              "right": 1212,
+              "bottom": 1621.265625
+            },
+            "actions": {
+              "x": 1032,
+              "y": 1578.265625,
+              "width": 173,
+              "height": 36,
+              "right": 1205,
+              "bottom": 1614.265625
+            },
+            "close": {
+              "x": 1177,
+              "y": 1586.265625,
+              "width": 28,
+              "height": 28,
+              "right": 1205,
+              "bottom": 1614.265625
+            }
+          },
+          {
+            "id": "room-a-extra-14",
+            "card": {
+              "x": 1222,
+              "y": 1421.640625,
+              "width": 187,
+              "height": 199.625,
+              "right": 1409,
+              "bottom": 1621.265625
+            },
+            "actions": {
+              "x": 1229,
+              "y": 1578.265625,
+              "width": 173,
+              "height": 36,
+              "right": 1402,
+              "bottom": 1614.265625
+            },
+            "close": {
+              "x": 1374,
+              "y": 1586.265625,
+              "width": 28,
+              "height": 28,
+              "right": 1402,
+              "bottom": 1614.265625
+            }
+          },
+          {
+            "id": "room-a-extra-15",
+            "card": {
+              "x": 1025,
+              "y": 1631.265625,
+              "width": 187,
+              "height": 199.625,
+              "right": 1212,
+              "bottom": 1830.890625
+            },
+            "actions": {
+              "x": 1032,
+              "y": 1787.890625,
+              "width": 173,
+              "height": 36,
+              "right": 1205,
+              "bottom": 1823.890625
+            },
+            "close": {
+              "x": 1177,
+              "y": 1795.890625,
+              "width": 28,
+              "height": 28,
+              "right": 1205,
+              "bottom": 1823.890625
+            }
+          },
+          {
+            "id": "room-a-extra-16",
+            "card": {
+              "x": 1222,
+              "y": 1631.265625,
+              "width": 187,
+              "height": 199.625,
+              "right": 1409,
+              "bottom": 1830.890625
+            },
+            "actions": {
+              "x": 1229,
+              "y": 1787.890625,
+              "width": 173,
+              "height": 36,
+              "right": 1402,
+              "bottom": 1823.890625
+            },
+            "close": {
+              "x": 1374,
+              "y": 1795.890625,
+              "width": 28,
+              "height": 28,
+              "right": 1402,
+              "bottom": 1823.890625
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "explicit-placement-fills-empty-pane-without-replacing-occupants"
+    },
+    {
+      "name": "explicit-placement-adds-one-pane-under-twelve-and-preserves-pins"
+    },
+    {
+      "name": "room-ownership-background-popup-and-stale-event-boundaries"
+    },
+    {
+      "name": "serialized-production-room-bank-and-all-tab-ids-survive-shell-relaunch",
+      "tabs": 24,
+      "roomOrder": 17
+    },
+    {
+      "name": "english-controls-preserve-user-tab-title-and-custom-room-name"
+    }
+  ]
+}

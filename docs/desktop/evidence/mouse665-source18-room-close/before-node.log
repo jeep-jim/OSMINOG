@@ -1,0 +1,31 @@
+✖ installed room close follows the new live ID instead of the last outside row (13.631682ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 119.010376
+
+✖ failing tests:
+
+test at mouse-room-tabs.test.cjs:76:1
+✖ installed room close follows the new live ID instead of the last outside row (13.631682ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+  
+  + '33333333-3333-4333-8333-333333333333'
+  - '44444444-4444-4444-8444-444444444444'
+  
+      at evalmachine.<anonymous>:7:24
+      at async TestContext.<anonymous> (/mouse65-artifacts/source19-room-close/desktop/mouse-room-tabs.test.cjs:77:38)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: '33333333-3333-4333-8333-333333333333',
+    expected: '44444444-4444-4444-8444-444444444444',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }

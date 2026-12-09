@@ -1,0 +1,18 @@
+{
+  "repository": "apple-oss-distributions/xnu",
+  "commit": "f6217f891ac0bb64f3d375211650a4c1ff8ca1ea",
+  "blob": "bd682ab6bf8b1d5dc0410516777ca5f4d1dc8ea5",
+  "path": "bsd/kern/sys_pipe.c",
+  "url": "https://github.com/apple-oss-distributions/xnu/blob/f6217f891ac0bb64f3d375211650a4c1ff8ca1ea/bsd/kern/sys_pipe.c",
+  "local": "/mouse65-artifacts/source17-keychain-primary/sys_pipe.c",
+  "size": 44943,
+  "sha256": "51dfde3a22b6b64316cbed6c4099f30b99e1e056522798e45cab6cf982c749d3",
+  "scope": "Official published source evidence; no actual target-runner fstat claimed",
+  "findings": [
+    "pipe() assigns distinct rpipe and wpipe to the read and write descriptors.",
+    "pipe_stat hashes each endpoint cpipe for st_ino, so peer-end inode equality is not a valid Darwin pair proof.",
+    "Anonymous pipe stat mode is FIFO0660; st_dev and st_nlink are zero.",
+    "st_uid is the current caller credential; it is not an independent creator-identity proof."
+  ],
+  "repair": "Record each endpoint immediately after the owned os.pipe creation, and compare each inherited FD against its own exact identity; use decimal strings and BigInt for hashed UInt64 inode values."
+}

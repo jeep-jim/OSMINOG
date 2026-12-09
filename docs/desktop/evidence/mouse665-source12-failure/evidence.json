@@ -1,0 +1,58 @@
+{
+  "schema": 1,
+  "runId": 47997912037,
+  "runAttempt": 1,
+  "sourceCommit": "782e0ed91bc8bba1cf710ec1a2ccadd425cd8c40",
+  "sourceTree": "039d3b6eb658ddbe3cfcac085c56de635645c769",
+  "conclusion": "failure",
+  "jobs": {
+    "public": {
+      "id": 147245686539,
+      "conclusion": "success"
+    },
+    "renderer": {
+      "id": 147245687497,
+      "conclusion": "success"
+    },
+    "native": {
+      "id": 147249625634,
+      "conclusion": "failure",
+      "failedStep": 6
+    }
+  },
+  "failedStage": "native compilation before packaging or installed acceptance",
+  "diagnosis": "Unqualified Rect policy type conflicts with global MacTypes.h Rect in three locations. Thirteen compiler errors include these ambiguities and cascading type/name errors.",
+  "fixCommit": "1b4f466bd09f5585d714956bb0727ca4ff4e123d",
+  "localFixCommit": "ad784d626ae2d11c5690765fdea236f4b4164fb2",
+  "localVerification": {
+    "command": "node --test mouse-665-native-capture-priority.test.cjs",
+    "cwd": "desktop",
+    "passed": 9,
+    "failed": 0,
+    "skipped": 0,
+    "nativeMacExecution": false
+  },
+  "files": {
+    "artifacts.json": {
+      "bytes": 2679,
+      "sha256": "ba41096dfc0cdcab1ab0bd9002f7145db0fc7f69eca9bccc4df5549697dd1cbe"
+    },
+    "jobs.json": {
+      "bytes": 16775,
+      "sha256": "98c0a7ed7323d681d278d338ea51ffca924b6b30f143ce1a6e1262097b251b27"
+    },
+    "native-job.log": {
+      "bytes": 243625,
+      "sha256": "b27471c41be0c6d313517b82e1e834ec0905a3d033120055868c4b5c57b23dbc"
+    },
+    "rectangle-regression.log": {
+      "bytes": 1100,
+      "sha256": "c5198b4f6783a48b2e5e1350fdfabd54b31d20a44562b4e4c70016555f8ac1b0"
+    },
+    "run.json": {
+      "bytes": 13858,
+      "sha256": "1d214ff29df8050edf3d5667e8a49f8c80dc586316f18b8abe8752475e3d297a"
+    }
+  },
+  "publicationReady": false
+}

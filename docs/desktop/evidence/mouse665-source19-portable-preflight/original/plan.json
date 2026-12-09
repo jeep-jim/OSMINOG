@@ -1,0 +1,268 @@
+{
+  "workflow": ".github/workflows/mouse-macos-ui65.yml",
+  "workflowSHA256": "b40443986a604b35a39b4cdb26ccafd06c75089561d8d938e1a33720927733aa",
+  "job": "tv-contracts",
+  "timeoutSeconds": 1200,
+  "steps": [
+    {
+      "index": 1,
+      "name": "Verify retired device runtime and retained profile migration",
+      "script": "step-1.sh",
+      "scriptSHA256": "5a90a8b6f08c3f49524401248434efcd435c135c0c4aa016774569c9af13809c",
+      "scriptBytes": 4760,
+      "run": "mkdir -p \"$RUNNER_TEMP/mouse65-tv-contracts\"\nnode --test tools/mouse664-update-button.test.cjs > \"$RUNNER_TEMP/mouse65-tv-contracts/update-driver.log\" 2>&1\nnode --test desktop/mouse-645-account-click-trace.test.cjs desktop/mouse-639-adblock-smoke.test.cjs desktop/mouse-647-vault-native-key.test.cjs desktop/mouse-smoke-hit-target.test.cjs > \"$RUNNER_TEMP/mouse65-tv-contracts/native-pointer-contracts.log\" 2>&1\nnode --test desktop/mouse-659-glass-persistence.test.cjs > \"$RUNNER_TEMP/mouse65-tv-contracts/glass-persistence-contracts.log\" 2>&1\nnode --test desktop/mouse-659-glass-capture.test.cjs > \"$RUNNER_TEMP/mouse65-tv-contracts/glass-capture-contracts.log\" 2>&1\nnode --test desktop/mouse-color-picker.test.cjs desktop/mouse-664-appearance-ui.test.cjs desktop/mouse-664-avatar-overlay.test.cjs desktop/mouse-664-capture.test.cjs desktop/mouse-665-capture-preservation.test.cjs desktop/mouse-665-hints-compositor.test.cjs desktop/mouse-665-native-capture-priority.test.cjs desktop/mouse-global-capture.test.cjs desktop/mouse-647-vault-native-key.test.cjs desktop/mouse-extensions-ui.test.cjs desktop/mouse-extensions.test.cjs desktop/mouse-web-store-manager.test.cjs > \"$RUNNER_TEMP/mouse65-tv-contracts/editing-tools-contracts.log\" 2>&1\nnode --test desktop/mouse-page-theme.test.cjs > \"$RUNNER_TEMP/mouse65-tv-contracts/page-theme-contracts.log\" 2>&1\nnode --test desktop/mouse-input-language.test.cjs desktop/mouse-input-correction.test.cjs desktop/mouse-664-input-typing-smoke.test.cjs > \"$RUNNER_TEMP/mouse65-tv-contracts/input-anchor-contracts.log\" 2>&1\nnode --test desktop/mouse-notebook.test.cjs desktop/mouse-notebook-core.test.cjs desktop/mouse-662-archive-edit.test.cjs > \"$RUNNER_TEMP/mouse65-tv-contracts/notebook-contracts.log\" 2>&1\nnode --test desktop/mouse-library-icons.test.cjs > \"$RUNNER_TEMP/mouse65-tv-contracts/library-thumbnail-contracts.log\" 2>&1\nnode --test desktop/mouse-document-drop.test.cjs desktop/mouse-document-images.test.cjs desktop/mouse-documents.test.cjs > \"$RUNNER_TEMP/mouse65-tv-contracts/document-contracts.log\" 2>&1\npython3 -B -m unittest discover -s tools -p 'test_mouse664_upgrade.py' -v > \"$RUNNER_TEMP/mouse65-tv-contracts/upgrade-contracts.log\" 2>&1\npython3 -B -m unittest discover -s tools -p 'test_mouse664_native_entrypoints.py' -v > \"$RUNNER_TEMP/mouse65-tv-contracts/native-entrypoint-contracts.log\" 2>&1\npython3 -B -m unittest discover -s tools -p 'test_mouse664_capture_evidence.py' -v > \"$RUNNER_TEMP/mouse65-tv-contracts/capture-reader-contracts.log\" 2>&1\npython3 -B -m unittest discover -s tools -p 'test_mouse664_controls_evidence.py' -v > \"$RUNNER_TEMP/mouse65-tv-contracts/controls-reader-contracts.log\" 2>&1\npython3 -B -m unittest discover -s tools -p 'test_mouse663_input_typing.py' -v > \"$RUNNER_TEMP/mouse65-tv-contracts/input-typing-reader-contracts.log\" 2>&1\npython3 -B -m unittest discover -s tools -p 'test_mouse662_documents_native.py' -v > \"$RUNNER_TEMP/mouse65-tv-contracts/document-reader-contracts.log\" 2>&1\npython3 -B -m unittest discover -s tools -p 'test_mouse662_renderer_evidence.py' -v > \"$RUNNER_TEMP/mouse65-tv-contracts/renderer-reader-contracts.log\" 2>&1\npython3 -m py_compile tools/mouse665-macos-native.py\npython3 -m py_compile tools/mouse665-notebook-native.py\npython3 -m py_compile tools/mouse665-documents-native.py tools/mouse665-renderer-evidence.py\nnode --check desktop/mouse-662-notebook-smoke.cjs\nnode --check desktop/mouse-662-documents-smoke.cjs\nnode --check desktop/mouse-660-ui-smoke.cjs\nnode --check desktop/mouse-662-connections-smoke.cjs\nnode --check desktop/mouse-662-welcome-smoke.cjs\nnode --check desktop/mouse-664-welcome-smoke.cjs\nnode --check desktop/mouse-664-input-typing-smoke.cjs\nnode --check desktop/mouse-662-avatar-smoke.cjs\nnode --test desktop/mouse-search.test.cjs desktop/mouse-search-international.test.cjs desktop/mouse-search-sync-compat.test.cjs desktop/mouse-account-ui.test.cjs > \"$RUNNER_TEMP/mouse65-tv-contracts/search-account.log\" 2>&1\n(cd desktop && node --test mouse-665-start-icons.test.cjs mouse-start.test.cjs mouse-start-contrast.test.cjs mouse-638-start-paint.test.cjs mouse-library-view.test.cjs mouse-search-suggestions.test.cjs) > \"$RUNNER_TEMP/mouse65-tv-contracts/start-page.log\" 2>&1\nnode --check desktop/mouse-main.cjs\nnode --check desktop/mouse-preload.cjs\nnode --check desktop/mouse/browser.js\nnode --test desktop/mouse-avatar-native.test.cjs desktop/mouse-profile.test.cjs desktop/mouse-settings-ui.test.cjs desktop/mouse-659-avatar-smoke.test.cjs services/mouse-identity/test/avatar-presets.test.cjs > \"$RUNNER_TEMP/mouse65-tv-contracts/avatar-contracts.log\" 2>&1\npython3 -B -m unittest discover -s tools -p 'test_mouse660_avatar_pixels.py' -v > \"$RUNNER_TEMP/mouse65-tv-contracts/avatar-pixel-contracts.log\" 2>&1\n",
+      "cwd": ".",
+      "argv": [
+        "bash",
+        "-e",
+        "step-1.sh"
+      ],
+      "logs": [
+        {
+          "path": "runner-temp/mouse65-tv-contracts/update-driver.log",
+          "kind": "node",
+          "line": 2,
+          "command": "node --test tools/mouse664-update-button.test.cjs > \"$RUNNER_TEMP/mouse65-tv-contracts/update-driver.log\" 2>&1"
+        },
+        {
+          "path": "runner-temp/mouse65-tv-contracts/native-pointer-contracts.log",
+          "kind": "node",
+          "line": 3,
+          "command": "node --test desktop/mouse-645-account-click-trace.test.cjs desktop/mouse-639-adblock-smoke.test.cjs desktop/mouse-647-vault-native-key.test.cjs desktop/mouse-smoke-hit-target.test.cjs > \"$RUNNER_TEMP/mouse65-tv-contracts/native-pointer-contracts.log\" 2>&1"
+        },
+        {
+          "path": "runner-temp/mouse65-tv-contracts/glass-persistence-contracts.log",
+          "kind": "node",
+          "line": 4,
+          "command": "node --test desktop/mouse-659-glass-persistence.test.cjs > \"$RUNNER_TEMP/mouse65-tv-contracts/glass-persistence-contracts.log\" 2>&1"
+        },
+        {
+          "path": "runner-temp/mouse65-tv-contracts/glass-capture-contracts.log",
+          "kind": "node",
+          "line": 5,
+          "command": "node --test desktop/mouse-659-glass-capture.test.cjs > \"$RUNNER_TEMP/mouse65-tv-contracts/glass-capture-contracts.log\" 2>&1"
+        },
+        {
+          "path": "runner-temp/mouse65-tv-contracts/editing-tools-contracts.log",
+          "kind": "node",
+          "line": 6,
+          "command": "node --test desktop/mouse-color-picker.test.cjs desktop/mouse-664-appearance-ui.test.cjs desktop/mouse-664-avatar-overlay.test.cjs desktop/mouse-664-capture.test.cjs desktop/mouse-665-capture-preservation.test.cjs desktop/mouse-665-hints-compositor.test.cjs desktop/mouse-665-native-capture-priority.test.cjs desktop/mouse-global-capture.test.cjs desktop/mouse-647-vault-native-key.test.cjs desktop/mouse-extensions-ui.test.cjs desktop/mouse-extensions.test.cjs desktop/mouse-web-store-manager.test.cjs > \"$RUNNER_TEMP/mouse65-tv-contracts/editing-tools-contracts.log\" 2>&1"
+        },
+        {
+          "path": "runner-temp/mouse65-tv-contracts/page-theme-contracts.log",
+          "kind": "node",
+          "line": 7,
+          "command": "node --test desktop/mouse-page-theme.test.cjs > \"$RUNNER_TEMP/mouse65-tv-contracts/page-theme-contracts.log\" 2>&1"
+        },
+        {
+          "path": "runner-temp/mouse65-tv-contracts/input-anchor-contracts.log",
+          "kind": "node",
+          "line": 8,
+          "command": "node --test desktop/mouse-input-language.test.cjs desktop/mouse-input-correction.test.cjs desktop/mouse-664-input-typing-smoke.test.cjs > \"$RUNNER_TEMP/mouse65-tv-contracts/input-anchor-contracts.log\" 2>&1"
+        },
+        {
+          "path": "runner-temp/mouse65-tv-contracts/notebook-contracts.log",
+          "kind": "node",
+          "line": 9,
+          "command": "node --test desktop/mouse-notebook.test.cjs desktop/mouse-notebook-core.test.cjs desktop/mouse-662-archive-edit.test.cjs > \"$RUNNER_TEMP/mouse65-tv-contracts/notebook-contracts.log\" 2>&1"
+        },
+        {
+          "path": "runner-temp/mouse65-tv-contracts/library-thumbnail-contracts.log",
+          "kind": "node",
+          "line": 10,
+          "command": "node --test desktop/mouse-library-icons.test.cjs > \"$RUNNER_TEMP/mouse65-tv-contracts/library-thumbnail-contracts.log\" 2>&1"
+        },
+        {
+          "path": "runner-temp/mouse65-tv-contracts/document-contracts.log",
+          "kind": "node",
+          "line": 11,
+          "command": "node --test desktop/mouse-document-drop.test.cjs desktop/mouse-document-images.test.cjs desktop/mouse-documents.test.cjs > \"$RUNNER_TEMP/mouse65-tv-contracts/document-contracts.log\" 2>&1"
+        },
+        {
+          "path": "runner-temp/mouse65-tv-contracts/upgrade-contracts.log",
+          "kind": "python",
+          "line": 12,
+          "command": "python3 -B -m unittest discover -s tools -p 'test_mouse664_upgrade.py' -v > \"$RUNNER_TEMP/mouse65-tv-contracts/upgrade-contracts.log\" 2>&1"
+        },
+        {
+          "path": "runner-temp/mouse65-tv-contracts/native-entrypoint-contracts.log",
+          "kind": "python",
+          "line": 13,
+          "command": "python3 -B -m unittest discover -s tools -p 'test_mouse664_native_entrypoints.py' -v > \"$RUNNER_TEMP/mouse65-tv-contracts/native-entrypoint-contracts.log\" 2>&1"
+        },
+        {
+          "path": "runner-temp/mouse65-tv-contracts/capture-reader-contracts.log",
+          "kind": "python",
+          "line": 14,
+          "command": "python3 -B -m unittest discover -s tools -p 'test_mouse664_capture_evidence.py' -v > \"$RUNNER_TEMP/mouse65-tv-contracts/capture-reader-contracts.log\" 2>&1"
+        },
+        {
+          "path": "runner-temp/mouse65-tv-contracts/controls-reader-contracts.log",
+          "kind": "python",
+          "line": 15,
+          "command": "python3 -B -m unittest discover -s tools -p 'test_mouse664_controls_evidence.py' -v > \"$RUNNER_TEMP/mouse65-tv-contracts/controls-reader-contracts.log\" 2>&1"
+        },
+        {
+          "path": "runner-temp/mouse65-tv-contracts/input-typing-reader-contracts.log",
+          "kind": "python",
+          "line": 16,
+          "command": "python3 -B -m unittest discover -s tools -p 'test_mouse663_input_typing.py' -v > \"$RUNNER_TEMP/mouse65-tv-contracts/input-typing-reader-contracts.log\" 2>&1"
+        },
+        {
+          "path": "runner-temp/mouse65-tv-contracts/document-reader-contracts.log",
+          "kind": "python",
+          "line": 17,
+          "command": "python3 -B -m unittest discover -s tools -p 'test_mouse662_documents_native.py' -v > \"$RUNNER_TEMP/mouse65-tv-contracts/document-reader-contracts.log\" 2>&1"
+        },
+        {
+          "path": "runner-temp/mouse65-tv-contracts/renderer-reader-contracts.log",
+          "kind": "python",
+          "line": 18,
+          "command": "python3 -B -m unittest discover -s tools -p 'test_mouse662_renderer_evidence.py' -v > \"$RUNNER_TEMP/mouse65-tv-contracts/renderer-reader-contracts.log\" 2>&1"
+        },
+        {
+          "path": "runner-temp/mouse65-tv-contracts/search-account.log",
+          "kind": "node",
+          "line": 30,
+          "command": "node --test desktop/mouse-search.test.cjs desktop/mouse-search-international.test.cjs desktop/mouse-search-sync-compat.test.cjs desktop/mouse-account-ui.test.cjs > \"$RUNNER_TEMP/mouse65-tv-contracts/search-account.log\" 2>&1"
+        },
+        {
+          "path": "runner-temp/mouse65-tv-contracts/start-page.log",
+          "kind": "node",
+          "line": 31,
+          "command": "(cd desktop && node --test mouse-665-start-icons.test.cjs mouse-start.test.cjs mouse-start-contrast.test.cjs mouse-638-start-paint.test.cjs mouse-library-view.test.cjs mouse-search-suggestions.test.cjs) > \"$RUNNER_TEMP/mouse65-tv-contracts/start-page.log\" 2>&1"
+        },
+        {
+          "path": "runner-temp/mouse65-tv-contracts/avatar-contracts.log",
+          "kind": "node",
+          "line": 35,
+          "command": "node --test desktop/mouse-avatar-native.test.cjs desktop/mouse-profile.test.cjs desktop/mouse-settings-ui.test.cjs desktop/mouse-659-avatar-smoke.test.cjs services/mouse-identity/test/avatar-presets.test.cjs > \"$RUNNER_TEMP/mouse65-tv-contracts/avatar-contracts.log\" 2>&1"
+        },
+        {
+          "path": "runner-temp/mouse65-tv-contracts/avatar-pixel-contracts.log",
+          "kind": "python",
+          "line": 36,
+          "command": "python3 -B -m unittest discover -s tools -p 'test_mouse660_avatar_pixels.py' -v > \"$RUNNER_TEMP/mouse65-tv-contracts/avatar-pixel-contracts.log\" 2>&1"
+        }
+      ]
+    },
+    {
+      "index": 2,
+      "name": "Verify Mac65 account, keyless saving, fullscreen, gestures and release readers",
+      "script": "step-2.sh",
+      "scriptSHA256": "ba2c327a9d112fcdfd7ce04bc67ff5e00949154a98efdc77320d150c0499d684",
+      "scriptBytes": 2440,
+      "run": "node --test desktop/mouse-665-workspace-restore.test.cjs desktop/mouse-665-workspace-restore-smoke.test.cjs desktop/mouse-lifecycle.test.cjs desktop/mouse665-build.test.cjs desktop/mouse-html-fullscreen.test.cjs desktop/mouse-password-device-save.test.cjs desktop/mouse-665-native-input.test.cjs desktop/mouse-665-escape-evidence.test.cjs desktop/mouse-665-window-clip.test.cjs desktop/mouse-665-sidebar-underlay.test.cjs desktop/mouse-665-account-smoke.test.cjs desktop/mouse-665-glass-smoke.test.cjs > \"$RUNNER_TEMP/mouse65-tv-contracts/owner65-contracts.log\" 2>&1\nnode --test desktop/mouse-665-theme-tones.test.cjs desktop/mouse-665-theme-temperatures-smoke.test.cjs > \"$RUNNER_TEMP/mouse65-tv-contracts/theme-temperature65-contracts.log\" 2>&1\n(cd desktop && node --test mouse-614.test.cjs mouse-665-room-capacity.test.cjs) > \"$RUNNER_TEMP/mouse65-tv-contracts/room-capacity65-contracts.log\" 2>&1\n(cd desktop && node --test mouse-gesture.test.cjs mouse-burrow.test.cjs mouse-desktop-previews.test.cjs mouse-647-settings-overlay-geometry.test.cjs mouse-overlay-metadata.test.cjs mouse-desktop-slide.test.cjs) > \"$RUNNER_TEMP/mouse65-tv-contracts/gesture65-contracts.log\" 2>&1\nnode --test tools/mouse665-update-button.test.cjs tools/mouse665-account-upgrade.test.cjs desktop/mouse-665-glass-tabs.test.cjs desktop/mouse-665-sampler-selection.test.cjs > \"$RUNNER_TEMP/mouse65-tv-contracts/update65-driver.log\" 2>&1\nnode --test desktop/mouse-account-client.test.cjs desktop/mouse-profile-context.test.cjs desktop/mouse-profile.test.cjs desktop/mouse-onboarding.test.cjs desktop/mouse-startup-gate.test.cjs desktop/mouse-welcome-preload.test.cjs desktop/mouse-account-ui.test.cjs desktop/mouse-config-sync.test.cjs > \"$RUNNER_TEMP/mouse65-tv-contracts/account65-contracts.log\" 2>&1\nnode --test services/mouse-identity/test/*.test.cjs > \"$RUNNER_TEMP/mouse65-tv-contracts/identity65-contracts.log\" 2>&1\npython3 -B -m unittest discover -s tools -p 'test_mouse665_*.py' -v > \"$RUNNER_TEMP/mouse65-tv-contracts/release65-readers.log\" 2>&1\npython3 -B -m unittest discover -s infra/mouse-services -p 'test_public_probe65.py' -v > \"$RUNNER_TEMP/mouse65-tv-contracts/public-policy65-contracts.log\" 2>&1\nnode --check desktop/mouse-665-owner-smoke.cjs\nnode --check desktop/mouse-665-account-smoke.cjs\nnode --check desktop/mouse-665-passwords-smoke.cjs\nnode --check desktop/mouse-665-fullscreen-smoke.cjs\nnode --check desktop/mouse-665-gesture-smoke.cjs\n",
+      "cwd": ".",
+      "argv": [
+        "bash",
+        "-e",
+        "step-2.sh"
+      ],
+      "logs": [
+        {
+          "path": "runner-temp/mouse65-tv-contracts/owner65-contracts.log",
+          "kind": "node",
+          "line": 1,
+          "command": "node --test desktop/mouse-665-workspace-restore.test.cjs desktop/mouse-665-workspace-restore-smoke.test.cjs desktop/mouse-lifecycle.test.cjs desktop/mouse665-build.test.cjs desktop/mouse-html-fullscreen.test.cjs desktop/mouse-password-device-save.test.cjs desktop/mouse-665-native-input.test.cjs desktop/mouse-665-escape-evidence.test.cjs desktop/mouse-665-window-clip.test.cjs desktop/mouse-665-sidebar-underlay.test.cjs desktop/mouse-665-account-smoke.test.cjs desktop/mouse-665-glass-smoke.test.cjs > \"$RUNNER_TEMP/mouse65-tv-contracts/owner65-contracts.log\" 2>&1"
+        },
+        {
+          "path": "runner-temp/mouse65-tv-contracts/theme-temperature65-contracts.log",
+          "kind": "node",
+          "line": 2,
+          "command": "node --test desktop/mouse-665-theme-tones.test.cjs desktop/mouse-665-theme-temperatures-smoke.test.cjs > \"$RUNNER_TEMP/mouse65-tv-contracts/theme-temperature65-contracts.log\" 2>&1"
+        },
+        {
+          "path": "runner-temp/mouse65-tv-contracts/room-capacity65-contracts.log",
+          "kind": "node",
+          "line": 3,
+          "command": "(cd desktop && node --test mouse-614.test.cjs mouse-665-room-capacity.test.cjs) > \"$RUNNER_TEMP/mouse65-tv-contracts/room-capacity65-contracts.log\" 2>&1"
+        },
+        {
+          "path": "runner-temp/mouse65-tv-contracts/gesture65-contracts.log",
+          "kind": "node",
+          "line": 4,
+          "command": "(cd desktop && node --test mouse-gesture.test.cjs mouse-burrow.test.cjs mouse-desktop-previews.test.cjs mouse-647-settings-overlay-geometry.test.cjs mouse-overlay-metadata.test.cjs mouse-desktop-slide.test.cjs) > \"$RUNNER_TEMP/mouse65-tv-contracts/gesture65-contracts.log\" 2>&1"
+        },
+        {
+          "path": "runner-temp/mouse65-tv-contracts/update65-driver.log",
+          "kind": "node",
+          "line": 5,
+          "command": "node --test tools/mouse665-update-button.test.cjs tools/mouse665-account-upgrade.test.cjs desktop/mouse-665-glass-tabs.test.cjs desktop/mouse-665-sampler-selection.test.cjs > \"$RUNNER_TEMP/mouse65-tv-contracts/update65-driver.log\" 2>&1"
+        },
+        {
+          "path": "runner-temp/mouse65-tv-contracts/account65-contracts.log",
+          "kind": "node",
+          "line": 6,
+          "command": "node --test desktop/mouse-account-client.test.cjs desktop/mouse-profile-context.test.cjs desktop/mouse-profile.test.cjs desktop/mouse-onboarding.test.cjs desktop/mouse-startup-gate.test.cjs desktop/mouse-welcome-preload.test.cjs desktop/mouse-account-ui.test.cjs desktop/mouse-config-sync.test.cjs > \"$RUNNER_TEMP/mouse65-tv-contracts/account65-contracts.log\" 2>&1"
+        },
+        {
+          "path": "runner-temp/mouse65-tv-contracts/identity65-contracts.log",
+          "kind": "node",
+          "line": 7,
+          "command": "node --test services/mouse-identity/test/*.test.cjs > \"$RUNNER_TEMP/mouse65-tv-contracts/identity65-contracts.log\" 2>&1"
+        },
+        {
+          "path": "runner-temp/mouse65-tv-contracts/release65-readers.log",
+          "kind": "python",
+          "line": 8,
+          "command": "python3 -B -m unittest discover -s tools -p 'test_mouse665_*.py' -v > \"$RUNNER_TEMP/mouse65-tv-contracts/release65-readers.log\" 2>&1"
+        },
+        {
+          "path": "runner-temp/mouse65-tv-contracts/public-policy65-contracts.log",
+          "kind": "python",
+          "line": 9,
+          "command": "python3 -B -m unittest discover -s infra/mouse-services -p 'test_public_probe65.py' -v > \"$RUNNER_TEMP/mouse65-tv-contracts/public-policy65-contracts.log\" 2>&1"
+        }
+      ]
+    },
+    {
+      "index": 3,
+      "name": "Verify scoped Mac material fixture and exact restoration",
+      "script": "step-3.sh",
+      "scriptSHA256": "220e1c663701c3e3942dc021efa47efb2cc0ae4d34b339f5cecc9de63d6687b8",
+      "scriptBytes": 154,
+      "run": "python3 -B -m unittest discover -s tools -p 'test_mouse662_macos_material.py' -v > \"$RUNNER_TEMP/mouse65-tv-contracts/material-fixture-contracts.log\" 2>&1",
+      "cwd": ".",
+      "argv": [
+        "bash",
+        "-e",
+        "step-3.sh"
+      ],
+      "logs": [
+        {
+          "path": "runner-temp/mouse65-tv-contracts/material-fixture-contracts.log",
+          "kind": "python",
+          "line": 1,
+          "command": "python3 -B -m unittest discover -s tools -p 'test_mouse662_macos_material.py' -v > \"$RUNNER_TEMP/mouse65-tv-contracts/material-fixture-contracts.log\" 2>&1"
+        }
+      ]
+    },
+    {
+      "index": 4,
+      "name": "Verify quick panel composition and stateful window controls",
+      "script": "step-4.sh",
+      "scriptSHA256": "e8cbb07e0f74c3bdb4b38ac7c6b001b29046254488e248a8d68f34fcd949b373",
+      "scriptBytes": 838,
+      "run": "cd desktop\nnode --test mouse-608.test.cjs mouse-chrome-material.test.cjs mouse-613.test.cjs mouse-616.test.cjs mouse-floating-overlay.test.cjs mouse-overlay-metadata.test.cjs mouse-647-settings-overlay-geometry.test.cjs mouse-settings-overlay.test.cjs mouse-659-quick-dismiss.test.cjs mouse-659-glass-ui.test.cjs mouse-659-home-rooms.test.cjs mouse-659-chrome-icons.test.cjs mouse-659-inbox-ui.test.cjs mouse-659-connections-ui.test.cjs mouse-room-surface.test.cjs mouse-room-tabs.test.cjs mouse-context-menu.test.cjs mouse-context-menu-ui.test.cjs mouse-tray-notifications.test.cjs mouse-notification-tray.test.cjs mouse-burrow.test.cjs mouse-update-burrow.test.cjs mouse-637-update-ui-smoke.test.cjs mouse662-build.test.cjs mouse664-build.test.cjs mouse-660-ui-smoke.test.cjs > \"$RUNNER_TEMP/mouse65-tv-contracts/ui-contracts.log\" 2>&1\n",
+      "cwd": ".",
+      "argv": [
+        "bash",
+        "-e",
+        "step-4.sh"
+      ],
+      "logs": [
+        {
+          "path": "runner-temp/mouse65-tv-contracts/ui-contracts.log",
+          "kind": "node",
+          "line": 2,
+          "command": "node --test mouse-608.test.cjs mouse-chrome-material.test.cjs mouse-613.test.cjs mouse-616.test.cjs mouse-floating-overlay.test.cjs mouse-overlay-metadata.test.cjs mouse-647-settings-overlay-geometry.test.cjs mouse-settings-overlay.test.cjs mouse-659-quick-dismiss.test.cjs mouse-659-glass-ui.test.cjs mouse-659-home-rooms.test.cjs mouse-659-chrome-icons.test.cjs mouse-659-inbox-ui.test.cjs mouse-659-connections-ui.test.cjs mouse-room-surface.test.cjs mouse-room-tabs.test.cjs mouse-context-menu.test.cjs mouse-context-menu-ui.test.cjs mouse-tray-notifications.test.cjs mouse-notification-tray.test.cjs mouse-burrow.test.cjs mouse-update-burrow.test.cjs mouse-637-update-ui-smoke.test.cjs mouse662-build.test.cjs mouse664-build.test.cjs mouse-660-ui-smoke.test.cjs > \"$RUNNER_TEMP/mouse65-tv-contracts/ui-contracts.log\" 2>&1"
+        }
+      ]
+    }
+  ],
+  "testLogCount": 32,
+  "native": false,
+  "renderer": false,
+  "counting": "Each mapped test log once; process logs are retained but never added again."
+}

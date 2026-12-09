@@ -1,0 +1,183 @@
+{
+  "error": "page.waitForFunction: Timeout 4999.982625000001ms exceeded.",
+  "pageErrors": [],
+  "discovery": null,
+  "stun": {
+    "received": 2,
+    "answered": 2,
+    "dropped": 0,
+    "inFlight": 0,
+    "peers": 1,
+    "closed": false
+  },
+  "connectedLedger": null,
+  "failure": {
+    "report": {
+      "events": [
+        {
+          "type": "event",
+          "epoch": 1,
+          "name": "data-open",
+          "value": {}
+        }
+      ],
+      "signals": 3,
+      "native": [],
+      "received": null,
+      "completed": false,
+      "macAccepted": [],
+      "macChanges": [
+        {
+          "connected": true,
+          "rttMs": null,
+          "local": "srflx",
+          "remote": "srflx"
+        },
+        {
+          "connected": true,
+          "rttMs": 16.7,
+          "local": "srflx",
+          "remote": "srflx"
+        },
+        {
+          "connected": true,
+          "rttMs": 0.9,
+          "local": "srflx",
+          "remote": "srflx"
+        }
+      ],
+      "errors": []
+    },
+    "controlTrace": {
+      "scope": "owned-fixture-control-metadata-only",
+      "limits": {
+        "rows": 128,
+        "correlations": 32
+      },
+      "correlations": 3,
+      "droppedRows": 0,
+      "droppedCorrelations": 0,
+      "rows": [
+        {
+          "peer": 0,
+          "event": "attach",
+          "atMs": 95.7,
+          "readyState": "connecting"
+        },
+        {
+          "peer": 0,
+          "event": "open",
+          "atMs": 322.2,
+          "readyState": "open"
+        },
+        {
+          "peer": 1,
+          "event": "attach",
+          "atMs": 330.1,
+          "readyState": "open"
+        },
+        {
+          "peer": 1,
+          "event": "open",
+          "atMs": 330.3,
+          "readyState": "open"
+        },
+        {
+          "peer": 1,
+          "event": "send",
+          "atMs": 330.5,
+          "readyState": "open",
+          "message": "ping",
+          "correlation": 1
+        },
+        {
+          "peer": 0,
+          "event": "send",
+          "atMs": 399.4,
+          "readyState": "open",
+          "message": "ping",
+          "correlation": 2
+        },
+        {
+          "peer": 1,
+          "event": "receive",
+          "atMs": 412.9,
+          "readyState": "open",
+          "message": "ping",
+          "correlation": 2
+        },
+        {
+          "peer": 1,
+          "event": "send",
+          "atMs": 413.6,
+          "readyState": "open",
+          "message": "pong",
+          "correlation": 2
+        },
+        {
+          "peer": 0,
+          "event": "receive",
+          "atMs": 415.3,
+          "readyState": "open",
+          "message": "pong",
+          "correlation": 2
+        },
+        {
+          "peer": 0,
+          "event": "send",
+          "atMs": 5410.2,
+          "readyState": "open",
+          "message": "ping",
+          "correlation": 3
+        },
+        {
+          "peer": 1,
+          "event": "receive",
+          "atMs": 5410.6,
+          "readyState": "open",
+          "message": "ping",
+          "correlation": 3
+        },
+        {
+          "peer": 1,
+          "event": "send",
+          "atMs": 5410.6,
+          "readyState": "open",
+          "message": "pong",
+          "correlation": 3
+        },
+        {
+          "peer": 0,
+          "event": "receive",
+          "atMs": 5410.9,
+          "readyState": "open",
+          "message": "pong",
+          "correlation": 3
+        }
+      ]
+    },
+    "phone": {
+      "epoch": 1,
+      "closed": false,
+      "peerId": "11111111111111111111111111111111",
+      "session": "464759e313e5c42f2a2cd76375790760",
+      "hasOffer": false,
+      "clipboard": false,
+      "pending": 0
+    },
+    "mac": {
+      "status": "connected",
+      "message": "",
+      "connection": "connected",
+      "ice": "connected",
+      "gathering": "complete",
+      "signaling": "stable",
+      "local": true,
+      "remote": true
+    },
+    "channel": "open",
+    "rtc": null,
+    "rtcIsLastObserved": true
+  },
+  "diagnosticUnavailable": null
+}

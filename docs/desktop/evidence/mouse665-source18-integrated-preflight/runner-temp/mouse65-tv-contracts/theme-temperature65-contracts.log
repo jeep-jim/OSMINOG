@@ -1,0 +1,19 @@
+✔ the native profile check rejects cross-theme edits and changes to legacy or custom appearance (6.064444ms)
+✔ a consistent stored map cannot substitute for the selected quick and Settings controls (1.384815ms)
+✔ native range entry uses a bounded real Home or End plus arrow sequence (7.333616ms)
+✔ the native readback records rendered CSS and DOM values instead of recomputing them from the appearance API (8.236835ms)
+✔ guest evidence reads the actual isolated-world API after the main delivery wait and never sets its own tone (4.203621ms)
+✔ guest evidence refuses stale palette or pending scans and retains the original loaded document identity (14.329783ms)
+✔ first themed edit migrates the installed colors without sharing mutable tone sets or changing other settings (4.58747ms)
+✔ selected theme drives shell text, neutral surfaces, native page payloads and Glass independently of its base scheme (11.355934ms)
+✔ fresh loaders restore all three tone sets while private edits and invalid writes leave saved bytes unchanged (12.990906ms)
+✔ per-theme preferences stay local through deployed sync v1, cold restore and incoming color changes (12.335249ms)
+✔ shipped controls and theme switching restore three independent values, presets and resets without replacing controls (94.15929ms)
+ℹ tests 11
+ℹ suites 0
+ℹ pass 11
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 237.531735

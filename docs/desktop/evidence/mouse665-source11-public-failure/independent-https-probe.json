@@ -1,0 +1,42 @@
+{
+  "schema": 1,
+  "checkedAt": "2026-12-08T05:44:12.498968+00:00",
+  "website": {
+    "status": 200,
+    "ok": true
+  },
+  "identity": {
+    "status": 200,
+    "json": true,
+    "ok": true,
+    "pinnedIssuerMatches": true,
+    "connectionRequestsReady": true,
+    "avatarPresetsReady": true,
+    "persistentDeviceSessionsVersion": 1,
+    "persistentDeviceSessionsReady": true
+  },
+  "broker": {
+    "status": 404,
+    "json": true,
+    "ok": true
+  },
+  "stun": {
+    "host": "mouse.black",
+    "port": 3478,
+    "transport": "udp",
+    "ok": false,
+    "error": "gaierror",
+    "cause": {
+      "type": "gaierror",
+      "message": "[Errno -3] Temporary failure in name resolution",
+      "errno": -3
+    }
+  },
+  "connectionRequestsRequired": true,
+  "avatarPresetsRequired": true,
+  "persistentDeviceSessionsRequired": true,
+  "accountsCreated": 0,
+  "transferRoomsCreated": 0,
+  "filesUploaded": 0,
+  "ready": false
+}

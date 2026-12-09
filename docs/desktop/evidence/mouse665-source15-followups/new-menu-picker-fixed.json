@@ -1,0 +1,53 @@
+{
+  "fixtureOnly": true,
+  "actualNative": false,
+  "source": {
+    "head": "918c83082bc3ca29b58ed434db2ee9f14fff7697",
+    "files": {
+      "desktop/mouse-global-capture.cjs": "1af32d0c40427717bfb6d00fd8a176a82737633180d802dfaefa544b04421475",
+      "desktop/mouse-capture-policy.cjs": "e3728268921d44060410ad887fca5e56ef92004b3a1b51331f6e176e0afc2ea3"
+    }
+  },
+  "pending": null,
+  "busy": false,
+  "activeSession": 0,
+  "pickerWithOwnedMenu": false,
+  "events": [
+    {
+      "kind": "message",
+      "name": "mouse:capture-session"
+    },
+    {
+      "kind": "legacy-reject",
+      "menu": {
+        "owned": true,
+        "menuCount": 1,
+        "windowNumber": 42,
+        "menuBeganAt": 2000,
+        "screenAlreadyAllowed": true
+      }
+    },
+    {
+      "kind": "native",
+      "menu": {
+        "owned": true,
+        "menuCount": 1,
+        "windowNumber": 42,
+        "menuBeganAt": 2000,
+        "screenAlreadyAllowed": true
+      }
+    },
+    {
+      "kind": "message",
+      "name": "browser:error"
+    },
+    {
+      "kind": "message",
+      "name": "mouse:capture-session"
+    },
+    {
+      "kind": "message",
+      "name": "mouse:global-capture-state"
+    }
+  ]
+}

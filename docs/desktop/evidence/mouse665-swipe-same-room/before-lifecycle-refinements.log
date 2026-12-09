@@ -1,0 +1,67 @@
+✖ classic grid return awaits the existing in-flight context before acknowledging it (8.863467ms)
+✖ classic grid return reports a rejected pending context without claiming an acknowledged return (2.628043ms)
+✖ classic renderer context is cleared by navigation, renderer loss and explicit session reset (0.774658ms)
+✔ classic current view survives ordinary blur and lock/unlock while their pending gesture is cleared (0.586645ms)
+ℹ tests 4
+ℹ suites 0
+ℹ pass 1
+ℹ fail 3
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 116.133597
+
+✖ failing tests:
+
+test at desktop/mouse-gesture.test.cjs:365:1
+✖ classic grid return awaits the existing in-flight context before acknowledging it (8.863467ms)
+  AssertionError [ERR_ASSERTION]: finish must await the context already sent by actual returnToGrid/renderTree
+  
+  1 !== 0
+  
+      at TestContext.<anonymous> (/tmp/continuation-swipe-same-room-recovered/desktop/mouse-gesture.test.cjs:373:46)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 1,
+    expected: 0,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at desktop/mouse-gesture.test.cjs:378:1
+✖ classic grid return reports a rejected pending context without claiming an acknowledged return (2.628043ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  1 !== 0
+  
+      at TestContext.<anonymous> (/tmp/continuation-swipe-same-room-recovered/desktop/mouse-gesture.test.cjs:386:10)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 1,
+    expected: 0,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at desktop/mouse-gesture.test.cjs:390:1
+✖ classic renderer context is cleared by navigation, renderer loss and explicit session reset (0.774658ms)
+  AssertionError [ERR_ASSERTION]: navigation must not reuse the old renderer classic binding
+  + actual - expected
+  
+  + true
+  - undefined
+  
+      at TestContext.<anonymous> (/tmp/continuation-swipe-same-room-recovered/desktop/mouse-gesture.test.cjs:398:33)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: true,
+    expected: undefined,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }

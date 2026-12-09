@@ -1,0 +1,139 @@
+{
+  "schema": 1,
+  "testOnly": true,
+  "loginKeychainModified": false,
+  "originalSelectionStoredInMemoryOnly": true,
+  "ok": false,
+  "activated": true,
+  "restored": true,
+  "ownedKeychainRemoved": false,
+  "originalSelectionSHA256": "778ed9d11536e339aa6f724b097d5428d3bf87f7824b12b7306f3af0d94a59d0",
+  "originalSearchCount": 1,
+  "ownedConsentResource": {
+    "name": "mouse665-consent-b18b7e659a20e7580d8a7f6936bf7c69",
+    "nonce": "b18b7e659a20e7580d8a7f6936bf7c69",
+    "pathSHA256": "2498828c88024ae0eb5f37bddb757a7e88f2935d8a337fff7ac485bdf1069055",
+    "uid": 501,
+    "directoryDevice": 16777226,
+    "directoryInode": 3145039,
+    "fileDevice": 16777226,
+    "fileInode": 3145043
+  },
+  "privateMaterialReleased": true,
+  "consentScope": "only actual signed65-read after closed immutable64 replacement",
+  "consentResourceCreation": {
+    "filename": "account-upgrade-keychain-create.json",
+    "size": 506,
+    "sha256": "7246d5834ce17be0d0f176980ad679557ef6a5b47312704717e1294bb9b43c95"
+  },
+  "consentIdentityObservations": {
+    "limit": 12,
+    "omitted": 0,
+    "rows": [
+      {
+        "phase": "fixture-create",
+        "subject": "directory",
+        "observedAt": 1796733086461,
+        "actual": {
+          "device": 16777226,
+          "inode": 3145039,
+          "uid": 501,
+          "mode": 448,
+          "type": 16384
+        },
+        "expected": {
+          "device": 16777226,
+          "inode": 3145039,
+          "uid": 501
+        },
+        "predicates": {
+          "kind": true,
+          "notSymlink": true,
+          "uid": true,
+          "privateMode": true,
+          "identity": true
+        }
+      },
+      {
+        "phase": "fixture-create",
+        "subject": "keychain",
+        "observedAt": 1796733086461,
+        "actual": {
+          "device": 16777226,
+          "inode": 3145043,
+          "uid": 501,
+          "mode": 384,
+          "type": 32768
+        },
+        "expected": {
+          "device": 16777226,
+          "inode": 3145043,
+          "uid": 501
+        },
+        "predicates": {
+          "kind": true,
+          "notSymlink": true,
+          "uid": true,
+          "privateMode": true,
+          "identity": true
+        }
+      },
+      {
+        "phase": "signed65-admission",
+        "subject": "directory",
+        "observedAt": 1796733122811,
+        "actual": {
+          "device": 16777226,
+          "inode": 3145039,
+          "uid": 501,
+          "mode": 448,
+          "type": 16384
+        },
+        "expected": {
+          "device": 16777226,
+          "inode": 3145039,
+          "uid": 501
+        },
+        "predicates": {
+          "kind": true,
+          "notSymlink": true,
+          "uid": true,
+          "privateMode": true,
+          "identity": true
+        }
+      },
+      {
+        "phase": "signed65-admission",
+        "subject": "keychain",
+        "observedAt": 1796733122812,
+        "actual": {
+          "device": 16777226,
+          "inode": 3145198,
+          "uid": 501,
+          "mode": 384,
+          "type": 32768
+        },
+        "expected": {
+          "device": 16777226,
+          "inode": 3145043,
+          "uid": 501
+        },
+        "predicates": {
+          "kind": true,
+          "notSymlink": true,
+          "uid": true,
+          "privateMode": true,
+          "identity": false
+        }
+      }
+    ]
+  },
+  "isolatedSearchCount": 1,
+  "scenarioSucceeded": false,
+  "ownedProcessesExitedBeforeRestore": false,
+  "cleanupErrors": [
+    "owned-process-exit-unverified"
+  ],
+  "cleanupDiagnostics": [],
+  "cleanupSucceeded": false
+}

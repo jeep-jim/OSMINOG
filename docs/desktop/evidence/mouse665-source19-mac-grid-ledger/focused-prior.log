@@ -1,0 +1,58 @@
+{"priorCommit": "7d5906f9d4b5fa8790456e718b123cf32ce7a299", "reader": "prior", "readerSHA256": "66c09cef7c778a4242bd549eeff4e81c2b57fd754970bce8c2f6258937e1f8ba", "sameFixtureSHA256": "dce545506a14fa6789357e9394a2095be54ef2f27b4492698d5f82a618bf53b6", "scope": "synthetic paired reader regression; no installed/native/PNG proof"}
+test_native_input_prefix_must_begin_at_zero_and_have_no_gaps (ledger_tests.SingleGridGestureContracts.test_native_input_prefix_must_begin_at_zero_and_have_no_gaps) ... 
+  test_native_input_prefix_must_begin_at_zero_and_have_no_gaps (ledger_tests.SingleGridGestureContracts.test_native_input_prefix_must_begin_at_zero_and_have_no_gaps) (case=0) ... FAIL
+  test_native_input_prefix_must_begin_at_zero_and_have_no_gaps (ledger_tests.SingleGridGestureContracts.test_native_input_prefix_must_begin_at_zero_and_have_no_gaps) (case=1) ... FAIL
+test_retained_native_input_suffix_preserves_15_to_40_boundary (ledger_tests.SingleGridGestureContracts.test_retained_native_input_suffix_preserves_15_to_40_boundary) ... 
+  test_retained_native_input_suffix_preserves_15_to_40_boundary (ledger_tests.SingleGridGestureContracts.test_retained_native_input_suffix_preserves_15_to_40_boundary) (suffix=14) ... FAIL
+  test_retained_native_input_suffix_preserves_15_to_40_boundary (ledger_tests.SingleGridGestureContracts.test_retained_native_input_suffix_preserves_15_to_40_boundary) (suffix=41) ... FAIL
+test_first_suffix_input_and_next_request_bind_the_original_grid_begin (ledger_tests.SingleGridGestureContracts.test_first_suffix_input_and_next_request_bind_the_original_grid_begin) ... FAIL
+
+======================================================================
+FAIL: test_native_input_prefix_must_begin_at_zero_and_have_no_gaps (ledger_tests.SingleGridGestureContracts.test_native_input_prefix_must_begin_at_zero_and_have_no_gaps) (case=0)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/mouse65-artifacts/source19-mac-grid-ledger/tools/test_mouse665_gestures_evidence.py", line 416, in test_native_input_prefix_must_begin_at_zero_and_have_no_gaps
+    with self.assertRaisesRegex(ValueError, 'exact input prefix from zero'): self.checked(bad)
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: ValueError not raised
+
+======================================================================
+FAIL: test_native_input_prefix_must_begin_at_zero_and_have_no_gaps (ledger_tests.SingleGridGestureContracts.test_native_input_prefix_must_begin_at_zero_and_have_no_gaps) (case=1)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/mouse65-artifacts/source19-mac-grid-ledger/tools/test_mouse665_gestures_evidence.py", line 416, in test_native_input_prefix_must_begin_at_zero_and_have_no_gaps
+    with self.assertRaisesRegex(ValueError, 'exact input prefix from zero'): self.checked(bad)
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: ValueError not raised
+
+======================================================================
+FAIL: test_retained_native_input_suffix_preserves_15_to_40_boundary (ledger_tests.SingleGridGestureContracts.test_retained_native_input_suffix_preserves_15_to_40_boundary) (suffix=14)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/mouse65-artifacts/source19-mac-grid-ledger/tools/test_mouse665_gestures_evidence.py", line 429, in test_retained_native_input_suffix_preserves_15_to_40_boundary
+    with self.assertRaisesRegex(ValueError, 'original 15..40 bound'): self.checked(facts)
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: ValueError not raised
+
+======================================================================
+FAIL: test_retained_native_input_suffix_preserves_15_to_40_boundary (ledger_tests.SingleGridGestureContracts.test_retained_native_input_suffix_preserves_15_to_40_boundary) (suffix=41)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/mouse65-artifacts/source19-mac-grid-ledger/tools/test_mouse665_gestures_evidence.py", line 429, in test_retained_native_input_suffix_preserves_15_to_40_boundary
+    with self.assertRaisesRegex(ValueError, 'original 15..40 bound'): self.checked(facts)
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: ValueError not raised
+
+======================================================================
+FAIL: test_first_suffix_input_and_next_request_bind_the_original_grid_begin (ledger_tests.SingleGridGestureContracts.test_first_suffix_input_and_next_request_bind_the_original_grid_begin)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/mouse65-artifacts/source19-mac-grid-ledger/tools/test_mouse665_gestures_evidence.py", line 444, in test_first_suffix_input_and_next_request_bind_the_original_grid_begin
+    with self.assertRaisesRegex(ValueError, 'following grid request is not a new actual AppKit gesture'): self.checked(bad)
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: ValueError not raised
+
+----------------------------------------------------------------------
+Ran 3 tests in 0.463s
+
+FAILED (failures=5)

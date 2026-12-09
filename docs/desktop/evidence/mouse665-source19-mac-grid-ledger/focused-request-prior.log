@@ -1,0 +1,16 @@
+{"case": "request", "priorCommit": "7d5906f9d4b5fa8790456e718b123cf32ce7a299", "reader": "prior", "readerSHA256": "66c09cef7c778a4242bd549eeff4e81c2b57fd754970bce8c2f6258937e1f8ba", "sameFixtureSHA256": "f420b604bb8d34f7874d594ec488281d722ae29fb7450ce28c88ce1866897475", "scope": "synthetic paired reader regression; no installed/native/PNG proof"}
+test_main_request_prefix_has_no_unclaimed_dispatch_between_cases (ledger_tests.SingleGridGestureContracts.test_main_request_prefix_has_no_unclaimed_dispatch_between_cases) ... FAIL
+
+======================================================================
+FAIL: test_main_request_prefix_has_no_unclaimed_dispatch_between_cases (ledger_tests.SingleGridGestureContracts.test_main_request_prefix_has_no_unclaimed_dispatch_between_cases)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/mouse65-artifacts/source19-mac-grid-ledger/tools/test_mouse665_gestures_evidence.py", line 459, in test_main_request_prefix_has_no_unclaimed_dispatch_between_cases
+    with self.assertRaisesRegex(ValueError, 'exactly one original main-process request'): self.checked(facts)
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: ValueError not raised
+
+----------------------------------------------------------------------
+Ran 1 test in 0.078s
+
+FAILED (failures=1)

@@ -1,0 +1,21 @@
+✔ separate Darwin inode hashes above 2^53 bind each original endpoint exactly (4.1758ms)
+✔ foreign creator, rounded inode, non-FIFO or linked descriptor and wrong direction refuse before reading (3.200672ms)
+✔ ordinary/predecessor/non-CI invocations have no private consent admission (2.083909ms)
+✔ actual bridge passes only the real inherited read FD, writes once and wipes consumed material (5.805615ms)
+✔ expiry after will-call retains that exact raw ledger without claiming an API return (1.126567ms)
+✔ malformed final stdout still preserves original completed event bytes (1.082711ms)
+✔ nonblocking FIFO EAGAIN stops the helper without a write retry or deadline extension (1.391436ms)
+✔ ownership, original replacement and candidate/source byte mutations refuse before helper spawn (4.940002ms)
+✔ private output, wrong scope and incomplete JSONL never become public receipts (0.774787ms)
+✔ the shipped wait refuses first and awaited targets at or beyond the original deadline (5.431052ms)
+✔ actual Source19 Darwin inode bits survive Node signed BigIntStats representation (0.610279ms)
+✔ every uint64 boundary keeps exact endpoint identity in signed and unsigned representations (1.966332ms)
+✔ signed inode support still rejects changed bits, wrapped aliases and foreign endpoint facts before reading (4.479548ms)
+ℹ tests 13
+ℹ suites 0
+ℹ pass 13
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 157.782299

@@ -1,0 +1,148 @@
+TAP version 13
+# Subtest: theme state is available to credential-free HTTP pages on every origin
+ok 1 - theme state is available to credential-free HTTP pages on every origin
+  ---
+  duration_ms: 1.573966
+  type: 'test'
+  ...
+# Subtest: native theme changes update only the GitHub root and preserve matching accessibility variants
+ok 2 - native theme changes update only the GitHub root and preserve matching accessibility variants
+  ---
+  duration_ms: 1.355442
+  type: 'test'
+  ...
+# Subtest: cross-scheme or unknown variants use the ordinary requested scheme and restore exactly
+ok 3 - cross-scheme or unknown variants use the ordinary requested scheme and restore exactly
+  ---
+  duration_ms: 0.448117
+  type: 'test'
+  ...
+# Subtest: unrelated sites and pages without the known root contract are unchanged
+ok 4 - unrelated sites and pages without the known root contract are unchanged
+  ---
+  duration_ms: 0.938675
+  type: 'test'
+  ...
+# Subtest: late root creation and SPA root replacement receive the current setting
+ok 5 - late root creation and SPA root replacement receive the current setting
+  ---
+  duration_ms: 0.429608
+  type: 'test'
+  ...
+# Subtest: SPA site theme writes are reconciled once and their latest values return when disabled
+ok 6 - SPA site theme writes are reconciled once and their latest values return when disabled
+  ---
+  duration_ms: 0.965629
+  type: 'test'
+  ...
+# Subtest: disable preserves site changes still queued for observation and missing contract attributes
+ok 7 - disable preserves site changes still queued for observation and missing contract attributes
+  ---
+  duration_ms: 0.381681
+  type: 'test'
+  ...
+# Subtest: pagehide restores the document and BFCache pageshow reapplies the latest theme and enabled state
+ok 8 - pagehide restores the document and BFCache pageshow reapplies the latest theme and enabled state
+  ---
+  duration_ms: 0.348823
+  type: 'test'
+  ...
+# Subtest: isolated subscription rejects stale startup replies and refreshes after BFCache resume
+ok 9 - isolated subscription rejects stale startup replies and refreshes after BFCache resume
+  ---
+  duration_ms: 0.586294
+  type: 'test'
+  ...
+# Subtest: main state IPC requires an owned HTTP main frame and excludes extension pages
+ok 10 - main state IPC requires an owned HTTP main frame and excludes extension pages
+  ---
+  duration_ms: 1.192106
+  type: 'test'
+  ...
+# Subtest: normal and private workspaces share one IPC handler while retaining separate ownership and cleanup
+ok 11 - normal and private workspaces share one IPC handler while retaining separate ownership and cleanup
+  ---
+  duration_ms: 0.26126
+  type: 'test'
+  ...
+# Subtest: the real private IPC switch keeps website theme reads bound to each page instead of shell routes
+ok 12 - the real private IPC switch keeps website theme reads bound to each page instead of shell routes
+  ---
+  duration_ms: 0.592624
+  type: 'test'
+  ...
+# Subtest: preload bundle keeps its theme implementation lexical and requires no Node or page bridge
+ok 13 - preload bundle keeps its theme implementation lexical and requires no Node or page bridge
+  ---
+  duration_ms: 0.901518
+  type: 'test'
+  ...
+# Subtest: the actual page preload subscribes all normal and private HTTP main pages, never frames or local documents
+ok 14 - the actual page preload subscribes all normal and private HTTP main pages, never frames or local documents
+  ---
+  duration_ms: 10.278016
+  type: 'test'
+  ...
+# Subtest: generic attributes follow both themes using their own CSS and restore without persistent state
+ok 15 - generic attributes follow both themes using their own CSS and restore without persistent state
+  ---
+  duration_ms: 1.249103
+  type: 'test'
+  ...
+# Subtest: generic discovery rejects single-theme rules, component selectors and unreadable foreign CSS
+ok 16 - generic discovery rejects single-theme rules, component selectors and unreadable foreign CSS
+  ---
+  duration_ms: 0.552992
+  type: 'test'
+  ...
+# Subtest: documented Bootstrap root contracts also work with a CDN sheet using loaded Bootstrap variables
+ok 17 - documented Bootstrap root contracts also work with a CDN sheet using loaded Bootstrap variables
+  ---
+  duration_ms: 0.20081
+  type: 'test'
+  ...
+# Subtest: class theme changes preserve unrelated live classes and the latest site-authored theme
+ok 18 - class theme changes preserve unrelated live classes and the latest site-authored theme
+  ---
+  duration_ms: 0.418408
+  type: 'test'
+  ...
+# Subtest: generic sheets loaded later and adopted CSS activate on load without scanning unrelated documents
+ok 19 - generic sheets loaded later and adopted CSS activate on load without scanning unrelated documents
+  ---
+  duration_ms: 0.372264
+  type: 'test'
+  ...
+# Subtest: Mac owned HTTPS site follows both native themes with its actual dark-default CSS contract
+ok 20 - Mac owned HTTPS site follows both native themes with its actual dark-default CSS contract
+  ---
+  duration_ms: 0.372399
+  type: 'test'
+  ...
+# Subtest: Mac owned-site adapter restores absent and latest authored themes across root replacement and page suspension
+ok 21 - Mac owned-site adapter restores absent and latest authored themes across root replacement and page suspension
+  ---
+  duration_ms: 0.325072
+  type: 'test'
+  ...
+# Subtest: owned-site exception never expands to lookalike origins, credentials or other platforms
+ok 22 - owned-site exception never expands to lookalike origins, credentials or other platforms
+  ---
+  duration_ms: 1.60007
+  type: 'test'
+  ...
+# Subtest: the shipped page preload forwards its native platform into the owned-site theme subscription
+ok 23 - the shipped page preload forwards its native platform into the owned-site theme subscription
+  ---
+  duration_ms: 4.619736
+  type: 'test'
+  ...
+1..23
+# tests 23
+# suites 0
+# pass 23
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 69.405337

@@ -1,0 +1,76 @@
+TAP version 13
+# Subtest: the native profile check rejects cross-theme edits and changes to legacy or custom appearance
+ok 1 - the native profile check rejects cross-theme edits and changes to legacy or custom appearance
+  ---
+  duration_ms: 4.34382
+  type: 'test'
+  ...
+# Subtest: a consistent stored map cannot substitute for the selected quick and Settings controls
+ok 2 - a consistent stored map cannot substitute for the selected quick and Settings controls
+  ---
+  duration_ms: 0.859251
+  type: 'test'
+  ...
+# Subtest: native range entry uses a bounded real Home or End plus arrow sequence
+ok 3 - native range entry uses a bounded real Home or End plus arrow sequence
+  ---
+  duration_ms: 4.110064
+  type: 'test'
+  ...
+# Subtest: the native readback records rendered CSS and DOM values instead of recomputing them from the appearance API
+ok 4 - the native readback records rendered CSS and DOM values instead of recomputing them from the appearance API
+  ---
+  duration_ms: 1.300689
+  type: 'test'
+  ...
+# Subtest: guest evidence reads the actual isolated-world API after the main delivery wait and never sets its own tone
+ok 5 - guest evidence reads the actual isolated-world API after the main delivery wait and never sets its own tone
+  ---
+  duration_ms: 2.353477
+  type: 'test'
+  ...
+# Subtest: guest evidence refuses stale palette or pending scans and retains the original loaded document identity
+ok 6 - guest evidence refuses stale palette or pending scans and retains the original loaded document identity
+  ---
+  duration_ms: 7.811215
+  type: 'test'
+  ...
+# Subtest: first themed edit migrates the installed colors without sharing mutable tone sets or changing other settings
+ok 7 - first themed edit migrates the installed colors without sharing mutable tone sets or changing other settings
+  ---
+  duration_ms: 1.370297
+  type: 'test'
+  ...
+# Subtest: selected theme drives shell text, neutral surfaces, native page payloads and Glass independently of its base scheme
+ok 8 - selected theme drives shell text, neutral surfaces, native page payloads and Glass independently of its base scheme
+  ---
+  duration_ms: 3.984117
+  type: 'test'
+  ...
+# Subtest: fresh loaders restore all three tone sets while private edits and invalid writes leave saved bytes unchanged
+ok 9 - fresh loaders restore all three tone sets while private edits and invalid writes leave saved bytes unchanged
+  ---
+  duration_ms: 6.866489
+  type: 'test'
+  ...
+# Subtest: per-theme preferences stay local through deployed sync v1, cold restore and incoming color changes
+ok 10 - per-theme preferences stay local through deployed sync v1, cold restore and incoming color changes
+  ---
+  duration_ms: 7.767787
+  type: 'test'
+  ...
+# Subtest: shipped controls and theme switching restore three independent values, presets and resets without replacing controls
+ok 11 - shipped controls and theme switching restore three independent values, presets and resets without replacing controls
+  ---
+  duration_ms: 63.813791
+  type: 'test'
+  ...
+1..11
+# tests 11
+# suites 0
+# pass 11
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 138.767731

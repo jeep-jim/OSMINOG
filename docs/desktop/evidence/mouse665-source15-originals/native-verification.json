@@ -1,0 +1,103 @@
+{
+  "artifact": {
+    "id": 16146996631,
+    "node_id": "MDg6QXJ0aWZhY3QxNjE0Njk5NjYzMQ==",
+    "name": "mouse65-macos-arm64-verification-1",
+    "size_in_bytes": 31608640,
+    "url": "https://api.github.com/repos/jeep-jim/OSMINOG/actions/artifacts/16146996631",
+    "archive_download_url": "https://api.github.com/repos/jeep-jim/OSMINOG/actions/artifacts/16146996631/zip",
+    "expired": false,
+    "digest": "sha256:651fddf4a7b9d0b30a78b259209d271c4ec428a68539ea4aace7e2187bc5eb62",
+    "created_at": "2026-12-08T07:47:54Z",
+    "updated_at": "2026-12-08T07:47:54Z",
+    "expires_at": "2026-12-22T07:47:51Z",
+    "workflow_run": {
+      "id": 48010608593,
+      "repository_id": 1345931696,
+      "head_repository_id": 1345931696,
+      "head_branch": "mouse/macos65-session-continuity",
+      "head_sha": "2c7708b3149533c07d11645795cb6e005ec77911"
+    }
+  },
+  "archiveSHA256": "651fddf4a7b9d0b30a78b259209d271c4ec428a68539ea4aace7e2187bc5eb62",
+  "archiveBytes": 31608640,
+  "members": 305,
+  "expandedBytes": 125752678,
+  "extracted": [
+    {
+      "path": "upgrades/account64/account-upgrade-keychain.json",
+      "size": 556,
+      "crc32": "328974fa",
+      "sha256": "7b481b5eab7a13bf9755fcf49ea9eb85386d37220fad3318fb68dc88a13969b3"
+    },
+    {
+      "path": "upgrades/account64/account-upgrade64-register-app.log",
+      "size": 1540,
+      "crc32": "5aeca6a4",
+      "sha256": "fcbd68b279c5abe5df74f67166b34c10822ae41a3943ca563bc0c79e162be4f0"
+    },
+    {
+      "path": "upgrades/account64/account-upgrade64-signed-write-app.log",
+      "size": 2524,
+      "crc32": "7026fe5d",
+      "sha256": "9d6ae0855ff2c68b930bf34a1de91edefba2d7262ba860199927ba398ce397ae"
+    },
+    {
+      "path": "upgrades/account64/account-upgrade64.json",
+      "size": 10310,
+      "crc32": "0466ddf2",
+      "sha256": "f289127cd10589e91103b3add621516d25536111ebb48acbeb4f30e11a3a6fd8"
+    },
+    {
+      "path": "upgrades/account64/account-upgrade64.log",
+      "size": 36,
+      "crc32": "976e2444",
+      "sha256": "25399e5d4467c2acab31c670ea7e1b63e2819c55bfa338e6c753d7c849ccf12d"
+    },
+    {
+      "path": "upgrades/account64/account-upgrade65-signed-read-app.log",
+      "size": 447,
+      "crc32": "fc042a82",
+      "sha256": "669cfc6a9d5669aa53a1a27113503e6247524ca6ee5da50f6474ae9db5d38ac5"
+    },
+    {
+      "path": "upgrades/account64/account-upgrade65-signed-read-startup.sample.txt",
+      "size": 252601,
+      "crc32": "0a9d11a5",
+      "sha256": "c2385a44a537ff33e76516269cb88fbab4c82781a20394571035dc4fe57f1c0a"
+    },
+    {
+      "path": "upgrades/account64/account-upgrade65.json",
+      "size": 2123,
+      "crc32": "07c5962e",
+      "sha256": "2d76fdb39cae553f1013f0d87cecc6b1f6d27ebebff92b7918bc4c01ebde502b"
+    },
+    {
+      "path": "upgrades/account64/account-upgrade65.log",
+      "size": 271,
+      "crc32": "6b7ce312",
+      "sha256": "7bd006364b50f9642f529330bf9d44600f5a1d57c5d3d53e5a4868f06315afe5"
+    },
+    {
+      "path": "upgrades/account64/account665-upgrade.json",
+      "size": 11287,
+      "crc32": "4802fa01",
+      "sha256": "3172f48d0dd550dd0688b572719588cd31506a6cd161b4785c7f599b37f94beb"
+    },
+    {
+      "path": "upgrades/account64/owner-fixture.json",
+      "size": 2103,
+      "crc32": "1385c051",
+      "sha256": "40a98356d7371e9faaded832253956a3529726b1d95a2fa476db2835af8b6642"
+    },
+    {
+      "path": "upgrades/account64/owner-fixture.log",
+      "size": 169,
+      "crc32": "a319f837",
+      "sha256": "47971bd97fcd403ceeb5eab298167f6b72241addf5e457fe937b0f8b924b19a0"
+    }
+  ],
+  "allCRCVerified": true,
+  "allMemberSHA256Computed": true,
+  "wholeSourceAccepted": false
+}

@@ -1,0 +1,39 @@
+{
+  "schema": 1,
+  "scope": "independent-source-review-only",
+  "base": "a72dcbd306abd3969b5366917fdba0dd3cb436fd",
+  "reviewedFile": "tools/mouse665-keychain-consent.swift",
+  "bytes": 40660,
+  "sha256": "bcdd02defdc8dd7c017cd87fb5d85cfffc736c8a5c99580dce876b4468b36d8c",
+  "reviewedAt": "2026-12-08T10:13:35.720044+00:00",
+  "sourceReview": "approved-for-owned-synthetic-CI-validation",
+  "nativeCompiled": false,
+  "nativeSelfTestsExecuted": false,
+  "nativeConsentExecuted": false,
+  "unchanged": {
+    "tools/mouse665-startup-observer.swift": true,
+    "tools/mouse-637-test-keychain.py": true
+  },
+  "checks": [
+    "private anonymous FIFO input only; no credential in argv/env/output",
+    "nonce resource directory plus created file device/inode, ownership, exact default/search selection",
+    "owned candidate executable and Info.plist bytes and live kernel PID/PPID/UID/start revalidated",
+    "Apple-signed SecurityAgent and unique exact nonce prompt, window/element identity and bounds",
+    "one secure-field write and ordinary Allow only; value never read back",
+    "exact remaining original 20-second deadline, per-element AX timeouts, fail-closed error paths",
+    "four bounded intent/return progress events; intent is not proof of successful action",
+    "no production authentication, item ACL, TCC, Always Allow or login keychain changes"
+  ],
+  "requiredNativeGates": [
+    "macOS compile and self-tests before published64 launch",
+    "observed nonce prompt secure role/subrole/settable/enabled API shape",
+    "actual consent timing and raw four-stage ledger",
+    "original account/session/vault assertions and four normal native process exits",
+    "original Keychain selection restoration and owned resource cleanup"
+  ],
+  "limitations": [
+    "Published Darwin pipe source is not a current-run native stat observation",
+    "Swift source review alone does not prove compilation or actual OS consent",
+    "If a process dies after an intent event, the event does not establish whether the following API ran"
+  ]
+}

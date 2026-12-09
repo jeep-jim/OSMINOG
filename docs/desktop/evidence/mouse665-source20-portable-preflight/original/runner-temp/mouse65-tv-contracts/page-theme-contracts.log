@@ -1,0 +1,31 @@
+✔ theme state is available to credential-free HTTP pages on every origin (1.271637ms)
+✔ native theme changes update only the GitHub root and preserve matching accessibility variants (2.185444ms)
+✔ cross-scheme or unknown variants use the ordinary requested scheme and restore exactly (0.662499ms)
+✔ unrelated sites and pages without the known root contract are unchanged (1.450076ms)
+✔ late root creation and SPA root replacement receive the current setting (0.677872ms)
+✔ SPA site theme writes are reconciled once and their latest values return when disabled (1.396115ms)
+✔ disable preserves site changes still queued for observation and missing contract attributes (0.587095ms)
+✔ pagehide restores the document and BFCache pageshow reapplies the latest theme and enabled state (0.448887ms)
+✔ isolated subscription rejects stale startup replies and refreshes after BFCache resume (0.885695ms)
+✔ main state IPC requires an owned HTTP main frame and excludes extension pages (1.812332ms)
+✔ normal and private workspaces share one IPC handler while retaining separate ownership and cleanup (0.457049ms)
+✔ the real private IPC switch keeps website theme reads bound to each page instead of shell routes (0.924223ms)
+✔ preload bundle keeps its theme implementation lexical and requires no Node or page bridge (1.39951ms)
+✔ the actual page preload subscribes all normal and private HTTP main pages, never frames or local documents (15.011178ms)
+✔ generic attributes follow both themes using their own CSS and restore without persistent state (1.752431ms)
+✔ generic discovery rejects single-theme rules, component selectors and unreadable foreign CSS (0.580725ms)
+✔ documented Bootstrap root contracts also work with a CDN sheet using loaded Bootstrap variables (0.213332ms)
+✔ class theme changes preserve unrelated live classes and the latest site-authored theme (0.476648ms)
+✔ generic sheets loaded later and adopted CSS activate on load without scanning unrelated documents (0.347444ms)
+✔ Mac owned HTTPS site follows both native themes with its actual dark-default CSS contract (0.366202ms)
+✔ Mac owned-site adapter restores absent and latest authored themes across root replacement and page suspension (0.406513ms)
+✔ owned-site exception never expands to lookalike origins, credentials or other platforms (1.199648ms)
+✔ the shipped page preload forwards its native platform into the owned-site theme subscription (4.854507ms)
+ℹ tests 23
+ℹ suites 0
+ℹ pass 23
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 131.640219

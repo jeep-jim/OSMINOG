@@ -1,0 +1,912 @@
+[
+  {
+    "name": "connection-fixture.json",
+    "bytes": 129,
+    "sha256": "a156fb32adfbace80ddb80e15d7f286140ea35c149e851a135caa56071831c7e",
+    "crc32": "2b912bd5",
+    "compressedBytes": 107
+  },
+  {
+    "name": "connection-fixture.log",
+    "bytes": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "crc32": "00000000",
+    "compressedBytes": 2
+  },
+  {
+    "name": "connections-read.json",
+    "bytes": 76196,
+    "sha256": "6586739516558b2e6114b07cb62913eaddbf71dece577faf03df58d71101f16d",
+    "crc32": "23b58a82",
+    "compressedBytes": 4596
+  },
+  {
+    "name": "connections-read.log",
+    "bytes": 1848,
+    "sha256": "e30c8ff2eeff4ba6d8464a1a6bfd0627d65d622f05f49b52acb13eec7b972d9e",
+    "crc32": "a741c01d",
+    "compressedBytes": 334
+  },
+  {
+    "name": "connections-write.json",
+    "bytes": 330664,
+    "sha256": "fadda7103d241bc7e2244aaacc0e5d0e029f93ef8c2ebcc60a675f36b793972f",
+    "crc32": "bab6d31b",
+    "compressedBytes": 12144
+  },
+  {
+    "name": "connections-write.log",
+    "bytes": 2388,
+    "sha256": "308dacdaedfef91fbfb372c966d67f1d82fc1e266dcc8970cd311094c46f5547",
+    "crc32": "514c23db",
+    "compressedBytes": 651
+  },
+  {
+    "name": "display-preflight.json",
+    "bytes": 1017,
+    "sha256": "5f282c85c03a622cf7da4ab68a4e6ae4b6eb8682823d50403379c821c263dfa5",
+    "crc32": "803c7a27",
+    "compressedBytes": 466
+  },
+  {
+    "name": "display-preflight.log",
+    "bytes": 1017,
+    "sha256": "5f282c85c03a622cf7da4ab68a4e6ae4b6eb8682823d50403379c821c263dfa5",
+    "crc32": "803c7a27",
+    "compressedBytes": 466
+  },
+  {
+    "name": "installed-read.json",
+    "bytes": 26673009,
+    "sha256": "3c66fd3a3d00c49c94ad661676eff07643abbd733cd73ccdfa2f48b424b900bf",
+    "crc32": "5291bbf3",
+    "compressedBytes": 2156035
+  },
+  {
+    "name": "installed-read.log",
+    "bytes": 4522,
+    "sha256": "834bf93e20e5a918f2bbb5b4d9df02f9d5084fde3ddd9493fcafde7e1a530cb4",
+    "crc32": "307efcca",
+    "compressedBytes": 359
+  },
+  {
+    "name": "installed-write.json",
+    "bytes": 30989849,
+    "sha256": "f7fd7acca5a3c036ce29d0170613df8530f24edb4acb6ca6d6a6029df682d4aa",
+    "crc32": "4ba5408f",
+    "compressedBytes": 2484315
+  },
+  {
+    "name": "installed-write.log",
+    "bytes": 4589,
+    "sha256": "e8e7e45cfc9fe1692a84233209a0bfac1990267acddc09b39295d08211f8af89",
+    "crc32": "4eaad25e",
+    "compressedBytes": 399
+  },
+  {
+    "name": "material-fixture.json",
+    "bytes": 576,
+    "sha256": "8a73beb652c8c1100df0af03486e7bec5339d7d0885d2f60ee54aee81adb5efa",
+    "crc32": "ea332bdc",
+    "compressedBytes": 258
+  },
+  {
+    "name": "mouse-660-avatar-prompt-26048.json",
+    "bytes": 20449,
+    "sha256": "1b72e4d9945f0c6c0e529b83f85d00af4fe51e5590f1accfd771bbff0bbb28f8",
+    "crc32": "d2b7cc24",
+    "compressedBytes": 2820
+  },
+  {
+    "name": "mouse-660-welcome-receipt.json",
+    "bytes": 24935,
+    "sha256": "0904479097ac6b02a7abd248560c8806ff8cb17a353e8a8ed0d46a1996108b4a",
+    "crc32": "5fd407a0",
+    "compressedBytes": 2560
+  },
+  {
+    "name": "package-inspection.json",
+    "bytes": 63458,
+    "sha256": "6beb55c0699133bbdad12e78bbdc0a0eec63505739c6b30dac67d3956b2c0d32",
+    "crc32": "93b6e9d0",
+    "compressedBytes": 16152
+  },
+  {
+    "name": "python-display-preflight.json",
+    "bytes": 929,
+    "sha256": "e47c41e66622d8a7ac23bf3d4a5880e385fe233320ef8c259b66dec877f0580c",
+    "crc32": "05fa26dd",
+    "compressedBytes": 437
+  },
+  {
+    "name": "python-display-preflight.log",
+    "bytes": 929,
+    "sha256": "e47c41e66622d8a7ac23bf3d4a5880e385fe233320ef8c259b66dec877f0580c",
+    "crc32": "05fa26dd",
+    "compressedBytes": 437
+  },
+  {
+    "name": "read-chrome-dark-rounded.png",
+    "bytes": 33135,
+    "sha256": "5e203d64ab335d4e9374906cdf1680e4bc7804f2921333b4443dd92f51a6c552",
+    "crc32": "7975bbbf",
+    "compressedBytes": 29249
+  },
+  {
+    "name": "read-chrome-dark-square.png",
+    "bytes": 36391,
+    "sha256": "55687de5dc004af9e6f073500d12951cd9b343fe184d9e1a3a785fd475abc009",
+    "crc32": "0daadb12",
+    "compressedBytes": 32425
+  },
+  {
+    "name": "read-chrome-light-rounded.png",
+    "bytes": 30337,
+    "sha256": "85e87700d0f80921f8940c9f9a2c9629534e469483ab87003c7de4fab8087b53",
+    "crc32": "6f144e06",
+    "compressedBytes": 26530
+  },
+  {
+    "name": "read-chrome-light-square.png",
+    "bytes": 33024,
+    "sha256": "723ca4e667b92325333a80e5376f5bdd5791fd3db70285495a191b2baca798fe",
+    "crc32": "ffc03ba2",
+    "compressedBytes": 29157
+  },
+  {
+    "name": "read-desktop-dark.png",
+    "bytes": 32980,
+    "sha256": "bffb28f6194ccb3b636ba6a95286af488ecceda6a5171733dae4253d6f58a80a",
+    "crc32": "9631b113",
+    "compressedBytes": 29076
+  },
+  {
+    "name": "read-desktop-light.png",
+    "bytes": 30193,
+    "sha256": "da9f3c4a54498bb191abd8087157f430ec97c7d41aeba1553cc718380fa0f0f4",
+    "crc32": "8fd88017",
+    "compressedBytes": 26398
+  },
+  {
+    "name": "read-flash-downloads.png",
+    "bytes": 104026,
+    "sha256": "d3c868dbedb48d16b4719c26ee2d8f6cd3fc5a865f79098dddbf8fceca607d30",
+    "crc32": "f838616f",
+    "compressedBytes": 99931
+  },
+  {
+    "name": "read-glass-native.png",
+    "bytes": 123752,
+    "sha256": "2a0e9f75fa7ef1e23828ecd3881888a209e64ef294350a07d43bc1ee9dfed889",
+    "crc32": "e829cc4e",
+    "compressedBytes": 116141
+  },
+  {
+    "name": "read-glass-shell-reference.png",
+    "bytes": 69833,
+    "sha256": "171f4f34de40a03c938b5e27c1f85cc226014f06e2e42ac4046ae0471e9e3032",
+    "crc32": "a2fb8d4c",
+    "compressedBytes": 65782
+  },
+  {
+    "name": "read-glass-tabs-1-paint.png",
+    "bytes": 39683,
+    "sha256": "be3e8849b31d34361b435d5bbaf95d52452b0f00c1b269e12d36a3e2c892959c",
+    "crc32": "8bbc5c40",
+    "compressedBytes": 34616
+  },
+  {
+    "name": "read-glass-tabs-1-under.png",
+    "bytes": 39091,
+    "sha256": "6432695b02c83a14943e66a5263ca6e6f8c790d85f0cced55aa248a9256858be",
+    "crc32": "f6488e2d",
+    "compressedBytes": 34001
+  },
+  {
+    "name": "read-glass-tabs-2-paint.png",
+    "bytes": 86352,
+    "sha256": "8ff0e7137571284b7482aa76714f3793b97ef041771e658e9a6415abd2f9a885",
+    "crc32": "7da096d3",
+    "compressedBytes": 82188
+  },
+  {
+    "name": "read-glass-tabs-2-under.png",
+    "bytes": 85725,
+    "sha256": "d9c2ee316b4b5dd55aba1f78e726ae084e0c730f340943acf9dd1ad1b5247cfb",
+    "crc32": "d261acd0",
+    "compressedBytes": 81595
+  },
+  {
+    "name": "read-glass-tabs-3-paint.png",
+    "bytes": 164524,
+    "sha256": "6bd241db4c34856194a33f60d2883ad7ae59661d9398d9627481c8ac0b05ad83",
+    "crc32": "751eba99",
+    "compressedBytes": 160254
+  },
+  {
+    "name": "read-glass-tabs-3-under.png",
+    "bytes": 164316,
+    "sha256": "be7b979b84fc1b6a3fe3f7c6c06ea5df618afaa6aa11fda5439452a869757636",
+    "crc32": "ab792901",
+    "compressedBytes": 160027
+  },
+  {
+    "name": "read-glass-tabs-4-under.png",
+    "bytes": 177359,
+    "sha256": "87cdbb33fd94a0c4766ea5db2a1cad590cdc952dfda3772868f2a149e9dc360c",
+    "crc32": "1fb3e5da",
+    "compressedBytes": 172984
+  },
+  {
+    "name": "read-glass-tabs-4-paint.png",
+    "bytes": 177571,
+    "sha256": "2441056e3a0d95cdc73fa8ca16fde50ff34f11e64714255f78ba15216f6aeeaf",
+    "crc32": "6cc0ead9",
+    "compressedBytes": 173226
+  },
+  {
+    "name": "read-glass-tabs-5-paint.png",
+    "bytes": 39683,
+    "sha256": "be3e8849b31d34361b435d5bbaf95d52452b0f00c1b269e12d36a3e2c892959c",
+    "crc32": "8bbc5c40",
+    "compressedBytes": 34616
+  },
+  {
+    "name": "read-glass-tabs-5-under.png",
+    "bytes": 39091,
+    "sha256": "6432695b02c83a14943e66a5263ca6e6f8c790d85f0cced55aa248a9256858be",
+    "crc32": "f6488e2d",
+    "compressedBytes": 34001
+  },
+  {
+    "name": "read-home-created.png",
+    "bytes": 340028,
+    "sha256": "b59417380ff7b8a96a4387f308143880acc42ffa078a30680554b1f6a3be5758",
+    "crc32": "e0b96bde",
+    "compressedBytes": 339114
+  },
+  {
+    "name": "read-home-dark-0.jpg",
+    "bytes": 14972,
+    "sha256": "8ef429257f419cc9e27503f9ec395cdc7074824e8e3ca882b18828d882d7457c",
+    "crc32": "c7269392",
+    "compressedBytes": 13982
+  },
+  {
+    "name": "read-home-dark-1.jpg",
+    "bytes": 15724,
+    "sha256": "ec3fd6d2e92ca5d5c20bc8163757ff929a4b7227217ae5a505484c5ce1b8bf21",
+    "crc32": "428b9531",
+    "compressedBytes": 14200
+  },
+  {
+    "name": "read-home-dark.png",
+    "bytes": 92383,
+    "sha256": "f17032359fbf3dbd98fe0270b2e1f0e146c88aeb1f7e6fe430ceebd87841ea02",
+    "crc32": "8fddeaea",
+    "compressedBytes": 88881
+  },
+  {
+    "name": "read-home-light-0.jpg",
+    "bytes": 14972,
+    "sha256": "8ef429257f419cc9e27503f9ec395cdc7074824e8e3ca882b18828d882d7457c",
+    "crc32": "c7269392",
+    "compressedBytes": 13982
+  },
+  {
+    "name": "read-home-light-1.jpg",
+    "bytes": 15724,
+    "sha256": "ec3fd6d2e92ca5d5c20bc8163757ff929a4b7227217ae5a505484c5ce1b8bf21",
+    "crc32": "428b9531",
+    "compressedBytes": 14200
+  },
+  {
+    "name": "read-home-light.png",
+    "bytes": 82713,
+    "sha256": "44b1e313f23f0faf4d33004b9330d4e83cfeaa0e80288707658d8bef03b7f2e6",
+    "crc32": "76bd6630",
+    "compressedBytes": 79135
+  },
+  {
+    "name": "read-home-notification.png",
+    "bytes": 126283,
+    "sha256": "843880820163e7b76f9dea7958dca9e973e523556c38b656fcc2c0599e412438",
+    "crc32": "bb9d111b",
+    "compressedBytes": 124413
+  },
+  {
+    "name": "read-password-eye-masked.png",
+    "bytes": 176271,
+    "sha256": "a36c507efd0aa2bb17458da71535feea0bba9047d1dd731bac9eba2519c2780e",
+    "crc32": "eea2d966",
+    "compressedBytes": 171174
+  },
+  {
+    "name": "read-quick-dark-global-zoom-panel.png",
+    "bytes": 44080,
+    "sha256": "f92c723935b72168147b2d17caaffd28d9aa9d1e8a6f21f732cfaa7e8fa1e372",
+    "crc32": "8f0d644d",
+    "compressedBytes": 39664
+  },
+  {
+    "name": "read-quick-dark-input-language-menu.png",
+    "bytes": 44848,
+    "sha256": "ccffb5c0496c6bc5a3cecf25af9a2bdd3a63f180952bdfae461d48bac36f15ff",
+    "crc32": "cb6967fb",
+    "compressedBytes": 40761
+  },
+  {
+    "name": "read-quick-dark-mouse-address-pages.png",
+    "bytes": 93644,
+    "sha256": "3d23e8a0553865cec067e5b9239e58ddc3925ac11669b1f24f45b6bb1976cac9",
+    "crc32": "d01db2d2",
+    "compressedBytes": 83191
+  },
+  {
+    "name": "read-quick-dark-room-tabs-panel.png",
+    "bytes": 51785,
+    "sha256": "ed5e50cabd4dc1243df2563f05cfe009a0313b44d5cfd8ef74bf1f79d13e54e6",
+    "crc32": "12b0f80b",
+    "compressedBytes": 48360
+  },
+  {
+    "name": "read-quick-dark-temperature-panel.png",
+    "bytes": 81266,
+    "sha256": "d4e08134f33c295bb1f9bf4eb6e838911e157910b8a734f3a8e39c51c7b5cb56",
+    "crc32": "1e15c708",
+    "compressedBytes": 77354
+  },
+  {
+    "name": "read-quick-light-global-zoom-panel.png",
+    "bytes": 38992,
+    "sha256": "3f321608d51a150ac31ee32352261f31a99015455302da2f6fedf899248a2d2d",
+    "crc32": "510877e0",
+    "compressedBytes": 34622
+  },
+  {
+    "name": "read-quick-light-input-language-menu.png",
+    "bytes": 41390,
+    "sha256": "6979027300081ca471fcef508a3de965bad7a6d7b33e9ad67543fa39e75850ea",
+    "crc32": "64e5487b",
+    "compressedBytes": 37397
+  },
+  {
+    "name": "read-quick-light-mouse-address-pages.png",
+    "bytes": 61581,
+    "sha256": "de9d8642910fe91955bf621a8895d048b2907294e9047074e03785016c53233b",
+    "crc32": "ef23e445",
+    "compressedBytes": 58169
+  },
+  {
+    "name": "read-quick-light-room-tabs-panel.png",
+    "bytes": 49009,
+    "sha256": "15e59af7c6496c867327bf21e67c51ad54f7cb17a073aafe244b55023c4baa71",
+    "crc32": "72a479b7",
+    "compressedBytes": 45687
+  },
+  {
+    "name": "read-quick-light-temperature-panel.png",
+    "bytes": 62259,
+    "sha256": "a6d6fc5d1742848d94547cf2d926cc8e9d03dc2e2b9a70bd303f64dc90fbc4ab",
+    "crc32": "b6cec882",
+    "compressedBytes": 59188
+  },
+  {
+    "name": "read-room-capacity-1.png",
+    "bytes": 340222,
+    "sha256": "3a3f4c253aefcd22ee1ae2d5c6c256857dd5a56acc77e91e2d2cd5def18ea5e4",
+    "crc32": "0f42e1cc",
+    "compressedBytes": 339292
+  },
+  {
+    "name": "read-room-capacity-12.png",
+    "bytes": 336993,
+    "sha256": "326ff427b465977ca2af62c501e1ba512c41128b448b092ae19d62202b3c97b7",
+    "crc32": "8e07d5ea",
+    "compressedBytes": 336178
+  },
+  {
+    "name": "read-room-capacity-13.png",
+    "bytes": 337250,
+    "sha256": "06531eb597f302af8bd1f614dc0761f19224f258db6d81bd2f90a12fbb4e8109",
+    "crc32": "a094172d",
+    "compressedBytes": 336370
+  },
+  {
+    "name": "read-room-tab-thumbnail.jpg",
+    "bytes": 16835,
+    "sha256": "2b292f506cc0d931916245a9a29edc41949a317834716878f474730f18a0b9f5",
+    "crc32": "2a367508",
+    "compressedBytes": 14207
+  },
+  {
+    "name": "read-room-tabs-dark-grid.png",
+    "bytes": 51693,
+    "sha256": "f4b2d8300ab4cdacf98ea27724d01463d328bde0ea1ef9fdfb50c847a690f8c6",
+    "crc32": "6930bf3a",
+    "compressedBytes": 48144
+  },
+  {
+    "name": "read-room-tabs-dark-list.png",
+    "bytes": 47667,
+    "sha256": "19213eb62317e4d83af7b733e8c5267d4d2dfb241e7b2f05d4f33b8a6362bec2",
+    "crc32": "5441e553",
+    "compressedBytes": 43434
+  },
+  {
+    "name": "read-room-tabs-light-grid.png",
+    "bytes": 49145,
+    "sha256": "aa67206e3082c6fa06760533ab4172ca78430cdee0ef0b5ad13e1cc8bb0ade0a",
+    "crc32": "86985645",
+    "compressedBytes": 45580
+  },
+  {
+    "name": "read-room-tabs-light-list.png",
+    "bytes": 45072,
+    "sha256": "f1b9d3a62f0d73460339b860499f6a2bb7510cda7375ae1c20b22ee233454435",
+    "crc32": "d54b547a",
+    "compressedBytes": 40978
+  },
+  {
+    "name": "read-switches-dark-archive.png",
+    "bytes": 109049,
+    "sha256": "b26722920341839d567f6e4adf38634bb52f8252476f464525c571643392b30a",
+    "crc32": "cb69b5c0",
+    "compressedBytes": 105925
+  },
+  {
+    "name": "read-switches-dark-normal.png",
+    "bytes": 186915,
+    "sha256": "fd49acb8b3841342289947ed9a9a3731d24682d1d7a8ac2e474ec5cc006fcc58",
+    "crc32": "9303fa8b",
+    "compressedBytes": 181988
+  },
+  {
+    "name": "read-switches-light-archive.png",
+    "bytes": 88938,
+    "sha256": "5feccdad516b9ebb6badff85e0e81222c22f417d67cbdba859194230fa63ab8a",
+    "crc32": "726f3d1d",
+    "compressedBytes": 85838
+  },
+  {
+    "name": "read-switches-light-normal.png",
+    "bytes": 154260,
+    "sha256": "d5975ce5f6348a6aa029dac5e7abc57e05cce32fbf9f71a8b192414bd7afdcbb",
+    "crc32": "900d3699",
+    "compressedBytes": 149622
+  },
+  {
+    "name": "read-theme-temperatures-dark.png",
+    "bytes": 72510,
+    "sha256": "13bcfb0a0fec41d570bb1b63ba91f3ebca7fd4ac5170161ca0b865fd70a4bccf",
+    "crc32": "e2699c26",
+    "compressedBytes": 68852
+  },
+  {
+    "name": "read-theme-temperatures-glass.png",
+    "bytes": 76567,
+    "sha256": "be0eb99a8a4c8c704973e2c07d99cfc452f87ba0b18c79c8eaa981b45ef5a30a",
+    "crc32": "037c2003",
+    "compressedBytes": 72292
+  },
+  {
+    "name": "read-theme-temperatures-light.png",
+    "bytes": 64629,
+    "sha256": "7a3044108f9763f8990532a45e6714661c59868890a72a86facebb06377790dc",
+    "crc32": "297b79b0",
+    "compressedBytes": 61230
+  },
+  {
+    "name": "read-updater-dark-details.png",
+    "bytes": 130679,
+    "sha256": "b84b6f800ccccf563cd36c428a2cdfb1da3f52ec9f3dc91e7fbb07e86673ad12",
+    "crc32": "317da55b",
+    "compressedBytes": 129098
+  },
+  {
+    "name": "read-updater-dark-normal.png",
+    "bytes": 115548,
+    "sha256": "9ed5dda80739903f9da7097886f0f2efffb7ad1a8069f4ba6b0b8f383b2864c3",
+    "crc32": "51e7edd2",
+    "compressedBytes": 114035
+  },
+  {
+    "name": "read-updater-light-details.png",
+    "bytes": 151961,
+    "sha256": "cac8eae1389f69005212c2473e8572da9303f25e6e602e6d44b8f1354d3bce4a",
+    "crc32": "6015ca42",
+    "compressedBytes": 150506
+  },
+  {
+    "name": "read-updater-light-normal.png",
+    "bytes": 136255,
+    "sha256": "6beb0c33755a51e922cbebcf98f2990d40be4f17bf06fd4d2cb1e8d566987efc",
+    "crc32": "98048909",
+    "compressedBytes": 134893
+  },
+  {
+    "name": "write-chrome-dark-square.png",
+    "bytes": 36391,
+    "sha256": "55687de5dc004af9e6f073500d12951cd9b343fe184d9e1a3a785fd475abc009",
+    "crc32": "0daadb12",
+    "compressedBytes": 32425
+  },
+  {
+    "name": "write-chrome-dark-rounded.png",
+    "bytes": 33135,
+    "sha256": "5e203d64ab335d4e9374906cdf1680e4bc7804f2921333b4443dd92f51a6c552",
+    "crc32": "7975bbbf",
+    "compressedBytes": 29249
+  },
+  {
+    "name": "write-chrome-light-rounded.png",
+    "bytes": 30337,
+    "sha256": "85e87700d0f80921f8940c9f9a2c9629534e469483ab87003c7de4fab8087b53",
+    "crc32": "6f144e06",
+    "compressedBytes": 26530
+  },
+  {
+    "name": "write-chrome-light-square.png",
+    "bytes": 33024,
+    "sha256": "723ca4e667b92325333a80e5376f5bdd5791fd3db70285495a191b2baca798fe",
+    "crc32": "ffc03ba2",
+    "compressedBytes": 29157
+  },
+  {
+    "name": "write-desktop-dark.png",
+    "bytes": 32980,
+    "sha256": "bffb28f6194ccb3b636ba6a95286af488ecceda6a5171733dae4253d6f58a80a",
+    "crc32": "9631b113",
+    "compressedBytes": 29076
+  },
+  {
+    "name": "write-desktop-light.png",
+    "bytes": 30193,
+    "sha256": "da9f3c4a54498bb191abd8087157f430ec97c7d41aeba1553cc718380fa0f0f4",
+    "crc32": "8fd88017",
+    "compressedBytes": 26398
+  },
+  {
+    "name": "write-flash-downloads.png",
+    "bytes": 104117,
+    "sha256": "e0606c66c6c068bc52346c7be16e08889ca2adc960083792b63740acd45d6a9b",
+    "crc32": "df47aed2",
+    "compressedBytes": 99733
+  },
+  {
+    "name": "write-glass-native.png",
+    "bytes": 123752,
+    "sha256": "2a0e9f75fa7ef1e23828ecd3881888a209e64ef294350a07d43bc1ee9dfed889",
+    "crc32": "e829cc4e",
+    "compressedBytes": 116141
+  },
+  {
+    "name": "write-glass-shell-reference.png",
+    "bytes": 69833,
+    "sha256": "171f4f34de40a03c938b5e27c1f85cc226014f06e2e42ac4046ae0471e9e3032",
+    "crc32": "a2fb8d4c",
+    "compressedBytes": 65782
+  },
+  {
+    "name": "write-glass-tabs-1-paint.png",
+    "bytes": 86352,
+    "sha256": "8ff0e7137571284b7482aa76714f3793b97ef041771e658e9a6415abd2f9a885",
+    "crc32": "7da096d3",
+    "compressedBytes": 82188
+  },
+  {
+    "name": "write-glass-tabs-1-under.png",
+    "bytes": 85725,
+    "sha256": "d9c2ee316b4b5dd55aba1f78e726ae084e0c730f340943acf9dd1ad1b5247cfb",
+    "crc32": "d261acd0",
+    "compressedBytes": 81595
+  },
+  {
+    "name": "write-glass-tabs-2-paint.png",
+    "bytes": 164524,
+    "sha256": "6bd241db4c34856194a33f60d2883ad7ae59661d9398d9627481c8ac0b05ad83",
+    "crc32": "751eba99",
+    "compressedBytes": 160254
+  },
+  {
+    "name": "write-glass-tabs-2-under.png",
+    "bytes": 164316,
+    "sha256": "be7b979b84fc1b6a3fe3f7c6c06ea5df618afaa6aa11fda5439452a869757636",
+    "crc32": "ab792901",
+    "compressedBytes": 160027
+  },
+  {
+    "name": "write-glass-tabs-3-paint.png",
+    "bytes": 177571,
+    "sha256": "2441056e3a0d95cdc73fa8ca16fde50ff34f11e64714255f78ba15216f6aeeaf",
+    "crc32": "6cc0ead9",
+    "compressedBytes": 173226
+  },
+  {
+    "name": "write-glass-tabs-3-under.png",
+    "bytes": 177359,
+    "sha256": "87cdbb33fd94a0c4766ea5db2a1cad590cdc952dfda3772868f2a149e9dc360c",
+    "crc32": "1fb3e5da",
+    "compressedBytes": 172984
+  },
+  {
+    "name": "write-glass-tabs-4-paint.png",
+    "bytes": 39683,
+    "sha256": "be3e8849b31d34361b435d5bbaf95d52452b0f00c1b269e12d36a3e2c892959c",
+    "crc32": "8bbc5c40",
+    "compressedBytes": 34616
+  },
+  {
+    "name": "write-glass-tabs-4-under.png",
+    "bytes": 39091,
+    "sha256": "6432695b02c83a14943e66a5263ca6e6f8c790d85f0cced55aa248a9256858be",
+    "crc32": "f6488e2d",
+    "compressedBytes": 34001
+  },
+  {
+    "name": "write-home-created.png",
+    "bytes": 340010,
+    "sha256": "6fc287808bdbe68a36479414a74395b5ec92cd3c898f4ad0b94c3b52cf18b6b5",
+    "crc32": "b109fcad",
+    "compressedBytes": 339104
+  },
+  {
+    "name": "write-home-dark-0.jpg",
+    "bytes": 14972,
+    "sha256": "8ef429257f419cc9e27503f9ec395cdc7074824e8e3ca882b18828d882d7457c",
+    "crc32": "c7269392",
+    "compressedBytes": 13982
+  },
+  {
+    "name": "write-home-dark-1.jpg",
+    "bytes": 15724,
+    "sha256": "ec3fd6d2e92ca5d5c20bc8163757ff929a4b7227217ae5a505484c5ce1b8bf21",
+    "crc32": "428b9531",
+    "compressedBytes": 14200
+  },
+  {
+    "name": "write-home-dark.png",
+    "bytes": 92383,
+    "sha256": "f17032359fbf3dbd98fe0270b2e1f0e146c88aeb1f7e6fe430ceebd87841ea02",
+    "crc32": "8fddeaea",
+    "compressedBytes": 88881
+  },
+  {
+    "name": "write-home-light-0.jpg",
+    "bytes": 14972,
+    "sha256": "8ef429257f419cc9e27503f9ec395cdc7074824e8e3ca882b18828d882d7457c",
+    "crc32": "c7269392",
+    "compressedBytes": 13982
+  },
+  {
+    "name": "write-home-light-1.jpg",
+    "bytes": 15724,
+    "sha256": "ec3fd6d2e92ca5d5c20bc8163757ff929a4b7227217ae5a505484c5ce1b8bf21",
+    "crc32": "428b9531",
+    "compressedBytes": 14200
+  },
+  {
+    "name": "write-home-light.png",
+    "bytes": 82713,
+    "sha256": "44b1e313f23f0faf4d33004b9330d4e83cfeaa0e80288707658d8bef03b7f2e6",
+    "crc32": "76bd6630",
+    "compressedBytes": 79135
+  },
+  {
+    "name": "write-home-notification.png",
+    "bytes": 126283,
+    "sha256": "843880820163e7b76f9dea7958dca9e973e523556c38b656fcc2c0599e412438",
+    "crc32": "bb9d111b",
+    "compressedBytes": 124413
+  },
+  {
+    "name": "write-password-eye-masked.png",
+    "bytes": 175545,
+    "sha256": "e4846d28ec1793551ff6a5478ebd47d37e6b71c7fd8162d611b4c760a2eefa4c",
+    "crc32": "32b6c73e",
+    "compressedBytes": 170331
+  },
+  {
+    "name": "write-quick-dark-global-zoom-panel.png",
+    "bytes": 44080,
+    "sha256": "f92c723935b72168147b2d17caaffd28d9aa9d1e8a6f21f732cfaa7e8fa1e372",
+    "crc32": "8f0d644d",
+    "compressedBytes": 39664
+  },
+  {
+    "name": "write-quick-dark-input-language-menu.png",
+    "bytes": 44848,
+    "sha256": "ccffb5c0496c6bc5a3cecf25af9a2bdd3a63f180952bdfae461d48bac36f15ff",
+    "crc32": "cb6967fb",
+    "compressedBytes": 40761
+  },
+  {
+    "name": "write-quick-dark-mouse-address-pages.png",
+    "bytes": 93644,
+    "sha256": "3d23e8a0553865cec067e5b9239e58ddc3925ac11669b1f24f45b6bb1976cac9",
+    "crc32": "d01db2d2",
+    "compressedBytes": 83191
+  },
+  {
+    "name": "write-quick-dark-room-tabs-panel.png",
+    "bytes": 51785,
+    "sha256": "ed5e50cabd4dc1243df2563f05cfe009a0313b44d5cfd8ef74bf1f79d13e54e6",
+    "crc32": "12b0f80b",
+    "compressedBytes": 48360
+  },
+  {
+    "name": "write-quick-dark-temperature-panel.png",
+    "bytes": 81266,
+    "sha256": "d4e08134f33c295bb1f9bf4eb6e838911e157910b8a734f3a8e39c51c7b5cb56",
+    "crc32": "1e15c708",
+    "compressedBytes": 77354
+  },
+  {
+    "name": "write-quick-light-global-zoom-panel.png",
+    "bytes": 38992,
+    "sha256": "3f321608d51a150ac31ee32352261f31a99015455302da2f6fedf899248a2d2d",
+    "crc32": "510877e0",
+    "compressedBytes": 34622
+  },
+  {
+    "name": "write-quick-light-input-language-menu.png",
+    "bytes": 41390,
+    "sha256": "6979027300081ca471fcef508a3de965bad7a6d7b33e9ad67543fa39e75850ea",
+    "crc32": "64e5487b",
+    "compressedBytes": 37397
+  },
+  {
+    "name": "write-quick-light-mouse-address-pages.png",
+    "bytes": 61581,
+    "sha256": "de9d8642910fe91955bf621a8895d048b2907294e9047074e03785016c53233b",
+    "crc32": "ef23e445",
+    "compressedBytes": 58169
+  },
+  {
+    "name": "write-quick-light-room-tabs-panel.png",
+    "bytes": 49009,
+    "sha256": "15e59af7c6496c867327bf21e67c51ad54f7cb17a073aafe244b55023c4baa71",
+    "crc32": "72a479b7",
+    "compressedBytes": 45687
+  },
+  {
+    "name": "write-quick-light-temperature-panel.png",
+    "bytes": 62259,
+    "sha256": "a6d6fc5d1742848d94547cf2d926cc8e9d03dc2e2b9a70bd303f64dc90fbc4ab",
+    "crc32": "b6cec882",
+    "compressedBytes": 59188
+  },
+  {
+    "name": "write-room-capacity-1.png",
+    "bytes": 340222,
+    "sha256": "3a3f4c253aefcd22ee1ae2d5c6c256857dd5a56acc77e91e2d2cd5def18ea5e4",
+    "crc32": "0f42e1cc",
+    "compressedBytes": 339292
+  },
+  {
+    "name": "write-room-capacity-12.png",
+    "bytes": 336993,
+    "sha256": "326ff427b465977ca2af62c501e1ba512c41128b448b092ae19d62202b3c97b7",
+    "crc32": "8e07d5ea",
+    "compressedBytes": 336178
+  },
+  {
+    "name": "write-room-capacity-13.png",
+    "bytes": 337250,
+    "sha256": "06531eb597f302af8bd1f614dc0761f19224f258db6d81bd2f90a12fbb4e8109",
+    "crc32": "a094172d",
+    "compressedBytes": 336370
+  },
+  {
+    "name": "write-room-tab-thumbnail.jpg",
+    "bytes": 16835,
+    "sha256": "2b292f506cc0d931916245a9a29edc41949a317834716878f474730f18a0b9f5",
+    "crc32": "2a367508",
+    "compressedBytes": 14207
+  },
+  {
+    "name": "write-room-tabs-dark-grid.png",
+    "bytes": 51693,
+    "sha256": "f4b2d8300ab4cdacf98ea27724d01463d328bde0ea1ef9fdfb50c847a690f8c6",
+    "crc32": "6930bf3a",
+    "compressedBytes": 48144
+  },
+  {
+    "name": "write-room-tabs-light-grid.png",
+    "bytes": 49145,
+    "sha256": "aa67206e3082c6fa06760533ab4172ca78430cdee0ef0b5ad13e1cc8bb0ade0a",
+    "crc32": "86985645",
+    "compressedBytes": 45580
+  },
+  {
+    "name": "write-room-tabs-light-list.png",
+    "bytes": 45072,
+    "sha256": "f1b9d3a62f0d73460339b860499f6a2bb7510cda7375ae1c20b22ee233454435",
+    "crc32": "d54b547a",
+    "compressedBytes": 40978
+  },
+  {
+    "name": "write-room-tabs-dark-list.png",
+    "bytes": 47667,
+    "sha256": "19213eb62317e4d83af7b733e8c5267d4d2dfb241e7b2f05d4f33b8a6362bec2",
+    "crc32": "5441e553",
+    "compressedBytes": 43434
+  },
+  {
+    "name": "write-switches-dark-archive.png",
+    "bytes": 106572,
+    "sha256": "5fb640fd15cb440300173874e68b05a88955a0dcd091ce6f24783b2946951b74",
+    "crc32": "52daae94",
+    "compressedBytes": 103522
+  },
+  {
+    "name": "write-switches-dark-normal.png",
+    "bytes": 186915,
+    "sha256": "fd49acb8b3841342289947ed9a9a3731d24682d1d7a8ac2e474ec5cc006fcc58",
+    "crc32": "9303fa8b",
+    "compressedBytes": 181988
+  },
+  {
+    "name": "write-switches-light-archive.png",
+    "bytes": 88928,
+    "sha256": "bf7d459922975e48a5faa2cf71970504f4bbc192c9d18a45070b02330adb5920",
+    "crc32": "05412722",
+    "compressedBytes": 85818
+  },
+  {
+    "name": "write-switches-light-normal.png",
+    "bytes": 154260,
+    "sha256": "d5975ce5f6348a6aa029dac5e7abc57e05cce32fbf9f71a8b192414bd7afdcbb",
+    "crc32": "900d3699",
+    "compressedBytes": 149622
+  },
+  {
+    "name": "write-theme-temperatures-dark.png",
+    "bytes": 72510,
+    "sha256": "13bcfb0a0fec41d570bb1b63ba91f3ebca7fd4ac5170161ca0b865fd70a4bccf",
+    "crc32": "e2699c26",
+    "compressedBytes": 68852
+  },
+  {
+    "name": "write-theme-temperatures-glass.png",
+    "bytes": 76567,
+    "sha256": "be0eb99a8a4c8c704973e2c07d99cfc452f87ba0b18c79c8eaa981b45ef5a30a",
+    "crc32": "037c2003",
+    "compressedBytes": 72292
+  },
+  {
+    "name": "write-theme-temperatures-light.png",
+    "bytes": 64629,
+    "sha256": "7a3044108f9763f8990532a45e6714661c59868890a72a86facebb06377790dc",
+    "crc32": "297b79b0",
+    "compressedBytes": 61230
+  },
+  {
+    "name": "write-updater-dark-details.png",
+    "bytes": 130679,
+    "sha256": "b84b6f800ccccf563cd36c428a2cdfb1da3f52ec9f3dc91e7fbb07e86673ad12",
+    "crc32": "317da55b",
+    "compressedBytes": 129098
+  },
+  {
+    "name": "write-updater-dark-normal.png",
+    "bytes": 115548,
+    "sha256": "9ed5dda80739903f9da7097886f0f2efffb7ad1a8069f4ba6b0b8f383b2864c3",
+    "crc32": "51e7edd2",
+    "compressedBytes": 114035
+  },
+  {
+    "name": "write-updater-light-details.png",
+    "bytes": 151947,
+    "sha256": "04c60bfdd948b69dcc38eb3e3d8d3eccf0da51565c787d380a272f81ba16725d",
+    "crc32": "f79a85e6",
+    "compressedBytes": 150477
+  },
+  {
+    "name": "write-updater-light-normal.png",
+    "bytes": 136244,
+    "sha256": "f79b54253900388e80636f0db2fcf14707fab49133bcfec7cb01a42ee26eb286",
+    "crc32": "a3fcfb9b",
+    "compressedBytes": 134870
+  }
+]

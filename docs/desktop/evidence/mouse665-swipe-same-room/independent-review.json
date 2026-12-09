@@ -1,0 +1,88 @@
+{
+  "schema": "mouse65-independent-scoped-review-v1",
+  "reviewer": "/root/implement_theme_temperatures",
+  "verdict": "APPROVE",
+  "blockers": [],
+  "reviewed_commit": "a9c9c54ba93b277d8de85a7df0abcbddd8921834",
+  "reviewed_tree": "20108b99cd38315aa2298dc62cad8f8a863a844f",
+  "cumulative_base_commit": "4bbc2023565c9db2a4962ae8787a80dd46debb28",
+  "worktree": "/tmp/continuation-swipe-same-room-recovered",
+  "source_fingerprint_coverage": {
+    "module": "tools/mouse665-macos-native.py",
+    "function": "fingerprints",
+    "total_source_paths": 460,
+    "changed_paths_covered": [
+      "desktop/mouse-gesture-feedback.cjs",
+      "desktop/mouse-gesture.cjs",
+      "desktop/mouse-gesture.test.cjs",
+      "desktop/mouse/browser.js",
+      "desktop/mouse/desktop-gesture.js",
+      "desktop/mouse/desktops.js"
+    ],
+    "missing_changed_paths": []
+  },
+  "packaged_fingerprint_coverage": {
+    "module": "tools/mouse665-macos-native.py",
+    "function": "packaged_source_files",
+    "total_packaged_paths": 222,
+    "changed_runtime_paths_covered": [
+      "desktop/mouse-gesture-feedback.cjs",
+      "desktop/mouse-gesture.cjs",
+      "desktop/mouse/browser.js",
+      "desktop/mouse/desktop-gesture.js",
+      "desktop/mouse/desktops.js"
+    ],
+    "missing_changed_runtime_paths": [],
+    "actual_installed_asar_checked": false
+  },
+  "reviewed_concerns": [
+    "Same-room destination and existing returnToGrid, including edge and only-room cases.",
+    "Classic tab and room ownership; stale packets rejected; internal mouse://start works without a native Page.",
+    "Same physical gesture survives held pauses and native end; quiet and momentum locks prevent tail room switches; next distinct gesture remains usable.",
+    "Same-room return does not request neighboring preview pixels or count as room-switch training.",
+    "Renderer awaits the shared in-flight contextSync before acknowledging return; rejected context is not acknowledged.",
+    "Navigation, renderer loss and explicit reset clear classic context; blur and lock retain current-view context while cancelling pending work.",
+    "Existing fullscreen, foreign-source, modifier and scroll-owner guards; live Page/WebContents identity and saved room state.",
+    "Six-file cumulative diff and source/packaged fingerprint coverage."
+  ],
+  "original_author_logs": [
+    {
+      "path": "/tmp/mouse65-swipe-validation-20261208/recovered-48.log",
+      "bytes": 5392,
+      "sha256": "6c5ead1bdd930663937594554c90d72d0fe8c48aa5605824bb90f8d688a49ac4",
+      "tests": 48,
+      "pass": 48,
+      "fail": 0,
+      "skipped": 0
+    },
+    {
+      "path": "/tmp/mouse65-swipe-validation-20261208/before-lifecycle-refinements.log",
+      "bytes": 2615,
+      "sha256": "2a9f40acd93b209845ef5fee788bb21bf982fbd5549c064dce369402103915f4",
+      "tests": 4,
+      "pass": 1,
+      "fail": 3,
+      "skipped": 0,
+      "purpose": "Original regression demonstration before the final lifecycle refinements."
+    },
+    {
+      "path": "/tmp/mouse65-swipe-validation-20261208/final-gesture-52.log",
+      "bytes": 5833,
+      "sha256": "9dab1c7f3fc7194b644e951bc9b7ae58c47e8ba0a43ead43a9fc68ab90457078",
+      "tests": 52,
+      "pass": 52,
+      "fail": 0,
+      "skipped": 0
+    }
+  ],
+  "review_execution": {
+    "original_logs_independently_read_and_hashed": true,
+    "tests_rerun_by_reviewer": false,
+    "product_edited_by_reviewer": false,
+    "ci_triggered_by_reviewer": false,
+    "frozen_worktree_clean_at_review": true,
+    "frozen_git_diff_check_passed": true,
+    "new_checks_run_for_receipt": false
+  },
+  "acceptance_boundary": "Installed CI acceptance is pending. CI Quartz/SendInput evidence does not verify the user's physical input device."
+}

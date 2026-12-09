@@ -1,0 +1,295 @@
+{
+  "schema": 1,
+  "source": {
+    "sha": "a72dcbd306abd3969b5366917fdba0dd3cb436fd",
+    "runId": "48023281778",
+    "attempt": "1"
+  },
+  "ownerOverall": "FAIL",
+  "scope": "Independent component replay of original failed WRITE; no modified input/receipt or owner/restore PASS",
+  "originalArchiveSha256": "fab6e83e705034a1704bcbf53efc8ba782cd259e1f823b1b6c2e8c09557d2f45",
+  "sourceFileHashesMatched": true,
+  "packagedSourceReceiptMatched": true,
+  "pid": 39228,
+  "captures": [
+    {
+      "name": "website",
+      "result": "PASS"
+    },
+    {
+      "name": "video-escape",
+      "result": "PASS"
+    },
+    {
+      "name": "design-in-window-fullscreen",
+      "result": "PASS"
+    },
+    {
+      "name": "design-in-pane-fullscreen",
+      "result": "PASS"
+    },
+    {
+      "name": "thirteen-light",
+      "result": "PASS"
+    },
+    {
+      "name": "thirteen-dark",
+      "result": "PASS"
+    },
+    {
+      "name": "hundred",
+      "result": "PASS"
+    },
+    {
+      "name": "sidebar-preview",
+      "result": "REFUSED",
+      "errorType": "ValueError",
+      "error": "native display acquisition did not complete within its bounded attempts"
+    }
+  ],
+  "escape": [
+    {
+      "name": "video-escape",
+      "result": "PASS",
+      "windowNumber": 356,
+      "token": 1,
+      "originalDownAndUp": true
+    },
+    {
+      "name": "design-in-pane-fullscreen",
+      "result": "PASS",
+      "windowNumber": 356,
+      "token": 2,
+      "originalDownAndUp": true
+    }
+  ],
+  "headers": [
+    {
+      "name": "thirteen",
+      "result": "PASS",
+      "count": 13,
+      "scrollLeft": 0,
+      "scrollWidth": 696,
+      "clientWidth": 696,
+      "stripRight": 903,
+      "activeRight": 902,
+      "rightMargin": 1
+    },
+    {
+      "name": "hundred",
+      "result": "PASS",
+      "count": 100,
+      "scrollLeft": 2227,
+      "scrollWidth": 2923,
+      "clientWidth": 696,
+      "stripRight": 903,
+      "activeRight": 902.859375,
+      "rightMargin": 0.140625
+    },
+    {
+      "name": "newest",
+      "result": "PASS",
+      "count": 101,
+      "scrollLeft": 2255,
+      "scrollWidth": 2951,
+      "clientWidth": 696,
+      "stripRight": 903,
+      "activeRight": 902.453125,
+      "rightMargin": 0.546875
+    }
+  ],
+  "caseGeometry": [
+    {
+      "name": "website",
+      "result": "PASS",
+      "nativeOwnerFillsContent": true,
+      "otherViewsHidden": true,
+      "sameOriginalDocumentAndLayoutRestored": true
+    },
+    {
+      "name": "video-escape",
+      "result": "PASS",
+      "nativeOwnerFillsContent": true,
+      "otherViewsHidden": true,
+      "sameOriginalDocumentAndLayoutRestored": true
+    },
+    {
+      "name": "design-in-window-fullscreen",
+      "result": "PASS",
+      "nativeOwnerFillsContent": true,
+      "otherViewsHidden": true,
+      "sameOriginalDocumentAndLayoutRestored": true
+    },
+    {
+      "name": "design-in-pane-fullscreen",
+      "result": "PASS",
+      "nativeOwnerFillsContent": true,
+      "otherViewsHidden": true,
+      "sameOriginalDocumentAndLayoutRestored": true
+    }
+  ],
+  "new101Retains100": true,
+  "gridHeaderAndBeforeDrawer": "PASS",
+  "restoreFiles": [],
+  "unexecuted": [
+    "owner-read",
+    "owner-guest-read",
+    "workspace65-b",
+    "workspace65-return-a",
+    "workspace65-restored-a"
+  ],
+  "failurePixels": {
+    "compared": 243694,
+    "clipped": 0,
+    "mismatched": 84,
+    "partiallyTransparentCompared": 84,
+    "allMismatchReferenceAlphaBelow255": true,
+    "allMismatchNativeAlpha255": true,
+    "mismatchAlphaValues": [
+      20,
+      21,
+      22,
+      23,
+      24,
+      25,
+      26,
+      63,
+      65,
+      89,
+      91,
+      116,
+      117,
+      144,
+      184,
+      185
+    ],
+    "mismatchBounds": {
+      "left": 589,
+      "right": 1006,
+      "top": 622,
+      "bottom": 631
+    },
+    "rows": {
+      "622": 2,
+      "623": 2,
+      "624": 4,
+      "625": 4,
+      "626": 6,
+      "627": 8,
+      "628": 10,
+      "629": 12,
+      "630": 16,
+      "631": 20
+    },
+    "attempts": [
+      {
+        "sequence": 1,
+        "elapsedMs": 759.9677089999896,
+        "accepted": false,
+        "reasons": [
+          "#room-tabs-panel: native pixels differ from the current static shell readback"
+        ],
+        "mismatched": 84
+      },
+      {
+        "sequence": 2,
+        "elapsedMs": 1297.5270000000019,
+        "accepted": false,
+        "reasons": [
+          "#room-tabs-panel: native pixels differ from the current static shell readback"
+        ],
+        "mismatched": 84
+      },
+      {
+        "sequence": 3,
+        "elapsedMs": 1810.325708999997,
+        "accepted": false,
+        "reasons": [
+          "#room-tabs-panel: native pixels differ from the current static shell readback"
+        ],
+        "mismatched": 84
+      },
+      {
+        "sequence": 4,
+        "elapsedMs": 2183.0517499999987,
+        "accepted": false,
+        "reasons": [
+          "#room-tabs-panel: native pixels differ from the current static shell readback"
+        ],
+        "mismatched": 84
+      },
+      {
+        "sequence": 5,
+        "elapsedMs": 2482.488916999995,
+        "accepted": false,
+        "reasons": [
+          "#room-tabs-panel: native pixels differ from the current static shell readback"
+        ],
+        "mismatched": 84
+      },
+      {
+        "sequence": 6,
+        "elapsedMs": 2825.2546250000014,
+        "accepted": false,
+        "reasons": [
+          "#room-tabs-panel: native pixels differ from the current static shell readback"
+        ],
+        "mismatched": 84
+      },
+      {
+        "sequence": 7,
+        "elapsedMs": 3113.3969589999906,
+        "accepted": false,
+        "reasons": [
+          "#room-tabs-panel: native pixels differ from the current static shell readback"
+        ],
+        "mismatched": 84
+      },
+      {
+        "sequence": 8,
+        "elapsedMs": 3379.616333999991,
+        "accepted": false,
+        "reasons": [
+          "#room-tabs-panel: native pixels differ from the current static shell readback"
+        ],
+        "mismatched": 84
+      },
+      {
+        "sequence": 9,
+        "elapsedMs": 3642.2635840000003,
+        "accepted": false,
+        "reasons": [
+          "#room-tabs-panel: native pixels differ from the current static shell readback"
+        ],
+        "mismatched": 84
+      },
+      {
+        "sequence": 10,
+        "elapsedMs": 3942.0763749999896,
+        "accepted": false,
+        "reasons": [
+          "#room-tabs-panel: native pixels differ from the current static shell readback"
+        ],
+        "mismatched": 84
+      }
+    ],
+    "firstMismatch": {
+      "x": 589,
+      "y": 622,
+      "referenceRGBA": [
+        47,
+        54,
+        65,
+        184
+      ],
+      "nativeRGBA": [
+        47,
+        68,
+        105,
+        255
+      ]
+    }
+  },
+  "previewCornersMatchOriginalPng": true,
+  "previewJpegHashAndDimensions": "PASS"
+}

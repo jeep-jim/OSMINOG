@@ -1,0 +1,88 @@
+{
+  "schema": 1,
+  "scope": "Persistent normal-mode Extensions entry beside Mouse; no default extension/catalog/backend changes",
+  "base": "d164557407829f3172fa19baf103f3efba71234a",
+  "productCommit": "aa96b1a0a13350105efec6eef65ae0b37f638dd0",
+  "productTree": "cdd64cfbb86e6e40d183baa73743452bfb64dcbd",
+  "files": {
+    "desktop/mouse/extensions.js": {
+      "bytes": 13054,
+      "sha256": "7d9eaeba63fd209e7bed70d759023b27657913724b8c2ce85d9c3fe7eac054ec",
+      "sourceFingerprintCovered": true,
+      "packagedRuntimeCovered": true
+    },
+    "desktop/mouse/index.html": {
+      "bytes": 28607,
+      "sha256": "58419177ae3fe2d30ab5b86dbe2e3e9eb925bc42ec4eef6fa605f0c083ed82cf",
+      "sourceFingerprintCovered": true,
+      "packagedRuntimeCovered": true
+    },
+    "desktop/mouse-extensions-ui.test.cjs": {
+      "bytes": 22057,
+      "sha256": "0a5783f61532fe26ce66bd447e4182c18391d9f3ff58466392842380b9dcd311",
+      "sourceFingerprintCovered": true,
+      "packagedRuntimeCovered": false
+    }
+  },
+  "cause": "Markup starts hidden; available=false hides the tray and blocks opening until a successful state response. Initial state errors are suppressed. Private-to-normal refresh can be lost while another request is busy.",
+  "screenshotExactRuntimeTriggerVerified": false,
+  "behavior": [
+    "Normal-mode button is visible before state loading finishes and remains visible after an error or an empty result.",
+    "The existing manager opens while loading and can retry failed state on reopening.",
+    "One queued state refresh survives an unfinished request across return from private mode.",
+    "Private mode still hides the tray, closes its manager and blocks actions. Existing fullscreen CSS, position, icons and layout are unchanged."
+  ],
+  "commands": {
+    "negative": "node --test --test-name-pattern='extensions entry' mouse-extensions-ui.test.cjs",
+    "final": "node --test mouse-extensions-ui.test.cjs",
+    "cwd": "desktop",
+    "syntax": [
+      "node --check desktop/mouse/extensions.js",
+      "node --check desktop/mouse-extensions-ui.test.cjs"
+    ],
+    "diff": "git diff --check"
+  },
+  "originalLogs": [
+    {
+      "file": "before-visibility-fix.log",
+      "bytes": 2540,
+      "sha256": "29fe666b002e7780ae862cfbf09444f3fd37d547c0b669d7ea2b04e2732d1b20",
+      "tests": 3,
+      "pass": 0,
+      "fail": 3,
+      "skipped": 0
+    },
+    {
+      "file": "final-extensions-ui.log",
+      "bytes": 1669,
+      "sha256": "ced0f4e3ad6e4bcade06634de0fa023d4bc24c33b6fbec8baac02d6e24b53a4b",
+      "tests": 14,
+      "pass": 14,
+      "fail": 0,
+      "skipped": 0
+    }
+  ],
+  "newCases": "Three regressions in the existing UI test file, each exercising darwin and win32 on the fixed code; no new gate family.",
+  "fingerprintFunctions": {
+    "module": "tools/mouse665-macos-native.py",
+    "sourceFunction": "fingerprints",
+    "sourceTotal": 460,
+    "packagedFunction": "packaged_source_files",
+    "packagedTotal": 222,
+    "changedSourceCovered": 3,
+    "changedRuntimeCovered": 2,
+    "metadataChangeRequired": false
+  },
+  "syntaxPassed": true,
+  "diffCheckPassed": true,
+  "independentReview": {
+    "verdict": "SCOPED_APPROVE",
+    "blockers": [],
+    "receipt": "peer.json",
+    "bytes": 4862,
+    "sha256": "6aa93d0a5e3403f17d6c87b71ffc177944e99ec36917dc2917fc21de4e089833"
+  },
+  "ciTriggered": false,
+  "installedAcceptance": "PENDING",
+  "physicalUserDeviceVerified": false
+}

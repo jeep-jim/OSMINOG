@@ -1,0 +1,2410 @@
+{
+  "schema": 1,
+  "ok": true,
+  "fromVersion": "6.0.64",
+  "toVersion": "6.0.65",
+  "platform": "darwin",
+  "arch": "arm64",
+  "budgetMs": 300000,
+  "physicalUserDeviceVerified": false,
+  "publicChannelDownloadVerified": false,
+  "method": "unchanged installed predecessor with CI-only fetch transport; native UI and stock installer",
+  "stage": "complete",
+  "baseline": {
+    "name": "Mouse-Browser-6.0.64-mac-arm64.dmg",
+    "tag": "quadro-macos-v6.0.64-arm64",
+    "size": 134499671,
+    "sha256": "a6e4d55b554d78198421c3a6d5d17cd2c9574cdae2ee45bc927e10a6378dba3c",
+    "source": "e5c7d8a927fc320db8ff89d9599f438f136f3d23",
+    "url": "https://github.com/jeep-jim/OSMINOG-Releases/releases/download/quadro-macos-v6.0.64-arm64/Mouse-Browser-6.0.64-mac-arm64.dmg",
+    "updaterBlobSHA": "91ab363f926774825caf8055b2d3d81bf0d51264"
+  },
+  "package": {
+    "name": "Mouse-Browser-6.0.65-mac-arm64.dmg",
+    "size": 135881680,
+    "sha256": "c59b560aea33c0842ac5779ddeae4e0975b32c250d92ed1e932287d0123883b6",
+    "version": "6.0.65",
+    "path": "/Users/runner/work/OSMINOG/OSMINOG/desktop/dist-mouse/Mouse-Browser-6.0.65-mac-arm64.dmg",
+    "url": "https://github.com/jeep-jim/OSMINOG-Releases/releases/download/quadro-macos-v6.0.65-arm64/Mouse-Browser-6.0.65-mac-arm64.dmg"
+  },
+  "nativeInputs": [
+    {
+      "selector": "#settings-button",
+      "point": {
+        "x": 996,
+        "y": 686
+      },
+      "source": "CGEvent",
+      "at": 1796740540194,
+      "driver": {
+        "schema": 1,
+        "action": "click",
+        "ok": true,
+        "platform": "darwin",
+        "profile": "/Users/runner/Library/Application Support/Trader OS",
+        "expectedExecutable": "/Users/runner/work/_temp/mouse657-button-uxmd8r3h/Applications/Mouse Browser.app/Contents/MacOS/Mouse Browser",
+        "sentinelSha256": "403d760b4295f3a993d787c5452293cf876e497730c32498d6a83b242d4c422d",
+        "terminationUsed": false,
+        "process": {
+          "pid": 50206,
+          "executable": "/Users/runner/work/_temp/mouse657-button-uxmd8r3h/Applications/Mouse Browser.app/Contents/MacOS/Mouse Browser",
+          "identity": {
+            "pid": 50206,
+            "uid": 501,
+            "started": "Tue Dec 8 14:35:36 2026"
+          },
+          "uid": 501,
+          "sameUser": true
+        },
+        "window": {
+          "handle": 446,
+          "pid": 50206,
+          "title": "Mouse",
+          "bounds": {
+            "height": 661,
+            "width": 1008,
+            "x": 8,
+            "y": 39
+          },
+          "visible": true,
+          "source": "CGWindowListCopyWindowInfo layer-zero on-screen window"
+        },
+        "nativeInput": {
+          "backend": "CGEvent",
+          "coordinateSpace": "quartz-screen-points",
+          "foregroundVerified": true,
+          "action": "click",
+          "x": 996,
+          "y": 686
+        },
+        "elapsedMs": 387
+      },
+      "geometry": {
+        "pid": 50206,
+        "windowId": 1,
+        "at": 1796740539722,
+        "coordinateSpace": "quartz-screen-points",
+        "windowBounds": {
+          "x": 8,
+          "y": 39,
+          "width": 1008,
+          "height": 661
+        },
+        "contentBounds": {
+          "x": 8,
+          "y": 39,
+          "width": 1008,
+          "height": 661
+        },
+        "minimumSize": [
+          800,
+          600
+        ],
+        "fullScreen": false,
+        "simpleFullScreen": false,
+        "maximized": false,
+        "minimized": false,
+        "visible": true,
+        "zoomFactor": 1,
+        "display": {
+          "id": 1,
+          "bounds": {
+            "x": 0,
+            "y": 0,
+            "width": 1024,
+            "height": 768
+          },
+          "workArea": {
+            "x": 0,
+            "y": 31,
+            "width": 1024,
+            "height": 677
+          },
+          "scaleFactor": 1
+        },
+        "hit": {
+          "ready": true,
+          "x": 988,
+          "y": 647,
+          "viewport": {
+            "width": 1008,
+            "height": 661,
+            "devicePixelRatio": 1
+          },
+          "openDialogs": [],
+          "activeElement": {
+            "tag": "BODY",
+            "id": ""
+          }
+        },
+        "point": {
+          "x": 996,
+          "y": 686
+        }
+      },
+      "event": {
+        "selector": "#settings-button",
+        "trusted": true,
+        "type": "click",
+        "button": 0,
+        "x": 988,
+        "y": 647,
+        "at": 1796740540117
+      }
+    },
+    {
+      "selector": "#settings-sidebar-update",
+      "point": {
+        "x": 428,
+        "y": 638
+      },
+      "source": "CGEvent",
+      "at": 1796740541354,
+      "driver": {
+        "schema": 1,
+        "action": "click",
+        "ok": true,
+        "platform": "darwin",
+        "profile": "/Users/runner/Library/Application Support/Trader OS",
+        "expectedExecutable": "/Users/runner/work/_temp/mouse657-button-uxmd8r3h/Applications/Mouse Browser.app/Contents/MacOS/Mouse Browser",
+        "sentinelSha256": "403d760b4295f3a993d787c5452293cf876e497730c32498d6a83b242d4c422d",
+        "terminationUsed": false,
+        "process": {
+          "pid": 50206,
+          "executable": "/Users/runner/work/_temp/mouse657-button-uxmd8r3h/Applications/Mouse Browser.app/Contents/MacOS/Mouse Browser",
+          "identity": {
+            "pid": 50206,
+            "uid": 501,
+            "started": "Tue Dec 8 14:35:36 2026"
+          },
+          "uid": 501,
+          "sameUser": true
+        },
+        "window": {
+          "handle": 446,
+          "pid": 50206,
+          "title": "Mouse",
+          "bounds": {
+            "height": 661,
+            "width": 1008,
+            "x": 8,
+            "y": 39
+          },
+          "visible": true,
+          "source": "CGWindowListCopyWindowInfo layer-zero on-screen window"
+        },
+        "nativeInput": {
+          "backend": "CGEvent",
+          "coordinateSpace": "quartz-screen-points",
+          "foregroundVerified": true,
+          "action": "click",
+          "x": 428,
+          "y": 638
+        },
+        "elapsedMs": 820
+      },
+      "geometry": {
+        "pid": 50206,
+        "windowId": 1,
+        "at": 1796740540271,
+        "coordinateSpace": "quartz-screen-points",
+        "windowBounds": {
+          "x": 8,
+          "y": 39,
+          "width": 1008,
+          "height": 661
+        },
+        "contentBounds": {
+          "x": 8,
+          "y": 39,
+          "width": 1008,
+          "height": 661
+        },
+        "minimumSize": [
+          800,
+          600
+        ],
+        "fullScreen": false,
+        "simpleFullScreen": false,
+        "maximized": false,
+        "minimized": false,
+        "visible": true,
+        "zoomFactor": 1,
+        "display": {
+          "id": 1,
+          "bounds": {
+            "x": 0,
+            "y": 0,
+            "width": 1024,
+            "height": 768
+          },
+          "workArea": {
+            "x": 0,
+            "y": 31,
+            "width": 1024,
+            "height": 677
+          },
+          "scaleFactor": 1
+        },
+        "hit": {
+          "ready": true,
+          "x": 420,
+          "y": 599,
+          "viewport": {
+            "width": 1008,
+            "height": 661,
+            "devicePixelRatio": 1
+          },
+          "openDialogs": [
+            {
+              "id": "settings-dialog",
+              "modal": false
+            }
+          ],
+          "activeElement": {
+            "tag": "INPUT",
+            "id": "settings-search"
+          }
+        },
+        "point": {
+          "x": 428,
+          "y": 638
+        }
+      },
+      "event": {
+        "selector": "#settings-sidebar-update",
+        "trusted": true,
+        "type": "click",
+        "button": 0,
+        "x": 420,
+        "y": 599,
+        "at": 1796740541444
+      }
+    },
+    {
+      "selector": "#update-download",
+      "point": {
+        "x": 302,
+        "y": 558
+      },
+      "source": "CGEvent",
+      "at": 1796740542600,
+      "driver": {
+        "schema": 1,
+        "action": "click",
+        "ok": true,
+        "platform": "darwin",
+        "profile": "/Users/runner/Library/Application Support/Trader OS",
+        "expectedExecutable": "/Users/runner/work/_temp/mouse657-button-uxmd8r3h/Applications/Mouse Browser.app/Contents/MacOS/Mouse Browser",
+        "sentinelSha256": "403d760b4295f3a993d787c5452293cf876e497730c32498d6a83b242d4c422d",
+        "terminationUsed": false,
+        "process": {
+          "pid": 50206,
+          "executable": "/Users/runner/work/_temp/mouse657-button-uxmd8r3h/Applications/Mouse Browser.app/Contents/MacOS/Mouse Browser",
+          "identity": {
+            "pid": 50206,
+            "uid": 501,
+            "started": "Tue Dec 8 14:35:36 2026"
+          },
+          "uid": 501,
+          "sameUser": true
+        },
+        "window": {
+          "handle": 446,
+          "pid": 50206,
+          "title": "Mouse",
+          "bounds": {
+            "height": 661,
+            "width": 1008,
+            "x": 8,
+            "y": 39
+          },
+          "visible": true,
+          "source": "CGWindowListCopyWindowInfo layer-zero on-screen window"
+        },
+        "nativeInput": {
+          "backend": "CGEvent",
+          "coordinateSpace": "quartz-screen-points",
+          "foregroundVerified": true,
+          "action": "click",
+          "x": 302,
+          "y": 558
+        },
+        "elapsedMs": 121
+      },
+      "geometry": {
+        "pid": 50206,
+        "windowId": 1,
+        "at": 1796740542360,
+        "coordinateSpace": "quartz-screen-points",
+        "windowBounds": {
+          "x": 8,
+          "y": 39,
+          "width": 1008,
+          "height": 661
+        },
+        "contentBounds": {
+          "x": 8,
+          "y": 39,
+          "width": 1008,
+          "height": 661
+        },
+        "minimumSize": [
+          800,
+          600
+        ],
+        "fullScreen": false,
+        "simpleFullScreen": false,
+        "maximized": false,
+        "minimized": false,
+        "visible": true,
+        "zoomFactor": 1,
+        "display": {
+          "id": 1,
+          "bounds": {
+            "x": 0,
+            "y": 0,
+            "width": 1024,
+            "height": 768
+          },
+          "workArea": {
+            "x": 0,
+            "y": 31,
+            "width": 1024,
+            "height": 677
+          },
+          "scaleFactor": 1
+        },
+        "hit": {
+          "ready": true,
+          "x": 294,
+          "y": 519,
+          "viewport": {
+            "width": 1008,
+            "height": 661,
+            "devicePixelRatio": 1
+          },
+          "openDialogs": [
+            {
+              "id": "settings-dialog",
+              "modal": false
+            },
+            {
+              "id": "update-dialog",
+              "modal": true
+            }
+          ],
+          "activeElement": {
+            "tag": "BUTTON",
+            "id": "update-details-toggle"
+          }
+        },
+        "point": {
+          "x": 302,
+          "y": 558
+        }
+      },
+      "event": {
+        "selector": "#update-download",
+        "trusted": true,
+        "type": "click",
+        "button": 0,
+        "x": 294,
+        "y": 519,
+        "at": 1796740542553
+      }
+    },
+    {
+      "selector": "#update-install",
+      "point": {
+        "x": 322,
+        "y": 544
+      },
+      "source": "CGEvent",
+      "at": 1796740549024,
+      "driver": {
+        "schema": 1,
+        "action": "click",
+        "ok": true,
+        "platform": "darwin",
+        "profile": "/Users/runner/Library/Application Support/Trader OS",
+        "expectedExecutable": "/Users/runner/work/_temp/mouse657-button-uxmd8r3h/Applications/Mouse Browser.app/Contents/MacOS/Mouse Browser",
+        "sentinelSha256": "403d760b4295f3a993d787c5452293cf876e497730c32498d6a83b242d4c422d",
+        "terminationUsed": false,
+        "process": {
+          "pid": 50206,
+          "executable": "/Users/runner/work/_temp/mouse657-button-uxmd8r3h/Applications/Mouse Browser.app/Contents/MacOS/Mouse Browser",
+          "identity": {
+            "pid": 50206,
+            "uid": 501,
+            "started": "Tue Dec 8 14:35:36 2026"
+          },
+          "uid": 501,
+          "sameUser": true
+        },
+        "window": {
+          "handle": 446,
+          "pid": 50206,
+          "title": "Mouse",
+          "bounds": {
+            "height": 661,
+            "width": 1008,
+            "x": 8,
+            "y": 39
+          },
+          "visible": true,
+          "source": "CGWindowListCopyWindowInfo layer-zero on-screen window"
+        },
+        "nativeInput": {
+          "backend": "CGEvent",
+          "coordinateSpace": "quartz-screen-points",
+          "foregroundVerified": true,
+          "action": "click",
+          "x": 322,
+          "y": 544
+        },
+        "elapsedMs": 278
+      },
+      "geometry": {
+        "pid": 50206,
+        "windowId": 1,
+        "at": 1796740548622,
+        "coordinateSpace": "quartz-screen-points",
+        "windowBounds": {
+          "x": 8,
+          "y": 39,
+          "width": 1008,
+          "height": 661
+        },
+        "contentBounds": {
+          "x": 8,
+          "y": 39,
+          "width": 1008,
+          "height": 661
+        },
+        "minimumSize": [
+          800,
+          600
+        ],
+        "fullScreen": false,
+        "simpleFullScreen": false,
+        "maximized": false,
+        "minimized": false,
+        "visible": true,
+        "zoomFactor": 1,
+        "display": {
+          "id": 1,
+          "bounds": {
+            "x": 0,
+            "y": 0,
+            "width": 1024,
+            "height": 768
+          },
+          "workArea": {
+            "x": 0,
+            "y": 31,
+            "width": 1024,
+            "height": 677
+          },
+          "scaleFactor": 1
+        },
+        "hit": {
+          "ready": true,
+          "x": 314,
+          "y": 505,
+          "viewport": {
+            "width": 1008,
+            "height": 661,
+            "devicePixelRatio": 1
+          },
+          "openDialogs": [
+            {
+              "id": "settings-dialog",
+              "modal": false
+            },
+            {
+              "id": "update-dialog",
+              "modal": true
+            }
+          ],
+          "activeElement": {
+            "tag": "BODY",
+            "id": ""
+          }
+        },
+        "point": {
+          "x": 322,
+          "y": 544
+        }
+      },
+      "event": {
+        "selector": "#update-install",
+        "trusted": true,
+        "type": "click",
+        "button": 0,
+        "x": 314,
+        "y": 505,
+        "at": 1796740548933
+      }
+    }
+  ],
+  "captures": [
+    {
+      "filename": "mouse-637-update-button-available.png",
+      "bytes": 111215,
+      "sha256": "80ec0be2ef10f2289f83f5e421850c1f6caa5929cff3243f61cba61b02a47b2c",
+      "source": "installed shell compositor",
+      "width": 1008,
+      "height": 661
+    },
+    {
+      "filename": "mouse-637-update-button-ready.png",
+      "bytes": 106713,
+      "sha256": "e1450ae6a8b51548c236feaccf0bd1fe1ff475525e2f355ad14141a45cd9be20",
+      "source": "installed shell compositor",
+      "width": 1008,
+      "height": 661
+    }
+  ],
+  "fixtureRequests": [
+    {
+      "path": "/channel",
+      "method": "GET",
+      "at": 1796740541503,
+      "bytes": 340,
+      "complete": true
+    },
+    {
+      "path": "/package",
+      "method": "GET",
+      "at": 1796740542561,
+      "bytes": 135881680,
+      "complete": true
+    }
+  ],
+  "previousWriterPid": 50194,
+  "launcherPid": 50206,
+  "oldProcess": {
+    "version": "6.0.64",
+    "platform": "darwin",
+    "arch": "arm64",
+    "pid": 50206,
+    "packaged": true,
+    "executable": "/Users/runner/work/_temp/mouse657-button-uxmd8r3h/Applications/Mouse Browser.app/Contents/MacOS/Mouse Browser",
+    "profile": "/Users/runner/Library/Application Support/Trader OS",
+    "appPath": "/Users/runner/work/_temp/mouse657-button-uxmd8r3h/Applications/Mouse Browser.app/Contents/Resources/app.asar",
+    "updaterBlobSHA": "91ab363f926774825caf8055b2d3d81bf0d51264",
+    "installerSha256": "d1afe1107ae9de1e9ab104a6fb88011cae60b751ecdb9f136ebde2bf6b6100aa",
+    "transportOnly": true,
+    "selectionUnchanged": true,
+    "verificationUnchanged": true,
+    "installerUnchanged": true
+  },
+  "predecessorPreparation": {
+    "schema": 1,
+    "version": "6.0.64",
+    "performed": true,
+    "complete": true,
+    "nativeInputs": [
+      {
+        "selector": "#mouse-avatar-picker .avatar-picker-footer [data-avatar-action=\"cancel\"]",
+        "point": {
+          "x": 684,
+          "y": 639
+        },
+        "source": "CGEvent",
+        "at": 1796740539544,
+        "driver": {
+          "schema": 1,
+          "action": "click",
+          "ok": true,
+          "platform": "darwin",
+          "profile": "/Users/runner/Library/Application Support/Trader OS",
+          "expectedExecutable": "/Users/runner/work/_temp/mouse657-button-uxmd8r3h/Applications/Mouse Browser.app/Contents/MacOS/Mouse Browser",
+          "sentinelSha256": "403d760b4295f3a993d787c5452293cf876e497730c32498d6a83b242d4c422d",
+          "terminationUsed": false,
+          "process": {
+            "pid": 50206,
+            "executable": "/Users/runner/work/_temp/mouse657-button-uxmd8r3h/Applications/Mouse Browser.app/Contents/MacOS/Mouse Browser",
+            "identity": {
+              "pid": 50206,
+              "uid": 501,
+              "started": "Tue Dec 8 14:35:36 2026"
+            },
+            "uid": 501,
+            "sameUser": true
+          },
+          "window": {
+            "handle": 446,
+            "pid": 50206,
+            "title": "Mouse",
+            "bounds": {
+              "height": 661,
+              "width": 1008,
+              "x": 8,
+              "y": 39
+            },
+            "visible": true,
+            "source": "CGWindowListCopyWindowInfo layer-zero on-screen window"
+          },
+          "nativeInput": {
+            "backend": "CGEvent",
+            "coordinateSpace": "quartz-screen-points",
+            "foregroundVerified": true,
+            "action": "click",
+            "x": 684,
+            "y": 639
+          },
+          "elapsedMs": 468
+        },
+        "geometry": {
+          "pid": 50206,
+          "windowId": 1,
+          "at": 1796740538988,
+          "coordinateSpace": "quartz-screen-points",
+          "windowBounds": {
+            "x": 8,
+            "y": 39,
+            "width": 1008,
+            "height": 661
+          },
+          "contentBounds": {
+            "x": 8,
+            "y": 39,
+            "width": 1008,
+            "height": 661
+          },
+          "minimumSize": [
+            800,
+            600
+          ],
+          "fullScreen": false,
+          "simpleFullScreen": false,
+          "maximized": false,
+          "minimized": false,
+          "visible": true,
+          "zoomFactor": 1,
+          "display": {
+            "id": 1,
+            "bounds": {
+              "x": 0,
+              "y": 0,
+              "width": 1024,
+              "height": 768
+            },
+            "workArea": {
+              "x": 0,
+              "y": 31,
+              "width": 1024,
+              "height": 677
+            },
+            "scaleFactor": 1
+          },
+          "hit": {
+            "ready": true,
+            "x": 676,
+            "y": 600,
+            "viewport": {
+              "width": 1008,
+              "height": 661,
+              "devicePixelRatio": 1
+            },
+            "openDialogs": [
+              {
+                "id": "mouse-avatar-picker",
+                "modal": true
+              }
+            ],
+            "activeElement": {
+              "tag": "BUTTON",
+              "id": ""
+            }
+          },
+          "point": {
+            "x": 684,
+            "y": 639
+          }
+        },
+        "event": {
+          "selector": "#mouse-avatar-picker .avatar-picker-footer [data-avatar-action=\"cancel\"]",
+          "trusted": true,
+          "type": "click",
+          "button": 0,
+          "x": 676,
+          "y": 600,
+          "at": 1796740539493
+        }
+      }
+    ],
+    "captures": [
+      {
+        "filename": "mouse-637-update-button-predecessor-avatar.png",
+        "bytes": 275024,
+        "sha256": "c73b63084acbe03a21ceba9cfc36b7cb6a2fd6e7c2f5f7abdf9d168e5e91bca5",
+        "source": "installed shell compositor",
+        "width": 1024,
+        "height": 677
+      }
+    ],
+    "before": {
+      "profile": {
+        "avatarChoicePending": true,
+        "avatarPresent": false,
+        "preservedSha256": "a775e8c5f5f34cedbed147007b20bfec9bad9f29a864d97f2d0319f970c11bf6"
+      },
+      "picker": {
+        "present": true,
+        "open": true,
+        "modal": true
+      }
+    },
+    "lastObserved": {
+      "profile": {
+        "avatarChoicePending": false,
+        "avatarPresent": false,
+        "preservedSha256": "a775e8c5f5f34cedbed147007b20bfec9bad9f29a864d97f2d0319f970c11bf6"
+      },
+      "picker": {
+        "present": true,
+        "open": false,
+        "modal": false
+      }
+    },
+    "after": {
+      "profile": {
+        "avatarChoicePending": false,
+        "avatarPresent": false,
+        "preservedSha256": "a775e8c5f5f34cedbed147007b20bfec9bad9f29a864d97f2d0319f970c11bf6"
+      },
+      "picker": {
+        "present": true,
+        "open": false,
+        "modal": false
+      }
+    }
+  },
+  "windowPreparations": [
+    {
+      "selector": "#mouse-avatar-picker .avatar-picker-footer [data-avatar-action=\"cancel\"]",
+      "at": 1796740538906,
+      "lastObserved": {
+        "pid": 50206,
+        "windowId": 1,
+        "at": 1796740538981,
+        "coordinateSpace": "quartz-screen-points",
+        "windowBounds": {
+          "x": 8,
+          "y": 39,
+          "width": 1008,
+          "height": 661
+        },
+        "contentBounds": {
+          "x": 8,
+          "y": 39,
+          "width": 1008,
+          "height": 661
+        },
+        "minimumSize": [
+          800,
+          600
+        ],
+        "fullScreen": false,
+        "simpleFullScreen": false,
+        "maximized": false,
+        "minimized": false,
+        "visible": true,
+        "zoomFactor": 1,
+        "display": {
+          "id": 1,
+          "bounds": {
+            "x": 0,
+            "y": 0,
+            "width": 1024,
+            "height": 768
+          },
+          "workArea": {
+            "x": 0,
+            "y": 31,
+            "width": 1024,
+            "height": 677
+          },
+          "scaleFactor": 1
+        }
+      },
+      "before": {
+        "pid": 50206,
+        "windowId": 1,
+        "at": 1796740538907,
+        "coordinateSpace": "quartz-screen-points",
+        "windowBounds": {
+          "x": 0,
+          "y": 31,
+          "width": 1024,
+          "height": 677
+        },
+        "contentBounds": {
+          "x": 0,
+          "y": 31,
+          "width": 1024,
+          "height": 677
+        },
+        "minimumSize": [
+          800,
+          600
+        ],
+        "fullScreen": false,
+        "simpleFullScreen": false,
+        "maximized": true,
+        "minimized": false,
+        "visible": true,
+        "zoomFactor": 1,
+        "display": {
+          "id": 1,
+          "bounds": {
+            "x": 0,
+            "y": 0,
+            "width": 1024,
+            "height": 768
+          },
+          "workArea": {
+            "x": 0,
+            "y": 31,
+            "width": 1024,
+            "height": 677
+          },
+          "scaleFactor": 1
+        }
+      },
+      "commands": [
+        "unmaximize",
+        "set-bounds"
+      ],
+      "afterUnmaximize": {
+        "pid": 50206,
+        "windowId": 1,
+        "at": 1796740538911,
+        "coordinateSpace": "quartz-screen-points",
+        "windowBounds": {
+          "x": 0,
+          "y": 31,
+          "width": 1024,
+          "height": 677
+        },
+        "contentBounds": {
+          "x": 0,
+          "y": 31,
+          "width": 1024,
+          "height": 677
+        },
+        "minimumSize": [
+          800,
+          600
+        ],
+        "fullScreen": false,
+        "simpleFullScreen": false,
+        "maximized": true,
+        "minimized": false,
+        "visible": true,
+        "zoomFactor": 1,
+        "display": {
+          "id": 1,
+          "bounds": {
+            "x": 0,
+            "y": 0,
+            "width": 1024,
+            "height": 768
+          },
+          "workArea": {
+            "x": 0,
+            "y": 31,
+            "width": 1024,
+            "height": 677
+          },
+          "scaleFactor": 1
+        }
+      },
+      "beforePlacement": {
+        "pid": 50206,
+        "windowId": 1,
+        "at": 1796740538912,
+        "coordinateSpace": "quartz-screen-points",
+        "windowBounds": {
+          "x": 0,
+          "y": 31,
+          "width": 1024,
+          "height": 677
+        },
+        "contentBounds": {
+          "x": 0,
+          "y": 31,
+          "width": 1024,
+          "height": 677
+        },
+        "minimumSize": [
+          800,
+          600
+        ],
+        "fullScreen": false,
+        "simpleFullScreen": false,
+        "maximized": true,
+        "minimized": false,
+        "visible": true,
+        "zoomFactor": 1,
+        "display": {
+          "id": 1,
+          "bounds": {
+            "x": 0,
+            "y": 0,
+            "width": 1024,
+            "height": 768
+          },
+          "workArea": {
+            "x": 0,
+            "y": 31,
+            "width": 1024,
+            "height": 677
+          },
+          "scaleFactor": 1
+        }
+      },
+      "requested": {
+        "x": 8,
+        "y": 39,
+        "width": 1008,
+        "height": 661
+      },
+      "viewport": {
+        "width": 1008,
+        "height": 661,
+        "devicePixelRatio": 1
+      },
+      "after": {
+        "pid": 50206,
+        "windowId": 1,
+        "at": 1796740538981,
+        "coordinateSpace": "quartz-screen-points",
+        "windowBounds": {
+          "x": 8,
+          "y": 39,
+          "width": 1008,
+          "height": 661
+        },
+        "contentBounds": {
+          "x": 8,
+          "y": 39,
+          "width": 1008,
+          "height": 661
+        },
+        "minimumSize": [
+          800,
+          600
+        ],
+        "fullScreen": false,
+        "simpleFullScreen": false,
+        "maximized": false,
+        "minimized": false,
+        "visible": true,
+        "zoomFactor": 1,
+        "display": {
+          "id": 1,
+          "bounds": {
+            "x": 0,
+            "y": 0,
+            "width": 1024,
+            "height": 768
+          },
+          "workArea": {
+            "x": 0,
+            "y": 31,
+            "width": 1024,
+            "height": 677
+          },
+          "scaleFactor": 1
+        }
+      },
+      "target": {
+        "pid": 50206,
+        "windowId": 1,
+        "at": 1796740538988,
+        "coordinateSpace": "quartz-screen-points",
+        "windowBounds": {
+          "x": 8,
+          "y": 39,
+          "width": 1008,
+          "height": 661
+        },
+        "contentBounds": {
+          "x": 8,
+          "y": 39,
+          "width": 1008,
+          "height": 661
+        },
+        "minimumSize": [
+          800,
+          600
+        ],
+        "fullScreen": false,
+        "simpleFullScreen": false,
+        "maximized": false,
+        "minimized": false,
+        "visible": true,
+        "zoomFactor": 1,
+        "display": {
+          "id": 1,
+          "bounds": {
+            "x": 0,
+            "y": 0,
+            "width": 1024,
+            "height": 768
+          },
+          "workArea": {
+            "x": 0,
+            "y": 31,
+            "width": 1024,
+            "height": 677
+          },
+          "scaleFactor": 1
+        },
+        "hit": {
+          "ready": true,
+          "x": 676,
+          "y": 600,
+          "viewport": {
+            "width": 1008,
+            "height": 661,
+            "devicePixelRatio": 1
+          },
+          "openDialogs": [
+            {
+              "id": "mouse-avatar-picker",
+              "modal": true
+            }
+          ],
+          "activeElement": {
+            "tag": "BUTTON",
+            "id": ""
+          }
+        },
+        "point": {
+          "x": 684,
+          "y": 639
+        }
+      }
+    },
+    {
+      "selector": "#settings-button",
+      "at": 1796740539698,
+      "lastObserved": {
+        "pid": 50206,
+        "windowId": 1,
+        "at": 1796740539718,
+        "coordinateSpace": "quartz-screen-points",
+        "windowBounds": {
+          "x": 8,
+          "y": 39,
+          "width": 1008,
+          "height": 661
+        },
+        "contentBounds": {
+          "x": 8,
+          "y": 39,
+          "width": 1008,
+          "height": 661
+        },
+        "minimumSize": [
+          800,
+          600
+        ],
+        "fullScreen": false,
+        "simpleFullScreen": false,
+        "maximized": false,
+        "minimized": false,
+        "visible": true,
+        "zoomFactor": 1,
+        "display": {
+          "id": 1,
+          "bounds": {
+            "x": 0,
+            "y": 0,
+            "width": 1024,
+            "height": 768
+          },
+          "workArea": {
+            "x": 0,
+            "y": 31,
+            "width": 1024,
+            "height": 677
+          },
+          "scaleFactor": 1
+        }
+      },
+      "before": {
+        "pid": 50206,
+        "windowId": 1,
+        "at": 1796740539698,
+        "coordinateSpace": "quartz-screen-points",
+        "windowBounds": {
+          "x": 8,
+          "y": 39,
+          "width": 1008,
+          "height": 661
+        },
+        "contentBounds": {
+          "x": 8,
+          "y": 39,
+          "width": 1008,
+          "height": 661
+        },
+        "minimumSize": [
+          800,
+          600
+        ],
+        "fullScreen": false,
+        "simpleFullScreen": false,
+        "maximized": false,
+        "minimized": false,
+        "visible": true,
+        "zoomFactor": 1,
+        "display": {
+          "id": 1,
+          "bounds": {
+            "x": 0,
+            "y": 0,
+            "width": 1024,
+            "height": 768
+          },
+          "workArea": {
+            "x": 0,
+            "y": 31,
+            "width": 1024,
+            "height": 677
+          },
+          "scaleFactor": 1
+        }
+      },
+      "commands": [],
+      "beforePlacement": {
+        "pid": 50206,
+        "windowId": 1,
+        "at": 1796740539699,
+        "coordinateSpace": "quartz-screen-points",
+        "windowBounds": {
+          "x": 8,
+          "y": 39,
+          "width": 1008,
+          "height": 661
+        },
+        "contentBounds": {
+          "x": 8,
+          "y": 39,
+          "width": 1008,
+          "height": 661
+        },
+        "minimumSize": [
+          800,
+          600
+        ],
+        "fullScreen": false,
+        "simpleFullScreen": false,
+        "maximized": false,
+        "minimized": false,
+        "visible": true,
+        "zoomFactor": 1,
+        "display": {
+          "id": 1,
+          "bounds": {
+            "x": 0,
+            "y": 0,
+            "width": 1024,
+            "height": 768
+          },
+          "workArea": {
+            "x": 0,
+            "y": 31,
+            "width": 1024,
+            "height": 677
+          },
+          "scaleFactor": 1
+        }
+      },
+      "requested": {
+        "x": 8,
+        "y": 39,
+        "width": 1008,
+        "height": 661
+      },
+      "viewport": {
+        "width": 1008,
+        "height": 661,
+        "devicePixelRatio": 1
+      },
+      "after": {
+        "pid": 50206,
+        "windowId": 1,
+        "at": 1796740539718,
+        "coordinateSpace": "quartz-screen-points",
+        "windowBounds": {
+          "x": 8,
+          "y": 39,
+          "width": 1008,
+          "height": 661
+        },
+        "contentBounds": {
+          "x": 8,
+          "y": 39,
+          "width": 1008,
+          "height": 661
+        },
+        "minimumSize": [
+          800,
+          600
+        ],
+        "fullScreen": false,
+        "simpleFullScreen": false,
+        "maximized": false,
+        "minimized": false,
+        "visible": true,
+        "zoomFactor": 1,
+        "display": {
+          "id": 1,
+          "bounds": {
+            "x": 0,
+            "y": 0,
+            "width": 1024,
+            "height": 768
+          },
+          "workArea": {
+            "x": 0,
+            "y": 31,
+            "width": 1024,
+            "height": 677
+          },
+          "scaleFactor": 1
+        }
+      },
+      "target": {
+        "pid": 50206,
+        "windowId": 1,
+        "at": 1796740539722,
+        "coordinateSpace": "quartz-screen-points",
+        "windowBounds": {
+          "x": 8,
+          "y": 39,
+          "width": 1008,
+          "height": 661
+        },
+        "contentBounds": {
+          "x": 8,
+          "y": 39,
+          "width": 1008,
+          "height": 661
+        },
+        "minimumSize": [
+          800,
+          600
+        ],
+        "fullScreen": false,
+        "simpleFullScreen": false,
+        "maximized": false,
+        "minimized": false,
+        "visible": true,
+        "zoomFactor": 1,
+        "display": {
+          "id": 1,
+          "bounds": {
+            "x": 0,
+            "y": 0,
+            "width": 1024,
+            "height": 768
+          },
+          "workArea": {
+            "x": 0,
+            "y": 31,
+            "width": 1024,
+            "height": 677
+          },
+          "scaleFactor": 1
+        },
+        "hit": {
+          "ready": true,
+          "x": 988,
+          "y": 647,
+          "viewport": {
+            "width": 1008,
+            "height": 661,
+            "devicePixelRatio": 1
+          },
+          "openDialogs": [],
+          "activeElement": {
+            "tag": "BODY",
+            "id": ""
+          }
+        },
+        "point": {
+          "x": 996,
+          "y": 686
+        }
+      }
+    },
+    {
+      "selector": "#settings-sidebar-update",
+      "at": 1796740540222,
+      "lastObserved": {
+        "pid": 50206,
+        "windowId": 1,
+        "at": 1796740540266,
+        "coordinateSpace": "quartz-screen-points",
+        "windowBounds": {
+          "x": 8,
+          "y": 39,
+          "width": 1008,
+          "height": 661
+        },
+        "contentBounds": {
+          "x": 8,
+          "y": 39,
+          "width": 1008,
+          "height": 661
+        },
+        "minimumSize": [
+          800,
+          600
+        ],
+        "fullScreen": false,
+        "simpleFullScreen": false,
+        "maximized": false,
+        "minimized": false,
+        "visible": true,
+        "zoomFactor": 1,
+        "display": {
+          "id": 1,
+          "bounds": {
+            "x": 0,
+            "y": 0,
+            "width": 1024,
+            "height": 768
+          },
+          "workArea": {
+            "x": 0,
+            "y": 31,
+            "width": 1024,
+            "height": 677
+          },
+          "scaleFactor": 1
+        }
+      },
+      "before": {
+        "pid": 50206,
+        "windowId": 1,
+        "at": 1796740540223,
+        "coordinateSpace": "quartz-screen-points",
+        "windowBounds": {
+          "x": 8,
+          "y": 39,
+          "width": 1008,
+          "height": 661
+        },
+        "contentBounds": {
+          "x": 8,
+          "y": 39,
+          "width": 1008,
+          "height": 661
+        },
+        "minimumSize": [
+          800,
+          600
+        ],
+        "fullScreen": false,
+        "simpleFullScreen": false,
+        "maximized": false,
+        "minimized": false,
+        "visible": true,
+        "zoomFactor": 1,
+        "display": {
+          "id": 1,
+          "bounds": {
+            "x": 0,
+            "y": 0,
+            "width": 1024,
+            "height": 768
+          },
+          "workArea": {
+            "x": 0,
+            "y": 31,
+            "width": 1024,
+            "height": 677
+          },
+          "scaleFactor": 1
+        }
+      },
+      "commands": [],
+      "beforePlacement": {
+        "pid": 50206,
+        "windowId": 1,
+        "at": 1796740540223,
+        "coordinateSpace": "quartz-screen-points",
+        "windowBounds": {
+          "x": 8,
+          "y": 39,
+          "width": 1008,
+          "height": 661
+        },
+        "contentBounds": {
+          "x": 8,
+          "y": 39,
+          "width": 1008,
+          "height": 661
+        },
+        "minimumSize": [
+          800,
+          600
+        ],
+        "fullScreen": false,
+        "simpleFullScreen": false,
+        "maximized": false,
+        "minimized": false,
+        "visible": true,
+        "zoomFactor": 1,
+        "display": {
+          "id": 1,
+          "bounds": {
+            "x": 0,
+            "y": 0,
+            "width": 1024,
+            "height": 768
+          },
+          "workArea": {
+            "x": 0,
+            "y": 31,
+            "width": 1024,
+            "height": 677
+          },
+          "scaleFactor": 1
+        }
+      },
+      "requested": {
+        "x": 8,
+        "y": 39,
+        "width": 1008,
+        "height": 661
+      },
+      "viewport": {
+        "width": 1008,
+        "height": 661,
+        "devicePixelRatio": 1
+      },
+      "after": {
+        "pid": 50206,
+        "windowId": 1,
+        "at": 1796740540266,
+        "coordinateSpace": "quartz-screen-points",
+        "windowBounds": {
+          "x": 8,
+          "y": 39,
+          "width": 1008,
+          "height": 661
+        },
+        "contentBounds": {
+          "x": 8,
+          "y": 39,
+          "width": 1008,
+          "height": 661
+        },
+        "minimumSize": [
+          800,
+          600
+        ],
+        "fullScreen": false,
+        "simpleFullScreen": false,
+        "maximized": false,
+        "minimized": false,
+        "visible": true,
+        "zoomFactor": 1,
+        "display": {
+          "id": 1,
+          "bounds": {
+            "x": 0,
+            "y": 0,
+            "width": 1024,
+            "height": 768
+          },
+          "workArea": {
+            "x": 0,
+            "y": 31,
+            "width": 1024,
+            "height": 677
+          },
+          "scaleFactor": 1
+        }
+      },
+      "target": {
+        "pid": 50206,
+        "windowId": 1,
+        "at": 1796740540271,
+        "coordinateSpace": "quartz-screen-points",
+        "windowBounds": {
+          "x": 8,
+          "y": 39,
+          "width": 1008,
+          "height": 661
+        },
+        "contentBounds": {
+          "x": 8,
+          "y": 39,
+          "width": 1008,
+          "height": 661
+        },
+        "minimumSize": [
+          800,
+          600
+        ],
+        "fullScreen": false,
+        "simpleFullScreen": false,
+        "maximized": false,
+        "minimized": false,
+        "visible": true,
+        "zoomFactor": 1,
+        "display": {
+          "id": 1,
+          "bounds": {
+            "x": 0,
+            "y": 0,
+            "width": 1024,
+            "height": 768
+          },
+          "workArea": {
+            "x": 0,
+            "y": 31,
+            "width": 1024,
+            "height": 677
+          },
+          "scaleFactor": 1
+        },
+        "hit": {
+          "ready": true,
+          "x": 420,
+          "y": 599,
+          "viewport": {
+            "width": 1008,
+            "height": 661,
+            "devicePixelRatio": 1
+          },
+          "openDialogs": [
+            {
+              "id": "settings-dialog",
+              "modal": false
+            }
+          ],
+          "activeElement": {
+            "tag": "INPUT",
+            "id": "settings-search"
+          }
+        },
+        "point": {
+          "x": 428,
+          "y": 638
+        }
+      }
+    },
+    {
+      "selector": "#update-download",
+      "at": 1796740542322,
+      "lastObserved": {
+        "pid": 50206,
+        "windowId": 1,
+        "at": 1796740542353,
+        "coordinateSpace": "quartz-screen-points",
+        "windowBounds": {
+          "x": 8,
+          "y": 39,
+          "width": 1008,
+          "height": 661
+        },
+        "contentBounds": {
+          "x": 8,
+          "y": 39,
+          "width": 1008,
+          "height": 661
+        },
+        "minimumSize": [
+          800,
+          600
+        ],
+        "fullScreen": false,
+        "simpleFullScreen": false,
+        "maximized": false,
+        "minimized": false,
+        "visible": true,
+        "zoomFactor": 1,
+        "display": {
+          "id": 1,
+          "bounds": {
+            "x": 0,
+            "y": 0,
+            "width": 1024,
+            "height": 768
+          },
+          "workArea": {
+            "x": 0,
+            "y": 31,
+            "width": 1024,
+            "height": 677
+          },
+          "scaleFactor": 1
+        }
+      },
+      "before": {
+        "pid": 50206,
+        "windowId": 1,
+        "at": 1796740542322,
+        "coordinateSpace": "quartz-screen-points",
+        "windowBounds": {
+          "x": 8,
+          "y": 39,
+          "width": 1008,
+          "height": 661
+        },
+        "contentBounds": {
+          "x": 8,
+          "y": 39,
+          "width": 1008,
+          "height": 661
+        },
+        "minimumSize": [
+          800,
+          600
+        ],
+        "fullScreen": false,
+        "simpleFullScreen": false,
+        "maximized": false,
+        "minimized": false,
+        "visible": true,
+        "zoomFactor": 1,
+        "display": {
+          "id": 1,
+          "bounds": {
+            "x": 0,
+            "y": 0,
+            "width": 1024,
+            "height": 768
+          },
+          "workArea": {
+            "x": 0,
+            "y": 31,
+            "width": 1024,
+            "height": 677
+          },
+          "scaleFactor": 1
+        }
+      },
+      "commands": [],
+      "beforePlacement": {
+        "pid": 50206,
+        "windowId": 1,
+        "at": 1796740542324,
+        "coordinateSpace": "quartz-screen-points",
+        "windowBounds": {
+          "x": 8,
+          "y": 39,
+          "width": 1008,
+          "height": 661
+        },
+        "contentBounds": {
+          "x": 8,
+          "y": 39,
+          "width": 1008,
+          "height": 661
+        },
+        "minimumSize": [
+          800,
+          600
+        ],
+        "fullScreen": false,
+        "simpleFullScreen": false,
+        "maximized": false,
+        "minimized": false,
+        "visible": true,
+        "zoomFactor": 1,
+        "display": {
+          "id": 1,
+          "bounds": {
+            "x": 0,
+            "y": 0,
+            "width": 1024,
+            "height": 768
+          },
+          "workArea": {
+            "x": 0,
+            "y": 31,
+            "width": 1024,
+            "height": 677
+          },
+          "scaleFactor": 1
+        }
+      },
+      "requested": {
+        "x": 8,
+        "y": 39,
+        "width": 1008,
+        "height": 661
+      },
+      "viewport": {
+        "width": 1008,
+        "height": 661,
+        "devicePixelRatio": 1
+      },
+      "after": {
+        "pid": 50206,
+        "windowId": 1,
+        "at": 1796740542353,
+        "coordinateSpace": "quartz-screen-points",
+        "windowBounds": {
+          "x": 8,
+          "y": 39,
+          "width": 1008,
+          "height": 661
+        },
+        "contentBounds": {
+          "x": 8,
+          "y": 39,
+          "width": 1008,
+          "height": 661
+        },
+        "minimumSize": [
+          800,
+          600
+        ],
+        "fullScreen": false,
+        "simpleFullScreen": false,
+        "maximized": false,
+        "minimized": false,
+        "visible": true,
+        "zoomFactor": 1,
+        "display": {
+          "id": 1,
+          "bounds": {
+            "x": 0,
+            "y": 0,
+            "width": 1024,
+            "height": 768
+          },
+          "workArea": {
+            "x": 0,
+            "y": 31,
+            "width": 1024,
+            "height": 677
+          },
+          "scaleFactor": 1
+        }
+      },
+      "target": {
+        "pid": 50206,
+        "windowId": 1,
+        "at": 1796740542360,
+        "coordinateSpace": "quartz-screen-points",
+        "windowBounds": {
+          "x": 8,
+          "y": 39,
+          "width": 1008,
+          "height": 661
+        },
+        "contentBounds": {
+          "x": 8,
+          "y": 39,
+          "width": 1008,
+          "height": 661
+        },
+        "minimumSize": [
+          800,
+          600
+        ],
+        "fullScreen": false,
+        "simpleFullScreen": false,
+        "maximized": false,
+        "minimized": false,
+        "visible": true,
+        "zoomFactor": 1,
+        "display": {
+          "id": 1,
+          "bounds": {
+            "x": 0,
+            "y": 0,
+            "width": 1024,
+            "height": 768
+          },
+          "workArea": {
+            "x": 0,
+            "y": 31,
+            "width": 1024,
+            "height": 677
+          },
+          "scaleFactor": 1
+        },
+        "hit": {
+          "ready": true,
+          "x": 294,
+          "y": 519,
+          "viewport": {
+            "width": 1008,
+            "height": 661,
+            "devicePixelRatio": 1
+          },
+          "openDialogs": [
+            {
+              "id": "settings-dialog",
+              "modal": false
+            },
+            {
+              "id": "update-dialog",
+              "modal": true
+            }
+          ],
+          "activeElement": {
+            "tag": "BUTTON",
+            "id": "update-details-toggle"
+          }
+        },
+        "point": {
+          "x": 302,
+          "y": 558
+        }
+      }
+    },
+    {
+      "selector": "#update-install",
+      "at": 1796740548600,
+      "lastObserved": {
+        "pid": 50206,
+        "windowId": 1,
+        "at": 1796740548618,
+        "coordinateSpace": "quartz-screen-points",
+        "windowBounds": {
+          "x": 8,
+          "y": 39,
+          "width": 1008,
+          "height": 661
+        },
+        "contentBounds": {
+          "x": 8,
+          "y": 39,
+          "width": 1008,
+          "height": 661
+        },
+        "minimumSize": [
+          800,
+          600
+        ],
+        "fullScreen": false,
+        "simpleFullScreen": false,
+        "maximized": false,
+        "minimized": false,
+        "visible": true,
+        "zoomFactor": 1,
+        "display": {
+          "id": 1,
+          "bounds": {
+            "x": 0,
+            "y": 0,
+            "width": 1024,
+            "height": 768
+          },
+          "workArea": {
+            "x": 0,
+            "y": 31,
+            "width": 1024,
+            "height": 677
+          },
+          "scaleFactor": 1
+        }
+      },
+      "before": {
+        "pid": 50206,
+        "windowId": 1,
+        "at": 1796740548601,
+        "coordinateSpace": "quartz-screen-points",
+        "windowBounds": {
+          "x": 8,
+          "y": 39,
+          "width": 1008,
+          "height": 661
+        },
+        "contentBounds": {
+          "x": 8,
+          "y": 39,
+          "width": 1008,
+          "height": 661
+        },
+        "minimumSize": [
+          800,
+          600
+        ],
+        "fullScreen": false,
+        "simpleFullScreen": false,
+        "maximized": false,
+        "minimized": false,
+        "visible": true,
+        "zoomFactor": 1,
+        "display": {
+          "id": 1,
+          "bounds": {
+            "x": 0,
+            "y": 0,
+            "width": 1024,
+            "height": 768
+          },
+          "workArea": {
+            "x": 0,
+            "y": 31,
+            "width": 1024,
+            "height": 677
+          },
+          "scaleFactor": 1
+        }
+      },
+      "commands": [],
+      "beforePlacement": {
+        "pid": 50206,
+        "windowId": 1,
+        "at": 1796740548601,
+        "coordinateSpace": "quartz-screen-points",
+        "windowBounds": {
+          "x": 8,
+          "y": 39,
+          "width": 1008,
+          "height": 661
+        },
+        "contentBounds": {
+          "x": 8,
+          "y": 39,
+          "width": 1008,
+          "height": 661
+        },
+        "minimumSize": [
+          800,
+          600
+        ],
+        "fullScreen": false,
+        "simpleFullScreen": false,
+        "maximized": false,
+        "minimized": false,
+        "visible": true,
+        "zoomFactor": 1,
+        "display": {
+          "id": 1,
+          "bounds": {
+            "x": 0,
+            "y": 0,
+            "width": 1024,
+            "height": 768
+          },
+          "workArea": {
+            "x": 0,
+            "y": 31,
+            "width": 1024,
+            "height": 677
+          },
+          "scaleFactor": 1
+        }
+      },
+      "requested": {
+        "x": 8,
+        "y": 39,
+        "width": 1008,
+        "height": 661
+      },
+      "viewport": {
+        "width": 1008,
+        "height": 661,
+        "devicePixelRatio": 1
+      },
+      "after": {
+        "pid": 50206,
+        "windowId": 1,
+        "at": 1796740548618,
+        "coordinateSpace": "quartz-screen-points",
+        "windowBounds": {
+          "x": 8,
+          "y": 39,
+          "width": 1008,
+          "height": 661
+        },
+        "contentBounds": {
+          "x": 8,
+          "y": 39,
+          "width": 1008,
+          "height": 661
+        },
+        "minimumSize": [
+          800,
+          600
+        ],
+        "fullScreen": false,
+        "simpleFullScreen": false,
+        "maximized": false,
+        "minimized": false,
+        "visible": true,
+        "zoomFactor": 1,
+        "display": {
+          "id": 1,
+          "bounds": {
+            "x": 0,
+            "y": 0,
+            "width": 1024,
+            "height": 768
+          },
+          "workArea": {
+            "x": 0,
+            "y": 31,
+            "width": 1024,
+            "height": 677
+          },
+          "scaleFactor": 1
+        }
+      },
+      "target": {
+        "pid": 50206,
+        "windowId": 1,
+        "at": 1796740548622,
+        "coordinateSpace": "quartz-screen-points",
+        "windowBounds": {
+          "x": 8,
+          "y": 39,
+          "width": 1008,
+          "height": 661
+        },
+        "contentBounds": {
+          "x": 8,
+          "y": 39,
+          "width": 1008,
+          "height": 661
+        },
+        "minimumSize": [
+          800,
+          600
+        ],
+        "fullScreen": false,
+        "simpleFullScreen": false,
+        "maximized": false,
+        "minimized": false,
+        "visible": true,
+        "zoomFactor": 1,
+        "display": {
+          "id": 1,
+          "bounds": {
+            "x": 0,
+            "y": 0,
+            "width": 1024,
+            "height": 768
+          },
+          "workArea": {
+            "x": 0,
+            "y": 31,
+            "width": 1024,
+            "height": 677
+          },
+          "scaleFactor": 1
+        },
+        "hit": {
+          "ready": true,
+          "x": 314,
+          "y": 505,
+          "viewport": {
+            "width": 1008,
+            "height": 661,
+            "devicePixelRatio": 1
+          },
+          "openDialogs": [
+            {
+              "id": "settings-dialog",
+              "modal": false
+            },
+            {
+              "id": "update-dialog",
+              "modal": true
+            }
+          ],
+          "activeElement": {
+            "tag": "BODY",
+            "id": ""
+          }
+        },
+        "point": {
+          "x": 322,
+          "y": 544
+        }
+      }
+    }
+  ],
+  "targetObservations": [
+    {
+      "selector": "#mouse-avatar-picker .avatar-picker-footer [data-avatar-action=\"cancel\"]",
+      "attempts": 1,
+      "last": {
+        "ready": true,
+        "x": 676,
+        "y": 600,
+        "viewport": {
+          "width": 1008,
+          "height": 661,
+          "devicePixelRatio": 1
+        },
+        "openDialogs": [
+          {
+            "id": "mouse-avatar-picker",
+            "modal": true
+          }
+        ],
+        "activeElement": {
+          "tag": "BUTTON",
+          "id": ""
+        }
+      },
+      "at": 1796740538988
+    },
+    {
+      "selector": "#settings-button",
+      "attempts": 1,
+      "last": {
+        "ready": true,
+        "x": 988,
+        "y": 647,
+        "viewport": {
+          "width": 1008,
+          "height": 661,
+          "devicePixelRatio": 1
+        },
+        "openDialogs": [],
+        "activeElement": {
+          "tag": "BODY",
+          "id": ""
+        }
+      },
+      "at": 1796740539722
+    },
+    {
+      "selector": "#settings-sidebar-update",
+      "attempts": 1,
+      "last": {
+        "ready": true,
+        "x": 420,
+        "y": 599,
+        "viewport": {
+          "width": 1008,
+          "height": 661,
+          "devicePixelRatio": 1
+        },
+        "openDialogs": [
+          {
+            "id": "settings-dialog",
+            "modal": false
+          }
+        ],
+        "activeElement": {
+          "tag": "INPUT",
+          "id": "settings-search"
+        }
+      },
+      "at": 1796740540271
+    },
+    {
+      "selector": "#update-download",
+      "attempts": 1,
+      "last": {
+        "ready": true,
+        "x": 294,
+        "y": 519,
+        "viewport": {
+          "width": 1008,
+          "height": 661,
+          "devicePixelRatio": 1
+        },
+        "openDialogs": [
+          {
+            "id": "settings-dialog",
+            "modal": false
+          },
+          {
+            "id": "update-dialog",
+            "modal": true
+          }
+        ],
+        "activeElement": {
+          "tag": "BUTTON",
+          "id": "update-details-toggle"
+        }
+      },
+      "at": 1796740542359
+    },
+    {
+      "selector": "#update-install",
+      "attempts": 1,
+      "last": {
+        "ready": true,
+        "x": 314,
+        "y": 505,
+        "viewport": {
+          "width": 1008,
+          "height": 661,
+          "devicePixelRatio": 1
+        },
+        "openDialogs": [
+          {
+            "id": "settings-dialog",
+            "modal": false
+          },
+          {
+            "id": "update-dialog",
+            "modal": true
+          }
+        ],
+        "activeElement": {
+          "tag": "BODY",
+          "id": ""
+        }
+      },
+      "at": 1796740548622
+    }
+  ],
+  "available": {
+    "phase": "available",
+    "currentVersion": "6.0.64",
+    "percent": 0,
+    "availableVersion": "6.0.65",
+    "error": "",
+    "channel": "static",
+    "latestVersion": "6.0.65"
+  },
+  "downloaded": {
+    "phase": "ready",
+    "currentVersion": "6.0.64",
+    "percent": 100,
+    "availableVersion": "6.0.65",
+    "error": "",
+    "channel": "static",
+    "latestVersion": "6.0.65",
+    "canInstall": true
+  },
+  "download": {
+    "file": "/var/folders/q2/p1t6rgxj5fj32g1dc7dmd49r0000gn/T/mouse-update-download-BK09ed/Mouse-Browser-6.0.65-mac-arm64.dmg",
+    "candidate": {
+      "version": "6.0.65",
+      "url": "https://github.com/jeep-jim/OSMINOG-Releases/releases/download/quadro-macos-v6.0.65-arm64/Mouse-Browser-6.0.65-mac-arm64.dmg",
+      "size": 135881680,
+      "hash": "c59b560aea33c0842ac5779ddeae4e0975b32c250d92ed1e932287d0123883b6",
+      "name": "Mouse-Browser-6.0.65-mac-arm64.dmg"
+    },
+    "requests": [
+      {
+        "url": "https://raw.githubusercontent.com/jeep-jim/OSMINOG-Releases/main/channels/mouse/macos-arm64.json",
+        "fixtureURL": "http://127.0.0.1:49471/channel",
+        "at": 1796740541485
+      },
+      {
+        "url": "https://github.com/jeep-jim/OSMINOG-Releases/releases/download/quadro-macos-v6.0.65-arm64/Mouse-Browser-6.0.65-mac-arm64.dmg",
+        "fixtureURL": "http://127.0.0.1:49471/package",
+        "at": 1796740542556
+      }
+    ]
+  },
+  "inspectorClosedBeforeInstall": true,
+  "installerReceipt": {
+    "version": "6.0.65",
+    "target": "/Users/runner/work/_temp/mouse657-button-uxmd8r3h/Applications/Mouse Browser.app",
+    "stage": "/Users/runner/work/_temp/mouse657-button-uxmd8r3h/Applications/.mouse-update-V0RMjT"
+  },
+  "oldExit": {
+    "code": 0,
+    "signal": null
+  },
+  "oldLifecycle": {
+    "exitSaved": true,
+    "quit": true,
+    "appLog": {
+      "filename": "mouse-637-update-button-native-app.log",
+      "bytes": 2003,
+      "sha256": "a74f68d112c58f213c0ee588606bbea236cd3ab742f9ee0d09c6485149abe9e3"
+    }
+  },
+  "acknowledgement": {
+    "version": "6.0.65",
+    "readyPath": "/Users/runner/work/_temp/mouse657-button-uxmd8r3h/Applications/.mouse-update-V0RMjT/READY",
+    "readySha256": "d556b405ae7b9913af8987c6bfd8017227ca969789863d403b5e977265ef6696",
+    "receiptRemoved": true,
+    "startupLogSha256": "88f2fbfe6fed1dfcff1e94cbb1b20e5d73798f16fc50144cf89e95a083728baf",
+    "startupReady": true,
+    "evidence": {
+      "ready": {
+        "filename": "mouse-637-update-button-native-ready.log",
+        "bytes": 6,
+        "sha256": "d556b405ae7b9913af8987c6bfd8017227ca969789863d403b5e977265ef6696"
+      },
+      "startup": {
+        "filename": "mouse-637-update-button-native-startup-ready.log",
+        "bytes": 386,
+        "sha256": "88f2fbfe6fed1dfcff1e94cbb1b20e5d73798f16fc50144cf89e95a083728baf"
+      }
+    }
+  },
+  "newProcess": {
+    "schema": 1,
+    "action": "witness-quit",
+    "ok": true,
+    "platform": "darwin",
+    "profile": "/Users/runner/Library/Application Support/Trader OS",
+    "expectedExecutable": "/Users/runner/work/_temp/mouse657-button-uxmd8r3h/Applications/Mouse Browser.app/Contents/MacOS/Mouse Browser",
+    "sentinelSha256": "403d760b4295f3a993d787c5452293cf876e497730c32498d6a83b242d4c422d",
+    "terminationUsed": false,
+    "process": {
+      "pid": 51359,
+      "executable": "/Users/runner/work/_temp/mouse657-button-uxmd8r3h/Applications/Mouse Browser.app/Contents/MacOS/Mouse Browser",
+      "identity": {
+        "pid": 51359,
+        "uid": 501,
+        "started": "Tue Dec 8 14:35:59 2026"
+      },
+      "uid": 501,
+      "sameUser": true
+    },
+    "window": {
+      "handle": 459,
+      "pid": 51359,
+      "title": "Mouse",
+      "bounds": {
+        "height": 674,
+        "width": 1024,
+        "x": 0,
+        "y": 31
+      },
+      "visible": true,
+      "source": "CGWindowListCopyWindowInfo layer-zero on-screen window"
+    },
+    "nativeInput": {
+      "backend": "CGEvent",
+      "coordinateSpace": "quartz-screen-points",
+      "foregroundVerified": true,
+      "action": "witness-quit",
+      "accelerator": "Cmd+Q"
+    },
+    "exit": {
+      "observed": true,
+      "exitCode": null,
+      "pidReused": false,
+      "graceful": true,
+      "terminationUsed": false,
+      "method": "production native quit accelerator"
+    },
+    "elapsedMs": 1113
+  },
+  "newLifecycle": {
+    "ready": true,
+    "exitSaved": true,
+    "quit": true,
+    "startupLogSha256": "4c3a0334d09d68725537f60f5ebf91d077f83213cca6c01aeb55d0ec6d708878",
+    "evidence": {
+      "filename": "mouse-637-update-button-native-startup-quit.log",
+      "bytes": 513,
+      "sha256": "4c3a0334d09d68725537f60f5ebf91d077f83213cca6c01aeb55d0ec6d708878"
+    }
+  },
+  "elapsedMs": 28024
+}

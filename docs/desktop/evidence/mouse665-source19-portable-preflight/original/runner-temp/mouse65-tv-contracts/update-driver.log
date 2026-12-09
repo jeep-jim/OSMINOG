@@ -1,0 +1,25 @@
+✔ only actual published Mac63 selects native64 (3.51599ms)
+✔ the serialized installed-window guard accepts63 and rejects unrelated versions (10.596744ms)
+✔ recorded 47 CI geometry fits without becoming work-area maximized (1.470388ms)
+✔ actual preparation algorithm settles a normal inset and validates renderer geometry (0.967295ms)
+✔ recorded59 persistent zoomed frame is placed before the strict normal-mode readback (10.172853ms)
+✔ fitting never makes a still-maximized predecessor eligible for native clicks (7.490743ms)
+✔ serialized placement still refuses fullscreen, undersized and offscreen frames (9.137553ms)
+✔ maximized or invisible predecessor still fails before any native click (0.550525ms)
+✔ unchanged minimum size that cannot fit a normal window fails closed (0.31937ms)
+✔ profile probe permits only actual Mac63 baseline and Mac64 candidate (4.805369ms)
+✔ avatar observer only reads state in the actual published63 test shell (5.358539ms)
+✔ native first-run preparation observes modal, preserves identity and keeps its own ledger (1.430808ms)
+✔ a profile without a pending choice gets no synthetic dismissal or capture (0.809684ms)
+✔ a normal open picker or an existing avatar cannot be treated as a first-run offer (1.955734ms)
+✔ a pending flag alone does not authorize dismissal without an observed modal (3.30112ms)
+✔ failed native skip, altered identity and a still-open dialog fail closed (0.888224ms)
+✔ rejected target diagnostics keep the real clipping reason and open dialog observation (0.327062ms)
+ℹ tests 17
+ℹ suites 0
+ℹ pass 17
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 204.95747

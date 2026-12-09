@@ -1,0 +1,38 @@
+{
+  "schema": 1,
+  "purpose": "mouse56-windows-public-verification",
+  "pass": true,
+  "publication": {
+    "publisher": "4a2124bff14e0545bd1dd94a50027cc014919a80",
+    "run": 46934390137,
+    "attempt": 1,
+    "job": 143661499092,
+    "artifact": {
+      "id": 15639926420,
+      "name": "mouse56-publication-1",
+      "size": 321505,
+      "sha256": "68fe1aae4b8d240aaa51813863f33c6fe0de5522e1878f7d2b8585a484b8f44b"
+    },
+    "receiptSHA256": "db019e411ddf1b1a29e5c5d893fc06e1fdd43c5e6cb3a0b556e44ea2836c03fa"
+  },
+  "verification": {
+    "repository": "jeep-jim/OSMINOG-Releases",
+    "sha": "bf2b88d6d6d9eeaf487ae45564f53a4aea4ad18e",
+    "run": 46948256643,
+    "attempt": 1,
+    "job": 143702350814,
+    "workflow": ".github/workflows/verify-mouse656-windows-public.yml",
+    "branch": "mouse/verify56-windows-public"
+  },
+  "publicDownloadsSHA256": "1b51526a0de94f74fe4ecb44f7caa16a15826ec6e555ff26a8a0455a0d55a0f0",
+  "verifierFiles": {
+    "tools/mouse656-desktop-site.py": {
+      "size": 14638,
+      "sha256": "cc42bdcc051ec77299b06bb36d870aab58cebadea86b566072236129120bd6bb"
+    },
+    "tools/mouse656-desktop-publish.py": {
+      "size": 66072,
+      "sha256": "f320b29d857456bea82d047c1547fbd7b6b5e7f134d3a8a65922bf01400ea6c0"
+    }
+  }
+}

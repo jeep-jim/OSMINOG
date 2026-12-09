@@ -13,6 +13,10 @@ static void clearPaneTrim();
 static void observeMouseScroll();
 static void clearMouseScroll();
 static void cancelMouseScroll();
+static void clearMouseSamplerEscape(const char* reason);
+static void expireMouseSamplerEscape();
+static void markMouseSamplerEscapePost(CGEventRef event);
+static bool mouseSamplerEscapeRecordingActive();
 #include <initializer_list>
 static __weak NSWindow* mouseWindow=nil;
 static NSMutableArray* observers;
@@ -22,6 +26,52 @@ static BOOL mouseColorSamplerActive=NO;
 static uint64_t mouseColorSamplerRequestSerial=0,mouseColorSamplerCompletedSerial=0;
 static const char* mouseColorSamplerDisposition="none";
 static double mouseColorSamplerCompletedAt=0;
+// Notebook CI diagnosis only: a weak reference never owns the sampler. These
+// flags describe our callback/queue statements, not AppKit's internal teardown.
+static __weak NSColorSampler* mouseObservedColorSampler=nil;
+struct MouseColorSamplerLifetime {
+ uint64_t requestSerial=0;bool callbackEntered=false,releaseQueued=false,releaseTurnReached=false;
+ uint64_t instanceSerial=0;NSInteger ownerWindowNumber=0;bool reusedInstance=false;
+};
+static MouseColorSamplerLifetime mouseColorSamplerLifetime;
+// One reusable sampler belongs to the installed window. The weak window does
+// not keep a closed window alive; the active request retains its own sampler
+// until the existing completion turn, even if this cache is released first.
+static NSColorSampler* mouseCachedColorSampler=nil;
+static __weak NSWindow* mouseColorSamplerCacheWindow=nil;
+struct MouseColorSamplerCacheObservation {
+ uint64_t createdInstances=0,instanceSerial=0,lastReleasedInstanceSerial=0;
+ NSInteger ownerWindowNumber=0,lastReleasedOwnerWindowNumber=0;
+ const char* lastReleaseReason="none";
+};
+static MouseColorSamplerCacheObservation mouseColorSamplerCacheObservation;
+static void clearMouseColorSamplerCache(const char* reason){
+ if(mouseCachedColorSampler){
+  mouseColorSamplerCacheObservation.lastReleasedInstanceSerial=mouseColorSamplerCacheObservation.instanceSerial;
+  mouseColorSamplerCacheObservation.lastReleasedOwnerWindowNumber=mouseColorSamplerCacheObservation.ownerWindowNumber;
+  mouseColorSamplerCacheObservation.lastReleaseReason=reason;
+ }
+ mouseCachedColorSampler=nil;mouseColorSamplerCacheObservation.instanceSerial=0;mouseColorSamplerCacheObservation.ownerWindowNumber=0;
+}
+static void bindMouseColorSamplerWindow(NSWindow* window){
+ if(mouseColorSamplerCacheWindow==window)return;
+ clearMouseColorSamplerCache("window-replaced");mouseColorSamplerCacheWindow=window;
+}
+static void closeMouseColorSamplerWindow(NSWindow* window){
+ if(mouseColorSamplerCacheWindow!=window)return;
+ clearMouseColorSamplerCache("window-closed");mouseColorSamplerCacheWindow=nil;
+}
+static NSColorSampler* mouseColorSamplerForWindow(NSWindow* window,bool& reused){
+ bindMouseColorSamplerWindow(window);reused=mouseCachedColorSampler!=nil;
+ if(!reused){
+  mouseCachedColorSampler=[NSColorSampler new];
+  if(mouseCachedColorSampler){
+   mouseColorSamplerCacheObservation.instanceSerial=++mouseColorSamplerCacheObservation.createdInstances;
+   mouseColorSamplerCacheObservation.ownerWindowNumber=window.windowNumber;
+  }
+ }
+ return mouseCachedColorSampler;
+}
 static NSApplicationPresentationOptions savedOptions,hoverOptions;
 static NSHashTable<NSView*>* hiddenTitleViews;
 static NSHashTable<NSWindow*>* hiddenTitleWindows;
@@ -155,7 +205,8 @@ static napi_value install(napi_env e,napi_callback_info info){
  size_t n=1;napi_value args[1];napi_get_cb_info(e,info,&n,args,nullptr,nullptr);
  if(!NSThread.isMainThread||n!=1){napi_throw_error(e,nullptr,"Main UI thread and native handle required");return nullptr;}
  NSWindow* w=windowFrom(e,args[0]);if(!w){napi_throw_error(e,nullptr,"Invalid native window");return nullptr;}
- clearPaneTrim();windowClosing=NO;mouseWindow=w;titleDiagnosticsEnabled=nativePresentationProbeAllowed();titleUpdateNotifications=0;titleDispatchRuns=0;observers=[NSMutableArray new];hiddenTitleViews=[NSHashTable weakObjectsHashTable];hiddenTitleWindows=[NSHashTable weakObjectsHashTable];windowCorners();suppressTitleChrome();
+ for(id token in observers)[NSNotificationCenter.defaultCenter removeObserver:token];observers=nil;
+ bindMouseColorSamplerWindow(w);clearPaneTrim();windowClosing=NO;mouseWindow=w;titleDiagnosticsEnabled=nativePresentationProbeAllowed();titleUpdateNotifications=0;titleDispatchRuns=0;observers=[NSMutableArray new];hiddenTitleViews=[NSHashTable weakObjectsHashTable];hiddenTitleWindows=[NSHashTable weakObjectsHashTable];windowCorners();suppressTitleChrome();
  observeAccountMouse();observeMouseScroll();
  NSNotificationCenter* c=NSNotificationCenter.defaultCenter;
  [observers addObject:[c addObserverForName:NSApplicationDidUpdateNotification object:NSApp queue:NSOperationQueue.mainQueue usingBlock:^(NSNotification* note){if(titleDiagnosticsEnabled)titleUpdateNotifications++;queueTitleChrome();}]];
@@ -166,7 +217,7 @@ static napi_value install(napi_env e,napi_callback_info info){
  [observers addObject:[c addObserverForName:NSWindowDidBecomeKeyNotification object:w queue:NSOperationQueue.mainQueue usingBlock:^(NSNotification* note){ensureSystemMenu();}]];
  [observers addObject:[c addObserverForName:NSWindowWillExitFullScreenNotification object:w queue:NSOperationQueue.mainQueue usingBlock:^(NSNotification* note){restoreHover();}]];
  [observers addObject:[c addObserverForName:NSWindowDidExitFullScreenNotification object:w queue:NSOperationQueue.mainQueue usingBlock:^(NSNotification* note){menuHeld=NO;windowCorners();if(hasSaved){@try{NSApp.presentationOptions=savedOptions;}@catch(NSException* e){}hasSaved=NO;}}]];
- [observers addObject:[c addObserverForName:NSWindowWillCloseNotification object:w queue:NSOperationQueue.mainQueue usingBlock:^(NSNotification* note){windowClosing=YES;clearMouseScroll();clearAccountMouseMonitor();clearPaneTrim();restoreHover();for(id token in observers)[NSNotificationCenter.defaultCenter removeObserver:token];observers=nil;mouseWindow=nil;}]];
+ [observers addObject:[c addObserverForName:NSWindowWillCloseNotification object:w queue:NSOperationQueue.mainQueue usingBlock:^(NSNotification* note){if(note.object!=mouseWindow)return;windowClosing=YES;closeMouseColorSamplerWindow(note.object);clearMouseSamplerEscape("window-closed");clearMouseScroll();clearAccountMouseMonitor();clearPaneTrim();restoreHover();for(id token in observers)[NSNotificationCenter.defaultCenter removeObserver:token];observers=nil;mouseWindow=nil;}]];
  return state(e,info);
 }
 static napi_value reveal(napi_env e,napi_callback_info info){
@@ -316,6 +367,10 @@ static bool colorSamplerPresentationProbeAllowed(){
  return ci&&std::strcmp(ci,"true")==0&&profile&&profile[0]=='/'&&
   [NSProcessInfo.processInfo.arguments containsObject:@"--mouse-662-notebook-smoke"];
 }
+static bool colorSamplerLifetimeProbeAllowed(){
+ return colorSamplerPresentationProbeAllowed()&&
+  [NSBundle.mainBundle.infoDictionary[@"CFBundleShortVersionString"] isEqualToString:@"6.0.65"];
+}
 static NSString* colorSamplerProcessExecutable(pid_t pid){
  if(pid<=0)return nil;
  NSRunningApplication* application=[NSRunningApplication runningApplicationWithProcessIdentifier:pid];
@@ -328,6 +383,7 @@ static NSString* colorSamplerProcessExecutable(pid_t pid){
 // list. Visibility is not an acknowledgement of input delivery.
 static napi_value testColorSamplerPresentation(napi_env e,napi_callback_info info){
  if(!colorSamplerPresentationProbeAllowed()||!NSThread.isMainThread||!mouseWindow||!mouseWindow.contentView){napi_throw_error(e,nullptr,"Color sampler presentation probe is owned notebook CI-only on the main thread");return nullptr;}
+ expireMouseSamplerEscape();
  size_t n=3;napi_value args[3];double x=0,y=0;
  if(napi_get_cb_info(e,info,&n,args,nullptr,nullptr)!=napi_ok||n!=2||napi_get_value_double(e,args[0],&x)!=napi_ok||napi_get_value_double(e,args[1],&y)!=napi_ok||!std::isfinite(x)||!std::isfinite(y)){napi_throw_error(e,nullptr,"Invalid color sampler presentation point");return nullptr;}
  NSWindow* w=mouseWindow;
@@ -341,6 +397,29 @@ static napi_value testColorSamplerPresentation(napi_env e,napi_callback_info inf
  napi_value completion;napi_create_object(e,&completion);number(e,completion,"requestSerial",mouseColorSamplerRequestSerial);number(e,completion,"completedSerial",mouseColorSamplerCompletedSerial);
  napi_value disposition;napi_create_string_utf8(e,mouseColorSamplerDisposition,NAPI_AUTO_LENGTH,&disposition);napi_set_named_property(e,completion,"disposition",disposition);
  number(e,completion,"at",mouseColorSamplerCompletedAt);napi_set_named_property(e,result,"completion",completion);
+ if(colorSamplerLifetimeProbeAllowed()){
+  napi_value lifetime;napi_create_object(e,&lifetime);
+  // The ARC weak load is scoped to this expression; no strong reference is
+  // retained by the receipt or across observations. Alive is not an idle gate.
+  const BOOL weakAlive=mouseObservedColorSampler!=nil;
+  boolean(e,lifetime,"diagnosticOnly",true);number(e,lifetime,"requestSerial",mouseColorSamplerLifetime.requestSerial);
+  boolean(e,lifetime,"callbackEntered",mouseColorSamplerLifetime.callbackEntered);
+  boolean(e,lifetime,"releaseQueued",mouseColorSamplerLifetime.releaseQueued);
+  boolean(e,lifetime,"releaseTurnReached",mouseColorSamplerLifetime.releaseTurnReached);
+  boolean(e,lifetime,"activeReferencePresent",mouseActiveColorSampler!=nil);boolean(e,lifetime,"weakAlive",weakAlive);
+  number(e,lifetime,"instanceSerial",mouseColorSamplerLifetime.instanceSerial);number(e,lifetime,"ownerWindowNumber",mouseColorSamplerLifetime.ownerWindowNumber);
+  boolean(e,lifetime,"reusedInstance",mouseColorSamplerLifetime.reusedInstance);
+  napi_value cache;napi_create_object(e,&cache);
+  boolean(e,cache,"referencePresent",mouseCachedColorSampler!=nil);boolean(e,cache,"ownerAlive",mouseColorSamplerCacheWindow!=nil);
+  boolean(e,cache,"ownerIsInstalledWindow",mouseColorSamplerCacheWindow!=nil&&mouseColorSamplerCacheWindow==w);
+  boolean(e,cache,"requestInstanceRetained",mouseCachedColorSampler!=nil&&mouseColorSamplerLifetime.instanceSerial==mouseColorSamplerCacheObservation.instanceSerial);
+  number(e,cache,"instanceSerial",mouseColorSamplerCacheObservation.instanceSerial);number(e,cache,"ownerWindowNumber",mouseColorSamplerCacheObservation.ownerWindowNumber);
+  number(e,cache,"createdInstances",mouseColorSamplerCacheObservation.createdInstances);
+  number(e,cache,"lastReleasedInstanceSerial",mouseColorSamplerCacheObservation.lastReleasedInstanceSerial);number(e,cache,"lastReleasedOwnerWindowNumber",mouseColorSamplerCacheObservation.lastReleasedOwnerWindowNumber);
+  napi_value releaseReason;napi_create_string_utf8(e,mouseColorSamplerCacheObservation.lastReleaseReason,NAPI_AUTO_LENGTH,&releaseReason);napi_set_named_property(e,cache,"lastReleaseReason",releaseReason);
+  napi_set_named_property(e,lifetime,"cache",cache);
+  napi_set_named_property(e,result,"lifetime",lifetime);
+ }
  number(e,point,"x",x);number(e,point,"y",y);napi_set_named_property(e,result,"point",point);
  number(e,bounds,"x",ownBounds.origin.x);number(e,bounds,"y",ownBounds.origin.y);number(e,bounds,"width",ownBounds.size.width);number(e,bounds,"height",ownBounds.size.height);napi_set_named_property(e,result,"ownBounds",bounds);
  const NSPoint current=NSEvent.mouseLocation;number(e,pointer,"x",current.x);number(e,pointer,"y",primaryTop-current.y);napi_set_named_property(e,result,"pointer",pointer);
@@ -551,6 +630,7 @@ static napi_value testRightClick(napi_env e,napi_callback_info info){
  napi_value value;napi_get_boolean(e,CGPreflightPostEventAccess(),&value);return value;
 }
 #include "mouse-native/test-escape-observer.h"
+#include "mouse-native/test-sampler-escape-observer.h"
 static napi_value testKey(napi_env e,napi_callback_info info){
  if(!nativeInputProbeAllowed()){napi_throw_error(e,nullptr,"Key probe is CI smoke-only");return nullptr;}
  size_t n=1,size=0;napi_value args[1];napi_get_cb_info(e,info,&n,args,nullptr,nullptr);char key[16];
@@ -732,13 +812,16 @@ static napi_value decodeImage(napi_env e,napi_callback_info info){
 #include "mouse-native/color-sampler-napi.h"
 #include "mouse-native/desktop-wheel-napi.h"
 #include "mouse-native/capture-priority-napi.h"
+#include "mouse-native/test-window-clip.h"
 static napi_value init(napi_env e,napi_value exports){
+ napi_property_descriptor clipProbe={"testWindowClip",0,testWindowClip,0,0,0,napi_default,0};napi_define_properties(e,exports,1,&clipProbe);
  napi_property_descriptor escapeProbe={"testEscapeTrace",0,testEscapeTrace,0,0,0,napi_default,0};napi_define_properties(e,exports,1,&escapeProbe);
+ napi_property_descriptor samplerEscapeProbe={"testSamplerEscapeTrace",0,testSamplerEscapeTrace,0,0,0,napi_default,0};napi_define_properties(e,exports,1,&samplerEscapeProbe);
  mouse_capture_native::exports(e,exports);
  napi_property_descriptor sampler={"pickColor",0,pickColor,0,0,0,napi_default,0};napi_define_properties(e,exports,1,&sampler);
  napi_property_descriptor samplerProbe={"testColorSamplerPresentation",0,testColorSamplerPresentation,0,0,0,napi_default,0};napi_define_properties(e,exports,1,&samplerProbe);
  napi_property_descriptor decoder={"decodeImage",0,decodeImage,0,0,0,napi_default,0};napi_define_properties(e,exports,1,&decoder);
- napi_property_descriptor d[]={{"wheelState",0,wheelState,0,0,0,napi_default,0},{"testScroll",0,testScroll,0,0,0,napi_default,0},{"testMaterial",0,testMaterial,0,0,0,napi_default,0},{"testWindowPresentation",0,testWindowPresentation,0,0,0,napi_default,0},{"primaryDown",0,primaryDown,0,0,0,napi_default,0},{"testMouse",0,testMouse,0,0,0,napi_default,0},{"install",0,install,0,0,0,napi_default,0},{"state",0,state,0,0,0,napi_default,0},{"reveal",0,reveal,0,0,0,napi_default,0},{"release",0,release,0,0,0,napi_default,0},{"testPointer",0,testPointer,0,0,0,napi_default,0},{"testClick",0,testClick,0,0,0,napi_default,0},{"testRightClick",0,testRightClick,0,0,0,napi_default,0},{"testKey",0,testKey,0,0,0,napi_default,0},{"testCharacter",0,testCharacter,0,0,0,napi_default,0},{"testDialogButtons",0,testDialogButtons,0,0,0,napi_default,0},{"paneCorners",0,paneCorners,0,0,0,napi_default,0}};
+ napi_property_descriptor d[]={{"retainWheelOwner",0,retainWheelOwner,0,0,0,napi_default,0},{"passiveWheelOverlay",0,passiveWheelOverlay,0,0,0,napi_default,0},{"wheelState",0,wheelState,0,0,0,napi_default,0},{"testScroll",0,testScroll,0,0,0,napi_default,0},{"testMaterial",0,testMaterial,0,0,0,napi_default,0},{"testWindowPresentation",0,testWindowPresentation,0,0,0,napi_default,0},{"primaryDown",0,primaryDown,0,0,0,napi_default,0},{"testMouse",0,testMouse,0,0,0,napi_default,0},{"install",0,install,0,0,0,napi_default,0},{"state",0,state,0,0,0,napi_default,0},{"reveal",0,reveal,0,0,0,napi_default,0},{"release",0,release,0,0,0,napi_default,0},{"testPointer",0,testPointer,0,0,0,napi_default,0},{"testClick",0,testClick,0,0,0,napi_default,0},{"testRightClick",0,testRightClick,0,0,0,napi_default,0},{"testKey",0,testKey,0,0,0,napi_default,0},{"testCharacter",0,testCharacter,0,0,0,napi_default,0},{"testDialogButtons",0,testDialogButtons,0,0,0,napi_default,0},{"paneCorners",0,paneCorners,0,0,0,napi_default,0}};
  napi_define_properties(e,exports,sizeof(d)/sizeof(d[0]),d);installMouseInputLanguage(e,exports);return exports;
 }
 NAPI_MODULE(mouse_native_menu,init)

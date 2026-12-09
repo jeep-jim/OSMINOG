@@ -1,0 +1,42 @@
+{
+  "node": "v24.22.3",
+  "platform": "linux",
+  "arch": "x64",
+  "actualBindingArray": "BigInt64Array",
+  "scope": "portable actual Node internal Stats conversion from synthetic bindings containing original Source19 inode values; no Darwin fstat or native run",
+  "rows": [
+    {
+      "endpoint": "materialRead",
+      "pythonUnsigned": "12812794108142975752",
+      "nodeSigned": "-5633949965566575864",
+      "fifo": true,
+      "uid": "501",
+      "device": "0",
+      "linkCount": "0",
+      "directComparison": false,
+      "unsignedBits": "12812794108142975752"
+    },
+    {
+      "endpoint": "packetRead",
+      "pythonUnsigned": "16363441625803568801",
+      "nodeSigned": "-2083302447905982815",
+      "fifo": true,
+      "uid": "501",
+      "device": "0",
+      "linkCount": "0",
+      "directComparison": false,
+      "unsignedBits": "16363441625803568801"
+    },
+    {
+      "endpoint": "packetWrite",
+      "pythonUnsigned": "4871635168919799658",
+      "nodeSigned": "4871635168919799658",
+      "fifo": true,
+      "uid": "501",
+      "device": "0",
+      "linkCount": "0",
+      "directComparison": true,
+      "unsignedBits": "4871635168919799658"
+    }
+  ]
+}

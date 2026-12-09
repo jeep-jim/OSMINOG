@@ -391,6 +391,9 @@ async function install({browser,store,ipcMain,trusted,win,powerMonitor,screen,pl
   }
   if(action==='open-room-slot'){if(!['darwin','win32'].includes(platform))throw Error('Unknown desktop action');return serial(()=>openRoomSlot(event,args));}
   if(!['switch','add','rename','apply-mode','previews','remember-preview','move-tab','detach-preview','close-tab','pin-pane','history-state','undo','redo','restore-layout'].includes(action))throw Error('Unknown desktop action');
+  // Optional installed diagnostics stamp the actual trusted IPC receipt before
+  // serial work can wait. The context never changes capture policy or state.
+  const previewObservation=action==='previews'?previews.observeRequest(event,args.noraObservation):null;
   // Validate a mode before accepting any accompanying preferences.
   const mode=action==='apply-mode'?Modes.get(args.mode):null;
   const run=async()=>{
@@ -409,7 +412,7 @@ async function install({browser,store,ipcMain,trusted,win,powerMonitor,screen,pl
     const moved=bank.detachPreview(args.id,args.pane,rawLiveState().tabs),native=browser.tabs.get(args.id);delete native.previewOf;native.lane='main';previews.drop(args.id);
     await oldSave();await persist();const result={state:state(),preferences:bank.preferences(),previews:previews.snapshot(),moved};browser.emit();return result;
    }
-   if(action==='previews'||action==='remember-preview'){await previews.capture();await persist();return previews.snapshot();}
+   if(action==='previews'||action==='remember-preview'){await previews.capture(previewObservation);await persist();return previews.snapshot();}
    if(['undo','redo','restore-layout'].includes(action)){
     bank.finishHistoryGroup();const history=bank.historyState(),available=action==='restore-layout'?args.historyId!==history.currentId:action==='undo'?history.canUndo:history.canRedo;let changed=false;
     if(available){

@@ -1,0 +1,13 @@
+test_controls_and_stored_fields_require_exact_numeric_types (test_mouse665_theme_temperatures.ThemeTemperaturesEvidence.test_controls_and_stored_fields_require_exact_numeric_types) ... ok
+test_fresh_startup_and_original_fixture_restoration_are_required (test_mouse665_theme_temperatures.ThemeTemperaturesEvidence.test_fresh_startup_and_original_fixture_restoration_are_required) ... ok
+test_guest_requires_applied_palette_and_the_same_loaded_owned_document (test_mouse665_theme_temperatures.ThemeTemperaturesEvidence.test_guest_requires_applied_palette_and_the_same_loaded_owned_document) ... ok
+test_missing_glass_profile_or_cross_theme_edit_is_rejected (test_mouse665_theme_temperatures.ThemeTemperaturesEvidence.test_missing_glass_profile_or_cross_theme_edit_is_rejected) ... ok
+test_product_css_and_three_distinct_profiles_survive_two_synthetic_processes (test_mouse665_theme_temperatures.ThemeTemperaturesEvidence.test_product_css_and_three_distinct_profiles_survive_two_synthetic_processes) ... ok
+test_programmatic_or_missing_native_input_is_rejected (test_mouse665_theme_temperatures.ThemeTemperaturesEvidence.test_programmatic_or_missing_native_input_is_rejected) ... ok
+test_reader_checks_actual_png_bytes_and_visible_swatch_pixels (test_mouse665_theme_temperatures.ThemeTemperaturesEvidence.test_reader_checks_actual_png_bytes_and_visible_swatch_pixels) ... ok
+test_wrong_dom_controls_stale_css_and_unsettled_material_are_rejected (test_mouse665_theme_temperatures.ThemeTemperaturesEvidence.test_wrong_dom_controls_stale_css_and_unsettled_material_are_rejected) ... ok
+
+----------------------------------------------------------------------
+Ran 8 tests in 0.369s
+
+OK

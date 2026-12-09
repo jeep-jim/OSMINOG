@@ -1,0 +1,59 @@
+{
+  "fixtureOnly": true,
+  "actualNative": false,
+  "source": {
+    "head": "91250fda741ab8f65d9decd130a9abbbc64cd0b3",
+    "files": {
+      "desktop/mouse-global-capture.cjs": "69ecc5cb1454bab5429244742a6b425af9a1ad71ae2ccd7572f8c20ccb5ce009",
+      "desktop/mouse-capture-policy.cjs": "e3728268921d44060410ad887fca5e56ef92004b3a1b51331f6e176e0afc2ea3"
+    }
+  },
+  "pending": null,
+  "busy": false,
+  "activeSession": 0,
+  "pickerWithOwnedMenu": true,
+  "events": [
+    {
+      "kind": "message",
+      "name": "mouse:capture-session"
+    },
+    {
+      "kind": "legacy-reject",
+      "menu": {
+        "owned": true,
+        "menuCount": 1,
+        "windowNumber": 42,
+        "menuBeganAt": 2000,
+        "screenAlreadyAllowed": true
+      }
+    },
+    {
+      "kind": "native",
+      "menu": {
+        "owned": true,
+        "menuCount": 1,
+        "windowNumber": 42,
+        "menuBeganAt": 2000,
+        "screenAlreadyAllowed": true
+      }
+    },
+    {
+      "kind": "picker",
+      "menu": {
+        "owned": true,
+        "menuCount": 1,
+        "windowNumber": 42,
+        "menuBeganAt": 2000,
+        "screenAlreadyAllowed": true
+      }
+    },
+    {
+      "kind": "message",
+      "name": "mouse:capture-session"
+    },
+    {
+      "kind": "message",
+      "name": "mouse:global-capture-state"
+    }
+  ]
+}

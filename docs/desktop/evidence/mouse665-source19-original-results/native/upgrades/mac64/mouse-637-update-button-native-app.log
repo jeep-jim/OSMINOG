@@ -1,0 +1,19 @@
+Debugger listening on ws://127.0.0.1:49472/149745fe-0e1c-43f9-be12-68db2000eed8
+For help, see: https://nodejs.org/learn/getting-started/debugging
+Debugger attached.
+(node:50206) MaxListenersExceededWarning: Possible EventEmitter memory leak detected. 11 closed listeners added to [BaseWindow]. MaxListeners is 10. Use emitter.setMaxListeners() to increase limit
+(Use `Mouse Browser --trace-warnings ...` to show where the warning was created)
+(node:50206) MaxListenersExceededWarning: Possible EventEmitter memory leak detected. 11 will-quit listeners added to [EventEmitter]. MaxListeners is 10. Use emitter.setMaxListeners() to increase limit
+(node:50206) MaxListenersExceededWarning: Possible EventEmitter memory leak detected. 11 did-start-navigation listeners added to [WebContents]. MaxListeners is 10. Use emitter.setMaxListeners() to increase limit
+(node:50206) MaxListenersExceededWarning: Possible EventEmitter memory leak detected. 11 did-start-navigation listeners added to [WebContents]. MaxListeners is 10. Use emitter.setMaxListeners() to increase limit
+MOUSE_READY 6.0.64
+MOUSE_637_BUTTON_CLICK {"selector":"#mouse-avatar-picker .avatar-picker-footer [data-avatar-action=\"cancel\"]","trusted":true,"type":"click","button":0,"x":676,"y":600,"at":1796740539493}
+MOUSE_637_BUTTON_CLICK {"selector":"#settings-button","trusted":true,"type":"click","button":0,"x":988,"y":647,"at":1796740540117}
+MOUSE_637_BUTTON_CLICK {"selector":"#settings-sidebar-update","trusted":true,"type":"click","button":0,"x":420,"y":599,"at":1796740541444}
+MOUSE_637_BUTTON_CLICK {"selector":"#update-download","trusted":true,"type":"click","button":0,"x":294,"y":519,"at":1796740542553}
+Debugger ending on ws://127.0.0.1:49472/149745fe-0e1c-43f9-be12-68db2000eed8
+For help, see: https://nodejs.org/learn/getting-started/debugging
+MOUSE_637_BUTTON_CLICK {"selector":"#update-install","trusted":true,"type":"click","button":0,"x":314,"y":505,"at":1796740548933}
+MOUSE_EXIT_SAVED
+MOUSE_WINDOW_CLOSED
+MOUSE_APP_QUIT

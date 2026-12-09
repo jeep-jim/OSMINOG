@@ -1,0 +1,41 @@
+{
+  "schema": 1,
+  "scope": "Independent bounded source review and focused controls, not installed acceptance",
+  "decision": "APPROVE all three original0e9 follow-up items",
+  "checkpoint": "9f15355c46bc4ae1497756b1cf1c35c32d6038f5",
+  "soleParent": "0e9fc31664f5f45407922f1c4f60a1be356f978c",
+  "integratedAs": "340104daac3c5e98db767a3853a42840b371f1c1",
+  "changedHashes": {
+    "desktop/mouse-665-theme-temperatures-smoke.cjs": "7a507797b291ae3989030a312f754f3eec6cfa9157d6a12ca62a62aa2746c596",
+    "desktop/mouse-665-theme-temperatures-smoke.test.cjs": "48a8c006db3149c69e5aed0e14bf22c9d095e36c7864393b277d7f458cca4fd9",
+    "desktop/mouse-665-ui-smoke.cjs": "a125edb1d1cc58593f715ef16e1cb0e09bb8e5f14661b6065cb759e66e62bc84",
+    "tools/mouse665-macos-native.py": "f9a00caefadb006950167abfca4dbd39da984da17bff319a6648ae0ba86b4311",
+    "tools/mouse665-theme-temperatures-evidence.py": "1b24c39557a9f412335dabe7952b5c8426ff10126fa63372e55be5eb8214eaed",
+    "tools/test_mouse665_native_entrypoints.py": "bd52837c3d31d7d8bbcd74d79f8a0fc0690ed9aa1907e06c71b5f24e3134e1cd",
+    "tools/test_mouse665_theme_temperatures.py": "145446fa6840d7681a999c7fbb5bc54bf0ed71df3c4bb1ee52b6cfb28106f2e9"
+  },
+  "observed": [
+    "Both installed WRITE and READ pass actual browser/pageId/url to guest observer",
+    "Observer reads main state, waits for delivery, then reads actual isolated world1296 state without setting its own tone",
+    "Independent reader derives selected white/black palette and binds page identity to original profilePersistence id and URL hash",
+    "All three theme visits retain WebContents/document identity/navigation epoch/timeOrigin",
+    "Exact control and stored field types reject bool/integer aliases",
+    "Changed settings UI test and existing page-tone source are fingerprinted; runtime helper packaged and tests/readers source-only"
+  ],
+  "independentFocusedControls": {
+    "actualGuestHelperTestsPassed": 2,
+    "positiveReaderPassed": true,
+    "targetedMutationsRefused": 7
+  },
+  "rootIntegratedTests": {
+    "mandatoryNode": 11,
+    "temperatureReader": 8,
+    "sourceEntrypoints": 12,
+    "allPassed": true
+  },
+  "additionalOriginalFiles": 0,
+  "totalNewTemperaturePNGs": 6,
+  "coreInventory": 106,
+  "actualMacExecutionVerified": false,
+  "osComposedTemperaturePNGs": false
+}

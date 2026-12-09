@@ -1,0 +1,13 @@
+{
+  "argv": [
+    "node",
+    "--test",
+    "--test-name-pattern=^installed room close",
+    "mouse-room-tabs.test.cjs"
+  ],
+  "cwd": "desktop",
+  "returncode": 0,
+  "bytes": 210,
+  "sha256": "b24bc98f4aeb694ea4c1ef321c8e7c00d3b6f022e55bfb1fa08bb5d2a748b314",
+  "scope": "One new focused installed-probe/reader regression only"
+}

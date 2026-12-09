@@ -1,0 +1,68 @@
+{
+  "schema": 1,
+  "baseSource": "0c753d7e9733641aabef85fc6e19a45bbb0ccee5",
+  "localCodeCommit": "c28d1dfcee9e113c223279f1d94e2f0c09f636ab",
+  "nativeAcceptance": false,
+  "publicationActivated": false,
+  "rootBoundedReview": "APPROVE after reading exact four-file diffs and author results; no repeated broad suite",
+  "changes": {
+    "escapeReader": {
+      "authorCommit": "22e1a5ceafea872d2a01e794a66758a9e7bbb271",
+      "rootCommit": "0520e24f0fa8229285c9d3043ead7d92d8873e7b",
+      "scope": "Strict int native ledger fields match JS equality; no native behavior, timing, geometry or pixels changed",
+      "python": {
+        "tests": 4,
+        "pass": 4
+      },
+      "node": {
+        "tests": 4,
+        "pass": 4
+      },
+      "oldReaderNegativeControl": {
+        "source": "043c98e475664b74184841ccdb64916d7068e9ab",
+        "testMethods": 2,
+        "expectedFailingSubtests": 8,
+        "errors": 0
+      },
+      "logChronology": "Initial focused run in tool transcript; same narrow checks rerun once to retain raw output"
+    },
+    "signedSave": {
+      "authorCommit": "12287703a7c728cda029448362f5d0dc08a1f055",
+      "rootCommit": "c28d1dfcee9e113c223279f1d94e2f0c09f636ab",
+      "scope": "Atomic observed offer and visible usable Save control share original 20000ms deadline; safe before/after state labels; existing startup diagnostics preserved",
+      "node": {
+        "tests": 9,
+        "pass": 9
+      },
+      "python": {
+        "tests": 22,
+        "pass": 22
+      },
+      "negativeControls": [
+        "Exact Source9 caller fails premature open assertion against actual shipped async presentOffer",
+        "Exact1e658 caller fails deadline regression for late candidate"
+      ],
+      "nativeCauseBoundary": "The original unlabelled native false-versus-true failure does not identify its exact predicate; deterministic source regression establishes the race"
+    }
+  },
+  "sourceFileHashes": {
+    "tools/mouse665-account-upgrade.cjs": "d247a5a5ad075194ad5c70111da3b919d494806fd9c376df6404f27f08e48366",
+    "tools/mouse665-account-upgrade.test.cjs": "d0c54d8c765d93aaf51d0052b54a169d75aa0f5339ba13558d2683a2fef5f8eb",
+    "tools/mouse665-fullscreen-evidence.py": "6f48ca12f1e3a770a6902913e70faea9f608a6bc18eb159886b11de26beb2266",
+    "tools/test_mouse665_fullscreen_escape.py": "03bf4156b8fad6bc9a7bf7713592fd8feb800511cc17164e2dec459a42b06cbb"
+  },
+  "evidenceFiles": {
+    "escape-reader-and-old-control.log": {
+      "size": 4474,
+      "sha256": "ba3df71be6644ae989b782db0c1962fcd76b7646589062745a79be3022ad2a36"
+    },
+    "signed-save-deadline.log": {
+      "size": 3755,
+      "sha256": "a00ea523946e8fd69c282135ece1687d119e8479b210f7d27fea7c5dbac114fb"
+    },
+    "escape-node-contract.log": {
+      "size": 497,
+      "sha256": "1104547af2b1f4c2e935caae3ed5c2f3add3c1f8de91ff077f4b3763920c5355"
+    }
+  }
+}

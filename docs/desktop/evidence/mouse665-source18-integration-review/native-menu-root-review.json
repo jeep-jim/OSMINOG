@@ -1,0 +1,64 @@
+{
+  "schema": 1,
+  "verdict": "SCOPED_APPROVE_FOR_DIAGNOSTIC_INTEGRATION_ONLY",
+  "author": "5b7c6c184124f1c52c775c489f8ae619d303774d",
+  "authorTree": "99c197a997cd5b4cf64c2f04c7ed52cfebb937be",
+  "soleParent": "3be3fd9179bef4f51c083b4a8d33d51bbf9208d8",
+  "integratedAt": "56e8523b7e855415862b30ee321ba342ec90c913",
+  "method": "Root inspected the complete native headers, their original dequeue integration, JavaScript stage readback/cleanup, test changes and inventory/build integration. This review did not run another native or broad test suite.",
+  "exactAuthoredFilesInIntegration": [
+    "desktop/mouse-665-native-capture-priority.test.cjs",
+    "desktop/mouse-665-native-menu-capture-smoke.cjs",
+    "desktop/mouse-native-build.cjs",
+    "desktop/mouse-native/capture-priority-napi.h",
+    "desktop/mouse-native/capture-priority-observation-napi.h",
+    "desktop/mouse-native/capture-priority-observation.h",
+    "docs/desktop/evidence/mouse665-source17-native-menu/README.md",
+    "docs/desktop/evidence/mouse665-source17-native-menu/diagnosis.json",
+    "docs/desktop/evidence/mouse665-source17-native-menu/native-menu-capture65.json",
+    "docs/desktop/evidence/mouse665-source17-native-menu/original-helper.cjs.txt",
+    "docs/desktop/evidence/mouse665-source17-native-menu/primary-provenance.json",
+    "tools/test_mouse665_native_entrypoints.py"
+  ],
+  "additiveMetadataMerge": "tools/mouse665-macos-native.py retains the header boundary inventory and both new native observation headers/docs; full combined source closure will be recorded by mandatory preflight.",
+  "originalRawMatchesVerifiedArchive": {
+    "bytes": 56924,
+    "sha256": "1efaa5872a9a170e6c5fe144d509133cfab249fb73eeb3bef07947bf98d1b848"
+  },
+  "frozenSource17HelperByteExact": true,
+  "retainedFilesByteExactAtAuthorAndIntegration": {
+    "desktop/mouse-native-menu.mm": "cf2544aa4155ad523db87ea1947ab2c2135902f5876a87f9fefa8c543b2b4a3f",
+    "desktop/mouse-native/capture-priority-policy.h": "0cfb07127452d2899ca215d4d6f1fd2539710a70c86635e164ca72a4cd446196",
+    "desktop/mouse-global-capture.cjs": "1af32d0c40427717bfb6d00fd8a176a82737633180d802dfaefa544b04421475",
+    "tools/mouse665-native-menu-capture-evidence.py": "3252b25c719b0c89c01a4b600518741ce9d17b7431905b0d3621e6d89b455182",
+    "tools/mouse665-capture-preservation-evidence.py": "33fd2962a04f4da3e5ab92a3a63032b5b97a141424fe05c2026ef49429b2feec",
+    "tools/mouse665-notebook-core.py": "2597adeb010c8310d8efd884c84c5c1f0c569ff7dc952676f9996ae5ad4cb9cb",
+    ".github/workflows/mouse-macos-ui65.yml": "8ce6967f67e641420b2c2dfd8ffa4bd9d51a0372180bc5a023c06f48f5d715c1"
+  },
+  "findings": [
+    "Recording is gated by existing native CI input permission, main thread, installed 6.0.65 bundle and the Notebook WRITE argument.",
+    "Only original own-app nextEvent results are inspected: key-code0 or SystemDefined; no characters, arbitrary key text, data1/data2 or foreign-window details.",
+    "Recorder is limited to16 rows and20s, PID/window/menu epoch/token bound; the scenario retains its original15-second wait.",
+    "Policy result, held state, captureBusy/delivery readiness and TSFN enqueue result are observed without changing the actual decision or returned event.",
+    "Public Carbon event metadata reads do not register a new handler, hotkey, event monitor or tap.",
+    "Stage snapshots and original failure are saved before menu cleanup; observation errors remain diagnostic and cannot replace original timeout.",
+    "Current native export presence is required at build; raw original Source17 failure is still a failure."
+  ],
+  "limits": [
+    "Objective-C++ compilation and actual macOS delivery remain pending.",
+    "This does not claim to fix the shortcut or establish why the original event was not delivered.",
+    "Independent native-header peer accepted the c34 follow-up; the original5b block remains preserved."
+  ],
+  "followup": {
+    "commit": "c34cc38824a1cd118a2a044e2c5641e1e8602f79",
+    "tree": "7aebeaf298f88159e5433c1cf9ceb4e52af03bc0",
+    "original5bBlockRetainedIn": "native-menu-independent-5b-blocked.json",
+    "reason": "Apple AssertMacros function-like check macro collides with the new five-argument method.",
+    "fix": "Only method and one NAPI call renamed checkOwnershipInterval. Root verified both reverse-renamed files are byte-identical to5b.",
+    "rootRuntimeBytesInverseRenameVerified": true,
+    "macroDisabledOrUndefined": false,
+    "independentFinalPeer": "native-menu-independent-c34-approved.json",
+    "independentFinalPeerSHA256": "6ffb96238172a51e54eae77482806e4673ee50d2c001ba28d2b76daf6c42c2c3",
+    "scope": "Exact Apple header portable compile reproduction closed; actual SDK/native run remains pending."
+  }
+}

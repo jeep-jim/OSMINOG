@@ -6,7 +6,16 @@ const MAX_IMAGES=120,MAX_BYTES=512*1024,MAX_EDGE=800,MAX_CACHE_BYTES=64*1024*102
 const site=url=>{try{return new URL(url).hostname||'Новая вкладка';}catch{return'';}};
 class DesktopPreviews{
  constructor({browser,bank,state,now=Date.now,fromBitmap=(bitmap,size)=>require('electron').nativeImage.createFromBitmap(bitmap,size)}){Object.assign(this,{browser,bank,state,now,fromBitmap});this.cache=new Map();this.pending=new Map();this.attempts=new Map();this.captureWaiters=[];this.activeCaptures=0;this.generation=0;this.disposed=false;this.locked=false;this.diagnostic=null;}
- enableDiagnostics(){this.diagnostic={captures:0,resizes:0,bitmapCopies:0,jpegEncodes:0,cacheHits:0,resizeMs:0,jpegMs:0};}
+ enableDiagnostics({observeRequest=null}={}){this.diagnostic={captures:0,resizes:0,bitmapCopies:0,jpegEncodes:0,cacheHits:0,resizeMs:0,jpegMs:0};this.captureRequestObserver=observeRequest;}
+ observeRequest(event,marker){if(!this.diagnostic||typeof this.captureRequestObserver!=='function')return null;try{return this.captureRequestObserver(event,marker);}catch{this.diagnostic.observationErrors=(this.diagnostic.observationErrors||0)+1;return null;}}
+ captureNative(wc,id,context){
+  const observed=!!this.diagnostic,previous=this.captureObservation;
+  if(observed)this.captureObservation=Object.freeze({context:context??null,tabId:id,webContentsId:wc.id});
+  // The receipt exists only during this original synchronous invocation. It
+  // cannot leak into an unrelated capture while the returned promise awaits.
+  try{return wc.capturePage(undefined,{stayHidden:true,stayAwake:false});}
+  finally{if(observed)this.captureObservation=previous;}
+ }
  diagnostics(){return this.diagnostic?{enabled:true,...this.diagnostic,entries:this.cache.size,retainedBitmaps:[...this.cache.values()].filter(e=>e.bitmap).length,retainedBytes:this.cacheBytes(),activeCaptures:this.activeCaptures,queued:this.captureWaiters.length,pending:this.pending.size,generation:this.generation,locked:this.locked,disposed:this.disposed}:{enabled:false};}
  cacheBytes(){return[...this.cache.values()].reduce((bytes,entry)=>bytes+entry.bytes,0);}
  trim(){let bytes=this.cacheBytes();while(this.cache.size>MAX_IMAGES||bytes>MAX_CACHE_BYTES){const [id,entry]=this.cache.entries().next().value;bytes-=entry.bytes;this.cache.delete(id);}}
@@ -49,7 +58,7 @@ class DesktopPreviews{
   if(this.captureWaiters.length>=MAX_CAPTURE_QUEUE)return Promise.resolve(null);
   return new Promise(resolve=>this.captureWaiters.push(resolve));
  }
- async captureOne(id){
+ async captureOne(id,context=null){
   if(this.disposed||this.locked||this.browser.disposed||this.pending.has(id))return this.pending.get(id);
   const live=this.live(id);if(!live||!live.t.visible||this.bank.members[id]!==this.bank.active)return;
   const {t,wc}=live,desk=this.bank.active,generation=this.generation,epoch=t.navigationEpoch||0,url=wc.getURL?.()||t.url||'';
@@ -59,16 +68,16 @@ class DesktopPreviews{
    this.attempts.delete(id);this.attempts.set(id,{page:t,epoch,url,desk,at:this.now()});while(this.attempts.size>MAX_IMAGES)this.attempts.delete(this.attempts.keys().next().value);
    // A preview can finish after Nora has acquired its native hold. Never let
    // that in-flight readback wake a guest above the shell's modal surface.
-   if(this.diagnostic)this.diagnostic.captures++;const image=await wc.capturePage(undefined,{stayHidden:true,stayAwake:false});
+   if(this.diagnostic)this.diagnostic.captures++;const image=await this.captureNative(wc,id,context);
    if(this.disposed||this.locked||this.browser.disposed||generation!==this.generation||desk!==this.bank.active||!t.visible||!this.valid(id,{page:t,epoch,url,desk})||image.isEmpty?.())return;
    this.rememberImage(id,image,{page:t,epoch,url,desk});
   }catch{}finally{release?.();if(this.pending.get(id)===work)this.pending.delete(id);}})();
   this.pending.set(id,work);return work;
  }
- async capture(){
+ async capture(context=null){
   if(this.disposed||this.locked)return;
   const ids=this.state().tabs.filter(t=>!t.internal&&this.bank.members[t.id]===this.bank.active&&this.live(t.id)?.t.visible).slice(0,12).map(t=>t.id);
-  let timeout;try{await Promise.race([Promise.all(ids.map(id=>this.captureOne(id))),new Promise(resolve=>{timeout=setTimeout(resolve,250);})]);}finally{clearTimeout(timeout);}
+  let timeout;try{await Promise.race([Promise.all(ids.map(id=>this.captureOne(id,context))),new Promise(resolve=>{timeout=setTimeout(resolve,250);})]);}finally{clearTimeout(timeout);}
  }
  async thumbnail(id){
   const generation=this.generation,desk=this.bank.active,live=this.live(id);

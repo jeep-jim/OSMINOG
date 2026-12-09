@@ -1,0 +1,16 @@
+test_complete_native_matrix_and_actual_pngs (test_mouse665_capture_preservation.NativeRefusals.test_complete_native_matrix_and_actual_pngs) ... ok
+test_exact_nora_root_hits_keep_the_full_native_matrix_and_png_checks (test_mouse665_capture_preservation.NativeRefusals.test_exact_nora_root_hits_keep_the_full_native_matrix_and_png_checks) ... ok
+test_hints_reject_stale_focus_query_empty_results_and_missing_actual_rows (test_mouse665_capture_preservation.NativeRefusals.test_hints_reject_stale_focus_query_empty_results_and_missing_actual_rows) ... ok
+test_refuses_local_page_pixels_overwriting_an_open_panel (test_mouse665_capture_preservation.NativeRefusals.test_refuses_local_page_pixels_overwriting_an_open_panel) ... ok
+test_refuses_menu_removed_from_real_screen_even_when_editor_matches (test_mouse665_capture_preservation.NativeRefusals.test_refuses_menu_removed_from_real_screen_even_when_editor_matches) ... ok
+test_refuses_missing_scenes_fake_input_bindings_and_cancel_losses (test_mouse665_capture_preservation.NativeRefusals.test_refuses_missing_scenes_fake_input_bindings_and_cancel_losses) ... ok
+test_refuses_native_menu_dequeue_timing_ownership_or_missing_case (test_mouse665_capture_preservation.NativeRefusals.test_refuses_native_menu_dequeue_timing_ownership_or_missing_case) ... ok
+test_refuses_native_screenshot_missing_glyph_even_when_editor_matches_it (test_mouse665_capture_preservation.NativeRefusals.test_refuses_native_screenshot_missing_glyph_even_when_editor_matches_it) ... ok
+test_refuses_tampered_png_and_decoded_identity (test_mouse665_capture_preservation.NativeRefusals.test_refuses_tampered_png_and_decoded_identity) ... ok
+test_root_footer_refuses_boolean_foreign_extra_overlap_and_incomplete_witnesses (test_mouse665_capture_preservation.NativeRefusals.test_root_footer_refuses_boolean_foreign_extra_overlap_and_incomplete_witnesses) ... ok
+test_real_input_matrix_focus_and_outside_dismissal_are_mandatory (test_mouse665_capture_preservation.RendererSchemaRefusals.test_real_input_matrix_focus_and_outside_dismissal_are_mandatory) ... ok
+
+----------------------------------------------------------------------
+Ran 11 tests in 8.317s
+
+OK

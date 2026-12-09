@@ -1,0 +1,116 @@
+{
+  "schema": "mouse65-source19-installed-plugins-review/v1",
+  "decision": "INSTALLED_PROOF_HANDOFF_PENDING",
+  "scope": "Read-only completed frozen proof/metadata and existing installed entrypoints; backend and UI semantic reviews assigned to other peers.",
+  "mainReadback": {
+    "repository": "jeep-jim/OSMINOG",
+    "ref": "main",
+    "path": "docs/desktop/2026-12-08-mouse665-session-vault-fullscreen.md",
+    "blob": "0bf5ebc5b536d0e75d5133f7218bf28acc827f61",
+    "localSnapshot": "/mouse65-artifacts/source19-installed-plugins-review/main-task.md",
+    "sha256": "396815de9c9ac4c39125a444bd215e71e9b8a8d3f4ac9ff2cb3713ebcdf5deef",
+    "initialAndFinalFetchSameBlob": true,
+    "installedProofStillMarkedPending": true
+  },
+  "reviewedFrozenMetadata": {
+    "commit": "37bc7324546347557e2701c8c1b469b8f134fbbd",
+    "path": "tools/mouse665-macos-native.py",
+    "gitBlob": "0eb032a7094e7995529adf7e65cd39b816e6011f",
+    "bytes": 12875,
+    "sha256": "1ca51fca5e9136ae467c21fa9bc357cdb2e53379a79fed27d9afe2165e9a2ff3",
+    "changes": "Six additive lines; four OWNED_FILES entries. Runtime CJS/CRX admitted to existing packaged filter; test remains source-only.",
+    "addedPaths": [
+      "desktop/mouse-extension-defaults.cjs",
+      "desktop/mouse/extension-defaults/google-translate.crx",
+      "desktop/mouse-extensions.cjs",
+      "desktop/mouse-extensions.test.cjs"
+    ],
+    "metadataIsAncestorOfFinalBackend48": false,
+    "integrationRequirement": "Combine 37bc metadata additions with backend final48/cb68; final48 alone omits these Mac source/package fingerprints."
+  },
+  "existingInstalledPaths": {
+    "mac": {
+      "commit": "37bc7324546347557e2701c8c1b469b8f134fbbd",
+      "path": "desktop/mouse-665-extensions-smoke.cjs",
+      "gitBlob": "d28c1a295329a007148e8a3d4182cff32f90115b",
+      "bytes": 14450,
+      "sha256": "6119f536e971ff4df281b0e505a7a1c0d68a11a822aa6a5c1cf6da6299e57396",
+      "installedPlatformGuard": "darwin",
+      "arch": "arm64",
+      "existingPurpose": "Generated unpacked extension; fixture-supplied folder/consent and actual UI actions",
+      "explicitChromeWebStoreVerified": false,
+      "officialDefaultIDAsserted": false,
+      "defaultDisabledOrRemovedAcrossRelaunchAsserted": false,
+      "relevantLineNumbers": {
+        "app.isPackaged": 43,
+        "chromeWebStoreVerified:false": 45,
+        "const files=": 78,
+        "set-enabled": 98,
+        "selector('remove')": 104
+      }
+    },
+    "windows": {
+      "commit": "d9a33f2429705781d238d952866ba28dff97ab17",
+      "path": "desktop/mouse-665-windows-extensions-smoke.cjs",
+      "gitBlob": "9b92d7bbfb26fbc3000e56239d89e2422748e1ee",
+      "bytes": 14374,
+      "sha256": "e1176d329d5004b21c586c18cecabe0d9ed948f281ce5db85014f54e1f67f133",
+      "installedPlatformGuard": "win32",
+      "arch": "x64",
+      "existingPurpose": "Generated unpacked extension; fixture-supplied folder/consent and actual UI actions",
+      "explicitChromeWebStoreVerified": false,
+      "officialDefaultIDAsserted": false,
+      "defaultDisabledOrRemovedAcrossRelaunchAsserted": false,
+      "relevantLineNumbers": {
+        "app.isPackaged": 43,
+        "chromeWebStoreVerified:false": 45,
+        "const files=": 78,
+        "set-enabled": 98,
+        "selector('remove')": 104
+      }
+    }
+  },
+  "windowsSourcePackageCoverage": {
+    "commit": "d9a33f2429705781d238d952866ba28dff97ab17",
+    "common": {
+      "commit": "d9a33f2429705781d238d952866ba28dff97ab17",
+      "path": "tools/mouse665-windows-common.py",
+      "gitBlob": "b5c0a792023c902570c4268a4e2a0c8e84ad0e3c",
+      "bytes": 20305,
+      "sha256": "420d695e895f6a6075a7895ed25c8bef72fb3663d0a269c6aa47e0d410bffc1c"
+    },
+    "sourcePaths": "All tracked desktop/tools/shared/identity inputs, including CRX; no text-only extension filter.",
+    "runtimePatterns": [
+      "mouse/**/*",
+      "mouse-extension-*.cjs"
+    ],
+    "sourceAndInstalledASARBytesComparedByExistingInspectPackage": true,
+    "actualInstalledPackageInspectedHere": false
+  },
+  "pinnedPackage": {
+    "id": "aapbdbdomjkkjkaonfhkkikfgjllcleb",
+    "versionPin": "2.0.18",
+    "bytes": 1156366,
+    "sha256": "f2717e06e01c458959f5935c45eb2bff9286ca66cff0fc51980803f3a3dbd1fd",
+    "macAndWindowsFrozenCRXBytesMatchedPin": true,
+    "signatureVerificationRerunByThisReviewer": false
+  },
+  "pendingOwnerRequirements": [
+    "Frozen completed amendment to the existing installed Mac and Windows proof paths, with exact author SHA and source fingerprint closure; retain existing synthetic extension/lifecycle proof.",
+    "Installed normal-profile UI: actual visible usable Plugins entry beside the Mouse logo, opening its manager with retained platform-native input and original raw screenshot/geometry evidence.",
+    "Actual pinned official Translate 2.0.18 entry loaded from the packaged CRX in a fresh normal profile, with exact store ID/version/bytes/verification and installed payload binding; no fixture substitute or first-start download claim.",
+    "Actual default-extension disable and explicit removal remain preserved after a new installed app PID/restart; retain existing manually installed/pinned state and profile/private boundaries.",
+    "Independent readers require the new raw assertions and source/artifact bindings on both platforms; metadata inclusion or portable tests alone cannot produce native acceptance.",
+    "Final accepted successor must include the mandatory UI/backend/proof handoffs; the unchanged Source18 diagnostic cannot be claimed as final plugin acceptance."
+  ],
+  "limits": {
+    "completedInstalledProofCommitFound": false,
+    "searchBoundary": "Fresh Main twice plus relevant shared frozen commits/entrypoint history; no claim about unfinished foreign WIP.",
+    "newSuiteOrProductWritten": false,
+    "suitesRun": false,
+    "OSInput": false,
+    "foreignTreeEdits": false,
+    "source18Edits": false,
+    "actualNativeAcceptance": false
+  }
+}

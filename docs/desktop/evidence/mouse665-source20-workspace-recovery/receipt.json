@@ -1,0 +1,31 @@
+{
+  "schema": 1,
+  "createdAt": "2026-12-08T15:28:13.377958+00:00",
+  "scope": "Canonical owned worktree recovery and frozen evidence readback after executor reset",
+  "macBeforeRecoveryAndAfter": "c12eb5842d5c46566d621529e0fcb81dc09e0a37",
+  "windowsBeforeRecoveryAndAfter": "50358d88cbac5623b4aadbfeaa352188af5a270c",
+  "macTrackedFiles": 4082,
+  "windowsTrackedFiles": 3925,
+  "allTrackedGitBlobHashesVerified": true,
+  "originalOwnMetadataBackedUp": true,
+  "foreignWorktreesOrRefsModified": false,
+  "uncommittedPopupWorkLost": true,
+  "popupReconstructionOwnedByOriginalAuthor": true,
+  "lostTemporaryLogsRecreatedAsOriginal": false,
+  "earlierOfflineCheckpoint": "docs/desktop/evidence/mouse665-source20-offline-20261208.json on main, created by2c94201141ee73591b2eea87a16fcc92b3783f0d",
+  "nativeOrPublishAcceptance": false,
+  "files": {
+    "source20-prep.json": {
+      "bytes": 416,
+      "sha256": "89fa2d3b1f9110a3ef6f2ea24e36fe71e5880d838ef42655704fea7022180e97"
+    },
+    "windows-document-fixture-root-review.json": {
+      "bytes": 916,
+      "sha256": "01a2b9980c121459a754368f5bfc03580744badce2dd76b6be973d730bd22a13"
+    },
+    "windows65-final.json": {
+      "bytes": 420,
+      "sha256": "62ac6d3e1b33a2564d83615fd002844699cd6af732162ab768622f29c09d5c37"
+    }
+  }
+}

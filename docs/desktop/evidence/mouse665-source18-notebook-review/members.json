@@ -1,0 +1,690 @@
+[
+  {
+    "name": "appearance-dark-cancel-sampling.png",
+    "bytes": 88845,
+    "sha256": "cc04629da8fe69c4e16c479cbd676f71a28dafad68e40f23d0cee2598c93cb7e",
+    "crc32": "2f73ffb9",
+    "compressedBytes": 82906,
+    "mode": 33188
+  },
+  {
+    "name": "appearance-dark-cancel-sampling-display.png",
+    "bytes": 14761,
+    "sha256": "97bff2331175d5114f06cbef8d1489e15a7d51d1d417623cc369c02114752ccf",
+    "crc32": "15389555",
+    "compressedBytes": 13945,
+    "mode": 33188
+  },
+  {
+    "name": "appearance-dark-hex.png",
+    "bytes": 263983,
+    "sha256": "d970b94c79111a153c86648be4aff1527754031e929bc0b160969098cddfb25d",
+    "crc32": "7aeed3c5",
+    "compressedBytes": 261633,
+    "mode": 33188
+  },
+  {
+    "name": "appearance-dark-restored.png",
+    "bytes": 237901,
+    "sha256": "74008b861372fcedb4519b37d7b53dd4777c474e8e76d6ffbffc169cc897a532",
+    "crc32": "3c6da00e",
+    "compressedBytes": 235865,
+    "mode": 33188
+  },
+  {
+    "name": "appearance-dark-sampling-display.png",
+    "bytes": 14733,
+    "sha256": "2a176b64557c3bc2884fd782eabea4c7b1dbd8665bf011fd3e111e20cad6d258",
+    "crc32": "cf02a3f0",
+    "compressedBytes": 14030,
+    "mode": 33188
+  },
+  {
+    "name": "appearance-dark-scroll-0-first.png",
+    "bytes": 264935,
+    "sha256": "090d7b6f3ac96ed2be0db66f03c57a4d477df35245bce2b0250ca3b7a6f74411",
+    "crc32": "1780e6a4",
+    "compressedBytes": 262472,
+    "mode": 33188
+  },
+  {
+    "name": "appearance-dark-sampling.png",
+    "bytes": 88511,
+    "sha256": "67e91f69792af0cc2a9b7da199109c731c1e6c92aff309ea25079d4573a7f009",
+    "crc32": "b15723aa",
+    "compressedBytes": 82611,
+    "mode": 33188
+  },
+  {
+    "name": "appearance-dark-scroll-0-settled.png",
+    "bytes": 264935,
+    "sha256": "090d7b6f3ac96ed2be0db66f03c57a4d477df35245bce2b0250ca3b7a6f74411",
+    "crc32": "1780e6a4",
+    "compressedBytes": 262472,
+    "mode": 33188
+  },
+  {
+    "name": "appearance-dark-scroll-1-first.png",
+    "bytes": 265952,
+    "sha256": "e56a10d295ddfb53491eb5d77b9ac1408caaa0ac21b04d069e31c54671043496",
+    "crc32": "0990185a",
+    "compressedBytes": 263683,
+    "mode": 33188
+  },
+  {
+    "name": "appearance-dark-scroll-1-settled.png",
+    "bytes": 265952,
+    "sha256": "e56a10d295ddfb53491eb5d77b9ac1408caaa0ac21b04d069e31c54671043496",
+    "crc32": "0990185a",
+    "compressedBytes": 263683,
+    "mode": 33188
+  },
+  {
+    "name": "appearance-dark-scroll-2-first.png",
+    "bytes": 266703,
+    "sha256": "4dd4c09daf9740d3b06d658fd6ca4bc08eedc7def0f41106aef9e3617bb78010",
+    "crc32": "fe250fc0",
+    "compressedBytes": 264435,
+    "mode": 33188
+  },
+  {
+    "name": "appearance-dark-scroll-2-settled.png",
+    "bytes": 266703,
+    "sha256": "4dd4c09daf9740d3b06d658fd6ca4bc08eedc7def0f41106aef9e3617bb78010",
+    "crc32": "fe250fc0",
+    "compressedBytes": 264435,
+    "mode": 33188
+  },
+  {
+    "name": "appearance-dark-scroll-3-first.png",
+    "bytes": 266904,
+    "sha256": "d36a901c380f82f415b06c27d7535887cc1a8e3e24bda95760657de7930dbe7b",
+    "crc32": "5f6d86e0",
+    "compressedBytes": 264665,
+    "mode": 33188
+  },
+  {
+    "name": "appearance-dark-scroll-3-settled.png",
+    "bytes": 266904,
+    "sha256": "d36a901c380f82f415b06c27d7535887cc1a8e3e24bda95760657de7930dbe7b",
+    "crc32": "5f6d86e0",
+    "compressedBytes": 264665,
+    "mode": 33188
+  },
+  {
+    "name": "appearance-dark-source-pixel.png",
+    "bytes": 87,
+    "sha256": "598d4479a79535126a5a48c4874003ef83690a9638ddbeb3bb8c365ba426d9c1",
+    "crc32": "3ad82756",
+    "compressedBytes": 84,
+    "mode": 33152
+  },
+  {
+    "name": "appearance-dark-traffic-hover.png",
+    "bytes": 88968,
+    "sha256": "c8472d7dd5fec63dadb146954b07bea70a83cb066d051877fdaae101f01c542e",
+    "crc32": "0c33a8ce",
+    "compressedBytes": 83002,
+    "mode": 33188
+  },
+  {
+    "name": "appearance-light-hex.png",
+    "bytes": 243929,
+    "sha256": "cd7811f5359fb3df97ce08217dc7738ea4b1c403701473bbc7e2e74204e15bf6",
+    "crc32": "cdc7d5a0",
+    "compressedBytes": 241318,
+    "mode": 33188
+  },
+  {
+    "name": "appearance-light-sampling-display.png",
+    "bytes": 13413,
+    "sha256": "c29f4cb65a4a3927a50a13ab8f803b5c85a91caec91ed425fd80dc613145f380",
+    "crc32": "83397a2c",
+    "compressedBytes": 12686,
+    "mode": 33188
+  },
+  {
+    "name": "appearance-light-sampling.png",
+    "bytes": 84708,
+    "sha256": "b7ea4bf521f793020f9bd59af97da8399e7032ea544893133e187afc5a0c386e",
+    "crc32": "b69dedde",
+    "compressedBytes": 78166,
+    "mode": 33188
+  },
+  {
+    "name": "appearance-light-scroll-0-first.png",
+    "bytes": 250147,
+    "sha256": "6c1c5d0a9ee5c7f75d883b6f16bd4e6bdaefd623ebfb6105249f0f13894e3635",
+    "crc32": "9fa34b99",
+    "compressedBytes": 247539,
+    "mode": 33188
+  },
+  {
+    "name": "appearance-light-scroll-0-settled.png",
+    "bytes": 250147,
+    "sha256": "6c1c5d0a9ee5c7f75d883b6f16bd4e6bdaefd623ebfb6105249f0f13894e3635",
+    "crc32": "9fa34b99",
+    "compressedBytes": 247539,
+    "mode": 33188
+  },
+  {
+    "name": "appearance-light-scroll-1-first.png",
+    "bytes": 252660,
+    "sha256": "fbb7e7887a3fc84d748b86e38593d7c7b97c508265af4ceb350d19866ea8dff5",
+    "crc32": "c45991e7",
+    "compressedBytes": 250069,
+    "mode": 33188
+  },
+  {
+    "name": "appearance-light-scroll-1-settled.png",
+    "bytes": 252660,
+    "sha256": "fbb7e7887a3fc84d748b86e38593d7c7b97c508265af4ceb350d19866ea8dff5",
+    "crc32": "c45991e7",
+    "compressedBytes": 250069,
+    "mode": 33188
+  },
+  {
+    "name": "appearance-light-scroll-2-first.png",
+    "bytes": 250835,
+    "sha256": "9a7448243638f0632964319c678a5911e9d2ef290e02b0459d51058a22ee3ff4",
+    "crc32": "ea49ab8e",
+    "compressedBytes": 248109,
+    "mode": 33188
+  },
+  {
+    "name": "appearance-light-scroll-2-settled.png",
+    "bytes": 250835,
+    "sha256": "9a7448243638f0632964319c678a5911e9d2ef290e02b0459d51058a22ee3ff4",
+    "crc32": "ea49ab8e",
+    "compressedBytes": 248109,
+    "mode": 33188
+  },
+  {
+    "name": "appearance-light-scroll-3-first.png",
+    "bytes": 252368,
+    "sha256": "5c27218cd7c4cfea9174fd9d6e99be89ec9554b8d3a71303044043772f8110c4",
+    "crc32": "44d34ca1",
+    "compressedBytes": 249655,
+    "mode": 33188
+  },
+  {
+    "name": "appearance-light-scroll-3-settled.png",
+    "bytes": 252368,
+    "sha256": "5c27218cd7c4cfea9174fd9d6e99be89ec9554b8d3a71303044043772f8110c4",
+    "crc32": "44d34ca1",
+    "compressedBytes": 249655,
+    "mode": 33188
+  },
+  {
+    "name": "appearance-light-select-failed-display.png",
+    "bytes": 12684,
+    "sha256": "cdaf6ed19d6ab2e809c2360d879b3f91d94caa9ad30be83f8190403ac24a4905",
+    "crc32": "72b8be0f",
+    "compressedBytes": 11894,
+    "mode": 33188
+  },
+  {
+    "name": "appearance-light-source-pixel.png",
+    "bytes": 87,
+    "sha256": "598d4479a79535126a5a48c4874003ef83690a9638ddbeb3bb8c365ba426d9c1",
+    "crc32": "3ad82756",
+    "compressedBytes": 84,
+    "mode": 33152
+  },
+  {
+    "name": "avatar-overlay-dark-hover-0-first.png",
+    "bytes": 361168,
+    "sha256": "ee8e471f579469fdc7a5bb43af5d5154ad4befe38523b05e49161805ea098091",
+    "crc32": "7b21e725",
+    "compressedBytes": 356842,
+    "mode": 33188
+  },
+  {
+    "name": "avatar-overlay-dark-hover-0-settled.png",
+    "bytes": 361168,
+    "sha256": "ee8e471f579469fdc7a5bb43af5d5154ad4befe38523b05e49161805ea098091",
+    "crc32": "7b21e725",
+    "compressedBytes": 356842,
+    "mode": 33188
+  },
+  {
+    "name": "avatar-overlay-dark-hover-1-first.png",
+    "bytes": 359320,
+    "sha256": "4cc889fd8555c06aa86ec5a9aee5297c969f1b22e45e89c68fc9179dbedfd082",
+    "crc32": "9aa4a3e9",
+    "compressedBytes": 354967,
+    "mode": 33188
+  },
+  {
+    "name": "avatar-overlay-dark-hover-1-settled.png",
+    "bytes": 359320,
+    "sha256": "4cc889fd8555c06aa86ec5a9aee5297c969f1b22e45e89c68fc9179dbedfd082",
+    "crc32": "9aa4a3e9",
+    "compressedBytes": 354967,
+    "mode": 33188
+  },
+  {
+    "name": "avatar-overlay-dark-hover-2-first.png",
+    "bytes": 359519,
+    "sha256": "90b1807c084eb2ffdff505c5378e8a22e301da6ef99267bfa840d4a4bd52a9b0",
+    "crc32": "1fe70e0b",
+    "compressedBytes": 355222,
+    "mode": 33188
+  },
+  {
+    "name": "avatar-overlay-dark-hover-2-settled.png",
+    "bytes": 359519,
+    "sha256": "90b1807c084eb2ffdff505c5378e8a22e301da6ef99267bfa840d4a4bd52a9b0",
+    "crc32": "1fe70e0b",
+    "compressedBytes": 355222,
+    "mode": 33188
+  },
+  {
+    "name": "avatar-overlay-dark-hover-3-first.png",
+    "bytes": 359020,
+    "sha256": "6e92f06fe62453568b7e6182bf80ddc76b8b9a97900bae387ecafd2ac1b978f4",
+    "crc32": "2dd83625",
+    "compressedBytes": 354679,
+    "mode": 33188
+  },
+  {
+    "name": "avatar-overlay-dark-hover-3-settled.png",
+    "bytes": 359020,
+    "sha256": "6e92f06fe62453568b7e6182bf80ddc76b8b9a97900bae387ecafd2ac1b978f4",
+    "crc32": "2dd83625",
+    "compressedBytes": 354679,
+    "mode": 33188
+  },
+  {
+    "name": "avatar-overlay-dark-opened.png",
+    "bytes": 359020,
+    "sha256": "6e92f06fe62453568b7e6182bf80ddc76b8b9a97900bae387ecafd2ac1b978f4",
+    "crc32": "2dd83625",
+    "compressedBytes": 354679,
+    "mode": 33188
+  },
+  {
+    "name": "avatar-overlay-dark-plain.png",
+    "bytes": 70977,
+    "sha256": "2c5c46f0be815543209498e9ccf806002c317ee559241f45669a33ad46b65f92",
+    "crc32": "4ced9960",
+    "compressedBytes": 60161,
+    "mode": 33188
+  },
+  {
+    "name": "avatar-overlay-dark-settings.png",
+    "bytes": 58824,
+    "sha256": "6a654b78dc2c6f1918e0e1709aef90a5ee868c6d858c1cd340ddffdf59ada74f",
+    "crc32": "d20c0a68",
+    "compressedBytes": 46154,
+    "mode": 33188
+  },
+  {
+    "name": "avatar-overlay-light-hover-0-first.png",
+    "bytes": 299590,
+    "sha256": "714f2441e55dd3a9a324ba23b3e6483a0b396121d6cfa0e03af14f0e27968479",
+    "crc32": "e0ed4f30",
+    "compressedBytes": 295426,
+    "mode": 33188
+  },
+  {
+    "name": "avatar-overlay-light-hover-0-settled.png",
+    "bytes": 299590,
+    "sha256": "714f2441e55dd3a9a324ba23b3e6483a0b396121d6cfa0e03af14f0e27968479",
+    "crc32": "e0ed4f30",
+    "compressedBytes": 295426,
+    "mode": 33188
+  },
+  {
+    "name": "avatar-overlay-light-hover-1-first.png",
+    "bytes": 300956,
+    "sha256": "530fbdc192e8cd41e16c65c51c152bc9aab8bc23523e749ed0a34c49f1ecb948",
+    "crc32": "10bb7d42",
+    "compressedBytes": 296793,
+    "mode": 33188
+  },
+  {
+    "name": "avatar-overlay-light-hover-1-settled.png",
+    "bytes": 300956,
+    "sha256": "530fbdc192e8cd41e16c65c51c152bc9aab8bc23523e749ed0a34c49f1ecb948",
+    "crc32": "10bb7d42",
+    "compressedBytes": 296793,
+    "mode": 33188
+  },
+  {
+    "name": "avatar-overlay-light-hover-2-first.png",
+    "bytes": 301229,
+    "sha256": "b587d6d78d56800bdd1669b1a97ff892a08ea02842c30d6e2799d470ccf49f97",
+    "crc32": "ac95c907",
+    "compressedBytes": 297121,
+    "mode": 33188
+  },
+  {
+    "name": "avatar-overlay-light-hover-2-settled.png",
+    "bytes": 301229,
+    "sha256": "b587d6d78d56800bdd1669b1a97ff892a08ea02842c30d6e2799d470ccf49f97",
+    "crc32": "ac95c907",
+    "compressedBytes": 297121,
+    "mode": 33188
+  },
+  {
+    "name": "avatar-overlay-light-hover-3-first.png",
+    "bytes": 300998,
+    "sha256": "33faeaa4d89172a35fd60ac7c37592a879681d2320790af1c94dfc4636b2d699",
+    "crc32": "c15109eb",
+    "compressedBytes": 296828,
+    "mode": 33188
+  },
+  {
+    "name": "avatar-overlay-light-hover-3-settled.png",
+    "bytes": 300998,
+    "sha256": "33faeaa4d89172a35fd60ac7c37592a879681d2320790af1c94dfc4636b2d699",
+    "crc32": "c15109eb",
+    "compressedBytes": 296828,
+    "mode": 33188
+  },
+  {
+    "name": "avatar-overlay-light-opened.png",
+    "bytes": 300998,
+    "sha256": "33faeaa4d89172a35fd60ac7c37592a879681d2320790af1c94dfc4636b2d699",
+    "crc32": "c15109eb",
+    "compressedBytes": 296828,
+    "mode": 33188
+  },
+  {
+    "name": "avatar-overlay-light-plain.png",
+    "bytes": 67539,
+    "sha256": "6c46ca0aae723044af370c5a3677e09883c842396e5c409fe49f8d1da1c305cf",
+    "crc32": "29b401bd",
+    "compressedBytes": 56720,
+    "mode": 33188
+  },
+  {
+    "name": "avatar-overlay-light-settings.png",
+    "bytes": 241084,
+    "sha256": "84913469862ba87a52375e4ade86d19f5f5ef6db4154401bdf56f85773f48b3f",
+    "crc32": "bea9d3b7",
+    "compressedBytes": 237593,
+    "mode": 33188
+  },
+  {
+    "name": "display-preflight.json",
+    "bytes": 938,
+    "sha256": "f4709a24d00a9ba7970e0c6274514e3854752382b2b0e5f9f5cbcea4e41b0075",
+    "crc32": "0f9c0115",
+    "compressedBytes": 442,
+    "mode": 33188
+  },
+  {
+    "name": "display-preflight.log",
+    "bytes": 938,
+    "sha256": "f4709a24d00a9ba7970e0c6274514e3854752382b2b0e5f9f5cbcea4e41b0075",
+    "crc32": "0f9c0115",
+    "compressedBytes": 442,
+    "mode": 33188
+  },
+  {
+    "name": "mouse-660-avatar-prompt-27542.json",
+    "bytes": 20169,
+    "sha256": "28d7f15237a548e863ed1de968116dd37aaf19e16f6f98b8f5bb7c092f8d6ddd",
+    "crc32": "01a7048c",
+    "compressedBytes": 2743,
+    "mode": 33152
+  },
+  {
+    "name": "notebook-fixture.json",
+    "bytes": 699,
+    "sha256": "a40bff0149460cc3fbf200c2434c442346a15e371b65ad30e1243cd521e17e3b",
+    "crc32": "d04f7101",
+    "compressedBytes": 435,
+    "mode": 33188
+  },
+  {
+    "name": "notebook-summary.json",
+    "bytes": 56422,
+    "sha256": "96b6bab3ee2725a5074adabb656d1197a88c7bff919fdbf2f47ce0e0f36c4202",
+    "crc32": "62bd7f63",
+    "compressedBytes": 22646,
+    "mode": 33188
+  },
+  {
+    "name": "notebook-write-dark-edit.png",
+    "bytes": 68932,
+    "sha256": "0f18afdce997ce301f55852f8f79d2401d3be481b8a4858ca9c9ad3e39395676",
+    "crc32": "8d5d3821",
+    "compressedBytes": 65409,
+    "mode": 33188
+  },
+  {
+    "name": "notebook-write-dark-preview.png",
+    "bytes": 89540,
+    "sha256": "1517861d5bb618c6dc3331630cc69dbafe9acad75d7934c2825fea996f16ca75",
+    "crc32": "0d990100",
+    "compressedBytes": 86403,
+    "mode": 33188
+  },
+  {
+    "name": "notebook-write-edited.png",
+    "bytes": 16823,
+    "sha256": "cefae32e458d9505b710a06f7bf54c3fe98949fd58f83368611f8450a227e34f",
+    "crc32": "bda6d919",
+    "compressedBytes": 3691,
+    "mode": 33188
+  },
+  {
+    "name": "notebook-write-failure-display.png",
+    "bytes": 142689,
+    "sha256": "1164d0e904c07efe2b019d56e3a71e7b221a3c05141e87342a887075cb54fd95",
+    "crc32": "25289d03",
+    "compressedBytes": 132620,
+    "mode": 33152
+  },
+  {
+    "name": "notebook-write-failure-window.png",
+    "bytes": 77486,
+    "sha256": "f7ac31ffb8379a102cdbb0b2e0b1aa780f8d0f7f133f57537214998f215078cf",
+    "crc32": "ec1847cb",
+    "compressedBytes": 66575,
+    "mode": 33152
+  },
+  {
+    "name": "notebook-write-failure.png",
+    "bytes": 32775,
+    "sha256": "983b0b1a22091b1dbff926ee18b0041f1070eef7819c81b5aa50dcca1ae4c20d",
+    "crc32": "791b3a90",
+    "compressedBytes": 28874,
+    "mode": 33188
+  },
+  {
+    "name": "notebook-write-image-editor.png",
+    "bytes": 82335,
+    "sha256": "545ca92207b0beefe51187d9c8c2c04167cc673b82fc9ede44068a27f3c556b3",
+    "crc32": "3a9521a8",
+    "compressedBytes": 78826,
+    "mode": 33188
+  },
+  {
+    "name": "notebook-write-input-dark-window-01.png",
+    "bytes": 91601,
+    "sha256": "a852159947c60576b86935a6497d1f9528090ef886407f0cadd608730e7a6481",
+    "crc32": "c20bb363",
+    "compressedBytes": 82692,
+    "mode": 33188
+  },
+  {
+    "name": "notebook-write-image-preview.png",
+    "bytes": 184681,
+    "sha256": "fe950bda8372ec1d8f78bb9efdbf9d959e7d7b9ac773cfe975a0830849e0e9f0",
+    "crc32": "f16a961a",
+    "compressedBytes": 184070,
+    "mode": 33188
+  },
+  {
+    "name": "notebook-write-input-dark.png",
+    "bytes": 44896,
+    "sha256": "3ebcc4a6a9e5599348ccdbfc10a6bb3303002b572cbac67345c561c622ed57c8",
+    "crc32": "bf1ed1cf",
+    "compressedBytes": 41033,
+    "mode": 33188
+  },
+  {
+    "name": "notebook-write-input-light-window-01.png",
+    "bytes": 89397,
+    "sha256": "709762ecc7a2e58153cb43ef2bcf69358bb317c662f146d7c063f75941b10ac6",
+    "crc32": "0f13de9c",
+    "compressedBytes": 80916,
+    "mode": 33188
+  },
+  {
+    "name": "notebook-write-input-light.png",
+    "bytes": 43623,
+    "sha256": "34280dd30ae0fed1ddc6ddded57e5dd97275ea5802e25cea2065ecbaf86c4927",
+    "crc32": "88d6eb7f",
+    "compressedBytes": 39747,
+    "mode": 33188
+  },
+  {
+    "name": "notebook-write-light-edit.png",
+    "bytes": 85207,
+    "sha256": "308e2d51a2f38199e46f8a8adfe05bef67367cd2ef5902b821dc5e3c29acf094",
+    "crc32": "728ddd29",
+    "compressedBytes": 82019,
+    "mode": 33188
+  },
+  {
+    "name": "notebook-write-original-after.png",
+    "bytes": 15014,
+    "sha256": "39e6dcf615a0cf599cb423f240942868fb64a530c11c53584c66f9aa60bdb547",
+    "crc32": "c8223767",
+    "compressedBytes": 2128,
+    "mode": 33188
+  },
+  {
+    "name": "notebook-write-light-preview.png",
+    "bytes": 88254,
+    "sha256": "d15c7567f0a4e278949c97ce8398d85e30d19ae43d88816d32e7fb5c86f4ddae",
+    "crc32": "6126db31",
+    "compressedBytes": 85167,
+    "mode": 33188
+  },
+  {
+    "name": "notebook-write-original.png",
+    "bytes": 15014,
+    "sha256": "39e6dcf615a0cf599cb423f240942868fb64a530c11c53584c66f9aa60bdb547",
+    "crc32": "c8223767",
+    "compressedBytes": 2128,
+    "mode": 33188
+  },
+  {
+    "name": "notebook-write-original.txt",
+    "bytes": 64,
+    "sha256": "9c11c217fef49d5f046da02bc8bd2e954368018399e8e976cf490c2646f4b67a",
+    "crc32": "e45d8d2d",
+    "compressedBytes": 63,
+    "mode": 33188
+  },
+  {
+    "name": "notebook-write.json",
+    "bytes": 21082696,
+    "sha256": "e8b63ad95e60f5b7a112a1dafc0624baf465d1d7f3ebc040e1a096b69c1058ad",
+    "crc32": "087bbc9e",
+    "compressedBytes": 1067545,
+    "mode": 33188
+  },
+  {
+    "name": "notebook-write.log",
+    "bytes": 2162,
+    "sha256": "f21d8433a89907d0c6d7e157050adea31260e0e8d33c381d72c06d657a91d764",
+    "crc32": "62eaf1c7",
+    "compressedBytes": 417,
+    "mode": 33188
+  },
+  {
+    "name": "owned-archive-source.png",
+    "bytes": 314348,
+    "sha256": "d2ac790b771070f2d2d258b131bd8931d09cc3161e7ee6bab27c7e9f5a9fb0a3",
+    "crc32": "1feda8d4",
+    "compressedBytes": 237191,
+    "mode": 33188
+  },
+  {
+    "name": "package-inspection.json",
+    "bytes": 64268,
+    "sha256": "93710b14cbb408136ae6bf641d595cea9f7202af5b62e90a37e27c69228b015e",
+    "crc32": "1ad26316",
+    "compressedBytes": 16546,
+    "mode": 33188
+  },
+  {
+    "name": "python-display-preflight.json",
+    "bytes": 1008,
+    "sha256": "b47632971562f9fa86d71ccd58f71ec55c2263dd39c1b5476e19c2f16a30547a",
+    "crc32": "70604f69",
+    "compressedBytes": 459,
+    "mode": 33188
+  },
+  {
+    "name": "python-display-preflight.log",
+    "bytes": 1008,
+    "sha256": "b47632971562f9fa86d71ccd58f71ec55c2263dd39c1b5476e19c2f16a30547a",
+    "crc32": "70604f69",
+    "compressedBytes": 459,
+    "mode": 33188
+  },
+  {
+    "name": "tools64-capture-copied.png",
+    "bytes": 57266,
+    "sha256": "cb7a3b04f74284e58b367dfaa5900710bf293afc7808fd2b9b22aee24478d93d",
+    "crc32": "bdb21b3f",
+    "compressedBytes": 10473,
+    "mode": 33188
+  },
+  {
+    "name": "tools64-capture-copy-confirmed.png",
+    "bytes": 81202,
+    "sha256": "3db0ec0e19f45fc46a96cdc624e6146765248f173268346a38734b72a22b5d0a",
+    "crc32": "36d0f07f",
+    "compressedBytes": 77582,
+    "mode": 33188
+  },
+  {
+    "name": "tools64-capture-eyedropper.png",
+    "bytes": 74178,
+    "sha256": "055f98d16cc5b1c3a3189371b5dee1be88103072dfc8f5df48bcc43694ada35d",
+    "crc32": "0bd68621",
+    "compressedBytes": 69744,
+    "mode": 33188
+  },
+  {
+    "name": "tools64-capture-fragment-lens.png",
+    "bytes": 69251,
+    "sha256": "df7c741f2e7c859c9fd04755251f476cfa6a3b2714925102e0cc3968ceb3d3ef",
+    "crc32": "a2daeb40",
+    "compressedBytes": 64958,
+    "mode": 33188
+  },
+  {
+    "name": "tools64-capture-inline-moved.png",
+    "bytes": 61024,
+    "sha256": "b8ed99b0402d1a0805e0616a8489b5351798e0d099a4cce6287b18a1da9bb9fd",
+    "crc32": "cd8695b4",
+    "compressedBytes": 55826,
+    "mode": 33188
+  },
+  {
+    "name": "tools64-capture.json",
+    "bytes": 3371579,
+    "sha256": "7a3f31810af6c31c064c46acf716a22ae68367451343424287775e2245b00826",
+    "crc32": "91d4c860",
+    "compressedBytes": 169235,
+    "mode": 33188
+  },
+  {
+    "name": "tools64-controls.json",
+    "bytes": 10258036,
+    "sha256": "931cede917ea1b6a3b000c156bd8a5262d82525e9b276065aeb26509830a84c8",
+    "crc32": "73c8b5e8",
+    "compressedBytes": 878621,
+    "mode": 33188
+  }
+]

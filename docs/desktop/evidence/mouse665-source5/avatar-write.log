@@ -1,0 +1,14 @@
+MOUSE_660_WELCOME_NATIVE_PASS
+(node:25492) MaxListenersExceededWarning: Possible EventEmitter memory leak detected. 11 closed listeners added to [BaseWindow]. MaxListeners is 10. Use emitter.setMaxListeners() to increase limit
+(Use `Mouse Browser --trace-warnings ...` to show where the warning was created)
+(node:25492) MaxListenersExceededWarning: Possible EventEmitter memory leak detected. 11 will-quit listeners added to [EventEmitter]. MaxListeners is 10. Use emitter.setMaxListeners() to increase limit
+(node:25492) MaxListenersExceededWarning: Possible EventEmitter memory leak detected. 11 did-start-navigation listeners added to [WebContents]. MaxListeners is 10. Use emitter.setMaxListeners() to increase limit
+Error occurred in handler for 'mouse:settings-overlay': Error: Settings document is navigating
+    at set (/Users/runner/work/_temp/mouse60-avatar-kizrzc21/Installed/Mouse Browser.app/Contents/Resources/app.asar/mouse-settings-overlay.cjs:39:28)
+    at /Users/runner/work/_temp/mouse60-avatar-kizrzc21/Installed/Mouse Browser.app/Contents/Resources/app.asar/mouse-settings-overlay.cjs:61:80
+    at /Users/runner/work/_temp/mouse60-avatar-kizrzc21/Installed/Mouse Browser.app/Contents/Resources/app.asar/mouse-private-core.cjs:17:10
+    at Session.<anonymous> (node:electron/js2c/browser_init:1:118964)
+    at Session.emit (node:events:514:28)
+MOUSE_READY 6.0.65
+MOUSE_660_AVATAR_NATIVE_FAILED write Error Avatar native fixture timeout: 30 actual bundled avatar images
+MOUSE_WINDOW_CLOSED

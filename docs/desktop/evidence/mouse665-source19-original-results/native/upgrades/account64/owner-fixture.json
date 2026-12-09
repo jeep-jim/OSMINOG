@@ -1,0 +1,92 @@
+{
+  "schema": 1,
+  "version": "6.0.65",
+  "fixtureOnly": true,
+  "pid": 52432,
+  "issuerSha256": "c5cc66e7773f89277faff81b9a8090b0d2ee3651abf17f1f7f2616e16777fb48",
+  "persistentDeviceSessions": 1,
+  "startedAt": 1796740593621,
+  "requests": [
+    {
+      "method": "POST",
+      "pathname": "/v1/accounts/challenge",
+      "status": 200,
+      "at": 1796740603407,
+      "denied": false
+    },
+    {
+      "method": "POST",
+      "pathname": "/v1/accounts/register",
+      "status": 200,
+      "at": 1796740604102,
+      "denied": false
+    },
+    {
+      "method": "GET",
+      "pathname": "/v1/accounts/sync/revision",
+      "status": 200,
+      "at": 1796740604922,
+      "denied": false
+    },
+    {
+      "method": "GET",
+      "pathname": "/v1/accounts/sync",
+      "status": 200,
+      "at": 1796740604924,
+      "denied": false
+    },
+    {
+      "method": "PUT",
+      "pathname": "/v1/accounts/sync",
+      "status": 200,
+      "at": 1796740604945,
+      "denied": false
+    },
+    {
+      "method": "GET",
+      "pathname": "/v1/accounts/avatars",
+      "status": 200,
+      "at": 1796740607636,
+      "denied": false
+    },
+    {
+      "method": "GET",
+      "pathname": "/favicon.ico",
+      "status": 404,
+      "at": 1796740612293,
+      "denied": false
+    },
+    {
+      "method": "GET",
+      "pathname": "/favicon.ico",
+      "status": 404,
+      "at": 1796740613614,
+      "denied": false
+    },
+    {
+      "method": "PUT",
+      "pathname": "/v1/accounts/flash/presence",
+      "status": 200,
+      "at": 1796740616072,
+      "denied": false
+    },
+    {
+      "method": "GET",
+      "pathname": "/v1/accounts/connections/requests",
+      "status": 200,
+      "at": 1796740616079,
+      "denied": false
+    }
+  ],
+  "controls": [
+    {
+      "at": 1796740623892,
+      "deny": true
+    }
+  ],
+  "completed": true,
+  "origin": "http://127.0.0.1:49494",
+  "completedAt": 1796740624348,
+  "activeSessions": 1,
+  "revokedSessions": 0
+}

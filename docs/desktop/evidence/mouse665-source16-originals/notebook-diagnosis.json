@@ -1,0 +1,1024 @@
+{
+  "diagnosticOnly": true,
+  "overallAccepted": false,
+  "source": {
+    "sha": "a72dcbd306abd3969b5366917fdba0dd3cb436fd",
+    "runId": "48023281778",
+    "attempt": "1"
+  },
+  "execution": {
+    "sha": "a72dcbd306abd3969b5366917fdba0dd3cb436fd",
+    "runId": "48023281778",
+    "attempt": "1"
+  },
+  "pid": 31307,
+  "artifactID": 16152465465,
+  "fullReaderRejections": {
+    "capturePreservation": "capture preservation: installed Mac65 proof required",
+    "nativeMenus": "capture preservation: actual installed native menu capture required"
+  },
+  "componentObservations": [
+    {
+      "scene": "settings",
+      "trigger": "button",
+      "originalRawImageChecks": true,
+      "sourceFocusCaretAndWorkspaceUnchanged": true,
+      "liveIdentityRetained": true,
+      "computedPixels": {
+        "opaque": 444117,
+        "mismatched": 0,
+        "matched": true
+      }
+    },
+    {
+      "scene": "settings",
+      "trigger": "shortcut",
+      "originalRawImageChecks": true,
+      "sourceFocusCaretAndWorkspaceUnchanged": true,
+      "liveIdentityRetained": true,
+      "computedPixels": {
+        "tolerance": 2,
+        "minimumInk": 16,
+        "rows": [
+          {
+            "bounds": {
+              "x": 356,
+              "y": 76.671875,
+              "width": 98.828125,
+              "height": 22
+            },
+            "color": [
+              27,
+              38,
+              56
+            ],
+            "ink": 439,
+            "missing": 0,
+            "eligible": true
+          },
+          {
+            "bounds": {
+              "x": 303,
+              "y": 167.5,
+              "width": 108.3125,
+              "height": 16
+            },
+            "color": [
+              23,
+              32,
+              51
+            ],
+            "ink": 0,
+            "missing": 0,
+            "eligible": false
+          },
+          {
+            "bounds": {
+              "x": 338,
+              "y": 214.40625,
+              "width": 42.9375,
+              "height": 15
+            },
+            "color": [
+              18,
+              95,
+              189
+            ],
+            "ink": 84,
+            "missing": 0,
+            "eligible": true
+          },
+          {
+            "bounds": {
+              "x": 338,
+              "y": 263.40625,
+              "width": 79.1875,
+              "height": 15
+            },
+            "color": [
+              91,
+              104,
+              124
+            ],
+            "ink": 56,
+            "missing": 0,
+            "eligible": true
+          },
+          {
+            "bounds": {
+              "x": 338,
+              "y": 312.40625,
+              "width": 82.984375,
+              "height": 15
+            },
+            "color": [
+              91,
+              104,
+              124
+            ],
+            "ink": 46,
+            "missing": 0,
+            "eligible": true
+          },
+          {
+            "bounds": {
+              "x": 338,
+              "y": 361.40625,
+              "width": 96.640625,
+              "height": 15
+            },
+            "color": [
+              91,
+              104,
+              124
+            ],
+            "ink": 46,
+            "missing": 0,
+            "eligible": true
+          },
+          {
+            "bounds": {
+              "x": 338,
+              "y": 410.40625,
+              "width": 78.265625,
+              "height": 15
+            },
+            "color": [
+              91,
+              104,
+              124
+            ],
+            "ink": 0,
+            "missing": 0,
+            "eligible": false
+          },
+          {
+            "bounds": {
+              "x": 338,
+              "y": 459.40625,
+              "width": 110.453125,
+              "height": 15
+            },
+            "color": [
+              91,
+              104,
+              124
+            ],
+            "ink": 0,
+            "missing": 0,
+            "eligible": false
+          }
+        ],
+        "matched": true
+      }
+    },
+    {
+      "scene": "room-tabs",
+      "trigger": "button",
+      "originalRawImageChecks": true,
+      "sourceFocusCaretAndWorkspaceUnchanged": true,
+      "liveIdentityRetained": true,
+      "computedPixels": {
+        "opaque": 248914,
+        "mismatched": 0,
+        "matched": true
+      }
+    },
+    {
+      "scene": "room-tabs",
+      "trigger": "shortcut",
+      "originalRawImageChecks": true,
+      "sourceFocusCaretAndWorkspaceUnchanged": true,
+      "liveIdentityRetained": true,
+      "computedPixels": {
+        "tolerance": 2,
+        "minimumInk": 16,
+        "rows": [
+          {
+            "bounds": {
+              "x": 611,
+              "y": 65.125,
+              "width": 94.078125,
+              "height": 18
+            },
+            "color": [
+              212,
+              212,
+              212
+            ],
+            "ink": 269,
+            "missing": 0,
+            "eligible": true
+          },
+          {
+            "bounds": {
+              "x": 611,
+              "y": 87.875,
+              "width": 134.8125,
+              "height": 13
+            },
+            "color": [
+              178,
+              191,
+              211
+            ],
+            "ink": 100,
+            "missing": 0,
+            "eligible": true
+          },
+          {
+            "bounds": {
+              "x": 623,
+              "y": 124.296875,
+              "width": 56.078125,
+              "height": 13
+            },
+            "color": [
+              178,
+              191,
+              211
+            ],
+            "ink": 52,
+            "missing": 0,
+            "eligible": true
+          },
+          {
+            "bounds": {
+              "x": 818.5,
+              "y": 124.296875,
+              "width": 68.671875,
+              "height": 13
+            },
+            "color": [
+              178,
+              191,
+              211
+            ],
+            "ink": 34,
+            "missing": 0,
+            "eligible": true
+          },
+          {
+            "bounds": {
+              "x": 646.625,
+              "y": 230.796875,
+              "width": 111.25,
+              "height": 26
+            },
+            "color": [
+              178,
+              191,
+              211
+            ],
+            "ink": 61,
+            "missing": 0,
+            "eligible": true
+          },
+          {
+            "bounds": {
+              "x": 650,
+              "y": 288.703125,
+              "width": 176.71875,
+              "height": 15
+            },
+            "color": [
+              212,
+              212,
+              212
+            ],
+            "ink": 188,
+            "missing": 0,
+            "eligible": true
+          },
+          {
+            "bounds": {
+              "x": 650,
+              "y": 307.703125,
+              "width": 40.640625,
+              "height": 12
+            },
+            "color": [
+              178,
+              191,
+              211
+            ],
+            "ink": 12,
+            "missing": 0,
+            "eligible": false
+          },
+          {
+            "bounds": {
+              "x": 660.53125,
+              "y": 335.703125,
+              "width": 51.421875,
+              "height": 12
+            },
+            "color": [
+              212,
+              212,
+              212
+            ],
+            "ink": 32,
+            "missing": 0,
+            "eligible": true
+          }
+        ],
+        "matched": true
+      }
+    },
+    {
+      "scene": "nora",
+      "trigger": "button",
+      "originalRawImageChecks": true,
+      "sourceFocusCaretAndWorkspaceUnchanged": true,
+      "liveIdentityRetained": true,
+      "computedPixels": {
+        "opaque": 268552,
+        "mismatched": 0,
+        "matched": true
+      }
+    },
+    {
+      "scene": "nora",
+      "trigger": "shortcut",
+      "originalRawImageChecks": true,
+      "sourceFocusCaretAndWorkspaceUnchanged": true,
+      "liveIdentityRetained": true,
+      "computedPixels": {
+        "tolerance": 2,
+        "minimumInk": 16,
+        "rows": [
+          {
+            "bounds": {
+              "x": 74,
+              "y": 382,
+              "width": 67,
+              "height": 18
+            },
+            "color": [
+              212,
+              212,
+              212
+            ],
+            "ink": 197,
+            "missing": 0,
+            "eligible": true
+          },
+          {
+            "bounds": {
+              "x": 488.546875,
+              "y": 384.5,
+              "width": 74.890625,
+              "height": 13
+            },
+            "color": [
+              40,
+              185,
+              101
+            ],
+            "ink": 37,
+            "missing": 0,
+            "eligible": true
+          },
+          {
+            "bounds": {
+              "x": 791.234375,
+              "y": 381.5,
+              "width": 70.765625,
+              "height": 19
+            },
+            "color": [
+              212,
+              212,
+              212
+            ],
+            "ink": 63,
+            "missing": 0,
+            "eligible": true
+          },
+          {
+            "bounds": {
+              "x": 97,
+              "y": 428,
+              "width": 29.78125,
+              "height": 8
+            },
+            "color": [
+              212,
+              212,
+              212
+            ],
+            "ink": 1,
+            "missing": 0,
+            "eligible": false
+          },
+          {
+            "bounds": {
+              "x": 173.5,
+              "y": 428,
+              "width": 29.78125,
+              "height": 8
+            },
+            "color": [
+              212,
+              212,
+              212
+            ],
+            "ink": 1,
+            "missing": 0,
+            "eligible": false
+          },
+          {
+            "bounds": {
+              "x": 87.765625,
+              "y": 487,
+              "width": 140.453125,
+              "height": 13
+            },
+            "color": [
+              212,
+              212,
+              212
+            ],
+            "ink": 193,
+            "missing": 0,
+            "eligible": true
+          },
+          {
+            "bounds": {
+              "x": 95.578125,
+              "y": 507.296875,
+              "width": 124.828125,
+              "height": 11
+            },
+            "color": [
+              39,
+              155,
+              82
+            ],
+            "ink": 47,
+            "missing": 0,
+            "eligible": true
+          },
+          {
+            "bounds": {
+              "x": 295.265625,
+              "y": 446,
+              "width": 79.453125,
+              "height": 12
+            },
+            "color": [
+              178,
+              191,
+              211
+            ],
+            "ink": 22,
+            "missing": 0,
+            "eligible": true
+          }
+        ],
+        "matched": true
+      }
+    },
+    {
+      "scene": "temperature",
+      "trigger": "button",
+      "originalRawImageChecks": true,
+      "sourceFocusCaretAndWorkspaceUnchanged": true,
+      "liveIdentityRetained": true,
+      "computedPixels": {
+        "opaque": 137893,
+        "mismatched": 0,
+        "matched": true
+      }
+    },
+    {
+      "scene": "temperature",
+      "trigger": "shortcut",
+      "originalRawImageChecks": true,
+      "sourceFocusCaretAndWorkspaceUnchanged": true,
+      "liveIdentityRetained": true,
+      "computedPixels": {
+        "tolerance": 2,
+        "minimumInk": 16,
+        "rows": [
+          {
+            "bounds": {
+              "x": 523,
+              "y": 307.5,
+              "width": 169.0625,
+              "height": 16
+            },
+            "color": [
+              23,
+              32,
+              51
+            ],
+            "ink": 270,
+            "missing": 0,
+            "eligible": true
+          },
+          {
+            "bounds": {
+              "x": 562.015625,
+              "y": 350.5,
+              "width": 43.96875,
+              "height": 13
+            },
+            "color": [
+              23,
+              32,
+              51
+            ],
+            "ink": 28,
+            "missing": 0,
+            "eligible": true
+          },
+          {
+            "bounds": {
+              "x": 684,
+              "y": 350.5,
+              "width": 39.984375,
+              "height": 13
+            },
+            "color": [
+              23,
+              32,
+              51
+            ],
+            "ink": 33,
+            "missing": 0,
+            "eligible": true
+          },
+          {
+            "bounds": {
+              "x": 804.640625,
+              "y": 350.5,
+              "width": 38.71875,
+              "height": 13
+            },
+            "color": [
+              23,
+              32,
+              51
+            ],
+            "ink": 4,
+            "missing": 0,
+            "eligible": false
+          },
+          {
+            "bounds": {
+              "x": 593.21875,
+              "y": 393.5,
+              "width": 37.046875,
+              "height": 13
+            },
+            "color": [
+              23,
+              32,
+              51
+            ],
+            "ink": 56,
+            "missing": 0,
+            "eligible": true
+          },
+          {
+            "bounds": {
+              "x": 775,
+              "y": 393.5,
+              "width": 42.484375,
+              "height": 13
+            },
+            "color": [
+              23,
+              32,
+              51
+            ],
+            "ink": 8,
+            "missing": 0,
+            "eligible": false
+          },
+          {
+            "bounds": {
+              "x": 562,
+              "y": 465.5,
+              "width": 40.0625,
+              "height": 15
+            },
+            "color": [
+              23,
+              32,
+              51
+            ],
+            "ink": 75,
+            "missing": 0,
+            "eligible": true
+          },
+          {
+            "bounds": {
+              "x": 546.046875,
+              "y": 499,
+              "width": 37.03125,
+              "height": 12
+            },
+            "color": [
+              23,
+              32,
+              51
+            ],
+            "ink": 15,
+            "missing": 0,
+            "eligible": false
+          }
+        ],
+        "matched": true
+      }
+    },
+    {
+      "scene": "address-menu",
+      "trigger": "button",
+      "originalRawImageChecks": true,
+      "sourceFocusCaretAndWorkspaceUnchanged": true,
+      "liveIdentityRetained": true,
+      "computedPixels": {
+        "opaque": 100168,
+        "mismatched": 0,
+        "matched": true
+      }
+    },
+    {
+      "scene": "address-menu",
+      "trigger": "shortcut",
+      "originalRawImageChecks": true,
+      "sourceFocusCaretAndWorkspaceUnchanged": true,
+      "liveIdentityRetained": true,
+      "computedPixels": {
+        "tolerance": 2,
+        "minimumInk": 16,
+        "rows": [
+          {
+            "bounds": {
+              "x": 56,
+              "y": 162.46875,
+              "width": 189.234375,
+              "height": 16
+            },
+            "color": [
+              212,
+              212,
+              212
+            ],
+            "ink": 299,
+            "missing": 0,
+            "eligible": true
+          },
+          {
+            "bounds": {
+              "x": 56,
+              "y": 182.359375,
+              "width": 190.734375,
+              "height": 13
+            },
+            "color": [
+              178,
+              191,
+              211
+            ],
+            "ink": 148,
+            "missing": 0,
+            "eligible": true
+          },
+          {
+            "bounds": {
+              "x": 56,
+              "y": 210.46875,
+              "width": 189.234375,
+              "height": 16
+            },
+            "color": [
+              212,
+              212,
+              212
+            ],
+            "ink": 299,
+            "missing": 0,
+            "eligible": true
+          },
+          {
+            "bounds": {
+              "x": 56,
+              "y": 230.359375,
+              "width": 190.734375,
+              "height": 13
+            },
+            "color": [
+              178,
+              191,
+              211
+            ],
+            "ink": 148,
+            "missing": 0,
+            "eligible": true
+          },
+          {
+            "bounds": {
+              "x": 56,
+              "y": 258.46875,
+              "width": 189.234375,
+              "height": 16
+            },
+            "color": [
+              212,
+              212,
+              212
+            ],
+            "ink": 299,
+            "missing": 0,
+            "eligible": true
+          },
+          {
+            "bounds": {
+              "x": 56,
+              "y": 278.359375,
+              "width": 190.734375,
+              "height": 13
+            },
+            "color": [
+              178,
+              191,
+              211
+            ],
+            "ink": 148,
+            "missing": 0,
+            "eligible": true
+          }
+        ],
+        "matched": true
+      }
+    },
+    {
+      "scene": "hints",
+      "trigger": "button",
+      "originalRawImageChecks": true,
+      "sourceFocusCaretAndWorkspaceUnchanged": true,
+      "liveIdentityRetained": true,
+      "computedPixels": {
+        "opaque": 996,
+        "mismatched": 0,
+        "matched": true
+      }
+    },
+    {
+      "scene": "hints",
+      "trigger": "shortcut",
+      "originalRawImageChecks": true,
+      "sourceFocusCaretAndWorkspaceUnchanged": true,
+      "liveIdentityRetained": true,
+      "computedPixels": {
+        "tolerance": 2,
+        "minimumInk": 16,
+        "rows": [
+          {
+            "bounds": {
+              "x": 60,
+              "y": 90,
+              "width": 179.5625,
+              "height": 15
+            },
+            "color": [
+              27,
+              38,
+              56
+            ],
+            "ink": 116,
+            "missing": 0,
+            "eligible": true
+          },
+          {
+            "bounds": {
+              "x": 60,
+              "y": 108,
+              "width": 190.734375,
+              "height": 13
+            },
+            "color": [
+              91,
+              104,
+              124
+            ],
+            "ink": 147,
+            "missing": 0,
+            "eligible": true
+          }
+        ],
+        "matched": true
+      }
+    },
+    {
+      "scene": "library",
+      "trigger": "button",
+      "originalRawImageChecks": true,
+      "sourceFocusCaretAndWorkspaceUnchanged": true,
+      "liveIdentityRetained": true,
+      "computedPixels": {
+        "opaque": 226860,
+        "mismatched": 0,
+        "matched": true
+      }
+    },
+    {
+      "scene": "library",
+      "trigger": "shortcut",
+      "originalRawImageChecks": true,
+      "sourceFocusCaretAndWorkspaceUnchanged": true,
+      "liveIdentityRetained": true,
+      "computedPixels": {
+        "tolerance": 2,
+        "minimumInk": 16,
+        "rows": [
+          {
+            "bounds": {
+              "x": 707,
+              "y": 65,
+              "width": 68.75,
+              "height": 20
+            },
+            "color": [
+              212,
+              212,
+              212
+            ],
+            "ink": 296,
+            "missing": 0,
+            "eligible": true
+          },
+          {
+            "bounds": {
+              "x": 707,
+              "y": 89.796875,
+              "width": 56.25,
+              "height": 12
+            },
+            "color": [
+              174,
+              186,
+              205
+            ],
+            "ink": 33,
+            "missing": 0,
+            "eligible": true
+          },
+          {
+            "bounds": {
+              "x": 661,
+              "y": 230.296875,
+              "width": 75.6875,
+              "height": 13
+            },
+            "color": [
+              174,
+              186,
+              205
+            ],
+            "ink": 31,
+            "missing": 0,
+            "eligible": true
+          },
+          {
+            "bounds": {
+              "x": 661,
+              "y": 270.796875,
+              "width": 100.40625,
+              "height": 13
+            },
+            "color": [
+              174,
+              186,
+              205
+            ],
+            "ink": 146,
+            "missing": 0,
+            "eligible": true
+          },
+          {
+            "bounds": {
+              "x": 708,
+              "y": 308.296875,
+              "width": 179.140625,
+              "height": 15
+            },
+            "color": [
+              212,
+              212,
+              212
+            ],
+            "ink": 139,
+            "missing": 0,
+            "eligible": true
+          },
+          {
+            "bounds": {
+              "x": 708,
+              "y": 331.296875,
+              "width": 175.5,
+              "height": 12
+            },
+            "color": [
+              174,
+              186,
+              205
+            ],
+            "ink": 45,
+            "missing": 0,
+            "eligible": true
+          },
+          {
+            "bounds": {
+              "x": 952.859375,
+              "y": 314.796875,
+              "width": 10.28125,
+              "height": 20
+            },
+            "color": [
+              212,
+              212,
+              212
+            ],
+            "ink": 12,
+            "missing": 0,
+            "eligible": false
+          }
+        ],
+        "matched": true
+      }
+    }
+  ],
+  "nativeMenuButton": {
+    "originalRawImageChecks": true,
+    "pixels": {
+      "algorithm": "stable-menu-difference/v1",
+      "region": {
+        "x": 123,
+        "y": 94,
+        "width": 396,
+        "height": 584
+      },
+      "differenceTolerance": 8,
+      "frameTolerance": 2,
+      "maskSha256": "820640aad4aa1a6012c1de898b38e1660836821cd6dac730e51b1d9f371c204e",
+      "stable": 47374,
+      "missing": 0,
+      "matched": true
+    },
+    "clock": "NSDate.timeIntervalSince1970*1000",
+    "orderedMilestones": [
+      1796720853203.101,
+      1796720853844.386,
+      1796720853846.8862,
+      1796720853909.1047,
+      1796720853911.195,
+      1796720854599.5898
+    ],
+    "deliveredAt": 1796720853846.3591,
+    "acquisitionDurationMs": 62.218505859375,
+    "menuCloseAfterAcquisitionMs": 2.09033203125,
+    "roomAndLiveIdentityRetained": true
+  },
+  "nativeMenuShortcutFailure": {
+    "message": "Notebook native fixture timeout: actual menu screenshot editor",
+    "originalReferencesVerified": true,
+    "menuStateObservedBeforeInput": true,
+    "inputStarted": 1796720855442.089,
+    "lastSavedNativeState": {
+      "installed": true,
+      "owned": true,
+      "pending": false,
+      "shortcutEnabled": true,
+      "screenAlreadyAllowed": true,
+      "buttonRegion": true,
+      "menuCount": 1,
+      "windowNumber": 209,
+      "serial": 1,
+      "pendingSerial": 0,
+      "delivered": 1,
+      "completed": 1,
+      "queuedAt": 1796720853846.222,
+      "deliveredAt": 1796720853846.3591,
+      "completedAt": 1796720853910.307,
+      "menuBeganAt": 1796720854892.396,
+      "menuEndedAt": 1796720853947.4348,
+      "lastTrigger": 1,
+      "lastCaptured": true,
+      "clock": "NSDate.timeIntervalSince1970*1000",
+      "observedAt": 1796720855124.99,
+      "pid": 31307
+    },
+    "stageAfterInput": "undetermined: no post-input native state/request/acquisition record persisted before timeout",
+    "firstOSFrameSaved": false,
+    "editorObserved": false
+  },
+  "readerSourceHashes": {
+    "mouse665-capture-preservation-evidence.py": "33fd2962a04f4da3e5ab92a3a63032b5b97a141424fe05c2026ef49429b2feec",
+    "mouse665-native-menu-capture-evidence.py": "3252b25c719b0c89c01a4b600518741ce9d17b7431905b0d3621e6d89b455182"
+  }
+}

@@ -1,0 +1,94 @@
+{
+  "schema": 1,
+  "scope": "local-portable-preflight",
+  "native": false,
+  "renderer": false,
+  "sourceRoot": "/mouse65-artifacts/source18-prep",
+  "expectedHead": "4ade95b88a961eb7b6b983cc641b6a213c9d3d5c",
+  "tree": "bc207113fe548e78f2c6397210f38b900018da98",
+  "startedAt": "2026-12-08T11:41:07.821947+00:00",
+  "testsExecuted": true,
+  "passed": false,
+  "status": "failed",
+  "steps": [
+    {
+      "index": 1,
+      "name": "Verify retired device runtime and retained profile migration",
+      "script": "step-1.sh",
+      "status": "passed",
+      "returncode": 0,
+      "seconds": 59.273035,
+      "startedAt": "2026-12-08T11:41:08.056577+00:00",
+      "timedOut": false,
+      "processLog": "step-1-process.log",
+      "processLogFact": {
+        "size": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "endedAt": "2026-12-08T11:42:07.332361+00:00",
+      "interrupted": null
+    },
+    {
+      "index": 2,
+      "name": "Verify Mac65 account, keyless saving, fullscreen, gestures and release readers",
+      "script": "step-2.sh",
+      "status": "failed",
+      "returncode": 1,
+      "seconds": 5.664904,
+      "startedAt": "2026-12-08T11:42:07.580399+00:00",
+      "timedOut": false,
+      "processLog": "step-2-process.log",
+      "processLogFact": {
+        "size": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "endedAt": "2026-12-08T11:42:13.245619+00:00",
+      "interrupted": null
+    },
+    {
+      "index": 3,
+      "name": "Verify scoped Mac material fixture and exact restoration",
+      "script": "step-3.sh",
+      "status": "not-run",
+      "returncode": null,
+      "seconds": null
+    },
+    {
+      "index": 4,
+      "name": "Verify quick panel composition and stateful window controls",
+      "script": "step-4.sh",
+      "status": "not-run",
+      "returncode": null,
+      "seconds": null
+    }
+  ],
+  "controlledEnvironment": {
+    "RUNNER_TEMP": "/mouse65-artifacts/source18-portable-preflight/runner-temp",
+    "TMPDIR": "/mouse65-artifacts/source18-portable-preflight/tmp",
+    "TMP": "/mouse65-artifacts/source18-portable-preflight/tmp",
+    "TEMP": "/mouse65-artifacts/source18-portable-preflight/tmp",
+    "PYTHONDONTWRITEBYTECODE": "1",
+    "PYTHONPYCACHEPREFIX": "/mouse65-artifacts/source18-portable-preflight/cache/python",
+    "XDG_CACHE_HOME": "/mouse65-artifacts/source18-portable-preflight/cache/xdg",
+    "PIP_CACHE_DIR": "/mouse65-artifacts/source18-portable-preflight/cache/pip",
+    "npm_config_cache": "/mouse65-artifacts/source18-portable-preflight/cache/npm",
+    "ELECTRON_CACHE": "/mouse65-artifacts/source18-portable-preflight/cache/electron",
+    "ELECTRON_BUILDER_CACHE": "/mouse65-artifacts/source18-portable-preflight/cache/electron-builder",
+    "GITHUB_WORKSPACE": "/mouse65-artifacts/source18-prep",
+    "GITHUB_SHA": "4ade95b88a961eb7b6b983cc641b6a213c9d3d5c"
+  },
+  "error": {
+    "type": "Refused",
+    "message": "Portable step 2 failed; later steps were not executed"
+  },
+  "headAfter": "4ade95b88a961eb7b6b983cc641b6a213c9d3d5c",
+  "trackedCodeUnchanged": true,
+  "endedAt": "2026-12-08T11:42:13.543111+00:00",
+  "seconds": 65.721081,
+  "workflowSHA256": "8ce6967f67e641420b2c2dfd8ffa4bd9d51a0372180bc5a023c06f48f5d715c1",
+  "toolSHA256": "a3227d9f6f44340a4b8f123f35efc469fbd9b488b99ed5a777f0162cc2ce8942",
+  "manifest": {
+    "size": 5716,
+    "sha256": "c3720728296bef9f39ac23789e2a4485abeac807ee291af985ab4154e27afea7"
+  }
+}

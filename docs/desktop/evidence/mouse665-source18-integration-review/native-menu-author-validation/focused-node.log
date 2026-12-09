@@ -1,0 +1,73 @@
+✔ the native menu clock preserves its fractional observation and refuses foreign or missing clock facts (11.666601ms)
+✔ the shipped menu acquisition brackets the first frame with one native clock and keeps strict fractional order (4.447338ms)
+✔ the installed request observer preserves this, arguments, Promise identity and original thrown errors (1.962396ms)
+✔ durable installed helper observes queued native state before cleanup even when no request runs (244.482069ms)
+✔ durable installed helper distinguishes entered acquisition from a returned OS frame (229.46886ms)
+▶ durable installed helper saves the original first frame before an editor timeout on either request route
+  ✔ native-serial (258.693424ms)
+  ✔ serial-zero (235.964175ms)
+✔ durable installed helper saves the original first frame before an editor timeout on either request route (495.809323ms)
+▶ durable installed helper keeps original OS errors and frames rejected by later assertions distinct
+  ✔ acquire-error (228.448863ms)
+  ✔ postflight-error (232.914912ms)
+✔ durable installed helper keeps original OS errors and frames rejected by later assertions distinct (462.345062ms)
+✔ durable installed helper cannot replace an original timeout with an observation write error (230.646695ms)
+✔ durable installed helper bounds its event history while always retaining the latest pre-cleanup failure state (253.160352ms)
+✔ the dequeue read binds its native clock, process, window, epoch, token and bounded numeric facts (2.96148ms)
+✔ installed helper persists the actual pre-policy busy/refusal witness before closing the original menu (229.954242ms)
+▶ native dequeue witness errors preserve the original input, timeout and menu cleanup
+  ✔ begin (227.049698ms)
+  ✔ read (225.551983ms)
+  ✔ end (225.734576ms)
+✔ native dequeue witness errors preserve the original input, timeout and menu cleanup (679.077644ms)
+✔ the frozen Source17 helper is a negative control for missing pre-policy evidence, not an accepted capture (227.836542ms)
+✔ the original Source17 failed shortcut remains source-bound without invented request or first-frame evidence (1.176342ms)
+✔ compiled numeric dequeue recorder binds token and menu epoch, expires and bounds evidence without changing the policy (276.972554ms)
+✔ native observation is bound to the actual Notebook WRITE argument and never installs a hotkey or input handler (0.795708ms)
+✔ the actual bridge rectangle declarations compile with the platform global Rect type (161.923845ms)
+✔ compiled native dequeue policy consumes only the owned screenshot event and its paired release (132.515931ms)
+✔ a native footer request acquires the original OS bitmap before ending menu tracking or showing the editor (2.998997ms)
+✔ failed acquisition releases the request without dismissing its native source menu (0.543438ms)
+✔ foreign, ended and duplicate native requests never acquire a frame (0.300122ms)
+✔ a menu that changes during the OS read cannot be passed off as a preserved capture (0.713424ms)
+▶ a new own menu during a serial-zero OS read is preserved without completion, editor or modal error
+  ✔ darwin (0.422416ms)
+  ✔ win32 (0.127382ms)
+✔ a new own menu during a serial-zero OS read is preserved without completion, editor or modal error (0.811803ms)
+▶ an OS read rejection preserves a newly opened own menu and reports only status
+  ✔ darwin (0.247252ms)
+  ✔ win32 (0.07928ms)
+✔ an OS read rejection preserves a newly opened own menu and reports only status (0.528226ms)
+▶ ordinary no-menu and external-desktop reads still open their original frame
+  ✔ darwin/null (0.237618ms)
+  ✔ darwin/{"owned":true,"menuCount":0} (0.190928ms)
+  ✔ darwin/{"owned":false,"menuCount":0} (0.117247ms)
+  ✔ darwin/{"owned":false,"menuCount":1} (0.291439ms)
+  ✔ win32/null (0.069554ms)
+  ✔ win32/{"owned":true,"menuCount":0} (0.066801ms)
+  ✔ win32/{"owned":false,"menuCount":0} (0.077496ms)
+  ✔ win32/{"owned":false,"menuCount":1} (0.060882ms)
+✔ ordinary no-menu and external-desktop reads still open their original frame (1.691638ms)
+✔ missing screen consent preserves an explicit native footer or registered shortcut request without capture or a modal picker (0.446673ms)
+✔ a native menu read never falls back to consent UI when a granted backend subsequently denies access (0.429948ms)
+▶ the actual backend fallback chain refuses a picker when an own menu opens during either failed OS read
+  ✔ legacy (0.448395ms)
+  ✔ native (2.822671ms)
+✔ the actual backend fallback chain refuses a picker when an own menu opens during either failed OS read (3.587002ms)
+▶ actual no-menu and foreign desktop consent requests retain picker and cancellation behavior
+  ✔ {"choose":false,"state":null} (0.381304ms)
+  ✔ {"choose":false,"state":{"owned":true,"menuCount":0}} (0.25903ms)
+  ✔ {"choose":false,"state":{"owned":false,"menuCount":1}} (0.143926ms)
+  ✔ {"choose":true,"state":null} (0.309626ms)
+  ✔ {"choose":true,"state":{"owned":true,"menuCount":0}} (0.153581ms)
+  ✔ {"choose":true,"state":{"owned":false,"menuCount":1}} (0.144037ms)
+✔ actual no-menu and foreign desktop consent requests retain picker and cancellation behavior (1.864979ms)
+✔ only a trusted bounded footer region is mapped from CSS zoom to the native content view (0.595827ms)
+ℹ tests 57
+ℹ suites 0
+ℹ pass 57
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 3798.777551

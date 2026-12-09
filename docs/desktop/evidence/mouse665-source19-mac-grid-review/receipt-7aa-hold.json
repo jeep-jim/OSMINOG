@@ -1,0 +1,157 @@
+{
+  "schema": 1,
+  "decision": "HOLD_ONE_BOUNDED_READER_GAP",
+  "reviewer": "/root/native_capture_menu",
+  "base": "90ba7f1dd362071d2cc8647139758ff9f63797a0",
+  "code": "7aa684d12e1cb81a6d7073eac327244441289e87",
+  "codeTree": "40854344e84ff69d366545d036e44b290f22a135",
+  "docs": "7d5906f9d4b5fa8790456e718b123cf32ce7a299",
+  "docsTree": "8c5c41ef1e9d95efa14dd43be4265c428f7a7cee",
+  "scope": "Read-only cumulative four-file Mac same-room proof review, exact source/reader closure and one synthetic narrow counterexample; no suite/native run/remote write",
+  "sourceFiles": [
+    {
+      "path": "desktop/mouse-665-gesture-smoke.cjs",
+      "bytes": 49764,
+      "sha256": "5dfdf16d9eee71e85f214346451866f4295c5a1e43c2f1750debd08ad2c38d0c",
+      "gitBlob": "e996fb163e681afbf9a14aa5beb0c395275fdfc0"
+    },
+    {
+      "path": "desktop/mouse-665-native-input.test.cjs",
+      "bytes": 18800,
+      "sha256": "38ce5cb26328b6735758f473c9a00fb9dd561a154aa26252ccd6c48f3043b43e",
+      "gitBlob": "f0f7b5381ccdba5d334259fc0f5f4d014a4f9849"
+    },
+    {
+      "path": "tools/mouse665-gestures-evidence.py",
+      "bytes": 70452,
+      "sha256": "66c09cef7c778a4242bd549eeff4e81c2b57fd754970bce8c2f6258937e1f8ba",
+      "gitBlob": "5bbef76f1d3c7871c41ea7c40f6cc1f74d14febc"
+    },
+    {
+      "path": "tools/test_mouse665_gestures_evidence.py",
+      "bytes": 39719,
+      "sha256": "3be2b9ce7992cbf1fb130d46bce7fb1c6c7fe8bd755f6f31acc3162b08786c81",
+      "gitBlob": "8ee13ad9d6de7a28a5bde82c1256557e0d601ebb"
+    }
+  ],
+  "blockers": [
+    {
+      "id": "OLD_INPUT_SUFFIX_BOUND_AND_EXACT_PREFIX",
+      "source": "tools/mouse665-gestures-evidence.py",
+      "locations": [
+        "inputs:161-162",
+        "single_view_returns:354,417-428,449,517-552"
+      ],
+      "fact": "The global input maximum increased from 40 to 128, but consumed is only checked for per-case duplicates. No equality to an exact initial range and no derived suffix length 15..40 is checked. First calibration need not be index0; later calibrations need not immediately follow the preceding case.",
+      "counterexampleScope": "Actual inputs() + single_view_returns() functions from frozen7aa with author explicit synthetic fixture; not the full installed verify and not a fabricated native receipt.",
+      "observed": [
+        {
+          "case": "baseline",
+          "accepted": true,
+          "total": 49,
+          "newPrefix": 48,
+          "suffix": 1
+        },
+        {
+          "case": "valid owned shell click between case0 and case1; later indices shifted",
+          "accepted": true,
+          "total": 50,
+          "unclaimedIndex": 12
+        },
+        {
+          "case": "41-entry suffix",
+          "accepted": true,
+          "total": 89,
+          "newPrefix": 48,
+          "suffix": 41
+        }
+      ],
+      "fullReaderAssessment": "Remaining legacy verifier checks named original members/ordering and snapshots but contains no whole-ledger consumption or suffix bound that restores the prior40 maximum. No full original/PNG mutation replay was executed.",
+      "narrowClosure": "Bind four calibrations/posts to a contiguous prefix beginning at index0, require consumed exactly range(prefixEnd), preserve original15..40 suffix and bind its first input to original pageGesture.begin. Add focused refusals without changing input values, phase/timing/pixel rules."
+    }
+  ],
+  "reviewed": [
+    {
+      "topic": "Actual entry",
+      "evidence": "Existing installed owner WRITE invokes gestureSmoke; bundle6.0.65/CI/profile/nativeInputProbeAllowed guards unchanged. New singleGridProof runs before the original pageGesture."
+    },
+    {
+      "topic": "Native post and delivery",
+      "evidence": "Existing testScroll posts bounded two-axis continuous CGEvent phases to the HID event tap after its native permission/active own window guards. Existing AppKit own-window local monitor remains passive. Each new post binds serial/gesture/windowNumber/phase/momentum to the native ledger and trusted DOM delivery."
+    },
+    {
+      "topic": "Target owner",
+      "evidence": "Horizontal cases target the exact retained page WC and gesture-pad; vertical supported cases target actual shell WC, #desktops-button, shell timeOrigin and native content/zoom/offset geometry. Calibration and every subsequent post are bound independently in reader7aa."
+    },
+    {
+      "topic": "Classic precondition",
+      "evidence": "Setup uses shipped MouseTest.showClassic and waits for accepted main context plus one measured visible native page. This is programmatic setup, not a claimed native click. Separate classic observations preserve all Page/WC identities and permit the actual classic viewport only within this separate branch."
+    },
+    {
+      "topic": "Same-room return",
+      "evidence": "Four supported directions assert a single from==to returnToGrid request, exact original classicTabId, unchanged room/tree/slots/pins/order, original four measured views, and restored eight page viewport/identity values. A neighboring room is present as a counterfactual."
+    },
+    {
+      "topic": "Held and momentum latch",
+      "evidence": "Native phase held across >=2400ms stationary pause, three changed tail events, actual ended and four delayed momentum changes plus momentum-end retain same native gesture/window and exactly one request. Quiet >=1100ms has no hidden additional DOM events."
+    },
+    {
+      "topic": "Next separate grid gesture",
+      "evidence": "Original pageGesture begins after all four cases; a new AppKit gesture ID and exact following actual main request/renderer completion must switch from room0 to room1. The missing exact ledger split is the single blocker above."
+    },
+    {
+      "topic": "Real Page properties",
+      "evidence": "desktop/browser.cjs make() constructs project, loading:true and error:\"\"; navigation/loading handlers retain their expected types. New whole-map observation rejects page/WC replacement, destroy, unexpected navigation and identity changes."
+    },
+    {
+      "topic": "Legacy acceptance preservation",
+      "evidence": "All14 previous reader functions match the old AST after removing only the additive single_view_returns call and normalizing128 back to40. The original Node test file is a byte prefix; original Python tests remain a byte prefix plus their unchanged main call. Original capture names, three OS/crop/shell checks, eight-page grid viewport/geometry, deadline and cleanup remain."
+    }
+  ],
+  "sourceClosure": {
+    "owned": 492,
+    "packaged": 226,
+    "allFourOwned": true,
+    "changedPackaged": [
+      "desktop/mouse-665-gesture-smoke.cjs"
+    ]
+  },
+  "authorEvidence": {
+    "originalsVerified": 14,
+    "sourceUnchangedByDocs": true,
+    "recordedNode": "9 PASS in author retained original log",
+    "recordedPython": "17 PASS in author retained original log",
+    "reviewerReranSuites": false,
+    "claimsLimitedToPortableAuthorTests": true
+  },
+  "limits": [
+    "Actual installed Mac/CGEvent/AppKit delivery, native phases and OS pixels remain pending future acceptance; this source review is not native PASS.",
+    "The new branch adds observations to mouse665-gestures.json and no new PNG filenames. Existing held/nora/nora-wheel OS captures and raw readers remain required.",
+    "No physical trackpad is exercised. The existing lock case is a dispatched Electron notification, not an actual OS lock.",
+    "Raw wheel acknowledgements do not record a modifier mask. Existing product normalization rejects ctrl/meta/alt/shift; no modifier bypass/change is introduced. This review does not claim independently observed absence of hardware modifier state.",
+    "Requested Windows80c234a6/d7f009d0 references remain unavailable and were not replaced with older590ffcef source.",
+    "Only own review artifacts were written; foreign code/index/HEAD and source/public/publisher refs were not modified."
+  ],
+  "receipts": [
+    {
+      "path": "/mouse65-artifacts/source19-mac-grid-peer-review/manifest-7aa.json",
+      "bytes": 1065,
+      "sha256": "a80c20eea706aa932ad99c61e40b9bff45379d9c171fc47182c866f1adb95343"
+    },
+    {
+      "path": "/mouse65-artifacts/source19-mac-grid-peer-review/preservation-and-originals.json",
+      "bytes": 3781,
+      "sha256": "a1770861d39d253c86963e83ca17f1f20ad200b3476e85a3e3f9fad25ea38773"
+    },
+    {
+      "path": "/mouse65-artifacts/source19-mac-grid-peer-review/ledger-gap-counterexample.py",
+      "bytes": 2749,
+      "sha256": "2595a9aa8724b30d1a15747731ebbc04894205081469b40af74284676ff4b3fe"
+    },
+    {
+      "path": "/mouse65-artifacts/source19-mac-grid-peer-review/ledger-gap-counterexample.json",
+      "bytes": 958,
+      "sha256": "f02ca7c6bb60e6a63fb242cb815bb284282de6509df5f1c259e8b09f12a658f5"
+    }
+  ]
+}

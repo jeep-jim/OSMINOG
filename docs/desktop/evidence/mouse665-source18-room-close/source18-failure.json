@@ -1,0 +1,254 @@
+{
+  "source": {
+    "sha": "2d9230e32e9f6a58782b0db0c313d2c172363121",
+    "runId": "48056171123",
+    "attempt": "1"
+  },
+  "pid": 25678,
+  "platform": "darwin",
+  "arch": "arm64",
+  "packaged": true,
+  "actualInstalled": true,
+  "pass": false,
+  "failure": {
+    "name": "AssertionError",
+    "message": "Expected values to be strictly equal:\n+ actual - expected\n\n+ '4f37f7e7-75b5-4e30-8e79-3981b8b116e9'\n- '01f015a8-f07a-4f87-bc31-c9d086e66afb'\n"
+  },
+  "completedCheckKeys": [
+    "legacyPaneReconciled",
+    "glassStartup",
+    "portRetirement",
+    "chromeBars",
+    "quickPanels",
+    "updaterUI"
+  ],
+  "initialBeforeUpdater": {
+    "ui": {
+      "desktopId": "desk-3",
+      "theme": "dark",
+      "appearance": {
+        "paneMode": "rounded",
+        "whiteTone": 55
+      },
+      "tree": {
+        "axis": "x",
+        "ratio": 0.5,
+        "a": {
+          "id": "p1"
+        },
+        "b": {
+          "id": "p2"
+        }
+      },
+      "slots": {
+        "p1": "c34709ad-e2d0-463d-a453-f5e112539fae",
+        "p2": "f0bc7f16-b588-4bc4-89b3-69b43a6f91bd"
+      },
+      "active": "p1",
+      "classic": ""
+    },
+    "ids": [
+      "4f37f7e7-75b5-4e30-8e79-3981b8b116e9",
+      "c34709ad-e2d0-463d-a453-f5e112539fae",
+      "f0bc7f16-b588-4bc4-89b3-69b43a6f91bd"
+    ],
+    "pages": [
+      {
+        "id": "c34709ad-e2d0-463d-a453-f5e112539fae",
+        "webContentsId": 3,
+        "bounds": {
+          "x": 0,
+          "y": 74,
+          "width": 509,
+          "height": 570
+        },
+        "cachedBounds": {
+          "x": 0,
+          "y": 74,
+          "width": 509,
+          "height": 570
+        },
+        "visible": true,
+        "parentBounds": null,
+        "parentVisible": true,
+        "attached": true,
+        "page": {
+          "url": "http://127.0.0.1:49219/owned-profile",
+          "timeOrigin": 1796732331502.2,
+          "width": 509,
+          "height": 570,
+          "scrollX": 0,
+          "scrollY": 160
+        }
+      },
+      {
+        "id": "f0bc7f16-b588-4bc4-89b3-69b43a6f91bd",
+        "webContentsId": 4,
+        "bounds": {
+          "x": 515,
+          "y": 74,
+          "width": 509,
+          "height": 570
+        },
+        "cachedBounds": {
+          "x": 515,
+          "y": 74,
+          "width": 509,
+          "height": 570
+        },
+        "visible": true,
+        "parentBounds": null,
+        "parentVisible": true,
+        "attached": true,
+        "page": {
+          "url": "http://127.0.0.1:49219/owned-profile",
+          "timeOrigin": 1796732331507.7,
+          "width": 509,
+          "height": 570,
+          "scrollX": 0,
+          "scrollY": 0
+        }
+      }
+    ]
+  },
+  "lastNativeInputs": [
+    {
+      "selector": "#new-tab",
+      "source": "CGEvent",
+      "action": "click",
+      "pid": 25678,
+      "point": {
+        "x": 590,
+        "y": 50
+      },
+      "clientPoint": {
+        "x": 590,
+        "y": 20
+      },
+      "contentBounds": {
+        "x": 0,
+        "y": 30,
+        "width": 1024,
+        "height": 678
+      },
+      "zoom": 1,
+      "at": 1796732350539,
+      "events": [
+        {
+          "type": "click",
+          "trusted": true,
+          "matches": true,
+          "selector": "#new-tab",
+          "target": "new-tab",
+          "key": null,
+          "at": 1796732350599,
+          "x": 590,
+          "y": 20
+        }
+      ],
+      "posted": true,
+      "observedAt": 1796732350655
+    },
+    {
+      "selector": "#return-to-grid",
+      "source": "CGEvent",
+      "action": "click",
+      "pid": 25678,
+      "point": {
+        "x": 158,
+        "y": 50
+      },
+      "clientPoint": {
+        "x": 158,
+        "y": 20
+      },
+      "contentBounds": {
+        "x": 0,
+        "y": 30,
+        "width": 1024,
+        "height": 678
+      },
+      "zoom": 1,
+      "at": 1796732350722,
+      "events": [
+        {
+          "type": "click",
+          "trusted": true,
+          "matches": true,
+          "selector": "#return-to-grid",
+          "target": "SPAN",
+          "key": null,
+          "at": 1796732350788,
+          "x": 158,
+          "y": 20
+        }
+      ],
+      "posted": true,
+      "observedAt": 1796732350838
+    },
+    {
+      "selector": "#room-tabs-button",
+      "source": "CGEvent",
+      "action": "click",
+      "pid": 25678,
+      "point": {
+        "x": 998,
+        "y": 50
+      },
+      "clientPoint": {
+        "x": 998,
+        "y": 20
+      },
+      "contentBounds": {
+        "x": 0,
+        "y": 30,
+        "width": 1024,
+        "height": 678
+      },
+      "zoom": 1,
+      "at": 1796732350925,
+      "events": [
+        {
+          "type": "click",
+          "trusted": true,
+          "matches": true,
+          "selector": "#room-tabs-button",
+          "target": "SPAN",
+          "key": null,
+          "at": 1796732350998,
+          "x": 998,
+          "y": 20
+        }
+      ],
+      "posted": true,
+      "observedAt": 1796732351087
+    }
+  ],
+  "rawOriginals": [
+    {
+      "path": "/mouse65-artifacts/source18/ui-early/files/installed-write.json",
+      "bytes": 7105239,
+      "sha256": "c4657609f5348497d2db593fd479ce0e343f8ed3ed6f9c867a2c849874dc61b3"
+    },
+    {
+      "path": "/mouse65-artifacts/source18/ui-early/files/installed-write.log",
+      "bytes": 2231,
+      "sha256": "722ac88bd898accbcd29269baf4693dec0a3290bb1678a33caaafcc5e3f984f1"
+    },
+    {
+      "path": "/mouse65-artifacts/source18/ui-early/files/summary.json",
+      "bytes": 63709,
+      "sha256": "cc767f191a4c5b6e12bba01be1e4640b9c2a30e0d70fc0c3e181474e1a7dc519"
+    }
+  ],
+  "package": {
+    "name": "Mouse-Browser-6.0.65-mac-arm64.dmg",
+    "size": 134701235,
+    "sha256": "cb2934a5453f1c5bd91b5f1b36c3e8f94bbed6c33b3031b5dd159cb75b473bd7"
+  },
+  "installed": {
+    "executableSha256": "5ff58da8ef6070285eb967ba03b078d192ce3a02374ecfcc9099d96f9a258902",
+    "asarSha256": "02d70f717f46d3bb64660a0805dc9573cc6f7e4e67499650cfdf737e04988290"
+  },
+  "diagnosticBoundary": "Original roomTabs function did not return a completed receipt; no native close input, room capacity, Home69, six temperature PNGs, Glass matrix or READ reached in this UI scenario."
+}

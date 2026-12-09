@@ -1,0 +1,13 @@
+{
+  "argv": [
+    "node",
+    "--test",
+    "--test-name-pattern=^installed room close",
+    "mouse-room-tabs.test.cjs"
+  ],
+  "cwd": "desktop",
+  "returncode": 1,
+  "bytes": 1070,
+  "sha256": "0d59b8602b0dd39cecbe68e5f59bd0a791d4265bce6791631c24e2381b5faa1c",
+  "scope": "New focused regression against unchanged f579 native probe"
+}

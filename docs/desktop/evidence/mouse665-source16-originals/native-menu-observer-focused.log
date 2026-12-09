@@ -1,0 +1,23 @@
+✔ the native menu clock preserves its fractional observation and refuses foreign or missing clock facts (19.79638ms)
+✔ the shipped menu acquisition brackets the first frame with one native clock and keeps strict fractional order (4.448561ms)
+✔ the installed request observer preserves this, arguments, Promise identity and original thrown errors (2.487557ms)
+✔ durable installed helper observes queued native state before cleanup even when no request runs (241.344588ms)
+✔ durable installed helper distinguishes entered acquisition from a returned OS frame (231.210337ms)
+▶ durable installed helper saves the original first frame before an editor timeout on either request route
+  ✔ native-serial (234.804421ms)
+  ✔ serial-zero (233.086644ms)
+✔ durable installed helper saves the original first frame before an editor timeout on either request route (468.960846ms)
+▶ durable installed helper keeps original OS errors and frames rejected by later assertions distinct
+  ✔ acquire-error (233.116768ms)
+  ✔ postflight-error (232.773483ms)
+✔ durable installed helper keeps original OS errors and frames rejected by later assertions distinct (467.219643ms)
+✔ durable installed helper cannot replace an original timeout with an observation write error (227.340057ms)
+✔ durable installed helper bounds its event history while always retaining the latest pre-cleanup failure state (259.467471ms)
+ℹ tests 13
+ℹ suites 0
+ℹ pass 13
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 2103.948448

@@ -1,0 +1,161 @@
+{
+  "recordedAt": "2026-12-08T09:59:51.054356+00:00",
+  "commit": "638abe87f1f132040806875b0f8571c1ffb0cd27",
+  "tree": "e7c656d5d047e92b1a3216d9ae8bb787b196a22f",
+  "parent": "a72dcbd306abd3969b5366917fdba0dd3cb436fd",
+  "branch": "recover/mouse65-sidebar-underlay-20261208",
+  "worktree": "/mouse65-artifacts/source17-owner-underlay",
+  "cleanTrackedAndUntracked": true,
+  "source16OriginalResult": "FAIL",
+  "source17ActualInstalledOwner": "PENDING",
+  "workspaceRestoreABA": "NOT REACHED in Source16; native Source17 PENDING",
+  "remoteActivation": false,
+  "publication": false,
+  "validation": [
+    {
+      "path": "/mouse65-artifacts/source17-owner-underlay-node.log",
+      "sha256": "5fd4dd67adc4278ecb5041030320b0fed67769f79d41a5a88e46f1919cc22e56",
+      "size": 7367,
+      "testsPassed": 70,
+      "status": "PASS",
+      "scope": "portable only"
+    },
+    {
+      "path": "/mouse65-artifacts/source17-owner-underlay-python.log",
+      "sha256": "6ada13a58b9f9731652a752577fc1e58df8f496ed9f603f1a0169717db730497",
+      "size": 2381,
+      "testsPassed": 11,
+      "status": "PASS",
+      "scope": "portable only"
+    },
+    {
+      "path": "/mouse65-artifacts/source17-owner-underlay-retained-clip.log",
+      "sha256": "acbc50d23db9b7fedb7d4b63ce3157ea9a16795d0cff6e57eb542c055acd3a14",
+      "size": 2145,
+      "testsPassed": 11,
+      "status": "PASS",
+      "scope": "portable only"
+    },
+    {
+      "path": "/mouse65-artifacts/source17-owner-underlay-retained-escape.log",
+      "sha256": "4c4903f120f6de956f476c86901ae12f0608769695954b449f437b86a590bca3",
+      "size": 730,
+      "testsPassed": 4,
+      "status": "PASS",
+      "scope": "portable only"
+    },
+    {
+      "path": "/mouse65-artifacts/source17-owner-underlay-final-node.log",
+      "sha256": "0de86d0d4ee6194e3c9279a50c5cce82ee71f4127324a16dc4114a7120b2de35",
+      "size": 815,
+      "testsPassed": 7,
+      "status": "PASS",
+      "scope": "portable only"
+    },
+    {
+      "path": "/mouse65-artifacts/source17-owner-underlay-final-python.log",
+      "sha256": "ce1110d7af546c8ee6834c54b25e9b22346f77f898fd17516516288db9e5d605",
+      "size": 2381,
+      "testsPassed": 11,
+      "status": "PASS",
+      "scope": "portable only"
+    }
+  ],
+  "files": [
+    {
+      "path": ".github/workflows/mouse-macos-ui65.yml",
+      "sha256": "8ce6967f67e641420b2c2dfd8ffa4bd9d51a0372180bc5a023c06f48f5d715c1",
+      "size": 32703
+    },
+    {
+      "path": "desktop/mouse-665-fullscreen-smoke.cjs",
+      "sha256": "1ea0702d25efba136bbaf49d409e279a238909462733f28484b94edbe3b8603a",
+      "size": 42909
+    },
+    {
+      "path": "desktop/mouse-665-sidebar-underlay.cjs",
+      "sha256": "3cab23871cd9784c6a972732647174ff36983fa9598dbb35b3afe86765d1f955",
+      "size": 16288
+    },
+    {
+      "path": "desktop/mouse-665-sidebar-underlay.test.cjs",
+      "sha256": "c46bf8397bb6ed120a5961c470d667de910e192d2e4042e77bd831aaac6d4e83",
+      "size": 10190
+    },
+    {
+      "path": "desktop/mouse-smoke-frames.cjs",
+      "sha256": "0336ed6d9815047659dcc3993e702954e414a58dc6e4a59ae698bf6c3e167cba",
+      "size": 20239
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-source16-sidebar-alpha/README.md",
+      "sha256": "badeea9469e032eb7f82f6f59b463b577f618a80bf09f2123f2cd217d0d3e1d4",
+      "size": 7883
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-source16-sidebar-alpha/mouse665-fullscreen-hundred.png",
+      "sha256": "7f930397eda316b2ec9c0ecd1e90d3be7c2e5322d58bd8bdf5e7466eef8c9a16",
+      "size": 38482
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-source16-sidebar-alpha/mouse665-fullscreen-sidebar-preview-display.png",
+      "sha256": "8ba36d1c227617db63f8bb72ad6b3716b51cff8950058eb1d058dfbaa9cf6b39",
+      "size": 162599
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-source16-sidebar-alpha/mouse665-fullscreen-sidebar-preview-shell.png",
+      "sha256": "0f208b7425d38c854864e563196fa373d6a5c19cb270cdb03bf55033175cfa29",
+      "size": 85274
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-source16-sidebar-alpha/mouse665-fullscreen-sidebar-preview.png",
+      "sha256": "83abb1caea00a2fc320f99a6c77345a34cb6a5ea00bb4dd0b2c62ca02a6b33c6",
+      "size": 113160
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-source16-sidebar-alpha/mouse665-fullscreen.json",
+      "sha256": "7905acb8ee6f2ff6ef69c13e6316ab16a8c5e8dd68de0775a289eb856074f594",
+      "size": 650401
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-source16-sidebar-alpha/original-archive-manifest.json",
+      "sha256": "204978a8e88955a62e1f029536ea0f87d3ecf2788cc957de4966e3d573dbd87c",
+      "size": 1425
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-source16-sidebar-alpha/owner-write-failure.json",
+      "sha256": "b278ce66c94f79150719cd62482e6152200043fbd4cf923b469f6de24aea4ed2",
+      "size": 1335
+    },
+    {
+      "path": "tools/fixtures/mouse665-sidebar-underlay-synthetic.json",
+      "sha256": "ace5e9cf556d4cb7258572048f3ef145ebd2c64165185efe92a4a3fefb0649d2",
+      "size": 117194
+    },
+    {
+      "path": "tools/mouse665-fullscreen-evidence.py",
+      "sha256": "359fa0f2a9d89e46523aecbe7171b9134fc62f2a979e950a88e9f4ef6acef8ac",
+      "size": 40161
+    },
+    {
+      "path": "tools/mouse665-macos-native.py",
+      "sha256": "2a34cf21d9de99aa66dca1c50e2248c35a8627aff58ddfad07658862de764308",
+      "size": 11816
+    },
+    {
+      "path": "tools/mouse665-owner-native.py",
+      "sha256": "39f09bddb084903c6302d8d5ec711946a1d31544e3ba7fef8a2aa2c01ad47943",
+      "size": 17793
+    },
+    {
+      "path": "tools/mouse665-sidebar-underlay-evidence.py",
+      "sha256": "71aa621c5a5220eccb49cd82cd837c7a6c6b257947af8a60d95ef6061738da89",
+      "size": 21917
+    },
+    {
+      "path": "tools/test_mouse665_sidebar_underlay.py",
+      "sha256": "ca90bdccc39f60f8e7cc324e03ce92a294d1f1637b70ce07ace41a08b030962e",
+      "size": 20162
+    }
+  ]
+}

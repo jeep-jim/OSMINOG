@@ -1,0 +1,87 @@
+{
+  "schema": "mouse665-source18-opaque-drawer-preflight/v1",
+  "parentSource": "3be3fd9179bef4f51c083b4a8d33d51bbf9208d8",
+  "actualNativeSuccessorVerified": false,
+  "originalSource17OwnerResult": "FAILURE",
+  "originalMismatchClassification": {
+    "opaque": 24,
+    "translucent": 22,
+    "total": 46,
+    "compared": 243694,
+    "clipped": 0,
+    "tolerance": 2
+  },
+  "staticDefect": "The dialog created by room-tabs.js inherits the generic mac-polish.css backdrop-filter:blur(22px) saturate(1.15); its specific opaque background rule did not clear that filter. Native causal intervention remains pending.",
+  "productScope": [
+    "desktop/mouse/room-tabs.css"
+  ],
+  "changedCodeHashes": {
+    "desktop/mouse-665-fullscreen-smoke.cjs": "841faaeb90423d3d9485b310802e9a9c29d87c21d5bf7d9fc64554c24c45cdfe",
+    "desktop/mouse-room-tabs.test.cjs": "a37a62beb019bf39951cd460ab591b00d644d537943a55e6d12a2a419d013cd3",
+    "desktop/mouse/room-tabs.css": "bcedf74f70ff23092d7ba77e3d422b67f3345c1f09259eaf9a23ce3e0841cb2b",
+    "tools/mouse-room-tabs-ui-check.cjs": "74d3a9a22a412198dc39a0920268d0e4b4f5b9dd0e7a0b446ef8788fac748f00",
+    "tools/mouse665-fullscreen-evidence.py": "03e877200165d7d0565276329e662acf4b9de1da87bb8c31c67b955f1fea85cf",
+    "tools/mouse665-macos-native.py": "393b5814a917fa2fe788a4a8ca16c180918d9fc38174c7b81f3de45e49579638",
+    "tools/test_mouse665_owner_evidence.py": "1c3af6c1890b07fb13d5f5bda3a8408eb816751baf7198e5014261f0a34e5664",
+    "tools/test_mouse665_sidebar_underlay.py": "d7ac3cc359959d10ca2e820e3b091f448b6ea4a280e56900dc1c5f6c1a8fd6f8"
+  },
+  "unchangedSourceHashes": {
+    "desktop/mouse/mac-polish.css": "e7d7519ef540773ec74519be970a6634ad5c217199a0c12022f2012855d867e9",
+    "desktop/mouse/appearance.js": "240ac5ca92dd5a68a54cb1fd021f624a635172b2526b706ed74e0fd18b98a6f2",
+    "desktop/mouse/appearance.css": "747830367bd65c02d20558bc94ba5e4668bc4b4d87bbf5525d9d086055335409",
+    "desktop/mouse/chrome-glass.css": "b98cef390281b63f3457bb427c426a8de53c21676ba48016e8119a50e69d6c3b",
+    "desktop/mouse/room-tabs.js": "6eb26b2633ea79c616d52a69f5e58807d0e4191c754508698c61bd56df6f67d6",
+    "desktop/mouse-smoke-frames.cjs": "0336ed6d9815047659dcc3993e702954e414a58dc6e4a59ae698bf6c3e167cba",
+    "desktop/mouse-665-sidebar-underlay.cjs": "3cab23871cd9784c6a972732647174ff36983fa9598dbb35b3afe86765d1f955",
+    "tools/mouse665-sidebar-underlay-evidence.py": "71aa621c5a5220eccb49cd82cd837c7a6c6b257947af8a60d95ef6061738da89",
+    "desktop/mouse-665-window-clip.cjs": "94dcc603d13d6755a783433800693ac5a4193474f7e787dae53e2d6fff61f172",
+    "tools/mouse665-window-clip-evidence.py": "012e60dc7a3b761c40ecc96c2f6c83fc3d00c218e770b2468d34f3f7a7209c15",
+    "desktop/mouse-native/test-window-clip.h": "e943d7b614ccea373f8a8d6ec3c1afc96a35084f2f077f666bf5a869167b541c",
+    "desktop/mouse-665-escape-evidence.cjs": "2754e5c04f8a62184d6dcec2aac0a6dcf943f139b38868da47a72398af1ba746",
+    "desktop/mouse-665-workspace-restore-smoke.cjs": "36fb3bcc5333626f4f48846961520ee9904fb8a14cd23b9ebba2917f3b0c3f3e",
+    "tools/mouse665-workspace-restore-evidence.py": "615a58ab8dd02cff31c0fc26a1348654c316fb4ebb28fcef855add5a10753bdb"
+  },
+  "checks": [
+    {
+      "command": [
+        "node",
+        "--test",
+        "desktop/mouse-room-tabs.test.cjs"
+      ],
+      "passed": 13,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "command": [
+        "python",
+        "-B",
+        "-m",
+        "unittest",
+        "tools.test_mouse665_owner_evidence.HeaderAndSidebarContracts",
+        "tools.test_mouse665_fullscreen_escape",
+        "-v"
+      ],
+      "passed": 8,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "command": [
+        "python",
+        "-B",
+        "-m",
+        "unittest",
+        "tools.test_mouse665_sidebar_underlay",
+        "-v"
+      ],
+      "passed": 12,
+      "failed": 0,
+      "skipped": 0,
+      "log": "underlay-tests.log",
+      "logSha256": "e0f54f7fad89bf529150343a3022e44643dd176613bbff0ab6fd2b8bb1588cb9"
+    }
+  ],
+  "nativeAndRendererLimit": "Not executed locally. /usr/bin/chromium is a wrapper whose /usr/lib/chromium/chromium executable is missing. Source successor must execute the existing real Chromium and installed Mac owner gates.",
+  "sourceClosure": "Added unchanged mac-polish.css to source and installed-ASAR hashes and existing mouse-room-tabs.test.cjs plus original Source17 replay members to source hashes; no new proof family or workflow gate."
+}

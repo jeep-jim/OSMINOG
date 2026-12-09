@@ -1,0 +1,11 @@
+{
+  "scope": "Exact previously reproduced fixtureOnly true-to-integer-1 regression plus unchanged positive creation receipt. No native actions.",
+  "commit": "89d24fcb83c9535dd07ff092b94279750b96e300",
+  "file": "/mouse65-artifacts/source17-keychain-consent/tools/mouse665-keychain-consent-evidence.py",
+  "sha256": "107651705f3065e95b272aeef18de36296ef3d8d22837075010c2e4247c88691",
+  "originalCounterexampleSHA256": "1225b1d59fa431e27d4798cf5702603e1a2c23c067b19c5956c7527725ad9679",
+  "positiveAccepted": true,
+  "invalidIntegerAliasRejected": true,
+  "refusal": "Owned CI consent: creation scope must be boolean true",
+  "passed": true
+}

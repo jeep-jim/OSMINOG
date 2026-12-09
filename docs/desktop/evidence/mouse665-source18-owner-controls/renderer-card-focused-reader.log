@@ -1,0 +1,7 @@
+test_existing_renderer_drawer_surfaces_bind_controls_and_ordinary_material (tools.test_mouse665_owner_evidence.HeaderAndSidebarContracts.test_existing_renderer_drawer_surfaces_bind_controls_and_ordinary_material) ... ok
+test_renderer_card_omissions_and_foreign_sets_cannot_redefine_expected_membership (tools.test_mouse665_owner_evidence.HeaderAndSidebarContracts.test_renderer_card_omissions_and_foreign_sets_cannot_redefine_expected_membership) ... ok
+
+----------------------------------------------------------------------
+Ran 2 tests in 0.694s
+
+OK

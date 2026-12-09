@@ -1,0 +1,88 @@
+{
+  "schema": 1,
+  "scope": "Original failed Source14 receipts and controlled Source15 followups; no successor native acceptance",
+  "localPreparation": "fde0f9a408be32fb5097b36865e21b4ea1ad1b62",
+  "signedUpgrade": {
+    "lastPhase": "identity:available:begin",
+    "operation": "safeStorage.isEncryptionAvailable()",
+    "pid": 43277,
+    "mainThreadSamples": 649,
+    "observedWaitingForKeychain": true,
+    "visiblePromptObserved": false,
+    "specificACLCauseEstablished": false,
+    "originalSelectionRestored": true,
+    "ownedKeychainRemoved": false,
+    "sample": {
+      "name": "account-upgrade65-signed-read-startup.sample.txt",
+      "size": 250099,
+      "sha256": "766f66baee6a2a77e0494d5941fc06d128fe1841a94ee3337229568825a492b7"
+    }
+  },
+  "files": [
+    {
+      "name": "capacity-reader.log",
+      "size": 2065,
+      "sha256": "55400a6d3565c85f57ad286e7278dff8819ab65920a8522b9a62ba69afe9eaec"
+    },
+    {
+      "name": "hints-capacity-node.log",
+      "size": 4176,
+      "sha256": "6207dc865bd9edb508cb6aed18c99fd4669a68f8981e76d00d362f323a1da38d"
+    },
+    {
+      "name": "hints-reader.log",
+      "size": 2174,
+      "sha256": "05d378f4860d0858eed9081d10e7c2930433ae8da443166a567b58fa4e35ea8d"
+    },
+    {
+      "name": "native-archive-verification.json",
+      "size": 329,
+      "sha256": "9ae8472bcd66ffff6633efbba5c2b20ded1ef9877d8c9402afbaf920b66e73c1"
+    },
+    {
+      "name": "native-members.json",
+      "size": 44579,
+      "sha256": "fcffe6e76523435dc351a59b2b23041bf3fa123b0e3f54f4c32884b304b7e2b6"
+    },
+    {
+      "name": "new-menu-acquire-error-negative.json",
+      "size": 800,
+      "sha256": "30055d1d28aaf8eb113f525016f4542f3ef1a50a6efe43afade7befd8a81d3f2"
+    },
+    {
+      "name": "new-menu-picker-fixed.json",
+      "size": 1186,
+      "sha256": "5b107a797826e95a524cc0681ae77432fb94774ac4ef3369d9bc5245ef54a4ca"
+    },
+    {
+      "name": "new-menu-picker-negative.json",
+      "size": 1319,
+      "sha256": "45207a13d33d9d0416774e3619cb48aed441b27265dc855a1417489243dbfb01"
+    },
+    {
+      "name": "shared-menu-error-tests.log",
+      "size": 2734,
+      "sha256": "fcfa2788533cd6fa084ac1c00a26c5a53824434e43650be7033c653a489dc569"
+    },
+    {
+      "name": "signed-upgrade-keychain.json",
+      "size": 556,
+      "sha256": "7b481b5eab7a13bf9755fcf49ea9eb85386d37220fad3318fb68dc88a13969b3"
+    },
+    {
+      "name": "signed65-startup-app.log",
+      "size": 447,
+      "sha256": "c8e75b2e378057922f2a595b26df3513c5b667464e4efd53ed72a0eb74f6808b"
+    },
+    {
+      "name": "signed65-startup.json",
+      "size": 1956,
+      "sha256": "4ad8351e49533dd194421e41f550ed6a6deffaddc2e9b5d67686ade271817a27"
+    },
+    {
+      "name": "source14-jobs.json",
+      "size": 14075,
+      "sha256": "2c0f46dc8621421c3bd1342c9cc0ceed51ec282582fbad3c3c70395c1f83a9f1"
+    }
+  ]
+}

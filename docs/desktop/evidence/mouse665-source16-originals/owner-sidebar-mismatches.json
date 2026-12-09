@@ -1,0 +1,1498 @@
+{
+  "compared": 243694,
+  "clipped": 0,
+  "mismatched": 84,
+  "partiallyTransparentCompared": 84,
+  "allMismatchReferenceAlphaBelow255": true,
+  "allMismatchNativeAlpha255": true,
+  "mismatchAlphaValues": [
+    20,
+    21,
+    22,
+    23,
+    24,
+    25,
+    26,
+    63,
+    65,
+    89,
+    91,
+    116,
+    117,
+    144,
+    184,
+    185
+  ],
+  "mismatchBounds": {
+    "left": 589,
+    "right": 1006,
+    "top": 622,
+    "bottom": 631
+  },
+  "rows": {
+    "622": 2,
+    "623": 2,
+    "624": 4,
+    "625": 4,
+    "626": 6,
+    "627": 8,
+    "628": 10,
+    "629": 12,
+    "630": 16,
+    "631": 20
+  },
+  "attempts": [
+    {
+      "sequence": 1,
+      "elapsedMs": 759.9677089999896,
+      "accepted": false,
+      "reasons": [
+        "#room-tabs-panel: native pixels differ from the current static shell readback"
+      ],
+      "mismatched": 84
+    },
+    {
+      "sequence": 2,
+      "elapsedMs": 1297.5270000000019,
+      "accepted": false,
+      "reasons": [
+        "#room-tabs-panel: native pixels differ from the current static shell readback"
+      ],
+      "mismatched": 84
+    },
+    {
+      "sequence": 3,
+      "elapsedMs": 1810.325708999997,
+      "accepted": false,
+      "reasons": [
+        "#room-tabs-panel: native pixels differ from the current static shell readback"
+      ],
+      "mismatched": 84
+    },
+    {
+      "sequence": 4,
+      "elapsedMs": 2183.0517499999987,
+      "accepted": false,
+      "reasons": [
+        "#room-tabs-panel: native pixels differ from the current static shell readback"
+      ],
+      "mismatched": 84
+    },
+    {
+      "sequence": 5,
+      "elapsedMs": 2482.488916999995,
+      "accepted": false,
+      "reasons": [
+        "#room-tabs-panel: native pixels differ from the current static shell readback"
+      ],
+      "mismatched": 84
+    },
+    {
+      "sequence": 6,
+      "elapsedMs": 2825.2546250000014,
+      "accepted": false,
+      "reasons": [
+        "#room-tabs-panel: native pixels differ from the current static shell readback"
+      ],
+      "mismatched": 84
+    },
+    {
+      "sequence": 7,
+      "elapsedMs": 3113.3969589999906,
+      "accepted": false,
+      "reasons": [
+        "#room-tabs-panel: native pixels differ from the current static shell readback"
+      ],
+      "mismatched": 84
+    },
+    {
+      "sequence": 8,
+      "elapsedMs": 3379.616333999991,
+      "accepted": false,
+      "reasons": [
+        "#room-tabs-panel: native pixels differ from the current static shell readback"
+      ],
+      "mismatched": 84
+    },
+    {
+      "sequence": 9,
+      "elapsedMs": 3642.2635840000003,
+      "accepted": false,
+      "reasons": [
+        "#room-tabs-panel: native pixels differ from the current static shell readback"
+      ],
+      "mismatched": 84
+    },
+    {
+      "sequence": 10,
+      "elapsedMs": 3942.0763749999896,
+      "accepted": false,
+      "reasons": [
+        "#room-tabs-panel: native pixels differ from the current static shell readback"
+      ],
+      "mismatched": 84
+    }
+  ],
+  "firstMismatch": {
+    "x": 589,
+    "y": 622,
+    "referenceRGBA": [
+      47,
+      54,
+      65,
+      184
+    ],
+    "nativeRGBA": [
+      47,
+      68,
+      105,
+      255
+    ]
+  },
+  "allMismatchPixels": [
+    {
+      "x": 589,
+      "y": 622,
+      "referenceRGBA": [
+        47,
+        54,
+        65,
+        184
+      ],
+      "nativeRGBA": [
+        47,
+        68,
+        105,
+        255
+      ]
+    },
+    {
+      "x": 1006,
+      "y": 622,
+      "referenceRGBA": [
+        47,
+        54,
+        65,
+        184
+      ],
+      "nativeRGBA": [
+        97,
+        83,
+        58,
+        255
+      ]
+    },
+    {
+      "x": 589,
+      "y": 623,
+      "referenceRGBA": [
+        40,
+        46,
+        54,
+        89
+      ],
+      "nativeRGBA": [
+        45,
+        83,
+        155,
+        255
+      ]
+    },
+    {
+      "x": 1006,
+      "y": 623,
+      "referenceRGBA": [
+        40,
+        46,
+        54,
+        89
+      ],
+      "nativeRGBA": [
+        160,
+        119,
+        44,
+        255
+      ]
+    },
+    {
+      "x": 589,
+      "y": 624,
+      "referenceRGBA": [
+        0,
+        0,
+        0,
+        23
+      ],
+      "nativeRGBA": [
+        43,
+        94,
+        190,
+        255
+      ]
+    },
+    {
+      "x": 590,
+      "y": 624,
+      "referenceRGBA": [
+        47,
+        54,
+        65,
+        184
+      ],
+      "nativeRGBA": [
+        47,
+        68,
+        105,
+        255
+      ]
+    },
+    {
+      "x": 1005,
+      "y": 624,
+      "referenceRGBA": [
+        47,
+        54,
+        65,
+        184
+      ],
+      "nativeRGBA": [
+        97,
+        83,
+        58,
+        255
+      ]
+    },
+    {
+      "x": 1006,
+      "y": 624,
+      "referenceRGBA": [
+        0,
+        0,
+        0,
+        23
+      ],
+      "nativeRGBA": [
+        205,
+        144,
+        35,
+        255
+      ]
+    },
+    {
+      "x": 589,
+      "y": 625,
+      "referenceRGBA": [
+        0,
+        0,
+        0,
+        23
+      ],
+      "nativeRGBA": [
+        43,
+        94,
+        190,
+        255
+      ]
+    },
+    {
+      "x": 590,
+      "y": 625,
+      "referenceRGBA": [
+        32,
+        36,
+        45,
+        63
+      ],
+      "nativeRGBA": [
+        43,
+        87,
+        168,
+        255
+      ]
+    },
+    {
+      "x": 1005,
+      "y": 625,
+      "referenceRGBA": [
+        32,
+        36,
+        45,
+        63
+      ],
+      "nativeRGBA": [
+        177,
+        128,
+        40,
+        255
+      ]
+    },
+    {
+      "x": 1006,
+      "y": 625,
+      "referenceRGBA": [
+        0,
+        0,
+        0,
+        23
+      ],
+      "nativeRGBA": [
+        205,
+        144,
+        35,
+        255
+      ]
+    },
+    {
+      "x": 589,
+      "y": 626,
+      "referenceRGBA": [
+        0,
+        0,
+        0,
+        22
+      ],
+      "nativeRGBA": [
+        43,
+        94,
+        191,
+        255
+      ]
+    },
+    {
+      "x": 590,
+      "y": 626,
+      "referenceRGBA": [
+        0,
+        0,
+        0,
+        23
+      ],
+      "nativeRGBA": [
+        43,
+        94,
+        190,
+        255
+      ]
+    },
+    {
+      "x": 591,
+      "y": 626,
+      "referenceRGBA": [
+        44,
+        48,
+        59,
+        116
+      ],
+      "nativeRGBA": [
+        46,
+        78,
+        141,
+        255
+      ]
+    },
+    {
+      "x": 1004,
+      "y": 626,
+      "referenceRGBA": [
+        44,
+        48,
+        59,
+        116
+      ],
+      "nativeRGBA": [
+        143,
+        108,
+        48,
+        255
+      ]
+    },
+    {
+      "x": 1005,
+      "y": 626,
+      "referenceRGBA": [
+        0,
+        0,
+        0,
+        23
+      ],
+      "nativeRGBA": [
+        205,
+        144,
+        35,
+        255
+      ]
+    },
+    {
+      "x": 1006,
+      "y": 626,
+      "referenceRGBA": [
+        0,
+        0,
+        0,
+        22
+      ],
+      "nativeRGBA": [
+        206,
+        144,
+        35,
+        255
+      ]
+    },
+    {
+      "x": 589,
+      "y": 627,
+      "referenceRGBA": [
+        0,
+        0,
+        0,
+        22
+      ],
+      "nativeRGBA": [
+        43,
+        94,
+        191,
+        255
+      ]
+    },
+    {
+      "x": 590,
+      "y": 627,
+      "referenceRGBA": [
+        0,
+        0,
+        0,
+        23
+      ],
+      "nativeRGBA": [
+        43,
+        94,
+        190,
+        255
+      ]
+    },
+    {
+      "x": 591,
+      "y": 627,
+      "referenceRGBA": [
+        0,
+        0,
+        0,
+        24
+      ],
+      "nativeRGBA": [
+        43,
+        93,
+        189,
+        255
+      ]
+    },
+    {
+      "x": 592,
+      "y": 627,
+      "referenceRGBA": [
+        44,
+        51,
+        62,
+        144
+      ],
+      "nativeRGBA": [
+        45,
+        74,
+        126,
+        255
+      ]
+    },
+    {
+      "x": 1003,
+      "y": 627,
+      "referenceRGBA": [
+        44,
+        51,
+        62,
+        144
+      ],
+      "nativeRGBA": [
+        123,
+        98,
+        52,
+        255
+      ]
+    },
+    {
+      "x": 1004,
+      "y": 627,
+      "referenceRGBA": [
+        0,
+        0,
+        0,
+        24
+      ],
+      "nativeRGBA": [
+        204,
+        143,
+        34,
+        255
+      ]
+    },
+    {
+      "x": 1005,
+      "y": 627,
+      "referenceRGBA": [
+        0,
+        0,
+        0,
+        23
+      ],
+      "nativeRGBA": [
+        205,
+        144,
+        35,
+        255
+      ]
+    },
+    {
+      "x": 1006,
+      "y": 627,
+      "referenceRGBA": [
+        0,
+        0,
+        0,
+        22
+      ],
+      "nativeRGBA": [
+        206,
+        144,
+        35,
+        255
+      ]
+    },
+    {
+      "x": 589,
+      "y": 628,
+      "referenceRGBA": [
+        0,
+        0,
+        0,
+        21
+      ],
+      "nativeRGBA": [
+        43,
+        95,
+        192,
+        255
+      ]
+    },
+    {
+      "x": 590,
+      "y": 628,
+      "referenceRGBA": [
+        0,
+        0,
+        0,
+        22
+      ],
+      "nativeRGBA": [
+        43,
+        94,
+        191,
+        255
+      ]
+    },
+    {
+      "x": 591,
+      "y": 628,
+      "referenceRGBA": [
+        0,
+        0,
+        0,
+        23
+      ],
+      "nativeRGBA": [
+        43,
+        94,
+        190,
+        255
+      ]
+    },
+    {
+      "x": 592,
+      "y": 628,
+      "referenceRGBA": [
+        0,
+        0,
+        0,
+        24
+      ],
+      "nativeRGBA": [
+        43,
+        93,
+        189,
+        255
+      ]
+    },
+    {
+      "x": 593,
+      "y": 628,
+      "referenceRGBA": [
+        44,
+        51,
+        62,
+        144
+      ],
+      "nativeRGBA": [
+        45,
+        74,
+        126,
+        255
+      ]
+    },
+    {
+      "x": 1002,
+      "y": 628,
+      "referenceRGBA": [
+        44,
+        51,
+        62,
+        144
+      ],
+      "nativeRGBA": [
+        123,
+        98,
+        52,
+        255
+      ]
+    },
+    {
+      "x": 1003,
+      "y": 628,
+      "referenceRGBA": [
+        0,
+        0,
+        0,
+        24
+      ],
+      "nativeRGBA": [
+        204,
+        143,
+        34,
+        255
+      ]
+    },
+    {
+      "x": 1004,
+      "y": 628,
+      "referenceRGBA": [
+        0,
+        0,
+        0,
+        23
+      ],
+      "nativeRGBA": [
+        205,
+        144,
+        35,
+        255
+      ]
+    },
+    {
+      "x": 1005,
+      "y": 628,
+      "referenceRGBA": [
+        0,
+        0,
+        0,
+        22
+      ],
+      "nativeRGBA": [
+        206,
+        144,
+        35,
+        255
+      ]
+    },
+    {
+      "x": 1006,
+      "y": 628,
+      "referenceRGBA": [
+        0,
+        0,
+        0,
+        21
+      ],
+      "nativeRGBA": [
+        206,
+        145,
+        35,
+        255
+      ]
+    },
+    {
+      "x": 589,
+      "y": 629,
+      "referenceRGBA": [
+        0,
+        0,
+        0,
+        21
+      ],
+      "nativeRGBA": [
+        43,
+        95,
+        192,
+        255
+      ]
+    },
+    {
+      "x": 590,
+      "y": 629,
+      "referenceRGBA": [
+        0,
+        0,
+        0,
+        22
+      ],
+      "nativeRGBA": [
+        43,
+        94,
+        191,
+        255
+      ]
+    },
+    {
+      "x": 591,
+      "y": 629,
+      "referenceRGBA": [
+        0,
+        0,
+        0,
+        23
+      ],
+      "nativeRGBA": [
+        43,
+        94,
+        190,
+        255
+      ]
+    },
+    {
+      "x": 592,
+      "y": 629,
+      "referenceRGBA": [
+        0,
+        0,
+        0,
+        24
+      ],
+      "nativeRGBA": [
+        43,
+        93,
+        189,
+        255
+      ]
+    },
+    {
+      "x": 593,
+      "y": 629,
+      "referenceRGBA": [
+        0,
+        0,
+        0,
+        25
+      ],
+      "nativeRGBA": [
+        42,
+        93,
+        189,
+        255
+      ]
+    },
+    {
+      "x": 594,
+      "y": 629,
+      "referenceRGBA": [
+        44,
+        48,
+        59,
+        117
+      ],
+      "nativeRGBA": [
+        45,
+        78,
+        140,
+        255
+      ]
+    },
+    {
+      "x": 1001,
+      "y": 629,
+      "referenceRGBA": [
+        44,
+        48,
+        59,
+        117
+      ],
+      "nativeRGBA": [
+        142,
+        108,
+        48,
+        255
+      ]
+    },
+    {
+      "x": 1002,
+      "y": 629,
+      "referenceRGBA": [
+        0,
+        0,
+        0,
+        25
+      ],
+      "nativeRGBA": [
+        203,
+        142,
+        34,
+        255
+      ]
+    },
+    {
+      "x": 1003,
+      "y": 629,
+      "referenceRGBA": [
+        0,
+        0,
+        0,
+        24
+      ],
+      "nativeRGBA": [
+        204,
+        143,
+        34,
+        255
+      ]
+    },
+    {
+      "x": 1004,
+      "y": 629,
+      "referenceRGBA": [
+        0,
+        0,
+        0,
+        23
+      ],
+      "nativeRGBA": [
+        205,
+        144,
+        35,
+        255
+      ]
+    },
+    {
+      "x": 1005,
+      "y": 629,
+      "referenceRGBA": [
+        0,
+        0,
+        0,
+        22
+      ],
+      "nativeRGBA": [
+        206,
+        144,
+        35,
+        255
+      ]
+    },
+    {
+      "x": 1006,
+      "y": 629,
+      "referenceRGBA": [
+        0,
+        0,
+        0,
+        21
+      ],
+      "nativeRGBA": [
+        206,
+        145,
+        35,
+        255
+      ]
+    },
+    {
+      "x": 589,
+      "y": 630,
+      "referenceRGBA": [
+        0,
+        0,
+        0,
+        21
+      ],
+      "nativeRGBA": [
+        43,
+        95,
+        192,
+        255
+      ]
+    },
+    {
+      "x": 590,
+      "y": 630,
+      "referenceRGBA": [
+        0,
+        0,
+        0,
+        21
+      ],
+      "nativeRGBA": [
+        43,
+        95,
+        192,
+        255
+      ]
+    },
+    {
+      "x": 591,
+      "y": 630,
+      "referenceRGBA": [
+        0,
+        0,
+        0,
+        22
+      ],
+      "nativeRGBA": [
+        43,
+        94,
+        191,
+        255
+      ]
+    },
+    {
+      "x": 592,
+      "y": 630,
+      "referenceRGBA": [
+        0,
+        0,
+        0,
+        23
+      ],
+      "nativeRGBA": [
+        43,
+        94,
+        190,
+        255
+      ]
+    },
+    {
+      "x": 593,
+      "y": 630,
+      "referenceRGBA": [
+        0,
+        0,
+        0,
+        24
+      ],
+      "nativeRGBA": [
+        43,
+        93,
+        189,
+        255
+      ]
+    },
+    {
+      "x": 594,
+      "y": 630,
+      "referenceRGBA": [
+        0,
+        0,
+        0,
+        25
+      ],
+      "nativeRGBA": [
+        42,
+        93,
+        189,
+        255
+      ]
+    },
+    {
+      "x": 595,
+      "y": 630,
+      "referenceRGBA": [
+        31,
+        35,
+        43,
+        65
+      ],
+      "nativeRGBA": [
+        43,
+        86,
+        167,
+        255
+      ]
+    },
+    {
+      "x": 596,
+      "y": 630,
+      "referenceRGBA": [
+        47,
+        54,
+        65,
+        185
+      ],
+      "nativeRGBA": [
+        47,
+        67,
+        104,
+        255
+      ]
+    },
+    {
+      "x": 999,
+      "y": 630,
+      "referenceRGBA": [
+        47,
+        54,
+        65,
+        185
+      ],
+      "nativeRGBA": [
+        96,
+        82,
+        57,
+        255
+      ]
+    },
+    {
+      "x": 1000,
+      "y": 630,
+      "referenceRGBA": [
+        31,
+        35,
+        43,
+        65
+      ],
+      "nativeRGBA": [
+        176,
+        127,
+        39,
+        255
+      ]
+    },
+    {
+      "x": 1001,
+      "y": 630,
+      "referenceRGBA": [
+        0,
+        0,
+        0,
+        25
+      ],
+      "nativeRGBA": [
+        203,
+        142,
+        34,
+        255
+      ]
+    },
+    {
+      "x": 1002,
+      "y": 630,
+      "referenceRGBA": [
+        0,
+        0,
+        0,
+        24
+      ],
+      "nativeRGBA": [
+        204,
+        143,
+        34,
+        255
+      ]
+    },
+    {
+      "x": 1003,
+      "y": 630,
+      "referenceRGBA": [
+        0,
+        0,
+        0,
+        23
+      ],
+      "nativeRGBA": [
+        205,
+        144,
+        35,
+        255
+      ]
+    },
+    {
+      "x": 1004,
+      "y": 630,
+      "referenceRGBA": [
+        0,
+        0,
+        0,
+        22
+      ],
+      "nativeRGBA": [
+        206,
+        144,
+        35,
+        255
+      ]
+    },
+    {
+      "x": 1005,
+      "y": 630,
+      "referenceRGBA": [
+        0,
+        0,
+        0,
+        21
+      ],
+      "nativeRGBA": [
+        206,
+        145,
+        35,
+        255
+      ]
+    },
+    {
+      "x": 1006,
+      "y": 630,
+      "referenceRGBA": [
+        0,
+        0,
+        0,
+        21
+      ],
+      "nativeRGBA": [
+        206,
+        145,
+        35,
+        255
+      ]
+    },
+    {
+      "x": 589,
+      "y": 631,
+      "referenceRGBA": [
+        0,
+        0,
+        0,
+        20
+      ],
+      "nativeRGBA": [
+        43,
+        95,
+        193,
+        255
+      ]
+    },
+    {
+      "x": 590,
+      "y": 631,
+      "referenceRGBA": [
+        0,
+        0,
+        0,
+        21
+      ],
+      "nativeRGBA": [
+        43,
+        95,
+        192,
+        255
+      ]
+    },
+    {
+      "x": 591,
+      "y": 631,
+      "referenceRGBA": [
+        0,
+        0,
+        0,
+        22
+      ],
+      "nativeRGBA": [
+        43,
+        94,
+        191,
+        255
+      ]
+    },
+    {
+      "x": 592,
+      "y": 631,
+      "referenceRGBA": [
+        0,
+        0,
+        0,
+        23
+      ],
+      "nativeRGBA": [
+        43,
+        94,
+        190,
+        255
+      ]
+    },
+    {
+      "x": 593,
+      "y": 631,
+      "referenceRGBA": [
+        0,
+        0,
+        0,
+        23
+      ],
+      "nativeRGBA": [
+        43,
+        94,
+        190,
+        255
+      ]
+    },
+    {
+      "x": 594,
+      "y": 631,
+      "referenceRGBA": [
+        0,
+        0,
+        0,
+        24
+      ],
+      "nativeRGBA": [
+        43,
+        93,
+        189,
+        255
+      ]
+    },
+    {
+      "x": 595,
+      "y": 631,
+      "referenceRGBA": [
+        0,
+        0,
+        0,
+        25
+      ],
+      "nativeRGBA": [
+        42,
+        93,
+        189,
+        255
+      ]
+    },
+    {
+      "x": 596,
+      "y": 631,
+      "referenceRGBA": [
+        0,
+        0,
+        0,
+        26
+      ],
+      "nativeRGBA": [
+        42,
+        92,
+        188,
+        255
+      ]
+    },
+    {
+      "x": 597,
+      "y": 631,
+      "referenceRGBA": [
+        39,
+        45,
+        53,
+        91
+      ],
+      "nativeRGBA": [
+        44,
+        82,
+        153,
+        255
+      ]
+    },
+    {
+      "x": 598,
+      "y": 631,
+      "referenceRGBA": [
+        47,
+        54,
+        65,
+        185
+      ],
+      "nativeRGBA": [
+        47,
+        67,
+        104,
+        255
+      ]
+    },
+    {
+      "x": 997,
+      "y": 631,
+      "referenceRGBA": [
+        47,
+        54,
+        65,
+        185
+      ],
+      "nativeRGBA": [
+        96,
+        82,
+        57,
+        255
+      ]
+    },
+    {
+      "x": 998,
+      "y": 631,
+      "referenceRGBA": [
+        39,
+        45,
+        53,
+        91
+      ],
+      "nativeRGBA": [
+        159,
+        118,
+        43,
+        255
+      ]
+    },
+    {
+      "x": 999,
+      "y": 631,
+      "referenceRGBA": [
+        0,
+        0,
+        0,
+        26
+      ],
+      "nativeRGBA": [
+        202,
+        142,
+        34,
+        255
+      ]
+    },
+    {
+      "x": 1000,
+      "y": 631,
+      "referenceRGBA": [
+        0,
+        0,
+        0,
+        25
+      ],
+      "nativeRGBA": [
+        203,
+        142,
+        34,
+        255
+      ]
+    },
+    {
+      "x": 1001,
+      "y": 631,
+      "referenceRGBA": [
+        0,
+        0,
+        0,
+        24
+      ],
+      "nativeRGBA": [
+        204,
+        143,
+        34,
+        255
+      ]
+    },
+    {
+      "x": 1002,
+      "y": 631,
+      "referenceRGBA": [
+        0,
+        0,
+        0,
+        23
+      ],
+      "nativeRGBA": [
+        205,
+        144,
+        35,
+        255
+      ]
+    },
+    {
+      "x": 1003,
+      "y": 631,
+      "referenceRGBA": [
+        0,
+        0,
+        0,
+        23
+      ],
+      "nativeRGBA": [
+        205,
+        144,
+        35,
+        255
+      ]
+    },
+    {
+      "x": 1004,
+      "y": 631,
+      "referenceRGBA": [
+        0,
+        0,
+        0,
+        22
+      ],
+      "nativeRGBA": [
+        206,
+        144,
+        35,
+        255
+      ]
+    },
+    {
+      "x": 1005,
+      "y": 631,
+      "referenceRGBA": [
+        0,
+        0,
+        0,
+        21
+      ],
+      "nativeRGBA": [
+        206,
+        145,
+        35,
+        255
+      ]
+    },
+    {
+      "x": 1006,
+      "y": 631,
+      "referenceRGBA": [
+        0,
+        0,
+        0,
+        20
+      ],
+      "nativeRGBA": [
+        207,
+        146,
+        35,
+        255
+      ]
+    }
+  ]
+}

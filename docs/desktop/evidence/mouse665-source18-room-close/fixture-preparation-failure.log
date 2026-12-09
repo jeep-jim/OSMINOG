@@ -1,0 +1,31 @@
+✖ installed room close follows the new live ID instead of the last outside row (10.27993ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 129.434704
+
+✖ failing tests:
+
+test at mouse-room-tabs.test.cjs:76:1
+✖ installed room close follows the new live ID instead of the last outside row (10.27993ms)
+  AssertionError [ERR_ASSERTION]: The expression evaluated to a falsy value:
+  
+    assert.ok(placement)
+  
+      at installedRoomCloseFixture (/mouse65-artifacts/source19-room-close/desktop/mouse-room-tabs.test.cjs:51:99)
+      at TestContext.<anonymous> (/mouse65-artifacts/source19-room-close/desktop/mouse-room-tabs.test.cjs:77:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.start (node:internal/test_runner/test:1262:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: null,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }

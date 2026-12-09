@@ -1,0 +1,181 @@
+{
+  "schema": 1,
+  "scope": "Existing installed extension producer/paired reader, packaged Google Translate default, and owned unpacked lifecycle",
+  "platform": "macos",
+  "codeCommit": "75b2753a8c412b31ad28bb965a8fc85394339fae",
+  "codeParent": "cb68b614ff6c17a266053254b8d2359985e32f68",
+  "codeTree": "b5478856a6ad33952c56f822294527f72f2e120c",
+  "changedFiles": [
+    {
+      "path": "desktop/mouse-665-extensions-smoke.cjs",
+      "blob": "bda9a208dcc1d02308fc612c635ddf3808b544eb",
+      "bytes": 21910,
+      "sha256": "c93fa6364eb2b4271fa4ee6f703a897782298679c692b938b26d3123779bb059"
+    },
+    {
+      "path": "desktop/mouse-extensions-ui.test.cjs",
+      "blob": "cfc51f2bb04f411b6adcdf49c97818ae0c4bcbfd",
+      "bytes": 23136,
+      "sha256": "146bd1934c66a9bbf845082a54dc1fe0480f15aa110d33873113c8283f062274"
+    },
+    {
+      "path": "tools/mouse665-controls-evidence.py",
+      "blob": "ff59b81c69fa761bcb03566a6760ef5f71b9373b",
+      "bytes": 74818,
+      "sha256": "f38a554b51a49ee3e9a49d0fa521570a127d5d63d84627795afa20704d12f74e"
+    },
+    {
+      "path": "tools/mouse665-macos-native.py",
+      "blob": "6c7ae6a7878df922fbf83c209da506582698dfe2",
+      "bytes": 12727,
+      "sha256": "1f97579d1e876e613e3e16e0f8e85de16046ba29a4c615fa5bce0ed954e7cd59"
+    },
+    {
+      "path": "tools/test_mouse665_controls_evidence.py",
+      "blob": "4ae026c8157efd1e8ecb663a69dd3eb605dde955",
+      "bytes": 48238,
+      "sha256": "bcb05c1339dbd4e4bf72b6fb586d6b86ec21c01240c6c8e7a2cd7825e46543e5"
+    }
+  ],
+  "packagedGoogle": {
+    "id": "aapbdbdomjkkjkaonfhkkikfgjllcleb",
+    "version": "2.0.18",
+    "bytes": 1156366,
+    "sha256": "f2717e06e01c458959f5935c45eb2bff9286ca66cff0fc51980803f3a3dbd1fd"
+  },
+  "proof": {
+    "collection": "cold default enabled and pinned; exact collection/registry retained after owned fixture lifecycle",
+    "package": "existing independent CRX3 reader verifies source archive; installed producer binds packaged/archive bytes and three original popup/icon files to actual normal session",
+    "ui": "same existing two card PNGs and one pinned PNG; exact Google row/icon/pin visible, unchanged fixture pixel/layout guards",
+    "popup": "native exact-ID pin click; new actual BrowserWindow parent and session; exact owned URL, chrome.runtime id/version, actual packaged DOM; ordinary native manager click and blur cleanup",
+    "unpackedFixture": "original install/pin/disable/enable/unpin/repin/remove, two distinct managed guests, exact workspace and original live page preservation remain",
+    "windowsRetained637": false,
+    "macHistorical637Modified": false,
+    "newPNGs": 0,
+    "workflowChanged": false,
+    "inputThresholdsChanged": false,
+    "pixelToleranceChanged": false,
+    "compatAPIsChanged": false
+  },
+  "localValidation": {
+    "node": {
+      "command": "NODE_PATH=/workspace/scratch/14a9143b77c0/OSMINOG/desktop/node_modules node --test mouse-extensions-ui.test.cjs",
+      "cwd": "desktop",
+      "tests": 13,
+      "pass": 13,
+      "fail": 0,
+      "skip": 0
+    },
+    "python": {
+      "command": "python -B -m unittest tools.test_mouse665_controls_evidence",
+      "cwd": "repository root",
+      "tests": 20,
+      "pass": 20,
+      "fail": 0
+    },
+    "syntax": "All changed .cjs node --check and .py compile passed",
+    "diffCheck": "git diff --check passed",
+    "sourceClosure": {
+      "platform": "darwin",
+      "sourceCount": 461,
+      "packagedCount": 222,
+      "changed": [
+        "desktop/mouse-665-extensions-smoke.cjs",
+        "desktop/mouse-extensions-ui.test.cjs",
+        "tools/mouse665-controls-evidence.py",
+        "tools/mouse665-macos-native.py",
+        "tools/test_mouse665_controls_evidence.py"
+      ],
+      "missingSource": [],
+      "runtime": [
+        "desktop/mouse-665-extensions-smoke.cjs"
+      ],
+      "missingPackaged": [],
+      "knownDependencyMetadata": "Root37bc separately adds default helper/CRX/wrapper/wrapper test; not yet in this isolated proof base."
+    },
+    "initialFailuresPreserved": [
+      {
+        "file": "mac-reader-initial.log",
+        "result": "2 tests, 1 failing subcase",
+        "cause": "new reader accepted registry enabled=1 equal to true; fixed exact JSON type-preserving equality"
+      },
+      {
+        "file": "mac-node.log",
+        "result": "test parse failure",
+        "cause": "missing brace in newly added portable helper test; fixed before final13/13"
+      }
+    ],
+    "nativeInstalledRun": false,
+    "ciDispatched": false,
+    "publisherChanged": false,
+    "linuxProbeRerun": false
+  },
+  "claims": {
+    "nativeAcceptance": false,
+    "physicalUserDevice": false,
+    "translationNetworkSuccess": false,
+    "chromeStoreInteractiveDownload": false,
+    "fullChromeCompatibility": false,
+    "installedCrossProcessDisabledUnpinnedRemovedGoogleChoicesVerified": false,
+    "audioVerified": false,
+    "finalCompositeUIAcceptance": false
+  },
+  "integration": {
+    "codeOnlyPatch": "native-proof.patch",
+    "apply": "git apply --index --unidiff-zero native-proof.patch on codeParent",
+    "finalInstalledProofRequired": true,
+    "peerStatus": "SCOPED_APPROVE_IMPLEMENTATION",
+    "peerReceipt": "independent-review.json",
+    "peerBlockers": [],
+    "sourceClosurePeer": "source-closure-and-preservation.json",
+    "requiredBackendMetadataCommit": "37bc7324546347557e2701c8c1b469b8f134fbbd",
+    "sharedUITestMerge": "Preserve approved permanent-entry/platform tests and canonical unknown-mode/private bootstrap follow-up when combining the two new portable proof cases."
+  },
+  "artifacts": [
+    {
+      "file": "mac-node-final.log",
+      "bytes": 1518,
+      "sha256": "a9246d1acc3c8af9f62c74fa1ac2c63c21aa5067592455c6fa36c89bea3553df"
+    },
+    {
+      "file": "mac-node.log",
+      "bytes": 1303,
+      "sha256": "24dbd61bd0422a4f268432e33de385d1448a6d9e10bc0eab981afd74f46e9917"
+    },
+    {
+      "file": "mac-reader-final.log",
+      "bytes": 119,
+      "sha256": "cadaf21b7b409e3ab153d05e044b98ba143bdaad5a3384f63eff8d315f958605"
+    },
+    {
+      "file": "mac-reader-initial.log",
+      "bytes": 871,
+      "sha256": "823e152b10504d73c388d4669f449719815db8ad2eb74beda1f0b186201b0163"
+    },
+    {
+      "file": "mac-reader.log",
+      "bytes": 119,
+      "sha256": "28655ae02da134f4c2c301fc489ddb59ce1264e741326b44e8f78e7f0e40c3ae"
+    },
+    {
+      "file": "mac-source-closure.json",
+      "bytes": 559,
+      "sha256": "2c0e212c7a8919a30dc8615363545f9fc881eb0c5e7389f4f5e750ea698313b4"
+    },
+    {
+      "file": "native-proof.patch",
+      "bytes": 38412,
+      "sha256": "ff09d2b47dfca81a3a47811d43388b5f66b25096d840762087a40d91df4a9891"
+    },
+    {
+      "file": "independent-review.json",
+      "bytes": 8834,
+      "sha256": "4551922194c1977238817ef854b6d110620c9f301f6c4d6412b8e41144dfdc52"
+    },
+    {
+      "file": "source-closure-and-preservation.json",
+      "bytes": 1885,
+      "sha256": "7e48811570d3c03cd3d69d876d12f3208f8e0b080068bf80593d2f9968bb0dcd"
+    }
+  ]
+}

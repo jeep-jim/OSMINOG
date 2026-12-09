@@ -1,0 +1,171 @@
+{
+  "schema": 1,
+  "reviewer": "/root/implement_theme_temperatures",
+  "verdict": "SCOPED_APPROVE_IMPLEMENTATION",
+  "blockers": [],
+  "scope": "Immutable installed Google Translate proof producers and paired readers; retained unpacked-extension contracts and Windows 637 baseline adaptation.",
+  "products": {
+    "macos": {
+      "head": "75b2753a8c412b31ad28bb965a8fc85394339fae",
+      "tree": "b5478856a6ad33952c56f822294527f72f2e120c",
+      "sourceCount": 461,
+      "packagedCount": 222,
+      "changed": [
+        "desktop/mouse-665-extensions-smoke.cjs",
+        "desktop/mouse-extensions-ui.test.cjs",
+        "tools/mouse665-controls-evidence.py",
+        "tools/mouse665-macos-native.py",
+        "tools/test_mouse665_controls_evidence.py"
+      ],
+      "runtime": [
+        "desktop/mouse-665-extensions-smoke.cjs"
+      ],
+      "missingSource": [],
+      "missingPackaged": [],
+      "independentCrxReaderSourceCovered": true,
+      "oldUiTestPrefixExact": true,
+      "oldExtensionAssertionsExact": true,
+      "originalCaptureCalls": 2,
+      "originalCaptureFrames": 3,
+      "oldReaderFunctionsUnchanged": 35,
+      "trackedWorktreeClean": true
+    },
+    "windows": {
+      "head": "75cc73ede4a437be703508eba6675276510b350a",
+      "tree": "aeefd9a60db96f1db1ec5d9866415e7041f4df98",
+      "sourceCount": 2202,
+      "packagedCount": 622,
+      "changed": [
+        "desktop/mouse-665-windows-extensions-smoke.cjs",
+        "desktop/mouse-665-windows-retained-637-features-smoke.cjs",
+        "desktop/mouse-extensions-ui.test.cjs",
+        "tools/mouse665-windows-controls-evidence.py",
+        "tools/mouse665-windows-retained-637-appearance-evidence.py",
+        "tools/test_mouse665_windows_native_contracts.py",
+        "tools/test_mouse665_windows_retained_temperatures.py"
+      ],
+      "runtime": [
+        "desktop/mouse-665-windows-extensions-smoke.cjs",
+        "desktop/mouse-665-windows-retained-637-features-smoke.cjs"
+      ],
+      "missingSource": [],
+      "missingPackaged": [],
+      "independentCrxReaderSourceCovered": true,
+      "oldUiTestPrefixExact": true,
+      "oldExtensionAssertionsExact": true,
+      "originalCaptureCalls": 2,
+      "originalCaptureFrames": 3,
+      "oldReaderFunctionsUnchanged": 20,
+      "trackedWorktreeClean": true
+    }
+  },
+  "sourceClosureReceipt": {
+    "path": "source-closure-and-preservation.json",
+    "bytes": 1885,
+    "sha256": "7e48811570d3c03cd3d69d876d12f3208f8e0b080068bf80593d2f9968bb0dcd"
+  },
+  "reviewed": [
+    "Exact official packaged Google Translate id aapbdbdomjkkjkaonfhkkikfgjllcleb, version 2.0.18, CRX 1156366 bytes, SHA256 f2717e06e01c458959f5935c45eb2bff9286ca66cff0fc51980803f3a3dbd1fd. Producer compares actual stored CRX and installed popup/icon bytes with its signed packaged archive; independent reader verifies the fixed source archive with existing independent 638 cryptographic verifier.",
+    "Packaged and stored signature evidence, verified runtime file count, registry package UUID, normal persistent-session path/id/version, one-time marker, exact enabled/pinned collection and unchanged post-fixture state are checked.",
+    "Pinned default is browserAction=true and uses the actual renderer activate→trusted IPC→extension compatibility activateClick route. Source was checked against installed electron-chrome-extensions 4.10.0 PopupView semantics; the producer observes a newly created BrowserWindow with actual parent===owner and same browser.session, exact popup.html URL, visible/nonloading state, distinct window/WebContents identities, chrome.runtime id/version and expected packaged DOM.",
+    "Popup closes through the existing native manager-button click and ordinary owner focus; successful evidence requires both retained popup objects destroyed and the window absent from the registry. Failure cleanup does not substitute for successful observed closure.",
+    "Original unpacked fixture install consent, trusted native clicks, two live managed-page lifecycles, disable/reenable/unpin/repin/remove, room/WebContents identity preservation, three native PNGs and platform-specific capture wrappers remain. Existing UI test prefix is byte-exact. All pre-existing paired-reader function ASTs except the intended verify_extensions integration are unchanged.",
+    "Windows 637 baseline explicitly requires the enabled pinned real Google default; local test installation is found by new owned UUID and its pin is selected by exact id. Write/read failed-restore/removal/reinstallation cleanup preserves original default state and pins. Main awaits extensionRestore before launching this retained fixture.",
+    "Current Mac 65 workflow does not launch historical 637-features; actual extension scenario is notebook→tools→665-extensions with controls reader. No unrelated historical Mac fixture was changed."
+  ],
+  "authorValidationObserved": {
+    "macNode": {
+      "pass": 13,
+      "fail": 0
+    },
+    "macReaders": {
+      "pass": 20,
+      "fail": 0
+    },
+    "windowsNode": {
+      "pass": 21,
+      "fail": 0
+    },
+    "windowsReaders": {
+      "pass": 13,
+      "fail": 0
+    },
+    "originalLogs": [
+      {
+        "path": "/tmp/mouse65-default-google-native-validation/mac-node-final.log",
+        "bytes": 1518,
+        "sha256": "a9246d1acc3c8af9f62c74fa1ac2c63c21aa5067592455c6fa36c89bea3553df"
+      },
+      {
+        "path": "/tmp/mouse65-default-google-native-validation/mac-node.log",
+        "bytes": 1303,
+        "sha256": "24dbd61bd0422a4f268432e33de385d1448a6d9e10bc0eab981afd74f46e9917"
+      },
+      {
+        "path": "/tmp/mouse65-default-google-native-validation/mac-reader-final.log",
+        "bytes": 119,
+        "sha256": "cadaf21b7b409e3ab153d05e044b98ba143bdaad5a3384f63eff8d315f958605"
+      },
+      {
+        "path": "/tmp/mouse65-default-google-native-validation/mac-reader-initial.log",
+        "bytes": 871,
+        "sha256": "823e152b10504d73c388d4669f449719815db8ad2eb74beda1f0b186201b0163"
+      },
+      {
+        "path": "/tmp/mouse65-default-google-native-validation/mac-reader.log",
+        "bytes": 119,
+        "sha256": "28655ae02da134f4c2c301fc489ddb59ce1264e741326b44e8f78e7f0e40c3ae"
+      },
+      {
+        "path": "/tmp/mouse65-default-google-native-validation/windows-node-final.log",
+        "bytes": 2556,
+        "sha256": "9010e1f2b757e96c971e556471d25e5fdde384f3ebb0c971dae12d653cd4378e"
+      },
+      {
+        "path": "/tmp/mouse65-default-google-native-validation/windows-node.log",
+        "bytes": 1311,
+        "sha256": "d1649e5052b6ce8455ff1bf3e6cb9c2e3f7f50322c4516d2486c67f3a36f22b3"
+      },
+      {
+        "path": "/tmp/mouse65-default-google-native-validation/windows-readers-final.log",
+        "bytes": 112,
+        "sha256": "d8c8303853d9265d9c20c5b8a4b9613a119ef6730d8c3d14dd0447d25b3c8023"
+      },
+      {
+        "path": "/tmp/mouse65-default-google-native-validation/windows-readers.log",
+        "bytes": 112,
+        "sha256": "68c35d0476e1d5f44e2d32770bcf220d21036b2dbddf25726d36353029b199b0"
+      }
+    ],
+    "negativeHistory": "Original two initial Node syntax-error logs and the initial reader bool/int mutation failure were read and remain retained. Final log counts above are actual author logs, not reviewer reruns."
+  },
+  "integrationRequirements": {
+    "macBackendMetadata": {
+      "commit": "37bc7324546347557e2701c8c1b469b8f134fbbd",
+      "status": "Required separately during integration; adds the four already-reviewed backend source paths and three packaged runtime paths absent from the isolated cb68 proof base."
+    },
+    "uiTestMerge": "Mac proof appends two cases to the pre-aa96 UI test. Integrator must preserve persistent-entry, platform-specific and separately authored bootstrap cases when resolving the shared-file EOF context; actual composite suite result is not claimed here.",
+    "privateBootstrap": "Root reported a separate canonical unknown-mode/private-bootstrap follow-up on 36e07; this review neither edits it nor declares final UI acceptance."
+  },
+  "reviewActions": {
+    "actualFingerprintFunctionsCalled": true,
+    "frozenFilesCompared": true,
+    "originalLogsReadAndHashed": true,
+    "testSuitesRerun": false,
+    "newGateFamilyAdded": false,
+    "productEdits": false,
+    "ciStarted": false,
+    "publicationStarted": false
+  },
+  "limits": {
+    "installedCIAcceptance": "PENDING",
+    "physicalUserDeviceVerified": false,
+    "translationNetworkVerified": false,
+    "audioVerified": false,
+    "fullChromeCompatibilityVerified": false,
+    "liveStoreDownloadVerifiedByThisProof": false,
+    "installedCrossProcessDisabledUnpinnedRemovedGoogleChoicesVerified": false,
+    "portableTestsAreInstalledProof": false,
+    "nativeInputBoundary": "Future Quartz/SendInput CI acceptance does not establish operation of the physical device of the user."
+  }
+}

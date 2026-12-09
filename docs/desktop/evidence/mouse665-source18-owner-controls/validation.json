@@ -1,0 +1,58 @@
+{
+  "schema": 1,
+  "base": "90ba7f1dd362071d2cc8647139758ff9f63797a0",
+  "scope": "Source18 owner sidebar controls follow-up",
+  "actualNativeSuccessorRun": false,
+  "actualLocalChromiumRun": false,
+  "runtime": {
+    "node": "v24.22.3",
+    "python": "3.12.16",
+    "platform": "Linux"
+  },
+  "focusedChecks": [
+    {
+      "command": "node --test --test-name-pattern='drawer|opaque root' desktop/mouse-room-tabs.test.cjs",
+      "log": "focused-node.log",
+      "passed": 9,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "command": "python3 -B -m unittest tools.test_mouse665_owner_evidence.HeaderAndSidebarContracts -v",
+      "log": "focused-reader.log",
+      "passed": 6,
+      "failed": 0
+    },
+    {
+      "command": "python3 -B -m unittest tools.test_mouse665_sidebar_underlay.Source18OriginalControlFailure -v",
+      "log": "original-pixel-refusal.log",
+      "passed": 1,
+      "failed": 0
+    }
+  ],
+  "originalOwnerSource18Passed": false,
+  "originalFailedPixelsRemainRefused": true,
+  "nativeCauseEstablished": false,
+  "productScope": "Darwin #room-tabs-panel :is(button,select) only; both backdrop-filter declarations none",
+  "sourceClosure": "source-closure.json",
+  "originalEvidence": "original-archive-manifest.json",
+  "changesPreservePixelComparisonAndActualNativeScenario": true,
+  "files": {
+    "source-closure.json": {
+      "bytes": 4734,
+      "sha256": "ac72df3a4ac64ce200f78bd8b5db44103c09dc3461f0f9c34c65af8b035db3ea"
+    },
+    "focused-node.log": {
+      "bytes": 1110,
+      "sha256": "baff287201bb7ba432c59b6802a7e7bf9ccb496b4a7de4a4201798331741c48f"
+    },
+    "focused-reader.log": {
+      "bytes": 1406,
+      "sha256": "18ebde7f4fa1a0353e577d1e14a8b997a418eb380180c298327da78a8017fc82"
+    },
+    "original-pixel-refusal.log": {
+      "bytes": 312,
+      "sha256": "25267043c5965dd1abab4a052b03c4b1053da5a35ce14aec05644c5d13a3507e"
+    }
+  }
+}

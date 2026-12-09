@@ -45,6 +45,28 @@ test('capture queue runs at most two native captures and never starts a queued h
  const work=Promise.all(['a','b','c','d'].map(id=>f.previews.captureOne(id)));await new Promise(r=>setImmediate(r));assert.deepEqual(f.captures,['a','b']);assert.equal(maximum,2);
  f.browser.tabs.get('d').visible=false;finish.shift()();await new Promise(r=>setImmediate(r));assert.deepEqual(f.captures,['a','b','c']);finish.shift()();finish.shift()();await work;assert.equal(maximum,2);assert.equal(f.previews.activeCaptures,0);assert.equal(f.previews.captureWaiters.length,0);assert.equal(f.previews.pending.size,0);assert.ok(!f.previews.cache.has('d'));
 });
+test('diagnostic native capture exposes only the original synchronous call context and preserves its return or throw',()=>{
+ const f=fixture(),{t}=f.add('a'),wc=t.view.webContents,context=Object.freeze({sequence:1}),promise=Promise.resolve(f.image);wc.id=7;
+ for(const diagnostics of [false,true]){
+  if(diagnostics)f.previews.enableDiagnostics();let calls=0;
+  wc.capturePage=function(...args){calls++;assert.equal(this,wc);assert.equal(args.length,2);assert.equal(args[0],undefined);assert.deepEqual(args[1],{stayHidden:true,stayAwake:false});
+   if(diagnostics){assert.equal(f.previews.captureObservation.context,context);assert.equal(f.previews.captureObservation.tabId,'a');assert.equal(f.previews.captureObservation.webContentsId,7);assert.equal(Object.isFrozen(f.previews.captureObservation),true);}else assert.equal(f.previews.captureObservation,undefined);
+   return promise;
+  };
+  assert.equal(f.previews.captureNative(wc,'a',context),promise);assert.equal(calls,1);assert.equal(f.previews.captureObservation,undefined,'Context is cleared before the native promise is awaited');
+ }
+ const error=Error('original native failure');wc.capturePage=()=>{throw error;};assert.throws(()=>f.previews.captureNative(wc,'a',context),value=>value===error);assert.equal(f.previews.captureObservation,undefined);
+ f.previews.enableDiagnostics({observeRequest:()=>{throw Error('diagnostic only');}});assert.equal(f.previews.observeRequest({},{}),null);assert.equal(f.previews.diagnostics().observationErrors,1);
+ wc.capturePage=()=>promise;assert.equal(f.previews.captureNative(wc,'a',null),promise,'Missing diagnostic proof cannot suppress the native capture');
+});
+test('queued and pending preview work keeps immutable request A when a later request B observes the same page',async()=>{
+ const f=fixture(),finish=[],observed=[],a=Object.freeze({sequence:1}),b=Object.freeze({sequence:2});f.previews.enableDiagnostics();
+ for(const [index,id]of ['a','b','c'].entries()){const {t}=f.add(id);t.view.webContents.id=index+1;t.view.webContents.capturePage=()=>{observed.push({id,...f.previews.captureObservation});return new Promise(resolve=>finish.push(()=>resolve(f.image)));};}
+ const work=Promise.all(['a','b','c'].map(id=>f.previews.captureOne(id,a)));await new Promise(resolve=>setImmediate(resolve));assert.deepEqual(observed.map(row=>row.id),['a','b']);
+ const old=f.previews.pending.get('c'),again=f.previews.captureOne('c',b);assert.equal(f.previews.pending.get('c'),old);assert.equal(f.previews.captureObservation,undefined);
+ finish.shift()();await new Promise(resolve=>setImmediate(resolve));assert.deepEqual(observed.map(row=>row.id),['a','b','c']);assert.ok(observed.every(row=>row.context===a));assert.equal(f.previews.captureObservation,undefined);
+ while(finish.length)finish.shift()();await Promise.all([work,again]);assert.equal(f.previews.pending.size,0);assert.equal(f.previews.activeCaptures,0);
+});
 test('clearing previews cancels queued captures and invalidates every running result',async()=>{
  const f=fixture(),finish=[];for(let i=0;i<18;i++){const {t}=f.add('p'+i);t.view.webContents.capturePage=()=>{f.captures.push(t.id);return new Promise(resolve=>finish.push(()=>resolve(f.image)));};}
  const work=Promise.all(Array.from({length:18},(_,i)=>f.previews.captureOne('p'+i)));await new Promise(r=>setImmediate(r));assert.equal(f.captures.length,2);assert.equal(f.previews.captureWaiters.length,12);f.previews.clear();for(const resolve of finish)resolve();await work;assert.equal(f.captures.length,2);assert.equal(f.previews.cache.size,0);assert.equal(f.previews.pending.size,0);assert.equal(f.previews.activeCaptures,0);

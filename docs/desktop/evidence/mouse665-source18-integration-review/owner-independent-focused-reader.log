@@ -1,0 +1,7 @@
+test_sidebar_computed_surface_requires_opaque_paint_and_no_supported_backdrop_filter (tools.test_mouse665_owner_evidence.HeaderAndSidebarContracts.test_sidebar_computed_surface_requires_opaque_paint_and_no_supported_backdrop_filter) ... ok
+test_original_46_corner_pixels_stay_refused_with_complete_actual_underlay_proof (tools.test_mouse665_sidebar_underlay.Source17OriginalDrawerFailure.test_original_46_corner_pixels_stay_refused_with_complete_actual_underlay_proof) ... ok
+
+----------------------------------------------------------------------
+Ran 2 tests in 5.629s
+
+OK

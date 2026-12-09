@@ -1,0 +1,19 @@
+{
+  "schema": 1,
+  "reviewedAt": "2026-12-08T15:28:13.377766+00:00",
+  "verdict": "APPROVE_SCOPED_FIXTURE_REPAIR",
+  "origin": "f6b615d287b06fcd36ed2a5df36f4651a739d65b",
+  "parent": "50358d88cbac5623b4aadbfeaa352188af5a270c",
+  "integratedAs": "73ecf5d1a6d61be4b9db24b8ee6463084bc28de2",
+  "identicalAuthorAndIntegratedTree": "4febc98de17d641a36d9fff798b737c360f8ee3c",
+  "existingCodePaths": [
+    "desktop/mouse-665-windows-documents.test.cjs"
+  ],
+  "boundEvidenceFilesVerified": 7,
+  "allEarlierTestBodiesRetainedAfterRemovingTwoNewAssertionLines": true,
+  "originalWholeAttemptRemainsFailed": true,
+  "runtimeReaderWorkflowChanged": false,
+  "nativeAcceptance": false,
+  "rootReranTests": false,
+  "reviewScope": "Read complete diff and receipt, recompute seven original evidence hashes from immutable Git, compare old test-body suffix with new suffix after removing exactly two additional assertion lines."
+}

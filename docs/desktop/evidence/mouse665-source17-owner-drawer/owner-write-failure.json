@@ -1,0 +1,39 @@
+{
+  "schema": 1,
+  "version": "6.0.65",
+  "mode": "write",
+  "pid": 36665,
+  "platform": "darwin",
+  "arch": "arm64",
+  "fixtureOnly": true,
+  "actualInstalled": true,
+  "physicalUserDeviceVerified": false,
+  "source": {
+    "sha": "3be3fd9179bef4f51c083b4a8d33d51bbf9208d8",
+    "runId": "48039342857",
+    "attempt": "1"
+  },
+  "execution": {
+    "sha": "3be3fd9179bef4f51c083b4a8d33d51bbf9208d8",
+    "runId": "48039342857",
+    "attempt": "1"
+  },
+  "package": {
+    "name": "Mouse-Browser-6.0.65-mac-arm64.dmg",
+    "size": 134697077,
+    "sha256": "9dfc3b3b65655b8ceeff86bb1f0c95e22f3dd09314688ce304c02069c9cf1a46"
+  },
+  "installed": {
+    "executableSha256": "0ca783f35f7c5e09c435ecc80eaca866963017efbad6d92cf33ff1a71d268cda",
+    "asarSha256": "17b2f11343a7d2fa9d493d412e68b69c608e6fed2410bed0d7e89689415b61ad",
+    "nativeAddonSha256": "b92493f70cf161a0c2182ed3533f1cb3e90f420b822d3eaa74f9648db9103bf2"
+  },
+  "executable": "/Users/runner/work/_temp/mouse65-owner-5mgs5nfd/Installed/Mouse Browser.app/Contents/MacOS/Mouse Browser",
+  "executableSha256": "0ca783f35f7c5e09c435ecc80eaca866963017efbad6d92cf33ff1a71d268cda",
+  "startedAt": 1796726793015,
+  "passed": false,
+  "error": {
+    "name": "AssertionError",
+    "message": "Actual OS pixels show the current fullscreen page or Mouse controls\n\nfalse !== true\n"
+  }
+}

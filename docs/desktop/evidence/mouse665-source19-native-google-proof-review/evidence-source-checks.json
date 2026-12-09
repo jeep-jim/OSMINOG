@@ -1,0 +1,98 @@
+{
+  "code": "75b2753a8c412b31ad28bb965a8fc85394339fae",
+  "authorEvidenceCommit": "55b7af4fde48319a202af75327457634fa880e6b",
+  "peerEvidenceCommit": "47af5139ebfd0f479a8be29e4d2a1f06a6639032",
+  "authorReceipt": {
+    "path": "docs/desktop/evidence/mouse665-packaged-google-native-macos/receipt.json",
+    "bytes": 6975,
+    "sha256": "0792d1eab1999369e6c2b681bdbc3fe7dc6950ce79ec5903729114703a25043d"
+  },
+  "peerReceipt": {
+    "path": "docs/desktop/evidence/mouse665-packaged-google-native-macos/independent-review.json",
+    "bytes": 8834,
+    "sha256": "4551922194c1977238817ef854b6d110620c9f301f6c4d6412b8e41144dfdc52"
+  },
+  "allEvidenceFilesVerified": [
+    {
+      "path": "docs/desktop/evidence/mouse665-packaged-google-native-macos/mac-node-final.log",
+      "bytes": 1518,
+      "sha256": "a9246d1acc3c8af9f62c74fa1ac2c63c21aa5067592455c6fa36c89bea3553df"
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-packaged-google-native-macos/mac-node.log",
+      "bytes": 1303,
+      "sha256": "24dbd61bd0422a4f268432e33de385d1448a6d9e10bc0eab981afd74f46e9917"
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-packaged-google-native-macos/mac-reader-final.log",
+      "bytes": 119,
+      "sha256": "cadaf21b7b409e3ab153d05e044b98ba143bdaad5a3384f63eff8d315f958605"
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-packaged-google-native-macos/mac-reader-initial.log",
+      "bytes": 871,
+      "sha256": "823e152b10504d73c388d4669f449719815db8ad2eb74beda1f0b186201b0163"
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-packaged-google-native-macos/mac-reader.log",
+      "bytes": 119,
+      "sha256": "28655ae02da134f4c2c301fc489ddb59ce1264e741326b44e8f78e7f0e40c3ae"
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-packaged-google-native-macos/mac-source-closure.json",
+      "bytes": 559,
+      "sha256": "2c0e212c7a8919a30dc8615363545f9fc881eb0c5e7389f4f5e750ea698313b4"
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-packaged-google-native-macos/native-proof.patch",
+      "bytes": 38412,
+      "sha256": "ff09d2b47dfca81a3a47811d43388b5f66b25096d840762087a40d91df4a9891"
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-packaged-google-native-macos/independent-review.json",
+      "bytes": 8834,
+      "sha256": "4551922194c1977238817ef854b6d110620c9f301f6c4d6412b8e41144dfdc52"
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-packaged-google-native-macos/source-closure-and-preservation.json",
+      "bytes": 1885,
+      "sha256": "7e48811570d3c03cd3d69d876d12f3208f8e0b080068bf80593d2f9968bb0dcd"
+    }
+  ],
+  "evidenceSuccessorsAreDocsOnly": true,
+  "oldUIFileExactPrefixRetained": true,
+  "newUITests": [
+    "installed default proof binds the signed packaged bytes to the actual persistent-session identity",
+    "Google popup observation only reads the real extension runtime and packaged DOM"
+  ],
+  "newUITestsNeedAdditiveUnionWithCurrentRoot": true,
+  "currentRootUITestCount": 16,
+  "proofUITestCount": 13,
+  "packagedAsset": {
+    "path": "desktop/mouse/extension-defaults/google-translate.crx",
+    "bytes": 1156366,
+    "sha256": "f2717e06e01c458959f5935c45eb2bff9286ca66cff0fc51980803f3a3dbd1fd"
+  },
+  "assetEqualsCurrentRoot": true,
+  "manifestVersion": "2.0.18",
+  "runtimeCount": 73,
+  "resources": [
+    {
+      "path": "icons/32.png",
+      "bytes": 1420,
+      "sha256": "bc03e2ec968f2107409eea53ee11bd013aae008003bd65717e0a9335c0a33d59"
+    },
+    {
+      "path": "popup.html",
+      "bytes": 1149,
+      "sha256": "58f83d84263b1594e64844d2b2490fd01631aaa6ef740981b91e26698bcdc448"
+    },
+    {
+      "path": "popup_compiled.js",
+      "bytes": 2425454,
+      "sha256": "4d833662f2a02202f1d40cafc27c2ba006717efaa607912c25a988c71d6ed01e"
+    }
+  ],
+  "localSuiteReruns": 0,
+  "nativeRuntimeExecuted": false
+}

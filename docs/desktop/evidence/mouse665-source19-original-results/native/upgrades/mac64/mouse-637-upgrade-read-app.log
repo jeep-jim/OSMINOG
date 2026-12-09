@@ -1,0 +1,15 @@
+
+DevTools listening on ws://127.0.0.1:49449/devtools/browser/03e542b4-e34b-4893-a86f-dbae32185c05
+(node:49667) MaxListenersExceededWarning: Possible EventEmitter memory leak detected. 11 closed listeners added to [BaseWindow]. MaxListeners is 10. Use emitter.setMaxListeners() to increase limit
+(Use `Mouse Browser --trace-warnings ...` to show where the warning was created)
+(node:49667) MaxListenersExceededWarning: Possible EventEmitter memory leak detected. 11 did-start-navigation listeners added to [WebContents]. MaxListeners is 10. Use emitter.setMaxListeners() to increase limit
+(node:49667) MaxListenersExceededWarning: Possible EventEmitter memory leak detected. 11 will-quit listeners added to [EventEmitter]. MaxListeners is 10. Use emitter.setMaxListeners() to increase limit
+(node:49667) MaxListenersExceededWarning: Possible EventEmitter memory leak detected. 11 did-start-navigation listeners added to [WebContents]. MaxListeners is 10. Use emitter.setMaxListeners() to increase limit
+(node:49667) ExtensionLoadWarning: Warnings loading extension at /Users/runner/work/_temp/mouse657-upgrade-ifs6_w4a/Существующий профиль предыдущей версии/mouse-local-extensions/web-store/packages/d09c5499-db74-47e8-a28e-e4ece1c7cc1e/extension:
+  Permission 'contextMenus' is unknown.
+
+(node:49667) MaxListenersExceededWarning: Possible EventEmitter memory leak detected. 11 destroyed listeners added to [WebContents]. MaxListeners is 10. Use emitter.setMaxListeners() to increase limit
+MOUSE_READY 6.0.65
+MOUSE_EXIT_SAVED
+MOUSE_WINDOW_CLOSED
+MOUSE_APP_QUIT

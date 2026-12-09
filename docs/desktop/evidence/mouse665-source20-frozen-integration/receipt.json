@@ -1,0 +1,85 @@
+{
+  "schema": 1,
+  "createdAt": "2026-12-08T15:32:05.552476+00:00",
+  "base": "4d664d3677bb49662e9d2eeecb906164f7aa5b69",
+  "integratedCodeCommit": "069a486e3148e5d54b9ef287532cb4b272a3a06e",
+  "authorPopup": "214208843810124f664b561e8699d41b6f77e5f2",
+  "authorPopupTree": "f3ee676171eb7d090752c6e8af54bfc38647a045",
+  "all23AuthorCodeAndEvidenceFilesByteExact": true,
+  "existingCodePathsChanged": [
+    "desktop/mouse-645-account-smoke.cjs",
+    "desktop/mouse-665-extensions-smoke.cjs",
+    "desktop/mouse-665-fullscreen-smoke.cjs",
+    "desktop/mouse-extensions-ui.test.cjs",
+    "desktop/mouse-room-tabs.test.cjs",
+    "tools/mouse665-controls-evidence.py",
+    "tools/mouse665-keychain-consent.cjs",
+    "tools/mouse665-keychain-consent.test.cjs",
+    "tools/test_mouse665_controls_evidence.py"
+  ],
+  "all509SourceFilesPresentAndRead": true,
+  "all500OtherSourceFilesByteExactSource19": true,
+  "sourceCount": 509,
+  "packagedCount": 226,
+  "changedPackagedFiles": [
+    "desktop/mouse-645-account-smoke.cjs",
+    "desktop/mouse-665-extensions-smoke.cjs",
+    "desktop/mouse-665-fullscreen-smoke.cjs"
+  ],
+  "workflowUnchanged": true,
+  "rootReviewedEntireFivePathPopupDiff": true,
+  "rootVerified17BoundPopupEvidenceHashes": true,
+  "oldNodePrefixRetained": true,
+  "independentPopupPeer": "popup-peer/receipt.json",
+  "recoveryFragmentsExplicitlyLabelledAsObservedEarlierVersions": true,
+  "files": {
+    "popup-peer/receipt.json": {
+      "bytes": 4799,
+      "sha256": "02d521c3f05bb68b015a60873bbb51f16562876d34085e0afa3d8afa01af7613"
+    },
+    "popup-peer/review.py": {
+      "bytes": 12107,
+      "sha256": "9df86c8da3396ae155b3f14a487b31075fc8ba483f10010e055cf1a7adfba7bb"
+    },
+    "popup-recovery-fragments/PROVENANCE.md": {
+      "bytes": 3195,
+      "sha256": "dd73c74269c66a6f6022251792d201fbbe7a3f0dcf49e3bb005df49a55012562"
+    },
+    "popup-recovery-fragments/deadline.patch": {
+      "bytes": 2297,
+      "sha256": "fb3bb6918f2debaaea81ae7c06c7ce84ef85d9359fb871e79b9cbee738b6368e"
+    },
+    "popup-recovery-fragments/extensions-new-helpers.cjs.txt": {
+      "bytes": 12365,
+      "sha256": "c9aa69280946c538c984593f04cead072ffd6f82dfe373cb28ca3e21bdf0badc"
+    },
+    "popup-recovery-fragments/integration-fragments.txt": {
+      "bytes": 1426,
+      "sha256": "dcb15e205ebd37468a39d23cec82453ffeeadd052b6825d5a9a7e10ec954b89e"
+    },
+    "popup-recovery-fragments/manifest.json": {
+      "bytes": 1243,
+      "sha256": "9e613e78430403c0d68dad7f69e0ac67a935cae4831b8b8c1048c804cebceef0"
+    },
+    "popup-recovery-fragments/node-earlier-observed-additions.cjs.txt": {
+      "bytes": 9849,
+      "sha256": "0962544e2906a9929b94fc2e4c22a0c5e02fdf20351cdd86bc081fe8dd6ce45b"
+    },
+    "popup-recovery-fragments/python-tests.patch": {
+      "bytes": 7778,
+      "sha256": "4cfe3d16c2bb64e67ed306faead23eea1be255987973c9a0c74925193d2e18b2"
+    },
+    "popup-recovery-fragments/reader-addition.py.txt": {
+      "bytes": 10920,
+      "sha256": "4e97789ec678641885bd2188c4e7356d851bc61e0e4245b04e13671b1e04be94"
+    },
+    "source-closure.json": {
+      "bytes": 158687,
+      "sha256": "220a78e79d7dd53078a133a35a07bc7651da78c1a9cdd29e815645b429da821b"
+    }
+  },
+  "wholePortablePreflight": "PENDING",
+  "actualNative": "PENDING",
+  "sourceActivation": false,
+  "publication": false
+}

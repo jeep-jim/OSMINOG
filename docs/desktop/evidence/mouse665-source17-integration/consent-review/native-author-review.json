@@ -1,0 +1,49 @@
+{
+  "sourceBase": "a72dcbd306abd3969b5366917fdba0dd3cb436fd",
+  "file": "/mouse65-artifacts/source17-keychain-consent/tools/mouse665-keychain-consent.swift",
+  "sha256": "bcdd02defdc8dd7c017cd87fb5d85cfffc736c8a5c99580dce876b4468b36d8c",
+  "reviewOnly": true,
+  "nativeCompiled": false,
+  "nativeActionsExecuted": false,
+  "macOSSDKAvailable": false,
+  "unchanged": {
+    "tools/mouse665-startup-observer.swift": true,
+    "tools/mouse-637-test-keychain.py": true
+  },
+  "actionCallSites": {
+    "AXUIElementSetAttributeValue": 1,
+    "AXUIElementPerformAction": 1
+  },
+  "interface": {
+    "materialKey": "material",
+    "materialLength": 64,
+    "resourceAdditions": [
+      "fileDevice",
+      "fileInode"
+    ],
+    "systemOwnerAdditions": [
+      "executablePathSHA256"
+    ],
+    "progressPhases": [
+      "will-call-write",
+      "returned-write",
+      "will-call-allow",
+      "returned-allow"
+    ],
+    "eventMaximumBytes": 512,
+    "successShapeOtherwiseUnchanged": true
+  },
+  "primarySources": [
+    "https://developer.apple.com/documentation/applicationservices/1459345-axuielementsetmessagingtimeout",
+    "https://developer.apple.com/documentation/applicationservices/1459972-axuielementisattributesettable",
+    "https://developer.apple.com/documentation/security/seckeychaincreate(_:_:_:_:_:_:)",
+    "https://developer.apple.com/documentation/security/seckeychaingetpath(_:_:_:)"
+  ],
+  "pending": [
+    "Actual macOS compilation and self-test execution before old64 gate",
+    "Actual nonce-named Keychain prompt geometry and secure role/subrole/API availability",
+    "Actual one-time Allow and unchanged shell readiness deadline"
+  ],
+  "candidateBirthUpperBound": "helperStartedAt",
+  "progressMatchesCurrentIndependentReader": true
+}

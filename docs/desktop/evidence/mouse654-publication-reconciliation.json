@@ -1,0 +1,387 @@
+{
+  "schema": "mouse-home54-reconciliation/v1",
+  "startedAt": "2026-12-01T13:59:50.804410Z",
+  "passed": true,
+  "stage": "complete",
+  "originalPublisherConclusion": "failure",
+  "publisher": {
+    "sha": "22ca006ed47f192a21092d43af68b5d69247cf6d",
+    "run": 46659462999,
+    "attempt": 1,
+    "job": 142684898299,
+    "artifact": 15493708614,
+    "archive": {
+      "size": 278829760,
+      "sha256": "2a990931b3bb92b4d6c24d0a5bfa4ae57f969502bb3b66148680a34d853ff723"
+    }
+  },
+  "reconciliationScriptSha256": "816d205af614f82c9441f94a161b5d459ac2a8546300cb44c4d0109a423e31fd",
+  "signingOperations": 0,
+  "publicationOperations": 0,
+  "refWriteOperations": 0,
+  "apkHttpRequests": 0,
+  "desktopInstallerRequests": 0,
+  "physicalPhoneVerified": false,
+  "fullAcceptance": false,
+  "requests": [
+    {
+      "method": "GET",
+      "url": "https://api.github.com/repos/jeep-jim/OSMINOG-Releases/actions/runs/46659462999/attempts/1",
+      "startedAt": "2026-12-01T13:59:51.902303Z",
+      "anonymous": true,
+      "status": 200,
+      "finalUrl": "https://api.github.com/repos/jeep-jim/OSMINOG-Releases/actions/runs/46659462999/attempts/1",
+      "headers": {
+        "Content-Type": "application/json; charset=utf-8",
+        "Content-Length": "12632",
+        "Accept-Ranges": "bytes",
+        "Cache-Control": "public, max-age=60, s-maxage=60",
+        "ETag": "W/\"487a38b0f31e62d99179fac8186e51e3991082c8644521a6114b2dadd32b02ec\""
+      },
+      "size": 12632,
+      "sha256": "487a38b0f31e62d99179fac8186e51e3991082c8644521a6114b2dadd32b02ec"
+    },
+    {
+      "method": "GET",
+      "url": "https://api.github.com/repos/jeep-jim/OSMINOG-Releases/actions/jobs/142684898299",
+      "startedAt": "2026-12-01T13:59:57.993430Z",
+      "anonymous": true,
+      "status": 200,
+      "finalUrl": "https://api.github.com/repos/jeep-jim/OSMINOG-Releases/actions/jobs/142684898299",
+      "headers": {
+        "Content-Type": "application/json; charset=utf-8",
+        "Content-Length": "3515",
+        "Accept-Ranges": "bytes",
+        "Cache-Control": "public, max-age=60, s-maxage=60",
+        "ETag": "W/\"c6b7717eb024f966a818714a53d7fda6f8fe950a25e668fcefc700a03fa132c2\""
+      },
+      "size": 3515,
+      "sha256": "c6b7717eb024f966a818714a53d7fda6f8fe950a25e668fcefc700a03fa132c2"
+    },
+    {
+      "method": "GET",
+      "url": "https://api.github.com/repos/jeep-jim/OSMINOG-Releases/actions/artifacts/15493708614",
+      "startedAt": "2026-12-01T14:00:01.821003Z",
+      "anonymous": true,
+      "status": 200,
+      "finalUrl": "https://api.github.com/repos/jeep-jim/OSMINOG-Releases/actions/artifacts/15493708614",
+      "headers": {
+        "Content-Type": "application/json; charset=utf-8",
+        "Content-Length": "729",
+        "Accept-Ranges": "bytes",
+        "Cache-Control": "public, max-age=60, s-maxage=60",
+        "ETag": "W/\"4c535fc75dba2e36da53af38b2cdf8a07420f644b469ffa3537180c5bfb5e1b6\""
+      },
+      "size": 729,
+      "sha256": "4c535fc75dba2e36da53af38b2cdf8a07420f644b469ffa3537180c5bfb5e1b6"
+    },
+    {
+      "method": "GET",
+      "url": "https://api.github.com/repos/jeep-jim/OSMINOG-Releases/git/commits/22ca006ed47f192a21092d43af68b5d69247cf6d",
+      "startedAt": "2026-12-01T14:00:04.756488Z",
+      "anonymous": true,
+      "status": 200,
+      "finalUrl": "https://api.github.com/repos/jeep-jim/OSMINOG-Releases/git/commits/22ca006ed47f192a21092d43af68b5d69247cf6d",
+      "headers": {
+        "Content-Type": "application/json; charset=utf-8",
+        "Content-Length": "1153",
+        "Accept-Ranges": "bytes",
+        "Cache-Control": "public, max-age=60, s-maxage=60",
+        "ETag": "W/\"ff1e1a344dc54392ec2f33b64c53b8fc73712709f2730a965acc174a01e208b4\"",
+        "Last-Modified": "Tue, 01 Dec 2026 13:43:17 GMT"
+      },
+      "size": 1153,
+      "sha256": "ff1e1a344dc54392ec2f33b64c53b8fc73712709f2730a965acc174a01e208b4"
+    },
+    {
+      "method": "GET",
+      "url": "https://api.github.com/repos/jeep-jim/OSMINOG-Releases/git/trees/d28cb610995d85135490ff7570d395a411f50e90?recursive=1",
+      "startedAt": "2026-12-01T14:00:08.257527Z",
+      "anonymous": true,
+      "status": 200,
+      "finalUrl": "https://api.github.com/repos/jeep-jim/OSMINOG-Releases/git/trees/d28cb610995d85135490ff7570d395a411f50e90?recursive=1",
+      "headers": {
+        "Content-Type": "application/json; charset=utf-8",
+        "Accept-Ranges": "bytes",
+        "Cache-Control": "public, max-age=86400, s-maxage=86400",
+        "ETag": "W/\"10b8c55d92158be6680d9b866e837b6387a112708f209671b616d9bf5a3d8c3e\"",
+        "Last-Modified": "Wed, 18 Nov 2026 21:13:27 GMT"
+      },
+      "size": 1456871,
+      "sha256": "10b8c55d92158be6680d9b866e837b6387a112708f209671b616d9bf5a3d8c3e"
+    },
+    {
+      "method": "GET",
+      "url": "https://api.github.com/repos/jeep-jim/OSMINOG-Releases/git/commits/8ea2da128da815ec9a4a9a0479e2d9256122f293",
+      "startedAt": "2026-12-01T14:00:13.467391Z",
+      "anonymous": true,
+      "status": 200,
+      "finalUrl": "https://api.github.com/repos/jeep-jim/OSMINOG-Releases/git/commits/8ea2da128da815ec9a4a9a0479e2d9256122f293",
+      "headers": {
+        "Content-Type": "application/json; charset=utf-8",
+        "Content-Length": "2402",
+        "Accept-Ranges": "bytes",
+        "Cache-Control": "public, max-age=60, s-maxage=60",
+        "ETag": "W/\"c18ae55005ef3fdb2c29d9f2971aeb4769ca68fae2d1df446870ab40ab4929a9\"",
+        "Last-Modified": "Tue, 01 Dec 2026 05:00:22 GMT"
+      },
+      "size": 2402,
+      "sha256": "c18ae55005ef3fdb2c29d9f2971aeb4769ca68fae2d1df446870ab40ab4929a9"
+    },
+    {
+      "method": "GET",
+      "url": "https://api.github.com/repos/jeep-jim/OSMINOG-Releases/git/commits/048ce903eb08d7442f7e515aae497e2559a936b1",
+      "startedAt": "2026-12-01T14:00:16.850981Z",
+      "anonymous": true,
+      "status": 200,
+      "finalUrl": "https://api.github.com/repos/jeep-jim/OSMINOG-Releases/git/commits/048ce903eb08d7442f7e515aae497e2559a936b1",
+      "headers": {
+        "Content-Type": "application/json; charset=utf-8",
+        "Content-Length": "2352",
+        "Accept-Ranges": "bytes",
+        "Cache-Control": "public, max-age=60, s-maxage=60",
+        "ETag": "W/\"56c49dd4a3447563bb91bdc692971b00392a3ee5c4c256b2d2d16109e16d1a8e\"",
+        "Last-Modified": "Tue, 01 Dec 2026 13:48:08 GMT"
+      },
+      "size": 2352,
+      "sha256": "56c49dd4a3447563bb91bdc692971b00392a3ee5c4c256b2d2d16109e16d1a8e"
+    },
+    {
+      "method": "GET",
+      "url": "https://api.github.com/repos/jeep-jim/OSMINOG-Releases/git/trees/e656de9c45aa302797d8100d472ba608b7359637?recursive=1",
+      "startedAt": "2026-12-01T14:00:19.881491Z",
+      "anonymous": true,
+      "status": 200,
+      "finalUrl": "https://api.github.com/repos/jeep-jim/OSMINOG-Releases/git/trees/e656de9c45aa302797d8100d472ba608b7359637?recursive=1",
+      "headers": {
+        "Content-Type": "application/json; charset=utf-8",
+        "Accept-Ranges": "bytes",
+        "Cache-Control": "public, max-age=86400, s-maxage=86400",
+        "ETag": "W/\"974364ea9bf94061f5df9d6318a7fc0dd4906073a6ce09db3a977530fe7b37a6\"",
+        "Last-Modified": "Wed, 18 Nov 2026 21:13:27 GMT"
+      },
+      "size": 1455346,
+      "sha256": "974364ea9bf94061f5df9d6318a7fc0dd4906073a6ce09db3a977530fe7b37a6"
+    },
+    {
+      "method": "GET",
+      "url": "https://api.github.com/repos/jeep-jim/OSMINOG-Releases/git/trees/ad2b498bf4588991970ea86296322e8fc899182e?recursive=1",
+      "startedAt": "2026-12-01T14:00:26.413590Z",
+      "anonymous": true,
+      "status": 200,
+      "finalUrl": "https://api.github.com/repos/jeep-jim/OSMINOG-Releases/git/trees/ad2b498bf4588991970ea86296322e8fc899182e?recursive=1",
+      "headers": {
+        "Content-Type": "application/json; charset=utf-8",
+        "Accept-Ranges": "bytes",
+        "Cache-Control": "public, max-age=86400, s-maxage=86400",
+        "ETag": "W/\"4cbdc13e82072ca083b9af824f1ca2a98dc62c9bd9d06093569807d9f6625a77\"",
+        "Last-Modified": "Wed, 18 Nov 2026 21:13:27 GMT"
+      },
+      "size": 1455595,
+      "sha256": "4cbdc13e82072ca083b9af824f1ca2a98dc62c9bd9d06093569807d9f6625a77"
+    },
+    {
+      "method": "GET",
+      "url": "https://api.github.com/repos/jeep-jim/OSMINOG-Releases/git/ref/heads/main",
+      "startedAt": "2026-12-01T14:00:30.083823Z",
+      "anonymous": true,
+      "status": 200,
+      "finalUrl": "https://api.github.com/repos/jeep-jim/OSMINOG-Releases/git/ref/heads/main",
+      "headers": {
+        "Content-Type": "application/json; charset=utf-8",
+        "Content-Length": "348",
+        "Accept-Ranges": "bytes",
+        "Cache-Control": "public, max-age=60, s-maxage=60",
+        "ETag": "W/\"5b8e6175b3235396b3ee43d99ffd42a545dd36075d6ba948aacd131e57326708\"",
+        "Last-Modified": "Wed, 18 Nov 2026 21:13:27 GMT"
+      },
+      "size": 348,
+      "sha256": "5b8e6175b3235396b3ee43d99ffd42a545dd36075d6ba948aacd131e57326708"
+    },
+    {
+      "method": "GET",
+      "url": "https://raw.githubusercontent.com/jeep-jim/OSMINOG-Releases/main/channels/mouse/home-android.json?mouse54=1796133634195950158",
+      "startedAt": "2026-12-01T14:00:34.196226Z",
+      "anonymous": true,
+      "status": 200,
+      "finalUrl": "https://raw.githubusercontent.com/jeep-jim/OSMINOG-Releases/main/channels/mouse/home-android.json?mouse54=1796133634195950158",
+      "headers": {
+        "Content-Type": "text/plain; charset=utf-8",
+        "Content-Length": "1352",
+        "Accept-Ranges": "bytes",
+        "Cache-Control": "max-age=300",
+        "ETag": "\"9099144fcfaad6773c42708a4350cdedcd0efd4b314a2b91e175127fd8a16a58\""
+      },
+      "size": 1352,
+      "sha256": "015cca0f195d6d05ba574ee04b33e2e3751bfaad1eaf6a5cc91fa8af8fabc5c8"
+    },
+    {
+      "method": "GET",
+      "url": "https://api.github.com/repos/jeep-jim/OSMINOG-Releases/releases/tags/mouse-home-android-v6.0.54",
+      "startedAt": "2026-12-01T14:00:37.840318Z",
+      "anonymous": true,
+      "status": 200,
+      "finalUrl": "https://api.github.com/repos/jeep-jim/OSMINOG-Releases/releases/tags/mouse-home-android-v6.0.54",
+      "headers": {
+        "Content-Type": "application/json; charset=utf-8",
+        "Content-Length": "10264",
+        "Accept-Ranges": "bytes",
+        "Cache-Control": "public, max-age=60, s-maxage=60",
+        "ETag": "W/\"759750d97cc0465c279291fc5248bd59c250adc7398c83bfc39c38fa4835470c\"",
+        "Last-Modified": "Tue, 01 Dec 2026 13:47:49 GMT"
+      },
+      "size": 10264,
+      "sha256": "759750d97cc0465c279291fc5248bd59c250adc7398c83bfc39c38fa4835470c"
+    },
+    {
+      "method": "GET",
+      "url": "https://api.github.com/repos/jeep-jim/OSMINOG-Releases/git/ref/tags/mouse-home-android-v6.0.54",
+      "startedAt": "2026-12-01T14:00:43.229739Z",
+      "anonymous": true,
+      "status": 200,
+      "finalUrl": "https://api.github.com/repos/jeep-jim/OSMINOG-Releases/git/ref/tags/mouse-home-android-v6.0.54",
+      "headers": {
+        "Content-Type": "application/json; charset=utf-8",
+        "Content-Length": "421",
+        "Accept-Ranges": "bytes",
+        "Cache-Control": "public, max-age=60, s-maxage=60",
+        "ETag": "W/\"f1120434ea96b121896659e47727bbcee2ab4d5a8f2bca41ce3162fd1b5f7447\"",
+        "Last-Modified": "Wed, 18 Nov 2026 21:13:27 GMT"
+      },
+      "size": 421,
+      "sha256": "f1120434ea96b121896659e47727bbcee2ab4d5a8f2bca41ce3162fd1b5f7447"
+    }
+  ],
+  "originalPublicationReceipt": {
+    "size": 1550,
+    "sha256": "b94bfffa65e19cc12276a2248d0733db0f8d220d0024baf5153c43bc787e2936"
+  },
+  "reconciledAt": "2026-12-01T14:00:46.564288Z",
+  "source": {
+    "sha": "0318f22d660b846592a448e27193a409a1b71c9b",
+    "run": 46657507183,
+    "attempt": 1
+  },
+  "channel": {
+    "expectedParent": "8ea2da128da815ec9a4a9a0479e2d9256122f293",
+    "commit": "048ce903eb08d7442f7e515aae497e2559a936b1",
+    "onlyChangedPath": "channels/mouse/home-android.json",
+    "feed": {
+      "schema": 1,
+      "platform": "android",
+      "arch": "universal",
+      "applicationId": "black.mouse.home",
+      "versionCode": 654,
+      "version": "6.0.54",
+      "url": "https://github.com/jeep-jim/OSMINOG-Releases/releases/download/mouse-home-android-v6.0.54/Mouse-Home-6.0.54-Android.apk",
+      "size": 268952411,
+      "digest": "sha256:3cbc315138acf33707fd6f40085e0da4f45266234707a9eae8e5a1e58d9a9652",
+      "minSdk": 26,
+      "targetSdk": 35,
+      "signerSha256": "d0f552cda0525bb67de53c8dabd5452f3ad84afe5f0bc2746d506f310f4497bf",
+      "source": "0318f22d660b846592a448e27193a409a1b71c9b",
+      "sourceRun": 46657507183,
+      "sourceAttempt": 1,
+      "publishedAt": "2026-12-01T13:47:49Z",
+      "prerelease": true,
+      "physicalPhoneVerified": false,
+      "fullAcceptance": false,
+      "actualSignedApkEmulatorVerified": true,
+      "notes": "Дом для ежедневной работы с сайтами: адрес, окна, комнаты и Норка внизу.\nИнкогнито, светлая, тёмная и системная темы; локальные входы с паролем Mouse ID или системным отпечатком.\nСовместимая синхронизация настроек и прямой Флэш без TURN-передачи файлов.\nФильтры сетевой рекламы и трекеров из настольного Mouse."
+    },
+    "allOtherLeavesPreserved": true,
+    "publicReadback": {
+      "size": 1352,
+      "sha256": "015cca0f195d6d05ba574ee04b33e2e3751bfaad1eaf6a5cc91fa8af8fabc5c8",
+      "anonymousFullGet": true
+    }
+  },
+  "releaseId": 464842592,
+  "signedApk": {
+    "size": 268952411,
+    "sha256": "3cbc315138acf33707fd6f40085e0da4f45266234707a9eae8e5a1e58d9a9652"
+  },
+  "signerSha256": "d0f552cda0525bb67de53c8dabd5452f3ad84afe5f0bc2746d506f310f4497bf",
+  "actualSignedApkEmulatorVerified": true,
+  "allFourOriginalPublicReadbacksVerified": true,
+  "preparedInput": "prepared-input",
+  "websiteApkVerified": false,
+  "evidence": {
+    "feed-commit.json": {
+      "size": 2352,
+      "sha256": "56c49dd4a3447563bb91bdc692971b00392a3ee5c4c256b2d2d16109e16d1a8e"
+    },
+    "feed-parent-commit.json": {
+      "size": 2402,
+      "sha256": "c18ae55005ef3fdb2c29d9f2971aeb4769ca68fae2d1df446870ab40ab4929a9"
+    },
+    "feed-parent-tree.json": {
+      "size": 1455346,
+      "sha256": "974364ea9bf94061f5df9d6318a7fc0dd4906073a6ce09db3a977530fe7b37a6"
+    },
+    "feed-tree.json": {
+      "size": 1455595,
+      "sha256": "4cbdc13e82072ca083b9af824f1ca2a98dc62c9bd9d06093569807d9f6625a77"
+    },
+    "observed-feed.json": {
+      "size": 1352,
+      "sha256": "015cca0f195d6d05ba574ee04b33e2e3751bfaad1eaf6a5cc91fa8af8fabc5c8"
+    },
+    "observed-main.json": {
+      "size": 348,
+      "sha256": "5b8e6175b3235396b3ee43d99ffd42a545dd36075d6ba948aacd131e57326708"
+    },
+    "observed-release.json": {
+      "size": 10264,
+      "sha256": "759750d97cc0465c279291fc5248bd59c250adc7398c83bfc39c38fa4835470c"
+    },
+    "observed-tag.json": {
+      "size": 421,
+      "sha256": "f1120434ea96b121896659e47727bbcee2ab4d5a8f2bca41ce3162fd1b5f7447"
+    },
+    "original/feed-intent.json": {
+      "size": 1587,
+      "sha256": "f94a43c4680224c3de87aa72606c794e15d6228fb971b3b77f999b07e05d1beb"
+    },
+    "original/receipt.json": {
+      "size": 1550,
+      "sha256": "b94bfffa65e19cc12276a2248d0733db0f8d220d0024baf5153c43bc787e2936"
+    },
+    "original/release/SHA256SUMS.txt": {
+      "size": 272,
+      "sha256": "604a95de34daa928605958b9beed0327cc1320295ea29444cfaed8dc7bea5fde"
+    },
+    "original/release/verification.json": {
+      "size": 17408,
+      "sha256": "5f6d3e57b1b54551a065fb7cc9a83d1f14f30f5bdce0eebe50dab37b915fedee"
+    },
+    "original/reviewed-pin.json": {
+      "size": 17567,
+      "sha256": "f5d93770b92692571c366cacd7629cb5d80774cba8c9f9124e73585b2ed9319c"
+    },
+    "original/signed/receipt.json": {
+      "size": 639,
+      "sha256": "4be7295f07431abd5ac91bfc18fb9675e155f164aeb3f5035f6c61c42753be2c"
+    },
+    "original-artifact.json": {
+      "size": 729,
+      "sha256": "4c535fc75dba2e36da53af38b2cdf8a07420f644b469ffa3537180c5bfb5e1b6"
+    },
+    "original-job.json": {
+      "size": 3515,
+      "sha256": "c6b7717eb024f966a818714a53d7fda6f8fe950a25e668fcefc700a03fa132c2"
+    },
+    "original-run.json": {
+      "size": 12632,
+      "sha256": "487a38b0f31e62d99179fac8186e51e3991082c8644521a6114b2dadd32b02ec"
+    },
+    "publisher-commit.json": {
+      "size": 1153,
+      "sha256": "ff1e1a344dc54392ec2f33b64c53b8fc73712709f2730a965acc174a01e208b4"
+    },
+    "publisher-tree.json": {
+      "size": 1456871,
+      "sha256": "10b8c55d92158be6680d9b866e837b6387a112708f209671b616d9bf5a3d8c3e"
+    }
+  }
+}

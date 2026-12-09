@@ -1,0 +1,12 @@
+{
+  "commit": "853b341ec533fa38c1fa3027869d51ccbb859e37",
+  "manifestFiles": 198,
+  "originalFiles": 190,
+  "rawBytes": 46637894,
+  "storedBytes": 6717507,
+  "gzipExact": 13,
+  "allBytesVerified": true,
+  "onlyAddedDocs": 199,
+  "nativeAcceptanceClaimed": false,
+  "verificationInspectorCorrection": "Initial read-only inspector compared encoding to gzip; corrected to the exact recorded gzip-level9-mtime0-no-filename; original files unchanged."
+}

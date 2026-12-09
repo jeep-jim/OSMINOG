@@ -1,0 +1,426 @@
+TAP version 13
+# Subtest: the owned real HTTP fixture records each delivered script and never serves cacheable responses
+ok 1 - the owned real HTTP fixture records each delivered script and never serves cacheable responses
+  ---
+  duration_ms: 70.720325
+  type: 'test'
+  ...
+# Subtest: the unchanged fixture page attempts both scripts and distinguishes a blocked request from an executed advertisement
+ok 2 - the unchanged fixture page attempts both scripts and distinguishes a blocked request from an executed advertisement
+  ---
+  duration_ms: 1.59415
+  type: 'test'
+  ...
+# Subtest: native outcome assertions reject hidden advertising hits, missing control execution and synthetic success states
+ok 3 - native outcome assertions reject hidden advertising hits, missing control execution and synthetic success states
+  ---
+  duration_ms: 1.629109
+  type: 'test'
+  ...
+# Subtest: serialized readbacks observe real page and private settings values without changing them
+ok 4 - serialized readbacks observe real page and private settings values without changing them
+  ---
+  duration_ms: 1.461864
+  type: 'test'
+  ...
+# Subtest: native click probe is a passive observer and retains actual event trust across shell reloads
+ok 5 - native click probe is a passive observer and retains actual event trust across shell reloads
+  ---
+  duration_ms: 0.970521
+  type: 'test'
+  ...
+# Subtest: Mac native input keeps the exact CI/profile guard and retained plus Mac65 fixture allowlist
+ok 6 - Mac native input keeps the exact CI/profile guard and retained plus Mac65 fixture allowlist
+  ---
+  duration_ms: 2.052162
+  type: 'test'
+  ...
+# Subtest: Nora readback rejects modal-open before its actual animation, input and native hold settle
+ok 7 - Nora readback rejects modal-open before its actual animation, input and native hold settle
+  ---
+  duration_ms: 1.82
+  type: 'test'
+  ...
+# Subtest: the actual desk switch waits for settled Nora before one native transition without scrolling or reactivation
+ok 8 - the actual desk switch waits for settled Nora before one native transition without scrolling or reactivation
+  ---
+  duration_ms: 1.621336
+  type: 'test'
+  ...
+# Subtest: an exposed Nora click still requires foreground focus, native delivery and a trusted matching event
+ok 9 - an exposed Nora click still requires foreground focus, native delivery and a trusted matching event
+  ---
+  duration_ms: 5.72209
+  type: 'test'
+  ...
+# Subtest: settings capture visibility allows the disabled private switch but rejects clipping and DOM coverage
+ok 10 - settings capture visibility allows the disabled private switch but rejects clipping and DOM coverage
+  ---
+  duration_ms: 1.29473
+  type: 'test'
+  ...
+# Subtest: the settings sidebar rejects actual overlapping attached guests and respects native clipping and visibility
+ok 11 - the settings sidebar rejects actual overlapping attached guests and respects native clipping and visibility
+  ---
+  duration_ms: 0.333265
+  type: 'test'
+  ...
+# Subtest: UI frame acceptance rejects the recorded blank guest background, moving geometry and stale status
+ok 12 - UI frame acceptance rejects the recorded blank guest background, moving geometry and stale status
+  ---
+  duration_ms: 1.404809
+  type: 'test'
+  ...
+# Subtest: the actual OS capture retries blank and changing UI frames, binds the accepted state and stops at six attempts
+ok 13 - the actual OS capture retries blank and changing UI frames, binds the accepted state and stops at six attempts
+  ---
+  duration_ms: 12.299018
+  type: 'test'
+  ...
+# Subtest: Mac47 settings pixels require the real front shell before and after the OS capture
+ok 14 - Mac47 settings pixels require the real front shell before and after the OS capture
+  ---
+  duration_ms: 1.562431
+  type: 'test'
+  ...
+# Subtest: the actual settings receipt uses the UI readback bound to the accepted OS frame
+ok 15 - the actual settings receipt uses the UI readback bound to the accepted OS frame
+  ---
+  duration_ms: 1.871327
+  type: 'test'
+  ...
+# (node:2278) ExperimentalWarning: The MockTimers API is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: account click trace observes one native post through both layers, actual shell ordering and redacted bounds
+ok 16 - account click trace observes one native post through both layers, actual shell ordering and redacted bounds
+  ---
+  duration_ms: 7.499158
+  type: 'test'
+  ...
+# Subtest: passive pre-hit diagnostics distinguish disabled, missing and covered targets without posting input
+ok 17 - passive pre-hit diagnostics distinguish disabled, missing and covered targets without posting input
+  ---
+  duration_ms: 5.660168
+  type: 'test'
+  ...
+# Subtest: bounded hit readiness preserves first failure and final success before exactly one existing native click
+ok 18 - bounded hit readiness preserves first failure and final success before exactly one existing native click
+  ---
+  duration_ms: 2.424041
+  type: 'test'
+  ...
+# Subtest: a passive context diagnostic failure cannot change the hit gate or leak its error message
+ok 19 - a passive context diagnostic failure cannot change the hit gate or leak its error message
+  ---
+  duration_ms: 2.838859
+  type: 'test'
+  ...
+# Subtest: window capture retains a document-swallowed trusted click on timeout without satisfying or repeating the gate
+ok 20 - window capture retains a document-swallowed trusted click on timeout without satisfying or repeating the gate
+  ---
+  duration_ms: 1.161251
+  type: 'test'
+  ...
+# Subtest: trace separates no native delivery from native delivery without DOM delivery, preserving the same failed click predicate
+ok 21 - trace separates no native delivery from native delivery without DOM delivery, preserving the same failed click predicate
+  ---
+  duration_ms: 1.93024
+  type: 'test'
+  ...
+# Subtest: diagnostic events never accept untrusted or different targets and cleanup failure cannot replace the click timeout
+ok 22 - diagnostic events never accept untrusted or different targets and cleanup failure cannot replace the click timeout
+  ---
+  duration_ms: 2.901925
+  type: 'test'
+  ...
+# Subtest: destroyed native View getters and presentation diagnostics cannot prevent one click or mask its original result
+ok 23 - destroyed native View getters and presentation diagnostics cannot prevent one click or mask its original result
+  ---
+  duration_ms: 2.593392
+  type: 'test'
+  ...
+# Subtest: a hung renderer diagnostic ends at one second, preserves the original click timeout and leaves bounded self-cleanup
+ok 24 - a hung renderer diagnostic ends at one second, preserves the original click timeout and leaves bounded self-cleanup
+  ---
+  duration_ms: 1.998686
+  type: 'test'
+  ...
+# Subtest: passive renderer trace caps records and self-removes listeners even when no readback arrives
+ok 25 - passive renderer trace caps records and self-removes listeners even when no readback arrives
+  ---
+  duration_ms: 2.379315
+  type: 'test'
+  ...
+# Subtest: Mac observes one trusted native move before one unchanged click within the same absolute 12-second budget
+ok 26 - Mac observes one trusted native move before one unchanged click within the same absolute 12-second budget
+  ---
+  duration_ms: 1.171195
+  type: 'test'
+  ...
+# Subtest: Mac pointer readiness rejects missing, untrusted, wrong-target and wrong-coordinate movement before any click
+ok 27 - Mac pointer readiness rejects missing, untrusted, wrong-target and wrong-coordinate movement before any click
+  ---
+  duration_ms: 6.220918
+  type: 'test'
+  ...
+# Subtest: Mac movement receipt cannot replace missing, untrusted or wrong-target click acceptance
+ok 28 - Mac movement receipt cannot replace missing, untrusted or wrong-target click acceptance
+  ---
+  duration_ms: 5.654681
+  type: 'test'
+  ...
+# Subtest: Mac pointer posting and observer errors propagate without clicking or retrying
+ok 29 - Mac pointer posting and observer errors propagate without clicking or retrying
+  ---
+  duration_ms: 4.961302
+  type: 'test'
+  ...
+# Subtest: Mac move coordinates come from the rounded screen point and accept only one native pixel of rounding
+ok 30 - Mac move coordinates come from the rounded screen point and accept only one native pixel of rounding
+  ---
+  duration_ms: 3.85292
+  type: 'test'
+  ...
+# Subtest: Mac starts a fresh pointer trace and cannot use movement retained by an earlier action
+ok 31 - Mac starts a fresh pointer trace and cannot use movement retained by an earlier action
+  ---
+  duration_ms: 1.478747
+  type: 'test'
+  ...
+# Subtest: Mac never clicks after a late asynchronous readiness read exhausts the shared deadline
+ok 32 - Mac never clicks after a late asynchronous readiness read exhausts the shared deadline
+  ---
+  duration_ms: 3.842783
+  type: 'test'
+  ...
+# Subtest: Mac readiness timeout cannot resume posting when its abandoned renderer read resolves later
+ok 33 - Mac readiness timeout cannot resume posting when its abandoned renderer read resolves later
+  ---
+  duration_ms: 1.544546
+  type: 'test'
+  ...
+# Subtest: Mac checks the outer field guard and absolute deadline immediately before every native post
+ok 34 - Mac checks the outer field guard and absolute deadline immediately before every native post
+  ---
+  duration_ms: 3.758902
+  type: 'test'
+  ...
+# Subtest: Windows retains one click with no pointer readiness or additional wait
+ok 35 - Windows retains one click with no pointer readiness or additional wait
+  ---
+  duration_ms: 1.161265
+  type: 'test'
+  ...
+# Subtest: Mac pointer trace stays bounded and releases pending event references on read and expiry
+ok 36 - Mac pointer trace stays bounded and releases pending event references on read and expiry
+  ---
+  duration_ms: 1.066548
+  type: 'test'
+  ...
+# Subtest: installed59 presentation refuses hidden documents, stale viewports and stale native shell bounds before any input
+ok 37 - installed59 presentation refuses hidden documents, stale viewports and stale native shell bounds before any input
+  ---
+  duration_ms: 3.596303
+  type: 'test'
+  ...
+# Subtest: installed59 presentation waits for actual native pane bounds, independently of the logical layout receipt
+ok 38 - installed59 presentation waits for actual native pane bounds, independently of the logical layout receipt
+  ---
+  duration_ms: 1.164407
+  type: 'test'
+  ...
+# Subtest: installed59 acquires the new target only after the fullscreen document becomes visible and agrees with its native frame
+ok 39 - installed59 acquires the new target only after the fullscreen document becomes visible and agrees with its native frame
+  ---
+  duration_ms: 2.416491
+  type: 'test'
+  ...
+# Subtest: installed59 remeasures a moved target after trusted pointer delivery and proves a fresh move before its one click
+ok 40 - installed59 remeasures a moved target after trusted pointer delivery and proves a fresh move before its one click
+  ---
+  duration_ms: 2.794971
+  type: 'test'
+  ...
+# Subtest: installed59 replaced target at unchanged coordinates needs a new generation and fresh trusted move
+ok 41 - installed59 replaced target at unchanged coordinates needs a new generation and fresh trusted move
+  ---
+  duration_ms: 2.419578
+  type: 'test'
+  ...
+# Subtest: installed59 retargeting cannot extend the original pointer deadline or click after the deadline
+ok 42 - installed59 retargeting cannot extend the original pointer deadline or click after the deadline
+  ---
+  duration_ms: 2.123282
+  type: 'test'
+  ...
+# Subtest: Mac fixture command keys post one guarded pair and release flags, without altering legacy keys
+ok 43 - Mac fixture command keys post one guarded pair and release flags, without altering legacy keys
+  ---
+  duration_ms: 4739.845095
+  type: 'test'
+  ...
+# Subtest: one-pixel native separators keep integer input inside their own bounds despite overflowing hit children
+ok 44 - one-pixel native separators keep integer input inside their own bounds despite overflowing hit children
+  ---
+  duration_ms: 2.309921
+  type: 'test'
+  ...
+# Subtest: native hit points respect fractional visible bounds and reject a target with no integer position
+ok 45 - native hit points respect fractional visible bounds and reject a target with no integer position
+  ---
+  duration_ms: 0.375532
+  type: 'test'
+  ...
+# Subtest: a covered one-pixel separator cannot escape to its overflowing child beside the native page
+ok 46 - a covered one-pixel separator cannot escape to its overflowing child beside the native page
+  ---
+  duration_ms: 0.213388
+  type: 'test'
+  ...
+# Subtest: a wrapped inline edit uses an actual line fragment, not the gap in its union box
+ok 47 - a wrapped inline edit uses an actual line fragment, not the gap in its union box
+  ---
+  duration_ms: 0.218737
+  type: 'test'
+  ...
+# Subtest: partly scrolled text chooses a point within the visible scrollport
+ok 48 - partly scrolled text chooses a point within the visible scrollport
+  ---
+  duration_ms: 0.249916
+  type: 'test'
+  ...
+# Subtest: top-layer modal controls escape panel clipping, including a dialog with visible overflow
+ok 49 - top-layer modal controls escape panel clipping, including a dialog with visible overflow
+  ---
+  duration_ms: 0.241148
+  type: 'test'
+  ...
+# Subtest: an open nonmodal dialog remains clipped by its panel and a modal retains its own scrollport
+ok 50 - an open nonmodal dialog remains clipped by its panel and a modal retains its own scrollport
+  ---
+  duration_ms: 0.150028
+  type: 'test'
+  ...
+# Subtest: only an open top-layer popover escapes ancestor clipping while retaining its own scrollport and exact DOM hit
+ok 51 - only an open top-layer popover escapes ancestor clipping while retaining its own scrollport and exact DOM hit
+  ---
+  duration_ms: 0.187196
+  type: 'test'
+  ...
+# Subtest: a covered first line can use another exposed fragment of the same target
+ok 52 - a covered first line can use another exposed fragment of the same target
+  ---
+  duration_ms: 0.26789
+  type: 'test'
+  ...
+# Subtest: an overlay covering every fragment is rejected without accepting its ancestor or sibling
+ok 53 - an overlay covering every fragment is rejected without accepting its ancestor or sibling
+  ---
+  duration_ms: 0.285059
+  type: 'test'
+  ...
+# Subtest: a genuinely hidden close button remains unavailable until native hover reveals it
+ok 54 - a genuinely hidden close button remains unavailable until native hover reveals it
+  ---
+  duration_ms: 0.145308
+  type: 'test'
+  ...
+# Subtest: compact tab title chooses its exposed edge when the hovered close control covers its centre
+ok 55 - compact tab title chooses its exposed edge when the hovered close control covers its centre
+  ---
+  duration_ms: 0.0878
+  type: 'test'
+  ...
+# Subtest: explicit canvas coordinates are preserved when the requested point is exposed
+ok 56 - explicit canvas coordinates are preserved when the requested point is exposed
+  ---
+  duration_ms: 0.105824
+  type: 'test'
+  ...
+# Subtest: the exact serialized browser helper has no Node or lexical dependencies
+ok 57 - the exact serialized browser helper has no Node or lexical dependencies
+  ---
+  duration_ms: 0.927207
+  type: 'test'
+  ...
+# Subtest: basics focuses the window before WebContents and measures a stable exposed click point afterwards
+ok 58 - basics focuses the window before WebContents and measures a stable exposed click point afterwards
+  ---
+  duration_ms: 52.162623
+  type: 'test'
+  ...
+# Subtest: an already active address is reset only before the real click so that click can start its own focus suggestion
+ok 59 - an already active address is reset only before the real click so that click can start its own focus suggestion
+  ---
+  duration_ms: 52.237738
+  type: 'test'
+  ...
+# Subtest: basics observes retained address focus after clipping without repairing it or sending a key
+ok 60 - basics observes retained address focus after clipping without repairing it or sending a key
+  ---
+  duration_ms: 0.690449
+  type: 'test'
+  ...
+# Subtest: basics rejects a replaced address input or document instead of accepting the same query text
+ok 61 - basics rejects a replaced address input or document instead of accepting the same query text
+  ---
+  duration_ms: 0.311163
+  type: 'test'
+  ...
+# Subtest: basics refuses a target that moves while its renderer snapshot is being read
+ok 62 - basics refuses a target that moves while its renderer snapshot is being read
+  ---
+  duration_ms: 0.146488
+  type: 'test'
+  ...
+# Subtest: a late basics renderer reply cannot overwrite the diagnostic after its preparation deadline
+ok 63 - a late basics renderer reply cannot overwrite the diagnostic after its preparation deadline
+  ---
+  duration_ms: 0.219387
+  type: 'test'
+  ...
+# Subtest: the serialized basics observer distinguishes fresh suggestion rows and records trusted key targets without changing them
+ok 64 - the serialized basics observer distinguishes fresh suggestion rows and records trusted key targets without changing them
+  ---
+  duration_ms: 1.432099
+  type: 'test'
+  ...
+# Subtest: basics submission requires a new full main-frame receipt after Return even when the same URL is already loaded
+ok 65 - basics submission requires a new full main-frame receipt after Return even when the same URL is already loaded
+  ---
+  duration_ms: 1.391196
+  type: 'test'
+  ...
+# Subtest: basics waits for natural address blur after the actual load without repairing shell focus
+ok 66 - basics waits for natural address blur after the actual load without repairing shell focus
+  ---
+  duration_ms: 0.459879
+  type: 'test'
+  ...
+# Subtest: basics submission rejects changed page, WebContents, input, document, context or completed epoch and removes listeners
+ok 67 - basics submission rejects changed page, WebContents, input, document, context or completed epoch and removes listeners
+  ---
+  duration_ms: 2.301068
+  type: 'test'
+  ...
+# Subtest: basics retains a real main-frame load failure and never substitutes a successful old page
+ok 68 - basics retains a real main-frame load failure and never substitutes a successful old page
+  ---
+  duration_ms: 0.277457
+  type: 'test'
+  ...
+# Subtest: a submission deadline removes native listeners and late native or renderer callbacks cannot replace its failure
+ok 69 - a submission deadline removes native listeners and late native or renderer callbacks cannot replace its failure
+  ---
+  duration_ms: 0.442807
+  type: 'test'
+  ...
+1..69
+# tests 69
+# suites 0
+# pass 69
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 4789.193497

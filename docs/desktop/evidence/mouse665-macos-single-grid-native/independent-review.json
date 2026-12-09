@@ -1,0 +1,174 @@
+{
+  "schema": 1,
+  "reviewer": "audit_requested_fixes",
+  "verdict": "SCOPED_APPROVE_IMPLEMENTATION",
+  "blockers": [],
+  "source": "7aa684d12e1cb81a6d7073eac327244441289e87",
+  "tree": "40854344e84ff69d366545d036e44b290f22a135",
+  "parent": "61ce168372fc211d48cabf3e888a8e8f57e78470",
+  "cumulativeBase": "90ba7f1dd362071d2cc8647139758ff9f63797a0",
+  "twoDirectionCheckpoint": "312f6628935ece02a039b58a553c380db1c4e589",
+  "fourDirectionCheckpoint": "61ce168372fc211d48cabf3e888a8e8f57e78470",
+  "worktree": "/tmp/mouse65-macos-single-grid-proof",
+  "changedPaths": [
+    {
+      "path": "desktop/mouse-665-gesture-smoke.cjs",
+      "gitBlob": "e996fb163e681afbf9a14aa5beb0c395275fdfc0",
+      "sha256": "5dfdf16d9eee71e85f214346451866f4295c5a1e43c2f1750debd08ad2c38d0c"
+    },
+    {
+      "path": "desktop/mouse-665-native-input.test.cjs",
+      "gitBlob": "f0f7b5381ccdba5d334259fc0f5f4d014a4f9849",
+      "sha256": "38ce5cb26328b6735758f473c9a00fb9dd561a154aa26252ccd6c48f3043b43e"
+    },
+    {
+      "path": "tools/mouse665-gestures-evidence.py",
+      "gitBlob": "5bbef76f1d3c7871c41ea7c40f6cc1f74d14febc",
+      "sha256": "66c09cef7c778a4242bd549eeff4e81c2b57fd754970bce8c2f6258937e1f8ba"
+    },
+    {
+      "path": "tools/test_mouse665_gestures_evidence.py",
+      "gitBlob": "8ee13ad9d6de7a28a5bde82c1256557e0d601ebb",
+      "sha256": "3be2b9ce7992cbf1fb130d46bce7fb1c6c7fe8bd755f6f31acc3162b08786c81"
+    }
+  ],
+  "findings": [
+    "Four ordered supported inputs use actual page-horizontal left/right and existing desktops-button vertical up/down. The shipped gesture policy and native APIs are unchanged.",
+    "The producer awaits actual classic mode/context IPC acceptance and observes one native view before tested input. Each post remeasures its visible native owner and point, then binds actual Quartz posting, AppKit phase ACK and trusted DOM event/count/timeOrigin.",
+    "Snapshots observe the complete actual browser map and original Page/WebContents references, navigationEpoch/URL/loading, all eight live documents and saved room/view geometry before and after return, held pause and inertia.",
+    "A stationary held AppKit gesture persists for 2400ms beyond freshness; three held-tail posts, actual end, four momentum posts spaced at least350ms, momentum end and 1100ms quiet retain exactly one same-room request. The following distinct original grid request still selects the adjacent room.",
+    "The paired reader independently checks raw process/source/package anchors, complete original+fixture map, ordered observations, action/target/ACK ownership, exact integer types, native phases, saved layout, current request/result and following grid counterexample.",
+    "Old PNG names/count3, capture functions/pixel guards, release timing and Nora checks remain. Existing reader functions listed below are AST-exact; inputs changes only the reviewed whole-ledger cap, verify adds one mandatory call."
+  ],
+  "inputBudget": {
+    "oldSuccessfulScenarioEvents": 17,
+    "maxPerNewCase": 25,
+    "formula": "17 + 4*(1 calibration + at most24 phased posts) =117 <=128",
+    "finalMaximumExplained": 117,
+    "wholeLedgerUpperBound": 128,
+    "perEventOldChecksUnchanged": true
+  },
+  "preservation": {
+    "oldReaderFunctionsASTExact": [
+      "load",
+      "interval",
+      "image",
+      "shell_pixels",
+      "verify_capture",
+      "pages",
+      "ui_clock",
+      "snapshot",
+      "held",
+      "hidden",
+      "release_timing",
+      "opening"
+    ],
+    "oldNodeFileExactPrefix": true,
+    "oldPythonDefinitionsASTExact": [
+      "png",
+      "capture_fixture",
+      "input_fixture",
+      "nora_capture_fixture",
+      "opening_fixture",
+      "release_fixture",
+      "GestureEvidence"
+    ],
+    "producerAndNodeTestExactFromFourDirectionCheckpoint": true,
+    "sameFourSourcePaths": true,
+    "noNativeOrProductRuntimeAPIDelta": true
+  },
+  "sourceClosure": {
+    "actualOwnedSourceCount": 492,
+    "actualPackagedCount": 226,
+    "allFourOwned": true,
+    "changedPackagedPaths": [
+      "desktop/mouse-665-gesture-smoke.cjs"
+    ],
+    "metadataChanges": false
+  },
+  "resolvedFinding": {
+    "initialSource": "61ce168372fc211d48cabf3e888a8e8f57e78470",
+    "initialVerdict": "SCOPED_HOLD_READER_BINDING",
+    "initialReceipt": {
+      "path": "control-binding-reproduction.json",
+      "bytes": 2310,
+      "sha256": "a86d4696dc3f7f1cd1a1a57c0fa4ee94e9813e8aa8924f65691186d615ee06e1"
+    },
+    "correctionSource": "7aa684d12e1cb81a6d7073eac327244441289e87",
+    "delta": "Only reader and existing negative method: exact owner WebContents ID and expected selector required for calibration and every posted action.",
+    "targetedIndependentReplay": [
+      {
+        "mutation": "control-native-webcontents",
+        "result": "REJECTED",
+        "message": "single-grid tail left its actual Quartz page target or phase"
+      },
+      {
+        "mutation": "control-native-selector",
+        "result": "REJECTED",
+        "message": "single-grid tail left its actual Quartz page target or phase"
+      },
+      {
+        "mutation": "control-calibration-owner",
+        "result": "REJECTED",
+        "message": "single-grid calibration is not the original owned horizontal Quartz post"
+      }
+    ]
+  },
+  "originalValidation": {
+    "twoDirectionCheckpoint": "9 Node and17 Python passed",
+    "fourDirectionInitial": "9 Node passed; initial Python contained2 errors and is preserved; subsequent original17 passed",
+    "finalCorrection": "Original targeted negative1 failed before correction; final existing Python17 passed. Node/helper unchanged from prior9-pass source, no Node rerun.",
+    "logs": {
+      "node-final.log": {
+        "path": "/tmp/mouse65-macos-single-grid-validation-20261208/node-final.log",
+        "bytes": 1094,
+        "sha256": "005e49a4108239dd551fefb8d5dfb9cc38a2bb3d2bda4321ee7a2f220bd8eb13"
+      },
+      "reader-final.log": {
+        "path": "/tmp/mouse65-macos-single-grid-validation-20261208/reader-final.log",
+        "bytes": 116,
+        "sha256": "abfc451e6b8733ce3e96d417150e7ec1e83e053e8b78d460ab75635b03bb4421"
+      },
+      "node-four-directions-initial.log": {
+        "path": "/tmp/mouse65-macos-single-grid-validation-20261208/node-four-directions-initial.log",
+        "bytes": 1087,
+        "sha256": "91f2d63069a6fa0d1ea64e3a504ff9324d87af3ec8a929c630b69fdf0db120be"
+      },
+      "reader-four-directions-initial.log": {
+        "path": "/tmp/mouse65-macos-single-grid-validation-20261208/reader-four-directions-initial.log",
+        "bytes": 3103,
+        "sha256": "6f5279e4a4049352316b5f7366e6ba82490e82e1bce6bbab40635fce5b12d599"
+      },
+      "reader-four-directions-final.log": {
+        "path": "/tmp/mouse65-macos-single-grid-validation-20261208/reader-four-directions-final.log",
+        "bytes": 116,
+        "sha256": "1a433b4b452ae56911c3ec3f3755c0c26996a8242e584739ad2d57377e495f16"
+      },
+      "before-control-binding.log": {
+        "path": "/tmp/mouse65-macos-single-grid-validation-20261208/before-control-binding.log",
+        "bytes": 749,
+        "sha256": "737d8aaa8958f405571f3926e0d3601c866f14a6fabb38e09d077df97caacd4c"
+      },
+      "reader-control-binding-final.log": {
+        "path": "/tmp/mouse65-macos-single-grid-validation-20261208/reader-control-binding-final.log",
+        "bytes": 116,
+        "sha256": "da4b94c8cee9c8e416433f9c1e884bb6af9838c8bbd9e1cd4b014302f385fb8b"
+      }
+    }
+  },
+  "reviewerExecution": {
+    "wholeSuiteReruns": 0,
+    "targetedInMemoryReproductions": "Three exact mutations on61ce accepted, same three on7aa rejected. Existing synthetic fixture and actual paired reader only.",
+    "builds": 0,
+    "ciRuns": 0,
+    "canonicalWrites": false
+  },
+  "limitations": [
+    "Implementation approval only; no installed four-direction native acceptance observed or claimed.",
+    "Quartz/AppKit automated posted events do not establish a physical user trackpad test.",
+    "Synthetic fixtures and VM checks are not native PASS.",
+    "Source19 composite validation/public pipeline/release readiness remain separately owned."
+  ],
+  "worktreeHeadAtReview": "7aa684d12e1cb81a6d7073eac327244441289e87",
+  "worktreeStatusAtReview": "?? docs/desktop/evidence/mouse665-macos-single-grid-native/"
+}

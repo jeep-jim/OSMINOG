@@ -1,0 +1,214 @@
+TAP version 13
+# Subtest: editing loads the complete original bitmap, while ordinary thumbnails still resize
+ok 1 - editing loads the complete original bitmap, while ordinary thumbnails still resize
+  ---
+  duration_ms: 12.298334
+  type: 'test'
+  ...
+# Subtest: explicit image edits create a new durable copy with collection still off
+ok 2 - explicit image edits create a new durable copy with collection still off
+  ---
+  duration_ms: 7.613173
+  type: 'test'
+  ...
+# Subtest: archive editor rejects untrusted, invalid, missing and non-Mac requests
+ok 3 - archive editor rejects untrusted, invalid, missing and non-Mac requests
+  ---
+  duration_ms: 6.540368
+  type: 'test'
+  ...
+# Subtest: late original/preview results are discarded after lock, privacy epoch or deletion
+ok 4 - late original/preview results are discarded after lock, privacy epoch or deletion
+  ---
+  duration_ms: 3.900853
+  type: 'test'
+  ...
+# Subtest: an edit waiting in the archive queue cannot write after its original is removed
+ok 5 - an edit waiting in the archive queue cannot write after its original is removed
+  ---
+  duration_ms: 6.422852
+  type: 'test'
+  ...
+# Subtest: note Markdown renders headings, emphasis, lists, tasks, quotes, code and tables
+ok 6 - note Markdown renders headings, emphasis, lists, tasks, quotes, code and tables
+  ---
+  duration_ms: 1.648603
+  type: 'test'
+  ...
+# Subtest: untrusted note text cannot create HTML, load images or inject executable link attributes
+ok 7 - untrusted note text cannot create HTML, load images or inject executable link attributes
+  ---
+  duration_ms: 0.469963
+  type: 'test'
+  ...
+# Subtest: format commands preserve all unrelated text and select the edited text
+ok 8 - format commands preserve all unrelated text and select the edited text
+  ---
+  duration_ms: 0.600685
+  type: 'test'
+  ...
+# Subtest: large preview is bounded while source and code content remain exact
+ok 9 - large preview is bounded while source and code content remain exact
+  ---
+  duration_ms: 33.550425
+  type: 'test'
+  ...
+# Subtest: notes and window preferences survive a real atomic write and restart without exposing mutable state
+ok 10 - notes and window preferences survive a real atomic write and restart without exposing mutable state
+  ---
+  duration_ms: 26.33618
+  type: 'test'
+  ...
+# Subtest: fractional notebook coordinates persist and restart at the exact existing integer normalization
+ok 11 - fractional notebook coordinates persist and restart at the exact existing integer normalization
+  ---
+  duration_ms: 2.895687
+  type: 'test'
+  ...
+# Subtest: concurrent edits with the same revision commit once and preserve the winning text after restart
+ok 12 - concurrent edits with the same revision commit once and preserve the winning text after restart
+  ---
+  duration_ms: 7.888321
+  type: 'test'
+  ...
+# Subtest: flush waits for the accepted durable write, while a failed atomic commit retains memory and every old byte until retry
+ok 13 - flush waits for the accepted durable write, while a failed atomic commit retains memory and every old byte until retry
+  ---
+  duration_ms: 9.233814
+  type: 'test'
+  ...
+# Subtest: corrupt records, including valid JSON null and false, are never replaced and unused corrupt initialization does not block exit
+ok 14 - corrupt records, including valid JSON null and false, are never replaced and unused corrupt initialization does not block exit
+  ---
+  duration_ms: 11.834225
+  type: 'test'
+  ...
+# Subtest: text, collection, aggregate byte and UI bounds reject oversized changes without touching retained notes
+ok 15 - text, collection, aggregate byte and UI bounds reject oversized changes without touching retained notes
+  ---
+  duration_ms: 107.652948
+  type: 'test'
+  ...
+# Subtest: profile-local notebooks refuse linked directories and records and never adopt another profile
+ok 16 - profile-local notebooks refuse linked directories and records and never adopt another profile
+  ---
+  duration_ms: 6.416512
+  type: 'test'
+  ...
+# Subtest: an external record replacement and a swapped notebook directory fail closed before commit
+ok 17 - an external record replacement and a swapped notebook directory fail closed before commit
+  ---
+  duration_ms: 5.79224
+  type: 'test'
+  ...
+# Subtest: a second stale store cannot overwrite a record already committed by the first instance
+ok 18 - a second stale store cannot overwrite a record already committed by the first instance
+  ---
+  duration_ms: 3.18634
+  type: 'test'
+  ...
+# Subtest: capture-to-notebook is deduplicated and later editing or deleting the note preserves the original archive bytes
+ok 19 - capture-to-notebook is deduplicated and later editing or deleting the note preserves the original archive bytes
+  ---
+  duration_ms: 7.647389
+  type: 'test'
+  ...
+# Subtest: trusted IPC enforces request bounds, private/lock state and disposal before any read or side effect
+ok 20 - trusted IPC enforces request bounds, private/lock state and disposal before any read or side effect
+  ---
+  duration_ms: 24.29764
+  type: 'test'
+  ...
+# Subtest: settling privacy restores notebook availability only after normal mode and device unlock
+ok 21 - settling privacy restores notebook availability only after normal mode and device unlock
+  ---
+  duration_ms: 1.982667
+  type: 'test'
+  ...
+# Subtest: late state, read, copy and export results cannot cross a lock/unlock epoch
+ok 22 - late state, read, copy and export results cannot cross a lock/unlock epoch
+  ---
+  duration_ms: 7.228688
+  type: 'test'
+  ...
+# Subtest: a late archive read or delete confirmation cannot create or remove notes after privacy changes
+ok 23 - a late archive read or delete confirmation cannot create or remove notes after privacy changes
+  ---
+  duration_ms: 2.07747
+  type: 'test'
+  ...
+# Subtest: an already accepted edit completes in its original profile after lock, while its late response is withheld
+ok 24 - an already accepted edit completes in its original profile after lock, while its late response is withheld
+  ---
+  duration_ms: 3.239995
+  type: 'test'
+  ...
+# Subtest: export writes the selected Markdown or text bytes atomically and failed commit preserves the chosen original
+ok 25 - export writes the selected Markdown or text bytes atomically and failed commit preserves the chosen original
+  ---
+  duration_ms: 3.118274
+  type: 'test'
+  ...
+# Subtest: export refuses a late save-dialog choice and never returns a success receipt after a lock during the final rename
+ok 26 - export refuses a late save-dialog choice and never returns a success receipt after a lock during the final rename
+  ---
+  duration_ms: 3.24834
+  type: 'test'
+  ...
+# Subtest: native notebook copy acceptance awaits the real asynchronous text and hashes only an exact match
+ok 27 - native notebook copy acceptance awaits the real asynchronous text and hashes only an exact match
+  ---
+  duration_ms: 1.293045
+  type: 'test'
+  ...
+# Subtest: native notebook image acceptance reads asynchronous PNG ClipboardItems without the removed readImage API
+ok 28 - native notebook image acceptance reads asynchronous PNG ClipboardItems without the removed readImage API
+  ---
+  duration_ms: 0.790242
+  type: 'test'
+  ...
+# Subtest: native input field snapshots execute in a separate guest without main-process lexical variables
+ok 29 - native input field snapshots execute in a separate guest without main-process lexical variables
+  ---
+  duration_ms: 2.122827
+  type: 'test'
+  ...
+# Subtest: native correction preservation accepts only the observed full-pane host transition without rewriting raw snapshots
+ok 30 - native correction preservation accepts only the observed full-pane host transition without rewriting raw snapshots
+  ---
+  duration_ms: 0.904164
+  type: 'test'
+  ...
+# Subtest: native correction preservation rejects shifted, clipped, resized, hidden, detached or replaced panes
+ok 31 - native correction preservation rejects shifted, clipped, resized, hidden, detached or replaced panes
+  ---
+  duration_ms: 7.90494
+  type: 'test'
+  ...
+# Subtest: native correction composites retain stale frames and reject a changed proposal before accepting pixels
+ok 32 - native correction composites retain stale frames and reject a changed proposal before accepting pixels
+  ---
+  duration_ms: 1.290676
+  type: 'test'
+  ...
+# Subtest: native correction readiness rejects visible geometry until both DOM and native elevation are observed
+ok 33 - native correction readiness rejects visible geometry until both DOM and native elevation are observed
+  ---
+  duration_ms: 0.715097
+  type: 'test'
+  ...
+# Subtest: native correction pixel witnesses allow only an opaque self backdrop and still reject altered pixels
+ok 34 - native correction pixel witnesses allow only an opaque self backdrop and still reject altered pixels
+  ---
+  duration_ms: 1.944361
+  type: 'test'
+  ...
+1..34
+# tests 34
+# suites 0
+# pass 34
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 316.616367

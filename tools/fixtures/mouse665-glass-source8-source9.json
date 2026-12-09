@@ -1,0 +1,465 @@
+{
+  "kind": "extracted installed failure samples, not new installed acceptance",
+  "cases": [
+    {
+      "sourceNumber": 8,
+      "sourceCommit": "50c75ef2f89255d0b113bad7c91be3b14a817415",
+      "runId": 47986331926,
+      "artifactSize": 4448487,
+      "artifactSHA256": "c3d3bcb6bb741937d58e7f7332de6da4617f064c362f3473881ec60c6d627a14",
+      "rawReport": {
+        "name": "installed-write.json",
+        "size": 17356021,
+        "sha256": "b3e3efc8a3b068108821c8ea50f565c451cac505835e73c998ebbc0d90815fdc"
+      },
+      "tabs": [
+        {
+          "index": 0,
+          "active": true,
+          "hovered": false,
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "linear-gradient(in srgb, color(srgb 0.0980392 0.129412 0.180392 / 0.16) 50%, rgba(0, 0, 0, 0) calc(100% - 1px))",
+          "alpha": 0,
+          "opacity": 1,
+          "backgroundRGBA": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "paintRGBA": [
+            25,
+            31,
+            44,
+            41
+          ],
+          "fadeEndRGBA": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "origin": "padding-box",
+          "borderTop": 0,
+          "borderBottom": 0,
+          "bounds": {
+            "x": 114,
+            "y": 4,
+            "width": 230,
+            "height": 32
+          },
+          "foreground": [
+            {
+              "kind": "text",
+              "bounds": {
+                "x": 163,
+                "y": 12.5,
+                "width": 180.796875,
+                "height": 15
+              }
+            },
+            {
+              "kind": "text",
+              "bounds": {
+                "x": 163,
+                "y": 12.5,
+                "width": 161.5,
+                "height": 15
+              }
+            },
+            {
+              "kind": "element",
+              "bounds": {
+                "x": 138,
+                "y": 12,
+                "width": 16,
+                "height": 16
+              }
+            }
+          ]
+        },
+        {
+          "index": 1,
+          "active": false,
+          "hovered": false,
+          "background": "color(srgb 0.0980392 0.129412 0.180392 / 0.16)",
+          "image": "none",
+          "alpha": 0.1607843137254902,
+          "opacity": 1,
+          "backgroundRGBA": [
+            25,
+            31,
+            44,
+            41
+          ],
+          "paintRGBA": [
+            25,
+            31,
+            44,
+            41
+          ],
+          "fadeEndRGBA": null,
+          "origin": "padding-box",
+          "borderTop": 0,
+          "borderBottom": 0,
+          "bounds": {
+            "x": 345,
+            "y": 4,
+            "width": 230,
+            "height": 32
+          },
+          "foreground": [
+            {
+              "kind": "text",
+              "bounds": {
+                "x": 394,
+                "y": 12.5,
+                "width": 172.640625,
+                "height": 15
+              }
+            },
+            {
+              "kind": "element",
+              "bounds": {
+                "x": 369,
+                "y": 12,
+                "width": 16,
+                "height": 16
+              }
+            }
+          ]
+        }
+      ],
+      "tabPaint": {
+        "schema": 1,
+        "source": "installed shell capturePage",
+        "pid": 26220,
+        "webContentsId": 2,
+        "viewport": {
+          "width": 1024,
+          "height": 678
+        },
+        "activeIndex": 0,
+        "scrim": null,
+        "samples": {
+          "upper": {
+            "point": {
+              "x": 160,
+              "y": 12
+            },
+            "actual": [
+              22,
+              29,
+              41,
+              186
+            ],
+            "under": [
+              22,
+              28,
+              40,
+              173
+            ]
+          },
+          "fade": {
+            "point": {
+              "x": 160,
+              "y": 28
+            },
+            "actual": [
+              17,
+              24,
+              34,
+              179
+            ],
+            "under": [
+              18,
+              24,
+              34,
+              173
+            ]
+          },
+          "lower": {
+            "point": {
+              "x": 160,
+              "y": 32
+            },
+            "actual": [
+              17,
+              22,
+              32,
+              175
+            ],
+            "under": [
+              18,
+              22,
+              32,
+              173
+            ]
+          },
+          "bottom": {
+            "point": {
+              "x": 160,
+              "y": 35
+            },
+            "actual": [
+              18,
+              22,
+              32,
+              173
+            ],
+            "under": [
+              18,
+              22,
+              32,
+              173
+            ]
+          }
+        },
+        "paint": {
+          "name": "write-glass-tabs-1-paint.png",
+          "size": 85996,
+          "sha256": "5698fb394770a9b097c317a3bae4828d9a8c4ab7a40fa04c9d0fe500ba7d2a44",
+          "width": 1024,
+          "height": 678
+        },
+        "under": {
+          "name": "write-glass-tabs-1-under.png",
+          "size": 85380,
+          "sha256": "aab41bf571026173ff2637c079d3347b695f5b1284251742f835a2ef2a25442a",
+          "width": 1024,
+          "height": 678
+        }
+      }
+    },
+    {
+      "sourceNumber": 9,
+      "sourceCommit": "af03b3c6a3bebbf2ea6cbc5b7a009697bea37355",
+      "runId": 47987376220,
+      "artifactSize": 23871698,
+      "artifactSHA256": "9730bf9646cfb9a5b937ef0c948162cdb11cd22d0960814f0e138f0490da3478",
+      "rawReport": {
+        "name": "installed-write.json",
+        "size": 17360775,
+        "sha256": "069fd836c6c1643340ea2f44f9c3f563c5d56e7f4f077cdac92d961f7ed742cc"
+      },
+      "tabs": [
+        {
+          "index": 0,
+          "active": true,
+          "hovered": false,
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "linear-gradient(in srgb, color(srgb 0.0980392 0.129412 0.180392 / 0.16) 50%, rgba(0, 0, 0, 0) calc(100% - 1px))",
+          "alpha": 0,
+          "opacity": 1,
+          "backgroundRGBA": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "paintRGBA": [
+            25,
+            31,
+            44,
+            41
+          ],
+          "fadeEndRGBA": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "origin": "padding-box",
+          "borderTop": 0,
+          "borderBottom": 0,
+          "bounds": {
+            "x": 114,
+            "y": 4,
+            "width": 230,
+            "height": 32
+          },
+          "foreground": [
+            {
+              "kind": "text",
+              "bounds": {
+                "x": 163,
+                "y": 12.5,
+                "width": 180.796875,
+                "height": 15
+              }
+            },
+            {
+              "kind": "text",
+              "bounds": {
+                "x": 163,
+                "y": 12.5,
+                "width": 161.5,
+                "height": 15
+              }
+            },
+            {
+              "kind": "element",
+              "bounds": {
+                "x": 138,
+                "y": 12,
+                "width": 16,
+                "height": 16
+              }
+            }
+          ]
+        },
+        {
+          "index": 1,
+          "active": false,
+          "hovered": false,
+          "background": "color(srgb 0.0980392 0.129412 0.180392 / 0.16)",
+          "image": "none",
+          "alpha": 0.1607843137254902,
+          "opacity": 1,
+          "backgroundRGBA": [
+            25,
+            31,
+            44,
+            41
+          ],
+          "paintRGBA": [
+            25,
+            31,
+            44,
+            41
+          ],
+          "fadeEndRGBA": null,
+          "origin": "padding-box",
+          "borderTop": 0,
+          "borderBottom": 0,
+          "bounds": {
+            "x": 345,
+            "y": 4,
+            "width": 230,
+            "height": 32
+          },
+          "foreground": [
+            {
+              "kind": "text",
+              "bounds": {
+                "x": 394,
+                "y": 12.5,
+                "width": 172.640625,
+                "height": 15
+              }
+            },
+            {
+              "kind": "element",
+              "bounds": {
+                "x": 369,
+                "y": 12,
+                "width": 16,
+                "height": 16
+              }
+            }
+          ]
+        }
+      ],
+      "tabPaint": {
+        "schema": 1,
+        "source": "installed shell capturePage",
+        "pid": 27326,
+        "webContentsId": 2,
+        "viewport": {
+          "width": 1024,
+          "height": 678
+        },
+        "activeIndex": 0,
+        "scrim": null,
+        "samples": {
+          "upper": {
+            "point": {
+              "x": 160,
+              "y": 12
+            },
+            "actual": [
+              22,
+              29,
+              41,
+              186
+            ],
+            "under": [
+              22,
+              28,
+              40,
+              173
+            ]
+          },
+          "fade": {
+            "point": {
+              "x": 160,
+              "y": 28
+            },
+            "actual": [
+              17,
+              24,
+              34,
+              179
+            ],
+            "under": [
+              18,
+              24,
+              34,
+              173
+            ]
+          },
+          "lower": {
+            "point": {
+              "x": 160,
+              "y": 32
+            },
+            "actual": [
+              17,
+              22,
+              32,
+              175
+            ],
+            "under": [
+              18,
+              22,
+              32,
+              173
+            ]
+          },
+          "bottom": {
+            "point": {
+              "x": 160,
+              "y": 35
+            },
+            "actual": [
+              18,
+              22,
+              32,
+              173
+            ],
+            "under": [
+              18,
+              22,
+              32,
+              173
+            ]
+          }
+        },
+        "paint": {
+          "name": "write-glass-tabs-1-paint.png",
+          "size": 85866,
+          "sha256": "f708c46ba8bbb32b573b76ecfdca36a9c5dc4ceb8c006769991bae9644c35046",
+          "width": 1024,
+          "height": 678
+        },
+        "under": {
+          "name": "write-glass-tabs-1-under.png",
+          "size": 85252,
+          "sha256": "60b3a8d7027385101ee3d22d8a4cfcba1c817ef156b49f63bd57d428bd3590ec",
+          "width": 1024,
+          "height": 678
+        }
+      }
+    }
+  ]
+}

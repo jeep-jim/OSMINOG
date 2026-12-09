@@ -1,0 +1,19 @@
+{
+  "schema": "mouse65-transfer-own-output-check/v1",
+  "preparedSourceOnly": "4ade95b88a961eb7b6b983cc641b6a213c9d3d5c",
+  "base": "3be3fd9179bef4f51c083b4a8d33d51bbf9208d8",
+  "manifestSHA256": "f42f7af85bf30edd34978f340612404fe9339ca0962b9505f6cb71df1ce9df82",
+  "paths": 127,
+  "uniqueBlobs": 123,
+  "chunks": 447,
+  "decodedChunkMaxima": {
+    "utf-8": 15000,
+    "base64": 12000
+  },
+  "everyChunkJSONHashAndSizeRechecked": true,
+  "everyBlobSHA1SHA256AndBytesReconstructed": true,
+  "everyNondeletedPathHasFullBlob": true,
+  "futureFinalSourcePrepared": false,
+  "canonicalSourceReadsInThisCheck": 0,
+  "scriptSHA256": "75836244e9830b130630db22787985850a98b11fd8d65b7a304fd2d4b8ccd71b"
+}

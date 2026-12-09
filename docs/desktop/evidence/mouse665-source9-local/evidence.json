@@ -1,0 +1,68 @@
+{
+  "schema": 1,
+  "baseSource": "50c75ef2f89255d0b113bad7c91be3b14a817415",
+  "localCodeCommit": "b4b1df7f200fb4a45a7407548359b1d297b5d3a9",
+  "nativeAcceptance": false,
+  "physicalUserDeviceVerified": false,
+  "publicationActivated": false,
+  "checks": {
+    "node": {
+      "tests": 24,
+      "pass": 24,
+      "fail": 0
+    },
+    "python65Readers": {
+      "tests": 137,
+      "pass": 137,
+      "fail": 0
+    },
+    "ownerCleanupSubset": {
+      "tests": 7,
+      "pass": 7,
+      "fail": 0,
+      "includedInPython65Readers": true
+    }
+  },
+  "scope": {
+    "liveNora": "opaque-fallback, holdsNative=false, unchanged recursive native page identities/bounds/visibility and exact close order",
+    "nativeGlass": "original five top/bottom material states and first own-NSWindow frame before later shell retained",
+    "tabPixels": "Source8 lossless paint/background PNG pairs, foreground and Settings scrim reader retained with native pointer parking",
+    "footerJoin": "central80% original native/shell pixels, each actual scale, alpha255 and tolerance2",
+    "ownerCleanup": "restored previous stop_owned_native used by unchanged actual owner finally; existing signed64 keychain implementation retained"
+  },
+  "sourceFileHashes": {
+    ".github/workflows/mouse-macos-ui65.yml": "5607f455073b6b0edbf59dfad7ed2b9d66952c26dfab857b24527c815ace198c",
+    "desktop/mouse-660-glass-capture.cjs": "f644a4a64f5ba332394db2a58df10f2755ba3ae9977fb8c0eade219fe9c0bad6",
+    "desktop/mouse-665-glass-smoke.cjs": "6611210f92aff8abba79197acb5c9d12896bfe62850bc192d092fba8c01ff0df",
+    "desktop/mouse-665-glass-smoke.test.cjs": "86c3a393f30527009a5741479d94fcaa475c1a272568686bebffb6a451ef75f8",
+    "desktop/mouse-665-glass-tabs.cjs": "d912623d54e5f1d7492c6cc0eadd0d1e12e0ab5c313ba984ad7d23e67b048230",
+    "desktop/mouse-665-glass-tabs.test.cjs": "fe940fdbf47ae691a2ddd3d39e3193bb38af6c5fef6811132c4f606b9f16005e",
+    "desktop/mouse665-build.test.cjs": "0d9892f0f3f77405469f5a786ae02e34dfeec2e8efaf8b35df0c96d6ab3152b9",
+    "tools/mouse-631-acceptance.py": "4d96cd6cbfb2695933299ce15b3237c052575d8c71f07553c614b3f97bb2dce3",
+    "tools/mouse-637-test-keychain.py": "e82bc070170c2c9d18a6290e2045cfc2fc65a636e7f43e6bacd4eaf379ea947e",
+    "tools/mouse665-account-upgrade-evidence.py": "0ace5abd37f9991215ea0bc503c57785e4a870e027af5064fef4c01c2bf80b07",
+    "tools/mouse665-account-upgrade.py": "70c7636eba912cb3bf63e27c43ce8cde2956a337c76b4fb87b46db03d0cb5371",
+    "tools/mouse665-glass-evidence.py": "74f54e0793a13d8fdfb980d5ffe69346530d0fe5a59fe8d82bc59440a87ef75d",
+    "tools/mouse665-macos-core.py": "32de69526bd2fb8f882b2fa661a09e969a1498e7f7ac53a84a58ee77aa372da1",
+    "tools/mouse665-macos-native.py": "fdbf666c42cd3cc47b516246d3bc4025593f9bae042ba64310c1abca31a28889",
+    "tools/mouse665-owner-native.py": "08745c2909e62a8c6e85d0e71043cb7c4fc6fe919ff81253a9b1c377607150d2",
+    "tools/mouse665-update-button.py": "332d393b8ecd66ecd2cfed93137e97d36ab3748be11c92fa5026b93ee5d42d92",
+    "tools/test_mouse665_account_upgrade.py": "e27dddeb3bbfcd8bcf793473d5445b239dcca6d662644dc88127d7b2cf1504fb",
+    "tools/test_mouse665_glass_evidence.py": "3447fd6f37bb521da11db21be3361254ae013fb19937c476fa232d46a15b9e89",
+    "tools/test_mouse665_live_nora_evidence.py": "ce918179b964035c42c6777edac33e7e20cfb88166615e917e0212a17721d92d"
+  },
+  "logs": {
+    "node-contracts.log": {
+      "size": 2670,
+      "sha256": "edd8890898556ad09bcdd0a47928cc14d191001703035dc9b91e81f3dc717b21"
+    },
+    "reader-contracts.log": {
+      "size": 26642,
+      "sha256": "dd11ee15b57ece335590e31fe844057efe5e37c28aba98708a7d8e21a2ad0fd0"
+    },
+    "owner-cleanup-contracts.log": {
+      "size": 1585,
+      "sha256": "0c08bd8a2ba36ba41a8586737bfabfa0d8ca29f85db7390a47f9578acc307e09"
+    }
+  }
+}

@@ -1,0 +1,763 @@
+{
+  "schema": 1,
+  "kind": "mouse665-source19-popup-return-original-diagnosis",
+  "source": {
+    "sha": "4d664d3677bb49662e9d2eeecb906164f7aa5b69",
+    "runId": "48077834775",
+    "attempt": "1"
+  },
+  "execution": {
+    "sha": "4d664d3677bb49662e9d2eeecb906164f7aa5b69",
+    "runId": "48077834775",
+    "attempt": "1"
+  },
+  "preservedCommit": "853b341ec533fa38c1fa3027869d51ccbb859e37",
+  "pid": 31659,
+  "nativeInputs": 58,
+  "failure": {
+    "name": "Error",
+    "message": "Account fixture timeout: account trusted native pointer #mouse-extensions-button",
+    "stack": "Error: Account fixture timeout: account trusted native pointer #mouse-extensions-button\n    at timeout (/Users/runner/work/_temp/mouse62-notebook-cxqhb67y/Installed/Mouse Browser.app/Contents/Resources/app.asar/mouse-645-account-smoke.cjs:563:28)\n    at Timeout.<anonymous> (/Users/runner/work/_temp/mouse62-notebook-cxqhb67y/Installed/Mouse Browser.app/Contents/Resources/app.asar/mouse-645-account-smoke.cjs:570:70)\n    at listOnTimeout (node:internal/timers:685:17)\n    at process.processTimers (node:internal/timers:618:7)"
+  },
+  "popup": {
+    "openInput": {
+      "selector": ".mouse-extension-pin[data-id=\"aapbdbdomjkkjkaonfhkkikfgjllcleb\"]",
+      "source": "CGEvent",
+      "action": "click",
+      "pid": 31659,
+      "webContentsId": 2,
+      "point": {
+        "x": 111,
+        "y": 694
+      },
+      "clientPoint": {
+        "x": 111,
+        "y": 663
+      },
+      "contentBounds": {
+        "x": 0,
+        "y": 31,
+        "width": 1024,
+        "height": 677
+      },
+      "zoom": 1,
+      "at": 1796740099395,
+      "observedAt": 1796740099525,
+      "events": [
+        {
+          "type": "click",
+          "trusted": true,
+          "matches": true,
+          "selector": ".mouse-extension-pin[data-id=\"aapbdbdomjkkjkaonfhkkikfgjllcleb\"]",
+          "target": "IMG",
+          "key": null,
+          "at": 1796740099465,
+          "x": 111,
+          "y": 663
+        }
+      ],
+      "posted": true,
+      "pointerReadiness": {
+        "source": "CGEvent",
+        "action": "move",
+        "point": {
+          "x": 111,
+          "y": 694
+        },
+        "clientPoint": {
+          "x": 111,
+          "y": 663
+        },
+        "tolerance": 1,
+        "deadlineAt": 1796740111395,
+        "budgetMs": 12000,
+        "events": [
+          {
+            "type": "pointermove",
+            "at": 1796740099417,
+            "trusted": true,
+            "target": {
+              "id": "",
+              "tag": "IMG"
+            },
+            "matches": true,
+            "x": 111,
+            "y": 663,
+            "button": -1,
+            "buttons": 0,
+            "eventPhase": 1,
+            "defaultPrevented": false,
+            "defaultPreventedAtRead": false
+          }
+        ],
+        "postedAt": 1796740099409,
+        "completed": true,
+        "posted": {
+          "warpResult": 0,
+          "postAccess": true
+        },
+        "observedAt": 1796740099458
+      }
+    },
+    "pid": 31659,
+    "windowId": 3,
+    "parentWindowId": 2,
+    "ownerWebContentsId": 2,
+    "webContentsId": 6,
+    "sessionMatches": true,
+    "visible": true,
+    "bounds": {
+      "x": 99,
+      "y": 456,
+      "width": 420,
+      "height": 222
+    },
+    "dom": {
+      "url": "chrome-extension://aapbdbdomjkkjkaonfhkkikfgjllcleb/popup.html",
+      "timeOrigin": 1796740099506.3,
+      "readyState": "complete",
+      "id": "aapbdbdomjkkjkaonfhkkikfgjllcleb",
+      "version": "2.0.18",
+      "bodyClass": "gtx-content",
+      "bodyText": "Translate\nPage translation is built into Chrome.\nLEARN MORE\n© 2024 Google - Extension Options - Google Translate",
+      "nodes": [
+        {
+          "id": "text-input",
+          "tag": "INPUT",
+          "href": null,
+          "type": "text",
+          "rect": {
+            "x": 32,
+            "y": 17,
+            "width": 260,
+            "height": 29
+          },
+          "text": ""
+        },
+        {
+          "id": "help",
+          "tag": "A",
+          "href": "https://support.google.com/chrome/answer/173424",
+          "type": null,
+          "rect": {
+            "x": 30,
+            "y": 80,
+            "width": 66.921875,
+            "height": 13
+          },
+          "text": "LEARN MORE"
+        },
+        {
+          "id": "options-link",
+          "tag": "A",
+          "href": null,
+          "type": null,
+          "rect": {
+            "x": 161.0625,
+            "y": 118,
+            "width": 88.6875,
+            "height": 13
+          },
+          "text": "Extension Options"
+        },
+        {
+          "id": "translate-link",
+          "tag": "A",
+          "href": "https://translate.google.com/?source=gtx",
+          "type": null,
+          "rect": {
+            "x": 258.25,
+            "y": 118,
+            "width": 82.75,
+            "height": 13
+          },
+          "text": "Google Translate"
+        }
+      ]
+    }
+  },
+  "lastInput": {
+    "selector": "#mouse-extensions-button",
+    "source": "CGEvent",
+    "action": "click",
+    "pid": 31659,
+    "webContentsId": 2,
+    "point": {
+      "x": 61,
+      "y": 694
+    },
+    "clientPoint": {
+      "x": 61,
+      "y": 663
+    },
+    "contentBounds": {
+      "x": 0,
+      "y": 31,
+      "width": 1024,
+      "height": 677
+    },
+    "zoom": 1,
+    "at": 1796740100266,
+    "events": [],
+    "posted": false,
+    "pointerReadiness": {
+      "source": "CGEvent",
+      "action": "move",
+      "point": {
+        "x": 61,
+        "y": 694
+      },
+      "clientPoint": {
+        "x": 61,
+        "y": 663
+      },
+      "tolerance": 1,
+      "deadlineAt": 1796740112266,
+      "budgetMs": 12000,
+      "events": [
+        {
+          "type": "pointermove",
+          "at": 1796740100276,
+          "trusted": true,
+          "target": {
+            "id": "",
+            "tag": "IMG"
+          },
+          "matches": false,
+          "x": 111,
+          "y": 663,
+          "button": -1,
+          "buttons": 0,
+          "eventPhase": 1,
+          "defaultPrevented": false,
+          "defaultPreventedAtRead": false
+        }
+      ],
+      "postedAt": 1796740100273,
+      "completed": false,
+      "posted": {
+        "warpResult": 0,
+        "postAccess": true
+      }
+    },
+    "presentationReadiness": {
+      "initial": {
+        "native": {
+          "contentBounds": {
+            "x": 0,
+            "y": 31,
+            "width": 1024,
+            "height": 677
+          },
+          "zoom": 1,
+          "visible": true,
+          "shell": {
+            "x": 0,
+            "y": 0,
+            "width": 1024,
+            "height": 677
+          },
+          "shellVisible": true
+        },
+        "visibility": "visible",
+        "viewport": {
+          "width": 1024,
+          "height": 677
+        },
+        "target": {
+          "x": 49,
+          "y": 652,
+          "width": 23,
+          "height": 22
+        },
+        "point": {
+          "x": 61,
+          "y": 663
+        },
+        "pane": null
+      },
+      "final": {
+        "native": {
+          "contentBounds": {
+            "x": 0,
+            "y": 31,
+            "width": 1024,
+            "height": 677
+          },
+          "zoom": 1,
+          "visible": true,
+          "shell": {
+            "x": 0,
+            "y": 0,
+            "width": 1024,
+            "height": 677
+          },
+          "shellVisible": true
+        },
+        "visibility": "visible",
+        "viewport": {
+          "width": 1024,
+          "height": 677
+        },
+        "target": {
+          "x": 49,
+          "y": 652,
+          "width": 23,
+          "height": 22
+        },
+        "point": {
+          "x": 61,
+          "y": 663
+        },
+        "pane": null
+      },
+      "retargets": 0
+    },
+    "delivery": {
+      "nativeEvents": [
+        {
+          "at": 1796740100276,
+          "type": "mouseMove",
+          "defaultPrevented": false,
+          "x": 111,
+          "y": 663,
+          "globalX": 111,
+          "globalY": 694,
+          "clickCount": 0,
+          "button": null,
+          "defaultPreventedAfterDispatch": false
+        },
+        {
+          "at": 1796740100277,
+          "type": "mouseLeave",
+          "defaultPrevented": false,
+          "x": 61,
+          "y": 663,
+          "globalX": 61,
+          "globalY": 694,
+          "clickCount": 0,
+          "button": null,
+          "defaultPreventedAfterDispatch": false
+        }
+      ],
+      "nativeDropped": 0,
+      "beforeDOM": {
+        "focused": false,
+        "visibility": "visible",
+        "targetCurrent": true,
+        "bodyClass": "",
+        "rootClass": "",
+        "activeElement": {
+          "id": "",
+          "tag": "BODY"
+        },
+        "target": {
+          "id": "mouse-extensions-button",
+          "tag": "BUTTON"
+        },
+        "targetBounds": {
+          "x": 49,
+          "y": 652,
+          "width": 23,
+          "height": 22
+        },
+        "targetStyle": {
+          "display": "grid",
+          "visibility": "visible",
+          "opacity": "1",
+          "pointerEvents": "auto",
+          "zIndex": "auto",
+          "webkitAppRegion": "no-drag"
+        },
+        "elementAtPoint": {
+          "id": "",
+          "tag": "svg"
+        },
+        "settingsDialogOpen": false,
+        "settingsDialogModal": false,
+        "targetInSettings": false,
+        "model": {
+          "settingsOpen": false,
+          "flashOpen": false,
+          "libraryOpen": false,
+          "switching": false,
+          "desktopSliding": false
+        },
+        "settingsOverlayEnabled": true,
+        "overlaysActive": false
+      },
+      "afterDOM": {
+        "events": [
+          {
+            "type": "pointermove",
+            "at": 1796740100276,
+            "trusted": true,
+            "target": {
+              "id": "",
+              "tag": "IMG"
+            },
+            "matches": false,
+            "x": 111,
+            "y": 663,
+            "button": -1,
+            "buttons": 0,
+            "eventPhase": 1,
+            "defaultPrevented": false,
+            "defaultPreventedAtRead": false
+          }
+        ],
+        "dropped": 0,
+        "state": {
+          "focused": false,
+          "visibility": "visible",
+          "targetCurrent": true,
+          "bodyClass": "",
+          "rootClass": "",
+          "activeElement": {
+            "id": "",
+            "tag": "BODY"
+          },
+          "target": {
+            "id": "mouse-extensions-button",
+            "tag": "BUTTON"
+          },
+          "targetBounds": {
+            "x": 49,
+            "y": 652,
+            "width": 23,
+            "height": 22
+          },
+          "targetStyle": {
+            "display": "grid",
+            "visibility": "visible",
+            "opacity": "1",
+            "pointerEvents": "auto",
+            "zIndex": "auto",
+            "webkitAppRegion": "no-drag"
+          },
+          "elementAtPoint": {
+            "id": "",
+            "tag": "svg"
+          },
+          "settingsDialogOpen": false,
+          "settingsDialogModal": false,
+          "targetInSettings": false,
+          "model": {
+            "settingsOpen": false,
+            "flashOpen": false,
+            "libraryOpen": false,
+            "switching": false,
+            "desktopSliding": false
+          },
+          "settingsOverlayEnabled": true,
+          "overlaysActive": false
+        }
+      },
+      "nativeObserverInstalled": true,
+      "nativeObserverRemoved": true,
+      "beforeNative": {
+        "windowBounds": {
+          "x": 0,
+          "y": 31,
+          "width": 1024,
+          "height": 677
+        },
+        "contentBounds": {
+          "x": 0,
+          "y": 31,
+          "width": 1024,
+          "height": 677
+        },
+        "windowFocused": false,
+        "windowVisible": true,
+        "webContentsFocused": false,
+        "shellBounds": {
+          "x": 0,
+          "y": 0,
+          "width": 1024,
+          "height": 677
+        },
+        "native": {
+          "pid": 31659,
+          "attached": true,
+          "appActive": true,
+          "visible": true,
+          "keyWindow": false,
+          "windowNumber": null,
+          "keyWindowNumber": 263,
+          "mainWindowNumber": 263,
+          "modalWindowNumber": 0,
+          "attachedSheetWindowNumber": 0,
+          "pointer": {
+            "screenX": 111,
+            "screenY": 694,
+            "windowNumber": 209,
+            "frontWindowNumber": 209,
+            "windowServerOwn": {
+              "requestedWindowNumber": 209,
+              "querySucceeded": true,
+              "found": true,
+              "resultCount": 1,
+              "windowNumber": 209,
+              "ownerPID": 31659,
+              "layer": 0,
+              "alpha": 1,
+              "ownedByCurrentProcess": true,
+              "onScreen": true,
+              "ownerName": "Mouse",
+              "bounds": {
+                "x": 0,
+                "y": 31,
+                "width": 1024,
+                "height": 677
+              }
+            },
+            "windowServerTarget": {
+              "requestedWindowNumber": 209,
+              "querySucceeded": true,
+              "found": true,
+              "resultCount": 1,
+              "windowNumber": 209,
+              "ownerPID": 31659,
+              "layer": 0,
+              "alpha": 1,
+              "ownedByCurrentProcess": true,
+              "onScreen": true,
+              "ownerName": "Mouse",
+              "bounds": {
+                "x": 0,
+                "y": 31,
+                "width": 1024,
+                "height": 677
+              }
+            },
+            "pressedMouseButtons": 0,
+            "contentX": 111,
+            "contentY": 663,
+            "insideContent": true,
+            "hasHit": true,
+            "ancestors": [
+              {
+                "className": "RenderWidgetHostViewCocoa",
+                "inMouseWindow": true,
+                "hidden": false,
+                "x": 0,
+                "y": 0,
+                "width": 1024,
+                "height": 677
+              },
+              {
+                "className": "WebContentsViewCocoa",
+                "inMouseWindow": true,
+                "hidden": false,
+                "x": 0,
+                "y": 0,
+                "width": 1024,
+                "height": 677
+              },
+              {
+                "className": "BridgedContentView",
+                "inMouseWindow": true,
+                "hidden": false,
+                "x": 0,
+                "y": 0,
+                "width": 1024,
+                "height": 677
+              }
+            ]
+          }
+        }
+      },
+      "afterNative": {
+        "windowBounds": {
+          "x": 0,
+          "y": 31,
+          "width": 1024,
+          "height": 677
+        },
+        "contentBounds": {
+          "x": 0,
+          "y": 31,
+          "width": 1024,
+          "height": 677
+        },
+        "windowFocused": false,
+        "windowVisible": true,
+        "webContentsFocused": false,
+        "shellBounds": {
+          "x": 0,
+          "y": 0,
+          "width": 1024,
+          "height": 677
+        },
+        "native": {
+          "pid": 31659,
+          "attached": true,
+          "appActive": true,
+          "visible": true,
+          "keyWindow": false,
+          "windowNumber": null,
+          "keyWindowNumber": 263,
+          "mainWindowNumber": 263,
+          "modalWindowNumber": 0,
+          "attachedSheetWindowNumber": 0,
+          "pointer": {
+            "screenX": 61,
+            "screenY": 694,
+            "windowNumber": 209,
+            "frontWindowNumber": 209,
+            "windowServerOwn": {
+              "requestedWindowNumber": 209,
+              "querySucceeded": true,
+              "found": true,
+              "resultCount": 1,
+              "windowNumber": 209,
+              "ownerPID": 31659,
+              "layer": 0,
+              "alpha": 1,
+              "ownedByCurrentProcess": true,
+              "onScreen": true,
+              "ownerName": "Mouse",
+              "bounds": {
+                "x": 0,
+                "y": 31,
+                "width": 1024,
+                "height": 677
+              }
+            },
+            "windowServerTarget": {
+              "requestedWindowNumber": 209,
+              "querySucceeded": true,
+              "found": true,
+              "resultCount": 1,
+              "windowNumber": 209,
+              "ownerPID": 31659,
+              "layer": 0,
+              "alpha": 1,
+              "ownedByCurrentProcess": true,
+              "onScreen": true,
+              "ownerName": "Mouse",
+              "bounds": {
+                "x": 0,
+                "y": 31,
+                "width": 1024,
+                "height": 677
+              }
+            },
+            "pressedMouseButtons": 0,
+            "contentX": 61,
+            "contentY": 663,
+            "insideContent": true,
+            "hasHit": true,
+            "ancestors": [
+              {
+                "className": "RenderWidgetHostViewCocoa",
+                "inMouseWindow": true,
+                "hidden": false,
+                "x": 0,
+                "y": 0,
+                "width": 1024,
+                "height": 677
+              },
+              {
+                "className": "WebContentsViewCocoa",
+                "inMouseWindow": true,
+                "hidden": false,
+                "x": 0,
+                "y": 0,
+                "width": 1024,
+                "height": 677
+              },
+              {
+                "className": "BridgedContentView",
+                "inMouseWindow": true,
+                "hidden": false,
+                "x": 0,
+                "y": 0,
+                "width": 1024,
+                "height": 677
+              }
+            ]
+          }
+        }
+      }
+    }
+  },
+  "appearancePassed": true,
+  "controlsPassed": false,
+  "notebookPassed": false,
+  "limits": [
+    "The failed semantic click was never posted; matching hover was not observed before its original deadline.",
+    "These observations do not prove popup occlusion or the result of a user activation click.",
+    "The native-menu Control+A scenario was not reached; no shortcut delivery conclusion.",
+    "Failure PNGs were taken after existing failure cleanup closed the popup.",
+    "New activation helper requires future actual installed macOS execution."
+  ],
+  "originalObjects": [
+    {
+      "path": "docs/desktop/evidence/mouse665-source19-original-results/native/mouse65-notebook/tools64-controls.json.gz",
+      "commit": "853b341ec533fa38c1fa3027869d51ccbb859e37",
+      "storedBytes": 1045564,
+      "storedSHA256": "568b404b31e71142303219f585978084995ebe4eed0ac9aec912b365edc36278",
+      "uncompressedBytes": 12693016,
+      "uncompressedSHA256": "43d39d9ba553880e709719442f7928427041c76fc2a1dd139854d185fdc90db7"
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-source19-original-results/native/mouse65-notebook/notebook-summary.json",
+      "commit": "853b341ec533fa38c1fa3027869d51ccbb859e37",
+      "storedBytes": 59915,
+      "storedSHA256": "868d94316b129d6d23ec6a6c72fd2d507db0243780e00168cc46a6d9a18f9ca4",
+      "uncompressedBytes": 59915,
+      "uncompressedSHA256": "868d94316b129d6d23ec6a6c72fd2d507db0243780e00168cc46a6d9a18f9ca4"
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-source19-original-results/native/mouse65-notebook/package-inspection.json",
+      "commit": "853b341ec533fa38c1fa3027869d51ccbb859e37",
+      "storedBytes": 64713,
+      "storedSHA256": "247de8f6686ca3d74d9912e62c2ef0dc075f4a152daa55b5de66189c67361bf1",
+      "uncompressedBytes": 64713,
+      "uncompressedSHA256": "247de8f6686ca3d74d9912e62c2ef0dc075f4a152daa55b5de66189c67361bf1"
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-source19-original-results/native/mouse65-notebook/notebook-write.json.gz",
+      "commit": "853b341ec533fa38c1fa3027869d51ccbb859e37",
+      "storedBytes": 954263,
+      "storedSHA256": "72f2f0019c3c9680af71f834da04b64f6ed185078b065ea5b8567840b7651a8a",
+      "uncompressedBytes": 21089326,
+      "uncompressedSHA256": "bb93e777190f062c4b282de0bfa9c4e55b2917ab9920ecefdd86c53e71d2508d"
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-source19-original-results/metadata/early-notebook/artifact.json",
+      "commit": "853b341ec533fa38c1fa3027869d51ccbb859e37",
+      "storedBytes": 817,
+      "storedSHA256": "16dbd3f6dc2e79dc6490a5639ed6c7f4218f1a9b0423e3bfafa0d3cb85c55ecb",
+      "uncompressedBytes": 817,
+      "uncompressedSHA256": "16dbd3f6dc2e79dc6490a5639ed6c7f4218f1a9b0423e3bfafa0d3cb85c55ecb"
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-source19-original-results/metadata/early-notebook/members.json",
+      "commit": "853b341ec533fa38c1fa3027869d51ccbb859e37",
+      "storedBytes": 16781,
+      "storedSHA256": "800f42fa47433c63e1e29103a6e82f0c84ec99f9d5ed86ea63116e6cd88e731c",
+      "uncompressedBytes": 16781,
+      "uncompressedSHA256": "800f42fa47433c63e1e29103a6e82f0c84ec99f9d5ed86ea63116e6cd88e731c"
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-source19-original-results/metadata/early-notebook/verification.json",
+      "commit": "853b341ec533fa38c1fa3027869d51ccbb859e37",
+      "storedBytes": 479,
+      "storedSHA256": "2b71b344dc66030bf79737144486b36994c360e75e5052c898b8cb3146073416",
+      "uncompressedBytes": 479,
+      "uncompressedSHA256": "2b71b344dc66030bf79737144486b36994c360e75e5052c898b8cb3146073416"
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-source19-original-results/metadata/full-native/members.json",
+      "commit": "853b341ec533fa38c1fa3027869d51ccbb859e37",
+      "storedBytes": 70720,
+      "storedSHA256": "8afc33e5a0eaca34424ffc43668c5192f69e8e10256ab819b82fdbacde3f28ce",
+      "uncompressedBytes": 70720,
+      "uncompressedSHA256": "8afc33e5a0eaca34424ffc43668c5192f69e8e10256ab819b82fdbacde3f28ce"
+    }
+  ],
+  "projection": "Exact selected scalar/state/input fields from the committed original; bulky earlier input history omitted. Full lossless originals remain bound by originalObjects."
+}

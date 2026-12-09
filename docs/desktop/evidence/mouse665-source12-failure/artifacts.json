@@ -1,0 +1,65 @@
+{
+  "total_count": 3,
+  "artifacts": [
+    {
+      "id": 16140930352,
+      "node_id": "MDg6QXJ0aWZhY3QxNjE0MDkzMDM1Mg==",
+      "name": "mouse65-macos-arm64-verification-1",
+      "size_in_bytes": 3885,
+      "url": "https://api.github.com/repos/jeep-jim/OSMINOG/actions/artifacts/16140930352",
+      "archive_download_url": "https://api.github.com/repos/jeep-jim/OSMINOG/actions/artifacts/16140930352/zip",
+      "expired": false,
+      "digest": "sha256:0cd28b6d11d0d93798e677091f3dd471a06748bdef76654492b7b593e49e568a",
+      "created_at": "2026-12-08T06:04:45Z",
+      "updated_at": "2026-12-08T06:04:45Z",
+      "expires_at": "2026-12-22T06:04:44Z",
+      "workflow_run": {
+        "id": 47997912037,
+        "repository_id": 1345931696,
+        "head_repository_id": 1345931696,
+        "head_branch": "mouse/macos65-session-continuity",
+        "head_sha": "782e0ed91bc8bba1cf710ec1a2ccadd425cd8c40"
+      }
+    },
+    {
+      "id": 16140432621,
+      "node_id": "MDg6QXJ0aWZhY3QxNjE0MDQzMjYyMQ==",
+      "name": "mouse65-tv-contracts-1",
+      "size_in_bytes": 39533091,
+      "url": "https://api.github.com/repos/jeep-jim/OSMINOG/actions/artifacts/16140432621",
+      "archive_download_url": "https://api.github.com/repos/jeep-jim/OSMINOG/actions/artifacts/16140432621/zip",
+      "expired": false,
+      "digest": "sha256:f340693d205dd1cc14619f889e42e715737bba0ccb9e1468d9191377b211a3f8",
+      "created_at": "2026-12-08T06:03:44Z",
+      "updated_at": "2026-12-08T06:03:44Z",
+      "expires_at": "2026-12-22T06:03:42Z",
+      "workflow_run": {
+        "id": 47997912037,
+        "repository_id": 1345931696,
+        "head_repository_id": 1345931696,
+        "head_branch": "mouse/macos65-session-continuity",
+        "head_sha": "782e0ed91bc8bba1cf710ec1a2ccadd425cd8c40"
+      }
+    },
+    {
+      "id": 16140097441,
+      "node_id": "MDg6QXJ0aWZhY3QxNjE0MDA5NzQ0MQ==",
+      "name": "mouse65-public-readiness-1",
+      "size_in_bytes": 498,
+      "url": "https://api.github.com/repos/jeep-jim/OSMINOG/actions/artifacts/16140097441",
+      "archive_download_url": "https://api.github.com/repos/jeep-jim/OSMINOG/actions/artifacts/16140097441/zip",
+      "expired": false,
+      "digest": "sha256:5e9105c1531949812579334f314a3a23eb8a50ef32f92d5f9f7cc26c74a99350",
+      "created_at": "2026-12-08T05:54:49Z",
+      "updated_at": "2026-12-08T05:54:49Z",
+      "expires_at": "2026-12-22T05:54:48Z",
+      "workflow_run": {
+        "id": 47997912037,
+        "repository_id": 1345931696,
+        "head_repository_id": 1345931696,
+        "head_branch": "mouse/macos65-session-continuity",
+        "head_sha": "782e0ed91bc8bba1cf710ec1a2ccadd425cd8c40"
+      }
+    }
+  ]
+}

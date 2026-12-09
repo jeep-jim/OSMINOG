@@ -1,20 +1,22 @@
 # Mouse — рабочая сводка
 
-08.12.2026 KRAT. **Поручение65: сохранять вход/живые страницы/пароли; исправить fullscreen, вкладки, превью, жесты и открытие Дома; выпустить Mac→Windows.** [Задача65](docs/desktop/2026-12-08-mouse665-session-vault-fullscreen.md). Публичные Mac64/Win56 сохранены; отдельный Windows64 не публиковать.
+09.12.2026 KRAT. **Поручение65: сохранять вход/страницы/пароли; исправить fullscreen, вкладки, превью, жесты и Дом; раздельные температуры; убрать счётчик блокнота; граница «+»; свайп — в свою комнату; постоянная кнопка плагинов и Google Переводчик по умолчанию; фон активной вкладки — цвет сайта; выпустить Mac→Windows.** [Задача65](docs/desktop/2026-12-08-mouse665-session-vault-fullscreen.md). Публичные Mac64/Win56 сохранены; отдельный Windows64 не публиковать.
 
-Mac65 Source8 50c75ef2/[47986331926/1](https://github.com/jeep-jim/OSMINOG/actions/runs/47986331926): IN_PROGRESS; local61/61+127/127 PASS. Source6/7 FAIL сохранены. Дополнения владельца по скриншоту, вкладкам, восстановлению и стартовой странице — в работе. Pin NOT_READY.
+- Mac65 Source36 `562be098`/[48316587656/1](https://github.com/jeep-jim/OSMINOG/actions/runs/48316587656) IN_PROGRESS: подготовка скрытой Норки во время ACK, BGRA и popup resize. Source35 FAILURE сохранён; оба64→65 PASS. Pin NOT_READY.
 
 **Опубликованный Mac64 и сохранённая подготовка Windows64.** [Mac: изменения и проверки](docs/desktop/2026-12-07-macos-colors-capture-extensions.md), [audit](docs/desktop/evidence/mouse664-macos-publication.json), [Windows: перенос и история](docs/desktop/2026-12-07-windows64-parity.md).
 
 Mac source e5c7d8a/run47779692131: весь source/native SUCCESS. Publisher e7189de4/[47783699273/1](https://github.com/jeep-jim/OSMINOG-Releases/actions/runs/47783699273):5/5 SUCCESS. Чистая установка,63→64, кнопка Update, independent readers, полные GitHub/site GET и HEAD/Range PASS. Release472043820; feed13ed6ddd. [DMG](https://mouse.black/downloads/Mouse-Browser-6.0.64-mac-arm64.dmg). Ad-hoc; физический Mac не проверен.
 
-Windows65: локальный `ca70d013`, [состав и проверки](docs/desktop/evidence/mouse665-windows-final-assembly/README.md). Preflight/native PENDING, post-close follow-up открыт. Win56, pin NOT_READY; Source35 FAIL сохранён в истории.
+Windows65 Source8 `4507f914`/[48309969704/1](https://github.com/jeep-jim/OSMINOG/actions/runs/48309969704) FAILURE: retained631 сравнил часы процессов с расхождением5мс. Оба56→65 PASS; modern пропущен. Source9 готовится; выпуск после Mac65.
 
 [Предыдущий Mac63](docs/desktop/2026-12-07-macos-input-correction-stability.md).
 
-## Android62 — опубликован
+## Android62/63
 
-06.12.2026,23:41 KRAT: Android6.0.62/code662 опубликован; source21/21, подпись, signed661→662, весь publisher и сайт PASS. [Запись выпуска/APK/хеши/история](docs/desktop/2026-12-06-mouse662-android-publication.md), [audit](docs/desktop/evidence/mouse662-final-publication.json). Данные661 сохранены в AVD; полный public APK GET совпал с подписанными bytes. Release471349835, run47673021334/1. Mac61/Win56/Linux42/TV1.0.1 сохранены. Физические устройства не проверены; prerelease.
+62/code662 опубликован; [audit/история](docs/desktop/evidence/mouse662-final-publication.json). Mac61/Win56/Linux42/TV1.0.1 сохранены.
+
+63 TEST — по кнопке «Обновить». Упаковка RGBA a92a6d06/run48315167640/1 RUNNING; app/publisher test path готовится. Run18 x86: lost runner. [Продолжение](docs/desktop/2026-12-08-android63-continuation.md).
 
 ## Предыдущий опубликованный релиз60
 

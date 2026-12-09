@@ -14,7 +14,7 @@ def clock(wall, origin):
 
 
 def fixture():
-    facts = {'pid': 55, 'shellWebContentsId': 2}
+    facts = {'pid': 55, 'shellWebContentsId': 2, 'shellFrame': {'processId': 17, 'routingId': 8}}
     owner = {'tabId': 'owned', 'index': 0, 'desk': 'desk-1', 'webContentsId': 7,
              'bounds': {'x': 0, 'y': 40, 'width': 400, 'height': 300},
              'visible': True, 'parentVisible': True, 'cachedVisible': True, 'attached': True}
@@ -29,11 +29,21 @@ def fixture():
               'capture': {'argumentCount': 2, 'rectangleUndefined': True, 'optionKeys': ['stayAwake', 'stayHidden'], 'stayHidden': True, 'stayAwake': False}}
     nora = {'captureCalls': 1, 'nativeBefore': [owner],
             'beforeMotion': {'enabled': True, 'generation': 2, 'goal': 0, 'phase': 'closed', 'clock': clock(10100, 8000)},
+            'beforeObservation': {'start': clock(10098, 10000), 'end': clock(10100, 10000)},
             'opened': {'ui': {'motionEvidence': motion}}, 'remained': {'ui': {'motionEvidence': copy.deepcopy(motion)}},
             'captureLedger': {'schema': 1, 'source': 'actual guest WebContents.capturePage', 'limit': 64, 'dropped': 0, 'closed': True,
                               'pid': 55, 'shellWebContentsId': 2, 'stage': 20, 'countBefore': 7, 'countAfter': 8,
                               'start': clock(10101, 10000), 'end': clock(11061, 10000), 'records': [record]}}
     nora['remained']['ui']['motionEvidence']['clock'] = clock(11060, 8000)
+    nora['opened']['observation'] = {'start': clock(10403, 10000), 'end': clock(10406, 10000)}
+    nora['remained']['observation'] = {'start': clock(11059, 10000), 'end': clock(11060, 10000)}
+    nora['captureLedger']['droppedRequests'] = 0
+    nora['captureLedger']['requests'] = [{'schema': 1, 'source': 'actual mouse:desktops previews IPC', 'sequence': 1,
+        'pid': 55, 'senderWebContentsId': 2, 'senderMainFrame': True, 'frame': copy.deepcopy(facts['shellFrame']),
+        'received': clock(10404, 10000), 'renderer': {'schema': 1, 'enabled': True,
+            'current': {'generation': 3, 'goal': 1, 'phase': 'open', 'performanceNow': 2401, 'clock': clock(10401, 8000)},
+            'request': copy.deepcopy(request), 'complete': copy.deepcopy(complete)}}]
+    record['previewObservation'] = {'requestSequence': 1, 'tabId': owner['tabId'], 'webContentsId': owner['webContentsId']}
     return facts, stage, nora
 
 
@@ -68,6 +78,7 @@ class RetainedNoraPhase(unittest.TestCase):
             data = fixture(); nora = data[2]
             nora['nativeBefore'][0][field] = value
             nora['captureLedger']['records'][0]['native'][field] = value
+            if field in ('tabId', 'webContentsId'): nora['captureLedger']['records'][0]['previewObservation'][field] = value
             if field == 'desk': nora['captureLedger']['records'][0]['activeDesk'] = value
             with self.subTest(field=field), self.assertRaises(ValueError): self.check(data)
 
@@ -93,6 +104,57 @@ class RetainedNoraPhase(unittest.TestCase):
                      lambda n: n['remained']['ui']['motionEvidence'].update(generation=4),
                      lambda n: n['captureLedger']['records'][0]['clock'].update(performanceBefore=200, performanceAfter=200.1),
                      lambda n: n['captureLedger']['records'][0]['clock'].update(timeOrigin=9999)]
+        for change in mutations:
+            value = fixture(); change(value[2])
+            with self.subTest(change=change), self.assertRaises(ValueError): self.check(value)
+
+    def test_causal_main_read_brackets_accept_the_observed_renderer_wall_offset(self):
+        value = fixture(); nora = value[2]
+        marker = nora['captureLedger']['requests'][0]['renderer']
+        for row in (nora['beforeMotion'], nora['opened']['ui']['motionEvidence'], nora['remained']['ui']['motionEvidence'],
+                    {'clock': marker['current']['clock'], 'request': marker['request'], 'complete': marker['complete']}):
+            row['clock']['wallAt'] += 50
+            for event in ('request', 'complete'):
+                if event in row: row[event]['clock']['wallAt'] += 50
+        self.assertGreater(nora['beforeMotion']['clock']['wallAt'], nora['captureLedger']['start']['wallAt'] + 2)
+        self.assertGreater(nora['remained']['ui']['motionEvidence']['clock']['wallAt'], nora['captureLedger']['end']['wallAt'] + 2)
+        self.check(value)
+        self.assertLess(nora['captureLedger']['records'][0]['clock']['wallAt'], marker['complete']['clock']['wallAt'])
+        nora['captureLedger']['records'][0]['clock'] = clock(10399, 10000)
+        with self.assertRaises(ValueError): self.check(value)
+
+    def test_missing_reversed_or_foreign_main_read_brackets_are_refused(self):
+        mutations = [lambda n: n.pop('beforeObservation'), lambda n: n['opened'].pop('observation'),
+                     lambda n: n['remained'].pop('observation'),
+                     lambda n: n['beforeObservation'].update(start=clock(10101, 10000)),
+                     lambda n: n['beforeObservation'].update(end=clock(10102, 10000)),
+                     lambda n: n['opened']['observation'].update(start=clock(10100, 10000)),
+                     lambda n: n['opened']['observation'].update(end=clock(10402, 10000)),
+                     lambda n: n['remained']['observation'].update(start=clock(10405, 10000)),
+                     lambda n: n['remained']['observation'].update(end=clock(11062, 10000)),
+                     lambda n: n['opened']['observation']['end'].update(timeOrigin=9999)]
+        for change in mutations:
+            value = fixture(); change(value[2])
+            with self.subTest(change=change), self.assertRaises(ValueError): self.check(value)
+
+    def test_missing_foreign_stale_or_noncausal_original_preview_ipc_is_refused(self):
+        mutations = [lambda n: n['captureLedger'].pop('requests'), lambda n: n['captureLedger'].update(requests=[]),
+                     lambda n: n['captureLedger'].update(droppedRequests=1),
+                     lambda n: n['captureLedger']['records'][0].pop('previewObservation'),
+                     lambda n: n['captureLedger']['records'][0]['previewObservation'].update(requestSequence=2),
+                     lambda n: n['captureLedger']['records'][0]['previewObservation'].update(webContentsId=8),
+                     lambda n: n['captureLedger']['requests'][0].update(pid=56),
+                     lambda n: n['captureLedger']['requests'][0].update(senderWebContentsId=3),
+                     lambda n: n['captureLedger']['requests'][0].update(senderMainFrame=False),
+                     lambda n: n['captureLedger']['requests'][0]['frame'].update(routingId=9),
+                     lambda n: n['captureLedger']['requests'][0]['renderer'].update(complete=None),
+                     lambda n: n['captureLedger']['requests'][0]['renderer']['request'].update(generation=2),
+                     lambda n: n['captureLedger']['requests'][0]['renderer']['current'].update(phase='opening'),
+                     lambda n: n['captureLedger']['requests'][0]['renderer']['current'].update(generation=2),
+                     lambda n: n['captureLedger']['requests'][0]['renderer']['current'].update(clock=clock(10399, 8000), performanceNow=2399),
+                     lambda n: n['captureLedger']['requests'][0]['renderer']['current'].update(clock=clock(11061, 8000), performanceNow=3061),
+                     lambda n: n['captureLedger']['requests'][0]['renderer']['complete']['clock'].update(timeOrigin=8001),
+                     lambda n: n['captureLedger']['requests'][0].update(received=clock(10411, 10000))]
         for change in mutations:
             value = fixture(); change(value[2])
             with self.subTest(change=change), self.assertRaises(ValueError): self.check(value)

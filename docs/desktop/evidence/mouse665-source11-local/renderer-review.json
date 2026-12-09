@@ -1,0 +1,419 @@
+{
+  "schema": "mouse65-source11-local-review/v1",
+  "version": "6.0.65",
+  "source": {
+    "sha": "5b9bc6915fa1c28fcd49e232b1b2ad3db7e2d03f",
+    "runId": "47996126315",
+    "attempt": "1",
+    "tree": "5a41420b5dd58565b86f658a240de13fdeabf1ec",
+    "url": "https://github.com/jeep-jim/OSMINOG/actions/runs/47996126315"
+  },
+  "sourceReleaseEligible": false,
+  "actualInstalledMac": false,
+  "physicalUserDeviceVerified": false,
+  "jobConclusions": [
+    {
+      "id": 147239779544,
+      "name": "Mouse65 glass chrome and retained profile contracts",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "id": 147239779752,
+      "name": "Mouse65 public identity and file rendezvous readiness",
+      "status": "completed",
+      "conclusion": "failure"
+    },
+    {
+      "id": 147244040944,
+      "name": "Mouse65 installed macOS arm64 session continuity",
+      "status": "completed",
+      "conclusion": "skipped"
+    }
+  ],
+  "archive": {
+    "artifactId": 16139018306,
+    "bytes": 39534022,
+    "sha256": "21deecd9aa60f5c3556a1deada738269c9fbab598f611a13d460eceb70e6d960",
+    "zipCRCVerified": true,
+    "entryCount": 320,
+    "fileCount": 320,
+    "uncompressedBytes": 48175663
+  },
+  "independentRenderer": {
+    "passed": true,
+    "exitCode": 0,
+    "entrypoint": "tools/mouse665-renderer-evidence.py",
+    "exactSourceTree": true,
+    "matchesOriginalCiReport": true,
+    "report": "renderer-independent.json",
+    "bytes": 62542,
+    "sha256": "9138872eba69bdbd792dc38f4ed110dbe033d7e33a2195941e0e024e90b4ba47"
+  },
+  "capturePreservation": {
+    "passed": true,
+    "fixtureOnly": true,
+    "actualInstalled": false,
+    "caseCount": 26,
+    "summarySha256": "16c9a9ebd70a136db87176159df978df451f9ff4aab53f9611230e8d2b4b921c",
+    "fixtureBoundaries": [
+      "native host transport",
+      "global shortcut delivery",
+      "frame acquisition"
+    ],
+    "nora": [
+      {
+        "platform": "darwin",
+        "trigger": "button",
+        "input": [
+          {
+            "type": "pointerdown",
+            "trusted": true,
+            "route": "button",
+            "button": 0,
+            "pointerId": 1,
+            "x": 1231.625,
+            "y": 946,
+            "target": "HTML",
+            "at": 1796708773654
+          }
+        ],
+        "sourceStatePreservedAndRestored": true,
+        "decodedAcquisitionEqualsEditor": true,
+        "sourceImage": {
+          "name": "darwin-nora-button-source.png",
+          "size": 102273,
+          "sha256": "5e9b39a328886fb164130e0dd5bffc0680ce82b307ac31660e0d93d384ad33bf",
+          "width": 1440,
+          "height": 960,
+          "pixelsSha256": "29abe05ca34a76887502d14a9a15512e933262a773e08cf7e79b31c00c0d39fb",
+          "source": "Chromium source screenshot at capture acquisition"
+        },
+        "editorImage": {
+          "name": "darwin-nora-button-frozen.png",
+          "size": 164171,
+          "sha256": "840baa0607aa36df732bbc0a72f969ff1dab3b7b41bb91526dced845b7d9a9ec",
+          "width": 1440,
+          "height": 960,
+          "pixelsSha256": "29abe05ca34a76887502d14a9a15512e933262a773e08cf7e79b31c00c0d39fb",
+          "source": "Production capture editor original bitmap"
+        }
+      },
+      {
+        "platform": "darwin",
+        "trigger": "keyboard-command",
+        "input": [
+          {
+            "trusted": true,
+            "key": "a",
+            "control": true,
+            "alt": false,
+            "meta": false,
+            "shift": false
+          }
+        ],
+        "sourceStatePreservedAndRestored": true,
+        "decodedAcquisitionEqualsEditor": true,
+        "sourceImage": {
+          "name": "darwin-nora-keyboard-command-source.png",
+          "size": 102273,
+          "sha256": "5e9b39a328886fb164130e0dd5bffc0680ce82b307ac31660e0d93d384ad33bf",
+          "width": 1440,
+          "height": 960,
+          "pixelsSha256": "29abe05ca34a76887502d14a9a15512e933262a773e08cf7e79b31c00c0d39fb",
+          "source": "Chromium source screenshot at capture acquisition"
+        },
+        "editorImage": {
+          "name": "darwin-nora-keyboard-command-frozen.png",
+          "size": 164171,
+          "sha256": "840baa0607aa36df732bbc0a72f969ff1dab3b7b41bb91526dced845b7d9a9ec",
+          "width": 1440,
+          "height": 960,
+          "pixelsSha256": "29abe05ca34a76887502d14a9a15512e933262a773e08cf7e79b31c00c0d39fb",
+          "source": "Production capture editor original bitmap"
+        }
+      },
+      {
+        "platform": "win32",
+        "trigger": "button",
+        "input": [
+          {
+            "type": "pointerdown",
+            "trusted": true,
+            "route": "button",
+            "button": 0,
+            "pointerId": 1,
+            "x": 1231.625,
+            "y": 946,
+            "target": "HTML",
+            "at": 1796708791220
+          }
+        ],
+        "sourceStatePreservedAndRestored": true,
+        "decodedAcquisitionEqualsEditor": true,
+        "sourceImage": {
+          "name": "win32-nora-button-source.png",
+          "size": 102456,
+          "sha256": "b0931aeb660816b3b5f1b0a47a9c94e12ef7b790e1ddfdcb582f8f578904e3e1",
+          "width": 1440,
+          "height": 960,
+          "pixelsSha256": "1b391731c12af03bfb2b1486cce447b11fc2d9dda6def2b246954d78e0a87652",
+          "source": "Chromium source screenshot at capture acquisition"
+        },
+        "editorImage": {
+          "name": "win32-nora-button-frozen.png",
+          "size": 165592,
+          "sha256": "16f58f9e48e4100ded299d6eb970eb3bc2d0db670e21abcd7dc54cd03b825e30",
+          "width": 1440,
+          "height": 960,
+          "pixelsSha256": "1b391731c12af03bfb2b1486cce447b11fc2d9dda6def2b246954d78e0a87652",
+          "source": "Production capture editor original bitmap"
+        }
+      },
+      {
+        "platform": "win32",
+        "trigger": "keyboard-command",
+        "input": [
+          {
+            "trusted": true,
+            "key": "s",
+            "control": true,
+            "alt": true,
+            "meta": false,
+            "shift": false
+          }
+        ],
+        "sourceStatePreservedAndRestored": true,
+        "decodedAcquisitionEqualsEditor": true,
+        "sourceImage": {
+          "name": "win32-nora-keyboard-command-source.png",
+          "size": 102456,
+          "sha256": "b0931aeb660816b3b5f1b0a47a9c94e12ef7b790e1ddfdcb582f8f578904e3e1",
+          "width": 1440,
+          "height": 960,
+          "pixelsSha256": "1b391731c12af03bfb2b1486cce447b11fc2d9dda6def2b246954d78e0a87652",
+          "source": "Chromium source screenshot at capture acquisition"
+        },
+        "editorImage": {
+          "name": "win32-nora-keyboard-command-frozen.png",
+          "size": 165592,
+          "sha256": "16f58f9e48e4100ded299d6eb970eb3bc2d0db670e21abcd7dc54cd03b825e30",
+          "width": 1440,
+          "height": 960,
+          "pixelsSha256": "1b391731c12af03bfb2b1486cce447b11fc2d9dda6def2b246954d78e0a87652",
+          "source": "Production capture editor original bitmap"
+        }
+      }
+    ]
+  },
+  "startPage": {
+    "passed": true,
+    "caseCount": 5,
+    "actualNative": false,
+    "fixtureOnly": true,
+    "iconRecoveryInput": "online notification dispatched by the declared fixture in real Chromium; no public network recovery claim",
+    "cases": [
+      {
+        "name": "dark-wide",
+        "viewport": {
+          "width": 1400,
+          "height": 1000
+        },
+        "searchForm": {
+          "x": 320,
+          "y": 114,
+          "width": 760,
+          "height": 60
+        },
+        "interaction": {
+          "navigations": [
+            {
+              "value": "мышь browser",
+              "pane": "p1"
+            }
+          ],
+          "choices": [
+            {
+              "id": "open-a",
+              "pane": "p1"
+            }
+          ],
+          "engine": "bing",
+          "errors": [],
+          "keyboardFocusRestored": true,
+          "iconOnlineRecovered": true
+        },
+        "screenshot": {
+          "name": "dark-wide.png",
+          "size": 847685,
+          "sha256": "f717a0bfe970c214c3c727c7f1f52d8f43498c69147db020859227bf351130ea"
+        },
+        "samePngBytesAsSource10": true
+      },
+      {
+        "name": "light-wide",
+        "viewport": {
+          "width": 1400,
+          "height": 1000
+        },
+        "searchForm": {
+          "x": 320,
+          "y": 114,
+          "width": 760,
+          "height": 60
+        },
+        "interaction": {
+          "navigations": [
+            {
+              "value": "мышь browser",
+              "pane": "p1"
+            }
+          ],
+          "choices": [
+            {
+              "id": "open-a",
+              "pane": "p1"
+            }
+          ],
+          "engine": "bing",
+          "errors": [],
+          "keyboardFocusRestored": true,
+          "iconOnlineRecovered": true
+        },
+        "screenshot": {
+          "name": "light-wide.png",
+          "size": 854103,
+          "sha256": "68551ce8ec0a9d43c07208ea5836b76fa14f0cc0dada2e9609f0c3902c6f3d77"
+        },
+        "samePngBytesAsSource10": true
+      },
+      {
+        "name": "dark-plain",
+        "viewport": {
+          "width": 960,
+          "height": 850
+        },
+        "searchForm": {
+          "x": 100,
+          "y": 102,
+          "width": 760,
+          "height": 60
+        },
+        "interaction": {
+          "navigations": [
+            {
+              "value": "мышь browser",
+              "pane": "p1"
+            }
+          ],
+          "choices": [
+            {
+              "id": "open-a",
+              "pane": "p1"
+            }
+          ],
+          "engine": "bing",
+          "errors": [],
+          "keyboardFocusRestored": true,
+          "iconOnlineRecovered": true
+        },
+        "screenshot": {
+          "name": "dark-plain.png",
+          "size": 83807,
+          "sha256": "6d355d33ab12b3e15e64d313196a822e858eb2afaa59d2d1a45f0bddb5fddef4"
+        },
+        "samePngBytesAsSource10": true
+      },
+      {
+        "name": "light-narrow",
+        "viewport": {
+          "width": 380,
+          "height": 720
+        },
+        "searchForm": {
+          "x": 18,
+          "y": 52,
+          "width": 344,
+          "height": 50
+        },
+        "interaction": {
+          "navigations": [
+            {
+              "value": "мышь browser",
+              "pane": "p1"
+            }
+          ],
+          "choices": [],
+          "engine": "google",
+          "errors": [],
+          "keyboardFocusRestored": null,
+          "iconOnlineRecovered": null
+        },
+        "screenshot": {
+          "name": "light-narrow.png",
+          "size": 61910,
+          "sha256": "da936483dd112d1d15e1ac6608b5cbb6575af0a1000ceeb064ab8be7473ea8b5"
+        },
+        "samePngBytesAsSource10": true
+      },
+      {
+        "name": "dark-room-tile",
+        "viewport": {
+          "width": 240,
+          "height": 190
+        },
+        "searchForm": {
+          "x": 12,
+          "y": 34,
+          "width": 216,
+          "height": 50
+        },
+        "interaction": {
+          "navigations": [
+            {
+              "value": "мышь browser",
+              "pane": "p1"
+            }
+          ],
+          "choices": [],
+          "engine": "google",
+          "errors": [],
+          "keyboardFocusRestored": null,
+          "iconOnlineRecovered": null
+        },
+        "screenshot": {
+          "name": "dark-room-tile.png",
+          "size": 38861,
+          "sha256": "72b8c6d34b22e2dd804966f768cb291301d3b9f7c9d425c9eb0d0896f9dd5d58"
+        },
+        "samePngBytesAsSource10": false
+      }
+    ],
+    "visualReview": {
+      "source11Inspected": [
+        "capture-preservation65/darwin-nora-button-source.png",
+        "start-page/dark-room-tile.png"
+      ],
+      "source10MatchingPngsAlreadyInspected": 4,
+      "smallTileComparedWithSource10": true,
+      "smallTileChangedPixelCount": 85,
+      "smallTileDifferenceCauseEstablished": false
+    }
+  },
+  "publicFailure": {
+    "report": "public-readiness.json",
+    "ready": false,
+    "observedCauseTypes": {
+      "website": "TimeoutError",
+      "identity": "TimeoutError",
+      "broker": "TimeoutError",
+      "stun": "TimeoutError"
+    },
+    "historicalNetworkCauseEstablished": false
+  },
+  "limitations": [
+    "Public readiness failed and the installed job was skipped; this source is not publishable.",
+    "Renderer fixtures retain the declared transport, shortcut-delivery and acquisition boundaries.",
+    "No physical user device or installed Mac acceptance is claimed."
+  ]
+}

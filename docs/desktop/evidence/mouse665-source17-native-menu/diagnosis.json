@@ -1,0 +1,194 @@
+{
+  "schema": "mouse65-source17-native-menu-diagnosis/v1",
+  "reconstructedCompactReceiptAfterTemporaryReset": true,
+  "acceptance": {
+    "source17": "FAIL",
+    "source18Native": "PENDING",
+    "runtimeShortcutFixClaimed": false
+  },
+  "source": {
+    "sha": "3be3fd9179bef4f51c083b4a8d33d51bbf9208d8",
+    "runId": "48039342857",
+    "attempt": "1"
+  },
+  "execution": {
+    "sha": "3be3fd9179bef4f51c083b4a8d33d51bbf9208d8",
+    "runId": "48039342857",
+    "attempt": "1"
+  },
+  "sourceTree": "d662957aa1f06deca054ea20dad79aa23498cdc6",
+  "nativeJobId": "147391628351",
+  "package": {
+    "name": "Mouse-Browser-6.0.65-mac-arm64.dmg",
+    "size": 134697077,
+    "sha256": "9dfc3b3b65655b8ceeff86bb1f0c95e22f3dd09314688ce304c02069c9cf1a46"
+  },
+  "installed": {
+    "executableSha256": "0ca783f35f7c5e09c435ecc80eaca866963017efbad6d92cf33ff1a71d268cda",
+    "asarSha256": "17b2f11343a7d2fa9d493d412e68b69c608e6fed2410bed0d7e89689415b61ad",
+    "nativeAddonSha256": "b92493f70cf161a0c2182ed3533f1cb3e90f420b822d3eaa74f9648db9103bf2"
+  },
+  "fullOriginalArtifact": {
+    "id": 16158294754,
+    "name": "mouse65-macos-arm64-verification-1",
+    "apiURL": "https://api.github.com/repos/jeep-jim/OSMINOG/actions/artifacts/16158294754",
+    "bytes": 32409120,
+    "sha256": "9cde9e81989b5009a0c00d3ed9f95bdcd655e9ea0c95fc56f53bdad680ddf7ff",
+    "members": 338,
+    "expandedBytes": 129191053,
+    "verificationByIntegrationOwner": {
+      "safePaths": true,
+      "crcAll": true,
+      "allMemberSHA256AndExtractedBytesVerified": true,
+      "recoveredAfterEnvironmentReset": true
+    }
+  },
+  "frozenFiles": [
+    {
+      "name": "native-menu-capture65.json",
+      "artifactMember": "mouse65-notebook/native-menu-capture65.json",
+      "bytes": 56924,
+      "sha256": "1efaa5872a9a170e6c5fe144d509133cfab249fb73eeb3bef07947bf98d1b848",
+      "crc32": 3210906099
+    },
+    {
+      "name": "original-helper.cjs.txt",
+      "gitSource": "3be3fd9179bef4f51c083b4a8d33d51bbf9208d8:desktop/mouse-665-native-menu-capture-smoke.cjs",
+      "bytes": 17030,
+      "sha256": "c8d3d3e51e7ba02ca15731080e755f8e9c9b5bcfe514d6b3f36531702e400b8b"
+    },
+    {
+      "name": "primary-provenance.json",
+      "sha256": "652c15f063c7e0c69961adc7ab87c39ac11e7d6dfe3aaf816c655ec6a40e4f7e"
+    }
+  ],
+  "shortcut": {
+    "error": {
+      "name": "Error",
+      "message": "Notebook native fixture timeout: actual menu screenshot editor"
+    },
+    "scene": "layout-native",
+    "trigger": "shortcut",
+    "clock": "NSDate.timeIntervalSince1970*1000",
+    "owner": {
+      "pid": 29508,
+      "browserWindowId": 2,
+      "webContentsId": 2,
+      "destroyed": false,
+      "mediaSourceId": "window:86:0",
+      "windowNumber": 86
+    },
+    "input": {
+      "source": "CGEvent",
+      "trigger": "shortcut",
+      "pid": 29508,
+      "pointer": {
+        "warpResult": 0,
+        "postAccess": true
+      },
+      "posted": true
+    },
+    "menuClosedAtBeforeCleanup": null,
+    "menuBeganAt": 1796726657213.667,
+    "elapsedObservedMilliseconds": 15014.719970703125,
+    "elapsedCalculation": "failure-before-cleanup.native.observedAt - input-before.native.observedAt",
+    "stages": [
+      {
+        "stage": "input-before",
+        "observedAt": 1796726657780.652,
+        "requests": 8,
+        "captureCount": 14,
+        "jsBusy": false,
+        "enabled": true,
+        "registered": true,
+        "serial": 1,
+        "delivered": 1,
+        "completed": 1,
+        "nativePending": false,
+        "nativeOwned": true,
+        "nativeMenuCount": 1,
+        "editorPresent": false
+      },
+      {
+        "stage": "input-after",
+        "observedAt": 1796726657781.6282,
+        "requests": 8,
+        "captureCount": 14,
+        "jsBusy": false,
+        "enabled": true,
+        "registered": true,
+        "serial": 1,
+        "delivered": 1,
+        "completed": 1,
+        "nativePending": false,
+        "nativeOwned": true,
+        "nativeMenuCount": 1,
+        "editorPresent": false
+      },
+      {
+        "stage": "failure-before-cleanup",
+        "observedAt": 1796726672795.372,
+        "requests": 8,
+        "captureCount": 14,
+        "jsBusy": false,
+        "enabled": true,
+        "registered": true,
+        "serial": 1,
+        "delivered": 1,
+        "completed": 1,
+        "nativePending": false,
+        "nativeOwned": true,
+        "nativeMenuCount": 1,
+        "editorPresent": false
+      }
+    ],
+    "omittedEvents": 0,
+    "observationErrors": [],
+    "omittedErrors": 0,
+    "absentMilestones": [
+      "returnedFrame",
+      "screen",
+      "acquisition",
+      "frozen"
+    ],
+    "missingNativeFacts": [
+      "captureBusy at native policy boundary",
+      "whether exact key-code 0/SystemDefined event returned from own nextEvent",
+      "original native policy decision for that input",
+      "Carbon delivery for that input"
+    ]
+  },
+  "earlierButtonRawReport": {
+    "route": "native-serial",
+    "serial": 1,
+    "deliveredAt": 1796726656121.8162,
+    "acquireStartedAt": 1796726656123.832,
+    "acquireCompletedAt": 1796726656183.4868,
+    "menuClosedAt": 1796726656211.492,
+    "pixels": {
+      "algorithm": "stable-menu-difference/v1",
+      "region": {
+        "x": 123,
+        "y": 94,
+        "width": 396,
+        "height": 584
+      },
+      "differenceTolerance": 8,
+      "frameTolerance": 2,
+      "maskSha256": "820640aad4aa1a6012c1de898b38e1660836821cd6dac730e51b1d9f371c204e",
+      "stable": 47374,
+      "missing": 0,
+      "matched": true
+    },
+    "scope": "Original report values; this compact receipt does not replace independent original-PNG verification or accept the failed gate."
+  },
+  "determination": "The original observations contain no new shortcut request or native enqueue/acquisition and no first OS/editor frame. They do not establish actual key delivery, native captureBusy, or the cause of the route failure.",
+  "source18UnchangedFilesSHA256": {
+    "desktop/mouse-native-menu.mm": "cf2544aa4155ad523db87ea1947ab2c2135902f5876a87f9fefa8c543b2b4a3f",
+    "desktop/mouse-native/capture-priority-policy.h": "0cfb07127452d2899ca215d4d6f1fd2539710a70c86635e164ca72a4cd446196",
+    "desktop/mouse-global-capture.cjs": "1af32d0c40427717bfb6d00fd8a176a82737633180d802dfaefa544b04421475",
+    "tools/mouse665-native-menu-capture-evidence.py": "3252b25c719b0c89c01a4b600518741ce9d17b7431905b0d3621e6d89b455182",
+    "tools/mouse665-capture-preservation-evidence.py": "33fd2962a04f4da3e5ab92a3a63032b5b97a141424fe05c2026ef49429b2feec",
+    "tools/mouse665-notebook-core.py": "2597adeb010c8310d8efd884c84c5c1f0c569ff7dc952676f9996ae5ad4cb9cb"
+  }
+}

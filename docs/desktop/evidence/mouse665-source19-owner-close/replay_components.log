@@ -1,0 +1,34 @@
+existing capture reader passed website
+existing capture reader passed video-escape
+existing capture reader passed design-in-window-fullscreen
+existing capture reader passed design-in-pane-fullscreen
+existing capture reader passed thirteen-light
+existing capture reader passed thirteen-dark
+existing capture reader passed hundred
+existing capture reader passed sidebar-preview
+{
+  "captureReadersPassed": 8,
+  "componentNames": [
+    "website",
+    "video-escape",
+    "design-in-window-fullscreen",
+    "design-in-pane-fullscreen"
+  ],
+  "overallStillRefused": "installed fullscreen raw receipt differs from owner integration",
+  "sidebar": [
+    {
+      "label": "#room-tabs-panel",
+      "bounds": {
+        "x": 588,
+        "y": 48,
+        "width": 420,
+        "height": 585
+      },
+      "compared": 243694,
+      "mismatched": 0,
+      "referenceColors": 3,
+      "nativeColors": 3,
+      "clipped": 0
+    }
+  ]
+}

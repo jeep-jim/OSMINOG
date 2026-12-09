@@ -1,0 +1,21 @@
+{
+  "commit": "c34cc38824a1cd118a2a044e2c5641e1e8602f79",
+  "parent": "5b7c6c184124f1c52c775c489f8ae619d303774d",
+  "tree": "7aebeaf298f88159e5433c1cf9ceb4e52af03bc0",
+  "clean": true,
+  "selectedTests": 3,
+  "passed": 3,
+  "failed": 0,
+  "fullSuiteRepeated": false,
+  "newHeaderOnlyIdentifierRenamed": true,
+  "napiOnlyIdentifierRenamed": true,
+  "originalAppleHeaderNegativeCompile": 1,
+  "originalAppleHeaderFixedCompileAndExecution": [
+    0,
+    0
+  ],
+  "nativeSDKCompilePerformed": false,
+  "nativeRuntimePerformed": false,
+  "proofSHA256": "ed7cf0f1eba68c9bf5fce2f8b5fec85581d6b91a90670345f76c3e409ed55266",
+  "logSHA256": "a9d58983db2f843bd070404f6164e51b43eaf9f28f0ca2f43749b3edcc4f307e"
+}

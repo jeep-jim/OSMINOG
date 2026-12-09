@@ -1,0 +1,101 @@
+{
+  "source19CodeHEAD": "c1cd7a99ad74679eb52210f64e4fd44992db7665",
+  "files": [
+    {
+      "source": "/mouse65-artifacts/source18-transfer-final/activation-receipt.json",
+      "path": "docs/desktop/evidence/mouse665-source18-transfer/activation-receipt.json",
+      "bytes": 38626,
+      "sha256": "1c49eef2d52165f090627dbc085060beddb15d93df36627af7e4dcf507976e92"
+    },
+    {
+      "source": "/mouse65-artifacts/source18-transfer-final/manifest.json",
+      "path": "docs/desktop/evidence/mouse665-source18-transfer/manifest.json",
+      "bytes": 357830,
+      "sha256": "8e3f24298497581032ce01a5c83855837867108ddb65f507c83b09a860168ffa"
+    },
+    {
+      "source": "/mouse65-artifacts/source19-installed-plugins-review/receipt.json",
+      "path": "docs/desktop/evidence/mouse665-source19-installed-handoff-review/receipt.json",
+      "bytes": 5934,
+      "sha256": "9dddbf0a0945713c79c6df6ea7b9b4fc268eedd3ff60d689cc86613f8feed84b"
+    },
+    {
+      "source": "/mouse65-artifacts/source19-default-translate-review/builder-inclusion.json",
+      "path": "docs/desktop/evidence/mouse665-source19-default-review/builder-inclusion.json",
+      "bytes": 7081,
+      "sha256": "c1139e5705392f33b94633e08e7a0f4f2e8b66b1029274b7fcd013e786806cf6"
+    },
+    {
+      "source": "/mouse65-artifacts/source19-default-translate-review/evidence-integrity.json",
+      "path": "docs/desktop/evidence/mouse665-source19-default-review/evidence-integrity.json",
+      "bytes": 3793,
+      "sha256": "c40fd2d789e7fbfe26df377d6e205b526313379dae5cd22c78883fcf6206a00b"
+    },
+    {
+      "source": "/mouse65-artifacts/source19-default-translate-review/integration-c1cd7a99.json",
+      "path": "docs/desktop/evidence/mouse665-source19-default-review/integration-c1cd7a99.json",
+      "bytes": 6810,
+      "sha256": "4c641f1f50dd33645f9aef8d38150fd54c9bf105ec9cfb307b77cccef5112776"
+    },
+    {
+      "source": "/mouse65-artifacts/source19-default-translate-review/metadata-followup-review.json",
+      "path": "docs/desktop/evidence/mouse665-source19-default-review/metadata-followup-review.json",
+      "bytes": 1833,
+      "sha256": "5292afd230ba63a08b9822ed27c9e93326eed886f3af36f7837e5b43184ac13b"
+    },
+    {
+      "source": "/mouse65-artifacts/source19-default-translate-review/package-verification.json",
+      "path": "docs/desktop/evidence/mouse665-source19-default-review/package-verification.json",
+      "bytes": 2353,
+      "sha256": "5cc6d952c1aa6166f3e3c258a30805328bf1ece9e909b083248893291328003b"
+    },
+    {
+      "source": "/mouse65-artifacts/source19-default-translate-review/receipt.json",
+      "path": "docs/desktop/evidence/mouse665-source19-default-review/receipt.json",
+      "bytes": 10794,
+      "sha256": "4c4ba470d3c169492e4aae589374244b560bc82f6d6d81aea5769af21b69abff"
+    },
+    {
+      "source": "/mouse65-artifacts/source19-default-translate-review/source-closure.json",
+      "path": "docs/desktop/evidence/mouse665-source19-default-review/source-closure.json",
+      "bytes": 29922,
+      "sha256": "a8fca66a6d3eeed0197fd1068784c7e35beaf41048d8819558d5f3b527e41a1c"
+    },
+    {
+      "source": "/mouse65-artifacts/source18/public/artifact.zip",
+      "path": "docs/desktop/evidence/mouse665-source18-public/artifact.zip",
+      "bytes": 687,
+      "sha256": "7ba845731153bb95cec049b5636e9dfc2131b45d72835610ba4ce2efb271badd"
+    },
+    {
+      "source": "/mouse65-artifacts/source18/public/artifact.json",
+      "path": "docs/desktop/evidence/mouse665-source18-public/artifact.json",
+      "bytes": 745,
+      "sha256": "7f14373c1ac1419382f4423d00a4b414802c23545b2c2847b7e27578444157d7"
+    },
+    {
+      "source": "/mouse65-artifacts/source18/public/members.json",
+      "path": "docs/desktop/evidence/mouse665-source18-public/members.json",
+      "bytes": 208,
+      "sha256": "f9bfbb0acbfd5dea83bbdc9fdd2f3b985de6a46af73cc558f7ec975a095ed3c2"
+    },
+    {
+      "source": "/mouse65-artifacts/source18/public/archive-verification.json",
+      "path": "docs/desktop/evidence/mouse665-source18-public/archive-verification.json",
+      "bytes": 259,
+      "sha256": "326d442fe8659b26aa58cfb44c41f6ed833ab4b34b14bede0e4661f8288a09dd"
+    },
+    {
+      "source": "/mouse65-artifacts/source18/public/receipt.json",
+      "path": "docs/desktop/evidence/mouse665-source18-public/receipt.json",
+      "bytes": 1854,
+      "sha256": "e66c28370d6db0f909d4289dc6ac45445aa1cd86f1a2358884e4c348df58a2f3"
+    },
+    {
+      "source": "/mouse65-artifacts/source18/public/files/mouse65-public-readiness.json",
+      "path": "docs/desktop/evidence/mouse665-source18-public/files/mouse65-public-readiness.json",
+      "bytes": 1955,
+      "sha256": "990fe1c6d6ec2df6c50259005d08081e06742885490bb1d0318906097df0b173"
+    }
+  ]
+}

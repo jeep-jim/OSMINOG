@@ -1,0 +1,162 @@
+{
+  "version": "6.0.65",
+  "name": "665-fullscreen",
+  "requiredPageRegionBottom": 112,
+  "phase": "split-panes",
+  "display": {
+    "id": 1,
+    "bounds": {
+      "x": 0,
+      "y": 0,
+      "width": 1024,
+      "height": 768
+    },
+    "workArea": {
+      "x": 0,
+      "y": 31,
+      "width": 1024,
+      "height": 677
+    },
+    "scaleFactor": 1
+  },
+  "minimumSize": [
+    800,
+    600
+  ],
+  "windowBounds": {
+    "x": 4,
+    "y": 35,
+    "width": 1016,
+    "height": 669
+  },
+  "contentBounds": {
+    "x": 4,
+    "y": 35,
+    "width": 1016,
+    "height": 669
+  },
+  "requestedBounds": {
+    "x": 4,
+    "y": 35,
+    "width": 1016,
+    "height": 669
+  },
+  "native": [
+    {
+      "tabId": "23f30465-d886-49af-8ddf-ca443fceeb5b",
+      "index": 1,
+      "desk": "desk-1",
+      "webContentsId": 8,
+      "bounds": {
+        "x": 0,
+        "y": 74,
+        "width": 505,
+        "height": 264
+      },
+      "viewBounds": {
+        "x": 0,
+        "y": 74,
+        "width": 505,
+        "height": 264
+      },
+      "parentBounds": null,
+      "actualBounds": {
+        "x": 0,
+        "y": 74,
+        "width": 505,
+        "height": 264
+      },
+      "visible": true,
+      "parentVisible": true,
+      "cachedVisible": true,
+      "attached": true
+    },
+    {
+      "tabId": "8a134084-6252-46b0-9c37-f26e766634e0",
+      "index": 2,
+      "desk": "desk-1",
+      "webContentsId": 9,
+      "bounds": {
+        "x": 0,
+        "y": 372,
+        "width": 505,
+        "height": 263
+      },
+      "viewBounds": {
+        "x": 0,
+        "y": 372,
+        "width": 505,
+        "height": 263
+      },
+      "parentBounds": null,
+      "actualBounds": {
+        "x": 0,
+        "y": 372,
+        "width": 505,
+        "height": 263
+      },
+      "visible": true,
+      "parentVisible": true,
+      "cachedVisible": true,
+      "attached": true
+    },
+    {
+      "tabId": "329f65fd-d9b0-4b31-a501-6e1e1c721419",
+      "index": 3,
+      "desk": "desk-1",
+      "webContentsId": 10,
+      "bounds": {
+        "x": 511,
+        "y": 74,
+        "width": 505,
+        "height": 264
+      },
+      "viewBounds": {
+        "x": 511,
+        "y": 74,
+        "width": 505,
+        "height": 264
+      },
+      "parentBounds": null,
+      "actualBounds": {
+        "x": 511,
+        "y": 74,
+        "width": 505,
+        "height": 264
+      },
+      "visible": true,
+      "parentVisible": true,
+      "cachedVisible": true,
+      "attached": true
+    },
+    {
+      "tabId": "9eb6824d-89d7-44fb-9e87-a8637f441b58",
+      "index": 4,
+      "desk": "desk-1",
+      "webContentsId": 11,
+      "bounds": {
+        "x": 511,
+        "y": 372,
+        "width": 505,
+        "height": 263
+      },
+      "viewBounds": {
+        "x": 511,
+        "y": 372,
+        "width": 505,
+        "height": 263
+      },
+      "parentBounds": null,
+      "actualBounds": {
+        "x": 511,
+        "y": 372,
+        "width": 505,
+        "height": 263
+      },
+      "visible": true,
+      "parentVisible": true,
+      "cachedVisible": true,
+      "attached": true
+    }
+  ]
+}

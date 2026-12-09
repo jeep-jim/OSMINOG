@@ -1,0 +1,156 @@
+{
+  "schema": 1,
+  "integratedHead": "4ca3ffe41c88390404c2f299c60a7ae0f4ea6d20",
+  "tree": "c9d515c9e1cff79326a006e16e99778672fc7f9e",
+  "codeFileChecks": {
+    "drawer": [
+      {
+        "path": "desktop/mouse-665-fullscreen-smoke.cjs",
+        "author": "a0afd7136cccd631827d88bf97fd207eef27f725",
+        "bytes": 47550,
+        "sha256": "5bedb51e982727c1af6350edffb8472ca7e9a52a80be79ce76ab23ad91ce07c8"
+      },
+      {
+        "path": "desktop/mouse-room-tabs.test.cjs",
+        "author": "a0afd7136cccd631827d88bf97fd207eef27f725",
+        "bytes": 26571,
+        "sha256": "494d60cf56be9d24038e9f7d7be044c88ab94a28d08c4c28dc06bb8317c45522"
+      },
+      {
+        "path": "desktop/mouse/room-tabs.css",
+        "author": "a0afd7136cccd631827d88bf97fd207eef27f725",
+        "bytes": 10032,
+        "sha256": "37db711ebec69230bb625cd2ebd85c6d28d260b6d095eb1326496b552a16ac8c"
+      },
+      {
+        "path": "tools/mouse-room-tabs-ui-check.cjs",
+        "author": "a0afd7136cccd631827d88bf97fd207eef27f725",
+        "bytes": 53043,
+        "sha256": "6e87762b56151c7ce84147e0285f86ec378e793d7574862024f6b5a76a592fd6"
+      },
+      {
+        "path": "tools/mouse665-fullscreen-evidence.py",
+        "author": "a0afd7136cccd631827d88bf97fd207eef27f725",
+        "bytes": 44596,
+        "sha256": "d26b5d461653e6e1ce03b109ca4964d8ae2954c5fe77bc5b935af77a7d06b259"
+      },
+      {
+        "path": "tools/mouse665-macos-native.py",
+        "author": "a0afd7136cccd631827d88bf97fd207eef27f725",
+        "bytes": 15630,
+        "sha256": "1625a2856bd1a09fc0185a13449bdaa751280fbeba19840fd19a47264a358413"
+      },
+      {
+        "path": "tools/mouse665-renderer-evidence.py",
+        "author": "a0afd7136cccd631827d88bf97fd207eef27f725",
+        "bytes": 26278,
+        "sha256": "8c72561b82ce415b653de151fff556de838cd6f78263b48d156036aeb42ff238"
+      },
+      {
+        "path": "tools/test_mouse665_owner_evidence.py",
+        "author": "a0afd7136cccd631827d88bf97fd207eef27f725",
+        "bytes": 50311,
+        "sha256": "961e26ff0d580dc45e0991ebce6245ad5ffc332474d594e6b3d9d5e3071db853"
+      },
+      {
+        "path": "tools/test_mouse665_sidebar_underlay.py",
+        "author": "a0afd7136cccd631827d88bf97fd207eef27f725",
+        "bytes": 26718,
+        "sha256": "94cd31017ca1d8406c55548d2db579f68d011fd0a59fb4bc3fb1919286e9cdc0"
+      }
+    ],
+    "keychain": [
+      {
+        "path": "tools/mouse665-account-upgrade-evidence.py",
+        "author": "c5d1e38116b13d5afeb323bfec3c57eb7e2bf9be",
+        "bytes": 22832,
+        "sha256": "22a7b866c7b7e02973062c20f0bb9523b893cea5407cad14d7056f8b2344a7e1"
+      },
+      {
+        "path": "tools/mouse665-account-upgrade.py",
+        "author": "c5d1e38116b13d5afeb323bfec3c57eb7e2bf9be",
+        "bytes": 21924,
+        "sha256": "33a2735bda4c26f66fb09ae983c4d43d45f77875752a4081f16494443118b86a"
+      },
+      {
+        "path": "tools/mouse665-keychain-consent-evidence.py",
+        "author": "c5d1e38116b13d5afeb323bfec3c57eb7e2bf9be",
+        "bytes": 25495,
+        "sha256": "e18128d649d7e1b34b37497be68317d932aca23ef128b59c4b370db6e89d179d"
+      },
+      {
+        "path": "tools/mouse665-keychain-consent.py",
+        "author": "c5d1e38116b13d5afeb323bfec3c57eb7e2bf9be",
+        "bytes": 28220,
+        "sha256": "dae1d1c495c1c27b4e4170a93e97fe7880b1f7bc4142fb365b7aae85cbeb618e"
+      },
+      {
+        "path": "tools/mouse665-keychain-consent.swift",
+        "author": "c5d1e38116b13d5afeb323bfec3c57eb7e2bf9be",
+        "bytes": 50266,
+        "sha256": "31b01b6dc03b3b9c60552eadb49af3bae7d4ffdc66a2fe9f4f52e72d7b63f000"
+      },
+      {
+        "path": "tools/test_mouse665_account_upgrade_evidence.py",
+        "author": "c5d1e38116b13d5afeb323bfec3c57eb7e2bf9be",
+        "bytes": 20159,
+        "sha256": "6468693440a79f0a4d6dcc2bde0690ac99a05f61a1f6402d75ef99e6679aab00"
+      },
+      {
+        "path": "tools/test_mouse665_keychain_consent.py",
+        "author": "c5d1e38116b13d5afeb323bfec3c57eb7e2bf9be",
+        "bytes": 41596,
+        "sha256": "c79fb45fa34b52cbf880c66923c9d83378fd0d72cb62c816a90cc0f13cc91cea"
+      }
+    ],
+    "avatar": [
+      {
+        "path": "tools/mouse665-update-button.cjs",
+        "author": "dbb35ec7bfcb38cc9ab5d3d57633f8ba4e1ad9ce",
+        "bytes": 42211,
+        "sha256": "8245d1075f8b0f682594639b40f016444c9392ab136cc7677be9caa6ba4d1a83"
+      },
+      {
+        "path": "tools/mouse665-update-button.test.cjs",
+        "author": "dbb35ec7bfcb38cc9ab5d3d57633f8ba4e1ad9ce",
+        "bytes": 20372,
+        "sha256": "30d31ab22d6720d1dd4ad9633d3f39d2ce2e5c5860c95a9df6b79a74b26bf7e3"
+      }
+    ]
+  },
+  "all18FilesByteExact": true,
+  "ownedFiles": 509,
+  "packagedFiles": 226,
+  "allOwnedInputsExist": true,
+  "all18FilesSourceBound": true,
+  "retainedPeers": [
+    {
+      "path": "docs/desktop/evidence/mouse665-source19-drawer-review/receipt-a0-approved.json",
+      "bytes": 7760,
+      "sha256": "f7427834acac693f368441c85fc0c77c46a6911dfd437affca01dba8e6d177d5"
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-source19-drawer-review/omission-order-replay.json",
+      "bytes": 1800,
+      "sha256": "c928e0f2d7c6bb619aa9b40bb3703ee9eae5a67e7f9b99963cc57ce6facf84e3"
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-source19-avatar-review/receipt.json",
+      "bytes": 4440,
+      "sha256": "3cce5d44c09ef8927d4ad3998c0a0da6c6ca226b5284993f92fb30686f8cffbb"
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-source19-avatar-review/inspection.json",
+      "bytes": 2109,
+      "sha256": "b6b970c94177c051a89d4b4c4b1f826d0258738c67bc043f085b38eb67e16e5d"
+    }
+  ],
+  "inspectionCorrection": {
+    "firstAttemptCompleted": false,
+    "error": "TypeError: packaged_source_files() takes 0 positional arguments but 1 was given",
+    "correctedInspectorOnly": "Called the existing zero-argument packaged_source_files(); no source or test edit and no suite run."
+  },
+  "newTestsExecuted": false,
+  "nativeAcceptance": "pending",
+  "remainingScope": "external four-path installed same-room gesture proof"
+}

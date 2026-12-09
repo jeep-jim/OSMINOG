@@ -1,0 +1,47 @@
+{
+  "originalFailurePreserved": true,
+  "source": {
+    "sha": "a72dcbd306abd3969b5366917fdba0dd3cb436fd",
+    "runId": "48023281778",
+    "attempt": "1"
+  },
+  "artifact": {
+    "id": 16151719179,
+    "size": 1115669,
+    "sha256": "fab6e83e705034a1704bcbf53efc8ba782cd259e1f823b1b6c2e8c09557d2f45",
+    "members": 42,
+    "allMemberCRCVerified": true
+  },
+  "retained": [
+    {
+      "filename": "mouse665-fullscreen.json",
+      "size": 650401,
+      "sha256": "7905acb8ee6f2ff6ef69c13e6316ab16a8c5e8dd68de0775a289eb856074f594"
+    },
+    {
+      "filename": "owner-write-failure.json",
+      "size": 1335,
+      "sha256": "b278ce66c94f79150719cd62482e6152200043fbd4cf923b469f6de24aea4ed2"
+    },
+    {
+      "filename": "mouse665-fullscreen-sidebar-preview.png",
+      "size": 113160,
+      "sha256": "83abb1caea00a2fc320f99a6c77345a34cb6a5ea00bb4dd0b2c62ca02a6b33c6"
+    },
+    {
+      "filename": "mouse665-fullscreen-sidebar-preview-shell.png",
+      "size": 85274,
+      "sha256": "0f208b7425d38c854864e563196fa373d6a5c19cb270cdb03bf55033175cfa29"
+    },
+    {
+      "filename": "mouse665-fullscreen-sidebar-preview-display.png",
+      "size": 162599,
+      "sha256": "8ba36d1c227617db63f8bb72ad6b3716b51cff8950058eb1d058dfbaa9cf6b39"
+    },
+    {
+      "filename": "mouse665-fullscreen-hundred.png",
+      "size": 38482,
+      "sha256": "7f930397eda316b2ec9c0ecd1e90d3be7c2e5322d58bd8bdf5e7466eef8c9a16"
+    }
+  ]
+}

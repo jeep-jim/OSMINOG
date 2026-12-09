@@ -1,0 +1,240 @@
+{
+  "total_count": 3,
+  "jobs": [
+    {
+      "id": 147239779544,
+      "run_id": 47996126315,
+      "workflow_name": "Mouse65 Mac session continuity, password saving and fullscreen release candidate",
+      "head_branch": "mouse/macos65-session-continuity",
+      "run_url": "https://api.github.com/repos/jeep-jim/OSMINOG/actions/runs/47996126315",
+      "run_attempt": 1,
+      "node_id": "CR_kwDOUDlJsM8AAAAiSCy82A",
+      "head_sha": "5b9bc6915fa1c28fcd49e232b1b2ad3db7e2d03f",
+      "url": "https://api.github.com/repos/jeep-jim/OSMINOG/actions/jobs/147239779544",
+      "html_url": "https://github.com/jeep-jim/OSMINOG/actions/runs/47996126315/job/147239779544",
+      "status": "completed",
+      "conclusion": "success",
+      "created_at": "2026-12-08T05:40:41Z",
+      "started_at": "2026-12-08T05:40:44Z",
+      "completed_at": "2026-12-08T05:50:38Z",
+      "name": "Mouse65 glass chrome and retained profile contracts",
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 1,
+          "started_at": "2026-12-08T05:40:45Z",
+          "completed_at": "2026-12-08T05:40:46Z"
+        },
+        {
+          "name": "Run actions/checkout@v4",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 2,
+          "started_at": "2026-12-08T05:40:46Z",
+          "completed_at": "2026-12-08T05:40:49Z"
+        },
+        {
+          "name": "Run actions/setup-node@v4",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 3,
+          "started_at": "2026-12-08T05:40:49Z",
+          "completed_at": "2026-12-08T05:40:52Z"
+        },
+        {
+          "name": "Verify retired device runtime and retained profile migration",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 4,
+          "started_at": "2026-12-08T05:40:52Z",
+          "completed_at": "2026-12-08T05:41:45Z"
+        },
+        {
+          "name": "Verify Mac65 account, keyless saving, fullscreen, gestures and release readers",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 5,
+          "started_at": "2026-12-08T05:41:45Z",
+          "completed_at": "2026-12-08T05:43:10Z"
+        },
+        {
+          "name": "Verify scoped Mac material fixture and exact restoration",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 6,
+          "started_at": "2026-12-08T05:43:10Z",
+          "completed_at": "2026-12-08T05:43:10Z"
+        },
+        {
+          "name": "Verify quick panel composition and stateful window controls",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 7,
+          "started_at": "2026-12-08T05:43:10Z",
+          "completed_at": "2026-12-08T05:43:12Z"
+        },
+        {
+          "name": "Record successful portable contracts for installed diagnostics",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 8,
+          "started_at": "2026-12-08T05:43:12Z",
+          "completed_at": "2026-12-08T05:43:12Z"
+        },
+        {
+          "name": "Verify single-tab popovers, outside mouse/touch dismissal and transparent page area",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 9,
+          "started_at": "2026-12-08T05:43:12Z",
+          "completed_at": "2026-12-08T05:50:33Z"
+        },
+        {
+          "name": "Run actions/upload-artifact@v4",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 10,
+          "started_at": "2026-12-08T05:50:33Z",
+          "completed_at": "2026-12-08T05:50:36Z"
+        },
+        {
+          "name": "Post Run actions/setup-node@v4",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 19,
+          "started_at": "2026-12-08T05:50:36Z",
+          "completed_at": "2026-12-08T05:50:36Z"
+        },
+        {
+          "name": "Post Run actions/checkout@v4",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 20,
+          "started_at": "2026-12-08T05:50:36Z",
+          "completed_at": "2026-12-08T05:50:36Z"
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 21,
+          "started_at": "2026-12-08T05:50:36Z",
+          "completed_at": "2026-12-08T05:50:36Z"
+        }
+      ],
+      "check_run_url": "https://api.github.com/repos/jeep-jim/OSMINOG/check-runs/147239779544",
+      "labels": [
+        "ubuntu-24.04"
+      ],
+      "runner_id": 1000058523,
+      "runner_name": "GitHub Actions 1000058523",
+      "runner_group_id": 0,
+      "runner_group_name": "GitHub Actions"
+    },
+    {
+      "id": 147239779752,
+      "run_id": 47996126315,
+      "workflow_name": "Mouse65 Mac session continuity, password saving and fullscreen release candidate",
+      "head_branch": "mouse/macos65-session-continuity",
+      "run_url": "https://api.github.com/repos/jeep-jim/OSMINOG/actions/runs/47996126315",
+      "run_attempt": 1,
+      "node_id": "CR_kwDOUDlJsM8AAAAiSCy9qA",
+      "head_sha": "5b9bc6915fa1c28fcd49e232b1b2ad3db7e2d03f",
+      "url": "https://api.github.com/repos/jeep-jim/OSMINOG/actions/jobs/147239779752",
+      "html_url": "https://github.com/jeep-jim/OSMINOG/actions/runs/47996126315/job/147239779752",
+      "status": "completed",
+      "conclusion": "failure",
+      "created_at": "2026-12-08T05:40:41Z",
+      "started_at": "2026-12-08T05:40:44Z",
+      "completed_at": "2026-12-08T05:41:50Z",
+      "name": "Mouse65 public identity and file rendezvous readiness",
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 1,
+          "started_at": "2026-12-08T05:40:45Z",
+          "completed_at": "2026-12-08T05:40:47Z"
+        },
+        {
+          "name": "Run actions/checkout@v4",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 2,
+          "started_at": "2026-12-08T05:40:47Z",
+          "completed_at": "2026-12-08T05:40:52Z"
+        },
+        {
+          "name": "Require actual public identity and rendezvous services",
+          "status": "completed",
+          "conclusion": "failure",
+          "number": 3,
+          "started_at": "2026-12-08T05:40:52Z",
+          "completed_at": "2026-12-08T05:41:47Z"
+        },
+        {
+          "name": "Run actions/upload-artifact@v4",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 4,
+          "started_at": "2026-12-08T05:41:47Z",
+          "completed_at": "2026-12-08T05:41:48Z"
+        },
+        {
+          "name": "Post Run actions/checkout@v4",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 8,
+          "started_at": "2026-12-08T05:41:48Z",
+          "completed_at": "2026-12-08T05:41:48Z"
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 9,
+          "started_at": "2026-12-08T05:41:48Z",
+          "completed_at": "2026-12-08T05:41:48Z"
+        }
+      ],
+      "check_run_url": "https://api.github.com/repos/jeep-jim/OSMINOG/check-runs/147239779752",
+      "labels": [
+        "ubuntu-24.04"
+      ],
+      "runner_id": 1000058524,
+      "runner_name": "GitHub Actions 1000058524",
+      "runner_group_id": 0,
+      "runner_group_name": "GitHub Actions"
+    },
+    {
+      "id": 147244040944,
+      "run_id": 47996126315,
+      "workflow_name": "Mouse65 Mac session continuity, password saving and fullscreen release candidate",
+      "head_branch": "mouse/macos65-session-continuity",
+      "run_url": "https://api.github.com/repos/jeep-jim/OSMINOG/actions/runs/47996126315",
+      "run_attempt": 1,
+      "node_id": "CR_kwDOUDlJsM8AAAAiSG3C8A",
+      "head_sha": "5b9bc6915fa1c28fcd49e232b1b2ad3db7e2d03f",
+      "url": "https://api.github.com/repos/jeep-jim/OSMINOG/actions/jobs/147244040944",
+      "html_url": "https://github.com/jeep-jim/OSMINOG/actions/runs/47996126315/job/147244040944",
+      "status": "completed",
+      "conclusion": "skipped",
+      "created_at": "2026-12-08T05:50:39Z",
+      "started_at": "2026-12-08T05:50:39Z",
+      "completed_at": "2026-12-08T05:50:38Z",
+      "name": "Mouse65 installed macOS arm64 session continuity",
+      "steps": [],
+      "check_run_url": "https://api.github.com/repos/jeep-jim/OSMINOG/check-runs/147244040944",
+      "labels": [
+        "macos-26"
+      ],
+      "runner_id": null,
+      "runner_name": null,
+      "runner_group_id": null,
+      "runner_group_name": null
+    }
+  ]
+}

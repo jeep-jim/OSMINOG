@@ -1,0 +1,12 @@
+test_candidate_alpha_is_never_used_to_hide_nonmatching_sample_points (test_mouse660_avatar_pixels.ActualAvatarPaint.test_candidate_alpha_is_never_used_to_hide_nonmatching_sample_points) ... ok
+test_geometry_is_bound_and_consistent_scale_preserves_physical_sample_positions (test_mouse660_avatar_pixels.ActualAvatarPaint.test_geometry_is_bound_and_consistent_scale_preserves_physical_sample_positions) ... ok
+test_host_refuses_dom_and_boolean_claims_when_saved_pixels_are_stale_or_proof_is_changed (test_mouse660_avatar_pixels.ActualAvatarPaint.test_host_refuses_dom_and_boolean_claims_when_saved_pixels_are_stale_or_proof_is_changed) ... ok
+test_javascript_and_python_agree_on_all_real_captures_templates_and_fractional_scale (test_mouse660_avatar_pixels.ActualAvatarPaint.test_javascript_and_python_agree_on_all_real_captures_templates_and_fractional_scale) ... ok
+test_original_deadline_and_final_saved_frame_cannot_be_replaced_by_readiness_claims (test_mouse660_avatar_pixels.ActualAvatarPaint.test_original_deadline_and_final_saved_frame_cannot_be_replaced_by_readiness_claims) ... ok
+test_raw_png_reader_refuses_crc_trailing_data_unsupported_header_and_deflate_overrun (test_mouse660_avatar_pixels.ActualAvatarPaint.test_raw_png_reader_refuses_crc_trailing_data_unsupported_header_and_deflate_overrun) ... ok
+test_real_erik_kira_and_stale_finn_frames_each_reject_every_other_catalogue_image (test_mouse660_avatar_pixels.ActualAvatarPaint.test_real_erik_kira_and_stale_finn_frames_each_reject_every_other_catalogue_image) ... ok
+
+----------------------------------------------------------------------
+Ran 7 tests in 12.009s
+
+OK

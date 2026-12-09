@@ -1,0 +1,290 @@
+{
+  "fixtureOnly": true,
+  "actualNativeObservation": false,
+  "description": "Synthetic geometry only, for independent unit replay of unmodified Source14 original PNGs. Source14 did not record this native mask and remains rejected.",
+  "context": {
+    "pid": 36695,
+    "contentBounds": {
+      "x": 4,
+      "y": 35,
+      "width": 1016,
+      "height": 669
+    },
+    "display": {
+      "id": 1,
+      "bounds": {
+        "x": 0,
+        "y": 0,
+        "width": 1024,
+        "height": 768
+      },
+      "workArea": {
+        "x": 0,
+        "y": 31,
+        "width": 1024,
+        "height": 677
+      },
+      "scaleFactor": 1
+    }
+  },
+  "pair": {
+    "startedAt": 1000,
+    "acquisitionStartedAt": 1002,
+    "acquisitionCompletedAt": 1004,
+    "completedAt": 1006,
+    "before": {
+      "schema": 1,
+      "source": "AppKit CALayer window clip",
+      "pid": 36695,
+      "windowNumber": 210,
+      "observedAt": 1001,
+      "displayId": 1,
+      "backingScaleFactor": 1,
+      "fullscreen": false,
+      "visible": true,
+      "miniaturized": false,
+      "appActive": true,
+      "keyWindow": true,
+      "contentBounds": {
+        "x": 4,
+        "y": 35,
+        "width": 1016,
+        "height": 669
+      },
+      "displayBounds": {
+        "x": 0,
+        "y": 0,
+        "width": 1024,
+        "height": 768
+      },
+      "rootInContent": {
+        "x": 0,
+        "y": 0,
+        "width": 1016,
+        "height": 669
+      },
+      "rootBounds": {
+        "x": 0,
+        "y": 0,
+        "width": 1016,
+        "height": 669
+      },
+      "rootFrame": {
+        "x": 0,
+        "y": 0,
+        "width": 1016,
+        "height": 669
+      },
+      "rootFlipped": false,
+      "rootToContent": {
+        "origin": {
+          "x": 0,
+          "y": 669
+        },
+        "unitX": {
+          "x": 1,
+          "y": 669
+        },
+        "unitY": {
+          "x": 0,
+          "y": 668
+        }
+      },
+      "layerBounds": {
+        "x": 0,
+        "y": 0,
+        "width": 1016,
+        "height": 669
+      },
+      "layerFrame": {
+        "x": 0,
+        "y": 0,
+        "width": 1016,
+        "height": 669
+      },
+      "layerPosition": {
+        "x": 508.0,
+        "y": 334.5
+      },
+      "layerAnchorPoint": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "layerAnchorPointZ": 0,
+      "layerZPosition": 0,
+      "layerContentsScale": 1,
+      "cornerRadius": 12,
+      "maskedCorners": 15,
+      "hasAdditionalMask": false,
+      "masksToBounds": true,
+      "layerHidden": false,
+      "layerOpacity": 1,
+      "layerGeometryFlipped": false,
+      "cornerCurve": "circular",
+      "transform": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1
+      ],
+      "sublayerTransform": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1
+      ],
+      "animationCount": 0
+    },
+    "after": {
+      "schema": 1,
+      "source": "AppKit CALayer window clip",
+      "pid": 36695,
+      "windowNumber": 210,
+      "observedAt": 1005,
+      "displayId": 1,
+      "backingScaleFactor": 1,
+      "fullscreen": false,
+      "visible": true,
+      "miniaturized": false,
+      "appActive": true,
+      "keyWindow": true,
+      "contentBounds": {
+        "x": 4,
+        "y": 35,
+        "width": 1016,
+        "height": 669
+      },
+      "displayBounds": {
+        "x": 0,
+        "y": 0,
+        "width": 1024,
+        "height": 768
+      },
+      "rootInContent": {
+        "x": 0,
+        "y": 0,
+        "width": 1016,
+        "height": 669
+      },
+      "rootBounds": {
+        "x": 0,
+        "y": 0,
+        "width": 1016,
+        "height": 669
+      },
+      "rootFrame": {
+        "x": 0,
+        "y": 0,
+        "width": 1016,
+        "height": 669
+      },
+      "rootFlipped": false,
+      "rootToContent": {
+        "origin": {
+          "x": 0,
+          "y": 669
+        },
+        "unitX": {
+          "x": 1,
+          "y": 669
+        },
+        "unitY": {
+          "x": 0,
+          "y": 668
+        }
+      },
+      "layerBounds": {
+        "x": 0,
+        "y": 0,
+        "width": 1016,
+        "height": 669
+      },
+      "layerFrame": {
+        "x": 0,
+        "y": 0,
+        "width": 1016,
+        "height": 669
+      },
+      "layerPosition": {
+        "x": 508.0,
+        "y": 334.5
+      },
+      "layerAnchorPoint": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "layerAnchorPointZ": 0,
+      "layerZPosition": 0,
+      "layerContentsScale": 1,
+      "cornerRadius": 12,
+      "maskedCorners": 15,
+      "hasAdditionalMask": false,
+      "masksToBounds": true,
+      "layerHidden": false,
+      "layerOpacity": 1,
+      "layerGeometryFlipped": false,
+      "cornerCurve": "circular",
+      "transform": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1
+      ],
+      "sublayerTransform": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1
+      ],
+      "animationCount": 0
+    }
+  }
+}

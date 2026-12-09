@@ -1,0 +1,36 @@
+{
+  "base": "2c7708b3149533c07d11645795cb6e005ec77911",
+  "diagnosticOnly": true,
+  "nativePixelsVerified": false,
+  "baseline": {
+    "command": [
+      "node",
+      "--require",
+      "/tmp/mouse65-hints-compositor-validation/baseline-preload.cjs",
+      "--test",
+      "mouse-665-hints-compositor.test.cjs"
+    ],
+    "exitCode": 1,
+    "passed": 1,
+    "failed": 3,
+    "sourceSHA256": "67edeb3ee3de627315eae52830003ff7533b794270e9da983532bcd7819430bb"
+  },
+  "focused": {
+    "command": [
+      "node",
+      "--test",
+      "mouse-665-hints-compositor.test.cjs",
+      "mouse-665-capture-preservation.test.cjs",
+      "mouse-647-settings-overlay-geometry.test.cjs",
+      "mouse-settings-overlay.test.cjs",
+      "mouse-floating-overlay.test.cjs"
+    ],
+    "exitCode": 0,
+    "passed": 89,
+    "failed": 0
+  },
+  "logs": {
+    "source15-negative.log": "00665e3bfa82daa6e66deaee3542897d3fcd315eff583627e7b0cc616325bb83",
+    "focused.log": "31fea294c15e31902c39f9bf9dbbeee30fa60e5185de6efbd5cb35be71a543cb"
+  }
+}

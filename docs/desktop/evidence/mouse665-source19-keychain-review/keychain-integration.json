@@ -1,0 +1,118 @@
+{
+  "schema": 1,
+  "author": "c5d1e38116b13d5afeb323bfec3c57eb7e2bf9be",
+  "integration": "a2589eb9394eac04f750eb5abb4453b9261c4ee3",
+  "tree": "fb3845d81a1ffc20a5dadb3be55c9defbab49653",
+  "baseBefore": "67c966004acc80ffc401233c91371dd61dac6873",
+  "all20AuthoredFilesByteExact": true,
+  "files": [
+    {
+      "path": "docs/desktop/evidence/mouse665-source18-keychain-admission/README.md",
+      "bytes": 8816,
+      "sha256": "9285fba21511a4f4931ad73dd9440ce6373093d322ead861178db78932631d25"
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-source18-keychain-admission/focused-attempt1.json",
+      "bytes": 326,
+      "sha256": "ea459971a50ad38a9bdb525e188c9a274bccd3233b0d9192577ef130d363274f"
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-source18-keychain-admission/focused-attempt1.log",
+      "bytes": 132,
+      "sha256": "5f9d8d995f68d0608e4f8d0b3659bf61f80f73aa0932d949d5c049454742deb7"
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-source18-keychain-admission/focused-attempt2.json",
+      "bytes": 372,
+      "sha256": "a70824c8ef3b234f80d2fd5ff8b03bf8d2548c8b6a158c822d3606d1c40ecf0b"
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-source18-keychain-admission/focused-attempt2.log",
+      "bytes": 145,
+      "sha256": "ff6579cfbcc5a3b42a832a6a0db49d9615c5a3d34851372eee9bfacb82152c00"
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-source18-keychain-admission/focused-final.json",
+      "bytes": 468,
+      "sha256": "f2feece084748be0259d5a832457c37e037f9dac2afbf8e2d3aed2b895d9d663"
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-source18-keychain-admission/focused-final.log",
+      "bytes": 146,
+      "sha256": "a390ea7cb58c4800e67528ce60caf8ec046c475b5c7afa3d7d3a2f4db814ec4f"
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-source18-keychain-admission/primary-cache-peer-review.json",
+      "bytes": 17113,
+      "sha256": "03293b8f7cea392dfd9cb3c3a4ba31fe8afde3444a5f80514f87f74709022f49"
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-source18-keychain-admission/receipt.json",
+      "bytes": 7859,
+      "sha256": "6b0984aef864828d7955f21734ab84eb3ebc4f44b11876df2a06ce1bf28bf596"
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-source18-keychain-admission/source-check.json",
+      "bytes": 2922,
+      "sha256": "9b31871b92bdc85a8828246353fd67655d792e8934d33d0d85dde365e70cb3f1"
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-source18-keychain-admission/source18-account-upgrade-keychain-create.json",
+      "bytes": 506,
+      "sha256": "7246d5834ce17be0d0f176980ad679557ef6a5b47312704717e1294bb9b43c95"
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-source18-keychain-admission/source18-account-upgrade-keychain.json",
+      "bytes": 3572,
+      "sha256": "85e54a4e216a00b061b3999cdb5f79ade0bc2a92ce2efc19c1442823efc0353a"
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-source18-keychain-admission/source18-diagnosis.json",
+      "bytes": 6039,
+      "sha256": "b4cd9b56d0a58d3e61ce592b387595c4e6acddd42d373125891ccbed82d917aa"
+    },
+    {
+      "path": "tools/mouse665-account-upgrade-evidence.py",
+      "bytes": 22832,
+      "sha256": "22a7b866c7b7e02973062c20f0bb9523b893cea5407cad14d7056f8b2344a7e1"
+    },
+    {
+      "path": "tools/mouse665-account-upgrade.py",
+      "bytes": 21924,
+      "sha256": "33a2735bda4c26f66fb09ae983c4d43d45f77875752a4081f16494443118b86a"
+    },
+    {
+      "path": "tools/mouse665-keychain-consent-evidence.py",
+      "bytes": 25495,
+      "sha256": "e18128d649d7e1b34b37497be68317d932aca23ef128b59c4b370db6e89d179d"
+    },
+    {
+      "path": "tools/mouse665-keychain-consent.py",
+      "bytes": 28220,
+      "sha256": "dae1d1c495c1c27b4e4170a93e97fe7880b1f7bc4142fb365b7aae85cbeb618e"
+    },
+    {
+      "path": "tools/mouse665-keychain-consent.swift",
+      "bytes": 50266,
+      "sha256": "31b01b6dc03b3b9c60552eadb49af3bae7d4ffdc66a2fe9f4f52e72d7b63f000"
+    },
+    {
+      "path": "tools/test_mouse665_account_upgrade_evidence.py",
+      "bytes": 20159,
+      "sha256": "6468693440a79f0a4d6dcc2bde0690ac99a05f61a1f6402d75ef99e6679aab00"
+    },
+    {
+      "path": "tools/test_mouse665_keychain_consent.py",
+      "bytes": 41596,
+      "sha256": "c79fb45fa34b52cbf880c66923c9d83378fd0d72cb62c816a90cc0f13cc91cea"
+    }
+  ],
+  "peer": {
+    "path": "/mouse65-artifacts/source19-keychain-admission-peer/receipt-c5d1-approved.json",
+    "bytes": 9668,
+    "sha256": "be2729ac6618c86d2582b30c595d19bbd9c064d9f7914cf7113eddcff8ffe799"
+  },
+  "rootReview": "Read exact seven code/test deltas and existing actual caller; no additional acceptance blocker identified.",
+  "testsRerun": false,
+  "actualDarwinPending": true
+}

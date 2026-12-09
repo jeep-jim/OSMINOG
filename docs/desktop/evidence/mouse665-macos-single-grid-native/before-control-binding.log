@@ -1,0 +1,14 @@
+F
+======================================================================
+FAIL: test_all_native_pages_geometry_and_trusted_event_refusals (__main__.SingleGridGestureContracts.test_all_native_pages_geometry_and_trusted_event_refusals)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/mouse65-macos-single-grid-proof/tools/test_mouse665_gestures_evidence.py", line 447, in test_all_native_pages_geometry_and_trusted_event_refusals
+    with self.assertRaises(ValueError): self.checked(facts)
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: ValueError not raised
+
+----------------------------------------------------------------------
+Ran 1 test in 0.769s
+
+FAILED (failures=1)

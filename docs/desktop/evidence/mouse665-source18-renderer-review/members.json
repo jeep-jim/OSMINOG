@@ -1,0 +1,2249 @@
+[
+  {
+    "path": "account65-contracts.log",
+    "size": 39225,
+    "compressedSize": 8153,
+    "crc32": 818093965,
+    "sha256": "546791f9d1d4d9206c3e7d0b50bec1f3f27fe87c1661b3a4fae3796e257e06e7"
+  },
+  {
+    "path": "avatar-renderer.log",
+    "size": 934,
+    "compressedSize": 443,
+    "crc32": 3835557304,
+    "sha256": "85c3941dd49d2a2cf360e64366cd25e78425bc2371735d91a9dcb6436ff3fb19"
+  },
+  {
+    "path": "avatar-contracts.log",
+    "size": 19003,
+    "compressedSize": 4543,
+    "crc32": 1135331659,
+    "sha256": "f7a04610804ba7705449da0b2ba5713dd9c97674418efacd8fc366a77ef49e28"
+  },
+  {
+    "path": "avatar-pixel-contracts.log",
+    "size": 1632,
+    "compressedSize": 434,
+    "crc32": 3225254611,
+    "sha256": "791338e8e51b81c745f7b4decb282e63dbb66837a69443798272fccd28f79542"
+  },
+  {
+    "path": "avatars/avatar-dark.png",
+    "size": 231647,
+    "compressedSize": 228806,
+    "crc32": 1037044110,
+    "sha256": "b35ae3c951700631314c55513967a4eb4549fc59b41518dd7aa4d8a0b187b488"
+  },
+  {
+    "path": "avatars/avatar-light-800x600.png",
+    "size": 149122,
+    "compressedSize": 147728,
+    "crc32": 2378370039,
+    "sha256": "c8296bd6a3b9210d2ee62990225555fff893e69bf990cdf134c6d80917abbf32"
+  },
+  {
+    "path": "avatars/avatar-save-refused.png",
+    "size": 227575,
+    "compressedSize": 224914,
+    "crc32": 3170529202,
+    "sha256": "d9b1602c856234eeacb93512c15b9c73f3c1659155bdf1d0936b43c064d8ecea"
+  },
+  {
+    "path": "avatars/avatar-ui-result.json",
+    "size": 16911,
+    "compressedSize": 1067,
+    "crc32": 3841546050,
+    "sha256": "a1c75673b1cf35aadf22a3f04e671b527067c11d315a2aa1c1d590d9e7e580a5"
+  },
+  {
+    "path": "capture-preservation65/darwin-address-menu-button-frozen.png",
+    "size": 300613,
+    "compressedSize": 281762,
+    "crc32": 149939591,
+    "sha256": "405ceea25c0928a59c3060d7954087bba184c624d079f5cf1fbc9e667cd0d77a"
+  },
+  {
+    "path": "capture-preservation65/darwin-address-menu-button-source.png",
+    "size": 169325,
+    "compressedSize": 157678,
+    "crc32": 3531011022,
+    "sha256": "14b22368cb2dc1bbe0bcecf8dfa2aa38dfdefd63aadc0343b0f56a005084db87"
+  },
+  {
+    "path": "capture-preservation65/darwin-address-menu-keyboard-command-frozen.png",
+    "size": 300352,
+    "compressedSize": 281523,
+    "crc32": 3814729575,
+    "sha256": "4284d393d29a9d642951de937f5342dde47e48e63cdb43b89ef5ae031b470b20"
+  },
+  {
+    "path": "capture-preservation65/darwin-address-menu-keyboard-command-source.png",
+    "size": 169104,
+    "compressedSize": 157448,
+    "crc32": 2953900672,
+    "sha256": "d666870726951ad687d39528620831925e6cb1bb1d0fa4b04aa908d0bcf805b5"
+  },
+  {
+    "path": "capture-preservation65/darwin-hints-button-frozen.png",
+    "size": 146591,
+    "compressedSize": 129573,
+    "crc32": 887492828,
+    "sha256": "312a4082ad7f4926679b6afad6f0ce3680ddfc2bd3b124505845170be864b884"
+  },
+  {
+    "path": "capture-preservation65/darwin-hints-button-source.png",
+    "size": 88241,
+    "compressedSize": 83428,
+    "crc32": 698703970,
+    "sha256": "691c147f164a0dd6cbbcabe0e41608cb964a029b75d1f7ff073656238281dae8"
+  },
+  {
+    "path": "capture-preservation65/darwin-hints-keyboard-command-frozen.png",
+    "size": 146346,
+    "compressedSize": 129285,
+    "crc32": 57366714,
+    "sha256": "4470c1f6b90f3671da98b1de552ceb8144ed09272304ed1083f63c544c3bd920"
+  },
+  {
+    "path": "capture-preservation65/darwin-hints-keyboard-command-source.png",
+    "size": 87986,
+    "compressedSize": 83114,
+    "crc32": 199676777,
+    "sha256": "9af04d23fb3d4af7f51c5692bd54038031edaf5b5c44510856c5bc9830b0e165"
+  },
+  {
+    "path": "capture-preservation65/darwin-library-button-frozen.png",
+    "size": 271640,
+    "compressedSize": 253930,
+    "crc32": 1163733196,
+    "sha256": "c2a80a28a9488166fa331056b033b5d65d7de6ecfb9ea9b2f38f0c1fdbb16ce4"
+  },
+  {
+    "path": "capture-preservation65/darwin-library-button-source.png",
+    "size": 149432,
+    "compressedSize": 141966,
+    "crc32": 1231813461,
+    "sha256": "e76ca39500c519e6c39fa9e313190e1d626c1377f37720020d50be538266888d"
+  },
+  {
+    "path": "capture-preservation65/darwin-library-keyboard-command-frozen.png",
+    "size": 271752,
+    "compressedSize": 254233,
+    "crc32": 2246045320,
+    "sha256": "23a984d6b223613f0600e5fd67eb01ea17c0b5d822e7cfee2a09a5d468a5e413"
+  },
+  {
+    "path": "capture-preservation65/darwin-library-keyboard-command-source.png",
+    "size": 149491,
+    "compressedSize": 142029,
+    "crc32": 1943596012,
+    "sha256": "f619caa313f8029bfb202d255fd143dc3086f9f559d7171884d8867a330718b8"
+  },
+  {
+    "path": "capture-preservation65/darwin-nora-button-frozen.png",
+    "size": 163753,
+    "compressedSize": 149957,
+    "crc32": 3051950255,
+    "sha256": "2f609342146dbc9289384ddd0e268d292d5ae3aeda40d37d4b40b3474b66e5be"
+  },
+  {
+    "path": "capture-preservation65/darwin-nora-keyboard-command-frozen.png",
+    "size": 163753,
+    "compressedSize": 149957,
+    "crc32": 3051950255,
+    "sha256": "2f609342146dbc9289384ddd0e268d292d5ae3aeda40d37d4b40b3474b66e5be"
+  },
+  {
+    "path": "capture-preservation65/darwin-nora-button-source.png",
+    "size": 102226,
+    "compressedSize": 97977,
+    "crc32": 2803491602,
+    "sha256": "7fa3377dc75a15ed3dddcf3f7e1d1f13a3d0b2bfb6c236e61e5a4e5d3a41145c"
+  },
+  {
+    "path": "capture-preservation65/darwin-nora-keyboard-command-source.png",
+    "size": 102226,
+    "compressedSize": 97977,
+    "crc32": 2803491602,
+    "sha256": "7fa3377dc75a15ed3dddcf3f7e1d1f13a3d0b2bfb6c236e61e5a4e5d3a41145c"
+  },
+  {
+    "path": "capture-preservation65/darwin-room-tabs-button-frozen.png",
+    "size": 162384,
+    "compressedSize": 146386,
+    "crc32": 3966268051,
+    "sha256": "9a04cbbe2a01181ab446b4bfd890a7f338e687114b2c922f01f44f880021fc19"
+  },
+  {
+    "path": "capture-preservation65/darwin-room-tabs-button-source.png",
+    "size": 104570,
+    "compressedSize": 99636,
+    "crc32": 1482312211,
+    "sha256": "d53db1881274ae02e61da27739481f01ae84c81e9248c15015cebcdaff33d71a"
+  },
+  {
+    "path": "capture-preservation65/darwin-room-tabs-keyboard-command-frozen.png",
+    "size": 162083,
+    "compressedSize": 145987,
+    "crc32": 2364546465,
+    "sha256": "6b9c797ab7fe76d78d6d012b7b32432cea498aeb5fc24bafe37fdb6d15ee9749"
+  },
+  {
+    "path": "capture-preservation65/darwin-room-tabs-keyboard-command-source.png",
+    "size": 104359,
+    "compressedSize": 99488,
+    "crc32": 1806101585,
+    "sha256": "f58ae8bedea175a89221fdd9c94030322ead11b256f66fa634a8a7fab44028d4"
+  },
+  {
+    "path": "capture-preservation65/darwin-settings-button-source.png",
+    "size": 290906,
+    "compressedSize": 284350,
+    "crc32": 1025409488,
+    "sha256": "a60602284cceb0ca950a6130467307ab42ae3e6018648532ad99072e6a837464"
+  },
+  {
+    "path": "capture-preservation65/darwin-settings-button-frozen.png",
+    "size": 522317,
+    "compressedSize": 509853,
+    "crc32": 1845435006,
+    "sha256": "7d275f485883d95246402e8806c550cef7a9ed43228afcb005e0dba17d8cf9e8"
+  },
+  {
+    "path": "capture-preservation65/darwin-settings-keyboard-command-frozen.png",
+    "size": 522339,
+    "compressedSize": 509832,
+    "crc32": 1293970731,
+    "sha256": "ae8d5ab44247fb286f709423050f6484d8face57969e67a367eb2247de186dcc"
+  },
+  {
+    "path": "capture-preservation65/darwin-settings-keyboard-command-source.png",
+    "size": 290875,
+    "compressedSize": 284145,
+    "crc32": 1768224668,
+    "sha256": "06823a816b73b5c654be7acfb450d0d0df6956548621ae80aa0aa9d8af58978b"
+  },
+  {
+    "path": "capture-preservation65/darwin-temperature-button-frozen.png",
+    "size": 167572,
+    "compressedSize": 152751,
+    "crc32": 2134207526,
+    "sha256": "3d32af2b98d8b592712bc73e07ba251f58669589fab964db21e2fa56f9f93a45"
+  },
+  {
+    "path": "capture-preservation65/darwin-temperature-button-source.png",
+    "size": 103820,
+    "compressedSize": 99833,
+    "crc32": 3857471852,
+    "sha256": "73d9e9c7a48dd6fc510d8ed4e0692b2a7e4181b10b0f30c19d45ab1b3a8618d9"
+  },
+  {
+    "path": "capture-preservation65/darwin-temperature-keyboard-command-frozen.png",
+    "size": 167671,
+    "compressedSize": 152852,
+    "crc32": 2784485877,
+    "sha256": "2d692acafa73ce6ac4518e2a8a63c600fb908f4c9545b37e6f83071d5a306435"
+  },
+  {
+    "path": "capture-preservation65/darwin-temperature-keyboard-command-source.png",
+    "size": 103793,
+    "compressedSize": 99819,
+    "crc32": 3742430361,
+    "sha256": "26e5bfac88d1163fd399a9d72af4573e5138242899b572c2bac4399aafefcfd2"
+  },
+  {
+    "path": "capture-preservation65/progress.json",
+    "size": 179519,
+    "compressedSize": 7880,
+    "crc32": 279739594,
+    "sha256": "7e113b3a0ee65972e6e19a3eb27ba544efcf4c35bcc791e80788efb92389c530"
+  },
+  {
+    "path": "capture-preservation65/summary.json",
+    "size": 197887,
+    "compressedSize": 9266,
+    "crc32": 1715135698,
+    "sha256": "140064749fd167ad5e17444a86277278d51ca4643608f221bf43c7b936ca0c7e"
+  },
+  {
+    "path": "capture-preservation65/win32-address-menu-button-frozen.png",
+    "size": 303633,
+    "compressedSize": 286509,
+    "crc32": 2020155345,
+    "sha256": "0dab0e79c9a38006381c322414a4ea5805f0b21fbe2bd806d60f2d842e079154"
+  },
+  {
+    "path": "capture-preservation65/win32-address-menu-button-source.png",
+    "size": 172309,
+    "compressedSize": 164101,
+    "crc32": 1893061557,
+    "sha256": "4a4d2374392653bfed589aa699bb733b1854f2cb6d47edee9c21fba4d22e7036"
+  },
+  {
+    "path": "capture-preservation65/win32-address-menu-keyboard-command-frozen.png",
+    "size": 303441,
+    "compressedSize": 286270,
+    "crc32": 534028765,
+    "sha256": "9c6db9f2ef461f330ba7ccf266a196ac995faacda05b961feb56d2c0b11fa5c0"
+  },
+  {
+    "path": "capture-preservation65/win32-address-menu-keyboard-command-source.png",
+    "size": 172079,
+    "compressedSize": 163912,
+    "crc32": 4108755036,
+    "sha256": "3bef16a7f028114defefcc7204293372cbfd0ed617d5cd70dfc8f2b3e0cef506"
+  },
+  {
+    "path": "capture-preservation65/win32-hints-button-frozen.png",
+    "size": 157601,
+    "compressedSize": 141346,
+    "crc32": 3465812693,
+    "sha256": "54410cc49566d8cd81af4e922b934d25f43e16f0f8b3faf36754325b363cac67"
+  },
+  {
+    "path": "capture-preservation65/win32-hints-button-source.png",
+    "size": 94291,
+    "compressedSize": 89285,
+    "crc32": 4112206071,
+    "sha256": "9bc0eb65330a63ecb5a81a2f5ba82dbe721ca76921eab609f57892b7cfe8d52d"
+  },
+  {
+    "path": "capture-preservation65/win32-hints-keyboard-command-frozen.png",
+    "size": 157543,
+    "compressedSize": 141320,
+    "crc32": 220184928,
+    "sha256": "48748cd996e6548f1d4bb8d9e33b949193c30ed8268dd4c7d9b0ce3e0c1aac1b"
+  },
+  {
+    "path": "capture-preservation65/win32-hints-keyboard-command-source.png",
+    "size": 94112,
+    "compressedSize": 89099,
+    "crc32": 2128568399,
+    "sha256": "b719881ce208d5c16261fcee24d5381336f761b66963c49a580a6f329013f285"
+  },
+  {
+    "path": "capture-preservation65/win32-library-button-frozen.png",
+    "size": 274152,
+    "compressedSize": 258699,
+    "crc32": 1903052400,
+    "sha256": "daffffd080890199d78d81863e6b187b19280315dbc4f87d33d16b5280734922"
+  },
+  {
+    "path": "capture-preservation65/win32-library-button-source.png",
+    "size": 151293,
+    "compressedSize": 144652,
+    "crc32": 3568934064,
+    "sha256": "21667a1fddf326471143cf43ac9b02579f6d7dad2eb7c33a942ef74c70a1388d"
+  },
+  {
+    "path": "capture-preservation65/win32-library-keyboard-command-frozen.png",
+    "size": 274067,
+    "compressedSize": 258575,
+    "crc32": 3887966674,
+    "sha256": "82537bc66f21023eb7d1374ca231964ac297360b9d2ff9e0e399cc02f0cbe875"
+  },
+  {
+    "path": "capture-preservation65/win32-library-keyboard-command-source.png",
+    "size": 151361,
+    "compressedSize": 144722,
+    "crc32": 2001528247,
+    "sha256": "9847144bab883e09ff02ec4700cfa6f72d1ea26a795f2fa4d905a3a61f4f61ae"
+  },
+  {
+    "path": "capture-preservation65/win32-nora-button-frozen.png",
+    "size": 165491,
+    "compressedSize": 152532,
+    "crc32": 1018029830,
+    "sha256": "561ce4e1a307bd6ca9b527819f5a971453967f6c58c6c2e9603562720bca7531"
+  },
+  {
+    "path": "capture-preservation65/win32-nora-button-source.png",
+    "size": 102421,
+    "compressedSize": 98106,
+    "crc32": 4235363502,
+    "sha256": "926b6cacd65645bf4fe587abce9e586e78ff0b58a4d1e0265863705113203478"
+  },
+  {
+    "path": "capture-preservation65/win32-nora-keyboard-command-frozen.png",
+    "size": 165491,
+    "compressedSize": 152532,
+    "crc32": 1018029830,
+    "sha256": "561ce4e1a307bd6ca9b527819f5a971453967f6c58c6c2e9603562720bca7531"
+  },
+  {
+    "path": "capture-preservation65/win32-nora-keyboard-command-source.png",
+    "size": 102421,
+    "compressedSize": 98106,
+    "crc32": 4235363502,
+    "sha256": "926b6cacd65645bf4fe587abce9e586e78ff0b58a4d1e0265863705113203478"
+  },
+  {
+    "path": "capture-preservation65/win32-settings-button-frozen.png",
+    "size": 508110,
+    "compressedSize": 493685,
+    "crc32": 4278700456,
+    "sha256": "763e15d2657232a0a343b7427925cc479e722b22f97b01f55604ddfe711da413"
+  },
+  {
+    "path": "capture-preservation65/win32-settings-button-source.png",
+    "size": 282276,
+    "compressedSize": 276019,
+    "crc32": 449183081,
+    "sha256": "a238486e5fac09e3ac4aa9d9140a856e53da5a6626f50ba1e3bc1c3c9a087059"
+  },
+  {
+    "path": "capture-preservation65/win32-settings-keyboard-command-frozen.png",
+    "size": 507967,
+    "compressedSize": 493536,
+    "crc32": 2597518547,
+    "sha256": "f2ac4465e6ea897eb7be422b59253bd67d54a139dd1cd035ebf263f4d99c2aff"
+  },
+  {
+    "path": "capture-preservation65/win32-settings-keyboard-command-source.png",
+    "size": 282091,
+    "compressedSize": 276133,
+    "crc32": 1319806788,
+    "sha256": "6f7f875fb8bb0fc2ea75502c3b7b0b0adc690f519c2a7b77f2a2ead90604cc17"
+  },
+  {
+    "path": "capture-preservation65/win32-temperature-button-frozen.png",
+    "size": 176209,
+    "compressedSize": 162324,
+    "crc32": 1060749392,
+    "sha256": "19a26678110f69e9a29a6e1fcc76055cf15143771e6d86ef07879e2ca1ab2f76"
+  },
+  {
+    "path": "capture-preservation65/win32-temperature-button-source.png",
+    "size": 107491,
+    "compressedSize": 102953,
+    "crc32": 729991812,
+    "sha256": "e3602aaab6ec985126240ef2e95530e65a66a603f420782dc9aada3c4339a5df"
+  },
+  {
+    "path": "capture-preservation65/win32-temperature-keyboard-command-source.png",
+    "size": 107397,
+    "compressedSize": 102853,
+    "crc32": 2100740429,
+    "sha256": "daad49fcd1998779e9953d8d6e09e807780607b46c805eb98375d88d1220427f"
+  },
+  {
+    "path": "capture-preservation65/win32-temperature-keyboard-command-frozen.png",
+    "size": 176222,
+    "compressedSize": 162351,
+    "crc32": 955110326,
+    "sha256": "fe8dc7ef380d3d4d4132143736347c169e710ae2730e817555fdcbf9e44aff8d"
+  },
+  {
+    "path": "capture-preservation65-ui.log",
+    "size": 48,
+    "compressedSize": 50,
+    "crc32": 3969941525,
+    "sha256": "20d57301fa3bd1c115016443f54c8ec717fc7e56b105aed392e141a7d788d3c5"
+  },
+  {
+    "path": "capture-reader-contracts.log",
+    "size": 1873,
+    "compressedSize": 420,
+    "crc32": 2502741775,
+    "sha256": "ea1d3a5b3927ac83141e74567ea175fc9f353d169c393f5d38a9102bdb660f5c"
+  },
+  {
+    "path": "capture64/capture64-copied.png",
+    "size": 22012,
+    "compressedSize": 11313,
+    "crc32": 2919912619,
+    "sha256": "b54b28181dff4c8a06a8eb3a63386ba2d84424cb2bac511cbabe481acc3771ac"
+  },
+  {
+    "path": "capture64/capture64-dark-copy.png",
+    "size": 31291,
+    "compressedSize": 26969,
+    "crc32": 2625683977,
+    "sha256": "1a874528862a6479ba610f13b8e65af21b2a0a119ef599bca18b06a09eea276f"
+  },
+  {
+    "path": "capture64/capture64-dark-eyedropper.png",
+    "size": 37480,
+    "compressedSize": 32818,
+    "crc32": 4284183248,
+    "sha256": "6167be226c7ad3cb7c8cc1321642b3c30495df276d9335b6105f2a9d3d321a60"
+  },
+  {
+    "path": "capture64/capture64-dark-fragment.png",
+    "size": 32284,
+    "compressedSize": 27644,
+    "crc32": 3298220519,
+    "sha256": "1c7e142d7e23612c24d349ac27147f2a36532abbd5f806af0d141b1653d71cad"
+  },
+  {
+    "path": "capture64/capture64-dark-inline.png",
+    "size": 35454,
+    "compressedSize": 30823,
+    "crc32": 4089812298,
+    "sha256": "06883235f4f9003f7d27a192279a69bc703a4da2817103ad91fa2e869f38828c"
+  },
+  {
+    "path": "capture64/capture64-light-palette.png",
+    "size": 66811,
+    "compressedSize": 63285,
+    "crc32": 163375039,
+    "sha256": "1b0f9db90100a9d36c5872ad238a69af9a9619b8be9cf0fedadfbcd675c9835a"
+  },
+  {
+    "path": "capture64-ui.log",
+    "size": 32,
+    "compressedSize": 34,
+    "crc32": 1630001608,
+    "sha256": "833a9bf1fdad9af7f6491fa45186899554153428856541f455771a27a1222e07"
+  },
+  {
+    "path": "capture64/summary.json",
+    "size": 20443,
+    "compressedSize": 2397,
+    "crc32": 128838643,
+    "sha256": "b855dac4dba76383b527ff59f80d7ee1a16f998772bbaef7158995e1a5b2ae41"
+  },
+  {
+    "path": "chromium-apparmor.profile",
+    "size": 173,
+    "compressedSize": 137,
+    "crc32": 3314601789,
+    "sha256": "3196a1753d30717c624359436e48a0fbb5b20dcae20e7db94fb148c1e6245659"
+  },
+  {
+    "path": "controls-reader-contracts.log",
+    "size": 3693,
+    "compressedSize": 769,
+    "crc32": 504979691,
+    "sha256": "f62631b042ff25554164775ec5f137b9b132d60fb378703d5b6b025487a94059"
+  },
+  {
+    "path": "document-contracts.log",
+    "size": 11302,
+    "compressedSize": 2623,
+    "crc32": 4221153580,
+    "sha256": "9e8a42763d9d5a85c1179a1a5610458a5083fa0cc682a420aec97b3930b78d84"
+  },
+  {
+    "path": "document-reader-contracts.log",
+    "size": 690,
+    "compressedSize": 226,
+    "crc32": 835937924,
+    "sha256": "450aca1c8fa49a5edb432209c3ead5239c4992c7e8783dfba5784289431cef6c"
+  },
+  {
+    "path": "documents/dark-docx.png",
+    "size": 28413,
+    "compressedSize": 24034,
+    "crc32": 4057332005,
+    "sha256": "6e8a2398f3d99320613236f64e72c3dca819117a38ad30452922924c45971db3"
+  },
+  {
+    "path": "documents/dark-image.png",
+    "size": 25328,
+    "compressedSize": 18407,
+    "crc32": 3271057650,
+    "sha256": "3cb5114339a16ce74bca990367e31f52f099e154b7844ca397c8a92defc00385"
+  },
+  {
+    "path": "documents/dark-pdf.png",
+    "size": 23873,
+    "compressedSize": 19850,
+    "crc32": 3753939536,
+    "sha256": "3fc4dcd721f72ba043f8116bcb3b492c57b2544c65405bfaccc4bf94c3efb31b"
+  },
+  {
+    "path": "documents/dark-svg.png",
+    "size": 27846,
+    "compressedSize": 24988,
+    "crc32": 4174798257,
+    "sha256": "4546337ff2bb046c9456e98eb8e96779ba935588087f7e391d461b0e6537362b"
+  },
+  {
+    "path": "documents/dark-xlsx.png",
+    "size": 39786,
+    "compressedSize": 34786,
+    "crc32": 3543636678,
+    "sha256": "749ff9ed2364610a9e2706ed4db74c8d26561f5525cced5fba4e5b1de95608ee"
+  },
+  {
+    "path": "documents/documents-ui.json",
+    "size": 40634,
+    "compressedSize": 4250,
+    "crc32": 3549194964,
+    "sha256": "d53a6e00f147e7f976c8feace00d6e4b3f103250dfcd9b6aa3a138716aa67aa3"
+  },
+  {
+    "path": "documents/light-docx.png",
+    "size": 28584,
+    "compressedSize": 24210,
+    "crc32": 2445599591,
+    "sha256": "3c92a2dc2a6276fb1f06c35507be26b5e52798209fc5666e6a37f4afe0130989"
+  },
+  {
+    "path": "documents/light-image.png",
+    "size": 25790,
+    "compressedSize": 19000,
+    "crc32": 1494705820,
+    "sha256": "f6b8fcbed8781372516c7aa8b4375a49f18fadd1727bd6cf9f346a2c0409b195"
+  },
+  {
+    "path": "documents/light-pdf.png",
+    "size": 24178,
+    "compressedSize": 20113,
+    "crc32": 3680361846,
+    "sha256": "da9de9b0015f800d2540ca6e80ace64db79d261bfd6d7a82c8051076e2162102"
+  },
+  {
+    "path": "documents/light-svg.png",
+    "size": 28345,
+    "compressedSize": 25671,
+    "crc32": 62144839,
+    "sha256": "42a7785ba51d9217f4b94994a77b0cbd9f0a6766fd5672ea80a60a7993fce6be"
+  },
+  {
+    "path": "documents/light-xlsx.png",
+    "size": 39400,
+    "compressedSize": 34337,
+    "crc32": 1654207877,
+    "sha256": "08895c166196f65d43b82970c1ff1d1f6a27ed117d54b4976a96f5b9e63fffef"
+  },
+  {
+    "path": "documents/renderer-fixture-Mouse625-original.docx",
+    "size": 2584,
+    "compressedSize": 1992,
+    "crc32": 2303926776,
+    "sha256": "4ff8b9db5b8159760aac4df73703fe98411f4b4f5884e67ca9174fb0af3a861e"
+  },
+  {
+    "path": "documents/renderer-fixture-Mouse625-original.pdf",
+    "size": 595,
+    "compressedSize": 310,
+    "crc32": 4079771750,
+    "sha256": "3b210eaeec0b742d89985e20ccbb233782b0b66b11e691c21d160c240691dfc2"
+  },
+  {
+    "path": "documents/renderer-fixture-Mouse625-original.xlsx",
+    "size": 3023,
+    "compressedSize": 2242,
+    "crc32": 1616169301,
+    "sha256": "42c31a79a9ea0cfc7d9b41bdc748d280a84596a086b70edc6909b69012e8c812"
+  },
+  {
+    "path": "documents/renderer-fixture-landscape.png",
+    "size": 454397,
+    "compressedSize": 440942,
+    "crc32": 1763710659,
+    "sha256": "a4e38b514c02b10750c65a031907b7cb2fe22ebf9a2113ee6ab4524b4a782b72"
+  },
+  {
+    "path": "documents/renderer-fixture-safe-image.svg",
+    "size": 296,
+    "compressedSize": 203,
+    "crc32": 3149204820,
+    "sha256": "833948f03dd63f79e993a4fab8259405bea846cee38b1732664dfb86065aa3fe"
+  },
+  {
+    "path": "documents-ui.log",
+    "size": 24,
+    "compressedSize": 26,
+    "crc32": 1051689519,
+    "sha256": "70796d36bde36fa00a229b34128e0b3fda2cfa91c849c88698209a800008016c"
+  },
+  {
+    "path": "gesture65-contracts.log",
+    "size": 35442,
+    "compressedSize": 7397,
+    "crc32": 4110216059,
+    "sha256": "180f7b522d40af0a204e4cfb8f74985b88e586f3e254186082083527b1d4c4b9"
+  },
+  {
+    "path": "glass-capture-contracts.log",
+    "size": 1797,
+    "compressedSize": 571,
+    "crc32": 3943087088,
+    "sha256": "e44bf6da46ce293f3d34bb2ebd822eb6433baae2e8fea9c6f21504f38749d87c"
+  },
+  {
+    "path": "editing-tools-contracts.log",
+    "size": 35439,
+    "compressedSize": 7369,
+    "crc32": 4254901087,
+    "sha256": "d85fa363d6f25da7f2cb2bc66e6dc0c507eee14d526a034258e6299c15d7d511"
+  },
+  {
+    "path": "glass-persistence-contracts.log",
+    "size": 957,
+    "compressedSize": 356,
+    "crc32": 2736880185,
+    "sha256": "57a1536a43c738cca7862ce2fedb9a7a803849b7d0f287a7b1d3d769d232b694"
+  },
+  {
+    "path": "identity65-contracts.log",
+    "size": 12208,
+    "compressedSize": 2953,
+    "crc32": 3243113667,
+    "sha256": "3cc98ca55264b69d454a1b197470bf963dfb9fab62c81804229214564e0e5420"
+  },
+  {
+    "path": "input-anchor/input-dark-editable.png",
+    "size": 30268,
+    "compressedSize": 26290,
+    "crc32": 3196534445,
+    "sha256": "327e8dd049c0a0d51d765523aee6e8367281dbb8f70d4e74e51f77bfaac228fc"
+  },
+  {
+    "path": "input-anchor/input-dark-above.png",
+    "size": 25158,
+    "compressedSize": 21036,
+    "crc32": 719708893,
+    "sha256": "31bbda2ca5c8fc9a4cefe4dd662ee0a19e0e1a6843cf0d9217f33b507279a060"
+  },
+  {
+    "path": "input-anchor/input-light-above.png",
+    "size": 28473,
+    "compressedSize": 24358,
+    "crc32": 3818861240,
+    "sha256": "02669c20f44d83cf5fbc3b55958c453fd266de30da537ab5a59b35e215fc1eb4"
+  },
+  {
+    "path": "input-anchor/input-light-editable.png",
+    "size": 29852,
+    "compressedSize": 25665,
+    "crc32": 2442736194,
+    "sha256": "123b1486692ffaddb15858adf099af4b0d3e8bed8fd64536de27cd6fe28cfb53"
+  },
+  {
+    "path": "input-anchor/summary.json",
+    "size": 107474,
+    "compressedSize": 6714,
+    "crc32": 421054217,
+    "sha256": "9fd169ff25510abcd883f511e137e78d93f5f750aaf0bcd0fb0b8eae95e5e045"
+  },
+  {
+    "path": "input-anchor-contracts.log",
+    "size": 21004,
+    "compressedSize": 4594,
+    "crc32": 2618727095,
+    "sha256": "a3ae97320178b0ccbdedf09de5be02a58c721f99791d7cb14c1a0c033ab82d3d"
+  },
+  {
+    "path": "input-anchor-ui.log",
+    "size": 37,
+    "compressedSize": 39,
+    "crc32": 3417437419,
+    "sha256": "e59754a90b7e71a12971f683fe038dc6eb14392f3ab09be371e4a93b8707d98e"
+  },
+  {
+    "path": "input-typing-reader-contracts.log",
+    "size": 1491,
+    "compressedSize": 395,
+    "crc32": 2631249031,
+    "sha256": "73a96fde8c7b4347262c4802ae5e7fd1c031f9ff587b9f09e44df0096767147a"
+  },
+  {
+    "path": "library-thumbnail-contracts.log",
+    "size": 2265,
+    "compressedSize": 636,
+    "crc32": 3204105629,
+    "sha256": "7d1168a291120236d0dc29867656f856cb886b5e6efa0be7bb7026a06543ff37"
+  },
+  {
+    "path": "material-fixture-contracts.log",
+    "size": 5033,
+    "compressedSize": 1087,
+    "crc32": 2825100533,
+    "sha256": "29a5add831ce84abd8d4486a40c5327370dd1991f0b676ab9d73953c5eaebf8e"
+  },
+  {
+    "path": "native-entrypoint-contracts.log",
+    "size": 1983,
+    "compressedSize": 490,
+    "crc32": 2010591004,
+    "sha256": "6368ea66829cf85d0322483b11ae72dd1c3a8602d6a97fc1850414b8bdf8cdf7"
+  },
+  {
+    "path": "native-pointer-contracts.log",
+    "size": 18567,
+    "compressedSize": 4141,
+    "crc32": 1377259720,
+    "sha256": "379ef32d7e7be57696be2b8dda0e06506da8818f57251374cbd7c495580b5875"
+  },
+  {
+    "path": "notebook/exported-note.md",
+    "size": 50,
+    "compressedSize": 47,
+    "crc32": 1807713464,
+    "sha256": "3e64c2225eb873a280553a40741002c1671e2f6722f85d01769ddf859126e56c"
+  },
+  {
+    "path": "notebook/exported-note.txt",
+    "size": 50,
+    "compressedSize": 47,
+    "crc32": 1807713464,
+    "sha256": "3e64c2225eb873a280553a40741002c1671e2f6722f85d01769ddf859126e56c"
+  },
+  {
+    "path": "notebook/fixture-landscape.png",
+    "size": 6140,
+    "compressedSize": 5328,
+    "crc32": 1371995706,
+    "sha256": "157cfb0f693d49a7dd7cc255819d32a9cdbe2246a430fe79cf2848032219e8c1"
+  },
+  {
+    "path": "notebook/notebook-dark-preview.png",
+    "size": 107644,
+    "compressedSize": 103621,
+    "crc32": 1556445959,
+    "sha256": "4f8d9de8da92bbabe05317a437f2155b540e2adee679bd27b3ec0bf90919554f"
+  },
+  {
+    "path": "notebook/fixture-portrait.png",
+    "size": 6067,
+    "compressedSize": 5236,
+    "crc32": 2196191894,
+    "sha256": "fce1f985df949944d17902900190eb66ba655b029b2343ce0a671e6393e1850b"
+  },
+  {
+    "path": "notebook/notebook-light-preview.png",
+    "size": 111883,
+    "compressedSize": 108097,
+    "crc32": 1235203279,
+    "sha256": "58d5906ee72292b1288d053b092e856d1c0f7ad7cf25049f00f0139e72568047"
+  },
+  {
+    "path": "notebook/notebook-narrow-editor.png",
+    "size": 63015,
+    "compressedSize": 60950,
+    "crc32": 1204835973,
+    "sha256": "ee1b2e4d4024ff1fda51f9e0ba06665ee4540e5e03f694ef472da4d9dc846cfb"
+  },
+  {
+    "path": "notebook/notebook-restart-process.json",
+    "size": 2052,
+    "compressedSize": 886,
+    "crc32": 3623544643,
+    "sha256": "9bf0b545be153484504e7445668fd5a6ef5b673e1e263dd7544bee1694fa03f0"
+  },
+  {
+    "path": "notebook/notebook-restart-profile.json",
+    "size": 1190,
+    "compressedSize": 717,
+    "crc32": 180485986,
+    "sha256": "0e61e47e04a0a603019056c8a5bdbf3f141f59de413cff2034f47c856224e12b"
+  },
+  {
+    "path": "notebook/owned-profile-L470fN/mouse-notebook/notes.json",
+    "size": 1190,
+    "compressedSize": 717,
+    "crc32": 180485986,
+    "sha256": "0e61e47e04a0a603019056c8a5bdbf3f141f59de413cff2034f47c856224e12b"
+  },
+  {
+    "path": "notebook/progress.json",
+    "size": 39224,
+    "compressedSize": 3009,
+    "crc32": 1206227829,
+    "sha256": "5cd5bf2cc17f5fba4e765a174db71996bfc9a9265dbb385698f9415debcf6a31"
+  },
+  {
+    "path": "notebook/summary.json",
+    "size": 53710,
+    "compressedSize": 5513,
+    "crc32": 3232910827,
+    "sha256": "8876ec004ff4b460019e0ce41e7c87ad20fdbcf081687887f8344426e228e098"
+  },
+  {
+    "path": "notebook/thumbnails-dark-captures-grid.png",
+    "size": 165493,
+    "compressedSize": 159901,
+    "crc32": 1719370825,
+    "sha256": "94299bcfe4a588c9bbc9440c2379dc1af12ff1e28dc256663194c8444ed6ad4f"
+  },
+  {
+    "path": "notebook/thumbnails-dark-captures-list.png",
+    "size": 165459,
+    "compressedSize": 159800,
+    "crc32": 3566444115,
+    "sha256": "ff7092c418b65959b50f95ce5532612b0da026e38433bec43dfe6ecce49890ed"
+  },
+  {
+    "path": "notebook/thumbnails-dark-downloads-grid.png",
+    "size": 136627,
+    "compressedSize": 130961,
+    "crc32": 2849566625,
+    "sha256": "0e8d2dca78fc4d00551ac3f8444a2421bc4255e4304bcd1f20ff17ed8297ed6c"
+  },
+  {
+    "path": "notebook/thumbnails-dark-downloads-list.png",
+    "size": 138148,
+    "compressedSize": 132413,
+    "crc32": 3041520972,
+    "sha256": "120fd6821582aaa3dac000d88383fa99623372aa5d20ec18553a077eec4a0c21"
+  },
+  {
+    "path": "notebook/thumbnails-light-captures-grid.png",
+    "size": 137640,
+    "compressedSize": 132826,
+    "crc32": 2230558835,
+    "sha256": "e7b8fc522bb300e2c3a6db0d4191df9a54da01f1f253ffe6606277479bed9a97"
+  },
+  {
+    "path": "notebook/thumbnails-light-captures-list.png",
+    "size": 137629,
+    "compressedSize": 132666,
+    "crc32": 3613545123,
+    "sha256": "19038a58041d6c196bd1feb962df37c31be1e6316577eeb0d00952c991f26081"
+  },
+  {
+    "path": "notebook/thumbnails-light-downloads-grid.png",
+    "size": 112874,
+    "compressedSize": 108375,
+    "crc32": 678606324,
+    "sha256": "5867e69d61a7e0faea64405aa718bcbc5fce82415b6e008d671dd4201a3f7b30"
+  },
+  {
+    "path": "notebook/thumbnails-light-downloads-list.png",
+    "size": 111976,
+    "compressedSize": 107447,
+    "crc32": 1324073896,
+    "sha256": "1a74e48e1e5714fb6211fd10b9a478b825c44824cbf77483f2af246a809f7735"
+  },
+  {
+    "path": "notebook-contracts.log",
+    "size": 8963,
+    "compressedSize": 2217,
+    "crc32": 2829927284,
+    "sha256": "2d42efe488df0254cb36566f23e839aa7ced026fbcca6233f967789c01289232"
+  },
+  {
+    "path": "own-site-theme/fixture.html",
+    "size": 714,
+    "compressedSize": 349,
+    "crc32": 930410530,
+    "sha256": "22bd8a8d2689133ce663ccf4342c9a577a83c2fb4f6db75e896e9b488f139dd3"
+  },
+  {
+    "path": "own-site-theme/mac-main-dark.png",
+    "size": 12906,
+    "compressedSize": 9409,
+    "crc32": 577901772,
+    "sha256": "19b2168538b12e95fa6b2700a38ace917101a935cb5c7cefca595918722ba5bc"
+  },
+  {
+    "path": "notebook-ui.log",
+    "size": 33,
+    "compressedSize": 35,
+    "crc32": 2602867762,
+    "sha256": "1cc748dc6f231ec8711f618b8274ffc70326b91493b87bb25a89243dad581b45"
+  },
+  {
+    "path": "own-site-theme/mac-main-light.png",
+    "size": 12266,
+    "compressedSize": 8759,
+    "crc32": 723493011,
+    "sha256": "8577c681f76c8e0c5ccc87ee19c19998ae4c8c21d000ccfa1510f810844a6173"
+  },
+  {
+    "path": "own-site-theme/mac-www-dark.png",
+    "size": 12906,
+    "compressedSize": 9409,
+    "crc32": 577901772,
+    "sha256": "19b2168538b12e95fa6b2700a38ace917101a935cb5c7cefca595918722ba5bc"
+  },
+  {
+    "path": "own-site-theme/mac-www-light.png",
+    "size": 12266,
+    "compressedSize": 8759,
+    "crc32": 723493011,
+    "sha256": "8577c681f76c8e0c5ccc87ee19c19998ae4c8c21d000ccfa1510f810844a6173"
+  },
+  {
+    "path": "own-site-theme/summary.json",
+    "size": 17036,
+    "compressedSize": 1665,
+    "crc32": 2221454639,
+    "sha256": "39254dc8e5bb18c6016e3af946bb69668fafb948a24d107222ebb3415b7b790d"
+  },
+  {
+    "path": "own-site-theme-ui.log",
+    "size": 35,
+    "compressedSize": 37,
+    "crc32": 2253348337,
+    "sha256": "ba1c6028b82dd06560400e185aba203afafdc049bad2080c90009f2377797bb2"
+  },
+  {
+    "path": "owner65-contracts.log",
+    "size": 21291,
+    "compressedSize": 4932,
+    "crc32": 2950868501,
+    "sha256": "1781dd0bce7a0b7505f8b304f5f5a1f4bae3d97dc191b159cadcc5f7cdcc0849"
+  },
+  {
+    "path": "page-theme-contracts.log",
+    "size": 5880,
+    "compressedSize": 1451,
+    "crc32": 3405578115,
+    "sha256": "55782114462ea4f4e83ab4dbf78998158ecfcca701e430be19af50237fb179db"
+  },
+  {
+    "path": "public-policy65-contracts.log",
+    "size": 1943,
+    "compressedSize": 475,
+    "crc32": 4075502948,
+    "sha256": "193cec2bdc4fc8933270924ed2038b965067aa17f9f41146c7ea3c98732f9bd9"
+  },
+  {
+    "path": "release65-readers.log",
+    "size": 50015,
+    "compressedSize": 8556,
+    "crc32": 3709918575,
+    "sha256": "2ace52066931a5279253f778649ebf008c69334f990700183af03dca1150fedf"
+  },
+  {
+    "path": "renderer-acceptance.json",
+    "size": 62542,
+    "compressedSize": 15023,
+    "crc32": 3259804997,
+    "sha256": "af840ec70a5c8383c11470d78654eccfa8c98ad567b670999831ed33b41a99f1"
+  },
+  {
+    "path": "renderer-evidence.log",
+    "size": 33,
+    "compressedSize": 35,
+    "crc32": 748383966,
+    "sha256": "2575bd2fc3680b0c14b9c4e6594583796f711ade84aaf7e3e8f4914fd0dc15d5"
+  },
+  {
+    "path": "renderer-reader-contracts.log",
+    "size": 2619,
+    "compressedSize": 583,
+    "crc32": 2223537032,
+    "sha256": "adbb23a2f4e0b9e036cf75466206936e78e198ac486f9cd2c5085537dce17660"
+  },
+  {
+    "path": "room-capacity65-contracts.log",
+    "size": 6714,
+    "compressedSize": 1725,
+    "crc32": 1892012763,
+    "sha256": "298f5f888b45d5dab1b67af30d3e8bfcc9d8dddd11962fe69f402e984e87d8b1"
+  },
+  {
+    "path": "room-raster/chrome-edges-dark-rounded-dpr1-angled-alpha-under-tab.png",
+    "size": 195421,
+    "compressedSize": 186719,
+    "crc32": 1947284714,
+    "sha256": "21765be8c93d2142da9dc38ffc253fff6293d691d3c52fad48b9383cd88d5437"
+  },
+  {
+    "path": "room-raster/chrome-edges-dark-rounded-dpr1-default-under-tab.png",
+    "size": 6680,
+    "compressedSize": 3739,
+    "crc32": 2713519690,
+    "sha256": "72dac5d06c273878f2a19b4c5c28229d9edd7edf84eaa3c9ae2e345f50b6e572"
+  },
+  {
+    "path": "room-raster/chrome-edges-dark-rounded-dpr1-angled-alpha.png",
+    "size": 196588,
+    "compressedSize": 187303,
+    "crc32": 2242757554,
+    "sha256": "9f7a749cc0acae9c42decb6c02b16cc91f1448e25f7820b51db25672d9b5399b"
+  },
+  {
+    "path": "room-raster/chrome-edges-dark-rounded-dpr1-default.png",
+    "size": 8457,
+    "compressedSize": 5347,
+    "crc32": 1387961801,
+    "sha256": "886d864ed60b5f01c744845faeec76cbe99c3e19215a38ecdc49d01a2026c360"
+  },
+  {
+    "path": "room-raster/chrome-edges-dark-rounded-dpr1-explicit-bars-under-tab.png",
+    "size": 191277,
+    "compressedSize": 182891,
+    "crc32": 2399962890,
+    "sha256": "610188c08866d0ac110b8a2da8b7826e08f6f323be7c81575efd019987d36d36"
+  },
+  {
+    "path": "room-raster/chrome-edges-dark-rounded-dpr1-explicit-bars.png",
+    "size": 193387,
+    "compressedSize": 185246,
+    "crc32": 3351733652,
+    "sha256": "27c4292d69b79bab103a51140f5938567b435bf23cf368b6edc79cb2325c048e"
+  },
+  {
+    "path": "room-raster/chrome-edges-dark-rounded-dpr1-horizontal-under-tab.png",
+    "size": 228808,
+    "compressedSize": 127759,
+    "crc32": 2755458998,
+    "sha256": "a0d43f5d8af5e954ad4bcb32f85e429c75588383908a1b37f426209bd0ca0c57"
+  },
+  {
+    "path": "room-raster/chrome-edges-dark-rounded-dpr1-horizontal.png",
+    "size": 229711,
+    "compressedSize": 124135,
+    "crc32": 1115286295,
+    "sha256": "8c6065ea4f8d093acaec6c1c01f02ffa1bcb3ceae1723afc6772c78249c23220"
+  },
+  {
+    "path": "room-raster/chrome-edges-dark-rounded-dpr1-solid-under-tab.png",
+    "size": 6626,
+    "compressedSize": 3669,
+    "crc32": 4136557108,
+    "sha256": "2636d48ef37020581b4cd0b43548b3a36000fdd2a4425d0e56137d8e7dc41104"
+  },
+  {
+    "path": "room-raster/chrome-edges-dark-rounded-dpr1-solid.png",
+    "size": 8381,
+    "compressedSize": 5284,
+    "crc32": 1078875674,
+    "sha256": "f7f3c3408ffef45de3162a9f0d1e20bfc0a2da31b9b1aed5dfd4d06af3aa08d4"
+  },
+  {
+    "path": "room-raster/chrome-edges-dark-rounded-dpr1-tones-under-tab.png",
+    "size": 6681,
+    "compressedSize": 3720,
+    "crc32": 748120076,
+    "sha256": "96c1cd70aed7195b01cef250292d997b0f1f3addd0595ba950fd2b1dc61d7029"
+  },
+  {
+    "path": "room-raster/chrome-edges-dark-rounded-dpr1-tones.png",
+    "size": 8461,
+    "compressedSize": 5344,
+    "crc32": 4254683433,
+    "sha256": "fe3676d4d418b27d77a57422d3cceba3e38c417b0bb4cfdf8250b94133e530f9"
+  },
+  {
+    "path": "room-raster/chrome-edges-dark-rounded-dpr2-angled-alpha-under-tab.png",
+    "size": 563510,
+    "compressedSize": 529866,
+    "crc32": 3740497639,
+    "sha256": "9146ad345d4e4ef106ff71b5ccf2a9f16da9808ecb89a22cc41a1e2120868a4d"
+  },
+  {
+    "path": "room-raster/chrome-edges-dark-rounded-dpr2-angled-alpha.png",
+    "size": 565968,
+    "compressedSize": 532401,
+    "crc32": 1607298561,
+    "sha256": "6dde00445441b8497c437991d1de78b838e499dcb46abc130597e76fb408ec39"
+  },
+  {
+    "path": "room-raster/chrome-edges-dark-rounded-dpr2-default-under-tab.png",
+    "size": 18856,
+    "compressedSize": 7868,
+    "crc32": 170680006,
+    "sha256": "4ada019da903113b8cfb55fcd2041850bfb58fef3803606863161f07eaf2ff9c"
+  },
+  {
+    "path": "room-raster/chrome-edges-dark-rounded-dpr2-default.png",
+    "size": 22768,
+    "compressedSize": 11637,
+    "crc32": 3637580725,
+    "sha256": "0a448651eaa7f41228a4f2fb385a3a3a068fc8765be5509c41b363fa2e96f570"
+  },
+  {
+    "path": "room-raster/chrome-edges-dark-rounded-dpr2-explicit-bars-under-tab.png",
+    "size": 607821,
+    "compressedSize": 572050,
+    "crc32": 3052000253,
+    "sha256": "946b939d9dfce4ca6d5f5ea58b7f093f835a7dcf9c06413041b76a70fd5327d0"
+  },
+  {
+    "path": "room-raster/chrome-edges-dark-rounded-dpr2-explicit-bars.png",
+    "size": 612429,
+    "compressedSize": 574408,
+    "crc32": 2984608182,
+    "sha256": "b921662a7b8c9fff5b3e69068cf37e8f33c2d76dd36f4177e205e6e4247ccb56"
+  },
+  {
+    "path": "room-raster/chrome-edges-dark-rounded-dpr2-horizontal-under-tab.png",
+    "size": 806759,
+    "compressedSize": 412120,
+    "crc32": 3715989753,
+    "sha256": "3ffe4d998332edd95d622e1952e156ed3b732158e75576ee9aadb4bad2503f13"
+  },
+  {
+    "path": "room-raster/chrome-edges-dark-rounded-dpr2-horizontal.png",
+    "size": 808242,
+    "compressedSize": 409110,
+    "crc32": 2275162480,
+    "sha256": "a4a19efd36c6f4f06d7686e5f053dac21bef0eff07043bd082d49911a828e933"
+  },
+  {
+    "path": "room-raster/chrome-edges-dark-rounded-dpr2-solid-under-tab.png",
+    "size": 18725,
+    "compressedSize": 7936,
+    "crc32": 3090976725,
+    "sha256": "e162e3d48390a1b3d456c9aaa27446a988db0c8f4176d682768ea782827e709d"
+  },
+  {
+    "path": "room-raster/chrome-edges-dark-rounded-dpr2-solid.png",
+    "size": 22920,
+    "compressedSize": 12140,
+    "crc32": 3520874578,
+    "sha256": "092e99261abea4b94b423ce4c629e554636bdeaf8c72abdbea1bcf31ce32bf11"
+  },
+  {
+    "path": "room-raster/chrome-edges-dark-rounded-dpr2-tones-under-tab.png",
+    "size": 18933,
+    "compressedSize": 7987,
+    "crc32": 3024788062,
+    "sha256": "cbd62435531c1a6b5bb393977d79844ac79b6bd4a9878594cda453f4983263cb"
+  },
+  {
+    "path": "room-raster/chrome-edges-dark-rounded-dpr2-tones.png",
+    "size": 22782,
+    "compressedSize": 11751,
+    "crc32": 831155020,
+    "sha256": "5d6ee7372f61a5b1f8bedd723393eb064cd26c4d6fbd32b7b84654140a2b7c51"
+  },
+  {
+    "path": "room-raster/chrome-edges-dark-square-dpr1-angled-alpha-under-tab.png",
+    "size": 195588,
+    "compressedSize": 186555,
+    "crc32": 305481112,
+    "sha256": "8d2ab6705967560502c45cb9028e65c036703eaee3c9cabbd3b44936c76d9580"
+  },
+  {
+    "path": "room-raster/chrome-edges-dark-square-dpr1-angled-alpha.png",
+    "size": 197228,
+    "compressedSize": 188352,
+    "crc32": 2726587953,
+    "sha256": "619db104f56501813f92a069b6b1a71a1be9133c12f8bb4b4a5ba7ebe721c92a"
+  },
+  {
+    "path": "room-raster/chrome-edges-dark-square-dpr1-default-under-tab.png",
+    "size": 6887,
+    "compressedSize": 3925,
+    "crc32": 1511483586,
+    "sha256": "ba1bdc0896312bd7284c56ac092a0988182f9869e82a3cfaef576ef2bf752308"
+  },
+  {
+    "path": "room-raster/chrome-edges-dark-square-dpr1-explicit-bars-under-tab.png",
+    "size": 190852,
+    "compressedSize": 182216,
+    "crc32": 3291762265,
+    "sha256": "b65c778916d78afa1c865e581e1abf80affa361cfca0b47c75dd7e745bcd6cf4"
+  },
+  {
+    "path": "room-raster/chrome-edges-dark-square-dpr1-default.png",
+    "size": 8731,
+    "compressedSize": 5669,
+    "crc32": 2910996042,
+    "sha256": "dcd47ba1201e648ccc4403fc1ca870cc4752f9781d8a030eb2e23a3315666b0b"
+  },
+  {
+    "path": "room-raster/chrome-edges-dark-square-dpr1-horizontal-under-tab.png",
+    "size": 229197,
+    "compressedSize": 122161,
+    "crc32": 3476645150,
+    "sha256": "41b97af97adbb7e78a27b1f6126beb0e058ae66f9d31f81e4c3c496cc0b9c2ee"
+  },
+  {
+    "path": "room-raster/chrome-edges-dark-square-dpr1-explicit-bars.png",
+    "size": 192710,
+    "compressedSize": 184591,
+    "crc32": 2439234127,
+    "sha256": "acbe6f649aaa388fc07ea414637b437560fa25b071bf45f120b1204332f6cdb9"
+  },
+  {
+    "path": "room-raster/chrome-edges-dark-square-dpr1-horizontal.png",
+    "size": 231075,
+    "compressedSize": 130699,
+    "crc32": 2842034039,
+    "sha256": "1a1233603624acef5526c2622c91ca65e6a700ab46b1f5ad02b19f12c33db4e3"
+  },
+  {
+    "path": "room-raster/chrome-edges-dark-square-dpr1-solid-under-tab.png",
+    "size": 6910,
+    "compressedSize": 3966,
+    "crc32": 286696963,
+    "sha256": "a12829416500f9e9464f84ef0df08bcffbada5e0677fee2108d3b3e10c855ff5"
+  },
+  {
+    "path": "room-raster/chrome-edges-dark-square-dpr1-tones-under-tab.png",
+    "size": 6917,
+    "compressedSize": 3973,
+    "crc32": 2231398358,
+    "sha256": "43eec145f729a9d1fc75ba34df20eb6e117c0192fac524da6e76d8e57508047e"
+  },
+  {
+    "path": "room-raster/chrome-edges-dark-square-dpr1-tones.png",
+    "size": 8824,
+    "compressedSize": 5743,
+    "crc32": 2570535836,
+    "sha256": "7e69b98cad505861cea4cda2cbb05e4f85c9c3ea0913426b6a20bb7787554ae5"
+  },
+  {
+    "path": "room-raster/chrome-edges-dark-square-dpr1-solid.png",
+    "size": 8779,
+    "compressedSize": 5722,
+    "crc32": 526947050,
+    "sha256": "11b6a7fc774ed9b9732e29b6179b41b4f44deff5c79cb7994c152e067b1e0909"
+  },
+  {
+    "path": "room-raster/chrome-edges-dark-square-dpr2-angled-alpha-under-tab.png",
+    "size": 564080,
+    "compressedSize": 530807,
+    "crc32": 2560350620,
+    "sha256": "8aba4189ebcf02755efbab58456b26a4b07dc0f0753dc0ec40d1083f4f6a4a0a"
+  },
+  {
+    "path": "room-raster/chrome-edges-dark-square-dpr2-angled-alpha.png",
+    "size": 567310,
+    "compressedSize": 532776,
+    "crc32": 1801110231,
+    "sha256": "5720ee98efa767650b72de72cde82fb7d8021847b177e975e17d6b1f54c93e29"
+  },
+  {
+    "path": "room-raster/chrome-edges-dark-square-dpr2-default-under-tab.png",
+    "size": 19378,
+    "compressedSize": 8510,
+    "crc32": 1636942396,
+    "sha256": "fabb5545dd8c0f74807e5b12c2fc55785747f9c73ed6af304d8fd1a884e3c7e5"
+  },
+  {
+    "path": "room-raster/chrome-edges-dark-square-dpr2-explicit-bars-under-tab.png",
+    "size": 607018,
+    "compressedSize": 567559,
+    "crc32": 3405431180,
+    "sha256": "db2780ebc4f5a3668e66f7225d86ecb0c30d91a5574d2a7fbcf304d50f8fda96"
+  },
+  {
+    "path": "room-raster/chrome-edges-dark-square-dpr2-default.png",
+    "size": 23545,
+    "compressedSize": 12664,
+    "crc32": 377392831,
+    "sha256": "3484dd6563b80ec3b6bd0349d71ea9515508211979a7991e17598768031e02a7"
+  },
+  {
+    "path": "room-raster/chrome-edges-dark-square-dpr2-horizontal-under-tab.png",
+    "size": 808045,
+    "compressedSize": 397144,
+    "crc32": 2255691402,
+    "sha256": "bb52a823022341bc93cfb8fad167256ca8fcf7e946ef624b27d790324a0983bd"
+  },
+  {
+    "path": "room-raster/chrome-edges-dark-square-dpr2-horizontal.png",
+    "size": 811387,
+    "compressedSize": 401473,
+    "crc32": 1325082867,
+    "sha256": "4c9e3852a0428f93f78921349a69c0406552463aaef206ba70cd538ca1620b2a"
+  },
+  {
+    "path": "room-raster/chrome-edges-dark-square-dpr2-explicit-bars.png",
+    "size": 611360,
+    "compressedSize": 570525,
+    "crc32": 3556107673,
+    "sha256": "e049a26bde6f0bf9c8ed29c76b838afc91a47baa55f646bf62aaa73022ea9ffe"
+  },
+  {
+    "path": "room-raster/chrome-edges-dark-square-dpr2-solid-under-tab.png",
+    "size": 19173,
+    "compressedSize": 8465,
+    "crc32": 507386887,
+    "sha256": "09c3d69753660156db5bfd97e710a0dea6b85657eba625cff0dc75fb8fea61ce"
+  },
+  {
+    "path": "room-raster/chrome-edges-dark-square-dpr2-solid.png",
+    "size": 23557,
+    "compressedSize": 12801,
+    "crc32": 2190913929,
+    "sha256": "a06fce737423880885030e9355e5a9de4d885d0babccce62db80cd3991286e51"
+  },
+  {
+    "path": "room-raster/chrome-edges-dark-square-dpr2-tones-under-tab.png",
+    "size": 19341,
+    "compressedSize": 8522,
+    "crc32": 3231874282,
+    "sha256": "b4d756b590e857d35389b3baf5c1cdd160a3f7bcaa52c6fefa89c374b30ed279"
+  },
+  {
+    "path": "room-raster/chrome-edges-dark-square-dpr2-tones.png",
+    "size": 23545,
+    "compressedSize": 12671,
+    "crc32": 241856321,
+    "sha256": "85ef5a227d235eea81093679d309d3a266bac4785378bafa4c76bc945bf8f7dc"
+  },
+  {
+    "path": "room-raster/chrome-edges-light-rounded-dpr1-angled-alpha-under-tab.png",
+    "size": 206212,
+    "compressedSize": 199718,
+    "crc32": 1200914121,
+    "sha256": "4e8c797646d0e58d74820efe9ce1c62b35da0f31f308c2bae8ad47c15d09727b"
+  },
+  {
+    "path": "room-raster/chrome-edges-light-rounded-dpr1-angled-alpha.png",
+    "size": 207547,
+    "compressedSize": 200882,
+    "crc32": 1815051536,
+    "sha256": "dbfbf90b78fa176f39ff8cdafdba383a1e9b133faf98224d0d14d3f8a5495661"
+  },
+  {
+    "path": "room-raster/chrome-edges-light-rounded-dpr1-default-under-tab.png",
+    "size": 5433,
+    "compressedSize": 2645,
+    "crc32": 3212186426,
+    "sha256": "f3d9159316eb4fc093ac2e736d1362e91c5ae6c1b68c95f3c9f339ce91671b8b"
+  },
+  {
+    "path": "room-raster/chrome-edges-light-rounded-dpr1-default.png",
+    "size": 7032,
+    "compressedSize": 4213,
+    "crc32": 1692226771,
+    "sha256": "f0a8660e95509d156bd55e9fc768a52c59ad27a23d05bb14e929aed6cccbdefe"
+  },
+  {
+    "path": "room-raster/chrome-edges-light-rounded-dpr1-explicit-bars-under-tab.png",
+    "size": 207155,
+    "compressedSize": 202293,
+    "crc32": 292677747,
+    "sha256": "53a79bc0d3f2ca094d78a6a9c18b4bb3d2f54ddb45675e39979d1c7fa8e2b157"
+  },
+  {
+    "path": "room-raster/chrome-edges-light-rounded-dpr1-explicit-bars.png",
+    "size": 209215,
+    "compressedSize": 204307,
+    "crc32": 2923587639,
+    "sha256": "66895fbe02aec09946f11163d038467e2fe6406618fa716ecfb81fc3328d6e71"
+  },
+  {
+    "path": "room-raster/chrome-edges-light-rounded-dpr1-horizontal-under-tab.png",
+    "size": 223683,
+    "compressedSize": 109685,
+    "crc32": 4037968141,
+    "sha256": "430cf7fe33595155517739d89a951513917cca5d0f5153bfb18f44183ea26801"
+  },
+  {
+    "path": "room-raster/chrome-edges-light-rounded-dpr1-horizontal.png",
+    "size": 224972,
+    "compressedSize": 112426,
+    "crc32": 2286034310,
+    "sha256": "4fb408cf8b8a1dc99080906acfe81d496e574812225ec895dae7462b9b890baa"
+  },
+  {
+    "path": "room-raster/chrome-edges-light-rounded-dpr1-solid-under-tab.png",
+    "size": 6226,
+    "compressedSize": 3367,
+    "crc32": 969215496,
+    "sha256": "c90e9ed318244713b3b999beb54ef19663c385979ca5644f52d4babb02919061"
+  },
+  {
+    "path": "room-raster/chrome-edges-light-rounded-dpr1-solid.png",
+    "size": 8022,
+    "compressedSize": 5023,
+    "crc32": 1374389070,
+    "sha256": "6c6afe0753f36857da825ce235bcfeff9db9751640818767274edd27aac9e98f"
+  },
+  {
+    "path": "room-raster/chrome-edges-light-rounded-dpr1-tones-under-tab.png",
+    "size": 5924,
+    "compressedSize": 3081,
+    "crc32": 2165312318,
+    "sha256": "33db2e87413f40898f7d2f55c7f0d5ed2877d3d679a3d6f8c29668ae6d70c2b6"
+  },
+  {
+    "path": "room-raster/chrome-edges-light-rounded-dpr1-tones.png",
+    "size": 7602,
+    "compressedSize": 4692,
+    "crc32": 3390494533,
+    "sha256": "5d9ee20b61190e19056a830ac0c366d79448ec7cdde2b1decfa9e82e4c36e873"
+  },
+  {
+    "path": "room-raster/chrome-edges-light-rounded-dpr2-angled-alpha.png",
+    "size": 636541,
+    "compressedSize": 601990,
+    "crc32": 3127810019,
+    "sha256": "76d1184a504a14714eec8aa57608b4f93a560ebc5601ac85173dc2980efc283c"
+  },
+  {
+    "path": "room-raster/chrome-edges-light-rounded-dpr2-angled-alpha-under-tab.png",
+    "size": 634657,
+    "compressedSize": 600202,
+    "crc32": 3275133894,
+    "sha256": "f6483660eb2dd97d6eac110054e7c8690c2f03dcb5e0fdcc2a320e9ffce4d1fa"
+  },
+  {
+    "path": "room-raster/chrome-edges-light-rounded-dpr2-default-under-tab.png",
+    "size": 15321,
+    "compressedSize": 5915,
+    "crc32": 2404084307,
+    "sha256": "f74cbb9af1c2c269eac6651f108fab0dbf3242d5e8f36fc77dee7b9d1d285494"
+  },
+  {
+    "path": "room-raster/chrome-edges-light-rounded-dpr2-default.png",
+    "size": 19027,
+    "compressedSize": 9501,
+    "crc32": 1288019914,
+    "sha256": "e8f5c2416a9e6aa5b79d43f08d8bc357154a166fd46fcdab0b82b55b1213c758"
+  },
+  {
+    "path": "room-raster/chrome-edges-light-rounded-dpr2-explicit-bars-under-tab.png",
+    "size": 677825,
+    "compressedSize": 646884,
+    "crc32": 3230317973,
+    "sha256": "39ad9a0b26d3e66f59b7425ce629b3f5b953be56e7342c705e2aaf783d02ce61"
+  },
+  {
+    "path": "room-raster/chrome-edges-light-rounded-dpr2-explicit-bars.png",
+    "size": 682099,
+    "compressedSize": 651107,
+    "crc32": 2501213915,
+    "sha256": "0464e06f6d17dfbe220c61d5527d4378ef5052afcf866cd1a4d5b1ca2d6c8e55"
+  },
+  {
+    "path": "room-raster/chrome-edges-light-rounded-dpr2-horizontal-under-tab.png",
+    "size": 835209,
+    "compressedSize": 552492,
+    "crc32": 3810391801,
+    "sha256": "c8e16e594d4ea4dd842143aa33aa7fa14b748fc449cd1e6665ac5fb6aee91da3"
+  },
+  {
+    "path": "room-raster/chrome-edges-light-rounded-dpr2-horizontal.png",
+    "size": 837942,
+    "compressedSize": 538107,
+    "crc32": 4154652194,
+    "sha256": "83e138e69d59fe3e67e53f92b5b61417a5a26ea1caeb2c5f0e5c36b5014c4772"
+  },
+  {
+    "path": "room-raster/chrome-edges-light-rounded-dpr2-solid-under-tab.png",
+    "size": 17737,
+    "compressedSize": 7465,
+    "crc32": 1334759318,
+    "sha256": "4a9e4a4a90fd1dd369a03091be639e2a1a5b625fbd701ad42958b684854af979"
+  },
+  {
+    "path": "room-raster/chrome-edges-light-rounded-dpr2-solid.png",
+    "size": 21826,
+    "compressedSize": 11544,
+    "crc32": 567398136,
+    "sha256": "353e4b52d3e0d38731b569d9886add2308f800fb026dedb0f2febf2298da0413"
+  },
+  {
+    "path": "room-raster/chrome-edges-light-rounded-dpr2-tones-under-tab.png",
+    "size": 16915,
+    "compressedSize": 6775,
+    "crc32": 3939762610,
+    "sha256": "7f9f453b67cef018f295852d327cda2be2261f31556c3bcf82658867c5133469"
+  },
+  {
+    "path": "room-raster/chrome-edges-light-rounded-dpr2-tones.png",
+    "size": 20561,
+    "compressedSize": 10428,
+    "crc32": 544372633,
+    "sha256": "9f17576e7283d13cedcf0ea438f05af4afa82a95184759d40f1bbc103e09e0a8"
+  },
+  {
+    "path": "room-raster/chrome-edges-light-square-dpr1-angled-alpha-under-tab.png",
+    "size": 206368,
+    "compressedSize": 199889,
+    "crc32": 2034536601,
+    "sha256": "c65c96aeab8fd344af3754a7fc6d430fa9a72e19d8911c54851201be333ecf04"
+  },
+  {
+    "path": "room-raster/chrome-edges-light-square-dpr1-angled-alpha.png",
+    "size": 208192,
+    "compressedSize": 201599,
+    "crc32": 3317453069,
+    "sha256": "7100b5d2788447c97a027b23ad596d3ad5f83c482b5a94dbc34a2c4ee44657bc"
+  },
+  {
+    "path": "room-raster/chrome-edges-light-square-dpr1-default-under-tab.png",
+    "size": 5401,
+    "compressedSize": 2585,
+    "crc32": 581175635,
+    "sha256": "bb4cf469338dada763c23041179b39d174f93e7fbffaf627dc21b15e23478e5c"
+  },
+  {
+    "path": "room-raster/chrome-edges-light-square-dpr1-default.png",
+    "size": 6935,
+    "compressedSize": 4107,
+    "crc32": 3387013471,
+    "sha256": "62a595aa8a4b31b5095c5ca2c18cad287ed184195c2ed612c037834a6d352b8f"
+  },
+  {
+    "path": "room-raster/chrome-edges-light-square-dpr1-explicit-bars-under-tab.png",
+    "size": 206735,
+    "compressedSize": 201836,
+    "crc32": 2980878025,
+    "sha256": "ac42abd488e758f767e0e95bd5e06a867b789b2f77bc5741ee5d5f00da1fc96d"
+  },
+  {
+    "path": "room-raster/chrome-edges-light-square-dpr1-explicit-bars.png",
+    "size": 208552,
+    "compressedSize": 203605,
+    "crc32": 3015921205,
+    "sha256": "6518055fc2855e086ff8b4c1268dd6155362933cd7a510663ee33dd141613f06"
+  },
+  {
+    "path": "room-raster/chrome-edges-light-square-dpr1-horizontal-under-tab.png",
+    "size": 224372,
+    "compressedSize": 111656,
+    "crc32": 2751186768,
+    "sha256": "c76ca933aef9e8961cdfc8af14cb30939b31c921df177951f76254b397efff19"
+  },
+  {
+    "path": "room-raster/chrome-edges-light-square-dpr1-horizontal.png",
+    "size": 226492,
+    "compressedSize": 112205,
+    "crc32": 4214796378,
+    "sha256": "7e1fcde7a66e28bc77b3eab555220c5f03bb6a028894c8d707d911a884a26792"
+  },
+  {
+    "path": "room-raster/chrome-edges-light-square-dpr1-solid-under-tab.png",
+    "size": 6405,
+    "compressedSize": 3557,
+    "crc32": 1111129597,
+    "sha256": "72c6bf43734b1ce2226435b995d4382fd0fdd73e695c10ff7ce6f308a44426ce"
+  },
+  {
+    "path": "room-raster/chrome-edges-light-square-dpr1-solid.png",
+    "size": 8276,
+    "compressedSize": 5313,
+    "crc32": 3319750900,
+    "sha256": "2afe649bb4236cc1f63989cb11424418c2b344279cd9a873a377412e6372cd0a"
+  },
+  {
+    "path": "room-raster/chrome-edges-light-square-dpr1-tones-under-tab.png",
+    "size": 6265,
+    "compressedSize": 3426,
+    "crc32": 4088941736,
+    "sha256": "f3f8c67848c75367ff1426ad0ddee827a4af159c953b6d1de5e739e512fd0d55"
+  },
+  {
+    "path": "room-raster/chrome-edges-light-square-dpr1-tones.png",
+    "size": 7891,
+    "compressedSize": 4934,
+    "crc32": 2302509004,
+    "sha256": "68a0b7e338f47043eba6cada41c060f23ff45ebe29e6fd2c99ef246d08599f72"
+  },
+  {
+    "path": "room-raster/chrome-edges-light-square-dpr2-angled-alpha-under-tab.png",
+    "size": 635185,
+    "compressedSize": 601618,
+    "crc32": 1716805746,
+    "sha256": "6e552155150e6f163a1d8dd940570989c5276c59b10179b16c217c87f1db6351"
+  },
+  {
+    "path": "room-raster/chrome-edges-light-square-dpr2-angled-alpha.png",
+    "size": 638078,
+    "compressedSize": 604489,
+    "crc32": 450916755,
+    "sha256": "ed4ad3c164124f19c0eca05b6b4ff41cac38e42605b585fc9df55b3b111a8d69"
+  },
+  {
+    "path": "room-raster/chrome-edges-light-square-dpr2-default-under-tab.png",
+    "size": 15099,
+    "compressedSize": 5620,
+    "crc32": 3595386540,
+    "sha256": "c4829d2ea2e4bfae2e304b4398f90d4c4b92bed7411c8aafe1d46b1ffdcd486e"
+  },
+  {
+    "path": "room-raster/chrome-edges-light-square-dpr2-default.png",
+    "size": 18635,
+    "compressedSize": 9088,
+    "crc32": 2300901788,
+    "sha256": "b8a58f48df790753df01299deacb48217a7be57a4d0b6f095ce436a2dbb84cfc"
+  },
+  {
+    "path": "room-raster/chrome-edges-light-square-dpr2-explicit-bars-under-tab.png",
+    "size": 677079,
+    "compressedSize": 644602,
+    "crc32": 2331753491,
+    "sha256": "2aaf825fcf78df85a3110cc70a243a5e5ed63da30b260a3d89ae47589c07ce80"
+  },
+  {
+    "path": "room-raster/chrome-edges-light-square-dpr2-explicit-bars.png",
+    "size": 681403,
+    "compressedSize": 649613,
+    "crc32": 1781086662,
+    "sha256": "91d33f5e187568d95c2f60d397693eaf8d7d350215c5f32e0b61409d3f3efefc"
+  },
+  {
+    "path": "room-raster/chrome-edges-light-square-dpr2-horizontal-under-tab.png",
+    "size": 836224,
+    "compressedSize": 554017,
+    "crc32": 1994987366,
+    "sha256": "7737da70740127f2a1d43a4eb29dee5c57d7d2126520a81e650f8c2da190b568"
+  },
+  {
+    "path": "room-raster/chrome-edges-light-square-dpr2-horizontal.png",
+    "size": 840721,
+    "compressedSize": 558138,
+    "crc32": 2667536280,
+    "sha256": "b797a0c51f7139c0d32fba74eeef1b810dee703b50b22e02efbfee2148a9194a"
+  },
+  {
+    "path": "room-raster/chrome-edges-light-square-dpr2-solid-under-tab.png",
+    "size": 18186,
+    "compressedSize": 8061,
+    "crc32": 2149212295,
+    "sha256": "b75570a9aba6fcb57f3a5a662df2b2ed3fae6f89f3497043d8cec73ed5100e0e"
+  },
+  {
+    "path": "room-raster/chrome-edges-light-square-dpr2-solid.png",
+    "size": 22664,
+    "compressedSize": 12402,
+    "crc32": 2067547533,
+    "sha256": "d9cb40aa76fdfa372ea9cb760022de2a3c651873fa22d20eced6052bc3969a5e"
+  },
+  {
+    "path": "room-raster/chrome-edges-light-square-dpr2-tones-under-tab.png",
+    "size": 17467,
+    "compressedSize": 7436,
+    "crc32": 3888940405,
+    "sha256": "5c52ec873c38ac91fb8b761be7ddae2c3759002212b65c671762edab4769b6da"
+  },
+  {
+    "path": "room-raster/chrome-edges-light-square-dpr2-tones.png",
+    "size": 21380,
+    "compressedSize": 11282,
+    "crc32": 333435801,
+    "sha256": "bcf637e1bea0c895de18fb056f80ba6b0b1d125e4743afd3ba5b3116b16010ea"
+  },
+  {
+    "path": "room-raster/chrome-edges-raster.json",
+    "size": 391307,
+    "compressedSize": 19738,
+    "crc32": 2851068141,
+    "sha256": "c686c6b717a1681918fdc2a165940fcfab45c705949b3b68d5d1ef120a5f2204"
+  },
+  {
+    "path": "room-raster/dark-glass-dpr1-gradient-90-100.png",
+    "size": 47294,
+    "compressedSize": 34731,
+    "crc32": 3007217137,
+    "sha256": "2df37919325009185cd98390a504b038802e22b9cc2f75c28c20b190aa133bb7"
+  },
+  {
+    "path": "room-raster/dark-glass-dpr2-gradient-90-100.png",
+    "size": 480437,
+    "compressedSize": 334032,
+    "crc32": 881336012,
+    "sha256": "0a8d1d2b9f7cc5871adcf6c022118bef186f63d7ab81af645b61facae1ac7a78"
+  },
+  {
+    "path": "room-raster/dark-opaque-dpr1-gradient-90-100.png",
+    "size": 103076,
+    "compressedSize": 56643,
+    "crc32": 1856516158,
+    "sha256": "dce3a0746c4df72d98f3437eaef6fdf9db42f5a8aec95b360cc9d74474d9d955"
+  },
+  {
+    "path": "room-raster/dark-opaque-dpr2-gradient-90-100.png",
+    "size": 364609,
+    "compressedSize": 222761,
+    "crc32": 1862588803,
+    "sha256": "7ad5c37eef6752d27ca04dd3b79975e19048a6fc702ad0e73e3b18ebd98fb740"
+  },
+  {
+    "path": "room-raster/light-glass-dpr1-gradient-90-100.png",
+    "size": 47294,
+    "compressedSize": 34731,
+    "crc32": 3007217137,
+    "sha256": "2df37919325009185cd98390a504b038802e22b9cc2f75c28c20b190aa133bb7"
+  },
+  {
+    "path": "room-raster/light-glass-dpr2-gradient-90-100.png",
+    "size": 480437,
+    "compressedSize": 334032,
+    "crc32": 881336012,
+    "sha256": "0a8d1d2b9f7cc5871adcf6c022118bef186f63d7ab81af645b61facae1ac7a78"
+  },
+  {
+    "path": "room-raster/light-opaque-dpr1-gradient-90-100.png",
+    "size": 103076,
+    "compressedSize": 56643,
+    "crc32": 1856516158,
+    "sha256": "dce3a0746c4df72d98f3437eaef6fdf9db42f5a8aec95b360cc9d74474d9d955"
+  },
+  {
+    "path": "room-raster/light-opaque-dpr2-gradient-90-100.png",
+    "size": 364609,
+    "compressedSize": 222761,
+    "crc32": 1862588803,
+    "sha256": "7ad5c37eef6752d27ca04dd3b79975e19048a6fc702ad0e73e3b18ebd98fb740"
+  },
+  {
+    "path": "room-raster/room-surface-raster.json",
+    "size": 182480,
+    "compressedSize": 10051,
+    "crc32": 3973364954,
+    "sha256": "953a47c2374a173625e143b33fc6adf3c3b54c1e4fb1870812b39f3690e90753"
+  },
+  {
+    "path": "room-raster.log",
+    "size": 2483,
+    "compressedSize": 740,
+    "crc32": 1008074305,
+    "sha256": "4a71aada5e44d42733cd2432e39e42a2020aded7860185486b8ce017149028f3"
+  },
+  {
+    "path": "room-tabs/progress.json",
+    "size": 257376,
+    "compressedSize": 11739,
+    "crc32": 129380844,
+    "sha256": "27d607eb1e3fa12224ee8cdf16343813aa7d3a5c0de714988baaad81a81ad2da"
+  },
+  {
+    "path": "room-tabs/room-capacity-thirteen.png",
+    "size": 78617,
+    "compressedSize": 72628,
+    "crc32": 2263168329,
+    "sha256": "9e15a52acbfa6c4db62010ad64955c130eb04c27d754c8f9b753a02162fe9160"
+  },
+  {
+    "path": "room-tabs/room-tabs-dark-list.png",
+    "size": 94803,
+    "compressedSize": 88842,
+    "crc32": 3793818710,
+    "sha256": "a8d87b63bc1e5098f9e97bf75b3f8ae127728a93b816b8e126be7bdcd18686e9"
+  },
+  {
+    "path": "room-tabs/room-tabs-dark.png",
+    "size": 111825,
+    "compressedSize": 105971,
+    "crc32": 18820990,
+    "sha256": "b7c0986119cf516cc975928cf696995b39473abf3d8a94de95ef9dc93f3c2f21"
+  },
+  {
+    "path": "room-tabs/room-tabs-empty.png",
+    "size": 55611,
+    "compressedSize": 51050,
+    "crc32": 3058400539,
+    "sha256": "f3beaa73fb952006feab5eee2f13566f26791d2b3bf2c769ad7247a8e3d6851a"
+  },
+  {
+    "path": "room-tabs/room-tabs-dark-grid.png",
+    "size": 111853,
+    "compressedSize": 105962,
+    "crc32": 2810181139,
+    "sha256": "aecbde4f7875d91d44fead3c4cabb36676e3d8aa133fb7f0513934fcede4c36c"
+  },
+  {
+    "path": "room-tabs/room-tabs-hundred-classic.png",
+    "size": 29940,
+    "compressedSize": 24002,
+    "crc32": 107081483,
+    "sha256": "2771e227d839152d5d9535e3afa1327ac01e02c65ffdbe8c961217766c47b7ec"
+  },
+  {
+    "path": "room-tabs/room-tabs-light-grid.png",
+    "size": 106885,
+    "compressedSize": 101630,
+    "crc32": 3882290929,
+    "sha256": "c2f98fafcbe93a438122abc0f46d4c32659225c307a84acfdacfc52f516485bf"
+  },
+  {
+    "path": "room-tabs/room-tabs-light-list.png",
+    "size": 89626,
+    "compressedSize": 83756,
+    "crc32": 2236670024,
+    "sha256": "92b8161a0404f20acad1ad3cbc369dc75370b94511e33f658ce0a95ce27ca858"
+  },
+  {
+    "path": "room-tabs/room-tabs-light.png",
+    "size": 106909,
+    "compressedSize": 101613,
+    "crc32": 1170035115,
+    "sha256": "8d3050431d51703a84f21df9ee449a00e39bba77bf259e2ec2ac8661975bd7ba"
+  },
+  {
+    "path": "room-tabs/room-tabs-scroll-dark-bottom.png",
+    "size": 115439,
+    "compressedSize": 110748,
+    "crc32": 2189725057,
+    "sha256": "0c6fc8ef24f8097786fbc84ea1e72a2f12891813924e9a704df400d5e4f2e574"
+  },
+  {
+    "path": "room-tabs/room-tabs-scroll-dark-top.png",
+    "size": 114143,
+    "compressedSize": 108946,
+    "crc32": 3487479133,
+    "sha256": "8d7b4ea4a6685247e215d8180e34d4123a3f834c90663ddb9079072e2fe654a9"
+  },
+  {
+    "path": "room-tabs/room-tabs-scroll-light-bottom.png",
+    "size": 111985,
+    "compressedSize": 106839,
+    "crc32": 2959719658,
+    "sha256": "a3b3269fce24661b1893f1c63e31b67d94814521bd5bc8c1821db75df2e34cec"
+  },
+  {
+    "path": "room-tabs/room-tabs-scroll-light-top.png",
+    "size": 110621,
+    "compressedSize": 105938,
+    "crc32": 145367030,
+    "sha256": "a80b06ff2356341f6289c00bbd46267c17bf488d96624d191b05b85f5bedaa76"
+  },
+  {
+    "path": "room-tabs/summary.json",
+    "size": 258592,
+    "compressedSize": 12538,
+    "crc32": 2950065050,
+    "sha256": "43282050ba63595fcd3b1625b8eb804ff18547a608f40da8dc048a5dd88e2349"
+  },
+  {
+    "path": "room-tabs-ui.log",
+    "size": 27,
+    "compressedSize": 29,
+    "crc32": 1900534435,
+    "sha256": "8f7ddf612538eb326c66e558ca50bd1496a5c1eeccb13dcf466d3d881b91cd2b"
+  },
+  {
+    "path": "search-account.log",
+    "size": 11038,
+    "compressedSize": 2612,
+    "crc32": 3567331359,
+    "sha256": "4faa8932be14f12474bfffa670610f0614fd4f113ce8c97a8a8dae75cd060306"
+  },
+  {
+    "path": "start-page/dark-plain.png",
+    "size": 83807,
+    "compressedSize": 79505,
+    "crc32": 2790787460,
+    "sha256": "6d355d33ab12b3e15e64d313196a822e858eb2afaa59d2d1a45f0bddb5fddef4"
+  },
+  {
+    "path": "start-page/dark-room-tile.png",
+    "size": 38861,
+    "compressedSize": 38876,
+    "crc32": 1830219789,
+    "sha256": "72b8c6d34b22e2dd804966f768cb291301d3b9f7c9d425c9eb0d0896f9dd5d58"
+  },
+  {
+    "path": "start-page/dark-wide.png",
+    "size": 847685,
+    "compressedSize": 847537,
+    "crc32": 3080328752,
+    "sha256": "f717a0bfe970c214c3c727c7f1f52d8f43498c69147db020859227bf351130ea"
+  },
+  {
+    "path": "start-page/light-narrow.png",
+    "size": 61908,
+    "compressedSize": 61057,
+    "crc32": 413789699,
+    "sha256": "cf648bb9361ab97a91f4fddfafecaf44ca24723ed536d41369a9751f734275d7"
+  },
+  {
+    "path": "start-page/light-wide.png",
+    "size": 854103,
+    "compressedSize": 853944,
+    "crc32": 741009653,
+    "sha256": "68551ce8ec0a9d43c07208ea5836b76fa14f0cc0dada2e9609f0c3902c6f3d77"
+  },
+  {
+    "path": "start-page/start-ui.json",
+    "size": 18206,
+    "compressedSize": 4362,
+    "crc32": 2895751219,
+    "sha256": "62675ff6c5c12f90eef56d9790b2d36481a55a71cd8e83a796fceb75cdfe5ece"
+  },
+  {
+    "path": "start-page-ui.log",
+    "size": 26,
+    "compressedSize": 28,
+    "crc32": 3357668946,
+    "sha256": "9971fa10ab44c37bd9d5478bca5c31dcf7c67e6085af644b1703f389db601fcc"
+  },
+  {
+    "path": "start-page.log",
+    "size": 12291,
+    "compressedSize": 2942,
+    "crc32": 58544729,
+    "sha256": "877319c0d761a03035981b7325fb78a3d4175a599938983fbc83e74577e15cf9"
+  },
+  {
+    "path": "theme-temperature65-contracts.log",
+    "size": 3125,
+    "compressedSize": 904,
+    "crc32": 3168398458,
+    "sha256": "e59333dfb324113f3e64b6b9a2d01769aad2d4c0c048652de2429be142a2d8df"
+  },
+  {
+    "path": "ui/chrome-tools-dark-rounded.png",
+    "size": 38794,
+    "compressedSize": 32495,
+    "crc32": 771959638,
+    "sha256": "5b14a7b16a67b089f0c3180629ac11bd1718e6122a5cc87064ec39668ea881fe"
+  },
+  {
+    "path": "ui/chrome-tools-dark-square.png",
+    "size": 38050,
+    "compressedSize": 31640,
+    "crc32": 3054237749,
+    "sha256": "29f75127d10d84db6c1ee2372faebe6643e76e3efc52887e5b92a45346ae0448"
+  },
+  {
+    "path": "ui/chrome-tools-light-rounded.png",
+    "size": 33068,
+    "compressedSize": 27030,
+    "crc32": 2086071694,
+    "sha256": "96149617d20db11dcd6a8dc9ad6063029b07cf5afa3e918b677545ab028f2a35"
+  },
+  {
+    "path": "ui/chrome-tools-light-square.png",
+    "size": 32014,
+    "compressedSize": 25973,
+    "crc32": 650946761,
+    "sha256": "3d9fc4234217d21fd816cefc1aacc0d00d9088afad044d3ea9cf85a92f416d45"
+  },
+  {
+    "path": "ui/flash-transfers-dark-300.png",
+    "size": 21770,
+    "compressedSize": 20938,
+    "crc32": 3490509124,
+    "sha256": "fe73ecd03b8c285b9be496a4306ca3b3d653d24c3181853da2fb3e0baebb403b"
+  },
+  {
+    "path": "ui/flash-transfers-dark-420.png",
+    "size": 22374,
+    "compressedSize": 21335,
+    "crc32": 3857094584,
+    "sha256": "41a0883d08e8fe81e4d28e949e021366f6145f0eb7d88ba5fba312172fb5097c"
+  },
+  {
+    "path": "ui/flash-transfers-dark-640.png",
+    "size": 22972,
+    "compressedSize": 21671,
+    "crc32": 1541082783,
+    "sha256": "b8e206e866cfac1e1c521619dd95ef1f067de08254db9e69ea53a0a7ff2efbd4"
+  },
+  {
+    "path": "ui/flash-transfers-light-300.png",
+    "size": 22024,
+    "compressedSize": 21161,
+    "crc32": 513168006,
+    "sha256": "f7378abd4d3e386e4b579fdd495bff642a5bcd154054636864b1e13028e81dac"
+  },
+  {
+    "path": "ui/flash-transfers-light-420.png",
+    "size": 22651,
+    "compressedSize": 21743,
+    "crc32": 1264596889,
+    "sha256": "942b0d3ef2637aff6bf3b5034eadcc42570a8a24bd4ad04583e658651a0ed5f6"
+  },
+  {
+    "path": "ui/flash-transfers-light-640.png",
+    "size": 23235,
+    "compressedSize": 21921,
+    "crc32": 359277737,
+    "sha256": "514038b563129e98845a942b539767649914f1a24e8cb51912ca4db14df18394"
+  },
+  {
+    "path": "ui/progress.json",
+    "size": 62,
+    "compressedSize": 59,
+    "crc32": 766752095,
+    "sha256": "d5632c74b09963b77f5b3e7043877b0127902d822124e54faca294a8b46e70c0"
+  },
+  {
+    "path": "ui/quick-dark-global-zoom-panel.png",
+    "size": 39558,
+    "compressedSize": 33668,
+    "crc32": 2148076697,
+    "sha256": "e043701fdf77b29e4c1426109a36d53c21a5cfc3cb421cea1a2402076ca72f7e"
+  },
+  {
+    "path": "ui/quick-dark-input-language-menu.png",
+    "size": 38561,
+    "compressedSize": 32896,
+    "crc32": 2464777453,
+    "sha256": "e6998b48a03b9897efbc5f382c94fbe7718111559e1effcf51ef281cd53bd36e"
+  },
+  {
+    "path": "ui/quick-dark-temperature-panel.png",
+    "size": 69203,
+    "compressedSize": 62913,
+    "crc32": 1632210402,
+    "sha256": "77934c9ad15d7c6192a5a8f018e8f2b40b60cae5bb55d4cfd7c0938e599871a8"
+  },
+  {
+    "path": "ui/quick-light-global-zoom-panel.png",
+    "size": 35275,
+    "compressedSize": 29597,
+    "crc32": 411280177,
+    "sha256": "cb647a68c8713c7c39155f7a8fe4b367f039ad8503c2db9b93ff31615b1eae47"
+  },
+  {
+    "path": "ui/quick-light-input-language-menu.png",
+    "size": 35624,
+    "compressedSize": 30168,
+    "crc32": 581510611,
+    "sha256": "968af0ee4f3fe0e53f9b7e58aaa0f1b9fc809d3824d782c07cad98ee09880e0c"
+  },
+  {
+    "path": "ui/quick-light-temperature-panel.png",
+    "size": 56104,
+    "compressedSize": 51269,
+    "crc32": 2311360515,
+    "sha256": "9d4b2f5fd238b3d62363ee8f2e8efc8bf56c2831f0d41f7a368dab8a06b195c0"
+  },
+  {
+    "path": "ui/settings-actions-dark-en-1440.png",
+    "size": 251684,
+    "compressedSize": 242753,
+    "crc32": 3263881463,
+    "sha256": "e0b28fc498f008feaaa1ff3b8e93a46fd9e546d22284d91adb4be0af6f9c7b82"
+  },
+  {
+    "path": "ui/settings-actions-dark-en-800.png",
+    "size": 118339,
+    "compressedSize": 116325,
+    "crc32": 1195316051,
+    "sha256": "bdd46cf98ccf365c0cb44de74f33450d52df3f72a6b1e3b657e0cc2bcdfae2b7"
+  },
+  {
+    "path": "ui/settings-actions-dark-ru-1440.png",
+    "size": 248603,
+    "compressedSize": 239103,
+    "crc32": 2876410153,
+    "sha256": "69f22ef7bc0d3f15dedf884e2c02aa8b9a0a4c4d1c1d1fd385d7d93919b613f1"
+  },
+  {
+    "path": "ui/settings-actions-dark-ru-800.png",
+    "size": 114981,
+    "compressedSize": 112905,
+    "crc32": 141968984,
+    "sha256": "24d6317d3b6d10ae8751d472eb4c4f86d3b55a22486f56a711fe33412f848fc6"
+  },
+  {
+    "path": "ui/settings-actions-light-en-1440.png",
+    "size": 246770,
+    "compressedSize": 236686,
+    "crc32": 2580939376,
+    "sha256": "223cdf96b12a2ca659129202136ee48c3b7590ea38800561b4e61a572d0eaa8c"
+  },
+  {
+    "path": "ui/settings-actions-light-en-800.png",
+    "size": 110795,
+    "compressedSize": 108440,
+    "crc32": 1576888969,
+    "sha256": "2f44da3050103d8464e5ecf058fad5fea65994f53a7ee1480accd98cec7a9f31"
+  },
+  {
+    "path": "ui/settings-actions-light-ru-1440.png",
+    "size": 248578,
+    "compressedSize": 238288,
+    "crc32": 1129345816,
+    "sha256": "b38383146fa0dfd4e63f8325728cab759befd0df7f99388596a5508b6377653f"
+  },
+  {
+    "path": "ui/settings-actions-light-ru-800.png",
+    "size": 110036,
+    "compressedSize": 107519,
+    "crc32": 4169825278,
+    "sha256": "f98cf35168c95225e8248ecff095924bd730269916ce2b64ae8f555e1ff1a7f1"
+  },
+  {
+    "path": "ui/settings-overlay-dark-corners-default.png",
+    "size": 253580,
+    "compressedSize": 244740,
+    "crc32": 2309819679,
+    "sha256": "ee22512c2a7860239cade949c7e6b1bb58a9cd2b94ee176db0942c084384c095"
+  },
+  {
+    "path": "ui/settings-overlay-dark-corners-gradient.png",
+    "size": 280020,
+    "compressedSize": 273028,
+    "crc32": 334660093,
+    "sha256": "05d62687112b275b3da9a27e90d30443b3e910e34ec776b7287294a9a56cb9f8"
+  },
+  {
+    "path": "ui/settings-overlay-dark-corners-solid.png",
+    "size": 255503,
+    "compressedSize": 246678,
+    "crc32": 2562241407,
+    "sha256": "91ebbf01c881317dac31844de08708a1d389004e246eab9f7ed8999301363568"
+  },
+  {
+    "path": "ui/settings-overlay-dark-second-page.png",
+    "size": 255965,
+    "compressedSize": 246721,
+    "crc32": 2949684321,
+    "sha256": "59abe2eb3758b42ed9f6ed11b2efdd66b013b507046264773e71305adbb0a5df"
+  },
+  {
+    "path": "ui/settings-overlay-dark.png",
+    "size": 253580,
+    "compressedSize": 244740,
+    "crc32": 2309819679,
+    "sha256": "ee22512c2a7860239cade949c7e6b1bb58a9cd2b94ee176db0942c084384c095"
+  },
+  {
+    "path": "ui/settings-overlay-light-corners-default.png",
+    "size": 257377,
+    "compressedSize": 247647,
+    "crc32": 791869682,
+    "sha256": "76abcd162216d4ec2857cfa704a3103592cd5556c1b7c177021c2cc26163615f"
+  },
+  {
+    "path": "ui/settings-overlay-light-corners-gradient.png",
+    "size": 279632,
+    "compressedSize": 271994,
+    "crc32": 3969904699,
+    "sha256": "3d132bbabc7cb55237a3595a17f15bdc9ff2dd6bdea6ef381911bfd19c94b37f"
+  },
+  {
+    "path": "ui/settings-overlay-light-corners-solid.png",
+    "size": 256168,
+    "compressedSize": 246503,
+    "crc32": 1086184558,
+    "sha256": "3efebbf7e11b4d5aa3fdcde12d93c95799619edc9344480e984e6522c8aee2ad"
+  },
+  {
+    "path": "ui/settings-overlay-light-second-page.png",
+    "size": 256153,
+    "compressedSize": 246794,
+    "crc32": 3044755453,
+    "sha256": "709047f78b1f488d56b229db113648344932c66d716e3f942628e0e04e340480"
+  },
+  {
+    "path": "ui/settings-overlay-light.png",
+    "size": 257377,
+    "compressedSize": 247647,
+    "crc32": 791869682,
+    "sha256": "76abcd162216d4ec2857cfa704a3103592cd5556c1b7c177021c2cc26163615f"
+  },
+  {
+    "path": "ui/summary.json",
+    "size": 187668,
+    "compressedSize": 12567,
+    "crc32": 3288465516,
+    "sha256": "fa40faf584e0ba15f13b080561998f0310ca4ac960cc62ad5fea4c451b48b356"
+  },
+  {
+    "path": "ui-contracts.log",
+    "size": 71627,
+    "compressedSize": 14651,
+    "crc32": 2212479502,
+    "sha256": "136c7022c43ed816c85e0601a0c44f71ca5af76b55aa5c2522a18eeb31d5cc77"
+  },
+  {
+    "path": "ui-shell.log",
+    "size": 187668,
+    "compressedSize": 12567,
+    "crc32": 3288465516,
+    "sha256": "fa40faf584e0ba15f13b080561998f0310ca4ac960cc62ad5fea4c451b48b356"
+  },
+  {
+    "path": "update-driver.log",
+    "size": 3843,
+    "compressedSize": 1025,
+    "crc32": 1284879169,
+    "sha256": "10d99ed99d5747fb14db32fb2d074b878d74fb9d6101ba26fe9d5e7558bb58d8"
+  },
+  {
+    "path": "update65-driver.log",
+    "size": 14649,
+    "compressedSize": 3425,
+    "crc32": 2601853873,
+    "sha256": "5e3f28978b06efcdd16ea891c9bb3f701d9a3fb12dcaae0dbe3a801d062d3576"
+  },
+  {
+    "path": "upgrade-contracts.log",
+    "size": 3476,
+    "compressedSize": 722,
+    "crc32": 2342799535,
+    "sha256": "cb23174cc7cdf547ab5b333f002c73ad64d31d03ef415890f90870e50d39146b"
+  }
+]

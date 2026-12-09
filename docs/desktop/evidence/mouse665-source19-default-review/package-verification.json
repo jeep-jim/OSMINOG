@@ -1,0 +1,96 @@
+{
+  "pin": {
+    "id": "aapbdbdomjkkjkaonfhkkikfgjllcleb",
+    "version": "2.0.18",
+    "bytes": 1156366,
+    "sha256": "f2717e06e01c458959f5935c45eb2bff9286ca66cff0fc51980803f3a3dbd1fd"
+  },
+  "evidence": {
+    "format": "CRX3",
+    "extensionId": "aapbdbdomjkkjkaonfhkkikfgjllcleb",
+    "bytes": 1156366,
+    "sha256": "f2717e06e01c458959f5935c45eb2bff9286ca66cff0fc51980803f3a3dbd1fd",
+    "publisherVerified": true,
+    "developerVerified": true,
+    "proofs": [
+      {
+        "algorithm": "RSA-PKCS1-SHA256",
+        "keySha256": "00f1313ec9aa9a0ed57aa8a569bb2b41fa4efe5efc7fff631d4cef5ab9b8af6f",
+        "developer": true,
+        "publisher": false,
+        "verified": true
+      },
+      {
+        "algorithm": "ECDSA-SHA256",
+        "keySha256": "61f7f2a6bfcf74cd0bc1fe2497cc9b04254c658f79f2145392867ea8366367cf",
+        "developer": false,
+        "publisher": true,
+        "verified": true
+      }
+    ]
+  },
+  "runtimeFiles": 73,
+  "manifest": {
+    "manifest_version": 3,
+    "name": "__MSG_8969005060131950570__",
+    "version": "2.0.18",
+    "permissions": [
+      "activeTab",
+      "contextMenus",
+      "storage",
+      "offscreen",
+      "scripting"
+    ],
+    "content_scripts": [
+      {
+        "matches": [
+          "<all_urls>"
+        ],
+        "js": [
+          "bubble_compiled.js"
+        ],
+        "css": [
+          "bubble_gss.css"
+        ],
+        "all_frames": true
+      }
+    ],
+    "background": {
+      "service_worker": "main_compiled.js"
+    },
+    "action": {
+      "default_icon": {
+        "19": "icons/19.png",
+        "38": "icons/38.png"
+      },
+      "default_title": "__MSG_2509634311667449183__",
+      "default_popup": "popup.html"
+    },
+    "options_page": "options.html",
+    "update_url": "https://clients2.google.com/service/update2/crx"
+  },
+  "inspected": {
+    "name": "Google Translate",
+    "version": "2.0.18",
+    "permissions": [
+      "activeTab",
+      "contextMenus",
+      "offscreen",
+      "scripting",
+      "storage"
+    ],
+    "optionalPermissions": [],
+    "sites": [
+      "<all_urls>"
+    ],
+    "optionalSites": [],
+    "action": true,
+    "popupRel": "popup.html",
+    "optionsRel": "options.html",
+    "iconDataURL": {
+      "present": true,
+      "characters": 1918,
+      "sha256": "4576e182d9387ab3f9bef96185fe38d40543bfb6378e60319f3b8d29ff7ad6d8"
+    }
+  }
+}

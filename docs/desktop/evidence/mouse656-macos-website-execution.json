@@ -1,0 +1,38 @@
+{
+  "schema": 1,
+  "purpose": "mouse56-macos-public-verification",
+  "pass": true,
+  "publication": {
+    "publisher": "142f7818529d37ce06d75cb6d41cf2ffbee9ea82",
+    "run": 46929162594,
+    "attempt": 1,
+    "job": 143643044708,
+    "artifact": {
+      "id": 15634553772,
+      "name": "mouse56-publication-1",
+      "size": 313757,
+      "sha256": "83a7d62cbbc56448716655b38613f246d4dd85001165e4942f801550da8af52c"
+    },
+    "receiptSHA256": "bb896643dc89f2b42ab15a076453c2ed8cd49fa1006888980d39e0c3c3b3cd93"
+  },
+  "verification": {
+    "repository": "jeep-jim/OSMINOG-Releases",
+    "sha": "bb9f58fbff294f34a6c3aa4baac8784af6a99308",
+    "run": 46933781040,
+    "attempt": 1,
+    "job": 143649673566,
+    "workflow": ".github/workflows/verify-mouse656-macos-public.yml",
+    "branch": "mouse/verify56-macos-public"
+  },
+  "publicDownloadsSHA256": "2bdfbfcb1ae8ce8e4cc2534f8211359e4203f6248f35587d8f832290963f60b9",
+  "verifierFiles": {
+    "tools/mouse656-desktop-site.py": {
+      "size": 14638,
+      "sha256": "cc42bdcc051ec77299b06bb36d870aab58cebadea86b566072236129120bd6bb"
+    },
+    "tools/mouse656-desktop-publish.py": {
+      "size": 57597,
+      "sha256": "c9ae14d91329ad42fefa6a83c46ec2c6e4e7d8636912f064a8e45d8d6ab79409"
+    }
+  }
+}

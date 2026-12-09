@@ -1,0 +1,2240 @@
+{
+  "schema": "mouse65-source18-owner-original-independent-analysis/v1",
+  "checkedAt": "2026-12-08T12:41:16.417500+00:00",
+  "source": {
+    "sha": "2d9230e32e9f6a58782b0db0c313d2c172363121",
+    "runId": "48056171123",
+    "attempt": "1"
+  },
+  "execution": {
+    "sha": "2d9230e32e9f6a58782b0db0c313d2c172363121",
+    "runId": "48056171123",
+    "attempt": "1"
+  },
+  "package": {
+    "name": "Mouse-Browser-6.0.65-mac-arm64.dmg",
+    "size": 134701235,
+    "sha256": "cb2934a5453f1c5bd91b5f1b36c3e8f94bbed6c33b3031b5dd159cb75b473bd7"
+  },
+  "installed": {
+    "executableSha256": "5ff58da8ef6070285eb967ba03b078d192ce3a02374ecfcc9099d96f9a258902",
+    "asarSha256": "02d70f717f46d3bb64660a0805dc9573cc6f7e4e67499650cfdf737e04988290",
+    "nativeAddonSha256": "4696ea90fe1fed4f3e6c2922277be90ed583f315f2d27d38beb7037a28d2673d"
+  },
+  "pid": 33648,
+  "archiveVerification": {
+    "path": "/mouse65-artifacts/source18/full-native/verification.json",
+    "bytes": 462,
+    "sha256": "032f4eb0e7bb7f583951f7defe749d5908ba46a2803332e3a4633f62b2f537ec"
+  },
+  "memberManifest": {
+    "path": "/mouse65-artifacts/source18/full-native/members.json",
+    "bytes": 53504,
+    "sha256": "b5c9514b567cb2d14eea46d0ab0525981e704839d0af82650c73f8c9c641b40a"
+  },
+  "ownerMemberCount": 68,
+  "allOwnerMembersCRCAndSHAVerified": true,
+  "sourceFingerprintCount": 496,
+  "allSourceFingerprintsMatched": true,
+  "exactSourceUnchanged": true,
+  "rawFullscreen": {
+    "path": "/mouse65-artifacts/source18/full-native/files/mouse65-owner/mouse665-fullscreen.json",
+    "bytes": 2408171,
+    "sha256": "f386c159018fac39a6e125f52cf9e401ab9cfeea47f234cdeb4c39fa43ef1f87"
+  },
+  "rawFailure": {
+    "path": "/mouse65-artifacts/source18/full-native/files/mouse65-owner/owner-write-failure.json",
+    "bytes": 1335,
+    "sha256": "eb74ee2d4042c0f2fbefd66e30952cde876da3c824f8aa434e3df3c3a209fe45"
+  },
+  "componentResults": [
+    {
+      "name": "complete owner raw reader",
+      "result": "REJECT",
+      "errorType": "ValueError",
+      "reason": "two actual initial app launches required"
+    },
+    {
+      "name": "capture website",
+      "result": "PASS_COMPONENT"
+    },
+    {
+      "name": "capture video-escape",
+      "result": "PASS_COMPONENT"
+    },
+    {
+      "name": "capture design-in-window-fullscreen",
+      "result": "PASS_COMPONENT"
+    },
+    {
+      "name": "capture design-in-pane-fullscreen",
+      "result": "PASS_COMPONENT"
+    },
+    {
+      "name": "capture thirteen-light",
+      "result": "PASS_COMPONENT"
+    },
+    {
+      "name": "capture thirteen-dark",
+      "result": "PASS_COMPONENT"
+    },
+    {
+      "name": "capture hundred",
+      "result": "PASS_COMPONENT"
+    },
+    {
+      "name": "capture sidebar-preview",
+      "result": "REJECT",
+      "errorType": "ValueError",
+      "reason": "native display acquisition did not complete within its bounded attempts"
+    },
+    {
+      "name": "native Escape video-escape",
+      "result": "PASS_COMPONENT"
+    },
+    {
+      "name": "native Escape design-in-pane-fullscreen",
+      "result": "PASS_COMPONENT"
+    },
+    {
+      "name": "header thirteen",
+      "result": "PASS_COMPONENT",
+      "items": 13
+    },
+    {
+      "name": "header hundred",
+      "result": "PASS_COMPONENT",
+      "items": 100
+    },
+    {
+      "name": "header newest",
+      "result": "PASS_COMPONENT",
+      "items": 101
+    },
+    {
+      "name": "header grid",
+      "result": "PASS_COMPONENT",
+      "items": 12
+    },
+    {
+      "name": "header paint light",
+      "result": "PASS_COMPONENT",
+      "items": 13
+    },
+    {
+      "name": "header paint dark",
+      "result": "PASS_COMPONENT",
+      "items": 13
+    },
+    {
+      "name": "drawer actual computed style and layout",
+      "result": "PASS_COMPONENT"
+    },
+    {
+      "name": "full underlay/fullscreen interval binding (unmodified failed row)",
+      "result": "REJECT",
+      "errorType": "KeyError",
+      "reason": "'completedAt'"
+    }
+  ],
+  "source18Map": {
+    "path": "/mouse65-artifacts/source18-owner-review/source18-sidebar-pixels.json",
+    "bytes": 2183489,
+    "sha256": "94f6a596403609ab6d1c4b6d8df9d35e1ecd895edf8470657c4601550767d190"
+  },
+  "source17Map": {
+    "path": "/mouse65-artifacts/source18-owner-review/source17-sidebar-pixels-replay.json",
+    "bytes": 22667,
+    "sha256": "685b15bdaac2f3146f5ab7eeed3e80a252ac2aaa08019169b3fe97c63c127f10"
+  },
+  "source18PixelSummary": {
+    "capture": "mouse665-fullscreen-sidebar-preview.png",
+    "compared": 243694,
+    "clipped": 0,
+    "mismatched": 5260,
+    "alphaSamplesVerified": 84,
+    "opaqueMismatches": 5260,
+    "alphaMismatches": 0,
+    "bbox": {
+      "left": 608,
+      "top": 610,
+      "right": 976,
+      "bottom": 631
+    },
+    "maxChannelDelta": 11,
+    "rows": [
+      [
+        610,
+        16
+      ],
+      [
+        611,
+        124
+      ],
+      [
+        612,
+        138
+      ],
+      [
+        613,
+        184
+      ],
+      [
+        614,
+        189
+      ],
+      [
+        615,
+        217
+      ],
+      [
+        616,
+        257
+      ],
+      [
+        617,
+        261
+      ],
+      [
+        618,
+        255
+      ],
+      [
+        619,
+        261
+      ],
+      [
+        620,
+        263
+      ],
+      [
+        621,
+        269
+      ],
+      [
+        622,
+        262
+      ],
+      [
+        623,
+        269
+      ],
+      [
+        624,
+        269
+      ],
+      [
+        625,
+        270
+      ],
+      [
+        626,
+        275
+      ],
+      [
+        627,
+        303
+      ],
+      [
+        628,
+        302
+      ],
+      [
+        629,
+        302
+      ],
+      [
+        630,
+        290
+      ],
+      [
+        631,
+        284
+      ]
+    ],
+    "alphaHistogram": [
+      [
+        255,
+        5260
+      ]
+    ],
+    "mostCommonDeltas": [
+      [
+        [
+          3,
+          2,
+          -1,
+          0
+        ],
+        196
+      ],
+      [
+        [
+          1,
+          3,
+          7,
+          0
+        ],
+        132
+      ],
+      [
+        [
+          4,
+          2,
+          -1,
+          0
+        ],
+        103
+      ],
+      [
+        [
+          3,
+          1,
+          0,
+          0
+        ],
+        92
+      ],
+      [
+        [
+          8,
+          5,
+          -1,
+          0
+        ],
+        83
+      ],
+      [
+        [
+          3,
+          2,
+          0,
+          0
+        ],
+        81
+      ],
+      [
+        [
+          3,
+          1,
+          -1,
+          0
+        ],
+        81
+      ],
+      [
+        [
+          5,
+          3,
+          -1,
+          0
+        ],
+        80
+      ],
+      [
+        [
+          6,
+          4,
+          0,
+          0
+        ],
+        77
+      ],
+      [
+        [
+          10,
+          5,
+          -1,
+          0
+        ],
+        77
+      ],
+      [
+        [
+          5,
+          2,
+          -1,
+          0
+        ],
+        76
+      ],
+      [
+        [
+          7,
+          4,
+          -1,
+          0
+        ],
+        72
+      ],
+      [
+        [
+          1,
+          2,
+          7,
+          0
+        ],
+        72
+      ],
+      [
+        [
+          4,
+          2,
+          0,
+          0
+        ],
+        64
+      ],
+      [
+        [
+          9,
+          5,
+          -2,
+          0
+        ],
+        63
+      ],
+      [
+        [
+          5,
+          3,
+          0,
+          0
+        ],
+        62
+      ],
+      [
+        [
+          7,
+          6,
+          6,
+          0
+        ],
+        62
+      ],
+      [
+        [
+          4,
+          3,
+          3,
+          0
+        ],
+        60
+      ],
+      [
+        [
+          9,
+          5,
+          -1,
+          0
+        ],
+        60
+      ],
+      [
+        [
+          6,
+          3,
+          -1,
+          0
+        ],
+        57
+      ]
+    ]
+  },
+  "source17PixelSummary": {
+    "capture": "mouse665-fullscreen-sidebar-preview.png",
+    "compared": 243694,
+    "clipped": 0,
+    "mismatched": 46,
+    "alphaSamplesVerified": 84,
+    "opaqueMismatches": 24,
+    "alphaMismatches": 22,
+    "bbox": {
+      "left": 589,
+      "top": 49,
+      "right": 1006,
+      "bottom": 631
+    },
+    "maxChannelDelta": 12,
+    "rows": [
+      [
+        49,
+        4
+      ],
+      [
+        50,
+        4
+      ],
+      [
+        51,
+        2
+      ],
+      [
+        52,
+        2
+      ],
+      [
+        53,
+        2
+      ],
+      [
+        54,
+        2
+      ],
+      [
+        55,
+        2
+      ],
+      [
+        56,
+        2
+      ],
+      [
+        57,
+        2
+      ],
+      [
+        58,
+        2
+      ],
+      [
+        622,
+        2
+      ],
+      [
+        623,
+        2
+      ],
+      [
+        624,
+        2
+      ],
+      [
+        625,
+        2
+      ],
+      [
+        626,
+        2
+      ],
+      [
+        627,
+        2
+      ],
+      [
+        628,
+        2
+      ],
+      [
+        629,
+        2
+      ],
+      [
+        630,
+        3
+      ],
+      [
+        631,
+        3
+      ]
+    ],
+    "alphaHistogram": [
+      [
+        63,
+        2
+      ],
+      [
+        65,
+        1
+      ],
+      [
+        89,
+        2
+      ],
+      [
+        91,
+        1
+      ],
+      [
+        116,
+        2
+      ],
+      [
+        117,
+        2
+      ],
+      [
+        144,
+        4
+      ],
+      [
+        184,
+        4
+      ],
+      [
+        185,
+        4
+      ],
+      [
+        255,
+        24
+      ]
+    ],
+    "mostCommonDeltas": [
+      [
+        [
+          1,
+          0,
+          -3,
+          0
+        ],
+        4
+      ],
+      [
+        [
+          -1,
+          6,
+          2,
+          0
+        ],
+        2
+      ],
+      [
+        [
+          0,
+          4,
+          1,
+          0
+        ],
+        2
+      ],
+      [
+        [
+          12,
+          3,
+          4,
+          0
+        ],
+        2
+      ],
+      [
+        [
+          9,
+          6,
+          3,
+          0
+        ],
+        2
+      ],
+      [
+        [
+          1,
+          1,
+          -4,
+          0
+        ],
+        2
+      ],
+      [
+        [
+          11,
+          8,
+          3,
+          0
+        ],
+        2
+      ],
+      [
+        [
+          10,
+          7,
+          2,
+          0
+        ],
+        2
+      ],
+      [
+        [
+          9,
+          3,
+          3,
+          0
+        ],
+        1
+      ],
+      [
+        [
+          9,
+          3,
+          4,
+          0
+        ],
+        1
+      ],
+      [
+        [
+          0,
+          5,
+          1,
+          0
+        ],
+        1
+      ],
+      [
+        [
+          7,
+          2,
+          2,
+          0
+        ],
+        1
+      ],
+      [
+        [
+          10,
+          3,
+          4,
+          0
+        ],
+        1
+      ],
+      [
+        [
+          11,
+          5,
+          4,
+          0
+        ],
+        1
+      ],
+      [
+        [
+          1,
+          7,
+          1,
+          0
+        ],
+        1
+      ],
+      [
+        [
+          -1,
+          7,
+          1,
+          0
+        ],
+        1
+      ],
+      [
+        [
+          0,
+          8,
+          1,
+          0
+        ],
+        1
+      ],
+      [
+        [
+          11,
+          0,
+          -3,
+          0
+        ],
+        1
+      ],
+      [
+        [
+          0,
+          7,
+          2,
+          0
+        ],
+        1
+      ],
+      [
+        [
+          6,
+          -1,
+          -3,
+          0
+        ],
+        1
+      ]
+    ]
+  },
+  "sameCoordinateOldMismatchesNowAbsent": 46,
+  "sameCoordinateRemainingOldMismatches": 0,
+  "pngChunks": {
+    "source17": {
+      "mouse665-fullscreen-sidebar-preview.png": {
+        "file": {
+          "path": "/mouse65-artifacts/source17/full-native/files/mouse65-owner/mouse665-fullscreen-sidebar-preview.png",
+          "bytes": 113203,
+          "sha256": "b3f5ccf621a00bc9ef0f961a9f9d12704d78c0838ec442cb36f302c134f90ed7"
+        },
+        "chunks": [
+          {
+            "type": "IHDR",
+            "bytes": 13,
+            "value": [
+              1016,
+              669,
+              8,
+              2,
+              0,
+              0,
+              0
+            ]
+          },
+          {
+            "type": "IDAT",
+            "bytes": 4096
+          },
+          {
+            "type": "IDAT",
+            "bytes": 4096
+          },
+          {
+            "type": "IDAT",
+            "bytes": 4096
+          },
+          {
+            "type": "IDAT",
+            "bytes": 4096
+          },
+          {
+            "type": "IDAT",
+            "bytes": 4096
+          },
+          {
+            "type": "IDAT",
+            "bytes": 4096
+          },
+          {
+            "type": "IDAT",
+            "bytes": 4096
+          },
+          {
+            "type": "IDAT",
+            "bytes": 4096
+          },
+          {
+            "type": "IDAT",
+            "bytes": 4096
+          },
+          {
+            "type": "IDAT",
+            "bytes": 4096
+          },
+          {
+            "type": "IDAT",
+            "bytes": 4096
+          },
+          {
+            "type": "IDAT",
+            "bytes": 4096
+          },
+          {
+            "type": "IDAT",
+            "bytes": 4096
+          },
+          {
+            "type": "IDAT",
+            "bytes": 4096
+          },
+          {
+            "type": "IDAT",
+            "bytes": 4096
+          },
+          {
+            "type": "IDAT",
+            "bytes": 4096
+          },
+          {
+            "type": "IDAT",
+            "bytes": 4096
+          },
+          {
+            "type": "IDAT",
+            "bytes": 4096
+          },
+          {
+            "type": "IDAT",
+            "bytes": 4096
+          },
+          {
+            "type": "IDAT",
+            "bytes": 4096
+          },
+          {
+            "type": "IDAT",
+            "bytes": 4096
+          },
+          {
+            "type": "IDAT",
+            "bytes": 4096
+          },
+          {
+            "type": "IDAT",
+            "bytes": 4096
+          },
+          {
+            "type": "IDAT",
+            "bytes": 4096
+          },
+          {
+            "type": "IDAT",
+            "bytes": 4096
+          },
+          {
+            "type": "IDAT",
+            "bytes": 4096
+          },
+          {
+            "type": "IDAT",
+            "bytes": 4096
+          },
+          {
+            "type": "IDAT",
+            "bytes": 2212
+          },
+          {
+            "type": "IDAT",
+            "bytes": 6
+          },
+          {
+            "type": "IEND",
+            "bytes": 0
+          }
+        ]
+      },
+      "mouse665-fullscreen-sidebar-preview-display.png": {
+        "file": {
+          "path": "/mouse65-artifacts/source17/full-native/files/mouse65-owner/mouse665-fullscreen-sidebar-preview-display.png",
+          "bytes": 162564,
+          "sha256": "6a933c1924437d369d95bf628172259a81eaf115e151bfdc89e4dcd689d8326d"
+        },
+        "chunks": [
+          {
+            "type": "IHDR",
+            "bytes": 13,
+            "value": [
+              1024,
+              768,
+              8,
+              2,
+              0,
+              0,
+              0
+            ]
+          },
+          {
+            "type": "IDAT",
+            "bytes": 4096
+          },
+          {
+            "type": "IDAT",
+            "bytes": 4096
+          },
+          {
+            "type": "IDAT",
+            "bytes": 4096
+          },
+          {
+            "type": "IDAT",
+            "bytes": 4096
+          },
+          {
+            "type": "IDAT",
+            "bytes": 4096
+          },
+          {
+            "type": "IDAT",
+            "bytes": 4096
+          },
+          {
+            "type": "IDAT",
+            "bytes": 4096
+          },
+          {
+            "type": "IDAT",
+            "bytes": 4096
+          },
+          {
+            "type": "IDAT",
+            "bytes": 4096
+          },
+          {
+            "type": "IDAT",
+            "bytes": 4096
+          },
+          {
+            "type": "IDAT",
+            "bytes": 4096
+          },
+          {
+            "type": "IDAT",
+            "bytes": 4096
+          },
+          {
+            "type": "IDAT",
+            "bytes": 4096
+          },
+          {
+            "type": "IDAT",
+            "bytes": 4096
+          },
+          {
+            "type": "IDAT",
+            "bytes": 4096
+          },
+          {
+            "type": "IDAT",
+            "bytes": 4096
+          },
+          {
+            "type": "IDAT",
+            "bytes": 4096
+          },
+          {
+            "type": "IDAT",
+            "bytes": 4096
+          },
+          {
+            "type": "IDAT",
+            "bytes": 4096
+          },
+          {
+            "type": "IDAT",
+            "bytes": 4096
+          },
+          {
+            "type": "IDAT",
+            "bytes": 4096
+          },
+          {
+            "type": "IDAT",
+            "bytes": 4096
+          },
+          {
+            "type": "IDAT",
+            "bytes": 4096
+          },
+          {
+            "type": "IDAT",
+            "bytes": 4096
+          },
+          {
+            "type": "IDAT",
+            "bytes": 4096
+          },
+          {
+            "type": "IDAT",
+            "bytes": 4096
+          },
+          {
+            "type": "IDAT",
+            "bytes": 4096
+          },
+          {
+            "type": "IDAT",
+            "bytes": 4096
+          },
+          {
+            "type": "IDAT",
+            "bytes": 4096
+          },
+          {
+            "type": "IDAT",
+            "bytes": 4096
+          },
+          {
+            "type": "IDAT",
+            "bytes": 4096
+          },
+          {
+            "type": "IDAT",
+            "bytes": 4096
+          },
+          {
+            "type": "IDAT",
+            "bytes": 4096
+          },
+          {
+            "type": "IDAT",
+            "bytes": 4096
+          },
+          {
+            "type": "IDAT",
+            "bytes": 4096
+          },
+          {
+            "type": "IDAT",
+            "bytes": 4096
+          },
+          {
+            "type": "IDAT",
+            "bytes": 4096
+          },
+          {
+            "type": "IDAT",
+            "bytes": 4096
+          },
+          {
+            "type": "IDAT",
+            "bytes": 4096
+          },
+          {
+            "type": "IDAT",
+            "bytes": 2277
+          },
+          {
+            "type": "IDAT",
+            "bytes": 6
+          },
+          {
+            "type": "IEND",
+            "bytes": 0
+          }
+        ]
+      },
+      "mouse665-fullscreen-sidebar-preview-shell.png": {
+        "file": {
+          "path": "/mouse65-artifacts/source17/full-native/files/mouse65-owner/mouse665-fullscreen-sidebar-preview-shell.png",
+          "bytes": 85271,
+          "sha256": "5dc59b1fb45202a0c7a0c3e5101616570422272159392d339b8d84dba691212f"
+        },
+        "chunks": [
+          {
+            "type": "IHDR",
+            "bytes": 13,
+            "value": [
+              1016,
+              669,
+              8,
+              6,
+              0,
+              0,
+              0
+            ]
+          },
+          {
+            "type": "IDAT",
+            "bytes": 4096
+          },
+          {
+            "type": "IDAT",
+            "bytes": 4096
+          },
+          {
+            "type": "IDAT",
+            "bytes": 4096
+          },
+          {
+            "type": "IDAT",
+            "bytes": 4096
+          },
+          {
+            "type": "IDAT",
+            "bytes": 4096
+          },
+          {
+            "type": "IDAT",
+            "bytes": 4096
+          },
+          {
+            "type": "IDAT",
+            "bytes": 4096
+          },
+          {
+            "type": "IDAT",
+            "bytes": 4096
+          },
+          {
+            "type": "IDAT",
+            "bytes": 4096
+          },
+          {
+            "type": "IDAT",
+            "bytes": 4096
+          },
+          {
+            "type": "IDAT",
+            "bytes": 4096
+          },
+          {
+            "type": "IDAT",
+            "bytes": 4096
+          },
+          {
+            "type": "IDAT",
+            "bytes": 4096
+          },
+          {
+            "type": "IDAT",
+            "bytes": 4096
+          },
+          {
+            "type": "IDAT",
+            "bytes": 4096
+          },
+          {
+            "type": "IDAT",
+            "bytes": 4096
+          },
+          {
+            "type": "IDAT",
+            "bytes": 4096
+          },
+          {
+            "type": "IDAT",
+            "bytes": 4096
+          },
+          {
+            "type": "IDAT",
+            "bytes": 4096
+          },
+          {
+            "type": "IDAT",
+            "bytes": 4096
+          },
+          {
+            "type": "IDAT",
+            "bytes": 3036
+          },
+          {
+            "type": "IDAT",
+            "bytes": 6
+          },
+          {
+            "type": "IEND",
+            "bytes": 0
+          }
+        ]
+      },
+      "mouse665-fullscreen-sidebar-underlay.png": {
+        "file": {
+          "path": "/mouse65-artifacts/source17/full-native/files/mouse65-owner/mouse665-fullscreen-sidebar-underlay.png",
+          "bytes": 83736,
+          "sha256": "27135cfdceb28ed4635308625c8f6e40e326e37a3eb9969edd8af31e3a66b889"
+        },
+        "chunks": [
+          {
+            "type": "IHDR",
+            "bytes": 13,
+            "value": [
+              1016,
+              669,
+              8,
+              2,
+              0,
+              0,
+              0
+            ]
+          },
+          {
+            "type": "IDAT",
+            "bytes": 4096
+          },
+          {
+            "type": "IDAT",
+            "bytes": 4096
+          },
+          {
+            "type": "IDAT",
+            "bytes": 4096
+          },
+          {
+            "type": "IDAT",
+            "bytes": 4096
+          },
+          {
+            "type": "IDAT",
+            "bytes": 4096
+          },
+          {
+            "type": "IDAT",
+            "bytes": 4096
+          },
+          {
+            "type": "IDAT",
+            "bytes": 4096
+          },
+          {
+            "type": "IDAT",
+            "bytes": 4096
+          },
+          {
+            "type": "IDAT",
+            "bytes": 4096
+          },
+          {
+            "type": "IDAT",
+            "bytes": 4096
+          },
+          {
+            "type": "IDAT",
+            "bytes": 4096
+          },
+          {
+            "type": "IDAT",
+            "bytes": 4096
+          },
+          {
+            "type": "IDAT",
+            "bytes": 4096
+          },
+          {
+            "type": "IDAT",
+            "bytes": 4096
+          },
+          {
+            "type": "IDAT",
+            "bytes": 4096
+          },
+          {
+            "type": "IDAT",
+            "bytes": 4096
+          },
+          {
+            "type": "IDAT",
+            "bytes": 4096
+          },
+          {
+            "type": "IDAT",
+            "bytes": 4096
+          },
+          {
+            "type": "IDAT",
+            "bytes": 4096
+          },
+          {
+            "type": "IDAT",
+            "bytes": 4096
+          },
+          {
+            "type": "IDAT",
+            "bytes": 1501
+          },
+          {
+            "type": "IDAT",
+            "bytes": 6
+          },
+          {
+            "type": "IEND",
+            "bytes": 0
+          }
+        ]
+      }
+    },
+    "source18": {
+      "mouse665-fullscreen-sidebar-preview.png": {
+        "file": {
+          "path": "/mouse65-artifacts/source18/full-native/files/mouse65-owner/mouse665-fullscreen-sidebar-preview.png",
+          "bytes": 115053,
+          "sha256": "35b7d2b4a4cd5318d3065c282c02b8accd59717a90e916590e12c80dae5c9923"
+        },
+        "chunks": [
+          {
+            "type": "IHDR",
+            "bytes": 13,
+            "value": [
+              1016,
+              669,
+              8,
+              2,
+              0,
+              0,
+              0
+            ]
+          },
+          {
+            "type": "IDAT",
+            "bytes": 4096
+          },
+          {
+            "type": "IDAT",
+            "bytes": 4096
+          },
+          {
+            "type": "IDAT",
+            "bytes": 4096
+          },
+          {
+            "type": "IDAT",
+            "bytes": 4096
+          },
+          {
+            "type": "IDAT",
+            "bytes": 4096
+          },
+          {
+            "type": "IDAT",
+            "bytes": 4096
+          },
+          {
+            "type": "IDAT",
+            "bytes": 4096
+          },
+          {
+            "type": "IDAT",
+            "bytes": 4096
+          },
+          {
+            "type": "IDAT",
+            "bytes": 4096
+          },
+          {
+            "type": "IDAT",
+            "bytes": 4096
+          },
+          {
+            "type": "IDAT",
+            "bytes": 4096
+          },
+          {
+            "type": "IDAT",
+            "bytes": 4096
+          },
+          {
+            "type": "IDAT",
+            "bytes": 4096
+          },
+          {
+            "type": "IDAT",
+            "bytes": 4096
+          },
+          {
+            "type": "IDAT",
+            "bytes": 4096
+          },
+          {
+            "type": "IDAT",
+            "bytes": 4096
+          },
+          {
+            "type": "IDAT",
+            "bytes": 4096
+          },
+          {
+            "type": "IDAT",
+            "bytes": 4096
+          },
+          {
+            "type": "IDAT",
+            "bytes": 4096
+          },
+          {
+            "type": "IDAT",
+            "bytes": 4096
+          },
+          {
+            "type": "IDAT",
+            "bytes": 4096
+          },
+          {
+            "type": "IDAT",
+            "bytes": 4096
+          },
+          {
+            "type": "IDAT",
+            "bytes": 4096
+          },
+          {
+            "type": "IDAT",
+            "bytes": 4096
+          },
+          {
+            "type": "IDAT",
+            "bytes": 4096
+          },
+          {
+            "type": "IDAT",
+            "bytes": 4096
+          },
+          {
+            "type": "IDAT",
+            "bytes": 4096
+          },
+          {
+            "type": "IDAT",
+            "bytes": 4062
+          },
+          {
+            "type": "IDAT",
+            "bytes": 6
+          },
+          {
+            "type": "IEND",
+            "bytes": 0
+          }
+        ]
+      },
+      "mouse665-fullscreen-sidebar-preview-display.png": {
+        "file": {
+          "path": "/mouse65-artifacts/source18/full-native/files/mouse65-owner/mouse665-fullscreen-sidebar-preview-display.png",
+          "bytes": 164259,
+          "sha256": "f8ffc7a015ec6ff14dec89459aabd1ff426d58662401964804551fd03a5f1255"
+        },
+        "chunks": [
+          {
+            "type": "IHDR",
+            "bytes": 13,
+            "value": [
+              1024,
+              768,
+              8,
+              2,
+              0,
+              0,
+              0
+            ]
+          },
+          {
+            "type": "IDAT",
+            "bytes": 4096
+          },
+          {
+            "type": "IDAT",
+            "bytes": 4096
+          },
+          {
+            "type": "IDAT",
+            "bytes": 4096
+          },
+          {
+            "type": "IDAT",
+            "bytes": 4096
+          },
+          {
+            "type": "IDAT",
+            "bytes": 4096
+          },
+          {
+            "type": "IDAT",
+            "bytes": 4096
+          },
+          {
+            "type": "IDAT",
+            "bytes": 4096
+          },
+          {
+            "type": "IDAT",
+            "bytes": 4096
+          },
+          {
+            "type": "IDAT",
+            "bytes": 4096
+          },
+          {
+            "type": "IDAT",
+            "bytes": 4096
+          },
+          {
+            "type": "IDAT",
+            "bytes": 4096
+          },
+          {
+            "type": "IDAT",
+            "bytes": 4096
+          },
+          {
+            "type": "IDAT",
+            "bytes": 4096
+          },
+          {
+            "type": "IDAT",
+            "bytes": 4096
+          },
+          {
+            "type": "IDAT",
+            "bytes": 4096
+          },
+          {
+            "type": "IDAT",
+            "bytes": 4096
+          },
+          {
+            "type": "IDAT",
+            "bytes": 4096
+          },
+          {
+            "type": "IDAT",
+            "bytes": 4096
+          },
+          {
+            "type": "IDAT",
+            "bytes": 4096
+          },
+          {
+            "type": "IDAT",
+            "bytes": 4096
+          },
+          {
+            "type": "IDAT",
+            "bytes": 4096
+          },
+          {
+            "type": "IDAT",
+            "bytes": 4096
+          },
+          {
+            "type": "IDAT",
+            "bytes": 4096
+          },
+          {
+            "type": "IDAT",
+            "bytes": 4096
+          },
+          {
+            "type": "IDAT",
+            "bytes": 4096
+          },
+          {
+            "type": "IDAT",
+            "bytes": 4096
+          },
+          {
+            "type": "IDAT",
+            "bytes": 4096
+          },
+          {
+            "type": "IDAT",
+            "bytes": 4096
+          },
+          {
+            "type": "IDAT",
+            "bytes": 4096
+          },
+          {
+            "type": "IDAT",
+            "bytes": 4096
+          },
+          {
+            "type": "IDAT",
+            "bytes": 4096
+          },
+          {
+            "type": "IDAT",
+            "bytes": 4096
+          },
+          {
+            "type": "IDAT",
+            "bytes": 4096
+          },
+          {
+            "type": "IDAT",
+            "bytes": 4096
+          },
+          {
+            "type": "IDAT",
+            "bytes": 4096
+          },
+          {
+            "type": "IDAT",
+            "bytes": 4096
+          },
+          {
+            "type": "IDAT",
+            "bytes": 4096
+          },
+          {
+            "type": "IDAT",
+            "bytes": 4096
+          },
+          {
+            "type": "IDAT",
+            "bytes": 4096
+          },
+          {
+            "type": "IDAT",
+            "bytes": 3972
+          },
+          {
+            "type": "IDAT",
+            "bytes": 6
+          },
+          {
+            "type": "IEND",
+            "bytes": 0
+          }
+        ]
+      },
+      "mouse665-fullscreen-sidebar-preview-shell.png": {
+        "file": {
+          "path": "/mouse65-artifacts/source18/full-native/files/mouse65-owner/mouse665-fullscreen-sidebar-preview-shell.png",
+          "bytes": 86188,
+          "sha256": "b39badc63c710e84373c60a1178ab511fd9b131a4d3b655c4a316bd6be45cf26"
+        },
+        "chunks": [
+          {
+            "type": "IHDR",
+            "bytes": 13,
+            "value": [
+              1016,
+              669,
+              8,
+              6,
+              0,
+              0,
+              0
+            ]
+          },
+          {
+            "type": "IDAT",
+            "bytes": 4096
+          },
+          {
+            "type": "IDAT",
+            "bytes": 4096
+          },
+          {
+            "type": "IDAT",
+            "bytes": 4096
+          },
+          {
+            "type": "IDAT",
+            "bytes": 4096
+          },
+          {
+            "type": "IDAT",
+            "bytes": 4096
+          },
+          {
+            "type": "IDAT",
+            "bytes": 4096
+          },
+          {
+            "type": "IDAT",
+            "bytes": 4096
+          },
+          {
+            "type": "IDAT",
+            "bytes": 4096
+          },
+          {
+            "type": "IDAT",
+            "bytes": 4096
+          },
+          {
+            "type": "IDAT",
+            "bytes": 4096
+          },
+          {
+            "type": "IDAT",
+            "bytes": 4096
+          },
+          {
+            "type": "IDAT",
+            "bytes": 4096
+          },
+          {
+            "type": "IDAT",
+            "bytes": 4096
+          },
+          {
+            "type": "IDAT",
+            "bytes": 4096
+          },
+          {
+            "type": "IDAT",
+            "bytes": 4096
+          },
+          {
+            "type": "IDAT",
+            "bytes": 4096
+          },
+          {
+            "type": "IDAT",
+            "bytes": 4096
+          },
+          {
+            "type": "IDAT",
+            "bytes": 4096
+          },
+          {
+            "type": "IDAT",
+            "bytes": 4096
+          },
+          {
+            "type": "IDAT",
+            "bytes": 4096
+          },
+          {
+            "type": "IDAT",
+            "bytes": 3953
+          },
+          {
+            "type": "IDAT",
+            "bytes": 6
+          },
+          {
+            "type": "IEND",
+            "bytes": 0
+          }
+        ]
+      },
+      "mouse665-fullscreen-sidebar-underlay.png": {
+        "file": {
+          "path": "/mouse65-artifacts/source18/full-native/files/mouse65-owner/mouse665-fullscreen-sidebar-underlay.png",
+          "bytes": 83804,
+          "sha256": "5e2bec1bbccb0be91c0b3eabdfab6609f9bd971f1a8d8025b7a16beaf91cd18c"
+        },
+        "chunks": [
+          {
+            "type": "IHDR",
+            "bytes": 13,
+            "value": [
+              1016,
+              669,
+              8,
+              2,
+              0,
+              0,
+              0
+            ]
+          },
+          {
+            "type": "IDAT",
+            "bytes": 4096
+          },
+          {
+            "type": "IDAT",
+            "bytes": 4096
+          },
+          {
+            "type": "IDAT",
+            "bytes": 4096
+          },
+          {
+            "type": "IDAT",
+            "bytes": 4096
+          },
+          {
+            "type": "IDAT",
+            "bytes": 4096
+          },
+          {
+            "type": "IDAT",
+            "bytes": 4096
+          },
+          {
+            "type": "IDAT",
+            "bytes": 4096
+          },
+          {
+            "type": "IDAT",
+            "bytes": 4096
+          },
+          {
+            "type": "IDAT",
+            "bytes": 4096
+          },
+          {
+            "type": "IDAT",
+            "bytes": 4096
+          },
+          {
+            "type": "IDAT",
+            "bytes": 4096
+          },
+          {
+            "type": "IDAT",
+            "bytes": 4096
+          },
+          {
+            "type": "IDAT",
+            "bytes": 4096
+          },
+          {
+            "type": "IDAT",
+            "bytes": 4096
+          },
+          {
+            "type": "IDAT",
+            "bytes": 4096
+          },
+          {
+            "type": "IDAT",
+            "bytes": 4096
+          },
+          {
+            "type": "IDAT",
+            "bytes": 4096
+          },
+          {
+            "type": "IDAT",
+            "bytes": 4096
+          },
+          {
+            "type": "IDAT",
+            "bytes": 4096
+          },
+          {
+            "type": "IDAT",
+            "bytes": 4096
+          },
+          {
+            "type": "IDAT",
+            "bytes": 1569
+          },
+          {
+            "type": "IDAT",
+            "bytes": 6
+          },
+          {
+            "type": "IEND",
+            "bytes": 0
+          }
+        ]
+      }
+    }
+  },
+  "attempts": [
+    {
+      "sequence": 1,
+      "elapsedMs": 930.5497080000059,
+      "accepted": false,
+      "regions": [
+        {
+          "label": "#room-tabs-panel",
+          "bounds": {
+            "x": 588,
+            "y": 48,
+            "width": 420,
+            "height": 585
+          },
+          "compared": 243694,
+          "mismatched": 6212,
+          "referenceColors": 3,
+          "nativeColors": 3,
+          "clipped": 0,
+          "firstMismatch": {
+            "reference": {
+              "x": 888,
+              "y": 49
+            },
+            "actual": {
+              "x": 888,
+              "y": 49
+            },
+            "css": {
+              "x": 888.5,
+              "y": 49.5
+            },
+            "referenceRGBA": [
+              25,
+              33,
+              46,
+              255
+            ],
+            "nativeRGBA": [
+              50,
+              51,
+              54,
+              255
+            ],
+            "expectedRGBA": [
+              25,
+              33,
+              46,
+              255
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "sequence": 2,
+      "elapsedMs": 1699.2119579999999,
+      "accepted": false,
+      "regions": [
+        {
+          "label": "#room-tabs-panel",
+          "bounds": {
+            "x": 588,
+            "y": 48,
+            "width": 420,
+            "height": 585
+          },
+          "compared": 243694,
+          "mismatched": 6212,
+          "referenceColors": 3,
+          "nativeColors": 3,
+          "clipped": 0,
+          "firstMismatch": {
+            "reference": {
+              "x": 888,
+              "y": 49
+            },
+            "actual": {
+              "x": 888,
+              "y": 49
+            },
+            "css": {
+              "x": 888.5,
+              "y": 49.5
+            },
+            "referenceRGBA": [
+              25,
+              33,
+              46,
+              255
+            ],
+            "nativeRGBA": [
+              34,
+              40,
+              49,
+              255
+            ],
+            "expectedRGBA": [
+              25,
+              33,
+              46,
+              255
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "sequence": 3,
+      "elapsedMs": 2283.9326659999933,
+      "accepted": false,
+      "regions": [
+        {
+          "label": "#room-tabs-panel",
+          "bounds": {
+            "x": 588,
+            "y": 48,
+            "width": 420,
+            "height": 585
+          },
+          "compared": 243694,
+          "mismatched": 5260,
+          "referenceColors": 3,
+          "nativeColors": 3,
+          "clipped": 0,
+          "firstMismatch": {
+            "reference": {
+              "x": 608,
+              "y": 610
+            },
+            "actual": {
+              "x": 608,
+              "y": 610
+            },
+            "css": {
+              "x": 608.5,
+              "y": 610.5
+            },
+            "referenceRGBA": [
+              39,
+              48,
+              63,
+              255
+            ],
+            "nativeRGBA": [
+              41,
+              51,
+              64,
+              255
+            ],
+            "expectedRGBA": [
+              39,
+              48,
+              63,
+              255
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "sequence": 4,
+      "elapsedMs": 2801.408083000002,
+      "accepted": false,
+      "regions": [
+        {
+          "label": "#room-tabs-panel",
+          "bounds": {
+            "x": 588,
+            "y": 48,
+            "width": 420,
+            "height": 585
+          },
+          "compared": 243694,
+          "mismatched": 5260,
+          "referenceColors": 3,
+          "nativeColors": 3,
+          "clipped": 0,
+          "firstMismatch": {
+            "reference": {
+              "x": 608,
+              "y": 610
+            },
+            "actual": {
+              "x": 608,
+              "y": 610
+            },
+            "css": {
+              "x": 608.5,
+              "y": 610.5
+            },
+            "referenceRGBA": [
+              39,
+              48,
+              63,
+              255
+            ],
+            "nativeRGBA": [
+              41,
+              51,
+              64,
+              255
+            ],
+            "expectedRGBA": [
+              39,
+              48,
+              63,
+              255
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "sequence": 5,
+      "elapsedMs": 3639.9577500000014,
+      "accepted": false,
+      "regions": [
+        {
+          "label": "#room-tabs-panel",
+          "bounds": {
+            "x": 588,
+            "y": 48,
+            "width": 420,
+            "height": 585
+          },
+          "compared": 243694,
+          "mismatched": 5260,
+          "referenceColors": 3,
+          "nativeColors": 3,
+          "clipped": 0,
+          "firstMismatch": {
+            "reference": {
+              "x": 608,
+              "y": 610
+            },
+            "actual": {
+              "x": 608,
+              "y": 610
+            },
+            "css": {
+              "x": 608.5,
+              "y": 610.5
+            },
+            "referenceRGBA": [
+              39,
+              48,
+              63,
+              255
+            ],
+            "nativeRGBA": [
+              41,
+              51,
+              64,
+              255
+            ],
+            "expectedRGBA": [
+              39,
+              48,
+              63,
+              255
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "sequence": 6,
+      "elapsedMs": 4373.296333000006,
+      "accepted": false,
+      "regions": [
+        {
+          "label": "#room-tabs-panel",
+          "bounds": {
+            "x": 588,
+            "y": 48,
+            "width": 420,
+            "height": 585
+          },
+          "compared": 243694,
+          "mismatched": 5260,
+          "referenceColors": 3,
+          "nativeColors": 3,
+          "clipped": 0,
+          "firstMismatch": {
+            "reference": {
+              "x": 608,
+              "y": 610
+            },
+            "actual": {
+              "x": 608,
+              "y": 610
+            },
+            "css": {
+              "x": 608.5,
+              "y": 610.5
+            },
+            "referenceRGBA": [
+              39,
+              48,
+              63,
+              255
+            ],
+            "nativeRGBA": [
+              41,
+              51,
+              64,
+              255
+            ],
+            "expectedRGBA": [
+              39,
+              48,
+              63,
+              255
+            ]
+          }
+        }
+      ]
+    }
+  ],
+  "observedDrawerSurface": {
+    "source": "getComputedStyle",
+    "selector": "#room-tabs-panel",
+    "tagName": "DIALOG",
+    "backgroundColor": "rgb(25, 33, 46)",
+    "backgroundImage": "none",
+    "opacity": "1",
+    "backdropFilter": "none",
+    "webkitBackdropFilter": "",
+    "webkitBackdropFilterSupported": false
+  },
+  "producerCleanup": {
+    "restored": true,
+    "ownedPagesClosed": 100,
+    "originalPagesPreserved": 4,
+    "desktopStateRestored": true
+  },
+  "fullOwnerAcceptance": false,
+  "fullFullscreenAcceptance": false,
+  "workspaceRestoreReached": false,
+  "rawFlagsOrCompletedAtChanged": false,
+  "limits": [
+    "PASS_COMPONENT entries are existing pure reader components on unchanged originals, not complete owner/fullscreen acceptance.",
+    "The producer retained only the final sidebar OS/shell PNGs; earlier attempts have their original result/geometry ledgers and guest PNGs, not reconstructable full display frames.",
+    "No native execution, retry, deadline/tolerance change, image editing or synthetic completion timestamp."
+  ]
+}

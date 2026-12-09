@@ -1,0 +1,12 @@
+✔ consumed fullscreen keyDown requires actual AppKit pair, owning keyUp and fullscreen exit (1.351748ms)
+✔ a posted key or owning keyUp alone cannot stand in for real keyDown delivery (1.407973ms)
+✔ foreign process, responder, window, event tag and changed key are refused (1.129533ms)
+✔ delivery must precede the owning fullscreen exit and retain its real keyUp (5.85787ms)
+ℹ tests 4
+ℹ suites 0
+ℹ pass 4
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 92.855792

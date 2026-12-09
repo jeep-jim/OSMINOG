@@ -1,0 +1,34 @@
+✔ separate Darwin inode hashes above 2^53 bind each original endpoint exactly (4.162479ms)
+✔ foreign creator, rounded inode, non-FIFO or linked descriptor and wrong direction refuse before reading (2.736251ms)
+✔ ordinary/predecessor/non-CI invocations have no private consent admission (0.972475ms)
+✔ actual bridge passes only the real inherited read FD, writes once and wipes consumed material (4.165893ms)
+✔ expiry after will-call retains that exact raw ledger without claiming an API return (4.817676ms)
+✔ malformed final stdout still preserves original completed event bytes (1.079455ms)
+✔ nonblocking FIFO EAGAIN stops the helper without a write retry or deadline extension (1.06873ms)
+✔ ownership, original replacement and candidate/source byte mutations refuse before helper spawn (4.181097ms)
+✔ private output, wrong scope and incomplete JSONL never become public receipts (1.994814ms)
+✔ the shipped wait refuses first and awaited targets at or beyond the original deadline (4.537524ms)
+✔ published predecessor registration reads the nested account state without returning credentials (1.125235ms)
+✔ flat or incomplete registration responses cannot silently become a signed predecessor (2.878435ms)
+✔ failed installed assertion records locations without exception values or private paths (0.466723ms)
+✔ Source9 immediate dialog assertion rejects a still-pending shipped renderer offer (5.950612ms)
+✔ the actual save caller waits through shipped renderer state and overlay work before clicking (4.259916ms)
+✔ a late candidate does not grant a second deadline for its asynchronous prompt (16.729575ms)
+✔ missing overlay completion or an unavailable Save control expires without clicking (39.763049ms)
+✔ readiness preserves the strict no-key and no-manager assertions (4.238323ms)
+✔ before and after unlock mismatches retain distinguishable sanitized diagnostics (5.737786ms)
+✔ startup failure executes the precompiled owned helper once with bounded output and no descriptor (1.17502ms)
+✔ the existing shell deadline invokes observation only on failure, before the existing sample (0.144358ms)
+✔ predecessor and ordinary sessions cannot execute the diagnostic helper (1.222381ms)
+✔ foreign or exited child, unowned helper and source or binary changes fail without running (7.731243ms)
+✔ own helper expiry retains its completed AX snapshot and excludes command errors and stderr (5.347524ms)
+✔ foreign owner, changed target and untrusted AX receipts are rejected (2.389599ms)
+✔ observer errors and oversized or incomplete output cannot replace the original failure with a new exception (1.806381ms)
+ℹ tests 26
+ℹ suites 0
+ℹ pass 26
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 245.900741

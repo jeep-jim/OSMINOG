@@ -1,0 +1,132 @@
+{
+  "schema": "mouse-mac64-upgrade-acceptance/v1",
+  "passed": true,
+  "actual64Upgrade": true,
+  "physicalUserDeviceVerified": false,
+  "from": "6.0.64",
+  "to": "6.0.65",
+  "platform": "darwin",
+  "package": {
+    "name": "Mouse-Browser-6.0.65-mac-arm64.dmg",
+    "size": 135881680,
+    "sha256": "c59b560aea33c0842ac5779ddeae4e0975b32c250d92ed1e932287d0123883b6"
+  },
+  "baseline": {
+    "name": "Mouse-Browser-6.0.64-mac-arm64.dmg",
+    "tag": "quadro-macos-v6.0.64-arm64",
+    "size": 134499671,
+    "sha256": "a6e4d55b554d78198421c3a6d5d17cd2c9574cdae2ee45bc927e10a6378dba3c",
+    "source": "e5c7d8a927fc320db8ff89d9599f438f136f3d23"
+  },
+  "nativePids": [
+    50194,
+    51376,
+    49487,
+    49667,
+    50206,
+    51359
+  ],
+  "publicChannelDownloadVerified": false,
+  "raw": [
+    {
+      "file": "mouse-637-keychain.json",
+      "bytes": 544,
+      "sha256": "656442f87ee16a9778bb34d37468bb6f83b8892da46bf9734d5966f1625efde6"
+    },
+    {
+      "file": "mouse-637-update-button-available.png",
+      "bytes": 111215,
+      "sha256": "80ec0be2ef10f2289f83f5e421850c1f6caa5929cff3243f61cba61b02a47b2c"
+    },
+    {
+      "file": "mouse-637-update-button-native-app.log",
+      "bytes": 2003,
+      "sha256": "a74f68d112c58f213c0ee588606bbea236cd3ab742f9ee0d09c6485149abe9e3"
+    },
+    {
+      "file": "mouse-637-update-button-native-ready.log",
+      "bytes": 6,
+      "sha256": "d556b405ae7b9913af8987c6bfd8017227ca969789863d403b5e977265ef6696"
+    },
+    {
+      "file": "mouse-637-update-button-native-startup-quit.log",
+      "bytes": 513,
+      "sha256": "4c3a0334d09d68725537f60f5ebf91d077f83213cca6c01aeb55d0ec6d708878"
+    },
+    {
+      "file": "mouse-637-update-button-native-startup-ready.log",
+      "bytes": 386,
+      "sha256": "88f2fbfe6fed1dfcff1e94cbb1b20e5d73798f16fc50144cf89e95a083728baf"
+    },
+    {
+      "file": "mouse-637-update-button-native.json",
+      "bytes": 58447,
+      "sha256": "0adede8259179611626f313eb45d9b9cef7976798a3bc463c82226e0aa22c0f6"
+    },
+    {
+      "file": "mouse-637-update-button-native.log",
+      "bytes": 36,
+      "sha256": "c3c0da4cde56c3796222fdee45edb4149cdc306a46e12d7be6e73d1381a1387c"
+    },
+    {
+      "file": "mouse-637-update-button-predecessor-avatar.png",
+      "bytes": 275024,
+      "sha256": "c73b63084acbe03a21ceba9cfc36b7cb6a2fd6e7c2f5f7abdf9d168e5e91bca5"
+    },
+    {
+      "file": "mouse-637-update-button-profile-read.json",
+      "bytes": 1525,
+      "sha256": "f050392be014dc5da122e19465f220bcff8624442e474464b44ea07874178e62"
+    },
+    {
+      "file": "mouse-637-update-button-profile-read.log",
+      "bytes": 36,
+      "sha256": "01f8f85ddbe06f42ec1c4d6ba64d9c5e7bf29c105e91e2c40dc858f9585d1a19"
+    },
+    {
+      "file": "mouse-637-update-button-profile-write.json",
+      "bytes": 1526,
+      "sha256": "4d658a7dc5f7710e68550a32b130d6370f5aa6432428369362657d4f676c7fe8"
+    },
+    {
+      "file": "mouse-637-update-button-profile-write.log",
+      "bytes": 37,
+      "sha256": "68c411e8b2b4b88c1b2616fba84c53517e9d7978d8819fbce470e80894cd0864"
+    },
+    {
+      "file": "mouse-637-update-button-ready.png",
+      "bytes": 106713,
+      "sha256": "e1450ae6a8b51548c236feaccf0bd1fe1ff475525e2f355ad14141a45cd9be20"
+    },
+    {
+      "file": "mouse-637-update-button.json",
+      "bytes": 76765,
+      "sha256": "7d9f1d86fa6be6f6b0cc855f858b80815d560c0510fe9e7ed5681f2eedf2cefa"
+    },
+    {
+      "file": "mouse-637-upgrade-read.json",
+      "bytes": 1511,
+      "sha256": "6dff315cf8e1bb7be6ac22a7d75cfa46ab8cecedec3f2932d1ffddf1ddc40cce"
+    },
+    {
+      "file": "mouse-637-upgrade-read.log",
+      "bytes": 36,
+      "sha256": "01f8f85ddbe06f42ec1c4d6ba64d9c5e7bf29c105e91e2c40dc858f9585d1a19"
+    },
+    {
+      "file": "mouse-637-upgrade-write.json",
+      "bytes": 1512,
+      "sha256": "e2f09f054f51ec0b610c63cd2f8e6cfe9a35b58f75c4142fd57521c3f30a73fe"
+    },
+    {
+      "file": "mouse-637-upgrade-write.log",
+      "bytes": 37,
+      "sha256": "68c411e8b2b4b88c1b2616fba84c53517e9d7978d8819fbce470e80894cd0864"
+    },
+    {
+      "file": "mouse-637-upgrade.json",
+      "bytes": 5269,
+      "sha256": "33a5b6154c43bfa6f1a4dcb2e1baabbe4abab103762e984b12c4642c3e85ca89"
+    }
+  ]
+}

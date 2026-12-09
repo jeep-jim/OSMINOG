@@ -1,0 +1,15 @@
+test_exact_edit_move_and_native_events_are_accepted (test_mouse664_capture_evidence.CaptureEvidenceTests.test_exact_edit_move_and_native_events_are_accepted) ... ok
+test_installed_binding_and_pass_flag_alone_are_rejected (test_mouse664_capture_evidence.CaptureEvidenceTests.test_installed_binding_and_pass_flag_alone_are_rejected) ... ok
+test_nudge_cannot_alter_style_and_drag_cannot_rewrite_text (test_mouse664_capture_evidence.CaptureEvidenceTests.test_nudge_cannot_alter_style_and_drag_cannot_rewrite_text) ... ok
+test_pixels_reject_outside_or_noninteger_coordinates (test_mouse664_capture_evidence.CaptureEvidenceTests.test_pixels_reject_outside_or_noninteger_coordinates) ... ok
+test_retaining_old_text_or_requiring_move_tool_is_rejected (test_mouse664_capture_evidence.CaptureEvidenceTests.test_retaining_old_text_or_requiring_move_tool_is_rejected) ... ok
+test_shared_notebook_bound_still_refuses_symlinks (test_mouse664_capture_evidence.CaptureEvidenceTests.test_shared_notebook_bound_still_refuses_symlinks) ... ok
+test_shared_notebook_uses_its_existing_bound_without_widening_capture (test_mouse664_capture_evidence.CaptureEvidenceTests.test_shared_notebook_uses_its_existing_bound_without_widening_capture) ... ok
+test_synthetic_keys_and_wrong_process_clicks_are_rejected (test_mouse664_capture_evidence.CaptureEvidenceTests.test_synthetic_keys_and_wrong_process_clicks_are_rejected) ... ok
+test_unobserved_select_all_or_mapped_pointer_mismatch_are_rejected (test_mouse664_capture_evidence.CaptureEvidenceTests.test_unobserved_select_all_or_mapped_pointer_mismatch_are_rejected) ... ok
+test_wrong_drag_delta_and_incomplete_release_are_rejected (test_mouse664_capture_evidence.CaptureEvidenceTests.test_wrong_drag_delta_and_incomplete_release_are_rejected) ... ok
+
+----------------------------------------------------------------------
+Ran 10 tests in 0.020s
+
+OK

@@ -1,0 +1,172 @@
+TAP version 13
+# Subtest: AI fullscreen replaces only duplicate header plus, custom provider remains available
+ok 1 - AI fullscreen replaces only duplicate header plus, custom provider remains available
+  ---
+  duration_ms: 1.878622
+  type: 'test'
+  ...
+# Subtest: AI focus is transient and reuses native fullscreen ownership without navigation
+ok 2 - AI focus is transient and reuses native fullscreen ownership without navigation
+  ---
+  duration_ms: 0.581183
+  type: 'test'
+  ...
+# Subtest: the installed fullscreen card predicate retains all ordinary providers in normal and private modes
+ok 3 - the installed fullscreen card predicate retains all ordinary providers in normal and private modes
+  ---
+  duration_ms: 3.241119
+  type: 'test'
+  ...
+# Subtest: AI close smoke waits for the real renderer transaction after native removal
+ok 4 - AI close smoke waits for the real renderer transaction after native removal
+  ---
+  duration_ms: 7.704539
+  type: 'test'
+  ...
+# Subtest: AI close smoke retains native window and WebContents completion in the full contract
+ok 5 - AI close smoke retains native window and WebContents completion in the full contract
+  ---
+  duration_ms: 4.154649
+  type: 'test'
+  ...
+# Subtest: AI close smoke still times out within240×60ms when the renderer IPC response never arrives
+ok 6 - AI close smoke still times out within240×60ms when the renderer IPC response never arrives
+  ---
+  duration_ms: 10.614695
+  type: 'test'
+  ...
+# Subtest: green indicator requires a validated strictly newer version, persists through download errors, clears on current
+ok 7 - green indicator requires a validated strictly newer version, persists through download errors, clears on current
+  ---
+  duration_ms: 0.450812
+  type: 'test'
+  ...
+# Subtest: automatic update watcher checks metadata only in ordinary mode and stops cleanly
+ok 8 - automatic update watcher checks metadata only in ordinary mode and stops cleanly
+  ---
+  duration_ms: 0.464218
+  type: 'test'
+  ...
+# Subtest: burrow remains the same accessible new-tab action without changing mascot assets
+ok 9 - burrow remains the same accessible new-tab action without changing mascot assets
+  ---
+  duration_ms: 0.554569
+  type: 'test'
+  ...
+# Subtest: new-tab smoke waits beyond the emitted browser state for selection and the active home mount
+ok 10 - new-tab smoke waits beyond the emitted browser state for selection and the active home mount
+  ---
+  duration_ms: 6.59541
+  type: 'test'
+  ...
+# Subtest: private Escape is attached to owned workspace pages without relying on reparented window lookup
+ok 11 - private Escape is attached to owned workspace pages without relying on reparented window lookup
+  ---
+  duration_ms: 0.54453
+  type: 'test'
+  ...
+# Subtest: new placement at zero in/eight outside fills only the new tab and is pure
+ok 12 - new placement at zero in/eight outside fills only the new tab and is pure
+  ---
+  duration_ms: 1.697583
+  type: 'test'
+  ...
+# Subtest: automatic placement grows one through twelve and the thirteenth stays outside
+ok 13 - automatic placement grows one through twelve and the thirteenth stays outside
+  ---
+  duration_ms: 2.322526
+  type: 'test'
+  ...
+# Subtest: split uses the largest actual unpinned leaf, not the current tiny classic selection
+ok 14 - split uses the largest actual unpinned leaf, not the current tiny classic selection
+  ---
+  duration_ms: 0.293924
+  type: 'test'
+  ...
+# Subtest: an empty twelfth pane fills without another split; an empty pin stays empty
+ok 15 - an empty twelfth pane fills without another split; an empty pin stays empty
+  ---
+  duration_ms: 0.190122
+  type: 'test'
+  ...
+# Subtest: automatic placement rejects stale/side/missing or already placed tabs and invalid split dimensions
+ok 16 - automatic placement rejects stale/side/missing or already placed tabs and invalid split dimensions
+  ---
+  duration_ms: 0.569899
+  type: 'test'
+  ...
+# Subtest: ordinary + from classic or grid fills the room and shows only the new classic tab
+ok 17 - ordinary + from classic or grid fills the room and shows only the new classic tab
+  ---
+  duration_ms: 7.276571
+  type: 'test'
+  ...
+# Subtest: new tabs sit beside the room boundary on either side, including late outside replies
+ok 18 - new tabs sit beside the room boundary on either side, including late outside replies
+  ---
+  duration_ms: 2.263081
+  type: 'test'
+  ...
+# Subtest: rapid + requests all create/place their tab even when responses finish out of order
+ok 19 - rapid + requests all create/place their tab even when responses finish out of order
+  ---
+  duration_ms: 1.179463
+  type: 'test'
+  ...
+# Subtest: a later view change prevents stale focus but does not lose a newly created room placement
+ok 20 - a later view change prevents stale focus but does not lose a newly created room placement
+  ---
+  duration_ms: 0.679093
+  type: 'test'
+  ...
+# Subtest: room and snapshot changes refuse stale placement without touching another room
+ok 21 - room and snapshot changes refuse stale placement without touching another room
+  ---
+  duration_ms: 1.095914
+  type: 'test'
+  ...
+# Subtest: explicit pane replacement and explicit classic p0 keep their previous semantics
+ok 22 - explicit pane replacement and explicit classic p0 keep their previous semantics
+  ---
+  duration_ms: 1.000922
+  type: 'test'
+  ...
+# Subtest: delayed renderer host replies preserve creation-room ownership and real captured reply order
+ok 23 - delayed renderer host replies preserve creation-room ownership and real captured reply order
+  ---
+  duration_ms: 18.586435
+  type: 'test'
+  ...
+# Subtest: installed capacity shortcut binds the guarded native Cmd+T pair to the existing menu action
+ok 24 - installed capacity shortcut binds the guarded native Cmd+T pair to the existing menu action
+  ---
+  duration_ms: 0.546897
+  type: 'test'
+  ...
+# Subtest: capacity cleanup closes all twenty internal start fixtures absent from the native WebContents map
+ok 25 - capacity cleanup closes all twenty internal start fixtures absent from the native WebContents map
+  ---
+  duration_ms: 7.796064
+  type: 'test'
+  ...
+# Subtest: capacity cleanup refuses original IDs and a changed room or profile before closing anything
+ok 26 - capacity cleanup refuses original IDs and a changed room or profile before closing anything
+  ---
+  duration_ms: 3.626222
+  type: 'test'
+  ...
+# Subtest: capacity cleanup rejects an acknowledged close that leaves its logical start tab present
+ok 27 - capacity cleanup rejects an acknowledged close that leaves its logical start tab present
+  ---
+  duration_ms: 0.909037
+  type: 'test'
+  ...
+1..27
+# tests 27
+# suites 0
+# pass 27
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 94.096914

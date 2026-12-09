@@ -1,0 +1,57 @@
+{
+  "ok": true,
+  "mode": "write",
+  "version": "6.0.64",
+  "platform": "darwin",
+  "arch": "arm64",
+  "pid": 48083,
+  "launcherPid": 48083,
+  "reportPrefix": "mouse-637-upgrade",
+  "source": "real installed executable and owned loopback CDP fixture",
+  "physicalUserInputVerified": false,
+  "identity": {
+    "version": "6.0.64",
+    "platform": "darwin",
+    "arch": "arm64",
+    "test": true
+  },
+  "pageReadiness": {
+    "target": {
+      "id": "C571ED920E15D113FCA4321063FA9B28",
+      "url": "http://127.0.0.1:49416/persisted"
+    },
+    "expectedURL": "http://127.0.0.1:49416/persisted",
+    "expectedOrigin": "http://127.0.0.1:49416",
+    "attempts": 1,
+    "ready": true,
+    "last": {
+      "href": "http://127.0.0.1:49416/persisted",
+      "origin": "http://127.0.0.1:49416",
+      "readyState": "complete",
+      "title": "Mouse637 preserved profile fixture",
+      "input": true,
+      "storageAccessible": true,
+      "storageError": null
+    },
+    "evaluationError": null
+  },
+  "profile": {
+    "pageId": "367d47fb-17e2-488e-84a1-28c6f2289b73",
+    "url": "http://127.0.0.1:49416/persisted",
+    "tokenSha256": "bfddc80c31ee397cce8c4098a3192a27893d9ce6e2e0f9f939c530bc3e636515",
+    "preferences": {
+      "theme": "dark",
+      "aiWidth": 413,
+      "libraryWidth": 417
+    },
+    "cookiePreserved": true,
+    "localStoragePreserved": true,
+    "bookmarkPreserved": true,
+    "tabPreserved": true,
+    "preferencesPreserved": true
+  },
+  "nativeExit": {
+    "code": 0,
+    "signal": null
+  }
+}

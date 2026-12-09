@@ -1,0 +1,128 @@
+{
+  "schema": 1,
+  "base": "4d664d3677bb49662e9d2eeecb906164f7aa5b69",
+  "run": 48077834775,
+  "attempt": 1,
+  "scope": "bounded test-only uint64 inode representation correction; actual Mac signed migration remains pending",
+  "changedCodePaths": [
+    "tools/mouse665-keychain-consent.cjs",
+    "tools/mouse665-keychain-consent.test.cjs"
+  ],
+  "onlyVerifyEndpointChanged": true,
+  "allOldTestBytesPreserved": true,
+  "sourceCount": 509,
+  "packagedCount": 226,
+  "otherSourceBytesUnchanged": true,
+  "packagedBytesUnchanged": true,
+  "originalNative": {
+    "reportFailure": {
+      "name": "Error",
+      "message": "Inherited private endpoint identity changed",
+      "frames": [
+        {
+          "file": "mouse665-keychain-consent.cjs",
+          "line": 7,
+          "column": 40
+        },
+        {
+          "file": "mouse665-keychain-consent.cjs",
+          "line": 31,
+          "column": 2
+        },
+        {
+          "file": "mouse665-keychain-consent.cjs",
+          "line": 43,
+          "column": 3
+        },
+        {
+          "file": "mouse665-account-upgrade.cjs",
+          "line": 218,
+          "column": 57
+        }
+      ]
+    },
+    "closedAdmission": "authenticated",
+    "installed65Launched": false,
+    "actualNodeVersion": "22.23.5",
+    "rawNodeFstatInodeRecorded": false,
+    "jobLog": {
+      "bytes": 321886,
+      "sha256": "4be1022f7b4c83a0367d993af207456377d5d8982f4c6a50e7b5dc46a9c2b6a3"
+    },
+    "parentPipeBinding": {
+      "origin": "python-os.pipe",
+      "creatorPID": 51700,
+      "creatorUID": 501,
+      "endpoints": {
+        "materialRead": {
+          "device": "0",
+          "inode": "12812794108142975752",
+          "linkCount": "0",
+          "accessMode": "read",
+          "nonblocking": false
+        },
+        "packetRead": {
+          "device": "0",
+          "inode": "16363441625803568801",
+          "linkCount": "0",
+          "accessMode": "read",
+          "nonblocking": false
+        },
+        "packetWrite": {
+          "device": "0",
+          "inode": "4871635168919799658",
+          "linkCount": "0",
+          "accessMode": "write",
+          "nonblocking": true
+        }
+      }
+    },
+    "cleanupSucceeded": false
+  },
+  "primaryNode": {
+    "repository": "nodejs/node",
+    "tag": "v22.23.5",
+    "tagObject": "7f419acfafbd284978a13f7d65487ed3f98f523f",
+    "commit": "60553651579ec33ca1aef9e1eedab2c3855f1f7e",
+    "chain": [
+      "deps/uv/include/uv.h: uint64_t st_ino",
+      "src/node_file-inl.h: static_cast<NativeT>(st_ino)",
+      "src/node_file.h + src/aliased_buffer.h: int64_t BigInt64Array",
+      "lib/internal/fs/utils.js: signed element forwarded to BigIntStats.ino"
+    ],
+    "allSevenDownloadedGitBlobsVerified": true
+  },
+  "portable": {
+    "original": {
+      "tests": 13,
+      "passed": 11,
+      "failed": 2,
+      "exitCode": 1
+    },
+    "fixed": {
+      "tests": 13,
+      "passed": 13,
+      "failed": 0,
+      "exitCode": 0
+    },
+    "zeroSkipsOrTodo": true,
+    "nativeExecuted": false
+  },
+  "identityPolicy": {
+    "signedMin": "-9223372036854775808",
+    "unsignedMax": "18446744073709551615",
+    "normalizedBits": 64,
+    "exactExpectedUnsignedComparison": true,
+    "rejectNonBigIntAndOutOfRange": true,
+    "allOtherEndpointAndScopeGuardsRetained": true,
+    "failureDiagnosticFields": [
+      "endpoint",
+      "fifo",
+      "uid",
+      "device",
+      "inode",
+      "linkCount"
+    ],
+    "noMaterialReadBeforeVerification": true
+  }
+}

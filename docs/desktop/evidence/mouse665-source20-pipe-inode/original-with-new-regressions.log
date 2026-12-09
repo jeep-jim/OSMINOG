@@ -1,0 +1,49 @@
+✔ separate Darwin inode hashes above 2^53 bind each original endpoint exactly (4.067501ms)
+✔ foreign creator, rounded inode, non-FIFO or linked descriptor and wrong direction refuse before reading (3.230067ms)
+✔ ordinary/predecessor/non-CI invocations have no private consent admission (2.065525ms)
+✔ actual bridge passes only the real inherited read FD, writes once and wipes consumed material (4.288558ms)
+✔ expiry after will-call retains that exact raw ledger without claiming an API return (1.11072ms)
+✔ malformed final stdout still preserves original completed event bytes (0.790163ms)
+✔ nonblocking FIFO EAGAIN stops the helper without a write retry or deadline extension (4.313757ms)
+✔ ownership, original replacement and candidate/source byte mutations refuse before helper spawn (5.965892ms)
+✔ private output, wrong scope and incomplete JSONL never become public receipts (0.836383ms)
+✔ the shipped wait refuses first and awaited targets at or beyond the original deadline (5.72856ms)
+✖ actual Source19 Darwin inode bits survive Node signed BigIntStats representation (0.66987ms)
+✖ every uint64 boundary keeps exact endpoint identity in signed and unsigned representations (1.450548ms)
+✔ signed inode support still rejects changed bits, wrapped aliases and foreign endpoint facts before reading (5.095086ms)
+ℹ tests 13
+ℹ suites 0
+ℹ pass 11
+ℹ fail 2
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 165.204948
+
+✖ failing tests:
+
+test at tools/mouse665-keychain-consent.test.cjs:150:1
+✖ actual Source19 Darwin inode bits survive Node signed BigIntStats representation (0.66987ms)
+  Error: Inherited private endpoint identity changed
+      at need (/mouse65-artifacts/source20-prep/tools/mouse665-keychain-consent.cjs:7:40)
+      at Object.verifyEndpoint (/mouse65-artifacts/source20-prep/tools/mouse665-keychain-consent.cjs:31:2)
+      at TestContext.<anonymous> (/mouse65-artifacts/source20-prep/tools/mouse665-keychain-consent.test.cjs:158:24)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+
+test at tools/mouse665-keychain-consent.test.cjs:165:1
+✖ every uint64 boundary keeps exact endpoint identity in signed and unsigned representations (1.450548ms)
+  Error: Inherited private endpoint identity changed
+      at need (/mouse65-artifacts/source20-prep/tools/mouse665-keychain-consent.cjs:7:40)
+      at Object.verifyEndpoint (/mouse65-artifacts/source20-prep/tools/mouse665-keychain-consent.cjs:31:2)
+      at TestContext.<anonymous> (/mouse65-artifacts/source20-prep/tools/mouse665-keychain-consent.test.cjs:170:25)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)

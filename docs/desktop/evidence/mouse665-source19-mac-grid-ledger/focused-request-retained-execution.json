@@ -1,0 +1,50 @@
+[
+  {
+    "reader": "prior",
+    "case": "request",
+    "command": [
+      "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+      "-B",
+      "/mouse65-artifacts/source19-mac-grid-ledger/docs/desktop/evidence/mouse665-source19-mac-grid-ledger/paired-ledger-replay.py",
+      "--reader",
+      "prior",
+      "--case",
+      "request"
+    ],
+    "returncode": 1,
+    "durationSeconds": 0.35254757599614095,
+    "log": "focused-request-prior.log"
+  },
+  {
+    "reader": "current",
+    "case": "request",
+    "command": [
+      "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+      "-B",
+      "/mouse65-artifacts/source19-mac-grid-ledger/docs/desktop/evidence/mouse665-source19-mac-grid-ledger/paired-ledger-replay.py",
+      "--reader",
+      "current",
+      "--case",
+      "request"
+    ],
+    "returncode": 0,
+    "durationSeconds": 0.27209266199497506,
+    "log": "focused-request-current.log"
+  },
+  {
+    "reader": "current",
+    "case": "retained",
+    "command": [
+      "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+      "-B",
+      "/mouse65-artifacts/source19-mac-grid-ledger/docs/desktop/evidence/mouse665-source19-mac-grid-ledger/paired-ledger-replay.py",
+      "--reader",
+      "current",
+      "--case",
+      "retained"
+    ],
+    "returncode": 0,
+    "durationSeconds": 1.89778614500392,
+    "log": "focused-retained-current.log"
+  }
+]

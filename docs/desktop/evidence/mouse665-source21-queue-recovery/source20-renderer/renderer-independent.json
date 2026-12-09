@@ -1,0 +1,1654 @@
+{
+  "schema": "mouse62-renderer-acceptance/v1",
+  "passed": true,
+  "source": {
+    "sha": "5340e422cf21f1052cba6e13e88152d6ca29462e",
+    "runId": "48098884010",
+    "attempt": "1"
+  },
+  "actualInstalledMac": false,
+  "reader": {
+    "name": "tools/mouse662-renderer-evidence.py",
+    "sha256": "6d6a02338ff628c1973a02848c1240dfb50cae8b9ccca3138c55d82e87558bd8"
+  },
+  "notebook": {
+    "passed": true,
+    "scenarioCount": 9,
+    "thumbnailScenarioCount": 8,
+    "screenshots": [
+      {
+        "name": "notebook-dark-preview.png",
+        "size": 107644,
+        "sha256": "4f8d9de8da92bbabe05317a437f2155b540e2adee679bd27b3ec0bf90919554f"
+      },
+      {
+        "name": "notebook-light-preview.png",
+        "size": 111883,
+        "sha256": "58d5906ee72292b1288d053b092e856d1c0f7ad7cf25049f00f0139e72568047"
+      },
+      {
+        "name": "notebook-narrow-editor.png",
+        "size": 63015,
+        "sha256": "ee1b2e4d4024ff1fda51f9e0ba06665ee4540e5e03f694ef472da4d9dc846cfb"
+      },
+      {
+        "name": "thumbnails-dark-captures-list.png",
+        "size": 165496,
+        "sha256": "ee1b72345a2630ee20408a25c4fe45c52349a679327660058165d5fc1c5a4ba8"
+      },
+      {
+        "name": "thumbnails-dark-captures-grid.png",
+        "size": 165621,
+        "sha256": "9fe03c88279cbf836cfc1ac0aff50734a44401bc5f02360235f734693d6493c0"
+      },
+      {
+        "name": "thumbnails-dark-downloads-list.png",
+        "size": 138148,
+        "sha256": "120fd6821582aaa3dac000d88383fa99623372aa5d20ec18553a077eec4a0c21"
+      },
+      {
+        "name": "thumbnails-dark-downloads-grid.png",
+        "size": 136627,
+        "sha256": "0e8d2dca78fc4d00551ac3f8444a2421bc4255e4304bcd1f20ff17ed8297ed6c"
+      },
+      {
+        "name": "thumbnails-light-captures-list.png",
+        "size": 137981,
+        "sha256": "011f7715b14b621898c2b0a7e5ba45a8c4902ac6bb73554fef3a99fbb4c400d8"
+      },
+      {
+        "name": "thumbnails-light-captures-grid.png",
+        "size": 137846,
+        "sha256": "a30f83668dc0eba3e8696413700de530cbec816719be7f22d06129c3938719ea"
+      },
+      {
+        "name": "thumbnails-light-downloads-list.png",
+        "size": 111976,
+        "sha256": "1a74e48e1e5714fb6211fd10b9a478b825c44824cbf77483f2af246a809f7735"
+      },
+      {
+        "name": "thumbnails-light-downloads-grid.png",
+        "size": 112874,
+        "sha256": "5867e69d61a7e0faea64405aa718bcbc5fce82415b6e008d671dd4201a3f7b30"
+      }
+    ],
+    "profile": {
+      "name": "owned-profile-E0ORjN/mouse-notebook/notes.json",
+      "size": 1190,
+      "sha256": "2601b7074472801e012433b5183f275977777445252125055ca8bea887368402"
+    },
+    "summary": {
+      "name": "summary.json",
+      "size": 53710,
+      "sha256": "830ed66d210e5d8a0a0d3762f173cb6fe0cdfcbb32f1205ca7f36a18a775bc0f"
+    }
+  },
+  "ownSiteTheme": {
+    "passed": true,
+    "scenarioCount": 6,
+    "screenshots": [
+      {
+        "name": "mac-main-light.png",
+        "size": 12266,
+        "sha256": "8577c681f76c8e0c5ccc87ee19c19998ae4c8c21d000ccfa1510f810844a6173"
+      },
+      {
+        "name": "mac-main-dark.png",
+        "size": 12906,
+        "sha256": "19b2168538b12e95fa6b2700a38ace917101a935cb5c7cefca595918722ba5bc"
+      },
+      {
+        "name": "mac-www-light.png",
+        "size": 12266,
+        "sha256": "8577c681f76c8e0c5ccc87ee19c19998ae4c8c21d000ccfa1510f810844a6173"
+      },
+      {
+        "name": "mac-www-dark.png",
+        "size": 12906,
+        "sha256": "19b2168538b12e95fa6b2700a38ace917101a935cb5c7cefca595918722ba5bc"
+      }
+    ],
+    "summary": {
+      "name": "summary.json",
+      "size": 17036,
+      "sha256": "2c9ab864169f5a878f7e806dd416a33e74440c083a937c1f1a35b65306023631"
+    }
+  },
+  "documents": {
+    "passed": true,
+    "scenarioCount": 10,
+    "screenshots": [
+      {
+        "name": "dark-pdf.png",
+        "size": 23873,
+        "sha256": "3fc4dcd721f72ba043f8116bcb3b492c57b2544c65405bfaccc4bf94c3efb31b"
+      },
+      {
+        "name": "dark-docx.png",
+        "size": 28413,
+        "sha256": "6e8a2398f3d99320613236f64e72c3dca819117a38ad30452922924c45971db3"
+      },
+      {
+        "name": "dark-xlsx.png",
+        "size": 39786,
+        "sha256": "749ff9ed2364610a9e2706ed4db74c8d26561f5525cced5fba4e5b1de95608ee"
+      },
+      {
+        "name": "dark-image.png",
+        "size": 25328,
+        "sha256": "3cb5114339a16ce74bca990367e31f52f099e154b7844ca397c8a92defc00385"
+      },
+      {
+        "name": "dark-svg.png",
+        "size": 27846,
+        "sha256": "4546337ff2bb046c9456e98eb8e96779ba935588087f7e391d461b0e6537362b"
+      },
+      {
+        "name": "light-pdf.png",
+        "size": 24178,
+        "sha256": "da9de9b0015f800d2540ca6e80ace64db79d261bfd6d7a82c8051076e2162102"
+      },
+      {
+        "name": "light-docx.png",
+        "size": 28584,
+        "sha256": "3c92a2dc2a6276fb1f06c35507be26b5e52798209fc5666e6a37f4afe0130989"
+      },
+      {
+        "name": "light-xlsx.png",
+        "size": 39400,
+        "sha256": "08895c166196f65d43b82970c1ff1d1f6a27ed117d54b4976a96f5b9e63fffef"
+      },
+      {
+        "name": "light-image.png",
+        "size": 25790,
+        "sha256": "f6b8fcbed8781372516c7aa8b4375a49f18fadd1727bd6cf9f346a2c0409b195"
+      },
+      {
+        "name": "light-svg.png",
+        "size": 28345,
+        "sha256": "42a7785ba51d9217f4b94994a77b0cbd9f0a6766fd5672ea80a60a7993fce6be"
+      }
+    ],
+    "inputs": [
+      {
+        "name": "renderer-fixture-Mouse625-original.pdf",
+        "size": 595,
+        "sha256": "3b210eaeec0b742d89985e20ccbb233782b0b66b11e691c21d160c240691dfc2"
+      },
+      {
+        "name": "renderer-fixture-Mouse625-original.docx",
+        "size": 2584,
+        "sha256": "4ff8b9db5b8159760aac4df73703fe98411f4b4f5884e67ca9174fb0af3a861e"
+      },
+      {
+        "name": "renderer-fixture-Mouse625-original.xlsx",
+        "size": 3023,
+        "sha256": "42c31a79a9ea0cfc7d9b41bdc748d280a84596a086b70edc6909b69012e8c812"
+      },
+      {
+        "name": "renderer-fixture-landscape.png",
+        "size": 454397,
+        "sha256": "a4e38b514c02b10750c65a031907b7cb2fe22ebf9a2113ee6ab4524b4a782b72"
+      },
+      {
+        "name": "renderer-fixture-safe-image.svg",
+        "size": 296,
+        "sha256": "833948f03dd63f79e993a4fab8259405bea846cee38b1732664dfb86065aa3fe"
+      }
+    ],
+    "summary": {
+      "name": "documents-ui.json",
+      "size": 40634,
+      "sha256": "cc7f098251e0addd0db04e3471e96c34137ec29f70eaa7a55327abaf7c84ef17"
+    }
+  },
+  "inputCorrection": {
+    "passed": true,
+    "scenarioCount": 2,
+    "screenshots": [
+      {
+        "name": "input-dark-above.png",
+        "size": 25158,
+        "sha256": "31bbda2ca5c8fc9a4cefe4dd662ee0a19e0e1a6843cf0d9217f33b507279a060"
+      },
+      {
+        "name": "input-dark-editable.png",
+        "size": 30268,
+        "sha256": "327e8dd049c0a0d51d765523aee6e8367281dbb8f70d4e74e51f77bfaac228fc"
+      },
+      {
+        "name": "input-light-above.png",
+        "size": 28473,
+        "sha256": "02669c20f44d83cf5fbc3b55958c453fd266de30da537ab5a59b35e215fc1eb4"
+      },
+      {
+        "name": "input-light-editable.png",
+        "size": 29852,
+        "sha256": "123b1486692ffaddb15858adf099af4b0d3e8bed8fd64536de27cd6fe28cfb53"
+      }
+    ],
+    "summary": {
+      "name": "summary.json",
+      "size": 107436,
+      "sha256": "e4a2c4a90cf8707fa5554ff1ee063e536dff15138cccbd6b3bbc61368fe8dcdc"
+    }
+  },
+  "capture64": {
+    "passed": true,
+    "source": {
+      "sha": "5340e422cf21f1052cba6e13e88152d6ca29462e",
+      "runId": "48098884010",
+      "attempt": "1"
+    },
+    "sourceFiles": {
+      "desktop/mouse/capture.js": "22ccfd66fbbefd1edcced06ba75e031e5e2d0e5441cef9a4f6a2a1b8a5055b90",
+      "desktop/mouse/capture-core.js": "6e20ab01d569d61a5c72ecb8c591c9df4e6d67aba20c4f908a75dc91cb24645b",
+      "desktop/mouse/capture-editor.css": "08d92cc647076890ec71035c90d5eeb59251bb84881a07a171441a21ec407be4",
+      "desktop/mouse/activity-feedback.js": "c39790d64ed5ca53233fa17657ae7ef0ddf2db01d7c80521134d0047d9c2b606",
+      "tools/mouse664-capture-ui-check.cjs": "5fb7db4360f96387030782976b160440e8c9a65c704bf8397b9f3d19970cd0a5"
+    },
+    "proofSha256": "a0aa35842d15e59f1c800292d3614a4eb42da6374e7def18887b8f3f959a65aa",
+    "screenshots": [
+      {
+        "name": "capture64-dark-inline.png",
+        "size": 35454,
+        "sha256": "06883235f4f9003f7d27a192279a69bc703a4da2817103ad91fa2e869f38828c",
+        "width": 1100,
+        "height": 800,
+        "source": "Chromium component fixture screenshot"
+      },
+      {
+        "name": "capture64-dark-eyedropper.png",
+        "size": 37480,
+        "sha256": "6167be226c7ad3cb7c8cc1321642b3c30495df276d9335b6105f2a9d3d321a60",
+        "width": 1100,
+        "height": 800,
+        "source": "Chromium component fixture screenshot"
+      },
+      {
+        "name": "capture64-dark-fragment.png",
+        "size": 32284,
+        "sha256": "1c7e142d7e23612c24d349ac27147f2a36532abbd5f806af0d141b1653d71cad",
+        "width": 1100,
+        "height": 800,
+        "source": "Chromium component fixture screenshot"
+      },
+      {
+        "name": "capture64-dark-copy.png",
+        "size": 31291,
+        "sha256": "1a874528862a6479ba610f13b8e65af21b2a0a119ef599bca18b06a09eea276f",
+        "width": 1100,
+        "height": 800,
+        "source": "Chromium component fixture screenshot"
+      },
+      {
+        "name": "capture64-light-palette.png",
+        "size": 66811,
+        "sha256": "1b0f9db90100a9d36c5872ad238a69af9a9619b8be9cf0fedadfbcd675c9835a",
+        "width": 1100,
+        "height": 800,
+        "source": "Chromium component fixture screenshot"
+      }
+    ],
+    "scenarioCount": 11,
+    "actualInstalledMac": false
+  },
+  "capturePreservation65": {
+    "schema": "mouse65-capture-preservation-renderer/v1",
+    "passed": true,
+    "caseCount": 26,
+    "summarySha256": "d152a1308399b520fe1fa5eb07903beedd3b99e08cd46e19d35e5525c0df57bb"
+  },
+  "chromeEdges64": {
+    "schema": "mouse65-chrome-edges-renderer/v1",
+    "passed": true,
+    "fixtureOnly": true,
+    "actualNative": false,
+    "nativeMaterialVerified": false,
+    "source": {
+      "sha": "5340e422cf21f1052cba6e13e88152d6ca29462e",
+      "runId": "48098884010",
+      "attempt": "1"
+    },
+    "sourceFiles": {
+      "desktop/mouse-room-surface.test.cjs": "cb866fa9439a533c7207a2ec86e3916a69b2a19785c8fa764c93d47bb6385911",
+      "desktop/mouse/index.html": "e4cc4409493fd7b59865f7f7a8430f65586c290e3d8d3bc3b54760bbed3c5c4c",
+      "desktop/mouse/appearance.js": "240ac5ca92dd5a68a54cb1fd021f624a635172b2526b706ed74e0fd18b98a6f2",
+      "desktop/mouse/room-surface.js": "c99162731eba2d0449e03d29a67bc6ef591fd1064fe0adb62a5c7ddcf18bfc6b",
+      "desktop/mouse/browser.css": "74372021e62476d71c815cec52dda18556b1d50195abe78bdde72bfa190ff333",
+      "desktop/mouse/refinements.css": "7a15300a0c8e511d2e0e8a24c7523e6625882ba081f0e1194175389e0123b386",
+      "desktop/mouse/browsing.css": "d2b95f5bfa8f9b75b06e4f11361e09c68aef6494bbe608813462202c283743ae",
+      "desktop/mouse/start.css": "67682976fba7db9601711bf5c3780f19edff49613ee2c19e9df1468bc16f2546",
+      "desktop/mouse/mac-polish.css": "e7d7519ef540773ec74519be970a6634ad5c217199a0c12022f2012855d867e9",
+      "desktop/mouse/mouse.css": "4bf72d9f6f2e5f7884c5956ba7f9868a07f89fdd7999938c64ea8ff99fdf5b3c",
+      "desktop/mouse/mouse-final.css": "11327de1e3398ba482ff8739d8353e3861ef6fe64d4e2f7542dcb48f4d0bad38",
+      "desktop/mouse/mouse-609.css": "5d53eb07cce03de87589cf0b6354272c811295fa8776f0b99f2e8f8f54d0a530",
+      "desktop/mouse/mouse-612.css": "c0936daeb756b85f9846a8b12f9e9fdb750f2351acb3a68c817be7cac3b535e4",
+      "desktop/mouse/mouse-613.css": "c957c9fd46ef19072524b0a71db79e10f0a9d58d49af0e0723dc4f6d7de34ec2",
+      "desktop/mouse/mouse-614.css": "609a9ef729eb2e2aeba3f18f8ef2bf24d143cbfc9757931abe029b0006fbd0c4",
+      "desktop/mouse/mouse-615.css": "81d5909e9d65a92e5459243bb4f499911549d76c2d9e59b5845a93ec4bd8c38f",
+      "desktop/mouse/mouse-616.css": "470be5d4f5f4b60efcc782e55bd951dfe0167490cfa15385eda858354329a66f",
+      "desktop/mouse/tab-flow.css": "daabcc66b3b68495707406cdde1e42551a60dce80c6ea3df17d0a562eadb6269",
+      "desktop/mouse/library-view.css": "8c13e5e72c00d6fdabdc0734991735acb7b8b39c94f0a39743fa7c17fae1329d",
+      "desktop/mouse/mouse-620.css": "d2bebad6c51d1b03ae7d965e3318e3a5b286ec6140ed8fe796bb6907ce6c0727",
+      "desktop/mouse/mouse-621.css": "bc5c4988592728505fd95f69945f59929e504ad4f97d934f63ec132201afa0cd",
+      "desktop/mouse/capture-editor.css": "08d92cc647076890ec71035c90d5eeb59251bb84881a07a171441a21ec407be4",
+      "desktop/mouse/mouse-622.css": "4e6a154f42f93876e1641a84998e9f7971ab903ae7703728d0d3925a25e08535",
+      "desktop/mouse/mouse-624.css": "f253c2565a7807f142e7dd9916d2c0bc0568bf164717833ebe5ea8702c05c36a",
+      "desktop/mouse/documents.css": "778d3fff6df716c18686a8877222c3b4d9adc5adf32e1383c3c6d51341369030",
+      "desktop/mouse/document-pdf-text.css": "0c9fd72a9eb726ddf33649916a0b9bbd87dbe4d7fb9388fc715e4ba7c3ecf821",
+      "desktop/mouse/document-word.css": "3a7d3a10553dc8329e9c40dda1f7933689d87df38f2ec35bc5e025a6a7fbc983",
+      "desktop/mouse/document-sheet.css": "9d7e6fd37ac17f12ce7a3f3c0429399a9e736d1c1d1ff8c8c9c7871434ca5587",
+      "desktop/mouse/mouse-626.css": "5b443167c98af702ba24a79437156c982add18ea6e31a0eaa8a25397f1e42a82",
+      "desktop/mouse/window-drag.css": "64a700354946b1395e04cefee14af1a06840b4643c837284b3d04244853a9595",
+      "desktop/mouse/desktop-gesture.css": "bc46dcb914859d14e5d7893f01ee48eaf7d904970b0b0d0d36bcef1188bc08f3",
+      "desktop/mouse/mouse-628.css": "0ce04cd7396402e7e0320e9e2ba5b25f60da9927c20ea009d724bb7d6939a997",
+      "desktop/mouse/activity-feedback.css": "21b6266ab09b7ce135e95ed8b2322f6d66e029e7e1f0320777701fa23eb452b0",
+      "desktop/mouse/windows.css": "a0b2503dff5cf69ae35682c07b68d8d9a8a4b392494fb895f708d3e78808be9b",
+      "desktop/mouse/mouse-633.css": "60fab10246ef5a4ebfecb12e90a034bf8e31be9eb18668a909e64e2e11c84bbf",
+      "desktop/mouse/mouse-634.css": "571b8207e0af50812392ef0b9ae861a36059e84620e5f69f6af00bef97a51c02",
+      "desktop/mouse/mouse-634-ai.css": "1970a84f3669bdea0550e6f8a032ea5503f35d602d928ca1260511f6074f819f",
+      "desktop/mouse/pane-pins.css": "ef8868f6b1b4238521c3a091c09c04aaac4788cdeb8f24079880499187088735",
+      "desktop/mouse/mouse-635-controls.css": "652b02749e0c6b4418763ecbe84207b99be1cc8e5ad63dcc4c73e351be6f1e1e",
+      "desktop/mouse/extensions.css": "7c1d6e2ee1d14b5898c70fa80ac3519fb7e8cd5e24928c292f3d45a2ca680352",
+      "desktop/mouse/appearance.css": "747830367bd65c02d20558bc94ba5e4668bc4b4d87bbf5525d9d086055335409",
+      "desktop/mouse/sidebar-dim.css": "1e6ac8a61b8839c34a1b906de97494d76cac12c450d61ee5b1cfe967dc6dae71",
+      "desktop/mouse/update-burrow.css": "7d3471985416ba0c29a38fcde222c5d41ffe6c05a567b2d3061e14ebeb171b96",
+      "desktop/mouse/settings-glass.css": "c4bf19a44911a30f2204c58d739d133299e78a0d0d241a65a8feb920d08e138d",
+      "desktop/mouse/chrome-surface-settings.css": "cc5c522ba6aff1a1cf15d57e8c973f2c051ec80594fbf05095f91584858f7f84",
+      "desktop/mouse/adblock-exceptions.css": "ffec3cdc55b8c9041e8e142c60e25a698309074eaea4aa0b3eccbc719417479f",
+      "desktop/mouse/adblock-subscriptions.css": "d591ecdec5d7ec21c0cd3e8423972961744565ad1e4e98ad43d1299e448914ce",
+      "desktop/mouse/workspace-view.css": "3533259015ff451008f222cdb7937a97d12c8b62e8b28deb1ff442454a33f6dd",
+      "desktop/mouse/tone-input.css": "f62e2320860f5c134927b39625830834eb753ecc2d9c78fc5f6a3f7be4000542",
+      "desktop/mouse/address-tools.css": "601b177ecbf0e48c016c21b453dea4b6e4a266ca366523db1768e490ef36c571",
+      "desktop/mouse/mac-workspace-polish.css": "f7d796f1e1c9db4eac994f3979edf7876ffdde112b76c9f4d85fba0d12d06df4",
+      "desktop/mouse/notification-tray.css": "1ccdeecb2d83696e7e8de0f604ec567191508ef5887d17938238982ebda6d992",
+      "desktop/mouse/mouse-645.css": "5e8af9a850812b6a8cd9b13a93aaa44df30e484702cc8c163ec7fc1b04673386",
+      "desktop/mouse/passwords.css": "1f780b97f1649c6bcad5d2294998cdfdbc12877f9ceb1f498e47d6c3383baf90",
+      "desktop/mouse/settings-overlay.css": "bb952560f1b3a61cd1debdce52a18cf1f6a0ce16093e7e50f75159e6fc68c119",
+      "desktop/mouse/avatar-picker.css": "94b3773f9292015a1fa0a050a38f3da210b6a8dd8950c9854820aae82f1fa38d",
+      "desktop/mouse/chrome-glass.css": "b98cef390281b63f3457bb427c426a8de53c21676ba48016e8119a50e69d6c3b",
+      "desktop/mouse/room-surface.css": "e17faac39cb497f32981e0f13b58a400d507b076560ce49f1c42cff5b7c838db",
+      "desktop/mouse/room-tabs.css": "37db711ebec69230bb625cd2ebd85c6d28d260b6d095eb1326496b552a16ac8c",
+      "desktop/mouse/connections-inbox.css": "0f0676bc5ecfa231a0bd40c499b56e0e611536fd8ddbaeaa19df5cd6a88daf25",
+      "desktop/mouse/notebook.css": "c657c604e0f8086346dbb605c9a50e7a14902cbb1698bb1b25bc53fd0893ac62"
+    },
+    "caseCount": 48,
+    "screenshotCount": 96,
+    "cases": [
+      {
+        "name": "chrome-edges-light-rounded-dpr1-default",
+        "edgeMaxDelta": 0,
+        "selectedBottomDelta": 0,
+        "sharedTabPaintMaxDelta": 1,
+        "screenshots": [
+          {
+            "name": "chrome-edges-light-rounded-dpr1-default.png",
+            "size": 7032,
+            "sha256": "f0a8660e95509d156bd55e9fc768a52c59ad27a23d05bb14e929aed6cccbdefe",
+            "width": 1000,
+            "height": 600
+          },
+          {
+            "name": "chrome-edges-light-rounded-dpr1-default-under-tab.png",
+            "size": 5433,
+            "sha256": "f3d9159316eb4fc093ac2e736d1362e91c5ae6c1b68c95f3c9f339ce91671b8b",
+            "width": 1000,
+            "height": 600
+          }
+        ]
+      },
+      {
+        "name": "chrome-edges-light-rounded-dpr1-solid",
+        "edgeMaxDelta": 0,
+        "selectedBottomDelta": 0,
+        "sharedTabPaintMaxDelta": 1,
+        "screenshots": [
+          {
+            "name": "chrome-edges-light-rounded-dpr1-solid.png",
+            "size": 8022,
+            "sha256": "6c6afe0753f36857da825ce235bcfeff9db9751640818767274edd27aac9e98f",
+            "width": 1000,
+            "height": 600
+          },
+          {
+            "name": "chrome-edges-light-rounded-dpr1-solid-under-tab.png",
+            "size": 6226,
+            "sha256": "c90e9ed318244713b3b999beb54ef19663c385979ca5644f52d4babb02919061",
+            "width": 1000,
+            "height": 600
+          }
+        ]
+      },
+      {
+        "name": "chrome-edges-light-rounded-dpr1-horizontal",
+        "edgeMaxDelta": 1,
+        "selectedBottomDelta": 0,
+        "sharedTabPaintMaxDelta": 1,
+        "screenshots": [
+          {
+            "name": "chrome-edges-light-rounded-dpr1-horizontal.png",
+            "size": 224972,
+            "sha256": "4fb408cf8b8a1dc99080906acfe81d496e574812225ec895dae7462b9b890baa",
+            "width": 1000,
+            "height": 600
+          },
+          {
+            "name": "chrome-edges-light-rounded-dpr1-horizontal-under-tab.png",
+            "size": 223683,
+            "sha256": "430cf7fe33595155517739d89a951513917cca5d0f5153bfb18f44183ea26801",
+            "width": 1000,
+            "height": 600
+          }
+        ]
+      },
+      {
+        "name": "chrome-edges-light-rounded-dpr1-angled-alpha",
+        "edgeMaxDelta": 1,
+        "selectedBottomDelta": 0,
+        "sharedTabPaintMaxDelta": 1,
+        "screenshots": [
+          {
+            "name": "chrome-edges-light-rounded-dpr1-angled-alpha.png",
+            "size": 207547,
+            "sha256": "dbfbf90b78fa176f39ff8cdafdba383a1e9b133faf98224d0d14d3f8a5495661",
+            "width": 1000,
+            "height": 600
+          },
+          {
+            "name": "chrome-edges-light-rounded-dpr1-angled-alpha-under-tab.png",
+            "size": 206212,
+            "sha256": "4e8c797646d0e58d74820efe9ce1c62b35da0f31f308c2bae8ad47c15d09727b",
+            "width": 1000,
+            "height": 600
+          }
+        ]
+      },
+      {
+        "name": "chrome-edges-light-rounded-dpr1-tones",
+        "edgeMaxDelta": 0,
+        "selectedBottomDelta": 0,
+        "sharedTabPaintMaxDelta": 1,
+        "screenshots": [
+          {
+            "name": "chrome-edges-light-rounded-dpr1-tones.png",
+            "size": 7602,
+            "sha256": "5d9ee20b61190e19056a830ac0c366d79448ec7cdde2b1decfa9e82e4c36e873",
+            "width": 1000,
+            "height": 600
+          },
+          {
+            "name": "chrome-edges-light-rounded-dpr1-tones-under-tab.png",
+            "size": 5924,
+            "sha256": "33db2e87413f40898f7d2f55c7f0d5ed2877d3d679a3d6f8c29668ae6d70c2b6",
+            "width": 1000,
+            "height": 600
+          }
+        ]
+      },
+      {
+        "name": "chrome-edges-light-rounded-dpr1-explicit-bars",
+        "edgeMaxDelta": 0,
+        "selectedBottomDelta": 0,
+        "sharedTabPaintMaxDelta": 1,
+        "screenshots": [
+          {
+            "name": "chrome-edges-light-rounded-dpr1-explicit-bars.png",
+            "size": 209215,
+            "sha256": "66895fbe02aec09946f11163d038467e2fe6406618fa716ecfb81fc3328d6e71",
+            "width": 1000,
+            "height": 600
+          },
+          {
+            "name": "chrome-edges-light-rounded-dpr1-explicit-bars-under-tab.png",
+            "size": 207155,
+            "sha256": "53a79bc0d3f2ca094d78a6a9c18b4bb3d2f54ddb45675e39979d1c7fa8e2b157",
+            "width": 1000,
+            "height": 600
+          }
+        ]
+      },
+      {
+        "name": "chrome-edges-light-square-dpr1-default",
+        "edgeMaxDelta": 0,
+        "selectedBottomDelta": 0,
+        "sharedTabPaintMaxDelta": 0,
+        "screenshots": [
+          {
+            "name": "chrome-edges-light-square-dpr1-default.png",
+            "size": 6935,
+            "sha256": "62a595aa8a4b31b5095c5ca2c18cad287ed184195c2ed612c037834a6d352b8f",
+            "width": 1000,
+            "height": 600
+          },
+          {
+            "name": "chrome-edges-light-square-dpr1-default-under-tab.png",
+            "size": 5401,
+            "sha256": "bb4cf469338dada763c23041179b39d174f93e7fbffaf627dc21b15e23478e5c",
+            "width": 1000,
+            "height": 600
+          }
+        ]
+      },
+      {
+        "name": "chrome-edges-light-square-dpr1-solid",
+        "edgeMaxDelta": 0,
+        "selectedBottomDelta": 0,
+        "sharedTabPaintMaxDelta": 0,
+        "screenshots": [
+          {
+            "name": "chrome-edges-light-square-dpr1-solid.png",
+            "size": 8276,
+            "sha256": "2afe649bb4236cc1f63989cb11424418c2b344279cd9a873a377412e6372cd0a",
+            "width": 1000,
+            "height": 600
+          },
+          {
+            "name": "chrome-edges-light-square-dpr1-solid-under-tab.png",
+            "size": 6405,
+            "sha256": "72c6bf43734b1ce2226435b995d4382fd0fdd73e695c10ff7ce6f308a44426ce",
+            "width": 1000,
+            "height": 600
+          }
+        ]
+      },
+      {
+        "name": "chrome-edges-light-square-dpr1-horizontal",
+        "edgeMaxDelta": 1,
+        "selectedBottomDelta": 0,
+        "sharedTabPaintMaxDelta": 1,
+        "screenshots": [
+          {
+            "name": "chrome-edges-light-square-dpr1-horizontal.png",
+            "size": 226492,
+            "sha256": "7e1fcde7a66e28bc77b3eab555220c5f03bb6a028894c8d707d911a884a26792",
+            "width": 1000,
+            "height": 600
+          },
+          {
+            "name": "chrome-edges-light-square-dpr1-horizontal-under-tab.png",
+            "size": 224372,
+            "sha256": "c76ca933aef9e8961cdfc8af14cb30939b31c921df177951f76254b397efff19",
+            "width": 1000,
+            "height": 600
+          }
+        ]
+      },
+      {
+        "name": "chrome-edges-light-square-dpr1-angled-alpha",
+        "edgeMaxDelta": 1,
+        "selectedBottomDelta": 0,
+        "sharedTabPaintMaxDelta": 0,
+        "screenshots": [
+          {
+            "name": "chrome-edges-light-square-dpr1-angled-alpha.png",
+            "size": 208192,
+            "sha256": "7100b5d2788447c97a027b23ad596d3ad5f83c482b5a94dbc34a2c4ee44657bc",
+            "width": 1000,
+            "height": 600
+          },
+          {
+            "name": "chrome-edges-light-square-dpr1-angled-alpha-under-tab.png",
+            "size": 206368,
+            "sha256": "c65c96aeab8fd344af3754a7fc6d430fa9a72e19d8911c54851201be333ecf04",
+            "width": 1000,
+            "height": 600
+          }
+        ]
+      },
+      {
+        "name": "chrome-edges-light-square-dpr1-tones",
+        "edgeMaxDelta": 0,
+        "selectedBottomDelta": 0,
+        "sharedTabPaintMaxDelta": 1,
+        "screenshots": [
+          {
+            "name": "chrome-edges-light-square-dpr1-tones.png",
+            "size": 7891,
+            "sha256": "68a0b7e338f47043eba6cada41c060f23ff45ebe29e6fd2c99ef246d08599f72",
+            "width": 1000,
+            "height": 600
+          },
+          {
+            "name": "chrome-edges-light-square-dpr1-tones-under-tab.png",
+            "size": 6265,
+            "sha256": "f3f8c67848c75367ff1426ad0ddee827a4af159c953b6d1de5e739e512fd0d55",
+            "width": 1000,
+            "height": 600
+          }
+        ]
+      },
+      {
+        "name": "chrome-edges-light-square-dpr1-explicit-bars",
+        "edgeMaxDelta": 0,
+        "selectedBottomDelta": 0,
+        "sharedTabPaintMaxDelta": 1,
+        "screenshots": [
+          {
+            "name": "chrome-edges-light-square-dpr1-explicit-bars.png",
+            "size": 208552,
+            "sha256": "6518055fc2855e086ff8b4c1268dd6155362933cd7a510663ee33dd141613f06",
+            "width": 1000,
+            "height": 600
+          },
+          {
+            "name": "chrome-edges-light-square-dpr1-explicit-bars-under-tab.png",
+            "size": 206735,
+            "sha256": "ac42abd488e758f767e0e95bd5e06a867b789b2f77bc5741ee5d5f00da1fc96d",
+            "width": 1000,
+            "height": 600
+          }
+        ]
+      },
+      {
+        "name": "chrome-edges-dark-rounded-dpr1-default",
+        "edgeMaxDelta": 0,
+        "selectedBottomDelta": 0,
+        "sharedTabPaintMaxDelta": 1,
+        "screenshots": [
+          {
+            "name": "chrome-edges-dark-rounded-dpr1-default.png",
+            "size": 8457,
+            "sha256": "886d864ed60b5f01c744845faeec76cbe99c3e19215a38ecdc49d01a2026c360",
+            "width": 1000,
+            "height": 600
+          },
+          {
+            "name": "chrome-edges-dark-rounded-dpr1-default-under-tab.png",
+            "size": 6680,
+            "sha256": "72dac5d06c273878f2a19b4c5c28229d9edd7edf84eaa3c9ae2e345f50b6e572",
+            "width": 1000,
+            "height": 600
+          }
+        ]
+      },
+      {
+        "name": "chrome-edges-dark-rounded-dpr1-solid",
+        "edgeMaxDelta": 0,
+        "selectedBottomDelta": 0,
+        "sharedTabPaintMaxDelta": 0,
+        "screenshots": [
+          {
+            "name": "chrome-edges-dark-rounded-dpr1-solid.png",
+            "size": 8381,
+            "sha256": "f7f3c3408ffef45de3162a9f0d1e20bfc0a2da31b9b1aed5dfd4d06af3aa08d4",
+            "width": 1000,
+            "height": 600
+          },
+          {
+            "name": "chrome-edges-dark-rounded-dpr1-solid-under-tab.png",
+            "size": 6626,
+            "sha256": "2636d48ef37020581b4cd0b43548b3a36000fdd2a4425d0e56137d8e7dc41104",
+            "width": 1000,
+            "height": 600
+          }
+        ]
+      },
+      {
+        "name": "chrome-edges-dark-rounded-dpr1-horizontal",
+        "edgeMaxDelta": 1,
+        "selectedBottomDelta": 0,
+        "sharedTabPaintMaxDelta": 0,
+        "screenshots": [
+          {
+            "name": "chrome-edges-dark-rounded-dpr1-horizontal.png",
+            "size": 229711,
+            "sha256": "8c6065ea4f8d093acaec6c1c01f02ffa1bcb3ceae1723afc6772c78249c23220",
+            "width": 1000,
+            "height": 600
+          },
+          {
+            "name": "chrome-edges-dark-rounded-dpr1-horizontal-under-tab.png",
+            "size": 228808,
+            "sha256": "a0d43f5d8af5e954ad4bcb32f85e429c75588383908a1b37f426209bd0ca0c57",
+            "width": 1000,
+            "height": 600
+          }
+        ]
+      },
+      {
+        "name": "chrome-edges-dark-rounded-dpr1-angled-alpha",
+        "edgeMaxDelta": 1,
+        "selectedBottomDelta": 0,
+        "sharedTabPaintMaxDelta": 1,
+        "screenshots": [
+          {
+            "name": "chrome-edges-dark-rounded-dpr1-angled-alpha.png",
+            "size": 196588,
+            "sha256": "9f7a749cc0acae9c42decb6c02b16cc91f1448e25f7820b51db25672d9b5399b",
+            "width": 1000,
+            "height": 600
+          },
+          {
+            "name": "chrome-edges-dark-rounded-dpr1-angled-alpha-under-tab.png",
+            "size": 195421,
+            "sha256": "21765be8c93d2142da9dc38ffc253fff6293d691d3c52fad48b9383cd88d5437",
+            "width": 1000,
+            "height": 600
+          }
+        ]
+      },
+      {
+        "name": "chrome-edges-dark-rounded-dpr1-tones",
+        "edgeMaxDelta": 0,
+        "selectedBottomDelta": 0,
+        "sharedTabPaintMaxDelta": 1,
+        "screenshots": [
+          {
+            "name": "chrome-edges-dark-rounded-dpr1-tones.png",
+            "size": 8461,
+            "sha256": "fe3676d4d418b27d77a57422d3cceba3e38c417b0bb4cfdf8250b94133e530f9",
+            "width": 1000,
+            "height": 600
+          },
+          {
+            "name": "chrome-edges-dark-rounded-dpr1-tones-under-tab.png",
+            "size": 6681,
+            "sha256": "96c1cd70aed7195b01cef250292d997b0f1f3addd0595ba950fd2b1dc61d7029",
+            "width": 1000,
+            "height": 600
+          }
+        ]
+      },
+      {
+        "name": "chrome-edges-dark-rounded-dpr1-explicit-bars",
+        "edgeMaxDelta": 0,
+        "selectedBottomDelta": 0,
+        "sharedTabPaintMaxDelta": 1,
+        "screenshots": [
+          {
+            "name": "chrome-edges-dark-rounded-dpr1-explicit-bars.png",
+            "size": 193387,
+            "sha256": "27c4292d69b79bab103a51140f5938567b435bf23cf368b6edc79cb2325c048e",
+            "width": 1000,
+            "height": 600
+          },
+          {
+            "name": "chrome-edges-dark-rounded-dpr1-explicit-bars-under-tab.png",
+            "size": 191277,
+            "sha256": "610188c08866d0ac110b8a2da8b7826e08f6f323be7c81575efd019987d36d36",
+            "width": 1000,
+            "height": 600
+          }
+        ]
+      },
+      {
+        "name": "chrome-edges-dark-square-dpr1-default",
+        "edgeMaxDelta": 0,
+        "selectedBottomDelta": 0,
+        "sharedTabPaintMaxDelta": 1,
+        "screenshots": [
+          {
+            "name": "chrome-edges-dark-square-dpr1-default.png",
+            "size": 8731,
+            "sha256": "dcd47ba1201e648ccc4403fc1ca870cc4752f9781d8a030eb2e23a3315666b0b",
+            "width": 1000,
+            "height": 600
+          },
+          {
+            "name": "chrome-edges-dark-square-dpr1-default-under-tab.png",
+            "size": 6887,
+            "sha256": "ba1bdc0896312bd7284c56ac092a0988182f9869e82a3cfaef576ef2bf752308",
+            "width": 1000,
+            "height": 600
+          }
+        ]
+      },
+      {
+        "name": "chrome-edges-dark-square-dpr1-solid",
+        "edgeMaxDelta": 0,
+        "selectedBottomDelta": 0,
+        "sharedTabPaintMaxDelta": 1,
+        "screenshots": [
+          {
+            "name": "chrome-edges-dark-square-dpr1-solid.png",
+            "size": 8779,
+            "sha256": "11b6a7fc774ed9b9732e29b6179b41b4f44deff5c79cb7994c152e067b1e0909",
+            "width": 1000,
+            "height": 600
+          },
+          {
+            "name": "chrome-edges-dark-square-dpr1-solid-under-tab.png",
+            "size": 6910,
+            "sha256": "a12829416500f9e9464f84ef0df08bcffbada5e0677fee2108d3b3e10c855ff5",
+            "width": 1000,
+            "height": 600
+          }
+        ]
+      },
+      {
+        "name": "chrome-edges-dark-square-dpr1-horizontal",
+        "edgeMaxDelta": 1,
+        "selectedBottomDelta": 0,
+        "sharedTabPaintMaxDelta": 1,
+        "screenshots": [
+          {
+            "name": "chrome-edges-dark-square-dpr1-horizontal.png",
+            "size": 231075,
+            "sha256": "1a1233603624acef5526c2622c91ca65e6a700ab46b1f5ad02b19f12c33db4e3",
+            "width": 1000,
+            "height": 600
+          },
+          {
+            "name": "chrome-edges-dark-square-dpr1-horizontal-under-tab.png",
+            "size": 229197,
+            "sha256": "41b97af97adbb7e78a27b1f6126beb0e058ae66f9d31f81e4c3c496cc0b9c2ee",
+            "width": 1000,
+            "height": 600
+          }
+        ]
+      },
+      {
+        "name": "chrome-edges-dark-square-dpr1-angled-alpha",
+        "edgeMaxDelta": 1,
+        "selectedBottomDelta": 0,
+        "sharedTabPaintMaxDelta": 1,
+        "screenshots": [
+          {
+            "name": "chrome-edges-dark-square-dpr1-angled-alpha.png",
+            "size": 197228,
+            "sha256": "619db104f56501813f92a069b6b1a71a1be9133c12f8bb4b4a5ba7ebe721c92a",
+            "width": 1000,
+            "height": 600
+          },
+          {
+            "name": "chrome-edges-dark-square-dpr1-angled-alpha-under-tab.png",
+            "size": 195588,
+            "sha256": "8d2ab6705967560502c45cb9028e65c036703eaee3c9cabbd3b44936c76d9580",
+            "width": 1000,
+            "height": 600
+          }
+        ]
+      },
+      {
+        "name": "chrome-edges-dark-square-dpr1-tones",
+        "edgeMaxDelta": 0,
+        "selectedBottomDelta": 0,
+        "sharedTabPaintMaxDelta": 1,
+        "screenshots": [
+          {
+            "name": "chrome-edges-dark-square-dpr1-tones.png",
+            "size": 8824,
+            "sha256": "7e69b98cad505861cea4cda2cbb05e4f85c9c3ea0913426b6a20bb7787554ae5",
+            "width": 1000,
+            "height": 600
+          },
+          {
+            "name": "chrome-edges-dark-square-dpr1-tones-under-tab.png",
+            "size": 6917,
+            "sha256": "43eec145f729a9d1fc75ba34df20eb6e117c0192fac524da6e76d8e57508047e",
+            "width": 1000,
+            "height": 600
+          }
+        ]
+      },
+      {
+        "name": "chrome-edges-dark-square-dpr1-explicit-bars",
+        "edgeMaxDelta": 0,
+        "selectedBottomDelta": 0,
+        "sharedTabPaintMaxDelta": 1,
+        "screenshots": [
+          {
+            "name": "chrome-edges-dark-square-dpr1-explicit-bars.png",
+            "size": 192710,
+            "sha256": "acbe6f649aaa388fc07ea414637b437560fa25b071bf45f120b1204332f6cdb9",
+            "width": 1000,
+            "height": 600
+          },
+          {
+            "name": "chrome-edges-dark-square-dpr1-explicit-bars-under-tab.png",
+            "size": 190852,
+            "sha256": "b65c778916d78afa1c865e581e1abf80affa361cfca0b47c75dd7e745bcd6cf4",
+            "width": 1000,
+            "height": 600
+          }
+        ]
+      },
+      {
+        "name": "chrome-edges-light-rounded-dpr2-default",
+        "edgeMaxDelta": 0,
+        "selectedBottomDelta": 0,
+        "sharedTabPaintMaxDelta": 1,
+        "screenshots": [
+          {
+            "name": "chrome-edges-light-rounded-dpr2-default.png",
+            "size": 19027,
+            "sha256": "e8f5c2416a9e6aa5b79d43f08d8bc357154a166fd46fcdab0b82b55b1213c758",
+            "width": 2000,
+            "height": 1200
+          },
+          {
+            "name": "chrome-edges-light-rounded-dpr2-default-under-tab.png",
+            "size": 15321,
+            "sha256": "f74cbb9af1c2c269eac6651f108fab0dbf3242d5e8f36fc77dee7b9d1d285494",
+            "width": 2000,
+            "height": 1200
+          }
+        ]
+      },
+      {
+        "name": "chrome-edges-light-rounded-dpr2-solid",
+        "edgeMaxDelta": 0,
+        "selectedBottomDelta": 0,
+        "sharedTabPaintMaxDelta": 1,
+        "screenshots": [
+          {
+            "name": "chrome-edges-light-rounded-dpr2-solid.png",
+            "size": 21826,
+            "sha256": "353e4b52d3e0d38731b569d9886add2308f800fb026dedb0f2febf2298da0413",
+            "width": 2000,
+            "height": 1200
+          },
+          {
+            "name": "chrome-edges-light-rounded-dpr2-solid-under-tab.png",
+            "size": 17737,
+            "sha256": "4a9e4a4a90fd1dd369a03091be639e2a1a5b625fbd701ad42958b684854af979",
+            "width": 2000,
+            "height": 1200
+          }
+        ]
+      },
+      {
+        "name": "chrome-edges-light-rounded-dpr2-horizontal",
+        "edgeMaxDelta": 1,
+        "selectedBottomDelta": 0,
+        "sharedTabPaintMaxDelta": 0,
+        "screenshots": [
+          {
+            "name": "chrome-edges-light-rounded-dpr2-horizontal.png",
+            "size": 837942,
+            "sha256": "83e138e69d59fe3e67e53f92b5b61417a5a26ea1caeb2c5f0e5c36b5014c4772",
+            "width": 2000,
+            "height": 1200
+          },
+          {
+            "name": "chrome-edges-light-rounded-dpr2-horizontal-under-tab.png",
+            "size": 835209,
+            "sha256": "c8e16e594d4ea4dd842143aa33aa7fa14b748fc449cd1e6665ac5fb6aee91da3",
+            "width": 2000,
+            "height": 1200
+          }
+        ]
+      },
+      {
+        "name": "chrome-edges-light-rounded-dpr2-angled-alpha",
+        "edgeMaxDelta": 1,
+        "selectedBottomDelta": 0,
+        "sharedTabPaintMaxDelta": 1,
+        "screenshots": [
+          {
+            "name": "chrome-edges-light-rounded-dpr2-angled-alpha.png",
+            "size": 636541,
+            "sha256": "76d1184a504a14714eec8aa57608b4f93a560ebc5601ac85173dc2980efc283c",
+            "width": 2000,
+            "height": 1200
+          },
+          {
+            "name": "chrome-edges-light-rounded-dpr2-angled-alpha-under-tab.png",
+            "size": 634657,
+            "sha256": "f6483660eb2dd97d6eac110054e7c8690c2f03dcb5e0fdcc2a320e9ffce4d1fa",
+            "width": 2000,
+            "height": 1200
+          }
+        ]
+      },
+      {
+        "name": "chrome-edges-light-rounded-dpr2-tones",
+        "edgeMaxDelta": 0,
+        "selectedBottomDelta": 0,
+        "sharedTabPaintMaxDelta": 1,
+        "screenshots": [
+          {
+            "name": "chrome-edges-light-rounded-dpr2-tones.png",
+            "size": 20561,
+            "sha256": "9f17576e7283d13cedcf0ea438f05af4afa82a95184759d40f1bbc103e09e0a8",
+            "width": 2000,
+            "height": 1200
+          },
+          {
+            "name": "chrome-edges-light-rounded-dpr2-tones-under-tab.png",
+            "size": 16915,
+            "sha256": "7f9f453b67cef018f295852d327cda2be2261f31556c3bcf82658867c5133469",
+            "width": 2000,
+            "height": 1200
+          }
+        ]
+      },
+      {
+        "name": "chrome-edges-light-rounded-dpr2-explicit-bars",
+        "edgeMaxDelta": 0,
+        "selectedBottomDelta": 0,
+        "sharedTabPaintMaxDelta": 1,
+        "screenshots": [
+          {
+            "name": "chrome-edges-light-rounded-dpr2-explicit-bars.png",
+            "size": 682099,
+            "sha256": "0464e06f6d17dfbe220c61d5527d4378ef5052afcf866cd1a4d5b1ca2d6c8e55",
+            "width": 2000,
+            "height": 1200
+          },
+          {
+            "name": "chrome-edges-light-rounded-dpr2-explicit-bars-under-tab.png",
+            "size": 677825,
+            "sha256": "39ad9a0b26d3e66f59b7425ce629b3f5b953be56e7342c705e2aaf783d02ce61",
+            "width": 2000,
+            "height": 1200
+          }
+        ]
+      },
+      {
+        "name": "chrome-edges-light-square-dpr2-default",
+        "edgeMaxDelta": 0,
+        "selectedBottomDelta": 0,
+        "sharedTabPaintMaxDelta": 0,
+        "screenshots": [
+          {
+            "name": "chrome-edges-light-square-dpr2-default.png",
+            "size": 18635,
+            "sha256": "b8a58f48df790753df01299deacb48217a7be57a4d0b6f095ce436a2dbb84cfc",
+            "width": 2000,
+            "height": 1200
+          },
+          {
+            "name": "chrome-edges-light-square-dpr2-default-under-tab.png",
+            "size": 15099,
+            "sha256": "c4829d2ea2e4bfae2e304b4398f90d4c4b92bed7411c8aafe1d46b1ffdcd486e",
+            "width": 2000,
+            "height": 1200
+          }
+        ]
+      },
+      {
+        "name": "chrome-edges-light-square-dpr2-solid",
+        "edgeMaxDelta": 0,
+        "selectedBottomDelta": 0,
+        "sharedTabPaintMaxDelta": 1,
+        "screenshots": [
+          {
+            "name": "chrome-edges-light-square-dpr2-solid.png",
+            "size": 22664,
+            "sha256": "d9cb40aa76fdfa372ea9cb760022de2a3c651873fa22d20eced6052bc3969a5e",
+            "width": 2000,
+            "height": 1200
+          },
+          {
+            "name": "chrome-edges-light-square-dpr2-solid-under-tab.png",
+            "size": 18186,
+            "sha256": "b75570a9aba6fcb57f3a5a662df2b2ed3fae6f89f3497043d8cec73ed5100e0e",
+            "width": 2000,
+            "height": 1200
+          }
+        ]
+      },
+      {
+        "name": "chrome-edges-light-square-dpr2-horizontal",
+        "edgeMaxDelta": 1,
+        "selectedBottomDelta": 0,
+        "sharedTabPaintMaxDelta": 1,
+        "screenshots": [
+          {
+            "name": "chrome-edges-light-square-dpr2-horizontal.png",
+            "size": 840721,
+            "sha256": "b797a0c51f7139c0d32fba74eeef1b810dee703b50b22e02efbfee2148a9194a",
+            "width": 2000,
+            "height": 1200
+          },
+          {
+            "name": "chrome-edges-light-square-dpr2-horizontal-under-tab.png",
+            "size": 836224,
+            "sha256": "7737da70740127f2a1d43a4eb29dee5c57d7d2126520a81e650f8c2da190b568",
+            "width": 2000,
+            "height": 1200
+          }
+        ]
+      },
+      {
+        "name": "chrome-edges-light-square-dpr2-angled-alpha",
+        "edgeMaxDelta": 1,
+        "selectedBottomDelta": 0,
+        "sharedTabPaintMaxDelta": 1,
+        "screenshots": [
+          {
+            "name": "chrome-edges-light-square-dpr2-angled-alpha.png",
+            "size": 638078,
+            "sha256": "ed4ad3c164124f19c0eca05b6b4ff41cac38e42605b585fc9df55b3b111a8d69",
+            "width": 2000,
+            "height": 1200
+          },
+          {
+            "name": "chrome-edges-light-square-dpr2-angled-alpha-under-tab.png",
+            "size": 635185,
+            "sha256": "6e552155150e6f163a1d8dd940570989c5276c59b10179b16c217c87f1db6351",
+            "width": 2000,
+            "height": 1200
+          }
+        ]
+      },
+      {
+        "name": "chrome-edges-light-square-dpr2-tones",
+        "edgeMaxDelta": 0,
+        "selectedBottomDelta": 0,
+        "sharedTabPaintMaxDelta": 0,
+        "screenshots": [
+          {
+            "name": "chrome-edges-light-square-dpr2-tones.png",
+            "size": 21380,
+            "sha256": "bcf637e1bea0c895de18fb056f80ba6b0b1d125e4743afd3ba5b3116b16010ea",
+            "width": 2000,
+            "height": 1200
+          },
+          {
+            "name": "chrome-edges-light-square-dpr2-tones-under-tab.png",
+            "size": 17467,
+            "sha256": "5c52ec873c38ac91fb8b761be7ddae2c3759002212b65c671762edab4769b6da",
+            "width": 2000,
+            "height": 1200
+          }
+        ]
+      },
+      {
+        "name": "chrome-edges-light-square-dpr2-explicit-bars",
+        "edgeMaxDelta": 0,
+        "selectedBottomDelta": 0,
+        "sharedTabPaintMaxDelta": 1,
+        "screenshots": [
+          {
+            "name": "chrome-edges-light-square-dpr2-explicit-bars.png",
+            "size": 681403,
+            "sha256": "91d33f5e187568d95c2f60d397693eaf8d7d350215c5f32e0b61409d3f3efefc",
+            "width": 2000,
+            "height": 1200
+          },
+          {
+            "name": "chrome-edges-light-square-dpr2-explicit-bars-under-tab.png",
+            "size": 677079,
+            "sha256": "2aaf825fcf78df85a3110cc70a243a5e5ed63da30b260a3d89ae47589c07ce80",
+            "width": 2000,
+            "height": 1200
+          }
+        ]
+      },
+      {
+        "name": "chrome-edges-dark-rounded-dpr2-default",
+        "edgeMaxDelta": 0,
+        "selectedBottomDelta": 0,
+        "sharedTabPaintMaxDelta": 1,
+        "screenshots": [
+          {
+            "name": "chrome-edges-dark-rounded-dpr2-default.png",
+            "size": 22768,
+            "sha256": "0a448651eaa7f41228a4f2fb385a3a3a068fc8765be5509c41b363fa2e96f570",
+            "width": 2000,
+            "height": 1200
+          },
+          {
+            "name": "chrome-edges-dark-rounded-dpr2-default-under-tab.png",
+            "size": 18856,
+            "sha256": "4ada019da903113b8cfb55fcd2041850bfb58fef3803606863161f07eaf2ff9c",
+            "width": 2000,
+            "height": 1200
+          }
+        ]
+      },
+      {
+        "name": "chrome-edges-dark-rounded-dpr2-solid",
+        "edgeMaxDelta": 0,
+        "selectedBottomDelta": 0,
+        "sharedTabPaintMaxDelta": 1,
+        "screenshots": [
+          {
+            "name": "chrome-edges-dark-rounded-dpr2-solid.png",
+            "size": 22920,
+            "sha256": "092e99261abea4b94b423ce4c629e554636bdeaf8c72abdbea1bcf31ce32bf11",
+            "width": 2000,
+            "height": 1200
+          },
+          {
+            "name": "chrome-edges-dark-rounded-dpr2-solid-under-tab.png",
+            "size": 18725,
+            "sha256": "e162e3d48390a1b3d456c9aaa27446a988db0c8f4176d682768ea782827e709d",
+            "width": 2000,
+            "height": 1200
+          }
+        ]
+      },
+      {
+        "name": "chrome-edges-dark-rounded-dpr2-horizontal",
+        "edgeMaxDelta": 1,
+        "selectedBottomDelta": 0,
+        "sharedTabPaintMaxDelta": 1,
+        "screenshots": [
+          {
+            "name": "chrome-edges-dark-rounded-dpr2-horizontal.png",
+            "size": 808242,
+            "sha256": "a4a19efd36c6f4f06d7686e5f053dac21bef0eff07043bd082d49911a828e933",
+            "width": 2000,
+            "height": 1200
+          },
+          {
+            "name": "chrome-edges-dark-rounded-dpr2-horizontal-under-tab.png",
+            "size": 806759,
+            "sha256": "3ffe4d998332edd95d622e1952e156ed3b732158e75576ee9aadb4bad2503f13",
+            "width": 2000,
+            "height": 1200
+          }
+        ]
+      },
+      {
+        "name": "chrome-edges-dark-rounded-dpr2-angled-alpha",
+        "edgeMaxDelta": 1,
+        "selectedBottomDelta": 0,
+        "sharedTabPaintMaxDelta": 0,
+        "screenshots": [
+          {
+            "name": "chrome-edges-dark-rounded-dpr2-angled-alpha.png",
+            "size": 565968,
+            "sha256": "6dde00445441b8497c437991d1de78b838e499dcb46abc130597e76fb408ec39",
+            "width": 2000,
+            "height": 1200
+          },
+          {
+            "name": "chrome-edges-dark-rounded-dpr2-angled-alpha-under-tab.png",
+            "size": 563510,
+            "sha256": "9146ad345d4e4ef106ff71b5ccf2a9f16da9808ecb89a22cc41a1e2120868a4d",
+            "width": 2000,
+            "height": 1200
+          }
+        ]
+      },
+      {
+        "name": "chrome-edges-dark-rounded-dpr2-tones",
+        "edgeMaxDelta": 0,
+        "selectedBottomDelta": 0,
+        "sharedTabPaintMaxDelta": 1,
+        "screenshots": [
+          {
+            "name": "chrome-edges-dark-rounded-dpr2-tones.png",
+            "size": 22782,
+            "sha256": "5d6ee7372f61a5b1f8bedd723393eb064cd26c4d6fbd32b7b84654140a2b7c51",
+            "width": 2000,
+            "height": 1200
+          },
+          {
+            "name": "chrome-edges-dark-rounded-dpr2-tones-under-tab.png",
+            "size": 18933,
+            "sha256": "cbd62435531c1a6b5bb393977d79844ac79b6bd4a9878594cda453f4983263cb",
+            "width": 2000,
+            "height": 1200
+          }
+        ]
+      },
+      {
+        "name": "chrome-edges-dark-rounded-dpr2-explicit-bars",
+        "edgeMaxDelta": 0,
+        "selectedBottomDelta": 0,
+        "sharedTabPaintMaxDelta": 1,
+        "screenshots": [
+          {
+            "name": "chrome-edges-dark-rounded-dpr2-explicit-bars.png",
+            "size": 612429,
+            "sha256": "b921662a7b8c9fff5b3e69068cf37e8f33c2d76dd36f4177e205e6e4247ccb56",
+            "width": 2000,
+            "height": 1200
+          },
+          {
+            "name": "chrome-edges-dark-rounded-dpr2-explicit-bars-under-tab.png",
+            "size": 607821,
+            "sha256": "946b939d9dfce4ca6d5f5ea58b7f093f835a7dcf9c06413041b76a70fd5327d0",
+            "width": 2000,
+            "height": 1200
+          }
+        ]
+      },
+      {
+        "name": "chrome-edges-dark-square-dpr2-default",
+        "edgeMaxDelta": 0,
+        "selectedBottomDelta": 0,
+        "sharedTabPaintMaxDelta": 1,
+        "screenshots": [
+          {
+            "name": "chrome-edges-dark-square-dpr2-default.png",
+            "size": 23545,
+            "sha256": "3484dd6563b80ec3b6bd0349d71ea9515508211979a7991e17598768031e02a7",
+            "width": 2000,
+            "height": 1200
+          },
+          {
+            "name": "chrome-edges-dark-square-dpr2-default-under-tab.png",
+            "size": 19378,
+            "sha256": "fabb5545dd8c0f74807e5b12c2fc55785747f9c73ed6af304d8fd1a884e3c7e5",
+            "width": 2000,
+            "height": 1200
+          }
+        ]
+      },
+      {
+        "name": "chrome-edges-dark-square-dpr2-solid",
+        "edgeMaxDelta": 0,
+        "selectedBottomDelta": 0,
+        "sharedTabPaintMaxDelta": 1,
+        "screenshots": [
+          {
+            "name": "chrome-edges-dark-square-dpr2-solid.png",
+            "size": 23557,
+            "sha256": "a06fce737423880885030e9355e5a9de4d885d0babccce62db80cd3991286e51",
+            "width": 2000,
+            "height": 1200
+          },
+          {
+            "name": "chrome-edges-dark-square-dpr2-solid-under-tab.png",
+            "size": 19173,
+            "sha256": "09c3d69753660156db5bfd97e710a0dea6b85657eba625cff0dc75fb8fea61ce",
+            "width": 2000,
+            "height": 1200
+          }
+        ]
+      },
+      {
+        "name": "chrome-edges-dark-square-dpr2-horizontal",
+        "edgeMaxDelta": 1,
+        "selectedBottomDelta": 0,
+        "sharedTabPaintMaxDelta": 1,
+        "screenshots": [
+          {
+            "name": "chrome-edges-dark-square-dpr2-horizontal.png",
+            "size": 811387,
+            "sha256": "4c9e3852a0428f93f78921349a69c0406552463aaef206ba70cd538ca1620b2a",
+            "width": 2000,
+            "height": 1200
+          },
+          {
+            "name": "chrome-edges-dark-square-dpr2-horizontal-under-tab.png",
+            "size": 808045,
+            "sha256": "bb52a823022341bc93cfb8fad167256ca8fcf7e946ef624b27d790324a0983bd",
+            "width": 2000,
+            "height": 1200
+          }
+        ]
+      },
+      {
+        "name": "chrome-edges-dark-square-dpr2-angled-alpha",
+        "edgeMaxDelta": 1,
+        "selectedBottomDelta": 0,
+        "sharedTabPaintMaxDelta": 1,
+        "screenshots": [
+          {
+            "name": "chrome-edges-dark-square-dpr2-angled-alpha.png",
+            "size": 567310,
+            "sha256": "5720ee98efa767650b72de72cde82fb7d8021847b177e975e17d6b1f54c93e29",
+            "width": 2000,
+            "height": 1200
+          },
+          {
+            "name": "chrome-edges-dark-square-dpr2-angled-alpha-under-tab.png",
+            "size": 564080,
+            "sha256": "8aba4189ebcf02755efbab58456b26a4b07dc0f0753dc0ec40d1083f4f6a4a0a",
+            "width": 2000,
+            "height": 1200
+          }
+        ]
+      },
+      {
+        "name": "chrome-edges-dark-square-dpr2-tones",
+        "edgeMaxDelta": 0,
+        "selectedBottomDelta": 0,
+        "sharedTabPaintMaxDelta": 1,
+        "screenshots": [
+          {
+            "name": "chrome-edges-dark-square-dpr2-tones.png",
+            "size": 23545,
+            "sha256": "85ef5a227d235eea81093679d309d3a266bac4785378bafa4c76bc945bf8f7dc",
+            "width": 2000,
+            "height": 1200
+          },
+          {
+            "name": "chrome-edges-dark-square-dpr2-tones-under-tab.png",
+            "size": 19341,
+            "sha256": "b4d756b590e857d35389b3baf5c1cdd160a3f7bcaa52c6fefa89c374b30ed279",
+            "width": 2000,
+            "height": 1200
+          }
+        ]
+      },
+      {
+        "name": "chrome-edges-dark-square-dpr2-explicit-bars",
+        "edgeMaxDelta": 0,
+        "selectedBottomDelta": 0,
+        "sharedTabPaintMaxDelta": 1,
+        "screenshots": [
+          {
+            "name": "chrome-edges-dark-square-dpr2-explicit-bars.png",
+            "size": 611360,
+            "sha256": "e049a26bde6f0bf9c8ed29c76b838afc91a47baa55f646bf62aaa73022ea9ffe",
+            "width": 2000,
+            "height": 1200
+          },
+          {
+            "name": "chrome-edges-dark-square-dpr2-explicit-bars-under-tab.png",
+            "size": 607018,
+            "sha256": "db2780ebc4f5a3668e66f7225d86ecb0c30d91a5574d2a7fbcf304d50f8fda96",
+            "width": 2000,
+            "height": 1200
+          }
+        ]
+      }
+    ],
+    "summary": {
+      "name": "chrome-edges-raster.json",
+      "size": 391307,
+      "sha256": "02a1f5911aa40380dc6a63eb17deaad506fbd9d022079dddee677aa7c6d8d179"
+    }
+  },
+  "startPage65": {
+    "schema": 1,
+    "passed": true,
+    "fixtureOnly": true,
+    "actualNative": false,
+    "source": {
+      "sha": "5340e422cf21f1052cba6e13e88152d6ca29462e",
+      "runId": "48098884010",
+      "attempt": "1"
+    },
+    "sourceFiles": {
+      "tools/mouse-start-ui-check.cjs": "20575762c37419f3371c34bcc4a1fab5b32c28155dc5d94d40521420647346a2",
+      "desktop/mouse/index.html": "e4cc4409493fd7b59865f7f7a8430f65586c290e3d8d3bc3b54760bbed3c5c4c",
+      "desktop/mouse/start.js": "f2ef27ad994d1f51ca0a13d83614d9c7a6f47e6007492a9e9847e594dacad618",
+      "desktop/mouse/start-icons.js": "f65a9ee6c0a47e97dc24ff75c1259b33ad87d0d6a2e0c0fd8233634155d7d087",
+      "desktop/mouse/search-suggestions.js": "914d9533f7cc14cc8f3e6e08fffebaf711cd242030ccfafe4d43b56134ab1cf0",
+      "desktop/mouse/icon-contrast.js": "ca07797810af5b3577c11bb560d802028d6058ca2c25fd85abdc7cfd148551ff",
+      "desktop/mouse/search-providers/google.svg": "464a5288d142c9057137bd889d36406b2f6f572d1d22ca52b0519652dc09db0a",
+      "desktop/mouse/browser.css": "74372021e62476d71c815cec52dda18556b1d50195abe78bdde72bfa190ff333",
+      "desktop/mouse/refinements.css": "7a15300a0c8e511d2e0e8a24c7523e6625882ba081f0e1194175389e0123b386",
+      "desktop/mouse/browsing.css": "d2b95f5bfa8f9b75b06e4f11361e09c68aef6494bbe608813462202c283743ae",
+      "desktop/mouse/start.css": "67682976fba7db9601711bf5c3780f19edff49613ee2c19e9df1468bc16f2546",
+      "desktop/mouse/mac-polish.css": "e7d7519ef540773ec74519be970a6634ad5c217199a0c12022f2012855d867e9",
+      "desktop/mouse/mouse.css": "4bf72d9f6f2e5f7884c5956ba7f9868a07f89fdd7999938c64ea8ff99fdf5b3c",
+      "desktop/mouse/mouse-final.css": "11327de1e3398ba482ff8739d8353e3861ef6fe64d4e2f7542dcb48f4d0bad38",
+      "desktop/mouse/mouse-609.css": "5d53eb07cce03de87589cf0b6354272c811295fa8776f0b99f2e8f8f54d0a530",
+      "desktop/mouse/mouse-612.css": "c0936daeb756b85f9846a8b12f9e9fdb750f2351acb3a68c817be7cac3b535e4",
+      "desktop/mouse/mouse-613.css": "c957c9fd46ef19072524b0a71db79e10f0a9d58d49af0e0723dc4f6d7de34ec2",
+      "desktop/mouse/mouse-614.css": "609a9ef729eb2e2aeba3f18f8ef2bf24d143cbfc9757931abe029b0006fbd0c4",
+      "desktop/mouse/mouse-615.css": "81d5909e9d65a92e5459243bb4f499911549d76c2d9e59b5845a93ec4bd8c38f",
+      "desktop/mouse/mouse-616.css": "470be5d4f5f4b60efcc782e55bd951dfe0167490cfa15385eda858354329a66f",
+      "desktop/mouse/tab-flow.css": "daabcc66b3b68495707406cdde1e42551a60dce80c6ea3df17d0a562eadb6269",
+      "desktop/mouse/library-view.css": "8c13e5e72c00d6fdabdc0734991735acb7b8b39c94f0a39743fa7c17fae1329d",
+      "desktop/mouse/mouse-620.css": "d2bebad6c51d1b03ae7d965e3318e3a5b286ec6140ed8fe796bb6907ce6c0727",
+      "desktop/mouse/mouse-621.css": "bc5c4988592728505fd95f69945f59929e504ad4f97d934f63ec132201afa0cd",
+      "desktop/mouse/capture-editor.css": "08d92cc647076890ec71035c90d5eeb59251bb84881a07a171441a21ec407be4",
+      "desktop/mouse/mouse-622.css": "4e6a154f42f93876e1641a84998e9f7971ab903ae7703728d0d3925a25e08535",
+      "desktop/mouse/mouse-624.css": "f253c2565a7807f142e7dd9916d2c0bc0568bf164717833ebe5ea8702c05c36a",
+      "desktop/mouse/documents.css": "778d3fff6df716c18686a8877222c3b4d9adc5adf32e1383c3c6d51341369030",
+      "desktop/mouse/document-pdf-text.css": "0c9fd72a9eb726ddf33649916a0b9bbd87dbe4d7fb9388fc715e4ba7c3ecf821",
+      "desktop/mouse/document-word.css": "3a7d3a10553dc8329e9c40dda1f7933689d87df38f2ec35bc5e025a6a7fbc983",
+      "desktop/mouse/document-sheet.css": "9d7e6fd37ac17f12ce7a3f3c0429399a9e736d1c1d1ff8c8c9c7871434ca5587",
+      "desktop/mouse/mouse-626.css": "5b443167c98af702ba24a79437156c982add18ea6e31a0eaa8a25397f1e42a82",
+      "desktop/mouse/window-drag.css": "64a700354946b1395e04cefee14af1a06840b4643c837284b3d04244853a9595",
+      "desktop/mouse/desktop-gesture.css": "bc46dcb914859d14e5d7893f01ee48eaf7d904970b0b0d0d36bcef1188bc08f3",
+      "desktop/mouse/mouse-628.css": "0ce04cd7396402e7e0320e9e2ba5b25f60da9927c20ea009d724bb7d6939a997",
+      "desktop/mouse/activity-feedback.css": "21b6266ab09b7ce135e95ed8b2322f6d66e029e7e1f0320777701fa23eb452b0",
+      "desktop/mouse/windows.css": "a0b2503dff5cf69ae35682c07b68d8d9a8a4b392494fb895f708d3e78808be9b",
+      "desktop/mouse/mouse-633.css": "60fab10246ef5a4ebfecb12e90a034bf8e31be9eb18668a909e64e2e11c84bbf",
+      "desktop/mouse/mouse-634.css": "571b8207e0af50812392ef0b9ae861a36059e84620e5f69f6af00bef97a51c02",
+      "desktop/mouse/mouse-634-ai.css": "1970a84f3669bdea0550e6f8a032ea5503f35d602d928ca1260511f6074f819f",
+      "desktop/mouse/pane-pins.css": "ef8868f6b1b4238521c3a091c09c04aaac4788cdeb8f24079880499187088735",
+      "desktop/mouse/mouse-635-controls.css": "652b02749e0c6b4418763ecbe84207b99be1cc8e5ad63dcc4c73e351be6f1e1e",
+      "desktop/mouse/extensions.css": "7c1d6e2ee1d14b5898c70fa80ac3519fb7e8cd5e24928c292f3d45a2ca680352",
+      "desktop/mouse/appearance.css": "747830367bd65c02d20558bc94ba5e4668bc4b4d87bbf5525d9d086055335409",
+      "desktop/mouse/sidebar-dim.css": "1e6ac8a61b8839c34a1b906de97494d76cac12c450d61ee5b1cfe967dc6dae71",
+      "desktop/mouse/update-burrow.css": "7d3471985416ba0c29a38fcde222c5d41ffe6c05a567b2d3061e14ebeb171b96",
+      "desktop/mouse/settings-glass.css": "c4bf19a44911a30f2204c58d739d133299e78a0d0d241a65a8feb920d08e138d",
+      "desktop/mouse/chrome-surface-settings.css": "cc5c522ba6aff1a1cf15d57e8c973f2c051ec80594fbf05095f91584858f7f84",
+      "desktop/mouse/adblock-exceptions.css": "ffec3cdc55b8c9041e8e142c60e25a698309074eaea4aa0b3eccbc719417479f",
+      "desktop/mouse/adblock-subscriptions.css": "d591ecdec5d7ec21c0cd3e8423972961744565ad1e4e98ad43d1299e448914ce",
+      "desktop/mouse/workspace-view.css": "3533259015ff451008f222cdb7937a97d12c8b62e8b28deb1ff442454a33f6dd",
+      "desktop/mouse/tone-input.css": "f62e2320860f5c134927b39625830834eb753ecc2d9c78fc5f6a3f7be4000542",
+      "desktop/mouse/address-tools.css": "601b177ecbf0e48c016c21b453dea4b6e4a266ca366523db1768e490ef36c571",
+      "desktop/mouse/mac-workspace-polish.css": "f7d796f1e1c9db4eac994f3979edf7876ffdde112b76c9f4d85fba0d12d06df4",
+      "desktop/mouse/notification-tray.css": "1ccdeecb2d83696e7e8de0f604ec567191508ef5887d17938238982ebda6d992",
+      "desktop/mouse/mouse-645.css": "5e8af9a850812b6a8cd9b13a93aaa44df30e484702cc8c163ec7fc1b04673386",
+      "desktop/mouse/passwords.css": "1f780b97f1649c6bcad5d2294998cdfdbc12877f9ceb1f498e47d6c3383baf90",
+      "desktop/mouse/settings-overlay.css": "bb952560f1b3a61cd1debdce52a18cf1f6a0ce16093e7e50f75159e6fc68c119",
+      "desktop/mouse/avatar-picker.css": "94b3773f9292015a1fa0a050a38f3da210b6a8dd8950c9854820aae82f1fa38d",
+      "desktop/mouse/chrome-glass.css": "b98cef390281b63f3457bb427c426a8de53c21676ba48016e8119a50e69d6c3b",
+      "desktop/mouse/room-surface.css": "e17faac39cb497f32981e0f13b58a400d507b076560ce49f1c42cff5b7c838db",
+      "desktop/mouse/room-tabs.css": "37db711ebec69230bb625cd2ebd85c6d28d260b6d095eb1326496b552a16ac8c",
+      "desktop/mouse/connections-inbox.css": "0f0676bc5ecfa231a0bd40c499b56e0e611536fd8ddbaeaa19df5cd6a88daf25",
+      "desktop/mouse/notebook.css": "c657c604e0f8086346dbb605c9a50e7a14902cbb1698bb1b25bc53fd0893ac62"
+    },
+    "cases": [
+      {
+        "name": "dark-wide",
+        "screenshot": {
+          "name": "dark-wide.png",
+          "size": 847685,
+          "sha256": "f717a0bfe970c214c3c727c7f1f52d8f43498c69147db020859227bf351130ea"
+        },
+        "pixels": {
+          "googleColorPixels": [
+            57,
+            49,
+            18,
+            51
+          ],
+          "opaqueSearchSamples": 5
+        }
+      },
+      {
+        "name": "light-wide",
+        "screenshot": {
+          "name": "light-wide.png",
+          "size": 854103,
+          "sha256": "68551ce8ec0a9d43c07208ea5836b76fa14f0cc0dada2e9609f0c3902c6f3d77"
+        },
+        "pixels": {
+          "googleColorPixels": [
+            57,
+            49,
+            18,
+            51
+          ],
+          "opaqueSearchSamples": 5
+        }
+      },
+      {
+        "name": "dark-plain",
+        "screenshot": {
+          "name": "dark-plain.png",
+          "size": 84089,
+          "sha256": "aaeaebed32606ba684b3a439cdc9510ee33eb7d535781fcbe6e68532f0f34b8e"
+        },
+        "pixels": {
+          "googleColorPixels": [
+            57,
+            49,
+            18,
+            51
+          ],
+          "opaqueSearchSamples": 5
+        }
+      },
+      {
+        "name": "light-narrow",
+        "screenshot": {
+          "name": "light-narrow.png",
+          "size": 61910,
+          "sha256": "da936483dd112d1d15e1ac6608b5cbb6575af0a1000ceeb064ab8be7473ea8b5"
+        },
+        "pixels": {
+          "googleColorPixels": [
+            41,
+            44,
+            18,
+            43
+          ],
+          "opaqueSearchSamples": 5
+        }
+      },
+      {
+        "name": "dark-room-tile",
+        "screenshot": {
+          "name": "dark-room-tile.png",
+          "size": 38785,
+          "sha256": "8f471b21bd79f1f11d9c9bd94023f211ba177444479d0b9a09a18376a2cfd952"
+        },
+        "pixels": {
+          "googleColorPixels": [
+            41,
+            44,
+            18,
+            43
+          ],
+          "opaqueSearchSamples": 5
+        }
+      }
+    ],
+    "summary": {
+      "name": "start-ui.json",
+      "size": 18206,
+      "sha256": "95de650d287a6858e5d1b9836d135ab1638bb5d4e56f33e9a53475ca32759a68"
+    }
+  },
+  "roomDrawer65": {
+    "passed": true,
+    "actualNative": false,
+    "source": {
+      "sha": "5340e422cf21f1052cba6e13e88152d6ca29462e",
+      "runId": "48098884010",
+      "attempt": "1"
+    },
+    "states": [
+      [
+        "light",
+        "light"
+      ],
+      [
+        "light",
+        "glass"
+      ],
+      [
+        "dark",
+        "dark"
+      ],
+      [
+        "dark",
+        "glass"
+      ]
+    ],
+    "controlCounts": [
+      12,
+      12,
+      12,
+      12
+    ],
+    "summary": {
+      "name": "summary.json",
+      "size": 301352,
+      "sha256": "f4aa04a891f1812ad4674ce9d57afa00892a4c7deae75ab0a53b4e7fe2deca89"
+    }
+  },
+  "tools64Reader": {
+    "tools/mouse665-renderer-evidence.py": "8c72561b82ce415b653de151fff556de838cd6f78263b48d156036aeb42ff238",
+    "tools/mouse665-capture-evidence.py": "acd9599fd2306f48b3263a861f3c5efb6f6149a8f41514783196db5899e185c2",
+    "tools/mouse660-avatar-pixels.py": "e51c461f76eb5a1b2850f9d363a45564c46f4c8af9155899ec6051d53c9ea857"
+  }
+}

@@ -435,17 +435,70 @@ test('retained631 Nora keeps its capture ledger bounded and exposes every droppe
  const {F}=retainedNoraHarness();let count=0;const ledger=F.createNoraCaptureLedger(()=>count,()=>({wallAt:1,performanceBefore:0,performanceAfter:0,timeOrigin:1})),proof=ledger.begin({stage:20});
  for(let n=0;n<65;n++){count++;ledger.record(()=>({native:{tabId:'owned'}}));}ledger.end();assert.equal(proof.records.length,64);assert.equal(proof.dropped,1);assert.equal(proof.countAfter-proof.countBefore,65);
 });
+test('retained631 Nora records bounded immutable actual IPC contexts without accepting a substituted work reference',()=>{
+ const {F}=retainedNoraHarness();let tick=0;const ledger=F.createNoraCaptureLedger(()=>0,()=>({wallAt:10000+tick,performanceBefore:tick,performanceAfter:tick++,timeOrigin:10000})),frame={processId:17,routingId:8},sender={id:2,mainFrame:frame},event={sender,senderFrame:frame};
+ assert.equal(ledger.request(event,{}),null);assert.equal(tick,0);const proof=ledger.begin({stage:20,pid:55,shellWebContentsId:2}),marker=retainedNoraPhaseFixture().nora.captureLedger.requests[0].renderer,receipt=ledger.request(event,marker);
+ assert.equal(receipt.senderWebContentsId,2);assert.equal(receipt.senderMainFrame,true);assert.equal(receipt.pid,55);assert.equal(receipt.frame.processId,17);assert.equal(receipt.frame.routingId,8);assert.equal(Object.isFrozen(receipt.renderer.complete.clock),true);
+ marker.complete.generation=99;frame.routingId=9;assert.equal(receipt.renderer.complete.generation,3);assert.equal(receipt.frame.routingId,8);assert.equal(ledger.reference(receipt),1);assert.equal(ledger.reference(structuredClone(receipt)),null);
+ for(let n=1;n<64;n++)ledger.request(event,null);assert.equal(ledger.request(event,null),null);assert.equal(proof.requests.length,64);assert.equal(proof.droppedRequests,1);ledger.end();
+ ledger.begin({stage:50,pid:55,shellWebContentsId:2});ledger.request(event,null);assert.equal(ledger.reference(receipt),null,'An old work cannot borrow a later ledger request with the same sequence');ledger.end();
+});
+test('retained631 Nora brackets the existing renderer read with actual main observations',async()=>{
+ const {F}=retainedNoraHarness(),events=[],value={phase:'closed'};let finish;
+ const pending=new Promise(resolve=>{finish=resolve;}),clock=()=>{events.push('clock');return{wallAt:10000+events.length,performanceBefore:events.length,performanceAfter:events.length,timeOrigin:10000};};
+ const observed=F.observeNoraRenderer(()=>{events.push('read');return pending;},clock);
+ assert.deepEqual(events,['clock','read']);finish(value);const result=await observed;
+ assert.equal(result.value,value);assert.deepEqual(events,['clock','read','clock']);assert.ok(result.observation.start.performanceAfter<result.observation.end.performanceBefore);
+});
 function retainedNoraPhaseFixture(){
- const clock=(wall,origin)=>({wallAt:wall,performanceBefore:wall-origin,performanceAfter:wall-origin+.1,timeOrigin:origin}),facts={pid:55,shellWebContentsId:2};
+ const clock=(wall,origin)=>({wallAt:wall,performanceBefore:wall-origin,performanceAfter:wall-origin+.1,timeOrigin:origin}),facts={pid:55,shellWebContentsId:2,shellFrame:{processId:17,routingId:8}};
  const owner={tabId:'owned',index:0,desk:'desk-1',webContentsId:7,visible:true,parentVisible:true,cachedVisible:true,attached:true};
  const stage={ownedPageCount:20,startedAt:0,elapsedMs:1200,beforePages:[{id:'owned',index:0,desk:'desk-1',webContentsId:7}],countsBefore:{capturePage:7},counts:{capturePage:1}};
  const request={event:'request',to:1,generation:3,performanceNow:2102,clock:clock(10102,8000)},complete={event:'complete',to:1,generation:3,performanceNow:2400,clock:clock(10400,8000)};
  const motion={enabled:true,phase:'open',generation:3,goal:1,request,complete,clock:clock(10405,8000)},nora={captureCalls:1,nativeBefore:[owner],beforeMotion:{enabled:true,generation:2,goal:0,clock:clock(10100,8000)},opened:{ui:{motionEvidence:motion}},remained:{ui:{motionEvidence:structuredClone(motion)}},captureLedger:{schema:1,source:'actual guest WebContents.capturePage',limit:64,closed:true,dropped:0,pid:55,shellWebContentsId:2,stage:20,countBefore:7,countAfter:8,start:clock(10101,10000),end:clock(11061,10000),records:[{sequence:1,clock:clock(10410,10000),native:structuredClone(owner),activeDesk:'desk-1',previewPending:true,capture:{argumentCount:2,rectangleUndefined:true,optionKeys:['stayAwake','stayHidden'],stayHidden:true,stayAwake:false}}]}};
+ nora.beforeObservation={start:clock(10098,10000),end:clock(10100,10000)};
+ nora.opened.observation={start:clock(10403,10000),end:clock(10406,10000)};
+ nora.remained.observation={start:clock(11059,10000),end:clock(11060,10000)};
+ nora.captureLedger.droppedRequests=0;nora.captureLedger.requests=[{schema:1,source:'actual mouse:desktops previews IPC',sequence:1,pid:55,senderWebContentsId:2,senderMainFrame:true,frame:structuredClone(facts.shellFrame),received:clock(10404,10000),renderer:{schema:1,enabled:true,current:{generation:3,goal:1,phase:'open',performanceNow:2401,clock:clock(10401,8000)},request:structuredClone(request),complete:structuredClone(complete)}}];
+ nora.captureLedger.records[0].previewObservation={requestSequence:1,tabId:owner.tabId,webContentsId:owner.webContentsId};
  nora.remained.ui.motionEvidence.clock=clock(11060,8000);return{facts,stage,nora};
 }
 test('retained631 Nora rejects an early capture and preserves settled owned thumbnail acceptance',()=>{
  const {context}=retainedNoraHarness(),value=retainedNoraPhaseFixture(),check=value=>vm.runInContext('assertNoraCapturePhase(...Object.values('+JSON.stringify({nora:value.nora,stage:value.stage,facts:value.facts})+'))',context);assert.doesNotThrow(()=>check(value));
  for(const mutate of [v=>v.nora.captureLedger.records[0].clock.wallAt=10399,v=>v.nora.captureLedger.records[0].native.webContentsId=8,v=>v.nora.captureLedger.records[0].capture.stayAwake=true,v=>v.nora.captureLedger.records[0].previewPending=false,v=>v.nora.captureLedger.countAfter=9,v=>v.nora.captureLedger.dropped=1,v=>v.nora.beforeMotion.generation=3,v=>v.stage.beforePages[0].webContentsId=8]){const bad=structuredClone(value);mutate(bad);assert.throws(()=>check(bad));}
+});
+test('retained631 Nora uses causal read brackets despite the observed renderer wall offset and refuses reversed main boundaries',()=>{
+ const {context}=retainedNoraHarness(),value=retainedNoraPhaseFixture(),check=value=>vm.runInContext('assertNoraCapturePhase(...Object.values('+JSON.stringify({nora:value.nora,stage:value.stage,facts:value.facts})+'))',context);
+ const marker=value.nora.captureLedger.requests[0].renderer,renderer=[value.nora.beforeMotion,value.nora.opened.ui.motionEvidence,value.nora.remained.ui.motionEvidence,{clock:marker.current.clock,request:marker.request,complete:marker.complete}];
+ for(const row of renderer){row.clock.wallAt+=50;for(const event of ['request','complete'])if(row[event])row[event].clock.wallAt+=50;}
+ assert.ok(value.nora.beforeMotion.clock.wallAt>value.nora.captureLedger.start.wallAt+2);assert.ok(value.nora.remained.ui.motionEvidence.clock.wallAt>value.nora.captureLedger.end.wallAt+2);assert.doesNotThrow(()=>check(value));
+ assert.ok(value.nora.captureLedger.records[0].clock.wallAt<marker.complete.clock.wallAt,'Independent wall epochs do not decide the causal phase');
+ for(const mutate of [
+  v=>delete v.nora.beforeObservation,v=>delete v.nora.opened.observation,v=>delete v.nora.remained.observation,
+  v=>{[v.nora.beforeObservation.start,v.nora.beforeObservation.end]=[v.nora.beforeObservation.end,v.nora.beforeObservation.start];},
+  v=>v.nora.beforeObservation.end=structuredClone(v.nora.opened.observation.start),
+  v=>v.nora.opened.observation.start=structuredClone(v.nora.beforeObservation.start),
+  v=>v.nora.remained.observation.start=structuredClone(v.nora.opened.observation.start),
+  v=>v.nora.captureLedger.end=structuredClone(v.nora.remained.observation.start),
+  v=>v.nora.opened.observation.end.timeOrigin++,
+  v=>v.nora.beforeMotion.generation=3,
+  v=>v.nora.captureLedger.records[0].clock=structuredClone(v.nora.captureLedger.start)
+ ]){const bad=structuredClone(value);mutate(bad);assert.throws(()=>check(bad));}
+});
+test('retained631 Nora binds native capture to its original received preview IPC and exact renderer completion',()=>{
+ const {context}=retainedNoraHarness(),value=retainedNoraPhaseFixture(),check=value=>vm.runInContext('assertNoraCapturePhase(...Object.values('+JSON.stringify({nora:value.nora,stage:value.stage,facts:value.facts})+'))',context);assert.doesNotThrow(()=>check(value));
+ for(const mutate of [
+  v=>delete v.nora.captureLedger.requests,v=>v.nora.captureLedger.requests=[],v=>v.nora.captureLedger.droppedRequests=1,
+  v=>v.nora.captureLedger.records[0].previewObservation=null,v=>v.nora.captureLedger.records[0].previewObservation.requestSequence=2,
+  v=>v.nora.captureLedger.records[0].previewObservation.webContentsId=8,
+  v=>v.nora.captureLedger.requests[0].pid=56,v=>v.nora.captureLedger.requests[0].senderWebContentsId=3,
+  v=>v.nora.captureLedger.requests[0].senderMainFrame=false,v=>v.nora.captureLedger.requests[0].frame.routingId++,
+  v=>v.nora.captureLedger.requests[0].renderer.current.phase='opening',v=>v.nora.captureLedger.requests[0].renderer.current.generation=2,
+  v=>v.nora.captureLedger.requests[0].renderer.request.generation=2,
+  v=>v.nora.captureLedger.requests[0].renderer.complete.clock.timeOrigin++,
+  v=>{const sent=v.nora.captureLedger.requests[0].renderer.current;sent.clock={wallAt:10399,performanceBefore:2399,performanceAfter:2399.1,timeOrigin:8000};sent.performanceNow=2399;},
+  v=>v.nora.captureLedger.requests[0].received={wallAt:10411,performanceBefore:411,performanceAfter:411.1,timeOrigin:10000}
+ ]){const bad=structuredClone(value);mutate(bad);assert.throws(()=>check(bad));}
 });
 test('retained631 Nora phase proof flows through the actual637 consumer while baseline56 and switch budgets stay strict',()=>{
  const fs=require('node:fs'),{context}=retainedNoraHarness(),phase=context.module.exports,performanceSource=fs.readFileSync(require.resolve('./mouse-665-windows-retained-637-performance-smoke.cjs'),'utf8');
@@ -453,12 +506,13 @@ test('retained631 Nora phase proof flows through the actual637 consumer while ba
  // Reuse the existing controlled 20/50-page comparison inputs; their test
  // callbacks do not execute here. Replace only the candidate Nora proof.
  const fixtureContext=vm.createContext({structuredClone,require:name=>name==='node:test'?()=>{}:require(name)});vm.runInContext(fs.readFileSync(require.resolve('./mouse-637-performance-smoke.test.cjs'),'utf8')+';globalThis.makeReport=report;',fixtureContext);
- const baseline=JSON.parse(JSON.stringify(fixtureContext.makeReport(false,'win32'))),candidate=JSON.parse(JSON.stringify(fixtureContext.makeReport(true,'win32')));baseline.version='6.0.56';Object.assign(candidate,{version:'6.0.65',pid:55,shellWebContentsId:2});
+ const baseline=JSON.parse(JSON.stringify(fixtureContext.makeReport(false,'win32'))),candidate=JSON.parse(JSON.stringify(fixtureContext.makeReport(true,'win32')));baseline.version='6.0.56';Object.assign(candidate,{version:'6.0.65',pid:55,shellWebContentsId:2,shellFrame:{processId:17,routingId:8}});
  for(const [index,stage]of candidate.stages.entries()){
   const f=retainedNoraPhaseFixture(),native=stage.beforePages.map(page=>({tabId:page.id,index:page.index,desk:page.desk,webContentsId:page.webContentsId,visible:page.index<4,parentVisible:true,cachedVisible:page.index<4,attached:page.index<4})),nora=f.nora;
   Object.assign(stage,{startedAt:0,elapsedMs:1200,countsBefore:{capturePage:index},counts:{capturePage:1},nora});Object.assign(nora,{nativeBefore:native,restored:structuredClone(native),presentation:'live-overlay',before:[1,1,1,1,1],after:[2,2,2,2,2],surfaceCalls:[]});
   for(const [name,at]of [['opened',405],['remained',1060]])Object.assign(nora[name],{at,native:structuredClone(native),shellLast:true,held:false,ui:{...nora[name].ui,open:true,motion:'open',presentation:'live-overlay',usesLivePages:true,holdsNative:false,snapshotCount:0}});
   Object.assign(nora.captureLedger,{stage:stage.ownedPageCount,countBefore:index,countAfter:index+1});Object.assign(nora.captureLedger.records[0],{native:structuredClone(native[0]),activeDesk:native[0].desk});
+  Object.assign(nora.captureLedger.records[0].previewObservation,{tabId:native[0].tabId,webContentsId:native[0].webContentsId});
  }
  const input={baseline,candidate,platform:'win32',arch:'x64'},check=value=>vm.runInContext('performanceModule.exports.compareReports('+JSON.stringify(value)+')',context);assert.equal(check(input).length,2);
  for(const mutate of [v=>v.baseline.stages[0].nora.held=false,v=>delete v.candidate.stages[0].nora.captureLedger,v=>v.candidate.stages[0].nora.captureLedger.records[0].clock.wallAt=10399,v=>v.candidate.stages[0].nora.nativeBefore[0].webContentsId=999,v=>v.candidate.stages[0].nora.remained.held=true,v=>v.candidate.stages[0].nora.restored=[],v=>v.candidate.stages[0].switches[0].counts.capturePage=1,v=>v.candidate.stages[1].switches[0].elapsedMs=601]){const bad=structuredClone(input);mutate(bad);assert.throws(()=>check(bad));}

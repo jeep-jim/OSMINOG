@@ -1,0 +1,435 @@
+TAP version 13
+# Subtest: avatar write/read use exact existing CI/profile input and observation boundaries
+ok 1 - avatar write/read use exact existing CI/profile input and observation boundaries
+  ---
+  duration_ms: 3.062237
+  type: 'test'
+  ...
+# Subtest: avatar native fixture retains packaged own-profile checks and its source/binary is fingerprinted
+ok 2 - avatar native fixture retains packaged own-profile checks and its source/binary is fingerprinted
+  ---
+  duration_ms: 0.345018
+  type: 'test'
+  ...
+# Subtest: avatar native input never posts outside its visible focused owned window and actual work area
+ok 3 - avatar native input never posts outside its visible focused owned window and actual work area
+  ---
+  duration_ms: 3.723836
+  type: 'test'
+  ...
+# Subtest: avatar host keeps accepted source and actual publisher execution separate on exact repository refs
+ok 4 - avatar host keeps accepted source and actual publisher execution separate on exact repository refs
+  ---
+  duration_ms: 70.516877
+  type: 'test'
+  ...
+# Subtest: actual archived avatar PNGs identify only their painted character among all thirty canonical templates
+ok 5 - actual archived avatar PNGs identify only their painted character among all thirty canonical templates
+  ---
+  duration_ms: 261.502326
+  type: 'test'
+  ...
+# Subtest: sample coverage is bounded for all thirty characters at the actual 125, 142 and 166 CSS portrait sizes
+ok 6 - sample coverage is bounded for all thirty characters at the actual 125, 142 and 166 CSS portrait sizes
+  ---
+  duration_ms: 161.530346
+  type: 'test'
+  ...
+# {"coverage":{"125":{"minimum":1383,"maximum":1805},"142":{"minimum":1374,"maximum":1804},"166":{"minimum":1381,"maximum":1801}},"scope":"canonical sample coverage only; altered rectangles do not claim a native painted result at those other sizes"}
+# Subtest: pixel evidence rejects changed bounds, distorted mappings, corrupt PNGs and transparent or insufficient samples
+ok 7 - pixel evidence rejects changed bounds, distorted mappings, corrupt PNGs and transparent or insufficient samples
+  ---
+  duration_ms: 73.434036
+  type: 'test'
+  ...
+# Subtest: paint acquisition rejects the unchanged Source9 frame then returns the original qualifying PNG without another action
+ok 8 - paint acquisition rejects the unchanged Source9 frame then returns the original qualifying PNG without another action
+  ---
+  duration_ms: 162.078729
+  type: 'test'
+  ...
+# Subtest: a continuously stale avatar fails the same deadline and retains its last actual failed PNG
+ok 9 - a continuously stale avatar fails the same deadline and retains its last actual failed PNG
+  ---
+  duration_ms: 180.835208
+  type: 'test'
+  ...
+# Subtest: a correct frame returned at the deadline is not accepted and a timed-out decode cannot later capture
+ok 10 - a correct frame returned at the deadline is not accepted and a timed-out decode cannot later capture
+  ---
+  duration_ms: 153.949006
+  type: 'test'
+  ...
+# Subtest: a rejected PNG keeps its original Buffer and a capture resolving after cancellation cannot replace failure evidence
+ok 11 - a rejected PNG keeps its original Buffer and a capture resolving after cancellation cannot replace failure evidence
+  ---
+  duration_ms: 160.708172
+  type: 'test'
+  ...
+# Subtest: painted identity never replaces the original stable canonical DOM requirement
+ok 12 - painted identity never replaces the original stable canonical DOM requirement
+  ---
+  duration_ms: 218.16261
+  type: 'test'
+  ...
+# (node:2824) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: guest selection offers 28 common avatars, blocks rare grants, and retains skip/custom-photo choices across cold restart
+ok 13 - guest selection offers 28 common avatars, blocks rare grants, and retains skip/custom-photo choices across cold restart
+  ---
+  duration_ms: 38.898538
+  type: 'test'
+  ...
+# Subtest: real native HTTP sessions on two device keys unlock both rare presets, sync signed presentation and isolate accounts on one installation
+ok 14 - real native HTTP sessions on two device keys unlock both rare presets, sync signed presentation and isolate accounts on one installation
+  ---
+  duration_ms: 1383.315441
+  type: 'test'
+  ...
+# Subtest: actual server refusal and an unreachable service preserve the previous local image and certificate while guest common selection remains offline
+ok 15 - actual server refusal and an unreachable service preserve the previous local image and certificate while guest common selection remains offline
+  ---
+  duration_ms: 312.17262
+  type: 'test'
+  ...
+# Subtest: validly signed responses with the wrong selected hash or another account cannot replace either durable native record
+ok 16 - validly signed responses with the wrong selected hash or another account cannot replace either durable native record
+  ---
+  duration_ms: 514.014996
+  type: 'test'
+  ...
+# Subtest: privacy cancels a late HTTP selection response and drains it without changing the saved profile or protected session
+ok 17 - privacy cancels a late HTTP selection response and drains it without changing the saved profile or protected session
+  ---
+  duration_ms: 283.042104
+  type: 'test'
+  ...
+# Subtest: logout during a late HTTP selection cannot restore a previous account or put its avatar into the clean guest profile
+ok 18 - logout during a late HTTP selection cannot restore a previous account or put its avatar into the clean guest profile
+  ---
+  duration_ms: 273.590364
+  type: 'test'
+  ...
+# Subtest: failure to persist a verified selection rolls memory back and preserves the previous avatar through a cold restart
+ok 19 - failure to persist a verified selection rolls memory back and preserves the previous avatar through a cold restart
+  ---
+  duration_ms: 280.049088
+  type: 'test'
+  ...
+# Subtest: privacy during asynchronous protected persistence cannot commit a cancelled avatar into the next cold-start session
+ok 20 - privacy during asynchronous protected persistence cannot commit a cancelled avatar into the next cold-start session
+  ---
+  duration_ms: 342.233837
+  type: 'test'
+  ...
+# Subtest: new installs are local drafts; local numeric ID fields and forged certificates never assign ID1
+ok 21 - new installs are local drafts; local numeric ID fields and forged certificates never assign ID1
+  ---
+  duration_ms: 20.418293
+  type: 'test'
+  ...
+# Subtest: an expired online certificate does not hide the native local owner or turn display identity into fresh proof
+ok 22 - an expired online certificate does not hide the native local owner or turn display identity into fresh proof
+  ---
+  duration_ms: 19.856524
+  type: 'test'
+  ...
+# Subtest: saved presentation profile refuses a symbolic link before reading another file
+ok 23 - saved presentation profile refuses a symbolic link before reading another file
+  ---
+  duration_ms: 9.33902
+  type: 'test'
+  ...
+# Subtest: name and native-selected PNG persist without renderer-controlled file paths
+ok 24 - name and native-selected PNG persist without renderer-controlled file paths
+  ---
+  duration_ms: 10.253905
+  type: 'test'
+  ...
+# Subtest: cancelled avatar selection preserves the previous profile
+ok 25 - cancelled avatar selection preserves the previous profile
+  ---
+  duration_ms: 8.391184
+  type: 'test'
+  ...
+# Subtest: a privacy transition revokes an outstanding picker before reading or saving the image
+ok 26 - a privacy transition revokes an outstanding picker before reading or saving the image
+  ---
+  duration_ms: 8.495406
+  type: 'test'
+  ...
+# Subtest: privacy drains a pending avatar stat and prevents thumbnail I/O after cancellation
+ok 27 - privacy drains a pending avatar stat and prevents thumbnail I/O after cancellation
+  ---
+  duration_ms: 10.039968
+  type: 'test'
+  ...
+# Subtest: privacy waits for an already started native thumbnail and rejects it without saving
+ok 28 - privacy waits for an already started native thumbnail and rejects it without saving
+  ---
+  duration_ms: 3.163795
+  type: 'test'
+  ...
+# Subtest: ID1 is displayed only for the owner certificate, matching profile and matching local device
+ok 29 - ID1 is displayed only for the owner certificate, matching profile and matching local device
+  ---
+  duration_ms: 11.585751
+  type: 'test'
+  ...
+# Subtest: ordinary registration starts at2 and the local client cannot promote its valid certificate to1
+ok 30 - ordinary registration starts at2 and the local client cannot promote its valid certificate to1
+  ---
+  duration_ms: 14.119147
+  type: 'test'
+  ...
+# Subtest: an edit during identity lookup cannot verify one profile snapshot using another snapshot certificate
+ok 31 - an edit during identity lookup cannot verify one profile snapshot using another snapshot certificate
+  ---
+  duration_ms: 9.613569
+  type: 'test'
+  ...
+# Subtest: image metadata rejects external URLs, SVG and oversized PNG dimensions
+ok 32 - image metadata rejects external URLs, SVG and oversized PNG dimensions
+  ---
+  duration_ms: 0.273279
+  type: 'test'
+  ...
+# Subtest: the new switch is opt-in, lives in Privacy and keeps the other switches default-on
+ok 33 - the new switch is opt-in, lives in Privacy and keeps the other switches default-on
+  ---
+  duration_ms: 618.103936
+  type: 'test'
+  ...
+# Subtest: the checkbox follows successful persistence and restores the committed value after a write failure
+ok 34 - the checkbox follows successful persistence and restores the committed value after a write failure
+  ---
+  duration_ms: 1020.686388
+  type: 'test'
+  ...
+# Subtest: filter progress is truthful and a late initial reply cannot replace a newer event
+ok 35 - filter progress is truthful and a late initial reply cannot replace a newer event
+  ---
+  duration_ms: 471.73781
+  type: 'test'
+  ...
+# Subtest: a failed status read does not claim that filter lists are ready
+ok 36 - a failed status read does not claim that filter lists are ready
+  ---
+  duration_ms: 339.712652
+  type: 'test'
+  ...
+# Subtest: the real locale layer translates the switch, reload hint and each filter status in both directions
+ok 37 - the real locale layer translates the switch, reload hint and each filter status in both directions
+  ---
+  duration_ms: 661.975789
+  type: 'test'
+  ...
+# Subtest: settings open on a visible ad control and navigation isolates each category
+ok 38 - settings open on a visible ad control and navigation isolates each category
+  ---
+  duration_ms: 534.577727
+  type: 'test'
+  ...
+# Subtest: global search finds familiar words, has an empty state and restores the chosen section
+ok 39 - global search finds familiar words, has an empty state and restores the chosen section
+  ---
+  duration_ms: 660.73943
+  type: 'test'
+  ...
+# Subtest: the visible on/off label follows committed settings and keyboard focus returns on close
+ok 40 - the visible on/off label follows committed settings and keyboard focus returns on close
+  ---
+  duration_ms: 442.52807
+  type: 'test'
+  ...
+# Subtest: shell dialog bindings retain owner cleanup before the asynchronous native close event
+ok 41 - shell dialog bindings retain owner cleanup before the asynchronous native close event
+  ---
+  duration_ms: 404.102848
+  type: 'test'
+  ...
+# Subtest: profile card lives above version outside retained sections and gracefully hides without native profile API
+ok 42 - profile card lives above version outside retained sections and gracefully hides without native profile API
+  ---
+  duration_ms: 248.933008
+  type: 'test'
+  ...
+# Subtest: Mouse ID is shown only from verified native state, never allocated to a local draft
+ok 43 - Mouse ID is shown only from verified native state, never allocated to a local draft
+  ---
+  duration_ms: 999.810758
+  type: 'test'
+  ...
+# Subtest: name editing waits for native persistence and submits only the name
+ok 44 - name editing waits for native persistence and submits only the name
+  ---
+  duration_ms: 293.549581
+  type: 'test'
+  ...
+# Subtest: Mouse ID edits name and photo beside the triggering button while the rail stays a summary
+ok 45 - Mouse ID edits name and photo beside the triggering button while the rail stays a summary
+  ---
+  duration_ms: 762.30568
+  type: 'test'
+  ...
+# Subtest: a different verified Mouse ID discards the previous profile edit draft
+ok 46 - a different verified Mouse ID discards the previous profile edit draft
+  ---
+  duration_ms: 617.411439
+  type: 'test'
+  ...
+# Subtest: avatar uses only native PNG data, canceled picker preserves draft and user name is not translated
+ok 47 - avatar uses only native PNG data, canceled picker preserves draft and user name is not translated
+  ---
+  duration_ms: 596.729278
+  type: 'test'
+  ...
+# Subtest: late profile reply cannot reveal name, avatar or ID after entering incognito
+ok 48 - late profile reply cannot reveal name, avatar or ID after entering incognito
+  ---
+  duration_ms: 321.093928
+  type: 'test'
+  ...
+# Subtest: Flash launch follows native availability and closes settings only after opening succeeds
+ok 49 - Flash launch follows native availability and closes settings only after opening succeeds
+  ---
+  duration_ms: 486.458206
+  type: 'test'
+  ...
+# Subtest: Escape closes only the profile editor and discards an unsaved name
+ok 50 - Escape closes only the profile editor and discards an unsaved name
+  ---
+  duration_ms: 267.057084
+  type: 'test'
+  ...
+# Subtest: renderTree keeps rebuilding panes while syncing settings only when the panel is open
+ok 51 - renderTree keeps rebuilding panes while syncing settings only when the panel is open
+  ---
+  duration_ms: 563.253028
+  type: 'test'
+  ...
+# Subtest: opening settings applies hidden model changes before showing the panel
+ok 52 - opening settings applies hidden model changes before showing the panel
+  ---
+  duration_ms: 580.644813
+  type: 'test'
+  ...
+# Subtest: quick and Settings tone controls share committed presets and sliders without replacing focused controls
+ok 53 - quick and Settings tone controls share committed presets and sliders without replacing focused controls
+  ---
+  duration_ms: 519.509515
+  type: 'test'
+  ...
+# Subtest: white and black reset restore only the current theme while preserving the other themes
+ok 54 - white and black reset restore only the current theme while preserving the other themes
+  ---
+  duration_ms: 426.813243
+  type: 'test'
+  ...
+# Subtest: tone controls translate preset and range announcements without changing current values or focus
+ok 55 - tone controls translate preset and range announcements without changing current values or focus
+  ---
+  duration_ms: 421.367086
+  type: 'test'
+  ...
+# Subtest: first-run avatar choice shows all thirty characters, submits only the chosen ID, and does not repeat
+ok 56 - first-run avatar choice shows all thirty characters, submits only the chosen ID, and does not repeat
+  ---
+  duration_ms: 109.933757
+  type: 'test'
+  ...
+# Subtest: rare avatars show the real requirement, cannot submit while locked, and refresh unlocks the selection
+ok 57 - rare avatars show the real requirement, cannot submit while locked, and refresh unlocks the selection
+  ---
+  duration_ms: 111.191299
+  type: 'test'
+  ...
+# Subtest: first-run skip persists once; existing custom photos and prior skips never auto-open the picker
+ok 58 - first-run skip persists once; existing custom photos and prior skips never auto-open the picker
+  ---
+  duration_ms: 229.505632
+  type: 'test'
+  ...
+# Subtest: selection rejection leaves the dialog open and the previous avatar unchanged
+ok 59 - selection rejection leaves the dialog open and the previous avatar unchanged
+  ---
+  duration_ms: 92.402864
+  type: 'test'
+  ...
+# Subtest: avatar keyboard navigation preserves one selected option and private mode discards a late reply
+ok 60 - avatar keyboard navigation preserves one selected option and private mode discards a late reply
+  ---
+  duration_ms: 189.702077
+  type: 'test'
+  ...
+# (node:2862) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: bundled collection is read-only, canonical, contains 28 common and exactly Lev/Taya gated by two-devices
+ok 61 - bundled collection is read-only, canonical, contains 28 common and exactly Lev/Taya gated by two-devices
+  ---
+  duration_ms: 150.603834
+  type: 'test'
+  ...
+# Subtest: bad catalog hashes, traversal, missing assets and edited rare policy fail closed
+ok 62 - bad catalog hashes, traversal, missing assets and edited rare policy fail closed
+  ---
+  duration_ms: 100.474194
+  type: 'test'
+  ...
+# Subtest: read-only catalog works without changing permissions, files or account storage
+ok 63 - read-only catalog works without changing permissions, files or account storage
+  ---
+  duration_ms: 51.290386
+  type: 'test'
+  ...
+# Subtest: two distinct successfully authenticated nonrevoked device identities earn a durable account-only grant
+ok 64 - two distinct successfully authenticated nonrevoked device identities earn a durable account-only grant
+  ---
+  duration_ms: 1470.940716
+  type: 'test'
+  ...
+# Subtest: legacy PNG registration and profile cannot bypass rare grant; ordinary photos and common presets remain valid
+ok 65 - legacy PNG registration and profile cannot bypass rare grant; ordinary photos and common presets remain valid
+  ---
+  duration_ms: 1516.029705
+  type: 'test'
+  ...
+# Subtest: additive migration backfills only currently eligible accounts and preserves data, sessions and later-earned grants
+ok 66 - additive migration backfills only currently eligible accounts and preserves data, sessions and later-earned grants
+  ---
+  duration_ms: 834.11177
+  type: 'test'
+  ...
+# Subtest: a rejected device-binding transaction does not leave a grant or second device behind
+ok 67 - a rejected device-binding transaction does not leave a grant or second device behind
+  ---
+  duration_ms: 411.986841
+  type: 'test'
+  ...
+# Subtest: existing saved rare photo is preserved across upgrade and login without retroactive entitlement or data deletion
+ok 68 - existing saved rare photo is preserved across upgrade and login without retroactive entitlement or data deletion
+  ---
+  duration_ms: 447.598077
+  type: 'test'
+  ...
+# Subtest: unavailable bundle advertises no readiness and refuses new image writes without disrupting saved identity
+ok 69 - unavailable bundle advertises no readiness and refuses new image writes without disrupting saved identity
+  ---
+  duration_ms: 194.951877
+  type: 'test'
+  ...
+# Subtest: real HTTP validates authority, body shape, official hash, account isolation and durable two-device selection
+ok 70 - real HTTP validates authority, body shape, official hash, account isolation and durable two-device selection
+  ---
+  duration_ms: 1208.912125
+  type: 'test'
+  ...
+1..70
+# tests 70
+# suites 0
+# pass 70
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 13233.815277

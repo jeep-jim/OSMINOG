@@ -1,0 +1,217 @@
+{
+  "schema": "mouse65-source18-renderer-independent-review/v1",
+  "verdict": "PASS_RENDERER_ARTIFACT_ONLY",
+  "checkedAt": "2026-12-08T12:24:48.959266+00:00",
+  "source": {
+    "sha": "2d9230e32e9f6a58782b0db0c313d2c172363121",
+    "tree": "7bce615c4793d74f32e38e6a5b3a66e6b25d9fc2",
+    "runId": 48056171123,
+    "attempt": 1,
+    "jobId": 147442124898,
+    "branch": "mouse/macos65-session-continuity",
+    "checkout": "/mouse65-artifacts/source18/reader-source",
+    "cleanBeforeAndAfter": true
+  },
+  "artifact": {
+    "id": 16165673439,
+    "name": "mouse65-tv-contracts-1",
+    "api": {
+      "path": "/mouse65-artifacts/source18/renderer/artifact.json",
+      "bytes": 746,
+      "sha256": "bdb685189745ee13a7120ed01d206c1957ee05f6f0a9f862fdc8cf45d9ca2736"
+    },
+    "archive": {
+      "path": "/mouse65-artifacts/source18/renderer/artifact.zip",
+      "bytes": 39543436,
+      "sha256": "41ddd4f26633d7ef9649dfb49791c7805d3e8a0b0f7d2ef8b0de0764cfa7dd08"
+    },
+    "originalVerification": {
+      "path": "/mouse65-artifacts/source18/renderer/archive-verification.json",
+      "bytes": 721,
+      "sha256": "ed57e59b7e2b96bc06aae45a70b649c485a2d33375b835c4854c75da6af9f368"
+    },
+    "membersManifest": {
+      "path": "/mouse65-artifacts/source18/renderer/members.json",
+      "bytes": 71818,
+      "sha256": "62c5f7b8c012b1c3612b09b8159c18769a1fff06bbefc99d150b35cf009335ae"
+    },
+    "fileCount": 321,
+    "expandedBytes": 48236928,
+    "allCRCAndPathsVerified": true,
+    "allOriginalExtractedMemberHashesRecheckedAfterReader": true,
+    "noAddedOriginalMembers": true,
+    "downloadCount": 1
+  },
+  "independentReader": {
+    "execution": {
+      "command": [
+        "python3",
+        "-B",
+        "tools/mouse665-renderer-evidence.py",
+        "--directory",
+        "/mouse65-artifacts/source18/renderer/files",
+        "--source-tree",
+        "/mouse65-artifacts/source18/reader-source",
+        "--source",
+        "2d9230e32e9f6a58782b0db0c313d2c172363121",
+        "--run",
+        "48056171123",
+        "--attempt",
+        "1",
+        "--output",
+        "/mouse65-artifacts/source18/renderer/independent-renderer-acceptance.json"
+      ],
+      "cwd": "/mouse65-artifacts/source18/reader-source",
+      "startedAt": "2026-12-08T12:17:23.868938+00:00",
+      "outputOutsideOriginals": true,
+      "returncode": 0,
+      "elapsedSeconds": 243.4400123039959,
+      "completedAt": "2026-12-08T12:21:27.309036+00:00"
+    },
+    "executionReceipt": {
+      "path": "/mouse65-artifacts/source18/renderer/independent-reader-execution.json",
+      "bytes": 698,
+      "sha256": "09c2e6f76b0ba058f3ddfc1ff3b8633adb858b4a9797f1d0bfdf3284d57d4044"
+    },
+    "reader": {
+      "path": "/mouse65-artifacts/source18/reader-source/tools/mouse665-renderer-evidence.py",
+      "bytes": 20738,
+      "sha256": "75de4493ef73f5d90f147e3bf7f10346fe07e75e9d6cf16bb5e622e7b8b0f9cf"
+    },
+    "workflow": {
+      "path": "/mouse65-artifacts/source18/reader-source/.github/workflows/mouse-macos-ui65.yml",
+      "bytes": 32703,
+      "sha256": "8ce6967f67e641420b2c2dfd8ffa4bd9d51a0372180bc5a023c06f48f5d715c1"
+    },
+    "workflowCommand": "python3 -B tools/mouse665-renderer-evidence.py --directory \"$RUNNER_TEMP/mouse65-tv-contracts\" --source-tree \"$GITHUB_WORKSPACE\" --source \"$GITHUB_SHA\" --run \"$GITHUB_RUN_ID\" --attempt \"$GITHUB_RUN_ATTEMPT\" --output \"$RUNNER_TEMP/mouse65-tv-contracts/renderer-acceptance.json\" > \"$RUNNER_TEMP/mouse65-tv-contracts/renderer-evidence.log\" 2>&1",
+    "commandEquivalentToWorkflow": true,
+    "originalAcceptance": {
+      "path": "/mouse65-artifacts/source18/renderer/files/renderer-acceptance.json",
+      "bytes": 62542,
+      "sha256": "af840ec70a5c8383c11470d78654eccfa8c98ad567b670999831ed33b41a99f1"
+    },
+    "independentAcceptance": {
+      "path": "/mouse65-artifacts/source18/renderer/independent-renderer-acceptance.json",
+      "bytes": 62542,
+      "sha256": "af840ec70a5c8383c11470d78654eccfa8c98ad567b670999831ed33b41a99f1"
+    },
+    "semanticOutputEqualsOriginal": true,
+    "byteOutputEqualsOriginal": true,
+    "log": {
+      "path": "/mouse65-artifacts/source18/renderer/independent-reader.log",
+      "bytes": 33,
+      "sha256": "2575bd2fc3680b0c14b9c4e6594583796f711ade84aaf7e3e8f4914fd0dc15d5"
+    },
+    "retainedPassMarker": "MOUSE_662_RENDERER_EVIDENCE_PASS",
+    "pythonVersion": "3.12.16 (main, Oct 26 2026, 14:08:45) [Clang 23.1.3 ]",
+    "outputOutsideOriginals": true
+  },
+  "originalComponents": {
+    "receipt": {
+      "path": "/mouse65-artifacts/source18/renderer/original-components.json",
+      "bytes": 13557,
+      "sha256": "a01e770141a9029970ec1d3d125160408de76ed30b76be37ee6524e909419860"
+    },
+    "portableLogCount": 32,
+    "portableTotals": {
+      "node": 1410,
+      "python": 380
+    },
+    "additionalRealRendererRasterTests": 9,
+    "failureOrSkipCount": 0,
+    "drawerComputedStyleObservations": [
+      {
+        "open": true,
+        "theme": "light",
+        "themeChoice": "light",
+        "backgroundColor": "rgb(255, 255, 255)",
+        "backgroundImage": "none",
+        "backdropFilter": "none",
+        "webkitBackdropFilter": "",
+        "webkitBackdropFilterSupported": false,
+        "borderRadius": "17px",
+        "ordinaryDialogBackdrop": "blur(22px) saturate(1.15)"
+      },
+      {
+        "open": true,
+        "theme": "light",
+        "themeChoice": "glass",
+        "backgroundColor": "rgb(255, 255, 255)",
+        "backgroundImage": "none",
+        "backdropFilter": "none",
+        "webkitBackdropFilter": "",
+        "webkitBackdropFilterSupported": false,
+        "borderRadius": "17px",
+        "ordinaryDialogBackdrop": "blur(22px) saturate(1.15)"
+      },
+      {
+        "open": true,
+        "theme": "dark",
+        "themeChoice": "dark",
+        "backgroundColor": "rgb(25, 33, 46)",
+        "backgroundImage": "none",
+        "backdropFilter": "none",
+        "webkitBackdropFilter": "",
+        "webkitBackdropFilterSupported": false,
+        "borderRadius": "17px",
+        "ordinaryDialogBackdrop": "blur(22px) saturate(1.15)"
+      },
+      {
+        "open": true,
+        "theme": "dark",
+        "themeChoice": "glass",
+        "backgroundColor": "rgb(25, 33, 46)",
+        "backgroundImage": "none",
+        "backdropFilter": "none",
+        "webkitBackdropFilter": "",
+        "webkitBackdropFilterSupported": false,
+        "borderRadius": "17px",
+        "ordinaryDialogBackdrop": "blur(22px) saturate(1.15)"
+      }
+    ],
+    "drawerSourceHashesMatched": true,
+    "newTabOriginalImages": [
+      {
+        "path": "/mouse65-artifacts/source18/renderer/files/start-page/dark-wide.png",
+        "width": 1400,
+        "height": 1000,
+        "bytes": 847685,
+        "sha256": "f717a0bfe970c214c3c727c7f1f52d8f43498c69147db020859227bf351130ea"
+      },
+      {
+        "path": "/mouse65-artifacts/source18/renderer/files/start-page/light-wide.png",
+        "width": 1400,
+        "height": 1000,
+        "bytes": 854103,
+        "sha256": "68551ce8ec0a9d43c07208ea5836b76fa14f0cc0dada2e9609f0c3902c6f3d77"
+      },
+      {
+        "path": "/mouse65-artifacts/source18/renderer/files/start-page/light-narrow.png",
+        "width": 380,
+        "height": 720,
+        "bytes": 61908,
+        "sha256": "cf648bb9361ab97a91f4fddfafecaf44ca24723ed536d41369a9751f734275d7"
+      },
+      {
+        "path": "/mouse65-artifacts/source18/renderer/files/start-page/dark-room-tile.png",
+        "width": 240,
+        "height": 190,
+        "bytes": 38861,
+        "sha256": "72b8c6d34b22e2dd804966f768cb291301d3b9f7c9d425c9eb0d0896f9dd5d58"
+      },
+      {
+        "path": "/mouse65-artifacts/source18/renderer/files/start-page/dark-plain.png",
+        "width": 960,
+        "height": 850,
+        "bytes": 83807,
+        "sha256": "6d355d33ab12b3e15e64d313196a822e858eb2afaa59d2d1a45f0bddb5fddef4"
+      }
+    ]
+  },
+  "limits": [
+    "Independent run reread the original renderer artifact; it did not rerun portable tests or launch Chromium.",
+    "This receipt proves source-bound renderer and portable evidence only. actualInstalledMac remains false.",
+    "Drawer CSS contract is observed in four renderer theme states; no native 46-pixel repair or owner/workspace-restore acceptance is inferred.",
+    "Source18 installed macOS results and overall all-job release acceptance require separate original native evidence."
+  ]
+}

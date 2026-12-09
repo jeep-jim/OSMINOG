@@ -1,0 +1,82 @@
+{
+  "schema": 1,
+  "repository": "apple-oss-distributions/Security",
+  "commit": "db15acbe6a7f257a859ad9a3bb86097bfe0679d9",
+  "retrieval": "GitHub connector fetch_file with exact commit ref",
+  "scope": "Primary source only; no installed-framework byte equivalence or native execution asserted",
+  "files": [
+    {
+      "path": "OSX/libsecurity_keychain/lib/SecKeychain.cpp",
+      "blob": "567630196cc9ce8e7a0f445c1f58894fc8840b63",
+      "url": "https://github.com/apple-oss-distributions/Security/blob/db15acbe6a7f257a859ad9a3bb86097bfe0679d9/OSX/libsecurity_keychain/lib/SecKeychain.cpp",
+      "local": "apple-sources/OSX/libsecurity_keychain/lib/SecKeychain.cpp",
+      "size": 56860,
+      "sha256": "dabca3273002e61693d831879f0c5f9929fa7b3e9ed3f5c3f24b9b82631e9c79",
+      "gitBlobVerified": true
+    },
+    {
+      "path": "OSX/libsecurity_keychain/lib/Keychains.cpp",
+      "blob": "f265bc04c94ae3914deb94ca9a26ec644bacdf5f",
+      "url": "https://github.com/apple-oss-distributions/Security/blob/db15acbe6a7f257a859ad9a3bb86097bfe0679d9/OSX/libsecurity_keychain/lib/Keychains.cpp",
+      "local": "apple-sources/OSX/libsecurity_keychain/lib/Keychains.cpp",
+      "size": 59255,
+      "sha256": "429a138205eb5c98b3b7fa36aad8e21e46ffe4d172de2fdb29e5a73a810aba5a",
+      "gitBlobVerified": true
+    },
+    {
+      "path": "OSX/libsecurity_apple_cspdl/lib/SSDatabase.cpp",
+      "blob": "003497414d5e3a2b76a463494191aafa89426901",
+      "url": "https://github.com/apple-oss-distributions/Security/blob/db15acbe6a7f257a859ad9a3bb86097bfe0679d9/OSX/libsecurity_apple_cspdl/lib/SSDatabase.cpp",
+      "local": "apple-sources/OSX/libsecurity_apple_cspdl/lib/SSDatabase.cpp",
+      "size": 26331,
+      "sha256": "4cee13a1a78ae7a519b78b725ff3be3e782fd7bcb1078b1694fbd2285d5de9d9",
+      "gitBlobVerified": true
+    },
+    {
+      "path": "OSX/libsecurityd/lib/transition.cpp",
+      "blob": "be7ec6309cc686504a9ae2c0c1ed176559a8242a",
+      "url": "https://github.com/apple-oss-distributions/Security/blob/db15acbe6a7f257a859ad9a3bb86097bfe0679d9/OSX/libsecurityd/lib/transition.cpp",
+      "local": "apple-sources/OSX/libsecurityd/lib/transition.cpp",
+      "size": 33591,
+      "sha256": "67bdaec38614960c67e5f5d0fd4573b01214c456f42d88f3c7b368972203625e",
+      "gitBlobVerified": true
+    },
+    {
+      "path": "securityd/src/kcdatabase.cpp",
+      "blob": "6e01fbb77e0a684cf16c88747994360fedfcb7b4",
+      "url": "https://github.com/apple-oss-distributions/Security/blob/db15acbe6a7f257a859ad9a3bb86097bfe0679d9/securityd/src/kcdatabase.cpp",
+      "local": "apple-sources/securityd/src/kcdatabase.cpp",
+      "size": 81896,
+      "sha256": "69aff47ad5388ae42d44fe083053878b7f767b224fd57d87159ce1fd5d55770a",
+      "gitBlobVerified": true
+    },
+    {
+      "path": "securityd/src/dbcrypto.cpp",
+      "blob": "2d1898b9bd23eb2af188b7b4acfe91f3fb34e996",
+      "url": "https://github.com/apple-oss-distributions/Security/blob/db15acbe6a7f257a859ad9a3bb86097bfe0679d9/securityd/src/dbcrypto.cpp",
+      "local": "apple-sources/securityd/src/dbcrypto.cpp",
+      "size": 21496,
+      "sha256": "80df3c143e5c31dd0758364b4ec8603eda52bd85ebc558145481601f213d85fa",
+      "gitBlobVerified": true
+    },
+    {
+      "path": "OSX/libsecurity_keychain/lib/SecKeychainPriv.h",
+      "blob": "26737a5de0c461a45c8d394c60ee269e6007ff4b",
+      "url": "https://github.com/apple-oss-distributions/Security/blob/db15acbe6a7f257a859ad9a3bb86097bfe0679d9/OSX/libsecurity_keychain/lib/SecKeychainPriv.h",
+      "local": "apple-sources/OSX/libsecurity_keychain/lib/SecKeychainPriv.h",
+      "size": 10176,
+      "sha256": "6799164f62575824291137b04db205d83326eb9a3b19f09c0b8ffac6eaedf0d0",
+      "gitBlobVerified": true
+    },
+    {
+      "path": "OSX/libsecurity_filedb/lib/AtomicFile.cpp",
+      "blob": "69413d5d7aeedd32616838e32427c7ef52ab39db",
+      "url": "https://github.com/apple-oss-distributions/Security/blob/db15acbe6a7f257a859ad9a3bb86097bfe0679d9/OSX/libsecurity_filedb/lib/AtomicFile.cpp",
+      "local": "apple-sources/OSX/libsecurity_filedb/lib/AtomicFile.cpp",
+      "size": 31426,
+      "sha256": "7a8961388569be8b628f4845e0900d7342b4349dc799a969623f4da4fca7c441",
+      "gitBlobVerified": true
+    }
+  ],
+  "allEightOriginalGitBlobsVerified": true
+}

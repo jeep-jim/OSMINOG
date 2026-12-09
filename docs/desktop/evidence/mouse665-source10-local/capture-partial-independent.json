@@ -1,0 +1,120 @@
+{
+  "schema": 1,
+  "kind": "partial diagnostic only; full capture preservation failed",
+  "fullPassed": false,
+  "actualInstalled": false,
+  "archiveSha256": "3c06b8eb8704234ef5dde9421bdb2a22b127c91ab0285b55ddb378054a6e7693",
+  "verifiedCompletedRows": [
+    {
+      "scene": "settings",
+      "trigger": "button",
+      "source": {
+        "name": "darwin-settings-button-source.png",
+        "size": 290916,
+        "sha256": "939befc3450d820ec5c236b78a5098c4323d8b8bd959c6993d54557015f04eef",
+        "width": 1440,
+        "height": 960,
+        "pixelsSha256": "96462698ff1ab5cbed69c9b17c59162e4cba3e9925540d0356b66a981bc3df4e",
+        "source": "Chromium source screenshot at capture acquisition"
+      },
+      "frozen": {
+        "name": "darwin-settings-button-frozen.png",
+        "size": 522040,
+        "sha256": "4451f2e05f6ddbfabb44124f57edc9db15c12c66b3f48232888b9ae2c226dd5b",
+        "width": 1440,
+        "height": 960,
+        "pixelsSha256": "96462698ff1ab5cbed69c9b17c59162e4cba3e9925540d0356b66a981bc3df4e",
+        "source": "Production capture editor original bitmap"
+      },
+      "exactPixelsMatch": true,
+      "sourceRestored": true,
+      "outsideDismissal": true
+    },
+    {
+      "scene": "settings",
+      "trigger": "keyboard-command",
+      "source": {
+        "name": "darwin-settings-keyboard-command-source.png",
+        "size": 290884,
+        "sha256": "38c64b25002eab882c74bf9a201d00c30563f5967e2631644372a7eda2654888",
+        "width": 1440,
+        "height": 960,
+        "pixelsSha256": "e2861f3df19d2038495cdbeeb34aebcd309eec398a7a0da69e295730cc9b3a06",
+        "source": "Chromium source screenshot at capture acquisition"
+      },
+      "frozen": {
+        "name": "darwin-settings-keyboard-command-frozen.png",
+        "size": 522037,
+        "sha256": "90f0c66d6201785779bab0d2903ce54b5af41f4ede02327e195575476731f825",
+        "width": 1440,
+        "height": 960,
+        "pixelsSha256": "e2861f3df19d2038495cdbeeb34aebcd309eec398a7a0da69e295730cc9b3a06",
+        "source": "Production capture editor original bitmap"
+      },
+      "exactPixelsMatch": true,
+      "sourceRestored": true,
+      "outsideDismissal": true
+    },
+    {
+      "scene": "room-tabs",
+      "trigger": "button",
+      "source": {
+        "name": "darwin-room-tabs-button-source.png",
+        "size": 104500,
+        "sha256": "1be438cc547e81a80352cbe5fe9ced27a74993e06a5ba90173862a4f71072396",
+        "width": 1440,
+        "height": 960,
+        "pixelsSha256": "2ec0d2884c8eb072f3a9cc94cb22fc842d43fc5abc5bcb022338aa3d91bf206d",
+        "source": "Chromium source screenshot at capture acquisition"
+      },
+      "frozen": {
+        "name": "darwin-room-tabs-button-frozen.png",
+        "size": 162402,
+        "sha256": "7acaa4de9a77af160ba8ce4fe71f89e3a499edc03ec3f62110410d6c0f3a0485",
+        "width": 1440,
+        "height": 960,
+        "pixelsSha256": "2ec0d2884c8eb072f3a9cc94cb22fc842d43fc5abc5bcb022338aa3d91bf206d",
+        "source": "Production capture editor original bitmap"
+      },
+      "exactPixelsMatch": true,
+      "sourceRestored": true,
+      "outsideDismissal": true
+    },
+    {
+      "scene": "room-tabs",
+      "trigger": "keyboard-command",
+      "source": {
+        "name": "darwin-room-tabs-keyboard-command-source.png",
+        "size": 104288,
+        "sha256": "51d06112b746e9d2664a5c3a77111499aa6aed602f2ee5a07b3e48912b0234d8",
+        "width": 1440,
+        "height": 960,
+        "pixelsSha256": "8c3516b427d8b04b6637703fa0d3c8fac95fdcd69f53b4852fa46148d9533c39",
+        "source": "Chromium source screenshot at capture acquisition"
+      },
+      "frozen": {
+        "name": "darwin-room-tabs-keyboard-command-frozen.png",
+        "size": 162036,
+        "sha256": "f8bb89f578c14c4f45f04dd63ec46bb5903e1ceef2c81c6520225d1545fdbcbb",
+        "width": 1440,
+        "height": 960,
+        "pixelsSha256": "8c3516b427d8b04b6637703fa0d3c8fac95fdcd69f53b4852fa46148d9533c39",
+        "source": "Production capture editor original bitmap"
+      },
+      "exactPixelsMatch": true,
+      "sourceRestored": true,
+      "outsideDismissal": true
+    }
+  ],
+  "failure": {
+    "current": {
+      "platform": "darwin",
+      "scene": "nora",
+      "theme": "dark",
+      "trigger": "button",
+      "selector": "#desktop-tray"
+    },
+    "message": "page.waitForFunction: Timeout 12000ms exceeded.",
+    "stack": "page.waitForFunction: Timeout 12000ms exceeded.\n    at main (/home/runner/work/OSMINOG/OSMINOG/tools/mouse665-capture-preservation-ui-check.cjs:53:15)"
+  }
+}

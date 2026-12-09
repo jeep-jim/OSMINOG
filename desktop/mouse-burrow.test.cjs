@@ -182,6 +182,30 @@ test('initial layer readiness and slow preparation do not consume the300ms slide
  const counts=f.counts();await f.at(190);near(f.motion.progress,.1);await f.at(459);assert.ok(f.motion.progress<1);assert.deepEqual(f.counts(),counts);await f.at(460);assert.equal(await opened,true);assert.equal(f.motion.progress,1);assert.equal(f.frameRequests,2,'there is no per-frame animation callback');
 });
 
+test('live layer preparation paints the closed inert endpoint without creating or advancing any player',async()=>{
+ const f=controllerFixture({livePresentation:true,preparePaint:()=>true,deferPlay:true}),panel=f.created.find(node=>node.className==='desk-burrow-panel'),scrim=f.created.find(node=>node.id==='mouse-dock-scrim');
+ f.tray.style.display='';f.tray.inert=false;const finish=f.motion.prepareLive();assert.equal(typeof finish,'function');f.motion.sync();
+ assert.equal(f.tray.open,undefined);assert.equal(f.tray.style.display,'block');assert.equal(f.tray.inert,true);assert.equal(f.content.inert,true);assert.equal(f.tray.dataset.motion,'closed');assert.equal(panel.style.transform,'translate3d(0,100%,0)');
+ assert.equal(panel.style.willChange,'transform');assert.equal(scrim.style.willChange,'opacity');assert.equal(scrim.hidden,false);assert.equal(f.tray.style.height,'440px');assert.equal(f.motion.active,false);assert.equal(f.motion.sample(),null);assert.equal(f.motion.isSettled,false);assert.equal(f.classes.has('mouse-dock-active'),false);
+ await f.at(90);assert.equal(f.motion.progress,0);assert.equal(f.animations.length,0);assert.equal(f.frameRequests,0);assert.equal(f.motion.prepareLive(),null,'Only one preparation can own the endpoint');
+ f.tray.open=true;finish(true);assert.equal(f.tray.style.display,'');assert.equal(f.tray.inert,false);assert.equal(panel.style.willChange,'transform');assert.equal(scrim.hidden,false);
+ f.changeContent(510);const opening=f.motion.open();assert.equal(f.motion.sample().height,510,'The post-ACK contour uses the latest intrinsic content');assert.equal(f.animations.length,2);assert.ok(f.animations.every(player=>player.createdAt===90&&player.pending&&player.currentTime===0&&player.startTime===null&&Object.values(player.calls).every(count=>count===0)));
+ finish();assert.equal(panel.style.willChange,'transform','Retiring a committed preparation cannot clear the running layers');await f.playReady();await f.at(390);assert.equal(await opening,true);
+});
+
+test('refused, cancelled and stale live preparations restore their exact display and inert state',async()=>{
+ for(const action of ['refused','release']){
+  const f=controllerFixture({livePresentation:true}),panel=f.created.find(node=>node.className==='desk-burrow-panel'),scrim=f.created.find(node=>node.id==='mouse-dock-scrim');
+  f.tray.style.display='';f.tray.inert=false;const finish=f.motion.prepareLive();f.motion.sync();
+  if(action==='refused')finish();else f.motion.release();
+  assert.equal(f.tray.style.display,'');assert.equal(f.tray.inert,false);assert.equal(scrim.hidden,true);assert.ok(!panel.style.willChange);assert.ok(!scrim.style.willChange);assert.equal(f.animations.length,0);assert.equal(f.motion.progress,0);assert.equal(f.motion.active,false);assert.equal(f.motion.isSettled,true);
+  const next=f.motion.prepareLive();finish();assert.equal(f.tray.style.display,'block','A stale cleanup cannot release a replacement preparation');assert.equal(f.tray.inert,true);assert.equal(scrim.hidden,false);next();assert.equal(f.tray.style.display,'');assert.equal(scrim.hidden,true);
+ }
+ for(const options of [{livePresentation:false},{livePresentation:true,reduced:true},{livePresentation:true,opened:true}]){
+  const f=controllerFixture(options);if(options.reduced)f.reduced(true);if(options.opened)f.tray.open=true;const before=f.counts();assert.equal(f.motion.prepareLive(),null);assert.deepEqual(f.counts(),before,'Snapshot, reduced-motion and already open paths do not materialize another box');
+ }
+});
+
 test('fresh live opening retains the initial autoplay after a synchronous strict paint acknowledgement',async()=>{
  // The recorded Source30 request began at+73ms. This model checks which
  // operations occur, not whether a particular native scheduler meets150ms.
@@ -490,6 +514,17 @@ test('desktop preview IPC and image insertion wait for a completed opening and m
   assert.equal(calls.filter(call=>call.startsWith('preview')).length,['open','reverse','late-hint'].includes(scenario)?1:0,'only the completed current opening may refresh its preview');
  }
 });
+test('test-only Nora observation accompanies the same preview IPC without changing ordinary or failed-diagnostic requests',async()=>{
+ const source=fs.readFileSync(require.resolve('./mouse/desktops.js'),'utf8'),start=source.indexOf(' function previewObservation(){'),end=source.indexOf('\n async function open(){',start);assert.ok(start>=0&&end>start);
+ const current={generation:3,goal:1,phase:'open',performanceNow:401,clock:{wallAt:10401,performanceBefore:401,performanceAfter:401.1,timeOrigin:10000}},request={event:'request',to:1,generation:3,performanceNow:102,clock:{wallAt:10102,performanceBefore:102,performanceAfter:102.1,timeOrigin:10000}},complete={event:'complete',to:1,generation:3,performanceNow:400,clock:{wallAt:10400,performanceBefore:400,performanceAfter:400.1,timeOrigin:10000}};
+ for(const scenario of ['ordinary','observed','early','diagnostic-error']){
+  const calls=[],preferences={desktopId:'desk-1'};let reads=0;const ctx={N:{test:scenario!=='ordinary',desktops:async(action,args)=>{calls.push({action,args});return{items:[]};}},livePresentation:true,epoch:1,tray:{hidden:false},preferences:()=>preferences,motion:{diagnostics:()=>{reads++;if(scenario==='diagnostic-error')throw Error('diagnostic only');return{enabled:true,current,events:scenario==='early'?[request]:[request,complete]};}},previewState:null,render(){},status:message=>assert.fail(message)};
+  vm.createContext(ctx);vm.runInContext(source.slice(start,end)+';globalThis.refresh=refreshPreviews;',ctx);await ctx.refresh();assert.equal(calls.length,1);assert.equal(calls[0].action,'previews');assert.equal(calls[0].args.preferences,preferences);
+  if(scenario==='ordinary'){assert.equal(reads,0);assert.deepEqual(Object.keys(calls[0].args),['preferences']);}
+  else if(scenario==='diagnostic-error')assert.equal(calls[0].args.noraObservation,null);
+  else{const marker=JSON.parse(JSON.stringify(calls[0].args.noraObservation));assert.equal(reads,1);assert.deepEqual(marker.current,current);assert.deepEqual(marker.request,request);assert.deepEqual(marker.complete,scenario==='early'?null:complete);}
+ }
+});
 
 test('only the existing live native presentation passes its opening prerequisite to the motion controller',async()=>{
  const source=fs.readFileSync(require.resolve('./mouse/desktops.js'),'utf8'),start=source.indexOf(' const livePresentation='),end=source.indexOf(' const gesture=',start);assert.ok(start>=0&&end>start);
@@ -499,26 +534,26 @@ test('only the existing live native presentation passes its opening prerequisite
  }
 });
 
-test('live Nora renders the current rooms once after native acknowledgement and starts before previews',async()=>{
+test('live Nora prepares clipped rooms during native acknowledgement and reconciles fresh cards before motion',async()=>{
  const source=fs.readFileSync(require.resolve('./mouse/desktops.js'),'utf8'),start=source.indexOf(' async function open(){'),end=source.indexOf('\n function clearPreviewDOM',start),renderStart=source.indexOf(' function render('),renderEnd=source.indexOf('\n for(const mode of MouseModes.modes)',renderStart);
  // Execute the actual room renderer too: a render spy previously hid its
  // trailing workspace layout, which competed with the first animation frame.
  const node=(tag,cls='',text='')=>({tag,className:cls,textContent:text,dataset:{},children:[],setAttribute(name,value){this[name]=String(value);},append(...items){for(const item of items){item.remove();item.parent=this;this.children.push(item);}},insertBefore(item,before){item.remove();item.parent=this;const at=this.children.indexOf(before);this.children.splice(at<0?this.children.length:at,0,item);},remove(){if(this.parent){this.parent.children.splice(this.parent.children.indexOf(this),1);this.parent=null;}},querySelector(selector){for(const child of this.children){if(child.className.split(' ').includes(selector.slice(1)))return child;const found=child.querySelector(selector);if(found)return found;}return null;}});
- for(const platform of ['darwin','win32'])for(const outcome of ['ready','cancelled','refused']){
+ for(const platform of ['darwin','win32'])for(const outcome of ['ready','cancelled','refused','rejected']){
   const calls=[],list=node('div'),badge=node('span'),label=node('strong'),add=node('button'),content={inert:true},button=node('button');button.querySelector=()=>badge;
   const tray={hidden:true,open:false,focus(){},querySelector:selector=>({'.desktop-list':list,'.desk-current-name':label,'#desk-add':add})[selector],querySelectorAll:()=>[]};let finishMotion,acknowledge;
-  const initial={items:[{id:'before'}]},current={items:[{id:'after',name:'Fresh room',active:true,unread:0,count:0}]},nativeReady=new Promise(resolve=>{acknowledge=resolve;});
+  let rejectNative;const initial={items:[{id:'before'}]},current={items:[{id:'after',name:'Fresh room',active:true,unread:0,count:0}]},nativeReady=new Promise((resolve,reject)=>{acknowledge=resolve;rejectNative=reject;});
   const ctx={N:{platform},opening:false,epoch:0,livePresentation:true,beforeOpen:null,gesture:{ready:Promise.resolve()},tray,content,button,m:{state:{desktops:initial,tabs:[]},slots:{},tree:{id:'p1'},tabOrder:[]},state:{items:[]},peekId:'',
    make:node,MouseTabOrder:{ordered:tabs=>tabs},MouseDesktopPreview:{render:(target,room)=>{target.textContent=room.name;calls.push('card '+room.id);}},enriched:room=>room,roomName:room=>room?.name||'',wordsForMac:text=>text,localized:text=>text,outsideCaption:()=>'',caption:()=>'',nameText:(target,room)=>{target.textContent=room?.name||'';},nameAttribute:(target,name,value)=>target.setAttribute(name,value),setText:(target,text)=>{target.textContent=text;},history:{render:()=>calls.push('render')},shapeBurrow:()=>calls.push('geometry'),
    backdrop:{show(){calls.push('capture');throw Error('The live entry must never capture');}},showLive:async(dialog,{isCurrent})=>{assert.equal(isCurrent(),true);assert.equal(dialog,tray);calls.push('native-live-request');const ready=await nativeReady;if(ready&&isCurrent()){calls.push('native-live-ack');tray.open=true;return true;}return false;},
-   motion:{open:()=>{calls.push('motion');return new Promise(resolve=>{finishMotion=resolve;});}},layout:()=>calls.push('layout'),refreshPreviews:()=>calls.push('preview'),close:async()=>{},status:message=>{throw Error(message);}};
+   motion:{prepareLive:()=>{calls.push('prepare-layers');let current=true;return(commit=false)=>{if(current){current=false;calls.push(commit?'commit-layers':'cancel-layers');}};},open:()=>{calls.push('motion');return new Promise(resolve=>{finishMotion=resolve;});}},layout:()=>calls.push('layout'),refreshPreviews:()=>calls.push('preview'),close:async()=>{calls.push('close');},status:message=>{assert.equal(message,'Native refusal');calls.push('status');}};
   vm.createContext(ctx);vm.runInContext(source.slice(start,end)+source.slice(renderStart,renderEnd)+';globalThis.testOpen=open;globalThis.testRender=render;',ctx);const opened=ctx.testOpen();await new Promise(setImmediate);
-  assert.equal(tray.hidden,false);assert.equal(tray.open,false);assert.equal(content.inert,true);assert.deepEqual(calls,['native-live-request'],'No duplicated room render or layout competes with the native compositor acknowledgement');
-  ctx.m.state.desktops=current;if(outcome==='cancelled')ctx.epoch++;acknowledge(outcome!=='refused');await new Promise(setImmediate);
-  if(outcome!=='ready'){await opened;assert.deepEqual(calls,['native-live-request'],'A cancelled or refused native presentation cannot start rendering or motion');continue;}
-  assert.equal(tray.open,true);assert.equal(calls.filter(call=>call==='render').length,1);assert.ok(calls.indexOf('native-live-ack')<calls.indexOf('render'));assert.ok(calls.indexOf('render')<calls.indexOf('motion'));
+  assert.equal(tray.hidden,false);assert.equal(tray.open,false);assert.equal(content.inert,true);assert.deepEqual(calls,['native-live-request','prepare-layers','render','card before','geometry'],'The closed card geometry is prepared after native work starts, without another workspace layout');assert.equal(list.children[0].dataset.desk,'before');
+  ctx.m.state.desktops=current;if(outcome==='cancelled')ctx.epoch++;if(outcome==='rejected')rejectNative(Error('Native refusal'));else acknowledge(outcome!=='refused');await new Promise(setImmediate);
+  if(outcome!=='ready'){await opened;assert.equal(calls.includes('motion'),false);assert.equal(calls.includes('preview'),false);assert.equal(calls.includes('commit-layers'),false);assert.equal(calls.at(-1),'cancel-layers','Every cancelled, refused or rejected native presentation releases its preparation');assert.equal(calls.filter(call=>call==='render').length,1);continue;}
+  assert.equal(tray.open,true);assert.equal(calls.filter(call=>call==='render').length,2);assert.ok(calls.indexOf('native-live-ack')<calls.indexOf('commit-layers'));assert.ok(calls.indexOf('commit-layers')<calls.lastIndexOf('render'));assert.ok(calls.lastIndexOf('render')<calls.indexOf('motion'));
   assert.equal(list.children.length,1);assert.equal(list.children[0].dataset.desk,'after');assert.equal(list.querySelector('.desk-name').textContent,'Fresh room','Opening renders the latest room received during the native acknowledgement');
-  assert.equal(calls.filter(call=>call==='geometry').length,1);assert.equal(calls.includes('layout'),false,'The acknowledged live opening must not schedule another native workspace layout');
+  assert.equal(calls.filter(call=>call==='geometry').length,2);assert.equal(calls.includes('layout'),false,'Neither preparation nor fresh acknowledgement render schedules another native workspace layout');
   assert.equal(calls.includes('capture'),false);assert.equal(calls.includes('preview'),false,'thumbnail IPC cannot delay the first moving frame');
   finishMotion(true);await opened;assert.equal(calls.at(-1),'preview');assert.equal(ctx.opening,false);
   ctx.testRender(current);assert.equal(calls.at(-1),'layout','Ordinary metadata and room renders keep their native layout');

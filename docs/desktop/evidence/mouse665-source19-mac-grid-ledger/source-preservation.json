@@ -1,0 +1,82 @@
+{
+  "parent": "7d5906f9d4b5fa8790456e718b123cf32ce7a299",
+  "changedCode": [
+    {
+      "path": "tools/mouse665-gestures-evidence.py",
+      "bytes": 70908,
+      "sha256": "8b0c8eec3eeb98ebc4501146a8d885234ec6d519b35109af907122053d13bbe7",
+      "gitBlob": "29996d68735d6b615ffb1f012f24c3530a5b62bc"
+    },
+    {
+      "path": "tools/test_mouse665_gestures_evidence.py",
+      "bytes": 46259,
+      "sha256": "f420b604bb8d34f7874d594ec488281d722ae29fb7450ce28c88ce1866897475",
+      "gitBlob": "ee83336e3471fb7fc445172f3140cfa56e3aab27"
+    }
+  ],
+  "retainedSource": [
+    {
+      "path": "desktop/mouse-665-gesture-smoke.cjs",
+      "bytes": 49764,
+      "sha256": "5dfdf16d9eee71e85f214346451866f4295c5a1e43c2f1750debd08ad2c38d0c",
+      "gitBlob": "e996fb163e681afbf9a14aa5beb0c395275fdfc0"
+    },
+    {
+      "path": "desktop/mouse-665-native-input.test.cjs",
+      "bytes": 18800,
+      "sha256": "38ce5cb26328b6735758f473c9a00fb9dd561a154aa26252ccd6c48f3043b43e",
+      "gitBlob": "f0f7b5381ccdba5d334259fc0f5f4d014a4f9849"
+    },
+    {
+      "path": ".github/workflows/mouse-macos-ui65.yml",
+      "bytes": 32737,
+      "sha256": "b40443986a604b35a39b4cdb26ccafd06c75089561d8d938e1a33720927733aa",
+      "gitBlob": "cd674758a8098ec904b14a92c08507f84c16ee30"
+    },
+    {
+      "path": "tools/mouse665-macos-native.py",
+      "bytes": 14624,
+      "sha256": "67f717c7d2276a510c298670a16768c07e20df5396bd1351874e5417767878a0",
+      "gitBlob": "72801c95ae54c4a6117f441e7125eca767b33a21"
+    }
+  ],
+  "ownedCount": 492,
+  "packagedCount": 226,
+  "changedCodeOwned": true,
+  "changedCodePackaged": [],
+  "unchangedOtherReaderAST": true,
+  "unchangedOriginalTestMethods": 17,
+  "newFocusedTestMethods": 4,
+  "originals": [
+    {
+      "path": "docs/desktop/evidence/mouse665-source19-mac-grid-ledger/receipt-7aa-hold.json",
+      "bytes": 8776,
+      "sha256": "cbb3df61a9d084e7da5b31523b42667d68433aed5b2cce43dcd8d02f689abaf5",
+      "gitBlob": "de9c84a7a704efd371cad65001c88b54fa42653c"
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-source19-mac-grid-ledger/ledger-gap-counterexample.py",
+      "bytes": 2749,
+      "sha256": "2595a9aa8724b30d1a15747731ebbc04894205081469b40af74284676ff4b3fe",
+      "gitBlob": "ce716eb96fa416161e1acbc845c4a630dd9960e4"
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-source19-mac-grid-ledger/ledger-gap-counterexample.json",
+      "bytes": 958,
+      "sha256": "f02ca7c6bb60e6a63fb242cb815bb284282de6509df5f1c259e8b09f12a658f5",
+      "gitBlob": "4391a574c046d1f66bd646f60e0b5014faa55247"
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-source19-mac-grid-ledger/request-gap-counterexample.py",
+      "bytes": 2256,
+      "sha256": "6c241e9d9d9570821cf003d4bdeaf55ebbe9177cfb9615edeacf85a80690a66e",
+      "gitBlob": "5bd4a747f17458b014ddbce91202d982086e3d52"
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-source19-mac-grid-ledger/request-gap-counterexample.json",
+      "bytes": 1159,
+      "sha256": "b298ba322caf141bf73ae488c1944b8abe0f403cf94480568a22407db1311f73",
+      "gitBlob": "fd5f5d1b834c87c3a1394076d3a6da3c9deaca7d"
+    }
+  ]
+}

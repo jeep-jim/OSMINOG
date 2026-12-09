@@ -1,0 +1,154 @@
+{
+  "schema": "mouse665-independent-source19-backend-integration-v1",
+  "reviewer": "/root/native_capture_menu",
+  "decision": "APPROVE_EXACT_INTEGRATION",
+  "checkout": "/mouse65-artifacts/source19-prep",
+  "head": "c1cd7a99ad74679eb52210f64e4fd44992db7665",
+  "tree": "2d2078bb47a28d9a84e6690c4355a143c7d1392b",
+  "actualRemoteSource18Base": "2d9230e32e9f6a58782b0db0c313d2c172363121",
+  "backendOriginal": "48e5926e78d557e44285da437392383b24914316",
+  "backendOriginalTree": "d7364477c9c1f5543e5866d02a98e979bdc14eef",
+  "metadataIntegratedCommit": "f778ad1802301e1a517f09430555edd1494182cc",
+  "sourcePathCount": 19,
+  "backendCodeFileCount": 6,
+  "backendRuntimeFileCount": 4,
+  "allBackendAndEvidenceBytesMatchOriginal": [
+    {
+      "path": "desktop/mouse-extension-defaults.cjs",
+      "bytes": 1423,
+      "sha256": "04b14269843b0510be83871b04da6ab33dd4bc24affeeb3bb01f52ebddcef075",
+      "gitBlob": "3eef6ed8a4158b16a4525c4abfe3b384f0ee48d2"
+    },
+    {
+      "path": "desktop/mouse-extensions.cjs",
+      "bytes": 15692,
+      "sha256": "68e157f1021a35363bceac1a6109499ee4f98725852557ab300235738aa8d95e",
+      "gitBlob": "6bfd41d3336dffd68a3cc9c868b1227f0e2b420b"
+    },
+    {
+      "path": "desktop/mouse-extensions.test.cjs",
+      "bytes": 10625,
+      "sha256": "ca405b766958c4b16e6df9fcfd514e342f1242be825ed6f813f0fb1efe467e21",
+      "gitBlob": "e4448bcadc9cc12afc40f789ce21e40618da1af7"
+    },
+    {
+      "path": "desktop/mouse-web-store-manager.cjs",
+      "bytes": 17418,
+      "sha256": "cfd841488d0a63656e8578387761ba9b59dc321fdabce3f3a4064f912f810efa",
+      "gitBlob": "a7fe2d30b53da16f7d6b5ae05bb2f0da2409ff4e"
+    },
+    {
+      "path": "desktop/mouse-web-store-manager.test.cjs",
+      "bytes": 30545,
+      "sha256": "41ba68feaaaf2848dc81eeb168a6749e117839728ecf71b53a0a4ce092f12ef6",
+      "gitBlob": "56c9c01815c749568ea5ea7997872b4c578a1092"
+    },
+    {
+      "path": "desktop/mouse/extension-defaults/google-translate.crx",
+      "bytes": 1156366,
+      "sha256": "f2717e06e01c458959f5935c45eb2bff9286ca66cff0fc51980803f3a3dbd1fd",
+      "gitBlob": "e0070db4ae6e107d66399f641b8c55774133f343"
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-default-google-translate/before-commit-boundary.json",
+      "bytes": 519,
+      "sha256": "dba9d742216deca6902dc117b0ae8b8855d633772d5c99b4817418cacaab0575",
+      "gitBlob": "237ac039a8f189a65a433a2b0ebc1abcb360b1e0"
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-default-google-translate/before-commit-boundary.log",
+      "bytes": 1475,
+      "sha256": "05f56eebc36d3dd7f8a191d02fd9269e958a03c05db1743aa5fa764f63ce9f5a",
+      "gitBlob": "625c95a2cb6a5feab1dea9694b9d070d17046736"
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-default-google-translate/commit-boundary-followup.json",
+      "bytes": 3721,
+      "sha256": "44d9b7be00112f165cccba429f07e6af6381cbfa12aad0543f3e84d37f8cfd44",
+      "gitBlob": "129b145e6c14d03766c8dd621a301d627b87c9a7"
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-default-google-translate/final-manager-extensions-31.json",
+      "bytes": 431,
+      "sha256": "ac9858c4c26189fdae608d142a597f0877b9d92173b713eb1f27f6551b165c0c",
+      "gitBlob": "db91a2d6802bdfd5359b4d43fdd56281909aeccf"
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-default-google-translate/final-manager-extensions-31.log",
+      "bytes": 3630,
+      "sha256": "40df7448462b6da9dc7b72b73886ad06eae836cdb82c0cffaf8070524935f97e",
+      "gitBlob": "d6ce398857b94c4acc4ac3200f94a193d646b492"
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-default-google-translate/final-source-inspection.json",
+      "bytes": 1520,
+      "sha256": "9942bc327d9b156084fb8fe2dd25d70f92c7bd5cbe5d7a799d4e24f7948fbca7",
+      "gitBlob": "6e3d6f222deddf7edc5bf2d2a88791a939549642"
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-default-google-translate/manager-extensions-30.json",
+      "bytes": 429,
+      "sha256": "a2a4bc2fdb59bf63f3181b81d05c6deb4bf3c2682f787cb3ccf80c3ca3f134bc",
+      "gitBlob": "c7f973e7849509384aed4bceaa40f4adf3d9da9f"
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-default-google-translate/manager-extensions-30.log",
+      "bytes": 3514,
+      "sha256": "e3ebeaa8af0bb831fc45014784e02055bacd6b052a2a4d1e92833332daf19782",
+      "gitBlob": "5415d48bde38f37d54be6c2335d42d24684f1230"
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-default-google-translate/package-provenance.json",
+      "bytes": 1707,
+      "sha256": "9be0c0c995f105fa1f312e3dcd00d210a9968203dc1c1759b312b6fe0e20bdcc",
+      "gitBlob": "61858bc2f5a2cba2ee5c8bb0b7b61a84ce931b4e"
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-default-google-translate/peer-final-cb68.json",
+      "bytes": 7601,
+      "sha256": "54fd54732d3ec998b7b29b0a82bf779ba91bb4bce4ee4064774643d272112bea",
+      "gitBlob": "4f2f28b9caf87ed94d7761577db55e2d285a9ab4"
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-default-google-translate/peer-repro-after-save.cjs",
+      "bytes": 4366,
+      "sha256": "d41ee26e90828cebd18ce0990dd843ccd5f9730106c7ec05ae98b2331a0ae8ee",
+      "gitBlob": "dfc90d020e51a1e6eaa263ab024be305a9be6b91"
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-default-google-translate/peer-repro-after-save.json",
+      "bytes": 2236,
+      "sha256": "ffb5a8ad9c238cb9ca8d4c3a02772365a42055d7eeb18a907b7a1c942f0b2716",
+      "gitBlob": "02eecb3e5e38fb81c5272a5a9752ce7b360e7447"
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-default-google-translate/receipt.json",
+      "bytes": 5257,
+      "sha256": "2c7fdb6202783b819709b7e0d8f39626b7e0359594f5fad5cf523bf8306a38fe",
+      "gitBlob": "0df983594c0d5c94e1a344b8053035f5171610de"
+    }
+  ],
+  "onlyAdditionalChangedPaths": [
+    ".github/workflows/mouse-macos-ui65.yml",
+    "tools/mouse665-macos-native.py"
+  ],
+  "metadataCheck": {
+    "soleChange": "one additive OWNED_FILES block with four entries",
+    "removingNewBlockRestoresExactSource18Bytes": true,
+    "topLevelFunctionASTsIdentical": true,
+    "source18DrawerAndObserverEntriesPreserved": true,
+    "beforeSha256": "146ea201aea1b3015f8bb4e38dc3678ae2b469088d4d7702cbc53a95f7e3fb47",
+    "afterSha256": "12dab0c5e6a7320be905369fd1ff47adbeb276d481246a52fbf2cfa28acdbf02"
+  },
+  "workflowCheck": {
+    "soleChange": "single existing desktop/mouse-extensions.test.cjs argument in editing-tools command",
+    "removingArgumentRestoresExactSource18Bytes": true,
+    "beforeSha256": "8ce6967f67e641420b2c2dfd8ffa4bd9d51a0372180bc5a023c06f48f5d715c1",
+    "afterSha256": "b40443986a604b35a39b4cdb26ccafd06c75089561d8d938e1a33720927733aa"
+  },
+  "sourceCleanBeforeAndAfter": true,
+  "suiteReruns": false,
+  "actualNativeProof": false,
+  "uiFollowupReviewedHere": false,
+  "publicationApproval": false
+}

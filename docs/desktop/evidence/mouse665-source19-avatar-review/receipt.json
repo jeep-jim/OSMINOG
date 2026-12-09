@@ -1,0 +1,85 @@
+{
+  "schema": 1,
+  "reviewer": "/root/owner_fullscreen_restore",
+  "verdict": "SCOPED_APPROVE_PASSIVE_AVATAR_DIAGNOSTICS",
+  "blockers": [],
+  "source": "dbb35ec7bfcb38cc9ab5d3d57633f8ba4e1ad9ce",
+  "sourceTree": "39a2ba109fa82d9ce67a2ac9608ce5f515f884f7",
+  "parent": "90ba7f1dd362071d2cc8647139758ff9f63797a0",
+  "reviewedHead": "78ba102dae3b812e30764d601d01217eacef62c7",
+  "reviewedHeadTree": "d814383fb008556ed158f5dfb714efd7be1a23a3",
+  "scope": "Independent read-only review of frozen dbb35ec7 implementation and 0ee23a99/78ba102d evidence; no suite rerun and no installed-app execution.",
+  "observations": [
+    {
+      "path": "tools/mouse665-update-button.cjs",
+      "lines": [
+        177,
+        213
+      ],
+      "finding": "Published64 version/darwin/test/profile-function guard and existing profile state IPC retained. Optional diagnostic fields only occur while avatarChoicePending is exactly true and the original present/open/modal conjunction is false."
+    },
+    {
+      "path": "tools/mouse665-update-button.cjs",
+      "lines": [
+        183,
+        201
+      ],
+      "finding": "Renderer collection is synchronous after the same profile IPC. It limits values to readiness/privacy/overlay booleans, enumerated states, timestamps and at most16 whitelisted dialog IDs with modal flags. Unknown IDs become other. The same previously owned __mouse657Button.win.webContents performs one evaluation; main adds only process/window/WebContents IDs and synchronous loading getters."
+    },
+    {
+      "path": "tools/mouse665-update-button.cjs",
+      "lines": [
+        197,
+        243
+      ],
+      "finding": "Optional DOM/main getter exceptions become unavailable flags. Profile preservation hash, actual modal predicate, no click before the modal, actual native cancel and completion predicates are unchanged. Successful samples omit passive fields, including a later modal replacing an initial rejected sample."
+    },
+    {
+      "path": "tools/mouse665-update-button.cjs",
+      "lines": [
+        271,
+        395
+      ],
+      "finding": "Default20s/shared deadline, poll interval, native input, capture, profile/update transport and original failure handling/cleanup are unchanged. The change adds no separate read, await, capture, input or I/O after a timeout/refusal."
+    },
+    {
+      "path": "desktop/mouse/avatar-picker.js",
+      "source": "e5c7d8a927fc320db8ff89d9599f438f136f3d23",
+      "finding": "The exact pinned published64 source getter is isOpen:()=>opened; calling it does not open, close, synchronize or mutate the picker.",
+      "gitBlob": "05d039b5bd1a28acefb020eb44fe7282928bf544"
+    },
+    {
+      "path": "tools/mouse665-update-button.test.cjs",
+      "finding": "The full original17-test prefix is byte-exact. Three appended focused VM controls cover rejected pending sample and privacy/no-extra-read, diagnostic getter exceptions, and settled/modal/late-modal success. The original committed log records20 tests/20pass/0fail/0skip; reviewer did not rerun."
+    }
+  ],
+  "preservationMethod": "Reversed only the diagnostic observer block, its one main call-site and its added export in memory; reconstructed entire original driver bytes exactly. Original17-test prefix compared directly. No source or test mutation.",
+  "closure": {
+    "sourceCount": 492,
+    "packagedCount": 226,
+    "changedToolsSourceOwned": true,
+    "changedPackagedRuntime": [],
+    "productionWorkflowMetadataUnchanged": true
+  },
+  "externalReview": {
+    "path": "docs/desktop/evidence/mouse665-predecessor-avatar-observer/independent-review.json",
+    "bytes": 4448,
+    "sha256": "c53c3fb9e723185baf0e003ac888bc1fcd8c1da160fd1a456f17c8c0bbb9ba31"
+  },
+  "externalReviewIsSeparate": true,
+  "testsRerun": false,
+  "nativeInputPerformed": false,
+  "ciStarted": false,
+  "canonicalOrAuthorTreeModified": false,
+  "inspection": {
+    "path": "inspection.json",
+    "bytes": 2109,
+    "sha256": "b6b970c94177c051a89d4b4c4b1f826d0258738c67bc043f085b38eb67e16e5d"
+  },
+  "limits": [
+    "Approval is for passive failure diagnostics only.",
+    "The actual Source18 predecessor-avatar no-click/modal failure remains unresolved; this patch is not evidence of its cause or a runtime repair.",
+    "No installed Mac/Windows acceptance, new native run, build success or release readiness is asserted.",
+    "Current-sample loading/readiness fields cannot establish a past navigation/request correlation."
+  ]
+}

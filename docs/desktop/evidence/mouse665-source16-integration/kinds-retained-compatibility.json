@@ -1,0 +1,82 @@
+{
+  "schema": 1,
+  "scope": "Read-only retained Mac65 probe compatibility and controlled production-function replay; no browser/native acceptance, no new0e9fc316 helper review",
+  "commit": "c995777f86c1012cbfdeac15164ac2375d1ac9a6",
+  "decision": "No retained65 compatibility blocker found",
+  "rows": [
+    {
+      "name": "legacy-only-before",
+      "actualProductionInputHandler": true,
+      "oldPredicate": {
+        "legacyWhiteTone": 80,
+        "selectedWhiteTone": 0,
+        "settingsControl": 0,
+        "legacyWaitForZero": false
+      },
+      "retainedAppearanceFinallyExactRestore": true,
+      "fullStorageExactRestore": true,
+      "selectedPagePayloadMatches": true,
+      "startupPreferenceRestoreMatches": true,
+      "themeTonesPresentAfterRestore": false
+    },
+    {
+      "name": "existing-three-theme-profiles",
+      "actualProductionInputHandler": true,
+      "oldPredicate": {
+        "legacyWhiteTone": 80,
+        "selectedWhiteTone": 0,
+        "settingsControl": 0,
+        "legacyWaitForZero": false
+      },
+      "retainedAppearanceFinallyExactRestore": true,
+      "fullStorageExactRestore": true,
+      "selectedPagePayloadMatches": true,
+      "startupPreferenceRestoreMatches": true,
+      "themeTonesPresentAfterRestore": true
+    }
+  ],
+  "registeredExistingTestsNotExecuted": 5,
+  "sourceHashes": {
+    "desktop/mouse/appearance.js": "240ac5ca92dd5a68a54cb1fd021f624a635172b2526b706ed74e0fd18b98a6f2",
+    "desktop/mouse/temperature.js": "41337f70349cdd71825d0071a8f3fa1373706b4a048dbf8a7a68ce36f9176051",
+    "desktop/mouse/browser.js": "526143c3c6fe1dd77e79652be93e427c9946b3f5bd4553589e563672067d535f",
+    "desktop/mouse-main.cjs": "60601c3f8974926715c6a78940cd137908c51f96c167d1892be26251de0bc047",
+    "desktop/mouse-665-ui-smoke.cjs": "2d45f741cd6acb98278d49729e25012b47f5792883323baf374105cb5d485185",
+    "desktop/mouse-665-notebook-smoke.cjs": "24a026182c70dcce9af653c416f4dfcb6833d73c45d176015f31758e25da2e5e",
+    "desktop/mouse-665-tools-smoke.cjs": "e5c8ff842300f45ca7a769bcda0de44ce6064c3984da89c949bd82d79ee60ad3",
+    "desktop/mouse-665-appearance-smoke.cjs": "f2fbb257c9a58e9c92829646058baf1c7f9063b114254f569971e3e983403ac0",
+    "desktop/mouse-665-capture-smoke.cjs": "a6fe70b07508e0133afd657f84cd1760f986b8a0f3d1f1394a4d487ad3a2fd96",
+    "tools/mouse665-macos-core.py": "4919d14ee04ec48af8596a1a157a0c0b423a252b141a140e8edc7e20b1008c35",
+    "tools/mouse665-notebook-core.py": "2597adeb010c8310d8efd884c84c5c1f0c569ff7dc952676f9996ae5ad4cb9cb",
+    "tools/mouse665-controls-evidence.py": "897a90ea73d92818d47c8333d6548058ad408628d1fd302da31c1da76de822bc"
+  },
+  "callgraph": {
+    "ui": "mouse665-macos-core.py → --mouse-660-ui-smoke/read → mouse-main Mac6.0.65 branch → mouse-665-ui-smoke.cjs",
+    "notebook": "mouse665-notebook-core.py → --mouse-662-notebook-smoke/read → mouse-main Mac6.0.65 branch → mouse-665-notebook-smoke.cjs",
+    "tools": "notebook WRITE only → mouse-665-tools-smoke.cjs → avatar overlay, appearance surfaces/sampler, extensions",
+    "capture": "notebook WRITE only → mouse-665-capture-smoke.cjs (canvas tools, not tone controls)",
+    "retainedAppearanceReadback": "full appearance before===restored; no legacy whiteTone/tones-only shape",
+    "updaterFixture": "imports637 readback/openUpdateFromSettings/assertDescription; does not call legacy assertWindow"
+  },
+  "historicalFindings": [
+    {
+      "file": "desktop/mouse-637-features-smoke.cjs",
+      "lines": [
+        12,
+        62,
+        208,
+        210
+      ],
+      "finding": "selectTone waits on legacy appearance.whiteTone and assertAppearance expects only paneMode/whiteTone; exact packaged-version guard requires6.0.56 onMac, not a65 runner action"
+    },
+    {
+      "file": "desktop/mouse-642-controls-smoke.cjs",
+      "lines": [
+        12,
+        53
+      ],
+      "finding": "appearanceReadback calls whiteColor/blackColor without selected theme; exact packaged-version guard requires6.0.56 onMac; not invoked by65 runner"
+    }
+  ],
+  "workingTreesUnmodified": true
+}

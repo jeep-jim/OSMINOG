@@ -41,15 +41,17 @@ function workload(version,platform='win32',arch='x64',latency=12){
    const offset=total===20?0:2000,clock=(at,origin)=>({wallAt:10000+offset+at,performanceBefore:10000+offset+at-origin,performanceAfter:10000+offset+at-origin+.1,timeOrigin:origin});
    const native=pages.map(page=>({tabId:page.id,index:page.index,desk:page.desk,webContentsId:page.webContentsId,visible:page.index<4,parentVisible:true,cachedVisible:page.index<4,attached:page.index<4}));
    const request={event:'request',to:1,generation:3,clock:clock(102,8000)},complete={event:'complete',to:1,generation:3,clock:clock(400,8000)};request.performanceNow=request.clock.performanceBefore;complete.performanceNow=complete.clock.performanceBefore;
-   const motion={enabled:true,generation:3,goal:1,phase:'open',clock:clock(405,8000),request,complete},state=at=>({at:offset+at,native:copy(native),shellLast:true,held:false,ui:{open:true,presentation:'live-overlay',usesLivePages:true,holdsNative:false,motion:'open',snapshotCount:0,motionEvidence:{...copy(motion),clock:clock(at,8000)}}});
+   const motion={enabled:true,generation:3,goal:1,phase:'open',clock:clock(405,8000),request,complete},state=at=>({at:offset+at,observation:{start:clock(at-1,10000),end:clock(at,10000)},native:copy(native),shellLast:true,held:false,ui:{open:true,presentation:'live-overlay',usesLivePages:true,holdsNative:false,motion:'open',snapshotCount:0,motionEvidence:{...copy(motion),clock:clock(at,8000)}}});
    const countBefore=total===20?0:4;Object.assign(row,{startedAt:offset,elapsedMs:1200,countsBefore:{capturePage:countBefore},counts:{capturePage:4}});
-   row.nora={presentation:'live-overlay',nativeBefore:native,restored:copy(native),before:[1,1,1,1,1],after:[2,2,2,2,2],surfaceCalls:[],captureCalls:4,beforeMotion:{enabled:true,generation:2,goal:0,phase:'closed',clock:clock(100,8000)},opened:state(405),remained:state(1060),
+   row.nora={presentation:'live-overlay',nativeBefore:native,restored:copy(native),before:[1,1,1,1,1],after:[2,2,2,2,2],surfaceCalls:[],captureCalls:4,beforeMotion:{enabled:true,generation:2,goal:0,phase:'closed',clock:clock(100,8000)},beforeObservation:{start:clock(98,10000),end:clock(100,10000)},opened:state(405),remained:state(1060),
     captureLedger:{schema:1,source:'actual guest WebContents.capturePage',limit:64,dropped:0,closed:true,pid:2222,shellWebContentsId:2,stage:total,countBefore,countAfter:countBefore+4,start:clock(101,10000),end:clock(1061,10000),
      records:native.slice(0,4).map((page,index)=>({sequence:index+1,clock:clock(410+index,10000),native:copy(page),activeDesk:page.desk,previewPending:true,capture:{argumentCount:2,rectangleUndefined:true,optionKeys:['stayAwake','stayHidden'],stayHidden:true,stayAwake:false}}))}};
+   const sent=clock(401,8000);row.nora.captureLedger.droppedRequests=0;row.nora.captureLedger.requests=[{schema:1,source:'actual mouse:desktops previews IPC',sequence:1,pid:2222,senderWebContentsId:2,senderMainFrame:true,frame:{processId:17,routingId:8},received:clock(404,10000),renderer:{schema:1,enabled:true,current:{generation:3,goal:1,phase:'open',performanceNow:sent.performanceBefore,clock:sent},request:copy(request),complete:copy(complete)}}];
+   for(const record of row.nora.captureLedger.records)record.previewObservation={requestSequence:1,tabId:record.native.tabId,webContentsId:record.native.webContentsId};
   }
   return row;
  });
- return{version,platform,arch,...(version===pins.version&&platform==='win32'?{pid:2222,shellWebContentsId:2}:{}),ok:true,restored:true,renderFailures:[],budgetMs:200000,stages};
+ return{version,platform,arch,...(version===pins.version&&platform==='win32'?{pid:2222,shellWebContentsId:2,shellFrame:{processId:17,routingId:8}}:{}),ok:true,restored:true,renderFailures:[],budgetMs:200000,stages};
 }
 function pair(){return{baseline:workload(pins.oldVersion),candidate:workload(pins.version,'win32','x64',13),platform:'win32',arch:'x64'};}
 function timing(stage,values){assert.equal(values.length,stage.switches.length);stage.switches.forEach((row,index)=>{row.elapsedMs=values[index];});stage.switchLatencyMs=api.distribution(values);}

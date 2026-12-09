@@ -1,0 +1,14 @@
+{
+  "command": [
+    "node",
+    "--test",
+    "tools/mouse665-update-button.test.cjs"
+  ],
+  "cwd": "/tmp/mouse65-update-button-avatar-observer",
+  "startedUtc": "2026-12-08T12:58:51.561276+00:00",
+  "elapsedSeconds": 0.31626850299653597,
+  "exitCode": 0,
+  "log": "/tmp/mouse65-update-button-avatar-observer-validation/update-button-focused.log",
+  "bytes": 1997,
+  "sha256": "578990c02b89dbca4e363c80bae0811fe2ce3da8655721337ed428adef7d88a5"
+}

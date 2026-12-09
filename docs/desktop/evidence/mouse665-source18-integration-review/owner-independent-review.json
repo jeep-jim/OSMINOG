@@ -1,0 +1,198 @@
+{
+  "schema": "mouse65-source18-owner-independent-review/v1",
+  "reviewedCommit": "363e70d7c2157a3bfa108f3ef8d384201331eb34",
+  "parent": "3be3fd9179bef4f51c083b4a8d33d51bbf9208d8",
+  "tree": "9a116d54f81caf6e38694e89f228163cf20ab75e",
+  "decision": "APPROVE_SOURCE_INTEGRATION_ONLY",
+  "concreteBlockers": [],
+  "readOnlyForeignTree": true,
+  "cleanBeforeAndAfter": true,
+  "cssReview": {
+    "genericSelector": "dialog",
+    "genericSpecificity": [
+      0,
+      0,
+      1
+    ],
+    "drawerSelector": ":root[data-platform=darwin] #room-tabs-panel",
+    "drawerSpecificity": [
+      1,
+      2,
+      0
+    ],
+    "specificityBasis": "CSS specificity (IDs, classes/attributes/pseudo-classes, types); :root and data-platform each contribute one middle-column unit.",
+    "stylesheetOrderZeroBased": {
+      "mac-polish.css": 4,
+      "room-tabs.css": 54
+    },
+    "onlyProductChange": [
+      "backdrop-filter:none",
+      "-webkit-backdrop-filter:none"
+    ],
+    "themes": [
+      "light",
+      "dark",
+      "glass with light base",
+      "glass with dark base"
+    ],
+    "themeIndependentSelector": true,
+    "panelUsesOpaqueRootPalette": true,
+    "rootPaletteAndAppearanceBytesUnchanged": true,
+    "ordinaryDialogRuleBytesUnchanged": true,
+    "ordinaryDialogsOutsideOverrideSelector": true
+  },
+  "producerAndReader": {
+    "actualGetter": "getComputedStyle(#room-tabs-panel)",
+    "prefixedCapability": "CSS.supports(-webkit-backdrop-filter,none), exact bool; supported => none; unsupported => empty string",
+    "sourceSelectorAndDialogTagBound": true,
+    "opaqueRGBAndNoBackgroundImageRequired": true,
+    "openingOpacityStillObservedAsStringBetweenZeroAndOne": true,
+    "nativeInputCaptureAndLifetimeSuffixByteIdentical": true,
+    "readerChangedFunctions": [
+      "drawer"
+    ],
+    "newDrawerPrefixStatements": 4,
+    "allPreviousDrawerStatementsUnchanged": true,
+    "allOtherReaderFunctionASTsUnchanged": true,
+    "pixelTolerance": 2,
+    "newNativeInputsOrFrames": 0,
+    "modifiedUnderlayOrWindowMaskFiles": 0
+  },
+  "unchangedSourceSHA256": {
+    "desktop/mouse/mac-polish.css": "e7d7519ef540773ec74519be970a6634ad5c217199a0c12022f2012855d867e9",
+    "desktop/mouse/appearance.js": "240ac5ca92dd5a68a54cb1fd021f624a635172b2526b706ed74e0fd18b98a6f2",
+    "desktop/mouse/appearance.css": "747830367bd65c02d20558bc94ba5e4668bc4b4d87bbf5525d9d086055335409",
+    "desktop/mouse/chrome-glass.css": "b98cef390281b63f3457bb427c426a8de53c21676ba48016e8119a50e69d6c3b",
+    "desktop/mouse/room-tabs.js": "6eb26b2633ea79c616d52a69f5e58807d0e4191c754508698c61bd56df6f67d6",
+    "desktop/mouse-smoke-frames.cjs": "0336ed6d9815047659dcc3993e702954e414a58dc6e4a59ae698bf6c3e167cba",
+    "desktop/mouse-665-sidebar-underlay.cjs": "3cab23871cd9784c6a972732647174ff36983fa9598dbb35b3afe86765d1f955",
+    "tools/mouse665-sidebar-underlay-evidence.py": "71aa621c5a5220eccb49cd82cd837c7a6c6b257947af8a60d95ef6061738da89",
+    "desktop/mouse-665-window-clip.cjs": "94dcc603d13d6755a783433800693ac5a4193474f7e787dae53e2d6fff61f172",
+    "tools/mouse665-window-clip-evidence.py": "012e60dc7a3b761c40ecc96c2f6c83fc3d00c218e770b2468d34f3f7a7209c15",
+    "desktop/mouse-native/test-window-clip.h": "e943d7b614ccea373f8a8d6ec3c1afc96a35084f2f077f666bf5a869167b541c",
+    "desktop/mouse-665-escape-evidence.cjs": "2754e5c04f8a62184d6dcec2aac0a6dcf943f139b38868da47a72398af1ba746",
+    "desktop/mouse-665-workspace-restore-smoke.cjs": "36fb3bcc5333626f4f48846961520ee9904fb8a14cd23b9ebba2917f3b0c3f3e",
+    "tools/mouse665-workspace-restore-evidence.py": "615a58ab8dd02cff31c0fc26a1348654c316fb4ebb28fcef855add5a10753bdb"
+  },
+  "changedCodeSHA256": {
+    "desktop/mouse-665-fullscreen-smoke.cjs": "841faaeb90423d3d9485b310802e9a9c29d87c21d5bf7d9fc64554c24c45cdfe",
+    "desktop/mouse-room-tabs.test.cjs": "a37a62beb019bf39951cd460ab591b00d644d537943a55e6d12a2a419d013cd3",
+    "desktop/mouse/room-tabs.css": "bcedf74f70ff23092d7ba77e3d422b67f3345c1f09259eaf9a23ce3e0841cb2b",
+    "tools/mouse-room-tabs-ui-check.cjs": "74d3a9a22a412198dc39a0920268d0e4b4f5b9dd0e7a0b446ef8788fac748f00",
+    "tools/mouse665-fullscreen-evidence.py": "03e877200165d7d0565276329e662acf4b9de1da87bb8c31c67b955f1fea85cf",
+    "tools/mouse665-macos-native.py": "393b5814a917fa2fe788a4a8ca16c180918d9fc38174c7b81f3de45e49579638",
+    "tools/test_mouse665_owner_evidence.py": "1c3af6c1890b07fb13d5f5bda3a8408eb816751baf7198e5014261f0a34e5664",
+    "tools/test_mouse665_sidebar_underlay.py": "d7ac3cc359959d10ca2e820e3b091f448b6ea4a280e56900dc1c5f6c1a8fd6f8"
+  },
+  "sourceClosure": {
+    "allEightChangedCodeFilesOwned": true,
+    "ownedFileCount": 470,
+    "packagedFileCount": 217,
+    "genericDialogStylesheetIncludedInPackagedHashes": true
+  },
+  "verifiedOriginalMembers": [
+    {
+      "name": "mouse65-owner/mouse665-fullscreen.json",
+      "bytes": 2382316,
+      "sha256": "f20dd6cfeed51b332bfda2614d7a51a8e404a0bc1fe4b93beebc1cbcdf8c4518",
+      "crc32": 360476266
+    },
+    {
+      "name": "mouse65-owner/owner-write-failure.json",
+      "bytes": 1335,
+      "sha256": "3c9181ea65e0cb1f0b636ca2fe70cfd9bc0f22f61327c4568116d7a924b0aceb",
+      "crc32": 3018952148
+    },
+    {
+      "name": "mouse65-owner/package-inspection.json",
+      "bytes": 63603,
+      "sha256": "a7399b24e23bb59b93fe168ab2479b7b6968fbc26fed7e428dcb0d9a980d8eab",
+      "crc32": 4144349138
+    },
+    {
+      "name": "mouse65-owner/mouse665-fullscreen-sidebar-preview.png",
+      "bytes": 113203,
+      "sha256": "b3f5ccf621a00bc9ef0f961a9f9d12704d78c0838ec442cb36f302c134f90ed7",
+      "crc32": 4219365792
+    },
+    {
+      "name": "mouse65-owner/mouse665-fullscreen-sidebar-preview-display.png",
+      "bytes": 162564,
+      "sha256": "6a933c1924437d369d95bf628172259a81eaf115e151bfdc89e4dcd689d8326d",
+      "crc32": 3070335941
+    },
+    {
+      "name": "mouse65-owner/mouse665-fullscreen-sidebar-preview-shell.png",
+      "bytes": 85271,
+      "sha256": "5dc59b1fb45202a0c7a0c3e5101616570422272159392d339b8d84dba691212f",
+      "crc32": 3485160286
+    },
+    {
+      "name": "mouse65-owner/mouse665-fullscreen-sidebar-underlay.png",
+      "bytes": 83736,
+      "sha256": "27135cfdceb28ed4635308625c8f6e40e326e37a3eb9969edd8af31e3a66b889",
+      "crc32": 1114914933
+    },
+    {
+      "name": "mouse65-owner/mouse665-fullscreen-sidebar-underlay-display.png",
+      "bytes": 132331,
+      "sha256": "870794c1ca6f1d0f6b0063677265025d9233d1df6ace548cfe4f36ff2d983821",
+      "crc32": 1919682805
+    },
+    {
+      "name": "mouse65-owner/mouse665-fullscreen-sidebar-underlay-attempt-5-page-9-before.png",
+      "bytes": 8050,
+      "sha256": "209cd4198f6237dbb21004779b83c20c72709794e40081db096f52353daf1151",
+      "crc32": 2426802390
+    },
+    {
+      "name": "mouse65-owner/mouse665-fullscreen-sidebar-underlay-attempt-5-page-12-before.png",
+      "bytes": 7164,
+      "sha256": "b4205ba2ef23eb2b9044683c57a0819f67a1b9ac1601843658b749f8caacd111",
+      "crc32": 2633398560
+    },
+    {
+      "name": "mouse65-owner/mouse665-fullscreen-sidebar-underlay-attempt-5-page-9-after.png",
+      "bytes": 8050,
+      "sha256": "209cd4198f6237dbb21004779b83c20c72709794e40081db096f52353daf1151",
+      "crc32": 2426802390
+    },
+    {
+      "name": "mouse65-owner/mouse665-fullscreen-sidebar-underlay-attempt-5-page-12-after.png",
+      "bytes": 7164,
+      "sha256": "b4205ba2ef23eb2b9044683c57a0819f67a1b9ac1601843658b749f8caacd111",
+      "crc32": 2633398560
+    }
+  ],
+  "focusedValidation": {
+    "tests": 2,
+    "passed": 2,
+    "failed": 0,
+    "scope": [
+      "new paired reader surface and strict type negative controls",
+      "unchanged full original Source17 46-pixel refusal"
+    ],
+    "originalComparison": {
+      "compared": 243694,
+      "opaqueMismatches": 24,
+      "alphaMismatches": 22,
+      "alphaCompositionSamples": 84,
+      "tolerance": 2,
+      "completionFieldSynthesized": false
+    },
+    "log": {
+      "name": "focused-reader.log",
+      "bytes": 574,
+      "sha256": "ce15f12f06ef02142281e2152b1347f40847a07dc973ac885928b9f776ad6c23"
+    }
+  },
+  "limits": {
+    "nativeSuccessorExecuted": false,
+    "localRealChromiumExecuted": false,
+    "playwrightExecutableExists": false,
+    "systemChromiumEngineExists": false,
+    "causalContributionOfBackdropFilterToOriginal46Pixels": "not established; actual successor required",
+    "originalSource17OwnerRemains": "FAILURE",
+    "broadSuitesRepeated": false
+  }
+}

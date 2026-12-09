@@ -1,0 +1,93 @@
+✖ durable installed helper observes queued native state before cleanup even when no request runs (240.43684ms)
+✖ durable installed helper distinguishes entered acquisition from a returned OS frame (237.050775ms)
+▶ durable installed helper saves the original first frame before an editor timeout on either request route
+  ✖ native-serial (227.394158ms)
+  ✖ serial-zero (228.079051ms)
+✖ durable installed helper saves the original first frame before an editor timeout on either request route (456.541368ms)
+▶ durable installed helper keeps original OS errors and frames rejected by later assertions distinct
+  ✖ acquire-error (270.423845ms)
+  ✖ postflight-error (233.561268ms)
+✖ durable installed helper keeps original OS errors and frames rejected by later assertions distinct (506.317757ms)
+✔ durable installed helper cannot replace an original timeout with an observation write error (232.894134ms)
+✖ durable installed helper bounds its event history while always retaining the latest pre-cleanup failure state (229.1702ms)
+ℹ tests 10
+ℹ suites 0
+ℹ pass 1
+ℹ fail 9
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1997.933399
+
+✖ failing tests:
+
+test at desktop/mouse-665-native-capture-priority.test.cjs:73:1
+✖ durable installed helper observes queued native state before cleanup even when no request runs (240.43684ms)
+  TypeError [Error]: Cannot read properties of undefined (reading 'events')
+      at TestContext.<anonymous> (/mouse65-artifacts/source17-native-menu/desktop/mouse-665-native-capture-priority.test.cjs:74:113)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3)
+
+test at desktop/mouse-665-native-capture-priority.test.cjs:78:1
+✖ durable installed helper distinguishes entered acquisition from a returned OS frame (237.050775ms)
+  TypeError [Error]: Cannot read properties of undefined (reading 'events')
+      at TestContext.<anonymous> (/mouse65-artifacts/source17-native-menu/desktop/mouse-665-native-capture-priority.test.cjs:79:117)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+
+test at desktop/mouse-665-native-capture-priority.test.cjs:83:61
+✖ native-serial (227.394158ms)
+  AssertionError [ERR_ASSERTION]: The first returned PNG must survive the subsequent editor timeout
+      at TestContext.<anonymous> (/mouse65-artifacts/source17-native-menu/desktop/mouse-665-native-capture-priority.test.cjs:84:115)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async TestContext.<anonymous> (/mouse65-artifacts/source17-native-menu/desktop/mouse-665-native-capture-priority.test.cjs:83:53)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at desktop/mouse-665-native-capture-priority.test.cjs:83:61
+✖ serial-zero (228.079051ms)
+  AssertionError [ERR_ASSERTION]: The first returned PNG must survive the subsequent editor timeout
+      at TestContext.<anonymous> (/mouse65-artifacts/source17-native-menu/desktop/mouse-665-native-capture-priority.test.cjs:84:115)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async TestContext.<anonymous> (/mouse65-artifacts/source17-native-menu/desktop/mouse-665-native-capture-priority.test.cjs:83:53)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at desktop/mouse-665-native-capture-priority.test.cjs:91:65
+✖ acquire-error (270.423845ms)
+  TypeError [Error]: Cannot read properties of undefined (reading 'events')
+      at TestContext.<anonymous> (/mouse65-artifacts/source17-native-menu/desktop/mouse-665-native-capture-priority.test.cjs:92:108)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async TestContext.<anonymous> (/mouse65-artifacts/source17-native-menu/desktop/mouse-665-native-capture-priority.test.cjs:91:57)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+
+test at desktop/mouse-665-native-capture-priority.test.cjs:91:65
+✖ postflight-error (233.561268ms)
+  TypeError [Error]: Cannot read properties of undefined (reading 'events')
+      at TestContext.<anonymous> (/mouse65-artifacts/source17-native-menu/desktop/mouse-665-native-capture-priority.test.cjs:92:108)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async TestContext.<anonymous> (/mouse65-artifacts/source17-native-menu/desktop/mouse-665-native-capture-priority.test.cjs:91:57)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+
+test at desktop/mouse-665-native-capture-priority.test.cjs:101:1
+✖ durable installed helper bounds its event history while always retaining the latest pre-cleanup failure state (229.1702ms)
+  TypeError [Error]: Cannot read properties of undefined (reading 'events')
+      at TestContext.<anonymous> (/mouse65-artifacts/source17-native-menu/desktop/mouse-665-native-capture-priority.test.cjs:103:27)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)

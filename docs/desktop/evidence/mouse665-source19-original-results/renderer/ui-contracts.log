@@ -1,0 +1,1726 @@
+TAP version 13
+# Subtest: pane focus restores window mode and only owns fullscreen it entered
+ok 1 - pane focus restores window mode and only owns fullscreen it entered
+  ---
+  duration_ms: 1.323362
+  type: 'test'
+  ...
+# Subtest: native fullscreen exit resets focus exactly once
+ok 2 - native fullscreen exit resets focus exactly once
+  ---
+  duration_ms: 0.269806
+  type: 'test'
+  ...
+# Subtest: static HTTPS channel works without any GitHub API access
+ok 3 - static HTTPS channel works without any GitHub API access
+  ---
+  duration_ms: 0.89585
+  type: 'test'
+  ...
+# Subtest: channel fails closed for redirected product, bad size/hash, downgrade and platform
+ok 4 - channel fails closed for redirected product, bad size/hash, downgrade and platform
+  ---
+  duration_ms: 0.514619
+  type: 'test'
+  ...
+# Subtest: network failure is not reported as up-to-date and unknown commands are rejected
+ok 5 - network failure is not reported as up-to-date and unknown commands are rejected
+  ---
+  duration_ms: 1.272223
+  type: 'test'
+  ...
+# Subtest: updater verifies bytes, rejects tampering before installer and applies POSIX file privacy where supported
+ok 6 - updater verifies bytes, rejects tampering before installer and applies POSIX file privacy where supported
+  ---
+  duration_ms: 14.060108
+  type: 'test'
+  ...
+# Subtest: installer is confined to the named installed app and does not disable macOS security
+ok 7 - installer is confined to the named installed app and does not disable macOS security
+  ---
+  duration_ms: 0.361834
+  type: 'test'
+  ...
+# Subtest: private body uses square source cells, white fill and intact purple glasses
+ok 8 - private body uses square source cells, white fill and intact purple glasses
+  ---
+  duration_ms: 0.391922
+  type: 'test'
+  ...
+# Subtest: native screen picker is explicit, one-shot and not a permission bypass
+ok 9 - native screen picker is explicit, one-shot and not a permission bypass
+  ---
+  duration_ms: 0.465875
+  type: 'test'
+  ...
+# Subtest: focused pane restores exact pre-entry frame after AppKit returns an older window size
+ok 10 - focused pane restores exact pre-entry frame after AppKit returns an older window size
+  ---
+  duration_ms: 2.053065
+  type: 'test'
+  ...
+# Subtest: preexisting fullscreen is never assigned pane-owned bounds
+ok 11 - preexisting fullscreen is never assigned pane-owned bounds
+  ---
+  duration_ms: 0.49438
+  type: 'test'
+  ...
+# Subtest: native exit restoration is cancelled when the window has been destroyed
+ok 12 - native exit restoration is cancelled when the window has been destroyed
+  ---
+  duration_ms: 0.571621
+  type: 'test'
+  ...
+# Subtest: a second focus cannot capture transient fullscreen bounds; later entry uses the new frame
+ok 13 - a second focus cannot capture transient fullscreen bounds; later entry uses the new frame
+  ---
+  duration_ms: 0.605882
+  type: 'test'
+  ...
+# Subtest: restore requested during native enter completes after the actual enter event
+ok 14 - restore requested during native enter completes after the actual enter event
+  ---
+  duration_ms: 0.518867
+  type: 'test'
+  ...
+# Subtest: maximized focus restores the underlying normal frame before remaximizing
+ok 15 - maximized focus restores the underlying normal frame before remaximizing
+  ---
+  duration_ms: 0.620699
+  type: 'test'
+  ...
+# Subtest: completed native exit cannot cancel a later independent fullscreen entry
+ok 16 - completed native exit cannot cancel a later independent fullscreen entry
+  ---
+  duration_ms: 2.898023
+  type: 'test'
+  ...
+# Subtest: whole-window fullscreen restores the visible frame without activating a pane
+ok 17 - whole-window fullscreen restores the visible frame without activating a pane
+  ---
+  duration_ms: 0.611527
+  type: 'test'
+  ...
+# Subtest: pane focus inside whole-window fullscreen preserves its independent return frame
+ok 18 - pane focus inside whole-window fullscreen preserves its independent return frame
+  ---
+  duration_ms: 0.50605
+  type: 'test'
+  ...
+# Subtest: native fullscreen exit while a pane is focused resets that pane and restores the outer window
+ok 19 - native fullscreen exit while a pane is focused resets that pane and restores the outer window
+  ---
+  duration_ms: 0.427949
+  type: 'test'
+  ...
+# Subtest: actual Escape routing leaves the pane first and then restores whole-window fullscreen
+ok 20 - actual Escape routing leaves the pane first and then restores whole-window fullscreen
+  ---
+  duration_ms: 1.892162
+  type: 'test'
+  ...
+# Subtest: pending whole-window transitions cannot capture temporary frames and can finish an early exit
+ok 21 - pending whole-window transitions cannot capture temporary frames and can finish an early exit
+  ---
+  duration_ms: 0.678019
+  type: 'test'
+  ...
+# Subtest: maximized whole-window fullscreen restores the normal frame and maximized state
+ok 22 - maximized whole-window fullscreen restores the normal frame and maximized state
+  ---
+  duration_ms: 0.692859
+  type: 'test'
+  ...
+# Subtest: failed or destroyed whole-window transitions retain no stale restoration
+ok 23 - failed or destroyed whole-window transitions retain no stale restoration
+  ---
+  duration_ms: 0.440566
+  type: 'test'
+  ...
+# Subtest: repeated actual View-menu toggles during an unfinished native transition are benign without hiding native errors
+ok 24 - repeated actual View-menu toggles during an unfinished native transition are benign without hiding native errors
+  ---
+  duration_ms: 2.472916
+  type: 'test'
+  ...
+# Subtest: actual classic-tab transition captures only the still-visible prior page and rejects a stale room/request
+ok 25 - actual classic-tab transition captures only the still-visible prior page and rejects a stale room/request
+  ---
+  duration_ms: 4.276769
+  type: 'test'
+  ...
+# Subtest: single-window headers keep all 13 or 100 live tabs with placed windows first around the existing new-tab boundary
+ok 26 - single-window headers keep all 13 or 100 live tabs with placed windows first around the existing new-tab boundary
+  ---
+  duration_ms: 2.38933
+  type: 'test'
+  ...
+# Subtest: single-window fitting retains real favicon width and scrolls overflow instead of hiding the 100th tab
+ok 27 - single-window fitting retains real favicon width and scrolls overflow instead of hiding the 100th tab
+  ---
+  duration_ms: 0.229677
+  type: 'test'
+  ...
+# Subtest: actual header renderer retains the existing + and places it between room and outside tabs
+ok 28 - actual header renderer retains the existing + and places it between room and outside tabs
+  ---
+  duration_ms: 4.875006
+  type: 'test'
+  ...
+# Subtest: moving only a newly created tab to the boundary preserves existing order, side tabs and live objects
+ok 29 - moving only a newly created tab to the boundary preserves existing order, side tabs and live objects
+  ---
+  duration_ms: 0.366707
+  type: 'test'
+  ...
+# Subtest: Source15 fractional final edge receives real end space and an outward scroll target; original visibility guard still rejects it
+ok 30 - Source15 fractional final edge receives real end space and an outward scroll target; original visibility guard still rejects it
+  ---
+  duration_ms: 7.704559
+  type: 'test'
+  ...
+# Subtest: automatic tab reveal rounds toward the hidden edge and leaves already visible/manual positions unchanged
+ok 31 - automatic tab reveal rounds toward the hidden edge and leaves already visible/manual positions unchanged
+  ---
+  duration_ms: 0.276226
+  type: 'test'
+  ...
+# Subtest: actual fitter reveals each side of the sticky + and notices reordered active tabs without resetting manual scroll
+ok 32 - actual fitter reveals each side of the sticky + and notices reordered active tabs without resetting manual scroll
+  ---
+  duration_ms: 0.969792
+  type: 'test'
+  ...
+# Subtest: saved tab order uses live IDs and appends new tabs without duplication
+ok 33 - saved tab order uses live IDs and appends new tabs without duplication
+  ---
+  duration_ms: 0.456877
+  type: 'test'
+  ...
+# Subtest: pane drop exchanges occupied or empty slots without altering original layout
+ok 34 - pane drop exchanges occupied or empty slots without altering original layout
+  ---
+  duration_ms: 0.436506
+  type: 'test'
+  ...
+# Subtest: tab fitting reserves the drag grip, sibling margins and gaps while ignoring overlays and display-none controls
+ok 35 - tab fitting reserves the drag grip, sibling margins and gaps while ignoring overlays and display-none controls
+  ---
+  duration_ms: 0.496071
+  type: 'test'
+  ...
+# Subtest: chrome-only changes preserve capture, wallet, privacy and fixed Dock controls
+ok 36 - chrome-only changes preserve capture, wallet, privacy and fixed Dock controls
+  ---
+  duration_ms: 1.058121
+  type: 'test'
+  ...
+# Subtest: history bookmarks downloads and screenshot move intact into their separate footer group, without duplicates on reload
+ok 37 - history bookmarks downloads and screenshot move intact into their separate footer group, without duplicates on reload
+  ---
+  duration_ms: 0.310078
+  type: 'test'
+  ...
+# Subtest: normalizing existing footer controls keeps Flash after downloads without replacing nodes or click handlers
+ok 38 - normalizing existing footer controls keeps Flash after downloads without replacing nodes or click handlers
+  ---
+  duration_ms: 0.321098
+  type: 'test'
+  ...
+# Subtest: native screenshot requests the complete display including system menu and desktop without changing permission policy
+ok 39 - native screenshot requests the complete display including system menu and desktop without changing permission policy
+  ---
+  duration_ms: 0.318838
+  type: 'test'
+  ...
+# Subtest: compact pane toolbar removes only bookmarked and split duplicates; AI reload precedes provider
+ok 40 - compact pane toolbar removes only bookmarked and split duplicates; AI reload precedes provider
+  ---
+  duration_ms: 1.858805
+  type: 'test'
+  ...
+# Subtest: every pane retains twelve-pixel top and bottom corners at internal and outer edges
+ok 41 - every pane retains twelve-pixel top and bottom corners at internal and outer edges
+  ---
+  duration_ms: 4.080472
+  type: 'test'
+  ...
+# Subtest: reload uses actual loading state with bounded click feedback; full screen changes both controls
+ok 42 - reload uses actual loading state with bounded click feedback; full screen changes both controls
+  ---
+  duration_ms: 0.383585
+  type: 'test'
+  ...
+# Subtest: native fullscreen synchronizes the replacement Settings button and preserves non-Mac maximize controls
+ok 43 - native fullscreen synchronizes the replacement Settings button and preserves non-Mac maximize controls
+  ---
+  duration_ms: 3.652034
+  type: 'test'
+  ...
+# Subtest: reload click pulse stays distinct from actual loading delivered by browser state
+ok 44 - reload click pulse stays distinct from actual loading delivered by browser state
+  ---
+  duration_ms: 6.650903
+  type: 'test'
+  ...
+# Subtest: native reload feedback snapshot waits for renderer convergence, including reduced motion
+ok 45 - native reload feedback snapshot waits for renderer convergence, including reduced motion
+  ---
+  duration_ms: 9.335774
+  type: 'test'
+  ...
+# Subtest: native reload feedback still fails within the existing bound if renderer loading never arrives
+ok 46 - native reload feedback still fails within the existing bound if renderer loading never arrives
+  ---
+  duration_ms: 12.023443
+  type: 'test'
+  ...
+# Subtest: wallet code, administrative IPC and injection are absent from Mac, legacy data untouched
+ok 47 - wallet code, administrative IPC and injection are absent from Mac, legacy data untouched
+  ---
+  duration_ms: 2.845027
+  type: 'test'
+  ...
+# Subtest: native pane mask does not change WebContents viewport and is opt-in for Mouse
+ok 48 - native pane mask does not change WebContents viewport and is opt-in for Mouse
+  ---
+  duration_ms: 2.655555
+  type: 'test'
+  ...
+# Subtest: switching the shell theme refreshes native corner paint without resizing pages, including a Nora hold
+ok 49 - switching the shell theme refreshes native corner paint without resizing pages, including a Nora hold
+  ---
+  duration_ms: 6.663179
+  type: 'test'
+  ...
+# Subtest: visual update snapshots retain the actual app version and never construct transport or installer inputs
+ok 50 - visual update snapshots retain the actual app version and never construct transport or installer inputs
+  ---
+  duration_ms: 8.945391
+  type: 'test'
+  ...
+# Subtest: circular update gate rejects square clipping, weak backdrop, displaced logo, hidden actions and non-native hit targets
+ok 51 - circular update gate rejects square clipping, weak backdrop, displaced logo, hidden actions and non-native hit targets
+  ---
+  duration_ms: 5.103025
+  type: 'test'
+  ...
+# Subtest: Mac update gate keeps every curved text action on the rim in all existing updater states
+ok 52 - Mac update gate keeps every curved text action on the rim in all existing updater states
+  ---
+  duration_ms: 0.855567
+  type: 'test'
+  ...
+# Subtest: Mac update gate rejects icon buttons, missing arc labels and actions moved inside the core
+ok 53 - Mac update gate rejects icon buttons, missing arc labels and actions moved inside the core
+  ---
+  duration_ms: 2.578443
+  type: 'test'
+  ...
+# Subtest: Mac update information is centered inside the circle and returns through its annular Back button
+ok 54 - Mac update information is centered inside the circle and returns through its annular Back button
+  ---
+  duration_ms: 1.781356
+  type: 'test'
+  ...
+# Subtest: OS witnesses use existing circle surfaces and avoid the mascot and circular edges
+ok 55 - OS witnesses use existing circle surfaces and avoid the mascot and circular edges
+  ---
+  duration_ms: 0.565139
+  type: 'test'
+  ...
+# Subtest: same-version presentation opens through native settings with the announcement button hidden and retains the modal handoff
+ok 56 - same-version presentation opens through native settings with the announcement button hidden and retains the modal handoff
+  ---
+  duration_ms: 4.7802
+  type: 'test'
+  ...
+# Subtest: an aborted native presentation run restores every original updater state key without calling the real updater
+ok 57 - an aborted native presentation run restores every original updater state key without calling the real updater
+  ---
+  duration_ms: 0.94939
+  type: 'test'
+  ...
+# Subtest: DOM holes follow actual BrowserWorkspace endpoint snapping and top/side clips, including AI
+ok 58 - DOM holes follow actual BrowserWorkspace endpoint snapping and top/side clips, including AI
+  ---
+  duration_ms: 2.903372
+  type: 'test'
+  ...
+# Subtest: bottom truncation, square panes and native minimum bounds use rectangular holes
+ok 59 - bottom truncation, square panes and native minimum bounds use rectangular holes
+  ---
+  duration_ms: 1.444022
+  type: 'test'
+  ...
+# Subtest: the hole has square top edges and exact 12px circular bottom arcs in workspace coordinates
+ok 60 - the hole has square top edges and exact 12px circular bottom arcs in workspace coordinates
+  ---
+  duration_ms: 0.304078
+  type: 'test'
+  ...
+# Subtest: the shipped overlay uses normalized holes without changing panel descriptors or the Flash rectangle
+ok 61 - the shipped overlay uses normalized holes without changing panel descriptors or the Flash rectangle
+  ---
+  duration_ms: 1.037412
+  type: 'test'
+  ...
+# Subtest: avatar preparation shares the actual page holes before showModal and restores the existing Settings owner
+ok 62 - avatar preparation shares the actual page holes before showModal and restores the existing Settings owner
+  ---
+  duration_ms: 2.056359
+  type: 'test'
+  ...
+# Subtest: live Nora and held room peek reuse exact native page holes and restore the prior compositor owner
+ok 63 - live Nora and held room peek reuse exact native page holes and restore the prior compositor owner
+  ---
+  duration_ms: 0.776818
+  type: 'test'
+  ...
+# Subtest: desktop SVG geometry is the exact pinned MingCute source with its license
+ok 64 - desktop SVG geometry is the exact pinned MingCute source with its license
+  ---
+  duration_ms: 1.918866
+  type: 'test'
+  ...
+# Subtest: Flash, Port, theme and add-window use the same path data as Android
+ok 65 - Flash, Port, theme and add-window use the same path data as Android
+  ---
+  duration_ms: 0.888879
+  type: 'test'
+  ...
+# Subtest: Mac archive folders reuse their glyphs and keep the screenshot action unchanged
+ok 66 - Mac archive folders reuse their glyphs and keep the screenshot action unchanged
+  ---
+  duration_ms: 14.180538
+  type: 'test'
+  ...
+# Subtest: T+ composes the exact text and add icons once while keeping the existing zoom button
+ok 67 - T+ composes the exact text and add icons once while keeping the existing zoom button
+  ---
+  duration_ms: 13.249614
+  type: 'test'
+  ...
+# Subtest: one Mouse ID resolves a current device and sends a request without copying a code or approving RTC
+ok 68 - one Mouse ID resolves a current device and sends a request without copying a code or approving RTC
+  ---
+  duration_ms: 45.226384
+  type: 'test'
+  ...
+# Subtest: a receiving device can request files before selecting any source and joins only a verified accepted reply
+ok 69 - a receiving device can request files before selecting any source and joins only a verified accepted reply
+  ---
+  duration_ms: 31.188825
+  type: 'test'
+  ...
+# Subtest: an incoming request needs an explicit click; the requested file source is selected only after accepting
+ok 70 - an incoming request needs an explicit click; the requested file source is selected only after accepting
+  ---
+  duration_ms: 20.869923
+  type: 'test'
+  ...
+# Subtest: screen requests are hidden while Files requests keep explicit approval and never open Port
+ok 71 - screen requests are hidden while Files requests keep explicit approval and never open Port
+  ---
+  duration_ms: 26.829055
+  type: 'test'
+  ...
+# Subtest: server policy disables ID requests and recent peers still require fresh lookup when allowed
+ok 72 - server policy disables ID requests and recent peers still require fresh lookup when allowed
+  ---
+  duration_ms: 30.328794
+  type: 'test'
+  ...
+# Subtest: accepted receive request waits for the action lane and cannot replace another running session
+ok 73 - accepted receive request waits for the action lane and cannot replace another running session
+  ---
+  duration_ms: 22.612833
+  type: 'test'
+  ...
+# Subtest: local cancellation revokes a pending join guard before its native await resolves
+ok 74 - local cancellation revokes a pending join guard before its native await resolves
+  ---
+  duration_ms: 15.969965
+  type: 'test'
+  ...
+# Subtest: cancellation during create cancels the late server request without resurrecting local pending
+ok 75 - cancellation during create cancels the late server request without resurrecting local pending
+  ---
+  duration_ms: 25.804564
+  type: 'test'
+  ...
+# Subtest: Stop revokes the prepared session immediately even when server cancellation is delayed or fails
+ok 76 - Stop revokes the prepared session immediately even when server cancellation is delayed or fails
+  ---
+  duration_ms: 16.873141
+  type: 'test'
+  ...
+# Subtest: destroy invalidates an incoming acceptance and never joins its late reply
+ok 77 - destroy invalidates an incoming acceptance and never joins its late reply
+  ---
+  duration_ms: 23.126768
+  type: 'test'
+  ...
+# Subtest: native lifecycle cancellation reaches source selection before any request or source is created
+ok 78 - native lifecycle cancellation reaches source selection before any request or source is created
+  ---
+  duration_ms: 21.096674
+  type: 'test'
+  ...
+# Subtest: a declined receive request never stops an unrelated active session
+ok 79 - a declined receive request never stops an unrelated active session
+  ---
+  duration_ms: 18.159188
+  type: 'test'
+  ...
+# Subtest: a failed native binding cancels the request and stops only its prepared session
+ok 80 - a failed native binding cancels the request and stops only its prepared session
+  ---
+  duration_ms: 16.62349
+  type: 'test'
+  ...
+# Subtest: Glass persists independently from colors, survives reload and remains private in incognito
+ok 81 - Glass persists independently from colors, survives reload and remains private in incognito
+  ---
+  duration_ms: 4.612849
+  type: 'test'
+  ...
+# Subtest: invalid material values are refused before changing saved settings or native input
+ok 82 - invalid material values are refused before changing saved settings or native input
+  ---
+  duration_ms: 0.602697
+  type: 'test'
+  ...
+# Subtest: native material stays local while the existing sync document remains compatible and incoming colors preserve it
+ok 83 - native material stays local while the existing sync document remains compatible and incoming colors preserve it
+  ---
+  duration_ms: 4.547258
+  type: 'test'
+  ...
+# Subtest: late native material replies cannot restore stale bars, while OS reduced transparency preserves the requested choice
+ok 84 - late native material replies cannot restore stale bars, while OS reduced transparency preserves the requested choice
+  ---
+  duration_ms: 1.394902
+  type: 'test'
+  ...
+# Subtest: missing or inconsistent native material never paints simulated glass as a successful result
+ok 85 - missing or inconsistent native material never paints simulated glass as a successful result
+  ---
+  duration_ms: 0.45144
+  type: 'test'
+  ...
+# Subtest: Mac visible rooms and Home labels survive Russian-English-Russian changes
+ok 86 - Mac visible rooms and Home labels survive Russian-English-Russian changes
+  ---
+  duration_ms: 3.081459
+  type: 'test'
+  ...
+# Subtest: only the exact saved default for the matching room id gets a display alias
+ok 87 - only the exact saved default for the matching room id gets a display alias
+  ---
+  duration_ms: 1.295458
+  type: 'test'
+  ...
+# Subtest: a real partial Mac bank creates localizable missing rooms and preserves its saved room across reload
+ok 88 - a real partial Mac bank creates localizable missing rooms and preserves its saved room across reload
+  ---
+  duration_ms: 4.923534
+  type: 'test'
+  ...
+# Subtest: padding never renames existing default-looking custom names or changes Windows/Linux defaults
+ok 89 - padding never renames existing default-looking custom names or changes Windows/Linux defaults
+  ---
+  duration_ms: 3.030095
+  type: 'test'
+  ...
+# Subtest: custom room names are literal even when they match product labels
+ok 90 - custom room names are literal even when they match product labels
+  ---
+  duration_ms: 1.472569
+  type: 'test'
+  ...
+# Subtest: Windows and Linux keep their existing vocabulary and technical window title
+ok 91 - Windows and Linux keep their existing vocabulary and technical window title
+  ---
+  duration_ms: 1.923514
+  type: 'test'
+  ...
+# Subtest: window history descriptions and new appearance labels have complete English text
+ok 92 - window history descriptions and new appearance labels have complete English text
+  ---
+  duration_ms: 1.675159
+  type: 'test'
+  ...
+# Subtest: Files markup no longer loads a room-sharing viewer or capture controls
+ok 93 - Files markup no longer loads a room-sharing viewer or capture controls
+  ---
+  duration_ms: 0.685271
+  type: 'test'
+  ...
+# Subtest: Home capacity keeps irregular leaf order and holes, with only outside main windows below
+ok 94 - Home capacity keeps irregular leaf order and holes, with only outside main windows below
+  ---
+  duration_ms: 1.740987
+  type: 'test'
+  ...
+# Subtest: Home empty capacity never promotes background windows and a full room does not duplicate them
+ok 95 - Home empty capacity never promotes background windows and a full room does not duplicate them
+  ---
+  duration_ms: 1.356475
+  type: 'test'
+  ...
+# Subtest: Home native witness accepts captured source and independently hit destination releases for both drag kinds
+ok 96 - Home native witness accepts captured source and independently hit destination releases for both drag kinds
+  ---
+  duration_ms: 10.684331
+  type: 'test'
+  ...
+# Subtest: Home release observer uses the current hit, not the product transfer outcome or desired selector
+ok 97 - Home release observer uses the current hit, not the product transfer outcome or desired selector
+  ---
+  duration_ms: 2.079593
+  type: 'test'
+  ...
+# Subtest: Home pointer witness rejects foreign pointers, targets, geometry, buttons and untrusted releases
+ok 98 - Home pointer witness rejects foreign pointers, targets, geometry, buttons and untrusted releases
+  ---
+  duration_ms: 16.542045
+  type: 'test'
+  ...
+# Subtest: Home witness does not accept an old source-false release without the new original evidence
+ok 99 - Home witness does not accept an old source-false release without the new original evidence
+  ---
+  duration_ms: 2.303022
+  type: 'test'
+  ...
+# Subtest: a foreground incoming request shows verified identity without accepting or enabling any capability
+ok 100 - a foreground incoming request shows verified identity without accepting or enabling any capability
+  ---
+  duration_ms: 11.730055
+  type: 'test'
+  ...
+# Subtest: explicit rejection removes only that request and keeps the remaining inbox state
+ok 101 - explicit rejection removes only that request and keeps the remaining inbox state
+  ---
+  duration_ms: 3.955095
+  type: 'test'
+  ...
+# Subtest: background and private Home never auto-open requests; outside dismissal is not a refusal
+ok 102 - background and private Home never auto-open requests; outside dismissal is not a refusal
+  ---
+  duration_ms: 2.95059
+  type: 'test'
+  ...
+# Subtest: a stale screen request never opens a dialog or creates an actionable Port row
+ok 103 - a stale screen request never opens a dialog or creates an actionable Port row
+  ---
+  duration_ms: 2.043761
+  type: 'test'
+  ...
+# Subtest: completed outside click rejects the visible correction once and releases its overlay without changing the original text
+ok 104 - completed outside click rejects the visible correction once and releases its overlay without changing the original text
+  ---
+  duration_ms: 11.364296
+  type: 'test'
+  ...
+# Subtest: clicks within correction content keep the proposal and replacement remains explicit opt-in
+ok 105 - clicks within correction content keep the proposal and replacement remains explicit opt-in
+  ---
+  duration_ms: 2.52475
+  type: 'test'
+  ...
+# Subtest: cleared classic flag does not accept the old native single page or a pending page viewport resize
+ok 106 - cleared classic flag does not accept the old native single page or a pending page viewport resize
+  ---
+  duration_ms: 1.336558
+  type: 'test'
+  ...
+# Subtest: native grid readiness requires the saved room layout and exact attached visible page geometry, including clip parents
+ok 107 - native grid readiness requires the saved room layout and exact attached visible page geometry, including clip parents
+  ---
+  duration_ms: 1.217076
+  type: 'test'
+  ...
+# Subtest: updater waits within the existing bounded gate until all intended native grid pages arrive and times out if they never arrive
+ok 108 - updater waits within the existing bounded gate until all intended native grid pages arrive and times out if they never arrive
+  ---
+  duration_ms: 1.802047
+  type: 'test'
+  ...
+# Subtest: updater baseline needs two identical qualified snapshots and resets stability after an unready native sample
+ok 109 - updater baseline needs two identical qualified snapshots and resets stability after an unready native sample
+  ---
+  duration_ms: 0.518173
+  type: 'test'
+  ...
+# Subtest: Home timeout retains the actual failed readiness predicates and last sample before cleanup
+ok 110 - Home timeout retains the actual failed readiness predicates and last sample before cleanup
+  ---
+  duration_ms: 1.582854
+  type: 'test'
+  ...
+# Subtest: Home readiness still requires two stable qualified samples after an undecoded picture
+ok 111 - Home readiness still requires two stable qualified samples after an undecoded picture
+  ---
+  duration_ms: 0.678338
+  type: 'test'
+  ...
+# Subtest: Home capacity evidence rejects real-layout mirroring, placed chips and visible empty-cell labels
+ok 112 - Home capacity evidence rejects real-layout mirroring, placed chips and visible empty-cell labels
+  ---
+  duration_ms: 5.480578
+  type: 'test'
+  ...
+# Subtest: Home creation evidence preserves every old guest and pinned split while adding just one window
+ok 113 - Home creation evidence preserves every old guest and pinned split while adding just one window
+  ---
+  duration_ms: 4.563473
+  type: 'test'
+  ...
+# Subtest: the fixed Nora arch keeps its original symmetric silhouette without self-intersections
+ok 114 - the fixed Nora arch keeps its original symmetric silhouette without self-intersections
+  ---
+  duration_ms: 58.22904
+  type: 'test'
+  ...
+# Subtest: native paint preparation consumes no part of the unchanged300ms animation timeline
+ok 115 - native paint preparation consumes no part of the unchanged300ms animation timeline
+  ---
+  duration_ms: 4.898256
+  type: 'test'
+  ...
+# Subtest: failed native paint aborts opening instead of replacing motion with an endpoint
+ok 116 - failed native paint aborts opening instead of replacing motion with an endpoint
+  ---
+  duration_ms: 1.656477
+  type: 'test'
+  ...
+# Subtest: closing or releasing during native paint cannot be resurrected by a late acknowledgement
+ok 117 - closing or releasing during native paint cannot be resurrected by a late acknowledgement
+  ---
+  duration_ms: 2.529312
+  type: 'test'
+  ...
+# Subtest: Nora slides a fixed final contour using transform and opacity animation only
+ok 118 - Nora slides a fixed final contour using transform and opacity animation only
+  ---
+  duration_ms: 2.177632
+  type: 'test'
+  ...
+# Subtest: reversal keeps the same animation player, exact transform progress and fixed dimensions
+ok 119 - reversal keeps the same animation player, exact transform progress and fixed dimensions
+  ---
+  duration_ms: 1.03896
+  type: 'test'
+  ...
+# Subtest: unchanged sync does not remeasure; content expansion grows Nora above its fixed footer
+ok 120 - unchanged sync does not remeasure; content expansion grows Nora above its fixed footer
+  ---
+  duration_ms: 1.458724
+  type: 'test'
+  ...
+# Subtest: window resize changes fixed geometry once without replacing or rewinding the slide
+ok 121 - window resize changes fixed geometry once without replacing or rewinding the slide
+  ---
+  duration_ms: 1.102387
+  type: 'test'
+  ...
+# Subtest: Mac Home fits the observed eight-pixel overflow and restores its preferred grid size without resize feedback
+ok 122 - Mac Home fits the observed eight-pixel overflow and restores its preferred grid size without resize feedback
+  ---
+  duration_ms: 2.403734
+  type: 'test'
+  ...
+# Subtest: reduced motion settles immediately and interrupted release has no stale completion
+ok 123 - reduced motion settles immediately and interrupted release has no stale completion
+  ---
+  duration_ms: 2.166471
+  type: 'test'
+  ...
+# Subtest: initial layer readiness and slow preparation do not consume the300ms slide
+ok 124 - initial layer readiness and slow preparation do not consume the300ms slide
+  ---
+  duration_ms: 1.387057
+  type: 'test'
+  ...
+# Subtest: a fresh closing player commits its full-size layers before starting its unchanged300ms slide
+ok 125 - a fresh closing player commits its full-size layers before starting its unchanged300ms slide
+  ---
+  duration_ms: 1.049691
+  type: 'test'
+  ...
+# Subtest: settled open keeps its current pair until a real close prepares fresh players on the same layers
+ok 126 - settled open keeps its current pair until a real close prepares fresh players on the same layers
+  ---
+  duration_ms: 1.900987
+  type: 'test'
+  ...
+# Subtest: reopening a pending fresh close at its exact endpoint cannot auto-rewind a forward play
+ok 127 - reopening a pending fresh close at its exact endpoint cannot auto-rewind a forward play
+  ---
+  duration_ms: 2.046588
+  type: 'test'
+  ...
+# Subtest: parked open players are released on immediate close, release and reduced motion
+ok 128 - parked open players are released on immediate close, release and reduced motion
+  ---
+  duration_ms: 2.689623
+  type: 'test'
+  ...
+# Subtest: fresh closing remains a current effect at the end boundary before and during pending browser play
+ok 129 - fresh closing remains a current effect at the end boundary before and during pending browser play
+  ---
+  duration_ms: 1.039066
+  type: 'test'
+  ...
+# Subtest: live reversal retains its player and pending effective rate until browser readiness
+ok 130 - live reversal retains its player and pending effective rate until browser readiness
+  ---
+  duration_ms: 1.805516
+  type: 'test'
+  ...
+# Subtest: reopen, release, immediate close and reduced motion cancel every fresh closing preparation stage
+ok 131 - reopen, release, immediate close and reduced motion cancel every fresh closing preparation stage
+  ---
+  duration_ms: 35.974502
+  type: 'test'
+  ...
+# Subtest: repeated close during preparation preserves the open endpoint, then live reversal reuses those players
+ok 132 - repeated close during preparation preserves the open endpoint, then live reversal reuses those players
+  ---
+  duration_ms: 4.624814
+  type: 'test'
+  ...
+# Subtest: a stale document timeline cannot backdate a pending browser play into its endpoint
+ok 133 - a stale document timeline cannot backdate a pending browser play into its endpoint
+  ---
+  duration_ms: 0.842698
+  type: 'test'
+  ...
+# Subtest: startup tracing is opt-in and samples two fixed frames without a continuing frame loop
+ok 134 - startup tracing is opt-in and samples two fixed frames without a continuing frame loop
+  ---
+  duration_ms: 5.280677
+  type: 'test'
+  ...
+# Subtest: ready diagnostics preserve the archived300.003 overshoot and sample the fixed second frame even when it is still invalid
+ok 135 - ready diagnostics preserve the archived300.003 overshoot and sample the fixed second frame even when it is still invalid
+  ---
+  duration_ms: 5.191001
+  type: 'test'
+  ...
+# Subtest: UI completion never waits for diagnostic frames and cancels an unobserved ready sample
+ok 136 - UI completion never waits for diagnostic frames and cancels an unobserved ready sample
+  ---
+  duration_ms: 11.918331
+  type: 'test'
+  ...
+# Subtest: release, immediate close and reduced motion cancel either pending diagnostic frame
+ok 137 - release, immediate close and reduced motion cancel either pending diagnostic frame
+  ---
+  duration_ms: 7.247832
+  type: 'test'
+  ...
+# Subtest: stale diagnostic callbacks cannot overwrite the handle of a live reversal or a new player pair
+ok 138 - stale diagnostic callbacks cannot overwrite the handle of a live reversal or a new player pair
+  ---
+  duration_ms: 3.219505
+  type: 'test'
+  ...
+# Subtest: both movement and shade identities guard promise resolution and each diagnostic frame
+ok 139 - both movement and shade identities guard promise resolution and each diagnostic frame
+  ---
+  duration_ms: 2.679211
+  type: 'test'
+  ...
+# Subtest: the32-entry trace ring retains every stage of the latest fresh close with both fixed observations
+ok 140 - the32-entry trace ring retains every stage of the latest fresh close with both fixed observations
+  ---
+  duration_ms: 2.541305
+  type: 'test'
+  ...
+# Subtest: close, release and reduced motion cancel every pending preparation stage
+ok 141 - close, release and reduced motion cancel every pending preparation stage
+  ---
+  duration_ms: 8.825812
+  type: 'test'
+  ...
+# Subtest: desktop preview IPC and image insertion wait for a completed opening and matching generation
+ok 142 - desktop preview IPC and image insertion wait for a completed opening and matching generation
+  ---
+  duration_ms: 22.232632
+  type: 'test'
+  ...
+# Subtest: live Nora starts the unchanged player before any preview and never waits for a snapshot capture
+ok 143 - live Nora starts the unchanged player before any preview and never waits for a snapshot capture
+  ---
+  duration_ms: 1.125019
+  type: 'test'
+  ...
+# Subtest: installed65 Nora capture reads its actual modal heading without assuming a solid arch or unshaded toolbar
+ok 144 - installed65 Nora capture reads its actual modal heading without assuming a solid arch or unshaded toolbar
+  ---
+  duration_ms: 75.044845
+  type: 'test'
+  ...
+# Subtest: Mac material exposes independently requested bars and preserves the selected dark/light base
+ok 145 - Mac material exposes independently requested bars and preserves the selected dark/light base
+  ---
+  duration_ms: 1.903595
+  type: 'test'
+  ...
+# Subtest: system reduced transparency removes the native material and can restore the unchanged request
+ok 146 - system reduced transparency removes the native material and can restore the unchanged request
+  ---
+  duration_ms: 0.348793
+  type: 'test'
+  ...
+# Subtest: malformed requests cannot change the native theme, material, or published state
+ok 147 - malformed requests cannot change the native theme, material, or published state
+  ---
+  duration_ms: 0.561418
+  type: 'test'
+  ...
+# Subtest: unsupported and failed native APIs cannot claim an active material
+ok 148 - unsupported and failed native APIs cannot claim an active material
+  ---
+  duration_ms: 0.33426
+  type: 'test'
+  ...
+# Subtest: closing the owned window detaches OS listeners and rejects a late request
+ok 149 - closing the owned window detaches OS listeners and rejects a late request
+  ---
+  duration_ms: 0.222882
+  type: 'test'
+  ...
+# Subtest: context splits the clicked pane even when another pane is active
+ok 150 - context splits the clicked pane even when another pane is active
+  ---
+  duration_ms: 1.964035
+  type: 'test'
+  ...
+# Subtest: context grid preserves the clicked tab and supports two stacked windows
+ok 151 - context grid preserves the clicked tab and supports two stacked windows
+  ---
+  duration_ms: 0.38068
+  type: 'test'
+  ...
+# Subtest: closed, side and invalid targets cannot redirect layout commands to another pane
+ok 152 - closed, side and invalid targets cannot redirect layout commands to another pane
+  ---
+  duration_ms: 0.259358
+  type: 'test'
+  ...
+# Subtest: empty panes can split while a disposed listener cannot change a layout
+ok 153 - empty panes can split while a disposed listener cannot change a layout
+  ---
+  duration_ms: 1.503943
+  type: 'test'
+  ...
+# Subtest: shell context flushes the real layout before opening its native menu
+ok 154 - shell context flushes the real layout before opening its native menu
+  ---
+  duration_ms: 4.185663
+  type: 'test'
+  ...
+# Subtest: footer layout preserves the current pane order instead of moving its active tab first
+ok 155 - footer layout preserves the current pane order instead of moving its active tab first
+  ---
+  duration_ms: 0.304096
+  type: 'test'
+  ...
+# Subtest: queued native actions reject missing or changed desk and changed pane binding
+ok 156 - queued native actions reject missing or changed desk and changed pane binding
+  ---
+  duration_ms: 0.474143
+  type: 'test'
+  ...
+# Subtest: empty-pane action is revalidated after restoring fullscreen before it can split new content
+ok 157 - empty-pane action is revalidated after restoring fullscreen before it can split new content
+  ---
+  duration_ms: 0.295972
+  type: 'test'
+  ...
+# Subtest: native Mouse menu adds current-page favorites and retains legacy link/image/edit callbacks
+ok 158 - native Mouse menu adds current-page favorites and retains legacy link/image/edit callbacks
+  ---
+  duration_ms: 117.529052
+  type: 'test'
+  ...
+# Subtest: home, document and empty panes offer targeted split/grid with both two-pane orientations
+ok 159 - home, document and empty panes offer targeted split/grid with both two-pane orientations
+  ---
+  duration_ms: 69.878918
+  type: 'test'
+  ...
+# Subtest: unplaced tabs remain actionable; AI side lane cannot split or replace the main layout
+ok 160 - unplaced tabs remain actionable; AI side lane cannot split or replace the main layout
+  ---
+  duration_ms: 54.776546
+  type: 'test'
+  ...
+# Subtest: a stale native menu cannot affect another desktop, removed tab, navigation or reloaded private shell
+ok 161 - a stale native menu cannot affect another desktop, removed tab, navigation or reloaded private shell
+  ---
+  duration_ms: 79.072764
+  type: 'test'
+  ...
+# Subtest: trusted IPC rejects invalid coordinates and foreign tabs; private favorites use only their own Library
+ok 162 - trusted IPC rejects invalid coordinates and foreign tabs; private favorites use only their own Library
+  ---
+  duration_ms: 88.676794
+  type: 'test'
+  ...
+# Subtest: menu icons are small grayscale coverage bitmaps with distinct visible grid orientations
+ok 163 - menu icons are small grayscale coverage bitmaps with distinct visible grid orientations
+  ---
+  duration_ms: 19.102024
+  type: 'test'
+  ...
+# Subtest: layout-only popup reports its actual preset, preserves tab order and settles only when native menu closes
+ok 164 - layout-only popup reports its actual preset, preserves tab order and settles only when native menu closes
+  ---
+  duration_ms: 56.243622
+  type: 'test'
+  ...
+# Subtest: native pin command follows the selected pane and disables actions that would change its geometry
+ok 165 - native pin command follows the selected pane and disables actions that would change its geometry
+  ---
+  duration_ms: 102.02566
+  type: 'test'
+  ...
+# Subtest: closed native window cleanup avoids its destroyed getter and still closes every guest through BrowserWorkspace.dispose
+ok 166 - closed native window cleanup avoids its destroyed getter and still closes every guest through BrowserWorkspace.dispose
+  ---
+  duration_ms: 55.773656
+  type: 'test'
+  ...
+# Subtest: tab mute changes only its live WebContents and a stale menu cannot mute a newly navigated page
+ok 167 - tab mute changes only its live WebContents and a stale menu cannot mute a newly navigated page
+  ---
+  duration_ms: 68.267879
+  type: 'test'
+  ...
+# Subtest: Mac tray checkbox persists per site beside mute and does not alter audio or another profile
+ok 168 - Mac tray checkbox persists per site beside mute and does not alter audio or another profile
+  ---
+  duration_ms: 110.486016
+  type: 'test'
+  ...
+# Subtest: Mac tray checkbox refuses stale URL, room, shell and privacy targets and is absent for internal pages or other platforms
+ok 169 - Mac tray checkbox refuses stale URL, room, shell and privacy targets and is absent for internal pages or other platforms
+  ---
+  duration_ms: 164.032212
+  type: 'test'
+  ...
+# Subtest: Mac grid selection follows actual preset geometry and orientation regardless of leaf IDs, with one custom indicator
+ok 170 - Mac grid selection follows actual preset geometry and orientation regardless of leaf IDs, with one custom indicator
+  ---
+  duration_ms: 39.930342
+  type: 'test'
+  ...
+# Subtest: Nora captures the visible classic page without changing the saved grid or capturing hidden AI pages
+ok 171 - Nora captures the visible classic page without changing the saved grid or capturing hidden AI pages
+  ---
+  duration_ms: 15.171887
+  type: 'test'
+  ...
+# Subtest: fractional panes use the exact captured native endpoints when Nora opens
+ok 172 - fractional panes use the exact captured native endpoints when Nora opens
+  ---
+  duration_ms: 6.397817
+  type: 'test'
+  ...
+# Subtest: a capture rounded by width instead of native endpoints is rejected before Nora takes a hold
+ok 173 - a capture rounded by width instead of native endpoints is rejected before Nora takes a hold
+  ---
+  duration_ms: 1.778056
+  type: 'test'
+  ...
+# Subtest: a subpixel layout change crossing a native endpoint rejects the captured Nora background
+ok 174 - a subpixel layout change crossing a native endpoint rejects the captured Nora background
+  ---
+  duration_ms: 1.622847
+  type: 'test'
+  ...
+# Subtest: a fractional layout change within the same native endpoints preserves the valid capture
+ok 175 - a fractional layout change within the same native endpoints preserves the valid capture
+  ---
+  duration_ms: 1.812275
+  type: 'test'
+  ...
+# Subtest: popover decodes exact-size surfaces before holding native input and retains them until native restoration
+ok 176 - popover decodes exact-size surfaces before holding native input and retains them until native restoration
+  ---
+  duration_ms: 1.79851
+  type: 'test'
+  ...
+# Subtest: decoded snapshots leave native pages visible until actual readback acknowledges the same packet
+ok 177 - decoded snapshots leave native pages visible until actual readback acknowledges the same packet
+  ---
+  duration_ms: 2.635197
+  type: 'test'
+  ...
+# Subtest: unpainted or cancelled readback cannot hide native pages or revive a released hold
+ok 178 - unpainted or cancelled readback cannot hide native pages or revive a released hold
+  ---
+  duration_ms: 2.784985
+  type: 'test'
+  ...
+# Subtest: closing during capture rejects late pixels without hiding native pages afterwards
+ok 179 - closing during capture rejects late pixels without hiding native pages afterwards
+  ---
+  duration_ms: 4.019699
+  type: 'test'
+  ...
+# Subtest: a Nora backdrop preserves rounded page corners and replaces the desk without releasing its native hold
+ok 180 - a Nora backdrop preserves rounded page corners and replaces the desk without releasing its native hold
+  ---
+  duration_ms: 2.288137
+  type: 'test'
+  ...
+# Subtest: a borrowed backdrop refuses another hold, desk or stale page geometry
+ok 181 - a borrowed backdrop refuses another hold, desk or stale page geometry
+  ---
+  duration_ms: 2.070411
+  type: 'test'
+  ...
+# Subtest: a progress pill below the header preserves the page bottom corners in the Nora snapshot
+ok 182 - a progress pill below the header preserves the page bottom corners in the Nora snapshot
+  ---
+  duration_ms: 2.162204
+  type: 'test'
+  ...
+# Subtest: AI chat and preview snapshots use native corner geometry even outside a main pane
+ok 183 - AI chat and preview snapshots use native corner geometry even outside a main pane
+  ---
+  duration_ms: 3.739672
+  type: 'test'
+  ...
+# Subtest: closing Nora during an incoming image decode cannot resurrect a stale backdrop
+ok 184 - closing Nora during an incoming image decode cannot resurrect a stale backdrop
+  ---
+  duration_ms: 1.521144
+  type: 'test'
+  ...
+# Subtest: closing while begin is in flight releases exactly the owned hold
+ok 185 - closing while begin is in flight releases exactly the owned hold
+  ---
+  duration_ms: 1.441861
+  type: 'test'
+  ...
+# Subtest: incomplete or untrusted image data never hides native pages or reaches the DOM
+ok 186 - incomplete or untrusted image data never hides native pages or reaches the DOM
+  ---
+  duration_ms: 2.947453
+  type: 'test'
+  ...
+# Subtest: a changed viewport rejects its old background before acquiring a hold
+ok 187 - a changed viewport rejects its old background before acquiring a hold
+  ---
+  duration_ms: 0.984388
+  type: 'test'
+  ...
+# Subtest: failed native restoration still releases the owned hold and pixel references
+ok 188 - failed native restoration still releases the owned hold and pixel references
+  ---
+  duration_ms: 2.59052
+  type: 'test'
+  ...
+# Subtest: a stale begin is rejected and its prepared surfaces are removed
+ok 189 - a stale begin is rejected and its prepared surfaces are removed
+  ---
+  duration_ms: 7.07369
+  type: 'test'
+  ...
+# Subtest: a new popup waits for the previous native restore before capturing again
+ok 190 - a new popup waits for the previous native restore before capturing again
+  ---
+  duration_ms: 1.783565
+  type: 'test'
+  ...
+# Subtest: CI backdrop diagnostics distinguish bounded capture and hold phases without retaining pixels or mutable state
+ok 191 - CI backdrop diagnostics distinguish bounded capture and hold phases without retaining pixels or mutable state
+  ---
+  duration_ms: 4.153851
+  type: 'test'
+  ...
+# Subtest: CI backdrop records the original bounded error while ordinary mode performs no diagnostic clock reads
+ok 192 - CI backdrop records the original bounded error while ordinary mode performs no diagnostic clock reads
+  ---
+  duration_ms: 3.086962
+  type: 'test'
+  ...
+# Subtest: Nora keeps its modal gate while the zoom chooser preserves live native pages
+ok 193 - Nora keeps its modal gate while the zoom chooser preserves live native pages
+  ---
+  duration_ms: 0.951564
+  type: 'test'
+  ...
+# Subtest: platforms without transparent shell composition retain their existing viewport reservation
+ok 194 - platforms without transparent shell composition retain their existing viewport reservation
+  ---
+  duration_ms: 3.777256
+  type: 'test'
+  ...
+# Subtest: quick panels preserve actual Mac WebContentsView identity and viewport in single and split layouts
+ok 195 - quick panels preserve actual Mac WebContentsView identity and viewport in single and split layouts
+  ---
+  duration_ms: 15.855247
+  type: 'test'
+  ...
+# Subtest: a late native layout ACK cannot raise a quick panel after outside dismissal
+ok 196 - a late native layout ACK cannot raise a quick panel after outside dismissal
+  ---
+  duration_ms: 2.817922
+  type: 'test'
+  ...
+# Subtest: the address list reserves the actual native viewport below itself and restores the same live pages
+ok 197 - the address list reserves the actual native viewport below itself and restores the same live pages
+  ---
+  duration_ms: 1.760187
+  type: 'test'
+  ...
+# Subtest: native layout has a bounded fallback and coalesces a burst while RAF is stalled
+ok 198 - native layout has a bounded fallback and coalesces a burst while RAF is stalled
+  ---
+  duration_ms: 117.251985
+  type: 'test'
+  ...
+# Subtest: tray reads one explicit count per HTTP(S) window, never aggregates a host or invents a title count
+ok 199 - tray reads one explicit count per HTTP(S) window, never aggregates a host or invents a title count
+  ---
+  duration_ms: 1.496934
+  type: 'test'
+  ...
+# Subtest: non-Mac create mounts nothing and registers no locale, resize or favicon work
+ok 200 - non-Mac create mounts nothing and registers no locale, resize or favicon work
+  ---
+  duration_ms: 2.889977
+  type: 'test'
+  ...
+# Subtest: window controls preserve identity across count changes and open their exact owning room
+ok 201 - window controls preserve identity across count changes and open their exact owning room
+  ---
+  duration_ms: 5.871703
+  type: 'test'
+  ...
+# Subtest: removed, disabled-site and stale-workspace controls cannot activate a window
+ok 202 - removed, disabled-site and stale-workspace controls cannot activate a window
+  ---
+  duration_ms: 1.721281
+  type: 'test'
+  ...
+# Subtest: a switch snapshot cannot strand buttons disabled when no later state event arrives
+ok 203 - a switch snapshot cannot strand buttons disabled when no later state event arrives
+  ---
+  duration_ms: 0.993492
+  type: 'test'
+  ...
+# Subtest: late favicon replies cannot cross navigation, clear, private or profile boundaries
+ok 204 - late favicon replies cannot cross navigation, clear, private or profile boundaries
+  ---
+  duration_ms: 2.530413
+  type: 'test'
+  ...
+# Subtest: icon requests are bounded and remote replies never become image sources
+ok 205 - icon requests are bounded and remote replies never become image sources
+  ---
+  duration_ms: 2.020756
+  type: 'test'
+  ...
+# Subtest: one pending activation cannot be repeated and its late error stays in its original workspace
+ok 206 - one pending activation cannot be repeated and its late error stays in its original workspace
+  ---
+  duration_ms: 0.782698
+  type: 'test'
+  ...
+# Subtest: footer allocation preserves Home centre and disjoint circles/tools at wide, narrow and zoomed sizes
+ok 207 - footer allocation preserves Home centre and disjoint circles/tools at wide, narrow and zoomed sizes
+  ---
+  duration_ms: 0.393104
+  type: 'test'
+  ...
+# Subtest: clear restores footer allocation; dispose removes observers and locale subscriptions
+ok 208 - clear restores footer allocation; dispose removes observers and locale subscriptions
+  ---
+  duration_ms: 0.758797
+  type: 'test'
+  ...
+# Subtest: open Home hosts the same real tray buttons as a manual popover and restores them on close
+ok 209 - open Home hosts the same real tray buttons as a manual popover and restores them on close
+  ---
+  duration_ms: 1.124631
+  type: 'test'
+  ...
+# Subtest: the Home tray never remains above another modal and missing Popover support fails explicitly
+ok 210 - the Home tray never remains above another modal and missing Popover support fails explicitly
+  ---
+  duration_ms: 1.260348
+  type: 'test'
+  ...
+# Subtest: the retained Settings language loop selects the real production RU and EN rows and preserves the native barrier
+ok 211 - the retained Settings language loop selects the real production RU and EN rows and preserves the native barrier
+  ---
+  duration_ms: 33.332877
+  type: 'test'
+  ...
+# Subtest: the actual generic chooser still creates and selects data-value rows for AI preview pane targets
+ok 212 - the actual generic chooser still creates and selects data-value rows for AI preview pane targets
+  ---
+  duration_ms: 2.212042
+  type: 'test'
+  ...
+# Subtest: background and active label metadata never turn childList notifications into native layout
+ok 213 - background and active label metadata never turn childList notifications into native layout
+  ---
+  duration_ms: 6.817839
+  type: 'test'
+  ...
+# Subtest: direct modal open and close still detach and restore native pages exactly across the barrier
+ok 214 - direct modal open and close still detach and restore native pages exactly across the barrier
+  ---
+  duration_ms: 2.005628
+  type: 'test'
+  ...
+# Subtest: nested dialog insertion/removal and removal of an owned open attribute release native views
+ok 215 - nested dialog insertion/removal and removal of an owned open attribute release native views
+  ---
+  duration_ms: 5.040144
+  type: 'test'
+  ...
+# Subtest: moving an open dialog subtree or closing one of two modals never exposes native pages
+ok 216 - moving an open dialog subtree or closing one of two modals never exposes native pages
+  ---
+  duration_ms: 2.460974
+  type: 'test'
+  ...
+# Subtest: inserting and immediately showing a dialog retains its pre-open native barrier
+ok 217 - inserting and immediately showing a dialog retains its pre-open native barrier
+  ---
+  duration_ms: 1.852944
+  type: 'test'
+  ...
+# Subtest: one Escape dismisses a searched chooser and releases its native hold without reaching the workspace
+ok 218 - one Escape dismisses a searched chooser and releases its native hold without reaching the workspace
+  ---
+  duration_ms: 2.236328
+  type: 'test'
+  ...
+# Subtest: Mac avatar waits for the raised live shell before modal input and keeps native pages through content changes
+ok 219 - Mac avatar waits for the raised live shell before modal input and keeps native pages through content changes
+  ---
+  duration_ms: 11.331217
+  type: 'test'
+  ...
+# Subtest: avatar live composition is Mac-only and cannot release another ordinary modal barrier
+ok 220 - avatar live composition is Mac-only and cannot release another ordinary modal barrier
+  ---
+  duration_ms: 6.349476
+  type: 'test'
+  ...
+# Subtest: cancelled, detached or failed avatar preparation cannot display a stale modal or leave a live-shell marker
+ok 221 - cancelled, detached or failed avatar preparation cannot display a stale modal or leave a live-shell marker
+  ---
+  duration_ms: 5.968051
+  type: 'test'
+  ...
+# Subtest: a superseded avatar preparation cannot release the newer modal owner
+ok 222 - a superseded avatar preparation cannot release the newer modal owner
+  ---
+  duration_ms: 3.719563
+  type: 'test'
+  ...
+# Subtest: Mac and Windows Nora wait for the existing transparent compositor ACK while the real native modal gate retains live pages
+ok 223 - Mac and Windows Nora wait for the existing transparent compositor ACK while the real native modal gate retains live pages
+  ---
+  duration_ms: 3.268442
+  type: 'test'
+  ...
+# Subtest: drawer reproduces the complete first footer pixel row across angle, alpha, DPR and off-center widths
+ok 224 - drawer reproduces the complete first footer pixel row across angle, alpha, DPR and off-center widths
+  ---
+  duration_ms: 13.541279
+  type: 'test'
+  ...
+# Subtest: footer and drawer share exact default and custom color/opacity definitions including glass tint
+ok 225 - footer and drawer share exact default and custom color/opacity definitions including glass tint
+  ---
+  duration_ms: 1.120817
+  type: 'test'
+  ...
+# Subtest: default Mac bars join the complete workspace edge across gradient angle, alpha and display scale
+ok 226 - default Mac bars join the complete workspace edge across gradient angle, alpha and display scale
+  ---
+  duration_ms: 9.567686
+  type: 'test'
+  ...
+# Subtest: Nora continues the exact spatial default footer edge without replacing explicit bars or glass
+ok 227 - Nora continues the exact spatial default footer edge without replacing explicit bars or glass
+  ---
+  duration_ms: 2.242951
+  type: 'test'
+  ...
+# Subtest: clamped gradient ends and zero-opacity paints remain exact outside the footer span
+ok 228 - clamped gradient ends and zero-opacity paints remain exact outside the footer span
+  ---
+  duration_ms: 0.316496
+  type: 'test'
+  ...
+# Subtest: material masks follow the current SVG transform in recipient coordinates and reject unbounded geometry
+ok 229 - material masks follow the current SVG transform in recipient coordinates and reject unbounded geometry
+  ---
+  duration_ms: 0.601042
+  type: 'test'
+  ...
+# Subtest: glass cutouts require the real hold, follow animation geometry, and restore every owned surface on close, failure and destroy
+ok 230 - glass cutouts require the real hold, follow animation geometry, and restore every owned surface on close, failure and destroy
+  ---
+  duration_ms: 3.962896
+  type: 'test'
+  ...
+# Subtest: installed drawer readback records actual computed paint and unsupported prefixed properties without normalizing them
+ok 231 - installed drawer readback records actual computed paint and unsupported prefixed properties without normalizing them
+  ---
+  duration_ms: 10.256271
+  type: 'test'
+  ...
+# Subtest: drawer control guard refuses the remaining generic button blur and incomplete or foreign control receipts
+ok 232 - drawer control guard refuses the remaining generic button blur and incomplete or foreign control receipts
+  ---
+  duration_ms: 6.699979
+  type: 'test'
+  ...
+# Subtest: only Darwin opaque drawer controls override the shared button material
+ok 233 - only Darwin opaque drawer controls override the shared button material
+  ---
+  duration_ms: 0.234271
+  type: 'test'
+  ...
+# Subtest: existing renderer appearance probe observes every drawer control and retains the ordinary button material
+ok 234 - existing renderer appearance probe observes every drawer control and retains the ordinary button material
+  ---
+  duration_ms: 7.40839
+  type: 'test'
+  ...
+# Subtest: installed drawer guard refuses the original generic dialog blur and altered opaque surface evidence
+ok 235 - installed drawer guard refuses the original generic dialog blur and altered opaque surface evidence
+  ---
+  duration_ms: 6.665528
+  type: 'test'
+  ...
+# Subtest: room drawer keeps an opaque root panel palette for light dark and glass temperature extremes
+ok 236 - room drawer keeps an opaque root panel palette for light dark and glass temperature extremes
+  ---
+  duration_ms: 1.939261
+  type: 'test'
+  ...
+# Subtest: installed room close follows the new live ID instead of the last outside row
+ok 237 - installed room close follows the new live ID instead of the last outside row
+  ---
+  duration_ms: 9.834808
+  type: 'test'
+  ...
+# Subtest: ordinary outside-tab preview closes its drawer without changing the saved table
+ok 238 - ordinary outside-tab preview closes its drawer without changing the saved table
+  ---
+  duration_ms: 6.555948
+  type: 'test'
+  ...
+# Subtest: a pending old row preview cannot close a newly reopened drawer in the same room
+ok 239 - a pending old row preview cannot close a newly reopened drawer in the same room
+  ---
+  duration_ms: 6.47838
+  type: 'test'
+  ...
+# Subtest: room count uses 99+ at one hundred and partition excludes side tabs and stale foreign-room snapshots
+ok 240 - room count uses 99+ at one hundred and partition excludes side tabs and stale foreign-room snapshots
+  ---
+  duration_ms: 0.450654
+  type: 'test'
+  ...
+# Subtest: placement fills empty unpinned panes, respects pins and cannot split beyond twelve
+ok 241 - placement fills empty unpinned panes, respects pins and cannot split beyond twelve
+  ---
+  duration_ms: 0.41507
+  type: 'test'
+  ...
+# Subtest: late cached frames cannot repopulate a closed, navigated or privacy-cleared room drawer
+ok 242 - late cached frames cannot repopulate a closed, navigated or privacy-cleared room drawer
+  ---
+  duration_ms: 15.946952
+  type: 'test'
+  ...
+# Subtest: list view reads no frames and tile requests remain bounded without changing room membership or placement
+ok 243 - list view reads no frames and tile requests remain bounded without changing room membership or placement
+  ---
+  duration_ms: 12.353288
+  type: 'test'
+  ...
+# Subtest: locale fixture driver retains its pending host task and waits for the exact tab before changing locale once
+ok 244 - locale fixture driver retains its pending host task and waits for the exact tab before changing locale once
+  ---
+  duration_ms: 1.827698
+  type: 'test'
+  ...
+# Subtest: locale fixture driver propagates a delayed host rejection without retrying or changing locale
+ok 245 - locale fixture driver propagates a delayed host rejection without retrying or changing locale
+  ---
+  duration_ms: 1.831023
+  type: 'test'
+  ...
+# Subtest: locale fixture driver propagates synchronous host and locale errors without retrying
+ok 246 - locale fixture driver propagates synchronous host and locale errors without retrying
+  ---
+  duration_ms: 2.386619
+  type: 'test'
+  ...
+# Subtest: locale fixture driver cannot treat a pending task timeout or wrong host acknowledgement as success
+ok 247 - locale fixture driver cannot treat a pending task timeout or wrong host acknowledgement as success
+  ---
+  duration_ms: 2.341046
+  type: 'test'
+  ...
+# Subtest: a committed shell request before DOM readiness waits without changing live pages or waiting for full load
+ok 248 - a committed shell request before DOM readiness waits without changing live pages or waiting for full load
+  ---
+  duration_ms: 4.099422
+  type: 'test'
+  ...
+# Subtest: a committed DOM can open its first overlay before full load even when the request follows DOM readiness
+ok 249 - a committed DOM can open its first overlay before full load even when the request follows DOM readiness
+  ---
+  duration_ms: 0.287074
+  type: 'test'
+  ...
+# Subtest: pending document openings are cancelled by a new navigation, renderer loss, main load failure or window close
+ok 250 - pending document openings are cancelled by a new navigation, renderer loss, main load failure or window close
+  ---
+  duration_ms: 1.115769
+  type: 'test'
+  ...
+# Subtest: an explicit close cancels a pending first opening before DOM readiness
+ok 251 - an explicit close cancels a pending first opening before DOM readiness
+  ---
+  duration_ms: 0.347451
+  type: 'test'
+  ...
+# Subtest: document readiness revalidates the original sender before applying a pending overlay
+ok 252 - document readiness revalidates the original sender before applying a pending overlay
+  ---
+  duration_ms: 0.263462
+  type: 'test'
+  ...
+# Subtest: opening and closing a quick overlay preserves active Glass and the live guest Views
+ok 253 - opening and closing a quick overlay preserves active Glass and the live guest Views
+  ---
+  duration_ms: 0.600189
+  type: 'test'
+  ...
+# Subtest: untrusted frames and malformed/off-window anchors cannot reorder native surfaces
+ok 254 - untrusted frames and malformed/off-window anchors cannot reorder native surfaces
+  ---
+  duration_ms: 0.351889
+  type: 'test'
+  ...
+# Subtest: same shell is raised through the compositor; live guest identity and geometry are unchanged
+ok 255 - same shell is raised through the compositor; live guest identity and geometry are unchanged
+  ---
+  duration_ms: 0.339932
+  type: 'test'
+  ...
+# Subtest: a new native guest or Flash attaches below the open shell and retains guest order on close
+ok 256 - a new native guest or Flash attaches below the open shell and retains guest order on close
+  ---
+  duration_ms: 0.482961
+  type: 'test'
+  ...
+# Subtest: main-document navigation and renderer failure restore ordering; subframe/in-place navigation does not
+ok 257 - main-document navigation and renderer failure restore ordering; subframe/in-place navigation does not
+  ---
+  duration_ms: 0.560232
+  type: 'test'
+  ...
+# Subtest: a failed compositor elevation is reported and never leaves a transparent background
+ok 258 - a failed compositor elevation is reported and never leaves a transparent background
+  ---
+  duration_ms: 0.27854
+  type: 'test'
+  ...
+# Subtest: closing after a shrink or crash ignores an obsolete footer coordinate
+ok 259 - closing after a shrink or crash ignores an obsolete footer coordinate
+  ---
+  duration_ms: 0.142672
+  type: 'test'
+  ...
+# Subtest: detached shell is rejected before the window background can change
+ok 260 - detached shell is rejected before the window background can change
+  ---
+  duration_ms: 0.150122
+  type: 'test'
+  ...
+# Subtest: open hands corner painting to the shell; close restores only the latest cloned native geometry
+ok 261 - open hands corner painting to the shell; close restores only the latest cloned native geometry
+  ---
+  duration_ms: 0.37596
+  type: 'test'
+  ...
+# Subtest: an empty active layout while open replaces the cache and cannot resurrect hidden page corners
+ok 262 - an empty active layout while open replaces the cache and cannot resurrect hidden page corners
+  ---
+  duration_ms: 0.239961
+  type: 'test'
+  ...
+# Subtest: inactive normal layouts cannot erase or overwrite the current private corner cache
+ok 263 - inactive normal layouts cannot erase or overwrite the current private corner cache
+  ---
+  duration_ms: 0.205479
+  type: 'test'
+  ...
+# Subtest: ordinary close discards a cache whose owner changed or was disposed without a fresh layout
+ok 264 - ordinary close discards a cache whose owner changed or was disposed without a fresh layout
+  ---
+  duration_ms: 0.361631
+  type: 'test'
+  ...
+# Subtest: a disposed active private workspace can clear its trim but cannot submit nonempty corners
+ok 265 - a disposed active private workspace can clear its trim but cannot submit nonempty corners
+  ---
+  duration_ms: 0.129647
+  type: 'test'
+  ...
+# Subtest: main navigation and renderer failure discard old corner geometry before a new document can reopen Settings
+ok 266 - main navigation and renderer failure discard old corner geometry before a new document can reopen Settings
+  ---
+  duration_ms: 0.25517
+  type: 'test'
+  ...
+# Subtest: navigation clears native corners even when Settings was already closed; in-place/subframe navigation preserves an open cache
+ok 267 - navigation clears native corners even when Settings was already closed; in-place/subframe navigation preserves an open cache
+  ---
+  duration_ms: 0.962638
+  type: 'test'
+  ...
+# Subtest: resize callbacks during crash recovery cannot repopulate old corners before the new document is ready
+ok 268 - resize callbacks during crash recovery cannot repopulate old corners before the new document is ready
+  ---
+  duration_ms: 0.25185
+  type: 'test'
+  ...
+# Subtest: failed first elevation rolls corner ownership back, including a compositor failure after moving the shell
+ok 269 - failed first elevation rolls corner ownership back, including a compositor failure after moving the shell
+  ---
+  duration_ms: 0.336345
+  type: 'test'
+  ...
+# Subtest: window disposal clears the corner cache and refuses late workspace callbacks
+ok 270 - window disposal clears the corner cache and refuses late workspace callbacks
+  ---
+  duration_ms: 0.18232
+  type: 'test'
+  ...
+# Subtest: an oversized or absent corner payload cannot replace the last active geometry
+ok 271 - an oversized or absent corner payload cannot replace the last active geometry
+  ---
+  duration_ms: 0.172501
+  type: 'test'
+  ...
+# Subtest: minimum Settings measurement waits for the requested viewport, fresh matching guest receipt and finished entrance
+ok 272 - minimum Settings measurement waits for the requested viewport, fresh matching guest receipt and finished entrance
+  ---
+  duration_ms: 1.880769
+  type: 'test'
+  ...
+# Subtest: settled Settings overflow is returned for a strict assertion, never hidden by a wait-for-valid-bounds loop
+ok 273 - settled Settings overflow is returned for a strict assertion, never hidden by a wait-for-valid-bounds loop
+  ---
+  duration_ms: 3.022568
+  type: 'test'
+  ...
+# Subtest: a missing minimum-window layout receipt propagates the existing deadline without resizing again
+ok 274 - a missing minimum-window layout receipt propagates the existing deadline without resizing again
+  ---
+  duration_ms: 0.79809
+  type: 'test'
+  ...
+# Subtest: tray preferences apply to an exact website host and never retain page paths or credentials
+ok 275 - tray preferences apply to an exact website host and never retain page paths or credentials
+  ---
+  duration_ms: 2.629456
+  type: 'test'
+  ...
+# Subtest: tray notification preferences survive a real profile Store restart and remain separate from another profile and private MemoryStore
+ok 276 - tray notification preferences survive a real profile Store restart and remain separate from another profile and private MemoryStore
+  ---
+  duration_ms: 10.268515
+  type: 'test'
+  ...
+# Subtest: a failed tray preference write preserves policy and queued stale-menu changes are rejected before writing
+ok 277 - a failed tray preference write preserves policy and queued stale-menu changes are rejected before writing
+  ---
+  duration_ms: 0.532705
+  type: 'test'
+  ...
+# Subtest: tray preference records are bounded, validated and malformed records are not rewritten during initialization
+ok 278 - tray preference records are bounded, validated and malformed records are not rewritten during initialization
+  ---
+  duration_ms: 3.144454
+  type: 'test'
+  ...
+# Subtest: every visible annular action has an actual centre or quartile native hit in compact and full-size circles
+ok 279 - every visible annular action has an actual centre or quartile native hit in compact and full-size circles
+  ---
+  duration_ms: 12.522769
+  type: 'test'
+  ...
+# Subtest: the ring follows downloader percent and preserves indeterminate checking and completed states
+ok 280 - the ring follows downloader percent and preserves indeterminate checking and completed states
+  ---
+  duration_ms: 0.452588
+  type: 'test'
+  ...
+# Subtest: Mac62 changes only the dedicated Mac build version and guarded fixture files and preserves all Mouse60 packaging boundaries
+ok 281 - Mac62 changes only the dedicated Mac build version and guarded fixture files and preserves all Mouse60 packaging boundaries
+  ---
+  duration_ms: 3.649451
+  type: 'test'
+  ...
+# Subtest: independent packaged-preload reader reproduces every byte of the dedicated build hook without writing a checkout file
+ok 282 - independent packaged-preload reader reproduces every byte of the dedicated build hook without writing a checkout file
+  ---
+  duration_ms: 8.781099
+  type: 'test'
+  ...
+# Subtest: candidate welcome opt-in requires CI, an owned absolute profile and the distinct 662 permit
+ok 283 - candidate welcome opt-in requires CI, an owned absolute profile and the distinct 662 permit
+  ---
+  duration_ms: 4.548532
+  type: 'test'
+  ...
+# Subtest: candidate welcome rejects other versions and tampered permits before touching a profile selector
+ok 284 - candidate welcome rejects other versions and tampered permits before touching a profile selector
+  ---
+  duration_ms: 6.779794
+  type: 'test'
+  ...
+# Subtest: fresh installed UI, notebook and documents flags enter the guarded native welcome without an upgrade permit
+ok 285 - fresh installed UI, notebook and documents flags enter the guarded native welcome without an upgrade permit
+  ---
+  duration_ms: 3.962163
+  type: 'test'
+  ...
+# Subtest: Mac64 retains profiles and other platform packaging while adding editing tools
+ok 286 - Mac64 retains profiles and other platform packaging while adding editing tools
+  ---
+  duration_ms: 5.110598
+  type: 'test'
+  ...
+1..286
+# tests 286
+# suites 0
+# pass 286
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 1565.338215

@@ -1,0 +1,11 @@
+{"case": "retained", "priorCommit": "7d5906f9d4b5fa8790456e718b123cf32ce7a299", "reader": "current", "readerSHA256": "8b0c8eec3eeb98ebc4501146a8d885234ec6d519b35109af907122053d13bbe7", "sameFixtureSHA256": "f420b604bb8d34f7874d594ec488281d722ae29fb7450ce28c88ce1866897475", "scope": "synthetic paired reader regression; no installed/native/PNG proof"}
+test_actual_four_direction_phase_ledger_requires_classic_and_following_grid_counterexample (ledger_tests.SingleGridGestureContracts.test_actual_four_direction_phase_ledger_requires_classic_and_following_grid_counterexample) ... ok
+test_scope_context_ownership_and_completion_refusals (ledger_tests.SingleGridGestureContracts.test_scope_context_ownership_and_completion_refusals) ... ok
+test_all_native_pages_geometry_and_trusted_event_refusals (ledger_tests.SingleGridGestureContracts.test_all_native_pages_geometry_and_trusted_event_refusals) ... ok
+test_same_held_phase_native_release_and_inertia_cannot_be_quiet_or_another_gesture (ledger_tests.SingleGridGestureContracts.test_same_held_phase_native_release_and_inertia_cannot_be_quiet_or_another_gesture) ... ok
+test_zero_delta_dom_delivery_is_optional_but_cannot_replace_native_release (ledger_tests.SingleGridGestureContracts.test_zero_delta_dom_delivery_is_optional_but_cannot_replace_native_release) ... ok
+
+----------------------------------------------------------------------
+Ran 5 tests in 1.712s
+
+OK

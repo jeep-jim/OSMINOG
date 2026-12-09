@@ -1,0 +1,20 @@
+{
+  "schema": 1,
+  "testOnly": true,
+  "loginKeychainModified": false,
+  "originalSelectionStoredInMemoryOnly": true,
+  "ok": false,
+  "activated": true,
+  "restored": true,
+  "ownedKeychainRemoved": false,
+  "originalSelectionSHA256": "778ed9d11536e339aa6f724b097d5428d3bf87f7824b12b7306f3af0d94a59d0",
+  "originalSearchCount": 1,
+  "isolatedSearchCount": 1,
+  "scenarioSucceeded": false,
+  "ownedProcessesExitedBeforeRestore": false,
+  "cleanupErrors": [
+    "owned-process-exit-unverified"
+  ],
+  "cleanupDiagnostics": [],
+  "cleanupSucceeded": false
+}

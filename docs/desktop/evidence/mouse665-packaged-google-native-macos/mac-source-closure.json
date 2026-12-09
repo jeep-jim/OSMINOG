@@ -1,0 +1,18 @@
+{
+  "platform": "darwin",
+  "sourceCount": 461,
+  "packagedCount": 222,
+  "changed": [
+    "desktop/mouse-665-extensions-smoke.cjs",
+    "desktop/mouse-extensions-ui.test.cjs",
+    "tools/mouse665-controls-evidence.py",
+    "tools/mouse665-macos-native.py",
+    "tools/test_mouse665_controls_evidence.py"
+  ],
+  "missingSource": [],
+  "runtime": [
+    "desktop/mouse-665-extensions-smoke.cjs"
+  ],
+  "missingPackaged": [],
+  "knownDependencyMetadata": "Root37bc separately adds default helper/CRX/wrapper/wrapper test; not yet in this isolated proof base."
+}

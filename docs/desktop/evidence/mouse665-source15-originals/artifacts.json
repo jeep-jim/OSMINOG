@@ -1,0 +1,145 @@
+{
+  "total_count": 7,
+  "artifacts": [
+    {
+      "id": 16147125088,
+      "node_id": "MDg6QXJ0aWZhY3QxNjE0NzEyNTA4OA==",
+      "name": "mouse65-macos-notebook-failure-diagnostics-1",
+      "size_in_bytes": 21819419,
+      "url": "https://api.github.com/repos/jeep-jim/OSMINOG/actions/artifacts/16147125088",
+      "archive_download_url": "https://api.github.com/repos/jeep-jim/OSMINOG/actions/artifacts/16147125088/zip",
+      "expired": false,
+      "digest": "sha256:fd3864d2aec86d304efbb011502215ba3cb6f8aa4ba0e176ada3bf653c4973d5",
+      "created_at": "2026-12-08T07:43:23Z",
+      "updated_at": "2026-12-08T07:43:23Z",
+      "expires_at": "2026-12-22T07:43:20Z",
+      "workflow_run": {
+        "id": 48010608593,
+        "repository_id": 1345931696,
+        "head_repository_id": 1345931696,
+        "head_branch": "mouse/macos65-session-continuity",
+        "head_sha": "2c7708b3149533c07d11645795cb6e005ec77911"
+      }
+    },
+    {
+      "id": 16146996631,
+      "node_id": "MDg6QXJ0aWZhY3QxNjE0Njk5NjYzMQ==",
+      "name": "mouse65-macos-arm64-verification-1",
+      "size_in_bytes": 31608640,
+      "url": "https://api.github.com/repos/jeep-jim/OSMINOG/actions/artifacts/16146996631",
+      "archive_download_url": "https://api.github.com/repos/jeep-jim/OSMINOG/actions/artifacts/16146996631/zip",
+      "expired": false,
+      "digest": "sha256:651fddf4a7b9d0b30a78b259209d271c4ec428a68539ea4aace7e2187bc5eb62",
+      "created_at": "2026-12-08T07:47:54Z",
+      "updated_at": "2026-12-08T07:47:54Z",
+      "expires_at": "2026-12-22T07:47:51Z",
+      "workflow_run": {
+        "id": 48010608593,
+        "repository_id": 1345931696,
+        "head_repository_id": 1345931696,
+        "head_branch": "mouse/macos65-session-continuity",
+        "head_sha": "2c7708b3149533c07d11645795cb6e005ec77911"
+      }
+    },
+    {
+      "id": 16146274588,
+      "node_id": "MDg6QXJ0aWZhY3QxNjE0NjI3NDU4OA==",
+      "name": "mouse65-unverified-build-failure-1",
+      "size_in_bytes": 268894933,
+      "url": "https://api.github.com/repos/jeep-jim/OSMINOG/actions/artifacts/16146274588",
+      "archive_download_url": "https://api.github.com/repos/jeep-jim/OSMINOG/actions/artifacts/16146274588/zip",
+      "expired": false,
+      "digest": "sha256:96a4e683176d5545873f278ec25f95d8fcb17fbde8a00fe6c49e790260f4ee21",
+      "created_at": "2026-12-08T07:47:51Z",
+      "updated_at": "2026-12-08T07:47:51Z",
+      "expires_at": "2026-12-22T07:47:41Z",
+      "workflow_run": {
+        "id": 48010608593,
+        "repository_id": 1345931696,
+        "head_repository_id": 1345931696,
+        "head_branch": "mouse/macos65-session-continuity",
+        "head_sha": "2c7708b3149533c07d11645795cb6e005ec77911"
+      }
+    },
+    {
+      "id": 16145833481,
+      "node_id": "MDg6QXJ0aWZhY3QxNjE0NTgzMzQ4MQ==",
+      "name": "mouse65-macos-owner-failure-diagnostics-1",
+      "size_in_bytes": 518862,
+      "url": "https://api.github.com/repos/jeep-jim/OSMINOG/actions/artifacts/16145833481",
+      "archive_download_url": "https://api.github.com/repos/jeep-jim/OSMINOG/actions/artifacts/16145833481/zip",
+      "expired": false,
+      "digest": "sha256:b7b11d6d66cdfab74038667761da4c006434f235b217d62031ccb5476a629640",
+      "created_at": "2026-12-08T07:45:42Z",
+      "updated_at": "2026-12-08T07:45:42Z",
+      "expires_at": "2026-12-22T07:45:40Z",
+      "workflow_run": {
+        "id": 48010608593,
+        "repository_id": 1345931696,
+        "head_repository_id": 1345931696,
+        "head_branch": "mouse/macos65-session-continuity",
+        "head_sha": "2c7708b3149533c07d11645795cb6e005ec77911"
+      }
+    },
+    {
+      "id": 16145664255,
+      "node_id": "MDg6QXJ0aWZhY3QxNjE0NTY2NDI1NQ==",
+      "name": "mouse65-tv-contracts-1",
+      "size_in_bytes": 39536809,
+      "url": "https://api.github.com/repos/jeep-jim/OSMINOG/actions/artifacts/16145664255",
+      "archive_download_url": "https://api.github.com/repos/jeep-jim/OSMINOG/actions/artifacts/16145664255/zip",
+      "expired": false,
+      "digest": "sha256:a7a79b4c51f50b1a608c4ffaf4a73d774b27edadabba6e2f538e3981ecab53d2",
+      "created_at": "2026-12-08T07:37:16Z",
+      "updated_at": "2026-12-08T07:37:16Z",
+      "expires_at": "2026-12-22T07:37:13Z",
+      "workflow_run": {
+        "id": 48010608593,
+        "repository_id": 1345931696,
+        "head_repository_id": 1345931696,
+        "head_branch": "mouse/macos65-session-continuity",
+        "head_sha": "2c7708b3149533c07d11645795cb6e005ec77911"
+      }
+    },
+    {
+      "id": 16145091753,
+      "node_id": "MDg6QXJ0aWZhY3QxNjE0NTA5MTc1Mw==",
+      "name": "mouse65-public-readiness-1",
+      "size_in_bytes": 687,
+      "url": "https://api.github.com/repos/jeep-jim/OSMINOG/actions/artifacts/16145091753",
+      "archive_download_url": "https://api.github.com/repos/jeep-jim/OSMINOG/actions/artifacts/16145091753/zip",
+      "expired": false,
+      "digest": "sha256:295963637b8107e444bc7387f9f5bac399622fdf83cc122ab37d285cdb09b495",
+      "created_at": "2026-12-08T07:26:32Z",
+      "updated_at": "2026-12-08T07:26:32Z",
+      "expires_at": "2026-12-22T07:26:30Z",
+      "workflow_run": {
+        "id": 48010608593,
+        "repository_id": 1345931696,
+        "head_repository_id": 1345931696,
+        "head_branch": "mouse/macos65-session-continuity",
+        "head_sha": "2c7708b3149533c07d11645795cb6e005ec77911"
+      }
+    },
+    {
+      "id": 16144979874,
+      "node_id": "MDg6QXJ0aWZhY3QxNjE0NDk3OTg3NA==",
+      "name": "mouse65-macos-ui-failure-diagnostics-1",
+      "size_in_bytes": 6477525,
+      "url": "https://api.github.com/repos/jeep-jim/OSMINOG/actions/artifacts/16144979874",
+      "archive_download_url": "https://api.github.com/repos/jeep-jim/OSMINOG/actions/artifacts/16144979874/zip",
+      "expired": false,
+      "digest": "sha256:3be5ecf4bf13cdfc52daa77eba155dd596a8d4b779893fd516fede0b484ea3b4",
+      "created_at": "2026-12-08T07:41:13Z",
+      "updated_at": "2026-12-08T07:41:13Z",
+      "expires_at": "2026-12-22T07:41:11Z",
+      "workflow_run": {
+        "id": 48010608593,
+        "repository_id": 1345931696,
+        "head_repository_id": 1345931696,
+        "head_branch": "mouse/macos65-session-continuity",
+        "head_sha": "2c7708b3149533c07d11645795cb6e005ec77911"
+      }
+    }
+  ]
+}

@@ -1,0 +1,210 @@
+{
+  "schema": 1,
+  "source": "4d664d3677bb49662e9d2eeecb906164f7aa5b69",
+  "run": 48077834775,
+  "attempt": 1,
+  "wholeRun": "failure",
+  "jobs": [
+    {
+      "id": 147517458706,
+      "name": "Mouse65 glass chrome and retained profile contracts",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "id": 147517458999,
+      "name": "Mouse65 public identity and file rendezvous readiness",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "id": 147525559077,
+      "name": "Mouse65 installed macOS arm64 session continuity",
+      "status": "completed",
+      "conclusion": "failure"
+    }
+  ],
+  "nativeSteps": [
+    {
+      "number": 1,
+      "name": "Set up job",
+      "conclusion": "success"
+    },
+    {
+      "number": 2,
+      "name": "Run actions/checkout@v4",
+      "conclusion": "success"
+    },
+    {
+      "number": 3,
+      "name": "Run actions/setup-node@v4",
+      "conclusion": "success"
+    },
+    {
+      "number": 4,
+      "name": "Require arm64 and install exact dependencies",
+      "conclusion": "success"
+    },
+    {
+      "number": 5,
+      "name": "Core contracts and retained browser, profile, vault and Flash",
+      "conclusion": "success"
+    },
+    {
+      "number": 6,
+      "name": "Prepare retained browser runtime and native modules",
+      "conclusion": "success"
+    },
+    {
+      "number": 7,
+      "name": "Restore reviewed Electron and builder downloads",
+      "conclusion": "success"
+    },
+    {
+      "number": 8,
+      "name": "Build Mac65 session continuity DMG and ZIP",
+      "conclusion": "success"
+    },
+    {
+      "number": 9,
+      "name": "Verify packaged native architecture and signature",
+      "conclusion": "success"
+    },
+    {
+      "number": 10,
+      "name": "Retain direct Flash transfer, disconnect resume and final hashes",
+      "conclusion": "success"
+    },
+    {
+      "number": 11,
+      "name": "Verify first avatar choice and saved collection in the installed Mac app",
+      "conclusion": "success"
+    },
+    {
+      "number": 12,
+      "name": "Install exact DMG and verify Port absence, native glass UI and profile restart",
+      "conclusion": "success"
+    },
+    {
+      "number": 13,
+      "name": "Preserve ui diagnostics immediately after a failed native scenario",
+      "conclusion": "skipped"
+    },
+    {
+      "number": 14,
+      "name": "Verify native notebook, durable restart and full-resolution archive editing",
+      "conclusion": "failure"
+    },
+    {
+      "number": 15,
+      "name": "Preserve notebook diagnostics immediately after a failed native scenario",
+      "conclusion": "success"
+    },
+    {
+      "number": 16,
+      "name": "Verify actual Finder drops, original document bytes and proportional ImageIO decoding",
+      "conclusion": "success"
+    },
+    {
+      "number": 17,
+      "name": "Preserve documents diagnostics immediately after a failed native scenario",
+      "conclusion": "skipped"
+    },
+    {
+      "number": 18,
+      "name": "Verify installed owner continuity, keyless password saving, fullscreen and tab layout",
+      "conclusion": "failure"
+    },
+    {
+      "number": 19,
+      "name": "Preserve owner continuity diagnostics",
+      "conclusion": "success"
+    },
+    {
+      "number": 20,
+      "name": "Verify actual published64 to65 profile upgrade and native Update button",
+      "conclusion": "success"
+    },
+    {
+      "number": 21,
+      "name": "Verify actual signed-in published64 profile and v1 password vault migrate to65",
+      "conclusion": "failure"
+    },
+    {
+      "number": 22,
+      "name": "Bind candidate bytes and actual installed native evidence",
+      "conclusion": "skipped"
+    },
+    {
+      "number": 23,
+      "name": "Run actions/upload-artifact@v4",
+      "conclusion": "skipped"
+    },
+    {
+      "number": 24,
+      "name": "Preserve failed bytes without treating them as a release candidate",
+      "conclusion": "success"
+    },
+    {
+      "number": 25,
+      "name": "Run actions/upload-artifact@v4",
+      "conclusion": "success"
+    },
+    {
+      "number": 49,
+      "name": "Post Run actions/setup-node@v4",
+      "conclusion": "skipped"
+    },
+    {
+      "number": 50,
+      "name": "Post Run actions/checkout@v4",
+      "conclusion": "success"
+    },
+    {
+      "number": 51,
+      "name": "Complete job",
+      "conclusion": "success"
+    }
+  ],
+  "actualFailures": {
+    "notebook14": {
+      "passed": false,
+      "message": "Account fixture timeout: account trusted native pointer #mouse-extensions-button",
+      "original": "native/mouse65-notebook/notebook-write.json.gz"
+    },
+    "owner18": {
+      "passed": false,
+      "message": "Cannot read properties of undefined (reading 'isDestroyed')",
+      "original": "native/mouse65-owner/mouse665-fullscreen.json.gz"
+    },
+    "signedAccount21": {
+      "message": "Inherited private endpoint identity changed",
+      "original": "native/upgrades/account64/account-upgrade65.json",
+      "priorClosedAdmissionStatus": "authenticated"
+    }
+  },
+  "ordinaryUpgrade20": {
+    "originalAcceptancePassed": true,
+    "original": "native/upgrades/mac64/upgrade-acceptance.json"
+  },
+  "renderer": {
+    "originalAcceptanceAndIndependentReplayByteIdentical": true,
+    "exitCode": 0,
+    "acceptance": {
+      "bytes": 63191,
+      "sha256": "970907f91aae1bad492a33f04515d0a5abac6e42876fb5761b23284652f9a6cb"
+    },
+    "actualInstalledScope": false,
+    "replayedHere": false
+  },
+  "public": {
+    "originalAPIJobConclusion": "success",
+    "publicProbeReplayedHere": false
+  },
+  "limits": [
+    "Original component successes do not turn the failed native job or whole run into success",
+    "No independent installed/native/PNG acceptance was rerun by this documentary checkpoint",
+    "Exact differing endpoint predicate is not established by the generic account failure message",
+    "No production data, original bytes, gates, source refs, CI or publisher changed"
+  ]
+}

@@ -1,0 +1,41 @@
+{
+  "schema": 1,
+  "scope": "manual fragments from observed tool outputs; not final WIP bytes or native acceptance",
+  "files": [
+    {
+      "path": "PROVENANCE.md",
+      "bytes": 3195,
+      "sha256": "dd73c74269c66a6f6022251792d201fbbe7a3f0dcf49e3bb005df49a55012562"
+    },
+    {
+      "path": "deadline.patch",
+      "bytes": 2297,
+      "sha256": "fb3bb6918f2debaaea81ae7c06c7ce84ef85d9359fb871e79b9cbee738b6368e"
+    },
+    {
+      "path": "extensions-new-helpers.cjs.txt",
+      "bytes": 12365,
+      "sha256": "c9aa69280946c538c984593f04cead072ffd6f82dfe373cb28ca3e21bdf0badc"
+    },
+    {
+      "path": "integration-fragments.txt",
+      "bytes": 1426,
+      "sha256": "dcb15e205ebd37468a39d23cec82453ffeeadd052b6825d5a9a7e10ec954b89e"
+    },
+    {
+      "path": "node-earlier-observed-additions.cjs.txt",
+      "bytes": 9849,
+      "sha256": "0962544e2906a9929b94fc2e4c22a0c5e02fdf20351cdd86bc081fe8dd6ce45b"
+    },
+    {
+      "path": "python-tests.patch",
+      "bytes": 7778,
+      "sha256": "4cfe3d16c2bb64e67ed306faead23eea1be255987973c9a0c74925193d2e18b2"
+    },
+    {
+      "path": "reader-addition.py.txt",
+      "bytes": 10920,
+      "sha256": "4e97789ec678641885bd2188c4e7356d851bc61e0e4245b04e13671b1e04be94"
+    }
+  ]
+}

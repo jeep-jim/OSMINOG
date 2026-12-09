@@ -1,0 +1,62 @@
+{
+  "schema": 1,
+  "source": "dbb35ec7bfcb38cc9ab5d3d57633f8ba4e1ad9ce",
+  "sourceTree": "39a2ba109fa82d9ce67a2ac9608ce5f515f884f7",
+  "base": "90ba7f1dd362071d2cc8647139758ff9f63797a0",
+  "reviewedHead": "78ba102dae3b812e30764d601d01217eacef62c7",
+  "reviewedHeadTree": "d814383fb008556ed158f5dfb714efd7be1a23a3",
+  "sourceFiles": {
+    "tools/mouse665-update-button.cjs": {
+      "bytes": 42211,
+      "sha256": "8245d1075f8b0f682594639b40f016444c9392ab136cc7677be9caa6ba4d1a83"
+    },
+    "tools/mouse665-update-button.test.cjs": {
+      "bytes": 20372,
+      "sha256": "30d31ab22d6720d1dd4ad9633d3f39d2ce2e5c5860c95a9df6b79a74b26bf7e3"
+    }
+  },
+  "reverseScopedDiagnosticEditsRecoversEntireBaseDriverByteExactly": true,
+  "originalTestPrefix": {
+    "bytes": 15529,
+    "sha256": "2cd0779905809a6b05d3fd5181361140f1c0f55caa9b89ac1aa356a7f85c0c63",
+    "testCount": 17,
+    "byteExactPrefix": true,
+    "appendedTests": 3
+  },
+  "published64Getter": {
+    "source": "e5c7d8a927fc320db8ff89d9599f438f136f3d23",
+    "path": "desktop/mouse/avatar-picker.js",
+    "file": {
+      "bytes": 15227,
+      "sha256": "3bc306523769241d37f98bb449c537199ccad54c962175e4d13d623b93457ee9"
+    },
+    "gitBlob": "05d039b5bd1a28acefb020eb44fe7282928bf544",
+    "line": " return{open,close:hide,sync(){if(m.privateMode)hide();else if(opened)render();},isOpen:()=>opened};",
+    "pureRead": true
+  },
+  "closure": {
+    "sourceCount": 492,
+    "packagedCount": 226,
+    "changedToolsSourceOwned": true,
+    "changedPackagedRuntime": [],
+    "productionWorkflowMetadataUnchanged": true
+  },
+  "authorRawLog": {
+    "bytes": 1997,
+    "sha256": "578990c02b89dbca4e363c80bae0811fe2ce3da8655721337ed428adef7d88a5",
+    "summary": {
+      "tests": 20,
+      "pass": 20,
+      "fail": 0,
+      "skipped": 0
+    },
+    "rerunByReviewer": false
+  },
+  "externalReview": {
+    "path": "docs/desktop/evidence/mouse665-predecessor-avatar-observer/independent-review.json",
+    "bytes": 4448,
+    "sha256": "c53c3fb9e723185baf0e003ac888bc1fcd8c1da160fd1a456f17c8c0bbb9ba31"
+  },
+  "headUnchanged": true,
+  "worktreeUnchanged": true
+}

@@ -1,0 +1,15 @@
+{
+  "source": "2c7708b3149533c07d11645795cb6e005ec77911",
+  "run": 48010608593,
+  "attempt": 1,
+  "fixtureOnly": true,
+  "actualInstalledMac": true,
+  "wholeUIAccepted": false,
+  "wholeSourceAccepted": false,
+  "readerSHA256": "af4eca4fd5ced1977aa87d81945cb17b621edd27124db17c1a7c1d82dc5a99ae",
+  "rawSHA256": "55853a97bee175440890982a8a9b9eb075aa2bdd5ebd39eb7389fc6d484ad842",
+  "verified": true,
+  "cases": 16,
+  "originalEqualsAfter": true,
+  "retainedBeforeEqualsAfter": true
+}

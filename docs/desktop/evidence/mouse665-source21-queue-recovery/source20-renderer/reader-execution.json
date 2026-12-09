@@ -1,0 +1,90 @@
+{
+  "schema": 1,
+  "source": "5340e422cf21f1052cba6e13e88152d6ca29462e",
+  "run": 48098884010,
+  "attempt": 1,
+  "argv": [
+    "python3",
+    "-B",
+    "/mouse65-artifacts/source20-exact-source/tools/mouse665-renderer-evidence.py",
+    "--directory",
+    "/mouse65-artifacts/source20-renderer-readback/files",
+    "--source-tree",
+    "/mouse65-artifacts/source20-exact-source",
+    "--source",
+    "5340e422cf21f1052cba6e13e88152d6ca29462e",
+    "--run",
+    "48098884010",
+    "--attempt",
+    "1",
+    "--output",
+    "/mouse65-artifacts/source20-renderer-readback/renderer-independent.json"
+  ],
+  "cwd": "/mouse65-artifacts/source20-exact-source",
+  "startedAtUTC": "2026-12-08T16:13:13.381584+00:00",
+  "sourceBefore": {
+    "head": "5340e422cf21f1052cba6e13e88152d6ca29462e",
+    "tree": "8f05395c1851893128875589c7bb6e6ab3179bdf",
+    "trackedStatus": "",
+    "entrypointsExact": true
+  },
+  "inputBefore": {
+    "bytes": 58274,
+    "sha256": "5d5e73ef49e88eebee4e128fe3496b7e0670416e6ad9b25ff0a07af0b1500e33"
+  },
+  "invocations": 1,
+  "readerOnly": true,
+  "appOrRendererLaunched": false,
+  "localReaderTimeoutSeconds": 900,
+  "completedAtUTC": "2026-12-08T16:17:10.885859+00:00",
+  "seconds": 237.50434941200365,
+  "pid": 16,
+  "exitCode": 0,
+  "timedOut": false,
+  "sourceAfter": {
+    "head": "5340e422cf21f1052cba6e13e88152d6ca29462e",
+    "tree": "8f05395c1851893128875589c7bb6e6ab3179bdf",
+    "trackedStatus": "",
+    "entrypointsExact": true
+  },
+  "inputAfter": {
+    "bytes": 58274,
+    "sha256": "5d5e73ef49e88eebee4e128fe3496b7e0670416e6ad9b25ff0a07af0b1500e33"
+  },
+  "allOriginalBytesUnchanged": true,
+  "rawMemberCount": 321,
+  "stdout": {
+    "bytes": 33,
+    "sha256": "2575bd2fc3680b0c14b9c4e6594583796f711ade84aaf7e3e8f4914fd0dc15d5"
+  },
+  "stderr": {
+    "bytes": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "passed": true,
+  "actualInstalledMac": false,
+  "nativeAccepted": false,
+  "publicationAccepted": false,
+  "independentAcceptance": {
+    "bytes": 63191,
+    "sha256": "4006ae559cbd2d5e03f9b96ecdbfe3de030dbe527729cf60224f6357d9f8a355"
+  },
+  "originalAcceptance": {
+    "bytes": 63191,
+    "sha256": "4006ae559cbd2d5e03f9b96ecdbfe3de030dbe527729cf60224f6357d9f8a355"
+  },
+  "independentAcceptanceByteIdentical": true,
+  "independentAcceptanceParsedIdentical": true,
+  "sourceBindingExact": true,
+  "sections": {
+    "notebook": true,
+    "ownSiteTheme": true,
+    "documents": true,
+    "inputCorrection": true,
+    "capture64": true,
+    "capturePreservation65": true,
+    "chromeEdges64": true,
+    "startPage65": true,
+    "roomDrawer65": true
+  }
+}

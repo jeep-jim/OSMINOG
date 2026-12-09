@@ -1,0 +1,79 @@
+{
+  "schema": 1,
+  "kind": "new-controller-bootstrap-counterexample",
+  "product": "aa96b1a0a13350105efec6eef65ae0b37f638dd0",
+  "rows": [
+    {
+      "commit": "aa96b1a0a13350105efec6eef65ae0b37f638dd0^",
+      "platform": "darwin",
+      "beforeClassification": {
+        "privacyAttributePresent": false,
+        "trayHidden": true,
+        "dialogOpen": false,
+        "requests": [
+          "state"
+        ]
+      },
+      "afterPrivateClassification": {
+        "trayHidden": true,
+        "dialogOpen": false
+      }
+    },
+    {
+      "commit": "aa96b1a0a13350105efec6eef65ae0b37f638dd0^",
+      "platform": "win32",
+      "beforeClassification": {
+        "privacyAttributePresent": false,
+        "trayHidden": true,
+        "dialogOpen": false,
+        "requests": [
+          "state"
+        ]
+      },
+      "afterPrivateClassification": {
+        "trayHidden": true,
+        "dialogOpen": false
+      }
+    },
+    {
+      "commit": "aa96b1a0a13350105efec6eef65ae0b37f638dd0",
+      "platform": "darwin",
+      "beforeClassification": {
+        "privacyAttributePresent": false,
+        "trayHidden": false,
+        "dialogOpen": true,
+        "requests": [
+          "state",
+          "state",
+          "store-page"
+        ]
+      },
+      "afterPrivateClassification": {
+        "trayHidden": true,
+        "dialogOpen": false
+      }
+    },
+    {
+      "commit": "aa96b1a0a13350105efec6eef65ae0b37f638dd0",
+      "platform": "win32",
+      "beforeClassification": {
+        "privacyAttributePresent": false,
+        "trayHidden": false,
+        "dialogOpen": true,
+        "requests": [
+          "state",
+          "state",
+          "store-page"
+        ]
+      },
+      "afterPrivateClassification": {
+        "trayHidden": true,
+        "dialogOpen": false
+      }
+    }
+  ],
+  "existingSuitesRun": false,
+  "native": false,
+  "backendAccess": false,
+  "note": "A synthetic DOM replays the actual UI factory against a private backend refusal while the real bootstrap privacy attribute is still absent."
+}

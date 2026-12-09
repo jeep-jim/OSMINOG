@@ -1,0 +1,20 @@
+{
+  "schema": 1,
+  "observedAt": "2026-12-08T09:16:30.598812+00:00",
+  "artifactId": 16151719179,
+  "run": 48023281778,
+  "attempt": 1,
+  "source": "a72dcbd306abd3969b5366917fdba0dd3cb436fd",
+  "archive": {
+    "size": 1115669,
+    "sha256": "fab6e83e705034a1704bcbf53efc8ba782cd259e1f823b1b6c2e8c09557d2f45",
+    "apiDigest": "sha256:fab6e83e705034a1704bcbf53efc8ba782cd259e1f823b1b6c2e8c09557d2f45",
+    "apiSize": 1115669,
+    "matched": true
+  },
+  "allCrcValid": true,
+  "allMembersHashed": true,
+  "memberCount": 42,
+  "expandedBytes": 2660532,
+  "scope": "Complete original early owner failure archive; no owner acceptance inferred"
+}

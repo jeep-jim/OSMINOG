@@ -1,0 +1,103 @@
+{
+  "schema": 1,
+  "decision": "SCOPED_APPROVE_FOR_ONE_FRESH_COMPLETE_SOURCE_INVOCATION",
+  "source": "432635afa437f372660626c66fe4b3594ddd8801",
+  "tree": "a3bcca0dee331e6dfb3e32696b451d2789768738",
+  "parent": "5340e422cf21f1052cba6e13e88152d6ca29462e",
+  "parentTree": "8f05395c1851893128875589c7bb6e6ab3179bdf",
+  "workflow": {
+    "path": ".github/workflows/mouse-macos-ui65.yml",
+    "before": {
+      "bytes": 32737,
+      "sha256": "b40443986a604b35a39b4cdb26ccafd06c75089561d8d938e1a33720927733aa"
+    },
+    "after": {
+      "bytes": 32905,
+      "sha256": "59b5895cac0cbe268d2821729dad9e94d96f68343dfaeb048411eebe10d15d59"
+    },
+    "addedDocumentaryLines": 2,
+    "allOtherOriginalWorkflowBytesIdentical": true,
+    "parsedWorkflowAndAllJobsIdentical": true,
+    "runnerLabelsTimeoutsCommandsGatesPermissionsConcurrencyUnchanged": true
+  },
+  "sourceClosure": {
+    "existingFilesChanged": [
+      ".github/workflows/mouse-macos-ui65.yml"
+    ],
+    "addedEvidenceFiles": 40,
+    "allOtherBaseLeavesUnchanged": 4174,
+    "allTrackedWorkingFilesMatchExactGit": 4215,
+    "owned": 509,
+    "otherOwnedBytesModesExact": 508,
+    "packagedBytesModesExact": 226,
+    "indexBytesUnchanged": true,
+    "strictClean": true
+  },
+  "originalEvidence": {
+    "nativeFilesIncludingManifest": 23,
+    "nativeManifestEntries": 22,
+    "allCopiedOriginalFiles": 30,
+    "source20Run": 48098884010,
+    "source20Attempt": 1,
+    "wholeRunConclusion": "failure",
+    "nativeJob": 147606235133,
+    "nativeConclusion": "cancelled",
+    "observedSteps": [],
+    "runnerId": 0,
+    "createdToCompletedSeconds": 902,
+    "publicAndRendererJobsSuccess": true,
+    "onlyTwoObservedArtifacts": true,
+    "nativeProofAndCandidateAbsentInObservedList": true,
+    "cause": "UNKNOWN",
+    "cancellingActor": "UNKNOWN",
+    "productResultInferred": false,
+    "bindings": {
+      "path": "/mouse65-artifacts/source21-queue-recovery-peer/original-bindings.json",
+      "bytes": 8137,
+      "sha256": "5b16b1e5ce197293f3cf7127c805fe8f2610a3fe2ca97aa79bbde4951978851a"
+    }
+  },
+  "publisher": {
+    "source": "366b99ebe8d1463cbac5f070b2baa5b3b315f4ae",
+    "tree": "45b058e8f3384b4f57523830c2b75fcc25b93107",
+    "sourceFile": {
+      "path": "tools/mouse665-macos-publish.py",
+      "bytes": 62392,
+      "sha256": "b0399891242b2ea3ba31e5d45abfc36b68fe70062405b68ded860c518864ac8b"
+    },
+    "notReadyPinUnchanged": true,
+    "requiredSuccessfulSameSourceRunAttemptJobs": 3,
+    "requiredDistinctArtifacts": 4,
+    "wholeRunMustSucceed": true,
+    "artifactCreationMustMatchSuccessfulJobInterval": true,
+    "nativeOnlyRerunDoesNotSatisfyClosedContract": true,
+    "publisherWasNotInvoked": true
+  },
+  "capabilities": {
+    "observation": {
+      "bytes": 10431,
+      "sha256": "f53e9201c7bd27600136160c72a2caa10f54089a1c5577e716f4d0ec4df6aa78"
+    },
+    "wholeRerunOrDispatchCallableObserved": false,
+    "partialRerunToolsAreNotUsed": true
+  },
+  "reviewerActions": {
+    "projectTests": 0,
+    "rendererRuns": 0,
+    "nativeRuns": 0,
+    "appOrOSInput": 0,
+    "publisherRuns": 0,
+    "networkCalls": 0,
+    "gitWrites": 0
+  },
+  "limits": [
+    "This approval covers the documentary successor and one parent-controlled fresh complete source workflow; it is not source acceptance or publication.",
+    "The cancellation cause and actor remain unknown; the proposal does not claim to repair that cause or guarantee runner allocation.",
+    "All original Source20 failures and successes remain attributed to Source20. Fresh source jobs and all same-attempt evidence are required.",
+    "No native-only rerun, runner/timeout changes, acceptance relaxation, pin changes or publication actions were made."
+  ],
+  "reviewScript": {
+    "bytes": 12527,
+    "sha256": "783e99f5438fd2298d309afe2f35390fa96650ae351ebf85087047ddfc03c081"
+  }
+}

@@ -1,0 +1,111 @@
+{
+  "schema": 1,
+  "purpose": "Mouse website read-only diagnostics",
+  "uid": 1000,
+  "observedAt": "2026-12-02T19:11:26.535995+00:00",
+  "last-check.json": {
+    "bytes": 239,
+    "mtime": "2026-12-02T19:10:38.823966+00:00",
+    "data": {
+      "schema": 1,
+      "source": "d009687a8455ae505c0fa3ef5200a5bc70d4b4ec",
+      "checkedAt": "2026-12-02T19:10:38.823409+00:00",
+      "result": "current",
+      "reports": [
+        "CURRENT macos 6.0.56",
+        "CURRENT windows 6.0.56",
+        "CURRENT linux 6.0.42",
+        "CURRENT android 6.0.55"
+      ]
+    }
+  },
+  "state.json": {
+    "bytes": 1459,
+    "mtime": "2026-12-02T19:10:38.823620+00:00",
+    "data": {
+      "schema": 1,
+      "source": "d009687a8455ae505c0fa3ef5200a5bc70d4b4ec",
+      "checkedAt": "2026-12-02T19:10:38.823409+00:00",
+      "result": "current",
+      "verifiedDeployment": "659f56af1fecebc7646faf253fc3a93a74eb7533",
+      "reports": [
+        "CURRENT macos 6.0.56",
+        "CURRENT windows 6.0.56",
+        "CURRENT linux 6.0.42",
+        "CURRENT android 6.0.55"
+      ]
+    }
+  },
+  "automationCurrent": {
+    "link": "/opt/osminog/website/automation/current",
+    "target": "bundles/d009687a8455ae505c0fa3ef5200a5bc70d4b4ec",
+    "source": {
+      "bytes": 5045,
+      "mtime": "2026-12-01T12:26:54.523218+00:00",
+      "data": {
+        "schema": 1,
+        "source": "d009687a8455ae505c0fa3ef5200a5bc70d4b4ec",
+        "verifierFiles": {
+          "infra/website/sync-releases.py": "3ace752ede8789f70fee13dba7b6e49c65fef0d082b92b3e32de73cea89f441c",
+          "infra/website/release_catalog.py": "70564333c2004db455e39d0cdd318a42fa350067a21a9adf2df46122b0dd4e4c",
+          "infra/website/deploy.sh": "63fd256194453386f9e868a484ba4f2112769af3f08929d19599d4a592959575"
+        }
+      }
+    }
+  },
+  "stagingCurrent": {
+    "link": "/opt/osminog/website/current",
+    "target": "releases/659f56af1fecebc7646faf253fc3a93a74eb7533"
+  },
+  "publicCurrent": {
+    "link": "/var/www/mouse.black/current",
+    "target": "releases/659f56af1fecebc7646faf253fc3a93a74eb7533"
+  },
+  "mouse-website-sync.service": {
+    "argv": [
+      "/usr/bin/systemctl",
+      "--user",
+      "show",
+      "--no-pager",
+      "--property=Id,LoadState,ActiveState,SubState,Result,ExecMainPID,ExecMainCode,ExecMainStatus,ExecMainStartTimestamp,ExecMainExitTimestamp,ActiveEnterTimestamp,InactiveEnterTimestamp,NextElapseUSecRealtime,NextElapseUSecMonotonic,LastTriggerUSec",
+      "mouse-website-sync.service"
+    ],
+    "returncode": 0,
+    "boundedStop": null,
+    "output": "Id=mouse-website-sync.service\nLoadState=loaded\nActiveState=inactive\nSubState=dead\nActiveEnterTimestamp=\nInactiveEnterTimestamp=Wed 2026-12-02 19:10:38 UTC\nResult=success\nExecMainStartTimestamp=Wed 2026-12-02 19:10:37 UTC\nExecMainExitTimestamp=Wed 2026-12-02 19:10:38 UTC\nExecMainPID=762532\nExecMainCode=1\nExecMainStatus=0\n"
+  },
+  "mouse-website-sync.timer": {
+    "argv": [
+      "/usr/bin/systemctl",
+      "--user",
+      "show",
+      "--no-pager",
+      "--property=Id,LoadState,ActiveState,SubState,Result,ExecMainPID,ExecMainCode,ExecMainStatus,ExecMainStartTimestamp,ExecMainExitTimestamp,ActiveEnterTimestamp,InactiveEnterTimestamp,NextElapseUSecRealtime,NextElapseUSecMonotonic,LastTriggerUSec",
+      "mouse-website-sync.timer"
+    ],
+    "returncode": 0,
+    "boundedStop": null,
+    "output": "Id=mouse-website-sync.timer\nLoadState=loaded\nActiveState=active\nSubState=waiting\nActiveEnterTimestamp=Sun 2026-11-22 10:28:19 UTC\nInactiveEnterTimestamp=\nNextElapseUSecRealtime=\nNextElapseUSecMonotonic=1w 5d 20h 42min 47.251375s\nLastTriggerUSec=Wed 2026-12-02 19:10:37 UTC\nResult=success\n"
+  },
+  "journal": {
+    "argv": [
+      "/usr/bin/journalctl",
+      "--user",
+      "-u",
+      "mouse-website-sync.service",
+      "--since",
+      "2026-12-02 18:15:00 UTC",
+      "--lines=100",
+      "--no-pager",
+      "--output=short-iso"
+    ],
+    "returncode": 0,
+    "boundedStop": null,
+    "output": "Hint: You are currently not seeing messages from the system.\n      Users in groups 'adm', 'systemd-journal' can see all messages.\n      Pass -q to turn off this notice.\n-- No entries --\n"
+  },
+  "ownDownloadsDiskBytes": {
+    "total": 102916472832,
+    "used": 62847807488,
+    "free": 40051888128
+  }
+}

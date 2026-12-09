@@ -1,0 +1,515 @@
+{
+  "source": {
+    "sha": "4d664d3677bb49662e9d2eeecb906164f7aa5b69",
+    "runId": "48077834775",
+    "attempt": "1"
+  },
+  "pid": 37709,
+  "actualOwnerAccepted": false,
+  "originalError": {
+    "name": "TypeError",
+    "message": "Cannot read properties of undefined (reading 'isDestroyed')",
+    "stack": "TypeError: Cannot read properties of undefined (reading 'isDestroyed')\n    at /Users/runner/work/_temp/mouse65-owner-lwjzf8me/Installed/Mouse Browser.app/Contents/Resources/app.asar/mouse-665-fullscreen-smoke.cjs:258:416\n    at until (/Users/runner/work/_temp/mouse65-owner-lwjzf8me/Installed/Mouse Browser.app/Contents/Resources/app.asar/mouse-631-smoke-helpers.cjs:101:17)\n    at fullscreenSmoke (/Users/runner/work/_temp/mouse65-owner-lwjzf8me/Installed/Mouse Browser.app/Contents/Resources/app.asar/mouse-665-fullscreen-smoke.cjs:258:354)\n    at async owner (/Users/runner/work/_temp/mouse65-owner-lwjzf8me/Installed/Mouse Browser.app/Contents/Resources/app.asar/mouse-665-owner-smoke.cjs:54:36)\n    at async /Users/runner/work/_temp/mouse65-owner-lwjzf8me/Installed/Mouse Browser.app/Contents/Resources/app.asar/mouse-main.cjs:402:4"
+  },
+  "captures": [
+    {
+      "name": "website",
+      "width": 1024,
+      "height": 768,
+      "existingIndependentReaderPassed": true,
+      "attempts": [
+        {
+          "sequence": 1,
+          "accepted": true,
+          "elapsedMs": 80.11462499999834
+        }
+      ],
+      "shellMatch": null
+    },
+    {
+      "name": "video-escape",
+      "width": 1024,
+      "height": 768,
+      "existingIndependentReaderPassed": true,
+      "attempts": [
+        {
+          "sequence": 1,
+          "accepted": false,
+          "elapsedMs": 67.7086249999993
+        },
+        {
+          "sequence": 2,
+          "accepted": false,
+          "elapsedMs": 459.94333400000323
+        },
+        {
+          "sequence": 3,
+          "accepted": false,
+          "elapsedMs": 863.4385419999962
+        },
+        {
+          "sequence": 4,
+          "accepted": false,
+          "elapsedMs": 1259.8350419999988
+        },
+        {
+          "sequence": 5,
+          "accepted": false,
+          "elapsedMs": 1663.2017500000002
+        },
+        {
+          "sequence": 6,
+          "accepted": false,
+          "elapsedMs": 2052.6376670000027
+        },
+        {
+          "sequence": 7,
+          "accepted": false,
+          "elapsedMs": 2471.084625000003
+        },
+        {
+          "sequence": 8,
+          "accepted": false,
+          "elapsedMs": 2875.3145839999997
+        },
+        {
+          "sequence": 9,
+          "accepted": false,
+          "elapsedMs": 3268.8720840000024
+        },
+        {
+          "sequence": 10,
+          "accepted": true,
+          "elapsedMs": 3676.3387500000026
+        }
+      ],
+      "shellMatch": null
+    },
+    {
+      "name": "design-in-window-fullscreen",
+      "width": 1024,
+      "height": 768,
+      "existingIndependentReaderPassed": true,
+      "attempts": [
+        {
+          "sequence": 1,
+          "accepted": true,
+          "elapsedMs": 47.54125000000204
+        }
+      ],
+      "shellMatch": null
+    },
+    {
+      "name": "design-in-pane-fullscreen",
+      "width": 1024,
+      "height": 768,
+      "existingIndependentReaderPassed": true,
+      "attempts": [
+        {
+          "sequence": 1,
+          "accepted": true,
+          "elapsedMs": 60.39937500000087
+        }
+      ],
+      "shellMatch": null
+    },
+    {
+      "name": "thirteen-light",
+      "width": 1016,
+      "height": 669,
+      "existingIndependentReaderPassed": true,
+      "attempts": [
+        {
+          "sequence": 1,
+          "accepted": true,
+          "elapsedMs": 134.38491700000304
+        }
+      ],
+      "shellMatch": {
+        "accepted": true,
+        "reasons": [],
+        "theme": {
+          "bounds": {
+            "x": 858.109375,
+            "y": 10,
+            "width": 20,
+            "height": 20
+          },
+          "css": "rgb(255, 255, 255)",
+          "rgb": [
+            255,
+            255,
+            255
+          ],
+          "referencePixels": 344,
+          "mismatched": 0,
+          "minimum": 95
+        },
+        "regions": [
+          {
+            "label": ".toolbar",
+            "bounds": {
+              "x": 0,
+              "y": 0,
+              "width": 1016,
+              "height": 40
+            },
+            "compared": 38486,
+            "mismatched": 0,
+            "referenceColors": 3,
+            "nativeColors": 3,
+            "clipped": 46
+          }
+        ],
+        "tolerance": 2,
+        "windowClip": {
+          "schema": "mouse665-native-window-clip/v1",
+          "source": "AppKit CALayer window clip",
+          "pid": 37709,
+          "windowNumber": 325,
+          "bounds": {
+            "x": 0,
+            "y": 0,
+            "width": 1016,
+            "height": 669
+          },
+          "radius": 12,
+          "backingScaleFactor": 1
+        }
+      }
+    },
+    {
+      "name": "thirteen-dark",
+      "width": 1016,
+      "height": 669,
+      "existingIndependentReaderPassed": true,
+      "attempts": [
+        {
+          "sequence": 1,
+          "accepted": true,
+          "elapsedMs": 148.81533299999865
+        }
+      ],
+      "shellMatch": {
+        "accepted": true,
+        "reasons": [],
+        "theme": {
+          "bounds": {
+            "x": 858.109375,
+            "y": 10,
+            "width": 20,
+            "height": 20
+          },
+          "css": "rgb(25, 33, 46)",
+          "rgb": [
+            25,
+            33,
+            46
+          ],
+          "referencePixels": 344,
+          "mismatched": 0,
+          "minimum": 95
+        },
+        "regions": [
+          {
+            "label": ".toolbar",
+            "bounds": {
+              "x": 0,
+              "y": 0,
+              "width": 1016,
+              "height": 40
+            },
+            "compared": 38486,
+            "mismatched": 0,
+            "referenceColors": 3,
+            "nativeColors": 3,
+            "clipped": 46
+          }
+        ],
+        "tolerance": 2,
+        "windowClip": {
+          "schema": "mouse665-native-window-clip/v1",
+          "source": "AppKit CALayer window clip",
+          "pid": 37709,
+          "windowNumber": 325,
+          "bounds": {
+            "x": 0,
+            "y": 0,
+            "width": 1016,
+            "height": 669
+          },
+          "radius": 12,
+          "backingScaleFactor": 1
+        }
+      }
+    },
+    {
+      "name": "hundred",
+      "width": 1016,
+      "height": 669,
+      "existingIndependentReaderPassed": true,
+      "attempts": [
+        {
+          "sequence": 1,
+          "accepted": true,
+          "elapsedMs": 326.56183400000737
+        }
+      ],
+      "shellMatch": {
+        "accepted": true,
+        "reasons": [],
+        "theme": {
+          "bounds": {
+            "x": 211.390625,
+            "y": 10,
+            "width": 20,
+            "height": 20
+          },
+          "css": "rgb(25, 33, 46)",
+          "rgb": [
+            25,
+            33,
+            46
+          ],
+          "referencePixels": 344,
+          "mismatched": 0,
+          "minimum": 95
+        },
+        "regions": [
+          {
+            "label": ".toolbar",
+            "bounds": {
+              "x": 0,
+              "y": 0,
+              "width": 1016,
+              "height": 40
+            },
+            "compared": 38486,
+            "mismatched": 0,
+            "referenceColors": 3,
+            "nativeColors": 3,
+            "clipped": 46
+          }
+        ],
+        "tolerance": 2,
+        "windowClip": {
+          "schema": "mouse665-native-window-clip/v1",
+          "source": "AppKit CALayer window clip",
+          "pid": 37709,
+          "windowNumber": 325,
+          "bounds": {
+            "x": 0,
+            "y": 0,
+            "width": 1016,
+            "height": 669
+          },
+          "radius": 12,
+          "backingScaleFactor": 1
+        }
+      }
+    },
+    {
+      "name": "sidebar-preview",
+      "width": 1016,
+      "height": 669,
+      "existingIndependentReaderPassed": true,
+      "attempts": [
+        {
+          "sequence": 1,
+          "accepted": true,
+          "elapsedMs": 1150.940625000003
+        }
+      ],
+      "shellMatch": {
+        "accepted": true,
+        "reasons": [],
+        "theme": {
+          "bounds": {
+            "x": 913,
+            "y": 10,
+            "width": 20,
+            "height": 20
+          },
+          "css": "rgb(25, 33, 46)",
+          "rgb": [
+            25,
+            33,
+            46
+          ],
+          "referencePixels": 364,
+          "mismatched": 0,
+          "minimum": 100
+        },
+        "regions": [
+          {
+            "label": "#room-tabs-panel",
+            "bounds": {
+              "x": 588,
+              "y": 48,
+              "width": 420,
+              "height": 585
+            },
+            "compared": 243694,
+            "mismatched": 0,
+            "referenceColors": 3,
+            "nativeColors": 3,
+            "clipped": 0
+          }
+        ],
+        "tolerance": 2,
+        "windowClip": {
+          "schema": "mouse665-native-window-clip/v1",
+          "source": "AppKit CALayer window clip",
+          "pid": 37709,
+          "windowNumber": 325,
+          "bounds": {
+            "x": 0,
+            "y": 0,
+            "width": 1016,
+            "height": 669
+          },
+          "radius": 12,
+          "backingScaleFactor": 1
+        },
+        "composition": {
+          "schema": "mouse665-sidebar-underlay/v1",
+          "encoding": "BGRA8-premultiplied",
+          "pixels": 84,
+          "underlaySha256": "033c7d22f8624b88c8ecd3d477f66f6e714c93c8b102b86ed74c6aa8e80619b1"
+        }
+      }
+    }
+  ],
+  "components": [
+    {
+      "name": "website",
+      "pageIdentityReaderPassed": true,
+      "nativeViewReaderPassed": true,
+      "exactOriginalRestoredGeometry": true,
+      "escapeReaderPassed": null
+    },
+    {
+      "name": "video-escape",
+      "pageIdentityReaderPassed": true,
+      "nativeViewReaderPassed": true,
+      "exactOriginalRestoredGeometry": true,
+      "escapeReaderPassed": true
+    },
+    {
+      "name": "design-in-window-fullscreen",
+      "pageIdentityReaderPassed": true,
+      "nativeViewReaderPassed": true,
+      "exactOriginalRestoredGeometry": true,
+      "escapeReaderPassed": null
+    },
+    {
+      "name": "design-in-pane-fullscreen",
+      "pageIdentityReaderPassed": true,
+      "nativeViewReaderPassed": true,
+      "exactOriginalRestoredGeometry": true,
+      "escapeReaderPassed": true
+    }
+  ],
+  "unchangedOverallReaderRefusal": "installed fullscreen raw receipt differs from owner integration",
+  "headerCountsVerified": [
+    13,
+    100,
+    101
+  ],
+  "sidebarComputedStylesVerified": {
+    "before": {
+      "rows": 88,
+      "controls": 267,
+      "surface": {
+        "source": "getComputedStyle",
+        "selector": "#room-tabs-panel",
+        "tagName": "DIALOG",
+        "backgroundColor": "rgb(25, 33, 46)",
+        "backgroundImage": "none",
+        "opacity": "1",
+        "backdropFilter": "none",
+        "webkitBackdropFilter": "",
+        "webkitBackdropFilterSupported": false
+      }
+    },
+    "end": {
+      "rows": 88,
+      "controls": 267,
+      "surface": {
+        "source": "getComputedStyle",
+        "selector": "#room-tabs-panel",
+        "tagName": "DIALOG",
+        "backgroundColor": "rgb(25, 33, 46)",
+        "backgroundImage": "none",
+        "opacity": "1",
+        "backdropFilter": "none",
+        "webkitBackdropFilter": "",
+        "webkitBackdropFilterSupported": false
+      }
+    }
+  },
+  "closeInput": {
+    "action": "click",
+    "selector": ".room-tab-row[data-tab=\"80ce125b-abce-46f8-8c91-4fcd311a3ae8\"] .room-tab-close",
+    "tabId": null,
+    "webContentsId": 2,
+    "source": "CGEvent",
+    "pid": 37709,
+    "point": {
+      "x": 967,
+      "y": 634
+    },
+    "clientPoint": {
+      "x": 963,
+      "y": 599
+    },
+    "contentBounds": {
+      "x": 4,
+      "y": 35,
+      "width": 1016,
+      "height": 669
+    },
+    "viewOffset": {
+      "x": 0,
+      "y": 0
+    },
+    "zoom": 1,
+    "at": 1796740308089,
+    "posted": true,
+    "events": [
+      {
+        "type": "click",
+        "trusted": true,
+        "matches": true,
+        "selector": ".room-tab-row[data-tab=\"80ce125b-abce-46f8-8c91-4fcd311a3ae8\"] .room-tab-close",
+        "target": "path",
+        "key": null,
+        "at": 1796740308163,
+        "x": 963,
+        "y": 599
+      }
+    ],
+    "observedAt": 1796740308248
+  },
+  "closed": {
+    "id": "80ce125b-abce-46f8-8c91-4fcd311a3ae8",
+    "webContentsId": 107
+  },
+  "missingAfterFailure": [
+    "identitiesAfter",
+    "exactlyOneClosed",
+    "after"
+  ],
+  "limits": [
+    "The original whole owner/fullscreen reader remains refused; passed/completedAt were not inserted or changed",
+    "This replay validates existing image, Escape, native-view, identity, header and drawer component functions only; the completed fullscreen input ledger and post-close retention are absent",
+    "Gestures, later account launches and A/B/A workspace restoration were not reached in this owner invocation"
+  ],
+  "inputSha256": {
+    "mouse665-fullscreen.json": "0a55c039c900d94ba01decde5a96a90ba3844d1f623496962bfcd1d206ae4c81",
+    "owner-write-failure.json": "987c2265d56a3fc2c8c742ace17eb2395ec22497b496467d53ff31c1a78f2619",
+    "owner-write-exit.json": "215f60b9f30e4fd598e8ffacf052b345a52aae37750de02c0c445137b5db5e44",
+    "owner-summary.json": "ae3a475421e268cfca17aafad004de7c218d8cb084aa40ba30e9df638829b033",
+    "owner-write.log": "18217bd82001060e824ef5db76e848e5a641d9d631ab9ff59341884809227f76"
+  }
+}

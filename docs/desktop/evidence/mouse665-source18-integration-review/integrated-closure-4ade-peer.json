@@ -1,0 +1,78 @@
+{
+  "schema": "mouse65-source18-integrated-closure-peer/v1",
+  "commit": "4ade95b88a961eb7b6b983cc641b6a213c9d3d5c",
+  "tree": "bc207113fe548e78f2c6397210f38b900018da98",
+  "comparedWith": "3be3fd9179bef4f51c083b4a8d33d51bbf9208d8",
+  "decision": "APPROVE_SOURCE_AND_PACKAGE_LIST_CLOSURE_ONLY",
+  "evaluation": "Imported actual frozen tools/mouse665-macos-native.py and called OWNED_FILES, fingerprints(), packaged_source_files(); imported actual owner and notebook wrappers and called source_hashes(). No verifier, build, fixture, test or OS action invoked.",
+  "sourcePathsNote": "This module exposes no source_paths function; its effective source paths are OWNED_FILES consumed by fingerprints().",
+  "counts": {
+    "changedAll": 127,
+    "changedCodeTestBuildInputs": 46,
+    "changedRuntimeASAR": 21,
+    "changedSourceOnly": 25,
+    "owned": 487,
+    "ownedUnique": 487,
+    "packaged": 223,
+    "packagedUnique": 223,
+    "previousOwned": 452,
+    "previousPackaged": 216,
+    "ownerSourceHashes": 496,
+    "notebookSourceHashes": 487,
+    "changedSourceBoundFixtures": 23
+  },
+  "missingLists": {
+    "changedInputsNotOwned": [],
+    "changedRuntimeNotPackaged": [],
+    "unexpectedSourceOnlyPackaged": [],
+    "missingOwnedPaths": [],
+    "removedPriorOwned": [],
+    "removedPriorPackaged": [],
+    "ownerMissingChangedInputs": [],
+    "notebookMissingChangedInputs": [],
+    "sourceFingerprintsDifferFromFrozenGit": [],
+    "sourceHashMismatchOwner": [],
+    "sourceHashMismatchNotebook": []
+  },
+  "bindings": {
+    "fingerprintsUsesFinalOwnedObject": true,
+    "retainedPackageFilterUsesFinalOwnedObject": true,
+    "all487SourceHashesMatchFrozenGitObjects": true,
+    "nativeBuildAndHeadersSourceBoundOnly": true,
+    "testsAndToolsSourceBoundOnly": true,
+    "installedNativeAddonHashRetainedAt": "tools/mouse665-owner-native.py:196",
+    "installedASARRuntimeHashCheckRetainedAt": "tools/mouse665-macos-core.py:338-360"
+  },
+  "workflow": {
+    "path": ".github/workflows/mouse-macos-ui65.yml",
+    "sha256": "8ce6967f67e641420b2c2dfd8ffa4bd9d51a0372180bc5a023c06f48f5d715c1",
+    "gitBlob": "6ecfe2a9611f73029945f40e73d31422da72b316",
+    "byteEqualSource17AndWorkingFile": true,
+    "allWorkflowDiffEmpty": true
+  },
+  "cleanBeforeAndAfter": true,
+  "headUnchanged": true,
+  "stagedDiffEmpty": true,
+  "pythonBytecodeDisabled": true,
+  "scratchOutsideCanonical": "/mouse65-artifacts/source18-integrated-closure-peer",
+  "details": [
+    {
+      "path": "/mouse65-artifacts/source18-integrated-closure-peer/source-fingerprints.json",
+      "bytes": 102566,
+      "sha256": "06c2016aa6bf3bbd2f3d024082f52bd9b09edabf45870de787b61565fc0567d0"
+    },
+    {
+      "path": "/mouse65-artifacts/source18-integrated-closure-peer/coverage-map.json",
+      "bytes": 15701,
+      "sha256": "75d05fbd51ada88f1d79e58cedcddadb8427536c221500807ac44bba5e96c6d5"
+    }
+  ],
+  "limits": {
+    "broadOrFocusedSuitesRun": false,
+    "buildRun": false,
+    "installedASAROrNativeAddonInspected": false,
+    "nativeExecution": false,
+    "releaseApproval": false,
+    "rootPortableGateResultIndependentOfThisReview": true
+  }
+}

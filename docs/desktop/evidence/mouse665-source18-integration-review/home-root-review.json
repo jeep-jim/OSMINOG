@@ -1,0 +1,50 @@
+{
+  "schema": 1,
+  "verdict": "SCOPED_APPROVE_FOR_INTEGRATION_ONLY",
+  "author": "69a440b6b24f70287506b47d87a6cc25202514b4",
+  "parent": "3be3fd9179bef4f51c083b4a8d33d51bbf9208d8",
+  "tree": "f23f76b1f05f1e92a1ddeef0545db74352dc3eb0",
+  "changedFiles": 6,
+  "authoredCodeHashesVerified": {
+    "desktop/mouse-665-home-smoke.cjs": "5ced7c0d4e3a6c665b5507b0ea86e8ceeb370191397438f599612d6a532b500e",
+    "desktop/mouse-659-home-rooms.test.cjs": "5d152a77fa467111f5a1af14c4cc02f167936fc3d46a8ea00fd16084427bb4af",
+    "tools/mouse665-macos-core.py": "833afbef68dd4be85cf2675ab8b1972ad6f58c116c067b1ba1020ed895ef64f7",
+    "tools/test_mouse665_home_presentation.py": "e7cf1bae60e8d76f326664a3464fb0cc64fc6c8e6e8341fa2710b2187a9cf577"
+  },
+  "exactRetainedProductDriverWorkflowHashes": {
+    "desktop/mouse/desktops.js": "c4dae8f5c90cdf670a33e4bd8bc7e962b2cdf6589120b288c480bafb2b61d987",
+    "desktop/mouse-native-menu.mm": "cf2544aa4155ad523db87ea1947ab2c2135902f5876a87f9fefa8c543b2b4a3f",
+    "desktop/mouse-665-ui-smoke.cjs": "a125edb1d1cc58593f715ef16e1cb0e09bb8e5f14661b6065cb759e66e62bc84",
+    ".github/workflows/mouse-macos-ui65.yml": "8ce6967f67e641420b2c2dfd8ffa4bd9d51a0372180bc5a023c06f48f5d715c1"
+  },
+  "review": {
+    "observerIsPassive": true,
+    "oneLogicalTrustedPointerAndExactNativeCoordinatesRequired": true,
+    "releaseMustRemainOnSourceOrHaveIndependentCurrentDestinationHitAndGeometry": true,
+    "input18PostsInterpolation25msUntilUnchanged": true,
+    "fullHomeReaderOnlyChangedASTStatement": [
+      44
+    ],
+    "allOtherFullHomeReaderASTIncludingLiveTransferCleanupUnchanged": true,
+    "oldOriginalCoordinatePathMatches": true,
+    "newReaderOldOriginalRefusals": [
+      {
+        "drag": 0,
+        "error": "Mac62 native: Home drag lacks the bounded new pointer witness"
+      },
+      {
+        "drag": 1,
+        "error": "Mac62 native: Home drag lacks the bounded new pointer witness"
+      }
+    ],
+    "retainedOriginalFullResult": "FAIL",
+    "newNativeAcceptance": false,
+    "broadTestsRepeated": false
+  },
+  "limits": [
+    "source and scoped proof review only",
+    "actual original lacks pointerId/buttons/target/capture witness",
+    "no claim about original target-retarget cause",
+    "new installed OS proof remains required"
+  ]
+}

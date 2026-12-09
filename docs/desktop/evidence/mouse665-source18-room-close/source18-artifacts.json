@@ -1,0 +1,23 @@
+{
+  "artifacts": [
+    {
+      "id": 16164724781,
+      "name": "mouse65-macos-ui-failure-diagnostics-1",
+      "size_in_bytes": 1997025,
+      "url": "https://api.github.com/repos/jeep-jim/OSMINOG/actions/artifacts/16164724781",
+      "archive_download_url": "https://api.github.com/repos/jeep-jim/OSMINOG/actions/artifacts/16164724781/zip",
+      "expired": false,
+      "created_at": "2026-12-08T12:19:15Z",
+      "expires_at": "2026-12-22T12:19:13Z",
+      "updated_at": "2026-12-08T12:19:15Z",
+      "digest": "sha256:6e10766eb8106a5327b64c0c28b69ff302b052fc98d77bd29c74c80c35540189",
+      "workflow_run": {
+        "id": 48056171123,
+        "repository_id": 1345931696,
+        "head_repository_id": 1345931696,
+        "head_branch": "mouse/macos65-session-continuity",
+        "head_sha": "2d9230e32e9f6a58782b0db0c313d2c172363121"
+      }
+    }
+  ]
+}

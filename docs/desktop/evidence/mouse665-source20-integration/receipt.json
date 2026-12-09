@@ -1,0 +1,38 @@
+{
+  "schema": 1,
+  "base": "4d664d3677bb49662e9d2eeecb906164f7aa5b69",
+  "headBeforeDocs": "f546fb4e3a49b9091341425eb62bc5c8af246db4",
+  "pipeFix": "0b6348ee0a91de4ae506f12bac85b1c04a14aafd",
+  "ownerFixOriginal": "0bbb1602733ae731701a6bdf855c0d8dece5fc68",
+  "ownerFixIntegrated": "cd84578dad9d78c9ef289faf2a0aa30c9d2ee962",
+  "originalResultsOriginal": "853b341ec533fa38c1fa3027869d51ccbb859e37",
+  "originalResultsIntegrated": "f546fb4e3a49b9091341425eb62bc5c8af246db4",
+  "ownerRootReview": {
+    "codeRead": true,
+    "all19ReceiptFilesVerified": true,
+    "reverseThreeProducerSubstitutionsByteExact": true,
+    "reviewedTestModes": 5,
+    "newNativeExecution": false,
+    "scopedApproval": true
+  },
+  "preservedPeerOriginals": [
+    {
+      "path": "pipe-peer/receipt.json",
+      "size": 10357,
+      "sha256": "3695d47c0c87f18793c6dbcc176a5aba42bb65761a3face3f232eff537f9f9b3"
+    },
+    {
+      "path": "pipe-peer/review.py",
+      "size": 8565,
+      "sha256": "e44ed0df78f3488def80a263b7ed70a0102af1db190a3512db65a3223905650d"
+    },
+    {
+      "path": "original-results-root-review.json",
+      "size": 449,
+      "sha256": "4c56a699b942e2149f3b82a659abf03ff847b92a1446eba687ae8cf6edf6cb70"
+    }
+  ],
+  "extensionPopupFixPending": true,
+  "wholePreflightPending": true,
+  "sourceOrPublisherActivated": false
+}
