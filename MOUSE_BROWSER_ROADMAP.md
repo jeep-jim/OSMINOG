@@ -16,7 +16,7 @@ Windows65: prepared tree `2ae40908`, review `98a35bc9`. [Продолжение]
 
 62/code662 опубликован; [audit/история](docs/desktop/evidence/mouse662-final-publication.json). Mac61/Win56/Linux42/TV1.0.1 сохранены.
 
-63: producer9c0a92ad/[48196790059/1](https://github.com/jeep-jim/OSMINOG/actions/runs/48196790059) x86 FAILURE: dependency429; bounded retry fix in progress. ARM preflight PASS. Appd74/publisher7a BLOCKED; full24/upgrade/publish PENDING. [Продолжение](docs/desktop/2026-12-08-android63-continuation.md).
+63: producer5b872215/[48199628181/1](https://github.com/jeep-jim/OSMINOG/actions/runs/48199628181) PENDING; dependency429 retry13/checkpoint16 PASS. Appd74/publisher7a BLOCKED; full24/upgrade/publish PENDING. [Продолжение](docs/desktop/2026-12-08-android63-continuation.md).
 
 ## Предыдущий опубликованный релиз60
 
