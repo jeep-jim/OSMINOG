@@ -207,21 +207,21 @@ def metadata(language, catalog, downloads):
         tags.append('<link rel="alternate" hreflang="' + hreflang(item['code']) + '" href="' + language_url(item['code']) + '">')
     tags.append('<link rel="alternate" hreflang="x-default" href="' + ORIGIN + '/">')
     for property_name, content in {
-        'og:type': 'website', 'og:site_name': 'Mouse Browser', 'og:title': text['pageTitle'],
+        'og:type': 'website', 'og:site_name': 'Mouse', 'og:title': text['pageTitle'],
         'og:description': text['metaDescription'], 'og:url': url,
         'og:image': image, 'og:image:type': 'image/png', 'og:image:width': '1200',
-        'og:image:height': '630', 'og:image:alt': 'Mouse Browser',
+        'og:image:height': '630', 'og:image:alt': 'Mouse',
     }.items():
         tags.append('<meta property="' + property_name + '" content="' + escape(content, quote=True) + '">')
     for name, content in {'twitter:card': 'summary_large_image', 'twitter:title': text['pageTitle'],
                           'twitter:description': text['metaDescription'], 'twitter:image': image,
-                          'twitter:image:alt': 'Mouse Browser'}.items():
+                          'twitter:image:alt': 'Mouse'}.items():
         tags.append('<meta name="' + name + '" content="' + escape(content, quote=True) + '">')
     public = public_downloads(downloads)
     shared_version = len({item['version'] for item in public['files']}) == 1
-    common = {'@type': 'SoftwareApplication', 'name': 'Mouse Browser', 'url': url,
+    common = {'@type': 'SoftwareApplication', 'name': 'Mouse', 'url': url,
               'description': text['metaDescription'], 'applicationCategory': 'UtilitiesApplication',
-              'applicationSubCategory': 'Web browser', 'image': image,
+              'image': image,
               'featureList': [text['workspaceTitle'], text['desksTitle'], text['captureTitle']]}
     if shared_version:
         software = [{**common, '@id': ORIGIN + '/#software', 'softwareVersion': public['version'],
@@ -235,7 +235,7 @@ def metadata(language, catalog, downloads):
         '@context': 'https://schema.org',
         '@graph': [
             {'@type': 'WebSite', '@id': ORIGIN + '/#website', 'url': ORIGIN + '/',
-             'name': 'Mouse Browser', 'alternateName': ['Mouse', 'mouse.black'],
+             'name': 'Mouse', 'alternateName': ['mouse.black'],
              'inLanguage': [item['code'] for item in catalog['languages']]},
             *software,
             {'@type': 'WebPage', '@id': url + '#webpage', 'url': url, 'name': text['pageTitle'],

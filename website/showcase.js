@@ -60,25 +60,25 @@
     return;
   }
   const EN = {
-    showcaseTitle: 'Your workspace, in motion',
+    showcaseTitle: 'Your screen, your flow',
     showcaseSupport: 'Support', showcaseSupportText: 'Help, resources and maps — together',
     showcaseTrading: 'Trading', showcaseTradingText: 'Charts and market research — side by side',
     showcaseAi: 'AI', showcaseAiText: 'AI answers, tools and documentation — in view',
     showcaseDevelopment: 'Development', showcaseDevelopmentText: 'Your editor, assistant and documentation — side by side',
-    showcaseContent: 'Content', showcaseContentText: 'Create, review and plan in one workspace',
+    showcaseContent: 'Content', showcaseContentText: 'Create, review and plan in one room',
     showcaseDesign: 'Design', showcaseDesignText: 'Find inspiration and keep your references together',
     showcaseExpand: 'Explore full screen', showcaseClose: 'Close', showcasePause: 'Pause',
     showcasePlay: 'Play', showcasePrevious: 'Previous scene', showcaseNext: 'Next scene',
     showcaseHint: 'Swipe up over the preview to explore', showcaseDemo: 'Real website captures',
-    showcaseScenesLabel: 'Workspaces', showcaseMove: 'Move window',
+    showcaseScenesLabel: 'Room scenes', showcaseMove: 'Move window',
     showcaseResize: 'Resize windows', showcaseRestore: 'Restore grid', showcaseCaptured: 'Captured website',
     showcaseTry: 'Try it yourself', showcaseWindows: 'Windows', showcaseSideBySide: 'Side by side',
     showcaseStacked: 'Stacked', showcaseTabs: 'Open tabs',
     showcaseNewTab: 'New tab', showcaseChooseSite: 'Choose a site',
-    demoScenes: 'Website examples', demoWorkspaces: 'Workspaces', demoAddress: 'Address of the selected capture',
+    demoScenes: 'Website examples', demoWorkspaces: 'Rooms', demoAddress: 'Address of the selected capture',
     demoSwap: 'Swap pages',
     demoModel: 'Interactive model · real website captures',
-    demoDesktops: 'Desktops', demoDesktop: 'Desktop {number}: {name}', demoDesktopCount: '5 desktops'
+    demoDesktops: 'Rooms', demoDesktop: 'Room {number}: {name}', demoDesktopCount: '5 rooms'
   };
   const icon = name => {
     const paths = {

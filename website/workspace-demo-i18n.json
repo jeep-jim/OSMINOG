@@ -1,25 +1,25 @@
 {
   "ru": {
-    "demoTitle": "Визуальный пример работы столов и сетки окон",
+    "demoTitle": "Визуальный пример работы комнат и сетки окон",
     "demoModel": "Интерактивная схема · реальные снимки сайтов",
-    "demoWorkspaces": "Рабочие пространства",
+    "demoWorkspaces": "Комнаты",
     "demoScenes": "Примеры сайтов",
     "demoAddress": "Адрес активной страницы",
     "demoSwap": "Поменять страницы местами",
-    "demoDesktops": "Рабочие столы",
-    "demoDesktopCount": "5 рабочих столов",
-    "demoDesktop": "Рабочий стол {number}: {name}"
+    "demoDesktops": "Комнаты",
+    "demoDesktopCount": "5 комнат",
+    "demoDesktop": "Комната {number}: {name}"
   },
   "en": {
-    "demoTitle": "Visual example of desktops and the window grid",
+    "demoTitle": "Visual example of rooms and the window grid",
     "demoModel": "Interactive diagram · real website captures",
-    "demoWorkspaces": "Workspaces",
+    "demoWorkspaces": "Rooms",
     "demoScenes": "Website examples",
     "demoAddress": "Active page address",
     "demoSwap": "Swap pages",
-    "demoDesktops": "Desktops",
-    "demoDesktopCount": "5 desktops",
-    "demoDesktop": "Desktop {number}: {name}"
+    "demoDesktops": "Rooms",
+    "demoDesktopCount": "5 rooms",
+    "demoDesktop": "Room {number}: {name}"
   },
   "sq": {
     "demoTitle": "Shembull vizual i funksionimit të desktopëve dhe rrjetës së dritareve",

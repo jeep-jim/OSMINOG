@@ -19,8 +19,8 @@
   // platform download template, release, installation title/note, platform note,
   // signature, website privacy statement, language label.
   const rows = {
-    ru: ['Твой браузер.','Твои правила.','Открыл и работаешь','Сайты, чаты и ИИ — рядом, в одной сетке','Включить свет','Выключить свет','Перейти к загрузке','Главная','Мышка выглядывает из норки и моргает','Скачать Mouse Browser','Скачать для {platform}','Предварительная версия {version}','Об установке','Mac — для процессоров Apple Silicon. Эта сборка пока без нотариализации Apple; версия для Windows — без цифровой подписи.','Linux: AppImage. Установочные файлы загружаются напрямую с нашего сервера.','Тише мыши.','Без рекламных трекеров и отслеживающих cookie.','Язык'],
-    en: ['Your browser.','Your rules.','Open and get to work','Your websites, chats and AI — side by side','Turn on the light','Turn off the light','Skip to downloads','Home','A mouse peeks out of its burrow and blinks','Download Mouse Browser','Download for {platform}','Preview version {version}','About installation','The Mac build is for Apple Silicon. It is not yet notarized by Apple; the Windows build is not digitally signed.','Linux: AppImage. Installers download directly from our server.','Quiet as a mouse.','No ad trackers or tracking cookies.','Language'],
+    ru: ['Твой дом.','Твои правила.','Свобода действий','Сайты, чаты и ИИ — рядом, в одной сетке','Включить свет','Выключить свет','Перейти к загрузке','Главная','Мышка выглядывает из норки и моргает','Скачать Mouse','Скачать для {platform}','Предварительная версия {version}','Об установке','Mac — для процессоров Apple Silicon. Эта сборка пока без нотариализации Apple; версия для Windows — без цифровой подписи.','Linux: AppImage. Установочные файлы загружаются напрямую с нашего сервера.','Тише мыши.','Без рекламных трекеров и отслеживающих cookie.','Язык'],
+    en: ['Your home.','Your rules.','Freedom of action','Your websites, chats and AI — side by side','Turn on the light','Turn off the light','Skip to downloads','Home','A mouse peeks out of its burrow and blinks','Download Mouse','Download for {platform}','Preview version {version}','About installation','The Mac build is for Apple Silicon. It is not yet notarized by Apple; the Windows build is not digitally signed.','Linux: AppImage. Installers download directly from our server.','Quiet as a mouse.','No ad trackers or tracking cookies.','Language'],
     sq: ['Shfletuesi yt.','Rregullat e tua.','Hape dhe fillo punën','Faqet, bisedat dhe IA — krah për krah, në një rrjetë të vetme','Ndiz dritën','Fik dritën','Kalo te shkarkimet','Kryefaqja','Një mi nxjerr kokën nga strofulla dhe pulit sytë','Shkarko Mouse Browser','Shkarko për {platform}','Version paraprak {version}','Rreth instalimit','Versioni për Mac është për Apple Silicon. Ende nuk është noterizuar nga Apple; versioni për Windows nuk ka nënshkrim digjital.','Linux: AppImage. Skedarët e instalimit shkarkohen drejtpërdrejt nga serveri ynë.','I qetë si një mi.','Pa gjurmues reklamash ose cookie gjurmimi.','Gjuha'],
     am: ['አሳሽህ።','የራስህ ደንቦች።','ይክፈቱና ሥራ ይጀምሩ','ድረ ገጾች፣ ውይይቶች እና AI — ጎን ለጎን፣ በአንድ ፍርግርግ','መብራቱን አብራ','መብራቱን አጥፋ','ወደ ማውረጃዎች ዝለል','መነሻ','አይጥ ከጉድጓዱ እያጮለቀ ዓይኑን ይረግባል','Mouse Browserን አውርድ','ለ{platform} አውርድ','የቅድመ እይታ ስሪት {version}','ስለ መጫን','የMac ስሪት ለApple Silicon ነው። ይህ ስሪት እስካሁን በApple አልተረጋገጠም፤ የWindows ስሪት ዲጂታል ፊርማ የለውም።','Linux: AppImage። የመጫኛ ፋይሎች በቀጥታ ከአገልጋያችን ይወርዳሉ።','እንደ አይጥ ጸጥ ያለ።','የማስታወቂያ መከታተያዎች ወይም የመከታተያ ኩኪዎች የሉም።','ቋንቋ'],
     ar: ['متصفحك.','قواعدك.','افتح المتصفح وابدأ العمل','المواقع والمحادثات والذكاء الاصطناعي — جنبًا إلى جنب في تخطيط شبكي واحد','أشعل الضوء','أطفئ الضوء','انتقل إلى التنزيلات','الرئيسية','فأر يطل من جحره ويرمش','تنزيل Mouse Browser','تنزيل لنظام {platform}','نسخة تجريبية {version}','حول التثبيت','نسخة Mac مخصصة لمعالجات Apple Silicon. لم تحصل هذه النسخة بعد على توثيق Apple؛ ونسخة Windows غير موقّعة رقميًا.','Linux: AppImage. تُنزّل ملفات التثبيت مباشرة من خادمنا.','بهدوء الفأر.','بلا أدوات تتبع إعلانية أو ملفات تعريف ارتباط للتتبع.','اللغة'],
@@ -261,17 +261,17 @@
     const introLine2 = r[3];
     const download = platform => r[10].replace('{platform}', platform);
     messages[code] = Object.freeze({
-      pageTitle: headlineLine1 + ' ' + headlineLine2 + ' | Mouse Browser',
-      metaDescription: 'Mouse Browser — ' + introLine1 + ' ' + introLine2,
-      themeLight: r[4], themeDark: r[5], skipDownload: r[6], homeLabel: 'Mouse Browser — ' + r[7],
-      mouseLabel: r[8], eyebrow: 'Mouse Browser', headlineLine1, headlineLine2,
-      introLine1, introLine2, downloadsLabel: r[9],
+      pageTitle: headlineLine1 + ' ' + headlineLine2 + ' | Mouse',
+      metaDescription: 'Mouse — ' + introLine1 + ' ' + introLine2,
+      themeLight: r[4], themeDark: r[5], skipDownload: r[6], homeLabel: 'Mouse — ' + r[7],
+      mouseLabel: r[8], eyebrow: 'Mouse', headlineLine1, headlineLine2,
+      introLine1, introLine2, downloadsLabel: r[9].replace('Mouse Browser', 'Mouse'),
       macLabel: download('Mac'), macMeta: 'Apple Silicon · DMG',
-      macAria: download('macOS Apple Silicon') + ' · Mouse Browser {version} · DMG',
+      macAria: download('macOS Apple Silicon') + ' · Mouse {version} · DMG',
       windowsLabel: download('Windows'), windowsMeta: 'x64 · EXE',
-      windowsAria: download('Windows x64') + ' · Mouse Browser {version} · EXE',
+      windowsAria: download('Windows x64') + ' · Mouse {version} · EXE',
       linuxLabel: download('Linux'), linuxMeta: 'x64 · AppImage',
-      linuxAria: download('Linux x64') + ' · Mouse Browser {version} · AppImage',
+      linuxAria: download('Linux x64') + ' · Mouse {version} · AppImage',
       releaseLabel: r[11], installLabel: r[12], installNote: r[13], platformNote: r[14],
       footerSignature: code === 'ru' ? withoutTerminalStop(r[15]) : r[15],
       footerPrivacy: r[16], languageLabel: r[17],

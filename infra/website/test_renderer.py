@@ -105,7 +105,7 @@ class RendererTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as temporary:
             output = Path(temporary) / 'site'
             self.render(output, manifest)
-            self.assertEqual(self.catalog['messages']['ru']['demoTitle'], 'Визуальный пример работы столов и сетки окон')
+            self.assertEqual(self.catalog['messages']['ru']['demoTitle'], 'Визуальный пример работы комнат и сетки окон')
             self.assertFalse((output / 'browser-logos').exists())
             self.assertFalse((output / 'browser-comparison.js').exists())
             self.assertFalse((output / 'browser-comparison.css').exists())
