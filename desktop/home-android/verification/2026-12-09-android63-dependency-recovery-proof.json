@@ -1,0 +1,200 @@
+{
+  "schema": "mouse-android63-dependency-recovery/v1",
+  "recordedAt": "2026-12-09T07:44:00Z",
+  "sourceCommit": "3ca45fe1958e279f68b9e9574b0a121259f3c83a",
+  "sourceTree": "cc2c74778792ce206b1dd64761efbb1df1e4b230",
+  "priorRun": {
+    "id": 48249210047,
+    "attempt": 1,
+    "status": "completed",
+    "conclusion": "cancelled",
+    "terminalAt": "2026-12-09T07:42:08Z",
+    "failedJob": 148115182628,
+    "reason": "All three mandatory ARMv7 dependency attempts received HTTP 429 for the same Kotlin serialization POM before native compilation."
+  },
+  "productionAtRecord": {
+    "runId": 48254159803,
+    "attempt": 1,
+    "runNumber": 16,
+    "status": "in_progress",
+    "conclusion": null,
+    "buildId": "20261209074212",
+    "identityJob": 148131835393,
+    "nativeJobs": {
+      "armeabiV7a": 148131880854,
+      "arm64V8a": 148131880902,
+      "x86_64": 148131880802
+    },
+    "cacheRuntimeVerified": false,
+    "wholeProductionQualified": false
+  },
+  "review": {
+    "backoff": {
+      "schema": "mouse-dependency-backoff-review/v1",
+      "base": "9ed5706e12a5cc38dba1219ab842bad39b4e5f2c",
+      "changedProductionFunctions": [
+        "dependencies"
+      ],
+      "onlyProductionTextChange": "backoff = 60 * ordinal -> backoff = 180 * ordinal",
+      "onlyCheckpointTextChange": "PRODUCER_SHA256 literal matches current produce.py",
+      "sourceConfigAndPatchUnchanged": true,
+      "classifierUnchanged": true,
+      "maximumAttempts": 3,
+      "deadlineSeconds": 900,
+      "reservedCleanupSeconds": 10,
+      "backoffSeconds": [
+        180,
+        360
+      ],
+      "armv7OriginalReplay": {
+        "runId": 48249210047,
+        "attempt": 1,
+        "artifactId": 16257997674,
+        "archive": {
+          "path": "/workspace/scratch/8c6e46b49fb6/android63-evidence/producer-48249210047-1-armv7-failure.zip",
+          "bytes": 863539,
+          "sha256": "651feb61fca20454b2d7f0948e6072fd239acd5417bf88ead4c14999cf49570c"
+        },
+        "attempts": [
+          {
+            "attempt": 1,
+            "phase": {
+              "path": "phase-dependency-preflight-attempt-1.json",
+              "bytes": 639,
+              "sha256": "97712e5bec5a9dca0f931ea61268d17b3a8736f421d8624d14b74c5b3b671851"
+            },
+            "log": {
+              "path": "dependency-preflight-attempt-1.log",
+              "bytes": 2754918,
+              "sha256": "79250500d16dfb3d49e91a7e1b28615bbabe052dbd870991311eb4a995d85577"
+            },
+            "classifierMatchesOriginal": true
+          },
+          {
+            "attempt": 2,
+            "phase": {
+              "path": "phase-dependency-preflight-attempt-2.json",
+              "bytes": 669,
+              "sha256": "9a72b6622602f0f9b61de4014f884ac101ffa9be31d212c2bfc70ae5e5d85f17"
+            },
+            "log": {
+              "path": "dependency-preflight-attempt-2.log",
+              "bytes": 2749459,
+              "sha256": "726ddd1daa96f961b763fec9e22b19863db3c6ea1634f495df077cfb383cdbba"
+            },
+            "classifierMatchesOriginal": true
+          },
+          {
+            "attempt": 3,
+            "phase": {
+              "path": "phase-dependency-preflight-attempt-3.json",
+              "bytes": 669,
+              "sha256": "df7d82221d507a9c1a52350100063c1dcf424c7e3ab0c36ef181794fc0187fde"
+            },
+            "log": {
+              "path": "dependency-preflight-attempt-3.log",
+              "bytes": 2749461,
+              "sha256": "28ea3f314241a1df518d16e913db06aea46908c2d0f5aa30607bb21790cd5aaf"
+            },
+            "classifierMatchesOriginal": true
+          }
+        ]
+      },
+      "files": {
+        "desktop/home-android/gecko-production/produce.py": {
+          "bytes": 61172,
+          "sha256": "6de3349bbb84a71c3b770e96a98f449d296a22a7479c57813c46acd99c2a917c"
+        },
+        "desktop/home-android/gecko-production/build-checkpoint.py": {
+          "bytes": 17211,
+          "sha256": "0ad04e3cc79cc6d012e318650990c69ab2ac85210d6f1b7697dbba1d275649f4"
+        },
+        "tools/test_gecko_dependency_retry.py": {
+          "bytes": 19730,
+          "sha256": "e2010a179b57ede0705ea2a695f58bc3d69fa194598a7f7331822fe1d0c88354"
+        }
+      },
+      "tests": {
+        "dependencyRetryIncludingOriginal9c0": 14,
+        "bootstrap": 7,
+        "checkpoint": 16,
+        "sourcePatch": 5,
+        "licenseBinding": 9,
+        "fatLicenseGenerator": 18
+      },
+      "testsPassed": 69,
+      "productionQualified": false,
+      "networkExecuted": false,
+      "nativeBuildExecuted": false,
+      "remoteMutations": false
+    },
+    "cache": {
+      "binding": {
+        "cacheKey": "mouse-android63-production-modules2-v1-ubuntu24-x64-9c70d5d48c866afc2e581d6b7ff6de98a1371d99-0b58fdf5d4e7c323c7ca8ff4e0680a261a130540ae5d9cae4ce37eff448e5cf6-exact",
+        "cachePath": "/home/agent/.gradle/caches/modules-2",
+        "gradleConfigurationSha256": {
+          "recipe/common.mozconfig": "f297396aaecd68a7c1f89860d01b4824519e5eac9509c9c103b25764f73e9806",
+          "recipe/fat.mozconfig": "d31a6d845942454f9f30929f525b70a855b25c763de4164a6ac0641f50dd1a05",
+          "recipe/kotlin-marker.init.gradle": "effc441b19f8a45ab712755ca62f958a504c44cb9f74e11ca7f093d45533d273",
+          "recipe/native.mozconfig": "9367086116f3d532dcd2ab6d6ec5c614a84a6a2d985937c94cadee04b09dd40e",
+          "recipe/production.init.gradle": "d0040a46a63992bf77c3db61636c1a4e835157a1a8c0e07153f932fe51fbf87c",
+          "upstream/gradle/wrapper/gradle-wrapper.properties": "b9c24447093e4fab2b1f37bfb461d2a1eb14157a4808dff50e0f954801a8f8f1"
+        },
+        "ref": "refs/heads/mouse/android63-gecko-production",
+        "repository": "jeep-jim/OSMINOG",
+        "upstream": "9c70d5d48c866afc2e581d6b7ff6de98a1371d99"
+      },
+      "checks": [
+        "four ABI values share one key",
+        "wrapper and each of five recipe inputs change the key",
+        "wrong branch, untrusted event, wrong Gradle home rejected",
+        "cache miss/exact match accepted; primary prefix/unrelated key refused"
+      ],
+      "kind": "local unit/control-flow smoke; upstream git HEAD mocked explicitly",
+      "sharedKey": "mouse-android63-production-modules2-v1-ubuntu24-x64-9c70d5d48c866afc2e581d6b7ff6de98a1371d99-0b58fdf5d4e7c323c7ca8ff4e0680a261a130540ae5d9cae4ce37eff448e5cf6-exact",
+      "tarFixtureSaveAndRestore": "PASS; independent real GNU tar fixture; locks/gc excluded, originals retained",
+      "upstreamWrapperGitBlob": "a78c88e5392b8d74a8c3e8c665b11bbca0ad5b30",
+      "upstreamWrapperSha256": "b9c24447093e4fab2b1f37bfb461d2a1eb14157a4808dff50e0f954801a8f8f1",
+      "workflowSha256": "2d355a942c0042e0ad46b9e7eea8cd88d30ec1e0f5427a6f0803218c276321ba"
+    },
+    "remote": {
+      "commit": "3ca45fe1958e279f68b9e9574b0a121259f3c83a",
+      "parent": "9ed5706e12a5cc38dba1219ab842bad39b4e5f2c",
+      "tree": "cc2c74778792ce206b1dd64761efbb1df1e4b230",
+      "allRemoteBytesEqualLocal": true,
+      "files": {
+        ".github/workflows/mouse-android63-gecko-production.yml": {
+          "bytes": 111204,
+          "sha256": "2d355a942c0042e0ad46b9e7eea8cd88d30ec1e0f5427a6f0803218c276321ba"
+        },
+        "desktop/home-android/gecko-production/build-checkpoint.py": {
+          "bytes": 17211,
+          "sha256": "0ad04e3cc79cc6d012e318650990c69ab2ac85210d6f1b7697dbba1d275649f4"
+        },
+        "desktop/home-android/gecko-production/produce.py": {
+          "bytes": 61172,
+          "sha256": "6de3349bbb84a71c3b770e96a98f449d296a22a7479c57813c46acd99c2a917c"
+        },
+        "tools/test_gecko_dependency_retry.py": {
+          "bytes": 19730,
+          "sha256": "e2010a179b57ede0705ea2a695f58bc3d69fa194598a7f7331822fe1d0c88354"
+        }
+      }
+    }
+  },
+  "preserved": {
+    "jobs": 5,
+    "artifactUploadSteps": 90,
+    "upstream": "9c70d5d48c866afc2e581d6b7ff6de98a1371d99",
+    "patchSha256": "b8f6b1beb16b78923b3718018c28015f59b5409cfdc376f412c14316d46696a6",
+    "nativeBuildBudgets": true,
+    "licenseAndNativeBindingGates": true,
+    "receiverAndPublisherAcceptance": true
+  },
+  "limits": [
+    "First invocation may have a cold cache; cache does not guarantee absence of HTTP 429.",
+    "Cache stores Gradle dependency modules-2 only, excludes locks and gc.properties; mandatory preflight still executes.",
+    "Full diagnostic 48246493520/1 validates unchanged packaging path, but its old native fixtures cannot be release inputs.",
+    "New native source build, final package, canonical 25 groups, signed upgrade, publication and public byte verification remain pending."
+  ]
+}

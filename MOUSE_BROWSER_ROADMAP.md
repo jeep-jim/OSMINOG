@@ -16,7 +16,7 @@ Windows65: prepared tree `dd3f8f64`, review `98a35bc9`. [Продолжение]
 
 62/code662 опубликован; [audit/история](docs/desktop/evidence/mouse662-final-publication.json). Mac61/Win56/Linux42/TV1.0.1 сохранены.
 
-63: engine9ed/run48249210047/1 RUNNING(native3); diag48246493520 PASS. Appfc8516/publisher08dc: pull-refresh, JVM161/pull7 PASS (public Gecko); full25/upgrade/publish PENDING. [Продолжение](docs/desktop/2026-12-08-android63-continuation.md).
+63: engine3ca45f/run48254159803/1 RUNNING; old15 cancelled(429); diag48246493520 PASS. Appfc8516/pub08dc: pull-refresh, JVM161/pull7 PASS(public Gecko); full25/upgrade/publish PENDING. [Продолжение](docs/desktop/2026-12-08-android63-continuation.md).
 
 ## Предыдущий опубликованный релиз60
 
