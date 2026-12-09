@@ -583,5 +583,260 @@
       "publication": "pending",
       "physicalPhoneVerified": false
     }
+  },
+  "runnerLossRecoveryFollowup": {
+    "recordedAtUtc": "2026-12-09 11:56:42 UTC",
+    "supersededRun": {
+      "source": "24ce977af241242c4acb8737b62b64f8f97e183c",
+      "runId": 48257239111,
+      "attempt": 1,
+      "status": "completed",
+      "conclusion": "cancelled",
+      "apiUpdatedAt": "2026-12-09T11:55:06Z",
+      "failedJob": {
+        "runId": 48257239111,
+        "attempt": 1,
+        "recipeCommit": "24ce977af241242c4acb8737b62b64f8f97e183c",
+        "buildId": "20261209080801",
+        "jobId": 148144476434,
+        "job": "native_armv7",
+        "status": "completed",
+        "conclusion": "failure",
+        "recordedCompletedAtUtc": "2026-12-09T09:26:11Z",
+        "exactConnectionLossTimeKnown": false,
+        "checkRunUrl": "https://api.github.com/repos/jeep-jim/OSMINOG/check-runs/148144476434",
+        "annotationsUrl": "https://api.github.com/repos/jeep-jim/OSMINOG/check-runs/148144476434/annotations?per_page=100",
+        "annotations": [
+          {
+            "path": ".github",
+            "blob_href": "https://github.com/jeep-jim/OSMINOG/blob/24ce977af241242c4acb8737b62b64f8f97e183c/.github",
+            "start_line": 1,
+            "start_column": null,
+            "end_line": 1,
+            "end_column": null,
+            "annotation_level": "failure",
+            "title": "",
+            "message": "The hosted runner lost communication with the server. Anything in your workflow that terminates the runner process, starves it for CPU/Memory, or blocks its network access can cause this error.",
+            "raw_details": ""
+          }
+        ],
+        "checkRunRecord": {
+          "bytes": 3046,
+          "sha256": "d583112a00f51b03d6fc75ebd2499e99c1e934ecbbf8cb29eee4ef48e60d6459"
+        },
+        "annotationRecord": {
+          "bytes": 453,
+          "sha256": "c41f71a19542cca35701613b80d4e2335079a6ea0fc01965450a275c64e46b16"
+        }
+      },
+      "arm64Job": {
+        "id": 148144476498,
+        "conclusion": "success",
+        "completedAtUtc": "2026-12-09T11:19:01Z"
+      }
+    },
+    "verifiedCheckpoints": {
+      "new01": {
+        "artifact": {
+          "id": 16262732799,
+          "name": "mouse-gecko161-rgba-checkpoint-armeabi-v7a-48257239111-1-01",
+          "size_in_bytes": 33896,
+          "digest": "sha256:41c3017f00c458b8ca266f9494bba847d2729c3273d91ca5b4a47ee365733ba6",
+          "created_at": "2026-12-09T08:27:05Z",
+          "expired": false
+        },
+        "verification": {
+          "artifactSizeAndSha256MatchApi": true,
+          "zipCrcPassed": true,
+          "declaredMembersSizeAndSha256Verified": 50,
+          "zipMembers": 51
+        },
+        "identity": {
+          "recipeCommit": "24ce977af241242c4acb8737b62b64f8f97e183c",
+          "runId": 48257239111,
+          "attempt": 1,
+          "buildId": "20261209080801",
+          "abi": "armeabi-v7a"
+        }
+      },
+      "new02": {
+        "artifact": {
+          "id": 16263013768,
+          "name": "mouse-gecko161-rgba-checkpoint-armeabi-v7a-48257239111-1-02",
+          "size_in_bytes": 39729,
+          "digest": "sha256:e1dbace1e7c27a82a720ffa5803767203a1ea4957de0bfe41486877387aaf45c",
+          "created_at": "2026-12-09T08:39:07Z",
+          "expired": false
+        },
+        "verification": {
+          "artifactSizeAndSha256MatchApi": true,
+          "zipCrcPassed": true,
+          "declaredMembersSizeAndSha256Verified": 51,
+          "zipMembers": 52
+        },
+        "identity": {
+          "recipeCommit": "24ce977af241242c4acb8737b62b64f8f97e183c",
+          "runId": 48257239111,
+          "attempt": 1,
+          "buildId": "20261209080801",
+          "abi": "armeabi-v7a"
+        }
+      },
+      "old02": {
+        "artifact": {
+          "id": 16237043185,
+          "name": "mouse-gecko161-rgba-checkpoint-armeabi-v7a-48199628181-1-02",
+          "size_in_bytes": 37747,
+          "digest": "sha256:2633ec8f8530cb164f05d595ecf5426778f0756dd993e546dc2d5e8fe2676f38",
+          "created_at": "2026-12-09T01:24:05Z",
+          "expired": false
+        },
+        "verification": {
+          "artifactSizeAndSha256MatchApi": true,
+          "zipCrcPassed": true,
+          "declaredMembersSizeAndSha256Verified": 51,
+          "zipMembers": 52
+        },
+        "identity": {
+          "recipeCommit": "5b872215fd2d606ec667114785db36781dffe0b8",
+          "runId": 48199628181,
+          "attempt": 1,
+          "buildId": "20261209005154",
+          "abi": "armeabi-v7a"
+        }
+      }
+    },
+    "lastSavedResourceObservation": {
+      "atUtc": "2026-12-09T08:38:50.659651+00:00",
+      "memoryBytes": {
+        "MemAvailable": 11190292480,
+        "MemTotal": 16464273408,
+        "SwapFree": 19043393536,
+        "SwapTotal": 20401086464
+      },
+      "diskBytes": {
+        "free": 44586614784,
+        "total": 154894188544,
+        "used": 110290796544
+      },
+      "loadAverage": [
+        1.03271484375,
+        1.0546875,
+        1.01318359375
+      ],
+      "phase": {
+        "finishedObserved": false,
+        "exitCode": null,
+        "wrapperFailure": null
+      },
+      "cgroupErrors": {
+        "cgroup.memory.current": "FileNotFoundError",
+        "cgroup.memory.events": "FileNotFoundError",
+        "cgroup.memory.max": "FileNotFoundError",
+        "cgroup.memory.peak": "FileNotFoundError"
+      }
+    },
+    "observationLimits": {
+      "lastCheckpointUploadedAtUtc": "2026-12-09T08:39:07Z",
+      "secondsFromCheckpointUploadToRecordedFailure": 2824,
+      "secondsFromLastResourceSampleToRecordedFailure": 2840.340349,
+      "newCheckpoint03OrFinalAbiAvailableAtAudit": false,
+      "findings": [
+        "API SHA256, API byte count, ZIP CRC and every snapshot-declared member verified for all three original archives.",
+        "New run contains 96 saved host resource samples, spanning 08:15:03.028593 through 08:38:50.659651 UTC.",
+        "At last new sample MemAvailable=11190292480B, SwapFree=19043393536B, diskFree=44586614784B, load1/5/15m=1.03271484375/1.0546875/1.01318359375.",
+        "New checkpoint01 transient minimum MemAvailable=695750656B; successful comparison checkpoint02 minimum=676044800B. These host observations do not establish process peaks or OOM events.",
+        "All sampled cgroup current/peak/max/events reads failed with FileNotFoundError. Absence of OOM counters is not proof that OOM did not occur.",
+        "Both new checkpoints show unfinished j1 build with no observed wrapper failure or exit status. Final saved log line is Rust compilation at23:59.61elapsed; no explicit OOM, ENOSPC or compile fatal/error signature in saved logs.",
+        "Saved checkpoints contain no process list, process RSS, CPU utilization percentage, dmesg, or runner network telemetry.",
+        "No observations cover the47min20.340349sec between the last saved resource sample and the job failure timestamp; underlying communication-loss cause remains unproven.",
+        "Old and new recipeCommit, BuildID, shared config and patch identity differ; old success is contextual comparison, not a controlled identical-build proof."
+      ],
+      "rootCause": "unproven; platform annotation reports hosted runner communication loss",
+      "resourceSpecificFixProven": false,
+      "underlyingCauseFixed": false,
+      "auditReport": {
+        "bytes": 36272,
+        "sha256": "1bdf77606e4b3fd50af789f1eff4dea0b034800c1e2a4242577a3ebb17879bee"
+      }
+    },
+    "activation": {
+      "source": "9afdcadfb26814a6bb33c7275e4418397328026d",
+      "parent": "24ce977af241242c4acb8737b62b64f8f97e183c",
+      "tree": "9375ae573a800091dd4369729cfe86cc1a03adc6",
+      "changedPaths": [
+        "desktop/home-android/gecko-production/observations/2026-12-09-armv7-runner-loss-recovery.json"
+      ],
+      "observationFile": {
+        "bytes": 10263,
+        "sha256": "434e40b8420f9a4bfe48f8238d0f30e5bce70a32f9251ca852877875ca02b6d0",
+        "url": "https://github.com/jeep-jim/OSMINOG/blob/9afdcadfb26814a6bb33c7275e4418397328026d/desktop/home-android/gecko-production/observations/2026-12-09-armv7-runner-loss-recovery.json"
+      },
+      "remoteBytesVerified": true,
+      "unchangedRootRecipeFiles": 11,
+      "unchangedWorkflow": true,
+      "runtimeCodeChanged": false,
+      "configurationChanged": false,
+      "optionalTestsRepeated": false
+    },
+    "currentRunAtRecord": {
+      "source": "9afdcadfb26814a6bb33c7275e4418397328026d",
+      "runId": 48295974762,
+      "runNumber": 18,
+      "attempt": 1,
+      "status": "in_progress",
+      "conclusion": null,
+      "createdAt": "2026-12-09T11:53:29Z",
+      "identityFromOriginalJobLog": {
+        "jobId": 148276275397,
+        "buildId": "20261209115512",
+        "recipeCommit": "9afdcadfb26814a6bb33c7275e4418397328026d",
+        "runId": "48295974762",
+        "attempt": "1",
+        "clock": "UTC",
+        "referenceBuildIdReused": false
+      },
+      "jobs": [
+        {
+          "id": 148276275397,
+          "name": "identity",
+          "status": "completed",
+          "conclusion": "success",
+          "startedAt": "2026-12-09T11:55:09Z",
+          "completedAt": "2026-12-09T11:55:13Z"
+        },
+        {
+          "id": 148276344284,
+          "name": "native_x86_64",
+          "status": "in_progress",
+          "conclusion": null,
+          "startedAt": "2026-12-09T11:55:17Z",
+          "completedAt": null
+        },
+        {
+          "id": 148276344334,
+          "name": "native_armv7",
+          "status": "in_progress",
+          "conclusion": null,
+          "startedAt": "2026-12-09T11:55:16Z",
+          "completedAt": null
+        },
+        {
+          "id": 148276344381,
+          "name": "native_arm64",
+          "status": "in_progress",
+          "conclusion": null,
+          "startedAt": "2026-12-09T11:55:16Z",
+          "completedAt": null
+        }
+      ],
+      "dependencyCacheRestoreVerified": false,
+      "nativeCompilationSucceeded": false,
+      "wholeProductionSucceeded": false,
+      "releasePublished": false
+    },
+    "releaseGatesUnchanged": true,
+    "recoveryDecision": "All five current-attempt jobs including three native ABIs and package must succeed with one recipeCommit/runId/attempt/common BuildID and original verified artifacts. No cross-cohort ABI reuse.",
+    "next": "Verify actual cache restore/preflight and the complete current production cohort, then canonical25, exact APK signing, signed662→663 data-preserving upgrade, sealed publication and public full byte checks."
   }
 }
