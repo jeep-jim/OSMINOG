@@ -148,6 +148,9 @@ class HomeController(private val activity: Activity, val state: HomeState) {
     var onVisibleViewportChanged: (() -> Unit)? = null
     var activeSession by mutableStateOf<GeckoSession?>(null)
         private set
+    private var pageRefreshSession by mutableStateOf<GeckoSession?>(null)
+    val pageRefreshing: Boolean get() = pageRefreshSession != null && pageRefreshSession === activeSession &&
+        !overviewVisible && currentStatus.loading
     var ready by mutableStateOf(false)
         private set
     var startupError by mutableStateOf<String?>(null)
@@ -159,6 +162,8 @@ class HomeController(private val activity: Activity, val state: HomeState) {
     fun showOverview() {
         captureCurrentPreview()
         clearScrollPreviewWork()
+        currentView?.cancelPageRefreshGesture()
+        pageRefreshSession = null
         attemptedPreviews.clear()
         overviewVisible = true
         pageBottomMenu.invalidate()
@@ -176,7 +181,7 @@ class HomeController(private val activity: Activity, val state: HomeState) {
         overviewVisible = state.current == null || state.current?.url == HomeUrls.START
     }
     var documentEpoch: Long = 0
-        private set(value) { field = value; pageBottomMenu.invalidate() }
+        private set(value) { field = value; pageBottomMenu.invalidate(); currentView?.cancelPageRefreshGesture() }
     private var disposed = false
     private var starting = false
     private var privateContext = "private-${UUID.randomUUID()}"
@@ -211,15 +216,22 @@ class HomeController(private val activity: Activity, val state: HomeState) {
     fun attachView(view: HomeGeckoView) {
         if (currentView !== view) {
             currentView?.onPointerGestureChanged = null
+            currentView?.cancelPageRefreshGesture()
+            currentView?.readPageRefreshTarget = null
+            currentView?.onPageRefresh = null
             clearPagePreviewWork()
             pageBottomMenu.invalidate()
             currentView = view
             view.onPointerGestureChanged = { onPreviewPointerGestureChanged(view) }
+            view.readPageRefreshTarget = { pageRefreshTarget(view) }
+            view.onPageRefresh = { target -> requestPageRefresh(view, target.session, target.document) }
             schedulePagePreview(350)
         }
         view.onViewportChanged = { pageBottomMenu.refresh(); onVisibleViewportChanged?.invoke() }
     }
     fun detachView(view: HomeGeckoView) {
+        view.cancelPageRefreshGesture()
+        view.readPageRefreshTarget = null; view.onPageRefresh = null
         view.onViewportChanged = null; view.onPointerGestureChanged = null
         if (currentView === view) { pageBottomMenu.invalidate(); clearPagePreviewWork(); currentView = null; onVisibleViewportChanged?.invoke() }
     }
@@ -824,6 +836,35 @@ class HomeController(private val activity: Activity, val state: HomeState) {
         state.switchProfile(key); showCurrentPage(); filter.setProfile(state.profileKey); filter.setEnabled(state.blockAds); documentEpoch++; onPrivacyChanged?.invoke(); activate()
     }
     fun reload() { status[state.activeWindowId] = currentStatus.copy(error = null); activeSession?.reload() }
+    private fun pageRefreshTarget(view: HomeGeckoView): PageRefreshTarget? {
+        if (disposed || !ready || overviewVisible || fullScreen || currentStatus.loading || currentStatus.error != null ||
+            activity.isFinishing || (activity as? LifecycleOwner)?.lifecycle?.currentState?.isAtLeast(Lifecycle.State.RESUMED) != true)
+            return null
+        val window = state.current ?: return null
+        val session = activeSession ?: return null
+        if (currentView !== view || view.session !== session || !session.isOpen ||
+            window.id != state.activeWindowId || window.privateMode != state.privateMode || sessions[window.id] !== session ||
+            !view.isAttachedToWindow || !view.isShown || !view.hasWindowFocus() || view.width <= 0 || view.height <= 0) return null
+        return PageRefreshTarget(session, documentEpoch)
+    }
+
+    /** Commit only the same foreground document that owned the initial DOWN. */
+    fun requestPageRefresh(view: HomeGeckoView, expectedSession: GeckoSession, expectedDocument: Long): Boolean {
+        val owner = pageRefreshTarget(view) ?: return false
+        if (!view.pagePullEnabled || owner.session !== expectedSession || owner.document != expectedDocument) return false
+        val id = state.activeWindowId
+        val previous = currentStatus
+        pageRefreshSession = owner.session
+        status[id] = previous.copy(loading = true, progress = 0, error = null)
+        return try {
+            owner.session.reload()
+            true
+        } catch (_: RuntimeException) {
+            pageRefreshSession = null
+            status[id] = previous
+            false
+        }
+    }
     fun stop() { activeSession?.stop() }
     fun back() { if (fullScreen) activeSession?.exitFullScreen() else activeSession?.goBack() }
     fun forward() { activeSession?.goForward() }
@@ -922,6 +963,7 @@ class HomeController(private val activity: Activity, val state: HomeState) {
             }
             override fun onLoadError(s: GeckoSession, uri: String?, error: WebRequestError): GeckoResult<String>? {
                 if (!owns(s)) return null
+                if (pageRefreshSession === s) pageRefreshSession = null
                 update(w.id) { it.copy(loading = false, error = state.text("Не удалось открыть страницу. Проверь адрес и соединение.", "Could not open this page. Check the address and connection.")) }
                 return null // Never suppress certificate validation or add certificate exceptions.
             }
@@ -939,6 +981,7 @@ class HomeController(private val activity: Activity, val state: HomeState) {
             override fun onProgressChange(s: GeckoSession, progress: Int) { if (owns(s)) update(w.id) { it.copy(progress = progress) } }
             override fun onPageStop(s: GeckoSession, success: Boolean) {
                 if (!owns(s)) return
+                if (pageRefreshSession === s) pageRefreshSession = null
                 update(w.id) { it.copy(loading = false, progress = 100) }
                 pageBottomMenu.refresh()
                 warmPreviews[s]?.let { warm ->
@@ -1005,11 +1048,15 @@ class HomeController(private val activity: Activity, val state: HomeState) {
     }
     private fun broken(id: String) {
         if (renderingPreview?.id == id) finishPreview(stopLoading = false)
-        sessions.remove(id)?.let { pageBottomMenu.forget(it); contentPainted.remove(it); warmPreviews.remove(it); media.detach(it); uploads.release(it) }
+        sessions.remove(id)?.let {
+            if (pageRefreshSession === it) pageRefreshSession = null
+            pageBottomMenu.forget(it); contentPainted.remove(it); warmPreviews.remove(it); media.detach(it); uploads.release(it)
+        }
         update(id) { it.copy(loading = false, error = state.text("Окно было выгружено. Нажми «Повторить».", "This window was unloaded. Tap Retry.")) }
         if (state.activeWindowId == id) { clearScrollPreviewWork(); activeSession = null; fullScreen = false }
     }
     private fun closeSession(session: GeckoSession) {
+        if (pageRefreshSession === session) pageRefreshSession = null
         pageBottomMenu.forget(session)
         if (scrollPreviewRequest?.session === session) clearScrollPreviewWork()
         if (renderingPreview?.session === session) finishPreview(stopLoading = true, advance = false)

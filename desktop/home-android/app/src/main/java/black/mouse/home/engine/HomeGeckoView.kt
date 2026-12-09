@@ -2,7 +2,9 @@ package black.mouse.home.engine
 
 import android.content.Context
 import android.graphics.Region
+import android.view.InputDevice
 import android.view.MotionEvent
+import android.view.ViewConfiguration
 import android.view.ViewTreeObserver
 import android.view.WindowInsets
 import android.view.accessibility.AccessibilityEvent
@@ -12,6 +14,8 @@ import org.mozilla.geckoview.GeckoSession
 import org.mozilla.geckoview.GeckoView
 import org.mozilla.geckoview.GeckoResult
 import org.mozilla.geckoview.PanZoomController
+
+internal data class PageRefreshTarget(val session: GeckoSession, val document: Long)
 
 /** Keep Gecko's screen coordinates in sync with its position inside Compose.
  * AndroidViewHolder consumes gatherTransparentRegion instead of forwarding it to
@@ -23,6 +27,18 @@ class HomeGeckoView(context: Context) : GeckoView(context) {
     internal var onBrowserInsetsChanged: ((BrowserViewportInsets, Int) -> Unit)? = null
     internal var onPointerGestureChanged: ((Boolean) -> Unit)? = null
     internal var pointerGestureActive = false; private set
+    internal var readPageRefreshTarget: (() -> PageRefreshTarget?)? = null
+    internal var onPageRefresh: ((PageRefreshTarget) -> Boolean)? = null
+    internal var onPagePullProgress: ((Float) -> Unit)? = null
+    internal var pagePullEnabled = false
+        set(value) { field = value; if (!value) cancelPageRefreshGesture() }
+    private val pagePull = PagePullRefreshGesture(ViewConfiguration.get(context).scaledTouchSlop.toFloat(),
+        96f * resources.displayMetrics.density, ViewConfiguration.getLongPressTimeout().toLong())
+    private var pagePullTarget: PageRefreshTarget? = null
+    private var pagePullBinding = -1L
+    private var pagePullDownTime = -1L
+    private var pagePullPointer = -1
+    private var publishedPullProgress = 0f
     // Detach alone keeps pending snapshots valid; rebinding this surface does not.
     internal var sessionBindingEpoch = 0L; private set
     init { setBackgroundColor(android.graphics.Color.TRANSPARENT) }
@@ -51,6 +67,7 @@ class HomeGeckoView(context: Context) : GeckoView(context) {
             else requestedBrowserInsets.top).fit(hostWidth, hostHeight)
         onBrowserInsetsChanged?.invoke(next, hostWidth - next.left - next.right)
         if (next == browserInsets) return false
+        cancelPageRefreshGesture()
         browserInsets = next
         setPadding(next.left, 0, next.right, 0)
         setDynamicToolbarMaxHeight(next.bottom)
@@ -112,14 +129,99 @@ class HomeGeckoView(context: Context) : GeckoView(context) {
         }
     }
 
-    internal fun clearPointerGestureObservation() { pointerGestureActive = false }
+    internal fun clearPointerGestureObservation() {
+        pointerGestureActive = false
+        cancelPageRefreshGesture()
+    }
 
     override fun onWindowFocusChanged(hasWindowFocus: Boolean) {
         if (!hasWindowFocus) clearPointerGestureObservation()
         super.onWindowFocusChanged(hasWindowFocus)
     }
 
-    override fun onTouchEvent(event: MotionEvent): Boolean = inSurfaceCoordinates(event) { super.onTouchEvent(it) }
+    internal fun cancelPageRefreshGesture() {
+        pagePull.cancel()
+        pagePullTarget = null
+        pagePullBinding = -1L
+        pagePullDownTime = -1L
+        pagePullPointer = -1
+        publishPullProgress()
+    }
+
+    private fun publishPullProgress() {
+        val progress = pagePull.progress
+        if (progress != publishedPullProgress) {
+            publishedPullProgress = progress
+            onPagePullProgress?.invoke(progress)
+        }
+    }
+
+    private fun ownsPagePull(target: PageRefreshTarget): Boolean {
+        if (!pagePullEnabled || pagePullTarget !== target || session !== target.session ||
+            sessionBindingEpoch != pagePullBinding || !isAttachedToWindow || !isShown || !hasWindowFocus()) return false
+        val current = readPageRefreshTarget?.invoke() ?: return false
+        return current.session === target.session && current.document == target.document
+    }
+
+    /** Observe only the current page's touch stream. Gecko decides whether its
+     * actual scroll container and touch listeners permit a browser refresh.
+     * DOWN goes through the detail API once; every MOVE/UP still reaches Gecko.
+     * Pending or stale APZ responses never authorize a deferred refresh.
+     */
+    override fun onTouchEvent(event: MotionEvent): Boolean {
+        val action = event.actionMasked
+        if (action == MotionEvent.ACTION_DOWN) {
+            cancelPageRefreshGesture()
+            val target = if (pagePullEnabled && event.pointerCount == 1 &&
+                event.isFromSource(InputDevice.SOURCE_TOUCHSCREEN) && isAttachedToWindow && isShown && hasWindowFocus())
+                readPageRefreshTarget?.invoke() else null
+            if (target != null && session === target.session) {
+                pagePullTarget = target
+                pagePullBinding = sessionBindingEpoch
+                pagePullDownTime = event.downTime
+                pagePullPointer = event.getPointerId(0)
+                val token = pagePull.begin(event.x, event.y, event.eventTime)
+                // This existing override applies the surface-coordinate offset
+                // exactly once. Calling super.onTouchEvent as well would send
+                // a duplicate DOWN and break Gecko's input block ownership.
+                onTouchEventForDetailResult(event).accept({ detail ->
+                    post {
+                        val handled = detail?.handledResult()
+                        val allowed = ownsPagePull(target) && detail != null &&
+                            (handled == PanZoomController.INPUT_RESULT_HANDLED ||
+                             handled == PanZoomController.INPUT_RESULT_UNHANDLED) &&
+                            (detail.scrollableDirections() and PanZoomController.SCROLLABLE_FLAG_TOP) == 0 &&
+                            (detail.overscrollDirections() and PanZoomController.OVERSCROLL_FLAG_VERTICAL) != 0
+                        pagePull.resolve(token, allowed)
+                        publishPullProgress()
+                    }
+                }, { _ -> post { pagePull.resolve(token, false); publishPullProgress() } })
+                return true
+            }
+        }
+        val target = pagePullTarget
+        if (target != null && (!ownsPagePull(target) || event.pointerCount != 1 ||
+                event.downTime != pagePullDownTime || event.getPointerId(0) != pagePullPointer ||
+                action == MotionEvent.ACTION_POINTER_DOWN || action == MotionEvent.ACTION_POINTER_UP ||
+                action == MotionEvent.ACTION_CANCEL)) cancelPageRefreshGesture()
+        when (action) {
+            MotionEvent.ACTION_MOVE -> {
+                pagePull.move(event.x, event.y, event.eventTime, event.pointerCount)
+                publishPullProgress()
+            }
+            MotionEvent.ACTION_CANCEL -> cancelPageRefreshGesture()
+        }
+        val refresh = action == MotionEvent.ACTION_UP && pagePullTarget != null &&
+            pagePull.release(event.x, event.y, event.eventTime)
+        // The page receives its final event before a reload can begin.
+        val handled = inSurfaceCoordinates(event) { super.onTouchEvent(it) }
+        if (action == MotionEvent.ACTION_UP) {
+            publishPullProgress()
+            if (refresh && target != null && ownsPagePull(target)) onPageRefresh?.invoke(target)
+            cancelPageRefreshGesture()
+        }
+        return handled
+    }
     override fun onGenericMotionEvent(event: MotionEvent): Boolean = inSurfaceCoordinates(event) { super.onGenericMotionEvent(it) }
     override fun onTouchEventForDetailResult(event: MotionEvent): GeckoResult<PanZoomController.InputResultDetail> =
         inSurfaceCoordinates(event) { super.onTouchEventForDetailResult(it) }
@@ -221,13 +323,14 @@ class HomeGeckoView(context: Context) : GeckoView(context) {
     }
 
     override fun setSession(session: GeckoSession) {
-        if (this.session !== session) sessionBindingEpoch++
+        if (this.session !== session) { cancelPageRefreshGesture(); sessionBindingEpoch++ }
         super.setSession(session)
         bindRecoverySession(this.session)
         if (isAttachedToWindow) observeImeViewport()
     }
 
     override fun onSizeChanged(w: Int, h: Int, oldw: Int, oldh: Int) {
+        if (w != oldw || h != oldh) cancelPageRefreshGesture()
         super.onSizeChanged(w, h, oldw, oldh)
         applyBrowserInsets()
         bindRecoverySession(session)

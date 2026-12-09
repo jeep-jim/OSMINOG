@@ -19,6 +19,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
@@ -31,6 +32,8 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.rotate
+import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
@@ -266,6 +269,10 @@ enum class HomePanel { NONE, MENU, ROOMS, WINDOWS, OVERFLOW, SETTINGS, BOOKMARKS
     var focusSearch by remember(s.profileKey, s.privateMode) { mutableStateOf(false) }
     val keyboard = WindowInsets.isImeVisible
     val density = LocalDensity.current
+    var pagePullProgress by remember(c.activeSession, s.profileKey, s.privateMode) { mutableFloatStateOf(0f) }
+    val pageRefreshing = c.pageRefreshing
+    val pagePullAllowed = !overview && !c.fullScreen && !keyboard && suggestionsEnabled &&
+        c.ready && !c.currentStatus.loading
     val media = c.media.nowPlaying
     val visibleMedia = media?.takeIf { source ->
         !c.fullScreen && !keyboard && suggestionsEnabled && source.privateMode == s.privateMode &&
@@ -350,6 +357,8 @@ enum class HomePanel { NONE, MENU, ROOMS, WINDOWS, OVERFLOW, SETTINGS, BOOKMARKS
                         key(expectedSession) {
                             AndroidView(factory = { context -> HomeGeckoView(context).apply {
                                 importantForAutofill = View.IMPORTANT_FOR_AUTOFILL_NO_EXCLUDE_DESCENDANTS
+                                onPagePullProgress = { pagePullProgress = it }
+                                pagePullEnabled = pagePullAllowed
                                 onBrowserInsetsChanged = { insets, width ->
                                     c.filter.setPageInsets(insets.top, insets.scrollBottom, width)
                                     c.pageBottomMenu.configure(this, insets, width, !keyboard && suggestionsEnabled && !c.fullScreen)
@@ -375,18 +384,46 @@ enum class HomePanel { NONE, MENU, ROOMS, WINDOWS, OVERFLOW, SETTINGS, BOOKMARKS
                                 update = { view ->
                                     c.attachView(view)
                                     if (view.session !== expectedSession) { view.releaseSession(); if (expectedSession != null) view.setSession(expectedSession) }
+                                    view.onPagePullProgress = { pagePullProgress = it }
+                                    view.pagePullEnabled = pagePullAllowed
                                     view.onBrowserInsetsChanged = { insets, width ->
                                         c.filter.setPageInsets(insets.top, insets.scrollBottom, width)
                                         c.pageBottomMenu.configure(view, insets, width, !keyboard && suggestionsEnabled && !c.fullScreen)
                                     }
                                     view.setBrowserInsets(topSafe, leftSafe, rightSafe, fixedBottom, endScrollGapPx, !c.fullScreen, bottomOverlay)
                                 },
-                                onReset = null, onRelease = { view -> c.detachView(view); view.releaseSession() })
+                                onReset = null, onRelease = { view ->
+                                    c.detachView(view)
+                                    view.onPagePullProgress = null
+                                    view.releaseSession()
+                                })
                         }
                     }
                 }
             }
             if (!c.fullScreen) PageEdgeFade(topSafe, bottomSafe, Modifier.matchParentSize().imePadding())
+            if (!c.fullScreen && !keyboard && suggestionsEnabled && (pagePullProgress > 0f || pageRefreshing)) {
+                val pullFraction = if (pageRefreshing) 1f else pagePullProgress.coerceIn(0f, 1f)
+                val refreshDescription = when {
+                    pageRefreshing -> s.text("Обновление страницы", "Refreshing page")
+                    pagePullProgress >= 1f -> s.text("Отпусти, чтобы обновить", "Release to refresh")
+                    else -> s.text("Потяни, чтобы обновить", "Pull to refresh")
+                }
+                // This small overlay never changes the website surface, its
+                // insets or touch routing. The page remains under the gesture.
+                Box(Modifier.align(Alignment.TopCenter)
+                    .padding(top = with(density) { topSafe.toDp() } + 12.dp)
+                    .offset(y = (28f * pullFraction).dp).size(40.dp)
+                    .shadow(3.dp, CircleShape).clip(CircleShape)
+                    .background(MaterialTheme.colorScheme.surface.copy(alpha = 0.94f))
+                    .testTag("home_page_refresh").semantics { contentDescription = refreshDescription },
+                    contentAlignment = Alignment.Center) {
+                    if (pageRefreshing) CircularProgressIndicator(Modifier.size(22.dp),
+                        color = MaterialTheme.colorScheme.primary, strokeWidth = 2.dp)
+                    else Icon(Icons.Outlined.Refresh, null,
+                        Modifier.size(24.dp).rotate(180f * pullFraction), tint = MaterialTheme.colorScheme.primary)
+                }
+            }
             if (!c.fullScreen) {
                 Column(Modifier.align(Alignment.BottomCenter).fillMaxWidth().navigationBarsPadding().imePadding()
                     .windowInsetsPadding(WindowInsets.displayCutout.only(WindowInsetsSides.Horizontal))

@@ -1,0 +1,52 @@
+name: Mouse63 page refresh source check
+on:
+  push:
+    branches: [mouse/android63-production-app]
+    paths:
+      - 'desktop/home-android/**'
+      - 'desktop/tv-link/**'
+      - '.github/workflows/mouse-android63-page-refresh-check.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: mouse63-page-refresh-source-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  compile:
+    name: Compile app and native tests with the pinned public Gecko API
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with: {persist-credentials: false}
+      - uses: actions/setup-java@v4
+        with: {distribution: temurin, java-version: '17'}
+      - uses: gradle/actions/setup-gradle@v4
+        with: {gradle-version: '9.6.0', cache-read-only: false}
+      - name: Install the app's pinned Android build tools
+        run: |
+          "${ANDROID_HOME:?}/cmdline-tools/latest/bin/sdkmanager" "cmdline-tools;23.0"
+          "$ANDROID_HOME/cmdline-tools/23.0/bin/sdkmanager" "platforms;android-37.2" "build-tools;36.0.0"
+      - name: Compile source and instrumentation, run JVM tests and lint
+        working-directory: desktop/home-android
+        # This early source check uses the existing public Gecko161 dependency.
+        # It neither creates nor qualifies a production APK. The canonical
+        # release workflow still requires its exact complete custom engine and
+        # every native group before the independent signer can accept it.
+        run: >-
+          gradle --no-daemon --stacktrace --max-workers=2
+          '-Dorg.gradle.jvmargs=-Xmx3g -Dfile.encoding=UTF-8'
+          -Pkotlin.compiler.execution.strategy=in-process
+          --no-configuration-cache
+          --init-script "$GITHUB_WORKSPACE/tools/mouse650-ci-repositories.init.gradle"
+          :app:testDebugUnitTest :app:compileDebugAndroidTestKotlin :app:lintDebug
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: mouse63-page-refresh-source-reports-${{ github.run_attempt }}
+          path: |
+            desktop/home-android/app/build/reports/
+            desktop/home-android/app/build/test-results/
+          if-no-files-found: warn
+          retention-days: 14
