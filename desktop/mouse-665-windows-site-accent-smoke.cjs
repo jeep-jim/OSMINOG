@@ -11,6 +11,16 @@ function luminance(color){const [r,g,b]=color.map(n=>{const v=n/255;return v<=.0
 function contrast(a,b){const x=luminance(a),y=luminance(b);return(Math.max(x,y)+.05)/(Math.min(x,y)+.05);}
 const composite=(top,bottom)=>top.slice(0,3).map((v,i)=>v*top[3]/255+bottom[i]*(1-top[3]/255));
 function originalState(){const m=MouseTest.model;return{desktopId:m.desktopId,epoch:m.state.snapshot.epoch,theme:m.theme,appearance:structuredClone(m.appearance),storedAppearance:localStorage.getItem('mouseAppearance'),tree:structuredClone(m.tree),slots:structuredClone(m.slots),active:m.active,classic:m.classicTabId,tabOrder:[...m.tabOrder],pinnedPanes:structuredClone(m.pinnedPanes),ids:m.state.tabs.map(t=>t.id).sort()};}
+function headerSetupState(){const m=MouseTest.model;return{desktopId:m.desktopId,epoch:m.state.snapshot.epoch,classic:m.classicTabId,tree:structuredClone(m.tree),slots:{...m.slots},header:[...document.querySelectorAll('#tabstrip .tab-item')].map(node=>node.dataset.tab)};}
+async function prepareHeader({original,created,click,until,js}){
+ const anchorId=original.classic||original.slots?.[original.active];assert.ok(typeof anchorId==='string'&&original.ids.includes(anchorId));
+ const selector='.tab-item[data-tab="'+anchorId+'"] .tab-title';await click(selector);
+ // Grid headers contain placed tabs only. A real click on the original visible
+ // tab enters classic view without changing the saved grid or placing fixtures.
+ const after=await until(async()=>{const value=await js('('+headerSetupState.toString()+')()');return value.classic===anchorId&&created.every(row=>value.header.includes(row.id))?value:null;},'site accent original tab exposes the complete classic header');
+ assert.equal(after.desktopId,original.desktopId);assert.equal(after.epoch,original.epoch);assert.deepEqual(after.tree,original.tree);assert.deepEqual(after.slots,original.slots);
+ return{anchorId,selector,after};
+}
 function observe(){
  const m=MouseTest.model,root=document.documentElement,canvas=document.createElement('canvas');canvas.width=canvas.height=1;const context=canvas.getContext('2d');
  const rgba=value=>{if(!CSS.supports('color',value))throw Error('Invalid observed site-tab CSS color');context.clearRect(0,0,1,1);context.fillStyle=value;context.fillRect(0,0,1,1);return[...context.getImageData(0,0,1,1).data];};
@@ -106,6 +116,7 @@ module.exports=async function siteAccent({mode,win,browser,js,click,until,native
    await js('MouseNative.browser("navigate",'+JSON.stringify({id,url:origin+ROUTES[kind]})+')');
   }
   const ids=Object.fromEntries(created.map(row=>[row.kind,row.id]));
+  proof.headerSetup=await prepareHeader({original,created,click:ownClick,until,js});
   for(const theme of THEMES){
    await ownClick('#temperature-button');await ownClick('[data-tone-theme="'+theme+'"]');await until(()=>js('document.documentElement.dataset.themeChoice==='+JSON.stringify(theme)),'actual site accent appearance choice');await ownClick('.pane.active .page-slot');
    for(const kind of KINDS){
@@ -134,4 +145,4 @@ module.exports=async function siteAccent({mode,win,browser,js,click,until,native
  }
  if(primaryError)throw primaryError;assert.equal(proof.eventsDropped||0,0);proof.passed=true;await persist();return proof;
 };
-module.exports.fixtures={THEMES,KINDS,STATES,COLORS,ROUTES,contrast,composite,observe,originalState,validateObservation,samplePoints,comparePixels};
+module.exports.fixtures={THEMES,KINDS,STATES,COLORS,ROUTES,contrast,composite,observe,originalState,headerSetupState,prepareHeader,validateObservation,samplePoints,comparePixels};

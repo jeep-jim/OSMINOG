@@ -28,6 +28,17 @@ test('colored native sample coordinates avoid actual text/control bounds at DPR1
  for(const scale of [1,2]){const points=F.samplePoints(tab,{width:800,height:600},800*scale,600*scale);assert.equal(points.length,3);assert.ok(points.every(p=>(p.x+.5)/scale>184));}
  tab.foreground=[{...tab.bounds}];assert.throws(()=>F.samplePoints(tab,{width:800,height:600},800,600),/unobstructed|sample column/);
 });
+test('site fixture clicks the visible original tab before selecting unplaced fixture headers',async()=>{
+ const L=require('./mouse/layout.js'),order=require('./mouse/mouse-613-ui.js');
+ for(const classic of ['', 'original']){
+  const original={desktopId:'desk',epoch:'epoch',classic,tree:{id:'p1'},slots:{p1:'original'},active:'p1',ids:['original']},created=[{id:'green'},{id:'red'}],tabs=[{id:'original'},...created];
+  const model={...copy(original),classicTabId:classic,tabOrder:tabs.map(t=>t.id)},headers=()=>order.headerTabs(model,L,tabs,true).tabs.map(t=>t.id),clicks=[];
+  if(!classic)assert.deepEqual(headers(),['original'],'Grid mode has no header for either new unplaced tab');
+  const setup=await F.prepareHeader({original,created,click:async selector=>{assert.equal(selector,'.tab-item[data-tab="original"] .tab-title');assert.ok(headers().includes('original'));clicks.push(selector);model.classicTabId='original';},
+   until:async read=>{const value=await read();assert.ok(value);return value;},js:async source=>{assert.ok(source.startsWith('(function headerSetupState'));return{desktopId:model.desktopId,epoch:model.epoch,classic:model.classicTabId,tree:copy(model.tree),slots:{...model.slots},header:headers()};}});
+  assert.deepEqual(clicks,['.tab-item[data-tab="original"] .tab-title']);assert.deepEqual(setup.after.header,['original','green','red']);assert.deepEqual(model.tree,original.tree);assert.deepEqual(model.slots,original.slots);
+ }
+});
 function lifecycle(cleanupFails){
  const original={desktopId:'desk',epoch:4,theme:'dark',appearance:{glass:{top:true,bottom:true}},storedAppearance:'{"glass":{"top":true,"bottom":true}}',tree:{id:'p1'},slots:{p1:'original'},active:'p1',classic:'',tabOrder:['original'],pinnedPanes:{},ids:['original']};
  const make=(id,wcid)=>{const wc=new EventEmitter();Object.assign(wc,{id:wcid,isDestroyed:()=>false,executeJavaScript:async()=>({url:'http://127.0.0.1:8123/owned-profile',timeOrigin:100,width:800,height:600,scrollX:0,scrollY:160})});return{id,view:{webContents:wc,getBounds:()=>({x:0,y:40,width:800,height:560}),getVisible:()=>true},loading:false,error:''};};

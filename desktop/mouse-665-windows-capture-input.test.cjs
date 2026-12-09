@@ -56,3 +56,43 @@ test('isolated owner Alt+Space uses the same acknowledged original-output protoc
  const held=fixture({owner:true}),read=held.native.capturePriorityState;held.native.capturePriorityState=()=>({...read(),spaceDown:true});await assert.rejects(held.run('alt-space'),/already held/);assert.deepEqual(held.commands,[]);
  const ambiguous=fixture({owner:true});ambiguous.runtime.argv.push('--mouse-662-notebook-smoke');await assert.rejects(ambiguous.run('alt-space'),/Owned Windows65/);assert.deepEqual(ambiguous.commands,[]);
 });
+
+function retainedCaptureClick({emit=true,alter=event=>event,ordinaryTrusted=true}={}){
+ const fs=require('node:fs'),vm=require('node:vm'),source=fs.readFileSync(require.resolve('./mouse-665-windows-retained-636-retained-smoke.cjs'),'utf8');
+ const actual=source.match(/ async function click\([\s\S]*?\n \}/)?.[0];assert.ok(actual);
+ let clock=1000,opened=0,documentEvents=[],begun='';const listeners=new Map(),posts=[],facts={nativeInputs:[]},FakeDate={now:()=>clock};
+ const button={id:'screenshot-button',disabled:false,hidden:false,contains:node=>node===button},other={id:'ordinary-control'};
+ const win={addEventListener(type,listener){listeners.set(type,listener);},removeEventListener(type){listeners.delete(type);}},doc={activeElement:null,querySelector:selector=>selector==='#screenshot-button'?button:other,defaultView:win};
+ const create=require('./mouse/capture-priority.js').createMouseCapturePriority,priority=vm.runInNewContext('('+create.toString()+')',{Date:FakeDate})({N:{test:true},open:()=>{opened++;},document:doc,window:win});
+ function dispatch(type,target){const event={type,target,button:0,isPrimary:true,isTrusted:true,pointerId:7,detail:1,clientX:35,clientY:80,preventDefault(){this.prevented=true;},stopImmediatePropagation(){this.stopped=true;}};listeners.get(type)?.(event);if(type==='click'&&!event.stopped)documentEvents.push({type:'click',trusted:ordinaryTrusted,matches:target===doc.querySelector(begun),selector:begun});return event;}
+ // A real old priority event must not satisfy the next single native post.
+ dispatch('pointerdown',button);dispatch('click',button);opened=0;clock=2000;
+ const fixture={frame:async()=>{},until:async(read,label)=>{const value=await read();if(!value)throw Error('controlled timeout: '+label);return value;},js:async code=>{
+  if(code.startsWith('document.querySelector('))return true;
+  if(code.startsWith('(function nativeHitTarget'))return{ready:true,x:35.25,y:80.25};
+  if(code.startsWith('__mouse633Input.begin(')){begun=JSON.parse(code.slice('__mouse633Input.begin('.length,-1));documentEvents=[];return;}
+  if(code==='MouseCapturePriority.test.read().length')return priority.test.read().length;
+  const slice=code.match(/^MouseCapturePriority\.test\.read\(\)\.slice\((\d+)\)$/);if(slice)return priority.test.read().slice(Number(slice[1])).map(alter);
+  if(code==='__mouse633Input.read()')return documentEvents;
+  throw Error('Unexpected actual retained fixture evaluation: '+code);
+ }};
+ const click=vm.runInNewContext('('+actual+')',{app:{getVersion:()=> '6.0.65'},process:{platform:'win32',pid:1420},assert,Date:FakeDate,fixture,focus:async()=>{},nativeHitTarget:function nativeHitTarget(){},win:{getContentBounds:()=>({x:10,y:20})},facts,inputSource:()=> 'User32',nativeInput:{testClick:async(x,y)=>{posts.push({x,y});clock++;if(emit){const target=begun==='#screenshot-button'?button:other;dispatch('pointerdown',target);dispatch('click',target);}clock++;return true;}}});
+ return{click,posts,facts,priority,opened:()=>opened,documentEvents:()=>documentEvents};
+}
+test('retained636 accepts the actual consumed capture-priority press from one Windows post',async()=>{
+ const f=retainedCaptureClick(),row=await f.click('#screenshot-button');
+ assert.equal(f.posts.length,1);assert.equal(f.opened(),1);assert.deepEqual(f.documentEvents(),[]);
+ assert.equal(row.source,'User32');assert.equal(row.pid,1420);assert.equal(row.selector,'#screenshot-button');assert.equal(row.posted,true);assert.equal(row.eventSource,'MouseCapturePriority.test');assert.equal(row.eventsBefore,1);
+ assert.equal(row.at,2000);assert.equal(row.events.length,1);assert.equal(row.events[0].at,2001);assert.equal(row.events[0].type,'pointerdown');assert.equal(row.events[0].trusted,true);
+ assert.equal(row.clientPoint.x,35);assert.equal(row.clientPoint.y,80);f.priority.dispose();
+});
+test('retained636 refuses stale missing foreign-point and untrusted capture-priority receipts',async()=>{
+ const missing=retainedCaptureClick({emit:false});await assert.rejects(missing.click('#screenshot-button'),/trusted screenshot-button press/);assert.equal(missing.posts.length,1);missing.priority.dispose();
+ for(const change of [e=>({...e,trusted:false}),e=>({...e,type:'click'}),e=>({...e,route:'keyboard-click'}),e=>({...e,button:2}),e=>({...e,x:e.x+2}),e=>({...e,y:e.y+2}),e=>({...e,at:1999}),e=>({...e,at:'2001'}),e=>({...e,x:'35'})]){
+  const f=retainedCaptureClick({alter:change});await assert.rejects(f.click('#screenshot-button'),/trusted screenshot-button press/);assert.equal(f.posts.length,1);f.priority.dispose();
+ }
+});
+test('retained636 ordinary controls still require their original trusted document click',async()=>{
+ const f=retainedCaptureClick(),row=await f.click('#ordinary-control');assert.equal(f.posts.length,1);assert.equal(f.opened(),0);assert.equal(row.eventSource,undefined);assert.equal(row.events.length,1);assert.equal(row.events[0].type,'click');assert.equal(row.events[0].matches,true);f.priority.dispose();
+ const bad=retainedCaptureClick({ordinaryTrusted:false});await assert.rejects(bad.click('#ordinary-control'),/634 trusted click #ordinary-control/);assert.equal(bad.posts.length,1);bad.priority.dispose();
+});

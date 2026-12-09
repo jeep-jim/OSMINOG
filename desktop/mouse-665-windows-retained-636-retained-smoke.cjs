@@ -30,8 +30,17 @@ module.exports=async ctx=>{
   await focus();await fixture.js(`document.querySelector(${JSON.stringify(selector)})?.scrollIntoView({block:'nearest',inline:'nearest'});true`);await fixture.frame();let hit;
   await fixture.until(async()=>{hit=await fixture.js(`(${nativeHitTarget.toString()})(document.querySelector(${JSON.stringify(selector)}),${JSON.stringify({xFraction,yFraction})})`);return hit.ready;},'634 native target '+selector);
   await fixture.js(`__mouse633Input.begin(${JSON.stringify(selector)})`);const origin=win.getContentBounds(),point={x:Math.round(origin.x+hit.x),y:Math.round(origin.y+hit.y)};
-  assert.equal(await nativeInput.testClick(point.x,point.y),true);const result={selector,source:inputSource(),pid:process.pid,point,at:Date.now(),navigates};facts.nativeInputs.push(result);
-  if(!navigates){await fixture.until(async()=>{result.events=await fixture.js('__mouse633Input.read()');return result.events.some(event=>event.type==='click'&&event.trusted&&event.matches);},'634 trusted click '+selector);await fixture.frame();}
+  const priorityButton=process.platform==='win32'&&app.getVersion()==='6.0.65'&&selector==='#screenshot-button',eventsBefore=priorityButton?await fixture.js('MouseCapturePriority.test.read().length'):null;
+  if(priorityButton)assert.ok(Number.isSafeInteger(eventsBefore)&&eventsBefore>=0&&eventsBefore<200);
+  const postedAt=Date.now();assert.equal(await nativeInput.testClick(point.x,point.y),true);const result={selector,source:inputSource(),pid:process.pid,point,at:priorityButton?postedAt:Date.now(),navigates};facts.nativeInputs.push(result);
+  if(priorityButton)Object.assign(result,{eventSource:'MouseCapturePriority.test',eventsBefore,clientPoint:{x:point.x-origin.x,y:point.y-origin.y},posted:true});
+  if(!navigates){await fixture.until(async()=>{
+   // Capture priority owns this press at window capture phase and consumes the
+   // later click. Read its original trusted event; ordinary controls keep the
+   // unchanged document-click guard and the editor/pixel checks still follow.
+   result.events=await fixture.js(priorityButton?`MouseCapturePriority.test.read().slice(${eventsBefore})`:'__mouse633Input.read()');
+   return priorityButton?result.events.some(event=>event.type==='pointerdown'&&event.trusted===true&&event.route==='button'&&event.button===0&&Number.isSafeInteger(event.at)&&event.at>=result.at&&Number.isFinite(event.x)&&Number.isFinite(event.y)&&Math.abs(event.x-result.clientPoint.x)<=1&&Math.abs(event.y-result.clientPoint.y)<=1):result.events.some(event=>event.type==='click'&&event.trusted&&event.matches);
+  },priorityButton?'634 trusted screenshot-button press':'634 trusted click '+selector);await fixture.frame();}
   return result;
  }
  async function guestClick(record,selector){

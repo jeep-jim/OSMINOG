@@ -59,6 +59,16 @@ test('moving only a newly created tab to the boundary preserves existing order, 
  assert.deepEqual(insertAtRoomBoundary(tabs,order,'new',['a','b']),['a','new','outside','side','b']);
  assert.deepEqual(insertAtRoomBoundary(tabs,order,'side',['a','b']),order);assert.deepEqual(insertAtRoomBoundary(tabs,order,'missing',['a','b']),order);assert.deepEqual(tabs,before);
 });
+test('installed fullscreen neutral-fade fixture keeps a monochrome favicon while a colored favicon still selects site paint',()=>{
+ const path=require('node:path'),vm=require('node:vm'),A=require('./mouse/tab-accent.js'),source=fs.readFileSync(path.join(__dirname,'mouse-665-windows-fullscreen-smoke.cjs'),'utf8');
+ const callback=source.match(/server=http\.createServer\(([\s\S]*?)\);\n  await new Promise/)?.[1];assert.ok(callback);
+ const handler=vm.runInNewContext('('+callback+')',{fullscreenPage(){assert.fail('Icon request must use its actual separate response');}}),headers={};let body;
+ handler({url:'/icon.svg'},{setHeader(name,value){headers[name]=value;},end(value){body=value;},writeHead(){assert.fail('Actual fixture icon must exist');}});
+ assert.equal(headers['Content-Type'],'image/svg+xml');assert.equal(headers['Cache-Control'],'no-store');assert.equal(typeof body,'string');
+ const palette=svg=>{const fills=[...svg.matchAll(/\bfill="([^"]+)"/g)].map(match=>match[1]==='white'?[255,255,255]:A.rgb(match[1]));assert.equal(fills.length,2);assert.ok(fills.every(Boolean));return A.palette(new Uint8ClampedArray(Array.from({length:24*24},(_,index)=>[...fills[index%fills.length],255]).flat()));};
+ const neutral=svg=>assert.equal(palette(svg),'','Neutral fade fixture icon must have no chromatic palette');neutral(body);assert.equal(A.choose('',palette(body)),null);
+ const previous=body.replace('#686868','#236ca8');assert.notEqual(previous,body);assert.throws(()=>neutral(previous),/no chromatic palette/);assert.equal(A.choose('',palette(previous)).source,'favicon');
+});
 test('Source15 fractional final edge receives real end space and an outward scroll target; original visibility guard still rejects it',()=>{
  const path=require('node:path'),fixture=JSON.parse(fs.readFileSync(path.join(__dirname,'../tools/fixtures/mouse665-header-source15.json'),'utf8'));
  const original=fs.readFileSync(path.join(__dirname,'../docs/desktop/evidence/mouse665-source15-owner-header/mouse665-fullscreen.json'));

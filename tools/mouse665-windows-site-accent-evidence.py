@@ -258,6 +258,20 @@ def verify(proof, report, directory, expected_url):
     need(type(created) is list and [r.get('kind') for r in created] == list(KINDS)
          and len({r.get('id') for r in created}) == 2 and all(r.get('id') not in original.get('ids', []) and r.get('url') == origin+ROUTES[r['kind']] for r in created), 'exact two owned fixture tabs required')
     ids = {r['kind']: r['id'] for r in created}
+    setup = proof.get('headerSetup', {})
+    anchor = original.get('classic') or original.get('slots', {}).get(original.get('active'))
+    header_selector = '.tab-item[data-tab="'+str(anchor)+'"] .tab-title'
+    after = setup.get('after', {})
+    need(type(anchor) is str and anchor in original.get('ids', []) and setup.get('anchorId') == anchor and setup.get('selector') == header_selector
+         and after.get('classic') == anchor and after.get('desktopId') == original['desktopId'] and after.get('epoch') == original['epoch']
+         and after.get('tree') == original.get('tree') and after.get('slots') == original.get('slots')
+         and type(after.get('header')) is list and len(after['header']) == len(set(after['header']))
+         and all(ident in after['header'] for ident in [anchor, *ids.values()]), 'native original-tab setup did not expose fixture headers without changing the grid')
+    inputs = proof.get('inputs', [])
+    need(type(inputs) is list and inputs and inputs[0].get('selector') == header_selector and inputs[0].get('action') == 'click'
+         and inputs[0].get('source') == 'User32' and inputs[0].get('pid') == report['pid'] and inputs[0].get('posted') is True
+         and any(event.get('type') == 'click' and event.get('trusted') is True and event.get('matches') is True and event.get('selector') == header_selector
+                 for event in inputs[0].get('events', [])), 'original visible tab must be the first trusted native click')
     cases = proof.get('cases', [])
     matrix = [(theme, kind, state) for theme in THEMES for kind in KINDS for state in STATES]
     need(type(cases) is list and [(r.get('theme'), r.get('kind'), r.get('state')) for r in cases] == matrix, 'complete ordered additive appearance/color/hover matrix required')
@@ -366,9 +380,10 @@ def verify(proof, report, directory, expected_url):
                                     '.tab-item[data-tab="'+ids['theme']+'"] .tab-title': 6,
                                     '.tab-item[data-tab="'+ids['favicon']+'"] .tab-title': 3})
     expected.update({'[data-tone-theme="'+theme+'"]': 1 for theme in THEMES})
-    need(type(inputs) is list and len(inputs) == 18 and collections.Counter(e.get('selector') for e in inputs) == expected, 'exact additive native selection/theme controls differ')
+    expected.update({header_selector: 1})
+    need(type(inputs) is list and len(inputs) == 19 and collections.Counter(e.get('selector') for e in inputs) == expected, 'exact additive native selection/theme controls differ')
     for event in inputs:
-        need(event.get('source') == 'User32' and event.get('pid') == report['pid'] and event.get('posted') is True
+        need(event.get('source') == 'User32' and event.get('action') == 'click' and event.get('pid') == report['pid'] and event.get('posted') is True
              and any(row.get('type') == 'click' and row.get('trusted') is True and row.get('matches') is True and row.get('selector') == event.get('selector') for row in event.get('events', [])), 'native site-tab input was not trusted at its actual target')
     need(used == {name for name in fixed_names() if name.startswith(mode+'-')}, 'complete exact per-process site PNG inventory required')
     need({p.name for p in Path(directory).glob(mode+'-site-accent-*.png')} == used, 'unexpected or missing site-accent capture')
