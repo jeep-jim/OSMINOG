@@ -16,7 +16,7 @@ Windows65: prepared tree `5531b42c`, review `98a35bc9`. [Продолжение]
 
 62/code662 опубликован; [audit/история](docs/desktop/evidence/mouse662-final-publication.json). Mac61/Win56/Linux42/TV1.0.1 сохранены.
 
-63: engine5b native3 PASS/package FAIL; fat-check48240479026/2 FAIL (license mismatch). Bootstrap fix90bc; license fix IN_PROGRESS. Appcebc/publisher08dc: pull-refresh, JVM161/pull7 PASS (public Gecko); full25/upgrade/publish PENDING. [Продолжение](docs/desktop/2026-12-08-android63-continuation.md).
+63: engine5b native3 PASS/package FAIL. Fix9ed (tools+licenses), diag48246493520 RUNNING. Appfc8516/publisher08dc: pull-refresh, JVM161/pull7 PASS (public Gecko); full25/upgrade/publish PENDING. [Продолжение](docs/desktop/2026-12-08-android63-continuation.md).
 
 ## Предыдущий опубликованный релиз60
 
