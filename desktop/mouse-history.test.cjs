@@ -1,6 +1,7 @@
 'use strict';
 const test=require('node:test'),assert=require('node:assert/strict'),{EventEmitter}=require('node:events');
 const {Library}=require('./mouse-library.cjs'),{technical,pageKey,groupHistory,attachHistory}=require('./mouse-history.cjs');
+const fs=require('node:fs'),path=require('node:path'),vm=require('node:vm');
 function store(seed={}){let data=structuredClone(seed);return{get:async k=>({[k]:structuredClone(data[k])}),set:async v=>{data=structuredClone({...data,...v});}};}
 function fixture(lib){const wc=new EventEmitter();let callback=null,notifies=0;wc.url='';wc.title='';wc.getURL=()=>wc.url;wc.getTitle=()=>wc.title;wc.isDestroyed=()=>false;
  const tracker=attachHistory(wc,lib,()=>notifies++,{setTimer:fn=>(callback=fn,1),clearTimer:()=>{callback=null;}});
@@ -86,4 +87,62 @@ test('existing same-day repeats are grouped for display without changing stored 
 });
 test('an explicitly cleared current visit is not recreated by an unrelated title update',async()=>{
  const l=await new Library(store()).init(),f=fixture(l);f.navigate('https://example.com/','Page');f.settle();l.clear('history');f.wc.emit('page-title-updated',{},'New title');f.settle();assert.equal(l.data.history.length,0);f.tracker.dispose();await l.flush();
+});
+
+async function restoredStartup(t){
+ const events=[],pages=[],timers=new Map(),handlers=new Map();let sequence=0,captures=0;
+ const mainURL='http://127.0.0.1:49214/owned-profile',sideURL='https://side.example/conversation';
+ const persisted=store({browserSessions:{'trader-os-main':[{url:mainURL,lane:'main'},{url:sideURL,lane:'side'},{url:'https://chatgpt.com/',provider:'chatgpt'}]}});
+ const profile={...persisted,async get(key){events.push('get:'+key);return persisted.get(key);}};
+ const app=new EventEmitter(),win={isDestroyed:()=>false,setWindowButtonVisibility(){},contentView:{addChildView(){}},webContents:Object.assign(new EventEmitter(),{send(){}})};
+ class View{
+  constructor(){const wc=this.webContents=Object.assign(new EventEmitter(),{url:'',title:'',getURL(){return this.url;},getTitle(){return this.title;},isDestroyed:()=>false,setWindowOpenHandler(){}});pages.push(wc);
+   // A completed local page can arrive on the next turn, before a later awaited
+   // service installation. Browser.make/restore and both listener wrappers are real.
+   wc.loadURL=url=>{events.push('load:'+url);return Promise.resolve().then(()=>{wc.url=url;wc.title=url===mainURL?'Mouse60 owned profile fixture':url;
+    wc.emit('did-start-navigation',{},url,false,true);wc.emit('did-navigate',{},url);wc.emit('page-title-updated',{},wc.title);wc.emit('did-finish-load');events.push('finish:'+url);});};
+  }
+  setBorderRadius(){}setBounds(){}setVisible(){}
+ }
+ const electron={WebContentsView:View},read=name=>fs.readFileSync(path.join(__dirname,name),'utf8');
+ const load=(name,dependencies={},extra={})=>{const module={exports:{}};vm.runInNewContext(read(name),{module,exports:module.exports,__dirname,URL,Buffer,process:{platform:'darwin'},setTimeout,clearTimeout,require:id=>Object.hasOwn(dependencies,id)?dependencies[id]:require(id),...extra},{filename:name});return module.exports;};
+ const {BrowserWorkspace}=load('browser.cjs',{'electron':electron,'./page-context.cjs':{providerFor:()=>false}});
+ const browser=Object.assign(Object.create(BrowserWorkspace.prototype),{win,store:profile,session:new EventEmitter(),tabs:new Map(),providers:new Map(),snapshots:{},restored:new Set(),project:'',contextScopes:new Map(),contextScope:null,layout(){},emit(){},state(){return{};},pageStateChanged(){},save(){},dispose(){for(const wc of pages)wc.emit('destroyed');}});
+ const history=load('mouse-history.cjs',{}, {setTimeout:(fn,delay)=>{const id=++sequence;timers.set(id,{fn,delay});return id;},clearTimeout:id=>timers.delete(id)});
+ const browsing=load('mouse-browsing.cjs',{'electron':electron,'./mouse-history.cjs':history,'./mouse-library-icons.cjs':{createIcons:()=>({})},'./mouse-637-library-actions.cjs':{nativeOptions:()=>({}),create:()=>({dispose(){}})},'./mouse-context-menu.cjs':{install:async()=>({flush:async()=>{}})}});
+ const shell=load('mouse-shell.cjs',{'electron':electron,'./mouse-emoji.cjs':{install(){}},'./mouse-mac-chrome.cjs':{install:()=>({state:()=>({})})}});
+ const dependencies={
+  electron,'./mouse-browsing.cjs':browsing,'./mouse-shell.cjs':shell,
+  './mouse-global-capture.cjs':{GlobalCapture:class{async init(){return this;}installNativePriority(){}request(){captures++;}}},
+  './mouse-local-captures.cjs':{install:async()=>({archive:{},dispose:async()=>{}})},
+  './mouse-notebook.cjs':{install:async()=>({dispose:async()=>{}})}
+ };
+ const main=read('mouse-main.cjs'),start=main.indexOf(' await browser.initNetwork();'),end=main.indexOf(' importService=',start);assert.ok(start>=0&&end>start,'actual bounded main startup');
+ const service=await vm.runInNewContext('(async()=>{let globalCapture,localCaptures,notebookService,libraryService;'+main.slice(start,end)+'\nreturn libraryService;})()',{
+  __dirname,process:{platform:'darwin'},app,win,browser,store:profile,ipcMain:{handle:(name,fn)=>handlers.set(name,fn)},trusted(){},send(){},test:true,isMac:true,shell:{},dialog:{},privateMode:null,accountProfileLocked:false,exitController:null,
+  require:id=>{assert.ok(Object.hasOwn(dependencies,id),'bounded startup dependency '+id);return dependencies[id];}
+ },{filename:'mouse-main.cjs startup'});
+ t.after(async()=>{browser.dispose();await service.flush();});
+ const settle=()=>{for(const [id,timer]of [...timers]){assert.equal(timer.delay,450,'existing history debounce');timers.delete(id);timer.fn();}};
+ return{browser,service,pages,events,mainURL,sideURL,settle,suggest:query=>handlers.get('mouse:library')({},'suggest',{query}),captures:()=>captures};
+}
+
+test('actual startup records a fast restored main page before later services can miss its finish',async t=>{
+ const f=await restoredStartup(t);assert.equal(f.service.library.data.history.length,0,'history still waits for its normal debounce');f.settle();
+ assert.deepEqual(await f.suggest('Mouse60 owned profile fixture'),[{value:f.mainURL,title:'Mouse60 owned profile fixture',kind:'history'}]);
+ assert.deepEqual(f.service.library.data.history.map(row=>row.url),[f.mainURL],'restored side and provider pages remain outside history');
+ assert.ok(f.events.indexOf('get:browserNetwork')<f.events.indexOf('load:'+f.mainURL),'network is initialized before restore');
+ assert.ok(f.events.indexOf('get:quadroLibrary')<f.events.indexOf('load:'+f.mainURL),'real library is ready before the first navigation');
+ assert.deepEqual(structuredClone(f.browser.contextScope),[],'project does not reset the explicit empty context scope');
+ for(const wc of f.pages){assert.equal(wc.listenerCount('before-input-event'),1,'shell shortcut wrapper remains attached exactly once');let prevented=false;wc.emit('before-input-event',{preventDefault(){prevented=true;}},{type:'keyDown',key:'a',code:'KeyA',control:true,meta:false,shift:false,alt:false});assert.equal(prevented,true);}
+ assert.equal(f.captures(),3);
+});
+
+test('browsing make wrapper excludes new provider and side pages while keeping ordinary page history',async t=>{
+ const f=await restoredStartup(t);f.settle();
+ const ordinary='https://ordinary.example/after-startup',side='https://side.example/new';
+ f.browser.make(ordinary,'trader-os-main');f.browser.make(side,'trader-os-main',false,{lane:'side'});f.browser.selectProvider('claude');await Promise.resolve();f.settle();
+ assert.deepEqual(await f.suggest(ordinary),[{value:ordinary,title:ordinary,kind:'history'}]);
+ assert.deepEqual(await f.suggest(side),[]);assert.deepEqual(await f.suggest('claude.ai'),[],'provider identity is assigned only after make returns');
+ assert.equal(f.browser.providers.size,2);assert.equal(f.browser.tabs.size,4);
 });

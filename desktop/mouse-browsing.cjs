@@ -19,7 +19,8 @@ async function install({app,win,browser,store,ipcMain,trusted,shell,dialog,test=
   wc.on('page-favicon-updated',(_e,values)=>{library.favicon(wc.getURL(),values?.[0]);notify()});
  };
  for(const t of browser.tabs.values())attach(t);
- const make=browser.make.bind(browser);browser.make=(...args)=>{const t=make(...args);attach(t);return t};
+ // Provider metadata is assigned after make returns; its third argument owns that boundary.
+ const make=browser.make.bind(browser);browser.make=(...args)=>{const t=make(...args);if(!args[2])attach(t);return t};
  const command=browser.command.bind(browser);browser.command=async(action,args={})=>{
   if(action==='open'||action==='navigate'){
    const url=search.resolve(args.url);
