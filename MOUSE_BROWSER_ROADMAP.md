@@ -8,7 +8,7 @@
 
 Mac source e5c7d8a/run47779692131: весь source/native SUCCESS. Publisher e7189de4/[47783699273/1](https://github.com/jeep-jim/OSMINOG-Releases/actions/runs/47783699273):5/5 SUCCESS. Чистая установка,63→64, кнопка Update, independent readers, полные GitHub/site GET и HEAD/Range PASS. Release472043820; feed13ed6ddd. [DMG](https://mouse.black/downloads/Mouse-Browser-6.0.64-mac-arm64.dmg). Ad-hoc; физический Mac не проверен.
 
-Windows65: prepared tree `dd3f8f64`, review `98a35bc9`. [Продолжение](docs/desktop/evidence/mouse665-windows-final-activation-map.md). Native PENDING; Win56.
+Windows65 Source6 `9f54b2b6`/[48295670568/1](https://github.com/jeep-jim/OSMINOG/actions/runs/48295670568) IN_PROGRESS: сохранённая подготовка, цвет вкладки и Нора. Публикация после Mac65; публичный Win56.
 
 [Предыдущий Mac63](docs/desktop/2026-12-07-macos-input-correction-stability.md).
 
