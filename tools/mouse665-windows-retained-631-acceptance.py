@@ -477,6 +477,27 @@ def verify_switch_progress(switch, total, streams, visible):
          'stress shell pixels are not bound to the actual owning task pill')
 
 
+def verify_nora_native_geometry(native, total):
+    view = rectangle(native.get('viewBounds'), 'Nora native view')
+    parent = native.get('parentBounds')
+    need('parentBounds' in native, 'Nora native parent observation missing')
+    if parent is not None: parent = rectangle(parent, 'Nora native parent')
+    actual = {'x': view['x'] + (parent['x'] if parent else 0), 'y': view['y'] + (parent['y'] if parent else 0),
+              'width': view['width'], 'height': view['height']}
+    observed = rectangle(native.get('actualBounds'), 'Nora observed native bounds')
+    need(observed == actual and all(type(native.get(key)) is bool
+         for key in ('visible', 'parentVisible', 'cachedVisible', 'attached')), 'Nora actual native geometry or visibility is missing')
+    if parent is None: need(native['parentVisible'] is True, 'Nora parentless view has invented parent visibility')
+    if native.get('neverPlaced') is True:
+        need(total == 50 and integer(native.get('index')) and 20 <= native['index'] < 50
+             and 'bounds' in native and native['bounds'] is None and parent is None
+             and native['visible'] is False and native['cachedVisible'] is False,
+             'Only the hidden additional stage50 pages may lack model bounds')
+    else:
+        need('neverPlaced' not in native and rectangle(native.get('bounds'), 'Nora model bounds') == actual,
+             'Placed Nora page lost its exact model geometry')
+
+
 def verify_nora_capture_phase(facts, stage, nora, native):
     """65 permits only owned thumbnail readback after the actual Nora motion."""
     ledger = nora.get('captureLedger', {})
@@ -598,6 +619,7 @@ def verify_nora_capture_phase(facts, stage, nora, native):
         need(isinstance(page, dict) and integer(owner.get('webContentsId'), 1) and integer(owner.get('index'))
              and owner.get('webContentsId') == page.get('webContentsId') and owner.get('index') == page.get('index')
              and owner.get('desk') == page.get('desk'), 'Nora capture owner is not the measured live HTTP page')
+        verify_nora_native_geometry(owner, stage.get('ownedPageCount'))
         owners[owner['tabId']] = owner
     previous = start
     for index, row in enumerate(records):

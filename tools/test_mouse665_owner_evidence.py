@@ -16,6 +16,7 @@ def load(filename):
 
 E = load('mouse665-owner-evidence.py')
 F = load('mouse665-fullscreen-evidence.py')
+P = load('test_mouse665_process_observation.py')
 
 
 def save(directory, name, value):
@@ -41,8 +42,7 @@ def process_fixture(directory):
                  'executable': executable, 'executableSha256': 'd' * 64, 'startedAt': start}
         prefix = 'owner-' + mode
         save(directory, prefix + '-entry.json', entry); entry_hash = E.identity(directory, prefix + '-entry.json')['sha256']
-        save(directory, prefix + '-observed.json', {'source': 'ps', 'mode': mode, 'pid': entry['pid'], 'ppid': 88,
-             'executable': executable, 'entrySha256': entry_hash, 'observedAt': start + 1, 'raw': f" {entry['pid']} 88 {executable}\n"})
+        save(directory, prefix + '-observed.json', P.observed_fixture(entry['pid'], executable, entry_hash, start, mode=mode))
         checks = {'account': {}}
         if mode != 'guest-read': checks['passwords'] = {}
         if mode == 'write': checks.update(fullscreen={}, gestures={})
@@ -54,7 +54,9 @@ def process_fixture(directory):
             summary['processes'][mode] = {'pid': entry['pid'], 'exitCode': 0, 'flag': '--mouse-665-owner-' + mode,
                  'phases': phases, 'observedPids': {phase: 100 + ('write', 'read', 'guest-read').index(phase) for phase in phases},
                  'elapsedMs': 20000, 'log': name, 'logSha256': E.identity(directory, name)['sha256']}
-    save(directory, 'owner-guest-read-termination.json', {'pid': 102, 'executable': executable, 'source': 'ps', 'absent': True, 'observedAt': 129001})
+    observed = E.read(directory, 'owner-guest-read-observed.json')
+    save(directory, 'owner-guest-read-termination.json', P.termination_fixture(observed,
+        E.identity(directory, 'owner-guest-read-observed.json')['sha256'], 129000, mode='guest-read'))
     return summary
 
 
@@ -183,6 +185,9 @@ class OwnerProcessContracts(unittest.TestCase):
             ('owner-read-exit.json', lambda value: value.update(code=1)),
             ('owner-guest-read-exit.json', lambda value: value.update(completed=False)),
             ('owner-guest-read-termination.json', lambda value: value.update(absent=False)),
+            ('owner-guest-read-termination.json', lambda value: value['observations'][0].update(returncode=0)),
+            ('owner-guest-read-termination.json', lambda value: value['observations'][0]['command'].__setitem__(2, '999')),
+            ('owner-guest-read-termination.json', lambda value: value.update(birth='Wed Dec 9 14:00:01 2026')),
             ('owner-write.json', lambda value: value['source'].update(sha='0' * 40)),
         )
         for name, mutation in mutations:

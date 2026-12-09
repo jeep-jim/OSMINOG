@@ -20,6 +20,33 @@ function noraCaptureClock(){const performanceBefore=performance.now(),wallAt=Dat
 async function observeNoraRenderer(read,clock=noraCaptureClock){
  const start=clock(),value=await read();return{value,observation:{start,end:clock()}};
 }
+function assertNoraNativeGeometry(native,total){
+ const rectangle=value=>value&&['x','y','width','height'].every(key=>Number.isFinite(value[key]))&&value.width>0&&value.height>0;
+ assert.ok(rectangle(native.viewBounds));assert.ok(native.parentBounds===null||rectangle(native.parentBounds));
+ const view=native.viewBounds,parent=native.parentBounds,actual={x:view.x+(parent?.x||0),y:view.y+(parent?.y||0),width:view.width,height:view.height};
+ assert.deepEqual(native.actualBounds,actual);
+ for(const key of ['visible','parentVisible','cachedVisible','attached'])assert.equal(typeof native[key],'boolean');
+ if(parent===null)assert.equal(native.parentVisible,true);
+ if(native.neverPlaced===true){
+  assert.equal(total,50);assert.ok(Number.isSafeInteger(native.index)&&native.index>=20&&native.index<50);
+  assert.equal(native.bounds,null);assert.equal(parent,null);assert.equal(native.visible,false);assert.equal(native.cachedVisible,false);
+ }else{assert.equal(native.neverPlaced,undefined);assert.deepEqual(native.bounds,actual,'Placed page retains its exact model geometry');}
+}
+function noraNativeState(fixture,record,neverPlacedIds){
+ const page=record.page;
+ if(page.bounds!==undefined)return fixture.nativeState(record);
+ // Only the additional stage50 pages were never offered to setLayout(first4).
+ // Browser.make leaves their actual hidden View at its original native bounds;
+ // no model bounds exist until a real layout selects that same page.
+ assert.ok(neverPlacedIds.has(record.id)&&record.index>=20&&record.index<50);
+ assert.equal(page.layoutSignature,undefined);assert.equal(page.captureGeometry,undefined);assert.equal(page.clipView,undefined);
+ const viewBounds=page.view.getBounds(),visible=page.view.getVisible();
+ assert.equal(visible,false);assert.equal(page.visible,false);
+ const native={tabId:page.id,index:record.index,desk:fixture.bank.members[page.id],webContentsId:page.view.webContents.id,
+  bounds:null,viewBounds,parentBounds:null,actualBounds:{...viewBounds},visible,parentVisible:true,
+  cachedVisible:false,attached:fixture.win.contentView.children.includes(page.view),neverPlaced:true};
+ assertNoraNativeGeometry(native,50);return native;
+}
 function createNoraCaptureLedger(count,clock=noraCaptureClock){
  let active;
  const freeze=value=>{if(value&&typeof value==='object'){for(const child of Object.values(value))freeze(child);Object.freeze(value);}return value;};
@@ -73,7 +100,7 @@ function assertNoraCapturePhase(nora,stage,facts){
   const sent=marker.current;assert.ok(sent&&sent.generation===complete.generation&&sent.goal===1&&sent.phase==='open');const sentClock=clock(sent.clock,first);
   assert.equal(sent.performanceNow,sentClock.performanceBefore);assert.ok(completed.performanceAfter<=sentClock.performanceBefore&&sentClock.performanceAfter<=settled.performanceBefore,'The same renderer sent this preview after completion and before its settled observation');
  }
- for(const native of nora.nativeBefore){const page=stage.beforePages.find(value=>value.id===native.tabId);assert.ok(page&&integer(native.webContentsId,1)&&integer(native.index));for(const key of ['webContentsId','index','desk'])assert.equal(native[key],page[key]);}
+ for(const native of nora.nativeBefore){const page=stage.beforePages.find(value=>value.id===native.tabId);assert.ok(page&&integer(native.webContentsId,1)&&integer(native.index));for(const key of ['webContentsId','index','desk'])assert.equal(native[key],page[key]);assertNoraNativeGeometry(native,stage.ownedPageCount);}
  let previous=start;
  for(const [index,row]of ledger.records.entries()){
   const observed=clock(row.clock,start);assert.equal(row.sequence,index+1);assert.ok(previous.performanceAfter<=observed.performanceBefore&&observed.performanceAfter<=end.performanceBefore&&observed.wallAt<=end.wallAt+2);previous=observed;
@@ -352,18 +379,19 @@ module.exports=async ctx=>{
     const progress=await switchProgress(target,running[d],running,visible,entry);
     entry.capture=await fixture.captureContent('mouse-631-stress-'+target+'-switch-'+(n+1)+'.png',visible,{shellRegions:progress.regions});facts.captures.push(entry.capture.filename);await save();
    }
-   operation='nora';const nativeBeforeNora=owned.map(record=>fixture.nativeState(record)),capturesBeforeNora=counts.capturePage,surfaceCallsBeforeNora=captureCalls.length;
+   operation='nora';const neverPlacedIds=new Set(target===50?groups.flatMap(group=>group.slice(4).map(record=>record.id)):[]),readNative=()=>owned.map(record=>noraNativeState(fixture,record,neverPlacedIds));
+   const nativeBeforeNora=readNative(),capturesBeforeNora=counts.capturePage,surfaceCallsBeforeNora=captureCalls.length;
    const nora=row.nora={presentation:'live-overlay',nativeBefore:nativeBeforeNora},beforeNora=await observeNoraRenderer(()=>fixture.js('('+noraMotionEvidence.toString()+')()'));
    nora.beforeMotion=beforeNora.value;nora.beforeObservation=beforeNora.observation;
    nora.captureLedger=noraCaptures.begin({stage:target,pid:process.pid,shellWebContentsId:win.webContents.id});
    await fixture.js('MouseTest.desktopUI.open()');await fixture.until(()=>fixture.js('MouseTest.desktopUI.isOpen&&MouseTest.desktopUI.usesLivePages&&MouseTest.desktopUI.presentation==="live-overlay"&&!MouseTest.desktopUI.holdsNative&&!MouseTest.desktopUI.isPreparing&&MouseTest.desktopUI.motion.isSettled'),'Nora opens over unchanged live background streams');
-   const readNora=async()=>{const at=performance.now(),read=await observeNoraRenderer(()=>fixture.js('({open:MouseTest.desktopUI.isOpen,presentation:MouseTest.desktopUI.presentation,usesLivePages:MouseTest.desktopUI.usesLivePages,holdsNative:MouseTest.desktopUI.holdsNative,motion:document.querySelector("#desktop-tray").dataset.motion,snapshotCount:document.querySelectorAll(".mouse-floating-snapshot").length,motionEvidence:('+noraMotionEvidence.toString()+')()})'));return{at,ui:read.value,observation:read.observation,native:owned.map(record=>fixture.nativeState(record)),shellLast:win.contentView.children.at(-1)===win.mouseShellView,held:!!browser.mouseSurfaceHold};};
+   const readNora=async()=>{const at=performance.now(),read=await observeNoraRenderer(()=>fixture.js('({open:MouseTest.desktopUI.isOpen,presentation:MouseTest.desktopUI.presentation,usesLivePages:MouseTest.desktopUI.usesLivePages,holdsNative:MouseTest.desktopUI.holdsNative,motion:document.querySelector("#desktop-tray").dataset.motion,snapshotCount:document.querySelectorAll(".mouse-floating-snapshot").length,motionEvidence:('+noraMotionEvidence.toString()+')()})'));return{at,ui:read.value,observation:read.observation,native:readNative(),shellLast:win.contentView.children.at(-1)===win.mouseShellView,held:!!browser.mouseSurfaceHold};};
    const opened=nora.opened=await readNora();assert.deepEqual(opened.native,nativeBeforeNora);assert.equal(opened.shellLast,true);assert.equal(opened.held,false);assert.equal(opened.ui.snapshotCount,0);liveNora=true;
    const noraBefore=nora.before=await Promise.all(running.map(stream=>fixture.pageJS(owned.find(record=>record.id===stream.tabId),'mouse631.stream.chunks.length')));await sleep(650);
    const noraAfter=nora.after=await Promise.all(running.map(stream=>fixture.pageJS(owned.find(record=>record.id===stream.tabId),'mouse631.stream.chunks.length')));assert.ok(noraAfter.every((value,i)=>value>noraBefore[i]),'Every HTTP consumer advances while Nora displays the live native pages');
    const remained=nora.remained=await readNora();noraCaptures.end();nora.captureCalls=counts.capturePage-capturesBeforeNora;nora.surfaceCalls=captureCalls.slice(surfaceCallsBeforeNora);
    assert.deepEqual(remained.native,nativeBeforeNora);assert.equal(remained.shellLast,true);assert.equal(remained.held,false);assertNoraCapturePhase(nora,{...row,counts:{capturePage:counts.capturePage-row.countsBefore.capturePage},elapsedMs:performance.now()-row.startedAt},facts);assert.equal(captureCalls.length,surfaceCallsBeforeNora);
-   liveNora=false;await fixture.js('MouseTest.desktopUI.close({immediate:true})');await fixture.until(()=>fixture.js('!MouseTest.desktopUI.isOpen&&!MouseTest.desktopUI.holdsNative'),'Nora restores the original native page ordering');row.nora.restored=owned.map(record=>fixture.nativeState(record));assert.deepEqual(row.nora.restored,nativeBeforeNora);
+   liveNora=false;await fixture.js('MouseTest.desktopUI.close({immediate:true})');await fixture.until(()=>fixture.js('!MouseTest.desktopUI.isOpen&&!MouseTest.desktopUI.holdsNative'),'Nora restores the original native page ordering');row.nora.restored=readNative();assert.deepEqual(row.nora.restored,nativeBeforeNora);
    row.afterNoraCapture=await fixture.captureContent('mouse-631-stress-'+target+'-after-nora.png',groups[0].slice(0,4));facts.captures.push(row.afterNoraCapture.filename);
    operation='complete-streams';row.streams=await finishStreams(running);
    row.afterPages=await readAll(owned);for(let i=0;i<row.beforePages.length;i++)fixture.assertIdentity(row.beforePages[i],row.afterPages[i]);
@@ -394,4 +422,4 @@ module.exports=async ctx=>{
  if(verificationError)throw verificationError;if(cleanupError)throw cleanupError;
  console.log('MOUSE_631_FIFTY_TABS_FIVE_DESKTOPS_NATIVE_PASS');return facts;
 };
-module.exports.noraCaptureFixtures={noraMotionEvidence,observeNoraRenderer,createNoraCaptureLedger,assertNoraCapturePhase};
+module.exports.noraCaptureFixtures={noraMotionEvidence,observeNoraRenderer,noraNativeState,assertNoraNativeGeometry,createNoraCaptureLedger,assertNoraCapturePhase};

@@ -16,6 +16,7 @@ def load(name):
 
 E = load('mouse665-workspace-restore-evidence.py')
 N = load('mouse665-workspace-restore-native.py')
+P = load('test_mouse665_process_observation.py')
 
 
 def button(title, default=False):
@@ -113,12 +114,12 @@ def process_fixture(directory, pids=(101, 102, 103), owner_pids=(1, 2, 3)):
                  'platform': 'darwin', 'arch': 'arm64', 'pid': pid, 'fixtureOnly': True, 'actualInstalled': True,
                  'physicalUserDeviceVerified': False, 'executable': executable, 'executableSha256': 'd' * 64, 'startedAt': start}
         N.write(directory / (prefix + '-entry.json'), entry); digest = E.E.identity(directory, prefix + '-entry.json')['sha256']
-        N.write(directory / (prefix + '-observed.json'), {'source': 'ps', 'phase': phase, 'pid': pid, 'ppid': 88,
-                'executable': executable, 'entrySha256': digest, 'observedAt': start + 1, 'raw': f' {pid} 88 {executable}\n'})
+        observed = P.observed_fixture(pid, executable, digest, start, phase=phase)
+        N.write(directory / (prefix + '-observed.json'), observed)
         N.write(directory / (prefix + '.json'), {**entry, 'passed': True, 'completedAt': start + 800})
         N.write(directory / (prefix + '-exit.json'), {**entry, 'entrySha256': digest, 'completed': True, 'code': 0, 'endedAt': start + 801})
-        N.write(directory / (prefix + '-termination.json'), {'source': 'ps', 'phase': phase, 'pid': pid,
-                'executable': executable, 'absent': True, 'observedAt': start + 802})
+        N.write(directory / (prefix + '-termination.json'), P.termination_fixture(observed,
+            E.E.identity(directory, prefix + '-observed.json')['sha256'], start + 801, phase=phase))
     log = directory / 'workspace65-native.log'
     log.write_text('MOUSE_665_WORKSPACE_B_PASS\n')  # Relaunch children have /dev/null stdout on macOS.
     summary['workspaceRestore'] = {'pid': pids[0], 'exitCode': 0, 'flag': '--mouse-665-owner-read', 'phases': list(E.PHASES),
@@ -144,7 +145,10 @@ class ActualProcessBinding(unittest.TestCase):
                  ('return-a-observed', lambda row: row.update(ppid=0)),
                  ('restored-a-exit', lambda row: row.update(completed=False)),
                  ('restored-a-exit', lambda row: row.update(code=1)),
-                 ('restored-a-termination', lambda row: row.update(absent=False))]
+                 ('restored-a-termination', lambda row: row.update(absent=False)),
+                 ('restored-a-termination', lambda row: row['observations'][0].update(returncode=0)),
+                 ('restored-a-termination', lambda row: row['observations'][0]['command'].__setitem__(2, '999')),
+                 ('restored-a-termination', lambda row: row.update(birth='Wed Dec 9 14:00:01 2026'))]
         for suffix, mutate in cases:
             with self.subTest(suffix=suffix), tempfile.TemporaryDirectory() as name:
                 root = Path(name); summary, owners, exits = process_fixture(root); path = root / ('workspace65-' + suffix + '.json')

@@ -103,17 +103,18 @@ def verify_processes(directory, summary, owners, exits):
              and entry.get('executableSha256') == summary['installed']['executableSha256']
              and number(entry.get('startedAt')) and entry['startedAt'] >= previous, 'three ordered distinct actual restore launches required')
         pids.add(entry['pid']); observed = read(directory, prefix + '-observed.json'); digest = E.identity(directory, prefix + '-entry.json')['sha256']
-        match = re.fullmatch(r'\s*(\d+)\s+(\d+)\s+(.+?)\s*', observed.get('raw', ''))
         need(observed.get('source') == 'ps' and observed.get('phase') == phase and type(observed.get('pid')) is int and observed['pid'] == entry['pid']
              and observed.get('entrySha256') == digest and observed.get('executable') == entry['executable']
-             and type(observed.get('ppid')) is int and observed['ppid'] > 0
-             and match and int(match[1]) == entry['pid'] and int(match[2]) == observed.get('ppid') and match[3] == entry['executable'],
+             and type(observed.get('ppid')) is int and observed['ppid'] > 0,
              'restore process lacks independent raw ps and exact entry binding')
+        E.process_observation.verify_observed(observed, entry['pid'], entry['executable'])
         proof = read(directory, prefix + '.json'); E.binding(proof, summary)
         need(type(proof.get('pid')) is int and all(proof.get(key) == value for key, value in entry.items()) and proof.get('passed') is True and 'failure' not in proof,
              'restore helper failed or belongs to another launch')
         ended = read(directory, prefix + '-exit.json'); E.binding(ended, summary)
         gone = read(directory, prefix + '-termination.json')
+        E.process_observation.verify_termination(gone, observed,
+            E.identity(directory, prefix + '-observed.json')['sha256'], ended.get('endedAt'))
         need(type(ended.get('pid')) is int and all(ended.get(key) == value for key, value in entry.items()) and ended.get('entrySha256') == digest
              and ended.get('completed') is True and type(ended.get('code')) is int and ended['code'] == 0
              and gone.get('source') == 'ps' and gone.get('phase') == phase and type(gone.get('pid')) is int and gone['pid'] == entry['pid']

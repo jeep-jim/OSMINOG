@@ -22,6 +22,7 @@ def load(filename):
     return module
 
 pixels = load('mouse660-avatar-pixels.py')
+process_observation = load('mouse665-process-observation.py')
 VERSION = '6.0.65'
 BINDINGS = ('source', 'execution', 'package', 'installed')
 
@@ -387,7 +388,7 @@ def verify_processes(directory, summary):
          and all(hash_value(value) for value in installed.values()), 'exact installed binary, ASAR and native input addon identities required')
     processes = summary.get('processes')
     need(isinstance(processes, dict) and set(processes) == {'write', 'read'}, 'two actual initial app launches required')
-    owners, entries, exits = {}, {}, {}
+    owners, entries, exits, observations = {}, {}, {}, {}
     for mode in ('write', 'read', 'guest-read'):
         prefix = 'owner-' + mode
         entry = read(directory, prefix + '-entry.json'); entries[mode] = entry; binding(entry, summary)
@@ -402,11 +403,8 @@ def verify_processes(directory, summary):
         need(observed.get('source') == 'ps' and observed.get('mode') == mode and observed.get('pid') == entry['pid']
              and observed.get('executable') == entry['executable'] and observed.get('entrySha256') == entry_hash,
              'independent process observation does not bind the exact entry bytes')
-        raw = observed.get('raw')
-        match = re.fullmatch(r'\s*(\d+)\s+(\d+)\s+(.+?)\s*', raw) if isinstance(raw, str) else None
-        need(match and int(match[1]) == entry['pid'] and int(match[2]) == observed.get('ppid')
-             and type(observed.get('ppid')) is int and observed['ppid'] > 0 and match[3] == entry['executable'],
-             'raw ps evidence names another PID, parent or executable')
+        process_observation.verify_observed(observed, entry['pid'], entry['executable'])
+        observations[mode] = observed
         owner = read(directory, prefix + '.json'); owners[mode] = owner; binding(owner, summary)
         need(all(owner.get(key) == value for key, value in entry.items()) and owner.get('passed') is True
              and isinstance(owner.get('checks'), dict) and set(owner['checks']) == ({'account', 'passwords', 'fullscreen', 'gestures'} if mode == 'write' else {'account', 'passwords'} if mode == 'read' else {'account'}),
@@ -437,7 +435,10 @@ def verify_processes(directory, summary):
         need('MOUSE_665_OWNER_' + mode.upper() + '_PASS' in log and 'MOUSE_665_OWNER_FAILURE' not in log,
              'actual initial process completion marker missing')
     gone = read(directory, 'owner-guest-read-termination.json')
+    process_observation.verify_termination(gone, observations['guest-read'],
+        identity(directory, 'owner-guest-read-observed.json')['sha256'], exits['guest-read']['endedAt'], maximum=100)
     need(gone.get('source') == 'ps' and gone.get('pid') == owners['guest-read']['pid'] and gone.get('executable') == owners['guest-read']['executable']
+         and gone.get('mode') == 'guest-read'
          and gone.get('absent') is True and number(gone.get('observedAt'))
          and exits['guest-read']['endedAt'] <= gone['observedAt'] <= exits['guest-read']['endedAt'] + 10000,
          'real product relaunch child termination was not independently observed')

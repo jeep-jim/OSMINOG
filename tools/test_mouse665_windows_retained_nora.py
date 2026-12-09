@@ -18,6 +18,7 @@ def fixture():
     owner = {'tabId': 'owned', 'index': 0, 'desk': 'desk-1', 'webContentsId': 7,
              'bounds': {'x': 0, 'y': 40, 'width': 400, 'height': 300},
              'visible': True, 'parentVisible': True, 'cachedVisible': True, 'attached': True}
+    owner.update(viewBounds=copy.deepcopy(owner['bounds']), parentBounds=None, actualBounds=copy.deepcopy(owner['bounds']))
     stage = {'ownedPageCount': 20, 'startedAt': 0, 'elapsedMs': 1200,
              'beforePages': [{'id': 'owned', 'index': 0, 'desk': 'desk-1', 'webContentsId': 7}],
              'countsBefore': {'capturePage': 7}, 'counts': {'capturePage': 1}}
@@ -51,6 +52,44 @@ class RetainedNoraPhase(unittest.TestCase):
     def check(self, value):
         facts, stage, nora = value
         return R.verify_nora_capture_phase(facts, stage, nora, nora['nativeBefore'])
+
+    def test_all50_native_owners_include_hidden_unplaced_geometry_and_still_refuse_their_capture(self):
+        value = fixture(); facts, stage, nora = value
+        stage['ownedPageCount'] = nora['captureLedger']['stage'] = 50
+        original = nora['nativeBefore'][0]
+        for index in range(1, 50):
+            owner = copy.deepcopy(original)
+            owner.update(tabId='owned-' + str(index), index=index, webContentsId=7 + index,
+                         visible=index < 4, cachedVisible=index < 4, attached=True)
+            if index >= 20:
+                owner.update(neverPlaced=True, bounds=None, viewBounds={'x': 0, 'y': 0, 'width': 1000, 'height': 800})
+                owner['actualBounds'] = copy.deepcopy(owner['viewBounds'])
+            nora['nativeBefore'].append(owner)
+            stage['beforePages'].append({'id': owner['tabId'], 'index': index, 'desk': owner['desk'], 'webContentsId': owner['webContentsId']})
+        self.check(value)
+        self.assertEqual(len(nora['nativeBefore']), 50)
+        self.assertEqual(sum(row.get('neverPlaced') is True for row in nora['nativeBefore']), 30)
+        mutations = [lambda n: n['nativeBefore'][20].update(visible=True),
+                     lambda n: n['nativeBefore'][20].update(cachedVisible=True),
+                     lambda n: n['nativeBefore'][20]['actualBounds'].update(width=999),
+                     lambda n: n['nativeBefore'][20].update(bounds={'x': 0, 'y': 0, 'width': 1000, 'height': 800}),
+                     lambda n: n['nativeBefore'][20].pop('neverPlaced'),
+                     lambda n: n['nativeBefore'][0].update(bounds=None),
+                     lambda n: n['captureLedger']['records'][0].update(native=copy.deepcopy(n['nativeBefore'][20]))]
+        for change in mutations:
+            bad = copy.deepcopy(value); change(bad[2])
+            with self.subTest(change=change), self.assertRaises(ValueError): self.check(bad)
+
+    def test_geometry_reader_preserves_parent_offsets_and_rejects_unknown_unplaced_scope(self):
+        owner = copy.deepcopy(fixture()[2]['nativeBefore'][0])
+        owner.update(parentBounds={'x': 8, 'y': 20, 'width': 400, 'height': 300}, viewBounds={'x': -8, 'y': 20, 'width': 400, 'height': 300})
+        R.verify_nora_native_geometry(owner, 20)
+        for change in (lambda r: r['actualBounds'].update(x=1), lambda r: r['actualBounds'].update(x=False),
+                       lambda r: r['bounds'].update(x=False), lambda r: r.update(parentVisible=1),
+                       lambda r: r.update(neverPlaced=True, bounds=None, visible=False, cachedVisible=False),
+                       lambda r: r.pop('viewBounds')):
+            bad = copy.deepcopy(owner); change(bad)
+            with self.subTest(change=change), self.assertRaises(ValueError): R.verify_nora_native_geometry(bad, 20)
 
     def test_complete_native_ledger_accepts_owned_post_animation_thumbnail_and_no_capture(self):
         self.check(fixture())

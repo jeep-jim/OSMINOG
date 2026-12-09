@@ -418,6 +418,52 @@ function retainedNoraHarness(){
  const context=vm.createContext({module:{exports:{}},require:name=>name==='./mouse-631-smoke-helpers.cjs'?{}:require(name)});
  vm.runInContext(source,context);return{source,context,F:context.module.exports.noraCaptureFixtures};
 }
+function retainedNoraNativeHarness(){
+ const harness=retainedNoraHarness(),source=require('node:fs').readFileSync(require.resolve('./mouse-631-smoke-helpers.cjs'),'utf8'),start=source.indexOf(' function nativeState(record){'),end=source.indexOf('\n async function parkPointerForShellCapture',start);
+ assert.ok(start>=0&&end>start);
+ vm.runInContext(`const clone=value=>value===undefined?undefined:JSON.parse(JSON.stringify(value));let bank,win;${source.slice(start,end)}
+ function makeNativeFixture(){
+  bank={members:{}};win={contentView:{children:[]}};
+  const records=Array.from({length:50},(_,index)=>{
+   const id='owned-'+index,placed=index<20,bounds=placed?{x:8,y:40,width:400,height:300}:{x:0,y:0,width:1000,height:800};
+   const page={id,visible:index<4,nativeVisible:index<4,nativeBounds:{...bounds}};
+   if(placed)Object.assign(page,{bounds:{...bounds},layoutSignature:'placed',captureGeometry:{clip:{...bounds}}});
+   page.view={webContents:{id:100+index},getBounds:()=>({...page.nativeBounds}),getVisible:()=>page.nativeVisible};
+   bank.members[id]='desk-'+(placed?Math.floor(index/4):Math.floor((index-20)/6));win.contentView.children.push(page.view);
+   return{id,index,page};
+  });
+  return{records,fixture:{bank,win,nativeState},extras:new Set(records.slice(20).map(record=>record.id))};
+ }
+ globalThis.makeNativeFixture=makeNativeFixture;`,harness.context);return harness;
+}
+test('retained631 Nora records all50 original native Views including attached hidden pages with no model bounds',()=>{
+ const {context}=retainedNoraNativeHarness();vm.runInContext(`{
+  const f=makeNativeFixture();
+  assert.throws(()=>f.records.map(f.fixture.nativeState),/recorded page geometry/,'Original Source9 failure reproduced with the actual shared helper');
+  const rows=f.records.map(record=>noraNativeState(f.fixture,record,f.extras));
+  assert.equal(rows.length,50);assert.equal(new Set(rows.map(row=>row.webContentsId)).size,50);
+  assert.deepEqual(rows.slice(0,20),f.records.slice(0,20).map(f.fixture.nativeState));
+  for(const row of rows){assertNoraNativeGeometry(row,50);assert.equal(row.attached,true);}
+  for(const row of rows.slice(20)){assert.equal(row.bounds,null);assert.equal(row.neverPlaced,true);assert.equal(row.visible,false);assert.equal(row.cachedVisible,false);assert.deepEqual(row.actualBounds,{x:0,y:0,width:1000,height:800});}
+  assert.ok(f.records.slice(20).every(record=>record.page.bounds===undefined),'The recorder never invents model geometry');
+ }`,context);
+});
+test('retained631 Nora refuses visible or previously placed pages masquerading as unplaced and preserves strict model checks',()=>{
+ const {context}=retainedNoraNativeHarness();vm.runInContext(`{
+  for(const mutate of [f=>f.records[20].page.visible=true,f=>f.records[20].page.nativeVisible=true,
+   f=>f.records[20].page.layoutSignature='previously-placed',f=>f.records[20].page.captureGeometry={},
+   f=>f.records[20].page.clipView={},f=>f.records[20].page.bounds={x:1,y:0,width:1000,height:800},
+   f=>f.extras.delete(f.records[20].id),f=>delete f.records[0].page.bounds,
+   f=>f.records[20].page.nativeBounds.width=0]){
+   const f=makeNativeFixture();mutate(f);assert.throws(()=>f.records.map(record=>noraNativeState(f.fixture,record,f.extras)));
+  }
+  const f=makeNativeFixture(),row=noraNativeState(f.fixture,f.records[20],f.extras);
+  for(const mutate of [r=>r.visible=true,r=>r.cachedVisible=true,r=>r.index=0,r=>r.actualBounds.x++,r=>r.bounds={...r.actualBounds},r=>delete r.neverPlaced]){
+   const bad=clone(row);mutate(bad);assert.throws(()=>assertNoraNativeGeometry(bad,50));
+  }
+  assert.throws(()=>assertNoraNativeGeometry(row,20));
+ }`,context);
+});
 test('retained631 Nora records the actual capture invocation without changing arguments, receiver or return',()=>{
  const {source,context,F}=retainedNoraHarness(),counts={capturePage:0},native={tabId:'owned',index:0,desk:'desk-1',webContentsId:7,visible:true,parentVisible:true,cachedVisible:true,attached:true};
  let ticks=0,reads=0,received;const clock=()=>({wallAt:10000+ticks,performanceBefore:ticks,performanceAfter:ticks++,timeOrigin:10000}),ledger=F.createNoraCaptureLedger(()=>counts.capturePage,clock),pending=new Map([['owned',Promise.resolve()]]),result=Promise.resolve('original native image');
@@ -452,7 +498,7 @@ test('retained631 Nora brackets the existing renderer read with actual main obse
 });
 function retainedNoraPhaseFixture(){
  const clock=(wall,origin)=>({wallAt:wall,performanceBefore:wall-origin,performanceAfter:wall-origin+.1,timeOrigin:origin}),facts={pid:55,shellWebContentsId:2,shellFrame:{processId:17,routingId:8}};
- const owner={tabId:'owned',index:0,desk:'desk-1',webContentsId:7,visible:true,parentVisible:true,cachedVisible:true,attached:true};
+ const bounds={x:0,y:40,width:400,height:300},owner={tabId:'owned',index:0,desk:'desk-1',webContentsId:7,bounds,viewBounds:{...bounds},parentBounds:null,actualBounds:{...bounds},visible:true,parentVisible:true,cachedVisible:true,attached:true};
  const stage={ownedPageCount:20,startedAt:0,elapsedMs:1200,beforePages:[{id:'owned',index:0,desk:'desk-1',webContentsId:7}],countsBefore:{capturePage:7},counts:{capturePage:1}};
  const request={event:'request',to:1,generation:3,performanceNow:2102,clock:clock(10102,8000)},complete={event:'complete',to:1,generation:3,performanceNow:2400,clock:clock(10400,8000)};
  const motion={enabled:true,phase:'open',generation:3,goal:1,request,complete,clock:clock(10405,8000)},nora={captureCalls:1,nativeBefore:[owner],beforeMotion:{enabled:true,generation:2,goal:0,clock:clock(10100,8000)},opened:{ui:{motionEvidence:motion}},remained:{ui:{motionEvidence:structuredClone(motion)}},captureLedger:{schema:1,source:'actual guest WebContents.capturePage',limit:64,closed:true,dropped:0,pid:55,shellWebContentsId:2,stage:20,countBefore:7,countAfter:8,start:clock(10101,10000),end:clock(11061,10000),records:[{sequence:1,clock:clock(10410,10000),native:structuredClone(owner),activeDesk:'desk-1',previewPending:true,capture:{argumentCount:2,rectangleUndefined:true,optionKeys:['stayAwake','stayHidden'],stayHidden:true,stayAwake:false}}]}};
@@ -508,12 +554,18 @@ test('retained631 Nora phase proof flows through the actual637 consumer while ba
  const fixtureContext=vm.createContext({structuredClone,require:name=>name==='node:test'?()=>{}:require(name)});vm.runInContext(fs.readFileSync(require.resolve('./mouse-637-performance-smoke.test.cjs'),'utf8')+';globalThis.makeReport=report;',fixtureContext);
  const baseline=JSON.parse(JSON.stringify(fixtureContext.makeReport(false,'win32'))),candidate=JSON.parse(JSON.stringify(fixtureContext.makeReport(true,'win32')));baseline.version='6.0.56';Object.assign(candidate,{version:'6.0.65',pid:55,shellWebContentsId:2,shellFrame:{processId:17,routingId:8}});
  for(const [index,stage]of candidate.stages.entries()){
-  const f=retainedNoraPhaseFixture(),native=stage.beforePages.map(page=>({tabId:page.id,index:page.index,desk:page.desk,webContentsId:page.webContentsId,visible:page.index<4,parentVisible:true,cachedVisible:page.index<4,attached:page.index<4})),nora=f.nora;
+  const f=retainedNoraPhaseFixture(),native=stage.beforePages.map(page=>{const unplaced=stage.ownedPageCount===50&&page.index>=20,bounds=unplaced?{x:0,y:0,width:1000,height:800}:{x:0,y:40,width:400,height:300};return{tabId:page.id,index:page.index,desk:page.desk,webContentsId:page.webContentsId,bounds:unplaced?null:{...bounds},viewBounds:{...bounds},parentBounds:null,actualBounds:{...bounds},...(unplaced?{neverPlaced:true}:{}),visible:page.index<4,parentVisible:true,cachedVisible:page.index<4,attached:true};}),nora=f.nora;
   Object.assign(stage,{startedAt:0,elapsedMs:1200,countsBefore:{capturePage:index},counts:{capturePage:1},nora});Object.assign(nora,{nativeBefore:native,restored:structuredClone(native),presentation:'live-overlay',before:[1,1,1,1,1],after:[2,2,2,2,2],surfaceCalls:[]});
   for(const [name,at]of [['opened',405],['remained',1060]])Object.assign(nora[name],{at,native:structuredClone(native),shellLast:true,held:false,ui:{...nora[name].ui,open:true,motion:'open',presentation:'live-overlay',usesLivePages:true,holdsNative:false,snapshotCount:0}});
   Object.assign(nora.captureLedger,{stage:stage.ownedPageCount,countBefore:index,countAfter:index+1});Object.assign(nora.captureLedger.records[0],{native:structuredClone(native[0]),activeDesk:native[0].desk});
   Object.assign(nora.captureLedger.records[0].previewObservation,{tabId:native[0].tabId,webContentsId:native[0].webContentsId});
  }
  const input={baseline,candidate,platform:'win32',arch:'x64'},check=value=>vm.runInContext('performanceModule.exports.compareReports('+JSON.stringify(value)+')',context);assert.equal(check(input).length,2);
- for(const mutate of [v=>v.baseline.stages[0].nora.held=false,v=>delete v.candidate.stages[0].nora.captureLedger,v=>v.candidate.stages[0].nora.captureLedger.records[0].clock.wallAt=10399,v=>v.candidate.stages[0].nora.nativeBefore[0].webContentsId=999,v=>v.candidate.stages[0].nora.remained.held=true,v=>v.candidate.stages[0].nora.restored=[],v=>v.candidate.stages[0].switches[0].counts.capturePage=1,v=>v.candidate.stages[1].switches[0].elapsedMs=601]){const bad=structuredClone(input);mutate(bad);assert.throws(()=>check(bad));}
+ for(const mutate of [v=>v.baseline.stages[0].nora.held=false,v=>delete v.candidate.stages[0].nora.captureLedger,v=>v.candidate.stages[0].nora.captureLedger.records[0].clock.wallAt=10399,v=>v.candidate.stages[0].nora.nativeBefore[0].webContentsId=999,v=>v.candidate.stages[0].nora.remained.held=true,v=>v.candidate.stages[0].nora.restored=[],v=>v.candidate.stages[0].switches[0].counts.capturePage=1,v=>v.candidate.stages[1].switches[0].elapsedMs=601,
+  v=>v.candidate.stages[1].nora.opened.native[20].visible=true,
+  v=>v.candidate.stages[1].nora.remained.native[20].actualBounds.width++,
+  v=>v.candidate.stages[1].nora.restored[20].attached=false,
+  v=>{const n=v.candidate.stages[1].nora;n.nativeBefore[20].visible=true;n.opened.native[20].visible=true;n.remained.native[20].visible=true;n.restored[20].visible=true;},
+  v=>{const n=v.candidate.stages[1].nora;n.captureLedger.records[0].native=structuredClone(n.nativeBefore[20]);}
+ ]){const bad=structuredClone(input);mutate(bad);assert.throws(()=>check(bad));}
 });

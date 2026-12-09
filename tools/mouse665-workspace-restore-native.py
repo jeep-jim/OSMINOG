@@ -6,10 +6,10 @@ and current-A files are measured externally before the next app is released.
 """
 from __future__ import annotations
 import hashlib
+import importlib.util
 import json
 import os
 from pathlib import Path
-import re
 import secrets
 import signal
 import stat
@@ -18,6 +18,9 @@ import time
 
 PHASES = ('b', 'return-a', 'restored-a')
 BINDINGS = ('source', 'execution', 'package', 'installed')
+_process_spec = importlib.util.spec_from_file_location('mouse665_restore_process_observation', Path(__file__).with_name('mouse665-process-observation.py'))
+process_observation = importlib.util.module_from_spec(_process_spec)
+_process_spec.loader.exec_module(process_observation)
 
 
 def need(value, message):
@@ -58,19 +61,6 @@ def closed_files(directory):
     return sorted(result, key=lambda row: row['relative'])
 
 
-def parse_process(raw, pid, executable):
-    match = re.fullmatch(r'\s*(\d+)\s+(\d+)\s+(.+?)\s*', raw)
-    need(match and int(match[1]) == pid and int(match[2]) > 0 and match[3] == str(executable), 'restore PID is not the exact installed app')
-    return {'pid': pid, 'ppid': int(match[2]), 'executable': str(executable)}
-
-
-def absent(pid, executable):
-    result = subprocess.run(['/bin/ps', '-p', str(pid), '-o', 'pid=', '-o', 'ppid=', '-o', 'comm=', '-ww'], capture_output=True, text=True, timeout=5)
-    if result.returncode == 1 and not result.stdout.strip(): return True
-    need(result.returncode == 0, 'restore process observation failed')
-    parse_process(result.stdout, pid, executable); return False
-
-
 def run(executable, output, environment, summary, config_file):
     output, config_file, executable = Path(output), Path(config_file), Path(executable)
     config = read(config_file); state_path = config_file.with_name('workspace-restore-private.json')
@@ -80,7 +70,7 @@ def run(executable, output, environment, summary, config_file):
     need(vault.is_file() and not vault.is_symlink(), 'the existing actual A vault is required')
     data = vault.read_bytes(); write(output / 'workspace65-a-vault-before.json', {'accountId': old['accountId'], 'directory': old['directory'], 'size': len(data), 'sha256': sha(data), 'observedAt': int(time.time() * 1000)})
     env = {**environment, 'MOUSE_665_RESTORE_STATE': str(state_path)}
-    log = output / 'workspace65-native.log'; seen, exits, gone = {}, {}, {}; started = time.monotonic()
+    log = output / 'workspace65-native.log'; seen, observations, exits, gone, terminations = {}, {}, {}, {}, {}; started = time.monotonic()
     with log.open('x', encoding='utf-8') as stream:
         child = subprocess.Popen([str(executable), '--mouse-665-owner-read'], cwd=output, env=env, stdout=stream, stderr=subprocess.STDOUT)
         try:
@@ -99,17 +89,21 @@ def run(executable, output, environment, summary, config_file):
                              and all(entry.get(key) == summary[key] for key in BINDINGS), 'restore process entry changed source, package or phase')
                         if index == 0: need(entry['pid'] == child.pid, 'restore B entry is not the actual child')
                         need(entry['pid'] not in {row['pid'] for row in seen.values()}, 'restore phases require distinct native processes')
-                        raw = subprocess.check_output(['/bin/ps', '-p', str(entry['pid']), '-o', 'pid=', '-o', 'ppid=', '-o', 'comm=', '-ww'], text=True, timeout=5)
-                        observed = {**parse_process(raw, entry['pid'], executable), 'phase': phase, 'source': 'ps', 'raw': raw, 'entrySha256': sha(entry_path.read_bytes()), 'observedAt': int(time.time() * 1000)}
-                        write(output / (prefix + '-observed.json'), observed); seen[phase] = entry
+                        observed_file = output / (prefix + '-observed.json')
+                        observed = process_observation.acknowledge(observed_file, pid=entry['pid'], executable=executable,
+                            entry_sha256=sha(entry_path.read_bytes()), label={'phase': phase})
+                        seen[phase] = entry; observations[phase] = (observed, sha(observed_file.read_bytes()))
                     end_path = output / (prefix + '-exit.json')
                     if phase in seen and phase not in gone and end_path.is_file():
                         ended = read(end_path)
                         need(ended.get('pid') == seen[phase]['pid'] and ended.get('completed') is True and type(ended.get('code')) is int and ended['code'] == 0, 'restore native phase failed to complete and exit')
-                        if not absent(ended['pid'], executable): continue
+                        if phase not in terminations:
+                            observed, observed_hash = observations[phase]
+                            terminations[phase] = process_observation.Termination(output / (prefix + '-termination.json'),
+                                observed, observed_hash, label={'phase': phase})
+                        if not terminations[phase].poll(): continue
                         exits[phase] = ended
-                        termination = {'source': 'ps', 'phase': phase, 'pid': ended['pid'], 'executable': str(executable), 'absent': True, 'observedAt': int(time.time() * 1000)}
-                        write(output / (prefix + '-termination.json'), termination); gone[phase] = termination
+                        gone[phase] = terminations[phase].value
                         if phase in ('b', 'return-a'):
                             proof = read(output / (prefix + '.json')); directory = proof['directory'] if phase == 'b' else proof['retainedCurrentDirectory']
                             need(Path(directory).is_relative_to(Path(config['profile']) / 'mouse-guests'), 'closed continuation profile is not its own guest directory')
@@ -118,15 +112,26 @@ def run(executable, output, environment, summary, config_file):
                 code = child.poll(); need(code in (None, 0), 'actual initial restore process exited with failure')
                 if len(gone) == 3 and code == 0: break
                 time.sleep(.05)
-            else: raise RuntimeError('installed workspace restore exceeded its separate 360-second continuation budget')
+            else:
+                for observer in terminations.values():
+                    if not observer.value['absent']:
+                        observer.fail('installed workspace restore exceeded its separate 360-second continuation budget')
+                raise RuntimeError('installed workspace restore exceeded its separate 360-second continuation budget')
             need(child.wait(timeout=5) == 0, 'restore direct child did not exit normally')
             return {'pid': child.pid, 'exitCode': child.returncode, 'flag': '--mouse-665-owner-read', 'phases': list(PHASES),
                     'observedPids': {key: value['pid'] for key, value in seen.items()}, 'elapsedMs': round((time.monotonic() - started) * 1000),
                     'log': log.name, 'logSha256': sha(log.read_bytes())}
         finally:
-            for row in seen.values():
-                if not absent(row['pid'], executable): os.kill(row['pid'], signal.SIGTERM)
-            if child.poll() is None:
-                child.terminate()
+            signalled_child = False
+            for phase, row in seen.items():
+                if phase in gone or (row['pid'] == child.pid and child.poll() is not None): continue
+                if phase not in terminations:
+                    observed, observed_hash = observations[phase]
+                    terminations[phase] = process_observation.Termination(output / ('workspace65-' + phase + '-termination.json'),
+                        observed, observed_hash, label={'phase': phase})
+                signalled = terminations[phase].cleanup()
+                signalled_child = signalled_child or (signalled and row['pid'] == child.pid)
+            if signalled_child and child.poll() is None:
                 try: child.wait(timeout=5)
-                except subprocess.TimeoutExpired: child.kill(); child.wait(timeout=5)
+                except subprocess.TimeoutExpired:
+                    if terminations['b'].cleanup(signal.SIGKILL): child.wait(timeout=5)

@@ -67,7 +67,8 @@ base.OWNED_FILES = list(dict.fromkeys(base.OWNED_FILES + [
 ]))
 base.OWNED_FILES = list(dict.fromkeys(base.OWNED_FILES + ['desktop/mouse-665-workspace-restore-smoke.cjs',
     'desktop/mouse-665-workspace-restore-smoke.test.cjs', 'tools/mouse665-workspace-restore-native.py',
-    'tools/mouse665-workspace-restore-evidence.py', 'tools/test_mouse665_workspace_restore_evidence.py']))
+    'tools/mouse665-workspace-restore-evidence.py', 'tools/test_mouse665_workspace_restore_evidence.py',
+    'tools/mouse665-process-observation.py', 'tools/test_mouse665_process_observation.py']))
 base.OWNED_FILES = list(dict.fromkeys(base.OWNED_FILES + ['desktop/mouse-native/test-escape-observer.h',
     'desktop/mouse-native/test-sampler-escape-observer.h', 'desktop/mouse-native/sampler-escape-policy.h',
     'desktop/mouse-665-escape-evidence.cjs', 'desktop/mouse-665-escape-evidence.test.cjs', 'tools/test_mouse665_fullscreen_escape.py']))
