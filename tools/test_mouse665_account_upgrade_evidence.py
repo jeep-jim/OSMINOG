@@ -55,7 +55,7 @@ def fixture():
                coldAt=330, noAutomaticAuth={'login': False, 'unlock': False, 'welcomeTargets': 0}, networkEnabled={'deny': False, 'at': 340},
                controls=[{'deny': False, 'at': 340}], savedWhileLocked=offer('mouse665-upgrade-new', True),
                pending={'size': 900, 'sha256': '9' * 64, 'plaintextPresent': False}, singleExplicitUnlock=True, accountAfter=copy.deepcopy(account),
-               reveal=[{'entryId': entry, 'username': username, 'matches': True, 'length': 32} for entry, username in [('id-old', 'mouse665-upgrade-old'), ('id-new', 'mouse665-upgrade-new'), ('id-old', 'mouse665-upgrade-old')]])
+               reveal=[{'entryId': entry, 'username': username, 'authorized': True, 'matches': True, 'length': 32} for entry, username in [('id-old', 'mouse665-upgrade-old'), ('id-new', 'mouse665-upgrade-new'), ('id-old', 'mouse665-upgrade-old')]])
     closed = {key: old['primaryClosed'][key] for key in ('size', 'sha256')}
     summary = {'schema': 1, 'version': '6.0.65', 'passed': True, 'actualSignedIn64Upgrade': True, 'fixtureOnly': True,
                'physicalUserDeviceVerified': False, 'source': binding, 'execution': execution, 'package': package, 'baseline': reader.BASELINE,
@@ -181,6 +181,12 @@ class SignedAccountUpgradeEvidenceTests(unittest.TestCase):
         mutate(*values)
         with self.assertRaises((ValueError, KeyError, TypeError)):
             reader.verify_facts(*values)
+
+    def test_every_reveal_requires_its_own_strict_authorization_acknowledgement(self):
+        for index in range(3):
+            self.rejected(lambda s, o, n, f, b, e: n['reveal'][index].pop('authorized'))
+            for value in (False, None, 1, 'true'):
+                self.rejected(lambda s, o, n, f, b, e: n['reveal'][index].__setitem__('authorized', value))
 
     def test_wrong_candidate_source_and_execution_each_fail(self):
         for field in ('source', 'execution'):

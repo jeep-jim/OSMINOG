@@ -13,12 +13,12 @@ class GlobalCapture {
   this.nativeCapture=null;if(platform==='darwin'){try{this.nativeCapture=require('./mouse-screen-capture.node')}catch{}}
   this.dir=entryDirectory;this.test=test;this.enabled=true;this.registered=false;this.busy=false;
   this.editor=null;this.pending=null;this.lastError='';this.captureCount=0;this.requests=0;this.sessionSerial=0;this.activeSession=0;
-  this.nativePriority=null;this.buttonRegion={};
+  this.nativePriority=null;this.buttonRegion={};this.initialized=false;this.disposed=false;this.shortcutSuspended=false;this.registrationError='';
   this.editorEntry=pathToFileURL(path.join(this.dir,'mouse/capture-global.html')).href;
  }
  async init() {
   const saved=await this.store.get('quadroGlobalCapture');this.enabled=saved.quadroGlobalCapture?.enabled!==false;
-  this.register();
+  this.initialized=true;this.register();
   this.onActivate=()=>this.publish();this.app.on('activate',this.onActivate);this.main.on('focus',this.onActivate);
   this.app.on('will-quit',()=>this.dispose());
   this.main.on('closed',()=>this.dispose());
@@ -49,14 +49,23 @@ class GlobalCapture {
  }
  nativeStatus(){try{return this.nativeCapture?.status()||{};}catch{return{};}}
  installNativePriority(native){
-  if(!this.isMac||this.nativePriority)return;
+  if(this.disposed||!this.isMac||this.nativePriority)return;
   const adapter=native||require('./mouse-native-menu.node');
   adapter.capturePriorityInstall(value=>{
+   if(this.disposed||this.nativePriority!==adapter)return;
+   if(this.isMac&&value?.kind==='shortcut-state'){this.applyNativeShortcutState(adapter.capturePriorityState());this.publish();return;}
+   if(this.isMac&&value?.kind==='global-shortcut'){if(this.enabled)void this.request();return;}
    if(!value||!Number.isSafeInteger(value.serial)||value.serial<1)return;
    if(!value.owned||!value.tracking||this.busy||this.editor&&!this.editor.isDestroyed()){adapter.capturePriorityFinish(value.serial,false);return;}
    void this.request(false,value);
   });
-  this.nativePriority=adapter;this.configureNativePriority(this.buttonRegion);this.configureNativeBusy();
+  this.nativePriority=adapter;this.configureNativePriority(this.buttonRegion);this.configureNativeBusy();if(this.isMac&&this.initialized)this.register();
+ }
+ applyNativeShortcutState(value){
+  this.registered=value?.shortcutRegistered===true;this.shortcutSuspended=value?.shortcutSuspended===true;
+  const error=!this.enabled&&value?.shortcutRegistrationStatus?'Не удалось отключить Control+A. Повторите переключение сочетания в настройках.':this.enabled&&value?.shortcutAvailable!==true?'Control+A занято другим приложением или недоступно. Освободите сочетание либо используйте пункт «Скриншот экрана Mac» в меню «Файл».':'';
+  if(error){this.registrationError=error;this.lastError=error;}
+  else{if(this.lastError===this.registrationError)this.lastError='';this.registrationError='';}
  }
  configureNativePriority(value={}){
   if(!value||typeof value!=='object'||Array.isArray(value))throw Error('Invalid screenshot button region');
@@ -64,14 +73,21 @@ class GlobalCapture {
   if(keys.some(key=>!names.includes(key))||keys.length!==0&&(keys.length!==names.length||names.some(key=>!Number.isFinite(value[key]))))throw Error('Invalid screenshot button region');
   if(keys.length&&!(value.x>=0&&value.y>=0&&value.width>=4&&value.height>=4&&value.width<=160&&value.height<=160&&value.viewportWidth>=100&&value.viewportHeight>=100&&value.x+value.width<=value.viewportWidth+1&&value.y+value.height<=value.viewportHeight+1&&value.y>=value.viewportHeight-160))throw Error('Invalid screenshot button region');
   this.buttonRegion={...value};if(!this.nativePriority)return;
-  const zoom=this.main.webContents.getZoomFactor();this.nativePriority.capturePriorityConfigure(Object.fromEntries(names.map(key=>[key,(value[key]||0)*zoom])),this.registered);
+  const zoom=this.main.webContents.getZoomFactor();this.nativePriority.capturePriorityConfigure(Object.fromEntries(names.map(key=>[key,(value[key]||0)*zoom])),this.registered||this.isMac&&this.shortcutSuspended);
  }
  finishNativePriority(serial,captured){if(this.nativePriority)this.nativePriority.capturePriorityFinish(serial,captured);}
  configureNativeBusy(){this.nativePriority?.capturePriorityBusy(this.busy||!!(this.editor&&!this.editor.isDestroyed()));}
  permission(){if(!this.isMac)return 'not-required';if(this.nativeStatus().granted)return 'granted';return this.e.systemPreferences.getMediaAccessStatus('screen');}
- state(){return{enabled:this.enabled,registered:this.registered,shortcut:this.shortcut,platform:this.platform,permission:this.permission(),error:this.lastError,runningOnly:true,pickerAvailable:!!this.nativeStatus().pickerAvailable,applicationPath:this.app.getPath?.('exe')||''};}
+ state(){return{enabled:this.enabled,registered:this.registered,shortcutSuspended:this.shortcutSuspended,shortcut:this.shortcut,platform:this.platform,permission:this.permission(),error:this.lastError,runningOnly:true,pickerAvailable:!!this.nativeStatus().pickerAvailable,applicationPath:this.app.getPath?.('exe')||''};}
  publish(){if(!this.main.isDestroyed())this.main.webContents.send('mouse:global-capture-state',this.state());}
  register(){
+  if(this.disposed)return;
+  if(this.isMac){
+   // The native adapter owns the one Control+A lease. Until it is installed,
+   // startup holds no competing Electron/Carbon registration.
+   if(this.nativePriority){this.applyNativeShortcutState(this.nativePriority.capturePriorityShortcut(this.enabled));this.configureNativePriority(this.buttonRegion);}
+   this.publish();return;
+  }
   if(this.registered)this.e.globalShortcut.unregister(this.shortcut);
   this.registered=false;this.lastError='';
   if(this.enabled){
@@ -176,9 +192,10 @@ class GlobalCapture {
   if(!editor.isDestroyed()){editor.show();editor.focus();await editor.webContents.executeJavaScript('globalThis.MouseCaptureFeedback?.()');}
  }
  dispose(){
+  if(this.disposed)return;this.disposed=true;
   this.nativePriority?.capturePriorityDispose();this.nativePriority=null;
   this.nativeCapture?.cancel();this.app.removeListener('activate',this.onActivate);this.main.removeListener('focus',this.onActivate);
-  if(this.registered)this.e.globalShortcut.unregister(this.shortcut);this.registered=false;
+  if(this.registered&&!this.isMac)this.e.globalShortcut.unregister(this.shortcut);this.registered=false;this.shortcutSuspended=false;
   this.pending=null;if(this.editor&&!this.editor.isDestroyed())this.editor.destroy();this.editor=null;if(this.activeSession)this.captureSession(false);
  }
 }

@@ -40,7 +40,7 @@ inline Reason policyReason(mouse_capture_priority::Decision result,
  if(!scope.ready)return Reason::notReady;
  if(before.pending)return Reason::pending;
  if(event.kind==Kind::keyUp)return Reason::unpairedRelease;
- if(event.kind==Kind::keyDown&&event.key==0){
+ if(event.kind==Kind::keyDown&&event.key==scope.shortcutKey){
   if(event.modifiers!=control)return Reason::modifiers;
   if(!scope.shortcutEnabled)return Reason::disabled;
   if(event.repeat)return Reason::repeat;

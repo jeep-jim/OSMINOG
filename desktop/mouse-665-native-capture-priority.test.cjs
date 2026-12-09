@@ -65,7 +65,7 @@ async function nativeMenuObservationFixture(t,{mode,route='native-serial',writeF
    return{schema:'mouse65-native-capture-dequeue/v1',clock:'NSDate.timeIntervalSince1970*1000',source:'original NSApplication.nextEventMatchingMask return',diagnosticOnly:true,fixtureOnly:true,pid:process.pid,windowNumber:209,menuBeganAt,token:1,startedAt,deadlineAt:startedAt+20000,observedAt:tick+=.25,active:armed,captureBusy:nativeWitness.busy,deliveryReady:true,pending,heldKey:false,heldButton:false,owned:true,eventLimit:16,returns:inputCalls,irrelevant:0,foreignWindow:0,omitted:0,errors:0,events:inputCalls?nativeWitness.events:[]};
   };
  }
- service.e.screen.getDisplayNearestPoint=()=>display;service.e.globalShortcut.register=(_chord,callback)=>{registeredCallback=callback;return true;};
+ service.e.screen.getDisplayNearestPoint=()=>display;registeredCallback=()=>f.callback({kind:'global-shortcut'});
  await service.init();service.enabled=true;service.register();service.installNativePriority(f.native);
  service.acquire=async function(actual,choose,options){assert.equal(this,service);assert.equal(actual,display);assert.equal(choose,false);originalAcquires++;if(options?.preserveNativeMenu){if(mode==='acquire-pending'||mode==='request-burst')return new Promise(()=>{});if(mode==='acquire-error')throw osFailure;if(mode==='postflight-error')menu.closePopup(win);}this.captureCount++;return frame;};
  service.openEditor=async()=>{service.editor={id:54,isDestroyed:()=>false,webContents:{id:55},destroy(){service.editor=null;}};return new Promise(()=>{});};
@@ -218,7 +218,7 @@ test('the actual bridge rectangle declarations compile with the platform global 
   // Compile the declarations from the bridge, so a regression in that file
   // cannot be hidden by a separately handwritten qualified example.
   const region=bridge.match(/static [\w:]+ region;/)?.[0];
-  const next=bridge.match(/shortcutEnabled=enabled;([\w:]+ nextRegion;)/)?.[1];
+  const next=bridge.match(/shortcutEnabled=[^;]+;([\w:]+ nextRegion;)/)?.[1];
   const assignment=bridge.match(/region=validInput&&valid\(nextRegion\)\?nextRegion:[\w:]+\{\};/)?.[0];
   assert.ok(region&&next&&assignment,'Native rectangle binding declarations are present');
   const source=path.join(dir,'types.cc'),binary=path.join(dir,process.platform==='win32'?'types.exe':'types');
@@ -273,11 +273,91 @@ int main(){
   cp.execFileSync(compiler,['-std=c++17','-Wall','-Wextra','-Werror','-include','initializer_list',path.join(dir,'check.cc'),'-o',binary]);cp.execFileSync(binary);
  }finally{fs.rmSync(dir,{recursive:true,force:true});}
 });
+test('compiled shortcut lease parks before the first menu key and restores only after the paired release',()=>{
+ const dir=fs.mkdtempSync(path.join(os.tmpdir(),'mouse65-shortcut-lease-'));
+ try{
+  const header=path.join(__dirname,'mouse-native/capture-priority-policy.h').replaceAll('\\','/'),source=path.join(dir,'lease.cc'),binary=path.join(dir,process.platform==='win32'?'lease.exe':'lease');
+  fs.writeFileSync(source,[
+   '#include <cassert>','#include "'+header+'"','using namespace mouse_capture_priority;',
+   'int main(){int registered=0,released=0,acquireStatus=0,releaseStatus=0;bool osLease=false;',
+   'auto acquire=[&](){registered++;if(!acquireStatus){assert(!osLease);osLease=true;}return acquireStatus;};',
+   'auto release=[&](){released++;if(!releaseStatus){assert(osLease);osLease=false;}return releaseStatus;};',
+   'ShortcutLease s;s.configure(true,false,acquire,release);assert(s.registered&&s.available()&&osLease&&registered==1);',
+   's.reconcile(true,acquire,release);assert(!osLease&&!s.registered&&s.suspended&&s.available()&&released==1);',
+   's.reconcile(true,acquire,release);assert(released==1&&registered==1);',
+   'Scope scope{true,true,true,false,true,1024,768};Rect rect;Held held;Event down{Kind::keyDown,0,0,0,control,false};',
+   'assert(decide(down,scope,rect,held)==Decision::shortcut&&held.key);',
+   'scope.menu=false;s.reconcile(held.key,acquire,release);assert(!osLease&&s.suspended);',
+   'down.repeat=true;assert(decide(down,scope,rect,held)==Decision::consume);',
+   'Event up{Kind::keyUp,0,0,0,0,false};assert(decide(up,scope,rect,held)==Decision::consume&&!held.key);',
+   's.reconcile(held.key,acquire,release);assert(osLease&&s.registered&&!s.suspended&&registered==2);',
+   's.reconcile(false,acquire,release);assert(registered==2);',
+   's.reconcile(true,acquire,release);s.configure(false,true,acquire,release);s.reconcile(false,acquire,release);assert(!s.available()&&!osLease&&registered==2);',
+   's.configure(true,true,acquire,release);assert(s.suspended&&!osLease&&registered==3);',
+   's.dispose(release);s.reconcile(false,acquire,release);s.configure(true,false,acquire,release);assert(!s.enabled&&!osLease&&registered==3);',
+   'ShortcutLease failed;acquireStatus=-9878;failed.configure(true,false,acquire,release);const int failedAttempts=registered;assert(!failed.available()&&!failed.registered&&failed.status==-9878);',
+   'failed.reconcile(true,acquire,release);failed.reconcile(false,acquire,release);assert(registered==failedAttempts);',
+   'acquireStatus=0;failed.configure(true,false,acquire,release);releaseStatus=-50;failed.configure(false,false,acquire,release);assert(failed.registered&&osLease&&!failed.enabled&&!failed.available()&&failed.status==-50);',
+   'releaseStatus=0;failed.configure(false,false,acquire,release);assert(!failed.registered&&!osLease);',
+   'failed.configure(true,false,acquire,release);failed.reconcile(true,acquire,release);acquireStatus=-9878;failed.reconcile(false,acquire,release);const int restoreAttempts=registered;',
+   'assert(!failed.registered&&!failed.suspended&&!failed.available()&&failed.status==-9878);failed.reconcile(false,acquire,release);assert(registered==restoreAttempts);',
+   'acquireStatus=0;failed.configure(true,true,acquire,release);scope.menu=true;down.repeat=false;assert(decide(down,scope,rect,held)==Decision::shortcut);',
+   'failed.configure(false,true,acquire,release);scope.shortcutEnabled=false;scope.menu=false;assert(held.key&&!failed.available()&&!osLease);',
+   'assert(decide(up,scope,rect,held)==Decision::consume&&!held.key);const int disabledAttempts=registered;failed.reconcile(false,acquire,release);assert(registered==disabledAttempts&&!osLease);',
+   'failed.dispose(release);assert(!osLease);','}'
+  ].join('\n'));
+  const compiler=process.platform==='win32'?'g++':process.env.CXX||'c++';cp.execFileSync(compiler,['-std=c++17','-Wall','-Wextra','-Werror',source,'-o',binary],{stdio:'pipe',timeout:30000});cp.execFileSync(binary,[],{stdio:'pipe',timeout:5000});
+ }finally{fs.rmSync(dir,{recursive:true,force:true});}
+});
+test('compiled layout mapping and lease preserve the resolved shortcut and the original held release across layout changes',()=>{
+ const dir=fs.mkdtempSync(path.join(os.tmpdir(),'mouse65-shortcut-layout-'));
+ try{
+  const header=path.join(__dirname,'mouse-native/capture-priority-policy.h').replaceAll('\\','/'),source=path.join(dir,'layout.cc'),binary=path.join(dir,process.platform==='win32'?'layout.exe':'layout');
+  fs.writeFileSync(source,`#include <cassert>
+#include <array>
+#include "${header}"
+using namespace mouse_capture_priority;
+int main(){
+ std::array<LayoutCharacter,128> table{};auto translate=[&](unsigned key){assert(key<128);return table[key];};
+ assert(shortcutKeyForLayout(translate)==0);
+ table[0]={'a',false};assert(shortcutKeyForLayout(translate)==0);
+ table[0]={'q',false};table[12]={'a',false};assert(shortcutKeyForLayout(translate)==12);
+ table[3]={'a',true};assert(shortcutKeyForLayout(translate)==12);
+ table[9]={'a',false};assert(shortcutKeyForLayout(translate)==9);
+ ShortcutLease lease;unsigned osKey=999,acquisitions=0,releases=0;bool osLease=false;int releaseStatus=0,acquireStatus=0;
+ auto acquire=[&](){acquisitions++;assert(!osLease);if(!acquireStatus){osLease=true;osKey=lease.key;}return acquireStatus;};
+ auto release=[&](){releases++;assert(osLease);if(!releaseStatus)osLease=false;return releaseStatus;};
+ lease.rebind(12,false,acquire,release);assert(lease.key==12&&acquisitions==0);
+ lease.configure(true,false,acquire,release);assert(osLease&&osKey==12&&lease.available());
+ lease.rebind(9,false,acquire,release);assert(osLease&&osKey==9&&acquisitions==2&&releases==1);
+ lease.rebind(9,false,acquire,release);assert(acquisitions==2&&releases==1);
+ lease.reconcile(true,acquire,release);Scope scope{true,true,true,false,true,1024,768,9};Rect rect;Held held;
+ Event down{Kind::keyDown,0,0,9,control,false};assert(decide(down,scope,rect,held)==Decision::shortcut&&held.keyCode==9);
+ lease.rebind(12,true,acquire,release);scope.shortcutKey=lease.key;assert(lease.suspended&&lease.available()&&!osLease&&held.keyCode==9);
+ assert(decide({Kind::keyUp,0,0,12},scope,rect,held)==Decision::pass&&held.key);
+ assert(decide({Kind::keyDown,0,0,12,control,false},scope,rect,held)==Decision::pass&&held.keyCode==9);
+ down.repeat=true;assert(decide(down,scope,rect,held)==Decision::consume);
+ scope.menu=false;lease.reconcile(held.key,acquire,release);assert(!osLease);
+ assert(decide({Kind::keyUp,0,0,9},scope,rect,held)==Decision::consume&&!held.key);
+ lease.reconcile(false,acquire,release);assert(osLease&&osKey==12&&acquisitions==3);
+ lease.reconcile(true,acquire,release);scope.menu=true;
+ assert(decide({Kind::keyDown,0,0,0,control,false},scope,rect,held)==Decision::pass);
+ assert(decide({Kind::keyDown,0,0,12,control,false},scope,rect,held)==Decision::shortcut&&held.keyCode==12);
+ assert(decide({Kind::keyUp,0,0,12},scope,rect,held)==Decision::consume);lease.reconcile(false,acquire,release);
+ releaseStatus=-50;lease.rebind(0,false,acquire,release);assert(lease.key==12&&osKey==12&&osLease&&lease.registered&&!lease.available()&&lease.status==-50);
+ releaseStatus=0;acquireStatus=-9878;lease.rebind(0,false,acquire,release);assert(lease.key==0&&!osLease&&!lease.available()&&lease.status==-9878);
+ const unsigned failedAttempts=acquisitions;lease.rebind(12,false,acquire,release);assert(!osLease&&acquisitions==failedAttempts);
+ lease.configure(false,false,acquire,release);lease.rebind(0,false,acquire,release);assert(lease.key==0&&!lease.available()&&acquisitions==failedAttempts);
+ lease.dispose(release);lease.rebind(12,false,acquire,release);assert(lease.key==0&&acquisitions==failedAttempts);
+}`);
+  const compiler=process.platform==='win32'?'g++':process.env.CXX||'c++';cp.execFileSync(compiler,['-std=c++17','-Wall','-Wextra','-Werror',source,'-o',binary],{stdio:'pipe',timeout:30000});cp.execFileSync(binary,[],{stdio:'pipe',timeout:5000});
+ }finally{fs.rmSync(dir,{recursive:true,force:true});}
+});
 function fixture(platform='darwin'){
  const app=new EventEmitter(),win=new EventEmitter(),events=[],handlers=new Map();let callback;
  Object.assign(win,{isDestroyed:()=>false,webContents:{getZoomFactor:()=>1.5,send:(name,value)=>{if(name==='browser:error')events.push(['status-error',value]);}}});
  const electron={ipcMain:{handle:(name,fn)=>handlers.set(name,fn)},globalShortcut:{register:()=>true,unregister:()=>{}},systemPreferences:{getMediaAccessStatus:()=> 'granted'},screen:{getCursorScreenPoint:()=>({x:50,y:50}),getDisplayNearestPoint:()=>({id:1})},dialog:{showMessageBox:async()=>{events.push('modal');return{response:0};}}};
- const activity=[],native={capturePriorityInstall:fn=>{callback=fn;events.push('install');},capturePriorityConfigure:(rect,shortcut)=>events.push(['configure',rect,shortcut]),capturePriorityFinish:(serial,captured)=>events.push(['finish',serial,captured]),capturePriorityState:()=>({owned:true,menuCount:1,windowNumber:42,menuBeganAt:1000,screenAlreadyAllowed:true}),capturePriorityBusy:value=>activity.push(value),capturePriorityDispose:()=>events.push('dispose')};
+ const activity=[],native={capturePriorityInstall:fn=>{callback=fn;events.push('install');},capturePriorityShortcut:enabled=>({shortcutRegistered:enabled,shortcutSuspended:false,shortcutAvailable:enabled,shortcutRegistrationStatus:0}),capturePriorityConfigure:(rect,shortcut)=>events.push(['configure',rect,shortcut]),capturePriorityFinish:(serial,captured)=>events.push(['finish',serial,captured]),capturePriorityState:()=>({owned:true,menuCount:1,windowNumber:42,menuBeganAt:1000,screenAlreadyAllowed:true}),capturePriorityBusy:value=>activity.push(value),capturePriorityDispose:()=>events.push('dispose')};
  const service=new GlobalCapture({electron,app,mainWindow:win,store:{get:async()=>({}),set:async()=>{}},trusted:e=>{if(!e?.trusted)throw Error('Untrusted');},entryDirectory:'/app',test:true,platform});
  return{service,native,events,activity,handlers,callback:value=>callback(value)};
 }

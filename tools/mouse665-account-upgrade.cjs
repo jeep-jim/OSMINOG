@@ -38,6 +38,12 @@ function registrationState(response){
  return{accountId:state.accountId,phase:state.phase,recoveryPending:state.recoveryPending};
 }
 function registrationExpression(payload){return'MouseNative.account("register",'+JSON.stringify(payload)+').then('+registrationState.toString()+')';}
+function revealExpression(entry,secret){
+ // Match the manager's session row action: one explicit key opens the vault,
+ // then each reveal receives its own short-lived, single-use entry grant.
+ const authorization={id:entry.id,purpose:'reveal',origin:entry.origin};
+ return'MouseNative.passwords("authorize",'+JSON.stringify(authorization)+').then(async grant=>{if(grant?.authorized!==true)throw Error("Installed reveal authorization was not granted");const value=await MouseNative.passwords("reveal",'+JSON.stringify({id:entry.id})+');return{authorized:grant.authorized,matches:value.password==='+JSON.stringify(secret)+',length:value.password.length};})';
+}
 function savePromptState(){
  const dialog=document.querySelector('#password-save-prompt'),button=document.querySelector('#password-save-now'),rect=button?.getBoundingClientRect();
  return{offer:globalThis.__mouse665SaveOffer||null,
@@ -256,7 +262,7 @@ async function main(){
    const pending=await fs.readFile(primary+'.pending');for(const secret of [newSecret,prior.sitePassword,fixture.password,'mouse665-upgrade-new'])assert.equal(pending.includes(Buffer.from(secret)),false);report.pending={...await fileFact(primary+'.pending'),plaintextPresent:false};
    await checkpoint('read:explicit-key-and-reveal');await evaluate(live.shell,'MouseNative.passwords("unlock",'+JSON.stringify({method:'password',password:fixture.password})+').then(()=>true)');
    const list=await evaluate(live.shell,'MouseNative.passwords("list",{})'),entries=Array.isArray(list)?list:list.items;assert.ok(Array.isArray(entries));const old=entries.find(row=>row.id===prior.entryId&&row.username==='mouse665-upgrade-old'&&row.origin===origin),fresh=entries.find(row=>row.username==='mouse665-upgrade-new'&&row.origin===origin);assert.ok(old&&fresh&&old.id!==fresh.id);
-   report.reveal=[];for(const [entry,secret]of [[old,prior.sitePassword],[fresh,newSecret],[old,prior.sitePassword]]){const result=await evaluate(live.shell,'MouseNative.passwords("reveal",{id:'+JSON.stringify(entry.id)+'}).then(v=>({matches:v.password==='+JSON.stringify(secret)+',length:v.password.length}))');assert.equal(result.matches,true);assert.equal(result.length,secret.length);report.reveal.push({entryId:entry.id,username:entry.username,...result});}
+   report.reveal=[];for(const [entry,secret]of [[old,prior.sitePassword],[fresh,newSecret],[old,prior.sitePassword]]){const result=await evaluate(live.shell,revealExpression(entry,secret));assert.equal(result.authorized,true);assert.equal(result.matches,true);assert.equal(result.length,secret.length);report.reveal.push({entryId:entry.id,username:entry.username,...result});}
    report.primaryAfterExplicitKey=await primaryFact(primary);assert.notEqual(report.primaryAfterExplicitKey.sha256,report.primaryBefore.sha256);report.singleExplicitUnlock=true;report.accountAfter=await account();assert.deepEqual(report.accountAfter,report.account);
    await evaluate(live.shell,'MouseNative.passwords("lock").then(()=>true)');report.after=await snapshot(pages);sameLiveDocuments(report.cold,report.after);report.roomsAfter=await rooms();assert.deepEqual(report.roomsAfter,prior.rooms);
   }
@@ -272,5 +278,5 @@ async function main(){
   if(live?.pid&&!isGone(live.pid)){try{process.kill(live.pid,'SIGTERM');await until(()=>isGone(live.pid),'owned relaunch cleanup',5000);}catch{try{process.kill(live.pid,'SIGKILL');}catch{}}}
  }
 }
-module.exports={names,slimAccount,slimRooms,sameDocuments,sameLiveDocuments,primaryFact,registrationState,registrationExpression,savePromptState,failureFrames,startupObserverReceipt,observeStartupFailure};
+module.exports={names,slimAccount,slimRooms,sameDocuments,sameLiveDocuments,primaryFact,registrationState,registrationExpression,revealExpression,savePromptState,failureFrames,startupObserverReceipt,observeStartupFailure};
 if(require.main===module)main().catch(error=>{console.error(error.name+': '+error.message);process.exitCode=1;});

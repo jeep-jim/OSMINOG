@@ -218,6 +218,7 @@ def verify_facts(summary, old, new, fixture, binding, execution):
     reveals = new.get('reveal', [])
     need(new.get('singleExplicitUnlock') is True and len(reveals) == 3, 'single explicit key/repeated protected view proof missing')
     need([row['username'] for row in reveals] == ['mouse665-upgrade-old', 'mouse665-upgrade-new', 'mouse665-upgrade-old'], 'both old and new entries must be read')
+    need(all(row.get('authorized') is True for row in reveals), 'each protected view requires its own acknowledged session grant')
     need(reveals[0]['entryId'] == reveals[2]['entryId'] != reveals[1]['entryId'] and all(row.get('matches') is True and row.get('length', 0) >= 15 for row in reveals), 'old/new exact encrypted secrets or repeated reveal failed')
     blob(new['primaryAfterExplicitKey']); need(new['primaryAfterExplicitKey']['sha256'] != new['primaryBefore']['sha256'], 'explicit key did not merge the pending entry')
     need(fixture['startedAt'] <= old['startedAt'] and fixture['completedAt'] >= new['completedAt'] and summary['completedAt'] >= fixture['completedAt'], 'one actual identity service must cover the whole transition')

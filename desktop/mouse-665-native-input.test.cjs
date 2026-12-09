@@ -158,3 +158,19 @@ test('single-grid installed phase witness rejects replacement gestures and unobs
  for(const change of [a=>a.source='User32',a=>a.posted=false,a=>a.nativeAfter.attached=false,a=>a.nativeAfter.gesture++,a=>a.nativeAfter.gesture=3.5,a=>a.nativeAfter.serial=10,a=>a.nativeAfter.windowNumber=8,a=>a.nativeAfter.held=true,a=>a.nativeAfter.phase='changed',a=>a.nativeAfter.momentum='none']){const bad=structuredClone(momentum);change(bad);assert.throws(()=>H.assertSingleGridPhase(bad,first));}
  const reused=structuredClone(first);reused.nativeAfter.gesture=before.gesture;assert.throws(()=>H.assertSingleGridPhase(reused,null));
 });
+
+test('single-grid actual wheel guard accepts signed zero without changing the observed event',()=>{
+ const H=installedSingleGrid(),source=H.source.split('\n').find(line=>line.includes('for(const event of value.ack.events)'));assert.ok(source);
+ const guard=new Function('assert','value','axis','eventTarget','zero','deltaKey','direction','action',source);
+ for(const inputDirection of ['left','right','up','down']){
+  const axis=['up','down'].includes(inputDirection)?'y':'x',direction=['left','down'].includes(inputDirection)?'left':'right',key=axis==='x'?'deltaX':'deltaY',other=axis==='x'?'deltaY':'deltaX',target=axis==='x'?'gesture-pad':'desktops-button';
+  const check=(event,zero=false)=>guard(assert,{ack:{events:[event],at:110}},axis,target,zero,key,direction,{at:100});
+  for(const inactive of [0,-0]){
+   const event={trusted:true,target,at:105,[key]:direction==='left'?56:-56,[other]:inactive};check(event);assert.ok(Object.is(event[other],inactive),'Keep the raw signed-zero observation');
+   for(const ended of [0,-0]){const last={...event,[key]:ended};check(last,true);assert.ok(Object.is(last[key],ended));assert.ok(Object.is(last[other],inactive));}
+   for(const invalid of [Number.MIN_VALUE,-Number.MIN_VALUE,1,-1,NaN,Infinity,-Infinity,'0',null,false,undefined])assert.throws(()=>check({...event,[other]:invalid}));
+   for(const patch of [{trusted:false},{target:'foreign'},{at:99},{at:111},{[key]:0},{[key]:-event[key]}])assert.throws(()=>check({...event,...patch}));
+   assert.throws(()=>check(event,true),'An ending event still requires zero movement on the active axis');
+  }
+ }
+});

@@ -154,7 +154,9 @@ async function singleGridProof({facts,fixture,win,browser,records,rooms,focus,ta
    else await until(async()=>{value.ack=await eventRead(cursor);return value.ack.events.length>0;},'actual trusted phased page wheel');
    assert.equal(value.ack.count,cursor+value.ack.events.length);assert.equal(value.ack.identity,surface==='page'?row.before.pages[index*4].identity:owner.identity);assert.equal(value.ack.timeOrigin,surface==='page'?row.before.pages[index*4].timeOrigin:owner.timeOrigin);
    if(!zero)assert.equal(value.ack.events.length,1);
-   for(const event of value.ack.events){assert.equal(event.trusted,true);assert.equal(event.target,eventTarget);assert.equal(event[axis==='x'?'deltaY':'deltaX'],0);assert.ok(zero?event[deltaKey]===0:(direction==='left'?1:-1)*event[deltaKey]>0);assert.ok(event.at>=action.at&&event.at<=value.ack.at);}
+   // WheelEvent may retain -0 on the inactive axis; require numeric zero
+   // without rewriting the original event or accepting any cross-axis motion.
+   for(const event of value.ack.events){assert.equal(event.trusted,true);assert.equal(event.target,eventTarget);assert.ok(event[axis==='x'?'deltaY':'deltaX']===0,'No cross-axis wheel movement');assert.ok(zero?event[deltaKey]===0:(direction==='left'?1:-1)*event[deltaKey]>0);assert.ok(event.at>=action.at&&event.at<=value.ack.at);}
    if(role==='recognition'){const at=value.ack.events[0].at;if(lastRecognitionAt)assert.ok(at-lastRecognitionAt<=QUIET_MS,'Threshold inputs remain one recognition burst');lastRecognitionAt=at;}
    cursor=value.ack.count;value.state=await js(`(${readUI.toString()})()`);value.native=singleGridNativeState(win,records,bank);value.bankActive=bank.active;value.requestsEnd=facts.swipeRequests.length;
    assert.equal(value.state.desktop,originRoom);assert.equal(value.bankActive,originRoom);assert.ok(['',record.id].includes(value.state.room.classicTabId));assertSingleGridRoom(row.baseline.ui,value.state,value.state.room.classicTabId);

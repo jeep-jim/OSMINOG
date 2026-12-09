@@ -1,6 +1,6 @@
 'use strict';
 const test=require('node:test'),assert=require('node:assert/strict'),vm=require('node:vm'),fs=require('node:fs'),path=require('node:path');
-const {registrationExpression,savePromptState,failureFrames,startupObserverReceipt,observeStartupFailure}=require('./mouse665-account-upgrade.cjs');
+const {registrationExpression,revealExpression,savePromptState,failureFrames,startupObserverReceipt,observeStartupFailure}=require('./mouse665-account-upgrade.cjs');
 require('./mouse665-keychain-consent.test.cjs');
 
 test('published predecessor registration reads the nested account state without returning credentials',async()=>{
@@ -18,6 +18,15 @@ test('flat or incomplete registration responses cannot silently become a signed 
  for(const response of [{phase:'authenticated',accountId:2,recoveryPending:true},{state:{phase:'guest',accountId:null,recoveryPending:false}},{state:{phase:'authenticated',accountId:2,recoveryPending:false}},null]){
   await assert.rejects(vm.runInNewContext(registrationExpression({}),{MouseNative:{account:async()=>response}}),/nested authenticated state/);
  }
+});
+
+test('installed reveal expression requires the exact session authorization acknowledgement before reading a secret',async()=>{
+ const entry={id:'owned-entry',origin:'https://owned.example'},secret='fixture-private-site-secret';
+ for(const grant of [undefined,null,{}, {authorized:false},{authorized:1},{authorized:'true'}]){
+  const calls=[];await assert.rejects(vm.runInNewContext(revealExpression(entry,secret),{MouseNative:{passwords:async(action,args)=>{calls.push({action,args});assert.equal(action,'authorize');return grant;}}}),/authorization was not granted/);
+  assert.deepEqual(JSON.parse(JSON.stringify(calls)),[{action:'authorize',args:{id:entry.id,purpose:'reveal',origin:entry.origin}}]);
+ }
+ const failure=Error('Original grant refusal');await assert.rejects(vm.runInNewContext(revealExpression(entry,secret),{MouseNative:{passwords:async action=>{assert.equal(action,'authorize');throw failure;}}}),error=>error===failure);
 });
 
 test('failed installed assertion records locations without exception values or private paths',()=>{

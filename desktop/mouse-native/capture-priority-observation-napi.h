@@ -26,7 +26,7 @@ struct CaptureDequeueObservation {
    if(!key&&event.type!=NSEventTypeSystemDefined){captureObservation.irrelevant++;return;}
    NSWindow* eventWindow=event.window;
    if(eventWindow&&eventWindow!=mouseWindow){captureObservation.foreignWindow++;return;}
-   if(key&&event.keyCode!=0){captureObservation.irrelevant++;return;}
+   if(key&&event.keyCode!=shortcutLease.key&&(!held.key||event.keyCode!=held.keyCode)){captureObservation.irrelevant++;return;}
    // No characters, key text, data1/data2, or foreign-window data is read.
    record=true;row.at=at;row.timestamp=event.timestamp;row.mask=mask;row.flags=event.modifierFlags;
    row.type=static_cast<int>(event.type);row.key=key?event.keyCode:-1;row.subtype=key?0:static_cast<int>(event.subtype);
