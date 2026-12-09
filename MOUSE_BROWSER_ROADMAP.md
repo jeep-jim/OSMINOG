@@ -2,13 +2,13 @@
 
 09.12.2026 KRAT. **Поручение65: сохранять вход/страницы/пароли; исправить fullscreen, вкладки, превью, жесты и Дом; раздельные температуры; убрать счётчик блокнота; граница «+»; свайп — в свою комнату; постоянная кнопка плагинов и Google Переводчик по умолчанию; фон активной вкладки — цвет сайта; выпустить Mac→Windows.** [Задача65](docs/desktop/2026-12-08-mouse665-session-vault-fullscreen.md). Публичные Mac64/Win56 сохранены; отдельный Windows64 не публиковать.
 
-- Mac65 Source36 `562be098`/[48316587656/1](https://github.com/jeep-jim/OSMINOG/actions/runs/48316587656) FAILURE: только18 — внешнее подтверждение завершения logout; Норка141.5мс≤150 PASS, UI/блокнот/файлы и оба64→65 PASS. Исправляется observer, pin NOT_READY.
+- Mac65 Source37 `78793546`/[48327541083/1](https://github.com/jeep-jim/OSMINOG/actions/runs/48327541083) IN_PROGRESS: public/renderer PASS, native идёт. [Observer и исходный36 FAILURE](docs/desktop/2026-12-09-mouse665-source37-process-termination.md); pin NOT_READY.
 
 **Опубликованный Mac64 и сохранённая подготовка Windows64.** [Mac: изменения и проверки](docs/desktop/2026-12-07-macos-colors-capture-extensions.md), [audit](docs/desktop/evidence/mouse664-macos-publication.json), [Windows: перенос и история](docs/desktop/2026-12-07-windows64-parity.md).
 
 Mac source e5c7d8a/run47779692131: весь source/native SUCCESS. Publisher e7189de4/[47783699273/1](https://github.com/jeep-jim/OSMINOG-Releases/actions/runs/47783699273):5/5 SUCCESS. Чистая установка,63→64, кнопка Update, independent readers, полные GitHub/site GET и HEAD/Range PASS. Release472043820; feed13ed6ddd. [DMG](https://mouse.black/downloads/Mouse-Browser-6.0.64-mac-arm64.dmg). Ad-hoc; физический Mac не проверен.
 
-Windows65 Source9 `ad7c57e7`/[48321277968/1](https://github.com/jeep-jim/OSMINOG/actions/runs/48321277968) IN_PROGRESS: public/renderer PASS, native идёт; Mac36 — реальный parent. Выпуск после Mac65.
+Windows65 Source10 `2bd7540b`/[48329939366/1](https://github.com/jeep-jim/OSMINOG/actions/runs/48329939366) IN_PROGRESS; Mac37 — реальный parent. [Правка50 вкладок и исходный9 FAILURE](docs/desktop/2026-12-09-mouse665-windows-source10.md). Выпуск после Mac65.
 
 [Предыдущий Mac63](docs/desktop/2026-12-07-macos-input-correction-stability.md).
 
