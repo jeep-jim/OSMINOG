@@ -170,9 +170,80 @@ jobs:
     - name: Configure the explicit candidate policy
       timeout-minutes: 15
       run: python3 desktop/home-android/gecko-production/produce.py configure
+    - name: Bind dependency cache to the pinned Gradle configuration
+      id: gradle_cache_key
+      timeout-minutes: 1
+      run: |-
+        python3 - <<'PY_GRADLE_CACHE'
+        import hashlib, json, os, subprocess
+        from pathlib import Path
+        source = Path(os.environ['MOUSE_GECKO_SOURCE'])
+        recipe = Path('desktop/home-android/gecko-production')
+        upstream = '9c70d5d48c866afc2e581d6b7ff6de98a1371d99'
+        assert os.environ['GITHUB_REPOSITORY'] == 'jeep-jim/OSMINOG'
+        assert os.environ['GITHUB_REF'] == 'refs/heads/mouse/android63-gecko-production'
+        assert os.environ['GITHUB_EVENT_NAME'] in ('push', 'workflow_dispatch')
+        assert (os.environ['RUNNER_OS'], os.environ['RUNNER_ARCH']) == ('Linux', 'X64')
+        assert subprocess.check_output(['git', 'rev-parse', 'HEAD'], cwd=source, text=True, timeout=15).strip() == upstream
+        # Exact upstream mach preserves the default Gradle user home; native/fat logs confirm this path.
+        gradle_home = Path.home() / '.gradle'
+        assert Path(os.environ.get('GRADLE_USER_HOME') or gradle_home).resolve() == gradle_home.resolve()
+        assert subprocess.check_output(['tar', '--version'], text=True, timeout=15).startswith('tar (GNU tar) ')
+        inputs = {'upstream/gradle/wrapper/gradle-wrapper.properties': source / 'gradle/wrapper/gradle-wrapper.properties'}
+        for name in ('common.mozconfig', 'native.mozconfig', 'fat.mozconfig',
+                     'kotlin-marker.init.gradle', 'production.init.gradle'):
+            inputs['recipe/' + name] = recipe / name
+        hashes = {}
+        for name, path in sorted(inputs.items()):
+            assert path.is_file() and not path.is_symlink()
+            hashes[name] = hashlib.sha256(path.read_bytes()).hexdigest()
+        binding = {'repository': os.environ['GITHUB_REPOSITORY'], 'ref': os.environ['GITHUB_REF'],
+                   'upstream': upstream, 'gradleConfigurationSha256': hashes}
+        digest = hashlib.sha256(json.dumps(binding, sort_keys=True, separators=(',', ':')).encode()).hexdigest()
+        key = 'mouse-android63-production-modules2-v1-ubuntu24-x64-' + upstream + '-' + digest + '-exact'
+        with open(os.environ['GITHUB_OUTPUT'], 'a') as output:
+            output.write('key=' + key + '\n')
+        print(json.dumps({'cacheKey': key, 'cachePath': str(gradle_home / 'caches/modules-2'), **binding}, sort_keys=True))
+        PY_GRADLE_CACHE
+    - name: Restore only the exact Gradle dependency cache
+      id: gradle_cache_restore
+      timeout-minutes: 5
+      continue-on-error: true
+      uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+      env:
+        SEGMENT_DOWNLOAD_TIMEOUT_MINS: '2'
+        # Gradle's portable dependency cache must exclude locks and GC state.
+        TAR_OPTIONS: --exclude=*.lock --exclude=gc.properties
+      with:
+        path: ~/.gradle/caches/modules-2
+        key: ${{ steps.gradle_cache_key.outputs.key }}
+        fail-on-cache-miss: false
+        enableCrossOsArchive: false
     - name: Resolve unchanged Gradle dependencies before compilation
+      id: gradle_dependencies
       timeout-minutes: 16
-      run: python3 desktop/home-android/gecko-production/produce.py dependencies
+      env:
+        MOUSE_GRADLE_CACHE_EXPECTED_KEY: ${{ steps.gradle_cache_key.outputs.key }}
+        MOUSE_GRADLE_CACHE_MATCHED_KEY: ${{ steps.gradle_cache_restore.outputs.cache-matched-key }}
+      run: |-
+        python3 - <<'PY_CACHE_MATCH'
+        import os
+        expected = os.environ['MOUSE_GRADLE_CACHE_EXPECTED_KEY']
+        matched = os.environ['MOUSE_GRADLE_CACHE_MATCHED_KEY']
+        assert expected and (not matched or matched == expected), 'Non-exact dependency cache refused'
+        PY_CACHE_MATCH
+        python3 desktop/home-android/gecko-production/produce.py dependencies
+    - name: Save resolved dependencies before native or package work
+      if: success() && steps.gradle_dependencies.outcome == 'success' && steps.gradle_cache_restore.outputs.cache-hit != 'true'
+      timeout-minutes: 5
+      continue-on-error: true
+      uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+      env:
+        TAR_OPTIONS: --exclude=*.lock --exclude=gc.properties
+      with:
+        path: ~/.gradle/caches/modules-2
+        key: ${{ steps.gradle_cache_key.outputs.key }}
+        enableCrossOsArchive: false
     - name: Preserve dependency and source observations before long work
       if: always()
       timeout-minutes: 5
@@ -730,9 +801,80 @@ jobs:
     - name: Configure the explicit candidate policy
       timeout-minutes: 15
       run: python3 desktop/home-android/gecko-production/produce.py configure
+    - name: Bind dependency cache to the pinned Gradle configuration
+      id: gradle_cache_key
+      timeout-minutes: 1
+      run: |-
+        python3 - <<'PY_GRADLE_CACHE'
+        import hashlib, json, os, subprocess
+        from pathlib import Path
+        source = Path(os.environ['MOUSE_GECKO_SOURCE'])
+        recipe = Path('desktop/home-android/gecko-production')
+        upstream = '9c70d5d48c866afc2e581d6b7ff6de98a1371d99'
+        assert os.environ['GITHUB_REPOSITORY'] == 'jeep-jim/OSMINOG'
+        assert os.environ['GITHUB_REF'] == 'refs/heads/mouse/android63-gecko-production'
+        assert os.environ['GITHUB_EVENT_NAME'] in ('push', 'workflow_dispatch')
+        assert (os.environ['RUNNER_OS'], os.environ['RUNNER_ARCH']) == ('Linux', 'X64')
+        assert subprocess.check_output(['git', 'rev-parse', 'HEAD'], cwd=source, text=True, timeout=15).strip() == upstream
+        # Exact upstream mach preserves the default Gradle user home; native/fat logs confirm this path.
+        gradle_home = Path.home() / '.gradle'
+        assert Path(os.environ.get('GRADLE_USER_HOME') or gradle_home).resolve() == gradle_home.resolve()
+        assert subprocess.check_output(['tar', '--version'], text=True, timeout=15).startswith('tar (GNU tar) ')
+        inputs = {'upstream/gradle/wrapper/gradle-wrapper.properties': source / 'gradle/wrapper/gradle-wrapper.properties'}
+        for name in ('common.mozconfig', 'native.mozconfig', 'fat.mozconfig',
+                     'kotlin-marker.init.gradle', 'production.init.gradle'):
+            inputs['recipe/' + name] = recipe / name
+        hashes = {}
+        for name, path in sorted(inputs.items()):
+            assert path.is_file() and not path.is_symlink()
+            hashes[name] = hashlib.sha256(path.read_bytes()).hexdigest()
+        binding = {'repository': os.environ['GITHUB_REPOSITORY'], 'ref': os.environ['GITHUB_REF'],
+                   'upstream': upstream, 'gradleConfigurationSha256': hashes}
+        digest = hashlib.sha256(json.dumps(binding, sort_keys=True, separators=(',', ':')).encode()).hexdigest()
+        key = 'mouse-android63-production-modules2-v1-ubuntu24-x64-' + upstream + '-' + digest + '-exact'
+        with open(os.environ['GITHUB_OUTPUT'], 'a') as output:
+            output.write('key=' + key + '\n')
+        print(json.dumps({'cacheKey': key, 'cachePath': str(gradle_home / 'caches/modules-2'), **binding}, sort_keys=True))
+        PY_GRADLE_CACHE
+    - name: Restore only the exact Gradle dependency cache
+      id: gradle_cache_restore
+      timeout-minutes: 5
+      continue-on-error: true
+      uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+      env:
+        SEGMENT_DOWNLOAD_TIMEOUT_MINS: '2'
+        # Gradle's portable dependency cache must exclude locks and GC state.
+        TAR_OPTIONS: --exclude=*.lock --exclude=gc.properties
+      with:
+        path: ~/.gradle/caches/modules-2
+        key: ${{ steps.gradle_cache_key.outputs.key }}
+        fail-on-cache-miss: false
+        enableCrossOsArchive: false
     - name: Resolve unchanged Gradle dependencies before compilation
+      id: gradle_dependencies
       timeout-minutes: 16
-      run: python3 desktop/home-android/gecko-production/produce.py dependencies
+      env:
+        MOUSE_GRADLE_CACHE_EXPECTED_KEY: ${{ steps.gradle_cache_key.outputs.key }}
+        MOUSE_GRADLE_CACHE_MATCHED_KEY: ${{ steps.gradle_cache_restore.outputs.cache-matched-key }}
+      run: |-
+        python3 - <<'PY_CACHE_MATCH'
+        import os
+        expected = os.environ['MOUSE_GRADLE_CACHE_EXPECTED_KEY']
+        matched = os.environ['MOUSE_GRADLE_CACHE_MATCHED_KEY']
+        assert expected and (not matched or matched == expected), 'Non-exact dependency cache refused'
+        PY_CACHE_MATCH
+        python3 desktop/home-android/gecko-production/produce.py dependencies
+    - name: Save resolved dependencies before native or package work
+      if: success() && steps.gradle_dependencies.outcome == 'success' && steps.gradle_cache_restore.outputs.cache-hit != 'true'
+      timeout-minutes: 5
+      continue-on-error: true
+      uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+      env:
+        TAR_OPTIONS: --exclude=*.lock --exclude=gc.properties
+      with:
+        path: ~/.gradle/caches/modules-2
+        key: ${{ steps.gradle_cache_key.outputs.key }}
+        enableCrossOsArchive: false
     - name: Preserve dependency and source observations before long work
       if: always()
       timeout-minutes: 5
@@ -1290,9 +1432,80 @@ jobs:
     - name: Configure the explicit candidate policy
       timeout-minutes: 15
       run: python3 desktop/home-android/gecko-production/produce.py configure
+    - name: Bind dependency cache to the pinned Gradle configuration
+      id: gradle_cache_key
+      timeout-minutes: 1
+      run: |-
+        python3 - <<'PY_GRADLE_CACHE'
+        import hashlib, json, os, subprocess
+        from pathlib import Path
+        source = Path(os.environ['MOUSE_GECKO_SOURCE'])
+        recipe = Path('desktop/home-android/gecko-production')
+        upstream = '9c70d5d48c866afc2e581d6b7ff6de98a1371d99'
+        assert os.environ['GITHUB_REPOSITORY'] == 'jeep-jim/OSMINOG'
+        assert os.environ['GITHUB_REF'] == 'refs/heads/mouse/android63-gecko-production'
+        assert os.environ['GITHUB_EVENT_NAME'] in ('push', 'workflow_dispatch')
+        assert (os.environ['RUNNER_OS'], os.environ['RUNNER_ARCH']) == ('Linux', 'X64')
+        assert subprocess.check_output(['git', 'rev-parse', 'HEAD'], cwd=source, text=True, timeout=15).strip() == upstream
+        # Exact upstream mach preserves the default Gradle user home; native/fat logs confirm this path.
+        gradle_home = Path.home() / '.gradle'
+        assert Path(os.environ.get('GRADLE_USER_HOME') or gradle_home).resolve() == gradle_home.resolve()
+        assert subprocess.check_output(['tar', '--version'], text=True, timeout=15).startswith('tar (GNU tar) ')
+        inputs = {'upstream/gradle/wrapper/gradle-wrapper.properties': source / 'gradle/wrapper/gradle-wrapper.properties'}
+        for name in ('common.mozconfig', 'native.mozconfig', 'fat.mozconfig',
+                     'kotlin-marker.init.gradle', 'production.init.gradle'):
+            inputs['recipe/' + name] = recipe / name
+        hashes = {}
+        for name, path in sorted(inputs.items()):
+            assert path.is_file() and not path.is_symlink()
+            hashes[name] = hashlib.sha256(path.read_bytes()).hexdigest()
+        binding = {'repository': os.environ['GITHUB_REPOSITORY'], 'ref': os.environ['GITHUB_REF'],
+                   'upstream': upstream, 'gradleConfigurationSha256': hashes}
+        digest = hashlib.sha256(json.dumps(binding, sort_keys=True, separators=(',', ':')).encode()).hexdigest()
+        key = 'mouse-android63-production-modules2-v1-ubuntu24-x64-' + upstream + '-' + digest + '-exact'
+        with open(os.environ['GITHUB_OUTPUT'], 'a') as output:
+            output.write('key=' + key + '\n')
+        print(json.dumps({'cacheKey': key, 'cachePath': str(gradle_home / 'caches/modules-2'), **binding}, sort_keys=True))
+        PY_GRADLE_CACHE
+    - name: Restore only the exact Gradle dependency cache
+      id: gradle_cache_restore
+      timeout-minutes: 5
+      continue-on-error: true
+      uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+      env:
+        SEGMENT_DOWNLOAD_TIMEOUT_MINS: '2'
+        # Gradle's portable dependency cache must exclude locks and GC state.
+        TAR_OPTIONS: --exclude=*.lock --exclude=gc.properties
+      with:
+        path: ~/.gradle/caches/modules-2
+        key: ${{ steps.gradle_cache_key.outputs.key }}
+        fail-on-cache-miss: false
+        enableCrossOsArchive: false
     - name: Resolve unchanged Gradle dependencies before compilation
+      id: gradle_dependencies
       timeout-minutes: 16
-      run: python3 desktop/home-android/gecko-production/produce.py dependencies
+      env:
+        MOUSE_GRADLE_CACHE_EXPECTED_KEY: ${{ steps.gradle_cache_key.outputs.key }}
+        MOUSE_GRADLE_CACHE_MATCHED_KEY: ${{ steps.gradle_cache_restore.outputs.cache-matched-key }}
+      run: |-
+        python3 - <<'PY_CACHE_MATCH'
+        import os
+        expected = os.environ['MOUSE_GRADLE_CACHE_EXPECTED_KEY']
+        matched = os.environ['MOUSE_GRADLE_CACHE_MATCHED_KEY']
+        assert expected and (not matched or matched == expected), 'Non-exact dependency cache refused'
+        PY_CACHE_MATCH
+        python3 desktop/home-android/gecko-production/produce.py dependencies
+    - name: Save resolved dependencies before native or package work
+      if: success() && steps.gradle_dependencies.outcome == 'success' && steps.gradle_cache_restore.outputs.cache-hit != 'true'
+      timeout-minutes: 5
+      continue-on-error: true
+      uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+      env:
+        TAR_OPTIONS: --exclude=*.lock --exclude=gc.properties
+      with:
+        path: ~/.gradle/caches/modules-2
+        key: ${{ steps.gradle_cache_key.outputs.key }}
+        enableCrossOsArchive: false
     - name: Preserve dependency and source observations before long work
       if: always()
       timeout-minutes: 5
@@ -1792,9 +2005,80 @@ jobs:
     - name: Configure the explicit candidate policy
       timeout-minutes: 15
       run: python3 desktop/home-android/gecko-production/produce.py configure
+    - name: Bind dependency cache to the pinned Gradle configuration
+      id: gradle_cache_key
+      timeout-minutes: 1
+      run: |-
+        python3 - <<'PY_GRADLE_CACHE'
+        import hashlib, json, os, subprocess
+        from pathlib import Path
+        source = Path(os.environ['MOUSE_GECKO_SOURCE'])
+        recipe = Path('desktop/home-android/gecko-production')
+        upstream = '9c70d5d48c866afc2e581d6b7ff6de98a1371d99'
+        assert os.environ['GITHUB_REPOSITORY'] == 'jeep-jim/OSMINOG'
+        assert os.environ['GITHUB_REF'] == 'refs/heads/mouse/android63-gecko-production'
+        assert os.environ['GITHUB_EVENT_NAME'] in ('push', 'workflow_dispatch')
+        assert (os.environ['RUNNER_OS'], os.environ['RUNNER_ARCH']) == ('Linux', 'X64')
+        assert subprocess.check_output(['git', 'rev-parse', 'HEAD'], cwd=source, text=True, timeout=15).strip() == upstream
+        # Exact upstream mach preserves the default Gradle user home; native/fat logs confirm this path.
+        gradle_home = Path.home() / '.gradle'
+        assert Path(os.environ.get('GRADLE_USER_HOME') or gradle_home).resolve() == gradle_home.resolve()
+        assert subprocess.check_output(['tar', '--version'], text=True, timeout=15).startswith('tar (GNU tar) ')
+        inputs = {'upstream/gradle/wrapper/gradle-wrapper.properties': source / 'gradle/wrapper/gradle-wrapper.properties'}
+        for name in ('common.mozconfig', 'native.mozconfig', 'fat.mozconfig',
+                     'kotlin-marker.init.gradle', 'production.init.gradle'):
+            inputs['recipe/' + name] = recipe / name
+        hashes = {}
+        for name, path in sorted(inputs.items()):
+            assert path.is_file() and not path.is_symlink()
+            hashes[name] = hashlib.sha256(path.read_bytes()).hexdigest()
+        binding = {'repository': os.environ['GITHUB_REPOSITORY'], 'ref': os.environ['GITHUB_REF'],
+                   'upstream': upstream, 'gradleConfigurationSha256': hashes}
+        digest = hashlib.sha256(json.dumps(binding, sort_keys=True, separators=(',', ':')).encode()).hexdigest()
+        key = 'mouse-android63-production-modules2-v1-ubuntu24-x64-' + upstream + '-' + digest + '-exact'
+        with open(os.environ['GITHUB_OUTPUT'], 'a') as output:
+            output.write('key=' + key + '\n')
+        print(json.dumps({'cacheKey': key, 'cachePath': str(gradle_home / 'caches/modules-2'), **binding}, sort_keys=True))
+        PY_GRADLE_CACHE
+    - name: Restore only the exact Gradle dependency cache
+      id: gradle_cache_restore
+      timeout-minutes: 5
+      continue-on-error: true
+      uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+      env:
+        SEGMENT_DOWNLOAD_TIMEOUT_MINS: '2'
+        # Gradle's portable dependency cache must exclude locks and GC state.
+        TAR_OPTIONS: --exclude=*.lock --exclude=gc.properties
+      with:
+        path: ~/.gradle/caches/modules-2
+        key: ${{ steps.gradle_cache_key.outputs.key }}
+        fail-on-cache-miss: false
+        enableCrossOsArchive: false
     - name: Resolve unchanged Gradle dependencies before compilation
+      id: gradle_dependencies
       timeout-minutes: 16
-      run: python3 desktop/home-android/gecko-production/produce.py dependencies
+      env:
+        MOUSE_GRADLE_CACHE_EXPECTED_KEY: ${{ steps.gradle_cache_key.outputs.key }}
+        MOUSE_GRADLE_CACHE_MATCHED_KEY: ${{ steps.gradle_cache_restore.outputs.cache-matched-key }}
+      run: |-
+        python3 - <<'PY_CACHE_MATCH'
+        import os
+        expected = os.environ['MOUSE_GRADLE_CACHE_EXPECTED_KEY']
+        matched = os.environ['MOUSE_GRADLE_CACHE_MATCHED_KEY']
+        assert expected and (not matched or matched == expected), 'Non-exact dependency cache refused'
+        PY_CACHE_MATCH
+        python3 desktop/home-android/gecko-production/produce.py dependencies
+    - name: Save resolved dependencies before native or package work
+      if: success() && steps.gradle_dependencies.outcome == 'success' && steps.gradle_cache_restore.outputs.cache-hit != 'true'
+      timeout-minutes: 5
+      continue-on-error: true
+      uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+      env:
+        TAR_OPTIONS: --exclude=*.lock --exclude=gc.properties
+      with:
+        path: ~/.gradle/caches/modules-2
+        key: ${{ steps.gradle_cache_key.outputs.key }}
+        enableCrossOsArchive: false
     - name: Preserve dependency and source observations before long work
       if: always()
       timeout-minutes: 5

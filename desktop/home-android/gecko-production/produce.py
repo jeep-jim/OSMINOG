@@ -733,7 +733,7 @@ def dependencies(source, state, evidence):
             attempts.append(row)
             if failure is None or ordinal == 3 or not row["retryableDependencyFailure"]:
                 break
-            backoff = 60 * ordinal
+            backoff = 180 * ordinal
             if deadline - time.monotonic() <= backoff + 10:
                 break
             row["backoffSeconds"] = backoff

@@ -200,7 +200,7 @@ class DependencyRetryContracts(unittest.TestCase):
                 with mock.patch.object(producer, "assert_source"), mock.patch.object(producer, "command", side_effect=failed_command):
                     with self.assertRaises(RuntimeError):
                         producer.dependencies(Path("unused"), Path("unused"), self.evidence)
-        self.assertEqual(sleeps, [60, 120])
+        self.assertEqual(sleeps, [180, 360])
         self.assertEqual(len(calls), 3)
         self.assertNotIn("--refresh-dependencies", calls[0][0])
         self.assertTrue(all("--refresh-dependencies" in call[0] for call in calls[1:]))
@@ -209,8 +209,8 @@ class DependencyRetryContracts(unittest.TestCase):
         self.assertEqual(phase["timeoutSeconds"], 900)
         self.assertEqual(phase["exitCode"], 1)
         self.assertEqual(phase["wrapperFailure"], "RuntimeError")
-        self.assertEqual([row["backoffSeconds"] for row in phase["attempts"]], [60, 120, 0])
-        self.assertEqual([call[2] for call in calls], [890, 830, 710])
+        self.assertEqual([row["backoffSeconds"] for row in phase["attempts"]], [180, 360, 0])
+        self.assertEqual([call[2] for call in calls], [890, 710, 350])
 
     def test_backoff_cannot_exceed_shared_deadline(self):
         clock = [0.0]
@@ -228,6 +228,38 @@ class DependencyRetryContracts(unittest.TestCase):
         phase = json.loads((self.evidence / "phase-dependency-preflight.json").read_text())
         self.assertEqual(phase["attemptCount"], 1)
         self.assertEqual(phase["timeoutSeconds"], 900)
+
+    def test_second_failure_preserves_cleanup_reserve_at_backoff_deadline(self):
+        clock, sleeps, calls = [0.0], [], []
+        def sleep(seconds):
+            sleeps.append(seconds)
+            clock[0] += seconds
+        def failed_command(argv, source, evidence, label, timeout):
+            calls.append((label, timeout))
+            # The first failure leaves time for 180s. The second leaves exactly
+            # 360s plus the existing 10s cleanup allowance, but no command time.
+            clock[0] = 50.0 if len(calls) == 1 else 530.0
+            self.record(label=label)
+            raise RuntimeError("Phase failed: " + label)
+        with mock.patch.object(producer.time, "monotonic", side_effect=lambda: clock[0]):
+            with mock.patch.object(producer.time, "sleep", side_effect=sleep):
+                with mock.patch.object(producer, "assert_source"), mock.patch.object(producer, "command", side_effect=failed_command):
+                    with self.assertRaisesRegex(RuntimeError, "dependency-preflight-attempt-2"):
+                        producer.dependencies(Path("unused"), Path("unused"), self.evidence)
+        self.assertEqual(sleeps, [180])
+        self.assertEqual(calls, [("dependency-preflight-attempt-1", 890),
+                                 ("dependency-preflight-attempt-2", 660)])
+        phase = json.loads((self.evidence / "phase-dependency-preflight.json").read_text())
+        self.assertEqual(phase["attemptCount"], 2)
+        self.assertEqual(phase["maximumAttempts"], 3)
+        self.assertEqual(phase["timeoutSeconds"], 900)
+        self.assertEqual(phase["elapsedSeconds"], 530)
+        self.assertEqual(phase["exitCode"], 1)
+        self.assertEqual(phase["wrapperFailure"], "RuntimeError")
+        self.assertEqual([row["retryableDependencyFailure"] for row in phase["attempts"]], [True, True])
+        self.assertEqual([row["backoffSeconds"] for row in phase["attempts"]], [180, 0])
+        self.assertFalse((self.evidence / "phase-dependency-preflight-attempt-3.json").exists())
+        self.assertFalse((self.evidence / "gradle-dependencies.json").exists())
 
     def test_original_failure_recovers_on_second_attempt_with_bound_proof(self):
         if ORIGINAL_EVIDENCE is None:
@@ -252,16 +284,16 @@ class DependencyRetryContracts(unittest.TestCase):
                 with mock.patch.object(producer, "assert_source"), mock.patch.object(producer, "command", side_effect=command):
                     with mock.patch.object(producer, "build_id", return_value="20261209010000"):
                         producer.dependencies(Path("unused"), Path("unused"), self.evidence)
-        self.assertEqual(sleeps, [60])
+        self.assertEqual(sleeps, [180])
         self.assertEqual(len(calls), 2)
-        self.assertEqual([call[2] for call in calls], [890, 800])
+        self.assertEqual([call[2] for call in calls], [890, 680])
         phase = json.loads((self.evidence / "phase-dependency-preflight.json").read_text())
         self.assertEqual(phase["attemptCount"], 2)
         self.assertEqual(phase["exitCode"], 0)
         self.assertIsNone(phase["wrapperFailure"])
         self.assertEqual(phase["timeoutSeconds"], 900)
-        self.assertEqual(phase["elapsedSeconds"], 100)
-        self.assertEqual([row["backoffSeconds"] for row in phase["attempts"]], [60, 0])
+        self.assertEqual(phase["elapsedSeconds"], 220)
+        self.assertEqual([row["backoffSeconds"] for row in phase["attempts"]], [180, 0])
         self.assertEqual([row["retryableDependencyFailure"] for row in phase["attempts"]], [True, False])
         self.assertEqual(phase["attempts"][0]["log"]["sha256"], ORIGINAL_LOG_SHA)
         self.assertEqual(phase["attempts"][0]["phase"]["sha256"], ORIGINAL_PHASE_SHA)
