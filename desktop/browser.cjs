@@ -12,6 +12,11 @@ const {readPage,providerFor}=require('./page-context.cjs');
 const {proxyConfig}=require('./network.cjs');
 const path=require('node:path');
 const OPEN_MANAGED_EXTENSION=Symbol('open-managed-extension');
+function siteOrigin(value){try{const url=new URL(value);return ['http:','https:'].includes(url.protocol)&&!url.username&&!url.password?url.origin:'';}catch{return '';}}
+function siteColorState(t){
+ const origin=siteOrigin(t.siteColorDocument),ready=!!origin&&!t.siteColorPending&&!t.error;
+ return{siteColorEpoch:t.siteColorEpoch||0,siteColorPending:!ready,siteThemeColor:ready?t.siteThemeColor||'':'',siteFaviconReady:!!(ready&&(!t.favicon||t.siteFaviconOrigin===origin))};
+}
 class BrowserWorkspace{
  constructor(win,store,options={}){
   this.privateMode=options.privateMode===true;this.store=store;this.snapshots={};this.restored=new Set();this.saveQueue=Promise.resolve();this.win=win;this.tabs=new Map();this.providers=new Map();this.project='';this.panels=[];this.contextIds=[];this.ai=null;this.provider='';this.disposed=false;
@@ -58,29 +63,35 @@ class BrowserWorkspace{
   this.pageStateTimer=setTimeout(()=>{this.pageStateTimer=null;if(!this.disposed&&!this.win.isDestroyed())this.emit();},delay);
   this.pageStateTimer.unref?.();
  }
- state(){return{activeProvider:this.ai?.id||'',sessions:[...this.providers.values()].filter(t=>t.project===this.project&&!t.ephemeral).map(t=>({id:t.id,title:t.title,favicon:t.favicon||'',url:t.view.webContents.getURL()||t.url,loading:t.loading,session:true,provider:t.provider,error:t.error||'',back:t.view.webContents.navigationHistory.canGoBack(),forward:t.view.webContents.navigationHistory.canGoForward(),contextEnabled:!!t.contextOrigin&&t.contextOrigin===new URL(t.view.webContents.getURL()||t.url).origin})),project:this.project,tabs:[...this.tabs.values()].filter(t=>t.project===this.project).map(t=>({id:t.id,contextEnabled:!!t.contextOrigin&&t.contextOrigin===new URL(t.view.webContents.getURL()||t.url).origin,lane:t.lane||'main',...(t.previewOf?{previewOf:t.previewOf}:{}),url:t.view.webContents.getURL()||t.url,title:t.title||t.url,favicon:t.favicon||'',...(this.mouseRoundedPanes?{audible:t.view.webContents.isCurrentlyAudible?.()===true,muted:t.view.webContents.isAudioMuted?.()===true}:{}),loading:t.loading,error:t.error||'',back:t.view.webContents.navigationHistory.canGoBack(),forward:t.view.webContents.navigationHistory.canGoForward()})),provider:this.provider,contextScope:this.contextScope,contextRevision:this.contextRevision||0}}
+ state(){return{activeProvider:this.ai?.id||'',sessions:[...this.providers.values()].filter(t=>t.project===this.project&&!t.ephemeral).map(t=>({id:t.id,title:t.title,favicon:t.favicon||'',url:t.view.webContents.getURL()||t.url,loading:t.loading,session:true,provider:t.provider,error:t.error||'',back:t.view.webContents.navigationHistory.canGoBack(),forward:t.view.webContents.navigationHistory.canGoForward(),contextEnabled:!!t.contextOrigin&&t.contextOrigin===new URL(t.view.webContents.getURL()||t.url).origin})),project:this.project,tabs:[...this.tabs.values()].filter(t=>t.project===this.project).map(t=>({id:t.id,contextEnabled:!!t.contextOrigin&&t.contextOrigin===new URL(t.view.webContents.getURL()||t.url).origin,lane:t.lane||'main',...(t.previewOf?{previewOf:t.previewOf}:{}),url:t.view.webContents.getURL()||t.url,title:t.title||t.url,favicon:t.favicon||'',...siteColorState(t),...(this.mouseRoundedPanes?{audible:t.view.webContents.isCurrentlyAudible?.()===true,muted:t.view.webContents.isAudioMuted?.()===true}:{}),loading:t.loading,error:t.error||'',back:t.view.webContents.navigationHistory.canGoBack(),forward:t.view.webContents.navigationHistory.canGoForward()})),provider:this.provider,contextScope:this.contextScope,contextRevision:this.contextRevision||0}}
  make(url,project,ai=false,{background=false,lane,previewOf='',[OPEN_MANAGED_EXTENSION]:managedExtension}={}){
   const view=new WebContentsView({webPreferences:{session:this.session,additionalArguments:this.privateMode?['--mouse-private-page']:[],backgroundThrottling:!background,sandbox:true,contextIsolation:true,nodeIntegration:false,webSecurity:true,allowRunningInsecureContent:false,webviewTag:false,...(this.mouseHtmlFullscreen?{disableHtmlFullscreenWindowResize:true}:{}),...(managedExtension?{}:{preload:path.join(__dirname,'page-pointer-preload.cjs')})}}),wc=view.webContents;
-  const t={id:randomUUID(),project,url,title:url,view,loading:true,error:'',visible:false,...(managedExtension?{managedExtension}:{}),...(lane==='side'?{lane:'side'}:{}),...(previewOf?{previewOf}:{})};
+  const t={id:randomUUID(),project,url,title:url,view,loading:true,error:'',visible:false,siteColorEpoch:0,siteColorPending:true,siteColorDocument:'',siteThemeColor:'',siteFaviconOrigin:'',...(managedExtension?{managedExtension}:{}),...(lane==='side'?{lane:'side'}:{}),...(previewOf?{previewOf}:{})};
+  const colorOwner=()=>!this.disposed&&!wc.isDestroyed()&&this.tabs.get(t.id)===t;
+  const colorDocument=()=>colorOwner()&&!t.siteColorPending&&!!siteOrigin(t.siteColorDocument)&&siteOrigin(wc.getURL())===siteOrigin(t.siteColorDocument);
   view.setBorderRadius?.(0);view.setBounds({x:0,y:0,width:1000,height:800});view.setVisible(false);this.win.contentView.addChildView(view);
   wc.setWindowOpenHandler(({url:next})=>{if(managedExtension)return{action:'deny'};try{if(t.project===this.project){const url=address(next);if(this.mouseOpenFrom&&require('./mouse-page-interactions.cjs').createPageInteractionTools().sameSite(url,wc.getURL()||t.url)){void wc.loadURL(url).catch(error=>{if(!wc.isDestroyed()){t.error=error.message;this.pageStateChanged(t);}});}else if(this.mouseOpenFrom)this.mouseOpenFrom(t,url);else this.open({url,lane:t.provider?'side':t.lane});}}catch{}return{action:'deny'}});
   wc.on('will-navigate',(e,next)=>{if(managedExtension){e.preventDefault();return;}try{const url=address(next);if(t.project===this.project&&this.mousePreviewNavigation?.(t,url)){e.preventDefault();this.mouseOpenFrom(t,url);}}catch{e.preventDefault()}});
-  wc.on('did-start-navigation',(_e,_url,_inPlace,isMainFrame)=>{if(isMainFrame){t.navigationEpoch=(t.navigationEpoch||0)+1;if(this.pointerTarget?.id===t.id)this.pointerTarget=null}});
+  wc.on('did-start-navigation',(_e,_url,inPlace,isMainFrame)=>{if(isMainFrame){t.navigationEpoch=(t.navigationEpoch||0)+1;if(!inPlace){t.siteColorEpoch++;t.siteColorPending=true;t.siteColorDocument='';t.siteThemeColor='';if(colorOwner())this.pageStateChanged(t);}if(this.pointerTarget?.id===t.id)this.pointerTarget=null}});
   wc.on('will-redirect',(e,next)=>{if(managedExtension){e.preventDefault();return;}try{address(next)}catch{e.preventDefault()}});
   wc.on('will-frame-navigate',(e,details)=>{if(managedExtension&&!details.isMainFrame)e.preventDefault();});
   wc.on('context-menu',(_event,params)=>{if(managedExtension||t.project!==this.project||this.pointerEnabled&&!providerFor(wc.getURL()))return;const items=require('./context-menu.cjs').template(wc,params,{clipboard,open:url=>this.mouseOpenFrom?this.mouseOpenFrom(t,address(url)):this.open({url,lane:t.lane||'main'}),media:destination=>this.win.webContents.send('browser:media',{id:t.id,url:params.srcURL,project:t.project,destination})});const extensionItems=this.mouseExtensionContextMenu?.(wc,params)||[];if(extensionItems.length)items.push({type:'separator'},...extensionItems);if(typeof this.mouseContextMenu==='function'){this.mouseContextMenu(t,params,items);return;}Menu.buildFromTemplate(items).popup({window:this.win})});
   wc.on('focus',()=>{if(t.project===this.project)this.win.webContents.send('browser:focus',{id:t.id})});
-  wc.on('page-favicon-updated',(_e,icons)=>{const icon=Array.isArray(icons)?icons[0]||'':'';if(icon===(t.favicon||''))return;t.favicon=icon;this.pageStateChanged(t)});
+  wc.on('page-favicon-updated',(_e,icons)=>{const icon=Array.isArray(icons)?icons[0]||'':'',origin=colorDocument()?siteOrigin(t.siteColorDocument):'',provenanceChanged=!!origin&&t.siteFaviconOrigin!==origin;if(origin)t.siteFaviconOrigin=origin;if(icon===(t.favicon||'')&&!provenanceChanged)return;t.favicon=icon;this.pageStateChanged(t)});
+  // Native metadata only: never inspect or wake a page to choose tab paint.
+  // A pending navigation still owns its old primary document until commit.
+  wc.on('did-change-theme-color',(_e,value)=>{if(!colorDocument())return;const color=typeof value==='string'&&/^#[\da-f]{6}$/i.test(value)?value.toUpperCase():'';if(color!==t.siteThemeColor){t.siteThemeColor=color;this.pageStateChanged(t);}});
   if(this.mouseRoundedPanes)wc.on('audio-state-changed',()=>this.pageStateChanged(t));
   wc.on('page-title-updated',(_e,title)=>{if(title===t.title)return;t.title=title;this.pageStateChanged(t)});
   wc.on('did-start-loading',()=>{const changed=!t.loading||!!t.error;t.loading=true;t.error='';if(changed)this.pageStateChanged(t)});
   wc.on('did-stop-loading',()=>{wc.send('osminog.pointer.mode',!!this.pointerEnabled&&!providerFor(wc.getURL()));const changed=t.loading;t.loading=false;if(changed)this.pageStateChanged(t)});
   // Electron retains the last favicon URL set across navigations and suppresses
   // identical updates. Only page-favicon-updated, including [], replaces it.
-  wc.on('did-navigate',()=>{this.pageStateChanged(t);this.save()});wc.on('did-navigate-in-page',(_e,_url,main)=>{if(main===false)return;this.pageStateChanged(t);this.save()});
+  wc.on('did-navigate',()=>{if(colorOwner()){t.siteColorDocument=wc.getURL();t.siteColorPending=false;}this.pageStateChanged(t);this.save()});wc.on('did-navigate-in-page',(_e,_url,main)=>{if(main===false)return;if(colorOwner()&&!t.siteColorPending)t.siteColorDocument=wc.getURL();this.pageStateChanged(t);this.save()});
   wc.on('did-fail-load',(_e,code,description,_url,main)=>{if(main&&code!==-3){t.error=description;t.loading=false;this.pageStateChanged(t)}});
   wc.on('preload-error',(_e,_path,error)=>{t.error='Не удалось загрузить коннектор: '+error.message;this.pageStateChanged(t)});
-  wc.on('render-process-gone',()=>{t.error='Вкладка остановлена. Нажмите обновить.';this.pageStateChanged(t)});
+  wc.on('render-process-gone',()=>{t.siteColorEpoch++;t.siteColorPending=true;t.siteColorDocument='';t.siteThemeColor='';t.error='Вкладка остановлена. Нажмите обновить.';this.pageStateChanged(t)});
+  wc.once('destroyed',()=>{t.siteColorEpoch++;t.siteColorPending=true;t.siteColorDocument='';t.siteThemeColor='';t.siteFaviconOrigin='';});
   if(!ai)this.tabs.set(t.id,t);
   this.mouseHtmlFullscreen?.track(this,t);
   this.mouseTrackPage?.(wc,t);

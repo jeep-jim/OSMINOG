@@ -36,7 +36,7 @@ test('single-window fitting retains real favicon width and scrolls overflow inst
 test('actual header renderer retains the existing + and places it between room and outside tabs',()=>{
  const source=fs.readFileSync('mouse/browser.js','utf8'),start=source.indexOf(' function renderTabs(){'),end=source.indexOf('\n const paneBindings',start),L=require('./mouse/layout.js');
  function node(_tag,kind='',text=''){
-  const n={dataset:{},children:[],textContent:text,kind,parent:null,setAttribute(){},classList:{toggle(name,value){n[name]=value;}}};
+  const n={dataset:{},children:[],textContent:text,kind,parent:null,setAttribute(){},style:{removeProperty(){},getPropertyValue(){return '';},setProperty(){}},classList:{toggle(name,value){n[name]=value;}}};
   n.remove=()=>{if(n.parent){n.parent.children.splice(n.parent.children.indexOf(n),1);n.parent=null;}};
   n.insertBefore=(child,before)=>{if(child===before)return;child.remove();const index=before?n.children.indexOf(before):n.children.length;assert.ok(index>=0);n.children.splice(index,0,child);child.parent=n;};
   n.append=(...children)=>children.forEach(child=>n.insertBefore(child,null));n.before=child=>n.parent.insertBefore(child,n);
@@ -45,8 +45,9 @@ test('actual header renderer retains the existing + and places it between room a
  for(const count of [13,100]){
   const tabs=Array.from({length:count},(_,i)=>({id:'t'+i,lane:'main',url:'https://owned.test/'+i})),tree=L.preset(12),slots=Object.fromEntries(L.leaves(tree).map((pane,i)=>[pane,tabs[i].id]));
   const m={tree,slots,state:{tabs,desktopId:'room'},desktopId:'room',classicTabId:tabs.at(-1).id,active:'p1',pinnedPanes:{},tabOrder:tabs.map(tab=>tab.id)},strip=node('nav'),plus=node('button');plus.onclick=()=>42;strip.append(plus);const click=plus.onclick;
-  const render=new Function('m','L','MouseTabOrder','$','mainTabs','roomTabsUI','el','favicon','arrangement','safe','showClassic','N','tab',source.slice(start,end)+';return renderTabs;')(
-   m,L,require('./mouse/mouse-613-ui.js'),selector=>selector==='#tabstrip'?strip:selector==='#new-tab'?plus:null,()=>ordered(tabs,m.tabOrder),{sync(){}},node,()=>node('img','favicon'),null,fn=>fn(),()=>{}, {},id=>tabs.find(tab=>tab.id===id));
+  const iconHelpers=source.slice(source.indexOf(' function iconContext(){'),source.indexOf(' function favicon('));
+  const render=new Function('m','L','MouseTabOrder','$','mainTabs','roomTabsUI','el','favicon','arrangement','safe','showClassic','N','tab','globalThis','const iconCache=new Map();'+iconHelpers+source.slice(start,end)+';return renderTabs;')(
+   m,L,require('./mouse/mouse-613-ui.js'),selector=>selector==='#tabstrip'?strip:selector==='#new-tab'?plus:null,()=>ordered(tabs,m.tabOrder),{sync(){}},node,()=>node('img','favicon'),null,fn=>fn(),()=>{}, {},id=>tabs.find(tab=>tab.id===id),{MouseTabAccent:require('./mouse/tab-accent.js')});
   const expected=[...tabs.slice(0,12).map(tab=>tab.id),'+',...tabs.slice(12).map(tab=>tab.id)],read=()=>strip.children.map(child=>child===plus?'+':child.dataset.tab);
   render();assert.deepEqual(read(),expected);const existing=[...strip.children];render();assert.deepEqual(strip.children,existing);assert.equal(plus.onclick,click);assert.equal(strip.children.filter(child=>child===plus).length,1);
   m.classicTabId='';render();assert.deepEqual(read(),[...expected.slice(0,12),'+']);m.classicTabId=tabs.at(-1).id;render();assert.deepEqual(read(),expected);assert.equal(m.state.tabs,tabs);assert.equal(L.leaves(m.tree).length,12);

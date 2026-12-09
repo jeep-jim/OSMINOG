@@ -1,0 +1,251 @@
+"""Portable synthetic pixels exercise actual65 producer/reader; no native verdict."""
+import ast
+import base64
+import copy
+import hashlib
+import importlib.util
+import json
+from pathlib import Path
+import struct
+import subprocess
+import tempfile
+import unittest
+import zlib
+
+ROOT = Path(__file__).resolve().parents[1]
+spec = importlib.util.spec_from_file_location('mouse665_site_accent_test_reader', Path(__file__).with_name('mouse665-site-accent-evidence.py'))
+READER = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(READER)
+ORIGIN = 'http://127.0.0.1:8123'
+EPOCH = '12345678-1234-1234-1234-123456789abc'
+
+
+def encode(width, height, pixels):
+    def chunk(kind, data):
+        return struct.pack('>I', len(data))+kind+data+struct.pack('>I', zlib.crc32(kind+data) & 0xffffffff)
+    scan = b''.join(b'\0'+bytes(pixels[y*width*4:(y+1)*width*4]) for y in range(height))
+    return b'\x89PNG\r\n\x1a\n'+chunk(b'IHDR', struct.pack('>IIBBBBB', width, height, 8, 6, 0, 0, 0))+chunk(b'IDAT', zlib.compress(scan))+chunk(b'IEND', b'')
+
+
+def fixture_ui(theme, kind, state, ident=None, document_epoch=2):
+    ids = {'theme': 'green', 'favicon': 'red'}
+    ident = ident or ids[kind]
+    other = 'red' if ident == 'green' else 'green'
+    icon = 'data:image/png;base64,'+base64.b64encode(encode(20, 20, bytes([188, 55, 55, 255])*400)).decode()
+    tabs = []
+    for index, name in enumerate(('green', 'red', 'original')):
+        active = name == ident
+        position = 40+index*220
+        color = READER.rgb(READER.COLORS[kind]) if active else [230, 230, 230]
+        ink = [255]*3 if active and kind == 'favicon' else [0]*3
+        box = {'x': position, 'y': 10, 'width': 200, 'height': 32}
+        title = {'bounds': {'x': position+40, 'y': 14, 'width': 140, 'height': 20}, 'text': name+' site',
+                 'rgba': ink+[255], 'color': 'rgb('+', '.join(map(str, ink))+')', 'backgroundRGBA': [0, 0, 0, 0],
+                 'background': 'rgba(0, 0, 0, 0)', 'image': 'none', 'opacity': 1, 'visible': True, 'hovered': False, 'disabled': False}
+        hovered = active and state == 'close-hover'
+        close = dict(copy.deepcopy(title), bounds={'x': position+2, 'y': 12, 'width': 20, 'height': 28}, text='×', opacity=1 if hovered else 0, hovered=hovered)
+        if hovered:
+            close['backgroundRGBA'] = ([100, 200, 130] if kind == 'theme' else [130, 30, 30])+[255]
+            close['background'] = 'rgb('+', '.join(map(str, close['backgroundRGBA'][:3]))+')'
+        tabs.append({'id': name, 'active': active, 'hovered': hovered, 'bounds': box, 'opacity': 1,
+                     'source': kind if active else None, 'inkMode': ('light' if kind == 'favicon' else 'dark') if active else None,
+                     'accentEpoch': str(document_epoch) if active else None, 'surface': READER.COLORS[kind].upper() if active else '',
+                     'ink': ('#FFFFFF' if kind == 'favicon' else '#000000') if active else '', 'hover': '#888888' if active else '',
+                     'background': 'rgb('+', '.join(map(str, color))+')', 'backgroundRGBA': color+[255], 'image': 'none', 'color': title['color'],
+                     'rgba': ink+[255], 'title': title, 'close': close,
+                     'foreground': [{'x': position+40, 'y': 17, 'width': 70, 'height': 16}, close['bounds'], {'x': position+24, 'y': 18, 'width': 16, 'height': 16}],
+                     'icon': {'source': icon, 'complete': True, 'width': 20, 'height': 20}})
+    models = [{'id': name, 'url': ORIGIN+READER.ROUTES[k], 'favicon': ORIGIN+READER.ROUTES['icon'], 'siteColorPending': False,
+               'siteColorEpoch': document_epoch if name == ident else 2, 'siteThemeColor': READER.COLORS['theme'].upper() if k == 'theme' else '', 'siteFaviconReady': True}
+              for k, name in ids.items()]
+    if ident == 'green' and kind == 'favicon':
+        models[0].update(url=ORIGIN+READER.ROUTES['favicon'], siteThemeColor='')
+    ui = {'shell': {'url': 'file:///owned/mouse/index.html', 'timeOrigin': 1000}, 'viewport': {'width': 800, 'height': 600},
+          'theme': 'dark' if theme == 'glass' else theme, 'choice': theme, 'glassTop': str(theme == 'glass').lower(), 'glassBottom': str(theme == 'glass').lower(),
+          'density': 'normal', 'activeId': ident, 'desktopId': 'desk', 'epoch': EPOCH, 'tabs': tabs, 'models': models}
+    return ui, other
+
+
+def painted(ui):
+    width, height = 800, 600
+    data = bytearray(bytes([210, 210, 210, 255])*width*height)
+    # Deliberate synthetic entropy keeps the original >10000B PNG boundary.
+    value = 17
+    for y in range(100, 120):
+        for x in range(width):
+            value = (value*1664525+1013904223) & 0xffffffff
+            at = (y*width+x)*4
+            data[at:at+4] = bytes([value & 255, value >> 8 & 255, value >> 16 & 255, 255])
+    def fill(r, color):
+        for y in range(r['y'], r['y']+r['height']):
+            for x in range(r['x'], r['x']+r['width']):
+                data[(y*width+x)*4:(y*width+x)*4+4] = bytes(color)
+    for tab in ui['tabs']:
+        fill(tab['bounds'], tab['backgroundRGBA'])
+        title = tab['title']
+        fill({'x': title['bounds']['x']+5, 'y': 20, 'width': 50, 'height': 3}, title['rgba'])
+        if tab['close']['hovered']:
+            fill(tab['close']['bounds'], tab['close']['backgroundRGBA'])
+            fill({'x': tab['close']['bounds']['x']+8, 'y': 18, 'width': 4, 'height': 12}, tab['close']['rgba'])
+    return encode(width, height, data)
+
+
+def page(ident, kind, time_origin=2000):
+    return {'id': ident, 'webContentsId': 2 if ident == 'green' else 3,
+            'page': {'url': ORIGIN+READER.ROUTES[kind], 'timeOrigin': time_origin,
+                     'theme': READER.COLORS['theme'] if kind == 'theme' else '', 'icon': ORIGIN+READER.ROUTES['icon'], 'fixture': kind}}
+
+
+def full_fixture(directory):
+    report = {'mode': 'write', 'pid': 100, 'source': {'sha': 'a'*40}, 'execution': {'sha': 'a'*40}, 'package': {'sha256': 'b'*64},
+              'installed': {'asarSha256': 'c'*64}, 'checks': {'profilePersistence': {'urlSha256': hashlib.sha256((ORIGIN+'/owned-profile').encode()).hexdigest()},
+                                                         'glass': {'screenshot': {'windowNumber': 7, 'reference': {'webContentsId': 1}}}}}
+    original = {'desktopId': 'desk', 'epoch': EPOCH, 'ids': ['original'], 'theme': 'dark', 'appearance': {}, 'tree': {'id': 'p1'}, 'slots': {'p1': 'original'}, 'active': 'p1', 'classic': '', 'tabOrder': ['original'], 'pinnedPanes': {}, 'storedAppearance': '{}'}
+    proof = {key: copy.deepcopy(report[key]) for key in ('pid', 'source', 'execution', 'package', 'installed')}
+    proof.update(schema=1, version='6.0.65', fixtureOnly=True, actualInstalled=True, passed=True, originalURL=ORIGIN+'/owned-profile', origin=ORIGIN,
+                 original=original, restored=copy.deepcopy(original), retainedBefore=[{'id': 'original', 'webContentsId': 10}], retainedAfter=[{'id': 'original', 'webContentsId': 10}],
+                 created=[{'id': ident, 'kind': kind, 'url': ORIGIN+READER.ROUTES[kind]} for kind, ident in [('theme', 'green'), ('favicon', 'red')]], cases=[], inputs=[], events=[], returns=[])
+    for theme in READER.THEMES:
+        for kind in READER.KINDS:
+            for state in READER.STATES:
+                ui, other = fixture_ui(theme, kind, state)
+                case = {'theme': theme, 'kind': kind, 'state': state, 'id': ui['activeId'], 'otherId': other, 'origin': ORIGIN, 'epoch': 2, 'ui': ui, 'page': page(ui['activeId'], kind)}
+                scene = {'pid': 100, 'webContentsId': 1, 'windowNumber': 7, 'captureAlreadyAllowed': True, 'attached': True, 'visible': True, 'focused': True,
+                         'source': 'window:7:0', 'bounds': {'x': 0, 'y': 0, 'width': 800, 'height': 600}, 'contentBounds': {'x': 0, 'y': 0, 'width': 800, 'height': 600}, 'zoom': 1,
+                         'ui': copy.deepcopy(ui), 'pages': [page('green', 'theme'), page('red', 'favicon')]}
+                presentation = {'clock': 'node performance.now milliseconds', 'budgetMs': 5000, 'framesSource': 'renderer requestAnimationFrame after settled active tab', 'rendererFrames': [10, 26]}
+                presentation.update({key: n*10 for n, key in enumerate(('startedAt', 'framesStartedAt', 'framesCompletedAt', 'nativeStartedAt', 'nativeCompletedAt', 'shellStartedAt', 'shellCompletedAt', 'finishedAt'))})
+                presentation.update({key: copy.deepcopy(scene) for key in ('before', 'afterFrames', 'afterNative', 'afterShell')})
+                raw = painted(ui)
+                for key, suffix in [('native', 'native'), ('reference', 'shell')]:
+                    name = 'write-site-accent-'+theme+'-'+kind+'-'+state+'-'+suffix+'.png'
+                    (directory/name).write_bytes(raw)
+                    row = {'name': name, 'size': len(raw), 'sha256': hashlib.sha256(raw).hexdigest(), 'width': 800, 'height': 600,
+                           'source': 'macOS screencapture of owned NSWindow' if key == 'native' else 'owned shell capturePage after first native frame'}
+                    row.update({'pid': 100, 'windowNumber': 7} if key == 'native' else {'webContentsId': 1})
+                    presentation[key] = row
+                case['presentation'] = presentation
+                point = {'x': 792, 'y': 592}
+                selector = None
+                if state == 'close-hover':
+                    r = next(t for t in ui['tabs'] if t['active'])['close']['bounds']
+                    point = {'x': r['x']+r['width']//2, 'y': r['y']+r['height']//2}
+                    selector = '.tab-item[data-tab="'+ui['activeId']+'"] .tab-close'
+                case['pointer'] = {'source': 'CGEvent', 'pid': 100, 'selector': selector, 'bounds': scene['bounds'], 'zoom': 1, 'point': point, 'actual': point, 'native': {'postAccess': True, 'warpResult': 0}}
+                case['_syntheticPNG'] = base64.b64encode(raw).decode()
+                proof['cases'].append(case)
+        ui, other = fixture_ui(theme, 'theme', 'idle')
+        proof['returns'].append({'theme': theme, 'kind': 'theme', 'state': 'idle', 'id': 'green', 'otherId': other, 'origin': ORIGIN, 'ui': ui})
+    proof['events'] = [{'id': 'green', 'webContentsId': 2, 'event': 'did-change-theme-color', 'value': '#20A559', 'url': ORIGIN+READER.ROUTES['theme'], 'at': 100},
+                       {'id': 'green', 'webContentsId': 2, 'event': 'page-favicon-updated', 'value': [ORIGIN+READER.ROUTES['icon']], 'url': ORIGIN+READER.ROUTES['theme'], 'at': 101},
+                       {'id': 'red', 'webContentsId': 3, 'event': 'page-favicon-updated', 'value': [ORIGIN+READER.ROUTES['icon']], 'url': ORIGIN+READER.ROUTES['favicon'], 'at': 102},
+                       {'id': 'green', 'webContentsId': 2, 'event': 'did-change-theme-color', 'value': None, 'url': ORIGIN+READER.ROUTES['favicon'], 'at': 103}]
+    ui, other = fixture_ui('glass', 'favicon', 'idle', ident='green', document_epoch=3)
+    proof['sameOrigin'] = {'kind': 'favicon', 'state': 'idle', 'id': 'green', 'otherId': other, 'origin': ORIGIN,
+                           'before': page('green', 'theme'), 'after': page('green', 'favicon', 3000), 'beforeEpoch': 2, 'eventStart': 3, 'eventEnd': 4, 'ui': ui}
+    selectors = []
+    for theme in READER.THEMES:
+        selectors += ['#temperature-button', '[data-tone-theme="'+theme+'"]', '.pane.active .page-slot', '.tab-item[data-tab="green"] .tab-title', '.tab-item[data-tab="red"] .tab-title', '.tab-item[data-tab="green"] .tab-title']
+    proof['inputs'] = [{'source': 'CGEvent', 'pid': 100, 'posted': True, 'selector': selector,
+                        'events': [{'type': 'click', 'trusted': True, 'matches': True, 'selector': selector}]} for selector in selectors]
+    script = '''const fs=require('node:fs'),path=require('node:path'),driver=process.argv[1],F=require(driver).fixtures;
+const {decodePNG}=require(path.join(path.dirname(driver),'mouse-660-avatar-pixels.cjs'));
+const proof=JSON.parse(fs.readFileSync(0,'utf8'));
+for(const row of proof.cases){F.validateObservation(row.ui,row);const image=decodePNG(Buffer.from(row._syntheticPNG,'base64'));row.pixels=F.comparePixels({...row,native:image,reference:image});delete row._syntheticPNG;}
+process.stdout.write(JSON.stringify(proof));'''
+    result = subprocess.run(['node', '-e', script, str(ROOT/'desktop/mouse-665-site-accent-smoke.cjs')], input=json.dumps(proof), text=True, stdout=subprocess.PIPE, stderr=subprocess.PIPE, check=True)
+    return json.loads(result.stdout), report
+
+
+class SiteAccent(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.temporary = tempfile.TemporaryDirectory(prefix='mouse665-site-accent-portable-')
+        cls.directory = Path(cls.temporary.name)
+        cls.proof, cls.report = full_fixture(cls.directory)
+
+    @classmethod
+    def tearDownClass(cls):
+        cls.temporary.cleanup()
+
+    def test_actual_producer_pixel_accounting_replays_in_independent_reader(self):
+        self.assertEqual(len(READER.verify(self.proof, self.report, self.directory)), 24)
+
+    def test_source_priority_ownership_stale_epoch_and_contrast_refusals(self):
+        mutations = [lambda p: p.update(schema=True), lambda p: p['cases'][0]['ui']['models'][0].update(siteColorEpoch=True),
+                     lambda p: p['cases'][0]['ui']['models'][0].update(siteColorPending=True),
+                     lambda p: p['cases'][0]['ui']['models'][0].update(url='https://foreign.invalid/'),
+                     lambda p: p['cases'][0]['ui']['tabs'][1].update(source='favicon'),
+                     lambda p: p['cases'][0]['ui']['tabs'][0]['title'].update(rgba=[32, 165, 89, 255]),
+                     lambda p: p['cases'][1]['ui']['tabs'][0]['close'].update(backgroundRGBA=[0, 0, 0, 255]),
+                     lambda p: p['cases'][0]['presentation']['before'].update(webContentsId=True),
+                     lambda p: p['cases'][0]['presentation'].update(shellStartedAt=1),
+                     lambda p: p['cases'][0]['presentation']['native'].update(windowNumber=8),
+                     lambda p: p['cases'][0]['pixels']['foreground']['regions'][0].update(minimumInk=1),
+                     lambda p: p['sameOrigin']['after']['page'].update(timeOrigin=2000),
+                     lambda p: p['sameOrigin'].update(eventStart=0),
+                     lambda p: p['inputs'][0]['events'][0].update(trusted=False),
+                     lambda p: p.update(cleanupError={'message': 'not restored'}),
+                     lambda p: p['retainedAfter'][0].update(webContentsId=99), lambda p: p.update(eventsDropped=True)]
+        for mutation in mutations:
+            with self.subTest(mutation=mutation):
+                value = copy.deepcopy(self.proof)
+                mutation(value)
+                with self.assertRaises((ValueError, KeyError, TypeError)):
+                    READER.verify(value, self.report, self.directory)
+
+    def test_changed_first_native_pixels_refused_even_with_updated_identity(self):
+        proof = copy.deepcopy(self.proof)
+        image = proof['cases'][0]['presentation']['native']
+        target = self.directory/image['name']
+        original = target.read_bytes()
+        try:
+            decoded = READER.png.decode_png(original)
+            p = proof['cases'][0]['pixels']['samples']['native'][0]['point']
+            data = bytearray(decoded['data'])
+            at = (p['y']*decoded['width']+p['x'])*4
+            data[at:at+4] = bytes([230, 230, 230, 255])
+            changed = encode(decoded['width'], decoded['height'], data)
+            target.write_bytes(changed)
+            image.update(size=len(changed), sha256=hashlib.sha256(changed).hexdigest())
+            with self.assertRaisesRegex(ValueError, 'site color'):
+                READER.verify(proof, self.report, self.directory)
+        finally:
+            target.write_bytes(original)
+
+    def test_exact_loopback_routes_and_scoped_inventory_keep_ordinary_130_bound(self):
+        green = READER.fixture_response(READER.ROUTES['theme'])[1]
+        red = READER.fixture_response(READER.ROUTES['favicon'])[1]
+        self.assertIn(b'<meta name="theme-color" content="#20a559">', green)
+        self.assertNotIn(b'name="theme-color"', red)
+        self.assertIn(b'href="/site-accent-red.png"', green)
+        self.assertIn(b'href="/site-accent-red.png"', red)
+        icon = READER.png.decode_png(READER.fixture_response(READER.ROUTES['icon'])[1])
+        self.assertEqual((icon['width'], icon['height']), (24, 24))
+        self.assertEqual(bytes(icon['data']), bytes([188, 55, 55, 255])*24*24)
+        self.assertIsNone(READER.fixture_response('/owned-profile'))
+        self.assertEqual(len(READER.fixed_names()), 48)
+        source = (ROOT/'tools/mouse665-macos-core.py').read_text()
+        node = next(n for n in ast.parse(source).body if isinstance(n, ast.FunctionDef) and n.name == 'inventory')
+        namespace = {'Path': Path, 'site_accent': READER, 'need': READER.need,
+                     'identity': lambda p: {'name': p.name, 'size': p.stat().st_size, 'sha256': hashlib.sha256(p.read_bytes()).hexdigest()}}
+        exec(compile(ast.Module(body=[node], type_ignores=[]), '<actual inventory>', 'exec'), namespace)
+        with tempfile.TemporaryDirectory(prefix='mouse665-site-inventory-') as tmp:
+            root = Path(tmp)
+            for index in range(130):
+                (root/('ordinary-'+str(index)+'.txt')).write_text('original-shaped inventory fixture')
+            for name in READER.fixed_names():
+                (root/name).write_text('synthetic inventory body only')
+            self.assertEqual(len(namespace['inventory'](root)), 178)
+            extra = root/'ordinary-131.txt'
+            extra.write_text('still refused')
+            with self.assertRaisesRegex(ValueError, 'inventory'):
+                namespace['inventory'](root)
+            extra.unlink()
+            (root/'write-site-accent-light-theme-foreign-native.png').write_text('unlisted site capture')
+            with self.assertRaisesRegex(ValueError, 'inventory'):
+                namespace['inventory'](root)
+
+
+if __name__ == '__main__':
+    unittest.main()

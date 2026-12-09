@@ -162,6 +162,14 @@ base.OWNED_FILES = list(dict.fromkeys(base.OWNED_FILES + [
 ]))
 
 base.OWNED_FILES = list(dict.fromkeys(base.OWNED_FILES + ['tools/mouse-638-crx-proof.cjs']))
+base.OWNED_FILES = list(dict.fromkeys(base.OWNED_FILES + [
+    'desktop/mouse/tab-accent.js', 'desktop/mouse/tab-accent.css',
+    'desktop/mouse/icon-contrast.js', 'desktop/mouse-665-tab-accent.test.cjs',
+    'desktop/mouse-media-metadata.test.cjs',
+    'desktop/mouse-665-site-accent-smoke.cjs',
+    'desktop/mouse-665-site-accent-smoke.test.cjs',
+    'tools/mouse665-site-accent-evidence.py', 'tools/test_mouse665_site_accent.py',
+]))
 
 def packaged_source_files():
     # Native source is fingerprinted with the full source, while its compiled

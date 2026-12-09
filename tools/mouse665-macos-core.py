@@ -36,6 +36,9 @@ PUBLISHER_BRANCH = 'mouse/publish65-macos-session'
 _glass_spec = importlib.util.spec_from_file_location('mouse665_glass_evidence', Path(__file__).with_name('mouse665-glass-evidence.py'))
 glass_tabs = importlib.util.module_from_spec(_glass_spec)
 _glass_spec.loader.exec_module(glass_tabs)
+_site_accent_spec = importlib.util.spec_from_file_location('mouse665_site_accent_evidence', Path(__file__).with_name('mouse665-site-accent-evidence.py'))
+site_accent = importlib.util.module_from_spec(_site_accent_spec)
+_site_accent_spec.loader.exec_module(site_accent)
 _capacity_spec = importlib.util.spec_from_file_location('mouse665_room_capacity_evidence', Path(__file__).with_name('mouse665-room-capacity-evidence.py'))
 room_capacity = importlib.util.module_from_spec(_capacity_spec)
 _capacity_spec.loader.exec_module(room_capacity)
@@ -297,7 +300,9 @@ def inventory(output):
     # Retained 100 files, four WRITE/five READ Glass paint-under pairs,
     # and 1/12/13 capacity plus three temperature frames in both processes.
     maximum_files = 100 + (4 + 5) * 2 + 2 * 3 + 2 * 3
-    need(1 <= len(rows) <= maximum_files, 'missing/bloated proof inventory')
+    accent = [row for row in rows if row['file'] in site_accent.fixed_names()]
+    ordinary = [row for row in rows if row['file'] not in site_accent.fixed_names()]
+    need(len(accent) <= 48 and 1 <= len(ordinary) <= maximum_files, 'missing/bloated proof inventory')
     return rows
 
 def command(argv, cwd, env, output, name, timeout, marker=None):
@@ -381,6 +386,16 @@ console.log(JSON.stringify({files:a.listPackage(file),hashes:Object.fromEntries(
 
 class Fixture(http.server.BaseHTTPRequestHandler):
     def do_GET(self):
+        accent = site_accent.fixture_response(self.path)
+        if accent is not None:
+            content_type, body = accent
+            self.send_response(200)
+            self.send_header('Content-Type', content_type)
+            self.send_header('Cache-Control', 'no-store')
+            self.send_header('Content-Length', str(len(body)))
+            self.end_headers()
+            self.wfile.write(body)
+            return
         if self.path not in ('/owned-profile', '/owned-port-peer'):
             self.send_error(404)
             return
@@ -1526,6 +1541,7 @@ def verify(output, package=None, source_tree=None, expected=None):
         temperature_proof = checks.get('themeTemperatures', {})
         theme_temperatures.validate(temperature_proof, report)
         theme_temperatures.verify_images(temperature_proof, output)
+        site_accent.verify(checks.get('siteAccent'), report, output)
         need(report.get('screenshots'), 'actual UI captures missing')
         expected_captures = {mode + '-' + name + '.png' for name in ('desktop-dark', 'desktop-light')}
         expected_captures.add(mode + '-password-eye-masked.png')

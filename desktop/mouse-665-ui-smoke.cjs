@@ -379,6 +379,7 @@ module.exports=async function smoke({app,win,browser,store,desktopService,librar
   if(mode==='write'){
    report.checks.themeTemperatures={};await themeTemperatures({mode,js,until,click,capture,flush,nativeInput,proof:report.checks.themeTemperatures,browser,pageId:config.pageId,url:config.url,persist});
   }
+  await require('./mouse-665-site-accent-smoke.cjs')({mode,win,browser,js,click,until,nativeInput,output:config.output,config,report,persist,flush});
   await flush();report.pass=true;await persist();console.log('MOUSE_660_UI_NATIVE_'+mode.toUpperCase()+'_PASS');
  }catch(error){report.failure={name:error.name,message:error.message};await persist();console.error('MOUSE_660_DESKTOP_NATIVE_FAILED',mode,error.name,error.message);app.exit(1);return;}
  app.exit(0);

@@ -499,15 +499,22 @@ test('only the existing live native presentation passes its opening prerequisite
  }
 });
 
-test('live Nora starts the unchanged player before any preview and never waits for a snapshot capture',async()=>{
+test('live Nora renders the current rooms once after native acknowledgement and starts before previews',async()=>{
  const source=fs.readFileSync(require.resolve('./mouse/desktops.js'),'utf8'),start=source.indexOf(' async function open(){'),end=source.indexOf('\n function clearPreviewDOM',start);
- const calls=[],tray={hidden:true,open:false,focus(){}},content={inert:true};let finishMotion;
- const ctx={opening:false,epoch:0,livePresentation:true,beforeOpen:null,gesture:{ready:Promise.resolve()},tray,content,button:{setAttribute(){}},m:{state:{desktops:{items:[]}}},state:{items:[]},
-  backdrop:{show(){calls.push('capture');throw Error('The live entry must never capture');}},showLive:async(dialog,{isCurrent})=>{assert.equal(isCurrent(),true);assert.equal(dialog,tray);calls.push('native-live-ack');tray.open=true;return true;},
-  motion:{open:()=>{calls.push('motion');return new Promise(resolve=>{finishMotion=resolve;});}},render:()=>calls.push('render'),layout:()=>calls.push('layout'),refreshPreviews:()=>calls.push('preview'),close:async()=>{},status:message=>{throw Error(message);}};
- vm.createContext(ctx);vm.runInContext(source.slice(start,end)+';globalThis.testOpen=open;',ctx);const opened=ctx.testOpen();await new Promise(setImmediate);
- assert.equal(tray.hidden,false);assert.equal(tray.open,true);assert.ok(calls.indexOf('native-live-ack')<calls.indexOf('motion'));assert.equal(calls.includes('capture'),false);assert.equal(calls.includes('preview'),false,'thumbnail IPC cannot delay the first moving frame');
- finishMotion(true);await opened;assert.equal(calls.at(-1),'preview');assert.equal(ctx.opening,false);
+ for(const outcome of ['ready','cancelled','refused']){
+  const calls=[],tray={hidden:true,open:false,focus(){}},content={inert:true};let finishMotion,acknowledge;
+  const initial={items:[{id:'before'}]},current={items:[{id:'after'}]},nativeReady=new Promise(resolve=>{acknowledge=resolve;});
+  const ctx={opening:false,epoch:0,livePresentation:true,beforeOpen:null,gesture:{ready:Promise.resolve()},tray,content,button:{setAttribute(){}},m:{state:{desktops:initial}},state:{items:[]},
+   backdrop:{show(){calls.push('capture');throw Error('The live entry must never capture');}},showLive:async(dialog,{isCurrent})=>{assert.equal(isCurrent(),true);assert.equal(dialog,tray);calls.push('native-live-request');const ready=await nativeReady;if(ready&&isCurrent()){calls.push('native-live-ack');tray.open=true;return true;}return false;},
+   motion:{open:()=>{calls.push('motion');return new Promise(resolve=>{finishMotion=resolve;});}},render:value=>{assert.equal(value,current,'Opening uses room state received during the native acknowledgement');calls.push('render');},layout:()=>calls.push('layout'),refreshPreviews:()=>calls.push('preview'),close:async()=>{},status:message=>{throw Error(message);}};
+  vm.createContext(ctx);vm.runInContext(source.slice(start,end)+';globalThis.testOpen=open;',ctx);const opened=ctx.testOpen();await new Promise(setImmediate);
+  assert.equal(tray.hidden,false);assert.equal(tray.open,false);assert.equal(content.inert,true);assert.deepEqual(calls,['native-live-request'],'No duplicated room render or layout competes with the native compositor acknowledgement');
+  ctx.m.state.desktops=current;if(outcome==='cancelled')ctx.epoch++;acknowledge(outcome!=='refused');await new Promise(setImmediate);
+  if(outcome!=='ready'){await opened;assert.deepEqual(calls,['native-live-request'],'A cancelled or refused native presentation cannot start rendering or motion');continue;}
+  assert.equal(tray.open,true);assert.equal(calls.filter(call=>call==='render').length,1);assert.ok(calls.indexOf('native-live-ack')<calls.indexOf('render'));assert.ok(calls.indexOf('render')<calls.indexOf('motion'));
+  assert.equal(calls.includes('capture'),false);assert.equal(calls.includes('preview'),false,'thumbnail IPC cannot delay the first moving frame');
+  finishMotion(true);await opened;assert.equal(calls.at(-1),'preview');assert.equal(ctx.opening,false);
+ }
 });
 
 test('installed65 Nora capture reads its actual modal heading without assuming a solid arch or unshaded toolbar',()=>{

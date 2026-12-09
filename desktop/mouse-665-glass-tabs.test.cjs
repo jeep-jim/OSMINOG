@@ -139,3 +139,7 @@ test('the fixed Skia dither LUT repeats every eight device pixels without changi
  let sum=0;for(let y=0;y<8;y++)for(let x=0;x<8;x++){const value=ditherByte({x,y});assert.equal(value,ditherByte({x:x+8,y:y+16}));assert.ok(Math.abs(value)<.5);sum+=value;}
  assert.ok(Math.abs(sum)<1e-12);
 });
+
+// Additive site-color cases do not replace any retained neutral Glass check.
+require('./mouse-665-tab-accent.test.cjs');
+require('./mouse-665-site-accent-smoke.test.cjs');

@@ -194,14 +194,18 @@ globalThis.createMouseDesktopUI=({N,model:m,preferences,switchDesktop,returnToGr
     // The existing transparent shell compositor keeps every native page live.
     // Await its hierarchy ACK, never page capture/decode, before the first
     // moving frame. Unsupported shells retain the exact surface handoff below.
-    tray.hidden=false;content.inert=true;render(m.state.desktops||state);
+    // Room cards are rendered once, from the latest model after that ACK.
+    // Rendering here too queues a competing native layout and repeats DOM
+    // work before the first moving frame. The unopened dialog needs no cards
+    // to preserve the existing native page rectangles and shell ownership.
+    tray.hidden=false;content.inert=true;
     if(!await showLive(tray,{isCurrent:()=>ticket===epoch})||ticket!==epoch)return;
    }else{
     if(!await backdrop.show('desktops')||ticket!==epoch)return;
     tray.hidden=false;content.inert=true;tray.showModal();
    }
    tray.focus({preventScroll:true});button.setAttribute('aria-expanded','true');
-   render(m.state.desktops||state);layout();const done=await motion.open();if(done&&ticket===epoch)void refreshPreviews(ticket);
+   render(m.state.desktops||state);const done=await motion.open();if(done&&ticket===epoch)void refreshPreviews(ticket);
   }catch(error){await close({immediate:true}).catch(()=>{});status(error.message);}finally{if(ticket===epoch)opening=false;}
  }
  function clearPreviewDOM(){previewState=null;tray.querySelector('.desktop-list').replaceChildren();peek.querySelector('.desk-peek-image').replaceChildren();peek.querySelector('.desk-peek-tabs').replaceChildren();}
