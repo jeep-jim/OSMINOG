@@ -292,9 +292,7 @@ browser.mouseAdBlockExceptions=adBlockExceptions;browser.mouseAdBlockEnabled=()=
  browser.mouseExtensionContextMenu=(wc,params)=>extensionCompat.contextMenu(wc,params);
  const webStore=require('./mouse-web-store.cjs').installMouseWebStore({app,browser,win,ipcMain,dialog,extensions,isAvailable:extensionsAvailable,onChanged:notifyExtensions});
  app.once('will-quit',()=>{webStore.dispose();extensionCompat.suspend();extensionCompat.dispose();});
- await browser.initNetwork();await browser.command('project',{id:'trader-os-main'});
- // Custom AI links are ordinary sandboxed webpages. No automatic AI executor or background context reader.
- browser.contextScope=[];
+ await browser.initNetwork();
  globalCapture=await new (require('./mouse-global-capture.cjs').GlobalCapture)({electron:require('electron'),app,mainWindow:win,store,trusted,entryDirectory:__dirname,test,platform:process.platform}).init();
  require('./mouse-shell.cjs').install({win,browser,ipcMain,trusted,send,test,captureScreen:()=>globalCapture.request()});
   if(isMac||process.platform==='win32')globalCapture.installNativePriority();
@@ -302,6 +300,10 @@ browser.mouseAdBlockExceptions=adBlockExceptions;browser.mouseAdBlockEnabled=()=
  app.once('will-quit',()=>void localCaptures.dispose());
  if(isMac||isWindows){notebookService=await require('./mouse-notebook.cjs').install({app,win,e:require('electron'),ipcMain,trusted,archive:localCaptures.archive,isPrivate:()=>!!(privateMode?.current||privateMode?.busy)});app.once('will-quit',()=>void notebookService.dispose().catch(error=>log('NOTEBOOK_CLOSE_FAILED '+error.message)));}
  libraryService=await require('./mouse-browsing.cjs').install({app,win,browser,store,ipcMain,trusted,shell,dialog,test,isAvailable:()=>!privateMode?.current&&!privateMode?.busy&&(!(isMac||isWindows)||!accountProfileLocked)&&!exitController?.isClosing()});
+ // Install history listeners before a restored page can finish its first load.
+ await browser.command('project',{id:'trader-os-main'});
+ // Custom AI links are ordinary sandboxed webpages. No automatic AI executor or background context reader.
+ browser.contextScope=[];
  importService=require('./mouse-browser-import.cjs').install({app,win,browser,library:libraryService.library,...(passwordVault?{store:passwordVault.facade({requireAccount:true})}:{}),ipcMain,trusted,dialog,safeStorage:require('electron').safeStorage,clipboard:require('electron').clipboard,powerMonitor:require('electron').powerMonitor,isPrivate:()=>!!(privateMode?.current||privateMode?.busy||exitController?.isClosing()),notify:()=>{if(!win.isDestroyed())win.webContents.send('mouse:library-changed');}});
  app.once('will-quit',()=>void importService.dispose());
  startService=await require('./mouse-start.cjs').install({app,win,browser,store,libraryService,ipcMain,trusted,dialog,test});
