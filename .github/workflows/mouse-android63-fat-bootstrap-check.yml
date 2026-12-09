@@ -15,10 +15,6 @@ jobs:
       GIT_TERMINAL_PROMPT: '0'
       MOUSE_GECKO_ABI: fat
       MOUSE_GECKO_BUILD_ID: '20261209005154'
-      MOZBUILD_STATE_PATH: ${{ runner.temp }}/mouse-gecko-production-state
-      MOUSE_GECKO_SOURCE: ${{ runner.temp }}/mouse-gecko-production-source
-      MOUSE_GECKO_EVIDENCE: ${{ runner.temp }}/mouse-gecko-production-evidence
-      MOUSE_GECKO_INPUTS: ${{ runner.temp }}/mouse-gecko-production-inputs
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
@@ -50,6 +46,11 @@ jobs:
           path: ${{ runner.temp }}/mouse-gecko-production-inputs/x86_64
           merge-multiple: true
       - name: Verify originals and test exact upstream artifact-mode host-tool bootstrap
+        env:
+          MOZBUILD_STATE_PATH: ${{ runner.temp }}/mouse-gecko-production-state
+          MOUSE_GECKO_SOURCE: ${{ runner.temp }}/mouse-gecko-production-source
+          MOUSE_GECKO_EVIDENCE: ${{ runner.temp }}/mouse-gecko-production-evidence
+          MOUSE_GECKO_INPUTS: ${{ runner.temp }}/mouse-gecko-production-inputs
         run: |
           python3 -B - <<'PY'
           import hashlib, importlib.util, json, os
