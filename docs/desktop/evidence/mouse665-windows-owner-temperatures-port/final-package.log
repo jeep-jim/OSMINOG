@@ -1,0 +1,10 @@
+✔ Windows65 extends the exact64 package without changing the installed profile, native codecs or updater identity (4.773268ms)
+✔ all newly required main-process modules are actually admitted by the65 package rules (9.944705ms)
+ℹ tests 2
+ℹ suites 0
+ℹ pass 2
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 98.014812

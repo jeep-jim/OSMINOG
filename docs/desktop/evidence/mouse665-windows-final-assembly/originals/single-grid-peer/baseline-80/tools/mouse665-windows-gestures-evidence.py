@@ -1,0 +1,693 @@
+#!/usr/bin/env python3
+"""Independent installed65 wheel lifetime, live Nora and OS pixel reader.
+
+User32 posts ordinary wheel deltas; quiet detection is not physical finger release.
+The lock case dispatches Electron's notification; it never claims an OS lock.
+Raw phases, all animation frames and full display PNGs are read independently.
+"""
+from __future__ import annotations
+import importlib.util
+import math
+from pathlib import Path
+import re
+
+
+def load(name):
+    spec = importlib.util.spec_from_file_location('mouse665_gesture_' + name.replace('-', '_').replace('.', '_'), Path(__file__).with_name(name))
+    module = importlib.util.module_from_spec(spec); spec.loader.exec_module(module); return module
+
+
+E = load('mouse665-windows-owner-evidence.py')
+F = load('mouse665-windows-fullscreen-evidence.py')
+P = load('mouse-631-acceptance.py')
+W = load('mouse665-windows-owner-pixels.py')
+need, number, read = E.need, E.number, E.read
+rectangle, inside = F.rectangle, F.inside
+CAPTURES = ('wheel-label', 'nora', 'nora-wheel')
+LABELS = {'wheel-label': ('#desktop-gesture-status', '#desktop-gesture-peek'),
+          'nora': ('#desktop-tray .desktop-list',), 'nora-wheel': ('#desktop-tray .desktop-list',)}
+
+
+def interval(value, first, last, label):
+    need(number(value) and first <= value <= last, label + ' lies outside its actual process interval')
+
+
+def image(directory, filename, expected_hash, size=None):
+    need(re.fullmatch(r'mouse665-gestures-(?:wheel-label|nora|nora-wheel)(?:-display|-shell)?\.png', filename or ''), 'owned gesture PNG name required')
+    raw = E.regular(directory, filename, 16 * 1024**2).read_bytes()
+    need(E.sha(raw) == expected_hash, 'gesture PNG bytes differ from their recorded SHA256')
+    result = P.decode_png(raw)
+    if size is not None:
+        need({key: result[key] for key in ('width', 'height')} == size, 'actual gesture PNG dimensions differ')
+    return result
+
+
+def shell_pixels(directory, capture, native, labels):
+    """Recompute every opaque pixel in each measured shell region, not probes."""
+    shell, content, mapping = capture.get('shell', {}), capture['contentBounds'], capture['mapping']
+    need(shell.get('filename') == capture['filename'][:-4] + '-shell.png' and shell.get('source') in ('User32.GetDC(hwnd)/GDI.BitBlt(SRCCOPY)', 'User32.PrintWindow(hwnd,PW_RENDERFULLCONTENT)/client crop'), 'actual shell readback required')
+    reference = image(directory, shell['filename'], shell.get('sha256'))
+    W.window_reference({**capture,'shell':{**shell,'pixelSize':{'width':reference['width'],'height':reference['height']}}},capture['pid'],lambda name:E.regular(directory,name,32*1024**2).read_bytes())
+    need(shell['window']['hwnd']==capture['window']['hwnd'],'native shell and OS readback belong to different HWNDs')
+    sx, sy = reference['width'] / content['width'], reference['height'] / content['height']
+    regions, background = shell.get('regions'), shell.get('background', {})
+    need(isinstance(regions, list) and [item.get('label') for item in regions] == list(labels), 'exact HUD/peek/Nora regions must be observed')
+    foreground = labels == LABELS['nora']
+    need(background.get('theme') == 'light', 'current actual light theme required')
+    if foreground:
+        need(background.get('source') == 'computed opaque Nora heading' and background.get('selector') == '#desktop-tray .desk-title > strong'
+             and background.get('paint') == 'foreground' and background.get('inset') == 0 and background.get('motionState') == 'open'
+             and background.get('ownerState') == {'open': True, 'modal': True, 'hidden': False}
+             and isinstance(background.get('text'), str) and 1 <= len(background['text']) <= 200 and background['text'] == background['text'].strip(),
+             'actual current modal Nora heading required; an obscured toolbar cannot witness its theme')
+        box = rectangle(background.get('bounds')); element = rectangle(background.get('elementBounds'))
+        need(inside(box, element, .5), 'Nora text range exceeds its actual heading element')
+        expected_points = [(box['x'] + .5, box['y'] + .5), (box['x'] + box['width'] - .5, box['y'] + .5),
+                           (box['x'] + .5, box['y'] + box['height'] - .5), (box['x'] + box['width'] - .5, box['y'] + box['height'] - .5),
+                           (box['x'] + box['width'] / 2, box['y'] + box['height'] / 2)]
+        need(background.get('points') == [{'x': x, 'y': y, 'owned': True} for x, y in expected_points], 'actual heading range must be hit-test owned by the open Nora dialog')
+    else:
+        need(background.get('source') == 'computed opaque toolbar button' and background.get('selector') == '.toolbar #new-tab'
+             and 'paint' not in background, 'current opaque light toolbar witness required')
+    colors = background.get('rgb')
+    need(isinstance(colors, list) and len(colors) == 3 and all(type(channel) is int and 0 <= channel <= 255 for channel in colors), 'actual opaque theme RGB required')
+    css = str(background.get('css', '')).strip()
+    functional = re.fullmatch(r'rgba?\(\s*(\d+(?:\.\d+)?)\s*,\s*(\d+(?:\.\d+)?)\s*,\s*(\d+(?:\.\d+)?)(?:\s*,\s*(\d+(?:\.\d+)?))?\s*\)', css)
+    hexadecimal = re.fullmatch(r'#([a-fA-F0-9]{3}|[a-fA-F0-9]{6})', css)
+    if functional:
+        need([float(functional[index]) for index in (1, 2, 3)] == colors and (functional[4] is None or float(functional[4]) == 1), 'recorded theme RGB differs from actual opaque computed CSS')
+    else:
+        need(hexadecimal, 'opaque computed theme CSS required')
+        digits = hexadecimal[1] if len(hexadecimal[1]) == 6 else ''.join(value * 2 for value in hexadecimal[1])
+        need([int(digits[index:index + 2], 16) for index in (0, 2, 4)] == colors, 'recorded theme RGB differs from actual hexadecimal CSS')
+    viewport = {'x': 0, 'y': 0, 'width': content['width'], 'height': content['height']}
+
+    def scan(box, inset=0):
+        box = rectangle(box); need(inside(box, viewport, .01), 'gesture shell region exceeds actual viewport')
+        trim = min(inset, box['width'] / 4, box['height'] / 4)
+        left, top = math.ceil((box['x'] + trim) * sx), math.ceil((box['y'] + trim) * sy)
+        right, bottom = math.floor((box['x'] + box['width'] - trim) * sx), math.floor((box['y'] + box['height'] - trim) * sy)
+        need(left < right and top < bottom, 'gesture region has no actual pixels')
+        for y in range(top, bottom):
+            for x in range(left, right):
+                actual = F.point(mapping, {'x': (x + .5) / sx, 'y': (y + .5) / sy})
+                yield P.pixel(reference, x, y), P.pixel(native, *actual)
+
+    area = solid = 0
+    for expected, actual in scan(background.get('bounds')):
+        area += 1
+        if P.close_rgba(expected, colors + [255], 2):
+            solid += 1; need(P.close_rgba(actual, colors + [255], 2), 'OS display has not painted the current theme')
+    minimum = max(16, math.ceil(area / (16 if foreground else 4)))
+    need(solid >= minimum, 'shell readback lacks the current opaque theme')
+    observed = []
+    measured = regions + ([{'label': 'current Nora heading', 'bounds': background['bounds']}] if foreground else [])
+    for region in measured:
+        box, label = rectangle(region.get('bounds')), region['label']
+        minimum_width, minimum_height = (100, 20) if label == '#desktop-gesture-status' else (4, 64) if label == '#desktop-gesture-peek' else (12, 8) if label == 'current Nora heading' else (300, 60)
+        need(box['width'] >= minimum_width and box['height'] >= minimum_height, 'gesture shell proof covers a trivial rectangle')
+        compared, expected_colors, actual_colors = 0, set(), set()
+        for expected, actual in scan(box, 1):
+            compared += 1
+            need(P.close_rgba(expected, actual, 2), 'actual OS pixels differ from current HUD/peek/Nora readback')
+            if len(expected_colors) < 3: expected_colors.add(tuple(expected))
+            if len(actual_colors) < 3: actual_colors.add(tuple(actual))
+        need(len(expected_colors) == len(actual_colors) == 3, 'gesture shell region is a blank rectangle')
+        observed.append({'label': label, 'bounds': box, 'compared': compared, 'mismatched': 0, 'referenceColors': 3, 'nativeColors': 3})
+    expected_match = {'accepted': True, 'reasons': [], 'tolerance': 2,
+                      'theme': {'bounds': background['bounds'], 'css': background['css'], 'rgb': colors,
+                                'referencePixels': solid, 'mismatched': 0, 'minimum': minimum}, 'regions': observed}
+    need(shell.get('match') == expected_match, 'reported shell result differs from independently decoded pixels')
+    return expected_match
+
+
+def verify_capture(directory, row, facts, name):
+    need(row.get('filename') == 'mouse665-gestures-' + name + '.png' and row.get('pid') == facts['pid']
+         and row.get('source') == 'globalCapture.acquire(display)' and row.get('kind') == 'screen'
+         and row.get('backend') == 'desktopCapturer', 'actual installed native gesture capture required')
+    interval(row.get('startedAt'), facts['startedAt'], facts['completedAt'], 'capture start')
+    interval(row.get('capturedAt'), row['startedAt'], facts['completedAt'], 'actual OS acquisition')
+    W.native_capture(row, facts['pid'])
+    native = image(directory, row['filename'], row.get('sha256'), row.get('pixelSize'))
+    need(row.get('displayFilename') == row['filename'][:-4] + '-display.png', 'complete OS display PNG missing')
+    full = image(directory, row['displayFilename'], row.get('displaySha256'), row.get('screenPixelSize'))
+    display = rectangle(row.get('display', {}).get('bounds')); rectangle(row.get('contentBounds'))
+    mapping = row.get('mapping', {})
+    need(mapping.get('scaleX') == full['width'] / display['width'] and mapping.get('scaleY') == full['height'] / display['height'], 'display scale differs from actual PNG dimensions')
+    E.capture_geometry({**row, 'width': native['width'], 'height': native['height']})
+    crop = row['cropPixels']
+    if native['channels'] == full['channels']:
+        channels, width = native['channels'], native['width']
+        for y in range(native['height']):
+            offset = ((y + crop['y']) * full['width'] + crop['x']) * channels
+            need(native['pixels'][y * width * channels:(y + 1) * width * channels] == full['pixels'][offset:offset + width * channels], 'gesture crop is not the complete unscaled OS display region')
+    else:
+        for y in range(native['height']):
+            for x in range(native['width']):
+                need(P.pixel(native, x, y) == P.pixel(full, x + crop['x'], y + crop['y']), 'gesture crop pixels differ from the OS display')
+    match = shell_pixels(directory, row, native, LABELS[name])
+    attempts = row.get('attempts')
+    need(isinstance(attempts, list) and 1 <= len(attempts) <= 10, 'bounded native acquisition attempts required')
+    previous = -1
+    for index, attempt in enumerate(attempts):
+        need(attempt.get('sequence') == index + 1 and number(attempt.get('elapsedMs')) and previous <= attempt['elapsedMs'] <= 12000
+             and type(attempt.get('accepted')) is bool and attempt['accepted'] == (index == len(attempts) - 1), 'native acquisition exceeded its original deadline or continued after acceptance')
+        previous = attempt['elapsedMs']
+    need(attempts[-1].get('match') == match, 'selected OS frame differs from its final readback')
+    parking = row.get('parking', {})
+    need(parking.get('result', {}).get('postAccess') is True and parking['result'].get('warpResult') == 0
+         and all(number(parking.get('point', {}).get(key)) and number(parking.get('actual', {}).get(key))
+                 and abs(parking['point'][key] - parking['actual'][key]) <= 1 for key in ('x', 'y')), 'actual native pointer did not reach the neutral capture location')
+    return row
+
+
+def inputs(facts):
+    values = facts.get('nativeInputs'); pages = {page['id']: page for page in facts['initialPages']}
+    need(isinstance(values, list) and 25 <= len(values) <= 300, 'complete actual gesture native input ledger required')
+    previous, window = facts['startedAt'], None
+    for row in values:
+        need(row.get('source') == 'User32' and row.get('pid') == facts['pid'] and row.get('posted') is True
+             and type(row.get('webContentsId')) is int and row['webContentsId'] > 0, 'gesture input belongs to another installed process')
+        interval(row.get('at'), previous, facts['completedAt'], 'posted native input')
+        interval(row.get('observedAt'), row['at'], facts['completedAt'], 'observed native input'); previous = row['observedAt']
+        content, offset, local = rectangle(row.get('contentBounds')), row.get('viewOffset', {}), row.get('clientPoint', {})
+        need(number(row.get('zoom')) and 0 < row['zoom'] <= 5, 'actual native input zoom required')
+        for axis, extent in (('x', 'width'), ('y', 'height')):
+            need(number(local.get(axis)) and local[axis] >= 0 and number(offset.get(axis)) and type(row.get('point', {}).get(axis)) is int
+                 and 0 <= offset[axis] + local[axis] * row['zoom'] < content[extent]
+                 and row['point'][axis] == math.floor(content[axis] + offset[axis] + local[axis] * row['zoom'] + .5), 'gesture input does not map to the actual owned native view')
+        if row.get('tabId') is not None:
+            need(row['tabId'] in pages and row['webContentsId'] == pages[row['tabId']]['webContentsId'] and row.get('selector') == '#gesture-pad', 'page wheel target changed its live document owner')
+        else:
+            need(offset == {'x': 0, 'y': 0} and row.get('selector') in ('#desktops-button', '#desks-close', '#desktop-tray .desktop-list'), 'shell native input used an unrelated control')
+        if row.get('action') == 'click':
+            events = [event for event in row.get('events', []) if event.get('type') == 'click']
+            need(len(events) == 1 and events[0].get('trusted') is True and events[0].get('matches') is True
+                 and events[0].get('selector') == row.get('selector') and row['at'] <= events[0].get('at', 0) <= row['observedAt']
+                 and all(number(events[0].get(axis)) and abs(events[0][axis] - local[axis]) <= 2 for axis in ('x', 'y')), 'native click did not reach its actual trusted DOM control')
+        else:
+            need(row.get('action') == 'wheel' and row.get('phaseSource') == 'none' and row.get('physical') is False
+                 and all(type(row.get(key)) is int and abs(row[key]) <= 1200 for key in ('deltaX', 'deltaY'))
+                 and (row['deltaX'] == 0) != (row['deltaY'] == 0), 'bounded ordinary User32 wheel required; physical phases cannot be invented')
+            receipt = row.get('nativeReceipt', {}); request = receipt.get('request', {}); target = request.get('owner', {})
+            need(receipt.get('schema') == 1 and receipt.get('source') == 'User32 SendInput mouse wheel' and receipt.get('physical') is False
+                 and receipt.get('phaseSource') == 'none' and receipt.get('sent') == 1 and request.get('schema') == 1
+                 and request.get('deltaX') == row['deltaX'] and request.get('deltaY') == row['deltaY']
+                 and target.get('schema') == 1 and target.get('pid') == facts['pid']
+                 and type(target.get('hwnd')) is str and re.fullmatch(r'[1-9][0-9]*', target['hwnd'])
+                 and receipt.get('cursor') == request.get('point'), 'native wheel is missing its independently owned driver receipt')
+            physical = rectangle(target.get('clientBounds'))
+            need(all(type(value) is int for value in physical.values()), 'actual physical client pixels required')
+            for axis, extent in (('x', 'width'), ('y', 'height')):
+                scale = physical[extent] / content[extent]
+                need(.5 <= scale <= 4 and request['point'].get(axis) == math.floor(physical[axis] + (row['point'][axis] - content[axis]) * scale + .5),
+                     'User32 input point differs from the original owned client coordinate')
+            interval(receipt.get('postedAt'), row['at'], row['observedAt'], 'actual SendInput posting')
+            interval(receipt.get('completedAt'), receipt['postedAt'], row['observedAt'], 'actual SendInput completion')
+            observations = receipt.get('observations', {})
+            need(set(observations) == {'before', 'beforePost', 'after'}, 'wheel omitted a native ownership observation')
+            for value in observations.values(): W.wheel_observation(value, facts['pid'], target['hwnd'], physical)
+            if window is None: window = target['hwnd']
+            need(target['hwnd'] == window, 'native wheel crossed into another HWND')
+    return values
+
+
+def pages(before, after):
+    need(isinstance(before, list) and isinstance(after, list) and len(before) == len(after) == 8
+         and len({item.get('id') for item in before}) == len({item.get('webContentsId') for item in before}) == 8
+         and [item.get('index') for item in before] == list(range(1, 9)), 'eight distinct actual documents in two rooms required')
+    for old, new in zip(before, after):
+        P.verify_identity(old, new)
+        need(isinstance(old.get('viewport'), dict) and all(number(old['viewport'].get(key)) and old['viewport'][key] > 0 for key in ('width', 'height'))
+             and new.get('viewport') == old['viewport'], 'live document viewport changed during an overlay or gesture')
+
+
+def ui_clock(ui, facts):
+    interval(ui.get('at'), facts['startedAt'], facts['completedAt'], 'actual renderer observation')
+    need(number(ui.get('performanceNow')) and ui['performanceNow'] >= 0 and number(ui.get('timeOrigin')) and ui['timeOrigin'] > 0
+         and abs(ui['at'] - ui['timeOrigin'] - ui['performanceNow']) <= 5, 'renderer and process clocks do not describe the same observation')
+
+
+def snapshot(value, facts, room):
+    need(isinstance(value, dict), 'actual gesture snapshot missing')
+    pages(facts['initialPages'], value.get('pages'))
+    native, ui = value.get('native', {}), value.get('ui', {}); ui_clock(ui, facts)
+    need(ui.get('desktop') == room and ui.get('private') is False and native.get('shellVisible') is True, 'gesture snapshot lost its normal room or visible shell owner')
+    rectangle(native.get('content'))
+    rows = native.get('pages')
+    need(isinstance(rows, list) and len(rows) == 8 and [row.get('tabId') for row in rows] == [page['id'] for page in value['pages']], 'eight actual native view records required')
+    for start in (0, 4): F.native_views(rows[start:start + 4], value['pages'][start:start + 4])
+    visible = [row['tabId'] for row in rows if row['visible'] and row['parentVisible'] and row['cachedVisible'] and row['attached']]
+    need(visible == [page['id'] for page in value['pages'] if page['desk'] == room], 'actual visible native children differ from the four pages in the active room')
+    need(isinstance(native.get('order'), list) and native['order'].count('shell') == 1 and type(native.get('shellLast')) is bool
+         and native['shellLast'] == (native['order'][-1] == 'shell'), 'native shell z-order is not an actual child order observation')
+    return value
+
+
+def held(ui, rooms, physical=False):
+    feedback, hud, peek = ui.get('feedback', {}), ui.get('hud', {}), ui.get('peek', {})
+    packet = feedback.get('packet', {})
+    need(ui.get('held') is True and feedback.get('held') is True and feedback.get('visible') is True
+         and feedback.get('state') == hud.get('state') == packet.get('state') == 'held' and hud.get('hidden') is False
+         and hud.get('opacity') == 1 and peek.get('hidden') is False and peek.get('room') == rooms[1]
+         and packet.get('from') == rooms[0] and packet.get('to') == rooms[1] and packet.get('direction') == 'left'
+         and packet.get('surface') == 'page' and packet.get('physical') is physical and packet.get('fadeMs') == 1000,
+         'held gesture lost its real lifetime, room label or adjacent-room peek')
+    need(isinstance(packet.get('id'), str) and packet['id'] and number(packet.get('progress')) and 0 <= packet['progress'] <= 1, 'actual gesture identity/progress required')
+    descriptors = packet.get('rooms')
+    need(isinstance(descriptors, list) and len(descriptors) == 2 and [room.get('id') for room in descriptors] == rooms
+         and [room.get('name') for room in descriptors] == ['65 Работа', '65 Видео'] and all(type(room.get('number')) is int and room['number'] > 0 for room in descriptors)
+         and descriptors[1]['number'] == descriptors[0]['number'] + 1, 'two actual adjacent named room descriptors required')
+    need(all(room['name'] in hud.get('text', '') and str(room['number']) in hud['text'] for room in descriptors)
+         and feedback.get('text') == hud['text'], 'visible label omitted the current or adjacent room name/number')
+    need(physical is False and packet.get('native') is None, 'ordinary Windows wheel must not claim physical contact phases')
+    return packet
+
+
+def hidden(ui):
+    need(ui.get('held') is False and ui.get('hud', {}).get('hidden') is True and ui.get('peek', {}).get('hidden') is True
+         and ui.get('peek', {}).get('images') == [] and ui.get('feedback', {}).get('held') is False
+         and ui['feedback'].get('packet') is None, 'hidden/private/locked feedback retained a label or cached normal pixels')
+
+
+def release_timing(gesture):
+    released, at700, after = gesture['released']['ui'], gesture['at700'], gesture['after']['ui']
+    packet = released.get('feedback', {}).get('packet', {})
+    need(released.get('held') is False and released.get('feedback', {}).get('state') == 'released'
+         and released.get('hud', {}).get('hidden') is False and packet.get('native') is None and packet.get('physical') is False
+         and packet.get('reason') == 'wheel-quiet' and packet.get('fadeMs') == 1000 and packet.get('state') == 'released',
+         'ordinary wheel quiet must release the visible label without claiming physical finger release')
+    at, last = packet.get('releasedAt'), packet.get('lastInputAt')
+    need(number(at) and number(last) and 280 <= at - last <= 400 and gesture['cadence'][-1]['at'] <= last <= gesture['streamStoppedAt']
+         and gesture['streamStoppedAt'] <= at <= released['at'], 'release does not follow the observed final input and unchanged280ms quiet interval')
+    need(at700.get('hud', {}).get('hidden') is False and at700.get('feedback', {}).get('packet', {}).get('releasedAt') == at
+         and 650 <= at700['at'] - at <= 850 and at700['desktop'] == released['desktop'], 'label did not remain visible700ms after wheel quiet')
+    events = after.get('feedback', {}).get('events', [])
+    hidden_events = [event for event in events if event.get('state') == 'hidden' and number(event.get('at')) and event['at'] >= at]
+    fading = [event for event in events if event.get('state') == 'fading' and event.get('id') == packet.get('id')]
+    need(hidden_events and 1000 <= hidden_events[-1]['at'] - at <= 1200 and fading
+         and 780 <= fading[-1].get('at', 0) - at <= 1000 and fading[-1]['at'] <= hidden_events[-1]['at'],
+         'actual label did not fade and hide about one second after wheel quiet')
+    hidden(after)
+
+
+def exact_value(left, right):
+    """JSON equality without Python's bool/int or int/float aliases."""
+    if type(left) is not type(right): return False
+    if isinstance(left, dict): return left.keys() == right.keys() and all(exact_value(left[key], right[key]) for key in left)
+    if isinstance(left, list): return len(left) == len(right) and all(exact_value(a, b) for a, b in zip(left, right))
+    return left == right
+
+
+def single_native(value, facts, scope):
+    need(isinstance(value, dict) and type(value.get('sequence')) is int and value['sequence'] >= 0, 'single-grid native observation/order missing')
+    interval(value.get('at'), facts['startedAt'], facts['completedAt'], 'single-grid native observation')
+    rows = value.get('pages')
+    need(type(value.get('count')) is int and isinstance(rows, list) and value['count'] == len(rows) >= 8
+         and isinstance(value.get('project'), str) and value.get('activeRoom') in facts['rooms'], 'single-grid whole native map missing')
+    ids, contents = [], set()
+    for row in rows:
+        need(isinstance(row, dict) and isinstance(row.get('id'), str) and row['id'] and row.get('key') == row['id'], 'single-grid actual native map key differs')
+        need(type(row.get('webContentsId')) is int and row['webContentsId'] > 0 and row['webContentsId'] != scope['shellWebContentsId']
+             and row['webContentsId'] not in contents and type(row.get('navigationEpoch')) is int and row['navigationEpoch'] >= 0,
+             'single-grid native identity must be a distinct actual integer')
+        ids.append(row['id']); contents.add(row['webContentsId'])
+        need(row.get('desk') is None or isinstance(row.get('desk'), str) and row['desk'], 'single-grid room membership malformed')
+        need(all(isinstance(row.get(key), str) for key in ('project', 'requestedURL', 'url', 'error')) and row['requestedURL'], 'single-grid native URL/project/error observation missing')
+        need(all(row.get(key) is True for key in ('samePage', 'sameWebContents', 'recordSamePage')) and row.get('destroyed') is False
+             and all(type(row.get(key)) is bool for key in ('loading', 'mainFrameLoading')), 'single-grid live Page/WebContents object was replaced or lost')
+    need(ids == sorted(set(ids)), 'single-grid complete native map is duplicated or reordered')
+    return {row['id']: row for row in rows}
+
+
+def single_room(value, saved, facts, classic):
+    ui_clock(value, facts)
+    room, before = value.get('room', {}), saved.get('room', {})
+    need(value.get('desktop') == saved.get('desktop') == room.get('desktopId') and value.get('private') is False
+         and room.get('switching') is False and value.get('nora', {}).get('open') is False and value.get('overlay') is False,
+         'single-grid observation left the settled normal origin room')
+    for key in ('desktopId', 'tree', 'slots', 'pinnedPanes', 'tabOrder', 'active', 'focusPane', 'focusAI'):
+        need(key in room and key in before and exact_value(room[key], before[key]), 'single-grid saved room changed: ' + key)
+    need(room.get('classicTabId') == classic and room.get('mode') == ('classic' if classic else 'grid'), 'single-grid classic/view-mode precondition differs')
+
+
+def single_pages(before, after):
+    need(isinstance(before, list) and isinstance(after, list) and len(before) == len(after) == 8, 'single-grid requires every one of the eight real documents')
+    for old, new in zip(before, after):
+        for row in (old, new):
+            need(type(row.get('index')) is int and type(row.get('webContentsId')) is int and row['webContentsId'] > 0
+                 and type(row.get('navigationEpoch')) is int and row['navigationEpoch'] >= 0, 'single-grid document integer identity changed type')
+        P.verify_identity(old, new)
+        need(isinstance(new.get('viewport'), dict) and all(number(new['viewport'].get(key)) and new['viewport'][key] > 0 for key in ('width', 'height')), 'single-grid actual viewport missing')
+
+
+def single_views(value, page_rows, visible):
+    need(isinstance(value, dict) and value.get('shellVisible') is True, 'single-grid native shell lost its owner')
+    rectangle(value.get('content')); rows = value.get('pages')
+    need(isinstance(rows, list) and len(rows) == 8 and [row.get('tabId') for row in rows] == [page['id'] for page in page_rows], 'single-grid native views omitted a document')
+    for row, page in zip(rows, page_rows):
+        need(type(row.get('webContentsId')) is int and type(row.get('index')) is int and row['webContentsId'] == page['webContentsId'] and row['index'] == page['index'], 'single-grid native view integer owner differs')
+    for start in (0, 4): F.native_views(rows[start:start + 4], page_rows[start:start + 4])
+    need([row['tabId'] for row in rows if row['visible'] and row['parentVisible'] and row['cachedVisible'] and row['attached']] == visible, 'single-grid actual visible native children differ')
+    need(isinstance(value.get('order'), list) and value['order'].count('shell') == 1 and type(value.get('shellLast')) is bool
+         and value['shellLast'] == (value['order'][-1] == 'shell'), 'single-grid shell child ordering missing')
+
+
+def single_view_returns(facts, native_inputs):
+    proof = facts.get('singleViewReturns', {}); scope = proof.get('scope', {})
+    need(type(proof.get('schema')) is int and proof['schema'] == 1 and proof.get('complete') is True and proof.get('phaseSource') == 'wheel-quiet'
+         and proof.get('physicalReleaseObserved') is False and type(proof.get('quietMs')) is int and proof['quietMs'] == 280,
+         'mandatory actual single-view-to-same-room-grid wheel proof missing')
+    need(scope.get('platform') == 'win32' and scope.get('version') == '6.0.65' and type(scope.get('pid')) is int and scope['pid'] == facts['pid']
+         and type(scope.get('shellWebContentsId')) is int and scope['shellWebContentsId'] > 0, 'single-grid actual process/shell scope differs')
+    rows, requests = proof.get('cases'), facts.get('swipeRequests')
+    need(isinstance(rows, list) and len(rows) == 2 and [row.get('direction') for row in rows] == ['left', 'right'], 'both accepted horizontal directions are mandatory')
+    need(isinstance(requests, list) and 2 <= len(requests) <= 512, 'actual main-process swipe request ledger missing')
+    observations, consumed, previous_end, previous_request_end = [proof.get('before')], set(), facts['startedAt'], 0
+    original = single_native(proof['before'], facts, scope)
+    anchors = facts['initialPages'] + facts['originalPages']
+    need(len(anchors) == len(original) and {row['id'] for row in anchors} == set(original), 'single-grid native map omits original or fixture pages')
+    for page in anchors:
+        need(type(page.get('webContentsId')) is int and page['webContentsId'] > 0 and type(page.get('navigationEpoch')) is int and page['navigationEpoch'] >= 0, 'single-grid original identity anchor is not an integer')
+        old = original[page['id']]
+        need(all(exact_value(old[key], page[key]) for key in ('webContentsId', 'url', 'navigationEpoch')), 'single-grid original native map differs from its actual page anchor')
+
+    def acknowledge(ack, action, page, count, calibration=False):
+        need(isinstance(ack, dict) and ack.get('tabId') == page['id'] and type(ack.get('webContentsId')) is int and ack['webContentsId'] == page['webContentsId']
+             and ack.get('identity') == page['identity'] and exact_value(ack.get('timeOrigin'), page['timeOrigin'])
+             and type(ack.get('start')) is int and ack['start'] == count and type(ack.get('count')) is int and ack['count'] == count + 1,
+             'single-grid trusted event belongs to another live document or counter')
+        interval(ack.get('at'), action['at'], facts['completedAt'], 'actual page wheel acknowledgement')
+        events = ack.get('events'); need(isinstance(events, list) and len(events) == 1, 'single-grid native post did not reach exactly one original page event')
+        event = events[0]
+        need(event.get('trusted') is True and event.get('target') == 'gesture-pad' and number(event.get('deltaX')) and event['deltaX'] != 0
+             and type(event.get('deltaMode')) is int and event['deltaMode'] in (0, 1, 2) and number(event.get('deltaY')) and event['deltaY'] == 0,
+             'single-grid wheel was untrusted, vertical or missed the actual page target')
+        interval(event.get('at'), action['at'], ack['at'], 'trusted page wheel event')
+        return event
+
+    def observed(value, saved, classic, visible):
+        need(isinstance(value, dict), 'single-grid original observation missing')
+        interval(value.get('startedAt'), facts['startedAt'], facts['completedAt'], 'single-grid snapshot start')
+        interval(value.get('completedAt'), value['startedAt'], facts['completedAt'], 'single-grid snapshot completion')
+        observations.extend([value.get('retention'), value.get('retentionAfter')])
+        single_pages(facts['initialPages'], value.get('pages')); single_room(value.get('ui', {}), saved, facts, classic)
+        single_views(value.get('native'), value['pages'], visible)
+        need(value['startedAt'] <= value['ui']['at'] <= value['completedAt'] and value['retentionAfter']['activeRoom'] == value['ui']['desktop'], 'single-grid asynchronous readback crossed its owner or interval')
+
+    for index, row in enumerate(rows):
+        origin, neighbor = facts['rooms'][index], facts['rooms'][1-index]; page = facts['initialPages'][index*4]; visible = [value['id'] for value in facts['initialPages'][index*4:index*4+4]]
+        need(row.get('originRoom') == origin and row.get('adjacentRoom') == neighbor and row.get('classicTabId') == page['id']
+             and row.get('complete') is True and row.get('stage') == 'complete', 'single-grid direction lacks an actual available counterfactual neighbor or completed own case')
+        interval(row.get('startedAt'), previous_end, facts['completedAt'], 'single-grid case start'); interval(row.get('completedAt'), row['startedAt'], facts['completedAt'], 'single-grid case completion'); previous_end = row['completedAt']
+        baseline, before, returned, after = (row.get(key, {}) for key in ('baseline', 'before', 'returned', 'after')); saved = baseline.get('ui', {})
+        room = saved.get('room', {}); slots = room.get('slots'); order = room.get('tabOrder')
+        preset_four = {'axis': 'x', 'ratio': .5, 'a': {'axis': 'y', 'ratio': .5, 'a': {'id': 'p1'}, 'b': {'id': 'p2'}},
+                       'b': {'axis': 'y', 'ratio': .5, 'a': {'id': 'p3'}, 'b': {'id': 'p4'}}}
+        need(exact_value(room.get('tree'), preset_four) and isinstance(slots, dict) and list(slots) == ['p1', 'p2', 'p3', 'p4'] and list(slots.values()) == visible
+             and room.get('pinnedPanes') == {} and room.get('active') in slots and isinstance(order, list) and len(set(order)) == len(order)
+             and set(order) == set(visible) and room.get('focusPane') == '' and room.get('focusAI') is False and saved.get('desktop') == origin,
+             'single-grid baseline is not the saved four-page room arrangement')
+        observed(baseline, saved, '', visible); snapshot({'native': baseline['native'], 'pages': baseline['pages'], 'ui': saved}, facts, origin)
+        observed(before, saved, page['id'], [page['id']]); observed(returned, saved, '', visible); observed(after, saved, '', visible)
+        for value in (returned, after):
+            need(exact_value(value['native']['pages'], baseline['native']['pages']), 'single-grid did not restore the actual saved native view geometry')
+            pages(baseline['pages'], value['pages'])
+        entry, context = row.get('entry', {}), row.get('entry', {}).get('context', {})
+        need(entry.get('shown') is True and context.get('accepted') is True, 'single-grid production classic entry or awaited context ACK missing')
+        interval(entry.get('requestedAt'), baseline['completedAt'], before['startedAt'], 'actual classic entry')
+        interval(context.get('startedAt'), entry['requestedAt'], context.get('completedAt', -1), 'actual classic context submission')
+        interval(context.get('completedAt'), context['startedAt'], before['startedAt'], 'actual classic context acknowledgement')
+        single_views(entry.get('native'), before['pages'], [page['id']])
+        calibration = row.get('calibration', {}); calibration_index = calibration.get('inputIndex')
+        need(type(calibration_index) is int and 0 <= calibration_index < len(native_inputs) and calibration_index not in consumed, 'single-grid calibration does not bind an original input position'); consumed.add(calibration_index)
+        action = native_inputs[calibration_index]
+        need(action.get('action') == 'wheel' and action.get('tabId') == page['id'] and action['deltaX'] == 2 and action['deltaY'] == 0, 'single-grid calibration is not the original owned horizontal User32 post')
+        count = calibration.get('beforeCount'); need(type(count) is int and count >= 0, 'single-grid original diagnostic counter missing')
+        sample = acknowledge(calibration.get('ack'), action, page, count, True); count += 1
+        ui_clock(calibration.get('quiet', {}), facts)
+        need(calibration['quiet']['at'] - sample['at'] > 280 and calibration['quiet'].get('hud', {}).get('hidden') is True
+             and calibration['quiet']['at'] <= baseline['startedAt'], 'single-grid calibration did not finish before the measured precondition')
+        posts = row.get('posts'); need(isinstance(posts, list) and 10 <= len(posts) <= 48, 'single-grid actual continuous native input ledger missing')
+        need([post.get('index') for post in posts] == list(range(calibration_index+1, calibration_index+1+len(posts))), 'single-grid input positions were skipped or reordered')
+        last_at, tail, delta, native_grid_seen, request_end = None, [], None, False, row.get('requestsEnd')
+        request_start = row.get('requestsStart')
+        need(type(request_start) is int and type(request_end) is int and previous_request_end <= request_start < request_end <= len(requests)
+             and request_end == request_start + 1, 'single-grid must own exactly one original main-process request'); previous_request_end = request_end
+        request = requests[request_start]; packet = request.get('packet', {})
+        need(exact_value(row.get('request'), packet) and isinstance(packet.get('id'), str) and packet['id'] and packet.get('source') == 'trusted-wheel'
+             and packet.get('surface') == 'page' and packet.get('direction') == row['direction'] and packet.get('from') == packet.get('to') == origin
+             and packet.get('returnToGrid') is True and packet.get('classicTabId') == packet.get('tabId') == page['id'], 'single-grid main request selected a neighbor or another page')
+        gesture = packet.get('gesture', {})
+        need(gesture.get('direction') == row['direction'] and gesture.get('axis') == 'x' and type(gesture.get('count')) is int and gesture['count'] >= 2
+             and number(gesture.get('distance')) and gesture['distance'] >= 112, 'single-grid request lacks the actual horizontal recognizer threshold')
+        for post_number, post in enumerate(posts):
+            position = post.get('index'); need(type(position) is int and position not in consumed, 'single-grid native input reused or changed integer type'); consumed.add(position); action = native_inputs[position]
+            need(action.get('tabId') == page['id'] and action.get('action') == 'wheel' and action['deltaY'] == 0 and action['phaseSource'] == 'none' and action['physical'] is False, 'single-grid tail left its actual User32 page target')
+            target = post.get('target', {})
+            need(set(target) == {'selector', 'tabId', 'webContentsId', 'contentBounds', 'viewOffset', 'zoom', 'clientPoint', 'point'}
+                 and exact_value(target, {key: action[key] for key in target}), 'single-grid remeasured target differs from the original native input')
+            pre = post.get('preInput', {}); native_before = pre.get('native', {}); before_rows = native_before.get('pages', [])
+            is_classic, is_grid = exact_value(before_rows, before['native']['pages']), exact_value(before_rows, baseline['native']['pages'])
+            need(is_classic or is_grid, 'single-grid input is not bound to an actual classic or restored native layout')
+            need((post_number != 0 or is_classic) and (not native_grid_seen or is_grid), 'single-grid input skipped classic or reverted after a native grid return')
+            native_grid_seen = native_grid_seen or is_grid
+            visible_before = [item['tabId'] for item in before_rows if item['visible'] and item['parentVisible'] and item['cachedVisible'] and item['attached']]
+            single_views(native_before, before['pages'], visible_before)
+            selected = next((item for item in before_rows if item['tabId'] == page['id']), {})
+            need(page['id'] in visible_before and exact_value(target['viewOffset'], selected.get('actualBounds'))
+                 and exact_value(target['contentBounds'], native_before.get('content')), 'single-grid actual pre-post native Page bounds differ from the User32 point')
+            interval(pre.get('at'), row['startedAt'], action['at'], 'single-grid pre-post native target observation')
+            observations.append(pre.get('retention')); need(pre['retention']['activeRoom'] == origin, 'single-grid pre-post actual bank owner changed')
+            event = acknowledge(post.get('ack'), action, page, count); count += 1
+            need((1 if row['direction'] == 'left' else -1) * event['deltaX'] > 0, 'single-grid native wheel did not exercise its stated horizontal direction')
+            if last_at is None:
+                need(action['at'] >= before['completedAt'], 'single-grid native input preceded the one-view/context precondition'); delta = action['deltaX']
+            else:
+                need(0 <= event['at'] - last_at <= 280 and action['deltaX'] == delta, 'single-grid tail is a fresh, reversed or interrupted gesture')
+            last_at = event['at']; observations.append(post.get('retention'))
+            need(post.get('bankActive') == origin and post['retention']['activeRoom'] == origin, 'single-grid actual room bank moved during the continuing input')
+            state = post.get('state', {}); classic = state.get('room', {}).get('classicTabId'); need(classic in ('', page['id']), 'single-grid tail selected another classic page')
+            single_room(state, saved, facts, classic); need(state['at'] >= post['ack']['at'], 'single-grid state predates its actual event ACK')
+            if exact_value(post.get('native', {}).get('pages'), baseline['native']['pages']): native_grid_seen = True
+            need(type(post.get('requestsEnd')) is int and request_start <= post['requestsEnd'] <= request_end, 'single-grid tail dispatched another room request')
+            need('afterReturn' not in post or post['afterReturn'] is True, 'single-grid returned-tail marker changed its actual boolean type')
+            if post.get('afterReturn') is True:
+                need(classic == '' and event['at'] >= returned['ui']['at'], 'single-grid tail was counted before the actual restored-grid acknowledgement')
+                single_views(post.get('native'), before['pages'], visible)
+                need(exact_value(post['native']['pages'], baseline['native']['pages']), 'single-grid continuing input changed the restored native grid')
+                tail.append(event['at'])
+            else:
+                need(not tail, 'single-grid returned tail reverted to its pre-return state')
+        need(len(tail) >= 8 and tail[-1] - tail[0] >= 560, 'single-grid lacks continuing trusted wheel input beyond the return')
+        interval(request.get('at'), native_inputs[posts[0]['index']]['at'], returned['ui']['at'], 'actual main single-grid request')
+        interval(row.get('streamStoppedAt'), posts[-1]['ack']['at'], facts['completedAt'], 'single-grid input stream stops')
+        for value in (returned, after):
+            result = value['ui'].get('gesture', {}).get('lastResult', {})
+            need(result.get('id') == packet['id'] and result.get('from') == result.get('to') == origin
+                 and result.get('completed') is False and result.get('returnedToGrid') is True, 'single-grid renderer/main completion ACK missing or changed')
+        need(returned.get('complete') is True, 'single-grid return observation did not complete')
+        quiet, ack = row.get('quiet', {}), row.get('quiet', {}).get('ack', {})
+        need(ack.get('tabId') == page['id'] and type(ack.get('webContentsId')) is int and ack['webContentsId'] == page['webContentsId']
+             and ack.get('identity') == page['identity'] and exact_value(ack.get('timeOrigin'), page['timeOrigin'])
+             and type(ack.get('start')) is int and type(ack.get('count')) is int and ack['start'] == ack['count'] == count and ack.get('events') == [],
+             'single-grid quiet window lost its original document or hid later wheel events')
+        interval(ack.get('at'), row['streamStoppedAt'], quiet.get('observedAt', -1), 'actual final wheel observation')
+        need(ack['at'] - last_at >= 280 and quiet['observedAt'] <= after['startedAt'] <= after['completedAt'] <= row['completedAt'], 'single-grid final snapshot preceded observed wheel quiet')
+
+    observations.append(proof.get('after'))
+    need(all(isinstance(value, dict) for value in observations), 'single-grid original native observation omitted')
+    observations.sort(key=lambda value: value.get('sequence', -1))
+    need([value.get('sequence') for value in observations] == list(range(len(observations))), 'single-grid native retention ledger is incomplete or duplicated')
+    previous = None
+    for value in observations:
+        current = single_native(value, facts, scope)
+        if previous is not None:
+            need(list(current) == list(previous[1]) and value['project'] == previous[0]['project'] and value['at'] >= previous[0]['at'], 'single-grid native map membership or chronological identity changed')
+            for key, old in previous[1].items():
+                now = current[key]
+                need(all(exact_value(now[name], old[name]) for name in ('key', 'id', 'project', 'desk', 'requestedURL', 'webContentsId', 'navigationEpoch', 'error')),
+                     'single-grid original native Page/WebContents/navigation/data identity changed')
+                need(not now['mainFrameLoading'] or old['mainFrameLoading'], 'single-grid started a new navigation in an old page')
+                need(now['url'] == old['url'] or old['mainFrameLoading'] and now['url'] == old['requestedURL'], 'single-grid old page navigated to another target')
+        previous = (value, current)
+    reset = proof.get('observerReset', {})
+    need(reset.get('tabId') == facts['initialPages'][0]['id'] and type(reset.get('before')) is int and reset['before'] == rows[0]['quiet']['ack']['count']
+         and type(reset.get('after')) is int and reset['after'] == 0, 'single-grid old diagnostic events were not preserved before the following calibration')
+    interval(reset.get('at'), rows[-1]['completedAt'], proof.get('completedAt', -1), 'fixture-only event observer reset')
+    need(proof['completedAt'] <= facts.get('pageGesture', {}).get('before', {}).get('ui', {}).get('at', -1), 'the unchanged grid-to-neighbor proof must follow both single-grid cases')
+    return proof
+
+
+def opening(nora, facts):
+    trace = nora.get('trace', {}); click = trace.get('click', {}); rows = trace.get('frames')
+    need(trace.get('done') is True and click.get('trusted') is True and number(click.get('at')) and number(click.get('timeOrigin'))
+         and isinstance(rows, list) and 5 <= len(rows) <= 240, 'complete actual trusted-click animation frame trace required')
+    absolute_click = click['timeOrigin'] + click['at']
+    need(nora['click']['at'] - 1 <= absolute_click <= nora['click']['observedAt'] + 1, 'animation trace did not start at the posted native click')
+    moving, previous_time, previous_progress = [], click['at'], 0
+    for row in rows:
+        need(number(row.get('at')) and previous_time <= row['at'] and number(row.get('stamp')) and 0 <= row['stamp'] <= row['at'], 'animation frames were selected or reordered')
+        interval(click['timeOrigin'] + row['at'], absolute_click, nora['opened']['ui']['at'] + 1, 'animation frame')
+        previous_time = row['at']; progress = row.get('progress')
+        need(row.get('holdsNative') is False, 'Nora froze its live native pages during animation')
+        if progress is None:
+            # The complete RAF trace can include a closed dialog before the
+            # compositor ACK; its actual DOM rectangle may still be zero-sized.
+            bounds = row.get('bounds', {})
+            need(not moving and row.get('state') == 'closed'
+                 and all(number(bounds.get(key)) for key in ('x', 'y', 'width', 'height'))
+                 and bounds['width'] >= 0 and bounds['height'] >= 0, 'animation lost its progress or valid pre-motion geometry')
+            continue
+        rectangle(row.get('bounds'))
+        need(number(progress) and previous_progress <= progress <= 1, 'Nora animation jumped backwards or used invalid progress')
+        previous_progress = progress
+        if 0 < progress < 1:
+            need(row.get('overlay') is True, 'moving Nora frame was not presented in the live shell')
+            matrix = re.fullmatch(r'(matrix|matrix3d)\(([^)]+)\)', row.get('transform', ''))
+            need(matrix, 'moving Nora panel lacks an actual CSS translation matrix')
+            values = [float(item.strip()) for item in matrix[2].split(',')]
+            translation = 5 if matrix[1] == 'matrix' else 13
+            expected = [1, 0, 0, 1, 0, 0] if matrix[1] == 'matrix' else [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1]
+            need(len(values) == len(expected) and all(number(value) for value in values)
+                 and all(index == translation or abs(values[index] - value) <= .0001 for index, value in enumerate(expected))
+                 and abs(values[translation] - row['bounds']['height'] * (1 - progress)) <= 2, 'Nora was scaled, warped or detached from its measured slide progress')
+            moving.append(row)
+    delay = moving[0]['at'] - click['at'] if moving else None
+    need(len(moving) >= 3 and delay == nora.get('firstMovingDelayMs') and 0 <= delay <= 150
+         and all(row.get('state') == 'open' and row.get('progress') == 1 for row in rows[-2:]), 'Nora first motion exceeded150ms or omitted its complete animation')
+    ui = nora['opened']['ui']['nora']; motion = ui.get('motion', {})
+    need(ui.get('open') is True and ui.get('preparing') is False and ui.get('presentation') == 'live-overlay'
+         and ui.get('usesLivePages') is True and ui.get('holdsNative') is False
+         and motion.get('kind') == 'slide' and motion.get('state') == 'open' and motion.get('progress') == 1 and motion.get('translateY') == 0,
+         'Nora did not complete its live slide presentation')
+    complete = [event for event in ui.get('diagnostics', {}).get('events', []) if event.get('event') == 'complete' and event.get('to') == 1]
+    need(complete and number(complete[-1].get('performanceNow')), 'actual animation-completion event required')
+    finished = click['timeOrigin'] + complete[-1]['performanceNow']
+    need(absolute_click <= finished <= nora['opened']['ui']['at'] + 1, 'animation completion belongs to another click')
+    captured = facts['pageCaptures']; count = nora.get('captureCountBefore')
+    need(type(count) is int and 0 <= count <= len(captured) and all(row['at'] <= nora['before']['ui']['at'] + 2 for row in captured[:count])
+         and all(row['at'] >= nora['before']['ui']['at'] - 2 for row in captured[count:])
+         and isinstance(nora.get('captureCalls'), list) and nora['captureCalls'] == captured[count:count + len(nora['captureCalls'])], 'opening capture ledger was truncated or selected from another interval')
+    need(all(row['at'] >= finished - 2 for row in captured[count:]), 'guest screenshot prework delayed the first Nora animation')
+
+
+def verify(directory, summary, owner, account):
+    facts = read(directory, 'mouse665-gestures.json'); E.binding(facts, summary)
+    need(facts.get('schema') == 1 and facts.get('version') == '6.0.65' and facts.get('mode') == 'write'
+         and facts.get('platform') == 'win32' and facts.get('arch') == 'x64' and facts.get('actualInstalled') is True
+         and facts.get('passed') is True and facts.get('pid') == owner['pid'] and owner.get('checks', {}).get('gestures') == facts,
+         'raw gesture evidence differs from its actual installed owner process')
+    interval(facts.get('startedAt'), owner['startedAt'], owner['completedAt'], 'gesture helper start')
+    interval(facts.get('completedAt'), facts['startedAt'], min(owner['completedAt'], facts['startedAt'] + 240000), 'gesture helper completion')
+    need(facts.get('phaseSource') == 'wheel-quiet' and facts.get('physicalReleaseObserved') is False
+         and facts.get('limitations') == ['User32 posts ordinary wheel deltas without physical contact phases; quiet detection is not finger release',
+         'The label follows continuing wheel input and fades1000ms after wheel-quiet',
+         'Lock clearing dispatches the Electron lock-screen notification; it does not lock the CI desktop'], 'native fixture limitations must remain explicit')
+    rooms = facts.get('rooms'); need(isinstance(rooms, list) and len(rooms) == len(set(rooms)) == 2 and all(isinstance(room, str) and room for room in rooms), 'two distinct adjacent fixture rooms required')
+    pages(facts.get('initialPages'), facts.get('initialPages'))
+    need([page['desk'] for page in facts['initialPages']] == [rooms[0]] * 4 + [rooms[1]] * 4
+         and re.fullmatch(r'http://127\.0\.0\.1:[1-9][0-9]{0,4}', facts.get('fixtureOrigin', ''))
+         and all(page['url'] == facts['fixtureOrigin'] + '/page/' + str(page['index']) + '/' for page in facts['initialPages']), 'eight live documents belong to another HTTP fixture or room')
+    native_inputs = inputs(facts)
+    single_view_returns(facts, native_inputs)
+    captures = facts.get('captures'); need(isinstance(captures, list) and len(captures) == 3, 'three actual HUD/Nora OS captures required')
+    by_capture = {name: verify_capture(directory, capture, facts, name) for name, capture in zip(CAPTURES, captures)}
+    page_captures = facts.get('pageCaptures'); need(isinstance(page_captures, list) and len(page_captures) <= 256, 'bounded full guest-capture ledger required')
+    previous = facts['startedAt']
+    for capture in page_captures:
+        interval(capture.get('at'), previous, facts['completedAt'], 'observed guest capture'); previous = capture['at']
+        need(set(capture) == {'at', 'tabId', 'webContentsId'} and any(capture['tabId'] == page['id'] and capture['webContentsId'] == page['webContentsId'] for page in facts['initialPages'] + facts.get('originalPages', [])), 'capture observer used another guest document')
+    gesture, nora, wheel = facts.get('pageGesture', {}), facts.get('nora', {}), facts.get('noraWheel', {})
+    need(gesture.get('phaseSource') == 'wheel-quiet' and gesture.get('physicalReleaseObserved') is False, 'actual Windows gesture boundary differs')
+    for label in ('before', 'first'): snapshot(gesture.get(label), facts, rooms[0])
+    for label in ('selected', 'released', 'after'): snapshot(gesture.get(label), facts, rooms[1])
+    continuing = gesture.get('continuing', {}); current = continuing.get('ui', {}).get('desktop')
+    need(current in rooms, 'continuing native wheel selected another room'); snapshot(continuing, facts, current)
+    ui_clock(gesture.get('at700', {}), facts)
+    first, continued = held(gesture['first']['ui'], rooms), held(continuing['ui'], rooms)
+    need(first['id'] == continued['id'] and continuing['ui']['at'] - gesture['first']['ui']['at'] >= 2400
+         and continuing['native']['shellLast'] is True, 'continuing native wheel lost its room label before the final input')
+    cadence = gesture.get('cadence')
+    need(isinstance(cadence, list) and 20 <= len(cadence) <= 250 and all(row in native_inputs for row in cadence)
+         and cadence[0]['at'] <= continuing['ui']['at'] <= cadence[-1]['observedAt']
+         and cadence[-1]['observedAt'] <= gesture.get('streamStoppedAt', 0), 'bounded actual continuing wheel cadence missing')
+    positions = [native_inputs.index(row) for row in cadence]
+    need(positions == list(range(positions[0], positions[0] + len(cadence))), 'continuous wheel stream skipped or reordered a native post')
+    calibration, first_input, observed = gesture.get('calibrationInput', {}), gesture.get('small', {}), gesture.get('calibration', {})
+    need(calibration in native_inputs and first_input in native_inputs and calibration.get('deltaX') == 2 and calibration.get('deltaY') == 0
+         and observed.get('trusted') is True and observed.get('target') == 'gesture-pad' and number(observed.get('deltaX')) and observed['deltaX'] != 0
+         and calibration['at'] <= observed.get('at', 0) <= first_input['at'], 'actual trusted horizontal wheel calibration missing')
+    sign = 1 if observed['deltaX'] > 0 else -1
+    need(first_input['deltaY'] == 0 and 1 <= sign * first_input['deltaX'] <= 1200 and all(row.get('deltaX') == first_input['deltaX'] and row.get('deltaY') == 0 for row in cadence),
+         'continuous native cadence changed its calibrated direction or wheel units')
+    need(first_input['at'] <= gesture['first']['ui']['at'] <= cadence[0]['at'] and gesture['selected']['ui']['feedback']['packet']['current'] == rooms[1],
+         'label/selection did not follow the actual native input sequence')
+    count = gesture.get('captureCountBefore')
+    need(type(count) is int and 0 <= count <= len(page_captures) and all(row['at'] <= gesture['before']['ui']['at'] + 2 for row in page_captures[:count])
+         and not any(gesture['before']['ui']['at'] <= row['at'] <= gesture['selected']['ui']['at'] for row in page_captures), 'neighbor peek captured guest pages on the input path')
+    release_timing(gesture)
+    peek = gesture['selected']['ui']['peek']; box = rectangle(peek.get('bounds')); content = gesture['selected']['native']['content']
+    need(10 <= content['width'] - box['x'] <= 42 and box['width'] >= 176 and box['height'] >= 108, 'adjacent room peek is not a small live-workspace edge preview')
+    cached, images = gesture.get('cached'), peek.get('images')
+    need(isinstance(cached, list) and isinstance(images, list) and len(cached) == len(images) == 4
+         and {row.get('tabId') for row in cached} == {page['id'] for page in facts['initialPages'][4:]}, 'four actual cached adjacent-room frames required')
+    for index, (row, image_row) in enumerate(zip(cached, images)):
+        need(row.get('filename') == 'mouse665-gestures-peek-' + str(index) + '.jpg', 'owned cached JPEG name differs')
+        raw = E.regular(directory, row['filename'], 512 * 1024).read_bytes(); width, height = F.jpeg_dimensions(raw)
+        page = next(page for page in facts['initialPages'] if page['id'] == row['tabId'])
+        need(E.sha(raw) == row.get('sha256') and (width, height) == (row.get('width'), row.get('height')) == (image_row.get('width'), image_row.get('height'))
+             and max(width, height) <= 800 and row.get('desk') == rooms[1] and all(row.get(key) == page.get(key) for key in ('webContentsId', 'url', 'navigationEpoch'))
+             and number(row.get('capturedAt')) and row['capturedAt'] < gesture['before']['ui']['at']
+             and image_row.get('complete') is True and image_row.get('fit') == 'contain' and image_row.get('objectPosition') == '50% 50%'
+             and type(image_row.get('srcLength')) is int and image_row['srcLength'] > 0, 'peek was cropped, stale for another owner or captured during the gesture')
+        rectangle(image_row.get('bounds'))
+    held_capture = by_capture['wheel-label']
+    need(gesture.get('capture') == held_capture['filename'] and held_capture['contentBounds'] == content
+         and gesture['selected']['ui']['at'] <= held_capture['startedAt'] <= held_capture['capturedAt'] <= gesture['streamStoppedAt'], 'wheel-label OS capture is outside the actual continuing input interval')
+    for name, inset in (('#desktop-gesture-status', 0), ('#desktop-gesture-peek', 16)):
+        box = gesture['selected']['ui']['hud' if inset == 0 else 'peek']['bounds']; x, y = max(0, box['x'] + min(inset, 2)), max(0, box['y'] + inset)
+        expected = {'x': x, 'y': y, 'width': min(content['width'], box['x'] + box['width']) - x, 'height': min(content['height'], box['y'] + box['height'] - inset) - y}
+        need(next(row for row in held_capture['shell']['regions'] if row['label'] == name)['bounds'] == expected, 'captured HUD/peek region differs from its actual stationary DOM bounds')
+    for label in ('before', 'opened', 'after'): snapshot(nora.get(label), facts, rooms[0])
+    need(nora['nativeDuring']['pages'] == nora['before']['native']['pages'] == nora['opened']['native']['pages']
+         and nora['nativeDuring']['shellLast'] is True and nora['opened']['native']['shellLast'] is True
+         and nora['after']['native'] == nora['before']['native'], 'Nora replaced or resized live native pages or failed exact close restoration')
+    need(nora.get('click') in native_inputs and nora['click'].get('selector') == '#desktops-button'
+         and nora.get('close') in native_inputs and nora['close'].get('selector') == '#desks-close', 'Nora opening/closing lacks actual native controls')
+    opening(nora, facts)
+    need(nora.get('capture') == by_capture['nora']['filename'] and nora['opened']['ui']['at'] <= by_capture['nora']['startedAt']
+         <= by_capture['nora']['capturedAt'] <= nora['close']['at'], 'Nora OS frame was not acquired during its actual live opening')
+    snapshot(wheel.get('before'), facts, rooms[0]); snapshot(wheel.get('after'), facts, rooms[1])
+    need(wheel.get('open') in native_inputs and wheel['open'].get('selector') == '#desktops-button' and wheel.get('close') in native_inputs
+         and wheel['close'].get('selector') == '#desks-close' and wheel['after']['ui']['nora'].get('open') is True
+         and wheel.get('slide', {}).get('strategy') == 'live' and wheel['slide'].get('snapshotCaptures') == 0, 'ordinary Nora wheel did not switch the adjacent live room while remaining open')
+    calibration, action, sample = wheel.get('calibrationInput', {}), wheel.get('input', {}), wheel.get('calibration', {})
+    need(calibration in native_inputs and action in native_inputs and sample.get('trusted') is True and number(sample.get('deltaY')) and sample['deltaY'] != 0
+         and calibration.get('deltaX') == 0 and calibration.get('deltaY') == 2 and calibration.get('phaseSource') == 'none'
+         and action.get('deltaX') == 0 and type(action.get('deltaY')) is int and 1 <= (1 if sample['deltaY'] > 0 else -1) * action['deltaY'] <= 1200 and action.get('phaseSource') == 'none'
+         and sample in wheel.get('events', []) and calibration['at'] <= sample.get('at', 0) <= action['at']
+         and any(event.get('trusted') is True and number(event.get('deltaY')) and event['deltaY'] != 0 and action['at'] <= event.get('at', 0) <= wheel['after']['ui']['at'] for event in wheel['events']), 'Nora wheel lacks its native post and actual trusted Chromium event')
+    need(wheel.get('capture') == by_capture['nora-wheel']['filename'] and wheel['after']['ui']['at'] <= by_capture['nora-wheel']['startedAt']
+         <= by_capture['nora-wheel']['capturedAt'] <= wheel['close']['at'], 'Nora-wheel OS capture belongs to another state')
+    lock, privacy = facts.get('lock', {}), facts.get('privacy', {})
+    need(lock.get('source') == 'Electron powerMonitor lock-screen notification dispatch', 'lock fixture must not claim a physical OS lock')
+    for row in (lock.get('before'), lock.get('after'), privacy.get('before'), privacy.get('after')): snapshot(row, facts, rooms[0])
+    held(lock['before']['ui'], rooms); hidden(lock['after']['ui']); hidden(privacy['private']); hidden(privacy['after']['ui'])
+    ui_clock(privacy['private'], facts)
+    need(privacy['before']['ui']['nora'].get('open') is True and privacy['private'].get('private') is True
+         and all(ui['nora'].get('open') is False for ui in (lock['after']['ui'], privacy['private'], privacy['after']['ui'])), 'lock/private context failed to close normal Nora and cached feedback')
+    events = facts.get('feedbackEvents'); need(isinstance(events, list) and 4 <= len(events) <= 512, 'actual main-to-renderer feedback ledger required')
+    previous = facts['startedAt']
+    for event in events:
+        interval(event.get('at'), previous, facts['completedAt'], 'main feedback dispatch'); previous = event['at']
+        need(isinstance(event.get('packet'), dict) and 'preview' not in event['packet'] and type(event.get('hasCachedPreview')) is bool, 'feedback ledger retained unbounded cached image bytes')
+    need(any(event['packet'].get('id') == first['id'] and event['packet'].get('state') == 'held' and event['hasCachedPreview']
+             and gesture['before']['ui']['at'] <= event['at'] <= gesture['first']['ui']['at'] for event in events), 'peek was not dispatched from the existing RAM cache')
+    original = facts.get('originalPages')
+    need(isinstance(original, list) and len(original) >= 4 and facts.get('originalPagesAfter') == original
+         and len({row.get('id') for row in original}) == len(original), 'gesture cleanup changed a pre-existing native document')
+    for page in account['before']['pages']:
+        need(any(row.get('id') == page['tabId'] and row.get('webContentsId') == page['webContentsId'] and row.get('url') == page['url'] for row in original), 'gesture fixture did not preserve the actual four account chats')
+    need(facts.get('cleanup') == {'restored': True, 'ownedPagesClosed': 8, 'originalPagesPreserved': len(original), 'desktopStateRestored': True}, 'gesture fixture did not restore the exact original room bank and pages')
+    return facts

@@ -1,0 +1,10 @@
+Traceback (most recent call last):
+  File "/tmp/mouse65-retained-temperature-proof-ibtuzb6p/check.py", line 53, in <module>
+    module.tones(T.producer()['tones'], T.producer()['restart'], 'win32')
+  File "/tmp/mouse65-windows-retained-temperatures/tools/mouse665-windows-retained-642-controls-acceptance.py", line 186, in tones
+    maps = {name: dict(T.DEFAULT) for name in T.THEMES}; models = []
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/mouse65-windows-retained-temperatures/tools/mouse665-windows-retained-642-controls-acceptance.py", line 148, in tone_state
+    and appearance == T.INITIAL and actual == T.DEFAULT)
+  File "/tmp/mouse65-windows-retained-temperatures/tools/mouse665-windows-retained-642-controls-acceptance.py", line 34, in need
+ValueError: Mouse652 controls: quick controls, Settings and stored appearance disagree

@@ -1,0 +1,76 @@
+{
+  "schema": 1,
+  "scope": "Exact inputs()+single_view_returns() only; no full verify, PNG or native execution.",
+  "synthetic": true,
+  "actualInstalled": false,
+  "oldSource": "80c234a6dbcadcae319e8167ab5ee4f2de2bef8f",
+  "oldReaderSha256": "396e7b2fac6bee94089c5c1ab22eb4109363f76694e3bee31338e9a8662f7628",
+  "newReaderSha256": "2f47fca88e183eb8a9a00d34b73ed0ff232c4c43df9d8ccfb578b881aa656e15",
+  "results": [
+    {
+      "case": "baseline",
+      "original": {
+        "file": "baseline.json",
+        "bytes": 1907182,
+        "sha256": "74f6a911db7305d3c1406c2a7e55731f23976ee999fcb58b689e5359cd36290e"
+      },
+      "old80": {
+        "accepted": true
+      },
+      "successor": {
+        "accepted": true
+      },
+      "augmentation": {
+        "only": [
+          "append25 retained synthetic old inputs",
+          "pageGesture.calibrationInput"
+        ],
+        "prefixAndSingleViewReturnsUnmodified": true
+      }
+    },
+    {
+      "case": "unclaimed-native-input-between-cases",
+      "original": {
+        "file": "unclaimed-native-input-between-cases.json",
+        "bytes": 1911308,
+        "sha256": "3834afe4e964435cc64fa1d8cd8e47990f7aeaff8e2992aa553765ad2d7c6c4e"
+      },
+      "old80": {
+        "accepted": true
+      },
+      "successor": {
+        "accepted": false,
+        "error": "single-grid calibration must continue the complete native input prefix"
+      },
+      "augmentation": {
+        "only": [
+          "append25 retained synthetic old inputs",
+          "pageGesture.calibrationInput"
+        ],
+        "prefixAndSingleViewReturnsUnmodified": true
+      }
+    },
+    {
+      "case": "unclaimed-neighbor-request-between-cases",
+      "original": {
+        "file": "unclaimed-neighbor-request-between-cases.json",
+        "bytes": 1907680,
+        "sha256": "e6b9b8187a7b65f3dafa2486c0ae2392a1aa0001298a51c0b1edfd280930249b"
+      },
+      "old80": {
+        "accepted": true
+      },
+      "successor": {
+        "accepted": false,
+        "error": "single-grid must own exactly one original main-process request"
+      },
+      "augmentation": {
+        "only": [
+          "append25 retained synthetic old inputs",
+          "pageGesture.calibrationInput"
+        ],
+        "prefixAndSingleViewReturnsUnmodified": true
+      }
+    }
+  ]
+}

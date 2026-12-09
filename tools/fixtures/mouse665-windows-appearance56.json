@@ -1,0 +1,552 @@
+{
+  "schema": 1,
+  "purpose": "Immutable public56 source and explicit modeled regression observations; never native acceptance",
+  "predecessor": {
+    "source": "c258f519821f5d3240463145c27f5c893dbf83a2",
+    "tag": "mouse-windows-v6.0.56-x64",
+    "package": "Mouse-Browser-6.0.56-Windows-x64.exe",
+    "size": 123386906,
+    "sha256": "baa29c268f0dbe51eea00318dfb4e0529e042a2eae4e6173e0d4f88013fafb3a"
+  },
+  "appearance": {
+    "commit": "c258f519821f5d3240463145c27f5c893dbf83a2",
+    "path": "desktop/mouse/appearance.js",
+    "size": 15016,
+    "sha256": "5efb3b2693f8ed7f40d6c9ef03955967b89b4d61b467dbe0a07e81cb6b236399",
+    "blob": "877ad6b9521e0448513a318aa5e0ec90013572d4",
+    "text": "'use strict';\n(function(root){\n const KEY='mouseAppearance';\n // 55 / 100 maps to byte 212 (#D4), the default requested for dark text.\n const DEFAULTS=Object.freeze({paneMode:'rounded',whiteTone:55});\n const TONE_DEFAULTS=Object.freeze({whiteTemperature:0,blackTone:55,blackTemperature:0});\n const preset=(id,label,labelEn,values)=>Object.freeze({id,label,labelEn,values:Object.freeze(values)});\n const TONE_PRESETS=Object.freeze({\n  white:Object.freeze([preset('soft','Мягкий','Soft',{whiteTone:55,whiteTemperature:0}),preset('pure','Чистый','Pure',{whiteTone:100,whiteTemperature:0}),preset('paper','Бумажный','Paper',{whiteTone:80,whiteTemperature:50}),preset('warm','Тёплый','Warm',{whiteTone:55,whiteTemperature:100}),preset('cool','Холодный','Cool',{whiteTone:75,whiteTemperature:-70})]),\n  black:Object.freeze([preset('classic','Классический','Classic',{blackTone:55,blackTemperature:0}),preset('deep','Глубокий','Deep',{blackTone:0,blackTemperature:0}),preset('graphite','Графит','Graphite',{blackTone:85,blackTemperature:0}),preset('warm','Тёплый','Warm',{blackTone:55,blackTemperature:75}),preset('cool','Холодный','Cool',{blackTone:55,blackTemperature:-75})])\n });\n const THEMES=Object.freeze(['light','dark']),SURFACES=Object.freeze(['top','bottom','workspace']);\n const surface=(color,endColor,mode='solid',opacity=100,angle=135)=>Object.freeze({mode,color,endColor,angle,opacity});\n const SURFACE_DEFAULTS=Object.freeze({\n  light:Object.freeze({top:surface('#FFFFFF','#F3F5F9','gradient',94,180),bottom:surface('#FFFFFF','#F3F5F9','gradient',94,180),workspace:surface('#C7CFDF','#DCE4F2')}),\n  dark:Object.freeze({top:surface('#19212E','#10151E','gradient',94,180),bottom:surface('#19212E','#10151E','gradient',94,180),workspace:surface('#354357','#263348')})\n });\n const plain=value=>!!value&&typeof value==='object'&&!Array.isArray(value);\n const hex=value=>typeof value==='string'&&/^#[\\da-f]{6}$/i.test(value)?value.toUpperCase():null;\n function normalizeTones(value){\n  const out={};if(!plain(value))return out;\n  for(const[key,fallback]of Object.entries(TONE_DEFAULTS)){const low=key==='blackTone'?0:-100,n=Number.isFinite(value[key])?Math.round(Math.max(low,Math.min(100,value[key]))):fallback;if(n!==fallback)out[key]=n;}\n  return out;\n }\n function validTones(value){return plain(value)&&Object.entries(value).every(([key,n])=>Object.hasOwn(TONE_DEFAULTS,key)&&Number.isInteger(n)&&n>=(key==='blackTone'?0:-100)&&n<=100);}\n function normalizeSurface(value,fallback){\n  value=plain(value)?value:{};\n  return{mode:['solid','gradient'].includes(value.mode)?value.mode:fallback.mode,color:hex(value.color)||fallback.color,endColor:hex(value.endColor)||fallback.endColor,angle:Number.isFinite(value.angle)?Math.round(Math.max(0,Math.min(359,value.angle))):fallback.angle,opacity:Number.isFinite(value.opacity)?Math.round(Math.max(0,Math.min(100,value.opacity))):fallback.opacity};\n }\n function normalizeSurfaces(value){\n  const out={};if(!plain(value))return out;\n  for(const theme of THEMES){if(!plain(value[theme]))continue;const configured={};for(const name of SURFACES)if(plain(value[theme][name]))configured[name]=normalizeSurface(value[theme][name],SURFACE_DEFAULTS[theme][name]);if(Object.keys(configured).length)out[theme]=configured;}\n  return out;\n }\n function normalize(value){\n  const settings={paneMode:value?.paneMode==='square'?'square':'rounded',whiteTone:typeof value?.whiteTone==='number'&&Number.isFinite(value.whiteTone)?Math.round(Math.max(0,Math.min(100,value.whiteTone))):DEFAULTS.whiteTone},surfaces=normalizeSurfaces(value?.surfaces),tones=normalizeTones(value?.tones);\n  if(Object.keys(surfaces).length)settings.surfaces=surfaces;if(Object.keys(tones).length)settings.tones=tones;return settings;\n }\n function color(value){const n=normalize({whiteTone:value}).whiteTone,hex=Math.round(160+95*n/100).toString(16).padStart(2,'0').toUpperCase();return'#'+hex.repeat(3);}\n function toneSettings(value){const settings=normalize(value);return{whiteTone:settings.whiteTone,...TONE_DEFAULTS,...settings.tones};}\n function toneChanges(current,changes){\n  if(!plain(changes)||!Object.keys(changes).length||Object.entries(changes).some(([key,n])=>!['whiteTone',...Object.keys(TONE_DEFAULTS)].includes(key)||!Number.isInteger(n)||n<(['whiteTone','blackTone'].includes(key)?0:-100)||n>100))throw Error('Некорректные оттенки');\n  const next={...toneSettings(current),...changes};return{whiteTone:next.whiteTone,tones:normalizeTones(next)};\n }\n function tonePreset(current,kind,id){const item=TONE_PRESETS[kind]?.find(value=>value.id===id);if(!item)throw Error('Неизвестный оттенок');return toneChanges(current,item.values);}\n function pageTone(value,theme){if(!THEMES.includes(theme))throw Error('Некорректная тема');const settings=normalize(value);return{theme,whiteTone:settings.whiteTone,...(settings.tones?{tones:{...settings.tones}}:{})};}\n function gap(value){return normalize(value).paneMode==='square'?1:6;}\n function read(storage){try{return normalize(JSON.parse((storage||root.localStorage).getItem(KEY)));}catch{return{...DEFAULTS};}}\n function getSurface(value,theme,name){if(!THEMES.includes(theme)||!SURFACES.includes(name))throw Error('Некорректная поверхность');return normalizeSurface(value?.surfaces?.[theme]?.[name],SURFACE_DEFAULTS[theme][name]);}\n const rgb=value=>value.slice(1).match(/../g).map(n=>parseInt(n,16));\n const rgba=(value,opacity)=>'rgba('+rgb(value).join(', ')+', '+opacity/100+')';\n function surfaceCSS(value){const s=normalizeSurface(value,SURFACE_DEFAULTS.light.top),start=rgba(s.color,s.opacity);return s.mode==='gradient'?'linear-gradient('+s.angle+'deg in srgb, '+start+', '+rgba(s.endColor,s.opacity)+')':start;}\n const linear=n=>{n/=255;return n<=.04045?n/12.92:Math.pow((n+.055)/1.055,2.4);};\n const luminance=value=>{const v=rgb(value).map(linear);return .2126*v[0]+.7152*v[1]+.0722*v[2];};\n const contrast=(a,b)=>{const x=luminance(a),y=luminance(b);return(Math.max(x,y)+.05)/(Math.min(x,y)+.05);};\n const toHex=channels=>'#'+channels.map(n=>Math.round(n).toString(16).padStart(2,'0')).join('').toUpperCase();\n const clampByte=n=>Math.max(0,Math.min(255,n));\n function whiteTemperature(value,temperature){const weight=Math.abs(temperature)/100,offsets=temperature>=0?[0,-14,-32]:[-24,-10,0];return toHex(rgb(value).map((n,i)=>clampByte(n+offsets[i]*weight)));}\n function whiteColor(value){const settings=toneSettings(value);return whiteTemperature(color(settings.whiteTone),settings.whiteTemperature);}\n function blackColor(value){\n  const settings=toneSettings(value),n=settings.blackTone,base=[23,32,51].map(channel=>n<=55?channel*n/55:channel+(80-channel)*(n-55)/45),weight=Math.abs(settings.blackTemperature)/100*Math.min(1,n/55),offsets=settings.blackTemperature>=0?[14,2,-19]:[-10,-3,12];\n  return toHex(base.map((channel,i)=>clampByte(channel+offsets[i]*weight)));\n }\n function themePalette(value,theme){\n  const tones=toneSettings(value),light=theme==='light',active=light?tones.whiteTemperature!==0:tones.blackTone!==55||tones.blackTemperature!==0;\n  if(!THEMES.includes(theme)||!active)return null;\n  const defaults=light?{bg:'#F3F5F9',panel:'#FFFFFF',button:'#E9EDF5',hover:'#DCE4F2',line:'#C7CFDF',seam:'#C7CFDF'}:{bg:'#10151E',panel:'#19212E',button:'#263348',hover:'#34455E',line:'#43536B',seam:'#354357'};\n  const shift=tones.blackTone<55?-16*(55-tones.blackTone)/55:10*(tones.blackTone-55)/45,weight=Math.abs(tones.blackTemperature)/100,offsets=tones.blackTemperature>=0?[9,2,-9]:[-5,-2,8];\n  return Object.fromEntries(Object.entries(defaults).map(([key,base])=>[key,light?whiteTemperature(base,tones.whiteTemperature):toHex(rgb(base).map((n,i)=>clampByte(n+shift+offsets[i]*weight)))]));\n }\n function surfaceSample(value,theme,name,fraction=.5){\n  const s=getSurface(value,theme,name),a=rgb(s.color),b=rgb(s.mode==='gradient'?s.endColor:s.color),base=rgb(themePalette(value,theme)?.bg||(theme==='dark'?'#10151E':'#F3F5F9')),p=Math.max(0,Math.min(1,Number.isFinite(fraction)?fraction:.5)),alpha=s.opacity/100;\n  return toHex(a.map((n,i)=>(n+(b[i]-n)*p)*alpha+base[i]*(1-alpha)));\n }\n const dimColor=(value,dim)=>toHex(rgb(value).map(n=>n*(1-(Number.isFinite(dim)?Math.max(0,Math.min(1,dim)):0))));\n function workspaceColor(value,theme,{dim=0}={}){if(THEMES.includes(theme)&&value?.surfaces?.[theme]?.workspace)return dimColor(surfaceSample(value,theme,'workspace'),dim);}\n function workspaceGradient(value,theme,bounds,{dim=0}={}){\n  if(!THEMES.includes(theme)||!value?.surfaces?.[theme]?.workspace||!bounds)return;\n  const s=getSurface(value,theme,'workspace'),{x,y,width,height}=bounds;\n  if(s.mode!=='gradient'||![x,y,width,height].every(Number.isFinite)||width<1||height<1)return;\n  const radians=s.angle*Math.PI/180,dx=Math.sin(radians),dy=-Math.cos(radians),length=Math.abs(width*dx)+Math.abs(height*dy),cx=x+width/2,cy=y+height/2;\n  return{x0:cx-dx*length/2,y0:cy-dy*length/2,x1:cx+dx*length/2,y1:cy+dy*length/2,start:dimColor(surfaceSample(value,theme,'workspace',0),dim),end:dimColor(surfaceSample(value,theme,'workspace',1),dim)};\n }\n function surfaceInk(value,theme,name){\n  const dark=blackColor(value),light=whiteColor(value),samples=[0,.25,.5,.75,1].map(p=>surfaceSample(value,theme,name,p)),darkScore=Math.min(...samples.map(s=>contrast(dark,s))),lightScore=Math.min(...samples.map(s=>contrast(light,s))),isLight=lightScore>darkScore;\n  return{ink:isLight?light:dark,control:isLight?'rgba(16, 23, 35, 0.96)':'rgba(248, 250, 255, 0.96)',hover:isLight?'#263348':'#FFFFFF',line:isLight?'rgba(220, 232, 250, 0.27)':'rgba(30, 52, 86, 0.23)',focus:isLight?'#9BCBFF':'#155EBB',scheme:isLight?'dark':'light'};\n }\n function setStyle(target,name,value){if(target.style.getPropertyValue(name)!==value)target.style.setProperty(name,value);}\n function clearStyle(target,name){if(target.style.getPropertyValue(name))target.style.removeProperty?target.style.removeProperty(name):target.style.setProperty(name,'');}\n function apply(value,target=root.document?.documentElement){\n  const settings=normalize(value);if(!target)return settings;\n  if(target.dataset.paneMode!==settings.paneMode)target.dataset.paneMode=settings.paneMode;\n  const text=whiteColor(settings);if(target.style.getPropertyValue('--text-primary')!==text)target.style.setProperty('--text-primary',text);\n  setStyle(target,'--text-black',blackColor(settings));const tones=toneSettings(settings);\n  if(tones.blackTone!==55||tones.blackTemperature!==0)target.dataset.toneBlack='custom';else delete target.dataset.toneBlack;\n  if(tones.whiteTemperature!==0)target.dataset.toneWhite='custom';else delete target.dataset.toneWhite;\n  const theme=target.dataset.theme==='dark'?'dark':'light';\n  const palette=themePalette(settings,theme);if(palette)target.dataset.toneSurfaces='custom';else delete target.dataset.toneSurfaces;\n  for(const key of ['bg','panel','button','hover','line']){if(palette)setStyle(target,'--mouse-tone-'+key,palette[key]);else clearStyle(target,'--mouse-tone-'+key);}\n  for(const name of SURFACES){\n   const active=!!settings.surfaces?.[theme]?.[name],key='surface'+name[0].toUpperCase()+name.slice(1),prefix='--mouse-'+name;\n   if(active){target.dataset[key]='custom';setStyle(target,prefix+'-background',surfaceCSS(getSurface(settings,theme,name)));if(name!=='workspace'){const palette=surfaceInk(settings,theme,name);target.dataset[key+'Scheme']=palette.scheme;for(const[k,v]of Object.entries(palette))setStyle(target,prefix+'-'+k,v);}}\n   else{delete target.dataset[key];delete target.dataset[key+'Scheme'];for(const prop of ['background','ink','control','hover','line','focus','scheme'])clearStyle(target,prefix+'-'+prop);}\n  }\n  if(settings.surfaces?.[theme]?.workspace)setStyle(target,'--mouse-grid-seam',surfaceSample(settings,theme,'workspace'));else if(palette)setStyle(target,'--mouse-grid-seam',palette.seam);else clearStyle(target,'--mouse-grid-seam');\n  return settings;\n }\n function validSurfaces(value){\n  if(!plain(value)||Object.keys(value).some(key=>!THEMES.includes(key)))return false;\n  for(const [theme,surfaces]of Object.entries(value)){\n   if(!plain(surfaces)||Object.keys(surfaces).some(key=>!SURFACES.includes(key)))return false;\n   for(const s of Object.values(surfaces))if(!plain(s)||Object.keys(s).length!==5||Object.keys(s).some(key=>!['mode','color','endColor','angle','opacity'].includes(key))||!['solid','gradient'].includes(s.mode)||!hex(s.color)||!hex(s.endColor)||!Number.isInteger(s.angle)||s.angle<0||s.angle>359||!Number.isInteger(s.opacity)||s.opacity<0||s.opacity>100)return false;\n  }return true;\n }\n function changeSurface(current,theme,name,changes){\n  if(!THEMES.includes(theme)||!SURFACES.includes(name)||!plain(changes)||!Object.keys(changes).length||Object.keys(changes).some(key=>!['mode','color','endColor','angle','opacity'].includes(key)))throw Error('Некорректные настройки поверхности');\n  const surfaces=normalizeSurfaces(current?.surfaces);surfaces[theme]={...surfaces[theme],[name]:{...getSurface(current,theme,name),...changes}};\n  if(!validSurfaces(surfaces))throw Error('Некорректные настройки поверхности');return{surfaces};\n }\n function resetSurfaces(current,theme){if(!THEMES.includes(theme))throw Error('Некорректная тема');const surfaces=normalizeSurfaces(current?.surfaces);delete surfaces[theme];return{surfaces};}\n function update(current,changes,{privateMode=false,target=root.document?.documentElement,storage}={}){\n  if(!changes||typeof changes!=='object'||Array.isArray(changes)||!Object.keys(changes).length)throw Error('Некорректные настройки внешнего вида');\n  for(const [key,value]of Object.entries(changes))if(key==='paneMode'?!['rounded','square'].includes(value):key==='whiteTone'?!Number.isInteger(value)||value<0||value>100:key==='surfaces'?!validSurfaces(value):key==='tones'?!validTones(value):true)throw Error('Некорректные настройки внешнего вида');\n  const settings=apply({...normalize(current),...changes},target);let persisted=null;\n  // The shell survives a switch into incognito. Never write its normal-profile\n  // localStorage from that private view; returning reloads the saved choice.\n  if(!privateMode){try{(storage||root.localStorage).setItem(KEY,JSON.stringify(settings));persisted=true;}catch{persisted=false;}}\n  return{settings,persisted};\n }\n const api=Object.freeze({KEY,DEFAULTS,TONE_DEFAULTS,TONE_PRESETS,THEMES,SURFACES,SURFACE_DEFAULTS,normalize,normalizeTones,validTones,toneSettings,toneChanges,tonePreset,whiteColor,blackColor,pageTone,themePalette,normalizeSurfaces,getSurface,surfaceCSS,surfaceSample,workspaceColor,workspaceGradient,surfaceInk,changeSurface,resetSurfaces,color,gap,read,apply,update});\n if(typeof module==='object'&&module.exports)module.exports=api;\n else{root.MouseAppearance=api;apply(read());}\n})(globalThis);\n"
+  },
+  "setAppearance": {
+    "commit": "c258f519821f5d3240463145c27f5c893dbf83a2",
+    "path": "desktop/mouse/browser.js",
+    "size": 76755,
+    "sha256": "09b07cafde1982a6e9a339fdd99e309d733631a567266d35290deecd8cb4c72d",
+    "blob": "fe835f87c64cc1686e805e6807afc95f1de4cdc7",
+    "selectedSize": 838,
+    "selectedSha256": "961ae500d231c8f4d4074fe69a525d9c59c11c9755dd88adc3a0c06ee52058ff",
+    "text": " function setAppearance(changes){const previous=m.appearance,result=MouseAppearance.update(previous,changes,{privateMode:m.privateMode!==false});m.appearance=result.settings;settingsUI?.sync();toneUI?.sync();void N.appearance?.(MouseAppearance.pageTone(m.appearance,m.theme)).catch(e=>setStatus(e.message));if(previous.paneMode!==m.appearance.paneMode||JSON.stringify(previous.surfaces)!==JSON.stringify(m.appearance.surfaces)||JSON.stringify(previous.tones)!==JSON.stringify(m.appearance.tones)){chromeControls?.round();requestLayout();}if(result.persisted===false)setStatus(m.locale==='en'?'The appearance changed for this session, but could not be saved.':'Вид изменён для текущего сеанса, но сохранить настройку не удалось.');if(m.ready)save('appearance');return m.appearance;}\n"
+  },
+  "originalReaders": {
+    "profileCompute": {
+      "commit": "2006c714a4a7ece9d34cc61db8a34a2850fbfe97",
+      "path": "tools/mouse665-windows-upgrade-evidence.py",
+      "size": 11689,
+      "sha256": "e0d01b681999c6539d401c47c5f7f13199008fadaf9f2d2a9cd16775e089fb0e",
+      "blob": "aa36aabfdbb35f20089da784bed3dcdb78e65d42",
+      "function": "compute",
+      "startLine": 156,
+      "endLine": 175,
+      "selectedSize": 1459,
+      "selectedSha256": "6146204162a1893e9efa54b1bba3151133a1fc1447f19bedb7090afe4983df41",
+      "text": "def compute(directory, package):\n    directory, package = Path(directory), Path(package)\n    base.need(directory.is_dir() and not directory.is_symlink(), 'ordinary Windows56 upgrade directory required')\n    for file in directory.rglob('*'):\n        base.need(not file.is_symlink(), 'linked upgrade evidence')\n        if file.is_file():\n            base.need(file.stat().st_nlink == 1 and 0 <= file.stat().st_size <= 64 * 1024**2, 'ordinary bounded upgrade evidence')\n            if file.suffix == '.json':\n                strict_json(file.read_text(encoding='utf-8'))\n    candidate = U.candidate_identity(package)\n    result = base.verify(directory, 'win32', U.OLD_VERSION, candidate)\n    raw = strict_json((directory / 'mouse-637-update-button-native.json').read_text(encoding='utf-8'))\n    base.need(raw.get('oldProcess', {}).get('installerSha256') == U.INSTALLER_SHA256,\n              'published Windows56 installer module differs')\n    base.need(result.get('from') == U.OLD_VERSION and result.get('to') == U.VERSION\n              and result.get('platform') == 'win32' and result.get('publicChannelDownloadVerified') is False,\n              'actual published Windows56 to64 raw acceptance scope differs')\n    return {'schema': 1, 'status': 'PASS', **result, 'passed': True, 'actual56Upgrade': True,\n            'physicalUserDeviceVerified': False, 'predecessorInstallerBlob': U.INSTALLER_BLOB,\n            'predecessorInstallerSha256': U.INSTALLER_SHA256}\n"
+    },
+    "accountVerifyFacts": {
+      "commit": "2006c714a4a7ece9d34cc61db8a34a2850fbfe97",
+      "path": "tools/mouse665-windows-account-upgrade-evidence.py",
+      "size": 27007,
+      "sha256": "ca882c5bc3d5c2b61bc9ef88093b39398b70287d96df809c0b88ac0ef5961a55",
+      "blob": "af17f4ddf2d7e889c70cd9e86383f7960656ecd8",
+      "function": "verify_facts",
+      "startLine": 162,
+      "endLine": 232,
+      "selectedSize": 9384,
+      "selectedSha256": "de635a65e6289fc5a8b3f9db8ccabf230982f9dc38ea6976f0a65a910b5647d8",
+      "text": "def verify_facts(summary, old, new, fixture, binding, execution):\n    for expected in (binding, execution):\n        need(set(expected) == {'sha', 'runId', 'attempt'} and re.fullmatch(r'[a-f0-9]{40}', expected.get('sha', ''))\n             and re.fullmatch(r'[1-9][0-9]*', str(expected.get('runId', ''))) and re.fullmatch(r'[1-9][0-9]*', str(expected.get('attempt', ''))), 'exact source/run/attempt required')\n    for row in (summary, old, new, fixture):\n        no_secrets(row)\n    need(type(summary.get('schema')) is int and summary['schema'] == 1 and summary.get('version') == '6.0.65' and summary.get('platform') == 'win32' and summary.get('arch') == 'x64' and summary.get('passed') is True and summary.get('actualSignedIn56Upgrade') is True, 'signed upgrade summary did not pass')\n    need(summary.get('fixtureOnly') is True and summary.get('actualInstalled') is True and summary.get('physicalUserDeviceVerified') is False, 'fixture scope must remain explicit')\n    need(summary.get('source') == binding and summary.get('execution') == execution, 'source/execution binding differs')\n    need(summary.get('installed') == summary.get('installed65'), 'migration payload differs from the exact installed65 feature identity')\n    identity(summary['package']); need(summary['package']['name'] == PACKAGE and summary.get('baseline') == BASELINE, 'package or immutable56 predecessor differs')\n    old_package = {key: BASELINE[key] for key in ('name', 'size', 'sha256')}\n    origin = fixture.get('origin', '')\n    need(re.fullmatch(r'http://127\\.0\\.0\\.1:[1-9][0-9]{0,4}', origin), 'owned loopback identity origin required')\n    need(type(fixture.get('schema')) is int and fixture['schema'] == 1 and fixture.get('version') == '6.0.65' and fixture.get('fixtureOnly') is True and fixture.get('completed') is True\n         and type(fixture.get('persistentDeviceSessions')) is int and fixture['persistentDeviceSessions'] == 1, 'actual identity fixture incomplete')\n    need(SHA.fullmatch(fixture.get('issuerSha256', '')) and fixture.get('activeSessions', 0) > 0, 'signed-in device session not retained')\n    for raw, mode, version, package_fact, installed in ((old, 'write', '6.0.56', old_package, summary['installed56']), (new, 'read', '6.0.65', summary['package'], summary['installed65'])):\n        need(type(raw.get('schema')) is int and raw['schema'] == 1 and raw.get('fixtureOnly') is True and raw.get('physicalUserInputVerified') is False and raw.get('ok') is True, 'actual installed fixture did not pass')\n        need(raw.get('mode') == mode and raw.get('version') == version and raw.get('platform') == 'win32' and raw.get('arch') == 'x64', 'native version/platform/mode differs')\n        need(raw.get('source') == binding and raw.get('execution') == execution and raw.get('package') == package_fact and raw.get('installed') == installed, 'native bytes/source binding differs')\n        need(raw.get('identity') == {'version': version, 'platform': 'win32', 'arch': 'x64', 'test': True}, 'actual native preload identity differs')\n        for name, key in (('executable', 'executableSha256'), ('asar', 'asarSha256'), ('nativeAddon', 'nativeAddonSha256')):\n            observed = raw['installedObserved'][name]; blob(observed)\n            need(SHA.fullmatch(installed.get(key, '')) and observed['sha256'] == installed[key], 'native installed bytes differ')\n        process(raw['process']); need(raw.get('nativeExit') == {'code': 0, 'signal': None}, 'real successful installed exit missing')\n        need(raw['startedAt'] <= raw['process']['observedAt'] < raw['completedAt'], 'native lifecycle chronology differs')\n        blob(raw['workspaceClosed']); blob(raw['primaryClosed'])\n    need(instance(old['process']['processIdentity']) != instance(new['process']['processIdentity']) and summary['installed56']['asarSha256'] != summary['installed65']['asarSha256'], 'actual package/process replacement missing')\n    owner = old['account']['accountId']; need(type(owner) is int and owner > 1, 'actual owned fixture account missing')\n    account(old['account'], owner); account(new['account'], owner); account(new['accountAfter'], owner)\n    need(windows_path(old['directory']) == windows_path(new['directory']) == windows_path(ntpath.join(old['profileBase'], 'mouse-accounts', str(owner))) and windows_path(old['profileBase']) == windows_path(new['profileBase']), 'signed-in56 storage directory moved')\n    need(old['selector']['accountId'] == new['selector']['accountId'] == owner and old['selector']['version'] in (1, 2, 3), 'real predecessor account selector missing')\n    for raw in (old, new):\n        need(raw.get('vaultBefore') == {'configured': True, 'accountBound': True, 'accountId': owner, 'unlocked': False}, 'existing account vault did not start locked')\n        for key in ('primaryBefore', 'primaryClosed'):\n            blob(raw[key]); need(raw[key].get('format') == 1 and raw[key].get('accountId') == owner, 'real v1 account-bound vault required')\n    registration = old['registration']; need(registration['accountId'] == owner and registration['originalExit'] == {'code': 0, 'signal': None} and registration['relaunchedQuitObserved'] is True, 'actual56 registration/relaunch incomplete')\n    process(registration['original']); process(registration['relaunched'])\n    need(len({instance(row['processIdentity']) for row in (registration['original'], registration['relaunched'], old['process'], new['process'])}) == 4, 'distinct56 registration/relaunch/seed and65 processes required')\n    for key in ('before', 'after'):\n        pages(old[key], origin)\n    for key in ('cold', 'after'):\n        pages(new[key], origin)\n    need(old['before'] == old['after'] and new['cold'] == new['after'], 'password save/reveal replaced a live chat document')\n    need(persisted_pages(old['after']) == persisted_pages(new['cold']), 'cold signed profile lost tabs, cookies or local data')\n    need(all(a['targetId'] != b['targetId'] and a['timeOrigin'] != b['timeOrigin'] for a, b in zip(old['after'], new['cold'])), 'cold browser documents were not observed')\n    need(old['roomsBefore'] == old['roomsAfter'] == new['coldRooms'] == new['roomsAfter'], 'signed profile rooms/layout changed')\n    need(old['markerSha256'] == new['markerSha256'] and all(row['localSha256'] == old['markerSha256'] for row in old['after'] + new['cold']), 'owned persistent data marker differs')\n    save_offer(old['saved'], locked=False, origin=origin, username='mouse665-upgrade-old')\n    save_offer(new['savedWhileLocked'], locked=True, origin=origin, username='mouse665-upgrade-new')\n    need(new['primaryBefore'] == old['primaryClosed'] == new['primaryAfterLockedSave'], 'encrypted legacy primary changed before explicit key')\n    replacement = summary['replacement']; closed = {key: old['primaryClosed'][key] for key in ('size', 'sha256')}\n    need(replacement['before'] == replacement['after'] == closed and replacement['accountId'] == owner and replacement['directory'] == old['directory'], 'closed v1 vault package-boundary proof differs')\n    need(new['noAutomaticAuth'] == {'login': False, 'unlock': False, 'welcomeTargets': 0}, 'cold signed-in startup displayed authentication UI')\n    denied, reconnected = summary['coldNetworkDeniedAt'], new['networkEnabled']\n    need(old['completedAt'] <= replacement['at'] <= denied <= new['startedAt'] <= new['coldAt'] <= reconnected['at'] < new['completedAt'], 'cold network-independent owner chronology differs')\n    need(reconnected['deny'] is False and new['controls'] == [reconnected] and old['controls'] == [], 'unexpected fixture network control sequence')\n    controls = fixture.get('controls', [])\n    need(len(controls) == 2 and controls[0]['deny'] is True and controls[1]['deny'] is False and controls[0]['at'] <= denied and new['coldAt'] <= controls[1]['at'] <= reconnected['at'], 'server did not deny networking throughout cold local startup')\n    requests = fixture.get('requests', [])\n    need(any(row['method'] == 'POST' and row['pathname'] == '/v1/accounts/register' and row['status'] == 200 for row in requests), 'real predecessor signed registration absent')\n    need(all(row.get('denied') is True and row.get('status') == 503 for row in requests if controls[0]['at'] <= row['at'] < controls[1]['at']), 'cold startup received successful network authentication')\n    blob(new['pending']); need(new['pending'].get('plaintextPresent') is False, 'OS-encrypted locked save evidence missing')\n    reveals = new.get('reveal', [])\n    need(new.get('singleExplicitUnlock') is True and len(reveals) == 3, 'single explicit key/repeated protected view proof missing')\n    need([row['username'] for row in reveals] == ['mouse665-upgrade-old', 'mouse665-upgrade-new', 'mouse665-upgrade-old'], 'both old and new entries must be read')\n    need(reveals[0]['entryId'] == reveals[2]['entryId'] != reveals[1]['entryId'] and all(row.get('matches') is True and row.get('length', 0) >= 15 for row in reveals), 'old/new exact encrypted secrets or repeated reveal failed')\n    blob(new['primaryAfterExplicitKey']); need(new['primaryAfterExplicitKey']['sha256'] != new['primaryBefore']['sha256'], 'explicit key did not merge the pending entry')\n    need(fixture['startedAt'] <= old['startedAt'] and fixture['completedAt'] >= new['completedAt'] and summary['completedAt'] >= fixture['completedAt'], 'one actual identity service must cover the whole transition')\n    return True\n"
+    }
+  },
+  "modeled": {
+    "description": "Modeled portable reader fixture only. Values are not original installed56/65 evidence or a native result. Tests separately execute actual shipped APIs over controlled IPC/storage boundaries.",
+    "write": {
+      "schema": 1,
+      "route": "mouse-637-upgrade",
+      "mode": "write",
+      "version": "6.0.56",
+      "predecessorSource": "c258f519821f5d3240463145c27f5c893dbf83a2",
+      "method": "actual installed Appearance API and canonical saved preferences",
+      "physicalUserInputVerified": false,
+      "seeded": {
+        "renderer": {
+          "version": "6.0.56",
+          "platform": "win32",
+          "arch": "x64",
+          "test": true
+        },
+        "privateMode": false,
+        "theme": "dark",
+        "domTheme": "dark",
+        "nativeTheme": "dark",
+        "appearance": {
+          "paneMode": "rounded",
+          "whiteTone": 80,
+          "tones": {
+            "whiteTemperature": 50,
+            "blackTone": 85,
+            "blackTemperature": -40
+          }
+        },
+        "nativeAppearance": {
+          "paneMode": "rounded",
+          "whiteTone": 80,
+          "tones": {
+            "whiteTemperature": 50,
+            "blackTone": 85,
+            "blackTemperature": -40
+          }
+        },
+        "cacheAppearance": {
+          "paneMode": "rounded",
+          "whiteTone": 80,
+          "tones": {
+            "whiteTemperature": 50,
+            "blackTone": 85,
+            "blackTemperature": -40
+          }
+        },
+        "effectiveTones": {
+          "whiteTone": 80,
+          "whiteTemperature": 50,
+          "blackTone": 85,
+          "blackTemperature": -40
+        }
+      },
+      "saved": {
+        "renderer": {
+          "version": "6.0.56",
+          "platform": "win32",
+          "arch": "x64",
+          "test": true
+        },
+        "privateMode": false,
+        "theme": "dark",
+        "domTheme": "dark",
+        "nativeTheme": "dark",
+        "appearance": {
+          "paneMode": "rounded",
+          "whiteTone": 80,
+          "tones": {
+            "whiteTemperature": 50,
+            "blackTone": 85,
+            "blackTemperature": -40
+          }
+        },
+        "nativeAppearance": {
+          "paneMode": "rounded",
+          "whiteTone": 80,
+          "tones": {
+            "whiteTemperature": 50,
+            "blackTone": 85,
+            "blackTemperature": -40
+          }
+        },
+        "cacheAppearance": {
+          "paneMode": "rounded",
+          "whiteTone": 80,
+          "tones": {
+            "whiteTemperature": 50,
+            "blackTone": 85,
+            "blackTemperature": -40
+          }
+        },
+        "effectiveTones": {
+          "whiteTone": 80,
+          "whiteTemperature": 50,
+          "blackTone": 85,
+          "blackTemperature": -40
+        }
+      }
+    },
+    "read": {
+      "schema": 1,
+      "route": "mouse-637-upgrade",
+      "mode": "read",
+      "version": "6.0.65",
+      "predecessorSource": "c258f519821f5d3240463145c27f5c893dbf83a2",
+      "method": "actual installed Appearance API and canonical saved preferences",
+      "physicalUserInputVerified": false,
+      "cold": {
+        "renderer": {
+          "version": "6.0.65",
+          "platform": "win32",
+          "arch": "x64",
+          "test": true
+        },
+        "privateMode": false,
+        "theme": "dark",
+        "domTheme": "dark",
+        "nativeTheme": "dark",
+        "appearance": {
+          "paneMode": "rounded",
+          "whiteTone": 80,
+          "tones": {
+            "whiteTemperature": 50,
+            "blackTone": 85,
+            "blackTemperature": -40
+          }
+        },
+        "nativeAppearance": {
+          "paneMode": "rounded",
+          "whiteTone": 80,
+          "tones": {
+            "whiteTemperature": 50,
+            "blackTone": 85,
+            "blackTemperature": -40
+          }
+        },
+        "cacheAppearance": {
+          "paneMode": "rounded",
+          "whiteTone": 80,
+          "tones": {
+            "whiteTemperature": 50,
+            "blackTone": 85,
+            "blackTemperature": -40
+          }
+        },
+        "effectiveTones": {
+          "light": {
+            "whiteTone": 80,
+            "whiteTemperature": 50,
+            "blackTone": 85,
+            "blackTemperature": -40
+          },
+          "dark": {
+            "whiteTone": 80,
+            "whiteTemperature": 50,
+            "blackTone": 85,
+            "blackTemperature": -40
+          },
+          "glass": {
+            "whiteTone": 80,
+            "whiteTemperature": 50,
+            "blackTone": 85,
+            "blackTemperature": -40
+          }
+        }
+      },
+      "edit": {
+        "theme": "dark",
+        "changes": {
+          "whiteTemperature": -60
+        },
+        "before": {
+          "renderer": {
+            "version": "6.0.65",
+            "platform": "win32",
+            "arch": "x64",
+            "test": true
+          },
+          "privateMode": false,
+          "theme": "dark",
+          "domTheme": "dark",
+          "nativeTheme": "dark",
+          "appearance": {
+            "paneMode": "rounded",
+            "whiteTone": 80,
+            "tones": {
+              "whiteTemperature": 50,
+              "blackTone": 85,
+              "blackTemperature": -40
+            }
+          },
+          "nativeAppearance": {
+            "paneMode": "rounded",
+            "whiteTone": 80,
+            "tones": {
+              "whiteTemperature": 50,
+              "blackTone": 85,
+              "blackTemperature": -40
+            }
+          },
+          "cacheAppearance": {
+            "paneMode": "rounded",
+            "whiteTone": 80,
+            "tones": {
+              "whiteTemperature": 50,
+              "blackTone": 85,
+              "blackTemperature": -40
+            }
+          },
+          "effectiveTones": {
+            "light": {
+              "whiteTone": 80,
+              "whiteTemperature": 50,
+              "blackTone": 85,
+              "blackTemperature": -40
+            },
+            "dark": {
+              "whiteTone": 80,
+              "whiteTemperature": 50,
+              "blackTone": 85,
+              "blackTemperature": -40
+            },
+            "glass": {
+              "whiteTone": 80,
+              "whiteTemperature": 50,
+              "blackTone": 85,
+              "blackTemperature": -40
+            }
+          }
+        },
+        "patch": {
+          "themeTones": {
+            "light": {
+              "whiteTone": 80,
+              "whiteTemperature": 50,
+              "blackTone": 85,
+              "blackTemperature": -40
+            },
+            "dark": {
+              "whiteTone": 80,
+              "whiteTemperature": -60,
+              "blackTone": 85,
+              "blackTemperature": -40
+            },
+            "glass": {
+              "whiteTone": 80,
+              "whiteTemperature": 50,
+              "blackTone": 85,
+              "blackTemperature": -40
+            }
+          }
+        },
+        "after": {
+          "renderer": {
+            "version": "6.0.65",
+            "platform": "win32",
+            "arch": "x64",
+            "test": true
+          },
+          "privateMode": false,
+          "theme": "dark",
+          "domTheme": "dark",
+          "nativeTheme": "dark",
+          "appearance": {
+            "paneMode": "rounded",
+            "whiteTone": 80,
+            "tones": {
+              "whiteTemperature": 50,
+              "blackTone": 85,
+              "blackTemperature": -40
+            },
+            "themeTones": {
+              "light": {
+                "whiteTone": 80,
+                "whiteTemperature": 50,
+                "blackTone": 85,
+                "blackTemperature": -40
+              },
+              "dark": {
+                "whiteTone": 80,
+                "whiteTemperature": -60,
+                "blackTone": 85,
+                "blackTemperature": -40
+              },
+              "glass": {
+                "whiteTone": 80,
+                "whiteTemperature": 50,
+                "blackTone": 85,
+                "blackTemperature": -40
+              }
+            }
+          },
+          "nativeAppearance": {
+            "paneMode": "rounded",
+            "whiteTone": 80,
+            "tones": {
+              "whiteTemperature": 50,
+              "blackTone": 85,
+              "blackTemperature": -40
+            },
+            "themeTones": {
+              "light": {
+                "whiteTone": 80,
+                "whiteTemperature": 50,
+                "blackTone": 85,
+                "blackTemperature": -40
+              },
+              "dark": {
+                "whiteTone": 80,
+                "whiteTemperature": -60,
+                "blackTone": 85,
+                "blackTemperature": -40
+              },
+              "glass": {
+                "whiteTone": 80,
+                "whiteTemperature": 50,
+                "blackTone": 85,
+                "blackTemperature": -40
+              }
+            }
+          },
+          "cacheAppearance": {
+            "paneMode": "rounded",
+            "whiteTone": 80,
+            "tones": {
+              "whiteTemperature": 50,
+              "blackTone": 85,
+              "blackTemperature": -40
+            },
+            "themeTones": {
+              "light": {
+                "whiteTone": 80,
+                "whiteTemperature": 50,
+                "blackTone": 85,
+                "blackTemperature": -40
+              },
+              "dark": {
+                "whiteTone": 80,
+                "whiteTemperature": -60,
+                "blackTone": 85,
+                "blackTemperature": -40
+              },
+              "glass": {
+                "whiteTone": 80,
+                "whiteTemperature": 50,
+                "blackTone": 85,
+                "blackTemperature": -40
+              }
+            }
+          },
+          "effectiveTones": {
+            "light": {
+              "whiteTone": 80,
+              "whiteTemperature": 50,
+              "blackTone": 85,
+              "blackTemperature": -40
+            },
+            "dark": {
+              "whiteTone": 80,
+              "whiteTemperature": -60,
+              "blackTone": 85,
+              "blackTemperature": -40
+            },
+            "glass": {
+              "whiteTone": 80,
+              "whiteTemperature": 50,
+              "blackTone": 85,
+              "blackTemperature": -40
+            }
+          }
+        }
+      },
+      "saved": {
+        "renderer": {
+          "version": "6.0.65",
+          "platform": "win32",
+          "arch": "x64",
+          "test": true
+        },
+        "privateMode": false,
+        "theme": "dark",
+        "domTheme": "dark",
+        "nativeTheme": "dark",
+        "appearance": {
+          "paneMode": "rounded",
+          "whiteTone": 80,
+          "tones": {
+            "whiteTemperature": 50,
+            "blackTone": 85,
+            "blackTemperature": -40
+          },
+          "themeTones": {
+            "light": {
+              "whiteTone": 80,
+              "whiteTemperature": 50,
+              "blackTone": 85,
+              "blackTemperature": -40
+            },
+            "dark": {
+              "whiteTone": 80,
+              "whiteTemperature": -60,
+              "blackTone": 85,
+              "blackTemperature": -40
+            },
+            "glass": {
+              "whiteTone": 80,
+              "whiteTemperature": 50,
+              "blackTone": 85,
+              "blackTemperature": -40
+            }
+          }
+        },
+        "nativeAppearance": {
+          "paneMode": "rounded",
+          "whiteTone": 80,
+          "tones": {
+            "whiteTemperature": 50,
+            "blackTone": 85,
+            "blackTemperature": -40
+          },
+          "themeTones": {
+            "light": {
+              "whiteTone": 80,
+              "whiteTemperature": 50,
+              "blackTone": 85,
+              "blackTemperature": -40
+            },
+            "dark": {
+              "whiteTone": 80,
+              "whiteTemperature": -60,
+              "blackTone": 85,
+              "blackTemperature": -40
+            },
+            "glass": {
+              "whiteTone": 80,
+              "whiteTemperature": 50,
+              "blackTone": 85,
+              "blackTemperature": -40
+            }
+          }
+        },
+        "cacheAppearance": {
+          "paneMode": "rounded",
+          "whiteTone": 80,
+          "tones": {
+            "whiteTemperature": 50,
+            "blackTone": 85,
+            "blackTemperature": -40
+          },
+          "themeTones": {
+            "light": {
+              "whiteTone": 80,
+              "whiteTemperature": 50,
+              "blackTone": 85,
+              "blackTemperature": -40
+            },
+            "dark": {
+              "whiteTone": 80,
+              "whiteTemperature": -60,
+              "blackTone": 85,
+              "blackTemperature": -40
+            },
+            "glass": {
+              "whiteTone": 80,
+              "whiteTemperature": 50,
+              "blackTone": 85,
+              "blackTemperature": -40
+            }
+          }
+        },
+        "effectiveTones": {
+          "light": {
+            "whiteTone": 80,
+            "whiteTemperature": 50,
+            "blackTone": 85,
+            "blackTemperature": -40
+          },
+          "dark": {
+            "whiteTone": 80,
+            "whiteTemperature": -60,
+            "blackTone": 85,
+            "blackTemperature": -40
+          },
+          "glass": {
+            "whiteTone": 80,
+            "whiteTemperature": 50,
+            "blackTone": 85,
+            "blackTemperature": -40
+          }
+        }
+      }
+    }
+  }
+}

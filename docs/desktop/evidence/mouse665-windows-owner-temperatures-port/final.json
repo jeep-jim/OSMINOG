@@ -1,0 +1,58 @@
+{
+  "head": "3565e652b5db85e7fe82e7a5c701bab9d1b422b9",
+  "implementation": "2bc89cd53079531614bd8b5751049fa47b1debfb",
+  "sourcePaths": 2191,
+  "all12PatchFilesFingerprinted": true,
+  "patchFileSha256": {
+    ".github/workflows/mouse-windows-ui65.yml": "495d15cd74474a1ae7195391c2edc4c5c78d336cf75480e1743446a1b6a8df7e",
+    "desktop/mouse-665-windows-owner-smoke.cjs": "f8628eef2adabd287c311f3314c1b4c3e91d9725865e40b744258c55796d96ee",
+    "desktop/mouse-665-windows-owner.test.cjs": "d22f1455e56cbc50f8763cba994621269ec8ccf78e03751658f1eab5a6a6c41f",
+    "desktop/mouse-665-windows-theme-temperatures-smoke.cjs": "ac4041b649809c98f8edd38b0ed6e8f3d060e9e2300ee2560b8a47b86dd43249",
+    "desktop/mouse-665-windows-theme-temperatures-smoke.test.cjs": "d89f5a1b2904769509351ecb3549b57c2c30ca26764721ad5e8eaf3b11ac6158",
+    "desktop/mouse665-windows-build.test.cjs": "4a7f4878d5ee7d2debca9994254cd5112b387546af4331a747c748c9663deeb2",
+    "tools/mouse665-windows-owner-evidence.py": "a0223a76a19129f98a3e52af20d1287a5340c79552927d053455397a57ef7083",
+    "tools/mouse665-windows-owner-native.py": "1ebe9545dd325b02e8c3fd36583bc4a3905fdf3681bbe4da4f9ec854a9195d60",
+    "tools/mouse665-windows-theme-temperatures-evidence.py": "ea2235ab6168929b268722564ce09adeb40996019757faf38a76dbfef72999a2",
+    "tools/test_mouse665_windows_owner_evidence.py": "fe9a27bf457b7c8e012b7a138dd88c3c4ca65b48a1f8558bd7bd5b4434df8f1d",
+    "tools/test_mouse665_windows_owner_foundation.py": "1493ca88540d9fcb76e8e21b68e6d2be0929de0789670f4a39720a8e37f2a34d",
+    "tools/test_mouse665_windows_theme_temperatures.py": "d115035d1ebea0f10f8470e46c4664c7802ae3949061e178282ad709234ee99c"
+  },
+  "allTrackedDesktopToolsSharedBytesUnchangedAcrossRun": true,
+  "tests": [
+    {
+      "label": "owners",
+      "command": [
+        "python",
+        "-B",
+        "-m",
+        "unittest",
+        "discover",
+        "-s",
+        "tools",
+        "-p",
+        "test_mouse665_windows_owner*.py",
+        "-v"
+      ],
+      "exitCode": 0,
+      "log": {
+        "path": "/tmp/mouse65-windows-temperature-final-owners.log",
+        "bytes": 4014,
+        "sha256": "ff3bb7ebf4aca45d7ba7f1ed114bde4c4742612df90dd8dd3b26e72d022e37d5"
+      }
+    },
+    {
+      "label": "package",
+      "command": [
+        "node",
+        "--test",
+        "desktop/mouse665-windows-build.test.cjs"
+      ],
+      "exitCode": 0,
+      "log": {
+        "path": "/tmp/mouse65-windows-temperature-final-package.log",
+        "bytes": 345,
+        "sha256": "7d842ac52ef9e9a9681764213b87854704c9d4cdca59455817fd48f76a643a77"
+      }
+    }
+  ]
+}

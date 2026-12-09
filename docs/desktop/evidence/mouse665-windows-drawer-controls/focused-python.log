@@ -1,0 +1,10 @@
+test_drawer_controls_bind_all_native_outside_identities_and_material (test_mouse665_windows_owner_evidence.OwnerFeatureContracts.test_drawer_controls_bind_all_native_outside_identities_and_material) ... ok
+test_drawer_appearance_binds_actual_three_card_transition_and_all_controls (test_mouse665_windows_renderer_evidence.WindowsRendererEvidenceTest.test_drawer_appearance_binds_actual_three_card_transition_and_all_controls) ... ok
+test_room_matrix_and_dispatch_follow_actual_producer_record_order (test_mouse665_windows_renderer_evidence.WindowsRendererEvidenceTest.test_room_matrix_and_dispatch_follow_actual_producer_record_order) ... ok
+test_room_matrix_keeps_exact_order_cardinality_and_unique_names (test_mouse665_windows_renderer_evidence.WindowsRendererEvidenceTest.test_room_matrix_keeps_exact_order_cardinality_and_unique_names) ... ok
+test_room_dispatch_retains_capacity_preview_and_original_geometry_refusals (test_mouse665_windows_renderer_evidence.WindowsRendererEvidenceTest.test_room_dispatch_retains_capacity_preview_and_original_geometry_refusals) ... ok
+
+----------------------------------------------------------------------
+Ran 5 tests in 0.103s
+
+OK

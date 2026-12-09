@@ -1,0 +1,13 @@
+✔ Windows installed drawer readback records actual computed paint and unsupported prefixed properties without normalizing them (26.622698ms)
+✔ Windows drawer control guard refuses the remaining generic button blur and incomplete or foreign control receipts (19.074373ms)
+✔ Windows only opaque drawer and its controls override the shared button material (0.716519ms)
+✔ Windows existing renderer appearance probe observes every drawer control and retains the ordinary button material (21.359453ms)
+✔ Windows installed drawer guard refuses the original generic dialog blur and altered opaque surface evidence (19.863651ms)
+ℹ tests 5
+ℹ suites 0
+ℹ pass 5
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 289.211589

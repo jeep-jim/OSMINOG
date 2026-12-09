@@ -1,0 +1,56 @@
+{
+  "schema": "mouse65-windows-selective-six-docs/v1",
+  "codeCommit": "bcaa741c6bb5c4fd2d14b1f494c28f7a7c958710",
+  "codeTree": "70c158af72c65febba45fa24524a116b560a691b",
+  "files": [
+    {
+      "path": "README.md",
+      "bytes": 6229,
+      "sha256": "a706a2bed24b0b0c1f91e0912a7611bbe31e292193380cfb424f800104f404e5",
+      "gitBlob": "13e78d8ffa380b407411b27ca646c5f0b01cb7ec"
+    },
+    {
+      "path": "inspection.json",
+      "bytes": 30178,
+      "sha256": "f09668208caa9549373c09288936e2ff2c1fdc1d1a4b398791cacafc8beb5852",
+      "gitBlob": "d8c3190f5265485ade287b1a42176fa7e89da17c"
+    },
+    {
+      "path": "prepare.py",
+      "bytes": 11690,
+      "sha256": "53e2061e7cbfc5eb53feee84eae8eea4c46f7db1d39897fd8f444f2bb4244189",
+      "gitBlob": "22fe3352363dfd363b5b8dafc89a13087c133dfa"
+    },
+    {
+      "path": "receipt-assembly-attempt1.json",
+      "bytes": 727,
+      "sha256": "5ef94e7e962588524abe5864d5caea16d28fe7f9a01539cb0f336484cccd1a21",
+      "gitBlob": "e25da6f9b94dd4874baaad107e13eb28ee9fe3ee"
+    },
+    {
+      "path": "receipt.json",
+      "bytes": 10200,
+      "sha256": "53e9ff6f9d3e6613c454cfefc6b3115b2d972572187b9d225e2d949381ba697a",
+      "gitBlob": "dcd426c4c07eed910711b22f7f5475b7ad556ef7"
+    },
+    {
+      "path": "source-map.json",
+      "bytes": 653743,
+      "sha256": "f32be82f5e92364ab082cff870bbec44db164ae1100f2768c32edbecf286a55b",
+      "gitBlob": "bcbeca772b6cfcb5917c4149948b0e147e1f62b8"
+    },
+    {
+      "path": "task64-excerpts.json",
+      "bytes": 9484,
+      "sha256": "12ecb4ff56aed938c4b5dbe90f758b4dc5b5f86ba56a14748edc3499cd8debb8",
+      "gitBlob": "1cd5e46c172a183b92cef9bc7bfc324883578719"
+    },
+    {
+      "path": "validation.json",
+      "bytes": 9398,
+      "sha256": "d47f845f02f41e898e4a737d13173a8bb3af0102a3b85a4c6dab0f8d878c3fce",
+      "gitBlob": "12986547025ca021744df75cdeb1c56cf4dc4164"
+    }
+  ],
+  "manifestExcludedFromOwnInventory": true
+}

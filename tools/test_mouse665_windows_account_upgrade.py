@@ -19,7 +19,7 @@ class RegistrationCommandTests(unittest.TestCase):
         result = subprocess.run(['node', '--test', '--test-reporter=tap', 'tools/mouse665-windows-account-upgrade.test.cjs'],
                                 cwd=Path(__file__).resolve().parents[1], text=True, capture_output=True, timeout=15)
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
-        self.assertIn('# pass 6', result.stdout)
+        self.assertIn('# pass 14', result.stdout)
 
     def test_published56_register_wrapper_is_unwrapped_without_returning_secrets(self):
         # Frozen56 MouseAccountClient.operation returns {state, recoveryKey}.
@@ -188,7 +188,11 @@ def fixture():
     def raw(mode, version, pid, started, finished, package_fact, asar):
         installed = {'executableSha256': '1' * 64, 'asarSha256': asar * 64, 'nativeAddonSha256': '3' * 64}
         observed = {name: {'size': 1000, 'sha256': installed[key]} for name, key in (('executable', 'executableSha256'), ('asar', 'asarSha256'), ('nativeAddon', 'nativeAddonSha256'))}
+        # Independent literal fixture values; these are not installed observations.
+        modeled = json.loads((Path(__file__).with_name('fixtures') / 'mouse665-windows-appearance56.json').read_text(encoding='utf-8'))['modeled'][mode]
+        modeled['route'] = 'signed-account'
         return {'schema': 1, 'fixtureOnly': True, 'physicalUserInputVerified': False, 'ok': True, 'mode': mode, 'version': version,
+                'appearanceMigration': modeled,
                 'platform': 'win32', 'arch': 'x64', 'source': binding, 'execution': execution, 'package': package_fact, 'installed': installed,
                 'identity': {'version': version, 'platform': 'win32', 'arch': 'x64', 'test': True}, 'installedObserved': observed,
                 'process': process(pid, started + 20, 'signed-write' if mode == 'write' else 'signed-read'), 'nativeExit': {'code': 0, 'signal': None}, 'startedAt': started, 'completedAt': finished,
@@ -205,7 +209,7 @@ def fixture():
                coldAt=330, noAutomaticAuth={'login': False, 'unlock': False, 'welcomeTargets': 0}, networkEnabled={'deny': False, 'at': 340},
                controls=[{'deny': False, 'at': 340}], savedWhileLocked=offer('mouse665-upgrade-new', True),
                pending={'size': 900, 'sha256': '9' * 64, 'plaintextPresent': False}, singleExplicitUnlock=True, accountAfter=copy.deepcopy(account),
-               reveal=[{'entryId': entry, 'username': username, 'matches': True, 'length': 32} for entry, username in [('id-old', 'mouse665-upgrade-old'), ('id-new', 'mouse665-upgrade-new'), ('id-old', 'mouse665-upgrade-old')]])
+               reveal=[{'entryId': entry, 'username': username, 'authorized': True, 'matches': True, 'length': 32} for entry, username in [('id-old', 'mouse665-upgrade-old'), ('id-new', 'mouse665-upgrade-new'), ('id-old', 'mouse665-upgrade-old')]])
     closed = {key: old['primaryClosed'][key] for key in ('size', 'sha256')}
     summary = {'schema': 1, 'version': '6.0.65', 'passed': True, 'actualSignedIn56Upgrade': True, 'fixtureOnly': True,
                'physicalUserDeviceVerified': False, 'actualInstalled': True, 'platform': 'win32', 'arch': 'x64', 'source': binding, 'execution': execution, 'package': package, 'baseline': reader.BASELINE,
@@ -227,6 +231,12 @@ class SignedAccountUpgradeEvidenceTests(unittest.TestCase):
         mutate(*values)
         with self.assertRaises((ValueError, KeyError, TypeError)):
             reader.verify_facts(*values)
+
+    def test_every_reveal_requires_its_own_strict_authorization_acknowledgement(self):
+        for index in range(3):
+            self.rejected(lambda s, o, n, f, b, e: n['reveal'][index].pop('authorized'))
+            for value in (False, None, 1, 'true'):
+                self.rejected(lambda s, o, n, f, b, e: n['reveal'][index].__setitem__('authorized', value))
 
     def test_wrong_candidate_source_and_execution_each_fail(self):
         for field in ('source', 'execution'):

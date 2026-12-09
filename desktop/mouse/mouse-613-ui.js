@@ -3,6 +3,12 @@
  function ordered(tabs,order=[]){const byId=new Map(tabs.map(t=>[t.id,t])),result=[];for(const id of Array.isArray(order)?order:[]){if(byId.has(id)){result.push(byId.get(id));byId.delete(id);}}return result.concat([...byId.values()]);}
  function swapOrder(tabs,order,a,b){const ids=ordered(tabs,order).map(t=>t.id),i=ids.indexOf(a),j=ids.indexOf(b);if(i>=0&&j>=0)[ids[i],ids[j]]=[ids[j],ids[i]];return ids;}
  function swapSlots(slots,a,b){if(a===b)return {...slots};return {...slots,[a]:slots[b]||'',[b]:slots[a]||''};}
+ function insertAtRoomBoundary(tabs,order,id,placedIds){
+  const all=ordered(tabs,order),created=all.find(tab=>tab.id===id),kept=all.filter(tab=>tab.id!==id),placed=new Set(placedIds);
+  if(!created||created.lane==='side')return all.map(tab=>tab.id);
+  let index=placed.has(id)?kept.reduce((at,tab,i)=>placed.has(tab.id)?i+1:at,0):kept.findIndex(tab=>tab.lane!=='side'&&!placed.has(tab.id));
+  if(index<0)index=kept.length;kept.splice(index,0,created);return kept.map(tab=>tab.id);
+ }
  function headerTabs(model,layout,tabs,groupRooms=false){
   const single=!!(model.classicTabId||model.focusPane||model.focusAI),main=tabs.filter(tab=>tab.lane!=='side');
   if(!groupRooms)return{tabs:main,single,firstOutside:'',placedIds:[]};
@@ -10,13 +16,13 @@
   const ids=new Set(layout.leaves(model.tree).map(pane=>model.slots[pane]).filter(Boolean)),placed=main.filter(tab=>ids.has(tab.id)),outside=main.filter(tab=>!ids.has(tab.id));
   return{tabs:single?[...placed,...outside]:placed,single,firstOutside:single&&placed.length?outside[0]?.id||'':'',placedIds:placed.map(tab=>tab.id)};
  }
- function tabstripFit(available,count,{single=false,groupGap=false,roomGrid=false}={}){
-  available=Math.max(0,Number(available)||0);count=Math.max(0,Math.floor(Number(count)||0));
-  const gap=roomGrid?1:Math.min(4,available/Math.max(1,count*6)),group=groupGap?8:0,minWidth=single?28:0,endSpace=single&&count?1:0;
+ function tabstripFit(available,count,{single=false,newTabWidth=0,roomGrid=false}={}){
+  available=Math.max(0,Number(available)||0);count=Math.max(0,Math.floor(Number(count)||0));newTabWidth=Math.max(0,Number(newTabWidth)||0);
+  const gap=roomGrid?1:Math.min(4,available/Math.max(1,count*6)),gaps=gap*Math.max(0,count-1+(newTabWidth>0?1:0)),minWidth=single?28:0,endSpace=single&&count?1:0;
   // CSSOM scroll extents are integer CSS pixels; the last flex tab can have
   // a fractional edge. Real end padding leaves that edge room to scroll in.
-  const width=Math.min(available,count*230+gap*Math.max(0,count-1)+group+endSpace),tabWidth=count?Math.max(minWidth,(width-gap*(count-1)-group-endSpace)/count):230;
-  return{width,gap,minWidth,tabWidth,endSpace,overflow:count*tabWidth+gap*Math.max(0,count-1)+group+endSpace>width+1/64,density:tabWidth<24?'micro':tabWidth<55?'icons':tabWidth<105?'compact':'normal'};
+  const width=Math.min(available,count*230+gaps+newTabWidth+endSpace),tabWidth=count?Math.max(minWidth,(width-gaps-newTabWidth-endSpace)/count):230;
+  return{width,gap,minWidth,tabWidth,endSpace,overflow:count*tabWidth+gaps+newTabWidth+endSpace>width+1/64,density:tabWidth<24?'micro':tabWidth<55?'icons':tabWidth<105?'compact':'normal'};
  }
  function tabstripScrollPosition(position,bounds,tab){
   if(tab.left<bounds.left)return Math.floor(position+tab.left-bounds.left);
@@ -33,7 +39,7 @@
   for(const child of toolbar.children){if(child===strip)continue;const style=readStyle(child);if(style.display==='none'||style.position==='absolute'||style.position==='fixed')continue;reserved+=child.getBoundingClientRect().width+(child.id==='room-tabs-button'?0:px(style.marginLeft))+px(style.marginRight);siblings++;}
   return Math.max(0,toolbar.clientWidth-px(s.paddingLeft)-px(s.paddingRight)-reserved-px(s.columnGap)*siblings-px(own.marginLeft)-px(own.marginRight));
  }
- const core={ordered,swapOrder,swapSlots,headerTabs,tabstripFit,tabstripScrollPosition,moveLibraryControls,tabstripAvailableWidth};if(typeof module==='object'&&module.exports){module.exports=core;return;}root.MouseTabOrder=core;
+ const core={ordered,swapOrder,swapSlots,insertAtRoomBoundary,headerTabs,tabstripFit,tabstripScrollPosition,moveLibraryControls,tabstripAvailableWidth};if(typeof module==='object'&&module.exports){module.exports=core;return;}root.MouseTabOrder=core;
  moveLibraryControls(document);
  root.createMouseArrangement=({N,model:m,tabs,renderTabs,renderTree,layout,save,hideHints,preview,sidePreview=()=>null,moveSidePreview,changeDesk,returnToGrid,transfer,error=()=>{}})=>{
   const $=s=>document.querySelector(s),strip=$('#tabstrip'),L=root.MouseLayout;
@@ -44,10 +50,12 @@
   const node=(tag,cls)=>{const n=document.createElement(tag);if(cls)n.className=cls;return n;};
   function vector(viewBox,path,rect){const ns='http://www.w3.org/2000/svg',svg=document.createElementNS(ns,'svg');svg.setAttribute('viewBox',viewBox);svg.setAttribute('aria-hidden','true');if(rect){const r=document.createElementNS(ns,'rect');for(const [k,v]of Object.entries(rect))r.setAttribute(k,v);svg.append(r);}const p=document.createElementNS(ns,'path');p.setAttribute('d',path);svg.append(p);return svg;}
   function fit(){if(sizeFrame)return;sizeFrame=requestAnimationFrame(()=>{
-   sizeFrame=0;const items=[...strip.querySelectorAll('.tab-item')].filter(e=>getComputedStyle(e).display!=='none'),single=!!(m.classicTabId||m.focusPane||m.focusAI),available=tabstripAvailableWidth($('.toolbar'),strip),result=tabstripFit(available,items.length,{single,groupGap:items.some(node=>node.dataset.roomGap==='true'),roomGrid:['darwin','win32'].includes(N.platform)&&!single});
+   sizeFrame=0;const items=[...strip.querySelectorAll('.tab-item')].filter(e=>getComputedStyle(e).display!=='none'),plus=$('#new-tab'),newTabWidth=plus.getBoundingClientRect().width,single=!!(m.classicTabId||m.focusPane||m.focusAI),available=tabstripAvailableWidth($('.toolbar'),strip),result=tabstripFit(available,items.length,{single,newTabWidth,roomGrid:['darwin','win32'].includes(N.platform)&&!single});
    strip.style.setProperty('--mouse-tab-gap',result.gap+'px');strip.style.setProperty('--mouse-tab-min-width',result.minWidth+'px');strip.style.setProperty('--mouse-tab-end-space',result.endSpace+'px');strip.style.width=result.width+'px';strip.dataset.density=result.density;strip.dataset.singleWindow=String(single);
-   const selected=items.find(node=>node.classList.contains('active')),signature=JSON.stringify([selected?.dataset.tab,result.width,items.length,single,result.density]);
-   if(single&&selected&&signature!==fitSignature)strip.scrollLeft=tabstripScrollPosition(strip.scrollLeft,strip.getBoundingClientRect(),selected.getBoundingClientRect());
+   const selected=items.find(node=>node.classList.contains('active')),children=[...strip.children],selectedIndex=children.indexOf(selected),beforePlus=selectedIndex<children.indexOf(plus),signature=JSON.stringify([selected?.dataset.tab,selectedIndex,result.width,items.length,single,result.density,beforePlus]);
+   // Keep the one boundary button reachable while scrolling either group,
+   // and reveal the selected tab beside it instead of underneath it.
+   if(single&&selected&&signature!==fitSignature){const bounds=strip.getBoundingClientRect(),space=newTabWidth+result.gap;strip.scrollLeft=tabstripScrollPosition(strip.scrollLeft,{left:bounds.left+(beforePlus?0:space),right:bounds.right-(beforePlus?space:0)},selected.getBoundingClientRect());}
    fitSignature=signature;
   });}
   function refresh(){
@@ -168,7 +176,7 @@
    if(['darwin','win32'].includes(N.platform)&&e.isTrusted===true&&typeof N.dropDocuments==='function'&&Array.from(e.dataTransfer?.types||[]).includes('Files')){clearContent();return;}
    e.preventDefault();clearContent();
   });window.addEventListener('blur',clearContent);
-  const ro=new ResizeObserver(fit);ro.observe($('.toolbar'));ro.observe(strip);const mo=new MutationObserver(records=>{if(records.some(r=>r.type==='childList'&&r.target===strip||r.type==='attributes'&&r.target.classList.contains('tab-item')))fit();});mo.observe(strip,{childList:true,subtree:true,attributes:true,attributeFilter:['style','hidden','class','data-room-gap']});refresh();
+  const ro=new ResizeObserver(fit);ro.observe($('.toolbar'));ro.observe(strip);const mo=new MutationObserver(records=>{if(records.some(r=>r.type==='childList'&&r.target===strip||r.type==='attributes'&&r.target.classList.contains('tab-item')))fit();});mo.observe(strip,{childList:true,subtree:true,attributes:true,attributeFilter:['style','hidden','class']});refresh();
   return{refresh,cancel,swapTabs,swapPanes,placeTab,insertTab:(id,pane,edge)=>placeTab(id,pane,edge),get active(){return!!drag;},...(N?.test===true?{inputDiagnostics:()=>({now:performance.now(),clickUntil,dragActive:!!drag,pending:!!pending,finishing})}:{})};
  };
 })(globalThis);

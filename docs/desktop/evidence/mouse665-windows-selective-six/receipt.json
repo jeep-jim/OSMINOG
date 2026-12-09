@@ -1,0 +1,241 @@
+{
+  "schema": "mouse65-windows-selective-six-author/v1",
+  "preparedAtUTC": "2026-12-08T15:50:11.723375+00:00",
+  "author": "/root/native_capture_menu",
+  "decision": "FROZEN_REUSE_PROPOSAL_NATIVE_PENDING",
+  "base": "73ecf5d1a6d61be4b9db24b8ee6463084bc28de2",
+  "baseTree": "4febc98de17d641a36d9fff798b737c360f8ee3c",
+  "codeCommit": "bcaa741c6bb5c4fd2d14b1f494c28f7a7c958710",
+  "codeTree": "70c158af72c65febba45fa24524a116b560a691b",
+  "fuller": {
+    "commit": "f887a262505454e655b0a8ebf564a09d956a73e6",
+    "tree": "a4d0993f3ecd2b3c98406de9760da91253ce9c2c",
+    "approvedCode": "5094b48dfa24f07a596105836c981d03b1fd102a",
+    "approvedEvidence": "fa5fef7bb3659ee66edb6f51b762ab8882402b2d",
+    "priorPeer": "docs/desktop/evidence/mouse665-windows-four-direction-proof/final-peer/peer-report.json",
+    "priorPeerSHA256": "2eadd31d7e5c3e834a11c7fa1ade9b5d32763a1cd6296e51fdce1307974343bb",
+    "priorDecision": "SCOPED_PRE_EXECUTION_PASS"
+  },
+  "delta": {
+    "modifiedCode": 6,
+    "exactFullerFiles": 5,
+    "sharedTestSemanticUnion": true,
+    "newFullerEvidence": 51,
+    "retainedCanonicalEvidence": 17,
+    "otherBaseLeavesAndModesRetained": 3927,
+    "deletedPaths": 0
+  },
+  "findings": [
+    {
+      "topic": "Four required directions",
+      "result": "Base73 has page-left/page-right only; the approved producer/reader now require page-left/page-right/control-up/control-down. Control means actual #desktops-button, not a keyboard modifier. Axes are x/x/y/y and request directions left/right/right/left."
+    },
+    {
+      "topic": "Canonical completeness preserved",
+      "result": "All16 c270 added reader lines and18 other functions are byte-exact. Input/request prefixes start at0 with no gaps. The original suffix retains25 minimum events, its exact first grid calibration, later-request bookends and the total25..300 cap. New mandatory full partition consumes page/Nora/Nora-wheel/lock/private rows."
+    },
+    {
+      "topic": "Actual installed proof remains required",
+      "result": "All8 Page identities/native maps, actual trusted User32 wheel ACK, target HWND/PID/client geometry and shell/Page WC/timeOrigin, same-room return, continuing tail and later distinct gesture remain required. Original240000ms deadline,280ms quiet,48posts/case,global300 cap and physicalReleaseObserved=false remain."
+    },
+    {
+      "topic": "Shared drawer test union",
+      "result": "Fuller lacks the current drawer fixture and strict outside identity/material test. Both exact73 byte regions were retained; removing only those regions recovers the complete exact fuller file. All11 OwnerFeatureContracts methods/support functions stay byte-exact. No other drawer path or stronger88-identity/EXTRA_SOURCES guard changed."
+    },
+    {
+      "topic": "614 and workflow",
+      "result": "614 is exact reviewed b0a4f945/fuller. It preserves main/outside and inserts new-home at the boundary using production modules. Removing the single added existing614 argument restores the exact whole73 workflow."
+    },
+    {
+      "topic": "Source and custody",
+      "result": "All6 existing paths remain in2202 source inventory; packaged622 membership is unchanged. Installed producer is packaged; tests/readers/workflow are not. All6 runtime042 dependencies are exact. All51 fuller evidence files and17 existing canonical originals are verified by bytes/SHA/Git blobs. Other3927 original leaves/modes are unchanged."
+    }
+  ],
+  "files": [
+    {
+      "path": "desktop/mouse-665-windows-gesture-smoke.cjs",
+      "mode": "100644",
+      "before": {
+        "bytes": 47695,
+        "sha256": "40285f563a33e5aa446a8e638307c8f09a6d7a4f8f7b0a26aeadb3ada521943c",
+        "gitBlob": "dd6f7ad27572599c0b54eba391d9ab12c28e0e18"
+      },
+      "fuller": {
+        "bytes": 55040,
+        "sha256": "7f547076d68c89e745cba79488860ad1962dbc1f36d2f460630c43edbce3e848",
+        "gitBlob": "cc3b23ef0988c59decb2e8685f9aa0214f29f146"
+      },
+      "prepared": {
+        "bytes": 55040,
+        "sha256": "7f547076d68c89e745cba79488860ad1962dbc1f36d2f460630c43edbce3e848",
+        "gitBlob": "cc3b23ef0988c59decb2e8685f9aa0214f29f146"
+      },
+      "exactFuller": true
+    },
+    {
+      "path": "desktop/mouse-665-windows-owner.test.cjs",
+      "mode": "100644",
+      "before": {
+        "bytes": 29162,
+        "sha256": "ad691c8f2f960ae3c8aabcc8cc40ea2a7a3371a324675b8d565261448de53978",
+        "gitBlob": "9f42cc1f42cf569693b69fa68b1fdc0d56238b81"
+      },
+      "fuller": {
+        "bytes": 38314,
+        "sha256": "eecbcd631eb36e66b647490788b121dd19690e38ccd1c778775521d4704335df",
+        "gitBlob": "17627f52fc39d696adf2ace7bf35042e3f9f8a3a"
+      },
+      "prepared": {
+        "bytes": 38314,
+        "sha256": "eecbcd631eb36e66b647490788b121dd19690e38ccd1c778775521d4704335df",
+        "gitBlob": "17627f52fc39d696adf2ace7bf35042e3f9f8a3a"
+      },
+      "exactFuller": true
+    },
+    {
+      "path": "tools/mouse665-windows-gestures-evidence.py",
+      "mode": "100644",
+      "before": {
+        "bytes": 66739,
+        "sha256": "2f47fca88e183eb8a9a00d34b73ed0ff232c4c43df9d8ccfb578b881aa656e15",
+        "gitBlob": "7e310fe330e981ec11ebc407740ae254217f5735"
+      },
+      "fuller": {
+        "bytes": 75048,
+        "sha256": "b9b6310b99677e8aa5bec890e886630e1b2698fe2e0adb51a0a6908d035fba32",
+        "gitBlob": "e0c4a331b1b5324f1dbe331acaa827ae4b7fa932"
+      },
+      "prepared": {
+        "bytes": 75048,
+        "sha256": "b9b6310b99677e8aa5bec890e886630e1b2698fe2e0adb51a0a6908d035fba32",
+        "gitBlob": "e0c4a331b1b5324f1dbe331acaa827ae4b7fa932"
+      },
+      "exactFuller": true
+    },
+    {
+      "path": "tools/test_mouse665_windows_owner_evidence.py",
+      "mode": "100644",
+      "before": {
+        "bytes": 52848,
+        "sha256": "7facc474f30534bed864596caaf7c690e8f56773e5ddd343b6e1707d893e477c",
+        "gitBlob": "7b5e3f9476747f020ce65c8100263e096852fbeb"
+      },
+      "fuller": {
+        "bytes": 61678,
+        "sha256": "39ab4d122580fbde8b79197a273e69a284fe3af16b510d1ed3d8e912f783bfd3",
+        "gitBlob": "49c582349357a71b97372a1f755dae10f6304e38"
+      },
+      "prepared": {
+        "bytes": 65691,
+        "sha256": "6ab708a713d48f545fe01457bbc3b62b17c4d8aa4b376ac5e59ba392296b8455",
+        "gitBlob": "4e14731109b3590c6e57eb65252f378d5ffbcc6f"
+      },
+      "exactFuller": false
+    },
+    {
+      "path": ".github/workflows/mouse-windows-ui65.yml",
+      "mode": "100644",
+      "before": {
+        "bytes": 16945,
+        "sha256": "2bcfbe0fc0fc1d925da6a3f8231ac07dc1ab50668e95de474508b505e9fe536b",
+        "gitBlob": "49243ab83a15b6e37beb5f3637695a024c62bd00"
+      },
+      "fuller": {
+        "bytes": 16964,
+        "sha256": "b7bd2a083df97e02859edf304d461623d80f8fa268e4a4ad2a6af44da522b545",
+        "gitBlob": "92dafbb8f5bcb7d76bd059847c6d453b72700492"
+      },
+      "prepared": {
+        "bytes": 16964,
+        "sha256": "b7bd2a083df97e02859edf304d461623d80f8fa268e4a4ad2a6af44da522b545",
+        "gitBlob": "92dafbb8f5bcb7d76bd059847c6d453b72700492"
+      },
+      "exactFuller": true
+    },
+    {
+      "path": "desktop/mouse-614.test.cjs",
+      "mode": "100644",
+      "before": {
+        "bytes": 14971,
+        "sha256": "fa47062bfd80e1694a20ce2cc240549cf0813b04b5a6c91760a4eb699490890b",
+        "gitBlob": "50a991ed138abe1625c8017561b390707b157059"
+      },
+      "fuller": {
+        "bytes": 15942,
+        "sha256": "cdf7cdecaf9c70949f02b05da98472ca393817f7011f0889264a146ff098ccec",
+        "gitBlob": "e9fee1439003cd4e7bf568554716e0f39661f3f7"
+      },
+      "prepared": {
+        "bytes": 15942,
+        "sha256": "cdf7cdecaf9c70949f02b05da98472ca393817f7011f0889264a146ff098ccec",
+        "gitBlob": "e9fee1439003cd4e7bf568554716e0f39661f3f7"
+      },
+      "exactFuller": true
+    }
+  ],
+  "validation": {
+    "staticGitHashASTInspection": true,
+    "packageMetadataReadOnly": true,
+    "projectTestsExecuted": false,
+    "testSuitesRepeated": false,
+    "nativeExecuted": false,
+    "newImplementationAuthored": false,
+    "foreignWorktreeWrites": false,
+    "remoteWrites": false
+  },
+  "limits": [
+    "No actual Windows native, renderer, source or publisher acceptance is established.",
+    "Ordinary User32 wheel and quiet grouping do not prove physical finger contact or momentum phases.",
+    "Root owns the complete combined six-command preflight after integration.",
+    "Only the six selected code paths may be applied; current drawer and polish-fixture changes must not be replaced by the older fuller branch.",
+    "Public state and publisher readiness are unchanged."
+  ],
+  "readiness": "NOT_READY",
+  "sourceAccepted": false,
+  "nativeAccepted": false,
+  "publicationAllowed": false,
+  "linkedEvidence": [
+    {
+      "path": "inspection.json",
+      "bytes": 30178,
+      "sha256": "f09668208caa9549373c09288936e2ff2c1fdc1d1a4b398791cacafc8beb5852",
+      "gitBlob": "d8c3190f5265485ade287b1a42176fa7e89da17c"
+    },
+    {
+      "path": "source-map.json",
+      "bytes": 653743,
+      "sha256": "f32be82f5e92364ab082cff870bbec44db164ae1100f2768c32edbecf286a55b",
+      "gitBlob": "bcbeca772b6cfcb5917c4149948b0e147e1f62b8"
+    },
+    {
+      "path": "prepare.py",
+      "bytes": 11690,
+      "sha256": "53e2061e7cbfc5eb53feee84eae8eea4c46f7db1d39897fd8f444f2bb4244189",
+      "gitBlob": "22fe3352363dfd363b5b8dafc89a13087c133dfa"
+    },
+    {
+      "path": "task64-excerpts.json",
+      "bytes": 9484,
+      "sha256": "12ecb4ff56aed938c4b5dbe90f758b4dc5b5f86ba56a14748edc3499cd8debb8",
+      "gitBlob": "1cd5e46c172a183b92cef9bc7bfc324883578719"
+    },
+    {
+      "path": "validation.json",
+      "bytes": 9398,
+      "sha256": "d47f845f02f41e898e4a737d13173a8bb3af0102a3b85a4c6dab0f8d878c3fce",
+      "gitBlob": "12986547025ca021744df75cdeb1c56cf4dc4164"
+    },
+    {
+      "path": "receipt-assembly-attempt1.json",
+      "bytes": 727,
+      "sha256": "5ef94e7e962588524abe5864d5caea16d28fe7f9a01539cb0f336484cccd1a21",
+      "gitBlob": "e25da6f9b94dd4874baaad107e13eb28ee9fe3ee"
+    },
+    {
+      "path": "README.md",
+      "bytes": 6229,
+      "sha256": "a706a2bed24b0b0c1f91e0912a7611bbe31e292193380cfb424f800104f404e5",
+      "gitBlob": "13e78d8ffa380b407411b27ca646c5f0b01cb7ec"
+    }
+  ]
+}

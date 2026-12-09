@@ -1,0 +1,66 @@
+{
+  "schema": 1,
+  "scope": "Windows port of the persistent Extensions entry; no default-extension/backend changes",
+  "base": "eb56117c4747d7542f48ad55d8a93692a66540bc",
+  "productCommit": "e9f98bc84e72f7cb6d309c5e92e9af934f063d92",
+  "productTree": "12550388e757be112e8886afbfa9b8c0d315481b",
+  "macProduct": "aa96b1a0a13350105efec6eef65ae0b37f638dd0",
+  "macEvidence": "36e07f90ca31e780edf2c772bcaf922f32efccd6",
+  "files": {
+    "desktop/mouse/extensions.js": {
+      "bytes": 13072,
+      "sha256": "12b03022d52e711c95dbd59a7cbced9da30d8b7dac71e2adc884ca7fc8f0ebf6"
+    },
+    "desktop/mouse/index.html": {
+      "bytes": 28599,
+      "sha256": "afa4bc9fe674beb6e54c8b12a5693de216ae9b90a6220bddca76239b3812c437"
+    },
+    "desktop/mouse-extensions-ui.test.cjs": {
+      "bytes": 26275,
+      "sha256": "5d9eb67b37fd1a7947989e33feb48888de71dd66e68f9e0565b0d7d92d6c7edd"
+    }
+  },
+  "portMethod": "Apply the exact reviewed two-runtime-file diff; transfer only fixture hooks and three new regressions into the Windows test file.",
+  "preserved": [
+    "Existing Windows extension UI platform gates and card/icon behavior.",
+    "All three existing both-platform card/icon/disabled test loops.",
+    "Both existing Windows native-capture wrapper and refusal tests.",
+    "Private/fullscreen/store-install guards, footer position and icon artwork."
+  ],
+  "command": "node --test mouse-extensions-ui.test.cjs",
+  "cwd": "desktop",
+  "originalLog": {
+    "file": "final-extensions-ui.log",
+    "bytes": 2343,
+    "sha256": "8f0cb5327febd665a0ec27d6230d4faa18654b27ccb1789d4c3b117e639dcf35",
+    "tests": 19,
+    "pass": 19,
+    "fail": 0,
+    "skipped": 0
+  },
+  "sourceClosure": {
+    "source_count": 2200,
+    "packaged_count": 620,
+    "source_coverage": {
+      "desktop/mouse/extensions.js": true,
+      "desktop/mouse/index.html": true,
+      "desktop/mouse-extensions-ui.test.cjs": true
+    },
+    "packaged_runtime_coverage": {
+      "desktop/mouse/extensions.js": true,
+      "desktop/mouse/index.html": true
+    }
+  },
+  "syntaxPassed": true,
+  "productDiffCheckPassed": true,
+  "independentReview": {
+    "verdict": "SCOPED_APPROVE",
+    "blockers": [],
+    "receipt": "peer.json",
+    "bytes": 1424,
+    "sha256": "8e6c474c5dae3362ff9aa95355ee1c8c5f12f7c72a580ad4feafb05f26878254"
+  },
+  "ciTriggered": false,
+  "installedAcceptance": "PENDING",
+  "physicalUserDeviceVerified": false
+}

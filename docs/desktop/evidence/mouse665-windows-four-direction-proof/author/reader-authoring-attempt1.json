@@ -1,0 +1,11 @@
+{
+  "kind": "authoring literal-extraction failure, not a project test",
+  "toolResultChunk": "fe798f",
+  "exitCode": 1,
+  "scriptBeforeSha256": "b17fbc75ebed2eeb13c7cf61717124d245bb52e993e723689444841c0d6c85e0",
+  "failure": "AssertionError in once(): whitespace mismatch in original selected/pre-post Page bounds replacement",
+  "sourceStillExactCanonical": true,
+  "candidateWritten": false,
+  "projectTestsExecuted": false,
+  "correction": "Remove one excess leading space in the expected original literal; source algorithm unchanged."
+}

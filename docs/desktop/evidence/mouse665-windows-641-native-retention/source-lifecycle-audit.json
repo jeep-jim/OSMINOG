@@ -1,0 +1,141 @@
+{
+  "schema": 1,
+  "recordedAt": "2026-12-08T10:02:41.786429+00:00",
+  "reviewer": "/root/macos_audit",
+  "scope": "Read-only lifecycle constraints for prospective dedicated Windows65 retained641 native-retention follow-up. Candidate not yet frozen; no implementation verdict.",
+  "sourceCommit": "b360f4ec74012c562073057ec0e8082f0173576d",
+  "pins": {
+    "path": "/tmp/mouse65-peer-641-native-retention/source-pins.json",
+    "bytes": 2426,
+    "sha256": "139b73e3f38af5925aad5272c4b7ea952d26c24a94ee5189a72dd4a8344b1161"
+  },
+  "facts": [
+    {
+      "path": "desktop/browser.cjs",
+      "lines": [
+        62,
+        68,
+        76,
+        77,
+        80,
+        81,
+        82,
+        83,
+        86,
+        89,
+        147
+      ],
+      "finding": "make creates a concrete page object with requested url, loading:true and its WebContentsView. The main-frame did-start-navigation handler increments navigationEpoch using (old||0)+1, without filtering in-place navigation. did-start/stop-loading change page.loading independently. did-navigate does not update page.url; explicit command navigate does. Current committed URL comes from wc.getURL(). get rejects destroyed WebContents."
+    },
+    {
+      "path": "desktop/mouse-stability.cjs",
+      "lines": [
+        7,
+        9,
+        10,
+        11,
+        16,
+        17,
+        18
+      ],
+      "finding": "Production wrapper watches native pages: destroyed unlinks the exact page from native maps; render-process-gone sets loading=false. BrowserWorkspace separately sets a nonempty page.error for crash, preload error and failed main load. A false loading flag alone cannot prove normal successful completion."
+    },
+    {
+      "path": "desktop/mouse-start.cjs",
+      "lines": [
+        25,
+        26,
+        32,
+        35
+      ],
+      "finding": "Internal mouse://start tabs live outside browser.tabs and are appended to state.tabs by the start wrapper. A later explicit navigation converts an internal ID into a new native page, but ordinary open-new-tab/return/close does not perform that navigation. Native-retention inventory must not require a new native page merely because a logical internal ID is created."
+    },
+    {
+      "path": "desktop/mouse-desktops.cjs",
+      "lines": [
+        244,
+        247,
+        248,
+        249,
+        274,
+        278,
+        279,
+        280,
+        281,
+        282,
+        283,
+        284,
+        285,
+        286,
+        287
+      ],
+      "finding": "Desktop wrapper captures the unfiltered state and reconciles all rooms, but public state.tabs is filtered to the active room. Native browser.tabs is not filtered by that state method. Full native retention must enumerate the actual complete map without active-room or project filtering, while preserving the existing logical all-room membership check."
+    },
+    {
+      "path": "desktop/mouse-665-windows-retained-641-workspace-smoke.cjs",
+      "lines": [
+        46,
+        47,
+        48,
+        49,
+        50,
+        51,
+        52,
+        53,
+        54,
+        55,
+        56,
+        57,
+        58,
+        59,
+        60,
+        61,
+        62,
+        63,
+        172,
+        173,
+        174,
+        175,
+        176,
+        177,
+        178,
+        179,
+        184,
+        185,
+        188,
+        189,
+        190,
+        228
+      ],
+      "finding": "Existing waitClassicNativePage retains exact page and WC references, checks loading/error/main-frame loading/actual URL before and after own-document reads, then waits two real page frames. Current new-tab placement is collected and asserted before its final case is pushed to facts; failures at those early observations can omit that case. Preserve the original wait helper and downstream actual native inputs, captures, return, two initial document identities and cleanup gates."
+    }
+  ],
+  "constraintsToAuthor": {
+    "stableIdentity": [
+      "Exact prior map key, page.id and positive WebContents ID; unique keys/IDs/WC ownership.",
+      "Retain original actual page and WC object references outside serialized receipt and compare them at each observed stage; IDs alone do not establish object retention.",
+      "All prior native map entries must still exist at after/returned/cleanup, including hidden rooms. Destroyed, missing, replaced or duplicate owners must fail.",
+      "Keep requested page.url and navigationEpoch unchanged across this non-navigation action. Do not infer a new valid native page from an internal logical start tab."
+    ],
+    "loading": "Completion of an already observed loading cycle can change loading/mainFrameLoading true→false without incrementing navigationEpoch. The code does not make page.loading and wc.isLoadingMainFrame synonyms; record both actual booleans. Do not identify success merely from either becoming false.",
+    "url": "Current wc.getURL is distinct from requested page.url. Avoid a blanket URL-change/redirect exemption. A deliberately narrow completion allowance can require before mainFrameLoading true, unchanged requested URL and navigationEpoch, and completed URL exactly the unchanged requested target. Any third URL, changed target or new epoch needs separate evidence and must not be silently admitted by this patch.",
+    "errors": "Capture the actual page.error and prevent a newly introduced/changed failure from masquerading as an ordinary loading completion. Existing before-error behavior must be explicit, not backfilled to empty.",
+    "epochTypes": "The page field is initially absent until a main-frame start; production helpers already use page.navigationEpoch||0. If normalizing an absent initial field to zero, label that as the existing source convention and reject malformed noninteger/negative observed values rather than silently coercing them.",
+    "preassertFacts": "Attach the pending case/placement container to facts before awaited collectors/assertions that may fail. Keep raw partial observations and separate collector error fields; do not synthesize accepted rows. Failure diagnostics must not replace the original thrown failure or alter cleanup/input/deadlines.",
+    "reader": "Use strict scalar types and the same concrete lifecycle relation as the producer. Preserve existing original source/owner/PID/logical placement/capacity/geometry/PNG/inputs/budget checks and exact final original-two-document identities."
+  },
+  "pendingReview": [
+    "Final proposed receipt shape and ordered before/after/returned/cleanup relations.",
+    "Actual production-function counterexamples and negative controls; no reviewer rerun.",
+    "Final immutable source/test hashes and original validation evidence."
+  ],
+  "limitations": {
+    "testsRun": 0,
+    "nativeRuns": 0,
+    "originalLogsOrArchivesRead": false,
+    "ownerSourceEdits": false,
+    "refOrIndexWrites": false,
+    "candidateApproved": false,
+    "setupObservation": "An initial read-only snapshot path guess desktop/mouse-room-capacity.test.cjs was absent; actual immutable tree identifies dedicated desktop/mouse-665-windows-room-capacity.test.cjs, which was copied and pinned. No test was executed."
+  }
+}

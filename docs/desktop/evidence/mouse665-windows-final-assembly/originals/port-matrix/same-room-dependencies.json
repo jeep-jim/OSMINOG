@@ -1,0 +1,185 @@
+{
+  "baselinePeer": {
+    "path": "/mouse65-artifacts/source19-windows-grid-peer-review/baseline-80-binding.json",
+    "sha256": "ad423bc26776432c855bc97a58bc9b2ee1aded7604f9cb1fae1f36e078787aaa"
+  },
+  "runtimeSix": [
+    {
+      "path": "desktop/mouse-gesture-feedback.cjs",
+      "windows590": {
+        "ref": "590ffcef4426a73d904ca66beedc3ec12a19218f",
+        "path": "desktop/mouse-gesture-feedback.cjs",
+        "bytes": 5859,
+        "sha256": "704d63eb3a3880e72aeee1c0d8c7db6c7b91489dca04673da5dbf3e9f03001b6",
+        "gitBlob": "edb4eb552759de88f26022b12d5dcab94da6c84b"
+      },
+      "required04250": {
+        "path": "desktop/mouse-gesture-feedback.cjs",
+        "bytes": 5859,
+        "sha256": "704d63eb3a3880e72aeee1c0d8c7db6c7b91489dca04673da5dbf3e9f03001b6",
+        "blob": "edb4eb552759de88f26022b12d5dcab94da6c84b"
+      },
+      "exact": true
+    },
+    {
+      "path": "desktop/mouse-gesture.cjs",
+      "windows590": {
+        "ref": "590ffcef4426a73d904ca66beedc3ec12a19218f",
+        "path": "desktop/mouse-gesture.cjs",
+        "bytes": 10797,
+        "sha256": "02677d60499fa6b75fcde4dcfc8678cbb16ca7ca51c131b66288fd4b2a79396d",
+        "gitBlob": "69e2a76b3b374d3f429293357bd600dc29f20c8a"
+      },
+      "required04250": {
+        "path": "desktop/mouse-gesture.cjs",
+        "bytes": 10797,
+        "sha256": "02677d60499fa6b75fcde4dcfc8678cbb16ca7ca51c131b66288fd4b2a79396d",
+        "blob": "69e2a76b3b374d3f429293357bd600dc29f20c8a"
+      },
+      "exact": true
+    },
+    {
+      "path": "desktop/mouse-gesture.test.cjs",
+      "windows590": {
+        "ref": "590ffcef4426a73d904ca66beedc3ec12a19218f",
+        "path": "desktop/mouse-gesture.test.cjs",
+        "bytes": 58513,
+        "sha256": "befa8d7745316d968067cab75cef46961f1447b65acce4f2e0a3d90cde2e5081",
+        "gitBlob": "cff712d35da74f5d6b8805b3a4463dca20d24b84"
+      },
+      "required04250": {
+        "path": "desktop/mouse-gesture.test.cjs",
+        "bytes": 58513,
+        "sha256": "befa8d7745316d968067cab75cef46961f1447b65acce4f2e0a3d90cde2e5081",
+        "blob": "cff712d35da74f5d6b8805b3a4463dca20d24b84"
+      },
+      "exact": true
+    },
+    {
+      "path": "desktop/mouse/browser.js",
+      "windows590": {
+        "ref": "590ffcef4426a73d904ca66beedc3ec12a19218f",
+        "path": "desktop/mouse/browser.js",
+        "bytes": 84410,
+        "sha256": "c949f851d645e245fdddc3117428f9f71a16eb1e3acbbdf85520583f0bd6b58e",
+        "gitBlob": "47a86e4aca42f516ef6ab402a64cf884a217f921"
+      },
+      "required04250": {
+        "path": "desktop/mouse/browser.js",
+        "bytes": 84410,
+        "sha256": "c949f851d645e245fdddc3117428f9f71a16eb1e3acbbdf85520583f0bd6b58e",
+        "blob": "47a86e4aca42f516ef6ab402a64cf884a217f921"
+      },
+      "exact": true
+    },
+    {
+      "path": "desktop/mouse/desktop-gesture.js",
+      "windows590": {
+        "ref": "590ffcef4426a73d904ca66beedc3ec12a19218f",
+        "path": "desktop/mouse/desktop-gesture.js",
+        "bytes": 10016,
+        "sha256": "30fa4e09fce88172e5125316525b5ba93374ebdb99cbaacb4902844ace47d94d",
+        "gitBlob": "a66ce7ce3257553aeb380cbfba2330576c6d5f02"
+      },
+      "required04250": {
+        "path": "desktop/mouse/desktop-gesture.js",
+        "bytes": 10016,
+        "sha256": "30fa4e09fce88172e5125316525b5ba93374ebdb99cbaacb4902844ace47d94d",
+        "blob": "a66ce7ce3257553aeb380cbfba2330576c6d5f02"
+      },
+      "exact": true
+    },
+    {
+      "path": "desktop/mouse/desktops.js",
+      "windows590": {
+        "ref": "590ffcef4426a73d904ca66beedc3ec12a19218f",
+        "path": "desktop/mouse/desktops.js",
+        "bytes": 37457,
+        "sha256": "d13ec21a09f8cbb43b49ee185ca7787f8073bfefe7cd7f17bbd3d86c95df30f6",
+        "gitBlob": "c9037766681b11e99a998d9aad5fddbecb09bcfc"
+      },
+      "required04250": {
+        "path": "desktop/mouse/desktops.js",
+        "bytes": 37457,
+        "sha256": "d13ec21a09f8cbb43b49ee185ca7787f8073bfefe7cd7f17bbd3d86c95df30f6",
+        "blob": "c9037766681b11e99a998d9aad5fddbecb09bcfc"
+      },
+      "exact": true
+    }
+  ],
+  "proofNeedsSeparateIntegration": [
+    {
+      "path": "desktop/mouse-665-windows-gesture-smoke.cjs",
+      "windows590": {
+        "ref": "590ffcef4426a73d904ca66beedc3ec12a19218f",
+        "path": "desktop/mouse-665-windows-gesture-smoke.cjs",
+        "bytes": 29737,
+        "sha256": "3e3c5c079d1080573db7a4d6f111193de751dd39b6b739bb5fb25649fcd15e7a",
+        "gitBlob": "b89aa412edc826297162dbf721d9d5705776cf8f"
+      },
+      "approvedWindowsProof": {
+        "ref": "c270bf3543abe9863277e0d9625c29d5b7b82cf3",
+        "path": "desktop/mouse-665-windows-gesture-smoke.cjs",
+        "bytes": 47695,
+        "sha256": "40285f563a33e5aa446a8e638307c8f09a6d7a4f8f7b0a26aeadb3ada521943c",
+        "gitBlob": "dd6f7ad27572599c0b54eba391d9ab12c28e0e18"
+      }
+    },
+    {
+      "path": "desktop/mouse-665-windows-owner.test.cjs",
+      "windows590": {
+        "ref": "590ffcef4426a73d904ca66beedc3ec12a19218f",
+        "path": "desktop/mouse-665-windows-owner.test.cjs",
+        "bytes": 17311,
+        "sha256": "bed0a2ee50f2ce3382cb0fca677f67d0e5c4d0a726502cf9244aec6afb500478",
+        "gitBlob": "ec66f3066050008335618bab21eedc05aacd313a"
+      },
+      "approvedWindowsProof": {
+        "ref": "c270bf3543abe9863277e0d9625c29d5b7b82cf3",
+        "path": "desktop/mouse-665-windows-owner.test.cjs",
+        "bytes": 29162,
+        "sha256": "ad691c8f2f960ae3c8aabcc8cc40ea2a7a3371a324675b8d565261448de53978",
+        "gitBlob": "9f42cc1f42cf569693b69fa68b1fdc0d56238b81"
+      }
+    },
+    {
+      "path": "tools/mouse665-windows-gestures-evidence.py",
+      "windows590": {
+        "ref": "590ffcef4426a73d904ca66beedc3ec12a19218f",
+        "path": "tools/mouse665-windows-gestures-evidence.py",
+        "bytes": 41892,
+        "sha256": "a20d7cc10d844d6d328cfd23f96fc184cfa7fb4cc46be6dd4353f886cded8368",
+        "gitBlob": "1d7f1cbdafc6378115942d1847094a7f6f187c19"
+      },
+      "approvedWindowsProof": {
+        "ref": "c270bf3543abe9863277e0d9625c29d5b7b82cf3",
+        "path": "tools/mouse665-windows-gestures-evidence.py",
+        "bytes": 66739,
+        "sha256": "2f47fca88e183eb8a9a00d34b73ed0ff232c4c43df9d8ccfb578b881aa656e15",
+        "gitBlob": "7e310fe330e981ec11ebc407740ae254217f5735"
+      }
+    },
+    {
+      "path": "tools/test_mouse665_windows_owner_evidence.py",
+      "windows590": {
+        "ref": "590ffcef4426a73d904ca66beedc3ec12a19218f",
+        "path": "tools/test_mouse665_windows_owner_evidence.py",
+        "bytes": 25131,
+        "sha256": "fe9a27bf457b7c8e012b7a138dd88c3c4ca65b48a1f8558bd7bd5b4434df8f1d",
+        "gitBlob": "86fb61643a0f5b9ba0f7b26bc81073b1f404b90b"
+      },
+      "approvedWindowsProof": {
+        "ref": "c270bf3543abe9863277e0d9625c29d5b7b82cf3",
+        "path": "tools/test_mouse665_windows_owner_evidence.py",
+        "bytes": 48835,
+        "sha256": "1255b1c8401e3758fd2305fd698e41239162fbac807eba15b62b40789b21d09d",
+        "gitBlob": "32953392269daa30e6257cfac9e0b29a425778d8"
+      }
+    }
+  ],
+  "approvedProofPeer": {
+    "path": "/mouse65-artifacts/source19-windows-grid-peer-review/receipt-c270-approved.json",
+    "sha256": "95cca5560c1185ec7756970d789c7e5e5d98305d968d068f34ff33d1ad1fc878"
+  },
+  "rule": "Use cumulative590 runtime as the Windows base. d7/c270 are the four-file proof handoff plus evidence, not a replacement product snapshot."
+}

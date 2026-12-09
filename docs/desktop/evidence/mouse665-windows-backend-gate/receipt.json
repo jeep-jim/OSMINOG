@@ -1,0 +1,17 @@
+{
+  "schema": 1,
+  "base": "407ff5abea85a1a9544a826eb5707040cee47a43",
+  "scope": "include the existing default-extension backend test family in the mandatory Windows portable command",
+  "workflow": ".github/workflows/mouse-windows-ui65.yml",
+  "beforeSHA256": "ed4c7a78fe77f4f574e19a8858e8947ac06b98c54e390129a06c61e826f7b8d8",
+  "afterSHA256": "2bcfbe0fc0fc1d925da6a3f8231ac07dc1ab50668e95de474508b505e9fe536b",
+  "onlyChange": "one additional existing test filename in the original Node command",
+  "addedTest": "desktop/mouse-extensions.test.cjs",
+  "testSHA256": "ca405b766958c4b16e6df9fcfd514e342f1242be825ed6f813f0fb1efe467e21",
+  "allOtherWorkflowBytesUnchanged": true,
+  "sixCommandsRetained": true,
+  "existingCommandsAndTestsRemoved": 0,
+  "nativeRuntimeChanged": false,
+  "fullPreflightPending": true,
+  "actualWindowsPending": true
+}

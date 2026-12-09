@@ -1,0 +1,337 @@
+diff --git a/desktop/mouse-gesture-feedback.cjs b/desktop/mouse-gesture-feedback.cjs
+index b1ff3068c81563a33c9346f8926892feafe08261..edb4eb552759de88f26022b12d5dcab94da6c84b 100644
+--- a/desktop/mouse-gesture-feedback.cjs
++++ b/desktop/mouse-gesture-feedback.cjs
+@@ -13 +13 @@ function create({send,context,readNativePhase=()=>null,now=Date.now,setTimer=set
+-  if(!session)return;send({id:session.id,state,from:session.from,to:session.to,direction:session.direction,surface:session.surface,current:context()?.active||session.from,
++  if(!session||!enabled||session.returnToGrid)return;send({id:session.id,state,from:session.from,to:session.to,direction:session.direction,surface:session.surface,current:context()?.active||session.from,
+@@ -36 +35,0 @@ function create({send,context,readNativePhase=()=>null,now=Date.now,setTimer=set
+-  if(!enabled)return false;
+@@ -41,0 +41 @@ function create({send,context,readNativePhase=()=>null,now=Date.now,setTimer=set
++  if(!enabled&&!current.classicTabId&&!session?.returnToGrid)return false;
+@@ -43 +43 @@ function create({send,context,readNativePhase=()=>null,now=Date.now,setTimer=set
+-  const continued=session&&!session.releasedAt&&(session.physical?physical&&session.gesture===native.gesture:time-session.lastInputAt<=QUIET_MS);
++  const continued=session&&!session.releasedAt&&(session.physical?(physical||session.returnToGrid&&native?.attached===true&&native.held===true)&&session.gesture===native.gesture:time-session.lastInputAt<=QUIET_MS);
+@@ -49 +49 @@ function create({send,context,readNativePhase=()=>null,now=Date.now,setTimer=set
+-   const index=current.items.findIndex(item=>item.id===current.active),target=current.items[index+(direction==='left'?1:-1)];
++   const index=current.items.findIndex(item=>item.id===current.active),targetIndex=current.classicTabId?index:index+(direction==='left'?1:-1),target=current.items[targetIndex];
+@@ -53 +53 @@ function create({send,context,readNativePhase=()=>null,now=Date.now,setTimer=set
+-    startedAt:time,lastInputAt:time,physical,gesture:physical?native.gesture:null,native:physical?native:null,rooms:[room(current.items[index],index),room(target,index+(direction==='left'?1:-1))]};
++    returnToGrid:!!current.classicTabId,startedAt:time,lastInputAt:time,physical,gesture:physical?native.gesture:null,native:physical?native:null,rooms:[room(current.items[index],index),room(target,targetIndex)]};
+@@ -56 +56 @@ function create({send,context,readNativePhase=()=>null,now=Date.now,setTimer=set
+-   let preview=null;try{preview=current.previews?.peek?.(target.id)||null;}catch{}
++   let preview=null;try{if(!session.returnToGrid)preview=current.previews?.peek?.(target.id)||null;}catch{}
+@@ -62,0 +63 @@ function create({send,context,readNativePhase=()=>null,now=Date.now,setTimer=set
++  const latest=phase();if(fresh(latest)&&latest.momentum!=='none')return true;
+diff --git a/desktop/mouse-gesture.cjs b/desktop/mouse-gesture.cjs
+index e4781d1ae6b633615a1f04ea89819738dd2e94db..69e2a76b3b374d3f429293357bd600dc29f20c8a 100644
+--- a/desktop/mouse-gesture.cjs
++++ b/desktop/mouse-gesture.cjs
+@@ -18 +18 @@ async function install({win,store,ipcMain,trusted,getContext,enabled=()=>true,re
+- let learned=saved[KEY]?.completed===true,armed=null,pending=null,serial=0,disposed=false,lastWheel=-Infinity;
++ let learned=saved[KEY]?.completed===true,armed=null,classicView=null,pending=null,serial=0,disposed=false,lastWheel=-Infinity;
+@@ -30 +30,3 @@ async function install({win,store,ipcMain,trusted,getContext,enabled=()=>true,re
+-  return{identity:value.privateMode||store,privateMode:value.privateMode||null,busy:!!value.busy||!enabled()||win.isFocused?.()===false||!!value.browser?.mouseHtmlFullscreen?.owns(value.browser),browser:value.browser,previews:value.desktopService.previews,active:state.desktopId||state.desktops?.active,items:state.desktops?.items||[]};
++  const identity=value.privateMode||store,active=state.desktopId||state.desktops?.active,members=bank?.members||value.browser?.mouseDesktops?.bank.members||{};
++  const classicTabId=classicView?.identity===identity&&classicView.desktopId===active&&members[classicView.tabId]===active?classicView.tabId:'';
++  return{identity,privateMode:value.privateMode||null,busy:!!value.busy||!enabled()||win.isFocused?.()===false||!!value.browser?.mouseHtmlFullscreen?.owns(value.browser),browser:value.browser,previews:value.desktopService.previews,active,members,items:state.desktops?.items||[],classicTabId};
+@@ -36 +38,5 @@ async function install({win,store,ipcMain,trusted,getContext,enabled=()=>true,re
+- function reset(){armed=null;clearPending();intent.reset();feedback.reset();}
++ function reset(keepClassic=false){armed=null;if(keepClassic!==true)classicView=null;clearPending();intent.reset();feedback.reset();}
++ function destination(current,direction){
++  const index=current.items.findIndex(item=>item.id===current.active);
++  return index<0?null:current.items[current.classicTabId?index:index+(direction==='left'?1:-1)];
++ }
+@@ -41,3 +47,2 @@ async function install({win,store,ipcMain,trusted,getContext,enabled=()=>true,re
+-  const index=current.items.findIndex(item=>item.id===current.active);
+-  const next=index<0?null:current.items[index+(direction==='left'?1:-1)];
+-  if(!next||next.id===current.active)return false;
++  const next=destination(current,direction);
++  if(!next||!current.classicTabId&&next.id===current.active)return false;
+@@ -45 +50 @@ async function install({win,store,ipcMain,trusted,getContext,enabled=()=>true,re
+-  const request={id:'wheel-'+(++serial),identity:current.identity,from:current.active,to:next.id,surface:'nora',expires:time+5000,timer:null};
++  const request={id:'wheel-'+(++serial),identity:current.identity,from:current.active,to:next.id,surface:'nora',classicTabId:current.classicTabId,expires:time+5000,timer:null};
+@@ -49 +54 @@ async function install({win,store,ipcMain,trusted,getContext,enabled=()=>true,re
+-  shellContents.send(EVENT,{id:request.id,direction,from:request.from,to:request.to,source:'nora-wheel'});
++  shellContents.send(EVENT,{id:request.id,direction,from:request.from,to:request.to,source:'nora-wheel',...(request.classicTabId?{returnToGrid:true,classicTabId:request.classicTabId}:{})});
+@@ -60,3 +65,3 @@ async function install({win,store,ipcMain,trusted,getContext,enabled=()=>true,re
+-  const index=current.items.findIndex(item=>item.id===current.active),next=index<0?null:current.items[index+(gesture.direction==='left'?1:-1)];
+-  if(!next||next.id===current.active)return false;
+-  const request={id:'wheel-'+(++serial),identity:current.identity,from:current.active,to:next.id,surface,expires:now()+5000,timer:null};pending=request;
++  const next=destination(current,gesture.direction);
++  if(!next||!current.classicTabId&&next.id===current.active)return false;
++  const request={id:'wheel-'+(++serial),identity:current.identity,from:current.active,to:next.id,surface,classicTabId:current.classicTabId,expires:now()+5000,timer:null};pending=request;
+@@ -65 +70 @@ async function install({win,store,ipcMain,trusted,getContext,enabled=()=>true,re
+-  shellContents.send(EVENT,{id:request.id,direction:gesture.direction,from:request.from,to:request.to,source:'trusted-wheel',surface,tabId,gesture});return true;
++  shellContents.send(EVENT,{id:request.id,direction:gesture.direction,from:request.from,to:request.to,source:'trusted-wheel',surface,tabId,gesture,...(request.classicTabId?{returnToGrid:true,classicTabId:request.classicTabId}:{})});return true;
+@@ -99,0 +105,9 @@ async function install({win,store,ipcMain,trusted,getContext,enabled=()=>true,re
++   if(args.classicTabId!==undefined&&(typeof args.classicTabId!=='string'||typeof args.desktopId!=='string'))throw Error('Некорректное состояние одной вкладки');
++   // Internal pages can be logical tabs without a native WebContents. Resolve
++   // them only on a view transition, never in the physical-release poll.
++   let classic=null;
++   if(args.classicTabId&&args.desktopId===current?.active&&current.members[args.classicTabId]===current.active){
++    const tab=current.browser?.tabs.get(args.classicTabId)||current.browser?.state?.().tabs?.find(tab=>tab.id===args.classicTabId);
++    if(tab&&tab.lane!=='side')classic={identity:current.identity,desktopId:current.active,tabId:args.classicTabId};
++   }
++   classicView=classic;
+@@ -100,0 +115,2 @@ async function install({win,store,ipcMain,trusted,getContext,enabled=()=>true,re
++   // Leaving classic view is the result of this gesture, not a new gesture.
++   // Preserve its accumulator and physical/momentum latch until the old end.
+@@ -110 +126,3 @@ async function install({win,store,ipcMain,trusted,getContext,enabled=()=>true,re
+-   const completed=args.changed===true&&current&&!current.busy&&(request.surface!=='nora'||armed===current.identity)&&request.identity===current.identity&&now()<=request.expires&&current.active===request.to&&current.active!==request.from;
++   const owned=current&&!current.busy&&(request.surface!=='nora'||armed===current.identity)&&request.identity===current.identity&&now()<=request.expires;
++   const returnedToGrid=!!(args.returnedToGrid===true&&request.classicTabId&&owned&&!current.classicTabId&&current.active===request.from&&request.to===request.from);
++   const completed=!request.classicTabId&&args.changed===true&&owned&&current.active===request.to&&current.active!==request.from;
+@@ -116 +134 @@ async function install({win,store,ipcMain,trusted,getContext,enabled=()=>true,re
+-   return{...state(current),accepted:true,completed:!!completed};
++   return{...state(current),accepted:true,completed:!!completed,...(request.classicTabId?{returnedToGrid}:{})};
+@@ -121 +139,3 @@ async function install({win,store,ipcMain,trusted,getContext,enabled=()=>true,re
+- const dispose=()=>{if(disposed)return;disposed=true;reset();win.removeListener('closed',dispose);win.removeListener('blur',blur);shellContents.removeListener('did-start-navigation',navigation);shellContents.removeListener('render-process-gone',reset);ipcMain.removeListener(PAGE_CHANNEL,pageWheel);powerMonitor?.removeListener('lock-screen',reset);powerMonitor?.removeListener('unlock-screen',reset);};
++ // Locking ends the input stream, but does not replace the renderer's view.
++ const lock=()=>reset(true);
++ const dispose=()=>{if(disposed)return;disposed=true;reset();win.removeListener('closed',dispose);win.removeListener('blur',blur);shellContents.removeListener('did-start-navigation',navigation);shellContents.removeListener('render-process-gone',reset);ipcMain.removeListener(PAGE_CHANNEL,pageWheel);powerMonitor?.removeListener('lock-screen',lock);powerMonitor?.removeListener('unlock-screen',lock);};
+@@ -125 +145 @@ async function install({win,store,ipcMain,trusted,getContext,enabled=()=>true,re
+- powerMonitor?.on('lock-screen',reset);powerMonitor?.on('unlock-screen',reset);
++ powerMonitor?.on('lock-screen',lock);powerMonitor?.on('unlock-screen',lock);
+diff --git a/desktop/mouse-gesture.test.cjs b/desktop/mouse-gesture.test.cjs
+index cd4f3501d8e8aa898c31dfca71122f6beedeebe0..cff712d35da74f5d6b8805b3a4463dca20d24b84 100644
+--- a/desktop/mouse-gesture.test.cjs
++++ b/desktop/mouse-gesture.test.cjs
+@@ -125,2 +125,3 @@ const tick=()=>new Promise(resolve=>setImmediate(resolve));
+-async function uiFixture({changeBank=true,fail=false,open=true,disabled=false}={}){
+- const native=await fixture(),observers=[],oldDocument=global.document,oldObserver=global.MutationObserver,oldWindow=global.window,windowListeners=new Map();
++async function uiFixture({changeBank=true,fail=false,open=true,disabled=false,classicTabId='',rooms=null,nativeOptions={}}={}){
++ const native=await fixture(nativeOptions),observers=[],oldDocument=global.document,oldObserver=global.MutationObserver,oldWindow=global.window,windowListeners=new Map();
++ if(rooms)native.service.state=()=>({desktopId:native.active(),desktops:{active:native.active(),items:rooms.map(id=>({id}))}});
+@@ -129,3 +130,3 @@ async function uiFixture({changeBank=true,fail=false,open=true,disabled=false}={
+- const tray=new Element(),content=new Element(),model={desktopId:'b',state:{desktopId:'b'}},errors=[];tray.open=open;tray.hidden=!open;
+- let calls=0,resolveSwitch,changed=0;
+- const N={test:true,desktopGesture:native.command,onDesktopSwipe:fn=>{native.win.webContents.on(EVENT,fn);return()=>native.win.webContents.removeListener(EVENT,fn);}};
++ const tray=new Element(),content=new Element(),model={desktopId:'b',state:{desktopId:'b'},classicTabId},errors=[];tray.open=open;tray.hidden=!open;
++ let calls=0,returns=0,resolveSwitch,changed=0,ui;
++ const windows=[],N={test:true,window:async action=>{windows.push(action);},desktopGesture:native.command,onDesktopSwipe:fn=>{native.win.webContents.on(EVENT,fn);return()=>native.win.webContents.removeListener(EVENT,fn);}};
+@@ -133 +134,3 @@ async function uiFixture({changeBank=true,fail=false,open=true,disabled=false}={
+- const ui=createMouseDesktopGesture({N,tray,content,model,disabled:()=>disabled,now:native.now,changed:()=>changed++,status:error=>errors.push(error),switchBehind:id=>switchTarget(id,true),switchClosed:id=>switchTarget(id,false)});
++ const browserSource=require('node:fs').readFileSync(require('node:path').join(__dirname,'mouse/browser.js'),'utf8'),returnSource=browserSource.match(/^ function returnToGrid\(\)\{[^\n]+\}$/m)?.[0];assert.ok(returnSource,'Use the actual classic-to-grid handler');
++ const restore=new Function('m','N','renderTree','applySide','setStatus','return ('+returnSource+');')(model,N,()=>{void ui?.sync();},()=>{},error=>errors.push(error));
++ ui=createMouseDesktopGesture({N,tray,content,model,returnToGrid:()=>{returns++;return restore();},disabled:()=>disabled,now:native.now,changed:()=>changed++,status:error=>errors.push(error),switchBehind:id=>switchTarget(id,true),switchClosed:id=>switchTarget(id,false)});
+@@ -140 +143 @@ async function uiFixture({changeBank=true,fail=false,open=true,disabled=false}={
+- return{...native,ui,tray,content,model,errors,input,wheel,windowInput,windowListeners,setDisabled:value=>{disabled=value;},calls:()=>calls,changes:()=>changed,finish:()=>resolveSwitch(),dispose:()=>{ui.dispose();native.controller.dispose();global.document=oldDocument;global.MutationObserver=oldObserver;global.window=oldWindow;}};
++ return{...native,N,ui,tray,content,model,errors,input,wheel,windowInput,windowListeners,windows,returns:()=>returns,setDisabled:value=>{disabled=value;},calls:()=>calls,changes:()=>changed,finish:()=>resolveSwitch(),dispose:()=>{ui.dispose();native.controller.dispose();global.document=oldDocument;global.MutationObserver=oldObserver;global.window=oldWindow;}};
+@@ -258,0 +262,150 @@ test('opening/closing and open Nora cannot consume closed-shell wheel',async()=>
++
++test('classic single view returns to the same saved room in every supported direction, even at an edge or the only room',async()=>{
++ for(const rooms of [['a','b','c'],['b','c'],['a','b'],['b']])for(const route of ['page-left','page-right','control-up','control-down','panel-left','panel-right','nora-left','nora-right','nora-up','nora-down']){
++  const open=route.startsWith('nora'),f=await uiFixture({open,classicTabId:'normal',rooms});
++  try{
++   const saved={tree:{axis:'x',ratio:.4,a:{id:'p1'},b:{id:'p2'}},slots:{p1:'normal',p2:'second'},pinnedPanes:{p2:'second'},active:'p2',tabOrder:['second','normal'],focusPane:''};Object.assign(f.model,saved);
++   const before=structuredClone(saved),page=f.normalPage,wc=page.view.webContents;
++   if(route.startsWith('page')){const deltaX=route.endsWith('left')?56:-56;f.pageWheel(page,{deltaX,deltaY:0});f.advance(20);f.pageWheel(page,{deltaX,deltaY:0});}
++   else if(route.startsWith('panel'))await f.closedWheel(route.endsWith('left')?'left':'right');
++   else if(route.startsWith('control'))f.windowInput({deltaY:route.endsWith('down')?64:-64});
++   else f.input(route.endsWith('up')?{deltaY:-48}:route.endsWith('down')?{deltaY:48}:{deltaX:route.endsWith('left')?48:-48});
++   await tick();await tick();
++   assert.equal(f.returns(),1,route+' '+rooms);assert.equal(f.calls(),0);assert.equal(f.model.classicTabId,'');assert.equal(f.model.desktopId,'b');assert.equal(f.active(),'b');
++   for(const key of Object.keys(saved)){assert.deepEqual(f.model[key],before[key],key);assert.equal(f.model[key],saved[key],key+' reference');}
++   assert.equal(f.normalBrowser.tabs.get('normal'),page);assert.equal(page.view.webContents,wc);assert.equal(f.tray.open,open);assert.equal(f.writes.length,0);assert.equal(f.ui.diagnostics().learned,false);
++   assert.equal(f.latest().from,'b');assert.equal(f.latest().to,'b');assert.equal(f.latest().returnToGrid,true);assert.equal(f.ui.diagnostics().lastResult.returnedToGrid,true);assert.equal(f.ui.diagnostics().lastResult.completed,false);assert.deepEqual(f.errors,[]);
++  }finally{f.dispose();}
++ }
++});
++
++test('classic return keeps the whole phaseless wheel tail in the same room and the next gesture still changes rooms',async()=>{
++ const f=await uiFixture({open:false,classicTabId:'normal'});
++ try{
++  f.windowInput({deltaY:64});await tick();await tick();assert.equal(f.returns(),1);assert.equal(f.calls(),0);
++  for(let n=0;n<8;n++){f.advance(150);f.windowInput({deltaY:n%2?80:-80});await tick();}
++  assert.equal(f.returns(),1);assert.equal(f.calls(),0);assert.equal(f.active(),'b');assert.equal(f.sent.filter(row=>row.channel===EVENT).length,1);
++  f.advance(Wheel.QUIET_MS+1);f.windowInput({deltaY:64});await tick();assert.equal(f.calls(),1);assert.equal(f.latest().to,'c');assert.equal(f.latest().returnToGrid,undefined);
++  f.finish();await tick();await tick();assert.equal(f.active(),'c');assert.equal(f.writes.length,1);
++ }finally{f.dispose();}
++});
++
++test('classic return keeps a physical gesture through a stale held pause, native end and all momentum before a new gesture',async()=>{
++ let phase={attached:true,held:true,gesture:1,serial:1,phase:'began',momentum:'none',at:1000};
++ const f=await uiFixture({open:false,classicTabId:'normal',nativeOptions:{readNativePhase:()=>({...phase})}});
++ const input=deltaX=>f.pageWheel(f.normalPage,{deltaX,deltaY:0});
++ try{
++  input(56);f.advance(20);phase.at=f.now();input(56);await tick();await tick();assert.equal(f.returns(),1);assert.equal(f.calls(),0);
++  f.advance(2400);input(200);await tick();assert.equal(f.calls(),0,'last native timestamp can be stale while the same fingers are still held');
++  phase={...phase,held:false,phase:'ended',serial:2,at:f.now()};for(const [id,run]of [...f.timers]){f.timers.delete(id);run();}
++  for(let n=0;n<4;n++){f.advance(700);phase={...phase,phase:'none',momentum:'changed',serial:phase.serial+1,at:f.now()};input(200);await tick();}
++  assert.equal(f.calls(),0);assert.equal(f.active(),'b');assert.equal(f.sent.filter(row=>row.channel===EVENT).length,1);
++  f.advance(500);phase={...phase,held:true,phase:'began',momentum:'none',gesture:2,serial:phase.serial+1,at:f.now()};input(56);f.advance(20);phase.at=f.now();input(56);await tick();assert.equal(f.calls(),1);assert.equal(f.latest().to,'c');f.finish();await tick();await tick();assert.equal(f.active(),'c');
++ }finally{f.dispose();}
++});
++
++test('classic Nora return consumes its existing physical wheel lifetime without an adjacent-room preview',async()=>{
++ let phase={attached:true,held:true,gesture:1,serial:1,phase:'began',momentum:'none',at:1000};
++ const f=await uiFixture({open:true,classicTabId:'normal',nativeOptions:{readNativePhase:()=>({...phase})}});
++ try{
++  let peeks=0;f.service.previews={peek:()=>{peeks++;throw Error('A same-room return must not look up neighboring pixels');}};await f.command('feedback',{enabled:true});
++  f.input({deltaY:48});await tick();await tick();assert.equal(f.returns(),1);assert.equal(f.calls(),0);assert.equal(peeks,0);assert.equal(f.sent.filter(row=>row.channel===Feedback.EVENT&&row.packet.state==='held').length,0);
++  f.advance(2400);f.input({deltaY:80});await tick();assert.equal(f.calls(),0);
++  phase={...phase,held:false,phase:'ended',serial:2,at:f.now()};for(const [id,run]of [...f.timers]){f.timers.delete(id);run();}
++  f.advance(1500);phase={...phase,phase:'none',momentum:'changed',serial:3,at:f.now()};f.input({deltaY:80});await tick();assert.equal(f.calls(),0);
++  f.advance(500);phase={...phase,held:true,phase:'began',momentum:'none',gesture:2,serial:4,at:f.now()};f.input({deltaY:80});await tick();assert.equal(f.calls(),1);f.finish();await tick();await tick();assert.equal(f.active(),'c');
++ }finally{f.dispose();}
++});
++
++test('classic internal start page returns through the shell route without requiring a native Page',async()=>{
++ const f=await uiFixture({open:false});
++ try{
++  const original=f.normalBrowser.tabs.get('normal');f.normalBrowser.mouseDesktops.bank.members.start='b';let reads=0;
++  f.normalBrowser.state=()=>{reads++;return{tabs:[{id:'start',internal:true,url:'mouse://start'}]};};
++  f.model.classicTabId='start';await f.ui.sync();assert.equal(reads,1);
++  await f.closedWheel('right');await tick();await tick();assert.equal(f.returns(),1);assert.equal(f.calls(),0);assert.equal(f.active(),'b');assert.equal(f.model.classicTabId,'');assert.equal(f.normalBrowser.tabs.has('start'),false);assert.equal(f.normalBrowser.tabs.get('normal'),original);assert.equal(reads,1,'release polling must not clone the logical tab list');
++ }finally{f.dispose();}
++});
++
++test('classic stale packets for another room or another single tab cannot restore or switch this view',async()=>{
++ const f=await uiFixture({open:false,classicTabId:'normal'});
++ try{
++  for(const patch of [{from:'a',to:'a'},{classicTabId:'old-tab'},{returnToGrid:false,to:'c'}]){
++   f.win.webContents.emit(EVENT,{id:'stale-'+JSON.stringify(patch),source:'trusted-wheel',direction:'left',from:'b',to:'b',returnToGrid:true,classicTabId:'normal',...patch});await tick();
++  }
++  assert.equal(f.returns(),0);assert.equal(f.calls(),0);assert.equal(f.model.classicTabId,'normal');assert.equal(f.active(),'b');assert.equal(f.writes.length,0);
++ }finally{f.dispose();}
++});
++
++test('classic return preserves native fullscreen ownership and rejects untrusted, scrolling and hidden guest input',async()=>{
++ const f=await uiFixture({open:false,classicTabId:'normal'});
++ try{
++  const page=f.normalPage,input=()=>{f.pageWheel();f.advance(20);f.pageWheel();};
++  f.normalBrowser.mouseHtmlFullscreen={owns:()=>true};input();assert.equal(f.returns(),0);assert.equal(f.sent.filter(row=>row.channel===EVENT).length,0);delete f.normalBrowser.mouseHtmlFullscreen;
++  f.win.isFocused=()=>false;input();f.win.isFocused=()=>true;f.setBusy(true);input();f.setBusy(false);page.visible=false;input();page.visible=true;f.pageWheel(page,undefined,{});f.pageWheel(page,undefined,{});
++  for(const patch of [{isTrusted:false},{ctrlKey:true},{metaKey:true},{altKey:true},{shiftKey:true},{defaultPrevented:true}])f.windowInput({deltaY:80,...patch});
++  const scroll={nodeType:1,scrollWidth:800,clientWidth:200,scrollHeight:2000,clientHeight:100,style:{overflowX:'auto',overflowY:'auto'},matches:selector=>selector==='#desktops-button'};f.windowInput({deltaY:80,composedPath:()=>[scroll]});
++  await tick();assert.equal(f.returns(),0);assert.equal(f.calls(),0);assert.equal(f.model.classicTabId,'normal');assert.equal(f.sent.filter(row=>row.channel===EVENT).length,0);
++  f.advance(500);f.model.focusPane='p0';input();await tick();await tick();assert.equal(f.returns(),1);assert.equal(f.model.focusPane,'');assert.deepEqual(f.windows,['pane-restore']);assert.equal(f.active(),'b');
++ }finally{f.dispose();}
++});
++
++test('classic trusted context is bound to its current room and privacy session',async()=>{
++ const f=await fixture();
++ try{
++  await assert.rejects(f.command('context',{open:false,desktopId:'b',classicTabId:true}),/одной вкладки/);
++  await assert.rejects(f.handlers.get(CHANNEL)({sender:{}},'context',{open:false,desktopId:'b',classicTabId:'normal'}),/Untrusted/);
++  await f.command('context',{open:false,desktopId:'b',classicTabId:'normal'});const privateBrowser=f.privateSession({});
++  f.pageWheel();f.advance(20);f.pageWheel();assert.equal(f.latest(),undefined);
++  const privatePage=privateBrowser.tabs.get('private');f.pageWheel(privatePage);f.advance(20);f.pageWheel(privatePage);assert.equal(f.latest().returnToGrid,undefined,'normal classic context cannot route a private gesture');assert.equal(f.latest().to,'c');await f.command('finish',{id:f.latest().id,changed:false});
++  f.advance(500);await f.command('context',{open:false,desktopId:'b',classicTabId:'private'});f.pageWheel(privatePage);f.advance(20);f.pageWheel(privatePage);assert.equal(f.latest().returnToGrid,true);assert.equal(f.latest().classicTabId,'private');assert.equal(f.latest().to,'b');assert.equal(f.writes.length,0);
++ }finally{f.controller.dispose();}
++});
++
++test('classic grid return awaits the existing in-flight context before acknowledging it',async()=>{
++ const f=await uiFixture({open:false,classicTabId:'normal'}),command=f.N.desktopGesture,finished=[];let release;
++ f.N.desktopGesture=(action,args)=>{
++  if(action==='context'&&args.classicTabId==='')return new Promise(resolve=>{release=()=>resolve(command(action,args));});
++  if(action==='finish')finished.push(args);return command(action,args);
++ };
++ try{
++  f.windowInput({deltaY:64});await tick();assert.equal(typeof release,'function');const premature=finished.length;
++  release();await tick();await tick();assert.equal(premature,0,'finish must await the context already sent by actual returnToGrid/renderTree');
++  assert.equal(finished.length,1);assert.equal(finished[0].returnedToGrid,true);assert.equal(f.ui.diagnostics().lastResult.returnedToGrid,true);assert.equal(f.active(),'b');assert.equal(f.returns(),1);assert.equal(f.calls(),0);
++ }finally{f.dispose();}
++});
++
++test('classic grid return reports a rejected pending context without claiming an acknowledged return',async()=>{
++ const f=await uiFixture({open:false,classicTabId:'normal'}),command=f.N.desktopGesture,finished=[];let rejectContext;
++ f.N.desktopGesture=(action,args)=>{
++  if(action==='context'&&args.classicTabId==='')return new Promise((_resolve,reject)=>{rejectContext=reject;});
++  if(action==='finish')finished.push(args);return command(action,args);
++ };
++ try{
++  f.windowInput({deltaY:64});await tick();const premature=finished.length;rejectContext(Error('context rejected'));await tick();await tick();
++  assert.equal(premature,0);assert.equal(finished.length,1);assert.equal(finished[0].returnedToGrid,false);assert.equal(f.ui.diagnostics().lastResult.returnedToGrid,false);assert.ok(f.errors.includes('context rejected'));assert.equal(f.active(),'b');assert.equal(f.calls(),0);assert.equal(f.writes.length,0);
++ }finally{f.dispose();}
++});
++
++test('classic renderer context is cleared by navigation, renderer loss and explicit session reset',async()=>{
++ for(const reason of ['navigation','renderer-gone','reset']){
++  const f=await fixture();
++  try{
++   await f.command('context',{open:false,desktopId:'b',classicTabId:'normal'});
++   if(reason==='navigation')f.win.webContents.emit('did-start-navigation',{},'file:///replacement',false,true);
++   else if(reason==='renderer-gone')f.win.webContents.emit('render-process-gone',{},{});
++   else f.controller.reset();
++   await f.closedWheel();assert.equal(f.latest().returnToGrid,undefined,reason+' must not reuse the old renderer classic binding');assert.equal(f.latest().to,'c');assert.equal(f.writes.length,0);
++  }finally{f.controller.dispose();}
++ }
++});
++
++test('classic current view survives ordinary blur and lock/unlock while their pending gesture is cleared',async()=>{
++ const power=new EventEmitter(),f=await fixture({powerMonitor:power});
++ try{
++  await f.command('context',{open:false,desktopId:'b',classicTabId:'normal'});await f.closedWheel();const old=f.latest().id;
++  f.win.emit('blur');power.emit('lock-screen');power.emit('unlock-screen');assert.equal((await f.command('finish',{id:old,returnedToGrid:true})).accepted,false);
++  f.advance(500);await f.closedWheel();assert.equal(f.latest().returnToGrid,true);assert.equal(f.latest().classicTabId,'normal');assert.equal(f.latest().to,'b');assert.equal(f.writes.length,0);
++ }finally{f.controller.dispose();}
++});
++
+diff --git a/desktop/mouse/browser.js b/desktop/mouse/browser.js
+index b3f526afbab7eae67bf0a3e992966339b74a2a11..47a86e4aca42f516ef6ab402a64cf884a217f921 100644
+--- a/desktop/mouse/browser.js
++++ b/desktop/mouse/browser.js
+@@ -35 +35 @@
+- function syncView(){const classic=!!m.classicTabId;document.body.dataset.viewMode=classic?'classic':'grid';document.documentElement.dataset.viewMode=document.body.dataset.viewMode;const button=$('#return-to-grid');button.hidden=!classic;button.title=m.locale==='en'?'Return to your saved window arrangement · Escape':'Вернуться к расположению окон · Esc';button.setAttribute('aria-label',button.title);button.querySelector('span').textContent=m.locale==='en'?'Windows':'К окнам';}
++ function syncView(){const classic=!!m.classicTabId;document.body.dataset.viewMode=classic?'classic':'grid';document.documentElement.dataset.viewMode=document.body.dataset.viewMode;const button=$('#return-to-grid');button.hidden=!classic;button.title=m.locale==='en'?'Return to your saved window arrangement · Escape':'Вернуться к расположению окон · Esc';button.setAttribute('aria-label',button.title);button.querySelector('span').textContent=m.locale==='en'?'Windows':'К окнам';void desktopUI?.gesture?.sync();}
+@@ -390 +390 @@
+- desktopUI=createMouseDesktopUI({N,model:m,preferences:prefs,switchDesktop,applyMode,restoreLayout,createRoomWindow,moveTab:args=>mutateDesktopTabs('move-tab',args),closeTab:args=>mutateDesktopTabs('close-tab',args,args.id===m.aiId?{aiOpen:false}:undefined),activateTab:activateDesktopTab,layout:requestLayout,restoreNative:async()=>{await overlays.sync();await layoutNow();},showLive:settingsOverlay.enabled?(dialog,options)=>overlays.show(dialog,options):null,status:setStatus});
++ desktopUI=createMouseDesktopUI({N,model:m,preferences:prefs,switchDesktop,returnToGrid,applyMode,restoreLayout,createRoomWindow,moveTab:args=>mutateDesktopTabs('move-tab',args),closeTab:args=>mutateDesktopTabs('close-tab',args,args.id===m.aiId?{aiOpen:false}:undefined),activateTab:activateDesktopTab,layout:requestLayout,restoreNative:async()=>{await overlays.sync();await layoutNow();},showLive:settingsOverlay.enabled?(dialog,options)=>overlays.show(dialog,options):null,status:setStatus});
+diff --git a/desktop/mouse/desktop-gesture.js b/desktop/mouse/desktop-gesture.js
+index b66bf14a05e3c7e1bb5ee1061726b0e444c623d3..a66ce7ce3257553aeb380cbfba2330576c6d5f02 100644
+--- a/desktop/mouse/desktop-gesture.js
++++ b/desktop/mouse/desktop-gesture.js
+@@ -6 +6 @@
+-function createMouseDesktopGesture({N,tray,content,model,switchBehind,switchClosed,disabled=()=>false,changed=()=>{},status=()=>{},now=()=>performance.now()}){
++function createMouseDesktopGesture({N,tray,content,model,switchBehind,switchClosed,returnToGrid,disabled=()=>false,changed=()=>{},status=()=>{},now=()=>performance.now()}){
+@@ -12 +12 @@ function createMouseDesktopGesture({N,tray,content,model,switchBehind,switchClos
+- let learned=false,supported=false,disposed=false,contextOpen=null,revision=0,running=false,currentId='',lastResult=null;
++ let learned=false,supported=false,disposed=false,contextOpen=null,contextDesktop='',contextClassic='',contextSync=null,revision=0,running=false,currentId='',lastResult=null;
+@@ -45 +45 @@ function createMouseDesktopGesture({N,tray,content,model,switchBehind,switchClos
+-  if(typeof N.onDesktopGestureFeedback==='function'){
++  if(typeof N.onDesktopGestureFeedback==='function'||model.classicTabId){
+@@ -68,7 +68,12 @@ function createMouseDesktopGesture({N,tray,content,model,switchBehind,switchClos
+-  if(disposed)return;
+-  paint();const open=visible();
+-  if(contextOpen===open)return;
+-  resetWheel();
+-  contextOpen=open;const ticket=++revision;
+-  try{const result=await N.desktopGesture('context',{open});if(ticket===revision)apply(result);}
+-  catch(error){if(ticket===revision){contextOpen=null;status(error.message);}}
++  if(disposed)return false;
++  paint();const open=visible(),desktopId=active(),classicTabId=model.classicTabId||'';
++  if(contextOpen===open&&contextDesktop===desktopId&&contextClassic===classicTabId)return contextSync;
++  if(contextOpen!==open)resetWheel();
++  contextOpen=open;contextDesktop=desktopId;contextClassic=classicTabId;const ticket=++revision;
++  // renderTree/syncView may already have submitted this exact transition.
++  // Its acknowledgement still belongs to the current gesture's completion.
++  contextSync=(async()=>{
++   try{const result=await N.desktopGesture('context',{open,desktopId,classicTabId});if(ticket===revision)apply(result);return ticket===revision;}
++   catch(error){if(ticket===revision){contextOpen=null;status(error.message);}return false;}
++  })();
++  return contextSync;
+@@ -80,2 +85,3 @@ function createMouseDesktopGesture({N,tray,content,model,switchBehind,switchClos
+-  const wasOpen=visible(),closedRoute=packet.source==='trusted-wheel';
+-  const canSwitch=supported&&!disabled()&&!model.switching&&active()===packet.from&&packet.to!==packet.from&&(closedRoute?!wasOpen&&typeof switchClosed==='function':wasOpen&&!content.inert);
++  const wasOpen=visible(),closedRoute=packet.source==='trusted-wheel',restore=packet.returnToGrid===true;
++  const targetValid=restore?packet.to===packet.from&&!!model.classicTabId&&model.classicTabId===packet.classicTabId&&typeof returnToGrid==='function':!model.classicTabId&&packet.to!==packet.from;
++  const canSwitch=supported&&!disabled()&&!model.switching&&active()===packet.from&&targetValid&&(closedRoute?!wasOpen&&typeof switchClosed==='function':wasOpen&&!content.inert);
+@@ -84,0 +91,6 @@ function createMouseDesktopGesture({N,tray,content,model,switchBehind,switchClos
++   if(restore){
++    const result=await returnToGrid(),contextReady=await sync();
++    const returnedToGrid=contextReady===true&&result!==false&&!disposed&&visible()===wasOpen&&(!wasOpen||!content.inert)&&active()===packet.from&&!model.classicTabId;
++    const response=await N.desktopGesture('finish',{id:packet.id,changed:false,returnedToGrid});
++    lastResult={id:packet.id,from:packet.from,to:packet.to,completed:false,returnedToGrid:response?.returnedToGrid===true};apply(response);return;
++   }
+diff --git a/desktop/mouse/desktops.js b/desktop/mouse/desktops.js
+index 54bd61ab6f88eccaf9fe9af7eac44239789cbd9e..c9037766681b11e99a998d9aad5fddbecb09bcfc 100644
+--- a/desktop/mouse/desktops.js
++++ b/desktop/mouse/desktops.js
+@@ -106 +106 @@ function mouseFloatingBackdrop(N,m,restore){
+-globalThis.createMouseDesktopUI=({N,model:m,preferences,switchDesktop,applyMode,restoreLayout,moveTab,closeTab,activateTab,createRoomWindow=null,layout,restoreNative=async()=>layout(),showLive=null,beforeOpen=null,status})=>{
++globalThis.createMouseDesktopUI=({N,model:m,preferences,switchDesktop,returnToGrid,applyMode,restoreLayout,moveTab,closeTab,activateTab,createRoomWindow=null,layout,restoreNative=async()=>layout(),showLive=null,beforeOpen=null,status})=>{
+@@ -125 +125 @@ globalThis.createMouseDesktopUI=({N,model:m,preferences,switchDesktop,applyMode,
+- const gesture=globalThis.createMouseDesktopGesture?.({N,tray,content,model:m,disabled:()=>opening||!motion.isSettled,switchClosed:async id=>{if(opening||!tray.hidden||tray.open)return false;await switchDesktop(id);render(m.state.desktops);return m.desktopId===id;},switchBehind:async id=>{if(tray.hidden||!tray.open||motion.goal!==1)return false;await switchDesktop(id,false,{keepNora:true});render(m.state.desktops);return m.desktopId===id;},changed:()=>{shapeBurrow();layout();},status});
++ const gesture=globalThis.createMouseDesktopGesture?.({N,tray,content,model:m,returnToGrid,disabled:()=>opening||!motion.isSettled,switchClosed:async id=>{if(opening||!tray.hidden||tray.open)return false;await switchDesktop(id);render(m.state.desktops);return m.desktopId===id;},switchBehind:async id=>{if(tray.hidden||!tray.open||motion.goal!==1)return false;await switchDesktop(id,false,{keepNora:true});render(m.state.desktops);return m.desktopId===id;},changed:()=>{shapeBurrow();layout();},status});

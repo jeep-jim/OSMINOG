@@ -1,0 +1,16 @@
+{
+  "command": [
+    "node",
+    "--test",
+    "--test-name-pattern",
+    "default install commits and notifies",
+    "desktop/mouse-web-store-manager.test.cjs"
+  ],
+  "cwd": "/tmp/mouse65-default-google-translate",
+  "sourceProduct": "98232cdac5bc0ed03ccb8fc07bfb0db18f3353b9",
+  "exitCode": 1,
+  "durationSeconds": 0.862,
+  "log": "/tmp/mouse65-default-google-translate-validation-20261208/before-commit-boundary.log",
+  "bytes": 1475,
+  "sha256": "05f56eebc36d3dd7f8a191d02fd9269e958a03c05db1743aa5fa764f63ce9f5a"
+}

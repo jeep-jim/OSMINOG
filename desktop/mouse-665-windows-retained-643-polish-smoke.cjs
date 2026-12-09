@@ -106,12 +106,34 @@ function polishHomeMark(ownerScope,expectedTheme,scope=globalThis){
  return mark;
 }
 function schemeReadback(){return{dark:matchMedia('(prefers-color-scheme: dark)').matches,light:matchMedia('(prefers-color-scheme: light)').matches,initial:globalThis.mouse643Scheme.initial,changes:[...mouse643Scheme.changes],background:getComputedStyle(document.querySelector('#scheme')).backgroundColor,identity:mouse631.identity,timeOrigin:performance.timeOrigin,url:location.href};}
+function polishCanonicalReadback(ownerScope,scope=globalThis){
+ const root=scope.document?.documentElement,model=scope.MouseTest?.model,native=scope.MouseNative;
+ if(ownerScope?.platform!=='win32'||ownerScope?.version!=='6.0.65'||native?.platform!==ownerScope.platform||native?.version!==ownerScope.version||root?.dataset.platform!=='win32'||model?.privateMode!==false||root.dataset.private!=='false')throw Error('643 canonical appearance requires the actual ordinary Windows65 owner and renderer');
+ // The dedicated runner refuses a nonempty profile before WRITE. Preserve its
+ // original baseline across fixture cleanup and process restart, rather than
+ // allowing a stale renderer cache to become the expected saved appearance.
+ const exactDefault=value=>value&&typeof value==='object'&&!Array.isArray(value)&&Object.keys(value).sort().join(',')==='paneMode,whiteTone'&&value.paneMode==='rounded'&&value.whiteTone===55;
+ if(!exactDefault(scope.MouseAppearance?.DEFAULTS)||!exactDefault(model.appearance)||model.theme!=='light'||root.dataset.theme!=='light'||root.dataset.surfaceTop==='custom'||root.dataset.glassTop==='true')throw Error('643 fresh-profile canonical appearance was not restored');
+ return{renderer:{platform:native.platform,version:native.version},theme:model.theme,privateMode:model.privateMode,appearance:JSON.parse(JSON.stringify(model.appearance))};
+}
+async function polishCanonicalSnapshot(js,store,ownerScope){
+ const observed=await js(`(${polishCanonicalReadback.toString()})(${JSON.stringify(ownerScope)})`);await store.queue;
+ const nativeAppearance=(await store.get('mouseAppearance')).mouseAppearance;
+ assert.deepEqual(nativeAppearance,observed.appearance,'643 canonical store and actual renderer must agree');
+ return{...observed,nativeAppearance};
+}
+function polishRestoredThemeProbe(ownerScope,scope=globalThis,readCanonical=polishCanonicalReadback,readProbe=staticThemeProbe){
+ const canonical=readCanonical(ownerScope,scope),probe=readProbe(scope);
+ if(probe.source!=='computed opaque toolbar button'||probe.selector!=='.toolbar #new-tab'||probe.theme!==canonical.theme)throw Error('643 restored capture must observe its canonical ordinary toolbar');
+ return{...probe,renderer:canonical.renderer,canonicalAppearance:canonical.appearance};
+}
 module.exports=async ctx=>{
  const {app,win,browser,store,privateMode,startService,globalCapture}=ctx,read=process.argv.includes('--mouse-643-polish-read'),started=Date.now(),budget=read?90000:270000,exit=require('./mouse-smoke-exit.cjs')({app,win});
  let facts={schema:1,version:app.getVersion(),platform:process.platform,arch:process.arch,packaged:app.isPackaged,profile:path.resolve(app.getPath('userData')),pid:process.pid,writePid:process.pid,phase:read?'read':'write',ok:false,writeComplete:false,awaitingRestart:false,physicalUserDeviceVerified:false,nativeInputs:[],drags:[],captures:[]},fixture,native,server,base,error,wrappedWC,originalLoad,originalMake;
  const ownerScope={platform:process.platform,version:app.getVersion()},currentWindows65=ownerScope.platform==='win32'&&ownerScope.version==='6.0.65';
- // Restart retains these exact custom surfaces, so both phases observe the same owned paint.
- const readThemeProbe=()=>fixture.js(currentWindows65?`(${polishThemeProbe.toString()})(${JSON.stringify(ownerScope)})`:`(${staticThemeProbe.toString()})()`);
+ // WRITE measures CUSTOM; cleanup restores the owned empty-profile baseline.
+ // READ binds that canonical state before measuring its unchanged static probe.
+ const readThemeProbe=()=>fixture.js(currentWindows65?(read?`(${polishRestoredThemeProbe.toString()})(${JSON.stringify(ownerScope)},globalThis,(${polishCanonicalReadback.toString()}),(${staticThemeProbe.toString()}))`:`(${polishThemeProbe.toString()})(${JSON.stringify(ownerScope)})`):`(${staticThemeProbe.toString()})()`);
  const httpHits=[],save=()=>bounded(fs.writeFile(REPORT,JSON.stringify(facts,null,2)+'\n'),2500,'643 receipt');
  const watchdog=setTimeout(()=>{facts.error={stage:facts.stage,message:'643 fixed native budget exceeded'};void save().finally(()=>exit(1));},budget);
  const stage=async(name,work)=>{facts.stage=name;await save();console.log('MOUSE_643_POLISH_STAGE '+name);return work();};
@@ -152,14 +174,16 @@ module.exports=async ctx=>{
  try{
   assert.equal(app.isPackaged,true);assert.equal(app.getVersion(),VERSION);assert.ok((process.platform==='darwin'&&process.arch==='arm64')||(process.platform==='win32'&&process.arch==='x64'),'Supported installed platform/architecture');assert.equal(process.env.CI,'true');assert.equal(facts.profile,path.resolve(process.env.MOUSE_TEST_PROFILE||''));
   if(read){const previous=JSON.parse(await fs.readFile(REPORT,'utf8'));assert.equal(previous.writeComplete,true);assert.equal(previous.awaitingRestart,true);assert.notEqual(previous.pid,process.pid);assert.equal(previous.profile,facts.profile);facts={...previous,phase:'read',ok:false,restart:{pid:process.pid,startedAt:Date.now(),initialNative:{source:nativeTheme.themeSource,dark:nativeTheme.shouldUseDarkColors},initialRenderer:await win.webContents.executeJavaScript('({theme:MouseTest.model.theme,dark:matchMedia("(prefers-color-scheme: dark)").matches})')}};}
+  if(read&&currentWindows65){facts.restart.canonicalAppearance=await polishCanonicalSnapshot(source=>win.webContents.executeJavaScript(source),store,ownerScope);assert.deepEqual(facts.restart.canonicalAppearance,facts.write.canonicalAppearance?.after,'643 restart must restore the saved canonical baseline');}
   native=process.platform==='win32'?require('./mouse-windows-input.cjs').createWindowsInput():require('./mouse-native-menu.node');fixture=await createFixture({...ctx,nativeInput:native},'polish643-'+(read?'read':'write'),budget-15000);
   const icon=nativeImage.createFromBitmap(Buffer.alloc(16*16*4,180),{width:16,height:16,scaleFactor:1}).toPNG();
   server=http.createServer((req,res)=>{const url=new URL(req.url,base||'http://127.0.0.1'),index=/^\/page\/(\d+)\/$/.exec(url.pathname);httpHits.push({path:url.pathname,query:url.searchParams.get('q'),method:req.method,at:Date.now()});res.setHeader('Cache-Control','no-store');if(url.pathname==='/suggest'){res.setHeader('Content-Type','application/json');res.end(JSON.stringify([url.searchParams.get('q'),[SUGGESTION,'mouse browser tabs']]));return;}if(url.pathname==='/icon.png'){res.setHeader('Content-Type','image/png');res.end(icon);return;}if(!index){res.writeHead(404);res.end();return;}res.setHeader('Content-Type','text/html; charset=utf-8');res.end(pageHTML(Number(index[1])).replace('</head>','<link rel="icon" href="/icon.png"><style>#scheme{position:fixed;left:20px;top:230px;width:120px;height:40px;background:rgb(241,244,249)}@media(prefers-color-scheme:dark){#scheme{background:rgb(27,41,55)}}</style></head>').replace('</body>','<div id="scheme">Actual page theme</div><script>globalThis.mouse643Scheme={initial:matchMedia("(prefers-color-scheme:dark)").matches,changes:[]};matchMedia("(prefers-color-scheme:dark)").addEventListener("change",e=>mouse643Scheme.changes.push(e.matches));</script></body>'));});await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));base='http://127.0.0.1:'+server.address().port;if(read)facts.restart.fixtureOrigin=base;else facts.fixtureOrigin=base;
   const first=await fixture.open(base+'/page/0/',0),second=await fixture.open(base+'/page/1/',1),records=[first,second];await fixture.setLayout(records);
   if(read){
-   await stage('actual-restored-native-theme',async()=>{facts.restart.media=await media(first);facts.restart.appearance=await fixture.js('structuredClone(MouseTest.model.appearance)');assert.equal(facts.restart.initialNative.source,'light');assert.equal(facts.restart.initialNative.dark,false);assert.equal(facts.restart.initialRenderer.theme,'light');assert.equal(facts.restart.initialRenderer.dark,false);assert.equal(facts.restart.media.initial,false);assert.equal(facts.restart.media.dark,false);facts.restart.capture=await capture('restored','.toolbar',records);facts.restart.completedAt=Date.now();});
+   await stage('actual-restored-native-theme',async()=>{facts.restart.media=await media(first);facts.restart.appearance=await fixture.js('structuredClone(MouseTest.model.appearance)');if(currentWindows65)assert.deepEqual(facts.restart.appearance,facts.write.canonicalAppearance.after.appearance);assert.equal(facts.restart.initialNative.source,'light');assert.equal(facts.restart.initialNative.dark,false);assert.equal(facts.restart.initialRenderer.theme,'light');assert.equal(facts.restart.initialRenderer.dark,false);assert.equal(facts.restart.media.initial,false);assert.equal(facts.restart.media.dark,false);facts.restart.capture=await capture('restored','.toolbar',records);facts.restart.completedAt=Date.now();});
   }else{
    facts.write={pid:process.pid,startedAt:Date.now(),chrome:[],search:[],scheme:[],address:{},fixtureOnly:true,fixtureOrigin:base,externalSearchProviderVerified:false};
+   if(currentWindows65)facts.write.canonicalAppearance={before:await polishCanonicalSnapshot(fixture.js,store,ownerScope)};
    await stage('native-theme-and-custom-header',async()=>{
     await fixture.js(`MouseTest.setAppearance({surfaces:${JSON.stringify(CUSTOM)}})`);
     for(const mode of ['rounded','square']){
@@ -205,7 +229,9 @@ module.exports=async ctx=>{
   try{if(privateMode.current)await privateMode.leave();if(fixture)facts.cleanup=await fixture.cleanup();}catch(cause){facts.cleanupError={message:cause.message};error||=cause;}
   if(server)await closeFixtureServer(server);if(!read&&facts.write)facts.write.httpHits=httpHits;else if(read)facts.restart.httpHits=httpHits;
  }
- if(!error){if(!read){await win.webContents.executeJavaScript('MouseTest.setTheme("light").then(()=>MouseFlush()).then(()=>true)');await store.queue;facts.write.persistedTheme='light';facts.write.completedAt=Date.now();facts.writeComplete=true;facts.awaitingRestart=true;}else{facts.ok=true;facts.awaitingRestart=false;}facts.elapsedMs=Date.now()-started;await save();clearTimeout(watchdog);console.log(read?'MOUSE_643_POLISH_NATIVE_PASS':'MOUSE_643_POLISH_WRITE_PASS');return exit(0);}
+ if(!error){try{if(!read){await win.webContents.executeJavaScript('MouseTest.setTheme("light").then(()=>MouseFlush()).then(()=>true)');await store.queue;if(currentWindows65){const restored=facts.write.canonicalAppearance;restored.after=await polishCanonicalSnapshot(fixture.js,store,ownerScope);assert.deepEqual(restored.after,restored.before,'643 cleanup must restore the original canonical appearance');}facts.write.persistedTheme='light';facts.write.completedAt=Date.now();facts.writeComplete=true;facts.awaitingRestart=true;}else{facts.ok=true;facts.awaitingRestart=false;}}catch(cause){if(!currentWindows65)throw cause;error=cause;facts.error={stage:'canonical-appearance-restored',message:cause.message,stack:cause.stack};}}
+ if(!error){facts.elapsedMs=Date.now()-started;await save();clearTimeout(watchdog);console.log(read?'MOUSE_643_POLISH_NATIVE_PASS':'MOUSE_643_POLISH_WRITE_PASS');return exit(0);}
  facts.elapsedMs=Date.now()-started;await save();clearTimeout(watchdog);console.error(error);return exit(1);
 };
 module.exports.chromeReadback=chromeReadback;module.exports.schemeReadback=schemeReadback;module.exports.polishThemeProbe=polishThemeProbe;module.exports.polishCaptureRegion=polishCaptureRegion;
+module.exports.polishCanonicalReadback=polishCanonicalReadback;module.exports.polishCanonicalSnapshot=polishCanonicalSnapshot;module.exports.polishRestoredThemeProbe=polishRestoredThemeProbe;

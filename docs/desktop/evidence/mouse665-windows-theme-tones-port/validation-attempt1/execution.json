@@ -1,0 +1,75 @@
+{
+  "schema": 1,
+  "startedAt": "2026-12-08T08:47:05.039282+00:00",
+  "node": "v24.22.3",
+  "python": "3.12.16 (main, Oct 26 2026, 14:08:45) [Clang 23.1.3 ]",
+  "host": "Linux-6.18.64-x86_64-with-glibc2.41",
+  "sourceBase": "da5d5cf4484a10a4693f5dcc7d75cdc1280d635f",
+  "executions": [
+    {
+      "label": "node",
+      "argv": [
+        "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node",
+        "--test",
+        "mouse-665-theme-tones.test.cjs",
+        "mouse-settings-ui.test.cjs",
+        "mouse-641-appearance.test.cjs",
+        "mouse-config-sync.test.cjs",
+        "mouse-642-tones.test.cjs",
+        "mouse-page-tone.test.cjs",
+        "mouse-665-windows-window-capture.test.cjs"
+      ],
+      "cwd": "/workspace/scratch/45f4a6378df3/mouse65-windows-theme-tones/desktop",
+      "exitCode": 1,
+      "elapsedMs": 25683.47,
+      "stdout": {
+        "file": "node-stdout.log",
+        "bytes": 15462,
+        "sha256": "3a4d286f4e5b9b0e705d681883dd577f3660dd7e7e03c6d9d6d73d5b6076d9e6"
+      },
+      "stderr": {
+        "file": "node-stderr.log",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "label": "python",
+      "argv": [
+        "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3",
+        "-B",
+        "-m",
+        "unittest",
+        "-v",
+        "test_mouse665_windows_polish_restart",
+        "test_mouse665_windows_native_contracts.Windows65NativeContracts.test_windows_643_retained_fade_preserves_original_raw_counterexample",
+        "test_mouse665_windows_native_contracts.Windows65NativeContracts.test_windows_643_current_fade_rejects_changed_identity_paint_weight_and_stops",
+        "test_mouse665_windows_native_contracts.Windows65NativeContracts.test_windows_643_fade_scope_preserves_legacy_predicate_and_native_geometry",
+        "test_mouse665_windows_native_contracts.Windows65NativeContracts.test_windows_643_home_mark_matches_selected_theme_and_preserves_source28_counterexample",
+        "test_mouse665_windows_native_contracts.Windows65NativeContracts.test_windows_643_home_mark_rejects_stale_identity_artwork_theme_and_search_changes",
+        "test_mouse665_windows_native_contracts.Windows65NativeContracts.test_windows_643_home_mark_scope_keeps_legacy_and_mac_contract",
+        "test_mouse665_windows_native_contracts.Windows65NativeContracts.test_windows_643_hover_uses_the_same_trusted_current_fade_contract"
+      ],
+      "cwd": "/workspace/scratch/45f4a6378df3/mouse65-windows-theme-tones/tools",
+      "exitCode": 0,
+      "elapsedMs": 460.02,
+      "stdout": {
+        "file": "python-stdout.log",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "stderr": {
+        "file": "python-stderr.log",
+        "bytes": 2319,
+        "sha256": "70e86c9098a8a89460678f735a0bfcc06338dbb8af3648f55df9ce67e567068f"
+      }
+    }
+  ],
+  "nativeAcceptance": false,
+  "sourceAccepted": false,
+  "publicationAccepted": false,
+  "finishedAt": "2026-12-08T08:47:31.273510+00:00",
+  "inputsStable": true,
+  "inputCount": 2169,
+  "passed": false
+}

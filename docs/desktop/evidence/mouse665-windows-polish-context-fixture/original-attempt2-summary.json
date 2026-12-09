@@ -1,0 +1,66 @@
+{
+  "schema": 1,
+  "status": "FAILED_ORIGINAL_ATTEMPT2",
+  "source": "73ecf5d1a6d61be4b9db24b8ee6463084bc28de2",
+  "tree": "4febc98de17d641a36d9fff798b737c360f8ee3c",
+  "wholeStepLaunchedOnce": true,
+  "mandatoryCommands": 6,
+  "completedCommands": 2,
+  "unreachedCommands": 4,
+  "node": {
+    "tests": 1008,
+    "suites": 0,
+    "pass": 1005,
+    "fail": 0,
+    "cancelled": 0,
+    "skipped": 3,
+    "todo": 0
+  },
+  "python": {
+    "reportedTestMethodsRun": 364,
+    "reportedFooter": "Ran 364 tests in 102.463s",
+    "statusLine": "FAILED (failures=221)",
+    "failureEventsIncludingSubtests": 221,
+    "failureCauseCounts": {
+      "ReferenceError: desktopUI is not defined": 221
+    },
+    "failureMethods": {
+      "test_windows_643_current_fade_rejects_changed_identity_paint_weight_and_stops": 212,
+      "test_windows_643_fade_scope_preserves_legacy_predicate_and_native_geometry": 6,
+      "test_windows_643_hover_uses_the_same_trusted_current_fade_contract": 1,
+      "test_windows_643_retained_fade_preserves_original_raw_counterexample": 1,
+      "test_windows_65_css_stays_distinct_from_retained_64_receipts": 1
+    },
+    "passCountNotInferredBySubtractingSubtestFailures": true
+  },
+  "elapsedSeconds": 134.03,
+  "runnerReturncode": 1,
+  "exception": null,
+  "resourceComparison": {
+    "cpuCountBefore": 9,
+    "cpuCountAfter": 9,
+    "affinityUnchanged": true,
+    "availableMemoryKiBBefore": 8456948,
+    "availableMemoryKiBAfter": 8305656,
+    "globalVmstatOOMBefore": [
+      "oom_kill 27"
+    ],
+    "globalVmstatOOMAfter": [
+      "oom_kill 27"
+    ],
+    "peakMemoryNotMeasured": true,
+    "causeOfHistoricalSIGKILLNotEstablished": true,
+    "cgroupMemoryCountersPresentBefore": false,
+    "cgroupMemoryCountersPresentAfter": false
+  },
+  "all2202SourcesMatchedBeforeAfterAndCurrent": true,
+  "sameHeadTreeWorkflowTrackedStatus": true,
+  "fullStepBytesMatchWorkflowAndPlan": true,
+  "runnerOnlyTwoPathsAdapted": true,
+  "automaticRetry": false,
+  "actualWindows": false,
+  "nativeExecuted": false,
+  "CIActivated": false,
+  "originalFailureHistory": "Attempt1 remains failed in the exact prior ui.log and summary committed at f6; lost temporary metadata and targeted diagnostic raw logs were not recreated.",
+  "otherCommands": "retained renderer, capture reader, entrypoints and public-probe tests were not run separately after bash-e stopped."
+}

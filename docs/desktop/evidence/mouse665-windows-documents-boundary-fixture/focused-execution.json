@@ -1,0 +1,22 @@
+{
+  "schema": 1,
+  "command": [
+    "node",
+    "--test",
+    "--test-reporter=tap",
+    "--test-name-pattern=Windows65 documents use|Windows65 document room routes|the exact Source23 top-strip",
+    "mouse-665-windows-documents.test.cjs"
+  ],
+  "cwd": "/mouse65-artifacts/windows65-document-fixture/desktop",
+  "base": "50358d88cbac5623b4aadbfeaa352188af5a270c",
+  "startedAt": "2026-12-08T15:04:33.326220+00:00",
+  "elapsedSeconds": 0.773,
+  "returncode": 0,
+  "log": {
+    "file": "focused-after.log",
+    "bytes": 1003,
+    "sha256": "8c73d0faeba5aba7b8f715c9ae4ccc8d4cde58fe984b32712333f3df12f0b847"
+  },
+  "nativeExecuted": false,
+  "wholePreflightRerun": false
+}

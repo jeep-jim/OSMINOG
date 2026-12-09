@@ -1,0 +1,213 @@
+{
+  "schema": 1,
+  "files": [
+    {
+      "file": "opening.json",
+      "bytes": 547,
+      "sha256": "7621aec93ef6d2cad1914e8ec66f3ff4dff7977ee2e8c507cf48805ce00540c3",
+      "origin": "/workspace/scratch/45f4a6378df3/mouse65-windows-theme-tones-proof/opening.json"
+    },
+    {
+      "file": "core-port.json",
+      "bytes": 3747,
+      "sha256": "9f72f070a275fd785de6025e99b1e698206cf89303a10712d41b1168d30f948e",
+      "origin": "/workspace/scratch/45f4a6378df3/mouse65-windows-theme-tones-proof/core-port.json"
+    },
+    {
+      "file": "core-port-tracked.patch",
+      "bytes": 47319,
+      "sha256": "eea20de3b928e7af2cac2db3e309c9c605923ee1e7033b4554b0377552c776d0",
+      "origin": "/workspace/scratch/45f4a6378df3/mouse65-windows-theme-tones-proof/core-port-tracked.patch"
+    },
+    {
+      "file": "owner-3713-adoption.json",
+      "bytes": 768,
+      "sha256": "c31db896db490f937009a0a9fd048432a42ac0f3b0f851bd818c3c543ee588f6",
+      "origin": "/workspace/scratch/45f4a6378df3/mouse65-windows-theme-tones-proof/owner-3713-adoption.json"
+    },
+    {
+      "file": "owner-3713-workflow.patch",
+      "bytes": 841,
+      "sha256": "9ece84cb56d50bcb52ac185ee2b17219339db6d59ad1bf8c2d6208e503c9c525",
+      "origin": "/workspace/scratch/45f4a6378df3/mouse65-windows-theme-tones-proof/owner-3713-workflow.patch"
+    },
+    {
+      "file": "validation-attempt1/execution.json",
+      "bytes": 3184,
+      "sha256": "e718673f300efddfe654cd1d4a3583c1a4e15d95a234a1e73104a5805cb8705e",
+      "origin": "/workspace/scratch/45f4a6378df3/mouse65-windows-theme-tones-proof/validation-attempt1/execution.json"
+    },
+    {
+      "file": "validation-attempt1/inputs-before.json",
+      "bytes": 358621,
+      "sha256": "153bde1ce6cb571120dc8a21cfe79eb5a70f22fec82c825b7bafdc77f86cf6c8",
+      "origin": "/workspace/scratch/45f4a6378df3/mouse65-windows-theme-tones-proof/validation-attempt1/inputs-before.json"
+    },
+    {
+      "file": "validation-attempt1/inputs-after.json",
+      "bytes": 358621,
+      "sha256": "153bde1ce6cb571120dc8a21cfe79eb5a70f22fec82c825b7bafdc77f86cf6c8",
+      "origin": "/workspace/scratch/45f4a6378df3/mouse65-windows-theme-tones-proof/validation-attempt1/inputs-after.json"
+    },
+    {
+      "file": "validation-attempt1/node-stdout.log",
+      "bytes": 15462,
+      "sha256": "3a4d286f4e5b9b0e705d681883dd577f3660dd7e7e03c6d9d6d73d5b6076d9e6",
+      "origin": "/workspace/scratch/45f4a6378df3/mouse65-windows-theme-tones-proof/validation-attempt1/node-stdout.log"
+    },
+    {
+      "file": "validation-attempt1/node-stderr.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "origin": "/workspace/scratch/45f4a6378df3/mouse65-windows-theme-tones-proof/validation-attempt1/node-stderr.log"
+    },
+    {
+      "file": "validation-attempt1/python-stdout.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "origin": "/workspace/scratch/45f4a6378df3/mouse65-windows-theme-tones-proof/validation-attempt1/python-stdout.log"
+    },
+    {
+      "file": "validation-attempt1/python-stderr.log",
+      "bytes": 2319,
+      "sha256": "70e86c9098a8a89460678f735a0bfcc06338dbb8af3648f55df9ce67e567068f",
+      "origin": "/workspace/scratch/45f4a6378df3/mouse65-windows-theme-tones-proof/validation-attempt1/python-stderr.log"
+    },
+    {
+      "file": "validation-attempt1/window-capture-tested-source.cjs",
+      "bytes": 49463,
+      "sha256": "0e4713e960cadb93945a91f72765a980a470a40b9c620ccca1c68cff2ffb1e0c",
+      "origin": "/workspace/scratch/45f4a6378df3/mouse65-windows-theme-tones-proof/validation-attempt1/window-capture-tested-source.cjs"
+    },
+    {
+      "file": "validation-attempt1/source-reconstruction.json",
+      "bytes": 380,
+      "sha256": "43ef8aecf1c35a607bca4d67b7bf279dc3deeceb61b09a3fcb489088676673db",
+      "origin": "/workspace/scratch/45f4a6378df3/mouse65-windows-theme-tones-proof/validation-attempt1/source-reconstruction.json"
+    },
+    {
+      "file": "validation-attempt2/execution.json",
+      "bytes": 1220,
+      "sha256": "9587904e637f59d85f95b38bd4da3214ca4aab4c8081828f57a032152fdb7ac3",
+      "origin": "/workspace/scratch/45f4a6378df3/mouse65-windows-theme-tones-proof/validation-attempt2/execution.json"
+    },
+    {
+      "file": "validation-attempt2/inputs-before.json",
+      "bytes": 358621,
+      "sha256": "f0a3c6c0bccef957a1ac11ac4ac7af0dcd848f144f647f4dd40200ffcbe63288",
+      "origin": "/workspace/scratch/45f4a6378df3/mouse65-windows-theme-tones-proof/validation-attempt2/inputs-before.json"
+    },
+    {
+      "file": "validation-attempt2/inputs-after.json",
+      "bytes": 358621,
+      "sha256": "f0a3c6c0bccef957a1ac11ac4ac7af0dcd848f144f647f4dd40200ffcbe63288",
+      "origin": "/workspace/scratch/45f4a6378df3/mouse65-windows-theme-tones-proof/validation-attempt2/inputs-after.json"
+    },
+    {
+      "file": "validation-attempt2/node-window-capture-stdout.log",
+      "bytes": 1969,
+      "sha256": "53b168bb76aadac34dbbdfac53ae4a2afa89f44e3f8e067a8a5ed30130d17d94",
+      "origin": "/workspace/scratch/45f4a6378df3/mouse65-windows-theme-tones-proof/validation-attempt2/node-window-capture-stdout.log"
+    },
+    {
+      "file": "validation-attempt2/node-window-capture-stderr.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "origin": "/workspace/scratch/45f4a6378df3/mouse65-windows-theme-tones-proof/validation-attempt2/node-window-capture-stderr.log"
+    },
+    {
+      "file": "port_core.py",
+      "bytes": 5424,
+      "sha256": "de57d0937154360fb5563bdd9dd7a6010876d61a15cc4bea9ace699bb3bbcc6e",
+      "origin": "/workspace/scratch/45f4a6378df3/mouse65-windows-theme-tones-proof/port_core.py"
+    },
+    {
+      "file": "validate.py",
+      "bytes": 3652,
+      "sha256": "c3212411b90f1e7f6e759878e165da18d98810dc69c125eb393e92214ce8ed99",
+      "origin": "/workspace/scratch/45f4a6378df3/mouse65-windows-theme-tones-proof/validate.py"
+    },
+    {
+      "file": "validate-recovery.py",
+      "bytes": 3335,
+      "sha256": "4c12398df31f6fa2e389f41e136ae92c62c3527e54393892f604c634209d4a07",
+      "origin": "/workspace/scratch/45f4a6378df3/mouse65-windows-theme-tones-proof/validate-recovery.py"
+    },
+    {
+      "file": "candidate.patch",
+      "bytes": 111106,
+      "sha256": "e03bb14e791b1f36fdc2061221113e9d662484e80153fa08aee1c2daaef156bb",
+      "origin": "/workspace/scratch/45f4a6378df3/mouse65-windows-theme-tones-proof/candidate.patch"
+    },
+    {
+      "file": "validation-attempt3/execution.json",
+      "bytes": 1407,
+      "sha256": "87bca57ed3736fd590fab45e451f3e4a29583f9b94c7bdab38f42af0aa6271e3",
+      "origin": "/workspace/scratch/45f4a6378df3/mouse65-windows-theme-tones-proof/validation-attempt3/execution.json"
+    },
+    {
+      "file": "validation-attempt3/inputs-before.json",
+      "bytes": 358622,
+      "sha256": "1db12249c730bad58488e1afa5c8d4eea97544e71c355593ee9b64d54ea6e2cb",
+      "origin": "/workspace/scratch/45f4a6378df3/mouse65-windows-theme-tones-proof/validation-attempt3/inputs-before.json"
+    },
+    {
+      "file": "validation-attempt3/inputs-after.json",
+      "bytes": 358622,
+      "sha256": "1db12249c730bad58488e1afa5c8d4eea97544e71c355593ee9b64d54ea6e2cb",
+      "origin": "/workspace/scratch/45f4a6378df3/mouse65-windows-theme-tones-proof/validation-attempt3/inputs-after.json"
+    },
+    {
+      "file": "validation-attempt3/python-old-restart-counterexample-stdout.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "origin": "/workspace/scratch/45f4a6378df3/mouse65-windows-theme-tones-proof/validation-attempt3/python-old-restart-counterexample-stdout.log"
+    },
+    {
+      "file": "validation-attempt3/python-old-restart-counterexample-stderr.log",
+      "bytes": 328,
+      "sha256": "193dba6caec91405df06d57fcc2502fed4795aec155a97f7b35e66bb1b585c36",
+      "origin": "/workspace/scratch/45f4a6378df3/mouse65-windows-theme-tones-proof/validation-attempt3/python-old-restart-counterexample-stderr.log"
+    },
+    {
+      "file": "validate-counterexample.py",
+      "bytes": 3476,
+      "sha256": "b62dbf0f2cd40cfd370f66c2c9db7d8b0e763b99765dcf90fbb4aef4cec43379",
+      "origin": "/workspace/scratch/45f4a6378df3/mouse65-windows-theme-tones-proof/validate-counterexample.py"
+    },
+    {
+      "file": "final-candidate.patch",
+      "bytes": 115544,
+      "sha256": "6975f4e4d17fcfab7a9cabbe7971b1887dc5f1e6524a7c876ec102befc0f61b4",
+      "origin": "/workspace/scratch/45f4a6378df3/mouse65-windows-theme-tones-proof/final-candidate.patch"
+    },
+    {
+      "file": "manifest.json",
+      "bytes": 21229,
+      "sha256": "29768b2ea5cb1aa02d16c64f1d538a993f0de493803bf91d82f39349eabe9ff1",
+      "origin": "/workspace/scratch/45f4a6378df3/mouse65-windows-theme-tones-proof/manifest.json"
+    },
+    {
+      "file": "final-manifest.json",
+      "bytes": 23962,
+      "sha256": "c1d7c0fc67fc21af40fd6730853772b7d3c1915cb8ef0189f60b5d80e6ce9493",
+      "origin": "/workspace/scratch/45f4a6378df3/mouse65-windows-theme-tones-proof/final-manifest.json"
+    },
+    {
+      "file": "assemble_manifest.py",
+      "bytes": 11110,
+      "sha256": "2729c416d94d0653543b872b4a4ff342ebf34ff87710b1011a4b9c4a7aaa6c74",
+      "origin": "/workspace/scratch/45f4a6378df3/mouse65-windows-theme-tones-proof/assemble_manifest.py"
+    },
+    {
+      "file": "independent-peer.json",
+      "bytes": 30678,
+      "sha256": "e348fc8a731aed69b5be6bec674f394cf3f41286c764e221a75672cf00da42c1",
+      "origin": "/tmp/mouse65-peer-core-canonical643/peer-report.json"
+    }
+  ],
+  "count": 34,
+  "totalBytes": 2610198,
+  "sourceAccepted": false,
+  "publicationAccepted": false
+}

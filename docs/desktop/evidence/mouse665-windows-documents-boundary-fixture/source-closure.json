@@ -1,0 +1,135 @@
+{
+  "schema": 1,
+  "base": "50358d88cbac5623b4aadbfeaa352188af5a270c",
+  "codeChanges": [
+    "desktop/mouse-665-windows-documents.test.cjs"
+  ],
+  "sources": {
+    "desktop/mouse-665-windows-documents.test.cjs": {
+      "before": {
+        "bytes": 28944,
+        "sha256": "491750e3ddf185c3111f2055574561d04715769a3cc38c957bb69c045d91b307"
+      },
+      "after": {
+        "bytes": 30029,
+        "sha256": "c08648dc50cdd81d134e6ee5c6fb15c3d37a8bc5e2d9275b98302df847d024ad"
+      },
+      "unchanged": false
+    },
+    "desktop/mouse/index.html": {
+      "before": {
+        "bytes": 28606,
+        "sha256": "6c130432357dbdb987b3a63b707ab2dcea2b69042b446431dc79ad628dad2da8"
+      },
+      "after": {
+        "bytes": 28606,
+        "sha256": "6c130432357dbdb987b3a63b707ab2dcea2b69042b446431dc79ad628dad2da8"
+      },
+      "unchanged": true
+    },
+    "desktop/mouse/browser.js": {
+      "before": {
+        "bytes": 84410,
+        "sha256": "c949f851d645e245fdddc3117428f9f71a16eb1e3acbbdf85520583f0bd6b58e"
+      },
+      "after": {
+        "bytes": 84410,
+        "sha256": "c949f851d645e245fdddc3117428f9f71a16eb1e3acbbdf85520583f0bd6b58e"
+      },
+      "unchanged": true
+    },
+    "desktop/mouse/mouse-613-ui.js": {
+      "before": {
+        "bytes": 26089,
+        "sha256": "80c4af187345dc5624d924cc60e29a0d260d33d6dfd1723fd6dc8ac6b1e8128b"
+      },
+      "after": {
+        "bytes": 26089,
+        "sha256": "80c4af187345dc5624d924cc60e29a0d260d33d6dfd1723fd6dc8ac6b1e8128b"
+      },
+      "unchanged": true
+    },
+    "desktop/mouse/mouse-613.css": {
+      "before": {
+        "bytes": 4338,
+        "sha256": "c957c9fd46ef19072524b0a71db79e10f0a9d58d49af0e0723dc4f6d7de34ec2"
+      },
+      "after": {
+        "bytes": 4338,
+        "sha256": "c957c9fd46ef19072524b0a71db79e10f0a9d58d49af0e0723dc4f6d7de34ec2"
+      },
+      "unchanged": true
+    },
+    "desktop/mouse/room-tabs.js": {
+      "before": {
+        "bytes": 17786,
+        "sha256": "a022213909c59f6d730ce22b0e4d18467c9084461b48d99aff04209bd72a9bd0"
+      },
+      "after": {
+        "bytes": 17786,
+        "sha256": "a022213909c59f6d730ce22b0e4d18467c9084461b48d99aff04209bd72a9bd0"
+      },
+      "unchanged": true
+    },
+    "desktop/mouse-665-windows-retained-632-documents-smoke.cjs": {
+      "before": {
+        "bytes": 41138,
+        "sha256": "8d42f90fa4d8ed67de612db6e242f80c2fe2752336a3fc76b56c2d3734a6f614"
+      },
+      "after": {
+        "bytes": 41138,
+        "sha256": "8d42f90fa4d8ed67de612db6e242f80c2fe2752336a3fc76b56c2d3734a6f614"
+      },
+      "unchanged": true
+    },
+    "desktop/mouse-665-windows-retained-room-route.cjs": {
+      "before": {
+        "bytes": 8465,
+        "sha256": "fad61e6471c0d974f915429d4c4713d19ee2f9f3649da860a904cc20595c7052"
+      },
+      "after": {
+        "bytes": 8465,
+        "sha256": "fad61e6471c0d974f915429d4c4713d19ee2f9f3649da860a904cc20595c7052"
+      },
+      "unchanged": true
+    },
+    "desktop/testfixtures/mouse-account-dom.cjs": {
+      "before": {
+        "bytes": 5223,
+        "sha256": "699954f491e7b4201744539b4c7ac26e77f7a49eae96dc21d883693f9d4d202f"
+      },
+      "after": {
+        "bytes": 5223,
+        "sha256": "699954f491e7b4201744539b4c7ac26e77f7a49eae96dc21d883693f9d4d202f"
+      },
+      "unchanged": true
+    },
+    "tools/mouse665-windows-documents-evidence.py": {
+      "before": {
+        "bytes": 27946,
+        "sha256": "dad0923108980d53b0e38190aecf43809da724c28cb7ad7bd7394ed6b13c268f"
+      },
+      "after": {
+        "bytes": 27946,
+        "sha256": "dad0923108980d53b0e38190aecf43809da724c28cb7ad7bd7394ed6b13c268f"
+      },
+      "unchanged": true
+    },
+    ".github/workflows/mouse-windows-ui65.yml": {
+      "before": {
+        "bytes": 16945,
+        "sha256": "2bcfbe0fc0fc1d925da6a3f8231ac07dc1ab50668e95de474508b505e9fe536b"
+      },
+      "after": {
+        "bytes": 16945,
+        "sha256": "2bcfbe0fc0fc1d925da6a3f8231ac07dc1ab50668e95de474508b505e9fe536b"
+      },
+      "unchanged": true
+    }
+  },
+  "allEarlierTestBodiesPreserved": true,
+  "existingThreeTestBodiesPreservedAfterRemovingTwoAddedAssertionLines": true,
+  "testAlreadyInDocumentSourceFingerprint": true,
+  "fingerprintListChanged": false,
+  "actualNative": false
+}

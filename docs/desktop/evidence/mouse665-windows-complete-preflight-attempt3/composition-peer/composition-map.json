@@ -1,0 +1,674 @@
+{
+  "authored98Paths": {
+    ".github/workflows/mouse-windows-ui65.yml": {
+      "author": "6d3efa8548899dfe5b95767ff17ace7a3fd3fd8a",
+      "bytes": 16964,
+      "sha256": "b7bd2a083df97e02859edf304d461623d80f8fa268e4a4ad2a6af44da522b545",
+      "gitBlob": "92dafbb8f5bcb7d76bd059847c6d453b72700492"
+    },
+    "desktop/mouse-614.test.cjs": {
+      "author": "6d3efa8548899dfe5b95767ff17ace7a3fd3fd8a",
+      "bytes": 15942,
+      "sha256": "cdf7cdecaf9c70949f02b05da98472ca393817f7011f0889264a146ff098ccec",
+      "gitBlob": "e9fee1439003cd4e7bf568554716e0f39661f3f7"
+    },
+    "desktop/mouse-665-windows-gesture-smoke.cjs": {
+      "author": "6d3efa8548899dfe5b95767ff17ace7a3fd3fd8a",
+      "bytes": 55040,
+      "sha256": "7f547076d68c89e745cba79488860ad1962dbc1f36d2f460630c43edbce3e848",
+      "gitBlob": "cc3b23ef0988c59decb2e8685f9aa0214f29f146"
+    },
+    "desktop/mouse-665-windows-owner.test.cjs": {
+      "author": "6d3efa8548899dfe5b95767ff17ace7a3fd3fd8a",
+      "bytes": 38314,
+      "sha256": "eecbcd631eb36e66b647490788b121dd19690e38ccd1c778775521d4704335df",
+      "gitBlob": "17627f52fc39d696adf2ace7bf35042e3f9f8a3a"
+    },
+    "docs/desktop/evidence/mouse665-windows-four-direction-proof/README.md": {
+      "author": "6d3efa8548899dfe5b95767ff17ace7a3fd3fd8a",
+      "bytes": 4383,
+      "sha256": "2e91ef43ee91364373a9e185501a57937bf68824c95845a39020c9d04dd35787",
+      "gitBlob": "1864da53f934a8b51be433268df87d45210d6d72"
+    },
+    "docs/desktop/evidence/mouse665-windows-four-direction-proof/author/canonical-prefix/adopt.stderr": {
+      "author": "6d3efa8548899dfe5b95767ff17ace7a3fd3fd8a",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "gitBlob": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391"
+    },
+    "docs/desktop/evidence/mouse665-windows-four-direction-proof/author/canonical-prefix/adopt.stdout": {
+      "author": "6d3efa8548899dfe5b95767ff17ace7a3fd3fd8a",
+      "bytes": 1952,
+      "sha256": "3b14a6e654b2b0680852e5c8acdae4a430bf2d3ea6bf935b0db4d669cd6f8096",
+      "gitBlob": "7cdb2809f94f27a989e3c95c2d964eb602c3bc41"
+    },
+    "docs/desktop/evidence/mouse665-windows-four-direction-proof/author/canonical-prefix/adoption-manifest.json": {
+      "author": "6d3efa8548899dfe5b95767ff17ace7a3fd3fd8a",
+      "bytes": 6497,
+      "sha256": "1fb80819e0a489a69c0ced9c2c32d986d5c9b52f05fe83b7a65ba7d236b62ce3",
+      "gitBlob": "0b3c2bfc7ac148b62b07c69daafb96ce30b8f80a"
+    },
+    "docs/desktop/evidence/mouse665-windows-four-direction-proof/author/canonical-prefix/commit-metadata.txt": {
+      "author": "6d3efa8548899dfe5b95767ff17ace7a3fd3fd8a",
+      "bytes": 200,
+      "sha256": "8c1ce44fbb20a4f9c2242bca092d34704893e42b593d1e9b4b9e76fd7343abcb",
+      "gitBlob": "66b52feed78bb9cb2981633a805140e18c7aa6e9"
+    },
+    "docs/desktop/evidence/mouse665-windows-four-direction-proof/author/canonical-prefix/delta.txt": {
+      "author": "6d3efa8548899dfe5b95767ff17ace7a3fd3fd8a",
+      "bytes": 1509,
+      "sha256": "47bdd00a3c0f0694ce9c291b8d65fb0b9b6bcbfbdd82390a50538d87f2080dd1",
+      "gitBlob": "ba1e9215e91482b2d28f54b86c5c38fc9367df5c"
+    },
+    "docs/desktop/evidence/mouse665-windows-four-direction-proof/author/canonical-prefix/fetch.stderr": {
+      "author": "6d3efa8548899dfe5b95767ff17ace7a3fd3fd8a",
+      "bytes": 122,
+      "sha256": "4b05794beece0e3ac964196bec174cadebe7c4c125046c4afe770ff8c0606da7",
+      "gitBlob": "c31bda7e9a149509393a5fc6ae2315a56a800c87"
+    },
+    "docs/desktop/evidence/mouse665-windows-four-direction-proof/author/canonical-prefix/fetch.stdout": {
+      "author": "6d3efa8548899dfe5b95767ff17ace7a3fd3fd8a",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "gitBlob": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391"
+    },
+    "docs/desktop/evidence/mouse665-windows-four-direction-proof/author/edit_node_controls.py": {
+      "author": "6d3efa8548899dfe5b95767ff17ace7a3fd3fd8a",
+      "bytes": 9488,
+      "sha256": "4c84ac8ac24aeadb1cd2cb4a74e651ce5768e530e654793d07728f37a25d16ce",
+      "gitBlob": "13dd4904cf27e8f7921907e497e38b3cec084a42"
+    },
+    "docs/desktop/evidence/mouse665-windows-four-direction-proof/author/edit_producer.py": {
+      "author": "6d3efa8548899dfe5b95767ff17ace7a3fd3fd8a",
+      "bytes": 20431,
+      "sha256": "c1db90db62d9397632f35bc35791c4cedd4061eadf51456fd9a2521346031ab1",
+      "gitBlob": "31514c61ed4e46d7e1d2a4d5d9306dbd02bb6b5c"
+    },
+    "docs/desktop/evidence/mouse665-windows-four-direction-proof/author/edit_python_controls.py": {
+      "author": "6d3efa8548899dfe5b95767ff17ace7a3fd3fd8a",
+      "bytes": 20730,
+      "sha256": "020585f916b8568f771c689c527f839dff8f00f4d24db1ee222c2e76de015ca9",
+      "gitBlob": "4f096de280535ae40e1a92f1f0d22873777446ff"
+    },
+    "docs/desktop/evidence/mouse665-windows-four-direction-proof/author/edit_reader-attempt1.py": {
+      "author": "6d3efa8548899dfe5b95767ff17ace7a3fd3fd8a",
+      "bytes": 17007,
+      "sha256": "b17fbc75ebed2eeb13c7cf61717124d245bb52e993e723689444841c0d6c85e0",
+      "gitBlob": "71cac4ff62d3329dd3a6891ff969979db66ec7a0"
+    },
+    "docs/desktop/evidence/mouse665-windows-four-direction-proof/author/edit_reader.py": {
+      "author": "6d3efa8548899dfe5b95767ff17ace7a3fd3fd8a",
+      "bytes": 17006,
+      "sha256": "df406d5e74b84fd41b02bdffd6e690dc9d18af12eee20340b77f65b933b5fe67",
+      "gitBlob": "a735a5c612dfd22e253ada4ff89134bcc74cb782"
+    },
+    "docs/desktop/evidence/mouse665-windows-four-direction-proof/author/final-code/all-four-code.patch": {
+      "author": "6d3efa8548899dfe5b95767ff17ace7a3fd3fd8a",
+      "bytes": 104231,
+      "sha256": "6d2612879cac23e6cf0966b5b1e2469e265c7be874ea711acb54d3c6eba51839",
+      "gitBlob": "3ea7c9f2ee2d9b5c27d38de336853a5d910aae69"
+    },
+    "docs/desktop/evidence/mouse665-windows-four-direction-proof/author/final-code/commit-tool-result.json": {
+      "author": "6d3efa8548899dfe5b95767ff17ace7a3fd3fd8a",
+      "bytes": 335,
+      "sha256": "4e4bbd47f9399e5b09afda11ce8aafbbd7a49676ef4b745dd0a10efd3e3e5798",
+      "gitBlob": "b0612f5560a68353cdac7e2bbbf5e53915c64620"
+    },
+    "docs/desktop/evidence/mouse665-windows-four-direction-proof/author/final-code/four-case-reader-controls.patch": {
+      "author": "6d3efa8548899dfe5b95767ff17ace7a3fd3fd8a",
+      "bytes": 52959,
+      "sha256": "c2f7046b09e13232e47a9c7e822d58d72d401ebc3dcc5f43b47578931e3addca",
+      "gitBlob": "98b2a7578da8a9a25293f5afec7312f02e002d6c"
+    },
+    "docs/desktop/evidence/mouse665-windows-four-direction-proof/author/final-code/freeze-tool-result.json": {
+      "author": "6d3efa8548899dfe5b95767ff17ace7a3fd3fd8a",
+      "bytes": 832,
+      "sha256": "e82d6b2f108278fc7964abbd25c666dc6b15f991c783648c9c775b2eff82dae0",
+      "gitBlob": "9cba7f98a26db0f8f39be773a5cbae80f9e6ee3b"
+    },
+    "docs/desktop/evidence/mouse665-windows-four-direction-proof/author/final-code/manifest.json": {
+      "author": "6d3efa8548899dfe5b95767ff17ace7a3fd3fd8a",
+      "bytes": 11536,
+      "sha256": "3963aeae5d76626b64b2b33fdbcce7e7ababb1c52c571287ffb5760c47569d20",
+      "gitBlob": "0438e223c3a62072738adb550c8379e128029276"
+    },
+    "docs/desktop/evidence/mouse665-windows-four-direction-proof/author/final-code/preparation-tool-result.json": {
+      "author": "6d3efa8548899dfe5b95767ff17ace7a3fd3fd8a",
+      "bytes": 4304,
+      "sha256": "ec0b4b05130542fa16b111c5b753ce21a2fb66f9e28244655fb71b6eb68d9a6f",
+      "gitBlob": "f8b9ab1f61ee1d7eaa295762510b8ccd81ab30e7"
+    },
+    "docs/desktop/evidence/mouse665-windows-four-direction-proof/author/final-code/preparation.json": {
+      "author": "6d3efa8548899dfe5b95767ff17ace7a3fd3fd8a",
+      "bytes": 3853,
+      "sha256": "175de312ac45188d319eba0c2c3b0a7d1d6443ec6a1837ba0a413600a57cd9c3",
+      "gitBlob": "50952290dab2262dcaf2ae8b2e0c022608d1bae9"
+    },
+    "docs/desktop/evidence/mouse665-windows-four-direction-proof/author/freeze-final.py": {
+      "author": "6d3efa8548899dfe5b95767ff17ace7a3fd3fd8a",
+      "bytes": 5877,
+      "sha256": "81efb7cbc788de8fd1ee5d73b48f942d08b4afe0d5f7a94b1aa0ddcf7a53a624",
+      "gitBlob": "542384d8aca97edbbacf41b16f141db627345972"
+    },
+    "docs/desktop/evidence/mouse665-windows-four-direction-proof/author/intermediate-two/candidate.patch": {
+      "author": "6d3efa8548899dfe5b95767ff17ace7a3fd3fd8a",
+      "bytes": 45640,
+      "sha256": "2652d579c0e27ddc9a6111792e64c73ab52696113afd13ea43480f0e0591ed1c",
+      "gitBlob": "173b5b4706a2017b77438ce248dc516226f9e921"
+    },
+    "docs/desktop/evidence/mouse665-windows-four-direction-proof/author/intermediate-two/commit.stderr": {
+      "author": "6d3efa8548899dfe5b95767ff17ace7a3fd3fd8a",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "gitBlob": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391"
+    },
+    "docs/desktop/evidence/mouse665-windows-four-direction-proof/author/intermediate-two/commit.stdout": {
+      "author": "6d3efa8548899dfe5b95767ff17ace7a3fd3fd8a",
+      "bytes": 188,
+      "sha256": "f484ce09d591d5fefef26fb88110360b74936aa4a87685e5ad748b7a96a30e8c",
+      "gitBlob": "5c4a102916d1a06378c9209ee81ef5e879b18a13"
+    },
+    "docs/desktop/evidence/mouse665-windows-four-direction-proof/author/intermediate-two/manifest.json": {
+      "author": "6d3efa8548899dfe5b95767ff17ace7a3fd3fd8a",
+      "bytes": 3932,
+      "sha256": "f1573a1513293bb71352da26e69599aa00fee11235448391c61d81f0222a9dbc",
+      "gitBlob": "f4992ad2f2bdd80e405f0a0fbfaf9f9981428ef6"
+    },
+    "docs/desktop/evidence/mouse665-windows-four-direction-proof/author/intermediate-two/syntax-1.stderr": {
+      "author": "6d3efa8548899dfe5b95767ff17ace7a3fd3fd8a",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "gitBlob": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391"
+    },
+    "docs/desktop/evidence/mouse665-windows-four-direction-proof/author/intermediate-two/syntax-1.stdout": {
+      "author": "6d3efa8548899dfe5b95767ff17ace7a3fd3fd8a",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "gitBlob": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391"
+    },
+    "docs/desktop/evidence/mouse665-windows-four-direction-proof/author/intermediate-two/syntax-2.stderr": {
+      "author": "6d3efa8548899dfe5b95767ff17ace7a3fd3fd8a",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "gitBlob": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391"
+    },
+    "docs/desktop/evidence/mouse665-windows-four-direction-proof/author/intermediate-two/syntax-2.stdout": {
+      "author": "6d3efa8548899dfe5b95767ff17ace7a3fd3fd8a",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "gitBlob": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391"
+    },
+    "docs/desktop/evidence/mouse665-windows-four-direction-proof/author/intermediate-two/syntax-only.json": {
+      "author": "6d3efa8548899dfe5b95767ff17ace7a3fd3fd8a",
+      "bytes": 3027,
+      "sha256": "955262078a4077b8fb0b1ec24944684633547bcc29fbdf0c43303d4902fe4498",
+      "gitBlob": "d6de5f6d7312b73b4b728882c37f23fece30b876"
+    },
+    "docs/desktop/evidence/mouse665-windows-four-direction-proof/author/own-repo-creation.json": {
+      "author": "6d3efa8548899dfe5b95767ff17ace7a3fd3fd8a",
+      "bytes": 1665,
+      "sha256": "e9fb9f4a13bebb83022503dece998c6c1ccd54fda463f7303f4dcf0f4c3f0e0d",
+      "gitBlob": "1e825910245e834fd7a908cfe63ef44c0f18381d"
+    },
+    "docs/desktop/evidence/mouse665-windows-four-direction-proof/author/plan.json": {
+      "author": "6d3efa8548899dfe5b95767ff17ace7a3fd3fd8a",
+      "bytes": 9818,
+      "sha256": "26db3536d7c07385230c56f3272778fcf41d099d7b30395475d955e9c8941ad4",
+      "gitBlob": "149aba8758827d162f448e2c45a012f4f9a1a2d6"
+    },
+    "docs/desktop/evidence/mouse665-windows-four-direction-proof/author/producer-before-peer-corrections.json": {
+      "author": "6d3efa8548899dfe5b95767ff17ace7a3fd3fd8a",
+      "bytes": 459,
+      "sha256": "6b2f45096f0d8e3ffaeb3dfd8d0bd3ff0a32d2d2150a22eadd138ab189ffbc94",
+      "gitBlob": "4c80070cc5683339fba3a3ecf066371340c5f2b1"
+    },
+    "docs/desktop/evidence/mouse665-windows-four-direction-proof/author/reader-authoring-attempt1.json": {
+      "author": "6d3efa8548899dfe5b95767ff17ace7a3fd3fd8a",
+      "bytes": 541,
+      "sha256": "39c4def934ea39467b53ce72d34e1b6c8a76feae0bef9406fc8505de736045b0",
+      "gitBlob": "f558803026ffada15b2457fdf1a6183f53222fa6"
+    },
+    "docs/desktop/evidence/mouse665-windows-four-direction-proof/canonical-peer/baseline-80-binding.json": {
+      "author": "6d3efa8548899dfe5b95767ff17ace7a3fd3fd8a",
+      "bytes": 4999,
+      "sha256": "ad423bc26776432c855bc97a58bc9b2ee1aded7604f9cb1fae1f36e078787aaa",
+      "gitBlob": "556b70c3197c3c8bfa4840d705b381ac89938a57"
+    },
+    "docs/desktop/evidence/mouse665-windows-four-direction-proof/canonical-peer/closure-c270-counterexamples.json": {
+      "author": "6d3efa8548899dfe5b95767ff17ace7a3fd3fd8a",
+      "bytes": 1641,
+      "sha256": "13aa34037f47d331fce57e7df94004b73284e9a5366afdcd4fb889b80dc4d65c",
+      "gitBlob": "a75b46a69581b112f539bcebd8168cca731707bf"
+    },
+    "docs/desktop/evidence/mouse665-windows-four-direction-proof/canonical-peer/closure-c270-static.json": {
+      "author": "6d3efa8548899dfe5b95767ff17ace7a3fd3fd8a",
+      "bytes": 5494,
+      "sha256": "a9aa9ea1956ab28d3b26d92a95c7c844b94c396a1c1c63971914210ee46399dc",
+      "gitBlob": "60f61a913e87b648eedbb079b2f90fd234c5e914"
+    },
+    "docs/desktop/evidence/mouse665-windows-four-direction-proof/canonical-peer/receipt-c270-approved.json": {
+      "author": "6d3efa8548899dfe5b95767ff17ace7a3fd3fd8a",
+      "bytes": 7345,
+      "sha256": "95cca5560c1185ec7756970d789c7e5e5d98305d968d068f34ff33d1ad1fc878",
+      "gitBlob": "df5163f1a853c5ef8c5359cd5365848a664882ed"
+    },
+    "docs/desktop/evidence/mouse665-windows-four-direction-proof/final-peer/identity-verification.json": {
+      "author": "6d3efa8548899dfe5b95767ff17ace7a3fd3fd8a",
+      "bytes": 23524,
+      "sha256": "64304061063d0e9a0a475c307591ed48ddc653b49b2388e599199cbba531b5d9",
+      "gitBlob": "2ea6a6a6ffed4132c9f07a1d4a94473f79430241"
+    },
+    "docs/desktop/evidence/mouse665-windows-four-direction-proof/final-peer/inspection-attempt1.json": {
+      "author": "6d3efa8548899dfe5b95767ff17ace7a3fd3fd8a",
+      "bytes": 1210,
+      "sha256": "3e0f45cce15e48afe0c075fe837238d5fd57330eab69d5b537e250874c877b50",
+      "gitBlob": "56848f5873b91fcf2c509867c5eb4850529991cf"
+    },
+    "docs/desktop/evidence/mouse665-windows-four-direction-proof/final-peer/inspection-attempt1.stderr": {
+      "author": "6d3efa8548899dfe5b95767ff17ace7a3fd3fd8a",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "gitBlob": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391"
+    },
+    "docs/desktop/evidence/mouse665-windows-four-direction-proof/final-peer/inspection-attempt1.stdout": {
+      "author": "6d3efa8548899dfe5b95767ff17ace7a3fd3fd8a",
+      "bytes": 254,
+      "sha256": "60415f07ce5789dc513c7beb5ac14fc00f0c87070661e713ccaf4c15d9dbbd52",
+      "gitBlob": "e2b7dfca12d232a35e91054862c866e6a72e6523"
+    },
+    "docs/desktop/evidence/mouse665-windows-four-direction-proof/final-peer/peer-report.json": {
+      "author": "6d3efa8548899dfe5b95767ff17ace7a3fd3fd8a",
+      "bytes": 14530,
+      "sha256": "2eadd31d7e5c3e834a11c7fa1ade9b5d32763a1cd6296e51fdce1307974343bb",
+      "gitBlob": "580f56c2bee86c68e45b2f9c247c191b09dd7d93"
+    },
+    "docs/desktop/evidence/mouse665-windows-four-direction-proof/final-peer/verify.py": {
+      "author": "6d3efa8548899dfe5b95767ff17ace7a3fd3fd8a",
+      "bytes": 11908,
+      "sha256": "61d3b430935d0fff83ee32440f96526be1032d09d35fd95c2b4375e35c545165",
+      "gitBlob": "c0150cc5656fa29762432cdb527196d13489852e"
+    },
+    "docs/desktop/evidence/mouse665-windows-four-direction-proof/intermediate-peer/identity-verification.json": {
+      "author": "6d3efa8548899dfe5b95767ff17ace7a3fd3fd8a",
+      "bytes": 12053,
+      "sha256": "67adc6b63140faccd658bf4ce88ddc6f9f6ff0fb6c0d24e394898caf4c9ed57c",
+      "gitBlob": "6255340d0c572b06fad860edbf030bbd67ef1458"
+    },
+    "docs/desktop/evidence/mouse665-windows-four-direction-proof/intermediate-peer/inspection-attempt1.json": {
+      "author": "6d3efa8548899dfe5b95767ff17ace7a3fd3fd8a",
+      "bytes": 1233,
+      "sha256": "4a127aef6de1c8375facdf2e251a047d868caf8e50277f901c151e467cfcaf82",
+      "gitBlob": "5605014fdceff4382b0e2a1e4ed21909d655ada8"
+    },
+    "docs/desktop/evidence/mouse665-windows-four-direction-proof/intermediate-peer/inspection-attempt1.stderr": {
+      "author": "6d3efa8548899dfe5b95767ff17ace7a3fd3fd8a",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "gitBlob": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391"
+    },
+    "docs/desktop/evidence/mouse665-windows-four-direction-proof/intermediate-peer/inspection-attempt1.stdout": {
+      "author": "6d3efa8548899dfe5b95767ff17ace7a3fd3fd8a",
+      "bytes": 309,
+      "sha256": "095497437e93433f45d7f816a13e0962b06d5c057c36a7d4c8cfd80c35b1ce73",
+      "gitBlob": "e7d2fa19500886a80b7f43207b6c58759fe8230f"
+    },
+    "docs/desktop/evidence/mouse665-windows-four-direction-proof/intermediate-peer/peer-report.json": {
+      "author": "6d3efa8548899dfe5b95767ff17ace7a3fd3fd8a",
+      "bytes": 12859,
+      "sha256": "4a5c12aba4c5a95951e40fca9dc9c89c61fa7099b2e3c268ff1f9c6f96dbe817",
+      "gitBlob": "84a87cb0bc1e6573256c781cdecff2c760a42afa"
+    },
+    "docs/desktop/evidence/mouse665-windows-four-direction-proof/intermediate-peer/verify.py": {
+      "author": "6d3efa8548899dfe5b95767ff17ace7a3fd3fd8a",
+      "bytes": 10097,
+      "sha256": "5d2d3bd89a3a6b1990a889db75b8c662b1e3b28159488d2ac595c93486f22af4",
+      "gitBlob": "d34151b0b2cc703a94b7002d34e58873646e7de1"
+    },
+    "docs/desktop/evidence/mouse665-windows-four-direction-proof/manifest.json": {
+      "author": "6d3efa8548899dfe5b95767ff17ace7a3fd3fd8a",
+      "bytes": 24216,
+      "sha256": "b645e3fa3d8ac85436d12d6adb03346e959d488f44450b76a09440c937d52889",
+      "gitBlob": "dab64f5e60e7bd1a19f832e3ae3be226ea2116dc"
+    },
+    "docs/desktop/evidence/mouse665-windows-selective-six/README.md": {
+      "author": "6d3efa8548899dfe5b95767ff17ace7a3fd3fd8a",
+      "bytes": 6229,
+      "sha256": "a706a2bed24b0b0c1f91e0912a7611bbe31e292193380cfb424f800104f404e5",
+      "gitBlob": "13e78d8ffa380b407411b27ca646c5f0b01cb7ec"
+    },
+    "docs/desktop/evidence/mouse665-windows-selective-six/inspection.json": {
+      "author": "6d3efa8548899dfe5b95767ff17ace7a3fd3fd8a",
+      "bytes": 30178,
+      "sha256": "f09668208caa9549373c09288936e2ff2c1fdc1d1a4b398791cacafc8beb5852",
+      "gitBlob": "d8c3190f5265485ade287b1a42176fa7e89da17c"
+    },
+    "docs/desktop/evidence/mouse665-windows-selective-six/manifest.json": {
+      "author": "6d3efa8548899dfe5b95767ff17ace7a3fd3fd8a",
+      "bytes": 1933,
+      "sha256": "8244f2c5a49f0a35f4e0247b0797e36c6b2187f473800f15b5231e503236833d",
+      "gitBlob": "1180c1236777497b5172f6cb6a3c81939c488c69"
+    },
+    "docs/desktop/evidence/mouse665-windows-selective-six/prepare.py": {
+      "author": "6d3efa8548899dfe5b95767ff17ace7a3fd3fd8a",
+      "bytes": 11690,
+      "sha256": "53e2061e7cbfc5eb53feee84eae8eea4c46f7db1d39897fd8f444f2bb4244189",
+      "gitBlob": "22fe3352363dfd363b5b8dafc89a13087c133dfa"
+    },
+    "docs/desktop/evidence/mouse665-windows-selective-six/receipt-assembly-attempt1.json": {
+      "author": "6d3efa8548899dfe5b95767ff17ace7a3fd3fd8a",
+      "bytes": 727,
+      "sha256": "5ef94e7e962588524abe5864d5caea16d28fe7f9a01539cb0f336484cccd1a21",
+      "gitBlob": "e25da6f9b94dd4874baaad107e13eb28ee9fe3ee"
+    },
+    "docs/desktop/evidence/mouse665-windows-selective-six/receipt.json": {
+      "author": "6d3efa8548899dfe5b95767ff17ace7a3fd3fd8a",
+      "bytes": 10200,
+      "sha256": "53e9ff6f9d3e6613c454cfefc6b3115b2d972572187b9d225e2d949381ba697a",
+      "gitBlob": "dcd426c4c07eed910711b22f7f5475b7ad556ef7"
+    },
+    "docs/desktop/evidence/mouse665-windows-selective-six/source-map.json": {
+      "author": "6d3efa8548899dfe5b95767ff17ace7a3fd3fd8a",
+      "bytes": 653743,
+      "sha256": "f32be82f5e92364ab082cff870bbec44db164ae1100f2768c32edbecf286a55b",
+      "gitBlob": "bcbeca772b6cfcb5917c4149948b0e147e1f62b8"
+    },
+    "docs/desktop/evidence/mouse665-windows-selective-six/task64-excerpts.json": {
+      "author": "6d3efa8548899dfe5b95767ff17ace7a3fd3fd8a",
+      "bytes": 9484,
+      "sha256": "12ecb4ff56aed938c4b5dbe90f758b4dc5b5f86ba56a14748edc3499cd8debb8",
+      "gitBlob": "1cd5e46c172a183b92cef9bc7bfc324883578719"
+    },
+    "docs/desktop/evidence/mouse665-windows-selective-six/validation.json": {
+      "author": "6d3efa8548899dfe5b95767ff17ace7a3fd3fd8a",
+      "bytes": 9398,
+      "sha256": "d47f845f02f41e898e4a737d13173a8bb3af0102a3b85a4c6dab0f8d878c3fce",
+      "gitBlob": "12986547025ca021744df75cdeb1c56cf4dc4164"
+    },
+    "tools/mouse665-windows-gestures-evidence.py": {
+      "author": "6d3efa8548899dfe5b95767ff17ace7a3fd3fd8a",
+      "bytes": 75048,
+      "sha256": "b9b6310b99677e8aa5bec890e886630e1b2698fe2e0adb51a0a6908d035fba32",
+      "gitBlob": "e0c4a331b1b5324f1dbe331acaa827ae4b7fa932"
+    },
+    "tools/test_mouse665_windows_owner_evidence.py": {
+      "author": "6d3efa8548899dfe5b95767ff17ace7a3fd3fd8a",
+      "bytes": 65691,
+      "sha256": "6ab708a713d48f545fe01457bbc3b62b17c4d8aa4b376ac5e59ba392296b8455",
+      "gitBlob": "4e14731109b3590c6e57eb65252f378d5ffbcc6f"
+    },
+    "desktop/mouse-room-tabs.test.cjs": {
+      "author": "267a38738ebc74df480c5495b8a43f70407fbbc0",
+      "bytes": 54337,
+      "sha256": "9e78830e151484619bc7afd76a63c92be5b96d4758d766b57600e874dac0e767",
+      "gitBlob": "97754cfcfb837579a8f0b2de5ea7aa449bb095d7"
+    },
+    "docs/desktop/evidence/mouse665-windows-drawer-producer-bridge/README.md": {
+      "author": "267a38738ebc74df480c5495b8a43f70407fbbc0",
+      "bytes": 2954,
+      "sha256": "2d6ba485a3b12314fd6f0f3cd5a688757daacfea61290b5eb99af75726aaa7fd",
+      "gitBlob": "2afc1133e3859d15c69da0a772f86e245271614d"
+    },
+    "docs/desktop/evidence/mouse665-windows-drawer-producer-bridge/comparison-originals/01.diff": {
+      "author": "267a38738ebc74df480c5495b8a43f70407fbbc0",
+      "bytes": 9084,
+      "sha256": "5712e99b08640efe9640b629009908d2b32830c5cb757adeefdc045ab1826ad4",
+      "gitBlob": "dc22c654e8eda23508b11d4408c4e669755e7ca8"
+    },
+    "docs/desktop/evidence/mouse665-windows-drawer-producer-bridge/comparison-originals/02.diff": {
+      "author": "267a38738ebc74df480c5495b8a43f70407fbbc0",
+      "bytes": 26948,
+      "sha256": "4aabcaaaed23f6c26f831b5e000337fbe5e3e7941647d706e1cbbe864ad72af8",
+      "gitBlob": "6e488e0a33c4e4f0a523078b819ce8f3f5024830"
+    },
+    "docs/desktop/evidence/mouse665-windows-drawer-producer-bridge/comparison-originals/03.diff": {
+      "author": "267a38738ebc74df480c5495b8a43f70407fbbc0",
+      "bytes": 1530,
+      "sha256": "b1cd31c12b699ff891e0da10e8a13e4f1c0567ad802be33640bbeaf0dbc4d8b7",
+      "gitBlob": "63317c0babf308b029e15e17a1233146b85722db"
+    },
+    "docs/desktop/evidence/mouse665-windows-drawer-producer-bridge/comparison-originals/04.diff": {
+      "author": "267a38738ebc74df480c5495b8a43f70407fbbc0",
+      "bytes": 8630,
+      "sha256": "5f8b3f2a981c1e9127ebc01edcec22022fe49c8189841ed13d2842f9c77cdb6c",
+      "gitBlob": "70d11e2dcdfb260ec0268ba00dda6a534a26fc01"
+    },
+    "docs/desktop/evidence/mouse665-windows-drawer-producer-bridge/comparison-originals/05.diff": {
+      "author": "267a38738ebc74df480c5495b8a43f70407fbbc0",
+      "bytes": 3731,
+      "sha256": "ae8edb4e5ffb2c96b37eebc5475270f740dc3bf908ede2cdc3d94d485d38d9f5",
+      "gitBlob": "e2d7423d10806adbdf05a3cc64876e5ef00cdc0a"
+    },
+    "docs/desktop/evidence/mouse665-windows-drawer-producer-bridge/comparison-originals/06.diff": {
+      "author": "267a38738ebc74df480c5495b8a43f70407fbbc0",
+      "bytes": 16148,
+      "sha256": "a739d5c7b40c16c2fc2e59ad5a99857045cd9d0099999e81d94afdceeea9746a",
+      "gitBlob": "c7080726954d78119fc91bf2b22e6713d4b08e6d"
+    },
+    "docs/desktop/evidence/mouse665-windows-drawer-producer-bridge/comparison-originals/07.diff": {
+      "author": "267a38738ebc74df480c5495b8a43f70407fbbc0",
+      "bytes": 1015,
+      "sha256": "d135d10bdc4ab9e517fa4ad69ae4361dbf37d4ed4683119623999d20c7169853",
+      "gitBlob": "e772b4bc6a2c79c42c3e871f88728117ff960406"
+    },
+    "docs/desktop/evidence/mouse665-windows-drawer-producer-bridge/comparison-originals/08.diff": {
+      "author": "267a38738ebc74df480c5495b8a43f70407fbbc0",
+      "bytes": 8332,
+      "sha256": "7f152a1e050784f04f105ba5396977fd903d858909571bebdb6598b5ee2d2d34",
+      "gitBlob": "cab93fecfabc7596f50b8d11b17f815f2a63f5a3"
+    },
+    "docs/desktop/evidence/mouse665-windows-drawer-producer-bridge/comparison-originals/09.diff": {
+      "author": "267a38738ebc74df480c5495b8a43f70407fbbc0",
+      "bytes": 17370,
+      "sha256": "69466bce0c92459c7d9c85a7e333d8a8af4a9de4ffdb8bb71cc9d7230e329e49",
+      "gitBlob": "ad9ed20cc9cab633351c82b4444ee4aa2b21c5e4"
+    },
+    "docs/desktop/evidence/mouse665-windows-drawer-producer-bridge/comparison-originals/paths.json": {
+      "author": "267a38738ebc74df480c5495b8a43f70407fbbc0",
+      "bytes": 3290,
+      "sha256": "f453100faaa7f0722993797e88f331be42f724d0310eed40e87c3848ca23d2e3",
+      "gitBlob": "f0bb82174610b43bd455483d9e28065920a5a2af"
+    },
+    "docs/desktop/evidence/mouse665-windows-drawer-producer-bridge/execution.json": {
+      "author": "267a38738ebc74df480c5495b8a43f70407fbbc0",
+      "bytes": 1472,
+      "sha256": "96aff4eac794c6fd0fbffba3d8a3b2e01b51e713d678a7dc648edbd4f564a7a4",
+      "gitBlob": "baf898e66bd07f92697bcddd383fbbdfec9f5516"
+    },
+    "docs/desktop/evidence/mouse665-windows-drawer-producer-bridge/f887-originals/authored-evidence/PRESERVATION-INDEX.json": {
+      "author": "267a38738ebc74df480c5495b8a43f70407fbbc0",
+      "bytes": 26104,
+      "sha256": "350649bdc1bc2e2714a58d43f6d484a8a4b6d1a2e98ba60130fc9d0702110912",
+      "gitBlob": "b6748a1662b07c60f2546e37940c4b0f23d390a5"
+    },
+    "docs/desktop/evidence/mouse665-windows-drawer-producer-bridge/f887-originals/authored-evidence/README.md": {
+      "author": "267a38738ebc74df480c5495b8a43f70407fbbc0",
+      "bytes": 3588,
+      "sha256": "45223ba6fe08d09d7ef78436e9581facc2a348d8557ab2323168d9fcdaa2e002",
+      "gitBlob": "cdc98e1b344389c077226e6aa5db12857cf95c8a"
+    },
+    "docs/desktop/evidence/mouse665-windows-drawer-producer-bridge/f887-originals/authored-evidence/peer/peer-report-before-execution.json": {
+      "author": "267a38738ebc74df480c5495b8a43f70407fbbc0",
+      "bytes": 15885,
+      "sha256": "22c3799709664183e337b5f2aa23a1457cd2eb9688768371bff0f6d726ac26a7",
+      "gitBlob": "0a028eb33ada0bc17abfa34b8d4a5d1ebe589bad"
+    },
+    "docs/desktop/evidence/mouse665-windows-drawer-producer-bridge/f887-originals/authored-evidence/pre-execution-manifest.json": {
+      "author": "267a38738ebc74df480c5495b8a43f70407fbbc0",
+      "bytes": 7663,
+      "sha256": "a52a614a66f414e1940a3def7bc708d4decc47efb66f340a4e6bd3013dd06d60",
+      "gitBlob": "77002e67e24f514fb1e61c7b66f8fd26bc48ff42"
+    },
+    "docs/desktop/evidence/mouse665-windows-drawer-producer-bridge/f887-originals/authored-evidence/pre-execution-report.json": {
+      "author": "267a38738ebc74df480c5495b8a43f70407fbbc0",
+      "bytes": 729,
+      "sha256": "da6d099dc3f9c7d91d126ae545efd14cf303b8e5337d8addde37511b106b8741",
+      "gitBlob": "16988e4ef4eceab382292b17e80f40dd20943530"
+    },
+    "docs/desktop/evidence/mouse665-windows-drawer-producer-bridge/f887-originals/authored-evidence/static-integrity.json": {
+      "author": "267a38738ebc74df480c5495b8a43f70407fbbc0",
+      "bytes": 6101,
+      "sha256": "52117f2bf85c3e7c1f974796cbeb24f55f60eca67630c10324f8ff62d5f84b4d",
+      "gitBlob": "dec949fefaa5bbb9c0eb44b9e71ae37c818f4dfa"
+    },
+    "docs/desktop/evidence/mouse665-windows-drawer-producer-bridge/f887-originals/source/desktop/mouse-room-tabs.test.cjs": {
+      "author": "267a38738ebc74df480c5495b8a43f70407fbbc0",
+      "bytes": 49205,
+      "sha256": "6d49896151543dd8294597e895bce299047e4ba36c0bcc7826fd14e4cfee525d",
+      "gitBlob": "f0ec51c1be1e95ad076af9ad522b6ae18f8daf52"
+    },
+    "docs/desktop/evidence/mouse665-windows-drawer-producer-bridge/f887-originals/source/tools/test_mouse665_windows_owner_foundation.py": {
+      "author": "267a38738ebc74df480c5495b8a43f70407fbbc0",
+      "bytes": 26352,
+      "sha256": "b05ef5e955483281b20973ca60f1c49bfad7dda03319802b5c5ce1c42fad012e",
+      "gitBlob": "db96dec77d14fc885a14b4f1ef6a3d9cd4b660d2"
+    },
+    "docs/desktop/evidence/mouse665-windows-drawer-producer-bridge/f887-originals/source/tools/test_mouse665_windows_renderer_evidence.py": {
+      "author": "267a38738ebc74df480c5495b8a43f70407fbbc0",
+      "bytes": 30438,
+      "sha256": "1583720c83e7c5c7655f1705ee1c7299b7ff07de19ef1582b7da805ffce38f56",
+      "gitBlob": "386e05e2059dcc0a1c71255740cee01c63ab8f04"
+    },
+    "docs/desktop/evidence/mouse665-windows-drawer-producer-bridge/file-manifest.json": {
+      "author": "267a38738ebc74df480c5495b8a43f70407fbbc0",
+      "bytes": 4389,
+      "sha256": "4078ce33b5610ec3ab6020ac31976027f3b80b00cd02042134437a52f6914b4e",
+      "gitBlob": "7b25040e3a690c7437b2a9bb1075be8f296ea3ca"
+    },
+    "docs/desktop/evidence/mouse665-windows-drawer-producer-bridge/node-execution.json": {
+      "author": "267a38738ebc74df480c5495b8a43f70407fbbc0",
+      "bytes": 467,
+      "sha256": "d3f5c88e333d0446ee370ea9758e9950f1e1c4ddaefe3b3de6fd0480674e7be0",
+      "gitBlob": "4cb779ca86a874ba5399ab1a2f25410bdd30842c"
+    },
+    "docs/desktop/evidence/mouse665-windows-drawer-producer-bridge/node-focused.log": {
+      "author": "267a38738ebc74df480c5495b8a43f70407fbbc0",
+      "bytes": 389,
+      "sha256": "887411b782cec184963f8dc8d27d2d41b2c33897b9851eee97cd43e53f00371b",
+      "gitBlob": "da773f39d43eb2314d515a686d36621552b72d97"
+    },
+    "docs/desktop/evidence/mouse665-windows-drawer-producer-bridge/parity-matrix.json": {
+      "author": "267a38738ebc74df480c5495b8a43f70407fbbc0",
+      "bytes": 7168,
+      "sha256": "65dd57e69226f0b47a24ff7d2a98201c8fa6f38c0d71a3fa33f111ece50671ad",
+      "gitBlob": "34be8ee606b3efbfc4e425321faf29760a018847"
+    },
+    "docs/desktop/evidence/mouse665-windows-drawer-producer-bridge/python-execution.json": {
+      "author": "267a38738ebc74df480c5495b8a43f70407fbbc0",
+      "bytes": 682,
+      "sha256": "c96de88faf5daf3ca75e0d83362f8b9ea2e7d179d53eb9409d7b3820df3e8ac7",
+      "gitBlob": "30487352567d0193dc97d6bde285e0f4666fe737"
+    },
+    "docs/desktop/evidence/mouse665-windows-drawer-producer-bridge/python-focused.log": {
+      "author": "267a38738ebc74df480c5495b8a43f70407fbbc0",
+      "bytes": 566,
+      "sha256": "dc32e42c2647e86cfaa420cda8ad1d5b9a5d50b70f17c6b83e4b4675de32be02",
+      "gitBlob": "33c5bc3abf513ed59b6e86f93dc9a1b8da6ba24c"
+    },
+    "docs/desktop/evidence/mouse665-windows-drawer-producer-bridge/receipt.json": {
+      "author": "267a38738ebc74df480c5495b8a43f70407fbbc0",
+      "bytes": 1655,
+      "sha256": "514d211277c04f327538c2f37f8270a6111e9423ff83d50e58fa9a07b9e12e71",
+      "gitBlob": "d3fdf1e135ab63e5b088bc675cf9e8629137a3f5"
+    },
+    "docs/desktop/evidence/mouse665-windows-drawer-producer-bridge/source-closure.json": {
+      "author": "267a38738ebc74df480c5495b8a43f70407fbbc0",
+      "bytes": 3560,
+      "sha256": "95844308e4cbde92ebcc070db1aa2fbfe2f6aee5dd343abb67044e90383b5453",
+      "gitBlob": "ece9f0e08b50ba72dba93743f89ba1b11a1702b6"
+    },
+    "tools/mouse-room-tabs-ui-check.cjs": {
+      "author": "267a38738ebc74df480c5495b8a43f70407fbbc0",
+      "bytes": 54466,
+      "sha256": "3b43fe9c305ab6a77edc27b5e3b2b8616a2e50d04f01ebbe298df8fcb4c43ea0",
+      "gitBlob": "e85d96ce85e68a1df5036a6b1e2535b8eaab6aa2"
+    },
+    "tools/test_mouse665_windows_renderer_evidence.py": {
+      "author": "267a38738ebc74df480c5495b8a43f70407fbbc0",
+      "bytes": 30265,
+      "sha256": "c51a0373d2ec9b42325f5d299fb63e47abc6ac6e6f75e441cfe26b0f373a1af4",
+      "gitBlob": "510098567bc02cc5d25b0bc5f9f03ced7e479bee"
+    }
+  },
+  "preservedPeer7Files": [
+    {
+      "path": "docs/desktop/evidence/mouse665-windows-final-integration/peer/four-direction/receipt.json",
+      "bytes": 7981,
+      "sha256": "84dc8f4f127f12273b2e07ae1c23a077cf12cba8e4981bc53317148ec439f6a7",
+      "gitBlob": "ab7fe44b11e7f2ecf93a9005cd627707245f3a23"
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-windows-final-integration/peer/four-direction/review.py",
+      "bytes": 10508,
+      "sha256": "f31bb659482fe68aad1e4b097fd3fddf73038332699608fcbe2a99c0f02d9248",
+      "gitBlob": "503a45f292eab9c4b6f29e2c02e1f3f6961d7c70"
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-windows-final-integration/peer/four-direction/original-evidence-map.json",
+      "bytes": 23092,
+      "sha256": "99ed0901d8c6260156c528b68111b08a59b0dddd2f2134f1828195cbf8d01e03",
+      "gitBlob": "bcc7f2d6edb99f2ae0157059aa6c68291b977407"
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-windows-final-integration/peer/drawer-bridge/receipt-267a.json",
+      "bytes": 5644,
+      "sha256": "98aed6d16aff41efdbb1ebfb6e08c6877b1d23078defaf0c79adc4d7c4ba5f2a",
+      "gitBlob": "e637c7a59220116ba0a3d26344d9d103b2386713"
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-windows-final-integration/peer/drawer-bridge/review-267a.py",
+      "bytes": 11212,
+      "sha256": "15f8e5acd612a7763dbb941fa1f9316b3ab4cccbb22188acbb30b97e711d5472",
+      "gitBlob": "1a71f3bd82044af3ef2d2e6b686e2b1fc6c61200"
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-windows-final-integration/peer/drawer-bridge/artifact-map-267a.json",
+      "bytes": 5986,
+      "sha256": "6afa0a1e70e5272b26a9d1002c2e1e04781ca2e51e22b4882d75515fd610a6a2",
+      "gitBlob": "a99aa0771c1e9c19d8aecfe114273c810c0f5434"
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-windows-final-integration/peer/drawer-bridge/baseline-foundation-review.json",
+      "bytes": 5463,
+      "sha256": "c490894fc884cc3852725ce9e0866f3633fe2caf2e79d4cf2470b88b2c2ea3da",
+      "gitBlob": "d133d3d052019777afc0e4df4acd4a4e2ac4b237"
+    }
+  ],
+  "criticalUnchanged": [
+    {
+      "path": "desktop/mouse-665-windows-fullscreen-smoke.cjs",
+      "bytes": 44495,
+      "sha256": "2758ec623afc4a3e9a4b7c863fda2f146d7c20b338a4b19d507b3cc1a5f78c5c",
+      "gitBlob": "38ded4795064e7f1b5815862145d0fdd86e71b04"
+    },
+    {
+      "path": "tools/mouse665-windows-fullscreen-evidence.py",
+      "bytes": 39042,
+      "sha256": "baae13fb35503a1c0e42f34ab09b3696ef2e4c339a6cfd4dd210d38e60790517",
+      "gitBlob": "3962c46865abccf5d0aacde0f1a4b334ebfa8885"
+    },
+    {
+      "path": "tools/mouse665-windows-renderer-evidence.py",
+      "bytes": 40384,
+      "sha256": "60f63ccab1bb530422fca78f93bccf4c521456d17af4854e67f0d9c1689cbfd6",
+      "gitBlob": "24983c4c120ade291c124f7108052a8abb612472"
+    },
+    {
+      "path": "tools/mouse665-windows-renderer.cjs",
+      "bytes": 6538,
+      "sha256": "e4c8c31e30845c0a630fcf90907faeb9a89255db9e444db8f57e2bb1dbbaf42c",
+      "gitBlob": "594ea57905e820ea702b6f44af45d45dc4621229"
+    },
+    {
+      "path": "desktop/mouse/room-tabs.css",
+      "bytes": 11555,
+      "sha256": "e6d203f92919cb4f1555189ee6beba27588668335062278a9670ebfc1a727008",
+      "gitBlob": "d222aa844fc658a6d9811091d95dae48969c56f5"
+    },
+    {
+      "path": "tools/test_mouse665_windows_owner_foundation.py",
+      "bytes": 18630,
+      "sha256": "44571d9f39a8d85037918ddf97c03bf7379a9dd92465aff8ab1c0d7a2e8555b2",
+      "gitBlob": "2f951b488202f7607167dd1c730bfbb7625fd2ed"
+    }
+  ]
+}

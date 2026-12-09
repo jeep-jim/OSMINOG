@@ -1,0 +1,11 @@
+{
+  "startedAt": "2026-12-08T15:27:46.405751+00:00",
+  "command": [
+    "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+    "-B",
+    "/mouse65-artifacts/windows65-final-preflight-attempt2/run.py",
+    "73ecf5d1a6d61be4b9db24b8ee6463084bc28de2"
+  ],
+  "cwd": "/mouse65-artifacts/windows65-final",
+  "automaticRetry": false
+}

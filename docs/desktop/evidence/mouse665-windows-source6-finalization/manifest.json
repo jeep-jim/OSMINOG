@@ -1,0 +1,162 @@
+{
+  "schema": 1,
+  "capturedAt": "2026-12-08T10:43:01.397015+00:00",
+  "source": "d394d08cc28b57d78ee5c7929381d6fdc196a1c8",
+  "files": [
+    {
+      "path": "first-complete-preflight/after.json",
+      "original": "/mouse65-artifacts/windows65-final-preflight/after.json",
+      "bytes": 519804,
+      "sha256": "28f48ce9f219f01bc13778da768f60e410b44b1ccb78a2d0f6a6e8d4b82bc194"
+    },
+    {
+      "path": "first-complete-preflight/before.json",
+      "original": "/mouse65-artifacts/windows65-final-preflight/before.json",
+      "bytes": 260633,
+      "sha256": "c59ef854f0b629f351964ff97589b273cb14d89d077bd9052e2a391101f83b59"
+    },
+    {
+      "path": "first-complete-preflight/driver.log",
+      "original": "/mouse65-artifacts/windows65-final-preflight/driver.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "first-complete-preflight/mouse65-windows-unit-logs/ui.log",
+      "original": "/mouse65-artifacts/windows65-final-preflight/mouse65-windows-unit-logs/ui.log",
+      "bytes": 115506,
+      "sha256": "a30da3690c7267a18f2452ceec271b406829e42ca509823660f08c8539550110"
+    },
+    {
+      "path": "first-complete-preflight/preparation.json",
+      "original": "/mouse65-artifacts/windows65-final-preflight/preparation.json",
+      "bytes": 2590,
+      "sha256": "90d9ff3e0c2fe453b45203aa25ac29e91a86ca5759fb188f91c109942b4b306e"
+    },
+    {
+      "path": "first-complete-preflight/run.py",
+      "original": "/mouse65-artifacts/windows65-final-preflight/run.py",
+      "bytes": 11515,
+      "sha256": "2c6bc1165b5f59fa832ca9544ce491b793bb9011536fd9a77587384ff2d455cb"
+    },
+    {
+      "path": "first-complete-preflight/runner-diff.patch",
+      "original": "/mouse65-artifacts/windows65-final-preflight/runner-diff.patch",
+      "bytes": 15375,
+      "sha256": "00f24a5b75ed95dbc47c16996d20d7b51b72f6b922a8f770d51db90bb058b5c7"
+    },
+    {
+      "path": "first-complete-preflight/step7.sh",
+      "original": "/mouse65-artifacts/windows65-final-preflight/step7.sh",
+      "bytes": 2894,
+      "sha256": "6b6b252644c3d8e0446a60c6e369be6a9fffc94eb11418de9d15b264b686d548"
+    },
+    {
+      "path": "test-loader-fix/before-full-after.json",
+      "original": "/mouse65-artifacts/windows65-static-theme-extraction-fix/before-full-after.json",
+      "bytes": 519804,
+      "sha256": "28f48ce9f219f01bc13778da768f60e410b44b1ccb78a2d0f6a6e8d4b82bc194"
+    },
+    {
+      "path": "test-loader-fix/before-full-ui.log",
+      "original": "/mouse65-artifacts/windows65-static-theme-extraction-fix/before-full-ui.log",
+      "bytes": 115506,
+      "sha256": "a30da3690c7267a18f2452ceec271b406829e42ca509823660f08c8539550110"
+    },
+    {
+      "path": "test-loader-fix/before-identities.json",
+      "original": "/mouse65-artifacts/windows65-static-theme-extraction-fix/before-identities.json",
+      "bytes": 1030,
+      "sha256": "7f97a022f94d1266af48f3aa2862dbb9664ea9ab6c9b784ab0ac7aa34544ff01"
+    },
+    {
+      "path": "test-loader-fix/before-test.cjs",
+      "original": "/mouse65-artifacts/windows65-static-theme-extraction-fix/before-test.cjs",
+      "bytes": 49787,
+      "sha256": "297b3bbb202e88ab65b87040b2e1cad6ca894cd623856d0530b77d0deb6f8714"
+    },
+    {
+      "path": "test-loader-fix/fix.patch",
+      "original": "/mouse65-artifacts/windows65-static-theme-extraction-fix/fix.patch",
+      "bytes": 2319,
+      "sha256": "0cadcea5c2d7f74f59ff4f56b584145f8791334c7d2967654e6a6f11da7e78a6"
+    },
+    {
+      "path": "test-loader-fix/focused-after.log",
+      "original": "/mouse65-artifacts/windows65-static-theme-extraction-fix/focused-after.log",
+      "bytes": 1973,
+      "sha256": "a8ffa7b29de693b55dbeea7dbb483fed5af60df43e15fcb01c16f0a095a0d88e"
+    },
+    {
+      "path": "test-loader-fix/focused-execution.json",
+      "original": "/mouse65-artifacts/windows65-static-theme-extraction-fix/focused-execution.json",
+      "bytes": 1475,
+      "sha256": "1a2c2478957452b8a7b581ee33045cdcebcc89dc4d0dbd52dbe77a38a5048f50"
+    },
+    {
+      "path": "test-loader-fix/focused-start.json",
+      "original": "/mouse65-artifacts/windows65-static-theme-extraction-fix/focused-start.json",
+      "bytes": 927,
+      "sha256": "19cc6565bf22d4cae086bbf5f7745187f5d7d985ad27c0ca9f0e6201911451e3"
+    },
+    {
+      "path": "test-loader-fix/old-boundary-included-neighbor.js.txt",
+      "original": "/mouse65-artifacts/windows65-static-theme-extraction-fix/old-boundary-included-neighbor.js.txt",
+      "bytes": 3812,
+      "sha256": "4228077ecbe6218912a06c267de697a4f50020d59623056353a1a336cbdcde95"
+    },
+    {
+      "path": "test-loader-fix/receipt.json",
+      "original": "/mouse65-artifacts/windows65-static-theme-extraction-fix/receipt.json",
+      "bytes": 5722,
+      "sha256": "8fca9e611ed3ed1571a7889bfba7e5f593e1000fbaab8db15df9113a7081ceb9"
+    },
+    {
+      "path": "mac17-applicability/6ed-applicability-addendum.json",
+      "original": "/mouse65-artifacts/windows65-actual-mac17-applicability-peer/6ed-applicability-addendum.json",
+      "bytes": 2449,
+      "sha256": "c76527e87d04ce5a2804312b9fce3d3e052d86009beed200944817a8a35545a1"
+    },
+    {
+      "path": "mac17-applicability/incoming-paths.json",
+      "original": "/mouse65-artifacts/windows65-actual-mac17-applicability-peer/incoming-paths.json",
+      "bytes": 89643,
+      "sha256": "a81bbf7c16471a34d34069496ecc04a638b4b8bf5f7eb6ca504b0f1dd3a176d6"
+    },
+    {
+      "path": "mac17-applicability/receipt.json",
+      "original": "/mouse65-artifacts/windows65-actual-mac17-applicability-peer/receipt.json",
+      "bytes": 15229,
+      "sha256": "a19e0e6e63bc4c906e297eab03f381cdcfe6c88ced00d2dd76bde060b9fb0ce6"
+    },
+    {
+      "path": "preflight-runner-peer.json",
+      "original": "/mouse65-artifacts/windows65-final-preflight-runner-peer/receipt.json",
+      "bytes": 2662,
+      "sha256": "992461255869334341724e22a5672c349d4d4fb7644eb99059109bfc158bd148"
+    },
+    {
+      "path": "641-native-retention-peer.json",
+      "original": "/mouse65-artifacts/windows65-641-native-retention-peer-2i1mcu3i/peer.json",
+      "bytes": 16080,
+      "sha256": "ed0185744c33de00e4a43612aac2f771d45d4b165714a702deccf0c17fd3b137"
+    },
+    {
+      "path": "641-native-retention-code-identity.json",
+      "original": "/mouse65-artifacts/windows65-641-native-retention-peer-2i1mcu3i/code-identity-review.json",
+      "bytes": 4156,
+      "sha256": "cfb6cf9a5da538756eadc8a87c2c469a7805dcd39fa9d05f7a6e0f4cc47ca0ef"
+    },
+    {
+      "path": "test-loader-peer.json",
+      "original": "/mouse65-artifacts/windows65-static-theme-extraction-peer/receipt.json",
+      "bytes": 9972,
+      "sha256": "6283c1df910ba856b629d1767c60e329d89c02d782059917e2a64bad04f7d6b0"
+    }
+  ],
+  "limits": [
+    "Original first complete portable attempt failed, no Python commands ran.",
+    "Focused loader fix file passed 15 executions; no native or whole-suite success follows.",
+    "Mac17 applicability does not accept the source run or future plus-boundary successor."
+  ]
+}

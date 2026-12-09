@@ -3,6 +3,7 @@
 // A narrow real old/new executable probe. The only debugger binds to loopback
 // in an owned CI profile; no remote account or owner profile is opened.
 const assert=require('node:assert/strict'),fs=require('node:fs/promises'),sync=require('node:fs'),path=require('node:path'),http=require('node:http'),net=require('node:net'),cp=require('node:child_process'),crypto=require('node:crypto');
+const appearanceUpgrade=require('./mouse665-windows-appearance-upgrade.cjs');
 const hash=value=>crypto.createHash('sha256').update(value).digest('hex');
 const sleep=ms=>new Promise(resolve=>setTimeout(resolve,ms));
 async function until(read,label,ms=20000){const deadline=Date.now()+ms;let last;while(Date.now()<deadline){try{last=await read();if(last)return last;}catch(error){last=error.message;}await sleep(100);}throw Error(label+': '+JSON.stringify(last));}
@@ -226,11 +227,14 @@ async function main(){
   // Do not navigate/focus a guest or save/quit while it owns the shell input.
   // An already handled profile must also finish normal() before any quit.
   if(input.version==='6.0.65'){facts.avatarStartup={};await waitForAvatarStartup(shell,input,child.pid,()=>!closed,facts.avatarStartup,startup);}
+  facts.appearanceMigration=appearanceUpgrade.begin(prefix,input.mode,input.version);
+  if(input.mode==='read')await appearanceUpgrade.cold(expression=>evaluate(shell,expression),facts.appearanceMigration,prior.appearanceMigration);
   if(process.platform==='linux'){facts.processIdentity={};await linuxProcessIdentity(port,input,child.pid,launchedImage,facts.processIdentity);facts.pid=facts.processIdentity.pid;}
   let pageId,profileState;
   if(input.mode==='write'){
    const opened=await evaluate(shell,'MouseNative.browser("open",{url:'+JSON.stringify(url)+'})');pageId=opened.id;
    await evaluate(shell,`(async()=>{Object.assign(MouseTest.model,{tree:{id:'p1'},slots:{p1:${JSON.stringify(pageId)}},active:'p1',aiOpen:false,agentOpen:false,aiWidth:413,libraryWidth:417});MouseTest.model.state=await MouseNative.browser('state');MouseTest.setTheme('dark');MouseTest.renderTree();MouseTest.applySide();MouseTest.requestLayout();await MouseTest.save();await MouseFlush();return true;})()`);
+   await appearanceUpgrade.seed(expression=>evaluate(shell,expression),facts.appearanceMigration);
   }else{
    pageId=prior.pageId;const data=await evaluate(shell,'MouseNative.init()');assert.equal(data.preferences.theme,'dark');assert.equal(data.preferences.aiWidth,413);assert.equal(data.preferences.libraryWidth,417);assert.ok(data.state.tabs.some(tab=>tab.id===pageId&&tab.url===url));
    await evaluate(shell,'MouseNative.browser("navigate",{id:'+JSON.stringify(pageId)+',url:'+JSON.stringify(url)+'})');
@@ -245,12 +249,14 @@ async function main(){
   const bookmarks=await evaluate(shell,'MouseNative.library("list",{kind:"bookmarks"})');assert.ok(bookmarks.items.some(item=>item.url===url&&item.title==='Mouse637 preserved profile fixture'));
   const preferences=(await evaluate(shell,'MouseNative.init()')).preferences;assert.equal(preferences.theme,'dark');assert.equal(preferences.aiWidth,413);assert.equal(preferences.libraryWidth,417);
   facts.profile={pageId,url,tokenSha256:hash(token),preferences:{theme:preferences.theme,aiWidth:preferences.aiWidth,libraryWidth:preferences.libraryWidth},cookiePreserved:true,localStoragePreserved:true,bookmarkPreserved:true,tabPreserved:true,preferencesPreserved:true};
+  if(input.mode==='read')await appearanceUpgrade.firstEdit(expression=>evaluate(shell,expression),facts.appearanceMigration);
+  await appearanceUpgrade.saved(expression=>evaluate(shell,expression),facts.appearanceMigration);
   await evaluate(shell,'MouseNative.window("quit")').catch(error=>{if(!/closed|context|target/i.test(error.message))throw error;});
   let exitTimer;const end=await Promise.race([exited,new Promise((_,reject)=>{exitTimer=setTimeout(()=>reject(Error('Real profile probe did not quit through production lifecycle')),25000);})]).finally(()=>clearTimeout(exitTimer));facts.nativeExit=end;assert.equal(end.code,0);assert.equal(end.signal,null);
   if(process.platform==='linux'){await until(()=>processExited(facts.pid),'owned native browser exited',5000);facts.processIdentity.exited=true;}
   await new Promise(resolve=>log.end(resolve));const text=await fs.readFile(path.join(input.output,prefix+'-'+input.mode+'-app.log'),'utf8');assert.ok(text.includes('MOUSE_EXIT_SAVED')&&text.includes('MOUSE_APP_QUIT'));
   facts.processLifecycle={exitSaved:true,quit:true};validateWindowsProcessLifecycle(facts.nativeExit,facts.processLifecycle);
-  if(profileState)await fs.writeFile(input.state,JSON.stringify({...profileState,processIdentity:facts.processIdentity,nativeExit:facts.nativeExit,processLifecycle:facts.processLifecycle}),{mode:0o600});
+  if(profileState)await fs.writeFile(input.state,JSON.stringify({...profileState,processIdentity:facts.processIdentity,nativeExit:facts.nativeExit,processLifecycle:facts.processLifecycle,appearanceMigration:facts.appearanceMigration}),{mode:0o600});
   facts.ok=true;await save();console.log('MOUSE_637_UPGRADE_PROFILE_'+input.mode.toUpperCase()+'_PASS');
  }catch(error){facts.error={message:error.message,stack:error.stack};await save();throw error;}
  finally{shell?.close();page?.close();server.closeAllConnections();await new Promise(resolve=>server.close(resolve));if(!closed){child.kill();await Promise.race([exited,sleep(5000)]);if(!closed)child.kill('SIGKILL');}if(!log.writableEnded)await new Promise(resolve=>log.end(resolve));}

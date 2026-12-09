@@ -1,0 +1,465 @@
+{
+  "schema": 1,
+  "kind": "add-only-pre-execution-evidence-custody",
+  "createdAtUTC": "2026-12-08T14:01:53.236501+00:00",
+  "parentCode": "1cee61f85bbe7fc2e9edd4394531f4c2d6f8ac5a",
+  "codeTree": "42f0101c59ec605a7b963c0f925991328a4476ef",
+  "prefix": "docs/desktop/evidence/mouse665-windows-drawer-controls/",
+  "originals": [
+    {
+      "path": "docs/desktop/evidence/mouse665-windows-drawer-controls/README.md",
+      "originalPath": "/workspace/scratch/45f4a6378df3/mouse65-windows-drawer-controls-proof/README.md",
+      "kind": "author-original",
+      "bytes": 3588,
+      "sha256": "45223ba6fe08d09d7ef78436e9581facc2a348d8557ab2323168d9fcdaa2e002",
+      "gitBlob": "cdc98e1b344389c077226e6aa5db12857cf95c8a"
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-windows-drawer-controls/before/desktop/mouse/room-tabs.css",
+      "originalPath": "/workspace/scratch/45f4a6378df3/mouse65-windows-drawer-controls-proof/before/desktop/mouse/room-tabs.css",
+      "kind": "author-original",
+      "bytes": 11462,
+      "sha256": "efa9c82bdb5c3feb9738c1cc9dafc12db4c6223d44f1397016be87d6c0723765",
+      "gitBlob": "48574ad327d50fc61279fed32dbc62478938dfc7"
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-windows-drawer-controls/before/desktop/mouse-665-windows-fullscreen-smoke.cjs",
+      "originalPath": "/workspace/scratch/45f4a6378df3/mouse65-windows-drawer-controls-proof/before/desktop/mouse-665-windows-fullscreen-smoke.cjs",
+      "kind": "author-original",
+      "bytes": 41611,
+      "sha256": "965c3231d0f9ae4d42a16e5ee9f7acb9d0b7835df412f2dd63876658c7a91106",
+      "gitBlob": "cbb8bcac78eeaf65835eb2f164243997e25dc3c6"
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-windows-drawer-controls/before/desktop/mouse-room-tabs.test.cjs",
+      "originalPath": "/workspace/scratch/45f4a6378df3/mouse65-windows-drawer-controls-proof/before/desktop/mouse-room-tabs.test.cjs",
+      "kind": "author-original",
+      "bytes": 40888,
+      "sha256": "0d97040a9d2e8dacc50cf96943543b6a50ec25c597b47991251711332c007d90",
+      "gitBlob": "10c1947f6e827fb98a803c074740b2cc65ae8676"
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-windows-drawer-controls/before/tools/mouse-room-tabs-ui-check.cjs",
+      "originalPath": "/workspace/scratch/45f4a6378df3/mouse65-windows-drawer-controls-proof/before/tools/mouse-room-tabs-ui-check.cjs",
+      "kind": "author-original",
+      "bytes": 50357,
+      "sha256": "073931a1e45f8cea5c46c1016357bde6f8f182fbb4d5d3eb86495e3f839e6663",
+      "gitBlob": "0145cf96c0295d0570f6d5d544800cea4e5c88e1"
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-windows-drawer-controls/before/tools/mouse665-windows-fullscreen-evidence.py",
+      "originalPath": "/workspace/scratch/45f4a6378df3/mouse65-windows-drawer-controls-proof/before/tools/mouse665-windows-fullscreen-evidence.py",
+      "kind": "author-original",
+      "bytes": 35820,
+      "sha256": "b4dca7da21980805dc64a72cf67b00bc7babf70a7359f071d43cff4154629409",
+      "gitBlob": "267a48ca07cceeef6f2a30aa7310e3051bcbdca0"
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-windows-drawer-controls/before/tools/mouse665-windows-renderer-evidence.py",
+      "originalPath": "/workspace/scratch/45f4a6378df3/mouse65-windows-drawer-controls-proof/before/tools/mouse665-windows-renderer-evidence.py",
+      "kind": "author-original",
+      "bytes": 34864,
+      "sha256": "f47ba22680ef3545d59ee0eeb69f2f8a3a4876f506de8fcb451a0daaa52bf364",
+      "gitBlob": "79d7c3334cb1b3acc54d78d435c46455878fe808"
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-windows-drawer-controls/before/tools/test_mouse665_windows_owner_foundation.py",
+      "originalPath": "/workspace/scratch/45f4a6378df3/mouse65-windows-drawer-controls-proof/before/tools/test_mouse665_windows_owner_foundation.py",
+      "kind": "author-original",
+      "bytes": 23629,
+      "sha256": "4db75e7a6d973dd81299c6e826cf625b10032a7d438b0964c8406eaa5376e292",
+      "gitBlob": "d952bca1ba813332af5d76c4650efb5d022b2d77"
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-windows-drawer-controls/before/tools/test_mouse665_windows_renderer_evidence.py",
+      "originalPath": "/workspace/scratch/45f4a6378df3/mouse65-windows-drawer-controls-proof/before/tools/test_mouse665_windows_renderer_evidence.py",
+      "kind": "author-original",
+      "bytes": 20982,
+      "sha256": "29dc1d5d54ccc2c541e1fabd0bf21747452ce7dac86cab355104151c669d3dcf",
+      "gitBlob": "485991fd87787a31cfc31f4f7cd4b3dea660f61d"
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-windows-drawer-controls/candidate/desktop/mouse/room-tabs.css",
+      "originalPath": "/workspace/scratch/45f4a6378df3/mouse65-windows-drawer-controls-proof/candidate/desktop/mouse/room-tabs.css",
+      "kind": "author-original",
+      "bytes": 11760,
+      "sha256": "132ba9c2eee41d2b321fa27d2ba6b1c49e86cfe5eefa319c93625a45a0d5f9fb",
+      "gitBlob": "ac042dd4169e4e097d1a11ed1c7ea688f6880c36"
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-windows-drawer-controls/candidate/desktop/mouse-665-windows-fullscreen-smoke.cjs",
+      "originalPath": "/workspace/scratch/45f4a6378df3/mouse65-windows-drawer-controls-proof/candidate/desktop/mouse-665-windows-fullscreen-smoke.cjs",
+      "kind": "author-original",
+      "bytes": 43844,
+      "sha256": "893c490ef41ba2dd7a261d4463b9a1153511dee828d320f5343bfea3d9d9a1e8",
+      "gitBlob": "3ec8b612c02117744b45f392005fcb3743392a8b"
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-windows-drawer-controls/candidate/desktop/mouse-room-tabs.test.cjs",
+      "originalPath": "/workspace/scratch/45f4a6378df3/mouse65-windows-drawer-controls-proof/candidate/desktop/mouse-room-tabs.test.cjs",
+      "kind": "author-original",
+      "bytes": 49205,
+      "sha256": "6d49896151543dd8294597e895bce299047e4ba36c0bcc7826fd14e4cfee525d",
+      "gitBlob": "f0ec51c1be1e95ad076af9ad522b6ae18f8daf52"
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-windows-drawer-controls/candidate/tools/mouse-room-tabs-ui-check.cjs",
+      "originalPath": "/workspace/scratch/45f4a6378df3/mouse65-windows-drawer-controls-proof/candidate/tools/mouse-room-tabs-ui-check.cjs",
+      "kind": "author-original",
+      "bytes": 53936,
+      "sha256": "b6067d5c7b54d73bd28b309b15fbd4a4bf18e2094cbefff956ac30e39f503a89",
+      "gitBlob": "b31da76c6c723a9a547920939684c3297d6d3707"
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-windows-drawer-controls/candidate/tools/mouse665-windows-fullscreen-evidence.py",
+      "originalPath": "/workspace/scratch/45f4a6378df3/mouse65-windows-drawer-controls-proof/candidate/tools/mouse665-windows-fullscreen-evidence.py",
+      "kind": "author-original",
+      "bytes": 38379,
+      "sha256": "318c44be67ff4d060fca20f8bad1809fdf662fdc859e2bcf9d5b91264c7035aa",
+      "gitBlob": "d7172e911a1f5232c3f032a33824e979e621f7eb"
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-windows-drawer-controls/candidate/tools/mouse665-windows-renderer-evidence.py",
+      "originalPath": "/workspace/scratch/45f4a6378df3/mouse65-windows-drawer-controls-proof/candidate/tools/mouse665-windows-renderer-evidence.py",
+      "kind": "author-original",
+      "bytes": 41264,
+      "sha256": "25edac6f0342cef267cfc93bc38ab71f5acd560bc7765065aab4baebc12b3958",
+      "gitBlob": "e53e2b49ff9e6f5eb054962dfa66c45a6919bc22"
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-windows-drawer-controls/candidate/tools/test_mouse665_windows_owner_foundation.py",
+      "originalPath": "/workspace/scratch/45f4a6378df3/mouse65-windows-drawer-controls-proof/candidate/tools/test_mouse665_windows_owner_foundation.py",
+      "kind": "author-original",
+      "bytes": 26352,
+      "sha256": "b05ef5e955483281b20973ca60f1c49bfad7dda03319802b5c5ce1c42fad012e",
+      "gitBlob": "db96dec77d14fc885a14b4f1ef6a3d9cd4b660d2"
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-windows-drawer-controls/candidate/tools/test_mouse665_windows_renderer_evidence.py",
+      "originalPath": "/workspace/scratch/45f4a6378df3/mouse65-windows-drawer-controls-proof/candidate/tools/test_mouse665_windows_renderer_evidence.py",
+      "kind": "author-original",
+      "bytes": 30438,
+      "sha256": "1583720c83e7c5c7655f1705ee1c7299b7ff07de19ef1582b7da805ffce38f56",
+      "gitBlob": "386e05e2059dcc0a1c71255740cee01c63ab8f04"
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-windows-drawer-controls/candidate.patch",
+      "originalPath": "/workspace/scratch/45f4a6378df3/mouse65-windows-drawer-controls-proof/candidate.patch",
+      "kind": "author-original",
+      "bytes": 56577,
+      "sha256": "12fb6e0a9284dc024894810e0e05d7a752b14a6efcc8f93755422ce571ef8d6d",
+      "gitBlob": "c17a6c3dce9f88637946bdae6662ecd1f8a3fe80"
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-windows-drawer-controls/inspection-attempt1.json",
+      "originalPath": "/workspace/scratch/45f4a6378df3/mouse65-windows-drawer-controls-proof/inspection-attempt1.json",
+      "kind": "author-original",
+      "bytes": 520,
+      "sha256": "24b08e9ae7334733c816229ce7abd477109a77783e8c2e32cc537c4657ad6299",
+      "gitBlob": "3849d4f6ff087a8f087a0f0925460800b20d0b5c"
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-windows-drawer-controls/pre-execution-manifest.json",
+      "originalPath": "/workspace/scratch/45f4a6378df3/mouse65-windows-drawer-controls-proof/pre-execution-manifest.json",
+      "kind": "author-original",
+      "bytes": 7663,
+      "sha256": "a52a614a66f414e1940a3def7bc708d4decc47efb66f340a4e6bd3013dd06d60",
+      "gitBlob": "77002e67e24f514fb1e61c7b66f8fd26bc48ff42"
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-windows-drawer-controls/pre-execution-report.json",
+      "originalPath": "/workspace/scratch/45f4a6378df3/mouse65-windows-drawer-controls-proof/pre-execution-report.json",
+      "kind": "author-original",
+      "bytes": 729,
+      "sha256": "da6d099dc3f9c7d91d126ae545efd14cf303b8e5337d8addde37511b106b8741",
+      "gitBlob": "16988e4ef4eceab382292b17e80f40dd20943530"
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-windows-drawer-controls/preimages.json",
+      "originalPath": "/workspace/scratch/45f4a6378df3/mouse65-windows-drawer-controls-proof/preimages.json",
+      "kind": "author-original",
+      "bytes": 2192,
+      "sha256": "509b1217e1c7ed4c719eb0034afa2fa9c4d178f5c1051ab40d03dc5157c23117",
+      "gitBlob": "721538e01b09cfa63ccd91f23f99d6f5cc40bb78"
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-windows-drawer-controls/references/empty-card-controls-counterexample.json",
+      "originalPath": "/workspace/scratch/45f4a6378df3/mouse65-windows-drawer-controls-proof/references/empty-card-controls-counterexample.json",
+      "kind": "author-original",
+      "bytes": 909,
+      "sha256": "d6ce60d1eebc5807694dd9c0ba8cf38a802d76997c4a66532755cf40696812dc",
+      "gitBlob": "91ede1cbf3b890d43bd363341ea7cccbd48c88e4"
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-windows-drawer-controls/references/mac-886/desktop/mouse-665-fullscreen-smoke.cjs",
+      "originalPath": "/workspace/scratch/45f4a6378df3/mouse65-windows-drawer-controls-proof/references/mac-886/desktop/mouse-665-fullscreen-smoke.cjs",
+      "kind": "author-original",
+      "bytes": 47550,
+      "sha256": "5bedb51e982727c1af6350edffb8472ca7e9a52a80be79ce76ab23ad91ce07c8",
+      "gitBlob": "3e3a993781eca710db554e93e9b20624c7382e83"
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-windows-drawer-controls/references/mac-886/desktop/mouse-room-tabs.test.cjs",
+      "originalPath": "/workspace/scratch/45f4a6378df3/mouse65-windows-drawer-controls-proof/references/mac-886/desktop/mouse-room-tabs.test.cjs",
+      "kind": "author-original",
+      "bytes": 26194,
+      "sha256": "3f1eaa1c932bce541d3c5a0967a624b3bd056127ae07d417afab79842bdac234",
+      "gitBlob": "0e72e6c130522b4853d93dbdb5f461423e0e00b6"
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-windows-drawer-controls/references/mac-886/tools/mouse-room-tabs-ui-check.cjs",
+      "originalPath": "/workspace/scratch/45f4a6378df3/mouse65-windows-drawer-controls-proof/references/mac-886/tools/mouse-room-tabs-ui-check.cjs",
+      "kind": "author-original",
+      "bytes": 51780,
+      "sha256": "63ce25ed94286e09d149ab386a2f59a6e2c193b72cb7211147f04872f8b6607f",
+      "gitBlob": "fc50c0cce848eea191b2bbb516fd76617f2f283e"
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-windows-drawer-controls/references/mac-886/tools/mouse665-fullscreen-evidence.py",
+      "originalPath": "/workspace/scratch/45f4a6378df3/mouse65-windows-drawer-controls-proof/references/mac-886/tools/mouse665-fullscreen-evidence.py",
+      "kind": "author-original",
+      "bytes": 44596,
+      "sha256": "d26b5d461653e6e1ce03b109ca4964d8ae2954c5fe77bc5b935af77a7d06b259",
+      "gitBlob": "dd7cafa06af2c2582821d3a692bc2945d1f73325"
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-windows-drawer-controls/references/mac-886/tools/mouse665-renderer-evidence.py",
+      "originalPath": "/workspace/scratch/45f4a6378df3/mouse65-windows-drawer-controls-proof/references/mac-886/tools/mouse665-renderer-evidence.py",
+      "kind": "author-original",
+      "bytes": 24081,
+      "sha256": "9aa03f79501cacf9aff9baebd2b1502cc6173c76f8a773b748304fb21c9d907d",
+      "gitBlob": "ca1706b941f2a441277c91a85c77cbdc615f6772"
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-windows-drawer-controls/references/mac-886/tools/test_mouse665_owner_evidence.py",
+      "originalPath": "/workspace/scratch/45f4a6378df3/mouse65-windows-drawer-controls-proof/references/mac-886/tools/test_mouse665_owner_evidence.py",
+      "kind": "author-original",
+      "bytes": 46905,
+      "sha256": "37b334f3221bbfa97a430e7ff2e3e5c1378e11a72b0ff4b79be6928c5e47b27c",
+      "gitBlob": "fafe6af3bcc6904856011e03ce3ebb6b55fb62da"
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-windows-drawer-controls/references/mac-a0/desktop/mouse-room-tabs.test.cjs",
+      "originalPath": "/workspace/scratch/45f4a6378df3/mouse65-windows-drawer-controls-proof/references/mac-a0/desktop/mouse-room-tabs.test.cjs",
+      "kind": "author-original",
+      "bytes": 26571,
+      "sha256": "494d60cf56be9d24038e9f7d7be044c88ab94a28d08c4c28dc06bb8317c45522",
+      "gitBlob": "58f59c2d5b97216e8f01e2e081244080ced48a31"
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-windows-drawer-controls/references/mac-a0/tools/mouse-room-tabs-ui-check.cjs",
+      "originalPath": "/workspace/scratch/45f4a6378df3/mouse65-windows-drawer-controls-proof/references/mac-a0/tools/mouse-room-tabs-ui-check.cjs",
+      "kind": "author-original",
+      "bytes": 53043,
+      "sha256": "6e87762b56151c7ce84147e0285f86ec378e793d7574862024f6b5a76a592fd6",
+      "gitBlob": "f9bcc674c88dc5814cb95811622cf0fa1dae563d"
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-windows-drawer-controls/references/mac-a0/tools/mouse665-renderer-evidence.py",
+      "originalPath": "/workspace/scratch/45f4a6378df3/mouse65-windows-drawer-controls-proof/references/mac-a0/tools/mouse665-renderer-evidence.py",
+      "kind": "author-original",
+      "bytes": 26278,
+      "sha256": "8c72561b82ce415b653de151fff556de838cd6f78263b48d156036aeb42ff238",
+      "gitBlob": "ca8945a865836bd365b79189a538491f66c86ff2"
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-windows-drawer-controls/references/omission-order-replay.json",
+      "originalPath": "/workspace/scratch/45f4a6378df3/mouse65-windows-drawer-controls-proof/references/omission-order-replay.json",
+      "kind": "author-original",
+      "bytes": 1800,
+      "sha256": "c928e0f2d7c6bb619aa9b40bb3703ee9eae5a67e7f9b99963cc57ce6facf84e3",
+      "gitBlob": "fa9cef36adbbf17260cb41a5a8dcb3a3ddd9bc4a"
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-windows-drawer-controls/references/receipt-886-hold.json",
+      "originalPath": "/workspace/scratch/45f4a6378df3/mouse65-windows-drawer-controls-proof/references/receipt-886-hold.json",
+      "kind": "author-original",
+      "bytes": 8678,
+      "sha256": "833246581ae85f10f14e71c8b550dbcd00c8b9d25f48005bf0d727403c213a7c",
+      "gitBlob": "26a01c75eac20152412bb35e1df974a5ebc92210"
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-windows-drawer-controls/source-pins.json",
+      "originalPath": "/workspace/scratch/45f4a6378df3/mouse65-windows-drawer-controls-proof/source-pins.json",
+      "kind": "author-original",
+      "bytes": 10011,
+      "sha256": "245c55f161b8dfc3a6799b39c32cf209914d77ffe58a7c4c2f6957d288f3713d",
+      "gitBlob": "c3d86cd99220ee352e8e83bd84a39267594cf382"
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-windows-drawer-controls/static-integrity.json",
+      "originalPath": "/workspace/scratch/45f4a6378df3/mouse65-windows-drawer-controls-proof/static-integrity.json",
+      "kind": "author-original",
+      "bytes": 6101,
+      "sha256": "52117f2bf85c3e7c1f974796cbeb24f55f60eca67630c10324f8ff62d5f84b4d",
+      "gitBlob": "dec949fefaa5bbb9c0eb44b9e71ae37c818f4dfa"
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-windows-drawer-controls/static-syntax-pre-execution.json",
+      "originalPath": "/workspace/scratch/45f4a6378df3/mouse65-windows-drawer-controls-proof/static-syntax-pre-execution.json",
+      "kind": "author-original",
+      "bytes": 2468,
+      "sha256": "d64212bc7a9d59222bab8e93b80202941a549a023441e753afb2a4d00204b93d",
+      "gitBlob": "23bb7d2f825020663cabf8104f640ca82eb1ce50"
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-windows-drawer-controls/static-syntax-revision1.json",
+      "originalPath": "/workspace/scratch/45f4a6378df3/mouse65-windows-drawer-controls-proof/static-syntax-revision1.json",
+      "kind": "author-original",
+      "bytes": 2468,
+      "sha256": "28720401552f48f70e10bd20ca056ded3ae61083a43cb2b4214a2ac1c12655c0",
+      "gitBlob": "5e3c4bf5acc357de39ea224dc788c8ffcb4dfdbc"
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-windows-drawer-controls/syntax-record-provenance.json",
+      "originalPath": "/workspace/scratch/45f4a6378df3/mouse65-windows-drawer-controls-proof/syntax-record-provenance.json",
+      "kind": "author-provenance-addendum",
+      "bytes": 2046,
+      "sha256": "d4e2cd385025846564bb4c9b93b3dc624321d3141de141f4ca6d1ebede4e4d9a",
+      "gitBlob": "b2e85a179721d0c7a95fb1cd1d98a482d98da736"
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-windows-drawer-controls/preservation-plan.json",
+      "originalPath": "/workspace/scratch/45f4a6378df3/mouse65-windows-drawer-controls-proof/preservation-plan.json",
+      "kind": "author-preservation-plan",
+      "bytes": 16330,
+      "sha256": "716f564cc69ac62773176f49f4cd0a3065d16c8e567f7f8ae6c0cd7a3df6e9aa",
+      "gitBlob": "fc3eebc85d65623e5a7c79ee16f15dc6f56c7598"
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-windows-drawer-controls/peer/identity-verification.json",
+      "originalPath": "/workspace/scratch/45f4a6378df3/mouse65-child-drawer-peer/identity-verification.json",
+      "kind": "independent-peer-original",
+      "bytes": 16480,
+      "sha256": "8cefb3d85d76189fced53c5e595006e1dc53787a0402b3919f34c98c8fe01458",
+      "gitBlob": "52665c8565eee8ad2ce8aa709a11a3b89c58bbe9"
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-windows-drawer-controls/peer/inspection-attempt1.json",
+      "originalPath": "/workspace/scratch/45f4a6378df3/mouse65-child-drawer-peer/inspection-attempt1.json",
+      "kind": "independent-peer-original",
+      "bytes": 1169,
+      "sha256": "2d0bea8673b4702eb70119f40bc93b476dc2c81259bb1ca1f216ced6e9dd5816",
+      "gitBlob": "2ef71dec4900e1c44302c07437340bd7ce2bf3ad"
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-windows-drawer-controls/peer/inspection-attempt1.stderr",
+      "originalPath": "/workspace/scratch/45f4a6378df3/mouse65-child-drawer-peer/inspection-attempt1.stderr",
+      "kind": "independent-peer-original",
+      "bytes": 384,
+      "sha256": "9543c3af834e886a49f914153aac0f325e5703a3775e1b337a245648444fba40",
+      "gitBlob": "125e1be624d1215473709505e1513fe12bbf6e14"
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-windows-drawer-controls/peer/inspection-attempt1.stdout",
+      "originalPath": "/workspace/scratch/45f4a6378df3/mouse65-child-drawer-peer/inspection-attempt1.stdout",
+      "kind": "independent-peer-original",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "gitBlob": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391"
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-windows-drawer-controls/peer/inspection-attempt2.json",
+      "originalPath": "/workspace/scratch/45f4a6378df3/mouse65-child-drawer-peer/inspection-attempt2.json",
+      "kind": "independent-peer-original",
+      "bytes": 1351,
+      "sha256": "73e388d8ef1099a055eaef6a4258fc0a9815b588f3786b52d6eb7359a14b770b",
+      "gitBlob": "f970608aebc193d476ce910adc558e911de79d47"
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-windows-drawer-controls/peer/inspection-attempt2.stderr",
+      "originalPath": "/workspace/scratch/45f4a6378df3/mouse65-child-drawer-peer/inspection-attempt2.stderr",
+      "kind": "independent-peer-original",
+      "bytes": 370,
+      "sha256": "22d790d330c964ae2209daa3ed072777dd464580f2776c57e01c37a2fd999a9c",
+      "gitBlob": "973bc6ecdc537ba4ed29ce95619cbea2438019b6"
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-windows-drawer-controls/peer/inspection-attempt2.stdout",
+      "originalPath": "/workspace/scratch/45f4a6378df3/mouse65-child-drawer-peer/inspection-attempt2.stdout",
+      "kind": "independent-peer-original",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "gitBlob": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391"
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-windows-drawer-controls/peer/inspection-attempt3.json",
+      "originalPath": "/workspace/scratch/45f4a6378df3/mouse65-child-drawer-peer/inspection-attempt3.json",
+      "kind": "independent-peer-original",
+      "bytes": 1473,
+      "sha256": "6a584a092e0db5ae83dcd7acf875923a20a8eefd08f5e503d2581e770035f227",
+      "gitBlob": "37d5b93e570305f0f3a782e3eb0a72d0e8c97ad8"
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-windows-drawer-controls/peer/inspection-attempt3.stderr",
+      "originalPath": "/workspace/scratch/45f4a6378df3/mouse65-child-drawer-peer/inspection-attempt3.stderr",
+      "kind": "independent-peer-original",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "gitBlob": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391"
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-windows-drawer-controls/peer/inspection-attempt3.stdout",
+      "originalPath": "/workspace/scratch/45f4a6378df3/mouse65-child-drawer-peer/inspection-attempt3.stdout",
+      "kind": "independent-peer-original",
+      "bytes": 246,
+      "sha256": "a856b288ab489e1c52b293998d9610bc9819e85162ecf8864fad523be820b0b2",
+      "gitBlob": "21a01c0b98af235c9202027a9f8a2fc4465c0296"
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-windows-drawer-controls/peer/observer-mac-comparison.json",
+      "originalPath": "/workspace/scratch/45f4a6378df3/mouse65-child-drawer-peer/observer-mac-comparison.json",
+      "kind": "independent-peer-original",
+      "bytes": 633,
+      "sha256": "8e5e78aa9e8c9ffc71427e757433b9b4eec2b3bdb725ad49ae6efc8ebf056ac8",
+      "gitBlob": "59fc7068c2aa6b65935b99225b6cf52d8bb31791"
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-windows-drawer-controls/peer/peer-report-before-execution.json",
+      "originalPath": "/workspace/scratch/45f4a6378df3/mouse65-child-drawer-peer/peer-report-before-execution.json",
+      "kind": "independent-peer-original",
+      "bytes": 15885,
+      "sha256": "22c3799709664183e337b5f2aa23a1457cd2eb9688768371bff0f6d726ac26a7",
+      "gitBlob": "0a028eb33ada0bc17abfa34b8d4a5d1ebe589bad"
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-windows-drawer-controls/peer/verify-attempt1.py",
+      "originalPath": "/workspace/scratch/45f4a6378df3/mouse65-child-drawer-peer/verify-attempt1.py",
+      "kind": "independent-peer-original",
+      "bytes": 10735,
+      "sha256": "dec0c472b82b9fd3e5ff708f61fe52554fe005b401ce6a37d8713c5920144954",
+      "gitBlob": "f4322be9842d1179a92f2418af74e5d7add8207d"
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-windows-drawer-controls/peer/verify-attempt2.py",
+      "originalPath": "/workspace/scratch/45f4a6378df3/mouse65-child-drawer-peer/verify-attempt2.py",
+      "kind": "independent-peer-original",
+      "bytes": 11053,
+      "sha256": "9f4aad29bf3629f6ee556b7cc5aa498f020c25b3e20f4d43bbba63bab0df0312",
+      "gitBlob": "cacae57fc3269fa043136d964ff8d216aad67367"
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-windows-drawer-controls/peer/verify.py",
+      "originalPath": "/workspace/scratch/45f4a6378df3/mouse65-child-drawer-peer/verify.py",
+      "kind": "independent-peer-original",
+      "bytes": 11058,
+      "sha256": "88f0a956152676efe293f9d2d439f91e6d24b7aa0503296e65bc4fe9d826973f",
+      "gitBlob": "4592fe2973288f4ecde1d5d2835e3e03bab673a5"
+    }
+  ],
+  "originalFileCount": 55,
+  "originalBytes": 1094706,
+  "historicalRecordsUnmodified": true,
+  "peerVerdict": "SCOPED_PRE_EXECUTION_PASS",
+  "testsRun": false,
+  "nativeAccepted": false,
+  "sourceAccepted": false,
+  "publicationAccepted": false,
+  "status": "Evidence custody only; parent-owned combined gate remains HOLD",
+  "notes": [
+    "Original author 38, provenance, preservation plan and all 15 peer artifacts are preserved byte-for-byte.",
+    "Peer inspector failures and their source scripts are data-inspection originals, not project test failures.",
+    "Mac886 HOLD and a0 replay retain their dated scopes; later root-reported approval is a separate provenance note.",
+    "This index is derived custody metadata, not a rewritten original or a runtime result."
+  ]
+}

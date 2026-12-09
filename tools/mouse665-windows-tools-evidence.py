@@ -18,6 +18,27 @@ _spec = importlib.util.spec_from_file_location('mouse664_windows_tools_common', 
 C = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(C)
 need, read, write, identity, digest = C.need, C.read, C.write, C.identity, C.digest
+inventory = C.load('mouse665-windows-controls-evidence.py').extension_inventory
+site_accent = C.load('mouse665-windows-site-accent-evidence.py')
+
+
+class SiteAccentFixture(C.Fixture):
+    def do_GET(self):
+        response = site_accent.fixture_response(self.path)
+        if response is None:
+            return super().do_GET()
+        kind, body = response
+        self.send_response(200)
+        self.send_header('Content-Type', kind)
+        self.send_header('Cache-Control', 'no-store')
+        self.send_header('Content-Length', str(len(body)))
+        self.end_headers()
+        self.wfile.write(body)
+
+
+def site_accent_acceptance(directory, report, fixture):
+    images = site_accent.verify(report.get('checks', {}).get('siteAccent'), report, directory, fixture['url'])
+    return {'passed': True, 'cases': 12, 'images': sorted(images), 'nativeInput': 'User32', 'physicalUserDeviceVerified': False}
 
 
 def acl(value):
@@ -108,7 +129,7 @@ def verify(directory, package, source_tree, binding, execution):
          and summary.get('source') == binding and summary.get('execution') == execution and summary.get('package') == identity(package)
          and summary.get('sourceFiles') == C.fingerprints(tree) and summary.get('fixtureOnly') is True
          and summary.get('physicalUserDeviceVerified') is False, 'exact Windows tools source/execution/package identity missing')
-    before = C.inventory(directory, exclude=('tools-summary.json',))
+    before = inventory(directory, exclude=('tools-summary.json',))
     need(summary.get('artifacts') == before, 'tools evidence inventory differs')
     fixture = read(directory / 'tools-fixture.json')
     need(fixture.get('schema') == 1 and fixture.get('version') == C.VERSION and fixture.get('fixtureOnly') is True
@@ -146,7 +167,8 @@ def verify(directory, package, source_tree, binding, execution):
     colors = C.load('mouse665-windows-colors-evidence.py', tree).verify(directory, binding, execution, summary['package'], installed)
     storage = security(directory, reports, binding, execution, summary['package'], fixture['fixtureId'])
     glass = material(first.get('material'), first['pid'])
-    need(summary.get('acceptance') == {'controls': controls, 'colors': colors, 'security': storage, 'material': glass},
+    accent = site_accent_acceptance(directory, first, fixture)
+    need(summary.get('acceptance') == {'controls': controls, 'colors': colors, 'security': storage, 'material': glass, 'siteAccent': accent},
          'independent tools acceptance differs')
     welcome = read(directory / 'mouse-660-welcome-receipt.json')
     avatar = read(directory / ('mouse-660-avatar-prompt-' + str(first['pid']) + '.json'))
@@ -160,7 +182,7 @@ def verify(directory, package, source_tree, binding, execution):
         need(prompt.get('nativeInputs') and all(row.get('source') == 'User32' and row.get('posted') is True
              and any(event.get('type') == 'click' and event.get('trusted') is True and event.get('matches') is True for event in row.get('events', []))
              for row in prompt['nativeInputs']), 'actual first-run input missing')
-    need(C.inventory(directory, exclude=('tools-summary.json',)) == before, 'portable verification changed raw evidence')
+    need(inventory(directory, exclude=('tools-summary.json',)) == before, 'portable verification changed raw evidence')
     return summary
 
 
@@ -174,7 +196,7 @@ def run(args):
     need(not output.exists(), 'fresh tools output required')
     output.mkdir(parents=True)
     root = Path(tempfile.mkdtemp(prefix='mouse65-windows-tools-', dir=os.environ['RUNNER_TEMP']))
-    server = http.server.ThreadingHTTPServer(('127.0.0.1', 0), C.Fixture)
+    server = http.server.ThreadingHTTPServer(('127.0.0.1', 0), SiteAccentFixture)
     threading.Thread(target=server.serve_forever, daemon=True).start()
     summary = {'schema': 1, 'version': C.VERSION, 'passed': False, 'fixtureOnly': True, 'physicalUserDeviceVerified': False,
                'source': binding, 'execution': execution, 'package': identity(package), 'sourceFiles': C.fingerprints(tree), 'executable': str(executable), 'processes': {}}
@@ -185,7 +207,7 @@ def run(args):
         fixture_id = uuid.uuid4().hex
         seeded = C.seed(profile, f'http://127.0.0.1:{server.server_port}/owned-profile', fixture_id)
         config = {'schema': 1, 'version': C.VERSION, 'fixtureOnly': True, 'source': binding, 'execution': execution, 'package': summary['package'],
-                  'profile': str(profile), 'output': str(output), 'fixtureId': fixture_id, **seeded}
+                  'profile': str(profile), 'output': str(output), 'fixtureId': fixture_id, 'url': f'http://127.0.0.1:{server.server_port}/owned-profile', **seeded}
         write(output / 'tools-fixture.json', config)
         environment = C.owned_environment(profile, tree)
         environment['MOUSE_664_WINDOWS_CONFIG'] = str(output / 'tools-fixture.json')
@@ -201,9 +223,10 @@ def run(args):
         summary['acceptance'] = {'controls': C.load('mouse665-windows-controls-evidence.py', tree).verify(output, first),
                                  'colors': C.load('mouse665-windows-colors-evidence.py', tree).verify(output, binding, execution, summary['package'], installed),
                                  'security': security(output, reports, binding, execution, summary['package'], fixture_id),
-                                 'material': material(first.get('material'), first['pid'])}
+                                 'material': material(first.get('material'), first['pid']),
+                                 'siteAccent': site_accent_acceptance(output, first, config)}
         summary['passed'] = True
-        summary['artifacts'] = C.inventory(output, exclude=('tools-summary.json',))
+        summary['artifacts'] = inventory(output, exclude=('tools-summary.json',))
         write(output / 'tools-summary.json', summary)
         verify(output, package, tree, binding, execution)
         print('MOUSE_665_WINDOWS_TOOLS_PASS', flush=True)

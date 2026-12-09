@@ -1,0 +1,77 @@
+{
+  "schema": 1,
+  "reviewer": "continuation-root",
+  "verdict": "SCOPED_APPROVE",
+  "blockers": [],
+  "scope": "Windows port of frozen same-room single-view swipe; static exact-delta review and original log inspection",
+  "windowsBase": "0ea3f2ca1b1381627c8c2e832a26ac4da3ed6abd",
+  "windowsCode": "04250a0bad604209093cf79b36da5da895583319",
+  "windowsTree": "8e85591f260807d72903e4e53f508ecf6e2e006c",
+  "macBase": "4bbc2023565c9db2a4962ae8787a80dd46debb28",
+  "macCode": "a9c9c54ba93b277d8de85a7df0abcbddd8921834",
+  "exactAddedDeletedLinesEqualForAllSixPaths": true,
+  "identicalWholeFiles": [
+    "desktop/mouse-gesture-feedback.cjs",
+    "desktop/mouse-gesture.cjs",
+    "desktop/mouse-gesture.test.cjs",
+    "desktop/mouse/desktop-gesture.js"
+  ],
+  "preservedPlatformAdapters": [
+    "desktop/mouse/browser.js",
+    "desktop/mouse/desktops.js"
+  ],
+  "reviewed": [
+    "Same current room is the destination at either boundary and with one room",
+    "Actual existing returnToGrid restores the saved grid",
+    "The completed physical gesture and momentum cannot select the adjacent room",
+    "Awaited renderer context acknowledgement and document/profile reset handling",
+    "Only subsequent distinct gestures use the unchanged adjacent-room path",
+    "Windows platform adapters retained; no whole Mac browser/desktops replacement",
+    "No source or publisher activation"
+  ],
+  "originalResults": {
+    "initialFocused": {
+      "tests": 166,
+      "pass": 165,
+      "fail": 1,
+      "skip": 0,
+      "failure": "Missing installed Electron module in new isolated checkout"
+    },
+    "dependencyReplay": {
+      "tests": 1,
+      "pass": 1,
+      "fail": 0,
+      "skip": 0,
+      "usesExistingElectron": "/workspace/scratch/14a9143b77c0/OSMINOG/desktop/node_modules/electron/index.js"
+    },
+    "distinctObservedPassingCases": 166,
+    "initialRunPassed": false,
+    "rootReranTests": false
+  },
+  "limits": [
+    "Installed CI acceptance of the combined final source remains pending",
+    "Quartz or SendInput checks do not verify the user physical device"
+  ],
+  "originalFiles": {
+    "node-focused.log": {
+      "bytes": 44887,
+      "sha256": "9aa305423fb467b78ef858c62b036fe0c365c45936484f3b3cf8d9dd43e66260"
+    },
+    "node-desktops-dependency-replay.log": {
+      "bytes": 407,
+      "sha256": "068560e38c03bc8287d330af7d2cc1fa15bd8b00ef615d081b8277f2780cb1dd"
+    },
+    "source-closure.json": {
+      "bytes": 489,
+      "sha256": "f109711acdad43efef6c48e3caa91a3a91fd62ad7b6b10a73534e3b44b029980"
+    },
+    "port-transfer.json": {
+      "bytes": 1984,
+      "sha256": "9ee0776d9195694addca242ade91332a31c09a189941cf4c1c02ce483c534a56"
+    },
+    "syntax.json": {
+      "bytes": 1217,
+      "sha256": "6b207c79b870296c8e09f867614d4b2cc81dc63f42c4e66eb94959f048553d06"
+    }
+  }
+}

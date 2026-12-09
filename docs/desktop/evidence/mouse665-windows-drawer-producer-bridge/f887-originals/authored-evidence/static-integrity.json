@@ -1,0 +1,177 @@
+{
+  "schema": 1,
+  "testsRun": false,
+  "base": "fee95e3da47b6f571c162010255733168712788d",
+  "candidate": "1cee61f85bbe7fc2e9edd4394531f4c2d6f8ac5a",
+  "baseEntries": 3891,
+  "foreignEntriesPreserved": 3883,
+  "changedPaths": [
+    "desktop/mouse-665-windows-fullscreen-smoke.cjs",
+    "desktop/mouse-room-tabs.test.cjs",
+    "desktop/mouse/room-tabs.css",
+    "tools/mouse-room-tabs-ui-check.cjs",
+    "tools/mouse665-windows-fullscreen-evidence.py",
+    "tools/mouse665-windows-renderer-evidence.py",
+    "tools/test_mouse665_windows_owner_foundation.py",
+    "tools/test_mouse665_windows_renderer_evidence.py"
+  ],
+  "fullCandidateGitReadbacks": true,
+  "sameEightPreimagesAtWorkflowSuccessor": "e2dd2982c661eca9ef7b356be68dd6dca47c57c7",
+  "nativeProducerOnlyDrawerReadbackAndAssertionChanged": true,
+  "nativeDrawerFunctionsExactMac886": true,
+  "rendererObserverExactMacA0": true,
+  "rendererPlusMembershipAndAppearanceFlowExactMacA0": true,
+  "pythonFunctions": {
+    "tools/mouse665-windows-fullscreen-evidence.py": {
+      "unchanged": [
+        "load",
+        "rectangle",
+        "inside",
+        "image",
+        "point",
+        "shell_pixels",
+        "verify_capture",
+        "page_identities",
+        "native_views",
+        "inputs",
+        "header",
+        "simple_identities",
+        "jpeg_dimensions",
+        "verify",
+        "scan"
+      ],
+      "changed": [
+        "drawer"
+      ],
+      "added": [
+        "drawer_controls"
+      ],
+      "removed": []
+    },
+    "tools/mouse665-windows-renderer-evidence.py": {
+      "unchanged": [
+        "load",
+        "ordinary_files",
+        "file_map",
+        "source_map",
+        "family",
+        "verify_manifest",
+        "rgba",
+        "same_color",
+        "at",
+        "decode",
+        "room_rectangle",
+        "inside",
+        "verify_room_scroll",
+        "verify_classic_header",
+        "verify_room_header",
+        "verify_room_capacity",
+        "panel_hash",
+        "verify_settings",
+        "verify_avatars",
+        "verify_room_raster",
+        "verify",
+        "main"
+      ],
+      "changed": [
+        "verify_rooms"
+      ],
+      "added": [
+        "verify_drawer_membership",
+        "verify_drawer_surfaces"
+      ],
+      "removed": []
+    },
+    "tools/test_mouse665_windows_owner_foundation.py": {
+      "unchanged": [
+        "load",
+        "box",
+        "header",
+        "setUp",
+        "test_independent_reader_accepts_only_same_kernel_lifetime_and_real_zero_exit",
+        "test_running_pid_or_helper_boolean_cannot_replace_kernel_exit",
+        "test_actual_process_object_keeps_its_handle_for_query_wait_and_exit",
+        "test_parent_exit_is_archived_when_observed_before_slow_logout_child_finishes",
+        "guard",
+        "row",
+        "test_actual_cleanup_finds_guest_before_entry_and_never_terminates_other_executable_or_user",
+        "test_preexisting_or_changed_identity_is_refused_without_signalling_a_pid",
+        "test_actual_drive_rejects_leftover_even_after_all_receipts_report_success",
+        "test_complete_header_and_trusted_title_drag_then_refuse_old_12_cap_or_close_target",
+        "test_every_outside_card_action_must_fit_before_scroll_close",
+        "rect",
+        "test_sidebar_close_and_actions_must_fit_each_complete_card",
+        "test_original_geometry_only_reader_did_not_require_the_observed_surface",
+        "image",
+        "times",
+        "code",
+        "identity",
+        "__init__",
+        "__call__",
+        "observe",
+        "pause",
+        "K32EnumProcesses",
+        "OpenProcess",
+        "QueryFullProcessImageNameW",
+        "CloseHandle",
+        "TerminateProcess",
+        "WaitForSingleObject",
+        "terminate",
+        "close",
+        "poll",
+        "wait"
+      ],
+      "changed": [
+        "drawer_fixture",
+        "test_sidebar_computed_surface_requires_opaque_paint_and_no_supported_backdrop_filter"
+      ],
+      "added": [
+        "add",
+        "test_sidebar_controls_reject_original_button_blur_missing_foreign_and_boolean_evidence"
+      ],
+      "removed": []
+    },
+    "tools/test_mouse665_windows_renderer_evidence.py": {
+      "unchanged": [
+        "load",
+        "verify_room_dispatch",
+        "test_room_matrix_and_dispatch_follow_actual_producer_record_order",
+        "test_room_matrix_keeps_exact_order_cardinality_and_unique_names",
+        "test_room_dispatch_retains_capacity_preview_and_original_geometry_refusals",
+        "fractional_header_fixture",
+        "test_fractional_header_width_matrix_is_read_by_actual_header_validator",
+        "test_fractional_header_matrix_requires_all_widths_real_padding_and_visible_edges",
+        "test_actual_settings_entry_accepts_the65_runner_version_and_preserves_old_guards",
+        "setUp",
+        "tearDown",
+        "refresh_members",
+        "write",
+        "verify_manifest",
+        "test_manifest_requires_every_step_and_all_member_bytes",
+        "test_platform_source_sandbox_and_native_claim_cannot_be_relabelled",
+        "test_rehashed_png_must_still_have_valid_crc_and_complete_payload",
+        "test_unlisted_files_mixed_failures_and_symlinks_are_refused",
+        "test_runner_and_reader_hash_the_same_actual_source_closure",
+        "test_windows_orchestrator_forwards_real_platform_to_retained_readers",
+        "test_settings_panel_hash_reads_actual_alpha_and_crop_not_a_pass_label",
+        "test_room_capacity_replays_production_model_and_requires_actual_reply_and_room_boundaries",
+        "old_preview_first",
+        "box",
+        "shift_edge"
+      ],
+      "changed": [
+        "room_dispatch_fixture"
+      ],
+      "added": [
+        "drawer_observations",
+        "test_drawer_surfaces_use_actual_producer_and_closed_host_transition",
+        "test_drawer_surfaces_refuse_card_omissions_reordering_and_foreign_membership",
+        "test_drawer_surfaces_preserve_material_types_bounds_and_complete_four_state_matrix",
+        "test_drawer_component_source_closure_requires_loaded_generic_css_and_actual_producer",
+        "keep_cards",
+        "reverse_cards"
+      ],
+      "removed": []
+    }
+  }
+}

@@ -26,10 +26,13 @@ def box(x, y, width, height):
 
 def header(total):
     names = [('room-a-tab-'+str(i), 'placed') for i in range(1, 13)] + [('room-a-extra-'+str(i), 'outside') for i in range(1, 89)]
-    if total == 101: names.append(('fixture-new-1', 'outside'))
-    left = total * 28 + 8 - 400
-    return dict(single='true', density='icons', scrollWidth=total*28+8, clientWidth=400, scrollLeft=left, bounds=box(0, 0, 400, 44),
-                tabs=[dict(id=name, group=group, gap=i==12, active=i==total-1, iconDisplay='block', bounds=box(i*28+(8 if i>=12 else 0)-left, 0, 28, 44)) for i, (name, group) in enumerate(names)])
+    if total == 101: names.insert(12, ('fixture-new-1', 'outside'))
+    selected = 'fixture-new-1' if total == 101 else 'room-a-extra-88'
+    left = 12 * 29 if total == 101 else total * 29 + 29 - 400
+    return dict(single='true', density='icons', scrollWidth=total*29+29, clientWidth=400, scrollLeft=left, bounds=box(0, 0, 400, 44),
+                newTab=dict(count=1,action='new-tab',label='New tab',bounds=box(0,8,28,28),gap=1,hit=True,
+                            order=[name for name,_ in names[:12]]+['+']+[name for name,_ in names[12:]]),
+                tabs=[dict(id=name, group=group, active=name==selected, iconDisplay='block', bounds=box(i*29+(29 if i>=12 else 0)-left, 0, 28, 44)) for i, (name, group) in enumerate(names)])
 
 
 class OwnerKernelBoundaryTests(unittest.TestCase):
@@ -114,12 +117,14 @@ class OwnerKernelBoundaryTests(unittest.TestCase):
             def observe(_output,phase,*args):
                 return ({'pid':phases[phase][0]},Process(phase)) if clock['ms']>=phases[phase][1] else None
             def pause(seconds):clock['ms']+=round(seconds*1000)
-            with patch.object(native,'observe_entry',side_effect=observe),patch.object(native.subprocess,'Popen',return_value=Child()), \
+            with patch.object(native,'observe_entry',side_effect=observe),patch.object(native.subprocess,'Popen',return_value=Child()) as launch, \
                  patch.object(native.time,'monotonic',side_effect=lambda:clock['ms']/1000),patch.object(native.time,'sleep',side_effect=pause), \
                  patch.object(native,'OwnedProcessGuard') as Guard:
                 Guard.return_value.empty.return_value=True
                 Guard.return_value.cleanup.return_value=0
                 report=native.drive(self.exe,'read',output,{}, {})
+            self.assertEqual(launch.call_args.kwargs['env']['MOUSE_665_OWNER_PHASE_DEADLINE'], str(report['deadlineAt']))
+            self.assertIs(type(report['deadlineAt']), int)
             parent=json.loads((output/'owner-read-termination.json').read_text())
             child=json.loads((output/'owner-guest-read-termination.json').read_text())
             self.assertEqual(parent['observedAt'],101000)
@@ -233,8 +238,8 @@ class CurrentRoomRawTests(unittest.TestCase):
                       'point':{'x':386,'y':22},'closeBounds':box(386,0,14,14),
                       'down':{'trusted':True,'button':0,'id':'room-a-extra-88','title':True,'control':False}}})
         rooms.verify_room_header(row)
-        mutations=[lambda v:v['hundred']['tabs'].__delitem__(slice(12,None)),lambda v:v['newest']['tabs'][-1].update(active=False),
-                   lambda v:v['hundred']['tabs'][12].update(gap=False),lambda v:v['hundred']['tabs'][1].update(group='outside'),
+        mutations=[lambda v:v['hundred']['tabs'].__delitem__(slice(12,None)),lambda v:v['newest']['tabs'][12].update(active=False),
+                   lambda v:v['hundred']['newTab']['order'].remove('+'),lambda v:v['hundred']['tabs'][1].update(group='outside'),
                    lambda v:v['hundred']['tabs'][-1].update(bounds=box(500,0,28,44)),
                    lambda v:v['drag']['source']['down'].update(trusted=False),lambda v:v['drag']['source'].update(control=True),
                    lambda v:v['drag']['source'].update(point={'x':393,'y':7}),lambda v:v['iconHit'].update(close=True),

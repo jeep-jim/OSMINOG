@@ -1,0 +1,61 @@
+{
+  "schema": 1,
+  "observedAtUTC": "2026-12-08T11:53:28.046093+00:00",
+  "scope": "Read-only draft follow-up before author tests; not final immutable peer approval",
+  "sourceRoot": "/workspace/scratch/45f4a6378df3/mouse65-windows-single-grid-proof",
+  "files": [
+    {
+      "path": "desktop/mouse-665-windows-gesture-smoke.cjs",
+      "bytes": 47695,
+      "sha256": "40285f563a33e5aa446a8e638307c8f09a6d7a4f8f7b0a26aeadb3ada521943c",
+      "snapshot": "/workspace/scratch/45f4a6378df3/mouse65-single-grid-peer/draft-review-2/desktop/mouse-665-windows-gesture-smoke.cjs",
+      "closingBytesEqual": true
+    },
+    {
+      "path": "tools/mouse665-windows-gestures-evidence.py",
+      "bytes": 65261,
+      "sha256": "1cade69f6aade7bb19f02166e48a78de0d50b7abe53e35fe3b5e9cfb82c525de",
+      "snapshot": "/workspace/scratch/45f4a6378df3/mouse65-single-grid-peer/draft-review-2/tools/mouse665-windows-gestures-evidence.py",
+      "closingBytesEqual": true
+    },
+    {
+      "path": "desktop/mouse-665-windows-owner.test.cjs",
+      "bytes": 29115,
+      "sha256": "ad65d717c19bd52abcff3db1d0fa3dd61f08b23b228ef500e62aacc166a66d88",
+      "snapshot": "/workspace/scratch/45f4a6378df3/mouse65-single-grid-peer/draft-review-2/desktop/mouse-665-windows-owner.test.cjs",
+      "closingBytesEqual": true
+    },
+    {
+      "path": "tools/test_mouse665_windows_owner_evidence.py",
+      "bytes": 44459,
+      "sha256": "9d46a4c7eb22083f29f247181de365020e1aa9113ac80823907d06d85a39483e",
+      "snapshot": "/workspace/scratch/45f4a6378df3/mouse65-single-grid-peer/draft-review-2/tools/test_mouse665_windows_owner_evidence.py",
+      "closingBytesEqual": true
+    }
+  ],
+  "findings": [
+    {
+      "id": "actual-native-target",
+      "state": "corrected-in-observed-draft",
+      "evidence": "Each post captures actual preInput native eight-page rows and whole-map retention immediately before User32; both production assertions and independent reader bind selected visible Page actualBounds/content to native input target."
+    },
+    {
+      "id": "saved-preset4",
+      "state": "corrected-in-observed-draft",
+      "evidence": "Reader requires exact shipped L.preset(4) tree and ordered p1..p4 slots; consistently empty replacement is a negative case."
+    },
+    {
+      "id": "directed-native-transition",
+      "state": "corrected-in-observed-draft",
+      "evidence": "First preInput must be the observed classic layout; once either a preInput or post observation is the actual saved grid, all following preInput layouts must remain grid. Producer stage and reader native_grid_seen enforce observation order without relying on equal-ms timestamps."
+    }
+  ],
+  "testReview": "Read newly added actual runtime constructor/installed helper controls and explicitly modeled independent-reader ledger. No concrete pre-run blocker found. Execution and final code identity pending author freeze.",
+  "testsRunByPeer": false,
+  "nativeExecutionByPeer": false,
+  "sourceAccepted": false,
+  "priorReport": {
+    "path": "/workspace/scratch/45f4a6378df3/mouse65-single-grid-peer/pre-test-findings.json",
+    "sha256": "397776129b5d8a56bdd52be86f55ee76f71ca31957d7f1e9d3bcc9c265d5e5e6"
+  }
+}

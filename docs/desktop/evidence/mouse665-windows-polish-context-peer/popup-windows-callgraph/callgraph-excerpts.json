@@ -1,0 +1,107 @@
+{
+  "windows": "73ecf5d1a6d61be4b9db24b8ee6463084bc28de2",
+  "excerpts": [
+    {
+      "path": "desktop/mouse-main.cjs",
+      "firstLine": 466,
+      "lastLine": 466,
+      "text": " if(test&&isWindows&&app.getVersion()==='6.0.65'&&process.argv.includes('--mouse-windows-smoke'))await require('./mouse-665-windows-tools-smoke.cjs').run({app,win,browser,store,desktopService,notebookService,libraryService,overlayGate,startService,globalCapture,paneFocus,localCaptures,updates,documentService,privateMode,accountClient,profileService,flashService,profileContext,settingsService,inputLanguageService:inputLanguage,extensions,webStore,chromeMaterial,settingsOverlay,ipcMain});"
+    },
+    {
+      "path": "desktop/mouse-665-windows-tools-smoke.cjs",
+      "firstLine": 8,
+      "lastLine": 21,
+      "text": " assert.equal(path.resolve(app.getPath('userData')),path.resolve(process.env.MOUSE_TEST_PROFILE));assert.ok(process.argv.includes('--mouse-windows-smoke'));\n const native=require('./mouse-664-windows-input.cjs').createWindowsInput64(),{clipboard,dialog}=require('electron');\n const facts={platform:process.platform,arch:process.arch,schema:1,version:app.getVersion(),pid:process.pid,fixtureOnly:true,actualInstalled:true,physicalUserDeviceVerified:false,\n  source:config.source,execution:config.execution,package:config.package,nativeInputs:[],keys:[],screenshots:[],passed:false};\n const save=()=>fs.writeFile(path.join(config.output,'tools64-controls.json'),JSON.stringify(facts)+'\\n');\n const js=source=>win.webContents.executeJavaScript(source),until=async(check,label,ms=15000)=>{const end=Date.now()+ms;do{const value=await check();if(value)return value;await sleep(35);}while(Date.now()<end);throw Error('Tools64 timeout: '+label);};\n const inputProbe=require('./mouse-633-smoke-helpers.cjs').installInputProbe;\n const pageJS=(record,source)=>record.page.view.webContents.executeJavaScript(source);\n const click=async(selector,record)=>{\n  if(!record){\n   await js('document.querySelector('+JSON.stringify(selector)+')?.scrollIntoView({block:\"nearest\",inline:\"nearest\"});true');\n   const helper=require('./mouse-645-account-smoke.cjs');\n   return helper.postNativeClick({selector,win,nativeInput:native,js,until,ledger:facts.nativeInputs,settlePresentation:()=>helper.nativeClickPresentation({selector,win,browser,js})});\n  }"
+    },
+    {
+      "path": "desktop/mouse-665-windows-tools-smoke.cjs",
+      "firstLine": 69,
+      "lastLine": 73,
+      "text": "  await require('./mouse-665-windows-avatar-overlay-smoke.cjs')({app,win,browser,native,js,until,click,capture,facts,fixture,save});\n  await require('./mouse-665-windows-appearance-smoke.cjs')({app,win,browser,native,js,until,click,key,paste,capture,clipboard,facts,report:facts,output:config.output,fixture,sample:fixture.colorSample,chooseTheme,save});\n  await sample.view.webContents.executeJavaScript('document.querySelector(\"#mouse664-color-sample\")?.remove();true');\n  await require('./mouse-665-windows-extensions-smoke.cjs')({app,win,browser,extensions,dialog,fixture,click,capture,facts,save});\n  facts.passed=true;await save();return facts;"
+    },
+    {
+      "path": "desktop/mouse-665-windows-extensions-smoke.cjs",
+      "firstLine": 137,
+      "lastLine": 151,
+      "text": "  output.pinCapture=await capture('mouse-664-extensions-pinned.png');\n  // Observe the real browser-action popup. Google is never substituted by the\n  // unpacked fixture or opened through a synthetic managed-tab navigation.\n  const {BrowserWindow}=require('electron'),previousWindows=new Set(BrowserWindow.getAllWindows().map(window=>window.id));\n  const openInput=await input('.mouse-extension-pin[data-id=\"'+google.id+'\"]');\n  await until(()=>{googlePopup=BrowserWindow.getAllWindows().find(window=>!previousWindows.has(window.id)&&window.getParentWindow()===win&&window.webContents.session===browser.session&&window.webContents.getURL()==='chrome-extension://'+google.id+'/popup.html');return googlePopup&&!googlePopup.isDestroyed()&&googlePopup.isVisible()&&!googlePopup.webContents.isLoading();},'genuine Google browser-action popup');\n  const popupContents=googlePopup.webContents,windowId=googlePopup.id,webContentsId=popupContents.id;\n  const dom=await popupContents.executeJavaScript('('+googlePopupReadback.toString()+')()');\n  assert.equal(dom.id,google.id);assert.equal(dom.version,google.version);assert.equal(dom.url,'chrome-extension://'+google.id+'/popup.html');assert.ok(['interactive','complete'].includes(dom.readyState));assert.ok(dom.nodes.every(node=>!node.missing));\n  google.popup={openInput,pid:process.pid,windowId,parentWindowId:win.id,ownerWebContentsId:win.webContents.id,webContentsId,sessionMatches:true,visible:googlePopup.isVisible(),bounds:googlePopup.getBounds(),dom};\n  google.popup.closeInput=await input('#mouse-extensions-button');await until(modalOpen,'ordinary manager click returns from Google popup');\n  await until(()=>googlePopup.isDestroyed()&&popupContents.isDestroyed(),'ordinary owner focus destroys Google popup');\n  google.popup.cleanup={windowId,webContentsId,windowDestroyed:googlePopup.isDestroyed(),webContentsDestroyed:popupContents.isDestroyed(),registered:BrowserWindow.getAllWindows().some(window=>window.id===windowId)};\n  await close();googlePopup=null;\n  const first=await openedPage();output.firstPage=first.value;"
+    },
+    {
+      "path": "desktop/mouse-645-account-smoke.cjs",
+      "firstLine": 512,
+      "lastLine": 519,
+      "text": "async function postNativeClick({selector, win, nativeInput, js, until, ledger, readinessLedger, readinessContext, settlePresentation,\n  now = Date.now, beforePost = () => {}, platform = process.platform}) {\n  // Reuse the retained hit-test and passive observer. Never dispatch DOM input\n  // or repeat a failed click; the OS input must reach this exact exposed target.\n  const {nativeHitTarget} = require('./mouse-smoke-hit-target.cjs');\n  const settle = platform === 'darwin' && typeof settlePresentation === 'function';\n  let hit, presentation, previousPresentation;\n  const readiness = Array.isArray(readinessLedger) ? {selector, kind: 'pre-native-hit-readiness', diagnosticOnly: true,"
+    },
+    {
+      "path": "desktop/mouse-645-account-smoke.cjs",
+      "firstLine": 556,
+      "lastLine": 578,
+      "text": "  let point = {x: Math.round(contentBounds.x + hit.x * zoom), y: Math.round(contentBounds.y + hit.y * zoom)};\n  const row = {selector, source: platform === 'win32' ? 'User32' : 'CGEvent', action: 'click', pid: process.pid, webContentsId: win.webContents.id,\n    point, clientPoint, contentBounds, zoom, at: now(), events: [], posted: false};\n  ledger.push(row);\n  if (settle) row.presentationReadiness = {initial: presentation.state, final: presentation.state, retargets: 0};\n  const mac = platform === 'darwin', deadline = row.at + 12000;\n  let finished = false;\n  const timeout = label => Error('Account fixture timeout: ' + label);\n  const checkDeadline = label => { if (mac && (finished || now() >= deadline)) throw timeout(label); };\n  async function bounded(work, label) {\n    if (!mac) return work();\n    checkDeadline(label); let timer;\n    try {\n      const result = await Promise.race([Promise.resolve().then(() => { checkDeadline(label); return work(); }),\n        new Promise((_, reject) => { timer = setTimeout(() => reject(timeout(label)), deadline - now()); })]);\n      checkDeadline(label); return result;\n    } finally { clearTimeout(timer); }\n  }\n  const wait = (check, label) => mac ? bounded(() => until(async () => {\n    checkDeadline(label); const result = await bounded(check, label); checkDeadline(label); return result;\n  }, label, deadline - now()), label) : until(check, label);\n  const input = (work, label) => bounded(() => { checkDeadline(label); beforePost(); checkDeadline(label); return work(); }, label);\n  // Quartz cursor warping does not deliver a mouse event. On Mac, observe one"
+    },
+    {
+      "path": "desktop/mouse-645-account-smoke.cjs",
+      "firstLine": 596,
+      "lastLine": 611,
+      "text": "    queueMicrotask(() => { value.defaultPreventedAfterDispatch = event.defaultPrevented === true; });\n  };\n  let nativeListening = false;\n  try {\n    await boundedDiagnostic('beforeNative', () => accountClickNativeState(win, nativeInput));\n    const installTrace = () => js('(' + installAccountClickTrace.toString() + ')(' + JSON.stringify({selector, point: mac ? pointerPoint : clientPoint, observePointer: mac}) + ')');\n    if (mac) delivery.beforeDOM = await bounded(installTrace, 'account native pointer observer ' + selector);\n    else await boundedDiagnostic('beforeDOM', installTrace);\n    try { if (typeof win.webContents.on === 'function') {\n      win.webContents.on('before-mouse-event', observeMouse); nativeListening = true;\n    } } catch (error) { delivery.nativeObserverError = {error: error.name || 'Error'}; }\n    delivery.nativeObserverInstalled = nativeListening;\n    if (mac) {\n      const move = async () => {\n        const readiness = row.pointerReadiness = {source: 'CGEvent', action: 'move', point: {...point}, clientPoint: pointerPoint,\n          tolerance: 1 / zoom, deadlineAt: deadline, budgetMs: 12000, events: [], postedAt: now(), completed: false};"
+    },
+    {
+      "path": "desktop/mouse-645-account-smoke.cjs",
+      "firstLine": 613,
+      "lastLine": 619,
+      "text": "        assert.equal(readiness.posted?.warpResult, 0, 'Native account pointer warp succeeded');\n        assert.equal(readiness.posted?.postAccess, true, 'Native account pointer posting is permitted');\n      };\n      await move();\n      let pendingPresentation;\n      await wait(async () => {\n        const observed = await js('globalThis.__mouse647AccountClick?.read()');"
+    },
+    {
+      "path": "desktop/mouse-645-account-smoke.cjs",
+      "firstLine": 648,
+      "lastLine": 662,
+      "text": "        return readiness.events.some(event => event.trusted === true && event.matches === true && event.at >= readiness.postedAt\n          && Number.isFinite(event.x) && Number.isFinite(event.y)\n          && Math.abs(event.x - pointerPoint.x) <= readiness.tolerance && Math.abs(event.y - pointerPoint.y) <= readiness.tolerance);\n      }, 'account trusted native pointer ' + selector);\n      row.pointerReadiness.observedAt = now(); row.pointerReadiness.completed = true;\n    }\n    row.posted = await input(() => nativeInput.testClick(point.x, point.y), 'account native click post ' + selector);\n    assert.equal(row.posted, true, 'A single native account-fixture click was posted');\n    await wait(async () => { row.events = await js('__mouse633Input.read()');\n      return row.events.some(event => event.type === 'click' && event.trusted && event.matches && event.selector === selector);\n    }, 'account trusted native click ' + selector);\n    row.observedAt = now(); return row;\n  } finally {\n    finished = true;\n    try {"
+    },
+    {
+      "path": "desktop/mouse-windows-input.cjs",
+      "firstLine": 6,
+      "lastLine": 28,
+      "text": "function createWindowsInput({runtime=process,screen,spawnSync=require('node:child_process').spawnSync}={}){\n if(runtime.platform!=='win32'||runtime.env.CI!=='true'||!path.win32.isAbsolute(runtime.env.MOUSE_TEST_PROFILE||''))throw Error('Windows native input requires an isolated CI profile');\n const python=runtime.env.MOUSE_WINDOWS_TEST_PYTHON,driver=runtime.env.MOUSE_WINDOWS_TEST_DRIVER;\n if(!path.win32.isAbsolute(python||'')||!path.win32.isAbsolute(driver||''))throw Error('Windows native input verifier paths are missing');\n const display=screen||require('electron').screen;\n function invoke(action,args){\n  const result=spawnSync(python,[driver,'--input',action,...args.map(String)],{env:runtime.env,encoding:'utf8',windowsHide:true,timeout:7000,maxBuffer:65536});\n  if(result.error||result.status!==0||!result.stdout?.includes('MOUSE_WINDOWS_INPUT_OK'))throw Error('Windows native input failed: '+(result.error?.message||result.stderr||result.stdout||'code '+result.status));\n  return result.stdout;\n }\n const send=(action,args)=>{invoke(action,args);return true;};\n function coordinates(x,y){\n  if(!Number.isFinite(x)||!Number.isFinite(y))throw Error('Native point must be finite');\n  const p=display.dipToScreenPoint({x:Math.round(x),y:Math.round(y)});\n  if(!Number.isInteger(p.x)||!Number.isInteger(p.y))throw Error('Invalid physical screen coordinate');\n  return[p.x,p.y];\n }\n return{\n  testClick:(x,y)=>send('click',coordinates(x,y)),\n  testRightClick:(x,y)=>send('right-click',coordinates(x,y)),\n  testPointer:(x,y)=>{send('mouse',[...coordinates(x,y),1]);return{warpResult:0,postAccess:true};},\n  testMouse:(x,y,phase)=>{if(![0,1,2].includes(phase))throw Error('Invalid native pointer phase');return send('mouse',[...coordinates(x,y),phase]);},\n  testKey:chord=>send('key',[chord]),"
+    },
+    {
+      "path": "tools/mouse665-windows-common.py",
+      "firstLine": 257,
+      "lastLine": 263,
+      "text": "def owned_environment(profile, tree, environment=None):\n    env = {key: value for key, value in (os.environ if environment is None else environment).items()\n           if not key.endswith(('_TOKEN', '_SECRET', '_PASSWORD')) and key not in ('NODE_OPTIONS', 'ELECTRON_RUN_AS_NODE', 'APPIMAGE', 'APPDIR')}\n    env.update(CI='true', PYTHONDONTWRITEBYTECODE='1', PYTHONUTF8='1', PYTHONIOENCODING='utf-8',\n               MOUSE_TEST_PROFILE=str(profile), MOUSE_WINDOWS_TEST_PYTHON=str(Path(sys.executable).resolve()),\n               MOUSE_WINDOWS_TEST_DRIVER=str(Path(tree) / 'tools/mouse665-windows-retained.py'))\n    load('mouse665-windows-fixture.py', tree).prepare_welcome(profile, env)"
+    },
+    {
+      "path": "tools/mouse665-windows-retained.py",
+      "firstLine": 495,
+      "lastLine": 499,
+      "text": "def native_input(action: str, values: list[str]) -> None:\n    if os.environ.get(\"CI\") != \"true\" or not Path(os.environ.get(\"MOUSE_TEST_PROFILE\", \"\")).is_absolute():\n        raise RuntimeError(\"Native input requires an isolated CI profile\")\n    api = user32()\n    if action == \"window-observe\":"
+    },
+    {
+      "path": "tools/mouse665-windows-retained.py",
+      "firstLine": 546,
+      "lastLine": 568,
+      "text": "    def send(value):\n        if api.SendInput(1, ctypes.byref(value), ctypes.sizeof(Input)) != 1:\n            raise RuntimeError(\"User32 SendInput failed: \" + str(ctypes.get_last_error()))\n\n    if action in (\"click\", \"right-click\", \"mouse\"):\n        if len(values) != (3 if action == \"mouse\" else 2):\n            raise ValueError(\"Invalid native pointer arguments\")\n        x, y = map(int, values[:2])\n        if not api.SetCursorPos(x, y):\n            raise RuntimeError(\"Cannot move native pointer\")\n        point = wintypes.POINT()\n        if not api.GetCursorPos(ctypes.byref(point)) or (point.x, point.y) != (x, y):\n            raise RuntimeError(\"Native pointer was clipped or moved to another display position\")\n        phases = [int(values[2])] if action == \"mouse\" else [0, 2]\n        for phase in phases:\n            if phase not in (0, 1, 2):\n                raise ValueError(\"Invalid native mouse phase\")\n            # SetCursorPos already emitted the native move.\n            if phase != 1:\n                down, up = (0x0008, 0x0010) if action == \"right-click\" else (0x0002, 0x0004)\n                send(Input(type=0, mi=MouseInput(0, 0, 0, down if phase == 0 else up, 0, 0)))\n                time.sleep(0.015)\n    elif action == \"key\":"
+    },
+    {
+      "path": "tools/mouse665-windows-retained.py",
+      "firstLine": 599,
+      "lastLine": 599,
+      "text": "    print(\"MOUSE_WINDOWS_INPUT_OK\", flush=True)"
+    },
+    {
+      "path": "tools/mouse665-windows-tools-evidence.py",
+      "firstLine": 138,
+      "lastLine": 145,
+      "text": "             and process.get('log') == 'tools-' + mode + '.log' and digest(directory / process['log']) == process.get('logSha256')\n             and 'MOUSE_665_WINDOWS_TOOLS_' + mode.upper() + '_PASS' in (directory / process['log']).read_text(encoding='utf-8').splitlines(),\n             'actual tools process/log completion missing')\n    first = reports['write']\n    need(first['pid'] != reports['read']['pid'], 'storage restart reused one process')\n    controls = C.load('mouse665-windows-controls-evidence.py', tree).verify(directory, first)\n    installed = {'pid': first['pid'], 'profile': first['profile'], 'appPath': first['appPath'], 'executable': first['executable'],\n                 'sourceFileHashes': inspection['sourceFileHashes'], 'nativeAddon': inspection['nativeAddon']}"
+    },
+    {
+      "path": "tools/mouse665-windows-tools-evidence.py",
+      "firstLine": 188,
+      "lastLine": 201,
+      "text": "                  'profile': str(profile), 'output': str(output), 'fixtureId': fixture_id, **seeded}\n        write(output / 'tools-fixture.json', config)\n        environment = C.owned_environment(profile, tree)\n        environment['MOUSE_664_WINDOWS_CONFIG'] = str(output / 'tools-fixture.json')\n        for mode in ('write', 'read'):\n            argv = [executable, '--mouse-windows-smoke'] + (['--mouse-windows-tools-read'] if mode == 'read' else [])\n            summary['processes'][mode] = C.command(argv, output, environment, output, 'tools-' + mode, 900 if mode == 'write' else 150,\n                                                 'MOUSE_665_WINDOWS_TOOLS_' + mode.upper() + '_PASS')\n        shutil.copyfile(profile / 'mouse-660-welcome-receipt.json', output / 'mouse-660-welcome-receipt.json')\n        reports = {mode: read(output / ('tools-' + mode + '.json')) for mode in ('write', 'read')}\n        first = reports['write']\n        installed = {'pid': first['pid'], 'profile': first['profile'], 'appPath': first['appPath'], 'executable': first['executable'],\n                     'sourceFileHashes': inspected['sourceFileHashes'], 'nativeAddon': inspected['nativeAddon']}\n        summary['acceptance'] = {'controls': C.load('mouse665-windows-controls-evidence.py', tree).verify(output, first),"
+    },
+    {
+      "path": "tools/mouse665-windows-controls-evidence.py",
+      "firstLine": 108,
+      "lastLine": 115,
+      "text": "def native_input(row, pid):\n    need(type(row) is dict and row.get('source') == 'User32' and row.get('pid') == pid and row.get('posted') is True,\n         'installed User32 click binding differs')\n    need(type(row.get('webContentsId')) is int and row['webContentsId'] > 0\n         and type(row.get('selector')) is str and row['selector'], 'input target identity missing')\n    need(any(event.get('type') == 'click' and event.get('trusted') is True and event.get('matches') is True\n             for event in row.get('events', [])), 'native click has no trusted target delivery')\n    need(all(finite(row.get('point', {}).get(axis)) for axis in ('x', 'y')), 'native click point missing')"
+    }
+  ]
+}

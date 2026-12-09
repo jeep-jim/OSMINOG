@@ -233,17 +233,64 @@ def header(value, count, single=True):
             need(box['width'] >= 27.5 and tab.get('iconDisplay') != 'none', 'compressed tab lost its real favicon or minimum hit width')
         active = [tab for tab in tabs if tab.get('active') is True]
         need(len(active) == 1 and inside(active[0]['bounds'], bounds), 'new/selected tab was not automatically exposed within the header')
-        need([tab.get('group') for tab in tabs[:12]] == ['placed'] * 12 and all(tab.get('group') == 'outside' for tab in tabs[12:])
-             and [index for index, tab in enumerate(tabs) if tab.get('gap') is True] == [12]
-             and tabs[12]['bounds']['x'] - tabs[11]['bounds']['right'] >= 8, 'placed/outside groups lost their single clear gap')
+        need([tab.get('group') for tab in tabs[:12]] == ['placed'] * 12 and all(tab.get('group') == 'outside' for tab in tabs[12:]), 'room tabs must precede outside tabs')
         paint = value.get('paint', {})
         need(paint.get('activeBaseRGBA') == paint.get('inactiveRGBA') and isinstance(paint.get('inactiveRGBA'), list)
              and len(paint['inactiveRGBA']) == 4 and all(type(channel) is int and 0 <= channel <= 255 for channel in paint['inactiveRGBA'])
              and re.search(r'\b50%', paint.get('activeBackground', '')), 'active tab must reuse neighbor paint and begin its fade at the midpoint')
+    plus = value.get('newTab', {}); button = rectangle(plus.get('bounds'))
+    need(type(plus.get('count')) is int and plus['count'] == 1 and plus.get('action') == 'new-tab' and isinstance(plus.get('label'), str) and plus['label']
+         and plus.get('hit') is True and button['width'] >= 27.5 and inside(button, bounds)
+         and plus.get('order') == [tab['id'] for tab in tabs[:12]] + ['+'] + [tab['id'] for tab in tabs[12:]], 'the one existing + must remain a reachable boundary between room and outside tabs')
+    need(number(plus.get('gap')) and 0 <= plus['gap'] <= 4, 'ordinary header gap required')
+    if len(tabs) > 12:
+        need(abs(tabs[12]['bounds']['x'] - tabs[11]['bounds']['right'] - button['width'] - 2 * plus['gap']) < .6, 'only + and ordinary tab gaps may separate the groups')
+    for tab in tabs:
+        if tab.get('active'):
+            need(tab['bounds']['right'] <= button['x'] + .5 or tab['bounds']['x'] >= button['right'] - .5, 'the boundary + covers the selected tab')
     return tabs
 
 
-def drawer(value):
+def drawer_controls(value, row_ids):
+    need(type(value) is dict and value.get('source') == 'getComputedStyle'
+         and value.get('selector') == '#room-tabs-panel :is(button,select)'
+         and type(value.get('webkitBackdropFilterSupported')) is bool,
+         'actual computed styles of every room drawer control required')
+    need(type(row_ids) is list and all(type(row_id) is str and row_id for row_id in row_ids)
+         and len(set(row_ids)) == len(row_ids), 'distinct actual room card identities required')
+    expected = [('', 'view-list'), ('', 'view-grid'), ('', 'drawer-close')]
+    expected += [(row_id, kind) for row_id in row_ids for kind in ('open', 'place', 'close')]
+    items = value.get('items')
+    need(type(items) is list and len(items) == len(expected), 'every header and card control must be observed')
+    for index, (item, identity) in enumerate(zip(items, expected)):
+        need(type(item) is dict and set(item) == {'index', 'tagName', 'id', 'rowId', 'kind', 'bounds', 'backdropFilter', 'webkitBackdropFilter'}
+             and type(item.get('index')) is int and item['index'] == index and item.get('tagName') == 'BUTTON'
+             and (item.get('rowId'), item.get('kind')) == identity
+             and item.get('id') == ('room-tabs-close' if identity[1] == 'drawer-close' else ''),
+             'room drawer control identity or complete DOM order differs')
+        need(item.get('backdropFilter') == 'none'
+             and item.get('webkitBackdropFilter') == ('none' if value['webkitBackdropFilterSupported'] else ''),
+             'opaque room drawer controls must not sample the live-page backdrop')
+        box = rectangle(item.get('bounds'))
+        need(set(box) == {'x', 'y', 'width', 'height', 'right', 'bottom'}
+             and box['right'] == box['x'] + box['width'] and box['bottom'] == box['y'] + box['height'],
+             'exact actual drawer control bounds required')
+    return items
+
+
+def drawer(value, expected_ids):
+    surface = value.get('surface')
+    need(type(surface) is dict and surface.get('source') == 'getComputedStyle'
+         and surface.get('selector') == '#room-tabs-panel' and surface.get('tagName') == 'DIALOG',
+         'actual computed room drawer surface required')
+    color = re.fullmatch(r'rgb\(\s*(\d{1,3})\s*,\s*(\d{1,3})\s*,\s*(\d{1,3})\s*\)', surface.get('backgroundColor', '')) if type(surface.get('backgroundColor')) is str else None
+    need(color is not None and all(int(channel) <= 255 for channel in color.groups())
+         and surface.get('backgroundImage') == 'none' and type(surface.get('opacity')) is str
+         and re.fullmatch(r'(?:0(?:\.\d+)?|1(?:\.0+)?)', surface['opacity']) is not None
+         and surface.get('backdropFilter') == 'none'
+         and type(surface.get('webkitBackdropFilterSupported')) is bool
+         and surface.get('webkitBackdropFilter') == ('none' if surface['webkitBackdropFilterSupported'] else ''),
+         'opaque room drawer must not sample the live-page backdrop')
     box = rectangle(value.get('bounds')); rows = value.get('rows')
     need(value.get('open') is True and isinstance(rows, list) and len(rows) > 10
          and len({row.get('id') for row in rows}) == len(rows) and value.get('overflowY') in ('auto', 'scroll')
@@ -253,6 +300,17 @@ def drawer(value):
         for name in ('actions', 'close'):
             need(inside(row.get(name), row.get('card')), 'sidebar actions or close control are clipped by their card')
         need(row['close']['width'] >= 28 and row['close']['height'] >= 28, 'sidebar close target is too small')
+    need([row['id'] for row in rows] == expected_ids, 'every actual outside identity and its complete order are required')
+    items = drawer_controls(value.get('controls'), expected_ids)
+    need(value['controls']['webkitBackdropFilterSupported'] is surface['webkitBackdropFilterSupported'],
+         'drawer and control CSS feature support must agree')
+    by_id = {row['id']: row for row in rows}
+    for item in items:
+        if item['rowId']:
+            row = by_id[item['rowId']]
+            need(inside(item['bounds'], row['card']), 'drawer control is outside its actual card')
+            if item['kind'] == 'close':
+                need(item['bounds'] == row['close'], 'control and card close bounds disagree')
     return box, rows
 
 
@@ -361,7 +419,7 @@ def verify(directory, summary, owner, account):
     need(tabs['hundred'].get('density') == 'icons' and tabs['hundred']['scrollWidth'] > tabs['hundred']['clientWidth']
          and {tab['id'] for tab in hundred} < {tab['id'] for tab in newest}, '100-tab header did not retain every tab with usable favicon scrolling')
     added = {tab['id'] for tab in newest} - {tab['id'] for tab in hundred}
-    need(len(added) == 1 and next(tab['id'] for tab in newest if tab.get('active')) in added
+    need(len(added) == 1 and newest[12]['id'] in added and next(tab['id'] for tab in newest if tab.get('active')) in added
          and tabs.get('newTabInput') in ledger and tabs['newTabInput'].get('selector') == '#new-tab', 'native new-tab action did not expose its actual new tab')
     verify_capture(directory, shot_map[tabs['hundred']['capture']], row['pid'], 'hundred', shell_label='.toolbar')
     grid = header(tabs.get('grid', {}), 12, single=False); drag = tabs.get('drag', {}); room = tabs.get('room', {})
@@ -372,7 +430,11 @@ def verify(directory, summary, owner, account):
     page_identities(drag.get('before'), drag.get('after'))
     need(all(any(event.get('type') == kind and event.get('trusted') is True and (kind != 'pointerdown' or event.get('matches') is True) for event in drag.get('events', [])) for kind in ('pointerdown', 'pointermove', 'pointerup')),
          'header placement lacks a real trusted native pointer drag')
-    sidebar = row.get('sidebar', {}); _before_bounds, before_rows = drawer(sidebar.get('before', {})); end_bounds, end_rows = drawer(sidebar.get('end', {}))
+    original_ids = {page['id'] for page in simple_identities(tabs.get('identitiesBefore'))}
+    need({tab['id'] for tab in hundred} <= original_ids, 'all hundred header tabs require their actual live native identities')
+    drawer_ids = [tab['id'] for tab in hundred if tab['id'] not in set(drag['placed']['slots'].values())]
+    need(len(drawer_ids) == 88, 'twelve placed native tabs leave exactly eighty-eight outside cards')
+    sidebar = row.get('sidebar', {}); _before_bounds, before_rows = drawer(sidebar.get('before', {}), drawer_ids); end_bounds, end_rows = drawer(sidebar.get('end', {}), drawer_ids)
     need([item['id'] for item in before_rows] == [item['id'] for item in end_rows]
          and sidebar['end']['scrollTop'] > 0 and sidebar['end']['scrollHeight'] - sidebar['end']['clientHeight'] - sidebar['end']['scrollTop'] <= 1
          and inside(end_rows[-1]['close'], end_bounds), 'native End did not expose the complete final sidebar close control')
@@ -385,6 +447,7 @@ def verify(directory, summary, owner, account):
          and any(page['id'] == closed['id'] and page['webContentsId'] == closed.get('webContentsId') for page in original)
          and remaining == [page for page in original if page['id'] != closed['id']] and sidebar.get('exactlyOneClosed') is True
          and [item['id'] for item in sidebar.get('after', {}).get('rows', [])] == [item['id'] for item in before_rows if item['id'] != closed['id']], 'native close changed another tab or left the chosen outside page alive')
+    drawer(sidebar.get('after', {}), [id_ for id_ in drawer_ids if id_ != closed['id']])
     preview = sidebar.get('preview', {}); raw = regular(directory, preview.get('filename'), 512 * 1024).read_bytes()
     need(preview.get('filename') == 'mouse665-fullscreen-outside-preview.jpg' and E.sha(raw) == preview.get('sha256')
          and jpeg_dimensions(raw) == (preview.get('width'), preview.get('height')) and preview.get('fit') == 'contain', 'actual cached full-frame preview JPEG differs')

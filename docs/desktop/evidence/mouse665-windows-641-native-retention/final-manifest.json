@@ -1,0 +1,213 @@
+{
+  "schema": 1,
+  "kind": "Windows65 retained641 two-followup evidence",
+  "frozenAt": "2026-12-08T10:27:32.103381+00:00",
+  "ownershipClaimMain": "d516e1b1f31afd19f3460750ddd395ab89ca14bd",
+  "baseCommit": "b360f4ec74012c562073057ec0e8082f0173576d",
+  "codeCommit": "f12ee364a946b10fbd7590f2115b5fc08f2fad37",
+  "codeTree": "3d394b27c7f73e6eb29fd2b176069a3c02ef3d6d",
+  "codeFiles": [
+    {
+      "path": "desktop/mouse-665-windows-retained-641-workspace-smoke.cjs",
+      "size": 47447,
+      "sha256": "3e715ecb21926787dbc336aa1dd9d458cd4233be1bfcd9b940d3dc82399be90f",
+      "blob": "4f24e498ca829a37c6a382ba067e4288ede11b27"
+    },
+    {
+      "path": "desktop/mouse-665-windows-room-capacity.test.cjs",
+      "size": 29897,
+      "sha256": "338ba5ba5d42a9a91124ece8f5b03f3f6470234de20c093265f3302cbf14bed1",
+      "blob": "aa6a4e9cdb2eea58d408d4e8f5ec591a69c4e97b"
+    },
+    {
+      "path": "tools/mouse665-windows-retained-641-workspace-acceptance.py",
+      "size": 80416,
+      "sha256": "2cff357a2c8106f017aa9c2c22ee3981dceb391d5929004f73fe4ca43ccf817c",
+      "blob": "09dcb320ece9654688ae878ccbf0c05003410b1c"
+    },
+    {
+      "path": "tools/test_mouse665_windows_retained_641_workspace.py",
+      "size": 27091,
+      "sha256": "388de63dda2e93fae11cc508e0c5b1c64dd19b877947f92d6bf3f054c1307beb",
+      "blob": "376f9267c3de41ef726c60ea15cb36af5776539b"
+    }
+  ],
+  "independentReview": {
+    "verdict": "SCOPED_PASS",
+    "path": "independent-peer.json",
+    "size": 15783,
+    "sha256": "11d71dc7959b90b0ed044a7b8e7eceac281b3891edbf716a32b5a36462a68b3b"
+  },
+  "actualPortableValidation": {
+    "node": {
+      "runtime": "v24.22.3",
+      "passed": 15,
+      "failed": 0,
+      "durationMs": 321.890723,
+      "suiteExecutions": 1
+    },
+    "python": {
+      "runtime": "3.12.16",
+      "passed": 17,
+      "failed": 0,
+      "durationSeconds": 0.059,
+      "suiteExecutions": 1
+    },
+    "inputsStable": 18,
+    "record": "validation-attempt2/execution.json",
+    "recordSize": 9503,
+    "recordSha256": "6e4691ed047b865adc86a01051d87ec501147cd05069db427c87a63af69d275e"
+  },
+  "preExecutionFailure": {
+    "path": "preflight-attempt1/record.json",
+    "testCommandsExecuted": false,
+    "fullSeparateStderrAvailable": false
+  },
+  "files": [
+    {
+      "path": "README.md",
+      "size": 5795,
+      "sha256": "40a5c6b9887cce0a332ca22a4b34d1c26e8dd3347a3e7a7b6a4a18df54b18892"
+    },
+    {
+      "path": "candidate.patch",
+      "size": 66167,
+      "sha256": "af2901b4d3c562bce5456e42a400c42aeb863fb3fa2c4e62a2a71dde0fceebe8"
+    },
+    {
+      "path": "code-manifest.json",
+      "size": 2008,
+      "sha256": "654e93f1e95137ed96069952d17f28e7a671e6fec901417a63816e80301bce9a"
+    },
+    {
+      "path": "independent-identity-audit.json",
+      "size": 6458,
+      "sha256": "b166c9ec8bad7bb3817ea88adc9bb022780333c12bf8887ad5395844383151ec"
+    },
+    {
+      "path": "independent-peer.json",
+      "size": 15783,
+      "sha256": "11d71dc7959b90b0ed044a7b8e7eceac281b3891edbf716a32b5a36462a68b3b"
+    },
+    {
+      "path": "originals/desktop/mouse-665-windows-retained-641-workspace-smoke.cjs",
+      "size": 39574,
+      "sha256": "829ca4d4f7f79b88b85e8f61ab42a9884ad532fd332eff24587d5588b36a2031"
+    },
+    {
+      "path": "originals/desktop/mouse-665-windows-room-capacity.test.cjs",
+      "size": 17065,
+      "sha256": "3793526099316d7eaf160dbca77f4da06087d60b954797abed5e9df5bf807ed8"
+    },
+    {
+      "path": "originals/manifest.json",
+      "size": 834,
+      "sha256": "a03097a664c73ca57389cf3b49e9bf9569760be7c27e3bd653b443a5906a67b7"
+    },
+    {
+      "path": "originals/tools/mouse665-windows-retained-641-workspace-acceptance.py",
+      "size": 71293,
+      "sha256": "505d5b76a6587e6586b64bbc166fa58d8e3b7068bd26c0b2ee93b7d2b6fdf1d2"
+    },
+    {
+      "path": "originals/tools/test_mouse665_windows_retained_641_workspace.py",
+      "size": 15146,
+      "sha256": "774e484f10857c5795ce7762dcf962c3d17f9b3e17ab49ec41ead15564b14f42"
+    },
+    {
+      "path": "preflight-attempt1/node-test-before-peer-correction.cjs",
+      "size": 29719,
+      "sha256": "4fdd452df85c7a4024d034d4e5c9f7115a20ab4778569bfbba9f0735b40ff017"
+    },
+    {
+      "path": "preflight-attempt1/node-test-peer-correction.patch",
+      "size": 751,
+      "sha256": "b6cf89f5c5de94fbdde737fc77121520d2624f0ffaa449d3c3e0b94d201dea3b"
+    },
+    {
+      "path": "preflight-attempt1/record.json",
+      "size": 822,
+      "sha256": "e623c4179ef5ae62466a6abc04757d0c6e9a79b91e3ee250190d6b93e4ce5110"
+    },
+    {
+      "path": "preflight-attempt1/runner.py",
+      "size": 3595,
+      "sha256": "b694295ed0f7694dd30e3dab879c9020293cec52db0522e99ae4c45b7c655002"
+    },
+    {
+      "path": "source-lifecycle-audit.json",
+      "size": 7139,
+      "sha256": "d44b991848e141236ca408136fcb10f6f867e1a4d1ec1d2dca2a860fd52635af"
+    },
+    {
+      "path": "source-pins.json",
+      "size": 2426,
+      "sha256": "139b73e3f38af5925aad5272c4b7ea952d26c24a94ee5189a72dd4a8344b1161"
+    },
+    {
+      "path": "static-integrity.json",
+      "size": 5723,
+      "sha256": "bb95c4229059e25c56324b705d1a0c190f9f2fee37625c318d0a969479a61c30"
+    },
+    {
+      "path": "validation-attempt2/execution-start.json",
+      "size": 3978,
+      "sha256": "ff92e44a4d680f9a0af294cbbac459625beb61435283b510578058bf5b30ec98"
+    },
+    {
+      "path": "validation-attempt2/execution.json",
+      "size": 9503,
+      "sha256": "6e4691ed047b865adc86a01051d87ec501147cd05069db427c87a63af69d275e"
+    },
+    {
+      "path": "validation-attempt2/node-room-capacity.log",
+      "size": 1910,
+      "sha256": "5d5019143b6fa1e71ae2bbda86aa52d7c91e751935e658deaa57b95768517072"
+    },
+    {
+      "path": "validation-attempt2/node-room-capacity.stderr",
+      "size": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "validation-attempt2/node-room-capacity.stdout",
+      "size": 1910,
+      "sha256": "5d5019143b6fa1e71ae2bbda86aa52d7c91e751935e658deaa57b95768517072"
+    },
+    {
+      "path": "validation-attempt2/python-workspace.log",
+      "size": 3532,
+      "sha256": "37dad763bf04e27b60e4eef0cbed141c603beed852001e52424a6b720bb195a2"
+    },
+    {
+      "path": "validation-attempt2/python-workspace.stderr",
+      "size": 3532,
+      "sha256": "37dad763bf04e27b60e4eef0cbed141c603beed852001e52424a6b720bb195a2"
+    },
+    {
+      "path": "validation-attempt2/python-workspace.stdout",
+      "size": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "validation-runner.py",
+      "size": 3663,
+      "sha256": "840e518f808ea6406389c8bf62a947e8e05f4cb5d340e5ff964e866e20370f45"
+    }
+  ],
+  "fileCountExcludingThisManifest": 26,
+  "bytesExcludingThisManifest": 318326,
+  "evidenceOnlyChildOf": "f12ee364a946b10fbd7590f2115b5fc08f2fad37",
+  "nativeExecuted": false,
+  "physicalUserInputVerified": false,
+  "sourceAccepted": false,
+  "publicationAllowed": false,
+  "readiness": "NOT_READY",
+  "limitations": [
+    "OS input, Electron WebContents and lifecycle boundaries in the new tests are controlled portable fixtures.",
+    "No current native/loading/display or whole-source acceptance is claimed.",
+    "Original Source5 failure remains failed; its absent new-tab row was not reconstructed.",
+    "The first wrapper failed before test execution; only its original tool error excerpt, not separate stderr bytes, was captured.",
+    "No foreign worktree/ref/index, remote source/release ref, workflow or public asset was mutated."
+  ]
+}

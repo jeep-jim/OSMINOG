@@ -1,0 +1,81 @@
+{
+  "schema": 1,
+  "preparedAt": "2026-12-08T15:27:25.324744+00:00",
+  "source": "73ecf5d1a6d61be4b9db24b8ee6463084bc28de2",
+  "tree": "4febc98de17d641a36d9fff798b737c360f8ee3c",
+  "reviewedRunner": {
+    "bytes": 11515,
+    "sha256": "2c6bc1165b5f59fa832ca9544ce491b793bb9011536fd9a77587384ff2d455cb"
+  },
+  "adaptedRunner": {
+    "bytes": 11554,
+    "sha256": "e82d719759ab120a7454d79b513b5d2672e6fc3b33f21ac56dd242ce581d8a61"
+  },
+  "legacyRunner": {
+    "bytes": 3499,
+    "sha256": "310f3baff401a9fbf9531255b49077eaccfa6aaee5a7222bb4321c6db439bc38"
+  },
+  "onlyROOTAndORIGINALChanged": true,
+  "reverseSubstitutionsByteEqual": true,
+  "ASTOtherwiseEqual": true,
+  "workflow": {
+    "bytes": 16945,
+    "sha256": "2bcfbe0fc0fc1d925da6a3f8231ac07dc1ab50668e95de474508b505e9fe536b"
+  },
+  "plannedBody": {
+    "bytes": 2920,
+    "sha256": "ba816c9252f398bb0f5dd7f9723e77c9e60f0db9b32d3fbc5ab447e944b6bc16"
+  },
+  "commandCount": 6,
+  "nodeFileCount": 62,
+  "commands": [
+    "node --test mouse-613.test.cjs mouse-665-hints-compositor.test.cjs mouse-665-native-capture-priority.test.cjs mouse-665-windows-capture-input.test.cjs mouse-665-windows-native-menu-capture.test.cjs mouse-665-windows-workspace-restore-smoke.test.cjs mouse-windows-capture-priority.test.cjs mouse-665-workspace-restore.test.cjs mouse-665-capture-preservation.test.cjs mouse-665-windows-capture-preservation.test.cjs mouse-665-room-capacity.test.cjs mouse-665-windows-room-capacity.test.cjs mouse-global-capture.test.cjs mouse-input-correction.test.cjs mouse-638-start-paint.test.cjs mouse-665-start-icons.test.cjs mouse-641-appearance.test.cjs mouse-665-theme-tones.test.cjs mouse-659-glass-ui.test.cjs mouse-659-home-rooms.test.cjs mouse-662-archive-edit.test.cjs mouse-664-appearance-ui.test.cjs mouse-context-menu.test.cjs mouse-document-drop.test.cjs mouse-document-images.test.cjs mouse-extensions-ui.test.cjs mouse-extensions.test.cjs mouse-input-language.test.cjs mouse-notification-tray.test.cjs mouse-overlay-metadata.test.cjs mouse-page-theme.test.cjs mouse-private.test.cjs mouse-room-tabs.test.cjs mouse-web-store-manager.test.cjs mouse-room-surface.test.cjs mouse-chrome-material.test.cjs mouse-windows-chrome-material.test.cjs mouse-color-picker.test.cjs mouse-664-capture.test.cjs mouse-645-windows-preload.test.cjs mouse-library-icons.test.cjs mouse-main-window.test.cjs mouse-windows-runtime.test.cjs mouse-settings-overlay.test.cjs mouse-settings-ui.test.cjs mouse-desktops.test.cjs mouse-windows-color-picker.test.cjs mouse-665-windows-connections.test.cjs mouse-665-windows-documents.test.cjs mouse-664-windows-input.test.cjs mouse-665-windows-window-capture.test.cjs mouse665-windows-build.test.cjs mouse-665-windows-owner.test.cjs mouse-665-windows-theme-temperatures-smoke.test.cjs mouse-665-windows-account-acceptance.test.cjs mouse-665-windows-account-smoke.test.cjs mouse-html-fullscreen.test.cjs mouse-gesture.test.cjs mouse-workspace-gestures.test.cjs mouse-burrow.test.cjs mouse-desktop-slide.test.cjs mouse-password-device-save.test.cjs > \"$RUNNER_TEMP/mouse65-windows-unit-logs/ui.log\" 2>&1",
+    "python -B -m unittest discover -s ../tools -p 'test_mouse665_windows*.py' -v > \"$RUNNER_TEMP/mouse65-windows-unit-logs/readers.log\" 2>&1",
+    "python -B -m unittest discover -s ../tools -p 'test_mouse662_renderer_evidence.py' -v > \"$RUNNER_TEMP/mouse65-windows-unit-logs/retained-renderer.log\" 2>&1",
+    "python -B -m unittest discover -s ../tools -p 'test_mouse664_capture_evidence.py' -v > \"$RUNNER_TEMP/mouse65-windows-unit-logs/capture-reader.log\" 2>&1",
+    "python -B -m unittest discover -s ../tools -p 'test_mouse664_native_entrypoints.py' -v > \"$RUNNER_TEMP/mouse65-windows-unit-logs/entrypoints.log\" 2>&1",
+    "python -B -m unittest discover -s ../infra/mouse-services -p 'test_public_probe65.py' -v > \"$RUNNER_TEMP/mouse65-windows-unit-logs/public-probe.log\" 2>&1"
+  ],
+  "execution": {
+    "shell": "bash -e",
+    "timeoutSeconds": 600,
+    "TMPDIR": "/mouse65-artifacts/windows65-final-preflight-attempt2/tmp",
+    "concurrencyChanged": false,
+    "affinityChanged": false,
+    "filtersAdded": false,
+    "cryptoChanged": false,
+    "automaticRetry": false
+  },
+  "priorOriginalReferences": {
+    "original-attempt1-ui.log": {
+      "gitPath": "docs/desktop/evidence/mouse665-windows-documents-boundary-fixture/original-attempt1-ui.log",
+      "bytes": 114800,
+      "sha256": "daa54e2b2f8c05840bf5902e18068fbdd9134777ef560cdd42d06646ec9b7f3a"
+    },
+    "original-attempt1-summary.json": {
+      "gitPath": "docs/desktop/evidence/mouse665-windows-documents-boundary-fixture/original-attempt1-summary.json",
+      "bytes": 2876,
+      "sha256": "77738c528beaa9eea747777d4b44731f5a37a24adb68289181ccf20e8bef4ea4"
+    },
+    "focused-after.log": {
+      "gitPath": "docs/desktop/evidence/mouse665-windows-documents-boundary-fixture/focused-after.log",
+      "bytes": 1003,
+      "sha256": "8c73d0faeba5aba7b8f715c9ae4ccc8d4cde58fe984b32712333f3df12f0b847"
+    },
+    "receipt.json": {
+      "gitPath": "docs/desktop/evidence/mouse665-windows-documents-boundary-fixture/receipt.json",
+      "bytes": 2807,
+      "sha256": "8dface5d1126d4b914d0387b995353bf22c405277411cfbc663b86820077724f"
+    }
+  },
+  "lostPriorFiles": [
+    "The separate attempt1 before/after/manifest and targeted SIGKILL diagnostic raw logs were not preserved before the environment reset; they are not recreated or presented as original."
+  ],
+  "reportedPriorDiagnosticFactsOnly": {
+    "origin": "Parent message, not recovered original logs",
+    "text": "Three file-targeted TAP diagnostics reportedly showed 52 PASS and one SIGKILL in the workspace vault final test; the other two files passed. A separate vault target reportedly passed with maxRSS179184KiB and unchanged oom_kill25. The cause of SIGKILL was not established."
+  },
+  "actualWindows": false,
+  "nativeExecuted": false,
+  "CIActivated": false
+}

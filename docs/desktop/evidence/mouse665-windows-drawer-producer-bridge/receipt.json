@@ -1,0 +1,45 @@
+{
+  "schema": 1,
+  "status": "SCOPED_SELECTIVE_COVERAGE_PORT_PASS",
+  "base": "73ecf5d1a6d61be4b9db24b8ee6463084bc28de2",
+  "upstream": "f887a262505454e655b0a8ebf564a09d956a73e6",
+  "upstreamScope": "Preserved1cee child-drawer source peer is SCOPED_PRE_EXECUTION_PASS, not an upstream executed native/renderer result.",
+  "changedCodePaths": [
+    "desktop/mouse-room-tabs.test.cjs",
+    "tools/mouse-room-tabs-ui-check.cjs",
+    "tools/test_mouse665_windows_renderer_evidence.py"
+  ],
+  "counts": {
+    "newNodeTestsPassed": 1,
+    "newPythonMethodsPassed": 2,
+    "failures": 0,
+    "skips": 0,
+    "CSSFeatureBranches": 2,
+    "appearanceRowsPerBranch": 4,
+    "controlsPerAppearance": 12,
+    "nativeExecuted": false
+  },
+  "currentProducerFragments": [
+    "Windows membership/record block",
+    "appearance report record",
+    "summary/source/producer-hash construction"
+  ],
+  "currentReader": "verify_room_drawer; no patches/mocks, full family/source checks retained",
+  "envelopeBoundary": "Actual producer summary code executes with synthetic binding and explicit browser label controlled Node fixture; no Chromium. It is a unit input, not an acceptance artifact.",
+  "sourceClosure": {
+    "bytes": 3560,
+    "sha256": "95844308e4cbde92ebcc070db1aa2fbfe2f6aee5dd343abb67044e90383b5453"
+  },
+  "matrix": {
+    "bytes": 7168,
+    "sha256": "65dd57e69226f0b47a24ff7d2a98201c8fa6f38c0d71a3fa33f111ece50671ad"
+  },
+  "execution": {
+    "bytes": 1472,
+    "sha256": "96aff4eac794c6fd0fbffba3d8a3b2e01b51e713d678a7dc648edbd4f564a7a4"
+  },
+  "wholePreflight": false,
+  "automaticRetry": false,
+  "canonicalChanged": false,
+  "releaseAccepted": false
+}

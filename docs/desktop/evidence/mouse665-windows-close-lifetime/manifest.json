@@ -1,0 +1,47 @@
+[
+  {
+    "path": "README.md",
+    "size": 1908,
+    "sha256": "e84364bc36008f0401dc54c48f959b4ca609360947545ed7383b4054ae79eb05"
+  },
+  {
+    "path": "fixed-positive.json",
+    "size": 413,
+    "sha256": "7877694e121dec79d9df5b359fc49716fbca2afe9ccecf362764395d64db5c90"
+  },
+  {
+    "path": "fixed-positive.log",
+    "size": 226,
+    "sha256": "d2e698bc0a1802fb1abb04629e2a9a6bb57be454b83b0a303e6c48cca07380cf"
+  },
+  {
+    "path": "mac-origin-receipt.json",
+    "size": 5936,
+    "sha256": "2c3731f58cd84e55fcd6c5d979616fd04131a41ee71be08f6b167cd84fde27cf"
+  },
+  {
+    "path": "original-negative.json",
+    "size": 455,
+    "sha256": "71029d4011c92f9e8c8db563d28e35152f3e65d2a4aaef605176c2239b698441"
+  },
+  {
+    "path": "original-negative.log",
+    "size": 917,
+    "sha256": "c2c0016e3304273ae3f2a954f7347c1987e996f3d636a66c131057db8d693fa2"
+  },
+  {
+    "path": "ported-test-block.cjs",
+    "size": 3376,
+    "sha256": "a3e4b1ee1b9b443bb7b165ff92ad75cf72cc7c83787ff16f73da44e38eaf4502"
+  },
+  {
+    "path": "receipt.json",
+    "size": 1186,
+    "sha256": "08ffd1bc7d92912c15e76478e7e9f51d8d92d65d2a53aff94ebf8357e36052f1"
+  },
+  {
+    "path": "source-after.json",
+    "size": 337851,
+    "sha256": "9ad6b5058e1d8975811ce1632462f85d0087056498035246b0f60dbd18c0e2ca"
+  }
+]

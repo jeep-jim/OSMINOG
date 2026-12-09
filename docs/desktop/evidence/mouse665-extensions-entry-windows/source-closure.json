@@ -1,0 +1,13 @@
+{
+  "source_count": 2200,
+  "packaged_count": 620,
+  "source_coverage": {
+    "desktop/mouse/extensions.js": true,
+    "desktop/mouse/index.html": true,
+    "desktop/mouse-extensions-ui.test.cjs": true
+  },
+  "packaged_runtime_coverage": {
+    "desktop/mouse/extensions.js": true,
+    "desktop/mouse/index.html": true
+  }
+}

@@ -1,6 +1,129 @@
 'use strict';
 const {test}=require('node:test'),assert=require('node:assert/strict'),{readFileSync}=require('node:fs'),{join}=require('node:path');
 const read=file=>readFileSync(join(__dirname,file),'utf8');
+const extensionPixelsFixture=()=>{const base=join(__dirname,'../tools/fixtures/mouse665-extension-source30'),record=JSON.parse(readFileSync(join(base,'original.json'),'utf8'));return{base,record,bytes:row=>readFileSync(join(base,row.capture.name))};};
+test('Mac Source30 original PNGs are Windows matcher regression data only: stale scene refused, light and pinned canonical pixels retained',()=>{
+ const {decodePNG}=require('./mouse-660-avatar-pixels.cjs'),{matchExtensionPresentation}=require('./mouse-665-windows-extension-frames.cjs'),f=extensionPixelsFixture();
+ for(const row of f.record.cases){const bitmap=decodePNG(f.bytes(row)),dom={viewport:row.derivedViewport,entries:row.entries},match=matchExtensionPresentation(bitmap,bitmap,row.capture,dom);
+  assert.equal(match.accepted,f.record.expectedOriginalCanonicalResult[row.label]);assert.equal(match.canonicalTolerance,12);assert.equal(match.shellNativeTolerance,2);
+  if(row.label==='dark'){assert.equal(match.icons[0].native.accepted,false);assert.ok(match.icons[0].native.probes.every(probe=>!probe.accepted));}
+ }
+});
+test('matching two equally stale or altered extension frames cannot replace installed canonical icon bytes',()=>{
+ const {decodePNG}=require('./mouse-660-avatar-pixels.cjs'),{matchExtensionPresentation,iconSamples}=require('./mouse-665-windows-extension-frames.cjs'),f=extensionPixelsFixture(),row=f.record.cases[1],dom={viewport:row.derivedViewport,entries:row.entries},bitmap=decodePNG(f.bytes(row));
+ const probe=iconSamples(bitmap,row.capture,row.entries[0].image).probes[0],offset=(probe.y*bitmap.width+probe.x)*4;
+ bitmap.data[offset+2]=probe.expected[0]+13;
+ assert.equal(matchExtensionPresentation(bitmap,bitmap,row.capture,dom).accepted,false,'mutual agreement must not hide a noncanonical icon');
+ const fresh=decodePNG(f.bytes(row)),different=decodePNG(f.bytes(row));different.data[offset+2]=probe.expected[0]+3;
+ assert.equal(iconSamples(different,row.capture,row.entries[0].image).accepted,true);
+ assert.equal(matchExtensionPresentation(fresh,different,row.capture,dom).accepted,false,'independent native/readback agreement retains its2-level bound');
+ assert.throws(()=>iconSamples(fresh,{...row.capture,shellZoom:0},row.entries[0].image));
+});
+function extensionSyntheticScale(bytes,scale){
+ if(scale===1)return bytes;assert.equal(scale,2);
+ // Explicit synthetic nearest-pixel fixture; the preserved original Mac PNGs
+ // remain unchanged and this result never represents an observed Windows frame.
+ const {decodePNG,pixel}=require('./mouse-660-avatar-pixels.cjs'),zlib=require('node:zlib'),image=decodePNG(bytes),width=image.width*scale,height=image.height*scale,raw=Buffer.alloc((width*4+1)*height);
+ for(let y=0;y<height;y++)for(let x=0;x<width;x++){const color=pixel(image,Math.floor(x/scale),Math.floor(y/scale)),offset=y*(width*4+1)+1+x*4;for(let c=0;c<4;c++)raw[offset+c]=color[c];}
+ const crc=bytes=>{let value=0xffffffff;for(const byte of bytes){value^=byte;for(let bit=0;bit<8;bit++)value=(value>>>1)^((value&1)?0xedb88320:0);}return(value^0xffffffff)>>>0;};
+ const chunk=(kind,data)=>{const tag=Buffer.from(kind),value=Buffer.alloc(data.length+12);value.writeUInt32BE(data.length);tag.copy(value,4);data.copy(value,8);value.writeUInt32BE(crc(Buffer.concat([tag,data])),data.length+8);return value;},header=Buffer.alloc(13);
+ header.writeUInt32BE(width);header.writeUInt32BE(height,4);header[8]=8;header[9]=6;
+ return Buffer.concat([Buffer.from('89504e470d0a1a0a','hex'),chunk('IHDR',header),chunk('IDAT',zlib.deflateSync(raw)),chunk('IEND',Buffer.alloc(0))]);
+}
+function extensionWindowsCapture(content,scale,pid,hwnd){
+ const scaled=box=>Object.fromEntries(Object.entries(box).map(([key,value])=>[key,value*scale])),physical=scaled(content),displayBounds={x:-1024,y:0,width:1280,height:900},displayPhysical=scaled(displayBounds),source='Windows desktopCapturer screen crop';
+ const observation=()=>({schema:1,source:'User32 client geometry and bounded Z-order',state:{hwnd,pid,foreground:hwnd,visible:true,minimized:false,cloaked:false,cloakedHresult:0,clientBounds:{...physical}},dpiAwareness:'PER_MONITOR_AWARE_V2',ownershipChecks:2,zOrder:{limit:512,above:2,visibleAbove:1,cloakedAbove:1,overlapping:0,reachedOwner:true},elapsedMs:1});
+ return{schema:1,source,backend:'desktopCapturer',pid,hwnd,format:'unscaled opaque screen crop',dpiAwareness:'PER_MONITOR_AWARE_V2',ownershipChecks:2,before:observation(),after:observation(),contentBounds:{...content},expectedPhysicalBounds:physical,scaleX:scale,scaleY:scale,display:{id:77,bounds:displayBounds,scaleFactor:scale,physicalBounds:displayPhysical},sourcePixelSize:{width:displayPhysical.width,height:displayPhysical.height},sourceSha256:'c'.repeat(64),cropPixels:{x:physical.x-displayPhysical.x,y:physical.y-displayPhysical.y,width:physical.width,height:physical.height},elapsedMs:2};
+}
+async function extensionCaptureHost({alwaysStale=false,changeDocument=false,caseIndex=1,scale=1}={}){
+ const fs=require('node:fs/promises'),os=require('node:os'),{createHash}=require('node:crypto'),{captureExtensionPresentation}=require('./mouse-665-windows-extension-frames.cjs'),f=extensionPixelsFixture(),row=f.record.cases[caseIndex],good=extensionSyntheticScale(f.bytes(f.record.cases[caseIndex===0?1:caseIndex]),scale),stale=extensionSyntheticScale(f.bytes(f.record.cases[0]),scale),pinned=caseIndex===2;
+ const directory=await fs.mkdtemp(join(os.tmpdir(),'mouse665-windows-extension-readiness-')),content={...row.capture.contentBounds,x:-1024},owner={pid:process.pid,hwnd:'212',bounds:{...content},contentBounds:content,shellZoom:row.capture.shellZoom},facts={screenshots:[]},ledger=[],saved=[];let captures=0,reads=0;
+ // The synthetic Windows owner/provenance fields below are only reader inputs.
+ // Original Mac PNGs (or declared test scaling) never claim Windows acceptance.
+ const dom={schema:1,webContentsId:2,timeOrigin:100,url:'file:///C:/owned/mouse/index.html',theme:caseIndex===0?'dark':'light',private:'false',visibility:'visible',viewport:row.derivedViewport,pinned,open:!pinned,
+  entries:row.entries.map(entry=>({...entry,styles:[{tag:'IMG',id:'',display:'block',visibility:'visible',opacity:'1',filter:'none',mixBlendMode:'normal'}]}))};
+ const win={isDestroyed:()=>false,isVisible:()=>true,isMinimized:()=>false,isFocused:()=>true,webContents:{id:2,isDestroyed:()=>false,getZoomFactor:()=>owner.shellZoom},getNativeWindowHandle:()=>{const handle=Buffer.alloc(8);handle.writeBigUInt64LE(BigInt(owner.hwnd));return handle;},getContentBounds:()=>owner.contentBounds};
+ const context={name:row.capture.name.replace('mouse-665-','mouse-664-'),meta:pinned?{}:{theme:row.label},expected:row.entries,win,directory,facts,ledger,
+  js:async()=>{const value=structuredClone(dom);if(changeDocument&&++reads===3)value.timeOrigin++;return value;},save:async()=>saved.push(structuredClone(ledger)),
+  readShell:async()=>({source:'capturePage',png:good}),
+  capture:async(name,options)=>{assert.deepEqual(options,{extensionAttempt:true});captures++;const bytes=alwaysStale||captures===1?stale:good;await fs.writeFile(join(directory,name),bytes,{flag:'wx'});
+   return{...owner,name,size:bytes.length,sha256:createHash('sha256').update(bytes).digest('hex'),width:bytes.readUInt32BE(16),height:bytes.readUInt32BE(20),source:'Windows desktopCapturer screen crop',permissionRequested:false,nativeCapture:extensionWindowsCapture(content,scale,process.pid,owner.hwnd)};}};
+ return{context,directory,facts,ledger,saved,good,stale,owner,captures:()=>captures,run:()=>captureExtensionPresentation(context),cleanup:()=>fs.rm(directory,{recursive:true,force:true})};
+}
+test('actual extension capture wrapper preserves the refused raw attempt and publishes only a bound current frame',async()=>{
+ const fs=require('node:fs/promises'),h=await extensionCaptureHost();try{
+  const accepted=await h.run(),proof=h.ledger[0];assert.equal(h.captures(),2);assert.equal(h.facts.screenshots.length,1);assert.deepEqual(h.facts.screenshots[0],accepted);
+  assert.equal(proof.passed,true);assert.equal(proof.selectedSequence,2);assert.equal(proof.observations.length,6);assert.equal(proof.attempts[0].match.accepted,false);assert.equal(proof.attempts[1].match.accepted,true);
+  assert.ok((await fs.readFile(join(h.directory,proof.attempts[0].native.name))).equals(h.stale));assert.ok((await fs.readFile(join(h.directory,accepted.name))).equals(h.good));
+  for(const attempt of proof.attempts)assert.ok((await fs.readFile(join(h.directory,attempt.shell.name))).equals(h.good));
+  assert.deepEqual(proof.acceptedCapture,accepted);assert.ok(proof.completedAt-proof.startedAt<4000);assert.ok(h.saved.length>=3);
+ }finally{await h.cleanup();}
+});
+test('extension presentation fails closed on a replaced document and retains its partial readback',async()=>{
+ const fs=require('node:fs/promises'),h=await extensionCaptureHost({changeDocument:true});try{
+  await assert.rejects(h.run(),assert.AssertionError);assert.equal(h.captures(),0);assert.equal(h.facts.screenshots.length,0);
+  const proof=h.ledger[0];assert.equal(proof.passed,false);assert.equal(proof.attempts.length,1);assert.equal(proof.observations.length,2);assert.ok(proof.error);
+  assert.ok((await fs.readFile(join(h.directory,proof.attempts[0].shell.name))).equals(h.good));
+ }finally{await h.cleanup();}
+});
+test('a persistent Source30 stale extension scene exhausts bounded observations without accepting a later label',async()=>{
+ const h=await extensionCaptureHost({alwaysStale:true});try{
+  await assert.rejects(h.run(),/No matching native UI frame|timed out/);const proof=h.ledger[0];assert.equal(proof.passed,false);assert.equal(h.facts.screenshots.length,0);
+  assert.ok(h.captures()>0&&h.captures()<=20);assert.ok(proof.attempts.every(row=>!row.match||row.match.accepted===false));assert.equal(proof.selectedSequence,undefined);
+ }finally{await h.cleanup();}
+});
+test('an already-started native extension capture drains and preserves late bytes without selecting or publishing them',async()=>{
+ const fs=require('node:fs/promises'),h=await extensionCaptureHost(),original=h.context.capture;let captures=0;
+ h.context.readShell=async()=>{await new Promise(resolve=>setTimeout(resolve,900));return{source:'capturePage',png:h.good};};
+ h.context.capture=async(...args)=>{captures++;await new Promise(resolve=>setTimeout(resolve,3200));return original(...args);};
+ try{
+  await assert.rejects(h.run(),/timed out/);const proof=h.ledger[0],attempt=proof.attempts[0];
+  assert.equal(captures,1);assert.equal(proof.passed,false);assert.equal(h.facts.screenshots.length,0);assert.equal(proof.selectedSequence,undefined);
+  assert.equal(attempt.match,undefined);assert.equal(proof.cleanup.timeoutMs,3500);assert.equal(proof.cleanup.initialPending.phase,'native');assert.equal(proof.cleanup.status,'settled');
+  assert.ok(attempt.nativeCompletedAt-proof.startedAt>=4000);assert.equal(proof.operations.at(-1).state,'completed');
+  assert.ok((await fs.readFile(join(h.directory,attempt.native.name))).equals(h.stale));
+  assert.equal((await fs.readdir(h.directory)).includes(h.context.name),false);assert.deepEqual(h.saved.at(-1),h.ledger);
+ }finally{await h.cleanup();}
+});
+test('a never-resolving extension shell readback records pending diagnostics and cannot hold cleanup indefinitely',async()=>{
+ const h=await extensionCaptureHost();h.context.readShell=()=>new Promise(()=>{});const started=performance.now();
+ try{
+  await assert.rejects(h.run(),/timed out/);const proof=h.ledger[0],elapsed=performance.now()-started;
+  assert.equal(proof.passed,false);assert.equal(h.captures(),0);assert.equal(h.facts.screenshots.length,0);assert.equal(proof.attempts.length,1);
+  assert.equal(proof.cleanup.timeoutMs,3500);assert.equal(proof.cleanup.initialPending.phase,'shell');assert.equal(proof.cleanup.status,'pending');assert.equal(proof.cleanup.pending.state,'pending');
+  assert.equal(proof.operations.at(-1).state,'pending');assert.equal(proof.attempts[0].shell,undefined);assert.match(proof.attempts[0].shellName,/-attempt-01-shell\.png$/);
+  assert.ok(proof.acquisitionFinishedAt-proof.startedAt>=3900&&proof.cleanup.completedAt-proof.cleanup.startedAt>=3400&&elapsed<10500);assert.deepEqual(h.saved.at(-1),h.ledger);
+ }finally{await h.cleanup();}
+});
+test('timeout during the tracked pre-readback save cannot launch a new shell or native capture after expiry',async()=>{
+ const h=await extensionCaptureHost(),originalSave=h.context.save;let saves=0,readbacks=0;
+ h.context.save=async()=>{if(++saves===1)await new Promise(resolve=>setTimeout(resolve,4100));return originalSave();};
+ h.context.readShell=async()=>{readbacks++;return{source:'capturePage',png:h.good};};
+ try{
+  await assert.rejects(h.run(),/timed out/);const proof=h.ledger[0];
+  assert.equal(readbacks,0);assert.equal(h.captures(),0);assert.equal(proof.passed,false);assert.equal(h.facts.screenshots.length,0);
+  assert.equal(proof.cleanup.initialPending.phase,'shell');assert.equal(proof.cleanup.status,'settled');assert.equal(proof.operations.at(-1).state,'rejected');
+  assert.equal(proof.attempts[0].shellRequestedAt,undefined);assert.equal(proof.attempts[0].shell,undefined);assert.deepEqual(h.saved.at(-1),h.ledger);
+ }finally{await h.cleanup();}
+});
+test('Windows extension acquisition keeps high-DPI physical pixels and refuses a replaced HWND before acceptance',async()=>{
+ const h=await extensionCaptureHost({scale:2});try{
+  const accepted=await h.run();assert.equal(accepted.nativeCapture.scaleX,2);assert.equal(accepted.width,2048);assert.equal(accepted.height,1354);assert.equal(accepted.contentBounds.x,-1024);
+  assert.equal(h.ledger[0].passed,true);assert.equal(h.ledger[0].attempts.length,2);assert.equal(accepted.nativeCapture.cropPixels.y,62);
+ }finally{await h.cleanup();}
+ const foreign=await extensionCaptureHost(),capture=foreign.context.capture;foreign.context.capture=async(...args)=>{const result=await capture(...args);foreign.owner.hwnd='999';return result;};
+ try{await assert.rejects(foreign.run(),assert.AssertionError);assert.equal(foreign.facts.screenshots.length,0);assert.equal(foreign.ledger[0].passed,false);assert.equal(foreign.captures(),1);}
+ finally{await foreign.cleanup();}
+});
+test('Windows extension helper uses only default capturePage shell readback and retains the passive native adapter',async()=>{
+ const source=read('mouse-665-windows-extension-frames.cjs'),tools=read('mouse-665-windows-tools-smoke.cjs');
+ assert.match(source,/readShell=staticShellReadback/);assert.match(source,/readShell\(win\.webContents\)/);assert.doesNotMatch(source,/windowCapture|GetDC|PrintWindow|\.focus\(|\.setBounds\(/);
+ assert.match(tools,/const shot=await captureOwnClient\(win,globalCapture\)/);assert.doesNotMatch(tools,/PrintWindow|GetDC/);
+ const h=await extensionCaptureHost(),bitmap=require('./mouse-660-avatar-pixels.cjs').decodePNG(h.good);let readbacks=0;delete h.context.readShell;
+ h.context.win.webContents.capturePage=async()=>{readbacks++;return{getScaleFactors:()=>[1],toPNG:()=>h.good,toBitmap:()=>bitmap.data};};
+ try{await h.run();assert.equal(readbacks,2);assert.equal(h.ledger[0].passed,true);assert.ok(h.ledger[0].attempts.every(row=>row.shell.source==='installed shell WebContents.capturePage'));}
+ finally{await h.cleanup();}
+});
 test('the puzzle and pins sit before the window layout controls',()=>{
  const markup=read('mouse/index.html');
  const tray=markup.indexOf('id="mouse-extensions-tray"'),layout=markup.indexOf('id="layout-control-title"');
@@ -21,7 +144,7 @@ test('build and IPC isolate the manager to the persistent page session and trust
  assert.match(preload,/extensions:\(action,args\)=>ipcRenderer\.invoke\('mouse:extensions',action,args\)/);
  assert.match(build,/'mouse-extensions\.cjs'/);
 });
-function storeManagerFixture({platform='linux'}={}){
+function storeManagerFixture({platform='linux',loadState,privateMode=false}={}){
  const vm=require('node:vm');
  class Element{
   constructor(tag='div'){this.tagName=tag.toUpperCase();this.children=[];this.dataset={};this.attributes={};this.textContent='';this.className='';this.isConnected=true;this.listeners={};this.open=false;}
@@ -34,21 +157,76 @@ function storeManagerFixture({platform='linux'}={}){
  }
  const nodes=new Map(['tray','button','pins','dialog','list','install','status','title','note'].map(id=>['mouse-extensions-'+id,new Element()]));
  nodes.get('mouse-extensions-button').append(new Element('svg'));
- const root={lang:'ru',dataset:{private:'false'}},document={documentElement:root,getElementById:id=>nodes.get(id),createElement:tag=>new Element(tag)},calls=[];
+ nodes.get('mouse-extensions-tray').hidden=/id="mouse-extensions-tray"[^>]*\shidden/.test(read('mouse/index.html'));
+ const root={lang:'ru',dataset:privateMode===null?{}:{private:String(privateMode)}},document={documentElement:root,getElementById:id=>nodes.get(id),createElement:tag=>new Element(tag)},calls=[];
  let observer;
- const f={nodes,root,calls,tabId:'owned-tab',entries:[],page:{tabId:'owned-tab',extensionId:'a'.repeat(32),url:'https://chromewebstore.google.com/detail/fixture/'+'a'.repeat(32)},
+ const f={nodes,root,calls,loadState,tabId:'owned-tab',entries:[],page:{tabId:'owned-tab',extensionId:'a'.repeat(32),url:'https://chromewebstore.google.com/detail/fixture/'+'a'.repeat(32)},
   result:{result:'user_cancelled',extensions:[]},flush:()=>new Promise(resolve=>setImmediate(resolve)),observe:()=>observer()};
  const context=vm.createContext({document,MutationObserver:class{constructor(fn){observer=fn}observe(){}}});
  vm.runInContext(read('mouse/extensions.js'),context);
  context.createMouseExtensionsUI({currentTab:()=>f.tabId,showDialog:async modal=>{modal.open=true},N:{platform,extensions:async(action,args)=>{
   calls.push({action,args});if(action==='store-page')return typeof f.page==='function'?f.page(args):f.page;
   if(action==='install-store-page')return typeof f.result==='function'?f.result(args):f.result;
+  if(action==='state'&&f.loadState)return f.loadState();
   return f.entries;
  }}});
  f.install=nodes.get('mouse-extensions-note').afterElements.find(el=>el.id==='mouse-extensions-install-page');
  f.open=async()=>{nodes.get('mouse-extensions-button').onclick();await f.flush()};
  return f;
 }
+test('extensions entry waits for bootstrap privacy classification before showing normal loading UI',async()=>{
+ for(const platform of ['darwin','win32']){
+  let answer;const f=storeManagerFixture({platform,privateMode:null,loadState:()=>new Promise(resolve=>{answer=resolve;})});
+  assert.equal(Object.hasOwn(f.root.dataset,'private'),false);assert.equal(f.nodes.get('mouse-extensions-tray').hidden,true,platform);
+  await f.open();f.nodes.get('mouse-extensions-install').onclick();await f.flush();
+  assert.equal(f.nodes.get('mouse-extensions-dialog').open,false);assert.equal(f.calls.length,0,'Unclassified bootstrap must not request extension state or actions');
+  f.root.dataset.private='false';f.observe();await f.open();
+  assert.equal(f.nodes.get('mouse-extensions-tray').hidden,false);assert.equal(f.nodes.get('mouse-extensions-dialog').open,true);
+  assert.equal(f.nodes.get('mouse-extensions-list').children[0].textContent,'Загрузка расширений…');
+  assert.equal(f.nodes.get('mouse-extensions-install').disabled,true,'The normal entry is available while its state IPC is still pending');
+  f.loadState=()=>f.entries;answer([]);await f.flush();
+  assert.equal(f.nodes.get('mouse-extensions-list').children[0].textContent,'Расширений пока нет');assert.equal(f.nodes.get('mouse-extensions-tray').hidden,false);
+ }
+});
+test('extensions entry remains closed when bootstrap classifies the shell as private',async()=>{
+ for(const platform of ['darwin','win32']){
+  const f=storeManagerFixture({platform,privateMode:null});
+  assert.equal(f.nodes.get('mouse-extensions-tray').hidden,true,platform);
+  f.root.dataset.private='true';f.observe();await f.open();f.nodes.get('mouse-extensions-install').onclick();await f.flush();
+  assert.equal(f.nodes.get('mouse-extensions-tray').hidden,true);assert.equal(f.nodes.get('mouse-extensions-dialog').open,false);assert.equal(f.calls.length,0);
+ }
+});
+test('extensions entry remains visible and opens while the initial state is still loading on Mac and Windows',async()=>{
+ for(const platform of ['darwin','win32']){
+  let answer;const f=storeManagerFixture({platform,loadState:()=>new Promise(resolve=>{answer=resolve;})});
+  assert.equal(f.nodes.get('mouse-extensions-tray').hidden,false,platform);
+  await f.open();assert.equal(f.nodes.get('mouse-extensions-dialog').open,true,platform);
+  assert.equal(f.nodes.get('mouse-extensions-install').disabled,true);assert.equal(f.nodes.get('mouse-extensions-list').children[0].textContent,'Загрузка расширений…');
+  f.loadState=()=>f.entries;answer([]);await f.flush();
+  assert.equal(f.nodes.get('mouse-extensions-list').children[0].textContent,'Расширений пока нет');assert.equal(f.nodes.get('mouse-extensions-tray').hidden,false);
+ }
+});
+test('extensions entry survives a failed initial state and retries when reopened on Mac and Windows',async()=>{
+ for(const platform of ['darwin','win32']){
+  const f=storeManagerFixture({platform,loadState:()=>Promise.reject(Error('Fixture unavailable'))});await f.flush();
+  assert.equal(f.nodes.get('mouse-extensions-tray').hidden,false,platform);
+  await f.open();assert.equal(f.nodes.get('mouse-extensions-dialog').open,true);assert.match(f.nodes.get('mouse-extensions-list').children[0].textContent,/Не удалось/);
+  f.nodes.get('mouse-extensions-dialog').close();f.loadState=()=>f.entries;await f.open();
+  assert.equal(f.nodes.get('mouse-extensions-list').children[0].textContent,'Расширений пока нет');assert.equal(f.nodes.get('mouse-extensions-install').disabled,false);
+  assert.equal(f.calls.filter(c=>c.action==='state').length,3);assert.equal(f.nodes.get('mouse-extensions-tray').hidden,false);
+ }
+});
+test('extensions entry stays private and refreshes after a private transition overlaps an unfinished state on Mac and Windows',async()=>{
+ for(const platform of ['darwin','win32']){
+  let reject;const f=storeManagerFixture({platform,privateMode:true,loadState:()=>new Promise((_,no)=>{reject=no;})});
+  assert.equal(f.nodes.get('mouse-extensions-tray').hidden,true);assert.equal(f.calls.length,0);
+  f.root.dataset.private='false';f.observe();await f.open();assert.equal(f.nodes.get('mouse-extensions-tray').hidden,false);
+  f.root.dataset.private='true';f.observe();assert.equal(f.nodes.get('mouse-extensions-tray').hidden,true);assert.equal(f.nodes.get('mouse-extensions-dialog').open,false);
+  const count=f.calls.length;f.nodes.get('mouse-extensions-install').onclick();f.nodes.get('mouse-extensions-button').onclick();await f.flush();assert.equal(f.calls.length,count);
+  f.loadState=()=>f.entries;f.root.dataset.private='false';f.observe();reject(Error('Fixture private transition'));await f.flush();
+  assert.equal(f.nodes.get('mouse-extensions-tray').hidden,false,platform);assert.equal(f.calls.filter(c=>c.action==='state').length,2);assert.equal(f.nodes.get('mouse-extensions-list').children[0].textContent,'Расширений пока нет');
+ }
+});
 for(const platform of ['darwin','win32']) test('Desktop installed cards retain a named icon and a separate action row; pinned icons use the same safe resource'+' · '+platform,async()=>{
  const f=storeManagerFixture({platform}),icon='data:image/png;base64,'+'A'.repeat(50000);
  f.entries.push({id:'a'.repeat(32),name:'Long extension name with visible identity',version:'12.3',source:'chrome-web-store',enabled:true,pinned:true,browserAction:true,optionsPage:true,icon});
@@ -209,8 +387,8 @@ test('a missing extension view getter alone never proves destruction of its reta
  exposed=true;assert.throws(()=>retainExtensionPage(page,'owned-room'),assert.AssertionError);
 });
 
-function windowsExtensionCaptureFixture(){
- const vm=require('node:vm'),source=read('mouse-664-windows-tools-smoke.cjs');
+function windowsExtensionCaptureFixture(version=664){
+ const vm=require('node:vm'),source=read('mouse-'+version+'-windows-tools-smoke.cjs');
  const start=source.indexOf(' const capture=async('),end=source.indexOf('\n const chooseTheme=',start);
  assert.ok(start>=0&&end>start,'Use the actual shared installed-Windows capture wrapper');
  const bounds={x:20,y:30,width:1100,height:800},png=Buffer.from('owned acquisition fixture bytes'),nativeWindow={hwnd:'42',pid:123};
@@ -219,11 +397,12 @@ function windowsExtensionCaptureFixture(){
  const context=vm.createContext({assert,process:{pid:123},path:require('node:path'),config:{output:'/owned/windows-controls-proof'},win,globalCapture,facts:f.facts,
   sha:bytes=>require('node:crypto').createHash('sha256').update(bytes).digest('hex'),save:async()=>{f.saves++;},
   fs:{async writeFile(file,bytes,options){assert.equal(options.flag,'wx');f.writes.push({file,bytes});}},
-  require(name){assert.equal(name,'./mouse-664-windows-window-capture.cjs');return{async captureOwnClient(owner,service){
+  require(name){assert.equal(name,'./mouse-'+version+'-windows-window-capture.cjs');return{async captureOwnClient(owner,service){
    assert.equal(owner,win);assert.equal(service,globalCapture);f.acquisitions++;if(f.fail)throw f.fail;
    return{png,width:1100,height:800,source:'owned native acquisition fixture',window:nativeWindow};
   }};}});
  f.capture=vm.runInContext('(()=>{'+source.slice(start,end)+'return capture;})()',context);
+ if(version===665){context.capture=f.capture;f.invoke=(name,options)=>vm.runInContext('capture('+JSON.stringify(name)+','+JSON.stringify(options)+')',context);return f;}
  const extensions=read('mouse-664-windows-extensions-smoke.cjs');
  const card=extensions.match(/output\.captures\.push\((await capture\([^\n]+)\);/),pin=extensions.match(/output\.pinCapture=(await capture\([^\n]+);/);
  assert.ok(card&&pin,'Exercise both actual extension screenshot call sites');
@@ -254,4 +433,51 @@ test('Windows extension capture keeps option refusals and propagates native acqu
  assert.equal(f.acquisitions,0);assert.equal(f.writes.length,0);assert.equal(f.facts.screenshots.length,0);
  f.fail=Error('Owned native acquisition refused');await assert.rejects(f.run('card','dark'),error=>error===f.fail);
  assert.equal(f.acquisitions,1);assert.equal(f.writes.length,0);assert.equal(f.facts.screenshots.length,0);assert.equal(f.saves,0);
+});
+
+test('Windows65 actual capture closure keeps attempts outside accepted screenshots and rejects unrelated option changes',async()=>{
+ const f=windowsExtensionCaptureFixture(665),name='mouse-664-extensions-dark-attempt-01.png',row=await f.invoke(name,{extensionAttempt:true});
+ assert.equal(row.name,name);assert.equal(row.nativeCapture,f.nativeWindow);assert.equal(f.writes[0].bytes,f.png);assert.equal(f.facts.screenshots.length,0);assert.equal(f.acquisitions,1);assert.equal(f.saves,1);
+ for(const [file,options]of [[name,{extensionAttempt:true,meta:{theme:'dark'}}],[name,{extensionAttempt:'true'}],['mouse-664-extensions-dark.png',{extensionAttempt:true}],['mouse-664-extensions-dark-attempt-21.png',{extensionAttempt:true}]])
+  await assert.rejects(f.invoke(file,options),assert.AssertionError);
+ assert.equal(f.acquisitions,1);assert.equal(f.writes.length,1);assert.equal(f.facts.screenshots.length,0);
+ f.fail=Error('Owned native acquisition refused');await assert.rejects(f.invoke('mouse-664-extensions-dark-attempt-02.png',{extensionAttempt:true}),error=>error===f.fail);
+ assert.equal(f.acquisitions,2);assert.equal(f.writes.length,1);assert.equal(f.saves,1);
+});
+
+test('installed default proof binds the signed packaged bytes to the actual persistent-session identity',async()=>{
+ // A portable helper regression, never an installed native acceptance receipt.
+ const fs=require('node:fs/promises'),os=require('node:os'),path=require('node:path');
+ const {packagedGoogleReadback}=require('./mouse-665-windows-extensions-smoke.cjs').fixtures;
+ const {GOOGLE_TRANSLATE:g,readPackagedGoogleTranslate}=require('./mouse-extension-defaults.cjs');
+ const crx=await readPackagedGoogleTranslate(),files=require('./mouse-extension-crx.cjs').runtimeFiles(crx);
+ const profile=await fs.mkdtemp(path.join(os.tmpdir(),'mouse665-default-proof-'));
+ try{
+  const registry=[{id:g.id,package:'01234567-89ab-cdef-0123-456789abcdef',crxSha256:g.sha256,version:g.version,enabled:true,pinned:true}];
+  const root=path.join(profile,'mouse-local-extensions','web-store'),directory=path.join(root,'packages',registry[0].package,'extension');
+  await fs.mkdir(path.join(directory,'icons'),{recursive:true});
+  await fs.writeFile(path.join(root,'registry.json'),JSON.stringify(registry));await fs.writeFile(path.join(root,'defaults-v1.json'),JSON.stringify({schema:1,googleTranslate:g.id}));
+  await fs.writeFile(path.join(path.dirname(directory),'extension.crx'),crx.bytes);
+  for(const name of ['icons/32.png','popup.html','popup_compiled.js'])await fs.writeFile(path.join(directory,...name.split('/')),files.get(name));
+  const entry={id:g.id,name:'Google Translate',version:g.version,source:'chrome-web-store',enabled:true,pinned:true,actionPopup:true,browserAction:true,icon:'data:image/png;base64,'+files.get('icons/32.png').toString('base64')};
+  const actual={id:g.id,path:directory,version:g.version,manifest:JSON.parse(files.get('manifest.json').toString())};
+  const evidence={...crx.evidence,version:g.version,installedFilesVerified:files.size};
+  const extensions={state:()=>[structuredClone(entry)],storeEvidence:()=>structuredClone(evidence),getStoreExtension:()=>actual,chromiumId:()=>g.id};
+  const context={app:{getPath:key=>{assert.equal(key,'userData');return profile;}},browser:{session:{extensions:{getExtension:id=>{assert.equal(id,g.id);return actual;}}}},extensions};
+  const result=await packagedGoogleReadback(context);assert.equal(result.session.id,g.id);assert.equal(result.resources.length,3);assert.equal(result.translationVerified,false);
+  for(const changes of [{state:()=>[]},{state:()=>[{...entry,pinned:false}]},{chromiumId:()=> 'b'.repeat(32)},
+   {storeEvidence:()=>({...evidence,publisherVerified:false})},{getStoreExtension:()=>undefined}])
+   await assert.rejects(packagedGoogleReadback({...context,extensions:{...extensions,...changes}}),assert.AssertionError);
+  await assert.rejects(packagedGoogleReadback({...context,browser:{session:{extensions:{getExtension:()=>({...actual,path:path.join(profile,'foreign')})}}}}),assert.AssertionError);
+  await fs.writeFile(path.join(directory,'popup.html'),'altered');await assert.rejects(packagedGoogleReadback(context),/resource matches signed package/);
+ }finally{await fs.rm(profile,{recursive:true,force:true});}
+});
+
+test('Google popup observation only reads the real extension runtime and packaged DOM',()=>{
+ const vm=require('node:vm'),{googlePopupReadback}=require('./mouse-665-windows-extensions-smoke.cjs').fixtures;
+ const id='aapbdbdomjkkjkaonfhkkikfgjllcleb',nodes=new Map(['text-input','help','options-link','translate-link'].map(id=>[id,{tagName:id==='text-input'?'INPUT':'A',getAttribute:name=>name==='type'?'text':null,getBoundingClientRect:()=>({x:2,y:3,width:30,height:20}),textContent:id}]));
+ const document={readyState:'complete',body:{className:'gtx-content',innerText:'2024 Google'},getElementById:id=>nodes.get(id)};
+ const result=vm.runInNewContext('('+googlePopupReadback.toString()+')()',{document,location:{href:'chrome-extension://'+id+'/popup.html'},performance:{timeOrigin:123456},chrome:{runtime:{id,getManifest:()=>({version:'2.0.18'})}}});
+ assert.equal(result.id,id);assert.equal(result.version,'2.0.18');assert.equal(result.nodes.length,4);assert.equal(result.nodes[0].tag,'INPUT');
+ nodes.delete('help');assert.equal(vm.runInNewContext('('+googlePopupReadback.toString()+')()',{document,location:{href:'chrome-extension://'+id+'/popup.html'},performance:{timeOrigin:123456},chrome:{runtime:{id,getManifest:()=>({version:'2.0.18'})}}}).nodes[1].missing,true);
 });

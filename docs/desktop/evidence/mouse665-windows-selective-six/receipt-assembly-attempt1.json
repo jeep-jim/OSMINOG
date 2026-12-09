@@ -1,0 +1,13 @@
+{
+  "schema": "mouse65-document-assembly-refusal/v1",
+  "toolChunk": "f4534e",
+  "exitCode": 1,
+  "stdout": "",
+  "stderr": "Traceback (most recent call last):\n  File \"<stdin>\", line 19, in <module>\nAssertionError\n",
+  "cause": "The documentation assembler counted every Node/unittest line across all workflow jobs: six portable commands plus the separate native-components command. Its expectation of six for that whole-file selection was wrong.",
+  "correction": "Select the existing RUNNER_TEMP/mouse65-windows-unit-logs block; do not alter workflow or tests.",
+  "sourceCommitUnchanged": "bcaa741c6bb5c4fd2d14b1f494c28f7a7c958710",
+  "testExecution": false,
+  "nativeExecution": false,
+  "sourceFailureClaim": false
+}

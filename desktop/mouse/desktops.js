@@ -103,7 +103,7 @@ function mouseFloatingBackdrop(N,m,restore){
   ...(trace?{note:phase=>record(phase),diagnostics:()=>({owner,epoch,heldToken:!!heldToken,images:images.length,events:trace.map(event=>({...event,...(event.requestedIds?{requestedIds:[...event.requestedIds]}:{}),...(event.returnedIds?{returnedIds:[...event.returnedIds]}:{})}))})}:{})
  };
 }
-globalThis.createMouseDesktopUI=({N,model:m,preferences,switchDesktop,applyMode,restoreLayout,moveTab,closeTab,activateTab,createRoomWindow=null,layout,restoreNative=async()=>layout(),showLive=null,beforeOpen=null,status})=>{
+globalThis.createMouseDesktopUI=({N,model:m,preferences,switchDesktop,returnToGrid,applyMode,restoreLayout,moveTab,closeTab,activateTab,createRoomWindow=null,layout,restoreNative=async()=>layout(),showLive=null,beforeOpen=null,status})=>{
  const wordsForMac=text=>globalThis.MouseLocale?.canonical(text,N.platform)??text;
  const localized=text=>globalThis.MouseLocale?.label(text,{platform:N.platform,locale:m.locale})??text;
  const roomName=room=>globalThis.MouseLocale?.roomName(room,{platform:N.platform,locale:m.locale})??room?.name??'';
@@ -121,8 +121,8 @@ globalThis.createMouseDesktopUI=({N,model:m,preferences,switchDesktop,applyMode,
  function shapeBurrow(){motion?.sync();}
  const history=createMouseLayoutHistory({N,model:m,header:content.querySelector(':scope>header'),before:modes,restore:restoreLayout,status,show:()=>{closePeek();showModes(false);},changed:()=>{shapeBurrow();layout();}});
  const livePresentation=typeof showLive==='function'&&['darwin','win32'].includes(N.platform);
- motion=createMouseBurrowMotion({tray,content,footer:document.querySelector('#statusbar'),button,trace:N.test===true,preparePaint:()=>livePresentation?true:backdrop.present('desktops'),fitContent:['darwin','win32'].includes(N.platform)?availableHeight=>{if(!peek.hidden)MouseDesktopPreview.fitRoomGrid(peek.querySelector('.desk-preview-room-grid'),content,availableHeight);}:null,settled:opened=>{if(opened&&document.activeElement===tray)modeButton.focus({preventScroll:true});}});
- const gesture=globalThis.createMouseDesktopGesture?.({N,tray,content,model:m,disabled:()=>opening||!motion.isSettled,switchClosed:async id=>{if(opening||!tray.hidden||tray.open)return false;await switchDesktop(id);render(m.state.desktops);return m.desktopId===id;},switchBehind:async id=>{if(tray.hidden||!tray.open||motion.goal!==1)return false;await switchDesktop(id,false,{keepNora:true});render(m.state.desktops);return m.desktopId===id;},changed:()=>{shapeBurrow();layout();},status});
+ motion=createMouseBurrowMotion({tray,content,footer:document.querySelector('#statusbar'),button,trace:N.test===true,livePresentation,preparePaint:()=>livePresentation?true:backdrop.present('desktops'),fitContent:['darwin','win32'].includes(N.platform)?availableHeight=>{if(!peek.hidden)MouseDesktopPreview.fitRoomGrid(peek.querySelector('.desk-preview-room-grid'),content,availableHeight);}:null,settled:opened=>{if(opened&&document.activeElement===tray)modeButton.focus({preventScroll:true});}});
+ const gesture=globalThis.createMouseDesktopGesture?.({N,tray,content,model:m,returnToGrid,disabled:()=>opening||!motion.isSettled,switchClosed:async id=>{if(opening||!tray.hidden||tray.open)return false;await switchDesktop(id);render(m.state.desktops);return m.desktopId===id;},switchBehind:async id=>{if(tray.hidden||!tray.open||motion.goal!==1)return false;await switchDesktop(id,false,{keepNora:true});render(m.state.desktops);return m.desktopId===id;},changed:()=>{shapeBurrow();layout();},status});
  const rename=document.createElement('dialog');rename.id='desktop-rename';rename.innerHTML='<form><header><strong>Название рабочего стола</strong><button type="button" aria-label="Закрыть">×</button></header><label>Название<input maxlength="60" required></label><footer><button type="submit">Сохранить</button></footer></form>';document.body.append(rename);let renameId='';
  rename.querySelector('header button').onclick=()=>rename.close();rename.addEventListener('close',layout);
  rename.querySelector('form').onsubmit=async e=>{e.preventDefault();try{const r=await N.desktops('rename',{id:renameId,name:rename.querySelector('input').value});rename.close();render(r.state.desktops);}catch(error){status(error.message)}};
@@ -194,14 +194,18 @@ globalThis.createMouseDesktopUI=({N,model:m,preferences,switchDesktop,applyMode,
     // The existing transparent shell compositor keeps every native page live.
     // Await its hierarchy ACK, never page capture/decode, before the first
     // moving frame. Unsupported shells retain the exact surface handoff below.
-    tray.hidden=false;content.inert=true;render(m.state.desktops||state);
+    // Room cards are rendered once, from the latest model after that ACK.
+    // Rendering here too queues a competing native layout and repeats DOM
+    // work before the first moving frame. The unopened dialog needs no cards
+    // to preserve the existing native page rectangles and shell ownership.
+    tray.hidden=false;content.inert=true;
     if(!await showLive(tray,{isCurrent:()=>ticket===epoch})||ticket!==epoch)return;
    }else{
     if(!await backdrop.show('desktops')||ticket!==epoch)return;
     tray.hidden=false;content.inert=true;tray.showModal();
    }
    tray.focus({preventScroll:true});button.setAttribute('aria-expanded','true');
-   render(m.state.desktops||state);layout();const done=await motion.open();if(done&&ticket===epoch)void refreshPreviews(ticket);
+   render(m.state.desktops||state);const done=await motion.open();if(done&&ticket===epoch)void refreshPreviews(ticket);
   }catch(error){await close({immediate:true}).catch(()=>{});status(error.message);}finally{if(ticket===epoch)opening=false;}
  }
  function clearPreviewDOM(){previewState=null;tray.querySelector('.desktop-list').replaceChildren();peek.querySelector('.desk-peek-image').replaceChildren();peek.querySelector('.desk-peek-tabs').replaceChildren();}

@@ -1,0 +1,104 @@
+{
+  "schema": 1,
+  "observedAtUTC": "2026-12-08T14:23:35.973395+00:00",
+  "repo": "/tmp/mouse65-windows-four-direction-proof",
+  "parent": "d36cef7a1afe2d0beecb288d60b40e8408863d70",
+  "canonicalAdopted": "c270bf3543abe9863277e0d9625c29d5b7b82cf3",
+  "intermediate": "66b5658d05a7cfccde745b5caef1beeae628274f",
+  "files": [
+    {
+      "path": "desktop/mouse-665-windows-gesture-smoke.cjs",
+      "bytes": 55040,
+      "sha256": "7f547076d68c89e745cba79488860ad1962dbc1f36d2f460630c43edbce3e848",
+      "gitBlob": "cc3b23ef0988c59decb2e8685f9aa0214f29f146",
+      "originalPreimage": {
+        "bytes": 47695,
+        "sha256": "40285f563a33e5aa446a8e638307c8f09a6d7a4f8f7b0a26aeadb3ada521943c"
+      }
+    },
+    {
+      "path": "desktop/mouse-665-windows-owner.test.cjs",
+      "bytes": 38314,
+      "sha256": "eecbcd631eb36e66b647490788b121dd19690e38ccd1c778775521d4704335df",
+      "gitBlob": "17627f52fc39d696adf2ace7bf35042e3f9f8a3a",
+      "originalPreimage": {
+        "bytes": 29162,
+        "sha256": "ad691c8f2f960ae3c8aabcc8cc40ea2a7a3371a324675b8d565261448de53978"
+      }
+    },
+    {
+      "path": "tools/mouse665-windows-gestures-evidence.py",
+      "bytes": 75048,
+      "sha256": "b9b6310b99677e8aa5bec890e886630e1b2698fe2e0adb51a0a6908d035fba32",
+      "gitBlob": "e0c4a331b1b5324f1dbe331acaa827ae4b7fa932",
+      "originalPreimage": {
+        "bytes": 65437,
+        "sha256": "396e7b2fac6bee94089c5c1ab22eb4109363f76694e3bee31338e9a8662f7628"
+      }
+    },
+    {
+      "path": "tools/test_mouse665_windows_owner_evidence.py",
+      "bytes": 61678,
+      "sha256": "39ab4d122580fbde8b79197a273e69a284fe3af16b510d1ed3d8e912f783bfd3",
+      "gitBlob": "49c582349357a71b97372a1f755dae10f6304e38",
+      "originalPreimage": {
+        "bytes": 44459,
+        "sha256": "9d46a4c7eb22083f29f247181de365020e1aa9113ac80823907d06d85a39483e"
+      }
+    }
+  ],
+  "pythonASTParsed": true,
+  "unchangedCanonicalReaderFunctions": [
+    "load",
+    "interval",
+    "image",
+    "shell_pixels",
+    "verify_capture",
+    "inputs",
+    "pages",
+    "ui_clock",
+    "snapshot",
+    "held",
+    "hidden",
+    "release_timing",
+    "exact_value",
+    "single_native",
+    "single_room",
+    "single_pages",
+    "single_views",
+    "opening"
+  ],
+  "canonicalAddedReaderLinesPreserved": 16,
+  "originalVerifyRestoredByRemovingOnlyNewMandatoryCall": true,
+  "originalTestMethods": 13,
+  "unchangedOriginalTestMethods": 10,
+  "adaptedMethods": [
+    {
+      "old": "SingleGridGestureContracts.test_single_grid_prefix_gaps_refuse_native_and_request_positions",
+      "new": "SingleGridGestureContracts.test_single_grid_prefix_gaps_refuse_native_and_request_positions",
+      "reason": "four-case gap positions"
+    },
+    {
+      "old": "SingleGridGestureContracts.test_single_grid_complete_two_direction_native_ledger_and_old_grid_counterexample",
+      "new": "SingleGridGestureContracts.test_single_grid_complete_four_direction_native_ledger_and_old_grid_counterexample",
+      "reason": "four-case name only"
+    },
+    {
+      "old": "SingleGridGestureContracts.test_single_grid_native_target_directed_geometry_and_continuing_event_refusals",
+      "new": "SingleGridGestureContracts.test_single_grid_native_target_directed_geometry_and_continuing_event_refusals",
+      "reason": "preInput target mirrors intentionally altered native mapping for the original native-bounds refusal"
+    }
+  ],
+  "newMethods": [
+    "SingleGridGestureContracts.test_single_grid_complete_partition_preserves_every_old_scenario_input",
+    "SingleGridGestureContracts.test_single_grid_control_axes_shell_hit_and_event_owner_refusals"
+  ],
+  "patch": {
+    "bytes": 52959,
+    "sha256": "c2f7046b09e13232e47a9c7e822d58d72d401ebc3dcc5f43b47578931e3addca"
+  },
+  "testsExecuted": false,
+  "sourceAccepted": false,
+  "nativeAccepted": false,
+  "publicationAllowed": false
+}

@@ -1,0 +1,33 @@
+{
+  "schema": 1,
+  "files": {
+    "README.md": {
+      "bytes": 1775,
+      "sha256": "02b0b0858fda72ed820e0db07048b292e99cbd15b88e48015b81fdfe29f4cfec"
+    },
+    "focused-after.log": {
+      "bytes": 1003,
+      "sha256": "8c73d0faeba5aba7b8f715c9ae4ccc8d4cde58fe984b32712333f3df12f0b847"
+    },
+    "focused-execution.json": {
+      "bytes": 670,
+      "sha256": "479c5b7d10819cbd327596f065cc46e1cae45e91313ed81966acf5a2acaf9643"
+    },
+    "original-attempt1-summary.json": {
+      "bytes": 2876,
+      "sha256": "77738c528beaa9eea747777d4b44731f5a37a24adb68289181ccf20e8bef4ea4"
+    },
+    "original-attempt1-ui.log": {
+      "bytes": 114800,
+      "sha256": "daa54e2b2f8c05840bf5902e18068fbdd9134777ef560cdd42d06646ec9b7f3a"
+    },
+    "receipt.json": {
+      "bytes": 2807,
+      "sha256": "8dface5d1126d4b914d0387b995353bf22c405277411cfbc663b86820077724f"
+    },
+    "source-closure.json": {
+      "bytes": 4230,
+      "sha256": "f56231299bfb721f705791dbb03da4026b6a20f49160855bce2177587f350da4"
+    }
+  }
+}

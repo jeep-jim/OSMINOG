@@ -1,0 +1,17 @@
+diff --git a/desktop/mouse-665-windows-window-capture.test.cjs b/desktop/mouse-665-windows-window-capture.test.cjs
+index 1e1746e8..4da64007 100644
+--- a/desktop/mouse-665-windows-window-capture.test.cjs
++++ b/desktop/mouse-665-windows-window-capture.test.cjs
+@@ -52,7 +52,11 @@ test('installed appearance observer accepts the actual Windows UI reparenting an
+ function polishSourceFunctions(){
+  const fs=require('node:fs'),vm=require('node:vm'),source=fs.readFileSync(require.resolve('./mouse-665-windows-retained-643-polish-smoke.cjs'),'utf8'),frames=fs.readFileSync(require.resolve('./mouse-smoke-frames.cjs'),'utf8');
+  const extract=(text,start,end)=>{const a=text.indexOf(start),b=text.indexOf(end,a+start.length);assert.ok(a>=0&&b>a);return text.slice(a,b);};
+- const theme=extract(source,'function polishThemeProbe(','\nfunction polishCaptureRegion('),region=extract(source,'function polishCaptureRegion(','\nfunction chromeReadback('),home=extract(source,'function polishHomeMark(','\nfunction schemeReadback('),oldTheme=extract(frames,'function staticThemeProbe(','\nfunction nativeStaticFrameMatch(');
++ const theme=extract(source,'function polishThemeProbe(','\nfunction polishCaptureRegion('),region=extract(source,'function polishCaptureRegion(','\nfunction chromeReadback('),home=extract(source,'function polishHomeMark(','\nfunction schemeReadback(');
++ // The exported function supplies its exact boundary even when shared helpers
++ // are inserted after it. Keep executing the unchanged literal body in the VM.
++ const oldTheme=Function.prototype.toString.call(require('./mouse-smoke-frames.cjs').staticThemeProbe);
++ assert.ok(frames.includes(oldTheme),'Exported staticThemeProbe must be exact text from the current shared source');
+  const canonical=vm.runInNewContext('('+extract(source,'function polishCanonicalReadback(','\nasync function polishCanonicalSnapshot(')+')'),oldProbe=vm.runInNewContext('('+oldTheme+')');
+  const snapshot=vm.runInNewContext('('+extract(source,'async function polishCanonicalSnapshot(','\nfunction polishRestoredThemeProbe(')+')',{assert,polishCanonicalReadback:canonical});
+  const restored=vm.runInNewContext('('+extract(source,'function polishRestoredThemeProbe(','\nmodule.exports=async ctx=>')+')',{polishCanonicalReadback:canonical,staticThemeProbe:oldProbe});

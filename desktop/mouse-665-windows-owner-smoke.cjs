@@ -42,7 +42,7 @@ module.exports=async function owner(ctx){
    if(value?.pid===process.pid){const bytes=await fsp.readFile(original),filename='owner-'+mode+'-'+kind+'.json';await fsp.writeFile(path.join(config.output,filename),bytes,{flag:'wx',mode:0o600});startup[kind]={name:filename,size:bytes.length,sha256:sha(bytes)};}
   }
   assertStartup(mode,startup);
-  const common={...ctx,config,mode:mode==='guest-read'?'read':mode,embedded:true,accountFixture};
+  const common={...ctx,config,ownerStartedAt:startedAt,mode:mode==='guest-read'?'read':mode,embedded:true,accountFixture};
   const account=require('./mouse-665-windows-account-smoke.cjs');
   let result;
   if(mode==='guest-read'){
@@ -50,6 +50,7 @@ module.exports=async function owner(ctx){
   }else{
    const active=await account({...common,phase:'start'});
    assert.ok(active&&typeof active==='object'&&active.receipt);
+   let themeTemperatures=mode==='read'?await require('./mouse-665-windows-theme-temperatures-smoke.cjs')({...common,accountReceipt:active.receipt}):null;
    const passwordContext={...common,actualAccountKey:active.accountKey,accountKey:active.accountKey};
    const passwords=await require('./mouse-665-windows-passwords-smoke.cjs')(passwordContext);
    // The key exists only in this transient call; do not serialize helper context.
@@ -57,9 +58,10 @@ module.exports=async function owner(ctx){
    const fullscreen=mode==='write'?await require('./mouse-665-windows-fullscreen-smoke.cjs')(common):null;
    const gestures=mode==='write'?await require('./mouse-665-windows-gesture-smoke.cjs')(common):null;
    const systemMenu=mode==='write'?await require('./mouse-665-windows-system-menu-capture-smoke.cjs')(common):null;
+   if(mode==='write')themeTemperatures=await require('./mouse-665-windows-theme-temperatures-smoke.cjs')({...common,accountReceipt:active.receipt});
    const finalAccount=mode==='write'?await account({...common,phase:'finish'}):active;
    assert.ok(finalAccount?.receipt);
-   result={...base,startup,checks:{account:finalAccount.receipt,passwords,...(fullscreen?{fullscreen}: {}),...(gestures?{gestures}: {}),...(systemMenu?{systemMenu}: {})}};
+   result={...base,startup,checks:{account:finalAccount.receipt,passwords,themeTemperatures,...(fullscreen?{fullscreen}: {}),...(gestures?{gestures}: {}),...(systemMenu?{systemMenu}: {})}};
   }
   result.passed=true;result.completedAt=Date.now();
   await write(path.join(config.output,'owner-'+mode+'.json'),result);

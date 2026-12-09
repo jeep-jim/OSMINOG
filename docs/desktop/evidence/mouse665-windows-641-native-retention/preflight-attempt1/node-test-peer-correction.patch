@@ -1,0 +1,11 @@
+--- pre-run-peer-host
++++ actual-tested-host
+@@ -203,7 +203,7 @@
+   observedURL:f=>f.pages[2].view.webContents.getURL=()=>'https://unexpected.test/',
+   newNavigation:f=>f.pages[2].view.webContents.isLoadingMainFrame=()=>true,
+   failedLoad:f=>{f.pages[2].error='ERR_FAILED';f.pages[2].loading=false;},
+-  movedRoom:f=>f.bank.assign(f.pages[2].id,'desk-3'),
++  movedRoom:f=>{const tabs=f.browser.state().desktops.items.flatMap(room=>room.tabs),moved=f.bank.move(f.pages[2].id,'desk-3',undefined,tabs);assert.equal(moved.from,'desk-4');assert.equal(f.bank.members[f.pages[2].id],'desk-3');},
+   changedProject:f=>f.pages[2].project='other-project',
+   wrongMapKey:f=>{f.browser.tabs.delete(f.pages[2].id);f.browser.tabs.set('wrong',f.pages[2]);},
+  };

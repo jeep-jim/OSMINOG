@@ -1,0 +1,12 @@
+# Integration with accepted Mac19 and Windows590
+
+Use a no-renames integration plan and these explicit Windows paths. Do not accept automatic Mac-to-Windows filename pairing: the independent merge audit observed silent changes to the Windows fullscreen producer/reader without a textual conflict. Do not overwrite shared files with whole files from590 or this port.
+
+1. Preserve accepted Mac19 `room-tabs.css`, including its Darwin parent/control resets and other current geometry. Add this port's two exact Windows-only selectors. No generic dialog/button declaration changes.
+2. Preserve the Mac19 `drawerSurfaceReadback(page,expectedIds)` function. The function added here is byte-identical to the accepted Mac a0 function, including strict expected IDs; keep one definition when composing the shared driver. Keep Windows platform/host/header handling from590. Do not substitute a Mac native adapter.
+3. The existing Mac a0 membership and four-state observations produce the same `drawerMembership` and `drawerSurfaces` shape required by this Windows reader. Preserve those Darwin observations and their existing order. Reuse that common observation block for a correctly wired Windows host, or choose the equivalent Windows-guarded block supplied here. Do not execute both blocks or emit duplicate report names. The existing20-case order must remain exact.
+4. Keep Mac19's producer hash and eleven room source hashes. Preserve Windows `rendererPlatform:'win32'` / `actualNative:false` summary identity from590. The Windows driver adds the same producer/mac-polish bindings only conditionally because its baseline Darwin path predates a0; the accepted Mac bindings must not be removed during the union.
+5. Append the Windows-named tests and `windowsDrawerSurfaceFixture` without removing existing Darwin or Windows tests. The new fixture loads only `mouse-665-windows-fullscreen-smoke.cjs`; its shared probe uses the byte-identical common helper above. The scoped CSS assertion permits the retained Darwin rules.
+6. Apply the two Windows-only native producer/reader files and two Windows renderer files by explicit path. Preserve User32/own HWND and all pixel/deadline guards. The three extra reader dependencies must remain in both Windows renderer source lists. Keep the Windows owner/renderer tests in their existing families.
+
+This guide records the semantic union points; the final composed source still requires independent integration review and its real platform gates. This branch is based on590 and does not claim an accepted Mac ancestor.

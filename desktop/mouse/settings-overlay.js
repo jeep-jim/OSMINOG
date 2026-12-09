@@ -49,7 +49,7 @@ const createMouseSettingsOverlay=({N,model,document:doc=document,onFailure=()=>{
    const flash=doc.querySelector('#flash-native-slot');if(model.flashOpen&&flash){const r=flash.getBoundingClientRect();if(r.width>0&&r.height>0)path+=panelHolePath(r,rect);}
    underlay.style.clipPath=`path(evenodd, "${path}")`;
   }
-  const value={open,anchor:{x:anchorRect.x+anchorRect.width/2,y:anchorRect.y+anchorRect.height/2}};
+  const value={open,passiveWheel:gestureOpen&&!settingsOpen&&!quickOpen&&!avatarOpen&&!desktopOpen,anchor:{x:anchorRect.x+anchorRect.width/2,y:anchorRect.y+anchorRect.height/2}};
   const ticket=++revision;
   const work=serial.catch(()=>{}).then(()=>ticket===revision?N.settingsOverlay(value):true).catch(error=>{
    if(ticket===revision&&open){wasOpen=false;clearNativeSlots();doc.body.classList.remove('settings-overlay-open','quick-overlay-open','avatar-overlay-open','desktop-overlay-open');onFailure(error);}

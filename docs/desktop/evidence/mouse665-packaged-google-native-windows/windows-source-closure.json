@@ -1,0 +1,20 @@
+{
+  "platform": "win32",
+  "sourceCount": 2202,
+  "packagedCount": 622,
+  "changed": [
+    "desktop/mouse-665-windows-extensions-smoke.cjs",
+    "desktop/mouse-665-windows-retained-637-features-smoke.cjs",
+    "desktop/mouse-extensions-ui.test.cjs",
+    "tools/mouse665-windows-controls-evidence.py",
+    "tools/mouse665-windows-retained-637-appearance-evidence.py",
+    "tools/test_mouse665_windows_native_contracts.py",
+    "tools/test_mouse665_windows_retained_temperatures.py"
+  ],
+  "missingSource": [],
+  "runtime": [
+    "desktop/mouse-665-windows-extensions-smoke.cjs",
+    "desktop/mouse-665-windows-retained-637-features-smoke.cjs"
+  ],
+  "missingPackaged": []
+}

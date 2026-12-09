@@ -1,0 +1,30 @@
+{
+  "reviews": [
+    {
+      "path": "/mouse65-artifacts/source19-windows-port-review/receipt.json",
+      "bytes": 3616,
+      "sha256": "2e1251d3de489b7ba6a8b704af20e41d4c5f53b587ad5227d45c560c7e263330"
+    },
+    {
+      "path": "/mouse65-artifacts/source19-windows-port-review/source-map.json",
+      "bytes": 49112,
+      "sha256": "efb2eb2f8b0d88b93b650849120a203dfd8d6e9d37094a731ca9f3b7d6d0b637"
+    },
+    {
+      "path": "/mouse65-artifacts/source19-windows-port-review/normalized-ports.json",
+      "bytes": 4772,
+      "sha256": "3c67c01c940cb816a12b758c14fd60c9982a1bb0faf7fc8b9ab61d9c482112dd"
+    },
+    {
+      "path": "/mouse65-artifacts/source19-windows-port-review/same-room-dependencies.json",
+      "bytes": 7395,
+      "sha256": "2ea3c88ce1022bef24d9784191cd6de230a46bba560b3e29fdfb0a807d91ccd7"
+    },
+    {
+      "path": "/mouse65-artifacts/source19-windows-grid-peer-review/receipt-c270-approved.json",
+      "bytes": 7345,
+      "sha256": "95cca5560c1185ec7756970d789c7e5e5d98305d968d068f34ff33d1ad1fc878"
+    }
+  ],
+  "limit": "These exact prior bounded reviews are referenced, not rerun; same-room/native behavior remains awaiting the required installed Windows run."
+}

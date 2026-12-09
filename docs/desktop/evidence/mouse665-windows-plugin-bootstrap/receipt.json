@@ -1,0 +1,110 @@
+{
+  "schema": 1,
+  "productCommit": "9601ac15b3fd2c1758f91d0c4c0e1a7d695f8e5a",
+  "productTree": "e19c24853fe14944bfc84e117322fdac8cb7d4fa",
+  "base": "d2e90a439194ac4b3c171733987dfa965e6c92e3",
+  "canonicalBootstrap": {
+    "commit": "9d8fe7895ed98c2ee0d470c58e00d92c42f6f12e",
+    "tree": "15e275df7e7925343395df13679f4060acc6043d",
+    "parent": "36e07f90ca31e780edf2c772bcaf922f32efccd6"
+  },
+  "scope": "Exact existing canonical three-path bootstrap delta ported to the reviewed Windows native-proof evidence successor. No new fix or proof family.",
+  "ownershipPreflight": {
+    "main": "bfe26843314e9a75daea5c9ad0c448941db23a49",
+    "windowsTaskPath": "docs/desktop/2026-12-07-windows64-parity.md",
+    "windowsTaskBlob": "353fde85ac8c7f44d9475ee507f5f401e4a24422",
+    "finding": "Fresh Task65 requires this Windows port; fresh Windows task retains Plugins/defaults ownership with continuation and records no other specific bootstrap-port owner. This is not a claim about unrecorded work."
+  },
+  "preservedWindowsExceptions": [
+    {
+      "path": "desktop/mouse/extensions.js",
+      "canonical": "const mac=N.platform==='darwin';",
+      "windows": "const mac=['darwin','win32'].includes(N.platform);",
+      "unchangedFromBase": true,
+      "reason": "Preserves existing Windows card/icon/action UI adapter."
+    },
+    {
+      "path": "desktop/mouse/index.html",
+      "canonical": "<title>Mouse Browser</title>",
+      "windows": "<title>Mouse</title>",
+      "unchangedFromBase": true,
+      "reason": "Preserves existing Windows title."
+    }
+  ],
+  "parity": {
+    "base": "d2e90a439194ac4b3c171733987dfa965e6c92e3",
+    "canonical": "9d8fe7895ed98c2ee0d470c58e00d92c42f6f12e",
+    "freshMain": "bfe26843314e9a75daea5c9ad0c448941db23a49",
+    "windowsTaskBlob": "353fde85ac8c7f44d9475ee507f5f401e4a24422",
+    "competingBootstrapOwnerRecorded": false,
+    "files": {
+      "desktop/mouse/extensions.js": {
+        "bytes": 13231,
+        "sha256": "ba243f8c5c777b5a7a65ec737fcbd808612d434f98b586766d842ea30044e88c",
+        "exactCanonicalExceptPreservedPriorPlatformLine": true
+      },
+      "desktop/mouse/index.html": {
+        "bytes": 28606,
+        "sha256": "6c130432357dbdb987b3a63b707ab2dcea2b69042b446431dc79ad628dad2da8",
+        "exactCanonicalExceptPreservedPriorPlatformLine": true
+      },
+      "desktop/mouse-extensions-ui.test.cjs": {
+        "bytes": 32625,
+        "sha256": "d32ba099945ac0afee92436826c048805194c26b6442e10d372485a18b02adfd",
+        "oldWindows21CaseSourceExactAfterRemovingOnlyCanonicalBootstrapDelta": true,
+        "twoBootstrapCasesExactCanonical": true
+      }
+    },
+    "sourceCount": 2202,
+    "packagedCount": 622,
+    "missingSource": [],
+    "missingPackaged": []
+  },
+  "validation": {
+    "command": "node --test mouse-extensions-ui.test.cjs",
+    "cwd": "desktop",
+    "tests": 23,
+    "pass": 23,
+    "fail": 0,
+    "skipped": 0,
+    "runs": 1,
+    "oldWindows21CaseSourceRetained": true,
+    "exactCanonicalBootstrapCasesAdded": 2,
+    "syntaxCheck": "node --check desktop/mouse/extensions.js",
+    "syntaxPass": true,
+    "productDiffCheckPass": true,
+    "originals": [
+      {
+        "path": "extensions-ui-23.log",
+        "bytes": 2763,
+        "sha256": "15993da2114e1dbf300421f4ca72816e52020af8954f0cba424c2e875583e126"
+      },
+      {
+        "path": "parity-and-source-closure.json",
+        "bytes": 1103,
+        "sha256": "42eab20bc4047a128acd1e2f37182032153fa56f26a37a9924df52d5c7b5ce54"
+      }
+    ]
+  },
+  "independentReview": {
+    "verdict": "SCOPED_APPROVE_IMPLEMENTATION",
+    "reviewer": "/root/audit_requested_fixes",
+    "blockers": [],
+    "receipt": {
+      "path": "independent-review.json",
+      "bytes": 3474,
+      "sha256": "7b8250a9ba2154d72fde50c9086c798a6e6388ecb31dbc86efb26d101eda5dcb"
+    }
+  },
+  "limits": {
+    "actualFactorySyntheticDOM": true,
+    "installedAcceptance": "PENDING",
+    "nativePopupAcceptance": "PENDING",
+    "translationNetworkVerified": false,
+    "physicalUserDeviceVerified": false,
+    "ciStarted": false,
+    "publicationStarted": false,
+    "canonicalCheckoutEdited": false,
+    "mainDocsEdited": false
+  }
+}

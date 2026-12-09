@@ -1,0 +1,169 @@
+{
+  "schema": 1,
+  "verdict": "SCOPED_APPROVE",
+  "reviewer": "root independent original/code review",
+  "reviewedAtUTC": "2026-12-08T09:28:26.059334+00:00",
+  "implementation": {
+    "sha": "2749eb329d923d81a2f6619bde2dcfa2b0f677b7",
+    "soleParent": "59bfda49e172d7869953a3b78f4dca4ec0136c14",
+    "tree": "b232794c1e83950f7d8952b9f9cb19e87b22e27b",
+    "files": [
+      {
+        "path": "desktop/mouse-665-windows-retained-637-features-smoke.cjs",
+        "bytes": 49842,
+        "sha256": "9b8cd2d83a24a1c66a1dae3df052ae8495a676d53cb1ecc31ff0f9540cf930be"
+      },
+      {
+        "path": "desktop/mouse-665-windows-retained-637-update-ui-smoke.cjs",
+        "bytes": 18955,
+        "sha256": "88da4b7e74363c4931d5d7af13798b2670bc502f21f4949fb7dbec077811f625"
+      },
+      {
+        "path": "desktop/mouse-665-windows-retained-642-controls-smoke.cjs",
+        "bytes": 29667,
+        "sha256": "a3054256d77c17a386e2142d5fb2a64ae19115f23f1a95e1912a30499141f7a4"
+      },
+      {
+        "path": "tools/mouse665-windows-native.py",
+        "bytes": 28628,
+        "sha256": "650c1700eb3970243630aa7ad91624e45306682c48e36febc8e1a89e3a998131"
+      },
+      {
+        "path": "tools/mouse665-windows-retained-637-appearance-evidence.py",
+        "bytes": 21085,
+        "sha256": "de87f6a1b4114c9cfcd92487783961a721deb37fc986707e7434131ca07faf12"
+      },
+      {
+        "path": "tools/mouse665-windows-retained-642-controls-acceptance.py",
+        "bytes": 34094,
+        "sha256": "9a7e154253fad4bd4a81c73d7576ca460cb0344bad67934e8353a216a10200dc"
+      },
+      {
+        "path": "tools/test_mouse665_windows_retained_temperatures.py",
+        "bytes": 24867,
+        "sha256": "7152755881e612c071d458558ec6cff07a6102361b699f930d5035bf6d37d885"
+      }
+    ]
+  },
+  "originalEvidenceCommit": "9954b2e74d913748500b362f049a14660e37b87d",
+  "authorReceipt": {
+    "bytes": 6419,
+    "sha256": "015405cac367d23cf27cbeebbdad7f979185647a3574dac019c793883ed8f71e"
+  },
+  "verifiedOriginalFiles": [
+    {
+      "file": "check.py",
+      "bytes": 5821,
+      "sha256": "0ea3ea77d7dc26281bfe392053a452c06c92dafe1cfc4f7ffdb6ef566348a3e9"
+    },
+    {
+      "file": "checks.json",
+      "bytes": 3387,
+      "sha256": "f1073d6abf2ad9566f27a0a4e18e65e232bab97c1c991eb106348ceffba37a84"
+    },
+    {
+      "file": "focused-final.log",
+      "bytes": 1828,
+      "sha256": "d79565c933c8baad4eb4c7c92ac987d28a72a1815c24fd0dc1866d6526a3afc8"
+    },
+    {
+      "file": "original-637-flat-assertion.cjs",
+      "bytes": 12587,
+      "sha256": "02c77a2e3fb89f9cd667935c7ac5cb986c4a8b893fb422dc4321e5120e5c770c"
+    },
+    {
+      "file": "original-637-flat-assertion.log",
+      "bytes": 666,
+      "sha256": "0225b76eff34138889e12719a3b58873f93a3fedd2b3b7076622cf10bc5237cb"
+    },
+    {
+      "file": "original-637-selected-readiness.cjs",
+      "bytes": 11998,
+      "sha256": "7e2e39e473a2efb92892b61b3c298fc8a070f8ec63fce890505c295a21a40cee"
+    },
+    {
+      "file": "original-637-selected-readiness.log",
+      "bytes": 211,
+      "sha256": "f4ceb1c503b72f094b0b9c44b71e772eafa6c7728927e5836d2f767ba8fc1bf7"
+    },
+    {
+      "file": "original-642-color-readback.cjs",
+      "bytes": 13095,
+      "sha256": "2ed4d4ed988c2c80f80545892a6b52a40de6b94ff8407bb2e65667c18e6e53d5"
+    },
+    {
+      "file": "original-642-color-readback.log",
+      "bytes": 251,
+      "sha256": "b8ae7ccece7008bc0cc304267b85e578c75cd6184e25af67e2a025bb1af2ffae"
+    },
+    {
+      "file": "original-642-reader.log",
+      "bytes": 856,
+      "sha256": "a9983d19e0e4533ed3d942bba6a15996da089f0d5d7644caf9605e1f2f19ec13"
+    },
+    {
+      "file": "portable-producer-observations.json",
+      "bytes": 167880,
+      "sha256": "e7cd7e18f02e7e3af2b718df124098544341fe21d76bb242ac8c6b84272b2dc6"
+    },
+    {
+      "file": "retained-runtime-contracts-tap.log",
+      "bytes": 3754,
+      "sha256": "5dd28e2f8415e73afd3b53d1ff4b67ddbd5a82d0e722351b668b61fa5e1d9d6e"
+    },
+    {
+      "file": "retained-runtime-contracts.log",
+      "bytes": 1706,
+      "sha256": "b3d4df9c507b1e67bacd9e19e58d7f84292c3fe37978023db6af63fa595bca91"
+    }
+  ],
+  "sourceClosure": {
+    "allSevenFilesFingerprintBound": true,
+    "totalCurrentPaths": 2195,
+    "new637HelperAdmittedByExistingBuildPattern": true,
+    "newPythonSuiteMandatoryByExistingDiscovery": true
+  },
+  "checks": [
+    "Actual637 slider readiness and readback use the selected theme. Existing light/dark endpoints, text colors, Settings controls, square/rounded geometry and native view witnesses are retained.",
+    "WRITE records the complete observed bank, restores the actual initial theme and preserves the observed map. Cold READ checks that selected theme and all three banks before its existing dark reset.",
+    "Optional appearance fields are explicitly emptied through the real update/normalize path when absent in the original. Literal real-setter regression proves cleanup removes a newly introduced map and ordinary shallow merging does not.",
+    "The new65 updater derivative differs from historical637 only by scoped Windows65 admission and selected/full bank assertions. Original six phases, geometry, paint, native input and loaded-page checks are unchanged; historical helper hash is unchanged.",
+    "642 selects light before white controls and dark before black controls. Reader independently computes colors from the actual selected bank and requires all other banks and legacy fields unchanged after each edit.",
+    "Native-source verify_retained invokes the new637 reader unconditionally after exact installer/executable/wrapper binding. It binds both original reports, both original logs, child PIDs/zero exits and ten original PNGs.",
+    "New637 appearance Settings images have existing capture provenance and hashes; they do not claim new glyph-pixel evidence. Existing square-native guest witness pixels retain tolerance3 and geometry bound1.1.",
+    "New portable tests execute actual browser setters, temperature controls and literal producer functions, with the DOM/OS boundary modeled explicitly. Original wrong predicates fail, strict types/cold maps/cleanup/process/native-input/PNG mutations are refused."
+  ],
+  "authorPortableValidation": {
+    "focusedPythonMethods": 8,
+    "existingNodeTests": 13,
+    "jsParseFiles": 3,
+    "pythonParseFiles": 4,
+    "originalNegativeControls": 4,
+    "nativeWindowsExecuted": false,
+    "newArtifactDownload": false,
+    "remoteMutation": false,
+    "preservedHistorical637Sha256": "ba7919da582d997f9f0c2bfa9fcc63f0ba137bf9f7f857f547debe779eb398ce"
+  },
+  "peerExecution": "No extra healthy tests rerun. Exact7 implementation files and13 original proof files were byte/hash-verified and reviewed.",
+  "integration": {
+    "worktree": "/mouse65-artifacts/windows65-integration",
+    "baseActualSource": "71abc086ce584a3b3da14e8fed21038137f3bc4e",
+    "implementationCherryPick": "990462b8",
+    "evidenceCherryPick": "a19e80a7",
+    "sameSevenBlobs": true
+  },
+  "limitsUnchanged": [
+    "637 WRITE240000ms/READ90000ms and wrapper270000ms/120000ms",
+    "642 WRITE210000ms/READ90000ms",
+    "all original capture acquisition attempts/tolerances",
+    "no new native CI job"
+  ],
+  "findings": [],
+  "limitations": {
+    "nativeWindowsExecutedByPeer": false,
+    "physicalDeviceVerified": false,
+    "wholeSourceAccepted": false,
+    "publicationReady": false,
+    "remoteRefsChanged": false
+  }
+}

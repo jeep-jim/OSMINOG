@@ -1,0 +1,165 @@
+{
+  "schema": 1,
+  "scope": "Portable Linux validation of exact Windows workflow commands; installed Windows/native/CI/release acceptance remains pending.",
+  "source": "9b9c1087a3c90a0a7d6b7bc534664ff3ac3729da",
+  "tree": "95102b156d222ad5f110e683ef644b64ad6e8eb8",
+  "generatedAt": "2026-12-08T16:09:02.704498+00:00",
+  "status": "PASS",
+  "oneCompleteAttempt": true,
+  "automaticRetry": false,
+  "mandatoryCommands": 6,
+  "completedCommands": 6,
+  "commandResults": [
+    {
+      "ordinal": 1,
+      "command": "node --test mouse-613.test.cjs mouse-614.test.cjs mouse-665-hints-compositor.test.cjs mouse-665-native-capture-priority.test.cjs mouse-665-windows-capture-input.test.cjs mouse-665-windows-native-menu-capture.test.cjs mouse-665-windows-workspace-restore-smoke.test.cjs mouse-windows-capture-priority.test.cjs mouse-665-workspace-restore.test.cjs mouse-665-capture-preservation.test.cjs mouse-665-windows-capture-preservation.test.cjs mouse-665-room-capacity.test.cjs mouse-665-windows-room-capacity.test.cjs mouse-global-capture.test.cjs mouse-input-correction.test.cjs mouse-638-start-paint.test.cjs mouse-665-start-icons.test.cjs mouse-641-appearance.test.cjs mouse-665-theme-tones.test.cjs mouse-659-glass-ui.test.cjs mouse-659-home-rooms.test.cjs mouse-662-archive-edit.test.cjs mouse-664-appearance-ui.test.cjs mouse-context-menu.test.cjs mouse-document-drop.test.cjs mouse-document-images.test.cjs mouse-extensions-ui.test.cjs mouse-extensions.test.cjs mouse-input-language.test.cjs mouse-notification-tray.test.cjs mouse-overlay-metadata.test.cjs mouse-page-theme.test.cjs mouse-private.test.cjs mouse-room-tabs.test.cjs mouse-web-store-manager.test.cjs mouse-room-surface.test.cjs mouse-chrome-material.test.cjs mouse-windows-chrome-material.test.cjs mouse-color-picker.test.cjs mouse-664-capture.test.cjs mouse-645-windows-preload.test.cjs mouse-library-icons.test.cjs mouse-main-window.test.cjs mouse-windows-runtime.test.cjs mouse-settings-overlay.test.cjs mouse-settings-ui.test.cjs mouse-desktops.test.cjs mouse-windows-color-picker.test.cjs mouse-665-windows-connections.test.cjs mouse-665-windows-documents.test.cjs mouse-664-windows-input.test.cjs mouse-665-windows-window-capture.test.cjs mouse665-windows-build.test.cjs mouse-665-windows-owner.test.cjs mouse-665-windows-theme-temperatures-smoke.test.cjs mouse-665-windows-account-acceptance.test.cjs mouse-665-windows-account-smoke.test.cjs mouse-html-fullscreen.test.cjs mouse-gesture.test.cjs mouse-workspace-gestures.test.cjs mouse-burrow.test.cjs mouse-desktop-slide.test.cjs mouse-password-device-save.test.cjs > \"$RUNNER_TEMP/mouse65-windows-unit-logs/ui.log\" 2>&1",
+      "log": "mouse65-windows-unit-logs/ui.log",
+      "bytes": 114009,
+      "sha256": "15913e5493291ffeed43e75b7847fe7757210f9024d290b3f9866018d2893dc8",
+      "reportedExecutions": 1023,
+      "passed": 1020,
+      "failed": 0,
+      "skipped": 3,
+      "status": "Node final counters",
+      "skipEntries": [
+        {
+          "line": 279,
+          "raw": "﹣ the Windows PowerShell driver parses and its public native ABI compiles (0.207601ms) # SKIP",
+          "reportedReason": null,
+          "reasonWasReported": false
+        },
+        {
+          "line": 976,
+          "raw": "﹣ actual Windows addon refuses malformed and foreign HWNDs before installing any hook (0.102695ms) # SKIP",
+          "reportedReason": null,
+          "reasonWasReported": false
+        },
+        {
+          "line": 987,
+          "raw": "﹣ actual Windows addon rejects malformed or foreign owner handles before showing a sampler (0.266171ms) # SKIP",
+          "reportedReason": null,
+          "reasonWasReported": false
+        }
+      ]
+    },
+    {
+      "ordinal": 2,
+      "command": "python -B -m unittest discover -s ../tools -p 'test_mouse665_windows*.py' -v > \"$RUNNER_TEMP/mouse65-windows-unit-logs/readers.log\" 2>&1",
+      "log": "mouse65-windows-unit-logs/readers.log",
+      "bytes": 114708,
+      "sha256": "4f983a681038bb490a379f43b4dacd05fc6080c9033589efe62e5907fc7a11cd",
+      "reportedExecutions": 369,
+      "passed": 369,
+      "failed": 0,
+      "skipped": 0,
+      "status": "OK",
+      "skipEntries": []
+    },
+    {
+      "ordinal": 3,
+      "command": "python -B -m unittest discover -s ../tools -p 'test_mouse662_renderer_evidence.py' -v > \"$RUNNER_TEMP/mouse65-windows-unit-logs/retained-renderer.log\" 2>&1",
+      "log": "mouse65-windows-unit-logs/retained-renderer.log",
+      "bytes": 2619,
+      "sha256": "752b0b7cf4e7d5853b93d2c1a741ccbe93e5742f7ba9fd78b9f2db018c1f7f15",
+      "reportedExecutions": 12,
+      "passed": 12,
+      "failed": 0,
+      "skipped": 0,
+      "status": "OK",
+      "skipEntries": []
+    },
+    {
+      "ordinal": 4,
+      "command": "python -B -m unittest discover -s ../tools -p 'test_mouse664_capture_evidence.py' -v > \"$RUNNER_TEMP/mouse65-windows-unit-logs/capture-reader.log\" 2>&1",
+      "log": "mouse65-windows-unit-logs/capture-reader.log",
+      "bytes": 1873,
+      "sha256": "83c8192fe4754df7dfa951a0642bccee264b215f376db41209c8596127537527",
+      "reportedExecutions": 10,
+      "passed": 10,
+      "failed": 0,
+      "skipped": 0,
+      "status": "OK",
+      "skipEntries": []
+    },
+    {
+      "ordinal": 5,
+      "command": "python -B -m unittest discover -s ../tools -p 'test_mouse664_native_entrypoints.py' -v > \"$RUNNER_TEMP/mouse65-windows-unit-logs/entrypoints.log\" 2>&1",
+      "log": "mouse65-windows-unit-logs/entrypoints.log",
+      "bytes": 1983,
+      "sha256": "38975937f050b7f5886b155c8b9b69ccbafb093aa74676a11c3d0c59a0dac248",
+      "reportedExecutions": 9,
+      "passed": 9,
+      "failed": 0,
+      "skipped": 0,
+      "status": "OK",
+      "skipEntries": []
+    },
+    {
+      "ordinal": 6,
+      "command": "python -B -m unittest discover -s ../infra/mouse-services -p 'test_public_probe65.py' -v > \"$RUNNER_TEMP/mouse65-windows-unit-logs/public-probe.log\" 2>&1",
+      "log": "mouse65-windows-unit-logs/public-probe.log",
+      "bytes": 1943,
+      "sha256": "7884406e9e94d01b0125dab79f64bcf6f31895d4c4e2152b9a918a466c27a16e",
+      "reportedExecutions": 11,
+      "passed": 11,
+      "failed": 0,
+      "skipped": 0,
+      "status": "OK",
+      "skipEntries": []
+    }
+  ],
+  "node": {
+    "reportedExecutions": 1023,
+    "passed": 1020,
+    "failed": 0,
+    "skipped": 3
+  },
+  "python": {
+    "reportedExecutions": 411,
+    "passed": 411,
+    "failed": 0,
+    "skipped": 0
+  },
+  "reportedExecutionSum": 1434,
+  "passedExecutionSum": 1431,
+  "countBoundary": "Sum of footer-reported executions across suites; not unique tests; no cross-suite deduplication claimed.",
+  "workflow": {
+    "path": ".github/workflows/mouse-windows-ui65.yml",
+    "bytes": 16964,
+    "sha256": "b7bd2a083df97e02859edf304d461623d80f8fa268e4a4ad2a6af44da522b545"
+  },
+  "script": {
+    "bytes": 2939,
+    "sha256": "bfa082155db67ea01fee7215d90866ba2a415a215c910073cdf2f88421808f20"
+  },
+  "runner": {
+    "bytes": 11554,
+    "sha256": "e82d719759ab120a7454d79b513b5d2672e6fc3b33f21ac56dd242ce581d8a61"
+  },
+  "afterRecord": {
+    "bytes": 522420,
+    "sha256": "65d912e09229b953d79e9bda4897c0c557a06722c7d5c489b0752d07f8614439"
+  },
+  "elapsedSeconds": 134.791,
+  "wrapperElapsedSeconds": 135.026,
+  "exitCode": 0,
+  "runnerExitCode": 0,
+  "exception": null,
+  "sourceFingerprintsBefore": 2202,
+  "sourceFingerprintsUnchanged": true,
+  "headUnchanged": true,
+  "treeUnchanged": true,
+  "workflowUnchanged": true,
+  "trackedStatusUnchanged": true,
+  "dependencyLinkLifecycle": {
+    "bytes": 1111,
+    "sha256": "79274f95d0241a10d79e1cd7a500f4183bee62cabd11cb73fe40d0249f8fbaf6"
+  },
+  "strictCleanAfterBorrowedLinkRemoval": true,
+  "actualWindows": false,
+  "nativeExecuted": false,
+  "ciExecuted": false,
+  "publicationAccepted": false,
+  "resourcesBoundary": "Raw before/after observations retained; no peak-memory or causal OOM claim.",
+  "priorAttempts": "Original attempt1/attempt2 failure records unchanged; this new attempt is separate."
+}

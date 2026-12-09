@@ -31,14 +31,14 @@ function matchForeground({reference,native,viewport,regions}){
 
 // Ordering is deliberate: renderer capture may wake paint. The immutable first
 // OS image is the only candidate, even when the subsequent readback differs.
-async function captureFirstNativePair({scene,frames,native,shell,record={},now=()=>performance.now(),timeoutMs=5000}){
+async function captureFirstNativePair({scene,frames,native,shell,record={},now=()=>performance.now(),timeoutMs=5000,framesSource='renderer requestAnimationFrame after settled drawer'}){
  const started=now(),deadline=started+timeoutMs;record.clock='node performance.now milliseconds';record.startedAt=started;record.budgetMs=timeoutMs;
  const run=async(label,operation)=>{let timer;const remaining=deadline-now();assert.ok(remaining>0,'Owned Glass capture deadline');try{
   const value=await Promise.race([Promise.resolve().then(operation),new Promise((_,reject)=>{timer=setTimeout(()=>reject(Error('Owned Glass capture timeout: '+label)),remaining);})]);
   assert.ok(now()<deadline,'Owned Glass capture deadline');return value;
  }finally{clearTimeout(timer);}};
  record.before=await run('native scene',scene);
- record.framesSource='renderer requestAnimationFrame after settled drawer';record.framesStartedAt=now();
+ record.framesSource=framesSource;record.framesStartedAt=now();
  record.rendererFrames=await run('two settled renderer frames',frames);record.framesCompletedAt=now();
  assert.ok(Array.isArray(record.rendererFrames)&&record.rendererFrames.length===2&&record.rendererFrames.every(Number.isFinite)&&record.rendererFrames[1]>record.rendererFrames[0],'Two actual renderer frame boundaries required');
  record.afterFrames=await run('native scene after renderer frames',scene);assert.deepEqual(record.afterFrames,record.before,'Owned scene changed while waiting for renderer frames');

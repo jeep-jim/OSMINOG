@@ -51,14 +51,15 @@ async function controls64({app,win,browser,extensions,globalCapture,config}){
   await until(()=>js('document.querySelector('+JSON.stringify(selector)+').value==='+JSON.stringify(text)),'actual pasted value');row.textSha256=sha(Buffer.from(text));row.bytes=Buffer.byteLength(text);return row;
  };
  const capture=async(name,options={})=>{
-  assert.deepEqual(options,{});if(!name.endsWith('.png'))name+='.png';assert.match(name,/^[a-z0-9-]+\.png$/);
+  if(options.extensionAttempt===true){assert.deepEqual(options,{extensionAttempt:true});assert.match(name,/^mouse-664-extensions-(dark|light|pinned)-attempt-(0[1-9]|1[0-9]|20)\.png$/);}
+  else assert.deepEqual(options,{});if(!name.endsWith('.png'))name+='.png';assert.match(name,/^[a-z0-9-]+\.png$/);
   const contentBounds=win.getContentBounds(),shellZoom=win.webContents.getZoomFactor(),{captureOwnClient}=require('./mouse-665-windows-window-capture.cjs');
   const shot=await captureOwnClient(win,globalCapture);
   const bytes=shot.png;assert.deepEqual(win.getContentBounds(),contentBounds);assert.equal(win.webContents.getZoomFactor(),shellZoom);
   await fs.writeFile(path.join(config.output,name),bytes,{flag:'wx'});
   const row={name,size:bytes.length,sha256:sha(bytes),width:shot.width,height:shot.height,source:shot.source,pid:process.pid,hwnd:shot.window.hwnd,permissionRequested:false,
    bounds:{...contentBounds},contentBounds,shellZoom,nativeCapture:shot.window};
-  facts.screenshots.push(row);await save();return row;
+  if(options.extensionAttempt!==true)facts.screenshots.push(row);await save();return row;
  };
  const chooseTheme=async theme=>{await js('MouseTest.setTheme('+JSON.stringify(theme)+').then(()=>true)');await until(()=>js('MouseTest.model.theme==='+JSON.stringify(theme)),'fixture theme');};
  const fixture={js,until,pageJS,colorSample:{pageId:config.pageId,selector:'#mouse664-color-sample'}};
@@ -69,7 +70,7 @@ async function controls64({app,win,browser,extensions,globalCapture,config}){
   await require('./mouse-665-windows-avatar-overlay-smoke.cjs')({app,win,browser,native,js,until,click,capture,facts,fixture,save});
   await require('./mouse-665-windows-appearance-smoke.cjs')({app,win,browser,native,js,until,click,key,paste,capture,clipboard,facts,report:facts,output:config.output,fixture,sample:fixture.colorSample,chooseTheme,save});
   await sample.view.webContents.executeJavaScript('document.querySelector("#mouse664-color-sample")?.remove();true');
-  await require('./mouse-665-windows-extensions-smoke.cjs')({app,win,browser,extensions,dialog,fixture,click,capture,facts,save});
+  await require('./mouse-665-windows-extensions-smoke.cjs')({app,win,browser,extensions,dialog,fixture,click,capture,facts,save,directory:config.output});
   facts.passed=true;await save();return facts;
  }catch(error){facts.failure={name:error.name,message:error.message,stack:error.stack};await save();throw error;}
 };
@@ -93,6 +94,14 @@ async function run(ctx){
   await until(()=>config.pageIds.every(id=>{const page=browser.tabs.get(id);return page&&page.view.getVisible()&&!page.view.webContents.isDestroyed()&&/^http:\/\/127\.0\.0\.1:\d+\//.test(page.view.webContents.getURL());}),'two live owned pages');
   if(mode==='write'){
    await controls64({...ctx,config});
+   report.checks={};
+   const accentInput=require('./mouse-664-windows-input.cjs').createWindowsInput64(),clickHelper=require('./mouse-645-account-smoke.cjs');
+   const accentClick=async(selector,ledger)=>{
+    await js('document.querySelector('+JSON.stringify(selector)+')?.scrollIntoView({block:"nearest",inline:"nearest"});true');
+    return clickHelper.postNativeClick({selector,win,nativeInput:accentInput,js,until,ledger,settlePresentation:()=>clickHelper.nativeClickPresentation({selector,win,browser,js})});
+   };
+   await require('./mouse-665-windows-site-accent-smoke.cjs')({mode,win,browser,js,click:accentClick,until,nativeInput:accentInput,globalCapture:ctx.globalCapture,output:config.output,config,report,persist:save,
+    flush:async()=>{await browser.save();await browser.saveQueue;await desktopService.flush();await store.queue;}});
    const before=chromeMaterial.state(),native=require('./mouse-platform.node');report.material={before,cases:[],passed:false};
    try{for(const theme of ['dark','light'])for(const requested of [{top:true,bottom:true},{top:false,bottom:false}]){
     const state=chromeMaterial.set(theme,requested),observed=native.windowMaterialState(win.getNativeWindowHandle());assert.deepEqual(state.native,observed);assert.equal(state.native.pid,process.pid);

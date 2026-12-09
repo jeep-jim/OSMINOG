@@ -1,0 +1,35 @@
+diff --git a/desktop/mouse/mouse-613-ui.js b/desktop/mouse/mouse-613-ui.js
+index d6d94b40..11303821 100644
+--- a/desktop/mouse/mouse-613-ui.js
++++ b/desktop/mouse/mouse-613-ui.js
+@@ -50,7 +50,7 @@
+   const node=(tag,cls)=>{const n=document.createElement(tag);if(cls)n.className=cls;return n;};
+   function vector(viewBox,path,rect){const ns='http://www.w3.org/2000/svg',svg=document.createElementNS(ns,'svg');svg.setAttribute('viewBox',viewBox);svg.setAttribute('aria-hidden','true');if(rect){const r=document.createElementNS(ns,'rect');for(const [k,v]of Object.entries(rect))r.setAttribute(k,v);svg.append(r);}const p=document.createElementNS(ns,'path');p.setAttribute('d',path);svg.append(p);return svg;}
+   function fit(){if(sizeFrame)return;sizeFrame=requestAnimationFrame(()=>{
+-   sizeFrame=0;const items=[...strip.querySelectorAll('.tab-item')].filter(e=>getComputedStyle(e).display!=='none'),plus=$('#new-tab'),newTabWidth=plus.getBoundingClientRect().width,single=!!(m.classicTabId||m.focusPane||m.focusAI),available=tabstripAvailableWidth($('.toolbar'),strip),result=tabstripFit(available,items.length,{single,newTabWidth,roomGrid:['darwin','win32'].includes(N.platform)&&!single});
++   sizeFrame=0;const items=[...strip.querySelectorAll('.tab-item')].filter(e=>getComputedStyle(e).display!=='none'),plus=$('#new-tab'),newTabWidth=plus.getBoundingClientRect().width,single=!!(m.classicTabId||m.focusPane||m.focusAI),available=tabstripAvailableWidth($('.toolbar'),strip),result=tabstripFit(available,items.length,{single,newTabWidth,roomGrid:N.platform==='darwin'&&!single});
+    strip.style.setProperty('--mouse-tab-gap',result.gap+'px');strip.style.setProperty('--mouse-tab-min-width',result.minWidth+'px');strip.style.setProperty('--mouse-tab-end-space',result.endSpace+'px');strip.style.width=result.width+'px';strip.dataset.density=result.density;strip.dataset.singleWindow=String(single);
+    const selected=items.find(node=>node.classList.contains('active')),children=[...strip.children],selectedIndex=children.indexOf(selected),beforePlus=selectedIndex<children.indexOf(plus),signature=JSON.stringify([selected?.dataset.tab,selectedIndex,result.width,items.length,single,result.density,beforePlus]);
+    // Keep the one boundary button reachable while scrolling either group,
+@@ -92,9 +92,9 @@
+    const hint=document.createElement('div');hint.id='mouse-insert-indicator';hint.dataset.axis=horizontal?'x':'y';const line=node('span','insert-line'),badge=node('span','insert-badge'),text=node('span');text.textContent=label('Вставить между окнами','Insert between panes');badge.append(vector('0 0 24 24','m7 8-4 4 4 4M3 12h7m7-4 4 4-4 4m4-4h-7'),text);hint.append(line,badge);hint.setAttribute('aria-hidden','true');Object.assign(hint.style,horizontal?{left:at+'px',top:r.top+'px',height:r.height+'px'}:{left:r.left+'px',top:at+'px',width:r.width+'px'});document.body.append(hint);
+   }
+   function makeDeskTargets(){
+-   $('#mouse-drag-desktops')?.remove();const dock=document.createElement('div');dock.id='mouse-drag-desktops';dock.setAttribute('aria-label',['darwin','win32'].includes(N.platform)?label('Перенести в комнату','Move to room'):label('Перенести на рабочий стол','Move to desktop'));
+-   for(const item of m.state.desktops?.items||[]){const node=document.createElement('span');node.dataset.dragDesk=item.id;node.dataset.active=String(item.id===m.desktopId);const name=root.MouseLocale?.roomName(item,{platform:N.platform,locale:m.locale})??item.name;if(['darwin','win32'].includes(N.platform)&&root.MouseLocale?.literalText)root.MouseLocale.literalText(node,name);else node.textContent=name;dock.append(node);}document.body.append(dock);
+-   for(const direction of [-1,1]){const edge=document.createElement('div');edge.id=direction<0?'mouse-drag-edge-left':'mouse-drag-edge-right';edge.className='mouse-drag-edge';edge.dataset.direction=direction;edge.setAttribute('aria-hidden','true');edge.append(node('span'),node('small'));edge.querySelector('span').textContent=direction<0?'‹':'›';edge.querySelector('small').textContent=['darwin','win32'].includes(N.platform)?label('Другая комната','Another room'):label('Другой стол','Next desktop');document.body.append(edge);}
++   $('#mouse-drag-desktops')?.remove();const dock=document.createElement('div');dock.id='mouse-drag-desktops';dock.setAttribute('aria-label',N.platform==='darwin'?label('Перенести в комнату','Move to room'):label('Перенести на рабочий стол','Move to desktop'));
++   for(const item of m.state.desktops?.items||[]){const node=document.createElement('span');node.dataset.dragDesk=item.id;node.dataset.active=String(item.id===m.desktopId);const name=root.MouseLocale?.roomName(item,{platform:N.platform,locale:m.locale})??item.name;if(N.platform==='darwin'&&root.MouseLocale?.literalText)root.MouseLocale.literalText(node,name);else node.textContent=name;dock.append(node);}document.body.append(dock);
++   for(const direction of [-1,1]){const edge=document.createElement('div');edge.id=direction<0?'mouse-drag-edge-left':'mouse-drag-edge-right';edge.className='mouse-drag-edge';edge.dataset.direction=direction;edge.setAttribute('aria-hidden','true');edge.append(node('span'),node('small'));edge.querySelector('span').textContent=direction<0?'‹':'›';edge.querySelector('small').textContent=N.platform==='darwin'?label('Другая комната','Another room'):label('Другой стол','Next desktop');document.body.append(edge);}
+   }
+   function captureCovers(){
+    const generation=++coverGeneration,desk=m.desktopId;
+@@ -173,7 +173,7 @@
+   strip.addEventListener('dragover',e=>{if(m.swapDrag)return;const item=e.target.closest('.tab-item');if(!item)return;e.preventDefault();e.dataTransfer.dropEffect='copy';if(contentHover===item.dataset.tab)return;clearContent();contentHover=item.dataset.tab;contentTimer=setTimeout(()=>{if(item.isConnected&&!m.swapDrag)item.querySelector('.tab-title')?.click();},450);});
+   strip.addEventListener('dragleave',e=>{if(!strip.contains(e.relatedTarget))clearContent();});strip.addEventListener('drop',e=>{
+    // Native Finder files continue to the existing document-opening listener.
+-   if(['darwin','win32'].includes(N.platform)&&e.isTrusted===true&&typeof N.dropDocuments==='function'&&Array.from(e.dataTransfer?.types||[]).includes('Files')){clearContent();return;}
++   if(N.platform==='darwin'&&e.isTrusted===true&&typeof N.dropDocuments==='function'&&Array.from(e.dataTransfer?.types||[]).includes('Files')){clearContent();return;}
+    e.preventDefault();clearContent();
+   });window.addEventListener('blur',clearContent);
+   const ro=new ResizeObserver(fit);ro.observe($('.toolbar'));ro.observe(strip);const mo=new MutationObserver(records=>{if(records.some(r=>r.type==='childList'&&r.target===strip||r.type==='attributes'&&r.target.classList.contains('tab-item')))fit();});mo.observe(strip,{childList:true,subtree:true,attributes:true,attributeFilter:['style','hidden','class']});refresh();

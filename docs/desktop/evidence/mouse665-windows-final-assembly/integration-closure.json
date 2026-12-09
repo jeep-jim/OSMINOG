@@ -1,0 +1,117 @@
+{
+  "schema": 1,
+  "status": "INTEGRATED_SOURCE_CLOSURE_VERIFIED; NOT_RELEASE_READY",
+  "base": "590ffcef4426a73d904ca66beedc3ec12a19218f",
+  "beforeDrawer": "bea613d2dca69c4c2ae55c7c0b315132f2f23bb9",
+  "codeHead": "ca70d01324d00ce8849a9d10a3988052fd564f1f",
+  "codeTree": "60cb04d4d128b720cb612957a745281ce30a0122",
+  "approvedProof": "c270bf3543abe9863277e0d9625c29d5b7b82cf3",
+  "approvedDrawer": "3add68e1b90515f41b6977bd1b5699eb2d1a64f7",
+  "noMergeConflicts": true,
+  "onlyAutomaticSharedUnion": "tools/test_mouse665_windows_owner_evidence.py",
+  "sourceCounts": {
+    "all": 2202,
+    "packaged": 622,
+    "renderer": 309
+  },
+  "changedCodePathsFrom590": [
+    "desktop/mouse-665-windows-fullscreen-smoke.cjs",
+    "desktop/mouse-665-windows-gesture-smoke.cjs",
+    "desktop/mouse-665-windows-owner.test.cjs",
+    "desktop/mouse-room-tabs.test.cjs",
+    "desktop/mouse/room-tabs.css",
+    "tools/mouse-room-tabs-ui-check.cjs",
+    "tools/mouse665-windows-fullscreen-evidence.py",
+    "tools/mouse665-windows-gestures-evidence.py",
+    "tools/mouse665-windows-renderer-evidence.py",
+    "tools/mouse665-windows-renderer.cjs",
+    "tools/test_mouse665_windows_owner_evidence.py",
+    "tools/test_mouse665_windows_renderer_evidence.py"
+  ],
+  "allOther590PathsRetainedAndUnchangedExceptAppendOnlyDocs": true,
+  "runtime04250Exact": [
+    "desktop/mouse-gesture-feedback.cjs",
+    "desktop/mouse-gesture.cjs",
+    "desktop/mouse-gesture.test.cjs",
+    "desktop/mouse/browser.js",
+    "desktop/mouse/desktop-gesture.js",
+    "desktop/mouse/desktops.js"
+  ],
+  "proofExactExceptTestUnion": [
+    "desktop/mouse-665-windows-gesture-smoke.cjs",
+    "desktop/mouse-665-windows-owner.test.cjs",
+    "tools/mouse665-windows-gestures-evidence.py",
+    "tools/test_mouse665_windows_owner_evidence.py"
+  ],
+  "drawerExactExceptTestUnion": [
+    "desktop/mouse-665-windows-fullscreen-smoke.cjs",
+    "desktop/mouse-room-tabs.test.cjs",
+    "desktop/mouse/room-tabs.css",
+    "tools/mouse-room-tabs-ui-check.cjs",
+    "tools/mouse665-windows-fullscreen-evidence.py",
+    "tools/mouse665-windows-renderer-evidence.py",
+    "tools/mouse665-windows-renderer.cjs",
+    "tools/test_mouse665_windows_owner_evidence.py",
+    "tools/test_mouse665_windows_renderer_evidence.py"
+  ],
+  "sharedFunctions": {
+    "relation": "exact additive c270 + two 3add insertion blocks",
+    "bytes": 52848,
+    "sha256": "7facc474f30534bed864596caaf7c690e8f56773e5ddd343b6e1707d893e477c",
+    "c270FunctionsAndMethodsExact": 28,
+    "drawerFunctionsAndMethodsExact": 21,
+    "combinedFunctionsAndMethods": 30,
+    "duplicateQualifiedNames": false
+  },
+  "originalEvidenceFilesPreserved": 77,
+  "originalEvidenceBytesPreserved": 4062023,
+  "priorProofAndDrawerEvidenceFilesExact": 69,
+  "sourceAndNativeBuildWorkflowUnchanged": true,
+  "bothRendererSourceMapsAndExtraListsExact": true,
+  "testExecutions": 0,
+  "wholePreflightExecuted": false,
+  "actualChromiumExecuted": false,
+  "actualWindowsExecuted": false,
+  "newAcceptedMacParent": false,
+  "remoteRefChanged": false,
+  "ciActivated": false,
+  "publisherOrPinChanged": false,
+  "openFollowups": [
+    {
+      "kind": "source-level native close lifetime risk",
+      "path": "desktop/mouse-665-windows-fullscreen-smoke.cjs",
+      "observation": "The approved source reads target.view.webContents after awaiting the native close click. Mac owner reports an actual analogous post-close failure. Windows has not executed this candidate.",
+      "resolution": "Await the separately frozen Mac follow-up and root-approved Windows applicability; no unreviewed change made here"
+    },
+    {
+      "kind": "release prerequisites",
+      "observation": "Actual accepted Mac source and complete Windows source/renderer/native/package gates remain required. No new Mac source parent was attached."
+    }
+  ],
+  "artifacts": {
+    "source-map.json": {
+      "bytes": 337851,
+      "sha256": "db3c0e2521baa817586e33ad2af688a0f82e322d48ba27e9dd7b19fa1d6088a2"
+    },
+    "packaged-map.json": {
+      "bytes": 93010,
+      "sha256": "7c2303f01a857e9a460cd5eb2c3dce1448e3bbf9d3ee11cf3517bc05b24baff9"
+    },
+    "renderer-map.json": {
+      "bytes": 44868,
+      "sha256": "ca5c588e46e2a1abb69b454dc7f151ab002d4b83da28a0f1398fea8a02f3862e"
+    },
+    "approved-path-bindings.json": {
+      "bytes": 3805,
+      "sha256": "a9e5b1f23a7561c1e75d4f7fafd38c4e8a6eecee4c13a4f1559e0ec72c47a8d7"
+    },
+    "retained-prior-evidence.json": {
+      "bytes": 17657,
+      "sha256": "ba91444c5dd5bdf5c3eb24fd0a1f49725c46f74bd96af9ba5c5646b6c367235c"
+    }
+  },
+  "verificationScript": {
+    "bytes": 10255,
+    "sha256": "d4cbd702c3c7122f41c61f7ffe662f8ed2a378ccddd5974fcc56c4925c9d5af1"
+  }
+}

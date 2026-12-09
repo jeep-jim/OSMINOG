@@ -1,0 +1,50 @@
+{
+  "schema": 1,
+  "decision": "NARROW_PORT_MATRIX_WITH_DRAWER_AND_PROOF_INTEGRATION_PENDING",
+  "scope": "Read-only exact Git source review; no suites, checkout/index/ref/activation changes",
+  "oldMac": "2d9230e32e9f6a58782b0db0c313d2c172363121",
+  "finalMac": "2f76514f684e556b260f61ec2296831017306d2e",
+  "windowsBase": "590ffcef4426a73d904ca66beedc3ec12a19218f",
+  "windowsTree": "96103092b6877a24a781d5657bb4ab994871d3ad",
+  "sharedMergeBase": "3be3fd9179bef4f51c083b4a8d33d51bbf9208d8",
+  "changedMacPaths": 37,
+  "classificationCounts": {
+    "alreadyExact": 4,
+    "alreadyPlatformAdapted": 4,
+    "drawerSharedPathsNeedPort": 3,
+    "MacSpecificPathsUseWindowsAdapters": 26
+  },
+  "conclusions": [
+    "Default Translate backend/default descriptor/CRX/backend tests are byte-exact; plugin UI/styles/store manager match after only explicit platform selector normalization.",
+    "Windows bootstrap unknown-private admission is present; index HTML differs only in the product title, preserving the entry and initial hidden state.",
+    "Missing product port: both the opaque room drawer root and its button/select controls lack backdrop-filter:none and prefixed reset; loaded shared CSS still defines dialog22/button14 blur.",
+    "Missing verification port: Windows room driver/readers lack four theme drawer surfaces, exact three-card membership/control completeness and ordinary-control contrast witnesses. Preserve Windows renderer marker, full raw source closure and its reserved control gap.",
+    "The six runtime04250 dependency files already match590 exactly. Four accepted Windows proof files at c270 differ from590 and require separate integration; peer approval is referenced, not repeated.",
+    "Mac sole-created-tab close witness is a Mac-installed adapter change. Windows capacity already chooses the one actual new ID and uses Ctrl+T; the remaining last-child text belongs to a Darwin-only legacy helper.",
+    "Mac Keychain closed admission, predecessor64 avatar diagnostics, CGEvent/AppKit helpers and Mac source/workflow metadata are not replacements for Windows owned-process/User32/upgrade/capture adapters.",
+    "The new-tab start code is unchanged in Mac18-to19; Windows retains exact start.js and platform-only start CSS/icon differences with an explicit win32 renderer driver."
+  ],
+  "integrationBoundary": "Root/native peer own full merge-tree/conflict audit. This matrix proves selected source equality and missing port scope, not a clean merge or a ready Windows candidate.",
+  "files": [
+    {
+      "path": "/mouse65-artifacts/source19-windows-port-review/source-map.json",
+      "bytes": 49112,
+      "sha256": "efb2eb2f8b0d88b93b650849120a203dfd8d6e9d37094a731ca9f3b7d6d0b637"
+    },
+    {
+      "path": "/mouse65-artifacts/source19-windows-port-review/normalized-ports.json",
+      "bytes": 4772,
+      "sha256": "3c67c01c940cb816a12b758c14fd60c9982a1bb0faf7fc8b9ab61d9c482112dd"
+    },
+    {
+      "path": "/mouse65-artifacts/source19-windows-port-review/same-room-dependencies.json",
+      "bytes": 7395,
+      "sha256": "2ea3c88ce1022bef24d9784191cd6de230a46bba560b3e29fdfb0a807d91ccd7"
+    }
+  ],
+  "limits": [
+    "No actual Windows or Mac runtime, Chromium render, OS input, package, native gate or publisher acceptance was performed.",
+    "No full audit of all historical Windows/common differences; only the new Mac37 paths and explicitly named dependencies/counterparts were inspected.",
+    "Default Translate helper distinguishes installed packaged-extension behavior from real translation and live Store downloads; those runtime claims remain pending."
+  ]
+}

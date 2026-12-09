@@ -1,0 +1,75 @@
+{
+  "schema": 1,
+  "scope": "Synthetic pure drawer component refusals and exact CSS source; no installed/browser execution",
+  "base": "590ffcef4426a73d904ca66beedc3ec12a19218f",
+  "originalReaderSha256": "e33299156895bdbaad02fbb8e118eae9a2bc884db55014f845ebf359f31ee0d2",
+  "newReaderSha256": "baae13fb35503a1c0e42f34ab09b3696ef2e4c339a6cfd4dd210d38e60790517",
+  "fixtureSha256": "5ae9b07baa8537f63931e44798401851a44de4fdeda34ed613ff688035ca2668",
+  "independentExpectedIds": [
+    "0",
+    "1",
+    "2",
+    "3",
+    "4",
+    "5",
+    "6",
+    "7",
+    "8",
+    "9",
+    "10",
+    "11"
+  ],
+  "results": [
+    {
+      "case": "complete",
+      "original590": {
+        "accepted": true
+      },
+      "port": {
+        "accepted": true
+      }
+    },
+    {
+      "case": "root-and-child-blur",
+      "original590": {
+        "accepted": true
+      },
+      "port": {
+        "accepted": false,
+        "error": "opaque room drawer must not sample the live-page backdrop"
+      }
+    },
+    {
+      "case": "self-consistent-omitted-last-card",
+      "original590": {
+        "accepted": true
+      },
+      "port": {
+        "accepted": false,
+        "error": "every actual outside identity and its complete order are required"
+      }
+    },
+    {
+      "case": "self-consistent-foreign-card",
+      "original590": {
+        "accepted": true
+      },
+      "port": {
+        "accepted": false,
+        "error": "every actual outside identity and its complete order are required"
+      }
+    }
+  ],
+  "css": {
+    "original590RequiredRulesPresent": [
+      false,
+      false
+    ],
+    "portRequiredRulesPresent": [
+      true,
+      true
+    ]
+  },
+  "actualNative": false,
+  "actualChromium": false
+}

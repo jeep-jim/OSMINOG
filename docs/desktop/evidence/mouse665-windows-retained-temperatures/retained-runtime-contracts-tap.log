@@ -1,0 +1,88 @@
+TAP version 13
+# Subtest: visual update snapshots retain the actual app version and never construct transport or installer inputs
+ok 1 - visual update snapshots retain the actual app version and never construct transport or installer inputs
+  ---
+  duration_ms: 12.070537
+  type: 'test'
+  ...
+# Subtest: circular update gate rejects square clipping, weak backdrop, displaced logo, hidden actions and non-native hit targets
+ok 2 - circular update gate rejects square clipping, weak backdrop, displaced logo, hidden actions and non-native hit targets
+  ---
+  duration_ms: 6.458931
+  type: 'test'
+  ...
+# Subtest: Mac update gate keeps every curved text action on the rim in all existing updater states
+ok 3 - Mac update gate keeps every curved text action on the rim in all existing updater states
+  ---
+  duration_ms: 1.998889
+  type: 'test'
+  ...
+# Subtest: Mac update gate rejects icon buttons, missing arc labels and actions moved inside the core
+ok 4 - Mac update gate rejects icon buttons, missing arc labels and actions moved inside the core
+  ---
+  duration_ms: 5.175569
+  type: 'test'
+  ...
+# Subtest: Mac update information is centered inside the circle and returns through its annular Back button
+ok 5 - Mac update information is centered inside the circle and returns through its annular Back button
+  ---
+  duration_ms: 1.884977
+  type: 'test'
+  ...
+# Subtest: OS witnesses use existing circle surfaces and avoid the mascot and circular edges
+ok 6 - OS witnesses use existing circle surfaces and avoid the mascot and circular edges
+  ---
+  duration_ms: 0.774025
+  type: 'test'
+  ...
+# Subtest: same-version presentation opens through native settings with the announcement button hidden and retains the modal handoff
+ok 7 - same-version presentation opens through native settings with the announcement button hidden and retains the modal handoff
+  ---
+  duration_ms: 8.170026
+  type: 'test'
+  ...
+# Subtest: an aborted native presentation run restores every original updater state key without calling the real updater
+ok 8 - an aborted native presentation run restores every original updater state key without calling the real updater
+  ---
+  duration_ms: 1.327538
+  type: 'test'
+  ...
+# Subtest: first themed edit migrates the installed colors without sharing mutable tone sets or changing other settings
+ok 9 - first themed edit migrates the installed colors without sharing mutable tone sets or changing other settings
+  ---
+  duration_ms: 2.9439
+  type: 'test'
+  ...
+# Subtest: selected theme drives shell text, neutral surfaces, native page payloads and Glass independently of its base scheme
+ok 10 - selected theme drives shell text, neutral surfaces, native page payloads and Glass independently of its base scheme
+  ---
+  duration_ms: 10.747606
+  type: 'test'
+  ...
+# Subtest: fresh loaders restore all three tone sets while private edits and invalid writes leave saved bytes unchanged
+ok 11 - fresh loaders restore all three tone sets while private edits and invalid writes leave saved bytes unchanged
+  ---
+  duration_ms: 11.207809
+  type: 'test'
+  ...
+# Subtest: per-theme preferences stay local through deployed sync v1, cold restore and incoming color changes
+ok 12 - per-theme preferences stay local through deployed sync v1, cold restore and incoming color changes
+  ---
+  duration_ms: 14.233863
+  type: 'test'
+  ...
+# Subtest: shipped controls and theme switching restore three independent values, presets and resets without replacing controls
+ok 13 - shipped controls and theme switching restore three independent values, presets and resets without replacing controls
+  ---
+  duration_ms: 89.627191
+  type: 'test'
+  ...
+1..13
+# tests 13
+# suites 0
+# pass 13
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 289.724413

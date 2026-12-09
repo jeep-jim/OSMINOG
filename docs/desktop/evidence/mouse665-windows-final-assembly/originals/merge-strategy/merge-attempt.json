@@ -1,0 +1,69 @@
+{
+  "schema": 1,
+  "provisional": true,
+  "mergeDirection": "Windows590 receives Mac4d",
+  "heads": {
+    "windows": {
+      "commit": "590ffcef4426a73d904ca66beedc3ec12a19218f",
+      "tree": "96103092b6877a24a781d5657bb4ab994871d3ad",
+      "parents": "24a692f3935d503c1459402affdcd14ec3661b4d"
+    },
+    "mac": {
+      "commit": "4d664d3677bb49662e9d2eeecb906164f7aa5b69",
+      "tree": "09ccc9ca14f5e29d01e07505234a053a117533c6",
+      "parents": "2d9230e32e9f6a58782b0db0c313d2c172363121"
+    }
+  },
+  "mergeBases": [
+    "3be3fd9179bef4f51c083b4a8d33d51bbf9208d8"
+  ],
+  "divergentCounts": {
+    "windowsOnly": 128,
+    "macOnly": 2
+  },
+  "mergeTree": {
+    "command": [
+      "git",
+      "merge-tree",
+      "--write-tree",
+      "--messages",
+      "-z",
+      "590ffcef4426a73d904ca66beedc3ec12a19218f",
+      "4d664d3677bb49662e9d2eeecb906164f7aa5b69"
+    ],
+    "exitCode": 1,
+    "tree": "2c6b1eb6ef79bd26efde2a481d8504adb2303e31",
+    "elapsedSeconds": 0.27890720399591373,
+    "stdout": {
+      "bytes": 20988,
+      "sha256": "c17a373d3b165c88dc8c07ddc3cdd159d1ba720917c4603529f0e206c129f0af"
+    },
+    "stderr": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "nulFields": 374
+  },
+  "metadataBefore": {
+    "HEAD": {
+      "bytes": 50,
+      "sha256": "2b7747c277a618575049be392fbdec797d03b68a20b1eda3918a3ad7dc96cc28"
+    },
+    "index": {
+      "bytes": 453759,
+      "sha256": "ec93f4b40a27e73c98e09a623a7884843ae4e0fdab766e43af8af46baf666a59"
+    }
+  },
+  "metadataAfter": {
+    "HEAD": {
+      "bytes": 50,
+      "sha256": "2b7747c277a618575049be392fbdec797d03b68a20b1eda3918a3ad7dc96cc28"
+    },
+    "index": {
+      "bytes": 453759,
+      "sha256": "ec93f4b40a27e73c98e09a623a7884843ae4e0fdab766e43af8af46baf666a59"
+    }
+  },
+  "workingTreeIndexOrRefsMutatedByReviewer": false,
+  "releaseOrNativeAccepted": false
+}

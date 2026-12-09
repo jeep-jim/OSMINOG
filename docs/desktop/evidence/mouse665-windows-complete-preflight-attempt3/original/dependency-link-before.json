@@ -1,0 +1,19 @@
+{
+  "schema": 1,
+  "observedAt": "2026-12-08T16:04:53.661778+00:00",
+  "path": "/mouse65-artifacts/windows65-final/desktop/node_modules",
+  "existingBorrowedLink": true,
+  "createdByThisAttempt": false,
+  "target": "/workspace/scratch/14a9143b77c0/OSMINOG/desktop/node_modules",
+  "linkIdentity": {
+    "device": 34,
+    "inode": 15633,
+    "mode": 41471
+  },
+  "targetIdentity": {
+    "device": 65040,
+    "inode": 793450,
+    "mode": 16877
+  },
+  "cleanupAuthorized": "Remove only this exact borrowed symlink after runner completion; target untouched"
+}

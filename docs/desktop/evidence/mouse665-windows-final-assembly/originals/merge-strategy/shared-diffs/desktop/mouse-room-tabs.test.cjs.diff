@@ -1,0 +1,396 @@
+diff --git a/desktop/mouse-room-tabs.test.cjs b/desktop/mouse-room-tabs.test.cjs
+index 53210fde..58f59c2d 100644
+--- a/desktop/mouse-room-tabs.test.cjs
++++ b/desktop/mouse-room-tabs.test.cjs
+@@ -3,9 +3,107 @@ const test=require('node:test'),assert=require('node:assert/strict');
+ const Room=require('./mouse/room-tabs.js'),L=require('./mouse/layout.js'),createDOM=require('./testfixtures/mouse-account-dom.cjs');
+ const vm=require('node:vm'),{prepareLiteralRoomLocale}=require('../tools/mouse-room-tabs-ui-check.cjs');
+ 
++function drawerSurfaceFixture({color='rgb(25, 33, 46)',opacity='1',backdrop='none',prefixed=false,prefixedValue=prefixed?'none':'',controlBackdrop='none',controlPrefixedValue=prefixed?'none':''}={}){
++ const fs=require('node:fs'),path=require('node:path'),source=fs.readFileSync(path.join(__dirname,'mouse-665-fullscreen-smoke.cjs'),'utf8');
++ const begin=source.indexOf('function drawerReadback(){'),end=source.indexOf('\n\nmodule.exports=async function fullscreenSmoke',begin);assert.ok(begin>=0&&end>begin);
++ const rect=(x,y,width,height)=>({x,y,width,height,right:x+width,bottom:y+height});
++ const controls=[],makeControl=(kind,card,bounds)=>{const item={tagName:'BUTTON',id:kind==='drawer-close'?'room-tabs-close':'',dataset:kind.startsWith('view-')?{roomView:kind.slice(5)}:{},getBoundingClientRect:()=>bounds,closest(selector){assert.equal(selector,'.room-tab-row');return card;},hasAttribute(name){return name==='data-room-tab-'+kind;}};controls.push(item);return item;};
++ for(const kind of ['view-list','view-grid','drawer-close'])makeControl(kind,null,rect(controls.length*32,-36,28,28));
++ const cards=Array.from({length:12},(_,i)=>{const card={dataset:{tab:String(i)},getBoundingClientRect:()=>rect(0,i*90,300,88)},open=makeControl('open',card,rect(2,i*90+2,220,84)),place=makeControl('place',card,rect(232,i*90+22,28,36)),close=makeControl('close',card,rect(266,i*90+20,32,40));card.querySelector=selector=>selector==='.room-tab-close'?close:{getBoundingClientRect:()=>rect(230,i*90+20,68,40)};return card;});
++ const panel={open:true,tagName:'DIALOG',querySelectorAll(selector){assert.ok(['button,select','.room-tab-row'].includes(selector));return selector==='button,select'?controls:cards;}},list={scrollHeight:1080,clientHeight:400,scrollWidth:300,clientWidth:300,scrollTop:0,getBoundingClientRect:()=>rect(0,0,300,400),querySelectorAll(selector){assert.equal(selector,'.room-tab-row');return cards;}},ordinary={},ordinaryButton={},reads=[];
++ const document={documentElement:{dataset:{theme:'dark',themeChoice:'dark'}},querySelector(selector){const elements={'#room-tabs-panel':panel,'.room-tabs-list':list,'#website-dialog':ordinary,'#website-dialog button':ordinaryButton};assert.ok(Object.hasOwn(elements,selector));return elements[selector];}};
++ const getComputedStyle=node=>{reads.push(node===panel?'panel':node===list?'list':node===ordinary?'ordinary':node===ordinaryButton?'ordinary-button':'control-'+controls.indexOf(node));assert.ok([panel,list,ordinary,ordinaryButton].includes(node)||controls.includes(node));return node===list?{overflowY:'auto'}:{backgroundColor:color,backgroundImage:'none',opacity,borderRadius:'17px',backdropFilter:node===panel?backdrop:node===ordinary?'blur(22px) saturate(1.15)':node===ordinaryButton?'blur(14px) saturate(1.15)':controlBackdrop,getPropertyValue(name){assert.equal(name,'-webkit-backdrop-filter');return node===panel?prefixedValue:node===ordinaryButton?(prefixed?'blur(14px) saturate(1.15)':''):controlPrefixedValue;}};};
++ const CSS={supports(name,value){assert.equal(name,'-webkit-backdrop-filter');assert.equal(value,'none');return prefixed;}};
++ const api=vm.runInNewContext(source.slice(begin,end)+'\n({drawerReadback,assertDrawer})',{document,getComputedStyle,CSS,assert});
++ return{api,reads,controls,environment:{document,getComputedStyle,CSS}};
++}
++
++test('installed drawer readback records actual computed paint and unsupported prefixed properties without normalizing them',()=>{
++ for(const color of ['rgb(255, 255, 255)','rgb(25, 33, 46)','rgb(34, 42, 61)'])for(const prefixed of [false,true]){
++  const f=drawerSurfaceFixture({color,prefixed}),row=f.api.drawerReadback();f.api.assertDrawer(row);
++  assert.equal(row.surface.backgroundColor,color);assert.equal(row.surface.webkitBackdropFilterSupported,prefixed);assert.equal(row.surface.webkitBackdropFilter,prefixed?'none':'');assert.deepEqual(f.reads,['panel','list',...f.controls.map((_,i)=>'control-'+i)]);assert.equal(row.controls.items.length,3+3*12);assert.equal(row.controls.items.at(-3).rowId,'11');assert.equal(row.controls.items.at(-3).bounds.y,992,'Offscreen controls are observed too');
++ }
++ const entering=drawerSurfaceFixture({opacity:'0.25'}),row=entering.api.drawerReadback();entering.api.assertDrawer(row);assert.equal(row.surface.opacity,'0.25','Passive paint proof preserves the existing opening animation');
++});
++
++test('drawer control guard refuses the remaining generic button blur and incomplete or foreign control receipts',()=>{
++ for(const options of [{controlBackdrop:'blur(14px) saturate(1.15)'},{prefixed:true,controlPrefixedValue:'blur(14px)'},{prefixed:false,controlPrefixedValue:'none'}]){const f=drawerSurfaceFixture(options);assert.throws(()=>f.api.assertDrawer(f.api.drawerReadback()));}
++ const f=drawerSurfaceFixture(),original=f.api.drawerReadback();
++ for(const change of [row=>delete row.controls,row=>row.controls.items.pop(),row=>row.controls.items[0].index=false,row=>row.controls.items[5].rowId='foreign',row=>row.controls.items[3].kind='close',row=>row.controls.webkitBackdropFilterSupported=0,row=>row.controls.items[3].bounds.right+=1,row=>row.controls.items[3].bounds.x=-10,row=>row.controls.items[5].bounds.y+=1]){const row=JSON.parse(JSON.stringify(original));change(row);assert.throws(()=>f.api.assertDrawer(row));}
++});
++
++test('only Darwin opaque drawer controls override the shared button material',()=>{
++ const fs=require('node:fs'),path=require('node:path'),css=fs.readFileSync(path.join(__dirname,'mouse/room-tabs.css'),'utf8'),shared=fs.readFileSync(path.join(__dirname,'mouse/mac-polish.css'),'utf8');
++ const rule=css.match(/:root\[data-platform=darwin\] #room-tabs-panel :is\(button,select\)\{([^}]+)\}/);assert.ok(rule);assert.equal(rule[1],'backdrop-filter:none;-webkit-backdrop-filter:none');
++ assert.match(shared,/button,select\{[^}]*backdrop-filter:blur\(14px\) saturate\(1\.15\);-webkit-backdrop-filter:blur\(14px\) saturate\(1\.15\)/);assert.match(shared,/dialog\{[^}]*backdrop-filter:blur\(22px\) saturate\(1\.15\)/);
++});
++
++test('existing renderer appearance probe observes every drawer control and retains the ordinary button material',async()=>{
++ const fs=require('node:fs'),path=require('node:path'),source=fs.readFileSync(path.join(__dirname,'../tools/mouse-room-tabs-ui-check.cjs'),'utf8'),begin=source.indexOf('async function drawerSurfaceReadback(page,expectedIds){'),end=source.indexOf('\nasync function drawerScrollReadback',begin);assert.ok(begin>=0&&end>begin);const expectedIds=Array.from({length:12},(_,i)=>String(i));
++ for(const prefixed of [false,true]){const f=drawerSurfaceFixture({prefixed}),read=vm.runInNewContext(source.slice(begin,end)+'\ndrawerSurfaceReadback',{...f.environment,assert}),value=await read({evaluate:async fn=>fn()},expectedIds);assert.equal(value.controls.items.length,39);assert.equal(value.ordinaryButtonBackdrop,'blur(14px) saturate(1.15)');assert.equal(f.reads.filter(name=>name.startsWith('control-')).length,39);}
++ for(const options of [{controlBackdrop:'blur(14px) saturate(1.15)'},{prefixed:0}]){const f=drawerSurfaceFixture(options),read=vm.runInNewContext(source.slice(begin,end)+'\ndrawerSurfaceReadback',{...f.environment,assert});await assert.rejects(()=>read({evaluate:async fn=>fn()},expectedIds));}
++ const f=drawerSurfaceFixture(),read=vm.runInNewContext(source.slice(begin,end)+'\ndrawerSurfaceReadback',{...f.environment,assert});for(const ids of [[],expectedIds.slice(1),expectedIds.map(id=>id==='0'?'foreign':id)])await assert.rejects(()=>read({evaluate:async fn=>fn()},ids));
++});
++
++test('installed drawer guard refuses the original generic dialog blur and altered opaque surface evidence',()=>{
++ for(const options of [{backdrop:'blur(22px) saturate(1.15)'},{prefixed:true,prefixedValue:'blur(22px)'},{prefixed:false,prefixedValue:'none'},{prefixed:0},{color:'rgba(25, 33, 46, 0.9)'},{color:'rgb(256, 33, 46)'},{opacity:1},{opacity:''}]){
++  const f=drawerSurfaceFixture(options);assert.throws(()=>f.api.assertDrawer(f.api.drawerReadback()));
++ }
++ const f=drawerSurfaceFixture(),row=f.api.drawerReadback();delete row.surface;assert.throws(()=>f.api.assertDrawer(row));
++});
++
++test('room drawer keeps an opaque root panel palette for light dark and glass temperature extremes',()=>{
++ const A=require('./mouse/appearance.js');
++ for(const theme of ['light','dark'])for(const glass of [false,true])for(const n of [-100,0,100]){
++  const value=A.normalize({glass:{top:glass,bottom:glass},themeTones:{light:{whiteTemperature:n},dark:{blackTemperature:n,blackTone:n===-100?0:n===100?100:55},glass:{whiteTemperature:n,blackTemperature:n,blackTone:55}}});
++  const palette=A.themePalette(value,theme),panel=palette?.panel||(theme==='light'?'#FFFFFF':'#19212E');assert.match(panel,/^#[0-9A-F]{6}$/);
++ }
++});
++
+ function deferred(){let resolve;const promise=new Promise(done=>{resolve=done;});return{promise,resolve};}
++
++function installedRoomCloseFixture(change={}){
++ const fs=require('node:fs'),path=require('node:path'),Order=require('./mouse/mouse-613-ui.js'),source=fs.readFileSync(path.join(__dirname,'mouse-665-ui-smoke.cjs'),'utf8');
++ const begin=source.indexOf('const added=await state()'),end=source.indexOf("await click('#room-tabs-close');await until(()=>js('!document.querySelector(\"#room-tabs-panel\").open'),'close outside drawer after removal');",begin);
++ assert.ok(begin>=0&&end>begin);
++ const first='11111111-1111-4111-8111-111111111111',second='22222222-2222-4222-8222-222222222222',outside='33333333-3333-4333-8333-333333333333',fresh='44444444-4444-4444-8444-444444444444',ids=[first,second,outside];
++ const m={desktopId:'desk-3',tree:L.preset(2),slots:{p1:first,p2:second},pinnedPanes:{},active:'p1',classicTabId:'',tabOrder:[...ids],state:{desktopId:'desk-3',tabs:ids.map(id=>({id,lane:'main'}))}};
++ const state=()=>({layout:{tree:structuredClone(m.tree),slots:{...m.slots},active:m.active,pins:{...m.pinnedPanes}},desktopId:m.desktopId,ids:m.state.tabs.map(tab=>tab.id).sort(),order:[...m.tabOrder],classic:m.classicTabId,count:Room.partition(m,L,Order.ordered(m.state.tabs,m.tabOrder)).outside.length,header:Order.headerTabs(m,L,Order.ordered(m.state.tabs,m.tabOrder),true).tabs.map(tab=>tab.id)});
++ const before=state();m.state.tabs.push({id:fresh,lane:'main'});const placement=Room.newPlacement(m,L,fresh,{width:1024,height:570,gap:8});assert.ok(placement);
++ m.tree=placement.tree;m.slots=placement.slots;m.active=placement.active;m.classicTabId=fresh;
++ m.tabOrder=Order.insertAtRoomBoundary(m.state.tabs,m.tabOrder,fresh,L.leaves(m.tree).map(pane=>m.slots[pane]));
++ assert.deepEqual(m.tabOrder,[first,second,fresh,outside],'Use the real product boundary insertion, which puts the retained outside tab last');
++ if(change.classic)m.classicTabId=change.classic==='old'?outside:change.classic;
++ if(change.lost)m.state.tabs=m.state.tabs.filter(tab=>tab.id!==outside);
++ if(change.extra)m.state.tabs.push({id:'55555555-5555-4555-8555-555555555555',lane:'main'});
++ const browser={tabs:new Map(m.state.tabs.map(tab=>[tab.id,tab]))},closed=[],calls=[];let opened=false;
++ const rows=()=>Room.partition(m,L,Order.ordered(m.state.tabs,m.tabOrder)).outside.map(tab=>{const row={dataset:{tab:tab.id}};row.close={closest:()=>row};return row;});
++ const document={querySelectorAll(selector){
++  if(selector==='#room-tabs-panel .room-tab-row:last-child')return rows().slice(-1);
++  const id=/\[data-tab=("(?:\\.|[^"])*")\]/.exec(selector);assert.ok(id,selector);if(change.missing)return[];
++  return rows().filter(row=>row.dataset.tab===(change.foreign?outside:JSON.parse(id[1]))).map(row=>selector.endsWith('[data-room-tab-close]')?row.close:row);
++ },querySelector(selector){if(selector==='#room-tabs-button')return{dataset:{count:String(state().count)}};return this.querySelectorAll(selector)[0]||null;}};
++ const context=vm.createContext({m,L,document,before,state,browser,config:{outsideId:outside},desktopService:{bank:{members:Object.fromEntries(m.state.tabs.map(tab=>[tab.id,'desk-3']))}},tab:id=>m.state.tabs.find(tab=>tab.id===id),reconcile(){},renderTree(){},save(){},applySide(){},restorePane(){assert.fail('No fullscreen fixture')},assert:{...assert,deepEqual:(a,b,message)=>assert.deepEqual(structuredClone(a),structuredClone(b),message)},
++  open:async()=>{opened=true;calls.push('open');},
++  click:async selector=>{calls.push(selector);if(selector==='#return-to-grid'){m.classicTabId='';return;}assert.equal(opened,true);const matches=document.querySelectorAll(selector);assert.equal(matches.length,1);const id=matches[0].closest('.room-tab-row').dataset.tab;closed.push(id);browser.tabs.delete(id);m.state.tabs=m.state.tabs.filter(tab=>tab.id!==id);m.tabOrder=m.tabOrder.filter(tab=>tab!==id);},
++  until:async(read,label)=>{const value=await read();assert.ok(value,label);return value;}
++ });
++ context.js=code=>vm.runInContext(code,context);
++ const browserSource=fs.readFileSync(path.join(__dirname,'mouse/browser.js'),'utf8'),layout=browserSource.split('\n').find(line=>line.startsWith(' function changeLayout('));assert.ok(layout);
++ vm.runInContext(layout+'\nglobalThis.MouseTest={model:m,changeLayout};',context);
++ return{run:()=>vm.runInContext('(async()=>{'+source.slice(begin,end)+'})()',context),before,state,closed,calls,fresh,outside};
++}
++
++test('installed room close follows the new live ID instead of the last outside row',async()=>{
++ const f=installedRoomCloseFixture();await f.run();assert.deepEqual(f.closed,[f.fresh]);assert.ok(f.state().ids.includes(f.outside));assert.deepEqual(f.state().ids,f.before.ids);
++ assert.equal(f.calls.at(-1),'#room-tabs-panel .room-tab-row[data-tab="'+f.fresh+'"] [data-room-tab-close]');
++ for(const change of [{classic:'old'},{lost:true},{extra:true},{missing:true},{foreign:true}]){
++  const invalid=installedRoomCloseFixture(change);await assert.rejects(invalid.run());assert.deepEqual(invalid.closed,[],'Invalid identity or row must be refused before the real close input');
++ }
++});
++
+ function model(){return{ready:true,desktopId:'desk-3',locale:'ru',theme:'dark',tree:L.preset(1),slots:{p1:'placed'},pinnedPanes:{},active:'p1',state:{desktopId:'desk-3',tabs:[{id:'placed',lane:'main',url:'https://placed.test'},{id:'outside',lane:'main',url:'https://outside.test'},{id:'side',lane:'side',url:'https://side.test'}],desktops:{items:[{id:'desk-3',name:'Стол 3'}]}}};}
+-function fixture({requestThumbnail,platform='darwin'}={}){
++function fixture({requestThumbnail}={}){
+  const document=createDOM();document.addEventListener=()=>{};document.defaultView={addEventListener(){}};
+  // Only the DOM operations the real drawer adds to the shared controller fixture.
+  const prototype=Object.getPrototypeOf(document.body);
+@@ -17,7 +115,7 @@ function fixture({requestThumbnail,platform='darwin'}={}){
+  Object.defineProperty(prototype,'src',{configurable:true,get(){return this.getAttribute('src')||'';},set(value){this.setAttribute('src',value);}});
+  const m=model(),started=deferred(),finish=deferred(),calls=[],errors=[];let clearPreviews;
+ 
+- const api=Room.create({N:{platform,desktops:requestThumbnail,onPreviewsCleared:fn=>{clearPreviews=fn;}},model:m,L,tabs:()=>m.state.tabs,document,
++ const api=Room.create({N:{platform:'darwin',desktops:requestThumbnail,onPreviewsCleared:fn=>{clearPreviews=fn;}},model:m,L,tabs:()=>m.state.tabs,document,
+   favicon:()=>{const image=document.createElement('img');image.className='favicon';return image;},
+   openTab:async(id,desk)=>{calls.push({id,desk});started.resolve();await finish.promise;},
+   placeTab(){assert.fail('Opening a row must not place it on the table');},closeTab(){assert.fail('Opening a row must not close its live tab');},
+@@ -25,15 +123,15 @@ function fixture({requestThumbnail,platform='darwin'}={}){
+  return{api,m,started,finish,calls,errors,clearPreviews:()=>clearPreviews(),document,panel:document.querySelector('#room-tabs-panel'),button:document.querySelector('#room-tabs-button')};
+ }
+ 
+-for(const platform of ['darwin','win32']) test('ordinary outside-tab preview closes its drawer without changing the saved table'+' · '+platform,async()=>{
+- const f=fixture({platform}),before=structuredClone({tree:f.m.tree,slots:f.m.slots});await f.api.open();
++test('ordinary outside-tab preview closes its drawer without changing the saved table',async()=>{
++ const f=fixture(),before=structuredClone({tree:f.m.tree,slots:f.m.slots});await f.api.open();
+  const action=f.panel.querySelector('[data-room-tab-open]').onclick();await f.started.promise;
+  assert.equal(f.panel.open,true);f.finish.resolve();await action;
+  assert.equal(f.panel.open,false);assert.equal(f.panel.hidden,true);assert.equal(f.button.getAttribute('aria-expanded'),'false');
+  assert.deepEqual(f.calls,[{id:'outside',desk:'desk-3'}]);assert.deepEqual({tree:f.m.tree,slots:f.m.slots},before);assert.deepEqual(f.errors,[]);
+ });
+-for(const platform of ['darwin','win32']) test('a pending old row preview cannot close a newly reopened drawer in the same room'+' · '+platform,async()=>{
+- const f=fixture({platform});await f.api.open();const action=f.panel.querySelector('[data-room-tab-open]').onclick();await f.started.promise;
++test('a pending old row preview cannot close a newly reopened drawer in the same room',async()=>{
++ const f=fixture();await f.api.open();const action=f.panel.querySelector('[data-room-tab-open]').onclick();await f.started.promise;
+  f.api.close();await f.api.open();assert.equal(f.panel.open,true);assert.equal(f.panel.hidden,false);
+  f.finish.resolve();await action;
+  assert.equal(f.panel.open,true);assert.equal(f.panel.hidden,false);assert.equal(f.button.getAttribute('aria-expanded'),'true');assert.deepEqual(f.errors,[]);
+@@ -55,119 +153,10 @@ test('placement fills empty unpinned panes, respects pins and cannot split beyon
+  m.pinnedPanes={[last]:''};assert.equal(Room.placement(m,L),null);
+ });
+ 
+-async function installedPlacedTabFlow({insertionMode='placed-tab-reorder',platform='win32',version='6.0.64',renderer={platform,version},ownerScope=null,caller65=false,flowSource=null}={}){
+- // Execute the shipped installed flow across a controlled input boundary. The
+- // visible source is selected by the actual production room partition; split
+- // and drop use the real layout model. Native OS delivery remains a CI gate.
+- const fs=require('node:fs'),module={exports:{}},document=createDOM(),events=new Map(),actions=[];
+- document.addEventListener=(type,fn)=>{if(!events.has(type))events.set(type,new Set());events.get(type).add(fn);};
+- document.removeEventListener=(type,fn)=>events.get(type)?.delete(fn);
+- const records=[{id:'a',index:0},{id:'b',index:1}],third={id:'c',index:4},all=[...records,third];
+- const m={...model(),tree:L.preset(2),slots:{p1:'a',p2:'b'},active:'p1',classicTabId:'',swapDrag:false,drag:false,switching:false};
+- m.state.tabs=all.map(record=>({...record,lane:'main'}));let down=false,sourceId=null,sourceNode=null;
+- document.body.classList={contains:()=>m.swapDrag};
+- document.body.innerHTML='<div id="tabstrip"></div><div id="mouse-drag-label"></div><div id="mouse-insert-indicator" data-axis="x"><span class="insert-badge"><svg></svg>Insert</span></div><div class="mouse-drop-insert" data-pane="p2" data-insert-edge="left"></div><div class="mouse-drop-neighbor" data-pane="p1"></div>';
+- const render=()=>{document.querySelector('#tabstrip').innerHTML=Room.partition(m,L,m.state.tabs).placed.map(row=>'<div class="tab-item" data-tab="'+row.id+'"><button class="tab-title">'+row.id+'</button></div>').join('');};render();
+- const context=vm.createContext({document,MouseNative:renderer,MouseTest:{model:m},getComputedStyle:()=>({visibility:'visible'}),Date});
+- const js=async script=>structuredClone(vm.runInContext(script,context));
+- const grid=async()=>({...structuredClone(m),panes:L.pixelLayout(m.tree,1200,700).panes.map(pane=>({id:pane.id,bounds:pane,home:{visible:!m.slots[pane.id],search:true,favorites:true,tabs:all.map(row=>({id:row.id,visible:true}))}}))});
+- const input=(selector,action='click')=>({selector,action,events:[{type:action==='click'?'click':'pointerdown',trusted:true,matches:true}]});
+- const click=async selector=>{
+-  actions.push(selector);let match;
+-  if((match=/^\.pane\[data-pane="(p[12])"\] \.pane-address input$/.exec(selector)))m.active=match[1];
+-  else if(selector==='#footer-left [data-action="split-x"]'){const next=L.split(m.tree,m.active,'x');m.tree=next.tree;m.slots[next.id]='';m.active=next.id;}
+-  else if((match=/^\.pane\[data-pane="(p\d+)"\] \[data-home-tab="c"\]$/.exec(selector))){assert.equal(m.slots[match[1]],'');m.slots[match[1]]=third.id;}
+-  else assert.fail('Unexpected action before the held insertion: '+selector);
+-  render();return input(selector);
+- };
+- const emit=type=>{for(const listener of events.get(type)||[])listener({type,isTrusted:true,target:sourceNode,clientX:500,clientY:20});};
+- const nativeInput={async testMouse(x,y,phase){
+-  actions.push({phase,x,y});
+-  if(phase===0){down=true;emit('pointerdown');}
+-  else if(phase===1){assert.equal(down,true);m.swapDrag=true;emit('pointermove');}
+-  else{assert.equal(phase,2);assert.equal(down,true);emit('pointerup');Object.assign(m,L.place(m,sourceId,'p2','left'));m.swapDrag=false;down=false;render();}
+-  return true;
+- }};
+- const native={primaryDown:()=>down},stop=new Error('Insertion segment completed');
+- new Function('require','module','process','setTimeout',flowSource||fs.readFileSync(require.resolve('./mouse-641-layout-flow.cjs'),'utf8'))(
+-  name=>name==='./mouse-platform.node'?native:name==='./mouse/layout.js'?L:require(name),module,{platform,pid:864},fn=>{queueMicrotask(fn);});
+- const identity=async record=>({id:record.id,index:record.index,webContentsId:100+record.index,url:'http://owned/page/'+record.index,navigationEpoch:1,identity:'live-'+record.id,timeOrigin:1000+record.index,field:'saved-'+record.id,scrollX:0,scrollY:20,cookie:'cookie-'+record.id,desk:m.desktopId});
+- const fixture={open:async()=>third,identity,assertIdentity:(before,after)=>assert.deepEqual(after,before),frame:async()=>{},async setLayout(value){actions.push('setLayout');m.tree=L.preset(value.length);m.slots=Object.fromEntries(value.map((record,index)=>['p'+(index+1),record.id]));render();}};
+- const part={origin:'http://owned',inputs:[]},until=async(check,label)=>assert.equal(await check(),true,label);
+- const args={ctx:{app:{getVersion:()=> version,focus(){}},win:{focus(){},webContents:{focus(){}},getContentBounds:()=>({x:0,y:0})},browser:{}},fixture,records,part,grid,click,nativeInput,source:'User32',until,js,
+-  inputProbe:require('./mouse-664-windows-retained-641-workspace-smoke.cjs').fixtures.inputProbe,
+-  async hit(selector){sourceNode=document.querySelector(selector);assert.ok(sourceNode,'The shipped room strip has no placed drag source: '+selector);sourceId=sourceNode.parentElement.dataset.tab;actions.push({hit:selector,placed:Room.partition(m,L,m.state.tabs).placed.map(row=>row.id)});return{x:500,y:20};},
+-  capture:async name=>{if(name==='insert-gap-held')assert.equal(down,true);return name;},stage:name=>{if(name==='blank-drag-setup')throw stop;},insertionMode,ownerScope};
+- let error;try{
+-  if(caller65){
+-   const caller=fs.readFileSync(require.resolve('./mouse-665-windows-retained-641-workspace-smoke.cjs'),'utf8');
+-   const line=caller.split('\n').find(value=>value.includes("facts.stage='gap-insertion-and-empty-pane'"));
+-   const dispatch=line.match(/part\.layout=await (require\('\.\/mouse-641-layout-flow\.cjs'\)\(\{.+\}\));$/);assert.ok(dispatch,'Exact installed65 dispatch remains observable');
+-   const scope={...args,app:args.ctx.app,layoutStage:args.stage,startedAt:Date.now(),budgetMs:15000,theme:()=>assert.fail('Theme stage follows this tested insertion segment')};
+-   const keys=[...Object.keys(scope),'key'];
+-   await new Function(...keys,'require','process','return '+dispatch[1])(...keys.map(key=>scope[key]),name=>{assert.equal(name,'./mouse-641-layout-flow.cjs');return module.exports;},{platform});
+-  }else await module.exports(args);
+- }catch(cause){error=cause;}
+- return{actions,part,error,stop,model:m};
+-}
+-test('the Windows64 installed drag retains the native chooser placement so its source remains in the real room strip',async()=>{
+- const f=await installedPlacedTabFlow();assert.equal(f.error,f.stop);
+- const {empty,chooser,insertion}=f.part.layout;
+- assert.deepEqual(f.actions.filter(row=>typeof row==='string'),['.pane[data-pane="p2"] .pane-address input','#footer-left [data-action="split-x"]','.pane[data-pane="p3"] [data-home-tab="c"]']);
+- const order=value=>L.leaves(value.tree).map(id=>value.slots[id]||'');
+- assert.deepEqual(order(empty.before),['a','b']);assert.deepEqual(order(empty.after),['a','b','']);assert.deepEqual(order(chooser.after),['a','b','c']);
+- assert.deepEqual(f.actions.find(row=>row.hit)?.placed,['a','b','c']);assert.deepEqual(insertion.before,chooser.after);
+- assert.equal(insertion.mode,'placed-tab-reorder');assert.deepEqual(insertion.beforeOrder,['a','b','c']);assert.deepEqual(insertion.afterOrder,['a','c','b']);
+- assert.deepEqual(insertion.identitiesBefore.map(row=>row.id),['a','b','c']);assert.deepEqual(insertion.identitiesAfter,insertion.identitiesBefore);
+- assert.equal(insertion.input.released,true);assert.equal(insertion.whileHeld.active,true);assert.ok(insertion.input.events.some(row=>row.type==='pointerdown'&&row.trusted&&row.matches));
+- const caller=require('node:fs').readFileSync(require.resolve('./mouse-664-windows-retained-641-workspace-smoke.cjs'),'utf8');assert.match(caller,/insertionMode:'placed-tab-reorder'/);
+-});
+-test('the legacy fixture reset reproduces the missing drag source under the current placed-only room strip',async()=>{
+- const f=await installedPlacedTabFlow({insertionMode:'unplaced-tab'});
+- assert.match(f.error?.message||'',/no placed drag source/);assert.equal(f.part.layout.insertion,undefined);
+- assert.equal(f.actions.includes('setLayout'),true);assert.equal(f.actions.some(row=>row.phase===0),false,'Missing targets never receive native down');
+- assert.deepEqual(Room.partition(f.model,L,f.model.state.tabs).outside.map(row=>row.id),['c']);
+-});
+-
+-test('the actual Windows65 installed caller reaches native split, chooser and held insertion with matching renderer ownership',async()=>{
+- const f=await installedPlacedTabFlow({version:'6.0.65',caller65:true});assert.equal(f.error,f.stop);
+- const {empty,chooser,insertion,owner}=f.part.layout;
+- assert.deepEqual(owner,{platform:'win32',version:'6.0.65',renderer:{platform:'win32',version:'6.0.65'}});
+- assert.deepEqual(L.leaves(empty.before.tree).map(id=>empty.before.slots[id]),['a','b']);
+- assert.deepEqual(L.leaves(empty.after.tree).map(id=>empty.after.slots[id]),['a','b','']);
+- assert.deepEqual(insertion.before,chooser.after);assert.deepEqual(insertion.beforeOrder,['a','b','c']);assert.deepEqual(insertion.afterOrder,['a','c','b']);
+- assert.deepEqual(insertion.identitiesAfter,insertion.identitiesBefore);assert.equal(f.actions.includes('setLayout'),false);
+- assert.equal(insertion.input.released,true);assert.equal(insertion.whileHeld.active,true);assert.ok(insertion.input.events.some(row=>row.type==='pointerdown'&&row.trusted&&row.matches));
+-});
+-
+-test('the exact failed Source2 layout flow rejects its actual65 caller before any split or native input',async()=>{
+- const fs=require('node:fs'),path=require('node:path'),crypto=require('node:crypto');
+- const flowSource=fs.readFileSync(path.join(__dirname,'../docs/desktop/evidence/mouse665-windows-source2-failure/layout-flow-original.cjs'),'utf8');
+- assert.equal(crypto.createHash('sha256').update(flowSource).digest('hex'),'89b3ec1a6c681c78b936fe0b1f971dda67208260f1b3e4194e4df41360bf9ac2');
+- const f=await installedPlacedTabFlow({version:'6.0.65',caller65:true,flowSource});
+- assert.equal(f.error?.code,'ERR_ASSERTION');assert.equal(f.error.actual,'6.0.65');assert.equal(f.error.expected,'6.0.64');assert.deepEqual(f.actions,[]);assert.equal(f.part.layout,undefined);
+-});
+-
+-test('current placed insertion rejects unscoped65, mismatched renderer and unsupported callers before touching layout',async()=>{
+- for(const options of [
+-  {version:'6.0.65'},
+-  {version:'6.0.64',caller65:true},
+-  {version:'6.0.650',caller65:true},
+-  {platform:'darwin',version:'6.0.65',caller65:true},
+-  {version:'6.0.65',caller65:true,renderer:{platform:'win32',version:'6.0.64'}},
+-  {version:'6.0.65',caller65:true,renderer:{platform:'darwin',version:'6.0.65'}},
+-  {version:'6.0.65',caller65:true,renderer:{}},
+-  {version:'6.0.65',ownerScope:{platform:'win32',version:'6.0.64'}},
+-  {version:'6.0.64',ownerScope:false},
+- ]){
+-  const f=await installedPlacedTabFlow(options);assert.equal(f.error?.code,'ERR_ASSERTION',JSON.stringify(options));assert.deepEqual(f.actions,[]);assert.equal(f.part.layout,undefined);
+- }
+-});
+-
+ const microtasks=()=>new Promise(resolve=>setImmediate(resolve));
+ const cachedFrame=url=>({url,capturedAt:123,src:'data:image/jpeg;base64,YQ=='});
+-for(const platform of ['darwin','win32']) test('late cached frames cannot repopulate a closed, navigated or privacy-cleared room drawer'+' · '+platform,async()=>{
+- const requests=[],f=fixture({platform,requestThumbnail:async(action,args)=>{assert.equal(action,'room-thumbnail');const pending=deferred();requests.push({args,...pending});return pending.promise;}});
++test('late cached frames cannot repopulate a closed, navigated or privacy-cleared room drawer',async()=>{
++ const requests=[],f=fixture({requestThumbnail:async(action,args)=>{assert.equal(action,'room-thumbnail');const pending=deferred();requests.push({args,...pending});return pending.promise;}});
+  await f.api.open();await microtasks();assert.equal(requests.length,1);
+  const oldImage=f.panel.querySelector('.room-tab-image');f.api.close();await f.api.open();await microtasks();
+  assert.equal(requests.length,2);const currentImage=f.panel.querySelector('.room-tab-image');
+@@ -182,8 +171,8 @@ for(const platform of ['darwin','win32']) test('late cached frames cannot repopu
+  f.clearPreviews();assert.equal(f.panel.open,false);requests[3].resolve(cachedFrame('https://changed.test'));await microtasks();
+  assert.equal(currentImage.src,'');assert.equal(f.panel.querySelectorAll('.room-tab-image').length,0);assert.deepEqual(f.errors,[]);
+ });
+-for(const platform of ['darwin','win32']) test('list view reads no frames and tile requests remain bounded without changing room membership or placement'+' · '+platform,async()=>{
+- const requests=[],f=fixture({platform,requestThumbnail:async(action,args)=>{const pending=deferred();requests.push({action,args,...pending});return pending.promise;}});
++test('list view reads no frames and tile requests remain bounded without changing room membership or placement',async()=>{
++ const requests=[],f=fixture({requestThumbnail:async(action,args)=>{const pending=deferred();requests.push({action,args,...pending});return pending.promise;}});
+  for(let i=0;i<20;i++)f.m.state.tabs.push({id:'extra-'+i,lane:'main',url:'https://extra-'+i+'.test'});
+  const before=structuredClone(f.m);f.api.setView('list');await f.api.open();await microtasks();
+  assert.equal(requests.length,0);assert.equal(f.panel.querySelectorAll('.room-tab-row').length,21);
+@@ -241,120 +230,3 @@ test('locale fixture driver cannot treat a pending task timeout or wrong host ac
+  const wrong=literalLocalePage({host:()=>({id:'another-tab'})});
+  await assert.rejects(prepareLiteralRoomLocale(wrong.page),{name:'AssertionError'});assert.equal(wrong.calls.length,1);assert.equal(wrong.model.locale,'ru');
+ });
+-
+-
+-// This models the host/input boundary only. The drawer, its handlers, the saved
+-// preference reader and classic-window selection are the actual shipped code;
+-// User32 delivery, live webContents and rendered geometry remain native gates.
+-function currentRetainedRoomFixture({renderer={platform:'win32',version:'6.0.64'},afterOpen,afterClose}={}){
+- const fs=require('node:fs'),route=require('./mouse-664-windows-retained-room-route.cjs'),document=createDOM();
+- document.addEventListener=()=>{};document.defaultView={addEventListener(){}};
+- const proto=Object.getPrototypeOf(document.body);
+- proto.contains=function(node){for(let p=node;p;p=p.parentElement)if(p===this)return true;return false;};
+- proto.remove=function(){if(this.parentElement){this.parentElement.children=this.parentElement.children.filter(node=>node!==this);this.parentElement=null;}};
+- proto.insertBefore=function(node,anchor){node.remove?.();const index=anchor?this.children.indexOf(anchor):this.children.length;node.parentElement=this;this.children.splice(index<0?this.children.length:index,0,node);};
+- proto.prepend=function(...nodes){for(const node of [...nodes].reverse())this.insertBefore(node,this.children[0]||null);};
+- document.body.innerHTML='<button id="room-tabs-button"><span class="room-tabs-count"></span></button><div id="tabstrip"></div><div id="workspace"></div>';
+- const m={...model(),mode:'custom',presetTabs:{1:['placed']},tabOrder:['side','outside','other','placed'],pinnedPanes:{p1:'placed'},classicTabId:'',switching:false,focusPane:'',focusAI:false,aiId:'side',aiSessions:{side:'owned'},aiOpen:true,aiWidth:360,aiPreviewRatio:.4,aiSites:[]};
+- m.state.tabs.push({id:'other',lane:'main',url:'https://other.test'});m.state.tabs.find(tab=>tab.id==='outside').internal=true;
+- const source=fs.readFileSync(require.resolve('./mouse/browser.js'),'utf8'),lines=source.split('\n'),calls=[],errors=[],N={...renderer,window:async()=>{throw Error('Unexpected fullscreen restoration');}};
+- const prefsLine=lines.find(line=>line.startsWith(' const prefs=()=>')),classicLine=lines.find(line=>line.startsWith(' async function showClassic(')),visibleLine=lines.find(line=>line.startsWith('  const header=MouseTabOrder.headerTabs('));
+- assert.ok(prefsLine&&classicLine&&visibleLine,'Actual browser preference, classic selection and tab-strip population functions exist');
+- const context=vm.createContext({document,MouseNative:N,m,N,L,MouseRoomTabs:Room,roomTabsUI:true,MouseTabOrder:require('./mouse/mouse-613-ui.js'),tab:id=>m.state.tabs.find(tab=>tab.id===id),mainTabs:()=>m.state.tabs.filter(tab=>tab.lane!=='side'),renderTree(){},applySide(){},restorePane(){throw Error('Unexpected fullscreen restoration');}});
+- vm.runInContext(source.match(/ async function rememberClassicPreview\(\)\{[\s\S]*?\n \}/)[0]+'\n'+prefsLine+'\n'+classicLine+'\nglobalThis.actualPrefs=prefs;globalThis.actualShowClassic=showClassic;',context);
+- const visible=vm.runInContext('(()=>{'+visibleLine+';return visible;})()',context);
+- document.querySelector('#tabstrip').innerHTML=visible.map(tab=>'<div class="tab-item" data-tab="'+tab.id+'"><button class="tab-title"></button></div>').join('');
+- const api=Room.create({N,model:m,L,tabs:()=>m.state.tabs,document,favicon:()=>{const node=document.createElement('img');node.className='favicon';return node;},
+-  openTab:async(id,desk)=>{calls.push({action:'open',id,desk});if(desk===m.desktopId)await context.actualShowClassic(id);afterOpen?.({m,document});},
+-  closeTab:async(id,desk)=>{calls.push({action:'close',id,desk});assert.equal(desk,m.desktopId);m.switching=true;try{await Promise.resolve();m.state.tabs=m.state.tabs.filter(tab=>tab.id!==id);m.tabOrder=m.tabOrder.filter(value=>value!==id);if(m.classicTabId===id)m.classicTabId='';afterClose?.({m,document});}finally{m.switching=false;}},
+-  placeTab(){assert.fail('The native outside-window route cannot place a tab');},beforeOpen:async()=>{},layout(){},status:message=>errors.push(message)});
+- context.MouseTest={model:m,roomTabsUI:api,prefs:context.actualPrefs};
+- const js=async script=>structuredClone(vm.runInContext(script,context));
+- const selectors=[],click=async selector=>{
+-  selectors.push(selector);const node=document.querySelector(selector);
+-  assert.ok(node?.isConnected,'A current visible native target must exist: '+selector);
+-  for(let own=node;own;own=own.parentElement)assert.equal(own.hidden,false,'The requested native target is exposed');
+-  assert.equal(node.disabled,false);assert.equal(typeof node.onclick,'function');
+-  await node.onclick();assert.deepEqual(errors,[]);
+- };
+- const until=async(predicate,label)=>{for(let turn=0;turn<30;turn++){if(await predicate())return;await Promise.resolve();}throw Error('Controlled room wait failed: '+label);};
+- const controlsSource=fs.readFileSync(require.resolve('./mouse-632-controls-smoke.cjs'),'utf8');
+- const runControlsRoute=async(nativeScope={platform:'win32',version:'6.0.64'},id='outside',actualSource=controlsSource)=>{
+-  const marker=actualSource.indexOf('//641 keeps New Tab outside the saved grid.'),end=actualSource.indexOf("  await until(()=>js(",marker),start=actualSource.indexOf('\n  ',actualSource.indexOf('// through',marker));
+-  assert.ok(marker>=0&&start>marker&&end>start,'Installed return route has a bounded extraction');
+-  const body=actualSource.slice(start,end);
+-  const run=vm.runInNewContext('(async()=>{let roomReturn;'+body+';return roomReturn;})',{roomRoute:route,nativeScope,startId:id,js,click,until});
+-  return run();
+- };
+- return{route,document,m,N,api,context,js,click,until,calls,selectors,errors,runControlsRoute,controlsSource};
+-}
+-test('Windows64 installed footer returns through the actual room drawer and preserves its saved grid',async()=>{
+- const f=currentRetainedRoomFixture(),scope={platform:'win32',version:'6.0.64'};
+- assert.equal(f.document.querySelector('#tabstrip .tab-item[data-tab="outside"] .tab-title'),null,'The actual current tab-strip partition excludes this new outside window');
+- const row=await f.runControlsRoute();
+- assert.equal(row.action,'open');assert.equal(row.id,'outside');assert.equal(f.m.classicTabId,'outside');
+- assert.deepEqual(row.before.grid,row.after.grid);assert.deepEqual(row.before.ids,row.after.ids);assert.deepEqual(row.before.tabOrder,row.after.tabOrder);
+- assert.deepEqual(f.selectors,['#room-tabs-button','#room-tabs-panel .room-tab-row[data-tab="outside"] [data-room-tab-open]']);
+- assert.deepEqual(f.calls,[{action:'open',id:'outside',desk:'desk-3'}]);
+- const closed=await f.route.currentRoomAction({...f,ownerScope:scope,id:'outside',action:'close'});
+- assert.equal(closed.after.ids.includes('outside'),false);assert.deepEqual(closed.after.ids,closed.before.ids.filter(id=>id!=='outside'));assert.deepEqual(closed.after.grid,closed.before.grid);
+- assert.deepEqual(f.selectors.slice(2),['#room-tabs-button','#room-tabs-panel .room-tab-row[data-tab="outside"] [data-room-tab-close]','#room-tabs-close']);
+- assert.equal(f.document.querySelector('#room-tabs-panel').open,false);assert.equal(f.document.querySelector('#room-tabs-panel').hidden,true);assert.deepEqual(f.errors,[]);
+- // The exact preserved noncurrent branch still uses its historical tab strip.
+- const old=f.controlsSource.replace(/if\(nativeScope\.platform==='win32'&&nativeScope\.version==='6\.0\.65'\)roomReturn=await roomRoute\.openRetainedRoomTab\([^;\n]+\);\s*else /,'').replace(/if\(roomRoute\.isCurrentRoomOwner\(nativeScope\)\)roomReturn=await roomRoute\.currentRoomAction\([^;\n]+\);\s*else /,'');
+- const counter=currentRetainedRoomFixture();
+- await assert.rejects(counter.runControlsRoute(scope,'outside',old),/A current visible native target must exist: #tabstrip/);
+- assert.deepEqual(counter.calls,[]);assert.equal(counter.m.classicTabId,'');
+-});
+-test('Windows65 retained footer reopens an automatically placed start tab through its actual header',async()=>{
+- const scope={platform:'win32',version:'6.0.65'},f=currentRetainedRoomFixture({renderer:scope}),route=require('./mouse-665-windows-retained-room-route.cjs');
+- const button=f.document.querySelector('#tabstrip .tab-item[data-tab="placed"] .tab-title');assert.ok(button);
+- button.onclick=()=>f.context.actualShowClassic('placed');
+- const before=structuredClone(await f.js('('+route.readCurrentRoomState.toString()+')('+JSON.stringify(scope)+')'));
+- const row=await route.openRetainedRoomTab({...f,ownerScope:scope,id:'placed'});
+- assert.equal(row.route,'placed-header');assert.equal(row.id,'placed');assert.equal(f.m.classicTabId,'placed');
+- assert.deepEqual(row.before.grid,before.grid);assert.deepEqual(row.after.grid,before.grid);assert.deepEqual(row.after.ids,before.ids);
+- assert.deepEqual(row.selectors,['#tabstrip .tab-item[data-tab="placed"] .tab-title']);assert.deepEqual(f.selectors,row.selectors);
+- await assert.rejects(()=>route.currentRoomAction({...f,ownerScope:scope,id:'placed',action:'open'}),/actually outside/,'The original outside-only action remains strict');
+- await assert.rejects(()=>route.openRetainedRoomTab({...f,ownerScope:scope,id:'missing'}),/actually placed or outside/);
+- const changed=currentRetainedRoomFixture({renderer:scope});changed.document.querySelector('#tabstrip .tab-item[data-tab="placed"] .tab-title').onclick=async()=>{await changed.context.actualShowClassic('placed');changed.m.slots.p1='other';};
+- await assert.rejects(()=>route.openRetainedRoomTab({...changed,ownerScope:scope,id:'placed'}),/saved grid/);
+-});
+-test('Windows64 retained room route refuses foreign scope, missing controls and unrelated state changes',async()=>{
+- const scope={platform:'win32',version:'6.0.64'};
+- for(const renderer of [{platform:'darwin',version:'6.0.64'},{platform:'win32',version:'6.0.63'},{platform:'win32',version:'6.0.640'},{}]){
+-  const f=currentRetainedRoomFixture({renderer});await assert.rejects(f.runControlsRoute(),/renderer does not match/);assert.deepEqual(f.selectors,[]);
+- }
+- for(const change of [
+-  f=>{f.m.state.desktopId='another-desk';},
+-  f=>{f.m.switching=true;},
+-  f=>{f.m.state.tabs=f.m.state.tabs.filter(tab=>tab.id!=='outside');},
+-  f=>{f.m.slots.p1='outside';},
+-  f=>{f.context.MouseTest.roomTabsUI=null;},
+-  f=>{f.document.querySelector('#room-tabs-button').remove();}
+- ]){
+-  const f=currentRetainedRoomFixture();change(f);await assert.rejects(f.runControlsRoute());assert.deepEqual(f.selectors,[]);
+- }
+- for(const mutate of [
+-  ({m})=>{m.tree=L.preset(2);},
+-  ({m})=>{m.slots.p1='other';},
+-  ({m})=>{m.pinnedPanes={};},
+-  ({m})=>{m.tabOrder.reverse();},
+-  ({m})=>{m.state.tabs=m.state.tabs.filter(tab=>tab.id!=='other');},
+-  ({m})=>{m.classicTabId='other';}
+- ]){
+-  const f=currentRetainedRoomFixture({afterOpen:mutate});await assert.rejects(f.runControlsRoute());assert.equal(f.calls.length,1);
+- }
+- const extraClose=currentRetainedRoomFixture({afterClose:({m})=>{m.state.tabs=m.state.tabs.filter(tab=>tab.id!=='other');}});
+- await assert.rejects(extraClose.route.currentRoomAction({...extraClose,ownerScope:scope,id:'outside',action:'close'}),/Only the requested outside window may close/);
+- assert.deepEqual(extraClose.calls,[{action:'close',id:'outside',desk:'desk-3'}]);
+-});
+-test('the installed native app selects the current room contract without a renderer fallback',()=>{
+- const route=require('./mouse-664-windows-retained-room-route.cjs'),app={getVersion:()=> '6.0.64'};
+- assert.deepEqual(route.nativeOwnerScope(app,'win32',{platform:'win32',version:'6.0.64'}),{platform:'win32',version:'6.0.64'});
+- for(const provided of [{platform:'darwin',version:'6.0.64'},{platform:'win32',version:'6.0.63'},{platform:'win32'},null])
+-  assert.throws(()=>route.nativeOwnerScope(app,'win32',provided),/supplied room owner/);
+- assert.throws(()=>route.nativeOwnerScope(null,'win32'),/actual installed app/);
+- for(const scope of [{platform:'darwin',version:'6.0.64'},{platform:'linux',version:'6.0.64'},{platform:'win32',version:'6.0.63'},{}])assert.equal(route.isCurrentRoomOwner(scope),false);
+- assert.equal(route.isCurrentRoomOwner(route.nativeOwnerScope(app,'win32')),true);
+-});

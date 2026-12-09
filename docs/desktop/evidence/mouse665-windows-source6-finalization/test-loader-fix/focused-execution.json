@@ -1,0 +1,46 @@
+{
+  "schema": 1,
+  "base": "6edbf0608688e59168c2153cc1bd1811f29237e5",
+  "argv": [
+    "node",
+    "--test",
+    "mouse-665-windows-window-capture.test.cjs"
+  ],
+  "cwd": "/mouse65-artifacts/windows65-integration/desktop",
+  "startedAt": "2026-12-08T10:36:18.126693+00:00",
+  "node": "v24.22.3",
+  "environment": {
+    "NODE_PATH": "/workspace/scratch/14a9143b77c0/OSMINOG/desktop/node_modules",
+    "RUNNER_TEMP": "/mouse65-artifacts/windows65-static-theme-extraction-fix",
+    "CI": null,
+    "PYTHONDONTWRITEBYTECODE": "1",
+    "PYTHONUTF8": "1"
+  },
+  "input": {
+    "bytes": 50076,
+    "sha256": "3cbbb533ca0a685ca69030bd116073da8165ffbfd0fb16937af4cc9b2e094f2b"
+  },
+  "shared": {
+    "bytes": 20239,
+    "sha256": "0336ed6d9815047659dcc3993e702954e414a58dc6e4a59ae698bf6c3e167cba"
+  },
+  "scope": "One affected portable Node file; no native execution and no broad suite rerun.",
+  "outsideFactoryBytesUnchanged": true,
+  "completedAt": "2026-12-08T10:36:18.653802+00:00",
+  "elapsedSeconds": 0.515,
+  "exitCode": 0,
+  "headAfter": "6edbf0608688e59168c2153cc1bd1811f29237e5",
+  "inputAfter": {
+    "bytes": 50076,
+    "sha256": "3cbbb533ca0a685ca69030bd116073da8165ffbfd0fb16937af4cc9b2e094f2b"
+  },
+  "sharedAfter": {
+    "bytes": 20239,
+    "sha256": "0336ed6d9815047659dcc3993e702954e414a58dc6e4a59ae698bf6c3e167cba"
+  },
+  "log": {
+    "bytes": 1973,
+    "sha256": "a8ffa7b29de693b55dbeea7dbb483fed5af60df43e15fcb01c16f0a095a0d88e"
+  },
+  "inputsUnchanged": true
+}

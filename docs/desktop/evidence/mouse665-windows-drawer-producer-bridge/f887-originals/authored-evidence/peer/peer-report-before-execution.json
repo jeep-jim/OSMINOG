@@ -1,0 +1,287 @@
+{
+  "schema": "mouse65-windows-child-drawer-pre-execution-peer-v1",
+  "reviewer": "/root/windows_review",
+  "reviewedAtUTC": "2026-12-08T13:54:29.522099+00:00",
+  "verdict": "SCOPED_PRE_EXECUTION_PASS",
+  "concreteBlockers": [],
+  "scope": "Read-only independent peer of the frozen eight-file child drawer proposal. No tests, native, Chromium, CI, project imports or remote mutations by reviewer. This is not an approval of the eventual combined source or publication.",
+  "commit": "1cee61f85bbe7fc2e9edd4394531f4c2d6f8ac5a",
+  "tree": "42f0101c59ec605a7b963c0f925991328a4476ef",
+  "parents": [
+    "fee95e3da47b6f571c162010255733168712788d"
+  ],
+  "base": "fee95e3da47b6f571c162010255733168712788d",
+  "baseTree": "2b6bc23496f4c8052fb60fb867dac4e61e469ecd",
+  "authorManifest": {
+    "path": "/workspace/scratch/45f4a6378df3/mouse65-windows-drawer-controls-proof/pre-execution-manifest.json",
+    "bytes": 7663,
+    "sha256": "a52a614a66f414e1940a3def7bc708d4decc47efb66f340a4e6bd3013dd06d60",
+    "gitBlob": "77002e67e24f514fb1e61c7b66f8fd26bc48ff42"
+  },
+  "patch": {
+    "path": "/workspace/scratch/45f4a6378df3/mouse65-windows-drawer-controls-proof/candidate.patch",
+    "bytes": 56577,
+    "sha256": "12fb6e0a9284dc024894810e0e05d7a752b14a6efcc8f93755422ce571ef8d6d",
+    "gitBlob": "c17a6c3dce9f88637946bdae6662ecd1f8a3fe80"
+  },
+  "independentIdentityVerification": {
+    "path": "/workspace/scratch/45f4a6378df3/mouse65-child-drawer-peer/identity-verification.json",
+    "bytes": 16480,
+    "sha256": "8cefb3d85d76189fced53c5e595006e1dc53787a0402b3919f34c98c8fe01458",
+    "gitBlob": "52665c8565eee8ad2ce8aa709a11a3b89c58bbe9"
+  },
+  "closedDelta": {
+    "modified": 8,
+    "added": 0,
+    "deleted": 0,
+    "candidateBytes": 295178,
+    "baseLeaves": 3891,
+    "candidateLeaves": 3891,
+    "otherLeavesAndModesPreserved": 3883,
+    "allEightFullBeforeAfterBytesAndGitBlobsVerified": true,
+    "protectedFilesFullBytesVerified": 17,
+    "workflow614Successor": "e2dd2982c661eca9ef7b356be68dd6dca47c57c7",
+    "allEightPreimagesStillExactAtWorkflow614Successor": true
+  },
+  "findings": [
+    {
+      "area": "Product CSS",
+      "result": "PASS",
+      "paths": [
+        "desktop/mouse/room-tabs.css",
+        "desktop/mouse/mac-polish.css",
+        "desktop/mouse/index.html"
+      ],
+      "evidence": "The only product change is one drawer-scoped :root:is(darwin,win32) button/select override for both backdrop properties. Exact removal restores the entire fee95 CSS. Generic button14px/dialog22px materials and the rest of the Windows selectors remain unchanged. The real generic CSS is loaded by index.html and is now included in component source hashes."
+    },
+    {
+      "area": "Installed native producer and paired reader",
+      "result": "PASS",
+      "paths": [
+        "desktop/mouse-665-windows-fullscreen-smoke.cjs",
+        "tools/mouse665-windows-fullscreen-evidence.py"
+      ],
+      "evidence": "drawerReadback/assertDrawer are byte-identical to the immutable886 drawer block. Replacing only that block restores the full Windows producer. Python adds drawer_controls and extends drawer; all other function and top-level bytes restore exactly. This preserves HWND capture, pixels, input/trust, identities, geometry tolerances, deadlines and cleanup."
+    },
+    {
+      "area": "Actual child control observation",
+      "result": "PASS",
+      "evidence": "Producer observes every descendant button/select with getComputedStyle, DOM order, tag, id, row identity, kind and actual bounds. Expected controls are the three header buttons plus open/place/close for every actual row. Reader requires distinct row IDs, strict Boolean CSS support and strict integer indexes (not bool/float), exact item keys, positive finite rectangles, no backdrop filter and card containment/close-bound equality. Unsupported prefixed empty string remains different from supported none. Opening opacity remains an observed original string; no alpha/pixel relaxation."
+    },
+    {
+      "area": "Renderer independent membership",
+      "result": "PASS",
+      "paths": [
+        "tools/mouse-room-tabs-ui-check.cjs",
+        "tools/mouse665-windows-renderer-evidence.py"
+      ],
+      "evidence": "The existing plus path records actual capacity.readback before/opened/afterDismiss and an independent RoomHost/DesktopBank main/slots witness. Reader binds desk-3, the same12 placed IDs, exactly fixture-new-1/room-a-extra-1/room-a-extra-3, original slots/tree/pins/active/epoch across transition, classic selection/return and host membership. The row order matches actual browser mainTabs/insertAtRoomBoundary flow; no product order mutation was added."
+    },
+    {
+      "area": "Renderer materials and source closure",
+      "result": "PASS",
+      "evidence": "Four ordered observations are required: light/light, light/glass, dark/dark, dark/glass. Every one must contain the same exact three rows and12 controls in closed DOM order. Header-only receipts, missing/reordered/foreign rows, arbitrary control kinds and blur are rejected. Generic external dialog/button material remains required. Actual producerSha256 and mac-polish.css are newly bound, with previous exact report order and capacity/header/scroll/PNG gates unchanged."
+    },
+    {
+      "area": "Node actual-function fixture",
+      "result": "PASS_STATIC",
+      "paths": [
+        "desktop/mouse-room-tabs.test.cjs"
+      ],
+      "evidence": "Loads the actual Windows native drawer function bodies, actual exported renderer observer, real RoomHost/DesktopBank, real capacity.readback, real Room.partition and Appearance normalization. The membership-construction block is taken from the actual shared checker. DOM geometry, CSS computation and browser transport are explicitly modeled. Existing tests from the old installed-drawer refusal onward are byte-exact; the earlier positive observation test now checks all actual control reads and offscreen rows."
+    },
+    {
+      "area": "Python fixture bridge and reader controls",
+      "result": "PASS_STATIC",
+      "paths": [
+        "tools/test_mouse665_windows_owner_foundation.py",
+        "tools/test_mouse665_windows_renderer_evidence.py"
+      ],
+      "evidence": "The Node bridge takes declarations only before the first test registration, removes the exact node:test import, compiles them with the real test filename/module-resolution paths, and exports only drawerRendererFixture. It requires both feature-support branches and fails on nonzero/invalid output. Python calls actual new reader functions; full-dispatch tests retain their explicitly modeled existing capacity/PNG/family boundaries. Missing/short/reordered card lists, host/room/classic/epoch mismatches, Boolean numerics, materials, bounds, source hashes and summary producer hash each have concrete negative controls."
+    },
+    {
+      "area": "Mandatory integration selection",
+      "result": "PASS_STATIC",
+      "evidence": "Existing room-tabs Node suite is already directly selected; test_mouse665_windows*.py discovery includes both changed Python suites. The separate e2dd successor retains the new mandatory614 argument. Child8 does not overwrite that workflow. No extra command or test has been executed for this peer."
+    }
+  ],
+  "exactUpstreamComparison": {
+    "record": {
+      "path": "/workspace/scratch/45f4a6378df3/mouse65-child-drawer-peer/observer-mac-comparison.json",
+      "bytes": 633,
+      "sha256": "8e5e78aa9e8c9ffc71427e757433b9b4eec2b3bdb725ad49ae6efc8ebf056ac8",
+      "gitBlob": "59fc7068c2aa6b65935b99225b6cf52d8bb31791"
+    },
+    "blocks": [
+      {
+        "name": "drawerSurfaceReadback",
+        "bytes": 3640,
+        "sha256": "13ec8a0fc923705867b8f41dd5dd080fca40ee14cb3b90902b6a73f52fba9757",
+        "exactMacA0": true
+      },
+      {
+        "name": "plus-membership-appearance-flow",
+        "bytes": 2488,
+        "sha256": "9f2e1254666a4745d9d4e84312a246675c3f5250476853c88726995decf24f6a",
+        "exactMacA0": true
+      }
+    ],
+    "nativeBlock": {
+      "onlyDrawerFunctionsChanged": true,
+      "blockExactMac886": true,
+      "blockBytes": 4704,
+      "blockSHA256": "ee7bd54111a56cf1947667dc22896ccc6a07a2c75670507e8fabec8aff5aab9b"
+    },
+    "Mac886HOLDPreserved": {
+      "path": "/workspace/scratch/45f4a6378df3/mouse65-windows-drawer-controls-proof/references/receipt-886-hold.json",
+      "bytes": 8678,
+      "sha256": "833246581ae85f10f14e71c8b550dbcd00c8b9d25f48005bf0d727403c213a7c",
+      "gitBlob": "26a01c75eac20152412bb35e1df974a5ebc92210"
+    },
+    "oldCounterexamplePreserved": {
+      "path": "/workspace/scratch/45f4a6378df3/mouse65-windows-drawer-controls-proof/references/empty-card-controls-counterexample.json",
+      "bytes": 909,
+      "sha256": "d6ce60d1eebc5807694dd9c0ba8cf38a802d76997c4a66532755cf40696812dc",
+      "gitBlob": "91ede1cbf3b890d43bd363341ea7cccbd48c88e4"
+    },
+    "A0FocusedReplayPreserved": {
+      "path": "/workspace/scratch/45f4a6378df3/mouse65-windows-drawer-controls-proof/references/omission-order-replay.json",
+      "bytes": 1800,
+      "sha256": "c928e0f2d7c6bb619aa9b40bb3703ee9eae5a67e7f9b99963cc57ce6facf84e3",
+      "gitBlob": "fa9cef36adbbf17260cb41a5a8dcb3a3ddd9bc4a"
+    },
+    "fullMacRuntimeOrFinalAcceptanceClaimed": false
+  },
+  "authorSyntaxRevision": {
+    "revision1": {
+      "path": "/workspace/scratch/45f4a6378df3/mouse65-windows-drawer-controls-proof/static-syntax-revision1.json",
+      "bytes": 2468,
+      "sha256": "28720401552f48f70e10bd20ca056ded3ae61083a43cb2b4214a2ac1c12655c0",
+      "gitBlob": "5e3c4bf5acc357de39ea224dc788c8ffcb4dfdbc"
+    },
+    "final": {
+      "path": "/workspace/scratch/45f4a6378df3/mouse65-windows-drawer-controls-proof/static-syntax-pre-execution.json",
+      "bytes": 2468,
+      "sha256": "d64212bc7a9d59222bab8e93b80202941a549a023441e753afb2a4d00204b93d",
+      "gitBlob": "23bb7d2f825020663cabf8104f640ca82eb1ce50"
+    },
+    "changedRecordOnly": [
+      "tools/test_mouse665_windows_renderer_evidence.py"
+    ],
+    "beforeRendererTest": {
+      "bytes": 30237,
+      "sha256": "f638adf07dc8e68eb648343c5a730a18cb103405f8e267fa224611e050d8399b"
+    },
+    "frozenRendererTest": {
+      "bytes": 30438,
+      "sha256": "1583720c83e7c5c7655f1705ee1c7299b7ff07de19ef1582b7da805ffce38f56"
+    },
+    "explanation": "Author reports a pre-freeze fixture-only bridge adjustment to avoid Node test registration. Final pinned static AST record matches1cee; no post1cee correction was requested or found. Author independently reported git diff1cee exact8 exit0. Reviewer did not rerun syntax or tests.",
+    "authorReportedPostFreezeChanges": false
+  },
+  "reviewerInspectionOriginals": [
+    {
+      "path": "/workspace/scratch/45f4a6378df3/mouse65-child-drawer-peer/inspection-attempt1.json",
+      "bytes": 1169,
+      "sha256": "2d0bea8673b4702eb70119f40bc93b476dc2c81259bb1ca1f216ced6e9dd5816",
+      "gitBlob": "2ef71dec4900e1c44302c07437340bd7ce2bf3ad",
+      "stdout": {
+        "path": "/workspace/scratch/45f4a6378df3/mouse65-child-drawer-peer/inspection-attempt1.stdout",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "gitBlob": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391"
+      },
+      "stderr": {
+        "path": "/workspace/scratch/45f4a6378df3/mouse65-child-drawer-peer/inspection-attempt1.stderr",
+        "bytes": 384,
+        "sha256": "9543c3af834e886a49f914153aac0f325e5703a3775e1b337a245648444fba40",
+        "gitBlob": "125e1be624d1215473709505e1513fe12bbf6e14"
+      }
+    },
+    {
+      "path": "/workspace/scratch/45f4a6378df3/mouse65-child-drawer-peer/inspection-attempt2.json",
+      "bytes": 1351,
+      "sha256": "73e388d8ef1099a055eaef6a4258fc0a9815b588f3786b52d6eb7359a14b770b",
+      "gitBlob": "f970608aebc193d476ce910adc558e911de79d47",
+      "stdout": {
+        "path": "/workspace/scratch/45f4a6378df3/mouse65-child-drawer-peer/inspection-attempt2.stdout",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "gitBlob": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391"
+      },
+      "stderr": {
+        "path": "/workspace/scratch/45f4a6378df3/mouse65-child-drawer-peer/inspection-attempt2.stderr",
+        "bytes": 370,
+        "sha256": "22d790d330c964ae2209daa3ed072777dd464580f2776c57e01c37a2fd999a9c",
+        "gitBlob": "973bc6ecdc537ba4ed29ce95619cbea2438019b6"
+      }
+    },
+    {
+      "path": "/workspace/scratch/45f4a6378df3/mouse65-child-drawer-peer/inspection-attempt3.json",
+      "bytes": 1473,
+      "sha256": "6a584a092e0db5ae83dcd7acf875923a20a8eefd08f5e503d2581e770035f227",
+      "gitBlob": "37d5b93e570305f0f3a782e3eb0a72d0e8c97ad8",
+      "stdout": {
+        "path": "/workspace/scratch/45f4a6378df3/mouse65-child-drawer-peer/inspection-attempt3.stdout",
+        "bytes": 246,
+        "sha256": "a856b288ab489e1c52b293998d9610bc9819e85162ecf8864fad523be820b0b2",
+        "gitBlob": "21a01c0b98af235c9202027a9f8a2fc4465c0296"
+      },
+      "stderr": {
+        "path": "/workspace/scratch/45f4a6378df3/mouse65-child-drawer-peer/inspection-attempt3.stderr",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "gitBlob": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391"
+      }
+    }
+  ],
+  "reviewerInspectionCorrections": [
+    "Attempt1 expected Git diff headers while the candidate is a valid unified diff. Original preserved; corrected parser also reconstructs the entire unified patch from immutable before/after bytes.",
+    "Attempt2 included the top-level ROOM_SOURCES constant inside the preceding function span. Original preserved; corrected AST end plus blank separators closed exact whole-file reversals.",
+    "Attempt3 exited0 in0.367856021s. These are data inspections, not product tests, and no candidate source was modified."
+  ],
+  "reviewerScripts": [
+    {
+      "path": "/workspace/scratch/45f4a6378df3/mouse65-child-drawer-peer/verify-attempt1.py",
+      "bytes": 10735,
+      "sha256": "dec0c472b82b9fd3e5ff708f61fe52554fe005b401ce6a37d8713c5920144954",
+      "gitBlob": "f4322be9842d1179a92f2418af74e5d7add8207d"
+    },
+    {
+      "path": "/workspace/scratch/45f4a6378df3/mouse65-child-drawer-peer/verify-attempt2.py",
+      "bytes": 11053,
+      "sha256": "9f4aad29bf3629f6ee556b7cc5aa498f020c25b3e20f4d43bbba63bab0df0312",
+      "gitBlob": "cacae57fc3269fa043136d964ff8d216aad67367"
+    },
+    {
+      "path": "/workspace/scratch/45f4a6378df3/mouse65-child-drawer-peer/verify.py",
+      "bytes": 11058,
+      "sha256": "88f0a956152676efe293f9d2d439f91e6d24b7aa0503296e65bc4fe9d826973f",
+      "gitBlob": "4592fe2973288f4ecde1d5d2835e3e03bab673a5"
+    }
+  ],
+  "executionState": {
+    "projectTestsExecutedByReviewer": false,
+    "projectModulesImportedByReviewer": false,
+    "ChromiumExecuted": false,
+    "nativeExecuted": false,
+    "authorRuntimeTestsAtThisFreeze": false,
+    "wholePortableGate": "HOLD until root selects and freezes the final combined child8 plus four-direction proof successor",
+    "priorRunner63StaticPeer": "/workspace/scratch/45f4a6378df3/mouse65-initial-union-peer/runner63-peer.json",
+    "activationAuthorizedByThisPeer": false
+  },
+  "limits": [
+    "This peer establishes source/test linkage and byte preservation, not passing runtime outcomes.",
+    "Modeled DOM/style transport is not actual renderer or native evidence.",
+    "No same-room four-direction native proof is inferred from this child-drawer change; the separate proof author owns that extension.",
+    "Prior Mac886 HOLD and its focused A0 replay retain their dated scopes; no historical result is relabelled."
+  ],
+  "sourceAccepted": false,
+  "nativeAccepted": false,
+  "publicationAccepted": false,
+  "readiness": "NOT_READY",
+  "remoteReads": false,
+  "remoteMutations": false,
+  "foreignWorktreeWrites": false,
+  "projectTestsExecuted": false
+}

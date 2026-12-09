@@ -8,6 +8,7 @@ const os = require('node:os');
 const {randomBytes, createCipheriv, createDecipheriv} = require('node:crypto');
 const {PasswordVault} = require('./mouse-password-vault.cjs');
 const {initializeAccountVault} = require('./mouse-password-account.cjs');
+const {revealExpression} = require('../tools/mouse665-windows-account-upgrade.cjs');
 const KEY = 'MouseKey1234567', SITE = {origin: 'https://account.example', username: 'owner', password: 'site-password-only', title: 'Account'};
 const code = expected => error => error?.code === expected;
 
@@ -45,8 +46,21 @@ test('upgrading a locked existing vault saves without its key and preserves all 
   assert.equal(restarted.state().unlocked, false); await restarted.unlock({password: KEY});
   const rows = (await restarted.list()).items; assert.equal(rows.length, 2); assert.ok(rows.some(row => row.id === prior.item.id));
   assert.ok(rows.some(row => row.id === saved.item.id));
-  await restarted.authorize({id: saved.item.id, purpose: 'reveal'}); assert.equal(await restarted.reveal(saved.item.id), SITE.password);
-  await restarted.authorize({id: prior.item.id, purpose: 'reveal'}); assert.equal(await restarted.reveal(prior.item.id), 'old-site-secret');
+  // Execute the installed migration driver's renderer expression against the
+  // real encrypted vault. The old bare reveal fails even after correct unlock.
+  await assert.rejects(restarted.reveal(prior.item.id), code('MOUSE_PASSWORD_AUTH_REQUIRED'));
+  const calls=[],MouseNative={passwords:async(action,args)=>{calls.push({action,args});
+    if(action==='authorize')return restarted.authorize(args);
+    assert.equal(action,'reveal');return{password:await restarted.reveal(args.id)};
+  }};
+  for(const [id,password]of [[prior.item.id,'old-site-secret'],[saved.item.id,SITE.password],[prior.item.id,'old-site-secret']]){
+    const result=await require('node:vm').runInNewContext(revealExpression({id,origin:SITE.origin},password),{MouseNative});
+    assert.deepEqual(JSON.parse(JSON.stringify(result)),{authorized:true,matches:true,length:password.length});
+    assert.equal(JSON.stringify(result).includes(password),false);
+  }
+  assert.deepEqual(JSON.parse(JSON.stringify(calls)),[prior.item.id,saved.item.id,prior.item.id].flatMap(id=>[
+    {action:'authorize',args:{id,purpose:'reveal',origin:SITE.origin}},{action:'reveal',args:{id}}
+  ]));
   await assert.rejects(restarted.reveal(saved.item.id), code('MOUSE_PASSWORD_AUTH_REQUIRED'));
   restarted.lock('view-closed'); await assert.rejects(restarted.authorize({id: saved.item.id, purpose: 'reveal'}), code('MOUSE_PASSWORD_LOCKED'));
 });

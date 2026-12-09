@@ -1,0 +1,144 @@
+{
+  "schema": 1,
+  "decision": "APPROVE_PORTABLE_PREFLIGHT_WITH_RECORDED_PLATFORM_SKIPS",
+  "reviewer": "/root/owner_fullscreen_restore",
+  "source": "9b9c1087a3c90a0a7d6b7bc534664ff3ac3729da",
+  "tree": "95102b156d222ad5f110e683ef644b64ad6e8eb8",
+  "sourceRoot": "/mouse65-artifacts/windows65-final",
+  "originalOutput": "/mouse65-artifacts/windows65-final-preflight-attempt3",
+  "originalAfter": {
+    "bytes": 522420,
+    "sha256": "65d912e09229b953d79e9bda4897c0c557a06722c7d5c489b0752d07f8614439"
+  },
+  "originalSummary": {
+    "bytes": 7996,
+    "sha256": "5b4148b932443da6c56333c5fac6419e6b6fa532a716d32dce963822eb5dd236"
+  },
+  "originalArtifacts": {
+    "members": 26,
+    "bytes": 1082767,
+    "allSizeSHA256AndSafePathsVerified": true,
+    "map": {
+      "bytes": 3877,
+      "sha256": "a4779ee7c9564517076e8e39dda74bf4acc8bc682e63febe417e1ae8db25df01"
+    }
+  },
+  "exactWorkflow": {
+    "path": ".github/workflows/mouse-windows-ui65.yml",
+    "bytes": 16964,
+    "sha256": "b7bd2a083df97e02859edf304d461623d80f8fa268e4a4ad2a6af44da522b545",
+    "job": "ui-contracts",
+    "commands": 6,
+    "scriptBytes": 2939,
+    "scriptSHA256": "bfa082155db67ea01fee7215d90866ba2a415a215c910073cdf2f88421808f20",
+    "nodeTestFileArguments": 63,
+    "noFiltersRetriesOrTimeoutChanges": true
+  },
+  "runner": {
+    "adapted": {
+      "bytes": 11554,
+      "sha256": "e82d719759ab120a7454d79b513b5d2672e6fc3b33f21ac56dd242ce581d8a61"
+    },
+    "reviewedOriginal": {
+      "bytes": 11515,
+      "sha256": "2c6bc1165b5f59fa832ca9544ce491b793bb9011536fd9a77587384ff2d455cb"
+    },
+    "legacyOriginal": {
+      "bytes": 3499,
+      "sha256": "310f3baff401a9fbf9531255b49077eaccfa6aaee5a7222bb4321c6db439bc38"
+    },
+    "onlyTwoPathAdaptations": true,
+    "originalTimeoutSeconds": 600
+  },
+  "sourceIntegrity": {
+    "wholeTrackedGitLeavesVerified": 4077,
+    "sourceFingerprints": 2202,
+    "before": {
+      "bytes": 260966,
+      "sha256": "cf986bbb503ce0dcf42231efde91e98b37951c2a34d74f6ee39292f71b25f7eb"
+    },
+    "actualAfterMapEqualsBefore": true,
+    "allCurrentGitBlobsMatched": true,
+    "strictFullClean": true,
+    "headStillFrozen": true
+  },
+  "outcomes": {
+    "commandsCompleted": 6,
+    "commandAndRunnerExit": 0,
+    "nodeExecutions": 1023,
+    "nodePassed": 1020,
+    "nodeSkipped": 3,
+    "pythonMethodExecutions": 411,
+    "distinctReportedPythonMethodIDs": 411,
+    "pythonPassed": 411,
+    "failed": 0,
+    "reportedExecutionTotal": 1434,
+    "passedExecutionTotal": 1431,
+    "globalUniqueTestCount": null,
+    "details": {
+      "bytes": 105867,
+      "sha256": "8d502ca06a9877bf6682addfb1fe45fa79864e613bd680f296a5865bddde2b1a"
+    }
+  },
+  "skipBoundary": "All three original Node entries say SKIP without a reason string. Their exact selected source files guard these cases with process.platform !== win32. They remain skipped, not passed, in this Linux-only result.",
+  "runtime": {
+    "host": "Linux-6.18.64-x86_64-with-glibc2.41",
+    "runnerPython": "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+    "runnerPythonVersion": "3.12.16",
+    "commands": {
+      "node": {
+        "path": "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node",
+        "version": "v24.22.3"
+      },
+      "python": {
+        "path": "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+        "version": "Python 3.12.16"
+      },
+      "bash": {
+        "path": "/usr/bin/bash",
+        "version": "GNU bash, version 5.2.37(1)-release (x86_64-pc-linux-gnu)\nCopyright (C) 2022 Free Software Foundation, Inc.\nLicense GPLv3+: GNU GPL version 3 or later <http://gnu.org/licenses/gpl.html>\n\nThis is free software; you are free to change and redistribute it.\nThere is NO WARRANTY, to the extent permitted by law."
+      }
+    },
+    "CI": null,
+    "deps": "/workspace/scratch/14a9143b77c0/OSMINOG/desktop/node_modules",
+    "localDependencyLink": "/mouse65-artifacts/windows65-final/desktop/node_modules",
+    "effectiveOverrides": {
+      "NODE_PATH": "/workspace/scratch/14a9143b77c0/OSMINOG/desktop/node_modules",
+      "RUNNER_TEMP": "/mouse65-artifacts/windows65-final-preflight-attempt3",
+      "PYTHONDONTWRITEBYTECODE": "1",
+      "PYTHONUTF8": "1"
+    },
+    "actualWindows": false,
+    "nativeExecuted": false,
+    "ciExecuted": false
+  },
+  "timing": {
+    "startedAtUTC": "2026-12-08T16:04:56.656271+00:00",
+    "completedAtUTC": "2026-12-08T16:07:11.451370+00:00",
+    "runnerSeconds": 134.791,
+    "wrapperSeconds": 135.026
+  },
+  "dependencyLifecycle": {
+    "original": {
+      "bytes": 1111,
+      "sha256": "79274f95d0241a10d79e1cd7a500f4183bee62cabd11cb73fe40d0249f8fbaf6"
+    },
+    "onlyBorrowedLinkRemovedAfterRun": true,
+    "targetDirectoryIdentityRetained": true,
+    "reviewerModifiedLinkOrTarget": false
+  },
+  "reviewerExecutedTests": false,
+  "reviewerExecutedRendererOrApp": false,
+  "actualWindowsAccepted": false,
+  "publicationAccepted": false,
+  "limits": [
+    "No tests, renderer, browser, installed application or native OS input were repeated by this reviewer.",
+    "The separate prior failed attempts remain original failures; this receipt covers only attempt3.",
+    "Raw resource snapshots are retained; no peak-memory or causal OOM conclusion is drawn.",
+    "Portable Linux success with three recorded platform skips does not establish actual Windows, CI, accepted Mac ancestry or release acceptance."
+  ],
+  "reviewScript": {
+    "bytes": 17060,
+    "sha256": "e996a555f18442e561754d6ee256582bace6a2b29fbb5cd7bdcf0b5a7d83611b"
+  }
+}

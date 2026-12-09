@@ -1,0 +1,42 @@
+--- canonical73/tools/mouse665-windows-fullscreen-evidence.py
++++ recoveredf887/tools/mouse665-windows-fullscreen-evidence.py
+@@ -278,7 +278,7 @@
+     return items
+ 
+ 
+-def drawer(value, expected_ids):
++def drawer(value):
+     surface = value.get('surface')
+     need(type(surface) is dict and surface.get('source') == 'getComputedStyle'
+          and surface.get('selector') == '#room-tabs-panel' and surface.get('tagName') == 'DIALOG',
+@@ -300,8 +300,7 @@
+         for name in ('actions', 'close'):
+             need(inside(row.get(name), row.get('card')), 'sidebar actions or close control are clipped by their card')
+         need(row['close']['width'] >= 28 and row['close']['height'] >= 28, 'sidebar close target is too small')
+-    need([row['id'] for row in rows] == expected_ids, 'every actual outside identity and its complete order are required')
+-    items = drawer_controls(value.get('controls'), expected_ids)
++    items = drawer_controls(value.get('controls'), [row['id'] for row in rows])
+     need(value['controls']['webkitBackdropFilterSupported'] is surface['webkitBackdropFilterSupported'],
+          'drawer and control CSS feature support must agree')
+     by_id = {row['id']: row for row in rows}
+@@ -430,11 +429,7 @@
+     page_identities(drag.get('before'), drag.get('after'))
+     need(all(any(event.get('type') == kind and event.get('trusted') is True and (kind != 'pointerdown' or event.get('matches') is True) for event in drag.get('events', [])) for kind in ('pointerdown', 'pointermove', 'pointerup')),
+          'header placement lacks a real trusted native pointer drag')
+-    original_ids = {page['id'] for page in simple_identities(tabs.get('identitiesBefore'))}
+-    need({tab['id'] for tab in hundred} <= original_ids, 'all hundred header tabs require their actual live native identities')
+-    drawer_ids = [tab['id'] for tab in hundred if tab['id'] not in set(drag['placed']['slots'].values())]
+-    need(len(drawer_ids) == 88, 'twelve placed native tabs leave exactly eighty-eight outside cards')
+-    sidebar = row.get('sidebar', {}); _before_bounds, before_rows = drawer(sidebar.get('before', {}), drawer_ids); end_bounds, end_rows = drawer(sidebar.get('end', {}), drawer_ids)
++    sidebar = row.get('sidebar', {}); _before_bounds, before_rows = drawer(sidebar.get('before', {})); end_bounds, end_rows = drawer(sidebar.get('end', {}))
+     need([item['id'] for item in before_rows] == [item['id'] for item in end_rows]
+          and sidebar['end']['scrollTop'] > 0 and sidebar['end']['scrollHeight'] - sidebar['end']['clientHeight'] - sidebar['end']['scrollTop'] <= 1
+          and inside(end_rows[-1]['close'], end_bounds), 'native End did not expose the complete final sidebar close control')
+@@ -447,7 +442,6 @@
+          and any(page['id'] == closed['id'] and page['webContentsId'] == closed.get('webContentsId') for page in original)
+          and remaining == [page for page in original if page['id'] != closed['id']] and sidebar.get('exactlyOneClosed') is True
+          and [item['id'] for item in sidebar.get('after', {}).get('rows', [])] == [item['id'] for item in before_rows if item['id'] != closed['id']], 'native close changed another tab or left the chosen outside page alive')
+-    drawer(sidebar.get('after', {}), [id_ for id_ in drawer_ids if id_ != closed['id']])
+     preview = sidebar.get('preview', {}); raw = regular(directory, preview.get('filename'), 512 * 1024).read_bytes()
+     need(preview.get('filename') == 'mouse665-fullscreen-outside-preview.jpg' and E.sha(raw) == preview.get('sha256')
+          and jpeg_dimensions(raw) == (preview.get('width'), preview.get('height')) and preview.get('fit') == 'contain', 'actual cached full-frame preview JPEG differs')

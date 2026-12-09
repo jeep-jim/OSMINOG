@@ -1,0 +1,55 @@
+{
+  "observedAtUTC": "2026-12-08T13:51:35.843714+00:00",
+  "claimMain": "46dd543352d6ca552a57358112a870e0e02ff575",
+  "base": "e2dd2982c661eca9ef7b356be68dd6dca47c57c7",
+  "repo": "/tmp/mouse65-windows-four-direction-proof",
+  "ownGitDirectory": "/tmp/mouse65-windows-four-direction-proof/.git",
+  "commands": [
+    {
+      "argv": [
+        "git",
+        "init",
+        "-b",
+        "review/mouse65-windows-four-direction-proof-20261208",
+        "/tmp/mouse65-windows-four-direction-proof"
+      ],
+      "returncode": 0,
+      "stdout": "Initialized empty Git repository in /tmp/mouse65-windows-four-direction-proof/.git/\n",
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "git",
+        "-C",
+        "/tmp/mouse65-windows-four-direction-proof",
+        "-c",
+        "protocol.file.allow=always",
+        "fetch",
+        "--depth=1",
+        "/tmp/mouse65-windows-combined-preflight",
+        "e2dd2982c661eca9ef7b356be68dd6dca47c57c7"
+      ],
+      "returncode": 0,
+      "stdout": "",
+      "stderr": "From /tmp/mouse65-windows-combined-preflight\n * branch            e2dd2982c661eca9ef7b356be68dd6dca47c57c7 -> FETCH_HEAD\n"
+    },
+    {
+      "argv": [
+        "git",
+        "-C",
+        "/tmp/mouse65-windows-four-direction-proof",
+        "checkout",
+        "-B",
+        "review/mouse65-windows-four-direction-proof-20261208",
+        "FETCH_HEAD"
+      ],
+      "returncode": 0,
+      "stdout": "",
+      "stderr": "Reset branch 'review/mouse65-windows-four-direction-proof-20261208'\n"
+    }
+  ],
+  "head": "e2dd2982c661eca9ef7b356be68dd6dca47c57c7",
+  "status": "",
+  "foreignRefIndexOrGitWrites": false,
+  "testsExecuted": false
+}

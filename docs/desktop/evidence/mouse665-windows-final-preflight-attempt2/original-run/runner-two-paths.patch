@@ -1,0 +1,14 @@
+--- reviewed-original.py
++++ run.py
+@@ -17,9 +17,9 @@
+ 
+ import yaml
+ 
+-ROOT = pathlib.Path('/mouse65-artifacts/windows65-integration')
++ROOT = pathlib.Path('/mouse65-artifacts/windows65-final')
+ OUT = pathlib.Path(__file__).resolve().parent
+-ORIGINAL = pathlib.Path('/mouse65-artifacts/windows65-integrated-preflight/run.py')
++ORIGINAL = pathlib.Path('/mouse65-artifacts/windows65-final/docs/desktop/evidence/mouse665-windows-integrated-preflight/run.py')
+ MODULES = pathlib.Path('/workspace/scratch/14a9143b77c0/OSMINOG/desktop/node_modules')
+ STEP_NAME = 'Check shared Windows feature gates and strict evidence refusals'
+ TIMEOUT_SECONDS = 600

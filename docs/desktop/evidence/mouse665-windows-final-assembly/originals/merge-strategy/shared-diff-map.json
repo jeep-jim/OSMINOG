@@ -1,0 +1,226 @@
+[
+  {
+    "path": "desktop/mouse-613.test.cjs",
+    "status": "both-auto-windows",
+    "diffPath": "/mouse65-artifacts/source19-windows-merge-strategy/shared-diffs/desktop/mouse-613.test.cjs.diff",
+    "diffBytes": 1466,
+    "numstat": "1\t1\tdesktop/mouse-613.test.cjs",
+    "hunks": [
+      "@@ -64,7 +64,7 @@ test('Source15 fractional final edge receives real end space and an outward scro"
+    ]
+  },
+  {
+    "path": "desktop/mouse-659-home-rooms.test.cjs",
+    "status": "conflict",
+    "diffPath": "/mouse65-artifacts/source19-windows-merge-strategy/shared-diffs/desktop/mouse-659-home-rooms.test.cjs.diff",
+    "diffBytes": 30624,
+    "numstat": "73\t123\tdesktop/mouse-659-home-rooms.test.cjs",
+    "hunks": [
+      "@@ -15,48 +15,48 @@ function fixture(platform='darwin'){",
+      "@@ -85,108 +85,58 @@ test('Home empty capacity never promotes background windows and a full room does"
+    ]
+  },
+  {
+    "path": "desktop/mouse-665-native-capture-priority.test.cjs",
+    "status": "conflict",
+    "diffPath": "/mouse65-artifacts/source19-windows-merge-strategy/shared-diffs/desktop/mouse-665-native-capture-priority.test.cjs.diff",
+    "diffBytes": 34696,
+    "numstat": "211\t1\tdesktop/mouse-665-native-capture-priority.test.cjs",
+    "hunks": [
+      "@@ -1,6 +1,216 @@"
+    ]
+  },
+  {
+    "path": "desktop/mouse-665-room-capacity.test.cjs",
+    "status": "conflict",
+    "diffPath": "/mouse65-artifacts/source19-windows-merge-strategy/shared-diffs/desktop/mouse-665-room-capacity.test.cjs.diff",
+    "diffBytes": 4739,
+    "numstat": "8\t19\tdesktop/mouse-665-room-capacity.test.cjs",
+    "hunks": [
+      "@@ -72,23 +72,6 @@ test('ordinary + from classic or grid fills the room and shows only the new clas",
+      "@@ -143,8 +126,14 @@ test('delayed renderer host replies preserve creation-room ownership and real ca"
+    ]
+  },
+  {
+    "path": "desktop/mouse-burrow.test.cjs",
+    "status": "conflict",
+    "diffPath": "/mouse65-artifacts/source19-windows-merge-strategy/shared-diffs/desktop/mouse-burrow.test.cjs.diff",
+    "diffBytes": 5136,
+    "numstat": "27\t0\tdesktop/mouse-burrow.test.cjs",
+    "hunks": [
+      "@@ -388,3 +388,30 @@ test('live Nora starts the unchanged player before any preview and never waits f"
+    ]
+  },
+  {
+    "path": "desktop/mouse-extensions-ui.test.cjs",
+    "status": "conflict",
+    "diffPath": "/mouse65-artifacts/source19-windows-merge-strategy/shared-diffs/desktop/mouse-extensions-ui.test.cjs.diff",
+    "diffBytes": 10484,
+    "numstat": "8\t55\tdesktop/mouse-extensions-ui.test.cjs",
+    "hunks": [
+      "@@ -104,8 +104,8 @@ test('extensions entry stays private and refreshes after a private transition ov",
+      "@@ -115,15 +115,15 @@ for(const platform of ['darwin','win32']) test('Desktop installed cards retain a",
+      "@@ -264,57 +264,10 @@ test('a missing extension view getter alone never proves destruction of its reta",
+      "@@ -340,7 +293,7 @@ test('installed default proof binds the signed packaged bytes to the actual pers"
+    ]
+  },
+  {
+    "path": "desktop/mouse-native-build.cjs",
+    "status": "conflict",
+    "diffPath": "/mouse65-artifacts/source19-windows-merge-strategy/shared-diffs/desktop/mouse-native-build.cjs.diff",
+    "diffBytes": 4583,
+    "numstat": "2\t2\tdesktop/mouse-native-build.cjs",
+    "hunks": [
+      "@@ -12,7 +12,7 @@ if(process.platform==='win32'&&process.arch==='x64'){",
+      "@@ -25,7 +25,7 @@ if(process.platform==='linux'&&process.arch==='x64'){"
+    ]
+  },
+  {
+    "path": "desktop/mouse-native/capture-priority-napi.h",
+    "status": "auto-composite",
+    "diffPath": "/mouse65-artifacts/source19-windows-merge-strategy/shared-diffs/desktop/mouse-native/capture-priority-napi.h.diff",
+    "diffBytes": 8686,
+    "numstat": "18\t5\tdesktop/mouse-native/capture-priority-napi.h",
+    "hunks": [
+      "@@ -5,7 +5,10 @@",
+      "@@ -27,12 +30,14 @@ static bool lastCaptured=false;",
+      "@@ -48,9 +53,11 @@ static NSEvent* next(id app,SEL method,NSEventMask mask,NSDate* date,NSRunLoopMo",
+      "@@ -62,10 +69,16 @@ static void callJS(napi_env env,napi_value callback,void*,void* raw){",
+      "@@ -89,7 +102,7 @@ static napi_value install(napi_env env,napi_callback_info info){",
+      "@@ -123,7 +136,7 @@ static napi_value busy(napi_env env,napi_callback_info info){"
+    ]
+  },
+  {
+    "path": "desktop/mouse-room-tabs.test.cjs",
+    "status": "auto-composite",
+    "diffPath": "/mouse65-artifacts/source19-windows-merge-strategy/shared-diffs/desktop/mouse-room-tabs.test.cjs.diff",
+    "diffBytes": 44174,
+    "numstat": "108\t236\tdesktop/mouse-room-tabs.test.cjs",
+    "hunks": [
+      "@@ -3,9 +3,107 @@ const test=require('node:test'),assert=require('node:assert/strict');",
+      "@@ -17,7 +115,7 @@ function fixture({requestThumbnail,platform='darwin'}={}){",
+      "@@ -25,15 +123,15 @@ function fixture({requestThumbnail,platform='darwin'}={}){",
+      "@@ -55,119 +153,10 @@ test('placement fills empty unpinned panes, respects pins and cannot split beyon",
+      "@@ -182,8 +171,8 @@ for(const platform of ['darwin','win32']) test('late cached frames cannot repopu",
+      "@@ -241,120 +230,3 @@ test('locale fixture driver cannot treat a pending task timeout or wrong host ac"
+    ]
+  },
+  {
+    "path": "desktop/mouse-web-store-manager.cjs",
+    "status": "conflict",
+    "diffPath": "/mouse65-artifacts/source19-windows-merge-strategy/shared-diffs/desktop/mouse-web-store-manager.cjs.diff",
+    "diffBytes": 5598,
+    "numstat": "4\t4\tdesktop/mouse-web-store-manager.cjs",
+    "hunks": [
+      "@@ -30,11 +30,11 @@ function inspectStoreManifest(manifest,files=new Map(),{platform=process.platfor",
+      "@@ -53,7 +53,7 @@ function createStoreManager({session,dialog,win,storage,isAvailable=()=>true,onU",
+      "@@ -137,7 +137,7 @@ function createStoreManager({session,dialog,win,storage,isAvailable=()=>true,onU"
+    ]
+  },
+  {
+    "path": "desktop/mouse-web-store-manager.test.cjs",
+    "status": "both-auto-windows",
+    "diffPath": "/mouse65-artifacts/source19-windows-merge-strategy/shared-diffs/desktop/mouse-web-store-manager.test.cjs.diff",
+    "diffBytes": 5019,
+    "numstat": "8\t8\tdesktop/mouse-web-store-manager.test.cjs",
+    "hunks": [
+      "@@ -4,15 +4,15 @@ const CRX=require('./mouse-extension-crx.cjs'),{packageZip}=require('./mouse-doc",
+      "@@ -32,9 +32,9 @@ async function fixture(t,{files={},cleanupMetadata=false,platform=process.platfo"
+    ]
+  },
+  {
+    "path": "desktop/mouse/browser.js",
+    "status": "conflict",
+    "diffPath": "/mouse65-artifacts/source19-windows-merge-strategy/shared-diffs/desktop/mouse/browser.js.diff",
+    "diffBytes": 25540,
+    "numstat": "15\t15\tdesktop/mouse/browser.js",
+    "hunks": [
+      "@@ -40,7 +40,7 @@",
+      "@@ -49,7 +49,7 @@",
+      "@@ -71,7 +71,7 @@",
+      "@@ -181,7 +181,7 @@",
+      "@@ -251,19 +251,19 @@",
+      "@@ -272,7 +272,7 @@",
+      "@@ -334,7 +334,7 @@",
+      "@@ -377,7 +377,7 @@",
+      "@@ -388,7 +388,7 @@",
+      "@@ -408,8 +408,8 @@"
+    ]
+  },
+  {
+    "path": "desktop/mouse/desktops.js",
+    "status": "conflict",
+    "diffPath": "/mouse65-artifacts/source19-windows-merge-strategy/shared-diffs/desktop/mouse/desktops.js.diff",
+    "diffBytes": 16411,
+    "numstat": "10\t10\tdesktop/mouse/desktops.js",
+    "hunks": [
+      "@@ -107,8 +107,8 @@ globalThis.createMouseDesktopUI=({N,model:m,preferences,switchDesktop,returnToGr",
+      "@@ -121,13 +121,13 @@ globalThis.createMouseDesktopUI=({N,model:m,preferences,switchDesktop,returnToGr",
+      "@@ -137,8 +137,8 @@ globalThis.createMouseDesktopUI=({N,model:m,preferences,switchDesktop,returnToGr",
+      "@@ -158,12 +158,12 @@ globalThis.createMouseDesktopUI=({N,model:m,preferences,switchDesktop,returnToGr",
+      "@@ -219,7 +219,7 @@ globalThis.createMouseDesktopUI=({N,model:m,preferences,switchDesktop,returnToGr",
+      "@@ -234,7 +234,7 @@ globalThis.createMouseDesktopUI=({N,model:m,preferences,switchDesktop,returnToGr"
+    ]
+  },
+  {
+    "path": "desktop/mouse/extensions.js",
+    "status": "both-auto-windows",
+    "diffPath": "/mouse65-artifacts/source19-windows-merge-strategy/shared-diffs/desktop/mouse/extensions.js.diff",
+    "diffBytes": 682,
+    "numstat": "1\t1\tdesktop/mouse/extensions.js",
+    "hunks": [
+      "@@ -1,6 +1,6 @@"
+    ]
+  },
+  {
+    "path": "desktop/mouse/index.html",
+    "status": "both-auto-windows",
+    "diffPath": "/mouse65-artifacts/source19-windows-merge-strategy/shared-diffs/desktop/mouse/index.html.diff",
+    "diffBytes": 7365,
+    "numstat": "1\t1\tdesktop/mouse/index.html",
+    "hunks": [
+      "@@ -1,5 +1,5 @@"
+    ]
+  },
+  {
+    "path": "desktop/mouse/mouse-613-ui.js",
+    "status": "conflict",
+    "diffPath": "/mouse65-artifacts/source19-windows-merge-strategy/shared-diffs/desktop/mouse/mouse-613-ui.js.diff",
+    "diffBytes": 7073,
+    "numstat": "5\t5\tdesktop/mouse/mouse-613-ui.js",
+    "hunks": [
+      "@@ -50,7 +50,7 @@",
+      "@@ -92,9 +92,9 @@",
+      "@@ -173,7 +173,7 @@"
+    ]
+  },
+  {
+    "path": "desktop/mouse/room-tabs.css",
+    "status": "conflict",
+    "diffPath": "/mouse65-artifacts/source19-windows-merge-strategy/shared-diffs/desktop/mouse/room-tabs.css.diff",
+    "diffBytes": 20343,
+    "numstat": "68\t63\tdesktop/mouse/room-tabs.css",
+    "hunks": [
+      "@@ -1,84 +1,89 @@"
+    ]
+  },
+  {
+    "path": "tools/mouse-room-tabs-ui-check.cjs",
+    "status": "conflict",
+    "diffPath": "/mouse65-artifacts/source19-windows-merge-strategy/shared-diffs/tools/mouse-room-tabs-ui-check.cjs.diff",
+    "diffBytes": 19441,
+    "numstat": "31\t15\ttools/mouse-room-tabs-ui-check.cjs",
+    "hunks": [
+      "@@ -3,7 +3,6 @@",
+      "@@ -12,7 +11,7 @@ const clone=value=>structuredClone(value);",
+      "@@ -95,7 +94,7 @@ function fixtureSource(){",
+      "@@ -109,14 +108,13 @@ async function settle(page){await page.evaluate(()=>new Promise(resolve=>request",
+      "@@ -125,6 +123,17 @@ async function openPanel(page){if(!await page.locator('#room-tabs-panel').evalua",
+      "@@ -275,15 +284,15 @@ async function main(){",
+      "@@ -328,7 +337,9 @@ async function main(){",
+      "@@ -336,9 +347,14 @@ async function main(){",
+      "@@ -348,7 +364,7 @@ async function main(){",
+      "@@ -464,12 +480,12 @@ async function main(){"
+    ]
+  }
+]

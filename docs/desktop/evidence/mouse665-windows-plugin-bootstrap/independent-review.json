@@ -1,0 +1,89 @@
+{
+  "schema": 1,
+  "reviewer": "/root/audit_requested_fixes",
+  "verdict": "SCOPED_APPROVE_IMPLEMENTATION",
+  "blockers": [],
+  "head": "9601ac15b3fd2c1758f91d0c4c0e1a7d695f8e5a",
+  "tree": "e19c24853fe14944bfc84e117322fdac8cb7d4fa",
+  "parent": "d2e90a439194ac4b3c171733987dfa965e6c92e3",
+  "canonical": "9d8fe7895ed98c2ee0d470c58e00d92c42f6f12e",
+  "paths": {
+    "desktop/mouse-extensions-ui.test.cjs": {
+      "bytes": 32625,
+      "sha256": "d32ba099945ac0afee92436826c048805194c26b6442e10d372485a18b02adfd",
+      "addedDeletedLinesExactlyCanonical": true,
+      "oldWindows21CaseSourceExact": true,
+      "twoNewBootstrapCasesExact": true
+    },
+    "desktop/mouse/extensions.js": {
+      "bytes": 13231,
+      "sha256": "ba243f8c5c777b5a7a65ec737fcbd808612d434f98b586766d842ea30044e88c",
+      "addedDeletedLinesExactlyCanonical": true,
+      "priorPlatformDifferencePreserved": [
+        "-  const mac=N.platform==='darwin';",
+        "+  const mac=['darwin','win32'].includes(N.platform);"
+      ]
+    },
+    "desktop/mouse/index.html": {
+      "bytes": 28606,
+      "sha256": "6c130432357dbdb987b3a63b707ab2dcea2b69042b446431dc79ad628dad2da8",
+      "addedDeletedLinesExactlyCanonical": true,
+      "priorPlatformDifferencePreserved": {
+        "kind": "HTML title only",
+        "canonicalTitle": "Mouse Browser",
+        "windowsTitle": "Mouse",
+        "canonicalWholeLineSha256": "f188062733081ce04b48afc673178b23d8b527c4a69702cb0a9a6150bcaef677",
+        "windowsWholeLineSha256": "fca98e9aa577461d8469b753111b90f65d62420dc8b9e9e8a18195b3b51943b9",
+        "fullUnmodifiedRemainderCompared": true
+      }
+    }
+  },
+  "sourceClosure": {
+    "sourceCount": 2202,
+    "packagedCount": 622,
+    "sourcePaths": [
+      "desktop/mouse-extensions-ui.test.cjs",
+      "desktop/mouse/extensions.js",
+      "desktop/mouse/index.html"
+    ],
+    "runtimePaths": [
+      "desktop/mouse/extensions.js",
+      "desktop/mouse/index.html"
+    ],
+    "missingSource": [],
+    "missingPackaged": []
+  },
+  "behaviorReviewed": [
+    "Unknown privacy keeps HTML tray hidden and blocks state/install/open until explicit data-private=false.",
+    "Known normal mode retains visible entry/loading/retry/coalesced refresh behavior; known private mode keeps tray hidden and manager/actions blocked.",
+    "Only canonical three-path bootstrap delta is present; Windows dual-platform UI adapter and Mouse title remain byte-exact to the prior platform difference.",
+    "Removing exactly canonical two bootstrap cases and fixture dataset edit restores every prior Windows UI/capture/packaged-Google proof test byte-for-byte."
+  ],
+  "authorOriginalLog": {
+    "path": "/tmp/mouse65-windows-plugins-bootstrap-validation-20261208/extensions-ui-23.log",
+    "bytes": 2763,
+    "sha256": "15993da2114e1dbf300421f4ca72816e52020af8954f0cba424c2e875583e126",
+    "tests": 23,
+    "pass": 23,
+    "fail": 0,
+    "skip": 0,
+    "old21NamesOrderPreserved": true,
+    "addedCanonicalCases": 2
+  },
+  "reviewActions": {
+    "immutableDiffCompared": true,
+    "actualSourceFingerprintFunctionsCalled": true,
+    "originalLogReadAndHashed": true,
+    "testSuitesRerun": false,
+    "productEdits": false,
+    "newGates": false,
+    "ciStarted": false,
+    "publicationStarted": false
+  },
+  "limits": {
+    "installedNativeAcceptance": "PENDING combined source run",
+    "physicalUserDeviceVerified": false,
+    "networkTranslationVerified": false,
+    "crossProcessUserChoicesVerified": false
+  }
+}

@@ -1,0 +1,23 @@
+{
+  "schema": 1,
+  "kind": "validation launcher failed before tests",
+  "testProcessesLaunched": 0,
+  "originalToolChunk": "a52e5a",
+  "tracebackProvenance": "Exact original tool output copied after launcher exited before its own redirection/record setup. Not a test subprocess log.",
+  "traceback": {
+    "path": "setup-traceback.txt",
+    "size": 793,
+    "sha256": "2423894c0c82e9db66a451697ad2af33c68634c9e873b27eeae3986fc00a2d43"
+  },
+  "missing": [
+    "docs/desktop/evidence/mouse665-source15-owner-header/mouse665-fullscreen.json"
+  ],
+  "correction": {
+    "source": "exact immutable base2006 Git blob",
+    "path": "docs/desktop/evidence/mouse665-source15-owner-header/mouse665-fullscreen.json",
+    "size": 391786,
+    "sha256": "053e17969cf916ef7b62f00923afda266c3934d27ec328aea5cf9a8754703ba7"
+  },
+  "sourceCodeChanged": false,
+  "recordedAt": "2026-12-08T09:23:40.585116+00:00"
+}

@@ -1,0 +1,55 @@
+{
+  "schema": 1,
+  "frozenAt": "2026-12-08T10:23:43.772582+00:00",
+  "codeCommit": "f12ee364a946b10fbd7590f2115b5fc08f2fad37",
+  "tree": "3d394b27c7f73e6eb29fd2b176069a3c02ef3d6d",
+  "parents": [
+    "b360f4ec74012c562073057ec0e8082f0173576d"
+  ],
+  "branch": "review/mouse65-windows-641-native-retention-20261208",
+  "files": [
+    {
+      "path": "desktop/mouse-665-windows-retained-641-workspace-smoke.cjs",
+      "size": 47447,
+      "sha256": "3e715ecb21926787dbc336aa1dd9d458cd4233be1bfcd9b940d3dc82399be90f",
+      "blob": "4f24e498ca829a37c6a382ba067e4288ede11b27"
+    },
+    {
+      "path": "desktop/mouse-665-windows-room-capacity.test.cjs",
+      "size": 29897,
+      "sha256": "338ba5ba5d42a9a91124ece8f5b03f3f6470234de20c093265f3302cbf14bed1",
+      "blob": "aa6a4e9cdb2eea58d408d4e8f5ec591a69c4e97b"
+    },
+    {
+      "path": "tools/mouse665-windows-retained-641-workspace-acceptance.py",
+      "size": 80416,
+      "sha256": "2cff357a2c8106f017aa9c2c22ee3981dceb391d5929004f73fe4ca43ccf817c",
+      "blob": "09dcb320ece9654688ae878ccbf0c05003410b1c"
+    },
+    {
+      "path": "tools/test_mouse665_windows_retained_641_workspace.py",
+      "size": 27091,
+      "sha256": "388de63dda2e93fae11cc508e0c5b1c64dd19b877947f92d6bf3f054c1307beb",
+      "blob": "376f9267c3de41ef726c60ea15cb36af5776539b"
+    }
+  ],
+  "testedInputsExact": true,
+  "affectedValidation": {
+    "record": "validation-attempt2/execution.json",
+    "size": 9503,
+    "sha256": "6e4691ed047b865adc86a01051d87ec501147cd05069db427c87a63af69d275e",
+    "nodeTests": 15,
+    "pythonTests": 17,
+    "passed": true,
+    "suiteExecutionsEach": 1
+  },
+  "preExecutionFailure": {
+    "path": "validation-attempt1/preflight-failure.json",
+    "testsExecuted": false,
+    "reason": "Misspelled generic-reader input path; stopped before test commands."
+  },
+  "independentPeer": "pending immutable-commit linkage; source/test draft review complete",
+  "nativeExecuted": false,
+  "sourceAccepted": false,
+  "publicationAllowed": false
+}

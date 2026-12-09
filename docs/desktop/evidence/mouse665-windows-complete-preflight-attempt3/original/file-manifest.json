@@ -1,0 +1,145 @@
+{
+  "schema": 1,
+  "source": "9b9c1087a3c90a0a7d6b7bc534664ff3ac3729da",
+  "tree": "95102b156d222ad5f110e683ef644b64ad6e8eb8",
+  "memberCount": 26,
+  "totalBytes": 1082767,
+  "members": [
+    {
+      "path": "after.json",
+      "bytes": 522420,
+      "sha256": "65d912e09229b953d79e9bda4897c0c557a06722c7d5c489b0752d07f8614439"
+    },
+    {
+      "path": "before.json",
+      "bytes": 260966,
+      "sha256": "cf986bbb503ce0dcf42231efde91e98b37951c2a34d74f6ee39292f71b25f7eb"
+    },
+    {
+      "path": "dependency-link-before.json",
+      "bytes": 556,
+      "sha256": "520a71776602d845814b29961d45dd798de7ef88b4425919ea31d190b02237d7"
+    },
+    {
+      "path": "dependency-link-lifecycle.json",
+      "bytes": 1111,
+      "sha256": "79274f95d0241a10d79e1cd7a500f4183bee62cabd11cb73fe40d0249f8fbaf6"
+    },
+    {
+      "path": "driver.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "execute-once.py",
+      "bytes": 3131,
+      "sha256": "6edeb983a6a4c4f6f7be82e51fd132b515a44a3330bf3d7349c073533b7ee518"
+    },
+    {
+      "path": "execution.json",
+      "bytes": 203,
+      "sha256": "136d9cd2e4e435561b0888ae2b2248ed6cca10b3f7fc670a05986db6e1c31b42"
+    },
+    {
+      "path": "launch.json",
+      "bytes": 353,
+      "sha256": "a22c1a02079a37e7c3f6254495c3cbec4e5ee1d4ef6a33f3e1342c04f5328eb3"
+    },
+    {
+      "path": "legacy-runner-original.py",
+      "bytes": 3499,
+      "sha256": "310f3baff401a9fbf9531255b49077eaccfa6aaee5a7222bb4321c6db439bc38"
+    },
+    {
+      "path": "mouse65-windows-unit-logs/capture-reader.log",
+      "bytes": 1873,
+      "sha256": "83c8192fe4754df7dfa951a0642bccee264b215f376db41209c8596127537527"
+    },
+    {
+      "path": "mouse65-windows-unit-logs/entrypoints.log",
+      "bytes": 1983,
+      "sha256": "38975937f050b7f5886b155c8b9b69ccbafb093aa74676a11c3d0c59a0dac248"
+    },
+    {
+      "path": "mouse65-windows-unit-logs/public-probe.log",
+      "bytes": 1943,
+      "sha256": "7884406e9e94d01b0125dab79f64bcf6f31895d4c4e2152b9a918a466c27a16e"
+    },
+    {
+      "path": "mouse65-windows-unit-logs/readers.log",
+      "bytes": 114708,
+      "sha256": "4f983a681038bb490a379f43b4dacd05fc6080c9033589efe62e5907fc7a11cd"
+    },
+    {
+      "path": "mouse65-windows-unit-logs/retained-renderer.log",
+      "bytes": 2619,
+      "sha256": "752b0b7cf4e7d5853b93d2c1a741ccbe93e5742f7ba9fd78b9f2db018c1f7f15"
+    },
+    {
+      "path": "mouse65-windows-unit-logs/ui.log",
+      "bytes": 114009,
+      "sha256": "15913e5493291ffeed43e75b7847fe7757210f9024d290b3f9866018d2893dc8"
+    },
+    {
+      "path": "planned-step.sh",
+      "bytes": 2939,
+      "sha256": "bfa082155db67ea01fee7215d90866ba2a415a215c910073cdf2f88421808f20"
+    },
+    {
+      "path": "preparation.json",
+      "bytes": 7025,
+      "sha256": "8aefe09139a7bea86c177d661c073af98cd76f9d840d0b1e5b15e909750b7b71"
+    },
+    {
+      "path": "resources-after.json",
+      "bytes": 2746,
+      "sha256": "4874721ba81dba793c807d5ebe6375716ed4b718ba0fb1ae0ac1b23daa9e7c5f"
+    },
+    {
+      "path": "resources-before.json",
+      "bytes": 2746,
+      "sha256": "1b658853239a2c4fb8ad7dc185ca369703b8f8f7e2ca489e71ddd8757a88f670"
+    },
+    {
+      "path": "reviewed-runner-original.py",
+      "bytes": 11515,
+      "sha256": "2c6bc1165b5f59fa832ca9544ce491b793bb9011536fd9a77587384ff2d455cb"
+    },
+    {
+      "path": "reviewed-runner-peer.json",
+      "bytes": 2662,
+      "sha256": "992461255869334341724e22a5672c349d4d4fb7644eb99059109bfc158bd148"
+    },
+    {
+      "path": "run.py",
+      "bytes": 11554,
+      "sha256": "e82d719759ab120a7454d79b513b5d2672e6fc3b33f21ac56dd242ce581d8a61"
+    },
+    {
+      "path": "runner-console.log",
+      "bytes": 621,
+      "sha256": "a9d52df5ca7d48b6d65374bb5fb0179726a8d7bc2d4d263d9b16e06f386ae27c"
+    },
+    {
+      "path": "runner-two-paths.patch",
+      "bytes": 650,
+      "sha256": "96000bd712173ae14c3d6ee04e0e18220997bfac1345b6853a7a441f3311b7ab"
+    },
+    {
+      "path": "step7.sh",
+      "bytes": 2939,
+      "sha256": "bfa082155db67ea01fee7215d90866ba2a415a215c910073cdf2f88421808f20"
+    },
+    {
+      "path": "summary.json",
+      "bytes": 7996,
+      "sha256": "5b4148b932443da6c56333c5fac6419e6b6fa532a716d32dce963822eb5dd236"
+    }
+  ],
+  "excluded": [
+    "file-manifest.json (self)",
+    "tmp/ (ephemeral test scratch, not original logs or acceptance receipts)"
+  ],
+  "temporaryScratchFiles": 0,
+  "temporaryScratchBytes": 0
+}

@@ -1,0 +1,20 @@
+--- canonical73/desktop/mouse/room-tabs.css
++++ recoveredf887/desktop/mouse/room-tabs.css
+@@ -16,12 +16,15 @@
+  width:min(420px,calc(100% - 16px));max-width:none;max-height:none;height:auto;margin:0;padding:0;
+  border:1px solid color-mix(in srgb,var(--text) 13%,transparent);border-radius:17px;
+  color:var(--text);background:var(--panel);box-shadow:0 12px 36px #0003;
++ /* Keep the generic dialog material off this opaque drawer. */
++ backdrop-filter:none;-webkit-backdrop-filter:none;
+  overflow:hidden;outline:none;-webkit-app-region:no-drag;
+ }
+-:root[data-platform=win32] #room-tabs-panel{backdrop-filter:none;-webkit-backdrop-filter:none}
+-:root[data-platform=win32] #room-tabs-panel :is(button,select){backdrop-filter:none;-webkit-backdrop-filter:none}
+ :root:is([data-platform=darwin],[data-platform=win32]) #room-tabs-panel[open]{display:flex;flex-direction:column;animation:mouse-room-tabs-enter .18s ease-out}
+ :root:is([data-platform=darwin],[data-platform=win32]) #room-tabs-panel[hidden]{display:none!important}
++/* This opaque drawer already paints the controls’ backdrop. Keep the generic
++   button material out of every card, including partially scrolled rows. */
++:root:is([data-platform=darwin],[data-platform=win32]) #room-tabs-panel :is(button,select){backdrop-filter:none;-webkit-backdrop-filter:none}
+ :root:is([data-platform=darwin],[data-platform=win32]) #room-tabs-panel>header{
+  display:flex;align-items:center;gap:10px;flex:none;margin:0;padding:16px 14px 12px;
+  border:0;background:transparent;

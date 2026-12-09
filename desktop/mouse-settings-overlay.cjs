@@ -1,7 +1,7 @@
 'use strict';
 // The shell and guest pages share Electron's documented View compositor and
 // input hierarchy. Reorder the existing shell; never resize or reload a guest.
-function install({win,ipcMain,trusted,theme=()=> 'light',material=()=>false,paintCorners=()=>{},activeBrowser=()=>null}){
+function install({win,ipcMain,trusted,theme=()=> 'light',material=()=>false,paintCorners=()=>{},activeBrowser=()=>null,passiveWheelOverlay=()=>false}){
  const root=win.contentView,shell=win.mouseShellView;
  if(!root||!shell||!root.children.includes(shell))throw Error('Settings shell is not attached');
  let opened=false,disposed=false,navigatingMain=false,committedMain=false,documentGeneration=0,originalIndex=0,cornerOwner=null,cornerRects=[];
@@ -44,6 +44,9 @@ function install({win,ipcMain,trusted,theme=()=> 'light',material=()=>false,pain
  function set(value){
   if(disposed||win.isDestroyed())return false;
   if(!value||typeof value!=='object'||typeof value.open!=='boolean')throw Error('Invalid settings overlay');
+  if(value.passiveWheel!==undefined&&typeof value.passiveWheel!=='boolean')throw Error('Invalid passive wheel overlay');
+  // Revoke before an interactive owner or a close changes any native views.
+  if(value.open!==true||value.passiveWheel!==true)passiveWheelOverlay(false);
   if(!value.open&&!opened)return true;
   if(value.open){
    if(navigatingMain)throw Error('Settings document is navigating');
@@ -54,6 +57,7 @@ function install({win,ipcMain,trusted,theme=()=> 'light',material=()=>false,pain
    if(firstOpen)originalIndex=root.children.indexOf(shell);
    try{if(firstOpen){paintCorners([]);applyBackground(true);}elevate();}
    catch(error){
+    passiveWheelOverlay(false);
     if(firstOpen){
      // A failed first elevation must not leave native corners suspended.
      try{if(root.children.includes(shell)&&root.children.indexOf(shell)!==originalIndex)add(shell,Math.min(originalIndex,root.children.length-1));}catch{}
@@ -62,6 +66,7 @@ function install({win,ipcMain,trusted,theme=()=> 'light',material=()=>false,pain
     throw error;
    }
    opened=true;
+   if(value.passiveWheel===true)passiveWheelOverlay(true);
   }else{
    add(shell,Math.min(originalIndex,root.children.length-1));
    opened=false;applyBackground(false);paintCurrentCorners();
@@ -84,6 +89,7 @@ function install({win,ipcMain,trusted,theme=()=> 'light',material=()=>false,pain
   return new Promise((resolve,reject)=>documentWaiters.add({event,resolve,reject}));
  });
  const reset=()=>{
+  passiveWheelOverlay(false);
   // A new shell/private context must receive fresh geometry from its actual
   // next layout, never a restored cache from the previous document.
   cornerOwner=null;cornerRects=[];

@@ -1,0 +1,35 @@
+diff --git a/desktop/mouse-burrow.test.cjs b/desktop/mouse-burrow.test.cjs
+index ea784923..e25ac2d2 100644
+--- a/desktop/mouse-burrow.test.cjs
++++ b/desktop/mouse-burrow.test.cjs
+@@ -388,3 +388,30 @@ test('live Nora starts the unchanged player before any preview and never waits f
+  assert.equal(tray.hidden,false);assert.equal(tray.open,true);assert.ok(calls.indexOf('native-live-ack')<calls.indexOf('motion'));assert.equal(calls.includes('capture'),false);assert.equal(calls.includes('preview'),false,'thumbnail IPC cannot delay the first moving frame');
+  finishMotion(true);await opened;assert.equal(calls.at(-1),'preview');assert.equal(ctx.opening,false);
+ });
++
++test('installed65 Nora capture reads its actual modal heading without assuming a solid arch or unshaded toolbar',()=>{
++ const frames=require('./mouse-smoke-frames.cjs'),noraFrames=require('./mouse-665-smoke-frames.cjs'),helper={module:{exports:{}},require:id=>id==='./mouse-smoke-frames.cjs'?frames:id==='./mouse-665-smoke-frames.cjs'?noraFrames:{}};
++ vm.runInNewContext(fs.readFileSync(require.resolve('./mouse-665-gesture-smoke.cjs'),'utf8'),helper);
++ const {themeProbeFor:probeFor,frameMatchFor:matchFor}=helper.module.exports;
++ const html={parentElement:null},body={parentElement:html},tray={parentElement:body,open:true,hidden:false,matches:value=>value===':modal'},panel={parentElement:tray},heading={parentElement:panel,textContent:'Рабочие столы',contains:()=>false,getBoundingClientRect:()=>({x:160,y:322,width:180,height:20})};
++ const toolbar={parentElement:body,getBoundingClientRect:()=>({x:1140,y:8,width:28,height:32}),contains:()=>false},ink=[23,32,51];let opaque=true,covered=false;
++ const scope={innerWidth:1200,innerHeight:800,MouseTest:{desktopUI:{motion:{sample:()=>({state:'open'})}}},
++  document:{body:{classList:{contains:()=>false}},documentElement:{dataset:{theme:'light',platform:'darwin'}},querySelector:selector=>({'.toolbar #new-tab':toolbar,'#desktop-tray':tray,'#desktop-tray .desk-title > strong':heading}[selector]||null),elementFromPoint:(_x,y)=>covered?body:y<100?tray:heading,createRange:()=>({selectNodeContents(value){assert.equal(value,heading);},getBoundingClientRect:()=>({x:160,y:323,width:126,height:18})})},
++  getComputedStyle:element=>({display:'block',visibility:'visible',opacity:element===panel&&!opaque?'.5':'1',backgroundImage:'none',backgroundColor:'rgb(255, 255, 255)',color:'rgb('+ink.join(', ')+')',fill:'url("#mouse-room-surface-1-edge")'})};
++ assert.equal(probeFor('held'),frames.staticThemeProbe);assert.equal(matchFor('held'),frames.nativeStaticFrameMatch,'Closed-room HUD retains its original pixel algorithm');
++ assert.throws(()=>frames.staticThemeProbe(scope),/covered or clipped/,'The old modal capture route cannot use inert toolbar controls');
++ const witnesses=['nora','nora-wheel'].map(name=>probeFor(name)(scope));
++ for(const witness of witnesses){assert.equal(witness.source,'computed opaque Nora heading');assert.equal(witness.selector,'#desktop-tray .desk-title > strong');assert.equal(witness.paint,'foreground');assert.deepEqual(JSON.parse(JSON.stringify(witness.bounds)),{x:160,y:323,width:126,height:18});assert.equal(witness.points.length,5);assert.ok(witness.points.every(point=>point.owned));}
++ // Execute the dedicated65 derivative of the strict pixel algorithm. It still
++ // checks every glyph and the full heading region at the original tolerance2.
++ const reference={width:1200,height:800,data:Buffer.alloc(1200*800*4)},regions=[{label:'#desktop-tray .desktop-list',bounds:{x:160,y:376,width:880,height:140}}];
++ for(let i=0;i<reference.data.length;i+=4){reference.data[i]=235;reference.data[i+1]=241;reference.data[i+2]=244;reference.data[i+3]=255;}
++ for(let y=325;y<339;y++)for(let x=162;x<284;x++)if((x+y)%3===0){const i=(y*1200+x)*4;reference.data[i]=ink[2];reference.data[i+1]=ink[1];reference.data[i+2]=ink[0];}
++ reference.data[(380*1200+164)*4]=80;reference.data[(381*1200+165)*4+1]=90;reference.data[(324*1200+161)*4]=80;
++ const candidate={...reference,data:Buffer.from(reference.data)},args={reference,candidate,viewport:{width:1200,height:800},mapping:{scaleX:1,scaleY:1,originX:0,originY:0},regions,background:{...witnesses[0],rgb:ink}};
++ const matched=matchFor('nora')(args);assert.equal(matched.accepted,true);assert.equal(matched.tolerance,2);assert.equal(matched.theme.minimum,Math.ceil(126*18/16));assert.equal(matched.regions.at(-1).label,'current Nora heading');
++ candidate.data[(325*1200+164)*4]=0;assert.equal(matchFor('nora-wheel')(args).accepted,false);
++ assert.throws(()=>frames.nativeStaticFrameMatch(args),/Invalid foreground theme witness/,'The historical whitelist has not been broadened');
++ assert.throws(()=>matchFor('nora')({...args,background:{...args.background,source:'computed opaque settings heading'}}),/Invalid Nora foreground theme witness/);
++ opaque=false;assert.throws(()=>probeFor('nora')(scope),/hidden or translucent/);opaque=true;covered=true;assert.throws(()=>probeFor('nora')(scope),/covered or clipped/);covered=false;tray.open=false;assert.throws(()=>probeFor('nora')(scope),/settled actual modal/);
++});

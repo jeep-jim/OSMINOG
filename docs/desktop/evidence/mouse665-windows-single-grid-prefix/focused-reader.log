@@ -1,0 +1,8 @@
+test_single_grid_complete_two_direction_native_ledger_and_old_grid_counterexample (tools.test_mouse665_windows_owner_evidence.SingleGridGestureContracts.test_single_grid_complete_two_direction_native_ledger_and_old_grid_counterexample) ... ok
+test_single_grid_prefix_gaps_refuse_native_and_request_positions (tools.test_mouse665_windows_owner_evidence.SingleGridGestureContracts.test_single_grid_prefix_gaps_refuse_native_and_request_positions) ... ok
+test_single_grid_retains_old_suffix_floor_first_input_and_global_cap (tools.test_mouse665_windows_owner_evidence.SingleGridGestureContracts.test_single_grid_retains_old_suffix_floor_first_input_and_global_cap) ... ok
+
+----------------------------------------------------------------------
+Ran 3 tests in 0.581s
+
+OK

@@ -24,7 +24,10 @@ C = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(C)
 VERSION, PACKAGE = C.VERSION, C.PACKAGE
 need, read, write, digest, identity = C.need, C.read, C.write, C.digest, C.identity
-load, source_identity, fingerprints, inventory, run_utf8_reader = C.load, C.source_identity, C.fingerprints, C.inventory, C.run_utf8_reader
+load, source_identity, fingerprints, run_utf8_reader = C.load, C.source_identity, C.fingerprints, C.run_utf8_reader
+_extension_inventory = C.load('mouse665-windows-controls-evidence.py').extension_inventory
+def inventory(directory, exclude=('summary.json',), allow_empty=False):
+    return _extension_inventory(directory, attempt_prefix='tools/', exclude=exclude, allow_empty=allow_empty)
 WINDOWS_CHECKS = {'versionUpgrade', 'displayPreparation', 'baselinePerformance',
                   'installation', 'controls642', 'ownerRetained636', 'ownerFeedback', 'taskAndFiftyTabs',
                   'ownerFeedback636', 'features637', 'settings640', 'workspace641', 'feedback638', 'adblock639',
@@ -158,6 +161,7 @@ def verify_retained(directory, target, arch, candidate, executable_hash, source_
              and wrapper.get('installerBytes') == candidate['size'] and wrapper.get('installerSha256') == candidate['sha256']
              and set(wrapper.get('checks', {})) == WINDOWS_CHECKS, 'complete retained Windows installation gates missing')
         need(wrapper['checks']['installation'].get('executableSha256') == executable_hash, 'Windows install executable binding differs')
+        load('mouse665-windows-retained-637-appearance-evidence.py', source_tree).verify(raw, wrapper['checks']['features637'], expected_platform=target, expected_arch=arch)
         load('mouse665-windows-display-evidence.py', source_tree).verify(
             directory, wrapper['checks']['displayPreparation'], Path(source_tree) / 'tools/mouse665-windows-display.ps1')
         for phase, value in wrapper['checks'].items():

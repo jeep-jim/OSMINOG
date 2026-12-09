@@ -1,0 +1,392 @@
+{
+  "schema": 1,
+  "scope": "Static restoration of a continuation candidate from immutable canonical Windows integration; not a source activation",
+  "recordedAtUTC": "2026-12-08T11:29:32.990077+00:00",
+  "canonicalBase": "e0fbd757925a6efc433fb8212f8b53219c975efe",
+  "canonicalBaseTree": "e7b3d4c7e0f5812662dbf01cd1f0207fbfcc5eed",
+  "canonicalBaseParent": "be635cb0b72256fbcf297798f06feb115f4deb5d",
+  "authorities": {
+    "plusProduct": "006d4314fe2fe9c1a5d50941f81db194c7550ca7",
+    "plusEvidence": "0ea3f2ca1b1381627c8c2e832a26ac4da3ed6abd",
+    "swipeProduct": "04250a0bad604209093cf79b36da5da895583319",
+    "swipeEvidence": "cb9a2d964be0a9cf63a55f0ae5115b2bc2a8a753"
+  },
+  "plusComparison": {
+    "sourceTreesEqual": true,
+    "scopes": [
+      "desktop",
+      "tools",
+      ".github/workflows/mouse-windows-ui65.yml"
+    ],
+    "changedPlusPathCount": 28,
+    "changedPlusBytes": 708024,
+    "files": [
+      {
+        "path": "desktop/mouse-613-smoke.cjs",
+        "bytes": 12727,
+        "sha256": "17049741b113d278b631fd1f42ad8725bfb9433fca2f2c2502bd38d39fc585a2"
+      },
+      {
+        "path": "desktop/mouse-613.test.cjs",
+        "bytes": 18577,
+        "sha256": "eed21e5e74f37af2ea43ee9f21ca9f53f902f8534cb197def6b8bfdcc06c5297"
+      },
+      {
+        "path": "desktop/mouse-621.test.cjs",
+        "bytes": 26218,
+        "sha256": "6c70bc7cb3c5ddd369b6c27d21be8192133c5946d47dbff541144e2957fc5b71"
+      },
+      {
+        "path": "desktop/mouse-665-room-capacity.test.cjs",
+        "bytes": 19299,
+        "sha256": "6c178498b47190ee60c9008057e2cf2cdd8737fb68bdc53261732f4426958ec0"
+      },
+      {
+        "path": "desktop/mouse-665-windows-fullscreen-smoke.cjs",
+        "bytes": 40375,
+        "sha256": "b6f06a486b016e4e8b7089b2d961703bbf8588b6cc8c2acb70c9c917ba553cb8"
+      },
+      {
+        "path": "desktop/mouse-665-windows-owner.test.cjs",
+        "bytes": 17311,
+        "sha256": "bed0a2ee50f2ce3382cb0fca677f67d0e5c4d0a726502cf9244aec6afb500478"
+      },
+      {
+        "path": "desktop/mouse-665-windows-retained-643-polish-smoke.cjs",
+        "bytes": 44185,
+        "sha256": "3e69793489413559932dbb8a498d8e2b3e3a6833523268f48c7a6b4d956bb76c"
+      },
+      {
+        "path": "desktop/mouse-665-windows-window-capture.test.cjs",
+        "bytes": 50285,
+        "sha256": "996bb735bbbd1146966180ad13775cfe5ee2e3f2ec2a44ba8a8e5d64d0fc9489"
+      },
+      {
+        "path": "desktop/mouse-smoke-frames.cjs",
+        "bytes": 20239,
+        "sha256": "e5d401ab831ef9b1e279ae118d1dac1a1c92c102e844921d1f13a870ea4aa178"
+      },
+      {
+        "path": "desktop/mouse-smoke-frames.test.cjs",
+        "bytes": 41264,
+        "sha256": "94e25040de86b8eca92c0f654416ef047cf6f9550f35353389f9a6d86e3d561f"
+      },
+      {
+        "path": "desktop/mouse/browser.css",
+        "bytes": 9224,
+        "sha256": "74372021e62476d71c815cec52dda18556b1d50195abe78bdde72bfa190ff333"
+      },
+      {
+        "path": "desktop/mouse/browser.js",
+        "bytes": 84365,
+        "sha256": "485117d53e995e17412721145b9b2f65467c9c58dcd00bbc2573b0f2d4e3ac39"
+      },
+      {
+        "path": "desktop/mouse/index.html",
+        "bytes": 28606,
+        "sha256": "6c130432357dbdb987b3a63b707ab2dcea2b69042b446431dc79ad628dad2da8"
+      },
+      {
+        "path": "desktop/mouse/mouse-612.css",
+        "bytes": 1674,
+        "sha256": "c0936daeb756b85f9846a8b12f9e9fdb750f2351acb3a68c817be7cac3b535e4"
+      },
+      {
+        "path": "desktop/mouse/mouse-613-ui.js",
+        "bytes": 26089,
+        "sha256": "80c4af187345dc5624d924cc60e29a0d260d33d6dfd1723fd6dc8ac6b1e8128b"
+      },
+      {
+        "path": "desktop/mouse/mouse-613.css",
+        "bytes": 4338,
+        "sha256": "c957c9fd46ef19072524b0a71db79e10f0a9d58d49af0e0723dc4f6d7de34ec2"
+      },
+      {
+        "path": "desktop/mouse/mouse-615.css",
+        "bytes": 1599,
+        "sha256": "81d5909e9d65a92e5459243bb4f499911549d76c2d9e59b5845a93ec4bd8c38f"
+      },
+      {
+        "path": "desktop/mouse/mouse-620.css",
+        "bytes": 7685,
+        "sha256": "d2bebad6c51d1b03ae7d965e3318e3a5b286ec6140ed8fe796bb6907ce6c0727"
+      },
+      {
+        "path": "desktop/mouse/mouse-621.css",
+        "bytes": 7201,
+        "sha256": "bc5c4988592728505fd95f69945f59929e504ad4f97d934f63ec132201afa0cd"
+      },
+      {
+        "path": "desktop/mouse/mouse-628.css",
+        "bytes": 6633,
+        "sha256": "0ce04cd7396402e7e0320e9e2ba5b25f60da9927c20ea009d724bb7d6939a997"
+      },
+      {
+        "path": "desktop/mouse/tab-flow.css",
+        "bytes": 785,
+        "sha256": "daabcc66b3b68495707406cdde1e42551a60dce80c6ea3df17d0a562eadb6269"
+      },
+      {
+        "path": "tools/mouse-room-tabs-ui-check.cjs",
+        "bytes": 48734,
+        "sha256": "903179e7b359abbef8fe1af3bb872fa317cb82f8fd6808b24f27399948f416a7"
+      },
+      {
+        "path": "tools/mouse665-windows-fullscreen-evidence.py",
+        "bytes": 34795,
+        "sha256": "e33299156895bdbaad02fbb8e118eae9a2bc884db55014f845ebf359f31ee0d2"
+      },
+      {
+        "path": "tools/mouse665-windows-gestures-evidence.py",
+        "bytes": 41892,
+        "sha256": "a20d7cc10d844d6d328cfd23f96fc184cfa7fb4cc46be6dd4353f886cded8368"
+      },
+      {
+        "path": "tools/mouse665-windows-renderer-evidence.py",
+        "bytes": 34864,
+        "sha256": "f47ba22680ef3545d59ee0eeb69f2f8a3a4876f506de8fcb451a0daaa52bf364"
+      },
+      {
+        "path": "tools/mouse665-windows-retained-643-polish-acceptance.py",
+        "bytes": 50405,
+        "sha256": "a1935b848a10e55b95c2b7934fd08cfdc67b8509499255aa890998505d660d48"
+      },
+      {
+        "path": "tools/test_mouse665_windows_owner_foundation.py",
+        "bytes": 18630,
+        "sha256": "44571d9f39a8d85037918ddf97c03bf7379a9dd92465aff8ab1c0d7a2e8555b2"
+      },
+      {
+        "path": "tools/test_mouse665_windows_polish_restart.py",
+        "bytes": 10025,
+        "sha256": "d7aacaaa480aef156ca5509bc2b59b82ead0216b879419421ecbe76b384f56b6"
+      }
+    ]
+  },
+  "inputs": [
+    {
+      "path": "docs/desktop/evidence/mouse665-plus-boundary-windows/README.md",
+      "sourceCommit": "0ea3f2ca1b1381627c8c2e832a26ac4da3ed6abd",
+      "kind": "original-plus-evidence",
+      "bytes": 2737,
+      "sha256": "67860c3a852a8de1682014809502feef0a99f7cec3ef6ad3c960f4a1c18bca7d"
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-plus-boundary-windows/node-focused-1.log",
+      "sourceCommit": "0ea3f2ca1b1381627c8c2e832a26ac4da3ed6abd",
+      "kind": "original-plus-evidence",
+      "bytes": 31736,
+      "sha256": "6f3b3435f4b42d9cbff10e0dcaf2aaa6c73232f4937e96ea059845cfaaeacfd6"
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-plus-boundary-windows/node-window-capture-2.log",
+      "sourceCommit": "0ea3f2ca1b1381627c8c2e832a26ac4da3ed6abd",
+      "kind": "original-plus-evidence",
+      "bytes": 5004,
+      "sha256": "a95a68649bd12354234b3b74e53b0289e0c19bbefa6d3ff501911f7d1aa5bfaf"
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-plus-boundary-windows/node-window-capture-3.log",
+      "sourceCommit": "0ea3f2ca1b1381627c8c2e832a26ac4da3ed6abd",
+      "kind": "original-plus-evidence",
+      "bytes": 4357,
+      "sha256": "46cc73330cb8813646a20d7f5abfaf4abd0536cf5bb4ade1225a0585a3016336"
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-plus-boundary-windows/node-window-capture-4.log",
+      "sourceCommit": "0ea3f2ca1b1381627c8c2e832a26ac4da3ed6abd",
+      "kind": "original-plus-evidence",
+      "bytes": 4357,
+      "sha256": "87472293bdd2a29639ef5010d86caf50dfdc20c9f6ff96dd2f4ce37448e9f6f4"
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-plus-boundary-windows/peer.json",
+      "sourceCommit": "0ea3f2ca1b1381627c8c2e832a26ac4da3ed6abd",
+      "kind": "original-plus-evidence",
+      "bytes": 11935,
+      "sha256": "eef49cd1174ac1373ed88e4020bff6b39fa76831a771f255214a687c93a727f0"
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-plus-boundary-windows/python-focused-1.log",
+      "sourceCommit": "0ea3f2ca1b1381627c8c2e832a26ac4da3ed6abd",
+      "kind": "original-plus-evidence",
+      "bytes": 4630,
+      "sha256": "a52d4f231d063f17457e9601ca1718bc0278eff4306d5bfd06c0fd12435f6208"
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-plus-boundary-windows/receipt.json",
+      "sourceCommit": "0ea3f2ca1b1381627c8c2e832a26ac4da3ed6abd",
+      "kind": "original-plus-evidence",
+      "bytes": 8536,
+      "sha256": "c7f66fc9ee1e1a8924204e9de476c0cf3e3d4c39344e4db68e5f49bbc24e92b5"
+    },
+    {
+      "path": "desktop/mouse-gesture-feedback.cjs",
+      "sourceCommit": "04250a0bad604209093cf79b36da5da895583319",
+      "kind": "exact-swipe-product",
+      "bytes": 5859,
+      "sha256": "704d63eb3a3880e72aeee1c0d8c7db6c7b91489dca04673da5dbf3e9f03001b6"
+    },
+    {
+      "path": "desktop/mouse-gesture.cjs",
+      "sourceCommit": "04250a0bad604209093cf79b36da5da895583319",
+      "kind": "exact-swipe-product",
+      "bytes": 10797,
+      "sha256": "02677d60499fa6b75fcde4dcfc8678cbb16ca7ca51c131b66288fd4b2a79396d"
+    },
+    {
+      "path": "desktop/mouse-gesture.test.cjs",
+      "sourceCommit": "04250a0bad604209093cf79b36da5da895583319",
+      "kind": "exact-swipe-product",
+      "bytes": 58513,
+      "sha256": "befa8d7745316d968067cab75cef46961f1447b65acce4f2e0a3d90cde2e5081"
+    },
+    {
+      "path": "desktop/mouse/browser.js",
+      "sourceCommit": "04250a0bad604209093cf79b36da5da895583319",
+      "kind": "exact-swipe-product",
+      "bytes": 84410,
+      "sha256": "c949f851d645e245fdddc3117428f9f71a16eb1e3acbbdf85520583f0bd6b58e"
+    },
+    {
+      "path": "desktop/mouse/desktop-gesture.js",
+      "sourceCommit": "04250a0bad604209093cf79b36da5da895583319",
+      "kind": "exact-swipe-product",
+      "bytes": 10016,
+      "sha256": "30fa4e09fce88172e5125316525b5ba93374ebdb99cbaacb4902844ace47d94d"
+    },
+    {
+      "path": "desktop/mouse/desktops.js",
+      "sourceCommit": "04250a0bad604209093cf79b36da5da895583319",
+      "kind": "exact-swipe-product",
+      "bytes": 37457,
+      "sha256": "d13ec21a09f8cbb43b49ee185ca7787f8073bfefe7cd7f17bbd3d86c95df30f6"
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-same-room-swipe-windows/README.md",
+      "sourceCommit": "cb9a2d964be0a9cf63a55f0ae5115b2bc2a8a753",
+      "kind": "original-swipe-evidence",
+      "bytes": 2412,
+      "sha256": "f8e6fb84be9c1eb74fd3c91649197d85671271cbf4823daaefd48d482855ab00"
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-same-room-swipe-windows/node-desktops-dependency-replay.log",
+      "sourceCommit": "cb9a2d964be0a9cf63a55f0ae5115b2bc2a8a753",
+      "kind": "original-swipe-evidence",
+      "bytes": 407,
+      "sha256": "068560e38c03bc8287d330af7d2cc1fa15bd8b00ef615d081b8277f2780cb1dd"
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-same-room-swipe-windows/node-focused.log",
+      "sourceCommit": "cb9a2d964be0a9cf63a55f0ae5115b2bc2a8a753",
+      "kind": "original-swipe-evidence",
+      "bytes": 44887,
+      "sha256": "9aa305423fb467b78ef858c62b036fe0c365c45936484f3b3cf8d9dd43e66260"
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-same-room-swipe-windows/receipt.json",
+      "sourceCommit": "cb9a2d964be0a9cf63a55f0ae5115b2bc2a8a753",
+      "kind": "original-swipe-evidence",
+      "bytes": 8796,
+      "sha256": "c61508f753551438688006fec00ffd7ecc78622e302698e68398bcc807ff112a"
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-same-room-swipe-windows/root-review.json",
+      "sourceCommit": "cb9a2d964be0a9cf63a55f0ae5115b2bc2a8a753",
+      "kind": "original-swipe-evidence",
+      "bytes": 2808,
+      "sha256": "2a32150df26d9d1e301b463935693b41f4e66dc81c0d40df5d41e26f7c778cd9"
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-same-room-swipe-windows/windows-same-room-swipe.patch",
+      "sourceCommit": "cb9a2d964be0a9cf63a55f0ae5115b2bc2a8a753",
+      "kind": "original-swipe-evidence",
+      "bytes": 36305,
+      "sha256": "bed58b73d418594a7c6ffe55f4cbb5bda46462c5c7d02fa1513a570baa58ca12"
+    }
+  ],
+  "pendingExternalInput": {
+    "owner": "Windows release_audit (per current Windows task)",
+    "scope": [
+      "desktop/mouse-665-windows-gesture-smoke.cjs",
+      "tools/mouse665-windows-gestures-evidence.py",
+      "desktop/mouse-665-windows-owner.test.cjs",
+      "tools/test_mouse665_windows_owner_evidence.py"
+    ],
+    "state": "Separate installed single-view same-room proof in progress; not included or claimed by this candidate"
+  },
+  "limits": [
+    "No tests or full source/whole6 preflight are rerun for this byte-preserving reconstruction.",
+    "No canonical checkout, active source ref, workflow, publisher or readiness pin is changed.",
+    "The final Mac successor/real ancestry and later separately owned requirements remain integration prerequisites."
+  ],
+  "preflight": {
+    "task65Blob": "ae97979e4f2d35207e7aa9b287b80d8b04b4a97e",
+    "windowsTaskBlob": "eb6a2e4f371af567f994ffe28654e1de4dd2db4a",
+    "canonicalPath": "/mouse65-artifacts/windows65-integration",
+    "canonicalPathPresentAtCheck": false,
+    "observedCanonicalRegisteredHead": "e0fbd757925a6efc433fb8212f8b53219c975efe",
+    "newCanonicalRecoveryFound": false,
+    "documents": [
+      {
+        "path": "docs/desktop/2026-12-08-mouse665-session-vault-fullscreen.md",
+        "blob": "ae97979e4f2d35207e7aa9b287b80d8b04b4a97e"
+      },
+      {
+        "path": "docs/desktop/2026-12-07-windows64-parity.md",
+        "blob": "eb6a2e4f371af567f994ffe28654e1de4dd2db4a"
+      }
+    ]
+  },
+  "assembly": {
+    "stagedTree": "ee92cf9d11a42379fe155c4c08a691a79c8f9804",
+    "baseLeafCount": 3699,
+    "candidateLeafCount": 3713,
+    "modifiedSourcePaths": 6,
+    "addedEvidencePaths": 14,
+    "unchangedBaseLeaves": 3693,
+    "allUnselectedBaseLeavesExact": true,
+    "allSelectedBlobsAndModesExactAuthorities": true,
+    "runtimeToolsWorkflowMatchReviewedSwipeHead": "cb9a2d964be0a9cf63a55f0ae5115b2bc2a8a753"
+  },
+  "sourceClosure": {
+    "sourceCount": 2200,
+    "packagedCount": 620,
+    "changedSourcePaths": [
+      "desktop/mouse-gesture-feedback.cjs",
+      "desktop/mouse-gesture.cjs",
+      "desktop/mouse-gesture.test.cjs",
+      "desktop/mouse/browser.js",
+      "desktop/mouse/desktop-gesture.js",
+      "desktop/mouse/desktops.js"
+    ],
+    "runtimePaths": [
+      "desktop/mouse-gesture-feedback.cjs",
+      "desktop/mouse-gesture.cjs",
+      "desktop/mouse/browser.js",
+      "desktop/mouse/desktop-gesture.js",
+      "desktop/mouse/desktops.js"
+    ],
+    "missingSource": [],
+    "missingPackagedRuntime": []
+  },
+  "whitespaceChecks": {
+    "sourceExitCode": 0,
+    "sourceStdout": "",
+    "sourceStderr": "",
+    "fullExitCode": 2,
+    "fullStdout": "docs/desktop/evidence/mouse665-plus-boundary-windows/node-focused-1.log:238: trailing whitespace.\n+  \ndocs/desktop/evidence/mouse665-plus-boundary-windows/node-focused-1.log:256: trailing whitespace.\n+  \ndocs/desktop/evidence/mouse665-plus-boundary-windows/node-focused-1.log:274: trailing whitespace.\n+  \ndocs/desktop/evidence/mouse665-plus-boundary-windows/node-focused-1.log:292: trailing whitespace.\n+  \ndocs/desktop/evidence/mouse665-plus-boundary-windows/node-focused-1.log:310: trailing whitespace.\n+  \ndocs/desktop/evidence/mouse665-plus-boundary-windows/node-focused-1.log:328: trailing whitespace.\n+  \ndocs/desktop/evidence/mouse665-plus-boundary-windows/node-focused-1.log:346: trailing whitespace.\n+  \ndocs/desktop/evidence/mouse665-plus-boundary-windows/node-focused-1.log:364: trailing whitespace.\n+  \ndocs/desktop/evidence/mouse665-plus-boundary-windows/node-focused-1.log:382: trailing whitespace.\n+  \ndocs/desktop/evidence/mouse665-plus-boundary-windows/node-window-capture-2.log:89: trailing whitespace.\n+    \ndocs/desktop/evidence/mouse665-plus-boundary-windows/node-window-capture-2.log:91: trailing whitespace.\n+    \n",
+    "fullStderr": "",
+    "explanation": "Full export reports console whitespace in two original plus failure logs. Both logs retain their original authority bytes and hashes; source whitespace passes. No original is normalized or replaced."
+  },
+  "frozenUnion": {
+    "commit": "67c1d7229fc3e9bc124e56b3e51646ae898d38c0",
+    "tree": "ee92cf9d11a42379fe155c4c08a691a79c8f9804",
+    "parent": "e0fbd757925a6efc433fb8212f8b53219c975efe",
+    "checkout": "/tmp/mouse65-windows-continuation-recovery",
+    "localBranch": "recover/mouse65-windows-continuation-candidate-20261208",
+    "cleanAtFreeze": true
+  },
+  "reviewResult": "PASS_STATIC_RECONSTRUCTION_ONLY",
+  "testExecution": "No tests, whole6, native fixture or CI were run during reconstruction. Original logs remain separately bound to their original code commits."
+}

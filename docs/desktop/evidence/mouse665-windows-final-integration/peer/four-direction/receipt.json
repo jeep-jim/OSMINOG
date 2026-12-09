@@ -1,0 +1,163 @@
+{
+  "schema": 1,
+  "decision": "SCOPED_PRE_EXECUTION_APPROVE",
+  "reviewer": "/root/owner_fullscreen_restore",
+  "commit": "6d3efa8548899dfe5b95767ff17ace7a3fd3fd8a",
+  "tree": "314fa0119c462a221e414bc1a6f4046051c66aa5",
+  "codeCommit": "bcaa741c6bb5c4fd2d14b1f494c28f7a7c958710",
+  "base": "73ecf5d1a6d61be4b9db24b8ee6463084bc28de2",
+  "recoveredPeer": "f887a262505454e655b0a8ebf564a09d956a73e6",
+  "canonicalPrefix": "c270bf3543abe9863277e0d9625c29d5b7b82cf3",
+  "changedCode": [
+    {
+      "path": ".github/workflows/mouse-windows-ui65.yml",
+      "bytes": 16964,
+      "sha256": "b7bd2a083df97e02859edf304d461623d80f8fa268e4a4ad2a6af44da522b545",
+      "gitBlob": "92dafbb8f5bcb7d76bd059847c6d453b72700492",
+      "exactFuller": true
+    },
+    {
+      "path": "desktop/mouse-614.test.cjs",
+      "bytes": 15942,
+      "sha256": "cdf7cdecaf9c70949f02b05da98472ca393817f7011f0889264a146ff098ccec",
+      "gitBlob": "e9fee1439003cd4e7bf568554716e0f39661f3f7",
+      "exactFuller": true
+    },
+    {
+      "path": "desktop/mouse-665-windows-gesture-smoke.cjs",
+      "bytes": 55040,
+      "sha256": "7f547076d68c89e745cba79488860ad1962dbc1f36d2f460630c43edbce3e848",
+      "gitBlob": "cc3b23ef0988c59decb2e8685f9aa0214f29f146",
+      "exactFuller": true
+    },
+    {
+      "path": "desktop/mouse-665-windows-owner.test.cjs",
+      "bytes": 38314,
+      "sha256": "eecbcd631eb36e66b647490788b121dd19690e38ccd1c778775521d4704335df",
+      "gitBlob": "17627f52fc39d696adf2ace7bf35042e3f9f8a3a",
+      "exactFuller": true
+    },
+    {
+      "path": "tools/mouse665-windows-gestures-evidence.py",
+      "bytes": 75048,
+      "sha256": "b9b6310b99677e8aa5bec890e886630e1b2698fe2e0adb51a0a6908d035fba32",
+      "gitBlob": "e0c4a331b1b5324f1dbe331acaa827ae4b7fa932",
+      "exactFuller": true
+    },
+    {
+      "path": "tools/test_mouse665_windows_owner_evidence.py",
+      "bytes": 65691,
+      "sha256": "6ab708a713d48f545fe01457bbc3b62b17c4d8aa4b376ac5e59ba392296b8455",
+      "gitBlob": "4e14731109b3590c6e57eb65252f378d5ffbcc6f",
+      "exactFuller": false
+    }
+  ],
+  "otherBaseLeavesAndModesUnchanged": 3927,
+  "addedDocs": 60,
+  "composition": {
+    "fiveFilesExactFuller": true,
+    "sharedTestOnlyTwoExactCanonicalDrawerInsertions": true,
+    "preservedOwnerMethods": [
+      "OwnerFeatureContracts.test_drawer_controls_bind_all_native_outside_identities_and_material",
+      "OwnerFeatureContracts.test_source15_original_fractional_header_remains_refused_by_windows_reader",
+      "OwnerFeatureContracts.setUp",
+      "OwnerFeatureContracts.tearDown",
+      "OwnerFeatureContracts.mutate",
+      "OwnerFeatureContracts.test_legacy_owner_receipts_without_actual_temperatures_are_not_accepted",
+      "OwnerFeatureContracts.test_account_adopts_live_profile_retains_cold_storage_and_logout_uses_empty_guest",
+      "OwnerFeatureContracts.test_account_logout_cannot_reuse_owned_partition_or_change_previous_files",
+      "OwnerFeatureContracts.test_staged_remote_grid_name_and_pin_conflict_is_mandatory_and_cold_bound",
+      "OwnerFeatureContracts.test_password_save_and_view_bind_real_encrypted_files_across_distinct_processes",
+      "OwnerFeatureContracts.test_real_server_ledger_binds_cold_denial_and_explicit_logout_revocation"
+    ],
+    "fixture": {
+      "bytes": 1758,
+      "sha256": "ffb1b0849ce26492f94013b45dd000e8ff9cc6e25ed93425f2468505ec595413",
+      "gitBlob": "f00717e7e8005c15a866abb4f8bb7fe7a635ae00"
+    },
+    "method": {
+      "bytes": 2255,
+      "sha256": "816d2aa9230dd93f2c056cb2c0e69a1cee4e992836c9f36130cc937d9c93c678",
+      "gitBlob": "5c39b626800ad02f1b736ecfdf0b9efcd72a059b"
+    },
+    "unchangedReaderFunctions": [
+      "load",
+      "interval",
+      "image",
+      "shell_pixels",
+      "verify_capture",
+      "inputs",
+      "pages",
+      "ui_clock",
+      "snapshot",
+      "held",
+      "hidden",
+      "release_timing",
+      "exact_value",
+      "single_native",
+      "single_room",
+      "single_pages",
+      "single_views",
+      "opening"
+    ],
+    "canonical16AddedLinesExactInOrder": [
+      "    observations, consumed, previous_end, previous_input_end, previous_request_end = [proof.get('before')], set(), facts['startedAt'], 0, 0",
+      "        need(type(calibration_index) is int and calibration_index == previous_input_end and calibration_index < len(native_inputs)",
+      "             and calibration_index not in consumed, 'single-grid calibration must continue the complete native input prefix'); consumed.add(calibration_index)",
+      "        need(type(request_start) is int and type(request_end) is int and request_start == previous_request_end < request_end <= len(requests)",
+      "        previous_input_end = calibration_index + 1 + len(posts)",
+      "    need(consumed == set(range(previous_input_end)), 'single-grid must account for every native input before the retained original gesture')",
+      "    # The original 25-row minimum applied to the old gesture scenario itself.",
+      "    # Its new prefix cannot satisfy that floor or conceal the old first input.",
+      "    need(len(native_inputs) - previous_input_end >= 25, 'retained original gesture input suffix must preserve its 25-row minimum')",
+      "    old_gesture = facts.get('pageGesture', {}); first_old = native_inputs[previous_input_end]",
+      "    need(exact_value(first_old, old_gesture.get('calibrationInput')) and first_old.get('action') == 'wheel'",
+      "         and first_old.get('tabId') == facts['initialPages'][0]['id'] and first_old.get('deltaX') == 2 and first_old.get('deltaY') == 0,",
+      "         'retained original gesture suffix must start with its actual first grid calibration')",
+      "    interval(first_old.get('at'), old_gesture['before']['ui']['at'], facts['completedAt'], 'retained original grid calibration')",
+      "    for request in requests[previous_request_end:]:",
+      "        interval(request.get('at'), first_old['at'], facts['completedAt'], 'retained post-prefix swipe request')"
+    ],
+    "globalInput25To300Exact": true,
+    "legacySuffixFloorFirstInputAndPostPrefixTimeGuardsRetained": true,
+    "originalSuffixFloorCapTestExact": true,
+    "verifyOnlyAddsMandatoryPartitionCall": true,
+    "workflowOnlyAddsExisting614Argument": true,
+    "fixture614ExactReviewedMacB0": true
+  },
+  "sourceClosure": {
+    "sourcePaths": 2202,
+    "packagedPaths": 622,
+    "allCurrentFilesAndGitBlobsVerified": true,
+    "onlyChangedPackagedPath": "desktop/mouse-665-windows-gesture-smoke.cjs"
+  },
+  "originalEvidence": {
+    "historical": 51,
+    "retainedCanonical": 17,
+    "ownManifestMembers": 8,
+    "map": {
+      "bytes": 23092,
+      "sha256": "99ed0901d8c6260156c528b68111b08a59b0dddd2f2134f1828195cbf8d01e03",
+      "gitBlob": "bcc7f2d6edb99f2ae0157059aa6c68291b977407"
+    }
+  },
+  "staticFindings": [
+    "The new four-case prefix covers actual page left/right and actual shell-control up/down; each keeps original live-document/native geometry ownership, one same-room request, continuing tail and quiet checks.",
+    "The complete partition binds every prefix calibration/post and every retained legacy suffix input by original position/value; no hidden additional input can satisfy the old suffix minimum.",
+    "No producer or reader frame/pixel/deadline/identity boundary was removed by this selective composition."
+  ],
+  "reviewerTestsExecuted": false,
+  "nativeAccepted": false,
+  "sourceAccepted": false,
+  "publicationAllowed": false,
+  "limits": [
+    "Read-only Git/source/AST/evidence comparison only; no project suite, renderer, installed app or OS input was executed.",
+    "The 51 historical artifacts include pre-execution author/peer work, not new actual Windows execution.",
+    "The candidate still requires its combined portable and actual installed Windows gates."
+  ],
+  "reviewScript": {
+    "bytes": 10508,
+    "sha256": "f31bb659482fe68aad1e4b097fd3fddf73038332699608fcbe2a99c0f02d9248",
+    "gitBlob": "503a45f292eab9c4b6f29e2c02e1f3f6961d7c70"
+  }
+}

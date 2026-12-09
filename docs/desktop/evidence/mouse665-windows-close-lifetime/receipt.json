@@ -1,0 +1,32 @@
+{
+  "schema": 1,
+  "base": "49d34dc335bc04d874d3d031bee902fc16dd2f6d",
+  "macOrigin": "0bbb1602733ae731701a6bdf855c0d8dece5fc68",
+  "macOriginParent": "4d664d3677bb49662e9d2eeecb906164f7aa5b69",
+  "scope": "Windows source-level lifetime repair using its existing native scenario; no actual Windows run",
+  "changedPaths": [
+    "desktop/mouse-665-windows-fullscreen-smoke.cjs",
+    "desktop/mouse-room-tabs.test.cjs"
+  ],
+  "onlyThreeProducerSubstitutions": true,
+  "allOldTestBytesPreservedAsPrefix": true,
+  "portedTestExactExceptTitleAndWindowsFilename": true,
+  "sourceCount": 2202,
+  "packagedCount": 622,
+  "changedPackaged": [
+    "desktop/mouse-665-windows-fullscreen-smoke.cjs"
+  ],
+  "allOther2200SourceFilesUnchanged": true,
+  "beforeSourceMapSHA256": "db3c0e2521baa817586e33ad2af688a0f82e322d48ba27e9dd7b19fa1d6088a2",
+  "sourceAfterSHA256": "9ad6b5058e1d8975811ce1632462f85d0087056498035246b0f60dbd18c0e2ca",
+  "portable": {
+    "oldFailed": 1,
+    "newPassed": 1,
+    "lifetimeModes": 5,
+    "skipped": 0,
+    "nativeExecuted": false
+  },
+  "nativeInputGeometryPixelsDeadlineAndReaderUnchanged": true,
+  "acceptedMacParentAdded": false,
+  "remoteRefOrCIAffected": false
+}

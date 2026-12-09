@@ -1,0 +1,16 @@
+Auto-merging tools/test_mouse665_windows_owner_evidence.py
+[recover/mouse65-windows-final-20261208 ca70d013] fix(windows65): keep opaque room drawer controls independent of live backdrop
+ Date: Tue Dec 8 16:28:07 2026 +0200
+ 21 files changed, 3129 insertions(+), 15 deletions(-)
+ create mode 100644 docs/desktop/evidence/mouse665-windows-drawer-controls/INTEGRATION.md
+ create mode 100644 docs/desktop/evidence/mouse665-windows-drawer-controls/README.md
+ create mode 100644 docs/desktop/evidence/mouse665-windows-drawer-controls/before-after.json
+ create mode 100644 docs/desktop/evidence/mouse665-windows-drawer-controls/closure.json
+ create mode 100644 docs/desktop/evidence/mouse665-windows-drawer-controls/final-css-scope.log
+ create mode 100644 docs/desktop/evidence/mouse665-windows-drawer-controls/final-shared-probe.log
+ create mode 100644 docs/desktop/evidence/mouse665-windows-drawer-controls/focused-node.log
+ create mode 100644 docs/desktop/evidence/mouse665-windows-drawer-controls/focused-python.log
+ create mode 100644 docs/desktop/evidence/mouse665-windows-drawer-controls/original-parity-gap.json
+ create mode 100644 docs/desktop/evidence/mouse665-windows-drawer-controls/receipt.json
+ create mode 100644 docs/desktop/evidence/mouse665-windows-drawer-controls/renderer-source-map.json
+ create mode 100644 docs/desktop/evidence/mouse665-windows-drawer-controls/synthetic-drawer.json

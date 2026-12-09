@@ -1,0 +1,74 @@
+{
+  "schema": 1,
+  "kind": "mouse665-source20-popup-windows-port-assessment",
+  "windows": "73ecf5d1a6d61be4b9db24b8ee6463084bc28de2",
+  "windowsTree": "4febc98de17d641a36d9fff798b737c360f8ee3c",
+  "macCheckpoint": "214208843810124f664b561e8699d41b6f77e5f2",
+  "readOnly": true,
+  "testsRun": false,
+  "nativeInputRun": false,
+  "foreignWorktreeChanged": false,
+  "decision": "No evidence-supported Windows activation port required by the Mac pre-hover failure. Keep actual Windows native acceptance pending.",
+  "findings": [
+    {
+      "fact": "Windows runtime dispatches its own extensions producer and controls reader.",
+      "paths": [
+        "desktop/mouse-main.cjs",
+        "desktop/mouse-665-windows-tools-smoke.cjs",
+        "tools/mouse665-windows-tools-evidence.py"
+      ]
+    },
+    {
+      "fact": "Windows ordinary manager click uses shared postNativeClick with platform win32. The strict trusted-pointer precondition and presentation-settle branch are guarded by darwin, so the observed Mac pre-click wait does not run.",
+      "paths": [
+        "desktop/mouse-645-account-smoke.cjs",
+        "desktop/mouse-665-windows-tools-smoke.cjs"
+      ]
+    },
+    {
+      "fact": "Existing Windows testClick invokes its scoped CI Python driver; that click branch sets cursor position and sends down/up, without a preceding foreground-window predicate or SetForegroundWindow call. This code fact does not establish delivery in the new popup scenario.",
+      "paths": [
+        "desktop/mouse-windows-input.cjs",
+        "tools/mouse665-windows-common.py",
+        "tools/mouse665-windows-retained.py"
+      ]
+    },
+    {
+      "fact": "The Windows producer still requires the trusted DOM semantic click, open manager, destroyed own child/WebContents and unchanged room pages; the independent reader binds these to native User32 input. No gate change is proposed.",
+      "paths": [
+        "desktop/mouse-665-windows-extensions-smoke.cjs",
+        "tools/mouse665-windows-controls-evidence.py"
+      ]
+    },
+    {
+      "fact": "The optional common-helper deadline addition has no Windows caller and preserves the original path when absent. Its original Windows bytes equal the Mac4d base.",
+      "paths": [
+        "desktop/mouse-645-account-smoke.cjs"
+      ]
+    },
+    {
+      "fact": "The new Mac test additions require a Mac-only producer absent from the Windows tree; wholesale replacement of the shared test file would introduce an unresolved module. The Windows workflow runs that shared file. Preserve its platform-specific content during final resolved-tree integration.",
+      "paths": [
+        "desktop/mouse-extensions-ui.test.cjs",
+        ".github/workflows/mouse-windows-ui65.yml"
+      ]
+    }
+  ],
+  "limits": [
+    "No actual Windows popup focus/trusted-delivery run was available or performed in this review.",
+    "A first-click-only activation refusal remains possible until measured; code differences alone do not prove Windows success.",
+    "Do not copy AppKit window-number, CGEvent or Mac reader assumptions into Windows by renaming files."
+  ],
+  "files": [
+    {
+      "name": "source-map.json",
+      "bytes": 3042,
+      "sha256": "ecd9e88f24389c008be4a523f7a4b681af91b11e0d92c32c42f3c034d78ea5a8"
+    },
+    {
+      "name": "callgraph-excerpts.json",
+      "bytes": 18995,
+      "sha256": "efae6aac636ccc6aa357a0ab24ce167d9374385435e85210a1280f1f481c4501"
+    }
+  ]
+}

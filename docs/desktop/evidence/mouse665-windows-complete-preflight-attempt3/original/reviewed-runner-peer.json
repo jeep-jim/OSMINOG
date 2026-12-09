@@ -1,0 +1,50 @@
+{
+  "schema": 1,
+  "observedAt": "2026-12-08T10:30:26.541073+00:00",
+  "reviewer": "/root/publisher_review",
+  "verdict": "SCOPED_READ_ONLY_APPROVE",
+  "runner": {
+    "path": "/mouse65-artifacts/windows65-final-preflight/run.py",
+    "bytes": 11515,
+    "sha256": "2c6bc1165b5f59fa832ca9544ce491b793bb9011536fd9a77587384ff2d455cb"
+  },
+  "originalRunner": {
+    "path": "/mouse65-artifacts/windows65-integrated-preflight/run.py",
+    "bytes": 3499,
+    "sha256": "310f3baff401a9fbf9531255b49077eaccfa6aaee5a7222bb4321c6db439bc38"
+  },
+  "workflowObservedAt": "d7f110569fbc626a22f32b487af6acc52e691dfd",
+  "workflow": {
+    "bytes": 16919,
+    "sha256": "ed4c7a78fe77f4f574e19a8858e8947ac06b98c54e390129a06c61e826f7b8d8"
+  },
+  "extractedStep": {
+    "job": "ui-contracts",
+    "workingDirectory": "desktop",
+    "name": "Check shared Windows feature gates and strict evidence refusals",
+    "bytes": 2894,
+    "sha256": "6b6b252644c3d8e0446a60c6e369be6a9fffc94eb11418de9d15b264b686d548",
+    "byteEqualPriorOriginalStep7": true,
+    "testCommandCount": 6
+  },
+  "findings": [
+    "All runner bytes read; no runner import or execution performed.",
+    "Expected full40-character HEAD, clean tracked source, unique named ui-contracts workflow step, exact desktop cwd and exclusive evidence files bind the observed input.",
+    "Script comes from unmodified YAML step.run; exact command body equals the original six-command step. Bash -e and600-second process wait remain.",
+    "Timeout/interruption keeps the original exception and actual child return code separately from runner exit124/130; cleanup targets only the new session owned by that still-retained child.",
+    "Finally records independently recomputed after source fingerprints, HEAD, tree, tracked status, workflow and command environment; original before.json bytes and all existing logs are hashed.",
+    "Fresh log directory prevents unexecuted later commands from inheriting stale logs. Node footer counters and each Python reported total are executions; repeated suites are not claimed unique. Skip lines and reported reasons are preserved verbatim.",
+    "The earlier original runner wrote the before sourceFiles map into after.json plus an actual comparison boolean. Prior b360 closing review independently rehashed all2196 working and tested Git sources; that original evidence and conclusion are unchanged."
+  ],
+  "blockers": [],
+  "limits": {
+    "runnerExecuted": false,
+    "testsRun": 0,
+    "nativeRuns": 0,
+    "sourceEdits": false,
+    "refWrites": false,
+    "networkActions": false,
+    "newPreflightResultClaimed": false,
+    "finalExpectedCommitNotChosenByReviewer": true
+  }
+}

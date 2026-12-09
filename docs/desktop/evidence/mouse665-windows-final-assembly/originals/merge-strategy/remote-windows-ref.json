@@ -1,0 +1,18 @@
+{
+  "observedAtUTC": "2026-12-08 14:20:21 UTC",
+  "scope": "Single read-only GitHub ref GET; no remote write",
+  "requestURL": "https://api.github.com/repos/jeep-jim/OSMINOG/git/ref/heads/mouse/windows65-session-continuity",
+  "response": {
+    "ref": "refs/heads/mouse/windows65-session-continuity",
+    "node_id": "REF_kwDOUDlJsNoALXJlZnMvaGVhZHMvbW91c2Uvd2luZG93czY1LXNlc3Npb24tY29udGludWl0eQ",
+    "url": "https://api.github.com/repos/jeep-jim/OSMINOG/git/refs/heads/mouse/windows65-session-continuity",
+    "object": {
+      "sha": "71abc086ce584a3b3da14e8fed21038137f3bc4e",
+      "type": "commit",
+      "url": "https://api.github.com/repos/jeep-jim/OSMINOG/git/commits/71abc086ce584a3b3da14e8fed21038137f3bc4e"
+    }
+  },
+  "mergeAnalysisWindowsHead": "590ffcef4426a73d904ca66beedc3ec12a19218f",
+  "liveRemoteDiffersFromPreparedWindowsHead": true,
+  "limit": "Use a fresh exact ref read and the authorized expected_sha lease before any future activation; this task does not activate."
+}

@@ -1,0 +1,79 @@
+{
+  "schema": 1,
+  "status": "SCOPED_FIXTURE_REPAIR_PASS",
+  "base": "50358d88cbac5623b4aadbfeaa352188af5a270c",
+  "codePaths": [
+    "desktop/mouse-665-windows-documents.test.cjs"
+  ],
+  "originalAttempt": "FAILED_ORIGINAL_ATTEMPT1",
+  "originalCounts": {
+    "tests": 1001,
+    "suites": 0,
+    "pass": 992,
+    "fail": 6,
+    "cancelled": 0,
+    "skipped": 3,
+    "todo": 0
+  },
+  "originalThreeRefusals": "Cannot read properties of null (reading getBoundingClientRect), actual arrangement.fit at mouse-613-ui.js:53; fixture omitted #new-tab",
+  "repair": "Retain one new-tab button parsed from actual index.html; model current headerTabs grid/single grouping and room boundary; supply finite 28px fixture geometry. Run the unchanged shipped arrangement.fit and existing document routes.",
+  "assertionsAdded": [
+    "initial button action, width, fitted 490px strip and [a,b,new-tab] boundary",
+    "same button object, exactly one instance and restored [a,b,new-tab] order after close, four held drags and restore"
+  ],
+  "focusedCounts": {
+    "tests": 3,
+    "pass": 3,
+    "fail": 0,
+    "cancelled": 0,
+    "skipped": 0,
+    "todo": 0
+  },
+  "execution": {
+    "schema": 1,
+    "command": [
+      "node",
+      "--test",
+      "--test-reporter=tap",
+      "--test-name-pattern=Windows65 documents use|Windows65 document room routes|the exact Source23 top-strip",
+      "mouse-665-windows-documents.test.cjs"
+    ],
+    "cwd": "/mouse65-artifacts/windows65-document-fixture/desktop",
+    "base": "50358d88cbac5623b4aadbfeaa352188af5a270c",
+    "startedAt": "2026-12-08T15:04:33.326220+00:00",
+    "elapsedSeconds": 0.773,
+    "returncode": 0,
+    "log": {
+      "file": "focused-after.log",
+      "bytes": 1003,
+      "sha256": "8c73d0faeba5aba7b8f715c9ae4ccc8d4cde58fe984b32712333f3df12f0b847"
+    },
+    "nativeExecuted": false,
+    "wholePreflightRerun": false
+  },
+  "sourceClosure": {
+    "bytes": 4230,
+    "sha256": "f56231299bfb721f705791dbb03da4026b6a20f49160855bce2177587f350da4"
+  },
+  "originalFiles": {
+    "original-attempt1-ui.log": {
+      "bytes": 114800,
+      "sha256": "daa54e2b2f8c05840bf5902e18068fbdd9134777ef560cdd42d06646ec9b7f3a"
+    },
+    "original-attempt1-summary.json": {
+      "bytes": 2876,
+      "sha256": "77738c528beaa9eea747777d4b44731f5a37a24adb68289181ccf20e8bef4ea4"
+    }
+  },
+  "previousAssertionsRemoved": false,
+  "runtimeOrReaderChanged": false,
+  "canonicalModified": false,
+  "wholePreflightRerun": false,
+  "actualWindows": false,
+  "nativeActions": false,
+  "activation": false,
+  "limitations": [
+    "The original whole attempt remains failed; root separately diagnoses its three file-level failures.",
+    "Finite geometry and OS delivery are synthetic; these three portable passes do not accept installed Windows, Chromium or publication."
+  ]
+}

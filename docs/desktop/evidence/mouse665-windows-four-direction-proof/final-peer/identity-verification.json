@@ -1,0 +1,562 @@
+{
+  "schema": "mouse65-four-direction-final-identity/v1",
+  "checkedAtUTC": "2026-12-08T14:27:51.718411+00:00",
+  "kind": "stdlib Git/hash/AST inspection; no project imports or test execution",
+  "lineage": [
+    {
+      "commit": "5094b48dfa24f07a596105836c981d03b1fd102a",
+      "tree": "581fdc2fdb3d6f4680115e785b8af9011a81c856",
+      "soleParent": "d36cef7a1afe2d0beecb288d60b40e8408863d70"
+    },
+    {
+      "commit": "d36cef7a1afe2d0beecb288d60b40e8408863d70",
+      "tree": "a3f87e34efe2493e997000398bd951ae15cb1be1",
+      "soleParent": "66b5658d05a7cfccde745b5caef1beeae628274f"
+    },
+    {
+      "commit": "66b5658d05a7cfccde745b5caef1beeae628274f",
+      "tree": "9cd36d80f62e8a2e549e7ec67a7678230bf54cf6",
+      "soleParent": "e2dd2982c661eca9ef7b356be68dd6dca47c57c7"
+    },
+    {
+      "commit": "c270bf3543abe9863277e0d9625c29d5b7b82cf3",
+      "tree": "1ed5aa0bccb8062008f6b8419e31808665ddafb7",
+      "soleParent": "d7f009d0d56248060166698b7795d2bd4d7ea5e7"
+    }
+  ],
+  "base": "e2dd2982c661eca9ef7b356be68dd6dca47c57c7",
+  "baseTree": "40a04c8bfc8a35172fbaff39e73eeb8a851cc95f",
+  "candidateTree": "581fdc2fdb3d6f4680115e785b8af9011a81c856",
+  "fullTreesIndependentlyReconstructed": true,
+  "closedDelta": {
+    "modifiedCode": 4,
+    "addedCanonicalOriginals": 17,
+    "deleted": 0,
+    "unchangedBaseLeavesAndModes": 3887,
+    "baseLeaves": 3891,
+    "candidateLeaves": 3908
+  },
+  "code": [
+    {
+      "path": "desktop/mouse-665-windows-gesture-smoke.cjs",
+      "before": {
+        "bytes": 47695,
+        "sha256": "40285f563a33e5aa446a8e638307c8f09a6d7a4f8f7b0a26aeadb3ada521943c",
+        "gitBlob": "dd6f7ad27572599c0b54eba391d9ab12c28e0e18"
+      },
+      "canonicalOrImmediate": {
+        "bytes": 55040,
+        "sha256": "7f547076d68c89e745cba79488860ad1962dbc1f36d2f460630c43edbce3e848",
+        "gitBlob": "cc3b23ef0988c59decb2e8685f9aa0214f29f146"
+      },
+      "final": {
+        "bytes": 55040,
+        "sha256": "7f547076d68c89e745cba79488860ad1962dbc1f36d2f460630c43edbce3e848",
+        "gitBlob": "cc3b23ef0988c59decb2e8685f9aa0214f29f146"
+      },
+      "mode": "100644"
+    },
+    {
+      "path": "desktop/mouse-665-windows-owner.test.cjs",
+      "before": {
+        "bytes": 29162,
+        "sha256": "ad691c8f2f960ae3c8aabcc8cc40ea2a7a3371a324675b8d565261448de53978",
+        "gitBlob": "9f42cc1f42cf569693b69fa68b1fdc0d56238b81"
+      },
+      "canonicalOrImmediate": {
+        "bytes": 38314,
+        "sha256": "eecbcd631eb36e66b647490788b121dd19690e38ccd1c778775521d4704335df",
+        "gitBlob": "17627f52fc39d696adf2ace7bf35042e3f9f8a3a"
+      },
+      "final": {
+        "bytes": 38314,
+        "sha256": "eecbcd631eb36e66b647490788b121dd19690e38ccd1c778775521d4704335df",
+        "gitBlob": "17627f52fc39d696adf2ace7bf35042e3f9f8a3a"
+      },
+      "mode": "100644"
+    },
+    {
+      "path": "tools/mouse665-windows-gestures-evidence.py",
+      "before": {
+        "bytes": 65437,
+        "sha256": "396e7b2fac6bee94089c5c1ab22eb4109363f76694e3bee31338e9a8662f7628",
+        "gitBlob": "3f1f8ed507a2483b56c96068eb1dfe5095085e9b"
+      },
+      "canonicalOrImmediate": {
+        "bytes": 66739,
+        "sha256": "2f47fca88e183eb8a9a00d34b73ed0ff232c4c43df9d8ccfb578b881aa656e15",
+        "gitBlob": "7e310fe330e981ec11ebc407740ae254217f5735"
+      },
+      "final": {
+        "bytes": 75048,
+        "sha256": "b9b6310b99677e8aa5bec890e886630e1b2698fe2e0adb51a0a6908d035fba32",
+        "gitBlob": "e0c4a331b1b5324f1dbe331acaa827ae4b7fa932"
+      },
+      "mode": "100644"
+    },
+    {
+      "path": "tools/test_mouse665_windows_owner_evidence.py",
+      "before": {
+        "bytes": 44459,
+        "sha256": "9d46a4c7eb22083f29f247181de365020e1aa9113ac80823907d06d85a39483e",
+        "gitBlob": "1abc4951bc82a3bd6342e981839396791a46afdc"
+      },
+      "canonicalOrImmediate": {
+        "bytes": 48835,
+        "sha256": "1255b1c8401e3758fd2305fd698e41239162fbac807eba15b62b40789b21d09d",
+        "gitBlob": "32953392269daa30e6257cfac9e0b29a425778d8"
+      },
+      "final": {
+        "bytes": 61678,
+        "sha256": "39ab4d122580fbde8b79197a273e69a284fe3af16b510d1ed3d8e912f783bfd3",
+        "gitBlob": "49c582349357a71b97372a1f755dae10f6304e38"
+      },
+      "mode": "100644"
+    }
+  ],
+  "canonicalOriginals": [
+    {
+      "path": "docs/desktop/evidence/mouse665-windows-single-grid-prefix/README.md",
+      "bytes": 3738,
+      "sha256": "f94536f1241ce449ab3b92b709d0cdbbb98d6d8d558a4fd129bf06ff6808d36a",
+      "gitBlob": "d33a5d11055bf635f352330be084eeef8ac65dce",
+      "exactCanonicalAndAdoption": true
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-windows-single-grid-prefix/baseline.json.gz",
+      "bytes": 74700,
+      "sha256": "3330ab86936be1df90a450c1794a9ae60ac2704539ba03cd0ea8c4870a865847",
+      "gitBlob": "5170003bd59eb8387c8b72421e6f56b02e0ecb37",
+      "exactCanonicalAndAdoption": true
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-windows-single-grid-prefix/before-after-readers.json",
+      "bytes": 2292,
+      "sha256": "dc324f6723cdbd51825f3844f68b82bcaef8e693af04622b36e96464d03a5bfe",
+      "gitBlob": "b1a0dc394b51ba37fa3ef91da55ba7298ed70c9c",
+      "exactCanonicalAndAdoption": true
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-windows-single-grid-prefix/counterexamples.json",
+      "bytes": 2697,
+      "sha256": "565f69728e4c635f6fe087db210e8e6ec1a4dc77ecd3708377c909c9af408b64",
+      "gitBlob": "96f6d9493221a142c58c9ff0ecdae684c6bea6a0",
+      "exactCanonicalAndAdoption": true
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-windows-single-grid-prefix/focused-reader.log",
+      "bytes": 767,
+      "sha256": "2d4ba5be52ed46e021c4a1baa9e9f4bbac8fa2fb2079d33815e180d1af73013a",
+      "gitBlob": "1612de4d74b9896d5e4ea5c1229d62936743c5e0",
+      "exactCanonicalAndAdoption": true
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-windows-single-grid-prefix/inspection.json",
+      "bytes": 5525,
+      "sha256": "88e4d746303a5b4af0949680ad9ed55b43397c6941337e0d687e8f2678c37d26",
+      "gitBlob": "4c402c2a48deef59ec6133ed92f204b6a6a06914",
+      "exactCanonicalAndAdoption": true
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-windows-single-grid-prefix/manifest.json",
+      "bytes": 2467,
+      "sha256": "867f4fd8915678c06cd9dc307c91a5748e41869a7933504e26cf2cc3b8c7fc5f",
+      "gitBlob": "d1f98ba597870508b38f555032a8948db8b13f92",
+      "exactCanonicalAndAdoption": true
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-windows-single-grid-prefix/original-manifest-verification.json",
+      "bytes": 6848,
+      "sha256": "1d8ea779d0ff88048cf01619c2bd7a393f3ce2c81962b0cd2b2768ef40c09739",
+      "gitBlob": "fc84b9d5f862c971a88931d2ce426b2dc915715e",
+      "exactCanonicalAndAdoption": true
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-windows-single-grid-prefix/receipt-80-hold-revision1.json",
+      "bytes": 5392,
+      "sha256": "f858d6a2b5768e80de846762e4efc219c3a6bb5cf2643bbbb3e1d23aa02e6003",
+      "gitBlob": "8d499304fd2696c3b4f58bc0b5c16a2808ed14dd",
+      "exactCanonicalAndAdoption": true
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-windows-single-grid-prefix/receipt-80-hold.json",
+      "bytes": 5096,
+      "sha256": "69ef199b2baf0c19bbb5febff0a5dc54c9e5fd0a99d455a68cec793fd35b61c9",
+      "gitBlob": "37af67a99e3b714a2d17c384c50f919167f55c62",
+      "exactCanonicalAndAdoption": true
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-windows-single-grid-prefix/receipt.json",
+      "bytes": 6024,
+      "sha256": "f0317d094562090020b14a1626cd75aada7a86484f25d2dd45b604cfc6dfb09c",
+      "gitBlob": "8ef86e1b564316b5b072eaf62ce3aedd1dc58968",
+      "exactCanonicalAndAdoption": true
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-windows-single-grid-prefix/replay-readers.py",
+      "bytes": 3205,
+      "sha256": "44bb8e99df76cec41c965e58d22b4a1dea3cd9b9e3a1137e2bd73310f2d72fb1",
+      "gitBlob": "4ce8c24a663ae658b7aa49803c2c15a7a61c45ff",
+      "exactCanonicalAndAdoption": true
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-windows-single-grid-prefix/reproduce-gaps.py",
+      "bytes": 5108,
+      "sha256": "774b640d82ffc2ba9445db8a8daff573640387c346f62f33574c8c320a75e5a1",
+      "gitBlob": "44a84a202ad0ebfde1dc7f0ccfa6e4dc85e625c4",
+      "exactCanonicalAndAdoption": true
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-windows-single-grid-prefix/review-manifest.json",
+      "bytes": 2358,
+      "sha256": "2c889175f229742d28e3d7837d45e97cfb39f76e8ec49234829e25b7b23505bc",
+      "gitBlob": "cb6efef0733f771fb823528a041e79ed1a19c7ed",
+      "exactCanonicalAndAdoption": true
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-windows-single-grid-prefix/source-closure.json",
+      "bytes": 2545,
+      "sha256": "8ccffd29068f6696f6598425d27856da955ccca63adb4086064d841ebe79f727",
+      "gitBlob": "ab7edd715e042b458abdedad3ef34649a30c2f2c",
+      "exactCanonicalAndAdoption": true
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-windows-single-grid-prefix/unclaimed-native-input-between-cases.json.gz",
+      "bytes": 74771,
+      "sha256": "baf83d0211d4d3af997331bce1e382bac6630ba80968be95ab88542d4694bf9b",
+      "gitBlob": "060dcc96cf87da93d1fce6fde387b648c70cae17",
+      "exactCanonicalAndAdoption": true
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-windows-single-grid-prefix/unclaimed-neighbor-request-between-cases.json.gz",
+      "bytes": 74745,
+      "sha256": "58850a02f0cb69bcaa62f7a651bcb4209b79497ac3b324f12ab09526ca51ffba",
+      "gitBlob": "98ec098df1f7b78ca92f072e2d4e91ce4961a492",
+      "exactCanonicalAndAdoption": true
+    }
+  ],
+  "canonicalAdoptionExactFull19": true,
+  "unchangedCanonicalReaderFunctions": [
+    {
+      "function": "load",
+      "bytes": 261,
+      "sha256": "2817d2019ba3309f903c88247725a027de17f900c8fa68588e16ce0326cea8ee",
+      "gitBlob": "265d0af7ac2da1c06375549e7c508a464735c6ac",
+      "exactCanonical": true
+    },
+    {
+      "function": "interval",
+      "bytes": 145,
+      "sha256": "3c37944e1cf93ee7300b9309adf721e2ed7fd7ca16fad8d61ec40f082a0d2ae3",
+      "gitBlob": "b465f970e94e46b85144e62a5dc391d9c4fd90e1",
+      "exactCanonical": true
+    },
+    {
+      "function": "image",
+      "bytes": 558,
+      "sha256": "f67bac185ff6b0aeae98d8bbe358a16068a6f822784634acdff4f3b1ccca13ed",
+      "gitBlob": "dce096c97e62fa69c88183fadfb450e12a90ed69",
+      "exactCanonical": true
+    },
+    {
+      "function": "shell_pixels",
+      "bytes": 6777,
+      "sha256": "2e2bbd981213a0a4b2a1183bb88649df3bfbee381c0b12b1f30d32cba0c82402",
+      "gitBlob": "6b838d292123a3a58106033ddcbaf14b12f68604",
+      "exactCanonical": true
+    },
+    {
+      "function": "verify_capture",
+      "bytes": 3178,
+      "sha256": "9af2eb6e3adbac4e736ce1f67a0fcdeff9b957296ffb5a84194b9877a091e5cb",
+      "gitBlob": "7dd64ecebc967a6848dc8b4bbf541892c69dc4c0",
+      "exactCanonical": true
+    },
+    {
+      "function": "inputs",
+      "bytes": 4882,
+      "sha256": "fe58bc2b61f2dbe2a7ccffc9be252e03b9915f4894843554dad2b1c584532a23",
+      "gitBlob": "8e3215e3056303bccf3dd8420c6cae5f711f546f",
+      "exactCanonical": true
+    },
+    {
+      "function": "pages",
+      "bytes": 717,
+      "sha256": "1a8178904d06013463671a88e614e12ef15ef9bb891c315904e96093270c844d",
+      "gitBlob": "f758977fa3c595ccfba23c6bf9e6fcaa04b8f35e",
+      "exactCanonical": true
+    },
+    {
+      "function": "ui_clock",
+      "bytes": 398,
+      "sha256": "27cf0ca59b45a1583c8599aa73fd44b506af494f076292f11c35b67ebf26cb38",
+      "gitBlob": "3a4fb069a6f745080459a1ec68ead1b01912ba5d",
+      "exactCanonical": true
+    },
+    {
+      "function": "snapshot",
+      "bytes": 1331,
+      "sha256": "924ad601dfe8ece73ab704be10e6776e0373240e5889b07a46852a9610c28f00",
+      "gitBlob": "9a0336c39d82dc7078644875e6ed9521be01dbf3",
+      "exactCanonical": true
+    },
+    {
+      "function": "held",
+      "bytes": 1816,
+      "sha256": "b1a25230f97d9f8924c07e85f6aa327d9d17b39aaa4e4a6122c8486bbba9879a",
+      "gitBlob": "19090c5d45ab371eae813863dd326a2f090d6ad9",
+      "exactCanonical": true
+    },
+    {
+      "function": "hidden",
+      "bytes": 364,
+      "sha256": "f76111a342a1571a7019cca97164c9bcb6fdbdcffac3a8cd71b194e866da3870",
+      "gitBlob": "60e370298d0919a12c98b3f8733ec8c524aa136e",
+      "exactCanonical": true
+    },
+    {
+      "function": "release_timing",
+      "bytes": 1858,
+      "sha256": "1c89e8aea7b50270889280736d3cdfeabc0e6c44b790b2fae7681c3db09e0d83",
+      "gitBlob": "40ce5e6ef8927ffd4b2a5b8a1daab7aa07939591",
+      "exactCanonical": true
+    },
+    {
+      "function": "exact_value",
+      "bytes": 422,
+      "sha256": "04e19b4d71a167a3bd989db55c53145c108f685f5984ad1dea4642b927da069c",
+      "gitBlob": "d9a547fdcc9ef0d56a73ad9dd3b14f805110891a",
+      "exactCanonical": true
+    },
+    {
+      "function": "single_native",
+      "bytes": 1942,
+      "sha256": "9a3cdf516defa4e1855620a06fc5b1133744654266d389983afafe7ac1909d3c",
+      "gitBlob": "dd734d1c34bbf8db840c6673c98f479542df0595",
+      "exactCanonical": true
+    },
+    {
+      "function": "single_room",
+      "bytes": 842,
+      "sha256": "2c8e081792e1d4298ccb1ea9b8a0fe34240a781cab979e7978c7de9383f61201",
+      "gitBlob": "0f90138e2bdebb7f80d49dec9a4dda9ca06b6e71",
+      "exactCanonical": true
+    },
+    {
+      "function": "single_pages",
+      "bytes": 759,
+      "sha256": "ed52b53886fc877314045cb842ff641189cd3307220f620bee666db0742a47a0",
+      "gitBlob": "e96f50799a33e9f6fe2e040b6b3be41e13ea17c0",
+      "exactCanonical": true
+    },
+    {
+      "function": "single_views",
+      "bytes": 1183,
+      "sha256": "6092fff13a5180ae8ab2eed4c89d659b8eeaeb7fa41f7e456379a2b80af25728",
+      "gitBlob": "ea04c492839dfdfbe230625a9670f0030037c178",
+      "exactCanonical": true
+    },
+    {
+      "function": "opening",
+      "bytes": 4714,
+      "sha256": "8635d70847e24f3a70f73c61ddcd4b4ff5fa233d80a0ae6b56c9650f83da475d",
+      "gitBlob": "e3f6d668268adac07ad4232aadd4ef30e3a52627",
+      "exactCanonical": true
+    }
+  ],
+  "verifyOnlyMandatoryCall": {
+    "canonical": {
+      "bytes": 13966,
+      "sha256": "2225e7d66f50201b8bbb28faba57cc555f3c8755cd5cccfff399c820647290c0",
+      "gitBlob": "ad9713ef9ef2be6207dd91dd1f48fce5eedcc9ee"
+    },
+    "final": {
+      "bytes": 14017,
+      "sha256": "0d558de8fb3293a519c3798b2aa1596662a63109045a3bfd6921ded54192fea9",
+      "gitBlob": "a7e2578b68f66756288af91aeee6b0486405c531"
+    },
+    "onlyAddedMandatoryCall": "complete_input_partition(facts, native_inputs)"
+  },
+  "canonicalAddedReaderLines": [
+    "    observations, consumed, previous_end, previous_input_end, previous_request_end = [proof.get('before')], set(), facts['startedAt'], 0, 0",
+    "        need(type(calibration_index) is int and calibration_index == previous_input_end and calibration_index < len(native_inputs)",
+    "             and calibration_index not in consumed, 'single-grid calibration must continue the complete native input prefix'); consumed.add(calibration_index)",
+    "        need(type(request_start) is int and type(request_end) is int and request_start == previous_request_end < request_end <= len(requests)",
+    "        previous_input_end = calibration_index + 1 + len(posts)",
+    "    need(consumed == set(range(previous_input_end)), 'single-grid must account for every native input before the retained original gesture')",
+    "    # The original 25-row minimum applied to the old gesture scenario itself.",
+    "    # Its new prefix cannot satisfy that floor or conceal the old first input.",
+    "    need(len(native_inputs) - previous_input_end >= 25, 'retained original gesture input suffix must preserve its 25-row minimum')",
+    "    old_gesture = facts.get('pageGesture', {}); first_old = native_inputs[previous_input_end]",
+    "    need(exact_value(first_old, old_gesture.get('calibrationInput')) and first_old.get('action') == 'wheel'",
+    "         and first_old.get('tabId') == facts['initialPages'][0]['id'] and first_old.get('deltaX') == 2 and first_old.get('deltaY') == 0,",
+    "         'retained original gesture suffix must start with its actual first grid calibration')",
+    "    interval(first_old.get('at'), old_gesture['before']['ui']['at'], facts['completedAt'], 'retained original grid calibration')",
+    "    for request in requests[previous_request_end:]:",
+    "        interval(request.get('at'), first_old['at'], facts['completedAt'], 'retained post-prefix swipe request')"
+  ],
+  "all16CanonicalAddedReaderLinesPreserved": true,
+  "canonicalTestMethods": {
+    "oldCount": 13,
+    "newCount": 15,
+    "unchanged": [
+      "OwnerFeatureContracts.test_source15_original_fractional_header_remains_refused_by_windows_reader",
+      "OwnerFeatureContracts.test_legacy_owner_receipts_without_actual_temperatures_are_not_accepted",
+      "OwnerFeatureContracts.test_account_adopts_live_profile_retains_cold_storage_and_logout_uses_empty_guest",
+      "OwnerFeatureContracts.test_account_logout_cannot_reuse_owned_partition_or_change_previous_files",
+      "OwnerFeatureContracts.test_staged_remote_grid_name_and_pin_conflict_is_mandatory_and_cold_bound",
+      "OwnerFeatureContracts.test_password_save_and_view_bind_real_encrypted_files_across_distinct_processes",
+      "OwnerFeatureContracts.test_real_server_ledger_binds_cold_denial_and_explicit_logout_revocation",
+      "SingleGridGestureContracts.test_single_grid_retains_old_suffix_floor_first_input_and_global_cap",
+      "SingleGridGestureContracts.test_single_grid_scope_requests_ack_preconditions_and_originals_refuse",
+      "SingleGridGestureContracts.test_single_grid_whole_map_retention_and_strict_type_refusals"
+    ],
+    "adapted": [
+      "SingleGridGestureContracts.test_single_grid_prefix_gaps_refuse_native_and_request_positions",
+      "SingleGridGestureContracts.test_single_grid_complete_two_direction_native_ledger_and_old_grid_counterexample",
+      "SingleGridGestureContracts.test_single_grid_native_target_directed_geometry_and_continuing_event_refusals"
+    ],
+    "new": [
+      "SingleGridGestureContracts.test_single_grid_complete_partition_preserves_every_old_scenario_input",
+      "SingleGridGestureContracts.test_single_grid_control_axes_shell_hit_and_event_owner_refusals"
+    ],
+    "oldFloorCapMethodByteExact": true
+  },
+  "protectedFiles": [
+    {
+      "path": "desktop/mouse/desktop-wheel.js",
+      "bytes": 4129,
+      "sha256": "24a134a55dc9848c9fcd745f0cdc021360fb1076a6e67aa55d739815d0464e2d",
+      "gitBlob": "7bf3c9067d8869d9b4c51d26594d155d82b6ffd9",
+      "unchanged": true
+    },
+    {
+      "path": "desktop/mouse/desktop-gesture.js",
+      "bytes": 10016,
+      "sha256": "30fa4e09fce88172e5125316525b5ba93374ebdb99cbaacb4902844ace47d94d",
+      "gitBlob": "a66ce7ce3257553aeb380cbfba2330576c6d5f02",
+      "unchanged": true
+    },
+    {
+      "path": "desktop/mouse-gesture.cjs",
+      "bytes": 10797,
+      "sha256": "02677d60499fa6b75fcde4dcfc8678cbb16ca7ca51c131b66288fd4b2a79396d",
+      "gitBlob": "69e2a76b3b374d3f429293357bd600dc29f20c8a",
+      "unchanged": true
+    },
+    {
+      "path": "desktop/mouse-gesture-feedback.cjs",
+      "bytes": 5859,
+      "sha256": "704d63eb3a3880e72aeee1c0d8c7db6c7b91489dca04673da5dbf3e9f03001b6",
+      "gitBlob": "edb4eb552759de88f26022b12d5dcab94da6c84b",
+      "unchanged": true
+    },
+    {
+      "path": "desktop/mouse/browser.js",
+      "bytes": 84410,
+      "sha256": "c949f851d645e245fdddc3117428f9f71a16eb1e3acbbdf85520583f0bd6b58e",
+      "gitBlob": "47a86e4aca42f516ef6ab402a64cf884a217f921",
+      "unchanged": true
+    },
+    {
+      "path": "desktop/mouse-gesture.test.cjs",
+      "bytes": 58513,
+      "sha256": "befa8d7745316d968067cab75cef46961f1447b65acce4f2e0a3d90cde2e5081",
+      "gitBlob": "cff712d35da74f5d6b8805b3a4463dca20d24b84",
+      "unchanged": true
+    },
+    {
+      "path": "desktop/mouse-665-windows-input.cjs",
+      "bytes": 3432,
+      "sha256": "cdad51fa4029fe3b717c88da1997fe9fa6086b6e21b3e79460e28913d0857476",
+      "gitBlob": "38b8b7bcc40cf3050fa11856c7d1e2a6d1014afe",
+      "unchanged": true
+    },
+    {
+      "path": "desktop/mouse-631-smoke-helpers.cjs",
+      "bytes": 24671,
+      "sha256": "e4125d27d4908c4d7685eb0736daaf7078564c2bed21ef34c4dd89a697fd082d",
+      "gitBlob": "29f128b61e93cb14da77b3bdd4e5f7ab9b01ba49",
+      "unchanged": true
+    },
+    {
+      "path": ".github/workflows/mouse-windows-ui65.yml",
+      "bytes": 16964,
+      "sha256": "b7bd2a083df97e02859edf304d461623d80f8fa268e4a4ad2a6af44da522b545",
+      "gitBlob": "92dafbb8f5bcb7d76bd059847c6d453b72700492",
+      "unchanged": true
+    },
+    {
+      "path": "desktop/mouse-smoke-hit-target.cjs",
+      "bytes": 4136,
+      "sha256": "8c7d9890d3795427edf83cce35830bb5d9412b01ede77654c9bd5e87037da794",
+      "gitBlob": "6459cec64c61ba675304a3639322827a7ab4a63e",
+      "unchanged": true
+    },
+    {
+      "path": "desktop/mouse-665-windows-window-capture.cjs",
+      "bytes": 9062,
+      "sha256": "c25fa5bc5164fd3cf7249f725f573295a8476bec23d45f93ae5f2775ed9278f7",
+      "gitBlob": "2ff4f2e108cb23aaef04832c33c96a0e47ace743",
+      "unchanged": true
+    },
+    {
+      "path": "desktop/mouse-665-smoke-frames.cjs",
+      "bytes": 4646,
+      "sha256": "9f08f77a578f055a80407ad94c0b38213d1735f795a4543fc26548046b7453fb",
+      "gitBlob": "1798ad8f1672b0db00a7eb44f5d5c839343b662c",
+      "unchanged": true
+    },
+    {
+      "path": "desktop/mouse-smoke-frames.cjs",
+      "bytes": 20239,
+      "sha256": "e5d401ab831ef9b1e279ae118d1dac1a1c92c102e844921d1f13a870ea4aa178",
+      "gitBlob": "907ab739a9d281998b7f43e487800285f80832e7",
+      "unchanged": true
+    },
+    {
+      "path": "desktop/mouse-desktops.cjs",
+      "bytes": 44125,
+      "sha256": "b4e2a3a5a3d309ac00b70fd84cd631ae4f717086aa95dde57aa51738941ba6cc",
+      "gitBlob": "64254f4df3611b3933d2d64ee454efae85f163ae",
+      "unchanged": true
+    },
+    {
+      "path": "desktop/mouse/layout.js",
+      "bytes": 7085,
+      "sha256": "bdee4530a440047c39d9d59ca2a0e59b85fab8e7c33017b64a32576400e9acf5",
+      "gitBlob": "1f797bc6132604ab877ffa82ceb48d273b46437d",
+      "unchanged": true
+    }
+  ],
+  "manifest": {
+    "path": "/workspace/scratch/45f4a6378df3/mouse65-windows-four-direction-plan/final-code/manifest.json",
+    "bytes": 11536,
+    "sha256": "3963aeae5d76626b64b2b33fdbcce7e7ababb1c52c571287ffb5760c47569d20",
+    "gitBlob": "0438e223c3a62072738adb550c8379e128029276"
+  },
+  "canonicalApproval": {
+    "path": "/workspace/scratch/45f4a6378df3/mouse65-windows-four-direction-plan/canonical-prefix/peer-originals/receipt-c270-approved.json",
+    "bytes": 7345,
+    "sha256": "95cca5560c1185ec7756970d789c7e5e5d98305d968d068f34ff33d1ad1fc878",
+    "gitBlob": "df5163f1a853c5ef8c5359cd5365848a664882ed"
+  },
+  "intermediateApproval": {
+    "path": "/workspace/scratch/45f4a6378df3/mouse65-four-direction-intermediate-peer/peer-report.json",
+    "bytes": 12859,
+    "sha256": "4a5c12aba4c5a95951e40fca9dc9c89c61fa7099b2e3c268ff1f9c6f96dbe817",
+    "gitBlob": "84a87cb0bc1e6573256c781cdecff2c760a42afa"
+  },
+  "patch": {
+    "path": "/workspace/scratch/45f4a6378df3/mouse65-windows-four-direction-plan/final-code/all-four-code.patch",
+    "bytes": 104231,
+    "sha256": "6d2612879cac23e6cf0966b5b1e2469e265c7be874ea711acb54d3c6eba51839",
+    "gitBlob": "3ea7c9f2ee2d9b5c27d38de336853a5d910aae69"
+  },
+  "projectTestsExecuted": false,
+  "sourceAccepted": false,
+  "nativeAccepted": false,
+  "publicationAccepted": false,
+  "foreignWrites": false,
+  "remoteMutations": false
+}

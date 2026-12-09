@@ -1,0 +1,412 @@
+{
+  "schema": 1,
+  "observedAt": "2026-12-08T10:32:12.924878+00:00",
+  "reviewer": "/root/publisher_review",
+  "verdict": "SCOPED_INCOMING_DELTA_APPLICABILITY_APPROVE",
+  "scope": "Complete actual Mac16-to-17 incoming path classification; unchanged prior bounded Mac14-to16/shared production resolutions carried by exact blobs. No final Windows merged tree, native run or release acceptance.",
+  "actualMac": {
+    "commit": "3be3fd9179bef4f51c083b4a8d33d51bbf9208d8",
+    "tree": "d662957aa1f06deca054ea20dad79aa23498cdc6",
+    "parents": [
+      "a72dcbd306abd3969b5366917fdba0dd3cb436fd"
+    ],
+    "rawObject": {
+      "bytes": 866,
+      "sha256": "3759c44040ff6a9af37ee97640879c66c54a6f82606579915bb41ea72624b9c5"
+    }
+  },
+  "localMacPreparation": {
+    "commit": "22825179778d049f358c90650d08206ac7e9e4a4",
+    "tree": "d662957aa1f06deca054ea20dad79aa23498cdc6",
+    "parents": [
+      "14ad3c0431633f6bcd644d94c8f11b023e2a664c"
+    ],
+    "rawObject": {
+      "bytes": 261,
+      "sha256": "0693f19a505179863a2c1431d904cd08b70ebd53edb841dbc56a833e3af1fcd0"
+    }
+  },
+  "actualMacAndLocalPreparationTreesEqual": true,
+  "priorBoundedMac": {
+    "commit": "bd55c7d0e1eb495805f1d33c6829e9fbf0775598",
+    "tree": "25794607737e292e97393c9c5d84a0176d87e694",
+    "parents": [
+      "33c1a16ab3aea1d6a9a07e421c865ba5496908aa"
+    ],
+    "rawObject": {
+      "bytes": 262,
+      "sha256": "93ff9f2d7b7b4bfa2f0a0e96d643bf642ab81e4c6c4060261bcddaf1eff23abc"
+    }
+  },
+  "underlayMacCheckpoint": {
+    "commit": "44ef8acf7a0a1dcab4c7ae32b6d588b7c771c14f",
+    "tree": "24d6d9190d00810e722f4974ebe6f4f642df8e12",
+    "parents": [
+      "bd55c7d0e1eb495805f1d33c6829e9fbf0775598"
+    ],
+    "rawObject": {
+      "bytes": 260,
+      "sha256": "3b293eaa0996893ac232a2744340691953da5f3cf04ffa3aec49e1a29ddd4b5d"
+    }
+  },
+  "windowsContentSnapshot": {
+    "commit": "d7f110569fbc626a22f32b487af6acc52e691dfd",
+    "tree": "e92d176f27875ec112bc5c7b9bc098a681f7ac03",
+    "parents": [
+      "3f887d46f7f6d94c59c37d990cc53c25ec066685"
+    ],
+    "rawObject": {
+      "bytes": 275,
+      "sha256": "32dc871872ecdbfb107d44f5322bd20ef3eeaca0375e6d6fee39afe97e54883e"
+    }
+  },
+  "priorReviews": [
+    {
+      "path": "/mouse65-artifacts/windows65-source6-remote-preparation/mac-parity-peer.json",
+      "bytes": 39659,
+      "sha256": "20fb21fa40c81ccd86415591eb237479f941a4488671c3205cb9f71518bfa84e"
+    },
+    {
+      "path": "/mouse65-artifacts/windows65-sidebar-compatibility-44ef8acf/receipt.json",
+      "bytes": 9885,
+      "sha256": "dd9e68af9ad2c8b175ec7bdd543dd10315f90418f4e5aa30751770a889bc7f74"
+    }
+  ],
+  "incomingMap": {
+    "path": "/mouse65-artifacts/windows65-actual-mac17-applicability-peer/incoming-paths.json",
+    "bytes": 89643,
+    "sha256": "a81bbf7c16471a34d34069496ecc04a638b4b8bf5f7eb6ca504b0f1dd3a176d6",
+    "files": 151,
+    "sourceAndFixtures": 30,
+    "documentation": 121,
+    "added": 134,
+    "modified": 17,
+    "deleted": 0,
+    "categories": {
+      "mac-workflow-and-source-closure": 2,
+      "mac-sidebar-underlay": 8,
+      "mac-native-menu-observer-and-test": 2,
+      "shared-frame-helper-adopted": 1,
+      "shared-notebook-already-adapted": 3,
+      "canonical-mac-originals-and-review-documents": 121,
+      "mac-ui-inventory": 3,
+      "mac-owned-keychain-consent": 11
+    }
+  },
+  "newSincePriorBd55": {
+    "files": 98,
+    "sourceAndFixtures": 22,
+    "documentation": 76,
+    "sharedProductionDeltaMissing": [],
+    "onlySharedChangedHelper": "desktop/mouse-smoke-frames.cjs",
+    "helperAlreadyExactInWindows": true
+  },
+  "priorSharedResolutionsCarriedUnchanged": [
+    {
+      "path": "desktop/mouse-global-capture.cjs",
+      "mac": {
+        "mode": "100644",
+        "type": "blob",
+        "gitBlob": "cf31fef67cb5f641299dfe2c0dafc4f7c8dec1b0",
+        "bytes": 17451,
+        "sha256": "1af32d0c40427717bfb6d00fd8a176a82737633180d802dfaefa544b04421475"
+      },
+      "windows": {
+        "mode": "100644",
+        "type": "blob",
+        "gitBlob": "6eb0444218ec0fa56b5d29d15672d0a11610db7a",
+        "bytes": 17640,
+        "sha256": "2068e025aa92f9244fe482dddc0c4a2f3acd56da2638791730fe90d13ba527bd"
+      },
+      "priorPlatformResolutionUnchanged": true,
+      "decision": "Keep current Windows bytes; no additional shared runtime port required for this checked path."
+    },
+    {
+      "path": "desktop/mouse/browsing.js",
+      "mac": {
+        "mode": "100644",
+        "type": "blob",
+        "gitBlob": "dac3a2d7cca00969f36c449180dc62bb695e1c9a",
+        "bytes": 31024,
+        "sha256": "36b93f3d099ed94db8ffdfb14732704c571c507b702deca1206ef746766f0b2a"
+      },
+      "windows": {
+        "mode": "100644",
+        "type": "blob",
+        "gitBlob": "606883f2d8ccd1b01f22b2a66b8c5fd4022e4799",
+        "bytes": 31114,
+        "sha256": "82fd71b7b184264f0d64b87018816cfc74fee480006aecd2009c2367dca0b012"
+      },
+      "priorPlatformResolutionUnchanged": true,
+      "decision": "Keep current Windows bytes; no additional shared runtime port required for this checked path."
+    },
+    {
+      "path": "desktop/mouse/mouse-613-ui.js",
+      "mac": {
+        "mode": "100644",
+        "type": "blob",
+        "gitBlob": "e64c0f5cff29ade9b02a51b4546cf1dc9bdb8fd3",
+        "bytes": 25029,
+        "sha256": "a7d97cb6b2dd23ba5adc36ebdbad58026e2854f706d8fdc24599fa8b1c50dae8"
+      },
+      "windows": {
+        "mode": "100644",
+        "type": "blob",
+        "gitBlob": "4e4dc6666f61cc00577db450bd4cc2d415b25867",
+        "bytes": 25119,
+        "sha256": "3fea4509c38c94c1d9e4d24dbc2fee26b83aac16a63c12ff94fe3bc7d4ec6264"
+      },
+      "priorPlatformResolutionUnchanged": true,
+      "decision": "Keep current Windows bytes; no additional shared runtime port required for this checked path."
+    },
+    {
+      "path": "desktop/mouse/mouse-613.css",
+      "mac": {
+        "mode": "100644",
+        "type": "blob",
+        "gitBlob": "71a6f731fa042740627784621268ba6fb01690bd",
+        "bytes": 4404,
+        "sha256": "ccb7c37e715a225c3c7a3c9aa968df3c9ed6cd8c9080cf4ecb991088a0ca0e40"
+      },
+      "windows": {
+        "mode": "100644",
+        "type": "blob",
+        "gitBlob": "71a6f731fa042740627784621268ba6fb01690bd",
+        "bytes": 4404,
+        "sha256": "ccb7c37e715a225c3c7a3c9aa968df3c9ed6cd8c9080cf4ecb991088a0ca0e40"
+      },
+      "priorPlatformResolutionUnchanged": true,
+      "decision": "Keep current Windows bytes; no additional shared runtime port required for this checked path."
+    },
+    {
+      "path": "desktop/mouse/browser.js",
+      "mac": {
+        "mode": "100644",
+        "type": "blob",
+        "gitBlob": "1dbd9d2d5f9cf4b5b7106cf20f871b0e88522653",
+        "bytes": 83693,
+        "sha256": "526143c3c6fe1dd77e79652be93e427c9946b3f5bd4553589e563672067d535f"
+      },
+      "windows": {
+        "mode": "100644",
+        "type": "blob",
+        "gitBlob": "a8125adcdc23f616b7cf5235b5e58b0697de3664",
+        "bytes": 83930,
+        "sha256": "8e8e951828ea7c6cd80e44c15ee6c0c91d848c4776ae622143e260871c043f0e"
+      },
+      "priorPlatformResolutionUnchanged": true,
+      "decision": "Keep current Windows bytes; no additional shared runtime port required for this checked path."
+    },
+    {
+      "path": "desktop/mouse/appearance.js",
+      "mac": {
+        "mode": "100644",
+        "type": "blob",
+        "gitBlob": "487c693b4e1e264816d1ea9cd3ecdf00703e09be",
+        "bytes": 22599,
+        "sha256": "240ac5ca92dd5a68a54cb1fd021f624a635172b2526b706ed74e0fd18b98a6f2"
+      },
+      "windows": {
+        "mode": "100644",
+        "type": "blob",
+        "gitBlob": "bc2a72bfb18fa331331942d40222c555c923108e",
+        "bytes": 22671,
+        "sha256": "a3592478d696d8799dcfa52b13151b42c491ea446e83d33204575d2384599d35"
+      },
+      "priorPlatformResolutionUnchanged": true,
+      "decision": "Keep current Windows bytes; no additional shared runtime port required for this checked path."
+    },
+    {
+      "path": "desktop/mouse/temperature.js",
+      "mac": {
+        "mode": "100644",
+        "type": "blob",
+        "gitBlob": "fe1d898227072568c46b4da79ccc58a2b38ccf71",
+        "bytes": 9298,
+        "sha256": "41337f70349cdd71825d0071a8f3fa1373706b4a048dbf8a7a68ce36f9176051"
+      },
+      "windows": {
+        "mode": "100644",
+        "type": "blob",
+        "gitBlob": "fe1d898227072568c46b4da79ccc58a2b38ccf71",
+        "bytes": 9298,
+        "sha256": "41337f70349cdd71825d0071a8f3fa1373706b4a048dbf8a7a68ce36f9176051"
+      },
+      "priorPlatformResolutionUnchanged": true,
+      "decision": "Keep current Windows bytes; no additional shared runtime port required for this checked path."
+    },
+    {
+      "path": "desktop/mouse-config-sync.cjs",
+      "mac": {
+        "mode": "100644",
+        "type": "blob",
+        "gitBlob": "a199ce229e76620195b5e83ac93997dd3ef5d6b8",
+        "bytes": 21231,
+        "sha256": "806ad2291a606e1fa14eef8b2ed2ba74d31b6787e3718c97e980d8b887258eaa"
+      },
+      "windows": {
+        "mode": "100644",
+        "type": "blob",
+        "gitBlob": "a199ce229e76620195b5e83ac93997dd3ef5d6b8",
+        "bytes": 21231,
+        "sha256": "806ad2291a606e1fa14eef8b2ed2ba74d31b6787e3718c97e980d8b887258eaa"
+      },
+      "priorPlatformResolutionUnchanged": true,
+      "decision": "Keep current Windows bytes; no additional shared runtime port required for this checked path."
+    },
+    {
+      "path": "desktop/mouse-sync-schema.cjs",
+      "mac": {
+        "mode": "100644",
+        "type": "blob",
+        "gitBlob": "b97441ab96a64722cf5668a4e42f5e3f4f41cef4",
+        "bytes": 11038,
+        "sha256": "c8ec1dd4a8afe80541af44d09228bddba2b4f1bbd41e4c8ed26504747f10f3e7"
+      },
+      "windows": {
+        "mode": "100644",
+        "type": "blob",
+        "gitBlob": "b97441ab96a64722cf5668a4e42f5e3f4f41cef4",
+        "bytes": 11038,
+        "sha256": "c8ec1dd4a8afe80541af44d09228bddba2b4f1bbd41e4c8ed26504747f10f3e7"
+      },
+      "priorPlatformResolutionUnchanged": true,
+      "decision": "Keep current Windows bytes; no additional shared runtime port required for this checked path."
+    },
+    {
+      "path": "desktop/mouse/notebook.js",
+      "mac": {
+        "mode": "100644",
+        "type": "blob",
+        "gitBlob": "d84f363cd190529a0d3d58c4dba7134473101203",
+        "bytes": 20373,
+        "sha256": "a9691e278b46c99169431cf2c3d0f37a44d2e69c66becc66bcc8dcab4e4dc1a1"
+      },
+      "windows": {
+        "mode": "100644",
+        "type": "blob",
+        "gitBlob": "7b8e7590195aa0cd871f5da3b51beac16bf46e57",
+        "bytes": 20771,
+        "sha256": "104393975a1a186b8fce7745dd6232506119863dcb6fb575af93393745eb6ff0"
+      },
+      "priorPlatformResolutionUnchanged": true,
+      "decision": "Already integrated on both sides; preserve Windows selectors and existing Windows UI-check differences."
+    },
+    {
+      "path": "desktop/mouse/notebook.css",
+      "mac": {
+        "mode": "100644",
+        "type": "blob",
+        "gitBlob": "af5478a145242ebfd41bb86a1cffe7410b7c4d97",
+        "bytes": 10410,
+        "sha256": "c657c604e0f8086346dbb605c9a50e7a14902cbb1698bb1b25bc53fd0893ac62"
+      },
+      "windows": {
+        "mode": "100644",
+        "type": "blob",
+        "gitBlob": "12d171011ab2776e41462822cd64965cd417bda0",
+        "bytes": 12516,
+        "sha256": "b2ba8aaf885592647ff2f37881bb4f3371e4f4ef7aff421cc64b773a93dc4346"
+      },
+      "priorPlatformResolutionUnchanged": true,
+      "decision": "Already integrated on both sides; preserve Windows selectors and existing Windows UI-check differences."
+    },
+    {
+      "path": "tools/mouse-notebook-ui-check.cjs",
+      "mac": {
+        "mode": "100644",
+        "type": "blob",
+        "gitBlob": "ca36514497dff12229e7dbefb4ba06ad9128edb5",
+        "bytes": 32782,
+        "sha256": "3be4776130644015fada8db81a16ce82a098958798f74f7b9ae98356881dc3ba"
+      },
+      "windows": {
+        "mode": "100644",
+        "type": "blob",
+        "gitBlob": "9eb4f93bd07e900df44c0d0f0bb05599e66fcb15",
+        "bytes": 33016,
+        "sha256": "5eb2f5f56500ee5e4cf6da64e62953d52ba46f1c57b632e7ad020a0fc1bd23a5"
+      },
+      "priorPlatformResolutionUnchanged": true,
+      "decision": "Already integrated on both sides; preserve Windows selectors and existing Windows UI-check differences."
+    }
+  ],
+  "windowsChangesSinceReviewedB360": {
+    "codeAndFixturePaths": [
+      [
+        "M",
+        "desktop/mouse-smoke-frames.cjs"
+      ],
+      [
+        "A",
+        "tools/fixtures/mouse665-windows-appearance56.json"
+      ],
+      [
+        "M",
+        "tools/mouse665-windows-account-upgrade-evidence.py"
+      ],
+      [
+        "M",
+        "tools/mouse665-windows-account-upgrade.cjs"
+      ],
+      [
+        "A",
+        "tools/mouse665-windows-appearance-upgrade-evidence.py"
+      ],
+      [
+        "A",
+        "tools/mouse665-windows-appearance-upgrade.cjs"
+      ],
+      [
+        "M",
+        "tools/mouse665-windows-profile-upgrade.cjs"
+      ],
+      [
+        "M",
+        "tools/mouse665-windows-upgrade-evidence.py"
+      ],
+      [
+        "M",
+        "tools/test_mouse665_windows_account_upgrade.py"
+      ],
+      [
+        "A",
+        "tools/test_mouse665_windows_appearance_upgrade.py"
+      ],
+      [
+        "M",
+        "tools/test_mouse665_windows_upgrade.py"
+      ]
+    ],
+    "scope": "Exact sharedframes adoption plus separately reviewed10-file signed56 appearance migration. This review verifies scope and preservation, not a repeat audit of that migration implementation."
+  },
+  "protectedPlatformContracts": [
+    "Windows dedicated owner/fullscreen/HWND opaque reference and desktopCapturer independent PNG reader remain unchanged.",
+    "Windows User32 keyboard phase ACK/native menu/SystemMenu and retained kernel lifetimes remain unchanged.",
+    "Windows149-file owner limit, temperature WRITE/READ, workspace restore and native-menu inventories stay their own graph; Mac177 owner limit/130UI inventory are not substituted.",
+    "Mac one-time generated fixture Keychain consent, Swift/CGEvent/NSDate observers and signed64 raw schema are not imported into Windows signed56/DPAPI proof.",
+    "No whole-file Mac notebook/runtime platform overwrite; all12 prior shared-product/notebook resolutions remain pinned."
+  ],
+  "instructionsUnchanged": true,
+  "futureIntegrationRequirements": {
+    "actualMacParent": "3be3fd9179bef4f51c083b4a8d33d51bbf9208d8",
+    "actualMacTree": "d662957aa1f06deca054ea20dad79aa23498cdc6",
+    "requireActualParentNotOnlyAnnotation": true,
+    "verifyFinalParentListAndAncestorRelations": true,
+    "preserveWindowsCurrentReviewedContentWithExplicitResolutionMap": true,
+    "rehashAndRunFinalWindowsMandatoryWorkflowOnMergedFrozenSource": true,
+    "activeSourceOrPublicationAcceptedHere": false
+  },
+  "limits": {
+    "testsRun": 0,
+    "nativeRuns": 0,
+    "sourceEdits": false,
+    "refWrites": false,
+    "networkOrArtifactDownloads": false,
+    "remoteRefFreshReadByReviewer": false,
+    "remoteActivationReportedByRoot": "3be3fd at10:27UTC; reviewer independently read and SHA-validated the exact available Git commit object and complete tree identities.",
+    "canonicalRuntimeAcceptance": false,
+    "finalMacPublicPrerequisiteStillRequired": true,
+    "shallowHistoryNotExpanded": true
+  }
+}

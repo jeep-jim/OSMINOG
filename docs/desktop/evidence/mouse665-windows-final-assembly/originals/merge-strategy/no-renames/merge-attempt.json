@@ -1,0 +1,27 @@
+{
+  "provisional": true,
+  "command": [
+    "git",
+    "merge-tree",
+    "--write-tree",
+    "--messages",
+    "-z",
+    "-Xno-renames",
+    "590ffcef4426a73d904ca66beedc3ec12a19218f",
+    "4d664d3677bb49662e9d2eeecb906164f7aa5b69"
+  ],
+  "exitCode": 1,
+  "tree": "cca4fb1df9789de69d6916643f86edf0a66687a8",
+  "elapsedSeconds": 0.03728746299748309,
+  "stdoutBytes": 21484,
+  "stdoutSHA256": "6c0dce2a05647b01bdbaa472ea7ef8117a768b907b6577791186818ec35001cf",
+  "stderrBytes": 0,
+  "metadataBefore": {
+    "HEAD": "2b7747c277a618575049be392fbdec797d03b68a20b1eda3918a3ad7dc96cc28",
+    "index": "ec93f4b40a27e73c98e09a623a7884843ae4e0fdab766e43af8af46baf666a59"
+  },
+  "metadataAfter": {
+    "HEAD": "2b7747c277a618575049be392fbdec797d03b68a20b1eda3918a3ad7dc96cc28",
+    "index": "ec93f4b40a27e73c98e09a623a7884843ae4e0fdab766e43af8af46baf666a59"
+  }
+}

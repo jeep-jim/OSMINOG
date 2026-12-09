@@ -1,0 +1,1210 @@
+{
+  "scope": "Only 37 Mac18-to-19 changed code/asset paths and named Windows counterparts; no full 73-file common-runtime audit",
+  "oldMac": "2d9230e32e9f6a58782b0db0c313d2c172363121",
+  "finalMac": "2f76514f684e556b260f61ec2296831017306d2e",
+  "windows": "590ffcef4426a73d904ca66beedc3ec12a19218f",
+  "changes": [
+    {
+      "path": ".github/workflows/mouse-macos-ui65.yml",
+      "classification": "Mac-specific-path-use-Windows-adapter",
+      "oldMac": {
+        "ref": "2d9230e32e9f6a58782b0db0c313d2c172363121",
+        "path": ".github/workflows/mouse-macos-ui65.yml",
+        "bytes": 32703,
+        "sha256": "8ce6967f67e641420b2c2dfd8ffa4bd9d51a0372180bc5a023c06f48f5d715c1",
+        "gitBlob": "6ecfe2a9611f73029945f40e73d31422da72b316"
+      },
+      "finalMac": {
+        "ref": "2f76514f684e556b260f61ec2296831017306d2e",
+        "path": ".github/workflows/mouse-macos-ui65.yml",
+        "bytes": 32737,
+        "sha256": "b40443986a604b35a39b4cdb26ccafd06c75089561d8d938e1a33720927733aa",
+        "gitBlob": "cd674758a8098ec904b14a92c08507f84c16ee30"
+      },
+      "windows590": null
+    },
+    {
+      "path": "desktop/mouse-665-extensions-smoke.cjs",
+      "classification": "Mac-specific-path-use-Windows-adapter",
+      "oldMac": {
+        "ref": "2d9230e32e9f6a58782b0db0c313d2c172363121",
+        "path": "desktop/mouse-665-extensions-smoke.cjs",
+        "bytes": 14450,
+        "sha256": "6119f536e971ff4df281b0e505a7a1c0d68a11a822aa6a5c1cf6da6299e57396",
+        "gitBlob": "d28c1a295329a007148e8a3d4182cff32f90115b"
+      },
+      "finalMac": {
+        "ref": "2f76514f684e556b260f61ec2296831017306d2e",
+        "path": "desktop/mouse-665-extensions-smoke.cjs",
+        "bytes": 21910,
+        "sha256": "c93fa6364eb2b4271fa4ee6f703a897782298679c692b938b26d3123779bb059",
+        "gitBlob": "bda9a208dcc1d02308fc612c635ddf3808b544eb"
+      },
+      "windows590": null
+    },
+    {
+      "path": "desktop/mouse-665-fullscreen-smoke.cjs",
+      "classification": "Mac-specific-path-use-Windows-adapter",
+      "oldMac": {
+        "ref": "2d9230e32e9f6a58782b0db0c313d2c172363121",
+        "path": "desktop/mouse-665-fullscreen-smoke.cjs",
+        "bytes": 45317,
+        "sha256": "68e4327e3416bf77684053f7291ea900bf20fece101bc78fe36ab60a8b5bf016",
+        "gitBlob": "8194dc05fdcbb555439ac30fcd8efe5e306814ac"
+      },
+      "finalMac": {
+        "ref": "2f76514f684e556b260f61ec2296831017306d2e",
+        "path": "desktop/mouse-665-fullscreen-smoke.cjs",
+        "bytes": 47550,
+        "sha256": "5bedb51e982727c1af6350edffb8472ca7e9a52a80be79ce76ab23ad91ce07c8",
+        "gitBlob": "3e3a993781eca710db554e93e9b20624c7382e83"
+      },
+      "windows590": null
+    },
+    {
+      "path": "desktop/mouse-665-gesture-smoke.cjs",
+      "classification": "Mac-specific-path-use-Windows-adapter",
+      "oldMac": {
+        "ref": "2d9230e32e9f6a58782b0db0c313d2c172363121",
+        "path": "desktop/mouse-665-gesture-smoke.cjs",
+        "bytes": 27841,
+        "sha256": "36b0cb16c12ecbb26285ebecb7cbc12d3c6c09cdda7372348d84e17362cdf293",
+        "gitBlob": "14209c5ffc7c650569c0752089ff6c03961c6290"
+      },
+      "finalMac": {
+        "ref": "2f76514f684e556b260f61ec2296831017306d2e",
+        "path": "desktop/mouse-665-gesture-smoke.cjs",
+        "bytes": 49764,
+        "sha256": "5dfdf16d9eee71e85f214346451866f4295c5a1e43c2f1750debd08ad2c38d0c",
+        "gitBlob": "e996fb163e681afbf9a14aa5beb0c395275fdfc0"
+      },
+      "windows590": null
+    },
+    {
+      "path": "desktop/mouse-665-native-input.test.cjs",
+      "classification": "Mac-specific-path-use-Windows-adapter",
+      "oldMac": {
+        "ref": "2d9230e32e9f6a58782b0db0c313d2c172363121",
+        "path": "desktop/mouse-665-native-input.test.cjs",
+        "bytes": 4256,
+        "sha256": "1c9c09e6488ede248fa7d125bb4b2fcd08ef9de09a3c3bb07d873ecd5dfa315c",
+        "gitBlob": "76c015ea121e08e33fbaffed1bf2245c3dfb24d8"
+      },
+      "finalMac": {
+        "ref": "2f76514f684e556b260f61ec2296831017306d2e",
+        "path": "desktop/mouse-665-native-input.test.cjs",
+        "bytes": 18800,
+        "sha256": "38ce5cb26328b6735758f473c9a00fb9dd561a154aa26252ccd6c48f3043b43e",
+        "gitBlob": "f0f7b5381ccdba5d334259fc0f5f4d014a4f9849"
+      },
+      "windows590": null
+    },
+    {
+      "path": "desktop/mouse-665-ui-smoke.cjs",
+      "classification": "Mac-specific-path-use-Windows-adapter",
+      "oldMac": {
+        "ref": "2d9230e32e9f6a58782b0db0c313d2c172363121",
+        "path": "desktop/mouse-665-ui-smoke.cjs",
+        "bytes": 53425,
+        "sha256": "a125edb1d1cc58593f715ef16e1cb0e09bb8e5f14661b6065cb759e66e62bc84",
+        "gitBlob": "652b990dd8bbf4476be7e0c67199c59baafcd037"
+      },
+      "finalMac": {
+        "ref": "2f76514f684e556b260f61ec2296831017306d2e",
+        "path": "desktop/mouse-665-ui-smoke.cjs",
+        "bytes": 53973,
+        "sha256": "3d501b8cece254fd46ec2e710db8055eb253c6d167f853a4eae8c25071617afc",
+        "gitBlob": "9f04251869a683e7339fe972b421ce2bc36f4910"
+      },
+      "windows590": null
+    },
+    {
+      "path": "desktop/mouse-extension-defaults.cjs",
+      "classification": "already-exact",
+      "oldMac": null,
+      "finalMac": {
+        "ref": "2f76514f684e556b260f61ec2296831017306d2e",
+        "path": "desktop/mouse-extension-defaults.cjs",
+        "bytes": 1423,
+        "sha256": "04b14269843b0510be83871b04da6ab33dd4bc24affeeb3bb01f52ebddcef075",
+        "gitBlob": "3eef6ed8a4158b16a4525c4abfe3b384f0ee48d2"
+      },
+      "windows590": {
+        "ref": "590ffcef4426a73d904ca66beedc3ec12a19218f",
+        "path": "desktop/mouse-extension-defaults.cjs",
+        "bytes": 1423,
+        "sha256": "04b14269843b0510be83871b04da6ab33dd4bc24affeeb3bb01f52ebddcef075",
+        "gitBlob": "3eef6ed8a4158b16a4525c4abfe3b384f0ee48d2"
+      }
+    },
+    {
+      "path": "desktop/mouse-extensions-ui.test.cjs",
+      "classification": "already-platform-adapted",
+      "oldMac": {
+        "ref": "2d9230e32e9f6a58782b0db0c313d2c172363121",
+        "path": "desktop/mouse-extensions-ui.test.cjs",
+        "bytes": 18756,
+        "sha256": "abc224f7e74c59bbecd5ee504d7d54bf4ec090e54dce2ac8aacf1da4317d49ea",
+        "gitBlob": "f5a590b69f9fe67babf9810179e4b38c3217a34a"
+      },
+      "finalMac": {
+        "ref": "2f76514f684e556b260f61ec2296831017306d2e",
+        "path": "desktop/mouse-extensions-ui.test.cjs",
+        "bytes": 28391,
+        "sha256": "7d04b5bafbeb391a165ee6edde61070c4cbf60b2d30a4cce9eec0157b756dee0",
+        "gitBlob": "219c2ce4d649da29bb1dd9c91d871ab2bece8cb4"
+      },
+      "windows590": {
+        "ref": "590ffcef4426a73d904ca66beedc3ec12a19218f",
+        "path": "desktop/mouse-extensions-ui.test.cjs",
+        "bytes": 32625,
+        "sha256": "d32ba099945ac0afee92436826c048805194c26b6442e10d372485a18b02adfd",
+        "gitBlob": "58ba8552c11d0e9267462959e5f101abf718153b"
+      }
+    },
+    {
+      "path": "desktop/mouse-extensions.cjs",
+      "classification": "already-exact",
+      "oldMac": {
+        "ref": "2d9230e32e9f6a58782b0db0c313d2c172363121",
+        "path": "desktop/mouse-extensions.cjs",
+        "bytes": 15665,
+        "sha256": "a3976ab94a387252d3fe401e275d7a0a213109327796bd34fa4ca25e6caf0252",
+        "gitBlob": "dd0544bc91066ee80be82dd0dfbe8a8080a734e0"
+      },
+      "finalMac": {
+        "ref": "2f76514f684e556b260f61ec2296831017306d2e",
+        "path": "desktop/mouse-extensions.cjs",
+        "bytes": 15692,
+        "sha256": "68e157f1021a35363bceac1a6109499ee4f98725852557ab300235738aa8d95e",
+        "gitBlob": "6bfd41d3336dffd68a3cc9c868b1227f0e2b420b"
+      },
+      "windows590": {
+        "ref": "590ffcef4426a73d904ca66beedc3ec12a19218f",
+        "path": "desktop/mouse-extensions.cjs",
+        "bytes": 15692,
+        "sha256": "68e157f1021a35363bceac1a6109499ee4f98725852557ab300235738aa8d95e",
+        "gitBlob": "6bfd41d3336dffd68a3cc9c868b1227f0e2b420b"
+      }
+    },
+    {
+      "path": "desktop/mouse-extensions.test.cjs",
+      "classification": "already-exact",
+      "oldMac": {
+        "ref": "2d9230e32e9f6a58782b0db0c313d2c172363121",
+        "path": "desktop/mouse-extensions.test.cjs",
+        "bytes": 8167,
+        "sha256": "fb41243eb29b60990c53bc46efdec7588ecfb4a835574aacf5127ac7fccc7eb8",
+        "gitBlob": "9f6e8793fa4983e93aaae0540b610d7b7a194b50"
+      },
+      "finalMac": {
+        "ref": "2f76514f684e556b260f61ec2296831017306d2e",
+        "path": "desktop/mouse-extensions.test.cjs",
+        "bytes": 10625,
+        "sha256": "ca405b766958c4b16e6df9fcfd514e342f1242be825ed6f813f0fb1efe467e21",
+        "gitBlob": "e4448bcadc9cc12afc40f789ce21e40618da1af7"
+      },
+      "windows590": {
+        "ref": "590ffcef4426a73d904ca66beedc3ec12a19218f",
+        "path": "desktop/mouse-extensions.test.cjs",
+        "bytes": 10625,
+        "sha256": "ca405b766958c4b16e6df9fcfd514e342f1242be825ed6f813f0fb1efe467e21",
+        "gitBlob": "e4448bcadc9cc12afc40f789ce21e40618da1af7"
+      }
+    },
+    {
+      "path": "desktop/mouse-room-tabs.test.cjs",
+      "classification": "drawer-port-needed",
+      "oldMac": {
+        "ref": "2d9230e32e9f6a58782b0db0c313d2c172363121",
+        "path": "desktop/mouse-room-tabs.test.cjs",
+        "bytes": 16638,
+        "sha256": "a37a62beb019bf39951cd460ab591b00d644d537943a55e6d12a2a419d013cd3",
+        "gitBlob": "affc69d783ac9c53bb98a4a6b1dd05eb1111712e"
+      },
+      "finalMac": {
+        "ref": "2f76514f684e556b260f61ec2296831017306d2e",
+        "path": "desktop/mouse-room-tabs.test.cjs",
+        "bytes": 26571,
+        "sha256": "494d60cf56be9d24038e9f7d7be044c88ab94a28d08c4c28dc06bb8317c45522",
+        "gitBlob": "58f59c2d5b97216e8f01e2e081244080ced48a31"
+      },
+      "windows590": {
+        "ref": "590ffcef4426a73d904ca66beedc3ec12a19218f",
+        "path": "desktop/mouse-room-tabs.test.cjs",
+        "bytes": 35933,
+        "sha256": "fb34ee947fc79fc8caad83e631f3ef8eec2e4c1db0a4411b4142403b5e0aca29",
+        "gitBlob": "53210fdef0d46de76e3fb3dff0fc6f4e3bb8b893"
+      }
+    },
+    {
+      "path": "desktop/mouse-web-store-manager.cjs",
+      "classification": "already-platform-adapted",
+      "oldMac": {
+        "ref": "2d9230e32e9f6a58782b0db0c313d2c172363121",
+        "path": "desktop/mouse-web-store-manager.cjs",
+        "bytes": 15186,
+        "sha256": "f5afa5f94fe90964f8b711ffd4ea614f9bde8f33dae07cb69aaa7ad50eca88fb",
+        "gitBlob": "d78c5a0ff7b5db9f10b97e432cb0be9f259b360a"
+      },
+      "finalMac": {
+        "ref": "2f76514f684e556b260f61ec2296831017306d2e",
+        "path": "desktop/mouse-web-store-manager.cjs",
+        "bytes": 17418,
+        "sha256": "cfd841488d0a63656e8578387761ba9b59dc321fdabce3f3a4064f912f810efa",
+        "gitBlob": "a7fe2d30b53da16f7d6b5ae05bb2f0da2409ff4e"
+      },
+      "windows590": {
+        "ref": "590ffcef4426a73d904ca66beedc3ec12a19218f",
+        "path": "desktop/mouse-web-store-manager.cjs",
+        "bytes": 17490,
+        "sha256": "8dd5842cdb131e3d42325fd1cd4cf6dc86fd415a9435be8111afedf4cb899788",
+        "gitBlob": "71a83ad869dde4dbbc55fc61a385901bf7687bc5"
+      }
+    },
+    {
+      "path": "desktop/mouse-web-store-manager.test.cjs",
+      "classification": "already-platform-adapted",
+      "oldMac": {
+        "ref": "2d9230e32e9f6a58782b0db0c313d2c172363121",
+        "path": "desktop/mouse-web-store-manager.test.cjs",
+        "bytes": 17991,
+        "sha256": "afeaf9fb72f54f614e85660ccb007461289cdf733885ec4841b953ff0e9fdc4d",
+        "gitBlob": "02eb7dba515ef3227596930f6f59f9861336567f"
+      },
+      "finalMac": {
+        "ref": "2f76514f684e556b260f61ec2296831017306d2e",
+        "path": "desktop/mouse-web-store-manager.test.cjs",
+        "bytes": 30545,
+        "sha256": "41ba68feaaaf2848dc81eeb168a6749e117839728ecf71b53a0a4ce092f12ef6",
+        "gitBlob": "56c9c01815c749568ea5ea7997872b4c578a1092"
+      },
+      "windows590": {
+        "ref": "590ffcef4426a73d904ca66beedc3ec12a19218f",
+        "path": "desktop/mouse-web-store-manager.test.cjs",
+        "bytes": 30630,
+        "sha256": "38f12d7a336e19f03d569033cd094c4d44664a1805b5162b2d1a67b4d233c1e1",
+        "gitBlob": "8e0c3bd9489332cd1517643041499ef2a68f0702"
+      }
+    },
+    {
+      "path": "desktop/mouse/extension-defaults/google-translate.crx",
+      "classification": "already-exact",
+      "oldMac": null,
+      "finalMac": {
+        "ref": "2f76514f684e556b260f61ec2296831017306d2e",
+        "path": "desktop/mouse/extension-defaults/google-translate.crx",
+        "bytes": 1156366,
+        "sha256": "f2717e06e01c458959f5935c45eb2bff9286ca66cff0fc51980803f3a3dbd1fd",
+        "gitBlob": "e0070db4ae6e107d66399f641b8c55774133f343"
+      },
+      "windows590": {
+        "ref": "590ffcef4426a73d904ca66beedc3ec12a19218f",
+        "path": "desktop/mouse/extension-defaults/google-translate.crx",
+        "bytes": 1156366,
+        "sha256": "f2717e06e01c458959f5935c45eb2bff9286ca66cff0fc51980803f3a3dbd1fd",
+        "gitBlob": "e0070db4ae6e107d66399f641b8c55774133f343"
+      }
+    },
+    {
+      "path": "desktop/mouse/extensions.js",
+      "classification": "already-platform-adapted",
+      "oldMac": {
+        "ref": "2d9230e32e9f6a58782b0db0c313d2c172363121",
+        "path": "desktop/mouse/extensions.js",
+        "bytes": 12307,
+        "sha256": "59cb201fbf05426f671604cabee480b08c1912e12721dba6223a03d226875aba",
+        "gitBlob": "8cef3d4d3fdd909b32f07e9b22ec5559c1eb1ae7"
+      },
+      "finalMac": {
+        "ref": "2f76514f684e556b260f61ec2296831017306d2e",
+        "path": "desktop/mouse/extensions.js",
+        "bytes": 13213,
+        "sha256": "938254f3f6bc76942874573b60613aa7582f6192db88bc09b58c8c6a0e873123",
+        "gitBlob": "86bc269801775306a4daf4fca35506d011f9bb79"
+      },
+      "windows590": {
+        "ref": "590ffcef4426a73d904ca66beedc3ec12a19218f",
+        "path": "desktop/mouse/extensions.js",
+        "bytes": 13231,
+        "sha256": "ba243f8c5c777b5a7a65ec737fcbd808612d434f98b586766d842ea30044e88c",
+        "gitBlob": "b8db04e71ef955157d1a122b08c6d90b3e9cb668"
+      }
+    },
+    {
+      "path": "desktop/mouse/room-tabs.css",
+      "classification": "drawer-port-needed",
+      "oldMac": {
+        "ref": "2d9230e32e9f6a58782b0db0c313d2c172363121",
+        "path": "desktop/mouse/room-tabs.css",
+        "bytes": 9761,
+        "sha256": "bcedf74f70ff23092d7ba77e3d422b67f3345c1f09259eaf9a23ce3e0841cb2b",
+        "gitBlob": "7d80ebf792c190b67d6e0ac1af4d5c1c41d25528"
+      },
+      "finalMac": {
+        "ref": "2f76514f684e556b260f61ec2296831017306d2e",
+        "path": "desktop/mouse/room-tabs.css",
+        "bytes": 10032,
+        "sha256": "37db711ebec69230bb625cd2ebd85c6d28d260b6d095eb1326496b552a16ac8c",
+        "gitBlob": "6273ccbcf93b2be769f04e597fdb34e443198f33"
+      },
+      "windows590": {
+        "ref": "590ffcef4426a73d904ca66beedc3ec12a19218f",
+        "path": "desktop/mouse/room-tabs.css",
+        "bytes": 11346,
+        "sha256": "3f70f3b0ebb522322ef98a80e7d3da5116ff983b2706a63b4b2e540d2351db75",
+        "gitBlob": "218ba392b563d9ee3344e703417b08d3842801d3"
+      }
+    },
+    {
+      "path": "tools/mouse-room-tabs-ui-check.cjs",
+      "classification": "drawer-port-needed",
+      "oldMac": {
+        "ref": "2d9230e32e9f6a58782b0db0c313d2c172363121",
+        "path": "tools/mouse-room-tabs-ui-check.cjs",
+        "bytes": 49351,
+        "sha256": "e8e1a1b99098e9c790e5f815244e4e040e2ee19bc7568fdc319374e9924953d2",
+        "gitBlob": "edb9869defcb84b60c707de32879a746b2884502"
+      },
+      "finalMac": {
+        "ref": "2f76514f684e556b260f61ec2296831017306d2e",
+        "path": "tools/mouse-room-tabs-ui-check.cjs",
+        "bytes": 53043,
+        "sha256": "6e87762b56151c7ce84147e0285f86ec378e793d7574862024f6b5a76a592fd6",
+        "gitBlob": "f9bcc674c88dc5814cb95811622cf0fa1dae563d"
+      },
+      "windows590": {
+        "ref": "590ffcef4426a73d904ca66beedc3ec12a19218f",
+        "path": "tools/mouse-room-tabs-ui-check.cjs",
+        "bytes": 48734,
+        "sha256": "903179e7b359abbef8fe1af3bb872fa317cb82f8fd6808b24f27399948f416a7",
+        "gitBlob": "431f3a0aa40813b1f6fc899c3b04e705eb963631"
+      }
+    },
+    {
+      "path": "tools/mouse665-account-upgrade-evidence.py",
+      "classification": "Mac-specific-path-use-Windows-adapter",
+      "oldMac": {
+        "ref": "2d9230e32e9f6a58782b0db0c313d2c172363121",
+        "path": "tools/mouse665-account-upgrade-evidence.py",
+        "bytes": 22374,
+        "sha256": "5015c6aecf496bb98bb49d41d272560415166b6292306447050dc8c979408cb9",
+        "gitBlob": "4c3f26e82b79a6f829db0c4cfcdf22cef127a781"
+      },
+      "finalMac": {
+        "ref": "2f76514f684e556b260f61ec2296831017306d2e",
+        "path": "tools/mouse665-account-upgrade-evidence.py",
+        "bytes": 22832,
+        "sha256": "22a7b866c7b7e02973062c20f0bb9523b893cea5407cad14d7056f8b2344a7e1",
+        "gitBlob": "f4c5676045d99226aa8066d9d37b693620dfa7fd"
+      },
+      "windows590": null
+    },
+    {
+      "path": "tools/mouse665-account-upgrade.py",
+      "classification": "Mac-specific-path-use-Windows-adapter",
+      "oldMac": {
+        "ref": "2d9230e32e9f6a58782b0db0c313d2c172363121",
+        "path": "tools/mouse665-account-upgrade.py",
+        "bytes": 21851,
+        "sha256": "3c24b234164be6fc709d381e1d1e84efb998ef29240fa6a2ea0a00be13b3ec72",
+        "gitBlob": "375bcb3c55b5907ce9c82789ab66bfb120eabc6c"
+      },
+      "finalMac": {
+        "ref": "2f76514f684e556b260f61ec2296831017306d2e",
+        "path": "tools/mouse665-account-upgrade.py",
+        "bytes": 21924,
+        "sha256": "33a2735bda4c26f66fb09ae983c4d43d45f77875752a4081f16494443118b86a",
+        "gitBlob": "879149bd922a838d578bd72a8c67a94cc311d5a7"
+      },
+      "windows590": null
+    },
+    {
+      "path": "tools/mouse665-controls-evidence.py",
+      "classification": "Mac-specific-path-use-Windows-adapter",
+      "oldMac": {
+        "ref": "2d9230e32e9f6a58782b0db0c313d2c172363121",
+        "path": "tools/mouse665-controls-evidence.py",
+        "bytes": 62896,
+        "sha256": "897a90ea73d92818d47c8333d6548058ad408628d1fd302da31c1da76de822bc",
+        "gitBlob": "68ec29aad8fee20b03bccbf4588e39bcd858b7c6"
+      },
+      "finalMac": {
+        "ref": "2f76514f684e556b260f61ec2296831017306d2e",
+        "path": "tools/mouse665-controls-evidence.py",
+        "bytes": 74818,
+        "sha256": "f38a554b51a49ee3e9a49d0fa521570a127d5d63d84627795afa20704d12f74e",
+        "gitBlob": "ff59b81c69fa761bcb03566a6760ef5f71b9373b"
+      },
+      "windows590": null
+    },
+    {
+      "path": "tools/mouse665-fullscreen-evidence.py",
+      "classification": "Mac-specific-path-use-Windows-adapter",
+      "oldMac": {
+        "ref": "2d9230e32e9f6a58782b0db0c313d2c172363121",
+        "path": "tools/mouse665-fullscreen-evidence.py",
+        "bytes": 42037,
+        "sha256": "087bc068cd8fa3ff0dba8bdfece3bd5bb29457e55267eae4f8069d5463da2751",
+        "gitBlob": "5db26fadeb4775a95c9dc60361f897ab36b5b838"
+      },
+      "finalMac": {
+        "ref": "2f76514f684e556b260f61ec2296831017306d2e",
+        "path": "tools/mouse665-fullscreen-evidence.py",
+        "bytes": 44596,
+        "sha256": "d26b5d461653e6e1ce03b109ca4964d8ae2954c5fe77bc5b935af77a7d06b259",
+        "gitBlob": "dd7cafa06af2c2582821d3a692bc2945d1f73325"
+      },
+      "windows590": null
+    },
+    {
+      "path": "tools/mouse665-gestures-evidence.py",
+      "classification": "Mac-specific-path-use-Windows-adapter",
+      "oldMac": {
+        "ref": "2d9230e32e9f6a58782b0db0c313d2c172363121",
+        "path": "tools/mouse665-gestures-evidence.py",
+        "bytes": 39557,
+        "sha256": "575c699a6e76f4a0672716c837df234c57240423763f3c1faf67a877147bfadb",
+        "gitBlob": "381b9a42d83ceb6d7207e0f9f78bf99296d338b7"
+      },
+      "finalMac": {
+        "ref": "2f76514f684e556b260f61ec2296831017306d2e",
+        "path": "tools/mouse665-gestures-evidence.py",
+        "bytes": 70908,
+        "sha256": "8b0c8eec3eeb98ebc4501146a8d885234ec6d519b35109af907122053d13bbe7",
+        "gitBlob": "29996d68735d6b615ffb1f012f24c3530a5b62bc"
+      },
+      "windows590": null
+    },
+    {
+      "path": "tools/mouse665-keychain-consent-evidence.py",
+      "classification": "Mac-specific-path-use-Windows-adapter",
+      "oldMac": {
+        "ref": "2d9230e32e9f6a58782b0db0c313d2c172363121",
+        "path": "tools/mouse665-keychain-consent-evidence.py",
+        "bytes": 17244,
+        "sha256": "107651705f3065e95b272aeef18de36296ef3d8d22837075010c2e4247c88691",
+        "gitBlob": "b0fcfd090e49dcc15c560f435c98a5610b04c427"
+      },
+      "finalMac": {
+        "ref": "2f76514f684e556b260f61ec2296831017306d2e",
+        "path": "tools/mouse665-keychain-consent-evidence.py",
+        "bytes": 25495,
+        "sha256": "e18128d649d7e1b34b37497be68317d932aca23ef128b59c4b370db6e89d179d",
+        "gitBlob": "fc075c481fb518c15706e5c63fe98c59f2a78af7"
+      },
+      "windows590": null
+    },
+    {
+      "path": "tools/mouse665-keychain-consent.py",
+      "classification": "Mac-specific-path-use-Windows-adapter",
+      "oldMac": {
+        "ref": "2d9230e32e9f6a58782b0db0c313d2c172363121",
+        "path": "tools/mouse665-keychain-consent.py",
+        "bytes": 18857,
+        "sha256": "794ef4f531c375261d0c80fb989984cb1d1618f0e87f77c64fc4cf7e37abfd4b",
+        "gitBlob": "bc0233666c61471f5816303801316ddc1d30de5d"
+      },
+      "finalMac": {
+        "ref": "2f76514f684e556b260f61ec2296831017306d2e",
+        "path": "tools/mouse665-keychain-consent.py",
+        "bytes": 28220,
+        "sha256": "dae1d1c495c1c27b4e4170a93e97fe7880b1f7bc4142fb365b7aae85cbeb618e",
+        "gitBlob": "414bf563c943187565b6a8ea7d3d2394e0794809"
+      },
+      "windows590": null
+    },
+    {
+      "path": "tools/mouse665-keychain-consent.swift",
+      "classification": "Mac-specific-path-use-Windows-adapter",
+      "oldMac": {
+        "ref": "2d9230e32e9f6a58782b0db0c313d2c172363121",
+        "path": "tools/mouse665-keychain-consent.swift",
+        "bytes": 40660,
+        "sha256": "bcdd02defdc8dd7c017cd87fb5d85cfffc736c8a5c99580dce876b4468b36d8c",
+        "gitBlob": "b478828d7fcf371a94956b96a750a0bb43012a09"
+      },
+      "finalMac": {
+        "ref": "2f76514f684e556b260f61ec2296831017306d2e",
+        "path": "tools/mouse665-keychain-consent.swift",
+        "bytes": 50266,
+        "sha256": "31b01b6dc03b3b9c60552eadb49af3bae7d4ffdc66a2fe9f4f52e72d7b63f000",
+        "gitBlob": "46aeae08ad0c800130049a1551ecf0adaf0121a0"
+      },
+      "windows590": null
+    },
+    {
+      "path": "tools/mouse665-macos-core.py",
+      "classification": "Mac-specific-path-use-Windows-adapter",
+      "oldMac": {
+        "ref": "2d9230e32e9f6a58782b0db0c313d2c172363121",
+        "path": "tools/mouse665-macos-core.py",
+        "bytes": 134740,
+        "sha256": "833afbef68dd4be85cf2675ab8b1972ad6f58c116c067b1ba1020ed895ef64f7",
+        "gitBlob": "d610de9cf5e8f03e357c6a0f1dad536e63889601"
+      },
+      "finalMac": {
+        "ref": "2f76514f684e556b260f61ec2296831017306d2e",
+        "path": "tools/mouse665-macos-core.py",
+        "bytes": 134965,
+        "sha256": "cb6c5a8d068129b98110ea3410407d1ddc3343b1a34948d55a75aadcc6e19b00",
+        "gitBlob": "b4e154baf78279bde5bb12bf627e071787dd6d34"
+      },
+      "windows590": null
+    },
+    {
+      "path": "tools/mouse665-macos-native.py",
+      "classification": "Mac-specific-path-use-Windows-adapter",
+      "oldMac": {
+        "ref": "2d9230e32e9f6a58782b0db0c313d2c172363121",
+        "path": "tools/mouse665-macos-native.py",
+        "bytes": 14288,
+        "sha256": "146ea201aea1b3015f8bb4e38dc3678ae2b469088d4d7702cbc53a95f7e3fb47",
+        "gitBlob": "7dd4ed8e3b066d7788d2a23da33a5fb67fc8415b"
+      },
+      "finalMac": {
+        "ref": "2f76514f684e556b260f61ec2296831017306d2e",
+        "path": "tools/mouse665-macos-native.py",
+        "bytes": 15630,
+        "sha256": "1625a2856bd1a09fc0185a13449bdaa751280fbeba19840fd19a47264a358413",
+        "gitBlob": "96ac84ea2a32e9e7edcb00f22bf11771e067645d"
+      },
+      "windows590": null
+    },
+    {
+      "path": "tools/mouse665-renderer-evidence.py",
+      "classification": "Mac-specific-path-use-Windows-adapter",
+      "oldMac": {
+        "ref": "2d9230e32e9f6a58782b0db0c313d2c172363121",
+        "path": "tools/mouse665-renderer-evidence.py",
+        "bytes": 20738,
+        "sha256": "75de4493ef73f5d90f147e3bf7f10346fe07e75e9d6cf16bb5e622e7b8b0f9cf",
+        "gitBlob": "c08e22ec63ba15d3b01663568b65a6f8a4b63c63"
+      },
+      "finalMac": {
+        "ref": "2f76514f684e556b260f61ec2296831017306d2e",
+        "path": "tools/mouse665-renderer-evidence.py",
+        "bytes": 26278,
+        "sha256": "8c72561b82ce415b653de151fff556de838cd6f78263b48d156036aeb42ff238",
+        "gitBlob": "ca8945a865836bd365b79189a538491f66c86ff2"
+      },
+      "windows590": null
+    },
+    {
+      "path": "tools/mouse665-update-button.cjs",
+      "classification": "Mac-specific-path-use-Windows-adapter",
+      "oldMac": {
+        "ref": "2d9230e32e9f6a58782b0db0c313d2c172363121",
+        "path": "tools/mouse665-update-button.cjs",
+        "bytes": 39707,
+        "sha256": "ab318bc6ccb041eb16b46cc620705aac6ce0af4d13e8cbb534bd9e4b4394d047",
+        "gitBlob": "f4e2620e9db4e4b1f6a627a86320c67c91d14d2c"
+      },
+      "finalMac": {
+        "ref": "2f76514f684e556b260f61ec2296831017306d2e",
+        "path": "tools/mouse665-update-button.cjs",
+        "bytes": 42211,
+        "sha256": "8245d1075f8b0f682594639b40f016444c9392ab136cc7677be9caa6ba4d1a83",
+        "gitBlob": "5dd8a855e56bab29935b71d7ee9c0c2467628bbb"
+      },
+      "windows590": null
+    },
+    {
+      "path": "tools/mouse665-update-button.test.cjs",
+      "classification": "Mac-specific-path-use-Windows-adapter",
+      "oldMac": {
+        "ref": "2d9230e32e9f6a58782b0db0c313d2c172363121",
+        "path": "tools/mouse665-update-button.test.cjs",
+        "bytes": 15529,
+        "sha256": "2cd0779905809a6b05d3fd5181361140f1c0f55caa9b89ac1aa356a7f85c0c63",
+        "gitBlob": "43d9a6f99c4abfb0e657da50a5027023a40ba0ba"
+      },
+      "finalMac": {
+        "ref": "2f76514f684e556b260f61ec2296831017306d2e",
+        "path": "tools/mouse665-update-button.test.cjs",
+        "bytes": 20372,
+        "sha256": "30d31ab22d6720d1dd4ad9633d3f39d2ce2e5c5860c95a9df6b79a74b26bf7e3",
+        "gitBlob": "df72d1c47a615776235434b442f59dc93cca9fea"
+      },
+      "windows590": null
+    },
+    {
+      "path": "tools/test_mouse665_account_upgrade_evidence.py",
+      "classification": "Mac-specific-path-use-Windows-adapter",
+      "oldMac": {
+        "ref": "2d9230e32e9f6a58782b0db0c313d2c172363121",
+        "path": "tools/test_mouse665_account_upgrade_evidence.py",
+        "bytes": 19555,
+        "sha256": "53af278dc7c2e7a3b6e8cd16b014229bf7254dd8358ca61ab484493f9603fca6",
+        "gitBlob": "867fb5324448e35ed683a639826633102d31f4c8"
+      },
+      "finalMac": {
+        "ref": "2f76514f684e556b260f61ec2296831017306d2e",
+        "path": "tools/test_mouse665_account_upgrade_evidence.py",
+        "bytes": 20159,
+        "sha256": "6468693440a79f0a4d6dcc2bde0690ac99a05f61a1f6402d75ef99e6679aab00",
+        "gitBlob": "24ed48060779dd96ed90295cf01b547002c2f3ae"
+      },
+      "windows590": null
+    },
+    {
+      "path": "tools/test_mouse665_controls_evidence.py",
+      "classification": "Mac-specific-path-use-Windows-adapter",
+      "oldMac": {
+        "ref": "2d9230e32e9f6a58782b0db0c313d2c172363121",
+        "path": "tools/test_mouse665_controls_evidence.py",
+        "bytes": 39840,
+        "sha256": "4dd2110527eb79fe1e15d0e9936c80acc1553919566063bc58ecc6666c178baa",
+        "gitBlob": "461255913145104599e786eca29c6e5bcfa15688"
+      },
+      "finalMac": {
+        "ref": "2f76514f684e556b260f61ec2296831017306d2e",
+        "path": "tools/test_mouse665_controls_evidence.py",
+        "bytes": 48238,
+        "sha256": "bcb05c1339dbd4e4bf72b6fb586d6b86ec21c01240c6c8e7a2cd7825e46543e5",
+        "gitBlob": "4ae026c8157efd1e8ecb663a69dd3eb605dde955"
+      },
+      "windows590": null
+    },
+    {
+      "path": "tools/test_mouse665_gestures_evidence.py",
+      "classification": "Mac-specific-path-use-Windows-adapter",
+      "oldMac": {
+        "ref": "2d9230e32e9f6a58782b0db0c313d2c172363121",
+        "path": "tools/test_mouse665_gestures_evidence.py",
+        "bytes": 17911,
+        "sha256": "ea26aeec47fb8f8a88472848af887d0aac91574640dc1ec36fe4f8ac453c5b79",
+        "gitBlob": "93d2bcf3ac6c32459a7e1a55c0b79464887a828e"
+      },
+      "finalMac": {
+        "ref": "2f76514f684e556b260f61ec2296831017306d2e",
+        "path": "tools/test_mouse665_gestures_evidence.py",
+        "bytes": 46259,
+        "sha256": "f420b604bb8d34f7874d594ec488281d722ae29fb7450ce28c88ce1866897475",
+        "gitBlob": "ee83336e3471fb7fc445172f3140cfa56e3aab27"
+      },
+      "windows590": null
+    },
+    {
+      "path": "tools/test_mouse665_keychain_consent.py",
+      "classification": "Mac-specific-path-use-Windows-adapter",
+      "oldMac": {
+        "ref": "2d9230e32e9f6a58782b0db0c313d2c172363121",
+        "path": "tools/test_mouse665_keychain_consent.py",
+        "bytes": 21734,
+        "sha256": "4944f7c8d3f20bd9ca3e519c2c4fedcf3d72bfcbe79836b1ee1f24862bf7fbed",
+        "gitBlob": "01ca95508d30e35190c695db7f799c63f93bb286"
+      },
+      "finalMac": {
+        "ref": "2f76514f684e556b260f61ec2296831017306d2e",
+        "path": "tools/test_mouse665_keychain_consent.py",
+        "bytes": 41596,
+        "sha256": "c79fb45fa34b52cbf880c66923c9d83378fd0d72cb62c816a90cc0f13cc91cea",
+        "gitBlob": "4eec57096faaebc9f31529fc3b8efd706c703571"
+      },
+      "windows590": null
+    },
+    {
+      "path": "tools/test_mouse665_native_entrypoints.py",
+      "classification": "Mac-specific-path-use-Windows-adapter",
+      "oldMac": {
+        "ref": "2d9230e32e9f6a58782b0db0c313d2c172363121",
+        "path": "tools/test_mouse665_native_entrypoints.py",
+        "bytes": 19941,
+        "sha256": "9fde8104db1671534dc5fd149042506f43351e5d8b9b6fb37b027f390e153148",
+        "gitBlob": "c5d59e663a877b2b95758f4e7d18972f13589d76"
+      },
+      "finalMac": {
+        "ref": "2f76514f684e556b260f61ec2296831017306d2e",
+        "path": "tools/test_mouse665_native_entrypoints.py",
+        "bytes": 25518,
+        "sha256": "b52887f42eab3bbd372949f27104e7a680d79818d6d98d07b2ad6212f03e8543",
+        "gitBlob": "7ec4b00725657268495b67ef4c23102258a74805"
+      },
+      "windows590": null
+    },
+    {
+      "path": "tools/test_mouse665_owner_evidence.py",
+      "classification": "Mac-specific-path-use-Windows-adapter",
+      "oldMac": {
+        "ref": "2d9230e32e9f6a58782b0db0c313d2c172363121",
+        "path": "tools/test_mouse665_owner_evidence.py",
+        "bytes": 41265,
+        "sha256": "c29129e17a7dea5b06da07a534b24c7a21ba3eff4de50bd55c46216d4fbc201a",
+        "gitBlob": "4d19d3a32021949411c61b970ca8543db9fb67ba"
+      },
+      "finalMac": {
+        "ref": "2f76514f684e556b260f61ec2296831017306d2e",
+        "path": "tools/test_mouse665_owner_evidence.py",
+        "bytes": 50311,
+        "sha256": "961e26ff0d580dc45e0991ebce6245ad5ffc332474d594e6b3d9d5e3071db853",
+        "gitBlob": "446257f1d80ce1649439330910b674daede5ddb4"
+      },
+      "windows590": null
+    },
+    {
+      "path": "tools/test_mouse665_sidebar_underlay.py",
+      "classification": "Mac-specific-path-use-Windows-adapter",
+      "oldMac": {
+        "ref": "2d9230e32e9f6a58782b0db0c313d2c172363121",
+        "path": "tools/test_mouse665_sidebar_underlay.py",
+        "bytes": 23028,
+        "sha256": "d7ac3cc359959d10ca2e820e3b091f448b6ea4a280e56900dc1c5f6c1a8fd6f8",
+        "gitBlob": "9513a21675e74de0cada0df81db0912762d3e107"
+      },
+      "finalMac": {
+        "ref": "2f76514f684e556b260f61ec2296831017306d2e",
+        "path": "tools/test_mouse665_sidebar_underlay.py",
+        "bytes": 26718,
+        "sha256": "94cd31017ca1d8406c55548d2db579f68d011fd0a59fb4bc3fb1919286e9cdc0",
+        "gitBlob": "b82f181d8a25fab0687b272fc47c5c475625486a"
+      },
+      "windows590": null
+    }
+  ],
+  "namedCounterparts": [
+    {
+      "path": "desktop/mouse-665-windows-extensions-smoke.cjs",
+      "mac": null,
+      "windows590": {
+        "ref": "590ffcef4426a73d904ca66beedc3ec12a19218f",
+        "path": "desktop/mouse-665-windows-extensions-smoke.cjs",
+        "bytes": 21834,
+        "sha256": "034fce439adb2d60efe1157365178168c61f18eaf27ecf51e3098e2346bc4c4c",
+        "gitBlob": "d89ca613e89cb34f028e1dc68e7663b3d4eeab78"
+      }
+    },
+    {
+      "path": "desktop/mouse-665-windows-gesture-smoke.cjs",
+      "mac": null,
+      "windows590": {
+        "ref": "590ffcef4426a73d904ca66beedc3ec12a19218f",
+        "path": "desktop/mouse-665-windows-gesture-smoke.cjs",
+        "bytes": 29737,
+        "sha256": "3e3c5c079d1080573db7a4d6f111193de751dd39b6b739bb5fb25649fcd15e7a",
+        "gitBlob": "b89aa412edc826297162dbf721d9d5705776cf8f"
+      }
+    },
+    {
+      "path": "desktop/mouse-665-windows-owner.test.cjs",
+      "mac": null,
+      "windows590": {
+        "ref": "590ffcef4426a73d904ca66beedc3ec12a19218f",
+        "path": "desktop/mouse-665-windows-owner.test.cjs",
+        "bytes": 17311,
+        "sha256": "bed0a2ee50f2ce3382cb0fca677f67d0e5c4d0a726502cf9244aec6afb500478",
+        "gitBlob": "ec66f3066050008335618bab21eedc05aacd313a"
+      }
+    },
+    {
+      "path": "desktop/mouse-665-windows-room-capacity-smoke.cjs",
+      "mac": null,
+      "windows590": {
+        "ref": "590ffcef4426a73d904ca66beedc3ec12a19218f",
+        "path": "desktop/mouse-665-windows-room-capacity-smoke.cjs",
+        "bytes": 18785,
+        "sha256": "dcf26c740146b6a660e5c328715354884e1b2da981cb6c2f7179ca377b1537e2",
+        "gitBlob": "85c172d5470bad0a1c4e63da8c2f1028aff1161d"
+      }
+    },
+    {
+      "path": "desktop/mouse-gesture-feedback.cjs",
+      "mac": {
+        "ref": "2f76514f684e556b260f61ec2296831017306d2e",
+        "path": "desktop/mouse-gesture-feedback.cjs",
+        "bytes": 5859,
+        "sha256": "704d63eb3a3880e72aeee1c0d8c7db6c7b91489dca04673da5dbf3e9f03001b6",
+        "gitBlob": "edb4eb552759de88f26022b12d5dcab94da6c84b"
+      },
+      "windows590": {
+        "ref": "590ffcef4426a73d904ca66beedc3ec12a19218f",
+        "path": "desktop/mouse-gesture-feedback.cjs",
+        "bytes": 5859,
+        "sha256": "704d63eb3a3880e72aeee1c0d8c7db6c7b91489dca04673da5dbf3e9f03001b6",
+        "gitBlob": "edb4eb552759de88f26022b12d5dcab94da6c84b"
+      }
+    },
+    {
+      "path": "desktop/mouse-gesture.cjs",
+      "mac": {
+        "ref": "2f76514f684e556b260f61ec2296831017306d2e",
+        "path": "desktop/mouse-gesture.cjs",
+        "bytes": 10797,
+        "sha256": "02677d60499fa6b75fcde4dcfc8678cbb16ca7ca51c131b66288fd4b2a79396d",
+        "gitBlob": "69e2a76b3b374d3f429293357bd600dc29f20c8a"
+      },
+      "windows590": {
+        "ref": "590ffcef4426a73d904ca66beedc3ec12a19218f",
+        "path": "desktop/mouse-gesture.cjs",
+        "bytes": 10797,
+        "sha256": "02677d60499fa6b75fcde4dcfc8678cbb16ca7ca51c131b66288fd4b2a79396d",
+        "gitBlob": "69e2a76b3b374d3f429293357bd600dc29f20c8a"
+      }
+    },
+    {
+      "path": "desktop/mouse-gesture.test.cjs",
+      "mac": {
+        "ref": "2f76514f684e556b260f61ec2296831017306d2e",
+        "path": "desktop/mouse-gesture.test.cjs",
+        "bytes": 58513,
+        "sha256": "befa8d7745316d968067cab75cef46961f1447b65acce4f2e0a3d90cde2e5081",
+        "gitBlob": "cff712d35da74f5d6b8805b3a4463dca20d24b84"
+      },
+      "windows590": {
+        "ref": "590ffcef4426a73d904ca66beedc3ec12a19218f",
+        "path": "desktop/mouse-gesture.test.cjs",
+        "bytes": 58513,
+        "sha256": "befa8d7745316d968067cab75cef46961f1447b65acce4f2e0a3d90cde2e5081",
+        "gitBlob": "cff712d35da74f5d6b8805b3a4463dca20d24b84"
+      }
+    },
+    {
+      "path": "desktop/mouse-web-store-manager.cjs",
+      "mac": {
+        "ref": "2f76514f684e556b260f61ec2296831017306d2e",
+        "path": "desktop/mouse-web-store-manager.cjs",
+        "bytes": 17418,
+        "sha256": "cfd841488d0a63656e8578387761ba9b59dc321fdabce3f3a4064f912f810efa",
+        "gitBlob": "a7fe2d30b53da16f7d6b5ae05bb2f0da2409ff4e"
+      },
+      "windows590": {
+        "ref": "590ffcef4426a73d904ca66beedc3ec12a19218f",
+        "path": "desktop/mouse-web-store-manager.cjs",
+        "bytes": 17490,
+        "sha256": "8dd5842cdb131e3d42325fd1cd4cf6dc86fd415a9435be8111afedf4cb899788",
+        "gitBlob": "71a83ad869dde4dbbc55fc61a385901bf7687bc5"
+      }
+    },
+    {
+      "path": "desktop/mouse-windows-input.cjs",
+      "mac": {
+        "ref": "2f76514f684e556b260f61ec2296831017306d2e",
+        "path": "desktop/mouse-windows-input.cjs",
+        "bytes": 3149,
+        "sha256": "dfcc59fbeccae1a25a464b0a169c1882b603b8ab3d6a2f79ec8ae365b34cbd11",
+        "gitBlob": "7a7166c2e1e67d9ed396631be79d986a94039719"
+      },
+      "windows590": {
+        "ref": "590ffcef4426a73d904ca66beedc3ec12a19218f",
+        "path": "desktop/mouse-windows-input.cjs",
+        "bytes": 3149,
+        "sha256": "dfcc59fbeccae1a25a464b0a169c1882b603b8ab3d6a2f79ec8ae365b34cbd11",
+        "gitBlob": "7a7166c2e1e67d9ed396631be79d986a94039719"
+      }
+    },
+    {
+      "path": "desktop/mouse/browser.js",
+      "mac": {
+        "ref": "2f76514f684e556b260f61ec2296831017306d2e",
+        "path": "desktop/mouse/browser.js",
+        "bytes": 84173,
+        "sha256": "5e93e0eb324affffba4430fa6d19cfcc239ddc099d82cda277f35666e23f51ae",
+        "gitBlob": "9ef2bf2d3daa7c5f96e5301468f71e080f0bc2a7"
+      },
+      "windows590": {
+        "ref": "590ffcef4426a73d904ca66beedc3ec12a19218f",
+        "path": "desktop/mouse/browser.js",
+        "bytes": 84410,
+        "sha256": "c949f851d645e245fdddc3117428f9f71a16eb1e3acbbdf85520583f0bd6b58e",
+        "gitBlob": "47a86e4aca42f516ef6ab402a64cf884a217f921"
+      }
+    },
+    {
+      "path": "desktop/mouse/desktop-gesture.js",
+      "mac": {
+        "ref": "2f76514f684e556b260f61ec2296831017306d2e",
+        "path": "desktop/mouse/desktop-gesture.js",
+        "bytes": 10016,
+        "sha256": "30fa4e09fce88172e5125316525b5ba93374ebdb99cbaacb4902844ace47d94d",
+        "gitBlob": "a66ce7ce3257553aeb380cbfba2330576c6d5f02"
+      },
+      "windows590": {
+        "ref": "590ffcef4426a73d904ca66beedc3ec12a19218f",
+        "path": "desktop/mouse/desktop-gesture.js",
+        "bytes": 10016,
+        "sha256": "30fa4e09fce88172e5125316525b5ba93374ebdb99cbaacb4902844ace47d94d",
+        "gitBlob": "a66ce7ce3257553aeb380cbfba2330576c6d5f02"
+      }
+    },
+    {
+      "path": "desktop/mouse/desktops.js",
+      "mac": {
+        "ref": "2f76514f684e556b260f61ec2296831017306d2e",
+        "path": "desktop/mouse/desktops.js",
+        "bytes": 37257,
+        "sha256": "d620ee19a96887c19b1df1adf2510ba6d4ce03baf3f0d3ff7e65d4db0355b417",
+        "gitBlob": "54526bbf0530e52febfb48d79bc51492a2f1446e"
+      },
+      "windows590": {
+        "ref": "590ffcef4426a73d904ca66beedc3ec12a19218f",
+        "path": "desktop/mouse/desktops.js",
+        "bytes": 37457,
+        "sha256": "d13ec21a09f8cbb43b49ee185ca7787f8073bfefe7cd7f17bbd3d86c95df30f6",
+        "gitBlob": "c9037766681b11e99a998d9aad5fddbecb09bcfc"
+      }
+    },
+    {
+      "path": "desktop/mouse/extensions.css",
+      "mac": {
+        "ref": "2f76514f684e556b260f61ec2296831017306d2e",
+        "path": "desktop/mouse/extensions.css",
+        "bytes": 4691,
+        "sha256": "7c1d6e2ee1d14b5898c70fa80ac3519fb7e8cd5e24928c292f3d45a2ca680352",
+        "gitBlob": "8f7e5f19a52aa62c24ddd114582e1f3eb5008b8a"
+      },
+      "windows590": {
+        "ref": "590ffcef4426a73d904ca66beedc3ec12a19218f",
+        "path": "desktop/mouse/extensions.css",
+        "bytes": 5258,
+        "sha256": "4289ce88f56609b349739bff500a8115cbcaf2a7417feb46c720ba9b82c1ee89",
+        "gitBlob": "f8c26e477a3d38e3fab636cc63d23c5866ddb90b"
+      }
+    },
+    {
+      "path": "desktop/mouse/extensions.js",
+      "mac": {
+        "ref": "2f76514f684e556b260f61ec2296831017306d2e",
+        "path": "desktop/mouse/extensions.js",
+        "bytes": 13213,
+        "sha256": "938254f3f6bc76942874573b60613aa7582f6192db88bc09b58c8c6a0e873123",
+        "gitBlob": "86bc269801775306a4daf4fca35506d011f9bb79"
+      },
+      "windows590": {
+        "ref": "590ffcef4426a73d904ca66beedc3ec12a19218f",
+        "path": "desktop/mouse/extensions.js",
+        "bytes": 13231,
+        "sha256": "ba243f8c5c777b5a7a65ec737fcbd808612d434f98b586766d842ea30044e88c",
+        "gitBlob": "b8db04e71ef955157d1a122b08c6d90b3e9cb668"
+      }
+    },
+    {
+      "path": "desktop/mouse/index.html",
+      "mac": {
+        "ref": "2f76514f684e556b260f61ec2296831017306d2e",
+        "path": "desktop/mouse/index.html",
+        "bytes": 28614,
+        "sha256": "e4cc4409493fd7b59865f7f7a8430f65586c290e3d8d3bc3b54760bbed3c5c4c",
+        "gitBlob": "a3896753833706779529bcbe3ca1949578b0d038"
+      },
+      "windows590": {
+        "ref": "590ffcef4426a73d904ca66beedc3ec12a19218f",
+        "path": "desktop/mouse/index.html",
+        "bytes": 28606,
+        "sha256": "6c130432357dbdb987b3a63b707ab2dcea2b69042b446431dc79ad628dad2da8",
+        "gitBlob": "49a46e28c850e10fe2762c2fbef2e8a79d544494"
+      }
+    },
+    {
+      "path": "desktop/mouse/mac-polish.css",
+      "mac": {
+        "ref": "2f76514f684e556b260f61ec2296831017306d2e",
+        "path": "desktop/mouse/mac-polish.css",
+        "bytes": 3514,
+        "sha256": "e7d7519ef540773ec74519be970a6634ad5c217199a0c12022f2012855d867e9",
+        "gitBlob": "8479a58e67ccdef5b6b4772f534665910ccfdaae"
+      },
+      "windows590": {
+        "ref": "590ffcef4426a73d904ca66beedc3ec12a19218f",
+        "path": "desktop/mouse/mac-polish.css",
+        "bytes": 3514,
+        "sha256": "e7d7519ef540773ec74519be970a6634ad5c217199a0c12022f2012855d867e9",
+        "gitBlob": "8479a58e67ccdef5b6b4772f534665910ccfdaae"
+      }
+    },
+    {
+      "path": "desktop/mouse/room-tabs.js",
+      "mac": {
+        "ref": "2f76514f684e556b260f61ec2296831017306d2e",
+        "path": "desktop/mouse/room-tabs.js",
+        "bytes": 17767,
+        "sha256": "6eb26b2633ea79c616d52a69f5e58807d0e4191c754508698c61bd56df6f67d6",
+        "gitBlob": "83cba819d0fb01b5d61cced9b6fd54685a75042d"
+      },
+      "windows590": {
+        "ref": "590ffcef4426a73d904ca66beedc3ec12a19218f",
+        "path": "desktop/mouse/room-tabs.js",
+        "bytes": 17786,
+        "sha256": "a022213909c59f6d730ce22b0e4d18467c9084461b48d99aff04209bd72a9bd0",
+        "gitBlob": "3c928872dfa726e11e8ad00bb39a04ca3279ca19"
+      }
+    },
+    {
+      "path": "desktop/mouse/start-icons.js",
+      "mac": {
+        "ref": "2f76514f684e556b260f61ec2296831017306d2e",
+        "path": "desktop/mouse/start-icons.js",
+        "bytes": 3994,
+        "sha256": "f65a9ee6c0a47e97dc24ff75c1259b33ad87d0d6a2e0c0fd8233634155d7d087",
+        "gitBlob": "d708bb0404a5f4aad2da7c3412767874153a30b9"
+      },
+      "windows590": {
+        "ref": "590ffcef4426a73d904ca66beedc3ec12a19218f",
+        "path": "desktop/mouse/start-icons.js",
+        "bytes": 4012,
+        "sha256": "d003df71519904a05903ed91ccc0cc855eaa310d365f8b97aeaa259fb5be27d1",
+        "gitBlob": "8e30b6dfc1258741531d7efeb5be2d1f753a1e7c"
+      }
+    },
+    {
+      "path": "desktop/mouse/start.css",
+      "mac": {
+        "ref": "2f76514f684e556b260f61ec2296831017306d2e",
+        "path": "desktop/mouse/start.css",
+        "bytes": 14497,
+        "sha256": "67682976fba7db9601711bf5c3780f19edff49613ee2c19e9df1468bc16f2546",
+        "gitBlob": "fa57a835cd40ed2a219077b71c7435d6ae201583"
+      },
+      "windows590": {
+        "ref": "590ffcef4426a73d904ca66beedc3ec12a19218f",
+        "path": "desktop/mouse/start.css",
+        "bytes": 14578,
+        "sha256": "0112468a118a4fac407348fcafe5aa8518fc9871576d5cb33dda458e19b43d63",
+        "gitBlob": "bfdfe68bf19e15d1ffa0deb090fe89bf7f9f0cdd"
+      }
+    },
+    {
+      "path": "desktop/mouse/start.js",
+      "mac": {
+        "ref": "2f76514f684e556b260f61ec2296831017306d2e",
+        "path": "desktop/mouse/start.js",
+        "bytes": 19402,
+        "sha256": "f2ef27ad994d1f51ca0a13d83614d9c7a6f47e6007492a9e9847e594dacad618",
+        "gitBlob": "1bc99d16e258ee7662edcd396199a6ac3e02d629"
+      },
+      "windows590": {
+        "ref": "590ffcef4426a73d904ca66beedc3ec12a19218f",
+        "path": "desktop/mouse/start.js",
+        "bytes": 19402,
+        "sha256": "f2ef27ad994d1f51ca0a13d83614d9c7a6f47e6007492a9e9847e594dacad618",
+        "gitBlob": "1bc99d16e258ee7662edcd396199a6ac3e02d629"
+      }
+    },
+    {
+      "path": "tools/mouse-start-ui-check.cjs",
+      "mac": {
+        "ref": "2f76514f684e556b260f61ec2296831017306d2e",
+        "path": "tools/mouse-start-ui-check.cjs",
+        "bytes": 11798,
+        "sha256": "20575762c37419f3371c34bcc4a1fab5b32c28155dc5d94d40521420647346a2",
+        "gitBlob": "bc485f35dd0705b434be70ddfbbe46d8efdf6f09"
+      },
+      "windows590": {
+        "ref": "590ffcef4426a73d904ca66beedc3ec12a19218f",
+        "path": "tools/mouse-start-ui-check.cjs",
+        "bytes": 12353,
+        "sha256": "0c800a58fbb11f2f485c0259f6ab677c8fadb8b2dbc292a608943934bb1ab62b",
+        "gitBlob": "5c12e7d8620b8368f6e6effd4236188223844d07"
+      }
+    },
+    {
+      "path": "tools/mouse665-windows-account-upgrade-evidence.py",
+      "mac": null,
+      "windows590": {
+        "ref": "590ffcef4426a73d904ca66beedc3ec12a19218f",
+        "path": "tools/mouse665-windows-account-upgrade-evidence.py",
+        "bytes": 27716,
+        "sha256": "82e93b67e43e81e6cfd9d1e5c56f8270bcbe612c48a68959971a79edd77abb3e",
+        "gitBlob": "56cba1c8443eaf0fe03ce00a5c1dda0d8caa322b"
+      }
+    },
+    {
+      "path": "tools/mouse665-windows-account-upgrade.py",
+      "mac": null,
+      "windows590": {
+        "ref": "590ffcef4426a73d904ca66beedc3ec12a19218f",
+        "path": "tools/mouse665-windows-account-upgrade.py",
+        "bytes": 17626,
+        "sha256": "278f1ea86c4ccf3949478b351c60dc834f365e99b87365e65f7370b767facf15",
+        "gitBlob": "f46941ddb2170940a5e1bac62ef3e9b4dcfbca22"
+      }
+    },
+    {
+      "path": "tools/mouse665-windows-common.py",
+      "mac": null,
+      "windows590": {
+        "ref": "590ffcef4426a73d904ca66beedc3ec12a19218f",
+        "path": "tools/mouse665-windows-common.py",
+        "bytes": 20305,
+        "sha256": "420d695e895f6a6075a7895ed25c8bef72fb3663d0a269c6aa47e0d410bffc1c",
+        "gitBlob": "b5c0a792023c902570c4268a4e2a0c8e84ad0e3c"
+      }
+    },
+    {
+      "path": "tools/mouse665-windows-controls-evidence.py",
+      "mac": null,
+      "windows590": {
+        "ref": "590ffcef4426a73d904ca66beedc3ec12a19218f",
+        "path": "tools/mouse665-windows-controls-evidence.py",
+        "bytes": 50202,
+        "sha256": "b4e5f2f03025235d9ead2e408265e815cd0b2df4e32ae7c14db15445c3e04611",
+        "gitBlob": "d5e02f7f38f3c1dd386e37e21982dce73cef627a"
+      }
+    },
+    {
+      "path": "tools/mouse665-windows-gestures-evidence.py",
+      "mac": null,
+      "windows590": {
+        "ref": "590ffcef4426a73d904ca66beedc3ec12a19218f",
+        "path": "tools/mouse665-windows-gestures-evidence.py",
+        "bytes": 41892,
+        "sha256": "a20d7cc10d844d6d328cfd23f96fc184cfa7fb4cc46be6dd4353f886cded8368",
+        "gitBlob": "1d7f1cbdafc6378115942d1847094a7f6f187c19"
+      }
+    },
+    {
+      "path": "tools/mouse665-windows-renderer-evidence.py",
+      "mac": null,
+      "windows590": {
+        "ref": "590ffcef4426a73d904ca66beedc3ec12a19218f",
+        "path": "tools/mouse665-windows-renderer-evidence.py",
+        "bytes": 34864,
+        "sha256": "f47ba22680ef3545d59ee0eeb69f2f8a3a4876f506de8fcb451a0daaa52bf364",
+        "gitBlob": "79d7c3334cb1b3acc54d78d435c46455878fe808"
+      }
+    },
+    {
+      "path": "tools/mouse665-windows-renderer-shared.py",
+      "mac": null,
+      "windows590": {
+        "ref": "590ffcef4426a73d904ca66beedc3ec12a19218f",
+        "path": "tools/mouse665-windows-renderer-shared.py",
+        "bytes": 14578,
+        "sha256": "c3c5623fac95f847435b862c1f3f15dcc3ba0312972aa96cb19845898253adbd",
+        "gitBlob": "d67aa3a4e305212bddc5168271cced352b95057f"
+      }
+    },
+    {
+      "path": "tools/mouse665-windows-room-capacity-evidence.py",
+      "mac": null,
+      "windows590": {
+        "ref": "590ffcef4426a73d904ca66beedc3ec12a19218f",
+        "path": "tools/mouse665-windows-room-capacity-evidence.py",
+        "bytes": 22816,
+        "sha256": "d6d119fb48b4b8c83d1b1c2d327c93d0f39e0d22031a7f697f46c24a27ee57ff",
+        "gitBlob": "39fe60245bc97d82670bad5b9bf150447ada53be"
+      }
+    },
+    {
+      "path": "tools/mouse665-windows-update-button.cjs",
+      "mac": null,
+      "windows590": {
+        "ref": "590ffcef4426a73d904ca66beedc3ec12a19218f",
+        "path": "tools/mouse665-windows-update-button.cjs",
+        "bytes": 35737,
+        "sha256": "cac83c87f6b6b8ec8a1df3bdd6000f8c923c4372eea2d13a92c784b838e17862",
+        "gitBlob": "15c1e1592d336d9097af9e238c8aeb8fa3c05c3f"
+      }
+    },
+    {
+      "path": "tools/test_mouse665_windows_owner_evidence.py",
+      "mac": null,
+      "windows590": {
+        "ref": "590ffcef4426a73d904ca66beedc3ec12a19218f",
+        "path": "tools/test_mouse665_windows_owner_evidence.py",
+        "bytes": 25131,
+        "sha256": "fe9a27bf457b7c8e012b7a138dd88c3c4ca65b48a1f8558bd7bd5b4434df8f1d",
+        "gitBlob": "86fb61643a0f5b9ba0f7b26bc81073b1f404b90b"
+      }
+    }
+  ]
+}

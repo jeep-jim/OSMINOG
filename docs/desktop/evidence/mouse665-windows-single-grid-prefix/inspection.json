@@ -1,0 +1,172 @@
+{
+  "schema": 1,
+  "source": "80c234a6dbcadcae319e8167ab5ee4f2de2bef8f",
+  "tree": "e190cc59f6393855391451291a73124cd4ba87e4",
+  "base": "e0fbd757925a6efc433fb8212f8b53219c975efe",
+  "documents": "d7f009d0d56248060166698b7795d2bd4d7ea5e7",
+  "documentTree": "4332d99589dec32bbf720287b469d89d38aa41e6",
+  "codeFiles": {
+    "desktop/mouse-665-windows-gesture-smoke.cjs": {
+      "bytes": 47695,
+      "sha256": "40285f563a33e5aa446a8e638307c8f09a6d7a4f8f7b0a26aeadb3ada521943c"
+    },
+    "desktop/mouse-665-windows-owner.test.cjs": {
+      "bytes": 29162,
+      "sha256": "ad691c8f2f960ae3c8aabcc8cc40ea2a7a3371a324675b8d565261448de53978"
+    },
+    "tools/mouse665-windows-gestures-evidence.py": {
+      "bytes": 65437,
+      "sha256": "396e7b2fac6bee94089c5c1ab22eb4109363f76694e3bee31338e9a8662f7628"
+    },
+    "tools/test_mouse665_windows_owner_evidence.py": {
+      "bytes": 44459,
+      "sha256": "9d46a4c7eb22083f29f247181de365020e1aa9113ac80823907d06d85a39483e"
+    }
+  },
+  "oldReaderEntireBytesRecoveredByRemovingOnlyNewFunctionsAndOneCall": true,
+  "unchangedOldReaderFunctions": [
+    "load",
+    "interval",
+    "image",
+    "shell_pixels",
+    "verify_capture",
+    "inputs",
+    "pages",
+    "ui_clock",
+    "snapshot",
+    "held",
+    "hidden",
+    "release_timing",
+    "opening"
+  ],
+  "oldInputBound": "25 <= len(values) <= 300; byte-identical",
+  "oldNodeTestsExactPrefix": true,
+  "oldPythonTestsExactAfterRemovingOnlyAddedFixtureAndClass": true,
+  "oldWorkflowByteIdentical": true,
+  "originalReferences": {
+    "peer/final-peer-review-revision1.json": {
+      "bytes": 19156,
+      "sha256": "ed0b5336ec5c54841c7912f1f01243bfe17a87cf2ea73554ba7287bed1656800"
+    },
+    "preservation-map.json": {
+      "bytes": 12670,
+      "sha256": "70b32f8ed856da0283b0e270a0912a1adc44450b717e86cd3b602e01262b6695"
+    },
+    "validation-attempt1.json": {
+      "bytes": 2261,
+      "sha256": "47fb0cace3de157288d81081d382a32cec8326b48cae86b5cbde4887523b025a"
+    },
+    "node-attempt1.log": {
+      "bytes": 677,
+      "sha256": "4da22bcef7b938b1c06ef83f253a4bb355018ee03ffe3c69e96505ca2c8c2e00"
+    },
+    "python-attempt1.log": {
+      "bytes": 978,
+      "sha256": "c8db74bc99d8da0e5b5039401ef74050de0c62ce587bf42c290ef304cb55bb75"
+    },
+    "final-manifest.json": {
+      "bytes": 9684,
+      "sha256": "09a20aca465bb829d32994ab50c695a151462590d345fe627f0a0594a3ec7e3d"
+    },
+    "code-freeze.json": {
+      "bytes": 2606,
+      "sha256": "97b016992351d0363879c5fcf879e1314527a7cd3ce8188b5ac57b892c091522"
+    }
+  },
+  "authorInputInventories": {
+    "before": {
+      "bytes": 353406,
+      "sha256": "b4109ab516b552fa71ac915975b0c8e567368ec0d0bbcef5be139280a4b0b4c8"
+    },
+    "after": {
+      "bytes": 353406,
+      "sha256": "b4109ab516b552fa71ac915975b0c8e567368ec0d0bbcef5be139280a4b0b4c8"
+    },
+    "bytesEqual": true,
+    "rehashedAll2149Inputs": false
+  },
+  "runtimeDependency": {
+    "ref": "04250a0bad604209093cf79b36da5da895583319",
+    "embeddedSixFilesMatchRecordedGitBlobs": [
+      {
+        "path": "desktop/mouse-gesture-feedback.cjs",
+        "bytes": 5859,
+        "sha256": "704d63eb3a3880e72aeee1c0d8c7db6c7b91489dca04673da5dbf3e9f03001b6",
+        "blob": "edb4eb552759de88f26022b12d5dcab94da6c84b"
+      },
+      {
+        "path": "desktop/mouse-gesture.cjs",
+        "bytes": 10797,
+        "sha256": "02677d60499fa6b75fcde4dcfc8678cbb16ca7ca51c131b66288fd4b2a79396d",
+        "blob": "69e2a76b3b374d3f429293357bd600dc29f20c8a"
+      },
+      {
+        "path": "desktop/mouse-gesture.test.cjs",
+        "bytes": 58513,
+        "sha256": "befa8d7745316d968067cab75cef46961f1447b65acce4f2e0a3d90cde2e5081",
+        "blob": "cff712d35da74f5d6b8805b3a4463dca20d24b84"
+      },
+      {
+        "path": "desktop/mouse/browser.js",
+        "bytes": 84410,
+        "sha256": "c949f851d645e245fdddc3117428f9f71a16eb1e3acbbdf85520583f0bd6b58e",
+        "blob": "47a86e4aca42f516ef6ab402a64cf884a217f921"
+      },
+      {
+        "path": "desktop/mouse/desktop-gesture.js",
+        "bytes": 10016,
+        "sha256": "30fa4e09fce88172e5125316525b5ba93374ebdb99cbaacb4902844ace47d94d",
+        "blob": "a66ce7ce3257553aeb380cbfba2330576c6d5f02"
+      },
+      {
+        "path": "desktop/mouse/desktops.js",
+        "bytes": 37457,
+        "sha256": "d13ec21a09f8cbb43b49ee185ca7787f8073bfefe7cd7f17bbd3d86c95df30f6",
+        "blob": "c9037766681b11e99a998d9aad5fddbecb09bcfc"
+      }
+    ],
+    "nativeOrRuntimeExecutedByReviewer": false
+  },
+  "manifestTopLevelKeys": [
+    "schema",
+    "createdAt",
+    "status",
+    "codeCommit",
+    "codeTree",
+    "codeSoleParent",
+    "claim",
+    "runtimeDependency",
+    "codePaths",
+    "evidencePrefix",
+    "evidenceCommitParent",
+    "addOnly",
+    "preservedOriginalCount",
+    "preservedOriginalBytes",
+    "filesExcludingThisManifest",
+    "fileCountExcludingThisManifest",
+    "fileBytesExcludingThisManifest",
+    "independentReview",
+    "execution",
+    "history",
+    "integrationRequirements",
+    "nativeExecuted",
+    "nativeAccepted",
+    "physicalUserInputVerified",
+    "sourceAccepted",
+    "publicationAllowed"
+  ],
+  "validationTopLevelKeys": [
+    "schema",
+    "attempt",
+    "startedAt",
+    "versions",
+    "runs",
+    "nativeExecuted",
+    "sourceAccepted",
+    "status",
+    "inputsStable",
+    "completedAt"
+  ],
+  "originalPeerVerdict": "SCOPED_PASS",
+  "counterexampleScope": "Only exact inputs()+single_view_returns() on the authored synthetic fixture. No full verify, image fabrication, native app, or test suite."
+}

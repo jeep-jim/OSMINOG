@@ -1,0 +1,203 @@
+{
+  "schema": "mouse65-windows-four-direction-proof-plan/v1",
+  "recordedAtUTC": "2026-12-08T13:50:37.108384+00:00",
+  "status": "PROPOSED_AWAITING_MAIN_CLAIM_AND_GO",
+  "finding": "Mandatory installed proof gap for supported closed-control up/down; no production defect or native failure is claimed.",
+  "base": {
+    "commit": "e2dd2982c661eca9ef7b356be68dd6dca47c57c7",
+    "tree": "40a04c8bfc8a35172fbaff39e73eeb8a851cc95f",
+    "repo": "/tmp/mouse65-windows-combined-preflight",
+    "statusClean": true
+  },
+  "newIndependentRepo": "/tmp/mouse65-windows-four-direction-proof",
+  "newRepoAbsent": true,
+  "boundedRegistryMatches": [],
+  "registryEntries": 52,
+  "ownershipLimitation": "Bounded observed absence is not a global claim that no unregistered owner exists; parent records exact claim before any authoring. Canonical integration/source ownership is unchanged.",
+  "requirement": {
+    "main": "7a5f28e8f342a1cd84ef2a1e0ea8044913f6c894",
+    "path": "docs/desktop/2026-12-08-mouse665-session-vault-fullscreen.md",
+    "line": 22,
+    "excerpt": "В режиме одной вкладки свайп в любую поддерживаемую сторону должен только вернуть сохранённую сетку текущей комнаты, без перехода в соседнюю. Хвост и инерция этого же жеста не должны после возврата переключить комнату."
+  },
+  "proofGap": {
+    "producer": "desktop/mouse-665-windows-gesture-smoke.cjs:93–98,116–124 only page left/right and axis x",
+    "reader": "tools/mouse665-windows-gestures-evidence.py:364 requires exactly two;375–385 page-only event;439–446 page/x only",
+    "runtime": [
+      "desktop/mouse/desktop-gesture.js:19–24 actual #desktops-button => control",
+      "desktop/mouse/desktop-wheel.js:5,12,44–50 accepts control Y with threshold64; dy>0 => left and dy<0 => right",
+      "desktop/mouse-gesture.cjs:59–70,95–98 actual control command uses closedWheel and same classic return"
+    ],
+    "newMacReference": {
+      "commit": "7aa684d12e1cb81a6d7073eac327244441289e87",
+      "evidence": "7d5906f9d4b5fa8790456e718b123cf32ce7a299",
+      "repo": "/tmp/mouse65-macos-single-grid-proof",
+      "scope": "Reference only for four typed cases and shell ownership, not Windows AppKit/native phase evidence."
+    }
+  },
+  "exactFourPreimages": [
+    {
+      "path": "desktop/mouse-665-windows-gesture-smoke.cjs",
+      "bytes": 47695,
+      "sha256": "40285f563a33e5aa446a8e638307c8f09a6d7a4f8f7b0a26aeadb3ada521943c",
+      "gitBlob": "dd6f7ad27572599c0b54eba391d9ab12c28e0e18",
+      "exactOriginal80": true
+    },
+    {
+      "path": "tools/mouse665-windows-gestures-evidence.py",
+      "bytes": 65437,
+      "sha256": "396e7b2fac6bee94089c5c1ab22eb4109363f76694e3bee31338e9a8662f7628",
+      "gitBlob": "3f1f8ed507a2483b56c96068eb1dfe5095085e9b",
+      "exactOriginal80": true
+    },
+    {
+      "path": "desktop/mouse-665-windows-owner.test.cjs",
+      "bytes": 29162,
+      "sha256": "ad691c8f2f960ae3c8aabcc8cc40ea2a7a3371a324675b8d565261448de53978",
+      "gitBlob": "9f42cc1f42cf569693b69fa68b1fdc0d56238b81",
+      "exactOriginal80": true
+    },
+    {
+      "path": "tools/test_mouse665_windows_owner_evidence.py",
+      "bytes": 44459,
+      "sha256": "9d46a4c7eb22083f29f247181de365020e1aa9113ac80823907d06d85a39483e",
+      "gitBlob": "1abc4951bc82a3bd6342e981839396791a46afdc",
+      "exactOriginal80": true
+    }
+  ],
+  "protectedDependencyPins": [
+    {
+      "path": "desktop/mouse/desktop-wheel.js",
+      "bytes": 4129,
+      "sha256": "24a134a55dc9848c9fcd745f0cdc021360fb1076a6e67aa55d739815d0464e2d",
+      "gitBlob": "7bf3c9067d8869d9b4c51d26594d155d82b6ffd9"
+    },
+    {
+      "path": "desktop/mouse/desktop-gesture.js",
+      "bytes": 10016,
+      "sha256": "30fa4e09fce88172e5125316525b5ba93374ebdb99cbaacb4902844ace47d94d",
+      "gitBlob": "a66ce7ce3257553aeb380cbfba2330576c6d5f02"
+    },
+    {
+      "path": "desktop/mouse-gesture.cjs",
+      "bytes": 10797,
+      "sha256": "02677d60499fa6b75fcde4dcfc8678cbb16ca7ca51c131b66288fd4b2a79396d",
+      "gitBlob": "69e2a76b3b374d3f429293357bd600dc29f20c8a"
+    },
+    {
+      "path": "desktop/mouse-gesture-feedback.cjs",
+      "bytes": 5859,
+      "sha256": "704d63eb3a3880e72aeee1c0d8c7db6c7b91489dca04673da5dbf3e9f03001b6",
+      "gitBlob": "edb4eb552759de88f26022b12d5dcab94da6c84b"
+    },
+    {
+      "path": "desktop/mouse/browser.js",
+      "bytes": 84410,
+      "sha256": "c949f851d645e245fdddc3117428f9f71a16eb1e3acbbdf85520583f0bd6b58e",
+      "gitBlob": "47a86e4aca42f516ef6ab402a64cf884a217f921"
+    },
+    {
+      "path": "desktop/mouse-gesture.test.cjs",
+      "bytes": 58513,
+      "sha256": "befa8d7745316d968067cab75cef46961f1447b65acce4f2e0a3d90cde2e5081",
+      "gitBlob": "cff712d35da74f5d6b8805b3a4463dca20d24b84"
+    },
+    {
+      "path": "desktop/mouse-665-windows-input.cjs",
+      "bytes": 3432,
+      "sha256": "cdad51fa4029fe3b717c88da1997fe9fa6086b6e21b3e79460e28913d0857476",
+      "gitBlob": "38b8b7bcc40cf3050fa11856c7d1e2a6d1014afe"
+    },
+    {
+      "path": "desktop/mouse-631-smoke-helpers.cjs",
+      "bytes": 24671,
+      "sha256": "e4125d27d4908c4d7685eb0736daaf7078564c2bed21ef34c4dd89a697fd082d",
+      "gitBlob": "29f128b61e93cb14da77b3bdd4e5f7ab9b01ba49"
+    },
+    {
+      "path": ".github/workflows/mouse-windows-ui65.yml",
+      "bytes": 16964,
+      "sha256": "b7bd2a083df97e02859edf304d461623d80f8fa268e4a4ad2a6af44da522b545",
+      "gitBlob": "92dafbb8f5bcb7d76bd059847c6d453b72700492"
+    }
+  ],
+  "proposedCases": [
+    {
+      "inputDirection": "left",
+      "axis": "x",
+      "surface": "page",
+      "direction": "left",
+      "originIndex": 0,
+      "selector": "#gesture-pad",
+      "inputTab": "actual selected page",
+      "requestTab": "same page"
+    },
+    {
+      "inputDirection": "right",
+      "axis": "x",
+      "surface": "page",
+      "direction": "right",
+      "originIndex": 1,
+      "selector": "#gesture-pad",
+      "inputTab": "actual selected page",
+      "requestTab": "same page"
+    },
+    {
+      "inputDirection": "up",
+      "axis": "y",
+      "surface": "control",
+      "direction": "right",
+      "originIndex": 1,
+      "selector": "#desktops-button",
+      "inputTab": null,
+      "requestTab": ""
+    },
+    {
+      "inputDirection": "down",
+      "axis": "y",
+      "surface": "control",
+      "direction": "left",
+      "originIndex": 0,
+      "selector": "#desktops-button",
+      "inputTab": null,
+      "requestTab": ""
+    }
+  ],
+  "implementation": {
+    "producer": "Extend only the existing singleViewReturns proof to four fixed input cases. Observe the actual shell WebContents id and performance.timeOrigin, install/remove a scoped trusted wheel diagnostic observer, and bind calibration plus every control post to fresh actual shell hit geometry and selector. Retain actual context ACK, preassert records, same-room request/returned ACK, all original Page/WC/epoch/data and eight fixture pages, directed one-view to saved-four-view transition, continuous-tail/quiet and following old neighbor proof. No runtime API is added.",
+    "reader": "Require all four typed axis/surface/inputDirection cases with independent exact order/origin/neighbor, actual shell owner/generation, source User32, HWND, selector/geometry, calibration and each input position. Retain page-specific bindings in page cases; control main packet tabId is the source-proven empty string while its classicTabId still identifies the displayed page. Reject missing control proof and mismatched event owner/target/axis before acceptance.",
+    "tests": "Extend the same existing Node actual-controller uiFixture/windowInput and Python full-ledger/actual-reader controls; preserve old bodies where possible and all original80/d7 results. Meaningful negative cases: absent/reordered vertical cases; wrong shell WC/timeOrigin/selector or native target; axis/direction/type aliases; missing classic/context ACK; wrong room/neighbor; stale Page/WC/epoch; stale/reverted native layout; missing request/returned ACK; tail not delivered to the exact trusted target, interrupted or changing room.",
+    "execution": "No standalone healthy reruns. Hold all newly affected execution for the final combined six-command run after immutable pre-execution peer, unless root separately authorizes a concrete narrow counterexample."
+  },
+  "fixedLimits": {
+    "globalNativeInputMax": 300,
+    "existingPerCasePostsMax": 48,
+    "fixtureDeadlineMs": 240000,
+    "quietMs": 280,
+    "phaseSource": "wheel-quiet",
+    "perInputPhaseSource": "none",
+    "physicalReleaseObserved": false,
+    "perInputPhysical": false,
+    "originalPngAndPixelGates": "unchanged",
+    "nativeAcceptanceClaimed": false,
+    "budgetFeasibility": "At most98 added input slots from two bounded cases (2*(1 calibration+48 posts)); actual total must still fit300 and the unchanged240000ms deadline. No native timing or success is inferred."
+  },
+  "preservedScope": [
+    "all original80/d7 evidence",
+    "all existing grid/Nora/private/cleanup/page/pixel guards and PNG names",
+    "source workflow and input adapter bytes",
+    "six runtime042 files",
+    "genuine final Mac ancestry requirement",
+    "prepared publication authority chain"
+  ],
+  "actionsPerformed": {
+    "sourceWrites": false,
+    "repoCreation": false,
+    "tests": false,
+    "ci": false,
+    "remoteWrites": false
+  },
+  "inspectionLimitations": [
+    "An initial rg included the nonexistent basename tools/mouse665-windows-input-driver.py and returned exit2; no project execution occurred. Actual adapter source desktop/mouse-665-windows-input.cjs was then read in full and establishes the unchanged dynamic driver request. This is not a test result."
+  ]
+}

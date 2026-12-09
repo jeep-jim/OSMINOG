@@ -1,0 +1,217 @@
+{
+  "schema": 1,
+  "scope": "Windows65 source-owned owner theme temperature native acceptance implementation; portable tests only",
+  "sourceBase": "01314e9cfb65e332fb5c41753e7e1797d4feaac2",
+  "implementation": {
+    "sha": "2bc89cd53079531614bd8b5751049fa47b1debfb",
+    "soleParent": "ccef4645e8a21494ce8f5cb19ca79bd623bfa118",
+    "tree": "1926d98fda661c9e151abe8a65019bcb49c22626",
+    "files": [
+      {
+        "path": ".github/workflows/mouse-windows-ui65.yml",
+        "bytes": 16559,
+        "sha256": "495d15cd74474a1ae7195391c2edc4c5c78d336cf75480e1743446a1b6a8df7e"
+      },
+      {
+        "path": "desktop/mouse-665-windows-owner-smoke.cjs",
+        "bytes": 7304,
+        "sha256": "f8628eef2adabd287c311f3314c1b4c3e91d9725865e40b744258c55796d96ee"
+      },
+      {
+        "path": "desktop/mouse-665-windows-owner.test.cjs",
+        "bytes": 17311,
+        "sha256": "d22f1455e56cbc50f8763cba994621269ec8ccf78e03751658f1eab5a6a6c41f"
+      },
+      {
+        "path": "desktop/mouse-665-windows-theme-temperatures-smoke.cjs",
+        "bytes": 20116,
+        "sha256": "ac4041b649809c98f8edd38b0ed6e8f3d060e9e2300ee2560b8a47b86dd43249"
+      },
+      {
+        "path": "desktop/mouse-665-windows-theme-temperatures-smoke.test.cjs",
+        "bytes": 9262,
+        "sha256": "d89f5a1b2904769509351ecb3549b57c2c30ca26764721ad5e8eaf3b11ac6158"
+      },
+      {
+        "path": "desktop/mouse665-windows-build.test.cjs",
+        "bytes": 2392,
+        "sha256": "4a7f4878d5ee7d2debca9994254cd5112b387546af4331a747c748c9663deeb2"
+      },
+      {
+        "path": "tools/mouse665-windows-owner-evidence.py",
+        "bytes": 47779,
+        "sha256": "a0223a76a19129f98a3e52af20d1287a5340c79552927d053455397a57ef7083"
+      },
+      {
+        "path": "tools/mouse665-windows-owner-native.py",
+        "bytes": 23648,
+        "sha256": "1ebe9545dd325b02e8c3fd36583bc4a3905fdf3681bbe4da4f9ec854a9195d60"
+      },
+      {
+        "path": "tools/mouse665-windows-theme-temperatures-evidence.py",
+        "bytes": 26421,
+        "sha256": "ea2235ab6168929b268722564ce09adeb40996019757faf38a76dbfef72999a2"
+      },
+      {
+        "path": "tools/test_mouse665_windows_owner_evidence.py",
+        "bytes": 25131,
+        "sha256": "fe9a27bf457b7c8e012b7a138dd88c3c4ca65b48a1f8558bd7bd5b4434df8f1d"
+      },
+      {
+        "path": "tools/test_mouse665_windows_owner_foundation.py",
+        "bytes": 17796,
+        "sha256": "89f2472579f2edf2eedf215d6bfc4ee39d2352b346bed7c50c7469a4be67771d"
+      },
+      {
+        "path": "tools/test_mouse665_windows_theme_temperatures.py",
+        "bytes": 22833,
+        "sha256": "d115035d1ebea0f10f8470e46c4664c7802ae3949061e178282ad709234ee99c"
+      }
+    ]
+  },
+  "localDependencies": [
+    {
+      "sha": "ccef4645e8a21494ce8f5cb19ca79bd623bfa118",
+      "origin": "eb1f0ff27a10e0f846df1447176079bb7f0e24ed",
+      "scope": "Reviewed runtime reference; preserve existing Windows defaultWorkspaceColor route. Not authored or claimed as a new runtime port. Final integration uses the accepted external runtime/actual Mac ancestor."
+    },
+    {
+      "sha": "3565e652b5db85e7fe82e7a5c701bab9d1b422b9",
+      "origin": "a8a25a47d3b7d7974ef8c9e5c96c9d7cde8dde80",
+      "scope": "Already reviewed Source5 fractional-width test fixture only; not part of implementation diff."
+    }
+  ],
+  "testedHead": "3565e652b5db85e7fe82e7a5c701bab9d1b422b9",
+  "testedTree": "88f187e5afc848987a1c656cb797850de0299521",
+  "portableResults": {
+    "baselineNode": {
+      "passed": 120,
+      "skipped": 5,
+      "failed": 0
+    },
+    "afterRelevantNode": {
+      "passed": 135,
+      "skipped": 5,
+      "failed": 0
+    },
+    "newTemperatureReader": {
+      "passed": 10,
+      "failed": 0
+    },
+    "originalOwnerSuiteOnSource4Fixture": {
+      "passed": 17,
+      "errors": 1,
+      "error": "Existing Source4 room fixture lacks twelve fractionalWidths; original failure retained, Source5 a8a dependency resolves it."
+    },
+    "finalOwnerSuite": {
+      "passed": 18,
+      "failed": 0
+    },
+    "finalPackageAdmission": {
+      "passed": 2,
+      "failed": 0
+    }
+  },
+  "scopeAssertions": {
+    "nativeWindowsExecuted": false,
+    "nativeCIExecuted": false,
+    "buildExecuted": false,
+    "publisherSpecsActivated": false,
+    "fullReleaseAcceptanceClaimed": false,
+    "productionFilesInImplementation": false,
+    "remoteRefsOrActionsMutated": false
+  },
+  "existingLimitsUnchanged": {
+    "ownerWriteSeconds": 840,
+    "ownerReadAndLogoutSeconds": 240,
+    "ownerMaxFiles": 149,
+    "ownerMaxBytes": 134217728,
+    "nativeCaptureMs": 3500
+  },
+  "protocol": {
+    "semanticsReference": "9f15355c46bc4ae1497756b1cf1c35c32d6038f5",
+    "themes": [
+      "light",
+      "dark",
+      "glass"
+    ],
+    "independentSavedScalars": 12,
+    "writeOrder": [
+      "account",
+      "passwords",
+      "fullscreen",
+      "gestures",
+      "systemMenu",
+      "themeTemperatures",
+      "account seal"
+    ],
+    "readOrder": [
+      "account cold read",
+      "themeTemperatures with exact original cleanup",
+      "passwords",
+      "actual logout",
+      "guest child"
+    ],
+    "reader": "tools/mouse665-windows-theme-temperatures-evidence.py::verify(directory, summary, owners, accounts)",
+    "rawFiles": [
+      "theme-temperatures65-write.json",
+      "theme-temperatures65-read.json",
+      "theme-temperatures65-write-light.png",
+      "theme-temperatures65-write-dark.png",
+      "theme-temperatures65-write-glass.png",
+      "theme-temperatures65-read-light.png",
+      "theme-temperatures65-read-dark.png",
+      "theme-temperatures65-read-glass.png"
+    ],
+    "sourceAndFreshClosure": "Exact source owner-native verify invokes mandatory paired reader; all12 implementation paths are in2191 source fingerprints. Existing P4/R4/Q4/T4 dynamic complete owner membership/JSON export includes these eight files without an authority change.",
+    "guestBinding": "Actual account tab ID/WebContents ID/URL/timeOrigin and isolated world1296 after main delivery wait; four original account documents and room layout survive all native edits and visits.",
+    "windowsScope": "Actual User32 click and focused trusted keydown/up; exact DWM support/HWND readbacks; six original passive desktopCapturer screen crops, no Mac or hardware claims."
+  },
+  "logs": [
+    {
+      "name": "before-node.log",
+      "bytes": 13975,
+      "sha256": "b59cb1dfdd3c2be660ff6dc010eabbb45002e83fb7935738c4c3adac86a03758"
+    },
+    {
+      "name": "before.json",
+      "bytes": 252045,
+      "sha256": "87d7eb0c24c52f7ddf9753fcad266e685d91209e0b300c4cf51d673e491d13fb"
+    },
+    {
+      "name": "after-node.log",
+      "bytes": 15692,
+      "sha256": "3a268543f07f8e329ad6a9dbd3c2eae26e83b29dd9b7b3e4f6e6b50b865b654b"
+    },
+    {
+      "name": "after-temperatures.log",
+      "bytes": 2356,
+      "sha256": "2dab6b08c3f3f869c28f45aa54d92544f78e2eb9cc0af4042f8767b889a1e369"
+    },
+    {
+      "name": "after-source4-owner-failure.log",
+      "bytes": 5152,
+      "sha256": "383ffc2957c7cc72db67ee12073143123e68fc5d3943d2fe24092d4d9df50082"
+    },
+    {
+      "name": "after.json",
+      "bytes": 2126,
+      "sha256": "49ee1fba13919621e6c7221acd93fbc45bef1f5ec1c96ed5196942e72001454f"
+    },
+    {
+      "name": "final-owners.log",
+      "bytes": 4014,
+      "sha256": "ff3bb7ebf4aca45d7ba7f1ed114bde4c4742612df90dd8dd3b26e72d022e37d5"
+    },
+    {
+      "name": "final-package.log",
+      "bytes": 345,
+      "sha256": "7d842ac52ef9e9a9681764213b87854704c9d4cdca59455817fd48f76a643a77"
+    },
+    {
+      "name": "final.json",
+      "bytes": 2594,
+      "sha256": "98eb511050529180faca6dc61c9d844adf65947d30324965a17178648fc6d930"
+    }
+  ]
+}

@@ -1,0 +1,5831 @@
+{
+  "fixtureOnly": true,
+  "nativeWindowsExecuted": false,
+  "source": "portable actual browser/control/producer functions with unit DOM and OS boundaries",
+  "appearance": {
+    "initial": {
+      "paneMode": "rounded",
+      "whiteTone": 55
+    },
+    "expectedRestartTheme": "light",
+    "range": {
+      "min": 0,
+      "max": 100,
+      "minimum": "#a0a0a0",
+      "maximum": "#ffffff",
+      "default": 55,
+      "defaultColor": "#d4d4d4"
+    },
+    "samples": [
+      {
+        "theme": "light",
+        "initial": {
+          "model": {
+            "paneMode": "rounded",
+            "whiteTone": 55
+          },
+          "stored": null,
+          "theme": "light",
+          "choice": "light",
+          "selected": {
+            "whiteTone": 55,
+            "whiteTemperature": 0,
+            "blackTone": 55,
+            "blackTemperature": 0
+          },
+          "primary": "#d4d4d4",
+          "textColor": "rgb(36, 40, 49)",
+          "gap": 6,
+          "radius": 12,
+          "workspace": {
+            "x": 0,
+            "y": 0,
+            "width": 401,
+            "height": 200
+          },
+          "stage": {
+            "x": 0,
+            "y": 0,
+            "width": 401,
+            "height": 200
+          },
+          "panes": [
+            {
+              "id": "p0",
+              "bounds": {
+                "x": 0,
+                "y": 0,
+                "width": 200,
+                "height": 200
+              },
+              "topRadius": 12,
+              "bottomRadius": 12
+            },
+            {
+              "id": "p1",
+              "bounds": {
+                "x": 201,
+                "y": 0,
+                "width": 200,
+                "height": 200
+              },
+              "topRadius": 12,
+              "bottomRadius": 12
+            }
+          ],
+          "settings": {
+            "open": true,
+            "square": false,
+            "tone": 55,
+            "value": "#D4D4D4"
+          }
+        },
+        "minimum": {
+          "model": {
+            "paneMode": "rounded",
+            "whiteTone": 55,
+            "themeTones": {
+              "light": {
+                "whiteTone": 0,
+                "whiteTemperature": 0,
+                "blackTone": 55,
+                "blackTemperature": 0
+              },
+              "dark": {
+                "whiteTone": 55,
+                "whiteTemperature": 0,
+                "blackTone": 55,
+                "blackTemperature": 0
+              },
+              "glass": {
+                "whiteTone": 55,
+                "whiteTemperature": 0,
+                "blackTone": 55,
+                "blackTemperature": 0
+              }
+            }
+          },
+          "stored": {
+            "paneMode": "rounded",
+            "whiteTone": 55,
+            "themeTones": {
+              "light": {
+                "whiteTone": 0,
+                "whiteTemperature": 0,
+                "blackTone": 55,
+                "blackTemperature": 0
+              },
+              "dark": {
+                "whiteTone": 55,
+                "whiteTemperature": 0,
+                "blackTone": 55,
+                "blackTemperature": 0
+              },
+              "glass": {
+                "whiteTone": 55,
+                "whiteTemperature": 0,
+                "blackTone": 55,
+                "blackTemperature": 0
+              }
+            }
+          },
+          "theme": "light",
+          "choice": "light",
+          "selected": {
+            "whiteTone": 0,
+            "whiteTemperature": 0,
+            "blackTone": 55,
+            "blackTemperature": 0
+          },
+          "primary": "#a0a0a0",
+          "textColor": "rgb(36, 40, 49)",
+          "gap": 6,
+          "radius": 12,
+          "workspace": {
+            "x": 0,
+            "y": 0,
+            "width": 401,
+            "height": 200
+          },
+          "stage": {
+            "x": 0,
+            "y": 0,
+            "width": 401,
+            "height": 200
+          },
+          "panes": [
+            {
+              "id": "p0",
+              "bounds": {
+                "x": 0,
+                "y": 0,
+                "width": 200,
+                "height": 200
+              },
+              "topRadius": 12,
+              "bottomRadius": 12
+            },
+            {
+              "id": "p1",
+              "bounds": {
+                "x": 201,
+                "y": 0,
+                "width": 200,
+                "height": 200
+              },
+              "topRadius": 12,
+              "bottomRadius": 12
+            }
+          ],
+          "settings": {
+            "open": true,
+            "square": false,
+            "tone": 0,
+            "value": "#A0A0A0"
+          }
+        },
+        "maximum": {
+          "model": {
+            "paneMode": "rounded",
+            "whiteTone": 55,
+            "themeTones": {
+              "light": {
+                "whiteTone": 100,
+                "whiteTemperature": 0,
+                "blackTone": 55,
+                "blackTemperature": 0
+              },
+              "dark": {
+                "whiteTone": 55,
+                "whiteTemperature": 0,
+                "blackTone": 55,
+                "blackTemperature": 0
+              },
+              "glass": {
+                "whiteTone": 55,
+                "whiteTemperature": 0,
+                "blackTone": 55,
+                "blackTemperature": 0
+              }
+            }
+          },
+          "stored": {
+            "paneMode": "rounded",
+            "whiteTone": 55,
+            "themeTones": {
+              "light": {
+                "whiteTone": 100,
+                "whiteTemperature": 0,
+                "blackTone": 55,
+                "blackTemperature": 0
+              },
+              "dark": {
+                "whiteTone": 55,
+                "whiteTemperature": 0,
+                "blackTone": 55,
+                "blackTemperature": 0
+              },
+              "glass": {
+                "whiteTone": 55,
+                "whiteTemperature": 0,
+                "blackTone": 55,
+                "blackTemperature": 0
+              }
+            }
+          },
+          "theme": "light",
+          "choice": "light",
+          "selected": {
+            "whiteTone": 100,
+            "whiteTemperature": 0,
+            "blackTone": 55,
+            "blackTemperature": 0
+          },
+          "primary": "#ffffff",
+          "textColor": "rgb(36, 40, 49)",
+          "gap": 6,
+          "radius": 12,
+          "workspace": {
+            "x": 0,
+            "y": 0,
+            "width": 401,
+            "height": 200
+          },
+          "stage": {
+            "x": 0,
+            "y": 0,
+            "width": 401,
+            "height": 200
+          },
+          "panes": [
+            {
+              "id": "p0",
+              "bounds": {
+                "x": 0,
+                "y": 0,
+                "width": 200,
+                "height": 200
+              },
+              "topRadius": 12,
+              "bottomRadius": 12
+            },
+            {
+              "id": "p1",
+              "bounds": {
+                "x": 201,
+                "y": 0,
+                "width": 200,
+                "height": 200
+              },
+              "topRadius": 12,
+              "bottomRadius": 12
+            }
+          ],
+          "settings": {
+            "open": true,
+            "square": false,
+            "tone": 100,
+            "value": "#FFFFFF"
+          }
+        },
+        "reset": {
+          "model": {
+            "paneMode": "rounded",
+            "whiteTone": 55,
+            "themeTones": {
+              "light": {
+                "whiteTone": 55,
+                "whiteTemperature": 0,
+                "blackTone": 55,
+                "blackTemperature": 0
+              },
+              "dark": {
+                "whiteTone": 55,
+                "whiteTemperature": 0,
+                "blackTone": 55,
+                "blackTemperature": 0
+              },
+              "glass": {
+                "whiteTone": 55,
+                "whiteTemperature": 0,
+                "blackTone": 55,
+                "blackTemperature": 0
+              }
+            }
+          },
+          "stored": {
+            "paneMode": "rounded",
+            "whiteTone": 55,
+            "themeTones": {
+              "light": {
+                "whiteTone": 55,
+                "whiteTemperature": 0,
+                "blackTone": 55,
+                "blackTemperature": 0
+              },
+              "dark": {
+                "whiteTone": 55,
+                "whiteTemperature": 0,
+                "blackTone": 55,
+                "blackTemperature": 0
+              },
+              "glass": {
+                "whiteTone": 55,
+                "whiteTemperature": 0,
+                "blackTone": 55,
+                "blackTemperature": 0
+              }
+            }
+          },
+          "theme": "light",
+          "choice": "light",
+          "selected": {
+            "whiteTone": 55,
+            "whiteTemperature": 0,
+            "blackTone": 55,
+            "blackTemperature": 0
+          },
+          "primary": "#d4d4d4",
+          "textColor": "rgb(36, 40, 49)",
+          "gap": 6,
+          "radius": 12,
+          "workspace": {
+            "x": 0,
+            "y": 0,
+            "width": 401,
+            "height": 200
+          },
+          "stage": {
+            "x": 0,
+            "y": 0,
+            "width": 401,
+            "height": 200
+          },
+          "panes": [
+            {
+              "id": "p0",
+              "bounds": {
+                "x": 0,
+                "y": 0,
+                "width": 200,
+                "height": 200
+              },
+              "topRadius": 12,
+              "bottomRadius": 12
+            },
+            {
+              "id": "p1",
+              "bounds": {
+                "x": 201,
+                "y": 0,
+                "width": 200,
+                "height": 200
+              },
+              "topRadius": 12,
+              "bottomRadius": 12
+            }
+          ],
+          "settings": {
+            "open": true,
+            "square": false,
+            "tone": 55,
+            "value": "#D4D4D4"
+          }
+        },
+        "square": {
+          "model": {
+            "paneMode": "square",
+            "whiteTone": 55,
+            "themeTones": {
+              "light": {
+                "whiteTone": 55,
+                "whiteTemperature": 0,
+                "blackTone": 55,
+                "blackTemperature": 0
+              },
+              "dark": {
+                "whiteTone": 55,
+                "whiteTemperature": 0,
+                "blackTone": 55,
+                "blackTemperature": 0
+              },
+              "glass": {
+                "whiteTone": 55,
+                "whiteTemperature": 0,
+                "blackTone": 55,
+                "blackTemperature": 0
+              }
+            }
+          },
+          "stored": {
+            "paneMode": "square",
+            "whiteTone": 55,
+            "themeTones": {
+              "light": {
+                "whiteTone": 55,
+                "whiteTemperature": 0,
+                "blackTone": 55,
+                "blackTemperature": 0
+              },
+              "dark": {
+                "whiteTone": 55,
+                "whiteTemperature": 0,
+                "blackTone": 55,
+                "blackTemperature": 0
+              },
+              "glass": {
+                "whiteTone": 55,
+                "whiteTemperature": 0,
+                "blackTone": 55,
+                "blackTemperature": 0
+              }
+            }
+          },
+          "theme": "light",
+          "choice": "light",
+          "selected": {
+            "whiteTone": 55,
+            "whiteTemperature": 0,
+            "blackTone": 55,
+            "blackTemperature": 0
+          },
+          "primary": "#d4d4d4",
+          "textColor": "rgb(36, 40, 49)",
+          "gap": 1,
+          "radius": 0,
+          "workspace": {
+            "x": 0,
+            "y": 0,
+            "width": 401,
+            "height": 200
+          },
+          "stage": {
+            "x": 0,
+            "y": 0,
+            "width": 401,
+            "height": 200
+          },
+          "panes": [
+            {
+              "id": "p0",
+              "bounds": {
+                "x": 0,
+                "y": 0,
+                "width": 200,
+                "height": 200
+              },
+              "topRadius": 0,
+              "bottomRadius": 0
+            },
+            {
+              "id": "p1",
+              "bounds": {
+                "x": 201,
+                "y": 0,
+                "width": 200,
+                "height": 200
+              },
+              "topRadius": 0,
+              "bottomRadius": 0
+            }
+          ],
+          "settings": {
+            "open": true,
+            "square": true,
+            "tone": 55,
+            "value": "#D4D4D4"
+          }
+        },
+        "native": [
+          {
+            "tabId": "page0",
+            "webContentsId": 10,
+            "visible": true,
+            "parentVisible": true,
+            "attached": true,
+            "roundBottom": 0
+          },
+          {
+            "tabId": "page1",
+            "webContentsId": 11,
+            "visible": true,
+            "parentVisible": true,
+            "attached": true,
+            "roundBottom": 0
+          }
+        ],
+        "rounded": {
+          "model": {
+            "paneMode": "rounded",
+            "whiteTone": 55,
+            "themeTones": {
+              "light": {
+                "whiteTone": 55,
+                "whiteTemperature": 0,
+                "blackTone": 55,
+                "blackTemperature": 0
+              },
+              "dark": {
+                "whiteTone": 55,
+                "whiteTemperature": 0,
+                "blackTone": 55,
+                "blackTemperature": 0
+              },
+              "glass": {
+                "whiteTone": 55,
+                "whiteTemperature": 0,
+                "blackTone": 55,
+                "blackTemperature": 0
+              }
+            }
+          },
+          "stored": {
+            "paneMode": "rounded",
+            "whiteTone": 55,
+            "themeTones": {
+              "light": {
+                "whiteTone": 55,
+                "whiteTemperature": 0,
+                "blackTone": 55,
+                "blackTemperature": 0
+              },
+              "dark": {
+                "whiteTone": 55,
+                "whiteTemperature": 0,
+                "blackTone": 55,
+                "blackTemperature": 0
+              },
+              "glass": {
+                "whiteTone": 55,
+                "whiteTemperature": 0,
+                "blackTone": 55,
+                "blackTemperature": 0
+              }
+            }
+          },
+          "theme": "light",
+          "choice": "light",
+          "selected": {
+            "whiteTone": 55,
+            "whiteTemperature": 0,
+            "blackTone": 55,
+            "blackTemperature": 0
+          },
+          "primary": "#d4d4d4",
+          "textColor": "rgb(36, 40, 49)",
+          "gap": 6,
+          "radius": 12,
+          "workspace": {
+            "x": 0,
+            "y": 0,
+            "width": 401,
+            "height": 200
+          },
+          "stage": {
+            "x": 0,
+            "y": 0,
+            "width": 401,
+            "height": 200
+          },
+          "panes": [
+            {
+              "id": "p0",
+              "bounds": {
+                "x": 0,
+                "y": 0,
+                "width": 200,
+                "height": 200
+              },
+              "topRadius": 12,
+              "bottomRadius": 12
+            },
+            {
+              "id": "p1",
+              "bounds": {
+                "x": 201,
+                "y": 0,
+                "width": 200,
+                "height": 200
+              },
+              "topRadius": 12,
+              "bottomRadius": 12
+            }
+          ],
+          "settings": {
+            "open": true,
+            "square": false,
+            "tone": 55,
+            "value": "#D4D4D4"
+          }
+        }
+      },
+      {
+        "theme": "dark",
+        "initial": {
+          "model": {
+            "paneMode": "rounded",
+            "whiteTone": 55,
+            "themeTones": {
+              "light": {
+                "whiteTone": 55,
+                "whiteTemperature": 0,
+                "blackTone": 55,
+                "blackTemperature": 0
+              },
+              "dark": {
+                "whiteTone": 55,
+                "whiteTemperature": 0,
+                "blackTone": 55,
+                "blackTemperature": 0
+              },
+              "glass": {
+                "whiteTone": 55,
+                "whiteTemperature": 0,
+                "blackTone": 55,
+                "blackTemperature": 0
+              }
+            }
+          },
+          "stored": {
+            "paneMode": "rounded",
+            "whiteTone": 55,
+            "themeTones": {
+              "light": {
+                "whiteTone": 55,
+                "whiteTemperature": 0,
+                "blackTone": 55,
+                "blackTemperature": 0
+              },
+              "dark": {
+                "whiteTone": 55,
+                "whiteTemperature": 0,
+                "blackTone": 55,
+                "blackTemperature": 0
+              },
+              "glass": {
+                "whiteTone": 55,
+                "whiteTemperature": 0,
+                "blackTone": 55,
+                "blackTemperature": 0
+              }
+            }
+          },
+          "theme": "dark",
+          "choice": "dark",
+          "selected": {
+            "whiteTone": 55,
+            "whiteTemperature": 0,
+            "blackTone": 55,
+            "blackTemperature": 0
+          },
+          "primary": "#d4d4d4",
+          "textColor": "rgb(212, 212, 212)",
+          "gap": 6,
+          "radius": 12,
+          "workspace": {
+            "x": 0,
+            "y": 0,
+            "width": 401,
+            "height": 200
+          },
+          "stage": {
+            "x": 0,
+            "y": 0,
+            "width": 401,
+            "height": 200
+          },
+          "panes": [
+            {
+              "id": "p0",
+              "bounds": {
+                "x": 0,
+                "y": 0,
+                "width": 200,
+                "height": 200
+              },
+              "topRadius": 12,
+              "bottomRadius": 12
+            },
+            {
+              "id": "p1",
+              "bounds": {
+                "x": 201,
+                "y": 0,
+                "width": 200,
+                "height": 200
+              },
+              "topRadius": 12,
+              "bottomRadius": 12
+            }
+          ],
+          "settings": {
+            "open": true,
+            "square": false,
+            "tone": 55,
+            "value": "#D4D4D4"
+          }
+        },
+        "minimum": {
+          "model": {
+            "paneMode": "rounded",
+            "whiteTone": 55,
+            "themeTones": {
+              "light": {
+                "whiteTone": 55,
+                "whiteTemperature": 0,
+                "blackTone": 55,
+                "blackTemperature": 0
+              },
+              "dark": {
+                "whiteTone": 0,
+                "whiteTemperature": 0,
+                "blackTone": 55,
+                "blackTemperature": 0
+              },
+              "glass": {
+                "whiteTone": 55,
+                "whiteTemperature": 0,
+                "blackTone": 55,
+                "blackTemperature": 0
+              }
+            }
+          },
+          "stored": {
+            "paneMode": "rounded",
+            "whiteTone": 55,
+            "themeTones": {
+              "light": {
+                "whiteTone": 55,
+                "whiteTemperature": 0,
+                "blackTone": 55,
+                "blackTemperature": 0
+              },
+              "dark": {
+                "whiteTone": 0,
+                "whiteTemperature": 0,
+                "blackTone": 55,
+                "blackTemperature": 0
+              },
+              "glass": {
+                "whiteTone": 55,
+                "whiteTemperature": 0,
+                "blackTone": 55,
+                "blackTemperature": 0
+              }
+            }
+          },
+          "theme": "dark",
+          "choice": "dark",
+          "selected": {
+            "whiteTone": 0,
+            "whiteTemperature": 0,
+            "blackTone": 55,
+            "blackTemperature": 0
+          },
+          "primary": "#a0a0a0",
+          "textColor": "rgb(160, 160, 160)",
+          "gap": 6,
+          "radius": 12,
+          "workspace": {
+            "x": 0,
+            "y": 0,
+            "width": 401,
+            "height": 200
+          },
+          "stage": {
+            "x": 0,
+            "y": 0,
+            "width": 401,
+            "height": 200
+          },
+          "panes": [
+            {
+              "id": "p0",
+              "bounds": {
+                "x": 0,
+                "y": 0,
+                "width": 200,
+                "height": 200
+              },
+              "topRadius": 12,
+              "bottomRadius": 12
+            },
+            {
+              "id": "p1",
+              "bounds": {
+                "x": 201,
+                "y": 0,
+                "width": 200,
+                "height": 200
+              },
+              "topRadius": 12,
+              "bottomRadius": 12
+            }
+          ],
+          "settings": {
+            "open": true,
+            "square": false,
+            "tone": 0,
+            "value": "#A0A0A0"
+          }
+        },
+        "maximum": {
+          "model": {
+            "paneMode": "rounded",
+            "whiteTone": 55,
+            "themeTones": {
+              "light": {
+                "whiteTone": 55,
+                "whiteTemperature": 0,
+                "blackTone": 55,
+                "blackTemperature": 0
+              },
+              "dark": {
+                "whiteTone": 100,
+                "whiteTemperature": 0,
+                "blackTone": 55,
+                "blackTemperature": 0
+              },
+              "glass": {
+                "whiteTone": 55,
+                "whiteTemperature": 0,
+                "blackTone": 55,
+                "blackTemperature": 0
+              }
+            }
+          },
+          "stored": {
+            "paneMode": "rounded",
+            "whiteTone": 55,
+            "themeTones": {
+              "light": {
+                "whiteTone": 55,
+                "whiteTemperature": 0,
+                "blackTone": 55,
+                "blackTemperature": 0
+              },
+              "dark": {
+                "whiteTone": 100,
+                "whiteTemperature": 0,
+                "blackTone": 55,
+                "blackTemperature": 0
+              },
+              "glass": {
+                "whiteTone": 55,
+                "whiteTemperature": 0,
+                "blackTone": 55,
+                "blackTemperature": 0
+              }
+            }
+          },
+          "theme": "dark",
+          "choice": "dark",
+          "selected": {
+            "whiteTone": 100,
+            "whiteTemperature": 0,
+            "blackTone": 55,
+            "blackTemperature": 0
+          },
+          "primary": "#ffffff",
+          "textColor": "rgb(255, 255, 255)",
+          "gap": 6,
+          "radius": 12,
+          "workspace": {
+            "x": 0,
+            "y": 0,
+            "width": 401,
+            "height": 200
+          },
+          "stage": {
+            "x": 0,
+            "y": 0,
+            "width": 401,
+            "height": 200
+          },
+          "panes": [
+            {
+              "id": "p0",
+              "bounds": {
+                "x": 0,
+                "y": 0,
+                "width": 200,
+                "height": 200
+              },
+              "topRadius": 12,
+              "bottomRadius": 12
+            },
+            {
+              "id": "p1",
+              "bounds": {
+                "x": 201,
+                "y": 0,
+                "width": 200,
+                "height": 200
+              },
+              "topRadius": 12,
+              "bottomRadius": 12
+            }
+          ],
+          "settings": {
+            "open": true,
+            "square": false,
+            "tone": 100,
+            "value": "#FFFFFF"
+          }
+        },
+        "reset": {
+          "model": {
+            "paneMode": "rounded",
+            "whiteTone": 55,
+            "themeTones": {
+              "light": {
+                "whiteTone": 55,
+                "whiteTemperature": 0,
+                "blackTone": 55,
+                "blackTemperature": 0
+              },
+              "dark": {
+                "whiteTone": 55,
+                "whiteTemperature": 0,
+                "blackTone": 55,
+                "blackTemperature": 0
+              },
+              "glass": {
+                "whiteTone": 55,
+                "whiteTemperature": 0,
+                "blackTone": 55,
+                "blackTemperature": 0
+              }
+            }
+          },
+          "stored": {
+            "paneMode": "rounded",
+            "whiteTone": 55,
+            "themeTones": {
+              "light": {
+                "whiteTone": 55,
+                "whiteTemperature": 0,
+                "blackTone": 55,
+                "blackTemperature": 0
+              },
+              "dark": {
+                "whiteTone": 55,
+                "whiteTemperature": 0,
+                "blackTone": 55,
+                "blackTemperature": 0
+              },
+              "glass": {
+                "whiteTone": 55,
+                "whiteTemperature": 0,
+                "blackTone": 55,
+                "blackTemperature": 0
+              }
+            }
+          },
+          "theme": "dark",
+          "choice": "dark",
+          "selected": {
+            "whiteTone": 55,
+            "whiteTemperature": 0,
+            "blackTone": 55,
+            "blackTemperature": 0
+          },
+          "primary": "#d4d4d4",
+          "textColor": "rgb(212, 212, 212)",
+          "gap": 6,
+          "radius": 12,
+          "workspace": {
+            "x": 0,
+            "y": 0,
+            "width": 401,
+            "height": 200
+          },
+          "stage": {
+            "x": 0,
+            "y": 0,
+            "width": 401,
+            "height": 200
+          },
+          "panes": [
+            {
+              "id": "p0",
+              "bounds": {
+                "x": 0,
+                "y": 0,
+                "width": 200,
+                "height": 200
+              },
+              "topRadius": 12,
+              "bottomRadius": 12
+            },
+            {
+              "id": "p1",
+              "bounds": {
+                "x": 201,
+                "y": 0,
+                "width": 200,
+                "height": 200
+              },
+              "topRadius": 12,
+              "bottomRadius": 12
+            }
+          ],
+          "settings": {
+            "open": true,
+            "square": false,
+            "tone": 55,
+            "value": "#D4D4D4"
+          }
+        },
+        "square": {
+          "model": {
+            "paneMode": "square",
+            "whiteTone": 55,
+            "themeTones": {
+              "light": {
+                "whiteTone": 55,
+                "whiteTemperature": 0,
+                "blackTone": 55,
+                "blackTemperature": 0
+              },
+              "dark": {
+                "whiteTone": 55,
+                "whiteTemperature": 0,
+                "blackTone": 55,
+                "blackTemperature": 0
+              },
+              "glass": {
+                "whiteTone": 55,
+                "whiteTemperature": 0,
+                "blackTone": 55,
+                "blackTemperature": 0
+              }
+            }
+          },
+          "stored": {
+            "paneMode": "square",
+            "whiteTone": 55,
+            "themeTones": {
+              "light": {
+                "whiteTone": 55,
+                "whiteTemperature": 0,
+                "blackTone": 55,
+                "blackTemperature": 0
+              },
+              "dark": {
+                "whiteTone": 55,
+                "whiteTemperature": 0,
+                "blackTone": 55,
+                "blackTemperature": 0
+              },
+              "glass": {
+                "whiteTone": 55,
+                "whiteTemperature": 0,
+                "blackTone": 55,
+                "blackTemperature": 0
+              }
+            }
+          },
+          "theme": "dark",
+          "choice": "dark",
+          "selected": {
+            "whiteTone": 55,
+            "whiteTemperature": 0,
+            "blackTone": 55,
+            "blackTemperature": 0
+          },
+          "primary": "#d4d4d4",
+          "textColor": "rgb(212, 212, 212)",
+          "gap": 1,
+          "radius": 0,
+          "workspace": {
+            "x": 0,
+            "y": 0,
+            "width": 401,
+            "height": 200
+          },
+          "stage": {
+            "x": 0,
+            "y": 0,
+            "width": 401,
+            "height": 200
+          },
+          "panes": [
+            {
+              "id": "p0",
+              "bounds": {
+                "x": 0,
+                "y": 0,
+                "width": 200,
+                "height": 200
+              },
+              "topRadius": 0,
+              "bottomRadius": 0
+            },
+            {
+              "id": "p1",
+              "bounds": {
+                "x": 201,
+                "y": 0,
+                "width": 200,
+                "height": 200
+              },
+              "topRadius": 0,
+              "bottomRadius": 0
+            }
+          ],
+          "settings": {
+            "open": true,
+            "square": true,
+            "tone": 55,
+            "value": "#D4D4D4"
+          }
+        },
+        "native": [
+          {
+            "tabId": "page0",
+            "webContentsId": 10,
+            "visible": true,
+            "parentVisible": true,
+            "attached": true,
+            "roundBottom": 0
+          },
+          {
+            "tabId": "page1",
+            "webContentsId": 11,
+            "visible": true,
+            "parentVisible": true,
+            "attached": true,
+            "roundBottom": 0
+          }
+        ],
+        "rounded": {
+          "model": {
+            "paneMode": "rounded",
+            "whiteTone": 55,
+            "themeTones": {
+              "light": {
+                "whiteTone": 55,
+                "whiteTemperature": 0,
+                "blackTone": 55,
+                "blackTemperature": 0
+              },
+              "dark": {
+                "whiteTone": 55,
+                "whiteTemperature": 0,
+                "blackTone": 55,
+                "blackTemperature": 0
+              },
+              "glass": {
+                "whiteTone": 55,
+                "whiteTemperature": 0,
+                "blackTone": 55,
+                "blackTemperature": 0
+              }
+            }
+          },
+          "stored": {
+            "paneMode": "rounded",
+            "whiteTone": 55,
+            "themeTones": {
+              "light": {
+                "whiteTone": 55,
+                "whiteTemperature": 0,
+                "blackTone": 55,
+                "blackTemperature": 0
+              },
+              "dark": {
+                "whiteTone": 55,
+                "whiteTemperature": 0,
+                "blackTone": 55,
+                "blackTemperature": 0
+              },
+              "glass": {
+                "whiteTone": 55,
+                "whiteTemperature": 0,
+                "blackTone": 55,
+                "blackTemperature": 0
+              }
+            }
+          },
+          "theme": "dark",
+          "choice": "dark",
+          "selected": {
+            "whiteTone": 55,
+            "whiteTemperature": 0,
+            "blackTone": 55,
+            "blackTemperature": 0
+          },
+          "primary": "#d4d4d4",
+          "textColor": "rgb(212, 212, 212)",
+          "gap": 6,
+          "radius": 12,
+          "workspace": {
+            "x": 0,
+            "y": 0,
+            "width": 401,
+            "height": 200
+          },
+          "stage": {
+            "x": 0,
+            "y": 0,
+            "width": 401,
+            "height": 200
+          },
+          "panes": [
+            {
+              "id": "p0",
+              "bounds": {
+                "x": 0,
+                "y": 0,
+                "width": 200,
+                "height": 200
+              },
+              "topRadius": 12,
+              "bottomRadius": 12
+            },
+            {
+              "id": "p1",
+              "bounds": {
+                "x": 201,
+                "y": 0,
+                "width": 200,
+                "height": 200
+              },
+              "topRadius": 12,
+              "bottomRadius": 12
+            }
+          ],
+          "settings": {
+            "open": true,
+            "square": false,
+            "tone": 55,
+            "value": "#D4D4D4"
+          }
+        }
+      }
+    ],
+    "writeVerified": true,
+    "persisted": {
+      "model": {
+        "paneMode": "square",
+        "whiteTone": 55,
+        "themeTones": {
+          "light": {
+            "whiteTone": 55,
+            "whiteTemperature": 0,
+            "blackTone": 55,
+            "blackTemperature": 0
+          },
+          "dark": {
+            "whiteTone": 0,
+            "whiteTemperature": 0,
+            "blackTone": 55,
+            "blackTemperature": 0
+          },
+          "glass": {
+            "whiteTone": 55,
+            "whiteTemperature": 0,
+            "blackTone": 55,
+            "blackTemperature": 0
+          }
+        }
+      },
+      "stored": {
+        "paneMode": "square",
+        "whiteTone": 55,
+        "themeTones": {
+          "light": {
+            "whiteTone": 55,
+            "whiteTemperature": 0,
+            "blackTone": 55,
+            "blackTemperature": 0
+          },
+          "dark": {
+            "whiteTone": 0,
+            "whiteTemperature": 0,
+            "blackTone": 55,
+            "blackTemperature": 0
+          },
+          "glass": {
+            "whiteTone": 55,
+            "whiteTemperature": 0,
+            "blackTone": 55,
+            "blackTemperature": 0
+          }
+        }
+      },
+      "theme": "dark",
+      "choice": "dark",
+      "selected": {
+        "whiteTone": 0,
+        "whiteTemperature": 0,
+        "blackTone": 55,
+        "blackTemperature": 0
+      },
+      "primary": "#a0a0a0",
+      "textColor": "rgb(160, 160, 160)",
+      "gap": 1,
+      "radius": 0,
+      "workspace": {
+        "x": 0,
+        "y": 0,
+        "width": 401,
+        "height": 200
+      },
+      "stage": {
+        "x": 0,
+        "y": 0,
+        "width": 401,
+        "height": 200
+      },
+      "panes": [
+        {
+          "id": "p0",
+          "bounds": {
+            "x": 0,
+            "y": 0,
+            "width": 200,
+            "height": 200
+          },
+          "topRadius": 0,
+          "bottomRadius": 0
+        },
+        {
+          "id": "p1",
+          "bounds": {
+            "x": 201,
+            "y": 0,
+            "width": 200,
+            "height": 200
+          },
+          "topRadius": 0,
+          "bottomRadius": 0
+        }
+      ],
+      "settings": {
+        "open": true,
+        "square": true,
+        "tone": 0,
+        "value": "#A0A0A0"
+      }
+    },
+    "saved": {
+      "model": {
+        "paneMode": "square",
+        "whiteTone": 55,
+        "themeTones": {
+          "light": {
+            "whiteTone": 55,
+            "whiteTemperature": 0,
+            "blackTone": 55,
+            "blackTemperature": 0
+          },
+          "dark": {
+            "whiteTone": 0,
+            "whiteTemperature": 0,
+            "blackTone": 55,
+            "blackTemperature": 0
+          },
+          "glass": {
+            "whiteTone": 55,
+            "whiteTemperature": 0,
+            "blackTone": 55,
+            "blackTemperature": 0
+          }
+        }
+      },
+      "stored": {
+        "paneMode": "square",
+        "whiteTone": 55,
+        "themeTones": {
+          "light": {
+            "whiteTone": 55,
+            "whiteTemperature": 0,
+            "blackTone": 55,
+            "blackTemperature": 0
+          },
+          "dark": {
+            "whiteTone": 0,
+            "whiteTemperature": 0,
+            "blackTone": 55,
+            "blackTemperature": 0
+          },
+          "glass": {
+            "whiteTone": 55,
+            "whiteTemperature": 0,
+            "blackTone": 55,
+            "blackTemperature": 0
+          }
+        }
+      },
+      "theme": "light",
+      "choice": "light",
+      "selected": {
+        "whiteTone": 55,
+        "whiteTemperature": 0,
+        "blackTone": 55,
+        "blackTemperature": 0
+      }
+    },
+    "restart": {
+      "pid": 200,
+      "writePid": 100,
+      "verified": true,
+      "restored": {
+        "model": {
+          "paneMode": "square",
+          "whiteTone": 55,
+          "themeTones": {
+            "light": {
+              "whiteTone": 55,
+              "whiteTemperature": 0,
+              "blackTone": 55,
+              "blackTemperature": 0
+            },
+            "dark": {
+              "whiteTone": 0,
+              "whiteTemperature": 0,
+              "blackTone": 55,
+              "blackTemperature": 0
+            },
+            "glass": {
+              "whiteTone": 55,
+              "whiteTemperature": 0,
+              "blackTone": 55,
+              "blackTemperature": 0
+            }
+          }
+        },
+        "stored": {
+          "paneMode": "square",
+          "whiteTone": 55,
+          "themeTones": {
+            "light": {
+              "whiteTone": 55,
+              "whiteTemperature": 0,
+              "blackTone": 55,
+              "blackTemperature": 0
+            },
+            "dark": {
+              "whiteTone": 0,
+              "whiteTemperature": 0,
+              "blackTone": 55,
+              "blackTemperature": 0
+            },
+            "glass": {
+              "whiteTone": 55,
+              "whiteTemperature": 0,
+              "blackTone": 55,
+              "blackTemperature": 0
+            }
+          }
+        },
+        "theme": "light",
+        "choice": "light",
+        "selected": {
+          "whiteTone": 55,
+          "whiteTemperature": 0,
+          "blackTone": 55,
+          "blackTemperature": 0
+        },
+        "primary": "#d4d4d4",
+        "textColor": "rgb(36, 40, 49)",
+        "gap": 1,
+        "radius": 0,
+        "workspace": {
+          "x": 0,
+          "y": 0,
+          "width": 401,
+          "height": 200
+        },
+        "stage": {
+          "x": 0,
+          "y": 0,
+          "width": 401,
+          "height": 200
+        },
+        "panes": [
+          {
+            "id": "p0",
+            "bounds": {
+              "x": 0,
+              "y": 0,
+              "width": 200,
+              "height": 200
+            },
+            "topRadius": 0,
+            "bottomRadius": 0
+          },
+          {
+            "id": "p1",
+            "bounds": {
+              "x": 201,
+              "y": 0,
+              "width": 200,
+              "height": 200
+            },
+            "topRadius": 0,
+            "bottomRadius": 0
+          }
+        ],
+        "settings": {
+          "open": true,
+          "square": true,
+          "tone": 55,
+          "value": "#D4D4D4"
+        }
+      },
+      "settings": {
+        "model": {
+          "paneMode": "square",
+          "whiteTone": 55,
+          "themeTones": {
+            "light": {
+              "whiteTone": 55,
+              "whiteTemperature": 0,
+              "blackTone": 55,
+              "blackTemperature": 0
+            },
+            "dark": {
+              "whiteTone": 0,
+              "whiteTemperature": 0,
+              "blackTone": 55,
+              "blackTemperature": 0
+            },
+            "glass": {
+              "whiteTone": 55,
+              "whiteTemperature": 0,
+              "blackTone": 55,
+              "blackTemperature": 0
+            }
+          }
+        },
+        "stored": {
+          "paneMode": "square",
+          "whiteTone": 55,
+          "themeTones": {
+            "light": {
+              "whiteTone": 55,
+              "whiteTemperature": 0,
+              "blackTone": 55,
+              "blackTemperature": 0
+            },
+            "dark": {
+              "whiteTone": 0,
+              "whiteTemperature": 0,
+              "blackTone": 55,
+              "blackTemperature": 0
+            },
+            "glass": {
+              "whiteTone": 55,
+              "whiteTemperature": 0,
+              "blackTone": 55,
+              "blackTemperature": 0
+            }
+          }
+        },
+        "theme": "dark",
+        "choice": "dark",
+        "selected": {
+          "whiteTone": 0,
+          "whiteTemperature": 0,
+          "blackTone": 55,
+          "blackTemperature": 0
+        },
+        "primary": "#a0a0a0",
+        "textColor": "rgb(160, 160, 160)",
+        "gap": 1,
+        "radius": 0,
+        "workspace": {
+          "x": 0,
+          "y": 0,
+          "width": 401,
+          "height": 200
+        },
+        "stage": {
+          "x": 0,
+          "y": 0,
+          "width": 401,
+          "height": 200
+        },
+        "panes": [
+          {
+            "id": "p0",
+            "bounds": {
+              "x": 0,
+              "y": 0,
+              "width": 200,
+              "height": 200
+            },
+            "topRadius": 0,
+            "bottomRadius": 0
+          },
+          {
+            "id": "p1",
+            "bounds": {
+              "x": 201,
+              "y": 0,
+              "width": 200,
+              "height": 200
+            },
+            "topRadius": 0,
+            "bottomRadius": 0
+          }
+        ],
+        "settings": {
+          "open": true,
+          "square": true,
+          "tone": 0,
+          "value": "#A0A0A0"
+        }
+      },
+      "reset": {
+        "model": {
+          "paneMode": "rounded",
+          "whiteTone": 55,
+          "themeTones": {
+            "light": {
+              "whiteTone": 55,
+              "whiteTemperature": 0,
+              "blackTone": 55,
+              "blackTemperature": 0
+            },
+            "dark": {
+              "whiteTone": 55,
+              "whiteTemperature": 0,
+              "blackTone": 55,
+              "blackTemperature": 0
+            },
+            "glass": {
+              "whiteTone": 55,
+              "whiteTemperature": 0,
+              "blackTone": 55,
+              "blackTemperature": 0
+            }
+          }
+        },
+        "stored": {
+          "paneMode": "rounded",
+          "whiteTone": 55,
+          "themeTones": {
+            "light": {
+              "whiteTone": 55,
+              "whiteTemperature": 0,
+              "blackTone": 55,
+              "blackTemperature": 0
+            },
+            "dark": {
+              "whiteTone": 55,
+              "whiteTemperature": 0,
+              "blackTone": 55,
+              "blackTemperature": 0
+            },
+            "glass": {
+              "whiteTone": 55,
+              "whiteTemperature": 0,
+              "blackTone": 55,
+              "blackTemperature": 0
+            }
+          }
+        },
+        "theme": "dark",
+        "choice": "dark",
+        "selected": {
+          "whiteTone": 55,
+          "whiteTemperature": 0,
+          "blackTone": 55,
+          "blackTemperature": 0
+        },
+        "primary": "#d4d4d4",
+        "textColor": "rgb(212, 212, 212)",
+        "gap": 6,
+        "radius": 12,
+        "workspace": {
+          "x": 0,
+          "y": 0,
+          "width": 401,
+          "height": 200
+        },
+        "stage": {
+          "x": 0,
+          "y": 0,
+          "width": 401,
+          "height": 200
+        },
+        "panes": [
+          {
+            "id": "p0",
+            "bounds": {
+              "x": 0,
+              "y": 0,
+              "width": 200,
+              "height": 200
+            },
+            "topRadius": 12,
+            "bottomRadius": 12
+          },
+          {
+            "id": "p1",
+            "bounds": {
+              "x": 201,
+              "y": 0,
+              "width": 200,
+              "height": 200
+            },
+            "topRadius": 12,
+            "bottomRadius": 12
+          }
+        ],
+        "settings": {
+          "open": true,
+          "square": false,
+          "tone": 55,
+          "value": "#D4D4D4"
+        }
+      },
+      "cleanupAppearance": {
+        "model": {
+          "paneMode": "rounded",
+          "whiteTone": 55
+        },
+        "stored": {
+          "paneMode": "rounded",
+          "whiteTone": 55
+        },
+        "theme": "light",
+        "choice": "light",
+        "selected": {
+          "whiteTone": 55,
+          "whiteTemperature": 0,
+          "blackTone": 55,
+          "blackTemperature": 0
+        }
+      }
+    }
+  },
+  "tones": {
+    "changes": [
+      {
+        "kind": "white-preset",
+        "state": {
+          "appearance": {
+            "paneMode": "rounded",
+            "whiteTone": 55,
+            "themeTones": {
+              "light": {
+                "whiteTone": 80,
+                "whiteTemperature": 50,
+                "blackTone": 55,
+                "blackTemperature": 0
+              },
+              "dark": {
+                "whiteTone": 55,
+                "whiteTemperature": 0,
+                "blackTone": 55,
+                "blackTemperature": 0
+              },
+              "glass": {
+                "whiteTone": 55,
+                "whiteTemperature": 0,
+                "blackTone": 55,
+                "blackTemperature": 0
+              }
+            }
+          },
+          "stored": {
+            "paneMode": "rounded",
+            "whiteTone": 55,
+            "themeTones": {
+              "light": {
+                "whiteTone": 80,
+                "whiteTemperature": 50,
+                "blackTone": 55,
+                "blackTemperature": 0
+              },
+              "dark": {
+                "whiteTone": 55,
+                "whiteTemperature": 0,
+                "blackTone": 55,
+                "blackTemperature": 0
+              },
+              "glass": {
+                "whiteTone": 55,
+                "whiteTemperature": 0,
+                "blackTone": 55,
+                "blackTemperature": 0
+              }
+            }
+          },
+          "theme": "light",
+          "choice": "light",
+          "selected": {
+            "whiteTone": 80,
+            "whiteTemperature": 50,
+            "blackTone": 55,
+            "blackTemperature": 0
+          },
+          "white": "#ECE5DC",
+          "black": "#172033",
+          "background": "#F3EEE9",
+          "panel": "#FFF8EF",
+          "quick": {
+            "whiteTone": 80,
+            "whiteTemperature": 50,
+            "blackTone": 55,
+            "blackTemperature": 0
+          },
+          "settings": {
+            "whiteTone": 80,
+            "whiteTemperature": 50,
+            "blackTone": 55,
+            "blackTemperature": 0
+          }
+        }
+      },
+      {
+        "kind": "white-slider",
+        "state": {
+          "appearance": {
+            "paneMode": "rounded",
+            "whiteTone": 55,
+            "themeTones": {
+              "light": {
+                "whiteTone": 99,
+                "whiteTemperature": 50,
+                "blackTone": 55,
+                "blackTemperature": 0
+              },
+              "dark": {
+                "whiteTone": 55,
+                "whiteTemperature": 0,
+                "blackTone": 55,
+                "blackTemperature": 0
+              },
+              "glass": {
+                "whiteTone": 55,
+                "whiteTemperature": 0,
+                "blackTone": 55,
+                "blackTemperature": 0
+              }
+            }
+          },
+          "stored": {
+            "paneMode": "rounded",
+            "whiteTone": 55,
+            "themeTones": {
+              "light": {
+                "whiteTone": 99,
+                "whiteTemperature": 50,
+                "blackTone": 55,
+                "blackTemperature": 0
+              },
+              "dark": {
+                "whiteTone": 55,
+                "whiteTemperature": 0,
+                "blackTone": 55,
+                "blackTemperature": 0
+              },
+              "glass": {
+                "whiteTone": 55,
+                "whiteTemperature": 0,
+                "blackTone": 55,
+                "blackTemperature": 0
+              }
+            }
+          },
+          "theme": "light",
+          "choice": "light",
+          "selected": {
+            "whiteTone": 99,
+            "whiteTemperature": 50,
+            "blackTone": 55,
+            "blackTemperature": 0
+          },
+          "white": "#FEF7EE",
+          "black": "#172033",
+          "background": "#F3EEE9",
+          "panel": "#FFF8EF",
+          "quick": {
+            "whiteTone": 99,
+            "whiteTemperature": 50,
+            "blackTone": 55,
+            "blackTemperature": 0
+          },
+          "settings": {
+            "whiteTone": 99,
+            "whiteTemperature": 50,
+            "blackTone": 55,
+            "blackTemperature": 0
+          }
+        }
+      },
+      {
+        "kind": "black-slider",
+        "state": {
+          "appearance": {
+            "paneMode": "rounded",
+            "whiteTone": 55,
+            "themeTones": {
+              "light": {
+                "whiteTone": 99,
+                "whiteTemperature": 50,
+                "blackTone": 55,
+                "blackTemperature": 0
+              },
+              "dark": {
+                "whiteTone": 55,
+                "whiteTemperature": 0,
+                "blackTone": 1,
+                "blackTemperature": 75
+              },
+              "glass": {
+                "whiteTone": 55,
+                "whiteTemperature": 0,
+                "blackTone": 55,
+                "blackTemperature": 0
+              }
+            }
+          },
+          "stored": {
+            "paneMode": "rounded",
+            "whiteTone": 55,
+            "themeTones": {
+              "light": {
+                "whiteTone": 99,
+                "whiteTemperature": 50,
+                "blackTone": 55,
+                "blackTemperature": 0
+              },
+              "dark": {
+                "whiteTone": 55,
+                "whiteTemperature": 0,
+                "blackTone": 1,
+                "blackTemperature": 75
+              },
+              "glass": {
+                "whiteTone": 55,
+                "whiteTemperature": 0,
+                "blackTone": 55,
+                "blackTemperature": 0
+              }
+            }
+          },
+          "theme": "dark",
+          "choice": "dark",
+          "selected": {
+            "whiteTone": 55,
+            "whiteTemperature": 0,
+            "blackTone": 1,
+            "blackTemperature": 75
+          },
+          "white": "#D4D4D4",
+          "black": "#010101",
+          "background": "#070708",
+          "panel": "#101318",
+          "quick": {
+            "whiteTone": 55,
+            "whiteTemperature": 0,
+            "blackTone": 1,
+            "blackTemperature": 75
+          },
+          "settings": {
+            "whiteTone": 55,
+            "whiteTemperature": 0,
+            "blackTone": 1,
+            "blackTemperature": 75
+          }
+        }
+      },
+      {
+        "kind": "settings-slider",
+        "state": {
+          "appearance": {
+            "paneMode": "rounded",
+            "whiteTone": 55,
+            "themeTones": {
+              "light": {
+                "whiteTone": 99,
+                "whiteTemperature": 50,
+                "blackTone": 55,
+                "blackTemperature": 0
+              },
+              "dark": {
+                "whiteTone": 55,
+                "whiteTemperature": 0,
+                "blackTone": 1,
+                "blackTemperature": 99
+              },
+              "glass": {
+                "whiteTone": 55,
+                "whiteTemperature": 0,
+                "blackTone": 55,
+                "blackTemperature": 0
+              }
+            }
+          },
+          "stored": {
+            "paneMode": "rounded",
+            "whiteTone": 55,
+            "themeTones": {
+              "light": {
+                "whiteTone": 99,
+                "whiteTemperature": 50,
+                "blackTone": 55,
+                "blackTemperature": 0
+              },
+              "dark": {
+                "whiteTone": 55,
+                "whiteTemperature": 0,
+                "blackTone": 1,
+                "blackTemperature": 99
+              },
+              "glass": {
+                "whiteTone": 55,
+                "whiteTemperature": 0,
+                "blackTone": 55,
+                "blackTemperature": 0
+              }
+            }
+          },
+          "theme": "dark",
+          "choice": "dark",
+          "selected": {
+            "whiteTone": 55,
+            "whiteTemperature": 0,
+            "blackTone": 1,
+            "blackTemperature": 99
+          },
+          "white": "#D4D4D4",
+          "black": "#010101",
+          "background": "#090705",
+          "panel": "#121315",
+          "quick": {
+            "whiteTone": 55,
+            "whiteTemperature": 0,
+            "blackTone": 1,
+            "blackTemperature": 99
+          },
+          "settings": {
+            "whiteTone": 55,
+            "whiteTemperature": 0,
+            "blackTone": 1,
+            "blackTemperature": 99
+          }
+        }
+      }
+    ],
+    "initial": {
+      "appearance": {
+        "paneMode": "rounded",
+        "whiteTone": 55
+      },
+      "stored": null,
+      "theme": "light",
+      "choice": "light",
+      "selected": {
+        "whiteTone": 55,
+        "whiteTemperature": 0,
+        "blackTone": 55,
+        "blackTemperature": 0
+      },
+      "white": "#D4D4D4",
+      "black": "#172033",
+      "background": "#F3F5F9",
+      "panel": "#FFFFFF",
+      "quick": {
+        "whiteTone": 55,
+        "whiteTemperature": 0,
+        "blackTone": 55,
+        "blackTemperature": 0
+      },
+      "settings": {
+        "whiteTone": 55,
+        "whiteTemperature": 0,
+        "blackTone": 55,
+        "blackTemperature": 0
+      }
+    },
+    "whiteRange": {
+      "selector": "#quick-white-tone",
+      "value": 99,
+      "source": "User32",
+      "events": [
+        {
+          "trusted": true,
+          "value": 99
+        }
+      ]
+    },
+    "light": {
+      "appearance": {
+        "paneMode": "rounded",
+        "whiteTone": 55,
+        "themeTones": {
+          "light": {
+            "whiteTone": 99,
+            "whiteTemperature": 50,
+            "blackTone": 55,
+            "blackTemperature": 0
+          },
+          "dark": {
+            "whiteTone": 55,
+            "whiteTemperature": 0,
+            "blackTone": 55,
+            "blackTemperature": 0
+          },
+          "glass": {
+            "whiteTone": 55,
+            "whiteTemperature": 0,
+            "blackTone": 55,
+            "blackTemperature": 0
+          }
+        }
+      },
+      "stored": {
+        "paneMode": "rounded",
+        "whiteTone": 55,
+        "themeTones": {
+          "light": {
+            "whiteTone": 99,
+            "whiteTemperature": 50,
+            "blackTone": 55,
+            "blackTemperature": 0
+          },
+          "dark": {
+            "whiteTone": 55,
+            "whiteTemperature": 0,
+            "blackTone": 55,
+            "blackTemperature": 0
+          },
+          "glass": {
+            "whiteTone": 55,
+            "whiteTemperature": 0,
+            "blackTone": 55,
+            "blackTemperature": 0
+          }
+        }
+      },
+      "theme": "light",
+      "choice": "light",
+      "selected": {
+        "whiteTone": 99,
+        "whiteTemperature": 50,
+        "blackTone": 55,
+        "blackTemperature": 0
+      },
+      "white": "#FEF7EE",
+      "black": "#172033",
+      "background": "#F3EEE9",
+      "panel": "#FFF8EF",
+      "quick": {
+        "whiteTone": 99,
+        "whiteTemperature": 50,
+        "blackTone": 55,
+        "blackTemperature": 0
+      },
+      "settings": {
+        "whiteTone": 99,
+        "whiteTemperature": 50,
+        "blackTone": 55,
+        "blackTemperature": 0
+      },
+      "capture": "mouse-642-tones-light.png"
+    },
+    "blackRange": {
+      "selector": "#quick-black-tone",
+      "value": 1,
+      "source": "User32",
+      "events": [
+        {
+          "trusted": true,
+          "value": 1
+        }
+      ]
+    },
+    "dark": {
+      "appearance": {
+        "paneMode": "rounded",
+        "whiteTone": 55,
+        "themeTones": {
+          "light": {
+            "whiteTone": 99,
+            "whiteTemperature": 50,
+            "blackTone": 55,
+            "blackTemperature": 0
+          },
+          "dark": {
+            "whiteTone": 55,
+            "whiteTemperature": 0,
+            "blackTone": 1,
+            "blackTemperature": 75
+          },
+          "glass": {
+            "whiteTone": 55,
+            "whiteTemperature": 0,
+            "blackTone": 55,
+            "blackTemperature": 0
+          }
+        }
+      },
+      "stored": {
+        "paneMode": "rounded",
+        "whiteTone": 55,
+        "themeTones": {
+          "light": {
+            "whiteTone": 99,
+            "whiteTemperature": 50,
+            "blackTone": 55,
+            "blackTemperature": 0
+          },
+          "dark": {
+            "whiteTone": 55,
+            "whiteTemperature": 0,
+            "blackTone": 1,
+            "blackTemperature": 75
+          },
+          "glass": {
+            "whiteTone": 55,
+            "whiteTemperature": 0,
+            "blackTone": 55,
+            "blackTemperature": 0
+          }
+        }
+      },
+      "theme": "dark",
+      "choice": "dark",
+      "selected": {
+        "whiteTone": 55,
+        "whiteTemperature": 0,
+        "blackTone": 1,
+        "blackTemperature": 75
+      },
+      "white": "#D4D4D4",
+      "black": "#010101",
+      "background": "#070708",
+      "panel": "#101318",
+      "quick": {
+        "whiteTone": 55,
+        "whiteTemperature": 0,
+        "blackTone": 1,
+        "blackTemperature": 75
+      },
+      "settings": {
+        "whiteTone": 55,
+        "whiteTemperature": 0,
+        "blackTone": 1,
+        "blackTemperature": 75
+      },
+      "capture": "mouse-642-tones-dark.png"
+    },
+    "settingsRange": {
+      "selector": "#settings-black-temperature",
+      "value": 99,
+      "source": "User32",
+      "events": [
+        {
+          "trusted": true,
+          "value": 99
+        }
+      ]
+    },
+    "saved": {
+      "appearance": {
+        "paneMode": "rounded",
+        "whiteTone": 55,
+        "themeTones": {
+          "light": {
+            "whiteTone": 99,
+            "whiteTemperature": 50,
+            "blackTone": 55,
+            "blackTemperature": 0
+          },
+          "dark": {
+            "whiteTone": 55,
+            "whiteTemperature": 0,
+            "blackTone": 1,
+            "blackTemperature": 99
+          },
+          "glass": {
+            "whiteTone": 55,
+            "whiteTemperature": 0,
+            "blackTone": 55,
+            "blackTemperature": 0
+          }
+        }
+      },
+      "stored": {
+        "paneMode": "rounded",
+        "whiteTone": 55,
+        "themeTones": {
+          "light": {
+            "whiteTone": 99,
+            "whiteTemperature": 50,
+            "blackTone": 55,
+            "blackTemperature": 0
+          },
+          "dark": {
+            "whiteTone": 55,
+            "whiteTemperature": 0,
+            "blackTone": 1,
+            "blackTemperature": 99
+          },
+          "glass": {
+            "whiteTone": 55,
+            "whiteTemperature": 0,
+            "blackTone": 55,
+            "blackTemperature": 0
+          }
+        }
+      },
+      "theme": "dark",
+      "choice": "dark",
+      "selected": {
+        "whiteTone": 55,
+        "whiteTemperature": 0,
+        "blackTone": 1,
+        "blackTemperature": 99
+      },
+      "white": "#D4D4D4",
+      "black": "#010101",
+      "background": "#090705",
+      "panel": "#121315",
+      "quick": {
+        "whiteTone": 55,
+        "whiteTemperature": 0,
+        "blackTone": 1,
+        "blackTemperature": 99
+      },
+      "settings": {
+        "whiteTone": 55,
+        "whiteTemperature": 0,
+        "blackTone": 1,
+        "blackTemperature": 99
+      }
+    }
+  },
+  "restart": {
+    "appearance": {
+      "paneMode": "rounded",
+      "whiteTone": 55,
+      "themeTones": {
+        "light": {
+          "whiteTone": 99,
+          "whiteTemperature": 50,
+          "blackTone": 55,
+          "blackTemperature": 0
+        },
+        "dark": {
+          "whiteTone": 55,
+          "whiteTemperature": 0,
+          "blackTone": 1,
+          "blackTemperature": 99
+        },
+        "glass": {
+          "whiteTone": 55,
+          "whiteTemperature": 0,
+          "blackTone": 55,
+          "blackTemperature": 0
+        }
+      }
+    },
+    "stored": {
+      "paneMode": "rounded",
+      "whiteTone": 55,
+      "themeTones": {
+        "light": {
+          "whiteTone": 99,
+          "whiteTemperature": 50,
+          "blackTone": 55,
+          "blackTemperature": 0
+        },
+        "dark": {
+          "whiteTone": 55,
+          "whiteTemperature": 0,
+          "blackTone": 1,
+          "blackTemperature": 99
+        },
+        "glass": {
+          "whiteTone": 55,
+          "whiteTemperature": 0,
+          "blackTone": 55,
+          "blackTemperature": 0
+        }
+      }
+    },
+    "theme": "dark",
+    "choice": "dark",
+    "selected": {
+      "whiteTone": 55,
+      "whiteTemperature": 0,
+      "blackTone": 1,
+      "blackTemperature": 99
+    },
+    "white": "#D4D4D4",
+    "black": "#010101",
+    "background": "#090705",
+    "panel": "#121315",
+    "quick": {
+      "whiteTone": 55,
+      "whiteTemperature": 0,
+      "blackTone": 1,
+      "blackTemperature": 99
+    },
+    "settings": {
+      "whiteTone": 55,
+      "whiteTemperature": 0,
+      "blackTone": 1,
+      "blackTemperature": 99
+    },
+    "capture": "mouse-642-restored-tones.png"
+  },
+  "cleanup": {
+    "appearance": {
+      "paneMode": "rounded",
+      "whiteTone": 55,
+      "themeTones": {
+        "light": {
+          "whiteTone": 99,
+          "whiteTemperature": 50,
+          "blackTone": 55,
+          "blackTemperature": 0
+        },
+        "dark": {
+          "whiteTone": 55,
+          "whiteTemperature": 0,
+          "blackTone": 1,
+          "blackTemperature": 99
+        },
+        "glass": {
+          "whiteTone": 55,
+          "whiteTemperature": 0,
+          "blackTone": 55,
+          "blackTemperature": 0
+        }
+      }
+    },
+    "stored": {
+      "paneMode": "rounded",
+      "whiteTone": 55,
+      "themeTones": {
+        "light": {
+          "whiteTone": 99,
+          "whiteTemperature": 50,
+          "blackTone": 55,
+          "blackTemperature": 0
+        },
+        "dark": {
+          "whiteTone": 55,
+          "whiteTemperature": 0,
+          "blackTone": 1,
+          "blackTemperature": 99
+        },
+        "glass": {
+          "whiteTone": 55,
+          "whiteTemperature": 0,
+          "blackTone": 55,
+          "blackTemperature": 0
+        }
+      }
+    },
+    "theme": "dark",
+    "choice": "dark",
+    "selected": {
+      "whiteTone": 55,
+      "whiteTemperature": 0,
+      "blackTone": 1,
+      "blackTemperature": 99
+    },
+    "white": "#D4D4D4",
+    "black": "#010101",
+    "background": "#090705",
+    "panel": "#121315",
+    "quick": {
+      "whiteTone": 55,
+      "whiteTemperature": 0,
+      "blackTone": 1,
+      "blackTemperature": 99
+    },
+    "settings": {
+      "whiteTone": 55,
+      "whiteTemperature": 0,
+      "blackTone": 1,
+      "blackTemperature": 99
+    }
+  },
+  "updateDialog": {
+    "version": "6.0.65",
+    "visualStateFixture": true,
+    "transportExercised": false,
+    "installationExercised": false,
+    "ok": true,
+    "restored": true,
+    "samples": [
+      {
+        "theme": "light",
+        "states": [
+          {
+            "open": true,
+            "modal": true,
+            "phase": "current",
+            "theme": "light",
+            "appearance": {
+              "paneMode": "square",
+              "whiteTone": 55,
+              "themeTones": {
+                "light": {
+                  "whiteTone": 55,
+                  "whiteTemperature": 0,
+                  "blackTone": 55,
+                  "blackTemperature": 0
+                },
+                "dark": {
+                  "whiteTone": 0,
+                  "whiteTemperature": 0,
+                  "blackTone": 55,
+                  "blackTemperature": 0
+                },
+                "glass": {
+                  "whiteTone": 55,
+                  "whiteTemperature": 0,
+                  "blackTone": 55,
+                  "blackTemperature": 0
+                }
+              }
+            },
+            "bounds": {
+              "x": 300,
+              "y": 100,
+              "width": 600,
+              "height": 600
+            },
+            "viewport": {
+              "width": 1200,
+              "height": 820
+            },
+            "radius": "50%",
+            "overflow": {
+              "clientWidth": 600,
+              "clientHeight": 600,
+              "scrollWidth": 600,
+              "scrollHeight": 600
+            },
+            "backdrop": {
+              "backgroundColor": "rgba(0, 0, 0, 0.82)",
+              "opacity": "1"
+            },
+            "surfaces": {
+              "ring": "rgb(230, 232, 236)",
+              "core": "rgb(250, 250, 250)"
+            },
+            "logo": {
+              "visible": true,
+              "complete": true,
+              "naturalWidth": 220,
+              "naturalHeight": 220,
+              "src": "mouse-update.svg",
+              "bounds": {
+                "x": 525,
+                "y": 325,
+                "width": 150,
+                "height": 150
+              }
+            },
+            "status": {
+              "text": "Owned phase current",
+              "color": "rgb(36, 40, 49)",
+              "bounds": {
+                "x": 450,
+                "y": 500,
+                "width": 300,
+                "height": 30
+              }
+            },
+            "progress": {
+              "hidden": true,
+              "value": 0
+            },
+            "meter": {
+              "pathLength": "100",
+              "dasharray": "0 100",
+              "progressVisible": "false",
+              "opacity": "0"
+            },
+            "controls": [
+              {
+                "selector": "#update-download",
+                "visible": false,
+                "hidden": true,
+                "disabled": false,
+                "label": "#update-download",
+                "bounds": {
+                  "x": 0,
+                  "y": 0,
+                  "width": 0,
+                  "height": 0
+                },
+                "radius": "0px",
+                "color": "rgb(36, 40, 49)",
+                "hit": {
+                  "ready": false,
+                  "x": 0,
+                  "y": 0
+                },
+                "text": "#update-download",
+                "svgCount": 1,
+                "segment": true,
+                "arcLabel": "#update-download",
+                "clipPath": "polygon(0% 0%,100% 0%,100% 100%,0% 100%)"
+              },
+              {
+                "selector": "#update-install",
+                "visible": false,
+                "hidden": true,
+                "disabled": false,
+                "label": "#update-install",
+                "bounds": {
+                  "x": 0,
+                  "y": 0,
+                  "width": 0,
+                  "height": 0
+                },
+                "radius": "0px",
+                "color": "rgb(36, 40, 49)",
+                "hit": {
+                  "ready": false,
+                  "x": 0,
+                  "y": 0
+                },
+                "text": "#update-install",
+                "svgCount": 1,
+                "segment": true,
+                "arcLabel": "#update-install",
+                "clipPath": "polygon(0% 0%,100% 0%,100% 100%,0% 100%)"
+              },
+              {
+                "selector": "#update-open",
+                "visible": false,
+                "hidden": true,
+                "disabled": false,
+                "label": "#update-open",
+                "bounds": {
+                  "x": 0,
+                  "y": 0,
+                  "width": 0,
+                  "height": 0
+                },
+                "radius": "0px",
+                "color": "rgb(36, 40, 49)",
+                "hit": {
+                  "ready": false,
+                  "x": 0,
+                  "y": 0
+                },
+                "text": "#update-open",
+                "svgCount": 1,
+                "segment": true,
+                "arcLabel": "#update-open",
+                "clipPath": "polygon(0% 0%,100% 0%,100% 100%,0% 100%)"
+              },
+              {
+                "selector": "#update-check",
+                "visible": true,
+                "hidden": false,
+                "disabled": false,
+                "label": "#update-check",
+                "bounds": {
+                  "x": 550,
+                  "y": 630,
+                  "width": 100,
+                  "height": 40
+                },
+                "radius": "0px",
+                "color": "rgb(36, 40, 49)",
+                "hit": {
+                  "ready": true,
+                  "x": 600,
+                  "y": 650
+                },
+                "text": "#update-check",
+                "svgCount": 1,
+                "segment": true,
+                "arcLabel": "#update-check",
+                "clipPath": "polygon(0% 0%,100% 0%,100% 100%,0% 100%)"
+              },
+              {
+                "selector": "#update-minimize",
+                "visible": true,
+                "hidden": false,
+                "disabled": false,
+                "label": "#update-minimize",
+                "bounds": {
+                  "x": 488,
+                  "y": 104,
+                  "width": 224,
+                  "height": 76
+                },
+                "radius": "0px",
+                "color": "rgb(36, 40, 49)",
+                "hit": {
+                  "ready": true,
+                  "x": 600,
+                  "y": 142
+                },
+                "text": "#update-minimize",
+                "svgCount": 1,
+                "segment": true,
+                "arcLabel": "#update-minimize",
+                "clipPath": "polygon(0% 0%,100% 0%,100% 100%,0% 100%)"
+              },
+              {
+                "selector": "#update-dialog [data-close-dialog]",
+                "visible": true,
+                "hidden": false,
+                "disabled": false,
+                "label": "#update-dialog [data-close-dialog]",
+                "bounds": {
+                  "x": 702,
+                  "y": 133,
+                  "width": 176,
+                  "height": 186
+                },
+                "radius": "0px",
+                "color": "rgb(36, 40, 49)",
+                "hit": {
+                  "ready": true,
+                  "x": 790,
+                  "y": 226
+                },
+                "text": "#update-dialog [data-close-dialog]",
+                "svgCount": 1,
+                "segment": true,
+                "arcLabel": "#update-dialog [data-close-dialog]",
+                "clipPath": "polygon(0% 0%,100% 0%,100% 100%,0% 100%)"
+              },
+              {
+                "selector": "#update-details-toggle",
+                "visible": true,
+                "hidden": false,
+                "disabled": false,
+                "label": "About this update",
+                "bounds": {
+                  "x": 322,
+                  "y": 133,
+                  "width": 176,
+                  "height": 186
+                },
+                "text": "About this update",
+                "svgCount": 1,
+                "segment": true,
+                "arcLabel": "About this update",
+                "clipPath": "polygon(0% 0%,100% 0%,100% 100%,0% 100%)",
+                "radius": "0px",
+                "hit": {
+                  "ready": true,
+                  "x": 410,
+                  "y": 226
+                }
+              }
+            ],
+            "platform": "win32",
+            "textControls": true,
+            "version": "6.0.65",
+            "choice": "light",
+            "selected": {
+              "whiteTone": 55,
+              "whiteTemperature": 0,
+              "blackTone": 55,
+              "blackTemperature": 0
+            }
+          },
+          {
+            "open": true,
+            "modal": true,
+            "phase": "available",
+            "theme": "light",
+            "appearance": {
+              "paneMode": "square",
+              "whiteTone": 55,
+              "themeTones": {
+                "light": {
+                  "whiteTone": 55,
+                  "whiteTemperature": 0,
+                  "blackTone": 55,
+                  "blackTemperature": 0
+                },
+                "dark": {
+                  "whiteTone": 0,
+                  "whiteTemperature": 0,
+                  "blackTone": 55,
+                  "blackTemperature": 0
+                },
+                "glass": {
+                  "whiteTone": 55,
+                  "whiteTemperature": 0,
+                  "blackTone": 55,
+                  "blackTemperature": 0
+                }
+              }
+            },
+            "bounds": {
+              "x": 300,
+              "y": 100,
+              "width": 600,
+              "height": 600
+            },
+            "viewport": {
+              "width": 1200,
+              "height": 820
+            },
+            "radius": "50%",
+            "overflow": {
+              "clientWidth": 600,
+              "clientHeight": 600,
+              "scrollWidth": 600,
+              "scrollHeight": 600
+            },
+            "backdrop": {
+              "backgroundColor": "rgba(0, 0, 0, 0.82)",
+              "opacity": "1"
+            },
+            "surfaces": {
+              "ring": "rgb(230, 232, 236)",
+              "core": "rgb(250, 250, 250)"
+            },
+            "logo": {
+              "visible": true,
+              "complete": true,
+              "naturalWidth": 220,
+              "naturalHeight": 220,
+              "src": "mouse-update.svg",
+              "bounds": {
+                "x": 525,
+                "y": 325,
+                "width": 150,
+                "height": 150
+              }
+            },
+            "status": {
+              "text": "Owned phase available",
+              "color": "rgb(36, 40, 49)",
+              "bounds": {
+                "x": 450,
+                "y": 500,
+                "width": 300,
+                "height": 30
+              }
+            },
+            "progress": {
+              "hidden": true,
+              "value": 0
+            },
+            "meter": {
+              "pathLength": "100",
+              "dasharray": "0 100",
+              "progressVisible": "false",
+              "opacity": "0"
+            },
+            "controls": [
+              {
+                "selector": "#update-download",
+                "visible": true,
+                "hidden": false,
+                "disabled": false,
+                "label": "#update-download",
+                "bounds": {
+                  "x": 450,
+                  "y": 600,
+                  "width": 100,
+                  "height": 40
+                },
+                "radius": "0px",
+                "color": "rgb(36, 40, 49)",
+                "hit": {
+                  "ready": true,
+                  "x": 500,
+                  "y": 620
+                },
+                "text": "#update-download",
+                "svgCount": 1,
+                "segment": true,
+                "arcLabel": "#update-download",
+                "clipPath": "polygon(0% 0%,100% 0%,100% 100%,0% 100%)"
+              },
+              {
+                "selector": "#update-install",
+                "visible": false,
+                "hidden": true,
+                "disabled": false,
+                "label": "#update-install",
+                "bounds": {
+                  "x": 0,
+                  "y": 0,
+                  "width": 0,
+                  "height": 0
+                },
+                "radius": "0px",
+                "color": "rgb(36, 40, 49)",
+                "hit": {
+                  "ready": false,
+                  "x": 0,
+                  "y": 0
+                },
+                "text": "#update-install",
+                "svgCount": 1,
+                "segment": true,
+                "arcLabel": "#update-install",
+                "clipPath": "polygon(0% 0%,100% 0%,100% 100%,0% 100%)"
+              },
+              {
+                "selector": "#update-open",
+                "visible": false,
+                "hidden": true,
+                "disabled": false,
+                "label": "#update-open",
+                "bounds": {
+                  "x": 0,
+                  "y": 0,
+                  "width": 0,
+                  "height": 0
+                },
+                "radius": "0px",
+                "color": "rgb(36, 40, 49)",
+                "hit": {
+                  "ready": false,
+                  "x": 0,
+                  "y": 0
+                },
+                "text": "#update-open",
+                "svgCount": 1,
+                "segment": true,
+                "arcLabel": "#update-open",
+                "clipPath": "polygon(0% 0%,100% 0%,100% 100%,0% 100%)"
+              },
+              {
+                "selector": "#update-check",
+                "visible": true,
+                "hidden": false,
+                "disabled": false,
+                "label": "#update-check",
+                "bounds": {
+                  "x": 650,
+                  "y": 600,
+                  "width": 100,
+                  "height": 40
+                },
+                "radius": "0px",
+                "color": "rgb(36, 40, 49)",
+                "hit": {
+                  "ready": true,
+                  "x": 700,
+                  "y": 620
+                },
+                "text": "#update-check",
+                "svgCount": 1,
+                "segment": true,
+                "arcLabel": "#update-check",
+                "clipPath": "polygon(0% 0%,100% 0%,100% 100%,0% 100%)"
+              },
+              {
+                "selector": "#update-minimize",
+                "visible": true,
+                "hidden": false,
+                "disabled": false,
+                "label": "#update-minimize",
+                "bounds": {
+                  "x": 488,
+                  "y": 104,
+                  "width": 224,
+                  "height": 76
+                },
+                "radius": "0px",
+                "color": "rgb(36, 40, 49)",
+                "hit": {
+                  "ready": true,
+                  "x": 600,
+                  "y": 142
+                },
+                "text": "#update-minimize",
+                "svgCount": 1,
+                "segment": true,
+                "arcLabel": "#update-minimize",
+                "clipPath": "polygon(0% 0%,100% 0%,100% 100%,0% 100%)"
+              },
+              {
+                "selector": "#update-dialog [data-close-dialog]",
+                "visible": true,
+                "hidden": false,
+                "disabled": false,
+                "label": "#update-dialog [data-close-dialog]",
+                "bounds": {
+                  "x": 702,
+                  "y": 133,
+                  "width": 176,
+                  "height": 186
+                },
+                "radius": "0px",
+                "color": "rgb(36, 40, 49)",
+                "hit": {
+                  "ready": true,
+                  "x": 790,
+                  "y": 226
+                },
+                "text": "#update-dialog [data-close-dialog]",
+                "svgCount": 1,
+                "segment": true,
+                "arcLabel": "#update-dialog [data-close-dialog]",
+                "clipPath": "polygon(0% 0%,100% 0%,100% 100%,0% 100%)"
+              },
+              {
+                "selector": "#update-details-toggle",
+                "visible": true,
+                "hidden": false,
+                "disabled": false,
+                "label": "About this update",
+                "bounds": {
+                  "x": 322,
+                  "y": 133,
+                  "width": 176,
+                  "height": 186
+                },
+                "text": "About this update",
+                "svgCount": 1,
+                "segment": true,
+                "arcLabel": "About this update",
+                "clipPath": "polygon(0% 0%,100% 0%,100% 100%,0% 100%)",
+                "radius": "0px",
+                "hit": {
+                  "ready": true,
+                  "x": 410,
+                  "y": 226
+                }
+              }
+            ],
+            "platform": "win32",
+            "textControls": true,
+            "version": "6.0.65",
+            "choice": "light",
+            "selected": {
+              "whiteTone": 55,
+              "whiteTemperature": 0,
+              "blackTone": 55,
+              "blackTemperature": 0
+            }
+          },
+          {
+            "open": true,
+            "modal": true,
+            "phase": "downloading",
+            "theme": "light",
+            "appearance": {
+              "paneMode": "square",
+              "whiteTone": 55,
+              "themeTones": {
+                "light": {
+                  "whiteTone": 55,
+                  "whiteTemperature": 0,
+                  "blackTone": 55,
+                  "blackTemperature": 0
+                },
+                "dark": {
+                  "whiteTone": 0,
+                  "whiteTemperature": 0,
+                  "blackTone": 55,
+                  "blackTemperature": 0
+                },
+                "glass": {
+                  "whiteTone": 55,
+                  "whiteTemperature": 0,
+                  "blackTone": 55,
+                  "blackTemperature": 0
+                }
+              }
+            },
+            "bounds": {
+              "x": 300,
+              "y": 100,
+              "width": 600,
+              "height": 600
+            },
+            "viewport": {
+              "width": 1200,
+              "height": 820
+            },
+            "radius": "50%",
+            "overflow": {
+              "clientWidth": 600,
+              "clientHeight": 600,
+              "scrollWidth": 600,
+              "scrollHeight": 600
+            },
+            "backdrop": {
+              "backgroundColor": "rgba(0, 0, 0, 0.82)",
+              "opacity": "1"
+            },
+            "surfaces": {
+              "ring": "rgb(230, 232, 236)",
+              "core": "rgb(250, 250, 250)"
+            },
+            "logo": {
+              "visible": true,
+              "complete": true,
+              "naturalWidth": 220,
+              "naturalHeight": 220,
+              "src": "mouse-update.svg",
+              "bounds": {
+                "x": 525,
+                "y": 325,
+                "width": 150,
+                "height": 150
+              }
+            },
+            "status": {
+              "text": "Owned phase downloading",
+              "color": "rgb(36, 40, 49)",
+              "bounds": {
+                "x": 450,
+                "y": 500,
+                "width": 300,
+                "height": 30
+              }
+            },
+            "progress": {
+              "hidden": false,
+              "value": 46
+            },
+            "meter": {
+              "pathLength": "100",
+              "dasharray": "46 100",
+              "progressVisible": "true",
+              "opacity": ".92"
+            },
+            "controls": [
+              {
+                "selector": "#update-download",
+                "visible": false,
+                "hidden": true,
+                "disabled": false,
+                "label": "#update-download",
+                "bounds": {
+                  "x": 0,
+                  "y": 0,
+                  "width": 0,
+                  "height": 0
+                },
+                "radius": "0px",
+                "color": "rgb(36, 40, 49)",
+                "hit": {
+                  "ready": false,
+                  "x": 0,
+                  "y": 0
+                },
+                "text": "#update-download",
+                "svgCount": 1,
+                "segment": true,
+                "arcLabel": "#update-download",
+                "clipPath": "polygon(0% 0%,100% 0%,100% 100%,0% 100%)"
+              },
+              {
+                "selector": "#update-install",
+                "visible": false,
+                "hidden": true,
+                "disabled": false,
+                "label": "#update-install",
+                "bounds": {
+                  "x": 0,
+                  "y": 0,
+                  "width": 0,
+                  "height": 0
+                },
+                "radius": "0px",
+                "color": "rgb(36, 40, 49)",
+                "hit": {
+                  "ready": false,
+                  "x": 0,
+                  "y": 0
+                },
+                "text": "#update-install",
+                "svgCount": 1,
+                "segment": true,
+                "arcLabel": "#update-install",
+                "clipPath": "polygon(0% 0%,100% 0%,100% 100%,0% 100%)"
+              },
+              {
+                "selector": "#update-open",
+                "visible": false,
+                "hidden": true,
+                "disabled": false,
+                "label": "#update-open",
+                "bounds": {
+                  "x": 0,
+                  "y": 0,
+                  "width": 0,
+                  "height": 0
+                },
+                "radius": "0px",
+                "color": "rgb(36, 40, 49)",
+                "hit": {
+                  "ready": false,
+                  "x": 0,
+                  "y": 0
+                },
+                "text": "#update-open",
+                "svgCount": 1,
+                "segment": true,
+                "arcLabel": "#update-open",
+                "clipPath": "polygon(0% 0%,100% 0%,100% 100%,0% 100%)"
+              },
+              {
+                "selector": "#update-check",
+                "visible": true,
+                "hidden": false,
+                "disabled": true,
+                "label": "#update-check",
+                "bounds": {
+                  "x": 550,
+                  "y": 630,
+                  "width": 100,
+                  "height": 40
+                },
+                "radius": "0px",
+                "color": "rgb(36, 40, 49)",
+                "hit": {
+                  "ready": false,
+                  "x": 600,
+                  "y": 650
+                },
+                "text": "#update-check",
+                "svgCount": 1,
+                "segment": true,
+                "arcLabel": "#update-check",
+                "clipPath": "polygon(0% 0%,100% 0%,100% 100%,0% 100%)"
+              },
+              {
+                "selector": "#update-minimize",
+                "visible": true,
+                "hidden": false,
+                "disabled": false,
+                "label": "#update-minimize",
+                "bounds": {
+                  "x": 488,
+                  "y": 104,
+                  "width": 224,
+                  "height": 76
+                },
+                "radius": "0px",
+                "color": "rgb(36, 40, 49)",
+                "hit": {
+                  "ready": true,
+                  "x": 600,
+                  "y": 142
+                },
+                "text": "#update-minimize",
+                "svgCount": 1,
+                "segment": true,
+                "arcLabel": "#update-minimize",
+                "clipPath": "polygon(0% 0%,100% 0%,100% 100%,0% 100%)"
+              },
+              {
+                "selector": "#update-dialog [data-close-dialog]",
+                "visible": true,
+                "hidden": false,
+                "disabled": false,
+                "label": "#update-dialog [data-close-dialog]",
+                "bounds": {
+                  "x": 702,
+                  "y": 133,
+                  "width": 176,
+                  "height": 186
+                },
+                "radius": "0px",
+                "color": "rgb(36, 40, 49)",
+                "hit": {
+                  "ready": true,
+                  "x": 790,
+                  "y": 226
+                },
+                "text": "#update-dialog [data-close-dialog]",
+                "svgCount": 1,
+                "segment": true,
+                "arcLabel": "#update-dialog [data-close-dialog]",
+                "clipPath": "polygon(0% 0%,100% 0%,100% 100%,0% 100%)"
+              },
+              {
+                "selector": "#update-details-toggle",
+                "visible": true,
+                "hidden": false,
+                "disabled": false,
+                "label": "About this update",
+                "bounds": {
+                  "x": 322,
+                  "y": 133,
+                  "width": 176,
+                  "height": 186
+                },
+                "text": "About this update",
+                "svgCount": 1,
+                "segment": true,
+                "arcLabel": "About this update",
+                "clipPath": "polygon(0% 0%,100% 0%,100% 100%,0% 100%)",
+                "radius": "0px",
+                "hit": {
+                  "ready": true,
+                  "x": 410,
+                  "y": 226
+                }
+              }
+            ],
+            "platform": "win32",
+            "textControls": true,
+            "version": "6.0.65",
+            "choice": "light",
+            "selected": {
+              "whiteTone": 55,
+              "whiteTemperature": 0,
+              "blackTone": 55,
+              "blackTemperature": 0
+            }
+          },
+          {
+            "open": true,
+            "modal": true,
+            "phase": "ready",
+            "theme": "light",
+            "appearance": {
+              "paneMode": "square",
+              "whiteTone": 55,
+              "themeTones": {
+                "light": {
+                  "whiteTone": 55,
+                  "whiteTemperature": 0,
+                  "blackTone": 55,
+                  "blackTemperature": 0
+                },
+                "dark": {
+                  "whiteTone": 0,
+                  "whiteTemperature": 0,
+                  "blackTone": 55,
+                  "blackTemperature": 0
+                },
+                "glass": {
+                  "whiteTone": 55,
+                  "whiteTemperature": 0,
+                  "blackTone": 55,
+                  "blackTemperature": 0
+                }
+              }
+            },
+            "bounds": {
+              "x": 300,
+              "y": 100,
+              "width": 600,
+              "height": 600
+            },
+            "viewport": {
+              "width": 1200,
+              "height": 820
+            },
+            "radius": "50%",
+            "overflow": {
+              "clientWidth": 600,
+              "clientHeight": 600,
+              "scrollWidth": 600,
+              "scrollHeight": 600
+            },
+            "backdrop": {
+              "backgroundColor": "rgba(0, 0, 0, 0.82)",
+              "opacity": "1"
+            },
+            "surfaces": {
+              "ring": "rgb(230, 232, 236)",
+              "core": "rgb(250, 250, 250)"
+            },
+            "logo": {
+              "visible": true,
+              "complete": true,
+              "naturalWidth": 220,
+              "naturalHeight": 220,
+              "src": "mouse-update.svg",
+              "bounds": {
+                "x": 525,
+                "y": 325,
+                "width": 150,
+                "height": 150
+              }
+            },
+            "status": {
+              "text": "Owned phase ready",
+              "color": "rgb(36, 40, 49)",
+              "bounds": {
+                "x": 450,
+                "y": 500,
+                "width": 300,
+                "height": 30
+              }
+            },
+            "progress": {
+              "hidden": true,
+              "value": 0
+            },
+            "meter": {
+              "pathLength": "100",
+              "dasharray": "100 100",
+              "progressVisible": "true",
+              "opacity": ".92"
+            },
+            "controls": [
+              {
+                "selector": "#update-download",
+                "visible": false,
+                "hidden": true,
+                "disabled": false,
+                "label": "#update-download",
+                "bounds": {
+                  "x": 0,
+                  "y": 0,
+                  "width": 0,
+                  "height": 0
+                },
+                "radius": "0px",
+                "color": "rgb(36, 40, 49)",
+                "hit": {
+                  "ready": false,
+                  "x": 0,
+                  "y": 0
+                },
+                "text": "#update-download",
+                "svgCount": 1,
+                "segment": true,
+                "arcLabel": "#update-download",
+                "clipPath": "polygon(0% 0%,100% 0%,100% 100%,0% 100%)"
+              },
+              {
+                "selector": "#update-install",
+                "visible": true,
+                "hidden": false,
+                "disabled": false,
+                "label": "#update-install",
+                "bounds": {
+                  "x": 390,
+                  "y": 560,
+                  "width": 100,
+                  "height": 40
+                },
+                "radius": "0px",
+                "color": "rgb(36, 40, 49)",
+                "hit": {
+                  "ready": true,
+                  "x": 440,
+                  "y": 580
+                },
+                "text": "#update-install",
+                "svgCount": 1,
+                "segment": true,
+                "arcLabel": "#update-install",
+                "clipPath": "polygon(0% 0%,100% 0%,100% 100%,0% 100%)"
+              },
+              {
+                "selector": "#update-open",
+                "visible": true,
+                "hidden": false,
+                "disabled": false,
+                "label": "#update-open",
+                "bounds": {
+                  "x": 550,
+                  "y": 630,
+                  "width": 100,
+                  "height": 40
+                },
+                "radius": "0px",
+                "color": "rgb(36, 40, 49)",
+                "hit": {
+                  "ready": true,
+                  "x": 600,
+                  "y": 650
+                },
+                "text": "#update-open",
+                "svgCount": 1,
+                "segment": true,
+                "arcLabel": "#update-open",
+                "clipPath": "polygon(0% 0%,100% 0%,100% 100%,0% 100%)"
+              },
+              {
+                "selector": "#update-check",
+                "visible": true,
+                "hidden": false,
+                "disabled": false,
+                "label": "#update-check",
+                "bounds": {
+                  "x": 710,
+                  "y": 560,
+                  "width": 100,
+                  "height": 40
+                },
+                "radius": "0px",
+                "color": "rgb(36, 40, 49)",
+                "hit": {
+                  "ready": true,
+                  "x": 760,
+                  "y": 580
+                },
+                "text": "#update-check",
+                "svgCount": 1,
+                "segment": true,
+                "arcLabel": "#update-check",
+                "clipPath": "polygon(0% 0%,100% 0%,100% 100%,0% 100%)"
+              },
+              {
+                "selector": "#update-minimize",
+                "visible": true,
+                "hidden": false,
+                "disabled": false,
+                "label": "#update-minimize",
+                "bounds": {
+                  "x": 488,
+                  "y": 104,
+                  "width": 224,
+                  "height": 76
+                },
+                "radius": "0px",
+                "color": "rgb(36, 40, 49)",
+                "hit": {
+                  "ready": true,
+                  "x": 600,
+                  "y": 142
+                },
+                "text": "#update-minimize",
+                "svgCount": 1,
+                "segment": true,
+                "arcLabel": "#update-minimize",
+                "clipPath": "polygon(0% 0%,100% 0%,100% 100%,0% 100%)"
+              },
+              {
+                "selector": "#update-dialog [data-close-dialog]",
+                "visible": true,
+                "hidden": false,
+                "disabled": false,
+                "label": "#update-dialog [data-close-dialog]",
+                "bounds": {
+                  "x": 702,
+                  "y": 133,
+                  "width": 176,
+                  "height": 186
+                },
+                "radius": "0px",
+                "color": "rgb(36, 40, 49)",
+                "hit": {
+                  "ready": true,
+                  "x": 790,
+                  "y": 226
+                },
+                "text": "#update-dialog [data-close-dialog]",
+                "svgCount": 1,
+                "segment": true,
+                "arcLabel": "#update-dialog [data-close-dialog]",
+                "clipPath": "polygon(0% 0%,100% 0%,100% 100%,0% 100%)"
+              },
+              {
+                "selector": "#update-details-toggle",
+                "visible": true,
+                "hidden": false,
+                "disabled": false,
+                "label": "About this update",
+                "bounds": {
+                  "x": 322,
+                  "y": 133,
+                  "width": 176,
+                  "height": 186
+                },
+                "text": "About this update",
+                "svgCount": 1,
+                "segment": true,
+                "arcLabel": "About this update",
+                "clipPath": "polygon(0% 0%,100% 0%,100% 100%,0% 100%)",
+                "radius": "0px",
+                "hit": {
+                  "ready": true,
+                  "x": 410,
+                  "y": 226
+                }
+              }
+            ],
+            "platform": "win32",
+            "textControls": true,
+            "version": "6.0.65",
+            "choice": "light",
+            "selected": {
+              "whiteTone": 55,
+              "whiteTemperature": 0,
+              "blackTone": 55,
+              "blackTemperature": 0
+            }
+          },
+          {
+            "open": true,
+            "modal": true,
+            "phase": "installing",
+            "theme": "light",
+            "appearance": {
+              "paneMode": "square",
+              "whiteTone": 55,
+              "themeTones": {
+                "light": {
+                  "whiteTone": 55,
+                  "whiteTemperature": 0,
+                  "blackTone": 55,
+                  "blackTemperature": 0
+                },
+                "dark": {
+                  "whiteTone": 0,
+                  "whiteTemperature": 0,
+                  "blackTone": 55,
+                  "blackTemperature": 0
+                },
+                "glass": {
+                  "whiteTone": 55,
+                  "whiteTemperature": 0,
+                  "blackTone": 55,
+                  "blackTemperature": 0
+                }
+              }
+            },
+            "bounds": {
+              "x": 300,
+              "y": 100,
+              "width": 600,
+              "height": 600
+            },
+            "viewport": {
+              "width": 1200,
+              "height": 820
+            },
+            "radius": "50%",
+            "overflow": {
+              "clientWidth": 600,
+              "clientHeight": 600,
+              "scrollWidth": 600,
+              "scrollHeight": 600
+            },
+            "backdrop": {
+              "backgroundColor": "rgba(0, 0, 0, 0.82)",
+              "opacity": "1"
+            },
+            "surfaces": {
+              "ring": "rgb(230, 232, 236)",
+              "core": "rgb(250, 250, 250)"
+            },
+            "logo": {
+              "visible": true,
+              "complete": true,
+              "naturalWidth": 220,
+              "naturalHeight": 220,
+              "src": "mouse-update.svg",
+              "bounds": {
+                "x": 525,
+                "y": 325,
+                "width": 150,
+                "height": 150
+              }
+            },
+            "status": {
+              "text": "Owned phase installing",
+              "color": "rgb(36, 40, 49)",
+              "bounds": {
+                "x": 450,
+                "y": 500,
+                "width": 300,
+                "height": 30
+              }
+            },
+            "progress": {
+              "hidden": true,
+              "value": 0
+            },
+            "meter": {
+              "pathLength": "100",
+              "dasharray": "100 100",
+              "progressVisible": "true",
+              "opacity": ".92"
+            },
+            "controls": [
+              {
+                "selector": "#update-download",
+                "visible": false,
+                "hidden": true,
+                "disabled": false,
+                "label": "#update-download",
+                "bounds": {
+                  "x": 0,
+                  "y": 0,
+                  "width": 0,
+                  "height": 0
+                },
+                "radius": "0px",
+                "color": "rgb(36, 40, 49)",
+                "hit": {
+                  "ready": false,
+                  "x": 0,
+                  "y": 0
+                },
+                "text": "#update-download",
+                "svgCount": 1,
+                "segment": true,
+                "arcLabel": "#update-download",
+                "clipPath": "polygon(0% 0%,100% 0%,100% 100%,0% 100%)"
+              },
+              {
+                "selector": "#update-install",
+                "visible": false,
+                "hidden": true,
+                "disabled": false,
+                "label": "#update-install",
+                "bounds": {
+                  "x": 0,
+                  "y": 0,
+                  "width": 0,
+                  "height": 0
+                },
+                "radius": "0px",
+                "color": "rgb(36, 40, 49)",
+                "hit": {
+                  "ready": false,
+                  "x": 0,
+                  "y": 0
+                },
+                "text": "#update-install",
+                "svgCount": 1,
+                "segment": true,
+                "arcLabel": "#update-install",
+                "clipPath": "polygon(0% 0%,100% 0%,100% 100%,0% 100%)"
+              },
+              {
+                "selector": "#update-open",
+                "visible": false,
+                "hidden": true,
+                "disabled": false,
+                "label": "#update-open",
+                "bounds": {
+                  "x": 0,
+                  "y": 0,
+                  "width": 0,
+                  "height": 0
+                },
+                "radius": "0px",
+                "color": "rgb(36, 40, 49)",
+                "hit": {
+                  "ready": false,
+                  "x": 0,
+                  "y": 0
+                },
+                "text": "#update-open",
+                "svgCount": 1,
+                "segment": true,
+                "arcLabel": "#update-open",
+                "clipPath": "polygon(0% 0%,100% 0%,100% 100%,0% 100%)"
+              },
+              {
+                "selector": "#update-check",
+                "visible": true,
+                "hidden": false,
+                "disabled": true,
+                "label": "#update-check",
+                "bounds": {
+                  "x": 550,
+                  "y": 630,
+                  "width": 100,
+                  "height": 40
+                },
+                "radius": "0px",
+                "color": "rgb(36, 40, 49)",
+                "hit": {
+                  "ready": false,
+                  "x": 600,
+                  "y": 650
+                },
+                "text": "#update-check",
+                "svgCount": 1,
+                "segment": true,
+                "arcLabel": "#update-check",
+                "clipPath": "polygon(0% 0%,100% 0%,100% 100%,0% 100%)"
+              },
+              {
+                "selector": "#update-minimize",
+                "visible": true,
+                "hidden": false,
+                "disabled": false,
+                "label": "#update-minimize",
+                "bounds": {
+                  "x": 488,
+                  "y": 104,
+                  "width": 224,
+                  "height": 76
+                },
+                "radius": "0px",
+                "color": "rgb(36, 40, 49)",
+                "hit": {
+                  "ready": true,
+                  "x": 600,
+                  "y": 142
+                },
+                "text": "#update-minimize",
+                "svgCount": 1,
+                "segment": true,
+                "arcLabel": "#update-minimize",
+                "clipPath": "polygon(0% 0%,100% 0%,100% 100%,0% 100%)"
+              },
+              {
+                "selector": "#update-dialog [data-close-dialog]",
+                "visible": true,
+                "hidden": false,
+                "disabled": false,
+                "label": "#update-dialog [data-close-dialog]",
+                "bounds": {
+                  "x": 702,
+                  "y": 133,
+                  "width": 176,
+                  "height": 186
+                },
+                "radius": "0px",
+                "color": "rgb(36, 40, 49)",
+                "hit": {
+                  "ready": true,
+                  "x": 790,
+                  "y": 226
+                },
+                "text": "#update-dialog [data-close-dialog]",
+                "svgCount": 1,
+                "segment": true,
+                "arcLabel": "#update-dialog [data-close-dialog]",
+                "clipPath": "polygon(0% 0%,100% 0%,100% 100%,0% 100%)"
+              },
+              {
+                "selector": "#update-details-toggle",
+                "visible": true,
+                "hidden": false,
+                "disabled": false,
+                "label": "About this update",
+                "bounds": {
+                  "x": 322,
+                  "y": 133,
+                  "width": 176,
+                  "height": 186
+                },
+                "text": "About this update",
+                "svgCount": 1,
+                "segment": true,
+                "arcLabel": "About this update",
+                "clipPath": "polygon(0% 0%,100% 0%,100% 100%,0% 100%)",
+                "radius": "0px",
+                "hit": {
+                  "ready": true,
+                  "x": 410,
+                  "y": 226
+                }
+              }
+            ],
+            "platform": "win32",
+            "textControls": true,
+            "version": "6.0.65",
+            "choice": "light",
+            "selected": {
+              "whiteTone": 55,
+              "whiteTemperature": 0,
+              "blackTone": 55,
+              "blackTemperature": 0
+            }
+          },
+          {
+            "open": true,
+            "modal": true,
+            "phase": "error",
+            "theme": "light",
+            "appearance": {
+              "paneMode": "square",
+              "whiteTone": 55,
+              "themeTones": {
+                "light": {
+                  "whiteTone": 55,
+                  "whiteTemperature": 0,
+                  "blackTone": 55,
+                  "blackTemperature": 0
+                },
+                "dark": {
+                  "whiteTone": 0,
+                  "whiteTemperature": 0,
+                  "blackTone": 55,
+                  "blackTemperature": 0
+                },
+                "glass": {
+                  "whiteTone": 55,
+                  "whiteTemperature": 0,
+                  "blackTone": 55,
+                  "blackTemperature": 0
+                }
+              }
+            },
+            "bounds": {
+              "x": 300,
+              "y": 100,
+              "width": 600,
+              "height": 600
+            },
+            "viewport": {
+              "width": 1200,
+              "height": 820
+            },
+            "radius": "50%",
+            "overflow": {
+              "clientWidth": 600,
+              "clientHeight": 600,
+              "scrollWidth": 600,
+              "scrollHeight": 600
+            },
+            "backdrop": {
+              "backgroundColor": "rgba(0, 0, 0, 0.82)",
+              "opacity": "1"
+            },
+            "surfaces": {
+              "ring": "rgb(230, 232, 236)",
+              "core": "rgb(250, 250, 250)"
+            },
+            "logo": {
+              "visible": true,
+              "complete": true,
+              "naturalWidth": 220,
+              "naturalHeight": 220,
+              "src": "mouse-update.svg",
+              "bounds": {
+                "x": 525,
+                "y": 325,
+                "width": 150,
+                "height": 150
+              }
+            },
+            "status": {
+              "text": "Owned phase error",
+              "color": "rgb(36, 40, 49)",
+              "bounds": {
+                "x": 450,
+                "y": 500,
+                "width": 300,
+                "height": 30
+              }
+            },
+            "progress": {
+              "hidden": true,
+              "value": 0
+            },
+            "meter": {
+              "pathLength": "100",
+              "dasharray": "0 100",
+              "progressVisible": "false",
+              "opacity": "0"
+            },
+            "controls": [
+              {
+                "selector": "#update-download",
+                "visible": false,
+                "hidden": true,
+                "disabled": false,
+                "label": "#update-download",
+                "bounds": {
+                  "x": 0,
+                  "y": 0,
+                  "width": 0,
+                  "height": 0
+                },
+                "radius": "0px",
+                "color": "rgb(36, 40, 49)",
+                "hit": {
+                  "ready": false,
+                  "x": 0,
+                  "y": 0
+                },
+                "text": "#update-download",
+                "svgCount": 1,
+                "segment": true,
+                "arcLabel": "#update-download",
+                "clipPath": "polygon(0% 0%,100% 0%,100% 100%,0% 100%)"
+              },
+              {
+                "selector": "#update-install",
+                "visible": false,
+                "hidden": true,
+                "disabled": false,
+                "label": "#update-install",
+                "bounds": {
+                  "x": 0,
+                  "y": 0,
+                  "width": 0,
+                  "height": 0
+                },
+                "radius": "0px",
+                "color": "rgb(36, 40, 49)",
+                "hit": {
+                  "ready": false,
+                  "x": 0,
+                  "y": 0
+                },
+                "text": "#update-install",
+                "svgCount": 1,
+                "segment": true,
+                "arcLabel": "#update-install",
+                "clipPath": "polygon(0% 0%,100% 0%,100% 100%,0% 100%)"
+              },
+              {
+                "selector": "#update-open",
+                "visible": false,
+                "hidden": true,
+                "disabled": false,
+                "label": "#update-open",
+                "bounds": {
+                  "x": 0,
+                  "y": 0,
+                  "width": 0,
+                  "height": 0
+                },
+                "radius": "0px",
+                "color": "rgb(36, 40, 49)",
+                "hit": {
+                  "ready": false,
+                  "x": 0,
+                  "y": 0
+                },
+                "text": "#update-open",
+                "svgCount": 1,
+                "segment": true,
+                "arcLabel": "#update-open",
+                "clipPath": "polygon(0% 0%,100% 0%,100% 100%,0% 100%)"
+              },
+              {
+                "selector": "#update-check",
+                "visible": true,
+                "hidden": false,
+                "disabled": false,
+                "label": "#update-check",
+                "bounds": {
+                  "x": 550,
+                  "y": 630,
+                  "width": 100,
+                  "height": 40
+                },
+                "radius": "0px",
+                "color": "rgb(36, 40, 49)",
+                "hit": {
+                  "ready": true,
+                  "x": 600,
+                  "y": 650
+                },
+                "text": "#update-check",
+                "svgCount": 1,
+                "segment": true,
+                "arcLabel": "#update-check",
+                "clipPath": "polygon(0% 0%,100% 0%,100% 100%,0% 100%)"
+              },
+              {
+                "selector": "#update-minimize",
+                "visible": true,
+                "hidden": false,
+                "disabled": false,
+                "label": "#update-minimize",
+                "bounds": {
+                  "x": 488,
+                  "y": 104,
+                  "width": 224,
+                  "height": 76
+                },
+                "radius": "0px",
+                "color": "rgb(36, 40, 49)",
+                "hit": {
+                  "ready": true,
+                  "x": 600,
+                  "y": 142
+                },
+                "text": "#update-minimize",
+                "svgCount": 1,
+                "segment": true,
+                "arcLabel": "#update-minimize",
+                "clipPath": "polygon(0% 0%,100% 0%,100% 100%,0% 100%)"
+              },
+              {
+                "selector": "#update-dialog [data-close-dialog]",
+                "visible": true,
+                "hidden": false,
+                "disabled": false,
+                "label": "#update-dialog [data-close-dialog]",
+                "bounds": {
+                  "x": 702,
+                  "y": 133,
+                  "width": 176,
+                  "height": 186
+                },
+                "radius": "0px",
+                "color": "rgb(36, 40, 49)",
+                "hit": {
+                  "ready": true,
+                  "x": 790,
+                  "y": 226
+                },
+                "text": "#update-dialog [data-close-dialog]",
+                "svgCount": 1,
+                "segment": true,
+                "arcLabel": "#update-dialog [data-close-dialog]",
+                "clipPath": "polygon(0% 0%,100% 0%,100% 100%,0% 100%)"
+              },
+              {
+                "selector": "#update-details-toggle",
+                "visible": true,
+                "hidden": false,
+                "disabled": false,
+                "label": "About this update",
+                "bounds": {
+                  "x": 322,
+                  "y": 133,
+                  "width": 176,
+                  "height": 186
+                },
+                "text": "About this update",
+                "svgCount": 1,
+                "segment": true,
+                "arcLabel": "About this update",
+                "clipPath": "polygon(0% 0%,100% 0%,100% 100%,0% 100%)",
+                "radius": "0px",
+                "hit": {
+                  "ready": true,
+                  "x": 410,
+                  "y": 226
+                }
+              }
+            ],
+            "platform": "win32",
+            "textControls": true,
+            "version": "6.0.65",
+            "choice": "light",
+            "selected": {
+              "whiteTone": 55,
+              "whiteTemperature": 0,
+              "blackTone": 55,
+              "blackTemperature": 0
+            }
+          }
+        ]
+      },
+      {
+        "theme": "dark",
+        "states": [
+          {
+            "open": true,
+            "modal": true,
+            "phase": "current",
+            "theme": "dark",
+            "appearance": {
+              "paneMode": "square",
+              "whiteTone": 55,
+              "themeTones": {
+                "light": {
+                  "whiteTone": 55,
+                  "whiteTemperature": 0,
+                  "blackTone": 55,
+                  "blackTemperature": 0
+                },
+                "dark": {
+                  "whiteTone": 0,
+                  "whiteTemperature": 0,
+                  "blackTone": 55,
+                  "blackTemperature": 0
+                },
+                "glass": {
+                  "whiteTone": 55,
+                  "whiteTemperature": 0,
+                  "blackTone": 55,
+                  "blackTemperature": 0
+                }
+              }
+            },
+            "bounds": {
+              "x": 300,
+              "y": 100,
+              "width": 600,
+              "height": 600
+            },
+            "viewport": {
+              "width": 1200,
+              "height": 820
+            },
+            "radius": "50%",
+            "overflow": {
+              "clientWidth": 600,
+              "clientHeight": 600,
+              "scrollWidth": 600,
+              "scrollHeight": 600
+            },
+            "backdrop": {
+              "backgroundColor": "rgba(0, 0, 0, 0.82)",
+              "opacity": "1"
+            },
+            "surfaces": {
+              "ring": "rgb(34, 40, 50)",
+              "core": "rgb(21, 26, 34)"
+            },
+            "logo": {
+              "visible": true,
+              "complete": true,
+              "naturalWidth": 220,
+              "naturalHeight": 220,
+              "src": "mouse-update.svg",
+              "bounds": {
+                "x": 525,
+                "y": 325,
+                "width": 150,
+                "height": 150
+              }
+            },
+            "status": {
+              "text": "Owned phase current",
+              "color": "rgb(160, 160, 160)",
+              "bounds": {
+                "x": 450,
+                "y": 500,
+                "width": 300,
+                "height": 30
+              }
+            },
+            "progress": {
+              "hidden": true,
+              "value": 0
+            },
+            "meter": {
+              "pathLength": "100",
+              "dasharray": "0 100",
+              "progressVisible": "false",
+              "opacity": "0"
+            },
+            "controls": [
+              {
+                "selector": "#update-download",
+                "visible": false,
+                "hidden": true,
+                "disabled": false,
+                "label": "#update-download",
+                "bounds": {
+                  "x": 0,
+                  "y": 0,
+                  "width": 0,
+                  "height": 0
+                },
+                "radius": "0px",
+                "color": "rgb(160, 160, 160)",
+                "hit": {
+                  "ready": false,
+                  "x": 0,
+                  "y": 0
+                },
+                "text": "#update-download",
+                "svgCount": 1,
+                "segment": true,
+                "arcLabel": "#update-download",
+                "clipPath": "polygon(0% 0%,100% 0%,100% 100%,0% 100%)"
+              },
+              {
+                "selector": "#update-install",
+                "visible": false,
+                "hidden": true,
+                "disabled": false,
+                "label": "#update-install",
+                "bounds": {
+                  "x": 0,
+                  "y": 0,
+                  "width": 0,
+                  "height": 0
+                },
+                "radius": "0px",
+                "color": "rgb(160, 160, 160)",
+                "hit": {
+                  "ready": false,
+                  "x": 0,
+                  "y": 0
+                },
+                "text": "#update-install",
+                "svgCount": 1,
+                "segment": true,
+                "arcLabel": "#update-install",
+                "clipPath": "polygon(0% 0%,100% 0%,100% 100%,0% 100%)"
+              },
+              {
+                "selector": "#update-open",
+                "visible": false,
+                "hidden": true,
+                "disabled": false,
+                "label": "#update-open",
+                "bounds": {
+                  "x": 0,
+                  "y": 0,
+                  "width": 0,
+                  "height": 0
+                },
+                "radius": "0px",
+                "color": "rgb(160, 160, 160)",
+                "hit": {
+                  "ready": false,
+                  "x": 0,
+                  "y": 0
+                },
+                "text": "#update-open",
+                "svgCount": 1,
+                "segment": true,
+                "arcLabel": "#update-open",
+                "clipPath": "polygon(0% 0%,100% 0%,100% 100%,0% 100%)"
+              },
+              {
+                "selector": "#update-check",
+                "visible": true,
+                "hidden": false,
+                "disabled": false,
+                "label": "#update-check",
+                "bounds": {
+                  "x": 550,
+                  "y": 630,
+                  "width": 100,
+                  "height": 40
+                },
+                "radius": "0px",
+                "color": "rgb(160, 160, 160)",
+                "hit": {
+                  "ready": true,
+                  "x": 600,
+                  "y": 650
+                },
+                "text": "#update-check",
+                "svgCount": 1,
+                "segment": true,
+                "arcLabel": "#update-check",
+                "clipPath": "polygon(0% 0%,100% 0%,100% 100%,0% 100%)"
+              },
+              {
+                "selector": "#update-minimize",
+                "visible": true,
+                "hidden": false,
+                "disabled": false,
+                "label": "#update-minimize",
+                "bounds": {
+                  "x": 488,
+                  "y": 104,
+                  "width": 224,
+                  "height": 76
+                },
+                "radius": "0px",
+                "color": "rgb(160, 160, 160)",
+                "hit": {
+                  "ready": true,
+                  "x": 600,
+                  "y": 142
+                },
+                "text": "#update-minimize",
+                "svgCount": 1,
+                "segment": true,
+                "arcLabel": "#update-minimize",
+                "clipPath": "polygon(0% 0%,100% 0%,100% 100%,0% 100%)"
+              },
+              {
+                "selector": "#update-dialog [data-close-dialog]",
+                "visible": true,
+                "hidden": false,
+                "disabled": false,
+                "label": "#update-dialog [data-close-dialog]",
+                "bounds": {
+                  "x": 702,
+                  "y": 133,
+                  "width": 176,
+                  "height": 186
+                },
+                "radius": "0px",
+                "color": "rgb(160, 160, 160)",
+                "hit": {
+                  "ready": true,
+                  "x": 790,
+                  "y": 226
+                },
+                "text": "#update-dialog [data-close-dialog]",
+                "svgCount": 1,
+                "segment": true,
+                "arcLabel": "#update-dialog [data-close-dialog]",
+                "clipPath": "polygon(0% 0%,100% 0%,100% 100%,0% 100%)"
+              },
+              {
+                "selector": "#update-details-toggle",
+                "visible": true,
+                "hidden": false,
+                "disabled": false,
+                "label": "About this update",
+                "bounds": {
+                  "x": 322,
+                  "y": 133,
+                  "width": 176,
+                  "height": 186
+                },
+                "text": "About this update",
+                "svgCount": 1,
+                "segment": true,
+                "arcLabel": "About this update",
+                "clipPath": "polygon(0% 0%,100% 0%,100% 100%,0% 100%)",
+                "radius": "0px",
+                "hit": {
+                  "ready": true,
+                  "x": 410,
+                  "y": 226
+                }
+              }
+            ],
+            "platform": "win32",
+            "textControls": true,
+            "version": "6.0.65",
+            "choice": "dark",
+            "selected": {
+              "whiteTone": 0,
+              "whiteTemperature": 0,
+              "blackTone": 55,
+              "blackTemperature": 0
+            }
+          },
+          {
+            "open": true,
+            "modal": true,
+            "phase": "available",
+            "theme": "dark",
+            "appearance": {
+              "paneMode": "square",
+              "whiteTone": 55,
+              "themeTones": {
+                "light": {
+                  "whiteTone": 55,
+                  "whiteTemperature": 0,
+                  "blackTone": 55,
+                  "blackTemperature": 0
+                },
+                "dark": {
+                  "whiteTone": 0,
+                  "whiteTemperature": 0,
+                  "blackTone": 55,
+                  "blackTemperature": 0
+                },
+                "glass": {
+                  "whiteTone": 55,
+                  "whiteTemperature": 0,
+                  "blackTone": 55,
+                  "blackTemperature": 0
+                }
+              }
+            },
+            "bounds": {
+              "x": 300,
+              "y": 100,
+              "width": 600,
+              "height": 600
+            },
+            "viewport": {
+              "width": 1200,
+              "height": 820
+            },
+            "radius": "50%",
+            "overflow": {
+              "clientWidth": 600,
+              "clientHeight": 600,
+              "scrollWidth": 600,
+              "scrollHeight": 600
+            },
+            "backdrop": {
+              "backgroundColor": "rgba(0, 0, 0, 0.82)",
+              "opacity": "1"
+            },
+            "surfaces": {
+              "ring": "rgb(34, 40, 50)",
+              "core": "rgb(21, 26, 34)"
+            },
+            "logo": {
+              "visible": true,
+              "complete": true,
+              "naturalWidth": 220,
+              "naturalHeight": 220,
+              "src": "mouse-update.svg",
+              "bounds": {
+                "x": 525,
+                "y": 325,
+                "width": 150,
+                "height": 150
+              }
+            },
+            "status": {
+              "text": "Owned phase available",
+              "color": "rgb(160, 160, 160)",
+              "bounds": {
+                "x": 450,
+                "y": 500,
+                "width": 300,
+                "height": 30
+              }
+            },
+            "progress": {
+              "hidden": true,
+              "value": 0
+            },
+            "meter": {
+              "pathLength": "100",
+              "dasharray": "0 100",
+              "progressVisible": "false",
+              "opacity": "0"
+            },
+            "controls": [
+              {
+                "selector": "#update-download",
+                "visible": true,
+                "hidden": false,
+                "disabled": false,
+                "label": "#update-download",
+                "bounds": {
+                  "x": 450,
+                  "y": 600,
+                  "width": 100,
+                  "height": 40
+                },
+                "radius": "0px",
+                "color": "rgb(160, 160, 160)",
+                "hit": {
+                  "ready": true,
+                  "x": 500,
+                  "y": 620
+                },
+                "text": "#update-download",
+                "svgCount": 1,
+                "segment": true,
+                "arcLabel": "#update-download",
+                "clipPath": "polygon(0% 0%,100% 0%,100% 100%,0% 100%)"
+              },
+              {
+                "selector": "#update-install",
+                "visible": false,
+                "hidden": true,
+                "disabled": false,
+                "label": "#update-install",
+                "bounds": {
+                  "x": 0,
+                  "y": 0,
+                  "width": 0,
+                  "height": 0
+                },
+                "radius": "0px",
+                "color": "rgb(160, 160, 160)",
+                "hit": {
+                  "ready": false,
+                  "x": 0,
+                  "y": 0
+                },
+                "text": "#update-install",
+                "svgCount": 1,
+                "segment": true,
+                "arcLabel": "#update-install",
+                "clipPath": "polygon(0% 0%,100% 0%,100% 100%,0% 100%)"
+              },
+              {
+                "selector": "#update-open",
+                "visible": false,
+                "hidden": true,
+                "disabled": false,
+                "label": "#update-open",
+                "bounds": {
+                  "x": 0,
+                  "y": 0,
+                  "width": 0,
+                  "height": 0
+                },
+                "radius": "0px",
+                "color": "rgb(160, 160, 160)",
+                "hit": {
+                  "ready": false,
+                  "x": 0,
+                  "y": 0
+                },
+                "text": "#update-open",
+                "svgCount": 1,
+                "segment": true,
+                "arcLabel": "#update-open",
+                "clipPath": "polygon(0% 0%,100% 0%,100% 100%,0% 100%)"
+              },
+              {
+                "selector": "#update-check",
+                "visible": true,
+                "hidden": false,
+                "disabled": false,
+                "label": "#update-check",
+                "bounds": {
+                  "x": 650,
+                  "y": 600,
+                  "width": 100,
+                  "height": 40
+                },
+                "radius": "0px",
+                "color": "rgb(160, 160, 160)",
+                "hit": {
+                  "ready": true,
+                  "x": 700,
+                  "y": 620
+                },
+                "text": "#update-check",
+                "svgCount": 1,
+                "segment": true,
+                "arcLabel": "#update-check",
+                "clipPath": "polygon(0% 0%,100% 0%,100% 100%,0% 100%)"
+              },
+              {
+                "selector": "#update-minimize",
+                "visible": true,
+                "hidden": false,
+                "disabled": false,
+                "label": "#update-minimize",
+                "bounds": {
+                  "x": 488,
+                  "y": 104,
+                  "width": 224,
+                  "height": 76
+                },
+                "radius": "0px",
+                "color": "rgb(160, 160, 160)",
+                "hit": {
+                  "ready": true,
+                  "x": 600,
+                  "y": 142
+                },
+                "text": "#update-minimize",
+                "svgCount": 1,
+                "segment": true,
+                "arcLabel": "#update-minimize",
+                "clipPath": "polygon(0% 0%,100% 0%,100% 100%,0% 100%)"
+              },
+              {
+                "selector": "#update-dialog [data-close-dialog]",
+                "visible": true,
+                "hidden": false,
+                "disabled": false,
+                "label": "#update-dialog [data-close-dialog]",
+                "bounds": {
+                  "x": 702,
+                  "y": 133,
+                  "width": 176,
+                  "height": 186
+                },
+                "radius": "0px",
+                "color": "rgb(160, 160, 160)",
+                "hit": {
+                  "ready": true,
+                  "x": 790,
+                  "y": 226
+                },
+                "text": "#update-dialog [data-close-dialog]",
+                "svgCount": 1,
+                "segment": true,
+                "arcLabel": "#update-dialog [data-close-dialog]",
+                "clipPath": "polygon(0% 0%,100% 0%,100% 100%,0% 100%)"
+              },
+              {
+                "selector": "#update-details-toggle",
+                "visible": true,
+                "hidden": false,
+                "disabled": false,
+                "label": "About this update",
+                "bounds": {
+                  "x": 322,
+                  "y": 133,
+                  "width": 176,
+                  "height": 186
+                },
+                "text": "About this update",
+                "svgCount": 1,
+                "segment": true,
+                "arcLabel": "About this update",
+                "clipPath": "polygon(0% 0%,100% 0%,100% 100%,0% 100%)",
+                "radius": "0px",
+                "hit": {
+                  "ready": true,
+                  "x": 410,
+                  "y": 226
+                }
+              }
+            ],
+            "platform": "win32",
+            "textControls": true,
+            "version": "6.0.65",
+            "choice": "dark",
+            "selected": {
+              "whiteTone": 0,
+              "whiteTemperature": 0,
+              "blackTone": 55,
+              "blackTemperature": 0
+            }
+          },
+          {
+            "open": true,
+            "modal": true,
+            "phase": "downloading",
+            "theme": "dark",
+            "appearance": {
+              "paneMode": "square",
+              "whiteTone": 55,
+              "themeTones": {
+                "light": {
+                  "whiteTone": 55,
+                  "whiteTemperature": 0,
+                  "blackTone": 55,
+                  "blackTemperature": 0
+                },
+                "dark": {
+                  "whiteTone": 0,
+                  "whiteTemperature": 0,
+                  "blackTone": 55,
+                  "blackTemperature": 0
+                },
+                "glass": {
+                  "whiteTone": 55,
+                  "whiteTemperature": 0,
+                  "blackTone": 55,
+                  "blackTemperature": 0
+                }
+              }
+            },
+            "bounds": {
+              "x": 300,
+              "y": 100,
+              "width": 600,
+              "height": 600
+            },
+            "viewport": {
+              "width": 1200,
+              "height": 820
+            },
+            "radius": "50%",
+            "overflow": {
+              "clientWidth": 600,
+              "clientHeight": 600,
+              "scrollWidth": 600,
+              "scrollHeight": 600
+            },
+            "backdrop": {
+              "backgroundColor": "rgba(0, 0, 0, 0.82)",
+              "opacity": "1"
+            },
+            "surfaces": {
+              "ring": "rgb(34, 40, 50)",
+              "core": "rgb(21, 26, 34)"
+            },
+            "logo": {
+              "visible": true,
+              "complete": true,
+              "naturalWidth": 220,
+              "naturalHeight": 220,
+              "src": "mouse-update.svg",
+              "bounds": {
+                "x": 525,
+                "y": 325,
+                "width": 150,
+                "height": 150
+              }
+            },
+            "status": {
+              "text": "Owned phase downloading",
+              "color": "rgb(160, 160, 160)",
+              "bounds": {
+                "x": 450,
+                "y": 500,
+                "width": 300,
+                "height": 30
+              }
+            },
+            "progress": {
+              "hidden": false,
+              "value": 46
+            },
+            "meter": {
+              "pathLength": "100",
+              "dasharray": "46 100",
+              "progressVisible": "true",
+              "opacity": ".92"
+            },
+            "controls": [
+              {
+                "selector": "#update-download",
+                "visible": false,
+                "hidden": true,
+                "disabled": false,
+                "label": "#update-download",
+                "bounds": {
+                  "x": 0,
+                  "y": 0,
+                  "width": 0,
+                  "height": 0
+                },
+                "radius": "0px",
+                "color": "rgb(160, 160, 160)",
+                "hit": {
+                  "ready": false,
+                  "x": 0,
+                  "y": 0
+                },
+                "text": "#update-download",
+                "svgCount": 1,
+                "segment": true,
+                "arcLabel": "#update-download",
+                "clipPath": "polygon(0% 0%,100% 0%,100% 100%,0% 100%)"
+              },
+              {
+                "selector": "#update-install",
+                "visible": false,
+                "hidden": true,
+                "disabled": false,
+                "label": "#update-install",
+                "bounds": {
+                  "x": 0,
+                  "y": 0,
+                  "width": 0,
+                  "height": 0
+                },
+                "radius": "0px",
+                "color": "rgb(160, 160, 160)",
+                "hit": {
+                  "ready": false,
+                  "x": 0,
+                  "y": 0
+                },
+                "text": "#update-install",
+                "svgCount": 1,
+                "segment": true,
+                "arcLabel": "#update-install",
+                "clipPath": "polygon(0% 0%,100% 0%,100% 100%,0% 100%)"
+              },
+              {
+                "selector": "#update-open",
+                "visible": false,
+                "hidden": true,
+                "disabled": false,
+                "label": "#update-open",
+                "bounds": {
+                  "x": 0,
+                  "y": 0,
+                  "width": 0,
+                  "height": 0
+                },
+                "radius": "0px",
+                "color": "rgb(160, 160, 160)",
+                "hit": {
+                  "ready": false,
+                  "x": 0,
+                  "y": 0
+                },
+                "text": "#update-open",
+                "svgCount": 1,
+                "segment": true,
+                "arcLabel": "#update-open",
+                "clipPath": "polygon(0% 0%,100% 0%,100% 100%,0% 100%)"
+              },
+              {
+                "selector": "#update-check",
+                "visible": true,
+                "hidden": false,
+                "disabled": true,
+                "label": "#update-check",
+                "bounds": {
+                  "x": 550,
+                  "y": 630,
+                  "width": 100,
+                  "height": 40
+                },
+                "radius": "0px",
+                "color": "rgb(160, 160, 160)",
+                "hit": {
+                  "ready": false,
+                  "x": 600,
+                  "y": 650
+                },
+                "text": "#update-check",
+                "svgCount": 1,
+                "segment": true,
+                "arcLabel": "#update-check",
+                "clipPath": "polygon(0% 0%,100% 0%,100% 100%,0% 100%)"
+              },
+              {
+                "selector": "#update-minimize",
+                "visible": true,
+                "hidden": false,
+                "disabled": false,
+                "label": "#update-minimize",
+                "bounds": {
+                  "x": 488,
+                  "y": 104,
+                  "width": 224,
+                  "height": 76
+                },
+                "radius": "0px",
+                "color": "rgb(160, 160, 160)",
+                "hit": {
+                  "ready": true,
+                  "x": 600,
+                  "y": 142
+                },
+                "text": "#update-minimize",
+                "svgCount": 1,
+                "segment": true,
+                "arcLabel": "#update-minimize",
+                "clipPath": "polygon(0% 0%,100% 0%,100% 100%,0% 100%)"
+              },
+              {
+                "selector": "#update-dialog [data-close-dialog]",
+                "visible": true,
+                "hidden": false,
+                "disabled": false,
+                "label": "#update-dialog [data-close-dialog]",
+                "bounds": {
+                  "x": 702,
+                  "y": 133,
+                  "width": 176,
+                  "height": 186
+                },
+                "radius": "0px",
+                "color": "rgb(160, 160, 160)",
+                "hit": {
+                  "ready": true,
+                  "x": 790,
+                  "y": 226
+                },
+                "text": "#update-dialog [data-close-dialog]",
+                "svgCount": 1,
+                "segment": true,
+                "arcLabel": "#update-dialog [data-close-dialog]",
+                "clipPath": "polygon(0% 0%,100% 0%,100% 100%,0% 100%)"
+              },
+              {
+                "selector": "#update-details-toggle",
+                "visible": true,
+                "hidden": false,
+                "disabled": false,
+                "label": "About this update",
+                "bounds": {
+                  "x": 322,
+                  "y": 133,
+                  "width": 176,
+                  "height": 186
+                },
+                "text": "About this update",
+                "svgCount": 1,
+                "segment": true,
+                "arcLabel": "About this update",
+                "clipPath": "polygon(0% 0%,100% 0%,100% 100%,0% 100%)",
+                "radius": "0px",
+                "hit": {
+                  "ready": true,
+                  "x": 410,
+                  "y": 226
+                }
+              }
+            ],
+            "platform": "win32",
+            "textControls": true,
+            "version": "6.0.65",
+            "choice": "dark",
+            "selected": {
+              "whiteTone": 0,
+              "whiteTemperature": 0,
+              "blackTone": 55,
+              "blackTemperature": 0
+            }
+          },
+          {
+            "open": true,
+            "modal": true,
+            "phase": "ready",
+            "theme": "dark",
+            "appearance": {
+              "paneMode": "square",
+              "whiteTone": 55,
+              "themeTones": {
+                "light": {
+                  "whiteTone": 55,
+                  "whiteTemperature": 0,
+                  "blackTone": 55,
+                  "blackTemperature": 0
+                },
+                "dark": {
+                  "whiteTone": 0,
+                  "whiteTemperature": 0,
+                  "blackTone": 55,
+                  "blackTemperature": 0
+                },
+                "glass": {
+                  "whiteTone": 55,
+                  "whiteTemperature": 0,
+                  "blackTone": 55,
+                  "blackTemperature": 0
+                }
+              }
+            },
+            "bounds": {
+              "x": 300,
+              "y": 100,
+              "width": 600,
+              "height": 600
+            },
+            "viewport": {
+              "width": 1200,
+              "height": 820
+            },
+            "radius": "50%",
+            "overflow": {
+              "clientWidth": 600,
+              "clientHeight": 600,
+              "scrollWidth": 600,
+              "scrollHeight": 600
+            },
+            "backdrop": {
+              "backgroundColor": "rgba(0, 0, 0, 0.82)",
+              "opacity": "1"
+            },
+            "surfaces": {
+              "ring": "rgb(34, 40, 50)",
+              "core": "rgb(21, 26, 34)"
+            },
+            "logo": {
+              "visible": true,
+              "complete": true,
+              "naturalWidth": 220,
+              "naturalHeight": 220,
+              "src": "mouse-update.svg",
+              "bounds": {
+                "x": 525,
+                "y": 325,
+                "width": 150,
+                "height": 150
+              }
+            },
+            "status": {
+              "text": "Owned phase ready",
+              "color": "rgb(160, 160, 160)",
+              "bounds": {
+                "x": 450,
+                "y": 500,
+                "width": 300,
+                "height": 30
+              }
+            },
+            "progress": {
+              "hidden": true,
+              "value": 0
+            },
+            "meter": {
+              "pathLength": "100",
+              "dasharray": "100 100",
+              "progressVisible": "true",
+              "opacity": ".92"
+            },
+            "controls": [
+              {
+                "selector": "#update-download",
+                "visible": false,
+                "hidden": true,
+                "disabled": false,
+                "label": "#update-download",
+                "bounds": {
+                  "x": 0,
+                  "y": 0,
+                  "width": 0,
+                  "height": 0
+                },
+                "radius": "0px",
+                "color": "rgb(160, 160, 160)",
+                "hit": {
+                  "ready": false,
+                  "x": 0,
+                  "y": 0
+                },
+                "text": "#update-download",
+                "svgCount": 1,
+                "segment": true,
+                "arcLabel": "#update-download",
+                "clipPath": "polygon(0% 0%,100% 0%,100% 100%,0% 100%)"
+              },
+              {
+                "selector": "#update-install",
+                "visible": true,
+                "hidden": false,
+                "disabled": false,
+                "label": "#update-install",
+                "bounds": {
+                  "x": 390,
+                  "y": 560,
+                  "width": 100,
+                  "height": 40
+                },
+                "radius": "0px",
+                "color": "rgb(160, 160, 160)",
+                "hit": {
+                  "ready": true,
+                  "x": 440,
+                  "y": 580
+                },
+                "text": "#update-install",
+                "svgCount": 1,
+                "segment": true,
+                "arcLabel": "#update-install",
+                "clipPath": "polygon(0% 0%,100% 0%,100% 100%,0% 100%)"
+              },
+              {
+                "selector": "#update-open",
+                "visible": true,
+                "hidden": false,
+                "disabled": false,
+                "label": "#update-open",
+                "bounds": {
+                  "x": 550,
+                  "y": 630,
+                  "width": 100,
+                  "height": 40
+                },
+                "radius": "0px",
+                "color": "rgb(160, 160, 160)",
+                "hit": {
+                  "ready": true,
+                  "x": 600,
+                  "y": 650
+                },
+                "text": "#update-open",
+                "svgCount": 1,
+                "segment": true,
+                "arcLabel": "#update-open",
+                "clipPath": "polygon(0% 0%,100% 0%,100% 100%,0% 100%)"
+              },
+              {
+                "selector": "#update-check",
+                "visible": true,
+                "hidden": false,
+                "disabled": false,
+                "label": "#update-check",
+                "bounds": {
+                  "x": 710,
+                  "y": 560,
+                  "width": 100,
+                  "height": 40
+                },
+                "radius": "0px",
+                "color": "rgb(160, 160, 160)",
+                "hit": {
+                  "ready": true,
+                  "x": 760,
+                  "y": 580
+                },
+                "text": "#update-check",
+                "svgCount": 1,
+                "segment": true,
+                "arcLabel": "#update-check",
+                "clipPath": "polygon(0% 0%,100% 0%,100% 100%,0% 100%)"
+              },
+              {
+                "selector": "#update-minimize",
+                "visible": true,
+                "hidden": false,
+                "disabled": false,
+                "label": "#update-minimize",
+                "bounds": {
+                  "x": 488,
+                  "y": 104,
+                  "width": 224,
+                  "height": 76
+                },
+                "radius": "0px",
+                "color": "rgb(160, 160, 160)",
+                "hit": {
+                  "ready": true,
+                  "x": 600,
+                  "y": 142
+                },
+                "text": "#update-minimize",
+                "svgCount": 1,
+                "segment": true,
+                "arcLabel": "#update-minimize",
+                "clipPath": "polygon(0% 0%,100% 0%,100% 100%,0% 100%)"
+              },
+              {
+                "selector": "#update-dialog [data-close-dialog]",
+                "visible": true,
+                "hidden": false,
+                "disabled": false,
+                "label": "#update-dialog [data-close-dialog]",
+                "bounds": {
+                  "x": 702,
+                  "y": 133,
+                  "width": 176,
+                  "height": 186
+                },
+                "radius": "0px",
+                "color": "rgb(160, 160, 160)",
+                "hit": {
+                  "ready": true,
+                  "x": 790,
+                  "y": 226
+                },
+                "text": "#update-dialog [data-close-dialog]",
+                "svgCount": 1,
+                "segment": true,
+                "arcLabel": "#update-dialog [data-close-dialog]",
+                "clipPath": "polygon(0% 0%,100% 0%,100% 100%,0% 100%)"
+              },
+              {
+                "selector": "#update-details-toggle",
+                "visible": true,
+                "hidden": false,
+                "disabled": false,
+                "label": "About this update",
+                "bounds": {
+                  "x": 322,
+                  "y": 133,
+                  "width": 176,
+                  "height": 186
+                },
+                "text": "About this update",
+                "svgCount": 1,
+                "segment": true,
+                "arcLabel": "About this update",
+                "clipPath": "polygon(0% 0%,100% 0%,100% 100%,0% 100%)",
+                "radius": "0px",
+                "hit": {
+                  "ready": true,
+                  "x": 410,
+                  "y": 226
+                }
+              }
+            ],
+            "platform": "win32",
+            "textControls": true,
+            "version": "6.0.65",
+            "choice": "dark",
+            "selected": {
+              "whiteTone": 0,
+              "whiteTemperature": 0,
+              "blackTone": 55,
+              "blackTemperature": 0
+            }
+          },
+          {
+            "open": true,
+            "modal": true,
+            "phase": "installing",
+            "theme": "dark",
+            "appearance": {
+              "paneMode": "square",
+              "whiteTone": 55,
+              "themeTones": {
+                "light": {
+                  "whiteTone": 55,
+                  "whiteTemperature": 0,
+                  "blackTone": 55,
+                  "blackTemperature": 0
+                },
+                "dark": {
+                  "whiteTone": 0,
+                  "whiteTemperature": 0,
+                  "blackTone": 55,
+                  "blackTemperature": 0
+                },
+                "glass": {
+                  "whiteTone": 55,
+                  "whiteTemperature": 0,
+                  "blackTone": 55,
+                  "blackTemperature": 0
+                }
+              }
+            },
+            "bounds": {
+              "x": 300,
+              "y": 100,
+              "width": 600,
+              "height": 600
+            },
+            "viewport": {
+              "width": 1200,
+              "height": 820
+            },
+            "radius": "50%",
+            "overflow": {
+              "clientWidth": 600,
+              "clientHeight": 600,
+              "scrollWidth": 600,
+              "scrollHeight": 600
+            },
+            "backdrop": {
+              "backgroundColor": "rgba(0, 0, 0, 0.82)",
+              "opacity": "1"
+            },
+            "surfaces": {
+              "ring": "rgb(34, 40, 50)",
+              "core": "rgb(21, 26, 34)"
+            },
+            "logo": {
+              "visible": true,
+              "complete": true,
+              "naturalWidth": 220,
+              "naturalHeight": 220,
+              "src": "mouse-update.svg",
+              "bounds": {
+                "x": 525,
+                "y": 325,
+                "width": 150,
+                "height": 150
+              }
+            },
+            "status": {
+              "text": "Owned phase installing",
+              "color": "rgb(160, 160, 160)",
+              "bounds": {
+                "x": 450,
+                "y": 500,
+                "width": 300,
+                "height": 30
+              }
+            },
+            "progress": {
+              "hidden": true,
+              "value": 0
+            },
+            "meter": {
+              "pathLength": "100",
+              "dasharray": "100 100",
+              "progressVisible": "true",
+              "opacity": ".92"
+            },
+            "controls": [
+              {
+                "selector": "#update-download",
+                "visible": false,
+                "hidden": true,
+                "disabled": false,
+                "label": "#update-download",
+                "bounds": {
+                  "x": 0,
+                  "y": 0,
+                  "width": 0,
+                  "height": 0
+                },
+                "radius": "0px",
+                "color": "rgb(160, 160, 160)",
+                "hit": {
+                  "ready": false,
+                  "x": 0,
+                  "y": 0
+                },
+                "text": "#update-download",
+                "svgCount": 1,
+                "segment": true,
+                "arcLabel": "#update-download",
+                "clipPath": "polygon(0% 0%,100% 0%,100% 100%,0% 100%)"
+              },
+              {
+                "selector": "#update-install",
+                "visible": false,
+                "hidden": true,
+                "disabled": false,
+                "label": "#update-install",
+                "bounds": {
+                  "x": 0,
+                  "y": 0,
+                  "width": 0,
+                  "height": 0
+                },
+                "radius": "0px",
+                "color": "rgb(160, 160, 160)",
+                "hit": {
+                  "ready": false,
+                  "x": 0,
+                  "y": 0
+                },
+                "text": "#update-install",
+                "svgCount": 1,
+                "segment": true,
+                "arcLabel": "#update-install",
+                "clipPath": "polygon(0% 0%,100% 0%,100% 100%,0% 100%)"
+              },
+              {
+                "selector": "#update-open",
+                "visible": false,
+                "hidden": true,
+                "disabled": false,
+                "label": "#update-open",
+                "bounds": {
+                  "x": 0,
+                  "y": 0,
+                  "width": 0,
+                  "height": 0
+                },
+                "radius": "0px",
+                "color": "rgb(160, 160, 160)",
+                "hit": {
+                  "ready": false,
+                  "x": 0,
+                  "y": 0
+                },
+                "text": "#update-open",
+                "svgCount": 1,
+                "segment": true,
+                "arcLabel": "#update-open",
+                "clipPath": "polygon(0% 0%,100% 0%,100% 100%,0% 100%)"
+              },
+              {
+                "selector": "#update-check",
+                "visible": true,
+                "hidden": false,
+                "disabled": true,
+                "label": "#update-check",
+                "bounds": {
+                  "x": 550,
+                  "y": 630,
+                  "width": 100,
+                  "height": 40
+                },
+                "radius": "0px",
+                "color": "rgb(160, 160, 160)",
+                "hit": {
+                  "ready": false,
+                  "x": 600,
+                  "y": 650
+                },
+                "text": "#update-check",
+                "svgCount": 1,
+                "segment": true,
+                "arcLabel": "#update-check",
+                "clipPath": "polygon(0% 0%,100% 0%,100% 100%,0% 100%)"
+              },
+              {
+                "selector": "#update-minimize",
+                "visible": true,
+                "hidden": false,
+                "disabled": false,
+                "label": "#update-minimize",
+                "bounds": {
+                  "x": 488,
+                  "y": 104,
+                  "width": 224,
+                  "height": 76
+                },
+                "radius": "0px",
+                "color": "rgb(160, 160, 160)",
+                "hit": {
+                  "ready": true,
+                  "x": 600,
+                  "y": 142
+                },
+                "text": "#update-minimize",
+                "svgCount": 1,
+                "segment": true,
+                "arcLabel": "#update-minimize",
+                "clipPath": "polygon(0% 0%,100% 0%,100% 100%,0% 100%)"
+              },
+              {
+                "selector": "#update-dialog [data-close-dialog]",
+                "visible": true,
+                "hidden": false,
+                "disabled": false,
+                "label": "#update-dialog [data-close-dialog]",
+                "bounds": {
+                  "x": 702,
+                  "y": 133,
+                  "width": 176,
+                  "height": 186
+                },
+                "radius": "0px",
+                "color": "rgb(160, 160, 160)",
+                "hit": {
+                  "ready": true,
+                  "x": 790,
+                  "y": 226
+                },
+                "text": "#update-dialog [data-close-dialog]",
+                "svgCount": 1,
+                "segment": true,
+                "arcLabel": "#update-dialog [data-close-dialog]",
+                "clipPath": "polygon(0% 0%,100% 0%,100% 100%,0% 100%)"
+              },
+              {
+                "selector": "#update-details-toggle",
+                "visible": true,
+                "hidden": false,
+                "disabled": false,
+                "label": "About this update",
+                "bounds": {
+                  "x": 322,
+                  "y": 133,
+                  "width": 176,
+                  "height": 186
+                },
+                "text": "About this update",
+                "svgCount": 1,
+                "segment": true,
+                "arcLabel": "About this update",
+                "clipPath": "polygon(0% 0%,100% 0%,100% 100%,0% 100%)",
+                "radius": "0px",
+                "hit": {
+                  "ready": true,
+                  "x": 410,
+                  "y": 226
+                }
+              }
+            ],
+            "platform": "win32",
+            "textControls": true,
+            "version": "6.0.65",
+            "choice": "dark",
+            "selected": {
+              "whiteTone": 0,
+              "whiteTemperature": 0,
+              "blackTone": 55,
+              "blackTemperature": 0
+            }
+          },
+          {
+            "open": true,
+            "modal": true,
+            "phase": "error",
+            "theme": "dark",
+            "appearance": {
+              "paneMode": "square",
+              "whiteTone": 55,
+              "themeTones": {
+                "light": {
+                  "whiteTone": 55,
+                  "whiteTemperature": 0,
+                  "blackTone": 55,
+                  "blackTemperature": 0
+                },
+                "dark": {
+                  "whiteTone": 0,
+                  "whiteTemperature": 0,
+                  "blackTone": 55,
+                  "blackTemperature": 0
+                },
+                "glass": {
+                  "whiteTone": 55,
+                  "whiteTemperature": 0,
+                  "blackTone": 55,
+                  "blackTemperature": 0
+                }
+              }
+            },
+            "bounds": {
+              "x": 300,
+              "y": 100,
+              "width": 600,
+              "height": 600
+            },
+            "viewport": {
+              "width": 1200,
+              "height": 820
+            },
+            "radius": "50%",
+            "overflow": {
+              "clientWidth": 600,
+              "clientHeight": 600,
+              "scrollWidth": 600,
+              "scrollHeight": 600
+            },
+            "backdrop": {
+              "backgroundColor": "rgba(0, 0, 0, 0.82)",
+              "opacity": "1"
+            },
+            "surfaces": {
+              "ring": "rgb(34, 40, 50)",
+              "core": "rgb(21, 26, 34)"
+            },
+            "logo": {
+              "visible": true,
+              "complete": true,
+              "naturalWidth": 220,
+              "naturalHeight": 220,
+              "src": "mouse-update.svg",
+              "bounds": {
+                "x": 525,
+                "y": 325,
+                "width": 150,
+                "height": 150
+              }
+            },
+            "status": {
+              "text": "Owned phase error",
+              "color": "rgb(160, 160, 160)",
+              "bounds": {
+                "x": 450,
+                "y": 500,
+                "width": 300,
+                "height": 30
+              }
+            },
+            "progress": {
+              "hidden": true,
+              "value": 0
+            },
+            "meter": {
+              "pathLength": "100",
+              "dasharray": "0 100",
+              "progressVisible": "false",
+              "opacity": "0"
+            },
+            "controls": [
+              {
+                "selector": "#update-download",
+                "visible": false,
+                "hidden": true,
+                "disabled": false,
+                "label": "#update-download",
+                "bounds": {
+                  "x": 0,
+                  "y": 0,
+                  "width": 0,
+                  "height": 0
+                },
+                "radius": "0px",
+                "color": "rgb(160, 160, 160)",
+                "hit": {
+                  "ready": false,
+                  "x": 0,
+                  "y": 0
+                },
+                "text": "#update-download",
+                "svgCount": 1,
+                "segment": true,
+                "arcLabel": "#update-download",
+                "clipPath": "polygon(0% 0%,100% 0%,100% 100%,0% 100%)"
+              },
+              {
+                "selector": "#update-install",
+                "visible": false,
+                "hidden": true,
+                "disabled": false,
+                "label": "#update-install",
+                "bounds": {
+                  "x": 0,
+                  "y": 0,
+                  "width": 0,
+                  "height": 0
+                },
+                "radius": "0px",
+                "color": "rgb(160, 160, 160)",
+                "hit": {
+                  "ready": false,
+                  "x": 0,
+                  "y": 0
+                },
+                "text": "#update-install",
+                "svgCount": 1,
+                "segment": true,
+                "arcLabel": "#update-install",
+                "clipPath": "polygon(0% 0%,100% 0%,100% 100%,0% 100%)"
+              },
+              {
+                "selector": "#update-open",
+                "visible": false,
+                "hidden": true,
+                "disabled": false,
+                "label": "#update-open",
+                "bounds": {
+                  "x": 0,
+                  "y": 0,
+                  "width": 0,
+                  "height": 0
+                },
+                "radius": "0px",
+                "color": "rgb(160, 160, 160)",
+                "hit": {
+                  "ready": false,
+                  "x": 0,
+                  "y": 0
+                },
+                "text": "#update-open",
+                "svgCount": 1,
+                "segment": true,
+                "arcLabel": "#update-open",
+                "clipPath": "polygon(0% 0%,100% 0%,100% 100%,0% 100%)"
+              },
+              {
+                "selector": "#update-check",
+                "visible": true,
+                "hidden": false,
+                "disabled": false,
+                "label": "#update-check",
+                "bounds": {
+                  "x": 550,
+                  "y": 630,
+                  "width": 100,
+                  "height": 40
+                },
+                "radius": "0px",
+                "color": "rgb(160, 160, 160)",
+                "hit": {
+                  "ready": true,
+                  "x": 600,
+                  "y": 650
+                },
+                "text": "#update-check",
+                "svgCount": 1,
+                "segment": true,
+                "arcLabel": "#update-check",
+                "clipPath": "polygon(0% 0%,100% 0%,100% 100%,0% 100%)"
+              },
+              {
+                "selector": "#update-minimize",
+                "visible": true,
+                "hidden": false,
+                "disabled": false,
+                "label": "#update-minimize",
+                "bounds": {
+                  "x": 488,
+                  "y": 104,
+                  "width": 224,
+                  "height": 76
+                },
+                "radius": "0px",
+                "color": "rgb(160, 160, 160)",
+                "hit": {
+                  "ready": true,
+                  "x": 600,
+                  "y": 142
+                },
+                "text": "#update-minimize",
+                "svgCount": 1,
+                "segment": true,
+                "arcLabel": "#update-minimize",
+                "clipPath": "polygon(0% 0%,100% 0%,100% 100%,0% 100%)"
+              },
+              {
+                "selector": "#update-dialog [data-close-dialog]",
+                "visible": true,
+                "hidden": false,
+                "disabled": false,
+                "label": "#update-dialog [data-close-dialog]",
+                "bounds": {
+                  "x": 702,
+                  "y": 133,
+                  "width": 176,
+                  "height": 186
+                },
+                "radius": "0px",
+                "color": "rgb(160, 160, 160)",
+                "hit": {
+                  "ready": true,
+                  "x": 790,
+                  "y": 226
+                },
+                "text": "#update-dialog [data-close-dialog]",
+                "svgCount": 1,
+                "segment": true,
+                "arcLabel": "#update-dialog [data-close-dialog]",
+                "clipPath": "polygon(0% 0%,100% 0%,100% 100%,0% 100%)"
+              },
+              {
+                "selector": "#update-details-toggle",
+                "visible": true,
+                "hidden": false,
+                "disabled": false,
+                "label": "About this update",
+                "bounds": {
+                  "x": 322,
+                  "y": 133,
+                  "width": 176,
+                  "height": 186
+                },
+                "text": "About this update",
+                "svgCount": 1,
+                "segment": true,
+                "arcLabel": "About this update",
+                "clipPath": "polygon(0% 0%,100% 0%,100% 100%,0% 100%)",
+                "radius": "0px",
+                "hit": {
+                  "ready": true,
+                  "x": 410,
+                  "y": 226
+                }
+              }
+            ],
+            "platform": "win32",
+            "textControls": true,
+            "version": "6.0.65",
+            "choice": "dark",
+            "selected": {
+              "whiteTone": 0,
+              "whiteTemperature": 0,
+              "blackTone": 55,
+              "blackTemperature": 0
+            }
+          }
+        ]
+      }
+    ]
+  },
+  "selectedCalls": [
+    "#settings-white-tone",
+    "#settings-white-tone",
+    "#settings-white-tone",
+    "#settings-white-tone",
+    "#settings-white-tone"
+  ]
+}

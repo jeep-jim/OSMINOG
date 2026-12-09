@@ -1,0 +1,71 @@
+{
+  "schema": 1,
+  "parent": "d7f009d0d56248060166698b7795d2bd4d7ea5e7",
+  "sourceAndPackagedPathSetsEqualOriginal80": true,
+  "filesExcludingThisManifest": {
+    "README.md": {
+      "bytes": 3738,
+      "sha256": "f94536f1241ce449ab3b92b709d0cdbbb98d6d8d558a4fd129bf06ff6808d36a"
+    },
+    "baseline.json.gz": {
+      "bytes": 74700,
+      "sha256": "3330ab86936be1df90a450c1794a9ae60ac2704539ba03cd0ea8c4870a865847"
+    },
+    "before-after-readers.json": {
+      "bytes": 2292,
+      "sha256": "dc324f6723cdbd51825f3844f68b82bcaef8e693af04622b36e96464d03a5bfe"
+    },
+    "counterexamples.json": {
+      "bytes": 2697,
+      "sha256": "565f69728e4c635f6fe087db210e8e6ec1a4dc77ecd3708377c909c9af408b64"
+    },
+    "focused-reader.log": {
+      "bytes": 767,
+      "sha256": "2d4ba5be52ed46e021c4a1baa9e9f4bbac8fa2fb2079d33815e180d1af73013a"
+    },
+    "inspection.json": {
+      "bytes": 5525,
+      "sha256": "88e4d746303a5b4af0949680ad9ed55b43397c6941337e0d687e8f2678c37d26"
+    },
+    "original-manifest-verification.json": {
+      "bytes": 6848,
+      "sha256": "1d8ea779d0ff88048cf01619c2bd7a393f3ce2c81962b0cd2b2768ef40c09739"
+    },
+    "receipt-80-hold-revision1.json": {
+      "bytes": 5392,
+      "sha256": "f858d6a2b5768e80de846762e4efc219c3a6bb5cf2643bbbb3e1d23aa02e6003"
+    },
+    "receipt-80-hold.json": {
+      "bytes": 5096,
+      "sha256": "69ef199b2baf0c19bbb5febff0a5dc54c9e5fd0a99d455a68cec793fd35b61c9"
+    },
+    "receipt.json": {
+      "bytes": 6024,
+      "sha256": "f0317d094562090020b14a1626cd75aada7a86484f25d2dd45b604cfc6dfb09c"
+    },
+    "replay-readers.py": {
+      "bytes": 3205,
+      "sha256": "44bb8e99df76cec41c965e58d22b4a1dea3cd9b9e3a1137e2bd73310f2d72fb1"
+    },
+    "reproduce-gaps.py": {
+      "bytes": 5108,
+      "sha256": "774b640d82ffc2ba9445db8a8daff573640387c346f62f33574c8c320a75e5a1"
+    },
+    "review-manifest.json": {
+      "bytes": 2358,
+      "sha256": "2c889175f229742d28e3d7837d45e97cfb39f76e8ec49234829e25b7b23505bc"
+    },
+    "source-closure.json": {
+      "bytes": 2545,
+      "sha256": "8ccffd29068f6696f6598425d27856da955ccca63adb4086064d841ebe79f727"
+    },
+    "unclaimed-native-input-between-cases.json.gz": {
+      "bytes": 74771,
+      "sha256": "baf83d0211d4d3af997331bce1e382bac6630ba80968be95ab88542d4694bf9b"
+    },
+    "unclaimed-neighbor-request-between-cases.json.gz": {
+      "bytes": 74745,
+      "sha256": "58850a02f0cb69bcaa62f7a651bcb4209b79497ac3b324f12ab09526ca51ffba"
+    }
+  }
+}

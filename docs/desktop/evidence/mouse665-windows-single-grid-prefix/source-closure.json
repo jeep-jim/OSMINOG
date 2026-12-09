@@ -1,0 +1,47 @@
+{
+  "schema": 1,
+  "parent": "d7f009d0d56248060166698b7795d2bd4d7ea5e7",
+  "changedCode": {
+    "tools/mouse665-windows-gestures-evidence.py": {
+      "bytes": 66739,
+      "sha256": "2f47fca88e183eb8a9a00d34b73ed0ff232c4c43df9d8ccfb578b881aa656e15"
+    },
+    "tools/test_mouse665_windows_owner_evidence.py": {
+      "bytes": 48835,
+      "sha256": "1255b1c8401e3758fd2305fd698e41239162fbac807eba15b62b40789b21d09d"
+    }
+  },
+  "sourcePathCount": 2200,
+  "packagedSourceCount": 620,
+  "missingChangedSourcePaths": [],
+  "changedPackagedRuntime": [],
+  "sourceMetadataChanged": false,
+  "unchangedOtherReaderFunctions": {
+    "load": "2817d2019ba3309f903c88247725a027de17f900c8fa68588e16ce0326cea8ee",
+    "interval": "3c37944e1cf93ee7300b9309adf721e2ed7fd7ca16fad8d61ec40f082a0d2ae3",
+    "image": "f67bac185ff6b0aeae98d8bbe358a16068a6f822784634acdff4f3b1ccca13ed",
+    "shell_pixels": "2e2bbd981213a0a4b2a1183bb88649df3bfbee381c0b12b1f30d32cba0c82402",
+    "verify_capture": "9af2eb6e3adbac4e736ce1f67a0fcdeff9b957296ffb5a84194b9877a091e5cb",
+    "inputs": "fe58bc2b61f2dbe2a7ccffc9be252e03b9915f4894843554dad2b1c584532a23",
+    "pages": "1a8178904d06013463671a88e614e12ef15ef9bb891c315904e96093270c844d",
+    "ui_clock": "27cf0ca59b45a1583c8599aa73fd44b506af494f076292f11c35b67ebf26cb38",
+    "snapshot": "924ad601dfe8ece73ab704be10e6776e0373240e5889b07a46852a9610c28f00",
+    "held": "b1a25230f97d9f8924c07e85f6aa327d9d17b39aaa4e4a6122c8486bbba9879a",
+    "hidden": "f76111a342a1571a7019cca97164c9bcb6fdbdcffac3a8cd71b194e866da3870",
+    "release_timing": "1c89e8aea7b50270889280736d3cdfeabc0e6c44b790b2fae7681c3db09e0d83",
+    "exact_value": "04e19b4d71a167a3bd989db55c53145c108f685f5984ad1dea4642b927da069c",
+    "single_native": "9a3cdf516defa4e1855620a06fc5b1133744654266d389983afafe7ac1909d3c",
+    "single_room": "2c8e081792e1d4298ccb1ea9b8a0fe34240a781cab979e7978c7de9383f61201",
+    "single_pages": "ed52b53886fc877314045cb842ff641189cd3307220f620bee666db0742a47a0",
+    "single_views": "6092fff13a5180ae8ab2eed4c89d659b8eeaeb7fa41f7e456379a2b80af25728",
+    "opening": "8635d70847e24f3a70f73c61ddcd4b4ff5fa233d80a0ae6b56c9650f83da475d",
+    "verify": "2225e7d66f50201b8bbb28faba57cc555f3c8755cd5cccfff399c820647290c0"
+  },
+  "unchangedProducer": {
+    "path": "desktop/mouse-665-windows-gesture-smoke.cjs",
+    "bytes": 47695,
+    "sha256": "40285f563a33e5aa446a8e638307c8f09a6d7a4f8f7b0a26aeadb3ada521943c"
+  },
+  "globalInputBounds": "25 <= len(values) <= 300; inputs() byte-identical to80 ande0",
+  "sourceInventoryGrowth": 0
+}

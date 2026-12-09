@@ -1,0 +1,11 @@
+{
+  "command": [
+    "git",
+    "cherry-pick",
+    "-x",
+    "3add68e1b90515f41b6977bd1b5699eb2d1a64f7"
+  ],
+  "returncode": 0,
+  "head": "ca70d01324d00ce8849a9d10a3988052fd564f1f",
+  "status": ""
+}

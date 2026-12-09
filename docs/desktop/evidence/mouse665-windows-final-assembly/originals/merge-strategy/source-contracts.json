@@ -1,0 +1,59 @@
+{
+  "schema": 1,
+  "sources": [
+    {
+      "commit": "590ffcef4426a73d904ca66beedc3ec12a19218f",
+      "path": "docs/desktop/evidence/mouse665-windows-source6-finalization/README.md",
+      "gitBlob": "697b6d26638543966e7364f6d8f7adb734f5fa20",
+      "snapshot": "contract-sources/590ffcef4426a73d904ca66beedc3ec12a19218f/docs/desktop/evidence/mouse665-windows-source6-finalization/README.md",
+      "bytes": 3029,
+      "sha256": "e382790744f03324d66ac7fe861edba4a50ac99b0c14c334384abc9b662f290d"
+    },
+    {
+      "commit": "590ffcef4426a73d904ca66beedc3ec12a19218f",
+      "path": "docs/desktop/evidence/mouse665-windows-source6-finalization/mac17-applicability/incoming-paths.json",
+      "gitBlob": "631e3af5079b21ea7e70f29478f70d263ca3e638",
+      "snapshot": "contract-sources/590ffcef4426a73d904ca66beedc3ec12a19218f/docs/desktop/evidence/mouse665-windows-source6-finalization/mac17-applicability/incoming-paths.json",
+      "bytes": 89643,
+      "sha256": "a81bbf7c16471a34d34069496ecc04a638b4b8bf5f7eb6ca504b0f1dd3a176d6"
+    },
+    {
+      "commit": "590ffcef4426a73d904ca66beedc3ec12a19218f",
+      "path": "docs/desktop/evidence/mouse665-windows-integrated-preflight/README.md",
+      "gitBlob": "f7120ab223d2a829fc5add2bba5906ab2cb005bc",
+      "snapshot": "contract-sources/590ffcef4426a73d904ca66beedc3ec12a19218f/docs/desktop/evidence/mouse665-windows-integrated-preflight/README.md",
+      "bytes": 1127,
+      "sha256": "b762a9d02e2d834f27cfd9cfdfbef908aaf559871f6f945847d6a2b7f0b0d203"
+    },
+    {
+      "commit": "590ffcef4426a73d904ca66beedc3ec12a19218f",
+      "path": "tools/mouse665-windows-common.py",
+      "gitBlob": "b5c0a792023c902570c4268a4e2a0c8e84ad0e3c",
+      "snapshot": "contract-sources/590ffcef4426a73d904ca66beedc3ec12a19218f/tools/mouse665-windows-common.py",
+      "bytes": 20305,
+      "sha256": "420d695e895f6a6075a7895ed25c8bef72fb3663d0a269c6aa47e0d410bffc1c"
+    },
+    {
+      "commit": "590ffcef4426a73d904ca66beedc3ec12a19218f",
+      "path": ".github/workflows/mouse-windows-ui65.yml",
+      "gitBlob": "0dc2eeb34528c2b86417acc5f3eb4faee6084988",
+      "snapshot": "contract-sources/590ffcef4426a73d904ca66beedc3ec12a19218f/.github/workflows/mouse-windows-ui65.yml",
+      "bytes": 16919,
+      "sha256": "ed4c7a78fe77f4f574e19a8858e8947ac06b98c54e390129a06c61e826f7b8d8"
+    },
+    {
+      "commit": "590ffcef4426a73d904ca66beedc3ec12a19218f",
+      "path": "desktop/mouse-native-build.cjs",
+      "gitBlob": "bd3160f64898007e3767e6c50b2e9dc7b3899922",
+      "snapshot": "contract-sources/590ffcef4426a73d904ca66beedc3ec12a19218f/desktop/mouse-native-build.cjs",
+      "bytes": 5471,
+      "sha256": "df20a51a92d70b1d085a137d43ef0017ce48515adc9c5035e9238799b1621954"
+    }
+  ],
+  "interpretation": {
+    "ancestry": "Release documents explicitly require actually accepted Mac ancestry and Mac-first publication. Git ancestry alone does not prove acceptance.",
+    "platform": "Windows package/source execution has separate own branch, installed exe identity, runtime fingerprints and native addon contracts. Prior classified resolutions retained Windows adapters while adding actual Mac parent.",
+    "commonImports": "Mac-named common utilities are not all platform-exclusive: Windows inspect_package imports mouse662-macos-native.py for retired-runtime validation. Do not remove by filename pattern.",
+    "scope": "Exact-source inspection only; no installed run or future acceptance claimed."
+  }
+}

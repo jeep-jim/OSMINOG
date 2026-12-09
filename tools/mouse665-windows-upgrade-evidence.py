@@ -16,6 +16,7 @@ def load(name):
 
 
 U, B = load('mouse665-windows-upgrade.py'), load('mouse665-windows-update-button.py')
+appearance_upgrade = load('mouse665-windows-appearance-upgrade-evidence.py')
 base = load('mouse656-upgrade-evidence.py')
 base.VERSION = U.VERSION
 base.load = lambda name: {'mouse656-upgrade.py': U, 'mouse656-update-button.py': B}[name]
@@ -153,6 +154,19 @@ base.different_profile_processes = different_profile_processes
 base.different_lifecycle_processes = different_lifecycle_processes
 
 
+def verify_appearance_migrations(directory, accepted):
+    # The original complete reader has already bound these exact envelopes and
+    # each nested result to its independently hashed native JSON/log bytes.
+    pins = {row['file']: row for row in accepted.get('raw', [])}
+    for name, route in (('mouse-637-update-button.json', 'mouse-637-update-button-profile'),
+                        ('mouse-637-upgrade.json', 'mouse-637-upgrade')):
+        data = (Path(directory) / name).read_bytes()
+        base.need(pins.get(name) == {'file': name, 'bytes': len(data), 'sha256': base.sha(data)},
+                  'appearance migration envelope differs from the complete raw verdict')
+        value = strict_json(data)
+        appearance_upgrade.verify_pair(value['oldWrite']['result'], value['newRead']['result'], route)
+
+
 def compute(directory, package):
     directory, package = Path(directory), Path(package)
     base.need(directory.is_dir() and not directory.is_symlink(), 'ordinary Windows56 upgrade directory required')
@@ -164,6 +178,7 @@ def compute(directory, package):
                 strict_json(file.read_text(encoding='utf-8'))
     candidate = U.candidate_identity(package)
     result = base.verify(directory, 'win32', U.OLD_VERSION, candidate)
+    verify_appearance_migrations(directory, result)
     raw = strict_json((directory / 'mouse-637-update-button-native.json').read_text(encoding='utf-8'))
     base.need(raw.get('oldProcess', {}).get('installerSha256') == U.INSTALLER_SHA256,
               'published Windows56 installer module differs')

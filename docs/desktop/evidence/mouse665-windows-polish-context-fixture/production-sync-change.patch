@@ -1,0 +1,22 @@
+commit 67c1d7229fc3e9bc124e56b3e51646ae898d38c0
+Author:     Codex <codex@openai.com>
+AuthorDate: Tue Dec 8 13:31:10 2026 +0200
+Commit:     Codex <codex@openai.com>
+CommitDate: Tue Dec 8 13:31:10 2026 +0200
+
+    recover(windows): assemble reviewed plus and same-room swipe candidate
+
+diff --git a/desktop/mouse/browser.js b/desktop/mouse/browser.js
+index b3f526af..47a86e4a 100644
+--- a/desktop/mouse/browser.js
++++ b/desktop/mouse/browser.js
+@@ -34,3 +34,3 @@
+  function selected(){return tab(m.classicTabId||m.slots[m.active]);}
+- function syncView(){const classic=!!m.classicTabId;document.body.dataset.viewMode=classic?'classic':'grid';document.documentElement.dataset.viewMode=document.body.dataset.viewMode;const button=$('#return-to-grid');button.hidden=!classic;button.title=m.locale==='en'?'Return to your saved window arrangement · Escape':'Вернуться к расположению окон · Esc';button.setAttribute('aria-label',button.title);button.querySelector('span').textContent=m.locale==='en'?'Windows':'К окнам';}
++ function syncView(){const classic=!!m.classicTabId;document.body.dataset.viewMode=classic?'classic':'grid';document.documentElement.dataset.viewMode=document.body.dataset.viewMode;const button=$('#return-to-grid');button.hidden=!classic;button.title=m.locale==='en'?'Return to your saved window arrangement · Escape':'Вернуться к расположению окон · Esc';button.setAttribute('aria-label',button.title);button.querySelector('span').textContent=m.locale==='en'?'Windows':'К окнам';void desktopUI?.gesture?.sync();}
+  async function showClassic(id,{remember=true}={}){if(m.switching||!tab(id)||tab(id).lane==='side')return false;const request=m.viewRequest=(m.viewRequest||0)+1,desk=m.desktopId,previous=m.classicTabId;if(remember&&id!==previous)await rememberClassicPreview();if(request!==m.viewRequest||desk!==m.desktopId||m.switching||previous!==m.classicTabId||!tab(id))return false;if(m.focusPane||m.focusAI){restorePane();await N.window('pane-restore');}if(request!==m.viewRequest||desk!==m.desktopId||m.switching||!tab(id)||tab(id).lane==='side')return false;m.classicTabId=id;renderTree();applySide();return true;}
+@@ -389,3 +389,3 @@
+  arrangement=createMouseArrangement({N,model:m,returnToGrid,changeDesk:(id,options)=>switchDesktop(id,false,options),transfer:async args=>{m.classicTabId='';return mutateDesktopTabs('move-tab',args);},tabs:mainTabs,renderTabs,renderTree,layout:requestLayout,save,hideHints:()=>browsing.hideHints(),preview:id=>N.desktops('thumbnail',{id}),sidePreview:()=>tab(m.aiPreviewId),moveSidePreview:(id,pane)=>moveAIPreview(pane,id),error:setStatus});
+- desktopUI=createMouseDesktopUI({N,model:m,preferences:prefs,switchDesktop,applyMode,restoreLayout,createRoomWindow,moveTab:args=>mutateDesktopTabs('move-tab',args),closeTab:args=>mutateDesktopTabs('close-tab',args,args.id===m.aiId?{aiOpen:false}:undefined),activateTab:activateDesktopTab,layout:requestLayout,restoreNative:async()=>{await overlays.sync();await layoutNow();},showLive:settingsOverlay.enabled?(dialog,options)=>overlays.show(dialog,options):null,status:setStatus});
++ desktopUI=createMouseDesktopUI({N,model:m,preferences:prefs,switchDesktop,returnToGrid,applyMode,restoreLayout,createRoomWindow,moveTab:args=>mutateDesktopTabs('move-tab',args),closeTab:args=>mutateDesktopTabs('close-tab',args,args.id===m.aiId?{aiOpen:false}:undefined),activateTab:activateDesktopTab,layout:requestLayout,restoreNative:async()=>{await overlays.sync();await layoutNow();},showLive:settingsOverlay.enabled?(dialog,options)=>overlays.show(dialog,options):null,status:setStatus});
+  if(['darwin','win32'].includes(N.platform)){

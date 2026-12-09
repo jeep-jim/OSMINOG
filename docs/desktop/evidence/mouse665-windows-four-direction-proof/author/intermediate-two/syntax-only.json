@@ -1,0 +1,76 @@
+{
+  "recordedAtUTC": "2026-12-08T14:01:32.633615+00:00",
+  "node": "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node",
+  "version": "v24.22.3",
+  "checks": [
+    {
+      "argv": [
+        "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node",
+        "--check",
+        "/tmp/mouse65-windows-four-direction-proof/desktop/mouse-665-windows-gesture-smoke.cjs"
+      ],
+      "cwd": "/tmp/mouse65-windows-four-direction-proof",
+      "exitCode": 0,
+      "elapsedMs": 158.13136300130282,
+      "stdout": {
+        "path": "/workspace/scratch/45f4a6378df3/mouse65-windows-four-direction-plan/intermediate-two/syntax-1.stdout",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "stderr": {
+        "path": "/workspace/scratch/45f4a6378df3/mouse65-windows-four-direction-plan/intermediate-two/syntax-1.stderr",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "kind": "parse only; no module imports or test execution"
+    },
+    {
+      "argv": [
+        "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node",
+        "--check",
+        "/tmp/mouse65-windows-four-direction-proof/desktop/mouse-665-windows-owner.test.cjs"
+      ],
+      "cwd": "/tmp/mouse65-windows-four-direction-proof",
+      "exitCode": 0,
+      "elapsedMs": 107.58657100086566,
+      "stdout": {
+        "path": "/workspace/scratch/45f4a6378df3/mouse65-windows-four-direction-plan/intermediate-two/syntax-2.stdout",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "stderr": {
+        "path": "/workspace/scratch/45f4a6378df3/mouse65-windows-four-direction-plan/intermediate-two/syntax-2.stderr",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "kind": "parse only; no module imports or test execution"
+    }
+  ],
+  "before": [
+    {
+      "path": "/tmp/mouse65-windows-four-direction-proof/desktop/mouse-665-windows-gesture-smoke.cjs",
+      "bytes": 55040,
+      "sha256": "7f547076d68c89e745cba79488860ad1962dbc1f36d2f460630c43edbce3e848"
+    },
+    {
+      "path": "/tmp/mouse65-windows-four-direction-proof/desktop/mouse-665-windows-owner.test.cjs",
+      "bytes": 38314,
+      "sha256": "eecbcd631eb36e66b647490788b121dd19690e38ccd1c778775521d4704335df"
+    }
+  ],
+  "after": [
+    {
+      "path": "/tmp/mouse65-windows-four-direction-proof/desktop/mouse-665-windows-gesture-smoke.cjs",
+      "bytes": 55040,
+      "sha256": "7f547076d68c89e745cba79488860ad1962dbc1f36d2f460630c43edbce3e848"
+    },
+    {
+      "path": "/tmp/mouse65-windows-four-direction-proof/desktop/mouse-665-windows-owner.test.cjs",
+      "bytes": 38314,
+      "sha256": "eecbcd631eb36e66b647490788b121dd19690e38ccd1c778775521d4704335df"
+    }
+  ],
+  "projectTestsExecuted": false,
+  "runtimeFixturesExecuted": false,
+  "nativeExecuted": false
+}

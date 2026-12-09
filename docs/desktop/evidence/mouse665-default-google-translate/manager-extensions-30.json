@@ -1,0 +1,14 @@
+{
+  "command": [
+    "node",
+    "--test",
+    "desktop/mouse-web-store-manager.test.cjs",
+    "desktop/mouse-extensions.test.cjs"
+  ],
+  "cwd": "/tmp/mouse65-default-google-translate",
+  "exitCode": 0,
+  "durationSeconds": 7.68,
+  "log": "/tmp/mouse65-default-google-translate-validation-20261208/initial-manager-extensions.log",
+  "bytes": 3514,
+  "sha256": "e3ebeaa8af0bb831fc45014784e02055bacd6b052a2a4d1e92833332daf19782"
+}

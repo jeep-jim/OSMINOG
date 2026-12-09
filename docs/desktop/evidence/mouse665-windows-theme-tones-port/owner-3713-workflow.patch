@@ -1,0 +1,19 @@
+diff --git a/.github/workflows/mouse-windows-ui65.yml b/.github/workflows/mouse-windows-ui65.yml
+index e5299d4b..b971d8e6 100644
+--- a/.github/workflows/mouse-windows-ui65.yml
++++ b/.github/workflows/mouse-windows-ui65.yml
+@@ -91,6 +91,14 @@ jobs:
+         for MOUSE65_WINDOWS_LOG in "$RUNNER_TEMP"/mouse65-windows-unit-logs/*.log; do
+           test ! -f "$MOUSE65_WINDOWS_LOG" || tail -n 100 "$MOUSE65_WINDOWS_LOG"
+         done
++    - name: Preserve complete failing portable contract logs
++      if: failure()
++      uses: actions/upload-artifact@v4
++      with:
++        name: mouse65-windows-portable-failure-${{ github.run_attempt }}
++        path: ${{ runner.temp }}/mouse65-windows-unit-logs/*.log
++        if-no-files-found: warn
++        retention-days: 14
+     - uses: actions/upload-artifact@v4
+       if: always()
+       with:

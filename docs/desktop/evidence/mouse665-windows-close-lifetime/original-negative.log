@@ -1,0 +1,21 @@
+✖ installed Windows drawer close retains the selected WebContents through native-view teardown (9.81882ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 160.128124
+
+✖ failing tests:
+
+test at desktop/mouse-room-tabs.test.cjs:413:1
+✖ installed Windows drawer close retains the selected WebContents through native-view teardown (9.81882ms)
+  TypeError [Error]: Cannot read properties of undefined (reading 'isDestroyed')
+      at evalmachine.<anonymous>:1:427
+      at until (/mouse65-artifacts/windows65-final/desktop/mouse-room-tabs.test.cjs:428:144)
+      at evalmachine.<anonymous>:1:365
+      at async TestContext.<anonymous> (/mouse65-artifacts/windows65-final/desktop/mouse-room-tabs.test.cjs:430:61)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3)

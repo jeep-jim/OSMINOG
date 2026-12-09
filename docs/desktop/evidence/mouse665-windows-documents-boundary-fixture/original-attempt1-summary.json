@@ -1,0 +1,83 @@
+{
+  "schema": 1,
+  "status": "FAILED_ORIGINAL_ATTEMPT1",
+  "source": "50358d88cbac5623b4aadbfeaa352188af5a270c",
+  "tree": "22532323c2633413976fcbf2f694600a51e4bf41",
+  "wholeWorkflowStepLaunchedOnce": true,
+  "exactCommandCount": 6,
+  "completedCommands": 1,
+  "unreachedPythonCommands": 5,
+  "suiteReturncode": 1,
+  "runnerReturncode": 1,
+  "elapsedSeconds": 29.365,
+  "actualReportedExecutions": {
+    "tests": 1001,
+    "suites": 0,
+    "pass": 992,
+    "fail": 6,
+    "cancelled": 0,
+    "skipped": 3,
+    "todo": 0
+  },
+  "failedOriginalEntries": [
+    {
+      "line": 269,
+      "original": "✖ Windows65 documents use the actual outside-room close and held classic-header drag, then restore displaced pages (21.133275ms)"
+    },
+    {
+      "line": 270,
+      "original": "✖ Windows65 document room routes refuse foreign scope, missing identity, covered headers and synthetic pointer receipts (9.679216ms)"
+    },
+    {
+      "line": 271,
+      "original": "✖ the exact Source23 top-strip routes refuse outside documents while the current route retains legacy code (6.848973ms)"
+    },
+    {
+      "line": 365,
+      "original": "✖ mouse-665-workspace-restore.test.cjs (1126.694804ms)"
+    },
+    {
+      "line": 548,
+      "original": "✖ mouse-extensions-ui.test.cjs (675.428627ms)"
+    },
+    {
+      "line": 806,
+      "original": "✖ mouse-password-device-save.test.cjs (537.100945ms)"
+    }
+  ],
+  "skipEntries": [
+    {
+      "line": 268,
+      "raw": "﹣ the Windows PowerShell driver parses and its public native ABI compiles (0.142634ms) # SKIP",
+      "reportedReason": null,
+      "reasonWasReported": false
+    },
+    {
+      "line": 954,
+      "raw": "﹣ actual Windows addon refuses malformed and foreign HWNDs before installing any hook (1.526499ms) # SKIP",
+      "reportedReason": null,
+      "reasonWasReported": false
+    },
+    {
+      "line": 965,
+      "raw": "﹣ actual Windows addon rejects malformed or foreign owner handles before showing a sampler (0.195004ms) # SKIP",
+      "reportedReason": null,
+      "reasonWasReported": false
+    }
+  ],
+  "all2202CurrentSourceHashesMatchBeforeAndAfter": true,
+  "exactHeadTreeWorkflowPreserved": true,
+  "bodyMatchesOriginalWorkflowAndPreparedPlan": true,
+  "runnerChangedOnlyTwoPaths": true,
+  "automaticRetry": false,
+  "actualWindows": false,
+  "nativeActions": false,
+  "CIActivated": false,
+  "limits": [
+    "The original bash-e step stopped at its first failing Node command; later five Python commands were not manually executed.",
+    "The three file-level failures have no specific cause in this spec-reporter log; separate diagnostics are required.",
+    "Skip reasons are not reported by the original Node footer entries and are not invented.",
+    "Counts are reported executions, not unique cross-suite tests.",
+    "This task does not change or accept source50358."
+  ]
+}

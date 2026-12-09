@@ -1,0 +1,495 @@
+{
+  "schema": 1,
+  "recordedAt": "2026-12-08T09:26:10.861161+00:00",
+  "scope": "Windows published56 saved appearance migration into current65 independent theme banks, existing profile Update+NSIS and signed account/v1-vault routes",
+  "worktree": "/workspace/scratch/45f4a6378df3/mouse65-windows-tone-upgrade",
+  "branch": "review/mouse65-windows-tone-upgrade-20261208",
+  "base": "2006c714a4a7ece9d34cc61db8a34a2850fbfe97",
+  "commit": "1b69c1886da5300f5518d7a8c1cc4172fe1c9141",
+  "tree": "6f13d6e295a87de7d068aa421f113e87799ea753",
+  "parents": [
+    "2006c714a4a7ece9d34cc61db8a34a2850fbfe97"
+  ],
+  "changedPaths": [
+    {
+      "status": "A",
+      "path": "tools/fixtures/mouse665-windows-appearance56.json",
+      "candidate": {
+        "size": 42797,
+        "sha256": "4c55744fca51640f0087b6ccd0dfa1cf2835ff0526061d72d28731870cc09389",
+        "blob": "c3cf995278b9953fdc3d7bc5a96a384acaea8a6c"
+      },
+      "preimage": null
+    },
+    {
+      "status": "M",
+      "path": "tools/mouse665-windows-account-upgrade-evidence.py",
+      "candidate": {
+        "size": 27716,
+        "sha256": "82e93b67e43e81e6cfd9d1e5c56f8270bcbe612c48a68959971a79edd77abb3e",
+        "blob": "56cba1c8443eaf0fe03ce00a5c1dda0d8caa322b"
+      },
+      "preimage": {
+        "size": 27007,
+        "sha256": "ca882c5bc3d5c2b61bc9ef88093b39398b70287d96df809c0b88ac0ef5961a55",
+        "blob": "af17f4ddf2d7e889c70cd9e86383f7960656ecd8"
+      }
+    },
+    {
+      "status": "M",
+      "path": "tools/mouse665-windows-account-upgrade.cjs",
+      "candidate": {
+        "size": 29809,
+        "sha256": "a1f1c3e8e0e0cd24ed7e7469050dba341091a294b7ec5be5d17f2856b168c8fe",
+        "blob": "f8116c67f7dcc6bf23710534052edfc7dc9d3b11"
+      },
+      "preimage": {
+        "size": 28936,
+        "sha256": "52755badcdb14e2d261989721b6675ced86a690b36dde7733e919e385430420b",
+        "blob": "2fdc553f7ea1192e923dc6fdc419c286a1aba881"
+      }
+    },
+    {
+      "status": "A",
+      "path": "tools/mouse665-windows-appearance-upgrade-evidence.py",
+      "candidate": {
+        "size": 4423,
+        "sha256": "ef1695ab80341c2c056d1a2f7bf228363c5cb95167da395dc49bcd60d5658204",
+        "blob": "b600a079d957f875fcdc456c874d53040afe82d6"
+      },
+      "preimage": null
+    },
+    {
+      "status": "A",
+      "path": "tools/mouse665-windows-appearance-upgrade.cjs",
+      "candidate": {
+        "size": 7257,
+        "sha256": "8cf083c4f6062f7283c5a2feabacf94523c6d01bb27b1e974a0f054356e4698f",
+        "blob": "06c1018ab1fdf917de7f2a251e0b107e3fa37984"
+      },
+      "preimage": null
+    },
+    {
+      "status": "M",
+      "path": "tools/mouse665-windows-profile-upgrade.cjs",
+      "candidate": {
+        "size": 29819,
+        "sha256": "383550b21ba3344eacf68c5da8705fe514aebbf2dbf05d5b596d3e919c6ee76d",
+        "blob": "98bc5c3bd1528327f328d132c759c298293a664c"
+      },
+      "preimage": {
+        "size": 29138,
+        "sha256": "7bb127646ba1818ea8fa426d35a091552c120f979728482ab8b8aacc2af16f8d",
+        "blob": "da69529ad4e555ef291cd3a66cd0499a386be29f"
+      }
+    },
+    {
+      "status": "M",
+      "path": "tools/mouse665-windows-upgrade-evidence.py",
+      "candidate": {
+        "size": 12639,
+        "sha256": "805c6c7d79c21f6ce2d77093cd98acca62a0c630fc3431ce24c4462e3fb1c3f0",
+        "blob": "53aa982599522e955c4920254e802afde0d2b122"
+      },
+      "preimage": {
+        "size": 11689,
+        "sha256": "e0d01b681999c6539d401c47c5f7f13199008fadaf9f2d2a9cd16775e089fb0e",
+        "blob": "aa36aabfdbb35f20089da784bed3dcdb78e65d42"
+      }
+    },
+    {
+      "status": "M",
+      "path": "tools/test_mouse665_windows_account_upgrade.py",
+      "candidate": {
+        "size": 26446,
+        "sha256": "7f31b6af6f978367d6a4f00090a941b633565b234d33ebcd826167ee619b606e",
+        "blob": "f79e9358e9fdb885bc8a4abe9efc02e286140302"
+      },
+      "preimage": {
+        "size": 26117,
+        "sha256": "0cb66c85fa08f388b27ec5182fe8a20f1bd5325e60b7ea82b27cd70a2abc0e2d",
+        "blob": "c06047260a442b64ad39192e90d81cc0318c288a"
+      }
+    },
+    {
+      "status": "A",
+      "path": "tools/test_mouse665_windows_appearance_upgrade.py",
+      "candidate": {
+        "size": 21442,
+        "sha256": "1ad704b991ff32857576e39c2d163719f527ab73a3d27a7e5f29068617baa84a",
+        "blob": "727bc8341b74382c0f9c11380aae299ecd94bcb9"
+      },
+      "preimage": null
+    },
+    {
+      "status": "M",
+      "path": "tools/test_mouse665_windows_upgrade.py",
+      "candidate": {
+        "size": 55310,
+        "sha256": "fa4330f4e268837be9661342b14af81866a1a0932362768caf433b02809fffda",
+        "blob": "5df45fcee8caff344bf7300736df0a616562c7be"
+      },
+      "preimage": {
+        "size": 54491,
+        "sha256": "9c987a5fbff6c2325293b98687c072fe47241195d1cc457600801419419d76a4",
+        "blob": "a80620d4524d98b6b6646d927911de2711e5105d"
+      }
+    }
+  ],
+  "protectedUnchanged": [
+    {
+      "path": "desktop/mouse/appearance.js",
+      "size": 22671,
+      "sha256": "a3592478d696d8799dcfa52b13151b42c491ea446e83d33204575d2384599d35",
+      "blob": "bc2a72bfb18fa331331942d40222c555c923108e"
+    },
+    {
+      "path": "desktop/mouse/browser.js",
+      "size": 83930,
+      "sha256": "8e8e951828ea7c6cd80e44c15ee6c0c91d848c4776ae622143e260871c043f0e",
+      "blob": "a8125adcdc23f616b7cf5235b5e58b0697de3664"
+    },
+    {
+      "path": "desktop/mouse/temperature.js",
+      "size": 9298,
+      "sha256": "41337f70349cdd71825d0071a8f3fa1373706b4a048dbf8a7a68ce36f9176051",
+      "blob": "fe1d898227072568c46b4da79ccc58a2b38ccf71"
+    },
+    {
+      "path": "desktop/mouse-sync-schema.cjs",
+      "size": 11038,
+      "sha256": "c8ec1dd4a8afe80541af44d09228bddba2b4f1bbd41e4c8ed26504747f10f3e7",
+      "blob": "b97441ab96a64722cf5668a4e42f5e3f4f41cef4"
+    },
+    {
+      "path": "desktop/mouse-config-sync.cjs",
+      "size": 21231,
+      "sha256": "806ad2291a606e1fa14eef8b2ed2ba74d31b6787e3718c97e980d8b887258eaa",
+      "blob": "a199ce229e76620195b5e83ac93997dd3ef5d6b8"
+    },
+    {
+      "path": "tools/mouse665-windows-upgrade.py",
+      "size": 13808,
+      "sha256": "aea8e697d0b3293524198544e2ee4fd76064698915ebb70475f49f68c4a79d7e",
+      "blob": "03094f255bf3143a569f28952e231e1bbdacc4b9"
+    },
+    {
+      "path": "tools/mouse665-windows-update-button.py",
+      "size": 7353,
+      "sha256": "6c9687a21eb916ddb2d77773d178c46bb1dbbd9234bbb385e08007876b763a4c",
+      "blob": "a3bf1e17aa24ef5cf382b91e38bc34301f965d39"
+    },
+    {
+      "path": "tools/mouse665-windows-update-button.cjs",
+      "size": 35737,
+      "sha256": "cac83c87f6b6b8ec8a1df3bdd6000f8c923c4372eea2d13a92c784b838e17862",
+      "blob": "15c1e1592d336d9097af9e238c8aeb8fa3c05c3f"
+    },
+    {
+      "path": "tools/mouse665-windows-account-upgrade.py",
+      "size": 17626,
+      "sha256": "278f1ea86c4ccf3949478b351c60dc834f365e99b87365e65f7370b767facf15",
+      "blob": "f46941ddb2170940a5e1bac62ef3e9b4dcfbca22"
+    },
+    {
+      "path": "tools/mouse665-windows-common.py",
+      "size": 20305,
+      "sha256": "420d695e895f6a6075a7895ed25c8bef72fb3663d0a269c6aa47e0d410bffc1c",
+      "blob": "b5c0a792023c902570c4268a4e2a0c8e84ad0e3c"
+    },
+    {
+      "path": "tools/mouse665-windows-update-window.py",
+      "size": 50899,
+      "sha256": "56e16d024038a61715c05d2d6b2f22bfc9199a760df10c7cc3f9d3aadc069c5f",
+      "blob": "b52b6eaa0f946343a8122fee9523fa562ff93c1c"
+    },
+    {
+      "path": "tools/mouse656-upgrade-evidence.py",
+      "size": 10604,
+      "sha256": "f6b45fe0f0967fcdf2da173f6afcd562c161e113c6a7042d6f84768d6b88571e",
+      "blob": "456a571ee9525d85d657de95cc7345c2338abbe6"
+    },
+    {
+      "path": "tools/mouse656-upgrade.py",
+      "size": 18913,
+      "sha256": "b99744e4ec67f14d4da7031e8de79aa4ce8e49ecbe735bc9143321716b689566",
+      "blob": "d0ed51aad0e183c92f08dfbf9088ea6ed92c6366"
+    },
+    {
+      "path": ".github/workflows/mouse-windows-ui65.yml",
+      "size": 16867,
+      "sha256": "9d21da2e529c7c79280d459a37d809ad8eab4ede27acf2ef9d2b888d661ac356",
+      "blob": "11782bd9b28b2b6e931bfcd2bb8bc6ec7861148d"
+    }
+  ],
+  "plan": {
+    "path": "plan.json",
+    "size": 7856,
+    "sha256": "af8767ee16ba8e1d85bef2482947690d85064a293db7df56bbf3608a1ed9b8e3"
+  },
+  "validation": {
+    "setupAttempt1": "Validation launcher failed before tests because sparse checkout omitted an already tracked required original header report. Original traceback preserved; exact base391786/053e source materialized; no source code change.",
+    "actualAttempt2": {
+      "schema": 1,
+      "startedAt": "2026-12-08T09:24:04.770222+00:00",
+      "argv": [
+        "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3",
+        "-B",
+        "-m",
+        "unittest",
+        "-v",
+        "test_mouse665_windows_appearance_upgrade",
+        "test_mouse665_windows_upgrade.Windows65UpgradeContracts.test_publisher_flags_are_emitted_only_after_both_raw_upgrade_verdicts",
+        "test_mouse665_windows_upgrade.Windows65UpgradeContracts.test_windows_kernel_instance_replaces_only_the_numeric_pid_assumption",
+        "test_mouse665_windows_upgrade.Windows65UpgradeContracts.test_complete_upgrade_reader_requires_six_distinct_owned_instances",
+        "test_mouse665_windows_account_upgrade.SignedAccountUpgradeEvidenceTests",
+        "test_mouse665_windows_account_upgrade.SignedWindowsKernelBindingTests",
+        "test_mouse665_windows_account_upgrade.SignedMigrationCoordinatorTests.test_adapter_returns_the_independent_readers_exact_acceptance"
+      ],
+      "cwd": "/workspace/scratch/45f4a6378df3/mouse65-windows-tone-upgrade/tools",
+      "python": "Python 3.12.16",
+      "node": "v24.22.3",
+      "nodeExecutable": "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node",
+      "base": "2006c714a4a7ece9d34cc61db8a34a2850fbfe97",
+      "sourceInputCount": 2192,
+      "nativeAcceptance": false,
+      "scope": "Affected portable appearance migration/reader/identity controls only; modeled IPC and fixture records. No installed executable run.",
+      "returncode": 0,
+      "elapsedMs": 917.242424,
+      "completedAt": "2026-12-08T09:24:05.699213+00:00",
+      "inputsStable": true,
+      "artifacts": {
+        "inputs-after.json": {
+          "size": 333988,
+          "sha256": "61b7f098eb47fad003b9e71aebcd3ef830bd881b6be495284a3f7d9d697b53f6"
+        },
+        "inputs-before.json": {
+          "size": 333988,
+          "sha256": "61b7f098eb47fad003b9e71aebcd3ef830bd881b6be495284a3f7d9d697b53f6"
+        },
+        "stdout.log": {
+          "size": 29845,
+          "sha256": "d562b8d6e97e3677ffdfec2dadece00ac26872c3988c2b29944b2b7859552525"
+        },
+        "candidate.patch": {
+          "size": 97596,
+          "sha256": "4abbf7023cd3cdbeac3e0050c502b13af8ac80890027f3a7a6cbea4b71abc964"
+        },
+        "stderr.log": {
+          "size": 5377,
+          "sha256": "37f345d77e268ac56f7b597c9df2d635adbe8839d60729b8bb3f6e40812ee2ea"
+        },
+        "execution-start.json": {
+          "size": 1431,
+          "sha256": "b52c54c7b4826825e09ad9a87dd9278342d4536a80e7b1c288fd210ad3b2fcc9"
+        }
+      },
+      "executionIdentity": {
+        "size": 2391,
+        "sha256": "dd70d6c2265b95c7b1012bf8a4e97c89f49373a5dc88d377248c5da871627d9e"
+      },
+      "tests": 26,
+      "pass": 26,
+      "fail": 0,
+      "skip": 0,
+      "nodeModeledPositiveFlows": 4,
+      "nodeRefusals": 34,
+      "pythonAppearanceMutations": {
+        "routes": 3,
+        "mutationsEach": 25,
+        "total": 75
+      },
+      "exactOldReaderCounterexamples": {
+        "profileMechanisms": 2,
+        "signedAccount": 1
+      },
+      "hostedNode22": "not run by this local validation"
+    }
+  },
+  "ownerClosingReadOnly": [
+    {
+      "worktree": "/tmp/mouse65-windows-source4-fix",
+      "headBefore": "060dd0270348413d3d4283d6ce4a680de4c286a3",
+      "headAfter": "060dd0270348413d3d4283d6ce4a680de4c286a3",
+      "statusBefore": "",
+      "statusAfter": "",
+      "stableDuringObservation": true,
+      "paths": [
+        {
+          "path": "tools/mouse665-windows-account-upgrade-evidence.py",
+          "size": 27007,
+          "sha256": "ca882c5bc3d5c2b61bc9ef88093b39398b70287d96df809c0b88ac0ef5961a55",
+          "equalsPreimage": true
+        },
+        {
+          "path": "tools/mouse665-windows-account-upgrade.cjs",
+          "size": 28936,
+          "sha256": "52755badcdb14e2d261989721b6675ced86a690b36dde7733e919e385430420b",
+          "equalsPreimage": true
+        },
+        {
+          "path": "tools/mouse665-windows-profile-upgrade.cjs",
+          "size": 29138,
+          "sha256": "7bb127646ba1818ea8fa426d35a091552c120f979728482ab8b8aacc2af16f8d",
+          "equalsPreimage": true
+        },
+        {
+          "path": "tools/mouse665-windows-upgrade-evidence.py",
+          "size": 11689,
+          "sha256": "e0d01b681999c6539d401c47c5f7f13199008fadaf9f2d2a9cd16775e089fb0e",
+          "equalsPreimage": true
+        },
+        {
+          "path": "tools/test_mouse665_windows_account_upgrade.py",
+          "size": 26117,
+          "sha256": "0cb66c85fa08f388b27ec5182fe8a20f1bd5325e60b7ea82b27cd70a2abc0e2d",
+          "equalsPreimage": true
+        },
+        {
+          "path": "tools/test_mouse665_windows_upgrade.py",
+          "size": 54491,
+          "sha256": "9c987a5fbff6c2325293b98687c072fe47241195d1cc457600801419419d76a4",
+          "equalsPreimage": true
+        }
+      ]
+    },
+    {
+      "worktree": "/tmp/mouse65-windows-release",
+      "headBefore": "cf600e31089c30b4764c9b9587522799068bec47",
+      "headAfter": "cf600e31089c30b4764c9b9587522799068bec47",
+      "statusBefore": "",
+      "statusAfter": "",
+      "stableDuringObservation": true,
+      "paths": [
+        {
+          "path": "tools/mouse665-windows-account-upgrade-evidence.py",
+          "size": 27007,
+          "sha256": "ca882c5bc3d5c2b61bc9ef88093b39398b70287d96df809c0b88ac0ef5961a55",
+          "equalsPreimage": true
+        },
+        {
+          "path": "tools/mouse665-windows-account-upgrade.cjs",
+          "size": 28936,
+          "sha256": "52755badcdb14e2d261989721b6675ced86a690b36dde7733e919e385430420b",
+          "equalsPreimage": true
+        },
+        {
+          "path": "tools/mouse665-windows-profile-upgrade.cjs",
+          "size": 29138,
+          "sha256": "7bb127646ba1818ea8fa426d35a091552c120f979728482ab8b8aacc2af16f8d",
+          "equalsPreimage": true
+        },
+        {
+          "path": "tools/mouse665-windows-upgrade-evidence.py",
+          "size": 11689,
+          "sha256": "e0d01b681999c6539d401c47c5f7f13199008fadaf9f2d2a9cd16775e089fb0e",
+          "equalsPreimage": true
+        },
+        {
+          "path": "tools/test_mouse665_windows_account_upgrade.py",
+          "size": 26117,
+          "sha256": "0cb66c85fa08f388b27ec5182fe8a20f1bd5325e60b7ea82b27cd70a2abc0e2d",
+          "equalsPreimage": true
+        },
+        {
+          "path": "tools/test_mouse665_windows_upgrade.py",
+          "size": 54491,
+          "sha256": "9c987a5fbff6c2325293b98687c072fe47241195d1cc457600801419419d76a4",
+          "equalsPreimage": true
+        }
+      ]
+    }
+  ],
+  "artifactInventory": [
+    {
+      "path": "candidate.patch",
+      "size": 97596,
+      "sha256": "4abbf7023cd3cdbeac3e0050c502b13af8ac80890027f3a7a6cbea4b71abc964"
+    },
+    {
+      "path": "plan.json",
+      "size": 7856,
+      "sha256": "af8767ee16ba8e1d85bef2482947690d85064a293db7df56bbf3608a1ed9b8e3"
+    },
+    {
+      "path": "published56-source/desktop/mouse/appearance.js",
+      "size": 15016,
+      "sha256": "5efb3b2693f8ed7f40d6c9ef03955967b89b4d61b467dbe0a07e81cb6b236399"
+    },
+    {
+      "path": "published56-source/desktop/mouse/browser.js",
+      "size": 76755,
+      "sha256": "09b07cafde1982a6e9a339fdd99e309d733631a567266d35290deecd8cb4c72d"
+    },
+    {
+      "path": "published56-source/desktop/mouse-main.cjs",
+      "size": 60259,
+      "sha256": "08d6bb45419309a543dfa5b7414ee38ed27538305d15f0ed707ec2a04450456d"
+    },
+    {
+      "path": "published56-source/desktop/mouse-preload.cjs",
+      "size": 5844,
+      "sha256": "1e4391f8d00c0ed9b7a42a77ed4e35f5b4ecca8812735cd83fd04827d2b5b8ae"
+    },
+    {
+      "path": "run-portable.py",
+      "size": 2830,
+      "sha256": "39dc4bb44635737c41e982b83695ec897a175b08f720e690838d1c249c52b0bf"
+    },
+    {
+      "path": "validation-attempt1/setup-failure.json",
+      "size": 895,
+      "sha256": "2eaa9325740b615ed7c38e07c581cf881d7beb7b76cc3fdae16fc6433bbf042e"
+    },
+    {
+      "path": "validation-attempt1/setup-traceback.txt",
+      "size": 793,
+      "sha256": "2423894c0c82e9db66a451697ad2af33c68634c9e873b27eeae3986fc00a2d43"
+    },
+    {
+      "path": "validation-attempt2/candidate.patch",
+      "size": 97596,
+      "sha256": "4abbf7023cd3cdbeac3e0050c502b13af8ac80890027f3a7a6cbea4b71abc964"
+    },
+    {
+      "path": "validation-attempt2/execution-start.json",
+      "size": 1431,
+      "sha256": "b52c54c7b4826825e09ad9a87dd9278342d4536a80e7b1c288fd210ad3b2fcc9"
+    },
+    {
+      "path": "validation-attempt2/execution.json",
+      "size": 2391,
+      "sha256": "dd70d6c2265b95c7b1012bf8a4e97c89f49373a5dc88d377248c5da871627d9e"
+    },
+    {
+      "path": "validation-attempt2/inputs-after.json",
+      "size": 333988,
+      "sha256": "61b7f098eb47fad003b9e71aebcd3ef830bd881b6be495284a3f7d9d697b53f6"
+    },
+    {
+      "path": "validation-attempt2/inputs-before.json",
+      "size": 333988,
+      "sha256": "61b7f098eb47fad003b9e71aebcd3ef830bd881b6be495284a3f7d9d697b53f6"
+    },
+    {
+      "path": "validation-attempt2/stderr.log",
+      "size": 5377,
+      "sha256": "37f345d77e268ac56f7b597c9df2d635adbe8839d60729b8bb3f6e40812ee2ea"
+    },
+    {
+      "path": "validation-attempt2/stdout.log",
+      "size": 29845,
+      "sha256": "d562b8d6e97e3677ffdfec2dadece00ac26872c3988c2b29944b2b7859552525"
+    }
+  ],
+  "result": "SCOPED_PORTABLE_PASS_PENDING_INDEPENDENT_PEER_AND_INSTALLED_CI",
+  "limitations": [
+    "Only actual existing installed APIs will run later under the unchanged installed56/65 workflows; this local report contains modeled IPC/storage/process fixtures.",
+    "No new native User32 or physical input claim; every migration ledger explicitly states physicalUserInputVerified=false.",
+    "No installer/ZIP/job-log downloads, remote writes, CI activation or publisher/READY mutation.",
+    "Public56 has global legacy tones only. Current65 preserves them on cold load and creates three banks only at the first explicit current-theme edit.",
+    "Signed account first-edit occurs after every original cold/account/vault/page/room and marker comparison, not before those observations."
+  ],
+  "sourceAccepted": false,
+  "publicationAccepted": false
+}

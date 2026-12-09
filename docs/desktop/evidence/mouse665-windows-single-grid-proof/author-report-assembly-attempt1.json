@@ -1,0 +1,12 @@
+{
+  "schema": 1,
+  "kind": "derived-metadata-assembly-inspection",
+  "sourceToolChunk": "a1f9c9",
+  "exitCode": 1,
+  "originalOutput": "Traceback (most recent call last):\n  File \"<stdin>\", line 12, in <module>\nAssertionError\n",
+  "failedAssumption": "Both original test files are whole-byte prefixes of the candidates.",
+  "actualFinding": "The Node test file is a prefix; the Python additive definitions are inserted before the unchanged final unittest.main call. No old Python byte is deleted.",
+  "testsExecuted": false,
+  "codeModified": false,
+  "resultArtifactWritten": false
+}

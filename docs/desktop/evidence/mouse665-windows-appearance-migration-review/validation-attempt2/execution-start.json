@@ -1,0 +1,26 @@
+{
+  "schema": 1,
+  "startedAt": "2026-12-08T09:24:04.770222+00:00",
+  "argv": [
+    "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3",
+    "-B",
+    "-m",
+    "unittest",
+    "-v",
+    "test_mouse665_windows_appearance_upgrade",
+    "test_mouse665_windows_upgrade.Windows65UpgradeContracts.test_publisher_flags_are_emitted_only_after_both_raw_upgrade_verdicts",
+    "test_mouse665_windows_upgrade.Windows65UpgradeContracts.test_windows_kernel_instance_replaces_only_the_numeric_pid_assumption",
+    "test_mouse665_windows_upgrade.Windows65UpgradeContracts.test_complete_upgrade_reader_requires_six_distinct_owned_instances",
+    "test_mouse665_windows_account_upgrade.SignedAccountUpgradeEvidenceTests",
+    "test_mouse665_windows_account_upgrade.SignedWindowsKernelBindingTests",
+    "test_mouse665_windows_account_upgrade.SignedMigrationCoordinatorTests.test_adapter_returns_the_independent_readers_exact_acceptance"
+  ],
+  "cwd": "/workspace/scratch/45f4a6378df3/mouse65-windows-tone-upgrade/tools",
+  "python": "Python 3.12.16",
+  "node": "v24.22.3",
+  "nodeExecutable": "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node",
+  "base": "2006c714a4a7ece9d34cc61db8a34a2850fbfe97",
+  "sourceInputCount": 2192,
+  "nativeAcceptance": false,
+  "scope": "Affected portable appearance migration/reader/identity controls only; modeled IPC and fixture records. No installed executable run."
+}

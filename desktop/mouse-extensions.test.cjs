@@ -13,6 +13,10 @@ test('conservative Manifest V3 admits bounded sites but rejects privileged/execu
 async function fixture(t){
  const root=await fs.mkdtemp(path.join(os.tmpdir(),'mouse-ext-unit-'));t.after(()=>fs.rm(root,{recursive:true,force:true}));
  const source=path.join(root,'source'),storage=path.join(root,'managed');await fs.mkdir(source);
+ // These local-folder cases use a profile where the one-time default was
+ // already dismissed. Packaged-default restoration is exercised below.
+ await fs.mkdir(path.join(storage,'web-store'),{recursive:true});
+ await fs.writeFile(path.join(storage,'web-store','defaults-v1.json'),JSON.stringify({schema:1,googleTranslate:'aapbdbdomjkkjkaonfhkkikfgjllcleb'}));
  await fs.writeFile(path.join(source,'manifest.json'),JSON.stringify(manifest));await fs.writeFile(path.join(source,'safe.js'),'void 0');
  const calls=[];let available=true,decision=1,onConfirm=()=>{};
  const session={storagePath:path.join(root,'session'),extensions:{loadExtension:async(p,o)=>{calls.push(['load',p,o]);return{id:'native-id'};},
@@ -109,4 +113,21 @@ test('only strict relative packaged HTML action declarations may be opened',()=>
  for(const value of ['https://example.com/a.html','../a.html','/a.html','a/../b.html','%2e%2e/a.html','a.html?x','a.html#x','a.svg','a.js','a\\b.html'])
    assert.equal(inspectManifest(JSON.stringify({...manifest,action:{default_popup:value}})).popupRel,null,value);
  assert.equal(inspectManifest(JSON.stringify({...manifest,action:{default_popup:'a/b.html'}})).popupRel,'a/b.html');
+});
+
+test('normal profile restore seeds the packaged default once, with private and profile isolation',async t=>{
+ const root=await fs.mkdtemp(path.join(os.tmpdir(),'mouse-ext-default-'));t.after(()=>fs.rm(root,{recursive:true,force:true}));
+ const {GOOGLE_TRANSLATE}=require('./mouse-extension-defaults.cjs'),calls=[],loaded=new Map();let available=true;
+ const create=profile=>createMouseExtensions({storage:path.join(root,profile),isAvailable:()=>available,
+  session:{storagePath:path.join(root,profile,'session'),extensions:{
+   loadExtension:async(folder,options)=>{calls.push({profile,folder,options});const value={id:GOOGLE_TRANSLATE.id,path:folder};loaded.set(profile,value);return value;},
+   getExtension:()=>loaded.get(profile),removeExtension:()=>loaded.delete(profile)
+  }},dialog:{showMessageBox:()=>assert.fail('No first-run download or permission prompt'),showOpenDialog:()=>assert.fail('No local-folder picker')},request:()=>assert.fail('No first-run network')
+ });
+ available=false;await assert.rejects(create('private').restore(),/обычном режиме/);await assert.rejects(fs.stat(path.join(root,'private')),{code:'ENOENT'});
+ available=true;const first=create('guest'),[row]=await first.restore();assert.equal(row.id,GOOGLE_TRANSLATE.id);assert.equal(row.enabled,true);assert.equal(row.pinned,true);assert.equal(row.version,GOOGLE_TRANSLATE.version);
+ assert.equal(calls.length,1);assert.deepEqual(calls[0].options,{allowFileAccess:false});await first.restore();assert.equal(calls.length,1);
+ await first.setEnabled(row.id,false);await first.setPinned(row.id,false);loaded.clear();const restored=create('guest');assert.deepEqual(await restored.restore(),[{...row,enabled:false,pinned:false}]);assert.equal(calls.length,1);
+ await restored.remove(row.id);assert.deepEqual(await create('guest').restore(),[]);assert.equal(calls.length,1);
+ const [other]=await create('account-owned').restore();assert.equal(other.id,row.id);assert.equal(other.enabled,true);assert.equal(other.pinned,true);assert.equal(calls.length,2);assert.notEqual(calls[0].folder,calls[1].folder);
 });

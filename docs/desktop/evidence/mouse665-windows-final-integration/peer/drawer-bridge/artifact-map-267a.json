@@ -1,0 +1,155 @@
+{
+  "originalManifestEntries": [
+    {
+      "path": "README.md",
+      "bytes": 2954,
+      "sha256": "2d6ba485a3b12314fd6f0f3cd5a688757daacfea61290b5eb99af75726aaa7fd"
+    },
+    {
+      "path": "comparison-originals/01.diff",
+      "bytes": 9084,
+      "sha256": "5712e99b08640efe9640b629009908d2b32830c5cb757adeefdc045ab1826ad4"
+    },
+    {
+      "path": "comparison-originals/02.diff",
+      "bytes": 26948,
+      "sha256": "4aabcaaaed23f6c26f831b5e000337fbe5e3e7941647d706e1cbbe864ad72af8"
+    },
+    {
+      "path": "comparison-originals/03.diff",
+      "bytes": 1530,
+      "sha256": "b1cd31c12b699ff891e0da10e8a13e4f1c0567ad802be33640bbeaf0dbc4d8b7"
+    },
+    {
+      "path": "comparison-originals/04.diff",
+      "bytes": 8630,
+      "sha256": "5f8b3f2a981c1e9127ebc01edcec22022fe49c8189841ed13d2842f9c77cdb6c"
+    },
+    {
+      "path": "comparison-originals/05.diff",
+      "bytes": 3731,
+      "sha256": "ae8edb4e5ffb2c96b37eebc5475270f740dc3bf908ede2cdc3d94d485d38d9f5"
+    },
+    {
+      "path": "comparison-originals/06.diff",
+      "bytes": 16148,
+      "sha256": "a739d5c7b40c16c2fc2e59ad5a99857045cd9d0099999e81d94afdceeea9746a"
+    },
+    {
+      "path": "comparison-originals/07.diff",
+      "bytes": 1015,
+      "sha256": "d135d10bdc4ab9e517fa4ad69ae4361dbf37d4ed4683119623999d20c7169853"
+    },
+    {
+      "path": "comparison-originals/08.diff",
+      "bytes": 8332,
+      "sha256": "7f152a1e050784f04f105ba5396977fd903d858909571bebdb6598b5ee2d2d34"
+    },
+    {
+      "path": "comparison-originals/09.diff",
+      "bytes": 17370,
+      "sha256": "69466bce0c92459c7d9c85a7e333d8a8af4a9de4ffdb8bb71cc9d7230e329e49"
+    },
+    {
+      "path": "comparison-originals/paths.json",
+      "bytes": 3290,
+      "sha256": "f453100faaa7f0722993797e88f331be42f724d0310eed40e87c3848ca23d2e3"
+    },
+    {
+      "path": "execution.json",
+      "bytes": 1472,
+      "sha256": "96aff4eac794c6fd0fbffba3d8a3b2e01b51e713d678a7dc648edbd4f564a7a4"
+    },
+    {
+      "path": "f887-originals/authored-evidence/PRESERVATION-INDEX.json",
+      "bytes": 26104,
+      "sha256": "350649bdc1bc2e2714a58d43f6d484a8a4b6d1a2e98ba60130fc9d0702110912"
+    },
+    {
+      "path": "f887-originals/authored-evidence/README.md",
+      "bytes": 3588,
+      "sha256": "45223ba6fe08d09d7ef78436e9581facc2a348d8557ab2323168d9fcdaa2e002"
+    },
+    {
+      "path": "f887-originals/authored-evidence/peer/peer-report-before-execution.json",
+      "bytes": 15885,
+      "sha256": "22c3799709664183e337b5f2aa23a1457cd2eb9688768371bff0f6d726ac26a7"
+    },
+    {
+      "path": "f887-originals/authored-evidence/pre-execution-manifest.json",
+      "bytes": 7663,
+      "sha256": "a52a614a66f414e1940a3def7bc708d4decc47efb66f340a4e6bd3013dd06d60"
+    },
+    {
+      "path": "f887-originals/authored-evidence/pre-execution-report.json",
+      "bytes": 729,
+      "sha256": "da6d099dc3f9c7d91d126ae545efd14cf303b8e5337d8addde37511b106b8741"
+    },
+    {
+      "path": "f887-originals/authored-evidence/static-integrity.json",
+      "bytes": 6101,
+      "sha256": "52117f2bf85c3e7c1f974796cbeb24f55f60eca67630c10324f8ff62d5f84b4d"
+    },
+    {
+      "path": "f887-originals/source/desktop/mouse-room-tabs.test.cjs",
+      "bytes": 49205,
+      "sha256": "6d49896151543dd8294597e895bce299047e4ba36c0bcc7826fd14e4cfee525d"
+    },
+    {
+      "path": "f887-originals/source/tools/test_mouse665_windows_owner_foundation.py",
+      "bytes": 26352,
+      "sha256": "b05ef5e955483281b20973ca60f1c49bfad7dda03319802b5c5ce1c42fad012e"
+    },
+    {
+      "path": "f887-originals/source/tools/test_mouse665_windows_renderer_evidence.py",
+      "bytes": 30438,
+      "sha256": "1583720c83e7c5c7655f1705ee1c7299b7ff07de19ef1582b7da805ffce38f56"
+    },
+    {
+      "path": "node-execution.json",
+      "bytes": 467,
+      "sha256": "d3f5c88e333d0446ee370ea9758e9950f1e1c4ddaefe3b3de6fd0480674e7be0"
+    },
+    {
+      "path": "node-focused.log",
+      "bytes": 389,
+      "sha256": "887411b782cec184963f8dc8d27d2d41b2c33897b9851eee97cd43e53f00371b"
+    },
+    {
+      "path": "parity-matrix.json",
+      "bytes": 7168,
+      "sha256": "65dd57e69226f0b47a24ff7d2a98201c8fa6f38c0d71a3fa33f111ece50671ad"
+    },
+    {
+      "path": "python-execution.json",
+      "bytes": 682,
+      "sha256": "c96de88faf5daf3ca75e0d83362f8b9ea2e7d179d53eb9409d7b3820df3e8ac7"
+    },
+    {
+      "path": "python-focused.log",
+      "bytes": 566,
+      "sha256": "dc32e42c2647e86cfaa420cda8ad1d5b9a5d50b70f17c6b83e4b4675de32be02"
+    },
+    {
+      "path": "receipt.json",
+      "bytes": 1655,
+      "sha256": "514d211277c04f327538c2f37f8270a6111e9423ff83d50e58fa9a07b9e12e71"
+    },
+    {
+      "path": "source-closure.json",
+      "bytes": 3560,
+      "sha256": "95844308e4cbde92ebcc070db1aa2fbfe2f6aee5dd343abb67044e90383b5453"
+    }
+  ],
+  "upstreamNineOriginalsExact": [
+    "docs/desktop/evidence/mouse665-windows-drawer-producer-bridge/f887-originals/authored-evidence/PRESERVATION-INDEX.json",
+    "docs/desktop/evidence/mouse665-windows-drawer-producer-bridge/f887-originals/authored-evidence/README.md",
+    "docs/desktop/evidence/mouse665-windows-drawer-producer-bridge/f887-originals/authored-evidence/peer/peer-report-before-execution.json",
+    "docs/desktop/evidence/mouse665-windows-drawer-producer-bridge/f887-originals/authored-evidence/pre-execution-manifest.json",
+    "docs/desktop/evidence/mouse665-windows-drawer-producer-bridge/f887-originals/authored-evidence/pre-execution-report.json",
+    "docs/desktop/evidence/mouse665-windows-drawer-producer-bridge/f887-originals/authored-evidence/static-integrity.json",
+    "docs/desktop/evidence/mouse665-windows-drawer-producer-bridge/f887-originals/source/desktop/mouse-room-tabs.test.cjs",
+    "docs/desktop/evidence/mouse665-windows-drawer-producer-bridge/f887-originals/source/tools/test_mouse665_windows_owner_foundation.py",
+    "docs/desktop/evidence/mouse665-windows-drawer-producer-bridge/f887-originals/source/tools/test_mouse665_windows_renderer_evidence.py"
+  ]
+}

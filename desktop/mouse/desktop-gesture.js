@@ -3,13 +3,13 @@
 // Two-finger trackpad scrolling and mouse wheels both deliver WheelEvents.
 // Nora keeps its accepted picker route. Closed-shell input uses the shared
 // scroll-owner checks; actual page input arrives through its isolated preload.
-function createMouseDesktopGesture({N,tray,content,model,switchBehind,switchClosed,disabled=()=>false,changed=()=>{},status=()=>{},now=()=>performance.now()}){
+function createMouseDesktopGesture({N,tray,content,model,switchBehind,switchClosed,returnToGrid,disabled=()=>false,changed=()=>{},status=()=>{},now=()=>performance.now()}){
  if(typeof N.desktopGesture!=='function'||typeof N.onDesktopSwipe!=='function')return{ready:Promise.resolve(),sync:()=>Promise.resolve(),dispose(){}};
  const hint=document.createElement('section');hint.className='desktop-gesture-hint';hint.hidden=true;
  hint.setAttribute('aria-label','Переключение рабочих столов жестом');
  hint.innerHTML='<div class="desktop-gesture-art" aria-hidden="true"><span class="desktop-gesture-arrow desktop-gesture-arrow-left">‹</span><svg class="desktop-gesture-hand" viewBox="0 0 96 84"><rect x="32" y="17" width="13" height="45" rx="6.5"/><rect x="51" y="8" width="13" height="54" rx="6.5"/><path d="M29 48H67V57C67 72 61 79 48 79S29 72 29 57Z"/></svg><span class="desktop-gesture-arrow desktop-gesture-arrow-right">›</span></div><div class="desktop-gesture-copy"><strong>Листайте столы, не закрывая Нору</strong><span>Два пальца влево или вправо — либо колесо мыши.</span><details><summary>Где работает жест</summary><p>Наведите указатель на миниатюры столов. Свайп двумя пальцами или прокрутка колеса переключает стол внутри Mouse. Списки истории и вкладок прокручиваются отдельно. С закрытой Норой свайп работает внутри страницы, а колесо — над кнопкой столов. Прокрутка таблиц и галерей сохраняется.</p></details></div>';
  content.append(hint);
- let learned=false,supported=false,disposed=false,contextOpen=null,revision=0,running=false,currentId='',lastResult=null;
+ let learned=false,supported=false,disposed=false,contextOpen=null,contextDesktop='',contextClassic='',contextSync=null,revision=0,running=false,currentId='',lastResult=null;
  let wheelTotal=0,wheelAxis='',wheelLatched=false,lastWheelAt=-Infinity,lastInput=null;
  const received=new Set();
  const feedback=globalThis.createMouseDesktopGestureFeedback?.({N,tray,model,changed});
@@ -42,7 +42,7 @@ function createMouseDesktopGesture({N,tray,content,model,switchBehind,switchClos
   if(!axis||(axis==='y'&&!target?.closest?.('.desktop-list,.desktop-gesture-hint')))return;
   if(event.cancelable)event.preventDefault();
   event.stopPropagation?.();
-  if(typeof N.onDesktopGestureFeedback==='function'){
+  if(typeof N.onDesktopGestureFeedback==='function'||model.classicTabId){
    const scale=mode===1?16:mode===2?Math.max(48,content.clientWidth||480):1,clamp=value=>Math.max(-1024,Math.min(1024,value*scale));
    void N.desktopGesture('progress',{deltaX:clamp(dx),deltaY:clamp(dy)}).catch(error=>{if(!disposed)status(error.message);});
   }
@@ -65,23 +65,35 @@ function createMouseDesktopGesture({N,tray,content,model,switchBehind,switchClos
   void N.desktopGesture('wheel',{direction:wheelTotal>0?'left':'right'}).catch(error=>{if(!disposed)status(error.message);});
  }
  async function sync(){
-  if(disposed)return;
-  paint();const open=visible();
-  if(contextOpen===open)return;
-  resetWheel();
-  contextOpen=open;const ticket=++revision;
-  try{const result=await N.desktopGesture('context',{open});if(ticket===revision)apply(result);}
-  catch(error){if(ticket===revision){contextOpen=null;status(error.message);}}
+  if(disposed)return false;
+  paint();const open=visible(),desktopId=active(),classicTabId=model.classicTabId||'';
+  if(contextOpen===open&&contextDesktop===desktopId&&contextClassic===classicTabId)return contextSync;
+  if(contextOpen!==open)resetWheel();
+  contextOpen=open;contextDesktop=desktopId;contextClassic=classicTabId;const ticket=++revision;
+  // renderTree/syncView may already have submitted this exact transition.
+  // Its acknowledgement still belongs to the current gesture's completion.
+  contextSync=(async()=>{
+   try{const result=await N.desktopGesture('context',{open,desktopId,classicTabId});if(ticket===revision)apply(result);return ticket===revision;}
+   catch(error){if(ticket===revision){contextOpen=null;status(error.message);}return false;}
+  })();
+  return contextSync;
  }
  async function receive(packet){
   if(disposed||!packet||!['nora-wheel','trusted-wheel'].includes(packet.source)||!['left','right'].includes(packet.direction)||typeof packet.id!=='string'||typeof packet.to!=='string'||received.has(packet.id))return;
   received.add(packet.id);if(received.size>16)received.delete(received.values().next().value);
   if(running)return;
-  const wasOpen=visible(),closedRoute=packet.source==='trusted-wheel';
-  const canSwitch=supported&&!disabled()&&!model.switching&&active()===packet.from&&packet.to!==packet.from&&(closedRoute?!wasOpen&&typeof switchClosed==='function':wasOpen&&!content.inert);
+  const wasOpen=visible(),closedRoute=packet.source==='trusted-wheel',restore=packet.returnToGrid===true;
+  const targetValid=restore?packet.to===packet.from&&!!model.classicTabId&&model.classicTabId===packet.classicTabId&&typeof returnToGrid==='function':!model.classicTabId&&packet.to!==packet.from;
+  const canSwitch=supported&&!disabled()&&!model.switching&&active()===packet.from&&targetValid&&(closedRoute?!wasOpen&&typeof switchClosed==='function':wasOpen&&!content.inert);
   if(!canSwitch){await N.desktopGesture('finish',{id:packet.id,changed:false}).catch(error=>status(error.message));return;}
   running=true;currentId=packet.id;
   try{
+   if(restore){
+    const result=await returnToGrid(),contextReady=await sync();
+    const returnedToGrid=contextReady===true&&result!==false&&!disposed&&visible()===wasOpen&&(!wasOpen||!content.inert)&&active()===packet.from&&!model.classicTabId;
+    const response=await N.desktopGesture('finish',{id:packet.id,changed:false,returnedToGrid});
+    lastResult={id:packet.id,from:packet.from,to:packet.to,completed:false,returnedToGrid:response?.returnedToGrid===true};apply(response);return;
+   }
    const result=await(closedRoute?switchClosed:switchBehind)(packet.to,{direction:packet.direction,source:packet.source});
    const completed=result!==false&&!disposed&&visible()===wasOpen&&(!wasOpen||!content.inert)&&active()===packet.to&&active()!==packet.from;
    const response=await N.desktopGesture('finish',{id:packet.id,changed:completed});

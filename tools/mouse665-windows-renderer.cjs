@@ -24,6 +24,7 @@ const EXTRA_SOURCES=[
  'tools/mouse-port-ui-check.cjs','tools/mouse665-windows-renderer.cjs','tools/mouse665-windows-renderer-evidence.py',
  'tools/mouse662-renderer-evidence.py','tools/mouse665-windows-renderer-shared.py','tools/mouse664-capture-evidence.py',
  'tools/mouse660-avatar-pixels.py','tools/mouse665-windows-start-evidence.py', 'tools/mouse665-windows-room-capacity-evidence.py', 'tools/mouse665-windows-retained-631-acceptance.py','tools/mouse665-windows-capture-preservation-evidence.py','tools/mouse665-windows-owner-pixels.py','tools/mouse665-windows-common.py',
+ 'tools/mouse665-windows-fullscreen-evidence.py','tools/mouse665-windows-owner-evidence.py','tools/mouse-631-acceptance.py',
  ...['site.css','site.js','i18n.js','language-picker.js','language-picker.css','favicon.svg','favicon-dark.svg','fonts/MouseGrid.ttf'].map(name=>'website/'+name)
 ];
 function files(directory,prefix=''){

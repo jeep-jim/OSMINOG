@@ -24,11 +24,18 @@ SOURCES = ('tools/mouse665-windows-account-upgrade.cjs', 'tools/mouse665-windows
            'tools/mouse665-windows-common.py', 'tools/mouse665-windows-update-window.py',
            'tools/mouse665-windows-owner-native.py', 'tools/mouse665-windows-owner-evidence.py',
            'tools/mouse665-windows-input.py', 'tools/mouse665-windows-retained.py',
-           'desktop/mouse-native/platform-windows.cc')
+           'desktop/mouse-native/platform-windows.cc',
+           'tools/mouse665-windows-appearance-upgrade.cjs', 'tools/mouse665-windows-appearance-upgrade-evidence.py',
+           'tools/test_mouse665_windows_appearance_upgrade.py', 'tools/fixtures/mouse665-windows-appearance56.json',
+           'desktop/mouse/appearance.js', 'desktop/mouse/browser.js', 'desktop/mouse-sync-schema.cjs')
 SHA = re.compile(r'[a-f0-9]{64}')
 PROCESS_SOURCE = 'Windows GetProcessTimes held handle'
 OWNER_SCOPE = {'platform': 'win32', 'version': '6.0.65'}
 PHASES = (('6.0.56', 'register'), ('6.0.56', 'relaunched'), ('6.0.56', 'signed-write'), ('6.0.65', 'signed-read'))
+
+_appearance_spec = importlib.util.spec_from_file_location('mouse665_windows_appearance_upgrade_reader', Path(__file__).with_name('mouse665-windows-appearance-upgrade-evidence.py'))
+appearance_upgrade = importlib.util.module_from_spec(_appearance_spec)
+_appearance_spec.loader.exec_module(appearance_upgrade)
 
 
 def need(value, message):
@@ -226,9 +233,11 @@ def verify_facts(summary, old, new, fixture, binding, execution):
     reveals = new.get('reveal', [])
     need(new.get('singleExplicitUnlock') is True and len(reveals) == 3, 'single explicit key/repeated protected view proof missing')
     need([row['username'] for row in reveals] == ['mouse665-upgrade-old', 'mouse665-upgrade-new', 'mouse665-upgrade-old'], 'both old and new entries must be read')
+    need(all(row.get('authorized') is True for row in reveals), 'each protected view requires its own acknowledged session grant')
     need(reveals[0]['entryId'] == reveals[2]['entryId'] != reveals[1]['entryId'] and all(row.get('matches') is True and row.get('length', 0) >= 15 for row in reveals), 'old/new exact encrypted secrets or repeated reveal failed')
     blob(new['primaryAfterExplicitKey']); need(new['primaryAfterExplicitKey']['sha256'] != new['primaryBefore']['sha256'], 'explicit key did not merge the pending entry')
     need(fixture['startedAt'] <= old['startedAt'] and fixture['completedAt'] >= new['completedAt'] and summary['completedAt'] >= fixture['completedAt'], 'one actual identity service must cover the whole transition')
+    appearance_upgrade.verify_pair(old, new, 'signed-account')
     return True
 
 

@@ -1,0 +1,18 @@
+{
+  "name": "node",
+  "command": [
+    "node",
+    "--test",
+    "--test-reporter=tap",
+    "--test-name-pattern=^Windows drawer producer bridge carries",
+    "mouse-room-tabs.test.cjs"
+  ],
+  "cwd": "/mouse65-artifacts/windows65-drawer-bridge/desktop",
+  "startedAt": "2026-12-08T15:45:30.059073+00:00",
+  "elapsedSeconds": 0.366,
+  "returncode": 0,
+  "log": {
+    "bytes": 389,
+    "sha256": "887411b782cec184963f8dc8d27d2d41b2c33897b9851eee97cd43e53f00371b"
+  }
+}

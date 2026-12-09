@@ -88,6 +88,92 @@ function libraryReadback(){
   surface:{backgroundColor:s.backgroundColor,backgroundImage:s.backgroundImage,color:s.color,backdropFilter:s.backdropFilter,borderColor:s.borderLeftColor},bounds:{x:r.x,y:r.y,width:r.width,height:r.height},
   tabs:[...panel.querySelectorAll('[data-library]')].map(e=>({id:e.dataset.library,tone:e.querySelector('.library-glyph')?.dataset.tone,viewBox:e.querySelector('svg')?.getAttribute('viewBox'),paths:e.querySelector('svg')?.children.length||0}))};
 }
+function logicalTabIds(state,owner){
+ // state.tabs is scoped to the active room. Its same-snapshot room inventory
+ // also includes internal start tabs and preserves every inactive room.
+ assert.ok(owner&&typeof owner.desktopId==='string'&&owner.desktopId&&typeof owner.epoch==='string'&&owner.epoch,'Logical membership needs its original room and profile');
+ assert.ok(state&&state.snapshot&&state.desktops&&Array.isArray(state.desktops.items)&&state.desktops.items.length,'Logical membership needs the complete room snapshot');
+ assert.equal(state.snapshot.epoch,owner.epoch,'Logical membership keeps the original profile');
+ assert.equal(state.desktopId,owner.desktopId,'Logical membership keeps the original room');
+ assert.equal(state.desktops.active,state.desktopId,'Native room selection belongs to the same snapshot');
+ const idsOf=rows=>{assert.ok(Array.isArray(rows),'Logical tabs must be an array');const ids=rows.map(tab=>{assert.ok(tab&&typeof tab.id==='string'&&tab.id,'Logical tab IDs must be nonempty strings');return tab.id;});assert.equal(new Set(ids).size,ids.length,'Logical tab IDs must be unique');return ids.sort();};
+ const rooms=new Set(),all=new Set();let active;
+ for(const room of state.desktops.items){
+  assert.ok(room&&typeof room.id==='string'&&room.id&&!rooms.has(room.id),'Logical rooms need distinct nonempty IDs');rooms.add(room.id);
+  assert.equal(room.active,room.id===state.desktopId,'Exactly the owned room is active');
+  const ids=idsOf(room.tabs);for(const id of ids){assert.ok(!all.has(id),'A logical tab belongs to exactly one room');all.add(id);}
+  if(room.active)active=ids;
+ }
+ assert.ok(active&&all.size,'The owned room and its logical membership must exist');
+ assert.deepEqual(idsOf(state.tabs),active,'Active native state and full room membership agree');
+ return[...all].sort();
+}
+function observeNativeRetention(browser,observation,references){
+ // Keep the complete logical snapshot and every native-map row before testing
+ // them: a refused observation is already attached to classic.pending.
+ const state=browser.state(),items=state.desktops?.items;
+ Object.assign(observation,{at:Date.now(),project:browser.project,nativeCount:browser.tabs.size,
+  state:{desktopId:state.desktopId,snapshot:state.snapshot&&{epoch:state.snapshot.epoch,revision:state.snapshot.revision},
+   tabs:Array.isArray(state.tabs)?state.tabs.map(tab=>({id:tab.id})):state.tabs,
+   desktops:{active:state.desktops?.active,items:Array.isArray(items)?items.map(room=>({id:room.id,active:room.active,tabs:Array.isArray(room.tabs)?room.tabs.map(tab=>({id:tab.id,url:tab.url,internal:tab.internal===true,kind:browser.tabs.has(tab.id)?'native-page':tab.internal===true&&tab.url==='mouse://start'?'internal-start':'logical-only'})):room.tabs})):items}},pages:[]});
+ observation.ids=(Array.isArray(items)?items:[]).flatMap(room=>(Array.isArray(room.tabs)?room.tabs:[]).map(tab=>tab.id)).sort();
+ const rooms=new Map((Array.isArray(items)?items:[]).flatMap(room=>(Array.isArray(room.tabs)?room.tabs:[]).map(tab=>[tab.id,room.id]))),captured=new Map();
+ for(const [key,page]of browser.tabs){
+  const wc=page?.view?.webContents,reference=references?references.get(key):{page,wc};
+  const row={key,id:page?.id,project:page?.project,roomId:rooms.get(key)??null,requestedURL:page?.url,
+   webContentsId:wc?.id,navigationEpoch:page?.navigationEpoch===undefined?0:page.navigationEpoch,
+   loading:page?.loading,error:page?.error,samePage:!!reference&&page===reference.page,sameWebContents:!!reference&&wc===reference.wc};
+  observation.pages.push(row);captured.set(key,{page,wc});
+  try{row.destroyed=wc.isDestroyed();row.url=row.destroyed?null:wc.getURL();row.mainFrameLoading=row.destroyed?null:wc.isLoadingMainFrame();}
+  catch(error){row.observationError={message:error.message};throw error;}
+ }
+ observation.pages.sort((a,b)=>a.key<b.key?-1:a.key>b.key?1:0);return captured;
+}
+function assertNativeObservation(observation,owner,scope){
+ assert.deepEqual({platform:scope.platform,version:scope.version},{platform:'win32',version:'6.0.65'},'Native retention belongs to actual Windows65');
+ assert.ok(Number.isSafeInteger(scope.pid)&&scope.pid>0&&Number.isSafeInteger(scope.shellWebContentsId)&&scope.shellWebContentsId>0,'Native retention needs the actual process and shell');
+ const ids=logicalTabIds(observation.state,owner),rooms=new Map(observation.state.desktops.items.flatMap(room=>room.tabs.map(tab=>[tab.id,room.id]))),native=new Map();
+ assert.ok(Number.isSafeInteger(observation.at)&&observation.at>0&&Number.isSafeInteger(observation.state.snapshot.revision)&&observation.state.snapshot.revision>0,'Native retention needs an actual same-snapshot observation');
+ assert.equal(typeof observation.project,'string');assert.equal(observation.nativeCount,observation.pages.length);assert.ok(observation.pages.length>0,'The whole old native map is required');
+ const contents=new Set();
+ for(const row of observation.pages){
+  assert.ok(typeof row.key==='string'&&row.key&&row.key===row.id&&!native.has(row.key),'Native map keys and page IDs are distinct and unchanged');native.set(row.key,row);
+  assert.ok(Number.isSafeInteger(row.webContentsId)&&row.webContentsId>0&&row.webContentsId!==scope.shellWebContentsId&&!contents.has(row.webContentsId),'Native pages own distinct actual WebContents');contents.add(row.webContentsId);
+  assert.ok(Number.isSafeInteger(row.navigationEpoch)&&row.navigationEpoch>=0,'Native navigation epoch is an actual integer');
+  for(const key of ['loading','mainFrameLoading','destroyed','samePage','sameWebContents'])assert.equal(typeof row[key],'boolean','Actual native '+key+' is boolean');
+  assert.equal(row.destroyed,false,'An old native WebContents must remain alive');assert.equal(row.samePage,true,'An old native page object was replaced');assert.equal(row.sameWebContents,true,'An old WebContents object was replaced');assert.equal(row.observationError,undefined);
+  for(const key of ['project','requestedURL','url','error'])assert.equal(typeof row[key],'string','Actual native '+key+' is a string');assert.ok(row.requestedURL);
+  assert.equal(row.roomId,rooms.get(row.key)??null,'Native page retains its observed room');
+  if(row.project===observation.project)assert.ok(rooms.has(row.key),'Every current-project native page belongs to the complete logical inventory');
+ }
+ for(const room of observation.state.desktops.items)for(const tab of room.tabs){
+  assert.equal(typeof tab.internal,'boolean');assert.equal(typeof tab.url,'string');
+  assert.equal(tab.kind,native.has(tab.id)?'native-page':tab.internal&&tab.url==='mouse://start'?'internal-start':'logical-only','Logical/native classification comes from the actual map');
+ }
+ assert.deepEqual(observation.ids,ids);return native;
+}
+function beginNativeRetention(browser,owner,scope,ledger){
+ Object.assign(ledger,{schema:1,source:'browser.tabs + same-snapshot desktop logical state',scope:{...scope},before:{},complete:false});
+ const references=observeNativeRetention(browser,ledger.before),before=assertNativeObservation(ledger.before,owner,scope);
+ return{owner,scope,ledger,references,before,last:'before'};
+}
+function checkNativeRetention(browser,retained,phase){
+ assert.ok(['after','returned','cleanup'].includes(phase));const observation=retained.ledger[phase]={};
+ observeNativeRetention(browser,observation,retained.references);
+ const pages=assertNativeObservation(observation,retained.owner,retained.scope),previous=retained.ledger[retained.last];
+ assert.deepEqual([...pages.keys()],[...retained.before.keys()],'Opening/returning/closing an internal start tab preserves every old native page');
+ assert.equal(observation.project,previous.project);assert.ok(observation.at>=previous.at&&observation.state.snapshot.revision>previous.state.snapshot.revision,'Native retention observations keep their actual order');
+ for(const old of previous.pages){
+  const row=pages.get(old.key);
+  for(const key of ['key','id','project','roomId','requestedURL','webContentsId','navigationEpoch','error'])assert.deepEqual(row[key],old[key],'Every old native page retains '+key);
+  assert.ok(!row.mainFrameLoading||old.mainFrameLoading,'The new-tab action must not start another old-page navigation');
+  // make() stores the requested target before loadURL. An already-running
+  // main-frame load may publish that exact target without another navigation
+  // epoch. Loading flags may settle; another URL, error or object is forbidden.
+  if(row.url!==old.url)assert.ok(old.mainFrameLoading&&row.url===old.requestedURL,'Only an already-loading native page may complete its exact original target');
+ }
+ retained.last=phase;return observation;
+}
 function sameGrid(before,after){for(const key of ['tree','slots','pinnedPanes','desktopId'])assert.deepEqual(after[key],before[key],'Classic navigation preserves grid '+key);}
 function assertClassic(value,id){assert.equal(value.classicTabId,id);assert.equal(value.mode,'classic');assert.equal(value.panes.length,1);assert.equal(value.panes[0].id,'p0');assert.equal(value.panes[0].view,'classic');assert.equal(value.returnVisible,true);}
 function assertClassicNavigation(kind,before,state,placement){
@@ -114,6 +200,7 @@ async function run(ctx){
  const js=s=>bounded(win.webContents.executeJavaScript(s),10000,'641 shell readback');
  const until=async(check,label,ms=12000)=>{const end=Math.min(startedAt+budgetMs,Date.now()+ms);do{if(await check())return;await sleep(25);}while(Date.now()<end);throw Error('Mouse651 timeout: '+label);};
  const grid=()=>js('('+gridReadback.toString()+')()');
+ const nativeScope={platform:process.platform,version:app.getVersion(),pid:process.pid,shellWebContentsId:win.webContents.id};
  const nativePages=()=>[...browser.tabs.values()].filter(page=>page.visible&&page.view.getVisible()).map(page=>({id:page.id,webContentsId:page.view.webContents.id,url:page.view.webContents.getURL(),bounds:{...page.bounds},visible:true,attached:win.contentView.children.includes(page.clipView||page.view)}));
  async function focus(wc=win.webContents){app.focus({steal:true});win.show();win.focus();wc.focus();await until(()=>win.isFocused(),'native641 focus');}
  async function hit(selector,record){const evaluate=record?s=>fixture.pageJS(record,s):js;await evaluate(`document.querySelector(${JSON.stringify(selector)})?.scrollIntoView({block:'nearest',inline:'nearest'});true`);await fixture.frame();let value;await until(async()=>{value=await evaluate(`(${nativeHitTarget.toString()})(document.querySelector(${JSON.stringify(selector)}),{})`);return value.ready;},'visible641 hit '+selector);const origin=win.getContentBounds(),offset=record?fixture.nativeState(record).bounds:{x:0,y:0};return{x:Math.round(origin.x+offset.x+value.x),y:Math.round(origin.y+offset.y+value.y)};}
@@ -151,22 +238,28 @@ async function run(ctx){
    const records=[await fixture.open(base+'/page/0/',0),await fixture.open(base+'/page/1/',1)];await fixture.setLayout(records);part.initial=await grid();part.identitiesBefore=await Promise.all(records.map(fixture.identity));
    facts.stage='classic-navigation';const classic={cases:[]};part.classic=classic;
    for(const kind of ['link','blank-link','window-open','new-tab','top-tab']){
-    const before=await grid(),beforeIds=new Set(browser.tabs.keys()),capacity=kind==='new-tab'?require('./mouse-665-windows-room-capacity-smoke.cjs').fixtures:null,placement=capacity?{before:await js('('+capacity.readback.toString()+')()'),idsBefore:[...beforeIds].sort()}:undefined;
+    const pending=kind==='new-tab'?{kind,stage:'before',newTabPlacement:{}}:null;if(pending)classic.pending=pending;
+    const before=await grid(),beforeIds=new Set(browser.tabs.keys()),capacity=kind==='new-tab'?require('./mouse-665-windows-room-capacity-smoke.cjs').fixtures:null,placement=capacity?pending.newTabPlacement:undefined;
+    if(placement){pending.before=before;placement.before=await js('('+capacity.readback.toString()+')()');}
+    const retained=placement?beginNativeRetention(browser,placement.before,nativeScope,placement.nativeRetention={}):null;
+    if(placement){placement.idsBefore=retained.ledger.before.ids;pending.stage='input';}
     const input=['link','blank-link','window-open'].includes(kind)?await click(kind==='link'?'#ordinary-link':kind==='blank-link'?'#new-tab-link':'#window-open-link',records[0]):await click(kind==='new-tab'?'#new-tab':'.tab-item[data-tab="'+records[1].id+'"] .tab-title');let state;
+    if(pending){pending.input=input;pending.stage='after';}
     await until(async()=>{state=await grid();return state.classicTabId&&(kind!=='top-tab'||state.classicTabId===records[1].id);},'native641 classic '+kind);
-    if(placement){placement.after=await js('('+capacity.readback.toString()+')()');placement.idsAfter=[...browser.tabs.keys()].sort();}assertClassicNavigation(kind,before,state,placement);
+    if(placement){pending.state=state;placement.after=await js('('+capacity.readback.toString()+')()');placement.idsAfter=checkNativeRetention(browser,retained,'after').ids;}assertClassicNavigation(kind,before,state,placement);
     const active=state.classicTabId;for(const page of browser.tabs.values())if(!beforeIds.has(page.id))fixture.created.push({id:page.id,index:2,desk:fixture.bank.active,page});
     let committed;const linkedIndex={link:3,'blank-link':2,'window-open':5}[kind];
     if(kind==='new-tab'){assert.equal(state.panes[0].home.visible,true);assert.equal(state.panes[0].home.search,true);assert.equal(state.panes[0].home.favorites,true);}
     else if(linkedIndex!==undefined)committed=await waitClassicNativePage({browser,active,expectedURL:externalBase+'/page/'+linkedIndex+'/',index:linkedIndex,nativePages,until,readPage:(page,script)=>fixture.pageJS({page,index:linkedIndex},script)});
     else await until(()=>nativePages().length===1&&nativePages()[0].id===active,'one actual641 native page');
-    const row={kind,input,before,active,state,...(placement?{newTabPlacement:placement}:{}),native:committed?.native||nativePages(),document:committed?.document,capture:await capture('classic-'+kind),returnInput:await click(kind==='link'?'[data-window="minimize"]':'#return-to-grid')};await until(async()=>{row.returned=await grid();return row.returned.mode==='grid'&&!row.returned.classicTabId;},'native641 grid return');row.returnedWindow={visible:win.isVisible(),minimized:win.isMinimized()};assert.equal(row.returnedWindow.visible,true);assert.equal(row.returnedWindow.minimized,false);sameGrid(state,row.returned);row.identities=await Promise.all(records.map(fixture.identity));for(let i=0;i<records.length;i++)fixture.assertIdentity(part.identitiesBefore[i],row.identities[i]);classic.cases.push(row);
+    const row={kind,input,before,active,state,...(placement?{newTabPlacement:placement}:{}),native:committed?.native||nativePages(),document:committed?.document,capture:await capture('classic-'+kind),returnInput:await click(kind==='link'?'[data-window="minimize"]':'#return-to-grid')};if(pending){pending.case=row;pending.stage='returned';}await until(async()=>{row.returned=await grid();return row.returned.mode==='grid'&&!row.returned.classicTabId;},'native641 grid return');if(pending){pending.returned=row.returned;checkNativeRetention(browser,retained,'returned');}row.returnedWindow={visible:win.isVisible(),minimized:win.isMinimized()};assert.equal(row.returnedWindow.visible,true);assert.equal(row.returnedWindow.minimized,false);sameGrid(state,row.returned);row.identities=await Promise.all(records.map(fixture.identity));for(let i=0;i<records.length;i++)fixture.assertIdentity(part.identitiesBefore[i],row.identities[i]);classic.cases.push(row);
     if(placement){
      // After observing the real three-pane return, reset only this fixture's
      // new tab and layout before the independent native split/reorder case.
-     await js(`MouseTest.mutateDesktopTabs('close-tab',{id:${JSON.stringify(active)}})`);await until(()=>!browser.tabs.has(active),'owned new tab closes');await fixture.setLayout(records);
-     placement.cleanup={closedId:active,idsAfter:[...browser.tabs.keys()].sort(),grid:await grid(),identities:await Promise.all(records.map(fixture.identity))};
+     pending.stage='cleanup';placement.cleanup={closedId:active};await js(`MouseTest.mutateDesktopTabs('close-tab',{id:${JSON.stringify(active)}})`);await until(()=>!logicalTabIds(browser.state(),placement.before).includes(active),'owned new tab closes');await fixture.setLayout(records);
+     placement.cleanup.idsAfter=checkNativeRetention(browser,retained,'cleanup').ids;placement.cleanup.grid=await grid();placement.cleanup.identities=await Promise.all(records.map(fixture.identity));
      assert.deepEqual(placement.cleanup.idsAfter,placement.idsBefore);sameGrid(before,placement.cleanup.grid);for(let i=0;i<records.length;i++)fixture.assertIdentity(part.identitiesBefore[i],placement.cleanup.identities[i]);
+     retained.ledger.complete=true;delete classic.pending;
     }
    }
    facts.stage='gap-insertion-and-empty-pane';part.layout=await require('./mouse-641-layout-flow.cjs')({ctx,fixture,records,part,grid,click,key,hit,capture,nativeInput,source,until,js,inputProbe,stage:layoutStage,remainingMs:()=>Math.max(1,startedAt+budgetMs-Date.now()),insertionMode:'placed-tab-reorder',selectTheme:value=>theme(value,'641-header'),ownerScope:{platform:process.platform,version:app.getVersion()}});
@@ -204,9 +297,9 @@ async function run(ctx){
   facts.cleanup=await fixture.cleanup();fixture=null;
   if(!read){await js(`MouseTest.setAppearance(${JSON.stringify(part.persisted.appearance)});MouseFlush()`);await store.queue;assert.deepEqual((await store.get('mouseAppearance')).mouseAppearance,part.persisted.appearance,'The measured surfaces survive fixture cleanup in the native profile');}
   part.completedAt=Date.now();part.elapsedMs=part.completedAt-startedAt;facts.writeComplete=true;facts.awaitingRestart=!read;facts.ok=read;facts.restored=read;
- }catch(cause){error=cause;facts.ok=false;facts.error={stage:facts.stage,message:cause.message,stack:cause.stack};if(fixture){try{part.failureCapture=await capture('failure');}catch(e){facts.captureError=e.message;}try{facts.failureCleanup=await fixture.cleanup();}catch(e){facts.cleanupError=e.message;}}}
+ }catch(cause){error=cause;facts.ok=false;facts.error={stage:facts.stage,message:cause.message,stack:cause.stack};if(part?.classic?.pending){part.classic.pending.failed=true;part.classic.pending.failure={stage:part.classic.pending.stage,message:cause.message};}if(fixture){try{part.failureCapture=await capture('failure');}catch(e){facts.captureError=e.message;}try{facts.failureCleanup=await fixture.cleanup();}catch(e){facts.cleanupError=e.message;}}}
  finally{browser.mouseCornerMask=originalMask;if(server){const file='mouse-641-http-'+phase+'.json',raw=JSON.stringify({schema:1,synthetic:true,version:VERSION,pid:process.pid,origin:part.origin,hits:httpHits,html:Object.fromEntries(httpHTML)},null,2)+'\n';await fs.writeFile(file,raw);part.http={file,sha256:sha(raw)};server.closeAllConnections();await new Promise(resolve=>server.close(resolve));}clearTimeout(watchdog);await save();}
  if(error){console.error('MOUSE_641_WORKSPACE_FAIL',error.stack);return exit(1);}console.log(read?'MOUSE_641_WORKSPACE_NATIVE_PASS':'MOUSE_641_WORKSPACE_WRITE_PASS');return exit(0);
 }
 module.exports=run;
-module.exports.fixtures={inputProbe,textInputReadback,enterShellText,classicDocumentReadback,waitClassicNativePage,gridReadback,surfaceReadback,libraryReadback,sameGrid,assertClassic,assertClassicNavigation};
+module.exports.fixtures={inputProbe,textInputReadback,enterShellText,classicDocumentReadback,waitClassicNativePage,gridReadback,surfaceReadback,libraryReadback,logicalTabIds,observeNativeRetention,assertNativeObservation,beginNativeRetention,checkNativeRetention,sameGrid,assertClassic,assertClassicNavigation};

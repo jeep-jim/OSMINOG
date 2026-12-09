@@ -1,0 +1,399 @@
+{
+  "schema": 1,
+  "scope": "Exact preserved independent reviews, matrices and diagnostic merge attempts; historical statuses unchanged",
+  "files": {
+    "originals/port-matrix/matrix.md": {
+      "sourcePath": "/mouse65-artifacts/source19-windows-port-review/matrix.md",
+      "bytes": 4220,
+      "sha256": "5985ed1bed1981a977131b72fcb988ff86a1763fcd7bbaeb22b46365a48341d2"
+    },
+    "originals/port-matrix/normalized-ports.json": {
+      "sourcePath": "/mouse65-artifacts/source19-windows-port-review/normalized-ports.json",
+      "bytes": 4772,
+      "sha256": "3c67c01c940cb816a12b758c14fd60c9982a1bb0faf7fc8b9ab61d9c482112dd"
+    },
+    "originals/port-matrix/receipt.json": {
+      "sourcePath": "/mouse65-artifacts/source19-windows-port-review/receipt.json",
+      "bytes": 3616,
+      "sha256": "2e1251d3de489b7ba6a8b704af20e41d4c5f53b587ad5227d45c560c7e263330"
+    },
+    "originals/port-matrix/review.py": {
+      "sourcePath": "/mouse65-artifacts/source19-windows-port-review/review.py",
+      "bytes": 12597,
+      "sha256": "44a224499fed320c226a5a90ff5381b02c062eb5e01db2c9f2639c88316e408b"
+    },
+    "originals/port-matrix/same-room-dependencies.json": {
+      "sourcePath": "/mouse65-artifacts/source19-windows-port-review/same-room-dependencies.json",
+      "bytes": 7395,
+      "sha256": "2ea3c88ce1022bef24d9784191cd6de230a46bba560b3e29fdfb0a807d91ccd7"
+    },
+    "originals/port-matrix/source-map.json": {
+      "sourcePath": "/mouse65-artifacts/source19-windows-port-review/source-map.json",
+      "bytes": 49112,
+      "sha256": "efb2eb2f8b0d88b93b650849120a203dfd8d6e9d37094a731ca9f3b7d6d0b637"
+    },
+    "originals/single-grid-peer/baseline-80/desktop/mouse-665-windows-gesture-smoke.cjs": {
+      "sourcePath": "/mouse65-artifacts/source19-windows-grid-peer-review/baseline-80/desktop/mouse-665-windows-gesture-smoke.cjs",
+      "bytes": 47695,
+      "sha256": "40285f563a33e5aa446a8e638307c8f09a6d7a4f8f7b0a26aeadb3ada521943c"
+    },
+    "originals/single-grid-peer/baseline-80/desktop/mouse-665-windows-owner.test.cjs": {
+      "sourcePath": "/mouse65-artifacts/source19-windows-grid-peer-review/baseline-80/desktop/mouse-665-windows-owner.test.cjs",
+      "bytes": 29162,
+      "sha256": "ad691c8f2f960ae3c8aabcc8cc40ea2a7a3371a324675b8d565261448de53978"
+    },
+    "originals/single-grid-peer/baseline-80/tools/mouse665-windows-gestures-evidence.py": {
+      "sourcePath": "/mouse65-artifacts/source19-windows-grid-peer-review/baseline-80/tools/mouse665-windows-gestures-evidence.py",
+      "bytes": 65437,
+      "sha256": "396e7b2fac6bee94089c5c1ab22eb4109363f76694e3bee31338e9a8662f7628"
+    },
+    "originals/single-grid-peer/baseline-80/tools/test_mouse665_windows_owner_evidence.py": {
+      "sourcePath": "/mouse65-artifacts/source19-windows-grid-peer-review/baseline-80/tools/test_mouse665_windows_owner_evidence.py",
+      "bytes": 44459,
+      "sha256": "9d46a4c7eb22083f29f247181de365020e1aa9113ac80823907d06d85a39483e"
+    },
+    "originals/single-grid-peer/baseline-80-binding.json": {
+      "sourcePath": "/mouse65-artifacts/source19-windows-grid-peer-review/baseline-80-binding.json",
+      "bytes": 4999,
+      "sha256": "ad423bc26776432c855bc97a58bc9b2ee1aded7604f9cb1fae1f36e078787aaa"
+    },
+    "originals/single-grid-peer/closure-c270-counterexamples.json": {
+      "sourcePath": "/mouse65-artifacts/source19-windows-grid-peer-review/closure-c270-counterexamples.json",
+      "bytes": 1641,
+      "sha256": "13aa34037f47d331fce57e7df94004b73284e9a5366afdcd4fb889b80dc4d65c"
+    },
+    "originals/single-grid-peer/closure-c270-static.json": {
+      "sourcePath": "/mouse65-artifacts/source19-windows-grid-peer-review/closure-c270-static.json",
+      "bytes": 5494,
+      "sha256": "a9aa9ea1956ab28d3b26d92a95c7c844b94c396a1c1c63971914210ee46399dc"
+    },
+    "originals/single-grid-peer/receipt-c270-approved.json": {
+      "sourcePath": "/mouse65-artifacts/source19-windows-grid-peer-review/receipt-c270-approved.json",
+      "bytes": 7345,
+      "sha256": "95cca5560c1185ec7756970d789c7e5e5d98305d968d068f34ff33d1ad1fc878"
+    },
+    "originals/merge-strategy/README.md": {
+      "sourcePath": "/mouse65-artifacts/source19-windows-merge-strategy/README.md",
+      "bytes": 7542,
+      "sha256": "c8e9141ce55f733d66ee41df4e1c58d5e48bf811b3421952295a349ac6d44d4f"
+    },
+    "originals/merge-strategy/additional-platform-normalization.json": {
+      "sourcePath": "/mouse65-artifacts/source19-windows-merge-strategy/additional-platform-normalization.json",
+      "bytes": 4872,
+      "sha256": "b9e02af929bd54dbbb261386fffe780faa420cdc0fedca094abad37cddc4bdf4"
+    },
+    "originals/merge-strategy/ancestry-and-precedent.json": {
+      "sourcePath": "/mouse65-artifacts/source19-windows-merge-strategy/ancestry-and-precedent.json",
+      "bytes": 1124,
+      "sha256": "9f9d3da368a0b0c1ef7f5808446976454282267acef3b49a9186a1d917403fbf"
+    },
+    "originals/merge-strategy/auto-merged-vs-mac/desktop/mouse-native/capture-priority-napi.h.diff": {
+      "sourcePath": "/mouse65-artifacts/source19-windows-merge-strategy/auto-merged-vs-mac/desktop/mouse-native/capture-priority-napi.h.diff",
+      "bytes": 1800,
+      "sha256": "da8020a0c887f4566e29f233e52df27c8a8cc8202765ffb25be8cbe2744c2487"
+    },
+    "originals/merge-strategy/auto-merged-vs-mac/desktop/mouse-room-tabs.test.cjs.diff": {
+      "sourcePath": "/mouse65-artifacts/source19-windows-merge-strategy/auto-merged-vs-mac/desktop/mouse-room-tabs.test.cjs.diff",
+      "bytes": 28757,
+      "sha256": "b99ee0286498a0be36b3037e6ae61cc6384e889dff162c289b607653d92f7843"
+    },
+    "originals/merge-strategy/contract-sources/590ffcef4426a73d904ca66beedc3ec12a19218f/.github/workflows/mouse-windows-ui65.yml": {
+      "sourcePath": "/mouse65-artifacts/source19-windows-merge-strategy/contract-sources/590ffcef4426a73d904ca66beedc3ec12a19218f/.github/workflows/mouse-windows-ui65.yml",
+      "bytes": 16919,
+      "sha256": "ed4c7a78fe77f4f574e19a8858e8947ac06b98c54e390129a06c61e826f7b8d8"
+    },
+    "originals/merge-strategy/contract-sources/590ffcef4426a73d904ca66beedc3ec12a19218f/desktop/mouse-native-build.cjs": {
+      "sourcePath": "/mouse65-artifacts/source19-windows-merge-strategy/contract-sources/590ffcef4426a73d904ca66beedc3ec12a19218f/desktop/mouse-native-build.cjs",
+      "bytes": 5471,
+      "sha256": "df20a51a92d70b1d085a137d43ef0017ce48515adc9c5035e9238799b1621954"
+    },
+    "originals/merge-strategy/contract-sources/590ffcef4426a73d904ca66beedc3ec12a19218f/docs/desktop/evidence/mouse665-windows-integrated-preflight/README.md": {
+      "sourcePath": "/mouse65-artifacts/source19-windows-merge-strategy/contract-sources/590ffcef4426a73d904ca66beedc3ec12a19218f/docs/desktop/evidence/mouse665-windows-integrated-preflight/README.md",
+      "bytes": 1127,
+      "sha256": "b762a9d02e2d834f27cfd9cfdfbef908aaf559871f6f945847d6a2b7f0b0d203"
+    },
+    "originals/merge-strategy/contract-sources/590ffcef4426a73d904ca66beedc3ec12a19218f/docs/desktop/evidence/mouse665-windows-source6-finalization/README.md": {
+      "sourcePath": "/mouse65-artifacts/source19-windows-merge-strategy/contract-sources/590ffcef4426a73d904ca66beedc3ec12a19218f/docs/desktop/evidence/mouse665-windows-source6-finalization/README.md",
+      "bytes": 3029,
+      "sha256": "e382790744f03324d66ac7fe861edba4a50ac99b0c14c334384abc9b662f290d"
+    },
+    "originals/merge-strategy/contract-sources/590ffcef4426a73d904ca66beedc3ec12a19218f/docs/desktop/evidence/mouse665-windows-source6-finalization/mac17-applicability/incoming-paths.json": {
+      "sourcePath": "/mouse65-artifacts/source19-windows-merge-strategy/contract-sources/590ffcef4426a73d904ca66beedc3ec12a19218f/docs/desktop/evidence/mouse665-windows-source6-finalization/mac17-applicability/incoming-paths.json",
+      "bytes": 89643,
+      "sha256": "a81bbf7c16471a34d34069496ecc04a638b4b8bf5f7eb6ca504b0f1dd3a176d6"
+    },
+    "originals/merge-strategy/contract-sources/590ffcef4426a73d904ca66beedc3ec12a19218f/tools/mouse665-windows-common.py": {
+      "sourcePath": "/mouse65-artifacts/source19-windows-merge-strategy/contract-sources/590ffcef4426a73d904ca66beedc3ec12a19218f/tools/mouse665-windows-common.py",
+      "bytes": 20305,
+      "sha256": "420d695e895f6a6075a7895ed25c8bef72fb3663d0a269c6aa47e0d410bffc1c"
+    },
+    "originals/merge-strategy/docs-inventory.json": {
+      "sourcePath": "/mouse65-artifacts/source19-windows-merge-strategy/docs-inventory.json",
+      "bytes": 590324,
+      "sha256": "88cbcca79f6c351c05ce76f50881d4ba3f8ec01156eea6fd9ca30a07e0d2809c"
+    },
+    "originals/merge-strategy/history-be635-parent1.tsv": {
+      "sourcePath": "/mouse65-artifacts/source19-windows-merge-strategy/history-be635-parent1.tsv",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "originals/merge-strategy/history-be635-parent2.tsv": {
+      "sourcePath": "/mouse65-artifacts/source19-windows-merge-strategy/history-be635-parent2.tsv",
+      "bytes": 91392,
+      "sha256": "17cfac15eea6603075fa6d22336d9b9b4b191898e080291b4887f0bdcad3dfbf"
+    },
+    "originals/merge-strategy/history-mac-only.tsv": {
+      "sourcePath": "/mouse65-artifacts/source19-windows-merge-strategy/history-mac-only.tsv",
+      "bytes": 332,
+      "sha256": "bcd5d73f7084aa3282f0de1f49ff6da8531db369917e45a39fbac24166b9914d"
+    },
+    "originals/merge-strategy/history-source/README.md": {
+      "sourcePath": "/mouse65-artifacts/source19-windows-merge-strategy/history-source/README.md",
+      "bytes": 1127,
+      "sha256": "b762a9d02e2d834f27cfd9cfdfbef908aaf559871f6f945847d6a2b7f0b0d203"
+    },
+    "originals/merge-strategy/history-source/incoming-paths.json": {
+      "sourcePath": "/mouse65-artifacts/source19-windows-merge-strategy/history-source/incoming-paths.json",
+      "bytes": 89643,
+      "sha256": "a81bbf7c16471a34d34069496ecc04a638b4b8bf5f7eb6ca504b0f1dd3a176d6"
+    },
+    "originals/merge-strategy/history-source/receipt.json": {
+      "sourcePath": "/mouse65-artifacts/source19-windows-merge-strategy/history-source/receipt.json",
+      "bytes": 16650,
+      "sha256": "997040a8fcf9224ad668b285b46277ce6c49174334e5960248731c6760344fe3"
+    },
+    "originals/merge-strategy/history-windows-only.tsv": {
+      "sourcePath": "/mouse65-artifacts/source19-windows-merge-strategy/history-windows-only.tsv",
+      "bytes": 19756,
+      "sha256": "dd9d055173d87107ff4920b07864a8c35ce9162ea7b107ca211551319ab45f4d"
+    },
+    "originals/merge-strategy/implicit-rename-ports/desktop/mouse-665-windows-fullscreen-smoke.cjs.diff": {
+      "sourcePath": "/mouse65-artifacts/source19-windows-merge-strategy/implicit-rename-ports/desktop/mouse-665-windows-fullscreen-smoke.cjs.diff",
+      "bytes": 5762,
+      "sha256": "a32d41654a60d3d60f6f6f923cd234f70d8f0227a6681877d3fa71ddd50a8afd"
+    },
+    "originals/merge-strategy/implicit-rename-ports/tools/mouse665-windows-fullscreen-evidence.py.diff": {
+      "sourcePath": "/mouse65-artifacts/source19-windows-merge-strategy/implicit-rename-ports/tools/mouse665-windows-fullscreen-evidence.py.diff",
+      "bytes": 4582,
+      "sha256": "b0f870c52f559d4d644b60558b55720657fbf69a2c3bb2dffb0bedfe4c1706c6"
+    },
+    "originals/merge-strategy/implicit-rename-ports.json": {
+      "sourcePath": "/mouse65-artifacts/source19-windows-merge-strategy/implicit-rename-ports.json",
+      "bytes": 1145,
+      "sha256": "45eac9230158c99f90e5080e8279728b0f0a198c416a77359b407540b11f4793"
+    },
+    "originals/merge-strategy/independent-review-bindings.json": {
+      "sourcePath": "/mouse65-artifacts/source19-windows-merge-strategy/independent-review-bindings.json",
+      "bytes": 1198,
+      "sha256": "3e4317c33d58a4e5b05676663cde8a9c8a6f2dc306df3a330715815220247aeb"
+    },
+    "originals/merge-strategy/merge-attempt.json": {
+      "sourcePath": "/mouse65-artifacts/source19-windows-merge-strategy/merge-attempt.json",
+      "bytes": 1910,
+      "sha256": "20b0d5fa12606da317b2edcbdd59ec08faddc0e4923ba9449bef7b089aae2bfc"
+    },
+    "originals/merge-strategy/merge-tree.raw": {
+      "sourcePath": "/mouse65-artifacts/source19-windows-merge-strategy/merge-tree.raw",
+      "bytes": 20988,
+      "sha256": "c17a373d3b165c88dc8c07ddc3cdd159d1ba720917c4603529f0e206c129f0af"
+    },
+    "originals/merge-strategy/merge-tree.stderr": {
+      "sourcePath": "/mouse65-artifacts/source19-windows-merge-strategy/merge-tree.stderr",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "originals/merge-strategy/no-renames/merge-attempt.json": {
+      "sourcePath": "/mouse65-artifacts/source19-windows-merge-strategy/no-renames/merge-attempt.json",
+      "bytes": 853,
+      "sha256": "39417c43866d04f73f88fd572c50538c2a982d7b8650c5d8d5f06079424dedc6"
+    },
+    "originals/merge-strategy/no-renames/merge-tree.raw": {
+      "sourcePath": "/mouse65-artifacts/source19-windows-merge-strategy/no-renames/merge-tree.raw",
+      "bytes": 21484,
+      "sha256": "6c0dce2a05647b01bdbaa472ea7ef8117a768b907b6577791186818ec35001cf"
+    },
+    "originals/merge-strategy/no-renames/merge-tree.stderr": {
+      "sourcePath": "/mouse65-artifacts/source19-windows-merge-strategy/no-renames/merge-tree.stderr",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "originals/merge-strategy/no-renames/path-inventory.json": {
+      "sourcePath": "/mouse65-artifacts/source19-windows-merge-strategy/no-renames/path-inventory.json",
+      "bytes": 1114939,
+      "sha256": "ea3faa5f2e62b7210bc1d382a4426a3dbfcfe412e1539e3da0206f3660793a48"
+    },
+    "originals/merge-strategy/path-inventory.json": {
+      "sourcePath": "/mouse65-artifacts/source19-windows-merge-strategy/path-inventory.json",
+      "bytes": 1113967,
+      "sha256": "c7b8768bc53c6e4578a52bc8631762215d79e5ed02db2fb2d2ea3eccc0cf0483"
+    },
+    "originals/merge-strategy/receipt.json": {
+      "sourcePath": "/mouse65-artifacts/source19-windows-merge-strategy/receipt.json",
+      "bytes": 13764,
+      "sha256": "0cbefe1405bd9f0c7eaf05478ad55409ea5a8daa28a8916b581336be18e1a3a8"
+    },
+    "originals/merge-strategy/remote-windows-ref.json": {
+      "sourcePath": "/mouse65-artifacts/source19-windows-merge-strategy/remote-windows-ref.json",
+      "bytes": 995,
+      "sha256": "7a35249db803332746bc42ce236e5b773551b1d743e248e8b233239e94c01147"
+    },
+    "originals/merge-strategy/renames-mac.tsv": {
+      "sourcePath": "/mouse65-artifacts/source19-windows-merge-strategy/renames-mac.tsv",
+      "bytes": 46933,
+      "sha256": "c6aa22b1ebb545df7553b762b8f577d77a55409db2fc89478df076204b3aa13e"
+    },
+    "originals/merge-strategy/renames-windows.tsv": {
+      "sourcePath": "/mouse65-artifacts/source19-windows-merge-strategy/renames-windows.tsv",
+      "bytes": 96094,
+      "sha256": "f48d8f79dc80979731034247f2d2b88e35da45b893481a4bf830fce2766e4ff9"
+    },
+    "originals/merge-strategy/resolution-map.json": {
+      "sourcePath": "/mouse65-artifacts/source19-windows-merge-strategy/resolution-map.json",
+      "bytes": 35938,
+      "sha256": "198a8717ada933d96a9b865bfc974cf57534fda69127dc1f288c48b3e370d6a7"
+    },
+    "originals/merge-strategy/reviewed-mac-binding-and-platform-policy.json": {
+      "sourcePath": "/mouse65-artifacts/source19-windows-merge-strategy/reviewed-mac-binding-and-platform-policy.json",
+      "bytes": 4200,
+      "sha256": "cdbb25f2b55cc676ced9838e7a83f5b2165b78e7d7fb109e33648e15e94e1c1b"
+    },
+    "originals/merge-strategy/shared-diff-map.json": {
+      "sourcePath": "/mouse65-artifacts/source19-windows-merge-strategy/shared-diff-map.json",
+      "bytes": 10215,
+      "sha256": "246613d781dda6c0ae851926c635e61a95d9ea6270ba98f59bf3a0cf7514c9da"
+    },
+    "originals/merge-strategy/shared-diffs/desktop/mouse/browser.js.diff": {
+      "sourcePath": "/mouse65-artifacts/source19-windows-merge-strategy/shared-diffs/desktop/mouse/browser.js.diff",
+      "bytes": 25540,
+      "sha256": "5a6f67f0c4f9645febeb03ffdb82e6ec35d96b6dc6070a6720cee5324873694f"
+    },
+    "originals/merge-strategy/shared-diffs/desktop/mouse/desktops.js.diff": {
+      "sourcePath": "/mouse65-artifacts/source19-windows-merge-strategy/shared-diffs/desktop/mouse/desktops.js.diff",
+      "bytes": 16411,
+      "sha256": "fa60506e6bb872c874627c99d1fe77c46732f609cc7c8cea374b643bc8a149bd"
+    },
+    "originals/merge-strategy/shared-diffs/desktop/mouse/extensions.js.diff": {
+      "sourcePath": "/mouse65-artifacts/source19-windows-merge-strategy/shared-diffs/desktop/mouse/extensions.js.diff",
+      "bytes": 682,
+      "sha256": "70c4cca8e814144cc63a3afc862d72978d6a30d2df298e429592bfeab0dd10a6"
+    },
+    "originals/merge-strategy/shared-diffs/desktop/mouse/index.html.diff": {
+      "sourcePath": "/mouse65-artifacts/source19-windows-merge-strategy/shared-diffs/desktop/mouse/index.html.diff",
+      "bytes": 7365,
+      "sha256": "628533a75c43d3ae47d006b4cbdf71c2cd58ce74d475d716c8fa0baf09520695"
+    },
+    "originals/merge-strategy/shared-diffs/desktop/mouse/mouse-613-ui.js.diff": {
+      "sourcePath": "/mouse65-artifacts/source19-windows-merge-strategy/shared-diffs/desktop/mouse/mouse-613-ui.js.diff",
+      "bytes": 7073,
+      "sha256": "37bbdf4caf73fb8678e51a0ad309b433cee144c1a97cf336f7d68c04870f37e9"
+    },
+    "originals/merge-strategy/shared-diffs/desktop/mouse/room-tabs.css.diff": {
+      "sourcePath": "/mouse65-artifacts/source19-windows-merge-strategy/shared-diffs/desktop/mouse/room-tabs.css.diff",
+      "bytes": 20343,
+      "sha256": "c3321b2bf0fff6d020c70dd660beeb46279f119b7506cba65ae9f4a645697365"
+    },
+    "originals/merge-strategy/shared-diffs/desktop/mouse-613.test.cjs.diff": {
+      "sourcePath": "/mouse65-artifacts/source19-windows-merge-strategy/shared-diffs/desktop/mouse-613.test.cjs.diff",
+      "bytes": 1466,
+      "sha256": "fd550c0b00e141352f4df3fb9d1749fc711dcb67ce1b78a28528722991c4235a"
+    },
+    "originals/merge-strategy/shared-diffs/desktop/mouse-659-home-rooms.test.cjs.diff": {
+      "sourcePath": "/mouse65-artifacts/source19-windows-merge-strategy/shared-diffs/desktop/mouse-659-home-rooms.test.cjs.diff",
+      "bytes": 30624,
+      "sha256": "44f402396369fabb0502a2a4742bbff2e4be28474103d726341c2d67998c1e47"
+    },
+    "originals/merge-strategy/shared-diffs/desktop/mouse-665-native-capture-priority.test.cjs.diff": {
+      "sourcePath": "/mouse65-artifacts/source19-windows-merge-strategy/shared-diffs/desktop/mouse-665-native-capture-priority.test.cjs.diff",
+      "bytes": 34696,
+      "sha256": "1ec4f657e0a80fd19d430d5e5d67f243f831d3827a17eff313706e53c1160dc2"
+    },
+    "originals/merge-strategy/shared-diffs/desktop/mouse-665-room-capacity.test.cjs.diff": {
+      "sourcePath": "/mouse65-artifacts/source19-windows-merge-strategy/shared-diffs/desktop/mouse-665-room-capacity.test.cjs.diff",
+      "bytes": 4739,
+      "sha256": "77858f6900c0654658b3a30561c4a6ae475fd0723d22da7d63f643ccca7b5acb"
+    },
+    "originals/merge-strategy/shared-diffs/desktop/mouse-burrow.test.cjs.diff": {
+      "sourcePath": "/mouse65-artifacts/source19-windows-merge-strategy/shared-diffs/desktop/mouse-burrow.test.cjs.diff",
+      "bytes": 5136,
+      "sha256": "b4e26d225695f3c8010cd453587c972476de936d9791160fe9bbaa99cc277678"
+    },
+    "originals/merge-strategy/shared-diffs/desktop/mouse-extensions-ui.test.cjs.diff": {
+      "sourcePath": "/mouse65-artifacts/source19-windows-merge-strategy/shared-diffs/desktop/mouse-extensions-ui.test.cjs.diff",
+      "bytes": 10484,
+      "sha256": "e2833d17a7b5e08350199feae7fb625bb5000910c2c0000d2aeb8fc0d6a8f72b"
+    },
+    "originals/merge-strategy/shared-diffs/desktop/mouse-native/capture-priority-napi.h.diff": {
+      "sourcePath": "/mouse65-artifacts/source19-windows-merge-strategy/shared-diffs/desktop/mouse-native/capture-priority-napi.h.diff",
+      "bytes": 8686,
+      "sha256": "ccf1fcf6fa68a8261730086fd609c0d13ffd9fd17c0165c71d95c8eb7e5fbce9"
+    },
+    "originals/merge-strategy/shared-diffs/desktop/mouse-native-build.cjs.diff": {
+      "sourcePath": "/mouse65-artifacts/source19-windows-merge-strategy/shared-diffs/desktop/mouse-native-build.cjs.diff",
+      "bytes": 4583,
+      "sha256": "0b9f91d32b954257b019df6db0c243449e4de6bbaa115bb4dbb93016b37c1271"
+    },
+    "originals/merge-strategy/shared-diffs/desktop/mouse-room-tabs.test.cjs.diff": {
+      "sourcePath": "/mouse65-artifacts/source19-windows-merge-strategy/shared-diffs/desktop/mouse-room-tabs.test.cjs.diff",
+      "bytes": 44174,
+      "sha256": "f1905d1dfd3cbb35c8d0499e5c1d472c80c5c9f7027c4379ceed31212f419e7c"
+    },
+    "originals/merge-strategy/shared-diffs/desktop/mouse-web-store-manager.cjs.diff": {
+      "sourcePath": "/mouse65-artifacts/source19-windows-merge-strategy/shared-diffs/desktop/mouse-web-store-manager.cjs.diff",
+      "bytes": 5598,
+      "sha256": "ed5c90ebf60aedcd60fb500374d0afe638d72d6342666a82aa56099444340f0e"
+    },
+    "originals/merge-strategy/shared-diffs/desktop/mouse-web-store-manager.test.cjs.diff": {
+      "sourcePath": "/mouse65-artifacts/source19-windows-merge-strategy/shared-diffs/desktop/mouse-web-store-manager.test.cjs.diff",
+      "bytes": 5019,
+      "sha256": "afc5eca431e74952c9d301d38968681572bc5fe46d3765140dc5d2946229f566"
+    },
+    "originals/merge-strategy/shared-diffs/tools/mouse-room-tabs-ui-check.cjs.diff": {
+      "sourcePath": "/mouse65-artifacts/source19-windows-merge-strategy/shared-diffs/tools/mouse-room-tabs-ui-check.cjs.diff",
+      "bytes": 19441,
+      "sha256": "9816ba154f885d1c21dd5ac574a03235e3b6dacbfbe65bba545dea4990b03e36"
+    },
+    "originals/merge-strategy/source-contracts.json": {
+      "sourcePath": "/mouse65-artifacts/source19-windows-merge-strategy/source-contracts.json",
+      "bytes": 3457,
+      "sha256": "97fbe3093d5662cf095853a8becf1b987b6318c70475a7d3cfa248893bf2c43b"
+    },
+    "originals/drawer-peer/component-controls.json": {
+      "sourcePath": "/mouse65-artifacts/source19-windows-drawer-peer/component-controls.json",
+      "bytes": 773,
+      "sha256": "0b64e7f35494856f9dc99541dc55c50f0c09b171023bec682a6984a74069a2a8"
+    },
+    "originals/drawer-peer/original-evidence-map.json": {
+      "sourcePath": "/mouse65-artifacts/source19-windows-drawer-peer/original-evidence-map.json",
+      "bytes": 2214,
+      "sha256": "9f1b0ade0794fe49a856b79af77cf04c29c5a88d92b0be1c5a96862a3c9d3ed0"
+    },
+    "originals/drawer-peer/receipt-initial.json": {
+      "sourcePath": "/mouse65-artifacts/source19-windows-drawer-peer/receipt-initial.json",
+      "bytes": 6380,
+      "sha256": "9839910a15a06bf8f978fe9f0f1a4e239a42b86bb66753029b1d14c9c081d906"
+    },
+    "originals/drawer-peer/receipt.json": {
+      "sourcePath": "/mouse65-artifacts/source19-windows-drawer-peer/receipt.json",
+      "bytes": 6830,
+      "sha256": "c5f70f2990092e6201f92b7addfe6e3c652d4478389eda798240721d36265eb8"
+    },
+    "originals/drawer-peer/review.py": {
+      "sourcePath": "/mouse65-artifacts/source19-windows-drawer-peer/review.py",
+      "bytes": 13783,
+      "sha256": "24dae7c6743099aa604c1d3428f1c06fecf059d50169a1a6bdd7fff1796a8a50"
+    },
+    "originals/drawer-peer/source-map.json": {
+      "sourcePath": "/mouse65-artifacts/source19-windows-drawer-peer/source-map.json",
+      "bytes": 3802,
+      "sha256": "08cbea8e5f1e46f02292d1b3803e23d4e4f463a065167ada92c84e3d70dc116d"
+    }
+  },
+  "fileCount": 77,
+  "totalBytes": 4062023,
+  "allOriginalsMatchedBeforeAfterCopy": true,
+  "limits": [
+    "Historical Mac acceptance and pending items in originals are not updated in place",
+    "No original merge-tree output adopted as a product tree",
+    "No new suite, CI, native action, accepted Mac parent, source activation or publication"
+  ]
+}

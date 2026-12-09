@@ -1,0 +1,39 @@
+{
+  "schema": 1,
+  "verdict": "SCOPED_APPROVE",
+  "reviewer": "/root/audit_requested_fixes",
+  "product": "e9f98bc84e72f7cb6d309c5e92e9af934f063d92",
+  "tree": "12550388e757be112e8886afbfa9b8c0d315481b",
+  "base": "eb56117c4747d7542f48ad55d8a93692a66540bc",
+  "macReference": "aa96b1a0a13350105efec6eef65ae0b37f638dd0",
+  "blockers": [],
+  "checks": {
+    "runtimeAddedDeletedLinesExactMac": true,
+    "fixtureAndThreeNewRegressionsExactMac": true,
+    "oldWindowsTestPrefixAndSuffixExactBase": true,
+    "preservedWindowsCoverage": [
+      "three existing darwin/win32 card/icon/disabled loops",
+      "two existing native capture-wrapper controls"
+    ],
+    "sourceCount": 2200,
+    "packagedCount": 620,
+    "changedSourceCovered": 3,
+    "changedRuntimeCovered": 2
+  },
+  "originalLog": {
+    "path": "/tmp/mouse65-extensions-entry-validation-20261208/windows-final-extensions-ui.log",
+    "bytes": 2343,
+    "sha256": "8f0cb5327febd665a0ec27d6230d4faa18654b27ccb1789d4c3b117e639dcf35",
+    "tests": 19,
+    "pass": 19,
+    "fail": 0,
+    "skipped": 0
+  },
+  "reviewerRanTests": false,
+  "reviewerEditedProduct": false,
+  "limits": [
+    "Local UI fixtures are not installed/native acceptance.",
+    "Default Google Translate backend and new installed proof remain separate owner scopes.",
+    "Author evidence is untracked during this review; product commit is immutable and tracked product content matches it."
+  ]
+}

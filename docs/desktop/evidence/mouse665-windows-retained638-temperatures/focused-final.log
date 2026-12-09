@@ -1,0 +1,14 @@
+test_actual_runtime_controls_sequence_and_exact_cold_cleanup (test_mouse665_windows_retained638_temperatures.Retained638Temperatures.test_actual_runtime_controls_sequence_and_exact_cold_cleanup) ... ok
+test_cold_read_and_native_store_bind_full_observed_write (test_mouse665_windows_retained638_temperatures.Retained638Temperatures.test_cold_read_and_native_store_bind_full_observed_write) ... ok
+test_cross_map_legacy_and_unrelated_changes_rejected (test_mouse665_windows_retained638_temperatures.Retained638Temperatures.test_cross_map_legacy_and_unrelated_changes_rejected) ... ok
+test_edit_input_chronology_and_source_are_not_relabelled_os_keys (test_mouse665_windows_retained638_temperatures.Retained638Temperatures.test_edit_input_chronology_and_source_are_not_relabelled_os_keys) ... ok
+test_independent_tone_pixels_use_selected_bank_not_legacy (test_mouse665_windows_retained638_temperatures.Retained638Temperatures.test_independent_tone_pixels_use_selected_bank_not_legacy) ... ok
+test_old_grayscale_pixels_and_exclusions_stay_mandatory (test_mouse665_windows_retained638_temperatures.Retained638Temperatures.test_old_grayscale_pixels_and_exclusions_stay_mandatory) ... ok
+test_tone_capture_is_bound_to_edit_and_restart (test_mouse665_windows_retained638_temperatures.Retained638Temperatures.test_tone_capture_is_bound_to_edit_and_restart) ... ok
+test_two_process_originals_cannot_rewrite_bank_or_tone_evidence (test_mouse665_windows_retained638_temperatures.Retained638Temperatures.test_two_process_originals_cannot_rewrite_bank_or_tone_evidence) ... ok
+test_typed_banks_reject_boolean_float_aliases (test_mouse665_windows_retained638_temperatures.Retained638Temperatures.test_typed_banks_reject_boolean_float_aliases) ... ok
+
+----------------------------------------------------------------------
+Ran 9 tests in 0.709s
+
+OK

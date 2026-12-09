@@ -1,0 +1,260 @@
+{
+  "schema": "mouse65-windows-four-direction-final-peer/v1",
+  "reviewer": "/root/windows_review",
+  "reviewedAtUTC": "2026-12-08T14:29:12.642452+00:00",
+  "verdict": "SCOPED_PRE_EXECUTION_PASS",
+  "concreteBlockers": [],
+  "scope": "Final four-case producer/paired-reader/test composition, delta-only over separately approved canonical prefix correction and separately reviewed producer/Node intermediate. No new runtime tests.",
+  "commit": "5094b48dfa24f07a596105836c981d03b1fd102a",
+  "tree": "581fdc2fdb3d6f4680115e785b8af9011a81c856",
+  "soleParent": "d36cef7a1afe2d0beecb288d60b40e8408863d70",
+  "base": "e2dd2982c661eca9ef7b356be68dd6dca47c57c7",
+  "lineage": [
+    {
+      "commit": "5094b48dfa24f07a596105836c981d03b1fd102a",
+      "tree": "581fdc2fdb3d6f4680115e785b8af9011a81c856",
+      "soleParent": "d36cef7a1afe2d0beecb288d60b40e8408863d70"
+    },
+    {
+      "commit": "d36cef7a1afe2d0beecb288d60b40e8408863d70",
+      "tree": "a3f87e34efe2493e997000398bd951ae15cb1be1",
+      "soleParent": "66b5658d05a7cfccde745b5caef1beeae628274f"
+    },
+    {
+      "commit": "66b5658d05a7cfccde745b5caef1beeae628274f",
+      "tree": "9cd36d80f62e8a2e549e7ec67a7678230bf54cf6",
+      "soleParent": "e2dd2982c661eca9ef7b356be68dd6dca47c57c7"
+    },
+    {
+      "commit": "c270bf3543abe9863277e0d9625c29d5b7b82cf3",
+      "tree": "1ed5aa0bccb8062008f6b8419e31808665ddafb7",
+      "soleParent": "d7f009d0d56248060166698b7795d2bd4d7ea5e7"
+    }
+  ],
+  "closedDelta": {
+    "modifiedCode": 4,
+    "addedCanonicalOriginals": 17,
+    "deleted": 0,
+    "unchangedBaseLeavesAndModes": 3887,
+    "baseLeaves": 3891,
+    "candidateLeaves": 3908
+  },
+  "authorManifest": {
+    "path": "/workspace/scratch/45f4a6378df3/mouse65-windows-four-direction-plan/final-code/manifest.json",
+    "bytes": 11536,
+    "sha256": "3963aeae5d76626b64b2b33fdbcce7e7ababb1c52c571287ffb5760c47569d20",
+    "gitBlob": "0438e223c3a62072738adb550c8379e128029276"
+  },
+  "independentIdentityVerification": {
+    "path": "/workspace/scratch/45f4a6378df3/mouse65-four-direction-final-peer/identity-verification.json",
+    "bytes": 23524,
+    "sha256": "64304061063d0e9a0a475c307591ed48ddc653b49b2388e599199cbba531b5d9"
+  },
+  "finalCodeBytes": 230080,
+  "finalCode": [
+    {
+      "path": "desktop/mouse-665-windows-gesture-smoke.cjs",
+      "before": {
+        "bytes": 47695,
+        "sha256": "40285f563a33e5aa446a8e638307c8f09a6d7a4f8f7b0a26aeadb3ada521943c",
+        "gitBlob": "dd6f7ad27572599c0b54eba391d9ab12c28e0e18"
+      },
+      "canonicalOrImmediate": {
+        "bytes": 55040,
+        "sha256": "7f547076d68c89e745cba79488860ad1962dbc1f36d2f460630c43edbce3e848",
+        "gitBlob": "cc3b23ef0988c59decb2e8685f9aa0214f29f146"
+      },
+      "final": {
+        "bytes": 55040,
+        "sha256": "7f547076d68c89e745cba79488860ad1962dbc1f36d2f460630c43edbce3e848",
+        "gitBlob": "cc3b23ef0988c59decb2e8685f9aa0214f29f146"
+      },
+      "mode": "100644"
+    },
+    {
+      "path": "desktop/mouse-665-windows-owner.test.cjs",
+      "before": {
+        "bytes": 29162,
+        "sha256": "ad691c8f2f960ae3c8aabcc8cc40ea2a7a3371a324675b8d565261448de53978",
+        "gitBlob": "9f42cc1f42cf569693b69fa68b1fdc0d56238b81"
+      },
+      "canonicalOrImmediate": {
+        "bytes": 38314,
+        "sha256": "eecbcd631eb36e66b647490788b121dd19690e38ccd1c778775521d4704335df",
+        "gitBlob": "17627f52fc39d696adf2ace7bf35042e3f9f8a3a"
+      },
+      "final": {
+        "bytes": 38314,
+        "sha256": "eecbcd631eb36e66b647490788b121dd19690e38ccd1c778775521d4704335df",
+        "gitBlob": "17627f52fc39d696adf2ace7bf35042e3f9f8a3a"
+      },
+      "mode": "100644"
+    },
+    {
+      "path": "tools/mouse665-windows-gestures-evidence.py",
+      "before": {
+        "bytes": 65437,
+        "sha256": "396e7b2fac6bee94089c5c1ab22eb4109363f76694e3bee31338e9a8662f7628",
+        "gitBlob": "3f1f8ed507a2483b56c96068eb1dfe5095085e9b"
+      },
+      "canonicalOrImmediate": {
+        "bytes": 66739,
+        "sha256": "2f47fca88e183eb8a9a00d34b73ed0ff232c4c43df9d8ccfb578b881aa656e15",
+        "gitBlob": "7e310fe330e981ec11ebc407740ae254217f5735"
+      },
+      "final": {
+        "bytes": 75048,
+        "sha256": "b9b6310b99677e8aa5bec890e886630e1b2698fe2e0adb51a0a6908d035fba32",
+        "gitBlob": "e0c4a331b1b5324f1dbe331acaa827ae4b7fa932"
+      },
+      "mode": "100644"
+    },
+    {
+      "path": "tools/test_mouse665_windows_owner_evidence.py",
+      "before": {
+        "bytes": 44459,
+        "sha256": "9d46a4c7eb22083f29f247181de365020e1aa9113ac80823907d06d85a39483e",
+        "gitBlob": "1abc4951bc82a3bd6342e981839396791a46afdc"
+      },
+      "canonicalOrImmediate": {
+        "bytes": 48835,
+        "sha256": "1255b1c8401e3758fd2305fd698e41239162fbac807eba15b62b40789b21d09d",
+        "gitBlob": "32953392269daa30e6257cfac9e0b29a425778d8"
+      },
+      "final": {
+        "bytes": 61678,
+        "sha256": "39ab4d122580fbde8b79197a273e69a284fe3af16b510d1ed3d8e912f783bfd3",
+        "gitBlob": "49c582349357a71b97372a1f755dae10f6304e38"
+      },
+      "mode": "100644"
+    }
+  ],
+  "reusedApprovals": {
+    "producerNodeIntermediate": {
+      "path": "/workspace/scratch/45f4a6378df3/mouse65-four-direction-intermediate-peer/peer-report.json",
+      "bytes": 12859,
+      "sha256": "4a5c12aba4c5a95951e40fca9dc9c89c61fa7099b2e3c268ff1f9c6f96dbe817",
+      "gitBlob": "84a87cb0bc1e6573256c781cdecff2c760a42afa"
+    },
+    "canonicalPrefixAndRequest": {
+      "path": "/workspace/scratch/45f4a6378df3/mouse65-windows-four-direction-plan/canonical-prefix/peer-originals/receipt-c270-approved.json",
+      "bytes": 7345,
+      "sha256": "95cca5560c1185ec7756970d789c7e5e5d98305d968d068f34ff33d1ad1fc878",
+      "gitBlob": "df5163f1a853c5ef8c5359cd5365848a664882ed"
+    }
+  },
+  "findings": [
+    {
+      "topic": "Canonical custody and exact composition",
+      "evidence": [
+        "identity-verification.json:lineage",
+        "identity-verification.json:canonicalOriginals",
+        "identity-verification.json:canonicalAdoptionExactFull19"
+      ],
+      "result": "d36 adopts exactly the two full canonical c270 Python files and all17 original evidence paths. All17 remain byte-exact in5094, including compressed original baseline/mutations and original HOLD/replay receipts. Final5094 changes only the two Python files relative to d36. Producer and Node bytes remain exactly reviewed66. Frome2, the complete delta is4M+17A/0D;3887 other leaves/modes remain unchanged. Both base and final full tree hashes were independently reconstructed."
+    },
+    {
+      "topic": "Canonical independent approval reconciled",
+      "evidence": [
+        "receipt-c270-approved.json SHA25695cca5560c1185ec7756970d789c7e5e5d98305d968d068f34ff33d1ad1fc878",
+        "identity-verification.json:canonicalApproval"
+      ],
+      "result": "The full existing native_capture_menu approval was read and rehashed. Its exact two code pins match the adopted files; its three linked original peer records were rehashed. Its six previously recorded predicate calls and author baseline controls are historical evidence, not new executions in this review. Native pending and runtime042 integration dependency remain explicit."
+    },
+    {
+      "topic": "Canonical guarantees retained",
+      "evidence": [
+        "tools/mouse665-windows-gestures-evidence.py:164-212,468-489,573-584",
+        "identity-verification.json:all16CanonicalAddedReaderLinesPreserved",
+        "identity-verification.json:unchangedCanonicalReaderFunctions"
+      ],
+      "result": "All16 canonical-added reader lines remain exact. Input calibration/posts consume a prefix beginning at0; requests consume an exact prefix beginning at0 with one request per case; all later requests are bounded after the first old calibration. The original suffix retains at least25 inputs and its actual first pageGesture.calibrationInput; generic input count remains25..300. Eighteen other reader functions, including inputs, Page identity, geometry, capture and timing functions, remain byte-identical. The original verify function is recovered exactly by removing only the mandatory complete_input_partition call."
+    },
+    {
+      "topic": "Four typed installed directions",
+      "evidence": [
+        "tools/mouse665-windows-gestures-evidence.py:383-447,489-508",
+        "desktop/mouse-665-windows-gesture-smoke.cjs:93-124,162-194"
+      ],
+      "result": "The independent reader requires exactly ordered page-left/page-right/control-up/control-down, axesx/x/y/y, request directionsleft/right/right/left and the correct room/available neighbor. Page input uses the actual selected Page id and threshold112/count>=2; control input uses actual shell WC, #desktops-button, null input tabId, empty request tabId and threshold64/count>=1. Every case retains its exact classicTabId, returnToGrid request and same-room completion ACK."
+    },
+    {
+      "topic": "Actual shell observation and pre-post geometry",
+      "evidence": [
+        "tools/mouse665-windows-gestures-evidence.py:356-380,407-428,468-480,499-517,540-548"
+      ],
+      "result": "Target fields must type-exactly match both the raw native action and preInput.target. Current content bounds and top visible shell are bound before input. Page offsets bind to the visible/attached actual native Page. Control posts require exact shell WC and renderer timeOrigin, actual DOM-hit provenance, enabled/visible/hitOwned true, positive finite button bounds and an inside client point. Calibration and every post bind actual target event, axis, counter, identity/timeOrigin and trusted client coordinates; control counters continue across the two cases. Removal of the temporary observer is mandatory and removal errors refuse."
+    },
+    {
+      "topic": "Full old input suffix is mandatory",
+      "evidence": [
+        "tools/mouse665-windows-gestures-evidence.py:587-622,692-695",
+        "desktop/mouse-665-windows-gesture-smoke.cjs:132-146,317-319"
+      ],
+      "result": "complete_input_partition is invoked by actual verify after inputs and single_view_returns. It independently rebuilds labels/indexes for all four calibrations/posts and the complete original sequence: page calibration/first/cadence, Nora open/close, Nora-wheel open/calibration/input/close, lock wheel and privacy open. Each original raw receipt must match its exact next ledger row, lock/privacy indexes retain integer type, and all rows must be consumed. Missing, extra, duplicate or shifted entries cannot be accepted merely because total count remains below300."
+    },
+    {
+      "topic": "Meaningful controlled tests, not a fabricated native graph",
+      "evidence": [
+        "tools/test_mouse665_windows_owner_evidence.py:288-464,472-523,624-720",
+        "identity-verification.json:canonicalTestMethods"
+      ],
+      "result": "Ten of thirteen canonical test method bodies are byte-exact. Three adaptations are limited to four-case gap positions, the case-count test name and mirroring a deliberately altered target into preInput.target so the unchanged native-view refusal is still reached. The canonical suffix-floor/global-cap method is exact and still intentionally exercises only inputs+single_view_returns. Two new methods check vertical shell/axis/generation/hit refusals and the complete old allocation. Extra valid owned rows are first accepted by generic input validation, then rejected by prefix/full-partition checks as appropriate. The independent modeled suffix fixture explicitly does not manufacture Nora/PNG/fullverify proof. Actual constructor tests remain the unexecuted Node controls already reviewed in66."
+    },
+    {
+      "topic": "Protected Windows runtime and execution scope",
+      "evidence": [
+        "identity-verification.json:protectedFiles",
+        "prior producerNodeIntermediate peer"
+      ],
+      "result": "Reviewed runtime, HWND/native-input, shell capture/pixels, shared fixture, layout and mandatory workflow dependencies remain byte-identical to e2. Original240000ms fixture deadline,300-input total cap,48 posts per case,280ms quiet, continuing tail and physicalReleaseObserved=false are unchanged. No product runtime, CI workflow, publication authority or foreign tree was modified by this package/review."
+    }
+  ],
+  "executionDisposition": {
+    "projectTestsExecutedByReviewer": false,
+    "nativeExecuted": false,
+    "authorNewControlsExecuted": false,
+    "canonicalHealthyBaselineRerun": false,
+    "eligibleNextStep": "Root may authorize exact4+canonical-original integration into the separately reviewed combined source, followed by final source/input freeze and the single authorized six-command portable gate.",
+    "notEstablished": [
+      "actual Windows four-direction delivery/timing",
+      "renderer/native/source acceptance",
+      "whole combined portable green",
+      "publication acceptance"
+    ]
+  },
+  "reviewerInspector": {
+    "script": {
+      "path": "/workspace/scratch/45f4a6378df3/mouse65-four-direction-final-peer/verify.py",
+      "bytes": 11908,
+      "sha256": "61d3b430935d0fff83ee32440f96526be1032d09d35fd95c2b4375e35c545165"
+    },
+    "execution": {
+      "path": "/workspace/scratch/45f4a6378df3/mouse65-four-direction-final-peer/inspection-attempt1.json",
+      "bytes": 1210,
+      "sha256": "3e0f45cce15e48afe0c075fe837238d5fd57330eab69d5b537e250874c877b50"
+    },
+    "stdout": {
+      "path": "/workspace/scratch/45f4a6378df3/mouse65-four-direction-final-peer/inspection-attempt1.stdout",
+      "bytes": 254,
+      "sha256": "60415f07ce5789dc513c7beb5ac14fc00f0c87070661e713ccaf4c15d9dbbd52"
+    },
+    "stderr": {
+      "path": "/workspace/scratch/45f4a6378df3/mouse65-four-direction-final-peer/inspection-attempt1.stderr",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "result": "First read-only Git/hash/AST inspection passed; no project code imported, no tests, no inspector failure"
+  },
+  "limits": [
+    "The prepared source still requires actual installed source/primary/modern/publication gates; static proof does not close them.",
+    "Existing historical originals and limited approvals remain preserved; no pending or HOLD original is rewritten.",
+    "This peer authorizes no source/ref/CI mutation or test invocation by itself; root coordinates the final integration and execution."
+  ],
+  "sourceAccepted": false,
+  "nativeAccepted": false,
+  "publicationAccepted": false,
+  "readiness": "NOT_READY",
+  "foreignWorktreeWrites": false,
+  "remoteMutations": false
+}

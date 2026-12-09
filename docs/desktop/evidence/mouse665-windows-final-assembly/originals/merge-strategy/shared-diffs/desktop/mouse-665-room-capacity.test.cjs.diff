@@ -1,0 +1,45 @@
+diff --git a/desktop/mouse-665-room-capacity.test.cjs b/desktop/mouse-665-room-capacity.test.cjs
+index 04d039cf..60498084 100644
+--- a/desktop/mouse-665-room-capacity.test.cjs
++++ b/desktop/mouse-665-room-capacity.test.cjs
+@@ -72,23 +72,6 @@ test('ordinary + from classic or grid fills the room and shows only the new clas
+   assert.equal(f.m.tabOrder[0],'new-1');assert.deepEqual(f.saves.at(-1).order,f.m.tabOrder);
+  }
+ });
+-test('retained641 follows actual new-tab placement and rejects its historical unchanged-grid assertion',async()=>{
+- const retained=require('./mouse-665-windows-retained-641-workspace-smoke.cjs').fixtures;
+- for(const classic of [false,true]){
+-  const f=renderer({placed:2,outside:3,classic});
+-  const snapshot=()=>{const m=f.m,main=m.state.tabs.filter(t=>t.lane!=='side').map(t=>t.id).sort(),placed=Object.values(m.slots).filter(id=>main.includes(id)).sort();return clone({desktopId:m.desktopId,epoch:m.state.snapshot.epoch,tree:m.tree,slots:m.slots,pins:m.pinnedPanes,active:m.active,classic:m.classicTabId,ids:m.state.tabs.map(t=>t.id).sort(),main,placed,outside:main.filter(id=>!placed.includes(id)),count:main.length-placed.length,header:m.classicTabId?main:placed,view:m.classicTabId?'classic':'grid',home:!!m.classicTabId,workspace:size});};
+-  const grid=value=>clone({tree:value.tree,slots:value.slots,pinnedPanes:value.pins,desktopId:value.desktopId,active:value.active,classicTabId:value.classic,mode:value.view,returnVisible:!!value.classic,panes:value.classic?[{id:'p0',view:'classic'}]:L.leaves(value.tree).map(id=>({id,view:'grid'}))});
+-  const before=snapshot(),idsBefore=[...before.ids,'different-room-live-tab'].sort(),pending=f.openPage('mouse://start');await turn();f.resolve(0);await pending;
+-  const after=snapshot(),placement={before,after,idsBefore,idsAfter:[...idsBefore,'new-1'].sort()};
+-  assert.throws(()=>retained.sameGrid(grid(before),grid(after)),/Classic navigation preserves grid/,'The exact previous installed predicate rejects the real new production placement');
+-  retained.assertClassicNavigation('new-tab',grid(before),grid(after),placement);assert.equal(placement.result.placed,true);assert.equal(after.placed.length,3);assert.equal(after.outside.length,3);
+-  for(const change of [p=>p.after.slots.p1='new-1',p=>p.after.pins.p1='old-0',p=>p.after.epoch='another-owner',p=>p.idsAfter.pop(),p=>p.after.classic='old-0']){
+-   const bad=clone(placement);change(bad);assert.throws(()=>retained.assertClassicNavigation('new-tab',grid(before),grid(after),bad));
+-  }
+-  assert.throws(()=>retained.assertClassicNavigation('new-tab',grid(before),grid(after)),/actual room placement/);
+-  assert.throws(()=>retained.assertClassicNavigation('top-tab',grid(before),grid(after),placement));
+- }
+-});
+ test('new tabs sit beside the room boundary on either side, including late outside replies',async()=>{
+  for(const placed of [11,12]){
+   const f=renderer({placed,outside:8,classic:true}),before=f.m.state.tabs.map(tab=>tab.id),pending=f.openPage('mouse://start');await turn();f.resolve(0);await pending;
+@@ -143,8 +126,14 @@ test('delayed renderer host replies preserve creation-room ownership and real ca
+  assert.equal(host.state().tabs.some(tab=>created.includes(tab.id)),false);assert.equal(host.tabs.filter(tab=>created.includes(tab.id)).length,3);
+ });
+ 
+-// Actual Windows shortcut delivery is checked by the Windows65 capacity helper
+-// and its platform-specific regression, not by the Mac Cmd+T addon.
++test('installed capacity shortcut binds the guarded native Cmd+T pair to the existing menu action',()=>{
++ const native=fs.readFileSync('mouse-native-menu.mm','utf8'),key=native.slice(native.indexOf('static napi_value testKey('),native.indexOf('static bool nativeTypingProbeAllowed('));
++ assert.match(key,/if\(!nativeInputProbeAllowed\(\)\)/);assert.match(key,/key,"NEW_TAB"\)\)\{code=17;modifiers=kCGEventFlagMaskCommand;\}/);
++ assert.match(key,/CGEventCreateKeyboardEvent\(nullptr,code,true\),CGEventCreateKeyboardEvent\(nullptr,code,false\)/);
++ assert.match(key,/CGEventSetFlags\(events\[index\],index==0\?modifiers:0\)/);
++ const menu=fs.readFileSync('mouse-main.cjs','utf8');assert.match(menu,/accelerator:'CommandOrControl\+T',click:\(\)=>send\('new-tab'\)/);assert.match(source,/if\(name==='new-tab'\)return openPage\('mouse:\/\/start'\)/);
++ const scenario=fs.readFileSync('mouse-665-room-capacity-smoke.cjs','utf8');assert.match(scenario,/nativeInput\.testKey\('NEW_TAB'\)/);assert.match(scenario,/MouseNative\.onMenu/);
++});
+ 
+ async function installedStartOwnership(){
+  const vm=require('node:vm'),module={exports:{}},pages=Array.from({length:3},(_,i)=>({id:'retained-'+i,lane:'main',url:'http://127.0.0.1/owned-'+i,view:{webContents:{id:100+i}}}));

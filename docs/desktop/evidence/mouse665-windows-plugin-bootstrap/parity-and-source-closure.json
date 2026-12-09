@@ -1,0 +1,29 @@
+{
+  "base": "d2e90a439194ac4b3c171733987dfa965e6c92e3",
+  "canonical": "9d8fe7895ed98c2ee0d470c58e00d92c42f6f12e",
+  "freshMain": "bfe26843314e9a75daea5c9ad0c448941db23a49",
+  "windowsTaskBlob": "353fde85ac8c7f44d9475ee507f5f401e4a24422",
+  "competingBootstrapOwnerRecorded": false,
+  "files": {
+    "desktop/mouse/extensions.js": {
+      "bytes": 13231,
+      "sha256": "ba243f8c5c777b5a7a65ec737fcbd808612d434f98b586766d842ea30044e88c",
+      "exactCanonicalExceptPreservedPriorPlatformLine": true
+    },
+    "desktop/mouse/index.html": {
+      "bytes": 28606,
+      "sha256": "6c130432357dbdb987b3a63b707ab2dcea2b69042b446431dc79ad628dad2da8",
+      "exactCanonicalExceptPreservedPriorPlatformLine": true
+    },
+    "desktop/mouse-extensions-ui.test.cjs": {
+      "bytes": 32625,
+      "sha256": "d32ba099945ac0afee92436826c048805194c26b6442e10d372485a18b02adfd",
+      "oldWindows21CaseSourceExactAfterRemovingOnlyCanonicalBootstrapDelta": true,
+      "twoBootstrapCasesExactCanonical": true
+    }
+  },
+  "sourceCount": 2202,
+  "packagedCount": 622,
+  "missingSource": [],
+  "missingPackaged": []
+}

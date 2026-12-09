@@ -23,7 +23,9 @@ module.exports=async function notebookSmoke({app,win,browser,store,desktopServic
  assert.deepEqual(config.execution,{sha:process.env.GITHUB_SHA,runId:process.env.GITHUB_RUN_ID,attempt:process.env.GITHUB_RUN_ATTEMPT});assert.match(config.source.sha,/^[a-f0-9]{40}$/);assert.equal(notebookService.book.file,path.join(config.profile,'mouse-notebook','notes.json'));assert.equal(localCaptures.archive.root,path.join(config.profile,'capture-archive-test'));
  const report={schema:1,mode,version:app.getVersion(),platform:process.platform,arch:process.arch,pid:process.pid,actualInstalled:true,packaged:true,fixtureOnly:true,physicalUserDeviceVerified:false,source:config.source,execution:config.execution,package:config.package,
   installed:{executableSha256:sha(await fs.readFile(process.execPath)),asarSha256:sha(require('original-fs').readFileSync(path.join(process.resourcesPath,'app.asar'))),nativeAddonSha256:sha(require('original-fs').readFileSync(path.join(process.resourcesPath,'app.asar.unpacked/mouse-platform.node')))},nativeInputs:[],keys:[],gestures:[],dialogs:[],screenshots:[],files:[],checks:{},passed:false};
- const persist=()=>fs.writeFile(path.join(config.output,'notebook-'+mode+'.json'),JSON.stringify(report,null,2)+'\n');
+ // Preserve every native observation without pretty-printing its nested ledgers.
+ // The independent readers retain their existing 32 MiB per-file limit.
+ const persist=()=>fs.writeFile(path.join(config.output,'notebook-'+mode+'.json'),JSON.stringify(report)+'\n');
  const js=source=>win.webContents.executeJavaScript(source),until=async(check,label,limit=15000)=>{const end=Date.now()+limit;do{const value=await check();if(value)return value;await sleep(50);}while(Date.now()<end);throw Error('Notebook native fixture timeout: '+label);};
  const failureDiagnostics=async()=>{
   // Observe the already failed isolated fixture. No input, focus, layout or

@@ -1,0 +1,20 @@
+{
+  "name": "python",
+  "command": [
+    "python",
+    "-B",
+    "-m",
+    "unittest",
+    "-v",
+    "test_mouse665_windows_renderer_evidence.WindowsRendererEvidenceTest.test_actual_drawer_producer_bridge_reaches_the_current_source_bound_reader",
+    "test_mouse665_windows_renderer_evidence.WindowsRendererEvidenceTest.test_actual_drawer_producer_bridge_preserves_membership_and_control_type_refusals"
+  ],
+  "cwd": "/mouse65-artifacts/windows65-drawer-bridge/tools",
+  "startedAt": "2026-12-08T15:45:30.425014+00:00",
+  "elapsedSeconds": 0.823,
+  "returncode": 0,
+  "log": {
+    "bytes": 566,
+    "sha256": "dc32e42c2647e86cfaa420cda8ad1d5b9a5d50b70f17c6b83e4b4675de32be02"
+  }
+}

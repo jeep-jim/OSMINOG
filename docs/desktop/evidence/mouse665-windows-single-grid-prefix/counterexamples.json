@@ -1,0 +1,80 @@
+{
+  "schema": 1,
+  "source": "80c234a6dbcadcae319e8167ab5ee4f2de2bef8f",
+  "kind": "exact installed proof reader on explicitly synthetic one-fixture mutations",
+  "scope": "Only original inputs() and new single_view_returns(); full verify(), PNG/native gates and test suites were not executed.",
+  "readerSha256": "396e7b2fac6bee94089c5c1ab22eb4109363f76694e3bee31338e9a8662f7628",
+  "fixtureSourceSha256": "9d46a4c7eb22083f29f247181de365020e1aa9113ac80823907d06d85a39483e",
+  "results": [
+    {
+      "case": "baseline",
+      "synthetic": true,
+      "actualInstalled": false,
+      "mutation": null,
+      "genericNativeInputReaderAccepted": true,
+      "singleViewReturnsAccepted": true,
+      "fixture": {
+        "file": "baseline.json",
+        "bytes": 1907182,
+        "sha256": "74f6a911db7305d3c1406c2a7e55731f23976ee999fcb58b689e5359cd36290e"
+      }
+    },
+    {
+      "case": "unclaimed-native-input-between-cases",
+      "synthetic": true,
+      "actualInstalled": false,
+      "mutation": {
+        "insertedNativeIndex": 21,
+        "at": 14000,
+        "tabId": "page-2",
+        "shiftedOnly": "case2 calibration inputIndex and posts[].index",
+        "firstCaseCompletedAt": 13380,
+        "secondCaseStartedAt": 15000
+      },
+      "genericNativeInputReaderAccepted": true,
+      "singleViewReturnsAccepted": true,
+      "fixture": {
+        "file": "unclaimed-native-input-between-cases.json",
+        "bytes": 1911308,
+        "sha256": "3834afe4e964435cc64fa1d8cd8e47990f7aeaff8e2992aa553765ad2d7c6c4e"
+      }
+    },
+    {
+      "case": "unclaimed-neighbor-request-between-cases",
+      "synthetic": true,
+      "actualInstalled": false,
+      "mutation": {
+        "insertedRequestIndex": 1,
+        "at": 14000,
+        "packet": {
+          "id": "unclaimed-adjacent-room-request",
+          "source": "trusted-wheel",
+          "surface": "page",
+          "direction": "left",
+          "from": "desk-1",
+          "to": "desk-2",
+          "tabId": "page-1",
+          "classicTabId": "",
+          "returnToGrid": false,
+          "gesture": {
+            "direction": "left",
+            "axis": "x",
+            "count": 10,
+            "distance": 120,
+            "startedAt": 11501
+          }
+        },
+        "shiftedOnly": "case2 requestsStart/requestsEnd and posts[].requestsEnd"
+      },
+      "genericNativeInputReaderAccepted": true,
+      "singleViewReturnsAccepted": true,
+      "fixture": {
+        "file": "unclaimed-neighbor-request-between-cases.json",
+        "bytes": 1907680,
+        "sha256": "e6b9b8187a7b65f3dafa2486c0ae2392a1aa0001298a51c0b1edfd280930249b"
+      }
+    }
+  ],
+  "nativeInputPerformed": false,
+  "sourceModified": false
+}

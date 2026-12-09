@@ -1,0 +1,105 @@
+--- canonical73/tools/test_mouse665_windows_owner_foundation.py
++++ recoveredf887/tools/test_mouse665_windows_owner_foundation.py
+@@ -18,6 +18,7 @@
+ native = load('mouse665-windows-owner-native.py')
+ reader = load('mouse665-windows-owner-evidence.py')
+ rooms = load('mouse665-windows-renderer-evidence.py')
++fullscreen = load('mouse665-windows-fullscreen-evidence.py')
+ 
+ 
+ def box(x, y, width, height):
+@@ -260,4 +261,94 @@
+             with self.subTest(mutate=mutate),self.assertRaises(ValueError):rooms.verify_room_scroll(value)
+ 
+ 
++def drawer_fixture():
++    def rect(x, y, width, height): return {'x': x, 'y': y, 'width': width, 'height': height, 'right': x + width, 'bottom': y + height}
++    result = {'open': True, 'bounds': rect(0, 0, 300, 400), 'scrollHeight': 1080, 'clientHeight': 400,
++            'scrollWidth': 300, 'clientWidth': 300, 'scrollTop': 0, 'overflowY': 'auto',
++            'surface': {'source': 'getComputedStyle', 'selector': '#room-tabs-panel', 'tagName': 'DIALOG',
++                        'backgroundColor': 'rgb(25, 33, 46)', 'backgroundImage': 'none', 'opacity': '1',
++                        'backdropFilter': 'none', 'webkitBackdropFilter': '', 'webkitBackdropFilterSupported': False},
++            'rows': [{'id': str(index), 'card': rect(0, index * 90, 300, 88), 'actions': rect(230, index * 90 + 20, 68, 40),
++                      'close': rect(266, index * 90 + 20, 32, 40)} for index in range(12)]}
++    items = []
++    def add(row_id, kind, bounds):
++        items.append({'index': len(items), 'tagName': 'BUTTON', 'id': 'room-tabs-close' if kind == 'drawer-close' else '',
++                      'rowId': row_id, 'kind': kind, 'bounds': bounds, 'backdropFilter': 'none', 'webkitBackdropFilter': ''})
++    for kind in ('view-list', 'view-grid', 'drawer-close'):
++        add('', kind, rect(len(items) * 32, -36, 28, 28))
++    for index, row in enumerate(result['rows']):
++        add(row['id'], 'open', rect(2, index * 90 + 2, 220, 84))
++        add(row['id'], 'place', rect(232, index * 90 + 22, 28, 36))
++        add(row['id'], 'close', row['close'].copy())
++    result['controls'] = {'source': 'getComputedStyle', 'selector': '#room-tabs-panel :is(button,select)',
++                          'webkitBackdropFilterSupported': False, 'items': items}
++    return result
++
++
++class DrawerSurfaceContracts(unittest.TestCase):
++    def test_sidebar_close_and_actions_must_fit_each_complete_card(self):
++        row = drawer_fixture()
++        fullscreen.drawer(row)
++        for change in (lambda value: value.update(scrollWidth=400), lambda value: value.update(overflowY='hidden'),
++                       lambda value: value['rows'][3]['close'].update(x=290, right=322), lambda value: value['rows'][3]['actions'].update(height=90, bottom=380),
++                       lambda value: value['rows'][3]['close'].update(width=20, right=286)):
++            bad = copy.deepcopy(row); change(bad)
++            with self.assertRaises(ValueError): fullscreen.drawer(bad)
++
++    def test_sidebar_computed_surface_requires_opaque_paint_and_no_supported_backdrop_filter(self):
++        for color in ('rgb(255, 255, 255)', 'rgb(25, 33, 46)', 'rgb(34, 42, 61)'):
++            for supported in (False, True):
++                row = drawer_fixture()
++                row['surface'].update(backgroundColor=color, webkitBackdropFilterSupported=supported,
++                                      webkitBackdropFilter='none' if supported else '', opacity='0.25')
++                row['controls']['webkitBackdropFilterSupported'] = supported
++                for item in row['controls']['items']: item['webkitBackdropFilter'] = 'none' if supported else ''
++                fullscreen.drawer(row)
++        for change in ({'backdropFilter': 'blur(22px) saturate(1.15)'}, {'webkitBackdropFilterSupported': True, 'webkitBackdropFilter': 'blur(22px)'},
++                       {'webkitBackdropFilterSupported': False, 'webkitBackdropFilter': 'none'}, {'webkitBackdropFilterSupported': 0},
++                       {'webkitBackdropFilterSupported': 1, 'webkitBackdropFilter': 'none'}, {'backgroundColor': 'rgba(25, 33, 46, 0.9)'},
++                       {'backgroundColor': 'rgb(256, 33, 46)'}, {'backgroundColor': True}, {'backgroundImage': 'linear-gradient(red, blue)'},
++                       {'opacity': 1}, {'opacity': True}, {'opacity': ''}, {'opacity': '1.1'}, {'selector': '#settings-dialog'}):
++            with self.subTest(change=change):
++                row = drawer_fixture(); row['surface'].update(change)
++                with self.assertRaisesRegex(ValueError, 'drawer|backdrop'): fullscreen.drawer(row)
++        row = drawer_fixture(); row.pop('surface')
++        with self.assertRaisesRegex(ValueError, 'computed room drawer'): fullscreen.drawer(row)
++
++    def test_original_geometry_only_reader_did_not_require_the_observed_surface(self):
++        # Exact e0fbd757 drawer block; controlled rows stop before any PNG/native boundary.
++        old_source = "def drawer(value):\n    box = rectangle(value.get('bounds')); rows = value.get('rows')\n    need(value.get('open') is True and isinstance(rows, list) and len(rows) > 10\n         and len({row.get('id') for row in rows}) == len(rows) and value.get('overflowY') in ('auto', 'scroll')\n         and all(number(value.get(key)) and value[key] >= 0 for key in ('scrollHeight', 'clientHeight', 'scrollWidth', 'clientWidth', 'scrollTop'))\n         and value['scrollHeight'] > value['clientHeight'] and value['scrollWidth'] <= value['clientWidth'] + 1, 'outside sidebar needs a vertical scrollport without horizontal clipping')\n    for row in rows:\n        for name in ('actions', 'close'):\n            need(inside(row.get(name), row.get('card')), 'sidebar actions or close control are clipped by their card')\n        need(row['close']['width'] >= 28 and row['close']['height'] >= 28, 'sidebar close target is too small')\n    return box, rows\n"
++        self.assertEqual(__import__('hashlib').sha256(old_source.encode()).hexdigest(), '8bd6baae3916b17d271603d21d20c44eaabd0db1e475730ed48a666f70f59576')
++        namespace = dict(vars(fullscreen))
++        exec(compile(old_source, 'e0fbd757:tools/mouse665-windows-fullscreen-evidence.py:drawer', 'exec'), namespace)
++        for missing in (False, True):
++            row = drawer_fixture()
++            if missing: row.pop('surface')
++            else: row['surface']['backdropFilter'] = 'blur(22px) saturate(1.15)'
++            namespace['drawer'](row)
++            with self.assertRaisesRegex(ValueError, 'drawer|backdrop'): fullscreen.drawer(row)
++
++    def test_sidebar_controls_reject_original_button_blur_missing_foreign_and_boolean_evidence(self):
++        row = drawer_fixture()
++        self.assertEqual(len(fullscreen.drawer_controls(row['controls'], [item['id'] for item in row['rows']])), 39)
++        changes = (lambda value: value.pop('controls'), lambda value: value['controls']['items'].pop(),
++                   lambda value: value['controls']['items'][3].update(backdropFilter='blur(14px) saturate(1.15)'),
++                   lambda value: value['controls']['items'][3].update(webkitBackdropFilter='none'),
++                   lambda value: value['controls']['items'][0].update(index=False),
++                   lambda value: value['controls']['items'][1].update(index=True),
++                   lambda value: value['controls']['items'][3].update(index=3.0),
++                   lambda value: value['controls']['items'][3].update(rowId='foreign'),
++                   lambda value: value['controls']['items'][3].update(kind='close'),
++                   lambda value: value['controls'].update(webkitBackdropFilterSupported=0),
++                   lambda value: value['controls'].update(webkitBackdropFilterSupported=1),
++                   lambda value: value['controls']['items'][3]['bounds'].update(right=223),
++                   lambda value: value['controls']['items'][3]['bounds'].update(x=-10, right=210),
++                   lambda value: value['controls']['items'][5]['bounds'].update(y=21, bottom=61))
++        for change in changes:
++            with self.subTest(change=change):
++                bad = copy.deepcopy(row); change(bad)
++                with self.assertRaises(ValueError): fullscreen.drawer(bad)
++
++
++
+ if __name__ == '__main__': unittest.main()

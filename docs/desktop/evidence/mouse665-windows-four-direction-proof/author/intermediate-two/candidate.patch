@@ -1,0 +1,307 @@
+diff --git a/desktop/mouse-665-windows-gesture-smoke.cjs b/desktop/mouse-665-windows-gesture-smoke.cjs
+index dd6f7ad..cc3b23e 100644
+--- a/desktop/mouse-665-windows-gesture-smoke.cjs
++++ b/desktop/mouse-665-windows-gesture-smoke.cjs
+@@ -10,7 +10,7 @@ const {nativeHitTarget}=require('./mouse-smoke-hit-target.cjs');
+ const {installInputProbe}=require('./mouse-633-smoke-helpers.cjs');
+ const {EVENT}=require('./mouse-gesture-feedback.cjs');
+ const {EVENT:SWIPE_EVENT}=require('./mouse-gesture.cjs');
+-const {QUIET_MS,HORIZONTAL_THRESHOLD}=require('./mouse/desktop-wheel.js');
++const {QUIET_MS,HORIZONTAL_THRESHOLD,CONTROL_THRESHOLD}=require('./mouse/desktop-wheel.js');
+ const {nativeNoraFrameMatch}=require('./mouse-665-smoke-frames.cjs');
+ function noraThemeProbe(scope=globalThis){
+  const selector='#desktop-tray .desk-title > strong',tray=scope.document.querySelector('#desktop-tray'),heading=scope.document.querySelector(selector),motionState=scope.MouseTest.desktopUI.motion.sample()?.state;
+@@ -90,11 +90,38 @@ function assertSingleGridViews(value,ids){
+  }
+  assert.deepEqual(value.pages.filter(row=>row.visible&&row.parentVisible&&row.cachedVisible&&row.attached).map(row=>row.tabId),ids);
+ }
++function singleGridCase(inputDirection){
++ assert.ok(['left','right','up','down'].includes(inputDirection),'Only the four supported input directions are proof cases');
++ const axis=['up','down'].includes(inputDirection)?'y':'x',surface=axis==='x'?'page':'control',direction=['left','down'].includes(inputDirection)?'left':'right';
++ return{inputDirection,axis,surface,direction,index:direction==='left'?0:1};
++}
++function readSingleGridControl(point,webContentsId){
++ const element=document.querySelector('#desktops-button'),r=element?.getBoundingClientRect(),hit=document.elementFromPoint(point.x,point.y),style=element&&getComputedStyle(element);
++ return{at:Date.now(),source:'actual shell DOM hit test',selector:'#desktops-button',webContentsId,timeOrigin:performance.timeOrigin,
++  point:{x:point.x,y:point.y},bounds:r?{x:r.x,y:r.y,width:r.width,height:r.height}:null,enabled:!!element&&!element.disabled,
++  visible:!!r&&r.width>0&&r.height>0&&style.display!=='none'&&style.visibility==='visible'&&Number(style.opacity)>0,
++  hitOwned:!!element&&(hit===element||element.contains(hit))};
++}
++function assertSingleGridTarget(row,target,native,controlOwner,control){
++ assert.deepEqual(target.contentBounds,native.content);assert.equal(native.shellLast,true);assert.equal(native.shellVisible,true);
++ if(row.surface==='page'){
++  const selected=native.pages.find(page=>page.tabId===row.classicTabId);
++  assert.ok(selected?.visible&&selected.parentVisible&&selected.cachedVisible&&selected.attached);assert.equal(target.selector,'#gesture-pad');assert.equal(target.tabId,row.classicTabId);assert.equal(selected.webContentsId,target.webContentsId);
++  assert.deepEqual(target.viewOffset,selected.actualBounds,'Each native post uses its actual current Page view');
++ }else{
++  assert.equal(row.surface,'control');assert.equal(target.selector,'#desktops-button');assert.equal(target.tabId,null);assert.equal(target.webContentsId,controlOwner.webContentsId);assert.deepEqual(target.viewOffset,{x:0,y:0});
++  assert.equal(control.source,'actual shell DOM hit test');assert.equal(control.selector,target.selector);assert.equal(control.webContentsId,controlOwner.webContentsId);assert.equal(control.timeOrigin,controlOwner.timeOrigin);assert.deepEqual(control.point,target.clientPoint);
++  assert.equal(control.enabled,true);assert.equal(control.visible,true);assert.equal(control.hitOwned,true);const b=control.bounds;
++  assert.ok(b&&[b.x,b.y,b.width,b.height].every(Number.isFinite)&&b.width>0&&b.height>0);
++  assert.ok(target.clientPoint.x>=b.x&&target.clientPoint.x<b.x+b.width&&target.clientPoint.y>=b.y&&target.clientPoint.y<b.y+b.height,'The native control point must remain inside its fresh actual button');
++ }
++}
+ function assertSingleGridRequest(row,requests){
++ const spec=singleGridCase(row.inputDirection);for(const key of ['axis','surface','direction'])assert.equal(row[key],spec[key]);
+  assert.equal(requests.length,1,'Exactly one actual main-process return request owns this stream');const {packet}=requests[0];
+- assert.ok(typeof packet.id==='string'&&packet.id);assert.equal(packet.source,'trusted-wheel');assert.equal(packet.surface,'page');assert.equal(packet.direction,row.direction);
+- assert.equal(packet.from,row.originRoom);assert.equal(packet.to,row.originRoom);assert.equal(packet.returnToGrid,true);assert.equal(packet.classicTabId,row.classicTabId);assert.equal(packet.tabId,row.classicTabId);
+- assert.equal(packet.gesture.direction,row.direction);assert.equal(packet.gesture.axis,'x');assert.ok(packet.gesture.count>=2&&packet.gesture.distance>=HORIZONTAL_THRESHOLD);
++ assert.ok(typeof packet.id==='string'&&packet.id);assert.equal(packet.source,'trusted-wheel');assert.equal(packet.surface,row.surface);assert.equal(packet.direction,row.direction);
++ assert.equal(packet.from,row.originRoom);assert.equal(packet.to,row.originRoom);assert.equal(packet.returnToGrid,true);assert.equal(packet.classicTabId,row.classicTabId);assert.equal(packet.tabId,row.surface==='page'?row.classicTabId:'');
++ assert.equal(packet.gesture.direction,row.direction);assert.equal(packet.gesture.axis,row.axis);assert.ok(packet.gesture.count>=(row.axis==='x'?2:1)&&packet.gesture.distance>=(row.axis==='x'?HORIZONTAL_THRESHOLD:CONTROL_THRESHOLD));
+  return packet;
+ }
+ function assertSingleGridInputStage(row,post,stage){
+@@ -102,47 +129,71 @@ function assertSingleGridInputStage(row,post,stage){
+  assert.ok(classic||grid,'Input uses the measured classic or saved-grid layout');assert.ok(stage.posts!==0||classic,'The first tested input starts in one actual native view');assert.ok(!stage.grid||grid,'A returned native grid cannot become classic again in this stream');
+  stage.grid=stage.grid||grid;stage.posts++;
+ }
++function assertSingleGridInputPartition(facts){
++ const inputs=facts.nativeInputs,proof=facts.singleViewReturns,gesture=facts.pageGesture,nora=facts.nora,wheel=facts.noraWheel;
++ const partition=facts.inputPartition={schema:1,begin:0,singleViewEnd:proof.inputEnd,legacyBegin:gesture.inputBegin,end:inputs.length,rows:[],complete:false};let next=0;
++ const take=(label,index,value)=>{partition.rows.push({label,index});assert.equal(index,next,'Every native input belongs to the exact contiguous scenario partition');assert.equal(inputs[index],value,'The scenario must retain its original posted input object');next++;};
++ assert.equal(proof.inputBegin,0);assert.deepEqual(proof.cases.map(row=>row.inputDirection),['left','right','up','down']);
++ for(const row of proof.cases){
++  take(row.inputDirection+':calibration',row.calibration.inputIndex,inputs[row.calibration.inputIndex]);
++  for(const [index,post]of row.posts.entries())take(row.inputDirection+':post:'+index,post.index,inputs[post.index]);
++ }
++ assert.equal(proof.inputEnd,next);assert.equal(gesture.inputBegin,next);
++ const suffix=[['page:calibration',gesture.calibrationInput],['page:first',gesture.small],...gesture.cadence.map((value,index)=>['page:cadence:'+index,value]),
++  ['nora:open',nora.click],['nora:close',nora.close],['nora-wheel:open',wheel.open],['nora-wheel:calibration',wheel.calibrationInput],['nora-wheel:input',wheel.input],['nora-wheel:close',wheel.close],
++  ['lock:wheel',facts.lock.input],['privacy:open',facts.privacy.open]];
++ for(const [label,value]of suffix)take(label,next,value);
++ assert.equal(next,inputs.length,'No extra native input may be hidden before, between or after the existing scenarios');assert.ok(inputs.length<=300);partition.complete=true;return partition;
++}
+ async function singleGridProof({facts,fixture,win,browser,records,rooms,focus,target,scroll,save}){
+  const {js,pageJS,until,frame,bank}=fixture,references=new Map([...browser.tabs].map(([id,page])=>[id,{page,wc:page.view.webContents}]));
+- const proof=facts.singleViewReturns={schema:1,scope:{platform:facts.platform,version:facts.version,pid:facts.pid,shellWebContentsId:win.webContents.id},phaseSource:'wheel-quiet',physicalReleaseObserved:false,quietMs:QUIET_MS,before:{},cases:[],complete:false};
+- observeSingleGridNative(browser,bank,records,references,proof.before);proof.before.sequence=0;assertSingleGridNative(null,proof.before);let previousNative=proof.before,sequence=0;
+- const observe=target=>{observeSingleGridNative(browser,bank,records,references,target);target.sequence=++sequence;assertSingleGridNative(previousNative,target);previousNative=target;return target;};
+- const capture=async target=>{
+-  target.startedAt=Date.now();target.retention={};observe(target.retention);target.native=singleGridNativeState(win,records,bank);target.pages=[];
+-  await Promise.all(records.map(async(record,index)=>{target.pages[index]={...await fixture.identity(record),viewport:await pageJS(record,'({width:innerWidth,height:innerHeight})')};}));
+-  target.ui=await js(`(${readUI.toString()})()`);target.completedAt=Date.now();target.retentionAfter={};observe(target.retentionAfter);assert.equal(target.retentionAfter.activeRoom,target.ui.desktop);return target;
++ const proof=facts.singleViewReturns={schema:1,scope:{platform:facts.platform,version:facts.version,pid:facts.pid,shellWebContentsId:win.webContents.id},phaseSource:'wheel-quiet',physicalReleaseObserved:false,quietMs:QUIET_MS,inputBegin:facts.nativeInputs.length,before:{},cases:[],complete:false};
++ assert.equal(proof.inputBegin,0);observeSingleGridNative(browser,bank,records,references,proof.before);proof.before.sequence=0;assertSingleGridNative(null,proof.before);let previousNative=proof.before,sequence=0;
++ const observe=value=>{observeSingleGridNative(browser,bank,records,references,value);value.sequence=++sequence;assertSingleGridNative(previousNative,value);previousNative=value;return value;};
++ const capture=async value=>{
++  value.startedAt=Date.now();value.retention={};observe(value.retention);value.native=singleGridNativeState(win,records,bank);value.pages=[];
++  await Promise.all(records.map(async(record,index)=>{value.pages[index]={...await fixture.identity(record),viewport:await pageJS(record,'({width:innerWidth,height:innerHeight})')};}));
++  value.ui=await js('('+readUI.toString()+')()');value.completedAt=Date.now();value.retentionAfter={};observe(value.retentionAfter);assert.equal(value.retentionAfter.activeRoom,value.ui.desktop);return value;
+  };
+  const samePages=(before,after)=>{assert.equal(after.length,8);before.forEach((value,index)=>fixture.assertIdentity(value,after[index]));};
+- for(const [index,direction]of ['left','right'].entries()){
+-  const originRoom=rooms[index],record=records[index*4],row={direction,originRoom,adjacentRoom:rooms[1-index],classicTabId:record.id,startedAt:Date.now(),stage:'prepare',calibration:{},baseline:{},entry:{},before:{},posts:[],requestsStart:facts.swipeRequests.length,complete:false};proof.cases.push(row);
+-  await fixture.switchDesk(originRoom);await frame();await focus(record);
+-  const eventRead=async start=>({...await pageJS(record,`({at:Date.now(),identity:mouse631.identity,timeOrigin:performance.timeOrigin,start:${start},count:mouse665Wheels.length,events:mouse665Wheels.slice(${start})})`),tabId:record.id,webContentsId:record.page.view.webContents.id});
+-  let cursor=await pageJS(record,'mouse665Wheels.length');row.calibration.beforeCount=cursor;const where=await target('#gesture-pad',record);row.calibration.inputIndex=facts.nativeInputs.length;
+-  await scroll(where,2,0);await until(async()=>{row.calibration.ack=await eventRead(cursor);return row.calibration.ack.events.length>0;},'trusted single-view wheel calibration');
+-  const calibration=row.calibration.ack.events;assert.equal(calibration.length,1);assert.equal(calibration[0].trusted,true);assert.equal(calibration[0].target,'gesture-pad');assert.ok(Number.isFinite(calibration[0].deltaX)&&calibration[0].deltaX!==0);cursor++;
+-  await until(async()=>{row.calibration.quiet=await js(`(${readUI.toString()})()`);return row.calibration.quiet.at-calibration[0].at>QUIET_MS&&row.calibration.quiet.hud.hidden;},'calibration quiet before actual classic entry');
+-  const scale=calibration[0].deltaMode===1?16:calibration[0].deltaMode===2?Math.max(120,Math.min(800,await pageJS(record,'innerHeight'))):1,units=Math.max(1,Math.ceil(12/(Math.abs(calibration[0].deltaX)*scale/2))),deltaX=(direction==='left'?1:-1)*Math.sign(calibration[0].deltaX)*units;assert.ok(units<=1200);
++ proof.controlOwner=await js('({webContentsId:'+win.webContents.id+',identity:'+JSON.stringify('shell:'+win.webContents.id)+',timeOrigin:performance.timeOrigin})');
++ await js("window.__mouse665ReturnWheels=[];window.__mouse665ReturnListener=e=>{if(e.target.closest?.('#desktops-button'))__mouse665ReturnWheels.push({at:Date.now(),trusted:e.isTrusted,deltaX:e.deltaX,deltaY:e.deltaY,deltaMode:e.deltaMode,target:'desktops-button',clientX:e.clientX,clientY:e.clientY});};addEventListener('wheel',__mouse665ReturnListener)");
++ let primaryError;try{
++ for(const inputDirection of ['left','right','up','down']){
++  const {axis,surface,direction,index}=singleGridCase(inputDirection),originRoom=rooms[index],record=records[index*4],row={inputDirection,axis,surface,direction,originRoom,adjacentRoom:rooms[1-index],classicTabId:record.id,startedAt:Date.now(),stage:'prepare',calibration:{},baseline:{},entry:{},before:{},posts:[],requestsStart:facts.swipeRequests.length,complete:false};proof.cases.push(row);
++  const selectedRecord=surface==='page'?record:undefined,evaluate=surface==='page'?source=>pageJS(record,source):js,eventArray=surface==='page'?'mouse665Wheels':'__mouse665ReturnWheels',owner=surface==='page'?{id:record.id,webContentsId:record.page.view.webContents.id}: {...proof.controlOwner,id:null},selector=surface==='page'?'#gesture-pad':'#desktops-button',eventTarget=surface==='page'?'gesture-pad':'desktops-button';
++  const eventRead=async start=>({...await evaluate('({at:Date.now(),identity:'+(surface==='page'?'mouse631.identity':JSON.stringify(owner.identity))+',timeOrigin:performance.timeOrigin,start:'+start+',count:'+eventArray+'.length,events:'+eventArray+'.slice('+start+')})'),tabId:owner.id,webContentsId:owner.webContentsId});
++  const preInput=async value=>{
++   value.at=Date.now();value.native=singleGridNativeState(win,records,bank);value.retention={};observe(value.retention);
++   if(surface==='control')value.control=await js('('+readSingleGridControl.toString()+')('+JSON.stringify(value.target.clientPoint)+','+win.webContents.id+')');
++   assertSingleGridTarget(row,value.target,value.native,proof.controlOwner,value.control);
++  };
++  await fixture.switchDesk(originRoom);await frame();await focus(selectedRecord);
++  let cursor=await evaluate(eventArray+'.length');row.calibration.beforeCount=cursor;row.calibration.target=await target(selector,selectedRecord);row.calibration.inputIndex=facts.nativeInputs.length;row.calibration.preInput={target:row.calibration.target};await preInput(row.calibration.preInput);
++  await scroll(row.calibration.target,axis==='x'?2:0,axis==='y'?2:0);await until(async()=>{row.calibration.ack=await eventRead(cursor);return row.calibration.ack.events.length>0;},'trusted single-view wheel calibration');
++  const calibration=row.calibration.ack.events,deltaKey=axis==='x'?'deltaX':'deltaY',otherDelta=axis==='x'?'deltaY':'deltaX';assert.equal(calibration.length,1);assert.equal(calibration[0].trusted,true);assert.equal(calibration[0].target,eventTarget);assert.ok(Number.isFinite(calibration[0][deltaKey])&&calibration[0][deltaKey]!==0);assert.equal(calibration[0][otherDelta],0);cursor++;
++  if(surface==='control'){assert.equal(row.calibration.ack.identity,proof.controlOwner.identity);assert.equal(row.calibration.ack.timeOrigin,proof.controlOwner.timeOrigin);for(const [key,pointKey]of [['clientX','x'],['clientY','y']])assert.ok(Number.isFinite(calibration[0][key])&&Math.abs(calibration[0][key]-row.calibration.target.clientPoint[pointKey])<=2);}
++  await until(async()=>{row.calibration.quiet=await js('('+readUI.toString()+')()');return row.calibration.quiet.at-calibration[0].at>QUIET_MS&&row.calibration.quiet.hud.hidden;},'calibration quiet before actual classic entry');
++  const scale=calibration[0].deltaMode===1?16:calibration[0].deltaMode===2?Math.max(120,Math.min(800,await evaluate('innerHeight'))):1,units=Math.max(1,Math.ceil(12/(Math.abs(calibration[0][deltaKey])*scale/2))),delta=(direction==='left'?1:-1)*Math.sign(calibration[0][deltaKey])*units;assert.ok(units<=1200);
+   await js('MouseFlush()');await capture(row.baseline);assertSingleGridRoom(row.baseline.ui,row.baseline.ui,'');assertSingleGridViews(row.baseline.native,records.slice(index*4,index*4+4).map(record=>record.id));
+-  row.stage='classic-entry';row.entry.requestedAt=Date.now();row.entry.shown=await js(`MouseTest.showClassic(${JSON.stringify(record.id)})`);assert.equal(row.entry.shown,true);
+-  // sync() is the production renderer's awaited context IPC, not a fixture
+-  // assignment or a new runtime API. Its exact Windows handoff must be present.
++  row.stage='classic-entry';row.entry.requestedAt=Date.now();row.entry.shown=await js('MouseTest.showClassic('+JSON.stringify(record.id)+')');assert.equal(row.entry.shown,true);
++  // The actual renderer IPC acknowledges the classic context before any input.
+   row.entry.context={startedAt:Date.now()};row.entry.context.accepted=await js('MouseTest.desktopUI.gesture.sync()');row.entry.context.completedAt=Date.now();assert.equal(row.entry.context.accepted,true);
+   await until(()=>{row.entry.native=singleGridNativeState(win,records,bank);return row.entry.native.pages.filter(page=>page.visible&&page.parentVisible&&page.cachedVisible&&page.attached).map(page=>page.tabId).join()===record.id;},'one actual native classic view');
+-  await frame();await focus(record);await capture(row.before);assertSingleGridRoom(row.baseline.ui,row.before.ui,record.id);assertSingleGridViews(row.before.native,[record.id]);samePages(row.baseline.pages,row.before.pages);
++  await frame();await focus(row.surface==='control'?undefined:record);await capture(row.before);assertSingleGridRoom(row.baseline.ui,row.before.ui,record.id);assertSingleGridViews(row.before.native,[record.id]);samePages(row.baseline.pages,row.before.pages);
+   row.requestsStart=facts.swipeRequests.length;row.stage='native-stream';let returned=null,returnedError=null,tail=0,firstTailAt=0,lastEventAt=0;const inputStage={posts:0,grid:false};
+   await until(async()=>{
+    assert.ok(row.posts.length<48&&facts.nativeInputs.length<300,'The additional ordinary wheel stream stays bounded');
+    const post={index:facts.nativeInputs.length,target:null,ack:null,state:null,retention:{}};row.posts.push(post);
+-   observe(post.retention);assert.equal(post.retention.activeRoom,originRoom);post.target=await target('#gesture-pad',record);
+-   post.preInput={at:Date.now(),native:singleGridNativeState(win,records,bank),retention:{}};observe(post.preInput.retention);
+-   assertSingleGridInputStage(row,post,inputStage);
+-   const selected=post.preInput.native.pages.find(page=>page.tabId===record.id);assert.ok(selected?.visible&&selected.parentVisible&&selected.cachedVisible&&selected.attached);assert.equal(selected.webContentsId,post.target.webContentsId);
+-   assert.deepEqual(post.target.viewOffset,selected.actualBounds,'Each native post uses its actual current Page view');assert.deepEqual(post.target.contentBounds,post.preInput.native.content);await scroll(post.target,deltaX,0);
++   observe(post.retention);assert.equal(post.retention.activeRoom,originRoom);post.target=await target(selector,selectedRecord);
++   post.preInput={target:post.target};await preInput(post.preInput);assertSingleGridInputStage(row,post,inputStage);
++   await scroll(post.target,axis==='x'?delta:0,axis==='y'?delta:0);
+    await until(async()=>{post.ack=await eventRead(cursor);return post.ack.events.length>0;},'actual trusted single-view wheel delivery');
+-   assert.equal(post.ack.events.length,1);const event=post.ack.events[0];cursor++;assert.equal(event.trusted,true);assert.equal(event.target,'gesture-pad');assert.ok((direction==='left'?1:-1)*event.deltaX>0&&event.deltaY===0);
+-   assert.ok(event.at>=facts.nativeInputs[post.index].at&&event.at<=post.ack.at);assert.equal(post.ack.identity,row.before.pages[index*4].identity);assert.equal(post.ack.timeOrigin,row.before.pages[index*4].timeOrigin);
++   assert.equal(post.ack.events.length,1);const event=post.ack.events[0];cursor++;assert.equal(event.trusted,true);assert.equal(event.target,eventTarget);assert.ok((direction==='left'?1:-1)*event[deltaKey]>0&&event[otherDelta]===0);
++   assert.ok(event.at>=facts.nativeInputs[post.index].at&&event.at<=post.ack.at);assert.equal(post.ack.identity,surface==='page'?row.before.pages[index*4].identity:proof.controlOwner.identity);assert.equal(post.ack.timeOrigin,surface==='page'?row.before.pages[index*4].timeOrigin:row.before.ui.timeOrigin);
++   if(surface==='control')for(const [key,pointKey]of [['clientX','x'],['clientY','y']])assert.ok(Number.isFinite(event[key])&&Math.abs(event[key]-post.target.clientPoint[pointKey])<=2);
+    if(lastEventAt)assert.ok(event.at>=lastEventAt&&event.at-lastEventAt<=QUIET_MS,'No gap may turn the tail into a fresh gesture');lastEventAt=event.at;
+-   post.state=await js(`(${readUI.toString()})()`);post.native=singleGridNativeState(win,records,bank);post.bankActive=bank.active;post.requestsEnd=facts.swipeRequests.length;
++   post.state=await js('('+readUI.toString()+')()');post.native=singleGridNativeState(win,records,bank);post.bankActive=bank.active;post.requestsEnd=facts.swipeRequests.length;
+    if(JSON.stringify(post.native.pages)===JSON.stringify(row.baseline.native.pages))inputStage.grid=true;
+    assert.equal(post.state.desktop,originRoom);assert.equal(post.bankActive,originRoom);assert.ok(['',record.id].includes(post.state.room.classicTabId));assertSingleGridRoom(row.baseline.ui,post.state,post.state.room.classicTabId);
+    if(post.state.gesture.lastResult?.returnedToGrid===true&&post.state.gesture.lastResult?.id!==row.before.ui.gesture.lastResult?.id&&!returned&&JSON.stringify(post.native.pages)===JSON.stringify(row.baseline.native.pages)){
+@@ -154,7 +205,7 @@ async function singleGridProof({facts,fixture,win,browser,records,rooms,focus,ta
+     assert.deepEqual(post.native.pages,row.baseline.native.pages);post.afterReturn=true;if(!firstTailAt)firstTailAt=event.at;tail++;
+    }
+    return tail>=8&&event.at-firstTailAt>=QUIET_MS*2;
+-  },'both-direction same-room native return and continuing wheel tail');
++  },'four-direction same-room native return and continuing wheel tail');
+   await returned;if(returnedError)throw returnedError;row.streamStoppedAt=Date.now();row.stage='quiet';row.requestsEnd=facts.swipeRequests.length;
+   row.request=assertSingleGridRequest(row,facts.swipeRequests.slice(row.requestsStart,row.requestsEnd));assert.equal(row.returned.ui.gesture.lastResult.id,row.request.id);assert.equal(row.returned.ui.gesture.lastResult.returnedToGrid,true);assert.equal(row.returned.ui.gesture.lastResult.completed,false);
+   assertSingleGridRoom(row.baseline.ui,row.returned.ui,'');assertSingleGridViews(row.returned.native,records.slice(index*4,index*4+4).map(record=>record.id));assert.deepEqual(row.returned.native.pages,row.baseline.native.pages);samePages(row.baseline.pages,row.returned.pages);row.baseline.pages.forEach((page,index)=>assert.deepEqual(row.returned.pages[index].viewport,page.viewport));
+@@ -164,10 +215,13 @@ async function singleGridProof({facts,fixture,win,browser,records,rooms,focus,ta
+   row.stage='complete';row.complete=true;row.completedAt=Date.now();await save();
+  }
+  proof.after={};observe(proof.after);await fixture.switchDesk(rooms[0]);await frame();
+- // Clear only the fixture page's recorded diagnostic events, after preserving
+- // every new original row. The unchanged following grid calibration uses find.
++ // Preserve every new row before clearing the old page diagnostic observer.
+  proof.observerReset=await pageJS(records[0],'(()=>{const before=mouse665Wheels.length,at=Date.now();mouse665Wheels.length=0;return{at,before,after:mouse665Wheels.length}})()');proof.observerReset.tabId=records[0].id;
+- assert.equal(proof.observerReset.before,proof.cases[0].quiet.ack.count);assert.equal(proof.observerReset.after,0);proof.complete=true;proof.completedAt=Date.now();
++ assert.equal(proof.observerReset.before,proof.cases[0].quiet.ack.count);assert.equal(proof.observerReset.after,0);proof.inputEnd=facts.nativeInputs.length;proof.complete=true;proof.completedAt=Date.now();
++ }catch(error){primaryError=error;throw error;}finally{
++  try{proof.controlObserverRemoved=await js("(()=>{removeEventListener('wheel',window.__mouse665ReturnListener);delete window.__mouse665ReturnListener;return true;})()");assert.equal(proof.controlObserverRemoved,true);}
++  catch(error){proof.controlObserverRemovalError={message:String(error.message).slice(0,2000)};if(!primaryError)throw error;}
++ }
+ }
+ function observeOpening(){
+  globalThis.__mouse665Opening={click:null,frames:[],done:false};
+@@ -226,7 +280,7 @@ module.exports=async function gestureSmoke(ctx){
+    const row={filename,sha256:sha256(last.png),displayFilename,displaySha256:sha256(last.full),source:'globalCapture.acquire(display)',kind:'screen',pid:process.pid,startedAt,capturedAt:last.capturedAt,backend:last.backend,contentBounds,display:{id:display.id,bounds:display.bounds,scaleFactor:display.scaleFactor},screenPixelSize:last.screenPixelSize,pixelSize:last.pixelSize,cropPixels:last.cropPixels,mapping:last.mapping,attempts,parking,window:last.window,shell:{filename:referenceFilename,sha256:sha256(last.reference.png),source:last.reference.source,window:last.reference.window,regions,background,match:last.match}};facts.captures.push(row);await save();assert.equal(last.match.accepted,true);return filename;
+   }
+    await singleGridProof({facts,fixture,win,browser,records,rooms,focus,target,scroll,save});
+-   const gesture=facts.pageGesture={before:await snapshot(),captureCountBefore:facts.pageCaptures.length,phaseSource:'wheel-quiet',physicalReleaseObserved:false};assert.deepEqual(gesture.before.native.pages.filter(row=>row.visible&&row.parentVisible&&row.cachedVisible&&row.attached).map(row=>row.tabId),records.slice(0,4).map(row=>row.id));
++   const gesture=facts.pageGesture={inputBegin:facts.nativeInputs.length,before:await snapshot(),captureCountBefore:facts.pageCaptures.length,phaseSource:'wheel-quiet',physicalReleaseObserved:false};assert.deepEqual(gesture.before.native.pages.filter(row=>row.visible&&row.parentVisible&&row.cachedVisible&&row.attached).map(row=>row.tabId),records.slice(0,4).map(row=>row.id));
+   await focus(records[0]);const where=await target('#gesture-pad',records[0]);gesture.calibrationInput=await scroll(where,2,0);let calibration;
+   await until(async()=>{calibration=(await pageJS(records[0],'mouse665Wheels')).find(row=>row.trusted&&row.deltaX);return calibration;},'actual trusted User32 wheel calibration');gesture.calibration=calibration;
+   const scale=calibration.deltaMode===1?16:calibration.deltaMode===2?Math.max(120,Math.min(800,await pageJS(records[0],'innerHeight'))):1,sign=Math.sign(calibration.deltaX),units=Math.max(1,Math.ceil(12/(Math.abs(calibration.deltaX)*scale/2)));assert.ok(sign&&units<=1200);
+@@ -260,9 +314,9 @@ module.exports=async function gestureSmoke(ctx){
+   const wheel=facts.noraWheel={before:await snapshot()};wheel.open=await click('#desktops-button');await until(()=>js('MouseTest.desktopUI.isOpen&&!MouseTest.desktopUI.isPreparing'),'live Nora for ordinary wheel');await js('window.__mouse665ShellWheels=[];window.__mouse665ShellWheelListener=e=>__mouse665ShellWheels.push({trusted:e.isTrusted,deltaY:e.deltaY,deltaMode:e.deltaMode,at:Date.now()});addEventListener("wheel",__mouse665ShellWheelListener)');const list=await target('#desktop-tray .desktop-list');wheel.calibrationInput=await scroll(list,0,2);let observed;await until(async()=>{observed=(await js('__mouse665ShellWheels')).find(row=>row.trusted&&row.deltaY);return observed;},'trusted Nora wheel');wheel.calibration=observed;
+   const shellScale=observed.deltaMode===1?16:observed.deltaMode===2?Math.max(48,await js('document.querySelector("#desktop-tray .desk-content").clientWidth')):1,verticalUnits=Math.max(1,Math.ceil(80/(Math.abs(observed.deltaY)*shellScale/2)));assert.ok(verticalUnits<=1200);wheel.input=await scroll(list,0,Math.sign(observed.deltaY)*verticalUnits);await until(()=>js(`MouseTest.desktopUI.isOpen&&!MouseTest.model.switching&&MouseTest.model.desktopId===${JSON.stringify(rooms[1])}`),'wheel selects adjacent room with Nora open');wheel.after=await snapshot();wheel.events=await js('__mouse665ShellWheels');wheel.slide=await js('MouseDesktopSlide.last');assert.equal(wheel.slide.strategy,'live');assert.equal(wheel.slide.snapshotCaptures,0);retain(wheel.before.pages,wheel.after.pages);wheel.capture=await capture('nora-wheel',['#desktop-tray .desktop-list']);wheel.close=await click('#desks-close');await until(()=>js('!document.querySelector("#desktop-tray").open'),'wheel Nora closes');
+   // Production lock listeners are exercised, without locking the CI desktop.
+-  await fixture.switchDesk(rooms[0]);await focus(records[0]);const clearPoint=await target('#gesture-pad',records[0]);await scroll(clearPoint,sign*units,0);await until(()=>js('MouseTest.desktopUI.gesture.diagnostics().feedback?.held'),'lock-clear held label');facts.lock={before:await snapshot(),source:'Electron powerMonitor lock-screen notification dispatch'};powerMonitor.emit('lock-screen');await until(()=>js('document.querySelector("#desktop-gesture-status").hidden&&!document.querySelector("#desktop-tray").open'),'lock clears cached pixels and label');facts.lock.after=await snapshot();powerMonitor.emit('unlock-screen');
+-  assert.ok(ctx.privateMode);await click('#desktops-button');await until(()=>js('MouseTest.desktopUI.isOpen&&!MouseTest.desktopUI.isPreparing'),'Nora before private context');facts.privacy={before:await snapshot()};await js('MouseTest.save()');await ctx.privateMode.toggle();await until(()=>js('globalThis.MouseTest?.model.privateMode===true&&document.documentElement.dataset.mouseReady==="true"'),'actual private renderer');facts.privacy.private=await js(`(${readUI.toString()})()`);assert.equal(facts.privacy.private.hud.hidden,true);assert.equal(facts.privacy.private.nora.open,false);await ctx.privateMode.toggle();await until(()=>js('globalThis.MouseTest?.model.privateMode===false&&document.documentElement.dataset.mouseReady==="true"'),'normal renderer restored');await fixture.frame();facts.privacy.after=await snapshot();retain(facts.initialPages,facts.privacy.after.pages);assert.equal(facts.privacy.after.ui.hud.hidden,true);assert.equal(facts.privacy.after.ui.nora.open,false);
+-  for(const release of restore.splice(0).reverse())release();facts.cleanup=await fixture.cleanup();cleaned=true;facts.originalPagesAfter=originalRows();assert.deepEqual(facts.originalPagesAfter,facts.originalPages);facts.passed=true;facts.completedAt=Date.now();await save();console.log('MOUSE_665_GESTURES_PASS');
++  await fixture.switchDesk(rooms[0]);await focus(records[0]);const clearPoint=await target('#gesture-pad',records[0]);facts.lock={inputIndex:facts.nativeInputs.length};facts.lock.input=await scroll(clearPoint,sign*units,0);await until(()=>js('MouseTest.desktopUI.gesture.diagnostics().feedback?.held'),'lock-clear held label');facts.lock.before=await snapshot();facts.lock.source='Electron powerMonitor lock-screen notification dispatch';powerMonitor.emit('lock-screen');await until(()=>js('document.querySelector("#desktop-gesture-status").hidden&&!document.querySelector("#desktop-tray").open'),'lock clears cached pixels and label');facts.lock.after=await snapshot();powerMonitor.emit('unlock-screen');
++  assert.ok(ctx.privateMode);facts.privacy={inputIndex:facts.nativeInputs.length};facts.privacy.open=await click('#desktops-button');await until(()=>js('MouseTest.desktopUI.isOpen&&!MouseTest.desktopUI.isPreparing'),'Nora before private context');facts.privacy.before=await snapshot();await js('MouseTest.save()');await ctx.privateMode.toggle();await until(()=>js('globalThis.MouseTest?.model.privateMode===true&&document.documentElement.dataset.mouseReady==="true"'),'actual private renderer');facts.privacy.private=await js(`(${readUI.toString()})()`);assert.equal(facts.privacy.private.hud.hidden,true);assert.equal(facts.privacy.private.nora.open,false);await ctx.privateMode.toggle();await until(()=>js('globalThis.MouseTest?.model.privateMode===false&&document.documentElement.dataset.mouseReady==="true"'),'normal renderer restored');await fixture.frame();facts.privacy.after=await snapshot();retain(facts.initialPages,facts.privacy.after.pages);assert.equal(facts.privacy.after.ui.hud.hidden,true);assert.equal(facts.privacy.after.ui.nora.open,false);
++  assertSingleGridInputPartition(facts);for(const release of restore.splice(0).reverse())release();facts.cleanup=await fixture.cleanup();cleaned=true;facts.originalPagesAfter=originalRows();assert.deepEqual(facts.originalPagesAfter,facts.originalPages);facts.passed=true;facts.completedAt=Date.now();await save();console.log('MOUSE_665_GESTURES_PASS');
+  }catch(error){failure=error;facts.error={message:error.message,stack:error.stack};await save().catch(()=>{});}
+  finally{for(const release of restore.splice(0).reverse())release();if(ctx.privateMode?.current)try{await ctx.privateMode.toggle();}catch{}if(fixture&&!cleaned)try{facts.cleanup=await fixture.cleanup();}catch(error){facts.cleanupError=error.message;}if(server)await closeFixtureServer(server);await save().catch(()=>{});process.chdir(previousCwd);}
+  if(failure)throw failure;if(!ctx.embedded)app.exit(0);return facts;
+@@ -271,4 +325,4 @@ module.exports.readUI=readUI;
+ module.exports.observeOpening=observeOpening;
+ module.exports.themeProbeFor=themeProbeFor;
+ module.exports.frameMatchFor=frameMatchFor;
+-module.exports.singleGrid={observeSingleGridNative,assertSingleGridNative,singleGridNativeState,assertSingleGridRoom,assertSingleGridViews,assertSingleGridRequest,assertSingleGridInputStage,singleGridProof};
++module.exports.singleGrid={singleGridCase,readSingleGridControl,assertSingleGridTarget,assertSingleGridInputPartition,observeSingleGridNative,assertSingleGridNative,singleGridNativeState,assertSingleGridRoom,assertSingleGridViews,assertSingleGridRequest,assertSingleGridInputStage,singleGridProof};
+diff --git a/desktop/mouse-665-windows-owner.test.cjs b/desktop/mouse-665-windows-owner.test.cjs
+index 9f42cc1..17627f5 100644
+--- a/desktop/mouse-665-windows-owner.test.cjs
++++ b/desktop/mouse-665-windows-owner.test.cjs
+@@ -185,7 +185,7 @@ test('single-grid guards bind the actual two-direction runtime return and its co
+   try{
+    const saved={tree:L.preset(4),slots:{p1:'normal',p2:'second',p3:'third',p4:'fourth'},pinnedPanes:{},active:'p1',tabOrder:['normal','second','third','fourth'],focusPane:'',focusAI:false};Object.assign(f.model,structuredClone(saved));assert.equal(await f.ui.sync(),true);
+    const dx=direction==='left'?56:-56;f.pageWheel(f.normalPage,{deltaX:dx,deltaY:0});f.advance(40);f.pageWheel(f.normalPage,{deltaX:dx,deltaY:0});await tick();await tick();
+-   const request={at:f.now(),packet:f.latest()},row={direction,originRoom:'b',classicTabId:'normal'};H.assertSingleGridRequest(row,[request]);
++   const request={at:f.now(),packet:f.latest()},row={...H.singleGridCase(direction),originRoom:'b',classicTabId:'normal'};H.assertSingleGridRequest(row,[request]);
+    assert.equal(f.ui.diagnostics().lastResult.returnedToGrid,true);assert.equal(f.ui.diagnostics().lastResult.completed,false);assert.equal(f.active(),'b');assert.equal(f.model.classicTabId,'');for(const key of Object.keys(saved))assert.deepEqual(f.model[key],saved[key]);
+    for(let n=0;n<9;n++){f.advance(80);f.pageWheel(f.normalPage,{deltaX:dx,deltaY:0});await tick();assert.equal(f.active(),'b');assert.equal(f.calls(),0);}
+    assert.equal(f.sent.filter(value=>value.channel==='mouse:desktop-swipe').length,1);
+@@ -218,3 +218,84 @@ test('single-grid installed entry preserves a refused or pending context ACK bef
+   assert.equal(calls.length,shown?2:1);assert.equal(facts.cases[0],row,'The actual pending/failure row remains attached');
+  }
+ });
++
++
++// The exact e2/80 installed predicate refused the supported control branch.
++// This literal is historical source, not a fabricated native receipt.
++const originalTwoDirectionRequest="function assertSingleGridRequest(row,requests){\n assert.equal(requests.length,1,'Exactly one actual main-process return request owns this stream');const {packet}=requests[0];\n assert.ok(typeof packet.id==='string'&&packet.id);assert.equal(packet.source,'trusted-wheel');assert.equal(packet.surface,'page');assert.equal(packet.direction,row.direction);\n assert.equal(packet.from,row.originRoom);assert.equal(packet.to,row.originRoom);assert.equal(packet.returnToGrid,true);assert.equal(packet.classicTabId,row.classicTabId);assert.equal(packet.tabId,row.classicTabId);\n assert.equal(packet.gesture.direction,row.direction);assert.equal(packet.gesture.axis,'x');assert.ok(packet.gesture.count>=2&&packet.gesture.distance>=HORIZONTAL_THRESHOLD);\n return packet;\n}\n";
++test('single-grid installed guards cover actual control up and down, tail ownership and the next grid gesture',async()=>{
++ const H=installedSingleGrid(),{uiFixture,tick}=actualGestureFixtures(),L=require('./mouse/layout.js'),oldRequest=new Function('assert','HORIZONTAL_THRESHOLD','return ('+originalTwoDirectionRequest+');')(assert,112);
++ assert.equal(require('node:crypto').createHash('sha256').update(originalTwoDirectionRequest).digest('hex'),'d20595f856100aa430cf76f24f94d23601b96d030826cb572bd917ebc8ac5c46');
++ for(const inputDirection of ['up','down']){
++  const spec=H.singleGridCase(inputDirection),f=await uiFixture({open:false,classicTabId:'normal',rooms:spec.direction==='left'?['b','c']:['a','b']});
++  try{
++   const saved={tree:L.preset(4),slots:{p1:'normal',p2:'second',p3:'third',p4:'fourth'},pinnedPanes:{},active:'p1',tabOrder:['normal','second','third','fourth'],focusPane:'',focusAI:false};Object.assign(f.model,structuredClone(saved));assert.equal(await f.ui.sync(),true);
++   const dy=spec.direction==='left'?32:-32;f.windowInput({deltaY:dy});f.advance(40);f.windowInput({deltaY:dy});await tick();await tick();
++   const request={at:f.now(),packet:f.latest()},row={...spec,originRoom:'b',classicTabId:'normal'};
++   assert.equal(request.packet.surface,'control');assert.equal(request.packet.tabId,'');assert.equal(request.packet.gesture.axis,'y');H.assertSingleGridRequest(row,[request]);assert.throws(()=>oldRequest(row,[request]));
++   assert.equal(f.returns(),1);assert.equal(f.ui.diagnostics().lastResult.returnedToGrid,true);assert.equal(f.ui.diagnostics().lastResult.completed,false);assert.equal(f.model.classicTabId,'');assert.equal(f.active(),'b');for(const key of Object.keys(saved))assert.deepEqual(f.model[key],saved[key]);
++   for(let n=0;n<9;n++){f.advance(80);f.windowInput({deltaY:dy});await tick();assert.equal(f.active(),'b');assert.equal(f.calls(),0);}
++   assert.equal(f.sent.filter(value=>value.channel==='mouse:desktop-swipe').length,1);
++   for(const change of [p=>p.surface='page',p=>p.tabId='normal',p=>p.to=spec.direction==='left'?'c':'a',p=>p.from='other',p=>p.returnToGrid=false,p=>p.classicTabId='other',p=>p.direction=spec.direction==='left'?'right':'left',p=>p.gesture.axis='x',p=>p.gesture.distance=63,p=>p.gesture.count=0]){
++    const bad=structuredClone(request);change(bad.packet);assert.throws(()=>H.assertSingleGridRequest(row,[bad]));
++   }
++   assert.throws(()=>H.assertSingleGridRequest({...row,inputDirection:'left'},[request]));assert.throws(()=>H.assertSingleGridRequest(row,[]));assert.throws(()=>H.assertSingleGridRequest(row,[request,request]));
++   f.advance(281);f.windowInput({deltaY:dy});f.advance(40);f.windowInput({deltaY:dy});await tick();assert.equal(f.calls(),1,'A fresh control gesture in the restored grid must still reach its actual neighbor');f.finish();await tick();await tick();assert.equal(f.active(),spec.direction==='left'?'c':'a');
++  }finally{f.dispose();}
++ }
++});
++
++test('single-grid control posts bind actual shell observation, fresh button hit geometry and native shell ownership',()=>{
++ const H=installedSingleGrid(),f=singleGridNativeHost(),native=H.singleGridNativeState(f.win,f.records,f.bank),owner={webContentsId:5,timeOrigin:1000},point={x:40,y:25};
++ const element={disabled:false,getBoundingClientRect:()=>({x:20,y:10,width:60,height:30}),contains:hit=>hit===element};
++ const document={querySelector:selector=>selector==='#desktops-button'?element:null,elementFromPoint:()=>element},style={display:'block',visibility:'visible',opacity:'1'};
++ // Execute the shipped renderer observation with an explicit controlled DOM.
++ // OS delivery is not simulated or claimed by this portable control.
++ const read=new Function('document','getComputedStyle','performance','Date','return ('+H.readSingleGridControl.toString()+');')(document,()=>style,{timeOrigin:1000},{now:()=>1500});
++ const observation=read(point,5),row=H.singleGridCase('up'),target={selector:'#desktops-button',tabId:null,webContentsId:5,contentBounds:structuredClone(native.content),viewOffset:{x:0,y:0},zoom:1,clientPoint:point,point:{x:native.content.x+point.x,y:native.content.y+point.y}};
++ H.assertSingleGridTarget(row,target,native,owner,observation);
++ for(const change of [v=>v.webContentsId=6,v=>v.timeOrigin=999,v=>v.selector='#desks-close',v=>v.source='declared',v=>v.enabled=false,v=>v.visible=false,v=>v.hitOwned=false,v=>v.point.x++,v=>v.bounds.x=100]){
++  const bad=structuredClone(observation);change(bad);assert.throws(()=>H.assertSingleGridTarget(row,target,native,owner,bad));
++ }
++ for(const change of [v=>v.tabId='page-1',v=>v.webContentsId=101,v=>v.selector='#gesture-pad',v=>v.viewOffset.x=1,v=>v.contentBounds.width--]){
++  const bad=structuredClone(target);change(bad);assert.throws(()=>H.assertSingleGridTarget(row,bad,native,owner,observation));
++ }
++ const covered=structuredClone(native);covered.shellLast=false;assert.throws(()=>H.assertSingleGridTarget(row,target,covered,owner,observation));
++ element.disabled=true;assert.equal(read(point,5).enabled,false);element.disabled=false;style.visibility='hidden';assert.equal(read(point,5).visible,false);style.visibility='visible';document.elementFromPoint=()=>null;assert.equal(read(point,5).hitOwned,false);
++});
++
++function singleGridPartitionFixture(){
++ // Only object membership/order are modeled here. Full User32/DOM/time/owner
++ // receipt validation stays with the installed helper and independent reader.
++ const facts={nativeInputs:[],singleViewReturns:{inputBegin:0,cases:[]}},post=(action='wheel')=>{const row={action,observedOrdinal:facts.nativeInputs.length};facts.nativeInputs.push(row);return row;};
++ for(const inputDirection of ['left','right','up','down']){
++  const row={inputDirection,calibration:{inputIndex:facts.nativeInputs.length},posts:[]};post();
++  for(let n=0;n<10;n++){row.posts.push({index:facts.nativeInputs.length});post();}
++  facts.singleViewReturns.cases.push(row);
++ }
++ facts.singleViewReturns.inputEnd=facts.nativeInputs.length;facts.pageGesture={inputBegin:facts.nativeInputs.length,calibrationInput:post(),small:post(),cadence:Array.from({length:20},()=>post())};
++ facts.nora={click:post('click'),close:post('click')};facts.noraWheel={open:post('click'),calibrationInput:post(),input:post(),close:post('click')};
++ facts.lock={inputIndex:facts.nativeInputs.length,input:post()};facts.privacy={inputIndex:facts.nativeInputs.length,open:post('click')};return facts;
++}
++test('single-grid installed input partition starts at zero, binds the old calibration and consumes every original suffix input',()=>{
++ const H=installedSingleGrid(),facts=singleGridPartitionFixture(),partition=H.assertSingleGridInputPartition(facts);
++ assert.equal(partition.complete,true);assert.deepEqual(partition.rows.map(row=>row.index),Array.from({length:facts.nativeInputs.length},(_,i)=>i));assert.equal(partition.rows[partition.legacyBegin].label,'page:calibration');
++ for(const change of [
++  f=>f.nativeInputs.push({action:'click'}),
++  f=>f.nativeInputs.splice(f.singleViewReturns.inputEnd,0,{action:'click'}),
++  f=>f.singleViewReturns.cases[0].calibration.inputIndex=1,
++  f=>f.singleViewReturns.cases[1].posts[3].index++,
++  f=>f.pageGesture.inputBegin++,
++  f=>f.pageGesture.calibrationInput=f.pageGesture.small,
++  f=>f.pageGesture.cadence.splice(5,1),
++  f=>f.nora.click=f.nora.close,
++  f=>f.lock.input=f.privacy.open,
++  f=>f.singleViewReturns.cases.reverse()
++ ]){
++  const bad=singleGridPartitionFixture();change(bad);assert.throws(()=>H.assertSingleGridInputPartition(bad));assert.equal(bad.inputPartition.complete,false,'The refused observed partition remains in facts');
++ }
++ const gap=singleGridPartitionFixture(),position=gap.singleViewReturns.cases[1].calibration.inputIndex;gap.nativeInputs.splice(position,0,{action:'click'});
++ for(const row of gap.singleViewReturns.cases){if(row.calibration.inputIndex>=position)row.calibration.inputIndex++;for(const p of row.posts)if(p.index>=position)p.index++;}
++ gap.singleViewReturns.inputEnd++;gap.pageGesture.inputBegin++;
++ assert.throws(()=>H.assertSingleGridInputPartition(gap),/contiguous scenario partition/,'Even consistently shifted per-case indices cannot hide an extra owned click between cases');
++});

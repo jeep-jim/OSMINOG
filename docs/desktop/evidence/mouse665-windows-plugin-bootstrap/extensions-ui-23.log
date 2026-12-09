@@ -1,0 +1,31 @@
+✔ the puzzle and pins sit before the window layout controls (2.915317ms)
+✔ build and IPC isolate the manager to the persistent page session and trusted shell (1.218388ms)
+✔ extensions entry waits for bootstrap privacy classification before showing normal loading UI (15.054512ms)
+✔ extensions entry remains closed when bootstrap classifies the shell as private (5.84879ms)
+✔ extensions entry remains visible and opens while the initial state is still loading on Mac and Windows (3.635293ms)
+✔ extensions entry survives a failed initial state and retries when reopened on Mac and Windows (3.709174ms)
+✔ extensions entry stays private and refreshes after a private transition overlaps an unfinished state on Mac and Windows (4.607438ms)
+✔ Desktop installed cards retain a named icon and a separate action row; pinned icons use the same safe resource · darwin (3.082699ms)
+✔ Desktop installed cards retain a named icon and a separate action row; pinned icons use the same safe resource · win32 (2.062701ms)
+✔ Desktop icons fail to an explicit puzzle when a verified resource cannot decode, while remote image URLs never load · darwin (2.946373ms)
+✔ Desktop icons fail to an explicit puzzle when a verified resource cannot decode, while remote image URLs never load · win32 (2.697238ms)
+✔ Desktop disabled and failed extensions keep identity but cannot open or expose settings · darwin (3.208168ms)
+✔ Desktop disabled and failed extensions keep identity but cannot open or expose settings · win32 (2.674313ms)
+✔ the browser install control appears only for a verified current store page and reports the real result (3.83309ms)
+✔ store installation consumes one UI request while busy and rejects a stale selected tab (4.299724ms)
+✔ late store context cannot reopen a closed manager or reappear in private mode (1.994007ms)
+✔ restoration errors remain distinct from disabled extensions and explain reinstall in RU and EN (2.153047ms)
+✔ trusted managed extension guest reuses a pane tab and cannot persist, navigate or grant permissions (8.493989ms)
+✔ a missing extension view getter alone never proves destruction of its retained WebContents (1.472941ms)
+✔ Windows extension card and pin calls use the strict native capture wrapper and its common ledger (3.499818ms)
+✔ Windows extension capture keeps option refusals and propagates native acquisition failure without evidence (3.195299ms)
+✔ installed default proof binds the signed packaged bytes to the actual persistent-session identity (1350.00295ms)
+✔ Google popup observation only reads the real extension runtime and packaged DOM (1.553072ms)
+ℹ tests 23
+ℹ suites 0
+ℹ pass 23
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1574.712963

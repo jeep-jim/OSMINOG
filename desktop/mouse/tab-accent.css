@@ -1,0 +1,18 @@
+/* Only the selected site's pill owns this opaque paint. Neighbouring tabs,
+   the toolbar material and the existing neutral selection fade stay intact. */
+:root:is([data-platform=darwin],[data-platform=win32])[data-theme] .toolbar #tabstrip .tab-item.active[data-site-accent],
+:root:is([data-platform=darwin],[data-platform=win32])[data-theme] .toolbar #tabstrip .tab-item.active[data-site-accent]:hover{
+ background:var(--mouse-tab-site-surface)!important;background-image:none!important;
+ color:var(--mouse-tab-site-ink)!important;opacity:1;box-shadow:none;
+}
+:root:is([data-platform=darwin],[data-platform=win32])[data-theme] .toolbar #tabstrip .tab-item.active[data-site-accent] :is(.tab-title,.tab-close,.tab-mute){
+ color:var(--mouse-tab-site-ink)!important;background:transparent!important;
+}
+:root:is([data-platform=darwin],[data-platform=win32])[data-theme] .toolbar #tabstrip .tab-item.active[data-site-accent] .tab-mute{opacity:1}
+:root:is([data-platform=darwin],[data-platform=win32])[data-theme] .toolbar #tabstrip .tab-item.active[data-site-accent] :is(.tab-close,.tab-mute):is(:hover,:focus-visible){
+ background:var(--mouse-tab-site-hover)!important;color:var(--mouse-tab-site-ink)!important;opacity:1;outline-color:var(--mouse-tab-site-ink);
+}
+:root:is([data-platform=darwin],[data-platform=win32])[data-theme] .toolbar #tabstrip .tab-item.active[data-site-ink=dark] .favicon[data-ink=dark],
+:root:is([data-platform=darwin],[data-platform=win32])[data-theme] .toolbar #tabstrip .tab-item.active[data-site-ink=light] .favicon[data-ink=light]{filter:none!important}
+:root:is([data-platform=darwin],[data-platform=win32])[data-theme] .toolbar #tabstrip .tab-item.active[data-site-ink=dark] .favicon[data-ink=light]{filter:brightness(0)!important}
+:root:is([data-platform=darwin],[data-platform=win32])[data-theme] .toolbar #tabstrip .tab-item.active[data-site-ink=light] .favicon[data-ink=dark]{filter:brightness(0) invert(1)!important}

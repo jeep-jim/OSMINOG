@@ -11,6 +11,9 @@ import re
 _spec = importlib.util.spec_from_file_location('mouse642_control_pixels', Path(__file__).with_name('mouse665-windows-retained-631-acceptance.py'))
 P = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(P)
+_tones_spec = importlib.util.spec_from_file_location('mouse665_retained_selected_tones', Path(__file__).with_name('mouse665-windows-retained-637-appearance-evidence.py'))
+T = importlib.util.module_from_spec(_tones_spec)
+_tones_spec.loader.exec_module(T)
 VERSION = '6.0.65'
 
 
@@ -136,16 +139,14 @@ def rgb(value):
 
 def tone_state(value, expected=None, *, allow_unstored_default=False):
     appearance = value.get('appearance', {})
-    tones = appearance.get('tones', {})
-    actual = {'whiteTone': appearance.get('whiteTone'), 'whiteTemperature': tones.get('whiteTemperature', 0),
-              'blackTone': tones.get('blackTone', 55), 'blackTemperature': tones.get('blackTemperature', 0)}
-    need(appearance.get('paneMode') in ('rounded', 'square') and all(type(number) is int for number in actual.values())
-         and 0 <= actual['whiteTone'] <= 100 and 0 <= actual['blackTone'] <= 100
-         and -100 <= actual['whiteTemperature'] <= 100 and -100 <= actual['blackTemperature'] <= 100,
-         'tone controls are outside their actual range')
+    choice, actual = T.selected_tones(appearance, value.get('theme'))
+    for key in ('selected', 'quick', 'settings'):
+        T.tone_values(value.get(key))
+    if value.get('stored') is not None:
+        T.selected_tones(value['stored'], value.get('theme'))
     persisted = value.get('stored') == appearance or (allow_unstored_default and value.get('stored') is None
-        and actual == {'whiteTone': 55, 'whiteTemperature': 0, 'blackTone': 55, 'blackTemperature': 0})
-    need(value.get('quick') == actual == value.get('settings') and persisted,
+        and appearance == T.INITIAL and actual == T.DEFAULT)
+    need(value.get('choice') == choice and value.get('selected') == value.get('quick') == actual == value.get('settings') and persisted,
          'quick controls, Settings and stored appearance disagree')
     need(expected is None or actual == expected, 'native preset/range produced different tone values')
     white = rounded(160 + 95 * actual['whiteTone'] / 100)
@@ -175,27 +176,33 @@ def tone_state(value, expected=None, *, allow_unstored_default=False):
 
 def tones(value, restart, platform):
     initial = tone_state(value.get('initial', {}), allow_unstored_default=True)
-    need(initial == {'whiteTone': 55, 'whiteTemperature': 0, 'blackTone': 55, 'blackTemperature': 0}, 'isolated controls profile did not start with default tones')
+    need(initial == T.DEFAULT and value['initial'].get('appearance') == T.INITIAL, 'isolated controls profile did not start with default tones')
     expected = [dict(whiteTone=80, whiteTemperature=50, blackTone=55, blackTemperature=0),
                 dict(whiteTone=99, whiteTemperature=50, blackTone=55, blackTemperature=0),
-                dict(whiteTone=99, whiteTemperature=50, blackTone=1, blackTemperature=75),
-                dict(whiteTone=99, whiteTemperature=50, blackTone=1, blackTemperature=99)]
+                dict(whiteTone=55, whiteTemperature=0, blackTone=1, blackTemperature=75),
+                dict(whiteTone=55, whiteTemperature=0, blackTone=1, blackTemperature=99)]
     changes = value.get('changes', [])
     need([row.get('kind') for row in changes] == ['white-preset', 'white-slider', 'black-slider', 'settings-slider'], 'native tone routes are incomplete')
-    for row, target in zip(changes, expected):
+    maps = {name: dict(T.DEFAULT) for name in T.THEMES}; models = []
+    for row, target, theme in zip(changes, expected, ('light', 'light', 'dark', 'dark')):
         tone_state(row.get('state', {}), target)
+        maps[theme] = target
+        model = {**T.INITIAL, 'themeTones': {name: dict(tones) for name, tones in maps.items()}}
+        need(row['state'].get('theme') == row['state'].get('choice') == theme and row['state'].get('appearance') == model,
+             'native selected-theme edit changed another theme or the retained legacy fields')
+        models.append(model)
     for key, selector, target in [('whiteRange', '#quick-white-tone', 99), ('blackRange', '#quick-black-tone', 1),
                                   ('settingsRange', '#settings-black-temperature', 99)]:
         row = value.get(key, {})
-        need(row.get('selector') == selector and row.get('value') == target and row.get('source') == NATIVE[platform]
-             and any(event.get('trusted') is True and event.get('value') == target for event in row.get('events', [])),
+        need(row.get('selector') == selector and type(row.get('value')) is int and row['value'] == target and row.get('source') == NATIVE[platform]
+             and any(event.get('trusted') is True and type(event.get('value')) is int and event['value'] == target for event in row.get('events', [])),
              'tone slider lacks trusted native input at its required value')
-    for key, target in [('light', expected[1]), ('dark', expected[2])]:
+    for key, target, model in [('light', expected[1], models[1]), ('dark', expected[2], models[2])]:
         row = value.get(key, {}); tone_state(row, target)
-        need(row.get('theme') == key and row.get('capture') == 'mouse-642-tones-' + key + '.png', 'both actual themes require their native frames')
+        need(row.get('theme') == key and row.get('appearance') == model and row.get('capture') == 'mouse-642-tones-' + key + '.png', 'both actual themes require their native frames')
     saved = value.get('saved', {}); tone_state(saved, expected[-1]); tone_state(restart, expected[-1])
     need(saved.get('theme') == 'dark' and restart.get('theme') == saved['theme']
-         and restart.get('appearance') == saved.get('appearance') == restart.get('stored')
+         and restart.get('appearance') == saved.get('appearance') == restart.get('stored') == models[-1]
          and restart.get('capture') == 'mouse-642-restored-tones.png', 'distinct process did not restore the actual saved theme and tones')
 
 
@@ -363,6 +370,11 @@ def verify(read, expected_platform=None, expected_arch=None):
          and footer.get('locale') in ('ru', 'en'), 'footer does not provide tones and actual input language with interface language in Settings')
     language(write.get('language', {}), footer['locale'], platform)
     tones(write.get('tones', {}), restart, platform)
+    for row in (written, facts):
+        cleanup = row.get('appearanceCleanup', {})
+        tone_state(cleanup)
+        need(cleanup.get('appearance') == write['tones']['saved'].get('appearance')
+             and cleanup.get('theme') == write['tones']['saved'].get('theme'), 'owned fixture cleanup changed the full persisted appearance')
     owner = correction(write.get('correction', {}))
     need(re.fullmatch(r'http://127\.0\.0\.1:\d+', written.get('fixtureOrigin', ''))
          and owner.get('url') == written['fixtureOrigin'] + '/page/0/', 'correction was not bound to the owned HTTP document')

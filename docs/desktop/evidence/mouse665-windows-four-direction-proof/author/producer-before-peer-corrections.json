@@ -1,0 +1,9 @@
+{
+  "sourceBefore": "5f07cc2f5525e36ae8b9a54e304fc4af467a9bf40bf337600fba8142ed8f04fa",
+  "sourceAfter": "7f547076d68c89e745cba79488860ad1962dbc1f36d2f460630c43edbce3e848",
+  "reason": [
+    "Preserve original failure if removal of the diagnostic shell listener also fails.",
+    "Bind the actual shell calibration event to the recorded renderer generation and freshly measured native target, matching per-post checks."
+  ],
+  "projectTestsExecuted": false
+}

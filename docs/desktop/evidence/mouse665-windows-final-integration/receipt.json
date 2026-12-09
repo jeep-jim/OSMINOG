@@ -1,0 +1,92 @@
+{
+  "schema": 1,
+  "preparedAtUTC": "2026-12-08T16:03:08.798671+00:00",
+  "reviewer": "/root",
+  "decision": "COMPOSITION_FROZEN_COMPLETE_PREFLIGHT_PENDING",
+  "source": "19b725167a2d2fa705bf5ad8f92193b96baab396",
+  "tree": "461a973bcdfc990341cc0b64c288d1b1f3c09817",
+  "previous": "e506581b040346f1984347676adb61b12e59f2d6",
+  "base": "73ecf5d1a6d61be4b9db24b8ee6463084bc28de2",
+  "authors": [
+    {
+      "commit": "6d3efa8548899dfe5b95767ff17ace7a3fd3fd8a",
+      "codePaths": 6,
+      "docsPaths": 60
+    },
+    {
+      "commit": "267a38738ebc74df480c5495b8a43f70407fbbc0",
+      "codePaths": 3,
+      "docsPaths": 29
+    }
+  ],
+  "all98AuthoredPathsAndModesExact": true,
+  "allOtherPreviousLeavesExact": true,
+  "vmFixtureExactB702": true,
+  "originalFailedPreflightsRetained": true,
+  "sourceClosure": {
+    "bytes": 713672,
+    "sha256": "92cec713989dd634edc30ec2c2d497b9382cec0d6098497b92de763e5c79bd65",
+    "gitBlob": "cd5cc413eaa07a799ac52a2f7e58ede23076932f"
+  },
+  "independentPeerFiles": [
+    {
+      "path": "peer/four-direction/receipt.json",
+      "original": "/mouse65-artifacts/windows65-four-direction-independent-review/receipt.json",
+      "bytes": 7981,
+      "sha256": "84dc8f4f127f12273b2e07ae1c23a077cf12cba8e4981bc53317148ec439f6a7",
+      "gitBlob": "ab7fe44b11e7f2ecf93a9005cd627707245f3a23"
+    },
+    {
+      "path": "peer/four-direction/review.py",
+      "original": "/mouse65-artifacts/windows65-four-direction-independent-review/review.py",
+      "bytes": 10508,
+      "sha256": "f31bb659482fe68aad1e4b097fd3fddf73038332699608fcbe2a99c0f02d9248",
+      "gitBlob": "503a45f292eab9c4b6f29e2c02e1f3f6961d7c70"
+    },
+    {
+      "path": "peer/four-direction/original-evidence-map.json",
+      "original": "/mouse65-artifacts/windows65-four-direction-independent-review/original-evidence-map.json",
+      "bytes": 23092,
+      "sha256": "99ed0901d8c6260156c528b68111b08a59b0dddd2f2134f1828195cbf8d01e03",
+      "gitBlob": "bcc7f2d6edb99f2ae0157059aa6c68291b977407"
+    },
+    {
+      "path": "peer/drawer-bridge/receipt-267a.json",
+      "original": "/mouse65-artifacts/windows65-coverage-independent-review/receipt-267a.json",
+      "bytes": 5644,
+      "sha256": "98aed6d16aff41efdbb1ebfb6e08c6877b1d23078defaf0c79adc4d7c4ba5f2a",
+      "gitBlob": "e637c7a59220116ba0a3d26344d9d103b2386713"
+    },
+    {
+      "path": "peer/drawer-bridge/review-267a.py",
+      "original": "/mouse65-artifacts/windows65-coverage-independent-review/review-267a.py",
+      "bytes": 11212,
+      "sha256": "15f8e5acd612a7763dbb941fa1f9316b3ab4cccbb22188acbb30b97e711d5472",
+      "gitBlob": "1a71f3bd82044af3ef2d2e6b686e2b1fc6c61200"
+    },
+    {
+      "path": "peer/drawer-bridge/artifact-map-267a.json",
+      "original": "/mouse65-artifacts/windows65-coverage-independent-review/artifact-map-267a.json",
+      "bytes": 5986,
+      "sha256": "6afa0a1e70e5272b26a9d1002c2e1e04781ca2e51e22b4882d75515fd610a6a2",
+      "gitBlob": "a99aa0771c1e9c19d8aecfe114273c810c0f5434"
+    },
+    {
+      "path": "peer/drawer-bridge/baseline-foundation-review.json",
+      "original": "/mouse65-artifacts/windows65-coverage-independent-review/baseline-foundation-review.json",
+      "bytes": 5463,
+      "sha256": "c490894fc884cc3852725ce9e0866f3633fe2caf2e79d4cf2470b88b2c2ea3da",
+      "gitBlob": "d133d3d052019777afc0e4df4acd4a4e2ac4b237"
+    }
+  ],
+  "completePreflight": "PENDING fresh combined run; no test suites executed by this composition script",
+  "actualWindows": "PENDING",
+  "acceptedMacParent": "PENDING Source20 acceptance/publication",
+  "publisherReadiness": "NOT_READY",
+  "untrackedDependencyLink": "/workspace/scratch/14a9143b77c0/OSMINOG/desktop/node_modules",
+  "script": {
+    "bytes": 9001,
+    "sha256": "30bb453e4d4482bf8b97e1c70619a6dfa28696e1beb20c788f02db883d2f9e59",
+    "gitBlob": "279ee84f759dbae1fa3ad1b9e754e255b1958f0d"
+  }
+}

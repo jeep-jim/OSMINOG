@@ -1,0 +1,17 @@
+{
+  "command": [
+    "node",
+    "--test",
+    "--test-reporter=tap",
+    "desktop/mouse-665-windows-room-capacity.test.cjs"
+  ],
+  "cwd": "/mouse65-artifacts/source6-windows-641",
+  "exitCode": 0,
+  "producerSha256": "829ca4d4f7f79b88b85e8f61ab42a9884ad532fd332eff24587d5588b36a2031",
+  "testSha256": "3793526099316d7eaf160dbca77f4da06087d60b954797abed5e9df5bf807ed8",
+  "log": {
+    "path": "/mouse65-artifacts/source6-641-proof/after-node-final.tap",
+    "size": 2836,
+    "sha256": "e769a714f43f1ff33e8988d4248eea070b6f2eee9f8f9041c569646672242a20"
+  }
+}

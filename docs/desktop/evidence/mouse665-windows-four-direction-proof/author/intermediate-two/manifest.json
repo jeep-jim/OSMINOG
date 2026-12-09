@@ -1,0 +1,96 @@
+{
+  "schema": "mouse65-four-direction-producer-node-intermediate/v1",
+  "recordedAtUTC": "2026-12-08T14:01:57.463201+00:00",
+  "claimMain": "46dd543352d6ca552a57358112a870e0e02ff575",
+  "repo": "/tmp/mouse65-windows-four-direction-proof",
+  "commit": "66b5658d05a7cfccde745b5caef1beeae628274f",
+  "tree": "9cd36d80f62e8a2e549e7ec67a7678230bf54cf6",
+  "soleParent": "e2dd2982c661eca9ef7b356be68dd6dca47c57c7",
+  "changedFiles": [
+    {
+      "path": "desktop/mouse-665-windows-gesture-smoke.cjs",
+      "bytes": 55040,
+      "sha256": "7f547076d68c89e745cba79488860ad1962dbc1f36d2f460630c43edbce3e848",
+      "gitBlob": "cc3b23ef0988c59decb2e8685f9aa0214f29f146",
+      "original": {
+        "bytes": 47695,
+        "sha256": "40285f563a33e5aa446a8e638307c8f09a6d7a4f8f7b0a26aeadb3ada521943c",
+        "gitBlob": "dd6f7ad27572599c0b54eba391d9ab12c28e0e18"
+      }
+    },
+    {
+      "path": "desktop/mouse-665-windows-owner.test.cjs",
+      "bytes": 38314,
+      "sha256": "eecbcd631eb36e66b647490788b121dd19690e38ccd1c778775521d4704335df",
+      "gitBlob": "17627f52fc39d696adf2ace7bf35042e3f9f8a3a",
+      "original": {
+        "bytes": 29162,
+        "sha256": "ad691c8f2f960ae3c8aabcc8cc40ea2a7a3371a324675b8d565261448de53978",
+        "gitBlob": "9f42cc1f42cf569693b69fa68b1fdc0d56238b81"
+      }
+    }
+  ],
+  "changedPathCount": 2,
+  "protectedLeavesUnchanged": 3889,
+  "finalLeafCount": 3891,
+  "modesPreserved": true,
+  "pairedPython": {
+    "status": "UNEDITED_AWAITING_CANONICAL_PREFIX_REQUEST_SUCCESSOR",
+    "paths": [
+      {
+        "path": "tools/mouse665-windows-gestures-evidence.py",
+        "bytes": 65437,
+        "sha256": "396e7b2fac6bee94089c5c1ab22eb4109363f76694e3bee31338e9a8662f7628",
+        "gitBlob": "3f1f8ed507a2483b56c96068eb1dfe5095085e9b"
+      },
+      {
+        "path": "tools/test_mouse665_windows_owner_evidence.py",
+        "bytes": 44459,
+        "sha256": "9d46a4c7eb22083f29f247181de365020e1aa9113ac80823907d06d85a39483e",
+        "gitBlob": "1abc4951bc82a3bd6342e981839396791a46afdc"
+      }
+    ]
+  },
+  "tests": {
+    "executed": false,
+    "heldFor": "final combined six-command preflight after coherent four-path peer",
+    "syntaxOnlyRecord": {
+      "path": "/workspace/scratch/45f4a6378df3/mouse65-windows-four-direction-plan/intermediate-two/syntax-only.json",
+      "bytes": 3027,
+      "sha256": "955262078a4077b8fb0b1ec24944684633547bcc29fbdf0c43303d4902fe4498",
+      "gitBlob": "d6de5f6d7312b73b4b728882c37f23fece30b876"
+    }
+  },
+  "patch": {
+    "path": "/workspace/scratch/45f4a6378df3/mouse65-windows-four-direction-plan/intermediate-two/candidate.patch",
+    "bytes": 45640,
+    "sha256": "2652d579c0e27ddc9a6111792e64c73ab52696113afd13ea43480f0e0591ed1c",
+    "gitBlob": "173b5b4706a2017b77438ce248dc516226f9e921"
+  },
+  "controlsAdded": 3,
+  "existingNodeControls": "All old test bodies preserved except the existing horizontal actual-runtime row gains the explicit case descriptors consumed by the generalized installed predicate.",
+  "oldCounterexample": {
+    "source": "e2dd2982c661eca9ef7b356be68dd6dca47c57c7",
+    "function": "assertSingleGridRequest",
+    "bytes": 761,
+    "sha256": "d20595f856100aa430cf76f24f94d23601b96d030826cb572bd917ebc8ac5c46",
+    "executionPending": true
+  },
+  "limits": {
+    "globalNativeInputs": 300,
+    "perCasePosts": 48,
+    "fixtureDeadlineMs": 240000,
+    "quietMs": 280,
+    "physicalReleaseObserved": false,
+    "phaseSource": "wheel-quiet"
+  },
+  "pending": [
+    "Adopt separately owned canonical Python prefix/request closure before any four-direction reader modification.",
+    "Align this intermediate producer input partition metadata with that immutable final reader; do not create a competing correction.",
+    "Independent pre-execution peer and final combined execution remain pending."
+  ],
+  "sourceAccepted": false,
+  "publicationAllowed": false,
+  "nativeAccepted": false,
+  "foreignOrRemoteWrites": false
+}

@@ -1,0 +1,347 @@
+{
+  "docs/desktop/evidence/mouse665-windows-single-grid-proof/README.md": {
+    "origin": "bea613d2dca69c4c2ae55c7c0b315132f2f23bb9",
+    "bytes": 4481,
+    "sha256": "0b8cb5fb35ca201f549f939854b39abad6e9a3e5cbc494a16721cdc384674dee"
+  },
+  "docs/desktop/evidence/mouse665-windows-single-grid-proof/attempt1-all-inputs-after.json": {
+    "origin": "bea613d2dca69c4c2ae55c7c0b315132f2f23bb9",
+    "bytes": 353406,
+    "sha256": "b4109ab516b552fa71ac915975b0c8e567368ec0d0bbcef5be139280a4b0b4c8"
+  },
+  "docs/desktop/evidence/mouse665-windows-single-grid-proof/attempt1-all-inputs-before.json": {
+    "origin": "bea613d2dca69c4c2ae55c7c0b315132f2f23bb9",
+    "bytes": 353406,
+    "sha256": "b4109ab516b552fa71ac915975b0c8e567368ec0d0bbcef5be139280a4b0b4c8"
+  },
+  "docs/desktop/evidence/mouse665-windows-single-grid-proof/attempt1-inputs/desktop/mouse-665-windows-gesture-smoke.cjs": {
+    "origin": "bea613d2dca69c4c2ae55c7c0b315132f2f23bb9",
+    "bytes": 47695,
+    "sha256": "40285f563a33e5aa446a8e638307c8f09a6d7a4f8f7b0a26aeadb3ada521943c"
+  },
+  "docs/desktop/evidence/mouse665-windows-single-grid-proof/attempt1-inputs/desktop/mouse-665-windows-owner.test.cjs": {
+    "origin": "bea613d2dca69c4c2ae55c7c0b315132f2f23bb9",
+    "bytes": 29162,
+    "sha256": "ad691c8f2f960ae3c8aabcc8cc40ea2a7a3371a324675b8d565261448de53978"
+  },
+  "docs/desktop/evidence/mouse665-windows-single-grid-proof/attempt1-inputs/tools/mouse665-windows-gestures-evidence.py": {
+    "origin": "bea613d2dca69c4c2ae55c7c0b315132f2f23bb9",
+    "bytes": 65437,
+    "sha256": "396e7b2fac6bee94089c5c1ab22eb4109363f76694e3bee31338e9a8662f7628"
+  },
+  "docs/desktop/evidence/mouse665-windows-single-grid-proof/attempt1-inputs/tools/test_mouse665_windows_owner_evidence.py": {
+    "origin": "bea613d2dca69c4c2ae55c7c0b315132f2f23bb9",
+    "bytes": 44459,
+    "sha256": "9d46a4c7eb22083f29f247181de365020e1aa9113ac80823907d06d85a39483e"
+  },
+  "docs/desktop/evidence/mouse665-windows-single-grid-proof/author-report-assembly-attempt1.json": {
+    "origin": "bea613d2dca69c4c2ae55c7c0b315132f2f23bb9",
+    "bytes": 589,
+    "sha256": "026af9baa314616deda2325e71c84725f22e4bcd4d83a56a02db5d13b767bd85"
+  },
+  "docs/desktop/evidence/mouse665-windows-single-grid-proof/author-report.json": {
+    "origin": "bea613d2dca69c4c2ae55c7c0b315132f2f23bb9",
+    "bytes": 9280,
+    "sha256": "cd6be5de74ae87cd8f1b49ebb803a12a27b0e9b8f06abad94c0ec7e558bf383b"
+  },
+  "docs/desktop/evidence/mouse665-windows-single-grid-proof/candidate.patch": {
+    "origin": "bea613d2dca69c4c2ae55c7c0b315132f2f23bb9",
+    "bytes": 85419,
+    "sha256": "85bac94a6d524a7b8e367851394ebd1a78c98c6e1f3fe65bec51794cfc6a39a0"
+  },
+  "docs/desktop/evidence/mouse665-windows-single-grid-proof/code-freeze.json": {
+    "origin": "bea613d2dca69c4c2ae55c7c0b315132f2f23bb9",
+    "bytes": 2606,
+    "sha256": "97b016992351d0363879c5fcf879e1314527a7cd3ce8188b5ac57b892c091522"
+  },
+  "docs/desktop/evidence/mouse665-windows-single-grid-proof/final-manifest.json": {
+    "origin": "bea613d2dca69c4c2ae55c7c0b315132f2f23bb9",
+    "bytes": 9684,
+    "sha256": "09a20aca465bb829d32994ab50c695a151462590d345fe627f0a0594a3ec7e3d"
+  },
+  "docs/desktop/evidence/mouse665-windows-single-grid-proof/node-attempt1.log": {
+    "origin": "bea613d2dca69c4c2ae55c7c0b315132f2f23bb9",
+    "bytes": 677,
+    "sha256": "4da22bcef7b938b1c06ef83f253a4bb355018ee03ffe3c69e96505ca2c8c2e00"
+  },
+  "docs/desktop/evidence/mouse665-windows-single-grid-proof/node-attempt1.stderr": {
+    "origin": "bea613d2dca69c4c2ae55c7c0b315132f2f23bb9",
+    "bytes": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "docs/desktop/evidence/mouse665-windows-single-grid-proof/node-attempt1.stdout": {
+    "origin": "bea613d2dca69c4c2ae55c7c0b315132f2f23bb9",
+    "bytes": 677,
+    "sha256": "4da22bcef7b938b1c06ef83f253a4bb355018ee03ffe3c69e96505ca2c8c2e00"
+  },
+  "docs/desktop/evidence/mouse665-windows-single-grid-proof/original-e0/desktop/mouse-665-windows-gesture-smoke.cjs": {
+    "origin": "bea613d2dca69c4c2ae55c7c0b315132f2f23bb9",
+    "bytes": 29737,
+    "sha256": "3e3c5c079d1080573db7a4d6f111193de751dd39b6b739bb5fb25649fcd15e7a"
+  },
+  "docs/desktop/evidence/mouse665-windows-single-grid-proof/original-e0/desktop/mouse-665-windows-owner.test.cjs": {
+    "origin": "bea613d2dca69c4c2ae55c7c0b315132f2f23bb9",
+    "bytes": 17311,
+    "sha256": "bed0a2ee50f2ce3382cb0fca677f67d0e5c4d0a726502cf9244aec6afb500478"
+  },
+  "docs/desktop/evidence/mouse665-windows-single-grid-proof/original-e0/tools/mouse665-windows-gestures-evidence.py": {
+    "origin": "bea613d2dca69c4c2ae55c7c0b315132f2f23bb9",
+    "bytes": 41892,
+    "sha256": "a20d7cc10d844d6d328cfd23f96fc184cfa7fb4cc46be6dd4353f886cded8368"
+  },
+  "docs/desktop/evidence/mouse665-windows-single-grid-proof/original-e0/tools/test_mouse665_windows_owner_evidence.py": {
+    "origin": "bea613d2dca69c4c2ae55c7c0b315132f2f23bb9",
+    "bytes": 25131,
+    "sha256": "fe9a27bf457b7c8e012b7a138dd88c3c4ca65b48a1f8558bd7bd5b4434df8f1d"
+  },
+  "docs/desktop/evidence/mouse665-windows-single-grid-proof/peer/draft-review-2/review.json": {
+    "origin": "bea613d2dca69c4c2ae55c7c0b315132f2f23bb9",
+    "bytes": 3181,
+    "sha256": "0cae010410a613c7aa25d7ec455cbbed4630cbb05488556d6e8b7322d690a5f9"
+  },
+  "docs/desktop/evidence/mouse665-windows-single-grid-proof/peer/final-identity-audit.json": {
+    "origin": "bea613d2dca69c4c2ae55c7c0b315132f2f23bb9",
+    "bytes": 11249,
+    "sha256": "16a020716a9ad2eff1892965bb9d9fd28ec013229a27c55b5b8c8471b5dc3f47"
+  },
+  "docs/desktop/evidence/mouse665-windows-single-grid-proof/peer/final-peer-review-revision1.json": {
+    "origin": "bea613d2dca69c4c2ae55c7c0b315132f2f23bb9",
+    "bytes": 19156,
+    "sha256": "ed0b5336ec5c54841c7912f1f01243bfe17a87cf2ea73554ba7287bed1656800"
+  },
+  "docs/desktop/evidence/mouse665-windows-single-grid-proof/peer/final-peer-review.json": {
+    "origin": "bea613d2dca69c4c2ae55c7c0b315132f2f23bb9",
+    "bytes": 19156,
+    "sha256": "8022e48396e849f512a6162f9407a27e27d85956eeffdc6b8525eebddd2d483c"
+  },
+  "docs/desktop/evidence/mouse665-windows-single-grid-proof/peer/pre-test-findings.json": {
+    "origin": "bea613d2dca69c4c2ae55c7c0b315132f2f23bb9",
+    "bytes": 2985,
+    "sha256": "397776129b5d8a56bdd52be86f55ee76f71ca31957d7f1e9d3bcc9c265d5e5e6"
+  },
+  "docs/desktop/evidence/mouse665-windows-single-grid-proof/pre-test-manifest.json": {
+    "origin": "bea613d2dca69c4c2ae55c7c0b315132f2f23bb9",
+    "bytes": 3234,
+    "sha256": "5ce2f2a5973e53e89ce7f2665ae9411c90057a6db7176b3d68f2b4212b34a6b6"
+  },
+  "docs/desktop/evidence/mouse665-windows-single-grid-proof/preflight/guard-expectations.json": {
+    "origin": "bea613d2dca69c4c2ae55c7c0b315132f2f23bb9",
+    "bytes": 10308,
+    "sha256": "cfee12fd9b620375c42ce3d206ac31134fa5359a676ab0009504ddb1170654fe"
+  },
+  "docs/desktop/evidence/mouse665-windows-single-grid-proof/preflight/report.json": {
+    "origin": "bea613d2dca69c4c2ae55c7c0b315132f2f23bb9",
+    "bytes": 14393,
+    "sha256": "57cdab5b5895df8d5a68cd1c8719a76dfd7a3c4663ed01ba8c099a21f645f73a"
+  },
+  "docs/desktop/evidence/mouse665-windows-single-grid-proof/preflight/source-pins.json": {
+    "origin": "bea613d2dca69c4c2ae55c7c0b315132f2f23bb9",
+    "bytes": 6078,
+    "sha256": "76778e852eb6dab2dd8ac23e6b740983f15981b272ce8a08fb668271450a444d"
+  },
+  "docs/desktop/evidence/mouse665-windows-single-grid-proof/preservation-map.json": {
+    "origin": "bea613d2dca69c4c2ae55c7c0b315132f2f23bb9",
+    "bytes": 12670,
+    "sha256": "70b32f8ed856da0283b0e270a0912a1adc44450b717e86cd3b602e01262b6695"
+  },
+  "docs/desktop/evidence/mouse665-windows-single-grid-proof/python-attempt1.log": {
+    "origin": "bea613d2dca69c4c2ae55c7c0b315132f2f23bb9",
+    "bytes": 978,
+    "sha256": "c8db74bc99d8da0e5b5039401ef74050de0c62ce587bf42c290ef304cb55bb75"
+  },
+  "docs/desktop/evidence/mouse665-windows-single-grid-proof/python-attempt1.stderr": {
+    "origin": "bea613d2dca69c4c2ae55c7c0b315132f2f23bb9",
+    "bytes": 978,
+    "sha256": "c8db74bc99d8da0e5b5039401ef74050de0c62ce587bf42c290ef304cb55bb75"
+  },
+  "docs/desktop/evidence/mouse665-windows-single-grid-proof/python-attempt1.stdout": {
+    "origin": "bea613d2dca69c4c2ae55c7c0b315132f2f23bb9",
+    "bytes": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "docs/desktop/evidence/mouse665-windows-single-grid-proof/runtime-04250a0/desktop/mouse-gesture-feedback.cjs": {
+    "origin": "bea613d2dca69c4c2ae55c7c0b315132f2f23bb9",
+    "bytes": 5859,
+    "sha256": "704d63eb3a3880e72aeee1c0d8c7db6c7b91489dca04673da5dbf3e9f03001b6"
+  },
+  "docs/desktop/evidence/mouse665-windows-single-grid-proof/runtime-04250a0/desktop/mouse-gesture.cjs": {
+    "origin": "bea613d2dca69c4c2ae55c7c0b315132f2f23bb9",
+    "bytes": 10797,
+    "sha256": "02677d60499fa6b75fcde4dcfc8678cbb16ca7ca51c131b66288fd4b2a79396d"
+  },
+  "docs/desktop/evidence/mouse665-windows-single-grid-proof/runtime-04250a0/desktop/mouse-gesture.test.cjs": {
+    "origin": "bea613d2dca69c4c2ae55c7c0b315132f2f23bb9",
+    "bytes": 58513,
+    "sha256": "befa8d7745316d968067cab75cef46961f1447b65acce4f2e0a3d90cde2e5081"
+  },
+  "docs/desktop/evidence/mouse665-windows-single-grid-proof/runtime-04250a0/desktop/mouse/browser.js": {
+    "origin": "bea613d2dca69c4c2ae55c7c0b315132f2f23bb9",
+    "bytes": 84410,
+    "sha256": "c949f851d645e245fdddc3117428f9f71a16eb1e3acbbdf85520583f0bd6b58e"
+  },
+  "docs/desktop/evidence/mouse665-windows-single-grid-proof/runtime-04250a0/desktop/mouse/desktop-gesture.js": {
+    "origin": "bea613d2dca69c4c2ae55c7c0b315132f2f23bb9",
+    "bytes": 10016,
+    "sha256": "30fa4e09fce88172e5125316525b5ba93374ebdb99cbaacb4902844ace47d94d"
+  },
+  "docs/desktop/evidence/mouse665-windows-single-grid-proof/runtime-04250a0/desktop/mouse/desktops.js": {
+    "origin": "bea613d2dca69c4c2ae55c7c0b315132f2f23bb9",
+    "bytes": 37457,
+    "sha256": "d13ec21a09f8cbb43b49ee185ca7787f8073bfefe7cd7f17bbd3d86c95df30f6"
+  },
+  "docs/desktop/evidence/mouse665-windows-single-grid-proof/scope-diff.json": {
+    "origin": "bea613d2dca69c4c2ae55c7c0b315132f2f23bb9",
+    "bytes": 82182,
+    "sha256": "2f48c8bffcacaf50975f92639d2a89b24e48a2cc9e1898e63819b8abef5595f9"
+  },
+  "docs/desktop/evidence/mouse665-windows-single-grid-proof/validation-attempt1.json": {
+    "origin": "bea613d2dca69c4c2ae55c7c0b315132f2f23bb9",
+    "bytes": 2261,
+    "sha256": "47fb0cace3de157288d81081d382a32cec8326b48cae86b5cbde4887523b025a"
+  },
+  "docs/desktop/evidence/mouse665-windows-single-grid-prefix/README.md": {
+    "origin": "bea613d2dca69c4c2ae55c7c0b315132f2f23bb9",
+    "bytes": 3738,
+    "sha256": "f94536f1241ce449ab3b92b709d0cdbbb98d6d8d558a4fd129bf06ff6808d36a"
+  },
+  "docs/desktop/evidence/mouse665-windows-single-grid-prefix/baseline.json.gz": {
+    "origin": "bea613d2dca69c4c2ae55c7c0b315132f2f23bb9",
+    "bytes": 74700,
+    "sha256": "3330ab86936be1df90a450c1794a9ae60ac2704539ba03cd0ea8c4870a865847"
+  },
+  "docs/desktop/evidence/mouse665-windows-single-grid-prefix/before-after-readers.json": {
+    "origin": "bea613d2dca69c4c2ae55c7c0b315132f2f23bb9",
+    "bytes": 2292,
+    "sha256": "dc324f6723cdbd51825f3844f68b82bcaef8e693af04622b36e96464d03a5bfe"
+  },
+  "docs/desktop/evidence/mouse665-windows-single-grid-prefix/counterexamples.json": {
+    "origin": "bea613d2dca69c4c2ae55c7c0b315132f2f23bb9",
+    "bytes": 2697,
+    "sha256": "565f69728e4c635f6fe087db210e8e6ec1a4dc77ecd3708377c909c9af408b64"
+  },
+  "docs/desktop/evidence/mouse665-windows-single-grid-prefix/focused-reader.log": {
+    "origin": "bea613d2dca69c4c2ae55c7c0b315132f2f23bb9",
+    "bytes": 767,
+    "sha256": "2d4ba5be52ed46e021c4a1baa9e9f4bbac8fa2fb2079d33815e180d1af73013a"
+  },
+  "docs/desktop/evidence/mouse665-windows-single-grid-prefix/inspection.json": {
+    "origin": "bea613d2dca69c4c2ae55c7c0b315132f2f23bb9",
+    "bytes": 5525,
+    "sha256": "88e4d746303a5b4af0949680ad9ed55b43397c6941337e0d687e8f2678c37d26"
+  },
+  "docs/desktop/evidence/mouse665-windows-single-grid-prefix/manifest.json": {
+    "origin": "bea613d2dca69c4c2ae55c7c0b315132f2f23bb9",
+    "bytes": 2467,
+    "sha256": "867f4fd8915678c06cd9dc307c91a5748e41869a7933504e26cf2cc3b8c7fc5f"
+  },
+  "docs/desktop/evidence/mouse665-windows-single-grid-prefix/original-manifest-verification.json": {
+    "origin": "bea613d2dca69c4c2ae55c7c0b315132f2f23bb9",
+    "bytes": 6848,
+    "sha256": "1d8ea779d0ff88048cf01619c2bd7a393f3ce2c81962b0cd2b2768ef40c09739"
+  },
+  "docs/desktop/evidence/mouse665-windows-single-grid-prefix/receipt-80-hold-revision1.json": {
+    "origin": "bea613d2dca69c4c2ae55c7c0b315132f2f23bb9",
+    "bytes": 5392,
+    "sha256": "f858d6a2b5768e80de846762e4efc219c3a6bb5cf2643bbbb3e1d23aa02e6003"
+  },
+  "docs/desktop/evidence/mouse665-windows-single-grid-prefix/receipt-80-hold.json": {
+    "origin": "bea613d2dca69c4c2ae55c7c0b315132f2f23bb9",
+    "bytes": 5096,
+    "sha256": "69ef199b2baf0c19bbb5febff0a5dc54c9e5fd0a99d455a68cec793fd35b61c9"
+  },
+  "docs/desktop/evidence/mouse665-windows-single-grid-prefix/receipt.json": {
+    "origin": "bea613d2dca69c4c2ae55c7c0b315132f2f23bb9",
+    "bytes": 6024,
+    "sha256": "f0317d094562090020b14a1626cd75aada7a86484f25d2dd45b604cfc6dfb09c"
+  },
+  "docs/desktop/evidence/mouse665-windows-single-grid-prefix/replay-readers.py": {
+    "origin": "bea613d2dca69c4c2ae55c7c0b315132f2f23bb9",
+    "bytes": 3205,
+    "sha256": "44bb8e99df76cec41c965e58d22b4a1dea3cd9b9e3a1137e2bd73310f2d72fb1"
+  },
+  "docs/desktop/evidence/mouse665-windows-single-grid-prefix/reproduce-gaps.py": {
+    "origin": "bea613d2dca69c4c2ae55c7c0b315132f2f23bb9",
+    "bytes": 5108,
+    "sha256": "774b640d82ffc2ba9445db8a8daff573640387c346f62f33574c8c320a75e5a1"
+  },
+  "docs/desktop/evidence/mouse665-windows-single-grid-prefix/review-manifest.json": {
+    "origin": "bea613d2dca69c4c2ae55c7c0b315132f2f23bb9",
+    "bytes": 2358,
+    "sha256": "2c889175f229742d28e3d7837d45e97cfb39f76e8ec49234829e25b7b23505bc"
+  },
+  "docs/desktop/evidence/mouse665-windows-single-grid-prefix/source-closure.json": {
+    "origin": "bea613d2dca69c4c2ae55c7c0b315132f2f23bb9",
+    "bytes": 2545,
+    "sha256": "8ccffd29068f6696f6598425d27856da955ccca63adb4086064d841ebe79f727"
+  },
+  "docs/desktop/evidence/mouse665-windows-single-grid-prefix/unclaimed-native-input-between-cases.json.gz": {
+    "origin": "bea613d2dca69c4c2ae55c7c0b315132f2f23bb9",
+    "bytes": 74771,
+    "sha256": "baf83d0211d4d3af997331bce1e382bac6630ba80968be95ab88542d4694bf9b"
+  },
+  "docs/desktop/evidence/mouse665-windows-single-grid-prefix/unclaimed-neighbor-request-between-cases.json.gz": {
+    "origin": "bea613d2dca69c4c2ae55c7c0b315132f2f23bb9",
+    "bytes": 74745,
+    "sha256": "58850a02f0cb69bcaa62f7a651bcb4209b79497ac3b324f12ab09526ca51ffba"
+  },
+  "docs/desktop/evidence/mouse665-windows-drawer-controls/INTEGRATION.md": {
+    "origin": "3add68e1b90515f41b6977bd1b5699eb2d1a64f7",
+    "bytes": 2553,
+    "sha256": "81cadcb92e717c4963bceb0c407912e6b17d446ed52248a5531c643409fb16b2"
+  },
+  "docs/desktop/evidence/mouse665-windows-drawer-controls/README.md": {
+    "origin": "3add68e1b90515f41b6977bd1b5699eb2d1a64f7",
+    "bytes": 3996,
+    "sha256": "33ef9bd3661128469faf8d38a5d44ad6590146316526383f1b83198711800fb7"
+  },
+  "docs/desktop/evidence/mouse665-windows-drawer-controls/before-after.json": {
+    "origin": "3add68e1b90515f41b6977bd1b5699eb2d1a64f7",
+    "bytes": 1706,
+    "sha256": "d12a9af5e56eb5b468f0fb66ee866a480a2ce7cebb21dd8397570f120041d09f"
+  },
+  "docs/desktop/evidence/mouse665-windows-drawer-controls/closure.json": {
+    "origin": "3add68e1b90515f41b6977bd1b5699eb2d1a64f7",
+    "bytes": 8311,
+    "sha256": "2b0ec7de9d4ba46383e2bca73bbf6d53fd000062995e10581614e1798d294f9a"
+  },
+  "docs/desktop/evidence/mouse665-windows-drawer-controls/final-css-scope.log": {
+    "origin": "3add68e1b90515f41b6977bd1b5699eb2d1a64f7",
+    "bytes": 212,
+    "sha256": "26ed0f9d70d51a96232de2116a49cdbac78ea70a6d4f0ddc5d08a8f72ec4870c"
+  },
+  "docs/desktop/evidence/mouse665-windows-drawer-controls/final-shared-probe.log": {
+    "origin": "3add68e1b90515f41b6977bd1b5699eb2d1a64f7",
+    "bytes": 246,
+    "sha256": "239be67579186a5da8932e39898f0c4680fe7e52b2412ada58c871d50dba7cc3"
+  },
+  "docs/desktop/evidence/mouse665-windows-drawer-controls/focused-node.log": {
+    "origin": "3add68e1b90515f41b6977bd1b5699eb2d1a64f7",
+    "bytes": 745,
+    "sha256": "2775f2cd79619fce8aa0a0fbd064b6c43f44aaf38f26057bd821c188066b8ccd"
+  },
+  "docs/desktop/evidence/mouse665-windows-drawer-controls/focused-python.log": {
+    "origin": "3add68e1b90515f41b6977bd1b5699eb2d1a64f7",
+    "bytes": 1172,
+    "sha256": "83492410fd2dcdf0b8de58a7e5e50e02506a01b509f55b21beeacc6cad9dd285"
+  },
+  "docs/desktop/evidence/mouse665-windows-drawer-controls/original-parity-gap.json": {
+    "origin": "3add68e1b90515f41b6977bd1b5699eb2d1a64f7",
+    "bytes": 3616,
+    "sha256": "2e1251d3de489b7ba6a8b704af20e41d4c5f53b587ad5227d45c560c7e263330"
+  },
+  "docs/desktop/evidence/mouse665-windows-drawer-controls/receipt.json": {
+    "origin": "3add68e1b90515f41b6977bd1b5699eb2d1a64f7",
+    "bytes": 2488,
+    "sha256": "8c3ea651c35f5805e65279d7d456548da64a9fa2e9393f35b6bb5df72af31d25"
+  },
+  "docs/desktop/evidence/mouse665-windows-drawer-controls/renderer-source-map.json": {
+    "origin": "3add68e1b90515f41b6977bd1b5699eb2d1a64f7",
+    "bytes": 44868,
+    "sha256": "ca5c588e46e2a1abb69b454dc7f151ab002d4b83da28a0f1398fea8a02f3862e"
+  },
+  "docs/desktop/evidence/mouse665-windows-drawer-controls/synthetic-drawer.json": {
+    "origin": "3add68e1b90515f41b6977bd1b5699eb2d1a64f7",
+    "bytes": 20780,
+    "sha256": "5ae9b07baa8537f63931e44798401851a44de4fdeda34ed613ff688035ca2668"
+  }
+}

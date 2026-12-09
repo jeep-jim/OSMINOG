@@ -1,0 +1,21 @@
+✔ visual update snapshots retain the actual app version and never construct transport or installer inputs (11.838386ms)
+✔ circular update gate rejects square clipping, weak backdrop, displaced logo, hidden actions and non-native hit targets (6.955256ms)
+✔ Mac update gate keeps every curved text action on the rim in all existing updater states (1.620075ms)
+✔ Mac update gate rejects icon buttons, missing arc labels and actions moved inside the core (6.766612ms)
+✔ Mac update information is centered inside the circle and returns through its annular Back button (2.488646ms)
+✔ OS witnesses use existing circle surfaces and avoid the mascot and circular edges (0.764684ms)
+✔ same-version presentation opens through native settings with the announcement button hidden and retains the modal handoff (9.422611ms)
+✔ an aborted native presentation run restores every original updater state key without calling the real updater (1.741929ms)
+✔ first themed edit migrates the installed colors without sharing mutable tone sets or changing other settings (2.926016ms)
+✔ selected theme drives shell text, neutral surfaces, native page payloads and Glass independently of its base scheme (9.278732ms)
+✔ fresh loaders restore all three tone sets while private edits and invalid writes leave saved bytes unchanged (11.691555ms)
+✔ per-theme preferences stay local through deployed sync v1, cold restore and incoming color changes (11.252421ms)
+✔ shipped controls and theme switching restore three independent values, presets and resets without replacing controls (96.947148ms)
+ℹ tests 13
+ℹ suites 0
+ℹ pass 13
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 256.831136

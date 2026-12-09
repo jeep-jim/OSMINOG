@@ -1,0 +1,48 @@
+
+MOUSE_660_WELCOME_NATIVE_PASS
+(node:6440) MaxListenersExceededWarning: Possible EventEmitter memory leak detected. 11 closed listeners added to [BaseWindow]. MaxListeners is 10. Use emitter.setMaxListeners() to increase limit
+(Use `Mouse Browser --trace-warnings ...` to show where the warning was created)
+(node:6440) MaxListenersExceededWarning: Possible EventEmitter memory leak detected. 11 will-quit listeners added to [EventEmitter]. MaxListeners is 10. Use emitter.setMaxListeners() to increase limit
+(node:6440) MaxListenersExceededWarning: Possible EventEmitter memory leak detected. 11 did-start-navigation listeners added to [WebContents]. MaxListeners is 10. Use emitter.setMaxListeners() to increase limit
+MOUSE_READY 6.0.65
+MOUSE_660_AVATAR_PROMPT_NATIVE_PASS
+MOUSE_665_WINDOWS_AVATAR_STARTUP_COMPLETE 6440
+(node:6440) MaxListenersExceededWarning: Possible EventEmitter memory leak detected. 11 did-start-navigation listeners added to [WebContents]. MaxListeners is 10. Use emitter.setMaxListeners() to increase limit
+(node:6440) MaxListenersExceededWarning: Possible EventEmitter memory leak detected. 11 destroyed listeners added to [WebContents]. MaxListeners is 10. Use emitter.setMaxListeners() to increase limit
+(node:6440) MaxListenersExceededWarning: Possible EventEmitter memory leak detected. 11 did-start-navigation listeners added to [WebContents]. MaxListeners is 10. Use emitter.setMaxListeners() to increase limit
+(node:6440) MaxListenersExceededWarning: Possible EventEmitter memory leak detected. 11 destroyed listeners added to [WebContents]. MaxListeners is 10. Use emitter.setMaxListeners() to increase limit
+(node:6440) MaxListenersExceededWarning: Possible EventEmitter memory leak detected. 11 did-start-navigation listeners added to [WebContents]. MaxListeners is 10. Use emitter.setMaxListeners() to increase limit
+(node:6440) MaxListenersExceededWarning: Possible EventEmitter memory leak detected. 11 destroyed listeners added to [WebContents]. MaxListeners is 10. Use emitter.setMaxListeners() to increase limit
+(node:6440) MaxListenersExceededWarning: Possible EventEmitter memory leak detected. 11 did-start-navigation listeners added to [WebContents]. MaxListeners is 10. Use emitter.setMaxListeners() to increase limit
+(node:6440) MaxListenersExceededWarning: Possible EventEmitter memory leak detected. 11 destroyed listeners added to [WebContents]. MaxListeners is 10. Use emitter.setMaxListeners() to increase limit
+(node:6440) MaxListenersExceededWarning: Possible EventEmitter memory leak detected. 11 did-start-navigation listeners added to [WebContents]. MaxListeners is 10. Use emitter.setMaxListeners() to increase limit
+(node:6440) MaxListenersExceededWarning: Possible EventEmitter memory leak detected. 11 destroyed listeners added to [WebContents]. MaxListeners is 10. Use emitter.setMaxListeners() to increase limit
+MOUSE_641_WORKSPACE_FAIL AssertionError [ERR_ASSERTION]: Only the ordinary new tab is created
++ actual - expected
+
+  [
+    '39238e1a-63c6-4813-9267-bc2797fa1b15',
+    '95f17b50-c67b-41fd-be44-4289dbe6e6b0',
+    '9e841c78-567c-4859-bb21-d23f23f7da53',
+-   'c5b33777-94e0-4a2b-b680-b32eae6a4f57',
+    'd59e7f43-6d61-41f2-80d6-b8b0059f43fc',
+    'f4162ca7-141c-4bef-a086-147b893736dd'
+  ]
+
+    at assertClassicNavigation (D:\a\_temp\Проверка Mouse Browser a305f7837062\Установленная копия x64\resources\app.asar\mouse-665-windows-retained-641-workspace-smoke.cjs:102:9)
+    at run (D:\a\_temp\Проверка Mouse Browser a305f7837062\Установленная копия x64\resources\app.asar\mouse-665-windows-retained-641-workspace-smoke.cjs:157:136)
+    at async D:\a\_temp\Проверка Mouse Browser a305f7837062\Установленная копия x64\resources\app.asar\mouse-main.cjs:455:106
+MOUSE_WINDOW_CLOSED
+Error occurred in handler for 'mouse:start': Error: Untrusted frame
+    at trusted (D:\a\_temp\Проверка Mouse Browser a305f7837062\Установленная копия x64\resources\app.asar\mouse-main.cjs:81:80)
+    at D:\a\_temp\Проверка Mouse Browser a305f7837062\Установленная копия x64\resources\app.asar\mouse-start.cjs:51:3
+    at D:\a\_temp\Проверка Mouse Browser a305f7837062\Установленная копия x64\resources\app.asar\mouse-private-core.cjs:17:10
+    at Session.<anonymous> (node:electron/js2c/browser_init:1:118964)
+    at Session.emit (node:events:514:28)
+Error occurred in handler for 'mouse:start': Error: Untrusted frame
+    at trusted (D:\a\_temp\Проверка Mouse Browser a305f7837062\Установленная копия x64\resources\app.asar\mouse-main.cjs:81:80)
+    at D:\a\_temp\Проверка Mouse Browser a305f7837062\Установленная копия x64\resources\app.asar\mouse-start.cjs:51:3
+    at D:\a\_temp\Проверка Mouse Browser a305f7837062\Установленная копия x64\resources\app.asar\mouse-private-core.cjs:17:10
+    at Session.<anonymous> (node:electron/js2c/browser_init:1:118964)
+    at Session.emit (node:events:514:28)
+MOUSE_641_PROCESS_RETURN pid=6440 code=1 elapsedMs=4843

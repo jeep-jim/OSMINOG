@@ -1,0 +1,61 @@
+--- canonical73/tools/mouse-room-tabs-ui-check.cjs
++++ recoveredf887/tools/mouse-room-tabs-ui-check.cjs
+@@ -339,10 +339,9 @@
+   record('twelve-visible-panes-outside-preview-close-and-native-viewport-preservation',{initial:3,afterClose:2,visibleHeaderTabs:14,roomPaneLimit:12});
+ 
+   await page.evaluate(()=>MouseTest.returnToGrid());
+-  const windowsDrawerBefore=rendererPlatform==='win32'?await page.evaluate(capacity.readback):null;
++  const drawerBefore=await page.evaluate(capacity.readback);
+   await page.locator('#new-tab').click();await count(page,3);
+-  const windowsDrawerOpened=rendererPlatform==='win32'?await page.evaluate(capacity.readback):null;
+-  if(rendererPlatform==='win32'){assert.equal(windowsDrawerOpened.classic,'fixture-new-1');assert.deepEqual(windowsDrawerOpened.main,[...windowsDrawerBefore.main,windowsDrawerOpened.classic].sort());assert.deepEqual(windowsDrawerOpened.placed,windowsDrawerBefore.placed);}
++  const drawerOpened=await page.evaluate(capacity.readback);assert.equal(drawerOpened.classic,'fixture-new-1');assert.deepEqual(drawerOpened.main,[...drawerBefore.main,drawerOpened.classic].sort());assert.deepEqual(drawerOpened.placed,drawerBefore.placed);
+   assert.deepEqual(await grid(page),original,'The ordinary plus keeps twelve occupied panes and creates an outside tab');
+   assert.equal(await page.locator('#tabstrip .tab-item').count(),15,'The newly opened outside tab stays in the complete single-window header');
+   assert.equal(await page.evaluate(()=>MouseTest.model.state.tabs.find(tab=>tab.id===MouseTest.model.classicTabId)?.internal),true);
+@@ -350,16 +349,14 @@
+   const outside=await page.locator('.pane .page-slot').first().boundingBox();assert.ok(outside);
+   await page.mouse.click(outside.x+20,outside.y+20);await page.waitForFunction(()=>!document.querySelector('#room-tabs-panel')?.open);
+   assert.deepEqual(await grid(page),original,'Outside dismissal does not activate or rearrange a page underneath');
+-  let windowsDrawerMembership;
+-  if(rendererPlatform==='win32'){
+-   windowsDrawerMembership={source:'existing RoomHost and production DesktopBank after the ordinary plus',before:windowsDrawerBefore,opened:windowsDrawerOpened,afterDismiss:await page.evaluate(capacity.readback),host:{desktopId:host.bank.active,main:host.tabs.filter(tab=>host.bank.members[tab.id]===host.bank.active&&tab.lane!=='side').map(tab=>tab.id).sort(),slots:clone(host.preferences().slots)}};
+-   assert.deepEqual(windowsDrawerMembership.opened.outside,['fixture-new-1','room-a-extra-1','room-a-extra-3']);assert.deepEqual(windowsDrawerMembership.afterDismiss.outside,windowsDrawerMembership.opened.outside);assert.deepEqual(windowsDrawerMembership.host.main,windowsDrawerMembership.opened.main);assert.deepEqual(windowsDrawerMembership.host.slots,original.slots);
+-  }
+-  record('ordinary-new-tab-and-outside-dismissal-preserve-table',rendererPlatform==='win32'?{drawerMembership:windowsDrawerMembership}:{});
+-  const windowsDrawerSurfaces=[];
++  const drawerMembership={source:'existing RoomHost and production DesktopBank after the ordinary plus',before:drawerBefore,opened:drawerOpened,afterDismiss:await page.evaluate(capacity.readback),host:{desktopId:host.bank.active,main:host.tabs.filter(tab=>host.bank.members[tab.id]===host.bank.active&&tab.lane!=='side').map(tab=>tab.id).sort(),slots:clone(host.preferences().slots)}};
++  assert.deepEqual(drawerMembership.opened.outside,['fixture-new-1','room-a-extra-1','room-a-extra-3']);assert.deepEqual(drawerMembership.afterDismiss.outside,drawerMembership.opened.outside);assert.deepEqual(drawerMembership.host.main,drawerMembership.opened.main);assert.deepEqual(drawerMembership.host.slots,original.slots);
++  record('ordinary-new-tab-and-outside-dismissal-preserve-table',{drawerMembership});
++  const drawerSurfaces=[];
+   for(const theme of ['light','dark']){
+    await page.evaluate(theme=>MouseTest.setTheme(theme),theme);await openPanel(page);
+-   if(rendererPlatform==='win32'){windowsDrawerSurfaces.push(await drawerSurfaceReadback(page,windowsDrawerMembership.opened.outside));await page.evaluate(()=>MouseTest.setTheme('glass'));await settle(page);windowsDrawerSurfaces.push(await drawerSurfaceReadback(page,windowsDrawerMembership.opened.outside));await page.evaluate(theme=>MouseTest.setTheme(theme),theme);await settle(page);}
++   drawerSurfaces.push(await drawerSurfaceReadback(page,drawerMembership.opened.outside));await page.evaluate(()=>MouseTest.setTheme('glass'));await settle(page);drawerSurfaces.push(await drawerSurfaceReadback(page,drawerMembership.opened.outside));
++   await page.evaluate(theme=>MouseTest.setTheme(theme),theme);await settle(page);
+    const bounds=await page.locator('#room-tabs-panel').boundingBox();assert.ok(bounds&&bounds.x>=0&&bounds.x+bounds.width<=1441&&bounds.y>=0&&bounds.y+bounds.height<=961);
+    assert.equal(await page.locator('#room-tabs-button').getAttribute('aria-expanded'),'true');
+    assert.equal(await page.locator('#room-tabs-panel').evaluate(node=>node.scrollWidth<=node.clientWidth+1),true);
+@@ -369,7 +366,7 @@
+    }
+    await page.screenshot({path:path.join(output,'room-tabs-'+theme+'.png'),scale:'css'});await closePanel(page);
+   }
+-  record('light-dark-sidebar-screenshots-and-bounded-layout',rendererPlatform==='win32'?{drawerSurfaces:windowsDrawerSurfaces}:{});
++  record('light-dark-sidebar-screenshots-and-bounded-layout',{drawerSurfaces});
+ 
+   await fresh({placed:1,extra:0});await count(page,0);await openPanel(page);assert.equal(await page.locator('.room-tab-row').count(),0);
+   assert.equal(await page.locator('.room-tabs-empty strong').textContent(),'За комнатой пока нет окон');
+@@ -490,11 +487,10 @@
+   assert.equal(await page.locator('#tabstrip .tab-item').count(),5,'Unsupported platforms retain their previous complete tab strip');
+   record('unsupported-platform-tab-strip-preserved');
+   assert.deepEqual(errors,[],'Complete shipped shell must not emit uncaught page errors');
+-  const summary={schema:1,pass:true,rendererPlatform,actualNative:false,source:process.env.GITHUB_SHA?{sha:process.env.GITHUB_SHA,runId:process.env.GITHUB_RUN_ID,attempt:process.env.GITHUB_RUN_ATTEMPT}:null,browser:await browser.version(),sandbox:true,reports,pageErrors:errors,limitations:['Native desktop elevation and page rendering are host fixtures; installed-app proof is separate','Fixture pages contain no live websites; production DesktopBank handles ownership, pins and serialization'],sourceHashes:Object.fromEntries(['browser.js','room-tabs.js','room-tabs.css','index.html','mouse-613-ui.js','mouse-613.css','mac-workspace-polish.css','browser.css','chrome-glass.css','layout.js',...(rendererPlatform==='win32'?['mac-polish.css']:[])].map(name=>[name,crypto.createHash('sha256').update(fs.readFileSync(path.join(root,name))).digest('hex')]))};
+-  if(rendererPlatform==='win32')summary.producerSha256=crypto.createHash('sha256').update(fs.readFileSync(__filename)).digest('hex');
++  const summary={schema:1,pass:true,rendererPlatform,actualNative:false,source:process.env.GITHUB_SHA?{sha:process.env.GITHUB_SHA,runId:process.env.GITHUB_RUN_ID,attempt:process.env.GITHUB_RUN_ATTEMPT}:null,browser:await browser.version(),sandbox:true,reports,pageErrors:errors,limitations:['Native desktop elevation and page rendering are host fixtures; installed-app proof is separate','Fixture pages contain no live websites; production DesktopBank handles ownership, pins and serialization'],producerSha256:crypto.createHash('sha256').update(fs.readFileSync(__filename)).digest('hex'),sourceHashes:Object.fromEntries(['browser.js','room-tabs.js','room-tabs.css','index.html','mouse-613-ui.js','mouse-613.css','mac-workspace-polish.css','browser.css','chrome-glass.css','layout.js','mac-polish.css'].map(name=>[name,crypto.createHash('sha256').update(fs.readFileSync(path.join(root,name))).digest('hex')]))};
+   fs.writeFileSync(path.join(output,'summary.json'),JSON.stringify(summary,null,2)+'\n');console.log('MOUSE_ROOM_TABS_UI_PASS '+reports.length);
+  }catch(error){await page?.screenshot({path:path.join(output,'failure.png')}).catch(()=>{});fs.writeFileSync(path.join(output,'failure.json'),JSON.stringify({pass:false,message:error.message,stack:error.stack,errors,reports},null,2)+'\n');throw error;}
+  finally{await browser?.close();await new Promise(resolve=>server.close(resolve));}
+ }
+ if(require.main===module)main().catch(error=>{console.error(error);process.exitCode=1;});
+-module.exports={RoomHost,fixtureSource,prepareLiteralRoomLocale};
++module.exports={RoomHost,fixtureSource,prepareLiteralRoomLocale,drawerSurfaceReadback};

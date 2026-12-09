@@ -1,0 +1,92 @@
+{
+  "schema": 1,
+  "base": "73ecf5d1a6d61be4b9db24b8ee6463084bc28de2",
+  "baseTree": "4febc98de17d641a36d9fff798b737c360f8ee3c",
+  "changedCodePaths": [
+    "desktop/mouse-room-tabs.test.cjs",
+    "tools/mouse-room-tabs-ui-check.cjs",
+    "tools/test_mouse665_windows_renderer_evidence.py"
+  ],
+  "sourceCount": 2202,
+  "allOther2199SourceHashesUnchanged": true,
+  "oldNodeNonblankCodeReconstructedAfterHelperOnlyReversal": true,
+  "existingFixtureChanges": "Only optional rowIds/theme/themeChoice parameters; original defaults and body otherwise reconstruct exactly. Function moved before test registration for declaration-only loading.",
+  "oldPythonClassMethodBodiesByteExact": 23,
+  "allOldPythonTopFunctionBodiesByteExact": true,
+  "passiveExportOnlyEntireProducerReconstructsBase": true,
+  "criticalUnchanged": {
+    "desktop/mouse-665-windows-fullscreen-smoke.cjs": {
+      "bytes": 44495,
+      "sha256": "2758ec623afc4a3e9a4b7c863fda2f146d7c20b338a4b19d507b3cc1a5f78c5c"
+    },
+    "desktop/mouse/room-tabs.css": {
+      "bytes": 11555,
+      "sha256": "e6d203f92919cb4f1555189ee6beba27588668335062278a9670ebfc1a727008"
+    },
+    "tools/mouse665-windows-fullscreen-evidence.py": {
+      "bytes": 39042,
+      "sha256": "baae13fb35503a1c0e42f34ab09b3696ef2e4c339a6cfd4dd210d38e60790517"
+    },
+    "tools/mouse665-windows-renderer-evidence.py": {
+      "bytes": 40384,
+      "sha256": "60f63ccab1bb530422fca78f93bccf4c521456d17af4854e67f0d9c1689cbfd6"
+    },
+    "tools/mouse665-windows-renderer.cjs": {
+      "bytes": 6538,
+      "sha256": "e4c8c31e30845c0a630fcf90907faeb9a89255db9e444db8f57e2bb1dbbaf42c"
+    },
+    "tools/test_mouse665_windows_owner_foundation.py": {
+      "bytes": 18630,
+      "sha256": "44571d9f39a8d85037918ddf97c03bf7379a9dd92465aff8ab1c0d7a2e8555b2"
+    },
+    "tools/test_mouse665_windows_owner_evidence.py": {
+      "bytes": 52848,
+      "sha256": "7facc474f30534bed864596caaf7c690e8f56773e5ddd343b6e1707d893e477c"
+    },
+    ".github/workflows/mouse-windows-ui65.yml": {
+      "bytes": 16945,
+      "sha256": "2bcfbe0fc0fc1d925da6a3f8231ac07dc1ab50668e95de474508b505e9fe536b"
+    }
+  },
+  "modified": {
+    "desktop/mouse-room-tabs.test.cjs": {
+      "before": {
+        "bytes": 48209,
+        "sha256": "ad58d06234eda721c2be15fe8782b92329c536fdf67e322b406faa0809752b84"
+      },
+      "after": {
+        "bytes": 54337,
+        "sha256": "9e78830e151484619bc7afd76a63c92be5b96d4758d766b57600e874dac0e767"
+      }
+    },
+    "tools/mouse-room-tabs-ui-check.cjs": {
+      "before": {
+        "bytes": 54444,
+        "sha256": "e9c47302bd19040108ddb85d1101a2a59a9cc4770c1784b81908e1a142e2e9ce"
+      },
+      "after": {
+        "bytes": 54466,
+        "sha256": "3b43fe9c305ab6a77edc27b5e3b2b8616a2e50d04f01ebbe298df8fcb4c43ea0"
+      }
+    },
+    "tools/test_mouse665_windows_renderer_evidence.py": {
+      "before": {
+        "bytes": 26293,
+        "sha256": "312921bc70825bbc99fed871858a9f0640ab8717180cab46d0958c1bec3415f1"
+      },
+      "after": {
+        "bytes": 30265,
+        "sha256": "c51a0373d2ec9b42325f5d299fb63e47abc6ac6e6f75e441cfe26b0f373a1af4"
+      }
+    }
+  },
+  "sourceListChanges": false,
+  "originalSignatureRetained": "drawer(value, expected_ids)",
+  "retainedNativeExpectedIDs": "100 fixture header IDs minus12placed, preserving104 native ledger identities; before/end88, after87",
+  "retainedOriginalWebContents": true,
+  "retainedExtraSourcePins": [
+    "tools/mouse665-windows-fullscreen-evidence.py",
+    "tools/mouse665-windows-owner-evidence.py",
+    "tools/mouse-631-acceptance.py"
+  ]
+}

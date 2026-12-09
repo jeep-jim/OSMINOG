@@ -1,0 +1,82 @@
+{
+  "windows": "73ecf5d1a6d61be4b9db24b8ee6463084bc28de2",
+  "files": [
+    {
+      "path": "desktop/mouse-main.cjs",
+      "bytes": 75376,
+      "sha256": "3faef0a136ca66f1a7935088a806ad633cdf48a35f3861a33adb9c01e37d0479",
+      "gitBlob": "1ac028001817d92e64de98d6076507fe2b8c4880"
+    },
+    {
+      "path": "desktop/mouse-665-windows-tools-smoke.cjs",
+      "bytes": 13019,
+      "sha256": "b01de4bbb8517f5171d89a8052d97209a9fee8874357f15e5339a80d2b5d9aa9",
+      "gitBlob": "fdfbb4857f74c412da8159439351037d70c486c3"
+    },
+    {
+      "path": "desktop/mouse-665-windows-extensions-smoke.cjs",
+      "bytes": 21834,
+      "sha256": "034fce439adb2d60efe1157365178168c61f18eaf27ecf51e3098e2346bc4c4c",
+      "gitBlob": "d89ca613e89cb34f028e1dc68e7663b3d4eeab78"
+    },
+    {
+      "path": "desktop/mouse-645-account-smoke.cjs",
+      "bytes": 107340,
+      "sha256": "10dffada450c6cd3fcf80ebd46158592482931ba346746c6b687a523f2a0dbae",
+      "gitBlob": "29530d15b36d9e5475423f20121baa3229e3c4bf"
+    },
+    {
+      "path": "desktop/mouse-664-windows-input.cjs",
+      "bytes": 1461,
+      "sha256": "dca2be819e811b7e6cd02c5087d5da190e800689dced2f793431015ea322d357",
+      "gitBlob": "734a77978792cea3b31033c1924bdee6d2b975d3"
+    },
+    {
+      "path": "desktop/mouse-windows-input.cjs",
+      "bytes": 3149,
+      "sha256": "dfcc59fbeccae1a25a464b0a169c1882b603b8ab3d6a2f79ec8ae365b34cbd11",
+      "gitBlob": "7a7166c2e1e67d9ed396631be79d986a94039719"
+    },
+    {
+      "path": "tools/mouse665-windows-common.py",
+      "bytes": 20305,
+      "sha256": "420d695e895f6a6075a7895ed25c8bef72fb3663d0a269c6aa47e0d410bffc1c",
+      "gitBlob": "b5c0a792023c902570c4268a4e2a0c8e84ad0e3c"
+    },
+    {
+      "path": "tools/mouse665-windows-retained.py",
+      "bytes": 86232,
+      "sha256": "fe4cd77f01c913b8a86d1f4975806c3c33147ffeffae5c5925cc713414c391b7",
+      "gitBlob": "3996f5b1c39cef4fc6bac6b0afa132d9d2365246"
+    },
+    {
+      "path": "tools/mouse665-windows-tools-evidence.py",
+      "bytes": 18385,
+      "sha256": "35245c442b1e27dbb5ca25b34b5f19c1d5a027c38305818db503e93c6cf68b8c",
+      "gitBlob": "ba68d8930d5a5a0446caecd2b4790c83189b510a"
+    },
+    {
+      "path": "tools/mouse665-windows-controls-evidence.py",
+      "bytes": 50202,
+      "sha256": "b4e5f2f03025235d9ead2e408265e815cd0b2df4e32ae7c14db15445c3e04611",
+      "gitBlob": "d5e02f7f38f3c1dd386e37e21982dce73cef627a"
+    },
+    {
+      "path": "desktop/mouse-extensions-ui.test.cjs",
+      "bytes": 32625,
+      "sha256": "d32ba099945ac0afee92436826c048805194c26b6442e10d372485a18b02adfd",
+      "gitBlob": "58ba8552c11d0e9267462959e5f101abf718153b"
+    },
+    {
+      "path": ".github/workflows/mouse-windows-ui65.yml",
+      "bytes": 16945,
+      "sha256": "2bcfbe0fc0fc1d925da6a3f8231ac07dc1ab50668e95de474508b505e9fe536b",
+      "gitBlob": "49243ab83a15b6e37beb5f3637695a024c62bd00"
+    }
+  ],
+  "absentMacOnlyFiles": [
+    "desktop/mouse-665-extensions-smoke.cjs",
+    "tools/mouse665-controls-evidence.py",
+    "tools/test_mouse665_controls_evidence.py"
+  ]
+}

@@ -1,0 +1,39 @@
+{
+  "schema": 1,
+  "reviewedAt": "2026-12-08T15:41:05.138425+00:00",
+  "fixtureOrigin": "b702ac38267be3aebdd7e89dfb535d084c921b6a",
+  "wholeFailedAttemptOriginalCommit": "0c04279460df576de7192bba8cce77c478216708",
+  "verifiedOriginalAttemptManifestMembers": 26,
+  "verifiedFixtureManifestMembers": 11,
+  "all31OldClassMethodBodiesByteExact": true,
+  "oldTestMethods": 22,
+  "oldSupportMethods": 9,
+  "addedTestMethods": 1,
+  "onlyExistingCodePath": "tools/test_mouse665_windows_native_contracts.py",
+  "rootReviewedEntireDiff": true,
+  "rootInspectionCorrection": "Initial read-only checker incorrectly expected31 names prefixed test_; there are22 test_ methods and9 support class methods. That checker stopped before any write or cherry-pick. The corrected full31-body comparison passed without source or assertion changes.",
+  "noNativeAcceptance": true,
+  "completeNextPreflight": "PENDING_FOUR_DIRECTION_AND_PARITY_INTEGRATION",
+  "peerFiles": {
+    "original-review.json": {
+      "bytes": 5677,
+      "sha256": "eb3aeef85fdd2e2a35e0087fdc8e78b65bba01520e157e7aacb0f8ffce3ec603"
+    },
+    "popup-windows-callgraph/callgraph-excerpts.json": {
+      "bytes": 18995,
+      "sha256": "efae6aac636ccc6aa357a0ab24ce167d9374385435e85210a1280f1f481c4501"
+    },
+    "popup-windows-callgraph/receipt.json": {
+      "bytes": 3419,
+      "sha256": "96b2ee7187a33209eb6488220f1ed4ec157a532e8ecdf37230427c1f0c1aaa63"
+    },
+    "popup-windows-callgraph/source-map.json": {
+      "bytes": 3042,
+      "sha256": "ecd9e88f24389c008be4a523f7a4b681af91b11e0d92c32c42f3c034d78ea5a8"
+    },
+    "receipt.json": {
+      "bytes": 4051,
+      "sha256": "c9873c755b8839e7f87f356b8c9165c23bc2827f78719288622f0305cc083249"
+    }
+  }
+}

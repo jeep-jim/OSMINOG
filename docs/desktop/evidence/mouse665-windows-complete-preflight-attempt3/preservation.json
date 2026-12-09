@@ -1,0 +1,242 @@
+{
+  "schema": 1,
+  "preservedAtUTC": "2026-12-08T16:15:25.577784+00:00",
+  "sourceUnderTest": "9b9c1087a3c90a0a7d6b7bc534664ff3ac3729da",
+  "sourceTreeUnderTest": "95102b156d222ad5f110e683ef644b64ad6e8eb8",
+  "scope": "One complete local Linux execution of six exact Windows workflow commands plus independent original-only reviews",
+  "decision": "PORTABLE_PREFLIGHT_PASS_WITH_THREE_RECORDED_PLATFORM_SKIPS",
+  "sourceNamesAndAll2202BytesStillExact": true,
+  "originalFiles": 34,
+  "originalBytes": 1269495,
+  "originalRunFiles": 27,
+  "independentReviewFiles": 7,
+  "node": {
+    "executions": 1023,
+    "passed": 1020,
+    "skipped": 3,
+    "failed": 0
+  },
+  "python": {
+    "methodExecutions": 411,
+    "distinctReportedMethodIDs": 411,
+    "passed": 411,
+    "skipped": 0,
+    "failed": 0
+  },
+  "reportedExecutions": 1434,
+  "passedExecutions": 1431,
+  "globalUniqueTestCount": null,
+  "elapsedSeconds": 134.791,
+  "allOriginalSizesSHA256AndCopiedBytesVerified": true,
+  "noProjectTestRerunsDuringPreservation": true,
+  "earlierFailedAttemptsPreserved": true,
+  "actualWindowsAccepted": false,
+  "acceptedMacAncestor": "PENDING Source20 acceptance and Mac publication",
+  "publisherReadiness": "NOT_READY",
+  "files": [
+    {
+      "path": "original/after.json",
+      "original": "/mouse65-artifacts/windows65-final-preflight-attempt3/after.json",
+      "bytes": 522420,
+      "sha256": "65d912e09229b953d79e9bda4897c0c557a06722c7d5c489b0752d07f8614439"
+    },
+    {
+      "path": "original/before.json",
+      "original": "/mouse65-artifacts/windows65-final-preflight-attempt3/before.json",
+      "bytes": 260966,
+      "sha256": "cf986bbb503ce0dcf42231efde91e98b37951c2a34d74f6ee39292f71b25f7eb"
+    },
+    {
+      "path": "original/dependency-link-before.json",
+      "original": "/mouse65-artifacts/windows65-final-preflight-attempt3/dependency-link-before.json",
+      "bytes": 556,
+      "sha256": "520a71776602d845814b29961d45dd798de7ef88b4425919ea31d190b02237d7"
+    },
+    {
+      "path": "original/dependency-link-lifecycle.json",
+      "original": "/mouse65-artifacts/windows65-final-preflight-attempt3/dependency-link-lifecycle.json",
+      "bytes": 1111,
+      "sha256": "79274f95d0241a10d79e1cd7a500f4183bee62cabd11cb73fe40d0249f8fbaf6"
+    },
+    {
+      "path": "original/driver.log",
+      "original": "/mouse65-artifacts/windows65-final-preflight-attempt3/driver.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "original/execute-once.py",
+      "original": "/mouse65-artifacts/windows65-final-preflight-attempt3/execute-once.py",
+      "bytes": 3131,
+      "sha256": "6edeb983a6a4c4f6f7be82e51fd132b515a44a3330bf3d7349c073533b7ee518"
+    },
+    {
+      "path": "original/execution.json",
+      "original": "/mouse65-artifacts/windows65-final-preflight-attempt3/execution.json",
+      "bytes": 203,
+      "sha256": "136d9cd2e4e435561b0888ae2b2248ed6cca10b3f7fc670a05986db6e1c31b42"
+    },
+    {
+      "path": "original/launch.json",
+      "original": "/mouse65-artifacts/windows65-final-preflight-attempt3/launch.json",
+      "bytes": 353,
+      "sha256": "a22c1a02079a37e7c3f6254495c3cbec4e5ee1d4ef6a33f3e1342c04f5328eb3"
+    },
+    {
+      "path": "original/legacy-runner-original.py",
+      "original": "/mouse65-artifacts/windows65-final-preflight-attempt3/legacy-runner-original.py",
+      "bytes": 3499,
+      "sha256": "310f3baff401a9fbf9531255b49077eaccfa6aaee5a7222bb4321c6db439bc38"
+    },
+    {
+      "path": "original/mouse65-windows-unit-logs/capture-reader.log",
+      "original": "/mouse65-artifacts/windows65-final-preflight-attempt3/mouse65-windows-unit-logs/capture-reader.log",
+      "bytes": 1873,
+      "sha256": "83c8192fe4754df7dfa951a0642bccee264b215f376db41209c8596127537527"
+    },
+    {
+      "path": "original/mouse65-windows-unit-logs/entrypoints.log",
+      "original": "/mouse65-artifacts/windows65-final-preflight-attempt3/mouse65-windows-unit-logs/entrypoints.log",
+      "bytes": 1983,
+      "sha256": "38975937f050b7f5886b155c8b9b69ccbafb093aa74676a11c3d0c59a0dac248"
+    },
+    {
+      "path": "original/mouse65-windows-unit-logs/public-probe.log",
+      "original": "/mouse65-artifacts/windows65-final-preflight-attempt3/mouse65-windows-unit-logs/public-probe.log",
+      "bytes": 1943,
+      "sha256": "7884406e9e94d01b0125dab79f64bcf6f31895d4c4e2152b9a918a466c27a16e"
+    },
+    {
+      "path": "original/mouse65-windows-unit-logs/readers.log",
+      "original": "/mouse65-artifacts/windows65-final-preflight-attempt3/mouse65-windows-unit-logs/readers.log",
+      "bytes": 114708,
+      "sha256": "4f983a681038bb490a379f43b4dacd05fc6080c9033589efe62e5907fc7a11cd"
+    },
+    {
+      "path": "original/mouse65-windows-unit-logs/retained-renderer.log",
+      "original": "/mouse65-artifacts/windows65-final-preflight-attempt3/mouse65-windows-unit-logs/retained-renderer.log",
+      "bytes": 2619,
+      "sha256": "752b0b7cf4e7d5853b93d2c1a741ccbe93e5742f7ba9fd78b9f2db018c1f7f15"
+    },
+    {
+      "path": "original/mouse65-windows-unit-logs/ui.log",
+      "original": "/mouse65-artifacts/windows65-final-preflight-attempt3/mouse65-windows-unit-logs/ui.log",
+      "bytes": 114009,
+      "sha256": "15913e5493291ffeed43e75b7847fe7757210f9024d290b3f9866018d2893dc8"
+    },
+    {
+      "path": "original/planned-step.sh",
+      "original": "/mouse65-artifacts/windows65-final-preflight-attempt3/planned-step.sh",
+      "bytes": 2939,
+      "sha256": "bfa082155db67ea01fee7215d90866ba2a415a215c910073cdf2f88421808f20"
+    },
+    {
+      "path": "original/preparation.json",
+      "original": "/mouse65-artifacts/windows65-final-preflight-attempt3/preparation.json",
+      "bytes": 7025,
+      "sha256": "8aefe09139a7bea86c177d661c073af98cd76f9d840d0b1e5b15e909750b7b71"
+    },
+    {
+      "path": "original/resources-after.json",
+      "original": "/mouse65-artifacts/windows65-final-preflight-attempt3/resources-after.json",
+      "bytes": 2746,
+      "sha256": "4874721ba81dba793c807d5ebe6375716ed4b718ba0fb1ae0ac1b23daa9e7c5f"
+    },
+    {
+      "path": "original/resources-before.json",
+      "original": "/mouse65-artifacts/windows65-final-preflight-attempt3/resources-before.json",
+      "bytes": 2746,
+      "sha256": "1b658853239a2c4fb8ad7dc185ca369703b8f8f7e2ca489e71ddd8757a88f670"
+    },
+    {
+      "path": "original/reviewed-runner-original.py",
+      "original": "/mouse65-artifacts/windows65-final-preflight-attempt3/reviewed-runner-original.py",
+      "bytes": 11515,
+      "sha256": "2c6bc1165b5f59fa832ca9544ce491b793bb9011536fd9a77587384ff2d455cb"
+    },
+    {
+      "path": "original/reviewed-runner-peer.json",
+      "original": "/mouse65-artifacts/windows65-final-preflight-attempt3/reviewed-runner-peer.json",
+      "bytes": 2662,
+      "sha256": "992461255869334341724e22a5672c349d4d4fb7644eb99059109bfc158bd148"
+    },
+    {
+      "path": "original/run.py",
+      "original": "/mouse65-artifacts/windows65-final-preflight-attempt3/run.py",
+      "bytes": 11554,
+      "sha256": "e82d719759ab120a7454d79b513b5d2672e6fc3b33f21ac56dd242ce581d8a61"
+    },
+    {
+      "path": "original/runner-console.log",
+      "original": "/mouse65-artifacts/windows65-final-preflight-attempt3/runner-console.log",
+      "bytes": 621,
+      "sha256": "a9d52df5ca7d48b6d65374bb5fb0179726a8d7bc2d4d263d9b16e06f386ae27c"
+    },
+    {
+      "path": "original/runner-two-paths.patch",
+      "original": "/mouse65-artifacts/windows65-final-preflight-attempt3/runner-two-paths.patch",
+      "bytes": 650,
+      "sha256": "96000bd712173ae14c3d6ee04e0e18220997bfac1345b6853a7a441f3311b7ab"
+    },
+    {
+      "path": "original/step7.sh",
+      "original": "/mouse65-artifacts/windows65-final-preflight-attempt3/step7.sh",
+      "bytes": 2939,
+      "sha256": "bfa082155db67ea01fee7215d90866ba2a415a215c910073cdf2f88421808f20"
+    },
+    {
+      "path": "original/summary.json",
+      "original": "/mouse65-artifacts/windows65-final-preflight-attempt3/summary.json",
+      "bytes": 7996,
+      "sha256": "5b4148b932443da6c56333c5fac6419e6b6fa532a716d32dce963822eb5dd236"
+    },
+    {
+      "path": "original/file-manifest.json",
+      "original": "/mouse65-artifacts/windows65-final-preflight-attempt3/file-manifest.json",
+      "bytes": 4483,
+      "sha256": "d13954c2b263126a01424e92b68b95b24e7accc8db9ebea0646f0ca8b3aa257f"
+    },
+    {
+      "path": "preflight-peer/independent-counts.json",
+      "original": "/mouse65-artifacts/windows65-final-preflight-attempt3-peer/independent-counts.json",
+      "bytes": 105867,
+      "sha256": "8d502ca06a9877bf6682addfb1fe45fa79864e613bd680f296a5865bddde2b1a"
+    },
+    {
+      "path": "preflight-peer/original-artifact-map.json",
+      "original": "/mouse65-artifacts/windows65-final-preflight-attempt3-peer/original-artifact-map.json",
+      "bytes": 3877,
+      "sha256": "a4779ee7c9564517076e8e39dda74bf4acc8bc682e63febe417e1ae8db25df01"
+    },
+    {
+      "path": "preflight-peer/receipt.json",
+      "original": "/mouse65-artifacts/windows65-final-preflight-attempt3-peer/receipt.json",
+      "bytes": 5561,
+      "sha256": "66f8754166f2b86298ade4209ae8d6acad323be9f845c0d15e60c92ff2aa76ff"
+    },
+    {
+      "path": "preflight-peer/review.py",
+      "original": "/mouse65-artifacts/windows65-final-preflight-attempt3-peer/review.py",
+      "bytes": 17060,
+      "sha256": "e996a555f18442e561754d6ee256582bace6a2b29fbb5cd7bdcf0b5a7d83611b"
+    },
+    {
+      "path": "composition-peer/composition-map.json",
+      "original": "/mouse65-artifacts/windows65-final-integration-peer/composition-map.json",
+      "bytes": 35861,
+      "sha256": "ef1738a4f236d2684f6a36b96e8a18ca60d84747e812bfb0b34887a629730856"
+    },
+    {
+      "path": "composition-peer/receipt.json",
+      "original": "/mouse65-artifacts/windows65-final-integration-peer/receipt.json",
+      "bytes": 4593,
+      "sha256": "bafa51e5b95a3e1ef50f4408f4cba7caa90ca06aee6bacaa2baf87044aad5243"
+    },
+    {
+      "path": "composition-peer/review.py",
+      "original": "/mouse65-artifacts/windows65-final-integration-peer/review.py",
+      "bytes": 9426,
+      "sha256": "4d202baad47604d4005504577f5d726757f0d1758fd65788ae0b6abeb484bad9"
+    }
+  ]
+}

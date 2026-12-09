@@ -1,0 +1,2333 @@
+{
+  "schema": 1,
+  "base": "a72dcbd306abd3969b5366917fdba0dd3cb436fd",
+  "actualMac": "3be3fd9179bef4f51c083b4a8d33d51bbf9208d8",
+  "windowsSnapshot": "d7f110569fbc626a22f32b487af6acc52e691dfd",
+  "paths": [
+    {
+      "path": ".github/workflows/mouse-macos-ui65.yml",
+      "status": "M",
+      "category": "mac-workflow-and-source-closure",
+      "decision": "Mac workflow/owned source fingerprints retain their exact Mac graph; final Windows workflow/fingerprint graph remains separately mandatory.",
+      "mac": {
+        "mode": "100644",
+        "type": "blob",
+        "gitBlob": "6ecfe2a9611f73029945f40e73d31422da72b316",
+        "bytes": 32703,
+        "sha256": "8ce6967f67e641420b2c2dfd8ffa4bd9d51a0372180bc5a023c06f48f5d715c1"
+      },
+      "windows": null,
+      "wasAlreadyInPriorBd55Delta": false,
+      "changedAfterBd55": true
+    },
+    {
+      "path": "desktop/mouse-665-fullscreen-smoke.cjs",
+      "status": "M",
+      "category": "mac-sidebar-underlay",
+      "decision": "Keep Mac clip/current-guest/partial-alpha composition schema on Mac side; Windows reference is opaque HWND/GDI and does not supply clip/underlay.",
+      "mac": {
+        "mode": "100644",
+        "type": "blob",
+        "gitBlob": "18ff8f8269b522bac26628323e4941fe4b0e6bc6",
+        "bytes": 42909,
+        "sha256": "1ea0702d25efba136bbaf49d409e279a238909462733f28484b94edbe3b8603a"
+      },
+      "windows": null,
+      "wasAlreadyInPriorBd55Delta": false,
+      "changedAfterBd55": true
+    },
+    {
+      "path": "desktop/mouse-665-native-capture-priority.test.cjs",
+      "status": "M",
+      "category": "mac-native-menu-observer-and-test",
+      "decision": "Keep Mac CGEvent/NSDate observer on Mac side; preserve dedicated Windows User32 ACK/menu/kernel proof and compatible Windows shared-test bytes.",
+      "mac": {
+        "mode": "100644",
+        "type": "blob",
+        "gitBlob": "032bc8b179dad9f6b2ad55dacd3032abfefdcac8",
+        "bytes": 36996,
+        "sha256": "13458d9b1d5440154ccd17c9cf9b035ddb7a5aa6044ae0d661b8d75dca7d219a"
+      },
+      "windows": {
+        "mode": "100644",
+        "type": "blob",
+        "gitBlob": "08f52817f7d16da691afc7c74f7735ce5a23572c",
+        "bytes": 19272,
+        "sha256": "e40be4513c017e3d92ffe3f0fd7c619a80c1e2a20e1f4c8220b0f8391787cea5"
+      },
+      "wasAlreadyInPriorBd55Delta": true,
+      "changedAfterBd55": false
+    },
+    {
+      "path": "desktop/mouse-665-native-menu-capture-smoke.cjs",
+      "status": "M",
+      "category": "mac-native-menu-observer-and-test",
+      "decision": "Keep Mac CGEvent/NSDate observer on Mac side; preserve dedicated Windows User32 ACK/menu/kernel proof and compatible Windows shared-test bytes.",
+      "mac": {
+        "mode": "100644",
+        "type": "blob",
+        "gitBlob": "b0d042ca25fb0098ee728b33f52f518595c69b2d",
+        "bytes": 17030,
+        "sha256": "c8d3d3e51e7ba02ca15731080e755f8e9c9b5bcfe514d6b3f36531702e400b8b"
+      },
+      "windows": null,
+      "wasAlreadyInPriorBd55Delta": true,
+      "changedAfterBd55": false
+    },
+    {
+      "path": "desktop/mouse-665-sidebar-underlay.cjs",
+      "status": "A",
+      "category": "mac-sidebar-underlay",
+      "decision": "Keep Mac clip/current-guest/partial-alpha composition schema on Mac side; Windows reference is opaque HWND/GDI and does not supply clip/underlay.",
+      "mac": {
+        "mode": "100644",
+        "type": "blob",
+        "gitBlob": "d942edfd9750451966d6accda006546a459a324d",
+        "bytes": 16288,
+        "sha256": "3cab23871cd9784c6a972732647174ff36983fa9598dbb35b3afe86765d1f955"
+      },
+      "windows": null,
+      "wasAlreadyInPriorBd55Delta": false,
+      "changedAfterBd55": true
+    },
+    {
+      "path": "desktop/mouse-665-sidebar-underlay.test.cjs",
+      "status": "A",
+      "category": "mac-sidebar-underlay",
+      "decision": "Keep Mac clip/current-guest/partial-alpha composition schema on Mac side; Windows reference is opaque HWND/GDI and does not supply clip/underlay.",
+      "mac": {
+        "mode": "100644",
+        "type": "blob",
+        "gitBlob": "7c798c6100aa7e11a9df80d50143505e5fab18fc",
+        "bytes": 10190,
+        "sha256": "c46bf8397bb6ed120a5961c470d667de910e192d2e4042e77bd831aaac6d4e83"
+      },
+      "windows": null,
+      "wasAlreadyInPriorBd55Delta": false,
+      "changedAfterBd55": true
+    },
+    {
+      "path": "desktop/mouse-smoke-frames.cjs",
+      "status": "M",
+      "category": "shared-frame-helper-adopted",
+      "decision": "Use exact61952f shared helper already adopted by Windows3f887d46/d7f; preserve dedicated opaque HWND producer and strict Windows reader.",
+      "mac": {
+        "mode": "100644",
+        "type": "blob",
+        "gitBlob": "61952f0f7623a40ff4999c5648980dfe9f633a6a",
+        "bytes": 20239,
+        "sha256": "0336ed6d9815047659dcc3993e702954e414a58dc6e4a59ae698bf6c3e167cba"
+      },
+      "windows": {
+        "mode": "100644",
+        "type": "blob",
+        "gitBlob": "61952f0f7623a40ff4999c5648980dfe9f633a6a",
+        "bytes": 20239,
+        "sha256": "0336ed6d9815047659dcc3993e702954e414a58dc6e4a59ae698bf6c3e167cba"
+      },
+      "wasAlreadyInPriorBd55Delta": false,
+      "changedAfterBd55": true
+    },
+    {
+      "path": "desktop/mouse/notebook.css",
+      "status": "M",
+      "category": "shared-notebook-already-adapted",
+      "decision": "Retain reviewed Windows platform selectors/admission/host labels and existing checker; no badge removal already present.",
+      "mac": {
+        "mode": "100644",
+        "type": "blob",
+        "gitBlob": "af5478a145242ebfd41bb86a1cffe7410b7c4d97",
+        "bytes": 10410,
+        "sha256": "c657c604e0f8086346dbb605c9a50e7a14902cbb1698bb1b25bc53fd0893ac62"
+      },
+      "windows": {
+        "mode": "100644",
+        "type": "blob",
+        "gitBlob": "12d171011ab2776e41462822cd64965cd417bda0",
+        "bytes": 12516,
+        "sha256": "b2ba8aaf885592647ff2f37881bb4f3371e4f4ef7aff421cc64b773a93dc4346"
+      },
+      "wasAlreadyInPriorBd55Delta": true,
+      "changedAfterBd55": false
+    },
+    {
+      "path": "desktop/mouse/notebook.js",
+      "status": "M",
+      "category": "shared-notebook-already-adapted",
+      "decision": "Retain reviewed Windows platform selectors/admission/host labels and existing checker; no badge removal already present.",
+      "mac": {
+        "mode": "100644",
+        "type": "blob",
+        "gitBlob": "d84f363cd190529a0d3d58c4dba7134473101203",
+        "bytes": 20373,
+        "sha256": "a9691e278b46c99169431cf2c3d0f37a44d2e69c66becc66bcc8dcab4e4dc1a1"
+      },
+      "windows": {
+        "mode": "100644",
+        "type": "blob",
+        "gitBlob": "7b8e7590195aa0cd871f5da3b51beac16bf46e57",
+        "bytes": 20771,
+        "sha256": "104393975a1a186b8fce7745dd6232506119863dcb6fb575af93393745eb6ff0"
+      },
+      "wasAlreadyInPriorBd55Delta": true,
+      "changedAfterBd55": false
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-source16-originals/README.md",
+      "status": "A",
+      "category": "canonical-mac-originals-and-review-documents",
+      "decision": "Preserve on exact canonical Mac ancestor; no Windows runtime/acceptance substitution.",
+      "mac": {
+        "mode": "100644",
+        "type": "blob",
+        "gitBlob": "49fe2fbaa304819e3bc73aab9a3ae75fc6a0cda5",
+        "bytes": 8116
+      },
+      "windows": null,
+      "wasAlreadyInPriorBd55Delta": true,
+      "changedAfterBd55": false
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-source16-originals/artifacts.json",
+      "status": "A",
+      "category": "canonical-mac-originals-and-review-documents",
+      "decision": "Preserve on exact canonical Mac ancestor; no Windows runtime/acceptance substitution.",
+      "mac": {
+        "mode": "100644",
+        "type": "blob",
+        "gitBlob": "c905763b6f05fa0cc59453ed9fb8b440b612c5d9",
+        "bytes": 5102
+      },
+      "windows": null,
+      "wasAlreadyInPriorBd55Delta": true,
+      "changedAfterBd55": false
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-source16-originals/jobs.json",
+      "status": "A",
+      "category": "canonical-mac-originals-and-review-documents",
+      "decision": "Preserve on exact canonical Mac ancestor; no Windows runtime/acceptance substitution.",
+      "mac": {
+        "mode": "100644",
+        "type": "blob",
+        "gitBlob": "18f0232eb67c15b5e342de28d9a38d57518f5d38",
+        "bytes": 16775
+      },
+      "windows": null,
+      "wasAlreadyInPriorBd55Delta": true,
+      "changedAfterBd55": false
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-source16-originals/keychain-readonly-review.json",
+      "status": "A",
+      "category": "canonical-mac-originals-and-review-documents",
+      "decision": "Preserve on exact canonical Mac ancestor; no Windows runtime/acceptance substitution.",
+      "mac": {
+        "mode": "100644",
+        "type": "blob",
+        "gitBlob": "202157ad97371f1c01eaf0f32ae3ee67f8b30658",
+        "bytes": 14364
+      },
+      "windows": null,
+      "wasAlreadyInPriorBd55Delta": true,
+      "changedAfterBd55": false
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-source16-originals/manifest.json",
+      "status": "A",
+      "category": "canonical-mac-originals-and-review-documents",
+      "decision": "Preserve on exact canonical Mac ancestor; no Windows runtime/acceptance substitution.",
+      "mac": {
+        "mode": "100644",
+        "type": "blob",
+        "gitBlob": "6143a668b5e2562ff760d4e2f62a61b2420b573e",
+        "bytes": 12212
+      },
+      "windows": null,
+      "wasAlreadyInPriorBd55Delta": true,
+      "changedAfterBd55": false
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-source16-originals/native-job-147334010080.log",
+      "status": "A",
+      "category": "canonical-mac-originals-and-review-documents",
+      "decision": "Preserve on exact canonical Mac ancestor; no Windows runtime/acceptance substitution.",
+      "mac": {
+        "mode": "100644",
+        "type": "blob",
+        "gitBlob": "778a87c5b9f27fcd01ef854355df86a9bb7ff37f",
+        "bytes": 321867
+      },
+      "windows": null,
+      "wasAlreadyInPriorBd55Delta": true,
+      "changedAfterBd55": false
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-source16-originals/native-members.json",
+      "status": "A",
+      "category": "canonical-mac-originals-and-review-documents",
+      "decision": "Preserve on exact canonical Mac ancestor; no Windows runtime/acceptance substitution.",
+      "mac": {
+        "mode": "100644",
+        "type": "blob",
+        "gitBlob": "7ea59dd3e3d857177a115d97d600aee9af88199c",
+        "bytes": 63788
+      },
+      "windows": null,
+      "wasAlreadyInPriorBd55Delta": true,
+      "changedAfterBd55": false
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-source16-originals/native-menu-observer-checkpoint.json",
+      "status": "A",
+      "category": "canonical-mac-originals-and-review-documents",
+      "decision": "Preserve on exact canonical Mac ancestor; no Windows runtime/acceptance substitution.",
+      "mac": {
+        "mode": "100644",
+        "type": "blob",
+        "gitBlob": "2ae7802933ba604e150185ef9d266ab84ded7fe1",
+        "bytes": 2853
+      },
+      "windows": null,
+      "wasAlreadyInPriorBd55Delta": true,
+      "changedAfterBd55": false
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-source16-originals/native-menu-observer-focused.log",
+      "status": "A",
+      "category": "canonical-mac-originals-and-review-documents",
+      "decision": "Preserve on exact canonical Mac ancestor; no Windows runtime/acceptance substitution.",
+      "mac": {
+        "mode": "100644",
+        "type": "blob",
+        "gitBlob": "891498da2f8992b98deb513aea5bbb8dd6a5e7c8",
+        "bytes": 1535
+      },
+      "windows": null,
+      "wasAlreadyInPriorBd55Delta": true,
+      "changedAfterBd55": false
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-source16-originals/native-menu-observer-original-negative.log",
+      "status": "A",
+      "category": "canonical-mac-originals-and-review-documents",
+      "decision": "Preserve on exact canonical Mac ancestor; no Windows runtime/acceptance substitution.",
+      "mac": {
+        "mode": "100644",
+        "type": "blob",
+        "gitBlob": "0144df7dbf060f1979e43d621d29358723bdc75a",
+        "bytes": 5753
+      },
+      "windows": null,
+      "wasAlreadyInPriorBd55Delta": true,
+      "changedAfterBd55": false
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-source16-originals/native-menu-root-review.json",
+      "status": "A",
+      "category": "canonical-mac-originals-and-review-documents",
+      "decision": "Preserve on exact canonical Mac ancestor; no Windows runtime/acceptance substitution.",
+      "mac": {
+        "mode": "100644",
+        "type": "blob",
+        "gitBlob": "666348f3300bc804705ad1120aca3ab4d3d3611d",
+        "bytes": 1446
+      },
+      "windows": null,
+      "wasAlreadyInPriorBd55Delta": true,
+      "changedAfterBd55": false
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-source16-originals/native-verification.json",
+      "status": "A",
+      "category": "canonical-mac-originals-and-review-documents",
+      "decision": "Preserve on exact canonical Mac ancestor; no Windows runtime/acceptance substitution.",
+      "mac": {
+        "mode": "100644",
+        "type": "blob",
+        "gitBlob": "d81ddcd088d4855e117374e1f6a84c8f4d38cbda",
+        "bytes": 434
+      },
+      "windows": null,
+      "wasAlreadyInPriorBd55Delta": true,
+      "changedAfterBd55": false
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-source16-originals/notebook-capture-original.json",
+      "status": "A",
+      "category": "canonical-mac-originals-and-review-documents",
+      "decision": "Preserve on exact canonical Mac ancestor; no Windows runtime/acceptance substitution.",
+      "mac": {
+        "mode": "100644",
+        "type": "blob",
+        "gitBlob": "0370e4ad5672371d990b6112c24bde0cca52b436",
+        "bytes": 410242
+      },
+      "windows": null,
+      "wasAlreadyInPriorBd55Delta": true,
+      "changedAfterBd55": false
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-source16-originals/notebook-diagnosis.json",
+      "status": "A",
+      "category": "canonical-mac-originals-and-review-documents",
+      "decision": "Preserve on exact canonical Mac ancestor; no Windows runtime/acceptance substitution.",
+      "mac": {
+        "mode": "100644",
+        "type": "blob",
+        "gitBlob": "eb4cf37b375a9920992999c0e60a786690a972f6",
+        "bytes": 23701
+      },
+      "windows": null,
+      "wasAlreadyInPriorBd55Delta": true,
+      "changedAfterBd55": false
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-source16-originals/notebook-native-menu-original.json",
+      "status": "A",
+      "category": "canonical-mac-originals-and-review-documents",
+      "decision": "Preserve on exact canonical Mac ancestor; no Windows runtime/acceptance substitution.",
+      "mac": {
+        "mode": "100644",
+        "type": "blob",
+        "gitBlob": "f4bcebd7d4dd712526c599f167e0c358b2b185e5",
+        "bytes": 19894
+      },
+      "windows": null,
+      "wasAlreadyInPriorBd55Delta": true,
+      "changedAfterBd55": false
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-source16-originals/notebook-original-verification.json",
+      "status": "A",
+      "category": "canonical-mac-originals-and-review-documents",
+      "decision": "Preserve on exact canonical Mac ancestor; no Windows runtime/acceptance substitution.",
+      "mac": {
+        "mode": "100644",
+        "type": "blob",
+        "gitBlob": "26784410994245ba7445b09626709182b0255f66",
+        "bytes": 29466
+      },
+      "windows": null,
+      "wasAlreadyInPriorBd55Delta": true,
+      "changedAfterBd55": false
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-source16-originals/notebook-source-binding.json",
+      "status": "A",
+      "category": "canonical-mac-originals-and-review-documents",
+      "decision": "Preserve on exact canonical Mac ancestor; no Windows runtime/acceptance substitution.",
+      "mac": {
+        "mode": "100644",
+        "type": "blob",
+        "gitBlob": "5f62a17b96596bd2f0d6b7352f6af2b1f448f9d3",
+        "bytes": 1610
+      },
+      "windows": null,
+      "wasAlreadyInPriorBd55Delta": true,
+      "changedAfterBd55": false
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-source16-originals/owner-archive-verification.json",
+      "status": "A",
+      "category": "canonical-mac-originals-and-review-documents",
+      "decision": "Preserve on exact canonical Mac ancestor; no Windows runtime/acceptance substitution.",
+      "mac": {
+        "mode": "100644",
+        "type": "blob",
+        "gitBlob": "c8e7b913119b8af8ebe001226d550e8ffa346127",
+        "bytes": 642
+      },
+      "windows": null,
+      "wasAlreadyInPriorBd55Delta": true,
+      "changedAfterBd55": false
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-source16-originals/owner-fullscreen-original.json",
+      "status": "A",
+      "category": "canonical-mac-originals-and-review-documents",
+      "decision": "Preserve on exact canonical Mac ancestor; no Windows runtime/acceptance substitution.",
+      "mac": {
+        "mode": "100644",
+        "type": "blob",
+        "gitBlob": "cc6565c551d33aad1b703c60139187a5daa4d13f",
+        "bytes": 650401
+      },
+      "windows": null,
+      "wasAlreadyInPriorBd55Delta": true,
+      "changedAfterBd55": false
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-source16-originals/owner-independent-component-review.json",
+      "status": "A",
+      "category": "canonical-mac-originals-and-review-documents",
+      "decision": "Preserve on exact canonical Mac ancestor; no Windows runtime/acceptance substitution.",
+      "mac": {
+        "mode": "100644",
+        "type": "blob",
+        "gitBlob": "9d88ad55a93e564c88e90c49e102a890f98786a5",
+        "bytes": 6857
+      },
+      "windows": null,
+      "wasAlreadyInPriorBd55Delta": true,
+      "changedAfterBd55": false
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-source16-originals/owner-members.json",
+      "status": "A",
+      "category": "canonical-mac-originals-and-review-documents",
+      "decision": "Preserve on exact canonical Mac ancestor; no Windows runtime/acceptance substitution.",
+      "mac": {
+        "mode": "100644",
+        "type": "blob",
+        "gitBlob": "312d9557222281243fb334a0607f8028ea5c0060",
+        "bytes": 9864
+      },
+      "windows": null,
+      "wasAlreadyInPriorBd55Delta": true,
+      "changedAfterBd55": false
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-source16-originals/owner-review.md",
+      "status": "A",
+      "category": "canonical-mac-originals-and-review-documents",
+      "decision": "Preserve on exact canonical Mac ancestor; no Windows runtime/acceptance substitution.",
+      "mac": {
+        "mode": "100644",
+        "type": "blob",
+        "gitBlob": "648933e2e9fa1ec07ef8a565945772720adb6c95",
+        "bytes": 5253
+      },
+      "windows": null,
+      "wasAlreadyInPriorBd55Delta": true,
+      "changedAfterBd55": false
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-source16-originals/owner-sidebar-independent-premul.json",
+      "status": "A",
+      "category": "canonical-mac-originals-and-review-documents",
+      "decision": "Preserve on exact canonical Mac ancestor; no Windows runtime/acceptance substitution.",
+      "mac": {
+        "mode": "100644",
+        "type": "blob",
+        "gitBlob": "966405f5391d757e62db2f16fc963997b43aea27",
+        "bytes": 11791
+      },
+      "windows": null,
+      "wasAlreadyInPriorBd55Delta": true,
+      "changedAfterBd55": false
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-source16-originals/owner-sidebar-mismatches.json",
+      "status": "A",
+      "category": "canonical-mac-originals-and-review-documents",
+      "decision": "Preserve on exact canonical Mac ancestor; no Windows runtime/acceptance substitution.",
+      "mac": {
+        "mode": "100644",
+        "type": "blob",
+        "gitBlob": "2ca8f48bad3b16abe3aa27bade57cbdae59ea65d",
+        "bytes": 20335
+      },
+      "windows": null,
+      "wasAlreadyInPriorBd55Delta": true,
+      "changedAfterBd55": false
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-source16-originals/owner-sidebar-premul-replay.py",
+      "status": "A",
+      "category": "canonical-mac-originals-and-review-documents",
+      "decision": "Preserve on exact canonical Mac ancestor; no Windows runtime/acceptance substitution.",
+      "mac": {
+        "mode": "100644",
+        "type": "blob",
+        "gitBlob": "2425e88a3360d300abaa513f0e398ee553a43604",
+        "bytes": 7290
+      },
+      "windows": null,
+      "wasAlreadyInPriorBd55Delta": true,
+      "changedAfterBd55": false
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-source16-originals/owner-write-failure.json",
+      "status": "A",
+      "category": "canonical-mac-originals-and-review-documents",
+      "decision": "Preserve on exact canonical Mac ancestor; no Windows runtime/acceptance substitution.",
+      "mac": {
+        "mode": "100644",
+        "type": "blob",
+        "gitBlob": "024e93e76f29efb36480e78f70ad06e07cf54c28",
+        "bytes": 1335
+      },
+      "windows": null,
+      "wasAlreadyInPriorBd55Delta": true,
+      "changedAfterBd55": false
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-source16-originals/public-independent-review.json",
+      "status": "A",
+      "category": "canonical-mac-originals-and-review-documents",
+      "decision": "Preserve on exact canonical Mac ancestor; no Windows runtime/acceptance substitution.",
+      "mac": {
+        "mode": "100644",
+        "type": "blob",
+        "gitBlob": "b5349c54c708349716811c10de7d5a333b748f13",
+        "bytes": 3074
+      },
+      "windows": null,
+      "wasAlreadyInPriorBd55Delta": true,
+      "changedAfterBd55": false
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-source16-originals/public-members.json",
+      "status": "A",
+      "category": "canonical-mac-originals-and-review-documents",
+      "decision": "Preserve on exact canonical Mac ancestor; no Windows runtime/acceptance substitution.",
+      "mac": {
+        "mode": "100644",
+        "type": "blob",
+        "gitBlob": "a9c52710228bd2f1406dc69bc40201e826c733fe",
+        "bytes": 210
+      },
+      "windows": null,
+      "wasAlreadyInPriorBd55Delta": true,
+      "changedAfterBd55": false
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-source16-originals/renderer-independent-review.json",
+      "status": "A",
+      "category": "canonical-mac-originals-and-review-documents",
+      "decision": "Preserve on exact canonical Mac ancestor; no Windows runtime/acceptance substitution.",
+      "mac": {
+        "mode": "100644",
+        "type": "blob",
+        "gitBlob": "53247686250c19742dc3e4d8a5e7a6f4b9dad33e",
+        "bytes": 11084
+      },
+      "windows": null,
+      "wasAlreadyInPriorBd55Delta": true,
+      "changedAfterBd55": false
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-source16-originals/renderer-independent.json",
+      "status": "A",
+      "category": "canonical-mac-originals-and-review-documents",
+      "decision": "Preserve on exact canonical Mac ancestor; no Windows runtime/acceptance substitution.",
+      "mac": {
+        "mode": "100644",
+        "type": "blob",
+        "gitBlob": "6312d5b2d13fb1460b728082eef2385c6419cffb",
+        "bytes": 62542
+      },
+      "windows": null,
+      "wasAlreadyInPriorBd55Delta": true,
+      "changedAfterBd55": false
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-source16-originals/renderer-members.json",
+      "status": "A",
+      "category": "canonical-mac-originals-and-review-documents",
+      "decision": "Preserve on exact canonical Mac ancestor; no Windows runtime/acceptance substitution.",
+      "mac": {
+        "mode": "100644",
+        "type": "blob",
+        "gitBlob": "296b0bd40cc92178dcb4a2e479f25ecd5aa5ec7a",
+        "bytes": 72526
+      },
+      "windows": null,
+      "wasAlreadyInPriorBd55Delta": true,
+      "changedAfterBd55": false
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-source16-originals/run.json",
+      "status": "A",
+      "category": "canonical-mac-originals-and-review-documents",
+      "decision": "Preserve on exact canonical Mac ancestor; no Windows runtime/acceptance substitution.",
+      "mac": {
+        "mode": "100644",
+        "type": "blob",
+        "gitBlob": "c956323af98f6ba2f1dedddb2d896bc7fb679ac7",
+        "bytes": 11886
+      },
+      "windows": null,
+      "wasAlreadyInPriorBd55Delta": true,
+      "changedAfterBd55": false
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-source16-originals/signed-upgrade-keychain.json",
+      "status": "A",
+      "category": "canonical-mac-originals-and-review-documents",
+      "decision": "Preserve on exact canonical Mac ancestor; no Windows runtime/acceptance substitution.",
+      "mac": {
+        "mode": "100644",
+        "type": "blob",
+        "gitBlob": "fe7ade8f2e948abea0bbf0ca480d3767b252d5e7",
+        "bytes": 556
+      },
+      "windows": null,
+      "wasAlreadyInPriorBd55Delta": true,
+      "changedAfterBd55": false
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-source16-originals/signed-upgrade-original.json",
+      "status": "A",
+      "category": "canonical-mac-originals-and-review-documents",
+      "decision": "Preserve on exact canonical Mac ancestor; no Windows runtime/acceptance substitution.",
+      "mac": {
+        "mode": "100644",
+        "type": "blob",
+        "gitBlob": "bcbd9b3c6406bfd3e679708602bcb3d32d9f6598",
+        "bytes": 7811
+      },
+      "windows": null,
+      "wasAlreadyInPriorBd55Delta": true,
+      "changedAfterBd55": false
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-source16-originals/signed65-original.json",
+      "status": "A",
+      "category": "canonical-mac-originals-and-review-documents",
+      "decision": "Preserve on exact canonical Mac ancestor; no Windows runtime/acceptance substitution.",
+      "mac": {
+        "mode": "100644",
+        "type": "blob",
+        "gitBlob": "45a5c261f667242c6bfded983b5f1ad237f7d5b7",
+        "bytes": 4684
+      },
+      "windows": null,
+      "wasAlreadyInPriorBd55Delta": true,
+      "changedAfterBd55": false
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-source16-originals/signed65-startup-app.log",
+      "status": "A",
+      "category": "canonical-mac-originals-and-review-documents",
+      "decision": "Preserve on exact canonical Mac ancestor; no Windows runtime/acceptance substitution.",
+      "mac": {
+        "mode": "100644",
+        "type": "blob",
+        "gitBlob": "3c05d8aea0d9de298ee046ca0c2d73431c022c02",
+        "bytes": 447
+      },
+      "windows": null,
+      "wasAlreadyInPriorBd55Delta": true,
+      "changedAfterBd55": false
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-source16-originals/signed65-startup.sample.txt",
+      "status": "A",
+      "category": "canonical-mac-originals-and-review-documents",
+      "decision": "Preserve on exact canonical Mac ancestor; no Windows runtime/acceptance substitution.",
+      "mac": {
+        "mode": "100644",
+        "type": "blob",
+        "gitBlob": "931248e13fe0edf713349ec1fbdbd3b6a0a33d15",
+        "bytes": 250637
+      },
+      "windows": null,
+      "wasAlreadyInPriorBd55Delta": true,
+      "changedAfterBd55": false
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-source16-originals/ui-archive-verification.json",
+      "status": "A",
+      "category": "canonical-mac-originals-and-review-documents",
+      "decision": "Preserve on exact canonical Mac ancestor; no Windows runtime/acceptance substitution.",
+      "mac": {
+        "mode": "100644",
+        "type": "blob",
+        "gitBlob": "a8c49a8d9893b63a7f7910a94a3a3c49cb17924e",
+        "bytes": 1278
+      },
+      "windows": null,
+      "wasAlreadyInPriorBd55Delta": true,
+      "changedAfterBd55": false
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-source16-originals/ui-components-independent-review.json",
+      "status": "A",
+      "category": "canonical-mac-originals-and-review-documents",
+      "decision": "Preserve on exact canonical Mac ancestor; no Windows runtime/acceptance substitution.",
+      "mac": {
+        "mode": "100644",
+        "type": "blob",
+        "gitBlob": "9b85b50997a5959edd5e251dec14a825ceb5059f",
+        "bytes": 25852
+      },
+      "windows": null,
+      "wasAlreadyInPriorBd55Delta": true,
+      "changedAfterBd55": false
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-source16-originals/ui-inventory-first-refusal.json",
+      "status": "A",
+      "category": "canonical-mac-originals-and-review-documents",
+      "decision": "Preserve on exact canonical Mac ancestor; no Windows runtime/acceptance substitution.",
+      "mac": {
+        "mode": "100644",
+        "type": "blob",
+        "gitBlob": "1ae7a398be09e0c9fe617f4460cc4afe1461471e",
+        "bytes": 761
+      },
+      "windows": null,
+      "wasAlreadyInPriorBd55Delta": true,
+      "changedAfterBd55": false
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-source16-originals/ui-members.json",
+      "status": "A",
+      "category": "canonical-mac-originals-and-review-documents",
+      "decision": "Preserve on exact canonical Mac ancestor; no Windows runtime/acceptance substitution.",
+      "mac": {
+        "mode": "100644",
+        "type": "blob",
+        "gitBlob": "4cbb75d3bcdee4c4637225c14e847717f9aab4cf",
+        "bytes": 27231
+      },
+      "windows": null,
+      "wasAlreadyInPriorBd55Delta": true,
+      "changedAfterBd55": false
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-source16-originals/ui-root-inventory-tests.log",
+      "status": "A",
+      "category": "canonical-mac-originals-and-review-documents",
+      "decision": "Preserve on exact canonical Mac ancestor; no Windows runtime/acceptance substitution.",
+      "mac": {
+        "mode": "100644",
+        "type": "blob",
+        "gitBlob": "5c03b333ebf4492005632f604351459320d351f7",
+        "bytes": 1002
+      },
+      "windows": null,
+      "wasAlreadyInPriorBd55Delta": true,
+      "changedAfterBd55": false
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-source16-sidebar-alpha/README.md",
+      "status": "A",
+      "category": "canonical-mac-originals-and-review-documents",
+      "decision": "Preserve on exact canonical Mac ancestor; no Windows runtime/acceptance substitution.",
+      "mac": {
+        "mode": "100644",
+        "type": "blob",
+        "gitBlob": "2f28ac1512cb59da5d6791fc999b1a6ff95c2bba",
+        "bytes": 7883
+      },
+      "windows": null,
+      "wasAlreadyInPriorBd55Delta": false,
+      "changedAfterBd55": true
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-source16-sidebar-alpha/mouse665-fullscreen-hundred.png",
+      "status": "A",
+      "category": "canonical-mac-originals-and-review-documents",
+      "decision": "Preserve on exact canonical Mac ancestor; no Windows runtime/acceptance substitution.",
+      "mac": {
+        "mode": "100644",
+        "type": "blob",
+        "gitBlob": "efbf844c683aa59bb97266bb617a83403ccc2ed6",
+        "bytes": 38482
+      },
+      "windows": null,
+      "wasAlreadyInPriorBd55Delta": false,
+      "changedAfterBd55": true
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-source16-sidebar-alpha/mouse665-fullscreen-sidebar-preview-display.png",
+      "status": "A",
+      "category": "canonical-mac-originals-and-review-documents",
+      "decision": "Preserve on exact canonical Mac ancestor; no Windows runtime/acceptance substitution.",
+      "mac": {
+        "mode": "100644",
+        "type": "blob",
+        "gitBlob": "557eabd292f86cc2d539c19f2bec06dc0a77b4a9",
+        "bytes": 162599
+      },
+      "windows": null,
+      "wasAlreadyInPriorBd55Delta": false,
+      "changedAfterBd55": true
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-source16-sidebar-alpha/mouse665-fullscreen-sidebar-preview-shell.png",
+      "status": "A",
+      "category": "canonical-mac-originals-and-review-documents",
+      "decision": "Preserve on exact canonical Mac ancestor; no Windows runtime/acceptance substitution.",
+      "mac": {
+        "mode": "100644",
+        "type": "blob",
+        "gitBlob": "4386bba4657f9727ad9173dedeaf73de64e7a394",
+        "bytes": 85274
+      },
+      "windows": null,
+      "wasAlreadyInPriorBd55Delta": false,
+      "changedAfterBd55": true
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-source16-sidebar-alpha/mouse665-fullscreen-sidebar-preview.png",
+      "status": "A",
+      "category": "canonical-mac-originals-and-review-documents",
+      "decision": "Preserve on exact canonical Mac ancestor; no Windows runtime/acceptance substitution.",
+      "mac": {
+        "mode": "100644",
+        "type": "blob",
+        "gitBlob": "888c644af584ce6b9d56843034fba8e74521b1c9",
+        "bytes": 113160
+      },
+      "windows": null,
+      "wasAlreadyInPriorBd55Delta": false,
+      "changedAfterBd55": true
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-source16-sidebar-alpha/mouse665-fullscreen.json",
+      "status": "A",
+      "category": "canonical-mac-originals-and-review-documents",
+      "decision": "Preserve on exact canonical Mac ancestor; no Windows runtime/acceptance substitution.",
+      "mac": {
+        "mode": "100644",
+        "type": "blob",
+        "gitBlob": "cc6565c551d33aad1b703c60139187a5daa4d13f",
+        "bytes": 650401
+      },
+      "windows": null,
+      "wasAlreadyInPriorBd55Delta": false,
+      "changedAfterBd55": true
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-source16-sidebar-alpha/original-archive-manifest.json",
+      "status": "A",
+      "category": "canonical-mac-originals-and-review-documents",
+      "decision": "Preserve on exact canonical Mac ancestor; no Windows runtime/acceptance substitution.",
+      "mac": {
+        "mode": "100644",
+        "type": "blob",
+        "gitBlob": "a467d606ccf8b0a6da3096d640ec9c90858a6d6b",
+        "bytes": 1425
+      },
+      "windows": null,
+      "wasAlreadyInPriorBd55Delta": false,
+      "changedAfterBd55": true
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-source16-sidebar-alpha/owner-write-failure.json",
+      "status": "A",
+      "category": "canonical-mac-originals-and-review-documents",
+      "decision": "Preserve on exact canonical Mac ancestor; no Windows runtime/acceptance substitution.",
+      "mac": {
+        "mode": "100644",
+        "type": "blob",
+        "gitBlob": "024e93e76f29efb36480e78f70ad06e07cf54c28",
+        "bytes": 1335
+      },
+      "windows": null,
+      "wasAlreadyInPriorBd55Delta": false,
+      "changedAfterBd55": true
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-source16-ui-inventory/README.md",
+      "status": "A",
+      "category": "canonical-mac-originals-and-review-documents",
+      "decision": "Preserve on exact canonical Mac ancestor; no Windows runtime/acceptance substitution.",
+      "mac": {
+        "mode": "100644",
+        "type": "blob",
+        "gitBlob": "85dbba6a84ad7015b087de17f134d2eacf244c9c",
+        "bytes": 4365
+      },
+      "windows": null,
+      "wasAlreadyInPriorBd55Delta": true,
+      "changedAfterBd55": false
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-source16-ui-inventory/receipt.json",
+      "status": "A",
+      "category": "canonical-mac-originals-and-review-documents",
+      "decision": "Preserve on exact canonical Mac ancestor; no Windows runtime/acceptance substitution.",
+      "mac": {
+        "mode": "100644",
+        "type": "blob",
+        "gitBlob": "707e5953ed812cb5e48f5f931f3b8c10c3d64ebd",
+        "bytes": 1991
+      },
+      "windows": null,
+      "wasAlreadyInPriorBd55Delta": true,
+      "changedAfterBd55": false
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-source16-ui-inventory/replay.py",
+      "status": "A",
+      "category": "canonical-mac-originals-and-review-documents",
+      "decision": "Preserve on exact canonical Mac ancestor; no Windows runtime/acceptance substitution.",
+      "mac": {
+        "mode": "100644",
+        "type": "blob",
+        "gitBlob": "f93fb4759f5c68f7cd4409cf0c8fbb499ae280d8",
+        "bytes": 4657
+      },
+      "windows": null,
+      "wasAlreadyInPriorBd55Delta": true,
+      "changedAfterBd55": false
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-source17-integrated-preflight/README.md",
+      "status": "A",
+      "category": "canonical-mac-originals-and-review-documents",
+      "decision": "Preserve on exact canonical Mac ancestor; no Windows runtime/acceptance substitution.",
+      "mac": {
+        "mode": "100644",
+        "type": "blob",
+        "gitBlob": "a45208c6d204676c80fcff399c8e5b3beea92383",
+        "bytes": 1370
+      },
+      "windows": null,
+      "wasAlreadyInPriorBd55Delta": false,
+      "changedAfterBd55": true
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-source17-integrated-preflight/counts.json",
+      "status": "A",
+      "category": "canonical-mac-originals-and-review-documents",
+      "decision": "Preserve on exact canonical Mac ancestor; no Windows runtime/acceptance substitution.",
+      "mac": {
+        "mode": "100644",
+        "type": "blob",
+        "gitBlob": "6433cb9728828b7e28f1959014b0f534be4c3c8b",
+        "bytes": 4890
+      },
+      "windows": null,
+      "wasAlreadyInPriorBd55Delta": false,
+      "changedAfterBd55": true
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-source17-integrated-preflight/plan.json",
+      "status": "A",
+      "category": "canonical-mac-originals-and-review-documents",
+      "decision": "Preserve on exact canonical Mac ancestor; no Windows runtime/acceptance substitution.",
+      "mac": {
+        "mode": "100644",
+        "type": "blob",
+        "gitBlob": "ea865195e9cfc05d984f9d700ab0000aad6a7d77",
+        "bytes": 581
+      },
+      "windows": null,
+      "wasAlreadyInPriorBd55Delta": false,
+      "changedAfterBd55": true
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-source17-integrated-preflight/receipt.json",
+      "status": "A",
+      "category": "canonical-mac-originals-and-review-documents",
+      "decision": "Preserve on exact canonical Mac ancestor; no Windows runtime/acceptance substitution.",
+      "mac": {
+        "mode": "100644",
+        "type": "blob",
+        "gitBlob": "cbae9094c3ed89de5c2ae4b895b473d19415c0a8",
+        "bytes": 7487
+      },
+      "windows": null,
+      "wasAlreadyInPriorBd55Delta": false,
+      "changedAfterBd55": true
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-source17-integrated-preflight/runner-temp/mouse65-tv-contracts/account65-contracts.log",
+      "status": "A",
+      "category": "canonical-mac-originals-and-review-documents",
+      "decision": "Preserve on exact canonical Mac ancestor; no Windows runtime/acceptance substitution.",
+      "mac": {
+        "mode": "100644",
+        "type": "blob",
+        "gitBlob": "7a9e002ff90a0748af6676e6822ce0a9f9451792",
+        "bytes": 16987
+      },
+      "windows": null,
+      "wasAlreadyInPriorBd55Delta": false,
+      "changedAfterBd55": true
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-source17-integrated-preflight/runner-temp/mouse65-tv-contracts/avatar-contracts.log",
+      "status": "A",
+      "category": "canonical-mac-originals-and-review-documents",
+      "decision": "Preserve on exact canonical Mac ancestor; no Windows runtime/acceptance substitution.",
+      "mac": {
+        "mode": "100644",
+        "type": "blob",
+        "gitBlob": "e060468faf25c4ea5d634c5de572749653ded19c",
+        "bytes": 8315
+      },
+      "windows": null,
+      "wasAlreadyInPriorBd55Delta": false,
+      "changedAfterBd55": true
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-source17-integrated-preflight/runner-temp/mouse65-tv-contracts/avatar-pixel-contracts.log",
+      "status": "A",
+      "category": "canonical-mac-originals-and-review-documents",
+      "decision": "Preserve on exact canonical Mac ancestor; no Windows runtime/acceptance substitution.",
+      "mac": {
+        "mode": "100644",
+        "type": "blob",
+        "gitBlob": "aed75a597ea96a871ab9252d2e1474c1af1481db",
+        "bytes": 1632
+      },
+      "windows": null,
+      "wasAlreadyInPriorBd55Delta": false,
+      "changedAfterBd55": true
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-source17-integrated-preflight/runner-temp/mouse65-tv-contracts/capture-reader-contracts.log",
+      "status": "A",
+      "category": "canonical-mac-originals-and-review-documents",
+      "decision": "Preserve on exact canonical Mac ancestor; no Windows runtime/acceptance substitution.",
+      "mac": {
+        "mode": "100644",
+        "type": "blob",
+        "gitBlob": "2d665fed0b3bb5c8fc2cb35e7e9978e009bbe17a",
+        "bytes": 1873
+      },
+      "windows": null,
+      "wasAlreadyInPriorBd55Delta": false,
+      "changedAfterBd55": true
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-source17-integrated-preflight/runner-temp/mouse65-tv-contracts/controls-reader-contracts.log",
+      "status": "A",
+      "category": "canonical-mac-originals-and-review-documents",
+      "decision": "Preserve on exact canonical Mac ancestor; no Windows runtime/acceptance substitution.",
+      "mac": {
+        "mode": "100644",
+        "type": "blob",
+        "gitBlob": "4f608ec1d4dbad57f84f8f89e15c40a648d64e42",
+        "bytes": 3693
+      },
+      "windows": null,
+      "wasAlreadyInPriorBd55Delta": false,
+      "changedAfterBd55": true
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-source17-integrated-preflight/runner-temp/mouse65-tv-contracts/document-contracts.log",
+      "status": "A",
+      "category": "canonical-mac-originals-and-review-documents",
+      "decision": "Preserve on exact canonical Mac ancestor; no Windows runtime/acceptance substitution.",
+      "mac": {
+        "mode": "100644",
+        "type": "blob",
+        "gitBlob": "dd8dcba852a14a20e8238bbae499b92f16b8ec28",
+        "bytes": 4888
+      },
+      "windows": null,
+      "wasAlreadyInPriorBd55Delta": false,
+      "changedAfterBd55": true
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-source17-integrated-preflight/runner-temp/mouse65-tv-contracts/document-reader-contracts.log",
+      "status": "A",
+      "category": "canonical-mac-originals-and-review-documents",
+      "decision": "Preserve on exact canonical Mac ancestor; no Windows runtime/acceptance substitution.",
+      "mac": {
+        "mode": "100644",
+        "type": "blob",
+        "gitBlob": "e2afdb83c975e13fbbd05c62a164bdd85fd278cf",
+        "bytes": 690
+      },
+      "windows": null,
+      "wasAlreadyInPriorBd55Delta": false,
+      "changedAfterBd55": true
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-source17-integrated-preflight/runner-temp/mouse65-tv-contracts/editing-tools-contracts.log",
+      "status": "A",
+      "category": "canonical-mac-originals-and-review-documents",
+      "decision": "Preserve on exact canonical Mac ancestor; no Windows runtime/acceptance substitution.",
+      "mac": {
+        "mode": "100644",
+        "type": "blob",
+        "gitBlob": "f4fb86ccd4dbf089807b885a27a6cc66b741b7fd",
+        "bytes": 14421
+      },
+      "windows": null,
+      "wasAlreadyInPriorBd55Delta": false,
+      "changedAfterBd55": true
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-source17-integrated-preflight/runner-temp/mouse65-tv-contracts/gesture65-contracts.log",
+      "status": "A",
+      "category": "canonical-mac-originals-and-review-documents",
+      "decision": "Preserve on exact canonical Mac ancestor; no Windows runtime/acceptance substitution.",
+      "mac": {
+        "mode": "100644",
+        "type": "blob",
+        "gitBlob": "1ff8e443e40b82dd8480fe428724cb6f42252549",
+        "bytes": 13877
+      },
+      "windows": null,
+      "wasAlreadyInPriorBd55Delta": false,
+      "changedAfterBd55": true
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-source17-integrated-preflight/runner-temp/mouse65-tv-contracts/glass-capture-contracts.log",
+      "status": "A",
+      "category": "canonical-mac-originals-and-review-documents",
+      "decision": "Preserve on exact canonical Mac ancestor; no Windows runtime/acceptance substitution.",
+      "mac": {
+        "mode": "100644",
+        "type": "blob",
+        "gitBlob": "7e9beb9a42764663baf08b01e53765b7a1fb8c65",
+        "bytes": 832
+      },
+      "windows": null,
+      "wasAlreadyInPriorBd55Delta": false,
+      "changedAfterBd55": true
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-source17-integrated-preflight/runner-temp/mouse65-tv-contracts/glass-persistence-contracts.log",
+      "status": "A",
+      "category": "canonical-mac-originals-and-review-documents",
+      "decision": "Preserve on exact canonical Mac ancestor; no Windows runtime/acceptance substitution.",
+      "mac": {
+        "mode": "100644",
+        "type": "blob",
+        "gitBlob": "6eaefbc289df8c818335a29a20c8d52cbedb3b12",
+        "bytes": 483
+      },
+      "windows": null,
+      "wasAlreadyInPriorBd55Delta": false,
+      "changedAfterBd55": true
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-source17-integrated-preflight/runner-temp/mouse65-tv-contracts/identity65-contracts.log",
+      "status": "A",
+      "category": "canonical-mac-originals-and-review-documents",
+      "decision": "Preserve on exact canonical Mac ancestor; no Windows runtime/acceptance substitution.",
+      "mac": {
+        "mode": "100644",
+        "type": "blob",
+        "gitBlob": "c7508744626e0232d5eafde18e3e242ad9d92e4c",
+        "bytes": 5016
+      },
+      "windows": null,
+      "wasAlreadyInPriorBd55Delta": false,
+      "changedAfterBd55": true
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-source17-integrated-preflight/runner-temp/mouse65-tv-contracts/input-anchor-contracts.log",
+      "status": "A",
+      "category": "canonical-mac-originals-and-review-documents",
+      "decision": "Preserve on exact canonical Mac ancestor; no Windows runtime/acceptance substitution.",
+      "mac": {
+        "mode": "100644",
+        "type": "blob",
+        "gitBlob": "3d1c2e7a0b1351d35d56d0175ac2374431683cd8",
+        "bytes": 8981
+      },
+      "windows": null,
+      "wasAlreadyInPriorBd55Delta": false,
+      "changedAfterBd55": true
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-source17-integrated-preflight/runner-temp/mouse65-tv-contracts/input-typing-reader-contracts.log",
+      "status": "A",
+      "category": "canonical-mac-originals-and-review-documents",
+      "decision": "Preserve on exact canonical Mac ancestor; no Windows runtime/acceptance substitution.",
+      "mac": {
+        "mode": "100644",
+        "type": "blob",
+        "gitBlob": "97cbed70a276243b6841b7469005813e98b4fd32",
+        "bytes": 1491
+      },
+      "windows": null,
+      "wasAlreadyInPriorBd55Delta": false,
+      "changedAfterBd55": true
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-source17-integrated-preflight/runner-temp/mouse65-tv-contracts/library-thumbnail-contracts.log",
+      "status": "A",
+      "category": "canonical-mac-originals-and-review-documents",
+      "decision": "Preserve on exact canonical Mac ancestor; no Windows runtime/acceptance substitution.",
+      "mac": {
+        "mode": "100644",
+        "type": "blob",
+        "gitBlob": "3b10f2c18effe0f7ab6733ab5563c19cff5a0881",
+        "bytes": 1029
+      },
+      "windows": null,
+      "wasAlreadyInPriorBd55Delta": false,
+      "changedAfterBd55": true
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-source17-integrated-preflight/runner-temp/mouse65-tv-contracts/material-fixture-contracts.log",
+      "status": "A",
+      "category": "canonical-mac-originals-and-review-documents",
+      "decision": "Preserve on exact canonical Mac ancestor; no Windows runtime/acceptance substitution.",
+      "mac": {
+        "mode": "100644",
+        "type": "blob",
+        "gitBlob": "f54aa00dd90a5a1428ac6e8ee47eef3c32485ffc",
+        "bytes": 5033
+      },
+      "windows": null,
+      "wasAlreadyInPriorBd55Delta": false,
+      "changedAfterBd55": true
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-source17-integrated-preflight/runner-temp/mouse65-tv-contracts/native-entrypoint-contracts.log",
+      "status": "A",
+      "category": "canonical-mac-originals-and-review-documents",
+      "decision": "Preserve on exact canonical Mac ancestor; no Windows runtime/acceptance substitution.",
+      "mac": {
+        "mode": "100644",
+        "type": "blob",
+        "gitBlob": "7de79b250f6e42003f0c35d1217f1a42feb03677",
+        "bytes": 1983
+      },
+      "windows": null,
+      "wasAlreadyInPriorBd55Delta": false,
+      "changedAfterBd55": true
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-source17-integrated-preflight/runner-temp/mouse65-tv-contracts/native-pointer-contracts.log",
+      "status": "A",
+      "category": "canonical-mac-originals-and-review-documents",
+      "decision": "Preserve on exact canonical Mac ancestor; no Windows runtime/acceptance substitution.",
+      "mac": {
+        "mode": "100644",
+        "type": "blob",
+        "gitBlob": "aee1804f54a551dfcfb38984bc38ac358394a0b6",
+        "bytes": 8008
+      },
+      "windows": null,
+      "wasAlreadyInPriorBd55Delta": false,
+      "changedAfterBd55": true
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-source17-integrated-preflight/runner-temp/mouse65-tv-contracts/notebook-contracts.log",
+      "status": "A",
+      "category": "canonical-mac-originals-and-review-documents",
+      "decision": "Preserve on exact canonical Mac ancestor; no Windows runtime/acceptance substitution.",
+      "mac": {
+        "mode": "100644",
+        "type": "blob",
+        "gitBlob": "257aca2d14d24e4310f23756eeb3feb3a62e8007",
+        "bytes": 3935
+      },
+      "windows": null,
+      "wasAlreadyInPriorBd55Delta": false,
+      "changedAfterBd55": true
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-source17-integrated-preflight/runner-temp/mouse65-tv-contracts/owner65-contracts.log",
+      "status": "A",
+      "category": "canonical-mac-originals-and-review-documents",
+      "decision": "Preserve on exact canonical Mac ancestor; no Windows runtime/acceptance substitution.",
+      "mac": {
+        "mode": "100644",
+        "type": "blob",
+        "gitBlob": "b64cfc8d428a933d3eaa14dd9be42b768e9c2104",
+        "bytes": 9203
+      },
+      "windows": null,
+      "wasAlreadyInPriorBd55Delta": false,
+      "changedAfterBd55": true
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-source17-integrated-preflight/runner-temp/mouse65-tv-contracts/page-theme-contracts.log",
+      "status": "A",
+      "category": "canonical-mac-originals-and-review-documents",
+      "decision": "Preserve on exact canonical Mac ancestor; no Windows runtime/acceptance substitution.",
+      "mac": {
+        "mode": "100644",
+        "type": "blob",
+        "gitBlob": "580cd1048634984d8decf131a6883427859e70b3",
+        "bytes": 2585
+      },
+      "windows": null,
+      "wasAlreadyInPriorBd55Delta": false,
+      "changedAfterBd55": true
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-source17-integrated-preflight/runner-temp/mouse65-tv-contracts/public-policy65-contracts.log",
+      "status": "A",
+      "category": "canonical-mac-originals-and-review-documents",
+      "decision": "Preserve on exact canonical Mac ancestor; no Windows runtime/acceptance substitution.",
+      "mac": {
+        "mode": "100644",
+        "type": "blob",
+        "gitBlob": "a4f092f5e63af8b2101066d65ee03426b183fe8e",
+        "bytes": 1943
+      },
+      "windows": null,
+      "wasAlreadyInPriorBd55Delta": false,
+      "changedAfterBd55": true
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-source17-integrated-preflight/runner-temp/mouse65-tv-contracts/release65-readers.log",
+      "status": "A",
+      "category": "canonical-mac-originals-and-review-documents",
+      "decision": "Preserve on exact canonical Mac ancestor; no Windows runtime/acceptance substitution.",
+      "mac": {
+        "mode": "100644",
+        "type": "blob",
+        "gitBlob": "ae7b6f4a21897cfe1e138280b5f4651c2cb393ce",
+        "bytes": 48370
+      },
+      "windows": null,
+      "wasAlreadyInPriorBd55Delta": false,
+      "changedAfterBd55": true
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-source17-integrated-preflight/runner-temp/mouse65-tv-contracts/renderer-reader-contracts.log",
+      "status": "A",
+      "category": "canonical-mac-originals-and-review-documents",
+      "decision": "Preserve on exact canonical Mac ancestor; no Windows runtime/acceptance substitution.",
+      "mac": {
+        "mode": "100644",
+        "type": "blob",
+        "gitBlob": "c990166b13b911d3e87474091840d5d8b510f575",
+        "bytes": 2619
+      },
+      "windows": null,
+      "wasAlreadyInPriorBd55Delta": false,
+      "changedAfterBd55": true
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-source17-integrated-preflight/runner-temp/mouse65-tv-contracts/room-capacity65-contracts.log",
+      "status": "A",
+      "category": "canonical-mac-originals-and-review-documents",
+      "decision": "Preserve on exact canonical Mac ancestor; no Windows runtime/acceptance substitution.",
+      "mac": {
+        "mode": "100644",
+        "type": "blob",
+        "gitBlob": "dfec6d076d97254be2ccb404733bbc3ceb034ec0",
+        "bytes": 2830
+      },
+      "windows": null,
+      "wasAlreadyInPriorBd55Delta": false,
+      "changedAfterBd55": true
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-source17-integrated-preflight/runner-temp/mouse65-tv-contracts/search-account.log",
+      "status": "A",
+      "category": "canonical-mac-originals-and-review-documents",
+      "decision": "Preserve on exact canonical Mac ancestor; no Windows runtime/acceptance substitution.",
+      "mac": {
+        "mode": "100644",
+        "type": "blob",
+        "gitBlob": "2d007357c701c3052c37a91694c8b503bcecfaa9",
+        "bytes": 4806
+      },
+      "windows": null,
+      "wasAlreadyInPriorBd55Delta": false,
+      "changedAfterBd55": true
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-source17-integrated-preflight/runner-temp/mouse65-tv-contracts/start-page.log",
+      "status": "A",
+      "category": "canonical-mac-originals-and-review-documents",
+      "decision": "Preserve on exact canonical Mac ancestor; no Windows runtime/acceptance substitution.",
+      "mac": {
+        "mode": "100644",
+        "type": "blob",
+        "gitBlob": "b94325b1322cd38192a439426b14498949e44a69",
+        "bytes": 5311
+      },
+      "windows": null,
+      "wasAlreadyInPriorBd55Delta": false,
+      "changedAfterBd55": true
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-source17-integrated-preflight/runner-temp/mouse65-tv-contracts/theme-temperature65-contracts.log",
+      "status": "A",
+      "category": "canonical-mac-originals-and-review-documents",
+      "decision": "Preserve on exact canonical Mac ancestor; no Windows runtime/acceptance substitution.",
+      "mac": {
+        "mode": "100644",
+        "type": "blob",
+        "gitBlob": "792d63181a83d1242e8ddeeb555d05eb263b0d78",
+        "bytes": 1428
+      },
+      "windows": null,
+      "wasAlreadyInPriorBd55Delta": false,
+      "changedAfterBd55": true
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-source17-integrated-preflight/runner-temp/mouse65-tv-contracts/ui-contracts.log",
+      "status": "A",
+      "category": "canonical-mac-originals-and-review-documents",
+      "decision": "Preserve on exact canonical Mac ancestor; no Windows runtime/acceptance substitution.",
+      "mac": {
+        "mode": "100644",
+        "type": "blob",
+        "gitBlob": "5092b3342c7f205760f674840d8d15139a3a53a2",
+        "bytes": 29567
+      },
+      "windows": null,
+      "wasAlreadyInPriorBd55Delta": false,
+      "changedAfterBd55": true
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-source17-integrated-preflight/runner-temp/mouse65-tv-contracts/update-driver.log",
+      "status": "A",
+      "category": "canonical-mac-originals-and-review-documents",
+      "decision": "Preserve on exact canonical Mac ancestor; no Windows runtime/acceptance substitution.",
+      "mac": {
+        "mode": "100644",
+        "type": "blob",
+        "gitBlob": "28124188e7848f2ad61fc556c5c894c52ff78461",
+        "bytes": 1678
+      },
+      "windows": null,
+      "wasAlreadyInPriorBd55Delta": false,
+      "changedAfterBd55": true
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-source17-integrated-preflight/runner-temp/mouse65-tv-contracts/update65-driver.log",
+      "status": "A",
+      "category": "canonical-mac-originals-and-review-documents",
+      "decision": "Preserve on exact canonical Mac ancestor; no Windows runtime/acceptance substitution.",
+      "mac": {
+        "mode": "100644",
+        "type": "blob",
+        "gitBlob": "bc9c1190bb338675b64fa92ab6f12c10f9eba984",
+        "bytes": 6313
+      },
+      "windows": null,
+      "wasAlreadyInPriorBd55Delta": false,
+      "changedAfterBd55": true
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-source17-integrated-preflight/runner-temp/mouse65-tv-contracts/upgrade-contracts.log",
+      "status": "A",
+      "category": "canonical-mac-originals-and-review-documents",
+      "decision": "Preserve on exact canonical Mac ancestor; no Windows runtime/acceptance substitution.",
+      "mac": {
+        "mode": "100644",
+        "type": "blob",
+        "gitBlob": "16a06eec3efd48a5640e7fbb9a20de34098723e6",
+        "bytes": 3476
+      },
+      "windows": null,
+      "wasAlreadyInPriorBd55Delta": false,
+      "changedAfterBd55": true
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-source17-integrated-preflight/step-1-process.log",
+      "status": "A",
+      "category": "canonical-mac-originals-and-review-documents",
+      "decision": "Preserve on exact canonical Mac ancestor; no Windows runtime/acceptance substitution.",
+      "mac": {
+        "mode": "100644",
+        "type": "blob",
+        "gitBlob": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+        "bytes": 0
+      },
+      "windows": null,
+      "wasAlreadyInPriorBd55Delta": false,
+      "changedAfterBd55": true
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-source17-integrated-preflight/step-1.sh",
+      "status": "A",
+      "category": "canonical-mac-originals-and-review-documents",
+      "decision": "Preserve on exact canonical Mac ancestor; no Windows runtime/acceptance substitution.",
+      "mac": {
+        "mode": "100644",
+        "type": "blob",
+        "gitBlob": "68d39c976a537296e83c3c182160135d545e2de4",
+        "bytes": 4726
+      },
+      "windows": null,
+      "wasAlreadyInPriorBd55Delta": false,
+      "changedAfterBd55": true
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-source17-integrated-preflight/step-2-process.log",
+      "status": "A",
+      "category": "canonical-mac-originals-and-review-documents",
+      "decision": "Preserve on exact canonical Mac ancestor; no Windows runtime/acceptance substitution.",
+      "mac": {
+        "mode": "100644",
+        "type": "blob",
+        "gitBlob": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+        "bytes": 0
+      },
+      "windows": null,
+      "wasAlreadyInPriorBd55Delta": false,
+      "changedAfterBd55": true
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-source17-integrated-preflight/step-2.sh",
+      "status": "A",
+      "category": "canonical-mac-originals-and-review-documents",
+      "decision": "Preserve on exact canonical Mac ancestor; no Windows runtime/acceptance substitution.",
+      "mac": {
+        "mode": "100644",
+        "type": "blob",
+        "gitBlob": "5e5916338aa2a53577834f90ed7dab7b130158c2",
+        "bytes": 2440
+      },
+      "windows": null,
+      "wasAlreadyInPriorBd55Delta": false,
+      "changedAfterBd55": true
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-source17-integrated-preflight/step-3-process.log",
+      "status": "A",
+      "category": "canonical-mac-originals-and-review-documents",
+      "decision": "Preserve on exact canonical Mac ancestor; no Windows runtime/acceptance substitution.",
+      "mac": {
+        "mode": "100644",
+        "type": "blob",
+        "gitBlob": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+        "bytes": 0
+      },
+      "windows": null,
+      "wasAlreadyInPriorBd55Delta": false,
+      "changedAfterBd55": true
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-source17-integrated-preflight/step-3.sh",
+      "status": "A",
+      "category": "canonical-mac-originals-and-review-documents",
+      "decision": "Preserve on exact canonical Mac ancestor; no Windows runtime/acceptance substitution.",
+      "mac": {
+        "mode": "100644",
+        "type": "blob",
+        "gitBlob": "d1343d277d089e32053578b48b3531b79bbccc84",
+        "bytes": 154
+      },
+      "windows": null,
+      "wasAlreadyInPriorBd55Delta": false,
+      "changedAfterBd55": true
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-source17-integrated-preflight/step-4-process.log",
+      "status": "A",
+      "category": "canonical-mac-originals-and-review-documents",
+      "decision": "Preserve on exact canonical Mac ancestor; no Windows runtime/acceptance substitution.",
+      "mac": {
+        "mode": "100644",
+        "type": "blob",
+        "gitBlob": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+        "bytes": 0
+      },
+      "windows": null,
+      "wasAlreadyInPriorBd55Delta": false,
+      "changedAfterBd55": true
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-source17-integrated-preflight/step-4.sh",
+      "status": "A",
+      "category": "canonical-mac-originals-and-review-documents",
+      "decision": "Preserve on exact canonical Mac ancestor; no Windows runtime/acceptance substitution.",
+      "mac": {
+        "mode": "100644",
+        "type": "blob",
+        "gitBlob": "61979d77b74e62ada32a1f4c214ea45a23c6353f",
+        "bytes": 838
+      },
+      "windows": null,
+      "wasAlreadyInPriorBd55Delta": false,
+      "changedAfterBd55": true
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-source17-integration/consent-review/creation-frozen-replay.json",
+      "status": "A",
+      "category": "canonical-mac-originals-and-review-documents",
+      "decision": "Preserve on exact canonical Mac ancestor; no Windows runtime/acceptance substitution.",
+      "mac": {
+        "mode": "100644",
+        "type": "blob",
+        "gitBlob": "39e6b233bcad44fa7654266bf825661411ef13c9",
+        "bytes": 642
+      },
+      "windows": null,
+      "wasAlreadyInPriorBd55Delta": false,
+      "changedAfterBd55": true
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-source17-integration/consent-review/creation-original-counterexample.json",
+      "status": "A",
+      "category": "canonical-mac-originals-and-review-documents",
+      "decision": "Preserve on exact canonical Mac ancestor; no Windows runtime/acceptance substitution.",
+      "mac": {
+        "mode": "100644",
+        "type": "blob",
+        "gitBlob": "5f6ccfc09ab1d196ad9f0f9781c040ca7e871b9e",
+        "bytes": 400
+      },
+      "windows": null,
+      "wasAlreadyInPriorBd55Delta": false,
+      "changedAfterBd55": true
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-source17-integration/consent-review/deadline-frozen-replay.json",
+      "status": "A",
+      "category": "canonical-mac-originals-and-review-documents",
+      "decision": "Preserve on exact canonical Mac ancestor; no Windows runtime/acceptance substitution.",
+      "mac": {
+        "mode": "100644",
+        "type": "blob",
+        "gitBlob": "7bf24de8415677c4e2f30802314d3867f4bf6798",
+        "bytes": 1792
+      },
+      "windows": null,
+      "wasAlreadyInPriorBd55Delta": false,
+      "changedAfterBd55": true
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-source17-integration/consent-review/deadline-original-counterexample.json",
+      "status": "A",
+      "category": "canonical-mac-originals-and-review-documents",
+      "decision": "Preserve on exact canonical Mac ancestor; no Windows runtime/acceptance substitution.",
+      "mac": {
+        "mode": "100644",
+        "type": "blob",
+        "gitBlob": "62b80eebce6bff37dd9ffc759f5cfe1c99efea92",
+        "bytes": 982
+      },
+      "windows": null,
+      "wasAlreadyInPriorBd55Delta": false,
+      "changedAfterBd55": true
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-source17-integration/consent-review/linux-fd-inheritance.json",
+      "status": "A",
+      "category": "canonical-mac-originals-and-review-documents",
+      "decision": "Preserve on exact canonical Mac ancestor; no Windows runtime/acceptance substitution.",
+      "mac": {
+        "mode": "100644",
+        "type": "blob",
+        "gitBlob": "fc6db94e8c3faa09bfb0c1588222e71ef39f81e0",
+        "bytes": 597
+      },
+      "windows": null,
+      "wasAlreadyInPriorBd55Delta": false,
+      "changedAfterBd55": true
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-source17-integration/consent-review/native-author-review.json",
+      "status": "A",
+      "category": "canonical-mac-originals-and-review-documents",
+      "decision": "Preserve on exact canonical Mac ancestor; no Windows runtime/acceptance substitution.",
+      "mac": {
+        "mode": "100644",
+        "type": "blob",
+        "gitBlob": "21f533b711cc1446fb8916d0da65a2ed130d78a1",
+        "bytes": 1759
+      },
+      "windows": null,
+      "wasAlreadyInPriorBd55Delta": false,
+      "changedAfterBd55": true
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-source17-integration/consent-review/native-root-review.json",
+      "status": "A",
+      "category": "canonical-mac-originals-and-review-documents",
+      "decision": "Preserve on exact canonical Mac ancestor; no Windows runtime/acceptance substitution.",
+      "mac": {
+        "mode": "100644",
+        "type": "blob",
+        "gitBlob": "986ed97eb5b5f9c9e088815cdfbff80d2d66591c",
+        "bytes": 2043
+      },
+      "windows": null,
+      "wasAlreadyInPriorBd55Delta": false,
+      "changedAfterBd55": true
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-source17-integration/consent-review/peer-review.json",
+      "status": "A",
+      "category": "canonical-mac-originals-and-review-documents",
+      "decision": "Preserve on exact canonical Mac ancestor; no Windows runtime/acceptance substitution.",
+      "mac": {
+        "mode": "100644",
+        "type": "blob",
+        "gitBlob": "db427923155aa89bf509efb279320f673e84b383",
+        "bytes": 6796
+      },
+      "windows": null,
+      "wasAlreadyInPriorBd55Delta": false,
+      "changedAfterBd55": true
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-source17-integration/consent-review/retained-product-scope.json",
+      "status": "A",
+      "category": "canonical-mac-originals-and-review-documents",
+      "decision": "Preserve on exact canonical Mac ancestor; no Windows runtime/acceptance substitution.",
+      "mac": {
+        "mode": "100644",
+        "type": "blob",
+        "gitBlob": "c805ffb19afa483998346626c4f41cf4fcf568ea",
+        "bytes": 1463
+      },
+      "windows": null,
+      "wasAlreadyInPriorBd55Delta": false,
+      "changedAfterBd55": true
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-source17-integration/consent-review/root-integration-review.json",
+      "status": "A",
+      "category": "canonical-mac-originals-and-review-documents",
+      "decision": "Preserve on exact canonical Mac ancestor; no Windows runtime/acceptance substitution.",
+      "mac": {
+        "mode": "100644",
+        "type": "blob",
+        "gitBlob": "75ed5f0b8f3b6187350ecf7932f6762b7e038cc6",
+        "bytes": 7615
+      },
+      "windows": null,
+      "wasAlreadyInPriorBd55Delta": false,
+      "changedAfterBd55": true
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-source17-integration/darwin-pipe-primary.json",
+      "status": "A",
+      "category": "canonical-mac-originals-and-review-documents",
+      "decision": "Preserve on exact canonical Mac ancestor; no Windows runtime/acceptance substitution.",
+      "mac": {
+        "mode": "100644",
+        "type": "blob",
+        "gitBlob": "2684e0212682a3fc9e2dec7db5224cfe83bee71a",
+        "bytes": 1171
+      },
+      "windows": null,
+      "wasAlreadyInPriorBd55Delta": false,
+      "changedAfterBd55": true
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-source17-integration/sidebar-author-checkpoint.json",
+      "status": "A",
+      "category": "canonical-mac-originals-and-review-documents",
+      "decision": "Preserve on exact canonical Mac ancestor; no Windows runtime/acceptance substitution.",
+      "mac": {
+        "mode": "100644",
+        "type": "blob",
+        "gitBlob": "567be2449a6d97eb7e61017247234e4d695e8670",
+        "bytes": 5920
+      },
+      "windows": null,
+      "wasAlreadyInPriorBd55Delta": false,
+      "changedAfterBd55": true
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-source17-integration/sidebar-author-node.log",
+      "status": "A",
+      "category": "canonical-mac-originals-and-review-documents",
+      "decision": "Preserve on exact canonical Mac ancestor; no Windows runtime/acceptance substitution.",
+      "mac": {
+        "mode": "100644",
+        "type": "blob",
+        "gitBlob": "69ebbc2c1572b888bdac74aa6d452a68fe7f715e",
+        "bytes": 7367
+      },
+      "windows": null,
+      "wasAlreadyInPriorBd55Delta": false,
+      "changedAfterBd55": true
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-source17-integration/sidebar-author-reader.log",
+      "status": "A",
+      "category": "canonical-mac-originals-and-review-documents",
+      "decision": "Preserve on exact canonical Mac ancestor; no Windows runtime/acceptance substitution.",
+      "mac": {
+        "mode": "100644",
+        "type": "blob",
+        "gitBlob": "d0f9e74909979baa71a7f79ebd9d9f10cdf83f90",
+        "bytes": 2381
+      },
+      "windows": null,
+      "wasAlreadyInPriorBd55Delta": false,
+      "changedAfterBd55": true
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-source17-integration/sidebar-retained-clip.log",
+      "status": "A",
+      "category": "canonical-mac-originals-and-review-documents",
+      "decision": "Preserve on exact canonical Mac ancestor; no Windows runtime/acceptance substitution.",
+      "mac": {
+        "mode": "100644",
+        "type": "blob",
+        "gitBlob": "f7b3514a16533013f26ddd882a25e05f1e2fcf22",
+        "bytes": 2145
+      },
+      "windows": null,
+      "wasAlreadyInPriorBd55Delta": false,
+      "changedAfterBd55": true
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-source17-integration/sidebar-retained-escape.log",
+      "status": "A",
+      "category": "canonical-mac-originals-and-review-documents",
+      "decision": "Preserve on exact canonical Mac ancestor; no Windows runtime/acceptance substitution.",
+      "mac": {
+        "mode": "100644",
+        "type": "blob",
+        "gitBlob": "19e085384132bffbe29c147ab2f59d93a4d6e227",
+        "bytes": 730
+      },
+      "windows": null,
+      "wasAlreadyInPriorBd55Delta": false,
+      "changedAfterBd55": true
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-source17-integration/sidebar-root-node.log",
+      "status": "A",
+      "category": "canonical-mac-originals-and-review-documents",
+      "decision": "Preserve on exact canonical Mac ancestor; no Windows runtime/acceptance substitution.",
+      "mac": {
+        "mode": "100644",
+        "type": "blob",
+        "gitBlob": "dbf1b10e604c2269e7e19eee07cac4fe85c0d3f5",
+        "bytes": 816
+      },
+      "windows": null,
+      "wasAlreadyInPriorBd55Delta": false,
+      "changedAfterBd55": true
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-source17-integration/sidebar-root-reader.log",
+      "status": "A",
+      "category": "canonical-mac-originals-and-review-documents",
+      "decision": "Preserve on exact canonical Mac ancestor; no Windows runtime/acceptance substitution.",
+      "mac": {
+        "mode": "100644",
+        "type": "blob",
+        "gitBlob": "c9cdba44808fe2a7adbe6725b1f10fb9ba218421",
+        "bytes": 2381
+      },
+      "windows": null,
+      "wasAlreadyInPriorBd55Delta": false,
+      "changedAfterBd55": true
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-source17-integration/sidebar-root-review.json",
+      "status": "A",
+      "category": "canonical-mac-originals-and-review-documents",
+      "decision": "Preserve on exact canonical Mac ancestor; no Windows runtime/acceptance substitution.",
+      "mac": {
+        "mode": "100644",
+        "type": "blob",
+        "gitBlob": "ab7ea9002579427ab466443a48a18dbc2cf96533",
+        "bytes": 4102
+      },
+      "windows": null,
+      "wasAlreadyInPriorBd55Delta": false,
+      "changedAfterBd55": true
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-source17-owned-consent/README.md",
+      "status": "A",
+      "category": "canonical-mac-originals-and-review-documents",
+      "decision": "Preserve on exact canonical Mac ancestor; no Windows runtime/acceptance substitution.",
+      "mac": {
+        "mode": "100644",
+        "type": "blob",
+        "gitBlob": "96697f6cdf42ff9a75e4c9682dd158b477002650",
+        "bytes": 5056
+      },
+      "windows": null,
+      "wasAlreadyInPriorBd55Delta": false,
+      "changedAfterBd55": true
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-source17-owned-consent/node.log",
+      "status": "A",
+      "category": "canonical-mac-originals-and-review-documents",
+      "decision": "Preserve on exact canonical Mac ancestor; no Windows runtime/acceptance substitution.",
+      "mac": {
+        "mode": "100644",
+        "type": "blob",
+        "gitBlob": "4b90705ba9fbe364eb12a76911c25963be2d769e",
+        "bytes": 2772
+      },
+      "windows": null,
+      "wasAlreadyInPriorBd55Delta": false,
+      "changedAfterBd55": true
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-source17-owned-consent/python-consent.log",
+      "status": "A",
+      "category": "canonical-mac-originals-and-review-documents",
+      "decision": "Preserve on exact canonical Mac ancestor; no Windows runtime/acceptance substitution.",
+      "mac": {
+        "mode": "100644",
+        "type": "blob",
+        "gitBlob": "def0e6f25a2eb46b9f95b20df176bdca21e85584",
+        "bytes": 2607
+      },
+      "windows": null,
+      "wasAlreadyInPriorBd55Delta": false,
+      "changedAfterBd55": true
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-source17-owned-consent/python-retained.log",
+      "status": "A",
+      "category": "canonical-mac-originals-and-review-documents",
+      "decision": "Preserve on exact canonical Mac ancestor; no Windows runtime/acceptance substitution.",
+      "mac": {
+        "mode": "100644",
+        "type": "blob",
+        "gitBlob": "54922f903931e45e615ebf1584d68ff03e2e2390",
+        "bytes": 5481
+      },
+      "windows": null,
+      "wasAlreadyInPriorBd55Delta": false,
+      "changedAfterBd55": true
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-source17-owned-consent/receipt.json",
+      "status": "A",
+      "category": "canonical-mac-originals-and-review-documents",
+      "decision": "Preserve on exact canonical Mac ancestor; no Windows runtime/acceptance substitution.",
+      "mac": {
+        "mode": "100644",
+        "type": "blob",
+        "gitBlob": "2347d7bf666e0d2150c2f4be067fcc8334025ad1",
+        "bytes": 5115
+      },
+      "windows": null,
+      "wasAlreadyInPriorBd55Delta": false,
+      "changedAfterBd55": true
+    },
+    {
+      "path": "tools/fixtures/mouse665-sidebar-underlay-synthetic.json",
+      "status": "A",
+      "category": "mac-sidebar-underlay",
+      "decision": "Keep Mac clip/current-guest/partial-alpha composition schema on Mac side; Windows reference is opaque HWND/GDI and does not supply clip/underlay.",
+      "mac": {
+        "mode": "100644",
+        "type": "blob",
+        "gitBlob": "c0cc44d485d673e47e284da032634eaf5dfc5d2b",
+        "bytes": 117194,
+        "sha256": "ace5e9cf556d4cb7258572048f3ef145ebd2c64165185efe92a4a3fefb0649d2"
+      },
+      "windows": null,
+      "wasAlreadyInPriorBd55Delta": false,
+      "changedAfterBd55": true
+    },
+    {
+      "path": "tools/fixtures/mouse665-ui-source16-inventory.json",
+      "status": "A",
+      "category": "mac-ui-inventory",
+      "decision": "Mac130-file UI inventory is a distinct graph; keep Windows dedicated inventories and their required original receipts.",
+      "mac": {
+        "mode": "100644",
+        "type": "blob",
+        "gitBlob": "5cfd4921392f206262696833b51d01ad1312ff4d",
+        "bytes": 29906,
+        "sha256": "a0e31635dc883a6b22d1800e5d266fca878603c12fb8e575370fcf82fd560c85"
+      },
+      "windows": null,
+      "wasAlreadyInPriorBd55Delta": true,
+      "changedAfterBd55": false
+    },
+    {
+      "path": "tools/mouse-notebook-ui-check.cjs",
+      "status": "M",
+      "category": "shared-notebook-already-adapted",
+      "decision": "Retain reviewed Windows platform selectors/admission/host labels and existing checker; no badge removal already present.",
+      "mac": {
+        "mode": "100644",
+        "type": "blob",
+        "gitBlob": "ca36514497dff12229e7dbefb4ba06ad9128edb5",
+        "bytes": 32782,
+        "sha256": "3be4776130644015fada8db81a16ce82a098958798f74f7b9ae98356881dc3ba"
+      },
+      "windows": {
+        "mode": "100644",
+        "type": "blob",
+        "gitBlob": "9eb4f93bd07e900df44c0d0f0bb05599e66fcb15",
+        "bytes": 33016,
+        "sha256": "5eb2f5f56500ee5e4cf6da64e62953d52ba46f1c57b632e7ad020a0fc1bd23a5"
+      },
+      "wasAlreadyInPriorBd55Delta": true,
+      "changedAfterBd55": false
+    },
+    {
+      "path": "tools/mouse665-account-upgrade-evidence.py",
+      "status": "M",
+      "category": "mac-owned-keychain-consent",
+      "decision": "Mac signed64 fixture opt-in scope/Swift observer and original consent ledger remain Mac-specific; preserve Windows signed56/DPAPI/kernel/account-upgrade proof.",
+      "mac": {
+        "mode": "100644",
+        "type": "blob",
+        "gitBlob": "4c3f26e82b79a6f829db0c4cfcdf22cef127a781",
+        "bytes": 22374,
+        "sha256": "5015c6aecf496bb98bb49d41d272560415166b6292306447050dc8c979408cb9"
+      },
+      "windows": null,
+      "wasAlreadyInPriorBd55Delta": false,
+      "changedAfterBd55": true
+    },
+    {
+      "path": "tools/mouse665-account-upgrade.cjs",
+      "status": "M",
+      "category": "mac-owned-keychain-consent",
+      "decision": "Mac signed64 fixture opt-in scope/Swift observer and original consent ledger remain Mac-specific; preserve Windows signed56/DPAPI/kernel/account-upgrade proof.",
+      "mac": {
+        "mode": "100644",
+        "type": "blob",
+        "gitBlob": "243738ba0bae60df37a13e94c52a8a5ffe17acbf",
+        "bytes": 36944,
+        "sha256": "27cb19bb6d8458e94b1f3d6b598f22fa79315fcde4903896ece72e91898b89b9"
+      },
+      "windows": null,
+      "wasAlreadyInPriorBd55Delta": false,
+      "changedAfterBd55": true
+    },
+    {
+      "path": "tools/mouse665-account-upgrade.py",
+      "status": "M",
+      "category": "mac-owned-keychain-consent",
+      "decision": "Mac signed64 fixture opt-in scope/Swift observer and original consent ledger remain Mac-specific; preserve Windows signed56/DPAPI/kernel/account-upgrade proof.",
+      "mac": {
+        "mode": "100644",
+        "type": "blob",
+        "gitBlob": "375bcb3c55b5907ce9c82789ab66bfb120eabc6c",
+        "bytes": 21851,
+        "sha256": "3c24b234164be6fc709d381e1d1e84efb998ef29240fa6a2ea0a00be13b3ec72"
+      },
+      "windows": null,
+      "wasAlreadyInPriorBd55Delta": false,
+      "changedAfterBd55": true
+    },
+    {
+      "path": "tools/mouse665-account-upgrade.test.cjs",
+      "status": "M",
+      "category": "mac-owned-keychain-consent",
+      "decision": "Mac signed64 fixture opt-in scope/Swift observer and original consent ledger remain Mac-specific; preserve Windows signed56/DPAPI/kernel/account-upgrade proof.",
+      "mac": {
+        "mode": "100644",
+        "type": "blob",
+        "gitBlob": "afe33ab784ab5faecde51801a82b7642ba49d0e3",
+        "bytes": 17648,
+        "sha256": "92ce4ddf396bf69005818198f9e31dfd3c74929080070f90c6e55c0c1b2b9a3b"
+      },
+      "windows": null,
+      "wasAlreadyInPriorBd55Delta": false,
+      "changedAfterBd55": true
+    },
+    {
+      "path": "tools/mouse665-fullscreen-evidence.py",
+      "status": "M",
+      "category": "mac-sidebar-underlay",
+      "decision": "Keep Mac clip/current-guest/partial-alpha composition schema on Mac side; Windows reference is opaque HWND/GDI and does not supply clip/underlay.",
+      "mac": {
+        "mode": "100644",
+        "type": "blob",
+        "gitBlob": "0d5e18aa220165ebeaacc57954b4402a781f0927",
+        "bytes": 40161,
+        "sha256": "359fa0f2a9d89e46523aecbe7171b9134fc62f2a979e950a88e9f4ef6acef8ac"
+      },
+      "windows": null,
+      "wasAlreadyInPriorBd55Delta": false,
+      "changedAfterBd55": true
+    },
+    {
+      "path": "tools/mouse665-keychain-consent-evidence.py",
+      "status": "A",
+      "category": "mac-owned-keychain-consent",
+      "decision": "Mac signed64 fixture opt-in scope/Swift observer and original consent ledger remain Mac-specific; preserve Windows signed56/DPAPI/kernel/account-upgrade proof.",
+      "mac": {
+        "mode": "100644",
+        "type": "blob",
+        "gitBlob": "b0fcfd090e49dcc15c560f435c98a5610b04c427",
+        "bytes": 17244,
+        "sha256": "107651705f3065e95b272aeef18de36296ef3d8d22837075010c2e4247c88691"
+      },
+      "windows": null,
+      "wasAlreadyInPriorBd55Delta": false,
+      "changedAfterBd55": true
+    },
+    {
+      "path": "tools/mouse665-keychain-consent.cjs",
+      "status": "A",
+      "category": "mac-owned-keychain-consent",
+      "decision": "Mac signed64 fixture opt-in scope/Swift observer and original consent ledger remain Mac-specific; preserve Windows signed56/DPAPI/kernel/account-upgrade proof.",
+      "mac": {
+        "mode": "100644",
+        "type": "blob",
+        "gitBlob": "810bdbe991e006f922774a31b60838fe70e68a34",
+        "bytes": 15500,
+        "sha256": "1519e1a54d940a1837b2320ce800d190e5670f4e415d05a4a16579b185767f22"
+      },
+      "windows": null,
+      "wasAlreadyInPriorBd55Delta": false,
+      "changedAfterBd55": true
+    },
+    {
+      "path": "tools/mouse665-keychain-consent.py",
+      "status": "A",
+      "category": "mac-owned-keychain-consent",
+      "decision": "Mac signed64 fixture opt-in scope/Swift observer and original consent ledger remain Mac-specific; preserve Windows signed56/DPAPI/kernel/account-upgrade proof.",
+      "mac": {
+        "mode": "100644",
+        "type": "blob",
+        "gitBlob": "841ee1647bbbb04fee8f8c31682f24d04cfc377b",
+        "bytes": 16916,
+        "sha256": "1a4791251acd4b497c7bedbd4fc69748fabb73610be7e2319840b1b144090b09"
+      },
+      "windows": null,
+      "wasAlreadyInPriorBd55Delta": false,
+      "changedAfterBd55": true
+    },
+    {
+      "path": "tools/mouse665-keychain-consent.swift",
+      "status": "A",
+      "category": "mac-owned-keychain-consent",
+      "decision": "Mac signed64 fixture opt-in scope/Swift observer and original consent ledger remain Mac-specific; preserve Windows signed56/DPAPI/kernel/account-upgrade proof.",
+      "mac": {
+        "mode": "100644",
+        "type": "blob",
+        "gitBlob": "b478828d7fcf371a94956b96a750a0bb43012a09",
+        "bytes": 40660,
+        "sha256": "bcdd02defdc8dd7c017cd87fb5d85cfffc736c8a5c99580dce876b4468b36d8c"
+      },
+      "windows": null,
+      "wasAlreadyInPriorBd55Delta": false,
+      "changedAfterBd55": true
+    },
+    {
+      "path": "tools/mouse665-keychain-consent.test.cjs",
+      "status": "A",
+      "category": "mac-owned-keychain-consent",
+      "decision": "Mac signed64 fixture opt-in scope/Swift observer and original consent ledger remain Mac-specific; preserve Windows signed56/DPAPI/kernel/account-upgrade proof.",
+      "mac": {
+        "mode": "100644",
+        "type": "blob",
+        "gitBlob": "b7497e3539c91ba5c42cf5fd8c49eaa9e25721f8",
+        "bytes": 12824,
+        "sha256": "633d9905b94046027bec3083f8f21800783ae24d9c8038141164b5d2d2fac097"
+      },
+      "windows": null,
+      "wasAlreadyInPriorBd55Delta": false,
+      "changedAfterBd55": true
+    },
+    {
+      "path": "tools/mouse665-macos-core.py",
+      "status": "M",
+      "category": "mac-ui-inventory",
+      "decision": "Mac130-file UI inventory is a distinct graph; keep Windows dedicated inventories and their required original receipts.",
+      "mac": {
+        "mode": "100644",
+        "type": "blob",
+        "gitBlob": "1ece0fade2aabeaf72558aab62dfe8d981af7f8d",
+        "bytes": 128049,
+        "sha256": "ebea5cc1cec89d069ddf5e342ea1871203caf543d5cd15c3167616da70025eeb"
+      },
+      "windows": null,
+      "wasAlreadyInPriorBd55Delta": true,
+      "changedAfterBd55": false
+    },
+    {
+      "path": "tools/mouse665-macos-native.py",
+      "status": "M",
+      "category": "mac-workflow-and-source-closure",
+      "decision": "Mac workflow/owned source fingerprints retain their exact Mac graph; final Windows workflow/fingerprint graph remains separately mandatory.",
+      "mac": {
+        "mode": "100644",
+        "type": "blob",
+        "gitBlob": "672f2ffbfce542cb1026ae747a242b4d97830f32",
+        "bytes": 12304,
+        "sha256": "ef9fa4abdbc0e8ad6d33336b5f163d8127314757eeb83e590577948e015cd338"
+      },
+      "windows": null,
+      "wasAlreadyInPriorBd55Delta": true,
+      "changedAfterBd55": true
+    },
+    {
+      "path": "tools/mouse665-owner-native.py",
+      "status": "M",
+      "category": "mac-sidebar-underlay",
+      "decision": "Keep Mac clip/current-guest/partial-alpha composition schema on Mac side; Windows reference is opaque HWND/GDI and does not supply clip/underlay.",
+      "mac": {
+        "mode": "100644",
+        "type": "blob",
+        "gitBlob": "5a31c313451e14c6b0c26cb00ae5655f940a5e23",
+        "bytes": 17793,
+        "sha256": "39f09bddb084903c6302d8d5ec711946a1d31544e3ba7fef8a2aa2c01ad47943"
+      },
+      "windows": null,
+      "wasAlreadyInPriorBd55Delta": false,
+      "changedAfterBd55": true
+    },
+    {
+      "path": "tools/mouse665-sidebar-underlay-evidence.py",
+      "status": "A",
+      "category": "mac-sidebar-underlay",
+      "decision": "Keep Mac clip/current-guest/partial-alpha composition schema on Mac side; Windows reference is opaque HWND/GDI and does not supply clip/underlay.",
+      "mac": {
+        "mode": "100644",
+        "type": "blob",
+        "gitBlob": "608788dfc0a8d9476f1f161e3e107deb1630820f",
+        "bytes": 21917,
+        "sha256": "71aa621c5a5220eccb49cd82cd837c7a6c6b257947af8a60d95ef6061738da89"
+      },
+      "windows": null,
+      "wasAlreadyInPriorBd55Delta": false,
+      "changedAfterBd55": true
+    },
+    {
+      "path": "tools/test_mouse665_account_upgrade_evidence.py",
+      "status": "M",
+      "category": "mac-owned-keychain-consent",
+      "decision": "Mac signed64 fixture opt-in scope/Swift observer and original consent ledger remain Mac-specific; preserve Windows signed56/DPAPI/kernel/account-upgrade proof.",
+      "mac": {
+        "mode": "100644",
+        "type": "blob",
+        "gitBlob": "867fb5324448e35ed683a639826633102d31f4c8",
+        "bytes": 19555,
+        "sha256": "53af278dc7c2e7a3b6e8cd16b014229bf7254dd8358ca61ab484493f9603fca6"
+      },
+      "windows": null,
+      "wasAlreadyInPriorBd55Delta": false,
+      "changedAfterBd55": true
+    },
+    {
+      "path": "tools/test_mouse665_keychain_consent.py",
+      "status": "A",
+      "category": "mac-owned-keychain-consent",
+      "decision": "Mac signed64 fixture opt-in scope/Swift observer and original consent ledger remain Mac-specific; preserve Windows signed56/DPAPI/kernel/account-upgrade proof.",
+      "mac": {
+        "mode": "100644",
+        "type": "blob",
+        "gitBlob": "127c31bf1b963078f892acc5599469f54231254b",
+        "bytes": 18210,
+        "sha256": "b42eac0f5006a37c12e4e5f13c67006dbf45e6f93049719eb795dd60138bdb2f"
+      },
+      "windows": null,
+      "wasAlreadyInPriorBd55Delta": false,
+      "changedAfterBd55": true
+    },
+    {
+      "path": "tools/test_mouse665_sidebar_underlay.py",
+      "status": "A",
+      "category": "mac-sidebar-underlay",
+      "decision": "Keep Mac clip/current-guest/partial-alpha composition schema on Mac side; Windows reference is opaque HWND/GDI and does not supply clip/underlay.",
+      "mac": {
+        "mode": "100644",
+        "type": "blob",
+        "gitBlob": "cf01523d90d91bd1352affac87a1fd4cd4d63c83",
+        "bytes": 20162,
+        "sha256": "ca90bdccc39f60f8e7cc324e03ce92a294d1f1637b70ce07ace41a08b030962e"
+      },
+      "windows": null,
+      "wasAlreadyInPriorBd55Delta": false,
+      "changedAfterBd55": true
+    },
+    {
+      "path": "tools/test_mouse665_ui_inventory.py",
+      "status": "A",
+      "category": "mac-ui-inventory",
+      "decision": "Mac130-file UI inventory is a distinct graph; keep Windows dedicated inventories and their required original receipts.",
+      "mac": {
+        "mode": "100644",
+        "type": "blob",
+        "gitBlob": "dbd9be4c135d3dd9d38042f4f94188f84cca07a7",
+        "bytes": 5657,
+        "sha256": "a5c6a8724a2a796479ea6e41b275e6d8ce499743fa58bc3283058d98a169f7d6"
+      },
+      "windows": null,
+      "wasAlreadyInPriorBd55Delta": true,
+      "changedAfterBd55": false
+    }
+  ]
+}

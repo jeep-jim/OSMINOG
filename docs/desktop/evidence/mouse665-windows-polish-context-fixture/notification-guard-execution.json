@@ -1,0 +1,22 @@
+{
+  "schema": 1,
+  "command": [
+    "python",
+    "-B",
+    "-m",
+    "unittest",
+    "-v",
+    "test_mouse665_windows_native_contracts.Windows65NativeContracts.test_windows_643_view_sync_bridge_refuses_missing_or_early_gesture_notification"
+  ],
+  "cwd": "/mouse65-artifacts/windows65-polish-fixture/tools",
+  "startedAt": "2026-12-08T15:34:37.902565+00:00",
+  "elapsedSeconds": 0.366,
+  "returncode": 0,
+  "log": {
+    "bytes": 330,
+    "sha256": "31b10b9e00a25309dc783cdbff4f5248669d25ab7737bc37f7d3ddd387df446f"
+  },
+  "scope": "Only the newly added guard after correcting its containing class; five original methods were not repeated.",
+  "wholePreflight": false,
+  "nativeActions": false
+}

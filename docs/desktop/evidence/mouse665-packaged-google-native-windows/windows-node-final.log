@@ -1,0 +1,29 @@
+✔ the puzzle and pins sit before the window layout controls (2.443919ms)
+✔ build and IPC isolate the manager to the persistent page session and trusted shell (1.153587ms)
+✔ extensions entry remains visible and opens while the initial state is still loading on Mac and Windows (14.12231ms)
+✔ extensions entry survives a failed initial state and retries when reopened on Mac and Windows (7.136915ms)
+✔ extensions entry stays private and refreshes after a private transition overlaps an unfinished state on Mac and Windows (3.550415ms)
+✔ Desktop installed cards retain a named icon and a separate action row; pinned icons use the same safe resource · darwin (2.653515ms)
+✔ Desktop installed cards retain a named icon and a separate action row; pinned icons use the same safe resource · win32 (1.82037ms)
+✔ Desktop icons fail to an explicit puzzle when a verified resource cannot decode, while remote image URLs never load · darwin (2.104549ms)
+✔ Desktop icons fail to an explicit puzzle when a verified resource cannot decode, while remote image URLs never load · win32 (3.28145ms)
+✔ Desktop disabled and failed extensions keep identity but cannot open or expose settings · darwin (1.635772ms)
+✔ Desktop disabled and failed extensions keep identity but cannot open or expose settings · win32 (1.324373ms)
+✔ the browser install control appears only for a verified current store page and reports the real result (2.460655ms)
+✔ store installation consumes one UI request while busy and rejects a stale selected tab (1.624606ms)
+✔ late store context cannot reopen a closed manager or reappear in private mode (1.378946ms)
+✔ restoration errors remain distinct from disabled extensions and explain reinstall in RU and EN (2.067142ms)
+✔ trusted managed extension guest reuses a pane tab and cannot persist, navigate or grant permissions (7.11425ms)
+✔ a missing extension view getter alone never proves destruction of its retained WebContents (1.186246ms)
+✔ Windows extension card and pin calls use the strict native capture wrapper and its common ledger (3.430604ms)
+✔ Windows extension capture keeps option refusals and propagates native acquisition failure without evidence (2.804973ms)
+✔ installed default proof binds the signed packaged bytes to the actual persistent-session identity (1172.648686ms)
+✔ Google popup observation only reads the real extension runtime and packaged DOM (1.268209ms)
+ℹ tests 21
+ℹ suites 0
+ℹ pass 21
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1375.581491

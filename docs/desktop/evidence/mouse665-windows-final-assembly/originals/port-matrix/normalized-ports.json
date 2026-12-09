@@ -1,0 +1,133 @@
+{
+  "rows": [
+    {
+      "path": "desktop/mouse/extensions.js",
+      "mac": {
+        "ref": "2f76514f684e556b260f61ec2296831017306d2e",
+        "path": "desktop/mouse/extensions.js",
+        "bytes": 13213,
+        "sha256": "938254f3f6bc76942874573b60613aa7582f6192db88bc09b58c8c6a0e873123",
+        "gitBlob": "86bc269801775306a4daf4fca35506d011f9bb79"
+      },
+      "windows": {
+        "ref": "590ffcef4426a73d904ca66beedc3ec12a19218f",
+        "path": "desktop/mouse/extensions.js",
+        "bytes": 13231,
+        "sha256": "ba243f8c5c777b5a7a65ec737fcbd808612d434f98b586766d842ea30044e88c",
+        "gitBlob": "b8db04e71ef955157d1a122b08c6d90b3e9cb668"
+      },
+      "explicitPlatformNormalizations": [
+        {
+          "from": "['darwin','win32'].includes(N.platform)",
+          "to": "N.platform==='darwin'",
+          "count": 1
+        }
+      ],
+      "exactAfterNormalization": true
+    },
+    {
+      "path": "desktop/mouse/extensions.css",
+      "mac": {
+        "ref": "2f76514f684e556b260f61ec2296831017306d2e",
+        "path": "desktop/mouse/extensions.css",
+        "bytes": 4691,
+        "sha256": "7c1d6e2ee1d14b5898c70fa80ac3519fb7e8cd5e24928c292f3d45a2ca680352",
+        "gitBlob": "8f7e5f19a52aa62c24ddd114582e1f3eb5008b8a"
+      },
+      "windows": {
+        "ref": "590ffcef4426a73d904ca66beedc3ec12a19218f",
+        "path": "desktop/mouse/extensions.css",
+        "bytes": 5258,
+        "sha256": "4289ce88f56609b349739bff500a8115cbcaf2a7417feb46c720ba9b82c1ee89",
+        "gitBlob": "f8c26e477a3d38e3fab636cc63d23c5866ddb90b"
+      },
+      "explicitPlatformNormalizations": [
+        {
+          "from": ":root:is([data-platform=darwin],[data-platform=win32])",
+          "to": ":root[data-platform=darwin]",
+          "count": 21
+        }
+      ],
+      "exactAfterNormalization": true
+    },
+    {
+      "path": "desktop/mouse-web-store-manager.cjs",
+      "mac": {
+        "ref": "2f76514f684e556b260f61ec2296831017306d2e",
+        "path": "desktop/mouse-web-store-manager.cjs",
+        "bytes": 17418,
+        "sha256": "cfd841488d0a63656e8578387761ba9b59dc321fdabce3f3a4064f912f810efa",
+        "gitBlob": "a7fe2d30b53da16f7d6b5ae05bb2f0da2409ff4e"
+      },
+      "windows": {
+        "ref": "590ffcef4426a73d904ca66beedc3ec12a19218f",
+        "path": "desktop/mouse-web-store-manager.cjs",
+        "bytes": 17490,
+        "sha256": "8dd5842cdb131e3d42325fd1cd4cf6dc86fd415a9435be8111afedf4cb899788",
+        "gitBlob": "71a83ad869dde4dbbc55fc61a385901bf7687bc5"
+      },
+      "explicitPlatformNormalizations": [
+        {
+          "from": "['darwin','win32'].includes(platform)",
+          "to": "platform==='darwin'",
+          "count": 4
+        }
+      ],
+      "exactAfterNormalization": true
+    },
+    {
+      "path": "desktop/mouse/start.css",
+      "mac": {
+        "ref": "2f76514f684e556b260f61ec2296831017306d2e",
+        "path": "desktop/mouse/start.css",
+        "bytes": 14497,
+        "sha256": "67682976fba7db9601711bf5c3780f19edff49613ee2c19e9df1468bc16f2546",
+        "gitBlob": "fa57a835cd40ed2a219077b71c7435d6ae201583"
+      },
+      "windows": {
+        "ref": "590ffcef4426a73d904ca66beedc3ec12a19218f",
+        "path": "desktop/mouse/start.css",
+        "bytes": 14578,
+        "sha256": "0112468a118a4fac407348fcafe5aa8518fc9871576d5cb33dda458e19b43d63",
+        "gitBlob": "bfdfe68bf19e15d1ffa0deb090fe89bf7f9f0cdd"
+      },
+      "explicitPlatformNormalizations": [
+        {
+          "from": ":root:is([data-platform=darwin],[data-platform=win32])",
+          "to": ":root[data-platform=darwin]",
+          "count": 3
+        }
+      ],
+      "exactAfterNormalization": true
+    },
+    {
+      "path": "desktop/mouse/start-icons.js",
+      "mac": {
+        "ref": "2f76514f684e556b260f61ec2296831017306d2e",
+        "path": "desktop/mouse/start-icons.js",
+        "bytes": 3994,
+        "sha256": "f65a9ee6c0a47e97dc24ff75c1259b33ad87d0d6a2e0c0fd8233634155d7d087",
+        "gitBlob": "d708bb0404a5f4aad2da7c3412767874153a30b9"
+      },
+      "windows": {
+        "ref": "590ffcef4426a73d904ca66beedc3ec12a19218f",
+        "path": "desktop/mouse/start-icons.js",
+        "bytes": 4012,
+        "sha256": "d003df71519904a05903ed91ccc0cc855eaa310d365f8b97aeaa259fb5be27d1",
+        "gitBlob": "8e30b6dfc1258741531d7efeb5be2d1f753a1e7c"
+      },
+      "explicitPlatformNormalizations": [
+        {
+          "from": "['darwin','win32'].includes(platform)",
+          "to": "platform==='darwin'",
+          "count": 1
+        }
+      ],
+      "exactAfterNormalization": true
+    }
+  ],
+  "indexHTMLDifferenceOnly": "<title>Mouse Browser</title> -> <title>Mouse</title>",
+  "bootstrapUnknownPrivacyTestsPresentForBothPlatforms": true,
+  "startJSExact": true,
+  "startFeatureUnchangedMac18To19": true
+}

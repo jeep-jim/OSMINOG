@@ -1,0 +1,395 @@
+{
+  "schema": 1,
+  "verdict": "CLOSED_NO_PROVEN_STATIC_BLOCKER",
+  "scope": "Read-only owner inventory and P4/R4/Q4/T4 closure for eight added Windows temperature artifacts; not native acceptance.",
+  "source": "2bc89cd53079531614bd8b5751049fa47b1debfb",
+  "sourceFiles": [
+    {
+      "file": "tools/mouse665-windows-owner-native.py",
+      "size": 23648,
+      "sha256": "1ebe9545dd325b02e8c3fd36583bc4a3905fdf3681bbe4da4f9ec854a9195d60"
+    },
+    {
+      "file": "tools/mouse665-windows-owner-evidence.py",
+      "size": 47779,
+      "sha256": "a0223a76a19129f98a3e52af20d1287a5340c79552927d053455397a57ef7083"
+    },
+    {
+      "file": "tools/mouse665-windows-theme-temperatures-evidence.py",
+      "size": 26421,
+      "sha256": "ea2235ab6168929b268722564ce09adeb40996019757faf38a76dbfef72999a2"
+    },
+    {
+      "file": "tools/mouse665-windows-workspace-restore-native.py",
+      "size": 11509,
+      "sha256": "dc3dc1bd7ad920c2857ef1f13d54611c5f59b0feaffeef481f5d6175c391a3b1"
+    },
+    {
+      "file": "tools/mouse665-windows-common.py",
+      "size": 20305,
+      "sha256": "420d695e895f6a6075a7895ed25c8bef72fb3663d0a269c6aa47e0d410bffc1c"
+    },
+    {
+      "file": "tools/mouse665-windows-owner-fixture.cjs",
+      "size": 6819,
+      "sha256": "855119d03e6ad4160b17ca0e7ad2f7880844f77d4bd721d8f4a9be9c8721ee5d"
+    },
+    {
+      "file": "desktop/mouse-665-windows-owner-smoke.cjs",
+      "size": 7304,
+      "sha256": "f8628eef2adabd287c311f3314c1b4c3e91d9725865e40b744258c55796d96ee"
+    },
+    {
+      "file": "desktop/mouse-665-windows-account-smoke.cjs",
+      "size": 25790,
+      "sha256": "357237d42555598696507524d76958cd66a150adb04e35d04cff7a2d196b5eec"
+    },
+    {
+      "file": "desktop/mouse-665-windows-passwords-smoke.cjs",
+      "size": 13402,
+      "sha256": "6430d304a10e521aa1c532daaaaaec0d5e52af094164e3e5c8cd7f21339b3a1e"
+    },
+    {
+      "file": "desktop/mouse-665-windows-fullscreen-smoke.cjs",
+      "size": 39203,
+      "sha256": "8752ecec933f24270d97ee9f5cbb3330e8e29f34823ef1b5920e1f99c100ae49"
+    },
+    {
+      "file": "desktop/mouse-665-windows-gesture-smoke.cjs",
+      "size": 29737,
+      "sha256": "3e3c5c079d1080573db7a4d6f111193de751dd39b6b739bb5fb25649fcd15e7a"
+    },
+    {
+      "file": "desktop/mouse-665-windows-system-menu-capture-smoke.cjs",
+      "size": 16892,
+      "sha256": "91a89e6a565bf638eb3da26a210d9232a245e63a28b7157fd55ef961d7c61539"
+    },
+    {
+      "file": "desktop/mouse-665-windows-workspace-restore-smoke.cjs",
+      "size": 42501,
+      "sha256": "9156f9f5f99c0fc42f5154904023af3023d15be88b3e41a43199aa097e2e264f"
+    },
+    {
+      "file": "desktop/mouse-665-windows-theme-temperatures-smoke.cjs",
+      "size": 20116,
+      "sha256": "ac4041b649809c98f8edd38b0ed6e8f3d060e9e2300ee2560b8a47b86dd43249"
+    },
+    {
+      "file": "desktop/mouse-631-smoke-helpers.cjs",
+      "size": 24671,
+      "sha256": "e4125d27d4908c4d7685eb0736daaf7078564c2bed21ef34c4dd89a697fd082d"
+    }
+  ],
+  "inventory": {
+    "mode": "Static ordinary successful producer paths, including owner-summary.json; no claim about future diagnostic files or compressed byte sizes.",
+    "categories": {
+      "owner-process-startup-fixture-summary": {
+        "count": 24,
+        "names": [
+          "owner-fixture.json",
+          "owner-fixture.log",
+          "owner-guest-read-avatar.json",
+          "owner-guest-read-entry.json",
+          "owner-guest-read-exit.json",
+          "owner-guest-read-observed.json",
+          "owner-guest-read-termination.json",
+          "owner-guest-read.json",
+          "owner-read-entry.json",
+          "owner-read-exit.json",
+          "owner-read-observed.json",
+          "owner-read-termination.json",
+          "owner-read.json",
+          "owner-read.log",
+          "owner-summary.json",
+          "owner-write-avatar.json",
+          "owner-write-entry.json",
+          "owner-write-exit.json",
+          "owner-write-observed.json",
+          "owner-write-termination.json",
+          "owner-write-welcome.json",
+          "owner-write.json",
+          "owner-write.log",
+          "package-inspection.json"
+        ]
+      },
+      "account": {
+        "count": 7,
+        "names": [
+          "account665-guest-read.json",
+          "account665-guest-read.png",
+          "account665-logout-request.json",
+          "account665-read.json",
+          "account665-read.png",
+          "account665-write.json",
+          "account665-write.png"
+        ]
+      },
+      "passwords": {
+        "count": 5,
+        "names": [
+          "password65-after-view-closed.png",
+          "password65-read.json",
+          "password65-save-confirmation.png",
+          "password65-view-key.png",
+          "password65-write.json"
+        ]
+      },
+      "fullscreen": {
+        "count": 23,
+        "names": [
+          "mouse-631-665-fullscreen-geometry.json",
+          "mouse665-fullscreen-design-in-pane-fullscreen-display.png",
+          "mouse665-fullscreen-design-in-pane-fullscreen.png",
+          "mouse665-fullscreen-design-in-window-fullscreen-display.png",
+          "mouse665-fullscreen-design-in-window-fullscreen.png",
+          "mouse665-fullscreen-hundred-display.png",
+          "mouse665-fullscreen-hundred-shell.png",
+          "mouse665-fullscreen-hundred.png",
+          "mouse665-fullscreen-outside-preview.jpg",
+          "mouse665-fullscreen-sidebar-preview-display.png",
+          "mouse665-fullscreen-sidebar-preview-shell.png",
+          "mouse665-fullscreen-sidebar-preview.png",
+          "mouse665-fullscreen-thirteen-dark-display.png",
+          "mouse665-fullscreen-thirteen-dark-shell.png",
+          "mouse665-fullscreen-thirteen-dark.png",
+          "mouse665-fullscreen-thirteen-light-display.png",
+          "mouse665-fullscreen-thirteen-light-shell.png",
+          "mouse665-fullscreen-thirteen-light.png",
+          "mouse665-fullscreen-video-escape-display.png",
+          "mouse665-fullscreen-video-escape.png",
+          "mouse665-fullscreen-website-display.png",
+          "mouse665-fullscreen-website.png",
+          "mouse665-fullscreen.json"
+        ]
+      },
+      "gestures": {
+        "count": 15,
+        "names": [
+          "mouse-631-665-gestures-geometry.json",
+          "mouse665-gestures-nora-display.png",
+          "mouse665-gestures-nora-shell.png",
+          "mouse665-gestures-nora-wheel-display.png",
+          "mouse665-gestures-nora-wheel-shell.png",
+          "mouse665-gestures-nora-wheel.png",
+          "mouse665-gestures-nora.png",
+          "mouse665-gestures-peek-0.jpg",
+          "mouse665-gestures-peek-1.jpg",
+          "mouse665-gestures-peek-2.jpg",
+          "mouse665-gestures-peek-3.jpg",
+          "mouse665-gestures-wheel-label-display.png",
+          "mouse665-gestures-wheel-label-shell.png",
+          "mouse665-gestures-wheel-label.png",
+          "mouse665-gestures.json"
+        ]
+      },
+      "workspace": {
+        "count": 28,
+        "names": [
+          "workspace65-a-cancel-dialog-display.png",
+          "workspace65-a-cancel-dialog.png",
+          "workspace65-a-offer.png",
+          "workspace65-a-restore-dialog-display.png",
+          "workspace65-a-restore-dialog.png",
+          "workspace65-a-restored.png",
+          "workspace65-a-vault-before.json",
+          "workspace65-b-before-logout.png",
+          "workspace65-b-closed-files.json",
+          "workspace65-b-entry.json",
+          "workspace65-b-exit.json",
+          "workspace65-b-observed.json",
+          "workspace65-b-termination.json",
+          "workspace65-b.json",
+          "workspace65-native-cancel-input.json",
+          "workspace65-native-restore-input.json",
+          "workspace65-native.log",
+          "workspace65-restored-a-entry.json",
+          "workspace65-restored-a-exit.json",
+          "workspace65-restored-a-observed.json",
+          "workspace65-restored-a-termination.json",
+          "workspace65-restored-a.json",
+          "workspace65-return-a-closed-files.json",
+          "workspace65-return-a-entry.json",
+          "workspace65-return-a-exit.json",
+          "workspace65-return-a-observed.json",
+          "workspace65-return-a-termination.json",
+          "workspace65-return-a.json"
+        ]
+      },
+      "system-menu": {
+        "count": 21,
+        "names": [
+          "capture65-windows-system-menu-alt-ctrl-s-closed.png",
+          "capture65-windows-system-menu-alt-ctrl-s-frozen.png",
+          "capture65-windows-system-menu-alt-ctrl-s-menu-first.png",
+          "capture65-windows-system-menu-alt-ctrl-s-menu-second.png",
+          "capture65-windows-system-menu-alt-ctrl-s-screen.png",
+          "capture65-windows-system-menu-alt-repeat-ctrl-s-closed.png",
+          "capture65-windows-system-menu-alt-repeat-ctrl-s-frozen.png",
+          "capture65-windows-system-menu-alt-repeat-ctrl-s-menu-first.png",
+          "capture65-windows-system-menu-alt-repeat-ctrl-s-menu-second.png",
+          "capture65-windows-system-menu-alt-repeat-ctrl-s-screen.png",
+          "capture65-windows-system-menu-button-closed.png",
+          "capture65-windows-system-menu-button-frozen.png",
+          "capture65-windows-system-menu-button-menu-first.png",
+          "capture65-windows-system-menu-button-menu-second.png",
+          "capture65-windows-system-menu-button-screen.png",
+          "capture65-windows-system-menu-ctrl-alt-s-closed.png",
+          "capture65-windows-system-menu-ctrl-alt-s-frozen.png",
+          "capture65-windows-system-menu-ctrl-alt-s-menu-first.png",
+          "capture65-windows-system-menu-ctrl-alt-s-menu-second.png",
+          "capture65-windows-system-menu-ctrl-alt-s-screen.png",
+          "windows-system-menu-capture65.json"
+        ]
+      },
+      "theme-temperatures": {
+        "count": 8,
+        "names": [
+          "theme-temperatures65-read-dark.png",
+          "theme-temperatures65-read-glass.png",
+          "theme-temperatures65-read-light.png",
+          "theme-temperatures65-read.json",
+          "theme-temperatures65-write-dark.png",
+          "theme-temperatures65-write-glass.png",
+          "theme-temperatures65-write-light.png",
+          "theme-temperatures65-write.json"
+        ]
+      }
+    },
+    "beforeTemperature": 123,
+    "addedTemperature": 8,
+    "totalIncludingSummary": 131,
+    "maxFiles": 149,
+    "comparison": "len(paths) <= MAX_FILES; summary excluded only after count",
+    "spareFileSlots": 18,
+    "maxBytes": 134217728,
+    "futureBytesEstablished": false
+  },
+  "authorities": {
+    "P4": "44010e1b141cb13995d8aab24eac197b552ba495",
+    "R4": "633f0aa3b973f93dfaab18b3c4bd08647eab8622",
+    "Q4": "e4bac27dbfb68765d3cef1c4112edb1b75dafe03",
+    "T4": "5e9422b5b881df305fc18bddb6b82eb6a3d9d862",
+    "repository": "jeep-jim/OSMINOG-Releases",
+    "mappingReceipt": {
+      "file": "/tmp/mouse65-authority77-review-82v_9p2r/review.json",
+      "size": 25159,
+      "sha256": "7244410ca090149f63ff524061dc8089fc3cc8f2475cb88c9336405a4fb2d2d1"
+    },
+    "localReadOnlyBytesVerifiedAgainstPriorMap": [
+      {
+        "path": "tools/mouse665-windows-publish.py",
+        "old": {
+          "size": 74190,
+          "sha256": "14f6e10b8d7dcf5e9b59511db6f29ab31e764b028857553f8a3e2025fd5a1dc5",
+          "blob": "d176a32d3c853695a68b13200694f87d270b7e25"
+        },
+        "remote": {
+          "size": 74190,
+          "sha256": "14f6e10b8d7dcf5e9b59511db6f29ab31e764b028857553f8a3e2025fd5a1dc5",
+          "blob": "d176a32d3c853695a68b13200694f87d270b7e25"
+        },
+        "byteExact": true,
+        "onlyKnownBindingsChanged": true
+      },
+      {
+        "path": "tools/mouse665-windows-source-review.py",
+        "old": {
+          "size": 32029,
+          "sha256": "441b354c914b59f0dbd04a1f838552b7be7c9714c184a8a936a9a940b3880acd",
+          "blob": "ef9fc80815764c3fd38805720e6667467afbce9e"
+        },
+        "remote": {
+          "size": 32029,
+          "sha256": "578ad2454210727e38c179c8216aed1d98a61d6942d7155569f011313cd4f343",
+          "blob": "7fa95b623dd0c93c15a50dfa8ed2086f8b28ee39"
+        },
+        "byteExact": false,
+        "onlyKnownBindingsChanged": true
+      },
+      {
+        "path": "tools/mouse665-windows-publication-review.py",
+        "old": {
+          "size": 37832,
+          "sha256": "ca7134781fdb53c3ead192627c58e1af60a382f82b5204fb24b95ac2c60f30fa",
+          "blob": "822e1499f28e1793d846dbb87f785f0cd3874d7d"
+        },
+        "remote": {
+          "size": 37832,
+          "sha256": "9c05d3179282be4fee353196eb83accfd307f71f7d59d990fdd42a0653813544",
+          "blob": "1de18dfdabfc0e19effa6977996e06de1ea66569"
+        },
+        "byteExact": false,
+        "onlyKnownBindingsChanged": true
+      },
+      {
+        "path": "verify-mouse665-windows-publisher-proofs.py",
+        "old": {
+          "size": 12810,
+          "sha256": "bc3a8967e5c7b3f69585b388fb303829e7a4ae643e36edd516e147c80566d41c",
+          "blob": "7624d1581a9c22ec3362204fab1dc7631885d50d"
+        },
+        "remote": {
+          "size": 12810,
+          "sha256": "2bac84fc54c482dec7a67a34d4e449b03307a57378862dbe0738408f1a3dd59a",
+          "blob": "8119c27e20a9c2600506cd9c7e641373594b2615"
+        },
+        "byteExact": false,
+        "onlyKnownBindingsChanged": true
+      }
+    ]
+  },
+  "closure": [
+    {
+      "file": "tools/mouse665-windows-owner-native.py",
+      "functions": [
+        "inventory",
+        "verify"
+      ],
+      "finding": "Upper bound149 includes summary;128MiB remains. verify requires complete original inventory and then exact-source owner-evidence."
+    },
+    {
+      "file": "tools/mouse665-windows-owner-evidence.py",
+      "function": "verify",
+      "finding": "Temperature reader invoked unconditionally; helper order checked. No exact old owner.checks key set rejects the additional key."
+    },
+    {
+      "file": "tools/mouse665-windows-theme-temperatures-evidence.py",
+      "function": "verify",
+      "finding": "Both original mode JSON and all three PNG per mode required, with source/process/deadline binding and cross-restart validation."
+    },
+    {
+      "file": "tools/mouse665-windows-publish.py",
+      "function": "owner_verify",
+      "finding": "Calls exact-source owner verifier; returned summary must equal the entire original. Fixed77 minima do not bypass new source validation."
+    },
+    {
+      "file": "tools/mouse665-windows-source-review.py",
+      "function": "export_readbacks",
+      "finding": "All owner/*.json dynamically exported for both native source roots; includes both new temperatureJSON."
+    },
+    {
+      "file": "tools/mouse665-windows-publication-review.py",
+      "functions": [
+        "native_exports",
+        "verify_source_bundle"
+      ],
+      "finding": "All owner/*.json dynamically included for source and fresh; exact file-list closure derives from complete archive member inventories. Six PNG remain bound by raw ZIP/member hashes."
+    },
+    {
+      "file": "verify-mouse665-windows-publisher-proofs.py",
+      "function": "main",
+      "finding": "Fresh owner acceptance replays P.owner_verify; no independent stale temperature summary key or149 exact equality."
+    }
+  ],
+  "actions": {
+    "fileEdits": "This docs-only receipt; no source or authority edits.",
+    "testsRun": 0,
+    "artifactDownloads": 0,
+    "remoteWrites": 0,
+    "nativeRun": false
+  },
+  "limitations": [
+    "131 is the reviewed normal successful path count. Real native archive must still meet149 and128MiB; static review cannot establish future PNG compression or diagnose future leftover files.",
+    "Remote authority equivalence is bound to the original parent-verified15-file receipt; no duplicate remote fetch or authority refreeze."
+  ]
+}

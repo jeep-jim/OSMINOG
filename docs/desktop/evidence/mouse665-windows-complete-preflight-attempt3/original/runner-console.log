@@ -1,0 +1,19 @@
+{
+  "source": "9b9c1087a3c90a0a7d6b7bc534664ff3ac3729da",
+  "elapsedSeconds": 134.791,
+  "exitCode": 0,
+  "runnerExitCode": 0,
+  "exception": null,
+  "sourceFilesUnchanged": true,
+  "headUnchanged": true,
+  "treeUnchanged": true,
+  "executionCounts": {
+    "reportedTestExecutions": 1434,
+    "logsWithCounts": 6,
+    "logsWithoutCounts": [],
+    "uniqueTestCount": null,
+    "crossSuiteDeduplicationClaimed": false,
+    "note": "Counts are actual reported executions. Suites may overlap; no unique-test total is claimed."
+  },
+  "scope": "Portable Linux preflight; no installed Windows, CI run or release acceptance."
+}

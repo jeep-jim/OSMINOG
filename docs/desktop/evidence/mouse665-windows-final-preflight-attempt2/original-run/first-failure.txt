@@ -1,0 +1,30 @@
+FAIL: test_windows_643_current_fade_rejects_changed_identity_paint_weight_and_stops (test_mouse665_windows_native_contracts.Windows65NativeContracts.test_windows_643_current_fade_rejects_changed_identity_paint_weight_and_stops) (theme='light', mode='rounded', name='missing renderer')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/mouse65-artifacts/windows65-final/tools/test_mouse665_windows_native_contracts.py", line 715, in test_windows_643_current_fade_rejects_changed_identity_paint_weight_and_stops
+    state = polish_state(theme, mode)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/mouse65-artifacts/windows65-final/tools/test_mouse665_windows_native_contracts.py", line 137, in polish_state
+    return copy.deepcopy(polish_observations()['states'][theme + '-' + mode])
+                         ^^^^^^^^^^^^^^^^^^^^^
+  File "/mouse65-artifacts/windows65-final/tools/test_mouse665_windows_native_contracts.py", line 129, in polish_observations
+    raise AssertionError('Actual Appearance/CSS/643 observer bridge failed: ' + result.stderr)
+AssertionError: Actual Appearance/CSS/643 observer bridge failed: evalmachine.<anonymous>:1
+( function syncView(){const classic=!!m.classicTabId;document.body.dataset.viewMode=classic?'classic':'grid';document.documentElement.dataset.viewMode=document.body.dataset.viewMode;const button=$('#return-to-grid');button.hidden=!classic;button.title=m.locale==='en'?'Return to your saved window arrangement · Escape':'Вернуться к расположению окон · Esc';button.setAttribute('aria-label',button.title);button.querySelector('span').textContent=m.locale==='en'?'Windows':'К окнам';void desktopUI?.gesture?.sync();})()
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 ^
+
+ReferenceError: desktopUI is not defined
+    at syncView (evalmachine.<anonymous>:1:482)
+    at evalmachine.<anonymous>:1:516
+    at Script.runInContext (node:vm:149:12)
+    at Script.runInNewContext (node:vm:154:17)
+    at Object.runInNewContext (node:vm:310:38)
+    at scene ([eval]:59:5)
+    at [eval]:79:118
+    at [eval]:82:4
+    at runScriptInThisContext (node:internal/vm:219:10)
+    at node:internal/process/execution:451:12
+
+Node.js v24.22.3
+
+

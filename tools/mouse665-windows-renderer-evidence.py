@@ -21,6 +21,7 @@ shared = load('mouse665-windows-renderer-shared.py')
 start65 = load('mouse665-windows-start-evidence.py')
 preservation65 = load('mouse665-windows-capture-preservation-evidence.py')
 capacity65 = load('mouse665-windows-room-capacity-evidence.py')
+fullscreen65 = load('mouse665-windows-fullscreen-evidence.py')
 pixels = load('mouse660-avatar-pixels.py')
 need, read, digest, regular = shared.need, shared.read, shared.digest, shared.regular
 STEPS = [('room-tabs', 'tools/mouse-room-tabs-ui-check.cjs'), ('ui', 'tools/mouse-settings-overlay-ui-check.cjs'),
@@ -36,7 +37,8 @@ EXTRA_SOURCES = ['desktop/mouse-665-windows-capture-preservation-smoke.cjs','des
                  'tools/mouse-port-ui-check.cjs', 'tools/mouse665-windows-renderer.cjs', 'tools/mouse665-windows-renderer-evidence.py',
                  'tools/mouse662-renderer-evidence.py', 'tools/mouse665-windows-renderer-shared.py', 'tools/mouse664-capture-evidence.py',
                  'tools/mouse660-avatar-pixels.py', 'tools/mouse665-windows-start-evidence.py', 'tools/mouse665-windows-room-capacity-evidence.py', 'tools/mouse665-windows-retained-631-acceptance.py', 'tools/mouse665-windows-capture-preservation-evidence.py',
-                 'tools/mouse665-windows-owner-pixels.py', 'tools/mouse665-windows-common.py'] + ['website/' + name for name in (
+                 'tools/mouse665-windows-owner-pixels.py', 'tools/mouse665-windows-common.py',
+                 'tools/mouse665-windows-fullscreen-evidence.py', 'tools/mouse665-windows-owner-evidence.py', 'tools/mouse-631-acceptance.py'] + ['website/' + name for name in (
                      'site.css', 'site.js', 'i18n.js', 'language-picker.js', 'language-picker.css', 'favicon.svg', 'favicon-dark.svg', 'fonts/MouseGrid.ttf')]
 ROOM_BASE_CASES = ['cached-page-preview-list-grid-and-room-wording', 'twelve-visible-panes-outside-preview-close-and-native-viewport-preservation',
               'ordinary-new-tab-and-outside-dismissal-preserve-table', 'light-dark-sidebar-screenshots-and-bounded-layout',
@@ -144,7 +146,7 @@ def decode(directory, name):
 
 
 ROOM_SOURCES = ('browser.js', 'room-tabs.js', 'room-tabs.css', 'index.html', 'mouse-613-ui.js', 'mouse-613.css',
-                'mac-workspace-polish.css', 'browser.css', 'chrome-glass.css', 'layout.js')
+                'mac-workspace-polish.css', 'browser.css', 'chrome-glass.css', 'layout.js', 'mac-polish.css')
 
 
 def room_rectangle(box):
@@ -185,17 +187,25 @@ def verify_classic_header(value, total, selected):
     expected = [('room-a-tab-' + str(i), 'placed') for i in range(1, 13)] + [('room-a-extra-' + str(i), 'outside') for i in range(1, 89)]
     if total == 101:
         need(type(selected) is str and selected.startswith('fixture-new-'), 'newly created header tab identity required')
-        expected.append((selected, 'outside'))
+        expected.insert(12, (selected, 'outside'))
     need([(item.get('id'), item.get('group')) for item in rows] == expected, 'placed tabs must precede every outside tab')
     need([item.get('id') for item in rows if item.get('active') is True] == [selected]
-         and all(type(item.get('active')) is bool and type(item.get('gap')) is bool for item in rows)
-         and [i for i, item in enumerate(rows) if item['gap']] == [12], 'active tab or single room-group gap differs')
+         and all(type(item.get('active')) is bool for item in rows), 'active tab differs')
+    plus = value.get('newTab', {}); button = room_rectangle(plus.get('bounds'))
+    need(type(plus.get('count')) is int and plus['count'] == 1 and plus.get('action') == 'new-tab'
+         and type(plus.get('label')) is str and plus['label'] and plus.get('hit') is True
+         and button['width'] >= 27.5 and inside(button, bounds)
+         and plus.get('order') == [item['id'] for item in rows[:12]] + ['+'] + [item['id'] for item in rows[12:]],
+         'the existing + must be the one reachable boundary between room and outside tabs')
+    need(shared.number(plus.get('gap')) and 0 <= plus['gap'] <= 4, 'ordinary header gap required')
     for item in rows:
         box = room_rectangle(item.get('bounds'))
         need(box['width'] >= 27.5 and item.get('iconDisplay') not in (None, 'none'), 'favicon target disappeared or compressed below its real target width')
         if item['active']:
             need(box['x'] >= bounds['x'] - .5 and box['right'] <= bounds['right'] + .5, 'active/new tab is outside the visible strip')
-    need(rows[12]['bounds']['x'] - rows[11]['bounds']['right'] >= 8, 'actual room-group gap is missing')
+            need(box['right'] <= button['x'] + .5 or box['x'] >= button['right'] - .5, 'the boundary + covers the active/new tab')
+    need(abs(rows[12]['bounds']['x'] - rows[11]['bounds']['right'] - button['width'] - 2 * plus['gap']) < .6,
+         'only + and the ordinary tab gaps may separate the groups')
 
 
 def verify_room_header(row):
@@ -277,6 +287,63 @@ def verify_room_capacity(rows):
     return {'passed': True, 'growthActions': 13, 'rapidActions': 5, 'roomPaneLimit': 12}
 
 
+def verify_room_drawer(value, tree, binding):
+    tree = Path(tree)
+    family(value, binding)
+    names = ('browser.js', 'room-tabs.js', 'room-tabs.css', 'index.html', 'mouse-613-ui.js', 'mouse-613.css',
+             'mac-workspace-polish.css', 'browser.css', 'chrome-glass.css', 'layout.js', 'mac-polish.css')
+    hashes = {name: digest(tree / 'desktop/mouse' / name) for name in names}
+    need(type(value.get('schema')) is int and value['schema'] == 1 and value.get('pass') is True and value.get('sandbox') is True
+              and value.get('pageErrors') == [] and value.get('source') == binding and value.get('sourceHashes') == hashes
+              and value.get('producerSha256') == digest(tree / 'tools/mouse-room-tabs-ui-check.cjs'),
+              'room drawer renderer source, producer or sandbox binding differs')
+    reports = value.get('reports', [])
+    cases = [row for row in reports if row.get('name') == 'light-dark-sidebar-screenshots-and-bounded-layout']
+    need(len(cases) == 1, 'the existing drawer appearance scenario must occur exactly once')
+    transitions = [row for row in reports if row.get('name') == 'ordinary-new-tab-and-outside-dismissal-preserve-table']
+    need(len(transitions) == 1 and reports.index(transitions[0]) < reports.index(cases[0]),
+              'the preceding ordinary plus and outside-dismissal ledger is required')
+    membership = transitions[0].get('drawerMembership', {})
+    expected_ids = ['fixture-new-1', 'room-a-extra-1', 'room-a-extra-3']
+    placed = sorted('room-a-tab-' + str(index) for index in range(1, 13))
+    need(membership.get('source') == 'existing RoomHost and production DesktopBank after the ordinary plus',
+              'actual existing room host/model membership witness required')
+    before, opened, dismissed, host = (membership.get(key, {}) for key in ('before', 'opened', 'afterDismiss', 'host'))
+    for row, outside in ((before, expected_ids[1:]), (opened, expected_ids), (dismissed, expected_ids)):
+        need(row.get('desktopId') == 'desk-3' and row.get('placed') == placed and row.get('outside') == outside
+                  and row.get('main') == sorted(placed + outside) and row.get('ids') == sorted(placed + outside + ['room-a-side'])
+                  and type(row.get('count')) is int and row['count'] == len(outside)
+                  and type(row.get('slots')) is dict and len(row['slots']) == 12 and sorted(row['slots'].values()) == placed,
+                  'exact twelve placed and three expected outside identities must survive the existing transition')
+    need(type(before.get('epoch')) is str and before['epoch']
+              and all(opened.get(key) == dismissed.get(key) == before.get(key) for key in ('epoch', 'tree', 'slots', 'pins', 'active'))
+              and before.get('classic') == dismissed.get('classic') == '' and opened.get('classic') == 'fixture-new-1'
+              and host.get('desktopId') == 'desk-3' and host.get('main') == opened['main'] and host.get('slots') == before['slots'],
+              'renderer transition and independently observed RoomHost/DesktopBank disagree')
+    surfaces = cases[0].get('drawerSurfaces')
+    need(type(surfaces) is list and len(surfaces) == 4, 'all four existing drawer appearance states required')
+    states = (('light', 'light'), ('light', 'glass'), ('dark', 'dark'), ('dark', 'glass'))
+    counts = []
+    for row, state in zip(surfaces, states):
+        color = re.fullmatch(r'rgb\(\s*(\d{1,3})\s*,\s*(\d{1,3})\s*,\s*(\d{1,3})\s*\)', row.get('backgroundColor', '')) if type(row.get('backgroundColor')) is str else None
+        need((row.get('theme'), row.get('themeChoice')) == state and row.get('open') is True
+                  and color is not None and all(int(channel) <= 255 for channel in color.groups())
+                  and row.get('backgroundImage') == 'none' and row.get('backdropFilter') == 'none' and row.get('borderRadius') == '17px'
+                  and type(row.get('webkitBackdropFilterSupported')) is bool
+                  and row.get('webkitBackdropFilter') == ('none' if row['webkitBackdropFilterSupported'] else ''),
+                  'actual opaque drawer paint or existing theme state differs')
+        need(row.get('ordinaryDialogBackdrop') == 'blur(22px) saturate(1.15)'
+                  and row.get('ordinaryButtonBackdrop') == 'blur(14px) saturate(1.15)'
+                  and row.get('ordinaryButtonWebkitBackdrop') == ('blur(14px) saturate(1.15)' if row['webkitBackdropFilterSupported'] else ''),
+                  'ordinary controls outside the room drawer must retain their material')
+        need(row.get('rowIds') == expected_ids, 'all three exact outside cards from the preceding transition are required')
+        items = fullscreen65.drawer_controls(row.get('controls'), expected_ids)
+        need(row['controls']['webkitBackdropFilterSupported'] is row['webkitBackdropFilterSupported']
+                  and row['rowIds'] == surfaces[0]['rowIds'], 'drawer controls or CSS feature support changed between themes')
+        counts.append(len(items))
+    return {'passed': True, 'actualNative': False, 'source': binding, 'states': [list(state) for state in states],
+            'controlCounts': counts}
+
 def verify_rooms(directory, tree, binding):
     value = read(regular(directory, 'summary.json')); family(value, binding)
     need(value.get('pass') is True and value.get('pageErrors') == [], 'room UI errors or failure')
@@ -290,6 +357,7 @@ def verify_rooms(directory, tree, binding):
     for view in views:
         need(len(view.get('dimensions', [])) == 2 and all(shared.number(row.get('width')) and row['width'] > 100 and row.get('overflow') is False for row in view['dimensions']), 'room preview is clipped or incomplete')
     need(rows[1] == {'name': ROOM_BASE_CASES[1], 'initial': 3, 'afterClose': 2, 'visibleHeaderTabs': 14, 'roomPaneLimit': 12}, 'complete classic header and twelve room panes differ')
+    drawer_appearance = verify_room_drawer(value, tree, binding)
     need(rows[4].get('widths') == [1440, 900, 1440] and len(rows[4].get('rightGaps', [])) == 3
          and all(shared.number(gap) and 125.5 <= gap <= 134 for gap in rows[4]['rightGaps']), 'Windows room counter escaped the reserved window controls')
     need(rows[5] == {'name': ROOM_BASE_CASES[5], 'counts': [0, 99, 100], 'lastLabel': '99+', 'lastRows': 100}, 'room counter boundaries differ')
@@ -310,7 +378,7 @@ def verify_rooms(directory, tree, binding):
     image = decode(directory, 'room-capacity-thirteen.png')
     need((image['width'], image['height']) == (1440, 960), 'room capacity screenshot viewport differs')
     return {'passed': True, 'scenarioCount': len(ROOM_CASES), 'capacity': capacity, 'classicHeaderTabs': 100, 'roomPaneLimit': 12,
-            'trustedHeaderDrag': True, 'outsideScrollThemes': ['light', 'dark']}
+            'trustedHeaderDrag': True, 'outsideScrollThemes': ['light', 'dark'], 'drawer': drawer_appearance}
 
 
 def panel_hash(image, proof):

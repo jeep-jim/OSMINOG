@@ -1,0 +1,120 @@
+{
+  "schema": 1,
+  "decision": "SCOPED_COMPOSITION_APPROVE",
+  "reviewer": "/root/owner_fullscreen_restore",
+  "commit": "9b9c1087a3c90a0a7d6b7bc534664ff3ac3729da",
+  "tree": "95102b156d222ad5f110e683ef644b64ad6e8eb8",
+  "codeIntegration": "19b725167a2d2fa705bf5ad8f92193b96baab396",
+  "previous": "e506581b040346f1984347676adb61b12e59f2d6",
+  "baseline": "73ecf5d1a6d61be4b9db24b8ee6463084bc28de2",
+  "authors": [
+    {
+      "commit": "6d3efa8548899dfe5b95767ff17ace7a3fd3fd8a",
+      "paths": 66
+    },
+    {
+      "commit": "267a38738ebc74df480c5495b8a43f70407fbbc0",
+      "paths": 32
+    }
+  ],
+  "exactAuthoredPaths": 98,
+  "exactCodePaths": [
+    ".github/workflows/mouse-windows-ui65.yml",
+    "desktop/mouse-614.test.cjs",
+    "desktop/mouse-665-windows-gesture-smoke.cjs",
+    "desktop/mouse-665-windows-owner.test.cjs",
+    "desktop/mouse-room-tabs.test.cjs",
+    "tools/mouse-room-tabs-ui-check.cjs",
+    "tools/mouse665-windows-gestures-evidence.py",
+    "tools/test_mouse665_windows_owner_evidence.py",
+    "tools/test_mouse665_windows_renderer_evidence.py"
+  ],
+  "allOtherPreviousGitLeavesAndModesUnchanged": true,
+  "previousLeavesRetained": 3978,
+  "vmFixture": {
+    "author": "b702ac38267be3aebdd7e89dfb535d084c921b6a",
+    "path": "tools/test_mouse665_windows_native_contracts.py",
+    "bytes": 81646,
+    "sha256": "dc6e29d97c1694248731528cac6581e3e67e6f7bed36bee436bdd3772fb6ede6",
+    "gitBlob": "41a7869b91f27f401fad145782cc65f7a21dd541",
+    "exactB702AndE506": true
+  },
+  "docsOnlyFinalFiles": 10,
+  "sourceClosure": {
+    "sourceCount": 2202,
+    "packagedCount": 622,
+    "rendererCount": 309,
+    "allSourceCurrentGitBlobsVerified": true,
+    "readonlyMetadataAndRendererIdentityCollectorsMatched": true,
+    "changedSince73": [
+      ".github/workflows/mouse-windows-ui65.yml",
+      "desktop/mouse-614.test.cjs",
+      "desktop/mouse-665-windows-gesture-smoke.cjs",
+      "desktop/mouse-665-windows-owner.test.cjs",
+      "desktop/mouse-room-tabs.test.cjs",
+      "tools/mouse-room-tabs-ui-check.cjs",
+      "tools/mouse665-windows-gestures-evidence.py",
+      "tools/test_mouse665_windows_native_contracts.py",
+      "tools/test_mouse665_windows_owner_evidence.py",
+      "tools/test_mouse665_windows_renderer_evidence.py"
+    ],
+    "changedPackagedSince73": [
+      "desktop/mouse-665-windows-gesture-smoke.cjs"
+    ],
+    "rootMap": {
+      "bytes": 713672,
+      "sha256": "92cec713989dd634edc30ec2c2d497b9382cec0d6098497b92de763e5c79bd65",
+      "gitBlob": "cd5cc413eaa07a799ac52a2f7e58ede23076932f"
+    }
+  },
+  "workflow": {
+    "path": ".github/workflows/mouse-windows-ui65.yml",
+    "bytes": 16964,
+    "sha256": "b7bd2a083df97e02859edf304d461623d80f8fa268e4a4ad2a6af44da522b545",
+    "gitBlob": "92dafbb8f5bcb7d76bd059847c6d453b72700492",
+    "portableJob": "ui-contracts",
+    "portableBlocks": 1,
+    "portableCommands": 6,
+    "script": {
+      "bytes": 2939,
+      "sha256": "bfa082155db67ea01fee7215d90866ba2a415a215c910073cdf2f88421808f20",
+      "gitBlob": "b5bfb421ee824ff0791edbb818d6fb0c1be80abf"
+    },
+    "onlyExisting614ArgumentAdded": true,
+    "nativeJobCommandNotCountedAsPortable": true
+  },
+  "originalEvidence": {
+    "allAuthoredFilesExact": true,
+    "allPreviousFilesPreserved": true,
+    "historical51AndCanonical17RemainBoundByPriorPeer": true,
+    "sevenPeerOriginalsExact": true,
+    "map": {
+      "bytes": 35861,
+      "sha256": "ef1738a4f236d2684f6a36b96e8a18ca60d84747e812bfb0b34887a629730856",
+      "gitBlob": "9f9fc79273d2047951cb539b7f8a5d85fadb734b"
+    }
+  },
+  "untrackedDependency": {
+    "present": true,
+    "reviewerChanged": false,
+    "path": "/mouse65-artifacts/windows65-final/desktop/node_modules",
+    "target": "/workspace/scratch/14a9143b77c0/OSMINOG/desktop/node_modules",
+    "status": "Root-owned borrowed dependency link retained for the running portable gate; full worktree is not claimed clean."
+  },
+  "trackedWorktreeClean": true,
+  "reviewerTestsExecuted": false,
+  "readonlyCollectorsExecuted": true,
+  "nativeAccepted": false,
+  "sourceAccepted": false,
+  "publicationAllowed": false,
+  "limits": [
+    "No test suites, renderer run, browser, native app or OS input were executed by this reviewer.",
+    "The separate third portable attempt is owned by Glass; this composition receipt does not accept its outcome.",
+    "Actual Windows and accepted Mac ancestry/publication gates remain pending."
+  ],
+  "reviewScript": {
+    "bytes": 9426,
+    "sha256": "4d202baad47604d4005504577f5d726757f0d1758fd65788ae0b6abeb484bad9",
+    "gitBlob": "765ec1123b50994c121cf9c8352e87c8ed0c62ae"
+  }
+}

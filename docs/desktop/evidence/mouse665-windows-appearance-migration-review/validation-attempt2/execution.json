@@ -1,0 +1,56 @@
+{
+  "schema": 1,
+  "startedAt": "2026-12-08T09:24:04.770222+00:00",
+  "argv": [
+    "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3",
+    "-B",
+    "-m",
+    "unittest",
+    "-v",
+    "test_mouse665_windows_appearance_upgrade",
+    "test_mouse665_windows_upgrade.Windows65UpgradeContracts.test_publisher_flags_are_emitted_only_after_both_raw_upgrade_verdicts",
+    "test_mouse665_windows_upgrade.Windows65UpgradeContracts.test_windows_kernel_instance_replaces_only_the_numeric_pid_assumption",
+    "test_mouse665_windows_upgrade.Windows65UpgradeContracts.test_complete_upgrade_reader_requires_six_distinct_owned_instances",
+    "test_mouse665_windows_account_upgrade.SignedAccountUpgradeEvidenceTests",
+    "test_mouse665_windows_account_upgrade.SignedWindowsKernelBindingTests",
+    "test_mouse665_windows_account_upgrade.SignedMigrationCoordinatorTests.test_adapter_returns_the_independent_readers_exact_acceptance"
+  ],
+  "cwd": "/workspace/scratch/45f4a6378df3/mouse65-windows-tone-upgrade/tools",
+  "python": "Python 3.12.16",
+  "node": "v24.22.3",
+  "nodeExecutable": "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node",
+  "base": "2006c714a4a7ece9d34cc61db8a34a2850fbfe97",
+  "sourceInputCount": 2192,
+  "nativeAcceptance": false,
+  "scope": "Affected portable appearance migration/reader/identity controls only; modeled IPC and fixture records. No installed executable run.",
+  "returncode": 0,
+  "elapsedMs": 917.242424,
+  "completedAt": "2026-12-08T09:24:05.699213+00:00",
+  "inputsStable": true,
+  "artifacts": {
+    "inputs-after.json": {
+      "size": 333988,
+      "sha256": "61b7f098eb47fad003b9e71aebcd3ef830bd881b6be495284a3f7d9d697b53f6"
+    },
+    "inputs-before.json": {
+      "size": 333988,
+      "sha256": "61b7f098eb47fad003b9e71aebcd3ef830bd881b6be495284a3f7d9d697b53f6"
+    },
+    "stdout.log": {
+      "size": 29845,
+      "sha256": "d562b8d6e97e3677ffdfec2dadece00ac26872c3988c2b29944b2b7859552525"
+    },
+    "candidate.patch": {
+      "size": 97596,
+      "sha256": "4abbf7023cd3cdbeac3e0050c502b13af8ac80890027f3a7a6cbea4b71abc964"
+    },
+    "stderr.log": {
+      "size": 5377,
+      "sha256": "37f345d77e268ac56f7b597c9df2d635adbe8839d60729b8bb3f6e40812ee2ea"
+    },
+    "execution-start.json": {
+      "size": 1431,
+      "sha256": "b52c54c7b4826825e09ad9a87dd9278342d4536a80e7b1c288fd210ad3b2fcc9"
+    }
+  }
+}

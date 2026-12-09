@@ -1,0 +1,232 @@
+--- canonical73/tools/test_mouse665_windows_renderer_evidence.py
++++ recoveredf887/tools/test_mouse665_windows_renderer_evidence.py
+@@ -1,5 +1,6 @@
+ import copy
+ import importlib.util
++from functools import lru_cache
+ import json
+ from pathlib import Path
+ import re
+@@ -18,73 +19,36 @@
+ 
+ reader = load('mouse665-windows-renderer-evidence.py')
+ fixtures = load('test_mouse662_renderer_evidence.py')
+-owner_fixtures = load('test_mouse665_windows_owner_evidence.py')
+ BINDING = {'sha': 'a'*40, 'runId': '123', 'attempt': '1'}
+ 
+ 
+-def renderer_drawer_fixture(tree):
+-    """Synthetic refusal input for the existing three-card appearance scenario."""
+-    R = reader
+-    binding = {'sha': 'a' * 40, 'runId': '123', 'attempt': '1'}
+-    ids = ['fixture-new-1', 'room-a-extra-1', 'room-a-extra-3']
+-    placed = sorted('room-a-tab-' + str(index) for index in range(1, 13))
+-    slots = {'p' + str(index): 'room-a-tab-' + str(index) for index in range(1, 13)}
+-    def branch(panes):
+-        if len(panes) == 1: return {'id': panes[0]}
+-        middle = len(panes) // 2
+-        return {'axis': 'x', 'ratio': .5, 'a': branch(panes[:middle]), 'b': branch(panes[middle:])}
+-    def state(outside, classic):
+-        return {'desktopId': 'desk-3', 'epoch': 'synthetic-room-epoch', 'tree': branch(list(slots)), 'slots': slots.copy(),
+-                'pins': {}, 'active': 'p1', 'classic': classic, 'main': sorted(placed + outside), 'placed': placed,
+-                'outside': outside, 'ids': sorted(placed + outside + ['room-a-side']), 'count': len(outside)}
+-    membership = {'source': 'existing RoomHost and production DesktopBank after the ordinary plus',
+-                  'before': state(ids[1:], ''), 'opened': state(ids, ids[0]), 'afterDismiss': state(ids, ''),
+-                  'host': {'desktopId': 'desk-3', 'main': sorted(placed + ids), 'slots': slots.copy()}}
+-    surfaces = []
+-    for theme, choice in (('light', 'light'), ('light', 'glass'), ('dark', 'dark'), ('dark', 'glass')):
+-        fixture = owner_fixtures.drawer_fixture(); fixture['controls']['items'] = fixture['controls']['items'][:12]
+-        for item in fixture['controls']['items']:
+-            if item['rowId']: item['rowId'] = ids[int(item['rowId'])]
+-        surfaces.append({**fixture['surface'], 'open': True, 'theme': theme, 'themeChoice': choice, 'borderRadius': '17px',
+-                         'ordinaryDialogBackdrop': 'blur(22px) saturate(1.15)', 'ordinaryButtonBackdrop': 'blur(14px) saturate(1.15)',
+-                         'ordinaryButtonWebkitBackdrop': '', 'rowIds': ids.copy(), 'controls': fixture['controls']})
+-    names = ('browser.js', 'room-tabs.js', 'room-tabs.css', 'index.html', 'mouse-613-ui.js', 'mouse-613.css',
+-             'mac-workspace-polish.css', 'browser.css', 'chrome-glass.css', 'layout.js', 'mac-polish.css')
+-    return {'schema': 1, 'pass': True, 'sandbox': True, 'rendererPlatform': 'win32', 'actualNative': False, 'pageErrors': [], 'source': binding,
+-            'sourceHashes': {name: R.digest(tree / 'desktop/mouse' / name) for name in names},
+-            'producerSha256': R.digest(tree / 'tools/mouse-room-tabs-ui-check.cjs'),
+-            'reports': [{'name': 'ordinary-new-tab-and-outside-dismissal-preserve-table', 'drawerMembership': membership},
+-                        {'name': 'light-dark-sidebar-screenshots-and-bounded-layout', 'drawerSurfaces': surfaces}]}
++@lru_cache(maxsize=1)
++def drawer_observations():
++    # Load only existing fixture declarations, without registering Node tests.
++    # Actual RoomHost/DesktopBank, capacity.readback, the installed producer's
++    # membership block and exported computed-style observer all execute. DOM,
++    # Chromium transport and CSS serialization are modeled and source-bound.
++    program = r"""
++const fs=require('node:fs'),path=require('node:path'),Module=require('node:module'),assert=require('node:assert/strict');
++const file=path.resolve('desktop/mouse-room-tabs.test.cjs'),source=fs.readFileSync(file,'utf8'),end=source.indexOf('\ntest(');
++assert.ok(end>0&&source.slice(0,end).includes('async function drawerRendererFixture('));
++const prefix=source.slice(0,end).replace("const test=require('node:test'),assert=require('node:assert/strict');","const assert=require('node:assert/strict');");
++assert.ok(!prefix.includes("require('node:test')"));
++const fixtureModule=new Module(file,module);fixtureModule.filename=file;fixtureModule.paths=Module._nodeModulePaths(path.dirname(file));
++fixtureModule._compile(prefix+'\nmodule.exports={drawerRendererFixture};',file);
++(async()=>{const rows=[];for(const prefixed of [false,true])rows.push(await fixtureModule.exports.drawerRendererFixture({prefixed}));process.stdout.write(JSON.stringify(rows));})().catch(error=>{process.stderr.write(error.stack+'\n');process.exitCode=1;});
++"""
++    result = subprocess.run(['node', '-'], input=program, text=True, capture_output=True,
++                            cwd=Path(__file__).resolve().parents[1], timeout=20)
++    if result.returncode != 0:
++        raise AssertionError('Actual drawer producer fixture failed:\n' + result.stdout + result.stderr)
++    rows = json.loads(result.stdout)
++    if type(rows) is not list or len(rows) != 2:
++        raise AssertionError('Both actual CSS feature-support branches are required')
++    return rows
+ 
+ 
+ class WindowsRendererEvidenceTest(unittest.TestCase):
+-    def test_drawer_appearance_binds_actual_three_card_transition_and_all_controls(self):
+-        tree = Path(__file__).resolve().parents[1]; value = renderer_drawer_fixture(tree)
+-        result = reader.verify_room_drawer(value, tree, BINDING)
+-        self.assertEqual(result['controlCounts'], [12, 12, 12, 12])
+-        self.assertIs(result['actualNative'], False)
+-        def cards(row, ids):
+-            row['rowIds'] = ids
+-            by_id = {old: row['controls']['items'][3+i*3:6+i*3] for i, old in enumerate(['fixture-new-1', 'room-a-extra-1', 'room-a-extra-3'])}
+-            row['controls']['items'] = row['controls']['items'][:3] + sum([by_id[id_] for id_ in ids], [])
+-            for i, item in enumerate(row['controls']['items']): item['index'] = i
+-        for ids in ([], ['fixture-new-1'], ['room-a-extra-3', 'room-a-extra-1', 'fixture-new-1']):
+-            invalid = copy.deepcopy(value)
+-            for row in invalid['reports'][1]['drawerSurfaces']: cards(row, ids)
+-            with self.subTest(ids=ids), self.assertRaisesRegex(ValueError, 'all three exact outside cards'):
+-                reader.verify_room_drawer(invalid, tree, BINDING)
+-        for change in (lambda row: row.update(schema=True), lambda row: row.update(rendererPlatform='darwin'),
+-                       lambda row: row.update(producerSha256='b'*64), lambda row: row['sourceHashes'].pop('mac-polish.css'),
+-                       lambda row: row['reports'][0]['drawerMembership']['opened'].update(classic='foreign'),
+-                       lambda row: row['reports'][0]['drawerMembership']['host']['main'].pop(),
+-                       lambda row: row['reports'][0]['drawerMembership']['afterDismiss'].update(count=True),
+-                       lambda row: row['reports'][1]['drawerSurfaces'].pop(),
+-                       lambda row: row['reports'][1]['drawerSurfaces'][0].update(ordinaryButtonBackdrop='none'),
+-                       lambda row: row['reports'][1]['drawerSurfaces'][1]['controls']['items'][3].update(backdropFilter='blur(14px) saturate(1.15)')):
+-            invalid = copy.deepcopy(value); change(invalid)
+-            with self.subTest(change=change), self.assertRaises(ValueError): reader.verify_room_drawer(invalid, tree, BINDING)
+-
+-
+     def room_dispatch_fixture(self):
+         # Source3 emitted these real producer calls before the independent
+         # reader rejected their order. Derive the order from that producer,
+@@ -107,7 +71,10 @@
+         by_name['zero-ninety-nine-one-hundred-counter-boundaries'].update(
+             counts=[0, 99, 100], lastLabel='99+', lastRows=100)
+         by_name['serialized-production-room-bank-and-all-tab-ids-survive-shell-relaunch'].update(tabs=15, roomOrder=15)
+-        return {'pass': True, 'pageErrors': [], 'reports': rows,
++        observed = copy.deepcopy(drawer_observations()[0])
++        by_name['ordinary-new-tab-and-outside-dismissal-preserve-table']['drawerMembership'] = observed['membership']
++        by_name['light-dark-sidebar-screenshots-and-bounded-layout']['drawerSurfaces'] = observed['surfaces']
++        return {'schema': 1, 'pass': True, 'pageErrors': [], 'reports': rows, 'producerSha256': 'b'*64,
+                 'sourceHashes': {name: 'b'*64 for name in reader.ROOM_SOURCES}}
+ 
+     def verify_room_dispatch(self, value, capacity_error=None):
+@@ -119,10 +86,8 @@
+                 patch.object(reader, 'digest', return_value='b'*64), \
+                 patch.object(reader, 'decode', return_value={'width': 1440, 'height': 960}), \
+                 patch.object(reader, 'verify_room_capacity', return_value={'passed': True}, side_effect=capacity_error) as capacity, \
+-                patch.object(reader, 'verify_room_scroll') as scroll, patch.object(reader, 'verify_room_header') as header, \
+-                patch.object(reader, 'verify_room_drawer', return_value={'passed': True}) as drawer:
++                patch.object(reader, 'verify_room_scroll') as scroll, patch.object(reader, 'verify_room_header') as header:
+             result = reader.verify_rooms(self.directory, self.directory, BINDING)
+-            self.assertEqual(drawer.call_args.args[0], value)
+             return result, capacity.call_args_list, scroll.call_args_list, header.call_args_list
+ 
+     def test_room_matrix_and_dispatch_follow_actual_producer_record_order(self):
+@@ -159,6 +124,100 @@
+             value = self.room_dispatch_fixture()
+             next(row for row in value['reports'] if row['name'] == name).update(fields)
+             with self.subTest(name=name), self.assertRaisesRegex(ValueError, error):
++                self.verify_room_dispatch(value)
++
++    def test_drawer_surfaces_use_actual_producer_and_closed_host_transition(self):
++        for observed in drawer_observations():
++            transition = {'name': 'ordinary-new-tab-and-outside-dismissal-preserve-table',
++                          'drawerMembership': observed['membership']}
++            result = reader.verify_drawer_surfaces({'drawerSurfaces': observed['surfaces']}, transition)
++            self.assertEqual(result, {'appearanceCount': 4, 'controlCounts': [12, 12, 12, 12]})
++            self.assertEqual(observed['membership']['opened']['outside'],
++                             ['fixture-new-1', 'room-a-extra-1', 'room-a-extra-3'])
++        value = self.room_dispatch_fixture()
++        self.assertEqual(self.verify_room_dispatch(value)[0]['scenarioCount'], 20)
++
++    def test_drawer_surfaces_refuse_card_omissions_reordering_and_foreign_membership(self):
++        original = copy.deepcopy(drawer_observations()[0])
++        def keep_cards(value, count):
++            for surface in value['surfaces']:
++                surface['rowIds'] = surface['rowIds'][:count]
++                surface['controls']['items'] = surface['controls']['items'][:3+3*count]
++        def reverse_cards(value):
++            for surface in value['surfaces']:
++                surface['rowIds'].reverse()
++                items = surface['controls']['items']
++                cards = [items[index:index+3] for index in range(3, len(items), 3)]
++                items[3:] = [item for card in reversed(cards) for item in card]
++                for index, item in enumerate(items):
++                    item['index'] = index
++        mutations = [lambda value: keep_cards(value, 0), lambda value: keep_cards(value, 1), reverse_cards,
++                     lambda value: value['membership']['before'].update(count=True),
++                     lambda value: value['membership']['opened'].update(count=3.0),
++                     lambda value: value['membership']['opened'].update(classic='room-a-extra-1'),
++                     lambda value: value['membership']['afterDismiss'].update(classic='fixture-new-1'),
++                     lambda value: value['membership']['afterDismiss'].update(epoch='another-host'),
++                     lambda value: value['membership']['afterDismiss'].update(desktopId='desk-4'),
++                     lambda value: value['membership']['host'].update(desktopId='desk-4'),
++                     lambda value: value['membership']['host']['main'].pop(),
++                     lambda value: value['membership']['host']['slots'].pop(next(iter(value['membership']['host']['slots']))),
++                     lambda value: value['membership']['opened']['outside'].reverse(),
++                     lambda value: value['membership'].pop('host'),
++                     lambda value: value['membership'].update(source='DOM-only')]
++        for mutation in mutations:
++            value = copy.deepcopy(original); mutation(value)
++            with self.subTest(mutation=mutation), self.assertRaises(ValueError):
++                reader.verify_drawer_surfaces({'drawerSurfaces': value['surfaces']},
++                    {'name': 'ordinary-new-tab-and-outside-dismissal-preserve-table', 'drawerMembership': value['membership']})
++        value = self.room_dispatch_fixture()
++        del value['reports'][7]['drawerMembership']
++        with self.assertRaisesRegex(ValueError, 'room host/model membership'):
++            self.verify_room_dispatch(value)
++
++    def test_drawer_surfaces_preserve_material_types_bounds_and_complete_four_state_matrix(self):
++        original = copy.deepcopy(drawer_observations()[1])
++        mutations = [lambda rows: rows.pop(), lambda rows: rows.reverse(),
++                     lambda rows: rows[0].update(theme='dark'), lambda rows: rows[0].update(open=1),
++                     lambda rows: rows[0].update(backgroundColor='rgba(255, 255, 255, 0.9)'),
++                     lambda rows: rows[0].update(backgroundColor='rgb(256, 0, 0)'),
++                     lambda rows: rows[0].update(backdropFilter='blur(22px) saturate(1.15)'),
++                     lambda rows: rows[0].update(ordinaryDialogBackdrop='none'),
++                     lambda rows: rows[0].update(ordinaryButtonBackdrop='none'),
++                     lambda rows: rows[0].update(ordinaryButtonWebkitBackdrop=''),
++                     lambda rows: rows[0].update(webkitBackdropFilterSupported=1),
++                     lambda rows: rows[0]['controls'].update(webkitBackdropFilterSupported=1),
++                     lambda rows: rows[0]['controls'].update(source='expected-style'),
++                     lambda rows: rows[0]['controls'].update(selector='button'),
++                     lambda rows: rows[0].pop('controls'),
++                     lambda rows: rows[0]['controls']['items'].pop(),
++                     lambda rows: rows[0]['controls']['items'][3].update(index=True),
++                     lambda rows: rows[0]['controls']['items'][3].update(index=3.0),
++                     lambda rows: rows[0]['controls']['items'][3].update(rowId='foreign'),
++                     lambda rows: rows[0]['controls']['items'][3].update(kind='close'),
++                     lambda rows: rows[0]['controls']['items'][3].update(tagName='DIV'),
++                     lambda rows: rows[0]['controls']['items'][3].update(id='room-tabs-close'),
++                     lambda rows: rows[0]['controls']['items'][3].update(backdropFilter='blur(14px) saturate(1.15)'),
++                     lambda rows: rows[0]['controls']['items'][3].update(webkitBackdropFilter='blur(14px)'),
++                     lambda rows: rows[0]['controls']['items'][3]['bounds'].update(width=True),
++                     lambda rows: rows[0]['controls']['items'][3]['bounds'].update(width=0),
++                     lambda rows: rows[0]['controls']['items'][3]['bounds'].update(right=-10)]
++        for mutation in mutations:
++            value = copy.deepcopy(original); mutation(value['surfaces'])
++            with self.subTest(mutation=mutation), self.assertRaises(ValueError):
++                reader.verify_drawer_surfaces({'drawerSurfaces': value['surfaces']},
++                    {'name': 'ordinary-new-tab-and-outside-dismissal-preserve-table', 'drawerMembership': value['membership']})
++
++    def test_drawer_component_source_closure_requires_loaded_generic_css_and_actual_producer(self):
++        self.assertIn('mac-polish.css', reader.ROOM_SOURCES)
++        checker = Path(__file__).with_name('mouse-room-tabs-ui-check.cjs').read_text()
++        self.assertIn("'mac-polish.css'", checker)
++        self.assertIn("producerSha256:crypto.createHash('sha256').update(fs.readFileSync(__filename)).digest('hex')", checker)
++        for mutation in (lambda value: value['sourceHashes'].pop('mac-polish.css'),
++                         lambda value: value['sourceHashes'].update({'mac-polish.css': 'c'*64}),
++                         lambda value: value.update(producerSha256='c'*64),
++                         lambda value: value.pop('producerSha256'), lambda value: value.update(schema=True)):
++            value = self.room_dispatch_fixture(); mutation(value)
++            with self.subTest(mutation=mutation), self.assertRaises(ValueError):
+                 self.verify_room_dispatch(value)
+ 
+     def fractional_header_fixture(self):

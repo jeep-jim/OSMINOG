@@ -1,0 +1,46 @@
+✖ default install commits and notifies before asynchronous marker cleanup can change availability (630.662482ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 753.980508
+
+✖ failing tests:
+
+test at desktop/mouse-web-store-manager.test.cjs:208:1
+✖ default install commits and notifies before asynchronous marker cleanup can change availability (630.662482ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+    [
+      {
+  +     available: false,
+  +     phase: 'cleanup'
+  +   },
+  +   {
+  +     available: false,
+  -     available: true,
+        loaded: 1,
+        marker: true,
+        phase: 'commit',
+        registry: 1
+      },
+  -   {
+  -     available: false,
+  -     phase: 'cleanup'
+  -   }
+    ]
+  
+      at TestContext.<anonymous> (/tmp/mouse65-default-google-translate/desktop/mouse-web-store-manager.test.cjs:217:9)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [ { phase: 'cleanup', available: false }, { phase: 'commit', available: false, loaded: 1, registry: 1, marker: true } ],
+    expected: [ { phase: 'commit', available: true, loaded: 1, registry: 1, marker: true }, { phase: 'cleanup', available: false } ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }

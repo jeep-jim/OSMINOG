@@ -1,0 +1,12 @@
+diff --git a/desktop/mouse/extensions.js b/desktop/mouse/extensions.js
+index b8db04e7..86bc2698 100644
+--- a/desktop/mouse/extensions.js
++++ b/desktop/mouse/extensions.js
+@@ -1,6 +1,6 @@
+ 'use strict';
+ globalThis.createMouseExtensionsUI=({N,showDialog,placeTab,currentTab=()=>undefined})=>{
+- const mac=['darwin','win32'].includes(N.platform);
++ const mac=N.platform==='darwin';
+  const $=id=>document.getElementById(id);
+  const tray=$('mouse-extensions-tray'),toggle=$('mouse-extensions-button'),pins=$('mouse-extensions-pins');
+  const modal=$('mouse-extensions-dialog'),list=$('mouse-extensions-list'),install=$('mouse-extensions-install'),status=$('mouse-extensions-status');

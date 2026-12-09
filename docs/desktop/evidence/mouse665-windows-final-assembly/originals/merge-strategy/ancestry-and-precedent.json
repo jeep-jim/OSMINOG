@@ -1,0 +1,30 @@
+{
+  "activeAtSingleRead": "2026-12-08 14:20:21 UTC",
+  "activeWindowsRef": "refs/heads/mouse/windows65-session-continuity",
+  "activeWindows": "71abc086ce584a3b3da14e8fed21038137f3bc4e",
+  "preparedWindows": "590ffcef4426a73d904ca66beedc3ec12a19218f",
+  "activeIsAncestorOfPrepared": true,
+  "mergeBase": "71abc086ce584a3b3da14e8fed21038137f3bc4e",
+  "divergence": {
+    "activeOnly": 0,
+    "preparedOnly": 83
+  },
+  "historicalPrecedent": {
+    "commit": "be635cb0b72256fbcf297798f06feb115f4deb5d",
+    "tree": "8955f292eae903cc4a058969d5623016604b0b5c",
+    "parents": [
+      "83ab96ff5770e1bb976314e34b3ad7611ac7be2e",
+      "3be3fd9179bef4f51c083b4a8d33d51bbf9208d8"
+    ],
+    "firstParentTree": "8955f292eae903cc4a058969d5623016604b0b5c",
+    "diffVsFirstParentPaths": []
+  },
+  "windowsProof590FilesEqual80ParentE0": {
+    "desktop/mouse-665-windows-gesture-smoke.cjs": true,
+    "desktop/mouse-665-windows-owner.test.cjs": true,
+    "tools/mouse665-windows-gestures-evidence.py": true,
+    "tools/test_mouse665_windows_owner_evidence.py": true
+  },
+  "noRefMutation": true,
+  "MacSourceAcceptedNotAssumed": true
+}

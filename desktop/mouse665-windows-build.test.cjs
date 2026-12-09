@@ -13,8 +13,9 @@ test('all newly required main-process modules are actually admitted by the65 pac
  const fs=require('node:fs'),path=require('node:path'),current=require('./mouse665-windows-build.cjs');
  const match=(name,pattern)=>new RegExp('^'+pattern.replace(/[.+?^${}()|[\]\\]/g,'\\$&').replace(/\*/g,'.*')+'$').test(name);
  const includes=name=>current.files.some(pattern=>!pattern.startsWith('!')&&match(name,pattern))&&!current.files.some(pattern=>pattern.startsWith('!')&&match(name,pattern.slice(1)));
- for(const name of ['mouse-html-fullscreen.cjs','mouse-password-device-store.cjs','mouse-gesture-feedback.cjs','mouse-windows-capture-priority.cjs','mouse-665-smoke-frames.cjs','mouse-665-workspace-restore.cjs','mouse-665-windows-owner-smoke.cjs','mouse-665-windows-gesture-smoke.cjs','mouse-665-windows-capture-input.cjs','mouse-665-windows-native-menu-capture-smoke.cjs','mouse-665-windows-system-menu-capture-smoke.cjs']){
+ for(const name of ['mouse-html-fullscreen.cjs','mouse-password-device-store.cjs','mouse-gesture-feedback.cjs','mouse-windows-capture-priority.cjs','mouse-665-smoke-frames.cjs','mouse-665-workspace-restore.cjs','mouse-665-windows-owner-smoke.cjs','mouse-665-windows-theme-temperatures-smoke.cjs','mouse-665-windows-gesture-smoke.cjs','mouse-665-windows-capture-input.cjs','mouse-665-windows-native-menu-capture-smoke.cjs','mouse-665-windows-system-menu-capture-smoke.cjs']){
   assert.equal(fs.existsSync(path.join(__dirname,name)),true,name+' source is present');assert.equal(includes(name),true,name+' is packaged');
  }
  assert.equal(includes('mouse-665-windows-owner.test.cjs'),false);
+ assert.equal(includes('mouse-665-windows-theme-temperatures-smoke.test.cjs'),false);
 });

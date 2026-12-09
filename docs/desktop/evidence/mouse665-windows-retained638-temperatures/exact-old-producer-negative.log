@@ -1,0 +1,10 @@
+Traceback (most recent call last):
+  File "<string>", line 1, in <module>
+  File "/tmp/mouse65-windows-retained638-temperatures/tools/test_mouse665_windows_retained638_temperatures.py", line 111, in portable
+    raise AssertionError('Actual638 JS regression failed:\n' + result.stderr)
+AssertionError: Actual638 JS regression failed:
+Error: Literal638 readiness refused: 638 native appearance change
+    at Object.until ([eval]:32:115)
+    at async Object.appearance (evalmachine.<anonymous>:29:3)
+    at async [eval]:53:28
+

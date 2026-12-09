@@ -1,0 +1,245 @@
+{
+  "schema": "mouse65-four-direction-producer-node-intermediate-peer/v1",
+  "reviewer": "/root/windows_review",
+  "reviewedAtUTC": "2026-12-08T14:06:34.286955+00:00",
+  "verdict": "SCOPED_INTERMEDIATE_STATIC_PASS_FINAL_READER_PENDING",
+  "concreteBlockersWithinTwoFileScope": [],
+  "scope": "Immutable producer and Node controls only. The unchanged Python reader/test are checked by byte identity, not reviewed as the final four-case consumer.",
+  "commit": "66b5658d05a7cfccde745b5caef1beeae628274f",
+  "tree": "9cd36d80f62e8a2e549e7ec67a7678230bf54cf6",
+  "soleParent": "e2dd2982c661eca9ef7b356be68dd6dca47c57c7",
+  "identityVerification": {
+    "path": "/workspace/scratch/45f4a6378df3/mouse65-four-direction-intermediate-peer/identity-verification.json",
+    "bytes": 12053,
+    "sha256": "67adc6b63140faccd658bf4ce88ddc6f9f6ff0fb6c0d24e394898caf4c9ed57c"
+  },
+  "authorManifest": {
+    "path": "/workspace/scratch/45f4a6378df3/mouse65-windows-four-direction-plan/intermediate-two/manifest.json",
+    "bytes": 3932,
+    "sha256": "f1573a1513293bb71352da26e69599aa00fee11235448391c61d81f0222a9dbc",
+    "gitBlob": "f4992ad2f2bdd80e405f0a0fbfaf9f9981428ef6"
+  },
+  "authorPatch": {
+    "path": "/workspace/scratch/45f4a6378df3/mouse65-windows-four-direction-plan/intermediate-two/candidate.patch",
+    "bytes": 45640,
+    "sha256": "2652d579c0e27ddc9a6111792e64c73ab52696113afd13ea43480f0e0591ed1c",
+    "gitBlob": "173b5b4706a2017b77438ce248dc516226f9e921"
+  },
+  "delta": {
+    "modified": 2,
+    "added": 0,
+    "deleted": 0,
+    "candidateBytes": 93354,
+    "leafCount": 3891,
+    "otherLeavesAndModesUnchanged": 3889,
+    "files": [
+      {
+        "path": "desktop/mouse-665-windows-gesture-smoke.cjs",
+        "before": {
+          "bytes": 47695,
+          "sha256": "40285f563a33e5aa446a8e638307c8f09a6d7a4f8f7b0a26aeadb3ada521943c",
+          "gitBlob": "dd6f7ad27572599c0b54eba391d9ab12c28e0e18"
+        },
+        "after": {
+          "bytes": 55040,
+          "sha256": "7f547076d68c89e745cba79488860ad1962dbc1f36d2f460630c43edbce3e848",
+          "gitBlob": "cc3b23ef0988c59decb2e8685f9aa0214f29f146"
+        },
+        "mode": "100644"
+      },
+      {
+        "path": "desktop/mouse-665-windows-owner.test.cjs",
+        "before": {
+          "bytes": 29162,
+          "sha256": "ad691c8f2f960ae3c8aabcc8cc40ea2a7a3371a324675b8d565261448de53978",
+          "gitBlob": "9f42cc1f42cf569693b69fa68b1fdc0d56238b81"
+        },
+        "after": {
+          "bytes": 38314,
+          "sha256": "eecbcd631eb36e66b647490788b121dd19690e38ccd1c778775521d4704335df",
+          "gitBlob": "17627f52fc39d696adf2ace7bf35042e3f9f8a3a"
+        },
+        "mode": "100644"
+      }
+    ]
+  },
+  "cases": [
+    {
+      "inputDirection": "left",
+      "axis": "x",
+      "surface": "page",
+      "requestDirection": "left",
+      "originRoomIndex": 0,
+      "target": "#gesture-pad",
+      "requestTabId": "actual selected Page id",
+      "threshold": 112,
+      "minimumCount": 2
+    },
+    {
+      "inputDirection": "right",
+      "axis": "x",
+      "surface": "page",
+      "requestDirection": "right",
+      "originRoomIndex": 1,
+      "target": "#gesture-pad",
+      "requestTabId": "actual selected Page id",
+      "threshold": 112,
+      "minimumCount": 2
+    },
+    {
+      "inputDirection": "up",
+      "axis": "y",
+      "surface": "control",
+      "requestDirection": "right",
+      "originRoomIndex": 1,
+      "target": "#desktops-button",
+      "requestTabId": "",
+      "threshold": 64,
+      "minimumCount": 1
+    },
+    {
+      "inputDirection": "down",
+      "axis": "y",
+      "surface": "control",
+      "requestDirection": "left",
+      "originRoomIndex": 0,
+      "target": "#desktops-button",
+      "requestTabId": "",
+      "threshold": 64,
+      "minimumCount": 1
+    }
+  ],
+  "findings": [
+    {
+      "topic": "Actual supported runtime route",
+      "evidence": [
+        "desktop/mouse/desktop-gesture.js:19-24",
+        "desktop/mouse/desktop-wheel.js:5-12,44-50",
+        "desktop/mouse-gesture.cjs:59-70,95-98"
+      ],
+      "result": "The closed shell accepts #desktops-button as control. Its actual Y accumulator uses 64 and sends a trusted-wheel control packet with empty tabId; classicTabId still identifies the displayed Page. Horizontal page proof retains 112 and two-event minimum. Runtime dependency bytes are unchanged."
+    },
+    {
+      "topic": "Owned target and fresh observation",
+      "evidence": [
+        "desktop/mouse-665-windows-gesture-smoke.cjs:98-117,159-175,188-194",
+        "desktop/mouse-665-windows-gesture-smoke.cjs:264-270"
+      ],
+      "result": "Control identity records the actual shell WebContents id and performance.timeOrigin. Calibration and each post freshly hit-test the actual button and require its enabled/visible/owned hit, positive finite bounds, matching client point, zero shell view offset, exact current content bounds and visible top shell. Actual trusted event identity/timeOrigin/axis/target/client coordinates are compared after User32 delivery. Existing focus, integer screen-point conversion and HWND-bound input adapter remain byte-identical."
+    },
+    {
+      "topic": "Preassert observations and failure evidence",
+      "evidence": [
+        "desktop/mouse-665-windows-gesture-smoke.cjs:150-169,172-195,221-223,320-321"
+      ],
+      "result": "Case, calibration and post objects are attached before observations/assertions; native Page retention is captured before checks. The additional shell listener is removed in finally. Removal failure is retained and cannot mask an already captured primary error. No pass or synthetic native receipt is inserted."
+    },
+    {
+      "topic": "Original preservation and budgets",
+      "evidence": [
+        "identity-verification.json:protectedFunctions",
+        "identity-verification.json:protectedMainBlocks",
+        "desktop/mouse-665-windows-gesture-smoke.cjs:186-215,246,284-319"
+      ],
+      "result": "Nine protected functions, focus/target/input helpers, full screen capture block, and the old page/Nora scenario block are byte-identical. Eight fixture Page/WC identities, all old native map identities/navigation epochs/URLs, saved room tree/slots/order/focus, exact one-view to saved-grid geometry, continuing-tail and quiet assertions remain. Limit 48 posts/case, 300 total inputs, fixture 240000ms, 280ms quiet, at least eight tail events across at least 2*quiet and physicalReleaseObserved=false are preserved. Added cases have not been timed natively."
+    },
+    {
+      "topic": "Input partition is an intermediate producer assertion",
+      "evidence": [
+        "desktop/mouse-665-windows-gesture-smoke.cjs:132-146,150-151,220,283,317-319"
+      ],
+      "result": "The producer records an input prefix beginning at zero, four ordered case calibration/post indexes, and its exact end at the old pageGesture calibration. It then consumes original page calibration/first/cadence, Nora open/close, Nora-wheel open/calibration/input/close, lock and privacy inputs by retained object reference, rejecting gaps or unconsumed suffix rows and retaining a failed complete=false partition. Prefix receipt type/owner/time semantics are validated by the actual installed actions and must be independently rebound by the final paired reader. This report does not claim request-prefix closure."
+    },
+    {
+      "topic": "Meaningful actual-function Node controls, unexecuted",
+      "evidence": [
+        "desktop/mouse-665-windows-owner.test.cjs:127-154,185-188,223-302"
+      ],
+      "result": "Only one descriptor construction changes inside the complete original Node prefix; all other old bodies stay byte-exact. Three additive tests call the shipped exported functions. The vertical test uses the existing actual main/renderer controller fixture and actual browser.returnToGrid extraction, checks two directions, continuing tail and next fresh neighbor gesture, and demonstrates refusal by the exact SHA-bound 761-byte old page-only predicate. The target test executes the actual renderer observation under an explicitly controlled DOM and rejects wrong owner/timeOrigin/selector/hit/geometry. The partition test models object membership only and rejects appended/interstitial/shifted indexes and altered legacy suffix identities; it is not OS delivery evidence."
+    },
+    {
+      "topic": "Selection and scope",
+      "evidence": [
+        ".github/workflows/mouse-windows-ui65.yml",
+        "identity-verification.json:protectedFiles"
+      ],
+      "result": "The existing owner Node suite remains selected by the unchanged mandatory workflow. Both Python files are full-byte unchanged from e2/80 as explicitly agreed; no competing prefix/request reader implementation has been introduced."
+    }
+  ],
+  "pendingFinalBoundaries": [
+    "Obtain the separately owned canonical immutable Python prefix/request correction; preserve its original legacy bridge/refusals rather than overwrite it.",
+    "Align and independently review all four cases against that canonical reader, including complete input and request prefix partition, old pageGesture calibration/request bridge, and complete old suffix.",
+    "Review final combined commit and exact six-command runner inputs after canonical2 and child8 composition. The original three new Node controls are unexecuted and the full gate remains HOLD until root authorizes execution."
+  ],
+  "originalSyntaxOnlyEvidence": {
+    "record": {
+      "path": "/workspace/scratch/45f4a6378df3/mouse65-windows-four-direction-plan/intermediate-two/syntax-only.json",
+      "bytes": 3027,
+      "sha256": "955262078a4077b8fb0b1ec24944684633547bcc29fbdf0c43303d4902fe4498",
+      "gitBlob": "d6de5f6d7312b73b4b728882c37f23fece30b876"
+    },
+    "outputs": [
+      {
+        "path": "/workspace/scratch/45f4a6378df3/mouse65-windows-four-direction-plan/intermediate-two/syntax-1.stdout",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "gitBlob": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391"
+      },
+      {
+        "path": "/workspace/scratch/45f4a6378df3/mouse65-windows-four-direction-plan/intermediate-two/syntax-1.stderr",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "gitBlob": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391"
+      },
+      {
+        "path": "/workspace/scratch/45f4a6378df3/mouse65-windows-four-direction-plan/intermediate-two/syntax-2.stdout",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "gitBlob": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391"
+      },
+      {
+        "path": "/workspace/scratch/45f4a6378df3/mouse65-windows-four-direction-plan/intermediate-two/syntax-2.stderr",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "gitBlob": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391"
+      }
+    ],
+    "scope": "Author recorded Node v24.22.3 --check only; no project imports or fixtures. Existing zero-byte stdout/stderr were freshly rehashed; no syntax rerun by reviewer."
+  },
+  "reviewerInspection": {
+    "script": {
+      "path": "/workspace/scratch/45f4a6378df3/mouse65-four-direction-intermediate-peer/verify.py",
+      "bytes": 10097,
+      "sha256": "5d2d3bd89a3a6b1990a889db75b8c662b1e3b28159488d2ac595c93486f22af4"
+    },
+    "execution": {
+      "path": "/workspace/scratch/45f4a6378df3/mouse65-four-direction-intermediate-peer/inspection-attempt1.json",
+      "bytes": 1233,
+      "sha256": "4a127aef6de1c8375facdf2e251a047d868caf8e50277f901c151e467cfcaf82"
+    },
+    "stdout": {
+      "path": "/workspace/scratch/45f4a6378df3/mouse65-four-direction-intermediate-peer/inspection-attempt1.stdout",
+      "bytes": 309,
+      "sha256": "095497437e93433f45d7f816a13e0962b06d5c057c36a7d4c8cfd80c35b1ce73"
+    },
+    "stderr": {
+      "path": "/workspace/scratch/45f4a6378df3/mouse65-four-direction-intermediate-peer/inspection-attempt1.stderr",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "result": "PASS on first read-only Git/hash inspector attempt; no project runtime execution"
+  },
+  "limits": [
+    "Static code/linkage review cannot establish native wheel timing, installed renderer behavior, or final reader acceptance.",
+    "Controlled Node fixtures explicitly model DOM/event host and are not physical or User32 proof.",
+    "The intermediate is not a runnable final accepted source; original Python consumers still describe the prior two-case proof."
+  ],
+  "projectTestsExecuted": false,
+  "nativeExecuted": false,
+  "sourceAccepted": false,
+  "nativeAccepted": false,
+  "publicationAccepted": false,
+  "readiness": "NOT_READY",
+  "remoteMutations": false,
+  "foreignWorktreeWrites": false
+}

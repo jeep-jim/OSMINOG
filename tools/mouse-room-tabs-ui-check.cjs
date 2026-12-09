@@ -125,6 +125,17 @@ async function openPanel(page){if(!await page.locator('#room-tabs-panel').evalua
 async function closePanel(page){if(await page.locator('#room-tabs-panel').evaluate(node=>node.open))await page.keyboard.press('Escape');await page.waitForFunction(()=>!document.querySelector('#room-tabs-panel')?.open);await settle(page);}
 const row=(page,id)=>page.locator('.room-tab-row[data-tab="'+id+'"]');
 
+async function drawerSurfaceReadback(page,expectedIds){
+ const value=await page.evaluate(()=>{const panel=document.querySelector('#room-tabs-panel'),s=getComputedStyle(panel),ordinary=getComputedStyle(document.querySelector('#website-dialog')),ordinaryButton=getComputedStyle(document.querySelector('#website-dialog button')),rect=node=>{const r=node.getBoundingClientRect();return{x:r.x,y:r.y,width:r.width,height:r.height,right:r.right,bottom:r.bottom};};return{open:panel.open,theme:document.documentElement.dataset.theme,themeChoice:document.documentElement.dataset.themeChoice,backgroundColor:s.backgroundColor,backgroundImage:s.backgroundImage,backdropFilter:s.backdropFilter,webkitBackdropFilter:s.getPropertyValue('-webkit-backdrop-filter'),webkitBackdropFilterSupported:CSS.supports('-webkit-backdrop-filter','none'),borderRadius:s.borderRadius,ordinaryDialogBackdrop:ordinary.backdropFilter,ordinaryButtonBackdrop:ordinaryButton.backdropFilter,ordinaryButtonWebkitBackdrop:ordinaryButton.getPropertyValue('-webkit-backdrop-filter'),rowIds:[...panel.querySelectorAll('.room-tab-row')].map(row=>row.dataset.tab),
+  controls:{source:'getComputedStyle',selector:'#room-tabs-panel :is(button,select)',webkitBackdropFilterSupported:CSS.supports('-webkit-backdrop-filter','none'),items:[...panel.querySelectorAll('button,select')].map((control,index)=>{const style=getComputedStyle(control);return{index,tagName:control.tagName,id:control.id,rowId:control.closest('.room-tab-row')?.dataset.tab||'',kind:control.id==='room-tabs-close'?'drawer-close':control.dataset.roomView?'view-'+control.dataset.roomView:control.hasAttribute('data-room-tab-open')?'open':control.hasAttribute('data-room-tab-place')?'place':control.hasAttribute('data-room-tab-close')?'close':'',bounds:rect(control),backdropFilter:style.backdropFilter,webkitBackdropFilter:style.getPropertyValue('-webkit-backdrop-filter')};})}};});
+ assert.equal(value.open,true);assert.equal(value.backgroundImage,'none');assert.equal(value.backdropFilter,'none');assert.equal(typeof value.webkitBackdropFilterSupported,'boolean');assert.equal(value.webkitBackdropFilter,value.webkitBackdropFilterSupported?'none':'');assert.equal(value.borderRadius,'17px');assert.equal(value.controls.webkitBackdropFilterSupported,value.webkitBackdropFilterSupported);
+ const color=/^rgb\(\s*(\d{1,3})\s*,\s*(\d{1,3})\s*,\s*(\d{1,3})\s*\)$/.exec(value.backgroundColor);assert.ok(color&&color.slice(1).every(channel=>Number(channel)<=255),'Room drawer stays opaque in the selected appearance');
+ assert.equal(value.ordinaryDialogBackdrop,'blur(22px) saturate(1.15)','The opaque drawer override does not remove other dialogs’ material');assert.equal(value.ordinaryButtonBackdrop,'blur(14px) saturate(1.15)');assert.equal(value.ordinaryButtonWebkitBackdrop,value.webkitBackdropFilterSupported?'blur(14px) saturate(1.15)':'');
+ assert.deepEqual([...value.rowIds],[...expectedIds],'Every outside tab from the preceding actual model transition has a drawer card');
+ const expected=[['','view-list'],['','view-grid'],['','drawer-close'],...value.rowIds.flatMap(id=>['open','place','close'].map(kind=>[id,kind]))];assert.equal(value.controls.items.length,expected.length);
+ for(const [index,control]of value.controls.items.entries()){assert.equal(control.index,index);assert.equal(control.tagName,'BUTTON');assert.deepEqual([control.rowId,control.kind],expected[index]);assert.equal(control.id,control.kind==='drawer-close'?'room-tabs-close':'');assert.equal(control.backdropFilter,'none');assert.equal(control.webkitBackdropFilter,value.controls.webkitBackdropFilterSupported?'none':'');}return value;
+}
+
 async function drawerScrollReadback(page){
  const value=await page.evaluate(()=>{
   const list=document.querySelector('.room-tabs-list'),bounds=node=>{const r=node.getBoundingClientRect();return{x:r.x,y:r.y,width:r.width,height:r.height,right:r.right,bottom:r.bottom};};
@@ -147,17 +158,21 @@ async function drawerScrollReadback(page){
 async function classicHeaderReadback(page,total){
  await settle(page);
  const value=await page.evaluate(()=>{
-  const strip=document.querySelector('#tabstrip'),rect=node=>node.getBoundingClientRect().toJSON();
+  const strip=document.querySelector('#tabstrip'),plus=document.querySelector('#new-tab'),rect=node=>node.getBoundingClientRect().toJSON(),button=rect(plus);
   return{single:strip.dataset.singleWindow,density:strip.dataset.density,scrollWidth:strip.scrollWidth,clientWidth:strip.clientWidth,scrollLeft:strip.scrollLeft,bounds:rect(strip),
-   tabs:[...strip.querySelectorAll('.tab-item')].map(tab=>({id:tab.dataset.tab,group:tab.dataset.roomGroup,gap:tab.dataset.roomGap==='true',active:tab.classList.contains('active'),bounds:rect(tab),iconDisplay:getComputedStyle(tab.querySelector('.favicon')).display}))};
+   newTab:{count:document.querySelectorAll('#new-tab').length,action:plus.dataset.action,label:plus.getAttribute('aria-label'),bounds:button,order:[...strip.children].map(node=>node===plus?'+':node.dataset.tab||''),gap:parseFloat(getComputedStyle(strip).columnGap)||0,hit:plus.contains(document.elementFromPoint(button.x+button.width/2,button.y+button.height/2))},
+   tabs:[...strip.querySelectorAll('.tab-item')].map(tab=>({id:tab.dataset.tab,group:tab.dataset.roomGroup,active:tab.classList.contains('active'),bounds:rect(tab),iconDisplay:getComputedStyle(tab.querySelector('.favicon')).display}))};
  });
  assert.equal(value.single,'true');assert.equal(value.tabs.length,total);
  const placed=value.tabs.filter(tab=>tab.group==='placed'),outside=value.tabs.filter(tab=>tab.group==='outside');
  assert.deepEqual(value.tabs.map(tab=>tab.id),[...placed,...outside].map(tab=>tab.id),'Placed tabs lead, followed by all outside tabs');
- assert.equal(value.tabs.filter(tab=>tab.gap).length,placed.length&&outside.length?1:0);
- if(placed.length&&outside.length){assert.equal(outside[0].gap,true);assert.ok(outside[0].bounds.left-placed.at(-1).bounds.right>=8,'A small gap separates the two groups');}
  const selected=value.tabs.find(tab=>tab.active);assert.ok(selected&&selected.bounds.left>=value.bounds.left-.5&&selected.bounds.right<=value.bounds.right+.5,'Active/new tab is visible inside the scrollable header');
  assert.ok(value.tabs.every(tab=>tab.bounds.width>=28-.5&&tab.iconDisplay!=='none'),'Dense single-window tabs retain actual favicon targets');
+ const plus=value.newTab;assert.equal(plus.count,1);assert.equal(plus.action,'new-tab');assert.ok(plus.label);assert.equal(plus.hit,true);
+ assert.deepEqual(plus.order,[...placed.map(tab=>tab.id),'+',...outside.map(tab=>tab.id)],'Only the existing + separates room tabs from outside tabs');
+ assert.ok(plus.bounds.width>=27.5&&plus.bounds.left>=value.bounds.left-.5&&plus.bounds.right<=value.bounds.right+.5,'The boundary + remains visible after scrolling');
+ if(placed.length&&outside.length)assert.ok(Math.abs(outside[0].bounds.left-placed.at(-1).bounds.right-plus.bounds.width-2*plus.gap)<.6,'No additional separator or spacer divides the groups');
+ assert.ok(selected.bounds.right<=plus.bounds.left+.5||selected.bounds.left>=plus.bounds.right-.5,'The boundary + does not cover the active tab');
  return value;
 }
 
@@ -324,7 +339,10 @@ async function main(){
   record('twelve-visible-panes-outside-preview-close-and-native-viewport-preservation',{initial:3,afterClose:2,visibleHeaderTabs:14,roomPaneLimit:12});
 
   await page.evaluate(()=>MouseTest.returnToGrid());
+  const windowsDrawerBefore=rendererPlatform==='win32'?await page.evaluate(capacity.readback):null;
   await page.locator('#new-tab').click();await count(page,3);
+  const windowsDrawerOpened=rendererPlatform==='win32'?await page.evaluate(capacity.readback):null;
+  if(rendererPlatform==='win32'){assert.equal(windowsDrawerOpened.classic,'fixture-new-1');assert.deepEqual(windowsDrawerOpened.main,[...windowsDrawerBefore.main,windowsDrawerOpened.classic].sort());assert.deepEqual(windowsDrawerOpened.placed,windowsDrawerBefore.placed);}
   assert.deepEqual(await grid(page),original,'The ordinary plus keeps twelve occupied panes and creates an outside tab');
   assert.equal(await page.locator('#tabstrip .tab-item').count(),15,'The newly opened outside tab stays in the complete single-window header');
   assert.equal(await page.evaluate(()=>MouseTest.model.state.tabs.find(tab=>tab.id===MouseTest.model.classicTabId)?.internal),true);
@@ -332,9 +350,16 @@ async function main(){
   const outside=await page.locator('.pane .page-slot').first().boundingBox();assert.ok(outside);
   await page.mouse.click(outside.x+20,outside.y+20);await page.waitForFunction(()=>!document.querySelector('#room-tabs-panel')?.open);
   assert.deepEqual(await grid(page),original,'Outside dismissal does not activate or rearrange a page underneath');
-  record('ordinary-new-tab-and-outside-dismissal-preserve-table');
+  let windowsDrawerMembership;
+  if(rendererPlatform==='win32'){
+   windowsDrawerMembership={source:'existing RoomHost and production DesktopBank after the ordinary plus',before:windowsDrawerBefore,opened:windowsDrawerOpened,afterDismiss:await page.evaluate(capacity.readback),host:{desktopId:host.bank.active,main:host.tabs.filter(tab=>host.bank.members[tab.id]===host.bank.active&&tab.lane!=='side').map(tab=>tab.id).sort(),slots:clone(host.preferences().slots)}};
+   assert.deepEqual(windowsDrawerMembership.opened.outside,['fixture-new-1','room-a-extra-1','room-a-extra-3']);assert.deepEqual(windowsDrawerMembership.afterDismiss.outside,windowsDrawerMembership.opened.outside);assert.deepEqual(windowsDrawerMembership.host.main,windowsDrawerMembership.opened.main);assert.deepEqual(windowsDrawerMembership.host.slots,original.slots);
+  }
+  record('ordinary-new-tab-and-outside-dismissal-preserve-table',rendererPlatform==='win32'?{drawerMembership:windowsDrawerMembership}:{});
+  const windowsDrawerSurfaces=[];
   for(const theme of ['light','dark']){
    await page.evaluate(theme=>MouseTest.setTheme(theme),theme);await openPanel(page);
+   if(rendererPlatform==='win32'){windowsDrawerSurfaces.push(await drawerSurfaceReadback(page,windowsDrawerMembership.opened.outside));await page.evaluate(()=>MouseTest.setTheme('glass'));await settle(page);windowsDrawerSurfaces.push(await drawerSurfaceReadback(page,windowsDrawerMembership.opened.outside));await page.evaluate(theme=>MouseTest.setTheme(theme),theme);await settle(page);}
    const bounds=await page.locator('#room-tabs-panel').boundingBox();assert.ok(bounds&&bounds.x>=0&&bounds.x+bounds.width<=1441&&bounds.y>=0&&bounds.y+bounds.height<=961);
    assert.equal(await page.locator('#room-tabs-button').getAttribute('aria-expanded'),'true');
    assert.equal(await page.locator('#room-tabs-panel').evaluate(node=>node.scrollWidth<=node.clientWidth+1),true);
@@ -344,7 +369,7 @@ async function main(){
    }
    await page.screenshot({path:path.join(output,'room-tabs-'+theme+'.png'),scale:'css'});await closePanel(page);
   }
-  record('light-dark-sidebar-screenshots-and-bounded-layout');
+  record('light-dark-sidebar-screenshots-and-bounded-layout',rendererPlatform==='win32'?{drawerSurfaces:windowsDrawerSurfaces}:{});
 
   await fresh({placed:1,extra:0});await count(page,0);await openPanel(page);assert.equal(await page.locator('.room-tab-row').count(),0);
   assert.equal(await page.locator('.room-tabs-empty strong').textContent(),'За комнатой пока нет окон');
@@ -436,7 +461,7 @@ async function main(){
   await checkHeaderWidths(100);
   await page.screenshot({path:path.join(output,'room-tabs-hundred-classic.png'),scale:'css'});
   await page.locator('#new-tab').click();await page.waitForFunction(()=>MouseTest.model.classicTabId.startsWith('fixture-new-'));
-  const newest=await classicHeaderReadback(page,101);assert.equal(newest.tabs.find(tab=>tab.active).id,await page.evaluate(()=>MouseTest.model.classicTabId));
+  const newest=await classicHeaderReadback(page,101);assert.equal(newest.tabs.find(tab=>tab.active).id,await page.evaluate(()=>MouseTest.model.classicTabId));assert.equal(newest.tabs[12].id,newest.tabs.find(tab=>tab.active).id,'A new outside tab sits immediately after +');
   await checkHeaderWidths(101);
   assert.deepEqual(await grid(page),hundredGrid,'Opening the 101st tab preserves all twelve room placements');
   const newTabId=await page.evaluate(()=>MouseTest.model.classicTabId);
@@ -465,10 +490,11 @@ async function main(){
   assert.equal(await page.locator('#tabstrip .tab-item').count(),5,'Unsupported platforms retain their previous complete tab strip');
   record('unsupported-platform-tab-strip-preserved');
   assert.deepEqual(errors,[],'Complete shipped shell must not emit uncaught page errors');
-  const summary={schema:1,pass:true,rendererPlatform,actualNative:false,source:process.env.GITHUB_SHA?{sha:process.env.GITHUB_SHA,runId:process.env.GITHUB_RUN_ID,attempt:process.env.GITHUB_RUN_ATTEMPT}:null,browser:await browser.version(),sandbox:true,reports,pageErrors:errors,limitations:['Native desktop elevation and page rendering are host fixtures; installed-app proof is separate','Fixture pages contain no live websites; production DesktopBank handles ownership, pins and serialization'],sourceHashes:Object.fromEntries(['browser.js','room-tabs.js','room-tabs.css','index.html','mouse-613-ui.js','mouse-613.css','mac-workspace-polish.css','browser.css','chrome-glass.css','layout.js'].map(name=>[name,crypto.createHash('sha256').update(fs.readFileSync(path.join(root,name))).digest('hex')]))};
+  const summary={schema:1,pass:true,rendererPlatform,actualNative:false,source:process.env.GITHUB_SHA?{sha:process.env.GITHUB_SHA,runId:process.env.GITHUB_RUN_ID,attempt:process.env.GITHUB_RUN_ATTEMPT}:null,browser:await browser.version(),sandbox:true,reports,pageErrors:errors,limitations:['Native desktop elevation and page rendering are host fixtures; installed-app proof is separate','Fixture pages contain no live websites; production DesktopBank handles ownership, pins and serialization'],sourceHashes:Object.fromEntries(['browser.js','room-tabs.js','room-tabs.css','index.html','mouse-613-ui.js','mouse-613.css','mac-workspace-polish.css','browser.css','chrome-glass.css','layout.js',...(rendererPlatform==='win32'?['mac-polish.css']:[])].map(name=>[name,crypto.createHash('sha256').update(fs.readFileSync(path.join(root,name))).digest('hex')]))};
+  if(rendererPlatform==='win32')summary.producerSha256=crypto.createHash('sha256').update(fs.readFileSync(__filename)).digest('hex');
   fs.writeFileSync(path.join(output,'summary.json'),JSON.stringify(summary,null,2)+'\n');console.log('MOUSE_ROOM_TABS_UI_PASS '+reports.length);
  }catch(error){await page?.screenshot({path:path.join(output,'failure.png')}).catch(()=>{});fs.writeFileSync(path.join(output,'failure.json'),JSON.stringify({pass:false,message:error.message,stack:error.stack,errors,reports},null,2)+'\n');throw error;}
  finally{await browser?.close();await new Promise(resolve=>server.close(resolve));}
 }
 if(require.main===module)main().catch(error=>{console.error(error);process.exitCode=1;});
-module.exports={RoomHost,fixtureSource,prepareLiteralRoomLocale};
+module.exports={RoomHost,fixtureSource,prepareLiteralRoomLocale,drawerSurfaceReadback};

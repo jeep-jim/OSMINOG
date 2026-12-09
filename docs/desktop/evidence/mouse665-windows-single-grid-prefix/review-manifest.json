@@ -1,0 +1,65 @@
+{
+  "schema": 1,
+  "files": {
+    "baseline.json": {
+      "bytes": 1907182,
+      "sha256": "74f6a911db7305d3c1406c2a7e55731f23976ee999fcb58b689e5359cd36290e"
+    },
+    "counterexamples.json": {
+      "bytes": 2697,
+      "sha256": "565f69728e4c635f6fe087db210e8e6ec1a4dc77ecd3708377c909c9af408b64"
+    },
+    "inspection.json": {
+      "bytes": 5525,
+      "sha256": "88e4d746303a5b4af0949680ad9ed55b43397c6941337e0d687e8f2678c37d26"
+    },
+    "original-manifest-verification.json": {
+      "bytes": 6848,
+      "sha256": "1d8ea779d0ff88048cf01619c2bd7a393f3ce2c81962b0cd2b2768ef40c09739"
+    },
+    "original-references/code-freeze.json": {
+      "bytes": 2606,
+      "sha256": "97b016992351d0363879c5fcf879e1314527a7cd3ce8188b5ac57b892c091522"
+    },
+    "original-references/final-manifest.json": {
+      "bytes": 9684,
+      "sha256": "09a20aca465bb829d32994ab50c695a151462590d345fe627f0a0594a3ec7e3d"
+    },
+    "original-references/node-attempt1.log": {
+      "bytes": 677,
+      "sha256": "4da22bcef7b938b1c06ef83f253a4bb355018ee03ffe3c69e96505ca2c8c2e00"
+    },
+    "original-references/peer/final-peer-review-revision1.json": {
+      "bytes": 19156,
+      "sha256": "ed0b5336ec5c54841c7912f1f01243bfe17a87cf2ea73554ba7287bed1656800"
+    },
+    "original-references/preservation-map.json": {
+      "bytes": 12670,
+      "sha256": "70b32f8ed856da0283b0e270a0912a1adc44450b717e86cd3b602e01262b6695"
+    },
+    "original-references/python-attempt1.log": {
+      "bytes": 978,
+      "sha256": "c8db74bc99d8da0e5b5039401ef74050de0c62ce587bf42c290ef304cb55bb75"
+    },
+    "original-references/validation-attempt1.json": {
+      "bytes": 2261,
+      "sha256": "47fb0cace3de157288d81081d382a32cec8326b48cae86b5cbde4887523b025a"
+    },
+    "receipt-80-hold.json": {
+      "bytes": 5096,
+      "sha256": "69ef199b2baf0c19bbb5febff0a5dc54c9e5fd0a99d455a68cec793fd35b61c9"
+    },
+    "reproduce-gaps.py": {
+      "bytes": 5108,
+      "sha256": "774b640d82ffc2ba9445db8a8daff573640387c346f62f33574c8c320a75e5a1"
+    },
+    "unclaimed-native-input-between-cases.json": {
+      "bytes": 1911308,
+      "sha256": "3834afe4e964435cc64fa1d8cd8e47990f7aeaff8e2992aa553765ad2d7c6c4e"
+    },
+    "unclaimed-neighbor-request-between-cases.json": {
+      "bytes": 1907680,
+      "sha256": "e6b9b8187a7b65f3dafa2486c0ae2392a1aa0001298a51c0b1edfd280930249b"
+    }
+  }
+}

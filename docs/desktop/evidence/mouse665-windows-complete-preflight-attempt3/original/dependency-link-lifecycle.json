@@ -1,0 +1,33 @@
+{
+  "schema": 1,
+  "source": "9b9c1087a3c90a0a7d6b7bc534664ff3ac3729da",
+  "tree": "95102b156d222ad5f110e683ef644b64ad6e8eb8",
+  "observedAt": "2026-12-08T16:08:24.023556+00:00",
+  "beforeRecord": {
+    "bytes": 556,
+    "sha256": "520a71776602d845814b29961d45dd798de7ef88b4425919ea31d190b02237d7"
+  },
+  "path": "/mouse65-artifacts/windows65-final/desktop/node_modules",
+  "target": "/workspace/scratch/14a9143b77c0/OSMINOG/desktop/node_modules",
+  "validatedExactOriginalLink": true,
+  "removedAt": "2026-12-08T16:08:24.001344+00:00",
+  "operation": "unlink exact borrowed symlink only",
+  "targetOperation": "stat only; no target unlink/write/traversal by cleanup",
+  "targetDirectoryStillExists": true,
+  "targetDirectoryIdentityBefore": {
+    "device": 65040,
+    "inode": 793450,
+    "mode": 16877
+  },
+  "targetDirectoryIdentityAfter": {
+    "device": 65040,
+    "inode": 793450,
+    "mode": 16877
+  },
+  "linkPresentAfter": false,
+  "fullGitStatusBeforeCleanup": "?? desktop/node_modules",
+  "fullGitStatusAfterCleanup": "",
+  "strictClean": true,
+  "sourceUnchanged": true,
+  "noForcedRemoval": true
+}

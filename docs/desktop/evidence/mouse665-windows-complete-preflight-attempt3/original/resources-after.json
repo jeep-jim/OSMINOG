@@ -1,0 +1,65 @@
+{
+  "observedAt": "2026-12-08T16:07:11.469223+00:00",
+  "cpuCount": 9,
+  "affinity": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8
+  ],
+  "files": {
+    "/proc/meminfo": {
+      "present": true,
+      "raw": "MemTotal:       10206448 kB\nMemFree:         4994332 kB\nMemAvailable:    7565444 kB\nBuffers:            7536 kB\nCached:          4151352 kB\nSwapCached:            0 kB\nActive:          1582680 kB\nInactive:        2651608 kB\nActive(anon):    1540564 kB\nInactive(anon):   107668 kB\nActive(file):      42116 kB\nInactive(file):  2543940 kB\nUnevictable:       29944 kB\nMlocked:               0 kB\nSwapTotal:             0 kB\nSwapFree:              0 kB\nDirty:               648 kB\nWriteback:             0 kB\nAnonPages:        105116 kB\nMapped:           105624 kB\nShmem:           1542940 kB\nKReclaimable:     512188 kB\nSlab:             632524 kB\nSReclaimable:     512188 kB\nSUnreclaim:       120336 kB\nKernelStack:        4504 kB\nPageTables:         6692 kB\nSecPageTables:         0 kB\nNFS_Unstable:          0 kB\nBounce:                0 kB\nWritebackTmp:          0 kB\nCommitLimit:     5103224 kB\nCommitted_AS:    2724868 kB\nVmallocTotal:   34359738367 kB\nVmallocUsed:        5772 kB\nVmallocChunk:          0 kB\nPercpu:             7392 kB\nAnonHugePages:         0 kB\nShmemHugePages:        0 kB\nShmemPmdMapped:        0 kB\nFileHugePages:    172032 kB\nFilePmdMapped:         0 kB\nBalloon:               0 kB\nHugePages_Total:       0\nHugePages_Free:        0\nHugePages_Rsvd:        0\nHugePages_Surp:        0\nHugepagesize:       2048 kB\nHugetlb:               0 kB\nDirectMap4k:      755712 kB\nDirectMap2M:    10903552 kB\nDirectMap1G:    15728640 kB\n"
+    },
+    "/proc/self/cgroup": {
+      "present": true,
+      "raw": "0::/\n"
+    },
+    "/proc/pressure/memory": {
+      "present": false
+    },
+    "/sys/fs/cgroup/memory.max": {
+      "present": false
+    },
+    "/sys/fs/cgroup/memory.current": {
+      "present": false
+    },
+    "/sys/fs/cgroup/memory.events": {
+      "present": false
+    },
+    "/sys/fs/cgroup/cpu.max": {
+      "present": false
+    },
+    "/sys/fs/cgroup/cpuset.cpus.effective": {
+      "present": false
+    }
+  },
+  "storage": {
+    "/mouse65-artifacts": {
+      "availableBytes": 3971121152,
+      "totalBytes": 5225701376
+    },
+    "/tmp": {
+      "availableBytes": 4901273600,
+      "totalBytes": 5225701376
+    },
+    "/workspace": {
+      "availableBytes": 112156672,
+      "totalBytes": 20957446144
+    }
+  },
+  "globalVmstatOOM": [
+    "oom_kill 27"
+  ],
+  "environment": {
+    "TMPDIR": "/mouse65-artifacts/windows65-final-preflight-attempt3/tmp",
+    "NODE_OPTIONS_present": false,
+    "NODE_OPTIONS_test_concurrency": false
+  }
+}

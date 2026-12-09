@@ -1,0 +1,2490 @@
+{
+  "desktop/browser.cjs": {
+    "bytes": 31687,
+    "sha256": "514f1386a10fde3cd7c85aa6e4922b8df4d91ebd07e0bfb136ccea3b0dee4ee2"
+  },
+  "desktop/capture-window.cjs": {
+    "bytes": 880,
+    "sha256": "ee99e3e646014811b9a1bf2a9b1aa029ccf87469601fac256b9900cdde8476d4"
+  },
+  "desktop/connection-diagnostics.cjs": {
+    "bytes": 2697,
+    "sha256": "7fada2926524d5f1b6786a0fc02e4c0a2ef1b38f9721d848c4a77d8f00fe89af"
+  },
+  "desktop/context-menu.cjs": {
+    "bytes": 2296,
+    "sha256": "cdafce42bd95be571e9d6b0bb894efb6f5ec86591b380f7b8e479bd997ba5d50"
+  },
+  "desktop/icons/mouse-browser-dark.png": {
+    "bytes": 18464,
+    "sha256": "af92975b50d9c7d157fcae74921e692ae2605dd5ab0f1d8367e21f5ca7e24e59"
+  },
+  "desktop/icons/mouse-browser-light.png": {
+    "bytes": 20639,
+    "sha256": "ce4a5561be19097831c27ca5a2b4c70d86e4b431cd20475f5d6931631a527869"
+  },
+  "desktop/media.cjs": {
+    "bytes": 2963,
+    "sha256": "4e8d94aa075cf5afb81a0c58638c9389a29baa756ffedfb1d02bf6cbc72a0717"
+  },
+  "desktop/mouse-606-smoke.cjs": {
+    "bytes": 5570,
+    "sha256": "190d95003c0c96387c9327c8efe3d78637c59c578758fd484db13b664d4aa40f"
+  },
+  "desktop/mouse-607-smoke.cjs": {
+    "bytes": 5090,
+    "sha256": "ba271079d2135b120c2dd18c0385dd2c429c0fad7a56114a046bcb0371b477c4"
+  },
+  "desktop/mouse-608-smoke.cjs": {
+    "bytes": 4415,
+    "sha256": "63e0aa0277a931446bb30c99afcabbfc3b1c56f22ad6ea88c7f01a16b065df3b"
+  },
+  "desktop/mouse-609-smoke.cjs": {
+    "bytes": 15227,
+    "sha256": "80d02e354615e0da8feebd09f5bcb3f8217ea6a48cd55ec3682e6aeedfdc323a"
+  },
+  "desktop/mouse-611-smoke.cjs": {
+    "bytes": 3271,
+    "sha256": "6554dc2b4da768e6de07032825620543e71923975b66a6f9b46258b705d9abda"
+  },
+  "desktop/mouse-612-smoke.cjs": {
+    "bytes": 7419,
+    "sha256": "afff1f81fafdd6df5a1375f8207590cf6b25d4d7e078f5f6f6b5024e986babf4"
+  },
+  "desktop/mouse-613-smoke.cjs": {
+    "bytes": 12727,
+    "sha256": "17049741b113d278b631fd1f42ad8725bfb9433fca2f2c2502bd38d39fc585a2"
+  },
+  "desktop/mouse-614-badge-smoke.cjs": {
+    "bytes": 6979,
+    "sha256": "2f4d1e4c67356d778b57928872be0c4e0e7ae594571790efba3c6f470f4b7cca"
+  },
+  "desktop/mouse-614-smoke.cjs": {
+    "bytes": 9147,
+    "sha256": "6c0e6c751ed809cf23507a5c721c78e29a057e0b125bdaa65a78e5aeec25e230"
+  },
+  "desktop/mouse-615-smoke.cjs": {
+    "bytes": 12408,
+    "sha256": "e484e69b5e56f54b02d7ef03d4bd724314b24a9d172f4a38fcb44be269152b2c"
+  },
+  "desktop/mouse-616-smoke.cjs": {
+    "bytes": 11934,
+    "sha256": "5c7da6c6ad6789224dffe9189c638ae49ff94f50a6d83f603c1bd6aabbea85ae"
+  },
+  "desktop/mouse-617-smoke.cjs": {
+    "bytes": 8939,
+    "sha256": "a20c5f2e4e6600c31a18be1608856e2f34476dd41ea8f292fded846e1a65be93"
+  },
+  "desktop/mouse-620-smoke.cjs": {
+    "bytes": 16395,
+    "sha256": "e636da6136011af697fcbba6bef14c6c63d5580216b65cfd99bbadbbf9b1dfed"
+  },
+  "desktop/mouse-621-smoke.cjs": {
+    "bytes": 16835,
+    "sha256": "f01a7e33da917b3acd4010caedb8db87540abe2141b9f30935eec865391e69c6"
+  },
+  "desktop/mouse-622-smoke.cjs": {
+    "bytes": 13582,
+    "sha256": "84706e99d754bb65a58f4a270adda6b8be5626d4e1d16f459a2d96cc8ea923c7"
+  },
+  "desktop/mouse-623-smoke.cjs": {
+    "bytes": 18968,
+    "sha256": "6c3b459f1ef792946a2ab60292949886bfafb23357ee9da793bcab6149bddfaf"
+  },
+  "desktop/mouse-624-smoke.cjs": {
+    "bytes": 29837,
+    "sha256": "0cb4d4791710567b1c2e2ba0747ec19a80a2c26aca0d7e72fabc8d6a39b58473"
+  },
+  "desktop/mouse-625-search-smoke.cjs": {
+    "bytes": 29304,
+    "sha256": "feae168ccbb4ee36b73d2c98b7ceaddc5fcce43177d6b7ce0f2876fa2d935be2"
+  },
+  "desktop/mouse-625-smoke.cjs": {
+    "bytes": 49613,
+    "sha256": "87c40d4721a536fd366d4da42e355aa82c14d60ed33cb1915aa1f7e85a3373ff"
+  },
+  "desktop/mouse-626-smoke.cjs": {
+    "bytes": 45050,
+    "sha256": "535662762db408ce5a4ee4ebc2dae19cc5d8fea671608a775e7b30e005499e01"
+  },
+  "desktop/mouse-627-desktop-transition-smoke.cjs": {
+    "bytes": 26085,
+    "sha256": "bb385dfe7fcdd1abde58351a411e35ee232b49df6dee6228d795ef4a1282bca9"
+  },
+  "desktop/mouse-627-performance-smoke.cjs": {
+    "bytes": 11248,
+    "sha256": "60dbd7ee53d45e23ca44207a42eabf36ad366a76887df54761be2ac162cb916a"
+  },
+  "desktop/mouse-627-window-smoke.cjs": {
+    "bytes": 10174,
+    "sha256": "270ef806c8da733dbf21bc3620979ebad5c1bedc5cfd8dd1f31e943ebe6d4e4a"
+  },
+  "desktop/mouse-628-progress-smoke.cjs": {
+    "bytes": 28651,
+    "sha256": "1349355fdfa59643551ca665fff62789569949df9593142d925b8def12806944"
+  },
+  "desktop/mouse-628-ui-smoke.cjs": {
+    "bytes": 119056,
+    "sha256": "9da64f1671169eb6589e6e8ad7f352f13c5a52eaea9045fa27ab616e38cd6b57"
+  },
+  "desktop/mouse-629-scrollbars-smoke.cjs": {
+    "bytes": 28069,
+    "sha256": "f031e21c807eb8e2d4e06353a588869e39765132f0a95547574789a12e854c82"
+  },
+  "desktop/mouse-629-ui-smoke.cjs": {
+    "bytes": 29878,
+    "sha256": "48e8f206c358b6816f45f5482ff96c6c504263ab088c495d32f3c2ddfd2efecd"
+  },
+  "desktop/mouse-630-feedback-smoke.cjs": {
+    "bytes": 40566,
+    "sha256": "1cf7f05f7ace6c3f95a1660a3ce7072a643e295d433702451ed49fe1183fd9c1"
+  },
+  "desktop/mouse-630-gesture-smoke.cjs": {
+    "bytes": 25235,
+    "sha256": "50ea2f71386fb7ce0b404c593e221e0e9cac61c8f54179b783636fc4b1a24403"
+  },
+  "desktop/mouse-630-nora-smoke.cjs": {
+    "bytes": 27787,
+    "sha256": "ddfbdb1c4226f4b8a7f54e142bf8c284841b2e6ccd03dce4a0da5888f0208bf3"
+  },
+  "desktop/mouse-631-smoke-helpers.cjs": {
+    "bytes": 24671,
+    "sha256": "e4125d27d4908c4d7685eb0736daaf7078564c2bed21ef34c4dd89a697fd082d"
+  },
+  "desktop/mouse-631-smoke.cjs": {
+    "bytes": 2878,
+    "sha256": "be205b17bc8846a325b643ca1779d945dd13c3dfb500c29a22d298468c216271"
+  },
+  "desktop/mouse-631-stress-smoke.cjs": {
+    "bytes": 32666,
+    "sha256": "eb7a423e6786f59cc14b746fee3013d6e96d276933f74f8cc6b40554260fdfbd"
+  },
+  "desktop/mouse-631-task-smoke.cjs": {
+    "bytes": 17971,
+    "sha256": "459bc7cebba05b97bf990d592cf7a357cb1bcd42b2dd71895d14bf8a79cac9bd"
+  },
+  "desktop/mouse-632-controls-smoke.cjs": {
+    "bytes": 8397,
+    "sha256": "10d3d3c266b6a836790411460fc5cda606164bd79938e0160eb5bc90a051f6c1"
+  },
+  "desktop/mouse-632-documents-smoke.cjs": {
+    "bytes": 33257,
+    "sha256": "8b9835c2eb74ef734c3a6f40a6669e1ff1cffb86f2373745747a70576ffb74f4"
+  },
+  "desktop/mouse-632-media-smoke.cjs": {
+    "bytes": 14400,
+    "sha256": "c7634e602ac9cd841e9e4d4581ae82f6d8fb18abc7b19b7e56568ce0a9ccc3a7"
+  },
+  "desktop/mouse-632-native-sidebar.cjs": {
+    "bytes": 10232,
+    "sha256": "af0a0c94b8bf8e5fcbf11182f57fc8756d491836e0d676cc79b46a5bde230575"
+  },
+  "desktop/mouse-633-context-smoke.cjs": {
+    "bytes": 20059,
+    "sha256": "717fc26f356c1d7b972cf05a911420930b3bce5fcbe14ba0cd4fbf5b3911dd12"
+  },
+  "desktop/mouse-633-smoke-helpers.cjs": {
+    "bytes": 7886,
+    "sha256": "5758624e1319c31a667c78dfec7d6f50cd507875c7965a95952f8c836f5a667a"
+  },
+  "desktop/mouse-633-smoke.cjs": {
+    "bytes": 44491,
+    "sha256": "f7b69ef8c30a6cae7efcbadb44a58bb6774bf31a87e483978aaf8058e687ad49"
+  },
+  "desktop/mouse-633-workspace-geometry.cjs": {
+    "bytes": 7809,
+    "sha256": "efb9694ac8d2906044899c5a60bb02565e6f4f7fb9a690caa8027a6ab35f63fb"
+  },
+  "desktop/mouse-634-capture-corners.cjs": {
+    "bytes": 19980,
+    "sha256": "6b1aaa1cc29bb1187abca4672d1d801fac3ccbcca5768b94b176580a9af13b26"
+  },
+  "desktop/mouse-634-chrome-reference.cjs": {
+    "bytes": 8747,
+    "sha256": "4fe2f5f1669eb71719c70cd23c9da8010e2be6be0a865b93d2eb23642e127ca1"
+  },
+  "desktop/mouse-634-download-widget-smoke.cjs": {
+    "bytes": 15073,
+    "sha256": "6e89bd525c481473a3e005c620af11afb38579e01b28f60ba7b021bf8107f4ad"
+  },
+  "desktop/mouse-634-focused-chrome-smoke.cjs": {
+    "bytes": 20581,
+    "sha256": "2b83375949e80ec3c8682f1292bf93d50f1e238b1219a59b3a6c08bfb671e8aa"
+  },
+  "desktop/mouse-634-smoke-helpers.cjs": {
+    "bytes": 5836,
+    "sha256": "ba000179ff159b6a1d7187853ae565c0ac2ea8b7b68e70877aaa5978e4adeb88"
+  },
+  "desktop/mouse-635-layout-smoke.cjs": {
+    "bytes": 16260,
+    "sha256": "d95b76d26a4ca8cbc68c0ea0990b99a9226fa860c56653778759616ab9269bdd"
+  },
+  "desktop/mouse-635-library-smoke.cjs": {
+    "bytes": 26233,
+    "sha256": "2f53678a5024cbba9c65382db302cdea37cc8f2c89d2b58141c4c83ac749bfb1"
+  },
+  "desktop/mouse-636-desktop-transition-smoke.cjs": {
+    "bytes": 15706,
+    "sha256": "4081c7f4ea1cda8c75b01716745a0a42dfe9b4380a2563d68023744c0457245c"
+  },
+  "desktop/mouse-636-guest-input-diagnostics.cjs": {
+    "bytes": 2689,
+    "sha256": "5c0b59e294cf703ce03479d0453151fbc8b5b07caeffcd3b9e57ada2740b02c1"
+  },
+  "desktop/mouse-636-native-input-focus.cjs": {
+    "bytes": 732,
+    "sha256": "f1d9f6c6036348b2fcf537dc86182567bd51952feb73d451f64373a052c63205"
+  },
+  "desktop/mouse-636-owner-feedback-smoke.cjs": {
+    "bytes": 165,
+    "sha256": "e5ff295dacacd6104235231ab279e92101e112b24697cf634abc56e8dd726eaa"
+  },
+  "desktop/mouse-636-performance-smoke.cjs": {
+    "bytes": 9630,
+    "sha256": "aa22151f9505a2cf6fdf76f81b2f2b7435e827cd2f0329d57a217f74697fea4c"
+  },
+  "desktop/mouse-636-retained-smoke.cjs": {
+    "bytes": 19142,
+    "sha256": "bdae726f55ef401d34800feae68963e22a75be7356db71dad29e506d3daa6332"
+  },
+  "desktop/mouse-636-search-removal-smoke.cjs": {
+    "bytes": 18335,
+    "sha256": "a068801bf75e4846f12f97381e3448d41ba41570d30d38925e562f21da8ab3ea"
+  },
+  "desktop/mouse-637-agent-removal-contract.cjs": {
+    "bytes": 4873,
+    "sha256": "780b77e893d6c4aa5b7cff9bd2627a18613dc7efd33cdc7b0c22c278b8683b71"
+  },
+  "desktop/mouse-637-agent-removal-smoke.cjs": {
+    "bytes": 5740,
+    "sha256": "f4dee1b2c58dbead52cc1ef8f89ffd9a519995cc2c415826d2650276d92d43b6"
+  },
+  "desktop/mouse-637-ai-preview-smoke.cjs": {
+    "bytes": 29594,
+    "sha256": "916f90220d779959fdec3c6903562964d9ab83017f1b1df3321431c6f42996f2"
+  },
+  "desktop/mouse-637-click-readiness.cjs": {
+    "bytes": 5079,
+    "sha256": "4cccf7c66dd7a48303ac5ee07506570bdcb7ac90d0b13472583065838c397a2f"
+  },
+  "desktop/mouse-637-features-smoke.cjs": {
+    "bytes": 47612,
+    "sha256": "c3afed2032b9cc54cb07fe08a87a6d0ebae6672b924b6ab815620c2f524e475d"
+  },
+  "desktop/mouse-637-library-actions-smoke.cjs": {
+    "bytes": 34272,
+    "sha256": "3d2ffcce1230a9fdad551e1d9ac42bf3490fad911e89113409b5a37cf23d8d7e"
+  },
+  "desktop/mouse-637-library-actions.cjs": {
+    "bytes": 5164,
+    "sha256": "ab5dcd61529618746a28a11566404b549c078d05207c0a5116a948aa83db746a"
+  },
+  "desktop/mouse-637-native-drag.cjs": {
+    "bytes": 13991,
+    "sha256": "b642e94def6d32c21a302ab649e62a8dd25abbbe40e407351d13d9d03bbb62a0"
+  },
+  "desktop/mouse-637-owner-feedback-smoke.cjs": {
+    "bytes": 10920,
+    "sha256": "8325f3b0409ec1bc524afa7f2bb53935aa18335c21330b74794e8786dfef3288"
+  },
+  "desktop/mouse-637-performance-smoke.cjs": {
+    "bytes": 10110,
+    "sha256": "9f8c7b4d102ccc9a605d056c959a1b3793752975440e226311414a5abd3dd30a"
+  },
+  "desktop/mouse-637-presets-helpers.cjs": {
+    "bytes": 9256,
+    "sha256": "92112479df19e090f6cd573cc01710baf343b037dc0677dc8c586b1675c7f1ba"
+  },
+  "desktop/mouse-637-presets-smoke.cjs": {
+    "bytes": 5603,
+    "sha256": "68513c8768d7ea8c9628d4afc4d714999912da95edff00d1e0ee924614c1008a"
+  },
+  "desktop/mouse-637-profile-compat.cjs": {
+    "bytes": 1773,
+    "sha256": "6941678ee6e080c2ed40a67ceb42b82c83d6714d1824e8f12329037182e367bf"
+  },
+  "desktop/mouse-637-sidebar-dim.cjs": {
+    "bytes": 5954,
+    "sha256": "42f0fb6d4177125fe060eb00dbc5b4f4791bb850e5348a5027af6cf257ad7721"
+  },
+  "desktop/mouse-637-sidebar-focus-smoke.cjs": {
+    "bytes": 17242,
+    "sha256": "dbe00b5c92bc942d92dbfa6fc8c2de506b8456170f9a22ab69364c7488a6a441"
+  },
+  "desktop/mouse-637-update-ui-smoke.cjs": {
+    "bytes": 18387,
+    "sha256": "ba7919da582d997f9f0c2bfa9fcc63f0ba137bf9f7f857f547debe779eb398ce"
+  },
+  "desktop/mouse-637-zoom-smoke.cjs": {
+    "bytes": 1012,
+    "sha256": "5ff2ae05c3ff7d6e406910665f1365f5f9a055231457fcd71bf88b8690d5fa2e"
+  },
+  "desktop/mouse-638-feedback-helpers.cjs": {
+    "bytes": 7227,
+    "sha256": "449e867503cddb89be6e8e520c3093ad02f95f1242ac5dca55602d9b5e54440a"
+  },
+  "desktop/mouse-638-feedback-smoke.cjs": {
+    "bytes": 29978,
+    "sha256": "b46d42462075e8531f1ec42be2fab3f9e5000aa1b50b69efc9026e1989348cea"
+  },
+  "desktop/mouse-638-webstore-smoke.cjs": {
+    "bytes": 25900,
+    "sha256": "58f4544e56008c0a5cf36548d48a3065f378a2244f9257a2c59fee51012516e6"
+  },
+  "desktop/mouse-639-adblock-smoke.cjs": {
+    "bytes": 30480,
+    "sha256": "1be468786502013391e53581a1d5e9ee223682a2dc2e3f0370e496028f1aab74"
+  },
+  "desktop/mouse-640-settings-smoke.cjs": {
+    "bytes": 9564,
+    "sha256": "a06422dc2c8cf0b815311aa18a5c31f3570b19bb56f2bac9882b040959408e19"
+  },
+  "desktop/mouse-641-ai-link-routing.cjs": {
+    "bytes": 13345,
+    "sha256": "eb93d900c37955872fedd862964bc2031c7a03baac3010c1cf67bc6b35200e7b"
+  },
+  "desktop/mouse-641-layout-flow.cjs": {
+    "bytes": 22160,
+    "sha256": "e345a5672c8e0899411bf3beb57bec25f3712adacc511622bfaa5ac7e591f24e"
+  },
+  "desktop/mouse-641-media-removal-smoke.cjs": {
+    "bytes": 5820,
+    "sha256": "c287c83003731353dcc67aab161573fff82e445126a0e3e3668b9ea418401797"
+  },
+  "desktop/mouse-641-native-drag.cjs": {
+    "bytes": 13758,
+    "sha256": "01130da0b16f8d328204ad2388bb04db3491eb9cbf7437bb25d90f85e25e31dc"
+  },
+  "desktop/mouse-641-surface-corners.cjs": {
+    "bytes": 2709,
+    "sha256": "861ec5f857eb42abdf750863191292ae865df1e3fce797ab85988d9036374f0a"
+  },
+  "desktop/mouse-641-workspace-smoke.cjs": {
+    "bytes": 35195,
+    "sha256": "410f3c2bb7edbf3e9d23a9cb247d9a610231502de0e8b7cdf7657ccdffe663a8"
+  },
+  "desktop/mouse-642-controls-smoke.cjs": {
+    "bytes": 28102,
+    "sha256": "be82648f262d5c487bda9205b9d45a9d15a5536bee7b489e7357be9ace27039a"
+  },
+  "desktop/mouse-643-polish-smoke.cjs": {
+    "bytes": 32807,
+    "sha256": "527ef30f22a0e75a0eaf5478d19ebb1b756a189e50caa74d935645cb0577cd10"
+  },
+  "desktop/mouse-644-sync-smoke.cjs": {
+    "bytes": 29256,
+    "sha256": "50332508a3860c37b41538da4874d97713180b06b514548d6991a1250ed7330d"
+  },
+  "desktop/mouse-645-account-smoke.cjs": {
+    "bytes": 107340,
+    "sha256": "10dffada450c6cd3fcf80ebd46158592482931ba346746c6b687a523f2a0dbae"
+  },
+  "desktop/mouse-645-smoke.cjs": {
+    "bytes": 26326,
+    "sha256": "155c40e440a0e1a1818f8a8f4cf91f481e53cd404586b17dd9e12ae659b5525b"
+  },
+  "desktop/mouse-646-downloads.cjs": {
+    "bytes": 2748,
+    "sha256": "526a1e39439ad35a2aceb62decbf00d493ccf87012dfa1cdd70a2faa6aa2fb0e"
+  },
+  "desktop/mouse-646-sidebar.cjs": {
+    "bytes": 1910,
+    "sha256": "4d39bebf761f450a9736b29abe1fe75fa414851fcbc80ec5e016a0fff5d6dcfa"
+  },
+  "desktop/mouse-647-passwords-smoke.cjs": {
+    "bytes": 22229,
+    "sha256": "f8c2774f4b16f8cccb65007f64c22e3f08cc5c648af5a48548cef1654c1a20bf"
+  },
+  "desktop/mouse-647-settings-overlay-readback.cjs": {
+    "bytes": 2899,
+    "sha256": "f3518fd6bbe2f15c2c7d60baf041ff419ac1180279e2abfa5e2d2453d7a148fc"
+  },
+  "desktop/mouse-647-welcome-smoke.cjs": {
+    "bytes": 15789,
+    "sha256": "ad8d3e3beb3a9287eb6eccfd3d77e2b5503944951318a79fdab014c5a40c648d"
+  },
+  "desktop/mouse-656-flash-smoke.cjs": {
+    "bytes": 65789,
+    "sha256": "3f10fb886db9f7beb39f5ad968d47d3f7f211d010a9f4254b54071bab7eaf420"
+  },
+  "desktop/mouse-656-parity-smoke.cjs": {
+    "bytes": 14887,
+    "sha256": "941ef0c6f935d6cd7650f636bf5f0bf930a279220081d109b1dece3b84ade757"
+  },
+  "desktop/mouse-656-vault-smoke.cjs": {
+    "bytes": 41362,
+    "sha256": "d87a350ae7c86c5318e79481f4de02cb654a8e8fbad32e724174d065e1132af3"
+  },
+  "desktop/mouse-656-welcome-smoke.cjs": {
+    "bytes": 5533,
+    "sha256": "02646b611eedd0888f20541ef2753bf1f6607178e487e62c412bdc45e640b58a"
+  },
+  "desktop/mouse-658-account-smoke.cjs": {
+    "bytes": 101460,
+    "sha256": "c10d084080bece26170d69954e4ecba33e828f821ff3170a47b2e8ef5cc58148"
+  },
+  "desktop/mouse-658-flash-smoke.cjs": {
+    "bytes": 65789,
+    "sha256": "c173b07b40fd8fc7031a84694abebcfde66e0c51d9332ce207cf21ba3bcb5f5b"
+  },
+  "desktop/mouse-658-polish-smoke.cjs": {
+    "bytes": 32825,
+    "sha256": "bacb1eed39179e25b584e611cf755236edaf4b41a78f574135b2f5d7096db481"
+  },
+  "desktop/mouse-658-sync-smoke.cjs": {
+    "bytes": 29274,
+    "sha256": "fe10fd24703b42dac2070b2e035323ae949d0a0b033a8c10ca5a9da3b5f6c9f8"
+  },
+  "desktop/mouse-658-ui-smoke.cjs": {
+    "bytes": 26363,
+    "sha256": "342eaa8f784e36f51d3ccffda13f1159708db8f03e1479e2aa65163e0d6ca3af"
+  },
+  "desktop/mouse-658-vault-smoke.cjs": {
+    "bytes": 41362,
+    "sha256": "8c139d44b5d4c28e51c6f05cd9963d38047e9dfea8f0643b2cfaaef25637d577"
+  },
+  "desktop/mouse-658-welcome-smoke.cjs": {
+    "bytes": 5533,
+    "sha256": "0907f5c0fccde3174c961c1f068471cfa05f5702d18af6c8221bd0f9707b9444"
+  },
+  "desktop/mouse-660-avatar-pixels.cjs": {
+    "bytes": 9665,
+    "sha256": "5924aa3418f41ef1348c135a3e260c490f0260b930ae56655e945b47e9fccf6c"
+  },
+  "desktop/mouse-660-avatar-smoke.cjs": {
+    "bytes": 15931,
+    "sha256": "36e8319e6f56b554650396ac62be75f63e4efb76700cab1157e7ae75bad67b31"
+  },
+  "desktop/mouse-660-connections-smoke.cjs": {
+    "bytes": 21827,
+    "sha256": "c1e48df1eef898b67843643d5d4f9c4613b9e824838d6310419aae08443d584c"
+  },
+  "desktop/mouse-660-glass-capture.cjs": {
+    "bytes": 5034,
+    "sha256": "f644a4a64f5ba332394db2a58df10f2755ba3ae9977fb8c0eade219fe9c0bad6"
+  },
+  "desktop/mouse-660-glass-smoke.cjs": {
+    "bytes": 13541,
+    "sha256": "e4f58dae52803aead7a72c0be172eae857ff17c55433fb8d0d70d20a6e3f9d2b"
+  },
+  "desktop/mouse-660-ui-smoke.cjs": {
+    "bytes": 51467,
+    "sha256": "75733f51694f7d7a5144550237cd6b75aca9d850a72454d2645ff8274348141c"
+  },
+  "desktop/mouse-660-welcome-smoke.cjs": {
+    "bytes": 5695,
+    "sha256": "f02dcdad5d3ee5c96b7e4820ebf1141fffe9093f41ada2473dea5a2a1510559c"
+  },
+  "desktop/mouse-662-avatar-smoke.cjs": {
+    "bytes": 16029,
+    "sha256": "f915bdd68e3e56365882df4d330a9575c6beb823fb98923eede300ddbeb2eadd"
+  },
+  "desktop/mouse-662-connections-smoke.cjs": {
+    "bytes": 21925,
+    "sha256": "e09476627ae35ebdd125dde155422ec905f74cca55b437b4cabe57dbf7aed0ce"
+  },
+  "desktop/mouse-662-documents-smoke.cjs": {
+    "bytes": 29874,
+    "sha256": "d75ed92bec7d4fab60f188f0bfefa767d0485bf97b4ed1a5bbd19d2d3b0d538a"
+  },
+  "desktop/mouse-662-home-smoke.cjs": {
+    "bytes": 29883,
+    "sha256": "f084e9579ee357370fc96d24cce42b191fcb244595c93716fdd62dd213f6d197"
+  },
+  "desktop/mouse-662-input-smoke.cjs": {
+    "bytes": 25976,
+    "sha256": "405277d7ab20e235cee7002abb1987e77f5c49923db1c240e18022cf161072f9"
+  },
+  "desktop/mouse-662-notebook-smoke.cjs": {
+    "bytes": 34119,
+    "sha256": "5740c70b7f49aa0c05b618212dd2d59e25a89163704fc19d26d5e6c521719239"
+  },
+  "desktop/mouse-662-welcome-smoke.cjs": {
+    "bytes": 5764,
+    "sha256": "4f2fccdb5e939b7b07547340757f6e207ea5921e53d15950aeb33f82aba1079c"
+  },
+  "desktop/mouse-663-input-typing-smoke.cjs": {
+    "bytes": 14304,
+    "sha256": "5ea7b5be43880e19b235446f132fa8af2125a4bd32816615e3752031ccfcedf5"
+  },
+  "desktop/mouse-663-welcome-smoke.cjs": {
+    "bytes": 5764,
+    "sha256": "077a6e6412983f7515bc184d06a3f8b5a51041065fa0b300520832618f39baac"
+  },
+  "desktop/mouse-664-appearance-smoke.cjs": {
+    "bytes": 31533,
+    "sha256": "e27b8dc93e453425d353ff1ce326fef87a7ddccd61266378a9e606dd0ac6f0f7"
+  },
+  "desktop/mouse-664-avatar-overlay-smoke.cjs": {
+    "bytes": 17112,
+    "sha256": "a13fbff69aa9f0d61711ef18768dcb4c40e0344ad8cb25a929ee7f1a0667b7fb"
+  },
+  "desktop/mouse-664-capture-smoke.cjs": {
+    "bytes": 13673,
+    "sha256": "668b52915a757a4e7eedee1fb60f3c27af98b0c072df6cd7dc18962e76bb2b94"
+  },
+  "desktop/mouse-664-extensions-smoke.cjs": {
+    "bytes": 14450,
+    "sha256": "fe5f4697ba0b0a44a1ebb4d485500b5ae287027f0f02ac18ea6b2d4956103734"
+  },
+  "desktop/mouse-664-input-typing-smoke.cjs": {
+    "bytes": 14304,
+    "sha256": "06524fc4aa4d956a72890658ef886516a72c133790f039e69d6008beb2a81995"
+  },
+  "desktop/mouse-664-tools-smoke.cjs": {
+    "bytes": 9557,
+    "sha256": "5970cf9ff45de5b8429cb1be66b98dae183f04410966d1aadd3495f9524ff96a"
+  },
+  "desktop/mouse-664-welcome-smoke.cjs": {
+    "bytes": 5844,
+    "sha256": "bbf14d22a81559da57091055ef66510a8d584b360c8675280d4b4c9a59f1b28f"
+  },
+  "desktop/mouse-664-windows-appearance-smoke.cjs": {
+    "bytes": 10050,
+    "sha256": "ef47590f77f0e35759d400ce4d09c5c1b3c986abca057ada70918993f2939878"
+  },
+  "desktop/mouse-664-windows-avatar-overlay-smoke.cjs": {
+    "bytes": 17114,
+    "sha256": "7625b94332cb3db73dbf17e89d0ed63118c50afddfbf9f307d4515517ba662f5"
+  },
+  "desktop/mouse-664-windows-avatar-smoke.cjs": {
+    "bytes": 16001,
+    "sha256": "7d0f5ea0229244b1861b66c60a88868338df55e9c1cf8dcd6874e3a338a53deb"
+  },
+  "desktop/mouse-664-windows-capture-smoke.cjs": {
+    "bytes": 13673,
+    "sha256": "41f28ed0e41df9dec761f3e7378776aafbc7ae842e56c511e0f0741a3e74e9cd"
+  },
+  "desktop/mouse-664-windows-color-smoke.cjs": {
+    "bytes": 23091,
+    "sha256": "1b6c4aeb58591d074044101cd56909a230188b0c7d2a4b25a37dc00849f19955"
+  },
+  "desktop/mouse-664-windows-connections-smoke.cjs": {
+    "bytes": 17691,
+    "sha256": "4d9706a5ef39470a4ff306d011e1514a76a41cbc5a57023b1b786368fc4b4b0b"
+  },
+  "desktop/mouse-664-windows-documents-smoke.cjs": {
+    "bytes": 21630,
+    "sha256": "7f7130aa8555a189e3239e0983305f3e63149d04a4e9fba0aec44e87e81ee7d9"
+  },
+  "desktop/mouse-664-windows-extensions-smoke.cjs": {
+    "bytes": 14374,
+    "sha256": "7f44328ba66fbf70d9dfb74fdd6798732446ae6a679e84f83cddc1841bcc7f14"
+  },
+  "desktop/mouse-664-windows-input-smoke.cjs": {
+    "bytes": 26024,
+    "sha256": "f5b02c88f9f3b43c93e6db9bf103a0a35281ed4e5e11ef364a1dda894c8ce89f"
+  },
+  "desktop/mouse-664-windows-input-typing-smoke.cjs": {
+    "bytes": 14290,
+    "sha256": "603fd2404cb1f860fce3b560b2df74413be5c0f7030a25d1acf8cf8ba33a5519"
+  },
+  "desktop/mouse-664-windows-input.cjs": {
+    "bytes": 1461,
+    "sha256": "dca2be819e811b7e6cd02c5087d5da190e800689dced2f793431015ea322d357"
+  },
+  "desktop/mouse-664-windows-native-theme.cjs": {
+    "bytes": 4152,
+    "sha256": "8792c1e097e6a39d5487eb18d9a3243a3fa218dd4bcd2ec310fd5b0f601a0553"
+  },
+  "desktop/mouse-664-windows-notebook-smoke.cjs": {
+    "bytes": 33307,
+    "sha256": "bed6adc36d2882d250149dd821f44d9a25ec87617c6c5368cb40cce8af852b48"
+  },
+  "desktop/mouse-664-windows-retained-611-smoke.cjs": {
+    "bytes": 3271,
+    "sha256": "5ee6aa3a0327da18990063c42647b363a8e5ded3b28fc7a4be0b56cbd8fa9be9"
+  },
+  "desktop/mouse-664-windows-retained-615-smoke.cjs": {
+    "bytes": 19495,
+    "sha256": "df9b029ab4836924a71b4dc5102e31b140b2ef3e2a3d2dfc08fd21272db004e6"
+  },
+  "desktop/mouse-664-windows-retained-629-ui-smoke.cjs": {
+    "bytes": 30499,
+    "sha256": "5926707298d949c94623d966afbba82b76fda5e6750970f6f8a4bf5648c52e5d"
+  },
+  "desktop/mouse-664-windows-retained-630-nora-smoke.cjs": {
+    "bytes": 28223,
+    "sha256": "62f528964dbd6b3ed48ce3754f5cf7c5cc3d422467f3c18a31e52344d0f4a58e"
+  },
+  "desktop/mouse-664-windows-retained-631-smoke.cjs": {
+    "bytes": 2878,
+    "sha256": "98336db089d709e6566a4c2a0ea11e10150e2f7818cdf059f1b8d88e4d81a202"
+  },
+  "desktop/mouse-664-windows-retained-632-documents-smoke.cjs": {
+    "bytes": 41138,
+    "sha256": "d5d2447d3ed803e75789e5f56df8cca9db017d7f678ff8f940d22b684ae4de30"
+  },
+  "desktop/mouse-664-windows-retained-632-native-sidebar.cjs": {
+    "bytes": 10253,
+    "sha256": "87d3bb5ba0317abae5efecb14910019ad468aec13bf3ab37f7a6fd0108cbfacd"
+  },
+  "desktop/mouse-664-windows-retained-633-smoke.cjs": {
+    "bytes": 49081,
+    "sha256": "0352e0e6cd3800bf5fffe36647e035c16c029fc8804f6e691476990414095b36"
+  },
+  "desktop/mouse-664-windows-retained-636-retained-smoke.cjs": {
+    "bytes": 19561,
+    "sha256": "8d8a92abcd660a1d30f2a18ea7122dee06f441e7cf2b5d75fc7243b0ec376de7"
+  },
+  "desktop/mouse-664-windows-retained-636-search-removal-smoke.cjs": {
+    "bytes": 19093,
+    "sha256": "311222f6dbd685622020a1cfd5fbc4223fb6f4c7b1bdbc5fa240a8fb0728f991"
+  },
+  "desktop/mouse-664-windows-retained-637-agent-removal-smoke.cjs": {
+    "bytes": 5694,
+    "sha256": "6b6196d08f1a334720f0f8faa337e245a04f782bc132c2858b0abb7a113c94c5"
+  },
+  "desktop/mouse-664-windows-retained-637-features-smoke.cjs": {
+    "bytes": 47754,
+    "sha256": "cfba131ddf7d8e4242b8612b610cc1c73c9d8a2149b075a3c956fd8d269f2377"
+  },
+  "desktop/mouse-664-windows-retained-637-owner-feedback-smoke.cjs": {
+    "bytes": 11043,
+    "sha256": "12db9ed7de9b94158d7ffed07c96c41641e0242fcdbea5d4650cdf298701df29"
+  },
+  "desktop/mouse-664-windows-retained-637-performance-smoke.cjs": {
+    "bytes": 10110,
+    "sha256": "1dac082593a26ab99d5be249e2e2ca372c5ecfdbfcb193c33c92be69789a763e"
+  },
+  "desktop/mouse-664-windows-retained-637-profile-compat.cjs": {
+    "bytes": 1773,
+    "sha256": "a5996911777224c9188618aa3814e5d0c69581c51cc10704e0c4dd7f6ad8700f"
+  },
+  "desktop/mouse-664-windows-retained-637-sidebar-focus-smoke.cjs": {
+    "bytes": 17242,
+    "sha256": "2cbfad0229e796dd4bc9100ef1bf8ac99480e4fe37e0adfb5f1f39a7eecb867a"
+  },
+  "desktop/mouse-664-windows-retained-637-zoom-smoke.cjs": {
+    "bytes": 1012,
+    "sha256": "d4c7629b235c956c7fa6b3bb133126f197352ab71dcc3b9b9ffc8b21980890d7"
+  },
+  "desktop/mouse-664-windows-retained-638-feedback-smoke.cjs": {
+    "bytes": 30138,
+    "sha256": "61bfd938e2d3d21107fe1b2bd02cf20a1703e6a9bdcdea4434e8c7946a40f1ed"
+  },
+  "desktop/mouse-664-windows-retained-639-adblock-smoke.cjs": {
+    "bytes": 30526,
+    "sha256": "4c6e6368cca956d89a1c561c3b0b77b678439226802a910a262e2d6d3b61eaf6"
+  },
+  "desktop/mouse-664-windows-retained-640-settings-smoke.cjs": {
+    "bytes": 10680,
+    "sha256": "d1d4eac45434117899b4611e35186026d9cfc143aa6e5380b05e092b6e8c4265"
+  },
+  "desktop/mouse-664-windows-retained-641-workspace-smoke.cjs": {
+    "bytes": 35414,
+    "sha256": "37f12ea2b41ad212a8d7efa3fe10eb3d8422d27140e8b2ac6f3c71960b5b0c9b"
+  },
+  "desktop/mouse-664-windows-retained-642-controls-smoke.cjs": {
+    "bytes": 28496,
+    "sha256": "680782870cb2820ae7467cc516bd95ba31e8fea02163c525246f147866eb0fbf"
+  },
+  "desktop/mouse-664-windows-retained-643-polish-smoke.cjs": {
+    "bytes": 40051,
+    "sha256": "2afae3950bfaa48b5179f3587fd27c7054d4caa7e3070a373eaa2b6df71f16e6"
+  },
+  "desktop/mouse-664-windows-retained-644-sync-smoke.cjs": {
+    "bytes": 29376,
+    "sha256": "c0b7d737e5529b353f663658f8622176454554ff41d0640bf4cf6d319da36b18"
+  },
+  "desktop/mouse-664-windows-retained-645-account-smoke.cjs": {
+    "bytes": 107403,
+    "sha256": "0fd70cd6ec73ca179b861c55c7468f22d612e637ca2f2dbd27d2bc3efc655259"
+  },
+  "desktop/mouse-664-windows-retained-645-smoke.cjs": {
+    "bytes": 26448,
+    "sha256": "b146315447897abe6f5e13b5ac4473b6130e6d884b2de82b250a4c8a53ec0efd"
+  },
+  "desktop/mouse-664-windows-retained-647-settings-overlay-readback.cjs": {
+    "bytes": 2861,
+    "sha256": "cd00811b8468ac222577ebec9347b136412432d4ec41b05d3c392af05c1720a4"
+  },
+  "desktop/mouse-664-windows-retained-656-vault-smoke.cjs": {
+    "bytes": 41383,
+    "sha256": "4c2b636dfe271095fa37602ee82cac7a3f6a12a44d21d5556657deb43b7781e8"
+  },
+  "desktop/mouse-664-windows-retained-dispatch.cjs": {
+    "bytes": 2943,
+    "sha256": "83ac75d0baacce08ed60a1f00431301a24f389e394609edfbf994db24d6b499a"
+  },
+  "desktop/mouse-664-windows-retained-footer.cjs": {
+    "bytes": 3606,
+    "sha256": "17c3129a5153fd68e172f06137544f29eeceaeca14b3e2b309c4b6cc583c7a31"
+  },
+  "desktop/mouse-664-windows-retained-menu-contract.cjs": {
+    "bytes": 5807,
+    "sha256": "4932343bd88ab0e8f66b282d22a123e197e97d65f86c019c88947b4ccb651a86"
+  },
+  "desktop/mouse-664-windows-retained-room-route.cjs": {
+    "bytes": 7230,
+    "sha256": "f00239734c6d2eecadb8f04cc4782f01141ac3ee4631664d71619ea4daccfe34"
+  },
+  "desktop/mouse-664-windows-retained-smoke-seam-palette.cjs": {
+    "bytes": 902,
+    "sha256": "aa13741b385d5d9671adc79d78615d48d4192382354408e3422834868a2ef020"
+  },
+  "desktop/mouse-664-windows-retained-windows-smoke.cjs": {
+    "bytes": 40913,
+    "sha256": "9039213252f38fac4b4d8892b7f6a61234557da4d0426b7bd3db6f0ebf51ee96"
+  },
+  "desktop/mouse-664-windows-security-smoke.cjs": {
+    "bytes": 8763,
+    "sha256": "d40442daedb7487c31a3021a767e717991fcf03c9e01d981d1aa97710271c3f5"
+  },
+  "desktop/mouse-664-windows-tools-smoke.cjs": {
+    "bytes": 13019,
+    "sha256": "f87f967994fef3c7a959301530ca9096daa540ce451b032f628a2c0ad109db47"
+  },
+  "desktop/mouse-664-windows-window-capture.cjs": {
+    "bytes": 8934,
+    "sha256": "d960be38751ec7fec0c2a57328d806601601ef4beacc8ad08e0d9d1f95bc3c7f"
+  },
+  "desktop/mouse-665-room-capacity-smoke.cjs": {
+    "bytes": 10389,
+    "sha256": "a8eb5708a328be4b74ba188f6b763a81ba937229aeb92944135b0574d1852bba"
+  },
+  "desktop/mouse-665-smoke-frames.cjs": {
+    "bytes": 4646,
+    "sha256": "9f08f77a578f055a80407ad94c0b38213d1735f795a4543fc26548046b7453fb"
+  },
+  "desktop/mouse-665-windows-account-smoke.cjs": {
+    "bytes": 25790,
+    "sha256": "357237d42555598696507524d76958cd66a150adb04e35d04cff7a2d196b5eec"
+  },
+  "desktop/mouse-665-windows-appearance-smoke.cjs": {
+    "bytes": 10050,
+    "sha256": "b2f191be9ee873a381e3ba570ad0afdab2e94fc955cf5fa32cc3f53babc01c01"
+  },
+  "desktop/mouse-665-windows-avatar-overlay-smoke.cjs": {
+    "bytes": 17114,
+    "sha256": "909cdbbe5a6297f6135d81935dfcb330a408510f38dffab7b29399dc4d8e97b1"
+  },
+  "desktop/mouse-665-windows-avatar-smoke.cjs": {
+    "bytes": 16000,
+    "sha256": "41dfdcbbb69edc478c139dc5325aa0286f24a0622d50ed607728cd4a049c8e21"
+  },
+  "desktop/mouse-665-windows-capture-input.cjs": {
+    "bytes": 5520,
+    "sha256": "15d4a9522dc626683d000faed047474b262f85c449b7a35f1569c6700c16787c"
+  },
+  "desktop/mouse-665-windows-capture-preservation-smoke.cjs": {
+    "bytes": 27897,
+    "sha256": "0bbad11c02b5b48236803b6c18b6fedd4125441aadf5797547514d0bc719353e"
+  },
+  "desktop/mouse-665-windows-capture-smoke.cjs": {
+    "bytes": 13673,
+    "sha256": "d028c9abacfa0afad1a075e6e42a133bb3a46e91e78289111711fdc23d6ce9cb"
+  },
+  "desktop/mouse-665-windows-color-smoke.cjs": {
+    "bytes": 23091,
+    "sha256": "f187fa0afab6bc1dfbebb46dad0f4b3401204710a8f9bb0a2a74c645cfacfdbf"
+  },
+  "desktop/mouse-665-windows-connections-smoke.cjs": {
+    "bytes": 17691,
+    "sha256": "07633f3b78e16fc814605d0700f3732bd6dc618b4e0fd9d0eb4e1553b7f9a09a"
+  },
+  "desktop/mouse-665-windows-documents-smoke.cjs": {
+    "bytes": 21630,
+    "sha256": "1cee8edf4a45ddfdb8b664b2d6946ddf3f48e9f430fe8b5abe18228794259eeb"
+  },
+  "desktop/mouse-665-windows-extensions-smoke.cjs": {
+    "bytes": 21834,
+    "sha256": "034fce439adb2d60efe1157365178168c61f18eaf27ecf51e3098e2346bc4c4c"
+  },
+  "desktop/mouse-665-windows-fullscreen-smoke.cjs": {
+    "bytes": 44474,
+    "sha256": "b752a6d858b947f6cfdf9dcf47fffccf275d8ba6e7d64f7c0af00d1551d6066b"
+  },
+  "desktop/mouse-665-windows-gesture-smoke.cjs": {
+    "bytes": 47695,
+    "sha256": "40285f563a33e5aa446a8e638307c8f09a6d7a4f8f7b0a26aeadb3ada521943c"
+  },
+  "desktop/mouse-665-windows-input-smoke.cjs": {
+    "bytes": 26024,
+    "sha256": "09427aa8e23b59095508144fcb10ba45a2a925536e27dd2f2c5c7a79fdf4ec23"
+  },
+  "desktop/mouse-665-windows-input-typing-smoke.cjs": {
+    "bytes": 14500,
+    "sha256": "243e9159cff114145eaaaa6d2a96bba55cb84cab41611499b2dc30f16565a1ec"
+  },
+  "desktop/mouse-665-windows-input.cjs": {
+    "bytes": 3432,
+    "sha256": "cdad51fa4029fe3b717c88da1997fe9fa6086b6e21b3e79460e28913d0857476"
+  },
+  "desktop/mouse-665-windows-native-menu-capture-smoke.cjs": {
+    "bytes": 19336,
+    "sha256": "8dee75ffd3c9a9fcaeb6a43db0e821c82468b0348a2b31fa7b05cf835e8c4de3"
+  },
+  "desktop/mouse-665-windows-native-theme.cjs": {
+    "bytes": 4152,
+    "sha256": "57e94df600b14ae0031ea4fe7f1cd67dac8f97b2c35ec45951f191d6b5307f04"
+  },
+  "desktop/mouse-665-windows-notebook-smoke.cjs": {
+    "bytes": 33927,
+    "sha256": "f1d60050e7c95dda1fe573d57db912e86e88c60e62955017a06c2e5e20e3f83d"
+  },
+  "desktop/mouse-665-windows-owner-avatar.cjs": {
+    "bytes": 6323,
+    "sha256": "3495c4a557996c8642a78edc8b0078fad569a0b108a8e1914881f0c0d28b0dcf"
+  },
+  "desktop/mouse-665-windows-owner-smoke.cjs": {
+    "bytes": 7304,
+    "sha256": "f8628eef2adabd287c311f3314c1b4c3e91d9725865e40b744258c55796d96ee"
+  },
+  "desktop/mouse-665-windows-passwords-smoke.cjs": {
+    "bytes": 13402,
+    "sha256": "6430d304a10e521aa1c532daaaaaec0d5e52af094164e3e5c8cd7f21339b3a1e"
+  },
+  "desktop/mouse-665-windows-retained-611-smoke.cjs": {
+    "bytes": 3271,
+    "sha256": "40faf0e51b17992ad0eb1a9e62a94a88f0fbc3964cec8d2512ec10196af0c1be"
+  },
+  "desktop/mouse-665-windows-retained-615-smoke.cjs": {
+    "bytes": 19495,
+    "sha256": "259971124787666dd1ed79a905c823e429d3e5876bf8cfdf61e912982e50ed97"
+  },
+  "desktop/mouse-665-windows-retained-628-ui-smoke.cjs": {
+    "bytes": 117845,
+    "sha256": "28188ef1d8d5c4439c17cf6568024cda52ddfc365b97e953232f1ec0e8067edc"
+  },
+  "desktop/mouse-665-windows-retained-629-ui-smoke.cjs": {
+    "bytes": 30549,
+    "sha256": "049d511e169f684221d06f4a60db68bd7ccd44cafee776b5e3bb4982865397fe"
+  },
+  "desktop/mouse-665-windows-retained-630-nora-smoke.cjs": {
+    "bytes": 28999,
+    "sha256": "67f622402d680c931e4238515c8b121e0ac156877f3243a279086fe1ab42ad84"
+  },
+  "desktop/mouse-665-windows-retained-631-smoke.cjs": {
+    "bytes": 2899,
+    "sha256": "380086af9f9fc8db31158a93eb052125f98392b06b6d06f2b4148dbe05400d3c"
+  },
+  "desktop/mouse-665-windows-retained-631-stress-smoke.cjs": {
+    "bytes": 34152,
+    "sha256": "b44c119969ad9b29460241defd805f3db67047dc914a310fe72e2630e0ab76e2"
+  },
+  "desktop/mouse-665-windows-retained-632-documents-smoke.cjs": {
+    "bytes": 41138,
+    "sha256": "8d42f90fa4d8ed67de612db6e242f80c2fe2752336a3fc76b56c2d3734a6f614"
+  },
+  "desktop/mouse-665-windows-retained-632-native-sidebar.cjs": {
+    "bytes": 10253,
+    "sha256": "3f21a6738542e6f7b0f18f64d0f8c1bdff32436e30ba7ac0a6446b791264e954"
+  },
+  "desktop/mouse-665-windows-retained-633-smoke.cjs": {
+    "bytes": 49081,
+    "sha256": "0957887b25d80689a9f767a58e83068148b3700dbe727b4ac282089b46689b85"
+  },
+  "desktop/mouse-665-windows-retained-634-download-widget-smoke.cjs": {
+    "bytes": 15094,
+    "sha256": "6bfe9b021f9c9999284a576465bd4b92d2b4733c968c43a15a25503909b15912"
+  },
+  "desktop/mouse-665-windows-retained-634-focused-chrome-smoke.cjs": {
+    "bytes": 20623,
+    "sha256": "26419b8dd907a0ca844080167d00a69e0da11d61fbfa189be8c5fb1957b0c653"
+  },
+  "desktop/mouse-665-windows-retained-636-retained-smoke.cjs": {
+    "bytes": 19624,
+    "sha256": "67689bba13cf2829eb7dbffe1390406e490b7bd78b4065af0d71463458b97dbd"
+  },
+  "desktop/mouse-665-windows-retained-636-search-removal-smoke.cjs": {
+    "bytes": 19093,
+    "sha256": "273558713b77151d0eeee38e522b347ec54c9aec72a847e0ee6259dd512072ea"
+  },
+  "desktop/mouse-665-windows-retained-637-agent-removal-smoke.cjs": {
+    "bytes": 5694,
+    "sha256": "dac928bb298a9fceed83b03947137c76124425b96ac6d3c6b3529458261c2291"
+  },
+  "desktop/mouse-665-windows-retained-637-features-smoke.cjs": {
+    "bytes": 51929,
+    "sha256": "760f6d192ab238aadb126b4420f5c75fbfbbdded938655574981c10002487478"
+  },
+  "desktop/mouse-665-windows-retained-637-owner-feedback-smoke.cjs": {
+    "bytes": 11043,
+    "sha256": "85eecdecd8a38c2a523768da79edc00565befb5aed7d9dc9a1dbd6d99cf226dd"
+  },
+  "desktop/mouse-665-windows-retained-637-performance-smoke.cjs": {
+    "bytes": 10110,
+    "sha256": "0c1b14ddbdaf892323c4ec83f7f9bd8f9cbd3a543462ae721a5693ebe87b2bdc"
+  },
+  "desktop/mouse-665-windows-retained-637-profile-compat.cjs": {
+    "bytes": 1773,
+    "sha256": "a8f6942e68cc8836bdc01c3f5fb87acf4a522af53002041d794fd388ab58f096"
+  },
+  "desktop/mouse-665-windows-retained-637-sidebar-focus-smoke.cjs": {
+    "bytes": 17242,
+    "sha256": "666fbac2ddbc915e52b423b4abf1fa8a6d9ea0bc64e2b0cbe645d3a331ab9df9"
+  },
+  "desktop/mouse-665-windows-retained-637-update-ui-smoke.cjs": {
+    "bytes": 18955,
+    "sha256": "88da4b7e74363c4931d5d7af13798b2670bc502f21f4949fb7dbec077811f625"
+  },
+  "desktop/mouse-665-windows-retained-637-zoom-smoke.cjs": {
+    "bytes": 1012,
+    "sha256": "a2d1092d8ec216d23e88ced650e4d1bdfa92464c7463c25e074181eea6050be0"
+  },
+  "desktop/mouse-665-windows-retained-638-feedback-smoke.cjs": {
+    "bytes": 33364,
+    "sha256": "3cad89fe3dbda806f6d8c2bbf179b0d761e4164251836be261cbf8734eee1f98"
+  },
+  "desktop/mouse-665-windows-retained-639-adblock-smoke.cjs": {
+    "bytes": 30760,
+    "sha256": "b2412f69657d8eb49559473e0c1c2b39c32628ef6c51758243058776f295d7e9"
+  },
+  "desktop/mouse-665-windows-retained-640-settings-smoke.cjs": {
+    "bytes": 10680,
+    "sha256": "bbf257cd6717059e16ee88b6d89ffe2c9f9a88ac22660fac60c23e5e47a42bee"
+  },
+  "desktop/mouse-665-windows-retained-641-workspace-smoke.cjs": {
+    "bytes": 47447,
+    "sha256": "3e715ecb21926787dbc336aa1dd9d458cd4233be1bfcd9b940d3dc82399be90f"
+  },
+  "desktop/mouse-665-windows-retained-642-controls-smoke.cjs": {
+    "bytes": 29667,
+    "sha256": "a3054256d77c17a386e2142d5fb2a64ae19115f23f1a95e1912a30499141f7a4"
+  },
+  "desktop/mouse-665-windows-retained-643-polish-smoke.cjs": {
+    "bytes": 44185,
+    "sha256": "3e69793489413559932dbb8a498d8e2b3e3a6833523268f48c7a6b4d956bb76c"
+  },
+  "desktop/mouse-665-windows-retained-644-sync-smoke.cjs": {
+    "bytes": 29376,
+    "sha256": "37b761548a39c14abd57add797ee7989ba36c685416f17b770919acc1c5f2961"
+  },
+  "desktop/mouse-665-windows-retained-645-account-smoke.cjs": {
+    "bytes": 103845,
+    "sha256": "7c9ce67462c3bd9c30f235d2955e23899fcb69ddf06b8cca2b4f876eec4438e2"
+  },
+  "desktop/mouse-665-windows-retained-645-smoke.cjs": {
+    "bytes": 26448,
+    "sha256": "91afa93f9888837cbc3aedb1084f5a5576cdb50b1178af9e558ef5005eba1b44"
+  },
+  "desktop/mouse-665-windows-retained-647-settings-overlay-readback.cjs": {
+    "bytes": 2861,
+    "sha256": "26cf6b4e70f8663ad52fd2c9f663cc1b91e02bfee1e1e95c83ae4de71c696af2"
+  },
+  "desktop/mouse-665-windows-retained-656-vault-smoke.cjs": {
+    "bytes": 47870,
+    "sha256": "d15288134042c0e5963546754a2e324837e96f758b5fb41ac9c64d84183658e4"
+  },
+  "desktop/mouse-665-windows-retained-dispatch.cjs": {
+    "bytes": 2943,
+    "sha256": "fd0189dde3a560842d60f021b7f3cdb34dda1984a80e16146dca9f25835ddd33"
+  },
+  "desktop/mouse-665-windows-retained-footer.cjs": {
+    "bytes": 3606,
+    "sha256": "86c5ceb7b1efde4248f442492f21dcbcee86ab15d5df470280242a0316ea15bf"
+  },
+  "desktop/mouse-665-windows-retained-menu-contract.cjs": {
+    "bytes": 5807,
+    "sha256": "d6e3991a57b4863e4eadf027ab25229f2c21a8d9899ae3c6f7546dcce0659d87"
+  },
+  "desktop/mouse-665-windows-retained-room-route.cjs": {
+    "bytes": 8465,
+    "sha256": "fad61e6471c0d974f915429d4c4713d19ee2f9f3649da860a904cc20595c7052"
+  },
+  "desktop/mouse-665-windows-retained-smoke-seam-palette.cjs": {
+    "bytes": 902,
+    "sha256": "4eaafa262301300b61c8fe2781fc53eeca30b8421ad6289a08bc9803e3a3e3ca"
+  },
+  "desktop/mouse-665-windows-retained-windows-smoke.cjs": {
+    "bytes": 40955,
+    "sha256": "ef879aef5e47417a1980272c58546826f8f0d61646279273079bfbdf1a20dc63"
+  },
+  "desktop/mouse-665-windows-room-capacity-smoke.cjs": {
+    "bytes": 18785,
+    "sha256": "dcf26c740146b6a660e5c328715354884e1b2da981cb6c2f7179ca377b1537e2"
+  },
+  "desktop/mouse-665-windows-security-smoke.cjs": {
+    "bytes": 8763,
+    "sha256": "450ce83d463960548915fca698ba58f579375febd261cbf80fb63533a541fef8"
+  },
+  "desktop/mouse-665-windows-system-menu-capture-smoke.cjs": {
+    "bytes": 16892,
+    "sha256": "91a89e6a565bf638eb3da26a210d9232a245e63a28b7157fd55ef961d7c61539"
+  },
+  "desktop/mouse-665-windows-theme-temperatures-smoke.cjs": {
+    "bytes": 20116,
+    "sha256": "ac4041b649809c98f8edd38b0ed6e8f3d060e9e2300ee2560b8a47b86dd43249"
+  },
+  "desktop/mouse-665-windows-tools-smoke.cjs": {
+    "bytes": 13019,
+    "sha256": "b01de4bbb8517f5171d89a8052d97209a9fee8874357f15e5339a80d2b5d9aa9"
+  },
+  "desktop/mouse-665-windows-welcome-smoke.cjs": {
+    "bytes": 6015,
+    "sha256": "da110aba43455bd072cfebc0066674bbffea0ca472713de0779f5cb9e35a0376"
+  },
+  "desktop/mouse-665-windows-window-capture.cjs": {
+    "bytes": 9062,
+    "sha256": "c25fa5bc5164fd3cf7249f725f573295a8476bec23d45f93ae5f2775ed9278f7"
+  },
+  "desktop/mouse-665-windows-workspace-restore-smoke.cjs": {
+    "bytes": 42501,
+    "sha256": "9156f9f5f99c0fc42f5154904023af3023d15be88b3e41a43199aa097e2e264f"
+  },
+  "desktop/mouse-665-workspace-restore.cjs": {
+    "bytes": 5988,
+    "sha256": "641faacf05902902df564a1d09b063bb850842e542fe7020514401f29bd2b030"
+  },
+  "desktop/mouse-account-client.cjs": {
+    "bytes": 44938,
+    "sha256": "a815a1e46c90374a5a042b2b2ed6f122027b6a52f644225b5979102991fcd4a9"
+  },
+  "desktop/mouse-account-export.cjs": {
+    "bytes": 3441,
+    "sha256": "dac8e96e9e6bf87c04a99bf4b06560f9b7694aa610243ec7b1606ac32ea523a7"
+  },
+  "desktop/mouse-account-keychain.cjs": {
+    "bytes": 5342,
+    "sha256": "f1f152c41bfb13fb56a828c8c33e0f692047008b20dc876c570a45964cd568fd"
+  },
+  "desktop/mouse-account-proof.cjs": {
+    "bytes": 10769,
+    "sha256": "666eb86ee46b20f9482488c076ea1a2870053c071d5706d79f14e58a6d243186"
+  },
+  "desktop/mouse-adblock-context.cjs": {
+    "bytes": 3999,
+    "sha256": "fcf3878d9bcc7ccf0a73b183be967d13934543bc448362a40c98859a5f83dc12"
+  },
+  "desktop/mouse-adblock-exceptions.cjs": {
+    "bytes": 9413,
+    "sha256": "5b2af8ba5e57af9be9b23a7642215f0dc4505d4f0de66b499b53e45f1bec1ecf"
+  },
+  "desktop/mouse-adblock-rules.cjs": {
+    "bytes": 10027,
+    "sha256": "06e87d5cde404c5f583431fc5c17d27c4a965a964e7bf08f04de06cafb3a4e19"
+  },
+  "desktop/mouse-adblock-subscriptions-ipc.cjs": {
+    "bytes": 1198,
+    "sha256": "b12e00a6e4f8a672626d7d8926f14ac947271bdac6acf3ffa5ba5a853bc758ba"
+  },
+  "desktop/mouse-adblock-subscriptions.cjs": {
+    "bytes": 9433,
+    "sha256": "e06ed57fa3f46f01764201286d6fe7b8745824623fda1fef43ca81fb31560ee4"
+  },
+  "desktop/mouse-adblock.cjs": {
+    "bytes": 21488,
+    "sha256": "85b33bb35d0637c24263c394a34b1275ca0aa0df4263c44c215bde9418b12353"
+  },
+  "desktop/mouse-address-tools.cjs": {
+    "bytes": 1630,
+    "sha256": "b3561bc95c31da74dcf31f32cec54f874001d2dc405500e779e9c3619d05b686"
+  },
+  "desktop/mouse-ai-icons.cjs": {
+    "bytes": 2014,
+    "sha256": "367607dd0b80cce6ffe4de8377a2722fd9c71ebcff8851c75ae7ee1dc60f9c63"
+  },
+  "desktop/mouse-ai-preview.cjs": {
+    "bytes": 3095,
+    "sha256": "1add03477dcc145eb7e0e154a737f9f02ea7633406cae6cab78c7d1b2ff12628"
+  },
+  "desktop/mouse-avatar-catalog.cjs": {
+    "bytes": 4328,
+    "sha256": "245ded5013d9c36b4e597d964f4e0a06786b54b6dbd3b517c03db6d773efb9cd"
+  },
+  "desktop/mouse-basics-smoke.cjs": {
+    "bytes": 25546,
+    "sha256": "d09aa7f2df4ebc0e433610e142c264f359c1e7b0c7c66f81fdd9ce7355a5b532"
+  },
+  "desktop/mouse-brand.cjs": {
+    "bytes": 1814,
+    "sha256": "940b2bf2fc1b401be49f74cb2ad094cd5ab3a88ad785d2b3fb40502b4e3d7361"
+  },
+  "desktop/mouse-browser-import.cjs": {
+    "bytes": 14509,
+    "sha256": "3f70a913257c01cc8f1bfd23def7182c49d7ca62ad2397bc814717fe2ecce52a"
+  },
+  "desktop/mouse-browsing.cjs": {
+    "bytes": 10781,
+    "sha256": "140731f293e53d637b1588ec46c1282231ba44b8e0d0f1b5a6c43dc279aa09e9"
+  },
+  "desktop/mouse-capture-archive.cjs": {
+    "bytes": 14503,
+    "sha256": "fa975fe793d0870bb47ac683b7c3a7c4d7df3b322bac701f278662d97b2942ae"
+  },
+  "desktop/mouse-capture-policy.cjs": {
+    "bytes": 1347,
+    "sha256": "e3728268921d44060410ad887fca5e56ef92004b3a1b51331f6e176e0afc2ea3"
+  },
+  "desktop/mouse-capture-preload.cjs": {
+    "bytes": 623,
+    "sha256": "68165eebbf3a2941f161919c877b877c0cf1eb9923d57859375bd26cb25f48e0"
+  },
+  "desktop/mouse-chrome-material.cjs": {
+    "bytes": 2031,
+    "sha256": "e5e31336b6619f659230433b16157ba8917706f11d0d3e5e79b07a319cf73c24"
+  },
+  "desktop/mouse-close-smoke.cjs": {
+    "bytes": 1266,
+    "sha256": "9b72da888044f01af2bcb3a3e1d9c785db98df00dc6b8bab1e679756772e915d"
+  },
+  "desktop/mouse-color-picker.cjs": {
+    "bytes": 2763,
+    "sha256": "9dd9a49aad2c8029eb98ecd75bf556fc318b03899fbc1befda9bb490b8138edf"
+  },
+  "desktop/mouse-compact-smoke.cjs": {
+    "bytes": 7848,
+    "sha256": "e0c55af0bbc9a0f374731d8fad0184f191837a903af2fac788c79faedb5cb9f0"
+  },
+  "desktop/mouse-config-sync.cjs": {
+    "bytes": 21231,
+    "sha256": "806ad2291a606e1fa14eef8b2ed2ba74d31b6787e3718c97e980d8b887258eaa"
+  },
+  "desktop/mouse-context-menu.cjs": {
+    "bytes": 15398,
+    "sha256": "3f24957bdccad144dcdd889b71b56b0a944852d2bfd0b7c65881982a726bd0dd"
+  },
+  "desktop/mouse-credentials.cjs": {
+    "bytes": 7476,
+    "sha256": "5d42723cc36263fdf3e548858a279eb5c24f911a9e23690bfdf7286ff95cf6ef"
+  },
+  "desktop/mouse-desktop-previews.cjs": {
+    "bytes": 10797,
+    "sha256": "60aa82d5dc250a06726ff3f82d55deb4caf3c67ffbb2ac4ffa2ae9aedfc60db7"
+  },
+  "desktop/mouse-desktops.cjs": {
+    "bytes": 44125,
+    "sha256": "b4e2a3a5a3d309ac00b70fd84cd631ae4f717086aa95dde57aa51738941ba6cc"
+  },
+  "desktop/mouse-document-drop.cjs": {
+    "bytes": 4661,
+    "sha256": "3014dcd42c1da12dbfae77d7797f54ef73d9a0b420f89ed719b6a95fe4740e8b"
+  },
+  "desktop/mouse-document-fixtures.cjs": {
+    "bytes": 10531,
+    "sha256": "20f6bb05fe34d908586f699468f5cb3c029b1b6931cb4a16c2716fa1520b7524"
+  },
+  "desktop/mouse-document-images.cjs": {
+    "bytes": 4293,
+    "sha256": "2a2be6d3c1e17e7e20fe47bea4f2f3223d5ccba2e2d2dffd655a4499c1a52401"
+  },
+  "desktop/mouse-document-pdf-fixtures.cjs": {
+    "bytes": 3775,
+    "sha256": "e2601427d24b27e4de1ac24fc9b712a38a210499b0d472d5ff85ba084a5b4bad"
+  },
+  "desktop/mouse-document-tabs.cjs": {
+    "bytes": 2238,
+    "sha256": "a18c27e68b6763bd276030c67ce37bca064c9a0d55fc53bc2f2eba8702487ba6"
+  },
+  "desktop/mouse-document-zip.cjs": {
+    "bytes": 25422,
+    "sha256": "a4e7a87b3b196d0ac7843065157f83ced1b181edaabf1c95ffde2a048cd2d731"
+  },
+  "desktop/mouse-documents.cjs": {
+    "bytes": 18848,
+    "sha256": "adcbdf360e07f15ba866b63fd8a2816a84c90d3060d2d203de6bec9a83cfa556"
+  },
+  "desktop/mouse-download-activity.cjs": {
+    "bytes": 2464,
+    "sha256": "336f094a47aeaf2bb2d2574b6b76f703f121b0e7a178bee5733e89dbf071cb71"
+  },
+  "desktop/mouse-emoji-smoke.cjs": {
+    "bytes": 10279,
+    "sha256": "0b2e6f2b88f16bfe7e80c088578e759dcec3b5c37cc458289be55f7120e95e53"
+  },
+  "desktop/mouse-emoji.cjs": {
+    "bytes": 1832,
+    "sha256": "7c5bc4c852699803f715be8c8d0086913e1656f7cebe3baf09e06f5274ba5b95"
+  },
+  "desktop/mouse-extension-compat.cjs": {
+    "bytes": 17681,
+    "sha256": "5f7a501e32a25a67a9813229209835401e925fd371d1db74dd2358090186b8ee"
+  },
+  "desktop/mouse-extension-crx.cjs": {
+    "bytes": 16047,
+    "sha256": "83fdfca81531a1ed02d6637ee15ab57414566cd943709cbe21362728ef37a7d1"
+  },
+  "desktop/mouse-extension-defaults.cjs": {
+    "bytes": 1423,
+    "sha256": "04b14269843b0510be83871b04da6ab33dd4bc24affeeb3bb01f52ebddcef075"
+  },
+  "desktop/mouse-extensions.cjs": {
+    "bytes": 15692,
+    "sha256": "68e157f1021a35363bceac1a6109499ee4f98725852557ab300235738aa8d95e"
+  },
+  "desktop/mouse-filter-lists/CC-BY-3.0.txt": {
+    "bytes": 19467,
+    "sha256": "e6bc9e9c474700b708f568bac9e5a8a9bcb2b1dad53442f5ba449fcb848b8e76"
+  },
+  "desktop/mouse-filter-lists/CC-BY-SA-3.0.txt": {
+    "bytes": 22240,
+    "sha256": "3f941b3b89cf7b8370ceb83cc76d2120d471b58735d8ca60238a751a48d7f72f"
+  },
+  "desktop/mouse-filter-lists/README.md": {
+    "bytes": 2409,
+    "sha256": "74182b747552609735ef72ba54649a03eb366486388518bb37ef36a6ecf6a031"
+  },
+  "desktop/mouse-filter-lists/easylist.txt": {
+    "bytes": 2085450,
+    "sha256": "bca770b29edb08af4f6680431cc20823bdf13446e8f43b4c24b2c9bb381e6c25"
+  },
+  "desktop/mouse-filter-lists/manifest.json": {
+    "bytes": 699,
+    "sha256": "93e039aaa0f0caf94320d862e30f7b5209d11d0cda64f561dbabee8d2fb04b2d"
+  },
+  "desktop/mouse-filter-lists/ruadlist.txt": {
+    "bytes": 1112649,
+    "sha256": "7e23435e9380b15159e4a165ce5b4c472090919187f7a8b1b307979c10c9bddb"
+  },
+  "desktop/mouse-final-smoke.cjs": {
+    "bytes": 2030,
+    "sha256": "621105ba5715e6f0b2fcb9a71c4f1cc3b8b89d0218a4b7553d53a0698b8fcd0f"
+  },
+  "desktop/mouse-flash-accounts.cjs": {
+    "bytes": 11779,
+    "sha256": "86adade53940882a27597c09cc3023297fc34bbd10c1c5619b85819ae625f9b1"
+  },
+  "desktop/mouse-flash-contacts.cjs": {
+    "bytes": 3978,
+    "sha256": "cd7879c98d9c5176cac6dd63067233fb5f6b3b8b07aa62773a93f84edf00c194"
+  },
+  "desktop/mouse-flash-crypto.js": {
+    "bytes": 12225,
+    "sha256": "ba59b54a0714752d619077f8decd38d7adb59aad87c3349c77ad897f45035868"
+  },
+  "desktop/mouse-flash-files.cjs": {
+    "bytes": 45974,
+    "sha256": "3c53d4751599a717b69b7430b70c908a9333d86cc242554d900a75f58e8f1d71"
+  },
+  "desktop/mouse-flash-identity.cjs": {
+    "bytes": 15759,
+    "sha256": "70c46cc3b212a1a188a59d5fb6f9cff6c9320f1c383afa6affd1cdc250d36695"
+  },
+  "desktop/mouse-flash-inbox.cjs": {
+    "bytes": 4602,
+    "sha256": "90e197aeea10bda2c7bcfde7b933ba425e7265c49c7032b2567f0db0a39a86d6"
+  },
+  "desktop/mouse-flash-panel.cjs": {
+    "bytes": 3262,
+    "sha256": "690ddc7b0791bb14331ba6feff6fd69a10d1e140f1074e1de8d8a169300bffde"
+  },
+  "desktop/mouse-flash-preload.cjs": {
+    "bytes": 2365,
+    "sha256": "7660b9dd15becb410bb57b3161c0b836fa6e827b40d8d763e0a7c1f60e70efc1"
+  },
+  "desktop/mouse-flash-request-crypto.cjs": {
+    "bytes": 3096,
+    "sha256": "82ef3a9120320bbd29dcc5e37d7fea519131fa0298c986913f1e28100f480b45"
+  },
+  "desktop/mouse-flash-request-store.cjs": {
+    "bytes": 3481,
+    "sha256": "66b4815dd4770755b3e0a735eb86be70b082ea70dc46df38cf033e34dac5be09"
+  },
+  "desktop/mouse-flash-requests.cjs": {
+    "bytes": 18678,
+    "sha256": "974ff0e0c2744d8d9f55047a0b3a0c9504c731966b1186bcf0d4cd31a373bffd"
+  },
+  "desktop/mouse-flash-signaling.cjs": {
+    "bytes": 14507,
+    "sha256": "3e02b7a8805f96644e41ccff1baa783a73ad4d1cf48f8f9767cd634d8654f6e6"
+  },
+  "desktop/mouse-flash.cjs": {
+    "bytes": 26799,
+    "sha256": "c12045d4eee012d9d5a4e11b0b49d9fca04623dfb9070838e2922abac8b960c4"
+  },
+  "desktop/mouse-gesture-feedback.cjs": {
+    "bytes": 5859,
+    "sha256": "704d63eb3a3880e72aeee1c0d8c7db6c7b91489dca04673da5dbf3e9f03001b6"
+  },
+  "desktop/mouse-gesture.cjs": {
+    "bytes": 10797,
+    "sha256": "02677d60499fa6b75fcde4dcfc8678cbb16ca7ca51c131b66288fd4b2a79396d"
+  },
+  "desktop/mouse-global-capture-smoke.cjs": {
+    "bytes": 5852,
+    "sha256": "61b00ce149a395ef91dca1ee1c3f6e7b6d5e0665ffff43a4bf3c903c7d22235d"
+  },
+  "desktop/mouse-global-capture.cjs": {
+    "bytes": 17640,
+    "sha256": "2068e025aa92f9244fe482dddc0c4a2f3acd56da2638791730fe90d13ba527bd"
+  },
+  "desktop/mouse-heif-color-profile.cjs": {
+    "bytes": 3942,
+    "sha256": "f90959ad3fc5ec2ef7385f2b176b2da719d9ff59bfa4b67783b12971cb991640"
+  },
+  "desktop/mouse-heif-decode.cjs": {
+    "bytes": 7611,
+    "sha256": "f2b3d2a66c9d7e450d2bcbfed848bfd0328f469be506294f96db536f886f6c00"
+  },
+  "desktop/mouse-heif-worker.cjs": {
+    "bytes": 456,
+    "sha256": "946471e2ae46855718720c7e9773bef1a1755b54ea5e35e9fcfa85c52c9525df"
+  },
+  "desktop/mouse-history.cjs": {
+    "bytes": 3768,
+    "sha256": "cecccccaa24de3a5773de0e34090f02d88454c55bd607fc16e55e6f49a1c5a0e"
+  },
+  "desktop/mouse-html-fullscreen.cjs": {
+    "bytes": 8201,
+    "sha256": "62d57f2d21b352688c54a5b26e76f3bdfbe7110b2048f54637262e3371c9c69c"
+  },
+  "desktop/mouse-image-drag.cjs": {
+    "bytes": 3857,
+    "sha256": "890b93afea0510479b08299c02ef0db6393851bca004197d390db6bb6d2cd77e"
+  },
+  "desktop/mouse-input-language-fixture.cjs": {
+    "bytes": 6116,
+    "sha256": "b222a880e241a340a91860a2b332931069b68eaa565ff4b7afa5de8bf7904985"
+  },
+  "desktop/mouse-input-language.cjs": {
+    "bytes": 18439,
+    "sha256": "2e95463e42692d1241892bfaa001ca4ec6169a67a264b3c3f3e03df7b967cfcb"
+  },
+  "desktop/mouse-install-update.cjs": {
+    "bytes": 18244,
+    "sha256": "d1afe1107ae9de1e9ab104a6fb88011cae60b751ecdb9f136ebde2bf6b6100aa"
+  },
+  "desktop/mouse-library-icons.cjs": {
+    "bytes": 5917,
+    "sha256": "b3b295a7858ed9d8e9ac81e6b39231928d6c42386cd476eeb0084de4b180ff17"
+  },
+  "desktop/mouse-library-view-smoke.cjs": {
+    "bytes": 8502,
+    "sha256": "cf385210380a9a50cef461ba2536acd7ebed8b714910d3a3602b874401a030ba"
+  },
+  "desktop/mouse-library.cjs": {
+    "bytes": 6851,
+    "sha256": "55f829871d2ec395d21515ff517e45e60a40f710db07c1b4b35553ecaed2d8df"
+  },
+  "desktop/mouse-lifecycle.cjs": {
+    "bytes": 2213,
+    "sha256": "fb9a204e12caba07bcbb3a4fc381225dc90f9e5a97167ba718c6cff679466c74"
+  },
+  "desktop/mouse-local-auth.cjs": {
+    "bytes": 6204,
+    "sha256": "a8888f4daed079d112a1f26ca4d14efb78ddba80a8b9f9c95d803b7f1107daed"
+  },
+  "desktop/mouse-local-captures.cjs": {
+    "bytes": 9823,
+    "sha256": "32fa3bcbf28558ee8527a150d2244bb3c02571a6368e2c8444ca1beb7887a3a0"
+  },
+  "desktop/mouse-mac-chrome.cjs": {
+    "bytes": 2641,
+    "sha256": "e8544d32df9bc8f15873b3bbb0fae5c1b697b4653d17f9808b8579c3858bd2d5"
+  },
+  "desktop/mouse-main-window.cjs": {
+    "bytes": 3396,
+    "sha256": "26a10dcf01141532f0b7b3b42fe01e334fb98ece26af8bfd71e644d9b20b9fae"
+  },
+  "desktop/mouse-main.cjs": {
+    "bytes": 75376,
+    "sha256": "3faef0a136ca66f1a7935088a806ad633cdf48a35f3861a33adb9c01e37d0479"
+  },
+  "desktop/mouse-notebook.cjs": {
+    "bytes": 10927,
+    "sha256": "4597286b702e0b11568dba965dd4454d221ec4bf83e1b2f7b83d4dc46d8ae9ce"
+  },
+  "desktop/mouse-onboarding.cjs": {
+    "bytes": 7234,
+    "sha256": "0d2eae419dda26082c8bc70db21862bbfda42dace2d6c95d43cde72712fe6ff1"
+  },
+  "desktop/mouse-overlays.cjs": {
+    "bytes": 4921,
+    "sha256": "af880e8d7408c1b1e50ec7b6334bef8e9a64aedb7e9dc474d4cb7d8cd357490d"
+  },
+  "desktop/mouse-page-interactions.cjs": {
+    "bytes": 9081,
+    "sha256": "924528a6bfee2d41d8d2f190441d39b734788d20081aa393187138904b9fbf03"
+  },
+  "desktop/mouse-page-theme.cjs": {
+    "bytes": 14465,
+    "sha256": "6158532185b3fc2c3a6b8f9a30e9922dd1180b5de8db475722813c5e12247018"
+  },
+  "desktop/mouse-page-tone.cjs": {
+    "bytes": 16537,
+    "sha256": "cbb21d85eaa23d51b91b398d900bc3fc2f3ccc9e5d8f43641a4bae8a7f529d69"
+  },
+  "desktop/mouse-pane-focus.cjs": {
+    "bytes": 3933,
+    "sha256": "80464a994eded85341ea13b6d5e2ed1420bbcd586169e5891f4dbab8a1e4345a"
+  },
+  "desktop/mouse-password-account.cjs": {
+    "bytes": 3275,
+    "sha256": "6fb9d4cb1372fef326fb2ecbed2926c975ffb6f7b6d4f47ded5fdfc74e04eaff"
+  },
+  "desktop/mouse-password-device-store.cjs": {
+    "bytes": 10187,
+    "sha256": "8abb02fcba159d94cd8a717aa28866d7c0d4499d1ea74f4f61b4c632c900e77b"
+  },
+  "desktop/mouse-password-manager.cjs": {
+    "bytes": 15888,
+    "sha256": "073c47a6e684e3b2c99383e8839d0be2d1b3abcfa05d935ea634db4487f57bd6"
+  },
+  "desktop/mouse-password-page.cjs": {
+    "bytes": 8037,
+    "sha256": "572c3ad0088fbf101f743239f1c4f1d09696ea5fd8663c54387e8cd3ee3ff5eb"
+  },
+  "desktop/mouse-password-vault.cjs": {
+    "bytes": 49944,
+    "sha256": "1e002e1914742f44ae6921cbf2240da4ea9ceb922d4f9d8c05367f8773db18cf"
+  },
+  "desktop/mouse-polish-smoke.cjs": {
+    "bytes": 8837,
+    "sha256": "be1d403476a0dde024e2c9a686e294e6aad4b4018fc1b40b624138831778aa5a"
+  },
+  "desktop/mouse-preload.cjs": {
+    "bytes": 6807,
+    "sha256": "7d293a018b19d1d7d158bd47f5d2ba684ee887ea4932e1ab351ed33be6c3fe79"
+  },
+  "desktop/mouse-private-core.cjs": {
+    "bytes": 1892,
+    "sha256": "02024444c469b75232f615f453ed93f3d4a0717eecb86596199699b6f65f6f7d"
+  },
+  "desktop/mouse-private-smoke.cjs": {
+    "bytes": 8185,
+    "sha256": "c37d889d9f837e7fda31678c77cedb68c57eee8e751b20657bc2e2bf3fed88ba"
+  },
+  "desktop/mouse-private.cjs": {
+    "bytes": 11629,
+    "sha256": "8f6e3f31d95f90783caa2af36936b631d469295d4c740ff1d02287195793ab43"
+  },
+  "desktop/mouse-profile-context.cjs": {
+    "bytes": 30210,
+    "sha256": "8b153401692d64e6825c3e004f10af0afc2a64d675b7e1cda701383c0524638b"
+  },
+  "desktop/mouse-profile.cjs": {
+    "bytes": 14785,
+    "sha256": "df61807d52586c7d9aa15095073ce5b4b9a6d4416a2764550bfa76cba96f83bc"
+  },
+  "desktop/mouse-progress-bridge.cjs": {
+    "bytes": 8745,
+    "sha256": "2fd6ca91aee74e8133292bed70cd7ced6f5c4ddbb50099a61f597ee0ba0ed886"
+  },
+  "desktop/mouse-progress.cjs": {
+    "bytes": 9855,
+    "sha256": "0d283d815796691eb2760daccf383d3a5c9791305f520a9d6ad867862cd072fb"
+  },
+  "desktop/mouse-refinements-smoke.cjs": {
+    "bytes": 7652,
+    "sha256": "bed8d28c3c0cbe481b3d8086658a65f58c1c277f67a20edfadd28cca76e29725"
+  },
+  "desktop/mouse-scrollbars.cjs": {
+    "bytes": 1134,
+    "sha256": "e941d7a96fa153b31ad540c1f2432ae3d56056261687a58b291c699c0c5cb4a2"
+  },
+  "desktop/mouse-search-suggestions.cjs": {
+    "bytes": 5449,
+    "sha256": "5528fea807e834f102115bc27c5536fcc5b50fb1e4fd072602451957d0770ff1"
+  },
+  "desktop/mouse-search.cjs": {
+    "bytes": 6258,
+    "sha256": "03c51138ccc502edb401416a01520be410364e0abd70a4e310d3065947cbf514"
+  },
+  "desktop/mouse-service-config.cjs": {
+    "bytes": 395,
+    "sha256": "99061028401331b214c768e315af0566864c55194b6503f34b9cacc3426cd93a"
+  },
+  "desktop/mouse-settings-overlay.cjs": {
+    "bytes": 7183,
+    "sha256": "9382a3a2e2902f05ddc3d00ee1c011e5188bed9b7a5894bfdf4448e5aa915b7f"
+  },
+  "desktop/mouse-settings.cjs": {
+    "bytes": 2138,
+    "sha256": "af2e337191237de9b5931b06c1a993f6e43583bea244e3bc7c4997f6a9973a09"
+  },
+  "desktop/mouse-shell.cjs": {
+    "bytes": 11551,
+    "sha256": "e8a4bd1be51673be5834dad1d55ddde6a17934f4f6444f8417d238080ea6d500"
+  },
+  "desktop/mouse-smoke-exit.cjs": {
+    "bytes": 2124,
+    "sha256": "6b51f544c8572b53c0361be0790dd2b2662a69582f9b78e2de27e44d2d95a405"
+  },
+  "desktop/mouse-smoke-frames.cjs": {
+    "bytes": 20239,
+    "sha256": "e5d401ab831ef9b1e279ae118d1dac1a1c92c102e844921d1f13a870ea4aa178"
+  },
+  "desktop/mouse-smoke-hit-target.cjs": {
+    "bytes": 4136,
+    "sha256": "8c7d9890d3795427edf83cce35830bb5d9412b01ede77654c9bd5e87037da794"
+  },
+  "desktop/mouse-smoke-reversal.cjs": {
+    "bytes": 6137,
+    "sha256": "738edebeb2d66e912dd86006fc8bddb2239b25723d9c943d813855c8aaa56099"
+  },
+  "desktop/mouse-smoke-seam-palette.cjs": {
+    "bytes": 902,
+    "sha256": "f660b8d585a7bbd214c5ea0025db9bb4e09d5ebe7fa08175a0714f2dbb080019"
+  },
+  "desktop/mouse-smoke-trace.cjs": {
+    "bytes": 16574,
+    "sha256": "c0ac03c0424646a8380b5d37bfeaca98e38f9c949440830b927e6aca371dfbc7"
+  },
+  "desktop/mouse-smoke.cjs": {
+    "bytes": 14857,
+    "sha256": "78ebca7f2b940afe273f0a8ae5ce492a1ea158d07d106681589850428af5e446"
+  },
+  "desktop/mouse-stability.cjs": {
+    "bytes": 3751,
+    "sha256": "f3591ed5aa46d575ac0c2417eeeaa588ce17b524be7776e7368a560c6543f855"
+  },
+  "desktop/mouse-start-smoke.cjs": {
+    "bytes": 16472,
+    "sha256": "ce9e47f278c9584caa57a1a880c1a59021f7c771b9294394c946b63fc3c98b35"
+  },
+  "desktop/mouse-start.cjs": {
+    "bytes": 8758,
+    "sha256": "d8c691ccf336f7b9344c3b26688c3a94b9fef094c8f8b191ac701dcbc0a00219"
+  },
+  "desktop/mouse-startup-gate.cjs": {
+    "bytes": 4206,
+    "sha256": "bdbed754084bc75918cc16588f76284381046a203d165b56503f043dc48261e3"
+  },
+  "desktop/mouse-surfaces.cjs": {
+    "bytes": 29002,
+    "sha256": "fe538a7f9bdd6dfbde4a3c8a8228652ebed3c7b31c0b59c8c668fbf4fe2c16bf"
+  },
+  "desktop/mouse-sync-schema.cjs": {
+    "bytes": 11038,
+    "sha256": "c8ec1dd4a8afe80541af44d09228bddba2b4f1bbd41e4c8ed26504747f10f3e7"
+  },
+  "desktop/mouse-tab-flow-smoke.cjs": {
+    "bytes": 10129,
+    "sha256": "f2bcbaf30121ffdd252bd4d908d3a0e0b0d0c5aa05ae7279131357d19c39b271"
+  },
+  "desktop/mouse-tray-notifications.cjs": {
+    "bytes": 3195,
+    "sha256": "38aabcbcd3741036a880b91e568e7a61646625ee6e17d5f86d604d06c4805a45"
+  },
+  "desktop/mouse-update-watch.cjs": {
+    "bytes": 862,
+    "sha256": "874cbc39876c834039a592303f0748a78327da8b9cdd066b513904cf96247fdb"
+  },
+  "desktop/mouse-update.cjs": {
+    "bytes": 7871,
+    "sha256": "e15a7eba207d813b3b512b209e6afd85f38b4b5068c0e8f478dffe77bee15088"
+  },
+  "desktop/mouse-web-store-fetch.cjs": {
+    "bytes": 3343,
+    "sha256": "c3bff8e6ec033974053381c5fac35f158cb4c0d1c8cfc5b064215ce54636d52c"
+  },
+  "desktop/mouse-web-store-manager.cjs": {
+    "bytes": 17490,
+    "sha256": "8dd5842cdb131e3d42325fd1cd4cf6dc86fd415a9435be8111afedf4cb899788"
+  },
+  "desktop/mouse-web-store-preload.cjs": {
+    "bytes": 4182,
+    "sha256": "5b74e63b43e0f92d58d1cc27384aa7e89e2b75e3f90bfb2e064f929146f6ce9d"
+  },
+  "desktop/mouse-web-store.cjs": {
+    "bytes": 12881,
+    "sha256": "2470bd3f71fd8c9fcd201a3ede8fd5919183cc2fce44ba4878c08a42a0715ef8"
+  },
+  "desktop/mouse-welcome-preload.cjs": {
+    "bytes": 1401,
+    "sha256": "032633337742dc7d8236decbc8d460fc9a0fcd67dc6892715f754872692b8e47"
+  },
+  "desktop/mouse-windows-build.cjs": {
+    "bytes": 1681,
+    "sha256": "aadb988c08c90165751ba88db9d3adae8207e5e9f0d5e95fafc77893e018751b"
+  },
+  "desktop/mouse-windows-capture-priority.cjs": {
+    "bytes": 3368,
+    "sha256": "69597bb68f88596d3d9f778d6b64c8b9e75b18399f4ce116339f47b19c3c0cc6"
+  },
+  "desktop/mouse-windows-chrome-material.cjs": {
+    "bytes": 3641,
+    "sha256": "59737ce03a6c8698bdba76964a1290a8e22726150abb8bf1b867c3148bc0d74a"
+  },
+  "desktop/mouse-windows-icon.cjs": {
+    "bytes": 1440,
+    "sha256": "187a9c0718c11bd0de728e6eece44d8acd313da14649c38e6d377a1d38f62ccf"
+  },
+  "desktop/mouse-windows-image-codec.cjs": {
+    "bytes": 3590,
+    "sha256": "506295844ed537c27023b76ec1dde7db02d585032c197a54e89f29bd2f035c4c"
+  },
+  "desktop/mouse-windows-input.cjs": {
+    "bytes": 3149,
+    "sha256": "dfcc59fbeccae1a25a464b0a169c1882b603b8ab3d6a2f79ec8ae365b34cbd11"
+  },
+  "desktop/mouse-windows-private.cjs": {
+    "bytes": 1469,
+    "sha256": "6cfc23b74a64daca3daface2e4494bb09b779bc6c47d53e147993083da0f7d9d"
+  },
+  "desktop/mouse-windows-shell-capture.cjs": {
+    "bytes": 9491,
+    "sha256": "604e787dbfe5c316034d92b17a78a51acef1a182154aa6520830527761399ebe"
+  },
+  "desktop/mouse-windows-smoke.cjs": {
+    "bytes": 40795,
+    "sha256": "939f5e956071840391d9e737242fc4990a348be1ac36aff74ec6f7870b6b4e63"
+  },
+  "desktop/mouse-workspace-gestures.cjs": {
+    "bytes": 10089,
+    "sha256": "6d8a263d1a88aa44a899bffb19264825bb30abd8fa8ae393aa55db756ef43fea"
+  },
+  "desktop/mouse-zoom.cjs": {
+    "bytes": 1881,
+    "sha256": "96759e7e0250c87d51c512225c8048c888fcb6c361e143bc33c903a1af949756"
+  },
+  "desktop/mouse/account-ui.js": {
+    "bytes": 31393,
+    "sha256": "1d010f81691755468d95dba62a8da5b4e35a2581292cad07db69652f9575cccc"
+  },
+  "desktop/mouse/activity-feedback.css": {
+    "bytes": 5097,
+    "sha256": "21b6266ab09b7ce135e95ed8b2322f6d66e029e7e1f0320777701fa23eb452b0"
+  },
+  "desktop/mouse/activity-feedback.js": {
+    "bytes": 10376,
+    "sha256": "11a97e78bd329be842235aa50e5a651bb03cd860aa1cab742e84a2b6ad09f27d"
+  },
+  "desktop/mouse/adblock-exceptions.css": {
+    "bytes": 3201,
+    "sha256": "ffec3cdc55b8c9041e8e142c60e25a698309074eaea4aa0b3eccbc719417479f"
+  },
+  "desktop/mouse/adblock-exceptions.js": {
+    "bytes": 9169,
+    "sha256": "4601b335ad13c553b4881446197720867e96fd6beb281ba971f861f843bee3b8"
+  },
+  "desktop/mouse/adblock-subscriptions.css": {
+    "bytes": 1732,
+    "sha256": "d591ecdec5d7ec21c0cd3e8423972961744565ad1e4e98ad43d1299e448914ce"
+  },
+  "desktop/mouse/adblock-subscriptions.js": {
+    "bytes": 12269,
+    "sha256": "249e3e141fe018dffb67bd02b8311b2de5a36f9a29c099149aa53822e9503729"
+  },
+  "desktop/mouse/address-tools.css": {
+    "bytes": 4565,
+    "sha256": "f712ae9c59086d56d4717754671c3185b67aa63fa0cabdef1e7319680d6e7d44"
+  },
+  "desktop/mouse/address-tools.js": {
+    "bytes": 11432,
+    "sha256": "9c367711a5fb737e56a60f32c4cd89935cd67153b89aa6b6f4f77de670d28c79"
+  },
+  "desktop/mouse/ai-icons.js": {
+    "bytes": 1023,
+    "sha256": "c6543fe291b86dc555f4443d9c7faa004a4f869e46c7e97a1ea49e65881a9f7d"
+  },
+  "desktop/mouse/ai-preview-ui.js": {
+    "bytes": 4529,
+    "sha256": "0ae1ef76e95f6199f5098bc632d90439aa1cf0564c79fa73cb6c2600c88fb359"
+  },
+  "desktop/mouse/appearance.css": {
+    "bytes": 8339,
+    "sha256": "51b3c95aac93b29b4ca74b141a94bc02fa736c3ed8e69f05cc63cade5cd7ca47"
+  },
+  "desktop/mouse/appearance.js": {
+    "bytes": 22671,
+    "sha256": "a3592478d696d8799dcfa52b13151b42c491ea446e83d33204575d2384599d35"
+  },
+  "desktop/mouse/avatar-picker.css": {
+    "bytes": 8968,
+    "sha256": "f2651890f05b6d22aa330cf8889b7d42d5e425faa49465618712d3982112b7d5"
+  },
+  "desktop/mouse/avatar-picker.js": {
+    "bytes": 15227,
+    "sha256": "3bc306523769241d37f98bb449c537199ccad54c962175e4d13d623b93457ee9"
+  },
+  "desktop/mouse/avatars/manifest.json": {
+    "bytes": 10182,
+    "sha256": "b9fbbf01d335213f2f4300936f292318fbc4bfe472ca527a695788e675f312fd"
+  },
+  "desktop/mouse/avatars/png/f01-leya.png": {
+    "bytes": 67566,
+    "sha256": "720e1d8a4c2e097f51a89384118f51c654683e3fe0e301872e81b249c2ffd859"
+  },
+  "desktop/mouse/avatars/png/f02-nika.png": {
+    "bytes": 79514,
+    "sha256": "80103a12cfe99f0117b155496ba0da334fb58376ba68f222a47fa786725c8677"
+  },
+  "desktop/mouse/avatars/png/f03-iskra.png": {
+    "bytes": 81631,
+    "sha256": "132e286dc51ddca965c0d9b99d92157dff85a142ac08fb1a497dbc4f384cbf6c"
+  },
+  "desktop/mouse/avatars/png/f04-mei.png": {
+    "bytes": 74740,
+    "sha256": "444b623a17d94eb10daa9a84a74412cee4cc3de8d0e0741802b17670acf9628f"
+  },
+  "desktop/mouse/avatars/png/f05-rina.png": {
+    "bytes": 78035,
+    "sha256": "54b9bf7ac914c114c5e91fee5c391e5c10d9ec6fa8b6c6f344d4aad93c5b303e"
+  },
+  "desktop/mouse/avatars/png/f06-vera.png": {
+    "bytes": 75853,
+    "sha256": "ac3b7605cd0200ea1f7cf9de63eb82933640a8f6c8c66684106be344ec3cf679"
+  },
+  "desktop/mouse/avatars/png/f07-luna.png": {
+    "bytes": 76122,
+    "sha256": "b3f797c8f5af32c271be7c6552aaee6bc92b38507bb9ca75eddcabb9734fd04e"
+  },
+  "desktop/mouse/avatars/png/f08-taya.png": {
+    "bytes": 84590,
+    "sha256": "32fb1a95db9391577e1561857c7aac6e5661d586cd81aed6f6a0ce4f74e9dc22"
+  },
+  "desktop/mouse/avatars/png/f09-zoya.png": {
+    "bytes": 71501,
+    "sha256": "22d4d58f944a365387fd1b96740c9b487e69af4951d6cf7372a7179321cd346a"
+  },
+  "desktop/mouse/avatars/png/f10-yuna.png": {
+    "bytes": 74153,
+    "sha256": "6c848ac894d11b6985759231499c0c3302f911044c01bce871c5ee850874ce0c"
+  },
+  "desktop/mouse/avatars/png/f11-mira.png": {
+    "bytes": 82084,
+    "sha256": "30b6bb05f984b25cdc7976295952544bfbc498da711848467f03efef11c9f409"
+  },
+  "desktop/mouse/avatars/png/f12-fibi.png": {
+    "bytes": 78861,
+    "sha256": "46f7da9cd435aa95cdd7145157025f4e4a6b5c935aaad420d9980b1a5d46abde"
+  },
+  "desktop/mouse/avatars/png/f13-dara.png": {
+    "bytes": 84930,
+    "sha256": "892ce3a753d61945e71843bad0b24d3e2e9bc52627c3a6cd1d6da07380f538c8"
+  },
+  "desktop/mouse/avatars/png/f14-elya.png": {
+    "bytes": 74419,
+    "sha256": "e3302f0bff19e07e68e1a9f3fbb1280535a27a54df6d055052f987d5804ea83c"
+  },
+  "desktop/mouse/avatars/png/f15-kira.png": {
+    "bytes": 72935,
+    "sha256": "f585d1235ad611f9cbdceb641386fe8dfc5a667262784b3deae015f9a09a2b83"
+  },
+  "desktop/mouse/avatars/png/m01-erik.png": {
+    "bytes": 67703,
+    "sha256": "4767b91390eba7275ecc88b0a117541acd95d4668bd05b1b821cf55f729fd34f"
+  },
+  "desktop/mouse/avatars/png/m02-tobi.png": {
+    "bytes": 80977,
+    "sha256": "e30aaa30ed02842fa4e72e9bfc79d8c649e6f815becbc58c8890ed9949060dc1"
+  },
+  "desktop/mouse/avatars/png/m03-kai.png": {
+    "bytes": 72411,
+    "sha256": "1b1bbe9027230ba6febd4ddb0bf41f7e4e5eb99ea5d6959f76f9833f4d0191ce"
+  },
+  "desktop/mouse/avatars/png/m04-rio.png": {
+    "bytes": 78854,
+    "sha256": "83ac48cc13cde9d5c950dc799ad16f355a58fd14fdac5504207f4e8a6bc35362"
+  },
+  "desktop/mouse/avatars/png/m05-finn.png": {
+    "bytes": 78489,
+    "sha256": "854819030deaf80a0bbb5371522802028eb887c8609fc27a1958b568b09c253f"
+  },
+  "desktop/mouse/avatars/png/m06-bruno.png": {
+    "bytes": 73838,
+    "sha256": "ba17eda1f7303196e59d90844683f2b6ad3a906e922f8cd52380e709dbc014ed"
+  },
+  "desktop/mouse/avatars/png/m07-niko.png": {
+    "bytes": 72943,
+    "sha256": "fa000670054c86f08605ad0bf580b55b7a184921fef48db40317eccf01174984"
+  },
+  "desktop/mouse/avatars/png/m08-rami.png": {
+    "bytes": 80118,
+    "sha256": "f19c66d4be8e22e59c4564510bb6c7df9d8232df836cf1db7909373ee5732e35"
+  },
+  "desktop/mouse/avatars/png/m09-oskar.png": {
+    "bytes": 76732,
+    "sha256": "ba2e523f2ef51f250f0d93e9bcc922bb84ec76a55498c2a3466bbb0e2ef4f58c"
+  },
+  "desktop/mouse/avatars/png/m10-lev.png": {
+    "bytes": 79481,
+    "sha256": "711ef4db04bc1745dae015aa46e69f8c9a5e09dd2f08f1166f5ad316f198be68"
+  },
+  "desktop/mouse/avatars/png/m11-ben.png": {
+    "bytes": 69876,
+    "sha256": "ac74b1b26b0bbb3183c52e8a56d764b3566d3db0adabc3b7125550c2e46950a3"
+  },
+  "desktop/mouse/avatars/png/m12-arlo.png": {
+    "bytes": 73360,
+    "sha256": "fe62c6587b70255df3cbdf483e30f9ef3b9c6b87f087374c9964a58bc18a9b2b"
+  },
+  "desktop/mouse/avatars/png/m13-zed.png": {
+    "bytes": 77883,
+    "sha256": "8aee83883915be3815578a0ba36aeaee2269b1b765fe077c0f43c040de3b7240"
+  },
+  "desktop/mouse/avatars/png/m14-milo.png": {
+    "bytes": 79692,
+    "sha256": "546294a006c885035208ed31766f4aed3a3ac6966f92bc59135f0261d58012b7"
+  },
+  "desktop/mouse/avatars/png/m15-rudi.png": {
+    "bytes": 79405,
+    "sha256": "2836ef74e857186f942fe0b93f338fbdfceeb8f0717f380f89270aa4ddeab170"
+  },
+  "desktop/mouse/brand-dark.png": {
+    "bytes": 273,
+    "sha256": "848687a5c0fd5e79a24b5e24769761ddc7fd2afa9c6b40f2b4f5c8558a82297c"
+  },
+  "desktop/mouse/brand.png": {
+    "bytes": 263,
+    "sha256": "c1eaa0c15ca06c88dbe8cf480d8e2c8c7092a30f10c47cf39ad1137dab3e4f80"
+  },
+  "desktop/mouse/browser.css": {
+    "bytes": 9224,
+    "sha256": "74372021e62476d71c815cec52dda18556b1d50195abe78bdde72bfa190ff333"
+  },
+  "desktop/mouse/browser.js": {
+    "bytes": 84410,
+    "sha256": "c949f851d645e245fdddc3117428f9f71a16eb1e3acbbdf85520583f0bd6b58e"
+  },
+  "desktop/mouse/browsing.css": {
+    "bytes": 5287,
+    "sha256": "d2b95f5bfa8f9b75b06e4f11361e09c68aef6494bbe608813462202c283743ae"
+  },
+  "desktop/mouse/browsing.js": {
+    "bytes": 31114,
+    "sha256": "82fd71b7b184264f0d64b87018816cfc74fee480006aecd2009c2367dca0b012"
+  },
+  "desktop/mouse/burrow-motion.js": {
+    "bytes": 14213,
+    "sha256": "bb92c259e48e6936c157abbb16e20f35b59b4a23e16d402dc9614bdff10a461b"
+  },
+  "desktop/mouse/burrow-rim.svg": {
+    "bytes": 245,
+    "sha256": "772f42fd246d3218f539923aa3903b53c429d04f69eb2ffa8456ea6a06a82201"
+  },
+  "desktop/mouse/burrow.svg": {
+    "bytes": 535,
+    "sha256": "18686b538605f284052367acd9b1636596a6ce9ce79b87d8468916f5eb6e36d8"
+  },
+  "desktop/mouse/capture-core.js": {
+    "bytes": 6249,
+    "sha256": "6e20ab01d569d61a5c72ecb8c591c9df4e6d67aba20c4f908a75dc91cb24645b"
+  },
+  "desktop/mouse/capture-editor.css": {
+    "bytes": 7973,
+    "sha256": "08d92cc647076890ec71035c90d5eeb59251bb84881a07a171441a21ec407be4"
+  },
+  "desktop/mouse/capture-global.html": {
+    "bytes": 1403,
+    "sha256": "6e430521c1ddad66569cdb1caae6b900bd207ed92a4e814d4f433210e9ba5715"
+  },
+  "desktop/mouse/capture-global.js": {
+    "bytes": 1173,
+    "sha256": "884705fb807adf44320f5a5e67578ba2bfde25aa03eb9a06ceb868226fcbd08d"
+  },
+  "desktop/mouse/capture-priority.js": {
+    "bytes": 7248,
+    "sha256": "c3f76fb845fa8bb3f17f39a7a9b99c2dbcdbdddb75712d28d9a2562f170544b7"
+  },
+  "desktop/mouse/capture.js": {
+    "bytes": 33184,
+    "sha256": "a1d4bf5a99e9be03abea65448675a1e429981c64caa666d877ae2b270003e044"
+  },
+  "desktop/mouse/chrome-glass.css": {
+    "bytes": 3116,
+    "sha256": "921eded4f6d6fb54c9e8be407596c2bea4f6c25f044adb0ee1136abd8d29af8d"
+  },
+  "desktop/mouse/chrome-glass.js": {
+    "bytes": 2368,
+    "sha256": "50fbb42a6a21b135561bf351de14b95198381c30f75de95a8ff1ae44a1902d48"
+  },
+  "desktop/mouse/chrome-icons-ui.js": {
+    "bytes": 5086,
+    "sha256": "d5ef567779ad3dc47a77a597dff4c9693c25dfeb1dccfe671c1324fb8dffffc7"
+  },
+  "desktop/mouse/chrome-icons.js": {
+    "bytes": 28750,
+    "sha256": "3b667a0f657dcb923204912c88ad9bb5af271f69c97a5e57f2e8d9a9472acb7b"
+  },
+  "desktop/mouse/chrome-model.cjs": {
+    "bytes": 294,
+    "sha256": "23906a1d4de7d3f62819b514e6a2fc1760b6bd6e428f0f3d273c157f8363e9f8"
+  },
+  "desktop/mouse/chrome-surface-settings.css": {
+    "bytes": 9911,
+    "sha256": "860ad7900e492897f9d5469ddd70bfffa51179cd22553d14fe0aa4bf20a8fe76"
+  },
+  "desktop/mouse/chrome-surface-settings.js": {
+    "bytes": 20194,
+    "sha256": "5c95f303b90cc2b3bb553ab7141821df729e951ddc2ea1a6145e3b7b38e059e8"
+  },
+  "desktop/mouse/connections-inbox.css": {
+    "bytes": 1403,
+    "sha256": "0f0676bc5ecfa231a0bd40c499b56e0e611536fd8ddbaeaa19df5cd6a88daf25"
+  },
+  "desktop/mouse/connections-inbox.js": {
+    "bytes": 4274,
+    "sha256": "edcf6e80777f6ffd68be8a63ee00bfc226dd2c69b0f51eb125f95322bf7fb7f7"
+  },
+  "desktop/mouse/context-menu.js": {
+    "bytes": 3559,
+    "sha256": "9f41fb661d46b012413b7d8185d8d6384773e82e47bdc5b08d56104f730a4817"
+  },
+  "desktop/mouse/desktop-gesture-feedback.js": {
+    "bytes": 5185,
+    "sha256": "f56208c38783007e103ff169d3852d5e7247e4afe6ffbb252d3044cf0403a593"
+  },
+  "desktop/mouse/desktop-gesture.css": {
+    "bytes": 3732,
+    "sha256": "bc46dcb914859d14e5d7893f01ee48eaf7d904970b0b0d0d36bcef1188bc08f3"
+  },
+  "desktop/mouse/desktop-gesture.js": {
+    "bytes": 10016,
+    "sha256": "30fa4e09fce88172e5125316525b5ba93374ebdb99cbaacb4902844ace47d94d"
+  },
+  "desktop/mouse/desktop-previews.js": {
+    "bytes": 8609,
+    "sha256": "942ba36d7890b20c71f5542ab770d2a176135e4d49d4b0de601834138332a69e"
+  },
+  "desktop/mouse/desktop-slide.js": {
+    "bytes": 14536,
+    "sha256": "8aa4a91de9369cb6ec9e6bdf1ca50a54735458e1de1be871e0b8a856298d8940"
+  },
+  "desktop/mouse/desktop-wheel.js": {
+    "bytes": 4129,
+    "sha256": "24a134a55dc9848c9fcd745f0cdc021360fb1076a6e67aa55d739815d0464e2d"
+  },
+  "desktop/mouse/desktops.js": {
+    "bytes": 37457,
+    "sha256": "d13ec21a09f8cbb43b49ee185ca7787f8073bfefe7cd7f17bbd3d86c95df30f6"
+  },
+  "desktop/mouse/document-formulas.js": {
+    "bytes": 13277,
+    "sha256": "909cfea1b52cd6f7808dc9825aa25edda54743a1a3894fe9f185ee970b4a78f8"
+  },
+  "desktop/mouse/document-image.js": {
+    "bytes": 4333,
+    "sha256": "c12379e651ceff68334ee5537dc8661ce6b49494904a5e031d6a5115455923df"
+  },
+  "desktop/mouse/document-pdf-model.js": {
+    "bytes": 3656,
+    "sha256": "955d4bddd5deaa6728a9b2500df7a0f30ef712b29d3ddc96100caa3123f7436d"
+  },
+  "desktop/mouse/document-pdf-text.css": {
+    "bytes": 2110,
+    "sha256": "0c9fd72a9eb726ddf33649916a0b9bbd87dbe4d7fb9388fc715e4ba7c3ecf821"
+  },
+  "desktop/mouse/document-pdf-text.js": {
+    "bytes": 21670,
+    "sha256": "a23695db57de6c3d1ca995c26ef054a10be8a9e370b8f75e3effed06da048899"
+  },
+  "desktop/mouse/document-pdf-viewer.js": {
+    "bytes": 4944,
+    "sha256": "516c510890913fc2af91c03e7407cf91867d7e47e6eb7c3b29370923fdeb23f5"
+  },
+  "desktop/mouse/document-pdf.js": {
+    "bytes": 21400,
+    "sha256": "77ab94888a1a738411c0cd0c091922204240ea0eb4d951ab33a007caad0df4ba"
+  },
+  "desktop/mouse/document-sheet.css": {
+    "bytes": 4394,
+    "sha256": "9d7e6fd37ac17f12ce7a3f3c0429399a9e736d1c1d1ff8c8c9c7871434ca5587"
+  },
+  "desktop/mouse/document-sheet.js": {
+    "bytes": 22951,
+    "sha256": "9535e14e2726e6a5673ac5deea8bd6a8f92807190ca993c7bd163051da53951a"
+  },
+  "desktop/mouse/document-vendor/DEJAVU_LICENSE": {
+    "bytes": 3859,
+    "sha256": "63d3ba759d12804c5b31a9d5940d855c1820d1f5999e6b0872eb1c7ff045fbc9"
+  },
+  "desktop/mouse/document-vendor/DejaVuSans.ttf": {
+    "bytes": 759720,
+    "sha256": "ae7b7855e115a5966d8b1b3f80f254ccc117ec86f9965e202ee2940453837280"
+  },
+  "desktop/mouse/document-vendor/FONTKIT_README.md": {
+    "bytes": 16875,
+    "sha256": "7315fcc54511f5ffc906969c39333f93cd47f5217ab014fe45acff14bd5ec4c0"
+  },
+  "desktop/mouse/document-vendor/PDFJS_LICENSE": {
+    "bytes": 10174,
+    "sha256": "0d542e0c8804e39aa7f37eb00da5a762149dc682d7829451287e11b938e94594"
+  },
+  "desktop/mouse/document-vendor/PDF_LIB_LICENSE.md": {
+    "bytes": 1070,
+    "sha256": "f2c9fc00fdb66eb99ac156ba52d734af66d8d309f65753ae809ad34ee2883bcb"
+  },
+  "desktop/mouse/document-vendor/README.md": {
+    "bytes": 6541,
+    "sha256": "24153e181ffd52d30071fba1c8fa3c886a5112f90f2d8cf50a67632299ec697a"
+  },
+  "desktop/mouse/document-vendor/fontkit.umd.min.js": {
+    "bytes": 758440,
+    "sha256": "d8df561b9fba98e24f2e5130e40948809281bbbc55a20c412359f1a0a5eb35a6"
+  },
+  "desktop/mouse/document-vendor/pdf-lib.min.js": {
+    "bytes": 525099,
+    "sha256": "0f9a5cad07941f0826586c94e089d89b918c46e5c17cf2d5a3c6f666e3bc694f"
+  },
+  "desktop/mouse/document-vendor/pdf.mjs": {
+    "bytes": 658371,
+    "sha256": "a209a2124baa35cbb9015b809926f1bcec9dd1c247296290e205dd9d76cb9128"
+  },
+  "desktop/mouse/document-vendor/pdf.worker.mjs": {
+    "bytes": 2209730,
+    "sha256": "7c237f83fa56bce645d8af51d183c9c56ba7b2d2928ff42754dc7020bea36323"
+  },
+  "desktop/mouse/document-word.css": {
+    "bytes": 2784,
+    "sha256": "3a7d3a10553dc8329e9c40dda1f7933689d87df38f2ec35bc5e025a6a7fbc983"
+  },
+  "desktop/mouse/document-word.js": {
+    "bytes": 20913,
+    "sha256": "c87e8d053f6b0f0f765cbe715fab31e935fec1956b3a14c874bf47cacc8547c3"
+  },
+  "desktop/mouse/documents.css": {
+    "bytes": 6272,
+    "sha256": "b6303862cb2bdaed125e86c714e9f1f470104dde36c63eace031d8fe64201cc4"
+  },
+  "desktop/mouse/documents.js": {
+    "bytes": 9732,
+    "sha256": "92469c9ddaad8fab0f6acfb063086d836350ecb979be6488915cb81d4e835692"
+  },
+  "desktop/mouse/emoji.js": {
+    "bytes": 4769,
+    "sha256": "40941bae0331c36069d112943bac89f46869956bde375ccc2d2589d8790b4967"
+  },
+  "desktop/mouse/extension-defaults/google-translate.crx": {
+    "bytes": 1156366,
+    "sha256": "f2717e06e01c458959f5935c45eb2bff9286ca66cff0fc51980803f3a3dbd1fd"
+  },
+  "desktop/mouse/extensions.css": {
+    "bytes": 5258,
+    "sha256": "4289ce88f56609b349739bff500a8115cbcaf2a7417feb46c720ba9b82c1ee89"
+  },
+  "desktop/mouse/extensions.js": {
+    "bytes": 13231,
+    "sha256": "ba243f8c5c777b5a7a65ec737fcbd808612d434f98b586766d842ea30044e88c"
+  },
+  "desktop/mouse/favicon.js": {
+    "bytes": 893,
+    "sha256": "72a674bc669bf8289da107d6ce0803dd03ca0475c95279f48785eb3ea3352113"
+  },
+  "desktop/mouse/feedback.js": {
+    "bytes": 1211,
+    "sha256": "e91a7e06c510e1648aa8fe6a1f08f7221fb10a3124492a712fe0eb0449f1a801"
+  },
+  "desktop/mouse/flash-sidebar.js": {
+    "bytes": 5403,
+    "sha256": "50680ce224d63c05df9651a966eac396e8c28daada8c954e83c0faea7ea1cf12"
+  },
+  "desktop/mouse/flash/connection-ui.css": {
+    "bytes": 2793,
+    "sha256": "2c2a8d81aa6e0237ba54b2d354dcb3b7b4bbdc6c276187be0e8f5a7f008cca40"
+  },
+  "desktop/mouse/flash/connection-ui.js": {
+    "bytes": 12904,
+    "sha256": "8dffb00dc80a97a4e0199899de33578e2257c72955ee477fb1cc154de92d4c3a"
+  },
+  "desktop/mouse/flash/flash.css": {
+    "bytes": 11664,
+    "sha256": "2a2d88b7aa407e894f36feacc46f4165a8c9fca22624da3fef3ffbb4340120f8"
+  },
+  "desktop/mouse/flash/flash.js": {
+    "bytes": 58072,
+    "sha256": "afbc2b12a0d863861a359be39ae963567aa45776c95c98586c6f81d7507515e8"
+  },
+  "desktop/mouse/flash/index.html": {
+    "bytes": 10295,
+    "sha256": "bf74d44da9864500785fb7862bae391898e316c87d871a8a96bbdbf78c4687f7"
+  },
+  "desktop/mouse/flash/transfer.js": {
+    "bytes": 30424,
+    "sha256": "dd5ead8d534e44e8c4cf38efb70a56516e37998d7019cf96f4aabb595248e189"
+  },
+  "desktop/mouse/global-capture-settings.js": {
+    "bytes": 4587,
+    "sha256": "b6322685d479015d4fbbc46343a3ed7a68325c5bd41cd17e24365ff49bc7d67e"
+  },
+  "desktop/mouse/globe.svg": {
+    "bytes": 250,
+    "sha256": "ad70e266488bd458951b479be07d8d502ea47b666b4f572765f843c19346be96"
+  },
+  "desktop/mouse/i18n.js": {
+    "bytes": 65603,
+    "sha256": "68819534df550d2f376406926e09064ca6d732bbfa21b4a0438521e8a646c1f5"
+  },
+  "desktop/mouse/icon-contrast.js": {
+    "bytes": 984,
+    "sha256": "ca07797810af5b3577c11bb560d802028d6058ca2c25fd85abdc7cfd148551ff"
+  },
+  "desktop/mouse/icons/mingcute-LICENSE.txt": {
+    "bytes": 11358,
+    "sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30"
+  },
+  "desktop/mouse/icons/mingcute-NOTICE.txt": {
+    "bytes": 542,
+    "sha256": "07a4a4007fc2c88394167caf2d5a9fbd3bdf5848572bc18765f221efac993d37"
+  },
+  "desktop/mouse/icons/mingcute-sources.json": {
+    "bytes": 11064,
+    "sha256": "e9d4751a2ef64c25ec0720af49abbe3da565d1328b5ef37f0b95b1bd9f6e6585"
+  },
+  "desktop/mouse/incognito-title.svg": {
+    "bytes": 2716,
+    "sha256": "71a9810856613c4c7309841589e599b1b0d27e996a8b70fc9e2f19f9ad1d85ef"
+  },
+  "desktop/mouse/index.html": {
+    "bytes": 28606,
+    "sha256": "6c130432357dbdb987b3a63b707ab2dcea2b69042b446431dc79ad628dad2da8"
+  },
+  "desktop/mouse/input-correction.js": {
+    "bytes": 30808,
+    "sha256": "c4da039a5ecef63294c185898f45ae10a483dd8db5d6a7037635f392daadf581"
+  },
+  "desktop/mouse/input-language-ui.js": {
+    "bytes": 13379,
+    "sha256": "9929b412674e0002e4926689ff379071a46064853afd2d629bd6c3058a7013ed"
+  },
+  "desktop/mouse/layout-history.js": {
+    "bytes": 6692,
+    "sha256": "b6f2465dd0ddb505e820d2bb5b32cb4bcea4c1ac46dba30f4f437f95addad9fe"
+  },
+  "desktop/mouse/layout.js": {
+    "bytes": 7085,
+    "sha256": "bdee4530a440047c39d9d59ca2a0e59b85fab8e7c33017b64a32576400e9acf5"
+  },
+  "desktop/mouse/library-glass.js": {
+    "bytes": 3977,
+    "sha256": "eeb95c71b3d01226c493d8f7344920f807273190922c416de02f0c3ea31f6ec2"
+  },
+  "desktop/mouse/library-view.css": {
+    "bytes": 22245,
+    "sha256": "4160b6b7c00f9acf258d5356edc1035507c21ca2eabe85232d6754eae174d4a3"
+  },
+  "desktop/mouse/mac-polish.css": {
+    "bytes": 3514,
+    "sha256": "e7d7519ef540773ec74519be970a6634ad5c217199a0c12022f2012855d867e9"
+  },
+  "desktop/mouse/mac-workspace-polish.css": {
+    "bytes": 16634,
+    "sha256": "08db3610b12b37398e24b3622a5a0ea009ea27ed55256f50199bff6ec833c6f5"
+  },
+  "desktop/mouse/modes.js": {
+    "bytes": 5964,
+    "sha256": "55355212f1104e2de01ed82719c2b2b358fcbd01f6380ffbbe2c3cfe33ca0435"
+  },
+  "desktop/mouse/mouse-609.css": {
+    "bytes": 1857,
+    "sha256": "5d53eb07cce03de87589cf0b6354272c811295fa8776f0b99f2e8f8f54d0a530"
+  },
+  "desktop/mouse/mouse-612-ui.js": {
+    "bytes": 1767,
+    "sha256": "46ad794d8acae3fedceca4829249f5f4e6e025d2c0c6fb8a385f3950c7205ded"
+  },
+  "desktop/mouse/mouse-612.css": {
+    "bytes": 1674,
+    "sha256": "c0936daeb756b85f9846a8b12f9e9fdb750f2351acb3a68c817be7cac3b535e4"
+  },
+  "desktop/mouse/mouse-613-ui.js": {
+    "bytes": 26089,
+    "sha256": "80c4af187345dc5624d924cc60e29a0d260d33d6dfd1723fd6dc8ac6b1e8128b"
+  },
+  "desktop/mouse/mouse-613.css": {
+    "bytes": 4338,
+    "sha256": "c957c9fd46ef19072524b0a71db79e10f0a9d58d49af0e0723dc4f6d7de34ec2"
+  },
+  "desktop/mouse/mouse-614.css": {
+    "bytes": 1346,
+    "sha256": "609a9ef729eb2e2aeba3f18f8ef2bf24d143cbfc9757931abe029b0006fbd0c4"
+  },
+  "desktop/mouse/mouse-615.css": {
+    "bytes": 1599,
+    "sha256": "81d5909e9d65a92e5459243bb4f499911549d76c2d9e59b5845a93ec4bd8c38f"
+  },
+  "desktop/mouse/mouse-616-ui.js": {
+    "bytes": 4514,
+    "sha256": "f617a6601def23c31f65998e387ef1134b877034ac8aeef1ffbdf2b67fbf6662"
+  },
+  "desktop/mouse/mouse-616.css": {
+    "bytes": 1432,
+    "sha256": "470be5d4f5f4b60efcc782e55bd951dfe0167490cfa15385eda858354329a66f"
+  },
+  "desktop/mouse/mouse-620-ui.js": {
+    "bytes": 1835,
+    "sha256": "c64e6deeb7873a87c0f6f498324c7aad1dcea94bb54026040b87fe4ffa10821d"
+  },
+  "desktop/mouse/mouse-620.css": {
+    "bytes": 7685,
+    "sha256": "d2bebad6c51d1b03ae7d965e3318e3a5b286ec6140ed8fe796bb6907ce6c0727"
+  },
+  "desktop/mouse/mouse-621.css": {
+    "bytes": 7201,
+    "sha256": "bc5c4988592728505fd95f69945f59929e504ad4f97d934f63ec132201afa0cd"
+  },
+  "desktop/mouse/mouse-622.css": {
+    "bytes": 10298,
+    "sha256": "4e6a154f42f93876e1641a84998e9f7971ab903ae7703728d0d3925a25e08535"
+  },
+  "desktop/mouse/mouse-624.css": {
+    "bytes": 4548,
+    "sha256": "f253c2565a7807f142e7dd9916d2c0bc0568bf164717833ebe5ea8702c05c36a"
+  },
+  "desktop/mouse/mouse-626.css": {
+    "bytes": 3389,
+    "sha256": "5b443167c98af702ba24a79437156c982add18ea6e31a0eaa8a25397f1e42a82"
+  },
+  "desktop/mouse/mouse-628.css": {
+    "bytes": 6633,
+    "sha256": "0ce04cd7396402e7e0320e9e2ba5b25f60da9927c20ea009d724bb7d6939a997"
+  },
+  "desktop/mouse/mouse-633.css": {
+    "bytes": 7464,
+    "sha256": "60fab10246ef5a4ebfecb12e90a034bf8e31be9eb18668a909e64e2e11c84bbf"
+  },
+  "desktop/mouse/mouse-634-ai.css": {
+    "bytes": 2225,
+    "sha256": "1970a84f3669bdea0550e6f8a032ea5503f35d602d928ca1260511f6074f819f"
+  },
+  "desktop/mouse/mouse-634.css": {
+    "bytes": 4079,
+    "sha256": "571b8207e0af50812392ef0b9ae861a36059e84620e5f69f6af00bef97a51c02"
+  },
+  "desktop/mouse/mouse-635-controls.css": {
+    "bytes": 2957,
+    "sha256": "652b02749e0c6b4418763ecbe84207b99be1cc8e5ad63dcc4c73e351be6f1e1e"
+  },
+  "desktop/mouse/mouse-645.css": {
+    "bytes": 7772,
+    "sha256": "5e8af9a850812b6a8cd9b13a93aaa44df30e484702cc8c163ec7fc1b04673386"
+  },
+  "desktop/mouse/mouse-final.css": {
+    "bytes": 3834,
+    "sha256": "11327de1e3398ba482ff8739d8353e3861ef6fe64d4e2f7542dcb48f4d0bad38"
+  },
+  "desktop/mouse/mouse-head-dark.svg": {
+    "bytes": 1779,
+    "sha256": "391cb5736c7138e6ec2626fea967a3d6f34ad7d4658be5db9e90a4f9f356e6a6"
+  },
+  "desktop/mouse/mouse-head-smooth.svg": {
+    "bytes": 1787,
+    "sha256": "d553717cd59c5f55c3a7f8dc4b1532ed68915011f98a5cef786d9a9b65c16ea8"
+  },
+  "desktop/mouse/mouse-head.json": {
+    "bytes": 713,
+    "sha256": "6280daf2ebd058d4661664f76e507aba797679caf5d0aca256190a66b855f0c6"
+  },
+  "desktop/mouse/mouse-head.svg": {
+    "bytes": 1779,
+    "sha256": "257517ee6ba6a234aa15a91bf28d27d82fa41993ace3d76ad4a85a40a2533440"
+  },
+  "desktop/mouse/mouse-original.png": {
+    "bytes": 502,
+    "sha256": "68e7d3be8d073b8751e533c05bd396f3518ad1f7893030b8dfe709a085ccb699"
+  },
+  "desktop/mouse/mouse-private-light.svg": {
+    "bytes": 3224,
+    "sha256": "13e18df439c5f472598d942e3b88e9b73865dc4ae4fec211574d923c1c5d8c7d"
+  },
+  "desktop/mouse/mouse-private.svg": {
+    "bytes": 3224,
+    "sha256": "2751c341359302bb0c342b7c8821f900c375d5bbf0d0dae18918a4d42461d708"
+  },
+  "desktop/mouse/mouse-update-badge.js": {
+    "bytes": 931,
+    "sha256": "a616dd83960bf34e32fd0eb4e220a2d240526383aeebcd2987bcef8aa696b631"
+  },
+  "desktop/mouse/mouse-update.svg": {
+    "bytes": 1779,
+    "sha256": "257517ee6ba6a234aa15a91bf28d27d82fa41993ace3d76ad4a85a40a2533440"
+  },
+  "desktop/mouse/mouse.css": {
+    "bytes": 1416,
+    "sha256": "4bf72d9f6f2e5f7884c5956ba7f9868a07f89fdd7999938c64ea8ff99fdf5b3c"
+  },
+  "desktop/mouse/notebook-core.js": {
+    "bytes": 4887,
+    "sha256": "673b3927381d651108595569eed6a707469d03d4df2fa3ad3324a27c0408ced4"
+  },
+  "desktop/mouse/notebook.css": {
+    "bytes": 12516,
+    "sha256": "b2ba8aaf885592647ff2f37881bb4f3371e4f4ef7aff421cc64b773a93dc4346"
+  },
+  "desktop/mouse/notebook.js": {
+    "bytes": 20771,
+    "sha256": "104393975a1a186b8fce7745dd6232506119863dcb6fb575af93393745eb6ff0"
+  },
+  "desktop/mouse/notification-tray.css": {
+    "bytes": 4175,
+    "sha256": "32ebe7d500342ca9ac24113a96624b9e8e473126b8116b2fdc289844c5f928a2"
+  },
+  "desktop/mouse/notification-tray.js": {
+    "bytes": 12953,
+    "sha256": "73ac1c09b4c2e235f09906a442b10149fa2487b17c0e9d7cd7445704a16103b3"
+  },
+  "desktop/mouse/onboarding-ui.js": {
+    "bytes": 27474,
+    "sha256": "ccb05a251c4a7059ea496d87eb21639b8e7d23263244adf74429b3f0ce64841a"
+  },
+  "desktop/mouse/onboarding.css": {
+    "bytes": 11575,
+    "sha256": "5f6bc73180e9a251470ebcfc992c2ce65e28696b5d9f37a317ed8edeb0a4a3ce"
+  },
+  "desktop/mouse/overlays.js": {
+    "bytes": 11432,
+    "sha256": "2d8691f3cde175c53c44c9b71e468e0cbb157c3948d88625743a08342de009a9"
+  },
+  "desktop/mouse/pane-pins.css": {
+    "bytes": 762,
+    "sha256": "ef8868f6b1b4238521c3a091c09c04aaac4788cdeb8f24079880499187088735"
+  },
+  "desktop/mouse/passwords-ui.js": {
+    "bytes": 36479,
+    "sha256": "2dc83d5b224ae7e50a4092832fab3752d74a519f82ac7642cff33bdc26a84551"
+  },
+  "desktop/mouse/passwords.css": {
+    "bytes": 5676,
+    "sha256": "1f780b97f1649c6bcad5d2294998cdfdbc12877f9ceb1f498e47d6c3383baf90"
+  },
+  "desktop/mouse/progress-pill.js": {
+    "bytes": 16973,
+    "sha256": "729be52353eb1251df73e97f0b721d238c48af830bca417491de0c618424c99f"
+  },
+  "desktop/mouse/providers/SOURCES.json": {
+    "bytes": 1128,
+    "sha256": "533da7fb7d62e100580da1d0ae2b1f2b4655777df902c8c1b8373f1397d80a20"
+  },
+  "desktop/mouse/providers/chatgpt.png": {
+    "bytes": 1895,
+    "sha256": "ae88cf97b04fe949d9261fa2a88121470e03c03eadf39240ad764726b13d84ef"
+  },
+  "desktop/mouse/providers/claude.png": {
+    "bytes": 1995,
+    "sha256": "e6f61bff7a0b8e19259e9355f3a5ff404e8ac3f3ddae3a4b828d7a92941c5cd2"
+  },
+  "desktop/mouse/providers/deepseek.png": {
+    "bytes": 4336,
+    "sha256": "3ba62d7374fa1ccaec9f33de3a291f56094c5df49e9d4c814de467962c7b6cb4"
+  },
+  "desktop/mouse/providers/gemini.png": {
+    "bytes": 3225,
+    "sha256": "d7ec81dc21eb7ee62a6633e107b8d8a39241d31c09631a494cb352cc42f637d4"
+  },
+  "desktop/mouse/refinements.css": {
+    "bytes": 6982,
+    "sha256": "7a15300a0c8e511d2e0e8a24c7523e6625882ba081f0e1194175389e0123b386"
+  },
+  "desktop/mouse/resize-hud.js": {
+    "bytes": 1363,
+    "sha256": "d02dfd5ba288aced92c73f3a219fb4237508f3ed4da73fbdd4b6e6aaa2b21657"
+  },
+  "desktop/mouse/room-surface.css": {
+    "bytes": 1489,
+    "sha256": "e17faac39cb497f32981e0f13b58a400d507b076560ce49f1c42cff5b7c838db"
+  },
+  "desktop/mouse/room-surface.js": {
+    "bytes": 15957,
+    "sha256": "9c2cc4b88a5f28691b738cee9b26e0fd8f4483730ced2ee5c4f6549b2e3651a9"
+  },
+  "desktop/mouse/room-tabs.css": {
+    "bytes": 11555,
+    "sha256": "e6d203f92919cb4f1555189ee6beba27588668335062278a9670ebfc1a727008"
+  },
+  "desktop/mouse/room-tabs.js": {
+    "bytes": 17786,
+    "sha256": "a022213909c59f6d730ce22b0e4d18467c9084461b48d99aff04209bd72a9bd0"
+  },
+  "desktop/mouse/search-providers/NOTICE.txt": {
+    "bytes": 934,
+    "sha256": "b5166af5dd8fdbd2a636edeab208a47cea86647987754234d34289e01241123d"
+  },
+  "desktop/mouse/search-providers/google.svg": {
+    "bytes": 719,
+    "sha256": "464a5288d142c9057137bd889d36406b2f6f572d1d22ca52b0519652dc09db0a"
+  },
+  "desktop/mouse/search-suggestions.js": {
+    "bytes": 8572,
+    "sha256": "914d9533f7cc14cc8f3e6e08fffebaf711cd242030ccfafe4d43b56134ab1cf0"
+  },
+  "desktop/mouse/settings-glass.css": {
+    "bytes": 37835,
+    "sha256": "6599d3c90a69f29ea52670612459128068445db5894255e127a88a023cbeb8f5"
+  },
+  "desktop/mouse/settings-overlay.css": {
+    "bytes": 3360,
+    "sha256": "bb952560f1b3a61cd1debdce52a18cf1f6a0ce16093e7e50f75159e6fc68c119"
+  },
+  "desktop/mouse/settings-overlay.js": {
+    "bytes": 5157,
+    "sha256": "0467c7f5afccb73a12a3492fd279a59fe5ff4c9b4e746f8494c263e6318a0fef"
+  },
+  "desktop/mouse/settings-panel.js": {
+    "bytes": 49684,
+    "sha256": "c8cf335608cb78d94c64f8ab5fdee90327fe09e9f3357a4be3be57763677323e"
+  },
+  "desktop/mouse/sidebar-dim.css": {
+    "bytes": 685,
+    "sha256": "1e6ac8a61b8839c34a1b906de97494d76cac12c450d61ee5b1cfe967dc6dae71"
+  },
+  "desktop/mouse/start-icons.js": {
+    "bytes": 4012,
+    "sha256": "d003df71519904a05903ed91ccc0cc855eaa310d365f8b97aeaa259fb5be27d1"
+  },
+  "desktop/mouse/start.css": {
+    "bytes": 14578,
+    "sha256": "0112468a118a4fac407348fcafe5aa8518fc9871576d5cb33dda458e19b43d63"
+  },
+  "desktop/mouse/start.js": {
+    "bytes": 19402,
+    "sha256": "f2ef27ad994d1f51ca0a13d83614d9c7a6f47e6007492a9e9847e594dacad618"
+  },
+  "desktop/mouse/tab-flow.css": {
+    "bytes": 785,
+    "sha256": "daabcc66b3b68495707406cdde1e42551a60dce80c6ea3df17d0a562eadb6269"
+  },
+  "desktop/mouse/tab-flow.js": {
+    "bytes": 3241,
+    "sha256": "6e14e9d18c5a4611e81bfb3a0da2a7147462f26b54117b94c5660cd1ac751ecc"
+  },
+  "desktop/mouse/temperature.js": {
+    "bytes": 9298,
+    "sha256": "41337f70349cdd71825d0071a8f3fa1373706b4a048dbf8a7a68ce36f9176051"
+  },
+  "desktop/mouse/tone-input.css": {
+    "bytes": 10679,
+    "sha256": "961a3c8c185cbc996c760b099fb04a7799856ac929ef189f9042a499e75721d5"
+  },
+  "desktop/mouse/update-burrow.css": {
+    "bytes": 8883,
+    "sha256": "42a6fbdf6965219c6d1bb12ae070a768e6a0527d7454f1afa330ca8e8fee5008"
+  },
+  "desktop/mouse/update-burrow.js": {
+    "bytes": 6422,
+    "sha256": "283cc584e1897982831f33d1e558ab103ee184c7111e857488e6dc4db83c8579"
+  },
+  "desktop/mouse/welcome.html": {
+    "bytes": 680,
+    "sha256": "4df7fb403b0c2c8c1d3a92125c01b967d13c0bb369ba2a2a84fb51d76113e0c1"
+  },
+  "desktop/mouse/window-drag.css": {
+    "bytes": 2352,
+    "sha256": "64a700354946b1395e04cefee14af1a06840b4643c837284b3d04244853a9595"
+  },
+  "desktop/mouse/windows-ui.js": {
+    "bytes": 2904,
+    "sha256": "7b245b3aacc0baddb41da77e6a3f71ec3b506c40d3b52f0a0a98aa602862b4e9"
+  },
+  "desktop/mouse/windows.css": {
+    "bytes": 1184,
+    "sha256": "a0b2503dff5cf69ae35682c07b68d8d9a8a4b392494fb895f708d3e78808be9b"
+  },
+  "desktop/mouse/workspace-view.css": {
+    "bytes": 8028,
+    "sha256": "3533259015ff451008f222cdb7937a97d12c8b62e8b28deb1ff442454a33f6dd"
+  },
+  "desktop/network.cjs": {
+    "bytes": 1028,
+    "sha256": "0f4e9bbe9c23eb47247fc945a21a7f8e3d2a9b868ab6a5bb66977ad2c85b777a"
+  },
+  "desktop/page-context.cjs": {
+    "bytes": 2279,
+    "sha256": "47b865c847600c9a4a4c125561606a1f04dff49a00f20967e171b60eaae6b79a"
+  },
+  "desktop/pointer-context.cjs": {
+    "bytes": 2479,
+    "sha256": "7198fe10ffa256c1a531efc07914d26a3bc995a5c2883ecbf17866da841b2d60"
+  },
+  "desktop/storage.cjs": {
+    "bytes": 3113,
+    "sha256": "6de383e500f4be91e52a5f28beae3d24c41c9d873a32972a1f7b5c34d1289e42"
+  },
+  "desktop/third-party/mouse64-heif/COPYING.libheif-js.txt": {
+    "bytes": 7652,
+    "sha256": "e3a994d82e644b03a792a930f574002658412f62407f5fee083f2555c5f23118"
+  },
+  "desktop/third-party/mouse64-heif/COPYING.libheif.txt": {
+    "bytes": 44366,
+    "sha256": "fa81ce652315b013359d6e8e4744335f31a50c7c192907176d3632f78a3b4596"
+  },
+  "desktop/third-party/mouse64-heif/NOTICE.txt": {
+    "bytes": 1571,
+    "sha256": "b9cba8db067c3b0f4f57b8115a6e0c4ea2940fe71efe52f975cdc76768cbab8c"
+  },
+  "desktop/trust.cjs": {
+    "bytes": 1106,
+    "sha256": "baf4e9ff4fee8eaeedb1b718dca2973b3807e98fa15c04afbb3c07b01579f4dc"
+  }
+}

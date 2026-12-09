@@ -1,0 +1,57 @@
+{
+  "head": "bea613d2dca69c4c2ae55c7c0b315132f2f23bb9",
+  "tree": "5e352c9f74fa75873fc3fa2224bc1004d5ac193c",
+  "clean": true,
+  "source": {
+    "desktop/mouse-gesture-feedback.cjs": {
+      "size": 5859,
+      "sha256": "704d63eb3a3880e72aeee1c0d8c7db6c7b91489dca04673da5dbf3e9f03001b6",
+      "binding": "exact embedded04250 and Windows590"
+    },
+    "desktop/mouse-gesture.cjs": {
+      "size": 10797,
+      "sha256": "02677d60499fa6b75fcde4dcfc8678cbb16ca7ca51c131b66288fd4b2a79396d",
+      "binding": "exact embedded04250 and Windows590"
+    },
+    "desktop/mouse-gesture.test.cjs": {
+      "size": 58513,
+      "sha256": "befa8d7745316d968067cab75cef46961f1447b65acce4f2e0a3d90cde2e5081",
+      "binding": "exact embedded04250 and Windows590"
+    },
+    "desktop/mouse/browser.js": {
+      "size": 84410,
+      "sha256": "c949f851d645e245fdddc3117428f9f71a16eb1e3acbbdf85520583f0bd6b58e",
+      "binding": "exact embedded04250 and Windows590"
+    },
+    "desktop/mouse/desktop-gesture.js": {
+      "size": 10016,
+      "sha256": "30fa4e09fce88172e5125316525b5ba93374ebdb99cbaacb4902844ace47d94d",
+      "binding": "exact embedded04250 and Windows590"
+    },
+    "desktop/mouse/desktops.js": {
+      "size": 37457,
+      "sha256": "d13ec21a09f8cbb43b49ee185ca7787f8073bfefe7cd7f17bbd3d86c95df30f6",
+      "binding": "exact embedded04250 and Windows590"
+    },
+    "desktop/mouse-665-windows-gesture-smoke.cjs": {
+      "size": 47695,
+      "sha256": "40285f563a33e5aa446a8e638307c8f09a6d7a4f8f7b0a26aeadb3ada521943c",
+      "binding": "exact c270 approved proof"
+    },
+    "desktop/mouse-665-windows-owner.test.cjs": {
+      "size": 29162,
+      "sha256": "ad691c8f2f960ae3c8aabcc8cc40ea2a7a3371a324675b8d565261448de53978",
+      "binding": "exact c270 approved proof"
+    },
+    "tools/mouse665-windows-gestures-evidence.py": {
+      "size": 66739,
+      "sha256": "2f47fca88e183eb8a9a00d34b73ed0ff232c4c43df9d8ccfb578b881aa656e15",
+      "binding": "exact c270 approved proof"
+    },
+    "tools/test_mouse665_windows_owner_evidence.py": {
+      "size": 48835,
+      "sha256": "1255b1c8401e3758fd2305fd698e41239162fbac807eba15b62b40789b21d09d",
+      "binding": "exact c270 approved proof"
+    }
+  }
+}

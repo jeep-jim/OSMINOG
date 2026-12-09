@@ -1,0 +1,91 @@
+{
+  "schema": 1,
+  "reviewedAtUTC": "2026-12-08T15:26:57.033839+00:00",
+  "verdict": "SCOPED_APPROVE",
+  "scope": "New read-only immutable review after executor reset; no suite/native execution",
+  "commit": "407ff5abea85a1a9544a826eb5707040cee47a43",
+  "tree": "b1f659f54d0f891677361c6a088fba73aa70d331",
+  "parent": "49d34dc335bc04d874d3d031bee902fc16dd2f6d",
+  "preservedByLaterCommit": "50358d88cbac5623b4aadbfeaa352188af5a270c",
+  "laterDesktopAndToolsBytesUnchanged": true,
+  "laterWorkflowChange": {
+    "path": ".github/workflows/mouse-windows-ui65.yml",
+    "scope": "separate existing default-extension backend test additions; not part of lifetime patch",
+    "gitDiffSHA256": "fe0875953236cc0d6929ab296929faff6e1868b825d94dc97f2442df3bac4366"
+  },
+  "macOrigin": "0bbb1602733ae731701a6bdf855c0d8dece5fc68",
+  "priorReview": {
+    "originalReceiptSHA256": "ce72cca8ceebbc64c71cfe8e20be2cf2bfa4e196c1546fbd30d0260f65ab0ad1",
+    "originalVerdictKnown": "SCOPED_APPROVE",
+    "lostOriginalReceiptRecovered": false,
+    "thisReceiptIsFreshExecution": true
+  },
+  "producer": {
+    "onlyThreeSubstitutions": true,
+    "reverseReconstructsParentBytes": true,
+    "retainsOriginalWebContentsBeforeSameNativeClick": true,
+    "stillRequiresBothMapRemovalAndRetainedObjectDestroyed": true
+  },
+  "test": {
+    "oldPrefixByteExact": true,
+    "newTestBodyExactMacExceptWindowsFilenameAndTitle": true,
+    "separatorBlankLineMovedForAppend": true,
+    "fiveLifetimeModes": true,
+    "usesActualProductionCloseDestroyMethods": true,
+    "noMacHelperDependency": true
+  },
+  "source": {
+    "count": 2202,
+    "allAfterHashesMatchedImmutableGit": true,
+    "other2200BeforeAfterBytesEqual": true,
+    "changedCodePaths": [
+      "desktop/mouse-665-windows-fullscreen-smoke.cjs",
+      "desktop/mouse-room-tabs.test.cjs"
+    ],
+    "sourceMapSHA256": "9ad6b5058e1d8975811ce1632462f85d0087056498035246b0f60dbd18c0e2ca",
+    "packagedCountRecordedInImmutableAuthorReceipt": 622,
+    "packagingMetadataUnchanged": true,
+    "changedPackagedHelper": "desktop/mouse-665-windows-fullscreen-smoke.cjs"
+  },
+  "evidence": {
+    "nineManifestEntriesAllMatched": true,
+    "recursiveSetComplete": true,
+    "manifestSHA256": "980eaa2e87d285df7e764dbbe11509a2ef95784c9caedc3a50f0efe9d9bc084a",
+    "authorReceiptSHA256": "08ffd1bc7d92912c15e76478e7e9f51d8d92d65d2a53aff94ebf8357e36052f1",
+    "macOriginReceiptByteExact": true,
+    "retainedLogsRecounted": {
+      "original-negative": {
+        "bytes": 917,
+        "sha256": "c2c0016e3304273ae3f2a954f7347c1987e996f3d636a66c131057db8d693fa2",
+        "counts": {
+          "tests": 1,
+          "pass": 0,
+          "fail": 1,
+          "cancelled": 0,
+          "skipped": 0,
+          "todo": 0
+        },
+        "exitCode": 1
+      },
+      "fixed-positive": {
+        "bytes": 226,
+        "sha256": "d2e698bc0a1802fb1abb04629e2a9a6bb57be454b83b0a303e6c48cca07380cf",
+        "counts": {
+          "tests": 1,
+          "pass": 1,
+          "fail": 0,
+          "cancelled": 0,
+          "skipped": 0,
+          "todo": 0
+        },
+        "exitCode": 0
+      }
+    }
+  },
+  "limits": [
+    "Actual Windows execution remains pending.",
+    "Original Mac native failure and portable Windows reproduction are distinct.",
+    "No new native input, geometry, pixel, identity, deadline, reader, product, workflow, activation or publish changes.",
+    "No old erased raw log or receipt was fabricated."
+  ]
+}

@@ -1,0 +1,20 @@
+[review/mouse65-windows-four-direction-proof-20261208 d36cef7] test(mouse65): close Windows gesture ledger prefixes and preserve old suffix
+ Date: Tue Dec 8 16:03:47 2026 +0200
+ 19 files changed, 1303 insertions(+), 4 deletions(-)
+ create mode 100644 docs/desktop/evidence/mouse665-windows-single-grid-prefix/README.md
+ create mode 100644 docs/desktop/evidence/mouse665-windows-single-grid-prefix/baseline.json.gz
+ create mode 100644 docs/desktop/evidence/mouse665-windows-single-grid-prefix/before-after-readers.json
+ create mode 100644 docs/desktop/evidence/mouse665-windows-single-grid-prefix/counterexamples.json
+ create mode 100644 docs/desktop/evidence/mouse665-windows-single-grid-prefix/focused-reader.log
+ create mode 100644 docs/desktop/evidence/mouse665-windows-single-grid-prefix/inspection.json
+ create mode 100644 docs/desktop/evidence/mouse665-windows-single-grid-prefix/manifest.json
+ create mode 100644 docs/desktop/evidence/mouse665-windows-single-grid-prefix/original-manifest-verification.json
+ create mode 100644 docs/desktop/evidence/mouse665-windows-single-grid-prefix/receipt-80-hold-revision1.json
+ create mode 100644 docs/desktop/evidence/mouse665-windows-single-grid-prefix/receipt-80-hold.json
+ create mode 100644 docs/desktop/evidence/mouse665-windows-single-grid-prefix/receipt.json
+ create mode 100644 docs/desktop/evidence/mouse665-windows-single-grid-prefix/replay-readers.py
+ create mode 100644 docs/desktop/evidence/mouse665-windows-single-grid-prefix/reproduce-gaps.py
+ create mode 100644 docs/desktop/evidence/mouse665-windows-single-grid-prefix/review-manifest.json
+ create mode 100644 docs/desktop/evidence/mouse665-windows-single-grid-prefix/source-closure.json
+ create mode 100644 docs/desktop/evidence/mouse665-windows-single-grid-prefix/unclaimed-native-input-between-cases.json.gz
+ create mode 100644 docs/desktop/evidence/mouse665-windows-single-grid-prefix/unclaimed-neighbor-request-between-cases.json.gz

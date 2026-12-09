@@ -1,0 +1,13 @@
+diff --git a/desktop/mouse-613.test.cjs b/desktop/mouse-613.test.cjs
+index 609d62ab..24197914 100644
+--- a/desktop/mouse-613.test.cjs
++++ b/desktop/mouse-613.test.cjs
+@@ -64,7 +64,7 @@ test('Source15 fractional final edge receives real end space and an outward scro
+  assert.equal(require('node:crypto').createHash('sha256').update(original).digest('hex'),fixture.originalReceiptSha256);assert.deepEqual(fixture.hundred,JSON.parse(original).tabs.hundred);assert.equal(fixture.originalOwnerAccepted,false);
+  const value=fixture.hundred,active=value.tabs.find(tab=>tab.active),bounds={left:value.bounds.x,right:value.bounds.right},tab={left:active.bounds.x,right:active.bounds.right};
+  assert.equal(active.bounds.right-value.bounds.right,.859375);assert.equal(value.scrollLeft,value.scrollWidth-value.clientWidth);
+- const source=fs.readFileSync(path.join(__dirname,'mouse-665-windows-fullscreen-smoke.cjs'),'utf8'),guard=source.match(/function assertHeader\([\s\S]*?\n\}/)?.[0];assert.ok(guard);
++ const source=fs.readFileSync(path.join(__dirname,'mouse-665-fullscreen-smoke.cjs'),'utf8'),guard=source.match(/function assertHeader\([\s\S]*?\n\}/)?.[0];assert.ok(guard);
+  const assertHeader=new(require('node:vm').Script)('('+guard+')').runInNewContext({assert});
+  assert.throws(()=>assertHeader(value,100),/already visible/);
+  const fit=tabstripFit(value.bounds.width,100,{single:true,newTabWidth:28}),target=tabstripScrollPosition(value.scrollLeft,bounds,tab);

@@ -426,7 +426,7 @@ def verify_processes(directory, summary):
         kernel_observation(observed, entry, mode, entry_hash)
         owner = read(directory, prefix + '.json'); owners[mode] = owner; binding(owner, summary)
         need(all(owner.get(key) == value for key, value in entry.items()) and owner.get('passed') is True
-             and isinstance(owner.get('checks'), dict) and set(owner['checks']) == ({'account', 'passwords', 'fullscreen', 'gestures', 'systemMenu'} if mode == 'write' else {'account', 'passwords'} if mode == 'read' else {'account'}),
+             and isinstance(owner.get('checks'), dict) and set(owner['checks']) == ({'account', 'passwords', 'fullscreen', 'gestures', 'systemMenu', 'themeTemperatures'} if mode == 'write' else {'account', 'passwords', 'themeTemperatures'} if mode == 'read' else {'account'}),
              'owner completion changed its process or skipped a required actual scenario')
         ended = read(directory, prefix + '-exit.json'); exits[mode] = ended; binding(ended, summary)
         need(all(ended.get(key) == value for key, value in entry.items()) and ended.get('entrySha256') == entry_hash
@@ -570,10 +570,11 @@ def verify(directory, summary):
     fullscreen = load('mouse665-windows-fullscreen-evidence.py').verify(directory, summary, owners['write'], accounts['write'])
     gestures = load('mouse665-windows-gestures-evidence.py').verify(directory, summary, owners['write'], accounts['write'])
     system_menu = load('mouse665-windows-system-menu-capture-evidence.py').verify_system(directory, owners['write'])
+    temperatures = load('mouse665-windows-theme-temperatures-evidence.py').verify(directory, summary, owners, accounts)
     need(summary.get('systemMenu') == system_menu, 'complete installed SystemMenu verdict differs from original owner evidence')
     need(fullscreen['startedAt'] >= passwords['write']['completedAt']
          and gestures['startedAt'] >= fullscreen['completedAt'] and system_menu['startedAt'] >= gestures['completedAt']
-         and accounts['write']['sealedAt'] >= system_menu['completedAt']
-         and accounts['read']['completedAt'] <= passwords['read']['startedAt'], 'owner helpers ran out of the approved account/save/fullscreen/gestures/SystemMenu/seal/restart order')
-    return {'processes': len(owners), 'account': True, 'passwords': True, 'fullscreen': True, 'gestures': True, 'systemMenu': system_menu, 'workspaceRestore': workspace,
+         and system_menu['completedAt'] <= temperatures['write']['startedAt'] <= temperatures['write']['completedAt'] <= accounts['write']['sealedAt']
+         and accounts['read']['completedAt'] <= temperatures['read']['startedAt'] <= temperatures['read']['completedAt'] <= passwords['read']['startedAt'], 'owner helpers ran out of the approved account/save/fullscreen/gestures/SystemMenu/temperature/seal/restart order')
+    return {'processes': len(owners), 'account': True, 'passwords': True, 'fullscreen': True, 'gestures': True, 'systemMenu': system_menu, 'themeTemperatures': True, 'workspaceRestore': workspace,
             'persistentDeviceSessions': fixture['persistentDeviceSessions']}

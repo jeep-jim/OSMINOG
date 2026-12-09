@@ -1,0 +1,109 @@
+{
+  "source": "80c234a6dbcadcae319e8167ab5ee4f2de2bef8f",
+  "tree": "e190cc59f6393855391451291a73124cd4ba87e4",
+  "docs": "d7f009d0d56248060166698b7795d2bd4d7ea5e7",
+  "docsTree": "4332d99589dec32bbf720287b469d89d38aa41e6",
+  "files": [
+    {
+      "path": "desktop/mouse-665-windows-gesture-smoke.cjs",
+      "bytes": 47695,
+      "sha256": "40285f563a33e5aa446a8e638307c8f09a6d7a4f8f7b0a26aeadb3ada521943c",
+      "blob": "dd6f7ad27572599c0b54eba391d9ab12c28e0e18"
+    },
+    {
+      "path": "desktop/mouse-665-windows-owner.test.cjs",
+      "bytes": 29162,
+      "sha256": "ad691c8f2f960ae3c8aabcc8cc40ea2a7a3371a324675b8d565261448de53978",
+      "blob": "9f42cc1f42cf569693b69fa68b1fdc0d56238b81"
+    },
+    {
+      "path": "tools/mouse665-windows-gestures-evidence.py",
+      "bytes": 65437,
+      "sha256": "396e7b2fac6bee94089c5c1ab22eb4109363f76694e3bee31338e9a8662f7628",
+      "blob": "3f1f8ed507a2483b56c96068eb1dfe5095085e9b"
+    },
+    {
+      "path": "tools/test_mouse665_windows_owner_evidence.py",
+      "bytes": 44459,
+      "sha256": "9d46a4c7eb22083f29f247181de365020e1aa9113ac80823907d06d85a39483e",
+      "blob": "1abc4951bc82a3bd6342e981839396791a46afdc"
+    }
+  ],
+  "embeddedRuntimeSixVerified": [
+    {
+      "path": "desktop/mouse-gesture-feedback.cjs",
+      "requiredEmbedded": {
+        "path": "desktop/mouse-gesture-feedback.cjs",
+        "bytes": 5859,
+        "sha256": "704d63eb3a3880e72aeee1c0d8c7db6c7b91489dca04673da5dbf3e9f03001b6",
+        "blob": "edb4eb552759de88f26022b12d5dcab94da6c84b"
+      },
+      "actualD7RuntimeSHA256": "13744e95b1744d3cb2d8b4c817dce8dc8d3b4d79912c39503cf5d504a4c0a839",
+      "actualD7EqualsDependency": false
+    },
+    {
+      "path": "desktop/mouse-gesture.cjs",
+      "requiredEmbedded": {
+        "path": "desktop/mouse-gesture.cjs",
+        "bytes": 10797,
+        "sha256": "02677d60499fa6b75fcde4dcfc8678cbb16ca7ca51c131b66288fd4b2a79396d",
+        "blob": "69e2a76b3b374d3f429293357bd600dc29f20c8a"
+      },
+      "actualD7RuntimeSHA256": "b56ade71e641e5a3f8deb7597a5e5abbc73d6ce7dbddf9fafe86c20d5d1c797b",
+      "actualD7EqualsDependency": false
+    },
+    {
+      "path": "desktop/mouse-gesture.test.cjs",
+      "requiredEmbedded": {
+        "path": "desktop/mouse-gesture.test.cjs",
+        "bytes": 58513,
+        "sha256": "befa8d7745316d968067cab75cef46961f1447b65acce4f2e0a3d90cde2e5081",
+        "blob": "cff712d35da74f5d6b8805b3a4463dca20d24b84"
+      },
+      "actualD7RuntimeSHA256": "0700b488bede856f943bde1d971edaa5ded0ef02d764192189d352138bdc6533",
+      "actualD7EqualsDependency": false
+    },
+    {
+      "path": "desktop/mouse/browser.js",
+      "requiredEmbedded": {
+        "path": "desktop/mouse/browser.js",
+        "bytes": 84410,
+        "sha256": "c949f851d645e245fdddc3117428f9f71a16eb1e3acbbdf85520583f0bd6b58e",
+        "blob": "47a86e4aca42f516ef6ab402a64cf884a217f921"
+      },
+      "actualD7RuntimeSHA256": "485117d53e995e17412721145b9b2f65467c9c58dcd00bbc2573b0f2d4e3ac39",
+      "actualD7EqualsDependency": false
+    },
+    {
+      "path": "desktop/mouse/desktop-gesture.js",
+      "requiredEmbedded": {
+        "path": "desktop/mouse/desktop-gesture.js",
+        "bytes": 10016,
+        "sha256": "30fa4e09fce88172e5125316525b5ba93374ebdb99cbaacb4902844ace47d94d",
+        "blob": "a66ce7ce3257553aeb380cbfba2330576c6d5f02"
+      },
+      "actualD7RuntimeSHA256": "09ffada5e0c80efde7d8cc90f0de6c1e45ba9eedd0bbabb46d5dc7a9a0e8624f",
+      "actualD7EqualsDependency": false
+    },
+    {
+      "path": "desktop/mouse/desktops.js",
+      "requiredEmbedded": {
+        "path": "desktop/mouse/desktops.js",
+        "bytes": 37457,
+        "sha256": "d13ec21a09f8cbb43b49ee185ca7787f8073bfefe7cd7f17bbd3d86c95df30f6",
+        "blob": "c9037766681b11e99a998d9aad5fddbecb09bcfc"
+      },
+      "actualD7RuntimeSHA256": "4bebd49283b5b845356a55974323e6d31933c693944a94a78c9aec9f2abc55b7",
+      "actualD7EqualsDependency": false
+    }
+  ],
+  "integrationDependency": "04250a0 runtime is an explicit embedded dependency, not the shipped root files of d7. Integration must supply reviewed matching/compatible product runtime before native acceptance. All6 actuald7 root files differ from embedded runtime.",
+  "oldInputContract": "25..300 total, ordinary User32 wheel, explicit no physical phases",
+  "futureSplit": "Exact new prefix from0, old suffix25..300 within unchanged global300; first suffix actual pageGesture.calibrationInput",
+  "scope": "Read-only source preparation only; no Windows execution or suite",
+  "holdReceipt": {
+    "path": "/mouse65-artifacts/source19-windows-same-room-review/receipt-80-hold-revision1.json",
+    "sha256": "f858d6a2b5768e80de846762e4efc219c3a6bb5cf2643bbbb3e1d23aa02e6003"
+  },
+  "preparationCorrection": "Initial own preparation incorrectly compared embedded-runtime expectations with d7 runtime root paths and stopped before creating a receipt. Corrected to the recorded runtime-04250a0 evidence paths; no product mismatch falsely called a new defect."
+}

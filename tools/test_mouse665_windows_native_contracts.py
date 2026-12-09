@@ -1,3 +1,4 @@
+import base64
 import copy
 import functools
 import hashlib
@@ -91,7 +92,11 @@ function scene(theme,mode,native={platform:'win32',version:'6.0.65'}){
  const body={dataset:{}},model={theme,appearance,classicTabId:'',locale:'en',slots:{p1:'owned-tab-0',p2:'owned-tab-1'},tree:{axis:'x',ratio:.5,a:{id:'p1'},b:{id:'p2'}}};
  const returnButton={hidden:false,title:'',setAttribute(){},querySelector(){return{textContent:''};}};
  const document={documentElement:html,body};
- vm.runInNewContext('('+syncView[0]+')()',{m:model,document,$:selector=>{assert.equal(selector,'#return-to-grid');return returnButton;}});
+ // Model the live controller dependency and observe the state at notification,
+ // rather than suppressing the actual syncView call with an absent controller.
+ const gestureCalls=[],desktopUI={gesture:{sync(){gestureCalls.push({classicTabId:model.classicTabId,bodyView:body.dataset.viewMode,rootView:html.dataset.viewMode,returnHidden:returnButton.hidden});return Promise.resolve(true);}}};
+ vm.runInNewContext('('+syncView[0]+')()',{m:model,document,desktopUI,$:selector=>{assert.equal(selector,'#return-to-grid');return returnButton;}});
+ assert.deepEqual(gestureCalls,[{classicTabId:'',bodyView:'grid',rootView:'grid',returnHidden:true}],'Actual syncView must notify the gesture after updating grid DOM');
  assert.equal(html.dataset.viewMode,'grid');assert.equal(returnButton.hidden,true);
  const base={backgroundColor:'rgba(0, 0, 0, 0)',backgroundImage:'none',color:cssColor(ink),borderTopLeftRadius:'0px',borderTopRightRadius:'0px',borderBottomRightRadius:'0px',borderBottomLeftRadius:'0px',webkitAppRegion:'no-drag',outlineWidth:'0px',opacity:'1',fontWeight:'400'};
  const node=(bounds,style={})=>({bounds:{...bounds},computed:{...base,...style},dataset:{},children:[],getBoundingClientRect(){return{...this.bounds};}});
@@ -151,6 +156,23 @@ SOURCE31_SELECT_ALL_EVENTS = [
 ]
 
 
+# Controlled65 input-contract fixtures, not installed Windows observations.
+NOTEBOOK_HINT_QUERIES = ('Owned button hints query', 'Owned shortcut hints query')
+
+
+def notebook_capture_preservation(value):
+    proof = {key: copy.deepcopy(value[key]) for key in ('pid', 'source', 'execution', 'package', 'installed')}
+    proof.update(schema='mouse65-capture-preservation-native/v1', passed=True, version='6.0.65', platform='win32', arch='x64',
+                 actualInstalled=True, fixtureOnly=True, physicalUserDeviceVerified=False, rows=[])
+    for trigger, query in zip(('button', 'shortcut'), NOTEBOOK_HINT_QUERIES):
+        target = {'title': query, 'value': 'https://owned.invalid/' + trigger}
+        hints = {'query': query, 'expected': [target], 'ready': {
+            'query': query, 'focused': True, 'expanded': 'true', 'open': True, 'visible': True,
+            'rows': [{'id': 'address-option-0', 'role': 'option', **target}]}}
+        proof['rows'].append({'scene': 'hints', 'theme': 'light', 'selector': '#address-suggestions', 'trigger': trigger, 'hints': hints})
+    return proof
+
+
 def notebook_input_ledger(reader):
     pid = 5336
     clicks = {
@@ -164,7 +186,10 @@ def notebook_input_ledger(reader):
         '#history-button': 1, '[data-library="captures"]': 1, '#library-close': 1,
     }
     owner = {'source': 'User32', 'pid': pid, 'posted': True}
-    value = {'pid': pid, 'nativeInputs': [
+    value = {'pid': pid, 'source': {'sha': 'a' * 40, 'runId': '42', 'attempt': '1'},
+             'execution': {'sha': 'a' * 40, 'runId': '42', 'attempt': '1'},
+             'package': {'name': 'owned.exe', 'size': 1234, 'sha256': 'b' * 64},
+             'installed': {'executableSha256': 'c' * 64, 'asarSha256': 'd' * 64}, 'nativeInputs': [
         {**owner, 'selector': selector, 'events': [{'type': 'click', 'trusted': True, 'matches': True}]}
         for selector, count in clicks.items() for _ in range(count)], 'keys': [], 'gestures': []}
     pastes = [
@@ -185,6 +210,14 @@ def notebook_input_ledger(reader):
     for name in ('SAVE', 'SAVE', 'FIND'):
         value['keys'].append({**owner, 'name': name, 'selector': '#mouse-notebook .notebook-editor',
                               'events': [{'type': 'keydown', 'trusted': True, 'matches': True}]})
+    for index, text in enumerate(NOTEBOOK_HINT_QUERIES):
+        selector = '.pane.active .pane-address input'
+        value['keys'].append({**owner, 'name': 'SELECT_ALL', 'selector': selector, 'events': [],
+                              'nativeEvents': [copy.deepcopy(SOURCE31_SELECT_ALL_EVENTS[index])],
+                              'selection': {'focused': True, 'start': 0, 'end': 29, 'length': 29}})
+        value['keys'].append({**owner, 'name': 'PASTE', 'selector': selector,
+                              'events': [{'type': 'input', 'trusted': True, 'matches': True}],
+                              'textSha256': reader.hashlib.sha256(text.encode()).hexdigest(), 'bytes': len(text.encode())})
     for selector in ('#mouse-notebook .notebook-resize', '#mouse-notebook .notebook-header', '#capture-canvas'):
         value['gestures'].append({**owner, 'selector': selector,
                                   'posts': [{'x': 40 + index, 'y': 80 + index, 'phase': phase, 'posted': True}
@@ -216,6 +249,100 @@ def tools_key_ledger(reader):
         rows.append({**owner, 'name': 'ESC', 'selector': '#surface-top-color-value',
                      'events': [{'type': 'keydown', 'trusted': True, 'matches': True}]})
     return rows
+
+
+def google_default_case(module, platform='win32'):
+    """Synthetic reader inputs using the real signed icon; never native proof."""
+    source = module.packaged_google_source();ident, signed = source['id'], source['signed']
+    icon = source['files']['icons/32.png'];icon_src = 'data:image/png;base64,'+base64.b64encode(icon).decode()
+    entry = {'id': ident, 'name': source['name'], 'version': source['version'], 'source': 'chrome-web-store',
+             'enabled': True, 'pinned': True, 'actionPopup': True, 'browserAction': True, 'icon': icon_src}
+    saved = {'id': ident, 'version': source['version'], 'enabled': True, 'pinned': True,
+             'package': '01234567-89ab-cdef-0123-456789abcdef', 'crxSha256': signed['sha256']}
+    evidence = {key: signed[key] for key in ('format', 'bytes', 'sha256', 'developerVerified', 'publisherVerified')}
+    evidence.update(extensionId=ident, proofs=[{**proof, 'verified': True} for proof in signed['proofs']])
+    profile = '/tmp/owned-profile' if platform == 'darwin' else 'C:\\owned\\profile'
+    path_type = module.PurePosixPath if platform == 'darwin' else module.PureWindowsPath
+    root = path_type(profile) / 'mouse-local-extensions/web-store/packages' / saved['package'] / 'extension'
+    value = {'scope': 'packaged-default-google-translate', 'fixtureOnly': False, 'translationVerified': False, 'liveStoreDownloadVerified': False,
+             'id': ident, 'version': source['version'], 'entry': entry, 'collectionBefore': [entry], 'collectionAfter': [copy.deepcopy(entry)],
+             'profile': profile, 'marker': {'schema': 1, 'googleTranslate': ident}, 'registry': [saved], 'registryAfter': [copy.deepcopy(saved)],
+             'packaged': {**evidence, 'path': 'mouse/extension-defaults/google-translate.crx'},
+             'signed': {**evidence, 'version': source['version'], 'installedFilesVerified': source['count']},
+             'installedPackage': {key: signed[key] for key in ('bytes', 'sha256')},
+             'resources': [{'name': name, 'bytes': len(raw), 'sha256': module.hashlib.sha256(raw).hexdigest()} for name, raw in source['files'].items()],
+             'session': {'id': ident, 'chromiumId': ident, 'version': source['version'], 'manifestVersion': source['version'], 'popup': 'popup.html', 'path': str(root)}, 'cards': []}
+    images = {};extension = {'captures': [], 'inputs': [], 'workspaceBefore': {'pages': [{'webContentsId': 3}]}}
+    parent = {'pid': 1234, 'nativeInputs': []}
+    def box(x, y, w, h):
+        return {'x': x, 'y': y, 'width': w, 'height': h}
+    def image_record(area):
+        return {'src': icon_src, 'complete': True, 'width': 32, 'height': 32, 'rect': area}
+    canonical = module.pixels.decode_png(icon)
+    def shot(name, area, dark=False):
+        width, height = 800, 600;back = (24, 32, 44) if dark else (240, 244, 250)
+        pixels = bytearray(bytes((*back, 255))*(width*height))
+        for y in range(area['height']):
+            for x in range(area['width']):
+                color = module.sample(canonical, int((x+.5)*32/area['width']), int((y+.5)*32/area['height']))
+                rgba = [round(color[c]*color[3]/255+back[c]*(1-color[3]/255)) for c in range(3)]+[255]
+                offset = ((area['y']+y)*width+area['x']+x)*4;pixels[offset:offset+4] = bytes(rgba)
+        images[name] = {'width': width, 'height': height, 'data': bytes(pixels)}
+        return {'name': name, 'bounds': box(0, 0, width, height), 'contentBounds': box(0, 0, width, height), 'shellZoom': 1}
+    for theme in ('dark', 'light'):
+        area = box(128, 260, 28, 28)
+        controls = [{'action': action, 'disabled': False, 'rect': box(128+i*80, 320, 76, 30)}
+                    for i, action in enumerate(('activate', 'set-enabled', 'set-pinned', 'remove', 'open-store'))]
+        value['cards'].append({'theme': theme, 'open': True, 'dialog': box(100, 40, 550, 450), 'list': box(114, 160, 520, 280),
+                              'row': {'id': ident, 'state': 'enabled', 'rect': box(114, 246, 520, 120),
+                                      'name': {'text': source['name'], 'rect': box(170, 260, 390, 20)},
+                                      'heading': box(128, 260, 492, 40), 'actions': box(128, 320, 492, 30),
+                                      'controls': controls, 'image': image_record(area)}})
+        extension['captures'].append(shot('extensions-'+theme+'.png', area, theme == 'dark'))
+    area = box(740, 560, 16, 16);value['pin'] = {'pin': {'id': ident, 'title': source['name'], 'image': image_record(area)}}
+    extension['pinCapture'] = shot('extensions-pinned.png', area)
+    def click(selector):
+        row = {'source': 'CGEvent' if platform == 'darwin' else 'User32', 'pid': 1234, 'posted': True, 'webContentsId': 2,
+               'selector': selector, 'point': {'x': 740, 'y': 560}, 'events': [{'type': 'click', 'trusted': True, 'matches': True}]}
+        parent['nativeInputs'].append(row);extension['inputs'].append(row);return row
+    nodes = [{'id': 'text-input', 'tag': 'INPUT', 'type': 'text'}, {'id': 'help', 'tag': 'A', 'href': 'https://support.google.com/chrome/answer/173424?hl=en'},
+             {'id': 'options-link', 'tag': 'A'}, {'id': 'translate-link', 'tag': 'A', 'href': 'https://translate.google.com/?source=gtx'}]
+    value['popup'] = {'pid': 1234, 'windowId': 2, 'parentWindowId': 1, 'ownerWebContentsId': 2, 'webContentsId': 10,
+                      'sessionMatches': True, 'visible': True, 'bounds': box(400, 300, 280, 180),
+                      'dom': {'id': ident, 'url': 'chrome-extension://'+ident+'/popup.html', 'version': source['version'],
+                              'timeOrigin': 1000000, 'readyState': 'complete', 'bodyClass': 'gtx-content', 'bodyText': '2024 Google', 'nodes': nodes},
+                      'openInput': click('.mouse-extension-pin[data-id="'+ident+'"]'), 'closeInput': click('#mouse-extensions-button'),
+                      'cleanup': {'windowId': 2, 'webContentsId': 10, 'windowDestroyed': True, 'webContentsDestroyed': True, 'registered': False}}
+    return value, extension, parent, images
+
+
+class PackagedGoogleEvidence(unittest.TestCase):
+    def test_signed_source_actual_session_card_pin_popup_and_cleanup_are_required(self):
+        reader = load('mouse665-windows-controls-evidence.py')
+        value, extension, parent, images = google_default_case(reader)
+        result = reader.verify_default_google(value, extension, parent, lambda proof: images[proof['name']])
+        self.assertTrue(result['genuinePopupDOM']);self.assertFalse(result['translationVerified'])
+        changes = [lambda v: v['packaged'].update(sha256='0'*64), lambda v: v['signed'].update(installedFilesVerified=1),
+                   lambda v: v['resources'][1].update(sha256='0'*64), lambda v: v['session'].update(path='/foreign/extension'),
+                   lambda v: v['collectionAfter'][0].update(pinned=False), lambda v: v['registryAfter'][0].update(enabled=1),
+                   lambda v: v['cards'][0]['list'].update(height=40), lambda v: v['pin']['pin'].update(id='fixture'),
+                   lambda v: v['popup']['dom'].update(id='b'*32), lambda v: v['popup']['dom']['nodes'][1].update(href='https://foreign.example/'), lambda v: v['popup'].update(webContentsId=3),
+                   lambda v: v['popup']['openInput'].update(source='DOM'), lambda v: v['popup']['cleanup'].update(windowDestroyed=False),
+                   lambda v: v.update(translationVerified=True)]
+        for index, change in enumerate(changes):
+            candidate = copy.deepcopy(value);change(candidate)
+            with self.subTest(index=index), self.assertRaises(ValueError):
+                reader.verify_default_google(candidate, extension, parent, lambda proof: images[proof['name']])
+
+    def test_actual_default_icon_pixels_cannot_be_replaced_by_blank_or_inverted_capture(self):
+        reader = load('mouse665-windows-controls-evidence.py')
+        value, extension, parent, images = google_default_case(reader)
+        for key in images:
+            for inverted in (False, True):
+                frames = copy.deepcopy(images);raw = frames[key]['data']
+                frames[key]['data'] = bytes((255-channel if i%4 != 3 else channel) for i, channel in enumerate(raw)) if inverted else bytes([240, 244, 250, 255])*(800*600)
+                with self.subTest(capture=key, inverted=inverted), self.assertRaises(ValueError):
+                    reader.verify_default_google(value, extension, parent, lambda proof: frames[proof['name']])
 
 
 class Windows65NativeContracts(unittest.TestCase):
@@ -314,10 +441,10 @@ class Windows65NativeContracts(unittest.TestCase):
     def test_windows_notebook_select_all_matches_actual_source31_native_receipts(self):
         reader = load('mouse665-windows-notebook-evidence.py')
         value = notebook_input_ledger(reader)
-        reader.validate_inputs(value, 'write')
-        # Execute the exact old reader function after reversing its sole
-        # command-identity change; no native event or selection is synthesized
-        # by the reader. The old predicate rejects these two real event shapes.
+        reader.validate_inputs(value, 'write', notebook_capture_preservation(value))
+        # Restore only the old command-identity predicate in the current
+        # reader. No native event or selection is synthesized by the reader;
+        # that predicate rejects these two retained real event shapes.
         source = inspect.getsource(reader.validate_inputs)
         current = "(event.get('code') == 'KeyA' or event.get('key') in ('a', 'A'))"
         self.assertEqual(source.count(current), 1)
@@ -333,9 +460,9 @@ class Windows65NativeContracts(unittest.TestCase):
                     length = (29, 28)[index]
                     row['selection'] = {'focused': True, 'start': 0, 'end': length, 'length': length}
             with self.subTest(original_receipt=index):
-                reader.validate_inputs(candidate, 'write')
+                reader.validate_inputs(candidate, 'write', notebook_capture_preservation(candidate))
                 with self.assertRaisesRegex(ValueError, 'native Select All'):
-                    old_validate(candidate, 'write')
+                    old_validate(candidate, 'write', notebook_capture_preservation(candidate))
         # Both identities accepted by the actual shell remain valid. Empty
         # fields keep the original full-selection 0..0 behavior.
         for code, key in (('KeyA', ''), ('', 'A'), ('', 'a')):
@@ -345,9 +472,9 @@ class Windows65NativeContracts(unittest.TestCase):
                     row['nativeEvents'][0].update(code=code, key=key)
                     row['selection'].update(start=0, end=0, length=0)
             with self.subTest(code=code, key=key):
-                reader.validate_inputs(candidate, 'write')
+                reader.validate_inputs(candidate, 'write', notebook_capture_preservation(candidate))
                 if code == 'KeyA':
-                    old_validate(candidate, 'write')
+                    old_validate(candidate, 'write', notebook_capture_preservation(candidate))
 
     def test_windows_notebook_select_all_preserves_native_owner_and_selection_refusals(self):
         reader = load('mouse665-windows-notebook-evidence.py')
@@ -386,7 +513,7 @@ class Windows65NativeContracts(unittest.TestCase):
             field = row['nativeEvents'][0] if target == 'event' else row['selection'] if target == 'selection' else row
             field.update(changes)
             with self.subTest(target=target, changes=changes), self.assertRaises(ValueError):
-                reader.validate_inputs(candidate, 'write')
+                reader.validate_inputs(candidate, 'write', notebook_capture_preservation(candidate))
         for mutation in (
             lambda row: row['keys'].pop(),
             lambda row: row['keys'][1]['events'][0].update(trusted=False),
@@ -396,7 +523,72 @@ class Windows65NativeContracts(unittest.TestCase):
             candidate = notebook_input_ledger(reader)
             mutation(candidate)
             with self.assertRaises(ValueError):
-                reader.validate_inputs(candidate, 'write')
+                reader.validate_inputs(candidate, 'write', notebook_capture_preservation(candidate))
+
+    def test_windows_notebook_hints_require_the_exact_bound_capture_pair(self):
+        reader = load('mouse665-windows-notebook-evidence.py')
+        value = notebook_input_ledger(reader)
+        proof = notebook_capture_preservation(value)
+        reader.validate_inputs(value, 'write', proof)
+        for missing in (None, {}):
+            with self.subTest(missing=missing), self.assertRaises(ValueError):
+                reader.validate_inputs(value, 'write', missing)
+        mutations = [
+            lambda p: p.update(schema='other'),
+            lambda p: p.update(passed=False),
+            lambda p: p.update(passed=1),
+            lambda p: p.update(version='6.0.64'),
+            lambda p: p.update(platform='darwin'),
+            lambda p: p.update(arch='arm64'),
+            lambda p: p.update(actualInstalled=False),
+            lambda p: p.update(fixtureOnly=False),
+            lambda p: p.update(physicalUserDeviceVerified=True),
+            lambda p: p.update(pid=p['pid'] + 1),
+            lambda p: p['source'].update(sha='e' * 40),
+            lambda p: p['execution'].update(runId='43'),
+            lambda p: p['package'].update(sha256='e' * 64),
+            lambda p: p['installed'].update(asarSha256='e' * 64),
+            lambda p: p['rows'].pop(),
+            lambda p: p['rows'].append(copy.deepcopy(p['rows'][-1])),
+            lambda p: p['rows'].reverse(),
+            lambda p: p['rows'][0].update(theme='dark'),
+            lambda p: p['rows'][0].update(selector='#other'),
+            lambda p: p['rows'][0]['hints'].update(query='unrelated'),
+            lambda p: p['rows'][0]['hints']['ready'].update(focused=False),
+            lambda p: p['rows'][0]['hints']['expected'][0].update(value='https://foreign.invalid'),
+        ]
+        for index, mutate in enumerate(mutations):
+            candidate = copy.deepcopy(proof)
+            mutate(candidate)
+            with self.subTest(mutation=index), self.assertRaises(ValueError):
+                reader.validate_inputs(value, 'write', candidate)
+
+    def test_windows_notebook_hints_accept_no_missing_extra_or_retargeted_actions(self):
+        reader = load('mouse665-windows-notebook-evidence.py')
+        value = notebook_input_ledger(reader)
+        proof = notebook_capture_preservation(value)
+        mutations = [
+            lambda v: v.update(keys=v['keys'][:-4]),
+            lambda v: v['keys'].extend(copy.deepcopy(v['keys'][-2:])),
+            lambda v: v.update(keys=v['keys'][:-4] + v['keys'][-2:] + v['keys'][-4:-2]),
+            lambda v: v['keys'][-4].update(name='PASTE'),
+            lambda v: v['keys'][-4].update(selector='#mouse-notebook .notebook-editor'),
+            lambda v: v['keys'][-3].update(selector='#mouse-notebook .notebook-editor'),
+            lambda v: v['keys'][-3].update(textSha256='0' * 64),
+            lambda v: v['keys'][-3].update(bytes=v['keys'][-3]['bytes'] + 1),
+            lambda v: v['keys'][-3].update(source='CGEvent'),
+            lambda v: v['keys'][-3].update(pid=9999),
+            lambda v: v['keys'][-3].update(posted=False),
+            lambda v: v['keys'][-4]['nativeEvents'][0].update(control=False),
+            lambda v: v['keys'][-4]['selection'].update(focused=False),
+            lambda v: v['keys'][-3]['events'][0].update(trusted=False),
+            lambda v: v['keys'][-3]['events'][0].update(matches=False),
+        ]
+        for index, mutate in enumerate(mutations):
+            candidate = copy.deepcopy(value)
+            mutate(candidate)
+            with self.subTest(mutation=index), self.assertRaises(ValueError):
+                reader.validate_inputs(candidate, 'write', proof)
 
 
     def test_windows_tools_select_all_accepts_actual_source31_command_identity(self):
@@ -741,6 +933,22 @@ class Windows65NativeContracts(unittest.TestCase):
                 with self.assertRaises(ValueError):
                     reader.traffic_hover(invalid, 'light', 'win32', bounds, version='6.0.65')
 
+    def test_windows_643_view_sync_bridge_refuses_missing_or_early_gesture_notification(self):
+        node = os.environ.get('CODEX_PRIMARY_RUNTIME_NODE') or shutil.which('node')
+        self.assertIsNotNone(node, 'The actual643 observer regression requires Node')
+        marker = 'const syncView=sources.view.match'
+        self.assertEqual(POLISH65_PRODUCER_BRIDGE.count(marker), 1)
+        call = 'void desktopUI?.gesture?.sync();'
+        remove = 'sources.view=sources.view.replace(' + json.dumps(call) + ',\'\');'
+        early = remove + "sources.view=sources.view.replace('function syncView(){','function syncView(){' + " + json.dumps(call) + ');'
+        for name, mutation in (('missing notification', remove), ('early notification', early)):
+            with self.subTest(name=name):
+                bridge = POLISH65_PRODUCER_BRIDGE.replace(marker, mutation + '\n' + marker)
+                result = subprocess.run([node, '-e', bridge, str(Path(__file__).resolve().parents[1])],
+                                        capture_output=True, text=True, check=False, timeout=30)
+                self.assertNotEqual(result.returncode, 0)
+                self.assertIn('Actual syncView must notify the gesture after updating grid DOM', result.stderr)
+
 
 
 
@@ -900,12 +1108,12 @@ const {createWindowsInput}=require(path.join(root,'desktop/mouse-windows-input.c
         reader = load('mouse665-windows-notebook-evidence.py')
         value = notebook_input_ledger(reader)
         value['dialogs'] = current['dialogs']
-        reader.validate_inputs(value, 'write')
+        reader.validate_inputs(value, 'write', notebook_capture_preservation(value))
         rejected = copy.deepcopy(value)
         rejected['dialogs'][0]['buttons'] = old['received']
         rejected['dialogs'][0]['chosen'] = old['received'][0]
         with self.assertRaisesRegex(ValueError, 'actual own native deletion confirmation missing'):
-            reader.validate_inputs(rejected, 'write')
+            reader.validate_inputs(rejected, 'write', notebook_capture_preservation(rejected))
 
     def test_dialog_discovery_preserves_owned_live_button_refusals(self):
         cases = []
@@ -951,6 +1159,197 @@ const {createWindowsInput}=require(path.join(root,'desktop/mouse-windows-input.c
                 self.assertIsNotNone(result['error'])
                 self.assertEqual(result['calls'], ['dialog-buttons'])
                 self.assertEqual(result['dialogs'], [])
+
+
+
+extension_reader = load('mouse665-windows-controls-evidence.py')
+
+class WindowsExtensionPresentationEvidence(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        # Execute the actual producer wrapper in its explicitly synthetic Node
+        # host. Reused original PNGs are test inputs, never a new native receipt.
+        cls.temp = tempfile.TemporaryDirectory(prefix='mouse665-extension-reader-')
+        cls.directory = Path(cls.temp.name)
+        root = Path(__file__).resolve().parents[1]
+        script = r"""
+const fs=require('node:fs/promises'),path=require('node:path'),root=process.argv[1],output=process.argv[2];
+const file=path.join(root,'desktop/mouse-extensions-ui.test.cjs'),local=require('node:module').createRequire(file),source=await fs.readFile(file,'utf8');
+const load=id=>id==='node:test'?{test:()=>{}}:local(id);
+const h=new Function('require','__dirname',source+'\nreturn {extensionCaptureHost,extensionPixelsFixture};')(load,path.dirname(file)),fixture=h.extensionPixelsFixture().record;
+const extension={cards:fixture.cases.slice(0,2).map(row=>({row:row.entries[0]})),captures:[],pin:{pin:fixture.cases[2].entries[0]},defaultGoogle:{cards:fixture.cases.slice(0,2).map(row=>({row:row.entries[1]})),pin:{pin:fixture.cases[2].entries[1]}},inputs:[{at:0,webContentsId:2}],presentationReadiness:[]};
+for(let caseIndex=0;caseIndex<3;caseIndex++){
+ const host=await h.extensionCaptureHost({caseIndex,scale:caseIndex===1?2:1});try{
+  const accepted=await host.run();if(caseIndex<2)extension.captures.push(accepted);else extension.pinCapture=accepted;
+  extension.presentationReadiness.push(host.ledger[0]);for(const name of await fs.readdir(host.directory))await fs.copyFile(path.join(host.directory,name),path.join(output,name));
+ }finally{await host.cleanup();}
+}
+console.log(JSON.stringify({synthetic:true,extension,parent:{pid:process.pid,screenshots:[...extension.captures,extension.pinCapture]},files:(await fs.readdir(output)).filter(name=>name.includes('-attempt-'))}));
+"""
+        raw = subprocess.check_output(['node', '--input-type=commonjs', '-e', '(async()=>{'+script+'})().catch(error=>{console.error(error);process.exitCode=1;});', str(root), str(cls.directory)], timeout=20)
+        cls.value = json.loads(raw)
+        cls.cache = {}
+
+    @classmethod
+    def tearDownClass(cls):
+        cls.temp.cleanup()
+
+    @classmethod
+    def image(cls, proof):
+        key = json.dumps({name: proof.get(name) for name in ('name', 'size', 'sha256', 'width', 'height')}, sort_keys=True)
+        if key not in cls.cache:
+            cls.cache[key] = extension_reader.exact_png(cls.directory, proof)
+        return cls.cache[key]
+
+    def verify(self, value=None):
+        value = value or self.value
+        extension_reader.verify_extension_presentation(value['extension'], value['parent'], self.image, self.image, value['files'])
+
+    def test_actual_producer_wrapper_and_independent_reader_agree_on_all_three_bounded_ledgers(self):
+        self.assertIs(self.value['synthetic'], True)
+        self.verify()
+        for proof in self.value['extension']['presentationReadiness']:
+            self.assertEqual(proof['selectedSequence'], 2)
+            self.assertIs(proof['attempts'][0]['match']['accepted'], False)
+            self.assertIs(proof['attempts'][1]['match']['accepted'], True)
+
+    def test_mac_source30_pixels_are_only_regression_data_and_keep_existing_canonical_probes(self):
+        directory = Path(__file__).with_name('fixtures') / 'mouse665-extension-source30'
+        fixture = json.loads((directory / 'original.json').read_text())
+        for row in fixture['cases']:
+            image = extension_reader.exact_png(directory, row['capture'])
+            result = extension_reader.extension_frame_match(image, image, row['capture'], {'viewport': row['derivedViewport'], 'entries': row['entries']})
+            self.assertIs(result['accepted'], fixture['expectedOriginalCanonicalResult'][row['label']])
+
+    def test_missing_reordered_renamed_or_hidden_attempts_fail_independent_inventory(self):
+        changes = [lambda v: v['extension'].pop('presentationReadiness'),
+                   lambda v: v['parent']['screenshots'].append(v['extension']['presentationReadiness'][0]['attempts'][0]['native']),
+                   lambda v: v['files'].pop(),
+                   lambda v: v['files'].append('mouse-665-extensions-dark-attempt-03.png'),
+                   lambda v: v['extension']['presentationReadiness'][0]['attempts'].pop(0),
+                   lambda v: v['extension']['presentationReadiness'][0]['observations'].pop(),
+                   lambda v: v['extension']['presentationReadiness'][0]['operations'].pop(),
+                   lambda v: v['extension']['presentationReadiness'][0].update(selectedSequence=True),
+                   lambda v: v['extension']['presentationReadiness'][0]['attempts'][0].update(sequence=2),
+                   lambda v: v['extension']['presentationReadiness'][0]['attempts'][0]['native'].update(name='unbound.png'),
+                   lambda v: v['extension']['presentationReadiness'][0]['attempts'][0]['shell'].update(sha256='0'*64)]
+        for change in changes:
+            value = copy.deepcopy(self.value); change(value)
+            with self.subTest(change=changes.index(change)), self.assertRaises(ValueError): self.verify(value)
+
+    def test_deadline_owner_document_and_readback_backend_remain_strict(self):
+        changes = [lambda p: p.update(timeoutMs=4001), lambda p: p.update(maxFrames=21),
+                   lambda p: p.update(completedAt=p['startedAt']+4000),
+                   lambda p: p['owner'].update(webContentsId=True),
+                   lambda p: p['initial'].update(private='true'),
+                   lambda p: p['initial'].update(timeOrigin=True),
+                   lambda p: p.update(cleanup={'status': 'settled'}),
+                   lambda p: p['operations'][1].update(state='pending'),
+                   lambda p: p['operations'][1].update(completedAt=p['completedAt']+1),
+                   lambda p: p['attempts'][0].update(shellRequestedAt=p['completedAt']+1),
+                   lambda p: p['observations'][1]['dom'].update(timeOrigin=200),
+                   lambda p: p['observations'][1]['owner'].update(hwnd='999'),
+                   lambda p: p['observations'][2].update(at=p['attempts'][0]['nativeStartedAt']-1),
+                   lambda p: p['attempts'][0]['native'].update(source='renderer substitute'),
+                   lambda p: p['attempts'][0]['shell'].update(source='native substitute'),
+                   lambda p: p['attempts'][0]['native'].update(permissionRequested=True)]
+        for change in changes:
+            value = copy.deepcopy(self.value); change(value['extension']['presentationReadiness'][0])
+            with self.subTest(change=changes.index(change)), self.assertRaises(ValueError): self.verify(value)
+
+    def test_claimed_matches_and_accepted_alias_cannot_replace_the_original_pixels(self):
+        changes = [lambda p: p['attempts'][0]['match'].update(accepted=True),
+                   lambda p: p['attempts'][0]['match'].update(canonicalTolerance=13),
+                   lambda p: p['attempts'][0]['match'].update(shellNativeTolerance=3),
+                   lambda p: p['readiness']['attempts'][0].update(accepted=True),
+                   lambda p: p['attempts'][-1]['match']['icons'][0]['native']['probes'][0]['actual'].__setitem__(0, 0),
+                   lambda p: p['acceptedCapture'].update(sha256='0'*64)]
+        for change in changes:
+            value = copy.deepcopy(self.value); change(value['extension']['presentationReadiness'][0])
+            with self.subTest(change=changes.index(change)), self.assertRaises(ValueError): self.verify(value)
+
+
+
+    def test_each_windows_attempt_requires_original_unscaled_passive_geometry_and_owner(self):
+        proof = self.value['extension']['presentationReadiness'][1]
+        self.assertEqual(proof['attempts'][-1]['native']['nativeCapture']['scaleX'], 2)
+        changes = [lambda p: p.update(hwnd='999'),
+                   lambda p: p['nativeCapture'].update(backend='PrintWindow'),
+                   lambda p: p['nativeCapture'].update(source='GetDC'),
+                   lambda p: p['nativeCapture'].update(elapsedMs=3501),
+                   lambda p: p['nativeCapture'].update(scaleX=1),
+                   lambda p: p['nativeCapture']['expectedPhysicalBounds'].update(x=1),
+                   lambda p: p['nativeCapture']['cropPixels'].update(x=1),
+                   lambda p: p['nativeCapture']['sourcePixelSize'].update(width=1280),
+                   lambda p: p['nativeCapture']['display'].update(scaleFactor=1),
+                   lambda p: p['nativeCapture']['before']['state'].update(foreground='999'),
+                   lambda p: p['nativeCapture']['after']['state'].update(pid=1),
+                   lambda p: p['nativeCapture']['before']['state'].update(visible=False),
+                   lambda p: p['nativeCapture']['after']['zOrder'].update(overlapping=1),
+                   lambda p: p['nativeCapture']['after']['zOrder'].update(reachedOwner=False)]
+        for index, change in enumerate(changes):
+            value = copy.deepcopy(self.value); change(value['extension']['presentationReadiness'][1]['attempts'][0]['native'])
+            with self.subTest(change=index), self.assertRaises(ValueError): self.verify(value)
+
+
+class WindowsExtensionPresentationInventory(unittest.TestCase):
+    def fill(self, directory, *, prefix='', ordinary=10000, attempts=True):
+        # These are synthetic inventory bytes only, not image/JSON acceptance.
+        for index in range(ordinary): (directory / ('ordinary-'+str(index)+'.txt')).write_bytes(b'')
+        if attempts:
+            for theme in ('dark', 'light', 'pinned'):
+                for sequence in range(1, 21):
+                    for suffix in ('', '-shell'):
+                        file = directory / (prefix+f'mouse-664-extensions-{theme}-attempt-{sequence:02d}{suffix}.png')
+                        file.parent.mkdir(exist_ok=True); file.write_bytes(file.name.encode())
+
+    def test_tools_and_complete_native_inventory_allow_only_their120_attempts_above_ordinary10000(self):
+        tools = load('mouse665-windows-tools-evidence.py'); native = load('mouse665-windows-native.py')
+        for prefix, inventory in (('', tools.inventory), ('tools/', native.inventory)):
+            with self.subTest(prefix=prefix), tempfile.TemporaryDirectory() as temp:
+                directory = Path(temp); self.fill(directory, prefix=prefix)
+                rows = inventory(directory)
+                self.assertEqual(len(rows), 10120)
+                files = sorted(file for file in directory.rglob('*') if file.is_file())
+                self.assertEqual(rows, [{'file': file.relative_to(directory).as_posix(), 'bytes': file.stat().st_size,
+                                         'sha256': hashlib.sha256(file.read_bytes()).hexdigest()} for file in files])
+                (directory / 'ordinary-excess.txt').write_bytes(b'x')
+                with self.assertRaisesRegex(ValueError, 'missing or unbounded evidence inventory'): inventory(directory)
+
+    def test_wrong_subtree_malformed_excess_or_linked_attempts_are_refused(self):
+        for prefix, path in (('', 'nested/mouse-664-extensions-dark-attempt-01.png'),
+                             ('tools/', 'elsewhere/mouse-664-extensions-dark-attempt-01.png'),
+                             ('tools/', 'mouse-664-extensions-dark-attempt-01.png'),
+                             ('', 'mouse-664-extensions-dark-attempt-21.png'),
+                             ('', 'mouse-664-extensions-dark-attempt-1.png'),
+                             ('', 'mouse-664-extensions-other-attempt-01.png'),
+                             ('', 'mouse-664-extensions-dark-attempts-01.png')):
+            with self.subTest(path=path), tempfile.TemporaryDirectory() as temp:
+                directory = Path(temp); file = directory / path; file.parent.mkdir(exist_ok=True); file.write_bytes(b'x')
+                with self.assertRaisesRegex(ValueError, 'invalid extension presentation attempt path or size'):
+                    extension_reader.extension_inventory(directory, attempt_prefix=prefix)
+        with tempfile.TemporaryDirectory() as temp:
+            directory = Path(temp); target = directory / 'ordinary.txt'; target.write_bytes(b'ordinary')
+            (directory / 'mouse-664-extensions-dark-attempt-01.png').hardlink_to(target)
+            with self.assertRaisesRegex(ValueError, 'single-link'): extension_reader.extension_inventory(directory)
+
+    def test_combined2gib_limit_and_original_json_regular_file_guards_remain(self):
+        with tempfile.TemporaryDirectory() as temp:
+            directory = Path(temp)
+            for index in range(4): (directory / (str(index)+'.txt')).write_bytes(b'synthetic')
+            original = extension_reader.common.identity
+            def virtual_size(file):
+                value = original(file)
+                if file.suffix == '.txt': value['size'] = 512 * 1024**2
+                return value
+            # Only accounting sizes are synthetic; no multi-GB fixture is made.
+            with patch.object(extension_reader.common, 'identity', side_effect=virtual_size):
+                self.assertEqual(len(extension_reader.extension_inventory(directory)), 4)
+                (directory / 'mouse-664-extensions-dark-attempt-01.png').write_bytes(b'x')
+                with self.assertRaisesRegex(ValueError, 'missing or unbounded evidence inventory'): extension_reader.extension_inventory(directory)
+        with tempfile.TemporaryDirectory() as temp:
+            directory = Path(temp); (directory / 'bad.json').write_text('{"x":1,"x":2}')
+            with self.assertRaises(ValueError): extension_reader.extension_inventory(directory)
 
 
 if __name__ == '__main__':

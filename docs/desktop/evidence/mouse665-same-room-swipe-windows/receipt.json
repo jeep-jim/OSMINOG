@@ -1,0 +1,263 @@
+{
+  "schema": 1,
+  "scope": "Windows65 port of the frozen same-room swipe correction",
+  "recordedAtUTC": "2026-12-08T11:20:32.450801+00:00",
+  "source": {
+    "windowsBase": "0ea3f2ca1b1381627c8c2e832a26ac4da3ed6abd",
+    "productCommit": "04250a0bad604209093cf79b36da5da895583319",
+    "productTree": "8e85591f260807d72903e4e53f508ecf6e2e006c",
+    "macBase": "4bbc2023565c9db2a4962ae8787a80dd46debb28",
+    "macFrozen": "a9c9c54ba93b277d8de85a7df0abcbddd8921834",
+    "macFrozenTree": "20108b99cd38315aa2298dc62cad8f8a863a844f",
+    "codePaths": 6,
+    "runtimePaths": 5
+  },
+  "behavior": "A recognized classic-view swipe calls the existing returnToGrid for the same room. Adjacent-room switching remains the grid route. The gesture retains its physical/momentum latch and awaits the current context acknowledgement before accepting same-room completion.",
+  "transfer": {
+    "windowsBase": "0ea3f2ca1b1381627c8c2e832a26ac4da3ed6abd",
+    "macBase": "4bbc2023565c9db2a4962ae8787a80dd46debb28",
+    "macFinal": "a9c9c54ba93b277d8de85a7df0abcbddd8921834",
+    "macFinalTree": "20108b99cd38315aa2298dc62cad8f8a863a844f",
+    "paths": [
+      {
+        "path": "desktop/mouse-gesture.cjs",
+        "method": "exact-final-copy",
+        "beforeSHA256": "b56ade71e641e5a3f8deb7597a5e5abbc73d6ce7dbddf9fafe86c20d5d1c797b",
+        "afterSHA256": "02677d60499fa6b75fcde4dcfc8678cbb16ca7ca51c131b66288fd4b2a79396d"
+      },
+      {
+        "path": "desktop/mouse-gesture-feedback.cjs",
+        "method": "exact-final-copy",
+        "beforeSHA256": "13744e95b1744d3cb2d8b4c817dce8dc8d3b4d79912c39503cf5d504a4c0a839",
+        "afterSHA256": "704d63eb3a3880e72aeee1c0d8c7db6c7b91489dca04673da5dbf3e9f03001b6"
+      },
+      {
+        "path": "desktop/mouse/desktop-gesture.js",
+        "method": "exact-final-copy",
+        "beforeSHA256": "09ffada5e0c80efde7d8cc90f0de6c1e45ba9eedd0bbabb46d5dc7a9a0e8624f",
+        "afterSHA256": "30fa4e09fce88172e5125316525b5ba93374ebdb99cbaacb4902844ace47d94d"
+      },
+      {
+        "path": "desktop/mouse-gesture.test.cjs",
+        "method": "exact-final-copy",
+        "beforeSHA256": "0700b488bede856f943bde1d971edaa5ded0ef02d764192189d352138bdc6533",
+        "afterSHA256": "befa8d7745316d968067cab75cef46961f1447b65acce4f2e0a3d90cde2e5081"
+      },
+      {
+        "path": "desktop/mouse/browser.js",
+        "method": "two-exact-frozen-line-replacements",
+        "beforeSHA256": "485117d53e995e17412721145b9b2f65467c9c58dcd00bbc2573b0f2d4e3ac39",
+        "afterSHA256": "c949f851d645e245fdddc3117428f9f71a16eb1e3acbbdf85520583f0bd6b58e",
+        "changedLines": 2
+      },
+      {
+        "path": "desktop/mouse/desktops.js",
+        "method": "two-exact-frozen-line-replacements",
+        "beforeSHA256": "4bebd49283b5b845356a55974323e6d31933c693944a94a78c9aec9f2abc55b7",
+        "afterSHA256": "d13ec21a09f8cbb43b49ee185ca7787f8073bfefe7cd7f17bbd3d86c95df30f6",
+        "changedLines": 2
+      }
+    ]
+  },
+  "sourceClosure": {
+    "sourceCount": 2200,
+    "packagedCount": 620,
+    "changedPaths": [
+      "desktop/mouse-gesture-feedback.cjs",
+      "desktop/mouse-gesture.cjs",
+      "desktop/mouse-gesture.test.cjs",
+      "desktop/mouse/browser.js",
+      "desktop/mouse/desktop-gesture.js",
+      "desktop/mouse/desktops.js"
+    ],
+    "runtimeCount": 5,
+    "missingSource": [],
+    "missingPackagedRuntime": [],
+    "allNonPatchWindowsBytesPreserved": {
+      "desktop/mouse/browser.js": true,
+      "desktop/mouse/desktops.js": true
+    }
+  },
+  "checks": {
+    "runtime": {
+      "platform": "Linux",
+      "node": "v24.22.3"
+    },
+    "originalLogs": [
+      {
+        "path": "node-focused.log",
+        "bytes": 44887,
+        "sha256": "9aa305423fb467b78ef858c62b036fe0c365c45936484f3b3cf8d9dd43e66260"
+      },
+      {
+        "path": "node-desktops-dependency-replay.log",
+        "bytes": 407,
+        "sha256": "068560e38c03bc8287d330af7d2cc1fa15bd8b00ef615d081b8277f2780cb1dd"
+      }
+    ],
+    "initial": {
+      "cwd": "desktop",
+      "argv": [
+        "node",
+        "--test",
+        "--test-reporter=tap",
+        "mouse-gesture.test.cjs",
+        "mouse-workspace-gestures.test.cjs",
+        "mouse-desktop-slide.test.cjs",
+        "mouse-desktops.test.cjs",
+        "mouse-burrow.test.cjs"
+      ],
+      "exitCode": 1,
+      "tests": 166,
+      "passed": 165,
+      "failed": 1,
+      "skipped": 0,
+      "failure": "Existing final-desktop-snapshots test could not resolve the electron dependency from the isolated clone; MODULE_NOT_FOUND in desktop/browser.cjs. The original failing log is retained."
+    },
+    "dependencyReplay": {
+      "cwd": "desktop",
+      "env": {
+        "NODE_PATH": "/workspace/scratch/14a9143b77c0/OSMINOG/desktop/node_modules"
+      },
+      "argv": [
+        "node",
+        "--test",
+        "--test-reporter=tap",
+        "--test-name-pattern=^final desktop snapshots share one increasing transport sequence without persisting it or reading state twice$",
+        "mouse-desktops.test.cjs"
+      ],
+      "exitCode": 0,
+      "tests": 1,
+      "passed": 1,
+      "failed": 0,
+      "skipped": 0,
+      "dependency": {
+        "name": "electron",
+        "declaredVersion": "44.5.0",
+        "existingVersion": "44.5.0",
+        "resolvedIndex": "/workspace/scratch/14a9143b77c0/OSMINOG/desktop/node_modules/electron/index.js",
+        "indexSHA256": "331e1e14d5f00ccbc61af0df6af6767ebabd48cf2f05d38d3d3345b20f8ce3f9"
+      },
+      "setup": "Used the existing version-matched Electron package. No dependency install, fixture stub, test edit or product change was made for this replay."
+    },
+    "distinctCasesObservedPassing": 166,
+    "aggregationLimit": "The initial command remains a 165/166 result. Its one missing-dependency case passed in the single-case replay; rerun counts are not added as new cases.",
+    "syntaxAndWhitespace": {
+      "node": "v24.22.3",
+      "checks": [
+        {
+          "argv": [
+            "node",
+            "--check",
+            "desktop/mouse-gesture-feedback.cjs"
+          ],
+          "exitCode": 0,
+          "stdout": "",
+          "stderr": ""
+        },
+        {
+          "argv": [
+            "node",
+            "--check",
+            "desktop/mouse-gesture.cjs"
+          ],
+          "exitCode": 0,
+          "stdout": "",
+          "stderr": ""
+        },
+        {
+          "argv": [
+            "node",
+            "--check",
+            "desktop/mouse-gesture.test.cjs"
+          ],
+          "exitCode": 0,
+          "stdout": "",
+          "stderr": ""
+        },
+        {
+          "argv": [
+            "node",
+            "--check",
+            "desktop/mouse/browser.js"
+          ],
+          "exitCode": 0,
+          "stdout": "",
+          "stderr": ""
+        },
+        {
+          "argv": [
+            "node",
+            "--check",
+            "desktop/mouse/desktop-gesture.js"
+          ],
+          "exitCode": 0,
+          "stdout": "",
+          "stderr": ""
+        },
+        {
+          "argv": [
+            "node",
+            "--check",
+            "desktop/mouse/desktops.js"
+          ],
+          "exitCode": 0,
+          "stdout": "",
+          "stderr": ""
+        }
+      ],
+      "diffCheck": {
+        "argv": [
+          "git",
+          "diff",
+          "--check"
+        ],
+        "exitCode": 0,
+        "stdout": "",
+        "stderr": ""
+      }
+    }
+  },
+  "limits": [
+    "These are local portable checks of the frozen source port, not native Windows or macOS acceptance.",
+    "No whole source workflow, installed application, active source ref, publisher, feed or pin was changed or invoked.",
+    "Independent review belongs to the parent/canonical owners and is not self-approved by this receipt."
+  ],
+  "independentReview": {
+    "path": "root-review.json",
+    "reviewer": "/root",
+    "verdict": "SCOPED_APPROVE",
+    "bytes": 2808,
+    "sha256": "2a32150df26d9d1e301b463935693b41f4e66dc81c0d40df5d41e26f7c778cd9"
+  },
+  "recoveryPatch": {
+    "path": "windows-same-room-swipe.patch",
+    "argv": [
+      "git",
+      "diff",
+      "--binary",
+      "--full-index",
+      "--unified=0",
+      "0ea3f2ca1b1381627c8c2e832a26ac4da3ed6abd",
+      "04250a0bad604209093cf79b36da5da895583319"
+    ],
+    "base": "0ea3f2ca1b1381627c8c2e832a26ac4da3ed6abd",
+    "target": "04250a0bad604209093cf79b36da5da895583319",
+    "codePaths": 6,
+    "bytes": 36305,
+    "sha256": "bed58b73d418594a7c6ffe55f4cbb5bda46462c5c7d02fa1513a570baa58ca12",
+    "scope": "Exact six-path product delta; apply only to the exact Windows base. Evidence-only commits are separate.",
+    "applyArgv": [
+      "git",
+      "apply",
+      "--index",
+      "--unidiff-zero",
+      "windows-same-room-swipe.patch"
+    ],
+    "reverseCheck": {
+      "exitCode": 0,
+      "stdout": "",
+      "stderr": ""
+    }
+  }
+}

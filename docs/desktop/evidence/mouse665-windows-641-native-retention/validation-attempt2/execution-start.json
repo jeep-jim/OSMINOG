@@ -1,0 +1,109 @@
+{
+  "schema": 1,
+  "startedAt": "2026-12-08T10:21:04.815948+00:00",
+  "cwd": "/workspace/scratch/45f4a6378df3/mouse65-windows-641-native-retention",
+  "baseCommit": "b360f4ec74012c562073057ec0e8082f0173576d",
+  "branch": "review/mouse65-windows-641-native-retention-20261208",
+  "statusBefore": "M desktop/mouse-665-windows-retained-641-workspace-smoke.cjs\n M desktop/mouse-665-windows-room-capacity.test.cjs\n M tools/mouse665-windows-retained-641-workspace-acceptance.py\n M tools/test_mouse665_windows_retained_641_workspace.py",
+  "runtime": {
+    "python": "3.12.16 (main, Oct 26 2026, 14:08:45) [Clang 23.1.3 ]",
+    "pythonExecutable": "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+    "node": "v24.22.3"
+  },
+  "inputsBefore": [
+    {
+      "path": "desktop/mouse-665-windows-retained-641-workspace-smoke.cjs",
+      "size": 47447,
+      "sha256": "3e715ecb21926787dbc336aa1dd9d458cd4233be1bfcd9b940d3dc82399be90f"
+    },
+    {
+      "path": "desktop/mouse-665-windows-room-capacity.test.cjs",
+      "size": 29897,
+      "sha256": "338ba5ba5d42a9a91124ece8f5b03f3f6470234de20c093265f3302cbf14bed1"
+    },
+    {
+      "path": "tools/mouse665-windows-retained-641-workspace-acceptance.py",
+      "size": 80416,
+      "sha256": "2cff357a2c8106f017aa9c2c22ee3981dceb391d5929004f73fe4ca43ccf817c"
+    },
+    {
+      "path": "tools/test_mouse665_windows_retained_641_workspace.py",
+      "size": 27091,
+      "sha256": "388de63dda2e93fae11cc508e0c5b1c64dd19b877947f92d6bf3f054c1307beb"
+    },
+    {
+      "path": "desktop/browser.cjs",
+      "size": 31687,
+      "sha256": "514f1386a10fde3cd7c85aa6e4922b8df4d91ebd07e0bfb136ccea3b0dee4ee2"
+    },
+    {
+      "path": "desktop/mouse-start.cjs",
+      "size": 8758,
+      "sha256": "d8c691ccf336f7b9344c3b26688c3a94b9fef094c8f8b191ac701dcbc0a00219"
+    },
+    {
+      "path": "desktop/mouse-stability.cjs",
+      "size": 3751,
+      "sha256": "f3591ed5aa46d575ac0c2417eeeaa588ce17b524be7776e7368a560c6543f855"
+    },
+    {
+      "path": "desktop/mouse-desktops.cjs",
+      "size": 44125,
+      "sha256": "b4e2a3a5a3d309ac00b70fd84cd631ae4f717086aa95dde57aa51738941ba6cc"
+    },
+    {
+      "path": "desktop/mouse/room-tabs.js",
+      "size": 17786,
+      "sha256": "a022213909c59f6d730ce22b0e4d18467c9084461b48d99aff04209bd72a9bd0"
+    },
+    {
+      "path": "desktop/mouse/layout.js",
+      "size": 7085,
+      "sha256": "bdee4530a440047c39d9d59ca2a0e59b85fab8e7c33017b64a32576400e9acf5"
+    },
+    {
+      "path": "desktop/mouse-665-windows-room-capacity-smoke.cjs",
+      "size": 18785,
+      "sha256": "dcf26c740146b6a660e5c328715354884e1b2da981cb6c2f7179ca377b1537e2"
+    },
+    {
+      "path": "desktop/mouse-631-smoke-helpers.cjs",
+      "size": 24671,
+      "sha256": "e4125d27d4908c4d7685eb0736daaf7078564c2bed21ef34c4dd89a697fd082d"
+    },
+    {
+      "path": "tools/mouse665-windows-room-capacity-evidence.py",
+      "size": 22816,
+      "sha256": "d6d119fb48b4b8c83d1b1c2d327c93d0f39e0d22031a7f697f46c24a27ee57ff"
+    },
+    {
+      "path": "tools/mouse665-windows-retained-631-acceptance.py",
+      "size": 44788,
+      "sha256": "45733318fff7795d0cd7c199b40111462fe9e0fbbfac86a118b2398f1514c691"
+    },
+    {
+      "path": "tools/test_mouse641_workspace.py",
+      "size": 47343,
+      "sha256": "c16d28e5829e4c0c3ab7d7ac87fcc5620ae3dc152a22e89c862a35cc22b5f21b"
+    },
+    {
+      "path": "tools/mouse-641-workspace-acceptance.py",
+      "size": 60962,
+      "sha256": "7475d83c973821c84688d5a136d6989b7dfbeaf22a5db7d36a9dd0356292dd8b"
+    },
+    {
+      "path": "tools/mouse-641-workspace-run.py",
+      "size": 11497,
+      "sha256": "2e4d2fcd845607d04ea6665ad7185b504bb178401549be633fce18bd5590aed1"
+    },
+    {
+      "path": "tools/mouse-631-acceptance.py",
+      "size": 43714,
+      "sha256": "4d96cd6cbfb2695933299ce15b3237c052575d8c71f07553c614b3f97bb2dce3"
+    }
+  ],
+  "commands": [],
+  "nativeExecuted": false,
+  "sourceAccepted": false,
+  "publicationAllowed": false
+}

@@ -1,0 +1,23 @@
+{
+  "schema": 1,
+  "kind": "pre-execution-author-handoff",
+  "manifest": {
+    "path": "pre-execution-manifest.json",
+    "bytes": 7663,
+    "sha256": "a52a614a66f414e1940a3def7bc708d4decc47efb66f340a4e6bd3013dd06d60"
+  },
+  "status": "READY_FOR_INDEPENDENT_PRE_EXECUTION_REVIEW",
+  "tests": "HOLD / zero test runs",
+  "sourceAccepted": false,
+  "nativeVerified": false,
+  "pending": [
+    "Independent Windows/root peer of exact eight files",
+    "Reconcile any final immutable Mac peer feedback before acceptance",
+    "Parent-owned combined gate on the composed final source"
+  ],
+  "readme": {
+    "path": "README.md",
+    "bytes": 3588,
+    "sha256": "45223ba6fe08d09d7ef78436e9581facc2a348d8557ab2323168d9fcdaa2e002"
+  }
+}

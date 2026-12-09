@@ -1,0 +1,27 @@
+✔ the puzzle and pins sit before the window layout controls (2.181473ms)
+✔ build and IPC isolate the manager to the persistent page session and trusted shell (1.054557ms)
+✔ extensions entry remains visible and opens while the initial state is still loading on Mac and Windows (13.421285ms)
+✔ extensions entry survives a failed initial state and retries when reopened on Mac and Windows (6.610297ms)
+✔ extensions entry stays private and refreshes after a private transition overlaps an unfinished state on Mac and Windows (3.913679ms)
+✔ Desktop installed cards retain a named icon and a separate action row; pinned icons use the same safe resource · darwin (3.080435ms)
+✔ Desktop installed cards retain a named icon and a separate action row; pinned icons use the same safe resource · win32 (2.342505ms)
+✔ Desktop icons fail to an explicit puzzle when a verified resource cannot decode, while remote image URLs never load · darwin (2.345429ms)
+✔ Desktop icons fail to an explicit puzzle when a verified resource cannot decode, while remote image URLs never load · win32 (3.822822ms)
+✔ Desktop disabled and failed extensions keep identity but cannot open or expose settings · darwin (2.416185ms)
+✔ Desktop disabled and failed extensions keep identity but cannot open or expose settings · win32 (1.662712ms)
+✔ the browser install control appears only for a verified current store page and reports the real result (2.615415ms)
+✔ store installation consumes one UI request while busy and rejects a stale selected tab (2.306581ms)
+✔ late store context cannot reopen a closed manager or reappear in private mode (1.824005ms)
+✔ restoration errors remain distinct from disabled extensions and explain reinstall in RU and EN (2.913644ms)
+✔ trusted managed extension guest reuses a pane tab and cannot persist, navigate or grant permissions (9.557913ms)
+✔ a missing extension view getter alone never proves destruction of its retained WebContents (1.210922ms)
+✔ Windows extension card and pin calls use the strict native capture wrapper and its common ledger (3.093054ms)
+✔ Windows extension capture keeps option refusals and propagates native acquisition failure without evidence (2.87167ms)
+ℹ tests 19
+ℹ suites 0
+ℹ pass 19
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 218.608615

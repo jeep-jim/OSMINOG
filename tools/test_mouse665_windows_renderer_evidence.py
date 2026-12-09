@@ -1,4 +1,5 @@
 import copy
+from functools import lru_cache
 import importlib.util
 import json
 from pathlib import Path
@@ -18,10 +19,130 @@ def load(name):
 
 reader = load('mouse665-windows-renderer-evidence.py')
 fixtures = load('test_mouse662_renderer_evidence.py')
+owner_fixtures = load('test_mouse665_windows_owner_evidence.py')
 BINDING = {'sha': 'a'*40, 'runId': '123', 'attempt': '1'}
 
 
+def renderer_drawer_fixture(tree):
+    """Synthetic refusal input for the existing three-card appearance scenario."""
+    R = reader
+    binding = {'sha': 'a' * 40, 'runId': '123', 'attempt': '1'}
+    ids = ['fixture-new-1', 'room-a-extra-1', 'room-a-extra-3']
+    placed = sorted('room-a-tab-' + str(index) for index in range(1, 13))
+    slots = {'p' + str(index): 'room-a-tab-' + str(index) for index in range(1, 13)}
+    def branch(panes):
+        if len(panes) == 1: return {'id': panes[0]}
+        middle = len(panes) // 2
+        return {'axis': 'x', 'ratio': .5, 'a': branch(panes[:middle]), 'b': branch(panes[middle:])}
+    def state(outside, classic):
+        return {'desktopId': 'desk-3', 'epoch': 'synthetic-room-epoch', 'tree': branch(list(slots)), 'slots': slots.copy(),
+                'pins': {}, 'active': 'p1', 'classic': classic, 'main': sorted(placed + outside), 'placed': placed,
+                'outside': outside, 'ids': sorted(placed + outside + ['room-a-side']), 'count': len(outside)}
+    membership = {'source': 'existing RoomHost and production DesktopBank after the ordinary plus',
+                  'before': state(ids[1:], ''), 'opened': state(ids, ids[0]), 'afterDismiss': state(ids, ''),
+                  'host': {'desktopId': 'desk-3', 'main': sorted(placed + ids), 'slots': slots.copy()}}
+    surfaces = []
+    for theme, choice in (('light', 'light'), ('light', 'glass'), ('dark', 'dark'), ('dark', 'glass')):
+        fixture = owner_fixtures.drawer_fixture(); fixture['controls']['items'] = fixture['controls']['items'][:12]
+        for item in fixture['controls']['items']:
+            if item['rowId']: item['rowId'] = ids[int(item['rowId'])]
+        surfaces.append({**fixture['surface'], 'open': True, 'theme': theme, 'themeChoice': choice, 'borderRadius': '17px',
+                         'ordinaryDialogBackdrop': 'blur(22px) saturate(1.15)', 'ordinaryButtonBackdrop': 'blur(14px) saturate(1.15)',
+                         'ordinaryButtonWebkitBackdrop': '', 'rowIds': ids.copy(), 'controls': fixture['controls']})
+    names = ('browser.js', 'room-tabs.js', 'room-tabs.css', 'index.html', 'mouse-613-ui.js', 'mouse-613.css',
+             'mac-workspace-polish.css', 'browser.css', 'chrome-glass.css', 'layout.js', 'mac-polish.css')
+    return {'schema': 1, 'pass': True, 'sandbox': True, 'rendererPlatform': 'win32', 'actualNative': False, 'pageErrors': [], 'source': binding,
+            'sourceHashes': {name: R.digest(tree / 'desktop/mouse' / name) for name in names},
+            'producerSha256': R.digest(tree / 'tools/mouse-room-tabs-ui-check.cjs'),
+            'reports': [{'name': 'ordinary-new-tab-and-outside-dismissal-preserve-table', 'drawerMembership': membership},
+                        {'name': 'light-dark-sidebar-screenshots-and-bounded-layout', 'drawerSurfaces': surfaces}]}
+
+
+
+@lru_cache(maxsize=1)
+def drawer_producer_observations():
+    # Import declarations only: no Node tests run inside this Python fixture.
+    # Current production observer/summary fragments execute with a labeled
+    # controlled transport. These values are not an actual renderer artifact.
+    program = r"""
+const fs=require('node:fs'),path=require('node:path'),Module=require('node:module'),assert=require('node:assert/strict');
+const file=path.resolve('desktop/mouse-room-tabs.test.cjs'),source=fs.readFileSync(file,'utf8'),end=source.indexOf('\nfunction deferred(');
+assert.ok(end>0&&source.slice(0,end).includes('async function windowsDrawerRendererFixture('));
+const prefix=source.slice(0,end).replace("const test=require('node:test'),assert=require('node:assert/strict');","const assert=require('node:assert/strict');");
+assert.ok(!prefix.includes("require('node:test')"));
+const fixtureModule=new Module(file,module);fixtureModule.filename=file;fixtureModule.paths=Module._nodeModulePaths(path.dirname(file));
+fixtureModule._compile(prefix+'\nmodule.exports={windowsDrawerRendererFixture};',file);
+(async()=>{const rows=[];for(const prefixed of [false,true])rows.push(await fixtureModule.exports.windowsDrawerRendererFixture({prefixed}));process.stdout.write(JSON.stringify(rows));})().catch(error=>{process.stderr.write(error.stack+'\n');process.exitCode=1;});
+"""
+    result = subprocess.run(['node', '-'], input=program, text=True, capture_output=True,
+                            cwd=Path(__file__).resolve().parents[1], timeout=20)
+    if result.returncode != 0:
+        raise AssertionError('Actual Windows drawer producer fixture failed:\n' + result.stdout + result.stderr)
+    rows = json.loads(result.stdout)
+    if type(rows) is not list or len(rows) != 2:
+        raise AssertionError('Both actual CSS feature-support branches are required')
+    return rows
+
+
 class WindowsRendererEvidenceTest(unittest.TestCase):
+    def test_actual_drawer_producer_bridge_reaches_the_current_source_bound_reader(self):
+        tree = Path(__file__).resolve().parents[1]
+        for observed in drawer_producer_observations():
+            value = observed['summary']
+            self.assertEqual(value['browser'], 'controlled Node fixture; no Chromium')
+            self.assertIn('controlled DOM and transport', observed['boundary'])
+            result = reader.verify_room_drawer(value, tree, BINDING)
+            self.assertEqual(result['controlCounts'], [12, 12, 12, 12])
+            self.assertIs(result['actualNative'], False)
+            self.assertEqual(observed['membership']['opened']['outside'],
+                             ['fixture-new-1', 'room-a-extra-1', 'room-a-extra-3'])
+            self.assertEqual(value['reports'][0]['drawerMembership'], observed['membership'])
+            self.assertEqual(value['reports'][1]['drawerSurfaces'], observed['surfaces'])
+
+    def test_actual_drawer_producer_bridge_preserves_membership_and_control_type_refusals(self):
+        tree = Path(__file__).resolve().parents[1]
+        def membership(value): return value['reports'][0]['drawerMembership']
+        mutations = (
+            lambda value: membership(value)['before'].update(count=True),
+            lambda value: membership(value)['opened'].update(count=3.0),
+            lambda value: membership(value)['afterDismiss'].update(epoch='another-host'),
+            lambda value: membership(value)['host']['slots'].pop('p1'),
+            lambda value: value['reports'][1]['drawerSurfaces'][0]['controls']['items'][3].update(index=3.0),
+            lambda value: value['reports'][1]['drawerSurfaces'][0]['controls']['items'][3].update(tagName='DIV'),
+        )
+        for observed in drawer_producer_observations():
+            for mutation in mutations:
+                value = copy.deepcopy(observed['summary']); mutation(value)
+                with self.subTest(mutation=mutation), self.assertRaises(ValueError):
+                    reader.verify_room_drawer(value, tree, BINDING)
+
+    def test_drawer_appearance_binds_actual_three_card_transition_and_all_controls(self):
+        tree = Path(__file__).resolve().parents[1]; value = renderer_drawer_fixture(tree)
+        result = reader.verify_room_drawer(value, tree, BINDING)
+        self.assertEqual(result['controlCounts'], [12, 12, 12, 12])
+        self.assertIs(result['actualNative'], False)
+        def cards(row, ids):
+            row['rowIds'] = ids
+            by_id = {old: row['controls']['items'][3+i*3:6+i*3] for i, old in enumerate(['fixture-new-1', 'room-a-extra-1', 'room-a-extra-3'])}
+            row['controls']['items'] = row['controls']['items'][:3] + sum([by_id[id_] for id_ in ids], [])
+            for i, item in enumerate(row['controls']['items']): item['index'] = i
+        for ids in ([], ['fixture-new-1'], ['room-a-extra-3', 'room-a-extra-1', 'fixture-new-1']):
+            invalid = copy.deepcopy(value)
+            for row in invalid['reports'][1]['drawerSurfaces']: cards(row, ids)
+            with self.subTest(ids=ids), self.assertRaisesRegex(ValueError, 'all three exact outside cards'):
+                reader.verify_room_drawer(invalid, tree, BINDING)
+        for change in (lambda row: row.update(schema=True), lambda row: row.update(rendererPlatform='darwin'),
+                       lambda row: row.update(producerSha256='b'*64), lambda row: row['sourceHashes'].pop('mac-polish.css'),
+                       lambda row: row['reports'][0]['drawerMembership']['opened'].update(classic='foreign'),
+                       lambda row: row['reports'][0]['drawerMembership']['host']['main'].pop(),
+                       lambda row: row['reports'][0]['drawerMembership']['afterDismiss'].update(count=True),
+                       lambda row: row['reports'][1]['drawerSurfaces'].pop(),
+                       lambda row: row['reports'][1]['drawerSurfaces'][0].update(ordinaryButtonBackdrop='none'),
+                       lambda row: row['reports'][1]['drawerSurfaces'][1]['controls']['items'][3].update(backdropFilter='blur(14px) saturate(1.15)')):
+            invalid = copy.deepcopy(value); change(invalid)
+            with self.subTest(change=change), self.assertRaises(ValueError): reader.verify_room_drawer(invalid, tree, BINDING)
+
+
     def room_dispatch_fixture(self):
         # Source3 emitted these real producer calls before the independent
         # reader rejected their order. Derive the order from that producer,
@@ -56,8 +177,10 @@ class WindowsRendererEvidenceTest(unittest.TestCase):
                 patch.object(reader, 'digest', return_value='b'*64), \
                 patch.object(reader, 'decode', return_value={'width': 1440, 'height': 960}), \
                 patch.object(reader, 'verify_room_capacity', return_value={'passed': True}, side_effect=capacity_error) as capacity, \
-                patch.object(reader, 'verify_room_scroll') as scroll, patch.object(reader, 'verify_room_header') as header:
+                patch.object(reader, 'verify_room_scroll') as scroll, patch.object(reader, 'verify_room_header') as header, \
+                patch.object(reader, 'verify_room_drawer', return_value={'passed': True}) as drawer:
             result = reader.verify_rooms(self.directory, self.directory, BINDING)
+            self.assertEqual(drawer.call_args.args[0], value)
             return result, capacity.call_args_list, scroll.call_args_list, header.call_args_list
 
     def test_room_matrix_and_dispatch_follow_actual_producer_record_order(self):

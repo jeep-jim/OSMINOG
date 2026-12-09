@@ -1,0 +1,35 @@
+{
+  "sha": "71abc086ce584a3b3da14e8fed21038137f3bc4e",
+  "node_id": "C_kwDOUDlJsNoAKDcxYWJjMDg2Y2U1ODRhM2IzZGExNGU4ZmVkMjEwMzgxMzdmM2JjNGU",
+  "url": "https://api.github.com/repos/jeep-jim/OSMINOG/git/commits/71abc086ce584a3b3da14e8fed21038137f3bc4e",
+  "html_url": "https://github.com/jeep-jim/OSMINOG/commit/71abc086ce584a3b3da14e8fed21038137f3bc4e",
+  "author": {
+    "name": "jeep-jim",
+    "email": "yokkey@ya.ru",
+    "date": "2026-12-08T08:58:02Z"
+  },
+  "committer": {
+    "name": "jeep-jim",
+    "email": "yokkey@ya.ru",
+    "date": "2026-12-08T08:58:02Z"
+  },
+  "tree": {
+    "sha": "93ca87e6ec28c772e55e79336684417f67037a76",
+    "url": "https://api.github.com/repos/jeep-jim/OSMINOG/git/trees/93ca87e6ec28c772e55e79336684417f67037a76"
+  },
+  "message": "Prepare diagnostic Windows65 Source5 after complete portable preflight\n\nSole parent is exact failed Source4 01314e9cfb65e332fb5c41753e7e1797d4feaac2. The tree matches frozen local 060dd0270348413d3d4283d6ce4a680de4c286a3 and independent full-tree serialization.\n\n30 scoped paths: 27 evidence additions and 3 modifications, zero deletions, 958731 bytes. The only code delta fixes two existing synthetic test fixtures and adds a separate failure-only full portable log artifact. All production, native code, readers, tolerances, mandatory commands and deadlines remain unchanged. The whole existing six-command portable step passed locally: Node 934 total, 931 pass, 0 fail, 3 skip; five Python groups pass 311+12+10+9+11=353. Preserve the original failed CI attempt, missing assertion limitation, unsuccessful local attempts and independent reviews. Local Debian/Node24 is not CI Ubuntu/Node22 or native Windows proof.\n\nThis complete-workflow candidate is diagnostic NOT_READY. Final Windows acceptance still requires the accepted published Mac source as a real ancestor, the remaining independent theme temperature parity, and a whole final source/native attempt. No release feed or publisher is changed here.",
+  "parents": [
+    {
+      "sha": "01314e9cfb65e332fb5c41753e7e1797d4feaac2",
+      "url": "https://api.github.com/repos/jeep-jim/OSMINOG/git/commits/01314e9cfb65e332fb5c41753e7e1797d4feaac2",
+      "html_url": "https://github.com/jeep-jim/OSMINOG/commit/01314e9cfb65e332fb5c41753e7e1797d4feaac2"
+    }
+  ],
+  "verification": {
+    "verified": false,
+    "reason": "unsigned",
+    "signature": null,
+    "payload": null,
+    "verified_at": null
+  }
+}

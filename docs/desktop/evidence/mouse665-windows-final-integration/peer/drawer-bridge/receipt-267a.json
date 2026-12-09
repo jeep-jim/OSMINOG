@@ -1,0 +1,147 @@
+{
+  "schema": 1,
+  "decision": "SCOPED_IMPLEMENTATION_APPROVE",
+  "reviewer": "/root/owner_fullscreen_restore",
+  "commit": "267a38738ebc74df480c5495b8a43f70407fbbc0",
+  "tree": "dc3d8c852e53e9c5cc9ad696c7722d162fd8c92c",
+  "base": "73ecf5d1a6d61be4b9db24b8ee6463084bc28de2",
+  "recoveredPeer": "f887a262505454e655b0a8ebf564a09d956a73e6",
+  "changedCode": [
+    {
+      "path": "desktop/mouse-room-tabs.test.cjs",
+      "before": {
+        "bytes": 48209,
+        "sha256": "ad58d06234eda721c2be15fe8782b92329c536fdf67e322b406faa0809752b84"
+      },
+      "after": {
+        "bytes": 54337,
+        "sha256": "9e78830e151484619bc7afd76a63c92be5b96d4758d766b57600e874dac0e767"
+      }
+    },
+    {
+      "path": "tools/mouse-room-tabs-ui-check.cjs",
+      "before": {
+        "bytes": 54444,
+        "sha256": "e9c47302bd19040108ddb85d1101a2a59a9cc4770c1784b81908e1a142e2e9ce"
+      },
+      "after": {
+        "bytes": 54466,
+        "sha256": "3b43fe9c305ab6a77edc27b5e3b2b8616a2e50d04f01ebbe298df8fcb4c43ea0"
+      }
+    },
+    {
+      "path": "tools/test_mouse665_windows_renderer_evidence.py",
+      "before": {
+        "bytes": 26293,
+        "sha256": "312921bc70825bbc99fed871858a9f0640ab8717180cab46d0958c1bec3415f1"
+      },
+      "after": {
+        "bytes": 30265,
+        "sha256": "c51a0373d2ec9b42325f5d299fb63e47abc6ac6e6f75e441cfe26b0f373a1af4"
+      }
+    }
+  ],
+  "otherBaseLeavesAndModesUnchanged": 3930,
+  "sourceClosure": {
+    "sourcePaths": 2202,
+    "otherSourcePathsUnchanged": 2199,
+    "allCurrentGitBlobsVerified": true,
+    "oldPythonClassMethodsExact": 23,
+    "oldTopLevelPythonFunctionsExact": true,
+    "nodeOriginalNonblankCodeExactAfterOnlyFixtureReversal": true,
+    "producerOnlyPassiveExport": true,
+    "criticalUnchanged": {
+      "desktop/mouse-665-windows-fullscreen-smoke.cjs": {
+        "bytes": 44495,
+        "sha256": "2758ec623afc4a3e9a4b7c863fda2f146d7c20b338a4b19d507b3cc1a5f78c5c"
+      },
+      "desktop/mouse/room-tabs.css": {
+        "bytes": 11555,
+        "sha256": "e6d203f92919cb4f1555189ee6beba27588668335062278a9670ebfc1a727008"
+      },
+      "tools/mouse665-windows-fullscreen-evidence.py": {
+        "bytes": 39042,
+        "sha256": "baae13fb35503a1c0e42f34ab09b3696ef2e4c339a6cfd4dd210d38e60790517"
+      },
+      "tools/mouse665-windows-renderer-evidence.py": {
+        "bytes": 40384,
+        "sha256": "60f63ccab1bb530422fca78f93bccf4c521456d17af4854e67f0d9c1689cbfd6"
+      },
+      "tools/mouse665-windows-renderer.cjs": {
+        "bytes": 6538,
+        "sha256": "e4c8c31e30845c0a630fcf90907faeb9a89255db9e444db8f57e2bb1dbbaf42c"
+      },
+      "tools/test_mouse665_windows_owner_foundation.py": {
+        "bytes": 18630,
+        "sha256": "44571d9f39a8d85037918ddf97c03bf7379a9dd92465aff8ab1c0d7a2e8555b2"
+      },
+      "tools/test_mouse665_windows_owner_evidence.py": {
+        "bytes": 52848,
+        "sha256": "7facc474f30534bed864596caaf7c690e8f56773e5ddd343b6e1707d893e477c"
+      },
+      ".github/workflows/mouse-windows-ui65.yml": {
+        "bytes": 16945,
+        "sha256": "2bcfbe0fc0fc1d925da6a3f8231ac07dc1ab50668e95de474508b505e9fe536b"
+      }
+    },
+    "retainedExtraSourcePins": [
+      "tools/mouse665-windows-fullscreen-evidence.py",
+      "tools/mouse665-windows-owner-evidence.py",
+      "tools/mouse-631-acceptance.py"
+    ]
+  },
+  "bridgeFindings": [
+    "The test executes the current RoomHost/DesktopBank model and exported capacity observer, then the exact existing producer membership/appearance/summary fragments.",
+    "Both CSS support branches each supply four controlled surface observations with three independent outside IDs and twelve controls per state.",
+    "The unchanged source-bound verify_room_drawer reader is called directly without mocks; the original manually constructed fixtures and 23 old class methods remain unchanged.",
+    "Summary fields and source hashes come from the existing producer construction fragment with explicit controlled Node fixture; no Chromium label. The values are unit-test inputs, not installed acceptance evidence."
+  ],
+  "originalFocusedResults": {
+    "node": 1,
+    "python": 2,
+    "fail": 0,
+    "skip": 0,
+    "execution": {
+      "bytes": 1472,
+      "sha256": "96aff4eac794c6fd0fbffba3d8a3b2e01b51e713d678a7dc648edbd4f564a7a4"
+    },
+    "nodeLog": {
+      "bytes": 389,
+      "sha256": "887411b782cec184963f8dc8d27d2d41b2c33897b9851eee97cd43e53f00371b"
+    },
+    "pythonLog": {
+      "bytes": 566,
+      "sha256": "dc32e42c2647e86cfaa420cda8ad1d5b9a5d50b70f17c6b83e4b4675de32be02"
+    }
+  },
+  "evidence": {
+    "manifest": {
+      "bytes": 4389,
+      "sha256": "4078ce33b5610ec3ab6020ac31976027f3b80b00cd02042134437a52f6914b4e"
+    },
+    "originalEntries": 28,
+    "newDocs": 29,
+    "upstreamOriginalsExact": 9,
+    "map": {
+      "bytes": 5986,
+      "sha256": "6afa0a1e70e5272b26a9d1002c2e1e04781ca2e51e22b4882d75515fd610a6a2"
+    },
+    "baselineFoundationReview": {
+      "bytes": 5463,
+      "sha256": "c490894fc884cc3852725ce9e0866f3633fe2caf2e79d4cf2470b88b2c2ea3da"
+    }
+  },
+  "reviewerTestsExecuted": false,
+  "nativeAccepted": false,
+  "sourceAccepted": false,
+  "publicationAllowed": false,
+  "limits": [
+    "Read-only source/AST/original-log validation only; no test, model, browser, installed app or OS input executed by this reviewer.",
+    "The recorded 1 Node and 2 Python executions are author focused controls; they are not the full Windows preflight.",
+    "Actual Windows/native and combined source acceptance remain pending."
+  ],
+  "reviewScript": {
+    "bytes": 11212,
+    "sha256": "15f8e5acd612a7763dbb941fa1f9316b3ab4cccbb22188acbb30b97e711d5472"
+  }
+}

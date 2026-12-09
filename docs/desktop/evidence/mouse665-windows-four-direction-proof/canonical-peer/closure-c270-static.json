@@ -1,0 +1,153 @@
+{
+  "head": "c270bf3543abe9863277e0d9625c29d5b7b82cf3",
+  "tree": "1ed5aa0bccb8062008f6b8419e31808665ddafb7",
+  "parent": "d7f009d0d56248060166698b7795d2bd4d7ea5e7",
+  "clean": true,
+  "changedCode": [
+    {
+      "path": "tools/mouse665-windows-gestures-evidence.py",
+      "bytes": 66739,
+      "sha256": "2f47fca88e183eb8a9a00d34b73ed0ff232c4c43df9d8ccfb578b881aa656e15",
+      "gitBlob": "7e310fe330e981ec11ebc407740ae254217f5735"
+    },
+    {
+      "path": "tools/test_mouse665_windows_owner_evidence.py",
+      "bytes": 48835,
+      "sha256": "1255b1c8401e3758fd2305fd698e41239162fbac807eba15b62b40789b21d09d",
+      "gitBlob": "32953392269daa30e6257cfac9e0b29a425778d8"
+    }
+  ],
+  "onlyChangedReaderFunction": [
+    "single_view_returns"
+  ],
+  "otherReaderFunctionsByteExact": 19,
+  "oldTestBodiesASTExact": 11,
+  "newTestMethods": [
+    "SingleGridGestureContracts.test_single_grid_prefix_gaps_refuse_native_and_request_positions",
+    "SingleGridGestureContracts.test_single_grid_retains_old_suffix_floor_first_input_and_global_cap"
+  ],
+  "sourceCount": 2200,
+  "packagedCount": 620,
+  "sourcePathsPreservedByDocsOnlyAdditions": true,
+  "changedPackaged": [],
+  "verifiedEvidence": [
+    {
+      "name": "README.md",
+      "bytes": 3738,
+      "sha256": "f94536f1241ce449ab3b92b709d0cdbbb98d6d8d558a4fd129bf06ff6808d36a",
+      "gitBlob": "d33a5d11055bf635f352330be084eeef8ac65dce"
+    },
+    {
+      "name": "baseline.json.gz",
+      "bytes": 74700,
+      "sha256": "3330ab86936be1df90a450c1794a9ae60ac2704539ba03cd0ea8c4870a865847",
+      "gitBlob": "5170003bd59eb8387c8b72421e6f56b02e0ecb37"
+    },
+    {
+      "name": "before-after-readers.json",
+      "bytes": 2292,
+      "sha256": "dc324f6723cdbd51825f3844f68b82bcaef8e693af04622b36e96464d03a5bfe",
+      "gitBlob": "b1a0dc394b51ba37fa3ef91da55ba7298ed70c9c"
+    },
+    {
+      "name": "counterexamples.json",
+      "bytes": 2697,
+      "sha256": "565f69728e4c635f6fe087db210e8e6ec1a4dc77ecd3708377c909c9af408b64",
+      "gitBlob": "96f6d9493221a142c58c9ff0ecdae684c6bea6a0"
+    },
+    {
+      "name": "focused-reader.log",
+      "bytes": 767,
+      "sha256": "2d4ba5be52ed46e021c4a1baa9e9f4bbac8fa2fb2079d33815e180d1af73013a",
+      "gitBlob": "1612de4d74b9896d5e4ea5c1229d62936743c5e0"
+    },
+    {
+      "name": "inspection.json",
+      "bytes": 5525,
+      "sha256": "88e4d746303a5b4af0949680ad9ed55b43397c6941337e0d687e8f2678c37d26",
+      "gitBlob": "4c402c2a48deef59ec6133ed92f204b6a6a06914"
+    },
+    {
+      "name": "original-manifest-verification.json",
+      "bytes": 6848,
+      "sha256": "1d8ea779d0ff88048cf01619c2bd7a393f3ce2c81962b0cd2b2768ef40c09739",
+      "gitBlob": "fc84b9d5f862c971a88931d2ce426b2dc915715e"
+    },
+    {
+      "name": "receipt-80-hold-revision1.json",
+      "bytes": 5392,
+      "sha256": "f858d6a2b5768e80de846762e4efc219c3a6bb5cf2643bbbb3e1d23aa02e6003",
+      "gitBlob": "8d499304fd2696c3b4f58bc0b5c16a2808ed14dd"
+    },
+    {
+      "name": "receipt-80-hold.json",
+      "bytes": 5096,
+      "sha256": "69ef199b2baf0c19bbb5febff0a5dc54c9e5fd0a99d455a68cec793fd35b61c9",
+      "gitBlob": "37af67a99e3b714a2d17c384c50f919167f55c62"
+    },
+    {
+      "name": "receipt.json",
+      "bytes": 6024,
+      "sha256": "f0317d094562090020b14a1626cd75aada7a86484f25d2dd45b604cfc6dfb09c",
+      "gitBlob": "8ef86e1b564316b5b072eaf62ce3aedd1dc58968"
+    },
+    {
+      "name": "replay-readers.py",
+      "bytes": 3205,
+      "sha256": "44bb8e99df76cec41c965e58d22b4a1dea3cd9b9e3a1137e2bd73310f2d72fb1",
+      "gitBlob": "4ce8c24a663ae658b7aa49803c2c15a7a61c45ff"
+    },
+    {
+      "name": "reproduce-gaps.py",
+      "bytes": 5108,
+      "sha256": "774b640d82ffc2ba9445db8a8daff573640387c346f62f33574c8c320a75e5a1",
+      "gitBlob": "44a84a202ad0ebfde1dc7f0ccfa6e4dc85e625c4"
+    },
+    {
+      "name": "review-manifest.json",
+      "bytes": 2358,
+      "sha256": "2c889175f229742d28e3d7837d45e97cfb39f76e8ec49234829e25b7b23505bc",
+      "gitBlob": "cb6efef0733f771fb823528a041e79ed1a19c7ed"
+    },
+    {
+      "name": "source-closure.json",
+      "bytes": 2545,
+      "sha256": "8ccffd29068f6696f6598425d27856da955ccca63adb4086064d841ebe79f727",
+      "gitBlob": "ab7edd715e042b458abdedad3ef34649a30c2f2c"
+    },
+    {
+      "name": "unclaimed-native-input-between-cases.json.gz",
+      "bytes": 74771,
+      "sha256": "baf83d0211d4d3af997331bce1e382bac6630ba80968be95ab88542d4694bf9b",
+      "gitBlob": "060dcc96cf87da93d1fce6fde387b648c70cae17"
+    },
+    {
+      "name": "unclaimed-neighbor-request-between-cases.json.gz",
+      "bytes": 74745,
+      "sha256": "58850a02f0cb69bcaa62f7a651bcb4209b79497ac3b324f12ab09526ca51ffba",
+      "gitBlob": "98ec098df1f7b78ca92f072e2d4e91ce4961a492"
+    }
+  ],
+  "compressedOriginals": [
+    {
+      "name": "baseline.json.gz",
+      "originalBytes": 1907182,
+      "originalSHA256": "74f6a911db7305d3c1406c2a7e55731f23976ee999fcb58b689e5359cd36290e",
+      "exactOwnerOriginal": true
+    },
+    {
+      "name": "unclaimed-native-input-between-cases.json.gz",
+      "originalBytes": 1911308,
+      "originalSHA256": "3834afe4e964435cc64fa1d8cd8e47990f7aeaff8e2992aa553765ad2d7c6c4e",
+      "exactOwnerOriginal": true
+    },
+    {
+      "name": "unclaimed-neighbor-request-between-cases.json.gz",
+      "originalBytes": 1907680,
+      "originalSHA256": "e6b9b8187a7b65f3dafa2486c0ae2392a1aa0001298a51c0b1edfd280930249b",
+      "exactOwnerOriginal": true
+    }
+  ],
+  "sourceMetadataWorkflowProductNativeUnchanged": true,
+  "reviewerSuitesRun": false
+}

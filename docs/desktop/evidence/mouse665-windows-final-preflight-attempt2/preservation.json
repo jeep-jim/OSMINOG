@@ -1,0 +1,44 @@
+{
+  "schema": 1,
+  "status": "FAILED_ORIGINAL_ATTEMPT2",
+  "preservedAt": "2026-12-08T15:31:21.870914+00:00",
+  "base": "73ecf5d1a6d61be4b9db24b8ee6463084bc28de2",
+  "baseTree": "4febc98de17d641a36d9fff798b737c360f8ee3c",
+  "originalOutput": "/mouse65-artifacts/windows65-final-preflight-attempt2",
+  "copiedOriginalRunFiles": 22,
+  "copiedOriginalRunBytes": 1801395,
+  "allCopiesByteIdentical": true,
+  "summary": {
+    "bytes": 2372,
+    "sha256": "45d0202b71b79b32f97bf64525967526cde4bcfe491e8ff66bb2169c78debebd"
+  },
+  "runnerAfter": {
+    "bytes": 520790,
+    "sha256": "e84f5ef63b57d0fcaa85bed29a623f330914641a50bbd1c08d2c8b2023ea52a2"
+  },
+  "originalLogs": {
+    "readers.log": {
+      "bytes": 786976,
+      "sha256": "b3c6c587af7f243e8e2bc6895b7e6b44425c1c5caecd8c7006938fcdc57da664"
+    },
+    "ui.log": {
+      "bytes": 112309,
+      "sha256": "aafd0732e483c1d95008a943855ab55d43213c86adae62a7b96ea36c72c52974"
+    }
+  },
+  "freshPeer": {
+    "receipt": {
+      "bytes": 3448,
+      "sha256": "15616ba566b970c3eeb0a3fc32a494ee4aa9d2bf64f4fbad5e9e0ea2028820d5"
+    },
+    "reviewScript": {
+      "bytes": 6308,
+      "sha256": "f08e66b066585f0c7e8393271f1b4f80cc805c9c0733c46aca8472f63447c60e"
+    },
+    "oldCe72OriginalRecovered": false
+  },
+  "canonicalRuntimeChanges": false,
+  "sourceMapCurrentVerified2202": true,
+  "repeatExecuted": false,
+  "portableOnly": true
+}

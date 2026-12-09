@@ -1,0 +1,61 @@
+{
+  "artifacts": [
+    {
+      "id": 16152376181,
+      "name": "mouse65-windows-ui-contracts-1",
+      "size_in_bytes": 39928987,
+      "url": "https://api.github.com/repos/jeep-jim/OSMINOG/actions/artifacts/16152376181",
+      "archive_download_url": "https://api.github.com/repos/jeep-jim/OSMINOG/actions/artifacts/16152376181/zip",
+      "expired": false,
+      "created_at": "2026-12-08T09:09:33Z",
+      "expires_at": "2026-12-22T09:09:31Z",
+      "updated_at": "2026-12-08T09:09:33Z",
+      "digest": "sha256:937c51dba192deab1c3866f65cf92c8209f7bc8fb5f39637e9f02ae5bfc1b867",
+      "workflow_run": {
+        "id": 48024764129,
+        "repository_id": 1345931696,
+        "head_repository_id": 1345931696,
+        "head_branch": "mouse/windows65-session-continuity",
+        "head_sha": "71abc086ce584a3b3da14e8fed21038137f3bc4e"
+      }
+    },
+    {
+      "id": 16152371907,
+      "name": "mouse65-windows-x64-verification-1",
+      "size_in_bytes": 24734884,
+      "url": "https://api.github.com/repos/jeep-jim/OSMINOG/actions/artifacts/16152371907",
+      "archive_download_url": "https://api.github.com/repos/jeep-jim/OSMINOG/actions/artifacts/16152371907/zip",
+      "expired": false,
+      "created_at": "2026-12-08T09:17:20Z",
+      "expires_at": "2026-12-22T09:17:19Z",
+      "updated_at": "2026-12-08T09:17:20Z",
+      "digest": "sha256:22178e3dc0fb62a40bba9bf0c315840e31e20aab23f863f72f582c8c1f784bda",
+      "workflow_run": {
+        "id": 48024764129,
+        "repository_id": 1345931696,
+        "head_repository_id": 1345931696,
+        "head_branch": "mouse/windows65-session-continuity",
+        "head_sha": "71abc086ce584a3b3da14e8fed21038137f3bc4e"
+      }
+    },
+    {
+      "id": 16150942534,
+      "name": "mouse65-windows-public-readiness-1",
+      "size_in_bytes": 687,
+      "url": "https://api.github.com/repos/jeep-jim/OSMINOG/actions/artifacts/16150942534",
+      "archive_download_url": "https://api.github.com/repos/jeep-jim/OSMINOG/actions/artifacts/16150942534/zip",
+      "expired": false,
+      "created_at": "2026-12-08T08:59:20Z",
+      "expires_at": "2026-12-22T08:59:19Z",
+      "updated_at": "2026-12-08T08:59:20Z",
+      "digest": "sha256:9c04f1e2bafb27e5e56deda60b7c9d18514ed71553907db53feb5243fe5adecb",
+      "workflow_run": {
+        "id": 48024764129,
+        "repository_id": 1345931696,
+        "head_repository_id": 1345931696,
+        "head_branch": "mouse/windows65-session-continuity",
+        "head_sha": "71abc086ce584a3b3da14e8fed21038137f3bc4e"
+      }
+    }
+  ]
+}

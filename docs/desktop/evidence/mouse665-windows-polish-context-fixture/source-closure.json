@@ -1,0 +1,76 @@
+{
+  "schema": 1,
+  "base": "73ecf5d1a6d61be4b9db24b8ee6463084bc28de2",
+  "originalSourceCount": 2202,
+  "changedPaths": [
+    "tools/test_mouse665_windows_native_contracts.py"
+  ],
+  "testAlreadyFingerprinted": true,
+  "oldMethodBodiesByteExact": 31,
+  "newMethods": [
+    "Windows65NativeContracts.test_windows_643_view_sync_bridge_refuses_missing_or_early_gesture_notification"
+  ],
+  "unchanged53MutationsAcross4ThemeModePairs": true,
+  "original212MutantsRetained": true,
+  "allOther2201SourceHashesUnchanged": true,
+  "testBefore": {
+    "bytes": 79814,
+    "sha256": "73ce22aff9aab49ac389b60d8aeca832395f952ab7afc0477d27d5c9719f0b76"
+  },
+  "testAfter": {
+    "bytes": 81646,
+    "sha256": "dc6e29d97c1694248731528cac6581e3e67e6f7bed36bee436bdd3772fb6ede6"
+  },
+  "retainedSources": {
+    "desktop/mouse/browser.js": {
+      "bytes": 84410,
+      "sha256": "c949f851d645e245fdddc3117428f9f71a16eb1e3acbbdf85520583f0bd6b58e"
+    },
+    "desktop/mouse/desktops.js": {
+      "bytes": 37457,
+      "sha256": "d13ec21a09f8cbb43b49ee185ca7787f8073bfefe7cd7f17bbd3d86c95df30f6"
+    },
+    "desktop/mouse/desktop-gesture.js": {
+      "bytes": 10016,
+      "sha256": "30fa4e09fce88172e5125316525b5ba93374ebdb99cbaacb4902844ace47d94d"
+    },
+    "desktop/mouse/appearance.js": {
+      "bytes": 22671,
+      "sha256": "a3592478d696d8799dcfa52b13151b42c491ea446e83d33204575d2384599d35"
+    },
+    "desktop/mouse/mac-workspace-polish.css": {
+      "bytes": 16634,
+      "sha256": "08db3610b12b37398e24b3622a5a0ea009ea27ed55256f50199bff6ec833c6f5"
+    },
+    "desktop/mouse/appearance.css": {
+      "bytes": 8339,
+      "sha256": "51b3c95aac93b29b4ca74b141a94bc02fa736c3ed8e69f05cc63cade5cd7ca47"
+    },
+    "desktop/mouse/browser.css": {
+      "bytes": 9224,
+      "sha256": "74372021e62476d71c815cec52dda18556b1d50195abe78bdde72bfa190ff333"
+    },
+    "desktop/mouse/chrome-glass.css": {
+      "bytes": 3116,
+      "sha256": "921eded4f6d6fb54c9e8be407596c2bea4f6c25f044adb0ee1136abd8d29af8d"
+    },
+    "desktop/mouse-665-windows-retained-643-polish-smoke.cjs": {
+      "bytes": 44185,
+      "sha256": "3e69793489413559932dbb8a498d8e2b3e3a6833523268f48c7a6b4d956bb76c"
+    },
+    "tools/mouse665-windows-retained-643-polish-acceptance.py": {
+      "bytes": 50405,
+      "sha256": "a1935b848a10e55b95c2b7934fd08cfdc67b8509499255aa890998505d660d48"
+    },
+    ".github/workflows/mouse-windows-ui65.yml": {
+      "bytes": 16945,
+      "sha256": "2bcfbe0fc0fc1d925da6a3f8231ac07dc1ab50668e95de474508b505e9fe536b"
+    }
+  },
+  "newFixtureBehavior": "Records the observed model/DOM/button state at actual syncView gesture notification; requires exactly one correctly ordered call.",
+  "sourceMutationNegatives": [
+    "Remove only the actual notification in the in-memory source: refuse.",
+    "Move only that actual notification before DOM update in the in-memory source: refuse."
+  ],
+  "fixtureBoundary": "Controlled notification dependency; no native gesture, browser, OS or new acceptance proof."
+}

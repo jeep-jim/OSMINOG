@@ -67,7 +67,7 @@ function documentRouteExports(source){
  return local.exports.fixtures;
 }
 async function documentRoomFixture(options={}){
- const vm=require('node:vm'),createDOM=require('./testfixtures/mouse-account-dom.cjs'),L=require('./mouse/layout.js'),Room=require('./mouse/room-tabs.js'),route=require('./mouse-665-windows-retained-room-route.cjs');
+ const vm=require('node:vm'),createDOM=require('./testfixtures/mouse-account-dom.cjs'),L=require('./mouse/layout.js'),Room=require('./mouse/room-tabs.js'),TabOrder=require('./mouse/mouse-613-ui.js'),route=require('./mouse-665-windows-retained-room-route.cjs');
  const source=fs.readFileSync(require.resolve('./mouse-665-windows-retained-632-documents-smoke.cjs'),'utf8'),api=documentRouteExports(source),document=createDOM(),events=new Map(),frames=[],actions=[],errors=[],nativeInputs=[];
  const prototype=Object.getPrototypeOf(document.body),rect=(x,y,width,height)=>({x,y,width,height,left:x,top:y,right:x+width,bottom:y+height});
  Object.defineProperty(prototype,'ownerDocument',{get:()=>document});
@@ -92,8 +92,9 @@ async function documentRoomFixture(options={}){
  m.tree.ratio=.42;m.state.desktops={items:[{id:m.desktopId,name:'Owned room'}]};
  const baseline=structuredClone({tree:m.tree,slots:m.slots,active:m.active}),objects=new Map(m.state.tabs.map(row=>[row.id,row]));
  const prefs=()=>({desktopId:m.desktopId,tree:m.tree,slots:m.slots,pinnedPanes:m.pinnedPanes,active:m.active,tabOrder:m.tabOrder,aiOpen:false,aiWidth:360,aiId:'',aiSessions:{}});
- const html=fs.readFileSync(path.join(__dirname,'mouse/index.html'),'utf8'),template=/<template id="pane-template">([\s\S]*?)<\/template>/.exec(html);assert.ok(template);
- document.body.innerHTML='<div class="toolbar"><div id="tabstrip"></div><button id="room-tabs-button"><span class="room-tabs-count"></span></button></div><button id="return-to-grid"></button><div id="workspace"><div id="stage"></div></div>';
+ const html=fs.readFileSync(path.join(__dirname,'mouse/index.html'),'utf8'),template=/<template id="pane-template">([\s\S]*?)<\/template>/.exec(html),newTabTemplate=/<button id="new-tab"[\s\S]*?<\/button>/.exec(html);assert.ok(template);assert.ok(newTabTemplate);
+ document.body.innerHTML='<div class="toolbar"><div id="tabstrip">'+newTabTemplate[0]+'</div><button id="room-tabs-button"><span class="room-tabs-count"></span></button></div><button id="return-to-grid"></button><div id="workspace"><div id="stage"></div></div>';
+ const plus=document.querySelector('#new-tab');
  document.querySelector('#workspace').rect=rect(10,100,1000,660);document.querySelector('.toolbar').rect=rect(0,0,1200,40);document.querySelector('#tabstrip').rect=rect(10,0,1000,40);
  let room,arrangement,clock=1000,down=false,capturedSource=null,pointer={x:0,y:0},probeEvents=[];
  const hit=(x,y)=>{
@@ -109,9 +110,11 @@ async function documentRoomFixture(options={}){
   actions.push({close:id});m.state.tabs=m.state.tabs.filter(row=>row.id!==id);m.tabOrder=m.tabOrder.filter(value=>value!==id);for(const pane of Object.keys(m.slots))if(m.slots[pane]===id)m.slots[pane]='';if(m.classicTabId===id)m.classicTabId='';render();
  }
  function renderTabs(){
-  const strip=document.querySelector('#tabstrip');strip.replaceChildren();
-  for(const [index,row]of Room.partition(m,L,m.state.tabs).placed.entries()){
-   const item=document.createElement('div');item.className='tab-item';item.dataset.tab=row.id;item.title=row.id;item.innerHTML='<button class="tab-title"></button><button class="tab-close"></button>';const title=item.querySelector('.tab-title');title.textContent=row.id;title.rect=rect(20+index*210,5,180,28);item.rect=rect(20+index*210,5,200,28);item.querySelector('.tab-close').onclick=()=>closeTab(row.id);strip.append(item);
+  // The shipped renderer keeps this one button at the room boundary. Its
+  // real arrangement controller measures the button when fitting the strip.
+  const strip=document.querySelector('#tabstrip'),header=TabOrder.headerTabs(m,L,TabOrder.ordered(m.state.tabs,m.tabOrder),true),boundary=header.placedIds.length;strip.replaceChildren(plus);plus.rect=rect(20+boundary*210,5,28,28);
+  for(const [index,row]of header.tabs.entries()){
+   const x=20+index*210+(index>=boundary?28:0),item=document.createElement('div');item.className='tab-item';item.dataset.tab=row.id;item.title=row.id;item.innerHTML='<button class="tab-title"></button><button class="tab-close"></button>';const title=item.querySelector('.tab-title');title.textContent=row.id;title.rect=rect(x,5,180,28);item.rect=rect(x,5,200,28);item.querySelector('.tab-close').onclick=()=>closeTab(row.id);if(index<boundary)strip.insertBefore(item,plus);else strip.append(item);
   }
   room?.sync();
  }
@@ -154,6 +157,7 @@ async function documentRoomFixture(options={}){
 }
 test('Windows65 documents use the actual outside-room close and held classic-header drag, then restore displaced pages',async()=>{
  const f=await documentRoomFixture(),before=structuredClone(f.baseline);
+ const plus=f.document.querySelector('#new-tab'),strip=f.document.querySelector('#tabstrip');assert.equal(plus.dataset.action,'new-tab');assert.equal(plus.getBoundingClientRect().width,28);assert.equal(strip.style.width,'490px');assert.deepEqual(strip.children.map(node=>node.dataset.tab||node.id),['a','b','new-tab']);
  assert.equal(f.document.querySelector('#tabstrip .tab-item[data-tab="pdf"]'),null);
  await f.api.closeCurrentDocument(f.args('pdf','p1'));assert.equal(f.m.state.tabs.some(row=>row.id==='pdf'),false);assert.deepEqual({tree:f.m.tree,slots:f.m.slots,active:f.m.active},before);
  const word=await f.api.dragOutsideDocument(f.args('word','p1')),sheet=await f.api.dragOutsideDocument(f.args('sheet','p2'));
@@ -166,6 +170,7 @@ test('Windows65 documents use the actual outside-room close and held classic-hea
  assert.equal(f.actions.filter(row=>row.productionReturn).length,4);assert.ok(f.actions.filter(row=>row.productionReturn).every(row=>row.held));
  assert.ok(f.actions.filter(row=>row.measureTarget).every(row=>row.held&&!row.classic),'Every destination measurement follows the actual return to grid while held');
  assert.equal(f.actions.filter(row=>row.phase===0).length,4);assert.equal(f.actions.filter(row=>row.phase===2).length,4);assert.equal(f.down,false);assert.deepEqual(f.errors,[]);
+ assert.equal(f.document.querySelectorAll('#new-tab').length,1);assert.equal(f.document.querySelector('#new-tab'),plus);assert.deepEqual(strip.children.map(node=>node.dataset.tab||node.id),['a','b','new-tab']);
 });
 test('Windows65 document room routes refuse foreign scope, missing identity, covered headers and synthetic pointer receipts',async()=>{
  for(const [options,pattern]of [[{rendererPlatform:'darwin'},/exact Windows65 owner and renderer/],[{rendererVersion:'6.0.63'},/exact Windows65 owner and renderer/],[{rendererVersion:undefined},/exact Windows65 owner and renderer/],[{coverSource:true},/visible native drag target/],[{interactiveSource:true},/visible native drag target/],[{unfocused:true},/owned window focus/],[{changeGridOnOpen:true},/preserves the complete saved grid/]]){

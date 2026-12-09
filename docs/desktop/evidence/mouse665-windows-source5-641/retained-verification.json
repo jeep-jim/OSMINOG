@@ -1,0 +1,186 @@
+{
+  "ok": false,
+  "version": "6.0.65",
+  "platform": "win32",
+  "arch": "x64",
+  "installer": "Mouse-Browser-6.0.65-Windows-x64.exe",
+  "installerBytes": 119932033,
+  "installerSha256": "d9d3fdd4c531dc68fbe5f311ff7338fdf200257d1d8999d1597f70add1cc9ff7",
+  "profile": "D:\\a\\_temp\\Проверка Mouse Browser a305f7837062\\Профиль с пробелами",
+  "physicalUserDeviceVerified": false,
+  "liveExternalAccountsVerified": false,
+  "checks": {
+    "versionUpgrade": {
+      "ok": true,
+      "fromVersion": "6.0.29",
+      "toVersion": "6.0.65",
+      "method": "NSIS replacement followed by native profile READ; actual updater tested separately",
+      "baseline": {
+        "url": "https://github.com/jeep-jim/OSMINOG-Releases/releases/download/mouse-windows-v6.0.29-x64/Mouse-Browser-6.0.29-Windows-x64.exe",
+        "size": 125623123,
+        "sha256": "18bf6e78eb5519e37d2ceb0e45acd1ea88d8f519e715e1d94d2fbc3c476e2e9d"
+      },
+      "oldInstallation": {
+        "pid": 7056,
+        "exitCode": 0,
+        "startedAtMs": 372765.0,
+        "finishedAtMs": 390921.0,
+        "elapsedMs": 18156,
+        "log": "mouse-629-install.log",
+        "executable": "D:\\a\\_temp\\Проверка Mouse Browser a305f7837062\\Реальное обновление 629 в 633\\Mouse Browser.exe",
+        "peMachine": "0x8664",
+        "executableSha256": "2ef311f8bb414d71cf6d5d8da62bfb758ab804c8edb0ba0e0c54d0dcbc6ce2d3",
+        "unicodeAndSpaces": true
+      },
+      "oldWrite": {
+        "pid": 8064,
+        "exitCode": 0,
+        "startedAtMs": 391109.0,
+        "finishedAtMs": 528921.0,
+        "elapsedMs": 137812,
+        "log": "mouse-629-write.log"
+      },
+      "replacement": {
+        "pid": 7620,
+        "exitCode": 0,
+        "startedAtMs": 528921.0,
+        "finishedAtMs": 540343.0,
+        "elapsedMs": 11422,
+        "log": "mouse-631-replace.log",
+        "executable": "D:\\a\\_temp\\Проверка Mouse Browser a305f7837062\\Реальное обновление 629 в 633\\Mouse Browser.exe",
+        "peMachine": "0x8664",
+        "executableSha256": "860527700a5ddcdd0ef14b6383173172101515c6369f78b0cfedee8c81100e3d",
+        "unicodeAndSpaces": true
+      },
+      "newRead": {
+        "pid": 5520,
+        "exitCode": 0,
+        "startedAtMs": 540515.0,
+        "finishedAtMs": 543593.0,
+        "elapsedMs": 3078,
+        "log": "mouse-631-read.log"
+      },
+      "closedProfileUnchanged": true,
+      "closedProfileSha256": "1e595184c99b4592cec6741ef29aa5d1aec00a3ec9ce601086025f7e8feaeccb",
+      "oldReportSha256": "63c777a416d3f1d5aa6fd44c2f19f5847a10237783567087dac7f077f32b2891",
+      "newReportSha256": "cd83f96d842f575e3986902bd2a1f7790a4cf5bf144a24e79057f9a179a907b8",
+      "preserved": {
+        "previousVersion": "6.0.29",
+        "currentVersion": "6.0.65",
+        "differentProcess": true,
+        "preferencesPreserved": true,
+        "cookiePreserved": true,
+        "localStoragePreserved": true,
+        "bookmarkPreserved": true,
+        "desktops": [
+          "desk-1",
+          "desk-2",
+          "desk-3",
+          "desk-4",
+          "desk-5"
+        ]
+      }
+    },
+    "displayPreparation": {
+      "ok": true,
+      "helper": {
+        "name": "mouse665-windows-display.ps1",
+        "size": 13616,
+        "sha256": "31467c469efba5c7f85099b4544c3135eba576dbce5c9ac59fa512b372b0c892"
+      },
+      "report": "mouse-656-display.json",
+      "reportSha256": "d01b4f3fa275a35ae9de2e8077338a24032121f51b5cd04e0c37bac51c36ef45",
+      "prepare": {
+        "pid": 4620,
+        "exitCode": 0,
+        "startedAtMs": 543593.0,
+        "finishedAtMs": 547812.0,
+        "elapsedMs": 4219,
+        "log": "mouse-656-display-prepare.log",
+        "utcStartedAtMs": 1796721354976.4407,
+        "utcFinishedAtMs": 1796721359192.4116,
+        "requiredMarkers": [
+          "MOUSE_656_WINDOWS_DISPLAY_PREPARED"
+        ],
+        "logSha256": "2994caba9c7cfaf04bb8a509fad752397a4d8c0b5ef0d13c63e0428ad5c3c6fc"
+      },
+      "verify": {
+        "pid": 7928,
+        "exitCode": 0,
+        "startedAtMs": 547812.0,
+        "finishedAtMs": 548578.0,
+        "elapsedMs": 766,
+        "log": "mouse-656-display-verify.log",
+        "utcStartedAtMs": 1796721359192.4116,
+        "utcFinishedAtMs": 1796721359954.1116,
+        "requiredMarkers": [
+          "MOUSE_656_WINDOWS_DISPLAY_PERSISTENCE_PASS"
+        ],
+        "logSha256": "99181eb588660d32f4f31cf4ea0d5cc3901e94a378cd3bdadb508b1fd40cd185"
+      }
+    },
+    "baselinePerformance": {
+      "pid": 6348,
+      "exitCode": 0,
+      "startedAtMs": 548578.0,
+      "finishedAtMs": 594921.0,
+      "elapsedMs": 46343,
+      "log": "mouse-637-baseline-performance.log",
+      "requiredMarkers": [
+        "MOUSE_637_BASELINE_PERFORMANCE_PASS"
+      ],
+      "reportSha256": "69755598caeada223b6deb18e7fcb6a2e0fb220d54f958758550aa980050a7de"
+    },
+    "installation": {
+      "pid": 1420,
+      "exitCode": 0,
+      "startedAtMs": 594921.0,
+      "finishedAtMs": 599671.0,
+      "elapsedMs": 4750,
+      "log": "mouse-windows-install.log",
+      "executable": "D:\\a\\_temp\\Проверка Mouse Browser a305f7837062\\Установленная копия x64\\Mouse Browser.exe",
+      "peMachine": "0x8664",
+      "executableSha256": "860527700a5ddcdd0ef14b6383173172101515c6369f78b0cfedee8c81100e3d",
+      "unicodeAndSpaces": true
+    },
+    "controls642": {
+      "schema": 1,
+      "version": "6.0.65",
+      "platform": "win32",
+      "arch": "x64",
+      "executable": "D:\\a\\_temp\\Проверка Mouse Browser a305f7837062\\Установленная копия x64\\Mouse Browser.exe",
+      "executableSha256": "860527700a5ddcdd0ef14b6383173172101515c6369f78b0cfedee8c81100e3d",
+      "profile": "D:\\a\\_temp\\Проверка Mouse Browser a305f7837062\\controls642",
+      "write": {
+        "pid": 6400,
+        "exitCode": 0,
+        "elapsedMs": 14297,
+        "log": "mouse-642-controls-write.log",
+        "logSha256": "31d03a7c1d7bb511c2b1ec679ca3f0cb92a7d4f8b01ce9f4f6815da95b610f05",
+        "requiredMarkers": [
+          "MOUSE_642_CONTROLS_WRITE_PASS"
+        ],
+        "report": "mouse-642-controls-write.json",
+        "reportSha256": "36b03e6396e46037be927b79b511460278d779d6ad2c2465c2eb7eddd45d2a28"
+      },
+      "read": {
+        "pid": 640,
+        "exitCode": 0,
+        "elapsedMs": 1515,
+        "log": "mouse-642-controls-read.log",
+        "logSha256": "7a4a873328402a10f3d495d4d8dce8ea33714bcce80c055a226942421c292550",
+        "requiredMarkers": [
+          "MOUSE_642_CONTROLS_NATIVE_PASS"
+        ],
+        "report": "mouse-642-controls.json",
+        "reportSha256": "1022697b9528128ff4c9199c01a4335b16ebdfeeccf101f67305e727021e0284"
+      },
+      "reportSha256": "1022697b9528128ff4c9199c01a4335b16ebdfeeccf101f67305e727021e0284",
+      "acceptanceSha256": "161d085a62cbac54367db7e14e2eda8d232ae80a7b87d65ecd46f55079256b58"
+    }
+  },
+  "error": {
+    "type": "RuntimeError",
+    "message": "Mouse651 installed write failed; see mouse-641-workspace-write.log"
+  }
+}

@@ -1,0 +1,96 @@
+{
+  "desktop/mouse-gesture-feedback.cjs": {
+    "relation": "exact Windows590 and embedded04250 runtime",
+    "bytes": 5859,
+    "sha256": "704d63eb3a3880e72aeee1c0d8c7db6c7b91489dca04673da5dbf3e9f03001b6"
+  },
+  "desktop/mouse-gesture.cjs": {
+    "relation": "exact Windows590 and embedded04250 runtime",
+    "bytes": 10797,
+    "sha256": "02677d60499fa6b75fcde4dcfc8678cbb16ca7ca51c131b66288fd4b2a79396d"
+  },
+  "desktop/mouse-gesture.test.cjs": {
+    "relation": "exact Windows590 and embedded04250 runtime",
+    "bytes": 58513,
+    "sha256": "befa8d7745316d968067cab75cef46961f1447b65acce4f2e0a3d90cde2e5081"
+  },
+  "desktop/mouse/browser.js": {
+    "relation": "exact Windows590 and embedded04250 runtime",
+    "bytes": 84410,
+    "sha256": "c949f851d645e245fdddc3117428f9f71a16eb1e3acbbdf85520583f0bd6b58e"
+  },
+  "desktop/mouse/desktop-gesture.js": {
+    "relation": "exact Windows590 and embedded04250 runtime",
+    "bytes": 10016,
+    "sha256": "30fa4e09fce88172e5125316525b5ba93374ebdb99cbaacb4902844ace47d94d"
+  },
+  "desktop/mouse/desktops.js": {
+    "relation": "exact Windows590 and embedded04250 runtime",
+    "bytes": 37457,
+    "sha256": "d13ec21a09f8cbb43b49ee185ca7787f8073bfefe7cd7f17bbd3d86c95df30f6"
+  },
+  "desktop/mouse-665-windows-gesture-smoke.cjs": {
+    "relation": "exact approved c270 proof",
+    "bytes": 47695,
+    "sha256": "40285f563a33e5aa446a8e638307c8f09a6d7a4f8f7b0a26aeadb3ada521943c"
+  },
+  "desktop/mouse-665-windows-owner.test.cjs": {
+    "relation": "exact approved c270 proof",
+    "bytes": 29162,
+    "sha256": "ad691c8f2f960ae3c8aabcc8cc40ea2a7a3371a324675b8d565261448de53978"
+  },
+  "tools/mouse665-windows-gestures-evidence.py": {
+    "relation": "exact approved c270 proof",
+    "bytes": 66739,
+    "sha256": "2f47fca88e183eb8a9a00d34b73ed0ff232c4c43df9d8ccfb578b881aa656e15"
+  },
+  "desktop/mouse-665-windows-fullscreen-smoke.cjs": {
+    "relation": "exact approved 3add drawer",
+    "bytes": 44474,
+    "sha256": "b752a6d858b947f6cfdf9dcf47fffccf275d8ba6e7d64f7c0af00d1551d6066b"
+  },
+  "desktop/mouse-room-tabs.test.cjs": {
+    "relation": "exact approved 3add drawer",
+    "bytes": 44832,
+    "sha256": "4b848898337d39c4f6e1dfdf69aa793458faa066a1ed7305eaa2e4008ea860d5"
+  },
+  "desktop/mouse/room-tabs.css": {
+    "relation": "exact approved 3add drawer",
+    "bytes": 11555,
+    "sha256": "e6d203f92919cb4f1555189ee6beba27588668335062278a9670ebfc1a727008"
+  },
+  "tools/mouse-room-tabs-ui-check.cjs": {
+    "relation": "exact approved 3add drawer",
+    "bytes": 54444,
+    "sha256": "e9c47302bd19040108ddb85d1101a2a59a9cc4770c1784b81908e1a142e2e9ce"
+  },
+  "tools/mouse665-windows-fullscreen-evidence.py": {
+    "relation": "exact approved 3add drawer",
+    "bytes": 39042,
+    "sha256": "baae13fb35503a1c0e42f34ab09b3696ef2e4c339a6cfd4dd210d38e60790517"
+  },
+  "tools/mouse665-windows-renderer-evidence.py": {
+    "relation": "exact approved 3add drawer",
+    "bytes": 40384,
+    "sha256": "60f63ccab1bb530422fca78f93bccf4c521456d17af4854e67f0d9c1689cbfd6"
+  },
+  "tools/mouse665-windows-renderer.cjs": {
+    "relation": "exact approved 3add drawer",
+    "bytes": 6538,
+    "sha256": "e4c8c31e30845c0a630fcf90907faeb9a89255db9e444db8f57e2bb1dbbaf42c"
+  },
+  "tools/test_mouse665_windows_renderer_evidence.py": {
+    "relation": "exact approved 3add drawer",
+    "bytes": 26293,
+    "sha256": "312921bc70825bbc99fed871858a9f0640ab8717180cab46d0958c1bec3415f1"
+  },
+  "tools/test_mouse665_windows_owner_evidence.py": {
+    "relation": "exact additive c270 + two 3add insertion blocks",
+    "bytes": 52848,
+    "sha256": "7facc474f30534bed864596caaf7c690e8f56773e5ddd343b6e1707d893e477c",
+    "c270FunctionsAndMethodsExact": 28,
+    "drawerFunctionsAndMethodsExact": 21,
+    "combinedFunctionsAndMethods": 30,
+    "duplicateQualifiedNames": false
+  }
+}

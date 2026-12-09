@@ -1,0 +1,120 @@
+{
+  "schema": 1,
+  "recordedAt": "2026-12-08T09:30:40.289310+00:00",
+  "parentCodeCommit": "1b69c1886da5300f5518d7a8c1cc4172fe1c9141",
+  "proposedEvidencePrefix": "docs/desktop/evidence/mouse665-windows-appearance-migration-review",
+  "status": "ORIGINALS_FROZEN_WAITING_INDEPENDENT_PEER_NO_ACCEPTANCE",
+  "originals": [
+    {
+      "source": "/workspace/scratch/45f4a6378df3/mouse65-windows-tone-upgrade-proof/plan.json",
+      "relativePath": "plan.json",
+      "size": 7856,
+      "sha256": "af8767ee16ba8e1d85bef2482947690d85064a293db7df56bbf3608a1ed9b8e3"
+    },
+    {
+      "source": "/workspace/scratch/45f4a6378df3/mouse65-windows-tone-upgrade-proof/manifest.json",
+      "relativePath": "manifest.json",
+      "size": 18646,
+      "sha256": "9cd2523e66da0d5fcc4d194c367e4535232d057defc7612ea978d07ab33156f9"
+    },
+    {
+      "source": "/workspace/scratch/45f4a6378df3/mouse65-windows-tone-upgrade-proof/candidate.patch",
+      "relativePath": "candidate.patch",
+      "size": 97596,
+      "sha256": "4abbf7023cd3cdbeac3e0050c502b13af8ac80890027f3a7a6cbea4b71abc964"
+    },
+    {
+      "source": "/workspace/scratch/45f4a6378df3/mouse65-windows-tone-upgrade-proof/run-portable.py",
+      "relativePath": "run-portable.py",
+      "size": 2830,
+      "sha256": "39dc4bb44635737c41e982b83695ec897a175b08f720e690838d1c249c52b0bf"
+    },
+    {
+      "source": "/workspace/scratch/45f4a6378df3/mouse65-windows-tone-upgrade-proof/published56-source/desktop/mouse/appearance.js",
+      "relativePath": "published56-source/desktop/mouse/appearance.js",
+      "size": 15016,
+      "sha256": "5efb3b2693f8ed7f40d6c9ef03955967b89b4d61b467dbe0a07e81cb6b236399"
+    },
+    {
+      "source": "/workspace/scratch/45f4a6378df3/mouse65-windows-tone-upgrade-proof/published56-source/desktop/mouse/browser.js",
+      "relativePath": "published56-source/desktop/mouse/browser.js",
+      "size": 76755,
+      "sha256": "09b07cafde1982a6e9a339fdd99e309d733631a567266d35290deecd8cb4c72d"
+    },
+    {
+      "source": "/workspace/scratch/45f4a6378df3/mouse65-windows-tone-upgrade-proof/published56-source/desktop/mouse-main.cjs",
+      "relativePath": "published56-source/desktop/mouse-main.cjs",
+      "size": 60259,
+      "sha256": "08d6bb45419309a543dfa5b7414ee38ed27538305d15f0ed707ec2a04450456d"
+    },
+    {
+      "source": "/workspace/scratch/45f4a6378df3/mouse65-windows-tone-upgrade-proof/published56-source/desktop/mouse-preload.cjs",
+      "relativePath": "published56-source/desktop/mouse-preload.cjs",
+      "size": 5844,
+      "sha256": "1e4391f8d00c0ed9b7a42a77ed4e35f5b4ecca8812735cd83fd04827d2b5b8ae"
+    },
+    {
+      "source": "/workspace/scratch/45f4a6378df3/mouse65-windows-tone-upgrade-proof/validation-attempt1/setup-failure.json",
+      "relativePath": "validation-attempt1/setup-failure.json",
+      "size": 895,
+      "sha256": "2eaa9325740b615ed7c38e07c581cf881d7beb7b76cc3fdae16fc6433bbf042e"
+    },
+    {
+      "source": "/workspace/scratch/45f4a6378df3/mouse65-windows-tone-upgrade-proof/validation-attempt1/setup-traceback.txt",
+      "relativePath": "validation-attempt1/setup-traceback.txt",
+      "size": 793,
+      "sha256": "2423894c0c82e9db66a451697ad2af33c68634c9e873b27eeae3986fc00a2d43"
+    },
+    {
+      "source": "/workspace/scratch/45f4a6378df3/mouse65-windows-tone-upgrade-proof/validation-attempt2/execution-start.json",
+      "relativePath": "validation-attempt2/execution-start.json",
+      "size": 1431,
+      "sha256": "b52c54c7b4826825e09ad9a87dd9278342d4536a80e7b1c288fd210ad3b2fcc9"
+    },
+    {
+      "source": "/workspace/scratch/45f4a6378df3/mouse65-windows-tone-upgrade-proof/validation-attempt2/execution.json",
+      "relativePath": "validation-attempt2/execution.json",
+      "size": 2391,
+      "sha256": "dd70d6c2265b95c7b1012bf8a4e97c89f49373a5dc88d377248c5da871627d9e"
+    },
+    {
+      "source": "/workspace/scratch/45f4a6378df3/mouse65-windows-tone-upgrade-proof/validation-attempt2/stdout.log",
+      "relativePath": "validation-attempt2/stdout.log",
+      "size": 29845,
+      "sha256": "d562b8d6e97e3677ffdfec2dadece00ac26872c3988c2b29944b2b7859552525"
+    },
+    {
+      "source": "/workspace/scratch/45f4a6378df3/mouse65-windows-tone-upgrade-proof/validation-attempt2/stderr.log",
+      "relativePath": "validation-attempt2/stderr.log",
+      "size": 5377,
+      "sha256": "37f345d77e268ac56f7b597c9df2d635adbe8839d60729b8bb3f6e40812ee2ea"
+    },
+    {
+      "source": "/workspace/scratch/45f4a6378df3/mouse65-windows-tone-upgrade-proof/validation-attempt2/inputs-before.json",
+      "relativePath": "validation-attempt2/inputs-before.json",
+      "size": 333988,
+      "sha256": "61b7f098eb47fad003b9e71aebcd3ef830bd881b6be495284a3f7d9d697b53f6"
+    },
+    {
+      "source": "/workspace/scratch/45f4a6378df3/mouse65-windows-tone-upgrade-proof/validation-attempt2/inputs-after.json",
+      "relativePath": "validation-attempt2/inputs-after.json",
+      "size": 333988,
+      "sha256": "61b7f098eb47fad003b9e71aebcd3ef830bd881b6be495284a3f7d9d697b53f6"
+    },
+    {
+      "source": "/workspace/scratch/45f4a6378df3/mouse65-windows-tone-upgrade-proof/validation-attempt2/candidate.patch",
+      "relativePath": "validation-attempt2/candidate.patch",
+      "size": 97596,
+      "sha256": "4abbf7023cd3cdbeac3e0050c502b13af8ac80890027f3a7a6cbea4b71abc964"
+    }
+  ],
+  "originalCount": 17,
+  "originalBytes": 1091106,
+  "remaining": [
+    "copy exact independently produced scoped peer report",
+    "add README and byte inventory",
+    "create evidence-only local successor and full Git readbacks"
+  ],
+  "nativeAcceptance": false,
+  "publicationAccepted": false
+}

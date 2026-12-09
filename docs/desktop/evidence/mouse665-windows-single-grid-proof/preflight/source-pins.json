@@ -1,0 +1,177 @@
+{
+  "readAtUTC": "2026-12-08T11:17:53.834301+00:00",
+  "commonGit": "/workspace/scratch/14a9143b77c0/OSMINOG/.git",
+  "source": "e0fbd757925a6efc433fb8212f8b53219c975efe",
+  "sourceCommit": {
+    "commit": "e0fbd757925a6efc433fb8212f8b53219c975efe",
+    "tree": "e7b3d4c7e0f5812662dbf01cd1f0207fbfcc5eed",
+    "parents": "be635cb0b72256fbcf297798f06feb115f4deb5d"
+  },
+  "targets": [
+    {
+      "path": "desktop/mouse-665-windows-gesture-smoke.cjs",
+      "size": 29737,
+      "sha256": "3e3c5c079d1080573db7a4d6f111193de751dd39b6b739bb5fb25649fcd15e7a",
+      "blob": "b89aa412edc826297162dbf721d9d5705776cf8f"
+    },
+    {
+      "path": "tools/mouse665-windows-gestures-evidence.py",
+      "size": 41892,
+      "sha256": "a20d7cc10d844d6d328cfd23f96fc184cfa7fb4cc46be6dd4353f886cded8368",
+      "blob": "1d7f1cbdafc6378115942d1847094a7f6f187c19"
+    },
+    {
+      "path": "desktop/mouse-665-windows-owner.test.cjs",
+      "size": 17311,
+      "sha256": "bed0a2ee50f2ce3382cb0fca677f67d0e5c4d0a726502cf9244aec6afb500478",
+      "blob": "ec66f3066050008335618bab21eedc05aacd313a"
+    },
+    {
+      "path": "tools/test_mouse665_windows_owner_evidence.py",
+      "size": 25131,
+      "sha256": "fe9a27bf457b7c8e012b7a138dd88c3c4ca65b48a1f8558bd7bd5b4434df8f1d",
+      "blob": "86fb61643a0f5b9ba0f7b26bc81073b1f404b90b"
+    }
+  ],
+  "dependencies": [
+    {
+      "path": "desktop/mouse-665-windows-owner-smoke.cjs",
+      "size": 7304,
+      "sha256": "f8628eef2adabd287c311f3314c1b4c3e91d9725865e40b744258c55796d96ee",
+      "blob": "b6046e9e35fe1dfda9c704fd2902e0dd216d6fa4"
+    },
+    {
+      "path": "tools/mouse665-windows-owner-evidence.py",
+      "size": 47779,
+      "sha256": "a0223a76a19129f98a3e52af20d1287a5340c79552927d053455397a57ef7083",
+      "blob": "13a98111d890f5e7c7a9068993301e298382b57c"
+    },
+    {
+      "path": ".github/workflows/mouse-windows-ui65.yml",
+      "size": 16919,
+      "sha256": "ed4c7a78fe77f4f574e19a8858e8947ac06b98c54e390129a06c61e826f7b8d8",
+      "blob": "0dc2eeb34528c2b86417acc5f3eb4faee6084988"
+    },
+    {
+      "path": "desktop/mouse-main.cjs",
+      "size": 75376,
+      "sha256": "3faef0a136ca66f1a7935088a806ad633cdf48a35f3861a33adb9c01e37d0479",
+      "blob": "1ac028001817d92e64de98d6076507fe2b8c4880"
+    }
+  ],
+  "comparisons": [
+    {
+      "commit": "0ea3f2ca1b1381627c8c2e832a26ac4da3ed6abd",
+      "files": [
+        {
+          "path": "desktop/mouse-665-windows-gesture-smoke.cjs",
+          "exit": 0,
+          "equalE0": true,
+          "size": 29737,
+          "sha256": "3e3c5c079d1080573db7a4d6f111193de751dd39b6b739bb5fb25649fcd15e7a"
+        },
+        {
+          "path": "tools/mouse665-windows-gestures-evidence.py",
+          "exit": 0,
+          "equalE0": true,
+          "size": 41892,
+          "sha256": "a20d7cc10d844d6d328cfd23f96fc184cfa7fb4cc46be6dd4353f886cded8368"
+        },
+        {
+          "path": "desktop/mouse-665-windows-owner.test.cjs",
+          "exit": 0,
+          "equalE0": true,
+          "size": 17311,
+          "sha256": "bed0a2ee50f2ce3382cb0fca677f67d0e5c4d0a726502cf9244aec6afb500478"
+        },
+        {
+          "path": "tools/test_mouse665_windows_owner_evidence.py",
+          "exit": 0,
+          "equalE0": true,
+          "size": 25131,
+          "sha256": "fe9a27bf457b7c8e012b7a138dd88c3c4ca65b48a1f8558bd7bd5b4434df8f1d"
+        }
+      ]
+    },
+    {
+      "commit": "c4db30a3654b7b25b2991c2843bbe40dedb0957d",
+      "files": [
+        {
+          "path": "desktop/mouse-665-windows-gesture-smoke.cjs",
+          "exit": 0,
+          "equalE0": true,
+          "size": 29737,
+          "sha256": "3e3c5c079d1080573db7a4d6f111193de751dd39b6b739bb5fb25649fcd15e7a"
+        },
+        {
+          "path": "tools/mouse665-windows-gestures-evidence.py",
+          "exit": 0,
+          "equalE0": false,
+          "size": 41892,
+          "sha256": "141d27c7951cbec6fc68b0cf671a85c51ce683f0841f59c16b9b879f96b09595"
+        },
+        {
+          "path": "desktop/mouse-665-windows-owner.test.cjs",
+          "exit": 0,
+          "equalE0": false,
+          "size": 16806,
+          "sha256": "21f0ec6213d76f54ba082e65e564fbd6dd7e756f934ff301451b2862f683e9a8"
+        },
+        {
+          "path": "tools/test_mouse665_windows_owner_evidence.py",
+          "exit": 0,
+          "equalE0": false,
+          "size": 23853,
+          "sha256": "c75ea8c1c0f18c094c5fa385c16420e26a4d87e52abb03e7c5953a49141c95ce"
+        }
+      ]
+    },
+    {
+      "commit": "a9c9c54ba93b277d8de85a7df0abcbddd8921834",
+      "files": [
+        {
+          "path": "desktop/mouse-665-windows-gesture-smoke.cjs",
+          "exit": 128,
+          "equalE0": false
+        },
+        {
+          "path": "tools/mouse665-windows-gestures-evidence.py",
+          "exit": 128,
+          "equalE0": false
+        },
+        {
+          "path": "desktop/mouse-665-windows-owner.test.cjs",
+          "exit": 128,
+          "equalE0": false
+        },
+        {
+          "path": "tools/test_mouse665_windows_owner_evidence.py",
+          "exit": 128,
+          "equalE0": false
+        }
+      ]
+    }
+  ],
+  "continuation": {
+    "head": "a9c9c54ba93b277d8de85a7df0abcbddd8921834",
+    "meta": "commit a9c9c54ba93b277d8de85a7df0abcbddd8921834\nAuthor:     Codex <codex@openai.com>\nAuthorDate: Tue Dec 8 13:14:20 2026 +0200\nCommit:     Codex <codex@openai.com>\nCommitDate: Tue Dec 8 13:14:20 2026 +0200\n\n    fix(mouse): preserve same-room swipe context across its full lifetime\n",
+    "deltaFromDurableWip": [
+      "M\tdesktop/mouse-gesture.cjs",
+      "M\tdesktop/mouse-gesture.test.cjs",
+      "M\tdesktop/mouse/desktop-gesture.js"
+    ],
+    "totalPathsFromReviewedHeader": [
+      "desktop/mouse-gesture-feedback.cjs",
+      "desktop/mouse-gesture.cjs",
+      "desktop/mouse-gesture.test.cjs",
+      "desktop/mouse/browser.js",
+      "desktop/mouse/desktop-gesture.js",
+      "desktop/mouse/desktops.js"
+    ]
+  },
+  "registry": {
+    "path": "worktree-registry-final.txt",
+    "size": 7382,
+    "sha256": "6f98c66776db69e6c88f6f09f614bdfa1077e1d208947a4bef0ae2d64d7fd664"
+  }
+}

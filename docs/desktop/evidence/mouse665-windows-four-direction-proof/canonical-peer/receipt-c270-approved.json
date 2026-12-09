@@ -1,0 +1,147 @@
+{
+  "schema": 1,
+  "decision": "APPROVE_SCOPED_WINDOWS_PROOF_INTEGRATION_NATIVE_PENDING",
+  "reviewer": "/root/native_capture_menu",
+  "head": "c270bf3543abe9863277e0d9625c29d5b7b82cf3",
+  "tree": "1ed5aa0bccb8062008f6b8419e31808665ddafb7",
+  "parent": "d7f009d0d56248060166698b7795d2bd4d7ea5e7",
+  "originalCode": "80c234a6dbcadcae319e8167ab5ee4f2de2bef8f",
+  "scope": "Independent delta-only reader/test completeness review, original raw integrity and two original synthetic counterexamples; no source activation, Windows run or suite",
+  "closedFindings": [
+    {
+      "id": "native-input-gap-between-cases",
+      "closure": "previous_input_end starts0; each calibration equals it; posts retain their existing contiguous positions; consumed must equal the entire prefix. The remaining old suffix has at least25 entries while unchanged global inputs() caps total300. The first old entry type-exactly matches pageGesture.calibrationInput on original page0, with original2/0 wheel delta and time no earlier than measured old grid start."
+    },
+    {
+      "id": "request-gap-between-cases",
+      "closure": "request_start equals previous_request_end from0 with the existing one-request-per-case and per-post counts. Every later request must have its already-recorded main-process Date.now timestamp no earlier than the first retained old calibration, so a gap cannot move just after case2."
+    }
+  ],
+  "bookendAssessment": "The added interval compares existing main-process Date.now values recorded at scroll entry and pass-through WebContents.send dispatch. No new clock, rounding allowance, phase simulation, input or deadline is introduced. Case completion precedes old grid UI start; first old calibration occurs after that grid start.",
+  "preservation": {
+    "changedCode": [
+      {
+        "path": "tools/mouse665-windows-gestures-evidence.py",
+        "bytes": 66739,
+        "sha256": "2f47fca88e183eb8a9a00d34b73ed0ff232c4c43df9d8ccfb578b881aa656e15",
+        "gitBlob": "7e310fe330e981ec11ebc407740ae254217f5735"
+      },
+      {
+        "path": "tools/test_mouse665_windows_owner_evidence.py",
+        "bytes": 48835,
+        "sha256": "1255b1c8401e3758fd2305fd698e41239162fbac807eba15b62b40789b21d09d",
+        "gitBlob": "32953392269daa30e6257cfac9e0b29a425778d8"
+      }
+    ],
+    "otherReaderFunctionsByteExact": 19,
+    "oldTestBodiesASTExact": 11,
+    "newTestMethods": [
+      "SingleGridGestureContracts.test_single_grid_prefix_gaps_refuse_native_and_request_positions",
+      "SingleGridGestureContracts.test_single_grid_retains_old_suffix_floor_first_input_and_global_cap"
+    ],
+    "nativeProductProducerWorkflowMetadataUnchanged": true,
+    "sourceCount": 2200,
+    "packagedCount": 620,
+    "changedPackaged": [],
+    "sourceAndPackagedPathSetsUnchanged": true,
+    "addedEvidencePaths": 17
+  },
+  "originalEvidence": {
+    "verifiedManifestMembers": 16,
+    "compressedOriginalsExact": [
+      {
+        "name": "baseline.json.gz",
+        "originalBytes": 1907182,
+        "originalSHA256": "74f6a911db7305d3c1406c2a7e55731f23976ee999fcb58b689e5359cd36290e",
+        "exactOwnerOriginal": true
+      },
+      {
+        "name": "unclaimed-native-input-between-cases.json.gz",
+        "originalBytes": 1911308,
+        "originalSHA256": "3834afe4e964435cc64fa1d8cd8e47990f7aeaff8e2992aa553765ad2d7c6c4e",
+        "exactOwnerOriginal": true
+      },
+      {
+        "name": "unclaimed-neighbor-request-between-cases.json.gz",
+        "originalBytes": 1907680,
+        "originalSHA256": "e6b9b8187a7b65f3dafa2486c0ae2392a1aa0001298a51c0b1edfd280930249b",
+        "exactOwnerOriginal": true
+      }
+    ],
+    "originalOwnerHOLDAndReproducerFilesByteExact": true,
+    "authorReceipt": {
+      "path": "/mouse65-artifacts/source19-windows-same-room-successor/docs/desktop/evidence/mouse665-windows-single-grid-prefix/receipt.json",
+      "bytes": 6024,
+      "sha256": "f0317d094562090020b14a1626cd75aada7a86484f25d2dd45b604cfc6dfb09c"
+    },
+    "authorFocusedMethodsPassed": 3,
+    "authorGlobalBoundaryControls": "300 accepted and301 refused at input/prefix layer; suffix24 refused and25 accepted",
+    "reviewerReranSuite": false
+  },
+  "independentActualPredicates": [
+    {
+      "case": "baseline",
+      "originalSHA256": "74f6a911db7305d3c1406c2a7e55731f23976ee999fcb58b689e5359cd36290e",
+      "prefixUnchanged": true,
+      "augmentedOnlySame25SuffixAndFirstCalibration": true,
+      "old80": {
+        "accepted": true
+      },
+      "c270": {
+        "accepted": true
+      }
+    },
+    {
+      "case": "unclaimed-native-input-between-cases",
+      "originalSHA256": "3834afe4e964435cc64fa1d8cd8e47990f7aeaff8e2992aa553765ad2d7c6c4e",
+      "prefixUnchanged": true,
+      "augmentedOnlySame25SuffixAndFirstCalibration": true,
+      "old80": {
+        "accepted": true
+      },
+      "c270": {
+        "accepted": false,
+        "error": "single-grid calibration must continue the complete native input prefix"
+      }
+    },
+    {
+      "case": "unclaimed-neighbor-request-between-cases",
+      "originalSHA256": "e6b9b8187a7b65f3dafa2486c0ae2392a1aa0001298a51c0b1edfd280930249b",
+      "prefixUnchanged": true,
+      "augmentedOnlySame25SuffixAndFirstCalibration": true,
+      "old80": {
+        "accepted": true
+      },
+      "c270": {
+        "accepted": false,
+        "error": "single-grid must own exactly one original main-process request"
+      }
+    }
+  ],
+  "integrationDependency": "The final Windows product source must also contain separately reviewed04250a0 same-room runtime or a reviewed compatible successor. All6 recorded runtime dependency files are preserved under d7 evidence runtime-04250a0 and were hash/blob verified; the corresponding root files in d7 differ. This approval does not treat d7 alone as a complete runnable release.",
+  "limits": [
+    "Actual Windows User32 delivery/installed frame/source/package proof remains pending the required native run.",
+    "Ordinary Windows wheel-quiet evidence observes no physical finger release or AppKit phases; no such claim is made.",
+    "Only six exact predicate calls on baseline and the two preserved synthetic mutations were executed independently; no full verifier, suite, app or OS action.",
+    "The identical25 modeled old inputs were appended to all3 originals for the boundary replay, leaving their existing prefixes and singleViewReturns unchanged. These are explicitly synthetic, not complete original Nora/PNG receipts.",
+    "All raw originals, HOLD records, earlier failed gates and historical peer conclusions remain preserved; no acceptance result was overwritten.",
+    "No foreign source/index/HEAD, CI, canonical or publisher write."
+  ],
+  "evidence": [
+    {
+      "path": "/mouse65-artifacts/source19-windows-grid-peer-review/baseline-80-binding.json",
+      "bytes": 4999,
+      "sha256": "ad423bc26776432c855bc97a58bc9b2ee1aded7604f9cb1fae1f36e078787aaa"
+    },
+    {
+      "path": "/mouse65-artifacts/source19-windows-grid-peer-review/closure-c270-static.json",
+      "bytes": 5494,
+      "sha256": "a9aa9ea1956ab28d3b26d92a95c7c844b94c396a1c1c63971914210ee46399dc"
+    },
+    {
+      "path": "/mouse65-artifacts/source19-windows-grid-peer-review/closure-c270-counterexamples.json",
+      "bytes": 1641,
+      "sha256": "13aa34037f47d331fce57e7df94004b73284e9a5366afdcd4fb889b80dc4d65c"
+    }
+  ]
+}

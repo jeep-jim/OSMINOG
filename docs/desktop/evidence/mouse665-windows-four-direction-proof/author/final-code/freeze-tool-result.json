@@ -1,0 +1,7 @@
+{
+  "chunk_id": "7d5dd1",
+  "wall_time_seconds": 0.096013557,
+  "exit_code": 0,
+  "original_token_count": 161,
+  "output": "{\n  \"manifest\": {\n    \"path\": \"/workspace/scratch/45f4a6378df3/mouse65-windows-four-direction-plan/final-code/manifest.json\",\n    \"bytes\": 11536,\n    \"sha256\": \"3963aeae5d76626b64b2b33fdbcce7e7ababb1c52c571287ffb5760c47569d20\",\n    \"gitBlob\": \"0438e223c3a62072738adb550c8379e128029276\"\n  },\n  \"codeCommit\": \"5094b48dfa24f07a596105836c981d03b1fd102a\",\n  \"tree\": \"581fdc2fdb3d6f4680115e785b8af9011a81c856\",\n  \"delta\": {\n    \"modifiedCode\": 4,\n    \"addedCanonicalOriginals\": 17,\n    \"deleted\": 0,\n    \"unchangedBaseLeavesAndModes\": 3887,\n    \"baseLeaves\": 3891,\n    \"candidateLeaves\": 3908\n  },\n  \"codeBytes\": 230080,\n  \"testsExecuted\": false\n}\n"
+}

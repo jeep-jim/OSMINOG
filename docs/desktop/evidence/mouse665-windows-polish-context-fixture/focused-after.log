@@ -1,0 +1,16 @@
+test_windows_643_current_fade_rejects_changed_identity_paint_weight_and_stops (test_mouse665_windows_native_contracts.Windows65NativeContracts.test_windows_643_current_fade_rejects_changed_identity_paint_weight_and_stops) ... ok
+test_windows_643_fade_scope_preserves_legacy_predicate_and_native_geometry (test_mouse665_windows_native_contracts.Windows65NativeContracts.test_windows_643_fade_scope_preserves_legacy_predicate_and_native_geometry) ... ok
+test_windows_643_hover_uses_the_same_trusted_current_fade_contract (test_mouse665_windows_native_contracts.Windows65NativeContracts.test_windows_643_hover_uses_the_same_trusted_current_fade_contract) ... ok
+test_windows_643_retained_fade_preserves_original_raw_counterexample (test_mouse665_windows_native_contracts.Windows65NativeContracts.test_windows_643_retained_fade_preserves_original_raw_counterexample) ... ok
+test_windows_65_css_stays_distinct_from_retained_64_receipts (test_mouse665_windows_native_contracts.Windows65NativeContracts.test_windows_65_css_stays_distinct_from_retained_64_receipts) ... ok
+test_windows_643_view_sync_bridge_refuses_missing_or_early_gesture_notification (unittest.loader._FailedTest.test_windows_643_view_sync_bridge_refuses_missing_or_early_gesture_notification) ... ERROR
+
+======================================================================
+ERROR: test_windows_643_view_sync_bridge_refuses_missing_or_early_gesture_notification (unittest.loader._FailedTest.test_windows_643_view_sync_bridge_refuses_missing_or_early_gesture_notification)
+----------------------------------------------------------------------
+AttributeError: type object 'Windows65NativeContracts' has no attribute 'test_windows_643_view_sync_bridge_refuses_missing_or_early_gesture_notification'
+
+----------------------------------------------------------------------
+Ran 6 tests in 0.216s
+
+FAILED (errors=1)

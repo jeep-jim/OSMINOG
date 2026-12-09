@@ -1,0 +1,16 @@
+TAP version 13
+# Subtest: Windows drawer producer bridge carries actual host membership through all four surface observations
+ok 1 - Windows drawer producer bridge carries actual host membership through all four surface observations
+  ---
+  duration_ms: 83.102707
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 233.405066

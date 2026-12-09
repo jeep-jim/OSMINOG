@@ -1,6 +1,6 @@
 'use strict';
 const test=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs');
-const L=require('./mouse/layout.js'),Room=require('./mouse/room-tabs.js'),Appearance=require('./mouse/appearance.js');
+const L=require('./mouse/layout.js'),Room=require('./mouse/room-tabs.js'),Appearance=require('./mouse/appearance.js'),TabOrder=require('./mouse/mouse-613-ui.js');
 const source=fs.readFileSync('mouse/browser.js','utf8'),clone=value=>structuredClone(value),turn=()=>new Promise(resolve=>setImmediate(resolve));
 function model(placed=0,outside=0,panes=Math.max(1,placed)){
  const tabs=Array.from({length:placed+outside},(_,i)=>({id:'old-'+i,lane:'main',url:'https://owned.test/'+i,draft:'retained draft '+i,webContentsId:i+100}));
@@ -57,9 +57,9 @@ function renderer({placed=0,outside=8,panes=Math.max(1,placed),classic=false,pre
   if(action==='state')return state();throw Error('Unexpected '+action);
  },window:async()=>true};
  const text=section(' function createStateReceiver(','\n const settingsOverlay')+'\n'+section(' function placementPane(','\n function setActive')+'\n'+section(' async function showClassic(','\n function returnToGrid')+'\n'+section(' async function openPage(','\n async function navigateStart')+'\nstateReceiver.init(m.state,m.desktopId);return{openPage,stateReceiver};';
- api=new Function('m','N','L','MouseRoomTabs','MouseAppearance','$','tab','renderTree','renderTabs','applySide','save','setStatus','rememberClassicPreview','restorePane','deskSwitch',text)(
+ api=new Function('m','N','L','MouseRoomTabs','MouseAppearance','$','tab','renderTree','renderTabs','applySide','save','setStatus','rememberClassicPreview','restorePane','deskSwitch','MouseTabOrder','roomTabsUI',text)(
   m,N,L,Room,Appearance,selector=>{assert.equal(selector,'#stage');return{getBoundingClientRect:()=>size};},id=>m.state.tabs.find(t=>t.id===id),
-  ()=>renders.push({kind:'tree',classic:m.classicTabId}),()=>renders.push({kind:'tabs',classic:m.classicTabId}),()=>{},reason=>saves.push({reason,slots:clone(m.slots)}),()=>{},preview||(()=>Promise.resolve()),()=>{m.focusAI=false;m.focusPane='';},Promise.resolve());
+  ()=>renders.push({kind:'tree',classic:m.classicTabId,order:clone(m.tabOrder)}),()=>renders.push({kind:'tabs',classic:m.classicTabId,order:clone(m.tabOrder)}),()=>{},reason=>saves.push({reason,slots:clone(m.slots),order:clone(m.tabOrder)}),()=>{},preview||(()=>Promise.resolve()),()=>{m.focusAI=false;m.focusPane='';},Promise.resolve(),TabOrder,{});
  return{...api,m,requests,opens,renders,saves,nativeTabs,resolve(index){const value=opens[index];value.resolve({id:value.id});}};
 }
 
@@ -69,6 +69,7 @@ test('ordinary + from classic or grid fills the room and shows only the new clas
   assert.equal(f.m.classicTabId,'new-1');assert.deepEqual(f.m.slots,{p1:'new-1'});assert.equal(f.m.active,'p1');assert.equal(f.saves.length,1);
   assert.deepEqual(f.m.state.tabs.slice(0,8),before);for(let i=0;i<8;i++)assert.equal(f.m.state.tabs[i],old[i]);
   assert.deepEqual(Room.partition(f.m,L,f.m.state.tabs).outside.map(t=>t.id),before.map(t=>t.id));
+  assert.equal(f.m.tabOrder[0],'new-1');assert.deepEqual(f.saves.at(-1).order,f.m.tabOrder);
  }
 });
 test('retained641 follows actual new-tab placement and rejects its historical unchanged-grid assertion',async()=>{
@@ -87,6 +88,18 @@ test('retained641 follows actual new-tab placement and rejects its historical un
   assert.throws(()=>retained.assertClassicNavigation('new-tab',grid(before),grid(after)),/actual room placement/);
   assert.throws(()=>retained.assertClassicNavigation('top-tab',grid(before),grid(after),placement));
  }
+});
+test('new tabs sit beside the room boundary on either side, including late outside replies',async()=>{
+ for(const placed of [11,12]){
+  const f=renderer({placed,outside:8,classic:true}),before=f.m.state.tabs.map(tab=>tab.id),pending=f.openPage('mouse://start');await turn();f.resolve(0);await pending;
+  const header=TabOrder.headerTabs(f.m,L,TabOrder.ordered(f.m.state.tabs,f.m.tabOrder),true),boundary=header.placedIds.length;
+  assert.equal(header.tabs[placed===11?boundary-1:boundary].id,'new-1');assert.deepEqual(f.m.tabOrder.filter(id=>id!=='new-1'),before);
+  assert.deepEqual(f.saves.at(-1).order,f.m.tabOrder);assert.equal(L.leaves(f.m.tree).length,12);
+ }
+ const f=renderer({placed:12,outside:8,classic:true}),before=f.m.state.tabs.map(tab=>tab.id),pending=[f.openPage('mouse://start'),f.openPage('mouse://start')];await turn();
+ f.resolve(1);await pending[1];f.resolve(0);await pending[0];
+ assert.equal(f.m.classicTabId,'new-2');assert.equal(f.m.tabOrder[12],'new-1');assert.deepEqual(f.m.tabOrder.filter(id=>!id.startsWith('new-')),before);
+ assert.equal(f.renders.at(-1).kind,'tabs');assert.deepEqual(f.renders.at(-1).order,f.m.tabOrder);assert.deepEqual(f.saves.at(-1).order,f.m.tabOrder);assert.equal(L.leaves(f.m.tree).length,12);
 });
 test('rapid + requests all create/place their tab even when responses finish out of order',async()=>{
  const f=renderer({placed:1,outside:8,classic:true});f.m.pinnedPanes={p1:'old-0'};f.m.tree=L.preset(2);f.m.slots.p2='';

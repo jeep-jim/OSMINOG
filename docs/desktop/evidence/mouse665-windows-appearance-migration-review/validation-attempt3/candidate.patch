@@ -1,0 +1,37 @@
+diff --git a/tools/mouse665-windows-account-upgrade.cjs b/tools/mouse665-windows-account-upgrade.cjs
+index f8116c67..752ac0e1 100644
+--- a/tools/mouse665-windows-account-upgrade.cjs
++++ b/tools/mouse665-windows-account-upgrade.cjs
+@@ -134,12 +134,15 @@ async function main(){
+    await quit(live.shell);await witnessedExit(relaunched);report.registration={accountId,original:nativeProcess(registration.observation),originalExit:registrationExit,relaunched:nativeProcess(relaunched),relaunchedQuitObserved:true};
+    directory=path.join(input.profile,'mouse-accounts',String(accountId));
+   }
+-  const run=await launch(input.mode==='write'?'signed-write':'signed-read');await closeAvatar();report.process=nativeProcess(live);report.identity=live.identity;report.account=await account();assert.deepEqual(report.account,{phase:'authenticated',accountId,recoveryPending:false,busy:false});
++  const run=await launch(input.mode==='write'?'signed-write':'signed-read');report.process=nativeProcess(live);report.identity=live.identity;
++  report.appearanceMigration=appearanceUpgrade.begin('signed-account',input.mode,input.version);
++  // launch already awaited the actual ready API and held-process identity.
++  // Observe cold appearance before even this fixture's avatar cancel input.
++  if(input.mode==='read')await appearanceUpgrade.cold(expression=>evaluate(live.shell,expression),report.appearanceMigration,prior.appearanceMigration);
++  await closeAvatar();report.account=await account();assert.deepEqual(report.account,{phase:'authenticated',accountId,recoveryPending:false,busy:false});
+   report.directory=directory;report.profileBase=input.profile;const selector=JSON.parse(await fs.readFile(path.join(input.profile,'mouse-account/active-profile.json'),'utf8'));assert.equal(selector.accountId,accountId);report.selector={version:selector.v,accountId};
+   const primary=path.join(directory,'mouse-credentials.enc');report.primaryBefore=await primaryFact(primary);assert.equal(report.primaryBefore.accountId,accountId);
+   const state=await vault();assert.equal(state.accountId,accountId);assert.equal(state.configured,true);assert.equal(state.accountBound,true);assert.equal(state.unlocked,false);report.vaultBefore={configured:state.configured,accountBound:state.accountBound,accountId:state.accountId,unlocked:state.unlocked};
+-  report.appearanceMigration=appearanceUpgrade.begin('signed-account',input.mode,input.version);
+-  if(input.mode==='read')await appearanceUpgrade.cold(expression=>evaluate(live.shell,expression),report.appearanceMigration,prior.appearanceMigration);
+   let pages,marker;
+   if(input.mode==='write'){
+    await appearanceUpgrade.seed(expression=>evaluate(live.shell,expression),report.appearanceMigration);
+diff --git a/tools/test_mouse665_windows_appearance_upgrade.py b/tools/test_mouse665_windows_appearance_upgrade.py
+index 727bc834..9f7ce8c3 100644
+--- a/tools/test_mouse665_windows_appearance_upgrade.py
++++ b/tools/test_mouse665_windows_appearance_upgrade.py
+@@ -189,6 +189,9 @@ class AppearanceMigrationContracts(unittest.TestCase):
+         self.assertLess(profile.index('appearanceUpgrade.cold('), profile.index("   pageId=prior.pageId;"))
+         self.assertLess(profile.index('facts.profile={'), profile.index('appearanceUpgrade.firstEdit('))
+         self.assertLess(profile.index('appearanceUpgrade.saved('), profile.index("  await evaluate(shell,'MouseNative.window(\"quit\")"))
++        signed_launch = account.index("  const run=await launch(input.mode==='write'?'signed-write':'signed-read')")
++        self.assertLess(signed_launch, account.index('appearanceUpgrade.cold('))
++        self.assertLess(account.index('appearanceUpgrade.cold('), account.index('await closeAvatar()', signed_launch))
+         self.assertLess(account.index('appearanceUpgrade.cold('), account.index('   report.cold=await snapshot(pages)'))
+         self.assertLess(account.index('report.markerSha256=sha(marker)'), account.index('appearanceUpgrade.firstEdit('))
+         self.assertLess(account.index('report.accountAfter=await account()'), account.index('appearanceUpgrade.firstEdit('))

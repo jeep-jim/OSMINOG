@@ -1,0 +1,792 @@
+{
+  "schema": 1,
+  "verdict": "SCOPED_APPROVE",
+  "scope": "Fixed b929 integration ancestry/content only; not later641 or final acceptance",
+  "snapshot": {
+    "commit": "b929f95a2a4c89d9f0353030323ba166752271c1",
+    "tree": "1a5421dead9259946b99f0b83e35edd07951d80b",
+    "base": "71abc086ce584a3b3da14e8fed21038137f3bc4e",
+    "linearCommitsAfterBase": 15,
+    "cleanAtInitialReview": true,
+    "subsequentLiveHeadBefore": "c63ac730638173fda88d4e296021261ecbef55eb",
+    "subsequentLiveHeadAfter": "c63ac730638173fda88d4e296021261ecbef55eb",
+    "subsequentStatusBefore": "?? desktop/node_modules\n",
+    "subsequentStatusAfter": "?? desktop/node_modules\n",
+    "movingWorktreeNotUsedForReviewedCodeBlobs": true
+  },
+  "approvedGroups": {
+    "runtime643": {
+      "approvedCommit": "c61f2581b56c9a4ee7b73d35cfe26a9475a62506",
+      "paths": [
+        ".github/workflows/mouse-windows-ui65.yml",
+        "desktop/mouse-665-theme-tones.test.cjs",
+        "desktop/mouse-665-windows-retained-643-polish-smoke.cjs",
+        "desktop/mouse-665-windows-window-capture.test.cjs",
+        "desktop/mouse-config-sync.cjs",
+        "desktop/mouse-settings-ui.test.cjs",
+        "desktop/mouse-sync-schema.cjs",
+        "desktop/mouse/appearance.js",
+        "desktop/mouse/browser.js",
+        "desktop/mouse/temperature.js",
+        "tools/mouse665-windows-retained-643-polish-acceptance.py",
+        "tools/test_mouse665_windows_polish_restart.py"
+      ]
+    },
+    "runtime643Counterexample": {
+      "approvedCommit": "eb92b68e1e81830b8264b4811fcd752422ee8f8b",
+      "paths": [
+        "tools/test_mouse665_windows_polish_restart.py"
+      ]
+    },
+    "ownerTemperatures": {
+      "approvedCommit": "2bc89cd53079531614bd8b5751049fa47b1debfb",
+      "paths": [
+        ".github/workflows/mouse-windows-ui65.yml",
+        "desktop/mouse-665-windows-owner-smoke.cjs",
+        "desktop/mouse-665-windows-owner.test.cjs",
+        "desktop/mouse-665-windows-theme-temperatures-smoke.cjs",
+        "desktop/mouse-665-windows-theme-temperatures-smoke.test.cjs",
+        "desktop/mouse665-windows-build.test.cjs",
+        "tools/mouse665-windows-owner-evidence.py",
+        "tools/mouse665-windows-owner-native.py",
+        "tools/mouse665-windows-theme-temperatures-evidence.py",
+        "tools/test_mouse665_windows_owner_evidence.py",
+        "tools/test_mouse665_windows_owner_foundation.py",
+        "tools/test_mouse665_windows_theme_temperatures.py"
+      ]
+    },
+    "retained637642": {
+      "approvedCommit": "2749eb329d923d81a2f6619bde2dcfa2b0f677b7",
+      "paths": [
+        "desktop/mouse-665-windows-retained-637-features-smoke.cjs",
+        "desktop/mouse-665-windows-retained-637-update-ui-smoke.cjs",
+        "desktop/mouse-665-windows-retained-642-controls-smoke.cjs",
+        "tools/mouse665-windows-native.py",
+        "tools/mouse665-windows-retained-637-appearance-evidence.py",
+        "tools/mouse665-windows-retained-642-controls-acceptance.py",
+        "tools/test_mouse665_windows_retained_temperatures.py"
+      ]
+    },
+    "retained638": {
+      "approvedCommit": "bbf3ac1547757cf0cd121252c66d0720795d8937",
+      "paths": [
+        "desktop/mouse-665-windows-retained-638-feedback-smoke.cjs",
+        "tools/mouse665-windows-retained-638-acceptance.py",
+        "tools/test_mouse665_windows_retained638_temperatures.py"
+      ]
+    },
+    "notebookBadge": {
+      "approvedCommit": "d5bd379a8c7db38b434e07202b7fada0d9bf48e8",
+      "paths": [
+        "desktop/mouse/notebook.css",
+        "desktop/mouse/notebook.js",
+        "tools/mouse-notebook-ui-check.cjs"
+      ]
+    }
+  },
+  "codePaths": {
+    ".github/workflows/mouse-windows-ui65.yml": {
+      "group": "ownerTemperatures",
+      "commit": "2bc89cd53079531614bd8b5751049fa47b1debfb",
+      "unionException": true,
+      "gitObject": "0dc2eeb34528c2b86417acc5f3eb4faee6084988",
+      "bytes": 16919,
+      "sha256": "ed4c7a78fe77f4f574e19a8858e8947ac06b98c54e390129a06c61e826f7b8d8"
+    },
+    "desktop/mouse-665-theme-tones.test.cjs": {
+      "group": "runtime643",
+      "commit": "c61f2581b56c9a4ee7b73d35cfe26a9475a62506",
+      "unionException": false,
+      "gitObject": "272f89f3e39059ff1433e8b37662fc424cfcfe99",
+      "bytes": 13254,
+      "sha256": "968225f7a9e6501ba5eb376bb43e6f6a87a0f982d576d150f6053611f53c90cd"
+    },
+    "desktop/mouse-665-windows-retained-643-polish-smoke.cjs": {
+      "group": "runtime643",
+      "commit": "c61f2581b56c9a4ee7b73d35cfe26a9475a62506",
+      "unionException": false,
+      "gitObject": "032b8aae2ca8eca4f9194c2a7a132cb65835d9f6",
+      "bytes": 44185,
+      "sha256": "246bdf3d7fcbaf102202b8b7051cd9077364caa1c1425611037881621ccd8392"
+    },
+    "desktop/mouse-665-windows-window-capture.test.cjs": {
+      "group": "runtime643",
+      "commit": "c61f2581b56c9a4ee7b73d35cfe26a9475a62506",
+      "unionException": false,
+      "gitObject": "1e1746e85f244ad342bf5a05ceeab305cdaf6579",
+      "bytes": 49787,
+      "sha256": "297b3bbb202e88ab65b87040b2e1cad6ca894cd623856d0530b77d0deb6f8714"
+    },
+    "desktop/mouse-config-sync.cjs": {
+      "group": "runtime643",
+      "commit": "c61f2581b56c9a4ee7b73d35cfe26a9475a62506",
+      "unionException": false,
+      "gitObject": "a199ce229e76620195b5e83ac93997dd3ef5d6b8",
+      "bytes": 21231,
+      "sha256": "806ad2291a606e1fa14eef8b2ed2ba74d31b6787e3718c97e980d8b887258eaa"
+    },
+    "desktop/mouse-settings-ui.test.cjs": {
+      "group": "runtime643",
+      "commit": "c61f2581b56c9a4ee7b73d35cfe26a9475a62506",
+      "unionException": false,
+      "gitObject": "d78de94ac6fe75694c9cdd80bf43342493f607ba",
+      "bytes": 65488,
+      "sha256": "2d44a01fc09cb6d96c815864df3789cd4ce7208494eede72b3083b24d7dbea93"
+    },
+    "desktop/mouse-sync-schema.cjs": {
+      "group": "runtime643",
+      "commit": "c61f2581b56c9a4ee7b73d35cfe26a9475a62506",
+      "unionException": false,
+      "gitObject": "b97441ab96a64722cf5668a4e42f5e3f4f41cef4",
+      "bytes": 11038,
+      "sha256": "c8ec1dd4a8afe80541af44d09228bddba2b4f1bbd41e4c8ed26504747f10f3e7"
+    },
+    "desktop/mouse/appearance.js": {
+      "group": "runtime643",
+      "commit": "c61f2581b56c9a4ee7b73d35cfe26a9475a62506",
+      "unionException": false,
+      "gitObject": "bc2a72bfb18fa331331942d40222c555c923108e",
+      "bytes": 22671,
+      "sha256": "a3592478d696d8799dcfa52b13151b42c491ea446e83d33204575d2384599d35"
+    },
+    "desktop/mouse/browser.js": {
+      "group": "runtime643",
+      "commit": "c61f2581b56c9a4ee7b73d35cfe26a9475a62506",
+      "unionException": false,
+      "gitObject": "a8125adcdc23f616b7cf5235b5e58b0697de3664",
+      "bytes": 83930,
+      "sha256": "8e8e951828ea7c6cd80e44c15ee6c0c91d848c4776ae622143e260871c043f0e"
+    },
+    "desktop/mouse/temperature.js": {
+      "group": "runtime643",
+      "commit": "c61f2581b56c9a4ee7b73d35cfe26a9475a62506",
+      "unionException": false,
+      "gitObject": "fe1d898227072568c46b4da79ccc58a2b38ccf71",
+      "bytes": 9298,
+      "sha256": "41337f70349cdd71825d0071a8f3fa1373706b4a048dbf8a7a68ce36f9176051"
+    },
+    "tools/mouse665-windows-retained-643-polish-acceptance.py": {
+      "group": "runtime643",
+      "commit": "c61f2581b56c9a4ee7b73d35cfe26a9475a62506",
+      "unionException": false,
+      "gitObject": "60a082c02f380c500aee704547bd4c94a2e46a1c",
+      "bytes": 50405,
+      "sha256": "006d8649696b76eed38f60f93d26071b5d51b7e4ce3269d4972ed3bd34e8cc9e"
+    },
+    "tools/test_mouse665_windows_polish_restart.py": {
+      "group": "runtime643Counterexample",
+      "commit": "eb92b68e1e81830b8264b4811fcd752422ee8f8b",
+      "unionException": false,
+      "gitObject": "5f5280bca35df5934fdd20214a77c6a9248bec31",
+      "bytes": 10025,
+      "sha256": "14abe17578e81147b8c4ab37c8bb46c095ac606b7aa6edcd6bf1c1de8e2f0a65"
+    },
+    "desktop/mouse-665-windows-owner-smoke.cjs": {
+      "group": "ownerTemperatures",
+      "commit": "2bc89cd53079531614bd8b5751049fa47b1debfb",
+      "unionException": false,
+      "gitObject": "b6046e9e35fe1dfda9c704fd2902e0dd216d6fa4",
+      "bytes": 7304,
+      "sha256": "f8628eef2adabd287c311f3314c1b4c3e91d9725865e40b744258c55796d96ee"
+    },
+    "desktop/mouse-665-windows-owner.test.cjs": {
+      "group": "ownerTemperatures",
+      "commit": "2bc89cd53079531614bd8b5751049fa47b1debfb",
+      "unionException": false,
+      "gitObject": "3c678fa05ed2c2c9d67f18b1a5d5a2d2ee4ff371",
+      "bytes": 17311,
+      "sha256": "d22f1455e56cbc50f8763cba994621269ec8ccf78e03751658f1eab5a6a6c41f"
+    },
+    "desktop/mouse-665-windows-theme-temperatures-smoke.cjs": {
+      "group": "ownerTemperatures",
+      "commit": "2bc89cd53079531614bd8b5751049fa47b1debfb",
+      "unionException": false,
+      "gitObject": "5d8f52637b618d202c85b37e4ee1288133029c34",
+      "bytes": 20116,
+      "sha256": "ac4041b649809c98f8edd38b0ed6e8f3d060e9e2300ee2560b8a47b86dd43249"
+    },
+    "desktop/mouse-665-windows-theme-temperatures-smoke.test.cjs": {
+      "group": "ownerTemperatures",
+      "commit": "2bc89cd53079531614bd8b5751049fa47b1debfb",
+      "unionException": false,
+      "gitObject": "155618103b0b44142dcc3fc8e3cf4d99376a9a66",
+      "bytes": 9262,
+      "sha256": "d89f5a1b2904769509351ecb3549b57c2c30ca26764721ad5e8eaf3b11ac6158"
+    },
+    "desktop/mouse665-windows-build.test.cjs": {
+      "group": "ownerTemperatures",
+      "commit": "2bc89cd53079531614bd8b5751049fa47b1debfb",
+      "unionException": false,
+      "gitObject": "cb33c5a8472cb8ba0c93aa5742f672fd275c8add",
+      "bytes": 2392,
+      "sha256": "4a7f4878d5ee7d2debca9994254cd5112b387546af4331a747c748c9663deeb2"
+    },
+    "tools/mouse665-windows-owner-evidence.py": {
+      "group": "ownerTemperatures",
+      "commit": "2bc89cd53079531614bd8b5751049fa47b1debfb",
+      "unionException": false,
+      "gitObject": "13a98111d890f5e7c7a9068993301e298382b57c",
+      "bytes": 47779,
+      "sha256": "a0223a76a19129f98a3e52af20d1287a5340c79552927d053455397a57ef7083"
+    },
+    "tools/mouse665-windows-owner-native.py": {
+      "group": "ownerTemperatures",
+      "commit": "2bc89cd53079531614bd8b5751049fa47b1debfb",
+      "unionException": false,
+      "gitObject": "fc45a261eb52cd530607c92368a8c9b34d22ab8a",
+      "bytes": 23648,
+      "sha256": "1ebe9545dd325b02e8c3fd36583bc4a3905fdf3681bbe4da4f9ec854a9195d60"
+    },
+    "tools/mouse665-windows-theme-temperatures-evidence.py": {
+      "group": "ownerTemperatures",
+      "commit": "2bc89cd53079531614bd8b5751049fa47b1debfb",
+      "unionException": false,
+      "gitObject": "9b0f3789c8356f02abb934e321bd862f4f6c350d",
+      "bytes": 26421,
+      "sha256": "ea2235ab6168929b268722564ce09adeb40996019757faf38a76dbfef72999a2"
+    },
+    "tools/test_mouse665_windows_owner_evidence.py": {
+      "group": "ownerTemperatures",
+      "commit": "2bc89cd53079531614bd8b5751049fa47b1debfb",
+      "unionException": false,
+      "gitObject": "86fb61643a0f5b9ba0f7b26bc81073b1f404b90b",
+      "bytes": 25131,
+      "sha256": "fe9a27bf457b7c8e012b7a138dd88c3c4ca65b48a1f8558bd7bd5b4434df8f1d"
+    },
+    "tools/test_mouse665_windows_owner_foundation.py": {
+      "group": "ownerTemperatures",
+      "commit": "2bc89cd53079531614bd8b5751049fa47b1debfb",
+      "unionException": true,
+      "gitObject": "0043e32851e836e67178df245f9c9235c9ef4ea5",
+      "bytes": 18317,
+      "sha256": "1493ca88540d9fcb76e8e21b68e6d2be0929de0789670f4a39720a8e37f2a34d"
+    },
+    "tools/test_mouse665_windows_theme_temperatures.py": {
+      "group": "ownerTemperatures",
+      "commit": "2bc89cd53079531614bd8b5751049fa47b1debfb",
+      "unionException": false,
+      "gitObject": "040997a9f67d8f1d7a52ddf2319e95a24ac834aa",
+      "bytes": 22833,
+      "sha256": "d115035d1ebea0f10f8470e46c4664c7802ae3949061e178282ad709234ee99c"
+    },
+    "desktop/mouse-665-windows-retained-637-features-smoke.cjs": {
+      "group": "retained637642",
+      "commit": "2749eb329d923d81a2f6619bde2dcfa2b0f677b7",
+      "unionException": false,
+      "gitObject": "ccaee5be84b7ab6200a0000093d875a2f014c44e",
+      "bytes": 49842,
+      "sha256": "9b8cd2d83a24a1c66a1dae3df052ae8495a676d53cb1ecc31ff0f9540cf930be"
+    },
+    "desktop/mouse-665-windows-retained-637-update-ui-smoke.cjs": {
+      "group": "retained637642",
+      "commit": "2749eb329d923d81a2f6619bde2dcfa2b0f677b7",
+      "unionException": false,
+      "gitObject": "4aea8b13657f8ff771fa3ca853c1153872cb68dc",
+      "bytes": 18955,
+      "sha256": "88da4b7e74363c4931d5d7af13798b2670bc502f21f4949fb7dbec077811f625"
+    },
+    "desktop/mouse-665-windows-retained-642-controls-smoke.cjs": {
+      "group": "retained637642",
+      "commit": "2749eb329d923d81a2f6619bde2dcfa2b0f677b7",
+      "unionException": false,
+      "gitObject": "2db3db07a0f8f034dfe29e3b0a371c9dce2400ae",
+      "bytes": 29667,
+      "sha256": "a3054256d77c17a386e2142d5fb2a64ae19115f23f1a95e1912a30499141f7a4"
+    },
+    "tools/mouse665-windows-native.py": {
+      "group": "retained637642",
+      "commit": "2749eb329d923d81a2f6619bde2dcfa2b0f677b7",
+      "unionException": false,
+      "gitObject": "3cc82ee7743e088b914471ccddc93fd4e8c84db7",
+      "bytes": 28628,
+      "sha256": "650c1700eb3970243630aa7ad91624e45306682c48e36febc8e1a89e3a998131"
+    },
+    "tools/mouse665-windows-retained-637-appearance-evidence.py": {
+      "group": "retained637642",
+      "commit": "2749eb329d923d81a2f6619bde2dcfa2b0f677b7",
+      "unionException": false,
+      "gitObject": "e53ea4ef2946d7bcfdd33981d4fcdf31f43837bb",
+      "bytes": 21085,
+      "sha256": "de87f6a1b4114c9cfcd92487783961a721deb37fc986707e7434131ca07faf12"
+    },
+    "tools/mouse665-windows-retained-642-controls-acceptance.py": {
+      "group": "retained637642",
+      "commit": "2749eb329d923d81a2f6619bde2dcfa2b0f677b7",
+      "unionException": false,
+      "gitObject": "c0fb43311d5fd4c692a850fdda2b0acd3b095314",
+      "bytes": 34094,
+      "sha256": "9a7e154253fad4bd4a81c73d7576ca460cb0344bad67934e8353a216a10200dc"
+    },
+    "tools/test_mouse665_windows_retained_temperatures.py": {
+      "group": "retained637642",
+      "commit": "2749eb329d923d81a2f6619bde2dcfa2b0f677b7",
+      "unionException": false,
+      "gitObject": "f14cea5ba31f531500fd36a10e394a20d3e0639d",
+      "bytes": 24867,
+      "sha256": "7152755881e612c071d458558ec6cff07a6102361b699f930d5035bf6d37d885"
+    },
+    "desktop/mouse-665-windows-retained-638-feedback-smoke.cjs": {
+      "group": "retained638",
+      "commit": "bbf3ac1547757cf0cd121252c66d0720795d8937",
+      "unionException": false,
+      "gitObject": "38fcb741ed897dbc94a4c97ae3527547a87cd8e1",
+      "bytes": 33364,
+      "sha256": "3cad89fe3dbda806f6d8c2bbf179b0d761e4164251836be261cbf8734eee1f98"
+    },
+    "tools/mouse665-windows-retained-638-acceptance.py": {
+      "group": "retained638",
+      "commit": "bbf3ac1547757cf0cd121252c66d0720795d8937",
+      "unionException": false,
+      "gitObject": "10ffcb54c142b558b3a0aa9a658f365853b8d879",
+      "bytes": 50635,
+      "sha256": "79302a26952e45e2d5ec32dcf5955aba7c723d635c53007232b4a7f7aee38a11"
+    },
+    "tools/test_mouse665_windows_retained638_temperatures.py": {
+      "group": "retained638",
+      "commit": "bbf3ac1547757cf0cd121252c66d0720795d8937",
+      "unionException": false,
+      "gitObject": "83a133c0ab6290c3fd696705df6365d61b1c459f",
+      "bytes": 18210,
+      "sha256": "802611f3ea5f99f9af0ee4969a60fd49ff343b6a8ebb184b2dfcb9dd258c814e"
+    },
+    "desktop/mouse/notebook.css": {
+      "group": "notebookBadge",
+      "commit": "d5bd379a8c7db38b434e07202b7fada0d9bf48e8",
+      "unionException": false,
+      "gitObject": "12d171011ab2776e41462822cd64965cd417bda0",
+      "bytes": 12516,
+      "sha256": "b2ba8aaf885592647ff2f37881bb4f3371e4f4ef7aff421cc64b773a93dc4346"
+    },
+    "desktop/mouse/notebook.js": {
+      "group": "notebookBadge",
+      "commit": "d5bd379a8c7db38b434e07202b7fada0d9bf48e8",
+      "unionException": false,
+      "gitObject": "7b8e7590195aa0cd871f5da3b51beac16bf46e57",
+      "bytes": 20771,
+      "sha256": "104393975a1a186b8fce7745dd6232506119863dcb6fb575af93393745eb6ff0"
+    },
+    "tools/mouse-notebook-ui-check.cjs": {
+      "group": "notebookBadge",
+      "commit": "d5bd379a8c7db38b434e07202b7fada0d9bf48e8",
+      "unionException": false,
+      "gitObject": "9eb4f93bd07e900df44c0d0f0bb05599e66fcb15",
+      "bytes": 33016,
+      "sha256": "5eb2f5f56500ee5e4cf6da64e62953d52ba46f1c57b632e7ad020a0fc1bd23a5"
+    }
+  },
+  "unions": {
+    "workflow": {
+      "source5": {
+        "bytes": 16836,
+        "sha256": "cd7a74e66ef2980699226ab9ee089334af706968fe0678d96efde76df5e7e718"
+      },
+      "integrated": {
+        "bytes": 16919,
+        "sha256": "ed4c7a78fe77f4f574e19a8858e8947ac06b98c54e390129a06c61e826f7b8d8"
+      },
+      "removeOnlyTwoTestTokensEqualsEntireSource5Workflow": true,
+      "failureArtifactAndAllOtherWorkflowBytesPreserved": true
+    },
+    "foundation": {
+      "source5Fixture": "a8a25a47d3b7d7974ef8c9e5c96c9d7cde8dde80",
+      "ownerDeadline": "2bc89cd53079531614bd8b5751049fa47b1debfb",
+      "exactDisjointUnion": true,
+      "bytes": 18317,
+      "sha256": "1493ca88540d9fcb76e8e21b68e6d2be0929de0789670f4a39720a8e37f2a34d"
+    }
+  },
+  "treeClosure": {
+    "baseLeaves": 3465,
+    "candidateLeaves": 3561,
+    "changedCodePaths": 36,
+    "newEvidencePaths": 86,
+    "untouchedExistingOutsideApprovedCode": 3439,
+    "noDeletes": true,
+    "authorEvidenceBlobsVerified": 83,
+    "authorEvidence": {
+      "docs/desktop/evidence/mouse665-windows-theme-tones-port/README.md": {
+        "approvedCommit": "2006c714a4a7ece9d34cc61db8a34a2850fbfe97",
+        "gitObject": "20cbe4844376959411db3e5a4f3fa0c985b9dec7"
+      },
+      "docs/desktop/evidence/mouse665-windows-theme-tones-port/assemble_manifest.py": {
+        "approvedCommit": "2006c714a4a7ece9d34cc61db8a34a2850fbfe97",
+        "gitObject": "6bdad599d1b920d9952e57b52e21737d93c534fa"
+      },
+      "docs/desktop/evidence/mouse665-windows-theme-tones-port/candidate.patch": {
+        "approvedCommit": "2006c714a4a7ece9d34cc61db8a34a2850fbfe97",
+        "gitObject": "7847d3f5e7f934960a57a2abad525638a713e895"
+      },
+      "docs/desktop/evidence/mouse665-windows-theme-tones-port/core-port-tracked.patch": {
+        "approvedCommit": "2006c714a4a7ece9d34cc61db8a34a2850fbfe97",
+        "gitObject": "5ccb6a8549c24a89f789aaf44b7c7fe3eeba617d"
+      },
+      "docs/desktop/evidence/mouse665-windows-theme-tones-port/core-port.json": {
+        "approvedCommit": "2006c714a4a7ece9d34cc61db8a34a2850fbfe97",
+        "gitObject": "c615e473d747e3b58a7f38a541b6826c3e819c8a"
+      },
+      "docs/desktop/evidence/mouse665-windows-theme-tones-port/final-candidate.patch": {
+        "approvedCommit": "2006c714a4a7ece9d34cc61db8a34a2850fbfe97",
+        "gitObject": "a63ec5d61243367da832b66f7dfebfb6d113a3e6"
+      },
+      "docs/desktop/evidence/mouse665-windows-theme-tones-port/final-manifest.json": {
+        "approvedCommit": "2006c714a4a7ece9d34cc61db8a34a2850fbfe97",
+        "gitObject": "17b3cd7c14f986a56de66fc7a7dd3e00f9186181"
+      },
+      "docs/desktop/evidence/mouse665-windows-theme-tones-port/independent-peer.json": {
+        "approvedCommit": "2006c714a4a7ece9d34cc61db8a34a2850fbfe97",
+        "gitObject": "e5f60dd2d605f454fb1e8d572b3ed88bdcee3264"
+      },
+      "docs/desktop/evidence/mouse665-windows-theme-tones-port/manifest.json": {
+        "approvedCommit": "2006c714a4a7ece9d34cc61db8a34a2850fbfe97",
+        "gitObject": "c3ca29df638badec79d034ed569537c30a47ae61"
+      },
+      "docs/desktop/evidence/mouse665-windows-theme-tones-port/opening.json": {
+        "approvedCommit": "2006c714a4a7ece9d34cc61db8a34a2850fbfe97",
+        "gitObject": "69885d01e4168d9691cbc17419d2d43c1fcd1845"
+      },
+      "docs/desktop/evidence/mouse665-windows-theme-tones-port/originals-index.json": {
+        "approvedCommit": "2006c714a4a7ece9d34cc61db8a34a2850fbfe97",
+        "gitObject": "653667c14b205fd8867a5f6956ad58cb7cccb820"
+      },
+      "docs/desktop/evidence/mouse665-windows-theme-tones-port/owner-3713-adoption.json": {
+        "approvedCommit": "2006c714a4a7ece9d34cc61db8a34a2850fbfe97",
+        "gitObject": "6b9c7d82a7489dfc825fc320b1113e8bc6fe914e"
+      },
+      "docs/desktop/evidence/mouse665-windows-theme-tones-port/owner-3713-workflow.patch": {
+        "approvedCommit": "2006c714a4a7ece9d34cc61db8a34a2850fbfe97",
+        "gitObject": "e47f8a996b6bfedb0bccede65e0885f04fe081ad"
+      },
+      "docs/desktop/evidence/mouse665-windows-theme-tones-port/port_core.py": {
+        "approvedCommit": "2006c714a4a7ece9d34cc61db8a34a2850fbfe97",
+        "gitObject": "9af6772900c05b4578c33bebd95655f1a62f0a8a"
+      },
+      "docs/desktop/evidence/mouse665-windows-theme-tones-port/preservation-notes.json": {
+        "approvedCommit": "2006c714a4a7ece9d34cc61db8a34a2850fbfe97",
+        "gitObject": "1953405620ce1a166308ee9cd4db5458beb81a26"
+      },
+      "docs/desktop/evidence/mouse665-windows-theme-tones-port/validate-counterexample.py": {
+        "approvedCommit": "2006c714a4a7ece9d34cc61db8a34a2850fbfe97",
+        "gitObject": "093e99a9a6217f4dd71f962cecb4516498028b7f"
+      },
+      "docs/desktop/evidence/mouse665-windows-theme-tones-port/validate-recovery.py": {
+        "approvedCommit": "2006c714a4a7ece9d34cc61db8a34a2850fbfe97",
+        "gitObject": "ef29acfe809e6a988c1cd93fbdea67c995c73b46"
+      },
+      "docs/desktop/evidence/mouse665-windows-theme-tones-port/validate.py": {
+        "approvedCommit": "2006c714a4a7ece9d34cc61db8a34a2850fbfe97",
+        "gitObject": "69eb41b3972bcc6ba620fb5e53485fbc349a5f45"
+      },
+      "docs/desktop/evidence/mouse665-windows-theme-tones-port/validation-attempt1/execution.json": {
+        "approvedCommit": "2006c714a4a7ece9d34cc61db8a34a2850fbfe97",
+        "gitObject": "2cd4d5678d8dbe22ef599b86f4495026ea8c3a15"
+      },
+      "docs/desktop/evidence/mouse665-windows-theme-tones-port/validation-attempt1/inputs-after.json": {
+        "approvedCommit": "2006c714a4a7ece9d34cc61db8a34a2850fbfe97",
+        "gitObject": "d158dc490421b234fc7099af7853021d43c3fd23"
+      },
+      "docs/desktop/evidence/mouse665-windows-theme-tones-port/validation-attempt1/inputs-before.json": {
+        "approvedCommit": "2006c714a4a7ece9d34cc61db8a34a2850fbfe97",
+        "gitObject": "d158dc490421b234fc7099af7853021d43c3fd23"
+      },
+      "docs/desktop/evidence/mouse665-windows-theme-tones-port/validation-attempt1/node-stderr.log": {
+        "approvedCommit": "2006c714a4a7ece9d34cc61db8a34a2850fbfe97",
+        "gitObject": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391"
+      },
+      "docs/desktop/evidence/mouse665-windows-theme-tones-port/validation-attempt1/node-stdout.log": {
+        "approvedCommit": "2006c714a4a7ece9d34cc61db8a34a2850fbfe97",
+        "gitObject": "70e7f2a6cabb52096942acea99b1b9f336e431e7"
+      },
+      "docs/desktop/evidence/mouse665-windows-theme-tones-port/validation-attempt1/python-stderr.log": {
+        "approvedCommit": "2006c714a4a7ece9d34cc61db8a34a2850fbfe97",
+        "gitObject": "abfbc8c7c3d0c90683c517dc8213e7a08a50adb9"
+      },
+      "docs/desktop/evidence/mouse665-windows-theme-tones-port/validation-attempt1/python-stdout.log": {
+        "approvedCommit": "2006c714a4a7ece9d34cc61db8a34a2850fbfe97",
+        "gitObject": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391"
+      },
+      "docs/desktop/evidence/mouse665-windows-theme-tones-port/validation-attempt1/source-reconstruction.json": {
+        "approvedCommit": "2006c714a4a7ece9d34cc61db8a34a2850fbfe97",
+        "gitObject": "36140e81061622a3a077cf809f646c5972f28bdc"
+      },
+      "docs/desktop/evidence/mouse665-windows-theme-tones-port/validation-attempt1/window-capture-tested-source.cjs": {
+        "approvedCommit": "2006c714a4a7ece9d34cc61db8a34a2850fbfe97",
+        "gitObject": "76a22a08885926514f29b810ed6fd6a30a9c496e"
+      },
+      "docs/desktop/evidence/mouse665-windows-theme-tones-port/validation-attempt2/execution.json": {
+        "approvedCommit": "2006c714a4a7ece9d34cc61db8a34a2850fbfe97",
+        "gitObject": "b2916efedea774fa4fd057f0cf2cb72ae0440560"
+      },
+      "docs/desktop/evidence/mouse665-windows-theme-tones-port/validation-attempt2/inputs-after.json": {
+        "approvedCommit": "2006c714a4a7ece9d34cc61db8a34a2850fbfe97",
+        "gitObject": "9efd70117c4b2cce6d124dad35b01c6cbb54eb29"
+      },
+      "docs/desktop/evidence/mouse665-windows-theme-tones-port/validation-attempt2/inputs-before.json": {
+        "approvedCommit": "2006c714a4a7ece9d34cc61db8a34a2850fbfe97",
+        "gitObject": "9efd70117c4b2cce6d124dad35b01c6cbb54eb29"
+      },
+      "docs/desktop/evidence/mouse665-windows-theme-tones-port/validation-attempt2/node-window-capture-stderr.log": {
+        "approvedCommit": "2006c714a4a7ece9d34cc61db8a34a2850fbfe97",
+        "gitObject": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391"
+      },
+      "docs/desktop/evidence/mouse665-windows-theme-tones-port/validation-attempt2/node-window-capture-stdout.log": {
+        "approvedCommit": "2006c714a4a7ece9d34cc61db8a34a2850fbfe97",
+        "gitObject": "90920f02ab26908086c76ddf423563dee8d7210d"
+      },
+      "docs/desktop/evidence/mouse665-windows-theme-tones-port/validation-attempt3/execution.json": {
+        "approvedCommit": "2006c714a4a7ece9d34cc61db8a34a2850fbfe97",
+        "gitObject": "c87e6e1cd796af220957828d1a58cf4d5855a3fa"
+      },
+      "docs/desktop/evidence/mouse665-windows-theme-tones-port/validation-attempt3/inputs-after.json": {
+        "approvedCommit": "2006c714a4a7ece9d34cc61db8a34a2850fbfe97",
+        "gitObject": "b1199dcef6cfce30a76b4122440bcbb4c8596a46"
+      },
+      "docs/desktop/evidence/mouse665-windows-theme-tones-port/validation-attempt3/inputs-before.json": {
+        "approvedCommit": "2006c714a4a7ece9d34cc61db8a34a2850fbfe97",
+        "gitObject": "b1199dcef6cfce30a76b4122440bcbb4c8596a46"
+      },
+      "docs/desktop/evidence/mouse665-windows-theme-tones-port/validation-attempt3/python-old-restart-counterexample-stderr.log": {
+        "approvedCommit": "2006c714a4a7ece9d34cc61db8a34a2850fbfe97",
+        "gitObject": "0e24f558e3ac6f96dbd78851355367d933df0d19"
+      },
+      "docs/desktop/evidence/mouse665-windows-theme-tones-port/validation-attempt3/python-old-restart-counterexample-stdout.log": {
+        "approvedCommit": "2006c714a4a7ece9d34cc61db8a34a2850fbfe97",
+        "gitObject": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391"
+      },
+      "docs/desktop/evidence/mouse665-windows-owner-temperatures-port/README.md": {
+        "approvedCommit": "5ba9b70a89980896ea94e721adfdb609b4b9212d",
+        "gitObject": "75cda90241fef3a8069b781a8396ee910747b9b9"
+      },
+      "docs/desktop/evidence/mouse665-windows-owner-temperatures-port/after-node.log": {
+        "approvedCommit": "5ba9b70a89980896ea94e721adfdb609b4b9212d",
+        "gitObject": "ec2d46f82e5d1976b03f5e39481efcb8d97d3027"
+      },
+      "docs/desktop/evidence/mouse665-windows-owner-temperatures-port/after-source4-owner-failure.log": {
+        "approvedCommit": "5ba9b70a89980896ea94e721adfdb609b4b9212d",
+        "gitObject": "8ce7724b2b341383986b7988c5d592740fbe4e0b"
+      },
+      "docs/desktop/evidence/mouse665-windows-owner-temperatures-port/after-temperatures.log": {
+        "approvedCommit": "5ba9b70a89980896ea94e721adfdb609b4b9212d",
+        "gitObject": "ca7f0aee1e04db4d7c16c4462778516c5cf2536e"
+      },
+      "docs/desktop/evidence/mouse665-windows-owner-temperatures-port/after.json": {
+        "approvedCommit": "5ba9b70a89980896ea94e721adfdb609b4b9212d",
+        "gitObject": "e5cb765c2274e8d0e0b0f652dde78360d445cf22"
+      },
+      "docs/desktop/evidence/mouse665-windows-owner-temperatures-port/before-node.log": {
+        "approvedCommit": "5ba9b70a89980896ea94e721adfdb609b4b9212d",
+        "gitObject": "56a92a5c18357ec2505c967baf4e04927d73158b"
+      },
+      "docs/desktop/evidence/mouse665-windows-owner-temperatures-port/before.json": {
+        "approvedCommit": "5ba9b70a89980896ea94e721adfdb609b4b9212d",
+        "gitObject": "a2b67852f0de7ef5c81d283e9a923babe909f65c"
+      },
+      "docs/desktop/evidence/mouse665-windows-owner-temperatures-port/final-owners.log": {
+        "approvedCommit": "5ba9b70a89980896ea94e721adfdb609b4b9212d",
+        "gitObject": "4f32cf52b66159923db185cf02faa134a2cfaad2"
+      },
+      "docs/desktop/evidence/mouse665-windows-owner-temperatures-port/final-package.log": {
+        "approvedCommit": "5ba9b70a89980896ea94e721adfdb609b4b9212d",
+        "gitObject": "e2cac8e3414c86896778824eac60d92ebb7d35f7"
+      },
+      "docs/desktop/evidence/mouse665-windows-owner-temperatures-port/final.json": {
+        "approvedCommit": "5ba9b70a89980896ea94e721adfdb609b4b9212d",
+        "gitObject": "ffacd2869590fbf2789e7a4a37314c4833405e2f"
+      },
+      "docs/desktop/evidence/mouse665-windows-owner-temperatures-port/receipt.json": {
+        "approvedCommit": "5ba9b70a89980896ea94e721adfdb609b4b9212d",
+        "gitObject": "82c024e7450f9d1801f2f63e33e656e4df1e1ad9"
+      },
+      "docs/desktop/evidence/mouse665-windows-retained-temperatures/README.md": {
+        "approvedCommit": "2bead1d1bf57388a1499034f31aad0d16bc5282f",
+        "gitObject": "f5e903935f08e4f1a1ec0227f23b7e5489b6472f"
+      },
+      "docs/desktop/evidence/mouse665-windows-retained-temperatures/check.py": {
+        "approvedCommit": "2bead1d1bf57388a1499034f31aad0d16bc5282f",
+        "gitObject": "90e5801fe7a1f466d651bc73927855656f3fb26d"
+      },
+      "docs/desktop/evidence/mouse665-windows-retained-temperatures/checks.json": {
+        "approvedCommit": "2bead1d1bf57388a1499034f31aad0d16bc5282f",
+        "gitObject": "e8634b8693e9e1068595abab3df307b2def360b8"
+      },
+      "docs/desktop/evidence/mouse665-windows-retained-temperatures/focused-final.log": {
+        "approvedCommit": "2bead1d1bf57388a1499034f31aad0d16bc5282f",
+        "gitObject": "2d6c0768397c02ced0d39187a6ab72f24826ec0b"
+      },
+      "docs/desktop/evidence/mouse665-windows-retained-temperatures/original-637-flat-assertion.cjs": {
+        "approvedCommit": "2bead1d1bf57388a1499034f31aad0d16bc5282f",
+        "gitObject": "e65a0df435cb64f36f1d2d78aaba593f0c4c259e"
+      },
+      "docs/desktop/evidence/mouse665-windows-retained-temperatures/original-637-flat-assertion.log": {
+        "approvedCommit": "2bead1d1bf57388a1499034f31aad0d16bc5282f",
+        "gitObject": "bc2eb1041befe544e79d6d9f51d87a42de9bd8ba"
+      },
+      "docs/desktop/evidence/mouse665-windows-retained-temperatures/original-637-selected-readiness.cjs": {
+        "approvedCommit": "2bead1d1bf57388a1499034f31aad0d16bc5282f",
+        "gitObject": "eed15354b05b3dbbc37beff36f06703c18cfaa19"
+      },
+      "docs/desktop/evidence/mouse665-windows-retained-temperatures/original-637-selected-readiness.log": {
+        "approvedCommit": "2bead1d1bf57388a1499034f31aad0d16bc5282f",
+        "gitObject": "5e81904a4208ce0ac459ab5edc274b93266b9575"
+      },
+      "docs/desktop/evidence/mouse665-windows-retained-temperatures/original-642-color-readback.cjs": {
+        "approvedCommit": "2bead1d1bf57388a1499034f31aad0d16bc5282f",
+        "gitObject": "c33aa516dbcd97d4b7eaf59f37d5a661e088d448"
+      },
+      "docs/desktop/evidence/mouse665-windows-retained-temperatures/original-642-color-readback.log": {
+        "approvedCommit": "2bead1d1bf57388a1499034f31aad0d16bc5282f",
+        "gitObject": "e9df454fb6762cba97e25ca2e627e27678087749"
+      },
+      "docs/desktop/evidence/mouse665-windows-retained-temperatures/original-642-reader.log": {
+        "approvedCommit": "2bead1d1bf57388a1499034f31aad0d16bc5282f",
+        "gitObject": "b930af1df08086b53de8fe47d5348e5c97754a34"
+      },
+      "docs/desktop/evidence/mouse665-windows-retained-temperatures/original-manifest.json": {
+        "approvedCommit": "2bead1d1bf57388a1499034f31aad0d16bc5282f",
+        "gitObject": "44bafdb07ba43cddd4d8b0d8bb5357fa2422a15b"
+      },
+      "docs/desktop/evidence/mouse665-windows-retained-temperatures/owner-inventory-review.json": {
+        "approvedCommit": "2bead1d1bf57388a1499034f31aad0d16bc5282f",
+        "gitObject": "5bff9c0fae14e316595643c1954e72d912734f64"
+      },
+      "docs/desktop/evidence/mouse665-windows-retained-temperatures/portable-producer-observations.json": {
+        "approvedCommit": "2bead1d1bf57388a1499034f31aad0d16bc5282f",
+        "gitObject": "8eabfce15d5022645ab8ab0c221092c52e3ac9af"
+      },
+      "docs/desktop/evidence/mouse665-windows-retained-temperatures/receipt.json": {
+        "approvedCommit": "2bead1d1bf57388a1499034f31aad0d16bc5282f",
+        "gitObject": "f8ed38785a2a1dc3e24fc0cdd234c81f9042d930"
+      },
+      "docs/desktop/evidence/mouse665-windows-retained-temperatures/retained-runtime-contracts-tap.log": {
+        "approvedCommit": "2bead1d1bf57388a1499034f31aad0d16bc5282f",
+        "gitObject": "b97a431fb39704556c07fb0bc51625cd10c7e404"
+      },
+      "docs/desktop/evidence/mouse665-windows-retained-temperatures/retained-runtime-contracts.log": {
+        "approvedCommit": "2bead1d1bf57388a1499034f31aad0d16bc5282f",
+        "gitObject": "8227e1df00da4fcc96757ee19db44f314857e5cd"
+      },
+      "docs/desktop/evidence/mouse665-windows-retained638-temperatures/README.md": {
+        "approvedCommit": "050b819dd2fe1dd345bb90a1945e35a69b83f8f2",
+        "gitObject": "520658953c1634ab9203b8df1a8236da515cd632"
+      },
+      "docs/desktop/evidence/mouse665-windows-retained638-temperatures/before-historical-readers.log": {
+        "approvedCommit": "050b819dd2fe1dd345bb90a1945e35a69b83f8f2",
+        "gitObject": "a2b7995be84bfb9928be244b4d45b7672bc97c8d"
+      },
+      "docs/desktop/evidence/mouse665-windows-retained638-temperatures/before-node-original.log": {
+        "approvedCommit": "050b819dd2fe1dd345bb90a1945e35a69b83f8f2",
+        "gitObject": "ff6609436776f3816a4e68a28b58016d390c2882"
+      },
+      "docs/desktop/evidence/mouse665-windows-retained638-temperatures/before-node-resolved.log": {
+        "approvedCommit": "050b819dd2fe1dd345bb90a1945e35a69b83f8f2",
+        "gitObject": "bc9c3c5c3b90b93904be1c4f15afdb5eb389b92c"
+      },
+      "docs/desktop/evidence/mouse665-windows-retained638-temperatures/changed-js-syntax.log": {
+        "approvedCommit": "050b819dd2fe1dd345bb90a1945e35a69b83f8f2",
+        "gitObject": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391"
+      },
+      "docs/desktop/evidence/mouse665-windows-retained638-temperatures/changed-python-syntax.log": {
+        "approvedCommit": "050b819dd2fe1dd345bb90a1945e35a69b83f8f2",
+        "gitObject": "5488fa0fffb760a9a10a9397bd6c52a32910d55d"
+      },
+      "docs/desktop/evidence/mouse665-windows-retained638-temperatures/controls.json": {
+        "approvedCommit": "050b819dd2fe1dd345bb90a1945e35a69b83f8f2",
+        "gitObject": "5d5a89e3bf8d97a39abb9a1477d99a2de1c8cf2b"
+      },
+      "docs/desktop/evidence/mouse665-windows-retained638-temperatures/exact-old-producer-negative.log": {
+        "approvedCommit": "050b819dd2fe1dd345bb90a1945e35a69b83f8f2",
+        "gitObject": "da1594c079754e9709112356effb0a48563e4860"
+      },
+      "docs/desktop/evidence/mouse665-windows-retained638-temperatures/exact-old-reader-negative.log": {
+        "approvedCommit": "050b819dd2fe1dd345bb90a1945e35a69b83f8f2",
+        "gitObject": "5b8921138cc182cd704d1c9418ff13d315d905ec"
+      },
+      "docs/desktop/evidence/mouse665-windows-retained638-temperatures/focused-final.log": {
+        "approvedCommit": "050b819dd2fe1dd345bb90a1945e35a69b83f8f2",
+        "gitObject": "8dbd21db5082bdfe6fc9f363700681d99f4fbf97"
+      },
+      "docs/desktop/evidence/mouse665-windows-retained638-temperatures/focused-first-unit-host-failure.log": {
+        "approvedCommit": "050b819dd2fe1dd345bb90a1945e35a69b83f8f2",
+        "gitObject": "8a1d6e2efb4e585edf5d96b89f0253d9f8f67d61"
+      },
+      "docs/desktop/evidence/mouse665-windows-retained638-temperatures/focused-second.log": {
+        "approvedCommit": "050b819dd2fe1dd345bb90a1945e35a69b83f8f2",
+        "gitObject": "5de451b12870a2038f1fe367b49a1882cb6d50b3"
+      },
+      "docs/desktop/evidence/mouse665-windows-retained638-temperatures/receipt.json": {
+        "approvedCommit": "050b819dd2fe1dd345bb90a1945e35a69b83f8f2",
+        "gitObject": "2900cdc88e52bb11a0b894bdec0c77f2fc0cf021"
+      },
+      "docs/desktop/evidence/mouse665-windows-notebook-no-badge/README.md": {
+        "approvedCommit": "0b6090ee7dc8964006db972f6dcd594259b70d40",
+        "gitObject": "28958a95bd6a5e30a198e609e3188b262374ffb6"
+      },
+      "docs/desktop/evidence/mouse665-windows-notebook-no-badge/notebook-core-tests.log": {
+        "approvedCommit": "0b6090ee7dc8964006db972f6dcd594259b70d40",
+        "gitObject": "1834b559cf4daf831e828bd4ec1f8fcd0d1fdcbc"
+      },
+      "docs/desktop/evidence/mouse665-windows-notebook-no-badge/receipt.json": {
+        "approvedCommit": "0b6090ee7dc8964006db972f6dcd594259b70d40",
+        "gitObject": "dcf213f270c96d91220d973f92597942322c813f"
+      },
+      "docs/desktop/evidence/mouse665-windows-notebook-no-badge/test-command.json": {
+        "approvedCommit": "0b6090ee7dc8964006db972f6dcd594259b70d40",
+        "gitObject": "47903dd56db5196714142c40a9baad63fe4a6ebe"
+      },
+      "docs/desktop/evidence/mouse665-windows-owner-temperatures-port/root-peer.json": {
+        "approvedCommit": "5ba9b70a89980896ea94e721adfdb609b4b9212d",
+        "gitObject": "cf52ea7077545ca1f0f91cb769c5aeec04cc25ef"
+      }
+    },
+    "additionalRootPeerDocuments": [
+      "docs/desktop/evidence/mouse665-windows-notebook-no-badge/root-peer.json",
+      "docs/desktop/evidence/mouse665-windows-retained-temperatures/root-peer.json",
+      "docs/desktop/evidence/mouse665-windows-retained638-temperatures/root-peer.json"
+    ]
+  },
+  "mandatoryClosure": {
+    "sourcePathCount": 2196,
+    "inventoryBoundToImmutableTree": true,
+    "approvedCodeSourceBound": 35,
+    "productionFilesPackaged": [
+      "desktop/mouse-665-windows-retained-643-polish-smoke.cjs",
+      "desktop/mouse-config-sync.cjs",
+      "desktop/mouse-sync-schema.cjs",
+      "desktop/mouse/appearance.js",
+      "desktop/mouse/browser.js",
+      "desktop/mouse/temperature.js",
+      "desktop/mouse-665-windows-owner-smoke.cjs",
+      "desktop/mouse-665-windows-theme-temperatures-smoke.cjs",
+      "desktop/mouse-665-windows-retained-637-features-smoke.cjs",
+      "desktop/mouse-665-windows-retained-637-update-ui-smoke.cjs",
+      "desktop/mouse-665-windows-retained-642-controls-smoke.cjs",
+      "desktop/mouse-665-windows-retained-638-feedback-smoke.cjs",
+      "desktop/mouse/notebook.css",
+      "desktop/mouse/notebook.js"
+    ],
+    "pythonTestsAutoDiscovered": [
+      "tools/test_mouse665_windows_polish_restart.py",
+      "tools/test_mouse665_windows_owner_evidence.py",
+      "tools/test_mouse665_windows_owner_foundation.py",
+      "tools/test_mouse665_windows_theme_temperatures.py",
+      "tools/test_mouse665_windows_retained_temperatures.py",
+      "tools/test_mouse665_windows_retained638_temperatures.py"
+    ],
+    "newNodeSuitesExplicit": [
+      "mouse-665-theme-tones.test.cjs",
+      "mouse-665-windows-theme-temperatures-smoke.test.cjs"
+    ],
+    "sourceInventoryUnchanged": true,
+    "buildConfigUnchanged": true,
+    "notebookRendererStillMandatory": true
+  },
+  "actions": {
+    "testsRun": false,
+    "nativeRun": false,
+    "buildRun": false,
+    "integrationEdits": false,
+    "refsChanged": false,
+    "networkMutation": false,
+    "inventoryMetadataReadsOnly": true
+  },
+  "pending": "641 and root combined mandatory/source/native/publication gates are outside this review."
+}

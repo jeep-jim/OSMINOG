@@ -1,0 +1,98 @@
+{
+  "schema": 1,
+  "verdict": "HOLD_INPUT_AND_REQUEST_PREFIX_COMPLETENESS",
+  "reviewer": "/root/owner_fullscreen_restore",
+  "source": "80c234a6dbcadcae319e8167ab5ee4f2de2bef8f",
+  "tree": "e190cc59f6393855391451291a73124cd4ba87e4",
+  "parent": "e0fbd757925a6efc433fb8212f8b53219c975efe",
+  "documents": "d7f009d0d56248060166698b7795d2bd4d7ea5e7",
+  "documentTree": "4332d99589dec32bbf720287b469d89d38aa41e6",
+  "scope": "Independent read-only implementation review of four code paths plus original preserved validation/peer records. One bounded explicitly synthetic exact-reader counterexample experiment; no native input or full suite.",
+  "blockers": [
+    {
+      "id": "native-input-gap-between-cases",
+      "path": "tools/mouse665-windows-gestures-evidence.py",
+      "lines": [
+        366,
+        422,
+        423,
+        432,
+        445,
+        498,
+        519
+      ],
+      "finding": "calibration inputIndex is independently permitted anywhere not consumed; posts are contiguous only within one case; consumed is never required to be the complete new prefix. An otherwise valid owned User32 input at index21 on page-2 between case1 and case2 is accepted when only case2 indices are shifted.",
+      "actualCounterexample": "unclaimed-native-input-between-cases.json"
+    },
+    {
+      "id": "request-gap-between-cases",
+      "path": "tools/mouse665-windows-gestures-evidence.py",
+      "lines": [
+        435,
+        436
+      ],
+      "finding": "previous_request_end <= request_start admits an unclaimed actual-request ledger position between the two new cases. An adjacent-room packet inserted at request index1 is accepted when only case2 request indices are shifted.",
+      "actualCounterexample": "unclaimed-neighbor-request-between-cases.json"
+    }
+  ],
+  "preservedChecks": [
+    "The entire old reader is recovered byte-for-byte by removing the new function block and one mandatory invocation; all13 other old functions and the old verify suffix remain.",
+    "Original inputs() still requires25..300 rows and retains User32 owner/PID/HWND/geometry/event/quiet semantics; no bound increase is present in this Windows proposal.",
+    "Old Node test file is a byte-exact prefix; removing only the new Python fixture/class recovers the old Python file exactly.",
+    "Old image/PNG/pixel/Nora/private/lock/cleanup checks and workflow are unchanged. New strict live-object/document/geometry/return/continuous-tail predicates are present; the reported gap is ledger completeness, not their removal."
+  ],
+  "requiredNarrowFollowup": [
+    "Require first case calibration at native input0 and each subsequent case calibration immediately after the previous complete case input range; require complete consumed prefix.",
+    "Require new request prefix from0 with exact contiguous case ranges.",
+    "Bind the first retained old input to the actual existing pageGesture.calibrationInput after the measured original grid begin.",
+    "Preserve the old25-row minimum for the retained suffix, as the existing generic25-row floor now counts the added prefix and existing later membership checks do not independently establish a disjoint25-row suffix. Keep the global cap300 and all old predicates."
+  ],
+  "nextDistinctGestureLimit": "Portable Node control exercises direct new input after281ms quiet in both directions. Installed producer preserves the later original grid-to-neighbor scenario after switching the fixture back to rooms[0]; no actual Windows run has occurred.",
+  "originalEvidence": {
+    "authorFocusedNode": {
+      "pass": 5,
+      "fail": 0,
+      "rerunByReviewer": false
+    },
+    "authorFocusedPython": {
+      "pass": 4,
+      "fail": 0,
+      "rerunByReviewer": false
+    },
+    "manifestVerifiedMembers": 39,
+    "manifestVerifiedBytes": 1507226,
+    "priorPeerVerdict": "SCOPED_PASS",
+    "priorPeerIsPreservedSeparately": true
+  },
+  "counterexampleScope": "Exact original inputs()+single_view_returns() only; full verify(), PNG/native gates and suites were not executed. Three stored JSONs are synthetic inputs, never native receipts.",
+  "runtimeDependency": "Exact six frozen runtime04250a0 files are retained in d7 and match recorded Git blob/SHA. Candidate80 itself changes only four proof files; integration still requires that runtime or a reviewed compatible successor.",
+  "files": {
+    "inspection.json": {
+      "bytes": 5525,
+      "sha256": "88e4d746303a5b4af0949680ad9ed55b43397c6941337e0d687e8f2678c37d26"
+    },
+    "counterexamples.json": {
+      "bytes": 2697,
+      "sha256": "565f69728e4c635f6fe087db210e8e6ec1a4dc77ecd3708377c909c9af408b64"
+    },
+    "reproduce-gaps.py": {
+      "bytes": 5108,
+      "sha256": "774b640d82ffc2ba9445db8a8daff573640387c346f62f33574c8c320a75e5a1"
+    },
+    "original-manifest-verification.json": {
+      "bytes": 6848,
+      "sha256": "1d8ea779d0ff88048cf01619c2bd7a393f3ce2c81962b0cd2b2768ef40c09739"
+    }
+  },
+  "actualWindowsExecution": false,
+  "nativeAccepted": false,
+  "sourceAccepted": false,
+  "publicationAllowed": false,
+  "codeEdited": false,
+  "externalAuthorRepositoryTouched": false,
+  "revises": {
+    "file": "receipt-80-hold.json",
+    "sha256": "69ef199b2baf0c19bbb5febff0a5dc54c9e5fd0a99d455a68cec793fd35b61c9",
+    "reason": "Correct source line locators from direct rg output; findings, original counterexamples, verdict and every scope limit unchanged."
+  }
+}

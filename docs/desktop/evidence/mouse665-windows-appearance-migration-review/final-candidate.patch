@@ -1,0 +1,1201 @@
+diff --git a/tools/fixtures/mouse665-windows-appearance56.json b/tools/fixtures/mouse665-windows-appearance56.json
+new file mode 100644
+index 00000000..c3cf9952
+--- /dev/null
++++ b/tools/fixtures/mouse665-windows-appearance56.json
+@@ -0,0 +1,552 @@
++{
++  "schema": 1,
++  "purpose": "Immutable public56 source and explicit modeled regression observations; never native acceptance",
++  "predecessor": {
++    "source": "c258f519821f5d3240463145c27f5c893dbf83a2",
++    "tag": "mouse-windows-v6.0.56-x64",
++    "package": "Mouse-Browser-6.0.56-Windows-x64.exe",
++    "size": 123386906,
++    "sha256": "baa29c268f0dbe51eea00318dfb4e0529e042a2eae4e6173e0d4f88013fafb3a"
++  },
++  "appearance": {
++    "commit": "c258f519821f5d3240463145c27f5c893dbf83a2",
++    "path": "desktop/mouse/appearance.js",
++    "size": 15016,
++    "sha256": "5efb3b2693f8ed7f40d6c9ef03955967b89b4d61b467dbe0a07e81cb6b236399",
++    "blob": "877ad6b9521e0448513a318aa5e0ec90013572d4",
++    "text": "'use strict';\n(function(root){\n const KEY='mouseAppearance';\n // 55 / 100 maps to byte 212 (#D4), the default requested for dark text.\n const DEFAULTS=Object.freeze({paneMode:'rounded',whiteTone:55});\n const TONE_DEFAULTS=Object.freeze({whiteTemperature:0,blackTone:55,blackTemperature:0});\n const preset=(id,label,labelEn,values)=>Object.freeze({id,label,labelEn,values:Object.freeze(values)});\n const TONE_PRESETS=Object.freeze({\n  white:Object.freeze([preset('soft','Мягкий','Soft',{whiteTone:55,whiteTemperature:0}),preset('pure','Чистый','Pure',{whiteTone:100,whiteTemperature:0}),preset('paper','Бумажный','Paper',{whiteTone:80,whiteTemperature:50}),preset('warm','Тёплый','Warm',{whiteTone:55,whiteTemperature:100}),preset('cool','Холодный','Cool',{whiteTone:75,whiteTemperature:-70})]),\n  black:Object.freeze([preset('classic','Классический','Classic',{blackTone:55,blackTemperature:0}),preset('deep','Глубокий','Deep',{blackTone:0,blackTemperature:0}),preset('graphite','Графит','Graphite',{blackTone:85,blackTemperature:0}),preset('warm','Тёплый','Warm',{blackTone:55,blackTemperature:75}),preset('cool','Холодный','Cool',{blackTone:55,blackTemperature:-75})])\n });\n const THEMES=Object.freeze(['light','dark']),SURFACES=Object.freeze(['top','bottom','workspace']);\n const surface=(color,endColor,mode='solid',opacity=100,angle=135)=>Object.freeze({mode,color,endColor,angle,opacity});\n const SURFACE_DEFAULTS=Object.freeze({\n  light:Object.freeze({top:surface('#FFFFFF','#F3F5F9','gradient',94,180),bottom:surface('#FFFFFF','#F3F5F9','gradient',94,180),workspace:surface('#C7CFDF','#DCE4F2')}),\n  dark:Object.freeze({top:surface('#19212E','#10151E','gradient',94,180),bottom:surface('#19212E','#10151E','gradient',94,180),workspace:surface('#354357','#263348')})\n });\n const plain=value=>!!value&&typeof value==='object'&&!Array.isArray(value);\n const hex=value=>typeof value==='string'&&/^#[\\da-f]{6}$/i.test(value)?value.toUpperCase():null;\n function normalizeTones(value){\n  const out={};if(!plain(value))return out;\n  for(const[key,fallback]of Object.entries(TONE_DEFAULTS)){const low=key==='blackTone'?0:-100,n=Number.isFinite(value[key])?Math.round(Math.max(low,Math.min(100,value[key]))):fallback;if(n!==fallback)out[key]=n;}\n  return out;\n }\n function validTones(value){return plain(value)&&Object.entries(value).every(([key,n])=>Object.hasOwn(TONE_DEFAULTS,key)&&Number.isInteger(n)&&n>=(key==='blackTone'?0:-100)&&n<=100);}\n function normalizeSurface(value,fallback){\n  value=plain(value)?value:{};\n  return{mode:['solid','gradient'].includes(value.mode)?value.mode:fallback.mode,color:hex(value.color)||fallback.color,endColor:hex(value.endColor)||fallback.endColor,angle:Number.isFinite(value.angle)?Math.round(Math.max(0,Math.min(359,value.angle))):fallback.angle,opacity:Number.isFinite(value.opacity)?Math.round(Math.max(0,Math.min(100,value.opacity))):fallback.opacity};\n }\n function normalizeSurfaces(value){\n  const out={};if(!plain(value))return out;\n  for(const theme of THEMES){if(!plain(value[theme]))continue;const configured={};for(const name of SURFACES)if(plain(value[theme][name]))configured[name]=normalizeSurface(value[theme][name],SURFACE_DEFAULTS[theme][name]);if(Object.keys(configured).length)out[theme]=configured;}\n  return out;\n }\n function normalize(value){\n  const settings={paneMode:value?.paneMode==='square'?'square':'rounded',whiteTone:typeof value?.whiteTone==='number'&&Number.isFinite(value.whiteTone)?Math.round(Math.max(0,Math.min(100,value.whiteTone))):DEFAULTS.whiteTone},surfaces=normalizeSurfaces(value?.surfaces),tones=normalizeTones(value?.tones);\n  if(Object.keys(surfaces).length)settings.surfaces=surfaces;if(Object.keys(tones).length)settings.tones=tones;return settings;\n }\n function color(value){const n=normalize({whiteTone:value}).whiteTone,hex=Math.round(160+95*n/100).toString(16).padStart(2,'0').toUpperCase();return'#'+hex.repeat(3);}\n function toneSettings(value){const settings=normalize(value);return{whiteTone:settings.whiteTone,...TONE_DEFAULTS,...settings.tones};}\n function toneChanges(current,changes){\n  if(!plain(changes)||!Object.keys(changes).length||Object.entries(changes).some(([key,n])=>!['whiteTone',...Object.keys(TONE_DEFAULTS)].includes(key)||!Number.isInteger(n)||n<(['whiteTone','blackTone'].includes(key)?0:-100)||n>100))throw Error('Некорректные оттенки');\n  const next={...toneSettings(current),...changes};return{whiteTone:next.whiteTone,tones:normalizeTones(next)};\n }\n function tonePreset(current,kind,id){const item=TONE_PRESETS[kind]?.find(value=>value.id===id);if(!item)throw Error('Неизвестный оттенок');return toneChanges(current,item.values);}\n function pageTone(value,theme){if(!THEMES.includes(theme))throw Error('Некорректная тема');const settings=normalize(value);return{theme,whiteTone:settings.whiteTone,...(settings.tones?{tones:{...settings.tones}}:{})};}\n function gap(value){return normalize(value).paneMode==='square'?1:6;}\n function read(storage){try{return normalize(JSON.parse((storage||root.localStorage).getItem(KEY)));}catch{return{...DEFAULTS};}}\n function getSurface(value,theme,name){if(!THEMES.includes(theme)||!SURFACES.includes(name))throw Error('Некорректная поверхность');return normalizeSurface(value?.surfaces?.[theme]?.[name],SURFACE_DEFAULTS[theme][name]);}\n const rgb=value=>value.slice(1).match(/../g).map(n=>parseInt(n,16));\n const rgba=(value,opacity)=>'rgba('+rgb(value).join(', ')+', '+opacity/100+')';\n function surfaceCSS(value){const s=normalizeSurface(value,SURFACE_DEFAULTS.light.top),start=rgba(s.color,s.opacity);return s.mode==='gradient'?'linear-gradient('+s.angle+'deg in srgb, '+start+', '+rgba(s.endColor,s.opacity)+')':start;}\n const linear=n=>{n/=255;return n<=.04045?n/12.92:Math.pow((n+.055)/1.055,2.4);};\n const luminance=value=>{const v=rgb(value).map(linear);return .2126*v[0]+.7152*v[1]+.0722*v[2];};\n const contrast=(a,b)=>{const x=luminance(a),y=luminance(b);return(Math.max(x,y)+.05)/(Math.min(x,y)+.05);};\n const toHex=channels=>'#'+channels.map(n=>Math.round(n).toString(16).padStart(2,'0')).join('').toUpperCase();\n const clampByte=n=>Math.max(0,Math.min(255,n));\n function whiteTemperature(value,temperature){const weight=Math.abs(temperature)/100,offsets=temperature>=0?[0,-14,-32]:[-24,-10,0];return toHex(rgb(value).map((n,i)=>clampByte(n+offsets[i]*weight)));}\n function whiteColor(value){const settings=toneSettings(value);return whiteTemperature(color(settings.whiteTone),settings.whiteTemperature);}\n function blackColor(value){\n  const settings=toneSettings(value),n=settings.blackTone,base=[23,32,51].map(channel=>n<=55?channel*n/55:channel+(80-channel)*(n-55)/45),weight=Math.abs(settings.blackTemperature)/100*Math.min(1,n/55),offsets=settings.blackTemperature>=0?[14,2,-19]:[-10,-3,12];\n  return toHex(base.map((channel,i)=>clampByte(channel+offsets[i]*weight)));\n }\n function themePalette(value,theme){\n  const tones=toneSettings(value),light=theme==='light',active=light?tones.whiteTemperature!==0:tones.blackTone!==55||tones.blackTemperature!==0;\n  if(!THEMES.includes(theme)||!active)return null;\n  const defaults=light?{bg:'#F3F5F9',panel:'#FFFFFF',button:'#E9EDF5',hover:'#DCE4F2',line:'#C7CFDF',seam:'#C7CFDF'}:{bg:'#10151E',panel:'#19212E',button:'#263348',hover:'#34455E',line:'#43536B',seam:'#354357'};\n  const shift=tones.blackTone<55?-16*(55-tones.blackTone)/55:10*(tones.blackTone-55)/45,weight=Math.abs(tones.blackTemperature)/100,offsets=tones.blackTemperature>=0?[9,2,-9]:[-5,-2,8];\n  return Object.fromEntries(Object.entries(defaults).map(([key,base])=>[key,light?whiteTemperature(base,tones.whiteTemperature):toHex(rgb(base).map((n,i)=>clampByte(n+shift+offsets[i]*weight)))]));\n }\n function surfaceSample(value,theme,name,fraction=.5){\n  const s=getSurface(value,theme,name),a=rgb(s.color),b=rgb(s.mode==='gradient'?s.endColor:s.color),base=rgb(themePalette(value,theme)?.bg||(theme==='dark'?'#10151E':'#F3F5F9')),p=Math.max(0,Math.min(1,Number.isFinite(fraction)?fraction:.5)),alpha=s.opacity/100;\n  return toHex(a.map((n,i)=>(n+(b[i]-n)*p)*alpha+base[i]*(1-alpha)));\n }\n const dimColor=(value,dim)=>toHex(rgb(value).map(n=>n*(1-(Number.isFinite(dim)?Math.max(0,Math.min(1,dim)):0))));\n function workspaceColor(value,theme,{dim=0}={}){if(THEMES.includes(theme)&&value?.surfaces?.[theme]?.workspace)return dimColor(surfaceSample(value,theme,'workspace'),dim);}\n function workspaceGradient(value,theme,bounds,{dim=0}={}){\n  if(!THEMES.includes(theme)||!value?.surfaces?.[theme]?.workspace||!bounds)return;\n  const s=getSurface(value,theme,'workspace'),{x,y,width,height}=bounds;\n  if(s.mode!=='gradient'||![x,y,width,height].every(Number.isFinite)||width<1||height<1)return;\n  const radians=s.angle*Math.PI/180,dx=Math.sin(radians),dy=-Math.cos(radians),length=Math.abs(width*dx)+Math.abs(height*dy),cx=x+width/2,cy=y+height/2;\n  return{x0:cx-dx*length/2,y0:cy-dy*length/2,x1:cx+dx*length/2,y1:cy+dy*length/2,start:dimColor(surfaceSample(value,theme,'workspace',0),dim),end:dimColor(surfaceSample(value,theme,'workspace',1),dim)};\n }\n function surfaceInk(value,theme,name){\n  const dark=blackColor(value),light=whiteColor(value),samples=[0,.25,.5,.75,1].map(p=>surfaceSample(value,theme,name,p)),darkScore=Math.min(...samples.map(s=>contrast(dark,s))),lightScore=Math.min(...samples.map(s=>contrast(light,s))),isLight=lightScore>darkScore;\n  return{ink:isLight?light:dark,control:isLight?'rgba(16, 23, 35, 0.96)':'rgba(248, 250, 255, 0.96)',hover:isLight?'#263348':'#FFFFFF',line:isLight?'rgba(220, 232, 250, 0.27)':'rgba(30, 52, 86, 0.23)',focus:isLight?'#9BCBFF':'#155EBB',scheme:isLight?'dark':'light'};\n }\n function setStyle(target,name,value){if(target.style.getPropertyValue(name)!==value)target.style.setProperty(name,value);}\n function clearStyle(target,name){if(target.style.getPropertyValue(name))target.style.removeProperty?target.style.removeProperty(name):target.style.setProperty(name,'');}\n function apply(value,target=root.document?.documentElement){\n  const settings=normalize(value);if(!target)return settings;\n  if(target.dataset.paneMode!==settings.paneMode)target.dataset.paneMode=settings.paneMode;\n  const text=whiteColor(settings);if(target.style.getPropertyValue('--text-primary')!==text)target.style.setProperty('--text-primary',text);\n  setStyle(target,'--text-black',blackColor(settings));const tones=toneSettings(settings);\n  if(tones.blackTone!==55||tones.blackTemperature!==0)target.dataset.toneBlack='custom';else delete target.dataset.toneBlack;\n  if(tones.whiteTemperature!==0)target.dataset.toneWhite='custom';else delete target.dataset.toneWhite;\n  const theme=target.dataset.theme==='dark'?'dark':'light';\n  const palette=themePalette(settings,theme);if(palette)target.dataset.toneSurfaces='custom';else delete target.dataset.toneSurfaces;\n  for(const key of ['bg','panel','button','hover','line']){if(palette)setStyle(target,'--mouse-tone-'+key,palette[key]);else clearStyle(target,'--mouse-tone-'+key);}\n  for(const name of SURFACES){\n   const active=!!settings.surfaces?.[theme]?.[name],key='surface'+name[0].toUpperCase()+name.slice(1),prefix='--mouse-'+name;\n   if(active){target.dataset[key]='custom';setStyle(target,prefix+'-background',surfaceCSS(getSurface(settings,theme,name)));if(name!=='workspace'){const palette=surfaceInk(settings,theme,name);target.dataset[key+'Scheme']=palette.scheme;for(const[k,v]of Object.entries(palette))setStyle(target,prefix+'-'+k,v);}}\n   else{delete target.dataset[key];delete target.dataset[key+'Scheme'];for(const prop of ['background','ink','control','hover','line','focus','scheme'])clearStyle(target,prefix+'-'+prop);}\n  }\n  if(settings.surfaces?.[theme]?.workspace)setStyle(target,'--mouse-grid-seam',surfaceSample(settings,theme,'workspace'));else if(palette)setStyle(target,'--mouse-grid-seam',palette.seam);else clearStyle(target,'--mouse-grid-seam');\n  return settings;\n }\n function validSurfaces(value){\n  if(!plain(value)||Object.keys(value).some(key=>!THEMES.includes(key)))return false;\n  for(const [theme,surfaces]of Object.entries(value)){\n   if(!plain(surfaces)||Object.keys(surfaces).some(key=>!SURFACES.includes(key)))return false;\n   for(const s of Object.values(surfaces))if(!plain(s)||Object.keys(s).length!==5||Object.keys(s).some(key=>!['mode','color','endColor','angle','opacity'].includes(key))||!['solid','gradient'].includes(s.mode)||!hex(s.color)||!hex(s.endColor)||!Number.isInteger(s.angle)||s.angle<0||s.angle>359||!Number.isInteger(s.opacity)||s.opacity<0||s.opacity>100)return false;\n  }return true;\n }\n function changeSurface(current,theme,name,changes){\n  if(!THEMES.includes(theme)||!SURFACES.includes(name)||!plain(changes)||!Object.keys(changes).length||Object.keys(changes).some(key=>!['mode','color','endColor','angle','opacity'].includes(key)))throw Error('Некорректные настройки поверхности');\n  const surfaces=normalizeSurfaces(current?.surfaces);surfaces[theme]={...surfaces[theme],[name]:{...getSurface(current,theme,name),...changes}};\n  if(!validSurfaces(surfaces))throw Error('Некорректные настройки поверхности');return{surfaces};\n }\n function resetSurfaces(current,theme){if(!THEMES.includes(theme))throw Error('Некорректная тема');const surfaces=normalizeSurfaces(current?.surfaces);delete surfaces[theme];return{surfaces};}\n function update(current,changes,{privateMode=false,target=root.document?.documentElement,storage}={}){\n  if(!changes||typeof changes!=='object'||Array.isArray(changes)||!Object.keys(changes).length)throw Error('Некорректные настройки внешнего вида');\n  for(const [key,value]of Object.entries(changes))if(key==='paneMode'?!['rounded','square'].includes(value):key==='whiteTone'?!Number.isInteger(value)||value<0||value>100:key==='surfaces'?!validSurfaces(value):key==='tones'?!validTones(value):true)throw Error('Некорректные настройки внешнего вида');\n  const settings=apply({...normalize(current),...changes},target);let persisted=null;\n  // The shell survives a switch into incognito. Never write its normal-profile\n  // localStorage from that private view; returning reloads the saved choice.\n  if(!privateMode){try{(storage||root.localStorage).setItem(KEY,JSON.stringify(settings));persisted=true;}catch{persisted=false;}}\n  return{settings,persisted};\n }\n const api=Object.freeze({KEY,DEFAULTS,TONE_DEFAULTS,TONE_PRESETS,THEMES,SURFACES,SURFACE_DEFAULTS,normalize,normalizeTones,validTones,toneSettings,toneChanges,tonePreset,whiteColor,blackColor,pageTone,themePalette,normalizeSurfaces,getSurface,surfaceCSS,surfaceSample,workspaceColor,workspaceGradient,surfaceInk,changeSurface,resetSurfaces,color,gap,read,apply,update});\n if(typeof module==='object'&&module.exports)module.exports=api;\n else{root.MouseAppearance=api;apply(read());}\n})(globalThis);\n"
++  },
++  "setAppearance": {
++    "commit": "c258f519821f5d3240463145c27f5c893dbf83a2",
++    "path": "desktop/mouse/browser.js",
++    "size": 76755,
++    "sha256": "09b07cafde1982a6e9a339fdd99e309d733631a567266d35290deecd8cb4c72d",
++    "blob": "fe835f87c64cc1686e805e6807afc95f1de4cdc7",
++    "selectedSize": 838,
++    "selectedSha256": "961ae500d231c8f4d4074fe69a525d9c59c11c9755dd88adc3a0c06ee52058ff",
++    "text": " function setAppearance(changes){const previous=m.appearance,result=MouseAppearance.update(previous,changes,{privateMode:m.privateMode!==false});m.appearance=result.settings;settingsUI?.sync();toneUI?.sync();void N.appearance?.(MouseAppearance.pageTone(m.appearance,m.theme)).catch(e=>setStatus(e.message));if(previous.paneMode!==m.appearance.paneMode||JSON.stringify(previous.surfaces)!==JSON.stringify(m.appearance.surfaces)||JSON.stringify(previous.tones)!==JSON.stringify(m.appearance.tones)){chromeControls?.round();requestLayout();}if(result.persisted===false)setStatus(m.locale==='en'?'The appearance changed for this session, but could not be saved.':'Вид изменён для текущего сеанса, но сохранить настройку не удалось.');if(m.ready)save('appearance');return m.appearance;}\n"
++  },
++  "originalReaders": {
++    "profileCompute": {
++      "commit": "2006c714a4a7ece9d34cc61db8a34a2850fbfe97",
++      "path": "tools/mouse665-windows-upgrade-evidence.py",
++      "size": 11689,
++      "sha256": "e0d01b681999c6539d401c47c5f7f13199008fadaf9f2d2a9cd16775e089fb0e",
++      "blob": "aa36aabfdbb35f20089da784bed3dcdb78e65d42",
++      "function": "compute",
++      "startLine": 156,
++      "endLine": 175,
++      "selectedSize": 1459,
++      "selectedSha256": "6146204162a1893e9efa54b1bba3151133a1fc1447f19bedb7090afe4983df41",
++      "text": "def compute(directory, package):\n    directory, package = Path(directory), Path(package)\n    base.need(directory.is_dir() and not directory.is_symlink(), 'ordinary Windows56 upgrade directory required')\n    for file in directory.rglob('*'):\n        base.need(not file.is_symlink(), 'linked upgrade evidence')\n        if file.is_file():\n            base.need(file.stat().st_nlink == 1 and 0 <= file.stat().st_size <= 64 * 1024**2, 'ordinary bounded upgrade evidence')\n            if file.suffix == '.json':\n                strict_json(file.read_text(encoding='utf-8'))\n    candidate = U.candidate_identity(package)\n    result = base.verify(directory, 'win32', U.OLD_VERSION, candidate)\n    raw = strict_json((directory / 'mouse-637-update-button-native.json').read_text(encoding='utf-8'))\n    base.need(raw.get('oldProcess', {}).get('installerSha256') == U.INSTALLER_SHA256,\n              'published Windows56 installer module differs')\n    base.need(result.get('from') == U.OLD_VERSION and result.get('to') == U.VERSION\n              and result.get('platform') == 'win32' and result.get('publicChannelDownloadVerified') is False,\n              'actual published Windows56 to64 raw acceptance scope differs')\n    return {'schema': 1, 'status': 'PASS', **result, 'passed': True, 'actual56Upgrade': True,\n            'physicalUserDeviceVerified': False, 'predecessorInstallerBlob': U.INSTALLER_BLOB,\n            'predecessorInstallerSha256': U.INSTALLER_SHA256}\n"
++    },
++    "accountVerifyFacts": {
++      "commit": "2006c714a4a7ece9d34cc61db8a34a2850fbfe97",
++      "path": "tools/mouse665-windows-account-upgrade-evidence.py",
++      "size": 27007,
++      "sha256": "ca882c5bc3d5c2b61bc9ef88093b39398b70287d96df809c0b88ac0ef5961a55",
++      "blob": "af17f4ddf2d7e889c70cd9e86383f7960656ecd8",
++      "function": "verify_facts",
++      "startLine": 162,
++      "endLine": 232,
++      "selectedSize": 9384,
++      "selectedSha256": "de635a65e6289fc5a8b3f9db8ccabf230982f9dc38ea6976f0a65a910b5647d8",
++      "text": "def verify_facts(summary, old, new, fixture, binding, execution):\n    for expected in (binding, execution):\n        need(set(expected) == {'sha', 'runId', 'attempt'} and re.fullmatch(r'[a-f0-9]{40}', expected.get('sha', ''))\n             and re.fullmatch(r'[1-9][0-9]*', str(expected.get('runId', ''))) and re.fullmatch(r'[1-9][0-9]*', str(expected.get('attempt', ''))), 'exact source/run/attempt required')\n    for row in (summary, old, new, fixture):\n        no_secrets(row)\n    need(type(summary.get('schema')) is int and summary['schema'] == 1 and summary.get('version') == '6.0.65' and summary.get('platform') == 'win32' and summary.get('arch') == 'x64' and summary.get('passed') is True and summary.get('actualSignedIn56Upgrade') is True, 'signed upgrade summary did not pass')\n    need(summary.get('fixtureOnly') is True and summary.get('actualInstalled') is True and summary.get('physicalUserDeviceVerified') is False, 'fixture scope must remain explicit')\n    need(summary.get('source') == binding and summary.get('execution') == execution, 'source/execution binding differs')\n    need(summary.get('installed') == summary.get('installed65'), 'migration payload differs from the exact installed65 feature identity')\n    identity(summary['package']); need(summary['package']['name'] == PACKAGE and summary.get('baseline') == BASELINE, 'package or immutable56 predecessor differs')\n    old_package = {key: BASELINE[key] for key in ('name', 'size', 'sha256')}\n    origin = fixture.get('origin', '')\n    need(re.fullmatch(r'http://127\\.0\\.0\\.1:[1-9][0-9]{0,4}', origin), 'owned loopback identity origin required')\n    need(type(fixture.get('schema')) is int and fixture['schema'] == 1 and fixture.get('version') == '6.0.65' and fixture.get('fixtureOnly') is True and fixture.get('completed') is True\n         and type(fixture.get('persistentDeviceSessions')) is int and fixture['persistentDeviceSessions'] == 1, 'actual identity fixture incomplete')\n    need(SHA.fullmatch(fixture.get('issuerSha256', '')) and fixture.get('activeSessions', 0) > 0, 'signed-in device session not retained')\n    for raw, mode, version, package_fact, installed in ((old, 'write', '6.0.56', old_package, summary['installed56']), (new, 'read', '6.0.65', summary['package'], summary['installed65'])):\n        need(type(raw.get('schema')) is int and raw['schema'] == 1 and raw.get('fixtureOnly') is True and raw.get('physicalUserInputVerified') is False and raw.get('ok') is True, 'actual installed fixture did not pass')\n        need(raw.get('mode') == mode and raw.get('version') == version and raw.get('platform') == 'win32' and raw.get('arch') == 'x64', 'native version/platform/mode differs')\n        need(raw.get('source') == binding and raw.get('execution') == execution and raw.get('package') == package_fact and raw.get('installed') == installed, 'native bytes/source binding differs')\n        need(raw.get('identity') == {'version': version, 'platform': 'win32', 'arch': 'x64', 'test': True}, 'actual native preload identity differs')\n        for name, key in (('executable', 'executableSha256'), ('asar', 'asarSha256'), ('nativeAddon', 'nativeAddonSha256')):\n            observed = raw['installedObserved'][name]; blob(observed)\n            need(SHA.fullmatch(installed.get(key, '')) and observed['sha256'] == installed[key], 'native installed bytes differ')\n        process(raw['process']); need(raw.get('nativeExit') == {'code': 0, 'signal': None}, 'real successful installed exit missing')\n        need(raw['startedAt'] <= raw['process']['observedAt'] < raw['completedAt'], 'native lifecycle chronology differs')\n        blob(raw['workspaceClosed']); blob(raw['primaryClosed'])\n    need(instance(old['process']['processIdentity']) != instance(new['process']['processIdentity']) and summary['installed56']['asarSha256'] != summary['installed65']['asarSha256'], 'actual package/process replacement missing')\n    owner = old['account']['accountId']; need(type(owner) is int and owner > 1, 'actual owned fixture account missing')\n    account(old['account'], owner); account(new['account'], owner); account(new['accountAfter'], owner)\n    need(windows_path(old['directory']) == windows_path(new['directory']) == windows_path(ntpath.join(old['profileBase'], 'mouse-accounts', str(owner))) and windows_path(old['profileBase']) == windows_path(new['profileBase']), 'signed-in56 storage directory moved')\n    need(old['selector']['accountId'] == new['selector']['accountId'] == owner and old['selector']['version'] in (1, 2, 3), 'real predecessor account selector missing')\n    for raw in (old, new):\n        need(raw.get('vaultBefore') == {'configured': True, 'accountBound': True, 'accountId': owner, 'unlocked': False}, 'existing account vault did not start locked')\n        for key in ('primaryBefore', 'primaryClosed'):\n            blob(raw[key]); need(raw[key].get('format') == 1 and raw[key].get('accountId') == owner, 'real v1 account-bound vault required')\n    registration = old['registration']; need(registration['accountId'] == owner and registration['originalExit'] == {'code': 0, 'signal': None} and registration['relaunchedQuitObserved'] is True, 'actual56 registration/relaunch incomplete')\n    process(registration['original']); process(registration['relaunched'])\n    need(len({instance(row['processIdentity']) for row in (registration['original'], registration['relaunched'], old['process'], new['process'])}) == 4, 'distinct56 registration/relaunch/seed and65 processes required')\n    for key in ('before', 'after'):\n        pages(old[key], origin)\n    for key in ('cold', 'after'):\n        pages(new[key], origin)\n    need(old['before'] == old['after'] and new['cold'] == new['after'], 'password save/reveal replaced a live chat document')\n    need(persisted_pages(old['after']) == persisted_pages(new['cold']), 'cold signed profile lost tabs, cookies or local data')\n    need(all(a['targetId'] != b['targetId'] and a['timeOrigin'] != b['timeOrigin'] for a, b in zip(old['after'], new['cold'])), 'cold browser documents were not observed')\n    need(old['roomsBefore'] == old['roomsAfter'] == new['coldRooms'] == new['roomsAfter'], 'signed profile rooms/layout changed')\n    need(old['markerSha256'] == new['markerSha256'] and all(row['localSha256'] == old['markerSha256'] for row in old['after'] + new['cold']), 'owned persistent data marker differs')\n    save_offer(old['saved'], locked=False, origin=origin, username='mouse665-upgrade-old')\n    save_offer(new['savedWhileLocked'], locked=True, origin=origin, username='mouse665-upgrade-new')\n    need(new['primaryBefore'] == old['primaryClosed'] == new['primaryAfterLockedSave'], 'encrypted legacy primary changed before explicit key')\n    replacement = summary['replacement']; closed = {key: old['primaryClosed'][key] for key in ('size', 'sha256')}\n    need(replacement['before'] == replacement['after'] == closed and replacement['accountId'] == owner and replacement['directory'] == old['directory'], 'closed v1 vault package-boundary proof differs')\n    need(new['noAutomaticAuth'] == {'login': False, 'unlock': False, 'welcomeTargets': 0}, 'cold signed-in startup displayed authentication UI')\n    denied, reconnected = summary['coldNetworkDeniedAt'], new['networkEnabled']\n    need(old['completedAt'] <= replacement['at'] <= denied <= new['startedAt'] <= new['coldAt'] <= reconnected['at'] < new['completedAt'], 'cold network-independent owner chronology differs')\n    need(reconnected['deny'] is False and new['controls'] == [reconnected] and old['controls'] == [], 'unexpected fixture network control sequence')\n    controls = fixture.get('controls', [])\n    need(len(controls) == 2 and controls[0]['deny'] is True and controls[1]['deny'] is False and controls[0]['at'] <= denied and new['coldAt'] <= controls[1]['at'] <= reconnected['at'], 'server did not deny networking throughout cold local startup')\n    requests = fixture.get('requests', [])\n    need(any(row['method'] == 'POST' and row['pathname'] == '/v1/accounts/register' and row['status'] == 200 for row in requests), 'real predecessor signed registration absent')\n    need(all(row.get('denied') is True and row.get('status') == 503 for row in requests if controls[0]['at'] <= row['at'] < controls[1]['at']), 'cold startup received successful network authentication')\n    blob(new['pending']); need(new['pending'].get('plaintextPresent') is False, 'OS-encrypted locked save evidence missing')\n    reveals = new.get('reveal', [])\n    need(new.get('singleExplicitUnlock') is True and len(reveals) == 3, 'single explicit key/repeated protected view proof missing')\n    need([row['username'] for row in reveals] == ['mouse665-upgrade-old', 'mouse665-upgrade-new', 'mouse665-upgrade-old'], 'both old and new entries must be read')\n    need(reveals[0]['entryId'] == reveals[2]['entryId'] != reveals[1]['entryId'] and all(row.get('matches') is True and row.get('length', 0) >= 15 for row in reveals), 'old/new exact encrypted secrets or repeated reveal failed')\n    blob(new['primaryAfterExplicitKey']); need(new['primaryAfterExplicitKey']['sha256'] != new['primaryBefore']['sha256'], 'explicit key did not merge the pending entry')\n    need(fixture['startedAt'] <= old['startedAt'] and fixture['completedAt'] >= new['completedAt'] and summary['completedAt'] >= fixture['completedAt'], 'one actual identity service must cover the whole transition')\n    return True\n"
++    }
++  },
++  "modeled": {
++    "description": "Modeled portable reader fixture only. Values are not original installed56/65 evidence or a native result. Tests separately execute actual shipped APIs over controlled IPC/storage boundaries.",
++    "write": {
++      "schema": 1,
++      "route": "mouse-637-upgrade",
++      "mode": "write",
++      "version": "6.0.56",
++      "predecessorSource": "c258f519821f5d3240463145c27f5c893dbf83a2",
++      "method": "actual installed Appearance API and canonical saved preferences",
++      "physicalUserInputVerified": false,
++      "seeded": {
++        "renderer": {
++          "version": "6.0.56",
++          "platform": "win32",
++          "arch": "x64",
++          "test": true
++        },
++        "privateMode": false,
++        "theme": "dark",
++        "domTheme": "dark",
++        "nativeTheme": "dark",
++        "appearance": {
++          "paneMode": "rounded",
++          "whiteTone": 80,
++          "tones": {
++            "whiteTemperature": 50,
++            "blackTone": 85,
++            "blackTemperature": -40
++          }
++        },
++        "nativeAppearance": {
++          "paneMode": "rounded",
++          "whiteTone": 80,
++          "tones": {
++            "whiteTemperature": 50,
++            "blackTone": 85,
++            "blackTemperature": -40
++          }
++        },
++        "cacheAppearance": {
++          "paneMode": "rounded",
++          "whiteTone": 80,
++          "tones": {
++            "whiteTemperature": 50,
++            "blackTone": 85,
++            "blackTemperature": -40
++          }
++        },
++        "effectiveTones": {
++          "whiteTone": 80,
++          "whiteTemperature": 50,
++          "blackTone": 85,
++          "blackTemperature": -40
++        }
++      },
++      "saved": {
++        "renderer": {
++          "version": "6.0.56",
++          "platform": "win32",
++          "arch": "x64",
++          "test": true
++        },
++        "privateMode": false,
++        "theme": "dark",
++        "domTheme": "dark",
++        "nativeTheme": "dark",
++        "appearance": {
++          "paneMode": "rounded",
++          "whiteTone": 80,
++          "tones": {
++            "whiteTemperature": 50,
++            "blackTone": 85,
++            "blackTemperature": -40
++          }
++        },
++        "nativeAppearance": {
++          "paneMode": "rounded",
++          "whiteTone": 80,
++          "tones": {
++            "whiteTemperature": 50,
++            "blackTone": 85,
++            "blackTemperature": -40
++          }
++        },
++        "cacheAppearance": {
++          "paneMode": "rounded",
++          "whiteTone": 80,
++          "tones": {
++            "whiteTemperature": 50,
++            "blackTone": 85,
++            "blackTemperature": -40
++          }
++        },
++        "effectiveTones": {
++          "whiteTone": 80,
++          "whiteTemperature": 50,
++          "blackTone": 85,
++          "blackTemperature": -40
++        }
++      }
++    },
++    "read": {
++      "schema": 1,
++      "route": "mouse-637-upgrade",
++      "mode": "read",
++      "version": "6.0.65",
++      "predecessorSource": "c258f519821f5d3240463145c27f5c893dbf83a2",
++      "method": "actual installed Appearance API and canonical saved preferences",
++      "physicalUserInputVerified": false,
++      "cold": {
++        "renderer": {
++          "version": "6.0.65",
++          "platform": "win32",
++          "arch": "x64",
++          "test": true
++        },
++        "privateMode": false,
++        "theme": "dark",
++        "domTheme": "dark",
++        "nativeTheme": "dark",
++        "appearance": {
++          "paneMode": "rounded",
++          "whiteTone": 80,
++          "tones": {
++            "whiteTemperature": 50,
++            "blackTone": 85,
++            "blackTemperature": -40
++          }
++        },
++        "nativeAppearance": {
++          "paneMode": "rounded",
++          "whiteTone": 80,
++          "tones": {
++            "whiteTemperature": 50,
++            "blackTone": 85,
++            "blackTemperature": -40
++          }
++        },
++        "cacheAppearance": {
++          "paneMode": "rounded",
++          "whiteTone": 80,
++          "tones": {
++            "whiteTemperature": 50,
++            "blackTone": 85,
++            "blackTemperature": -40
++          }
++        },
++        "effectiveTones": {
++          "light": {
++            "whiteTone": 80,
++            "whiteTemperature": 50,
++            "blackTone": 85,
++            "blackTemperature": -40
++          },
++          "dark": {
++            "whiteTone": 80,
++            "whiteTemperature": 50,
++            "blackTone": 85,
++            "blackTemperature": -40
++          },
++          "glass": {
++            "whiteTone": 80,
++            "whiteTemperature": 50,
++            "blackTone": 85,
++            "blackTemperature": -40
++          }
++        }
++      },
++      "edit": {
++        "theme": "dark",
++        "changes": {
++          "whiteTemperature": -60
++        },
++        "before": {
++          "renderer": {
++            "version": "6.0.65",
++            "platform": "win32",
++            "arch": "x64",
++            "test": true
++          },
++          "privateMode": false,
++          "theme": "dark",
++          "domTheme": "dark",
++          "nativeTheme": "dark",
++          "appearance": {
++            "paneMode": "rounded",
++            "whiteTone": 80,
++            "tones": {
++              "whiteTemperature": 50,
++              "blackTone": 85,
++              "blackTemperature": -40
++            }
++          },
++          "nativeAppearance": {
++            "paneMode": "rounded",
++            "whiteTone": 80,
++            "tones": {
++              "whiteTemperature": 50,
++              "blackTone": 85,
++              "blackTemperature": -40
++            }
++          },
++          "cacheAppearance": {
++            "paneMode": "rounded",
++            "whiteTone": 80,
++            "tones": {
++              "whiteTemperature": 50,
++              "blackTone": 85,
++              "blackTemperature": -40
++            }
++          },
++          "effectiveTones": {
++            "light": {
++              "whiteTone": 80,
++              "whiteTemperature": 50,
++              "blackTone": 85,
++              "blackTemperature": -40
++            },
++            "dark": {
++              "whiteTone": 80,
++              "whiteTemperature": 50,
++              "blackTone": 85,
++              "blackTemperature": -40
++            },
++            "glass": {
++              "whiteTone": 80,
++              "whiteTemperature": 50,
++              "blackTone": 85,
++              "blackTemperature": -40
++            }
++          }
++        },
++        "patch": {
++          "themeTones": {
++            "light": {
++              "whiteTone": 80,
++              "whiteTemperature": 50,
++              "blackTone": 85,
++              "blackTemperature": -40
++            },
++            "dark": {
++              "whiteTone": 80,
++              "whiteTemperature": -60,
++              "blackTone": 85,
++              "blackTemperature": -40
++            },
++            "glass": {
++              "whiteTone": 80,
++              "whiteTemperature": 50,
++              "blackTone": 85,
++              "blackTemperature": -40
++            }
++          }
++        },
++        "after": {
++          "renderer": {
++            "version": "6.0.65",
++            "platform": "win32",
++            "arch": "x64",
++            "test": true
++          },
++          "privateMode": false,
++          "theme": "dark",
++          "domTheme": "dark",
++          "nativeTheme": "dark",
++          "appearance": {
++            "paneMode": "rounded",
++            "whiteTone": 80,
++            "tones": {
++              "whiteTemperature": 50,
++              "blackTone": 85,
++              "blackTemperature": -40
++            },
++            "themeTones": {
++              "light": {
++                "whiteTone": 80,
++                "whiteTemperature": 50,
++                "blackTone": 85,
++                "blackTemperature": -40
++              },
++              "dark": {
++                "whiteTone": 80,
++                "whiteTemperature": -60,
++                "blackTone": 85,
++                "blackTemperature": -40
++              },
++              "glass": {
++                "whiteTone": 80,
++                "whiteTemperature": 50,
++                "blackTone": 85,
++                "blackTemperature": -40
++              }
++            }
++          },
++          "nativeAppearance": {
++            "paneMode": "rounded",
++            "whiteTone": 80,
++            "tones": {
++              "whiteTemperature": 50,
++              "blackTone": 85,
++              "blackTemperature": -40
++            },
++            "themeTones": {
++              "light": {
++                "whiteTone": 80,
++                "whiteTemperature": 50,
++                "blackTone": 85,
++                "blackTemperature": -40
++              },
++              "dark": {
++                "whiteTone": 80,
++                "whiteTemperature": -60,
++                "blackTone": 85,
++                "blackTemperature": -40
++              },
++              "glass": {
++                "whiteTone": 80,
++                "whiteTemperature": 50,
++                "blackTone": 85,
++                "blackTemperature": -40
++              }
++            }
++          },
++          "cacheAppearance": {
++            "paneMode": "rounded",
++            "whiteTone": 80,
++            "tones": {
++              "whiteTemperature": 50,
++              "blackTone": 85,
++              "blackTemperature": -40
++            },
++            "themeTones": {
++              "light": {
++                "whiteTone": 80,
++                "whiteTemperature": 50,
++                "blackTone": 85,
++                "blackTemperature": -40
++              },
++              "dark": {
++                "whiteTone": 80,
++                "whiteTemperature": -60,
++                "blackTone": 85,
++                "blackTemperature": -40
++              },
++              "glass": {
++                "whiteTone": 80,
++                "whiteTemperature": 50,
++                "blackTone": 85,
++                "blackTemperature": -40
++              }
++            }
++          },
++          "effectiveTones": {
++            "light": {
++              "whiteTone": 80,
++              "whiteTemperature": 50,
++              "blackTone": 85,
++              "blackTemperature": -40
++            },
++            "dark": {
++              "whiteTone": 80,
++              "whiteTemperature": -60,
++              "blackTone": 85,
++              "blackTemperature": -40
++            },
++            "glass": {
++              "whiteTone": 80,
++              "whiteTemperature": 50,
++              "blackTone": 85,
++              "blackTemperature": -40
++            }
++          }
++        }
++      },
++      "saved": {
++        "renderer": {
++          "version": "6.0.65",
++          "platform": "win32",
++          "arch": "x64",
++          "test": true
++        },
++        "privateMode": false,
++        "theme": "dark",
++        "domTheme": "dark",
++        "nativeTheme": "dark",
++        "appearance": {
++          "paneMode": "rounded",
++          "whiteTone": 80,
++          "tones": {
++            "whiteTemperature": 50,
++            "blackTone": 85,
++            "blackTemperature": -40
++          },
++          "themeTones": {
++            "light": {
++              "whiteTone": 80,
++              "whiteTemperature": 50,
++              "blackTone": 85,
++              "blackTemperature": -40
++            },
++            "dark": {
++              "whiteTone": 80,
++              "whiteTemperature": -60,
++              "blackTone": 85,
++              "blackTemperature": -40
++            },
++            "glass": {
++              "whiteTone": 80,
++              "whiteTemperature": 50,
++              "blackTone": 85,
++              "blackTemperature": -40
++            }
++          }
++        },
++        "nativeAppearance": {
++          "paneMode": "rounded",
++          "whiteTone": 80,
++          "tones": {
++            "whiteTemperature": 50,
++            "blackTone": 85,
++            "blackTemperature": -40
++          },
++          "themeTones": {
++            "light": {
++              "whiteTone": 80,
++              "whiteTemperature": 50,
++              "blackTone": 85,
++              "blackTemperature": -40
++            },
++            "dark": {
++              "whiteTone": 80,
++              "whiteTemperature": -60,
++              "blackTone": 85,
++              "blackTemperature": -40
++            },
++            "glass": {
++              "whiteTone": 80,
++              "whiteTemperature": 50,
++              "blackTone": 85,
++              "blackTemperature": -40
++            }
++          }
++        },
++        "cacheAppearance": {
++          "paneMode": "rounded",
++          "whiteTone": 80,
++          "tones": {
++            "whiteTemperature": 50,
++            "blackTone": 85,
++            "blackTemperature": -40
++          },
++          "themeTones": {
++            "light": {
++              "whiteTone": 80,
++              "whiteTemperature": 50,
++              "blackTone": 85,
++              "blackTemperature": -40
++            },
++            "dark": {
++              "whiteTone": 80,
++              "whiteTemperature": -60,
++              "blackTone": 85,
++              "blackTemperature": -40
++            },
++            "glass": {
++              "whiteTone": 80,
++              "whiteTemperature": 50,
++              "blackTone": 85,
++              "blackTemperature": -40
++            }
++          }
++        },
++        "effectiveTones": {
++          "light": {
++            "whiteTone": 80,
++            "whiteTemperature": 50,
++            "blackTone": 85,
++            "blackTemperature": -40
++          },
++          "dark": {
++            "whiteTone": 80,
++            "whiteTemperature": -60,
++            "blackTone": 85,
++            "blackTemperature": -40
++          },
++          "glass": {
++            "whiteTone": 80,
++            "whiteTemperature": 50,
++            "blackTone": 85,
++            "blackTemperature": -40
++          }
++        }
++      }
++    }
++  }
++}
+diff --git a/tools/mouse665-windows-account-upgrade-evidence.py b/tools/mouse665-windows-account-upgrade-evidence.py
+index af17f4dd..56cba1c8 100644
+--- a/tools/mouse665-windows-account-upgrade-evidence.py
++++ b/tools/mouse665-windows-account-upgrade-evidence.py
+@@ -24,12 +24,19 @@ SOURCES = ('tools/mouse665-windows-account-upgrade.cjs', 'tools/mouse665-windows
+            'tools/mouse665-windows-common.py', 'tools/mouse665-windows-update-window.py',
+            'tools/mouse665-windows-owner-native.py', 'tools/mouse665-windows-owner-evidence.py',
+            'tools/mouse665-windows-input.py', 'tools/mouse665-windows-retained.py',
+-           'desktop/mouse-native/platform-windows.cc')
++           'desktop/mouse-native/platform-windows.cc',
++           'tools/mouse665-windows-appearance-upgrade.cjs', 'tools/mouse665-windows-appearance-upgrade-evidence.py',
++           'tools/test_mouse665_windows_appearance_upgrade.py', 'tools/fixtures/mouse665-windows-appearance56.json',
++           'desktop/mouse/appearance.js', 'desktop/mouse/browser.js', 'desktop/mouse-sync-schema.cjs')
+ SHA = re.compile(r'[a-f0-9]{64}')
+ PROCESS_SOURCE = 'Windows GetProcessTimes held handle'
+ OWNER_SCOPE = {'platform': 'win32', 'version': '6.0.65'}
+ PHASES = (('6.0.56', 'register'), ('6.0.56', 'relaunched'), ('6.0.56', 'signed-write'), ('6.0.65', 'signed-read'))
+ 
++_appearance_spec = importlib.util.spec_from_file_location('mouse665_windows_appearance_upgrade_reader', Path(__file__).with_name('mouse665-windows-appearance-upgrade-evidence.py'))
++appearance_upgrade = importlib.util.module_from_spec(_appearance_spec)
++_appearance_spec.loader.exec_module(appearance_upgrade)
++
+ 
+ def need(value, message):
+     if not value:
+@@ -229,6 +236,7 @@ def verify_facts(summary, old, new, fixture, binding, execution):
+     need(reveals[0]['entryId'] == reveals[2]['entryId'] != reveals[1]['entryId'] and all(row.get('matches') is True and row.get('length', 0) >= 15 for row in reveals), 'old/new exact encrypted secrets or repeated reveal failed')
+     blob(new['primaryAfterExplicitKey']); need(new['primaryAfterExplicitKey']['sha256'] != new['primaryBefore']['sha256'], 'explicit key did not merge the pending entry')
+     need(fixture['startedAt'] <= old['startedAt'] and fixture['completedAt'] >= new['completedAt'] and summary['completedAt'] >= fixture['completedAt'], 'one actual identity service must cover the whole transition')
++    appearance_upgrade.verify_pair(old, new, 'signed-account')
+     return True
+ 
+ 
+diff --git a/tools/mouse665-windows-account-upgrade.cjs b/tools/mouse665-windows-account-upgrade.cjs
+index 2fdc553f..752ac0e1 100644
+--- a/tools/mouse665-windows-account-upgrade.cjs
++++ b/tools/mouse665-windows-account-upgrade.cjs
+@@ -5,6 +5,7 @@
+ // input is explicitly distinct from the separate native User32 owner gate.
+ const assert=require('node:assert/strict'),fs=require('node:fs/promises'),sync=require('node:fs'),path=require('node:path');
+ const cp=require('node:child_process'),net=require('node:net'),crypto=require('node:crypto');
++const appearanceUpgrade=require('./mouse665-windows-appearance-upgrade.cjs');
+ const sha=bytes=>crypto.createHash('sha256').update(bytes).digest('hex');
+ const sleep=ms=>new Promise(resolve=>setTimeout(resolve,ms));
+ const MAGIC='MOUSE-PASSWORD-VAULT-1\n';
+@@ -133,12 +134,18 @@ async function main(){
+    await quit(live.shell);await witnessedExit(relaunched);report.registration={accountId,original:nativeProcess(registration.observation),originalExit:registrationExit,relaunched:nativeProcess(relaunched),relaunchedQuitObserved:true};
+    directory=path.join(input.profile,'mouse-accounts',String(accountId));
+   }
+-  const run=await launch(input.mode==='write'?'signed-write':'signed-read');await closeAvatar();report.process=nativeProcess(live);report.identity=live.identity;report.account=await account();assert.deepEqual(report.account,{phase:'authenticated',accountId,recoveryPending:false,busy:false});
++  const run=await launch(input.mode==='write'?'signed-write':'signed-read');report.process=nativeProcess(live);report.identity=live.identity;
++  report.appearanceMigration=appearanceUpgrade.begin('signed-account',input.mode,input.version);
++  // launch already awaited the actual ready API and held-process identity.
++  // Observe cold appearance before even this fixture's avatar cancel input.
++  if(input.mode==='read')await appearanceUpgrade.cold(expression=>evaluate(live.shell,expression),report.appearanceMigration,prior.appearanceMigration);
++  await closeAvatar();report.account=await account();assert.deepEqual(report.account,{phase:'authenticated',accountId,recoveryPending:false,busy:false});
+   report.directory=directory;report.profileBase=input.profile;const selector=JSON.parse(await fs.readFile(path.join(input.profile,'mouse-account/active-profile.json'),'utf8'));assert.equal(selector.accountId,accountId);report.selector={version:selector.v,accountId};
+   const primary=path.join(directory,'mouse-credentials.enc');report.primaryBefore=await primaryFact(primary);assert.equal(report.primaryBefore.accountId,accountId);
+   const state=await vault();assert.equal(state.accountId,accountId);assert.equal(state.configured,true);assert.equal(state.accountBound,true);assert.equal(state.unlocked,false);report.vaultBefore={configured:state.configured,accountBound:state.accountBound,accountId:state.accountId,unlocked:state.unlocked};
+   let pages,marker;
+   if(input.mode==='write'){
++   await appearanceUpgrade.seed(expression=>evaluate(live.shell,expression),report.appearanceMigration);
+    pages=[];marker=crypto.randomBytes(24).toString('hex');await evaluate(live.shell,'MouseTest.changeLayout(4);true');
+    for(let i=0;i<4;i++){const url=origin+'/fixture/chat?i='+i,opened=await evaluate(live.shell,'MouseTest.openPage('+JSON.stringify(url)+','+JSON.stringify('p'+(i+1))+')');assert.ok(opened?.id);pages.push({id:opened.id,url});const entry=await page(url);await evaluate(entry.client,'localStorage.setItem("mouse665upgrade",'+JSON.stringify(marker)+');document.cookie='+JSON.stringify('mouse665upgrade='+marker+'; Path=/; Max-Age=86400; SameSite=Lax')+';document.querySelector("#mouse665-draft").value="";true');entry.client.close();}
+    await evaluate(live.shell,'MouseTest.save().then(()=>MouseFlush()).then(()=>true)');report.before=await snapshot(pages);report.roomsBefore=await rooms();
+@@ -162,8 +169,11 @@ async function main(){
+    await evaluate(live.shell,'MouseNative.passwords("lock").then(()=>true)');report.after=await snapshot(pages);sameLiveDocuments(report.cold,report.after);report.roomsAfter=await rooms();assert.deepEqual(report.roomsAfter,prior.rooms);
+   }
+   report.markerSha256=sha(marker);for(const page of report.after){assert.equal(page.localSha256,sha(marker));assert.equal(page.cookieSha256,sha('mouse665upgrade='+marker));}
+-  await evaluate(live.shell,'MouseTest.save().then(()=>MouseFlush()).then(()=>true)');await quit(live.shell);report.nativeExit=await waitExit(run);report.primaryClosed=await primaryFact(primary);report.workspaceClosed=await fileFact(path.join(directory,'workspace.json'));
+-  if(input.mode==='write'){const next=JSON.parse(await fs.readFile(input.state,'utf8'));next.primaryClosed=report.primaryClosed;await privateJSON(input.state,next);}
++  // Cold account/vault/document/room checks above complete before the first
++  // deliberate current-theme edit; their original observations stay intact.
++  if(input.mode==='read')await appearanceUpgrade.firstEdit(expression=>evaluate(live.shell,expression),report.appearanceMigration);
++  await evaluate(live.shell,'MouseTest.save().then(()=>MouseFlush()).then(()=>true)');await appearanceUpgrade.saved(expression=>evaluate(live.shell,expression),report.appearanceMigration);await quit(live.shell);report.nativeExit=await waitExit(run);report.primaryClosed=await primaryFact(primary);report.workspaceClosed=await fileFact(path.join(directory,'workspace.json'));
++  if(input.mode==='write'){const next=JSON.parse(await fs.readFile(input.state,'utf8'));next.primaryClosed=report.primaryClosed;next.appearanceMigration=report.appearanceMigration;await privateJSON(input.state,next);}
+   report.controls=controls;report.ok=true;report.completedAt=Date.now();await save();console.log('MOUSE_665_WINDOWS_SIGNED_UPGRADE_'+input.mode.toUpperCase()+'_PASS');
+  }catch(error){report.failure={name:error.name,message:String(error.message).slice(0,800)};report.completedAt=Date.now();await save();throw error;}
+  finally{
+diff --git a/tools/mouse665-windows-appearance-upgrade-evidence.py b/tools/mouse665-windows-appearance-upgrade-evidence.py
+new file mode 100644
+index 00000000..b600a079
+--- /dev/null
++++ b/tools/mouse665-windows-appearance-upgrade-evidence.py
+@@ -0,0 +1,81 @@
++"""Strict saved-appearance observations from actual published56/current65 apps.
++
++This checks the existing installed CDP fixtures, independently of their producer.
++It does not claim physical input or the separate native temperature UI proof.
++"""
++from __future__ import annotations
++
++PREDECESSOR_SOURCE = 'c258f519821f5d3240463145c27f5c893dbf83a2'
++METHOD = 'actual installed Appearance API and canonical saved preferences'
++ROUTES = ('mouse-637-upgrade', 'mouse-637-update-button-profile', 'signed-account')
++LEGACY = {'paneMode': 'rounded', 'whiteTone': 80,
++          'tones': {'whiteTemperature': 50, 'blackTone': 85, 'blackTemperature': -40}}
++INHERITED = {'whiteTone': 80, 'whiteTemperature': 50, 'blackTone': 85, 'blackTemperature': -40}
++
++
++def need(value, message):
++    if not value:
++        raise ValueError('Windows56 appearance migration: ' + message)
++
++
++def exact(actual, expected, label):
++    """Do not let Python bool/int equality accept fabricated numeric fields."""
++    need(type(actual) is type(expected), label + ' has another type')
++    if type(expected) is dict:
++        need(set(actual) == set(expected), label + ' has missing or extra fields')
++        for key in expected:
++            exact(actual[key], expected[key], label + '.' + key)
++    else:
++        need(actual == expected, label + ' differs')
++
++
++def bank(edited=False):
++    value = {theme: dict(INHERITED) for theme in ('light', 'dark', 'glass')}
++    if edited:
++        value['dark']['whiteTemperature'] = -60
++    return value
++
++
++def snapshot(version, theme, edited=False):
++    need(version in ('6.0.56', '6.0.65') and type(theme) is str and theme in ('light', 'dark'),
++         'actual renderer version/base theme required')
++    need(not edited or version == '6.0.65', 'published56 cannot have per-theme banks')
++    appearance = {'paneMode': 'rounded', 'whiteTone': 80, 'tones': dict(LEGACY['tones'])}
++    if edited:
++        appearance['themeTones'] = bank(True)
++    return {'renderer': {'version': version, 'platform': 'win32', 'arch': 'x64', 'test': True},
++            'privateMode': False, 'theme': theme, 'domTheme': theme, 'nativeTheme': theme,
++            'appearance': appearance, 'nativeAppearance': appearance, 'cacheAppearance': appearance,
++            'effectiveTones': dict(INHERITED) if version == '6.0.56' else bank(edited)}
++
++
++def header(route, mode):
++    need(route in ROUTES and mode in ('write', 'read'), 'unreviewed route or phase')
++    return {'schema': 1, 'route': route, 'mode': mode, 'version': '6.0.56' if mode == 'write' else '6.0.65',
++            'predecessorSource': PREDECESSOR_SOURCE, 'method': METHOD, 'physicalUserInputVerified': False}
++
++
++def verify_pair(old, new, route):
++    """Called after each route's original complete bytes/identity/lifecycle gate."""
++    need(type(old) is dict and type(new) is dict and route in ROUTES, 'bound original installed reports required')
++    for row, mode, version in ((old, 'write', '6.0.56'), (new, 'read', '6.0.65')):
++        for key, expected in {'mode': mode, 'version': version, 'platform': 'win32', 'arch': 'x64'}.items():
++            exact(row.get(key), expected, 'outer.' + key)
++        exact(row.get('identity'), {'version': version, 'platform': 'win32', 'arch': 'x64', 'test': True}, 'outer.identity')
++        if route != 'signed-account':
++            exact(row.get('reportPrefix'), route, 'outer.reportPrefix')
++    before, after = old.get('appearanceMigration'), new.get('appearanceMigration')
++    need(type(before) is dict and type(after) is dict, 'both original appearance ledgers required')
++    need(type(before.get('seeded')) is dict, 'actual published56 seed observation required')
++    theme = before.get('seeded', {}).get('theme')
++    seeded = snapshot('6.0.56', theme)
++    cold, edited = snapshot('6.0.65', theme), snapshot('6.0.65', theme, True)
++    exact(before, {**header(route, 'write'), 'seeded': seeded, 'saved': seeded}, 'published56')
++    exact(after, {**header(route, 'read'), 'cold': cold,
++                  'edit': {'theme': 'dark', 'changes': {'whiteTemperature': -60}, 'before': cold,
++                           'patch': {'themeTones': bank(True)}, 'after': edited}, 'saved': edited}, 'installed65')
++    if route != 'signed-account':
++        exact(theme, 'dark', 'existing profile seed theme')
++        for row in (old, new):
++            exact(row.get('profile', {}).get('preferences', {}).get('theme'), theme, 'existing profile preference')
++    return True
+diff --git a/tools/mouse665-windows-appearance-upgrade.cjs b/tools/mouse665-windows-appearance-upgrade.cjs
+new file mode 100644
+index 00000000..06c1018a
+--- /dev/null
++++ b/tools/mouse665-windows-appearance-upgrade.cjs
+@@ -0,0 +1,82 @@
++'use strict';
++
++// These operations run only in the existing owned installed56/65 CDP fixtures.
++// They prove saved Appearance API migration, not User32 or physical input.
++const assert=require('node:assert/strict');
++const PREDECESSOR_SOURCE='c258f519821f5d3240463145c27f5c893dbf83a2';
++const ROUTES=Object.freeze(['mouse-637-upgrade','mouse-637-update-button-profile','signed-account']);
++const LEGACY=Object.freeze({paneMode:'rounded',whiteTone:80,tones:Object.freeze({whiteTemperature:50,blackTone:85,blackTemperature:-40})});
++const INHERITED=Object.freeze({whiteTone:80,whiteTemperature:50,blackTone:85,blackTemperature:-40});
++const EDIT=Object.freeze({theme:'dark',changes:Object.freeze({whiteTemperature:-60})});
++const METHOD='actual installed Appearance API and canonical saved preferences';
++const clone=value=>JSON.parse(JSON.stringify(value));
++function bank(){return{light:{...INHERITED},dark:{...INHERITED,...EDIT.changes},glass:{...INHERITED}};}
++function currentAppearance(){return{...clone(LEGACY),themeTones:bank()};}
++function begin(route,mode,version){
++ assert.ok(ROUTES.includes(route),'Exact owned upgrade route required');
++ assert.ok(mode==='write'||mode==='read');assert.equal(version,mode==='write'?'6.0.56':'6.0.65');
++ return{schema:1,route,mode,version,predecessorSource:PREDECESSOR_SOURCE,method:METHOD,physicalUserInputVerified:false};
++}
++function header(value,route,mode){
++ for(const [key,expected]of Object.entries(begin(route,mode,mode==='write'?'6.0.56':'6.0.65')))assert.deepEqual(value?.[key],expected,'Installed migration scope differs: '+key);
++}
++function observed(value,version,appearance,theme){
++ assert.deepEqual(value?.renderer,{version,platform:'win32',arch:'x64',test:true},'Actual installed renderer identity required');
++ assert.equal(value.privateMode,false,'Only the owned ordinary profile may persist appearance');
++ assert.ok(['light','dark'].includes(value.theme),'Actual base theme required');
++ if(theme!==undefined)assert.equal(value.theme,theme,'Appearance migration must not change the saved theme');
++ assert.equal(value.domTheme,value.theme);assert.equal(value.nativeTheme,value.theme);
++ for(const key of ['appearance','nativeAppearance','cacheAppearance'])assert.deepEqual(value[key],appearance,'Actual saved appearance differs: '+key);
++ const expected=version==='6.0.56'?clone(INHERITED):appearance.themeTones||{light:{...INHERITED},dark:{...INHERITED},glass:{...INHERITED}};
++ assert.deepEqual(value.effectiveTones,expected,'Actual installed tone resolution differs');
++ assert.deepEqual(Object.keys(value).sort(),['renderer','privateMode','theme','domTheme','nativeTheme','appearance','nativeAppearance','cacheAppearance','effectiveTones'].sort());
++ return value;
++}
++function completedLegacy(value,route){
++ header(value,route,'write');observed(value.seeded,'6.0.56',LEGACY);observed(value.saved,'6.0.56',LEGACY,value.seeded.theme);
++ assert.deepEqual(value.saved,value.seeded,'Published56 save changed its measured legacy appearance');
++ assert.deepEqual(Object.keys(value).sort(),[...Object.keys(begin(route,'write','6.0.56')),'seeded','saved'].sort());return value;
++}
++async function appearanceReadback(expectedVersion){
++ const N=globalThis.MouseNative,T=globalThis.MouseTest,A=globalThis.MouseAppearance;
++ if(!['6.0.56','6.0.65'].includes(expectedVersion)||N?.version!==expectedVersion||N.platform!=='win32'||N.arch!=='x64'||N.test!==true||T?.model?.privateMode!==false||A?.KEY!=='mouseAppearance')throw Error('Owned installed Windows appearance observer required');
++ const data=await N.init(),m=T.model,copy=value=>JSON.parse(JSON.stringify(value));
++ const effectiveTones=expectedVersion==='6.0.56'?A.toneSettings(m.appearance):Object.fromEntries(['light','dark','glass'].map(theme=>[theme,A.toneSettings(m.appearance,theme)]));
++ return{renderer:{version:N.version,platform:N.platform,arch:N.arch,test:N.test},privateMode:m.privateMode,
++  theme:m.theme,domTheme:document.documentElement.dataset.theme,nativeTheme:data.preferences?.theme,
++  appearance:copy(m.appearance),nativeAppearance:copy(data.preferences?.appearance??null),
++  cacheAppearance:JSON.parse(localStorage.getItem(A.KEY)),effectiveTones:copy(effectiveTones)};
++}
++async function applyMigrationAppearance(action){
++ const N=globalThis.MouseNative,T=globalThis.MouseTest,A=globalThis.MouseAppearance;
++ const expected=action==='seed'?'6.0.56':action==='first-edit'?'6.0.65':null;
++ if(!expected||N?.version!==expected||N.platform!=='win32'||N.arch!=='x64'||N.test!==true||T?.model?.privateMode!==false)throw Error('Owned installed Windows appearance operation required');
++ const patch=action==='seed'?{paneMode:'rounded',whiteTone:80,tones:{whiteTemperature:50,blackTone:85,blackTemperature:-40}}:
++  A.toneChanges(T.model.appearance,{whiteTemperature:-60},'dark');
++ T.setAppearance(patch);await T.save();await MouseFlush();return patch;
++}
++const expression=(fn,arg)=>'('+fn.toString()+')('+JSON.stringify(arg)+')';
++async function seed(evaluate,ledger){
++ header(ledger,ledger.route,'write');assert.equal(Object.hasOwn(ledger,'seeded'),false);
++ const patch=await evaluate(expression(applyMigrationAppearance,'seed'));assert.deepEqual(patch,LEGACY,'Published56 must consume only its actual legacy fields');
++ ledger.seeded=await evaluate(expression(appearanceReadback,'6.0.56'));observed(ledger.seeded,'6.0.56',LEGACY);
++}
++async function cold(evaluate,ledger,previous){
++ header(ledger,ledger.route,'read');completedLegacy(previous,ledger.route);assert.equal(Object.hasOwn(ledger,'cold'),false);
++ ledger.cold=await evaluate(expression(appearanceReadback,'6.0.65'));observed(ledger.cold,'6.0.65',LEGACY,previous.saved.theme);
++ for(const key of ['appearance','nativeAppearance','cacheAppearance'])assert.deepEqual(ledger.cold[key],previous.saved[key],'Cold65 must inherit actual saved56 values before any fixture mutation');
++}
++async function firstEdit(evaluate,ledger){
++ header(ledger,ledger.route,'read');observed(ledger.cold,'6.0.65',LEGACY);assert.equal(Object.hasOwn(ledger,'edit'),false);
++ ledger.edit={theme:EDIT.theme,changes:clone(EDIT.changes)};
++ ledger.edit.before=await evaluate(expression(appearanceReadback,'6.0.65'));assert.deepEqual(ledger.edit.before,ledger.cold,'Existing upgrade checks must preserve the cold appearance');
++ ledger.edit.patch=await evaluate(expression(applyMigrationAppearance,'first-edit'));assert.deepEqual(ledger.edit.patch,{themeTones:bank()},'Actual first theme edit must seed every bank from legacy values');
++ ledger.edit.after=await evaluate(expression(appearanceReadback,'6.0.65'));observed(ledger.edit.after,'6.0.65',currentAppearance(),ledger.cold.theme);
++}
++async function saved(evaluate,ledger){
++ header(ledger,ledger.route,ledger.mode);assert.equal(Object.hasOwn(ledger,'saved'),false);
++ ledger.saved=await evaluate(expression(appearanceReadback,ledger.version));
++ if(ledger.mode==='write')completedLegacy(ledger,ledger.route);
++ else{observed(ledger.saved,'6.0.65',currentAppearance(),ledger.cold.theme);assert.deepEqual(ledger.saved,ledger.edit.after,'Final saved65 appearance changed after the first isolated edit');}
++}
++module.exports={PREDECESSOR_SOURCE,ROUTES,LEGACY,INHERITED,EDIT,METHOD,bank,currentAppearance,begin,observed,completedLegacy,appearanceReadback,applyMigrationAppearance,seed,cold,firstEdit,saved};
+diff --git a/tools/mouse665-windows-profile-upgrade.cjs b/tools/mouse665-windows-profile-upgrade.cjs
+index da69529a..98bc5c3b 100644
+--- a/tools/mouse665-windows-profile-upgrade.cjs
++++ b/tools/mouse665-windows-profile-upgrade.cjs
+@@ -3,6 +3,7 @@
+ // A narrow real old/new executable probe. The only debugger binds to loopback
+ // in an owned CI profile; no remote account or owner profile is opened.
+ const assert=require('node:assert/strict'),fs=require('node:fs/promises'),sync=require('node:fs'),path=require('node:path'),http=require('node:http'),net=require('node:net'),cp=require('node:child_process'),crypto=require('node:crypto');
++const appearanceUpgrade=require('./mouse665-windows-appearance-upgrade.cjs');
+ const hash=value=>crypto.createHash('sha256').update(value).digest('hex');
+ const sleep=ms=>new Promise(resolve=>setTimeout(resolve,ms));
+ async function until(read,label,ms=20000){const deadline=Date.now()+ms;let last;while(Date.now()<deadline){try{last=await read();if(last)return last;}catch(error){last=error.message;}await sleep(100);}throw Error(label+': '+JSON.stringify(last));}
+@@ -226,11 +227,14 @@ async function main(){
+   // Do not navigate/focus a guest or save/quit while it owns the shell input.
+   // An already handled profile must also finish normal() before any quit.
+   if(input.version==='6.0.65'){facts.avatarStartup={};await waitForAvatarStartup(shell,input,child.pid,()=>!closed,facts.avatarStartup,startup);}
++  facts.appearanceMigration=appearanceUpgrade.begin(prefix,input.mode,input.version);
++  if(input.mode==='read')await appearanceUpgrade.cold(expression=>evaluate(shell,expression),facts.appearanceMigration,prior.appearanceMigration);
+   if(process.platform==='linux'){facts.processIdentity={};await linuxProcessIdentity(port,input,child.pid,launchedImage,facts.processIdentity);facts.pid=facts.processIdentity.pid;}
+   let pageId,profileState;
+   if(input.mode==='write'){
+    const opened=await evaluate(shell,'MouseNative.browser("open",{url:'+JSON.stringify(url)+'})');pageId=opened.id;
+    await evaluate(shell,`(async()=>{Object.assign(MouseTest.model,{tree:{id:'p1'},slots:{p1:${JSON.stringify(pageId)}},active:'p1',aiOpen:false,agentOpen:false,aiWidth:413,libraryWidth:417});MouseTest.model.state=await MouseNative.browser('state');MouseTest.setTheme('dark');MouseTest.renderTree();MouseTest.applySide();MouseTest.requestLayout();await MouseTest.save();await MouseFlush();return true;})()`);
++   await appearanceUpgrade.seed(expression=>evaluate(shell,expression),facts.appearanceMigration);
+   }else{
+    pageId=prior.pageId;const data=await evaluate(shell,'MouseNative.init()');assert.equal(data.preferences.theme,'dark');assert.equal(data.preferences.aiWidth,413);assert.equal(data.preferences.libraryWidth,417);assert.ok(data.state.tabs.some(tab=>tab.id===pageId&&tab.url===url));
+    await evaluate(shell,'MouseNative.browser("navigate",{id:'+JSON.stringify(pageId)+',url:'+JSON.stringify(url)+'})');
+@@ -245,12 +249,14 @@ async function main(){
+   const bookmarks=await evaluate(shell,'MouseNative.library("list",{kind:"bookmarks"})');assert.ok(bookmarks.items.some(item=>item.url===url&&item.title==='Mouse637 preserved profile fixture'));
+   const preferences=(await evaluate(shell,'MouseNative.init()')).preferences;assert.equal(preferences.theme,'dark');assert.equal(preferences.aiWidth,413);assert.equal(preferences.libraryWidth,417);
+   facts.profile={pageId,url,tokenSha256:hash(token),preferences:{theme:preferences.theme,aiWidth:preferences.aiWidth,libraryWidth:preferences.libraryWidth},cookiePreserved:true,localStoragePreserved:true,bookmarkPreserved:true,tabPreserved:true,preferencesPreserved:true};
++  if(input.mode==='read')await appearanceUpgrade.firstEdit(expression=>evaluate(shell,expression),facts.appearanceMigration);
++  await appearanceUpgrade.saved(expression=>evaluate(shell,expression),facts.appearanceMigration);
+   await evaluate(shell,'MouseNative.window("quit")').catch(error=>{if(!/closed|context|target/i.test(error.message))throw error;});
+   let exitTimer;const end=await Promise.race([exited,new Promise((_,reject)=>{exitTimer=setTimeout(()=>reject(Error('Real profile probe did not quit through production lifecycle')),25000);})]).finally(()=>clearTimeout(exitTimer));facts.nativeExit=end;assert.equal(end.code,0);assert.equal(end.signal,null);
+   if(process.platform==='linux'){await until(()=>processExited(facts.pid),'owned native browser exited',5000);facts.processIdentity.exited=true;}
+   await new Promise(resolve=>log.end(resolve));const text=await fs.readFile(path.join(input.output,prefix+'-'+input.mode+'-app.log'),'utf8');assert.ok(text.includes('MOUSE_EXIT_SAVED')&&text.includes('MOUSE_APP_QUIT'));
+   facts.processLifecycle={exitSaved:true,quit:true};validateWindowsProcessLifecycle(facts.nativeExit,facts.processLifecycle);
+-  if(profileState)await fs.writeFile(input.state,JSON.stringify({...profileState,processIdentity:facts.processIdentity,nativeExit:facts.nativeExit,processLifecycle:facts.processLifecycle}),{mode:0o600});
++  if(profileState)await fs.writeFile(input.state,JSON.stringify({...profileState,processIdentity:facts.processIdentity,nativeExit:facts.nativeExit,processLifecycle:facts.processLifecycle,appearanceMigration:facts.appearanceMigration}),{mode:0o600});
+   facts.ok=true;await save();console.log('MOUSE_637_UPGRADE_PROFILE_'+input.mode.toUpperCase()+'_PASS');
+  }catch(error){facts.error={message:error.message,stack:error.stack};await save();throw error;}
+  finally{shell?.close();page?.close();server.closeAllConnections();await new Promise(resolve=>server.close(resolve));if(!closed){child.kill();await Promise.race([exited,sleep(5000)]);if(!closed)child.kill('SIGKILL');}if(!log.writableEnded)await new Promise(resolve=>log.end(resolve));}
+diff --git a/tools/mouse665-windows-upgrade-evidence.py b/tools/mouse665-windows-upgrade-evidence.py
+index aa36aabf..53aa9825 100644
+--- a/tools/mouse665-windows-upgrade-evidence.py
++++ b/tools/mouse665-windows-upgrade-evidence.py
+@@ -16,6 +16,7 @@ def load(name):
+ 
+ 
+ U, B = load('mouse665-windows-upgrade.py'), load('mouse665-windows-update-button.py')
++appearance_upgrade = load('mouse665-windows-appearance-upgrade-evidence.py')
+ base = load('mouse656-upgrade-evidence.py')
+ base.VERSION = U.VERSION
+ base.load = lambda name: {'mouse656-upgrade.py': U, 'mouse656-update-button.py': B}[name]
+@@ -153,6 +154,19 @@ base.different_profile_processes = different_profile_processes
+ base.different_lifecycle_processes = different_lifecycle_processes
+ 
+ 
++def verify_appearance_migrations(directory, accepted):
++    # The original complete reader has already bound these exact envelopes and
++    # each nested result to its independently hashed native JSON/log bytes.
++    pins = {row['file']: row for row in accepted.get('raw', [])}
++    for name, route in (('mouse-637-update-button.json', 'mouse-637-update-button-profile'),
++                        ('mouse-637-upgrade.json', 'mouse-637-upgrade')):
++        data = (Path(directory) / name).read_bytes()
++        base.need(pins.get(name) == {'file': name, 'bytes': len(data), 'sha256': base.sha(data)},
++                  'appearance migration envelope differs from the complete raw verdict')
++        value = strict_json(data)
++        appearance_upgrade.verify_pair(value['oldWrite']['result'], value['newRead']['result'], route)
++
++
+ def compute(directory, package):
+     directory, package = Path(directory), Path(package)
+     base.need(directory.is_dir() and not directory.is_symlink(), 'ordinary Windows56 upgrade directory required')
+@@ -164,6 +178,7 @@ def compute(directory, package):
+                 strict_json(file.read_text(encoding='utf-8'))
+     candidate = U.candidate_identity(package)
+     result = base.verify(directory, 'win32', U.OLD_VERSION, candidate)
++    verify_appearance_migrations(directory, result)
+     raw = strict_json((directory / 'mouse-637-update-button-native.json').read_text(encoding='utf-8'))
+     base.need(raw.get('oldProcess', {}).get('installerSha256') == U.INSTALLER_SHA256,
+               'published Windows56 installer module differs')
+diff --git a/tools/test_mouse665_windows_account_upgrade.py b/tools/test_mouse665_windows_account_upgrade.py
+index c0604726..f79e9358 100644
+--- a/tools/test_mouse665_windows_account_upgrade.py
++++ b/tools/test_mouse665_windows_account_upgrade.py
+@@ -188,7 +188,11 @@ def fixture():
+     def raw(mode, version, pid, started, finished, package_fact, asar):
+         installed = {'executableSha256': '1' * 64, 'asarSha256': asar * 64, 'nativeAddonSha256': '3' * 64}
+         observed = {name: {'size': 1000, 'sha256': installed[key]} for name, key in (('executable', 'executableSha256'), ('asar', 'asarSha256'), ('nativeAddon', 'nativeAddonSha256'))}
++        # Independent literal fixture values; these are not installed observations.
++        modeled = json.loads((Path(__file__).with_name('fixtures') / 'mouse665-windows-appearance56.json').read_text(encoding='utf-8'))['modeled'][mode]
++        modeled['route'] = 'signed-account'
+         return {'schema': 1, 'fixtureOnly': True, 'physicalUserInputVerified': False, 'ok': True, 'mode': mode, 'version': version,
++                'appearanceMigration': modeled,
+                 'platform': 'win32', 'arch': 'x64', 'source': binding, 'execution': execution, 'package': package_fact, 'installed': installed,
+                 'identity': {'version': version, 'platform': 'win32', 'arch': 'x64', 'test': True}, 'installedObserved': observed,
+                 'process': process(pid, started + 20, 'signed-write' if mode == 'write' else 'signed-read'), 'nativeExit': {'code': 0, 'signal': None}, 'startedAt': started, 'completedAt': finished,
+diff --git a/tools/test_mouse665_windows_appearance_upgrade.py b/tools/test_mouse665_windows_appearance_upgrade.py
+new file mode 100644
+index 00000000..9f7ce8c3
+--- /dev/null
++++ b/tools/test_mouse665_windows_appearance_upgrade.py
+@@ -0,0 +1,252 @@
++"""Portable controls for installed56 ->65 appearance migration observations.
++
++The published source is immutable; IPC, process and disk boundaries below are
++explicitly modeled. No result here replaces the real installed upgrade gates.
++"""
++import copy
++import hashlib
++import importlib.util
++import json
++from pathlib import Path
++import subprocess
++import tempfile
++import unittest
++from unittest.mock import patch
++
++ROOT = Path(__file__).resolve().parents[1]
++FIXTURE = ROOT / 'tools/fixtures/mouse665-windows-appearance56.json'
++
++
++def load(name):
++    spec = importlib.util.spec_from_file_location('appearance_upgrade_test_' + name.replace('-', '_'), Path(__file__).with_name(name))
++    module = importlib.util.module_from_spec(spec)
++    spec.loader.exec_module(module)
++    return module
++
++
++def modeled_pair(route='mouse-637-upgrade', theme='dark'):
++    values = json.loads(FIXTURE.read_text(encoding='utf-8'))['modeled']
++    rows = []
++    for mode, version in (('write', '6.0.56'), ('read', '6.0.65')):
++        ledger = copy.deepcopy(values[mode]); ledger['route'] = route
++        observations = [ledger['seeded'], ledger['saved']] if mode == 'write' else [ledger['cold'], ledger['edit']['before'], ledger['edit']['after'], ledger['saved']]
++        for row in observations:
++            row.update(theme=theme, domTheme=theme, nativeTheme=theme)
++        rows.append({'mode': mode, 'version': version, 'platform': 'win32', 'arch': 'x64',
++                     'identity': {'version': version, 'platform': 'win32', 'arch': 'x64', 'test': True},
++                     'reportPrefix': route, 'profile': {'preferences': {'theme': theme}}, 'appearanceMigration': ledger})
++    return rows
++
++
++NODE_BRIDGE = r'''
++'use strict';
++const assert=require('node:assert/strict'),vm=require('node:vm'),fs=require('node:fs'),crypto=require('node:crypto');
++const helper=require('./tools/mouse665-windows-appearance-upgrade.cjs'),schema=require('./desktop/mouse-sync-schema.cjs');
++const fixture=JSON.parse(fs.readFileSync('./tools/fixtures/mouse665-windows-appearance56.json','utf8'));
++const sha=text=>crypto.createHash('sha256').update(text).digest('hex'),clone=value=>JSON.parse(JSON.stringify(value));
++assert.equal(sha(fixture.appearance.text),'5efb3b2693f8ed7f40d6c9ef03955967b89b4d61b467dbe0a07e81cb6b236399');
++assert.equal(Buffer.byteLength(fixture.appearance.text),15016);
++assert.equal(sha(fixture.setAppearance.text),'961ae500d231c8f4d4074fe69a525d9c59c11c9755dd88adc3a0c06ee52058ff');
++const currentSource=fs.readFileSync('./desktop/mouse/appearance.js','utf8'),browser=fs.readFileSync('./desktop/mouse/browser.js','utf8');
++const setter=browser.split('\n').find(line=>line.startsWith(' function setAppearance('));assert.ok(setter);
++const startup=browser.match(/if\(p\.appearance&&typeof p\.appearance==='object'\)m\.appearance=[^;]+;/)?.[0];assert.ok(startup);
++const seed={paneMode:'rounded',whiteTone:80,tones:{whiteTemperature:50,blackTone:85,blackTemperature:-40}};
++const inherited={whiteTone:80,whiteTemperature:50,blackTone:85,blackTemperature:-40};
++const expectedBank={light:{...inherited},dark:{...inherited,whiteTemperature:-60},glass:{...inherited}};
++function renderer(version,initial={paneMode:'rounded',whiteTone:55},theme='dark'){
++ let native=clone(initial),persist=true,cacheWrites=true;const memory=new Map([['mouseAppearance',JSON.stringify(initial)]]),css=new Map(),events=[];
++ const localStorage={getItem:key=>memory.get(key)||null,setItem(key,value){if(!cacheWrites)throw Error('modeled cache write failure');memory.set(key,value);events.push({kind:'cache-save'});}};
++ const document={documentElement:{dataset:{theme,platform:'win32'},style:{getPropertyValue:key=>css.get(key)||'',setProperty:(key,value)=>css.set(key,value),removeProperty:key=>css.delete(key)}}};
++ const N={version,platform:'win32',arch:'x64',test:true,appearance:async payload=>{events.push({kind:'page-tone',payload:clone(payload)});return true;},init:async()=>{events.push({kind:'init-read'});return{preferences:{theme,appearance:clone(native)}};}};
++ const context=vm.createContext({module:{exports:{}},document,localStorage,MouseNative:N,N});
++ vm.runInContext(version==='6.0.56'?fixture.appearance.text:currentSource,context);
++ const A=context.module.exports;context.MouseAppearance=A;
++ const m={appearance:clone(initial),privateMode:false,theme,locale:'en',ready:true};context.m=m;
++ Object.assign(context,{roomSurfaceUI:null,glassUI:{sync:async()=>{}},settingsUI:null,toneUI:null,chromeControls:null,
++  requestLayout:()=>events.push({kind:'layout'}),setStatus:message=>events.push({kind:'status',message}),save:reason=>events.push({kind:'scheduled-save',reason})});
++ // The actual current startup expression consumes a modeled native IPC value.
++ // It never reads a constructed bank or substitutes the expected seed.
++ if(version==='6.0.65'){context.p={appearance:clone(native)};vm.runInContext(startup,context);}
++ vm.runInContext((version==='6.0.56'?fixture.setAppearance.text:setter)+'\nglobalThis.__actualSetAppearance=setAppearance;',context);
++ const save=async()=>{events.push({kind:'native-save'});if(persist)native=clone(version==='6.0.56'?A.normalize(clone(m.appearance)):schema.appearance(clone(m.appearance),{local:true}));return true;};
++ context.MouseTest={model:m,setAppearance:context.__actualSetAppearance,save};context.MouseFlush=save;
++ return{context,A,m,N,events,memory,css,async evaluate(expression){return clone(await vm.runInContext(expression,context));},
++  noPersist(){persist=false;},noCache(){cacheWrites=false;},changeNative(value){native=clone(value);},native(){return clone(native);}};
++}
++function outer(mode,route,ledger){const version=mode==='write'?'6.0.56':'6.0.65';return{mode,version,platform:'win32',arch:'x64',reportPrefix:route,identity:{version,platform:'win32',arch:'x64',test:true},profile:{preferences:{theme:ledger[mode==='write'?'seeded':'cold'].theme}},appearanceMigration:ledger};}
++let positive=0,refusals=0;const pairs=[];
++(async()=>{
++ for(const [route,theme]of [['mouse-637-upgrade','dark'],['mouse-637-update-button-profile','dark'],['signed-account','light'],['signed-account','dark']]){
++  const old=renderer('6.0.56',undefined,theme),written=helper.begin(route,'write','6.0.56');
++  await helper.seed(old.evaluate,written);await helper.saved(old.evaluate,written);
++  assert.deepEqual(written.saved.appearance,seed);assert.deepEqual(written.saved.effectiveTones,inherited);
++  assert.equal('themeTones'in written.saved.appearance,false);assert.equal('glass'in written.saved.appearance,false);
++  assert.ok(old.events.some(row=>row.kind==='native-save'));assert.ok(old.events.some(row=>row.kind==='page-tone'));
++  const current=renderer('6.0.65',old.native(),theme),read=helper.begin(route,'read','6.0.65');
++  await helper.cold(current.evaluate,read,written);
++  assert.equal(current.events.filter(row=>row.kind==='native-save').length,0,'cold observation must precede fixture writes');
++  assert.deepEqual(read.cold.appearance,seed);assert.deepEqual(read.cold.effectiveTones,{light:inherited,dark:inherited,glass:inherited});
++  await helper.firstEdit(current.evaluate,read);await helper.saved(current.evaluate,read);
++  assert.deepEqual(read.edit.patch,{themeTones:expectedBank});assert.deepEqual(read.saved.appearance,{...seed,themeTones:expectedBank});
++  assert.equal(read.saved.theme,theme);assert.deepEqual(read.saved.nativeAppearance,read.saved.appearance);assert.deepEqual(read.saved.cacheAppearance,read.saved.appearance);
++  assert.ok(current.events.some(row=>row.kind==='native-save'));pairs.push([outer('write',route,written),outer('read',route,read)]);positive++;
++ }
++ // Actual published update rejects fields which did not exist in56. Both
++ // installed API generations reject illegal types/ranges before persistence.
++ const old=renderer('6.0.56'),current=renderer('6.0.65');
++ for(const [host,patch]of [[old,{themeTones:expectedBank}],[old,{glass:{top:true,bottom:true}}]]){assert.throws(()=>host.context.__actualSetAppearance(patch));refusals++;}
++ for(const host of [old,current])for(const [field,wrong]of [['whiteTone',true],['whiteTone',101],['whiteTemperature',-101],['whiteTemperature','50'],['blackTone',-1],['blackTone',85.5],['blackTemperature',null],['blackTemperature',NaN]]){
++  const patch=field==='whiteTone'?{whiteTone:wrong}:{tones:{[field]:wrong}};assert.throws(()=>host.context.__actualSetAppearance(patch));refusals++;
++ }
++ for(const [field,number]of [['whiteTone',80],['whiteTemperature',50],['blackTone',85],['blackTemperature',-40],['whiteTemperature',-60]]){
++  for(const host of [old,current])assert.doesNotThrow(()=>host.context.__actualSetAppearance(field==='whiteTone'?{whiteTone:number}:{tones:{[field]:number}}));
++ }
++ const written=pairs[0][0].appearanceMigration;
++ for(const change of [h=>h.N.version='6.0.64',h=>delete h.N.version,h=>h.N.platform='darwin',h=>h.N.arch='arm64',h=>h.N.test=false,h=>h.m.privateMode=true,h=>delete h.m.privateMode]){
++  const host=renderer('6.0.65',seed);change(host);const ledger=helper.begin('mouse-637-upgrade','read','6.0.65');
++  await assert.rejects(helper.cold(host.evaluate,ledger,written));assert.equal(host.events.filter(row=>row.kind==='native-save').length,0);refusals++;
++ }
++ for(const initial of [{paneMode:'rounded',whiteTone:55},{...seed,themeTones:{light:{...inherited,whiteTone:1}}}]){
++  const host=renderer('6.0.65',initial),ledger=helper.begin('mouse-637-upgrade','read','6.0.65');await assert.rejects(helper.cold(host.evaluate,ledger,written));
++  assert.equal(host.events.filter(row=>row.kind==='native-save').length,0);assert.deepEqual(host.native(),initial);refusals++;
++ }
++ for(const kind of ['native','cache']){
++  const host=renderer('6.0.56'),ledger=helper.begin('mouse-637-upgrade','write','6.0.56');kind==='native'?host.noPersist():host.noCache();
++  await assert.rejects(helper.seed(host.evaluate,ledger));assert.ok(ledger.seeded,'actual failed post-save snapshot remains available');refusals++;
++ }
++ const changed=renderer('6.0.65',seed),ledger=helper.begin('mouse-637-upgrade','read','6.0.65');await helper.cold(changed.evaluate,ledger,written);
++ changed.changeNative({paneMode:'rounded',whiteTone:55});await assert.rejects(helper.firstEdit(changed.evaluate,ledger));assert.equal(changed.events.filter(row=>row.kind==='native-save').length,0);refusals++;
++ const blocked=renderer('6.0.65',seed),blockedLedger=helper.begin('mouse-637-upgrade','read','6.0.65');await helper.cold(blocked.evaluate,blockedLedger,written);blocked.noPersist();
++ await assert.rejects(helper.firstEdit(blocked.evaluate,blockedLedger));assert.ok(blockedLedger.edit.after,'failed actual native persistence observation remains');refusals++;
++ for(const args of [['foreign','read','6.0.65'],['signed-account','write','6.0.65'],['signed-account','read','6.0.56']]){assert.throws(()=>helper.begin(...args));refusals++;}
++ console.log(JSON.stringify({modelOnly:true,nativeAcceptance:false,positive,refusals,pairs}));
++})().catch(error=>{console.error(error);process.exitCode=1;});
++'''
++
++
++class AppearanceMigrationContracts(unittest.TestCase):
++    def test_actual_public56_and_current_functions_preserve_legacy_then_seed_separate_banks(self):
++        result = subprocess.run(['node', '-'], input=NODE_BRIDGE, cwd=ROOT, text=True, capture_output=True, timeout=25)
++        # Preserve the original subprocess text in the parent test run's log.
++        print(result.stdout, end=''); print(result.stderr, end='')
++        self.assertEqual(result.returncode, 0)
++        value = json.loads(result.stdout)
++        self.assertEqual(value['positive'], 4); self.assertEqual(value['refusals'], 34)
++        self.assertIs(value['modelOnly'], True); self.assertIs(value['nativeAcceptance'], False)
++        verifier = load('mouse665-windows-appearance-upgrade-evidence.py')
++        for old, new in value['pairs']:
++            self.assertTrue(verifier.verify_pair(old, new, old['reportPrefix']))
++
++    def test_observation_reader_refuses_types_missing_fields_wrong_routes_and_cross_theme_corruption(self):
++        reader = load('mouse665-windows-appearance-upgrade-evidence.py')
++        mutations = [
++            lambda o, n: n.pop('appearanceMigration'),
++            lambda o, n: o['appearanceMigration'].pop('saved'),
++            lambda o, n: o['appearanceMigration'].__setitem__('seeded', None),
++            lambda o, n: o['appearanceMigration'].__setitem__('schema', True),
++            lambda o, n: n['appearanceMigration'].__setitem__('physicalUserInputVerified', True),
++            lambda o, n: n['appearanceMigration'].__setitem__('predecessorSource', '0' * 40),
++            lambda o, n: n['appearanceMigration'].__setitem__('route', 'signed-account'),
++            lambda o, n: n['identity'].__setitem__('version', '6.0.64'),
++            lambda o, n: o['identity'].__setitem__('platform', 'darwin'),
++            lambda o, n: n['appearanceMigration']['cold']['renderer'].__setitem__('test', 1),
++            lambda o, n: n['appearanceMigration']['cold'].__setitem__('privateMode', 0),
++            lambda o, n: n['appearanceMigration']['cold'].__setitem__('nativeTheme', 'light'),
++            lambda o, n: n['appearanceMigration']['cold']['appearance'].__setitem__('themeTones', {}),
++            lambda o, n: n['appearanceMigration']['cold']['nativeAppearance'].__setitem__('whiteTone', 55),
++            lambda o, n: n['appearanceMigration']['cold']['cacheAppearance']['tones'].__setitem__('blackTemperature', 0),
++            lambda o, n: n['appearanceMigration']['cold']['effectiveTones']['glass'].__setitem__('whiteTemperature', -60),
++            lambda o, n: n['appearanceMigration']['edit'].__setitem__('theme', 'light'),
++            lambda o, n: n['appearanceMigration']['edit']['changes'].__setitem__('whiteTemperature', -60.0),
++            lambda o, n: n['appearanceMigration']['edit']['before']['appearance'].__setitem__('whiteTone', 55),
++            lambda o, n: n['appearanceMigration']['edit']['patch']['themeTones']['dark'].__setitem__('whiteTone', 55),
++            lambda o, n: n['appearanceMigration']['edit']['patch']['themeTones'].pop('glass'),
++            lambda o, n: n['appearanceMigration']['edit']['after']['appearance']['themeTones']['light'].__setitem__('blackTone', 55),
++            lambda o, n: n['appearanceMigration']['edit']['after']['cacheAppearance']['themeTones']['glass'].__setitem__('blackTemperature', 40),
++            lambda o, n: n['appearanceMigration']['saved']['nativeAppearance']['themeTones']['dark'].__setitem__('whiteTemperature', 50),
++            lambda o, n: n['appearanceMigration']['saved']['appearance']['tones'].__setitem__('blackTone', 55),
++        ]
++        for route in reader.ROUTES:
++            good = modeled_pair(route); self.assertTrue(reader.verify_pair(*good, route))
++            for index, mutate in enumerate(mutations):
++                with self.subTest(route=route, mutation=index):
++                    old, new = copy.deepcopy(good); mutate(old, new)
++                    # Use a distinct foreign route for the signed route too.
++                    if index == 6 and route == 'signed-account':
++                        new['appearanceMigration']['route'] = 'mouse-637-upgrade'
++                    with self.assertRaises(ValueError):
++                        reader.verify_pair(old, new, route)
++
++    def test_current_phase_cold_read_and_post_account_edit_call_order_is_fixed(self):
++        profile = (ROOT / 'tools/mouse665-windows-profile-upgrade.cjs').read_text(encoding='utf-8')
++        account = (ROOT / 'tools/mouse665-windows-account-upgrade.cjs').read_text(encoding='utf-8')
++        for text in (profile, account):
++            self.assertEqual(text.count("require('./mouse665-windows-appearance-upgrade.cjs')"), 1)
++            for call in ('appearanceUpgrade.begin(', 'appearanceUpgrade.cold(', 'appearanceUpgrade.seed(', 'appearanceUpgrade.firstEdit(', 'appearanceUpgrade.saved('):
++                self.assertEqual(text.count(call), 1)
++            self.assertIn("if(input.mode==='read')await appearanceUpgrade.cold(", text)
++            self.assertIn("if(input.mode==='read')await appearanceUpgrade.firstEdit(", text)
++        self.assertLess(profile.index('appearanceUpgrade.cold('), profile.index("   pageId=prior.pageId;"))
++        self.assertLess(profile.index('facts.profile={'), profile.index('appearanceUpgrade.firstEdit('))
++        self.assertLess(profile.index('appearanceUpgrade.saved('), profile.index("  await evaluate(shell,'MouseNative.window(\"quit\")"))
++        signed_launch = account.index("  const run=await launch(input.mode==='write'?'signed-write':'signed-read')")
++        self.assertLess(signed_launch, account.index('appearanceUpgrade.cold('))
++        self.assertLess(account.index('appearanceUpgrade.cold('), account.index('await closeAvatar()', signed_launch))
++        self.assertLess(account.index('appearanceUpgrade.cold('), account.index('   report.cold=await snapshot(pages)'))
++        self.assertLess(account.index('report.markerSha256=sha(marker)'), account.index('appearanceUpgrade.firstEdit('))
++        self.assertLess(account.index('report.accountAfter=await account()'), account.index('appearanceUpgrade.firstEdit('))
++        self.assertLess(account.index('report.roomsAfter=await rooms();assert.deepEqual(report.roomsAfter,prior.rooms)'), account.index('appearanceUpgrade.firstEdit('))
++        self.assertLess(account.index('appearanceUpgrade.saved('), account.index('await quit(live.shell);report.nativeExit=await waitExit(run)'))
++        for text in (profile, account):
++            self.assertIn('appearanceMigration', text[text.index('appearanceUpgrade.saved('):])
++
++    def test_original_account_gate_ignored_changed_appearance_new_gate_refuses_same_complete_fixture(self):
++        facts = load('test_mouse665_windows_account_upgrade.py'); reader = facts.reader
++        original = json.loads(FIXTURE.read_text(encoding='utf-8'))['originalReaders']['accountVerifyFacts']
++        self.assertEqual(hashlib.sha256(original['text'].encode()).hexdigest(), 'de635a65e6289fc5a8b3f9db8ccabf230982f9dc38ea6976f0a65a910b5647d8')
++        namespace = dict(vars(reader)); exec(compile(original['text'], 'immutable-2006-account-verify-facts.py', 'exec'), namespace)
++        valid = facts.fixture(); self.assertTrue(reader.verify_facts(*valid))
++        changed = copy.deepcopy(valid)
++        changed[2]['appearanceMigration']['saved']['nativeAppearance']['themeTones']['glass']['blackTemperature'] = 0
++        self.assertTrue(namespace['verify_facts'](*changed), 'original exact reader had no appearance comparison')
++        with self.assertRaisesRegex(ValueError, 'appearance migration'):
++            reader.verify_facts(*changed)
++
++    def test_original_profile_gate_ignored_rehashed_appearance_both_new_mechanisms_refuse(self):
++        facts = load('test_mouse665_windows_upgrade.py'); case = facts.Windows65UpgradeContracts
++        reader = load('mouse665-windows-upgrade-evidence.py')
++        original = json.loads(FIXTURE.read_text(encoding='utf-8'))['originalReaders']['profileCompute']
++        self.assertEqual(hashlib.sha256(original['text'].encode()).hexdigest(), '6146204162a1893e9efa54b1bba3151133a1fc1447f19bedb7090afe4983df41')
++        namespace = dict(vars(reader)); exec(compile(original['text'], 'immutable-2006-profile-compute.py', 'exec'), namespace)
++        for mechanism in ('update', 'replacement'):
++            with self.subTest(mechanism=mechanism), tempfile.TemporaryDirectory() as temporary:
++                directory = Path(temporary); reports, package = case.process_identity_fixture(reader)
++                case.write_process_identity_fixture(directory, reports)
++                with patch.object(reader.U, 'candidate_identity', return_value=package):
++                    self.assertIs(reader.compute(directory, directory / package['name'])['passed'], True)
++                    reports[mechanism]['newRead']['result']['appearanceMigration']['cold']['appearance']['whiteTone'] = 55
++                    # Every original wrapper/native hash is recomputed coherently;
++                    # only the appearance value changes. All native records here
++                    # remain the existing explicit portable controlled fixture.
++                    case.write_process_identity_fixture(directory, reports)
++                    self.assertIs(namespace['compute'](directory, directory / package['name'])['passed'], True)
++                    with self.assertRaisesRegex(ValueError, 'appearance migration'):
++                        reader.compute(directory, directory / package['name'])
++
++    def test_published_pins_source_closure_and_existing_mandatory_discovery_are_exact(self):
++        fixture = json.loads(FIXTURE.read_text(encoding='utf-8'))
++        self.assertEqual(fixture['predecessor'], {'source': 'c258f519821f5d3240463145c27f5c893dbf83a2',
++            'tag': 'mouse-windows-v6.0.56-x64', 'package': 'Mouse-Browser-6.0.56-Windows-x64.exe', 'size': 123386906,
++            'sha256': 'baa29c268f0dbe51eea00318dfb4e0529e042a2eae4e6173e0d4f88013fafb3a'})
++        reader = load('mouse665-windows-account-upgrade-evidence.py')
++        for name in ('tools/mouse665-windows-appearance-upgrade.cjs', 'tools/mouse665-windows-appearance-upgrade-evidence.py',
++                     'tools/fixtures/mouse665-windows-appearance56.json', 'tools/test_mouse665_windows_appearance_upgrade.py',
++                     'desktop/mouse/appearance.js', 'desktop/mouse/browser.js', 'desktop/mouse-sync-schema.cjs'):
++            self.assertIn(name, reader.SOURCES)
++            self.assertEqual(reader.source_hashes(ROOT)[name], hashlib.sha256((ROOT / name).read_bytes()).hexdigest())
++        workflow = (ROOT / '.github/workflows/mouse-windows-ui65.yml').read_text(encoding='utf-8')
++        self.assertIn("unittest discover -s ../tools -p 'test_mouse665_windows*.py'", workflow)
++
++
++if __name__ == '__main__':
++    unittest.main()
+diff --git a/tools/test_mouse665_windows_upgrade.py b/tools/test_mouse665_windows_upgrade.py
+index a80620d4..5df45fce 100644
+--- a/tools/test_mouse665_windows_upgrade.py
++++ b/tools/test_mouse665_windows_upgrade.py
+@@ -411,8 +411,11 @@ for(const [version,platform]of [['6.0.46','win32'],['6.0.63','darwin'],['6.0.65'
+         result = {'from': '6.0.56', 'to': '6.0.65', 'platform': 'win32', 'publicChannelDownloadVerified': False}
+         with tempfile.TemporaryDirectory() as temporary:
+             directory = Path(temporary)
+-            (directory / 'mouse-637-update-button-native.json').write_text(json.dumps({
+-                'oldProcess': {'installerSha256': reader.U.INSTALLER_SHA256}}))
++            reports, _ = self.process_identity_fixture(reader)
++            self.write_process_identity_fixture(directory, reports)
++            result['raw'] = [{'file': name, 'bytes': (directory / name).stat().st_size,
++                              'sha256': hashlib.sha256((directory / name).read_bytes()).hexdigest()}
++                             for name in ('mouse-637-update-button.json', 'mouse-637-upgrade.json')]
+             with patch.object(reader.U, 'candidate_identity', return_value={'name': 'owned fixture'}), \
+                     patch.object(reader.base, 'verify', return_value=result) as raw:
+                 value = reader.compute(directory, directory / 'fixture.exe')
+@@ -454,7 +457,13 @@ for(const [version,platform]of [['6.0.46','win32'],['6.0.63','darwin'],['6.0.65'
+                                  'terminationUsed': False, 'method': 'production native quit accelerator'}
+             return value
+         def profile(index, scope, mode, version):
++            route = 'mouse-637-update-button-profile' if scope is scopes['update'] else 'mouse-637-upgrade'
++            # Explicit portable modeled observations, not reconstructed native data.
++            modeled = json.loads((Path(__file__).with_name('fixtures') / 'mouse665-windows-appearance56.json').read_text(encoding='utf-8'))['modeled'][mode]
++            modeled['route'] = route
+             return {'ok': True, 'mode': mode, 'version': version, 'platform': 'win32', 'arch': 'x64',
++                    'reportPrefix': route, 'identity': {'version': version, 'platform': 'win32', 'arch': 'x64', 'test': True},
++                    'appearanceMigration': modeled,
+                     'pid': pids[index], 'launcherPid': pids[index],
+                     'nativeExit': {'code': 0, 'signal': None},
+                     'processLifecycle': {'exitSaved': True, 'quit': True},

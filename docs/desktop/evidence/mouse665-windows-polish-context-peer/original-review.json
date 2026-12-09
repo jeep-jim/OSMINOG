@@ -1,0 +1,165 @@
+{
+  "schema": 1,
+  "originalDocsCommit": "0c04279460df576de7192bba8cce77c478216708",
+  "base": "73ecf5d1a6d61be4b9db24b8ee6463084bc28de2",
+  "docsOnlyPaths": 27,
+  "manifestMembersVerified": 26,
+  "beforeAfterSourceFingerprintsEqual": 2202,
+  "sameHeadTreeTrackedStatus": true,
+  "sameWholePlannedExecutedSixCommandScript": true,
+  "node": {
+    "tests": 1008,
+    "pass": 1005,
+    "fail": 0,
+    "skip": 3,
+    "skipLines": [
+      "﹣ the Windows PowerShell driver parses and its public native ABI compiles (0.11332ms) # SKIP",
+      "﹣ actual Windows addon refuses malformed and foreign HWNDs before installing any hook (0.072639ms) # SKIP",
+      "﹣ actual Windows addon rejects malformed or foreign owner handles before showing a sampler (0.116295ms) # SKIP"
+    ]
+  },
+  "python": {
+    "reportedMethods": 364,
+    "failureEventsIncludingSubtests": 221,
+    "everyFailureContainsSameMissingDesktopUI": true,
+    "passedMethodCountInferred": false
+  },
+  "wholeRun": "FAILED",
+  "laterCommandsUnreached": 4,
+  "actualWindows": false,
+  "newTestsRun": false,
+  "originalChecks": [
+    {
+      "path": "README.md",
+      "bytes": 2390,
+      "sha256": "960618504f34b20771e5f5023b50dd1ae0f034f1bd9a78a53b2dd78e4a52805f"
+    },
+    {
+      "path": "fresh-post-reset-close-review/receipt.json",
+      "bytes": 3448,
+      "sha256": "15616ba566b970c3eeb0a3fc32a494ee4aa9d2bf64f4fbad5e9e0ea2028820d5"
+    },
+    {
+      "path": "fresh-post-reset-close-review/review.py",
+      "bytes": 6308,
+      "sha256": "f08e66b066585f0c7e8393271f1b4f80cc805c9c0733c46aca8472f63447c60e"
+    },
+    {
+      "path": "original-run/after.json",
+      "bytes": 520790,
+      "sha256": "e84f5ef63b57d0fcaa85bed29a623f330914641a50bbd1c08d2c8b2023ea52a2"
+    },
+    {
+      "path": "original-run/before.json",
+      "bytes": 260946,
+      "sha256": "5d26c89d8b9da077b54ba701af83e1dd2658861caa623f42307bcba0dff8d37c"
+    },
+    {
+      "path": "original-run/driver.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "original-run/execute-once.py",
+      "bytes": 3131,
+      "sha256": "9b63f76f046eef4670d00f9fbcb5de749be4da64a1f26fd221c02a3fa2c088ff"
+    },
+    {
+      "path": "original-run/execution.json",
+      "bytes": 203,
+      "sha256": "419e6e230c06c97f7d4aee20254c802ef75e73cbd7b58fe75841a993e429dea2"
+    },
+    {
+      "path": "original-run/failure-index.json",
+      "bytes": 63873,
+      "sha256": "95721823cf07e1e1fc865260db19f726e9f6e6a60664b1adec23d6cdf52c875d"
+    },
+    {
+      "path": "original-run/first-failure.txt",
+      "bytes": 2697,
+      "sha256": "ecb2e74ec115d45d994eab853493eba5e03d839eb305388ce33a87e77305b61d"
+    },
+    {
+      "path": "original-run/launch.json",
+      "bytes": 353,
+      "sha256": "435b117674e6954f7c9ec222aceb5645183d9764490c03a469e0c12b87e54ebb"
+    },
+    {
+      "path": "original-run/legacy-runner-original.py",
+      "bytes": 3499,
+      "sha256": "310f3baff401a9fbf9531255b49077eaccfa6aaee5a7222bb4321c6db439bc38"
+    },
+    {
+      "path": "original-run/mouse65-windows-unit-logs/readers.log",
+      "bytes": 786976,
+      "sha256": "b3c6c587af7f243e8e2bc6895b7e6b44425c1c5caecd8c7006938fcdc57da664"
+    },
+    {
+      "path": "original-run/mouse65-windows-unit-logs/ui.log",
+      "bytes": 112309,
+      "sha256": "aafd0732e483c1d95008a943855ab55d43213c86adae62a7b96ea36c72c52974"
+    },
+    {
+      "path": "original-run/planned-step.sh",
+      "bytes": 2920,
+      "sha256": "ba816c9252f398bb0f5dd7f9723e77c9e60f0db9b32d3fbc5ab447e944b6bc16"
+    },
+    {
+      "path": "original-run/preparation.json",
+      "bytes": 5916,
+      "sha256": "3a9e0b8b3726d214012f8ad2ab93d953ba828040b918f402a8f3fe157e38c6bc"
+    },
+    {
+      "path": "original-run/resources-after.json",
+      "bytes": 2746,
+      "sha256": "aadb561aac5a0bdcd083649bf577f6024851f4c84f4cb4d70c777327ef00284c"
+    },
+    {
+      "path": "original-run/resources-before.json",
+      "bytes": 2746,
+      "sha256": "0e0c5e590cfa792d6e31bc6491824a38539786fe8a1f1522e26adf1786aa93dc"
+    },
+    {
+      "path": "original-run/reviewed-runner-original.py",
+      "bytes": 11515,
+      "sha256": "2c6bc1165b5f59fa832ca9544ce491b793bb9011536fd9a77587384ff2d455cb"
+    },
+    {
+      "path": "original-run/reviewed-runner-peer.json",
+      "bytes": 2662,
+      "sha256": "992461255869334341724e22a5672c349d4d4fb7644eb99059109bfc158bd148"
+    },
+    {
+      "path": "original-run/run.py",
+      "bytes": 11554,
+      "sha256": "e82d719759ab120a7454d79b513b5d2672e6fc3b33f21ac56dd242ce581d8a61"
+    },
+    {
+      "path": "original-run/runner-console.log",
+      "bytes": 620,
+      "sha256": "56e25af3ee400358668d32496638fe6cdfb8b5bf3f4e7273be9aea14971ba4c4"
+    },
+    {
+      "path": "original-run/runner-two-paths.patch",
+      "bytes": 647,
+      "sha256": "3a50b7e4c622598868e23ec9aebfdc7dc73f236fdf5b432876587cfb559dbeb3"
+    },
+    {
+      "path": "original-run/step7.sh",
+      "bytes": 2920,
+      "sha256": "ba816c9252f398bb0f5dd7f9723e77c9e60f0db9b32d3fbc5ab447e944b6bc16"
+    },
+    {
+      "path": "original-run/summary.json",
+      "bytes": 2372,
+      "sha256": "45d0202b71b79b32f97bf64525967526cde4bcfe491e8ff66bb2169c78debebd"
+    },
+    {
+      "path": "preservation.json",
+      "bytes": 1384,
+      "sha256": "1cb4dc98732e709102e25b0911450fe97f0d6e3ba76ceb3e87b440c59591f5f7"
+    }
+  ],
+  "diagnosis": "The extracted actual syncView now reads desktopUI?.gesture?.sync(); the VM bridge omitted desktopUI, while production declares that binding. Optional chaining does not make an undeclared identifier legal.",
+  "repairReview": "PENDING frozen author fixture follow-up"
+}

@@ -1,0 +1,25 @@
+{
+  "scope": "synthetic direct component-reader calls only",
+  "actualNative": false,
+  "actualChromium": false,
+  "cases": [
+    {
+      "case": "renderer exact three cards in four states",
+      "accepted": true
+    },
+    {
+      "case": "renderer coherent removal of all cards and row controls",
+      "accepted": false,
+      "error": "Mac62 native: all three exact outside cards from the preceding transition are required"
+    },
+    {
+      "case": "native component exact twelve-card synthetic fixture",
+      "accepted": true
+    },
+    {
+      "case": "native coherent last-card and three-control removal while old >10 condition still holds",
+      "accepted": false,
+      "error": "every actual outside identity and its complete order are required"
+    }
+  ]
+}

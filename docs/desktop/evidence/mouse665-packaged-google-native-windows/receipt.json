@@ -1,0 +1,184 @@
+{
+  "schema": 1,
+  "scope": "Existing installed extension producer/paired reader, packaged Google Translate default, and owned unpacked lifecycle",
+  "platform": "windows",
+  "codeCommit": "75cc73ede4a437be703508eba6675276510b350a",
+  "codeParent": "d9a33f2429705781d238d952866ba28dff97ab17",
+  "codeTree": "aeefd9a60db96f1db1ec5d9866415e7041f4df98",
+  "changedFiles": [
+    {
+      "path": "desktop/mouse-665-windows-extensions-smoke.cjs",
+      "blob": "d89ca613e89cb34f028e1dc68e7663b3d4eeab78",
+      "bytes": 21834,
+      "sha256": "034fce439adb2d60efe1157365178168c61f18eaf27ecf51e3098e2346bc4c4c"
+    },
+    {
+      "path": "desktop/mouse-665-windows-retained-637-features-smoke.cjs",
+      "blob": "3701656004035a911cf0fbce8398255a62cbc380",
+      "bytes": 51929,
+      "sha256": "760f6d192ab238aadb126b4420f5c75fbfbbdded938655574981c10002487478"
+    },
+    {
+      "path": "desktop/mouse-extensions-ui.test.cjs",
+      "blob": "6c6cbcfddc7dec46eef96d1ef03deef8cbe0a521",
+      "bytes": 30671,
+      "sha256": "efc3655231244f9c84913a1458fc00029b866793f8965cb1386e1bccf74f740c"
+    },
+    {
+      "path": "tools/mouse665-windows-controls-evidence.py",
+      "blob": "d5e02f7f38f3c1dd386e37e21982dce73cef627a",
+      "bytes": 50202,
+      "sha256": "b4e5f2f03025235d9ead2e408265e815cd0b2df4e32ae7c14db15445c3e04611"
+    },
+    {
+      "path": "tools/mouse665-windows-retained-637-appearance-evidence.py",
+      "blob": "bb198d8bd9f4dc60f394388e8e5cafaa03ba90e2",
+      "bytes": 23783,
+      "sha256": "2bb4f5b99975ccf21ac50f37d796c93e326be5d7d0354b069aabb9371d864c8f"
+    },
+    {
+      "path": "tools/test_mouse665_windows_native_contracts.py",
+      "blob": "6817789d357ad702166e203b615246d2ac21b1ab",
+      "bytes": 79814,
+      "sha256": "73ce22aff9aab49ac389b60d8aeca832395f952ab7afc0477d27d5c9719f0b76"
+    },
+    {
+      "path": "tools/test_mouse665_windows_retained_temperatures.py",
+      "blob": "02c81493dbdfbf0d5441ae60461d75728cf28623",
+      "bytes": 27050,
+      "sha256": "71b50f17afe8cd98cbe183b4269d62f60134b815d06547d6591fd00bae8073f6"
+    }
+  ],
+  "packagedGoogle": {
+    "id": "aapbdbdomjkkjkaonfhkkikfgjllcleb",
+    "version": "2.0.18",
+    "bytes": 1156366,
+    "sha256": "f2717e06e01c458959f5935c45eb2bff9286ca66cff0fc51980803f3a3dbd1fd"
+  },
+  "proof": {
+    "collection": "cold default enabled and pinned; exact collection/registry retained after owned fixture lifecycle",
+    "package": "existing independent CRX3 reader verifies source archive; installed producer binds packaged/archive bytes and three original popup/icon files to actual normal session",
+    "ui": "same existing two card PNGs and one pinned PNG; exact Google row/icon/pin visible, unchanged fixture pixel/layout guards",
+    "popup": "native exact-ID pin click; new actual BrowserWindow parent and session; exact owned URL, chrome.runtime id/version, actual packaged DOM; ordinary native manager click and blur cleanup",
+    "unpackedFixture": "original install/pin/disable/enable/unpin/repin/remove, two distinct managed guests, exact workspace and original live page preservation remain",
+    "windowsRetained637": true,
+    "macHistorical637Modified": false,
+    "newPNGs": 0,
+    "workflowChanged": false,
+    "inputThresholdsChanged": false,
+    "pixelToleranceChanged": false,
+    "compatAPIsChanged": false
+  },
+  "localValidation": {
+    "node": {
+      "command": "NODE_PATH=/workspace/scratch/14a9143b77c0/OSMINOG/desktop/node_modules node --test mouse-extensions-ui.test.cjs",
+      "cwd": "desktop",
+      "tests": 21,
+      "pass": 21,
+      "fail": 0,
+      "skip": 0
+    },
+    "python": {
+      "command": "python -B -m unittest tools.test_mouse665_windows_native_contracts.PackagedGoogleEvidence tools.test_mouse665_windows_native_contracts.Windows65NativeContracts.test_windows_tools_select_all_accepts_actual_source31_command_identity tools.test_mouse665_windows_native_contracts.Windows65NativeContracts.test_windows_tools_select_all_keeps_positive_length_counts_and_native_refusals tools.test_mouse665_windows_retained_temperatures",
+      "cwd": "repository root",
+      "tests": 13,
+      "pass": 13,
+      "fail": 0
+    },
+    "syntax": "All changed .cjs node --check and .py compile passed",
+    "diffCheck": "git diff --check passed",
+    "sourceClosure": {
+      "platform": "win32",
+      "sourceCount": 2202,
+      "packagedCount": 622,
+      "changed": [
+        "desktop/mouse-665-windows-extensions-smoke.cjs",
+        "desktop/mouse-665-windows-retained-637-features-smoke.cjs",
+        "desktop/mouse-extensions-ui.test.cjs",
+        "tools/mouse665-windows-controls-evidence.py",
+        "tools/mouse665-windows-retained-637-appearance-evidence.py",
+        "tools/test_mouse665_windows_native_contracts.py",
+        "tools/test_mouse665_windows_retained_temperatures.py"
+      ],
+      "missingSource": [],
+      "runtime": [
+        "desktop/mouse-665-windows-extensions-smoke.cjs",
+        "desktop/mouse-665-windows-retained-637-features-smoke.cjs"
+      ],
+      "missingPackaged": []
+    },
+    "initialFailuresPreserved": [
+      {
+        "file": "windows-node.log",
+        "result": "test parse failure",
+        "cause": "same newly added helper-test brace typo ported from Mac; fixed before final21/21"
+      }
+    ],
+    "nativeInstalledRun": false,
+    "ciDispatched": false,
+    "publisherChanged": false,
+    "linuxProbeRerun": false
+  },
+  "claims": {
+    "nativeAcceptance": false,
+    "physicalUserDevice": false,
+    "translationNetworkSuccess": false,
+    "chromeStoreInteractiveDownload": false,
+    "fullChromeCompatibility": false,
+    "installedCrossProcessDisabledUnpinnedRemovedGoogleChoicesVerified": false,
+    "audioVerified": false,
+    "finalCompositeUIAcceptance": false
+  },
+  "integration": {
+    "codeOnlyPatch": "native-proof.patch",
+    "apply": "git apply --index --unidiff-zero native-proof.patch on codeParent",
+    "finalInstalledProofRequired": true,
+    "peerStatus": "SCOPED_APPROVE_IMPLEMENTATION",
+    "peerReceipt": "independent-review.json",
+    "peerBlockers": [],
+    "sourceClosurePeer": "source-closure-and-preservation.json",
+    "sharedUITestMerge": "Preserve approved permanent-entry/platform tests and canonical unknown-mode/private bootstrap follow-up when combining the two new portable proof cases."
+  },
+  "artifacts": [
+    {
+      "file": "native-proof.patch",
+      "bytes": 49106,
+      "sha256": "8ae05fb4a2189f8f56aa81fe0287125b583f402322e99add951ac2ca255fd29a"
+    },
+    {
+      "file": "windows-node-final.log",
+      "bytes": 2556,
+      "sha256": "9010e1f2b757e96c971e556471d25e5fdde384f3ebb0c971dae12d653cd4378e"
+    },
+    {
+      "file": "windows-node.log",
+      "bytes": 1311,
+      "sha256": "d1649e5052b6ce8455ff1bf3e6cb9c2e3f7f50322c4516d2486c67f3a36f22b3"
+    },
+    {
+      "file": "windows-readers-final.log",
+      "bytes": 112,
+      "sha256": "d8c8303853d9265d9c20c5b8a4b9613a119ef6730d8c3d14dd0447d25b3c8023"
+    },
+    {
+      "file": "windows-readers.log",
+      "bytes": 112,
+      "sha256": "68c35d0476e1d5f44e2d32770bcf220d21036b2dbddf25726d36353029b199b0"
+    },
+    {
+      "file": "windows-source-closure.json",
+      "bytes": 673,
+      "sha256": "da09cef31b12f43e0ef628c3106fdbdade2bc6c85a4c0fbfe3bbd9a0e240c2f9"
+    },
+    {
+      "file": "independent-review.json",
+      "bytes": 8834,
+      "sha256": "4551922194c1977238817ef854b6d110620c9f301f6c4d6412b8e41144dfdc52"
+    },
+    {
+      "file": "source-closure-and-preservation.json",
+      "bytes": 1885,
+      "sha256": "7e48811570d3c03cd3d69d876d12f3208f8e0b080068bf80593d2f9968bb0dcd"
+    }
+  ]
+}

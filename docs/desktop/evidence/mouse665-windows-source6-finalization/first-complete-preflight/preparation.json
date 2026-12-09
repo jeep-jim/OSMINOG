@@ -1,0 +1,69 @@
+{
+  "schema": 1,
+  "kind": "prepared-not-executed-final-portable-runner",
+  "recordedAt": "2026-12-08T10:30:37.681936+00:00",
+  "runner": {
+    "path": "/mouse65-artifacts/windows65-final-preflight/run.py",
+    "bytes": 11515,
+    "sha256": "2c6bc1165b5f59fa832ca9544ce491b793bb9011536fd9a77587384ff2d455cb"
+  },
+  "originalRunner": {
+    "path": "/mouse65-artifacts/windows65-integrated-preflight/run.py",
+    "bytes": 3499,
+    "sha256": "310f3baff401a9fbf9531255b49077eaccfa6aaee5a7222bb4321c6db439bc38"
+  },
+  "originalExactWorkflowScript": {
+    "path": "/mouse65-artifacts/windows65-integrated-preflight/step7.sh",
+    "bytes": 2894,
+    "sha256": "6b6b252644c3d8e0446a60c6e369be6a9fffc94eb11418de9d15b264b686d548"
+  },
+  "diff": {
+    "path": "/mouse65-artifacts/windows65-final-preflight/runner-diff.patch",
+    "bytes": 15375,
+    "sha256": "00f24a5b75ed95dbc47c16996d20d7b51b72f6b922a8f770d51db90bb058b5c7"
+  },
+  "observedWorkflow": {
+    "path": "/mouse65-artifacts/windows65-integration/.github/workflows/mouse-windows-ui65.yml",
+    "bytes": 16919,
+    "sha256": "ed4c7a78fe77f4f574e19a8858e8947ac06b98c54e390129a06c61e826f7b8d8"
+  },
+  "observedIntegrationHead": "d7f110569fbc626a22f32b487af6acc52e691dfd",
+  "observedHeadIsNotFinalFreeze": true,
+  "expectedHead": null,
+  "expectedHeadToBeSuppliedByCoordinator": true,
+  "invocation": "python3 /mouse65-artifacts/windows65-final-preflight/run.py <FINAL_40_CHARACTER_HEAD>",
+  "unchangedExtraction": {
+    "job": "ui-contracts",
+    "step": "Check shared Windows feature gates and strict evidence refusals",
+    "workingDirectory": "desktop",
+    "commands": 6,
+    "scriptBytes": 2894,
+    "scriptSha256": "6b6b252644c3d8e0446a60c6e369be6a9fffc94eb11418de9d15b264b686d548",
+    "scriptEqualOriginalPreflight": true,
+    "shell": [
+      "bash",
+      "-e"
+    ],
+    "timeoutSeconds": 600
+  },
+  "staticSyntaxParsed": true,
+  "runnerExecuted": false,
+  "testsExecuted": false,
+  "sourceFilesEdited": false,
+  "gitMutations": false,
+  "nativeExecuted": false,
+  "ciExecuted": false,
+  "countsMeaning": "Reported executions, with no cross-suite unique-test claim. Raw skip rows and reported reasons retained; absent reason stays null.",
+  "plannedOutputs": [
+    "step7.sh",
+    "before.json",
+    "driver.log",
+    "after.json",
+    "mouse65-windows-unit-logs/ui.log",
+    "mouse65-windows-unit-logs/readers.log",
+    "mouse65-windows-unit-logs/retained-renderer.log",
+    "mouse65-windows-unit-logs/capture-reader.log",
+    "mouse65-windows-unit-logs/entrypoints.log",
+    "mouse65-windows-unit-logs/public-probe.log"
+  ]
+}

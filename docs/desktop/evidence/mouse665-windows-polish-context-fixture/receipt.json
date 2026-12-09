@@ -1,0 +1,59 @@
+{
+  "schema": 1,
+  "status": "SCOPED_VM_CONTEXT_REPAIR_VERIFIED",
+  "base": "73ecf5d1a6d61be4b9db24b8ee6463084bc28de2",
+  "singleCodePath": "tools/test_mouse665_windows_native_contracts.py",
+  "productionDependencyCommit": "67c1d7229fc3e9bc124e56b3e51646ae898d38c0",
+  "originalAttempt2": {
+    "status": "FAILED_ORIGINAL_ATTEMPT2",
+    "reportedPythonMethods": 364,
+    "failureEventsIncludingSubtests": 221,
+    "affectedMethods": 5,
+    "rawPreservationCommit": "0c04279460df576de7192bba8cce77c478216708",
+    "readerLog": {
+      "bytes": 786976,
+      "sha256": "b3c6c587af7f243e8e2bc6895b7e6b44425c1c5caecd8c7006938fcdc57da664"
+    },
+    "failureCause": "Every original failure block is ReferenceError: desktopUI is not defined in the actual extracted syncView VM."
+  },
+  "focusedVerification": {
+    "firstExecution": {
+      "fiveOriginalAffectedMethodsPassed": true,
+      "newGuardLoaderError": true,
+      "originalLog": {
+        "bytes": 1872,
+        "sha256": "daa4cbe37b9144d4e35636082ffae7a36d1c3a490f237e97f1424ca905147208"
+      },
+      "execution": {
+        "bytes": 1376,
+        "sha256": "f40c64e34cdf06444016bd3f4833c4fcba24c1a32117eab3ca1617bc347cd92c"
+      }
+    },
+    "correction": "The new method was initially appended to the adjacent test class. It was moved unchanged into Windows65NativeContracts; five already-passing original methods were not repeated.",
+    "guardOnlyExecution": {
+      "reportedMethods": 1,
+      "status": "OK",
+      "twoNegativeSubcasesPassed": true,
+      "originalLog": {
+        "bytes": 330,
+        "sha256": "31b10b9e00a25309dc783cdbff4f5248669d25ab7737bc37f7d3ddd387df446f"
+      },
+      "execution": {
+        "bytes": 696,
+        "sha256": "19cf9f62d5c4748bba6375b4ab0ff1aec5d9658c461ac4e93d2fba728c24c98e"
+      }
+    },
+    "acceptedMethodCoverage": 6,
+    "notASingleSixMethodPassingLog": true
+  },
+  "sourceClosure": {
+    "bytes": 2992,
+    "sha256": "8f116a13ef1a7af1bb559310134d6e52bf0c319db534e0f1e4c28b397c83b460"
+  },
+  "allOldAssertionsRetained": true,
+  "runtimeOrReaderOrWorkflowChanged": false,
+  "canonicalChanged": false,
+  "wholePreflightRepeated": false,
+  "nativeExecuted": false,
+  "releaseAccepted": false
+}

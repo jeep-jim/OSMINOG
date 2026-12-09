@@ -46,6 +46,32 @@ def same_page(before, after):
          and P.finite(after.get('ticks')) and after['ticks'] >= before.get('ticks', 0), 'actual live document ownership/timer is missing')
 
 
+def windows_canonical_restart(write, restart, background):
+    # This dedicated runner validates an empty profile before WRITE. CUSTOM
+    # header exercises are temporary; the original baseline must survive both
+    # cleanup and a new installed process, independently of renderer caching.
+    appearance = {'paneMode': 'rounded', 'whiteTone': 55}
+    expected = {'renderer': {'platform': 'win32', 'version': VERSION}, 'theme': 'light',
+                'privateMode': False, 'appearance': appearance, 'nativeAppearance': appearance}
+    saved = write.get('canonicalAppearance')
+    need(isinstance(saved, dict) and set(saved) == {'before', 'after'},
+         'original canonical appearance observations are missing')
+    for observed in (saved['before'], saved['after'], restart.get('canonicalAppearance')):
+        need(isinstance(observed, dict) and observed == expected
+             and observed.get('privateMode') is False
+             and type(observed['appearance'].get('whiteTone')) is int
+             and type(observed['nativeAppearance'].get('whiteTone')) is int,
+             'canonical appearance changed between owned profile, cleanup and restart')
+    need(restart.get('appearance') == appearance and type(restart['appearance'].get('whiteTone')) is int,
+         'actual restarted renderer appearance differs from the saved baseline')
+    need(isinstance(background, dict) and background.get('renderer') == expected['renderer']
+         and background.get('canonicalAppearance') == appearance
+         and type(background['canonicalAppearance'].get('whiteTone')) is int
+         and background.get('source') == 'computed opaque toolbar button'
+         and background.get('selector') == '.toolbar #new-tab' and background.get('theme') == 'light',
+         'restart capture is not bound to its canonical ordinary toolbar')
+
+
 def native_input(value, pid, platform='darwin'):
     need(platform in PLATFORMS, 'unsupported native input platform')
     need(isinstance(value, dict) and value.get('pid') == pid and value.get('source') == ('User32' if platform == 'win32' else 'CGEvent')
@@ -638,6 +664,8 @@ def verify(read, expected_platform=None, expected_arch=None):
     need(restart.get('capture') == CAPTURES[-1], 'restart native frame missing')
     # The restarted owned pair is bound directly to its native capture metadata.
     final = by_name[CAPTURES[-1]]
+    if platform == 'win32':
+        windows_canonical_restart(write, restart, final.get('shell', {}).get('background'))
     expected = [{'id': n['tabId'], 'index': n['index'], 'desk': n['desk'], 'webContentsId': n['webContentsId'],
                  'identity': next(c['identity'] for c in final['content'] if c['tabId'] == n['tabId'])} for n in final.get('native', [])]
     need(len(expected) == 2 and {p['index'] for p in expected} == {0, 1}

@@ -6,7 +6,7 @@ const {createMouseDesktopGesture}=require('./mouse/desktop-gesture.js');
 const Wheel=require('./mouse/desktop-wheel.js');
 const Feedback=require('./mouse-gesture-feedback.cjs');
 
-async function fixture({completed=false,retiredCompleted=false,enabled=()=>true,readNativePhase=()=>null,powerMonitor=null}={}){
+async function fixture({completed=false,retiredCompleted=false,enabled=()=>true,readNativePhase=()=>null,retainNativeWheelOwner=()=>false,powerMonitor=null}={}){
  const handlers=new Map(),writes=[],sent=[],timers=new Map(),data={[KEY]:{completed},mouseDesktopGestureHintV1:{completed:retiredCompleted},unrelated:{keep:true}};
  const ipcMain=new EventEmitter();ipcMain.handle=(name,handler)=>handlers.set(name,handler);
  const win=new EventEmitter();win.webContents=new EventEmitter();win.isDestroyed=win.webContents.isDestroyed=()=>false;win.isFocused=()=>true;
@@ -17,7 +17,7 @@ async function fixture({completed=false,retiredCompleted=false,enabled=()=>true,
  const normalPage={id:'normal',visible:true,nativeVisible:true,view:{webContents:{mainFrame:{},isDestroyed:()=>false,getURL:()=> 'https://fixture.example/'}}};normalPage.view.getVisible=()=>normalPage.nativeVisible;
  const normalBrowser={tabs:new Map([[normalPage.id,normalPage]]),mouseDesktops:{bank:{members:{normal:'b'}}}};let browser=normalBrowser;
  const service={state:()=>({desktopId:active,desktops:{active,items:['a','b','c'].map(id=>({id,active:id===active}))}})};
- const controller=await install({win,store,ipcMain,enabled,readNativePhase,powerMonitor,trusted:e=>{if(e!==event)throw Error('Untrusted frame');},getContext:()=>({privateMode,busy,desktopService:service,browser}),now:()=>time,setTimer:fn=>{const id=++nextTimer;timers.set(id,fn);return id;},clearTimer:id=>timers.delete(id)});
+ const controller=await install({win,store,ipcMain,enabled,readNativePhase,retainNativeWheelOwner,powerMonitor,trusted:e=>{if(e!==event)throw Error('Untrusted frame');},getContext:()=>({privateMode,busy,desktopService:service,browser}),now:()=>time,setTimer:fn=>{const id=++nextTimer;timers.set(id,fn);return id;},clearTimer:id=>timers.delete(id)});
  const command=(action,args)=>handlers.get(CHANNEL)(event,action,args);
  const wheel=direction=>command('wheel',{direction});
  const latest=()=>sent.filter(item=>item.channel===EVENT).at(-1)?.packet;
@@ -122,23 +122,110 @@ class Element{
  removeEventListener(name){this.listeners.delete(name);}
 }
 const tick=()=>new Promise(resolve=>setImmediate(resolve));
-async function uiFixture({changeBank=true,fail=false,open=true,disabled=false}={}){
- const native=await fixture(),observers=[],oldDocument=global.document,oldObserver=global.MutationObserver,oldWindow=global.window,windowListeners=new Map();
+async function uiFixture({changeBank=true,fail=false,open=true,disabled=false,classicTabId='',rooms=null,nativeOptions={}}={}){
+ const native=await fixture(nativeOptions),observers=[],oldDocument=global.document,oldObserver=global.MutationObserver,oldWindow=global.window,windowListeners=new Map();
+ if(rooms)native.service.state=()=>({desktopId:native.active(),desktops:{active:native.active(),items:rooms.map(id=>({id}))}});
  global.document={createElement:()=>new Element()};global.MutationObserver=class{constructor(fn){this.fn=fn;observers.push(this);}observe(){}disconnect(){this.disconnected=true;}};
  global.window={document:global.document,innerHeight:800,performance:{now:native.now},getComputedStyle:node=>node.style||{overflowX:'visible',overflowY:'visible'},addEventListener:(name,fn)=>windowListeners.set(name,fn),removeEventListener:name=>windowListeners.delete(name)};
- const tray=new Element(),content=new Element(),model={desktopId:'b',state:{desktopId:'b'}},errors=[];tray.open=open;tray.hidden=!open;
- let calls=0,resolveSwitch,changed=0;
- const N={test:true,desktopGesture:native.command,onDesktopSwipe:fn=>{native.win.webContents.on(EVENT,fn);return()=>native.win.webContents.removeListener(EVENT,fn);}};
+ const tray=new Element(),content=new Element(),model={desktopId:'b',state:{desktopId:'b'},classicTabId},errors=[];tray.open=open;tray.hidden=!open;
+ let calls=0,returns=0,resolveSwitch,changed=0,ui;
+ const windows=[],N={test:true,window:async action=>{windows.push(action);},desktopGesture:native.command,onDesktopSwipe:fn=>{native.win.webContents.on(EVENT,fn);return()=>native.win.webContents.removeListener(EVENT,fn);}};
  const switchTarget=async(id,wasOpen)=>{calls++;assert.equal(tray.open,wasOpen);assert.equal(tray.hidden,!wasOpen);await new Promise(resolve=>{resolveSwitch=resolve;});if(fail)throw Error('switch failed');model.desktopId=id;if(changeBank)native.setActive(id);return true;};
- const ui=createMouseDesktopGesture({N,tray,content,model,disabled:()=>disabled,now:native.now,changed:()=>changed++,status:error=>errors.push(error),switchBehind:id=>switchTarget(id,true),switchClosed:id=>switchTarget(id,false)});
+ const browserSource=require('node:fs').readFileSync(require('node:path').join(__dirname,'mouse/browser.js'),'utf8'),returnSource=browserSource.match(/^ function returnToGrid\(\)\{[^\n]+\}$/m)?.[0];assert.ok(returnSource,'Use the actual classic-to-grid handler');
+ const restore=new Function('m','N','renderTree','applySide','setStatus','return ('+returnSource+');')(model,N,()=>{void ui?.sync();},()=>{},error=>errors.push(error));
+ ui=createMouseDesktopGesture({N,tray,content,model,returnToGrid:()=>{returns++;return restore();},disabled:()=>disabled,now:native.now,changed:()=>changed++,status:error=>errors.push(error),switchBehind:id=>switchTarget(id,true),switchClosed:id=>switchTarget(id,false)});
  await ui.ready;
  const target={closest:selector=>selector==='.desktop-list,.desktop-gesture-hint'?target:null};
  const input=(values={})=>{const event={isTrusted:true,target,cancelable:true,defaultPrevented:false,deltaX:0,deltaY:0,deltaMode:0,preventDefault(){this.defaultPrevented=true;},stopPropagation(){this.stopped=true;},...values};content.listeners.get('wheel')?.(event);return event;};
  const wheel=direction=>input({deltaX:direction==='left'?72:-72});
  const control={nodeType:1,matches:selector=>selector==='#desktops-button'};
  const windowInput=(values={})=>{const event={isTrusted:true,target:control,cancelable:true,defaultPrevented:false,deltaX:0,deltaY:0,deltaMode:0,composedPath:()=>[control],preventDefault(){this.defaultPrevented=true;},...values};windowListeners.get('wheel')?.(event);return event;};
- return{...native,ui,tray,content,model,errors,input,wheel,windowInput,windowListeners,setDisabled:value=>{disabled=value;},calls:()=>calls,changes:()=>changed,finish:()=>resolveSwitch(),dispose:()=>{ui.dispose();native.controller.dispose();global.document=oldDocument;global.MutationObserver=oldObserver;global.window=oldWindow;}};
+ return{...native,N,ui,tray,content,model,errors,input,wheel,windowInput,windowListeners,windows,returns:()=>returns,setDisabled:value=>{disabled=value;},calls:()=>calls,changes:()=>changed,finish:()=>resolveSwitch(),dispose:()=>{ui.dispose();native.controller.dispose();global.document=oldDocument;global.MutationObserver=oldObserver;global.window=oldWindow;}};
 }
+
+function noraWheelObserverFixture({bubbleOnly=false}={}){
+ const vm=require('node:vm'),source=require('node:fs').readFileSync(require.resolve('./mouse-665-windows-gesture-smoke.cjs'),'utf8'),moduleScope={module:{exports:{}},require:()=>({})};
+ vm.runInNewContext(source,moduleScope);const helpers=moduleScope.module.exports.noraWheelObservation,registrations=[],removals=[];
+ const scope={addEventListener(type,listener,options){assert.equal(type,'wheel');registrations.push({listener,capture:bubbleOnly?false:options===true||options?.capture===true,passive:options?.passive===true});},removeEventListener(type,listener,capture){assert.equal(type,'wheel');removals.push({listener,capture});const index=registrations.findIndex(row=>row.listener===listener);if(index>=0)registrations.splice(index,1);}};
+ scope.window=scope;vm.createContext(scope);const js=async code=>vm.runInContext(code,scope);
+ const poll=source.match(/async\(\)=>\{observed=\(await js\('__mouse665ShellWheels'\)\)\.find\([^;]+;return observed;\}/)?.[0];assert.ok(poll,'Run the installed smoke driver\'s unchanged trusted calibration predicate');
+ const sample=new Function('js','let observed;return ('+poll+');')(js);
+ // Model DOM phase ordering around the actual product handler. This portable
+ // harness does not claim browser dispatch or native Windows input delivery.
+ function dispatch(onWheel,values={}){
+  const target={closest:selector=>selector==='.desktop-list,.desktop-gesture-hint'?target:null};let product=false;
+  const event={isTrusted:true,target,cancelable:true,defaultPrevented:false,deltaX:0,deltaY:2,deltaMode:0,stopped:false,preventDefault(){assert.equal(product,true,'The passive observer cannot cancel an event');this.defaultPrevented=true;},stopPropagation(){assert.equal(product,true,'The observer cannot stop propagation');this.stopped=true;},...values};
+  for(const row of [...registrations])if(row.capture)row.listener(event);
+  product=true;onWheel(event);product=false;
+  if(!event.stopped)for(const row of [...registrations])if(!row.capture)row.listener(event);
+  return event;
+ }
+ return{...helpers,scope,js,registrations,removals,sample,dispatch};
+}
+
+test('installed65 Nora wheel observes the actual product stopPropagation boundary in passive capture',async()=>{
+ for(const bubbleOnly of [true,false]){
+  const f=await uiFixture(),probe=noraWheelObserverFixture({bubbleOnly});
+  try{
+   probe.installNoraWheelObserver(probe.scope);assert.equal(probe.registrations[0].passive,true);
+   const event=probe.dispatch(f.content.listeners.get('wheel'));assert.equal(event.stopped,true);assert.equal(event.defaultPrevented,true);
+   assert.equal(f.ui.diagnostics().lastInput.delta,2);assert.equal(f.ui.diagnostics().lastInput.trusted,true);assert.equal(f.calls(),0,'Calibration remains below the real selection threshold');
+   const sample=await probe.sample();if(bubbleOnly)assert.equal(sample,undefined,'The former bubble phase cannot observe this handled event');else{assert.equal(sample.trusted,true);assert.equal(sample.deltaY,2);assert.equal(probe.scope.__mouse665ShellWheels.length,1);}
+   probe.scope.__mouse665NoraWheelObserver.stop();
+  }finally{f.dispose();}
+ }
+});
+
+test('installed65 Nora wheel keeps the actual trusted nonzero predicate and preserves bounded raw events',async()=>{
+ const f=await uiFixture(),probe=noraWheelObserverFixture();
+ try{
+  probe.installNoraWheelObserver(probe.scope);const onWheel=f.content.listeners.get('wheel');
+  probe.dispatch(onWheel,{isTrusted:false,deltaY:2});probe.dispatch(onWheel,{deltaY:0});assert.equal(await probe.sample(),undefined);
+  probe.dispatch(onWheel,{deltaY:2});assert.equal((await probe.sample()).trusted,true);assert.equal((await probe.sample()).deltaY,2);
+  for(let index=3;index<70;index++)probe.dispatch(onWheel,{isTrusted:false,deltaY:index});
+  const value=probe.scope.__mouse665NoraWheelObserver.stop();assert.equal(value.active,false);assert.equal(value.total,70);assert.equal(value.limit,64);assert.equal(value.events.length,64);assert.equal(value.dropped,6);
+  assert.equal(value.events[0].trusted,false);assert.equal(value.events[0].deltaY,2);assert.equal(value.events[1].deltaY,0);assert.equal(value.events[63].deltaY,63);assert.equal(probe.removals.length,1);assert.equal(probe.removals[0].capture,true);
+  probe.dispatch(onWheel,{deltaY:2});assert.equal(probe.scope.__mouse665NoraWheelObserver.read().total,70);assert.equal(probe.scope.__mouse665NoraWheelObserver.stop().stoppedAt,value.stoppedAt);assert.equal(probe.removals.length,1);
+ }finally{f.dispose();}
+});
+
+test('installed65 Nora wheel scope saves actual events and removes its observer on success and failure',async()=>{
+ for(const fail of [false,true]){
+  const f=await uiFixture(),probe=noraWheelObserverFixture(),receipt={},original=new Error('original Nora stage failure');
+  try{
+   const task=probe.withNoraWheelObservation({js:probe.js,receipt},async()=>{probe.dispatch(f.content.listeners.get('wheel'));if(fail)throw original;return 17;});
+   if(fail)await assert.rejects(task,error=>error===original);else assert.equal(await task,17);
+   assert.equal(receipt.events.length,1);assert.equal(receipt.events[0].trusted,true);assert.equal(receipt.events[0].deltaY,2);assert.equal(receipt.observation.active,false);assert.equal(receipt.observation.dropped,0);assert.equal(probe.registrations.length,0);assert.equal(probe.removals.length,1);
+   const count=receipt.observation.total;probe.dispatch(f.content.listeners.get('wheel'));assert.equal(probe.scope.__mouse665NoraWheelObserver.read().total,count);
+  }finally{f.dispose();}
+ }
+});
+
+test('installed65 Nora wheel cleanup handles a lost setup response without replacing the original error',async()=>{
+ const f=await uiFixture(),probe=noraWheelObserverFixture(),receipt={},original=new Error('setup response failed');let ran=false;
+ try{
+  const js=async code=>{const result=await probe.js(code);if(code.startsWith('(function installNoraWheelObserver'))throw original;return result;};
+  await assert.rejects(probe.withNoraWheelObservation({js,receipt},async()=>{ran=true;}),error=>error===original);assert.equal(ran,false);assert.equal(receipt.observation.active,false);assert.equal(probe.registrations.length,0);assert.equal(probe.removals.length,1);
+  const failedCleanup={},cleanup=new Error('cleanup readback unavailable');
+  await assert.rejects(probe.withNoraWheelObservation({js:code=>code.startsWith('globalThis.')?Promise.reject(cleanup):probe.js(code),receipt:failedCleanup},async()=>{throw original;}),error=>error===original);
+  assert.equal(failedCleanup.observationError,cleanup.message);assert.equal(failedCleanup.observation.active,true,'Do not claim removal when cleanup cannot be observed');probe.scope.__mouse665NoraWheelObserver.stop();
+ }finally{f.dispose();}
+});
+
+test('installed65 Windows Nora observer preserves deltaMode for the actual bounded User32 unit calculation',async()=>{
+ const source=require('node:fs').readFileSync(require.resolve('./mouse-665-windows-gesture-smoke.cjs'),'utf8'),start=source.indexOf('  const shellScale=observed.deltaMode'),end=source.indexOf(';wheel.input=',start);assert.ok(start>=0&&end>start);
+ const calculate=new Function('observed','js','assert','return(async()=>{'+source.slice(start,end)+';return{shellScale,verticalUnits};})()');
+ for(const [deltaY,deltaMode,shellScale,verticalUnits] of [[2,0,1,80],[2,1,16,5],[2,2,480,1],[.25,0,1,640]]){
+  const probe=noraWheelObserverFixture(),receipt={};let modeRead=false;
+  await probe.withNoraWheelObservation({js:probe.js,receipt},async()=>{
+   probe.dispatch(()=>{},{deltaY,deltaMode});const sample=await probe.sample();assert.equal(sample.deltaY,deltaY);assert.equal(sample.deltaMode,deltaMode);
+   const value=await calculate(sample,async code=>{assert.equal(code,'document.querySelector("#desktop-tray .desk-content").clientWidth');modeRead=true;return 480;},assert);
+   assert.deepEqual(value,{shellScale,verticalUnits});
+  });
+  assert.equal(modeRead,deltaMode===2);assert.equal(receipt.events[0].deltaMode,deltaMode);assert.equal(receipt.observation.active,false);
+ }
+ await assert.rejects(calculate({deltaY:.1,deltaMode:0},async()=>480,assert),error=>error.code==='ERR_ASSERTION','The unchanged native-unit ceiling still refuses an excessive request');
+});
 
 test('the hint stays until a panel wheel really changes the bank, then stays hidden after reopening Nora',async()=>{
  const f=await uiFixture();assert.equal(f.ui.diagnostics().hintVisible,true);
@@ -256,6 +343,156 @@ test('closed-shell controller switches without opening Nora and restores its lis
 test('opening/closing and open Nora cannot consume closed-shell wheel',async()=>{
  const f=await uiFixture({open:false,disabled:true});assert.equal(f.windowInput({deltaY:80}).defaultPrevented,false);await tick();assert.equal(f.calls(),0);f.setDisabled(false);f.tray.open=true;f.tray.hidden=false;await f.ui.sync();assert.equal(f.windowInput({deltaY:80}).defaultPrevented,false);await tick();assert.equal(f.calls(),0);f.dispose();
 });
+
+test('classic single view returns to the same saved room in every supported direction, even at an edge or the only room',async()=>{
+ for(const rooms of [['a','b','c'],['b','c'],['a','b'],['b']])for(const route of ['page-left','page-right','control-up','control-down','panel-left','panel-right','nora-left','nora-right','nora-up','nora-down']){
+  const open=route.startsWith('nora'),f=await uiFixture({open,classicTabId:'normal',rooms});
+  try{
+   const saved={tree:{axis:'x',ratio:.4,a:{id:'p1'},b:{id:'p2'}},slots:{p1:'normal',p2:'second'},pinnedPanes:{p2:'second'},active:'p2',tabOrder:['second','normal'],focusPane:''};Object.assign(f.model,saved);
+   const before=structuredClone(saved),page=f.normalPage,wc=page.view.webContents;
+   if(route.startsWith('page')){const deltaX=route.endsWith('left')?56:-56;f.pageWheel(page,{deltaX,deltaY:0});f.advance(20);f.pageWheel(page,{deltaX,deltaY:0});}
+   else if(route.startsWith('panel'))await f.closedWheel(route.endsWith('left')?'left':'right');
+   else if(route.startsWith('control'))f.windowInput({deltaY:route.endsWith('down')?64:-64});
+   else f.input(route.endsWith('up')?{deltaY:-48}:route.endsWith('down')?{deltaY:48}:{deltaX:route.endsWith('left')?48:-48});
+   await tick();await tick();
+   assert.equal(f.returns(),1,route+' '+rooms);assert.equal(f.calls(),0);assert.equal(f.model.classicTabId,'');assert.equal(f.model.desktopId,'b');assert.equal(f.active(),'b');
+   for(const key of Object.keys(saved)){assert.deepEqual(f.model[key],before[key],key);assert.equal(f.model[key],saved[key],key+' reference');}
+   assert.equal(f.normalBrowser.tabs.get('normal'),page);assert.equal(page.view.webContents,wc);assert.equal(f.tray.open,open);assert.equal(f.writes.length,0);assert.equal(f.ui.diagnostics().learned,false);
+   assert.equal(f.latest().from,'b');assert.equal(f.latest().to,'b');assert.equal(f.latest().returnToGrid,true);assert.equal(f.ui.diagnostics().lastResult.returnedToGrid,true);assert.equal(f.ui.diagnostics().lastResult.completed,false);assert.deepEqual(f.errors,[]);
+  }finally{f.dispose();}
+ }
+});
+
+test('classic return keeps the whole phaseless wheel tail in the same room and the next gesture still changes rooms',async()=>{
+ const f=await uiFixture({open:false,classicTabId:'normal'});
+ try{
+  f.windowInput({deltaY:64});await tick();await tick();assert.equal(f.returns(),1);assert.equal(f.calls(),0);
+  for(let n=0;n<8;n++){f.advance(150);f.windowInput({deltaY:n%2?80:-80});await tick();}
+  assert.equal(f.returns(),1);assert.equal(f.calls(),0);assert.equal(f.active(),'b');assert.equal(f.sent.filter(row=>row.channel===EVENT).length,1);
+  f.advance(Wheel.QUIET_MS+1);f.windowInput({deltaY:64});await tick();assert.equal(f.calls(),1);assert.equal(f.latest().to,'c');assert.equal(f.latest().returnToGrid,undefined);
+  f.finish();await tick();await tick();assert.equal(f.active(),'c');assert.equal(f.writes.length,1);
+ }finally{f.dispose();}
+});
+
+test('classic return keeps a physical gesture through a stale held pause, native end and all momentum before a new gesture',async()=>{
+ let phase={attached:true,held:true,gesture:1,serial:1,phase:'began',momentum:'none',at:1000};
+ const f=await uiFixture({open:false,classicTabId:'normal',nativeOptions:{readNativePhase:()=>({...phase})}});
+ const input=deltaX=>f.pageWheel(f.normalPage,{deltaX,deltaY:0});
+ try{
+  input(56);f.advance(20);phase.at=f.now();input(56);await tick();await tick();assert.equal(f.returns(),1);assert.equal(f.calls(),0);
+  f.advance(2400);input(200);await tick();assert.equal(f.calls(),0,'last native timestamp can be stale while the same fingers are still held');
+  phase={...phase,held:false,phase:'ended',serial:2,at:f.now()};for(const [id,run]of [...f.timers]){f.timers.delete(id);run();}
+  for(let n=0;n<4;n++){f.advance(700);phase={...phase,phase:'none',momentum:'changed',serial:phase.serial+1,at:f.now()};input(200);await tick();}
+  assert.equal(f.calls(),0);assert.equal(f.active(),'b');assert.equal(f.sent.filter(row=>row.channel===EVENT).length,1);
+  f.advance(500);phase={...phase,held:true,phase:'began',momentum:'none',gesture:2,serial:phase.serial+1,at:f.now()};input(56);f.advance(20);phase.at=f.now();input(56);await tick();assert.equal(f.calls(),1);assert.equal(f.latest().to,'c');f.finish();await tick();await tick();assert.equal(f.active(),'c');
+ }finally{f.dispose();}
+});
+
+test('classic Nora return consumes its existing physical wheel lifetime without an adjacent-room preview',async()=>{
+ let phase={attached:true,held:true,gesture:1,serial:1,phase:'began',momentum:'none',at:1000};
+ const f=await uiFixture({open:true,classicTabId:'normal',nativeOptions:{readNativePhase:()=>({...phase})}});
+ try{
+  let peeks=0;f.service.previews={peek:()=>{peeks++;throw Error('A same-room return must not look up neighboring pixels');}};await f.command('feedback',{enabled:true});
+  f.input({deltaY:48});await tick();await tick();assert.equal(f.returns(),1);assert.equal(f.calls(),0);assert.equal(peeks,0);assert.equal(f.sent.filter(row=>row.channel===Feedback.EVENT&&row.packet.state==='held').length,0);
+  f.advance(2400);f.input({deltaY:80});await tick();assert.equal(f.calls(),0);
+  phase={...phase,held:false,phase:'ended',serial:2,at:f.now()};for(const [id,run]of [...f.timers]){f.timers.delete(id);run();}
+  f.advance(1500);phase={...phase,phase:'none',momentum:'changed',serial:3,at:f.now()};f.input({deltaY:80});await tick();assert.equal(f.calls(),0);
+  f.advance(500);phase={...phase,held:true,phase:'began',momentum:'none',gesture:2,serial:4,at:f.now()};f.input({deltaY:80});await tick();assert.equal(f.calls(),1);f.finish();await tick();await tick();assert.equal(f.active(),'c');
+ }finally{f.dispose();}
+});
+
+test('classic internal start page returns through the shell route without requiring a native Page',async()=>{
+ const f=await uiFixture({open:false});
+ try{
+  const original=f.normalBrowser.tabs.get('normal');f.normalBrowser.mouseDesktops.bank.members.start='b';let reads=0;
+  f.normalBrowser.state=()=>{reads++;return{tabs:[{id:'start',internal:true,url:'mouse://start'}]};};
+  f.model.classicTabId='start';await f.ui.sync();assert.equal(reads,1);
+  await f.closedWheel('right');await tick();await tick();assert.equal(f.returns(),1);assert.equal(f.calls(),0);assert.equal(f.active(),'b');assert.equal(f.model.classicTabId,'');assert.equal(f.normalBrowser.tabs.has('start'),false);assert.equal(f.normalBrowser.tabs.get('normal'),original);assert.equal(reads,1,'release polling must not clone the logical tab list');
+ }finally{f.dispose();}
+});
+
+test('classic stale packets for another room or another single tab cannot restore or switch this view',async()=>{
+ const f=await uiFixture({open:false,classicTabId:'normal'});
+ try{
+  for(const patch of [{from:'a',to:'a'},{classicTabId:'old-tab'},{returnToGrid:false,to:'c'}]){
+   f.win.webContents.emit(EVENT,{id:'stale-'+JSON.stringify(patch),source:'trusted-wheel',direction:'left',from:'b',to:'b',returnToGrid:true,classicTabId:'normal',...patch});await tick();
+  }
+  assert.equal(f.returns(),0);assert.equal(f.calls(),0);assert.equal(f.model.classicTabId,'normal');assert.equal(f.active(),'b');assert.equal(f.writes.length,0);
+ }finally{f.dispose();}
+});
+
+test('classic return preserves native fullscreen ownership and rejects untrusted, scrolling and hidden guest input',async()=>{
+ const f=await uiFixture({open:false,classicTabId:'normal'});
+ try{
+  const page=f.normalPage,input=()=>{f.pageWheel();f.advance(20);f.pageWheel();};
+  f.normalBrowser.mouseHtmlFullscreen={owns:()=>true};input();assert.equal(f.returns(),0);assert.equal(f.sent.filter(row=>row.channel===EVENT).length,0);delete f.normalBrowser.mouseHtmlFullscreen;
+  f.win.isFocused=()=>false;input();f.win.isFocused=()=>true;f.setBusy(true);input();f.setBusy(false);page.visible=false;input();page.visible=true;f.pageWheel(page,undefined,{});f.pageWheel(page,undefined,{});
+  for(const patch of [{isTrusted:false},{ctrlKey:true},{metaKey:true},{altKey:true},{shiftKey:true},{defaultPrevented:true}])f.windowInput({deltaY:80,...patch});
+  const scroll={nodeType:1,scrollWidth:800,clientWidth:200,scrollHeight:2000,clientHeight:100,style:{overflowX:'auto',overflowY:'auto'},matches:selector=>selector==='#desktops-button'};f.windowInput({deltaY:80,composedPath:()=>[scroll]});
+  await tick();assert.equal(f.returns(),0);assert.equal(f.calls(),0);assert.equal(f.model.classicTabId,'normal');assert.equal(f.sent.filter(row=>row.channel===EVENT).length,0);
+  f.advance(500);f.model.focusPane='p0';input();await tick();await tick();assert.equal(f.returns(),1);assert.equal(f.model.focusPane,'');assert.deepEqual(f.windows,['pane-restore']);assert.equal(f.active(),'b');
+ }finally{f.dispose();}
+});
+
+test('classic trusted context is bound to its current room and privacy session',async()=>{
+ const f=await fixture();
+ try{
+  await assert.rejects(f.command('context',{open:false,desktopId:'b',classicTabId:true}),/одной вкладки/);
+  await assert.rejects(f.handlers.get(CHANNEL)({sender:{}},'context',{open:false,desktopId:'b',classicTabId:'normal'}),/Untrusted/);
+  await f.command('context',{open:false,desktopId:'b',classicTabId:'normal'});const privateBrowser=f.privateSession({});
+  f.pageWheel();f.advance(20);f.pageWheel();assert.equal(f.latest(),undefined);
+  const privatePage=privateBrowser.tabs.get('private');f.pageWheel(privatePage);f.advance(20);f.pageWheel(privatePage);assert.equal(f.latest().returnToGrid,undefined,'normal classic context cannot route a private gesture');assert.equal(f.latest().to,'c');await f.command('finish',{id:f.latest().id,changed:false});
+  f.advance(500);await f.command('context',{open:false,desktopId:'b',classicTabId:'private'});f.pageWheel(privatePage);f.advance(20);f.pageWheel(privatePage);assert.equal(f.latest().returnToGrid,true);assert.equal(f.latest().classicTabId,'private');assert.equal(f.latest().to,'b');assert.equal(f.writes.length,0);
+ }finally{f.controller.dispose();}
+});
+
+test('classic grid return awaits the existing in-flight context before acknowledging it',async()=>{
+ const f=await uiFixture({open:false,classicTabId:'normal'}),command=f.N.desktopGesture,finished=[];let release;
+ f.N.desktopGesture=(action,args)=>{
+  if(action==='context'&&args.classicTabId==='')return new Promise(resolve=>{release=()=>resolve(command(action,args));});
+  if(action==='finish')finished.push(args);return command(action,args);
+ };
+ try{
+  f.windowInput({deltaY:64});await tick();assert.equal(typeof release,'function');const premature=finished.length;
+  release();await tick();await tick();assert.equal(premature,0,'finish must await the context already sent by actual returnToGrid/renderTree');
+  assert.equal(finished.length,1);assert.equal(finished[0].returnedToGrid,true);assert.equal(f.ui.diagnostics().lastResult.returnedToGrid,true);assert.equal(f.active(),'b');assert.equal(f.returns(),1);assert.equal(f.calls(),0);
+ }finally{f.dispose();}
+});
+
+test('classic grid return reports a rejected pending context without claiming an acknowledged return',async()=>{
+ const f=await uiFixture({open:false,classicTabId:'normal'}),command=f.N.desktopGesture,finished=[];let rejectContext;
+ f.N.desktopGesture=(action,args)=>{
+  if(action==='context'&&args.classicTabId==='')return new Promise((_resolve,reject)=>{rejectContext=reject;});
+  if(action==='finish')finished.push(args);return command(action,args);
+ };
+ try{
+  f.windowInput({deltaY:64});await tick();const premature=finished.length;rejectContext(Error('context rejected'));await tick();await tick();
+  assert.equal(premature,0);assert.equal(finished.length,1);assert.equal(finished[0].returnedToGrid,false);assert.equal(f.ui.diagnostics().lastResult.returnedToGrid,false);assert.ok(f.errors.includes('context rejected'));assert.equal(f.active(),'b');assert.equal(f.calls(),0);assert.equal(f.writes.length,0);
+ }finally{f.dispose();}
+});
+
+test('classic renderer context is cleared by navigation, renderer loss and explicit session reset',async()=>{
+ for(const reason of ['navigation','renderer-gone','reset']){
+  const f=await fixture();
+  try{
+   await f.command('context',{open:false,desktopId:'b',classicTabId:'normal'});
+   if(reason==='navigation')f.win.webContents.emit('did-start-navigation',{},'file:///replacement',false,true);
+   else if(reason==='renderer-gone')f.win.webContents.emit('render-process-gone',{},{});
+   else f.controller.reset();
+   await f.closedWheel();assert.equal(f.latest().returnToGrid,undefined,reason+' must not reuse the old renderer classic binding');assert.equal(f.latest().to,'c');assert.equal(f.writes.length,0);
+  }finally{f.controller.dispose();}
+ }
+});
+
+test('classic current view survives ordinary blur and lock/unlock while their pending gesture is cleared',async()=>{
+ const power=new EventEmitter(),f=await fixture({powerMonitor:power});
+ try{
+  await f.command('context',{open:false,desktopId:'b',classicTabId:'normal'});await f.closedWheel();const old=f.latest().id;
+  f.win.emit('blur');power.emit('lock-screen');power.emit('unlock-screen');assert.equal((await f.command('finish',{id:old,returnedToGrid:true})).accepted,false);
+  f.advance(500);await f.closedWheel();assert.equal(f.latest().returnToGrid,true);assert.equal(f.latest().classicTabId,'normal');assert.equal(f.latest().to,'b');assert.equal(f.writes.length,0);
+ }finally{f.controller.dispose();}
+});
+
 test('wheel normalization accepts only actual trusted unmodified finite input',()=>{
  const event={isTrusted:true,deltaMode:0,deltaX:18,deltaY:1};assert.deepEqual(Wheel.normalize(event),{deltaX:18,deltaY:1});assert.deepEqual(Wheel.normalize({...event,deltaMode:1}),{deltaX:288,deltaY:16});for(const patch of [{isTrusted:false},{defaultPrevented:true},{ctrlKey:true},{metaKey:true},{altKey:true},{shiftKey:true},{deltaX:NaN},{deltaMode:9}])assert.equal(Wheel.normalize({...event,...patch}),null);
 });
@@ -385,4 +622,34 @@ test('the actual feedback DOM keeps named labels and peek for a held pause, rele
   advance(799);assert.equal(ui.diagnostics().state,'released');advance(1);assert.equal(ui.diagnostics().state,'fading');advance(199);assert.equal(ui.diagnostics().visible,true);advance(1);assert.equal(ui.diagnostics().visible,false);
   receive({...packet,id:'next'});cleared();assert.equal(ui.diagnostics().visible,false);assert.equal(body.children[1].children[1].children.length,0,'privacy clearing removes cached neighboring pixels');
  }finally{ui.dispose();global.document=prior.document;global.window=prior.window;}
+});
+
+test('only the accepted visible physical page arms its exact native owner before the held packet',async()=>{
+ const calls=[],phase={attached:true,held:true,gesture:5,serial:50,ownerSerial:49,phase:'changed',momentum:'none',at:1000};let f;
+ f=await fixture({readNativePhase:()=>({...phase}),retainNativeWheelOwner:value=>{calls.push({value:value?{...value}:null,packets:f?.sent.length||0});return false;}});
+ await f.command('feedback',{enabled:true});f.pageWheel(f.normalPage,{deltaX:8,deltaY:0});
+ assert.deepEqual(calls.filter(row=>row.value),[{value:phase,packets:0}]);assert.equal(f.sent.at(-1).packet.state,'held','A refused native lease never fabricates input or suppresses actual UI feedback');
+ f.advance(2400);phase.at=f.now();f.pageWheel(f.normalPage,{deltaX:56,deltaY:0});f.advance(20);phase.at=f.now();f.pageWheel(f.normalPage,{deltaX:56,deltaY:0});
+ assert.equal(calls.filter(row=>row.value).length,1,'HUD updates and later deltas cannot retry arming');assert.equal(f.latest().gesture.count,2);assert.equal(f.latest().gesture.distance,112);
+ f.controller.dispose();assert.equal(calls.at(-1).value,null);
+ for(const invalid of ['hidden','native-hidden','frame','room','private','busy','disabled','detached','momentum','ordinary','control','Nora','classic']){
+  const seen=[],native={...phase,at:1000},g=await fixture({enabled:()=>invalid!=='disabled',readNativePhase:()=>native,retainNativeWheelOwner:value=>seen.push(value)});
+  try{
+   await g.command('feedback',{enabled:true});
+   if(invalid==='hidden')g.normalPage.visible=false;if(invalid==='native-hidden')g.normalPage.nativeVisible=false;if(invalid==='room')g.normalBrowser.mouseDesktops.bank.members.normal='a';if(invalid==='private')g.privateSession({});if(invalid==='busy')g.setBusy(true);
+   if(invalid==='detached')native.attached=false;if(invalid==='momentum')Object.assign(native,{held:false,phase:'none',momentum:'changed'});if(invalid==='ordinary')Object.assign(native,{held:false,phase:'none'});
+   if(invalid==='Nora')await g.command('context',{open:true});if(invalid==='classic')await g.command('context',{open:false,classicTabId:'normal',desktopId:'b'});
+   if(invalid==='control')await g.command('wheel',{scope:'control',deltaX:8,deltaY:0});else g.pageWheel(g.normalPage,{deltaX:8,deltaY:0},invalid==='frame'?{}:g.normalPage.view.webContents.mainFrame);
+   assert.equal(seen.filter(Boolean).length,0,invalid+' cannot grant the native page lease');
+  }finally{g.controller.dispose();}
+ }
+});
+
+test('page owner lease is revoked before feedback reset on lock, focus, context, renderer, release and disposal',async()=>{
+ for(const invalid of ['lock','blur','context','renderer','release','dispose']){
+  const power=new EventEmitter(),calls=[],phase={attached:true,held:true,gesture:5,serial:50,ownerSerial:49,phase:'changed',momentum:'none',at:1000};let f;
+  f=await fixture({powerMonitor:power,readNativePhase:()=>phase,retainNativeWheelOwner:value=>calls.push({value,packets:f?.sent.length||0})});await f.command('feedback',{enabled:true});f.pageWheel(f.normalPage,{deltaX:8,deltaY:0});const before=f.sent.length;
+  if(invalid==='lock')power.emit('lock-screen');else if(invalid==='blur')f.win.emit('blur');else if(invalid==='context')await f.command('context',{open:true});else if(invalid==='renderer')f.win.webContents.emit('render-process-gone');else if(invalid==='dispose')f.controller.dispose();else {Object.assign(phase,{held:false,phase:'ended',serial:51});const [id,run]=f.timers.entries().next().value;f.timers.delete(id);run();}
+  assert.equal(calls.at(-1).value,null,invalid);assert.equal(calls.at(-1).packets,before,invalid+' clears native permission before publishing the UI state');f.controller.dispose();
+ }
 });

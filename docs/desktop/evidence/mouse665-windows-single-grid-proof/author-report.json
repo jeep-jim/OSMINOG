@@ -1,0 +1,205 @@
+{
+  "schema": 1,
+  "createdAt": "2026-12-08T12:02:55.727022+00:00",
+  "status": "PORTABLE_SCOPED_PASS_AWAITING_INDEPENDENT_FINAL_REVIEW",
+  "codeCommit": "80c234a6dbcadcae319e8167ab5ee4f2de2bef8f",
+  "tree": "e190cc59f6393855391451291a73124cd4ba87e4",
+  "soleParent": "e0fbd757925a6efc433fb8212f8b53219c975efe",
+  "claim": "400d194897a6b517d6afbad404a8ebc68fe23121",
+  "runtimeDependency": "04250a0bad604209093cf79b36da5da895583319",
+  "changeScope": [
+    {
+      "path": "desktop/mouse-665-windows-gesture-smoke.cjs",
+      "size": 47695,
+      "sha256": "40285f563a33e5aa446a8e638307c8f09a6d7a4f8f7b0a26aeadb3ada521943c"
+    },
+    {
+      "path": "tools/mouse665-windows-gestures-evidence.py",
+      "size": 65437,
+      "sha256": "396e7b2fac6bee94089c5c1ab22eb4109363f76694e3bee31338e9a8662f7628"
+    },
+    {
+      "path": "desktop/mouse-665-windows-owner.test.cjs",
+      "size": 29162,
+      "sha256": "ad691c8f2f960ae3c8aabcc8cc40ea2a7a3371a324675b8d565261448de53978"
+    },
+    {
+      "path": "tools/test_mouse665_windows_owner_evidence.py",
+      "size": 44459,
+      "sha256": "9d46a4c7eb22083f29f247181de365020e1aa9113ac80823907d06d85a39483e"
+    }
+  ],
+  "runtimeCopy": [
+    {
+      "path": "desktop/mouse-gesture-feedback.cjs",
+      "size": 5859,
+      "sha256": "704d63eb3a3880e72aeee1c0d8c7db6c7b91489dca04673da5dbf3e9f03001b6"
+    },
+    {
+      "path": "desktop/mouse-gesture.cjs",
+      "size": 10797,
+      "sha256": "02677d60499fa6b75fcde4dcfc8678cbb16ca7ca51c131b66288fd4b2a79396d"
+    },
+    {
+      "path": "desktop/mouse-gesture.test.cjs",
+      "size": 58513,
+      "sha256": "befa8d7745316d968067cab75cef46961f1447b65acce4f2e0a3d90cde2e5081"
+    },
+    {
+      "path": "desktop/mouse/browser.js",
+      "size": 84410,
+      "sha256": "c949f851d645e245fdddc3117428f9f71a16eb1e3acbbdf85520583f0bd6b58e"
+    },
+    {
+      "path": "desktop/mouse/desktop-gesture.js",
+      "size": 10016,
+      "sha256": "30fa4e09fce88172e5125316525b5ba93374ebdb99cbaacb4902844ace47d94d"
+    },
+    {
+      "path": "desktop/mouse/desktops.js",
+      "size": 37457,
+      "sha256": "d13ec21a09f8cbb43b49ee185ca7787f8073bfefe7cd7f17bbd3d86c95df30f6"
+    }
+  ],
+  "installedBehavior": [
+    "Two mandatory additional cases: left from the first fixture room and right from the second; each has an existing adjacent room as a counterfactual.",
+    "Each actual single-view entry waits the real renderer/main context synchronization acknowledgement before its first tested User32 wheel post.",
+    "The producer retains every native Page/WebContents reference and serialized owner, requested URL, epoch and error field across the whole map, including all eight fixture pages and every pre-existing native page.",
+    "Actual measured one-view geometry transitions to the saved four-view grid of the same room. The first pre-input state must be classic; returning to classic after native grid observation is refused.",
+    "Every wheel post carries fresh pre-input native geometry, actual selected Page target and coordinates, the existing User32 receipt, and an acknowledged trusted WheelEvent. Consecutive events must stay within the frozen 280 ms quiet boundary.",
+    "A real same-room swipe request and renderer lastResult acknowledge the return. At least eight later trusted posts spanning at least 560 ms retain the room; an observed quiet period then retains it without extra events.",
+    "The old grid-to-neighbor scenario still runs after both new cases. Old Nora, privacy, lock, three PNG captures, pixel checks, input cap, total fixture deadline and cleanup remain in place.",
+    "Case, entry, request, pre-input and post observations are attached before assertions. Native observations remain available on failure.",
+    "Only the fixture page WheelEvent diagnostic array is reset after its full new evidence is retained, so the pre-existing calibration reads its own subsequent events."
+  ],
+  "readerPreservation": {
+    "unchangedOriginalTopLevelFunctions": [
+      "held",
+      "hidden",
+      "image",
+      "inputs",
+      "interval",
+      "load",
+      "opening",
+      "pages",
+      "release_timing",
+      "shell_pixels",
+      "snapshot",
+      "ui_clock",
+      "verify_capture"
+    ],
+    "verifyDelta": "one mandatory single_view_returns(facts, native_inputs) call after existing inputs(facts)",
+    "testPreservation": [
+      {
+        "path": "desktop/mouse-665-windows-owner.test.cjs",
+        "wholeOldPrefix": true,
+        "allOldBytesPreserved": true,
+        "exactAdditiveReversal": true,
+        "hunks": 1,
+        "placement": "append"
+      },
+      {
+        "path": "tools/test_mouse665_windows_owner_evidence.py",
+        "wholeOldPrefix": false,
+        "allOldBytesPreserved": true,
+        "exactAdditiveReversal": true,
+        "hunks": 1,
+        "placement": "before unchanged final unittest.main call"
+      }
+    ],
+    "existingTestsRerun": "Only the existing owned Windows wheel test was selected together with the four new Node tests."
+  },
+  "portableVerification": {
+    "attemptCount": 1,
+    "status": "PASS",
+    "nodePassed": 5,
+    "nodeFailed": 0,
+    "pythonPassed": 4,
+    "pythonFailed": 0,
+    "versions": {
+      "node": "v24.22.3",
+      "python": "Python 3.12.16"
+    },
+    "execution": {
+      "path": "validation-attempt1.json",
+      "size": 2261,
+      "sha256": "47fb0cace3de157288d81081d382a32cec8326b48cae86b5cbde4887523b025a"
+    },
+    "originalStreams": [
+      {
+        "path": "node-attempt1.stdout",
+        "size": 677,
+        "sha256": "4da22bcef7b938b1c06ef83f253a4bb355018ee03ffe3c69e96505ca2c8c2e00"
+      },
+      {
+        "path": "node-attempt1.stderr",
+        "size": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "path": "node-attempt1.log",
+        "size": 677,
+        "sha256": "4da22bcef7b938b1c06ef83f253a4bb355018ee03ffe3c69e96505ca2c8c2e00"
+      },
+      {
+        "path": "python-attempt1.stdout",
+        "size": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "path": "python-attempt1.stderr",
+        "size": 978,
+        "sha256": "c8db74bc99d8da0e5b5039401ef74050de0c62ce587bf42c290ef304cb55bb75"
+      },
+      {
+        "path": "python-attempt1.log",
+        "size": 978,
+        "sha256": "c8db74bc99d8da0e5b5039401ef74050de0c62ce587bf42c290ef304cb55bb75"
+      }
+    ],
+    "inputInventoryBefore": {
+      "path": "attempt1-all-inputs-before.json",
+      "size": 353406,
+      "sha256": "b4109ab516b552fa71ac915975b0c8e567368ec0d0bbcef5be139280a4b0b4c8"
+    },
+    "inputInventoryAfter": {
+      "path": "attempt1-all-inputs-after.json",
+      "size": 353406,
+      "sha256": "b4109ab516b552fa71ac915975b0c8e567368ec0d0bbcef5be139280a4b0b4c8"
+    },
+    "inputFiles": 2149,
+    "allInputsStable": true
+  },
+  "testAuthority": [
+    "Node invokes the actual installed exported guards, the actual installed classic-entry fragment, real DesktopBank/layout code and the frozen main/renderer/browser return path through its existing controlled host fixture.",
+    "Python invokes the unchanged existing input/identity/grid predicates and the new complete mandatory two-case verifier. Its positive ledger explicitly declares synthetic=true and actualInstalled=false.",
+    "Negative controls cover missing request/ack, wrong room, false precondition, stale Page/WC, malformed raw types, epoch/error/membership changes, changed saved grid, wrong target geometry, reversed view transition, incomplete continued tail and missing trusted event.",
+    "The old native retention fragment and old grid predicates are preserved as bounded counterexamples; this is not a fabricated earlier native record."
+  ],
+  "mandatoryWiring": {
+    "path": ".github/workflows/mouse-windows-ui65.yml",
+    "size": 16919,
+    "sha256": "ed4c7a78fe77f4f574e19a8858e8947ac06b98c54e390129a06c61e826f7b8d8",
+    "nodeLine": 60,
+    "pythonGlobLine": 61,
+    "workflowChanged": false
+  },
+  "limits": [
+    "No installed Electron/Windows process, HWND raster capture, native wheel event, touchpad contact or physical release was executed in this portable check.",
+    "The complete installed orchestrator was not executed as a native positive; actual exported guards, the installed entry fragment and actual runtime controllers were exercised with controlled host/native boundaries.",
+    "The four-file code commit is based on e0. Test validation additionally supplies exactly the six frozen 04250a0 runtime files; those six files are not authored or included in this proposal.",
+    "A future native run must prove actual timing, fresh target measurement and all new raw. The unchanged 240000 ms deadline, 300-input cap and pixel tolerances are not increased.",
+    "User32 ordinary wheel input remains physical=false; wheel quiet is not a physical finger-release proof.",
+    "Portable PASS does not establish source, native, publication or whole-suite acceptance."
+  ],
+  "inspectionHistory": [
+    {
+      "path": "author-report-assembly-attempt1.json",
+      "size": 589,
+      "sha256": "026af9baa314616deda2325e71c84725f22e4bcd4d83a56a02db5d13b767bd85"
+    }
+  ],
+  "nativeExecuted": false,
+  "sourceAccepted": false,
+  "publicationAllowed": false
+}

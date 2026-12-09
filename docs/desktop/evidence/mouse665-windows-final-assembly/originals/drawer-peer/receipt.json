@@ -1,0 +1,220 @@
+{
+  "schema": 1,
+  "status": "SCOPED_APPROVE",
+  "reviewedAtUTC": "2026-12-08T14:35:26.607102+00:00",
+  "head": "3add68e1b90515f41b6977bd1b5699eb2d1a64f7",
+  "tree": "89b86fe15202b674d5f0029497b1062ba6729837",
+  "soleParent": "590ffcef4426a73d904ca66beedc3ec12a19218f",
+  "worktree": "/mouse65-artifacts/source19-windows-drawer-port",
+  "cleanBeforeAndAfter": true,
+  "scope": "Frozen Windows drawer port only; integration union with Mac19 remains a separate review",
+  "changedCodePaths": [
+    "desktop/mouse-665-windows-fullscreen-smoke.cjs",
+    "desktop/mouse-room-tabs.test.cjs",
+    "desktop/mouse/room-tabs.css",
+    "tools/mouse-room-tabs-ui-check.cjs",
+    "tools/mouse665-windows-fullscreen-evidence.py",
+    "tools/mouse665-windows-renderer-evidence.py",
+    "tools/mouse665-windows-renderer.cjs",
+    "tools/test_mouse665_windows_owner_evidence.py",
+    "tools/test_mouse665_windows_renderer_evidence.py"
+  ],
+  "addedEvidencePaths": [
+    "docs/desktop/evidence/mouse665-windows-drawer-controls/INTEGRATION.md",
+    "docs/desktop/evidence/mouse665-windows-drawer-controls/README.md",
+    "docs/desktop/evidence/mouse665-windows-drawer-controls/before-after.json",
+    "docs/desktop/evidence/mouse665-windows-drawer-controls/closure.json",
+    "docs/desktop/evidence/mouse665-windows-drawer-controls/final-css-scope.log",
+    "docs/desktop/evidence/mouse665-windows-drawer-controls/final-shared-probe.log",
+    "docs/desktop/evidence/mouse665-windows-drawer-controls/focused-node.log",
+    "docs/desktop/evidence/mouse665-windows-drawer-controls/focused-python.log",
+    "docs/desktop/evidence/mouse665-windows-drawer-controls/original-parity-gap.json",
+    "docs/desktop/evidence/mouse665-windows-drawer-controls/receipt.json",
+    "docs/desktop/evidence/mouse665-windows-drawer-controls/renderer-source-map.json",
+    "docs/desktop/evidence/mouse665-windows-drawer-controls/synthetic-drawer.json"
+  ],
+  "originalAuthorReceipt": {
+    "size": 2488,
+    "sha256": "8c3ea651c35f5805e65279d7d456548da64a9fa2e9393f35b6bb5df72af31d25"
+  },
+  "originalEvidenceHashesChecked": 12,
+  "sourceCounts": {
+    "all": 2202,
+    "packaged": 622,
+    "renderer": 309
+  },
+  "sourceClosure": {
+    "allNineChangedPathsBound": true,
+    "bothRendererMapsExact": true,
+    "bothExtraSourcesListsExact": true,
+    "newDependencies": [
+      "tools/mouse665-windows-fullscreen-evidence.py",
+      "tools/mouse665-windows-owner-evidence.py",
+      "tools/mouse-631-acceptance.py"
+    ]
+  },
+  "product": {
+    "onlyTwoWindowsPanelAndControlCssRules": true,
+    "ordinarySharedMaterialBytesUnchanged": true
+  },
+  "expectedRenderer": {
+    "ids": [
+      "fixture-new-1",
+      "room-a-extra-1",
+      "room-a-extra-3"
+    ],
+    "states": [
+      [
+        "light",
+        "light"
+      ],
+      [
+        "light",
+        "glass"
+      ],
+      [
+        "dark",
+        "dark"
+      ],
+      [
+        "dark",
+        "glass"
+      ]
+    ],
+    "controlsPerState": [
+      12,
+      12,
+      12,
+      12
+    ],
+    "independentPriorHostModelLedgerRequired": true
+  },
+  "expectedNative": {
+    "source": "100 actual header identities minus 12 actually placed slots, each in native identitiesBefore",
+    "cardCounts": [
+      88,
+      88,
+      87
+    ],
+    "allExistingNativeIdsRetainedExceptTheOneNativeClosedId": "unchanged existing identity checks; the entire native ledger is retained without imposing a 100-ID total"
+  },
+  "retained": {
+    "nativeScenarioReverseDiffExact": true,
+    "nativeTransitions": 4,
+    "nativeCaptures": 8,
+    "rendererCases": 20,
+    "windowsHeaderRightGap": [
+      125.5,
+      134
+    ],
+    "user32PixelsAndDeadlineCodeUnchanged": true,
+    "oldSharedNodeTestPrefixExact": true,
+    "sharedSurfaceReadbackExactMacA0": {
+      "size": 3642,
+      "sha256": "5bb716a2d3dccc738fc03953e8ea8ef432b61dfb4e4a9e7707640f45492705d6"
+    },
+    "readerFunctions": {
+      "tools/mouse665-windows-fullscreen-evidence.py": {
+        "unchanged": [
+          "header",
+          "image",
+          "inputs",
+          "inside",
+          "jpeg_dimensions",
+          "load",
+          "native_views",
+          "page_identities",
+          "point",
+          "rectangle",
+          "shell_pixels",
+          "simple_identities",
+          "verify_capture"
+        ],
+        "changed": [
+          "drawer",
+          "verify"
+        ],
+        "new": [
+          "drawer_controls"
+        ]
+      },
+      "tools/mouse665-windows-renderer-evidence.py": {
+        "unchanged": [
+          "at",
+          "decode",
+          "family",
+          "file_map",
+          "inside",
+          "load",
+          "main",
+          "ordinary_files",
+          "panel_hash",
+          "rgba",
+          "room_rectangle",
+          "same_color",
+          "source_map",
+          "verify",
+          "verify_avatars",
+          "verify_classic_header",
+          "verify_manifest",
+          "verify_room_capacity",
+          "verify_room_header",
+          "verify_room_raster",
+          "verify_room_scroll",
+          "verify_settings"
+        ],
+        "changed": [
+          "verify_rooms"
+        ],
+        "new": [
+          "verify_room_drawer"
+        ]
+      }
+    }
+  },
+  "authorExecutionLogsVerified": {
+    "uniqueNode": 5,
+    "uniquePython": 5,
+    "finalDeltaNodeExecutions": 2,
+    "fail": 0,
+    "skip": 0,
+    "reviewerRepeatedSuites": 0
+  },
+  "reviewerComponentCalls": {
+    "positive": 2,
+    "negative": 2,
+    "testData": "synthetic"
+  },
+  "limits": [
+    "No actual Chromium or installed Windows execution by this review",
+    "No native pixel acceptance, source activation, publication or runtime mutation",
+    "Do not replace shared Mac19 producer/test files wholesale; retain both platform additions when integrating",
+    "The actual OS control and screenshot gates still must pass on the final integrated Windows source"
+  ],
+  "artifacts": {
+    "source-map.json": {
+      "size": 3802,
+      "sha256": "08cbea8e5f1e46f02292d1b3803e23d4e4f463a065167ada92c84e3d70dc116d"
+    },
+    "original-evidence-map.json": {
+      "size": 2214,
+      "sha256": "9f1b0ade0794fe49a856b79af77cf04c29c5a88d92b0be1c5a96862a3c9d3ed0"
+    },
+    "component-controls.json": {
+      "size": 773,
+      "sha256": "0b64e7f35494856f9dc99541dc55c50f0c09b171023bec682a6984a74069a2a8"
+    }
+  },
+  "reviewScript": {
+    "size": 13783,
+    "sha256": "24dae7c6743099aa604c1d3428f1c06fecf059d50169a1a6bdd7fff1796a8a50"
+  },
+  "receiptClarification": {
+    "reason": "Describe the verified preservation invariant without implying a fixed total for the native identity ledger. No source/check/result changed; no tests rerun.",
+    "initialReceipt": {
+      "filename": "receipt-initial.json",
+      "size": 6380,
+      "sha256": "9839910a15a06bf8f978fe9f0f1a4e239a42b86bb66753029b1d14c9c081d906"
+    }
+  }
+}

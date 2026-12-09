@@ -5,11 +5,19 @@
 // input is explicitly distinct from the separate native User32 owner gate.
 const assert=require('node:assert/strict'),fs=require('node:fs/promises'),sync=require('node:fs'),path=require('node:path');
 const cp=require('node:child_process'),net=require('node:net'),crypto=require('node:crypto');
+const appearanceUpgrade=require('./mouse665-windows-appearance-upgrade.cjs');
 const sha=bytes=>crypto.createHash('sha256').update(bytes).digest('hex');
 const sleep=ms=>new Promise(resolve=>setTimeout(resolve,ms));
 const MAGIC='MOUSE-PASSWORD-VAULT-1\n';
 const names={write:'account-upgrade56.json',read:'account-upgrade65.json'};
-async function until(read,label,ms=20000){const end=Date.now()+ms;let last='not ready';do{try{const value=await read();if(value)return value;}catch(error){last=error.name;}await sleep(100);}while(Date.now()<end);throw Error(label+' ('+last+')');}
+async function until(read,label,ms=20000,deadline){
+ const end=deadline===undefined?Date.now()+ms:deadline;let last='not ready';
+ while(Date.now()<end){
+  try{const value=await read();if(Date.now()>=end)break;if(value)return value;}catch(error){last=error.name;}
+  const remaining=end-Date.now();if(remaining<=0)break;await sleep(Math.min(100,remaining));
+ }
+ throw Error(label+' ('+last+')');
+}
 async function connect(url){
  assert.match(url,/^ws:\/\/127\.0\.0\.1:\d+\//);const socket=new WebSocket(url),pending=new Map();let sequence=0;
  await new Promise((resolve,reject)=>{socket.addEventListener('open',resolve,{once:true});socket.addEventListener('error',reject,{once:true});});
@@ -22,11 +30,61 @@ async function fileFact(file){const stat=await fs.lstat(file);assert.ok(stat.isF
 async function primaryFact(file){const stat=await fs.lstat(file);assert.ok(stat.isFile()&&!stat.isSymbolicLink());const bytes=await fs.readFile(file);assert.equal(bytes.subarray(0,MAGIC.length).toString(),MAGIC);const doc=JSON.parse(bytes.subarray(MAGIC.length).toString());return{size:bytes.length,sha256:sha(bytes),format:1,accountId:doc.accountId??null};}
 function slimAccount(value){return{phase:value.phase,accountId:value.accountId,recoveryPending:value.recoveryPending,busy:value.busy};}
 function registrationExpression(payload){return'MouseNative.account("register",'+JSON.stringify(payload)+').then(({state:s})=>({accountId:s.accountId,phase:s.phase,recoveryPending:s.recoveryPending}))';}
+function revealExpression(entry,secret){
+ // Match the manager's session row action: one explicit key opens the vault,
+ // then each reveal receives its own short-lived, single-use entry grant.
+ const authorization={id:entry.id,purpose:'reveal',origin:entry.origin};
+ return'MouseNative.passwords("authorize",'+JSON.stringify(authorization)+').then(async grant=>{if(grant?.authorized!==true)throw Error("Installed reveal authorization was not granted");const value=await MouseNative.passwords("reveal",'+JSON.stringify({id:entry.id})+');return{authorized:grant.authorized,matches:value.password==='+JSON.stringify(secret)+',length:value.password.length};})';
+}
 function savePromptState(){
  const dialog=document.querySelector('#password-save-prompt'),button=document.querySelector('#password-save-now'),rect=button?.getBoundingClientRect();
+ let passive;
+ try{
+  const known=new Set(['mouse-avatar-picker','settings-dialog','choice-dialog','mouse-account-dialog','mouse-welcome-dialog','mouse-password-dialog','password-save-prompt']);
+  const dialogs=document.querySelectorAll('dialog[open]'),choice=(value,allowed)=>allowed.includes(value)?value:null;
+  passive={schema:1,observedAt:Date.now(),readyState:choice(document.readyState,['loading','interactive','complete']),
+   mouseReady:choice(document.documentElement.dataset.mouseReady,['true','false','error']),visibility:choice(document.visibilityState,['visible','hidden']),
+   openDialogCount:dialogs.length,openDialogs:Array.from(dialogs).slice(0,16).map(value=>({id:known.has(value.id)?value.id:'other',modal:value.matches(':modal')}))};
+ }catch{passive={schema:1,unavailable:true};}
  return{offer:globalThis.__mouse665SaveOffer||null,
   prompt:{open:dialog?.open===true,inputs:dialog?.querySelectorAll('input').length,managerOpen:document.querySelector('#mouse-password-dialog')?.open===true},
-  ready:dialog?.open===true&&!dialog.hidden&&!!button&&!button.hidden&&!button.disabled&&rect?.width>0&&rect?.height>0};
+  ready:dialog?.open===true&&!dialog.hidden&&!!button&&!button.hidden&&!button.disabled&&rect?.width>0&&rect?.height>0,passive};
+}
+async function accountAvatarState(){
+ const profile=await MouseNative.profile('state'),picker=document.querySelector('#mouse-avatar-picker');
+ const button=picker?.querySelector('.avatar-picker-footer [data-avatar-action="cancel"]'),rect=button?.getBoundingClientRect();
+ return{profile,picker:{present:!!picker,open:picker?.open===true,modal:picker?.matches(':modal')===true,
+  cancelReady:!!button&&!button.hidden&&!button.disabled&&rect?.width>0&&rect?.height>0}};
+}
+function accountAvatarObservation(value){
+ assert.ok(value?.profile&&typeof value.profile==='object'&&!Array.isArray(value.profile));
+ const {avatarChoicePending,...preserved}=value.profile;assert.equal(typeof avatarChoicePending,'boolean');
+ assert.ok(value.picker&&['present','open','modal','cancelReady'].every(key=>typeof value.picker[key]==='boolean'));
+ const canonical=value=>Array.isArray(value)?value.map(canonical):value&&typeof value==='object'?Object.fromEntries(Object.keys(value).sort().map(key=>[key,canonical(value[key])])):value;
+ return{profile:{avatarChoicePending,avatarPresent:value.profile.avatar!==null,preservedSha256:sha(JSON.stringify(canonical(preserved)))},picker:{...value.picker}};
+}
+async function settleAccountAvatar({read,click,until,receipt,now=Date.now}){
+ const selector='#mouse-avatar-picker .avatar-picker-footer [data-avatar-action="cancel"]',startedAt=now(),deadline=startedAt+20000;
+ Object.assign(receipt,{schema:1,method:'owned loopback CDP first-run Skip',startedAt,deadlineAt:deadline,performed:false,complete:false});
+ const initial=receipt.initial=await read();assert.equal(initial.picker.present,true,'Installed account avatar picker must exist');
+ if(!initial.profile.avatarChoicePending){
+  assert.equal(initial.picker.open,false,'An ordinary avatar editor is not the first-run offer');assert.equal(initial.picker.modal,false);
+  receipt.after=await read();assert.deepEqual(receipt.after,initial);assert.ok(now()<deadline,'Initial avatar observation stays within its one deadline');receipt.complete=true;receipt.completedAt=now();return receipt;
+ }
+ assert.equal(initial.profile.avatarPresent,false,'An existing avatar must never be dismissed as a first-run offer');
+ // mouseReady precedes the shipped promptAvatar profile read and modal show.
+ // Observe that single pending offer; never call promptAvatar or showModal.
+ receipt.before=await until(async()=>{const value=await read();receipt.lastObserved=value;assert.deepEqual(value.profile,initial.profile);
+  return value.picker.present&&value.picker.open&&value.picker.modal&&value.picker.cancelReady&&value;
+ },'initial account avatar offer is visible',20000,deadline);
+ assert.ok(now()<deadline,'Initial avatar Skip stays within its one deadline');
+ receipt.input={selector,source:'CDP Input.dispatchMouseEvent',postedAt:now()};receipt.input.events=await click(selector);receipt.input.completedAt=now();
+ assert.deepEqual(receipt.input.events,[{type:'click',trusted:true,selector}],'One trusted first-run Skip click is required');receipt.performed=true;
+ receipt.after=await until(async()=>{const value=await read();receipt.lastObserved=value;
+  assert.equal(value.profile.preservedSha256,initial.profile.preservedSha256,'First-run Skip changed account profile presentation or identity');
+  return !value.profile.avatarChoicePending&&!value.profile.avatarPresent&&value.picker.present&&!value.picker.open&&!value.picker.modal&&value;
+ },'initial account avatar Skip persists and closes',20000,deadline);
+ receipt.complete=true;receipt.completedAt=now();return receipt;
 }
 function slimRooms(value){return{active:value.active,items:value.items.map(row=>({id:row.id,name:row.name,tree:row.tree,slots:row.slots,aiOpen:row.aiOpen,aiId:row.aiId,tabs:row.tabs.map(tab=>({id:tab.id,url:tab.url,lane:tab.lane,placed:tab.placed}))}))};}
 function sameDocuments(before,after){assert.deepEqual(after.map(({targetId,timeOrigin,...value})=>value),before.map(({targetId,timeOrigin,...value})=>value));}
@@ -88,7 +146,21 @@ async function main(){
   const point=await evaluate(client,'(()=>{const e=document.querySelector('+JSON.stringify(selector)+');if(!e)return null;e.scrollIntoView({block:"center"});const r=e.getBoundingClientRect();return r.width>0&&r.height>0?{x:r.x+r.width/2,y:r.y+r.height/2}:null;})()');assert.ok(point,'Fixture control visible');
   await client.send('Input.dispatchMouseEvent',{type:'mousePressed',...point,button:'left',clickCount:1});await client.send('Input.dispatchMouseEvent',{type:'mouseReleased',...point,button:'left',clickCount:1});
  };
- const closeAvatar=async()=>{if(await evaluate(live.shell,'document.querySelector("#mouse-avatar-picker")?.open===true')){await click(live.shell,'#mouse-avatar-picker [data-avatar-action="cancel"]');await until(()=>evaluate(live.shell,'!document.querySelector("#mouse-avatar-picker")?.open'),'optional avatar closes');}};
+ const closeAvatar=async()=>{
+  const receipt={pid:live.pid,version:input.version};(report.initialAvatars??=[]).push(receipt);
+  if(input.version==="6.0.56"){
+   // Published56 predates the avatar picker. Never introduce a65 setup action into its immutable runtime.
+   try{receipt.pickerPresent=await evaluate(live.shell,'!!document.querySelector("#mouse-avatar-picker")');assert.equal(receipt.pickerPresent,false);receipt.method="published56 picker absence observation";receipt.performed=false;receipt.complete=true;return receipt;}finally{await save();}
+  }
+  assert.equal(input.version,"6.0.65");
+  const skip=async selector=>{
+   await evaluate(live.shell,'(()=>{globalThis.__mouse665AvatarSkip=[];const selector='+JSON.stringify(selector)+';globalThis.__mouse665AvatarSkipListener=e=>{if(e.target.closest?.(selector))__mouse665AvatarSkip.push({type:e.type,trusted:e.isTrusted,selector});};document.addEventListener("click",__mouse665AvatarSkipListener,true);return true;})()');
+   try{await click(live.shell,selector);return await evaluate(live.shell,'globalThis.__mouse665AvatarSkip');}
+   finally{await evaluate(live.shell,'document.removeEventListener("click",__mouse665AvatarSkipListener,true);delete globalThis.__mouse665AvatarSkipListener;delete globalThis.__mouse665AvatarSkip;true');}
+  };
+  try{return await settleAccountAvatar({read:async()=>accountAvatarObservation(await evaluate(live.shell,'('+accountAvatarState.toString()+')()')),click:skip,until,receipt});}
+  finally{await save();}
+ };
  const account=async()=>slimAccount(await evaluate(live.shell,'MouseNative.account("state")'));
  const vault=()=>evaluate(live.shell,'MouseNative.passwords("state")');
  const page=async url=>{const target=await until(async()=>(await targets()).find(row=>row.url===url),'committed owned fixture page');const client=await connect(target.webSocketDebuggerUrl);clients.push(client);await until(()=>evaluate(client,'location.href==='+JSON.stringify(url)+'&&document.readyState==="complete"'),'fixture document commit');return{client,targetId:target.id};};
@@ -110,7 +182,7 @@ async function main(){
    // The main-owned candidate event precedes the renderer's asynchronous overlay
    // acquisition. Read both in one renderer turn, under the original single
    // candidate deadline; a candidate alone cannot authorize an early click.
-   const shown=await until(async()=>{const value=await evaluate(live.shell,'('+savePromptState.toString()+')()');report.saveFormObservation={...report.saveFormObservation,stage:'await-prompt',candidateReceived:!!value.offer,prompt:value.prompt,saveReady:value.ready};return value.offer&&value.ready?value:null;},'real page save candidate and actual visible dialog');
+   const shown=await until(async()=>{const value=await evaluate(live.shell,'('+savePromptState.toString()+')()');report.saveFormObservation={...report.saveFormObservation,stage:'await-prompt',candidateReceived:!!value.offer,prompt:value.prompt,saveReady:value.ready,passive:value.passive};return value.offer&&value.ready?value:null;},'real page save candidate and actual visible dialog');
    const {offer,prompt}=shown;assert.equal(offer.origin,origin,'Save candidate has the owned origin');assert.equal(offer.username,username,'Save candidate has the submitted username');assert.equal(offer.accountLoginRequired,false,'Signed predecessor can offer password saving');
    const events=await evaluate(entry.client,'globalThis.__mouse665Input');report.saveFormObservation={...report.saveFormObservation,stage:'trusted-input',events};await save();assert.ok(events.some(e=>e.type==='submit'&&e.trusted),'Real submitted form has a trusted submit event');for(const id of ['owned65-user','owned65-password'])assert.ok(events.some(e=>e.type==='input'&&e.id===id&&e.trusted),'Real submitted form has trusted input for '+id);
    assert.equal(prompt.open,true,'Actual save dialog is open');assert.equal(prompt.inputs,0,'Save offer does not ask for the vault key');assert.equal(prompt.managerOpen,false,'Save offer does not open the password manager');
@@ -133,12 +205,18 @@ async function main(){
    await quit(live.shell);await witnessedExit(relaunched);report.registration={accountId,original:nativeProcess(registration.observation),originalExit:registrationExit,relaunched:nativeProcess(relaunched),relaunchedQuitObserved:true};
    directory=path.join(input.profile,'mouse-accounts',String(accountId));
   }
-  const run=await launch(input.mode==='write'?'signed-write':'signed-read');await closeAvatar();report.process=nativeProcess(live);report.identity=live.identity;report.account=await account();assert.deepEqual(report.account,{phase:'authenticated',accountId,recoveryPending:false,busy:false});
+  const run=await launch(input.mode==='write'?'signed-write':'signed-read');report.process=nativeProcess(live);report.identity=live.identity;
+  report.appearanceMigration=appearanceUpgrade.begin('signed-account',input.mode,input.version);
+  // launch already awaited the actual ready API and held-process identity.
+  // Observe cold appearance before even this fixture's avatar cancel input.
+  if(input.mode==='read')await appearanceUpgrade.cold(expression=>evaluate(live.shell,expression),report.appearanceMigration,prior.appearanceMigration);
+  await closeAvatar();report.account=await account();assert.deepEqual(report.account,{phase:'authenticated',accountId,recoveryPending:false,busy:false});
   report.directory=directory;report.profileBase=input.profile;const selector=JSON.parse(await fs.readFile(path.join(input.profile,'mouse-account/active-profile.json'),'utf8'));assert.equal(selector.accountId,accountId);report.selector={version:selector.v,accountId};
   const primary=path.join(directory,'mouse-credentials.enc');report.primaryBefore=await primaryFact(primary);assert.equal(report.primaryBefore.accountId,accountId);
   const state=await vault();assert.equal(state.accountId,accountId);assert.equal(state.configured,true);assert.equal(state.accountBound,true);assert.equal(state.unlocked,false);report.vaultBefore={configured:state.configured,accountBound:state.accountBound,accountId:state.accountId,unlocked:state.unlocked};
   let pages,marker;
   if(input.mode==='write'){
+   await appearanceUpgrade.seed(expression=>evaluate(live.shell,expression),report.appearanceMigration);
    pages=[];marker=crypto.randomBytes(24).toString('hex');await evaluate(live.shell,'MouseTest.changeLayout(4);true');
    for(let i=0;i<4;i++){const url=origin+'/fixture/chat?i='+i,opened=await evaluate(live.shell,'MouseTest.openPage('+JSON.stringify(url)+','+JSON.stringify('p'+(i+1))+')');assert.ok(opened?.id);pages.push({id:opened.id,url});const entry=await page(url);await evaluate(entry.client,'localStorage.setItem("mouse665upgrade",'+JSON.stringify(marker)+');document.cookie='+JSON.stringify('mouse665upgrade='+marker+'; Path=/; Max-Age=86400; SameSite=Lax')+';document.querySelector("#mouse665-draft").value="";true');entry.client.close();}
    await evaluate(live.shell,'MouseTest.save().then(()=>MouseFlush()).then(()=>true)');report.before=await snapshot(pages);report.roomsBefore=await rooms();
@@ -157,13 +235,16 @@ async function main(){
    const pending=await fs.readFile(primary+'.pending');for(const secret of [newSecret,prior.sitePassword,fixture.password,'mouse665-upgrade-new'])assert.equal(pending.includes(Buffer.from(secret)),false);report.pending={...await fileFact(primary+'.pending'),plaintextPresent:false};
    await evaluate(live.shell,'MouseNative.passwords("unlock",'+JSON.stringify({method:'password',password:fixture.password})+').then(()=>true)');
    const list=await evaluate(live.shell,'MouseNative.passwords("list",{})'),entries=Array.isArray(list)?list:list.items;assert.ok(Array.isArray(entries));const old=entries.find(row=>row.id===prior.entryId&&row.username==='mouse665-upgrade-old'&&row.origin===origin),fresh=entries.find(row=>row.username==='mouse665-upgrade-new'&&row.origin===origin);assert.ok(old&&fresh&&old.id!==fresh.id);
-   report.reveal=[];for(const [entry,secret]of [[old,prior.sitePassword],[fresh,newSecret],[old,prior.sitePassword]]){const result=await evaluate(live.shell,'MouseNative.passwords("reveal",{id:'+JSON.stringify(entry.id)+'}).then(v=>({matches:v.password==='+JSON.stringify(secret)+',length:v.password.length}))');assert.equal(result.matches,true);assert.equal(result.length,secret.length);report.reveal.push({entryId:entry.id,username:entry.username,...result});}
+   report.reveal=[];for(const [entry,secret]of [[old,prior.sitePassword],[fresh,newSecret],[old,prior.sitePassword]]){const result=await evaluate(live.shell,revealExpression(entry,secret));assert.equal(result.authorized,true);assert.equal(result.matches,true);assert.equal(result.length,secret.length);report.reveal.push({entryId:entry.id,username:entry.username,...result});}
    report.primaryAfterExplicitKey=await primaryFact(primary);assert.notEqual(report.primaryAfterExplicitKey.sha256,report.primaryBefore.sha256);report.singleExplicitUnlock=true;report.accountAfter=await account();assert.deepEqual(report.accountAfter,report.account);
    await evaluate(live.shell,'MouseNative.passwords("lock").then(()=>true)');report.after=await snapshot(pages);sameLiveDocuments(report.cold,report.after);report.roomsAfter=await rooms();assert.deepEqual(report.roomsAfter,prior.rooms);
   }
   report.markerSha256=sha(marker);for(const page of report.after){assert.equal(page.localSha256,sha(marker));assert.equal(page.cookieSha256,sha('mouse665upgrade='+marker));}
-  await evaluate(live.shell,'MouseTest.save().then(()=>MouseFlush()).then(()=>true)');await quit(live.shell);report.nativeExit=await waitExit(run);report.primaryClosed=await primaryFact(primary);report.workspaceClosed=await fileFact(path.join(directory,'workspace.json'));
-  if(input.mode==='write'){const next=JSON.parse(await fs.readFile(input.state,'utf8'));next.primaryClosed=report.primaryClosed;await privateJSON(input.state,next);}
+  // Cold account/vault/document/room checks above complete before the first
+  // deliberate current-theme edit; their original observations stay intact.
+  if(input.mode==='read')await appearanceUpgrade.firstEdit(expression=>evaluate(live.shell,expression),report.appearanceMigration);
+  await evaluate(live.shell,'MouseTest.save().then(()=>MouseFlush()).then(()=>true)');await appearanceUpgrade.saved(expression=>evaluate(live.shell,expression),report.appearanceMigration);await quit(live.shell);report.nativeExit=await waitExit(run);report.primaryClosed=await primaryFact(primary);report.workspaceClosed=await fileFact(path.join(directory,'workspace.json'));
+  if(input.mode==='write'){const next=JSON.parse(await fs.readFile(input.state,'utf8'));next.primaryClosed=report.primaryClosed;next.appearanceMigration=report.appearanceMigration;await privateJSON(input.state,next);}
   report.controls=controls;report.ok=true;report.completedAt=Date.now();await save();console.log('MOUSE_665_WINDOWS_SIGNED_UPGRADE_'+input.mode.toUpperCase()+'_PASS');
  }catch(error){report.failure={name:error.name,message:String(error.message).slice(0,800)};report.completedAt=Date.now();await save();throw error;}
  finally{
@@ -173,5 +254,5 @@ async function main(){
   // Failure cleanup uses those identities; it never selects a process by PID alone.
  }
 }
-module.exports={names,slimAccount,slimRooms,sameDocuments,sameLiveDocuments,primaryFact,registrationExpression,savePromptState};
+module.exports={names,slimAccount,slimRooms,sameDocuments,sameLiveDocuments,primaryFact,registrationExpression,revealExpression,savePromptState,accountAvatarState,accountAvatarObservation,settleAccountAvatar};
 if(require.main===module)main().catch(error=>{console.error(error.name+': '+error.message);process.exitCode=1;});

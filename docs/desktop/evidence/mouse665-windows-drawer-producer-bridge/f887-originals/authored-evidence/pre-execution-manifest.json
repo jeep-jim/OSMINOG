@@ -1,0 +1,184 @@
+{
+  "schema": 1,
+  "kind": "windows65-child-drawer-pre-execution-proposal",
+  "createdAtUTC": "2026-12-08T13:44:11.550162+00:00",
+  "baseCommit": "fee95e3da47b6f571c162010255733168712788d",
+  "baseTree": "2b6bc23496f4c8052fb60fb867dac4e61e469ecd",
+  "commit": "1cee61f85bbe7fc2e9edd4394531f4c2d6f8ac5a",
+  "tree": "42f0101c59ec605a7b963c0f925991328a4476ef",
+  "parents": [
+    "fee95e3da47b6f571c162010255733168712788d"
+  ],
+  "candidateDirectory": "/tmp/mouse65-windows-drawer-controls",
+  "gitStorage": "Separate own Git objects/index; read-only alternates to author union object store; commit object only, no branch/ref updated",
+  "changedFiles": [
+    {
+      "path": "desktop/mouse-665-windows-fullscreen-smoke.cjs",
+      "before": {
+        "bytes": 41611,
+        "sha256": "965c3231d0f9ae4d42a16e5ee9f7acb9d0b7835df412f2dd63876658c7a91106",
+        "gitBlob": "cbb8bcac78eeaf65835eb2f164243997e25dc3c6"
+      },
+      "candidate": {
+        "bytes": 43844,
+        "sha256": "893c490ef41ba2dd7a261d4463b9a1153511dee828d320f5343bfea3d9d9a1e8",
+        "gitBlob": "3ec8b612c02117744b45f392005fcb3743392a8b"
+      }
+    },
+    {
+      "path": "desktop/mouse-room-tabs.test.cjs",
+      "before": {
+        "bytes": 40888,
+        "sha256": "0d97040a9d2e8dacc50cf96943543b6a50ec25c597b47991251711332c007d90",
+        "gitBlob": "10c1947f6e827fb98a803c074740b2cc65ae8676"
+      },
+      "candidate": {
+        "bytes": 49205,
+        "sha256": "6d49896151543dd8294597e895bce299047e4ba36c0bcc7826fd14e4cfee525d",
+        "gitBlob": "f0ec51c1be1e95ad076af9ad522b6ae18f8daf52"
+      }
+    },
+    {
+      "path": "desktop/mouse/room-tabs.css",
+      "before": {
+        "bytes": 11462,
+        "sha256": "efa9c82bdb5c3feb9738c1cc9dafc12db4c6223d44f1397016be87d6c0723765",
+        "gitBlob": "48574ad327d50fc61279fed32dbc62478938dfc7"
+      },
+      "candidate": {
+        "bytes": 11760,
+        "sha256": "132ba9c2eee41d2b321fa27d2ba6b1c49e86cfe5eefa319c93625a45a0d5f9fb",
+        "gitBlob": "ac042dd4169e4e097d1a11ed1c7ea688f6880c36"
+      }
+    },
+    {
+      "path": "tools/mouse-room-tabs-ui-check.cjs",
+      "before": {
+        "bytes": 50357,
+        "sha256": "073931a1e45f8cea5c46c1016357bde6f8f182fbb4d5d3eb86495e3f839e6663",
+        "gitBlob": "0145cf96c0295d0570f6d5d544800cea4e5c88e1"
+      },
+      "candidate": {
+        "bytes": 53936,
+        "sha256": "b6067d5c7b54d73bd28b309b15fbd4a4bf18e2094cbefff956ac30e39f503a89",
+        "gitBlob": "b31da76c6c723a9a547920939684c3297d6d3707"
+      }
+    },
+    {
+      "path": "tools/mouse665-windows-fullscreen-evidence.py",
+      "before": {
+        "bytes": 35820,
+        "sha256": "b4dca7da21980805dc64a72cf67b00bc7babf70a7359f071d43cff4154629409",
+        "gitBlob": "267a48ca07cceeef6f2a30aa7310e3051bcbdca0"
+      },
+      "candidate": {
+        "bytes": 38379,
+        "sha256": "318c44be67ff4d060fca20f8bad1809fdf662fdc859e2bcf9d5b91264c7035aa",
+        "gitBlob": "d7172e911a1f5232c3f032a33824e979e621f7eb"
+      }
+    },
+    {
+      "path": "tools/mouse665-windows-renderer-evidence.py",
+      "before": {
+        "bytes": 34864,
+        "sha256": "f47ba22680ef3545d59ee0eeb69f2f8a3a4876f506de8fcb451a0daaa52bf364",
+        "gitBlob": "79d7c3334cb1b3acc54d78d435c46455878fe808"
+      },
+      "candidate": {
+        "bytes": 41264,
+        "sha256": "25edac6f0342cef267cfc93bc38ab71f5acd560bc7765065aab4baebc12b3958",
+        "gitBlob": "e53e2b49ff9e6f5eb054962dfa66c45a6919bc22"
+      }
+    },
+    {
+      "path": "tools/test_mouse665_windows_owner_foundation.py",
+      "before": {
+        "bytes": 23629,
+        "sha256": "4db75e7a6d973dd81299c6e826cf625b10032a7d438b0964c8406eaa5376e292",
+        "gitBlob": "d952bca1ba813332af5d76c4650efb5d022b2d77"
+      },
+      "candidate": {
+        "bytes": 26352,
+        "sha256": "b05ef5e955483281b20973ca60f1c49bfad7dda03319802b5c5ce1c42fad012e",
+        "gitBlob": "db96dec77d14fc885a14b4f1ef6a3d9cd4b660d2"
+      }
+    },
+    {
+      "path": "tools/test_mouse665_windows_renderer_evidence.py",
+      "before": {
+        "bytes": 20982,
+        "sha256": "29dc1d5d54ccc2c541e1fabd0bf21747452ce7dac86cab355104151c669d3dcf",
+        "gitBlob": "485991fd87787a31cfc31f4f7cd4b3dea660f61d"
+      },
+      "candidate": {
+        "bytes": 30438,
+        "sha256": "1583720c83e7c5c7655f1705ee1c7299b7ff07de19ef1582b7da805ffce38f56",
+        "gitBlob": "386e05e2059dcc0a1c71255740cee01c63ab8f04"
+      }
+    }
+  ],
+  "fileCount": 8,
+  "candidateBytes": 295178,
+  "scope": "Opaque child control paint and closed renderer card membership; Windows HWND/pixels/native inputs/geometry/deadlines unchanged",
+  "upstreamMac": {
+    "reference886": "886f9704f967bfd2141191ae8e727ff13dd6d2ad",
+    "successorA0": "a0afd7136cccd631827d88bf97fd207eef27f725",
+    "holdOriginal": "references/receipt-886-hold.json",
+    "counterexampleOriginal": "references/empty-card-controls-counterexample.json",
+    "successorReplayOriginal": "references/omission-order-replay.json",
+    "fullFinalPeerApprovalNotClaimed": true
+  },
+  "execution": {
+    "testsRun": false,
+    "browserRun": false,
+    "nativeRun": false,
+    "status": "HOLD pending independent pre-execution review and combined candidate gate",
+    "staticSyntax": "Only Node --check and Python ast.parse; originals saved"
+  },
+  "testDesign": {
+    "Node": "Existing room-tabs suite: source CSS scoping, actual native drawer function body, actual shared checker readback, real RoomHost/DesktopBank and capacity readback; DOM/computed style/input are modeled. Four appearances, prefix support, omissions/reorder/wrong kind/type/blur/geometry refusals.",
+    "PythonOwner": "Existing owner foundation: actual drawer reader with all header/card controls, strict types/prefix support/native card geometry; all other gates preserved.",
+    "PythonRenderer": "Existing renderer evidence suite: actual Node observer/host membership output flows into actual renderer drawer reader; source closure includes actual generic mac-polish.css and exact checker digest. Full dispatcher retains existing explicitly mocked capacity/PNG/header boundaries. No native claim."
+  },
+  "protectedCount": 17,
+  "conditionalComposition": {
+    "unionWorkflowSuccessor": "e2dd2982c661eca9ef7b356be68dd6dca47c57c7",
+    "eightPreimagesUnchangedFromFee": true,
+    "workflowTouched": false,
+    "requiresIndependentPeer": true,
+    "sourceAccepted": false,
+    "publicationAccepted": false
+  },
+  "artifactPins": {
+    "candidate.patch": {
+      "bytes": 56577,
+      "sha256": "12fb6e0a9284dc024894810e0e05d7a752b14a6efcc8f93755422ce571ef8d6d",
+      "gitBlob": "c17a6c3dce9f88637946bdae6662ecd1f8a3fe80"
+    },
+    "preimages.json": {
+      "bytes": 2192,
+      "sha256": "509b1217e1c7ed4c719eb0034afa2fa9c4d178f5c1051ab40d03dc5157c23117",
+      "gitBlob": "721538e01b09cfa63ccd91f23f99d6f5cc40bb78"
+    },
+    "source-pins.json": {
+      "bytes": 10011,
+      "sha256": "245c55f161b8dfc3a6799b39c32cf209914d77ffe58a7c4c2f6957d288f3713d",
+      "gitBlob": "c3d86cd99220ee352e8e83bd84a39267594cf382"
+    },
+    "static-integrity.json": {
+      "bytes": 6101,
+      "sha256": "52117f2bf85c3e7c1f974796cbeb24f55f60eca67630c10324f8ff62d5f84b4d",
+      "gitBlob": "dec949fefaa5bbb9c0eb44b9e71ae37c818f4dfa"
+    },
+    "static-syntax-pre-execution.json": {
+      "bytes": 2468,
+      "sha256": "d64212bc7a9d59222bab8e93b80202941a549a023441e753afb2a4d00204b93d",
+      "gitBlob": "23bb7d2f825020663cabf8104f640ca82eb1ce50"
+    },
+    "inspection-attempt1.json": {
+      "bytes": 520,
+      "sha256": "24b08e9ae7334733c816229ce7abd477109a77783e8c2e32cc537c4657ad6299",
+      "gitBlob": "3849d4f6ff087a8f087a0f0925460800b20d0b5c"
+    }
+  }
+}

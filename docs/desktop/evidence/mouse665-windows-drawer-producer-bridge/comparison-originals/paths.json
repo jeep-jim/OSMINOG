@@ -1,0 +1,92 @@
+[
+  {
+    "path": "desktop/mouse-665-windows-fullscreen-smoke.cjs",
+    "canonicalBytes": 44495,
+    "canonicalSHA256": "2758ec623afc4a3e9a4b7c863fda2f146d7c20b338a4b19d507b3cc1a5f78c5c",
+    "fullerBytes": 43844,
+    "fullerSHA256": "893c490ef41ba2dd7a261d4463b9a1153511dee828d320f5343bfea3d9d9a1e8",
+    "diff": "01.diff",
+    "diffBytes": 9084,
+    "diffLines": 35
+  },
+  {
+    "path": "desktop/mouse-room-tabs.test.cjs",
+    "canonicalBytes": 48209,
+    "canonicalSHA256": "ad58d06234eda721c2be15fe8782b92329c536fdf67e322b406faa0809752b84",
+    "fullerBytes": 49205,
+    "fullerSHA256": "6d49896151543dd8294597e895bce299047e4ba36c0bcc7826fd14e4cfee525d",
+    "diff": "02.diff",
+    "diffBytes": 26948,
+    "diffLines": 190
+  },
+  {
+    "path": "desktop/mouse/room-tabs.css",
+    "canonicalBytes": 11555,
+    "canonicalSHA256": "e6d203f92919cb4f1555189ee6beba27588668335062278a9670ebfc1a727008",
+    "fullerBytes": 11760,
+    "fullerSHA256": "132ba9c2eee41d2b321fa27d2ba6b1c49e86cfe5eefa319c93625a45a0d5f9fb",
+    "diff": "03.diff",
+    "diffBytes": 1530,
+    "diffLines": 20
+  },
+  {
+    "path": "tools/mouse-room-tabs-ui-check.cjs",
+    "canonicalBytes": 54444,
+    "canonicalSHA256": "e9c47302bd19040108ddb85d1101a2a59a9cc4770c1784b81908e1a142e2e9ce",
+    "fullerBytes": 53936,
+    "fullerSHA256": "b6067d5c7b54d73bd28b309b15fbd4a4bf18e2094cbefff956ac30e39f503a89",
+    "diff": "04.diff",
+    "diffBytes": 8630,
+    "diffLines": 61
+  },
+  {
+    "path": "tools/mouse665-windows-fullscreen-evidence.py",
+    "canonicalBytes": 39042,
+    "canonicalSHA256": "baae13fb35503a1c0e42f34ab09b3696ef2e4c339a6cfd4dd210d38e60790517",
+    "fullerBytes": 38379,
+    "fullerSHA256": "318c44be67ff4d060fca20f8bad1809fdf662fdc859e2bcf9d5b91264c7035aa",
+    "diff": "05.diff",
+    "diffBytes": 3731,
+    "diffLines": 42
+  },
+  {
+    "path": "tools/mouse665-windows-renderer-evidence.py",
+    "canonicalBytes": 40384,
+    "canonicalSHA256": "60f63ccab1bb530422fca78f93bccf4c521456d17af4854e67f0d9c1689cbfd6",
+    "fullerBytes": 41264,
+    "fullerSHA256": "25edac6f0342cef267cfc93bc38ab71f5acd560bc7765065aab4baebc12b3958",
+    "diff": "06.diff",
+    "diffBytes": 16148,
+    "diffLines": 187
+  },
+  {
+    "path": "tools/mouse665-windows-renderer.cjs",
+    "canonicalBytes": 6538,
+    "canonicalSHA256": "e4c8c31e30845c0a630fcf90907faeb9a89255db9e444db8f57e2bb1dbbaf42c",
+    "fullerBytes": 6413,
+    "fullerSHA256": "599037e9bfbb300925b2aa634c2cf2b5d2107e769fe3f4b0a0ea280e2fd26b86",
+    "diff": "07.diff",
+    "diffBytes": 1015,
+    "diffLines": 10
+  },
+  {
+    "path": "tools/test_mouse665_windows_owner_foundation.py",
+    "canonicalBytes": 18630,
+    "canonicalSHA256": "44571d9f39a8d85037918ddf97c03bf7379a9dd92465aff8ab1c0d7a2e8555b2",
+    "fullerBytes": 26352,
+    "fullerSHA256": "b05ef5e955483281b20973ca60f1c49bfad7dda03319802b5c5ce1c42fad012e",
+    "diff": "08.diff",
+    "diffBytes": 8332,
+    "diffLines": 105
+  },
+  {
+    "path": "tools/test_mouse665_windows_renderer_evidence.py",
+    "canonicalBytes": 26293,
+    "canonicalSHA256": "312921bc70825bbc99fed871858a9f0640ab8717180cab46d0958c1bec3415f1",
+    "fullerBytes": 30438,
+    "fullerSHA256": "1583720c83e7c5c7655f1705ee1c7299b7ff07de19ef1582b7da805ffce38f56",
+    "diff": "09.diff",
+    "diffBytes": 17370,
+    "diffLines": 232
+  }
+]

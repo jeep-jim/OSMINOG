@@ -111,3 +111,117 @@ test('Store completion observes the actual loaded ID and persisted registry befo
  assert.deepEqual(order,['commit','changed']);assert.equal(f.loaded.size,1);assert.equal(manager.state()[0].enabled,true);f.valid=true;
  let alreadyLoaded=0;await manager.installStore(f.id,{valid:f.guard,onCommit:()=>{alreadyLoaded++;assert.equal(manager.chromiumId(f.id),f.id);}});assert.equal(alreadyLoaded,1);assert.equal(f.calls.filter(call=>call[0]==='download').length,1);
 });
+
+// Defaults use the real reviewed CRX and production publisher verification.
+// Only OS loading, disk-failure timing and the availability guard are simulated.
+async function defaultFixture(t,{platform='darwin'}={}){
+ const defaults=require('./mouse-extension-defaults.cjs'),root=await fs.mkdtemp(path.join(os.tmpdir(),'mouse-default-manager-'));
+ t.after(()=>fs.rm(root,{recursive:true,force:true}));
+ const calls=[],loaded=new Map(),module={exports:{}},registry=path.join(root,'web-store','registry.json'),marker=path.join(root,'web-store','defaults-v1.json');
+ let available=true,onLoad=()=>{},beforeRename=()=>{},afterRename=()=>{},afterRemove=()=>{},onChanged=()=>{},onRead=()=>{},loadId=defaults.GOOGLE_TRANSLATE.id;
+ const disk={...fs,rename:async(from,to)=>{await beforeRename(from,to);await fs.rename(from,to);await afterRename(from,to);},rm:async(file,options)=>{await fs.rm(file,options);await afterRemove(file);}};
+ const packaged={...defaults,readPackagedGoogleTranslate:async()=>{const result=await defaults.readPackagedGoogleTranslate();await onRead();return result;}};
+ vm.runInNewContext('(function(require,module,exports){'+fsSync.readFileSync(path.join(__dirname,'mouse-web-store-manager.cjs'),'utf8')+'\n})',{Buffer,Map,Set,Promise,structuredClone,process,Date})(name=>name==='node:fs/promises'?disk:name==='./mouse-extension-defaults.cjs'?packaged:require(name),module,module.exports);
+ const create=()=>module.exports.createStoreManager({storage:root,platform,isAvailable:()=>available,onChanged:()=>onChanged(),
+  session:{extensions:{loadExtension:async(folder,options)=>{calls.push(['load',folder,options]);await onLoad();const value={id:loadId,path:folder};loaded.set(loadId,value);return value;},getExtension:id=>loaded.get(id),removeExtension:id=>{calls.push(['unload',id]);loaded.delete(id);}}},
+  dialog:{showMessageBox:()=>assert.fail('Packaged defaults cannot use a manual consent bypass')},request:()=>assert.fail('Packaged defaults cannot download')
+ });
+ return{root,registry,marker,defaults,calls,loaded,create,set available(v){available=v;},set onLoad(v){onLoad=v;},set onRead(v){onRead=v;},set beforeRename(v){beforeRename=v;},set afterRename(v){afterRename=v;},set afterRemove(v){afterRemove=v;},set onChanged(v){onChanged=v;},set loadId(v){loadId=v;}};
+}
+test('packaged Google Translate has the pinned signed ID/version/hash and becomes enabled/pinned on both platforms without network',async t=>{
+ const {GOOGLE_TRANSLATE,readPackagedGoogleTranslate}=require('./mouse-extension-defaults.cjs'),crx=await readPackagedGoogleTranslate();
+ assert.equal(crx.evidence.extensionId,GOOGLE_TRANSLATE.id);assert.equal(crx.evidence.sha256,GOOGLE_TRANSLATE.sha256);assert.equal(crx.evidence.bytes,GOOGLE_TRANSLATE.bytes);
+ assert.equal(crx.evidence.publisherVerified,true);assert.equal(crx.evidence.developerVerified,true);assert.equal(JSON.parse(CRX.runtimeFiles(crx).get('manifest.json')).version,GOOGLE_TRANSLATE.version);
+ for(const platform of ['darwin','win32']){
+  const f=await defaultFixture(t,{platform}),manager=f.create(),[row]=await manager.seedDefaults();
+  assert.equal(row.id,GOOGLE_TRANSLATE.id);assert.equal(row.name,'Google Translate');assert.equal(row.version,'2.0.18');assert.equal(row.enabled,true);assert.equal(row.pinned,true);assert.equal(row.actionPopup,true);assert.ok(row.icon?.startsWith('data:image/png;base64,'));
+  assert.deepEqual(f.calls.map(call=>call[0]),['load']);assert.deepEqual(JSON.parse(JSON.stringify(f.calls[0][2])),{allowFileAccess:false});
+  assert.equal(manager.storeEvidence(row.id).installedFilesVerified,73);assert.equal(manager.storeEvidence(row.id).publisherVerified,true);
+  assert.deepEqual(Object.keys(JSON.parse(await fs.readFile(f.registry,'utf8'))[0]),['id','package','crxSha256','version','enabled','pinned'],'The existing registry array/entry shape is unchanged');
+  assert.deepEqual(JSON.parse(await fs.readFile(f.marker,'utf8')),{schema:1,googleTranslate:row.id});
+  await Promise.all([manager.seedDefaults(),manager.seedDefaults()]);assert.equal(f.calls.length,1);assert.equal((await fs.readdir(path.join(f.root,'web-store','packages'))).length,1);
+ }
+});
+test('a modified, truncated or linked bundled CRX is refused before installation',async()=>{
+ const source=fsSync.readFileSync(path.join(__dirname,'mouse-extension-defaults.cjs'),'utf8'),bytes=await fs.readFile(path.join(__dirname,'mouse','extension-defaults','google-translate.crx'));
+ for(const defect of ['changed','truncated','linked']){
+  const altered=Buffer.from(bytes);altered[altered.length-20]^=1;const module={exports:{}},disk={...fs,
+   readFile:async()=>defect==='truncated'?bytes.subarray(0,-1):altered,
+   lstat:async()=>({isFile:()=>true,isSymbolicLink:()=>defect==='linked',size:bytes.length})
+  };
+  vm.runInNewContext('(function(require,module,exports,__dirname){'+source+'\n})',{Buffer})(name=>name==='node:fs/promises'?disk:require(name),module,module.exports,__dirname);
+  await assert.rejects(module.exports.readPackagedGoogleTranslate(),/повреждён/);
+ }
+});
+test('default completion preserves pre-existing disabled/unpinned versions and their original registry bytes',async t=>{
+ const f=await defaultFixture(t),id=f.defaults.GOOGLE_TRANSLATE.id;
+ await fs.mkdir(path.dirname(f.registry),{recursive:true});const saved=JSON.stringify([{id,package:crypto.randomUUID(),crxSha256:'a'.repeat(64),version:'99.0.0',enabled:false,pinned:false}])+'\n';await fs.writeFile(f.registry,saved);
+ const manager=f.create();assert.equal((await manager.restore())[0].error,'load_failed');const [row]=await manager.seedDefaults();
+ assert.equal(row.version,'99.0.0');assert.equal(row.enabled,false);assert.equal(row.pinned,false);assert.equal(row.error,'load_failed');assert.equal(await fs.readFile(f.registry,'utf8'),saved);assert.equal(f.calls.length,0);
+ assert.ok(await fs.stat(f.marker));
+});
+test('completed defaults respect disable, unpin and removal across restarts without deleting managed bytes',async t=>{
+ const f=await defaultFixture(t),manager=f.create(),[row]=await manager.seedDefaults();
+ await manager.setEnabled(row.id,false);await manager.setPinned(row.id,false);const folder=f.calls[0][1],before=await fs.readFile(f.registry,'utf8');
+ const restored=f.create();await restored.restore();const [disabled]=await restored.seedDefaults();assert.equal(disabled.enabled,false);assert.equal(disabled.pinned,false);assert.equal(await fs.readFile(f.registry,'utf8'),before);assert.equal(f.calls.filter(x=>x[0]==='load').length,1);
+ await restored.remove(row.id);const next=f.create();await next.restore();assert.equal((await next.seedDefaults()).length,0);assert.equal(f.calls.filter(x=>x[0]==='load').length,1);assert.ok((await fs.stat(path.join(folder,'manifest.json'))).isFile());
+});
+test('registry-committed crash recovery completes only the marker and explicit pre-migration removal cannot resurrect the default',async t=>{
+ for(const remove of [false,true]){
+  const f=await defaultFixture(t),manager=f.create(),[row]=await manager.seedDefaults();
+  // This is the durable state at a process exit between the registry rename
+  // and marker rename: the complete verified package and registry are present.
+  await fs.unlink(f.marker);const saved=await fs.readFile(f.registry,'utf8'),packages=await fs.readdir(path.join(f.root,'web-store','packages'));
+  f.loaded.clear();const recovered=f.create();await recovered.restore();
+  if(remove)await recovered.remove(row.id);
+  const rows=await recovered.seedDefaults();assert.equal(rows.length,remove?0:1);assert.deepEqual(await fs.readdir(path.join(f.root,'web-store','packages')),packages);
+  if(!remove)assert.equal(await fs.readFile(f.registry,'utf8'),saved);
+  assert.ok(await fs.stat(f.marker));assert.equal(f.calls.filter(x=>x[0]==='load').length,2);
+ }
+});
+test('registry or marker failure rolls back the default and can retry without a false completed marker',async t=>{
+ for(const target of ['registry','marker']){
+  const f=await defaultFixture(t),manager=f.create();let fail=true;
+  f.beforeRename=(_from,to)=>{if(fail&&to===f[target])throw Object.assign(Error('Owned '+target+' failure'),{code:'EACCES'});};
+  await assert.rejects(manager.seedDefaults(),new RegExp('Owned '+target+' failure'));
+  assert.equal(manager.state().length,0);assert.equal(f.loaded.size,0);await assert.rejects(fs.stat(f.marker),{code:'ENOENT'});assert.deepEqual(await fs.readdir(path.join(f.root,'web-store','packages')),[]);
+  if(target==='marker')assert.deepEqual(JSON.parse(await fs.readFile(f.registry,'utf8')),[]);
+  fail=false;assert.equal((await manager.seedDefaults())[0].enabled,true);assert.ok(await fs.stat(f.marker));
+ }
+});
+test('load failure or a different Chromium ID leaves defaults retryable and reports no installed success',async t=>{
+ for(const defect of ['load','id']){
+  const f=await defaultFixture(t),manager=f.create();if(defect==='load')f.onLoad=()=>{throw Error('Owned load failure');};else f.loadId='b'.repeat(32);
+  await assert.rejects(manager.seedDefaults(),defect==='load'?/Owned load failure/:/ID загруженного/);assert.equal(manager.state().length,0);assert.equal(f.loaded.size,0);await assert.rejects(fs.stat(f.marker),{code:'ENOENT'});assert.deepEqual(await fs.readdir(path.join(f.root,'web-store','packages')),[]);
+  f.onLoad=()=>{};f.loadId=f.defaults.GOOGLE_TRANSLATE.id;assert.equal((await manager.seedDefaults())[0].enabled,true);
+ }
+});
+test('private transition before reading, during load or either commit cannot seed a default',async t=>{
+ for(const stage of ['initial','read','load','registry','marker']){
+  const f=await defaultFixture(t),manager=f.create();
+  if(stage==='initial')f.available=false;else if(stage==='read')f.onRead=()=>{f.available=false;};else if(stage==='load')f.onLoad=()=>{f.available=false;};else f.afterRename=(_from,to)=>{if(to===f[stage])f.available=false;};
+  await assert.rejects(manager.seedDefaults(),/обычном режиме/);assert.equal(manager.state().length,0);assert.equal(f.loaded.size,0);await assert.rejects(fs.stat(f.marker),{code:'ENOENT'});
+  if(stage==='initial')await assert.rejects(fs.stat(path.join(f.root,'web-store')),{code:'ENOENT'});
+  f.available=true;f.onRead=()=>{};f.onLoad=()=>{};f.afterRename=()=>{};assert.equal((await manager.seedDefaults())[0].enabled,true);
+ }
+});
+test('default install commits and notifies before asynchronous marker cleanup can change availability',async t=>{
+ const f=await defaultFixture(t),manager=f.create(),events=[];let available=true;
+ f.onChanged=()=>events.push({phase:'commit',available,loaded:f.loaded.size,registry:JSON.parse(fsSync.readFileSync(f.registry,'utf8')).length,marker:fsSync.existsSync(f.marker)});
+ f.afterRemove=file=>{
+  if(path.dirname(file)===path.dirname(f.marker)&&/^defaults-[a-f0-9-]{36}\.tmp$/.test(path.basename(file))&&fsSync.existsSync(f.marker)){
+   available=false;f.available=false;events.push({phase:'cleanup',available});
+  }
+ };
+ const rows=await manager.seedDefaults();
+ assert.deepEqual(events,[{phase:'commit',available:true,loaded:1,registry:1,marker:true},{phase:'cleanup',available:false}]);
+ assert.equal(rows.length,1,'The result is the committed snapshot, before later privacy changes');assert.equal(rows[0].enabled,true);
+ assert.equal(manager.state().length,0,'Current private UI still hides normal-profile extensions');assert.equal(f.loaded.size,1);assert.equal(JSON.parse(await fs.readFile(f.registry,'utf8')).length,1);assert.ok(await fs.stat(f.marker));
+ f.available=true;assert.equal((await manager.seedDefaults()).length,1);assert.equal(f.calls.filter(call=>call[0]==='load').length,1,'A completed install is neither rolled back nor silently reseeded');
+});
+test('tampered installed defaults and corrupt completion markers are not repaired by a silent reinstall',async t=>{
+ const f=await defaultFixture(t),manager=f.create(),[row]=await manager.seedDefaults(),file=path.join(f.calls[0][1],'manifest.json'),original=await fs.readFile(file);
+ await manager.setEnabled(row.id,false);await fs.writeFile(file,Buffer.concat([original,Buffer.from(' ')]));const saved=await fs.readFile(f.registry,'utf8'),restored=f.create();await restored.restore();
+ assert.equal((await restored.seedDefaults())[0].error,'load_failed');assert.equal(f.calls.filter(x=>x[0]==='load').length,1);assert.equal(await fs.readFile(f.registry,'utf8'),saved);
+ await fs.writeFile(f.marker,'{"schema":1,"googleTranslate":true}');await assert.rejects(restored.seedDefaults(),/Запись комплектных/);assert.equal(await fs.readFile(f.registry,'utf8'),saved);
+});

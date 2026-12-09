@@ -1,0 +1,23 @@
+✔ passive capture brackets one screen acquisition with actual own-window observations and preserves physical crop (6.45393ms)
+✔ foreign owner, overlap, cloaked or changed own client fail before any accepted screenshot (10.738047ms)
+✔ window thumbnails, scaled frames, switched display, lost focus and relaxed deadlines are refused without fallback (5.944612ms)
+✔ ordinary runtime and missing fixture scope cannot invoke passive screen acquisition (1.085665ms)
+✔ installed appearance observer accepts the actual Windows UI reparenting and rejects inherited Mac order (3.013819ms)
+✔ current65 Windows literal fit keeps classic tabs readable and scrollable with one small outside-room gap (7.425618ms)
+✔ current643 custom toolbar probe reads real appearance paint and rejects the original fading-tab witness (11.788944ms)
+✔ current643 finds actual toolbar space after the production tabstrip fit, preserving Source28 counterexample (12.923503ms)
+✔ current643 opaque gap refuses foreign owners, stale/custom paint changes and even pointer-transparent overlays (31.208397ms)
+✔ current643 square/grid capture includes complete controls with the original rounding and legacy boundaries (20.334585ms)
+✔ current643 home mark observes the shipped dark cascade and reproduces Source28 black-only rejection (12.271391ms)
+✔ current643 home mark refuses mismatched owners, themes, private state and artwork while retaining legacy scope (8.851862ms)
+✔ current643 owns phase-specific callbacks while shared631 keeps its original default and pixel checks (6.753571ms)
+✔ current643 capture preserves the old custom-paint counterexample and binds restored canonical appearance before native acquisition (38.887747ms)
+✔ current643 canonical snapshots reject stale cache, profile changes and foreign renderer before restart capture (101.409752ms)
+ℹ tests 15
+ℹ suites 0
+ℹ pass 15
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 408.057964

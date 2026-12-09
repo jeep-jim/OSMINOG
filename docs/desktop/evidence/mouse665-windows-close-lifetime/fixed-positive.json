@@ -1,0 +1,14 @@
+{
+  "argv": [
+    "node",
+    "--test",
+    "--test-name-pattern=installed Windows drawer close retains",
+    "desktop/mouse-room-tabs.test.cjs"
+  ],
+  "exitCode": 0,
+  "seconds": 0.2829032500012545,
+  "logBytes": 226,
+  "logSHA256": "d2e698bc0a1802fb1abb04629e2a9a6bb57be454b83b0a303e6c48cca07380cf",
+  "sourceSHA256": "2758ec623afc4a3e9a4b7c863fda2f146d7c20b338a4b19d507b3cc1a5f78c5c",
+  "portableOnly": true
+}

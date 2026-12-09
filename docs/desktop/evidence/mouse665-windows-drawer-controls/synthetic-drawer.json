@@ -1,0 +1,1024 @@
+{
+  "open": true,
+  "bounds": {
+    "x": 0,
+    "y": 0,
+    "width": 300,
+    "height": 400,
+    "right": 300,
+    "bottom": 400
+  },
+  "scrollHeight": 1080,
+  "clientHeight": 400,
+  "scrollWidth": 300,
+  "clientWidth": 300,
+  "scrollTop": 0,
+  "overflowY": "auto",
+  "surface": {
+    "source": "getComputedStyle",
+    "selector": "#room-tabs-panel",
+    "tagName": "DIALOG",
+    "backgroundColor": "rgb(25, 33, 46)",
+    "backgroundImage": "none",
+    "opacity": "1",
+    "backdropFilter": "none",
+    "webkitBackdropFilter": "",
+    "webkitBackdropFilterSupported": false
+  },
+  "rows": [
+    {
+      "id": "0",
+      "card": {
+        "x": 0,
+        "y": 0,
+        "width": 300,
+        "height": 88,
+        "right": 300,
+        "bottom": 88
+      },
+      "actions": {
+        "x": 230,
+        "y": 20,
+        "width": 68,
+        "height": 40,
+        "right": 298,
+        "bottom": 60
+      },
+      "close": {
+        "x": 266,
+        "y": 20,
+        "width": 32,
+        "height": 40,
+        "right": 298,
+        "bottom": 60
+      }
+    },
+    {
+      "id": "1",
+      "card": {
+        "x": 0,
+        "y": 90,
+        "width": 300,
+        "height": 88,
+        "right": 300,
+        "bottom": 178
+      },
+      "actions": {
+        "x": 230,
+        "y": 110,
+        "width": 68,
+        "height": 40,
+        "right": 298,
+        "bottom": 150
+      },
+      "close": {
+        "x": 266,
+        "y": 110,
+        "width": 32,
+        "height": 40,
+        "right": 298,
+        "bottom": 150
+      }
+    },
+    {
+      "id": "2",
+      "card": {
+        "x": 0,
+        "y": 180,
+        "width": 300,
+        "height": 88,
+        "right": 300,
+        "bottom": 268
+      },
+      "actions": {
+        "x": 230,
+        "y": 200,
+        "width": 68,
+        "height": 40,
+        "right": 298,
+        "bottom": 240
+      },
+      "close": {
+        "x": 266,
+        "y": 200,
+        "width": 32,
+        "height": 40,
+        "right": 298,
+        "bottom": 240
+      }
+    },
+    {
+      "id": "3",
+      "card": {
+        "x": 0,
+        "y": 270,
+        "width": 300,
+        "height": 88,
+        "right": 300,
+        "bottom": 358
+      },
+      "actions": {
+        "x": 230,
+        "y": 290,
+        "width": 68,
+        "height": 40,
+        "right": 298,
+        "bottom": 330
+      },
+      "close": {
+        "x": 266,
+        "y": 290,
+        "width": 32,
+        "height": 40,
+        "right": 298,
+        "bottom": 330
+      }
+    },
+    {
+      "id": "4",
+      "card": {
+        "x": 0,
+        "y": 360,
+        "width": 300,
+        "height": 88,
+        "right": 300,
+        "bottom": 448
+      },
+      "actions": {
+        "x": 230,
+        "y": 380,
+        "width": 68,
+        "height": 40,
+        "right": 298,
+        "bottom": 420
+      },
+      "close": {
+        "x": 266,
+        "y": 380,
+        "width": 32,
+        "height": 40,
+        "right": 298,
+        "bottom": 420
+      }
+    },
+    {
+      "id": "5",
+      "card": {
+        "x": 0,
+        "y": 450,
+        "width": 300,
+        "height": 88,
+        "right": 300,
+        "bottom": 538
+      },
+      "actions": {
+        "x": 230,
+        "y": 470,
+        "width": 68,
+        "height": 40,
+        "right": 298,
+        "bottom": 510
+      },
+      "close": {
+        "x": 266,
+        "y": 470,
+        "width": 32,
+        "height": 40,
+        "right": 298,
+        "bottom": 510
+      }
+    },
+    {
+      "id": "6",
+      "card": {
+        "x": 0,
+        "y": 540,
+        "width": 300,
+        "height": 88,
+        "right": 300,
+        "bottom": 628
+      },
+      "actions": {
+        "x": 230,
+        "y": 560,
+        "width": 68,
+        "height": 40,
+        "right": 298,
+        "bottom": 600
+      },
+      "close": {
+        "x": 266,
+        "y": 560,
+        "width": 32,
+        "height": 40,
+        "right": 298,
+        "bottom": 600
+      }
+    },
+    {
+      "id": "7",
+      "card": {
+        "x": 0,
+        "y": 630,
+        "width": 300,
+        "height": 88,
+        "right": 300,
+        "bottom": 718
+      },
+      "actions": {
+        "x": 230,
+        "y": 650,
+        "width": 68,
+        "height": 40,
+        "right": 298,
+        "bottom": 690
+      },
+      "close": {
+        "x": 266,
+        "y": 650,
+        "width": 32,
+        "height": 40,
+        "right": 298,
+        "bottom": 690
+      }
+    },
+    {
+      "id": "8",
+      "card": {
+        "x": 0,
+        "y": 720,
+        "width": 300,
+        "height": 88,
+        "right": 300,
+        "bottom": 808
+      },
+      "actions": {
+        "x": 230,
+        "y": 740,
+        "width": 68,
+        "height": 40,
+        "right": 298,
+        "bottom": 780
+      },
+      "close": {
+        "x": 266,
+        "y": 740,
+        "width": 32,
+        "height": 40,
+        "right": 298,
+        "bottom": 780
+      }
+    },
+    {
+      "id": "9",
+      "card": {
+        "x": 0,
+        "y": 810,
+        "width": 300,
+        "height": 88,
+        "right": 300,
+        "bottom": 898
+      },
+      "actions": {
+        "x": 230,
+        "y": 830,
+        "width": 68,
+        "height": 40,
+        "right": 298,
+        "bottom": 870
+      },
+      "close": {
+        "x": 266,
+        "y": 830,
+        "width": 32,
+        "height": 40,
+        "right": 298,
+        "bottom": 870
+      }
+    },
+    {
+      "id": "10",
+      "card": {
+        "x": 0,
+        "y": 900,
+        "width": 300,
+        "height": 88,
+        "right": 300,
+        "bottom": 988
+      },
+      "actions": {
+        "x": 230,
+        "y": 920,
+        "width": 68,
+        "height": 40,
+        "right": 298,
+        "bottom": 960
+      },
+      "close": {
+        "x": 266,
+        "y": 920,
+        "width": 32,
+        "height": 40,
+        "right": 298,
+        "bottom": 960
+      }
+    },
+    {
+      "id": "11",
+      "card": {
+        "x": 0,
+        "y": 990,
+        "width": 300,
+        "height": 88,
+        "right": 300,
+        "bottom": 1078
+      },
+      "actions": {
+        "x": 230,
+        "y": 1010,
+        "width": 68,
+        "height": 40,
+        "right": 298,
+        "bottom": 1050
+      },
+      "close": {
+        "x": 266,
+        "y": 1010,
+        "width": 32,
+        "height": 40,
+        "right": 298,
+        "bottom": 1050
+      }
+    }
+  ],
+  "controls": {
+    "source": "getComputedStyle",
+    "selector": "#room-tabs-panel :is(button,select)",
+    "webkitBackdropFilterSupported": false,
+    "items": [
+      {
+        "index": 0,
+        "tagName": "BUTTON",
+        "id": "",
+        "rowId": "",
+        "kind": "view-list",
+        "bounds": {
+          "x": 0,
+          "y": -36,
+          "width": 28,
+          "height": 28,
+          "right": 28,
+          "bottom": -8
+        },
+        "backdropFilter": "none",
+        "webkitBackdropFilter": ""
+      },
+      {
+        "index": 1,
+        "tagName": "BUTTON",
+        "id": "",
+        "rowId": "",
+        "kind": "view-grid",
+        "bounds": {
+          "x": 32,
+          "y": -36,
+          "width": 28,
+          "height": 28,
+          "right": 60,
+          "bottom": -8
+        },
+        "backdropFilter": "none",
+        "webkitBackdropFilter": ""
+      },
+      {
+        "index": 2,
+        "tagName": "BUTTON",
+        "id": "room-tabs-close",
+        "rowId": "",
+        "kind": "drawer-close",
+        "bounds": {
+          "x": 64,
+          "y": -36,
+          "width": 28,
+          "height": 28,
+          "right": 92,
+          "bottom": -8
+        },
+        "backdropFilter": "none",
+        "webkitBackdropFilter": ""
+      },
+      {
+        "index": 3,
+        "tagName": "BUTTON",
+        "id": "",
+        "rowId": "0",
+        "kind": "open",
+        "bounds": {
+          "x": 2,
+          "y": 2,
+          "width": 220,
+          "height": 84,
+          "right": 222,
+          "bottom": 86
+        },
+        "backdropFilter": "none",
+        "webkitBackdropFilter": ""
+      },
+      {
+        "index": 4,
+        "tagName": "BUTTON",
+        "id": "",
+        "rowId": "0",
+        "kind": "place",
+        "bounds": {
+          "x": 232,
+          "y": 22,
+          "width": 28,
+          "height": 36,
+          "right": 260,
+          "bottom": 58
+        },
+        "backdropFilter": "none",
+        "webkitBackdropFilter": ""
+      },
+      {
+        "index": 5,
+        "tagName": "BUTTON",
+        "id": "",
+        "rowId": "0",
+        "kind": "close",
+        "bounds": {
+          "x": 266,
+          "y": 20,
+          "width": 32,
+          "height": 40,
+          "right": 298,
+          "bottom": 60
+        },
+        "backdropFilter": "none",
+        "webkitBackdropFilter": ""
+      },
+      {
+        "index": 6,
+        "tagName": "BUTTON",
+        "id": "",
+        "rowId": "1",
+        "kind": "open",
+        "bounds": {
+          "x": 2,
+          "y": 92,
+          "width": 220,
+          "height": 84,
+          "right": 222,
+          "bottom": 176
+        },
+        "backdropFilter": "none",
+        "webkitBackdropFilter": ""
+      },
+      {
+        "index": 7,
+        "tagName": "BUTTON",
+        "id": "",
+        "rowId": "1",
+        "kind": "place",
+        "bounds": {
+          "x": 232,
+          "y": 112,
+          "width": 28,
+          "height": 36,
+          "right": 260,
+          "bottom": 148
+        },
+        "backdropFilter": "none",
+        "webkitBackdropFilter": ""
+      },
+      {
+        "index": 8,
+        "tagName": "BUTTON",
+        "id": "",
+        "rowId": "1",
+        "kind": "close",
+        "bounds": {
+          "x": 266,
+          "y": 110,
+          "width": 32,
+          "height": 40,
+          "right": 298,
+          "bottom": 150
+        },
+        "backdropFilter": "none",
+        "webkitBackdropFilter": ""
+      },
+      {
+        "index": 9,
+        "tagName": "BUTTON",
+        "id": "",
+        "rowId": "2",
+        "kind": "open",
+        "bounds": {
+          "x": 2,
+          "y": 182,
+          "width": 220,
+          "height": 84,
+          "right": 222,
+          "bottom": 266
+        },
+        "backdropFilter": "none",
+        "webkitBackdropFilter": ""
+      },
+      {
+        "index": 10,
+        "tagName": "BUTTON",
+        "id": "",
+        "rowId": "2",
+        "kind": "place",
+        "bounds": {
+          "x": 232,
+          "y": 202,
+          "width": 28,
+          "height": 36,
+          "right": 260,
+          "bottom": 238
+        },
+        "backdropFilter": "none",
+        "webkitBackdropFilter": ""
+      },
+      {
+        "index": 11,
+        "tagName": "BUTTON",
+        "id": "",
+        "rowId": "2",
+        "kind": "close",
+        "bounds": {
+          "x": 266,
+          "y": 200,
+          "width": 32,
+          "height": 40,
+          "right": 298,
+          "bottom": 240
+        },
+        "backdropFilter": "none",
+        "webkitBackdropFilter": ""
+      },
+      {
+        "index": 12,
+        "tagName": "BUTTON",
+        "id": "",
+        "rowId": "3",
+        "kind": "open",
+        "bounds": {
+          "x": 2,
+          "y": 272,
+          "width": 220,
+          "height": 84,
+          "right": 222,
+          "bottom": 356
+        },
+        "backdropFilter": "none",
+        "webkitBackdropFilter": ""
+      },
+      {
+        "index": 13,
+        "tagName": "BUTTON",
+        "id": "",
+        "rowId": "3",
+        "kind": "place",
+        "bounds": {
+          "x": 232,
+          "y": 292,
+          "width": 28,
+          "height": 36,
+          "right": 260,
+          "bottom": 328
+        },
+        "backdropFilter": "none",
+        "webkitBackdropFilter": ""
+      },
+      {
+        "index": 14,
+        "tagName": "BUTTON",
+        "id": "",
+        "rowId": "3",
+        "kind": "close",
+        "bounds": {
+          "x": 266,
+          "y": 290,
+          "width": 32,
+          "height": 40,
+          "right": 298,
+          "bottom": 330
+        },
+        "backdropFilter": "none",
+        "webkitBackdropFilter": ""
+      },
+      {
+        "index": 15,
+        "tagName": "BUTTON",
+        "id": "",
+        "rowId": "4",
+        "kind": "open",
+        "bounds": {
+          "x": 2,
+          "y": 362,
+          "width": 220,
+          "height": 84,
+          "right": 222,
+          "bottom": 446
+        },
+        "backdropFilter": "none",
+        "webkitBackdropFilter": ""
+      },
+      {
+        "index": 16,
+        "tagName": "BUTTON",
+        "id": "",
+        "rowId": "4",
+        "kind": "place",
+        "bounds": {
+          "x": 232,
+          "y": 382,
+          "width": 28,
+          "height": 36,
+          "right": 260,
+          "bottom": 418
+        },
+        "backdropFilter": "none",
+        "webkitBackdropFilter": ""
+      },
+      {
+        "index": 17,
+        "tagName": "BUTTON",
+        "id": "",
+        "rowId": "4",
+        "kind": "close",
+        "bounds": {
+          "x": 266,
+          "y": 380,
+          "width": 32,
+          "height": 40,
+          "right": 298,
+          "bottom": 420
+        },
+        "backdropFilter": "none",
+        "webkitBackdropFilter": ""
+      },
+      {
+        "index": 18,
+        "tagName": "BUTTON",
+        "id": "",
+        "rowId": "5",
+        "kind": "open",
+        "bounds": {
+          "x": 2,
+          "y": 452,
+          "width": 220,
+          "height": 84,
+          "right": 222,
+          "bottom": 536
+        },
+        "backdropFilter": "none",
+        "webkitBackdropFilter": ""
+      },
+      {
+        "index": 19,
+        "tagName": "BUTTON",
+        "id": "",
+        "rowId": "5",
+        "kind": "place",
+        "bounds": {
+          "x": 232,
+          "y": 472,
+          "width": 28,
+          "height": 36,
+          "right": 260,
+          "bottom": 508
+        },
+        "backdropFilter": "none",
+        "webkitBackdropFilter": ""
+      },
+      {
+        "index": 20,
+        "tagName": "BUTTON",
+        "id": "",
+        "rowId": "5",
+        "kind": "close",
+        "bounds": {
+          "x": 266,
+          "y": 470,
+          "width": 32,
+          "height": 40,
+          "right": 298,
+          "bottom": 510
+        },
+        "backdropFilter": "none",
+        "webkitBackdropFilter": ""
+      },
+      {
+        "index": 21,
+        "tagName": "BUTTON",
+        "id": "",
+        "rowId": "6",
+        "kind": "open",
+        "bounds": {
+          "x": 2,
+          "y": 542,
+          "width": 220,
+          "height": 84,
+          "right": 222,
+          "bottom": 626
+        },
+        "backdropFilter": "none",
+        "webkitBackdropFilter": ""
+      },
+      {
+        "index": 22,
+        "tagName": "BUTTON",
+        "id": "",
+        "rowId": "6",
+        "kind": "place",
+        "bounds": {
+          "x": 232,
+          "y": 562,
+          "width": 28,
+          "height": 36,
+          "right": 260,
+          "bottom": 598
+        },
+        "backdropFilter": "none",
+        "webkitBackdropFilter": ""
+      },
+      {
+        "index": 23,
+        "tagName": "BUTTON",
+        "id": "",
+        "rowId": "6",
+        "kind": "close",
+        "bounds": {
+          "x": 266,
+          "y": 560,
+          "width": 32,
+          "height": 40,
+          "right": 298,
+          "bottom": 600
+        },
+        "backdropFilter": "none",
+        "webkitBackdropFilter": ""
+      },
+      {
+        "index": 24,
+        "tagName": "BUTTON",
+        "id": "",
+        "rowId": "7",
+        "kind": "open",
+        "bounds": {
+          "x": 2,
+          "y": 632,
+          "width": 220,
+          "height": 84,
+          "right": 222,
+          "bottom": 716
+        },
+        "backdropFilter": "none",
+        "webkitBackdropFilter": ""
+      },
+      {
+        "index": 25,
+        "tagName": "BUTTON",
+        "id": "",
+        "rowId": "7",
+        "kind": "place",
+        "bounds": {
+          "x": 232,
+          "y": 652,
+          "width": 28,
+          "height": 36,
+          "right": 260,
+          "bottom": 688
+        },
+        "backdropFilter": "none",
+        "webkitBackdropFilter": ""
+      },
+      {
+        "index": 26,
+        "tagName": "BUTTON",
+        "id": "",
+        "rowId": "7",
+        "kind": "close",
+        "bounds": {
+          "x": 266,
+          "y": 650,
+          "width": 32,
+          "height": 40,
+          "right": 298,
+          "bottom": 690
+        },
+        "backdropFilter": "none",
+        "webkitBackdropFilter": ""
+      },
+      {
+        "index": 27,
+        "tagName": "BUTTON",
+        "id": "",
+        "rowId": "8",
+        "kind": "open",
+        "bounds": {
+          "x": 2,
+          "y": 722,
+          "width": 220,
+          "height": 84,
+          "right": 222,
+          "bottom": 806
+        },
+        "backdropFilter": "none",
+        "webkitBackdropFilter": ""
+      },
+      {
+        "index": 28,
+        "tagName": "BUTTON",
+        "id": "",
+        "rowId": "8",
+        "kind": "place",
+        "bounds": {
+          "x": 232,
+          "y": 742,
+          "width": 28,
+          "height": 36,
+          "right": 260,
+          "bottom": 778
+        },
+        "backdropFilter": "none",
+        "webkitBackdropFilter": ""
+      },
+      {
+        "index": 29,
+        "tagName": "BUTTON",
+        "id": "",
+        "rowId": "8",
+        "kind": "close",
+        "bounds": {
+          "x": 266,
+          "y": 740,
+          "width": 32,
+          "height": 40,
+          "right": 298,
+          "bottom": 780
+        },
+        "backdropFilter": "none",
+        "webkitBackdropFilter": ""
+      },
+      {
+        "index": 30,
+        "tagName": "BUTTON",
+        "id": "",
+        "rowId": "9",
+        "kind": "open",
+        "bounds": {
+          "x": 2,
+          "y": 812,
+          "width": 220,
+          "height": 84,
+          "right": 222,
+          "bottom": 896
+        },
+        "backdropFilter": "none",
+        "webkitBackdropFilter": ""
+      },
+      {
+        "index": 31,
+        "tagName": "BUTTON",
+        "id": "",
+        "rowId": "9",
+        "kind": "place",
+        "bounds": {
+          "x": 232,
+          "y": 832,
+          "width": 28,
+          "height": 36,
+          "right": 260,
+          "bottom": 868
+        },
+        "backdropFilter": "none",
+        "webkitBackdropFilter": ""
+      },
+      {
+        "index": 32,
+        "tagName": "BUTTON",
+        "id": "",
+        "rowId": "9",
+        "kind": "close",
+        "bounds": {
+          "x": 266,
+          "y": 830,
+          "width": 32,
+          "height": 40,
+          "right": 298,
+          "bottom": 870
+        },
+        "backdropFilter": "none",
+        "webkitBackdropFilter": ""
+      },
+      {
+        "index": 33,
+        "tagName": "BUTTON",
+        "id": "",
+        "rowId": "10",
+        "kind": "open",
+        "bounds": {
+          "x": 2,
+          "y": 902,
+          "width": 220,
+          "height": 84,
+          "right": 222,
+          "bottom": 986
+        },
+        "backdropFilter": "none",
+        "webkitBackdropFilter": ""
+      },
+      {
+        "index": 34,
+        "tagName": "BUTTON",
+        "id": "",
+        "rowId": "10",
+        "kind": "place",
+        "bounds": {
+          "x": 232,
+          "y": 922,
+          "width": 28,
+          "height": 36,
+          "right": 260,
+          "bottom": 958
+        },
+        "backdropFilter": "none",
+        "webkitBackdropFilter": ""
+      },
+      {
+        "index": 35,
+        "tagName": "BUTTON",
+        "id": "",
+        "rowId": "10",
+        "kind": "close",
+        "bounds": {
+          "x": 266,
+          "y": 920,
+          "width": 32,
+          "height": 40,
+          "right": 298,
+          "bottom": 960
+        },
+        "backdropFilter": "none",
+        "webkitBackdropFilter": ""
+      },
+      {
+        "index": 36,
+        "tagName": "BUTTON",
+        "id": "",
+        "rowId": "11",
+        "kind": "open",
+        "bounds": {
+          "x": 2,
+          "y": 992,
+          "width": 220,
+          "height": 84,
+          "right": 222,
+          "bottom": 1076
+        },
+        "backdropFilter": "none",
+        "webkitBackdropFilter": ""
+      },
+      {
+        "index": 37,
+        "tagName": "BUTTON",
+        "id": "",
+        "rowId": "11",
+        "kind": "place",
+        "bounds": {
+          "x": 232,
+          "y": 1012,
+          "width": 28,
+          "height": 36,
+          "right": 260,
+          "bottom": 1048
+        },
+        "backdropFilter": "none",
+        "webkitBackdropFilter": ""
+      },
+      {
+        "index": 38,
+        "tagName": "BUTTON",
+        "id": "",
+        "rowId": "11",
+        "kind": "close",
+        "bounds": {
+          "x": 266,
+          "y": 1010,
+          "width": 32,
+          "height": 40,
+          "right": 298,
+          "bottom": 1050
+        },
+        "backdropFilter": "none",
+        "webkitBackdropFilter": ""
+      }
+    ]
+  }
+}

@@ -1,0 +1,36 @@
+{
+  "schema": 1,
+  "path": "tools/test_mouse665_windows_owner_evidence.py",
+  "status": "exact additive byte union",
+  "base": "590ffcef4426a73d904ca66beedc3ec12a19218f",
+  "alreadyIntegratedProof": "c270bf3543abe9863277e0d9625c29d5b7b82cf3",
+  "incomingDrawer": "3add68e1b90515f41b6977bd1b5699eb2d1a64f7",
+  "codeHead": "ca70d01324d00ce8849a9d10a3988052fd564f1f",
+  "proofBytes": {
+    "size": 48835,
+    "sha256": "1255b1c8401e3758fd2305fd698e41239162fbac807eba15b62b40789b21d09d"
+  },
+  "drawerBytes": {
+    "size": 29144,
+    "sha256": "0418a8e1c2a629a2cbc7ba50eb68f98d69288cdfc08de2a4450ca63c8efe87ea"
+  },
+  "combinedBytes": {
+    "size": 52848,
+    "sha256": "7facc474f30534bed864596caaf7c690e8f56773e5ddd343b6e1707d893e477c"
+  },
+  "insertionBlocks": [
+    {
+      "atBaseLine": 183,
+      "lines": 24
+    },
+    {
+      "atBaseLine": 184,
+      "lines": 32
+    }
+  ],
+  "oldProofFunctionsAndMethodsExact": 28,
+  "drawerFunctionsAndMethodsExact": 21,
+  "combinedFunctionsAndMethods": 30,
+  "noDuplicateQualifiedNames": true,
+  "suitesExecuted": 0
+}

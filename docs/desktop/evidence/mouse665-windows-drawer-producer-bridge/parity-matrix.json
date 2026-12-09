@@ -1,0 +1,159 @@
+{
+  "schema": 1,
+  "canonicalSource": "73ecf5d1a6d61be4b9db24b8ee6463084bc28de2",
+  "recoveredSource": "f887a262505454e655b0a8ebf564a09d956a73e6",
+  "recoveredTree": "a4d0993f3ecd2b3c98406de9760da91253ce9c2c",
+  "bindings": [
+    {
+      "path": "desktop/mouse-665-windows-fullscreen-smoke.cjs",
+      "canonicalBytes": 44495,
+      "canonicalSHA256": "2758ec623afc4a3e9a4b7c863fda2f146d7c20b338a4b19d507b3cc1a5f78c5c",
+      "fullerBytes": 43844,
+      "fullerSHA256": "893c490ef41ba2dd7a261d4463b9a1153511dee828d320f5343bfea3d9d9a1e8",
+      "diff": "01.diff",
+      "diffBytes": 9084,
+      "diffLines": 35,
+      "diffSHA256": "5712e99b08640efe9640b629009908d2b32830c5cb757adeefdc045ab1826ad4"
+    },
+    {
+      "path": "desktop/mouse-room-tabs.test.cjs",
+      "canonicalBytes": 48209,
+      "canonicalSHA256": "ad58d06234eda721c2be15fe8782b92329c536fdf67e322b406faa0809752b84",
+      "fullerBytes": 49205,
+      "fullerSHA256": "6d49896151543dd8294597e895bce299047e4ba36c0bcc7826fd14e4cfee525d",
+      "diff": "02.diff",
+      "diffBytes": 26948,
+      "diffLines": 190,
+      "diffSHA256": "4aabcaaaed23f6c26f831b5e000337fbe5e3e7941647d706e1cbbe864ad72af8"
+    },
+    {
+      "path": "desktop/mouse/room-tabs.css",
+      "canonicalBytes": 11555,
+      "canonicalSHA256": "e6d203f92919cb4f1555189ee6beba27588668335062278a9670ebfc1a727008",
+      "fullerBytes": 11760,
+      "fullerSHA256": "132ba9c2eee41d2b321fa27d2ba6b1c49e86cfe5eefa319c93625a45a0d5f9fb",
+      "diff": "03.diff",
+      "diffBytes": 1530,
+      "diffLines": 20,
+      "diffSHA256": "b1cd31c12b699ff891e0da10e8a13e4f1c0567ad802be33640bbeaf0dbc4d8b7"
+    },
+    {
+      "path": "tools/mouse-room-tabs-ui-check.cjs",
+      "canonicalBytes": 54444,
+      "canonicalSHA256": "e9c47302bd19040108ddb85d1101a2a59a9cc4770c1784b81908e1a142e2e9ce",
+      "fullerBytes": 53936,
+      "fullerSHA256": "b6067d5c7b54d73bd28b309b15fbd4a4bf18e2094cbefff956ac30e39f503a89",
+      "diff": "04.diff",
+      "diffBytes": 8630,
+      "diffLines": 61,
+      "diffSHA256": "5f8b3f2a981c1e9127ebc01edcec22022fe49c8189841ed13d2842f9c77cdb6c"
+    },
+    {
+      "path": "tools/mouse665-windows-fullscreen-evidence.py",
+      "canonicalBytes": 39042,
+      "canonicalSHA256": "baae13fb35503a1c0e42f34ab09b3696ef2e4c339a6cfd4dd210d38e60790517",
+      "fullerBytes": 38379,
+      "fullerSHA256": "318c44be67ff4d060fca20f8bad1809fdf662fdc859e2bcf9d5b91264c7035aa",
+      "diff": "05.diff",
+      "diffBytes": 3731,
+      "diffLines": 42,
+      "diffSHA256": "ae8edb4e5ffb2c96b37eebc5475270f740dc3bf908ede2cdc3d94d485d38d9f5"
+    },
+    {
+      "path": "tools/mouse665-windows-renderer-evidence.py",
+      "canonicalBytes": 40384,
+      "canonicalSHA256": "60f63ccab1bb530422fca78f93bccf4c521456d17af4854e67f0d9c1689cbfd6",
+      "fullerBytes": 41264,
+      "fullerSHA256": "25edac6f0342cef267cfc93bc38ab71f5acd560bc7765065aab4baebc12b3958",
+      "diff": "06.diff",
+      "diffBytes": 16148,
+      "diffLines": 187,
+      "diffSHA256": "a739d5c7b40c16c2fc2e59ad5a99857045cd9d0099999e81d94afdceeea9746a"
+    },
+    {
+      "path": "tools/mouse665-windows-renderer.cjs",
+      "canonicalBytes": 6538,
+      "canonicalSHA256": "e4c8c31e30845c0a630fcf90907faeb9a89255db9e444db8f57e2bb1dbbaf42c",
+      "fullerBytes": 6413,
+      "fullerSHA256": "599037e9bfbb300925b2aa634c2cf2b5d2107e769fe3f4b0a0ea280e2fd26b86",
+      "diff": "07.diff",
+      "diffBytes": 1015,
+      "diffLines": 10,
+      "diffSHA256": "d135d10bdc4ab9e517fa4ad69ae4361dbf37d4ed4683119623999d20c7169853"
+    },
+    {
+      "path": "tools/test_mouse665_windows_owner_foundation.py",
+      "canonicalBytes": 18630,
+      "canonicalSHA256": "44571d9f39a8d85037918ddf97c03bf7379a9dd92465aff8ab1c0d7a2e8555b2",
+      "fullerBytes": 26352,
+      "fullerSHA256": "b05ef5e955483281b20973ca60f1c49bfad7dda03319802b5c5ce1c42fad012e",
+      "diff": "08.diff",
+      "diffBytes": 8332,
+      "diffLines": 105,
+      "diffSHA256": "7f152a1e050784f04f105ba5396977fd903d858909571bebdb6598b5ee2d2d34"
+    },
+    {
+      "path": "tools/test_mouse665_windows_renderer_evidence.py",
+      "canonicalBytes": 26293,
+      "canonicalSHA256": "312921bc70825bbc99fed871858a9f0640ab8717180cab46d0958c1bec3415f1",
+      "fullerBytes": 30438,
+      "fullerSHA256": "1583720c83e7c5c7655f1705ee1c7299b7ff07de19ef1582b7da805ffce38f56",
+      "diff": "09.diff",
+      "diffBytes": 17370,
+      "diffLines": 232,
+      "diffSHA256": "69466bce0c92459c7d9c85a7e333d8a8af4a9de4ffdb8bb71cc9d7230e329e49"
+    }
+  ],
+  "rows": [
+    {
+      "diff": "01.diff",
+      "decision": "Keep canonical native producer",
+      "reason": "Independent expected identity/order and retained WebContents are stronger than f887; no port."
+    },
+    {
+      "diff": "02.diff",
+      "decision": "Selective test bridge only",
+      "reason": "Retain all existing tests and stronger identity/close guards; reuse current surface fixture for actual RoomHost/DesktopBank/capacity/producer chain. Extra historical geometry-only and palette tests are not wholesale copied."
+    },
+    {
+      "diff": "03.diff",
+      "decision": "Keep canonical CSS",
+      "reason": "Same win32 panel/child no-filter behavior; preserve Windows-only scope."
+    },
+    {
+      "diff": "04.diff",
+      "decision": "One passive export",
+      "reason": "Current Windows-gated producer and all scenario bodies remain exact; export existing drawerSurfaceReadback only."
+    },
+    {
+      "diff": "05.diff",
+      "decision": "Keep canonical native reader",
+      "reason": "Preserve independent expected_ids and before/end/after closure, native geometry/pixels/input guards."
+    },
+    {
+      "diff": "06.diff",
+      "decision": "Keep canonical renderer reader",
+      "reason": "Retain direct family/schema/sandbox/source/producer binding and delegated control validation. No reorganization or criteria changes."
+    },
+    {
+      "diff": "07.diff",
+      "decision": "Keep all canonical source pins",
+      "reason": "Preserve both EXTRA source lists, including the three transitive reader pins absent in f887."
+    },
+    {
+      "diff": "08.diff",
+      "decision": "No foundation copy",
+      "reason": "The drawer_fixture is byte-identical to canonical owner_evidence. Material/control tests partly overlap; canonical adds independent omitted/foreign/reordered identity cases. Four f887 methods are not wholly equivalent; blind copy would call obsolete drawer(value) signature."
+    },
+    {
+      "diff": "09.diff",
+      "decision": "Selective actual-producer reader tests",
+      "reason": "Add current-source summary plus direct current verify_room_drawer without patches, both prefixed-property branches, and six f887-derived membership/type negatives. Existing synthetic/refusal and dispatcher tests remain unchanged."
+    }
+  ],
+  "foundationFixtureAlreadyPresentByteExact": true,
+  "missingProductRequirementFound": false,
+  "specificCoverageGap": "The old Python drawer positive used hand-built model rows and dispatcher stubs. New coverage feeds actual model/producer observations into the unchanged full source-bound drawer reader.",
+  "reviewTestsRun": false,
+  "selectedTargetedRunsAreRecordedSeparately": true
+}

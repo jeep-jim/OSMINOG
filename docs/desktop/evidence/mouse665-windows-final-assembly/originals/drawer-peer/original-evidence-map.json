@@ -1,0 +1,50 @@
+{
+  "docs/desktop/evidence/mouse665-windows-drawer-controls/INTEGRATION.md": {
+    "size": 2553,
+    "sha256": "81cadcb92e717c4963bceb0c407912e6b17d446ed52248a5531c643409fb16b2"
+  },
+  "docs/desktop/evidence/mouse665-windows-drawer-controls/README.md": {
+    "size": 3996,
+    "sha256": "33ef9bd3661128469faf8d38a5d44ad6590146316526383f1b83198711800fb7"
+  },
+  "docs/desktop/evidence/mouse665-windows-drawer-controls/before-after.json": {
+    "size": 1706,
+    "sha256": "d12a9af5e56eb5b468f0fb66ee866a480a2ce7cebb21dd8397570f120041d09f"
+  },
+  "docs/desktop/evidence/mouse665-windows-drawer-controls/closure.json": {
+    "size": 8311,
+    "sha256": "2b0ec7de9d4ba46383e2bca73bbf6d53fd000062995e10581614e1798d294f9a"
+  },
+  "docs/desktop/evidence/mouse665-windows-drawer-controls/final-css-scope.log": {
+    "size": 212,
+    "sha256": "26ed0f9d70d51a96232de2116a49cdbac78ea70a6d4f0ddc5d08a8f72ec4870c"
+  },
+  "docs/desktop/evidence/mouse665-windows-drawer-controls/final-shared-probe.log": {
+    "size": 246,
+    "sha256": "239be67579186a5da8932e39898f0c4680fe7e52b2412ada58c871d50dba7cc3"
+  },
+  "docs/desktop/evidence/mouse665-windows-drawer-controls/focused-node.log": {
+    "size": 745,
+    "sha256": "2775f2cd79619fce8aa0a0fbd064b6c43f44aaf38f26057bd821c188066b8ccd"
+  },
+  "docs/desktop/evidence/mouse665-windows-drawer-controls/focused-python.log": {
+    "size": 1172,
+    "sha256": "83492410fd2dcdf0b8de58a7e5e50e02506a01b509f55b21beeacc6cad9dd285"
+  },
+  "docs/desktop/evidence/mouse665-windows-drawer-controls/original-parity-gap.json": {
+    "size": 3616,
+    "sha256": "2e1251d3de489b7ba6a8b704af20e41d4c5f53b587ad5227d45c560c7e263330"
+  },
+  "docs/desktop/evidence/mouse665-windows-drawer-controls/receipt.json": {
+    "size": 2488,
+    "sha256": "8c3ea651c35f5805e65279d7d456548da64a9fa2e9393f35b6bb5df72af31d25"
+  },
+  "docs/desktop/evidence/mouse665-windows-drawer-controls/renderer-source-map.json": {
+    "size": 44868,
+    "sha256": "ca5c588e46e2a1abb69b454dc7f151ab002d4b83da28a0f1398fea8a02f3862e"
+  },
+  "docs/desktop/evidence/mouse665-windows-drawer-controls/synthetic-drawer.json": {
+    "size": 20780,
+    "sha256": "5ae9b07baa8537f63931e44798401851a44de4fdeda34ed613ff688035ca2668"
+  }
+}

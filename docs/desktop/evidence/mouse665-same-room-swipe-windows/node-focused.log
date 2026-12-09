@@ -1,0 +1,1025 @@
+TAP version 13
+# Subtest: the fixed Nora arch keeps its original symmetric silhouette without self-intersections
+ok 1 - the fixed Nora arch keeps its original symmetric silhouette without self-intersections
+  ---
+  duration_ms: 37.026914
+  type: 'test'
+  ...
+# Subtest: native paint preparation consumes no part of the unchanged300ms animation timeline
+ok 2 - native paint preparation consumes no part of the unchanged300ms animation timeline
+  ---
+  duration_ms: 6.787498
+  type: 'test'
+  ...
+# Subtest: failed native paint aborts opening instead of replacing motion with an endpoint
+ok 3 - failed native paint aborts opening instead of replacing motion with an endpoint
+  ---
+  duration_ms: 3.89288
+  type: 'test'
+  ...
+# Subtest: closing or releasing during native paint cannot be resurrected by a late acknowledgement
+ok 4 - closing or releasing during native paint cannot be resurrected by a late acknowledgement
+  ---
+  duration_ms: 3.887122
+  type: 'test'
+  ...
+# Subtest: Nora slides a fixed final contour using transform and opacity animation only
+ok 5 - Nora slides a fixed final contour using transform and opacity animation only
+  ---
+  duration_ms: 3.106648
+  type: 'test'
+  ...
+# Subtest: reversal keeps the same animation player, exact transform progress and fixed dimensions
+ok 6 - reversal keeps the same animation player, exact transform progress and fixed dimensions
+  ---
+  duration_ms: 1.874713
+  type: 'test'
+  ...
+# Subtest: unchanged sync does not remeasure; content expansion grows Nora above its fixed footer
+ok 7 - unchanged sync does not remeasure; content expansion grows Nora above its fixed footer
+  ---
+  duration_ms: 3.490876
+  type: 'test'
+  ...
+# Subtest: window resize changes fixed geometry once without replacing or rewinding the slide
+ok 8 - window resize changes fixed geometry once without replacing or rewinding the slide
+  ---
+  duration_ms: 2.177449
+  type: 'test'
+  ...
+# Subtest: Mac Home fits the observed eight-pixel overflow and restores its preferred grid size without resize feedback
+ok 9 - Mac Home fits the observed eight-pixel overflow and restores its preferred grid size without resize feedback
+  ---
+  duration_ms: 3.875605
+  type: 'test'
+  ...
+# Subtest: reduced motion settles immediately and interrupted release has no stale completion
+ok 10 - reduced motion settles immediately and interrupted release has no stale completion
+  ---
+  duration_ms: 2.124919
+  type: 'test'
+  ...
+# Subtest: initial layer readiness and slow preparation do not consume the300ms slide
+ok 11 - initial layer readiness and slow preparation do not consume the300ms slide
+  ---
+  duration_ms: 2.04552
+  type: 'test'
+  ...
+# Subtest: a fresh closing player commits its full-size layers before starting its unchanged300ms slide
+ok 12 - a fresh closing player commits its full-size layers before starting its unchanged300ms slide
+  ---
+  duration_ms: 1.782974
+  type: 'test'
+  ...
+# Subtest: settled open keeps its current pair until a real close prepares fresh players on the same layers
+ok 13 - settled open keeps its current pair until a real close prepares fresh players on the same layers
+  ---
+  duration_ms: 3.204775
+  type: 'test'
+  ...
+# Subtest: reopening a pending fresh close at its exact endpoint cannot auto-rewind a forward play
+ok 14 - reopening a pending fresh close at its exact endpoint cannot auto-rewind a forward play
+  ---
+  duration_ms: 2.259712
+  type: 'test'
+  ...
+# Subtest: parked open players are released on immediate close, release and reduced motion
+ok 15 - parked open players are released on immediate close, release and reduced motion
+  ---
+  duration_ms: 5.887794
+  type: 'test'
+  ...
+# Subtest: fresh closing remains a current effect at the end boundary before and during pending browser play
+ok 16 - fresh closing remains a current effect at the end boundary before and during pending browser play
+  ---
+  duration_ms: 2.757371
+  type: 'test'
+  ...
+# Subtest: live reversal retains its player and pending effective rate until browser readiness
+ok 17 - live reversal retains its player and pending effective rate until browser readiness
+  ---
+  duration_ms: 2.947127
+  type: 'test'
+  ...
+# Subtest: reopen, release, immediate close and reduced motion cancel every fresh closing preparation stage
+ok 18 - reopen, release, immediate close and reduced motion cancel every fresh closing preparation stage
+  ---
+  duration_ms: 47.41204
+  type: 'test'
+  ...
+# Subtest: repeated close during preparation preserves the open endpoint, then live reversal reuses those players
+ok 19 - repeated close during preparation preserves the open endpoint, then live reversal reuses those players
+  ---
+  duration_ms: 6.272934
+  type: 'test'
+  ...
+# Subtest: a stale document timeline cannot backdate a pending browser play into its endpoint
+ok 20 - a stale document timeline cannot backdate a pending browser play into its endpoint
+  ---
+  duration_ms: 1.298305
+  type: 'test'
+  ...
+# Subtest: startup tracing is opt-in and samples two fixed frames without a continuing frame loop
+ok 21 - startup tracing is opt-in and samples two fixed frames without a continuing frame loop
+  ---
+  duration_ms: 3.20835
+  type: 'test'
+  ...
+# Subtest: ready diagnostics preserve the archived300.003 overshoot and sample the fixed second frame even when it is still invalid
+ok 22 - ready diagnostics preserve the archived300.003 overshoot and sample the fixed second frame even when it is still invalid
+  ---
+  duration_ms: 1.907572
+  type: 'test'
+  ...
+# Subtest: UI completion never waits for diagnostic frames and cancels an unobserved ready sample
+ok 23 - UI completion never waits for diagnostic frames and cancels an unobserved ready sample
+  ---
+  duration_ms: 3.419368
+  type: 'test'
+  ...
+# Subtest: release, immediate close and reduced motion cancel either pending diagnostic frame
+ok 24 - release, immediate close and reduced motion cancel either pending diagnostic frame
+  ---
+  duration_ms: 6.593367
+  type: 'test'
+  ...
+# Subtest: stale diagnostic callbacks cannot overwrite the handle of a live reversal or a new player pair
+ok 25 - stale diagnostic callbacks cannot overwrite the handle of a live reversal or a new player pair
+  ---
+  duration_ms: 3.449724
+  type: 'test'
+  ...
+# Subtest: both movement and shade identities guard promise resolution and each diagnostic frame
+ok 26 - both movement and shade identities guard promise resolution and each diagnostic frame
+  ---
+  duration_ms: 4.780618
+  type: 'test'
+  ...
+# Subtest: the32-entry trace ring retains every stage of the latest fresh close with both fixed observations
+ok 27 - the32-entry trace ring retains every stage of the latest fresh close with both fixed observations
+  ---
+  duration_ms: 3.67975
+  type: 'test'
+  ...
+# Subtest: close, release and reduced motion cancel every pending preparation stage
+ok 28 - close, release and reduced motion cancel every pending preparation stage
+  ---
+  duration_ms: 16.337045
+  type: 'test'
+  ...
+# Subtest: desktop preview IPC and image insertion wait for a completed opening and matching generation
+ok 29 - desktop preview IPC and image insertion wait for a completed opening and matching generation
+  ---
+  duration_ms: 24.442099
+  type: 'test'
+  ...
+# Subtest: live Nora starts the unchanged player before any preview and never waits for a snapshot capture
+ok 30 - live Nora starts the unchanged player before any preview and never waits for a snapshot capture
+  ---
+  duration_ms: 1.520489
+  type: 'test'
+  ...
+# Subtest: ordinary desktop selection uses live pages without capture, clones, native holds or a blocking animation
+ok 31 - ordinary desktop selection uses live pages without capture, clones, native holds or a blocking animation
+  ---
+  duration_ms: 4.440305
+  type: 'test'
+  ...
+# Subtest: live selection errors restore input ownership without triggering a snapshot fallback
+ok 32 - live selection errors restore input ownership without triggering a snapshot fallback
+  ---
+  duration_ms: 1.841943
+  type: 'test'
+  ...
+# Subtest: a borrowed Nora hold keeps the dialog background owned through the complete transition and replaces it under cover
+ok 33 - a borrowed Nora hold keeps the dialog background owned through the complete transition and replaces it under cover
+  ---
+  duration_ms: 2.217268
+  type: 'test'
+  ...
+# Subtest: reduced motion updates the borrowed Nora background without animation or releasing its hold
+ok 34 - reduced motion updates the borrowed Nora background without animation or releasing its hold
+  ---
+  duration_ms: 1.907031
+  type: 'test'
+  ...
+# Subtest: failed incoming capture or replacement releases Nora safely instead of leaving stale outgoing pixels
+ok 35 - failed incoming capture or replacement releases Nora safely instead of leaving stale outgoing pixels
+  ---
+  duration_ms: 4.185652
+  type: 'test'
+  ...
+# Subtest: a cancelled borrowed transition aborts its changed desk and removes handlers and cover
+ok 36 - a cancelled borrowed transition aborts its changed desk and removes handlers and cover
+  ---
+  duration_ms: 1.426658
+  type: 'test'
+  ...
+# Subtest: presentation waits for real frames beyond the former 120 ms cutoff and is cancellable
+ok 37 - presentation waits for real frames beyond the former 120 ms cutoff and is cancellable
+  ---
+  duration_ms: 1.88026
+  type: 'test'
+  ...
+# Subtest: renderer switching behind Nora preserves library and fullscreen geometry until the outgoing frame is staged
+ok 38 - renderer switching behind Nora preserves library and fullscreen geometry until the outgoing frame is staged
+  ---
+  duration_ms: 16.479459
+  type: 'test'
+  ...
+# Subtest: ordinary live desktop switch closes old overlays before selecting the destination
+ok 39 - ordinary live desktop switch closes old overlays before selecting the destination
+  ---
+  duration_ms: 8.264493
+  type: 'test'
+  ...
+# Subtest: renderer prepares incoming progress ownership under the cover before its existing native layout
+ok 40 - renderer prepares incoming progress ownership under the cover before its existing native layout
+  ---
+  duration_ms: 10.15604
+  type: 'test'
+  ...
+# Subtest: renderer switch trace covers synchronous precleanup and closes on success and original failures
+ok 41 - renderer switch trace covers synchronous precleanup and closes on success and original failures
+  ---
+  duration_ms: 13.341155
+  type: 'test'
+  ...
+# Subtest: presentation records the two existing callback timestamps and callback-entry clocks without another frame or wait
+ok 42 - presentation records the two existing callback timestamps and callback-entry clocks without another frame or wait
+  ---
+  duration_ms: 2.280654
+  type: 'test'
+  ...
+# Subtest: renderer lexical trace closes early-return and exceptional render, side and state paths
+ok 43 - renderer lexical trace closes early-return and exceptional render, side and state paths
+  ---
+  duration_ms: 3.014289
+  type: 'test'
+  ...
+# Subtest: layout trace waits for hidden native completion and preserves the ordinary existing IPC acknowledgement
+ok 44 - layout trace waits for hidden native completion and preserves the ordinary existing IPC acknowledgement
+  ---
+  duration_ms: 4.334406
+  type: 'test'
+  ...
+# Subtest: requestLayout tracing keeps the existing coalescing, rAF/timer race and sliding suppression
+ok 45 - requestLayout tracing keeps the existing coalescing, rAF/timer race and sliding suppression
+  ---
+  duration_ms: 3.47374
+  type: 'test'
+  ...
+# Subtest: locale trace brackets full locale changes and coalesced incremental translation
+ok 46 - locale trace brackets full locale changes and coalesced incremental translation
+  ---
+  duration_ms: 4.969272
+  type: 'test'
+  ...
+# Subtest: five desks migrate the entire existing layout into the central third desk without loss
+ok 47 - five desks migrate the entire existing layout into the central third desk without loss
+  ---
+  duration_ms: 10.060111
+  type: 'test'
+  ...
+# Subtest: independent layout, membership and order survive restart; stale shell save is rejected
+ok 48 - independent layout, membership and order survive restart; stale shell save is rejected
+  ---
+  duration_ms: 1.97937
+  type: 'test'
+  ...
+# Subtest: settings and Flash widths are global across desktops and survive reload without changing library width
+ok 49 - settings and Flash widths are global across desktops and survive reload without changing library width
+  ---
+  duration_ms: 1.349752
+  type: 'test'
+  ...
+# Subtest: badges use explicit website title numbers and private banks never share normal state
+ok 50 - badges use explicit website title numbers and private banks never share normal state
+  ---
+  duration_ms: 1.349942
+  type: 'test'
+  ...
+# Subtest: malformed layouts are sanitized and missing desks padded, plus selects a vacancy without creating a sixth
+ok 51 - malformed layouts are sanitized and missing desks padded, plus selects a vacancy without creating a sixth
+  ---
+  duration_ms: 0.960877
+  type: 'test'
+  ...
+# Subtest: Desktop Home slot keys ignore page titles and cached pixels but reject changed room, privacy and shell contexts · darwin
+ok 52 - Desktop Home slot keys ignore page titles and cached pixels but reject changed room, privacy and shell contexts · darwin
+  ---
+  duration_ms: 11.500424
+  type: 'test'
+  ...
+# Subtest: Desktop Home slot keys ignore page titles and cached pixels but reject changed room, privacy and shell contexts · win32
+ok 53 - Desktop Home slot keys ignore page titles and cached pixels but reject changed room, privacy and shell contexts · win32
+  ---
+  duration_ms: 3.504195
+  type: 'test'
+  ...
+# Subtest: Desktop Home context cleanup retains its shell emitter after the native window getter is destroyed · darwin
+ok 54 - Desktop Home context cleanup retains its shell emitter after the native window getter is destroyed · darwin
+  ---
+  duration_ms: 1.173407
+  type: 'test'
+  ...
+# Subtest: Desktop Home context cleanup retains its shell emitter after the native window getter is destroyed · win32
+ok 55 - Desktop Home context cleanup retains its shell emitter after the native window getter is destroyed · win32
+  ---
+  duration_ms: 0.7903
+  type: 'test'
+  ...
+# Subtest: Desktop Home fills exactly the selected empty room leaf without selecting it or displacing live windows · darwin
+ok 56 - Desktop Home fills exactly the selected empty room leaf without selecting it or displacing live windows · darwin
+  ---
+  duration_ms: 16.689426
+  type: 'test'
+  ...
+# Subtest: Desktop Home fills exactly the selected empty room leaf without selecting it or displacing live windows · win32
+ok 57 - Desktop Home fills exactly the selected empty room leaf without selecting it or displacing live windows · win32
+  ---
+  duration_ms: 5.886192
+  type: 'test'
+  ...
+# Subtest: Desktop Home placeholder adds one leaf around an unpinned window and preserves all existing tree branches and outside tabs · darwin
+ok 58 - Desktop Home placeholder adds one leaf around an unpinned window and preserves all existing tree branches and outside tabs · darwin
+  ---
+  duration_ms: 4.214866
+  type: 'test'
+  ...
+# Subtest: Desktop Home placeholder adds one leaf around an unpinned window and preserves all existing tree branches and outside tabs · win32
+ok 59 - Desktop Home placeholder adds one leaf around an unpinned window and preserves all existing tree branches and outside tabs · win32
+  ---
+  duration_ms: 6.41698
+  type: 'test'
+  ...
+# Subtest: Desktop Home rejects occupied, pinned, full, stale and forged slot requests without accepting side preferences · darwin
+ok 60 - Desktop Home rejects occupied, pinned, full, stale and forged slot requests without accepting side preferences · darwin
+  ---
+  duration_ms: 21.58656
+  type: 'test'
+  ...
+# Subtest: Desktop Home rejects occupied, pinned, full, stale and forged slot requests without accepting side preferences · win32
+ok 61 - Desktop Home rejects occupied, pinned, full, stale and forged slot requests without accepting side preferences · win32
+  ---
+  duration_ms: 12.059325
+  type: 'test'
+  ...
+# Subtest: Desktop Home serializes duplicate clicks and refuses a queued private or locked context before creating a page · darwin
+ok 62 - Desktop Home serializes duplicate clicks and refuses a queued private or locked context before creating a page · darwin
+  ---
+  duration_ms: 2.49145
+  type: 'test'
+  ...
+# Subtest: Desktop Home serializes duplicate clicks and refuses a queued private or locked context before creating a page · win32
+ok 63 - Desktop Home serializes duplicate clicks and refuses a queued private or locked context before creating a page · win32
+  ---
+  duration_ms: 1.878267
+  type: 'test'
+  ...
+# Subtest: Desktop Home rolls back a failed durable write including pending layout history and permits a later retry · darwin
+ok 64 - Desktop Home rolls back a failed durable write including pending layout history and permits a later retry · darwin
+  ---
+  duration_ms: 3.617566
+  type: 'test'
+  ...
+# Subtest: Desktop Home rolls back a failed durable write including pending layout history and permits a later retry · win32
+ok 65 - Desktop Home rolls back a failed durable write including pending layout history and permits a later retry · win32
+  ---
+  duration_ms: 2.253914
+  type: 'test'
+  ...
+# Subtest: Desktop Home rollback retains unrelated windows opened or closed while the blank-page save awaits a context change · darwin
+ok 66 - Desktop Home rollback retains unrelated windows opened or closed while the blank-page save awaits a context change · darwin
+  ---
+  duration_ms: 3.475432
+  type: 'test'
+  ...
+# Subtest: Desktop Home rollback retains unrelated windows opened or closed while the blank-page save awaits a context change · win32
+ok 67 - Desktop Home rollback retains unrelated windows opened or closed while the blank-page save awaits a context change · win32
+  ---
+  duration_ms: 3.740682
+  type: 'test'
+  ...
+# Subtest: Desktop tray state exposes only each live website explicit title count and respects site, room, lock and privacy policy · darwin
+ok 68 - Desktop tray state exposes only each live website explicit title count and respects site, room, lock and privacy policy · darwin
+  ---
+  duration_ms: 7.178127
+  type: 'test'
+  ...
+# Subtest: Desktop tray state exposes only each live website explicit title count and respects site, room, lock and privacy policy · win32
+ok 69 - Desktop tray state exposes only each live website explicit title count and respects site, room, lock and privacy policy · win32
+  ---
+  duration_ms: 2.937943
+  type: 'test'
+  ...
+# Subtest: Desktop room-thumbnail IPC reads only its owned cache and never mutates layout or profile state · darwin
+ok 70 - Desktop room-thumbnail IPC reads only its owned cache and never mutates layout or profile state · darwin
+  ---
+  duration_ms: 1.577225
+  type: 'test'
+  ...
+# Subtest: Desktop room-thumbnail IPC reads only its owned cache and never mutates layout or profile state · win32
+ok 71 - Desktop room-thumbnail IPC reads only its owned cache and never mutates layout or profile state · win32
+  ---
+  duration_ms: 1.067788
+  type: 'test'
+  ...
+# Subtest: room-thumbnail IPC stays unavailable on other platforms and private routing selects its own cache · darwin
+ok 72 - room-thumbnail IPC stays unavailable on other platforms and private routing selects its own cache · darwin
+  ---
+  duration_ms: 2.85613
+  type: 'test'
+  ...
+# Subtest: room-thumbnail IPC stays unavailable on other platforms and private routing selects its own cache · win32
+ok 73 - room-thumbnail IPC stays unavailable on other platforms and private routing selects its own cache · win32
+  ---
+  duration_ms: 0.595366
+  type: 'test'
+  ...
+# Subtest: final desktop snapshots share one increasing transport sequence without persisting it or reading state twice
+not ok 74 - final desktop snapshots share one increasing transport sequence without persisting it or reading state twice
+  ---
+  duration_ms: 1.506548
+  type: 'test'
+  location: '/tmp/mouse65-windows-swipe-same-room/desktop/mouse-desktops.test.cjs:140:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Cannot find module 'electron'
+    Require stack:
+    - /tmp/mouse65-windows-swipe-same-room/desktop/browser.cjs
+    - /tmp/mouse65-windows-swipe-same-room/desktop/mouse-desktops.test.cjs
+  code: 'MODULE_NOT_FOUND'
+  stack: |-
+    Module._resolveFilename (node:internal/modules/cjs/loader:1564:15)
+    wrapResolveFilename (node:internal/modules/cjs/loader:1118:27)
+    defaultResolveImplForCJSLoading (node:internal/modules/cjs/loader:1142:10)
+    resolveForCJSWithHooks (node:internal/modules/cjs/loader:1169:12)
+    Module._load (node:internal/modules/cjs/loader:1341:5)
+    wrapModuleLoad (node:internal/modules/cjs/loader:261:19)
+    Module.require (node:internal/modules/cjs/loader:1674:12)
+    require (node:internal/modules/helpers:157:16)
+    Object.<anonymous> (/tmp/mouse65-windows-swipe-same-room/desktop/browser.cjs:2:60)
+    Module._compile (node:internal/modules/cjs/loader:1929:14)
+  ...
+# Subtest: live switches do not wait for thumbnails or disk and flush commits the latest complete bank
+ok 75 - live switches do not wait for thumbnails or disk and flush commits the latest complete bank
+  ---
+  duration_ms: 19.001487
+  type: 'test'
+  ...
+# Subtest: deferred persistence failure is reported and the next switch can durably recover
+ok 76 - deferred persistence failure is reported and the next switch can durably recover
+  ---
+  duration_ms: 2.159161
+  type: 'test'
+  ...
+# Subtest: host switch preserves page objects, handles popups on source desk and denies hidden actions
+ok 77 - host switch preserves page objects, handles popups on source desk and denies hidden actions
+  ---
+  duration_ms: 3.469013
+  type: 'test'
+  ...
+# Subtest: legacy overflow desks fold into fifth without losing pages and preserve the complete original snapshot
+ok 78 - legacy overflow desks fold into fifth without losing pages and preserve the complete original snapshot
+  ---
+  duration_ms: 0.90962
+  type: 'test'
+  ...
+# Subtest: four presets populate existing desks while retaining every main, internal and AI page object
+ok 79 - four presets populate existing desks while retaining every main, internal and AI page object
+  ---
+  duration_ms: 7.737098
+  type: 'test'
+  ...
+# Subtest: mode cycling reuses its live login-redirected pages and creates only missing services
+ok 80 - mode cycling reuses its live login-redirected pages and creates only missing services
+  ---
+  duration_ms: 8.267887
+  type: 'test'
+  ...
+# Subtest: loading a retired mode keeps native localhost, internal start and web AI identities while removing only its metadata
+ok 81 - loading a retired mode keeps native localhost, internal start and web AI identities while removing only its metadata
+  ---
+  duration_ms: 0.935799
+  type: 'test'
+  ...
+# Subtest: preset IDs are per-desktop, bounded and pruned after close or cross-desktop transfer
+ok 82 - preset IDs are per-desktop, bounded and pruned after close or cross-desktop transfer
+  ---
+  duration_ms: 0.730089
+  type: 'test'
+  ...
+# Subtest: a preset cannot move pinned content and rejects before opening any services
+ok 83 - a preset cannot move pinned content and rejects before opening any services
+  ---
+  duration_ms: 0.804231
+  type: 'test'
+  ...
+# Subtest: authoritative reconciliation removes closed references while retaining all unplaced live tabs
+ok 84 - authoritative reconciliation removes closed references while retaining all unplaced live tabs
+  ---
+  duration_ms: 1.222761
+  type: 'test'
+  ...
+# Subtest: host prunes missing or destroyed native pages and excludes native services, retaining user start tabs
+ok 85 - host prunes missing or destroyed native pages and excludes native services, retaining user start tabs
+  ---
+  duration_ms: 1.074258
+  type: 'test'
+  ...
+# Subtest: trusted transfer and reorder retain the exact page object, active desk and destination order
+ok 86 - trusted transfer and reorder retain the exact page object, active desk and destination order
+  ---
+  duration_ms: 4.045801
+  type: 'test'
+  ...
+# Subtest: explicit preview close can close an inactive desk tab without switching or bypassing native IPC scope
+ok 87 - explicit preview close can close an inactive desk tab without switching or bypassing native IPC scope
+  ---
+  duration_ms: 1.218084
+  type: 'test'
+  ...
+# Subtest: moving a chat carries every linked preview to the same desk while preserving their objects and order
+ok 88 - moving a chat carries every linked preview to the same desk while preserving their objects and order
+  ---
+  duration_ms: 0.561215
+  type: 'test'
+  ...
+# Subtest: only a validated cross-desktop preview move detaches it into an ordinary main pane
+ok 89 - only a validated cross-desktop preview move detaches it into an ordinary main pane
+  ---
+  duration_ms: 0.867436
+  type: 'test'
+  ...
+# Subtest: host preview transfer applies serialized relation changes to the same native page and persists its session
+ok 90 - host preview transfer applies serialized relation changes to the same native page and persists its session
+  ---
+  duration_ms: 1.790045
+  type: 'test'
+  ...
+# Subtest: identical shell preferences do not enqueue repeated desktop storage writes
+ok 91 - identical shell preferences do not enqueue repeated desktop storage writes
+  ---
+  duration_ms: 2.334425
+  type: 'test'
+  ...
+# Subtest: lower-site transfer replaces only a pane assignment and saves the same native page as a main tab
+ok 92 - lower-site transfer replaces only a pane assignment and saves the same native page as a main tab
+  ---
+  duration_ms: 3.945661
+  type: 'test'
+  ...
+# Subtest: invalid lower-site transfers reject accompanying edits before they change preferences or native ownership
+ok 93 - invalid lower-site transfers reject accompanying edits before they change preferences or native ownership
+  ---
+  duration_ms: 2.479153
+  type: 'test'
+  ...
+# Subtest: preview height is per desktop, restartable and undoable without changing older default checkpoints
+ok 94 - preview height is per desktop, restartable and undoable without changing older default checkpoints
+  ---
+  duration_ms: 0.631711
+  type: 'test'
+  ...
+# Subtest: private lower-site transfer and height stay in its independent in-memory bank
+ok 95 - private lower-site transfer and height stay in its independent in-memory bank
+  ---
+  duration_ms: 1.76039
+  type: 'test'
+  ...
+# Subtest: only trusted wheel requests while Nora is open dispatch the adjacent desktop
+ok 96 - only trusted wheel requests while Nora is open dispatch the adjacent desktop
+  ---
+  duration_ms: 10.859569
+  type: 'test'
+  ...
+# Subtest: an animation acknowledgement cannot learn the gesture unless the actual bank selected its exact target
+ok 97 - an animation acknowledgement cannot learn the gesture unless the actual bank selected its exact target
+  ---
+  duration_ms: 0.721837
+  type: 'test'
+  ...
+# Subtest: desktop edges, closed Nora, privacy transitions and unfocused windows do not dispatch
+ok 98 - desktop edges, closed Nora, privacy transitions and unfocused windows do not dispatch
+  ---
+  duration_ms: 0.736338
+  type: 'test'
+  ...
+# Subtest: completion expires or is invalidated by closing Nora and main-frame navigation
+ok 99 - completion expires or is invalidated by closing Nora and main-frame navigation
+  ---
+  duration_ms: 0.784351
+  type: 'test'
+  ...
+# Subtest: private completion stays in that session and never writes the normal profile
+ok 100 - private completion stays in that session and never writes the normal profile
+  ---
+  duration_ms: 0.805553
+  type: 'test'
+  ...
+# Subtest: fresh and already learned normal profiles keep their pre-private baseline through private completion
+ok 101 - fresh and already learned normal profiles keep their pre-private baseline through private completion
+  ---
+  duration_ms: 1.544055
+  type: 'test'
+  ...
+# Subtest: a stale wheel request cannot mark completion in a different privacy session
+ok 102 - a stale wheel request cannot mark completion in a different privacy session
+  ---
+  duration_ms: 0.362876
+  type: 'test'
+  ...
+# Subtest: trusted IPC, disposal and persisted normal completion retain their boundaries
+ok 103 - trusted IPC, disposal and persisted normal completion retain their boundaries
+  ---
+  duration_ms: 0.60432
+  type: 'test'
+  ...
+# Subtest: window destruction clears gesture listeners and pending completion without reading its native getter
+ok 104 - window destruction clears gesture listeners and pending completion without reading its native getter
+  ---
+  duration_ms: 0.570819
+  type: 'test'
+  ...
+# Subtest: the hint stays until a panel wheel really changes the bank, then stays hidden after reopening Nora
+ok 105 - the hint stays until a panel wheel really changes the bank, then stays hidden after reopening Nora
+  ---
+  duration_ms: 19.219676
+  type: 'test'
+  ...
+# Subtest: a renderer-only change or failed switch leaves the hint available for another real attempt
+ok 106 - a renderer-only change or failed switch leaves the hint available for another real attempt
+  ---
+  duration_ms: 3.528602
+  type: 'test'
+  ...
+# Subtest: ordinary desktop selection, a hidden Nora and inert controls never count as gesture training
+ok 107 - ordinary desktop selection, a hidden Nora and inert controls never count as gesture training
+  ---
+  duration_ms: 1.716143
+  type: 'test'
+  ...
+# Subtest: first-use content has its intrinsic height ready before Nora opens
+ok 108 - first-use content has its intrinsic height ready before Nora opens
+  ---
+  duration_ms: 1.44785
+  type: 'test'
+  ...
+# Subtest: completion in one normal profile does not train another normal profile
+ok 109 - completion in one normal profile does not train another normal profile
+  ---
+  duration_ms: 0.26595
+  type: 'test'
+  ...
+# Subtest: small horizontal trackpad deltas accumulate and a momentum tail cannot skip desks
+ok 110 - small horizontal trackpad deltas accumulate and a momentum tail cannot skip desks
+  ---
+  duration_ms: 2.817531
+  type: 'test'
+  ...
+# Subtest: vertical mouse wheel line and page units select neighboring desks over the picker
+ok 111 - vertical mouse wheel line and page units select neighboring desks over the picker
+  ---
+  duration_ms: 2.063086
+  type: 'test'
+  ...
+# Subtest: synthetic, pinch, modified and already handled wheel events preserve their original behavior
+ok 112 - synthetic, pinch, modified and already handled wheel events preserve their original behavior
+  ---
+  duration_ms: 1.723184
+  type: 'test'
+  ...
+# Subtest: fields and the independently scrollable history and tab rows never become desktop gestures
+ok 113 - fields and the independently scrollable history and tab rows never become desktop gestures
+  ---
+  duration_ms: 2.126291
+  type: 'test'
+  ...
+# Subtest: diagonal jitter and a reversed incomplete swipe do not select the wrong desktop
+ok 114 - diagonal jitter and a reversed incomplete swipe do not select the wrong desktop
+  ---
+  duration_ms: 1.871518
+  type: 'test'
+  ...
+# Subtest: closed Nora, system swipes and busy controls do not consume a new desktop gesture
+ok 115 - closed Nora, system swipes and busy controls do not consume a new desktop gesture
+  ---
+  duration_ms: 1.449412
+  type: 'test'
+  ...
+# Subtest: closed-Nora guest wheel authenticates the actual visible main frame, desktop and privacy session
+ok 116 - closed-Nora guest wheel authenticates the actual visible main frame, desktop and privacy session
+  ---
+  duration_ms: 0.949419
+  type: 'test'
+  ...
+# Subtest: closed-shell intent has its own thresholds and preserves the accepted Nora tutorial key
+ok 117 - closed-shell intent has its own thresholds and preserves the accepted Nora tutorial key
+  ---
+  duration_ms: 0.655106
+  type: 'test'
+  ...
+# Subtest: page input is blocked while Nora owns the modal route and rejects forged shell scopes
+ok 118 - page input is blocked while Nora owns the modal route and rejects forged shell scopes
+  ---
+  duration_ms: 0.456397
+  type: 'test'
+  ...
+# Subtest: closed-shell controller switches without opening Nora and restores its listener on disposal
+ok 119 - closed-shell controller switches without opening Nora and restores its listener on disposal
+  ---
+  duration_ms: 3.111184
+  type: 'test'
+  ...
+# Subtest: opening/closing and open Nora cannot consume closed-shell wheel
+ok 120 - opening/closing and open Nora cannot consume closed-shell wheel
+  ---
+  duration_ms: 1.988443
+  type: 'test'
+  ...
+# Subtest: classic single view returns to the same saved room in every supported direction, even at an edge or the only room
+ok 121 - classic single view returns to the same saved room in every supported direction, even at an edge or the only room
+  ---
+  duration_ms: 31.313122
+  type: 'test'
+  ...
+# Subtest: classic return keeps the whole phaseless wheel tail in the same room and the next gesture still changes rooms
+ok 122 - classic return keeps the whole phaseless wheel tail in the same room and the next gesture still changes rooms
+  ---
+  duration_ms: 1.071944
+  type: 'test'
+  ...
+# Subtest: classic return keeps a physical gesture through a stale held pause, native end and all momentum before a new gesture
+ok 123 - classic return keeps a physical gesture through a stale held pause, native end and all momentum before a new gesture
+  ---
+  duration_ms: 1.061959
+  type: 'test'
+  ...
+# Subtest: classic Nora return consumes its existing physical wheel lifetime without an adjacent-room preview
+ok 124 - classic Nora return consumes its existing physical wheel lifetime without an adjacent-room preview
+  ---
+  duration_ms: 1.029339
+  type: 'test'
+  ...
+# Subtest: classic internal start page returns through the shell route without requiring a native Page
+ok 125 - classic internal start page returns through the shell route without requiring a native Page
+  ---
+  duration_ms: 0.985604
+  type: 'test'
+  ...
+# Subtest: classic stale packets for another room or another single tab cannot restore or switch this view
+ok 126 - classic stale packets for another room or another single tab cannot restore or switch this view
+  ---
+  duration_ms: 0.760965
+  type: 'test'
+  ...
+# Subtest: classic return preserves native fullscreen ownership and rejects untrusted, scrolling and hidden guest input
+ok 127 - classic return preserves native fullscreen ownership and rejects untrusted, scrolling and hidden guest input
+  ---
+  duration_ms: 1.274979
+  type: 'test'
+  ...
+# Subtest: classic trusted context is bound to its current room and privacy session
+ok 128 - classic trusted context is bound to its current room and privacy session
+  ---
+  duration_ms: 0.475035
+  type: 'test'
+  ...
+# Subtest: classic grid return awaits the existing in-flight context before acknowledging it
+ok 129 - classic grid return awaits the existing in-flight context before acknowledging it
+  ---
+  duration_ms: 0.879354
+  type: 'test'
+  ...
+# Subtest: classic grid return reports a rejected pending context without claiming an acknowledged return
+ok 130 - classic grid return reports a rejected pending context without claiming an acknowledged return
+  ---
+  duration_ms: 0.815618
+  type: 'test'
+  ...
+# Subtest: classic renderer context is cleared by navigation, renderer loss and explicit session reset
+ok 131 - classic renderer context is cleared by navigation, renderer loss and explicit session reset
+  ---
+  duration_ms: 0.337027
+  type: 'test'
+  ...
+# Subtest: classic current view survives ordinary blur and lock/unlock while their pending gesture is cleared
+ok 132 - classic current view survives ordinary blur and lock/unlock while their pending gesture is cleared
+  ---
+  duration_ms: 0.281243
+  type: 'test'
+  ...
+# Subtest: wheel normalization accepts only actual trusted unmodified finite input
+ok 133 - wheel normalization accepts only actual trusted unmodified finite input
+  ---
+  duration_ms: 0.211048
+  type: 'test'
+  ...
+# Subtest: scrollable ancestors, editable controls and page handlers retain input, including a scroller edge
+ok 134 - scrollable ancestors, editable controls and page handlers retain input, including a scroller edge
+  ---
+  duration_ms: 0.373893
+  type: 'test'
+  ...
+# Subtest: native wheel preparation waits for window focus and attached placement before focusing contents
+ok 135 - native wheel preparation waits for window focus and attached placement before focusing contents
+  ---
+  duration_ms: 52.125675
+  type: 'test'
+  ...
+# Subtest: native wheel hit testing intersects child, clip parent and window bounds without trusting cached visibility
+ok 136 - native wheel hit testing intersects child, clip parent and window bounds without trusting cached visibility
+  ---
+  duration_ms: 0.520233
+  type: 'test'
+  ...
+# Subtest: shell control readiness uses the shell document without requiring a guest view or clip parent
+ok 137 - shell control readiness uses the shell document without requiring a guest view or clip parent
+  ---
+  duration_ms: 0.173001
+  type: 'test'
+  ...
+# Subtest: a changed wheel owner, document, navigation epoch or desktop fails before target focus
+ok 138 - a changed wheel owner, document, navigation epoch or desktop fails before target focus
+  ---
+  duration_ms: 1.337674
+  type: 'test'
+  ...
+# Subtest: wheel readiness cannot use window focus alone when the target document remains unfocused
+ok 139 - wheel readiness cannot use window focus alone when the target document remains unfocused
+  ---
+  duration_ms: 0.634946
+  type: 'test'
+  ...
+# Subtest: a late target snapshot cannot continue focus preparation or overwrite recorded state after the deadline
+ok 140 - a late target snapshot cannot continue focus preparation or overwrite recorded state after the deadline
+  ---
+  duration_ms: 1.142349
+  type: 'test'
+  ...
+# Subtest: one monotonic wheel preparation deadline survives synchronous clock overrun and is never reset
+ok 141 - one monotonic wheel preparation deadline survives synchronous clock overrun and is never reset
+  ---
+  duration_ms: 0.310878
+  type: 'test'
+  ...
+# Subtest: wheel preparation preserves the original sampling error instead of replacing it with a readiness timeout
+ok 142 - wheel preparation preserves the original sampling error instead of replacing it with a readiness timeout
+  ---
+  duration_ms: 0.302675
+  type: 'test'
+  ...
+# Subtest: control-center gesture switch disables both open-Nora and closed-page dispatch
+ok 143 - control-center gesture switch disables both open-Nora and closed-page dispatch
+  ---
+  duration_ms: 0.319942
+  type: 'test'
+  ...
+# Subtest: an accepted page drag holds room feedback through stationary fingers, switches once, then fades from native end despite momentum
+ok 144 - an accepted page drag holds room feedback through stationary fingers, switches once, then fades from native end despite momentum
+  ---
+  duration_ms: 0.905063
+  type: 'test'
+  ...
+# Subtest: Nora wheel feedback uses current numbered room names before selection and quiet release only for a phaseless wheel
+ok 145 - Nora wheel feedback uses current numbered room names before selection and quiet release only for a phaseless wheel
+  ---
+  duration_ms: 0.670229
+  type: 'test'
+  ...
+# Subtest: privacy, lock, focus loss and a renderer replacement clear the owned gesture before later native end can publish it
+ok 146 - privacy, lock, focus loss and a renderer replacement clear the owned gesture before later native end can publish it
+  ---
+  duration_ms: 0.661576
+  type: 'test'
+  ...
+# Subtest: the actual feedback DOM keeps named labels and peek for a held pause, releases native overlay immediately, and hides at one second
+ok 147 - the actual feedback DOM keeps named labels and peek for a held pause, releases native overlay immediately, and hides at one second
+  ---
+  duration_ms: 1.841472
+  type: 'test'
+  ...
+# Subtest: an ordinary link from a live visible main frame opens through the owned browser routing hook
+ok 148 - an ordinary link from a live visible main frame opens through the owned browser routing hook
+  ---
+  duration_ms: 4.190519
+  type: 'test'
+  ...
+# Subtest: drag begin derives identity from the native page and requires the actual button and pointer inside its visible surface
+ok 149 - drag begin derives identity from the native page and requires the actual button and pointer inside its visible surface
+  ---
+  duration_ms: 1.891508
+  type: 'test'
+  ...
+# Subtest: hidden native surfaces, detached children and foreign frames cannot arm a pane drag
+ok 150 - hidden native surfaces, detached children and foreign frames cannot arm a pane drag
+  ---
+  duration_ms: 0.793224
+  type: 'test'
+  ...
+# Subtest: page zoom is accounted for when validating CSS coordinates against native view dimensions
+ok 151 - page zoom is accounted for when validating CSS coordinates against native view dimensions
+  ---
+  duration_ms: 0.8105
+  type: 'test'
+  ...
+# Subtest: take consumes exactly once after a desktop carry while the source remains in its original desk
+ok 152 - take consumes exactly once after a desktop carry while the source remains in its original desk
+  ---
+  duration_ms: 0.984943
+  type: 'test'
+  ...
+# Subtest: a second begin cannot extend the same nonce and a different real gesture replaces the old one
+ok 153 - a second begin cannot extend the same nonce and a different real gesture replaces the old one
+  ---
+  duration_ms: 0.81045
+  type: 'test'
+  ...
+# Subtest: guest dragend permits a pending shell drop during the short grace then expires exactly that drag
+ok 154 - guest dragend permits a pending shell drop during the short grace then expires exactly that drag
+  ---
+  duration_ms: 0.781716
+  type: 'test'
+  ...
+# Subtest: a real button release over the focused destination gets a bounded cross-desktop nonce claim
+ok 155 - a real button release over the focused destination gets a bounded cross-desktop nonce claim
+  ---
+  duration_ms: 0.618221
+  type: 'test'
+  ...
+# Subtest: an OS release must never transfer for an outside pointer, a still-held button or a blurred window
+ok 156 - an OS release must never transfer for an outside pointer, a still-held button or a blurred window
+  ---
+  duration_ms: 1.676293
+  type: 'test'
+  ...
+# Subtest: release coordinates stay bound to dragend even if the cursor moves during grace
+ok 157 - release coordinates stay bound to dragend even if the cursor moves during grace
+  ---
+  duration_ms: 0.742318
+  type: 'test'
+  ...
+# Subtest: an outside release or an end while held cannot gain release permission from later cursor or button state
+ok 158 - an outside release or an end while held cannot gain release permission from later cursor or button state
+  ---
+  duration_ms: 0.694165
+  type: 'test'
+  ...
+# Subtest: destination, focus, a new held press or changed window geometry invalidate a captured release before notification and before take
+ok 159 - destination, focus, a new held press or changed window geometry invalidate a captured release before notification and before take
+  ---
+  duration_ms: 2.976281
+  type: 'test'
+  ...
+# Subtest: the fallback claim expires once without preserving timers, listeners or a reusable nonce
+ok 160 - the fallback claim expires once without preserving timers, listeners or a reusable nonce
+  ---
+  duration_ms: 0.437409
+  type: 'test'
+  ...
+# Subtest: Escape in the focused source cancels both a held drag and a pending release and removes its scoped listener
+ok 161 - Escape in the focused source cancels both a held drag and a pending release and removes its scoped listener
+  ---
+  duration_ms: 0.790179
+  type: 'test'
+  ...
+# Subtest: navigation, changed membership, replacement browser, privacy transition and expiry invalidate a drop
+ok 162 - navigation, changed membership, replacement browser, privacy transition and expiry invalidate a drop
+  ---
+  duration_ms: 4.475709
+  type: 'test'
+  ...
+# Subtest: native navigation listeners cancel only relevant pages and keep subframe changes separate
+ok 163 - native navigation listeners cancel only relevant pages and keep subframe changes separate
+  ---
+  duration_ms: 0.251619
+  type: 'test'
+  ...
+# Subtest: only the trusted shell can claim or cancel and a stale cancel cannot erase a newer gesture
+ok 164 - only the trusted shell can claim or cancel and a stale cancel cannot erase a newer gesture
+  ---
+  duration_ms: 1.367589
+  type: 'test'
+  ...
+# Subtest: a foreign guest end, forged nonce or cancel cannot finish another page drag
+ok 165 - a foreign guest end, forged nonce or cancel cannot finish another page drag
+  ---
+  duration_ms: 0.455886
+  type: 'test'
+  ...
+# Subtest: controller disposal releases listeners and RAM on a closed native window without reading its destroyed getter
+ok 166 - controller disposal releases listeners and RAM on a closed native window without reading its destroyed getter
+  ---
+  duration_ms: 0.534605
+  type: 'test'
+  ...
+1..166
+# tests 166
+# suites 0
+# pass 165
+# fail 1
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 358.160751

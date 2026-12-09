@@ -1,0 +1,28 @@
+{
+  "base": "6edbf0608688e59168c2153cc1bd1811f29237e5",
+  "files": [
+    {
+      "name": "before-test.cjs",
+      "source": "/mouse65-artifacts/windows65-integration/desktop/mouse-665-windows-window-capture.test.cjs",
+      "bytes": 49787,
+      "sha256": "297b3bbb202e88ab65b87040b2e1cad6ca894cd623856d0530b77d0deb6f8714"
+    },
+    {
+      "name": "before-full-ui.log",
+      "source": "/mouse65-artifacts/windows65-final-preflight/mouse65-windows-unit-logs/ui.log",
+      "bytes": 115506,
+      "sha256": "a30da3690c7267a18f2452ceec271b406829e42ca509823660f08c8539550110"
+    },
+    {
+      "name": "before-full-after.json",
+      "source": "/mouse65-artifacts/windows65-final-preflight/after.json",
+      "bytes": 519804,
+      "sha256": "28f48ce9f219f01bc13778da768f60e410b44b1ccb78a2d0f6a6e8d4b82bc194"
+    },
+    {
+      "source": "/mouse65-artifacts/windows65-integration/desktop/mouse-smoke-frames.cjs",
+      "bytes": 20239,
+      "sha256": "0336ed6d9815047659dcc3993e702954e414a58dc6e4a59ae698bf6c3e167cba"
+    }
+  ]
+}

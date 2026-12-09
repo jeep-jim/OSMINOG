@@ -1,0 +1,233 @@
+{
+  "schema": 1,
+  "base": "590ffcef4426a73d904ca66beedc3ec12a19218f",
+  "headStillBase": true,
+  "sourceCount": 2202,
+  "packagedCount": 622,
+  "rendererCount": 309,
+  "rendererExtraSourcesEqual": true,
+  "newRendererDependencies": [
+    "tools/mouse665-windows-fullscreen-evidence.py",
+    "tools/mouse665-windows-owner-evidence.py",
+    "tools/mouse-631-acceptance.py"
+  ],
+  "missingChangedSource": [],
+  "pythonFunctions": {
+    "tools/mouse665-windows-fullscreen-evidence.py": {
+      "unchangedFunctions": [
+        "load",
+        "rectangle",
+        "inside",
+        "image",
+        "point",
+        "shell_pixels",
+        "verify_capture",
+        "page_identities",
+        "native_views",
+        "inputs",
+        "header",
+        "simple_identities",
+        "jpeg_dimensions"
+      ],
+      "newFunctions": [
+        "drawer_controls"
+      ],
+      "boundedChangedFunctions": [
+        "drawer",
+        "verify"
+      ]
+    },
+    "tools/mouse665-windows-renderer-evidence.py": {
+      "unchangedFunctions": [
+        "load",
+        "ordinary_files",
+        "file_map",
+        "source_map",
+        "family",
+        "verify_manifest",
+        "rgba",
+        "same_color",
+        "at",
+        "decode",
+        "room_rectangle",
+        "inside",
+        "verify_room_scroll",
+        "verify_classic_header",
+        "verify_room_header",
+        "verify_room_capacity",
+        "panel_hash",
+        "verify_settings",
+        "verify_avatars",
+        "verify_room_raster",
+        "verify",
+        "main"
+      ],
+      "newFunctions": [
+        "verify_room_drawer"
+      ],
+      "boundedChangedFunctions": [
+        "verify_rooms"
+      ]
+    }
+  },
+  "nativeScenarioReverseDiffEqualsOriginal": true,
+  "oldSharedNodeTestsExactPrefixSha256": "fb34ee947fc79fc8caad83e631f3ef8eec2e4c1db0a4411b4142403b5e0aca29",
+  "onlyTwoWindowsCssRulesAdded": true,
+  "roomCaseCount": 20,
+  "roomCaseOrder": [
+    "ordinary-plus-zero-in-eight-outside-through-twelve-and-thirteenth-outside",
+    "ordinary-plus-reuses-empty-twelfth-pane",
+    "ordinary-plus-preserves-all-pins-and-splits-only-unpinned-sibling",
+    "five-real-plus-clicks-with-out-of-order-host-replies-retain-every-placement-and-latest-focus",
+    "pending-new-tab-cannot-cross-room-switch",
+    "cached-page-preview-list-grid-and-room-wording",
+    "twelve-visible-panes-outside-preview-close-and-native-viewport-preservation",
+    "ordinary-new-tab-and-outside-dismissal-preserve-table",
+    "light-dark-sidebar-screenshots-and-bounded-layout",
+    "right-edge-counter-with-one-tab-and-window-resize",
+    "zero-ninety-nine-one-hundred-counter-boundaries",
+    "outside-card-scroll-keeps-close-actions-light",
+    "outside-card-scroll-keeps-close-actions-dark",
+    "explicit-placement-fills-empty-pane-without-replacing-occupants",
+    "explicit-placement-adds-one-pane-under-twelve-and-preserves-pins",
+    "room-ownership-background-popup-and-stale-event-boundaries",
+    "serialized-production-room-bank-and-all-tab-ids-survive-shell-relaunch",
+    "english-controls-preserve-user-tab-title-and-custom-room-name",
+    "hundred-tab-header-placement-groups-favicon-compression-new-tab-reveal-and-real-drag",
+    "unsupported-platform-tab-strip-preserved"
+  ],
+  "unchangedAdapterPixelWorkflowSha256": {
+    "desktop/mouse-native/platform-windows.cc": "330987713fae0c0dee1dbff8c59dda2aa38c77ac7802570bd562938b880107ce",
+    "desktop/mouse-665-windows-input.cjs": "cdad51fa4029fe3b717c88da1997fe9fa6086b6e21b3e79460e28913d0857476",
+    "desktop/mouse-smoke-frames.cjs": "e5d401ab831ef9b1e279ae118d1dac1a1c92c102e844921d1f13a870ea4aa178",
+    "tools/mouse665-windows-owner-pixels.py": "e434c12482cd403069840b8362a155d922a0439b4511bf1cdeec23ca530cd10d",
+    "desktop/mouse/mac-polish.css": "e7d7519ef540773ec74519be970a6634ad5c217199a0c12022f2012855d867e9",
+    ".github/workflows/mouse-windows-ui65.yml": "ed4c7a78fe77f4f574e19a8858e8947ac06b98c54e390129a06c61e826f7b8d8"
+  },
+  "sourceMap": {
+    "desktop/mouse-665-windows-fullscreen-smoke.cjs": {
+      "before": {
+        "size": 40375,
+        "sha256": "b6f06a486b016e4e8b7089b2d961703bbf8588b6cc8c2acb70c9c917ba553cb8"
+      },
+      "after": {
+        "size": 44474,
+        "sha256": "b752a6d858b947f6cfdf9dcf47fffccf275d8ba6e7d64f7c0af00d1551d6066b"
+      },
+      "sourceBound": true,
+      "packagedRuntime": true,
+      "rendererBound": false
+    },
+    "desktop/mouse-room-tabs.test.cjs": {
+      "before": {
+        "size": 35933,
+        "sha256": "fb34ee947fc79fc8caad83e631f3ef8eec2e4c1db0a4411b4142403b5e0aca29"
+      },
+      "after": {
+        "size": 44832,
+        "sha256": "4b848898337d39c4f6e1dfdf69aa793458faa066a1ed7305eaa2e4008ea860d5"
+      },
+      "sourceBound": true,
+      "packagedRuntime": false,
+      "rendererBound": false
+    },
+    "desktop/mouse/room-tabs.css": {
+      "before": {
+        "size": 11346,
+        "sha256": "3f70f3b0ebb522322ef98a80e7d3da5116ff983b2706a63b4b2e540d2351db75"
+      },
+      "after": {
+        "size": 11555,
+        "sha256": "e6d203f92919cb4f1555189ee6beba27588668335062278a9670ebfc1a727008"
+      },
+      "sourceBound": true,
+      "packagedRuntime": true,
+      "rendererBound": true
+    },
+    "tools/mouse-room-tabs-ui-check.cjs": {
+      "before": {
+        "size": 48734,
+        "sha256": "903179e7b359abbef8fe1af3bb872fa317cb82f8fd6808b24f27399948f416a7"
+      },
+      "after": {
+        "size": 54444,
+        "sha256": "e9c47302bd19040108ddb85d1101a2a59a9cc4770c1784b81908e1a142e2e9ce"
+      },
+      "sourceBound": true,
+      "packagedRuntime": false,
+      "rendererBound": true
+    },
+    "tools/mouse665-windows-fullscreen-evidence.py": {
+      "before": {
+        "size": 34795,
+        "sha256": "e33299156895bdbaad02fbb8e118eae9a2bc884db55014f845ebf359f31ee0d2"
+      },
+      "after": {
+        "size": 39042,
+        "sha256": "baae13fb35503a1c0e42f34ab09b3696ef2e4c339a6cfd4dd210d38e60790517"
+      },
+      "sourceBound": true,
+      "packagedRuntime": false,
+      "rendererBound": true
+    },
+    "tools/mouse665-windows-renderer-evidence.py": {
+      "before": {
+        "size": 34864,
+        "sha256": "f47ba22680ef3545d59ee0eeb69f2f8a3a4876f506de8fcb451a0daaa52bf364"
+      },
+      "after": {
+        "size": 40384,
+        "sha256": "60f63ccab1bb530422fca78f93bccf4c521456d17af4854e67f0d9c1689cbfd6"
+      },
+      "sourceBound": true,
+      "packagedRuntime": false,
+      "rendererBound": true
+    },
+    "tools/mouse665-windows-renderer.cjs": {
+      "before": {
+        "size": 6413,
+        "sha256": "599037e9bfbb300925b2aa634c2cf2b5d2107e769fe3f4b0a0ea280e2fd26b86"
+      },
+      "after": {
+        "size": 6538,
+        "sha256": "e4c8c31e30845c0a630fcf90907faeb9a89255db9e444db8f57e2bb1dbbaf42c"
+      },
+      "sourceBound": true,
+      "packagedRuntime": false,
+      "rendererBound": true
+    },
+    "tools/test_mouse665_windows_owner_evidence.py": {
+      "before": {
+        "size": 25131,
+        "sha256": "fe9a27bf457b7c8e012b7a138dd88c3c4ca65b48a1f8558bd7bd5b4434df8f1d"
+      },
+      "after": {
+        "size": 29144,
+        "sha256": "0418a8e1c2a629a2cbc7ba50eb68f98d69288cdfc08de2a4450ca63c8efe87ea"
+      },
+      "sourceBound": true,
+      "packagedRuntime": false,
+      "rendererBound": false
+    },
+    "tools/test_mouse665_windows_renderer_evidence.py": {
+      "before": {
+        "size": 20982,
+        "sha256": "29dc1d5d54ccc2c541e1fabd0bf21747452ce7dac86cab355104151c669d3dcf"
+      },
+      "after": {
+        "size": 26293,
+        "sha256": "312921bc70825bbc99fed871858a9f0640ab8717180cab46d0958c1bec3415f1"
+      },
+      "sourceBound": true,
+      "packagedRuntime": false,
+      "rendererBound": false
+    }
+  },
+  "limits": [
+    "Source/static closure only; actual installed Windows and actual Chromium remain pending",
+    "Native compiled outputs are still checked by the unchanged Windows package/native gate"
+  ],
+  "sharedProducerReverseWindowsAdditionsEqualsOriginal590": true,
+  "sharedProbeExactMacA0BytesSha256": "5bb716a2d3dccc738fc03953e8ea8ef432b61dfb4e4a9e7707640f45492705d6",
+  "sharedProbeIntegration": "Keep the single existing Mac19 drawerSurfaceReadback function unchanged; this Windows port adds the exact same function. New reads/ledger calls remain guarded by rendererPlatform===win32 on baseline590."
+}

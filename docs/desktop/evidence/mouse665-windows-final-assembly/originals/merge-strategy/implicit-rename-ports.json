@@ -1,0 +1,27 @@
+[
+  {
+    "path": "desktop/mouse-665-windows-fullscreen-smoke.cjs",
+    "defaultStatus": "windows-only",
+    "windowsBlob": "b854b9770c0dc5b04b2b69b8e6b799881ffccd57",
+    "defaultMergedBlob": "3ec8b612c02117744b45f392005fcb3743392a8b",
+    "noRenamesKeepsWindowsExact": true,
+    "diffPath": "/mouse65-artifacts/source19-windows-merge-strategy/implicit-rename-ports/desktop/mouse-665-windows-fullscreen-smoke.cjs.diff",
+    "diffBytes": 5762,
+    "hunks": [
+      "@@ -68,13 +68,27 @@ function assertHeader(value,count,{single=true,placed=12}={}){"
+    ]
+  },
+  {
+    "path": "tools/mouse665-windows-fullscreen-evidence.py",
+    "defaultStatus": "windows-only",
+    "windowsBlob": "a078640a38bd0a3d1542f755085d065412d7c42d",
+    "defaultMergedBlob": "d7172e911a1f5232c3f032a33824e979e621f7eb",
+    "noRenamesKeepsWindowsExact": true,
+    "diffPath": "/mouse65-artifacts/source19-windows-merge-strategy/implicit-rename-ports/tools/mouse665-windows-fullscreen-evidence.py.diff",
+    "diffBytes": 4582,
+    "hunks": [
+      "@@ -251,7 +251,46 @@ def header(value, count, single=True):",
+      "@@ -261,6 +300,16 @@ def drawer(value):"
+    ]
+  }
+]

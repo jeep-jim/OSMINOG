@@ -1,0 +1,29 @@
+{
+  "schema": 1,
+  "base": "73ecf5d1a6d61be4b9db24b8ee6463084bc28de2",
+  "command": [
+    "python",
+    "-B",
+    "-m",
+    "unittest",
+    "-v",
+    "test_mouse665_windows_native_contracts.Windows65NativeContracts.test_windows_643_current_fade_rejects_changed_identity_paint_weight_and_stops",
+    "test_mouse665_windows_native_contracts.Windows65NativeContracts.test_windows_643_fade_scope_preserves_legacy_predicate_and_native_geometry",
+    "test_mouse665_windows_native_contracts.Windows65NativeContracts.test_windows_643_hover_uses_the_same_trusted_current_fade_contract",
+    "test_mouse665_windows_native_contracts.Windows65NativeContracts.test_windows_643_retained_fade_preserves_original_raw_counterexample",
+    "test_mouse665_windows_native_contracts.Windows65NativeContracts.test_windows_65_css_stays_distinct_from_retained_64_receipts",
+    "test_mouse665_windows_native_contracts.Windows65NativeContracts.test_windows_643_view_sync_bridge_refuses_missing_or_early_gesture_notification"
+  ],
+  "cwd": "/mouse65-artifacts/windows65-polish-fixture/tools",
+  "startedAt": "2026-12-08T15:34:09.816212+00:00",
+  "elapsedSeconds": 0.318,
+  "returncode": 1,
+  "log": {
+    "bytes": 1872,
+    "sha256": "daa4cbe37b9144d4e35636082ffae7a36d1c3a490f237e97f1424ca905147208"
+  },
+  "methodsSelected": 6,
+  "wholePreflight": false,
+  "actualNative": false,
+  "rerun": false
+}
