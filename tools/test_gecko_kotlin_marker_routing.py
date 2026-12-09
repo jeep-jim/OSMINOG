@@ -21,14 +21,21 @@ args = parser.parse_args()
 DIST = args.gradle_root.resolve(strict=True)
 INIT = args.init_script.resolve(strict=True)
 ROOT = args.output_dir.absolute()
-INIT_SHA = 'a89e0bedefbec4c1af8d275d1ced6ce313338bb2fc3e278d07b3a7c6f166d146'
+INIT_SHA = 'effc441b19f8a45ab712755ca62f958a504c44cb9f74e11ca7f093d45533d273'
 assert (DIST / 'bin/gradle').is_file() and (DIST / 'lib/gradle-launcher-9.8.1.jar').is_file()
 assert hashlib.sha256(INIT.read_bytes()).hexdigest() == INIT_SHA
 assert not ROOT.exists() and not ROOT.is_symlink()
 ROOT.mkdir(mode=0o700)
 requests = []
-payloads = {}
+payloads = {'portal': {}, 'central': {}, 'google': {}}
 current_case = None
+NEW_MARKERS = (
+    ('serialization', 'org.jetbrains.kotlin.plugin.serialization', '2.4.10', '2.4.11'),
+    ('dependency-analysis', 'com.autonomousapps.dependency-analysis', '3.20.0', '3.20.1'),
+    ('spotless', 'com.diffplug.spotless', '8.10.3', '8.10.4'),
+    ('compose', 'org.jetbrains.kotlin.plugin.compose', '2.4.21', '2.4.22'),
+    ('ksp', 'com.google.devtools.ksp', '2.3.12', '2.3.13'),
+)
 
 
 def pom(group, name, version, dependency=None):
@@ -40,15 +47,15 @@ def pom(group, name, version, dependency=None):
         f'<packaging>{package}</packaging>{dep}</project>').encode()
 
 
-def module(group, name, version, jar=None, dependency=None):
+def module(group, name, version, jar=None, dependency=None, repository='portal'):
     stem = group.replace('.', '/') + '/' + name + '/' + version + '/' + name + '-' + version
     entries = {stem + '.pom': pom(group, name, version, dependency)}
     if jar is not None:
         entries[stem + '.jar'] = jar
     for path, data in entries.items():
-        payloads[path] = data
-        payloads[path + '.sha1'] = hashlib.sha1(data).hexdigest().encode()
-        payloads[path + '.sha256'] = hashlib.sha256(data).hexdigest().encode()
+        payloads[repository][path] = data
+        payloads[repository][path + '.sha1'] = hashlib.sha1(data).hexdigest().encode()
+        payloads[repository][path + '.sha256'] = hashlib.sha256(data).hexdigest().encode()
 
 
 class Handler(http.server.BaseHTTPRequestHandler):
@@ -66,8 +73,8 @@ class Handler(http.server.BaseHTTPRequestHandler):
         repository, path = parts if len(parts) == 2 else ('invalid', '')
         status = 429 if repository == 'central' else 404
         data = b''
-        if repository == 'portal' and path in payloads:
-            status, data = 200, payloads[path]
+        if path in payloads.get(repository, {}):
+            status, data = 200, payloads[repository][path]
         assert len(requests) < 4096
         requests.append({'case': current_case, 'method': self.command, 'repository': repository,
                          'path': path, 'status': status, 'monotonicNanos': time.monotonic_ns()})
@@ -163,7 +170,8 @@ subprocess.run(['java', '-cp', str(DIST / 'lib' / '*'), 'org.codehaus.groovy.too
 jar = io.BytesIO()
 with zipfile.ZipFile(jar, 'w') as archive:
     archive.writestr('mouse/fixture/MarkerPlugin.class', (classes / 'mouse/fixture/MarkerPlugin.class').read_bytes())
-    for plugin in ('org.gradle.kotlin.kotlin-dsl', 'fixture.other'):
+    for plugin in ('org.gradle.kotlin.kotlin-dsl', 'fixture.other', 'com.android.lint',
+                   *(row[1] for row in NEW_MARKERS)):
         archive.writestr('META-INF/gradle-plugins/' + plugin + '.properties', 'implementation-class=mouse.fixture.MarkerPlugin\n')
 for version in ('6.7.6', '6.7.7'):
     implementation = ('org.gradle.kotlin', 'gradle-kotlin-dsl-plugins', version)
@@ -171,6 +179,15 @@ for version in ('6.7.6', '6.7.7'):
     module('org.gradle.kotlin.kotlin-dsl', 'org.gradle.kotlin.kotlin-dsl.gradle.plugin', version, dependency=implementation)
 module('fixture.implementation', 'other-plugin', '1.0', jar=jar.getvalue())
 module('fixture.other', 'fixture.other.gradle.plugin', '1.0', dependency=('fixture.implementation', 'other-plugin', '1.0'))
+for name, plugin, version, changed_version in NEW_MARKERS:
+    implementation = ('fixture.implementation', name + '-plugin', '1.0')
+    module(*implementation, jar=jar.getvalue(), repository='central')
+    for candidate_version in (version, changed_version):
+        module(plugin, plugin + '.gradle.plugin', candidate_version, dependency=implementation)
+google_implementation = ('fixture.implementation', 'android-lint-plugin', '1.0')
+module(*google_implementation, jar=jar.getvalue(), repository='google')
+module('com.android.lint', 'com.android.lint.gradle.plugin', '9.4.1',
+       dependency=google_implementation, repository='google')
 server = http.server.ThreadingHTTPServer(('127.0.0.1', 0), Handler)
 server.daemon_threads = True
 thread = threading.Thread(target=server.serve_forever, daemon=True)
@@ -187,6 +204,31 @@ try:
     assert not any(r['repository'] in ('google', 'central') for r in positive['requests'])
     assert any(r['repository'] == 'portal' and r['path'].endswith('.pom') and r['status'] == 200 for r in positive['requests'])
     assert any(r['repository'] == 'portal' and r['path'].endswith('.jar') and r['status'] == 200 for r in positive['requests'])
+    for name, plugin, version, changed_version in NEW_MARKERS:
+        result, output = run_case(name + '-root-and-included', plugin, version, True, server.server_port)
+        results.append(result)
+        assert result['exitCode'] == 0
+        assert 'MOUSE_SYNTHETIC_PLUGIN_APPLIED ' + name + '-root-and-included' in output
+        assert 'MOUSE_SYNTHETIC_PLUGIN_APPLIED included' in output
+        assert '"settingsRoot":"included"' in output
+        marker_prefix = plugin.replace('.', '/') + '/' + plugin + '.gradle.plugin/'
+        marker_requests = [r for r in result['requests'] if r['path'].startswith(marker_prefix)]
+        assert marker_requests and all(r['repository'] == 'portal' for r in marker_requests)
+        implementation_prefix = 'fixture/implementation/' + name + '-plugin/'
+        implementation_requests = [r for r in result['requests'] if r['path'].startswith(implementation_prefix)]
+        assert any(r['repository'] == 'central' and r['status'] == 200 and r['path'].endswith('.jar')
+                   for r in implementation_requests)
+        assert not any(r['repository'] == 'portal' for r in implementation_requests)
+        negative, output = run_case(name + '-different-version', plugin, changed_version, False, server.server_port)
+        results.append(negative)
+        assert negative['exitCode'] != 0
+        assert any(r['repository'] == 'central' and r['status'] == 429 for r in negative['requests'])
+        assert not any(r['repository'] == 'portal' for r in negative['requests'])
+    google, output = run_case('google-android-lint-unchanged', 'com.android.lint', '9.4.1', True, server.server_port)
+    results.append(google)
+    assert google['exitCode'] == 0
+    assert any(r['repository'] == 'google' and r['status'] == 200 for r in google['requests'])
+    assert not any(r['repository'] in ('central', 'portal') for r in google['requests'])
     for name, plugin, version in [('different-version', 'org.gradle.kotlin.kotlin-dsl', '6.7.7'), ('different-module', 'fixture.other', '1.0')]:
         result, output = run_case(name, plugin, version, False, server.server_port)
         results.append(result)
@@ -200,7 +242,7 @@ try:
                'fixtureSourceSha256': hashlib.sha256(Path(__file__).read_bytes()).hexdigest(),
                'realPluginRuntimeVerified': False, 'nativeCompiled': False, 'fullAcceptance': False, 'results': results}
     (ROOT / 'fixture-receipt.json').write_text(json.dumps(receipt, indent=2) + '\n')
-    print('FIXTURE VERIFIED: exact coordinates bypass Central; other requests retain 429 failure.', flush=True)
+    print('FIXTURE VERIFIED: six exact markers use Portal; ordinary implementations retain Central; Android retains Google; other markers/versions retain 429 failure.', flush=True)
 finally:
     (ROOT / 'requests.json').write_text(json.dumps(requests, indent=2) + '\n')
     (ROOT / 'partial-results.json').write_text(json.dumps(results, indent=2) + '\n')

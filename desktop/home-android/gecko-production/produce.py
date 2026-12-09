@@ -37,6 +37,14 @@ TARGETS = {
     "x86_64": ("x86_64-linux-android", 2, 62, "native_x86_64", "X86_64"),
 }
 ABIS = sorted(TARGETS)
+PLUGIN_MARKER_VERSIONS = {
+    "org.gradle.kotlin.kotlin-dsl": "6.7.6",
+    "org.jetbrains.kotlin.plugin.serialization": "2.4.10",
+    "com.autonomousapps.dependency-analysis": "3.20.0",
+    "com.diffplug.spotless": "8.10.3",
+    "org.jetbrains.kotlin.plugin.compose": "2.4.21",
+    "com.google.devtools.ksp": "2.3.12",
+}
 
 
 def require(value, message):
@@ -448,26 +456,44 @@ def configure(source, state, evidence):
 
 
 def retryable_dependency_failure(evidence, label):
-    # Retry only the observed marker failure. A missing/partial/large report,
-    # another build failure, an interrupted process or any proof forbids retry.
+    # Retry a terminal failure only for a verified pinned plugin marker whose
+    # exact POM request returned HTTP 429 at a configured repository. Missing
+    # versions, other failures, interrupted processes and existing proof fail.
     if (evidence / "gradle-dependencies.json").exists():
         return False
     try:
         log = evidence / (label + ".log")
         phase = json.loads((evidence / ("phase-" + label + ".json")).read_text())
         size = log.stat().st_size
-        if (not phase.get("finished") or type(phase.get("exitCode")) is not int
+        if (phase.get("finished") is not True or type(phase.get("exitCode")) is not int
                 or phase["exitCode"] <= 0 or size > 2 * MIB or phase.get("logBytes") != size):
             return False
         text = log.read_text(errors="replace")
     except (OSError, ValueError, KeyError):
         return False
-    message = "Plugin [id: 'org.gradle.kotlin.kotlin-dsl', version: '6.7.6'] was not found in any of the following sources:"
     summaries = re.findall(r"(?ms)^\* What went wrong:\s*\n(.*?)(?=^\* Try:|^\* Exception is:)", text)
+    if len(summaries) != 1:
+        return False
+    match = re.match(r"Plugin \[id: '([A-Za-z0-9_.-]+)', version: '([A-Za-z0-9_.+-]+)'\] "
+                     r"was not found in any of the following sources:", summaries[0].lstrip())
+    if match is None:
+        return False
+    plugin, version = match.groups()
+    if PLUGIN_MARKER_VERSIONS.get(plugin) != version:
+        return False
+    message = match.group(0)
+    module = plugin + ".gradle.plugin"
+    coordinate = plugin + ":" + module + ":" + version
+    marker_path = plugin.replace(".", "/") + "/" + module + "/" + version + "/" + module + "-" + version + ".pom"
+    endpoints = ("https://maven.mozilla.org/maven2/", "https://maven.google.com/",
+                 "https://repo.maven.apache.org/maven2/", "https://plugins.gradle.org/m2/")
+    expected_urls = {endpoint + marker_path for endpoint in endpoints}
+    throttled_urls = re.findall(r"(?m)^Failed to get resource: (?:GET|HEAD)\. \[HTTP 429: (https://[^\s\]]+)\]$", text)
+    matching_throttle = any(url.removesuffix(")") in expected_urls for url in throttled_urls)
     return (re.findall(r"(?m)^FAILURE: (.*)$", text) == ["Build failed with an exception."]
-            and len(summaries) == 1 and summaries[0].lstrip().startswith(message)
+            and matching_throttle
             and "org.gradle.api.plugins.UnknownPluginException: " + message in text
-            and "org.gradle.kotlin.kotlin-dsl:org.gradle.kotlin.kotlin-dsl.gradle.plugin:6.7.6" in text
+            and coordinate in summaries[0]
             and "TaskSelectionException" not in text and "BUILD FAILED" in text)
 
 
@@ -510,11 +536,11 @@ def dependencies(source, state, evidence):
             attempts.append(row)
             if failure is None or ordinal == 3 or not row["retryablePluginMarkerFailure"]:
                 break
-            backoff = 10 * ordinal
+            backoff = 60 * ordinal
             if deadline - time.monotonic() <= backoff + 10:
                 break
             row["backoffSeconds"] = backoff
-            print("Retrying the same Kotlin DSL 6.7.6 marker resolution after " + str(backoff)
+            print("Retrying the same pinned Gradle plugin marker after HTTP 429 and " + str(backoff)
                   + " seconds; original failure and HTTP diagnostics retained", flush=True)
             time.sleep(backoff)
         if failure is not None:
