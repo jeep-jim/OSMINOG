@@ -16,6 +16,7 @@ static void cancelMouseScroll();
 static void clearMouseSamplerEscape(const char* reason);
 static void expireMouseSamplerEscape();
 static void markMouseSamplerEscapePost(CGEventRef event);
+static void markMouseSamplerSelectionPost(CGEventRef event);
 static bool mouseSamplerEscapeRecordingActive();
 #include <initializer_list>
 static __weak NSWindow* mouseWindow=nil;
@@ -610,7 +611,7 @@ static napi_value testClick(napi_env e,napi_callback_info info){
  // Preserve the original source, three-event sequence and single post of
  // each event. Only retain immutable references here; format diagnostics
  // after the whole sequence, without a delay, retry or focus operation.
- for(CGEventType type : {kCGEventMouseMoved,kCGEventLeftMouseDown,kCGEventLeftMouseUp}){CGEventRef event=CGEventCreateMouseEvent(nullptr,type,p,kCGMouseButtonLeft);if(event){CGEventSetIntegerValueField(event,kCGMouseEventClickState,1);CGEventPost(kCGHIDEventTap,event);if(observe)emitted[emittedIndex]=(CGEventRef)CFRetain(event);CFRelease(event);}emittedIndex++;}
+ for(CGEventType type : {kCGEventMouseMoved,kCGEventLeftMouseDown,kCGEventLeftMouseUp}){CGEventRef event=CGEventCreateMouseEvent(nullptr,type,p,kCGMouseButtonLeft);if(event){CGEventSetIntegerValueField(event,kCGMouseEventClickState,1);markMouseSamplerSelectionPost(event);CGEventPost(kCGHIDEventTap,event);if(observe)emitted[emittedIndex]=(CGEventRef)CFRetain(event);CFRelease(event);}emittedIndex++;}
  if(observe){
   size_t index=0;for(CGEventType requested : {kCGEventMouseMoved,kCGEventLeftMouseDown,kCGEventLeftMouseUp}){
    CGEventRef event=emitted[index++];CGPoint point=event?CGEventGetLocation(event):p;

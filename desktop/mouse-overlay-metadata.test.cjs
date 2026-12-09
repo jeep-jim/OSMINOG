@@ -140,7 +140,7 @@ function fixture(options={}){
  const panels=[{id:'a',x:0,y:50,width:400,height:300}],browser={tabs:new Map([['a',page]]),providers:new Map(),make(){},layout(next){layouts++;page.visible=next.some(panel=>panel.id==='a');view.setVisible(page.visible);}};
  const gate=new OverlayGate(browser,win);browser.layout(panels);
  const N={platform:options.platform||'darwin',overlay:async state=>{calls.push({...state});return gate.set(state);}},context={document,MutationObserver,HTMLSelectElement:class{},innerWidth:1200,innerHeight:800,Event:class{constructor(type,options={}){Object.assign(this,{type,...options});}}};vm.createContext(context);vm.runInContext(fs.readFileSync('mouse/overlays.js','utf8'),context);
- const overlays=context.createMouseOverlays({N,restore(){restores++;browser.layout(panels);},error:error=>errors.push(error),preservePages:options.preservePages});
+ const overlays=context.createMouseOverlays({N,restore(){restores++;browser.layout(panels);},error:error=>errors.push(error),prepare:options.prepare,preservePages:options.preservePages});
  const labels={tab:document.createElement('span'),pane:document.createElement('span'),progress:document.createElement('span')};document.body.append(...Object.values(labels));
  const model={ready:true,desktopId:'desk-3',switching:false,state:{tabs:[{id:'a',title:'First',loading:false,internal:false}]},slots:{p1:'a'},aiId:'',aiPreviewId:''};
  const previewNodes=new Map(['#ai-preview-pane','#ai-panel','#ai-preview-title','[data-action=ai-preview-back]','[data-action=ai-preview-forward]'].map(selector=>[selector,document.createElement('span')])),previewClasses=new Set();previewNodes.get('#ai-panel').classList={toggle(name,on){if(previewClasses.has(name)===on)return;on?previewClasses.add(name):previewClasses.delete(name);previewNodes.get('#ai-panel').setAttribute('class',[...previewClasses].join(' '));}};document.body.append(...previewNodes.values());
@@ -149,7 +149,7 @@ function fixture(options={}){
  const source=fs.readFileSync('mouse/browser.js','utf8'),begin=source.indexOf('function receiveState('),end=source.indexOf('N.onState(receiveState)',begin),preview=source.indexOf('function syncAIPreview('),previewEnd=source.indexOf('function applySide(',preview),receiver=source.slice(source.indexOf('function createStateReceiver('),source.indexOf('\n const settingsOverlay'));assert.ok(begin>=0&&end>begin&&preview>=0&&previewEnd>preview);vm.runInContext(receiver+'\nstateReceiver.init(m.state,m.desktopId);\n'+source.slice(preview,previewEnd)+'\n'+source.slice(begin,end),context);context.syncAIPreview();
  async function flush(){for(let i=0;i<12;i++)await Promise.resolve();assert.deepEqual(errors,[]);}
  function reset(){calls.length=0;mutations.length=0;restores=layouts=metadataRenders=0;}
- return{document,view,page,win,gate,overlays,model,labels,calls,mutations,receive:state=>context.receiveState({...state,snapshot:{epoch:'unit-overlay',revision:++revision}}),js:script=>vm.runInContext(script,context),flush,reset,counts:()=>({restores,layouts,metadataRenders}),async ready(){await flush();reset();}};
+ return{context,document,view,page,win,gate,overlays,model,labels,calls,mutations,receive:state=>context.receiveState({...state,snapshot:{epoch:'unit-overlay',revision:++revision}}),js:script=>vm.runInContext(script,context),flush,reset,counts:()=>({restores,layouts,metadataRenders}),async ready(){await flush();reset();}};
 }
 
 test('the retained Settings language loop selects the real production RU and EN rows and preserves the native barrier',async()=>{
@@ -285,4 +285,76 @@ test('Mac and Windows Nora wait for the existing transparent compositor ACK whil
   surface.resolve();assert.equal(await opening,true);await f.flush();assert.equal(dialog.open,true);assert.equal(f.overlays.active(),true);assert.equal(f.overlays.blocksPages(),false);assert.equal(f.view.visible,true);assert.equal(f.page,page);assert.ok(f.calls.every(call=>call.blocked===false));
   dialog.close();await f.flush();assert.equal(dialog.getAttribute('data-native-page-overlay'),null);assert.equal(f.view.visible,true);assert.deepEqual(f.win.contentView.children,roots);assert.equal(f.overlays.active(),false);
  }
+});
+
+
+// Execute the production Nora opening and production overlay service together.
+// A showLive spy cannot expose awaits before the real preservePages request.
+async function noraOpeningOrderFixture(platform,{throwRender=false}={}){
+ const prepare=deferred(),native=deferred(),motion=deferred(),calls=[],errors=[];
+ const f=fixture({platform,prepare:()=>{calls.push('prepare');return prepare.promise;},preservePages:()=>{calls.push('native-request');return native.promise.then(value=>{calls.push('native-ack');return value;});}});await f.ready();
+ const tray=f.document.createElement('dialog'),content=f.document.createElement('section'),button=f.document.createElement('button');tray.id='desktop-tray';tray.hidden=true;content.inert=true;tray.append(content);f.document.body.append(tray,button);await f.flush();f.reset();
+ const original={page:f.page,view:f.view,roots:f.win.contentView.children.slice()};
+ const ctx={opening:false,closeReady:true,epoch:0,livePresentation:true,beforeOpen:null,gesture:{ready:Promise.resolve()},tray,content,button,m:{state:{desktops:{name:'before'}}},state:{items:[]},
+  showLive:(dialog,options)=>f.overlays.show(dialog,options),
+  motion:{prepareLive(){calls.push('prepare-cards');assert.equal(tray.open,false);assert.equal(content.inert,true);let held=true;return(commit=false)=>{if(held){held=false;calls.push(commit?'commit-cards':'cancel-cards');}};},open(){calls.push('motion');assert.equal(tray.open,true);return motion.promise;}},
+  render(next,options){assert.equal(options.nativeLayout,false);calls.push('render '+next.name);if(throwRender)throw Error('Card render failed');content.textContent=next.name;},
+  refreshPreviews:()=>calls.push('previews'),backdrop:{show(){assert.fail('Live Nora must not capture pages');}},
+  close:async()=>{calls.push('close');f.context.epoch++;f.context.opening=false;tray.hidden=true;content.inert=true;if(tray.open)tray.close();},
+  status:message=>errors.push(message)};
+ Object.assign(f.context,ctx);
+ const source=fs.readFileSync('mouse/desktops.js','utf8'),start=source.indexOf(' async function open(){'),end=source.indexOf('\n function clearPreviewDOM',start);assert.ok(start>=0&&end>start);
+ f.js(source.slice(start,end)+'\nglobalThis.openNoraForOrderTest=open;');
+ return{...f,tray,content,button,calls,errors,original,prepare,native,motion,open:()=>f.context.openNoraForOrderTest()};
+}
+function assertOpeningPages(f){
+ assert.equal(f.page,f.original.page);assert.equal(f.view,f.original.view);assert.equal(f.page.visible,true);assert.equal(f.view.visible,true);assert.deepEqual(f.win.contentView.children,f.original.roots);assert.equal(f.gate.blocked,false);
+}
+test('Nora card preparation starts after the actual native request and retains the full ACK and fresh render',async()=>{
+ for(const platform of ['darwin','win32']){
+  const f=await noraOpeningOrderFixture(platform),opening=f.open();await f.flush();
+  assert.deepEqual(f.calls,['prepare'],'The awaited overlay preparation must precede both native layout and card work');
+  assert.equal(f.tray.open,false);assert.equal(f.content.inert,true);assertOpeningPages(f);
+  f.prepare.resolve();await f.flush();
+  assert.deepEqual(f.calls,['prepare','native-request','prepare-cards','render before']);
+  assert.equal(f.overlays.active(),true);assert.equal(f.overlays.blocksPages(),false);assert.equal(f.tray.getAttribute('data-native-page-overlay'),'true');
+  assert.equal(f.tray.open,false,'Starting native layout is not its acknowledgement');assert.equal(f.calls.includes('motion'),false);assertOpeningPages(f);
+  f.context.m.state.desktops={name:'latest during ACK'};f.native.resolve();await f.flush();
+  assert.deepEqual(f.calls,['prepare','native-request','prepare-cards','render before','native-ack','commit-cards','render latest during ACK','motion']);
+  assert.equal(f.content.textContent,'latest during ACK');assert.equal(f.tray.open,true);assert.equal(f.button.getAttribute('aria-expanded'),'true');assert.equal(f.calls.includes('previews'),false);assertOpeningPages(f);
+  f.motion.resolve(true);await opening;await f.flush();assert.equal(f.calls.at(-1),'previews');assert.equal(f.context.opening,false);
+  f.tray.close();await f.flush();assert.equal(f.overlays.active(),false);assert.equal(f.tray.getAttribute('data-native-page-overlay'),null);assertOpeningPages(f);
+ }
+});
+test('Nora preparation cancellation, native rejection and card throws release the existing owner without late modal motion',async()=>{
+ for(const platform of ['darwin','win32'])for(const outcome of ['cancel-before-native','cancel','detach','reject','render-throw','render-throw-late-reject']){
+  const f=await noraOpeningOrderFixture(platform,{throwRender:outcome.startsWith('render-throw')}),opening=f.open();await f.flush();
+  assert.deepEqual(f.calls,['prepare']);
+  if(outcome==='cancel-before-native'){f.context.epoch++;f.context.opening=false;f.tray.hidden=true;}
+  f.prepare.resolve();await f.flush();
+  if(outcome==='cancel-before-native'){
+   await opening;assert.deepEqual(f.calls,['prepare']);assert.equal(f.overlays.active(),false);assertOpeningPages(f);continue;
+  }
+  assert.equal(f.calls.includes('native-request'),true);assert.equal(f.calls.includes('prepare-cards'),true);assert.equal(f.tray.open,false);
+  if(outcome==='cancel'){f.context.epoch++;f.context.opening=false;f.tray.hidden=true;}
+  if(outcome==='detach'){f.tray.remove();await f.flush();}
+  if(outcome==='reject')f.native.reject(Error('Native compositor failed'));else if(!outcome.startsWith('render-throw'))f.native.resolve();
+  await opening;await f.flush();
+  assert.equal(f.calls.includes('motion'),false);assert.equal(f.calls.includes('commit-cards'),false);assert.equal(f.calls.includes('previews'),false);assert.equal(f.calls.filter(value=>value==='cancel-cards').length,1);
+  assert.equal(f.tray.open,false);assert.equal(f.tray.getAttribute('data-native-page-overlay'),null);assert.equal(f.overlays.active(),false);assert.equal(f.overlays.blocksPages(),false);assertOpeningPages(f);
+  assert.deepEqual(f.errors,outcome==='reject'?['Native compositor failed']:outcome.startsWith('render-throw')?['Card render failed']:[]);
+  // The card throw can reject show() while its original native request is still
+  // pending. Its eventual acknowledgement cannot recreate a released owner.
+  if(outcome.startsWith('render-throw')){if(outcome==='render-throw-late-reject')f.native.reject(Error('Late native rejection'));else f.native.resolve();await f.flush();assert.equal(f.tray.open,false);assert.equal(f.overlays.active(),false);assert.equal(f.calls.includes('motion'),false);assertOpeningPages(f);}
+ }
+});
+test('ordinary overlays ignore Nora preparation and unrelated live avatars keep their existing ACK path',async()=>{
+ for(const platform of ['darwin','win32','linux']){
+  let native=0,prepared=0;const f=fixture({platform,preservePages:async()=>{native++;}});await f.ready();const dialog=f.document.createElement('dialog');dialog.id='ordinary-dialog';f.document.body.append(dialog);
+  await f.overlays.show(dialog,{prepareContent:()=>prepared++});await f.flush();assert.equal(prepared,0);assert.equal(native,0);assert.equal(dialog.open,true);assert.equal(f.gate.blocked,true);assert.equal(f.view.visible,false);
+  dialog.close();await f.flush();assert.equal(f.view.visible,true);
+ }
+ const native=deferred();let requests=0;const f=fixture({platform:'darwin',preservePages:()=>{requests++;return native.promise;}});await f.ready();const avatar=f.document.createElement('dialog');avatar.id='mouse-avatar-picker';f.document.body.append(avatar);
+ const opening=f.overlays.show(avatar);await f.flush();assert.equal(requests,1);assert.equal(avatar.open,false);assert.equal(f.view.visible,true);
+ native.resolve();assert.equal(await opening,true);await f.flush();assert.equal(avatar.open,true);assert.equal(f.view.visible,true);avatar.close();await f.flush();assert.equal(f.overlays.active(),false);
 });

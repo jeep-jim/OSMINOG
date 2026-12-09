@@ -1,6 +1,7 @@
 // Installed65 notebook diagnosis only. Two public listen-only, per-PID taps
-// observe just the original tagged Escape pair. A process-route observation
-// does not establish that AppKit's helper handled a key or tore down its loupe.
+// observe just the original tagged Escape pair or selection move/down/up.
+// A process-route observation does not establish that AppKit's helper handled
+// an event or tore down its loupe. This never changes the original event timing.
 #include "sampler-escape-policy.h"
 #include <string>
 static MouseSamplerEscapePolicy mouseSamplerEscape;
@@ -36,7 +37,8 @@ static void expireMouseSamplerEscape(){
 }
 static void noteMouseSamplerEscapePhase(uint64_t serial,int phase){
  if(!mouseSamplerEscape.armed||serial!=mouseColorSamplerRequestSerial)return;
- mouseSamplerEscape.phase(serial,phase,samplerEscapeWallTime(),samplerEscapeUptime());
+ mouseSamplerEscape.phase(serial,phase,samplerEscapeWallTime(),samplerEscapeUptime(),NSEvent.pressedMouseButtons,
+  CGEventSourceButtonState(kCGEventSourceStateCombinedSessionState,kCGMouseButtonLeft),NSApp.active,mouseWindow&&mouseWindow.keyWindow);
 }
 static CGEventRef observeMouseSamplerEscape(CGEventTapProxy,CGEventType type,CGEventRef event,void* context){
  auto* observer=static_cast<MouseSamplerEscapeTap*>(context);
@@ -44,15 +46,18 @@ static CGEventRef observeMouseSamplerEscape(CGEventTapProxy,CGEventType type,CGE
  if(type==kCGEventTapDisabledByUserInput){observer->disabledUserInput=true;return event;}
  expireMouseSamplerEscape();
  if(!mouseSamplerEscape.armed||!event)return event;
- // Check the unique tag before looking at any key or raw PID fields. No text,
- // unrelated keys, window titles or other-process event details are retained.
+ // Check the unique tag before looking at any key, point or raw PID fields.
+ // No text, unrelated events, window titles or other-process data are retained.
  const uint64_t token=static_cast<uint64_t>(CGEventGetIntegerValueField(event,kCGEventSourceUserData));
  if(token!=mouseSamplerEscape.token)return event;
- MouseSamplerEscapeRow row;row.type=type;row.keyCode=static_cast<int>(CGEventGetIntegerValueField(event,kCGKeyboardEventKeycode));
+ MouseSamplerEscapeRow row;row.type=type;
+ if(mouseSamplerEscape.selectionClick){const CGPoint point=CGEventGetLocation(event);row.screenX=point.x;row.screenY=point.y;}
+ else row.keyCode=static_cast<int>(CGEventGetIntegerValueField(event,kCGKeyboardEventKeycode));
  row.timestamp=CGEventGetTimestamp(event);row.flags=CGEventGetFlags(event);
  row.sourcePid=CGEventGetIntegerValueField(event,kCGEventSourceUnixProcessID);row.targetPid=CGEventGetIntegerValueField(event,kCGEventTargetUnixProcessID);
  row.at=samplerEscapeWallTime();row.callbackEntered=mouseColorSamplerLifetime.callbackEntered;row.releaseQueued=mouseColorSamplerLifetime.releaseQueued;
  row.releaseTurnReached=mouseColorSamplerLifetime.releaseTurnReached;row.samplerActive=mouseColorSamplerActive;
+ row.stateObserved=true;row.pressedMouseButtons=NSEvent.pressedMouseButtons;row.primaryDown=CGEventSourceButtonState(kCGEventSourceStateCombinedSessionState,kCGMouseButtonLeft);row.appActive=NSApp.active;row.keyWindow=mouseWindow&&mouseWindow.keyWindow;
  mouseSamplerEscape.observe(observer->role,mouseColorSamplerRequestSerial,token,row,samplerEscapeUptime());return event;
 }
 // This hook runs inside the existing two-event testKey loop. It only adds the
@@ -61,6 +66,18 @@ static CGEventRef observeMouseSamplerEscape(CGEventTapProxy,CGEventType type,CGE
 static void markMouseSamplerEscapePost(CGEventRef event){
  if(!mouseSamplerEscape.armed||!event)return;
  const uint64_t token=mouseSamplerEscape.post(mouseColorSamplerRequestSerial,CGEventGetType(event),static_cast<int>(CGEventGetIntegerValueField(event,kCGKeyboardEventKeycode)),CGEventGetFlags(event),CGEventGetTimestamp(event),samplerEscapeWallTime(),samplerEscapeUptime());
+ if(!token)return;
+ auto& row=mouseSamplerEscape.posts[mouseSamplerEscape.postCount-1];
+ row.sourcePid=CGEventGetIntegerValueField(event,kCGEventSourceUnixProcessID);row.targetPid=CGEventGetIntegerValueField(event,kCGEventTargetUnixProcessID);
+ CGEventSetIntegerValueField(event,kCGEventSourceUserData,static_cast<int64_t>(token));
+}
+// The click hook is called only from testClick's existing three-event loop.
+// It tags those same objects and records immutable post fields; no event is
+// allocated, delayed, retried, redirected, or otherwise modified.
+static void markMouseSamplerSelectionPost(CGEventRef event){
+ if(!mouseSamplerEscape.armed||!mouseSamplerEscape.selectionClick||!event)return;
+ const CGPoint point=CGEventGetLocation(event);
+ const uint64_t token=mouseSamplerEscape.postClick(mouseColorSamplerRequestSerial,CGEventGetType(event),point.x,point.y,CGEventGetFlags(event),CGEventGetTimestamp(event),samplerEscapeWallTime(),samplerEscapeUptime());
  if(!token)return;
  auto& row=mouseSamplerEscape.posts[mouseSamplerEscape.postCount-1];
  row.sourcePid=CGEventGetIntegerValueField(event,kCGEventSourceUnixProcessID);row.targetPid=CGEventGetIntegerValueField(event,kCGEventTargetUnixProcessID);
@@ -94,11 +111,15 @@ static napi_value samplerEscapeRow(napi_env e,const MouseSamplerEscapeRow& row){
  napi_value result;napi_create_object(e,&result);number(e,result,"order",row.order);number(e,result,"type",row.type);number(e,result,"keyCode",row.keyCode);
  samplerEscapeString(e,result,"quartzTimestamp",std::to_string(row.timestamp).c_str());samplerEscapeString(e,result,"flags",std::to_string(row.flags).c_str());
  number(e,result,"sourcePid",row.sourcePid);number(e,result,"targetPid",row.targetPid);number(e,result,"at",row.at);
- boolean(e,result,"callbackEntered",row.callbackEntered);boolean(e,result,"releaseQueued",row.releaseQueued);boolean(e,result,"releaseTurnReached",row.releaseTurnReached);boolean(e,result,"samplerActive",row.samplerActive);return result;
+ boolean(e,result,"callbackEntered",row.callbackEntered);boolean(e,result,"releaseQueued",row.releaseQueued);boolean(e,result,"releaseTurnReached",row.releaseTurnReached);boolean(e,result,"samplerActive",row.samplerActive);
+ if(mouseSamplerEscape.selectionClick){number(e,result,"screenX",row.screenX);number(e,result,"screenY",row.screenY);}
+ boolean(e,result,"stateObserved",row.stateObserved);if(row.stateObserved){number(e,result,"pressedMouseButtons",row.pressedMouseButtons);boolean(e,result,"primaryDown",row.primaryDown);boolean(e,result,"appActive",row.appActive);boolean(e,result,"keyWindow",row.keyWindow);}return result;
 }
 static napi_value samplerEscapeReceipt(napi_env e){
  napi_value result,posts,taps,phases,refusals;napi_create_object(e,&result);
- number(e,result,"schema",1);boolean(e,result,"diagnosticOnly",true);samplerEscapeString(e,result,"source","CGEventTapCreateForPid listen-only original Escape");
+ number(e,result,"schema",1);boolean(e,result,"diagnosticOnly",true);samplerEscapeString(e,result,"source",mouseSamplerEscape.selectionClick?"CGEventTapCreateForPid listen-only original selection click":"CGEventTapCreateForPid listen-only original Escape");
+ samplerEscapeString(e,result,"mode",mouseSamplerEscape.selectionClick?"selection-click":"escape");
+ if(mouseSamplerEscape.selectionClick){napi_value point;napi_create_object(e,&point);number(e,point,"x",mouseSamplerEscape.pointX);number(e,point,"y",mouseSamplerEscape.pointY);napi_set_named_property(e,result,"point",point);}
  samplerEscapeString(e,result,"status",mouseSamplerEscapeStatus);samplerEscapeString(e,result,"stopReason",mouseSamplerEscapeStopReason);
  number(e,result,"pid",NSProcessInfo.processInfo.processIdentifier);number(e,result,"windowNumber",mouseSamplerEscapeWindow);number(e,result,"helperWindowNumber",mouseSamplerEscapeHelperWindow);number(e,result,"helperPid",mouseSamplerEscape.helperPid);
  samplerEscapeString(e,result,"helperExecutablePath",mouseSamplerEscapeHelperExecutable.UTF8String?:"");
@@ -106,7 +127,7 @@ static napi_value samplerEscapeReceipt(napi_env e){
  number(e,result,"startedAt",mouseSamplerEscapeStartedAt);number(e,result,"stoppedAt",mouseSamplerEscapeStoppedAt);number(e,result,"observedAt",samplerEscapeWallTime());
  boolean(e,result,"listenAccessAlreadyAllowed",mouseSamplerEscapeListenAllowed);boolean(e,result,"stopped",mouseSamplerEscapeStopped);boolean(e,result,"expired",mouseSamplerEscape.expired);boolean(e,result,"contextChanged",mouseSamplerEscape.contextChanged);boolean(e,result,"truncated",mouseSamplerEscape.truncated);
  boolean(e,result,"resourcesReleased",!mouseSamplerEscapeTaps[0].tap&&!mouseSamplerEscapeTaps[1].tap&&!mouseSamplerEscapeTaps[0].source&&!mouseSamplerEscapeTaps[1].source);
- number(e,result,"maxPosts",2);number(e,result,"maxEventsPerTap",8);number(e,result,"maxArmMilliseconds",30000);number(e,result,"maxCaptureMilliseconds",15000);
+ number(e,result,"maxPosts",mouseSamplerEscape.selectionClick?3:2);number(e,result,"maxEventsPerTap",8);number(e,result,"maxArmMilliseconds",30000);number(e,result,"maxCaptureMilliseconds",15000);
  napi_create_array_with_length(e,mouseSamplerEscape.postCount,&posts);for(size_t i=0;i<mouseSamplerEscape.postCount;i++)napi_set_element(e,posts,i,samplerEscapeRow(e,mouseSamplerEscape.posts[i]));napi_set_named_property(e,result,"posts",posts);
  napi_create_array_with_length(e,2,&taps);for(unsigned role=0;role<2;role++){
   const auto& observer=mouseSamplerEscapeTaps[role];napi_value tap,events;napi_create_object(e,&tap);
@@ -117,15 +138,15 @@ static napi_value samplerEscapeReceipt(napi_env e){
   napi_set_named_property(e,tap,"events",events);napi_set_element(e,taps,role,tap);
  }napi_set_named_property(e,result,"taps",taps);
  napi_create_array_with_length(e,mouseSamplerEscape.phaseCount,&phases);for(size_t i=0;i<mouseSamplerEscape.phaseCount;i++){
-  const auto& phase=mouseSamplerEscape.phases[i];napi_value value;napi_create_object(e,&value);number(e,value,"order",phase.order);number(e,value,"at",phase.at);samplerEscapeString(e,value,"phase",phase.phase==0?"callback-entered":phase.phase==1?"release-queued":"release-turn-reached");napi_set_element(e,phases,i,value);
+  const auto& phase=mouseSamplerEscape.phases[i];napi_value value;napi_create_object(e,&value);number(e,value,"order",phase.order);number(e,value,"at",phase.at);samplerEscapeString(e,value,"phase",phase.phase==0?"callback-entered":phase.phase==1?"release-queued":"release-turn-reached");number(e,value,"pressedMouseButtons",phase.pressedMouseButtons);boolean(e,value,"primaryDown",phase.primaryDown);boolean(e,value,"appActive",phase.appActive);boolean(e,value,"keyWindow",phase.keyWindow);napi_set_element(e,phases,i,value);
  }napi_set_named_property(e,result,"phases",phases);
- napi_create_object(e,&refusals);number(e,refusals,"foreignSource",mouseSamplerEscape.foreignSource);number(e,refusals,"foreignTarget",mouseSamplerEscape.foreignTarget);number(e,refusals,"taggedOtherKey",mouseSamplerEscape.taggedOtherKey);number(e,refusals,"taggedOtherType",mouseSamplerEscape.taggedOtherType);number(e,refusals,"extraPost",mouseSamplerEscape.extraPost);number(e,refusals,"overflow",mouseSamplerEscape.overflow);napi_set_named_property(e,result,"refusals",refusals);return result;
+ napi_create_object(e,&refusals);number(e,refusals,"foreignSource",mouseSamplerEscape.foreignSource);number(e,refusals,"foreignTarget",mouseSamplerEscape.foreignTarget);number(e,refusals,"taggedOtherKey",mouseSamplerEscape.taggedOtherKey);number(e,refusals,"taggedOtherType",mouseSamplerEscape.taggedOtherType);number(e,refusals,"extraPost",mouseSamplerEscape.extraPost);number(e,refusals,"overflow",mouseSamplerEscape.overflow);number(e,refusals,"pointMismatch",mouseSamplerEscape.pointMismatch);napi_set_named_property(e,result,"refusals",refusals);return result;
 }
 static napi_value testSamplerEscapeTrace(napi_env e,napi_callback_info info){
  if(!colorSamplerLifetimeProbeAllowed()||!nativeInputProbeAllowed()||!NSThread.isMainThread){napi_throw_error(e,nullptr,"Sampler Escape observer is installed Mouse65 notebook CI-only");return nullptr;}
  size_t count=6,length=0;napi_value args[6];char action[8];napi_get_cb_info(e,info,&count,args,nullptr,nullptr);
  if(!count||napi_get_value_string_utf8(e,args[0],action,sizeof(action),&length)!=napi_ok||length==0||length>=sizeof(action)){napi_throw_error(e,nullptr,"Invalid sampler Escape observer action");return nullptr;}
- const bool begin=std::strcmp(action,"begin")==0,read=std::strcmp(action,"read")==0,end=std::strcmp(action,"end")==0;
+ const bool click=std::strcmp(action,"click")==0,begin=std::strcmp(action,"begin")==0||click,read=std::strcmp(action,"read")==0,end=std::strcmp(action,"end")==0;
  if((begin&&count!=5)||((read||end)&&count!=1)||(!begin&&!read&&!end)){napi_throw_error(e,nullptr,"Invalid sampler Escape observer arguments");return nullptr;}
  if(begin){
   double request=0,window=0,x=0,y=0;
@@ -134,6 +155,7 @@ static napi_value testSamplerEscapeTrace(napi_env e,napi_callback_info info){
   mouseSamplerEscape={};mouseSamplerEscapeTaps[0]={};mouseSamplerEscapeTaps[1]={};mouseSamplerEscapeBegun=true;mouseSamplerEscapeStopped=false;mouseSamplerEscapeListenAllowed=false;
   mouseSamplerEscapeStartedAt=samplerEscapeWallTime();mouseSamplerEscapeStoppedAt=0;mouseSamplerEscapeStopReason="active";mouseSamplerEscapeStatus="context-unavailable";
   mouseSamplerEscapeHelperExecutable=nil;mouseSamplerEscapeWindow=mouseWindow?mouseWindow.windowNumber:0;mouseSamplerEscapeHelperWindow=static_cast<NSInteger>(window);mouseSamplerEscape.request=static_cast<uint64_t>(request);
+  mouseSamplerEscape.selectionClick=click;mouseSamplerEscape.pointX=x;mouseSamplerEscape.pointY=y;
   do{
    if(!mouseWindow||!mouseWindow.contentView||!mouseColorSamplerActive||!mouseActiveColorSampler||mouseColorSamplerRequestSerial!=static_cast<uint64_t>(request)||mouseColorSamplerLifetime.requestSerial!=static_cast<uint64_t>(request)||mouseColorSamplerLifetime.callbackEntered||mouseEscapeMonitor)break;
    const CGFloat top=NSScreen.screens.count?NSMaxY(NSScreen.screens.firstObject.frame):0;const NSRect screen=[mouseWindow convertRectToScreen:[mouseWindow.contentView convertRect:mouseWindow.contentView.bounds toView:nil]];
@@ -145,8 +167,9 @@ static napi_value testSamplerEscapeTrace(napi_env e,napi_callback_info info){
    mouseSamplerEscape.mousePid=own;mouseSamplerEscape.helperPid=helper;
    mouseSamplerEscapeTaps[0].pid=own;mouseSamplerEscapeTaps[1].pid=helper;mouseSamplerEscapeTaps[1].role=1;
    mouseSamplerEscapeListenAllowed=CGPreflightListenEventAccess();mouseSamplerEscapeStatus="listen-access-unavailable";if(!mouseSamplerEscapeListenAllowed)break;
+   const CGEventMask mask=click?(CGEventMaskBit(kCGEventMouseMoved)|CGEventMaskBit(kCGEventLeftMouseDown)|CGEventMaskBit(kCGEventLeftMouseUp)):(CGEventMaskBit(kCGEventKeyDown)|CGEventMaskBit(kCGEventKeyUp));
    bool ready=true;for(auto& observer:mouseSamplerEscapeTaps){
-    observer.tap=CGEventTapCreateForPid(observer.pid,kCGTailAppendEventTap,kCGEventTapOptionListenOnly,CGEventMaskBit(kCGEventKeyDown)|CGEventMaskBit(kCGEventKeyUp),observeMouseSamplerEscape,&observer);
+    observer.tap=CGEventTapCreateForPid(observer.pid,kCGTailAppendEventTap,kCGEventTapOptionListenOnly,mask,observeMouseSamplerEscape,&observer);
     observer.created=observer.tap!=nullptr;mouseSamplerEscapeStatus="tap-unavailable";if(!observer.tap){ready=false;break;}
     observer.source=CFMachPortCreateRunLoopSource(kCFAllocatorDefault,observer.tap,0);mouseSamplerEscapeStatus="runloop-source-unavailable";if(!observer.source){ready=false;break;}
     CFRunLoopAddSource(CFRunLoopGetMain(),observer.source,kCFRunLoopCommonModes);observer.enabledAtStart=CGEventTapIsEnabled(observer.tap);mouseSamplerEscapeStatus="tap-not-enabled";if(!observer.enabledAtStart){ready=false;break;}
@@ -155,7 +178,7 @@ static napi_value testSamplerEscapeTrace(napi_env e,napi_callback_info info){
    // Namespace and monotonically increasing process-local counter are distinct
    // from the fullscreen observer. Never recycle a token within this process.
    mouseSamplerEscapeStatus="token-exhausted";if(mouseSamplerEscapeCounter>=0xffffffffULL)break;
-   if(!mouseSamplerEscape.arm(0x4d53450000000000ULL|++mouseSamplerEscapeCounter,static_cast<uint64_t>(request),own,helper,samplerEscapeUptime()))break;
+   if(!mouseSamplerEscape.arm(0x4d53450000000000ULL|++mouseSamplerEscapeCounter,static_cast<uint64_t>(request),own,helper,samplerEscapeUptime(),click,x,y))break;
    mouseSamplerEscapeStatus="installed";
   }while(false);
   if(!mouseSamplerEscape.armed)clearMouseSamplerEscape("unavailable");

@@ -202,12 +202,13 @@ globalThis.createMouseDesktopUI=({N,model:m,preferences,switchDesktop,returnToGr
     // Await its hierarchy ACK, never page capture/decode, before the first
     // moving frame. Unsupported shells retain the exact surface handoff below.
     tray.hidden=false;content.inert=true;
-    const nativeReady=Promise.resolve(showLive(tray,{isCurrent:()=>ticket===epoch}));nativeReady.catch(()=>{});
-    // Start native ownership first, then prepare the fully clipped, inert
-    // cards while that ACK is in flight. This renders no native page or modal
-    // and queues no second workspace layout. Reconcile the latest model below.
-    releasePreparation=motion.prepareLive();
-    if(releasePreparation)render(m.state.desktops||state,{nativeLayout:false});
+    const nativeReady=Promise.resolve(showLive(tray,{isCurrent:()=>ticket===epoch,prepareContent:()=>{
+     if(ticket!==epoch)return;
+     // The compositor has started native layout, not merely entered show().
+     // Prepare clipped, inert cards during that request; reconcile after ACK.
+     releasePreparation=motion.prepareLive();
+     if(releasePreparation)render(m.state.desktops||state,{nativeLayout:false});
+    }}));nativeReady.catch(()=>{});
     const ready=await nativeReady;if(ticket!==epoch)return;
     if(!ready){await close({immediate:true});return;}
     releasePreparation?.(true);

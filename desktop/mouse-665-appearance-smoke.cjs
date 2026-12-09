@@ -24,6 +24,41 @@ function installSamplerReleaseWitness(){
  // submit a form or ask the real password manager to offer a password save.
  return{id:button.id,tagName:button.tagName,type:button.type,formAssociated:button.form!==null};
 }
+function samplerRestoreTrace(action,request=0){
+ const key='__mouse665SamplerRestoreTrace',prior=globalThis[key];
+ if(action==='begin'){
+  if(prior&&!prior.stopped)throw Error('Sampler restore observation already active');
+  const dialog=document.querySelector('#settings-dialog'),picker=dialog?.querySelector('[data-surface="top"][data-surface-pick="color"]');
+  if(!Number.isSafeInteger(request)||request<1||!dialog?.isConnected||!dialog.open||!picker)throw Error('Sampler restore observation context unavailable');
+  const view=document.defaultView,origin=performance.timeOrigin,theme=MouseTest.model.theme;
+  const trace={diagnosticOnly:true,source:'renderer MutationObserver and focus observation',requestSerial:request,timeOrigin:origin,theme,startedAt:Date.now(),startedPerformance:performance.now(),maxMilliseconds:15000,maxEvents:24,stopped:false,stopReason:'active',truncated:false,events:[]};
+  let timer=0,observer;
+  const copy=()=>({...trace,events:trace.events.map(row=>({...row}))});
+  const record=(kind,extra={})=>{
+   if(trace.stopped)return;
+   if(performance.timeOrigin!==origin||!dialog.isConnected||MouseTest.model.theme!==theme){stop('document-context-changed');return;}
+   if(trace.events.length>=trace.maxEvents){trace.truncated=true;stop('event-bound');return;}
+   const active=document.activeElement;
+   trace.events.push({kind,at:Date.now(),performanceAt:performance.now(),timeOrigin:origin,picking:document.body.classList.contains('surface-color-picking'),visibility:getComputedStyle(dialog).visibility,activePicker:active===picker,focusWithinSettings:!!active&&dialog.contains(active),connected:dialog.isConnected,...extra});
+  };
+  const mutations=rows=>{for(const row of rows){const oldPicking=String(row.oldValue||'').split(/\s+/).includes('surface-color-picking');if(row.target===document.body&&row.attributeName==='class'&&oldPicking!==document.body.classList.contains('surface-color-picking'))record('body-class-observed',{oldPicking});}};
+  const focus=event=>{if(event.target===picker||dialog.contains(event.target))record(event.type,{trusted:event.isTrusted===true,pickerTarget:event.target===picker});};
+  const pagehide=()=>stop('document-pagehide');
+  function stop(reason){
+   if(trace.stopped)return;
+   trace.stopped=true;trace.stopReason=reason;trace.stoppedAt=Date.now();trace.stoppedPerformance=performance.now();
+   observer?.disconnect();view.clearTimeout(timer);document.removeEventListener('focusin',focus,true);document.removeEventListener('focusout',focus,true);view.removeEventListener('pagehide',pagehide,true);
+  }
+  observer=new MutationObserver(mutations);observer.observe(document.body,{attributes:true,attributeFilter:['class'],attributeOldValue:true});
+  document.addEventListener('focusin',focus,true);document.addEventListener('focusout',focus,true);view.addEventListener('pagehide',pagehide,true);
+  globalThis[key]={get stopped(){return trace.stopped;},end(){if(!trace.stopped){mutations(observer.takeRecords());record('end-observed');stop('end');}return copy();},read:copy};
+  timer=view.setTimeout(()=>stop('capture-bound-expired'),trace.maxMilliseconds);record('begin-observed');return copy();
+ }
+ if((action!=='read'&&action!=='end')||!prior)throw Error('Sampler restore observation has not begun');
+ if(action==='read')return prior.read();
+ const result=prior.end();delete globalThis[key];return result;
+}
+
 const same=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
 const contains=(box,point)=>box&&['x','y','width','height'].every(key=>Number.isFinite(box[key]))&&box.width>0&&box.height>0&&point.x>=box.x&&point.y>=box.y&&point.x<box.x+box.width&&point.y<box.y+box.height;
 const intersects=(a,b)=>a&&b&&['x','y','width','height'].every(key=>Number.isFinite(a[key])&&Number.isFinite(b[key]))&&a.width>0&&a.height>0&&b.width>0&&b.height>0&&a.x<b.x+b.width&&b.x<a.x+a.width&&a.y<b.y+b.height&&b.y<a.y+a.height;
@@ -101,8 +136,9 @@ async function samplerFailure({ledger,error,native,point,snapshot,readPage,color
  }catch(observation){ledger.failureCaptureError={name:observation.name,message:observation.message};}
  await save();
 }
-async function selectNativeSampler({native,until,snapshot,readPage,color,capture,open,sampling,save=async()=>{}}){
+async function selectNativeSampler({native,until,snapshot,readPage,color,capture,open,sampling,save=async()=>{},restoreTrace=null}){
  const selection=sampling.selection={source:sampling.source,pid:process.pid,point:{...sampling.point},passed:false};
+ let clickTraceBegun=false,restoreTraceBegun=false;
  const inspect=()=>native.testColorSamplerPresentation(sampling.point.x,sampling.point.y),observe=async()=>({settings:await snapshot(),page:await readPage(),color:await color(),native:native.state(),presentation:inspect(),at:Date.now()});
  try{
   selection.baseline=await observe();assert.equal(selection.baseline.settings.open,true);assert.equal(selection.baseline.settings.picking,false);assert.equal(selection.baseline.native.colorSamplerActive,false);
@@ -110,7 +146,18 @@ async function selectNativeSampler({native,until,snapshot,readPage,color,capture
   await prepareSamplerInput({native,until,point:sampling.point,baseline:selection.baseline.presentation,ledger:selection,capture,name:'appearance-'+sampling.theme+'-sampling',save,onOpened:async()=>{selection.opened=await observe();}});
   sampling.nativeActive=selection.opened.native.colorSamplerActive;sampling.pointer=selection.pointer;sampling.undimmed=selection.undimmed;
   selection.before=await observe();assert.deepEqual(selection.before.settings,sampling.before);assert.deepEqual(selection.before.page,sampling.pageBefore);assert.equal(selection.before.native.colorSamplerActive,true);
-  assert.ok(samplerPresented(selection.before.presentation,sampling.point,selection.baseline.presentation));assert.ok(selection.before.presentation.helpers.some(helper=>same(helper,selection.presentation.helper)));await save();
+  assert.ok(samplerPresented(selection.before.presentation,sampling.point,selection.baseline.presentation));assert.ok(selection.before.presentation.helpers.some(helper=>same(helper,selection.presentation.helper)));
+   // Observe only this original selection. Missing/failed diagnosis never
+   // substitutes for the selected callback, exact color or helper teardown.
+   selection.clickTrace={diagnosticOnly:true};
+   try{selection.clickTrace.begin=native.testSamplerEscapeTrace('click',selection.before.presentation.completion.requestSerial,selection.presentation.helper.windowNumber,sampling.point.x,sampling.point.y);clickTraceBegun=true;}
+   catch(error){selection.clickTrace.beginError={name:error.name,message:error.message};}
+   if(typeof restoreTrace==='function'){
+    selection.restoreTrace={diagnosticOnly:true};
+    try{selection.restoreTrace.begin=await restoreTrace('begin',selection.before.presentation.completion.requestSerial);restoreTraceBegun=true;}
+    catch(error){selection.restoreTrace.beginError={name:error.name,message:error.message};}
+   }
+   await save();
   selection.postedAt=Date.now();selection.deadlineAt=selection.postedAt+15000;sampling.posted=selection.posted=native.testClick(sampling.point.x,sampling.point.y);assert.equal(selection.posted,true);
   selection.callback=await until(async()=>{const value={settings:await snapshot(),native:native.state(),presentation:inspect(),at:Date.now()};selection.lastObserved=value;return Date.now()<=selection.deadlineAt&&!value.settings.picking&&value.native.colorSamplerActive===false&&samplerFinished(value.presentation,selection.baseline.presentation,'selected')?value:null;},'native sampled color restored settings',Math.max(1,selection.deadlineAt-Date.now()));
   selection.callback.page=await readPage();selection.callback.color=await color();
@@ -129,7 +176,11 @@ async function selectNativeSampler({native,until,snapshot,readPage,color,capture
   assert.ok(sampling.actualRGB.every((channel,index)=>Math.abs(channel-sampling.expectedRGB[index])<=2),'Sampler returns undimmed original pixels, allowing 8-bit color-space rounding');
   assert.deepEqual(sampling.pageAfter,sampling.pageBefore);assert.equal(sampling.after.open,true);assert.equal(sampling.after.visibility,'visible');assert.equal(sampling.after.scrollTop,sampling.before.scrollTop);selection.passed=true;
  }catch(error){await samplerFailure({ledger:selection,error,native,point:sampling.point,snapshot,readPage,color,capture,name:'appearance-'+sampling.theme+'-select',save});throw error;}
- finally{await save();}
+ finally{
+  if(clickTraceBegun)try{selection.clickTrace.end=native.testSamplerEscapeTrace('end');}catch(error){selection.clickTrace.endError={name:error.name,message:error.message};}
+  if(restoreTraceBegun)try{selection.restoreTrace.end=await restoreTrace('end');}catch(error){selection.restoreTrace.endError={name:error.name,message:error.message};}
+  await save();
+ }
  return selection;
 }
 async function cancelNativeSampler({native,until,snapshot,readPage,color,capture,open,sampling,save=async()=>{}}){
@@ -237,7 +288,7 @@ module.exports=async function appearanceSmoke({app,win,browser,native,js,until,c
    const sourcePixel={name:pixelName,size:pixelBytes.length,sha256:createHash('sha256').update(pixelBytes).digest('hex'),width:pixelBytes.readUInt32BE(16),height:pixelBytes.readUInt32BE(20),source:'installed owned loopback WebContents.capturePage'};
    await click('[data-settings-page="surfaces"]');
    const sampling={theme,field,point,pageBefore,sourcePixel,expectedRGB:expected,source:'AppKit NSColorSampler selected by one CGEvent click'};proof.samples.push(sampling);
-   const samplerOptions={native,until,snapshot,readPage:()=>readPage(page),color:()=>surface('top','color'),capture,sampling,save,open:()=>click('[data-surface="top"][data-surface-pick="color"]')};
+   const samplerOptions={native,until,snapshot,readPage:()=>readPage(page),color:()=>surface('top','color'),capture,sampling,save,open:()=>click('[data-surface="top"][data-surface-pick="color"]'),restoreTrace:(action,request=0)=>js('('+samplerRestoreTrace.toString()+')('+JSON.stringify(action)+','+JSON.stringify(request)+')')};
    await selectNativeSampler(samplerOptions);await cancelNativeSampler(samplerOptions);
    sampling.restored=await capture('appearance-'+theme+'-restored');await save();await close();
    const release=sampling.releasedInput={source:'one native guest click after cancelled sampler idle and ordinary Settings close',pid:process.pid,settingsBefore:await snapshot(),pageBefore:await readPage(page),colorBefore:await surface('top','color'),before:native.testColorSamplerPresentation(point.x,point.y)};
@@ -267,4 +318,4 @@ module.exports=async function appearanceSmoke({app,win,browser,native,js,until,c
  proof.passed=true;await save();
  return proof;
 };
-module.exports.fixtures={settingsSnapshot,installSamplerReleaseWitness,selectNativeSampler,cancelNativeSampler,samplerPresented};
+module.exports.fixtures={settingsSnapshot,installSamplerReleaseWitness,samplerRestoreTrace,selectNativeSampler,cancelNativeSampler,samplerPresented};

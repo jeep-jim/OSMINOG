@@ -653,3 +653,65 @@ test('page owner lease is revoked before feedback reset on lock, focus, context,
   assert.equal(calls.at(-1).value,null,invalid);assert.equal(calls.at(-1).packets,before,invalid+' clears native permission before publishing the UI state');f.controller.dispose();
  }
 });
+
+
+function retainedNoraGeometryTools({document,performance,MouseTest,MouseDesktopSlide}){
+ const source=require('node:fs').readFileSync(require('node:path').join(__dirname,'mouse-665-windows-retained-628-ui-smoke.cjs'),'utf8'),start=source.indexOf('function noraSwitchReadback(){'),end=source.indexOf('function nativeCornerPaintReady(',start);
+ assert.ok(start>=0&&end>start,'Use the actual installed Windows65 Nora readback and verifier');
+ return new Function('assert','document','performance','MouseTest','MouseDesktopSlide',source.slice(start,end)+'return {read:noraSwitchReadback,verify:assertNoraSwitchGeometry};')(assert,document,performance,MouseTest,MouseDesktopSlide);
+}
+async function actualCompletedNoraGeometry({completed=false}={}){
+ const f=await uiFixture({nativeOptions:{completed}});
+ try{
+  // Native box/ResizeObserver adapters are controlled. Hint visibility, its
+  // completion receipt and paint callback come from the production controller.
+  const hint=f.content.children[0],slide={last:null};let fitted=completed;
+  const contentHeight=()=>hint.hidden?455:543,boxHeight=()=>fitted?contentHeight():543;
+  f.tray.dataset={motion:'open'};f.tray.matches=selector=>selector===':modal'&&f.tray.open;
+  f.tray.getBoundingClientRect=()=>({x:100,y:792-boxHeight(),width:1000,height:boxHeight()});
+  f.content.getBoundingClientRect=()=>({height:contentHeight()});
+  const query=f.tray.querySelector.bind(f.tray);f.tray.querySelector=selector=>selector==='.desk-content'?f.content:selector==='.desktop-gesture-hint'?hint:query(selector);
+  const document={querySelector:selector=>selector==='#desktop-tray'?f.tray:selector==='#statusbar'?{getBoundingClientRect:()=>({top:792})}:selector==='.toolbar'?{getBoundingClientRect:()=>({bottom:40})}:null};
+  // Match the real desktop UI container without replacing its gesture methods.
+  const MouseTest={model:f.model,desktopUI:{gesture:f.ui}};
+  const actualTools=retainedNoraGeometryTools({document,performance:{now:f.now},MouseTest,MouseDesktopSlide:slide});
+  const actualRead=()=>actualTools.read(),actualFrame=()=>{const value=actualRead();return{...value,...value.nora,rafTime:value.at};};
+  const before=actualRead(),states=[actualFrame()],changes=f.changes();f.advance(10);f.wheel('left');await tick();
+  const packet=f.latest();assert.equal(f.calls(),1);assert.equal(f.ui.diagnostics().running,true);assert.equal(hint.hidden,completed);assert.equal(f.changes(),changes);
+  f.model.switching=true;f.model.desktopSliding=true;states.push(actualFrame());f.advance(20);
+  slide.last={strategy:'live',phase:'complete',startedAt:before.at+10,totalDurationMs:20,direction:1,layoutCalls:1,snapshotCaptures:0};
+  f.model.switching=false;f.model.desktopSliding=false;f.finish();await tick();await tick();
+  assert.equal(f.ui.diagnostics().lastResult.id,packet.id);assert.equal(f.ui.diagnostics().lastResult.completed,true);assert.equal(f.ui.diagnostics().learned,true);assert.equal(hint.hidden,true);assert.equal(f.changes(),changes+(completed?0:1),'The actual completion paint removes only the fresh hint');
+  // Observe the completed hint before and after its controlled ResizeObserver
+  // fit, with no permission for a geometry change during the pending switch.
+  states.push(actualFrame());fitted=true;f.advance(16);states.push(actualFrame());const after=actualRead();
+  return{proof:structuredClone({before,after,states,packet,last:slide.last}),verify:actualTools.verify};
+ }finally{f.dispose();}
+}
+test('retained Windows65 Nora keeps the active switch stationary and fits the actual completed first-use hint',async()=>{
+ const {proof,verify}=await actualCompletedNoraGeometry(),result=verify(proof);
+ assert.equal(proof.before.gesture.learned,false);assert.equal(proof.after.gesture.learned,true);assert.equal(proof.before.nora.height,543);assert.equal(proof.after.nora.height,455);
+ assert.equal(result.firstUse,true);assert.equal(result.reflowSeen,true);assert.ok(result.beforeCompletion>=2);assert.ok(result.afterCompletion>=2);assert.equal(result.tolerance,1);
+});
+test('retained Windows65 Nora rejects motion before completion and unrelated post-completion geometry',async()=>{
+ const {proof,verify}=await actualCompletedNoraGeometry(),refuse=change=>{const bad=structuredClone(proof);change(bad);assert.throws(()=>verify(bad),{code:'ERR_ASSERTION'});};
+ refuse(p=>{p.states[1].x+=2;});
+ refuse(p=>{p.states[1].height-=2;p.states[1].y+=2;});
+ refuse(p=>{p.states[1].gesture.learned=true;p.states[1].gesture.hintVisible=false;p.states[1].hintHidden=true;});
+ refuse(p=>{p.states[2].gesture.lastResult.id='another-gesture';});
+ refuse(p=>{p.states[2].switching=true;});
+ refuse(p=>{p.states[2].sliding=true;});
+ refuse(p=>{p.states[2].slide.startedAt-=100;});
+ refuse(p=>{p.states[3].x+=2;});
+ refuse(p=>{p.states[3].width+=2;});
+ refuse(p=>{p.states[3].height-=3;p.states[3].y+=3;});
+ refuse(p=>{p.states[3].height-=3;p.states[3].y+=3;p.states[3].fit.contentHeight-=3;});
+ refuse(p=>{p.states[3].height=p.before.nora.height+2;p.states[3].y=p.before.nora.y-2;});
+ refuse(p=>{p.states.push({...structuredClone(p.states[3]),...p.before.nora});});
+ refuse(p=>{p.states[1].modal=false;});
+ refuse(p=>{p.states=[];});
+});
+test('retained Windows65 already-trained switches retain the original full stationary geometry guard',async()=>{
+ const {proof,verify}=await actualCompletedNoraGeometry({completed:true}),result=verify(proof);assert.equal(result.firstUse,false);assert.equal(result.reflowSeen,false);
+ const bad=structuredClone(proof);bad.states[3].height-=3;bad.states[3].y+=3;bad.states[3].fit.contentHeight-=3;assert.throws(()=>verify(bad),{code:'ERR_ASSERTION'});
+});
