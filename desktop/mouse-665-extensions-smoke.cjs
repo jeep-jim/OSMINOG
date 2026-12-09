@@ -189,10 +189,12 @@ async function returnFromOwnedGooglePopup({win,browser,popup,google,native,js,un
 }
 
 module.exports=async function extensions64(ctx){
- const {app,win,browser,extensions,dialog,fixture,click,capture,facts,save}=ctx;
+ const {app,win,browser,extensions,dialog,fixture,click,capture,facts,save,directory}=ctx;
  assert.equal(process.env.CI,'true');assert.equal(process.platform,'darwin');assert.equal(process.arch,'arm64');assert.equal(app.isPackaged,true);assert.equal(app.getVersion(),'6.0.65');
  assert.ok(path.isAbsolute(process.env.MOUSE_TEST_PROFILE||''));assert.equal(path.resolve(app.getPath('userData')),path.resolve(process.env.MOUSE_TEST_PROFILE));
  const output=facts.extensions64={fixtureOnly:false,unpackedFixture:true,chromeWebStoreVerified:false,physicalUserDeviceVerified:false,version:app.getVersion(),pid:process.pid,dialogResponses:'Fixture-supplied folder and consent; native clicks drive all manager actions',dialogs:[],inputs:[],cards:[],captures:[],passed:false};
+ output.presentationReadiness=[];
+ const presentation=async(name,meta,records,pinned=false)=>require('./mouse-665-extension-frames.cjs').captureExtensionPresentation({name,meta,expected:records.map(record=>{const row=pinned?record.pin:record.row;return{id:row.id,rect:row.rect,image:row.image};}),win,js:fixture.js,capture,directory,facts,ledger:output.presentationReadiness,save});
  const js=source=>fixture.js(source),until=(fn,label)=>fixture.until(fn,'664 extensions '+label),read=id=>js('('+extensionReadback.toString()+')('+JSON.stringify(id)+')');
  const initial=await js('({theme:MouseTest.model.theme,locale:document.documentElement.lang})');
  const originalPages=new Map(browser.tabs),ownedPages=[];
@@ -242,13 +244,13 @@ module.exports=async function extensions64(ctx){
    await js('MouseTest.setTheme('+JSON.stringify(theme)+').then(()=>true)');await until(async()=>{const value=await read(id);return value.theme===theme&&value.row?.image?.complete&&value.row?.image?.width===32;},'decoded '+theme+' card');
    const value=await read(id);assertCard(value,{id,name,icon:expectedIcon});output.cards.push(value);
    const actualGoogle=await read(google.id);assertCard(actualGoogle,google.entry);assert.equal(actualGoogle.row.state,'enabled');google.cards.push(actualGoogle);
-   output.captures.push(await capture('mouse-665-extensions-'+theme+'.png',{meta:{kind:'owned-extension-card',theme,id}}));
+   output.captures.push(await presentation('mouse-665-extensions-'+theme+'.png',{kind:'owned-extension-card',theme,id},[value,actualGoogle]));
   }
   await input(selector('set-pinned'));await until(()=>state()?.pinned,'pin persists');await close();
   await until(async()=>{const value=await read(id);return value.pin?.image?.complete&&value.pin?.image?.width===32;},'toolbar icon decodes');
   output.pin=await read(id);assert.ok(output.pin.pin.image.rect.width>=16&&output.pin.pin.image.rect.height>=16);assert.equal(output.pin.pin.title,name);assert.equal(output.pin.pin.image.src,expectedIcon);
   google.pin=await read(google.id);assert.equal(google.pin.pin.id,google.id);assert.equal(google.pin.pin.title,google.entry.name);assert.equal(google.pin.pin.image.src,google.entry.icon);assert.equal(google.pin.pin.image.complete,true);
-  output.pinCapture=await capture('mouse-665-extensions-pinned.png',{meta:{kind:'owned-extension-pin',id}});
+  output.pinCapture=await presentation('mouse-665-extensions-pinned.png',{kind:'owned-extension-pin',id},[output.pin,google.pin],true);
   // Observe the real browser-action popup. Google is never substituted by the
   // unpacked fixture or opened through a synthetic managed-tab navigation.
   const {BrowserWindow}=require('electron'),previousWindows=new Set(BrowserWindow.getAllWindows().map(window=>window.id));

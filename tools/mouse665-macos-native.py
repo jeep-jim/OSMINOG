@@ -110,6 +110,11 @@ base.OWNED_FILES = list(dict.fromkeys(base.OWNED_FILES + [
 base.OWNED_FILES = list(dict.fromkeys(base.OWNED_FILES + [
     'tools/test_mouse665_ui_inventory.py', 'tools/fixtures/mouse665-ui-source16-inventory.json',
 ]))
+base.OWNED_FILES = list(dict.fromkeys(base.OWNED_FILES + [
+    'desktop/mouse-665-extension-frames.cjs',
+    *['tools/fixtures/mouse665-extension-source30/' + name for name in (
+        'original.json', 'mouse-665-extensions-dark.png', 'mouse-665-extensions-light.png', 'mouse-665-extensions-pinned.png')],
+]))
 
 base.OWNED_FILES = list(dict.fromkeys(base.OWNED_FILES + [
     'tools/mouse665-keychain-consent.swift', 'tools/mouse665-keychain-consent.py',

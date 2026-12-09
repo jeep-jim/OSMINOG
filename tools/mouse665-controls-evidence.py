@@ -694,7 +694,8 @@ def verify(directory, notebook):
         need(hover.get('hover') is True and hover.get('opacity') == 1 and hover.get('viewBox') == '0 0 12 12' and hover.get('width') == hover.get('height') == 10
              and all(8 <= hover.get('pathBounds', {}).get(key, 0) <= 9 for key in ('width', 'height')), 'compact Mac green glyph geometry differs')
         image(row['screenshot'])
-    extensions = verify_extensions(value.get('extensions64'), value, image)
+    presentation_files = [file.name for file in directory.iterdir() if file.name.startswith('mouse-665-extensions-') and '-attempt-' in file.name]
+    extensions = verify_extensions(value.get('extensions64'), value, image, lambda proof: exact_png(directory, proof), presentation_files)
     return {'schema': 1, 'passed': True, 'nativeInputs': len(inputs), 'keyboardInputs': len(keys), 'nativePNGs': len(captures),
             'appearanceThemes': 2, 'samplerCases': 2, 'samplerPaint': sampler_paint, 'scrollInk': ink, 'extensions': extensions, 'avatarOverlay': avatar,
             'physicalUserDeviceVerified': False, 'physicalTrackpadVerified': False, 'chromeWebStoreVerified': False}
@@ -969,7 +970,136 @@ def verify_default_google(value, extension, parent, image):
             'iconThemes': 2, 'pinnedIcon': True, 'genuinePopupDOM': True, 'unchanged': True, 'translationVerified': False, 'liveStoreDownloadVerified': False}
 
 
-def verify_extensions(extension, parent, image):
+def extension_icon_samples(image, capture, record, google=False):
+    """Same three canonical probes and geometry as the retained icon gates."""
+    area = map_css(image, capture, record['rect'])
+    canonical = pixels.decode_png(base64.b64decode(record['src'].split(',', 1)[1], validate=True))
+    need(canonical['width'] == canonical['height'] == 32, 'extension readiness canonical icon dimensions differ')
+    box, bounds, content, zoom = record['rect'], capture['bounds'], capture['contentBounds'], capture['shellZoom']
+    sx, sy = image['width']/bounds['width'], image['height']/bounds['height']
+    points = ((.25, .15), (.81, .25), (.30, .70)) if google else ((.22, .25), (.5, .5), (.78, .75))
+    probes = []
+    for u, v in points:
+        x = math.floor((content['x']-bounds['x']+(box['x']+box['width']*u)*zoom)*sx) if google else area['x']+int(area['width']*u)
+        y = math.floor((content['y']-bounds['y']+(box['y']+box['height']*v)*zoom)*sy) if google else area['y']+int(area['height']*v)
+        actual, expected = list(sample(image, x, y)), list(sample(canonical, int(32*u), int(32*v)))
+        probes.append({'x': x, 'y': y, 'actual': actual, 'expected': expected,
+                       'accepted': actual[3] >= 250 and (not google or expected[3] == 255) and all(abs(actual[c]-expected[c]) <= 12 for c in range(3))})
+    return {'area': area, 'probes': probes, 'accepted': all(row['accepted'] for row in probes)}
+
+
+def extension_frame_match(reference, native, capture, dom):
+    bounds = {'x': 0, 'y': 0, **dom['viewport']}
+    shell_capture = {'bounds': bounds, 'contentBounds': bounds, 'shellZoom': 1}
+    icons = []
+    for entry in dom['entries']:
+        google = entry['id'] == 'aapbdbdomjkkjkaonfhkkikfgjllcleb'
+        shell = extension_icon_samples(reference, shell_capture, entry['image'], google)
+        observed = extension_icon_samples(native, capture, entry['image'], google)
+        same = all(a['actual'][3] >= 250 and b['actual'][3] >= 250 and all(abs(a['actual'][c]-b['actual'][c]) <= 2 for c in range(3))
+                   for a, b in zip(shell['probes'], observed['probes']))
+        icons.append({'id': entry['id'], 'shell': shell, 'native': observed, 'same': same,
+                      'accepted': shell['accepted'] and observed['accepted'] and same})
+    return {'accepted': len(icons) == 2 and all(row['accepted'] for row in icons),
+            'canonicalTolerance': 12, 'shellNativeTolerance': 2, 'icons': icons}
+
+
+def verify_extension_presentation(extension, parent, image, load_image, presentation_files):
+    exact = lambda left, right: json.dumps(left, sort_keys=True) == json.dumps(right, sort_keys=True)
+    ledgers = extension.get('presentationReadiness')
+    need(type(ledgers) is list and len(ledgers) == 3 and callable(load_image)
+         and type(presentation_files) is list and len(presentation_files) <= 120 and all(type(name) is str for name in presentation_files),
+         'three bounded extension presentation ledgers and complete attempt inventory required')
+    captures = [*extension['captures'], extension['pinCapture']]
+    first_input = extension['inputs'][0]
+    names = set()
+    for index, (proof, accepted) in enumerate(zip(ledgers, captures)):
+        pinned = index == 2
+        theme = ('dark', 'light', 'pinned')[index]
+        expected_name = 'mouse-665-extensions-' + theme + '.png'
+        need(type(proof) is dict and type(proof.get('schema')) is int and proof['schema'] == 1 and proof.get('passed') is True
+             and proof.get('scope') == 'installed-extension-presentation'
+             and proof.get('source') == 'current shell readback and original native window capture'
+             and proof.get('name') == accepted.get('name') == expected_name and exact(proof.get('acceptedCapture'), accepted)
+             and proof.get('timeoutMs') == 4000 and type(proof.get('maxFrames')) is int and proof['maxFrames'] == 20
+             and all(key not in proof for key in ('error', 'cleanup', 'acquisitionFinishedAt')),
+             'extension presentation scope or accepted capture differs')
+        start, end = proof.get('startedAt'), proof.get('completedAt')
+        need(finite(start) and finite(end) and 0 <= start < end < start+4000
+             and finite(proof.get('finishedAt')) and proof['finishedAt'] >= end
+             and type(proof.get('startedWallAt')) is int and type(proof.get('completedWallAt')) is int
+             and first_input['at'] <= proof['startedWallAt'] <= proof['completedWallAt'], 'extension presentation exceeded or lost its actual time bound')
+        owner, dom = proof.get('owner', {}), proof.get('initial', {})
+        need(type(owner.get('pid')) is int and owner['pid'] == parent['pid'] and type(owner.get('webContentsId')) is int
+             and owner['webContentsId'] == first_input.get('webContentsId')
+             and all(exact(owner.get(key), accepted.get(key)) for key in ('pid', 'windowNumber', 'bounds', 'contentBounds', 'shellZoom')),
+             'extension presentation lost its actual native window owner')
+        need(type(dom.get('schema')) is int and dom['schema'] == 1 and type(dom.get('webContentsId')) is int and dom['webContentsId'] == owner['webContentsId']
+             and finite(dom.get('timeOrigin')) and dom['timeOrigin'] > 0 and type(dom.get('url')) is str and dom['url'].startswith('file:')
+             and dom.get('visibility') == 'visible' and dom.get('private') == 'false' and dom.get('pinned') is pinned and dom.get('open') is (not pinned)
+             and dom.get('theme') == ('light' if pinned else theme), 'extension presentation belongs to another renderer document or scene')
+        viewport = dom.get('viewport', {})
+        need(set(viewport) == {'width', 'height'} and all(finite(n) and 0 < n <= 8192 for n in viewport.values()), 'bounded extension viewport required')
+        original = [extension['pin']['pin'], extension['defaultGoogle']['pin']['pin']] if pinned else [extension['cards'][index]['row'], extension['defaultGoogle']['cards'][index]['row']]
+        entries = dom.get('entries')
+        need(type(entries) is list and len(entries) == 2 and exact([{key: row.get(key) for key in ('id', 'rect', 'image')} for row in entries],
+             [{key: row.get(key) for key in ('id', 'rect', 'image')} for row in original]), 'extension presentation differs from its original decoded card/pin')
+        for row in entries:
+            styles = row.get('styles')
+            need(type(styles) is list and 1 <= len(styles) <= 16 and all(type(style) is dict and set(style) == {'tag', 'id', 'display', 'visibility', 'opacity', 'filter', 'mixBlendMode'}
+                 and all(type(value) is str and len(value) <= 256 for value in style.values()) for style in styles), 'extension presentation lacks bounded actual computed styles')
+        attempts, observations, operations, readiness = proof.get('attempts'), proof.get('observations'), proof.get('operations'), proof.get('readiness', {})
+        need(type(attempts) is list and 1 <= len(attempts) <= 20 and type(proof.get('selectedSequence')) is int and proof['selectedSequence'] == len(attempts)
+             and type(observations) is list and len(observations) == 3*len(attempts)
+             and type(operations) is list and len(operations) == 5*len(attempts)
+             and readiness.get('source') == 'current static shell readback matched to native display pixels'
+             and type(readiness.get('maxFrames')) is int and readiness['maxFrames'] == 20 and finite(proof.get('acquisitionTimeoutMs')) and 0 < proof['acquisitionTimeoutMs'] <= 4000
+             and readiness.get('timeoutMs') == proof['acquisitionTimeoutMs'] and finite(readiness.get('elapsedMs')) and 0 <= readiness['elapsedMs'] < readiness['timeoutMs']
+             and type(readiness.get('attempts')) is list and len(readiness['attempts']) == len(attempts), 'extension acquisition ledger is incomplete or unbounded')
+        previous = start
+        for sequence, attempt in enumerate(attempts, 1):
+            need(type(attempt.get('sequence')) is int and attempt['sequence'] == sequence, 'extension attempts were selected or reordered')
+            states = observations[(sequence-1)*3:sequence*3]
+            times = [attempt.get(key) for key in ('shellStartedAt', 'shellCompletedAt', 'nativeStartedAt', 'nativeCompletedAt', 'selectedAt')]
+            need(all(finite(value) for value in times) and finite(attempt.get('shellRequestedAt'))
+                 and times[0] <= attempt['shellRequestedAt'] <= times[1], 'extension attempt timing missing')
+            for state, phase in zip(states, ('before-shell', 'before-native', 'after-native')):
+                need(state.get('sequence') == sequence and type(state.get('sequence')) is int and state.get('phase') == phase
+                     and exact(state.get('owner'), owner) and exact(state.get('dom'), dom)
+                     and finite(state.get('at')) and finite(state.get('completedAt')) and state['at'] <= state['completedAt'], 'extension scene changed around a readback')
+            need(previous <= states[0]['at'] <= states[0]['completedAt'] <= times[0] <= times[1] <= states[1]['at'] <= states[1]['completedAt']
+                 <= times[2] <= times[3] <= states[2]['at'] <= states[2]['completedAt'] <= times[4] <= end, 'extension readback/native observation order differs')
+            for operation, phase, low, high in zip(operations[(sequence-1)*5:sequence*5],
+                    ('before-shell', 'shell', 'before-native', 'native', 'after-native'),
+                    (states[0]['at'], attempt['shellRequestedAt'], states[1]['at'], times[3], states[2]['at']),
+                    (states[0]['completedAt'], times[1], states[1]['completedAt'], times[3], states[2]['completedAt'])):
+                need(type(operation.get('sequence')) is int and operation['sequence'] == sequence and operation.get('phase') == phase
+                     and operation.get('state') == 'completed' and 'error' not in operation
+                     and finite(operation.get('startedAt')) and finite(operation.get('completedAt'))
+                     and previous <= operation['startedAt'] <= low <= high <= operation['completedAt'] <= times[4],
+                     'extension operation was unfinished, late, failed or reordered')
+                previous = operation['completedAt']
+            previous = times[4]
+            native, shell = attempt.get('native', {}), attempt.get('shell', {})
+            prefix = expected_name[:-4] + '-attempt-' + str(sequence).zfill(2)
+            need(native.get('name') == attempt.get('nativeName') == prefix+'.png' and shell.get('name') == attempt.get('shellName') == prefix+'-shell.png'
+                 and shell.get('source') == 'installed shell WebContents.capturePage'
+                 and native.get('source') == 'macOS screencapture of owned NSWindow' and native.get('permissionRequested') is False
+                 and all(exact(native.get(key), owner.get(key)) for key in ('pid', 'windowNumber', 'bounds', 'contentBounds', 'shellZoom')),
+                 'extension attempt pixels are not bound to the original native backend and owner')
+            need(native['name'] not in names and shell['name'] not in names, 'duplicate extension attempt file')
+            names.update((native['name'], shell['name']))
+            match = extension_frame_match(load_image(shell), load_image(native), native, dom)
+            need(exact(attempt.get('match'), match) and match['accepted'] is (sequence == len(attempts)), 'extension refused frames were hidden or accepted without current icon pixels')
+            notice = readiness['attempts'][sequence-1]
+            need(notice.get('sequence') == sequence and type(notice.get('sequence')) is int and finite(notice.get('elapsedMs')) and 0 <= notice['elapsedMs'] <= readiness['elapsedMs']
+                 and exact({key: value for key, value in notice.items() if key not in ('sequence', 'elapsedMs')}, match), 'extension readiness selector differs from original pixels')
+        need(exact({**attempts[-1]['native'], 'name': expected_name}, accepted), 'accepted extension capture is not the exact final raw attempt')
+        image(accepted)
+    need(len(presentation_files) == len(names) and set(presentation_files) == names, 'extension raw attempt inventory was omitted or selected')
+
+
+def verify_extensions(extension, parent, image, load_image=None, presentation_files=None):
     need(type(extension) is dict and extension.get('passed') is True and extension.get('fixtureOnly') is False and extension.get('unpackedFixture') is True
          and extension.get('chromeWebStoreVerified') is False and extension.get('physicalUserDeviceVerified') is False
          and extension.get('version') == parent['version'] and extension.get('pid') == parent['pid'], 'owned installed extension scenario missing')
@@ -1021,5 +1151,6 @@ def verify_extensions(extension, parent, image):
     need(extension['firstPage']['timeOrigin'] != extension['secondPage']['timeOrigin'], 'reenabled extension did not open a fresh real page')
     need(sum(row.get('selector') == '#owned-extension-action' for row in parent['nativeInputs']) == 2, 'extension page clicks missing')
     google = verify_default_google(extension.get('defaultGoogle'), extension, parent, image)
+    verify_extension_presentation(extension, parent, image, load_image, presentation_files)
     return {'installedFixture': True, 'iconThemes': 2, 'pinnedIcon': True, 'nativeActions': len(extension['inputs']),
             'realPageExecutions': 2, 'removed': True, 'chromeWebStoreVerified': False, 'packagedGoogleTranslate': google}

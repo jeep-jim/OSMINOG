@@ -69,7 +69,8 @@ module.exports=async function tools64({app,win,browser,extensions,config}){
   const bytes=await fs.readFile(target);assert.ok(bytes.length>24&&bytes.length<32*1024*1024);assert.equal(bytes.subarray(0,8).toString('hex'),'89504e470d0a1a0a');
   assert.deepEqual(win.getBounds(),bounds);assert.deepEqual(win.getContentBounds(),contentBounds);assert.equal(win.webContents.getZoomFactor(),shellZoom);
   const row={name,size:bytes.length,sha256:sha(bytes),width:bytes.readUInt32BE(16),height:bytes.readUInt32BE(20),source:region?'macOS screencapture of display region inside owned NSWindow':'macOS screencapture of owned NSWindow',pid:process.pid,windowNumber:Number(id[1]),permissionRequested:false,bounds,contentBounds,shellZoom,...(region?{region}:{}),...options.meta};
-  facts.screenshots.push(row);await save();return row;
+  if(options.extensionAttempt===true)assert.match(name,/^mouse-665-extensions-(dark|light|pinned)-attempt-(0[1-9]|1[0-9]|20)\.png$/);
+  else facts.screenshots.push(row);await save();return row;
  };
  const chooseTheme=async theme=>{await js('MouseTest.setTheme('+JSON.stringify(theme)+').then(()=>true)');await until(()=>js('MouseTest.model.theme==='+JSON.stringify(theme)),'fixture theme');};
  const fixture={js,until,pageJS,colorSample:{pageId:config.pageId,selector:'#mouse665-color-sample'}};
@@ -80,7 +81,7 @@ module.exports=async function tools64({app,win,browser,extensions,config}){
   await require('./mouse-665-avatar-overlay-smoke.cjs')({app,win,browser,native,js,until,click,capture,facts,fixture,save});
   await require('./mouse-665-appearance-smoke.cjs')({app,win,browser,native,js,until,click,key,paste,capture,clipboard,facts,report:facts,output:config.output,fixture,sample:fixture.colorSample,chooseTheme,save});
   await sample.view.webContents.executeJavaScript('document.querySelector("#mouse665-color-sample")?.remove();true');
-  await require('./mouse-665-extensions-smoke.cjs')({app,win,browser,extensions,dialog,fixture,click,capture,facts,save});
+  await require('./mouse-665-extensions-smoke.cjs')({app,win,browser,extensions,dialog,fixture,click,capture,facts,save,directory:config.output});
   facts.passed=true;await save();return facts;
  }catch(error){facts.failure={name:error.name,message:error.message,stack:error.stack};await save();throw error;}
 };

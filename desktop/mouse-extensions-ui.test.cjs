@@ -1,6 +1,93 @@
 'use strict';
 const {test}=require('node:test'),assert=require('node:assert/strict'),{readFileSync}=require('node:fs'),{join}=require('node:path');
 const read=file=>readFileSync(join(__dirname,file),'utf8');
+const extensionPixelsFixture=()=>{const base=join(__dirname,'../tools/fixtures/mouse665-extension-source30'),record=JSON.parse(readFileSync(join(base,'original.json'),'utf8'));return{base,record,bytes:row=>readFileSync(join(base,row.capture.name))};};
+test('Source30 original stale extension scene remains refused while light and pinned icons retain their canonical pixels',()=>{
+ const {decodePNG}=require('./mouse-660-avatar-pixels.cjs'),{matchExtensionPresentation}=require('./mouse-665-extension-frames.cjs'),f=extensionPixelsFixture();
+ for(const row of f.record.cases){const bitmap=decodePNG(f.bytes(row)),dom={viewport:row.derivedViewport,entries:row.entries},match=matchExtensionPresentation(bitmap,bitmap,row.capture,dom);
+  assert.equal(match.accepted,f.record.expectedOriginalCanonicalResult[row.label]);assert.equal(match.canonicalTolerance,12);assert.equal(match.shellNativeTolerance,2);
+  if(row.label==='dark'){assert.equal(match.icons[0].native.accepted,false);assert.ok(match.icons[0].native.probes.every(probe=>!probe.accepted));}
+ }
+});
+test('matching two equally stale or altered extension frames cannot replace installed canonical icon bytes',()=>{
+ const {decodePNG}=require('./mouse-660-avatar-pixels.cjs'),{matchExtensionPresentation,iconSamples}=require('./mouse-665-extension-frames.cjs'),f=extensionPixelsFixture(),row=f.record.cases[1],dom={viewport:row.derivedViewport,entries:row.entries},bitmap=decodePNG(f.bytes(row));
+ const probe=iconSamples(bitmap,row.capture,row.entries[0].image).probes[0],offset=(probe.y*bitmap.width+probe.x)*4;
+ bitmap.data[offset+2]=probe.expected[0]+13;
+ assert.equal(matchExtensionPresentation(bitmap,bitmap,row.capture,dom).accepted,false,'mutual agreement must not hide a noncanonical icon');
+ const fresh=decodePNG(f.bytes(row)),different=decodePNG(f.bytes(row));different.data[offset+2]=probe.expected[0]+3;
+ assert.equal(iconSamples(different,row.capture,row.entries[0].image).accepted,true);
+ assert.equal(matchExtensionPresentation(fresh,different,row.capture,dom).accepted,false,'independent native/readback agreement retains its2-level bound');
+ assert.throws(()=>iconSamples(fresh,{...row.capture,shellZoom:0},row.entries[0].image));
+});
+async function extensionCaptureHost({alwaysStale=false,changeDocument=false,caseIndex=1}={}){
+ const fs=require('node:fs/promises'),os=require('node:os'),{createHash}=require('node:crypto'),{captureExtensionPresentation}=require('./mouse-665-extension-frames.cjs'),f=extensionPixelsFixture(),row=f.record.cases[caseIndex],good=f.bytes(f.record.cases[caseIndex===0?1:caseIndex]),stale=f.bytes(f.record.cases[0]),pinned=caseIndex===2;
+ const directory=await fs.mkdtemp(join(os.tmpdir(),'mouse665-extension-readiness-')),owner={...row.capture,pid:process.pid},facts={screenshots:[]},ledger=[],saved=[];let captures=0,reads=0;
+ // This host is synthetic. A dark positive uses the existing light icon pixels;
+ // no successful Source30 dark native/shell pair is invented or claimed.
+ const dom={schema:1,webContentsId:2,timeOrigin:100,url:'file:///owned/mouse/index.html',theme:caseIndex===0?'dark':'light',private:'false',visibility:'visible',viewport:row.derivedViewport,pinned,open:!pinned,
+  entries:row.entries.map(entry=>({...entry,styles:[{tag:'IMG',id:'',display:'block',visibility:'visible',opacity:'1',filter:'none',mixBlendMode:'normal'}]}))};
+ const win={isDestroyed:()=>false,webContents:{id:2,isDestroyed:()=>false,getZoomFactor:()=>owner.shellZoom},getMediaSourceId:()=>`window:${owner.windowNumber}:0`,getBounds:()=>owner.bounds,getContentBounds:()=>owner.contentBounds};
+ const context={name:row.capture.name,meta:{kind:pinned?'owned-extension-pin':'owned-extension-card',...(pinned?{}:{theme:row.label}),id:row.entries[0].id},expected:row.entries,win,directory,facts,ledger,
+  js:async()=>{const value=structuredClone(dom);if(changeDocument&&++reads===3)value.timeOrigin++;return value;},save:async()=>saved.push(structuredClone(ledger)),
+  readShell:async()=>({source:'capturePage',png:good}),
+  capture:async(name,options)=>{assert.equal(options.extensionAttempt,true);captures++;const bytes=alwaysStale||captures===1?stale:good;await fs.writeFile(join(directory,name),bytes,{flag:'wx'});return{...owner,...options.meta,name,size:bytes.length,sha256:createHash('sha256').update(bytes).digest('hex')};}};
+ return{context,directory,facts,ledger,saved,good,stale,captures:()=>captures,run:()=>captureExtensionPresentation(context),cleanup:()=>fs.rm(directory,{recursive:true,force:true})};
+}
+test('actual extension capture wrapper preserves the refused raw attempt and publishes only a bound current frame',async()=>{
+ const fs=require('node:fs/promises'),h=await extensionCaptureHost();try{
+  const accepted=await h.run(),proof=h.ledger[0];assert.equal(h.captures(),2);assert.equal(h.facts.screenshots.length,1);assert.deepEqual(h.facts.screenshots[0],accepted);
+  assert.equal(proof.passed,true);assert.equal(proof.selectedSequence,2);assert.equal(proof.observations.length,6);assert.equal(proof.attempts[0].match.accepted,false);assert.equal(proof.attempts[1].match.accepted,true);
+  assert.ok((await fs.readFile(join(h.directory,proof.attempts[0].native.name))).equals(h.stale));assert.ok((await fs.readFile(join(h.directory,accepted.name))).equals(h.good));
+  for(const attempt of proof.attempts)assert.ok((await fs.readFile(join(h.directory,attempt.shell.name))).equals(h.good));
+  assert.deepEqual(proof.acceptedCapture,accepted);assert.ok(proof.completedAt-proof.startedAt<4000);assert.ok(h.saved.length>=3);
+ }finally{await h.cleanup();}
+});
+test('extension presentation fails closed on a replaced document and retains its partial readback',async()=>{
+ const fs=require('node:fs/promises'),h=await extensionCaptureHost({changeDocument:true});try{
+  await assert.rejects(h.run(),assert.AssertionError);assert.equal(h.captures(),0);assert.equal(h.facts.screenshots.length,0);
+  const proof=h.ledger[0];assert.equal(proof.passed,false);assert.equal(proof.attempts.length,1);assert.equal(proof.observations.length,2);assert.ok(proof.error);
+  assert.ok((await fs.readFile(join(h.directory,proof.attempts[0].shell.name))).equals(h.good));
+ }finally{await h.cleanup();}
+});
+test('a persistent Source30 stale extension scene exhausts bounded observations without accepting a later label',async()=>{
+ const h=await extensionCaptureHost({alwaysStale:true});try{
+  await assert.rejects(h.run(),/No matching native UI frame|timed out/);const proof=h.ledger[0];assert.equal(proof.passed,false);assert.equal(h.facts.screenshots.length,0);
+  assert.ok(h.captures()>0&&h.captures()<=20);assert.ok(proof.attempts.every(row=>!row.match||row.match.accepted===false));assert.equal(proof.selectedSequence,undefined);
+ }finally{await h.cleanup();}
+});
+test('an already-started native extension capture drains and preserves late bytes without selecting or publishing them',async()=>{
+ const fs=require('node:fs/promises'),h=await extensionCaptureHost(),original=h.context.capture;let captures=0;
+ h.context.capture=async(...args)=>{captures++;await new Promise(resolve=>setTimeout(resolve,4100));return original(...args);};
+ try{
+  await assert.rejects(h.run(),/timed out/);const proof=h.ledger[0],attempt=proof.attempts[0];
+  assert.equal(captures,1);assert.equal(proof.passed,false);assert.equal(h.facts.screenshots.length,0);assert.equal(proof.selectedSequence,undefined);
+  assert.equal(attempt.match,undefined);assert.equal(proof.cleanup.timeoutMs,5000);assert.equal(proof.cleanup.initialPending.phase,'native');assert.equal(proof.cleanup.status,'settled');
+  assert.ok(attempt.nativeCompletedAt-proof.startedAt>=4000);assert.equal(proof.operations.at(-1).state,'completed');
+  assert.ok((await fs.readFile(join(h.directory,attempt.native.name))).equals(h.stale));
+  assert.equal((await fs.readdir(h.directory)).includes(h.context.name),false);assert.deepEqual(h.saved.at(-1),h.ledger);
+ }finally{await h.cleanup();}
+});
+test('a never-resolving extension shell readback records pending diagnostics and cannot hold cleanup indefinitely',async()=>{
+ const h=await extensionCaptureHost();h.context.readShell=()=>new Promise(()=>{});const started=performance.now();
+ try{
+  await assert.rejects(h.run(),/timed out/);const proof=h.ledger[0],elapsed=performance.now()-started;
+  assert.equal(proof.passed,false);assert.equal(h.captures(),0);assert.equal(h.facts.screenshots.length,0);assert.equal(proof.attempts.length,1);
+  assert.equal(proof.cleanup.timeoutMs,5000);assert.equal(proof.cleanup.initialPending.phase,'shell');assert.equal(proof.cleanup.status,'pending');assert.equal(proof.cleanup.pending.state,'pending');
+  assert.equal(proof.operations.at(-1).state,'pending');assert.equal(proof.attempts[0].shell,undefined);assert.match(proof.attempts[0].shellName,/-attempt-01-shell\.png$/);
+  assert.ok(proof.acquisitionFinishedAt-proof.startedAt>=3900&&proof.cleanup.completedAt-proof.cleanup.startedAt>=4900&&elapsed<12000);assert.deepEqual(h.saved.at(-1),h.ledger);
+ }finally{await h.cleanup();}
+});
+test('timeout during the tracked pre-readback save cannot launch a new shell or native capture after expiry',async()=>{
+ const h=await extensionCaptureHost(),originalSave=h.context.save;let saves=0,readbacks=0;
+ h.context.save=async()=>{if(++saves===1)await new Promise(resolve=>setTimeout(resolve,4100));return originalSave();};
+ h.context.readShell=async()=>{readbacks++;return{source:'capturePage',png:h.good};};
+ try{
+  await assert.rejects(h.run(),/timed out/);const proof=h.ledger[0];
+  assert.equal(readbacks,0);assert.equal(h.captures(),0);assert.equal(proof.passed,false);assert.equal(h.facts.screenshots.length,0);
+  assert.equal(proof.cleanup.initialPending.phase,'shell');assert.equal(proof.cleanup.status,'settled');assert.equal(proof.operations.at(-1).state,'rejected');
+  assert.equal(proof.attempts[0].shellRequestedAt,undefined);assert.equal(proof.attempts[0].shell,undefined);assert.deepEqual(h.saved.at(-1),h.ledger);
+ }finally{await h.cleanup();}
+});
 test('the puzzle and pins sit before the window layout controls',()=>{
  const markup=read('mouse/index.html');
  const tray=markup.indexOf('id="mouse-extensions-tray"'),layout=markup.indexOf('id="layout-control-title"');

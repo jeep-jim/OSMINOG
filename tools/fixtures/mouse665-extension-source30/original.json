@@ -1,0 +1,255 @@
+{
+  "schema": 1,
+  "scope": "original Source30 icon pixel regression, not successful native acceptance",
+  "source": {
+    "sha": "a07abf57d9d7595c3387789cca7b8c060814e669",
+    "runId": "48235309464",
+    "attempt": "1"
+  },
+  "archiveSHA256": "c21c72ff623b72632bb890e9861429d70042e0f5f84820b6a52afbc35b5a68ca",
+  "controlsSHA256": "9bb15bb9316c858ccfe1196b046e867dd0ebb6a086df27668a20795783a82845",
+  "cases": [
+    {
+      "label": "dark",
+      "capture": {
+        "name": "mouse-665-extensions-dark.png",
+        "size": 139824,
+        "sha256": "3d01f0a7050a1cc81c48226c68eb39386f9f18ceb3dda68b96b0ca57da2e9a07",
+        "width": 1024,
+        "height": 677,
+        "source": "macOS screencapture of owned NSWindow",
+        "pid": 32334,
+        "windowNumber": 212,
+        "permissionRequested": false,
+        "bounds": {
+          "x": 0,
+          "y": 31,
+          "width": 1024,
+          "height": 677
+        },
+        "contentBounds": {
+          "x": 0,
+          "y": 31,
+          "width": 1024,
+          "height": 677
+        },
+        "shellZoom": 1,
+        "kind": "owned-extension-card",
+        "theme": "dark",
+        "id": "2fe761de-b0bd-441d-b335-ea68b673eda7"
+      },
+      "entries": [
+        {
+          "id": "2fe761de-b0bd-441d-b335-ea68b673eda7",
+          "rect": {
+            "x": 252,
+            "y": 272.6875,
+            "width": 505,
+            "height": 112
+          },
+          "image": {
+            "complete": true,
+            "width": 32,
+            "height": 32,
+            "src": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAIAAAD8GO2jAAAAPklEQVR4nOzNMREAIBDEwBsGOyiiYdCCEBqMYAFDOLjqv0vaFFvXvLK9ccxtu8tWlBwAAAAAAAAAAAAAQFQfAAD//+ze9uoAAAAGSURBVAMAnZkE61g+L5wAAAAASUVORK5CYII=",
+            "rect": {
+              "x": 273,
+              "y": 293.6875,
+              "width": 28,
+              "height": 28
+            }
+          }
+        },
+        {
+          "id": "aapbdbdomjkkjkaonfhkkikfgjllcleb",
+          "rect": {
+            "x": 252,
+            "y": 394.6875,
+            "width": 505,
+            "height": 148
+          },
+          "image": {
+            "complete": true,
+            "width": 32,
+            "height": 32,
+            "src": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAAAGXRFWHRTb2Z0d2FyZQBBZG9iZSBJbWFnZVJlYWR5ccllPAAABS5JREFUeNqsV1twE1UY/s7Z3aRNU1vbCoWBJKWtlkHbDoyKQ3XQAXGmjnjtMPhAoPDMG++OPvjugy/OACPw5ODtgYs+MMCDCkqL7bSW1jZ07MVCobekJrt7/M8mm26yu6UazsxpNtmz+33//3//pezAZ0txIXDSFLCWyP3Jfc3+5nHP1FNj352oa0CJi5s5cOHccGzhfQ2uxd78ZKy9ZAI2qHMJ14V7MaaCce3QYyGwBjzvMzzwdukEHO72sl4U6aDAC0og1vlxaWFQ/4v1LjdwFU+E1ON9/SOnK8NBqCq3boocW+FgLYosoO8Po9FojypW8bHwyoJiF3IlrutGXFGUHIEVwNUImKaJRCJxiuffLFYH9+M5r4cwPLmMZGrZ8cyj/ckYA5GOq/DJgJZ6gf3tBp6pN/P3Bqc4zv2k4O4sc7xJxe2pcsTqFhEMKCgrC645kpJEgQht8F1NJk68kSkAz5IycfQV3eWd4dkwdN3E4uIS0un0/xOh/cK6sEB3h259l5Z+cU21PqVHOpoMnP1Zdb1EhmFijqEpZGJpKYmKihA0TVsbgeJw7d2WtfreIsOnFzQk01nXDE4y2qq3MCkbeifLEa1bJiEKpFIpSwc2CY8M8E/DSE326vodngc/+KKBSG2hQq/R/at3VlQ/RGHI6EkESN2K4LjRP4TBu5M48taeR3hgDfkuwVuK9DAwxQrOzWdCuD22iI1PGggGOcanZzAyPoFh2jJFna+sr6lGWUDLeaCIwb0FeQLYHjXx9a3sg2dJ+aGA3ALH92T1MbPAXEXpwu8pVKZvQtGyCpfr5Pc/EgFyNLMzXuBw56uIbVjnFqHl+mEFHc2mFYpjL+uW6BL3GYEDH+40rDMyNL8muKtcp4NbsKPhAUIhFYqjKI1P38f4zANsbdiM+tpqVFdW+IdggMR2uV/B69sMi0hHc5rEx9GyYSUEl/oUJP9xV0dTq8GCHkbQTKFtSwRV4QpIR3x+/jJVPgN7X2hFbVWlfxra6j5DLp+hULyz3bAst8Gl5ed/UywCxeBS2SyXDeXJHszOL+C913bixsCfmKP60NoUQ0VQg2EYeU3IZ1S/qnmJvHCR9tYNKwcGJphnW843HymF8NOoVvowRBlwvXcQNwdHqEJq6Ghvsc5kMhnr0ybBi0VfXBVlSCTwWsDlmqOi1NLYBo2Ed61nAMvpDPY834rq8ErcpRfkls9yjz6E1RqU8Oh2zhlCTkqj8zVQZSqIrOrX11S5ClGegMtsDzbCx2q/8a3v7zKKexKb1tVm0/jiVUzPPnSFWZLgfvVH+AA7rRY+M4Sp1aIxug3v7t6Jzpe2W2E4QySmiETxjMCtl/obnwf1tLpodBOOFm1WtFgd8llKx85dO5CiLvnlhSvkibkCL6rCTNNsF/SdXHxHNp9h1n78D9kb0kvkZoHnGqNWZfzhl96VlM1VStVIL5zimogzHgAYWx0U3vrw+gdG9oa/5jjC1N5lh2xtiqKtOeYy1ELc99GonGyrV5tOvX7OJEYOIYM4cmF0HgxS3zj2fh2aI0G6ptKscMtq23rbA6yUkXr3/nPtXA3fYkwpANdUE90HnkJscwjl5Rp954WgjmteCoEr3x7soWQaY0wC0OYcAbL8KIFHN5UjoClQOPMVc8kEsh1I/8a+1FQD3V11iEVCKAuqNBFxS1Z+wpajeckEhDBOC+p0EvxIVy0im8rIck4xZ3lwPwJygGV4DGtf11ej8Q/WxyIbCZwGF41cbyeUHW/nlkvXdUng8L8CDADaX65voMARpgAAAABJRU5ErkJggg==",
+            "rect": {
+              "x": 273,
+              "y": 415.6875,
+              "width": 28,
+              "height": 28
+            }
+          }
+        }
+      ],
+      "derivedViewport": {
+        "width": 1024.0,
+        "height": 677.0
+      }
+    },
+    {
+      "label": "light",
+      "capture": {
+        "name": "mouse-665-extensions-light.png",
+        "size": 158895,
+        "sha256": "f316eec133e2ec3bbabcc17f50c8635f20d00f707a6e9ca5ec9b78a093ff997b",
+        "width": 1024,
+        "height": 677,
+        "source": "macOS screencapture of owned NSWindow",
+        "pid": 32334,
+        "windowNumber": 212,
+        "permissionRequested": false,
+        "bounds": {
+          "x": 0,
+          "y": 31,
+          "width": 1024,
+          "height": 677
+        },
+        "contentBounds": {
+          "x": 0,
+          "y": 31,
+          "width": 1024,
+          "height": 677
+        },
+        "shellZoom": 1,
+        "kind": "owned-extension-card",
+        "theme": "light",
+        "id": "2fe761de-b0bd-441d-b335-ea68b673eda7"
+      },
+      "entries": [
+        {
+          "id": "2fe761de-b0bd-441d-b335-ea68b673eda7",
+          "rect": {
+            "x": 252,
+            "y": 272.6875,
+            "width": 505,
+            "height": 112
+          },
+          "image": {
+            "complete": true,
+            "width": 32,
+            "height": 32,
+            "src": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAIAAAD8GO2jAAAAPklEQVR4nOzNMREAIBDEwBsGOyiiYdCCEBqMYAFDOLjqv0vaFFvXvLK9ccxtu8tWlBwAAAAAAAAAAAAAQFQfAAD//+ze9uoAAAAGSURBVAMAnZkE61g+L5wAAAAASUVORK5CYII=",
+            "rect": {
+              "x": 273,
+              "y": 293.6875,
+              "width": 28,
+              "height": 28
+            }
+          }
+        },
+        {
+          "id": "aapbdbdomjkkjkaonfhkkikfgjllcleb",
+          "rect": {
+            "x": 252,
+            "y": 394.6875,
+            "width": 505,
+            "height": 148
+          },
+          "image": {
+            "complete": true,
+            "width": 32,
+            "height": 32,
+            "src": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAAAGXRFWHRTb2Z0d2FyZQBBZG9iZSBJbWFnZVJlYWR5ccllPAAABS5JREFUeNqsV1twE1UY/s7Z3aRNU1vbCoWBJKWtlkHbDoyKQ3XQAXGmjnjtMPhAoPDMG++OPvjugy/OACPw5ODtgYs+MMCDCkqL7bSW1jZ07MVCobekJrt7/M8mm26yu6UazsxpNtmz+33//3//pezAZ0txIXDSFLCWyP3Jfc3+5nHP1FNj352oa0CJi5s5cOHccGzhfQ2uxd78ZKy9ZAI2qHMJ14V7MaaCce3QYyGwBjzvMzzwdukEHO72sl4U6aDAC0og1vlxaWFQ/4v1LjdwFU+E1ON9/SOnK8NBqCq3boocW+FgLYosoO8Po9FojypW8bHwyoJiF3IlrutGXFGUHIEVwNUImKaJRCJxiuffLFYH9+M5r4cwPLmMZGrZ8cyj/ckYA5GOq/DJgJZ6gf3tBp6pN/P3Bqc4zv2k4O4sc7xJxe2pcsTqFhEMKCgrC645kpJEgQht8F1NJk68kSkAz5IycfQV3eWd4dkwdN3E4uIS0un0/xOh/cK6sEB3h259l5Z+cU21PqVHOpoMnP1Zdb1EhmFijqEpZGJpKYmKihA0TVsbgeJw7d2WtfreIsOnFzQk01nXDE4y2qq3MCkbeifLEa1bJiEKpFIpSwc2CY8M8E/DSE326vodngc/+KKBSG2hQq/R/at3VlQ/RGHI6EkESN2K4LjRP4TBu5M48taeR3hgDfkuwVuK9DAwxQrOzWdCuD22iI1PGggGOcanZzAyPoFh2jJFna+sr6lGWUDLeaCIwb0FeQLYHjXx9a3sg2dJ+aGA3ALH92T1MbPAXEXpwu8pVKZvQtGyCpfr5Pc/EgFyNLMzXuBw56uIbVjnFqHl+mEFHc2mFYpjL+uW6BL3GYEDH+40rDMyNL8muKtcp4NbsKPhAUIhFYqjKI1P38f4zANsbdiM+tpqVFdW+IdggMR2uV/B69sMi0hHc5rEx9GyYSUEl/oUJP9xV0dTq8GCHkbQTKFtSwRV4QpIR3x+/jJVPgN7X2hFbVWlfxra6j5DLp+hULyz3bAst8Gl5ed/UywCxeBS2SyXDeXJHszOL+C913bixsCfmKP60NoUQ0VQg2EYeU3IZ1S/qnmJvHCR9tYNKwcGJphnW843HymF8NOoVvowRBlwvXcQNwdHqEJq6Ghvsc5kMhnr0ybBi0VfXBVlSCTwWsDlmqOi1NLYBo2Ed61nAMvpDPY834rq8ErcpRfkls9yjz6E1RqU8Oh2zhlCTkqj8zVQZSqIrOrX11S5ClGegMtsDzbCx2q/8a3v7zKKexKb1tVm0/jiVUzPPnSFWZLgfvVH+AA7rRY+M4Sp1aIxug3v7t6Jzpe2W2E4QySmiETxjMCtl/obnwf1tLpodBOOFm1WtFgd8llKx85dO5CiLvnlhSvkibkCL6rCTNNsF/SdXHxHNp9h1n78D9kb0kvkZoHnGqNWZfzhl96VlM1VStVIL5zimogzHgAYWx0U3vrw+gdG9oa/5jjC1N5lh2xtiqKtOeYy1ELc99GonGyrV5tOvX7OJEYOIYM4cmF0HgxS3zj2fh2aI0G6ptKscMtq23rbA6yUkXr3/nPtXA3fYkwpANdUE90HnkJscwjl5Rp954WgjmteCoEr3x7soWQaY0wC0OYcAbL8KIFHN5UjoClQOPMVc8kEsh1I/8a+1FQD3V11iEVCKAuqNBFxS1Z+wpajeckEhDBOC+p0EvxIVy0im8rIck4xZ3lwPwJygGV4DGtf11ej8Q/WxyIbCZwGF41cbyeUHW/nlkvXdUng8L8CDADaX65voMARpgAAAABJRU5ErkJggg==",
+            "rect": {
+              "x": 273,
+              "y": 415.6875,
+              "width": 28,
+              "height": 28
+            }
+          }
+        }
+      ],
+      "derivedViewport": {
+        "width": 1024.0,
+        "height": 677.0
+      }
+    },
+    {
+      "label": "pinned",
+      "capture": {
+        "name": "mouse-665-extensions-pinned.png",
+        "size": 75023,
+        "sha256": "810ddd1813a89c0bc71a863135a079751fc2fa39bde69ad1061e0b5e118111a3",
+        "width": 1024,
+        "height": 677,
+        "source": "macOS screencapture of owned NSWindow",
+        "pid": 32334,
+        "windowNumber": 212,
+        "permissionRequested": false,
+        "bounds": {
+          "x": 0,
+          "y": 31,
+          "width": 1024,
+          "height": 677
+        },
+        "contentBounds": {
+          "x": 0,
+          "y": 31,
+          "width": 1024,
+          "height": 677
+        },
+        "shellZoom": 1,
+        "kind": "owned-extension-pin",
+        "id": "2fe761de-b0bd-441d-b335-ea68b673eda7"
+      },
+      "entries": [
+        {
+          "id": "2fe761de-b0bd-441d-b335-ea68b673eda7",
+          "rect": {
+            "x": 74,
+            "y": 652,
+            "width": 23,
+            "height": 22
+          },
+          "image": {
+            "complete": true,
+            "width": 32,
+            "height": 32,
+            "src": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAIAAAD8GO2jAAAAPklEQVR4nOzNMREAIBDEwBsGOyiiYdCCEBqMYAFDOLjqv0vaFFvXvLK9ccxtu8tWlBwAAAAAAAAAAAAAQFQfAAD//+ze9uoAAAAGSURBVAMAnZkE61g+L5wAAAAASUVORK5CYII=",
+            "rect": {
+              "x": 76.5,
+              "y": 654,
+              "width": 18,
+              "height": 18
+            }
+          }
+        },
+        {
+          "id": "aapbdbdomjkkjkaonfhkkikfgjllcleb",
+          "rect": {
+            "x": 99,
+            "y": 652,
+            "width": 23,
+            "height": 22
+          },
+          "image": {
+            "complete": true,
+            "width": 32,
+            "height": 32,
+            "src": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAAAGXRFWHRTb2Z0d2FyZQBBZG9iZSBJbWFnZVJlYWR5ccllPAAABS5JREFUeNqsV1twE1UY/s7Z3aRNU1vbCoWBJKWtlkHbDoyKQ3XQAXGmjnjtMPhAoPDMG++OPvjugy/OACPw5ODtgYs+MMCDCkqL7bSW1jZ07MVCobekJrt7/M8mm26yu6UazsxpNtmz+33//3//pezAZ0txIXDSFLCWyP3Jfc3+5nHP1FNj352oa0CJi5s5cOHccGzhfQ2uxd78ZKy9ZAI2qHMJ14V7MaaCce3QYyGwBjzvMzzwdukEHO72sl4U6aDAC0og1vlxaWFQ/4v1LjdwFU+E1ON9/SOnK8NBqCq3boocW+FgLYosoO8Po9FojypW8bHwyoJiF3IlrutGXFGUHIEVwNUImKaJRCJxiuffLFYH9+M5r4cwPLmMZGrZ8cyj/ckYA5GOq/DJgJZ6gf3tBp6pN/P3Bqc4zv2k4O4sc7xJxe2pcsTqFhEMKCgrC645kpJEgQht8F1NJk68kSkAz5IycfQV3eWd4dkwdN3E4uIS0un0/xOh/cK6sEB3h259l5Z+cU21PqVHOpoMnP1Zdb1EhmFijqEpZGJpKYmKihA0TVsbgeJw7d2WtfreIsOnFzQk01nXDE4y2qq3MCkbeifLEa1bJiEKpFIpSwc2CY8M8E/DSE326vodngc/+KKBSG2hQq/R/at3VlQ/RGHI6EkESN2K4LjRP4TBu5M48taeR3hgDfkuwVuK9DAwxQrOzWdCuD22iI1PGggGOcanZzAyPoFh2jJFna+sr6lGWUDLeaCIwb0FeQLYHjXx9a3sg2dJ+aGA3ALH92T1MbPAXEXpwu8pVKZvQtGyCpfr5Pc/EgFyNLMzXuBw56uIbVjnFqHl+mEFHc2mFYpjL+uW6BL3GYEDH+40rDMyNL8muKtcp4NbsKPhAUIhFYqjKI1P38f4zANsbdiM+tpqVFdW+IdggMR2uV/B69sMi0hHc5rEx9GyYSUEl/oUJP9xV0dTq8GCHkbQTKFtSwRV4QpIR3x+/jJVPgN7X2hFbVWlfxra6j5DLp+hULyz3bAst8Gl5ed/UywCxeBS2SyXDeXJHszOL+C913bixsCfmKP60NoUQ0VQg2EYeU3IZ1S/qnmJvHCR9tYNKwcGJphnW843HymF8NOoVvowRBlwvXcQNwdHqEJq6Ghvsc5kMhnr0ybBi0VfXBVlSCTwWsDlmqOi1NLYBo2Ed61nAMvpDPY834rq8ErcpRfkls9yjz6E1RqU8Oh2zhlCTkqj8zVQZSqIrOrX11S5ClGegMtsDzbCx2q/8a3v7zKKexKb1tVm0/jiVUzPPnSFWZLgfvVH+AA7rRY+M4Sp1aIxug3v7t6Jzpe2W2E4QySmiETxjMCtl/obnwf1tLpodBOOFm1WtFgd8llKx85dO5CiLvnlhSvkibkCL6rCTNNsF/SdXHxHNp9h1n78D9kb0kvkZoHnGqNWZfzhl96VlM1VStVIL5zimogzHgAYWx0U3vrw+gdG9oa/5jjC1N5lh2xtiqKtOeYy1ELc99GonGyrV5tOvX7OJEYOIYM4cmF0HgxS3zj2fh2aI0G6ptKscMtq23rbA6yUkXr3/nPtXA3fYkwpANdUE90HnkJscwjl5Rp954WgjmteCoEr3x7soWQaY0wC0OYcAbL8KIFHN5UjoClQOPMVc8kEsh1I/8a+1FQD3V11iEVCKAuqNBFxS1Z+wpajeckEhDBOC+p0EvxIVy0im8rIck4xZ3lwPwJygGV4DGtf11ej8Q/WxyIbCZwGF41cbyeUHW/nlkvXdUng8L8CDADaX65voMARpgAAAABJRU5ErkJggg==",
+            "rect": {
+              "x": 101.5,
+              "y": 654,
+              "width": 18,
+              "height": 18
+            }
+          }
+        }
+      ],
+      "derivedViewport": {
+        "width": 1024.0,
+        "height": 677.0
+      }
+    }
+  ],
+  "expectedOriginalCanonicalResult": {
+    "dark": false,
+    "light": true,
+    "pinned": true
+  },
+  "limits": [
+    "Each PNG and selected DOM field is copied from the original verified artifact. No original shell capturePage reference exists for these three captures.",
+    "Replay viewport is derived from the original content bounds and shell zoom. A self-pair of the same native PNG is only a matcher regression, not an actual renderer/native pair."
+  ]
+}

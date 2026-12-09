@@ -3,7 +3,10 @@
 import base64
 import copy
 import importlib.util
+import json
 from pathlib import Path
+import subprocess
+import tempfile
 import unittest
 
 spec = importlib.util.spec_from_file_location('mouse665_controls_evidence', Path(__file__).with_name('mouse665-controls-evidence.py'))
@@ -651,6 +654,157 @@ class ControlsEvidence(unittest.TestCase):
             other = copy.deepcopy(extension);mutate(other)
             with self.subTest(index=index), self.assertRaises(ValueError):
                 reader.validate_extension_workspace(other)
+
+
+class ExtensionPresentationInventory(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        spec = importlib.util.spec_from_file_location('mouse665_extension_notebook', Path(__file__).with_name('mouse665-notebook-native.py'))
+        cls.notebook = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(cls.notebook)
+
+    def fill(self, directory, ordinary=161, attempts=True):
+        # Synthetic bodies exercise only real inventory bounds and byte hashes.
+        for index in range(ordinary): (directory / ('retained-'+str(index)+'.json')).write_text(str(index))
+        if attempts:
+            for theme in ('dark', 'light', 'pinned'):
+                for sequence in range(1, 21):
+                    for suffix in ('', '-shell'):
+                        name = f'mouse-665-extensions-{theme}-attempt-{sequence:02d}{suffix}.png'
+                        (directory / name).write_bytes(('synthetic inventory bytes '+name).encode())
+
+    def test_ordinary161_and_only120_scoped_attempt_files_keep_complete_actual_byte_inventory(self):
+        with tempfile.TemporaryDirectory() as temp:
+            directory = Path(temp); self.fill(directory)
+            rows = self.notebook.inventory(directory)
+            self.assertEqual(self.notebook.MAX_FILES, 161); self.assertEqual(len(rows), 281)
+            self.assertEqual(rows, [self.notebook.identity(file) for file in sorted(directory.iterdir())])
+            file = directory / 'mouse-665-extensions-light-attempt-20-shell.png'
+            original = next(row for row in rows if row['name'] == file.name)
+            file.write_bytes(b'changed synthetic bytes')
+            self.assertNotEqual(original, next(row for row in self.notebook.inventory(directory) if row['name'] == file.name))
+
+    def test_ordinary_allowance_is_not_increased_by_extension_readiness(self):
+        for ordinary in (9, 162):
+            with self.subTest(ordinary=ordinary), tempfile.TemporaryDirectory() as temp:
+                directory = Path(temp); self.fill(directory, ordinary)
+                with self.assertRaisesRegex(ValueError, 'incomplete or bloated notebook evidence'): self.notebook.inventory(directory)
+
+    def test_malformed_excess_or_linked_attempts_are_refused_before_controls_replay(self):
+        for name in ('mouse-665-extensions-dark-attempt-21.png', 'mouse-665-extensions-dark-attempt-00.png',
+                     'mouse-665-extensions-other-attempt-01.png', 'mouse-665-extensions-dark-attempt-1.png',
+                     'mouse-665-extensions-dark-attempt-01.png.extra', 'mouse-665-extensions-dark-attempts-01.png'):
+            with self.subTest(name=name), tempfile.TemporaryDirectory() as temp:
+                directory = Path(temp); self.fill(directory, 10, attempts=False); (directory / name).write_bytes(b'extra')
+                with self.assertRaisesRegex(ValueError, 'invalid extension presentation attempt filename'): self.notebook.inventory(directory)
+        with tempfile.TemporaryDirectory() as temp:
+            directory = Path(temp); self.fill(directory, 10, attempts=False)
+            (directory / 'mouse-665-extensions-dark-attempt-01.png').symlink_to(directory / 'retained-0.json')
+            with self.assertRaisesRegex(ValueError, 'flat regular notebook evidence required'): self.notebook.inventory(directory)
+
+
+class ExtensionPresentationEvidence(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        # Execute the actual producer wrapper in its explicitly synthetic Node
+        # host. Reused original PNGs are test inputs, never a new native receipt.
+        cls.temp = tempfile.TemporaryDirectory(prefix='mouse665-extension-reader-')
+        cls.directory = Path(cls.temp.name)
+        root = Path(__file__).resolve().parents[1]
+        script = r"""
+const fs=require('node:fs/promises'),path=require('node:path'),root=process.argv[1],output=process.argv[2];
+const file=path.join(root,'desktop/mouse-extensions-ui.test.cjs'),local=require('node:module').createRequire(file),source=await fs.readFile(file,'utf8');
+const load=id=>id==='node:test'?{test:()=>{}}:local(id);
+const h=new Function('require','__dirname',source+'\nreturn {extensionCaptureHost,extensionPixelsFixture};')(load,path.dirname(file)),fixture=h.extensionPixelsFixture().record;
+const extension={cards:fixture.cases.slice(0,2).map(row=>({row:row.entries[0]})),captures:[],pin:{pin:fixture.cases[2].entries[0]},defaultGoogle:{cards:fixture.cases.slice(0,2).map(row=>({row:row.entries[1]})),pin:{pin:fixture.cases[2].entries[1]}},inputs:[{at:0,webContentsId:2}],presentationReadiness:[]};
+for(let caseIndex=0;caseIndex<3;caseIndex++){
+ const host=await h.extensionCaptureHost({caseIndex});try{
+  const accepted=await host.run();if(caseIndex<2)extension.captures.push(accepted);else extension.pinCapture=accepted;
+  extension.presentationReadiness.push(host.ledger[0]);for(const name of await fs.readdir(host.directory))await fs.copyFile(path.join(host.directory,name),path.join(output,name));
+ }finally{await host.cleanup();}
+}
+console.log(JSON.stringify({synthetic:true,extension,parent:{pid:process.pid},files:(await fs.readdir(output)).filter(name=>name.includes('-attempt-'))}));
+"""
+        raw = subprocess.check_output(['node', '--input-type=commonjs', '-e', '(async()=>{'+script+'})().catch(error=>{console.error(error);process.exitCode=1;});', str(root), str(cls.directory)], timeout=20)
+        cls.value = json.loads(raw)
+        cls.cache = {}
+
+    @classmethod
+    def tearDownClass(cls):
+        cls.temp.cleanup()
+
+    @classmethod
+    def image(cls, proof):
+        key = json.dumps(proof, sort_keys=True)
+        if key not in cls.cache:
+            cls.cache[key] = reader.exact_png(cls.directory, proof)
+        return cls.cache[key]
+
+    def verify(self, value=None):
+        value = value or self.value
+        reader.verify_extension_presentation(value['extension'], value['parent'], self.image, self.image, value['files'])
+
+    def test_actual_producer_wrapper_and_independent_reader_agree_on_all_three_bounded_ledgers(self):
+        self.assertIs(self.value['synthetic'], True)
+        self.verify()
+        for proof in self.value['extension']['presentationReadiness']:
+            self.assertEqual(proof['selectedSequence'], 2)
+            self.assertIs(proof['attempts'][0]['match']['accepted'], False)
+            self.assertIs(proof['attempts'][1]['match']['accepted'], True)
+
+    def test_original_source30_dark_is_refused_and_light_pinned_keep_existing_canonical_probes(self):
+        directory = Path(__file__).with_name('fixtures') / 'mouse665-extension-source30'
+        fixture = json.loads((directory / 'original.json').read_text())
+        for row in fixture['cases']:
+            image = reader.exact_png(directory, row['capture'])
+            result = reader.extension_frame_match(image, image, row['capture'], {'viewport': row['derivedViewport'], 'entries': row['entries']})
+            self.assertIs(result['accepted'], fixture['expectedOriginalCanonicalResult'][row['label']])
+
+    def test_missing_reordered_renamed_or_hidden_attempts_fail_independent_inventory(self):
+        changes = [lambda v: v['extension'].pop('presentationReadiness'),
+                   lambda v: v['files'].pop(),
+                   lambda v: v['files'].append('mouse-665-extensions-dark-attempt-03.png'),
+                   lambda v: v['extension']['presentationReadiness'][0]['attempts'].pop(0),
+                   lambda v: v['extension']['presentationReadiness'][0]['observations'].pop(),
+                   lambda v: v['extension']['presentationReadiness'][0]['operations'].pop(),
+                   lambda v: v['extension']['presentationReadiness'][0].update(selectedSequence=True),
+                   lambda v: v['extension']['presentationReadiness'][0]['attempts'][0].update(sequence=2),
+                   lambda v: v['extension']['presentationReadiness'][0]['attempts'][0]['native'].update(name='unbound.png'),
+                   lambda v: v['extension']['presentationReadiness'][0]['attempts'][0]['shell'].update(sha256='0'*64)]
+        for change in changes:
+            value = copy.deepcopy(self.value); change(value)
+            with self.subTest(change=changes.index(change)), self.assertRaises(ValueError): self.verify(value)
+
+    def test_deadline_owner_document_and_readback_backend_remain_strict(self):
+        changes = [lambda p: p.update(timeoutMs=4001), lambda p: p.update(maxFrames=21),
+                   lambda p: p.update(completedAt=p['startedAt']+4000),
+                   lambda p: p['owner'].update(webContentsId=True),
+                   lambda p: p['initial'].update(private='true'),
+                   lambda p: p['initial'].update(timeOrigin=True),
+                   lambda p: p.update(cleanup={'status': 'settled'}),
+                   lambda p: p['operations'][1].update(state='pending'),
+                   lambda p: p['operations'][1].update(completedAt=p['completedAt']+1),
+                   lambda p: p['attempts'][0].update(shellRequestedAt=p['completedAt']+1),
+                   lambda p: p['observations'][1]['dom'].update(timeOrigin=200),
+                   lambda p: p['observations'][1]['owner'].update(windowNumber=1),
+                   lambda p: p['observations'][2].update(at=p['attempts'][0]['nativeStartedAt']-1),
+                   lambda p: p['attempts'][0]['native'].update(source='renderer substitute'),
+                   lambda p: p['attempts'][0]['shell'].update(source='native substitute'),
+                   lambda p: p['attempts'][0]['native'].update(permissionRequested=True)]
+        for change in changes:
+            value = copy.deepcopy(self.value); change(value['extension']['presentationReadiness'][0])
+            with self.subTest(change=changes.index(change)), self.assertRaises(ValueError): self.verify(value)
+
+    def test_claimed_matches_and_accepted_alias_cannot_replace_the_original_pixels(self):
+        changes = [lambda p: p['attempts'][0]['match'].update(accepted=True),
+                   lambda p: p['attempts'][0]['match'].update(canonicalTolerance=13),
+                   lambda p: p['attempts'][0]['match'].update(shellNativeTolerance=3),
+                   lambda p: p['readiness']['attempts'][0].update(accepted=True),
+                   lambda p: p['attempts'][-1]['match']['icons'][0]['native']['probes'][0]['actual'].__setitem__(0, 0),
+                   lambda p: p['acceptedCapture'].update(sha256='0'*64)]
+        for change in changes:
+            value = copy.deepcopy(self.value); change(value['extension']['presentationReadiness'][0])
+            with self.subTest(change=changes.index(change)), self.assertRaises(ValueError): self.verify(value)
 
 
 if __name__ == '__main__':

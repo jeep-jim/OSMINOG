@@ -40,17 +40,17 @@ test('the fixed Nora arch keeps its original symmetric silhouette without self-i
 function controllerFixture({deferReady=false,deferPlay=false,effectTimingCache=false,timelineLag=0,startNow=0,trace=false,preparePaint,livePresentation=false,fitContent}={}){
  let now=startNow,lag=timelineLag,footerTop=772,viewportWidth=1280,viewportHeight=800,contentHeight=440,reads=0,writes=0,clockReads=0,rafId=0,rafRequests=0;const created=[],animations=[],observers=[],listeners=new Map(),settled=[],rafs=new Map(),readiness=[];
  class Animation{
-  constructor(node,frames,options){this.node=node;this.keyframes=frames;this.options=options;this.rate=1;this.pendingRate=null;this.hold=0;this.started=now;this.running=false;this.cancelled=false;this.keyframeUpdates=0;this.willChangeAtCreation=node.style.willChange;this.ready=deferReady?new Promise(resolve=>readiness.push(()=>resolve(this))):Promise.resolve(this);this.newFinished();this.effect={getComputedTiming:()=>({progress:this.effectState().progress}),getKeyframes:()=>this.keyframes.map(frame=>({...frame})),setKeyframes:frames=>{this.keyframes=frames.map(frame=>({...frame}));this.keyframeUpdates++;this.effectTime=this.effectIdle=undefined;this.effectTiming=null;}};animations.push(this);}
+  constructor(node,frames,options){this.node=node;this.keyframes=frames;this.options=options;this.rate=1;this.pendingRate=null;this.hold=0;this.started=now;this.running=false;this.cancelled=false;this.keyframeUpdates=0;this.createdAt=now;this.calls={pause:0,play:0,updatePlaybackRate:0,currentTime:0,startTime:0,playbackRate:0};this.willChangeAtCreation=node.style.willChange;this.pauseReady=deferReady?new Promise(resolve=>readiness.push(()=>resolve(this))):Promise.resolve(this);this.ready=this.pauseReady;this.newFinished();this.effect={getComputedTiming:()=>({progress:this.effectState().progress}),getKeyframes:()=>this.keyframes.map(frame=>({...frame})),setKeyframes:frames=>{this.keyframes=frames.map(frame=>({...frame}));this.keyframeUpdates++;this.effectTime=this.effectIdle=undefined;this.effectTiming=null;}};animations.push(this);}
   newFinished(){this.finished=new Promise((resolve,reject)=>{this.resolve=resolve;this.reject=reject;});this.completed=false;}
   // Reverse playback may report a value just above duration at resolution;
   // preserve that observation instead of hiding it with a two-sided clamp.
   get currentTime(){if(this.running&&now===this.readyObservedAt&&this.readyObservedTime!==undefined)return this.readyObservedTime;const value=this.running?(now-this.startTime)*this.rate:this.hold;return this.running?(this.rate<0?Math.max(0,value):Math.min(this.options.duration,value)):value;}
-  set currentTime(value){this.hold=value;this.started=now;}
+  set currentTime(value){this.calls.currentTime++;this.hold=value;this.started=now;}
   get startTime(){return this.pending||!this.running?null:this.started-this.hold/this.rate;}
-  set startTime(value){this.started=value;this.hold=0;this.pending=false;this.running=true;this.resolvePlay?.(this);this.resolvePlay=null;}
+  set startTime(value){this.calls.startTime++;this.started=value;this.hold=0;this.pending=false;this.running=true;this.resolvePlay?.(this);this.resolvePlay=null;}
   get playState(){return this.cancelled?'idle':this.completed?'finished':this.running||this.pending?'running':'paused';}
   get playbackRate(){return this.rate;}
-  set playbackRate(rate){const value=this.currentTime;this.pendingRate=null;this.rate=rate;this.hold=value;this.started=now;}
+  set playbackRate(rate){this.calls.playbackRate++;const value=this.currentTime;this.pendingRate=null;this.rate=rate;this.hold=value;this.started=now;}
   get effectivePlaybackRate(){return this.pendingRate??this.rate;}
   // Chromium152 TimingCalculations::CalculatePhase/Timing::CalculateTimings:
   // an exact end is after/non-current when forwards, active/current backwards.
@@ -59,9 +59,10 @@ function controllerFixture({deferReady=false,deferPlay=false,effectTimingCache=f
   // SetKeyframes clears that timing/effect cache even for identical keyframes;
   // pausing a finished animation renews its promise when it leaves finished.
   effectState(){const time=this.currentTime;if(!effectTimingCache||this.effectTime!==time||this.effectIdle!==this.cancelled){const phase=time<=0&&this.rate<0?'before':time>=this.options.duration&&this.rate>=0?'after':'active';this.effectTime=time;this.effectIdle=this.cancelled;this.effectTiming={phase,isCurrent:!this.cancelled&&(phase==='active'||phase==='before'&&this.rate>0||phase==='after'&&this.rate<0),progress:Math.max(0,Math.min(1,time/this.options.duration))};}return this.effectTiming;}
-  pause(){this.hold=this.currentTime;this.running=false;this.pending=false;this.resolvePlay?.(this);this.resolvePlay=null;if(this.completed)this.newFinished();}
-  updatePlaybackRate(rate){if(deferPlay&&(this.running||this.pending)){this.pendingRate=rate;return;}this.playbackRate=rate;}
-  play(){const value=this.currentTime;if(this.completed)this.newFinished();this.hold=value;this.started=now;if(deferPlay){if(!this.pending)this.ready=new Promise(resolve=>{this.resolvePlay=resolve;});this.pending=true;this.running=false;}else this.running=true;}
+  pause(){this.calls.pause++;this.hold=this.currentTime;this.running=false;this.pending=false;this.resolvePlay?.(this);this.resolvePlay=null;this.ready=this.pauseReady;if(this.completed)this.newFinished();}
+  updatePlaybackRate(rate){this.calls.updatePlaybackRate++;if(deferPlay&&(this.running||this.pending)){this.pendingRate=rate;return;}this.playbackRate=rate;}
+  beginPlay(){const value=this.currentTime;if(this.completed)this.newFinished();this.hold=value;this.started=now;if(deferPlay){if(!this.pending)this.ready=new Promise(resolve=>{this.resolvePlay=resolve;});this.pending=true;this.running=false;}else this.running=true;}
+  play(){this.calls.play++;this.beginPlay();}
   browserReady(startTime,reportedTime){if(!this.pending||this.cancelled)return;if(this.pendingRate!==null)this.playbackRate=this.pendingRate;this.pending=false;this.running=true;this.started=startTime===undefined?now:startTime+this.hold/this.rate;this.readyObservedAt=now;this.readyObservedTime=reportedTime;this.resolvePlay?.(this);this.resolvePlay=null;}
   cancel(){this.running=false;this.cancelled=true;if(!this.completed)this.reject(Object.assign(Error('cancelled'),{name:'AbortError'}));}
   advance(){if(!this.running||this.cancelled)return;const value=this.currentTime;if(this.rate>0?value>=this.options.duration:value<=0){this.hold=value;this.running=false;this.completed=true;this.resolve(this);}}
@@ -72,7 +73,9 @@ function controllerFixture({deferReady=false,deferPlay=false,effectTimingCache=f
   append(...nodes){for(const node of nodes){node.parentNode?.removeChild(node);this.children.push(node);node.parentNode=this;}}
   removeChild(node){this.children.splice(this.children.indexOf(node),1);node.parentNode=null;}
   insertBefore(node,before){node.parentNode?.removeChild(node);const at=this.children.indexOf(before);this.children.splice(at<0?this.children.length:at,0,node);node.parentNode=this;}
-  animate(frames,options){return new Animation(this,frames,options);}
+  // Element.animate creates and plays; it does not return a paused player.
+  // Keep the initial pending promise separate from explicit pause/play calls.
+  animate(frames,options){const animation=new Animation(this,frames,options);animation.beginPlay();animation.initialReady=animation.ready;return animation;}
  }
  const path=new Node(),clip=new Node(),local=new Node(),glass=new Node(),tray=new Node(),content=new Node(),footer=new Node(),button=new Node(),toolbar=new Node();
  local.append(path);tray.append(local,glass,content);local.querySelector=s=>s===':scope>path'?path:s==='clipPath path'?clip:null;tray.querySelector=s=>s==='.desk-burrow-shape'?local:s==='.desk-glass'?glass:null;
@@ -179,23 +182,33 @@ test('initial layer readiness and slow preparation do not consume the300ms slide
  const counts=f.counts();await f.at(190);near(f.motion.progress,.1);await f.at(459);assert.ok(f.motion.progress<1);assert.deepEqual(f.counts(),counts);await f.at(460);assert.equal(await opened,true);assert.equal(f.motion.progress,1);assert.equal(f.frameRequests,2,'there is no per-frame animation callback');
 });
 
-test('live opening starts browser-pending play after both paused players and paint are ready, without extra frames',async()=>{
- // Source29 requested motion at+65.5ms and resolved paused readiness at+75.2ms;
- // the extra preparation callbacks then ran at+97.2ms and+143.5ms. Use those
- // original scheduling inputs here; this deterministic test is not a native run.
- const flush=async()=>{for(let i=0;i<8;i++)await Promise.resolve();};let painted,calls=0;
- const f=controllerFixture({startNow:65.5,deferReady:true,deferPlay:true,livePresentation:true,preparePaint:()=>{calls++;return new Promise(resolve=>{painted=resolve;});}}),opened=f.motion.open();
- await f.at(75.2);f.ready(1);await flush();assert.equal(calls,0,'both paused players must acknowledge readiness');assert.equal(f.frameRequests,0);
- f.ready(1);await flush();assert.equal(calls,1);assert.ok(f.animations.every(a=>!a.pending&&!a.running&&a.currentTime===0));assert.equal(f.frameRequests,0,'a live opening awaits actual paint, not two additional callbacks');
- painted(true);await flush();assert.ok(f.animations.every(a=>a.pending&&a.startTime===null&&a.currentTime===0));assert.equal(f.frameRequests,0);assert.equal(f.motion.progress,0);
- await f.at(97.2);assert.equal(f.motion.progress,0,'elapsed preparation cannot consume browser-pending play');await f.playReady();assert.deepEqual(f.animations.map(a=>a.startTime),[97.2,97.2]);
- await f.at(113.2);near(f.motion.progress,16/300);await f.at(397.1);assert.ok(f.motion.progress<1);await f.at(397.2);assert.equal(await opened,true);assert.equal(f.motion.progress,1);assert.equal(f.frameRequests,0);assert.equal(f.clockReads,0);
+test('fresh live opening retains the initial autoplay after a synchronous strict paint acknowledgement',async()=>{
+ // The recorded Source30 request began at+73ms. This model checks which
+ // operations occur, not whether a particular native scheduler meets150ms.
+ let calls=0;const f=controllerFixture({startNow:73,deferReady:true,deferPlay:true,livePresentation:true,preparePaint:()=>{calls++;assert.equal(f.animations.length,0,'paint must precede either Element.animate call');return true;}});
+ const opened=f.motion.open();opened.catch(()=>{});
+ assert.equal(calls,1,'the already available live acknowledgement adds no promise checkpoint');assert.equal(f.animations.length,2);
+ assert.deepEqual(f.animations.map(a=>a.createdAt),[73,73]);assert.deepEqual(f.animations.map(a=>a.willChangeAtCreation),['transform','opacity']);
+ for(const player of f.animations){assert.equal(player.ready,player.initialReady);assert.deepEqual(player.calls,{pause:0,play:0,updatePlaybackRate:0,currentTime:0,startTime:0,playbackRate:0});assert.equal(player.pending,true);assert.equal(player.startTime,null);assert.equal(player.currentTime,0);}
+ assert.equal(f.frameRequests,0);assert.equal(f.motion.isSettled,false);assert.equal(f.content.inert,true);
+ await f.at(140);assert.equal(f.motion.progress,0,'pending browser play consumes no timeline');await f.playReady();assert.deepEqual(f.animations.map(a=>a.startTime),[140,140]);
+ await f.at(156);near(f.motion.progress,16/300);await f.at(439);assert.ok(f.motion.progress<1);assert.ok(f.animations.every(a=>Object.values(a.calls).every(count=>count===0)),'the entire initial autoplay keeps its browser-owned state');await f.at(440);assert.equal(await opened,true);assert.equal(f.motion.progress,1);assert.equal(f.frameRequests,0);assert.equal(f.clockReads,0);
 });
 
-test('live opening preserves stale-timeline protection and a fresh close still commits both full-size preparation frames',async()=>{
+test('deferred live paint creates no players and cannot consume the browser-owned300ms timeline',async()=>{
+ const flush=async()=>{for(let i=0;i<8;i++)await Promise.resolve();};let painted;
+ const f=controllerFixture({deferReady:true,deferPlay:true,livePresentation:true,preparePaint:()=>new Promise(resolve=>{painted=resolve;})}),opened=f.motion.open();
+ assert.equal(f.animations.length,0);assert.equal(f.tray.dataset.motion,'opening');assert.equal(f.motion.isSettled,false);
+ await f.at(900);assert.equal(f.animations.length,0);assert.equal(f.motion.progress,0);painted(true);await flush();
+ assert.equal(f.animations.length,2);assert.ok(f.animations.every(a=>a.createdAt===900&&a.pending&&a.startTime===null&&a.currentTime===0&&a.ready===a.initialReady));
+ assert.ok(f.animations.every(a=>Object.values(a.calls).every(count=>count===0)));assert.equal(f.frameRequests,0);
+ await f.at(940);await f.playReady();await f.at(1240);assert.equal(await opened,true);
+});
+
+test('live autoplay preserves stale-timeline protection and a fresh close still commits both full-size preparation frames',async()=>{
  const flush=async()=>{for(let i=0;i<8;i++)await Promise.resolve();};
- const f=controllerFixture({livePresentation:true,preparePaint:()=>true,deferReady:true,deferPlay:true,effectTimingCache:true,timelineLag:300,startNow:1000}),opened=f.motion.open();f.ready();await flush();
- assert.equal(f.frameRequests,0);assert.equal(f.motion.progress,0);assert.ok(f.animations.every(a=>a.pending&&a.startTime===null));await f.at(1040);await f.playReady();assert.deepEqual(f.animations.map(a=>a.startTime),[1040,1040]);
+ const f=controllerFixture({livePresentation:true,preparePaint:()=>true,deferReady:true,deferPlay:true,effectTimingCache:true,timelineLag:300,startNow:1000}),opened=f.motion.open();
+ assert.equal(f.frameRequests,0);assert.equal(f.motion.progress,0);assert.ok(f.animations.every(a=>a.pending&&a.startTime===null&&a.calls.startTime===0&&a.calls.currentTime===0));await f.at(1040);await f.playReady();assert.deepEqual(f.animations.map(a=>a.startTime),[1040,1040]);
  await f.at(1056);near(f.motion.progress,16/300);await f.at(1340);assert.equal(await opened,true);const original=f.animations.slice(),closing=f.motion.close(),fresh=f.animations.slice(-2);
  assert.ok(original.every(a=>a.cancelled));assert.ok(fresh.every(a=>!original.includes(a)&&a.currentTime===300&&a.effectState().isCurrent));f.ready();await flush();assert.equal(f.frameRequests,1);
  await f.paint(1360);assert.ok(fresh.every(a=>!a.pending&&!a.running&&a.currentTime===300));assert.equal(f.frameRequests,2);
@@ -203,36 +216,70 @@ test('live opening preserves stale-timeline protection and a fresh close still c
  await f.at(1420);assert.equal(f.motion.progress,1);await f.playReady();await f.at(1570);near(f.motion.progress,.5);await f.at(1719);assert.ok(f.motion.progress>0);await f.at(1720);assert.equal(await closing,true);assert.equal(f.frameRequests,2);
 });
 
-test('live opening cancellation invalidates paused readiness, paint acknowledgement and pending browser play',async()=>{
+test('live opening cancellation invalidates deferred paint and pending initial autoplay',async()=>{
  const flush=async()=>{for(let i=0;i<8;i++)await Promise.resolve();};
- for(const stage of ['ready','paint','play'])for(const action of ['close','release','immediate','reduce']){
+ for(const stage of ['paint','play'])for(const action of ['close','release','immediate','reduce']){
   let painted;const f=controllerFixture({livePresentation:true,preparePaint:()=>new Promise(resolve=>{painted=resolve;}),deferReady:true,deferPlay:true}),opening=f.motion.open();
-  if(stage!=='ready'){f.ready();await flush();assert.equal(typeof painted,'function');if(stage==='play'){painted(true);await flush();assert.ok(f.animations.every(a=>a.pending));}}
+  assert.equal(f.animations.length,0);if(stage==='play'){painted(true);await flush();assert.equal(f.animations.length,2);assert.ok(f.animations.every(a=>a.pending));}
   if(action==='close'||action==='immediate'){assert.equal(await f.motion.close({immediate:action==='immediate'}),true);assert.equal(await opening,false);assert.equal(f.motion.progress,0);}
   else if(action==='release'){f.motion.release();assert.equal(await opening,false);assert.equal(f.motion.sample(),null);}
   else{f.reduced(true);assert.equal(await opening,true);assert.equal(f.motion.progress,1);}
-  const counts=f.counts();f.ready();painted?.(true);await flush();await f.playReady();await f.at(1000);
-  assert.ok(f.animations.every(a=>a.cancelled&&!a.running));assert.equal(f.frameRequests,0);assert.equal(f.queuedFrames,0);assert.deepEqual(f.counts(),counts,'late readiness must not change a cancelled or settled panel');
+  const counts=f.counts(),players=f.animations.length;f.ready();painted(true);await flush();await f.playReady();await f.at(1000);
+  assert.equal(f.animations.length,players);assert.ok(f.animations.every(a=>a.cancelled&&!a.running));assert.equal(f.frameRequests,0);assert.equal(f.queuedFrames,0);assert.deepEqual(f.counts(),counts,'late readiness must not change a cancelled or settled panel');
  }
 });
 
-test('a stale live opening cannot start a replacement pair or reuse its paint acknowledgement',async()=>{
+test('a stale live paint acknowledgement cannot start or mutate a replacement autoplay pair',async()=>{
  const flush=async()=>{for(let i=0;i<8;i++)await Promise.resolve();};
- for(const stage of ['ready','paint']){
-  const paints=[],f=controllerFixture({livePresentation:true,preparePaint:()=>new Promise(resolve=>paints.push(resolve)),deferReady:true,deferPlay:true}),first=f.motion.open(),original=f.animations.slice();
-  if(stage==='ready')f.ready(1);else f.ready();await flush();assert.equal(paints.length,stage==='paint'?1:0);
-  assert.equal(await f.motion.close(),true);assert.equal(await first,false);const next=f.motion.open(),replacement=f.animations.slice(-2);
-  if(stage==='ready')f.ready(1);else paints[0](true);await flush();assert.ok(original.every(a=>a.cancelled));assert.ok(replacement.every(a=>!a.pending&&!a.running));assert.equal(paints.length,stage==='paint'?1:0);
-  f.ready();await flush();assert.equal(paints.length,stage==='paint'?2:1);paints.at(-1)(true);await flush();assert.ok(replacement.every(a=>a.pending&&a.currentTime===0&&a.startTime===null));assert.equal(f.frameRequests,0);
+ for(const order of ['stale-first','replacement-first'])for(const outcome of ['resolve','reject']){
+  const paints=[],f=controllerFixture({livePresentation:true,preparePaint:()=>new Promise((resolve,reject)=>paints.push({resolve,reject})),deferReady:true,deferPlay:true}),first=f.motion.open();
+  assert.equal(f.animations.length,0);assert.equal(await f.motion.close(),true);assert.equal(await first,false);const next=f.motion.open();assert.equal(paints.length,2);
+  if(order==='replacement-first'){paints[1].resolve(true);await flush();assert.equal(f.animations.length,2);}
+  const before=f.animations.slice(),calls=before.map(a=>({...a.calls}));paints[0][outcome](outcome==='resolve'?true:Error('stale paint failure'));await flush();
+  assert.deepEqual(f.animations,before);assert.deepEqual(before.map(a=>a.calls),calls);assert.ok(before.every(a=>!a.cancelled));
+  if(order==='stale-first'){assert.equal(f.animations.length,0);paints[1].resolve(true);await flush();}
+  assert.equal(f.animations.length,2);assert.ok(f.animations.every(a=>a.pending&&a.currentTime===0&&a.startTime===null&&a.ready===a.initialReady));assert.equal(f.frameRequests,0);
   await f.playReady();await f.at(300);assert.equal(await next,true);assert.deepEqual(f.settled,[false,true]);
  }
 });
 
-test('live opening still refuses false or rejected paint acknowledgement',async()=>{
+test('live opening refuses false, non-boolean, thrown or rejected paint before creating autoplay players',async()=>{
  const flush=async()=>{for(let i=0;i<8;i++)await Promise.resolve();};
  for(const result of [false,1,'ready','throw','reject']){
   const f=controllerFixture({livePresentation:true,preparePaint:()=>{if(result==='throw')throw Error('paint failure');if(result==='reject')return Promise.reject(Error('paint failure'));return result;}}),opening=f.motion.open(),rejected=assert.rejects(opening,/ещё не отрисован|paint failure/);
-  await flush();await rejected;assert.equal(f.motion.progress,0);assert.equal(f.content.inert,true);assert.equal(f.frameRequests,0);assert.ok(f.animations.every(a=>a.cancelled&&!a.running));assert.deepEqual(f.settled,[]);
+  await flush();await rejected;assert.equal(f.motion.progress,0);assert.equal(f.content.inert,true);assert.equal(f.frameRequests,0);assert.equal(f.animations.length,0);assert.deepEqual(f.settled,[]);assert.equal(f.motion.isSettled,true);
+ }
+});
+
+test('running live autoplay reverses on its original pair without preparation or premature completion',async()=>{
+ const f=controllerFixture({livePresentation:true,preparePaint:()=>true,deferPlay:true}),opening=f.motion.open(),players=f.animations.slice();
+ await f.playReady();await f.at(120);near(f.motion.progress,.4);const closing=f.motion.close();assert.equal(await opening,false);assert.deepEqual(f.animations,players);await f.playReady();
+ await f.at(180);near(f.motion.progress,.2);const reopened=f.motion.open();assert.equal(await closing,false);assert.deepEqual(f.animations,players);await f.playReady();
+ assert.equal(f.frameRequests,0);assert.ok(players.every(a=>!a.cancelled&&a.calls.pause===0));await f.at(419);assert.ok(f.motion.progress<1);await f.at(420);assert.equal(await reopened,true);assert.deepEqual(f.settled,[true]);assert.deepEqual(f.animations,players);
+});
+
+test('autoplay diagnostics observe the original pending promise and retain both fixed ready frames',async()=>{
+ const f=controllerFixture({livePresentation:true,preparePaint:()=>true,deferPlay:true,timelineLag:300,startNow:1000,trace:true}),opening=f.motion.open();
+ let events=f.motion.diagnostics().events;assert.equal(events.find(row=>row.event==='play-request').autoplay,true);assert.equal(events.filter(row=>row.event==='players-autoplay').length,1);assert.equal(events.some(row=>['players-paused','pause-ready','preparation-frame-1','preparation-frame-2'].includes(row.event)),false);
+ assert.ok(f.animations.every(a=>a.ready===a.initialReady&&a.startTime===null));assert.equal(f.queuedFrames,0);await f.at(1040);await f.playReady();
+ events=f.motion.diagnostics().events;assert.equal(events.find(row=>row.event==='play-ready-resolved').movement.startTime,1040);assert.equal(f.queuedFrames,1);await f.paint(1040);assert.equal(f.motion.diagnostics().events.some(row=>row.event==='play-ready'),false);await f.paint(1056);
+ const ready=f.motion.diagnostics().events.find(row=>row.event==='play-ready');assert.equal(ready.movement.currentTime,16);assert.equal(ready.shade.currentTime,16);await f.at(1340);assert.equal(await opening,true);
+});
+
+test('queued autoplay ready and finished callbacks cannot settle a newer opening after release',async()=>{
+ const flush=async()=>{for(let i=0;i<8;i++)await Promise.resolve();};
+ const f=controllerFixture({livePresentation:true,preparePaint:()=>true,deferPlay:true,trace:true}),first=f.motion.open(),old=f.animations.slice();
+ for(const player of old)player.browserReady();old[0].resolve(old[0]);f.motion.release();const next=f.motion.open(),current=f.animations.slice(-2),events=JSON.stringify(f.motion.diagnostics().events);
+ assert.equal(await first,false);await flush();assert.equal(JSON.stringify(f.motion.diagnostics().events),events);assert.deepEqual(f.settled,[]);assert.equal(f.motion.isSettled,false);assert.equal(f.motion.progress,0);assert.equal(f.queuedFrames,0);assert.ok(old.every(a=>a.cancelled));assert.ok(current.every(a=>a.pending&&!a.cancelled));
+ await f.playReady();await f.at(300);assert.equal(await next,true);assert.deepEqual(f.settled,[true]);
+});
+
+test('snapshot and unacknowledged live openings retain paused readiness and both preparation frames',async()=>{
+ const flush=async()=>{for(let i=0;i<8;i++)await Promise.resolve();};
+ for(const config of [{livePresentation:false,preparePaint:()=>true},{livePresentation:true}]){
+  const f=controllerFixture({...config,deferReady:true,deferPlay:true}),opening=f.motion.open();
+  assert.ok(f.animations.every(a=>!a.running&&!a.pending&&a.calls.pause===1&&a.calls.currentTime===1));assert.equal(f.frameRequests,0);f.ready();await flush();assert.equal(f.frameRequests,1);
+  await f.paint(10);assert.ok(f.animations.every(a=>!a.pending));assert.equal(f.frameRequests,2);await f.paint(20);await flush();assert.ok(f.animations.every(a=>a.pending&&a.calls.play===1&&a.startTime===null));await f.playReady();await f.at(320);assert.equal(await opening,true);
  }
 });
 
