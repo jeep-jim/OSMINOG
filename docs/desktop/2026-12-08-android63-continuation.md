@@ -1,5 +1,15 @@
 # Android63: продолжение после восстановления рабочей среды
 
+## 09.12.2026, 07:31 KRAT — исправлен новый отказ загрузки плагина
+
+Producer `9c0a92add069ea9ebc531a9e3cb36a0d2ed472fd`, tree `536445b29e09ee20a6e7e3787085450e881b5b50`, [run48196790059/1](https://github.com/jeep-jim/OSMINOG/actions/runs/48196790059) создан09.12.2026 в00:31:32UTC; при последнем чтении PENDING, ожидает освобождения прежней concurrency group. Remote bytes всех6 changed files сверены с reviewed candidate. Ещё нет successful engine или нового APK.
+
+У предыдущего b432/run48188766421 ARMv7 job147910797886 завершён FAILURE в23:45:21UTC на dependency preflight: exact Kotlin serialization2.4.10 marker получил Maven Central429×3. Full original log174799B/SHA97bc3d000e57c3b49902a2f8d12f300851e9a2f02d648368d7e5a92ecde90fac; finalZIP16231257589,27867B,SHAd1c54942823021bdf9c1c9e9a17fc7c64e0c66b983e58dddafba4aadf69f9297 проверен. Это не C++ отказ и не повторный180min timeout. ARM64/x86 продолжали compile; новый push заменяет неуспешный cohort и отменяет оставшиеся jobs. Их отмена не является compiler failure.
+
+[Точная правка и проверка](https://github.com/jeep-jim/OSMINOG/blob/9c0a92add069ea9ebc531a9e3cb36a0d2ed472fd/desktop/home-android/verification/2026-12-09-android63-plugin-markers.md): пять exact plugin markers добавлены к прежнему DSL routing через уже настроенный Portal; версии, Google Android plugins и implementation routes сохранены. Реальный Gradle9.8.1:14 ожидаемых результатов PASS, raw receipts/logs independently checked; retry7/7 и checkpoint16/16 PASS. Actual original b432 failure распознаётся, signal/proof variants отклоняются. Retry только exact known marker+matching429, максимум3 в900s, backoff60/120s. KSP Portal redirect возвращает к Central; гарантии отсутствия будущего429 нет. Native18000s/background305min/job360min,j1,16GiBswap и все release gates сохранены.
+
+Контроль должен проверять каждый job, а не ждать terminal всего run: при partial FAILURE сразу получить original log и исправить доказанную причину; healthy run не прерывать. Автоматическое продолжение существующей задачи обновлено. После всех5 producer SUCCESS одной source/run/attempt путь прежний: оба finalZIP/API → фактический engine pin в appd74 → полный source/native24 → reviewed publisher7a preparation pin → exact signed APK/fresh install/реальный662→663 → sealed publication pin → public bytes/HEAD/Range/catalog. APK63 пока не опубликован; разрешение владельца на выпуск сохраняется. Mac/Windows/АвтоЦена вне задачи.
+
 ## 09.12.2026, 06:39 KRAT — исправлен подтверждённый трёхчасовой обрыв, новый producer
 
 Producer `b43264481c9c55a25a78320efdb9f81c1eb38178`, tree `8c039f045afe34e878c93c8e1f6f3b7088d28e35`, [run48188766421/1](https://github.com/jeep-jim/OSMINOG/actions/runs/48188766421) начат08.12.2026 в23:39:27UTC. Readback branch/source подтверждён; identity SUCCESS, все3 ABI jobs выполняются. Новый полный engine ещё не получен.
