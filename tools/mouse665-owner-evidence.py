@@ -59,8 +59,10 @@ def object_pairs(pairs):
     return result
 
 
-def read(directory, name):
-    return json.loads(regular(directory, name).read_text(encoding='utf-8'), object_pairs_hook=object_pairs,
+def read(directory, name, *, maximum=8 * 1024**2):
+    need(type(maximum) is int and (maximum == 8 * 1024**2 or maximum == 32 * 1024**2 and name == 'owner-write.json'),
+         'extended JSON capacity is only for the complete owner-write report')
+    return json.loads(regular(directory, name, maximum).read_text(encoding='utf-8'), object_pairs_hook=object_pairs,
                       parse_constant=lambda value: (_ for _ in ()).throw(ValueError('nonfinite owner JSON')))
 
 
@@ -405,7 +407,10 @@ def verify_processes(directory, summary):
              'independent process observation does not bind the exact entry bytes')
         process_observation.verify_observed(observed, entry['pid'], entry['executable'])
         observations[mode] = observed
-        owner = read(directory, prefix + '.json'); owners[mode] = owner; binding(owner, summary)
+        # This one report retains all original account/password/fullscreen/
+        # gesture receipts. Its byte capacity matches the existing identity()
+        # bound; every other JSON retains the default 8MiB limit.
+        owner = read(directory, prefix + '.json', maximum=32 * 1024**2 if mode == 'write' else 8 * 1024**2); owners[mode] = owner; binding(owner, summary)
         need(all(owner.get(key) == value for key, value in entry.items()) and owner.get('passed') is True
              and isinstance(owner.get('checks'), dict) and set(owner['checks']) == ({'account', 'passwords', 'fullscreen', 'gestures'} if mode == 'write' else {'account', 'passwords'} if mode == 'read' else {'account'}),
              'owner helper completion did not preserve its actual process and exact required scenarios')

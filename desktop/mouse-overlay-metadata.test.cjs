@@ -2,6 +2,53 @@
 const test=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm');
 const {OverlayGate}=require('./mouse-overlays.cjs');
 
+// Match the browser's same-value class writes: DOMTokenList.add still queues
+// an attribute mutation when its token already exists. This model drives the
+// shipped decorator's real body observer, rather than calling a copied rule.
+function chromeMetadataFixture(platform){
+ const document=require('./testfixtures/mouse-account-dom.cjs')(),icons=require('./mouse/chrome-icons.js'),observers=[];
+ const proto=Object.getPrototypeOf(document.body),contains=(parent,node)=>{for(let at=node;at;at=at.parentElement)if(at===parent)return true;return false;};
+ function notify(record){for(const observer of observers){
+  const options=observer.options;if(!options||!(observer.target===record.target||options.subtree&&contains(observer.target,record.target)))continue;
+  if(!options[record.type]||record.type==='attributes'&&options.attributeFilter&&!options.attributeFilter.includes(record.attributeName))continue;
+  observer.records.push(record);if(observer.queued)continue;observer.queued=true;queueMicrotask(()=>{observer.queued=false;const batch=observer.records.splice(0);if(batch.length){observer.deliveries++;observer.callback(batch);}});
+ }}
+ const setAttribute=proto.setAttribute,append=proto.append,querySelector=proto.querySelector;
+ proto.setAttribute=function(name,value){const oldValue=this.getAttribute(name);setAttribute.call(this,name,value);notify({type:'attributes',target:this,attributeName:name,oldValue});};
+ proto.append=function(...nodes){append.apply(this,nodes);if(nodes.length)notify({type:'childList',target:this,addedNodes:nodes,removedNodes:[]});};
+ proto.replaceChildren=function(...nodes){const removedNodes=this.children.slice();for(const node of removedNodes)node.parentElement=null;this.children=[];append.apply(this,nodes);notify({type:'childList',target:this,addedNodes:nodes,removedNodes});};
+ proto.prepend=function(node){if(node.parentElement)node.parentElement.children=node.parentElement.children.filter(child=>child!==node);node.parentElement=this;this.children.unshift(node);notify({type:'childList',target:this,addedNodes:[node],removedNodes:[]});};
+ proto.querySelector=function(selector){if(selector===':scope>svg')return this.children.find(node=>node.tagName==='SVG')||null;if(selector===':scope>.library-glyph>svg')return this.children.find(node=>node.className==='library-glyph')?.children.find(node=>node.tagName==='SVG')||null;return querySelector.call(this,selector);};
+ Object.defineProperty(proto,'firstElementChild',{get(){return this.children.find(node=>node.nodeType===1)||null;}});
+ Object.defineProperty(proto,'classList',{get(){const node=this;return{contains:name=>node.className.split(/\s+/).includes(name),add(...names){node.setAttribute('class',[...new Set([...node.className.split(/\s+/).filter(Boolean),...names])].join(' '));},remove(...names){node.setAttribute('class',node.className.split(/\s+/).filter(name=>name&&!names.includes(name)).join(' '));}};}});
+ class MutationObserver{constructor(callback){this.callback=callback;this.records=[];this.deliveries=0;observers.push(this);}observe(target,options){Object.assign(this,{target,options});}takeRecords(){return this.records.splice(0);}disconnect(){this.options=null;this.records.length=0;}}
+ document.getElementById=id=>document.querySelector('#'+id);
+ document.body.innerHTML='<main id="stage">'+[1,2,3,4].map(index=>'<section class="pane" data-pane="p'+index+'"><span class="pane-title">Track '+index+'</span><button data-pane-action="reload"><svg><path d="M0 0"/></svg></button></section>').join('')+'</main>';
+ const context=vm.createContext({document,MouseNative:{platform,version:'6.0.64'},MouseChromeIcons:icons,MutationObserver,queueMicrotask});
+ vm.runInContext(fs.readFileSync('mouse/chrome-icons-ui.js','utf8'),context);
+ const mutations=[],observer=new MutationObserver(batch=>mutations.push(...batch));observer.observe(document.getElementById('stage'),{subtree:true,childList:true,attributes:true,characterData:true});
+ return{document,icons,context,mutations,deliveries:()=>observers[0].deliveries,async flush(){for(let i=0;i<24;i++)await Promise.resolve();},clear(){mutations.length=0;}};
+}
+
+for(const platform of ['darwin'])test('chrome icon decoration drains its own echo and preserves later external work · '+platform,async()=>{
+ const f=chromeMetadataFixture(platform);await f.flush();const panes=f.document.querySelectorAll('.pane'),buttons=panes.map(pane=>pane.querySelector('button'));
+ const added=f.document.createElement('button');added.setAttribute('data-pane-action','reload');let before=f.deliveries();panes[0].append(added);await f.flush();
+ assert.equal(added.querySelector('svg').dataset.mingcute,'reload');assert.equal(added.querySelector('svg').classList.contains('mouse-reload-glyph'),true);
+ assert.equal(f.deliveries()-before,1,'One external control insertion must not trigger another full scan for its own SVG insertion');
+ assert.ok(f.mutations.some(record=>record.type==='childList'&&record.target===added),'Other observers still receive the real SVG mutation');
+ // Queue an external microtask from inside the next real decoration pass.
+ // It executes after takeRecords and must create another observer delivery.
+ const fullscreen=f.document.createElement('svg');fullscreen.setAttribute('data-fullscreen-icon','expand');panes[1].append(fullscreen);await f.flush();
+ const next=f.document.createElement('button');next.setAttribute('data-pane-action','reload');const replacement=f.document.createElement('svg'),proto=Object.getPrototypeOf(next),prepend=proto.prepend;let queued=false;
+ proto.prepend=function(node){prepend.call(this,node);if(this===next&&!queued){queued=true;queueMicrotask(()=>{buttons[2].replaceChildren(replacement);fullscreen.setAttribute('data-fullscreen-icon','restore');});}};
+ before=f.deliveries();try{panes[1].append(next);await f.flush();}finally{proto.prepend=prepend;}
+ assert.equal(queued,true);assert.equal(f.deliveries()-before,2,'A later external microtask receives its own full pass');
+ assert.equal(buttons[2].querySelector('svg'),replacement);assert.equal(replacement.dataset.mingcute,'reload');assert.equal(replacement.classList.contains('mouse-reload-glyph'),true);
+ assert.equal(fullscreen.dataset.mingcute,'restore');assert.deepEqual(fullscreen.querySelectorAll('path').map(node=>node.getAttribute('d')),[...f.icons.paths.restore.matchAll(/\bd="([^"]+)"/g)].map(match=>match[1]));
+ before=f.deliveries();queueMicrotask(()=>{replacement.classList.remove('mouse-reload-glyph');panes[3].querySelector('.pane-title').textContent='Later unrelated title';});await f.flush();
+ assert.equal(f.deliveries()-before,1);assert.equal(replacement.classList.contains('mouse-reload-glyph'),true,'The existing metadata-triggered global repair remains active');
+});
+
 // Real renderer observer and host gate with a small DOM mutation model. Native
 // installed stress remains the OS frame/latency proof; this checks causality.
 function fixture(options={}){

@@ -35,6 +35,9 @@
   for(const node of doc.querySelectorAll('#settings-dialog .settings-icon[data-icon]')){const name=settings[node.dataset.icon],svg=node.querySelector('svg');if(name&&svg)replace(svg,name);}
   for(const [selector,name]of [['.update-details-info','info'],['.update-details-back','back']])for(const svg of doc.querySelectorAll(selector))replace(svg,name);
   for(const svg of doc.querySelectorAll('svg[data-fullscreen-icon]'))if(!svg.closest('.traffic-space'))replace(svg,svg.dataset.fullscreenIcon==='restore'?'restore':'expand');
+  // This complete synchronous pass already covers its own SVG mutations.
+  // Drain their echo; later external microtasks still receive a fresh pass.
+  observer.takeRecords();
  }
  let queued=false;
  const observer=new MutationObserver(()=>{if(queued)return;queued=true;queueMicrotask(()=>{queued=false;apply();});});

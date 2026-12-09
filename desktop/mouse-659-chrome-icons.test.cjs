@@ -30,7 +30,7 @@ test('Mac archive folders reuse their glyphs and keep the screenshot action unch
   const original=button.querySelector.bind(button);button.querySelector=selector=>selector===':scope>svg'?button.children.find(node=>node.tagName==='SVG')||null:selector===':scope>.library-glyph>svg'?button.children.find(node=>node.className==='library-glyph')?.children.find(node=>node.tagName==='SVG')||null:original(selector);
  }
  const wrappers=document.querySelectorAll('.library-glyph'),originals=wrappers.map(node=>node.querySelector('svg')),heading=document.querySelector('[data-library-heading=captures] svg'),screenshot=document.querySelector('#screenshot-button svg');
- const context=vm.createContext({document,MouseNative:{platform:'darwin'},MouseChromeIcons:icons,MutationObserver:class{observe(){}},queueMicrotask});
+ const context=vm.createContext({document,MouseNative:{platform:'darwin'},MouseChromeIcons:icons,MutationObserver:class{observe(){}takeRecords(){return[];}},queueMicrotask});
  vm.runInContext(fs.readFileSync(path.join(root,'chrome-icons-ui.js'),'utf8'),context);
  for(let i=0;i<3;i++)context.MouseChromeIconsUI.apply();
  const buttons=document.querySelectorAll('[data-library]');
@@ -48,7 +48,7 @@ test('T+ composes the exact text and add icons once while keeping the existing z
  const button=document.getElementById('global-zoom-button'),originalSvg=button.querySelector('svg'),originalQuery=button.querySelector.bind(button);
  button.querySelector=selector=>selector===':scope>svg'?button.children.find(node=>node.tagName==='SVG')||null:selector===':scope>.library-glyph>svg'?null:originalQuery(selector);
  const handler=()=>{};button.onclick=handler;
- const context=vm.createContext({document,MouseNative:{platform:'darwin'},MouseChromeIcons:icons,MutationObserver:class{observe(){}},queueMicrotask});
+ const context=vm.createContext({document,MouseNative:{platform:'darwin'},MouseChromeIcons:icons,MutationObserver:class{observe(){}takeRecords(){return[];}},queueMicrotask});
  vm.runInContext(fs.readFileSync(path.join(root,'chrome-icons-ui.js'),'utf8'),context);
  for(let i=0;i<5;i++)context.MouseChromeIconsUI.apply();
  assert.equal(document.getElementById('global-zoom-button'),button);assert.equal(button.onclick,handler);assert.equal(button.querySelector('svg'),originalSvg);
