@@ -391,16 +391,18 @@ test('Google popup observation only reads the real extension runtime and package
 function popupActivationHost(mode='normal'){
  const {EventEmitter}=require('node:events'),pid=process.pid,source={sha:'4'.repeat(40),runId:'123',attempt:'1'},session={},ledger=[],posts=[];
  let clock=1000000,focused=false,popupFocused=true,popupDestroyed=false,contentsDestroyed=false,managerOpen=false,activeSelector='',moves=[],clicks=[],reads=0;
- let point={x:111,y:694};const bounds={x:0,y:31,width:1024,height:677},copy=structuredClone;
+ let point={x:111,y:694};const bounds={x:0,y:31,width:1024,height:677},initialPopupBounds={x:99,y:456,width:420,height:222},copy=structuredClone;
+ let popupBounds=copy(initialPopupBounds);
  const ownerContents=Object.assign(new EventEmitter(),{id:2,getZoomFactor:()=>1,isDestroyed:()=>false,isFocused:()=>focused});
  const win=Object.assign(new EventEmitter(),{id:2,webContents:ownerContents,isDestroyed:()=>false,isVisible:()=>true,isFocused:()=>focused,
   getBounds:()=>copy(bounds),getContentBounds:()=>copy(bounds),getMediaSourceId:()=> 'window:209:0',focus:()=>{throw Error('Programmatic focus forbidden');}});
  const shell={webContents:ownerContents,getBounds:()=>({x:0,y:0,width:1024,height:677}),getVisible:()=>true};win.mouseShellView=shell;win.contentView={children:[shell]};
  const popupContents=Object.assign(new EventEmitter(),{id:6,session,getURL:()=> 'chrome-extension://aapbdbdomjkkjkaonfhkkikfgjllcleb/popup.html',isDestroyed:()=>contentsDestroyed});
  const popup=Object.assign(new EventEmitter(),{id:3,webContents:popupContents,getParentWindow:()=>mode==='foreign-child'?{}:win,
-  getBounds:()=>({x:99,y:456,width:420,height:222}),getMediaSourceId:()=> 'window:263:0',isDestroyed:()=>popupDestroyed,
+  getBounds:()=>{assert.equal(popupDestroyed,false,'Destroyed child geometry must not be read');return copy(popupBounds);},getMediaSourceId:()=> 'window:263:0',isDestroyed:()=>popupDestroyed,
+  setBounds:()=>{throw Error('Programmatic popup resize forbidden');},
   isVisible:()=>!popupDestroyed,isFocused:()=>popupFocused,close:()=>{throw Error('Programmatic popup close forbidden');},destroy:()=>{throw Error('Programmatic popup destroy forbidden');}});
- const google={id:'aapbdbdomjkkjkaonfhkkikfgjllcleb',version:'2.0.18',popup:{pid,windowId:3,parentWindowId:2,ownerWebContentsId:2,webContentsId:6}};
+ const google={id:'aapbdbdomjkkjkaonfhkkikfgjllcleb',version:'2.0.18',popup:{pid,windowId:3,parentWindowId:2,ownerWebContentsId:2,webContentsId:6,bounds:copy(initialPopupBounds)}};
  const target={selector:'.toolbar .mouse-window-drag-handle',count:1,tag:'DIV',connected:true,children:0,interactive:false,exactHit:true,visibility:'visible',
   viewport:{width:1024,height:677},bounds:{x:870,y:7,width:26,height:26},point:{x:883,y:20},style:{display:'block',visibility:'visible',opacity:'1',pointerEvents:'auto',appRegion:'drag'}};
  const native={
@@ -420,7 +422,10 @@ function popupActivationHost(mode='normal'){
   }};
  const dom=()=>({focused,visibility:'visible',targetCurrent:true});
  const js=async text=>{
-  if(text.includes('function popupReturnHandleReadback')){reads++;const value=copy(target);if(mode==='stale-handle'&&reads>1)value.bounds.x++;if(mode==='moved-native-window'&&reads>1)bounds.x++;return value;}
+  if(text.includes('function popupReturnHandleReadback')){reads++;const value=copy(target);if(mode==='stale-handle'&&reads>1)value.bounds.x++;if(mode==='moved-native-window'&&reads>1)bounds.x++;
+   if(mode==='resized-popup'&&reads===1||mode==='pointer-resized-popup'&&reads===2)popupBounds={x:99,y:537,width:420,height:141};
+   if(mode==='popup-covers-handle-before'&&reads===1||mode==='popup-covers-handle'&&reads===2)popupBounds={x:870,y:40,width:100,height:100};
+   return value;}
   if(text.includes('scrollIntoView'))return true;
   if(text.startsWith('__mouse633Input.begin(')){activeSelector=JSON.parse(text.slice('__mouse633Input.begin('.length,-1));clicks=[];return true;}
   if(text.includes('function installAccountClickTrace')){moves=[];return dom();}
@@ -464,6 +469,29 @@ test('owned Google popup refuses foreign child, native PID, covered handle and s
   const host=popupActivationHost(mode);await assert.rejects(returnFromOwnedGooglePopup(host.ctx),assert.AssertionError);
   assert.equal(host.posts.filter(row=>row.kind==='click').length,0,mode);assert.equal(host.ledger.length,0,mode);
   assert.equal(host.google.popup.activation.passed,false);assert.equal(host.google.popup.activation.observersRemoved,host.google.popup.activation.observersInstalled);
+ }
+});
+
+test('owned Google popup records a real child resize in each phase without rewriting its historical DOM bounds',async()=>{
+ const {returnFromOwnedGooglePopup}=require('./mouse-665-extensions-smoke.cjs').fixtures;
+ for(const mode of ['resized-popup','pointer-resized-popup']){
+  const host=popupActivationHost(mode),historical=structuredClone(host.google.popup.bounds),current={x:99,y:537,width:420,height:141};
+  await returnFromOwnedGooglePopup(host.ctx);const record=host.google.popup.activation;
+  assert.deepEqual(host.google.popup.bounds,historical);assert.deepEqual(record.before.popupBounds,historical);
+  assert.deepEqual(record.popupBounds,mode==='resized-popup'?current:historical);assert.deepEqual(record.atPointer.popupBounds,current);assert.equal(record.after.popupBounds,null);
+  assert.equal(record.passed,true);assert.equal(record.deadlineAt-record.startedAt,12000);assert.equal(record.observersRemoved,4);
+  assert.deepEqual(host.posts.filter(row=>row.kind==='click').map(row=>({x:row.x,y:row.y})),[{x:883,y:51},{x:61,y:694}]);
+  assert.equal(host.ledger.length,1);assert.equal(host.ledger[0].events[0].trusted,true);
+ }
+});
+
+test('owned Google popup refuses a child covering the point before selection or after pointer positioning without a native click',async()=>{
+ const {returnFromOwnedGooglePopup}=require('./mouse-665-extensions-smoke.cjs').fixtures;
+ for(const mode of ['popup-covers-handle-before','popup-covers-handle']){
+  const host=popupActivationHost(mode);await assert.rejects(returnFromOwnedGooglePopup(host.ctx),/Activation handle lies outside the popup/);
+  const record=host.google.popup.activation;assert.equal(record.passed,false);assert.equal(host.posts.filter(row=>row.kind==='click').length,0);assert.equal(host.ledger.length,0);
+  assert.equal(record.observersRemoved,record.observersInstalled);
+  if(mode==='popup-covers-handle'){assert.deepEqual(record.popupBounds,host.google.popup.bounds);assert.equal(record.atPointer.popupBounds.x,870);}
  }
 });
 

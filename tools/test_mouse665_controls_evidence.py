@@ -98,6 +98,7 @@ def google_activation_case(popup, parent):
         return {'at': at, 'bounds': copy.deepcopy(bounds), 'contentBounds': copy.deepcopy(bounds), 'zoom': 1,
                 'ownerVisible': True, 'ownerFocused': activated, 'popupFocused': not activated,
                 'popupDestroyed': activated, 'contentsDestroyed': activated,
+                'popupBounds': None if activated else copy.deepcopy(popup['bounds']),
                 'native': {'pid': pid, 'attached': True, 'appActive': True, 'visible': True, 'keyWindow': activated,
                            'keyWindowNumber': own if activated else child, 'modalWindowNumber': 0, 'attachedSheetWindowNumber': 0, 'pointer': copy.deepcopy(pointer)}}
     kinds = ['owner-focus', 'popup-blur', 'popup-contents-destroyed', 'popup-closed']
@@ -119,6 +120,36 @@ def google_activation_case(popup, parent):
 
 
 class PackagedGoogleEvidence(unittest.TestCase):
+    def test_native_activation_accepts_observed_child_resize_without_replacing_the_historical_snapshot(self):
+        value, _, parent, _ = google_default_case()
+        initial = {'x': 99, 'y': 456, 'width': 420, 'height': 222}
+        resized = {'x': 99, 'y': 537, 'width': 420, 'height': 141}
+        for selected in (initial, resized):
+            popup = copy.deepcopy(value['popup']);activation = popup['activation']
+            popup['bounds'] = copy.deepcopy(initial)
+            activation['before']['popupBounds'] = copy.deepcopy(initial)
+            activation['popupBounds'] = copy.deepcopy(selected)
+            activation['atPointer']['popupBounds'] = copy.deepcopy(resized)
+            reader.verify_google_popup_activation(popup, parent)
+            self.assertEqual(popup['bounds'], initial)
+            self.assertIsNone(activation['after']['popupBounds'])
+
+    def test_native_activation_refuses_stale_or_overlapping_current_child_geometry(self):
+        value, _, parent, _ = google_default_case();popup = value['popup'];point = popup['activation']['point']
+        overlapping = {'x': point['x']-1, 'y': point['y']-1, 'width': 20, 'height': 20}
+        changes = [lambda v: v['before'].pop('popupBounds'),
+                   lambda v: v['before']['popupBounds'].update(width=0),
+                   lambda v: v['atPointer'].pop('popupBounds'),
+                   lambda v: v['atPointer'].update(popupBounds=None),
+                   lambda v: v['atPointer'].update(popupBounds=copy.deepcopy(overlapping)),
+                   lambda v: v.update(popupBounds=copy.deepcopy(overlapping)),
+                   lambda v: v['after'].pop('popupBounds'),
+                   lambda v: v['after'].update(popupBounds=copy.deepcopy(popup['bounds']))]
+        for index, change in enumerate(changes):
+            altered = copy.deepcopy(popup);change(altered['activation'])
+            with self.subTest(index=index), self.assertRaises(ValueError):
+                reader.verify_google_popup_activation(altered, parent)
+
     def test_native_activation_requires_owned_hit_actual_lifecycle_and_one_deadline(self):
         value, extension, parent, images = google_default_case();popup = value['popup']
         self.assertEqual(reader.verify_google_popup_activation(popup, parent), {'actualOwnerActivation': True, 'trustedDOMClaim': False, 'singleDeadlineMs': 12000})

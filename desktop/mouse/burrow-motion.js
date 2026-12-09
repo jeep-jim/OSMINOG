@@ -25,7 +25,7 @@
   const scrim=document.createElement('div');scrim.id='mouse-dock-scrim';scrim.hidden=true;scrim.setAttribute('aria-hidden','true');document.body.append(scrim);
   const toolbar=document.querySelector('.toolbar'),reduced=matchMedia('(prefers-reduced-motion: reduce)'),duration=300,backdropOpacity=.24;
   let active=false,goal=0,position=0,movement=null,shade=null,waiter=null,generation=0,geometry=null,geometryDirty=true,measurements=0,geometryWrites=0,preparing=false,preparationFrame=0,parked=false;
-  let readyObservation=null;
+  let readyObservation=null,layerPreparation=null;
   const events=[],animationTime=animation=>animation?{currentTime:animation.currentTime,startTime:animation.startTime,pending:animation.pending===true,playState:animation.playState,playbackRate:animation.playbackRate}:null;
   const timing=()=>{const performanceBefore=performance.now(),wallAt=Date.now(),performanceAfter=performance.now();return{performanceNow:performanceBefore,clock:{wallAt,performanceBefore,performanceAfter,timeOrigin:performance.timeOrigin},documentTime:document.timeline?.currentTime??null,generation,goal,preparing,phase:tray.dataset.motion,movement:animationTime(movement),shade:animationTime(shade)};};
   const note=(event,extra={})=>{if(!trace)return;events.push({event,...timing(),...extra});if(events.length>32)events.shift();};
@@ -64,7 +64,7 @@
    return{width,height,targetHeight:height,contentHeight,availableHeight,fits:contentHeight<=availableHeight,baseline,left:(innerWidth-width)/2,center:innerWidth/2,bottom:innerHeight-baseline,viewportWidth:innerWidth,viewportHeight:innerHeight,line};
   }
   function sync(){
-   if(!active||tray.hidden||!geometryDirty)return;
+   if((!active&&!layerPreparation)||tray.hidden||!geometryDirty)return;
    geometryDirty=false;const next=measure();
    if(geometry&&['width','height','baseline','left','bottom','line'].every(key=>Math.abs(geometry[key]-next[key])<.01)){geometry={...geometry,...next};return;}
    const shape=contour({width:next.width,height:next.height});
@@ -72,6 +72,23 @@
    tray.style.bottom=next.bottom+'px';tray.style.height=next.height+'px';
    local.setAttribute('viewBox',`0 0 ${next.width} ${next.height}`);fill.setAttribute('d',shape.closed);outline.setAttribute('d',shape.d);clip.setAttribute('d',shape.closed);
    local.style.setProperty('--dock-line-width',next.line+'px');panel.style.setProperty('--nora-curve-x',shape.rx+'px');panel.style.setProperty('--nora-curve-y',shape.ry+'px');scrim.style.bottom=next.bottom+'px';
+  }
+  function finishLayerPreparation(commit=false){
+   const previous=layerPreparation;if(!previous)return;layerPreparation=null;
+   // showModal has already completed on a successful live ACK. Removing the
+   // temporary display override now keeps its box instead of hiding it again.
+   tray.style.display=previous.display;tray.inert=previous.inert;
+   if(!commit){panel.style.willChange=previous.panelHint;scrim.style.willChange=previous.scrimHint;scrim.hidden=previous.scrimHidden;}
+   geometryDirty=true;
+  }
+  function prepareLive(){
+   if(!livePresentation||active||layerPreparation||tray.open||reduced.matches||typeof panel.animate!=='function')return null;
+   const previous=layerPreparation={display:tray.style.display,inert:tray.inert,panelHint:panel.style.willChange,scrimHint:scrim.style.willChange,scrimHidden:scrim.hidden};
+   // A closed dialog is display:none, so will-change alone cannot paint its
+   // layer. Keep the closed, clipped panel at translate100% and the scrim at
+   // opacity0 while native ownership is pending; no player or modal opens.
+   tray.inert=true;tray.style.display='block';panel.style.willChange='transform';scrim.style.willChange='opacity';scrim.hidden=false;geometryDirty=true;
+   return(commit=false)=>{if(layerPreparation===previous)finishLayerPreparation(commit);};
   }
   function stopPlayers(keepLayers=false){
    if(trace)cancelReadyObservation();
@@ -169,6 +186,7 @@
    }).catch(failed);
   }
   function animate(to,immediate=false){
+   finishLayerPreparation(to===1);
    const wasPreparing=preparing,atEndpoint=!!movement&&Number(movement.currentTime)===to*duration;cancelPreparation();cancelWaiter();const ticket=++generation;goal=to;
    if(trace)cancelReadyObservation();
    // Retain the current open effects until an actual close, then retire them
@@ -190,6 +208,7 @@
   }
   function release(){
    note('release');
+   finishLayerPreparation();
    generation++;cancelWaiter();position=goal=0;active=false;stopPlayers();
    scrim.hidden=true;scrim.style.opacity='0';document.body.classList.remove('mouse-dock-active');content.inert=true;panel.style.transform='translate3d(0,100%,0)';tray.dataset.motion='closed';tray.dataset.motionProgress='0';
   }
@@ -203,6 +222,6 @@
   window.addEventListener('resize',()=>{geometryDirty=true;sync();});
   reduced.addEventListener('change',()=>{if(active&&reduced.matches){generation++;complete(goal);}});
   content.inert=true;tray.dataset.motion='closed';tray.dataset.motionProgress='0';panel.style.transform='translate3d(0,100%,0)';
-  return{open:()=>animate(1),close:({immediate=false}={})=>animate(0,immediate),sync,release,diagnostics:()=>trace?{enabled:true,events:events.slice(),current:timing()}:{enabled:false,events:[]},get active(){return active;},get isSettled(){return!waiter&&!preparing;},get progress(){return progress();},get goal(){return goal;},sample(){if(!active||!geometry)return null;const value=progress();return{...geometry,kind:'slide',progress:value,translateY:geometry.height*(1-value),state:tray.dataset.motion,measurements,geometryWrites};}};
+  return{prepareLive,open:()=>animate(1),close:({immediate=false}={})=>animate(0,immediate),sync,release,diagnostics:()=>trace?{enabled:true,events:events.slice(),current:timing()}:{enabled:false,events:[]},get active(){return active;},get isSettled(){return!waiter&&!preparing&&!layerPreparation;},get progress(){return progress();},get goal(){return goal;},sample(){if(!active||!geometry)return null;const value=progress();return{...geometry,kind:'slide',progress:value,translateY:geometry.height*(1-value),state:tray.dataset.motion,measurements,geometryWrites};}};
  };
 })(globalThis);

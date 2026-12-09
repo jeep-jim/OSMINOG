@@ -186,7 +186,7 @@ globalThis.createMouseDesktopUI=({N,model:m,preferences,switchDesktop,returnToGr
    }
    return close();
   }
-  opening=true;const ticket=++epoch;
+  opening=true;const ticket=++epoch;let releasePreparation=null;
   try{
    await gesture?.ready;if(ticket!==epoch)return;
    if(beforeOpen)await beforeOpen();if(ticket!==epoch)return;
@@ -194,12 +194,16 @@ globalThis.createMouseDesktopUI=({N,model:m,preferences,switchDesktop,returnToGr
     // The existing transparent shell compositor keeps every native page live.
     // Await its hierarchy ACK, never page capture/decode, before the first
     // moving frame. Unsupported shells retain the exact surface handoff below.
-    // Room cards are rendered once, from the latest model after that ACK.
-    // Rendering here too queues a competing native layout and repeats DOM
-    // work before the first moving frame. The unopened dialog needs no cards
-    // to preserve the existing native page rectangles and shell ownership.
     tray.hidden=false;content.inert=true;
-    if(!await showLive(tray,{isCurrent:()=>ticket===epoch})||ticket!==epoch)return;
+    const nativeReady=Promise.resolve(showLive(tray,{isCurrent:()=>ticket===epoch}));nativeReady.catch(()=>{});
+    // Start native ownership first, then prepare the fully clipped, inert
+    // cards while that ACK is in flight. This renders no native page or modal
+    // and queues no second workspace layout. Reconcile the latest model below.
+    releasePreparation=motion.prepareLive();
+    if(releasePreparation)render(m.state.desktops||state,{nativeLayout:false});
+    const ready=await nativeReady;if(ticket!==epoch)return;
+    if(!ready){await close({immediate:true});return;}
+    releasePreparation?.(true);
    }else{
     if(!await backdrop.show('desktops')||ticket!==epoch)return;
     tray.hidden=false;content.inert=true;tray.showModal();
@@ -209,7 +213,7 @@ globalThis.createMouseDesktopUI=({N,model:m,preferences,switchDesktop,returnToGr
    // Room cards need their own geometry, not a second workspace layout during
    // the first animation commit. Other renders keep their normal layout work.
    render(m.state.desktops||state,{nativeLayout:!livePresentation});const done=await motion.open();if(done&&ticket===epoch)void refreshPreviews(ticket);
-  }catch(error){await close({immediate:true}).catch(()=>{});status(error.message);}finally{if(ticket===epoch)opening=false;}
+  }catch(error){await close({immediate:true}).catch(()=>{});status(error.message);}finally{releasePreparation?.();if(ticket===epoch)opening=false;}
  }
  function clearPreviewDOM(){previewState=null;tray.querySelector('.desktop-list').replaceChildren();peek.querySelector('.desk-peek-image').replaceChildren();peek.querySelector('.desk-peek-tabs').replaceChildren();}
  async function finishClose(){

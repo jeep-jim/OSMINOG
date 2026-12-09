@@ -44,6 +44,51 @@ test('colored native sample coordinates avoid actual text/control bounds at DPR1
  for(const scale of [1,2]){const points=F.samplePoints(tab,{width:800,height:600},800*scale,600*scale);assert.equal(points.length,3);assert.ok(points.every(p=>(p.x+.5)/scale>184));}
  tab.foreground=[{...tab.bounds}];assert.throws(()=>F.samplePoints(tab,{width:800,height:600},800,600),/unobstructed|sample column/);
 });
+function encodeCapture(width,height,pixels){
+ const crc=bytes=>{let value=0xffffffff;for(const byte of bytes){value^=byte;for(let i=0;i<8;i++)value=(value>>>1)^((value&1)?0xedb88320:0);}return(value^0xffffffff)>>>0;};
+ const chunk=(kind,data)=>{const type=Buffer.from(kind),result=Buffer.alloc(data.length+12);result.writeUInt32BE(data.length);type.copy(result,4);data.copy(result,8);result.writeUInt32BE(crc(Buffer.concat([type,data])),data.length+8);return result;};
+ const header=Buffer.alloc(13);header.writeUInt32BE(width);header.writeUInt32BE(height,4);header[8]=8;header[9]=6;
+ const scan=Buffer.alloc((width*4+1)*height);for(let y=0;y<height;y++)pixels.copy(scan,y*(width*4+1)+1,y*width*4,(y+1)*width*4);
+ return Buffer.concat([Buffer.from([137,80,78,71,13,10,26,10]),chunk('IHDR',header),chunk('IDAT',require('node:zlib').deflateSync(scan)),chunk('IEND',Buffer.alloc(0))]);
+}
+function capturedTitles({kind='theme',neutralInk=[228,242,252,255],scale=1,damaged}={}){
+ const value=observation(kind),ui=value.ui;ui.viewport={width:320,height:64};ui.tabs=ui.tabs.slice(0,2);
+ const width=ui.viewport.width*scale,height=ui.viewport.height*scale,background=[35,33,31,255];
+ for(const [index,tab]of ui.tabs.entries()){
+  tab.bounds={x:8+index*160,y:8,width:144,height:32};tab.title.bounds={x:tab.bounds.x+24,y:8,width:112,height:32};
+  tab.foreground=[{x:tab.title.bounds.x+4,y:16,width:24,height:4}];if(index){tab.backgroundRGBA=background;tab.title.rgba=neutralInk;}
+ }
+ const make=damage=>{const data=Buffer.alloc(width*height*4),fill=(r,color)=>{for(let y=r.y*scale;y<(r.y+r.height)*scale;y++)for(let x=r.x*scale;x<(r.x+r.width)*scale;x++)data.set(color,(y*width+x)*4);};
+  fill({x:0,y:0,width:320,height:64},background);
+  for(const [index,tab]of ui.tabs.entries()){fill(tab.bounds,tab.backgroundRGBA);const ink=tab.title.rgba;
+   if(index&&damage==='missing')continue;
+   fill(index&&damage==='solid'?tab.title.bounds:tab.foreground[0],index&&damage==='channels'?[ink[2],ink[1],ink[0],ink[3]]:ink);
+  }
+  return require('./mouse-660-avatar-pixels.cjs').decodePNG(encodeCapture(width,height,data));
+ };
+ return{...value.case,ui,native:make(damaged),reference:make()};
+}
+test('encoded PNGs retain asymmetric neutral title colors through the actual BGRA decoder and glyph matcher',()=>{
+ for(const kind of ['theme','favicon'])for(const neutralInk of [[0,1,1,255],[228,242,252,255]])for(const scale of [1,2]){
+  const value=capturedTitles({kind,neutralInk,scale}),proof=F.comparePixels(value);
+  assert.equal(proof.foreground.matched,true);assert.deepEqual(proof.foreground.regions.map(row=>row.referenceInk),[96*scale*scale,96*scale*scale]);
+  assert.ok(proof.foreground.regions.every(row=>row.missingInk===0&&row.contrastMismatches===0&&row.minimumInk===16&&row.minimumContrast===16));
+  assert.equal(proof.foreground.tolerance,2);
+ }
+ for(const damaged of ['missing','channels','solid'])assert.throws(()=>F.comparePixels(capturedTitles({damaged})),/first native frame contains both actual title glyphs/);
+});
+test('actual observed foreground excludes a hidden descendant with zero bounds and retains measured text and controls',()=>{
+ const vm=require('node:vm'),textRect={x:44,y:12,width:70,height:15},iconRect={x:12,y:12,width:16,height:16},closeRect={x:180,y:4,width:20,height:32};
+ const style={color:'rgb(0,0,0)',backgroundColor:'rgb(230,230,230)',backgroundImage:'none',opacity:'1',visibility:'visible',display:'block',getPropertyValue:()=>''};
+ const element=bounds=>({getBoundingClientRect:()=>bounds,textContent:'Visible title',matches:()=>false,disabled:false});
+ const icon={...element(iconRect),currentSrc:'owned.png',complete:true,naturalWidth:20,naturalHeight:20},close=element(closeRect),title=element({x:40,y:4,width:140,height:32}),hiddenSvg=element({x:0,y:0,width:0,height:0});
+ const tab={...element({x:10,y:4,width:200,height:32}),dataset:{tab:'owned'},classList:{contains:()=>true},getAttribute:()=>null,querySelector:selector=>({'.favicon':icon,'.tab-title':title,'.tab-close':close})[selector],querySelectorAll:()=>[icon,close,hiddenSvg]};
+ const document={documentElement:{dataset:{themeChoice:'dark',glassTop:'false',glassBottom:'false'}},querySelector:()=>({dataset:{density:'normal'}}),querySelectorAll:()=>[tab],
+  createElement:()=>({getContext:()=>({clearRect(){},fillRect(){},getImageData:()=>({data:[0,0,0,255]})})}),
+  createTreeWalker:()=>{let read=false;return{nextNode:()=>read?null:(read=true,{textContent:'Visible title'})};},createRange:()=>({selectNodeContents(){},getClientRects:()=>[textRect]})};
+ const ui=vm.runInNewContext('('+F.observe.toString()+')()',{document,MouseTest:{model:{theme:'dark',classicTabId:'owned',desktopId:'desk',state:{snapshot:{epoch:'epoch'},tabs:[]}}},getComputedStyle:()=>style,NodeFilter:{SHOW_TEXT:4},CSS:{supports:()=>true},location:{href:'file:///owned/mouse/index.html'},performance:{timeOrigin:1000},innerWidth:800,innerHeight:600});
+ assert.deepEqual(JSON.parse(JSON.stringify(ui.tabs[0].foreground)),[textRect,iconRect,closeRect]);
+});
 test('site fixture clicks the visible original tab before selecting unplaced fixture headers',async()=>{
  const L=require('./mouse/layout.js'),order=require('./mouse/mouse-613-ui.js');
  for(const classic of ['', 'original']){

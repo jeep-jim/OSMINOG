@@ -112,10 +112,10 @@ async function returnFromOwnedGooglePopup({win,browser,popup,google,native,js,un
   assert.equal(contents.getURL(),'chrome-extension://'+google.id+'/popup.html');assert.equal(number(win),ownerNumber);assert.equal(number(popup),popupNumber);
  };
  const state=()=>{
-  const value=native.testWindowPresentation(),pointer=value.pointer;
+  const value=native.testWindowPresentation(),pointer=value.pointer,popupDestroyed=popup.isDestroyed();
   return{at:now(),bounds:win.getBounds(),contentBounds:win.getContentBounds(),zoom:win.webContents.getZoomFactor(),
-   ownerFocused:win.isFocused(),ownerVisible:win.isVisible(),popupDestroyed:popup.isDestroyed(),contentsDestroyed:contents.isDestroyed(),
-   popupFocused:!popup.isDestroyed()&&popup.isFocused(),
+   ownerFocused:win.isFocused(),ownerVisible:win.isVisible(),popupDestroyed,contentsDestroyed:contents.isDestroyed(),
+   popupBounds:popupDestroyed?null:popup.getBounds(),popupFocused:!popupDestroyed&&popup.isFocused(),
    native:{pid:value.pid,attached:value.attached,appActive:value.appActive,visible:value.visible,keyWindow:value.keyWindow,
     keyWindowNumber:value.keyWindowNumber,modalWindowNumber:value.modalWindowNumber,attachedSheetWindowNumber:value.attachedSheetWindowNumber,
     pointer:pointer?{screenX:pointer.screenX,screenY:pointer.screenY,windowNumber:pointer.windowNumber,frontWindowNumber:pointer.frontWindowNumber,
@@ -124,6 +124,8 @@ async function returnFromOwnedGooglePopup({win,browser,popup,google,native,js,un
  };
  const nativeOwner=value=>{assert.equal(value.native.pid,pid);assert.equal(value.native.attached,true);assert.equal(value.native.appActive,true);
   assert.equal(value.native.visible,true);assert.equal(value.native.modalWindowNumber,0);assert.equal(value.native.attachedSheetWindowNumber,0);};
+ const outsidePopup=(point,bounds)=>{assert.ok(bounds&&['x','y','width','height'].every(key=>Number.isFinite(bounds[key]))&&bounds.width>0&&bounds.height>0,'Actual live popup bounds required');
+  assert.ok(!(point.x>=bounds.x&&point.y>=bounds.y&&point.x<bounds.x+bounds.width&&point.y<bounds.y+bounds.height),'Activation handle lies outside the popup');};
  const handle=value=>{
   assert.equal(value.selector,record.selector);assert.equal(value.count,1);assert.equal(value.tag,'DIV');assert.equal(value.connected,true);
   assert.equal(value.children,0);assert.equal(value.interactive,false);assert.equal(value.exactHit,true);assert.equal(value.visibility,'visible');
@@ -145,7 +147,7 @@ async function returnFromOwnedGooglePopup({win,browser,popup,google,native,js,un
   assert.equal(record.target.viewport.width*z,b.width);assert.equal(record.target.viewport.height*z,b.height);
   const point={x:Math.round(b.x+record.target.point.x*z),y:Math.round(b.y+record.target.point.y*z)},pb=popup.getBounds();
   assert.ok(point.x>=b.x&&point.y>=b.y&&point.x<b.x+b.width&&point.y<b.y+b.height);
-  assert.ok(!(point.x>=pb.x&&point.y>=pb.y&&point.x<pb.x+pb.width&&point.y<pb.y+pb.height),'Activation handle lies outside the popup');
+  outsidePopup(point,pb);
   record.point=point;record.popupBounds=pb;
   listen(win,'focus','owner-focus',win.id,win.webContents.id);listen(popup,'blur','popup-blur',windowId,webContentsId);
   listen(popup,'closed','popup-closed',windowId,webContentsId);listen(contents,'destroyed','popup-contents-destroyed',windowId,webContentsId);
@@ -157,6 +159,7 @@ async function returnFromOwnedGooglePopup({win,browser,popup,google,native,js,un
   record.atPointer=state();nativeOwner(record.atPointer);owned();assert.equal(record.atPointer.ownerFocused,false);assert.equal(record.atPointer.popupFocused,true);
   assert.equal(record.atPointer.native.keyWindowNumber,popupNumber);assert.deepEqual(record.atPointer.bounds,before.bounds);
   assert.deepEqual(record.atPointer.contentBounds,b);assert.equal(record.atPointer.zoom,z);
+  outsidePopup(point,record.atPointer.popupBounds);
   const pointer=record.atPointer.native.pointer;assert.equal(pointer.screenX,point.x);assert.equal(pointer.screenY,point.y);
   assert.equal(pointer.windowNumber,ownerNumber);assert.equal(pointer.frontWindowNumber,ownerNumber);assert.equal(pointer.pressedMouseButtons,0);
   // The measured app-region:drag handle is a native nonclient surface:

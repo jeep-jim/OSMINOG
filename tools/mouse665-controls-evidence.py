@@ -801,7 +801,9 @@ def verify_google_popup_activation(popup, parent):
          and content['x'] <= point['x'] < content['x']+content['width'] and content['y'] <= point['y'] < content['y']+content['height'],
          'Google activation point differs from the measured owned handle')
     popup_bounds = rect(value.get('popupBounds'))
-    need(exact(popup_bounds, popup['bounds']) and not (popup_bounds['x'] <= point['x'] < popup_bounds['x']+popup_bounds['width']
+    # Google can resize its actual child after the historical popup DOM read.
+    # Check each activation phase rather than equating different observations.
+    need(not (popup_bounds['x'] <= point['x'] < popup_bounds['x']+popup_bounds['width']
          and popup_bounds['y'] <= point['y'] < popup_bounds['y']+popup_bounds['height']), 'Google activation point overlaps its child')
     for key, activated in (('before', False), ('atPointer', False), ('after', True)):
         state = value.get(key, {});native = state.get('native', {})
@@ -810,6 +812,14 @@ def verify_google_popup_activation(popup, parent):
              and state.get('ownerVisible') is True and state.get('ownerFocused') is activated
              and state.get('popupFocused') is (not activated) and state.get('popupDestroyed') is activated
              and state.get('contentsDestroyed') is activated, 'Google activation changed geometry or did not release its focused child')
+        if activated:
+            need('popupBounds' in state and state['popupBounds'] is None, 'Destroyed Google child retains stale geometry')
+        else:
+            child_bounds = rect(state.get('popupBounds'))
+            if key == 'atPointer':
+                need(not (child_bounds['x'] <= point['x'] < child_bounds['x']+child_bounds['width']
+                     and child_bounds['y'] <= point['y'] < child_bounds['y']+child_bounds['height']),
+                     'Google activation point overlaps the current child after positioning')
         need(type(native.get('pid')) is int and native['pid'] == pid and native.get('attached') is True
              and native.get('appActive') is True and native.get('visible') is True and native.get('keyWindow') is activated
              and exact(native.get('keyWindowNumber'), own if activated else child)
