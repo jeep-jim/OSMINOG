@@ -14,7 +14,19 @@
 
 [Source-check48218898676/attempt1](https://github.com/jeep-jim/OSMINOG/actions/runs/48218898676) на110ce8b завершён SUCCESS: настоящая Android-компиляция, lint и161 JVM-тест в29 классах, включая17 новых. Failures/errors/skipped=0. Original stdout `BUILD SUCCESSFUL in 5m 25s`; полный reports artifact16244058983/149084B/SHA256 `2e91af5c3a5caaeffde3424cf75508d7ce74997b520d1d5372fcd9be9f28f3df` проверен по API size/digest, ZIP CRC и JUnit XML. Эта первая компиляция ещё не содержала новый native-класс следующего коммита.
 
-Новый [source/public-baseline run48220625826](https://github.com/jeep-jim/OSMINOG/actions/runs/48220625826) наcebcf122 запущен: компилирует новый instrumentation-класс и выполняет только `HomePullRefresh63NativeTest#nativePullRefreshRespectsPageOwnership` на установленном debug APK с публичным pinned Gecko161. На момент этой записи IN_PROGRESS, runtime PASS ещё не установлен. Workflow `.github/workflows/mouse-android63-page-refresh-check.yml` имеет отдельные artifact/concurrency names, явный `productionQualified=false`, тот же проверенный host-Mesa/API36/AVD/ASG setup. Этот диагностический результат не заменяет canonical production intake и не является APK для публикации.
+[Source/public-baseline run48220625826/attempt1](https://github.com/jeep-jim/OSMINOG/actions/runs/48220625826) на точномcebcf122 теперь **whole SUCCESS**: compile job148019563796 и native job148021366395. Новый instrumentation-класс действительно скомпилирован, два debug APK собраны; original build stdout `BUILD SUCCESSFUL in 2m 42s`. JUnit XML содержит161/29, failures/errors/skipped=0; во втором run неизменённые JVM-тесты получены FROM-CACHE, первое выполнение подтверждено выше.
+
+На установленном debug APK выполнен ровно `HomePullRefresh63NativeTest#nativePullRefreshRespectsPageOwnership`, original log775B/SHA256 `c77e56520cd5364134a375fbfcecf311d9d39598fdfefb31eef3ad75ae127f16`, `OK (1 test)`. Независимый reader повторно проверен root и вторым reviewer на оригинальных файлах: **7 сценариев PASS,2 same-session/window reloads,5 excluded gestures**,12 raw captures и13 совпадающих host/native mirrors. Top/short: HTTP GET1→2 и новое поколение документа; остальные пять: GET1→1 и прежний документ; midpage/inner-scroll реально прокрутились. Исходные PNG обоих индикаторов просмотрены. `diagnosticsComplete=true`, failedStages/diagnosticFailures пусты.
+
+| Проверенный полный artifact | ID | ZIP bytes | SHA256 |
+|---|---:|---:|---|
+| mouse63-page-refresh-public-baseline-apks | 16244344382 | 299184727 | `c542311076c98aa2ed580fbf79d5d586e3441587d771375dc465712ba660f18a` |
+| mouse63-page-refresh-source-reports-1 | 16244234427 | 149086 | `f2dd81169f3388920d7ca339c4fc11d7a94b3a3e808a248037b5563b42092efc` |
+| mouse63-page-refresh-public-baseline-evidence-1 | 16245347694 | 2740141 | `0847f778b1a48c25354cb3496bc952537f838228b95a69594fe86be64309ec9c` |
+
+Все три ZIP получены полностью, API size/digest и CRC проверены. Native receipt привязан к тем же APK из build artifact: app-debug298881120B/SHA256 `3ddf27d98b522758acc041d52d0e54f656a1051f47f23607b712b88857f4aa0a`; test2051394B/SHA256 `468bf804e0e119fad6df1ba882e32269a7c6eca2a6f321143055754281518dc1`. Main proof2003B/SHA256 `5405d4dd621c4c2d2191881ee649878a66d61fdc3a00e97f9158e845d5dccb92`.
+
+Это **public Gecko baseline**, отдельный workflow `.github/workflows/mouse-android63-page-refresh-check.yml`, отдельные artifacts, `publicGeckoBaseline=true`, `productionQualified=false`, `productionEngineVerified=false`, `fullAcceptance=false`, `physicalPhoneVerified=false`. Выпускной APK, custom engine и полный25-group production runtime этим результатом не подтверждены. При неизменённом исходном коде повторять этот ранний run не требуется.
 
 Локальные проверки: helper17, app reader9, scheduler/cleanup12, publisher reader9/current archive10/contracts36/site10 PASS. Новый ранний runner:8 проверок сохранения исходного вывода/первичной ошибки PASS, независимая проверка также завершена. Readers app/publisher побайтово одинаковы:18546B/SHA256 `1ceb19a555915b29694466985d7f66269a997c92e405a832a184241ce9c2c2e2`.
 
@@ -24,9 +36,9 @@
 
 ### Выпускной движок и продолжение
 
-Producer остаётся `5b872215fd2d606ec667114785db36781dffe0b8`, run48199628181/attempt1, BuildID20261209005154. Проверка03:23:58UTC/10:23:58KRAT: identity SUCCESS; ARMv7/ARM64/x86_64 compile и checkpoint12 IN_PROGRESS, failed/cancelled steps отсутствуют. Package ещё не создан. Ради изменения приложения producer не перезапускался.
+Producer остаётся `5b872215fd2d606ec667114785db36781dffe0b8`, run48199628181/attempt1, BuildID20261209005154. Проверка03:35:13UTC/10:35:13KRAT: identity SUCCESS; ARMv7/ARM64/x86_64 compile и checkpoint13 IN_PROGRESS, failed/cancelled steps отсутствуют. Package ещё не создан. Ради изменения приложения producer не перезапускался.
 
-Далее проверить фактический исход нового baseline run, при отказе разобрать original log и исправить причину в app preparation. Здоровый producer не менять. После SUCCESS всех5 producer jobs пройти прежний exact artifact/manifest intake, заполнить реальными фактами app producer pin и literal SHA на потомке **нового appcebcf122**, затем свежим lease активировать canonical `mouse/android63-viewport` (его текущий ref перечитать). Дождаться **всех25** canonical native groups. Подготовку подписи начинать от **publisher08dc6a1** с реальными source/native artifacts, затем настоящий signed662→663, sealed preflight и публикация тех же APK bytes. Все production native/sign/upgrade/publish на момент этой записи PENDING. Разрешения Антона на всю эту цепочку уже даны; повторно не спрашивать. Другие платформы не менять.
+Ранний baseline run проверен успешно. Продолжить выпуск с текущего здорового producer; при terminal failure получить исходный лог и исправить установленную причину. После SUCCESS всех5 producer jobs пройти прежний exact artifact/manifest intake, заполнить реальными фактами app producer pin и literal SHA на потомке **нового appcebcf122**, затем свежим lease активировать canonical `mouse/android63-viewport` (его текущий ref перечитать). Дождаться **всех25** canonical native groups. Подготовку подписи начинать от **publisher08dc6a1** с реальными source/native artifacts, затем настоящий signed662→663, sealed preflight и публикация тех же APK bytes. Все production native/sign/upgrade/publish на момент этой записи PENDING. Разрешения Антона на всю эту цепочку уже даны; повторно не спрашивать. Другие платформы не менять.
 
 ## 09.12.2026, 08:02 KRAT — все три preflight успешны, native compile выполняется
 
