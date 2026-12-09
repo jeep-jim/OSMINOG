@@ -7,9 +7,36 @@ const {createFixture,pageHTML,colorFor,bounded,sleep,sha256}=require('./mouse-63
 const {screenCropGeometry}=require('./mouse-628-ui-smoke.cjs');
 const {nativeHitTarget}=require('./mouse-smoke-hit-target.cjs');
 const {installInputProbe}=require('./mouse-633-smoke-helpers.cjs');
-const {tonePage,gridReadback,newTabReadback,toneReadback,toneDocumentReadback,toneCompletionReadback,toneDocumentReady,toneCompletionReady,rgb,sample,assertGrid}=require('./mouse-638-feedback-helpers.cjs');
+const {tonePage,gridReadback,toneReadback,toneDocumentReadback,toneCompletionReadback,toneDocumentReady,toneCompletionReady,rgb,sample,assertGrid}=require('./mouse-638-feedback-helpers.cjs');
 const {WORLD:READING_TONE_WORLD}=require('./mouse-page-tone.cjs');
 const A=require('./mouse/appearance.js'),L=require('./mouse/layout.js'),VERSION=(['darwin','win32'].includes(process.platform)?'6.0.65':'6.0.46'),REPORT='mouse-638-feedback.json';
+
+// Windows65 start tiles immediately paint a graphic fallback, before an image
+// loads. Keep the historical638 helper intact; the independent reader still
+// requires real foreground glyphs in both compositor and OS display pixels.
+function newTabReadback(){
+ const root=document.querySelector('#stage .pane.active .home-page')||document.querySelector('#stage .home-page');if(!root)return null;
+ const rect=e=>{const r=e.getBoundingClientRect();return{x:r.x,y:r.y,width:r.width,height:r.height}},view=rect(root),regions=[];
+ const visible=e=>{for(let n=e;n;n=n.parentElement){const s=getComputedStyle(n);if(n.hidden||s.display==='none'||s.visibility==='hidden'||s.visibility==='collapse'||Number(s.opacity)===0)return false;}return true;};
+ const paint=color=>color!=='none'&&color!=='transparent'&&!/\/\s*0(?:\.0+)?%?\s*\)$/.test(color)&&!(/^(?:rgba|hsla)\(/.test(color)&&/,\s*0(?:\.0+)?%?\s*\)$/.test(color));
+ const paintedSVG=e=>[...e.querySelectorAll('svg')].some(svg=>{
+  const b=rect(svg);if(b.width<1||b.height<1||!visible(svg))return false;
+  return [...svg.querySelectorAll('path,circle,ellipse,rect,line,polyline,polygon')].some(g=>{
+   if(g.closest('defs,symbol,clipPath,mask,pattern,marker')||!visible(g))return false;
+   let b;try{b=g.getBBox();}catch{return false;}if(!(b.width>0||b.height>0))return false;
+   const s=getComputedStyle(g);return(paint(s.fill)&&Number(s.fillOpacity)>0&&b.width>0&&b.height>0)||(paint(s.stroke)&&Number(s.strokeOpacity)>0&&parseFloat(s.strokeWidth)>0);
+  });
+ });
+ for(const e of root.querySelectorAll('.home-welcome,.home-favorites-title,.home-site-label,.home-site-icon,.home-recent-title')){
+  const b=rect(e),s=getComputedStyle(e);if(b.width<1||b.height<1||b.x<view.x||b.y<view.y||b.x+b.width>view.x+view.width+1||b.y+b.height>view.y+view.height+1||s.visibility==='hidden'||e.closest('[hidden]'))continue;
+  const icon=e.classList.contains('home-site-icon'),text=e.textContent.trim(),image=e.querySelector('img'),svg=icon&&e.querySelector('svg');
+  if(svg&&!image&&!paintedSVG(e))continue;
+  if(!text&&!image&&!svg)continue;
+  let bounds=b;if(!icon){const range=document.createRange();range.selectNodeContents(e);bounds=rect(range);bounds.width=Math.min(bounds.width,b.width);}
+  regions.push({kind:icon?'icon':'text',className:e.className,text,bounds,color:s.color});
+ }
+ return{bounds:view,background:root.dataset.background,backgroundImage:getComputedStyle(root).backgroundImage,theme:MouseTest.model.theme,zoom:Number(getComputedStyle(document.documentElement).getPropertyValue('--page-zoom'))||1,appearance:{...MouseTest.model.appearance},regions};
+}
 
 // These functions run in the actual shell. Read the complete bank, including
 // the retained legacy settings; the selected profile is only an effective view.

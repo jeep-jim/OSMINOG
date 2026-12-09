@@ -165,3 +165,72 @@ test('the unchanged generic focused caller and omitted or foreign palette owners
  for(const [version,platform]of [[undefined,undefined],['6.0.65',undefined],['6.0.65','darwin'],['6.0.65','linux'],['6.0.650','win32'],['6.0.65-beta','win32']])assert.deepEqual(generic.paletteForVersion(version,platform),{light:{hex:'#c7cfdf',rgb:[199,207,223]},dark:{hex:'#43536b',rgb:[67,83,107]}});
  assert.deepEqual(generic.paletteForVersion('6.0.56','win32'),{light:{hex:'#c7cfdf',rgb:[199,207,223]},dark:{hex:'#354357',rgb:[53,67,87]}});
 });
+
+function currentNewTabCollector(){
+ const source=read('mouse-665-windows-retained-638-feedback-smoke.cjs'),start=source.indexOf('function newTabReadback(){');
+ // An immutable parent executes its original imported collector for RED proof.
+ return start<0?H.newTabReadback.toString():source.slice(start,source.indexOf('\n}',start)+2);
+}
+function startIconReadbackFixture(){
+ // Actual current tile + icon constructors. DOM geometry and computed styles
+ // are controlled here; native Windows paint remains the independent638 gate.
+ const document=load('testfixtures/mouse-account-dom.cjs')(),make=(tag,cls,text)=>{const e=document.createElement(tag);e.className=cls||'';if(text!==undefined)e.textContent=text;return e;};
+ Object.defineProperty(Object.getPrototypeOf(document.body),'classList',{get(){return{contains:name=>this.className.split(/\s+/).includes(name)};}});
+ document.body.innerHTML='<main id="stage"><article class="pane active"><section class="home-page" data-background="aurora"><p class="home-welcome">New tab</p><h2 class="home-favorites-title">Favorites</h2></section></article></main>';
+ const page=document.querySelector('.home-page');page.rect={x:0,y:0,width:300,height:350};
+ const icons=load('mouse/start-icons.js').create({document,platform:'win32',request:async()=>''});
+ const context={document,URL,make,button:(_text,_action,cls)=>make('button',cls),queueIcon:(item,box)=>icons.site(item,box),tr:(_ru,en)=>en,navigate(){},editBookmark(){}};
+ const source=read('mouse/start.js'),start=source.indexOf(' function tile('),end=source.indexOf('\n function paintTabs(',start);assert.ok(start>=0&&end>start);
+ const tile=vm.runInNewContext(source.slice(start,end)+'\ntile',context)({id:'owned-bookmark',url:'http://127.0.0.1:31001/page/1/',title:'Owned bookmark'},'p1');page.append(tile);
+ const box=tile.querySelector('.home-site-icon'),svg=box.querySelector('svg'),circle=svg.querySelector('circle'),path=svg.querySelector('path');
+ box.rect={x:20,y:70,width:52,height:52};svg.rect={x:32,y:82,width:28,height:28};
+ circle.getBBox=()=>({x:3,y:3,width:18,height:18});path.getBBox=()=>({x:3,y:3,width:18,height:18});
+ const labels=page.querySelectorAll('.home-welcome,.home-favorites-title,.home-site-label');labels.forEach((e,i)=>e.rect={x:20,y:10+i*24,width:180,height:18});
+ document.createRange=()=>({selectNodeContents(e){this.element=e;},getBoundingClientRect(){return this.element.getBoundingClientRect();}});
+ const style=e=>({display:'block',visibility:'visible',opacity:'1',fill:'none',fillOpacity:'1',stroke:'rgb(52, 71, 91)',strokeOpacity:'1',strokeWidth:'1.5px',color:e.className.includes('home-site-icon')?'rgb(52, 71, 91)':'rgb(255, 255, 255)',backgroundImage:'linear-gradient(rgb(48, 77, 95), rgb(77, 66, 110))',getPropertyValue:()=> '1',...e.computed});
+ Object.assign(context,{getComputedStyle:style,MouseTest:{model:{theme:'light',appearance:{paneMode:'rounded',whiteTone:100}}}});
+ const readback=(program=currentNewTabCollector())=>plain(vm.runInNewContext('('+program+')()',context));
+ return{document,page,tile,box,svg,circle,path,labels,readback};
+}
+
+test('Windows65 retained new-tab readback includes the actual text-free inline globe fallback',()=>{
+ const f=startIconReadbackFixture();assert.equal(f.box.textContent,'');assert.equal(f.box.querySelector('img'),null);
+ assert.equal(f.svg.getAttribute('aria-hidden'),'true');assert.equal(f.circle.getAttribute('r'),'9');assert.match(f.path.getAttribute('d'),/^M3 12h18/);
+ const before=f.readback(H.newTabReadback.toString()),after=f.readback();assert.equal(before.regions.filter(r=>r.kind==='icon').length,0);
+ assert.deepEqual(after.regions.filter(r=>r.kind==='text'),before.regions);assert.equal(after.regions.filter(r=>r.kind==='icon').length,1);
+ assert.deepEqual(after.regions.find(r=>r.kind==='icon'),{kind:'icon',className:'home-site-icon',text:'',bounds:f.box.rect,color:'rgb(52, 71, 91)'});
+ for(const key of ['bounds','background','backgroundImage','theme','zoom','appearance'])assert.deepEqual(after[key],before[key]);
+});
+
+test('Windows65 new-tab SVG regions require visible geometry and actual fill or stroke',()=>{
+ const mutations=[
+  f=>f.svg.replaceChildren(),
+  f=>f.svg.replaceChildren(Object.assign(f.document.createElement('title'),{textContent:'not a glyph'})),
+  f=>{f.circle.getBBox=f.path.getBBox=()=>({x:0,y:0,width:0,height:0});},
+  f=>{f.svg.rect.width=0;},
+  f=>{f.svg.computed={display:'none'};},
+  f=>{f.svg.computed={visibility:'hidden'};},
+  f=>{f.svg.computed={opacity:'0'};},
+  f=>{f.tile.computed={opacity:'0'};},
+  f=>{f.tile.hidden=true;},
+  f=>{f.box.rect.x=290;},
+  f=>{for(const g of [f.circle,f.path])g.computed={fill:'none',stroke:'none'};},
+  f=>{for(const g of [f.circle,f.path])g.computed={fill:'rgba(0, 0, 0, 0)',stroke:'transparent'};},
+  f=>{for(const g of [f.circle,f.path])g.computed={fill:'rgb(1, 2, 3)',fillOpacity:'0',strokeOpacity:'0'};},
+  f=>{for(const g of [f.circle,f.path])g.computed={strokeWidth:'0px'};},
+  f=>{const defs=f.document.createElement('defs');defs.append(f.circle,f.path);f.svg.append(defs);}
+ ];
+ for(const [index,mutate]of mutations.entries()){const f=startIconReadbackFixture();mutate(f);assert.equal(f.readback().regions.filter(r=>r.kind==='icon').length,0,'nonpainted SVG case '+index);}
+ for(const computed of [{fill:'rgb(52, 71, 91)',stroke:'none'},{fill:'rgb(0, 0, 0)',stroke:'none'},{fill:'none',stroke:'rgb(0, 0, 0)'},{fill:'none',stroke:'rgba(0, 0, 0, 1)'}]){
+  const f=startIconReadbackFixture();for(const g of [f.circle,f.path])g.computed=computed;assert.equal(f.readback().regions.filter(r=>r.kind==='icon').length,1,JSON.stringify(computed));
+ }
+});
+
+test('Windows65 collector preserves existing loaded images, text icons and clipped-region exclusions',()=>{
+ for(const kind of ['image','text']){
+  const f=startIconReadbackFixture();if(kind==='image'){const img=f.document.createElement('img');img.complete=true;img.naturalWidth=img.naturalHeight=32;f.box.replaceChildren(img);}else f.box.textContent='＋';
+  const before=f.readback(H.newTabReadback.toString());assert.deepEqual(f.readback(),before);assert.equal(before.regions.filter(r=>r.kind==='icon').length,1);
+  f.box.rect.y=340;assert.equal(f.readback().regions.filter(r=>r.kind==='icon').length,0);
+ }
+ const absent=startIconReadbackFixture();absent.document.body.replaceChildren();assert.equal(absent.readback(),null);
+});
