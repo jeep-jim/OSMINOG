@@ -1,8 +1,8 @@
-name: Android63 complete fat packaging diagnostic (not production)
+name: Android63 native license and fat packaging diagnostic (not production)
 on:
   push:
     branches: [mouse/android63-fat-bootstrap-check]
-    paths: [.github/workflows/mouse-android63-fat-bootstrap-check.yml, tools/gecko-fat-package-diagnostic.py]
+    paths: [.github/workflows/mouse-android63-fat-bootstrap-check.yml, tools/gecko-fat-package-diagnostic.py, tools/gecko-fat-license-fixture.py, tools/gecko-native-license-check.py, desktop/home-android/gecko-production/**]
 permissions:
   contents: read
   actions: read
@@ -28,7 +28,7 @@ jobs:
           artifact-ids: '16250416647'
           run-id: '48199628181'
           github-token: ${{ github.token }}
-          path: ${{ runner.temp }}/mouse-gecko-production-inputs/armeabi-v7a
+          path: ${{ runner.temp }}/mouse-gecko-fat-original-inputs/armeabi-v7a
           merge-multiple: true
       - name: Download original arm64-v8a diagnostic input
         uses: actions/download-artifact@v4
@@ -36,7 +36,7 @@ jobs:
           artifact-ids: '16246683817'
           run-id: '48199628181'
           github-token: ${{ github.token }}
-          path: ${{ runner.temp }}/mouse-gecko-production-inputs/arm64-v8a
+          path: ${{ runner.temp }}/mouse-gecko-fat-original-inputs/arm64-v8a
           merge-multiple: true
       - name: Download original x86_64 diagnostic input
         uses: actions/download-artifact@v4
@@ -44,13 +44,14 @@ jobs:
           artifact-ids: '16251288052'
           run-id: '48199628181'
           github-token: ${{ github.token }}
-          path: ${{ runner.temp }}/mouse-gecko-production-inputs/x86_64
+          path: ${{ runner.temp }}/mouse-gecko-fat-original-inputs/x86_64
           merge-multiple: true
-      - name: Verify originals and exercise complete fat packaging
+      - name: Verify original inputs, native license generation and full fat packaging
         env:
           MOZBUILD_STATE_PATH: ${{ runner.temp }}/mouse-gecko-production-state
           MOUSE_GECKO_SOURCE: ${{ runner.temp }}/mouse-gecko-production-source
           MOUSE_GECKO_EVIDENCE: ${{ runner.temp }}/mouse-gecko-production-evidence
+          MOUSE_GECKO_ORIGINAL_INPUTS: ${{ runner.temp }}/mouse-gecko-fat-original-inputs
           MOUSE_GECKO_INPUTS: ${{ runner.temp }}/mouse-gecko-production-inputs
         run: python3 -B tools/gecko-fat-package-diagnostic.py
       - name: Retain diagnostic logs

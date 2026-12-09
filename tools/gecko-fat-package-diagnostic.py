@@ -15,18 +15,10 @@ WORKFLOW = '.github/workflows/mouse-android63-fat-bootstrap-check.yml'
 SOURCE_COMMIT = '5b872215fd2d606ec667114785db36781dffe0b8'
 SOURCE_RUN, SOURCE_ATTEMPT = 48199628181, 1
 BUILD_ID = '20261209005154'
-ORIGINAL_RECIPE = {
-    'build-checkpoint.py': '79ac43c2eac5e7d1de66b09616c083f215720dba8dce3e1954960ce2d33a4939',
-    'common.mozconfig': 'c4dfc70f8df1c4caf2fc10f75ee0c062f0be86ed54668c1380ad572426d5a756',
-    'fat.mozconfig': 'd31a6d845942454f9f30929f525b70a855b25c763de4164a6ac0641f50dd1a05',
-    'helpers-skia-rgba.patch': '104474c318a89fcab57f6bdb0eb5e23b96dfac8b168b2b33f9eb3cede318acc5',
-    'kotlin-marker.init.gradle': 'effc441b19f8a45ab712755ca62f958a504c44cb9f74e11ca7f093d45533d273',
-    'native.mozconfig': '9367086116f3d532dcd2ab6d6ec5c614a84a6a2d985937c94cadee04b09dd40e',
-    'produce.py': 'ac51dd7830e0128b4e5e251e441882fc3d43f5122e27bff8c42dfd43b407da9f',
-    'production.init.gradle': 'd0040a46a63992bf77c3db61636c1a4e835157a1a8c0e07153f932fe51fbf87c',
-    'reference-inspector.py': '8943dfb7f35e2fc62803cfa75cd66bcabe9f933cdd50aad1e311decf28d9a564',
-    'reference-public-baseline.json': '1f5f54296210328b28f80ab7dfeb677a1edc4c81c9771dc8de781d893bf8d30e',
-}
+CANDIDATE_COMMIT = '9ed5706e12a5cc38dba1219ab842bad39b4e5f2c'
+ORIGINAL_PATCH_SHA = '104474c318a89fcab57f6bdb0eb5e23b96dfac8b168b2b33f9eb3cede318acc5'
+ORIGINAL_COMMON_SHA = 'c4dfc70f8df1c4caf2fc10f75ee0c062f0be86ed54668c1380ad572426d5a756'
+CANDIDATE_RECIPE = {'build-checkpoint.py': 'c705f9bfbab65c368e8b6002955bf1f1309444b362262293afd10e441e9dc1be', 'common.mozconfig': 'f297396aaecd68a7c1f89860d01b4824519e5eac9509c9c103b25764f73e9806', 'fat.mozconfig': 'd31a6d845942454f9f30929f525b70a855b25c763de4164a6ac0641f50dd1a05', 'helpers-skia-rgba-android-licenses.patch': 'b8f6b1beb16b78923b3718018c28015f59b5409cfdc376f412c14316d46696a6', 'helpers-skia-rgba.patch': '104474c318a89fcab57f6bdb0eb5e23b96dfac8b168b2b33f9eb3cede318acc5', 'kotlin-marker.init.gradle': 'effc441b19f8a45ab712755ca62f958a504c44cb9f74e11ca7f093d45533d273', 'native.mozconfig': '9367086116f3d532dcd2ab6d6ec5c614a84a6a2d985937c94cadee04b09dd40e', 'produce.py': '152c490d89cbffe1c592e2484941bf61db0d3ea7ac692fa4dc1c7cdde88ef727', 'production.init.gradle': 'd0040a46a63992bf77c3db61636c1a4e835157a1a8c0e07153f932fe51fbf87c', 'reference-inspector.py': '8943dfb7f35e2fc62803cfa75cd66bcabe9f933cdd50aad1e311decf28d9a564', 'reference-public-baseline.json': '1f5f54296210328b28f80ab7dfeb677a1edc4c81c9771dc8de781d893bf8d30e'}
 INPUTS = {
     'armeabi-v7a': {
         'artifactId': 16250416647,
@@ -60,10 +52,10 @@ def digest(path):
 
 
 def diagnostic_recipe(original, temp):
-    require(sorted(p.name for p in original.iterdir()) == sorted(ORIGINAL_RECIPE), 'Exact original recipe inventory required')
-    for name, expected in ORIGINAL_RECIPE.items():
+    require(sorted(p.name for p in original.iterdir()) == sorted(CANDIDATE_RECIPE), 'Exact candidate recipe inventory required')
+    for name, expected in CANDIDATE_RECIPE.items():
         path = original / name
-        require(path.is_file() and not path.is_symlink() and digest(path) == expected, 'Original recipe differs: ' + name)
+        require(path.is_file() and not path.is_symlink() and digest(path) == expected, 'Candidate recipe differs: ' + name)
     target = temp / 'mouse-gecko-fat-diagnostic-recipe'
     require(not target.exists() and not target.is_symlink(), 'Fresh diagnostic recipe required')
     shutil.copytree(original, target)
@@ -80,7 +72,7 @@ def diagnostic_recipe(original, temp):
                "    System.getenv('GITHUB_WORKFLOW_REF') != 'jeep-jim/OSMINOG/" + WORKFLOW + "@" + BRANCH + "')")
         require(text.count(old) == 1, 'Exact diagnostic guard replacement required')
         path.write_text(text.replace(old, new))
-        changes[name] = {'originalSha256': ORIGINAL_RECIPE[name], 'diagnosticSha256': digest(path),
+        changes[name] = {'originalSha256': CANDIDATE_RECIPE[name], 'diagnosticSha256': digest(path),
                          'oldGuard': old, 'diagnosticGuard': new, 'onlyGuardChanged': True}
     return target, changes
 
@@ -112,19 +104,22 @@ def main():
         'fullAcceptance': False, 'runtimeVerified': False, 'signingPerformed': False,
         'sourceRun': SOURCE_RUN, 'sourceAttempt': SOURCE_ATTEMPT, 'sourceRecipeCommit': SOURCE_COMMIT,
         'sourceProducerConclusion': 'failure', 'buildId': BUILD_ID,
+        'candidateRecipeCommit': CANDIDATE_COMMIT, 'sourceBuiltCandidate': False,
         'diagnosticRun': int(os.environ['GITHUB_RUN_ID']),
         'diagnosticAttempt': int(os.environ['GITHUB_RUN_ATTEMPT']),
         'diagnosticCommit': os.environ['GITHUB_SHA'],
-        'originalRecipeSha256': ORIGINAL_RECIPE, 'diagnosticRecipeChanges': changes,
-        'bootstrapApplication': 'mobile_android_artifact_mode',
+        'candidateRecipeSha256': CANDIDATE_RECIPE, 'diagnosticRecipeChanges': changes,
+        'bootstrapApplications': {'nativeLicense': 'mobile_android', 'fat': 'mobile_android_artifact_mode'},
         'finished': False, 'passed': False, 'currentPhase': 'verify-inputs',
     }
     p.write_json(evidence / 'diagnostic.json', receipt)
     try:
-        originals, expected_native = {}, {}
+        originals, expected_native, manifest_data = {}, {}, {}
+        originals_root = p.owned('MOUSE_GECKO_ORIGINAL_INPUTS', 'mouse-gecko-fat-original-inputs')
+        require(originals_root.is_dir() and set(x.name for x in originals_root.iterdir()) == set(p.ABIS), 'Exact original architecture folders required')
         ref = p.reader()
         for arch, expected in INPUTS.items():
-            folder = p.input_dir() / arch
+            folder = originals_root / arch
             require(folder.is_dir() and not folder.is_symlink()
                     and sorted(x.name for x in folder.iterdir()) == ['abi-manifest.json', 'target.maven.zip'], 'Original input inventory differs')
             manifest, target = folder / 'abi-manifest.json', folder / 'target.maven.zip'
@@ -135,7 +130,7 @@ def main():
                     and data['abi'] == arch and data['runId'] == SOURCE_RUN and data['attempt'] == SOURCE_ATTEMPT
                     and data['recipeCommit'] == SOURCE_COMMIT and data['buildId'] == BUILD_ID
                     and data['upstreamCommit'] == p.GECKO_COMMIT and data['upstreamTree'] == p.GECKO_TREE
-                    and data['patchSha256'] == p.PATCH_SHA and data['sharedConfigSha256'] == ORIGINAL_RECIPE['common.mozconfig']
+                    and data['patchSha256'] == ORIGINAL_PATCH_SHA and data['sharedConfigSha256'] == ORIGINAL_COMMON_SHA
                     and data['compiled'] is True and data['stagePackageCompleted'] is True
                     and data['targetMaven'] == p.file_record(target), 'Original manifest provenance differs')
             require(data['resolvedConfig']['COMPILE_ENVIRONMENT'] is True
@@ -157,18 +152,51 @@ def main():
             dest.mkdir(parents=True)
             shutil.copyfile(manifest, dest / manifest.name)
             originals[arch] = {**expected, 'manifest': p.file_record(manifest), 'targetMaven': p.file_record(target)}
+            manifest_data[arch] = data
         receipt['inputs'] = originals
-        for phase in ('checkout', 'bootstrap', 'configure', 'dependencies', 'build', 'stage', 'publish', 'verify'):
+        fixture_path = Path(__file__).resolve().with_name('gecko-fat-license-fixture.py')
+        fixture_spec = importlib.util.spec_from_file_location('diagnostic_license_fixture', fixture_path)
+        fixture = importlib.util.module_from_spec(fixture_spec)
+        fixture_spec.loader.exec_module(fixture)
+        receipt['currentPhase'] = 'prepare-explicit-nonrelease-fixtures'
+        p.write_json(evidence / 'diagnostic.json', receipt)
+        fixture_reports, expected_license = fixture.prepare(p, originals_root, manifest_data, evidence, p.input_dir())
+        receipt['licenseFixtures'] = fixture_reports
+        receipt['expectedLicense'] = p.license_record(expected_license)
+        for phase in ('checkout', 'native-license-configurations', 'bootstrap', 'configure', 'dependencies', 'build', 'stage', 'publish', 'verify'):
             receipt['currentPhase'] = phase
             p.write_json(evidence / 'diagnostic.json', receipt)
             print('DIAGNOSTIC PHASE: ' + phase, flush=True)
-            if phase == 'bootstrap':
-                p.assert_source(source, True)
-                p.resources(evidence, 'before-bootstrap', minimum=True)
-                p.command(['./mach', '--no-interactive', 'bootstrap', '--application-choice',
-                           'mobile_android_artifact_mode', '--no-agentic-tools'], source, evidence, 'bootstrap')
-                p.assert_source(source, True)
-                p.resources(evidence, 'after-bootstrap')
+            if phase == 'native-license-configurations':
+                checks = evidence / 'native-license-configurations'
+                checks.mkdir()
+                bootstrap_evidence = checks / 'bootstrap'
+                bootstrap_evidence.mkdir()
+                harness = Path(__file__).resolve().with_name('gecko-native-license-check.py')
+                source_checks = {}
+                try:
+                    os.environ['MOUSE_GECKO_ABI'] = p.ABIS[0]
+                    p.bootstrap(source, state, bootstrap_evidence)
+                    for arch in p.ABIS:
+                        os.environ['MOUSE_GECKO_ABI'] = arch
+                        native_evidence = checks / arch
+                        native_evidence.mkdir()
+                        p.configure(source, state, native_evidence)
+                        p.command(['./mach', '--no-interactive', 'python', '--virtualenv', 'build',
+                                   str(harness), '--evidence', str(native_evidence), '--expected',
+                                   str(evidence / 'expected-common-license.html')], source, native_evidence,
+                                  'native-license-generator')
+                        p.assert_source(source, True)
+                        result = json.loads((native_evidence / 'native-license-source-check.json').read_text())
+                        require(result['abi'] == arch and result['exactPageMatch'] is True
+                                and result['nativeCompilationPerformed'] is False, 'Native generator receipt differs')
+                        require((native_evidence / 'native-license.html').read_bytes() == expected_license,
+                                'Actual native generated notice differs')
+                        source_checks[arch] = result
+                finally:
+                    os.environ['MOUSE_GECKO_ABI'] = 'fat'
+                receipt['nativeLicenseSourceChecks'] = source_checks
+                receipt['allNativeLicenseSourceChecksPassed'] = True
             elif phase == 'configure':
                 p.assert_source(source, True)
                 p.command(['./mach', '--no-interactive', 'configure'], source, evidence, 'configure')
@@ -200,21 +228,27 @@ def main():
                 members, public = p.inspect_aar(maven / aar, p.ABIS, source, evidence)
                 final_native = p.native_member_map(members)
                 require(final_native == expected_native, 'Final native bytes differ from original inputs')
+                final_license = p.license_page_from_aar(maven / aar, evidence.parent)
+                require(final_license == expected_license, 'Final complete license page differs from all native source checks')
+                license_page = p.license_record(final_license)
+                p.write_json(evidence / 'final-license-page.json', license_page)
                 p.write_json(evidence / 'diagnostic-maven-verification.json', {
                     'diagnosticOnly': True, 'productionQualified': False, 'releaseCandidate': False,
                     'files': files, 'coordinate': coordinate, 'aar': aar, 'pom': pom, 'module': module,
                     'aarMembers': members, 'resolvedConfig': config, 'phaseResults': result_phases,
                     'allNativeBytesMatch': True, 'nativeMembers': final_native,
+                    'licensePage': license_page, 'completeLicensePreserved': True,
                     'publicConstants': p.file_record(evidence / 'public-constants.json')})
                 receipt['packagingVerified'] = True
                 receipt['allNativeBytesMatch'] = True
+                receipt['completeLicensePreserved'] = True
                 receipt['phaseResults'] = result_phases
                 receipt['aar'] = {'path': aar, **p.file_record(maven / aar)}
             else:
                 getattr(p, phase)(source, state, evidence)
         p.collect(source, state, evidence)
         receipt['passed'] = True
-        print('DIAGNOSTIC PASS: full fat packaging and original native linkage; NOT production acceptance', flush=True)
+        print('DIAGNOSTIC PASS: actual native license generation, complete fat packaging and original native linkage; NOT production acceptance', flush=True)
     except BaseException as error:
         receipt['failure'] = {'type': type(error).__name__, 'message': str(error)}
         raise

@@ -15,7 +15,7 @@ import time
 import types
 
 sys.dont_write_bytecode = True
-PRODUCER_SHA256 = "ac51dd7830e0128b4e5e251e441882fc3d43f5122e27bff8c42dfd43b407da9f"
+PRODUCER_SHA256 = "152c490d89cbffe1c592e2484941bf61db0d3ea7ac692fa4dc1c7cdde88ef727"
 DURATION_SECONDS = 720
 INTERVAL_SECONDS = 15
 MAX_SAMPLES = 50

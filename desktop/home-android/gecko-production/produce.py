@@ -23,13 +23,28 @@ import zipfile
 sys.dont_write_bytecode = True
 GECKO_COMMIT = "9c70d5d48c866afc2e581d6b7ff6de98a1371d99"
 GECKO_TREE = "2fb72f4dc9e429ee2d51f5879021cf6555a60291"
-PATCH_SHA = "104474c318a89fcab57f6bdb0eb5e23b96dfac8b168b2b33f9eb3cede318acc5"
+PATCH_FILE = "helpers-skia-rgba-android-licenses.patch"
+PATCH_SHA = "b8f6b1beb16b78923b3718018c28015f59b5409cfdc376f412c14316d46696a6"
 ORIGINAL_SHA = "00aca29746d96c2bd0d2fd34d32f14dd6c231b78773935f168481d2dd246f072"
 FIXED_SHA = "f8dbd4a2d212a67f6eea2aec52e5f499df2fcbbbec95f2ef9e3025a24e5cbcc2"
 REFERENCE_SHA = "56523d3b98cf09a127e7ea019c674cf951d85182fd534143d3079b5344be637b"
 HEADER = "gfx/2d/HelpersSkia.h"
+SOURCE_FILES = {
+    HEADER: {"original": ORIGINAL_SHA, "patched": FIXED_SHA},
+    "toolkit/content/gen_license_html.py": {
+        "original": "064c28b7613a19ec527bbda2be90a3cba6e7c8cd3d2ac8552e5166a515edcfff",
+        "patched": "94f1837ae9755ccbfee7c0601aab2a150ebe57823e3518bab919f6a288d9f51f"},
+    "toolkit/content/licenses/moz.build": {
+        "original": "19be489c973f1d778ccc0daa2f1ea72362c8d1ab9b26fb339ec98dcde951608a",
+        "patched": "1c28d00358c6c363e21fa83487ad9860ef2e46f0f19a46a17967585415b75574"},
+}
+PATCH_NUMSTAT = ("3\t0\tgfx/2d/HelpersSkia.h\n"
+                 "192\t0\ttoolkit/content/gen_license_html.py\n"
+                 "3\t1\ttoolkit/content/licenses/moz.build")
 RECIPE = Path(__file__).resolve().parent
 MIB = 1024**2
+LICENSE_PAGE = "chrome/toolkit/content/global/license.html"
+MAX_LICENSE_BYTES = 2 * MIB
 MIN_FREE, MIN_RAM = 30 * 1024**3, 12 * 1024**3
 TARGETS = {
     "armeabi-v7a": ("arm-linux-androideabi", 1, 40, "native_armv7", "ARMV7"),
@@ -324,14 +339,15 @@ def assert_source(source, patched):
         raise RuntimeError("Wrong Gecko commit")
     if git(source, "rev-parse", "HEAD^{tree}") != GECKO_TREE:
         raise RuntimeError("Wrong Gecko tree")
-    if digest(source / HEADER) != (FIXED_SHA if patched else ORIGINAL_SHA):
-        raise RuntimeError("Unexpected HelpersSkia.h bytes")
-    expected = f"3\t0\t{HEADER}" if patched else ""
+    for name, expected_hashes in SOURCE_FILES.items():
+        if digest(source / name) != expected_hashes["patched" if patched else "original"]:
+            raise RuntimeError("Unexpected pinned source bytes: " + name)
+    expected = PATCH_NUMSTAT if patched else ""
     if git(source, "diff", "--numstat", "HEAD") != expected:
         raise RuntimeError("Unexpected tracked source diff")
 
 def checkout(source, state, evidence):
-    patch = RECIPE / "helpers-skia-rgba.patch"
+    patch = RECIPE / PATCH_FILE
     if digest(patch) != PATCH_SHA:
         raise RuntimeError("Patch hash mismatch")
     source.mkdir()
@@ -349,14 +365,17 @@ def checkout(source, state, evidence):
         ["git", "-C", str(source), "diff", "--binary", "HEAD"], env=child_env()))
     write_json(evidence / "source-verification.json", {
         "verifiedAtUtc": utc(), "commit": GECKO_COMMIT, "tree": GECKO_TREE,
-        "patch": file_record(patch), "patchedHeader": file_record(source / HEADER),
+        "patchPath": PATCH_FILE, "patch": file_record(patch), "patchedHeader": file_record(source / HEADER),
+        "sourceFiles": {name: {"originalSha256": pins["original"], "patched": file_record(source / name)}
+                        for name, pins in SOURCE_FILES.items()},
         "diffNumstat": git(source, "diff", "--numstat", "HEAD"), "compiled": False})
 
 def bootstrap(source, state, evidence):
     assert_source(source, True)
     resources(evidence, "before-bootstrap", minimum=True)
     command(["./mach", "--no-interactive", "bootstrap", "--application-choice",
-             "mobile_android", "--no-agentic-tools"], source, evidence, "bootstrap")
+             "mobile_android_artifact_mode" if abi() == "fat" else "mobile_android",
+             "--no-agentic-tools"], source, evidence, "bootstrap")
     assert_source(source, True)
     resources(evidence, "after-bootstrap")
 
@@ -875,9 +894,52 @@ def native_member_map(rows):
     return result
 
 
+def copy_archive_member(archive_path, member, destination, maximum, allow_optimized=False):
+    require(archive_path.is_file() and not archive_path.is_symlink(), "License input archive must be a regular file")
+    ref = reader()
+    with ref.readable_zip(archive_path, destination.parent, allow_optimized=allow_optimized) as (archive, rows, _):
+        matches = [row for row in rows if row["name"] == member]
+        require(len(matches) == 1 and 0 < matches[0]["bytes"] <= maximum,
+                "Required bounded archive member missing: " + member)
+        size = 0
+        with archive.open(member) as source, destination.open("xb") as output:
+            while chunk := source.read(MIB):
+                ref.tick()
+                size += len(chunk)
+                require(size <= matches[0]["bytes"], "Archive member exceeds declared size")
+                output.write(chunk)
+        require(size == matches[0]["bytes"], "Archive member truncated")
+
+
+def license_page_from_aar(aar, work_parent):
+    with tempfile.TemporaryDirectory(prefix="mouse-license-page-", dir=work_parent) as temporary:
+        work = Path(temporary)
+        omni, page = work / "omni.ja", work / "license.html"
+        copy_archive_member(aar, "assets/omni.ja", omni, 256 * MIB)
+        copy_archive_member(omni, LICENSE_PAGE, page, MAX_LICENSE_BYTES, allow_optimized=True)
+        raw = page.read_bytes()
+        raw.decode("utf-8", "strict")
+        return raw
+
+
+def license_page_from_maven(archive, aar_member, work_parent):
+    with tempfile.TemporaryDirectory(prefix="mouse-license-maven-", dir=work_parent) as temporary:
+        work = Path(temporary)
+        aar = work / "input.aar"
+        copy_archive_member(archive, "geckoview/" + aar_member, aar, 512 * MIB)
+        return license_page_from_aar(aar, work)
+
+
+def license_record(raw):
+    require(isinstance(raw, bytes) and 0 < len(raw) <= MAX_LICENSE_BYTES, "License page byte bounds")
+    raw.decode("utf-8", "strict")
+    return {"path": LICENSE_PAGE, "bytes": len(raw), "sha256": hashlib.sha256(raw).hexdigest()}
+
+
 def verify_inputs(evidence):
     require(abi() == "fat", "Input merge is package-only")
     root, current, results, native_members = input_dir(), identity(), {}, {}
+    common_license = None
     ref = reader()
     for arch, target in TARGETS.items():
         folder = root / arch
@@ -913,6 +975,13 @@ def verify_inputs(evidence):
                 with data.open(row["name"]) as stream:
                     actual = hashlib.file_digest(stream, "sha256").hexdigest()
                 require(row["bytes"] == expected[row["name"]]["bytes"] and actual == expected[row["name"]]["sha256"], "Maven input member differs")
+        license_bytes = license_page_from_maven(archive, record["maven"]["aar"], evidence.parent)
+        license_page = license_record(license_bytes)
+        require(record.get("licensePage") == license_page, "ABI license page differs from original AAR")
+        if common_license is None:
+            common_license = license_bytes
+        else:
+            require(license_bytes == common_license, "Native ABI license pages differ")
         artifact_id, artifact_digest = os.environ[prefix + "ARTIFACT_ID"], os.environ[prefix + "ARTIFACT_DIGEST"]
         require(re.fullmatch(r"[1-9][0-9]*", artifact_id), "Native artifact ID missing")
         artifact_digest = artifact_digest.removeprefix("sha256:")
@@ -928,9 +997,11 @@ def verify_inputs(evidence):
                         "artifactId": int(artifact_id), "artifactDigest": "sha256:" + artifact_digest,
                         "manifest": file_record(manifest), "targetMaven": file_record(archive),
                         "aar": {"path": aar, **record["maven"]["files"][aar]},
+                        "licensePage": license_page,
                         **{key: record[key] for key in ("recipeCommit", "runId", "attempt", "buildId", "compiled", "stagePackageCompleted")}}
     write_json(evidence / "verified-abi-inputs.json", results)
-    return results, native_members
+    require(common_license is not None, "Common native license page missing")
+    return results, native_members, common_license
 
 
 def verify(source, state, evidence):
@@ -940,7 +1011,7 @@ def verify(source, state, evidence):
     config = resolved(source, evidence)
     maven = object_dir(source) / "gradle/maven"
     if abi() == "fat":
-        inputs, input_native = verify_inputs(evidence)
+        inputs, input_native, input_license = verify_inputs(evidence)
         component = maven / "black/mouse/geckoview/geckoview-rgba"
         require(component.is_dir() and not component.is_symlink(), "Generated custom component missing")
         inventory(component)
@@ -950,9 +1021,13 @@ def verify(source, state, evidence):
         maven = output_dir() / "maven"
     files, coordinate, aar, pom, module = maven_check(maven, abi() == "fat")
     members, public = inspect_aar(maven / aar, ABIS if abi() == "fat" else [abi()], source, evidence)
+    license_bytes = license_page_from_aar(maven / aar, evidence.parent)
+    license_page = license_record(license_bytes)
+    write_json(evidence / "license-page.json", license_page)
     if abi() == "fat":
         final_native = native_member_map(members)
         require(final_native == input_native, "Final native bytes differ from source-built inputs; transform unproved")
+        require(license_bytes == input_license, "Final license page differs from the complete native notices")
         write_json(evidence / "native-input-linkage.json", {"allNativeBytesMatch": True,
                   "nativeInputsPrestripped": True, "finalStageStripRequested": False,
                   "nativeMembers": final_native, "customNativeRewrites": False})
@@ -970,6 +1045,7 @@ def verify(source, state, evidence):
         manifest = {"schema": "mouse-gecko161-production-abi/v1", **current, "abi": abi(),
                     "compiled": True, "stagePackageCompleted": True, "resolvedConfig": config,
                     "maven": {"aar": aar, "files": files}, "aarMembers": members,
+                    "licensePage": license_page,
                     "phaseResults": result_phases, "targetMaven": file_record(archive), "publicConstants": public,
                     "fullAcceptance": False, "runtimeVerified": False}
         leaf = output_dir() / "abi-manifest.json"
@@ -984,6 +1060,7 @@ def verify(source, state, evidence):
                     "maven": {**coordinate, "aar": "maven/" + aar, "pom": "maven/" + pom, "module": "maven/" + module,
                               "files": {"maven/" + name: row for name, row in files.items()}},
                     "abiInputs": inputs,
+                    "licensePage": {**license_page, "allNativeInputsMatch": True, "finalMatchesNative": True},
                     "resolvedConfig": config, "aarMembers": members, "phaseResults": result_phases,
                     "publicConstants": {"path": "public-constants.json", **file_record(evidence / "public-constants.json")},
                     "packaging": {"nativeCompilation": False, "compileEnvironment": False, "artifactMode": True,

@@ -16,6 +16,6 @@ ac_add_options --disable-android-debuggable
 ac_add_options --enable-crashreporter
 ac_add_options --num-content-services=40
 # This describes the upstream BASE only. The separate producer manifest binds
-# the local three-line patch; the custom GAV/new BuildID identify new bytes.
+# the pinned RGBA and license patch; the custom GAV/new BuildID identify new bytes.
 export MOZ_SOURCE_REPO=https://github.com/mozilla-firefox/firefox
 export MOZ_SOURCE_CHANGESET=9c70d5d48c866afc2e581d6b7ff6de98a1371d99
