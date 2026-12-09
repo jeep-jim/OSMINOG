@@ -1,0 +1,234 @@
+{
+  "schema": "mouse-gecko-runner-loss-recovery-observation/v1",
+  "observedAtUtc": "2026-12-09T11:53:00.024606+00:00",
+  "codeBaseline": "24ce977af241242c4acb8737b62b64f8f97e183c",
+  "failedCohort": {
+    "runId": 48257239111,
+    "attempt": 1,
+    "recipeCommit": "24ce977af241242c4acb8737b62b64f8f97e183c",
+    "buildId": "20261209080801",
+    "jobId": 148144476434,
+    "job": "native_armv7",
+    "status": "completed",
+    "conclusion": "failure",
+    "recordedCompletedAtUtc": "2026-12-09T09:26:11Z",
+    "exactConnectionLossTimeKnown": false,
+    "checkRunUrl": "https://api.github.com/repos/jeep-jim/OSMINOG/check-runs/148144476434",
+    "annotationsUrl": "https://api.github.com/repos/jeep-jim/OSMINOG/check-runs/148144476434/annotations?per_page=100",
+    "annotations": [
+      {
+        "path": ".github",
+        "blob_href": "https://github.com/jeep-jim/OSMINOG/blob/24ce977af241242c4acb8737b62b64f8f97e183c/.github",
+        "start_line": 1,
+        "start_column": null,
+        "end_line": 1,
+        "end_column": null,
+        "annotation_level": "failure",
+        "title": "",
+        "message": "The hosted runner lost communication with the server. Anything in your workflow that terminates the runner process, starves it for CPU/Memory, or blocks its network access can cause this error.",
+        "raw_details": ""
+      }
+    ],
+    "checkRunRecord": {
+      "bytes": 3046,
+      "sha256": "d583112a00f51b03d6fc75ebd2499e99c1e934ecbbf8cb29eee4ef48e60d6459"
+    },
+    "annotationRecord": {
+      "bytes": 453,
+      "sha256": "c41f71a19542cca35701613b80d4e2335079a6ea0fc01965450a275c64e46b16"
+    }
+  },
+  "verifiedCheckpointEvidence": {
+    "new01": {
+      "artifact": {
+        "id": 16262732799,
+        "name": "mouse-gecko161-rgba-checkpoint-armeabi-v7a-48257239111-1-01",
+        "size_in_bytes": 33896,
+        "digest": "sha256:41c3017f00c458b8ca266f9494bba847d2729c3273d91ca5b4a47ee365733ba6",
+        "created_at": "2026-12-09T08:27:05Z",
+        "expired": false
+      },
+      "verification": {
+        "artifactSizeAndSha256MatchApi": true,
+        "zipCrcPassed": true,
+        "declaredMembersSizeAndSha256Verified": 50,
+        "zipMembers": 51
+      },
+      "identity": {
+        "recipeCommit": "24ce977af241242c4acb8737b62b64f8f97e183c",
+        "runId": 48257239111,
+        "attempt": 1,
+        "buildId": "20261209080801",
+        "abi": "armeabi-v7a"
+      }
+    },
+    "new02": {
+      "artifact": {
+        "id": 16263013768,
+        "name": "mouse-gecko161-rgba-checkpoint-armeabi-v7a-48257239111-1-02",
+        "size_in_bytes": 39729,
+        "digest": "sha256:e1dbace1e7c27a82a720ffa5803767203a1ea4957de0bfe41486877387aaf45c",
+        "created_at": "2026-12-09T08:39:07Z",
+        "expired": false
+      },
+      "verification": {
+        "artifactSizeAndSha256MatchApi": true,
+        "zipCrcPassed": true,
+        "declaredMembersSizeAndSha256Verified": 51,
+        "zipMembers": 52
+      },
+      "identity": {
+        "recipeCommit": "24ce977af241242c4acb8737b62b64f8f97e183c",
+        "runId": 48257239111,
+        "attempt": 1,
+        "buildId": "20261209080801",
+        "abi": "armeabi-v7a"
+      }
+    },
+    "old02": {
+      "artifact": {
+        "id": 16237043185,
+        "name": "mouse-gecko161-rgba-checkpoint-armeabi-v7a-48199628181-1-02",
+        "size_in_bytes": 37747,
+        "digest": "sha256:2633ec8f8530cb164f05d595ecf5426778f0756dd993e546dc2d5e8fe2676f38",
+        "created_at": "2026-12-09T01:24:05Z",
+        "expired": false
+      },
+      "verification": {
+        "artifactSizeAndSha256MatchApi": true,
+        "zipCrcPassed": true,
+        "declaredMembersSizeAndSha256Verified": 51,
+        "zipMembers": 52
+      },
+      "identity": {
+        "recipeCommit": "5b872215fd2d606ec667114785db36781dffe0b8",
+        "runId": 48199628181,
+        "attempt": 1,
+        "buildId": "20261209005154",
+        "abi": "armeabi-v7a"
+      }
+    }
+  },
+  "lastSavedResourceObservation": {
+    "atUtc": "2026-12-09T08:38:50.659651+00:00",
+    "memoryBytes": {
+      "MemAvailable": 11190292480,
+      "MemTotal": 16464273408,
+      "SwapFree": 19043393536,
+      "SwapTotal": 20401086464
+    },
+    "diskBytes": {
+      "free": 44586614784,
+      "total": 154894188544,
+      "used": 110290796544
+    },
+    "loadAverage": [
+      1.03271484375,
+      1.0546875,
+      1.01318359375
+    ],
+    "phase": {
+      "finishedObserved": false,
+      "exitCode": null,
+      "wrapperFailure": null
+    },
+    "cgroupErrors": {
+      "cgroup.memory.current": "FileNotFoundError",
+      "cgroup.memory.events": "FileNotFoundError",
+      "cgroup.memory.max": "FileNotFoundError",
+      "cgroup.memory.peak": "FileNotFoundError"
+    }
+  },
+  "observationLimits": {
+    "lastCheckpointUploadedAtUtc": "2026-12-09T08:39:07Z",
+    "secondsFromCheckpointUploadToRecordedFailure": 2824,
+    "secondsFromLastResourceSampleToRecordedFailure": 2840.340349,
+    "newCheckpoint03OrFinalAbiAvailableAtAudit": false,
+    "findings": [
+      "API SHA256, API byte count, ZIP CRC and every snapshot-declared member verified for all three original archives.",
+      "New run contains 96 saved host resource samples, spanning 08:15:03.028593 through 08:38:50.659651 UTC.",
+      "At last new sample MemAvailable=11190292480B, SwapFree=19043393536B, diskFree=44586614784B, load1/5/15m=1.03271484375/1.0546875/1.01318359375.",
+      "New checkpoint01 transient minimum MemAvailable=695750656B; successful comparison checkpoint02 minimum=676044800B. These host observations do not establish process peaks or OOM events.",
+      "All sampled cgroup current/peak/max/events reads failed with FileNotFoundError. Absence of OOM counters is not proof that OOM did not occur.",
+      "Both new checkpoints show unfinished j1 build with no observed wrapper failure or exit status. Final saved log line is Rust compilation at23:59.61elapsed; no explicit OOM, ENOSPC or compile fatal/error signature in saved logs.",
+      "Saved checkpoints contain no process list, process RSS, CPU utilization percentage, dmesg, or runner network telemetry.",
+      "No observations cover the47min20.340349sec between the last saved resource sample and the job failure timestamp; underlying communication-loss cause remains unproven.",
+      "Old and new recipeCommit, BuildID, shared config and patch identity differ; old success is contextual comparison, not a controlled identical-build proof."
+    ],
+    "rootCause": "unproven; platform annotation reports hosted runner communication loss",
+    "resourceSpecificFixProven": false,
+    "underlyingCauseFixed": false,
+    "auditReport": {
+      "bytes": 36272,
+      "sha256": "1bdf77606e4b3fd50af789f1eff4dea0b034800c1e2a4242577a3ebb17879bee"
+    }
+  },
+  "recovery": {
+    "action": "Fresh push of this observation creates a complete production workflow run on the same producer branch.",
+    "branch": "mouse/android63-gecko-production",
+    "unchangedRuntimeAndConfiguration": true,
+    "unchangedWorkflow": true,
+    "unchangedSourceFileDigests": {
+      "desktop/home-android/gecko-production/build-checkpoint.py": {
+        "bytes": 17211,
+        "sha256": "0ad04e3cc79cc6d012e318650990c69ab2ac85210d6f1b7697dbba1d275649f4"
+      },
+      "desktop/home-android/gecko-production/common.mozconfig": {
+        "bytes": 1155,
+        "sha256": "f297396aaecd68a7c1f89860d01b4824519e5eac9509c9c103b25764f73e9806"
+      },
+      "desktop/home-android/gecko-production/fat.mozconfig": {
+        "bytes": 843,
+        "sha256": "d31a6d845942454f9f30929f525b70a855b25c763de4164a6ac0641f50dd1a05"
+      },
+      "desktop/home-android/gecko-production/helpers-skia-rgba-android-licenses.patch": {
+        "bytes": 10760,
+        "sha256": "b8f6b1beb16b78923b3718018c28015f59b5409cfdc376f412c14316d46696a6"
+      },
+      "desktop/home-android/gecko-production/helpers-skia-rgba.patch": {
+        "bytes": 595,
+        "sha256": "104474c318a89fcab57f6bdb0eb5e23b96dfac8b168b2b33f9eb3cede318acc5"
+      },
+      "desktop/home-android/gecko-production/kotlin-marker.init.gradle": {
+        "bytes": 3798,
+        "sha256": "effc441b19f8a45ab712755ca62f958a504c44cb9f74e11ca7f093d45533d273"
+      },
+      "desktop/home-android/gecko-production/native.mozconfig": {
+        "bytes": 481,
+        "sha256": "9367086116f3d532dcd2ab6d6ec5c614a84a6a2d985937c94cadee04b09dd40e"
+      },
+      "desktop/home-android/gecko-production/produce.py": {
+        "bytes": 61172,
+        "sha256": "6de3349bbb84a71c3b770e96a98f449d296a22a7479c57813c46acd99c2a917c"
+      },
+      "desktop/home-android/gecko-production/production.init.gradle": {
+        "bytes": 5656,
+        "sha256": "d0040a46a63992bf77c3db61636c1a4e835157a1a8c0e07153f932fe51fbf87c"
+      },
+      "desktop/home-android/gecko-production/reference-inspector.py": {
+        "bytes": 30129,
+        "sha256": "8943dfb7f35e2fc62803cfa75cd66bcabe9f933cdd50aad1e311decf28d9a564"
+      },
+      "desktop/home-android/gecko-production/reference-public-baseline.json": {
+        "bytes": 4769,
+        "sha256": "1f5f54296210328b28f80ab7dfeb677a1edc4c81c9771dc8de781d893bf8d30e"
+      },
+      ".github/workflows/mouse-android63-gecko-production.yml": {
+        "bytes": 111204,
+        "sha256": "2d355a942c0042e0ad46b9e7eea8cd88d30ec1e0f5427a6f0803218c276321ba"
+      }
+    },
+    "cache": "Reuse the existing exact-key Gradle modules-2 dependency cache under unchanged configuration; actual restore and dependency preflight must be verified in the new run.",
+    "nativeObjectResume": false,
+    "checkpointsDiagnosticOnly": true,
+    "concurrency": "Existing branch-scoped cancel-in-progress supersedes the failed cohort; no additional workflow or cancellation mechanism is introduced.",
+    "releaseRequirement": "All five current-attempt jobs including three native ABIs and package must succeed with one recipeCommit/runId/attempt/common BuildID and original verified artifacts. No cross-cohort ABI reuse.",
+    "selectiveRerunRejected": "Attempt-suffixed artifact names and receiver provenance require a complete cohort, not an ARMv7-only new attempt.",
+    "newRunNumber": null,
+    "newRunId": null,
+    "newRunSuccessProven": false
+  },
+  "runtimeCodeChanges": false,
+  "newReleaseAcceptance": false,
+  "publicationCompleted": false
+}
