@@ -1069,7 +1069,8 @@ def main():
         spec = importlib.util.spec_from_file_location('home63_' + field, Path(__file__).with_name(reader_file))
         reader = importlib.util.module_from_spec(spec); spec.loader.exec_module(reader)
         captures, cached = [], {}
-        extensions = 'png|json' if stage == 'viewport63' else 'png|xml'
+        extensions = ('png|json|xml' if stage == 'pull-refresh63' else
+                      'png|json' if stage == 'viewport63' else 'png|xml')
         def read_file(name):
             assert type(name) is str and re.fullmatch(re.escape(capture_prefix) + r'[a-z0-9-]+[.](' + extensions + ')', name), \
                 'Only the current group original63 capture types are permitted'
@@ -1101,6 +1102,11 @@ def main():
         additional63_tests('previews63', 'previews63', 'black.mouse.home.HomePreview63NativeTest',
                            'home63-window-previews.json', 'home63-preview-evidence.py',
                            'verify_previews', 'home63-preview-')
+
+    def pull_refresh63_tests():
+        additional63_tests('pull-refresh63', 'pullRefresh63', 'black.mouse.home.HomePullRefresh63NativeTest',
+                           'home63-pull-refresh.json', 'home63-pull-refresh-evidence.py',
+                           'verify_pull_refresh', 'home63-pull-refresh-')
 
     def glass_motion63_tests():
         additional63_tests('glass-motion63', 'glassMotion63', 'black.mouse.home.HomeGlassMotion63NativeTest',
@@ -1515,9 +1521,10 @@ def main():
         # installed63 behavior. Fail early while preserving the original21
         # independent retained groups on a complete successful run.
         # Source19 localized the remaining failure to motion. Exercise that
-        # unchanged gate first; a successful source still runs all24 groups.
+        # unchanged gate first; a successful source still runs all25 groups.
         for name, operation in (('glass-motion63', glass_motion63_tests),
-                                ('viewport63', viewport63_tests), ('previews63', previews63_tests)):
+                                ('viewport63', viewport63_tests), ('previews63', previews63_tests),
+                                ('pull-refresh63', pull_refresh63_tests)):
             if not gate(name, operation):
                 receipt['failedStages'] = failures
                 raise AssertionError('Native ' + name + ' gate failed before remaining required groups')

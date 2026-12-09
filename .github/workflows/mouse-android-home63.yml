@@ -104,13 +104,14 @@ jobs:
         run: python3 -B tools/test_home62_owner_evidence.py -q
       - name: Verify actual no-press artwork and focus evidence refusals
         run: python3 -B tools/test_home63_chrome_evidence.py -q
-      - name: Verify current63 viewport previews and glass-motion evidence refusals
+      - name: Verify current63 viewport previews glass-motion and pull-refresh evidence refusals
         run: |
           node --test tools/home63-page-insets.test.cjs
           node --test tools/home63-page-bottom-menu.test.cjs
           python3 -B tools/test_home63_viewport_evidence.py -q
           python3 -B tools/test_home63_preview_evidence.py -q
           python3 -B tools/test_home63_glass_motion_evidence.py -q
+          python3 -B tools/test_home63_pull_refresh_evidence.py -q
       - name: Verify bounded native diagnostics preserve failed execution
         run: |
           python3 -B -m unittest discover -s tools -p 'test_home61_native_environment.py' -v
