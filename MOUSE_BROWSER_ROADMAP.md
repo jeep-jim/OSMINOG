@@ -2,7 +2,7 @@
 
 09.12.2026 KRAT. **Поручение65: сохранять вход/страницы/пароли; исправить fullscreen, вкладки, превью, жесты и Дом; раздельные температуры; убрать счётчик блокнота; граница «+»; свайп — в свою комнату; постоянная кнопка плагинов и Google Переводчик по умолчанию; выпустить Mac→Windows.** [Задача65](docs/desktop/2026-12-08-mouse665-session-vault-fullscreen.md). Публичные Mac64/Win56 сохранены; отдельный Windows64 не публиковать.
 
-- Mac65 Source25 `dcc61b5c`/[48203310803/1](https://github.com/jeep-jim/OSMINOG/actions/runs/48203310803) IN_PROGRESS. [Menu/gesture/reveal](https://github.com/jeep-jim/OSMINOG/blob/dcc61b5cb03e9c9cb141c1dfc54f7eba0e40a4c5/docs/desktop/2026-12-09-mouse665-source25-menu-shortcut.md). Source24 FAIL; drawer/Keychain PASS. Pin NOT_READY.
+- Mac65 Source25 `dcc61b5c`/[48203310803/1](https://github.com/jeep-jim/OSMINOG/actions/runs/48203310803): portable PASS; native продолжается. Control+A/menu PASS; notebook reader FAIL (отчёт >32MiB), исправляется. Pin NOT_READY.
 
 **Опубликованный Mac64 и сохранённая подготовка Windows64.** [Mac: изменения и проверки](docs/desktop/2026-12-07-macos-colors-capture-extensions.md), [audit](docs/desktop/evidence/mouse664-macos-publication.json), [Windows: перенос и история](docs/desktop/2026-12-07-windows64-parity.md).
 
