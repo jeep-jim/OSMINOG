@@ -29,8 +29,49 @@ static double mouseColorSamplerCompletedAt=0;
 // Notebook CI diagnosis only: a weak reference never owns the sampler. These
 // flags describe our callback/queue statements, not AppKit's internal teardown.
 static __weak NSColorSampler* mouseObservedColorSampler=nil;
-struct MouseColorSamplerLifetime {uint64_t requestSerial=0;bool callbackEntered=false,releaseQueued=false,releaseTurnReached=false;};
+struct MouseColorSamplerLifetime {
+ uint64_t requestSerial=0;bool callbackEntered=false,releaseQueued=false,releaseTurnReached=false;
+ uint64_t instanceSerial=0;NSInteger ownerWindowNumber=0;bool reusedInstance=false;
+};
 static MouseColorSamplerLifetime mouseColorSamplerLifetime;
+// One reusable sampler belongs to the installed window. The weak window does
+// not keep a closed window alive; the active request retains its own sampler
+// until the existing completion turn, even if this cache is released first.
+static NSColorSampler* mouseCachedColorSampler=nil;
+static __weak NSWindow* mouseColorSamplerCacheWindow=nil;
+struct MouseColorSamplerCacheObservation {
+ uint64_t createdInstances=0,instanceSerial=0,lastReleasedInstanceSerial=0;
+ NSInteger ownerWindowNumber=0,lastReleasedOwnerWindowNumber=0;
+ const char* lastReleaseReason="none";
+};
+static MouseColorSamplerCacheObservation mouseColorSamplerCacheObservation;
+static void clearMouseColorSamplerCache(const char* reason){
+ if(mouseCachedColorSampler){
+  mouseColorSamplerCacheObservation.lastReleasedInstanceSerial=mouseColorSamplerCacheObservation.instanceSerial;
+  mouseColorSamplerCacheObservation.lastReleasedOwnerWindowNumber=mouseColorSamplerCacheObservation.ownerWindowNumber;
+  mouseColorSamplerCacheObservation.lastReleaseReason=reason;
+ }
+ mouseCachedColorSampler=nil;mouseColorSamplerCacheObservation.instanceSerial=0;mouseColorSamplerCacheObservation.ownerWindowNumber=0;
+}
+static void bindMouseColorSamplerWindow(NSWindow* window){
+ if(mouseColorSamplerCacheWindow==window)return;
+ clearMouseColorSamplerCache("window-replaced");mouseColorSamplerCacheWindow=window;
+}
+static void closeMouseColorSamplerWindow(NSWindow* window){
+ if(mouseColorSamplerCacheWindow!=window)return;
+ clearMouseColorSamplerCache("window-closed");mouseColorSamplerCacheWindow=nil;
+}
+static NSColorSampler* mouseColorSamplerForWindow(NSWindow* window,bool& reused){
+ bindMouseColorSamplerWindow(window);reused=mouseCachedColorSampler!=nil;
+ if(!reused){
+  mouseCachedColorSampler=[NSColorSampler new];
+  if(mouseCachedColorSampler){
+   mouseColorSamplerCacheObservation.instanceSerial=++mouseColorSamplerCacheObservation.createdInstances;
+   mouseColorSamplerCacheObservation.ownerWindowNumber=window.windowNumber;
+  }
+ }
+ return mouseCachedColorSampler;
+}
 static NSApplicationPresentationOptions savedOptions,hoverOptions;
 static NSHashTable<NSView*>* hiddenTitleViews;
 static NSHashTable<NSWindow*>* hiddenTitleWindows;
@@ -164,7 +205,8 @@ static napi_value install(napi_env e,napi_callback_info info){
  size_t n=1;napi_value args[1];napi_get_cb_info(e,info,&n,args,nullptr,nullptr);
  if(!NSThread.isMainThread||n!=1){napi_throw_error(e,nullptr,"Main UI thread and native handle required");return nullptr;}
  NSWindow* w=windowFrom(e,args[0]);if(!w){napi_throw_error(e,nullptr,"Invalid native window");return nullptr;}
- clearPaneTrim();windowClosing=NO;mouseWindow=w;titleDiagnosticsEnabled=nativePresentationProbeAllowed();titleUpdateNotifications=0;titleDispatchRuns=0;observers=[NSMutableArray new];hiddenTitleViews=[NSHashTable weakObjectsHashTable];hiddenTitleWindows=[NSHashTable weakObjectsHashTable];windowCorners();suppressTitleChrome();
+ for(id token in observers)[NSNotificationCenter.defaultCenter removeObserver:token];observers=nil;
+ bindMouseColorSamplerWindow(w);clearPaneTrim();windowClosing=NO;mouseWindow=w;titleDiagnosticsEnabled=nativePresentationProbeAllowed();titleUpdateNotifications=0;titleDispatchRuns=0;observers=[NSMutableArray new];hiddenTitleViews=[NSHashTable weakObjectsHashTable];hiddenTitleWindows=[NSHashTable weakObjectsHashTable];windowCorners();suppressTitleChrome();
  observeAccountMouse();observeMouseScroll();
  NSNotificationCenter* c=NSNotificationCenter.defaultCenter;
  [observers addObject:[c addObserverForName:NSApplicationDidUpdateNotification object:NSApp queue:NSOperationQueue.mainQueue usingBlock:^(NSNotification* note){if(titleDiagnosticsEnabled)titleUpdateNotifications++;queueTitleChrome();}]];
@@ -175,7 +217,7 @@ static napi_value install(napi_env e,napi_callback_info info){
  [observers addObject:[c addObserverForName:NSWindowDidBecomeKeyNotification object:w queue:NSOperationQueue.mainQueue usingBlock:^(NSNotification* note){ensureSystemMenu();}]];
  [observers addObject:[c addObserverForName:NSWindowWillExitFullScreenNotification object:w queue:NSOperationQueue.mainQueue usingBlock:^(NSNotification* note){restoreHover();}]];
  [observers addObject:[c addObserverForName:NSWindowDidExitFullScreenNotification object:w queue:NSOperationQueue.mainQueue usingBlock:^(NSNotification* note){menuHeld=NO;windowCorners();if(hasSaved){@try{NSApp.presentationOptions=savedOptions;}@catch(NSException* e){}hasSaved=NO;}}]];
- [observers addObject:[c addObserverForName:NSWindowWillCloseNotification object:w queue:NSOperationQueue.mainQueue usingBlock:^(NSNotification* note){windowClosing=YES;clearMouseSamplerEscape("window-closed");clearMouseScroll();clearAccountMouseMonitor();clearPaneTrim();restoreHover();for(id token in observers)[NSNotificationCenter.defaultCenter removeObserver:token];observers=nil;mouseWindow=nil;}]];
+ [observers addObject:[c addObserverForName:NSWindowWillCloseNotification object:w queue:NSOperationQueue.mainQueue usingBlock:^(NSNotification* note){if(note.object!=mouseWindow)return;windowClosing=YES;closeMouseColorSamplerWindow(note.object);clearMouseSamplerEscape("window-closed");clearMouseScroll();clearAccountMouseMonitor();clearPaneTrim();restoreHover();for(id token in observers)[NSNotificationCenter.defaultCenter removeObserver:token];observers=nil;mouseWindow=nil;}]];
  return state(e,info);
 }
 static napi_value reveal(napi_env e,napi_callback_info info){
@@ -365,6 +407,17 @@ static napi_value testColorSamplerPresentation(napi_env e,napi_callback_info inf
   boolean(e,lifetime,"releaseQueued",mouseColorSamplerLifetime.releaseQueued);
   boolean(e,lifetime,"releaseTurnReached",mouseColorSamplerLifetime.releaseTurnReached);
   boolean(e,lifetime,"activeReferencePresent",mouseActiveColorSampler!=nil);boolean(e,lifetime,"weakAlive",weakAlive);
+  number(e,lifetime,"instanceSerial",mouseColorSamplerLifetime.instanceSerial);number(e,lifetime,"ownerWindowNumber",mouseColorSamplerLifetime.ownerWindowNumber);
+  boolean(e,lifetime,"reusedInstance",mouseColorSamplerLifetime.reusedInstance);
+  napi_value cache;napi_create_object(e,&cache);
+  boolean(e,cache,"referencePresent",mouseCachedColorSampler!=nil);boolean(e,cache,"ownerAlive",mouseColorSamplerCacheWindow!=nil);
+  boolean(e,cache,"ownerIsInstalledWindow",mouseColorSamplerCacheWindow!=nil&&mouseColorSamplerCacheWindow==w);
+  boolean(e,cache,"requestInstanceRetained",mouseCachedColorSampler!=nil&&mouseColorSamplerLifetime.instanceSerial==mouseColorSamplerCacheObservation.instanceSerial);
+  number(e,cache,"instanceSerial",mouseColorSamplerCacheObservation.instanceSerial);number(e,cache,"ownerWindowNumber",mouseColorSamplerCacheObservation.ownerWindowNumber);
+  number(e,cache,"createdInstances",mouseColorSamplerCacheObservation.createdInstances);
+  number(e,cache,"lastReleasedInstanceSerial",mouseColorSamplerCacheObservation.lastReleasedInstanceSerial);number(e,cache,"lastReleasedOwnerWindowNumber",mouseColorSamplerCacheObservation.lastReleasedOwnerWindowNumber);
+  napi_value releaseReason;napi_create_string_utf8(e,mouseColorSamplerCacheObservation.lastReleaseReason,NAPI_AUTO_LENGTH,&releaseReason);napi_set_named_property(e,cache,"lastReleaseReason",releaseReason);
+  napi_set_named_property(e,lifetime,"cache",cache);
   napi_set_named_property(e,result,"lifetime",lifetime);
  }
  number(e,point,"x",x);number(e,point,"y",y);napi_set_named_property(e,result,"point",point);

@@ -54,7 +54,7 @@ function installedSingleGrid(){
  // Native-only top-level imports are unused by these exported actual guards.
  // The real installed functions, assertions, recognizer and controller stay intact.
  const dep=id=>id.startsWith('node:')||['./mouse-gesture.cjs','./mouse/desktop-wheel.js'].includes(id)?require(id):{};
- new Function('require','module','exports',source)(dep,module,module.exports);return{...module.exports.singleGrid,...module.exports.noraMotion,readUI:module.exports.readUI,source};
+ new Function('require','module','exports',source)(dep,module,module.exports);return{...module.exports.singleGrid,...module.exports.noraMotion,...module.exports.documentClock,readUI:module.exports.readUI,observeOpening:module.exports.observeOpening,source};
 }
 function noraMotionHost({inherited=false,attached=false,setError=false,clearError=false}={}){
  const H=installedSingleGrid(),filename=require.resolve('./mouse-burrow.test.cjs'),from=require('node:module').createRequire(filename),source=fs.readFileSync(filename,'utf8');
@@ -69,6 +69,46 @@ function noraMotionHost({inherited=false,attached=false,setError=false,clearErro
  const lease=H.createNoraMotionScope({webContents:{id:2,debugger:debug},js:async code=>vm.runInNewContext(code,scope),receipt});
  return{H,f,panel,scope,receipt,calls,lease,debug,reduced:()=>reduced};
 }
+test('Nora environment keeps actual performance-Date-performance readings without forcing the epoch offset to zero',()=>{
+ const h=noraMotionHost(),calls=[],times=[500,500.25];
+ h.scope.performance={now:()=>{calls.push('performance');return times.shift();},timeOrigin:1000};h.scope.Date={now:()=>{calls.push('wall');return 1548;}};
+ const value=h.H.readNoraMotionEnvironment(h.scope);
+ assert.deepEqual(calls,['performance','wall','performance']);assert.equal(times.length,0);
+ assert.deepEqual(value.clock,{wallAt:1548,performanceBefore:500,performanceAfter:500.25,timeOrigin:1000});
+ assert.equal(value.at,1548);assert.equal(value.performanceNow,500.25);assert.equal(value.timeOrigin,1000);
+});
+test('actual trusted-click and every RAF observer retain their own raw clock bracket',()=>{
+ const H=installedSingleGrid(),times=[500,500.25,517,517.25],walls=[1548,1565],raf=[];let handler;
+ const panel={getBoundingClientRect:()=>({x:0,y:90,width:300,height:100})};
+ const scope={Date:{now:()=>walls.shift()},performance:{now:()=>times.shift(),timeOrigin:1000},
+  MouseTest:{desktopUI:{motion:{sample:()=>({progress:.1,state:'opening'})},holdsNative:false}},
+  document:{querySelector:()=>panel,body:{classList:{contains:()=>true}}},getComputedStyle:()=>({transform:'matrix(1,0,0,1,0,90)'}),
+  addEventListener:(kind,listener)=>{assert.equal(kind,'click');handler=listener;},removeEventListener:(kind,listener)=>{assert.equal(kind,'click');assert.equal(listener,handler);},requestAnimationFrame:fn=>{raf.push(fn);return raf.length;}};
+ scope.window=scope;vm.runInNewContext(`(${H.observeOpening.toString()})()`,scope);
+ handler({isTrusted:true,target:{closest:()=>true}});raf.shift()(516.9);
+ const value=JSON.parse(JSON.stringify(scope.__mouse665Opening));
+ assert.deepEqual(value.click.clock,{wallAt:1548,performanceBefore:500,performanceAfter:500.25,timeOrigin:1000});
+ assert.deepEqual(value.frames[0].clock,{wallAt:1565,performanceBefore:517,performanceAfter:517.25,timeOrigin:1000});
+ assert.equal(value.click.at,500);assert.equal(value.frames[0].at,517);assert.equal(value.frames[0].stamp,516.9);
+ assert.equal(value.click.trusted,true);assert.equal(value.frames.length,1);assert.equal(times.length,0);assert.equal(walls.length,0);
+});
+test('existing private toggles observe new document clocks in the same shell without resetting prior gesture anchors',async()=>{
+ const H=installedSingleGrid(),events=[],webContents={id:2};let privateMode=false,timeOrigin=10000;
+ const scope={Date,performance:{now:()=>25,get timeOrigin(){return timeOrigin;}},MouseTest:{model:{get privateMode(){return privateMode;}}},document:{documentElement:{dataset:{mouseReady:'true'}}}};
+ const js=async code=>{events.push('read');return vm.runInNewContext(code,scope);},until=async predicate=>{events.push('ready');assert.equal(await predicate(),true);};
+ const original=JSON.parse(JSON.stringify(await js(`(${H.readShellClock.toString()})(${webContents.id})`)));
+ const mode={async toggle(){events.push('toggle');privateMode=!privateMode;timeOrigin+=1000;}};
+ for(const expected of [true,false]){
+  const receipt={};await H.transitionPrivacyDocument({privateMode:mode,js,until,webContents,receipt,expected});
+  assert.equal(receipt.expectedPrivate,expected);assert.equal(receipt.owner.private,expected);assert.equal(receipt.owner.ready,true);
+  assert.equal(receipt.webContentsId,2);assert.equal(receipt.owner.webContentsId,2);assert.equal(receipt.owner.timeOrigin,timeOrigin);
+  assert.ok(receipt.startedAt<=receipt.toggledAt&&receipt.toggledAt<=receipt.readyAt&&receipt.readyAt<=receipt.owner.clock.wallAt&&receipt.owner.clock.wallAt<=receipt.completedAt);
+  assert.equal(receipt.owner.clock.performanceBefore,25);assert.equal(receipt.owner.clock.performanceAfter,25);
+ }
+ assert.equal(events.filter(x=>x==='toggle').length,2);assert.equal(original.timeOrigin,10000);assert.equal(original.private,false);
+ const failed={};await assert.rejects(H.transitionPrivacyDocument({privateMode:{async toggle(){throw Error('original toggle failure');}},js,until,webContents,receipt:failed,expected:true}),/original toggle failure/);
+ assert.equal(failed.owner,undefined);assert.equal(failed.completedAt,undefined);
+});
 async function noraFailureFinally(host){
  const line=host.H.source.split('\n').find(value=>value.startsWith(' finally{if(restoreNoraMotion)'));assert.ok(line,'actual installed failure-finally must own the media cleanup');
  const body=line.slice(' finally{'.length,-1),AsyncFunction=Object.getPrototypeOf(async function(){}).constructor,facts={nora:{motionMedia:host.receipt},error:{message:'original assertion'}},saved=[];

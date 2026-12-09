@@ -284,16 +284,44 @@ def pages(before, after):
              and new.get('viewport') == old['viewport'], 'live document viewport changed during an overlay or gesture')
 
 
-def ui_clock(ui, facts):
-    interval(ui.get('at'), facts['startedAt'], facts['completedAt'], 'actual renderer observation')
-    need(number(ui.get('performanceNow')) and ui['performanceNow'] >= 0 and number(ui.get('timeOrigin')) and ui['timeOrigin'] > 0
-         and abs(ui['at'] - ui['timeOrigin'] - ui['performanceNow']) <= 5, 'renderer and process clocks do not describe the same observation')
+def paired_clock(clock, facts, owner=None):
+    # Date.now() and performance.timeOrigin + now() are distinct clocks. Bind
+    # their actual synchronous readings to this document's observed anchor;
+    # never assume their epoch estimates are equal or invent a fixed offset.
+    if owner is None: owner = facts.get('singleViewReturns', {}).get('controlOwner', {})
+    need(type(owner.get('webContentsId')) is int and owner['webContentsId'] > 0 and number(owner.get('timeOrigin')),
+         'renderer clock requires its exact shell document owner')
+    anchor = owner.get('clock')
+    for value in (anchor, clock):
+        need(isinstance(value, dict) and type(value.get('wallAt')) is int
+             and all(number(value.get(key)) for key in ('performanceBefore', 'performanceAfter', 'timeOrigin'))
+             and value['timeOrigin'] > 0 and value['timeOrigin'] == owner.get('timeOrigin')
+             and 0 <= value['performanceBefore'] <= value['performanceAfter']
+             and value['performanceAfter'] - value['performanceBefore'] <= 5,
+             'renderer clock lacks its bounded actual same-document readings')
+        interval(value['wallAt'], facts['startedAt'], facts['completedAt'], 'actual paired renderer clock')
+    # Date.now reports integer milliseconds, and its read occurred somewhere
+    # inside the measured monotonic bracket. Compare those offset intervals,
+    # not one chosen endpoint; a bounded scheduler pause is not clock drift.
+    def offsets(value):
+        return value['wallAt'] - value['performanceAfter'], value['wallAt'] + 1 - value['performanceBefore']
+    first, last = offsets(anchor), offsets(clock)
+    need(clock['performanceBefore'] >= anchor['performanceAfter']
+         and max(first[0], last[0]) - min(first[1], last[1]) <= 5,
+         'renderer clock drift or ordering differs from its observed document anchor')
+    return clock
 
 
-def snapshot(value, facts, room):
+def ui_clock(ui, facts, owner=None):
+    clock = paired_clock(ui.get('clock'), facts, owner)
+    need(type(ui.get('at')) is int and ui['at'] == clock['wallAt'] and number(ui.get('performanceNow')) and ui['performanceNow'] == clock['performanceAfter']
+         and number(ui.get('timeOrigin')) and ui['timeOrigin'] == clock['timeOrigin'], 'renderer observation differs from its actual clock readings')
+
+
+def snapshot(value, facts, room, clock_owner=None):
     need(isinstance(value, dict), 'actual gesture snapshot missing')
     pages(facts['initialPages'], value.get('pages'))
-    native, ui = value.get('native', {}), value.get('ui', {}); ui_clock(ui, facts)
+    native, ui = value.get('native', {}), value.get('ui', {}); ui_clock(ui, facts, clock_owner)
     need(ui.get('desktop') == room and ui.get('private') is False and native.get('shellVisible') is True, 'gesture snapshot lost its normal room or visible shell owner')
     rectangle(native.get('content'))
     rows = native.get('pages')
@@ -654,7 +682,7 @@ def motion_scope(nora, facts):
              and type(row.get('reduced')) is bool and row.get('animateType') == 'function'
              and number(row.get('performanceNow')), 'Nora motion readback belongs to another shell or lacks its actual animation capability')
         interval(row.get('at'), first, last, 'Nora motion preference readback')
-        interval(row['timeOrigin'] + row['performanceNow'], first - 1, last + 1, 'Nora renderer motion clock')
+        ui_clock(row, facts)
         motion = row.get('motion', {}); current = motion.get('current', {})
         need(all(motion.get(key) is False for key in ('active', 'open', 'preparing', 'trayOpen'))
              and all(motion.get(key) is True for key in ('settled', 'trayHidden'))
@@ -671,19 +699,28 @@ def motion_scope(nora, facts):
          and all(type(nora[key].get('webContentsId')) is int and nora[key]['webContentsId'] == owner['webContentsId'] and nora[key].get('tabId') is None for key in ('click', 'close'))
          and all(nora[key]['ui']['timeOrigin'] == owner['timeOrigin'] for key in ('before', 'opened', 'after'))
          and nora['trace']['click']['timeOrigin'] == owner['timeOrigin'], 'Nora override was not cleared after its own close in the same shell document')
+    need(nora['before']['ui']['performanceNow'] <= before['performanceNow'] <= scoped['performanceNow'] <= nora['trace']['click']['at']
+         and nora['after']['ui']['performanceNow'] <= restored['performanceNow'] <= facts['noraWheel']['before']['ui']['performanceNow'],
+         'Nora motion scope crossed its actual monotonic observation sequence')
 
 
 def opening(nora, facts):
     trace = nora.get('trace', {}); click = trace.get('click', {}); rows = trace.get('frames')
     need(trace.get('done') is True and click.get('trusted') is True and number(click.get('at')) and number(click.get('timeOrigin'))
          and isinstance(rows, list) and 5 <= len(rows) <= 240, 'complete actual trusted-click animation frame trace required')
-    absolute_click = click['timeOrigin'] + click['at']
-    need(nora['click']['at'] - 1 <= absolute_click <= nora['click']['observedAt'] + 1, 'animation trace did not start at the posted native click')
-    moving, previous_time, previous_progress = [], click['at'], 0
+    click_clock = paired_clock(click.get('clock'), facts)
+    need(click['at'] == click_clock['performanceBefore'] and click['timeOrigin'] == click_clock['timeOrigin'], 'animation click differs from its actual clock readings')
+    need(nora['click']['at'] - 1 <= click_clock['wallAt'] <= nora['click']['observedAt'] + 1, 'animation trace did not start at the posted native click')
+    ui_clock(nora['before']['ui'], facts); ui_clock(nora['opened']['ui'], facts)
+    need(nora['before']['ui']['performanceNow'] <= click['at'] <= nora['opened']['ui']['performanceNow'], 'animation click belongs to another monotonic interval')
+    moving, previous_time, previous_progress = [], click_clock['performanceAfter'], 0
     for row in rows:
         need(number(row.get('at')) and previous_time <= row['at'] and number(row.get('stamp')) and 0 <= row['stamp'] <= row['at'], 'animation frames were selected or reordered')
-        interval(click['timeOrigin'] + row['at'], absolute_click, nora['opened']['ui']['at'] + 1, 'animation frame')
-        previous_time = row['at']; progress = row.get('progress')
+        clock = paired_clock(row.get('clock'), facts)
+        need(row['at'] == clock['performanceBefore'], 'animation frame differs from its actual clock readings')
+        interval(row['at'], click['at'], nora['opened']['ui']['performanceNow'], 'monotonic animation frame')
+        interval(clock['wallAt'], click_clock['wallAt'], nora['opened']['ui']['at'] + 1, 'actual animation frame')
+        previous_time = clock['performanceAfter']; progress = row.get('progress')
         need(row.get('holdsNative') is False, 'Nora froze its live native pages during animation')
         if progress is None:
             # The complete RAF trace can include a closed dialog before the
@@ -717,13 +754,40 @@ def opening(nora, facts):
          'Nora did not complete its live slide presentation')
     complete = [event for event in ui.get('diagnostics', {}).get('events', []) if event.get('event') == 'complete' and event.get('to') == 1]
     need(complete and number(complete[-1].get('performanceNow')), 'actual animation-completion event required')
-    finished = click['timeOrigin'] + complete[-1]['performanceNow']
-    need(absolute_click <= finished <= nora['opened']['ui']['at'] + 1, 'animation completion belongs to another click')
+    complete_clock = paired_clock(complete[-1].get('clock'), facts)
+    need(complete[-1]['performanceNow'] == complete_clock['performanceBefore']
+         and click['at'] <= complete[-1]['performanceNow'] <= nora['opened']['ui']['performanceNow'], 'animation completion belongs to another click')
+    first_open = next(row for row in rows if row.get('state') == 'open' and row.get('progress') == 1)
+    need(moving[-1]['clock']['performanceAfter'] <= complete_clock['performanceBefore']
+         and complete_clock['performanceAfter'] <= first_open['clock']['performanceBefore'],
+         'animation completion is outside the last moving and first settled frame observations')
+    finished = complete_clock['wallAt']
+    interval(finished, click_clock['wallAt'], nora['opened']['ui']['at'] + 1, 'actual animation completion')
     captured = facts['pageCaptures']; count = nora.get('captureCountBefore')
     need(type(count) is int and 0 <= count <= len(captured) and all(row['at'] <= nora['before']['ui']['at'] + 2 for row in captured[:count])
          and all(row['at'] >= nora['before']['ui']['at'] - 2 for row in captured[count:])
          and isinstance(nora.get('captureCalls'), list) and nora['captureCalls'] == captured[count:count + len(nora['captureCalls'])], 'opening capture ledger was truncated or selected from another interval')
     need(all(row['at'] >= finished - 2 for row in captured[count:]), 'guest screenshot prework delayed the first Nora animation')
+
+
+def privacy_document_clocks(privacy, facts):
+    normal = facts['singleViewReturns']['controlOwner']; origins = {normal['timeOrigin']}
+    previous = privacy['before']['ui']; ui_clock(previous, facts)
+    for name, expected, observed in (('enter', True, privacy['private']), ('leave', False, privacy['after']['ui'])):
+        transition = privacy.get(name, {}); owner = transition.get('owner', {})
+        need(type(transition.get('schema')) is int and transition['schema'] == 1 and transition.get('expectedPrivate') is expected
+             and type(transition.get('webContentsId')) is int and transition['webContentsId'] == normal['webContentsId']
+             and type(owner.get('webContentsId')) is int and owner['webContentsId'] == normal['webContentsId']
+             and owner.get('identity') == normal.get('identity') == 'shell:' + str(normal['webContentsId'])
+             and owner.get('private') is expected and owner.get('ready') is True and observed.get('private') is expected,
+             'privacy clock must observe its actual ready document in the same native shell')
+        times = [transition.get(key) for key in ('startedAt', 'toggledAt', 'readyAt', 'completedAt')]
+        need(all(number(value) for value in times) and previous['at'] <= times[0] <= times[1] <= times[2] <= times[3] <= observed['at'],
+             'privacy document anchor is outside its existing navigation and readback interval')
+        ui_clock(observed, facts, owner)
+        interval(owner['clock']['wallAt'], times[2], times[3], 'post-navigation shell clock anchor')
+        need(owner['timeOrigin'] not in origins, 'privacy navigation reused a previous shell document clock')
+        origins.add(owner['timeOrigin']); previous = observed
 
 
 def verify(directory, summary, owner, account):
@@ -823,9 +887,10 @@ def verify(directory, summary, owner, account):
          <= by_capture['nora-wheel']['capturedAt'] <= wheel['close']['at'], 'Nora-wheel OS capture belongs to another state')
     lock, privacy = facts.get('lock', {}), facts.get('privacy', {})
     need(lock.get('source') == 'Electron powerMonitor lock-screen notification dispatch', 'lock fixture must not claim a physical OS lock')
-    for row in (lock.get('before'), lock.get('after'), privacy.get('before'), privacy.get('after')): snapshot(row, facts, rooms[0])
+    for row in (lock.get('before'), lock.get('after'), privacy.get('before')): snapshot(row, facts, rooms[0])
+    privacy_document_clocks(privacy, facts)
+    snapshot(privacy.get('after'), facts, rooms[0], privacy['leave']['owner'])
     held(lock['before']['ui'], rooms); hidden(lock['after']['ui']); hidden(privacy['private']); hidden(privacy['after']['ui'])
-    ui_clock(privacy['private'], facts)
     need(privacy['before']['ui']['nora'].get('open') is True and privacy['private'].get('private') is True
          and all(ui['nora'].get('open') is False for ui in (lock['after']['ui'], privacy['private'], privacy['after']['ui'])), 'lock/private context failed to close normal Nora and cached feedback')
     events = facts.get('feedbackEvents'); need(isinstance(events, list) and 4 <= len(events) <= 256, 'actual main-to-renderer feedback ledger required')

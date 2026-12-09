@@ -16,7 +16,7 @@
  const api={contour};
  if(typeof module!=='undefined')module.exports=api;
  root.MouseBurrowGeometry=api;
- root.createMouseBurrowMotion=({tray,content,footer,button,settled,preparePaint,fitContent=null,trace=false})=>{
+ root.createMouseBurrowMotion=({tray,content,footer,button,settled,preparePaint,livePresentation=false,fitContent=null,trace=false})=>{
   const local=tray.querySelector('.desk-burrow-shape'),outline=local.querySelector(':scope>path'),clip=local.querySelector('clipPath path');
   const panel=document.createElement('div');panel.className='desk-burrow-panel';
   local.id='mouse-dock-surface';outline.id='mouse-dock-outline';
@@ -27,7 +27,7 @@
   let active=false,goal=0,position=0,movement=null,shade=null,waiter=null,generation=0,geometry=null,geometryDirty=true,measurements=0,geometryWrites=0,preparing=false,preparationFrame=0,parked=false;
   let readyObservation=null;
   const events=[],animationTime=animation=>animation?{currentTime:animation.currentTime,startTime:animation.startTime,pending:animation.pending===true,playState:animation.playState,playbackRate:animation.playbackRate}:null;
-  const timing=()=>({performanceNow:performance.now(),documentTime:document.timeline?.currentTime??null,generation,goal,preparing,phase:tray.dataset.motion,movement:animationTime(movement),shade:animationTime(shade)});
+  const timing=()=>{const performanceBefore=performance.now(),wallAt=Date.now(),performanceAfter=performance.now();return{performanceNow:performanceBefore,clock:{wallAt,performanceBefore,performanceAfter,timeOrigin:performance.timeOrigin},documentTime:document.timeline?.currentTime??null,generation,goal,preparing,phase:tray.dataset.motion,movement:animationTime(movement),shade:animationTime(shade)};};
   const note=(event,extra={})=>{if(!trace)return;events.push({event,...timing(),...extra});if(events.length>32)events.shift();};
   const cancelReadyObservation=()=>{const old=readyObservation;readyObservation=null;if(old?.frame)cancelAnimationFrame(old.frame);};
   function observeReady(ticket){
@@ -139,12 +139,15 @@
     }).catch(failed);
    };
    note('prepare-await-ready',{to});
-   // Fresh opening and closing players commit paused layers before starting
-   // the300ms timeline. A live reversal keeps its players and never repeats
-   // this preparation.
+   // Live opening already has the native hierarchy acknowledgement. Its zero
+   // endpoint needs only paused readiness and the existing paint acknowledgement;
+   // the browser still owns pending play/start time. Snapshot openings and fresh
+   // closes keep both preparation frames, including the full-size close endpoint.
    Promise.all([movement.ready,shade.ready]).then(()=>{
     if(!active||ticket!==generation||current!==movement)return;
-    note('pause-ready',{to});preparationFrame=requestAnimationFrame(rafTime=>{
+    note('pause-ready',{to});
+    if(to===1&&position===0&&livePresentation===true&&typeof preparePaint==='function'){playWhenPainted();return;}
+    preparationFrame=requestAnimationFrame(rafTime=>{
      note('preparation-frame-1',{rafTime,to});preparationFrame=requestAnimationFrame(rafTime=>{preparationFrame=0;note('preparation-frame-2',{rafTime,to});playWhenPainted();});
     });
    }).catch(failed);

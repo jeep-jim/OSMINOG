@@ -93,34 +93,39 @@ def nora_capture_fixture(directory):
     return row
 
 
+def paired_clock_fixture(at, origin=10000, offset=0):
+    return {'wallAt': at, 'performanceBefore': at-origin-offset, 'performanceAfter': at-origin-offset, 'timeOrigin': origin}
+
+
 def opening_fixture(matrix3d=False):
     frames = []
     for at, progress in ((120, .1), (160, .5), (230, .9), (400, 1), (416, 1)):
         dy = 100 * (1 - progress)
         transform = f'matrix3d(1,0,0,0,0,1,0,0,0,0,1,0,0,{dy},0,1)' if matrix3d else f'matrix(1,0,0,1,0,{dy})'
-        frames.append({'at': at, 'stamp': at - .1, 'progress': progress, 'state': 'open' if progress == 1 else 'opening',
+        frames.append({'at': at, 'clock': paired_clock_fixture(10000+at), 'stamp': at - .1, 'progress': progress, 'state': 'open' if progress == 1 else 'opening',
                        'transform': transform, 'bounds': {'x': 20, 'y': 40 + dy, 'width': 300, 'height': 100}, 'overlay': True, 'holdsNative': False})
-    facts = {'pageCaptures': [{'at': 10302, 'tabId': 'page1', 'webContentsId': 21}]}
-    nora = {'click': {'at': 10100, 'observedAt': 10102}, 'before': {'ui': {'at': 10090}}, 'captureCountBefore': 0,
+    facts = {'startedAt': 10000, 'completedAt': 20000, 'singleViewReturns': {'controlOwner': {'webContentsId': 2, 'timeOrigin': 10000, 'clock': paired_clock_fixture(10050)}},
+             'pageCaptures': [{'at': 10302, 'tabId': 'page1', 'webContentsId': 21}]}
+    nora = {'click': {'at': 10100, 'observedAt': 10102}, 'before': {'ui': {'at': 10090, 'performanceNow': 90, 'timeOrigin': 10000, 'clock': paired_clock_fixture(10090)}}, 'captureCountBefore': 0,
             'captureCalls': copy.deepcopy(facts['pageCaptures']), 'firstMovingDelayMs': 20,
-            'trace': {'done': True, 'click': {'trusted': True, 'at': 100, 'timeOrigin': 10000}, 'frames': frames},
-            'opened': {'ui': {'at': 10420, 'nora': {'open': True, 'preparing': False, 'presentation': 'live-overlay', 'usesLivePages': True,
+            'trace': {'done': True, 'click': {'trusted': True, 'at': 100, 'timeOrigin': 10000, 'clock': paired_clock_fixture(10100)}, 'frames': frames},
+            'opened': {'ui': {'at': 10420, 'performanceNow': 420, 'timeOrigin': 10000, 'clock': paired_clock_fixture(10420), 'nora': {'open': True, 'preparing': False, 'presentation': 'live-overlay', 'usesLivePages': True,
                 'holdsNative': False, 'motion': {'kind': 'slide', 'state': 'open', 'progress': 1, 'translateY': 0},
-                'diagnostics': {'events': [{'event': 'complete', 'to': 1, 'performanceNow': 300}]}}}}}
+                'diagnostics': {'events': [{'event': 'complete', 'to': 1, 'performanceNow': 300, 'clock': paired_clock_fixture(10300)}]}}}}}
     return nora, facts
 
 
 def motion_scope_fixture(inherited=False):
     nora, facts = opening_fixture()
-    facts['singleViewReturns'] = {'controlOwner': {'webContentsId': 2, 'timeOrigin': 10000}}
-    facts['noraWheel'] = {'before': {'ui': {'at': 11000}}}
+    facts['singleViewReturns'] = {'controlOwner': {'webContentsId': 2, 'timeOrigin': 10000, 'clock': paired_clock_fixture(10050)}}
+    facts['noraWheel'] = {'before': {'ui': {'at': 11000, 'performanceNow': 1000, 'timeOrigin': 10000, 'clock': paired_clock_fixture(11000)}}}
     nora['click'].update(webContentsId=2, tabId=None)
     nora['close'] = {'at': 10450, 'webContentsId': 2, 'tabId': None}
     nora['before']['ui'].update(timeOrigin=10000, nora={'diagnostics': {'current': {'generation': 30}}})
     nora['opened']['ui']['timeOrigin'] = 10000
-    nora['after'] = {'ui': {'at': 10800, 'timeOrigin': 10000, 'nora': {'diagnostics': {'current': {'generation': 33}}}}}
+    nora['after'] = {'ui': {'at': 10800, 'performanceNow': 800, 'timeOrigin': 10000, 'clock': paired_clock_fixture(10800), 'nora': {'diagnostics': {'current': {'generation': 33}}}}}
     def observation(at, reduced, generation):
-        return {'webContentsId': 2, 'at': at, 'performanceNow': at - 10000, 'timeOrigin': 10000, 'reduced': reduced, 'animateType': 'function',
+        return {'webContentsId': 2, 'at': at, 'performanceNow': at - 10000, 'timeOrigin': 10000, 'clock': paired_clock_fixture(at), 'reduced': reduced, 'animateType': 'function',
                 'motion': {'active': False, 'goal': 0, 'progress': 0, 'settled': True, 'open': False, 'preparing': False,
                            'trayOpen': False, 'trayHidden': True,
                            'current': {'generation': generation, 'goal': 0, 'preparing': False, 'phase': 'closed', 'movement': None, 'shade': None}}}
@@ -129,6 +134,22 @@ def motion_scope_fixture(inherited=False):
         'appliedAt': 10094, 'clearedAt': 10805, 'before': observation(10092, inherited, 30),
         'scoped': observation(10096, False, 30), 'restored': observation(10806, inherited, 33)}
     return nora, facts
+
+
+def privacy_clock_fixture():
+    nora, facts = opening_fixture(); facts['singleViewReturns']['controlOwner']['identity'] = 'shell:2'
+    before = copy.deepcopy(nora['opened']); before['ui']['private'] = False
+    def owner(origin, at, private):
+        return {'webContentsId': 2, 'identity': 'shell:2', 'timeOrigin': origin, 'private': private, 'ready': True,
+                'clock': paired_clock_fixture(at, origin)}
+    def ui(origin, at, private):
+        return {'at': at, 'performanceNow': at-origin, 'timeOrigin': origin, 'clock': paired_clock_fixture(at, origin), 'private': private}
+    privacy = {'before': before, 'private': ui(10440, 10499, True), 'after': {'ui': ui(10540, 10580, False)},
+        'enter': {'schema': 1, 'expectedPrivate': True, 'webContentsId': 2, 'startedAt': 10430, 'toggledAt': 10480,
+                  'readyAt': 10490, 'completedAt': 10496, 'owner': owner(10440, 10495, True)},
+        'leave': {'schema': 1, 'expectedPrivate': False, 'webContentsId': 2, 'startedAt': 10510, 'toggledAt': 10560,
+                  'readyAt': 10570, 'completedAt': 10576, 'owner': owner(10540, 10575, False)}}
+    return privacy, facts
 
 
 def release_fixture():
@@ -141,6 +162,123 @@ def release_fixture():
 
 
 class GestureEvidence(unittest.TestCase):
+    def test_private_and_restored_shell_documents_have_separate_observed_anchors(self):
+        privacy, facts = privacy_clock_fixture(); G.privacy_document_clocks(privacy, facts)
+        with self.assertRaises(ValueError): G.ui_clock(privacy['private'], facts)
+        with self.assertRaises(ValueError): G.ui_clock(privacy['after']['ui'], facts)
+        # A restored normal document can estimate its epoch independently; only
+        # that new document's raw anchor/observations are compared with each other.
+        self.offset_renderer_clock(privacy['leave']['owner'], -48)
+        self.offset_renderer_clock(privacy['after'], -48)
+        G.privacy_document_clocks(privacy, facts)
+
+    def test_privacy_anchor_cannot_hide_missing_navigation_foreign_owner_or_replayed_document(self):
+        changes = [lambda p: p.pop('enter'), lambda p: p.pop('leave'),
+                   lambda p: p['enter'].update(schema=True), lambda p: p['enter'].update(expectedPrivate=False),
+                   lambda p: p['enter'].update(webContentsId=True), lambda p: p['leave']['owner'].update(webContentsId=3),
+                   lambda p: p['enter']['owner'].update(identity='shell:3'), lambda p: p['enter']['owner'].update(ready=False),
+                   lambda p: p['enter']['owner'].update(private=False), lambda p: p['after']['ui'].update(private=True),
+                   lambda p: p['enter'].update(startedAt=10419), lambda p: p['enter'].update(toggledAt=10491),
+                   lambda p: p['leave'].update(readyAt=10576), lambda p: p['leave'].update(completedAt=10581),
+                   lambda p: p['leave']['owner']['clock'].update(wallAt=10569),
+                   lambda p: p['after']['ui']['clock'].update(performanceBefore=34),
+                   lambda p: p['before']['ui'].update(timeOrigin=10440)]
+        for change in changes:
+            privacy, facts = privacy_clock_fixture(); change(privacy)
+            with self.subTest(change=changes.index(change)), self.assertRaises(ValueError): G.privacy_document_clocks(privacy, facts)
+        for origin in (10000,10440):
+            privacy, facts = privacy_clock_fixture()
+            owner=privacy['leave']['owner'];owner.update(timeOrigin=origin,clock=paired_clock_fixture(10575,origin))
+            privacy['after']['ui'].update(timeOrigin=origin,performanceNow=10580-origin,clock=paired_clock_fixture(10580,origin))
+            with self.subTest(origin=origin), self.assertRaisesRegex(ValueError, 'reused'): G.privacy_document_clocks(privacy, facts)
+
+    @staticmethod
+    def offset_renderer_clock(value, offset):
+        if isinstance(value, dict):
+            clock = value.get('clock')
+            if isinstance(clock, dict):
+                clock['performanceBefore'] -= offset; clock['performanceAfter'] -= offset
+                if 'performanceNow' in value: value['performanceNow'] -= offset
+                elif 'at' in value: value['at'] -= offset
+                if 'stamp' in value: value['stamp'] -= offset
+            for key, child in value.items():
+                if key != 'clock': GestureEvidence.offset_renderer_clock(child, offset)
+        elif isinstance(value, list):
+            for child in value: GestureEvidence.offset_renderer_clock(child, offset)
+
+    def test_observed_wall_monotonic_offset_is_not_assumed_zero(self):
+        for offset in (0, 48, -48):
+            nora, facts = motion_scope_fixture(True)
+            for value in (nora, facts): self.offset_renderer_clock(value, offset)
+            with self.subTest(offset=offset): G.motion_scope(nora, facts); G.opening(nora, facts)
+
+    def test_clock_pair_rejects_missing_foreign_reordered_or_unbounded_readings(self):
+        changes = [lambda c: c.pop('wallAt'), lambda c: c.update(wallAt=True),
+                   lambda c: c.update(performanceBefore=True), lambda c: c.update(performanceAfter=float('nan')),
+                   lambda c: c.update(timeOrigin=9999), lambda c: c.update(performanceBefore=c['performanceAfter']+1),
+                   lambda c: c.update(performanceBefore=c['performanceAfter']-6),
+                   lambda c: c.update(wallAt=c['wallAt']+7),
+                   lambda c: c.update(performanceBefore=1, performanceAfter=1)]
+        for change in changes:
+            nora, facts = opening_fixture(); change(nora['trace']['frames'][0]['clock'])
+            with self.subTest(change=changes.index(change)), self.assertRaises(ValueError): G.opening(nora, facts)
+        for target in ('clock', 'anchor'):
+            nora, facts = opening_fixture()
+            (nora['opened']['ui'] if target == 'clock' else facts['singleViewReturns']['controlOwner']).pop('clock')
+            with self.subTest(target=target), self.assertRaises(ValueError): G.opening(nora, facts)
+
+    def test_clock_pair_requires_original_top_level_values_and_document_owner(self):
+        for field, value in (('at', 10421), ('performanceNow', 421), ('timeOrigin', 10001)):
+            nora, facts = opening_fixture(); nora['opened']['ui'][field] = value
+            with self.subTest(field=field), self.assertRaises(ValueError): G.opening(nora, facts)
+        nora, facts = opening_fixture(); facts['singleViewReturns']['controlOwner']['webContentsId'] = True
+        with self.assertRaises(ValueError): G.opening(nora, facts)
+
+    def test_clock_pair_uses_measured_read_uncertainty_without_overlapping_its_anchor(self):
+        facts = {'startedAt': 999990, 'completedAt': 1001000, 'singleViewReturns': {'controlOwner': {
+            'webContentsId': 2, 'timeOrigin': 1000, 'clock': {'wallAt': 1000000, 'performanceBefore': 100, 'performanceAfter': 100, 'timeOrigin': 1000}}}}
+        # The real wall read can have occurred at performance200.9. A4.9ms
+        # pause before the second monotonic read must not become invented drift.
+        point = {'wallAt': 1000100, 'performanceBefore': 200.9, 'performanceAfter': 205.8, 'timeOrigin': 1000}
+        self.assertEqual(G.paired_clock(point, facts), point)
+        facts['singleViewReturns']['controlOwner']['clock']['performanceAfter'] = 104
+        overlap = {'wallAt': 1000001, 'performanceBefore': 101, 'performanceAfter': 102, 'timeOrigin': 1000}
+        with self.assertRaisesRegex(ValueError, 'ordering'): G.paired_clock(overlap, facts)
+
+    def test_offset_does_not_hide_capture_before_actual_completion(self):
+        nora, facts = opening_fixture()
+        for value in (nora, facts): self.offset_renderer_clock(value, 48)
+        # The old uncalibrated epoch sum is10252, but completion was observed
+        # at10300 wall time. A capture at10270 is genuinely too early.
+        facts['pageCaptures'][0]['at'] = 10270; nora['captureCalls'] = copy.deepcopy(facts['pageCaptures'])
+        with self.assertRaisesRegex(ValueError, 'screenshot prework'): G.opening(nora, facts)
+
+    def test_offset_keeps_the_exact_150ms_first_motion_limit(self):
+        nora, facts = opening_fixture()
+        for row, at in zip(nora['trace']['frames'][:3], (251, 270, 290)):
+            row.update(at=at, clock=paired_clock_fixture(10000+at), stamp=at-.1)
+        nora['firstMovingDelayMs'] = 151
+        for value in (nora, facts): self.offset_renderer_clock(value, 48)
+        with self.assertRaisesRegex(ValueError, 'exceeded150ms'): G.opening(nora, facts)
+
+    def test_raf_clock_brackets_cannot_overlap_the_click_or_each_other(self):
+        for which in ('click', 'frame'):
+            nora, facts = opening_fixture()
+            if which == 'click':
+                nora['trace']['click']['clock'].update(performanceBefore=118, performanceAfter=122, wallAt=10118)
+                nora['trace']['click']['at'] = 118; nora['click'].update(at=10118, observedAt=10122); nora['firstMovingDelayMs'] = 2
+            else:
+                nora['trace']['frames'][0]['clock']['performanceAfter'] = 124
+                nora['trace']['frames'][1].update(at=122, stamp=121.9, clock=paired_clock_fixture(10122))
+            with self.subTest(which=which), self.assertRaisesRegex(ValueError, 'reordered'): G.opening(nora, facts)
+
+    def test_completion_must_follow_motion_and_precede_the_first_settled_frame(self):
+        for at in (110, 229, 401):
+            nora, facts = opening_fixture()
+            nora['opened']['ui']['nora']['diagnostics']['events'][0].update(performanceNow=at, clock=paired_clock_fixture(10000+at))
+            facts['pageCaptures'][0]['at'] = 10000+at+5; nora['captureCalls'] = copy.deepcopy(facts['pageCaptures'])
+            with self.subTest(at=at), self.assertRaisesRegex(ValueError, 'last moving and first settled'): G.opening(nora, facts)
+
     def test_normal_motion_scope_restores_either_inherited_preference_before_the_next_case(self):
         for inherited in (False, True):
             nora, facts = motion_scope_fixture(inherited); G.motion_scope(nora, facts); G.opening(nora, facts)
@@ -274,7 +412,7 @@ class GestureEvidence(unittest.TestCase):
 
     def test_complete_trace_keeps_zero_sized_closed_frame_before_compositor_ACK(self):
         nora, facts = opening_fixture()
-        frame = {'at': 105, 'stamp': 104.9, 'progress': None, 'state': 'closed', 'transform': 'none',
+        frame = {'at': 105, 'clock': paired_clock_fixture(10105), 'stamp': 104.9, 'progress': None, 'state': 'closed', 'transform': 'none',
                  'bounds': {'x': 0, 'y': 0, 'width': 0, 'height': 0}, 'overlay': False, 'holdsNative': False}
         nora['trace']['frames'].insert(0, frame); G.opening(nora, facts)
         frame['bounds']['height'] = -1
@@ -283,7 +421,7 @@ class GestureEvidence(unittest.TestCase):
     def test_actual_first_motion_151ms_is_rejected_even_with_consistent_report(self):
         nora, facts = opening_fixture()
         for row, at in zip(nora['trace']['frames'][:3], (251, 270, 290)):
-            row.update(at=at, stamp=at - .1)
+            row.update(at=at, clock=paired_clock_fixture(10000+at), stamp=at - .1)
         nora['firstMovingDelayMs'] = 151
         with self.assertRaisesRegex(ValueError, 'exceeded150ms'): G.opening(nora, facts)
 
@@ -363,7 +501,7 @@ def single_grid_ledger():
 
     def ui(at, room, classic='', result=None):
         ids = [page['id'] for page in facts['initialPages'] if page['desk'] == room]
-        return {'at': at, 'performanceNow': at-1000, 'timeOrigin': 1000, 'desktop': room, 'private': False, 'overlay': False, 'nora': {'open': False}, 'hud': {'hidden': True},
+        return {'at': at, 'performanceNow': at-1000, 'timeOrigin': 1000, 'clock': paired_clock_fixture(at, 1000), 'desktop': room, 'private': False, 'overlay': False, 'nora': {'open': False}, 'hud': {'hidden': True},
                 'held': False, 'peek': {'hidden': True, 'images': []}, 'gesture': {'running': False, 'currentId': '', 'lastResult': copy.deepcopy(result)},
                 'room': {'desktopId': room, 'tree': copy.deepcopy(tree), 'slots': dict(zip(['p1', 'p2', 'p3', 'p4'], ids)), 'pinnedPanes': {}, 'tabOrder': ids,
                          'active': 'p1', 'classicTabId': classic, 'focusPane': '', 'focusAI': False, 'mode': 'classic' if classic else 'grid', 'switching': False}}
@@ -397,7 +535,7 @@ def single_grid_ledger():
     proof = facts['singleViewReturns'] = {'schema': 1, 'scope': {'platform': 'darwin', 'version': '6.0.65', 'pid': 55, 'shellWebContentsId': 5},
                 'phaseSource': 'AppKit-scroll-phases', 'nativeReleaseObserved': True, 'physicalUserDeviceVerified': False, 'holdMs': 2400, 'quietMs': 280,
                 'complete': True, 'before': native_map(10005, facts['rooms'][0]), 'cases': []}
-    proof['controlOwner'] = {'webContentsId': 5, 'identity': 'shell:5', 'timeOrigin': 1000}
+    proof['controlOwner'] = {'webContentsId': 5, 'identity': 'shell:5', 'timeOrigin': 1000, 'clock': paired_clock_fixture(10010, 1000)}
     counters = {'page-1': 0, 'page-5': 0, None: 0}
     for case_index, input_direction in enumerate(('left', 'right', 'up', 'down')):
         axis = 'x' if case_index < 2 else 'y'; surface = 'page' if axis == 'x' else 'control'; direction = 'left' if input_direction in ('left', 'down') else 'right'; room_index = 0 if direction == 'left' else 1

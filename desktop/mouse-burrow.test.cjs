@@ -37,7 +37,7 @@ test('the fixed Nora arch keeps its original symmetric silhouette without self-i
  }
 });
 
-function controllerFixture({deferReady=false,deferPlay=false,effectTimingCache=false,timelineLag=0,startNow=0,trace=false,preparePaint,fitContent}={}){
+function controllerFixture({deferReady=false,deferPlay=false,effectTimingCache=false,timelineLag=0,startNow=0,trace=false,preparePaint,livePresentation=false,fitContent}={}){
  let now=startNow,lag=timelineLag,footerTop=772,viewportWidth=1280,viewportHeight=800,contentHeight=440,reads=0,writes=0,clockReads=0,rafId=0,rafRequests=0;const created=[],animations=[],observers=[],listeners=new Map(),settled=[],rafs=new Map(),readiness=[];
  class Animation{
   constructor(node,frames,options){this.node=node;this.keyframes=frames;this.options=options;this.rate=1;this.pendingRate=null;this.hold=0;this.started=now;this.running=false;this.cancelled=false;this.keyframeUpdates=0;this.willChangeAtCreation=node.style.willChange;this.ready=deferReady?new Promise(resolve=>readiness.push(()=>resolve(this))):Promise.resolve(this);this.newFinished();this.effect={getComputedTiming:()=>({progress:this.effectState().progress}),getKeyframes:()=>this.keyframes.map(frame=>({...frame})),setKeyframes:frames=>{this.keyframes=frames.map(frame=>({...frame}));this.keyframeUpdates++;this.effectTime=this.effectIdle=undefined;this.effectTiming=null;}};animations.push(this);}
@@ -81,13 +81,13 @@ function controllerFixture({deferReady=false,deferPlay=false,effectTimingCache=f
  Object.defineProperty(content,'scrollHeight',{get(){throw Error('Nora must fit natural content rather than a scroller');}});
  const body=new Node(),classes=new Set();body.classList={add:c=>classes.add(c),remove:c=>classes.delete(c),contains:c=>classes.has(c)};
  const media={matches:false,addEventListener(_type,fn){this.change=fn;}};
- const ctx={console,performance:{now(){clockReads++;return now;}},document:{body,timeline:{get currentTime(){return now-lag;}},createElementNS(){const node=new Node();created.push(node);return node;},createElement(){const node=new Node();created.push(node);return node;},querySelector:s=>s==='.toolbar'?toolbar:created.find(n=>'#'+n.id===s)},window:{addEventListener:(type,fn)=>listeners.set(type,fn)},matchMedia:()=>media,getComputedStyle:()=>{reads++;return{borderTopWidth:'1px'};},ResizeObserver:class{constructor(fn){observers.push(fn);}observe(){}},requestAnimationFrame(fn){rafRequests++;rafs.set(++rafId,fn);return rafId;},cancelAnimationFrame(id){rafs.delete(id);},innerWidth:viewportWidth,innerHeight:viewportHeight};
+ const ctx={console,Date:{now:()=>1700000000000+now},performance:{timeOrigin:1700000000000,now(){clockReads++;return now;}},document:{body,timeline:{get currentTime(){return now-lag;}},createElementNS(){const node=new Node();created.push(node);return node;},createElement(){const node=new Node();created.push(node);return node;},querySelector:s=>s==='.toolbar'?toolbar:created.find(n=>'#'+n.id===s)},window:{addEventListener:(type,fn)=>listeners.set(type,fn)},matchMedia:()=>media,getComputedStyle:()=>{reads++;return{borderTopWidth:'1px'};},ResizeObserver:class{constructor(fn){observers.push(fn);}observe(){}},requestAnimationFrame(fn){rafRequests++;rafs.set(++rafId,fn);return rafId;},cancelAnimationFrame(id){rafs.delete(id);},innerWidth:viewportWidth,innerHeight:viewportHeight};
  vm.createContext(ctx);vm.runInContext(fs.readFileSync(require.resolve('./mouse/burrow-motion.js'),'utf8'),ctx);
- const motion=ctx.createMouseBurrowMotion({tray,content,footer,button,trace,preparePaint,fitContent,settled:opened=>settled.push(opened)});
+ const motion=ctx.createMouseBurrowMotion({tray,content,footer,button,trace,preparePaint,livePresentation,fitContent,settled:opened=>settled.push(opened)});
  const at=async time=>{assert.ok(time>=now);now=time;for(const animation of animations){animation.advance();if(effectTimingCache)animation.effectState();}await Promise.resolve();};
  const paint=async(time=now)=>{await at(time);const pending=[...rafs.values()];rafs.clear();for(const callback of pending)callback(now);await Promise.resolve();};
  const warm=async()=>{await Promise.resolve();await Promise.resolve();await paint();await paint();};
- return{motion,tray,content,footer,classes,settled,created,animations,local,path,clip,at,paint,warm,ready(){for(const resolve of readiness.splice(0))resolve();},async playReady(startTime,reportedTime){lag=0;for(const animation of animations)animation.browserReady(startTime,reportedTime);await Promise.resolve();await Promise.resolve();},frameCallbacks:()=>[...rafs.values()],get queuedFrames(){return rafs.size;},get frameRequests(){return rafRequests;},get clockReads(){return clockReads;},get time(){return now;},counts:()=>({reads,writes}),resize({width=viewportWidth,top=footerTop,height=viewportHeight}={}){viewportWidth=width;viewportHeight=height;footerTop=top;ctx.innerWidth=width;ctx.innerHeight=height;listeners.get('resize')();},observed(){observers[0]([{target:tray,contentRect:{width:Math.min(1000,viewportWidth-12),height:440}},{target:footer,contentRect:{width:viewportWidth,height:28}}]);},changeContent(height){contentHeight=height;observers[0]([{target:content,contentRect:{width:800,height}}]);},reduced(value){media.matches=value;media.change();}};
+ return{motion,tray,content,footer,classes,settled,created,animations,local,path,clip,at,paint,warm,ready(count=Infinity){for(const resolve of readiness.splice(0,count))resolve();},async playReady(startTime,reportedTime){lag=0;for(const animation of animations)animation.browserReady(startTime,reportedTime);await Promise.resolve();await Promise.resolve();},frameCallbacks:()=>[...rafs.values()],get queuedFrames(){return rafs.size;},get frameRequests(){return rafRequests;},get clockReads(){return clockReads;},get time(){return now;},counts:()=>({reads,writes}),resize({width=viewportWidth,top=footerTop,height=viewportHeight}={}){viewportWidth=width;viewportHeight=height;footerTop=top;ctx.innerWidth=width;ctx.innerHeight=height;listeners.get('resize')();},observed(){observers[0]([{target:tray,contentRect:{width:Math.min(1000,viewportWidth-12),height:440}},{target:footer,contentRect:{width:viewportWidth,height:28}}]);},changeContent(height){contentHeight=height;observers[0]([{target:content,contentRect:{width:800,height}}]);},reduced(value){media.matches=value;media.change();}};
 }
 
 test('native paint preparation consumes no part of the unchanged300ms animation timeline',async()=>{
@@ -177,6 +177,63 @@ test('initial layer readiness and slow preparation do not consume the300ms slide
  await f.paint(130);assert.equal(f.motion.progress,0);assert.ok(f.animations.every(a=>!a.running));
  await f.paint(160);assert.ok(f.animations.every(a=>a.running));assert.deepEqual(f.animations.map(a=>a.startTime),[160,160]);assert.equal(f.motion.progress,0,'the second preparation frame starts both players from zero');assert.equal(f.frameRequests,2);assert.equal(f.queuedFrames,0);
  const counts=f.counts();await f.at(190);near(f.motion.progress,.1);await f.at(459);assert.ok(f.motion.progress<1);assert.deepEqual(f.counts(),counts);await f.at(460);assert.equal(await opened,true);assert.equal(f.motion.progress,1);assert.equal(f.frameRequests,2,'there is no per-frame animation callback');
+});
+
+test('live opening starts browser-pending play after both paused players and paint are ready, without extra frames',async()=>{
+ // Source29 requested motion at+65.5ms and resolved paused readiness at+75.2ms;
+ // the extra preparation callbacks then ran at+97.2ms and+143.5ms. Use those
+ // original scheduling inputs here; this deterministic test is not a native run.
+ const flush=async()=>{for(let i=0;i<8;i++)await Promise.resolve();};let painted,calls=0;
+ const f=controllerFixture({startNow:65.5,deferReady:true,deferPlay:true,livePresentation:true,preparePaint:()=>{calls++;return new Promise(resolve=>{painted=resolve;});}}),opened=f.motion.open();
+ await f.at(75.2);f.ready(1);await flush();assert.equal(calls,0,'both paused players must acknowledge readiness');assert.equal(f.frameRequests,0);
+ f.ready(1);await flush();assert.equal(calls,1);assert.ok(f.animations.every(a=>!a.pending&&!a.running&&a.currentTime===0));assert.equal(f.frameRequests,0,'a live opening awaits actual paint, not two additional callbacks');
+ painted(true);await flush();assert.ok(f.animations.every(a=>a.pending&&a.startTime===null&&a.currentTime===0));assert.equal(f.frameRequests,0);assert.equal(f.motion.progress,0);
+ await f.at(97.2);assert.equal(f.motion.progress,0,'elapsed preparation cannot consume browser-pending play');await f.playReady();assert.deepEqual(f.animations.map(a=>a.startTime),[97.2,97.2]);
+ await f.at(113.2);near(f.motion.progress,16/300);await f.at(397.1);assert.ok(f.motion.progress<1);await f.at(397.2);assert.equal(await opened,true);assert.equal(f.motion.progress,1);assert.equal(f.frameRequests,0);assert.equal(f.clockReads,0);
+});
+
+test('live opening preserves stale-timeline protection and a fresh close still commits both full-size preparation frames',async()=>{
+ const flush=async()=>{for(let i=0;i<8;i++)await Promise.resolve();};
+ const f=controllerFixture({livePresentation:true,preparePaint:()=>true,deferReady:true,deferPlay:true,effectTimingCache:true,timelineLag:300,startNow:1000}),opened=f.motion.open();f.ready();await flush();
+ assert.equal(f.frameRequests,0);assert.equal(f.motion.progress,0);assert.ok(f.animations.every(a=>a.pending&&a.startTime===null));await f.at(1040);await f.playReady();assert.deepEqual(f.animations.map(a=>a.startTime),[1040,1040]);
+ await f.at(1056);near(f.motion.progress,16/300);await f.at(1340);assert.equal(await opened,true);const original=f.animations.slice(),closing=f.motion.close(),fresh=f.animations.slice(-2);
+ assert.ok(original.every(a=>a.cancelled));assert.ok(fresh.every(a=>!original.includes(a)&&a.currentTime===300&&a.effectState().isCurrent));f.ready();await flush();assert.equal(f.frameRequests,1);
+ await f.paint(1360);assert.ok(fresh.every(a=>!a.pending&&!a.running&&a.currentTime===300));assert.equal(f.frameRequests,2);
+ await f.paint(1390);assert.ok(fresh.every(a=>a.pending&&a.startTime===null&&a.currentTime===300&&a.effectState().isCurrent));assert.equal(f.queuedFrames,0);
+ await f.at(1420);assert.equal(f.motion.progress,1);await f.playReady();await f.at(1570);near(f.motion.progress,.5);await f.at(1719);assert.ok(f.motion.progress>0);await f.at(1720);assert.equal(await closing,true);assert.equal(f.frameRequests,2);
+});
+
+test('live opening cancellation invalidates paused readiness, paint acknowledgement and pending browser play',async()=>{
+ const flush=async()=>{for(let i=0;i<8;i++)await Promise.resolve();};
+ for(const stage of ['ready','paint','play'])for(const action of ['close','release','immediate','reduce']){
+  let painted;const f=controllerFixture({livePresentation:true,preparePaint:()=>new Promise(resolve=>{painted=resolve;}),deferReady:true,deferPlay:true}),opening=f.motion.open();
+  if(stage!=='ready'){f.ready();await flush();assert.equal(typeof painted,'function');if(stage==='play'){painted(true);await flush();assert.ok(f.animations.every(a=>a.pending));}}
+  if(action==='close'||action==='immediate'){assert.equal(await f.motion.close({immediate:action==='immediate'}),true);assert.equal(await opening,false);assert.equal(f.motion.progress,0);}
+  else if(action==='release'){f.motion.release();assert.equal(await opening,false);assert.equal(f.motion.sample(),null);}
+  else{f.reduced(true);assert.equal(await opening,true);assert.equal(f.motion.progress,1);}
+  const counts=f.counts();f.ready();painted?.(true);await flush();await f.playReady();await f.at(1000);
+  assert.ok(f.animations.every(a=>a.cancelled&&!a.running));assert.equal(f.frameRequests,0);assert.equal(f.queuedFrames,0);assert.deepEqual(f.counts(),counts,'late readiness must not change a cancelled or settled panel');
+ }
+});
+
+test('a stale live opening cannot start a replacement pair or reuse its paint acknowledgement',async()=>{
+ const flush=async()=>{for(let i=0;i<8;i++)await Promise.resolve();};
+ for(const stage of ['ready','paint']){
+  const paints=[],f=controllerFixture({livePresentation:true,preparePaint:()=>new Promise(resolve=>paints.push(resolve)),deferReady:true,deferPlay:true}),first=f.motion.open(),original=f.animations.slice();
+  if(stage==='ready')f.ready(1);else f.ready();await flush();assert.equal(paints.length,stage==='paint'?1:0);
+  assert.equal(await f.motion.close(),true);assert.equal(await first,false);const next=f.motion.open(),replacement=f.animations.slice(-2);
+  if(stage==='ready')f.ready(1);else paints[0](true);await flush();assert.ok(original.every(a=>a.cancelled));assert.ok(replacement.every(a=>!a.pending&&!a.running));assert.equal(paints.length,stage==='paint'?1:0);
+  f.ready();await flush();assert.equal(paints.length,stage==='paint'?2:1);paints.at(-1)(true);await flush();assert.ok(replacement.every(a=>a.pending&&a.currentTime===0&&a.startTime===null));assert.equal(f.frameRequests,0);
+  await f.playReady();await f.at(300);assert.equal(await next,true);assert.deepEqual(f.settled,[false,true]);
+ }
+});
+
+test('live opening still refuses false or rejected paint acknowledgement',async()=>{
+ const flush=async()=>{for(let i=0;i<8;i++)await Promise.resolve();};
+ for(const result of [false,1,'ready','throw','reject']){
+  const f=controllerFixture({livePresentation:true,preparePaint:()=>{if(result==='throw')throw Error('paint failure');if(result==='reject')return Promise.reject(Error('paint failure'));return result;}}),opening=f.motion.open(),rejected=assert.rejects(opening,/ещё не отрисован|paint failure/);
+  await flush();await rejected;assert.equal(f.motion.progress,0);assert.equal(f.content.inert,true);assert.equal(f.frameRequests,0);assert.ok(f.animations.every(a=>a.cancelled&&!a.running));assert.deepEqual(f.settled,[]);
+ }
 });
 
 test('a fresh closing player commits its full-size layers before starting its unchanged300ms slide',async()=>{
@@ -273,6 +330,15 @@ test('a stale document timeline cannot backdate a pending browser play into its 
  assert.equal(f.motion.progress,0,'the old frame timestamp must not bypass pending play');assert.ok(f.animations.every(a=>a.pending&&a.startTime===null));
  await f.at(1040);assert.equal(f.motion.progress,0);await f.playReady();assert.deepEqual(f.animations.map(a=>a.startTime),[1040,1040]);
  await f.at(1056);near(f.motion.progress,16/300);await f.at(1339);assert.ok(f.motion.progress<1);await f.at(1340);assert.equal(await opened,true);
+});
+
+test('diagnostic wall time is an actual read bracketed by the same context monotonic clock',()=>{
+ const source=fs.readFileSync(require.resolve('./mouse/burrow-motion.js'),'utf8'),start=source.indexOf('  const timing='),end=source.indexOf('  const note=',start),order=[],times=[273189.9,273190],context={
+  performance:{now:()=>{order.push('performance');return times.shift();},timeOrigin:1796790990316},Date:{now:()=>{order.push('wall');return 1796791263554;}},document:{timeline:{currentTime:273150}},generation:30,goal:0,preparing:false,tray:{dataset:{motion:'closed'}},movement:null,shade:null,animationTime:()=>null};
+ assert.ok(start>=0&&end>start);const observed=vm.runInNewContext(source.slice(start,end)+'timing();',context);
+ assert.deepEqual(order,['performance','wall','performance']);assert.equal(observed.performanceNow,273189.9);assert.equal(observed.documentTime,273150);
+ assert.deepEqual(JSON.parse(JSON.stringify(observed.clock)),{wallAt:1796791263554,performanceBefore:273189.9,performanceAfter:273190,timeOrigin:1796790990316});
+ assert.notEqual(observed.clock.wallAt,observed.clock.timeOrigin+observed.performanceNow,'an observed clock offset is retained, never rewritten into a derived wall time');
 });
 
 test('startup tracing is opt-in and samples two fixed frames without a continuing frame loop',async()=>{
@@ -375,6 +441,14 @@ test('desktop preview IPC and image insertion wait for a completed opening and m
   assert.ok(calls.includes('motion'),scenario+' reaches its deferred motion');assert.equal(calls.some(call=>call.startsWith('preview')),false,'starting motion must not request or render fresh images');
   if(scenario==='stale')ctx.epoch++;finish(scenario!=='cancelled');await opened;
   assert.equal(calls.filter(call=>call.startsWith('preview')).length,['open','reverse','late-hint'].includes(scenario)?1:0,'only the completed current opening may refresh its preview');
+ }
+});
+
+test('only the existing live native presentation passes its opening prerequisite to the motion controller',async()=>{
+ const source=fs.readFileSync(require.resolve('./mouse/desktops.js'),'utf8'),start=source.indexOf(' const livePresentation='),end=source.indexOf(' const gesture=',start);assert.ok(start>=0&&end>start);
+ for(const platform of ['darwin','win32','linux'])for(const live of [true,false]){
+  let readbacks=0;const context={N:{platform,test:false},showLive:live?()=>{}:null,motion:null,tray:{},content:{},button:{},document:{querySelector:()=>({})},createMouseBurrowMotion:options=>options,backdrop:{present:async name=>{assert.equal(name,'desktops');readbacks++;return false;}}};
+  vm.runInNewContext(source.slice(start,end),context);const expected=live&&platform!=='linux';assert.equal(context.motion.livePresentation,expected);assert.equal(await context.motion.preparePaint(),expected);assert.equal(readbacks,expected?0:1,'snapshot fallback keeps its actual bounded paint proof');
  }
 });
 
