@@ -161,7 +161,7 @@ jobs:
     - name: Verify identity, inputs and measured resources
       timeout-minutes: 5
       run: python3 desktop/home-android/gecko-production/produce.py preflight
-    - name: Fetch exact Gecko source and apply the three-line patch
+    - name: Fetch exact Gecko source and apply the pinned RGBA and license patch
       timeout-minutes: 25
       run: python3 desktop/home-android/gecko-production/produce.py checkout
     - name: Bootstrap the pinned toolchain
@@ -721,7 +721,7 @@ jobs:
     - name: Verify identity, inputs and measured resources
       timeout-minutes: 5
       run: python3 desktop/home-android/gecko-production/produce.py preflight
-    - name: Fetch exact Gecko source and apply the three-line patch
+    - name: Fetch exact Gecko source and apply the pinned RGBA and license patch
       timeout-minutes: 25
       run: python3 desktop/home-android/gecko-production/produce.py checkout
     - name: Bootstrap the pinned toolchain
@@ -1281,7 +1281,7 @@ jobs:
     - name: Verify identity, inputs and measured resources
       timeout-minutes: 5
       run: python3 desktop/home-android/gecko-production/produce.py preflight
-    - name: Fetch exact Gecko source and apply the three-line patch
+    - name: Fetch exact Gecko source and apply the pinned RGBA and license patch
       timeout-minutes: 25
       run: python3 desktop/home-android/gecko-production/produce.py checkout
     - name: Bootstrap the pinned toolchain
@@ -1783,7 +1783,7 @@ jobs:
     - name: Verify identity, inputs and measured resources
       timeout-minutes: 5
       run: python3 desktop/home-android/gecko-production/produce.py preflight
-    - name: Fetch exact Gecko source and apply the three-line patch
+    - name: Fetch exact Gecko source and apply the pinned RGBA and license patch
       timeout-minutes: 25
       run: python3 desktop/home-android/gecko-production/produce.py checkout
     - name: Bootstrap the pinned toolchain

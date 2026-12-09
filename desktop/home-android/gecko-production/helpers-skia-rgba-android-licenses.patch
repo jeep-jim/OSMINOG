@@ -1,0 +1,245 @@
+diff --git a/gfx/2d/HelpersSkia.h b/gfx/2d/HelpersSkia.h
+index 0b9e714..13871af 100644
+--- a/gfx/2d/HelpersSkia.h
++++ b/gfx/2d/HelpersSkia.h
+@@ -56,6 +56,9 @@ static inline SkColorType GfxFormatToSkiaColorType(SurfaceFormat format) {
+ static inline SurfaceFormat SkiaColorTypeToGfxFormat(
+     SkColorType aColorType, SkAlphaType aAlphaType = kPremul_SkAlphaType) {
+   switch (aColorType) {
++    case kRGBA_8888_SkColorType:
++      return aAlphaType == kOpaque_SkAlphaType ? SurfaceFormat::R8G8B8X8
++                                               : SurfaceFormat::R8G8B8A8;
+     case kBGRA_8888_SkColorType:
+       return aAlphaType == kOpaque_SkAlphaType ? SurfaceFormat::B8G8R8X8
+                                                : SurfaceFormat::B8G8R8A8;
+diff --git a/toolkit/content/gen_license_html.py b/toolkit/content/gen_license_html.py
+index 31c73e3..7e6f95a 100644
+--- a/toolkit/content/gen_license_html.py
++++ b/toolkit/content/gen_license_html.py
+@@ -11,9 +11,14 @@ code it covers, which is what the old per-entry #ifdefs did by hand.
+ """
+ 
+ import html
++import io
+ import json
+ import os
++from pathlib import Path, PurePosixPath
+ import re
++import stat
++import struct
++import zipfile
+ 
+ from mako.template import Template
+ 
+@@ -110,9 +115,196 @@ def render(template_path, licenses, substs, blocks=None):
+     )
+ 
+ 
++ANDROID_FAT_LICENSE_INPUTS = {
++    "armeabi-v7a": "MOZ_ANDROID_FAT_AAR_ARMEABI_V7A",
++    "arm64-v8a": "MOZ_ANDROID_FAT_AAR_ARM64_V8A",
++    "x86_64": "MOZ_ANDROID_FAT_AAR_X86_64",
++}
++ANDROID_LICENSE_MEMBER = "chrome/toolkit/content/global/license.html"
++LICENSE_MIB = 1024 * 1024
++LICENSE_PAGE_LIMIT = 2 * LICENSE_MIB
++
++
++def license_zip(stream, limit):
++    """Bound the original central directory before ZipFile allocates its entries.
++
++    The pinned native Android archives use standard ZIP layout. Refuse other
++    layouts explicitly instead of allowing ZipFile to guess adjusted offsets.
++    """
++    stream.seek(0, os.SEEK_END)
++    size = stream.tell()
++    if not 22 <= size <= limit:
++        raise ValueError("Android license ZIP size")
++    stream.seek(max(0, size - 65557))
++    tail = stream.read(65557)
++    offset = tail.rfind(b"PK\x05\x06")
++    if offset < 0 or offset + 22 > len(tail):
++        raise ValueError("Android license ZIP end record")
++    end = struct.unpack_from("<4s4H2IH", tail, offset)
++    end_at = size - len(tail) + offset
++    if (
++        end_at + 22 + end[7] != size
++        or end[1] != 0 or end[2] != 0
++        or end[3] != end[4] or not 0 < end[4] <= 20000
++        or not 0 < end[5] <= 16 * LICENSE_MIB
++        or end[6] + end[5] != end_at
++    ):
++        raise ValueError("Android license ZIP count, central size or unsupported layout")
++    if end_at >= 20:
++        stream.seek(end_at - 20)
++        if stream.read(4) == b"PK\x06\x07":
++            raise ValueError("Android license ZIP64 is unsupported")
++    stream.seek(end[6])
++    central = stream.read(end[5])
++    cursor = 0
++    for _ in range(end[4]):
++        if cursor + 46 > len(central) or central[cursor:cursor + 4] != b"PK\x01\x02":
++            raise ValueError("Android license ZIP central entry")
++        name_size, extra_size, comment_size = struct.unpack_from("<3H", central, cursor + 28)
++        cursor += 46 + name_size + extra_size + comment_size
++        if not 0 < name_size <= 1024 or cursor > len(central):
++            raise ValueError("Android license ZIP central entry bounds")
++    if cursor != len(central):
++        raise ValueError("Android license ZIP central entry count differs")
++    stream.seek(0)
++    return zipfile.ZipFile(stream)
++
++
++def license_zip_index(archive):
++    """Reject ambiguous or unbounded nested inputs without extracting files."""
++    entries = archive.infolist()
++    if not 0 < len(entries) <= 20000:
++        raise ValueError("Android license ZIP member count")
++    members, expanded = {}, 0
++    for entry in entries:
++        name = entry.filename
++        directory = entry.is_dir()
++        bare = name[:-1] if directory else name
++        parts = PurePosixPath(bare).parts
++        mode = stat.S_IFMT(entry.external_attr >> 16)
++        if (
++            entry.orig_filename != name
++            or not parts
++            or name.startswith("/")
++            or "\\" in name
++            or any(ord(char) < 32 for char in name)
++            or any(part in (".", "..") or ":" in part for part in parts)
++            or "/".join(parts) != bare
++            or bare in members
++            or mode not in (0, stat.S_IFREG, stat.S_IFDIR)
++            or (mode == stat.S_IFDIR and not directory)
++            or (mode == stat.S_IFREG and directory)
++            or entry.flag_bits & 1
++            or entry.compress_type not in (zipfile.ZIP_STORED, zipfile.ZIP_DEFLATED)
++            or not 0 <= entry.file_size <= 512 * LICENSE_MIB
++            or not 0 <= entry.compress_size <= 512 * LICENSE_MIB
++            or (directory and entry.file_size != 0)
++        ):
++            raise ValueError("Android license ZIP member metadata")
++        expanded += entry.file_size
++        if expanded > 2048 * LICENSE_MIB:
++            raise ValueError("Android license ZIP expanded size")
++        members[bare] = entry
++    return members
++
++
++def license_zip_member(archive, members, name, limit):
++    entry = members.get(name)
++    if entry is None or entry.is_dir() or not 0 < entry.file_size <= limit:
++        raise ValueError("Android license ZIP member missing or oversized: " + name)
++    with archive.open(entry) as stream:
++        content = stream.read(limit + 1)
++    if len(content) != entry.file_size or len(content) > limit:
++        raise ValueError("Android license ZIP member length: " + name)
++    return content
++
++
++def android_fat_license(substs):
++    """Preserve the complete source-built notice page in the combined AAR.
++
++    Artifact-mode traversal omits compiling directories, including libyuv.
++    The three locally supplied, source-built pages must therefore be identical;
++    never replace them with the smaller artifact-mode declaration set. The
++    upstream fat_aar compatibility check is still independently required.
++    """
++    arches = substs.get("MOZ_ANDROID_FAT_AAR_ARCHITECTURES")
++    if not arches:
++        return None
++    if isinstance(arches, str):
++        arches = re.split(r"[, ]+", arches)
++    if (
++        substs.get("MOZ_BUILD_APP") != "mobile/android"
++        or substs.get("MOZ_WIDGET_TOOLKIT") != "android"
++        or not isinstance(arches, (list, tuple))
++        or len(arches) != 3
++        or set(arches) != set(ANDROID_FAT_LICENSE_INPUTS)
++    ):
++        raise ValueError("Exact three-ABI Android fat license inputs required")
++    pages, dependencies = [], set()
++    for arch, variable in ANDROID_FAT_LICENSE_INPUTS.items():
++        value = os.environ.get(variable, "")
++        path = Path(value)
++        if (
++            not value
++            or len(value) > 4096
++            or not path.is_absolute()
++            or "\\" in value
++            or any(part in (".", "..") for part in value.split("/"))
++            or str(path) != value
++            or path.is_symlink()
++            or not path.is_file()
++            or path.resolve(strict=True) != path
++            or value in dependencies
++        ):
++            raise ValueError("Explicit distinct local Android license archive required")
++        with path.open("rb") as source:
++            info = os.fstat(source.fileno())
++            if not stat.S_ISREG(info.st_mode) or not 0 < info.st_size <= 512 * LICENSE_MIB:
++                raise ValueError("Android license Maven archive type or size")
++            with license_zip(source, 512 * LICENSE_MIB) as maven:
++                members = license_zip_index(maven)
++                candidates = [
++                    name
++                    for name in members
++                    if re.fullmatch(
++                        r"geckoview/org/mozilla/geckoview/"
++                        r"(?P<artifact>geckoview-[A-Za-z0-9_.-]+)/"
++                        r"(?P<version>[A-Za-z0-9_.-]+)/"
++                        r"(?P=artifact)-(?P=version)\.aar",
++                        name,
++                    )
++                ]
++                if len(candidates) != 1:
++                    raise ValueError("Exactly one original GeckoView AAR required")
++                aar_bytes = license_zip_member(maven, members, candidates[0], 512 * LICENSE_MIB)
++            with license_zip(io.BytesIO(aar_bytes), 512 * LICENSE_MIB) as aar:
++                members = license_zip_index(aar)
++                omni_bytes = license_zip_member(aar, members, "assets/omni.ja", 256 * LICENSE_MIB)
++            with license_zip(io.BytesIO(omni_bytes), 256 * LICENSE_MIB) as omni:
++                members = license_zip_index(omni)
++                page = license_zip_member(omni, members, ANDROID_LICENSE_MEMBER, LICENSE_PAGE_LIMIT)
++            # Decode now, but compare original bytes and do not normalize HTML.
++            page.decode("utf-8", errors="strict")
++            if not page.strip() or b"\0" in page:
++                raise ValueError("Android license page is empty or contains NUL")
++            pages.append(page)
++            dependencies.add(value)
++    if any(page != pages[0] for page in pages[1:]):
++        raise ValueError("Source-built Android license pages differ across ABIs")
++    return pages[0].decode("utf-8"), dependencies
++
++
+ def main(output, template_path, licenses_path, *app_block_paths):
+     import buildconfig
+ 
++    fat_license = android_fat_license(buildconfig.substs)
++    if fat_license is not None:
++        if app_block_paths:
++            raise ValueError("Unexpected application blocks for Android fat license")
++        page, archives = fat_license
++        output.write(page)
++        return {template_path, licenses_path, *archives}
++
+     with open(licenses_path, encoding="utf-8") as fh:
+         licenses = json.load(fh)["licenses"]
+ 
+diff --git a/toolkit/content/licenses/moz.build b/toolkit/content/licenses/moz.build
+index 71e317e..bbbab08 100644
+--- a/toolkit/content/licenses/moz.build
++++ b/toolkit/content/licenses/moz.build
+@@ -441,7 +441,9 @@ if CONFIG["OS_ARCH"] == "WINNT":
+ 
+ # The ONNX Runtime is a prebuilt library with no directory in the tree to hang a
+ # LICENSED_UNDER off, so its shipped file name is named here per platform.
+-if CONFIG["ONNX_RUNTIME"]:
++# Android's fat AAR shares one complete notice page across all three ABIs.
++# Retain the ONNX notice on every Android ABI without changing runtime support.
++if CONFIG["ONNX_RUNTIME"] or CONFIG["MOZ_WIDGET_TOOLKIT"] == "android":
+     if CONFIG["OS_ARCH"] == "WINNT":
+         LICENSES["mit"].paths += ["onnxruntime.dll"]
+     elif CONFIG["OS_ARCH"] == "Darwin":
