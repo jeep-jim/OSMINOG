@@ -82,6 +82,19 @@ gradle.settingsEvaluated { settings ->
 }
 gradle.beforeProject { project ->
     if (project.path != ':app') return
+    // The pinned diagnostic publication has the custom component ID but only
+    // explicit Mozilla capabilities. Supply its missing default capability in
+    // memory; preserve the original variant attributes, dependencies and files.
+    // BEGIN exact-test-engine-default-capability
+    project.dependencies.components.withModule(targetGroup + ':' + targetArtifact) { details ->
+        if (details.id.version != targetVersion) fail('unexpected diagnostic metadata version')
+        details.allVariants {
+            withCapabilities {
+                addCapability(targetGroup, targetArtifact, targetVersion)
+            }
+        }
+    }
+    // END exact-test-engine-default-capability
     def matches = { id -> id instanceof ModuleComponentIdentifier && id.group == targetGroup && id.module == targetArtifact }
     def inspect = { configuration, required ->
         def ids = configuration.incoming.resolutionResult.allComponents.collect { it.id }
