@@ -1,5 +1,15 @@
 # Android63: продолжение после восстановления рабочей среды
 
+## 09.12.2026, 07:50 KRAT — проверенное исправление implementation429 запущено
+
+Новый producer `5b872215fd2d606ec667114785db36781dffe0b8`, tree `c5f316719fef7d24b2f41181e391615236a03625`, [run48199628181/attempt1](https://github.com/jeep-jim/OSMINOG/actions/runs/48199628181) создан09.12.2026 в00:50:42UTC. Branch обновлён expected9c0/force:false; все4 remote changed-file bytes сверены с проверенным local candidate, local worktree clean. При чтении00:51UTC статус PENDING до освобождения прежней concurrency group. Старый ARM64 уже CANCELLED, ARMv7 ещё завершает отмену; исходный FAILURE9c0 остаётся x86 dependency429, не native compiler failure.
+
+[Отчёт исправления](https://github.com/jeep-jim/OSMINOG/blob/5b872215fd2d606ec667114785db36781dffe0b8/desktop/home-android/verification/2026-12-09-android63-dependency-throttling.md): finite dependency-resolution429 grammar проверяет все terminal summary leaves и numbered exception chains для прежних HTTPS endpoints, original phase/log SHA+size, finished positive non-signal exit и отсутствие proof. Parser16MiB покрывает подлинный2.75MiB log. Marker classifier сохранён. Три попытки/900s/паузы60+120s и native18000s/background305min/job360min/j1/swap не изменены. Receipt field теперь retryableDependencyFailure; downstream gates не ослаблены.
+
+13 retry tests с оригинальным failure и16 checkpoint tests PASS, root повторил весь этот набор на final bytes. Исходный failure→синтетический success второй попытки проверяет реальный control flow, но не обещает сетевое восстановление. Независимый review final producer SHA `ac51dd7830e0128b4e5e251e441882fc3d43f5122e27bff8c42dfd43b407da9f`/checkpoint SHA `79ac43c2eac5e7d1de66b09616c083f215720dba8dce3e1954960ce2d33a4939` PASS. Неизменённые routing fixtures повторно не запускались.
+
+Существующая hourly automation снова следует5b872215/run48199628181 без временной блокировки мутаций. Проверяет каждое задание, сразу разбирает failure, продолжает полную авторизованную цепочку app d74→24native→publisher7a→signed662→663→публикация. До фактического SUCCESS всех5 producer jobs и финальных ZIP поля app/publisher pin остаются незаполненными; готового663APK нет. Ниже сохранены исходные наблюдения/отказы и инструкция приёма без утраченного helper.
+
 ## 09.12.2026, 07:42 KRAT — установлен новый временный отказ зависимости
 
 В run48196790059/1 source `9c0a92add069ea9ebc531a9e3cb36a0d2ed472fd` x86_64 job147939156180 завершён FAILURE на dependency-preflight (00:38:19–00:38:48UTC), до C++ compilation. Original terminal cause: HTTP429 от прежнего `https://repo.maven.apache.org/maven2/org/jetbrains/kotlin/kotlin-serialization/2.4.10/kotlin-serialization-2.4.10.pom`. Это implementation dependency, а не plugin marker: прежний exact-marker classifier не разрешал retry; raw log2754928B также больше его2MiB parser bound. Aggregate подтверждает attemptCount1/backoff0. Новая bounded обработка именно dependency-resolution429 сейчас разрабатывается и проверяется; нового corrected source пока нет.
