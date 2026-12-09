@@ -132,7 +132,7 @@ def no_secrets(value):
 
 
 AVATAR_CONTROLS = {
-    'settings': '#settings-button', 'accountPage': '#settings-dialog .settings-nav-item[data-settings-page="account"]',
+    'settings': '#settings-button', 'accountPage': '#settings-profile-open',
     'guestPicker': '#mouse-account-choose-mouse', 'editProfile': '#mouse-account-edit-profile',
     'profilePicker': '#settings-profile-mouse-choose',
     'skip': '#mouse-avatar-picker .avatar-picker-footer [data-avatar-action="cancel"]',

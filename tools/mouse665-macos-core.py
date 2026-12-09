@@ -64,9 +64,10 @@ def identity(file):
     need(file.is_file() and not file.is_symlink(), 'regular file required: ' + str(file))
     return {'name': file.name, 'size': file.stat().st_size, 'sha256': digest(file)}
 
-def read(file):
+def read(file, *, max_bytes=32 * 1024**2):
     file = Path(file)
-    need(file.is_file() and not file.is_symlink() and file.stat().st_size <= 32 * 1024**2, 'bounded JSON required')
+    need(type(max_bytes) is int and max_bytes in (32 * 1024**2, 64 * 1024**2), 'bounded JSON capacity required')
+    need(file.is_file() and not file.is_symlink() and file.stat().st_size <= max_bytes, 'bounded JSON required')
     def unique(pairs):
         result = dict(pairs)
         need(len(result) == len(pairs), 'duplicate JSON key')
@@ -1224,7 +1225,9 @@ def verify(output, package=None, source_tree=None, expected=None):
          'installed isolated preload is not bound to the complete source compiler inputs')
     reports = {}
     for mode in ('write', 'read'):
-        report, process = read(output / ('installed-' + mode + '.json')), summary['processes'][mode]
+        # The additive site-color matrix retains every full native receipt.
+        # Only these two reports use the existing 64 MiB proof-file capacity.
+        report, process = read(output / ('installed-' + mode + '.json'), max_bytes=64 * 1024**2), summary['processes'][mode]
         reports[mode] = report
         need(report.get('pass') is True and report.get('mode') == mode and report.get('version') == VERSION
              and report.get('platform') == 'darwin' and report.get('arch') == 'arm64' and report.get('packaged') is True

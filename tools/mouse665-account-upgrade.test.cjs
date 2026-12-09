@@ -128,6 +128,7 @@ test('before and after unlock mismatches retain distinguishable sanitized diagno
 });
 
 const settingsSource=fs.readFileSync(path.join(__dirname,'../desktop/mouse/settings-panel.js'),'utf8');
+const settingsButtons=new Set([...settingsSource.matchAll(/<button\b[^>]*\bid="([^"]+)"/g)].map(match=>'#'+match[1]));
 const avatarSource=fs.readFileSync(path.join(__dirname,'../desktop/mouse/avatar-picker.js'),'utf8');
 const functionBody=(source,start,end)=>source.slice(source.indexOf(start),source.indexOf(end,source.indexOf(start)));
 const promptAvatarSource=functionBody(settingsSource,' async function promptAvatar(','\n async function refreshProfile(');
@@ -157,7 +158,10 @@ function accountAvatarFixture(options={}){
   querySelector(selector){
    if(selector==='#mouse-avatar-picker')return picker;if(selector==='#settings-dialog')return settings;
    if(selector==='dialog[open]:not([data-nonmodal])')return picker.open?picker:null;
-   const key=Object.keys(AVATAR_CONTROLS).find(key=>AVATAR_CONTROLS[key]===selector);if(key)return nodes[key];
+   const key=Object.keys(AVATAR_CONTROLS).find(key=>AVATAR_CONTROLS[key]===selector);
+   // Do not fabricate a Settings navigation item from the driver's table.
+   // The predecessor's account entry must exist in the shipped button markup.
+   if(key)return key==='accountPage'&&!settingsButtons.has(selector)?null:nodes[key];
    throw Error('Unexpected avatar selector: '+selector);
   },querySelectorAll:()=>[...(picker.open?[picker]:[]),...(settingsOpen?[settings]:[])],elementFromPoint(x,y){
    return [...Object.values(nodes),card].find(node=>{const r=node.getBoundingClientRect();return r.width>0&&x>=r.x&&x<=r.x+r.width&&y>=r.y&&y<=r.y+r.height;})||null;
@@ -237,6 +241,17 @@ test('avatar readiness and persistence share one20s deadline without repeating S
 test('untrusted Skip and profile changes cannot complete account initialization',async()=>{
  const untrusted=accountAvatarFixture({trusted:false});await assert.rejects(untrusted.run(),/one trusted click/);assert.equal(untrusted.inputs.length,1);assert.equal(untrusted.receipt.complete,false);
  const changed=accountAvatarFixture({changeIdentity:true});await assert.rejects(changed.run(),/Skip persists and closes/);assert.equal(changed.inputs.length,1);assert.equal(changed.receipt.complete,false);
+});
+
+test('predecessor account entry uses the shipped profile card and its ordinary account handler',()=>{
+ const selector=AVATAR_CONTROLS.accountPage;assert.ok(settingsButtons.has(selector),'Account entry must be a declared Settings button');
+ const start=" $('"+selector+"').onclick=",source=functionBody(settingsSource,start,"\n $('#settings-profile-save')");assert.ok(source.startsWith(start));
+ const button={},search={value:'old query'},main={scrollTop:200},events=[];
+ const context={m:{privateMode:false},profileBusy:false,profileState:{},accountUI:{},selectedPage:'overview',
+  $:value=>{const node={[selector]:button,'#settings-search':search,'.settings-main':main}[value];assert.ok(node);return node;},
+  filter(){events.push('filter:'+context.selectedPage);},renderProfile(){events.push('renderProfile');}};
+ vm.runInNewContext(source,context);assert.equal(typeof button.onclick,'function');button.onclick();
+ assert.equal(context.selectedPage,'account');assert.equal(search.value,'');assert.equal(main.scrollTop,0);assert.deepEqual(events,['filter:account','renderProfile']);
 });
 
 test('published64 refused startup uses one visible guest Settings sequence and the shipped avatar save',async()=>{

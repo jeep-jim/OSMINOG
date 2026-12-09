@@ -6,6 +6,7 @@ from pathlib import Path
 import re
 import tempfile
 import unittest
+from unittest.mock import patch
 
 ROOT = Path(__file__).resolve().parents[1]
 spec = importlib.util.spec_from_file_location('mouse665_ui_inventory', Path(__file__).with_name('mouse665-macos-native.py'))
@@ -98,6 +99,45 @@ class UIInventory(unittest.TestCase):
             self.assertEqual(before[0]['size'], after[0]['size'])
             self.assertNotEqual(before[0]['sha256'], after[0]['sha256'])
             self.assertEqual(after[0]['sha256'], hashlib.sha256(b'other').hexdigest())
+
+    def test_installed_json_capacity_preserves_default_and_exact_boundaries(self):
+        standard, installed = 32 * 1024**2, 64 * 1024**2
+        with tempfile.TemporaryDirectory(prefix='mouse665-json-capacity-') as temporary:
+            file = Path(temporary) / 'installed-write.json'
+            file.write_text('{}\n')
+            for size, maximum, accepted in ((standard, None, True), (standard + 1, None, False),
+                                             (standard + 1, installed, True), (installed, installed, True),
+                                             (installed + 1, installed, False)):
+                # Sparse stat is real; parsing uses a tiny body to avoid allocating
+                # a 64 MiB synthetic report just to exercise the byte boundary.
+                with file.open('r+b') as stream:
+                    stream.truncate(size)
+                options = {} if maximum is None else {'max_bytes': maximum}
+                with self.subTest(size=size, maximum=maximum), patch.object(Path, 'read_text', return_value='{"nativeInputs": []}') as read_text:
+                    if accepted:
+                        self.assertEqual(READER.read(file, **options), {'nativeInputs': []})
+                        read_text.assert_called_once_with(encoding='utf-8')
+                    else:
+                        with self.assertRaisesRegex(ValueError, 'bounded JSON required'):
+                            READER.read(file, **options)
+                        read_text.assert_not_called()
+            for maximum in (True, 0, 128 * 1024**2, '64'):
+                with self.subTest(invalid_capacity=maximum), self.assertRaisesRegex(ValueError, 'bounded JSON capacity'):
+                    READER.read(file, max_bytes=maximum)
+
+    def test_both_json_capacities_reject_links_and_malformed_payloads(self):
+        with tempfile.TemporaryDirectory(prefix='mouse665-json-capacity-') as temporary:
+            file = Path(temporary) / 'installed-read.json'
+            file.write_text('{}\n')
+            linked = Path(temporary) / 'linked.json'
+            linked.symlink_to(file)
+            for maximum in (32 * 1024**2, 64 * 1024**2):
+                with self.subTest(maximum=maximum), self.assertRaisesRegex(ValueError, 'bounded JSON required'):
+                    READER.read(linked, max_bytes=maximum)
+                for body in ('{', '{"key": 1, "key": 2}', '{"number": NaN}', '{"number": Infinity}'):
+                    file.write_text(body)
+                    with self.subTest(maximum=maximum, body=body), self.assertRaises(ValueError):
+                        READER.read(file, max_bytes=maximum)
 
     def test_regression_and_original_manifest_are_source_bound(self):
         for name in ('tools/test_mouse665_ui_inventory.py', FIXTURE_NAME):

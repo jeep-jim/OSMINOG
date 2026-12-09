@@ -260,6 +260,13 @@ class SignedAccountUpgradeEvidenceTests(unittest.TestCase):
         self.manual_rejected(lambda row: row['inputs'].reverse())
         self.manual_rejected(lambda row: row['inputs'][0].__setitem__('selector', '#wrong-control'))
 
+    def test_avatar_reader_refuses_the_nonexistent_predecessor_account_nav_item(self):
+        def stale_selector(row):
+            selector = '#settings-dialog .settings-nav-item[data-settings-page="account"]'
+            row['inputs'][1]['selector'] = selector
+            row['inputs'][1]['events'][0]['selector'] = selector
+        self.manual_rejected(stale_selector)
+
     def test_avatar_reader_refuses_pending_closed_false_success_or_unrelated_changes(self):
         self.manual_rejected(lambda row: row['after']['profile'].__setitem__('avatarChoicePending', True))
         self.manual_rejected(lambda row: row['after']['profile'].__setitem__('preservedSha256', 'f' * 64))

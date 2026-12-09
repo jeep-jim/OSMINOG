@@ -105,6 +105,9 @@ def full_fixture(directory):
     proof.update(schema=1, version='6.0.65', fixtureOnly=True, actualInstalled=True, passed=True, originalURL=ORIGIN+'/owned-profile', origin=ORIGIN,
                  original=original, restored=copy.deepcopy(original), retainedBefore=[{'id': 'original', 'webContentsId': 10}], retainedAfter=[{'id': 'original', 'webContentsId': 10}],
                  created=[{'id': ident, 'kind': kind, 'url': ORIGIN+READER.ROUTES[kind]} for kind, ident in [('theme', 'green'), ('favicon', 'red')]], cases=[], inputs=[], events=[], returns=[])
+    proof['headerSetup'] = {'anchorId': 'original', 'selector': '.tab-item[data-tab="original"] .tab-title',
+                            'after': {'desktopId': original['desktopId'], 'epoch': original['epoch'], 'classic': 'original',
+                                      'tree': copy.deepcopy(original['tree']), 'slots': copy.deepcopy(original['slots']), 'header': ['original', 'green', 'red']}}
     for theme in READER.THEMES:
         for kind in READER.KINDS:
             for state in READER.STATES:
@@ -143,10 +146,10 @@ def full_fixture(directory):
     ui, other = fixture_ui('glass', 'favicon', 'idle', ident='green', document_epoch=3)
     proof['sameOrigin'] = {'kind': 'favicon', 'state': 'idle', 'id': 'green', 'otherId': other, 'origin': ORIGIN,
                            'before': page('green', 'theme'), 'after': page('green', 'favicon', 3000), 'beforeEpoch': 2, 'eventStart': 3, 'eventEnd': 4, 'ui': ui}
-    selectors = []
+    selectors = ['.tab-item[data-tab="original"] .tab-title']
     for theme in READER.THEMES:
         selectors += ['#temperature-button', '[data-tone-theme="'+theme+'"]', '.pane.active .page-slot', '.tab-item[data-tab="green"] .tab-title', '.tab-item[data-tab="red"] .tab-title', '.tab-item[data-tab="green"] .tab-title']
-    proof['inputs'] = [{'source': 'CGEvent', 'pid': 100, 'posted': True, 'selector': selector,
+    proof['inputs'] = [{'source': 'CGEvent', 'action': 'click', 'pid': 100, 'posted': True, 'selector': selector,
                         'events': [{'type': 'click', 'trusted': True, 'matches': True, 'selector': selector}]} for selector in selectors]
     script = '''const fs=require('node:fs'),path=require('node:path'),driver=process.argv[1],F=require(driver).fixtures;
 const {decodePNG}=require(path.join(path.dirname(driver),'mouse-660-avatar-pixels.cjs'));
@@ -170,6 +173,20 @@ class SiteAccent(unittest.TestCase):
 
     def test_actual_producer_pixel_accounting_replays_in_independent_reader(self):
         self.assertEqual(len(READER.verify(self.proof, self.report, self.directory)), 24)
+
+    def test_original_visible_header_setup_requires_native_click_and_unchanged_grid(self):
+        mutations = [lambda p: p['headerSetup'].update(anchorId='green'),
+                     lambda p: p['headerSetup']['after'].update(classic=''),
+                     lambda p: p['headerSetup']['after']['header'].remove('green'),
+                     lambda p: p['headerSetup']['after']['slots'].update(p1='green'),
+                     lambda p: p['inputs'].pop(0), lambda p: p['inputs'][0].update(action='keydown'),
+                     lambda p: p['inputs'][0].update(source='synthetic'),
+                     lambda p: p['inputs'][0]['events'][0].update(trusted=False)]
+        for change in mutations:
+            altered = copy.deepcopy(self.proof)
+            change(altered)
+            with self.assertRaisesRegex(ValueError, 'setup|first trusted native click'):
+                READER.verify(altered, self.report, self.directory)
 
     def test_source_priority_ownership_stale_epoch_and_contrast_refusals(self):
         mutations = [lambda p: p.update(schema=True), lambda p: p['cases'][0]['ui']['models'][0].update(siteColorEpoch=True),

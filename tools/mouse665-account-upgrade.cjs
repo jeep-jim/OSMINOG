@@ -59,7 +59,7 @@ function savePromptState(){
   ready:dialog?.open===true&&!dialog.hidden&&!!button&&!button.hidden&&!button.disabled&&rect?.width>0&&rect?.height>0,passive};
 }
 const AVATAR_CONTROLS=Object.freeze({
- settings:'#settings-button',accountPage:'#settings-dialog .settings-nav-item[data-settings-page="account"]',
+ settings:'#settings-button',accountPage:'#settings-profile-open',
  guestPicker:'#mouse-account-choose-mouse',editProfile:'#mouse-account-edit-profile',profilePicker:'#settings-profile-mouse-choose',
  skip:'#mouse-avatar-picker .avatar-picker-footer [data-avatar-action="cancel"]',
  choose:'#mouse-avatar-picker .avatar-picker-footer [data-avatar-action="choose"]',closeSettings:'#settings-dialog .settings-close'
