@@ -9,6 +9,69 @@ const {nativeBitmap,staticShellReadback,staticThemeProbe,nativeStaticFrameMatch,
 const sleep=ms=>new Promise(resolve=>setTimeout(resolve,ms));
 async function until(check,label){for(let i=0;i<480;i++){if(await check())return;await sleep(25);}throw Error('Mouse628 progress timeout: '+label);}
 
+function liveProgressNoraReadback(){
+ const ui=MouseTest.desktopUI,tray=document.querySelector('#desktop-tray'),motion=ui.motion,backdrop=ui.diagnostics();
+ return{platform:MouseNative.platform,version:MouseNative.version,test:MouseNative.test,overlayAvailable:typeof MouseNative.settingsOverlay==='function',open:ui.isOpen,preparing:ui.isPreparing,presentation:ui.presentation,usesLivePages:ui.usesLivePages,holdsNative:ui.holdsNative,active:motion.active,goal:motion.goal,settled:motion.isSettled,trayOpen:tray.open,trayHidden:tray.hidden,overlay:tray.hasAttribute('data-native-page-overlay'),snapshotCount:document.querySelectorAll('.mouse-floating-snapshot').length,backdropHeld:backdrop.heldToken,backdropImages:backdrop.images};
+}
+function liveProgressNoraReady(value,open){
+ return value.platform==='win32'&&value.version==='6.0.65'&&value.test===true&&value.overlayAvailable===true&&value.presentation==='live-overlay'&&value.usesLivePages===true&&value.open===open&&value.preparing===false&&value.holdsNative===false&&value.active===false&&value.goal===(open?1:0)&&value.settled===true&&value.trayOpen===open&&value.trayHidden===!open&&value.overlay===open&&value.snapshotCount===0&&value.backdropHeld===false&&value.backdropImages===0;
+}
+function progressNoraNativeReader(win,browser,records){
+ const root=win.contentView,shell=win.mouseShellView,shellWC=win.webContents,children=[...root.children],owners=records.map(record=>({record,page:record.page,view:record.page.view,clip:record.page.clipView,wc:record.page.view.webContents}));
+ return()=>({rootSame:win.contentView===root,shellSame:win.mouseShellView===shell,shellWCSame:win.webContents===shellWC&&shell.webContents===shellWC,shellWebContentsId:win.webContents.id,contentBounds:win.getContentBounds(),shellBounds:shell.getBounds(),shellVisible:shell.getVisible(),shellLast:win.contentView.children.at(-1)===shell,order:win.contentView.children.map(view=>view===shell?'shell':children.indexOf(view)),surfaceHeld:!!browser.mouseSurfaceHold,pages:owners.map(({record,page,view,clip,wc})=>{
+  const current=browser.get(record.id),v=current.view.getBounds(),p=current.clipView?.getBounds()||null;
+  return{tabId:record.id,desk:browser.mouseDesktops.bank.members[record.id],pageSame:current===page&&browser.tabs.get(record.id)===page,viewSame:current.view===view,clipSame:current.clipView===clip,webContentsSame:current.view.webContents===wc,webContentsId:current.view.webContents.id,destroyed:current.view.webContents.isDestroyed(),url:current.view.webContents.getURL(),navigationEpoch:current.navigationEpoch||0,bounds:structuredClone(current.bounds),viewBounds:v,parentBounds:p,actualBounds:{x:v.x+(p?.x||0),y:v.y+(p?.y||0),width:v.width,height:v.height},visible:current.view.getVisible(),parentVisible:current.clipView?.getVisible()??true,cachedVisible:!!current.visible,attached:win.contentView.children.includes(current.clipView||current.view),childAttached:!current.clipView||current.clipView.children.includes(current.view)};
+ })});
+}
+function assertProgressNoraNative(value,before,open){
+ for(const key of ['rootSame','shellSame','shellWCSame','shellVisible'])assert.equal(value[key],true,'Live Nora retains '+key);
+ assert.equal(value.surfaceHeld,false,'Live Nora never holds native page surfaces');assert.ok(value.order.every(id=>id==='shell'||Number.isInteger(id)&&id>=0),'The native root contains only the original View objects');
+ for(const page of value.pages){
+  for(const key of ['pageSame','viewSame','clipSame','webContentsSame','visible','parentVisible','cachedVisible','attached','childAttached'])assert.equal(page[key],true,'Live progress page retains '+key);
+  assert.equal(page.destroyed,false);assert.ok(page.bounds?.width>0&&page.bounds.height>0);assert.deepEqual(page.actualBounds,page.bounds,'Actual native hierarchy equals the recorded visible page bounds');
+ }
+ if(before){
+  for(const key of ['shellWebContentsId','contentBounds','shellBounds','pages'])assert.deepEqual(value[key],before[key],'Live Nora preserves native '+key);
+  assert.deepEqual(value.order.filter(id=>id!=='shell'),before.order.filter(id=>id!=='shell'),'Only the shell changes native stacking order');
+  if(!open)assert.deepEqual(value.order,before.order,'Closing Nora restores the original native stacking order');
+ }
+ if(open)assert.equal(value.shellLast,true,'The actual native shell compositor ACK puts Nora above the unchanged pages');
+}
+function assertProgressNoraGeometry(before,after,records,percentages){
+ for(const key of ['desk','privateMode','viewport','allPillTabs','footer','bodyRows','globalRail'])assert.deepEqual(after[key],before[key],'Live Nora preserves progress '+key);
+ assert.deepEqual(after.panes.map(p=>[p.pane,p.tabId]),before.panes.map(p=>[p.pane,p.tabId]));
+ for(const [index,record]of records.entries()){
+  const a=before.panes.find(p=>p.tabId===record.id),b=after.panes.find(p=>p.tabId===record.id);assert.ok(a&&b?.pill&&b.dock);
+  for(const key of ['bounds','header','roundBottom','slot'])assert.deepEqual(b[key],a[key],'Live progress keeps '+key);
+  assert.deepEqual(b.dock,a.dock);assert.equal(b.pill.tabId,record.id);assert.equal(b.pill.desk,record.desk);assert.equal(b.pill.kind,'observed');assert.equal(b.pill.estimated,'true');assert.equal(b.pill.indeterminate,'false');assert.equal(b.pill.stopAbsent,true);assert.equal(b.pill.ariaNow,String(percentages[index]));assert.equal(b.pill.value,percentages[index]+'%');
+ }
+}
+async function liveProgressNora({win,browser,records,js,ui,insert,observed,visible,ownership,footerUnchanged,before,facts,save,until}){
+ const proof=facts.noraHold={presentation:'live-overlay',before,phases:{},passed:false},readNative=progressNoraNativeReader(win,browser,records),readNora=()=>js(`(${liveProgressNoraReadback.toString()})()`);
+ const observe=async phase=>{
+  const row=proof.lastObservation={phase,at:Date.now()};row.nora=await readNora();row.native=readNative();return row;
+ };
+ const snapshot=async phase=>{
+  const row=await observe(phase);proof.phases[phase]=row;row.ui=await ui();row.documents=await Promise.all(records.map(async record=>({tabId:record.id,...await record.page.view.webContents.executeJavaScript('({timeOrigin:performance.timeOrigin,identity:globalThis.mouse628ProgressIdentity})')})));return row;
+ };
+ const verify=(row,initial,open,percentages)=>{
+  assert.equal(liveProgressNoraReady(row.nora,open),true,'The observed Nora phase has the exact live presentation and settled state');assertProgressNoraNative(row.native,initial?.native,open);assertProgressNoraGeometry(before,row.ui,records,percentages);
+  assert.deepEqual(row.documents,records.map(record=>({tabId:record.id,...record.identity})),'Live Nora keeps the original owning page documents');
+ };
+ try{
+  proof.phase='before';await save();const initial=await snapshot('before');verify(initial,null,false,[37,64]);await save();
+  proof.phase='opening';await save();await js('MouseTest.desktopUI.open()');await observe('opening');await save();
+  await until(async()=>{const row=await observe('opening');return liveProgressNoraReady(row.nora,true)&&row.native.shellLast===true;},'live Nora opens over the same progress panes');
+  const opened=await snapshot('opened');verify(opened,initial,true,[37,64]);proof.held=opened.ui;proof.snapshots=[];await save();
+  proof.phase='progress';await save();proof.inserted=await insert(records[0],'html','Mouse628 progress while live Nora is open',90);proof.incoming=await observed(records[0],45);await visible(records[0],45);
+  const during=await snapshot('during');verify(during,initial,true,[45,64]);proof.during=during.ui;await save();
+  proof.phase='closing';await save();await js('MouseTest.desktopUI.close({immediate:true})');const after=await visible(records[0],45);await ownership(after,[[records[0],45],[records[1],64]]);footerUnchanged(before,after);
+  const closed=await snapshot('after');verify(closed,initial,false,[45,64]);proof.after=closed.ui;proof.phase='complete';proof.passed=true;await save();
+ }catch(error){
+  proof.error={phase:proof.phase,message:error.message};proof.failed={nora:await readNora().catch(reason=>({error:reason.message})),ui:await ui().catch(reason=>({error:reason.message}))};try{proof.failed.native=readNative();}catch(reason){proof.failed.native={error:reason.message};}await save();throw error;
+ }
+}
+
 module.exports=async({app,win,browser,store,privateMode,globalCapture,nativeInput})=>{
  assert.equal(process.env.CI,'true');assert.ok(process.env.MOUSE_TEST_PROFILE);assert.equal(path.resolve(app.getPath('userData')),path.resolve(process.env.MOUSE_TEST_PROFILE));
  assert.equal(privateMode.current,null,'The progress fixture starts in the isolated normal profile');
@@ -99,12 +162,16 @@ module.exports=async({app,win,browser,store,privateMode,globalCapture,nativeInpu
    const eventStart=events.length;await remove(second);await until(async()=>!taskFor(await state(),second),'removing an unknown indicator clears its automatic task');let disappeared;await until(async()=>{disappeared=await ui();return disappeared.panes.find(p=>p.tabId===first.id)?.pill?.ariaNow==='37'&&!disappeared.panes.find(p=>p.tabId===second.id)?.pill;},'indicator disappearance is reflected in its own pane');row.disappearance={events:events.slice(eventStart),state:await state(),ui:disappeared};assert.ok(row.disappearance.events.some(e=>e.tabId===second.id&&e.value.active===false&&e.value.percent===null));assert.ok(!row.disappearance.state.tasks.some(t=>t.id===row.unknownTask.id&&t.percent===100));footerUnchanged(before,row.disappearance.ui);await save();
   }
   await insert(second,'aria','Mouse628 swap second',84);await observed(second,64);const beforeNora=await visible(second,64);
+  if(process.platform==='win32'&&app.getVersion()==='6.0.65'){
+   await liveProgressNora({win,browser,records:[first,second],js,ui,insert,observed,visible,ownership,footerUnchanged,before:beforeNora,facts,save,until});
+  }else{
   await js('MouseTest.desktopUI.open()');await until(()=>js('MouseTest.desktopUI.isOpen&&MouseTest.desktopUI.holdsNative&&!MouseTest.desktopUI.isPreparing'),'Nora holds the same progress-pane geometry');
   const held=await ui(),snapshots=await js('[...document.querySelectorAll(".mouse-floating-snapshot")].map(e=>({tabId:e.dataset.tabId,roundBottom:e.dataset.roundBottom,width:e.style.width,height:e.style.height}))');
   for(const record of [first,second]){const before=beforeNora.panes.find(p=>p.tabId===record.id),after=held.panes.find(p=>p.tabId===record.id),snapshot=snapshots.find(p=>p.tabId===record.id);assert.deepEqual(after.slot,before.slot);assert.deepEqual(after.dock.bounds,before.dock.bounds);assert.ok(snapshot);assert.equal(Number(snapshot.roundBottom),before.roundBottom,'A page below its progress pill keeps its bottom corners in the frozen background');}
   await insert(first,'html','Mouse628 progress while Nora holds geometry',90);const incoming=await observed(first,45),during=await ui();
   for(const record of [first,second]){const before=beforeNora.panes.find(p=>p.tabId===record.id),after=during.panes.find(p=>p.tabId===record.id);assert.deepEqual(after.slot,before.slot);assert.deepEqual(after.dock.bounds,before.dock.bounds);}footerUnchanged(beforeNora,during);
   await js('MouseTest.desktopUI.close({immediate:true})');const afterNora=await visible(first,45);await ownership(afterNora,[[first,45],[second,64]]);footerUnchanged(beforeNora,afterNora);facts.noraHold={before:beforeNora,held,snapshots,incoming,during,after:afterNora};await save();
+  }
   await insert(first,'html','Mouse628 progress after Nora',74);await observed(first,37);await visible(first,37);const beforeSwap=await visible(second,64),firstId=taskFor(await state(),first).id,secondId=taskFor(await state(),second).id;
   await setPair(second,first);await visible(second,64);const swapped=await visible(first,37);await ownership(swapped,[[first,37],[second,64]]);assert.equal(swapped.panes.find(p=>p.tabId===first.id).pane,'p2');assert.equal(swapped.panes.find(p=>p.tabId===second.id).pane,'p1');assert.equal(taskFor(await state(),first).id,firstId);assert.equal(taskFor(await state(),second).id,secondId);facts.ownershipSwap={before:beforeSwap,after:swapped,capture:await capture('mouse-628-progress-owner-swap',swapped)};
   await setPair(hidden,second);const shownHidden=await visible(hidden,22);assert.ok(!shownHidden.allPillTabs.includes(first.id));assert.equal(shownHidden.panes.find(p=>p.tabId===hidden.id).pill.id,hiddenTask.id);assert.equal(taskFor(await state(),first).id,firstId);facts.hiddenTasks.revealed=shownHidden;await setPair(first,second);await visible(first,37);
@@ -132,3 +199,4 @@ module.exports=async({app,win,browser,store,privateMode,globalCapture,nativeInpu
  }
  assert.equal(facts.rows.length,4);assert.ok(facts.restored);assert.ok(facts.noraHold&&facts.ownershipSwap&&facts.explicitPriority&&facts.privacy);console.log('MOUSE_628_PER_PANE_PROGRESS_NATIVE_PASS');
 };
+module.exports.liveProgressNora=liveProgressNora;
