@@ -8,7 +8,7 @@
 
 Mac source e5c7d8a/run47779692131: весь source/native SUCCESS. Publisher e7189de4/[47783699273/1](https://github.com/jeep-jim/OSMINOG-Releases/actions/runs/47783699273):5/5 SUCCESS. Чистая установка,63→64, кнопка Update, independent readers, полные GitHub/site GET и HEAD/Range PASS. Release472043820; feed13ed6ddd. [DMG](https://mouse.black/downloads/Mouse-Browser-6.0.64-mac-arm64.dmg). Ad-hoc; физический Mac не проверен.
 
-Windows65 `4d86b4ff`/[48352264935/1](https://github.com/jeep-jim/OSMINOG/actions/runs/48352264935) FAILURE: retained638 пропустил SVG;631/637 PASS. Исправляется сборщик; выпуск после Mac65. [Source12](https://github.com/jeep-jim/OSMINOG/blob/4d86b4ffd93dd503b8d2bba33dea180ff0e7c1e3/docs/desktop/2026-12-09-mouse665-windows-source12.md).
+Windows65 `23b84d6a`/[48362535802/1](https://github.com/jeep-jim/OSMINOG/actions/runs/48362535802) выполняется. [Source13](https://github.com/jeep-jim/OSMINOG/blob/23b84d6a4844823675c6d775ade2205f74dd4476/docs/desktop/2026-12-10-mouse665-windows-source13.md): collector учитывает видимые SVG; исходный12 FAIL сохранён,631/637 PASS. Выпуск после Mac65.
 
 [Предыдущий Mac63](docs/desktop/2026-12-07-macos-input-correction-stability.md).
 
