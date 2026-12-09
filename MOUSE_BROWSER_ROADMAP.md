@@ -1,14 +1,14 @@
 # Mouse — рабочая сводка
 
-08.12.2026 KRAT. **Поручение65: сохранять вход/страницы/пароли; исправить fullscreen, вкладки, превью, жесты и Дом; раздельные температуры; убрать счётчик блокнота; граница «+»; свайп — в свою комнату; постоянная кнопка плагинов и Google Переводчик по умолчанию; выпустить Mac→Windows.** [Задача65](docs/desktop/2026-12-08-mouse665-session-vault-fullscreen.md). Публичные Mac64/Win56 сохранены; отдельный Windows64 не публиковать.
+09.12.2026 KRAT. **Поручение65: сохранять вход/страницы/пароли; исправить fullscreen, вкладки, превью, жесты и Дом; раздельные температуры; убрать счётчик блокнота; граница «+»; свайп — в свою комнату; постоянная кнопка плагинов и Google Переводчик по умолчанию; выпустить Mac→Windows.** [Задача65](docs/desktop/2026-12-08-mouse665-session-vault-fullscreen.md). Публичные Mac64/Win56 сохранены; отдельный Windows64 не публиковать.
 
-- Mac65 Source23 `67e63a3c`/[48194013826/1](https://github.com/jeep-jim/OSMINOG/actions/runs/48194013826) IN_PROGRESS. Source22: notebook FAIL до клика. [Исправление](https://github.com/jeep-jim/OSMINOG/blob/67e63a3cfeb737cd70013d3ea81b7caa2be44fa5/docs/desktop/2026-12-09-mouse665-source23-native-drag.md). Pin NOT_READY; Win tree`1afb60f8` сохранено.
+- Mac65 Source24 `94ff9044`/[48196421775/1](https://github.com/jeep-jim/OSMINOG/actions/runs/48196421775) IN_PROGRESS. [Native observers](https://github.com/jeep-jim/OSMINOG/blob/94ff9044085b86e574362dada72558649357c6d9/docs/desktop/2026-12-09-mouse665-source24-native-observers.md). Source22 FAIL; Source23 native IN_PROGRESS. Pin NOT_READY.
 
 **Опубликованный Mac64 и сохранённая подготовка Windows64.** [Mac: изменения и проверки](docs/desktop/2026-12-07-macos-colors-capture-extensions.md), [audit](docs/desktop/evidence/mouse664-macos-publication.json), [Windows: перенос и история](docs/desktop/2026-12-07-windows64-parity.md).
 
 Mac source e5c7d8a/run47779692131: весь source/native SUCCESS. Publisher e7189de4/[47783699273/1](https://github.com/jeep-jim/OSMINOG-Releases/actions/runs/47783699273):5/5 SUCCESS. Чистая установка,63→64, кнопка Update, independent readers, полные GitHub/site GET и HEAD/Range PASS. Release472043820; feed13ed6ddd. [DMG](https://mouse.black/downloads/Mouse-Browser-6.0.64-mac-arm64.dmg). Ad-hoc; физический Mac не проверен.
 
-Windows65: source `f9448d9d`, review `98a35bc9`. [Продолжение](docs/desktop/evidence/mouse665-windows-final-activation-map.md). Native PENDING; Win56.
+Windows65: prepared tree `2ae40908`, review `98a35bc9`. [Продолжение](docs/desktop/evidence/mouse665-windows-final-activation-map.md). Native PENDING; Win56.
 
 [Предыдущий Mac63](docs/desktop/2026-12-07-macos-input-correction-stability.md).
 
