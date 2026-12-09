@@ -205,7 +205,10 @@ globalThis.createMouseDesktopUI=({N,model:m,preferences,switchDesktop,returnToGr
     tray.hidden=false;content.inert=true;tray.showModal();
    }
    tray.focus({preventScroll:true});button.setAttribute('aria-expanded','true');
-   render(m.state.desktops||state);const done=await motion.open();if(done&&ticket===epoch)void refreshPreviews(ticket);
+   // The live ACK has already laid out and masked the unchanged native pages.
+   // Room cards need their own geometry, not a second workspace layout during
+   // the first animation commit. Other renders keep their normal layout work.
+   render(m.state.desktops||state,{nativeLayout:!livePresentation});const done=await motion.open();if(done&&ticket===epoch)void refreshPreviews(ticket);
   }catch(error){await close({immediate:true}).catch(()=>{});status(error.message);}finally{if(ticket===epoch)opening=false;}
  }
  function clearPreviewDOM(){previewState=null;tray.querySelector('.desktop-list').replaceChildren();peek.querySelector('.desk-peek-image').replaceChildren();peek.querySelector('.desk-peek-tabs').replaceChildren();}
@@ -222,7 +225,7 @@ globalThis.createMouseDesktopUI=({N,model:m,preferences,switchDesktop,returnToGr
  tray.addEventListener('cancel',e=>{e.preventDefault();if(peekId)closePeek();else void close();});
  tray.addEventListener('close',()=>{if(tray.open||opening)return;epoch++;finishClose();});
  async function choose(id,add=false){try{if(!await close({immediate:true}))return;await switchDesktop(id,add);render(m.state.desktops);}catch(error){status(error.message)}}
- function render(next){
+ function render(next,{nativeLayout=true}={}){
   if(!next)return;state={...next,items:next.items.map(d=>{if(!d.active)return d;const tabs=MouseTabOrder.ordered(m.state.tabs||[],m.tabOrder),placed=new Set([...Object.values(m.slots).filter(id=>tabs.some(t=>t.id===id&&t.lane!=='side')),...(m.aiOpen?[m.aiId,m.aiPreviewId].filter(id=>tabs.some(t=>t.id===id)):[])]);return{...d,tree:m.tree,slots:m.slots,aiOpen:m.aiOpen,aiId:m.aiId,count:tabs.length,paneCount:placed.size,hiddenCount:tabs.length-placed.size,tabs:tabs.map(t=>({...t,placed:placed.has(t.id)}))};})};const unseen=state.items.filter(d=>!d.active).reduce((sum,d)=>sum+d.unread,0),badge=button.querySelector('.desktop-total-badge');badge.hidden=N.platform==='darwin'||!unseen;setText(badge,unseen>99?'99+':String(unseen));button.title=wordsForMac('Рабочие столы')+(N.platform!=='darwin'&&unseen?' · Непрочитано по счётчикам сайтов: '+unseen:'');history.render(state);if(tray.hidden)return;
   nameText(tray.querySelector('.desk-current-name'),state.items.find(d=>d.active));const list=tray.querySelector('.desktop-list'),existing=new Map([...list.children].map(e=>[e.dataset.desk,e])),wanted=new Set();
   for(let index=0;index<state.items.length;index++){
@@ -233,7 +236,7 @@ globalThis.createMouseDesktopUI=({N,model:m,preferences,switchDesktop,returnToGr
    if(list.children[index]!==tile)list.insertBefore(tile,list.children[index]||null);
   }
   for(const [id,node]of existing)if(!wanted.has(id))node.remove();
-  tray.querySelector('#desk-add').disabled=!state.items.some(d=>d.count===0);for(const el of tray.querySelectorAll('[data-mode]')){el.setAttribute('aria-pressed',String(el.dataset.mode===m.mode));}if(peekId)drawPeek();shapeBurrow();layout();
+  tray.querySelector('#desk-add').disabled=!state.items.some(d=>d.count===0);for(const el of tray.querySelectorAll('[data-mode]')){el.setAttribute('aria-pressed',String(el.dataset.mode===m.mode));}if(peekId)drawPeek();shapeBurrow();if(nativeLayout)layout();
  }
  for(const mode of MouseModes.modes){const b=make('button','desk-mode');b.type='button';b.dataset.mode=mode.id;b.title=mode.hint;b.setAttribute('aria-pressed','false');b.append(MouseDesktopPreview.icon(mode),make('strong','',mode.name));const diagram=make('span','desk-preview');MouseDesktopPreview.render(diagram,{tree:mode.tree,count:mode.sites.length},{tree:mode.tree});b.append(diagram);b.onclick=async()=>{b.disabled=true;try{await applyMode(mode.id);previewState=null;render(m.state.desktops);await refreshPreviews();}catch(error){status(error.message)}finally{b.disabled=false}};tray.querySelector('.desk-mode-list').append(b);}
  button.onclick=open;tray.querySelector('#desks-close').onclick=close;tray.querySelector('#desk-add').onclick=()=>choose('',true);modeButton.onclick=()=>showModes(!modesOpen);peek.querySelector('.desk-preview-close').onclick=closePeek;peek.querySelector('.desk-preview-go').onclick=()=>choose(peekId);

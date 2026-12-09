@@ -54,6 +54,19 @@ function validateObservation(ui,{kind,state,id,otherId,origin,epoch}){
  assert.ok(tab.icon?.complete&&/^data:image\/png;base64,/.test(tab.icon.source)&&tab.icon.source.length<=180000,'Actual decoded favicon uses its bounded owned data URI');
  return tab;
 }
+function observationFailure(ui,row,error){
+ const text=(value,max=256)=>typeof value==='string'?value.slice(0,max):value,rect=value=>value?Object.fromEntries(['x','y','width','height'].map(key=>[key,value[key]])):null;
+ const control=value=>value?{bounds:rect(value.bounds),color:text(value.color),rgba:value.rgba?.slice(0,4),background:text(value.background),backgroundRGBA:value.backgroundRGBA?.slice(0,4),image:text(value.image),opacity:value.opacity,visible:value.visible,hovered:value.hovered,disabled:value.disabled}:null;
+ const ids=[row.id,row.otherId,ui.tabs?.find(tab=>!tab.active&&tab.id!==row.otherId)?.id].filter(Boolean);
+ return{at:Date.now(),failure:{name:text(error.name,80),message:text(error.message,1024)},ui:{theme:ui.theme,choice:ui.choice,density:ui.density,activeId:text(ui.activeId),desktopId:text(ui.desktopId),epoch:text(ui.epoch),
+  tabs:(ui.tabs||[]).filter(tab=>ids.includes(tab.id)).slice(0,3).map(tab=>({id:text(tab.id),active:tab.active,hovered:tab.hovered,bounds:rect(tab.bounds),source:text(tab.source),inkMode:text(tab.inkMode),accentEpoch:text(tab.accentEpoch),surface:text(tab.surface),ink:text(tab.ink),hover:text(tab.hover),background:text(tab.background),backgroundRGBA:tab.backgroundRGBA?.slice(0,4),image:text(tab.image),rgba:tab.rgba?.slice(0,4),opacity:tab.opacity,title:control(tab.title),close:control(tab.close)})),
+  models:(ui.models||[]).filter(model=>[row.id,row.otherId].includes(model.id)).slice(0,2).map(model=>({id:text(model.id),url:text(model.url,2048),siteColorEpoch:model.siteColorEpoch,siteColorPending:model.siteColorPending,siteThemeColor:text(model.siteThemeColor),siteFaviconReady:model.siteFaviconReady}))}};
+}
+async function waitForObservation({row,read,until,label}){
+ let last;
+ try{return await until(async()=>{const ui=await read();try{validateObservation(ui,row);return ui;}catch(error){last=observationFailure(ui,row,error);return null;}},label);}
+ catch(error){if(last)row.lastObservation=last;throw error;}
+}
 function samplePoints(tab,viewport,width,height){
  const sx=width/viewport.width,sy=height/viewport.height,r=tab.bounds;assert.ok(sx>=.25&&sx<=4&&Math.abs(sx-sy)<=1/Math.min(viewport.width,viewport.height));
  assert.ok(r.width>=36&&r.height>=24&&r.x>=0&&r.x+r.width<=viewport.width);
@@ -123,15 +136,15 @@ module.exports=async function siteAccent({mode,win,browser,js,click,until,native
    for(const kind of KINDS){
     const id=ids[kind],otherId=ids[kind==='theme'?'favicon':'theme'];await ownClick('.tab-item[data-tab="'+id+'"] .tab-title');
     for(const state of STATES){const row={theme,kind,state,id,otherId,origin};proof.cases.push(row);row.pointer=await move(state==='close-hover'?'.tab-item[data-tab="'+id+'"] .tab-close':null);
-     row.ui=await until(async()=>{const ui=await read();try{validateObservation(ui,row);return ui;}catch{return null;}},'actual committed site color and pointer state');row.epoch=row.ui.models.find(t=>t.id===id).siteColorEpoch;row.page=await pageIdentity(id);await capture(row);
+     row.ui=await waitForObservation({row,read,until,label:'actual committed site color and pointer state'});row.epoch=row.ui.models.find(t=>t.id===id).siteColorEpoch;row.page=await pageIdentity(id);await capture(row);
     }
    }
-   await ownClick('.tab-item[data-tab="'+ids.theme+'"] .tab-title');await move(null);const back={theme,kind:'theme',state:'idle',id:ids.theme,otherId:ids.favicon,origin};back.ui=await until(async()=>{const ui=await read();try{validateObservation(ui,back);return ui;}catch{return null;}},'original green tab reselected');(proof.returns??=[]).push(back);
+   await ownClick('.tab-item[data-tab="'+ids.theme+'"] .tab-title');await move(null);const back={theme,kind:'theme',state:'idle',id:ids.theme,otherId:ids.favicon,origin};(proof.returns??=[]).push(back);back.ui=await waitForObservation({row:back,read,until,label:'original green tab reselected'});
   }
   const id=ids.theme,before=await pageIdentity(id),beforeUI=await read(),eventStart=proof.events.length;
   await js('MouseNative.browser("navigate",'+JSON.stringify({id,url:origin+ROUTES.favicon})+')');
   const row=proof.sameOrigin={kind:'favicon',state:'idle',id,otherId:ids.favicon,origin,before,beforeEpoch:beforeUI.models.find(t=>t.id===id).siteColorEpoch,eventStart};
-  row.ui=await until(async()=>{const ui=await read();try{validateObservation(ui,row);return ui;}catch{return null;}},'same-origin unchanged favicon survives a real document replacement');row.after=await pageIdentity(id);row.eventEnd=proof.events.length;
+  row.ui=await waitForObservation({row,read,until,label:'same-origin unchanged favicon survives a real document replacement'});row.after=await pageIdentity(id);row.eventEnd=proof.events.length;
   assert.equal(row.after.webContentsId,before.webContentsId);assert.notEqual(row.after.page.timeOrigin,before.page.timeOrigin);assert.ok(row.ui.models.find(t=>t.id===id).siteColorEpoch>row.beforeEpoch);assert.equal(proof.events.slice(eventStart).filter(e=>e.id===id&&e.event==='page-favicon-updated').length,0,'The identical native favicon URL set was actually deduplicated');
  }catch(error){primaryError=error;proof.failure={name:error.name,message:error.message};}
  finally{
@@ -146,4 +159,4 @@ module.exports=async function siteAccent({mode,win,browser,js,click,until,native
  }
  if(primaryError)throw primaryError;assert.equal(proof.eventsDropped||0,0);proof.passed=true;await persist();return proof;
 };
-module.exports.fixtures={THEMES,KINDS,STATES,COLORS,ROUTES,contrast,composite,observe,originalState,headerSetupState,prepareHeader,validateObservation,samplePoints,comparePixels};
+module.exports.fixtures={THEMES,KINDS,STATES,COLORS,ROUTES,contrast,composite,observe,originalState,headerSetupState,prepareHeader,validateObservation,observationFailure,waitForObservation,samplePoints,comparePixels};

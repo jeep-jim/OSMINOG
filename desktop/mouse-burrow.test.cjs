@@ -500,20 +500,28 @@ test('only the existing live native presentation passes its opening prerequisite
 });
 
 test('live Nora renders the current rooms once after native acknowledgement and starts before previews',async()=>{
- const source=fs.readFileSync(require.resolve('./mouse/desktops.js'),'utf8'),start=source.indexOf(' async function open(){'),end=source.indexOf('\n function clearPreviewDOM',start);
- for(const outcome of ['ready','cancelled','refused']){
-  const calls=[],tray={hidden:true,open:false,focus(){}},content={inert:true};let finishMotion,acknowledge;
-  const initial={items:[{id:'before'}]},current={items:[{id:'after'}]},nativeReady=new Promise(resolve=>{acknowledge=resolve;});
-  const ctx={opening:false,epoch:0,livePresentation:true,beforeOpen:null,gesture:{ready:Promise.resolve()},tray,content,button:{setAttribute(){}},m:{state:{desktops:initial}},state:{items:[]},
+ const source=fs.readFileSync(require.resolve('./mouse/desktops.js'),'utf8'),start=source.indexOf(' async function open(){'),end=source.indexOf('\n function clearPreviewDOM',start),renderStart=source.indexOf(' function render('),renderEnd=source.indexOf('\n for(const mode of MouseModes.modes)',renderStart);
+ // Execute the actual room renderer too: a render spy previously hid its
+ // trailing workspace layout, which competed with the first animation frame.
+ const node=(tag,cls='',text='')=>({tag,className:cls,textContent:text,dataset:{},children:[],setAttribute(name,value){this[name]=String(value);},append(...items){for(const item of items){item.remove();item.parent=this;this.children.push(item);}},insertBefore(item,before){item.remove();item.parent=this;const at=this.children.indexOf(before);this.children.splice(at<0?this.children.length:at,0,item);},remove(){if(this.parent){this.parent.children.splice(this.parent.children.indexOf(this),1);this.parent=null;}},querySelector(selector){for(const child of this.children){if(child.className.split(' ').includes(selector.slice(1)))return child;const found=child.querySelector(selector);if(found)return found;}return null;}});
+ for(const platform of ['darwin','win32'])for(const outcome of ['ready','cancelled','refused']){
+  const calls=[],list=node('div'),badge=node('span'),label=node('strong'),add=node('button'),content={inert:true},button=node('button');button.querySelector=()=>badge;
+  const tray={hidden:true,open:false,focus(){},querySelector:selector=>({'.desktop-list':list,'.desk-current-name':label,'#desk-add':add})[selector],querySelectorAll:()=>[]};let finishMotion,acknowledge;
+  const initial={items:[{id:'before'}]},current={items:[{id:'after',name:'Fresh room',active:true,unread:0,count:0}]},nativeReady=new Promise(resolve=>{acknowledge=resolve;});
+  const ctx={N:{platform},opening:false,epoch:0,livePresentation:true,beforeOpen:null,gesture:{ready:Promise.resolve()},tray,content,button,m:{state:{desktops:initial,tabs:[]},slots:{},tree:{id:'p1'},tabOrder:[]},state:{items:[]},peekId:'',
+   make:node,MouseTabOrder:{ordered:tabs=>tabs},MouseDesktopPreview:{render:(target,room)=>{target.textContent=room.name;calls.push('card '+room.id);}},enriched:room=>room,roomName:room=>room?.name||'',wordsForMac:text=>text,localized:text=>text,outsideCaption:()=>'',caption:()=>'',nameText:(target,room)=>{target.textContent=room?.name||'';},nameAttribute:(target,name,value)=>target.setAttribute(name,value),setText:(target,text)=>{target.textContent=text;},history:{render:()=>calls.push('render')},shapeBurrow:()=>calls.push('geometry'),
    backdrop:{show(){calls.push('capture');throw Error('The live entry must never capture');}},showLive:async(dialog,{isCurrent})=>{assert.equal(isCurrent(),true);assert.equal(dialog,tray);calls.push('native-live-request');const ready=await nativeReady;if(ready&&isCurrent()){calls.push('native-live-ack');tray.open=true;return true;}return false;},
-   motion:{open:()=>{calls.push('motion');return new Promise(resolve=>{finishMotion=resolve;});}},render:value=>{assert.equal(value,current,'Opening uses room state received during the native acknowledgement');calls.push('render');},layout:()=>calls.push('layout'),refreshPreviews:()=>calls.push('preview'),close:async()=>{},status:message=>{throw Error(message);}};
-  vm.createContext(ctx);vm.runInContext(source.slice(start,end)+';globalThis.testOpen=open;',ctx);const opened=ctx.testOpen();await new Promise(setImmediate);
+   motion:{open:()=>{calls.push('motion');return new Promise(resolve=>{finishMotion=resolve;});}},layout:()=>calls.push('layout'),refreshPreviews:()=>calls.push('preview'),close:async()=>{},status:message=>{throw Error(message);}};
+  vm.createContext(ctx);vm.runInContext(source.slice(start,end)+source.slice(renderStart,renderEnd)+';globalThis.testOpen=open;globalThis.testRender=render;',ctx);const opened=ctx.testOpen();await new Promise(setImmediate);
   assert.equal(tray.hidden,false);assert.equal(tray.open,false);assert.equal(content.inert,true);assert.deepEqual(calls,['native-live-request'],'No duplicated room render or layout competes with the native compositor acknowledgement');
   ctx.m.state.desktops=current;if(outcome==='cancelled')ctx.epoch++;acknowledge(outcome!=='refused');await new Promise(setImmediate);
   if(outcome!=='ready'){await opened;assert.deepEqual(calls,['native-live-request'],'A cancelled or refused native presentation cannot start rendering or motion');continue;}
   assert.equal(tray.open,true);assert.equal(calls.filter(call=>call==='render').length,1);assert.ok(calls.indexOf('native-live-ack')<calls.indexOf('render'));assert.ok(calls.indexOf('render')<calls.indexOf('motion'));
+  assert.equal(list.children.length,1);assert.equal(list.children[0].dataset.desk,'after');assert.equal(list.querySelector('.desk-name').textContent,'Fresh room','Opening renders the latest room received during the native acknowledgement');
+  assert.equal(calls.filter(call=>call==='geometry').length,1);assert.equal(calls.includes('layout'),false,'The acknowledged live opening must not schedule another native workspace layout');
   assert.equal(calls.includes('capture'),false);assert.equal(calls.includes('preview'),false,'thumbnail IPC cannot delay the first moving frame');
   finishMotion(true);await opened;assert.equal(calls.at(-1),'preview');assert.equal(ctx.opening,false);
+  ctx.testRender(current);assert.equal(calls.at(-1),'layout','Ordinary metadata and room renders keep their native layout');
  }
 });
 
