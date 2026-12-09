@@ -2,7 +2,7 @@
 
 10.12.2026 KRAT. **Поручение65: сохранять вход/страницы/пароли; исправить fullscreen, вкладки, превью, жесты и Дом; раздельные температуры; убрать счётчик блокнота; граница «+»; свайп — в свою комнату; постоянная кнопка плагинов и Google Переводчик по умолчанию; фон активной вкладки — цвет сайта; выпустить Mac→Windows.** [Задача65](docs/desktop/2026-12-08-mouse665-session-vault-fullscreen.md). Windows64 не публиковать.
 
-- Mac65 `c3d31b54`/[48375641889/1](https://github.com/jeep-jim/OSMINOG/actions/runs/48375641889) выполняется: история подключена до восстановления вкладок. Source39 SUCCESS; publisher48363823041/2 FAIL на подсказках, публикация пропущена. Новый pin после whole SUCCESS.
+- Mac65 `62e599fe`/[48381804371/1](https://github.com/jeep-jim/OSMINOG/actions/runs/48381804371) выполняется. Source40: runner не выделен, native не запускался; полный повтор без изменения продукта. Source39 SUCCESS, его publisher FAIL; публикации нет, новый pin после whole SUCCESS.
 
 **Опубликованный Mac64 и сохранённая подготовка Windows64.** [Mac: изменения и проверки](docs/desktop/2026-12-07-macos-colors-capture-extensions.md), [audit](docs/desktop/evidence/mouse664-macos-publication.json), [Windows: перенос и история](docs/desktop/2026-12-07-windows64-parity.md).
 
