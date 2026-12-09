@@ -31,10 +31,10 @@ class LiveHomePresentation(unittest.TestCase):
             reader.verify_home_presentation(None)
 
 
-def pointer_fixture(retarget=True, kind='room'):
+def pointer_fixture(retarget=True, kind='room', precapture=False):
     """Synthetic reader control; no installed/native claim."""
     start, finish = {'x': 284, 'y': 351}, {'x': 335, 'y': 485} if kind == 'room' else {'x': 106, 'y': 351}
-    source_box = {'x': 200, 'y': 338, 'width': 168, 'height': 26}
+    source_box = {'x': 252.25, 'y': 339.5, 'width': 64.125, 'height': 22} if precapture else {'x': 200, 'y': 338, 'width': 168, 'height': 26}
     destination_box = {'x': 250, 'y': 450, 'width': 170, 'height': 70} if kind == 'room' else {'x': 40, 'y': 338, 'width': 132, 'height': 26}
     destination_id = 'desk-1' if kind == 'room' else 'destination-tab'
     source_node = {'tab': 'source-tab', 'room': '', 'tag': 'DIV', 'connected': True}
@@ -50,15 +50,26 @@ def pointer_fixture(retarget=True, kind='room'):
         fraction = min(index, 16) / 16
         point = {axis: math.floor(start[axis] + (finish[axis] - start[axis]) * fraction + .5) for axis in ('x', 'y')}
         row['posted'].append({'x': point['x'], 'y': point['y'] + 30, 'phase': 0 if index == 0 else 2 if index == 17 else 1, 'posted': True})
+        if precapture and index == 1:
+            continue  # The first native move was coalesced, as in the original failure.
         release = index == 17
+        bootstrap = index == (2 if precapture else 1)
+        outside = precapture and bootstrap
+        target = {'tab': '', 'room': '', 'tag': 'DIV', 'connected': True} if outside else destination_node if release and retarget else source_node
         row['events'].append({'type': 'pointerdown' if index == 0 else 'pointerup' if release else 'pointermove',
             'trusted': True, 'pointerId': 7, 'pointerType': 'mouse', 'isPrimary': True,
             'button': 0 if index in (0, 17) else -1, 'buttons': 0 if release else 1,
-            'source': not (release and retarget), 'sourceTab': 'source-tab', 'sourceConnected': True, 'sourceCurrent': True,
-            'captured': not (release and retarget), 'target': copy.deepcopy(destination_node if release and retarget else source_node),
-            'hit': copy.deepcopy(destination_node), **point, 'at': 1001 + index,
+            'source': not (outside or release and retarget), 'sourceTab': 'source-tab', 'sourceConnected': True, 'sourceCurrent': True,
+            'captured': index > 0 and not bootstrap and not (release and retarget), 'target': copy.deepcopy(target),
+            'hit': copy.deepcopy(target if outside else destination_node), **point, 'at': 1001 + index,
             'destination': {'kind': kind, 'id': destination_id, 'unique': True, 'connected': True, 'enabled': True,
                             'visible': True, 'bounds': copy.deepcopy(destination_box), 'hit': True, 'target': release and retarget}})
+    row['captureEvents'] = [
+        {'type': 'gotpointercapture', 'trusted': True, 'pointerId': 7, 'source': True,
+         'sourceConnected': True, 'captured': True, 'at': 1003 if precapture else 1002},
+        {'type': 'lostpointercapture', 'trusted': True, 'pointerId': 7, 'source': True,
+         'sourceConnected': True, 'captured': False, 'at': 1018 if retarget else 1019},
+    ]
     return row
 
 
@@ -105,6 +116,56 @@ class HomePointerWitness(unittest.TestCase):
             del row[key]
         row['events'] = [{key: event[key] for key in ('type', 'trusted', 'source', 'x', 'y', 'at')} for event in row['events']]
         with self.assertRaisesRegex(ValueError, 'new pointer witness'):
+            reader.verify_home_drag(row, 26884)
+
+    def test_precapture_threshold_move_requires_real_subsequent_capture(self):
+        row = pointer_fixture(retarget=False, precapture=True)
+        first = row['events'][1]
+        self.assertFalse(first['source'])
+        self.assertFalse(first['captured'])
+        self.assertGreaterEqual(first['y'], row['witness']['source']['bounds']['y'] + row['witness']['source']['bounds']['height'])
+        reader.verify_home_drag(row, 26884)
+        changes = [
+            (('captureEvents',), []), (('captureEvents', 0, 'trusted'), False),
+            (('captureEvents', 0, 'pointerId'), 8), (('captureEvents', 0, 'pointerId'), True),
+            (('captureEvents', 0, 'source'), False), (('captureEvents', 0, 'sourceConnected'), False),
+            (('captureEvents', 0, 'captured'), False), (('captureEvents', 0, 'at'), first['at'] - 1),
+            (('captureEvents', 0, 'at'), row['events'][2]['at'] + 1),
+            (('events', 1, 'trusted'), False), (('events', 1, 'pointerId'), 8),
+            (('events', 1, 'sourceCurrent'), False), (('events', 1, 'sourceConnected'), False),
+            (('events', 1, 'target', 'connected'), False), (('events', 1, 'target', 'tab'), 'foreign'),
+            (('events', 1, 'buttons'), 0), (('events', 2, 'source'), False),
+            (('events', 2, 'captured'), False), (('events', -1, 'destination', 'hit'), False),
+        ]
+        for keys, changed in changes:
+            with self.subTest(keys=keys, changed=changed):
+                negative = copy.deepcopy(row)
+                item = negative
+                for key in keys[:-1]:
+                    item = item[key]
+                item[keys[-1]] = changed
+                with self.assertRaises((RuntimeError, ValueError)):
+                    reader.verify_home_drag(negative, 26884)
+        release = copy.deepcopy(row)
+        up = release['events'][-1]
+        self.assertTrue(up['captured'])
+        up.update(source=False, target=copy.deepcopy(up['hit']))
+        up['destination']['target'] = True
+        with self.assertRaisesRegex(ValueError, 'Home captured release must target its original owner'):
+            reader.verify_home_drag(release, 26884)
+        duplicate = copy.deepcopy(row)
+        duplicate['captureEvents'].insert(1, copy.deepcopy(duplicate['captureEvents'][0]))
+        with self.assertRaisesRegex(ValueError, 'capture transition'):
+            reader.verify_home_drag(duplicate, 26884)
+
+    def test_post_release_capture_loss_can_observe_a_removed_chip(self):
+        row = pointer_fixture(retarget=False, precapture=True)
+        row['captureEvents'][-1].update(source=False, sourceConnected=False)
+        self.assertGreater(row['captureEvents'][-1]['at'], row['events'][-1]['at'])
+        reader.verify_home_drag(row, 26884)
+        # A detached owner while still pressed remains a refusal.
+        row['captureEvents'][-1]['at'] = row['events'][-1]['at'] - 1
+        with self.assertRaisesRegex(ValueError, 'pressed capture'):
             reader.verify_home_drag(row, 26884)
 
     def test_existing_full_home_reader_still_requires_transfer_and_unchanged_live_guest(self):

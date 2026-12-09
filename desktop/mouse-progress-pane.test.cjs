@@ -292,11 +292,20 @@ test('the native progress fixture selects a hidden live page task through its ow
 // Run the actual retained628 Nora boundary, actual DesktopUI open/close/getters
 // and progress renderer together. Only native View/animation adapters and DOM
 // boxes are controlled here; installed Windows owns the native acceptance.
+function productionProgressNoraMotion(){
+ const file=fs.readFileSync(path.join(__dirname,'mouse-burrow.test.cjs'),'utf8'),start=file.indexOf('function controllerFixture('),end=file.indexOf('\n\ntest(',start);
+ assert.ok(start>=0&&end>start,'The existing controller fixture loads the actual shipped burrow-motion source');
+ const create=new Function('assert','fs','vm','require',file.slice(start,end)+'\nreturn controllerFixture;')(assert,fs,vm,require);
+ return create({trace:true,livePresentation:true});
+}
 async function progressNoraPhaseFixture(options={}){
  const driver=fs.readFileSync(path.join(__dirname,'mouse-628-progress-smoke.cjs'),'utf8'),smoke={exports:{}};
  new Function('require','module',driver)(name=>name.startsWith('node:')?require(name):{},smoke);
  const platform=options.platform||'win32',version=options.version||'6.0.65',live=options.live!==false,errors=[],saved=[];let f,held=false,images=0,snapshots=[];
- const motion={active:false,goal:0,isSettled:true,prepareLive:()=>()=>{},async open(){this.goal=1;return true;},release(){this.goal=0;this.active=false;this.isSettled=true;}},tray={open:false,hidden:true,overlay:false,focus(){},contains:()=>false,showModal(){this.open=true;},close(){this.open=false;},setAttribute(){this.overlay=true;},removeAttribute(){this.overlay=false;},hasAttribute(){return this.overlay;},querySelector:()=>({replaceChildren(){}})};
+ const actualMotion=options.productionMotion?productionProgressNoraMotion():null;
+ const motion=actualMotion?Object.create(actualMotion.motion):{active:false,goal:0,isSettled:true,prepareLive:()=>()=>{},async open(){this.active=true;this.goal=1;return true;},release(){this.goal=0;this.active=false;this.isSettled=true;}};
+ if(actualMotion)motion.open=async()=>{const opened=actualMotion.motion.open();await actualMotion.warm();await actualMotion.at(actualMotion.time+300);return opened;};
+ const tray={open:false,hidden:true,overlay:false,focus(){},contains:()=>false,showModal(){this.open=true;},close(){this.open=false;},setAttribute(){this.overlay=true;},removeAttribute(){this.overlay=false;},hasAttribute(){return this.overlay;},querySelector:()=>({replaceChildren(){}})};
  const ctx={N:{platform,test:true},livePresentation:live,motion,tray,content:{inert:true},opening:false,closing:0,closeReady:true,epoch:0,chipDrag:null,peekId:'',modesOpen:false,previewState:null,beforeOpen:null,gesture:{ready:Promise.resolve()},state:{items:[]},
   button:{setAttribute(){},focus(){}},peek:{querySelector:()=>({replaceChildren(){}})},history:{hide(){}},clearChipDrag(){ctx.chipDrag=null;},closePeek(){ctx.peekId='';},showModes(value){ctx.modesOpen=value;},showPeek(){},choose(){},layout(){},render(){f?.ui.render();},refreshPreviews(){},status:message=>errors.push(message),
   backdrop:{held:()=>held,diagnostics:()=>({heldToken:held,images}),async show(){held=true;images=2;snapshots=records.map(record=>({tabId:record.id,roundBottom:'12',width:'397px',height:'464px'}));return true;},async hide(){held=false;images=0;snapshots=[];},lease(){}},
@@ -339,6 +348,17 @@ test('Windows65 progress proof observes live Nora, 37 to45 renderer paint, uncha
  assert.equal(proof.phases.during.nora.open,true);assert.equal(proof.phases.during.ui.panes[0].pill.ariaNow,'45');assert.equal(proof.phases.during.ui.panes[1].pill.ariaNow,'64');assert.equal(proof.inserted.value,90);
  assert.deepEqual(proof.phases.after.native,proof.phases.before.native);assert.equal(proof.phases.after.nora.open,false);assert.ok(f.saved.some(row=>row.noraHold.phase==='opening'&&!row.noraHold.passed));}
 });
+test('the retained progress verifier accepts the production settled-open layer lifecycle and its real release',async()=>{
+ const f=await progressNoraPhaseFixture({productionMotion:true});await f.run();const proof=f.facts.noraHold;
+ assert.equal(proof.passed,true);assert.deepEqual(f.errors,[]);
+ for(const phase of ['opened','during']){
+  assert.equal(proof.phases[phase].nora.active,true,'The actual production controller keeps its open layers active');
+  assert.equal(proof.phases[phase].nora.goal,1);assert.equal(proof.phases[phase].nora.settled,true);assert.equal(proof.phases[phase].nora.preparing,false);
+ }
+ assert.equal(proof.phases.before.nora.active,false);assert.equal(proof.phases.after.nora.active,false);assert.equal(proof.phases.after.nora.goal,0);
+ assert.ok(f.motion.diagnostics().events.some(event=>event.event==='complete'&&event.to===1),'The actual controller completed opening before live progress was verified');
+ assert.ok(f.motion.diagnostics().events.some(event=>event.event==='release'),'Closing used the actual production release');
+});
 test('the live progress proof is exclusive to Windows65; older Windows, Mac and Linux keep the exact snapshot contract',async()=>{
  for(const [platform,version]of [['win32','6.0.64'],['darwin','6.0.65'],['linux','6.0.65']]){
   const f=await progressNoraPhaseFixture({platform,version,live:false});await f.run();const proof=f.facts.noraHold;
@@ -346,7 +366,7 @@ test('the live progress proof is exclusive to Windows65; older Windows, Mac and 
  }
 });
 test('live Nora refuses missing ACK, stale paint, holds, snapshots and unsettled presentation with raw phase diagnostics',async()=>{
- const faults=[['native shell not topmost',h=>{h.root.children=[h.shell,...h.records.map(r=>r.page.view)];}],['snapshot mode',h=>{h.ctx.livePresentation=false;}],['preparing',h=>{h.ctx.opening=true;}],['unsettled',h=>{h.motion.isSettled=false;}],['active animation',h=>{h.motion.active=true;}],['native hold',h=>{h.browser.mouseSurfaceHold={token:'held'};}],['backdrop hold',h=>{h.setHeld(true);}],['floating snapshot',h=>{h.setSnapshots([{tabId:'a'}]);}],['backdrop images',h=>{h.setImages(1);}]];
+ const faults=[['native shell not topmost',h=>{h.root.children=[h.shell,...h.records.map(r=>r.page.view)];}],['snapshot mode',h=>{h.ctx.livePresentation=false;}],['preparing',h=>{h.ctx.opening=true;}],['unsettled',h=>{h.motion.isSettled=false;}],['inactive open layers',h=>{h.motion.active=false;}],['wrong open goal',h=>{h.motion.goal=0;}],['missing native overlay',h=>{h.tray.overlay=false;}],['native hold',h=>{h.browser.mouseSurfaceHold={token:'held'};}],['backdrop hold',h=>{h.setHeld(true);}],['floating snapshot',h=>{h.setSnapshots([{tabId:'a'}]);}],['backdrop images',h=>{h.setImages(1);}]];
  for(const [label,change]of faults){
   const f=await progressNoraPhaseFixture({fault(phase,host){if(phase==='opened')change(host);}});await assert.rejects(f.run(),undefined,label);assert.equal(f.facts.noraHold.passed,false,label);assert.ok(f.facts.noraHold.failed.nora,label);assert.ok(f.facts.noraHold.lastObservation.nora,label);assert.ok(f.saved.at(-1).noraHold.error,label);
  }

@@ -14,7 +14,9 @@ function liveProgressNoraReadback(){
  return{platform:MouseNative.platform,version:MouseNative.version,test:MouseNative.test,overlayAvailable:typeof MouseNative.settingsOverlay==='function',open:ui.isOpen,preparing:ui.isPreparing,presentation:ui.presentation,usesLivePages:ui.usesLivePages,holdsNative:ui.holdsNative,active:motion.active,goal:motion.goal,settled:motion.isSettled,trayOpen:tray.open,trayHidden:tray.hidden,overlay:tray.hasAttribute('data-native-page-overlay'),snapshotCount:document.querySelectorAll('.mouse-floating-snapshot').length,backdropHeld:backdrop.heldToken,backdropImages:backdrop.images};
 }
 function liveProgressNoraReady(value,open){
- return value.platform==='win32'&&value.version==='6.0.65'&&value.test===true&&value.overlayAvailable===true&&value.presentation==='live-overlay'&&value.usesLivePages===true&&value.open===open&&value.preparing===false&&value.holdsNative===false&&value.active===false&&value.goal===(open?1:0)&&value.settled===true&&value.trayOpen===open&&value.trayHidden===!open&&value.overlay===open&&value.snapshotCount===0&&value.backdropHeld===false&&value.backdropImages===0;
+ // Motion.active retains Nora's visible layers until release(); isSettled
+ // independently proves that the opening/closing animation has completed.
+ return value.platform==='win32'&&value.version==='6.0.65'&&value.test===true&&value.overlayAvailable===true&&value.presentation==='live-overlay'&&value.usesLivePages===true&&value.open===open&&value.preparing===false&&value.holdsNative===false&&value.active===open&&value.goal===(open?1:0)&&value.settled===true&&value.trayOpen===open&&value.trayHidden===!open&&value.overlay===open&&value.snapshotCount===0&&value.backdropHeld===false&&value.backdropImages===0;
 }
 function progressNoraNativeReader(win,browser,records){
  const root=win.contentView,shell=win.mouseShellView,shellWC=win.webContents,children=[...root.children],owners=records.map(record=>({record,page:record.page,view:record.page.view,clip:record.page.clipView,wc:record.page.view.webContents}));

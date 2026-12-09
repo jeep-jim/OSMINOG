@@ -96,18 +96,53 @@ function assertHomeDrag(row,pid){
  const native=point=>({x:Math.round(row.contentBounds.x+point.x*row.zoom),y:Math.round(row.contentBounds.y+point.y*row.zoom)}),a=native(row.points.a),b=native(row.points.b);
  assert.equal(row.posted?.length,18);
  row.posted.forEach((post,index)=>{const fraction=Math.min(index,16)/16,point={x:Math.round(a.x+(b.x-a.x)*fraction),y:Math.round(a.y+(b.y-a.y)*fraction)};assert.equal(post.phase,index===0?0:index===17?2:1);assert.equal(post.posted,true);assert.equal(post.x,point.x);assert.equal(post.y,point.y);});
- const events=row.events;assert.ok(Array.isArray(events)&&events.length>=3&&events.length<=80);assert.ok(Array.isArray(row.captureEvents)&&row.captureEvents.length<=20);
+ const events=row.events,captures=row.captureEvents;assert.ok(Array.isArray(events)&&events.length>=3&&events.length<=80);assert.ok(Array.isArray(captures)&&captures.length<=20);
  let clock=witness.installedAt;for(const event of events){assert.ok(['pointerdown','pointermove','pointerup'].includes(event.type));assert.ok(integer(event.at)&&event.at>=clock&&event.at<=row.readAt);clock=event.at;}
  const downs=events.filter(event=>event.type==='pointerdown'),ups=events.filter(event=>event.type==='pointerup');assert.equal(downs.length,1);assert.equal(ups.length,1);
  const down=downs[0],up=ups[0],start=events.indexOf(down),end=events.indexOf(up),moves=events.slice(start+1,end);assert.ok(end>start+1&&moves.every(event=>event.type==='pointermove'));
  assert.ok(integer(down.pointerId)&&down.pointerId>0);const pointer=down.pointerId;
  for(const event of events){assert.equal(event.trusted,true);assert.equal(event.pointerId,pointer);assert.equal(event.pointerType,'mouse');assert.equal(event.isPrimary,true);assert.ok(number(event.x)&&number(event.y));assert.equal(event.sourceTab,source[1]);assert.equal(typeof event.source,'boolean');assert.equal(typeof event.captured,'boolean');}
  for(const event of events.slice(0,start).concat(events.slice(end+1))){assert.equal(event.type,'pointermove');assert.equal(event.buttons,0);}
- for(const event of [down,...moves]){assert.equal(event.source,true);assert.equal(event.sourceCurrent,true);assert.equal(event.sourceConnected,true);assert.equal(event.target?.tab,source[1]);assert.equal(event.target.connected,true);assert.equal(event.buttons,1);}
+ // Capture is requested by the product only after a move crosses its 6px
+ // threshold. That triggering event still has its ordinary DOM hit target.
+ let captureClock=witness.installedAt,captureState=false;
+ for(const event of captures){
+  assert.ok(['gotpointercapture','lostpointercapture'].includes(event.type),'Home capture event kind');
+  assert.ok(integer(event.at)&&event.at>=captureClock&&event.at<=row.readAt,'Home capture chronology');
+  assert.equal(event.trusted,true,'Home capture must be trusted');assert.equal(event.pointerId,pointer,'Home capture pointer');
+  const acquired=event.type==='gotpointercapture';
+  assert.equal(typeof event.source,'boolean','Home capture owner observation');assert.equal(typeof event.sourceConnected,'boolean','Home capture connection observation');
+  if(acquired||event.at<up.at){assert.equal(event.source,true,'Home pressed capture owner');assert.equal(event.sourceConnected,true,'Home pressed capture owner connection');}
+  // Loss after release may follow removal of the transferred chip; keep its
+  // observed state without requiring that finished source node to stay attached.
+  assert.equal(event.captured,acquired,'Home capture state');assert.notEqual(acquired,captureState,'Home capture transition');
+  captureClock=event.at;captureState=acquired;
+ }
+ const firstCapture=captures.find(event=>event.type==='gotpointercapture');
+ if(firstCapture)assert.ok(firstCapture.at>=down.at&&firstCapture.at<=up.at&&moves.some(event=>event.at<=firstCapture.at&&Math.hypot(event.x-down.x,event.y-down.y)>=6),'Home capture must follow an observed threshold move');
+ const captureStatesAt=at=>{
+  let state=false,states;
+  for(const event of captures){if(event.at>at)break;if(event.at<at)state=event.captured;else{states??=new Set([state]);states.add(event.captured);}}
+  return states||new Set([state]);
+ };
+ // Date.now has millisecond precision: a capture event and adjacent pointer
+ // observation may share a timestamp, so retain either witnessed boundary state.
+ for(const event of events)assert.ok(captureStatesAt(event.at).has(event.captured),'Home pointer capture state must have an actual capture event');
+ for(const event of [down,...moves]){
+  assert.equal(event.sourceCurrent,true,'Home pressed pointer owner changed');assert.equal(event.sourceConnected,true,'Home pressed pointer owner detached');
+  assert.equal(event.target?.connected,true,'Home pressed pointer target detached');assert.equal(event.buttons,1,'Home pressed pointer button state');
+  if(event===down||event.source||event.captured||(firstCapture&&event.at>firstCapture.at)){
+   assert.equal(event.source,true,'Home captured pointer left its original chip owner');assert.equal(event.target.tab,source[1],'Home captured pointer target differs');
+  }else{
+   assert.ok(event.type==='pointermove'&&event.captured===false&&firstCapture&&event.at<=firstCapture.at,'Home outside move requires subsequent observed owner capture');
+   assert.notEqual(event.target.tab,source[1],'Home pre-capture target contradicts source flag');assert.deepEqual(event.target,event.hit,'Home pre-capture move must retain its actual DOM hit');
+  }
+ }
  assert.equal(down.button,0);assert.equal(up.button,0);assert.equal(up.buttons,0);assert.deepEqual(native(down),a);assert.deepEqual(native(up),b);
  let lastPost=0;for(const event of moves){const point=native(event),index=row.posted.findIndex((post,index)=>index>=Math.max(1,lastPost)&&index<=16&&post.x===point.x&&post.y===point.y);assert.ok(index>=1,'Home pointer move differs from its native path');lastPost=index;}
  const current=up.destination;assert.equal(current?.kind,destination.kind);assert.equal(current.id,destination.id);for(const key of ['unique','connected','enabled','visible','hit'])assert.equal(current[key],true);assert.equal(typeof current.target,'boolean');assert.ok(inside(up,current.bounds));
  const key=destination.kind==='tab'?'tab':'room';assert.equal(up.hit?.[key],destination.id);assert.equal(up.hit.connected,true);assert.equal(up.target?.connected,true);
+ if(up.captured)assert.equal(up.source,true,'Home captured release must target its original owner');
  if(up.source){assert.equal(up.sourceCurrent,true);assert.equal(up.sourceConnected,true);assert.equal(up.target.tab,source[1]);assert.equal(current.target,false);}
  else{assert.equal(current.target,true);assert.equal(up.target[key],destination.id);assert.notEqual(up.target.tab,source[1]);}
 }
@@ -216,7 +251,7 @@ module.exports=async function homeSmoke({app,win,browser,desktopService,libraryS
   const afterNotification=await snapshot();assert.equal(afterNotification.active,target);assert.deepEqual(afterNotification.ids,beforeNotification.ids);assert.deepEqual(afterNotification.members,beforeNotification.members);assert.deepEqual(afterNotification.layouts,beforeNotification.layouts);assert.deepEqual(afterNotification.pages,beforeNotification.pages);
   facts.notification={id:moved,room:target,title:notificationTitle,actualGuestTitle:await notified.view.webContents.executeJavaScript('document.title'),selector:notificationSelector,view:notification,before:beforeNotification,after:afterNotification};
   await inspectContext('.pane[data-pane="p0"] .pane-icon',moved,'p1','mouse-context-layout-1');
- }catch(error){failure=error;facts.failure={name:error.name,message:error.message};try{await failureDiagnostics();}catch(diagnosticError){facts.diagnosticFailure={name:diagnosticError.name,message:diagnosticError.message};}throw error;}
+ }catch(error){failure=error;facts.failure={name:error.name,message:error.message,stack:String(error.stack||'').slice(0,8192)};try{await failureDiagnostics();}catch(diagnosticError){facts.diagnosticFailure={name:diagnosticError.name,message:diagnosticError.message};}throw error;}
  finally{
   try{
    await js('MouseTest.desktopUI.close({immediate:true})');await js('MouseTest.switchDesktop('+JSON.stringify(room)+')');
