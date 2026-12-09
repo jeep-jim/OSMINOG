@@ -1,0 +1,77 @@
+name: Read-only Mac65 source pin freezer
+on:
+  push:
+    branches: [mouse/read-only-mac65-source-pin]
+    paths:
+      - .github/workflows/mouse65-mac-source-freeze.yml
+      - tools/mouse65-mac-source-freeze.py
+      - tools/mouse65-mac-source-freeze.json
+permissions:
+  contents: read
+  actions: read
+jobs:
+  freeze:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    env:
+      GH_TOKEN: ${{ github.token }}
+      PYTHONDONTWRITEBYTECODE: "1"
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          repository: jeep-jim/OSMINOG-Releases
+          ref: 4dc2435227926661c6a6ef6becbc198687be6545
+          path: frozen-publisher
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: tools/mouse665-macos-publish.py
+      - uses: actions/checkout@v4
+        with:
+          repository: jeep-jim/OSMINOG-Releases
+          ref: fb3711fd225b45ea893ce0439b6ae7456673f106
+          path: frozen-template
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: tools/mouse665-macos-pin.json
+      - uses: actions/checkout@v4
+        with:
+          repository: jeep-jim/OSMINOG-Releases
+          ref: 9759817556043950ddabf10e691b3edf43533c1e
+          path: frozen-reader
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: tools/mouse665-windows-source-review.py
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - id: spec
+        name: Bind exact future source without downloading artifacts
+        run: >-
+          python3 -B tools/mouse65-mac-source-freeze.py --context-only
+          --root "$GITHUB_WORKSPACE" --publisher-tree "$GITHUB_WORKSPACE/frozen-publisher"
+          --template-tree "$GITHUB_WORKSPACE/frozen-template" --reader-tree "$GITHUB_WORKSPACE/frozen-reader"
+      - uses: actions/checkout@v4
+        with:
+          repository: jeep-jim/OSMINOG
+          ref: ${{ steps.spec.outputs.source }}
+          path: source
+          persist-credentials: false
+      - name: Inventory originals and invoke unchanged publisher readers
+        run: >-
+          python3 -B tools/mouse65-mac-source-freeze.py
+          --root "$GITHUB_WORKSPACE" --publisher-tree "$GITHUB_WORKSPACE/frozen-publisher"
+          --template-tree "$GITHUB_WORKSPACE/frozen-template" --reader-tree "$GITHUB_WORKSPACE/frozen-reader"
+          --source-tree "$GITHUB_WORKSPACE/source"
+          --output "$RUNNER_TEMP/mouse65-mac-source-freeze-result"
+          --work "$RUNNER_TEMP/mouse65-mac-source-freeze-work"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: mouse65-mac-source-freeze-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/mouse65-mac-source-freeze-result/
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 14
