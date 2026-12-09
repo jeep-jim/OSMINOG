@@ -19,10 +19,11 @@ UPGRADE = ROOT / 'tools/mouse665-windows-upgrade.py'
 SCRIPT = r"""
 const fs=require('node:fs'),assert=require('node:assert/strict'),crypto=require('node:crypto');
 const source=fs.readFileSync(process.argv[1],'utf8'),group=process.argv[2],pins=JSON.parse(process.argv[3]);
+const sourceRequire=require('node:module').createRequire(process.argv[1]);
 const hash=b=>crypto.createHash('sha256').update(b).digest('hex'),copy=value=>JSON.parse(JSON.stringify(value));
 const env={CI:'true',GITHUB_RUN_ID:'123456',GITHUB_RUN_ATTEMPT:'1',GITHUB_JOB:'mouse-windows-x64',GITHUB_WORKFLOW:'Mouse65 Windows UI and native',GITHUB_SHA:'a'.repeat(40)};
 function load(fakeFS=fs.promises,environment=env,implementation=source){
- const module={exports:{}},request=name=>name==='node:fs/promises'?fakeFS:name==='node:os'?{hostname:()=> 'owned-unit-host'}:require(name);
+ const module={exports:{}},request=name=>name==='node:fs/promises'?fakeFS:name==='node:os'?{hostname:()=> 'owned-unit-host'}:sourceRequire(name);
  new Function('require','module','process','console',implementation)(request,module,{platform:'win32',arch:'x64',pid:3333,env:environment},{log(){}});
  return module.exports;
 }
@@ -31,13 +32,24 @@ function check(name,fn){fn();cases.push(name);}
 function workload(version,platform='win32',arch='x64',latency=12){
  const stages=[20,50].map(total=>{
   const count=total===20?5:10,pages=Array.from({length:total},(_,index)=>({id:'page-'+total+'-'+index,index,desk:'desk-'+Math.floor(index/(total/5)),webContentsId:100+index,url:'http://127.0.0.1/page/'+index,navigationEpoch:1,identity:'owned-'+index,timeOrigin:1000+index,field:'owned text',scrollX:0,scrollY:23,cookie:'owned='+index}));
-  return{ownedPageCount:total,deskCount:5,pagesPerDesk:Array(5).fill(total/5),switchCount:count,beforePages:pages,afterPages:copy(pages),requests:pages.map(page=>({index:page.index})),metadata:pages.map(page=>({id:page.id,updates:1})),
+  const row={ownedPageCount:total,deskCount:5,pagesPerDesk:Array(5).fill(total/5),switchCount:count,beforePages:pages,afterPages:copy(pages),requests:pages.map(page=>({index:page.index})),metadata:pages.map(page=>({id:page.id,updates:1})),
    streams:Array.from({length:5},()=>({before:{chunks:[]},after:{requests:1,done:true,error:null,chunks:['one','two']},server:{requestCount:1,values:['one','two']}})),
    nora:{held:true,diagnostics:{lastCapture:{paintProof:true},lastPaint:{ready:true}}},
    switches:Array.from({length:count},(_,index)=>({sequence:index+1,from:'desk-'+index%5,to:'desk-'+(index+1)%5,visiblePageIds:pages.slice(0,4).map(page=>page.id),capture:{filename:'owned-'+total+'-'+index+'.png',sha256:'b'.repeat(64)},slide:{phase:'complete',strategy:'live',presented:true,snapshotCaptures:0,animated:false,decoded:false,borrowedHold:false},counts:{capturePage:0},surfaceCalls:[],elapsedMs:latency})),
    switchLatencyMs:api.distribution(Array(count).fill(latency)),renderer:{frames:2,longTasks:[],gaps:[16,17],gapDistribution:api.distribution([16,17])},mainEventLoopSamplesMs:[1,2],mainEventLoop:api.distribution([1,2])};
+  if(version===pins.version&&platform==='win32'){
+   const offset=total===20?0:2000,clock=(at,origin)=>({wallAt:10000+offset+at,performanceBefore:10000+offset+at-origin,performanceAfter:10000+offset+at-origin+.1,timeOrigin:origin});
+   const native=pages.map(page=>({tabId:page.id,index:page.index,desk:page.desk,webContentsId:page.webContentsId,visible:page.index<4,parentVisible:true,cachedVisible:page.index<4,attached:page.index<4}));
+   const request={event:'request',to:1,generation:3,clock:clock(102,8000)},complete={event:'complete',to:1,generation:3,clock:clock(400,8000)};request.performanceNow=request.clock.performanceBefore;complete.performanceNow=complete.clock.performanceBefore;
+   const motion={enabled:true,generation:3,goal:1,phase:'open',clock:clock(405,8000),request,complete},state=at=>({at:offset+at,native:copy(native),shellLast:true,held:false,ui:{open:true,presentation:'live-overlay',usesLivePages:true,holdsNative:false,motion:'open',snapshotCount:0,motionEvidence:{...copy(motion),clock:clock(at,8000)}}});
+   const countBefore=total===20?0:4;Object.assign(row,{startedAt:offset,elapsedMs:1200,countsBefore:{capturePage:countBefore},counts:{capturePage:4}});
+   row.nora={presentation:'live-overlay',nativeBefore:native,restored:copy(native),before:[1,1,1,1,1],after:[2,2,2,2,2],surfaceCalls:[],captureCalls:4,beforeMotion:{enabled:true,generation:2,goal:0,phase:'closed',clock:clock(100,8000)},opened:state(405),remained:state(1060),
+    captureLedger:{schema:1,source:'actual guest WebContents.capturePage',limit:64,dropped:0,closed:true,pid:2222,shellWebContentsId:2,stage:total,countBefore,countAfter:countBefore+4,start:clock(101,10000),end:clock(1061,10000),
+     records:native.slice(0,4).map((page,index)=>({sequence:index+1,clock:clock(410+index,10000),native:copy(page),activeDesk:page.desk,previewPending:true,capture:{argumentCount:2,rectangleUndefined:true,optionKeys:['stayAwake','stayHidden'],stayHidden:true,stayAwake:false}}))}};
+  }
+  return row;
  });
- return{version,platform,arch,ok:true,restored:true,renderFailures:[],budgetMs:200000,stages};
+ return{version,platform,arch,...(version===pins.version&&platform==='win32'?{pid:2222,shellWebContentsId:2}:{}),ok:true,restored:true,renderFailures:[],budgetMs:200000,stages};
 }
 function pair(){return{baseline:workload(pins.oldVersion),candidate:workload(pins.version,'win32','x64',13),platform:'win32',arch:'x64'};}
 function timing(stage,values){assert.equal(values.length,stage.switches.length);stage.switches.forEach((row,index)=>{row.elapsedMs=values[index];});stage.switchLatencyMs=api.distribution(values);}
@@ -77,7 +89,7 @@ async function main(){
    ['duplicate-request',value=>{value.candidate.stages[0].requests.push({index:0});}],
    ['metadata-stopped',value=>{value.candidate.stages[1].metadata[0].updates=0;}],
    ['stream-stopped',value=>{value.candidate.stages[1].streams[0].after.chunks=[];}],
-   ['missing-native-paint',value=>{value.candidate.stages[1].nora.diagnostics.lastCapture.paintProof=false;}],
+   ['missing-live-native-state',value=>{value.candidate.stages[1].nora.remained.ui.snapshotCount=1;}],
    ['missing-native-capture',value=>{value.candidate.stages[1].switches[0].capture=null;}],
    ['switch-screenshot',value=>{value.candidate.stages[0].switches[0].counts.capturePage=1;}],
    ['snapshot-strategy',value=>{value.candidate.stages[0].switches[0].slide.strategy='snapshot';}],

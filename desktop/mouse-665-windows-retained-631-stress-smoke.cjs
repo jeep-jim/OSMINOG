@@ -4,9 +4,54 @@ const fs=require('node:fs/promises');
 const http=require('node:http');
 const {createHash}=require('node:crypto');
 const {types}=require('node:util');
-const {createFixture,pageHTML,bounded,sleep}=require('./mouse-631-smoke-helpers.cjs');
 const {createMotionTrace,MARKER_PREFIX}=require('./mouse-smoke-trace.cjs');
 const distribution=values=>{const sorted=values.slice().sort((a,b)=>a-b);return{count:values.length,min:sorted[0]??0,p50:sorted[Math.floor((sorted.length-1)*.5)]??0,p95:sorted[Math.floor((sorted.length-1)*.95)]??0,max:sorted.at(-1)??0};};
+
+// Observe the existing motion clock and capture calls without requesting a
+// frame or changing the post-animation preview refresh.
+function noraMotionEvidence(){
+ const value=MouseTest.desktopUI.motion.diagnostics(),current=value.current;
+ const pick=event=>event?Object.fromEntries(['event','to','generation','performanceNow','clock'].map(key=>[key,event[key]])):null;
+ return{enabled:value.enabled,generation:current.generation,goal:current.goal,phase:current.phase,clock:current.clock,
+  request:pick(value.events.findLast(event=>event.event==='request'&&event.to===1&&event.generation===current.generation)),
+  complete:pick(value.events.findLast(event=>event.event==='complete'&&event.to===1&&event.generation===current.generation))};
+}
+function createNoraCaptureLedger(count,clock=()=>{const performanceBefore=performance.now(),wallAt=Date.now(),performanceAfter=performance.now();return{wallAt,performanceBefore,performanceAfter,timeOrigin:performance.timeOrigin};}){
+ let active;
+ return{
+  begin(owner){assert.equal(active,undefined);active={schema:1,source:'actual guest WebContents.capturePage',limit:64,records:[],dropped:0,...owner,countBefore:count(),start:clock(),closed:false};return active;},
+  record(read){if(!active)return;if(active.records.length===active.limit){active.dropped++;return;}active.records.push({sequence:active.records.length+1,clock:clock(),...read()});},
+  end(){if(!active)return;active.countAfter=count();active.end=clock();active.closed=true;const value=active;active=undefined;return value;}
+ };
+}
+function assertNoraCapturePhase(nora,stage,facts){
+ const ledger=nora.captureLedger,before=nora.beforeMotion,opened=nora.opened.ui.motionEvidence,remained=nora.remained.ui.motionEvidence,request=opened.request,complete=opened.complete;
+ const integer=(value,min=0)=>Number.isSafeInteger(value)&&value>=min;
+ const clock=(value,anchor)=>{assert.ok(value&&integer(value.wallAt,1)&&['performanceBefore','performanceAfter','timeOrigin'].every(key=>Number.isFinite(value[key]))&&value.timeOrigin>0&&value.performanceBefore>=0&&value.performanceAfter>=value.performanceBefore&&value.performanceAfter-value.performanceBefore<=5,'Bounded paired actual Nora clock');if(anchor){assert.equal(value.timeOrigin,anchor.timeOrigin);assert.ok(value.performanceBefore>=anchor.performanceAfter);assert.ok(Math.max(anchor.wallAt-anchor.performanceAfter,value.wallAt-value.performanceAfter)-Math.min(anchor.wallAt+1-anchor.performanceBefore,value.wallAt+1-value.performanceBefore)<=5,'Nora clock stays bound to its observed anchor');}return value;};
+ assert.equal(ledger.schema,1);assert.equal(ledger.source,'actual guest WebContents.capturePage');assert.equal(ledger.limit,64);assert.ok(ledger.records.length<=64);
+ assert.ok(integer(facts.pid,1)&&integer(facts.shellWebContentsId,1));assert.equal(ledger.pid,facts.pid);assert.equal(ledger.shellWebContentsId,facts.shellWebContentsId);assert.equal(ledger.stage,stage.ownedPageCount);
+ assert.ok(integer(ledger.countBefore)&&integer(ledger.countAfter)&&integer(nora.captureCalls));assert.equal(ledger.countBefore,stage.countsBefore.capturePage);assert.equal(nora.captureCalls,stage.counts.capturePage);
+ assert.equal(ledger.closed,true);assert.equal(ledger.dropped,0);assert.equal(ledger.countAfter-ledger.countBefore,ledger.records.length);assert.equal(nora.captureCalls,ledger.records.length);
+ assert.equal(before.enabled,true);assert.equal(opened.enabled,true);assert.equal(remained.enabled,true);assert.equal(opened.phase,'open');assert.equal(remained.phase,'open');
+ assert.ok(integer(before.generation)&&integer(opened.generation,1)&&integer(remained.generation,1));assert.equal(before.goal,0);assert.equal(opened.goal,1);assert.equal(remained.goal,1);
+ assert.ok(request&&complete&&request.event==='request'&&complete.event==='complete'&&request.to===1&&complete.to===1);
+ assert.ok(complete.generation>before.generation);assert.equal(request.generation,complete.generation);assert.equal(opened.generation,complete.generation);assert.equal(remained.generation,complete.generation);
+ assert.deepEqual(remained.request,request);assert.deepEqual(remained.complete,complete);
+ const start=clock(ledger.start),end=clock(ledger.end,start),first=clock(before.clock),requested=clock(request.clock,first),completed=clock(complete.clock,first),last=clock(opened.clock,first),settled=clock(remained.clock,first);
+ assert.ok(Number.isFinite(stage.startedAt)&&Number.isFinite(stage.elapsedMs)&&stage.startedAt<=start.performanceBefore&&end.performanceAfter<=stage.startedAt+stage.elapsedMs);
+ assert.equal(request.performanceNow,requested.performanceBefore);assert.equal(complete.performanceNow,completed.performanceBefore);
+ assert.ok(requested.performanceAfter<=completed.performanceBefore&&completed.performanceAfter<=last.performanceBefore&&last.performanceBefore<=settled.performanceBefore);
+ assert.ok(first.wallAt<=start.wallAt+2&&start.wallAt<=requested.wallAt+2&&completed.wallAt<=end.wallAt+2&&settled.wallAt<=end.wallAt+2);
+ for(const native of nora.nativeBefore){const page=stage.beforePages.find(value=>value.id===native.tabId);assert.ok(page&&integer(native.webContentsId,1)&&integer(native.index));for(const key of ['webContentsId','index','desk'])assert.equal(native[key],page[key]);}
+ let previous=start;
+ for(const [index,row]of ledger.records.entries()){
+  const observed=clock(row.clock,start);assert.equal(row.sequence,index+1);assert.ok(previous.performanceAfter<=observed.performanceBefore&&observed.performanceAfter<=end.performanceBefore&&observed.wallAt<=end.wallAt+2);previous=observed;
+  const native=nora.nativeBefore.find(value=>value.tabId===row.native.tabId);assert.ok(native);assert.deepEqual(row.native,native);
+  for(const key of ['visible','parentVisible','cachedVisible','attached'])assert.equal(native[key],true);assert.equal(row.activeDesk,native.desk);assert.equal(row.previewPending,true);
+  assert.deepEqual(row.capture,{argumentCount:2,rectangleUndefined:true,optionKeys:['stayAwake','stayHidden'],stayHidden:true,stayAwake:false});
+  assert.ok(row.clock.wallAt>=complete.clock.wallAt,'Only post-animation owned thumbnails may capture a live page');
+ }
+}
 
 // Optional diagnostics for synchronous main-process calls in the existing
 // measured switch only. Parent spans include their children: do not sum them.
@@ -153,16 +198,18 @@ function rendererMonitorInPage(start,timelinePrefix=''){
 }
 
 module.exports=async ctx=>{
- const facts={version:ctx.app.getVersion(),platform:process.platform,arch:process.arch,source:'installed native pages and local HTTP streams',budgetMs:200000,stages:[],captures:[],renderFailures:[],restored:false,ok:false,baselineComparison:{performed:false,reason:'This process records candidate timings only. The separate mouse-636-performance.json binds both installed runs and compares their raw workloads.'}};
+ const {createFixture,pageHTML,bounded,sleep}=require('./mouse-631-smoke-helpers.cjs');
+ const facts={version:ctx.app.getVersion(),platform:process.platform,arch:process.arch,pid:process.pid,source:'installed native pages and local HTTP streams',budgetMs:200000,stages:[],captures:[],renderFailures:[],restored:false,ok:false,baselineComparison:{performed:false,reason:'This process records candidate timings only. The separate mouse-636-performance.json binds both installed runs and compares their raw workloads.'}};
  const save=()=>fs.writeFile('mouse-631-stress.json',JSON.stringify(facts,null,2)+'\n');
  let fixture,server,verificationError,cleanupError,currentStage='setup',operation='setup',interval,frameMonitorStarted=false,motionDebug,motionAttached=false,stageTimeline;
  const requests=[],streams=new Map(),restorers=[],captureCalls=[],counts={capturePage:0,getVisible:0,setVisible:0,setBounds:0,nativeCorners:0,state:0},mainGaps=[];
  const switchTimings=createSwitchTimings();
+ const noraCaptures=createNoraCaptureLedger(()=>counts.capturePage);
  let lastTick=performance.now(),liveNora=false;
  function wrap(object,name,wrapper){const original=object[name];assert.equal(typeof original,'function',name+' is callable');object[name]=wrapper(original);restorers.push(()=>{object[name]=original;});}
  function instrument(record){
   const wc=record.page.view.webContents;
-  wrap(wc,'capturePage',original=>function(...args){counts.capturePage++;return original.apply(this,args);});
+  wrap(wc,'capturePage',original=>function(...args){counts.capturePage++;noraCaptures.record(()=>({native:fixture.nativeState(record),activeDesk:fixture.bank.active,previewPending:fixture.browser.mouseDesktops.previews.pending.has(record.id),capture:{argumentCount:args.length,rectangleUndefined:args[0]===undefined,optionKeys:Object.keys(args[1]||{}).sort(),stayHidden:args[1]?.stayHidden,stayAwake:args[1]?.stayAwake}}));return original.apply(this,args);});
   for(const name of ['getVisible','setVisible','setBounds'])wrap(record.page.view,name,original=>function(...args){counts[name]++;return switchTimings.call(name,original,this,args,record.index);});
   const failure=(_event,details)=>facts.renderFailures.push({tabId:record.id,index:record.index,event:'render-process-gone',details,stage:currentStage});wc.on('render-process-gone',failure);restorers.push(()=>wc.removeListener('render-process-gone',failure));
  }
@@ -219,7 +266,7 @@ module.exports=async ctx=>{
   motionDebug=fixture.win.webContents.debugger;assert.equal(motionDebug.isAttached(),false);motionDebug.attach('1.3');motionAttached=true;
   await bounded(motionDebug.sendCommand('Emulation.setEmulatedMedia',{features:[{name:'prefers-reduced-motion',value:'no-preference'}]}),3000,'Enable stress fixture motion');
   facts.motionMedia.normal=await fixture.js('matchMedia("(prefers-reduced-motion:reduce)").matches');assert.equal(facts.motionMedia.normal,false);
-  const {browser,win,bank}=fixture,desks=bank.items.map(item=>item.id);assert.equal(desks.length,5);facts.desks=desks;
+  const {browser,win,bank}=fixture,desks=bank.items.map(item=>item.id);assert.equal(desks.length,5);facts.desks=desks;facts.shellWebContentsId=win.webContents.id;
   server=http.createServer((req,res)=>{
    const url=new URL(req.url,'http://localhost');
    if(url.pathname==='/favicon.ico'){res.writeHead(204);res.end();return;}
@@ -273,13 +320,15 @@ module.exports=async ctx=>{
     entry.capture=await fixture.captureContent('mouse-631-stress-'+target+'-switch-'+(n+1)+'.png',visible,{shellRegions:progress.regions});facts.captures.push(entry.capture.filename);await save();
    }
    operation='nora';const nativeBeforeNora=owned.map(record=>fixture.nativeState(record)),capturesBeforeNora=counts.capturePage,surfaceCallsBeforeNora=captureCalls.length;
+   const nora=row.nora={presentation:'live-overlay',nativeBefore:nativeBeforeNora,beforeMotion:await fixture.js('('+noraMotionEvidence.toString()+')()')};
+   nora.captureLedger=noraCaptures.begin({stage:target,pid:process.pid,shellWebContentsId:win.webContents.id});
    await fixture.js('MouseTest.desktopUI.open()');await fixture.until(()=>fixture.js('MouseTest.desktopUI.isOpen&&MouseTest.desktopUI.usesLivePages&&MouseTest.desktopUI.presentation==="live-overlay"&&!MouseTest.desktopUI.holdsNative&&!MouseTest.desktopUI.isPreparing&&MouseTest.desktopUI.motion.isSettled'),'Nora opens over unchanged live background streams');
-   const readNora=async()=>({at:performance.now(),ui:await fixture.js('({open:MouseTest.desktopUI.isOpen,presentation:MouseTest.desktopUI.presentation,usesLivePages:MouseTest.desktopUI.usesLivePages,holdsNative:MouseTest.desktopUI.holdsNative,motion:document.querySelector("#desktop-tray").dataset.motion,snapshotCount:document.querySelectorAll(".mouse-floating-snapshot").length})'),native:owned.map(record=>fixture.nativeState(record)),shellLast:win.contentView.children.at(-1)===win.mouseShellView,held:!!browser.mouseSurfaceHold});
-   const opened=await readNora();assert.deepEqual(opened.native,nativeBeforeNora);assert.equal(opened.shellLast,true);assert.equal(opened.held,false);assert.equal(opened.ui.snapshotCount,0);liveNora=true;
-   const noraBefore=await Promise.all(running.map(stream=>fixture.pageJS(owned.find(record=>record.id===stream.tabId),'mouse631.stream.chunks.length')));await sleep(650);
-   const noraAfter=await Promise.all(running.map(stream=>fixture.pageJS(owned.find(record=>record.id===stream.tabId),'mouse631.stream.chunks.length')));assert.ok(noraAfter.every((value,i)=>value>noraBefore[i]),'Every HTTP consumer advances while Nora displays the live native pages');
-   const remained=await readNora();assert.deepEqual(remained.native,nativeBeforeNora);assert.equal(remained.shellLast,true);assert.equal(remained.held,false);assert.equal(counts.capturePage,capturesBeforeNora);assert.equal(captureCalls.length,surfaceCallsBeforeNora);
-   row.nora={before:noraBefore,after:noraAfter,presentation:'live-overlay',nativeBefore:nativeBeforeNora,opened,remained,captureCalls:counts.capturePage-capturesBeforeNora,surfaceCalls:captureCalls.slice(surfaceCallsBeforeNora)};
+   const readNora=async()=>({at:performance.now(),ui:await fixture.js('({open:MouseTest.desktopUI.isOpen,presentation:MouseTest.desktopUI.presentation,usesLivePages:MouseTest.desktopUI.usesLivePages,holdsNative:MouseTest.desktopUI.holdsNative,motion:document.querySelector("#desktop-tray").dataset.motion,snapshotCount:document.querySelectorAll(".mouse-floating-snapshot").length,motionEvidence:('+noraMotionEvidence.toString()+')()})'),native:owned.map(record=>fixture.nativeState(record)),shellLast:win.contentView.children.at(-1)===win.mouseShellView,held:!!browser.mouseSurfaceHold});
+   const opened=nora.opened=await readNora();assert.deepEqual(opened.native,nativeBeforeNora);assert.equal(opened.shellLast,true);assert.equal(opened.held,false);assert.equal(opened.ui.snapshotCount,0);liveNora=true;
+   const noraBefore=nora.before=await Promise.all(running.map(stream=>fixture.pageJS(owned.find(record=>record.id===stream.tabId),'mouse631.stream.chunks.length')));await sleep(650);
+   const noraAfter=nora.after=await Promise.all(running.map(stream=>fixture.pageJS(owned.find(record=>record.id===stream.tabId),'mouse631.stream.chunks.length')));assert.ok(noraAfter.every((value,i)=>value>noraBefore[i]),'Every HTTP consumer advances while Nora displays the live native pages');
+   const remained=nora.remained=await readNora();noraCaptures.end();nora.captureCalls=counts.capturePage-capturesBeforeNora;nora.surfaceCalls=captureCalls.slice(surfaceCallsBeforeNora);
+   assert.deepEqual(remained.native,nativeBeforeNora);assert.equal(remained.shellLast,true);assert.equal(remained.held,false);assertNoraCapturePhase(nora,{...row,counts:{capturePage:counts.capturePage-row.countsBefore.capturePage},elapsedMs:performance.now()-row.startedAt},facts);assert.equal(captureCalls.length,surfaceCallsBeforeNora);
    liveNora=false;await fixture.js('MouseTest.desktopUI.close({immediate:true})');await fixture.until(()=>fixture.js('!MouseTest.desktopUI.isOpen&&!MouseTest.desktopUI.holdsNative'),'Nora restores the original native page ordering');row.nora.restored=owned.map(record=>fixture.nativeState(record));assert.deepEqual(row.nora.restored,nativeBeforeNora);
    row.afterNoraCapture=await fixture.captureContent('mouse-631-stress-'+target+'-after-nora.png',groups[0].slice(0,4));facts.captures.push(row.afterNoraCapture.filename);
    operation='complete-streams';row.streams=await finishStreams(running);
@@ -293,7 +342,7 @@ module.exports=async ctx=>{
    await save();
   }
   facts.surfaceCalls=captureCalls;facts.elapsedMs=performance.now()-fixture.started;
- }catch(error){verificationError=error;facts.error={message:error.message,stack:error.stack};if(error.capture)facts.failureCapture=error.capture;facts.surfaceCalls=captureCalls;await save();}
+ }catch(error){verificationError=error;noraCaptures.end();facts.error={message:error.message,stack:error.stack};if(error.capture)facts.failureCapture=error.capture;facts.surfaceCalls=captureCalls;await save();}
  finally{
   switchTimings.stop();
   clearInterval(interval);for(const stream of streams.values()){clearInterval(stream.timer);if(!stream.res.writableEnded)stream.res.end();}
@@ -311,3 +360,4 @@ module.exports=async ctx=>{
  if(verificationError)throw verificationError;if(cleanupError)throw cleanupError;
  console.log('MOUSE_631_FIFTY_TABS_FIVE_DESKTOPS_NATIVE_PASS');return facts;
 };
+module.exports.noraCaptureFixtures={noraMotionEvidence,createNoraCaptureLedger,assertNoraCapturePhase};

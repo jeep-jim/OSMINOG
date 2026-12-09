@@ -23,6 +23,22 @@ test('actual title and hovered close keep their separate unchanged contrast thre
  }
  assert.ok(F.contrast([0,0,0],[32,165,89])>=4.5);assert.ok(F.contrast([255,255,255],[188,55,55])>=4.5);
 });
+test('a failed color await records only the last bounded observed state and preserves the original timeout',async()=>{
+ const value=observation('favicon','close-hover'),timeout=Error('original fixed deadline'),row=value.case,reads=[];
+ value.ui.tabs[0].icon.source='data:image/png;base64,'+'x'.repeat(170000);
+ const first=copy(value.ui),last=copy(value.ui);first.tabs[0].close.backgroundRGBA=[255,255,255,255];last.tabs[0].close.backgroundRGBA=[220,214,211,255];last.tabs[0].close.background='rgb(220, 214, 211)';
+ const until=async(read,label)=>{assert.equal(label,'actual committed site color and pointer state');for(let i=0;i<2;i++){reads.push(await read());}throw timeout;};
+ await assert.rejects(F.waitForObservation({row,read:async()=>reads.length?last:first,until,label:'actual committed site color and pointer state'}),error=>error===timeout);
+ assert.deepEqual(reads,[null,null]);assert.match(row.lastObservation.failure.message,/Actual hovered close glyph contrast is at least3/);
+ assert.equal(row.lastObservation.ui.activeId,row.id);assert.deepEqual(row.lastObservation.ui.tabs[0].close.backgroundRGBA,[220,214,211,255]);
+ assert.equal(row.lastObservation.ui.tabs[0].close.hovered,true);assert.deepEqual(row.lastObservation.ui.tabs[0].rgba,[255,255,255,255]);
+ assert.equal(JSON.stringify(row.lastObservation).includes('base64'),false);assert.ok(Buffer.byteLength(JSON.stringify(row.lastObservation))<12000);assert.equal(row.ui,undefined);
+});
+test('color await accepts the same first valid observation without persisting prior diagnostic state',async()=>{
+ const value=observation('theme','idle'),bad=copy(value.ui);bad.models[0].siteColorPending=true;let reads=0;
+ const result=await F.waitForObservation({row:value.case,read:async()=>++reads===1?bad:value.ui,until:async read=>{assert.equal(await read(),null);return read();},label:'unchanged deadline'});
+ assert.equal(result,value.ui);assert.equal(reads,2);assert.equal(value.case.lastObservation,undefined);
+});
 test('colored native sample coordinates avoid actual text/control bounds at DPR1 and DPR2',()=>{
  const tab={bounds:{x:10,y:4,width:200,height:32},foreground:[{x:32,y:10,width:150,height:16}]};
  for(const scale of [1,2]){const points=F.samplePoints(tab,{width:800,height:600},800*scale,600*scale);assert.equal(points.length,3);assert.ok(points.every(p=>(p.x+.5)/scale>184));}

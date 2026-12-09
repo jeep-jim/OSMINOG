@@ -51,10 +51,10 @@
 
 /* Header/footer tools share the bar's surface until hovered. Tab cards and
    the native-colour window controls keep their own distinct presentation. */
-:root:is([data-platform=darwin],[data-platform=win32])[data-theme] :is(.toolbar,#statusbar) :is(button,select):not([data-window]):not(.tab-title,#desktops-button,#new-tab){
+:root:is([data-platform=darwin],[data-platform=win32])[data-theme] :is(.toolbar,#statusbar) :is(button,select):not([data-window]):not(.tab-title,#desktops-button,#new-tab,.tab-item.active[data-site-accent]>:is(.tab-close,.tab-mute)){
  background:transparent!important;box-shadow:none!important;
 }
-:root:is([data-platform=darwin],[data-platform=win32])[data-theme] :is(.toolbar,#statusbar) :is(button,select):not([data-window]):not(.tab-title,#desktops-button,#new-tab):hover{
+:root:is([data-platform=darwin],[data-platform=win32])[data-theme] :is(.toolbar,#statusbar) :is(button,select):not([data-window]):not(.tab-title,#desktops-button,#new-tab,.tab-item.active[data-site-accent]>:is(.tab-close,.tab-mute)):hover{
  background:var(--hover)!important;
 }
 :root:is([data-platform=darwin],[data-platform=win32])[data-theme] :is(.toolbar,#statusbar) :is(button,select):not([data-window]):is([aria-pressed=true],[aria-expanded=true]){color:var(--accent)}

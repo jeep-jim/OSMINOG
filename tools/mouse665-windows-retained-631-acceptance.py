@@ -477,6 +477,101 @@ def verify_switch_progress(switch, total, streams, visible):
          'stress shell pixels are not bound to the actual owning task pill')
 
 
+def verify_nora_capture_phase(facts, stage, nora, native):
+    """65 permits only owned thumbnail readback after the actual Nora motion."""
+    ledger = nora.get('captureLedger', {})
+    records = ledger.get('records')
+    need(ledger.get('schema') == 1 and type(ledger.get('schema')) is int
+         and ledger.get('source') == 'actual guest WebContents.capturePage'
+         and ledger.get('limit') == 64 and type(ledger.get('limit')) is int
+         and ledger.get('closed') is True and ledger.get('dropped') == 0
+         and type(ledger.get('dropped')) is int and isinstance(records, list) and len(records) <= 64,
+         'Nora requires the complete bounded native capture ledger')
+    need(integer(facts.get('pid'), 1) and integer(facts.get('shellWebContentsId'), 1)
+         and integer(ledger.get('pid'), 1) and integer(ledger.get('shellWebContentsId'), 1) and integer(ledger.get('stage'), 1)
+         and ledger.get('pid') == facts['pid'] and ledger.get('shellWebContentsId') == facts['shellWebContentsId']
+         and ledger.get('stage') == stage.get('ownedPageCount'), 'Nora capture ledger belongs to another native owner or stage')
+    count = nora.get('captureCalls')
+    need(integer(count) and integer(ledger.get('countBefore')) and integer(ledger.get('countAfter'))
+         and ledger['countAfter'] - ledger['countBefore'] == count == len(records)
+         and stage.get('countsBefore', {}).get('capturePage') == ledger['countBefore']
+         and stage.get('counts', {}).get('capturePage') == count,
+         'Nora capture count differs from the complete actual call interval')
+
+    def clock(value, anchor=None):
+        need(isinstance(value, dict) and integer(value.get('wallAt'), 1)
+             and all(finite(value.get(key)) for key in ('performanceBefore', 'performanceAfter', 'timeOrigin'))
+             and value['timeOrigin'] > 0 and 0 <= value['performanceBefore'] <= value['performanceAfter']
+             and value['performanceAfter'] - value['performanceBefore'] <= 5,
+             'Nora clock lacks bounded paired actual readings')
+        if anchor is not None:
+            need(value['timeOrigin'] == anchor['timeOrigin'] and value['performanceBefore'] >= anchor['performanceAfter'],
+                 'Nora clock belongs to another document or precedes its anchor')
+            low = max(anchor['wallAt'] - anchor['performanceAfter'], value['wallAt'] - value['performanceAfter'])
+            high = min(anchor['wallAt'] + 1 - anchor['performanceBefore'], value['wallAt'] + 1 - value['performanceBefore'])
+            need(low - high <= 5, 'Nora wall and monotonic clocks drifted from their actual anchor')
+        return value
+
+    start, end = clock(ledger.get('start')), clock(ledger.get('end'))
+    clock(end, start)
+    need(finite(stage.get('startedAt')) and finite(stage.get('elapsedMs'))
+         and stage['startedAt'] <= start['performanceBefore'] <= end['performanceAfter'] <= stage['startedAt'] + stage['elapsedMs'],
+         'Nora capture ledger lies outside its measured workload')
+    before = nora.get('beforeMotion', {})
+    opened = nora.get('opened', {}).get('ui', {}).get('motionEvidence', {})
+    remained = nora.get('remained', {}).get('ui', {}).get('motionEvidence', {})
+    request, complete = opened.get('request', {}), opened.get('complete', {})
+    need(before.get('enabled') is True and opened.get('enabled') is True and remained.get('enabled') is True
+         and integer(before.get('generation')) and integer(opened.get('generation'), 1)
+         and integer(remained.get('generation'), 1) and all(type(row.get('goal')) is int for row in (before, opened, remained))
+         and opened['generation'] > before['generation'] and remained.get('generation') == opened['generation']
+         and before.get('goal') == 0 and opened.get('goal') == remained.get('goal') == 1
+         and opened.get('phase') == remained.get('phase') == 'open', 'Nora capture phase is not a fresh settled opening')
+    need(isinstance(request, dict) and isinstance(complete, dict)
+         and all(type(row.get('to')) is int and integer(row.get('generation'), 1) for row in (request, complete))
+         and request.get('event') == 'request' and complete.get('event') == 'complete'
+         and request.get('to') == complete.get('to') == 1
+         and request.get('generation') == complete.get('generation') == opened['generation']
+         and remained.get('request') == request and remained.get('complete') == complete,
+         'Nora request and animation-complete do not identify the same fresh opening')
+    first = clock(before.get('clock'))
+    requested, completed = clock(request.get('clock'), first), clock(complete.get('clock'), first)
+    last, settled = clock(opened.get('clock'), first), clock(remained.get('clock'), first)
+    need(request.get('performanceNow') == requested['performanceBefore']
+         and complete.get('performanceNow') == completed['performanceBefore']
+         and requested['performanceAfter'] <= completed['performanceBefore']
+         and completed['performanceAfter'] <= last['performanceBefore'] <= settled['performanceBefore']
+         and first['wallAt'] <= start['wallAt'] + 2 and start['wallAt'] <= requested['wallAt'] + 2
+         and completed['wallAt'] <= end['wallAt'] + 2 and settled['wallAt'] <= end['wallAt'] + 2,
+         'Nora completion clock is stale or outside the observed native interval')
+    pages = {row['id']: row for row in stage.get('beforePages', [])}
+    owners = {}
+    for owner in native:
+        page = pages.get(owner.get('tabId'))
+        need(isinstance(page, dict) and integer(owner.get('webContentsId'), 1) and integer(owner.get('index'))
+             and owner.get('webContentsId') == page.get('webContentsId') and owner.get('index') == page.get('index')
+             and owner.get('desk') == page.get('desk'), 'Nora capture owner is not the measured live HTTP page')
+        owners[owner['tabId']] = owner
+    previous = start
+    for index, row in enumerate(records):
+        observed = clock(row.get('clock'), start)
+        need(row.get('sequence') == index + 1 and type(row.get('sequence')) is int
+             and previous['performanceAfter'] <= observed['performanceBefore'] <= observed['performanceAfter'] <= end['performanceBefore']
+             and completed['wallAt'] <= observed['wallAt'] <= end['wallAt'] + 2,
+             'Nora native capture happened before animation completion or outside its complete ledger')
+        previous = observed
+        owner = row.get('native', {})
+        need(isinstance(owner, dict) and owner.get('tabId') in owners and owner == owners[owner['tabId']]
+             and all(owner.get(key) is True for key in ('visible', 'parentVisible', 'cachedVisible', 'attached'))
+             and row.get('activeDesk') == owner.get('desk') and row.get('previewPending') is True,
+             'Nora thumbnail capture is not an owned visible native page pending in its preview cache')
+        call = row.get('capture', {})
+        need(isinstance(call, dict) and type(call.get('argumentCount')) is int and call.get('rectangleUndefined') is True
+             and call.get('stayHidden') is True and call.get('stayAwake') is False
+             and call == {'argumentCount': 2, 'rectangleUndefined': True, 'optionKeys': ['stayAwake', 'stayHidden'],
+                                    'stayHidden': True, 'stayAwake': False}, 'Nora thumbnail changed passive capture arguments')
+
+
 def verify_stress(read, facts):
     desks, stages = facts.get('desks'), facts.get('stages')
     need(isinstance(desks, list) and len(desks) == len(set(desks)) == 5, 'five distinct desktops are required')
@@ -537,7 +632,11 @@ def verify_stress(read, facts):
         native = nora.get('nativeBefore')
         need(isinstance(native, list) and len(native) == total and len({p.get('tabId') for p in native}) == total,
              'Nora native page identities are incomplete')
-        need(nora.get('captureCalls') == 0 and nora.get('surfaceCalls') == [] and nora.get('restored') == native,
+        if facts.get('platform') == 'win32' and facts.get('version') == '6.0.65':
+            verify_nora_capture_phase(facts, row, nora, native)
+        else:
+            need(nora.get('captureCalls') == 0, 'Nora captured native pages')
+        need(nora.get('surfaceCalls') == [] and nora.get('restored') == native,
              'Nora captured/froze native pages or failed exact restoration')
         for key in ('opened', 'remained'):
             state = nora.get(key, {}); ui = state.get('ui', {})

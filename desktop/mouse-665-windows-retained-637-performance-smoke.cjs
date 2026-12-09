@@ -42,7 +42,14 @@ function workload(report,{version,platform,arch,candidate}){
    assert.equal(stream.after.requests,1);assert.equal(stream.server.requestCount,1);assert.equal(stream.after.done,true);assert.equal(stream.after.error,null);
    assert.deepEqual(stream.after.chunks,stream.server.values);assert.ok(stream.after.chunks.length>stream.before.chunks.length);
   }
-  assert.equal(row.nora.held,true);assert.equal(row.nora.diagnostics.lastCapture.paintProof,true);assert.equal(row.nora.diagnostics.lastPaint.ready,true);
+  if(candidate&&platform==='win32'&&version==='6.0.65'){
+   const nora=row.nora,native=nora.nativeBefore;assert.equal(nora.presentation,'live-overlay');assert.equal(native.length,total);assert.equal(new Set(native.map(page=>page.tabId)).size,total);
+   assert.equal(nora.before.length,5);assert.equal(nora.after.length,5);assert.ok(nora.after.every((value,index)=>Number.isSafeInteger(value)&&Number.isSafeInteger(nora.before[index])&&value>nora.before[index]));
+   assert.deepEqual(nora.surfaceCalls,[]);assert.deepEqual(nora.restored,native);
+   for(const state of [nora.opened,nora.remained]){assert.deepEqual(state.native,native);assert.equal(state.shellLast,true);assert.equal(state.held,false);assert.equal(state.ui.open,true);assert.equal(state.ui.motion,'open');assert.equal(state.ui.presentation,'live-overlay');assert.equal(state.ui.usesLivePages,true);assert.equal(state.ui.holdsNative,false);assert.equal(state.ui.snapshotCount,0);}
+   assert.ok(Number.isFinite(nora.opened.at)&&Number.isFinite(nora.remained.at)&&nora.remained.at-nora.opened.at>=650);
+   require('./mouse-665-windows-retained-631-stress-smoke.cjs').noraCaptureFixtures.assertNoraCapturePhase(nora,row,report);
+  }else{assert.equal(row.nora.held,true);assert.equal(row.nora.diagnostics.lastCapture.paintProof,true);assert.equal(row.nora.diagnostics.lastPaint.ready,true);}
   const switchSamplesMs=row.switches.map((entry,i)=>{
    assert.equal(entry.sequence,i+1);assert.notEqual(entry.from,entry.to);assert.equal(entry.slide.phase,'complete');
    assert.equal(entry.visiblePageIds.length,4);assert.equal(new Set(entry.visiblePageIds).size,4);
