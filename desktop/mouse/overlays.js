@@ -29,7 +29,7 @@ globalThis.createMouseOverlays=({N,restore,error,prepare,preservePages})=>{
  function bind(d){if(d.dataset.overlayBound)return;d.dataset.overlayBound='true';
   d.addEventListener('close',()=>{void reconcile(release(d)).catch(()=>{});});
  }
- async function show(d,{isCurrent=()=>true}={}){
+ async function show(d,{isCurrent=()=>true,prepareContent=null}={}){
   const ticket={};opening.set(d,ticket);const owns=()=>opening.get(d)===ticket,current=()=>owns()&&d.isConnected&&isCurrent();
   if(prepare)await prepare();
   if(!current()){if(owns())opening.delete(d);return false;}
@@ -37,7 +37,14 @@ globalThis.createMouseOverlays=({N,restore,error,prepare,preservePages})=>{
   const keepPages=typeof preservePages==='function'&&(N.platform==='darwin'&&d.id==='mouse-avatar-picker'||['darwin','win32'].includes(N.platform)&&d.id==='desktop-tray');
   if(keepPages){live.add(d);d.setAttribute('data-native-page-overlay','true');}
   try{
-   if(keepPages){await publish();await preservePages();}else await publish(true);
+   if(keepPages){
+    await publish();
+    // Start the real native layout before synchronous card preparation. Calling
+    // show() alone is not that barrier: its prepare/publish awaits run first.
+    const nativeReady=Promise.resolve(preservePages());nativeReady.catch(()=>{});
+    if(current())prepareContent?.();
+    await nativeReady;
+   }else await publish(true);
    if(!current()){if(owns())await reconcile(release(d));return false;}
    if(!d.open)d.showModal();d.querySelector('input,button,[tabindex]')?.focus();opening.delete(d);return true;
   }

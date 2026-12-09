@@ -279,7 +279,8 @@ test('sampler Escape diagnosis is exact65 notebook-only, passive, identity-bound
  assert.match(source,/CGWindowListCopyWindowInfo\(kCGWindowListOptionIncludingWindow,window\)/);
  assert.match(source,/!onScreen.boolValue/);assert.match(source,/!CGRectIntersectsRect\(frame,region\)/);assert.match(source,/!\[actual isEqualToString:expected\]/);
  assert.match(source,/CGPreflightListenEventAccess\(\)/);assert.match(source,/if\(!mouseSamplerEscapeListenAllowed\)break/);
- assert.match(source,/CGEventTapCreateForPid\(observer.pid,kCGTailAppendEventTap,kCGEventTapOptionListenOnly,CGEventMaskBit\(kCGEventKeyDown\)\|CGEventMaskBit\(kCGEventKeyUp\),observeMouseSamplerEscape,&observer\)/);
+ assert.match(source,/const CGEventMask mask=click\?\(CGEventMaskBit\(kCGEventMouseMoved\)\|CGEventMaskBit\(kCGEventLeftMouseDown\)\|CGEventMaskBit\(kCGEventLeftMouseUp\)\):\(CGEventMaskBit\(kCGEventKeyDown\)\|CGEventMaskBit\(kCGEventKeyUp\)\)/);
+ assert.match(source,/CGEventTapCreateForPid\(observer.pid,kCGTailAppendEventTap,kCGEventTapOptionListenOnly,mask,observeMouseSamplerEscape,&observer\)/);
  assert.ok(source.indexOf('if(token!=mouseSamplerEscape.token)return event;')<source.indexOf('row.keyCode='),'Unrelated keys are not read into rows');
  assert.doesNotMatch(source,/CGEventTapEnable\s*\(|CGRequest\w*Access\s*\(|CGEventPost\s*\(|CGEventSetTimestamp\s*\(|CGEventSetFlags\s*\(|CGEventCreate|dispatch_async|dispatch_after|sleep\s*\(|sendEvent:|kill\s*\(|xpc_connection|kCGWindowName|kCGWindowOwnerName/);
  assert.match(source,/"tapBoundRecipientPid",observer.pid/);assert.match(source,/"sourcePid",row.sourcePid/);assert.match(source,/"targetPid",row.targetPid/);
@@ -311,4 +312,90 @@ test('the two CI Escape observers refuse coexistence in either begin order befor
  context.mouseEscapeMonitor={};assert.equal(refused(samplerGuard),true,'fullscreen first blocks sampler begin');
  assert.ok(fullscreen.indexOf(fullscreenGuard)<fullscreen.indexOf('mouseEscapeSerial++;'),'refusal occurs before assigning a fullscreen token');
  assert.ok(sampler.indexOf(samplerGuard)<sampler.indexOf('CGEventTapCreateForPid(observer.pid'),'refusal occurs before creating either sampler tap');
+});
+
+
+test('sampler click diagnosis tags only the existing point-bound posts and observes actual button state without changing input',()=>{
+ const fs=require('node:fs'),path=require('node:path');
+ const native=fs.readFileSync(path.join(__dirname,'mouse-native-menu.mm'),'utf8'),observer=fs.readFileSync(path.join(__dirname,'mouse-native/test-sampler-escape-observer.h'),'utf8');
+ const click=native.slice(native.indexOf('static napi_value testClick('),native.indexOf('static napi_value testRightClick('));
+ assert.equal(click.split('markMouseSamplerSelectionPost(event)').length-1,1);
+ assert.match(click,/for\(CGEventType type : \{kCGEventMouseMoved,kCGEventLeftMouseDown,kCGEventLeftMouseUp\}\)/);
+ assert.ok(click.indexOf('CGEventSetIntegerValueField(event,kCGMouseEventClickState,1)')<click.indexOf('markMouseSamplerSelectionPost(event)'));
+ assert.ok(click.indexOf('markMouseSamplerSelectionPost(event)')<click.indexOf('CGEventPost(kCGHIDEventTap,event)'));
+ assert.equal(click.split('CGEventPost(').length-1,1);
+ assert.doesNotMatch(click,/dispatch_(?:async|after)\s*\(|sleep\s*\(|setTimeout\s*\(|makeKey|\.focus\s*\(|CGEventSetTimestamp|CGEventSetFlags/);
+ assert.match(observer,/const bool click=std::strcmp\(action,"click"\)==0,begin=std::strcmp\(action,"begin"\)==0\|\|click/);
+ assert.match(observer,/if\(!mouseSamplerEscape.armed\|\|!mouseSamplerEscape.selectionClick\|\|!event\)return/);
+ assert.match(observer,/postClick\(mouseColorSamplerRequestSerial,CGEventGetType\(event\),point.x,point.y/);
+ assert.match(observer,/mouseSamplerEscape.phase\(serial,phase,samplerEscapeWallTime\(\),samplerEscapeUptime\(\),NSEvent.pressedMouseButtons/);
+ assert.match(observer,/CGEventSourceButtonState\(kCGEventSourceStateCombinedSessionState,kCGMouseButtonLeft\)/);
+ assert.match(observer,/boolean\(e,result,"stateObserved",row.stateObserved\);if\(row.stateObserved\)/,'unmeasured post fields are not presented as measured state');
+});
+
+test('actual sampler policy preserves Escape and bounds click correlation, point, request, routes and passive state',
+ {skip:process.platform==='win32'},()=>{
+ const fs=require('node:fs'),path=require('node:path'),os=require('node:os'),cp=require('node:child_process');
+ const policy=fs.readFileSync(path.join(__dirname,'mouse-native/sampler-escape-policy.h'),'utf8');
+ const checks=String.raw`
+#include <cassert>
+#include <limits>
+int main(){
+ MouseSamplerEscapePolicy escape;
+ assert(escape.arm(1,2,100,200,1000));
+ assert(!escape.selectionClick&&escape.postClick(2,5,88,193,0,1,1000,1001)==0);
+ assert(escape.post(2,10,53,0,11,1001,1001)==1);
+ assert(escape.post(2,11,53,0,12,1002,1002)==1);
+ assert(escape.post(2,11,53,0,13,1003,1003)==0&&escape.extraPost==1&&escape.postCount==2);
+ MouseSamplerEscapeRow key;key.type=10;key.keyCode=53;key.timestamp=11;key.sourcePid=100;key.targetPid=200;
+ assert(escape.observe(1,2,1,key,1004));
+ assert(std::string(escape.classification(1,key))=="observed-bound-route");
+ auto badKey=key;badKey.keyCode=0;assert(!escape.observe(1,2,1,badKey,1005)&&escape.taggedOtherKey==1);
+ assert(escape.expires==16001&&escape.live(2,16001)&&!escape.live(2,16002));
+
+ MouseSamplerEscapePolicy click;
+ assert(!click.arm(2,3,100,100,1000,true,88,193));
+ assert(!click.arm(2,3,100,200,1000,true,std::numeric_limits<double>::quiet_NaN(),193));
+ assert(click.arm(2,3,100,200,1000,true,88,193));
+ assert(click.post(3,10,53,0,1,1000,1000)==0&&click.postCount==0);
+ assert(click.postClick(3,5,89,193,0,1,1001,1001)==0&&click.pointMismatch==1);
+ assert(click.postClick(3,1,88,193,0,1,1001,1001)==0&&click.extraPost==1);
+ for(int i=0;i<3;i++){
+  const int types[3]={5,1,2};assert(click.postClick(3,types[i],88,193,0,20+i,1002+i,1002+i)==2);
+ }
+ assert(click.postCount==3&&click.expires==16002);
+ assert(click.postClick(3,2,88,193,0,24,1005,1005)==0&&click.extraPost==2);
+ MouseSamplerEscapeRow row;row.type=1;row.timestamp=21;row.sourcePid=100;row.targetPid=200;row.screenX=88;row.screenY=193;
+ row.stateObserved=true;row.pressedMouseButtons=1;row.primaryDown=true;row.appActive=true;row.keyWindow=false;
+ assert(!click.observe(1,3,999,row,1006)&&click.eventCount[1]==0);
+ assert(click.observe(1,3,2,row,1006)&&click.eventCount[1]==1);
+ assert(std::string(click.classification(1,row))=="observed-bound-route");
+ assert(click.events[1][0].stateObserved&&click.events[1][0].primaryDown&&click.events[1][0].pressedMouseButtons==1&&!click.events[1][0].keyWindow);
+ auto differentTimestamp=row;differentTimestamp.timestamp=123456;
+ assert(std::string(click.classification(1,differentTimestamp))=="original-fields-differ");
+ auto unset=row;unset.targetPid=0;assert(click.observe(1,3,2,unset,1007));
+ assert(std::string(click.classification(1,unset))=="unknown-pid");
+ for(int kind=0;kind<6;kind++){
+  auto copy=click;auto bad=row;uint64_t request=3;double at=1008;
+  if(kind==0)bad.sourcePid=999;
+  if(kind==1)bad.targetPid=999;
+  if(kind==2)bad.screenX=87;
+  if(kind==3)bad.type=10;
+  if(kind==4)request=4;
+  if(kind==5)at=16003;
+  assert(!copy.observe(1,request,2,bad,at)&&copy.eventCount[1]==click.eventCount[1]);
+ }
+ auto bounded=click;for(int i=0;i<6;i++)assert(bounded.observe(1,3,2,row,1010+i));
+ assert(!bounded.observe(1,3,2,row,1020)&&bounded.truncated&&bounded.overflow==1);
+ click.phase(3,0,1009,1009,1,true,true,true);
+ click.phase(3,1,1010,1010,0,false,true,true);
+ click.phase(3,2,1011,1011,0,false,true,false);
+ assert(click.phaseCount==3&&click.phases[0].primaryDown&&click.phases[0].pressedMouseButtons==1);
+ assert(!click.phases[1].primaryDown&&!click.phases[2].keyWindow);
+ assert(click.live(3,16002)&&!click.live(3,16003)&&click.expired);
+}
+`;
+ const directory=fs.mkdtempSync(path.join(os.tmpdir(),'mouse-sampler-input-')),file=path.join(directory,'test.cc'),binary=path.join(directory,'test');
+ try{fs.writeFileSync(file,'#include <string>\n'+policy+checks);cp.execFileSync('c++',['-std=c++17','-Wall','-Wextra','-Werror',file,'-o',binary],{stdio:'pipe',timeout:30000});cp.execFileSync(binary,[],{stdio:'pipe',timeout:5000});}
+ finally{fs.rmSync(directory,{recursive:true,force:true});}
 });
