@@ -32,7 +32,7 @@ test('Mac fixture command keys post one guarded pair and release flags, without 
 struct Value {std::string text; bool flag=false;};
 using napi_env=void*;using napi_callback_info=void*;using napi_value=Value*;
 using CGKeyCode=unsigned short;using CGEventFlags=unsigned long long;
-struct Event {CGKeyCode code;bool down;uint64_t timestamp;CGEventFlags flags=~0ULL;int64_t tag=222,sourcePid=123,targetPid=0;};
+struct Event {CGKeyCode code;bool down;uint64_t timestamp;CGEventFlags flags=~0ULL;int64_t tag=222,sourcePid=123,targetPid=0;double x=88,y=193;};
 using CGEventRef=Event*;constexpr int napi_ok=0,kCGHIDEventTap=0;
 using CGEventTapProxy=void*;using CGEventType=int;constexpr int kCGEventTapDisabledByTimeout=1000,kCGEventTapDisabledByUserInput=1001;
 constexpr int kCGKeyboardEventKeycode=1,kCGEventSourceUserData=2,kCGEventSourceUnixProcessID=3,kCGEventTargetUnixProcessID=4;
@@ -40,6 +40,16 @@ constexpr CGEventFlags kCGEventFlagMaskCommand=1ULL<<20,kCGEventFlagMaskControl=
 MouseSamplerEscapePolicy mouseSamplerEscape;uint64_t mouseColorSamplerRequestSerial=2;double clockAt=1700000000000,uptime=100;
 struct Lifetime {bool callbackEntered=false,releaseQueued=false,releaseTurnReached=false;} mouseColorSamplerLifetime;
 bool mouseColorSamplerActive=true;
+// Scalar platform collaborators for the actual passive callback below. These
+// model Apple property reads and never claim native delivery or button state.
+struct CGPoint {double x,y;};
+struct EventState {uint64_t pressedMouseButtons=0;} NSEvent;
+struct AppState {bool active=true;} NSApp;
+struct WindowState {bool present=true,keyWindow=true;explicit operator bool()const{return present;}} mouseWindow;
+constexpr int kCGEventSourceStateCombinedSessionState=0,kCGMouseButtonLeft=0;
+bool primaryButton=false;int buttonStateReads=0,locationReads=0,keyReads=0;
+CGPoint CGEventGetLocation(CGEventRef event){locationReads++;return {event->x,event->y};}
+bool CGEventSourceButtonState(int source,int button){assert(source==kCGEventSourceStateCombinedSessionState&&button==kCGMouseButtonLeft);buttonStateReads++;return primaryButton;}
 struct Port {bool enabled=true;};struct RunLoopSource {};using CFMachPortRef=Port*;using CFRunLoopSourceRef=RunLoopSource*;
 struct MouseSamplerEscapeTap {unsigned role=0;int pid=0;CFMachPortRef tap=nullptr;CFRunLoopSourceRef source=nullptr;bool created=false,enabledAtStart=false,enabledAtStop=false,disabledTimeout=false,disabledUserInput=false;};
 MouseSamplerEscapeTap mouseSamplerEscapeTaps[2];bool mouseSamplerEscapeBegun=false,mouseSamplerEscapeStopped=true;const char* mouseSamplerEscapeStopReason="not-started";double mouseSamplerEscapeStoppedAt=0;
@@ -55,7 +65,7 @@ double samplerEscapeWallTime(){return clockAt;}double samplerEscapeUptime(){retu
 int CGEventGetType(CGEventRef event){return event->down?10:11;}
 uint64_t CGEventGetTimestamp(CGEventRef event){return event->timestamp;}
 uint64_t CGEventGetFlags(CGEventRef event){return event->flags;}
-int64_t CGEventGetIntegerValueField(CGEventRef event,int field){if(field!=kCGEventSourceUserData)sensitiveReads++;switch(field){case kCGKeyboardEventKeycode:return event->code;case kCGEventSourceUserData:return event->tag;case kCGEventSourceUnixProcessID:return event->sourcePid;case kCGEventTargetUnixProcessID:return event->targetPid;default:assert(false);return 0;}}
+int64_t CGEventGetIntegerValueField(CGEventRef event,int field){if(field!=kCGEventSourceUserData)sensitiveReads++;if(field==kCGKeyboardEventKeycode)keyReads++;switch(field){case kCGKeyboardEventKeycode:return event->code;case kCGEventSourceUserData:return event->tag;case kCGEventSourceUnixProcessID:return event->sourcePid;case kCGEventTargetUnixProcessID:return event->targetPid;default:assert(false);return 0;}}
 void CGEventSetIntegerValueField(CGEventRef event,int field,int64_t value){assert(field==kCGEventSourceUserData);event->tag=value;}
 static void markMouseSamplerEscapePost(CGEventRef event);
 Value argument,answer;bool allowed=true,postAccess=true;size_t argc=1;
@@ -130,10 +140,13 @@ int main(){
  reset("ESC");assert(mouseSamplerEscape.arm(token,2,123,456,uptime));testKey(nullptr,nullptr);
  mouseSamplerEscapeBegun=true;mouseSamplerEscapeStopped=false;mouseSamplerEscapeTaps[0]={};mouseSamplerEscapeTaps[1]={};
  for(unsigned i=0;i<2;i++){auto& tap=mouseSamplerEscapeTaps[i];tap.role=i;tap.pid=i?456:123;tap.tap=new Port;tap.source=new RunLoopSource;tap.created=tap.enabledAtStart=true;}
- Event event=posts[0];event.targetPid=456;const int before=sensitiveReads;
+ Event event=posts[0];event.targetPid=456;const int before=sensitiveReads,beforeButtons=buttonStateReads,beforeLocation=locationReads;
  event.tag=222;assert(observeMouseSamplerEscape(nullptr,10,&event,&mouseSamplerEscapeTaps[1])==&event);assert(sensitiveReads==before&&mouseSamplerEscape.eventCount[1]==0);
+ assert(buttonStateReads==beforeButtons&&locationReads==beforeLocation);
+ NSEvent.pressedMouseButtons=1;primaryButton=true;mouseWindow.keyWindow=false;
  event.tag=static_cast<int64_t>(token);event.sourcePid=0;event.targetPid=0;assert(observeMouseSamplerEscape(nullptr,10,&event,&mouseSamplerEscapeTaps[1])==&event);
  assert(mouseSamplerEscape.eventCount[1]==1&&mouseSamplerEscape.events[1][0].sourcePid==0&&mouseSamplerEscape.events[1][0].targetPid==0);
+ const auto observed=mouseSamplerEscape.events[1][0];assert(observed.stateObserved&&observed.pressedMouseButtons==1&&observed.primaryDown&&observed.appActive&&!observed.keyWindow);
  mouseSamplerEscapeTaps[1].tap->enabled=false;const int beforeDisabled=sensitiveReads;
  assert(observeMouseSamplerEscape(nullptr,kCGEventTapDisabledByTimeout,&event,&mouseSamplerEscapeTaps[1])==&event);assert(mouseSamplerEscapeTaps[1].disabledTimeout&&sensitiveReads==beforeDisabled);
  assert(observeMouseSamplerEscape(nullptr,kCGEventTapDisabledByUserInput,nullptr,&mouseSamplerEscapeTaps[1])==nullptr);assert(mouseSamplerEscapeTaps[1].disabledUserInput&&sensitiveReads==beforeDisabled);
@@ -142,6 +155,21 @@ int main(){
  for(const auto& tap:mouseSamplerEscapeTaps){assert(!tap.tap&&!tap.source);}
  clearMouseSamplerEscape("again");assert(removes==2&&portReleases==2&&std::string(mouseSamplerEscapeStopReason)=="end");
  mouseSamplerEscapeStopped=false;mouseSamplerEscapeTaps[0].tap=new Port;clearMouseSamplerEscape("unavailable");assert(removes==2&&invalidates==3&&portReleases==3&&sourceReleases==2&&mouseSamplerEscapeStopped);
+ // The same actual callback reads selection coordinates only after the tag,
+ // never a keyboard field in click mode, and returns the original CGEvent.
+ reset("ESC");assert(mouseSamplerEscape.arm(token,2,123,456,uptime,true,88,193));
+ mouseSamplerEscapeBegun=true;mouseSamplerEscapeStopped=false;NSEvent.pressedMouseButtons=0;primaryButton=false;NSApp.active=false;mouseWindow.keyWindow=false;
+ Event selected{};selected.tag=222;selected.sourcePid=123;selected.targetPid=456;selected.x=88;selected.y=193;
+ const int clicksBefore=locationReads,keysBefore=keyReads,buttonsBefore=buttonStateReads;
+ assert(observeMouseSamplerEscape(nullptr,1,&selected,&mouseSamplerEscapeTaps[1])==&selected);
+ assert(locationReads==clicksBefore&&keyReads==keysBefore&&buttonStateReads==buttonsBefore);
+ selected.tag=static_cast<int64_t>(token);
+ assert(observeMouseSamplerEscape(nullptr,1,&selected,&mouseSamplerEscapeTaps[1])==&selected);
+ assert(locationReads==clicksBefore+1&&keyReads==keysBefore&&mouseSamplerEscape.eventCount[1]==1);
+ const auto selection=mouseSamplerEscape.events[1][0];assert(selection.screenX==88&&selection.screenY==193&&selection.stateObserved&&!selection.primaryDown&&!selection.appActive&&!selection.keyWindow);
+ selected.x++;assert(observeMouseSamplerEscape(nullptr,1,&selected,&mouseSamplerEscapeTaps[1])==&selected);
+ assert(mouseSamplerEscape.eventCount[1]==1&&mouseSamplerEscape.pointMismatch==1);
+ clearMouseSamplerEscape("end");
 }
 `;
   try {
