@@ -60,7 +60,7 @@ test('Mac hints raise the existing shell over unchanged live native pages in sin
   const before=pageState(f),model=plain(f.m),clip=[...f.tabs.values()].map(page=>page.clipView);
   f.setHint(hints);await f.layout();
   assert.equal(f.nativeOverlay.opened,true);assert.equal(f.root.children.at(-1),f.shell);assert.equal(f.classes.get('quick-overlay-open'),true);
-  assert.deepEqual(f.calls.at(-1),{open:true,anchor:{x:258.5,y:105.5}});unchanged(f,before);assert.deepEqual(f.m,model);
+  assert.deepEqual(f.calls.at(-1),{open:true,passiveWheel:false,anchor:{x:258.5,y:105.5}});unchanged(f,before);assert.deepEqual(f.m,model);
   for(const [index,page]of [...f.tabs.values()].entries()){
    assert.equal(page.clipView,clip[index],'Opening hints neither reparents nor recreates a page');
    assert.ok(f.created[0].style.clipPath.includes(panelHolePath({...plain(page.captureGeometry.clip),roundBottom:12},{x:0,y:40})));
@@ -92,9 +92,9 @@ test('an older native layout ACK cannot raise hints after the current owner clos
 test('the shell uses current hint bounds after the native ACK and preserves a different open owner',async()=>{
  const f=fixture();await f.layout();const ack=f.holdNextAck();f.setHint(hints);const pending=f.layout();
  const moved=rect(520,75,490,101);f.setHint(moved);ack.resolve();await pending;
- assert.deepEqual(f.calls.at(-1),{open:true,anchor:{x:765,y:125.5}});assert.equal(f.root.children.at(-1),f.shell);
+ assert.deepEqual(f.calls.at(-1),{open:true,passiveWheel:false,anchor:{x:765,y:125.5}});assert.equal(f.root.children.at(-1),f.shell);
  f.setHint(null);const address=rect(520,75,490,220);f.setAddress(address);await f.layout();
- assert.equal(f.nativeOverlay.opened,true);assert.deepEqual(f.calls.at(-1),{open:true,anchor:{x:765,y:185}});
+ assert.equal(f.nativeOverlay.opened,true);assert.deepEqual(f.calls.at(-1),{open:true,passiveWheel:false,anchor:{x:765,y:185}});
  f.setAddress(null);f.m.settingsOpen=true;await f.layout();assert.equal(f.nativeOverlay.opened,true);assert.equal(f.classes.get('settings-overlay-open'),true);
  f.m.settingsOpen=false;await f.layout();assert.equal(f.nativeOverlay.opened,false);
 });
