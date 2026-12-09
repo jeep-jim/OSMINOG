@@ -3,27 +3,35 @@ const test=require('node:test'),assert=require('node:assert/strict');
 const Room=require('./mouse/room-tabs.js'),L=require('./mouse/layout.js'),createDOM=require('./testfixtures/mouse-account-dom.cjs');
 const vm=require('node:vm'),{prepareLiteralRoomLocale}=require('../tools/mouse-room-tabs-ui-check.cjs');
 
-test('installed drawer close retains the selected WebContents through native-view teardown',async()=>{
+test('installed drawer close waits for native teardown and the exact surviving renderer rows',async()=>{
  const fs=require('node:fs'),path=require('node:path'),source=fs.readFileSync(path.join(__dirname,'mouse-665-fullscreen-smoke.cjs'),'utf8'),browserSource=fs.readFileSync(path.join(__dirname,'browser.cjs'),'utf8');
- const begin=source.indexOf('  const last=facts.sidebar.end.rows.at(-1),target=browser.get(last.id)'),end=source.indexOf('\n  assert.deepEqual([...browser.tabs.keys()]',begin);assert.ok(begin>=0&&end>begin);
+ const begin=source.indexOf('  const last=facts.sidebar.end.rows.at(-1),target=browser.get(last.id)'),end=source.indexOf('\n  for(const [id,old]of originalPages)',begin);assert.ok(begin>=0&&end>begin);
  const closeLine=browserSource.split('\n').find(line=>line.startsWith("   case 'close':{")),destroyLine=browserSource.split('\n').find(line=>line.startsWith(' destroy(t){'));assert.ok(closeLine&&destroyLine);
- for(const mode of ['released-view','delayed-destruction','missing-destruction','foreign-current-contents','still-listed']){
-  let destroyed=false,released=false,closeCalls=0,clicks=0,polls=0;const calls=[],foreign={id:108,isDestroyed:()=>true};
-  const contents={id:107,isDestroyed:()=>destroyed,close(options){assert.deepEqual({...options},{waitForBeforeUnload:false});closeCalls++;released=true;destroyed=['released-view','still-listed'].includes(mode);}};
+ for(const mode of ['released-view','delayed-destruction','missing-destruction','foreign-current-contents','still-listed','delayed-renderer','stale-renderer','foreign-renderer']){
+  let destroyed=false,released=false,closeCalls=0,clicks=0,polls=0,reads=0;const calls=[],keys=[],foreign={id:108,isDestroyed:()=>true};
+  const contents={id:107,isDestroyed:()=>destroyed,close(options){assert.deepEqual({...options},{waitForBeforeUnload:false});closeCalls++;released=true;destroyed=['released-view','still-listed','delayed-renderer','stale-renderer','foreign-renderer'].includes(mode);}};
   // Source19's actual post-close property access was undefined. Model that
   // native-view lifetime while keeping the original WebContents object alive.
-  const view={get webContents(){return released?(mode==='foreign-current-contents'?foreign:undefined):contents;}},page={id:'outside-last',project:'owned',view},other={id:'kept-account',project:'account',view:{webContents:{id:109,isDestroyed:()=>false}}};
+  const view={get webContents(){return released?(mode==='foreign-current-contents'?foreign:undefined):contents;}},page={id:'outside-last',project:'owned',view},other={id:'kept-account',project:'account',view:{webContents:{id:109,isDestroyed:()=>false,getURL:()=>'https://account.test'}}};
   const browser={tabs:new Map([[page.id,page],[other.id,other]]),get(id){return this.tabs.get(id);},win:{contentView:{removeChildView(value){assert.equal(value,view);calls.push('detach');}}},layoutPages:new Set([page]),save(){calls.push('save');},emit(){calls.push('emit');},state(){return{ids:[...this.tabs.keys()]};}};
   browser.destroy=vm.runInNewContext('({'+destroyLine+'}).destroy');
   const close=vm.runInNewContext('(function(args){switch("close"){'+closeLine+'}})');
-  const facts={sidebar:{end:{bounds:{y:10,bottom:400},rows:[{id:page.id,close:{y:350,bottom:390}}]}}},receipt={source:'fixture-boundary',selector:'.room-tab-row[data-tab="outside-last"] .room-tab-close'};
+  const rows=[{id:other.id,close:{y:300,bottom:340}},{id:page.id,close:{y:350,bottom:390}}],facts={sidebar:{before:{rows},end:{bounds:{y:10,bottom:400},rows}}},receipt={source:'fixture-boundary',selector:'.room-tab-row[data-tab="outside-last"] .room-tab-close'};
+  let rendererRows=['delayed-renderer','stale-renderer'].includes(mode)?rows:mode==='foreign-renderer'?[rows[1]]:[rows[0]];
+  const hundredIds=[...browser.tabs.keys()],hundredPages=new Map([[other.id,{page:other,wc:other.view.webContents,url:other.view.webContents.getURL(),epoch:0}]]);
   const click=async selector=>{assert.equal(selector,receipt.selector);clicks++;close.call(browser,{id:page.id});if(mode==='still-listed')browser.tabs.set(page.id,page);return receipt;};
-  const until=async(check,label)=>{assert.equal(label,'only the native-clicked last outside tab closes');for(let n=0;n<2;n++){polls++;if(await check())return;if(mode==='delayed-destruction')destroyed=true;}throw Error('fixture close remains incomplete');};
-  const run=vm.runInNewContext('(async()=>{'+source.slice(begin,end)+'})',{facts,browser,click,until,assert});
-  if(['released-view','delayed-destruction'].includes(mode))await run();
+  const until=async(check,label,...options)=>{assert.equal(label,'only the native-clicked last outside tab closes');assert.deepEqual(options,[],'Keep the existing fixture deadline');for(let n=0;n<2;n++){polls++;if(await check())return;if(mode==='delayed-destruction')destroyed=true;if(mode==='delayed-renderer')rendererRows=[rows[0]];}throw Error('fixture close remains incomplete');};
+  // Native close and renderer delivery are separate asynchronous boundaries.
+  // Source22 destroyed the selected page before its persisted IPC result had
+  // removed that card from the drawer; a same-count foreign row must fail too.
+  const js=async()=>{reads++;return{rows:rendererRows.map(row=>({...row}))};},drawerReadback=()=>({}),press=async key=>keys.push(key),nativeIdentities=()=>[...browser.tabs.keys()];
+  const run=vm.runInNewContext('(async()=>{'+source.slice(begin,end)+'})',{facts,browser,click,until,js,drawerReadback,press,hundredIds,hundredPages,nativeIdentities,assert:{...assert,deepEqual:(a,b,message)=>assert.deepEqual(structuredClone(a),structuredClone(b),message)}});
+  const passes=['released-view','delayed-destruction','delayed-renderer'].includes(mode);
+  if(passes){await run();assert.deepEqual(facts.sidebar.after.rows.map(row=>row.id),[other.id]);assert.equal(facts.sidebar.exactlyOneClosed,true);assert.deepEqual(keys,['ESC']);}
   else await assert.rejects(run,/fixture close remains incomplete/);
   assert.deepEqual({...facts.sidebar.closed},{id:page.id,webContentsId:107});assert.equal(facts.sidebar.closeInput,receipt);assert.equal(clicks,1);assert.equal(closeCalls,1);assert.deepEqual(calls,['detach','save','emit']);assert.equal(browser.tabs.get(other.id),other);assert.equal(browser.layoutPages.has(page),false);
   assert.equal(polls,mode==='released-view'?1:2);
+  assert.equal(reads,['delayed-renderer','stale-renderer','foreign-renderer'].includes(mode)?2:passes?1:0);
  }
 });
 

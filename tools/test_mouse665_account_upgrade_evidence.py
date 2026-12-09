@@ -143,6 +143,7 @@ def consent_fixture(values):
         'prompt': {'texts': ['Mouse wants to use your confidential information stored in “Mouse Safe Storage” in your keychain.',
             'To allow this, enter the “' + owned['name'] + '” keychain password.', 'Password:'],
             'buttons': ['Help', 'Always Allow', 'Deny', 'Allow'], 'secureFields': 1},
+        'discovery': {'attempts': 1, 'transientReadFailures': 0, 'lastTransientRead': None},
         'actions': {'secureValueWrites': 1, 'allowPresses': 1, 'button': 'Allow', 'action': 'AXPress',
             'valueWriteResult': 0, 'pressResult': 0, 'secretReadbacks': 0, 'alwaysAllowPresses': 0,
             'aclOperations': 0, 'loginKeychainOperations': 0, 'permissionRequests': 0, 'fallbacks': 0},

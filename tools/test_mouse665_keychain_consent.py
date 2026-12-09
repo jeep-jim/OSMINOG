@@ -451,6 +451,30 @@ class IndependentConsentReaderTests(unittest.TestCase):
         native = values[2]['keychainConsent']['receipt']
         self.assertEqual(len(consent.verify_ledger(examples.consent_events(native), native)), 4)
 
+    def test_discovery_recovery_is_read_only_typed_and_before_prompt_selection(self):
+        values = examples.fixture(); native = values[2]['keychainConsent']['receipt']
+        native['discovery'] = {'attempts': 3, 'transientReadFailures': 1,
+            'lastTransientRead': {'operation': 'AXUIElementCopyAttributeValue', 'attribute': 'AXWindows',
+                'status': -25204, 'at': native['timing']['helperStartedAt'] + 1}}
+        self.assertTrue(reader.verify_facts(*values))
+        self.assertEqual(len(consent.verify_ledger(examples.consent_events(native), native)), 4)
+        for key, bad in (('attempts', True), ('attempts', 0), ('attempts', 12001),
+                         ('transientReadFailures', True), ('transientReadFailures', -1),
+                         ('transientReadFailures', 3), ('transientReadFailures', 0), ('lastTransientRead', None)):
+            with self.subTest(key=key, bad=bad):
+                changed = copy.deepcopy(values); changed[2]['keychainConsent']['receipt']['discovery'][key] = bad
+                with self.assertRaises(ValueError):
+                    reader.verify_facts(*changed)
+        for key, bad in (('operation', 'AXUIElementSetAttributeValue'), ('operation', 'AXUIElementPerformAction'),
+                         ('attribute', 'foreign'), ('status', -25202), ('status', True),
+                         ('at', native['timing']['helperStartedAt'] - 1), ('at', native['timing']['promptObservedAt'] + 1)):
+            with self.subTest(key=key, bad=bad):
+                changed = copy.deepcopy(values); changed[2]['keychainConsent']['receipt']['discovery']['lastTransientRead'][key] = bad
+                with self.assertRaises(ValueError):
+                    reader.verify_facts(*changed)
+        self.reject(lambda s, o, n: n['keychainConsent']['receipt'].pop('discovery'))
+        self.reject(lambda s, o, n: n['keychainConsent']['receipt']['discovery'].update(transientReadFailures=1))
+
     def test_closed_authentication_full_migration_facts_and_mutants(self):
         self.assertTrue(reader.verify_facts(*rotated_fixture()))
         changes = {

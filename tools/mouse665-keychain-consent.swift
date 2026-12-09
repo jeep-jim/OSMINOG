@@ -53,6 +53,39 @@ struct ProcessFact: Equatable {
     let startSeconds: UInt64, startMicroseconds: UInt64
 }
 func nowMS() -> Int64 { Int64((Date().timeIntervalSince1970 * 1000).rounded(.down)) }
+#if os(macOS)
+let axCannotCompleteStatus = AXError.cannotComplete.rawValue
+#else
+let axCannotCompleteStatus: Int32 = -25204
+#endif
+struct AXReadFailure: Error {
+    let attribute: String, status: Int32, at: Int64
+    func receipt() -> [String:Any] {
+        ["operation":"AXUIElementCopyAttributeValue","attribute":attribute,"status":status,"at":at]
+    }
+}
+final class PromptDiscovery {
+    var attempts=0, transientReadFailures=0
+    var lastTransientRead: AXReadFailure?=nil
+    func receipt() -> [String:Any] {
+        ["attempts":attempts,"transientReadFailures":transientReadFailures,
+         "lastTransientRead":lastTransientRead.map{$0.receipt() as Any} ?? NSNull()]
+    }
+}
+func discoverPrompt<T>(_ progress:PromptDiscovery,check:() throws -> Void,read:() throws -> T?,pause:() throws -> Void) throws -> T {
+    while true {
+        try check();progress.attempts += 1
+        do {
+            if let found=try read() {return found}
+        } catch let failure as AXReadFailure where failure.status == axCannotCompleteStatus {
+            // Apple defines cannotComplete as a messaging failure. Discard the
+            // entire pre-action scan and discover fresh objects in the original
+            // budget. No other AX error, identity refusal or action is retried.
+            progress.transientReadFailures += 1;progress.lastTransientRead=failure
+        }
+        try check();try pause()
+    }
+}
 func timeAllowed(_ timing: Timing, _ now: Int64) -> Bool {
     timing.launchAt > 0 && timing.launchAt <= Int64.max - 20000 && timing.deadline == timing.launchAt + 20000
         && now >= timing.launchAt && now < timing.deadline
@@ -190,6 +223,50 @@ func selfTest() throws -> Int {
     try check(authenticatedStates(7,6,7,7));try check(authenticatedStates(6,6,7,6))
     let badStates:[[UInt32]] = [[7,7,7,7],[7,6,6,7],[6,6,7,7],[7,6,7,6]]
     for states in badStates {try check(!authenticatedStates(states[0],states[1],states[2],states[3]))}
+    try check(axCannotCompleteStatus == -25204)
+    // This is the same discovery loop used by consent(), with a virtual clock
+    // and no native actions. A failed partial read never becomes a Prompt.
+    let discovery=PromptDiscovery();var clock:Int64=100000,reads=0,pauses=0
+    let found:Int=try discoverPrompt(discovery,check:{try require(timeAllowed(timing,clock),"original-shell-deadline")},read:{
+        reads += 1
+        if reads == 1 {throw AXReadFailure(attribute:"AXWindows",status:axCannotCompleteStatus,at:clock)}
+        return reads == 2 ? nil : 42
+    },pause:{pauses += 1;clock += 50})
+    try check(found == 42 && reads == 3 && pauses == 2 && discovery.attempts == 3)
+    try check(discovery.transientReadFailures == 1 && discovery.lastTransientRead?.attribute == "AXWindows" && discovery.lastTransientRead?.at == 100000)
+    for status in [Int32(-25200),-25201,-25202,-25205,-25206,-25211,-25212] {
+        let refused=PromptDiscovery();var waited=false,returned=false
+        do {
+            let _:Int=try discoverPrompt(refused,check:{},read:{throw AXReadFailure(attribute:"AXWindows",status:status,at:clock)},pause:{waited=true})
+            returned=true
+        } catch let failure as AXReadFailure {try check(failure.status == status)}
+        try check(!returned && !waited && refused.attempts == 1 && refused.transientReadFailures == 0)
+    }
+    for code in ["ax-read-failed","wrong-keychain-or-prompt","foreign-security-owner","candidate-changed","resource-file-changed"] {
+        let refused=PromptDiscovery();var waited=false,returned=false
+        do {
+            let _:Int=try discoverPrompt(refused,check:{},read:{throw Refusal(code:code)},pause:{waited=true})
+            returned=true
+        } catch let failure as Refusal {try check(failure.code == code)}
+        try check(!returned && !waited && refused.attempts == 1 && refused.transientReadFailures == 0)
+    }
+    let changed=PromptDiscovery();var validations=0,changedReturned=false
+    do {
+        let _:Int=try discoverPrompt(changed,check:{},read:{
+            validations += 1;try require(validations == 1,"candidate-changed")
+            throw AXReadFailure(attribute:"AXChildren",status:axCannotCompleteStatus,at:clock)
+        },pause:{})
+        changedReturned=true
+    } catch let failure as Refusal {try check(failure.code == "candidate-changed")}
+    try check(!changedReturned && validations == 2 && changed.attempts == 2 && changed.transientReadFailures == 1)
+    let expired=PromptDiscovery();clock=119950;var deadlineReturned=false
+    do {
+        let _:Int=try discoverPrompt(expired,check:{try require(timeAllowed(timing,clock),"original-shell-deadline")},read:{
+            throw AXReadFailure(attribute:"AXWindows",status:axCannotCompleteStatus,at:clock)
+        },pause:{clock += 50})
+        deadlineReturned=true
+    } catch let failure as Refusal {try check(failure.code == "original-shell-deadline")}
+    try check(!deadlineReturned && clock == timing.deadline && expired.attempts == 1 && expired.transientReadFailures == 1)
     return count
 }
 
@@ -429,6 +506,7 @@ struct ActionProgress {
     }
 }
 var actionProgress:ActionProgress?=nil
+var promptDiscovery:PromptDiscovery?=nil
 func progressEvent(_ phase:String) throws {
     guard var progress=actionProgress else {throw Refusal(code:"action-ledger-missing")}
     progress.phase=phase;progress.lastObservedAt=nowMS();actionProgress=progress
@@ -443,7 +521,7 @@ func attr(_ element: AXUIElement,_ name: String,_ budget: Budget) throws -> CFTy
     try budget.timeout(element); var value: CFTypeRef?
     let result=AXUIElementCopyAttributeValue(element,name as CFString,&value)
     try budget.check(); if result == .noValue || result == .attributeUnsupported { return nil }
-    try require(result == .success,"ax-read-failed");return value
+    guard result == .success else {throw AXReadFailure(attribute:name,status:result.rawValue,at:nowMS())};return value
 }
 func elementPid(_ element: AXUIElement,_ budget:Budget) throws -> Int32 {try budget.timeout(element);var pid:pid_t=0;try require(AXUIElementGetPid(element,&pid) == .success,"ax-pid-unavailable");try budget.check();return pid}
 func frame(_ element: AXUIElement,_ budget: Budget) throws -> CGRect {
@@ -525,13 +603,14 @@ func consent(_ packet: Packet) throws -> [String:Any] {
     let files=try candidateFiles(target);try budget.check();try require(try processFact(target.pid)==first,"candidate-changed")
     try resourceCheck(packet.resource,created:true);_ = try selectionCheck(packet.resource)
     try require(AXIsProcessTrusted(),"ax-not-trusted") // Never request permission.
-    var observed:Prompt?
-    while observed == nil {
-        try budget.check();try require(try processFact(target.pid) == first,"candidate-changed")
-        observed=try prompt(packet.resource,budget)
-        if observed == nil {try budget.check();usleep(UInt32(min(50,max(1,timing.deadline-nowMS())))*1000)} // Discovery only; no action retry.
-    }
-    let chosen=observed!,promptAt=nowMS()
+    let discovery=PromptDiscovery();promptDiscovery=discovery
+    let chosen:Prompt=try discoverPrompt(discovery,check:{try budget.check()},read:{
+        try resourceCheck(packet.resource,created:true);_ = try selectionCheck(packet.resource)
+        try require(try processFact(target.pid) == first,"candidate-changed")
+        try require(try candidateFiles(target)==files,"candidate-bytes-changed")
+        return try prompt(packet.resource,budget)
+    },pause:{usleep(UInt32(min(50,max(1,timing.deadline-nowMS())))*1000)})
+    let promptAt=nowMS()
     func revalidate() throws -> Prompt {
         try budget.check();try resourceCheck(packet.resource,created:true);_ = try selectionCheck(packet.resource)
         try require(try processFact(target.pid) == first,"candidate-changed")
@@ -583,7 +662,7 @@ func consent(_ packet: Packet) throws -> [String:Any] {
         "target":["pid":first.pid,"parentPid":first.parent,"uid":first.uid,"startSeconds":first.startSeconds,"startMicroseconds":first.startMicroseconds,"executablePathSHA256":hash(Data(first.path.utf8)),"executableSHA256":target.executableSHA256],
         "targetRevalidated":true,"resourceOnlyConsent":true,"requestPIDNotProvenByName":true,
         "systemOwner":["pid":chosen.owner.pid,"uid":chosen.owner.uid,"startSeconds":chosen.owner.startSeconds,"startMicroseconds":chosen.owner.startMicroseconds,"bundleID":securityIdentifier,"executablePathSHA256":hash(Data(chosen.owner.path.utf8)),"appleCodeVerified":true,"windowID":chosen.windowID,"bounds":["x":chosen.bounds.minX,"y":chosen.bounds.minY,"width":chosen.bounds.width,"height":chosen.bounds.height]],
-        "prompt":["texts":chosen.texts,"buttons":chosen.buttons,"secureFields":1],
+        "prompt":["texts":chosen.texts,"buttons":chosen.buttons,"secureFields":1],"discovery":discovery.receipt(),
         "actions":["secureValueWrites":1,"allowPresses":1,"button":"Allow","action":"AXPress","valueWriteResult":fieldResult.rawValue,"pressResult":actionResult.rawValue,"secretReadbacks":0,"alwaysAllowPresses":0,"aclOperations":0,"loginKeychainOperations":0,"permissionRequests":0,"fallbacks":0],
         "timing":["launchAt":timing.launchAt,"deadline":timing.deadline,"helperStartedAt":started,"promptObservedAt":promptAt,"actionAt":actionAt,"completedAt":completed],"secretTransport":"private-pipe"]
 }
@@ -615,10 +694,12 @@ do {
         #endif
     }
 } catch {
-    let code=(error as? Refusal)?.code ?? "private-operation-refused"
+    let code=(error as? Refusal)?.code ?? (error is AXReadFailure ? "ax-read-failed" : "private-operation-refused")
     var report:[String:Any] = ["schema":1,"kind":kind,"status":"refused","error":code,"fixtureOnly":true]
+    if let failure=error as? AXReadFailure {report["axRead"]=failure.receipt()}
     #if os(macOS)
     if let progress=actionProgress {report["progress"]=progress.receipt(includePhase:true)}
+    if let discovery=promptDiscovery {report["discovery"]=discovery.receipt()}
     if let progress=admissionProgress {report["admissionProgress"]=progress}
     #endif
     try? emit(report)

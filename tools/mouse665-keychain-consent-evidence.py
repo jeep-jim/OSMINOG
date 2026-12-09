@@ -266,7 +266,7 @@ def verify_facts(summary, old, new):
          'original native action events identity missing')
     receipt = bridge['receipt']
     need(set(receipt) == {'schema', 'kind', 'mode', 'fixtureOnly', 'status', 'resource', 'selection', 'target', 'targetRevalidated',
-                         'resourceOnlyConsent', 'requestPIDNotProvenByName', 'systemOwner', 'prompt', 'actions', 'timing', 'secretTransport'},
+                         'resourceOnlyConsent', 'requestPIDNotProvenByName', 'systemOwner', 'prompt', 'discovery', 'actions', 'timing', 'secretTransport'},
          'exact actual consent receipt required')
     need(type(receipt['schema']) is int and receipt['schema'] == 1 and receipt['kind'] == KIND and receipt['mode'] == 'consent'
          and receipt['fixtureOnly'] is True and receipt['status'] == 'allowed' and receipt['resource'] == owned
@@ -319,6 +319,22 @@ def verify_facts(summary, old, new):
          and positive(bridge['launchAt']) and positive(bridge['deadline']) and timing['deadline'] == timing['launchAt'] + 20000
          and new['startedAt'] <= timing['launchAt'] <= timing['helperStartedAt'] <= timing['promptObservedAt'] <= timing['actionAt'] <= timing['completedAt'] < timing['deadline']
          and timing['actionAt'] <= proc['observedAt'] < new['completedAt'], 'action escaped original shell deadline or later process observation')
+    discovery = receipt['discovery']
+    need(isinstance(discovery, dict) and set(discovery) == {'attempts', 'transientReadFailures', 'lastTransientRead'}
+         and positive(discovery['attempts']) and discovery['attempts'] <= 12000
+         and type(discovery['transientReadFailures']) is int and 0 <= discovery['transientReadFailures'] < discovery['attempts'],
+         'bounded pre-action discovery counts required')
+    last = discovery['lastTransientRead']
+    if discovery['transientReadFailures'] == 0:
+        need(last is None, 'no failed discovery read was recorded')
+    else:
+        need(isinstance(last, dict) and set(last) == {'operation', 'attribute', 'status', 'at'}
+             and last['operation'] == 'AXUIElementCopyAttributeValue'
+             and last['attribute'] in {'AXPosition', 'AXSize', 'AXWindows', 'AXRole', 'AXSubrole', 'AXEnabled',
+                                       'AXValue', 'AXTitle', 'AXDescription', 'AXChildren'}
+             and type(last['status']) is int and last['status'] == -25204 and positive(last['at'])
+             and timing['helperStartedAt'] <= last['at'] <= timing['promptObservedAt'],
+             'only cannotComplete reads before prompt selection may be retried')
     start_ms = target['startSeconds'] * 1000 + target['startMicroseconds'] // 1000
     need(timing['launchAt'] - 1000 <= start_ms <= timing['helperStartedAt'], 'candidate birth does not bind this actual launch')
     need(summary['predecessorExitBeforeReplacement']['observedAt'] <= summary['replacement']['at']
