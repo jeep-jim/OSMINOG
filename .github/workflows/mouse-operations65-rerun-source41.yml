@@ -1,0 +1,165 @@
+name: Mouse65 one-off full rerun of Source41 after unassigned runner
+
+'on':
+  push:
+    branches: [mouse/operations65-rerun-source41]
+    paths: [.github/workflows/mouse-operations65-rerun-source41.yml]
+
+permissions:
+  contents: read
+  actions: write
+  checks: read
+
+concurrency:
+  group: mouse65-operations-rerun-source41-once
+  cancel-in-progress: false
+
+jobs:
+  rerun-source41:
+    if: github.repository == 'jeep-jim/OSMINOG' && github.ref == 'refs/heads/mouse/operations65-rerun-source41' && github.event_name == 'push' && github.run_attempt == 1
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Verify original runner-acquisition failure and request one full rerun
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          python3 - <<'PY'
+          import datetime, hashlib, json, os, re, urllib.error, urllib.request
+
+          REPO = 'jeep-jim/OSMINOG'
+          API = 'https://api.github.com/repos/' + REPO
+          SOURCE = '62e599fe693bef070a350a2b5b17ef22aa6c53b5'
+          BRANCH = 'mouse/macos65-session-continuity'
+          WORKFLOW = '.github/workflows/mouse-macos-ui65.yml'
+          WORKFLOW_ID = 444971550
+          WORKFLOW_PATH = '/actions/workflows/444971550'
+          RUN = 48381804371
+          NATIVE_JOB = 148589512922
+          RUN_PATH = '/actions/runs/48381804371'
+          REF_PATH = '/git/ref/heads/mouse/macos65-session-continuity'
+          RERUN_PATH = RUN_PATH + '/rerun'
+          NATIVE_NAME = 'Mouse65 installed macOS arm64 session continuity'
+          SUCCESS_NAMES = {
+              'Mouse65 public identity and file rendezvous readiness',
+              'Mouse65 glass chrome and retained profile contracts',
+          }
+          ACQUISITION_FAILURE = 'The job was not acquired by Runner of type hosted even after multiple attempts'
+
+          def need(value, message):
+              if not value:
+                  raise RuntimeError(message)
+
+          class NoRedirect(urllib.request.HTTPRedirectHandler):
+              def redirect_request(self, req, fp, code, msg, headers, newurl):
+                  return None
+
+          def api(method, path):
+              # No arbitrary host, redirects, retry or second mutation path.
+              fixed = {REF_PATH, RUN_PATH, RUN_PATH + '/attempts/1/jobs?per_page=100', WORKFLOW_PATH}
+              check_path = re.fullmatch(r'/check-runs/[1-9][0-9]*(?:/annotations\?per_page=100)?', path)
+              need((method == 'GET' and (path in fixed or check_path)) or
+                   (method == 'POST' and path == RERUN_PATH), 'Unexpected API operation')
+              url = API + path
+              headers = {'Authorization': 'Bearer ' + os.environ['GH_TOKEN'],
+                         'Accept': 'application/vnd.github+json',
+                         'X-GitHub-Api-Version': '2026-03-10',
+                         'User-Agent': 'mouse65-source41-one-off-rerun'}
+              data = b'{"enable_debug_logging":false}' if method == 'POST' else None
+              if data is not None:
+                  headers['Content-Type'] = 'application/json'
+              request = urllib.request.Request(url, data=data, headers=headers, method=method)
+              opened = datetime.datetime.now(datetime.timezone.utc).isoformat()
+              try:
+                  response = urllib.request.build_opener(NoRedirect()).open(request, timeout=20)
+              except urllib.error.HTTPError as error:
+                  response = error
+              with response:
+                  raw = response.read(2 * 1024 * 1024 + 1)
+                  status = response.code
+                  need(response.geturl() == url, 'API URL changed')
+                  need(len(raw) <= 2 * 1024 * 1024, 'API response exceeds bounded diagnostic size')
+                  print(json.dumps({'method': method, 'url': url, 'startedAt': opened,
+                                    'finishedAt': datetime.datetime.now(datetime.timezone.utc).isoformat(),
+                                    'status': status, 'date': response.headers.get('Date'),
+                                    'requestId': response.headers.get('X-GitHub-Request-Id'),
+                                    'bytes': len(raw), 'sha256': hashlib.sha256(raw).hexdigest(),
+                                    'body': raw.decode('utf-8')}, ensure_ascii=False), flush=True)
+              need(status == (201 if method == 'POST' else 200), 'GitHub rejected the operation; do not retry automatically')
+              return json.loads(raw) if method == 'GET' else None
+
+          def require_source_ref(ref):
+              need(ref.get('ref') == 'refs/heads/' + BRANCH and
+                   ref.get('object', {}).get('type') == 'commit' and
+                   ref.get('object', {}).get('sha') == SOURCE, 'Source branch changed')
+
+          def require_failed_run(run):
+              need(type(run.get('id')) is int and run['id'] == RUN and
+                   type(run.get('run_attempt')) is int and run['run_attempt'] == 1 and
+                   type(run.get('workflow_id')) is int and run['workflow_id'] == WORKFLOW_ID and
+                   type(run.get('check_suite_id')) is int and run['check_suite_id'] > 0 and
+                   run.get('repository', {}).get('full_name') == REPO and
+                   run.get('head_repository', {}).get('full_name') == REPO and
+                   run.get('head_sha') == SOURCE and run.get('head_branch') == BRANCH and
+                   run.get('event') == 'push' and run.get('path') == WORKFLOW and
+                   run.get('status') == 'completed' and run.get('conclusion') == 'failure',
+                   'Source41 is not the exact completed failed first attempt')
+
+          def main():
+              need(os.environ.get('GITHUB_REPOSITORY') == REPO and
+                   os.environ.get('GITHUB_REF') == 'refs/heads/mouse/operations65-rerun-source41' and
+                   os.environ.get('GITHUB_EVENT_NAME') == 'push' and
+                   os.environ.get('GITHUB_RUN_ATTEMPT') == '1', 'Wrong operator context')
+              need(bool(os.environ.get('GH_TOKEN')), 'Ephemeral job token missing')
+              require_source_ref(api('GET', REF_PATH))
+              run = api('GET', RUN_PATH)
+              require_failed_run(run)
+              workflow = api('GET', WORKFLOW_PATH)
+              need(workflow.get('id') == run.get('workflow_id') and
+                   workflow.get('path') == WORKFLOW and workflow.get('state') == 'active',
+                   'Source workflow identity or enabled state changed')
+              listing = api('GET', RUN_PATH + '/attempts/1/jobs?per_page=100')
+              jobs = listing.get('jobs', [])
+              need(listing.get('total_count') == 3 and len(jobs) == 3 and
+                   {job.get('name') for job in jobs} == SUCCESS_NAMES | {NATIVE_NAME},
+                   'Source attempt does not contain exactly its three original jobs')
+              for job in jobs:
+                  need(type(job.get('id')) is int and job['id'] > 0 and
+                       job.get('run_id') == RUN and type(job.get('run_attempt')) is int and job['run_attempt'] == 1 and
+                       job.get('head_sha') == SOURCE and job.get('head_branch') == BRANCH and
+                       job.get('status') == 'completed', 'Job is outside the completed original source attempt')
+                  if job['name'] in SUCCESS_NAMES:
+                      need(job.get('conclusion') == 'success', 'Portable source job did not succeed')
+              native = next(job for job in jobs if job['name'] == NATIVE_NAME)
+              need(native.get('id') == NATIVE_JOB and native.get('conclusion') == 'cancelled' and
+                   type(native.get('runner_id')) is int and native['runner_id'] == 0 and
+                   native.get('steps') == [], 'Native job acquired a runner, ran steps or failed differently')
+              check_url = native.get('check_run_url', '')
+              need(re.fullmatch(re.escape(API) + r'/check-runs/[1-9][0-9]*', check_url),
+                   'Native check URL is not the exact repository API')
+              check_path = check_url[len(API):]
+              check = api('GET', check_path)
+              need(check.get('id') == int(check_path.rsplit('/', 1)[1]) and
+                   check.get('name') == NATIVE_NAME and check.get('head_sha') == SOURCE and
+                   check.get('check_suite', {}).get('id') == run.get('check_suite_id') and
+                   check.get('status') == 'completed' and check.get('conclusion') == 'cancelled',
+                   'Native check does not match the original source run')
+              annotations = api('GET', check_path + '/annotations?per_page=100')
+              count = check.get('output', {}).get('annotations_count')
+              need(type(count) is int and 0 < count <= 100 and isinstance(annotations, list) and
+                   len(annotations) == count and any(row.get('annotation_level') == 'failure' and
+                   ACQUISITION_FAILURE in row.get('message', '') for row in annotations),
+                   'Original native annotation does not prove hosted runner acquisition failure')
+              # These fresh reads guard a concurrent source change or re-run.
+              # REST provides no compare-and-swap parameter for the rerun endpoint.
+              require_source_ref(api('GET', REF_PATH))
+              require_failed_run(api('GET', RUN_PATH))
+              api('POST', RERUN_PATH)
+              print(json.dumps({'fullRerunRequestAccepted': True, 'runId': RUN,
+                                'source': SOURCE, 'originalAttempt': 1,
+                                'newAttemptObserved': False, 'nativeAcceptanceVerified': False}), flush=True)
+
+          if __name__ == '__main__':
+              main()
+          PY
