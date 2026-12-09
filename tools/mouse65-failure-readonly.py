@@ -1,50 +1,92 @@
 #!/usr/bin/env python3
-"""Read only the existing small diagnostic artifact; do not repeat native tests."""
-import argparse, hashlib, json, os, resource, subprocess, zipfile
-from pathlib import Path
-REPO='jeep-jim/OSMINOG'
-BRANCH='mouse/read-only-mac65-source42-notebook-failure'
-RUN=48416965649
-HEAD='c8d5fd14792d9ff865d48f52a565a02c1e67d60f'
-ARTIFACT=16341381287
-SIZE=2106804
-DIGEST='72db16cca9fd9135137bb4f0657ea4d1e7070827f2acbf20bc2bc91b33acb603'
-def need(ok,message):
- if not ok:raise ValueError(message)
-def identity(raw):return {'size':len(raw),'sha256':hashlib.sha256(raw).hexdigest()}
-def get(endpoint,path,limit):
- def cap():resource.setrlimit(resource.RLIMIT_FSIZE,(limit+1,limit+1))
- with path.open('xb') as out,(path.parent/(path.name+'.stderr')).open('xb') as err:
-  r=subprocess.run(['gh','api','--method','GET','-H','X-GitHub-Api-Version: 2022-11-28','repos/'+REPO+'/'+endpoint],stdout=out,stderr=err,timeout=180,preexec_fn=cap)
- need(r.returncode==0 and path.stat().st_size<=limit,'Fixed read failed')
-p=argparse.ArgumentParser();p.add_argument('--target',choices=['mac'],required=True);p.add_argument('--output',type=Path,required=True);a=p.parse_args()
-need(os.getenv('GITHUB_REPOSITORY')==REPO and os.getenv('GITHUB_REF')=='refs/heads/'+BRANCH and os.getenv('GITHUB_EVENT_NAME')=='push','Read-only operator binding differs')
-a.output.mkdir(parents=True,exist_ok=False);out=a.output/'result';out.mkdir()
-get('actions/runs/'+str(RUN)+'/attempts/1',out/'run.json',2*1024**2)
-r=json.loads((out/'run.json').read_bytes())
-need(r['id']==RUN and r['run_attempt']==1 and r['head_sha']==HEAD and r['head_branch']==BRANCH and r['repository']['full_name']==REPO and r['head_repository']['full_name']==REPO and r['path']=='.github/workflows/mouse65-failure-readonly.yml' and r['event']=='push' and r['status']=='completed' and r['conclusion']=='success','Diagnostic execution differs')
-get('actions/artifacts/'+str(ARTIFACT),out/'artifact.json',2*1024**2)
-b=json.loads((out/'artifact.json').read_bytes());w=b['workflow_run']
-need(b['id']==ARTIFACT and b['name']=='mouse65-source42-notebook-failure-readonly-1' and b['size_in_bytes']==SIZE and b['digest']=='sha256:'+DIGEST and b['expired'] is False and w['id']==RUN and w['head_sha']==HEAD and w['repository_id']==r['repository']['id'],'Small diagnostic artifact differs')
-archive=a.output/'diagnostic.zip';get('actions/artifacts/'+str(ARTIFACT)+'/zip',archive,SIZE)
-need(identity(archive.read_bytes())=={'size':SIZE,'sha256':DIGEST},'Small diagnostic ZIP bytes differ')
-with zipfile.ZipFile(archive) as z:
- names=z.namelist();need(len(names)==len(set(names)) and len(names)<=32,'Diagnostic archive entry set differs')
- def read(name,limit):
-  need(names.count(name)==1,'Exact original diagnostic member missing')
-  info=z.getinfo(name);need(0<info.file_size<=limit and not info.is_dir(),'Diagnostic member bound differs')
-  raw=z.read(name);need(len(raw)==info.file_size,'Member length differs');return raw
- entries=z.infolist();need(all(0<=e.file_size<=32*1024**2 and not (e.flag_bits&1) for e in entries) and sum(e.file_size for e in entries)<=512*1024**2,'Diagnostic expansion differs')
- need(z.testzip() is None,'Diagnostic CRC differs')
- collectionRaw=read('collection.json',1024**2);collection=json.loads(collectionRaw);target=collection['target']
- need(collection['collectionComplete'] is True and collection['acceptanceVerified'] is False and collection['publicationTriggered'] is False and collection['allMembersCRCVerified'] is True and collection['archive']=={'size':15233933,'sha256':'282a6bd88f47110d12a9ea13691e5b5de0dbdfd34a04133d7ba88f7a2952d261'},'Original fixed diagnostic ZIP collection differs')
- need(target['repo']==REPO and target['sha']=='82e2abb5e2b64d9bc829f401987898fc243c47e4' and target['run']==48411506250 and target['attempt']==1 and target['job']==148695270633 and target['step']==14 and target['upload']==15 and target['artifact']==16340675316 and collection['operator']['GITHUB_SHA']==HEAD,'Original completed-step collection binding differs')
- reportRaw=read('raw/tools64-controls.json',32*1024**2)
- need(identity(reportRaw)=={'size':10293665,'sha256':'051682a2218b943af1a65af7addb9aa20428c2c036e321a04ce163da2fedc5ce'},'Original controls report bytes differ')
- report=json.loads(reportRaw);need(report.get('passed') is False and report.get('fixtureOnly') is True and report.get('pid')==35539 and report.get('failure',{}).get('message')=='Tools64 timeout: native sampled color restored settings and released its visible helper','Original sampler failure differs')
- appearance=report.get('appearance');need(isinstance(appearance,dict),'Original appearance missing');samples=appearance.get('samples');need(isinstance(samples,list) and 1<=len(samples)<=2,'Original appearance samples missing')
- result={'originalReport':identity(reportRaw),'sourceRun':48411506250,'sourceAttempt':1,'source':report.get('source'),'execution':report.get('execution'),'pid':report['pid'],'failure':report['failure'],'appearanceKeys':list(appearance),'samples':samples,'acceptanceVerified':False,'publicationTriggered':False}
- raw=json.dumps(result,ensure_ascii=True,separators=(',',':'),allow_nan=False).encode();need(len(raw)<=1024**2,'Original sampler field subtree exceeds bound')
- (out/'detail.json').write_bytes(raw+b'\n');(out/'original-controls.json').write_bytes(reportRaw);(out/'original-collection.json').write_bytes(collectionRaw)
- print('MOUSE65_SAMPLER_SELECTION_DETAIL '+raw.decode())
- print('MOUSE65_SAMPLER_SELECTION_DETAIL_IDENTITY '+json.dumps(identity(raw+b'\n')))
+"""One fixed read-only diagnostic download; never an acceptance decision."""
+import argparse, base64, hashlib, json, os, re, resource, stat, struct, subprocess, sys, zipfile
+from datetime import datetime, timezone
+from pathlib import Path, PurePosixPath
+W = '.github/workflows/mouse65-failure-readonly.yml'
+T = {
+ 'mac': dict(repo='jeep-jim/OSMINOG', operator='mouse/read-only-mac65-source42-notebook-failure',
+  run=48411506250, attempt=1, sha='82e2abb5e2b64d9bc829f401987898fc243c47e4',
+  branch='mouse/macos65-session-continuity', workflow='.github/workflows/mouse-macos-ui65.yml',
+  job=148695270633, jobName='Mouse65 installed macOS arm64 session continuity', runner='macos-26', step=14,
+  stepName='Verify native notebook, durable restart and full-resolution archive editing',
+  upload=15, uploadName='Preserve notebook diagnostics immediately after a failed native scenario',
+  artifact=16340675316, artifactName='mouse65-macos-notebook-failure-diagnostics-1', size=15233933,
+  sha256='282a6bd88f47110d12a9ea13691e5b5de0dbdfd34a04133d7ba88f7a2952d261',
+  report='appearance-light-select-failed-display.png', limit=32*1024**2, optional=[])
+}
+def need(ok, text):
+ if not ok: raise ValueError(text)
+def now(): return datetime.now(timezone.utc).isoformat()
+def sha(raw): return hashlib.sha256(raw).hexdigest()
+def ident(path):
+ h=hashlib.sha256()
+ with path.open('rb') as f:
+  for b in iter(lambda:f.read(1024**2), b''): h.update(b)
+ return dict(size=path.stat().st_size, sha256=h.hexdigest())
+def write(path, value): path.write_text(json.dumps(value, ensure_ascii=True, indent=2, allow_nan=False)+'\n')
+def get(endpoint, path, bound, work, calls):
+ row=dict(method='GET',endpoint=endpoint,startedAt=now());calls.append(row)
+ def cap(): resource.setrlimit(resource.RLIMIT_FSIZE,(bound+1,bound+1))
+ try:
+  with path.open('xb') as out, (work/(path.name+'.stderr')).open('xb') as err:
+   r=subprocess.run(['gh','api','--method','GET','-H','Accept: application/vnd.github+json','-H','X-GitHub-Api-Version: 2022-11-28',endpoint],stdout=out,stderr=err,timeout=180,preexec_fn=cap)
+  row['returncode']=r.returncode;need(r.returncode==0 and path.stat().st_size<=bound,'Fixed GET failed or exceeded bound')
+ finally:
+  row['completedAt']=now()
+  if path.is_file():row['body']=ident(path)
+def key(s): return s if re.fullmatch(r'[A-Za-z][A-Za-z0-9_]{0,63}',s) else 'sha256:'+sha(s.encode())
+def clean(v, depth=0, field=''):
+ if v is None or type(v) in (bool,int,float):return v
+ if isinstance(v,str):
+  if field=='selector' and len(v)<=400 and all(c.isalnum() or c in "#._[]=\"':>+()*/ -" for c in v):return v
+  if field in ('phase','stage','mode') and v in ('before','after','opening','opened','closing','closed','read','write','complete','progress','opening-source'):return v
+  if field=='message' and re.fullmatch(r'Expected values to be strictly equal:\s*(?:true|false|null|\d+)\s*!==\s*(?:true|false|null|\d+)\s*',v):return v
+  return dict(redacted=True,length=len(v),sha256=sha(v.encode()))
+ if depth>=6:return dict(type=type(v).__name__,length=len(v),depthBound=True)
+ if isinstance(v,list):return dict(count=len(v),tail=[clean(x,depth+1) for x in v[-3:]])
+ return {key(k):clean(x,depth+1,k) for k,x in list(v.items())[:64]}
+def main():
+ p=argparse.ArgumentParser();p.add_argument('--target',choices=T,required=True);p.add_argument('--output',type=Path,required=True);a=p.parse_args();t=T[a.target]
+ need(os.getenv('GITHUB_REPOSITORY')==t['repo'] and os.getenv('GITHUB_REF')=='refs/heads/'+t['operator'] and os.getenv('GITHUB_EVENT_NAME')=='push' and os.getenv('GITHUB_WORKFLOW_REF')==t['repo']+'/'+W+'@refs/heads/'+t['operator'],'Own-repository operator binding differs')
+ a.output.mkdir(parents=True,exist_ok=False);out=a.output/'result';work=a.output/'work';out.mkdir();work.mkdir()
+ calls=[];receipt=dict(target=t,acceptanceVerified=False,publicationTriggered=False,collectionComplete=False,requests=calls,startedAt=now(),operator={k:os.getenv(k) for k in ('GITHUB_SHA','GITHUB_RUN_ID','GITHUB_RUN_ATTEMPT')})
+ try:
+  base='repos/'+t['repo']+'/';data={}
+  for name,ep in [('run',f'actions/runs/{t["run"]}/attempts/{t["attempt"]}'),('jobs',f'actions/runs/{t["run"]}/attempts/{t["attempt"]}/jobs?per_page=100'),('artifact',f'actions/artifacts/{t["artifact"]}')]:
+   f=out/(name+'.json');get(base+ep,f,4*1024**2,work,calls);data[name]=json.loads(f.read_bytes())
+  r,jobs,b=data['run'],data['jobs'],data['artifact']
+  need(r.get('id')==t['run'] and r.get('run_attempt')==t['attempt'] and r.get('head_sha')==t['sha'] and r.get('head_branch')==t['branch'] and r.get('path')==t['workflow'] and r.get('event')=='push' and r.get('repository',{}).get('full_name')==t['repo'] and r.get('head_repository',{}).get('full_name')==t['repo'] and (r.get('status'),r.get('conclusion')) in (('in_progress',None),('completed','failure')),'Original run identity or diagnostic state differs')
+  need(jobs.get('total_count')==len(jobs.get('jobs',[])),'Incomplete jobs');match=[j for j in jobs['jobs'] if j.get('id')==t['job']];need(len(match)==1,'Original native job missing');j=match[0]
+  need(j.get('run_id')==t['run'] and j.get('run_attempt')==t['attempt'] and j.get('head_sha')==t['sha'] and j.get('name')==t['jobName'] and j.get('labels')==[t['runner']] and (j.get('status'),j.get('conclusion')) in (('in_progress',None),('completed','failure')),'Original native job differs')
+  failed=[s for s in j.get('steps',[]) if s.get('conclusion')=='failure'];need(failed and failed[0].get('number')==t['step'] and failed[0].get('name')==t['stepName'] and failed[0].get('status')=='completed' and failed[0].get('completed_at'),'First completed failed step differs')
+  uploads=[s for s in j.get('steps',[]) if s.get('number')==t['upload']];need(len(uploads)==1,'Diagnostic upload step missing');upload=uploads[0]
+  need(upload.get('name')==t['uploadName'] and upload.get('status')=='completed' and upload.get('conclusion')=='success' and upload.get('started_at') and upload.get('completed_at'),'Original diagnostic upload did not complete successfully')
+  w=b.get('workflow_run',{})
+  need(b.get('id')==t['artifact'] and b.get('name')==t['artifactName'] and b.get('size_in_bytes')==t['size'] and b.get('digest')=='sha256:'+t['sha256'] and b.get('expired') is False and w.get('id')==t['run'] and w.get('head_sha')==t['sha'] and w.get('head_branch')==t['branch'] and w.get('repository_id')==r['repository']['id'] and failed[0]['completed_at']<=upload['started_at']<=b['created_at']<=b['updated_at']<=upload['completed_at'],'Original artifact differs')
+  archive=work/'native.zip';get(base+f'actions/artifacts/{t["artifact"]}/zip',archive,t['size'],work,calls);receipt['archive']=ident(archive);need(receipt['archive']=={k:t[k] for k in ('size','sha256')},'Original ZIP bytes differ')
+  wanted=[t['report'],*t['optional']];selected=[];inventory=[]
+  with zipfile.ZipFile(archive) as z:
+   entries=z.infolist();names=[e.filename for e in entries];need(len(entries)<=2000 and len(names)==len(set(names)),'Duplicate or excessive ZIP entries');need(names.count(wanted[0])==1,'Exact current report missing')
+   need(all(0<=e.file_size<=32*1024**2 and not (e.flag_bits&1) for e in entries) and sum(e.file_size for e in entries)<=512*1024**2,'Original diagnostic expansion exceeds bound')
+   need(z.testzip() is None,'Original ZIP CRC differs');receipt['allMembersCRCVerified']=True
+   for e in entries:
+    q=PurePosixPath(e.filename);need(not q.is_absolute() and '..' not in q.parts and '\\' not in e.filename and '\x00' not in e.filename and not stat.S_ISLNK(e.external_attr>>16),'Unsafe ZIP member')
+    inventory.append(dict(path=e.filename,size=e.file_size,compressedSize=e.compress_size))
+    if e.filename not in wanted:continue
+    bound=t['limit'] if e.filename.endswith(('.json','.png')) else 8*1024**2;need(not e.is_dir() and 0<=e.file_size<=bound,'Selected report exceeds bound')
+    raw=z.read(e);need(len(raw)==e.file_size,'Original member length differs');dest=out/'raw'/q;dest.parent.mkdir(parents=True,exist_ok=True);dest.write_bytes(raw);selected.append(dict(path=e.filename,size=len(raw),sha256=sha(raw)))
+   write(out/'inventory.json',dict(entries=inventory,extracted=selected,missingOptional=[n for n in wanted[1:] if n not in names]))
+  image=out/'raw'/t['report'];raw=image.read_bytes()
+  need(ident(image)=={'size':12849,'sha256':'39665199b2f61e1947d6a48e9d139f372125cd8b10a4ceaf5b89fd7126162acf'},'Exact original failure PNG bytes differ')
+  need(raw[:8]==b'\x89PNG\r\n\x1a\n' and raw[12:16]==b'IHDR' and struct.unpack('>II',raw[16:24])==(216,256),'Original failure PNG dimensions differ')
+  encoded=base64.b64encode(raw).decode('ascii');need(len(encoded)<=20*1024,'Bounded original PNG console exceeded')
+  receipt['image']={'path':t['report'],**ident(image),'width':216,'height':256};receipt['collectionComplete']=True
+  print('MOUSE65_SAMPLER_FAILURE_PNG_IDENTITY '+json.dumps(receipt['image'],ensure_ascii=True))
+  print('MOUSE65_SAMPLER_FAILURE_PNG_BASE64 '+encoded)
+ except Exception as error:
+  receipt['error']=dict(name=type(error).__name__,messageSHA256=sha(str(error).encode()));print(json.dumps(dict(collectionComplete=False,error=receipt['error'])));return 1
+ finally:
+  receipt['completedAt']=now();write(out/'collection.json',receipt)
+ return 0
+if __name__=='__main__':sys.exit(main())
