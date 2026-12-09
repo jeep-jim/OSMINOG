@@ -284,10 +284,11 @@ def pages(before, after):
              and new.get('viewport') == old['viewport'], 'live document viewport changed during an overlay or gesture')
 
 
-def paired_clock(clock, facts, owner=None):
+def paired_clock(clock, facts, owner=None, *, local=None):
     # Date.now() and performance.timeOrigin + now() are distinct clocks. Bind
-    # their actual synchronous readings to this document's observed anchor;
-    # never assume their epoch estimates are equal or invent a fixed offset.
+    # each actual bounded reading to its document and causal sequence. Their
+    # offset can drift over the long native fixture, so the initial document
+    # anchor is an identity/order witness, not a permanent clock conversion.
     if owner is None: owner = facts.get('singleViewReturns', {}).get('controlOwner', {})
     need(type(owner.get('webContentsId')) is int and owner['webContentsId'] > 0 and number(owner.get('timeOrigin')),
          'renderer clock requires its exact shell document owner')
@@ -300,15 +301,18 @@ def paired_clock(clock, facts, owner=None):
              and value['performanceAfter'] - value['performanceBefore'] <= 5,
              'renderer clock lacks its bounded actual same-document readings')
         interval(value['wallAt'], facts['startedAt'], facts['completedAt'], 'actual paired renderer clock')
-    # Date.now reports integer milliseconds, and its read occurred somewhere
-    # inside the measured monotonic bracket. Compare those offset intervals,
-    # not one chosen endpoint; a bounded scheduler pause is not clock drift.
-    def offsets(value):
-        return value['wallAt'] - value['performanceAfter'], value['wallAt'] + 1 - value['performanceBefore']
-    first, last = offsets(anchor), offsets(clock)
-    need(clock['performanceBefore'] >= anchor['performanceAfter']
-         and max(first[0], last[0]) - min(first[1], last[1]) <= 5,
-         'renderer clock drift or ordering differs from its observed document anchor')
+    need(clock['performanceBefore'] >= anchor['performanceAfter'],
+         'renderer clock ordering differs from its observed document anchor')
+    if local is not None:
+        # Nora's short measured motion keeps its original 5ms consistency
+        # bound against the actual trusted native-click pair. Integer wall
+        # readings may occur anywhere inside their measured monotonic bracket.
+        paired_clock(local, facts, owner)
+        def offsets(value):
+            return value['wallAt'] - value['performanceAfter'], value['wallAt'] + 1 - value['performanceBefore']
+        first, last = offsets(local), offsets(clock)
+        need(max(first[0], last[0]) - min(first[1], last[1]) <= 5,
+             'local renderer clock differs from its observed motion click')
     return clock
 
 
@@ -316,6 +320,18 @@ def ui_clock(ui, facts, owner=None):
     clock = paired_clock(ui.get('clock'), facts, owner)
     need(type(ui.get('at')) is int and ui['at'] == clock['wallAt'] and number(ui.get('performanceNow')) and ui['performanceNow'] == clock['performanceAfter']
          and number(ui.get('timeOrigin')) and ui['timeOrigin'] == clock['timeOrigin'], 'renderer observation differs from its actual clock readings')
+
+
+def ordered_clocks(values, facts, owner=None):
+    # This is the producer's explicit operation order, never a sort of the
+    # reported timestamps. Existing native/host windows still bind wall time.
+    previous = None
+    for value in values:
+        need(isinstance(value, dict), 'renderer monotonic observation is missing')
+        clock = paired_clock(value.get('clock'), facts, owner)
+        need(previous is None or previous['performanceAfter'] <= clock['performanceBefore'],
+             'renderer monotonic observation sequence was reordered')
+        previous = clock
 
 
 def snapshot(value, facts, room, clock_owner=None):
@@ -458,6 +474,7 @@ def single_view_returns(facts, native_inputs):
          and number(control.get('timeOrigin')) and control['timeOrigin'] > 0, 'single-grid native control observer lost its actual shell owner')
     need(isinstance(requests, list) and 4 <= len(requests) <= 512, 'actual main-process swipe request ledger missing')
     observations, consumed, previous_end, previous_request_end = [proof.get('before')], set(), facts['startedAt'], 0
+    clock_observations = []
     prefix_end = 0
     original = single_native(proof['before'], facts, scope)
     anchors = facts['initialPages'] + facts['originalPages']
@@ -625,7 +642,12 @@ def single_view_returns(facts, native_inputs):
              'single-grid quiet window lost its original document or hid later wheel events')
         interval(ack.get('at'), row['streamStoppedAt'], quiet.get('observedAt', -1), 'actual final wheel observation')
         need(ack['at'] - row['streamStoppedAt'] >= 1100 and quiet['observedAt'] <= after['startedAt'] <= after['completedAt'] <= row['completedAt'], 'single-grid final snapshot preceded observed ended/inertia quiet')
+        clock_observations.extend([calibration['quiet'], saved, before['ui'],
+            *(post['state'] for post in posts[:recognition_count]), returned['ui'], stationary['ui'],
+            *(post['state'] for post in posts[recognition_count:]), after['ui']])
 
+    ordered_clocks(clock_observations, facts)
+    interval(control['clock']['wallAt'], proof['before']['at'], rows[0]['startedAt'], 'actual initial shell clock observation')
     need(consumed == set(range(prefix_end)), 'single-grid inputs do not consume the complete initial prefix')
     need(15 <= len(native_inputs) - prefix_end <= 40, 'the unchanged gesture input suffix must retain its original 15..40 bound')
     observations.append(proof.get('after'))
@@ -716,7 +738,7 @@ def opening(nora, facts):
     moving, previous_time, previous_progress = [], click_clock['performanceAfter'], 0
     for row in rows:
         need(number(row.get('at')) and previous_time <= row['at'] and number(row.get('stamp')) and 0 <= row['stamp'] <= row['at'], 'animation frames were selected or reordered')
-        clock = paired_clock(row.get('clock'), facts)
+        clock = paired_clock(row.get('clock'), facts, local=click_clock)
         need(row['at'] == clock['performanceBefore'], 'animation frame differs from its actual clock readings')
         interval(row['at'], click['at'], nora['opened']['ui']['performanceNow'], 'monotonic animation frame')
         interval(clock['wallAt'], click_clock['wallAt'], nora['opened']['ui']['at'] + 1, 'actual animation frame')
@@ -754,7 +776,7 @@ def opening(nora, facts):
          'Nora did not complete its live slide presentation')
     complete = [event for event in ui.get('diagnostics', {}).get('events', []) if event.get('event') == 'complete' and event.get('to') == 1]
     need(complete and number(complete[-1].get('performanceNow')), 'actual animation-completion event required')
-    complete_clock = paired_clock(complete[-1].get('clock'), facts)
+    complete_clock = paired_clock(complete[-1].get('clock'), facts, local=click_clock)
     need(complete[-1]['performanceNow'] == complete_clock['performanceBefore']
          and click['at'] <= complete[-1]['performanceNow'] <= nora['opened']['ui']['performanceNow'], 'animation completion belongs to another click')
     first_open = next(row for row in rows if row.get('state') == 'open' and row.get('progress') == 1)
@@ -888,6 +910,11 @@ def verify(directory, summary, owner, account):
     lock, privacy = facts.get('lock', {}), facts.get('privacy', {})
     need(lock.get('source') == 'Electron powerMonitor lock-screen notification dispatch', 'lock fixture must not claim a physical OS lock')
     for row in (lock.get('before'), lock.get('after'), privacy.get('before')): snapshot(row, facts, rooms[0])
+    ordered_clocks([facts['singleViewReturns']['cases'][-1]['after']['ui'],
+        *(gesture[label]['ui'] for label in ('before', 'first', 'stationary', 'selected', 'released')), gesture['at700'], gesture['after']['ui'],
+        nora['before']['ui'], nora['motionMedia']['before'], nora['motionMedia']['scoped'], nora['trace']['click'],
+        *nora['trace']['frames'], nora['opened']['ui'], nora['after']['ui'], nora['motionMedia']['restored'],
+        wheel['before']['ui'], wheel['after']['ui'], lock['before']['ui'], lock['after']['ui'], privacy['before']['ui']], facts)
     privacy_document_clocks(privacy, facts)
     snapshot(privacy.get('after'), facts, rooms[0], privacy['leave']['owner'])
     held(lock['before']['ui'], rooms); hidden(lock['after']['ui']); hidden(privacy['private']); hidden(privacy['after']['ui'])

@@ -115,7 +115,7 @@ async function currentFooter64Fixture(){
  document.getElementById=id=>document.querySelector('#'+id);document.createTextNode=data=>({nodeType:3,data,children:[],parentElement:null});document.addEventListener=()=>{};document.scripts=[];document.documentElement.dataset.private='false';document.documentElement.lang='ru';
  const footer=document.getElementById('statusbar');footer.scrollWidth=footer.clientWidth=800;
  const N={platform:'win32',version:'6.0.64',notebook:async()=>({notes:[],ui:{}}),zoom:async()=>({factor:1}),onZoom(){},onNotebook(){},documents:async()=>({documents:[]}),browser(){},start(){}};
- const context=vm.createContext({document,window:{addEventListener(){}},MouseNative:N,MouseTest:{},MouseChromeIcons:require('./mouse/chrome-icons.js'),MutationObserver:class{observe(){}},queueMicrotask,setTimeout,clearTimeout,innerWidth:800,innerHeight:900});
+ const context=vm.createContext({document,window:{addEventListener(){}},MouseNative:N,MouseTest:{},MouseChromeIcons:require('./mouse/chrome-icons.js'),MutationObserver:class{observe(){}takeRecords(){return[];}},queueMicrotask,setTimeout,clearTimeout,innerWidth:800,innerHeight:900});
  require('./mouse/mouse-613-ui.js').moveLibraryControls(document);
  for(const file of ['mouse/notebook-core.js','mouse/notebook.js','mouse/desktops.js','mouse/documents.js'])vm.runInContext(source(file),context);
  const notebook=context.createMouseNotebook({N});context.createMouseDocumentsUI({N,active:()=>'',activate:()=>{},status(){}});context.createMouseZoomUI({N,layout(){},status:message=>{throw Error(message);}});vm.runInContext(source('mouse/chrome-icons-ui.js'),context);await Promise.resolve();await Promise.resolve();

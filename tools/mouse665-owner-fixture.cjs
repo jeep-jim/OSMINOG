@@ -39,6 +39,10 @@ async function main(){
    const n=parsed.pathname.at(-1);res.writeHead(200,{'content-type':'text/html; charset=utf-8','cache-control':'no-store'});
    res.end('<!doctype html><meta charset="utf-8"><title>Mouse65 owned room '+n+'</title><style>body{font:22px system-ui;background:#e8eff7;color:#203650;padding:36px}textarea{width:70%;height:180px}</style><h1>Owned Mouse65 continuity page '+n+'</h1><textarea id="draft"></textarea><script>globalThis.mouse665OwnedPage='+n+';document.cookie="mouse665page='+n+'; SameSite=Lax; path=/";</script>');return;
   }
+  // Browser metadata is a static page resource, outside the account-only ledger.
+  if(req.method==='GET'&&parsed.pathname==='/favicon.ico'){
+   res.writeHead(204,{'cache-control':'no-store'});res.end();return;
+  }
   if(requests.length>=8192){res.writeHead(429);res.end();return;}
   const requestDenied=deny;res.once('finish',()=>{requests.push({method:req.method,pathname:parsed.pathname,status:res.statusCode,at:Date.now(),denied:requestDenied});persist();});
   if(deny){res.writeHead(503,{'content-type':'application/json','cache-control':'no-store'});res.end(JSON.stringify({ok:false,error:{code:'OWNED_NETWORK_DENIAL'}}));return;}

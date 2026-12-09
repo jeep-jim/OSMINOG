@@ -35,9 +35,20 @@
   for(const node of doc.querySelectorAll('#settings-dialog .settings-icon[data-icon]')){const name=settings[node.dataset.icon],svg=node.querySelector('svg');if(name&&svg)replace(svg,name);}
   for(const [selector,name]of [['.update-details-info','info'],['.update-details-back','back']])for(const svg of doc.querySelectorAll(selector))replace(svg,name);
   for(const svg of doc.querySelectorAll('svg[data-fullscreen-icon]'))if(!svg.closest('.traffic-space'))replace(svg,svg.dataset.fullscreenIcon==='restore'?'restore':'expand');
+  // This complete synchronous pass already covers its own SVG mutations.
+  // Drain their echo; later external microtasks still receive a fresh pass.
+  observer.takeRecords();
  }
  let queued=false;
  const observer=new MutationObserver(()=>{if(queued)return;queued=true;queueMicrotask(()=>{queued=false;apply();});});
+ // Clone completed pane glyphs instead of replacing legacy text after every
+ // room render. The fullscreen helper also sets the state used by live sync.
+ const paneTemplate=doc.getElementById('pane-template')?.content;
+ if(paneTemplate){
+  for(const button of paneTemplate.querySelectorAll('[data-pane-action=fullscreen]'))globalThis.MouseWindowIcons.renderFullscreen(button,false);
+  for(const [selector,name]of rules)for(const button of paneTemplate.querySelectorAll(selector))decorate(button,name);
+  for(const svg of paneTemplate.querySelectorAll('svg[data-fullscreen-icon]'))replace(svg,svg.dataset.fullscreenIcon==='restore'?'restore':'expand');
+ }
  apply();observer.observe(doc.body,{subtree:true,childList:true,attributes:true,attributeFilter:['data-fullscreen-icon']});
  globalThis.MouseChromeIconsUI=Object.freeze({apply});
 })();

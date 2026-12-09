@@ -115,6 +115,29 @@ def opening_fixture(matrix3d=False):
     return nora, facts
 
 
+def later_opening_fixture():
+    # Same-document motion occurs 28s later, after the observed wall/performance
+    # offset changed by 13ms. Each local pair and native post remains original
+    # to this synthetic scenario; its motion still lasts the same number of ms.
+    nora, facts = opening_fixture(); wall_shift, monotonic_shift = 28000, 27987
+    def shift(value):
+        if isinstance(value, dict):
+            clock = value.get('clock')
+            if isinstance(clock, dict):
+                clock['wallAt'] += wall_shift
+                for key in ('performanceBefore', 'performanceAfter'): clock[key] += monotonic_shift
+            for key, child in list(value.items()):
+                if key == 'clock': continue
+                if key in ('performanceNow', 'stamp'): value[key] += monotonic_shift
+                elif key == 'at': value[key] += monotonic_shift if clock is not None and 'performanceNow' not in value else wall_shift
+                elif key == 'observedAt': value[key] += wall_shift
+                else: shift(child)
+        elif isinstance(value, list):
+            for child in value: shift(child)
+    shift(nora); shift(facts['pageCaptures']); facts['completedAt'] += wall_shift
+    return nora, facts
+
+
 def motion_scope_fixture(inherited=False):
     nora, facts = opening_fixture()
     facts['singleViewReturns'] = {'controlOwner': {'webContentsId': 2, 'timeOrigin': 10000, 'clock': paired_clock_fixture(10050)}}
@@ -240,10 +263,45 @@ class GestureEvidence(unittest.TestCase):
         # The real wall read can have occurred at performance200.9. A4.9ms
         # pause before the second monotonic read must not become invented drift.
         point = {'wallAt': 1000100, 'performanceBefore': 200.9, 'performanceAfter': 205.8, 'timeOrigin': 1000}
-        self.assertEqual(G.paired_clock(point, facts), point)
+        self.assertEqual(G.paired_clock(point, facts, local=facts['singleViewReturns']['controlOwner']['clock']), point)
         facts['singleViewReturns']['controlOwner']['clock']['performanceAfter'] = 104
         overlap = {'wallAt': 1000001, 'performanceBefore': 101, 'performanceAfter': 102, 'timeOrigin': 1000}
         with self.assertRaisesRegex(ValueError, 'ordering'): G.paired_clock(overlap, facts)
+
+    def test_document_anchor_drift_does_not_replace_actual_local_motion_clocks(self):
+        nora, facts = later_opening_fixture()
+        anchor, click = facts['singleViewReturns']['controlOwner']['clock'], nora['trace']['click']['clock']
+        self.assertEqual((click['wallAt'] - click['performanceAfter']) - (anchor['wallAt'] - anchor['performanceAfter']), 13)
+        G.opening(nora, facts)
+        G.ordered_clocks([nora['before']['ui'], nora['trace']['click'], *nora['trace']['frames'], nora['opened']['ui']], facts)
+
+    def test_local_motion_pairs_still_reject_false_wall_mapping_and_native_click_window(self):
+        for target in ('frame', 'completion', 'native-window'):
+            nora, facts = later_opening_fixture()
+            if target == 'frame': nora['trace']['frames'][0]['clock']['wallAt'] += 7
+            elif target == 'completion': nora['opened']['ui']['nora']['diagnostics']['events'][0]['clock']['wallAt'] += 7
+            else: nora['trace']['click']['clock']['wallAt'] = nora['click']['observedAt'] + 2
+            with self.subTest(target=target), self.assertRaisesRegex(ValueError, 'local renderer clock|posted native click'):
+                G.opening(nora, facts)
+
+    def test_local_motion_mapping_keeps_151ms_and_pre_completion_capture_refusals(self):
+        nora, facts = later_opening_fixture(); click = nora['trace']['click']
+        for row, delay in zip(nora['trace']['frames'][:3], (151, 170, 190)):
+            at = click['at'] + delay; row.update(at=at, stamp=at-.1)
+            row['clock'].update(performanceBefore=at, performanceAfter=at, wallAt=click['clock']['wallAt']+delay)
+        nora['firstMovingDelayMs'] = 151
+        with self.assertRaisesRegex(ValueError, 'exceeded150ms'): G.opening(nora, facts)
+        nora, facts = later_opening_fixture()
+        facts['pageCaptures'][0]['at'] = nora['opened']['ui']['nora']['diagnostics']['events'][0]['clock']['wallAt'] - 3
+        nora['captureCalls'] = copy.deepcopy(facts['pageCaptures'])
+        with self.assertRaisesRegex(ValueError, 'screenshot prework'): G.opening(nora, facts)
+
+    def test_monotonic_observation_sequence_cannot_be_sorted_or_replayed(self):
+        nora, facts = later_opening_fixture()
+        for values in ([nora['opened']['ui'], nora['before']['ui']],
+                       [nora['trace']['frames'][1], nora['trace']['frames'][0]]):
+            with self.subTest(values=values), self.assertRaisesRegex(ValueError, 'observation sequence'):
+                G.ordered_clocks(values, facts)
 
     def test_offset_does_not_hide_capture_before_actual_completion(self):
         nora, facts = opening_fixture()
@@ -616,6 +674,42 @@ def modeled_shell_click(facts, at, selector='#desktops-button'):
 
 class SingleGridGestureContracts(unittest.TestCase):
     def checked(self, facts): return G.single_view_returns(facts, G.inputs(facts))
+
+    @staticmethod
+    def drifting_clocks():
+        facts = single_grid_ledger(); anchor = facts['singleViewReturns']['controlOwner']['clock']['wallAt']
+        def drift(value):
+            if isinstance(value, dict):
+                clock = value.get('clock')
+                if isinstance(clock, dict):
+                    offset = (clock['wallAt'] - anchor) * .0005
+                    clock['performanceBefore'] -= offset; clock['performanceAfter'] -= offset
+                    if 'performanceNow' in value: value['performanceNow'] -= offset
+                for key, child in value.items():
+                    if key != 'clock': drift(child)
+            elif isinstance(value, list):
+                for child in value: drift(child)
+        drift(facts); return facts
+
+    def test_four_direction_clock_drift_preserves_actual_native_and_host_windows(self):
+        facts = self.drifting_clocks()
+        self.assertIs(self.checked(facts), facts['singleViewReturns'])
+
+    def test_causal_clock_order_and_original_wall_bounds_cannot_be_substituted(self):
+        for mutation in ('reordered', 'overlap', 'host-window', 'native-ack', 'initial-anchor'):
+            facts = self.drifting_clocks(); case = facts['singleViewReturns']['cases'][2]
+            if mutation in ('reordered', 'overlap'):
+                point = case['before']['ui']; before = case['baseline']['ui']['clock']['performanceAfter']
+                point['clock'].update(performanceBefore=before-1, performanceAfter=before+1 if mutation == 'overlap' else before-1)
+                point['performanceNow'] = point['clock']['performanceAfter']
+            elif mutation == 'host-window':
+                point = case['stationary']['ui']; point['at'] = point['clock']['wallAt'] = case['stationary']['completedAt'] + 1
+            elif mutation == 'native-ack':
+                post = case['posts'][0]; post['state']['at'] = post['state']['clock']['wallAt'] = post['ack']['at'] - 1
+            else:
+                facts['singleViewReturns']['controlOwner']['clock']['wallAt'] = facts['singleViewReturns']['cases'][0]['startedAt'] + 1
+            with self.subTest(mutation=mutation), self.assertRaisesRegex(ValueError, 'observation sequence|readback crossed|predates its actual event ACK|initial shell clock'):
+                self.checked(facts)
 
     def test_native_input_prefix_must_begin_at_zero_and_have_no_gaps(self):
         facts = single_grid_ledger(); proof = facts['singleViewReturns']

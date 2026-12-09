@@ -178,6 +178,49 @@ class OwnerProcessContracts(unittest.TestCase):
         self.assertEqual({row['pid'] for row in owners.values()}, {100, 101, 102})
         self.assertNotEqual(self.summary['source'], self.summary['execution'])
 
+    def test_complete_owner_write_above_eight_mib_reaches_unchanged_process_checks(self):
+        # A real valid JSON stream crosses the old bound. Write small chunks;
+        # no synthetic PASS substitutes for the installed source-run proof.
+        def pad(filename):
+            file = self.directory / filename
+            remaining = 8 * 1024**2 + 1 - file.stat().st_size
+            with file.open('ab') as stream:
+                while remaining:
+                    block = b' ' * min(65536, remaining); stream.write(block); remaining -= len(block)
+            return file
+        file = pad('owner-write.json')
+        with self.assertRaisesRegex(ValueError, 'bounded ordinary owner member missing: owner-write.json'):
+            E.read(self.directory, file.name)
+        owners, _entries, _exits = E.verify_processes(self.directory, self.summary)
+        self.assertEqual(owners['write']['pid'], 100)
+        self.assertEqual(E.identity(self.directory, file.name)['size'], 8 * 1024**2 + 1)
+        pad('owner-read.json')
+        with self.assertRaisesRegex(ValueError, 'bounded ordinary owner member missing: owner-read.json'):
+            E.verify_processes(self.directory, self.summary)
+
+    def test_owner_write_upper_bound_and_ordinary_file_guards_remain(self):
+        file = self.directory / 'owner-write.json'
+        # A sparse over-limit file is rejected before JSON decoding/allocation.
+        with file.open('wb') as stream: stream.truncate(32 * 1024**2 + 1)
+        with self.assertRaisesRegex(ValueError, 'bounded ordinary owner member missing: owner-write.json'):
+            E.verify_processes(self.directory, self.summary)
+        with self.assertRaises(ValueError): E.identity(self.directory, file.name)
+        file.unlink(); file.symlink_to(self.directory / 'owner-read.json')
+        with self.assertRaisesRegex(ValueError, 'bounded ordinary owner member missing: owner-write.json'):
+            E.verify_processes(self.directory, self.summary)
+        file.unlink(); file.mkdir()
+        with self.assertRaisesRegex(ValueError, 'bounded ordinary owner member missing: owner-write.json'):
+            E.verify_processes(self.directory, self.summary)
+
+    def test_owner_write_capacity_preserves_strict_json_and_exact_filename_scope(self):
+        for raw in (b'{"a":1,"a":2}', b'{"a":NaN}', b'{broken}', b'\xff'):
+            (self.directory / 'owner-write.json').write_bytes(raw)
+            with self.subTest(raw=raw), self.assertRaises(ValueError):
+                E.read(self.directory, 'owner-write.json', maximum=32 * 1024**2)
+        for name in ('owner-read.json', 'owner-guest-read.json', '../owner-write.json'):
+            with self.subTest(name=name), self.assertRaisesRegex(ValueError, 'only for the complete owner-write report'):
+                E.read(self.directory, name, maximum=32 * 1024**2)
+
     def test_self_reported_pass_cannot_replace_actual_ps_exit_or_logout_child(self):
         mutations = (
             ('owner-write-observed.json', lambda value: value.update(raw='100 88 /other/Mouse Browser\n')),
