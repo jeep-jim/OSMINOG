@@ -197,5 +197,102 @@ class DocumentsEvidence(unittest.TestCase):
                 with self.assertRaises(ValueError):R.verify_material(directory,changed,summary,config,manifest)
 
 
+def retained_contents_fixture(retire=False):
+    execution = {'sha': 'a'*40, 'runId': '123', 'attempt': '1'}
+    registry = [{'id': i, 'objectId': 100+i, 'type': 'window' if i != 9 else 'independent-fixture-type',
+                 'url': 'https://owned.invalid/'+str(i), 'sessionId': 7, 'sessionStoragePath': 'C:\\owned-fixture', 'destroyed': False}
+                for i in (1, 2, 3, 9)]
+    before = {'at': 10, 'registry': registry, 'shell': {'id': 1, 'objectId': 101, 'destroyed': False},
+              'owned': [{'collection': collection, 'key': key, 'tabId': key, 'pageObjectId': 200+i,
+                         'webContentsId': i, 'objectId': 100+i, 'destroyed': False}
+                        for collection, key, i in [('providers', 'provider', 3), ('tabs', 'page', 2)]]}
+    value = {'schema': 1, 'phase': 'PDF/Word/Excel', 'source': 'Electron web-contents-created and getAllWebContents',
+             'version': '6.0.65', 'platform': 'win32', 'arch': 'x64', 'pid': 42, 'execution': execution,
+             'startedAt': 9, 'finishedAt': 31, 'boundary': 'two-panes', 'disposed': True, 'objectReferencesRetained': True,
+             'created': [], 'retired': [], 'readErrors': [], 'before': before, 'after': copy.deepcopy(before)}
+    value['after']['at'] = 30
+    if retire:
+        value['after']['registry'].pop()
+        value['retired'].append({'event': 'destroyed', 'origin': 'baseline', 'at': 20, 'contents': copy.deepcopy(registry[-1])})
+    return value, execution
+
+
+class RetainedDocumentWebContents(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        spec = importlib.util.spec_from_file_location('retained632_contents', Path(__file__).with_name('mouse665-windows-retained.py'))
+        cls.reader = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(cls.reader)
+
+    def test_actual_phase_allows_stable_inventory_and_recorded_unowned_retirement(self):
+        for retire in (False, True):
+            value, execution = retained_contents_fixture(retire)
+            result = self.reader.document_web_contents_phase(value, 42, execution)
+            self.assertEqual(result['createdCount'], 0)
+            self.assertEqual(result['retiredIds'], [9] if retire else [])
+            self.assertEqual(result['ownedObjectsPreserved'], 2)
+
+    def test_transient_allocation_and_owned_replacement_or_loss_refuse(self):
+        mutations = [lambda v: v['created'].append({'event': 'web-contents-created', 'at': 20, 'contents': {'id': 20}}),
+                     lambda v: v['after']['owned'].pop(), lambda v: v['after']['shell'].update(objectId=999),
+                     lambda v: v['after']['owned'][0].update(pageObjectId=999),
+                     lambda v: v['after']['owned'][1].update(objectId=999),
+                     lambda v: v['after']['owned'][0].update(destroyed=True),
+                     lambda v: v['after']['registry'].pop(1),
+                     lambda v: v['after']['registry'][1].update(objectId=999),
+                     lambda v: v['after']['registry'][1].update(sessionId=999),
+                     lambda v: v['after']['registry'][1].update(sessionStoragePath='C:\\foreign'),
+                     lambda v: v['after']['registry'][1].update(type='different-type'),
+                     lambda v: v.update(objectReferencesRetained=False)]
+        for mutate in mutations:
+            value, execution = retained_contents_fixture(); mutate(value)
+            with self.assertRaises(ValueError):
+                self.reader.document_web_contents_phase(value, 42, execution)
+
+    def test_missing_stale_forged_or_unobserved_departure_never_substitutes_for_phase(self):
+        mutations = [lambda v: v.pop('created'), lambda v: v.pop('before'), lambda v: v.update(disposed=False),
+                     lambda v: v.update(boundary='error'), lambda v: v['readErrors'].append('metadata failed'),
+                     lambda v: v.update(pid=43), lambda v: v.update(pid=True), lambda v: v.update(schema=True),
+                     lambda v: v['execution'].update(sha='b'*40), lambda v: v['execution'].update(attempt='2'),
+                     lambda v: v['after'].update(at=8), lambda v: v['retired'][0].update(at=32),
+                     lambda v: v['retired'][0].update(event='unknown'), lambda v: v['retired'][0].update(origin='created'),
+                     lambda v: v['retired'][0]['contents'].update(url='https://substituted.invalid'),
+                     lambda v: v['retired'].clear(), lambda v: v['retired'].append(copy.deepcopy(v['retired'][0])),
+                     lambda v: v['after']['shell'].update(id=True),
+                     lambda v: v['after']['owned'][0].update(destroyed=0),
+                     lambda v: v['after']['registry'][0].update(id=True)]
+        for index, mutate in enumerate(mutations):
+            value, execution = retained_contents_fixture(True); execution = copy.deepcopy(execution); mutate(value)
+            with self.subTest(index=index), self.assertRaises(ValueError):
+                self.reader.document_web_contents_phase(value, 42, execution)
+        value, execution = retained_contents_fixture()
+        value['after']['registry'][1]['url'] = 'https://owned.invalid/ordinary-navigation'
+        self.reader.document_web_contents_phase(value, 42, execution)
+        # Explicitly catch Python's True == 1 alias in an otherwise equal AFTER identity.
+        value['before']['shell']['objectId'] = value['after']['shell']['objectId'] = 1
+        value['before']['registry'][0]['objectId'] = value['after']['registry'][0]['objectId'] = 1
+        self.reader.document_web_contents_phase(value, 42, execution)
+        value['after']['shell']['objectId'] = True
+        with self.assertRaises(ValueError): self.reader.document_web_contents_phase(value, 42, execution)
+
+    def test_existing_write_acceptance_requires_raw_phase_and_actual_process_binding(self):
+        value, execution = retained_contents_fixture(True)
+        report = {'ok': True, 'restored': True, 'version': '6.0.65', 'platform': 'win32', 'arch': 'x64', 'webContentsPhase': value,
+                  'twoPanes': {'noExtraWebContents': True, 'webContentsCountBefore': 4, 'webContentsCountAfter': 3,
+                               'webContentsIdsBefore': [1, 2, 3, 9], 'webContentsIdsAfter': [1, 2, 3]}}
+        env = dict(zip(('GITHUB_SHA', 'GITHUB_RUN_ID', 'GITHUB_RUN_ATTEMPT'), execution.values()))
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory); file = root/'mouse-632-documents.json'
+            file.write_text(json.dumps(report), encoding='utf-8')
+            result = self.reader.document_web_contents_acceptance(root, {'pid': 42}, env)
+            self.assertEqual(result['reportSha256'], self.reader.sha256(file))
+            with self.assertRaises(ValueError): self.reader.document_web_contents_acceptance(root, {'pid': 43}, env)
+            for mutate in (lambda v: v.pop('webContentsPhase'), lambda v: v.update(ok=False),
+                           lambda v: v['twoPanes'].update(webContentsCountAfter=4),
+                           lambda v: v['twoPanes']['webContentsIdsAfter'].__setitem__(0, True)):
+                changed = copy.deepcopy(report); mutate(changed); file.write_text(json.dumps(changed), encoding='utf-8')
+                with self.assertRaises(ValueError): self.reader.document_web_contents_acceptance(root, {'pid': 42}, env)
+
+
 if __name__ == '__main__':
     unittest.main()

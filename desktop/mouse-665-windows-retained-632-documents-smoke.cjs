@@ -97,12 +97,67 @@ async function closeCurrentDocument({ownerScope,id,js,click,until,roomAction}){
  await click(selector);return{kind:'placed-document-close',id,selector,before};
 }
 
+// Observe the same document phase without changing native creation or teardown.
+// A pre-existing unowned WebContents can retire; even a transient NEW one fails.
+function observeDocumentWebContents({app,webContents,win,browser,runtime=process,now=()=>performance.now()}){
+ const refs=new WeakMap(),tracked=new Map();let nextRef=0,finished=false,originalShell=null,originalOwned=[];
+ const ref=value=>{if(!refs.has(value))refs.set(value,++nextRef);return refs.get(value);};
+ const facts={schema:1,phase:'PDF/Word/Excel',source:'Electron web-contents-created and getAllWebContents',version:app.getVersion(),platform:runtime.platform,arch:runtime.arch,pid:runtime.pid,
+  execution:{sha:runtime.env.GITHUB_SHA||'',runId:runtime.env.GITHUB_RUN_ID||'',attempt:runtime.env.GITHUB_RUN_ATTEMPT||''},startedAt:now(),created:[],retired:[],readErrors:[],disposed:false};
+ const failed=error=>facts.readErrors.push(String(error?.message||error));
+ const metadata=wc=>({id:wc.id,objectId:ref(wc),type:wc.getType(),url:wc.getURL(),sessionId:ref(wc.session),sessionStoragePath:wc.session.storagePath??null,destroyed:wc.isDestroyed()});
+ function track(wc,origin){
+  if(tracked.has(wc))return tracked.get(wc).contents;
+  // Keep the first observed metadata: destroyed native getters are unavailable.
+  const contents=metadata(wc),retired=()=>{try{facts.retired.push({event:'destroyed',at:now(),origin,contents:{...contents}});}catch(error){failed(error);}};
+  tracked.set(wc,{contents,retired});wc.once('destroyed',retired);return contents;
+ }
+ const created=(_event,wc)=>{try{const at=now(),contents=track(wc,'created');facts.created.push({event:'web-contents-created',at,contents:{...contents}});}catch(error){failed(error);}};
+ const owned=()=>[...['tabs','providers'].flatMap(collection=>[...(browser[collection]||new Map())].map(([key,page])=>({collection,key,tabId:page.id,pageObjectId:ref(page),webContentsId:page.view.webContents.id,objectId:ref(page.view.webContents),destroyed:page.view.webContents.isDestroyed()})))].sort((a,b)=>(a.collection+'\0'+a.key).localeCompare(b.collection+'\0'+b.key));
+ function snapshot(origin){
+  try{
+   const registry=webContents.getAllWebContents().map(wc=>{track(wc,origin);return metadata(wc);}).sort((a,b)=>a.id-b.id);
+   const shell={id:win.webContents.id,objectId:ref(win.webContents),destroyed:win.webContents.isDestroyed()},owners=owned();return{at:now(),registry,shell,owned:owners};
+  }catch(error){failed(error);return{at:now(),registry:[],shell:null,owned:[]};}
+ }
+ // Install BEFORE the baseline read; keep the listener through the final read.
+ app.on('web-contents-created',created);facts.before=snapshot('baseline');
+ try{originalShell=win.webContents;originalOwned=['tabs','providers'].flatMap(collection=>[...(browser[collection]||new Map())].map(([key,page])=>({collection,key,page,wc:page.view.webContents})));}catch(error){failed(error);}
+ function finish(boundary){
+  if(finished)return facts;
+  try{facts.after=snapshot('after');facts.objectReferencesRetained=!!originalShell&&win.webContents===originalShell&&!originalShell.isDestroyed()&&originalOwned.every(({collection,key,page,wc})=>browser[collection]?.get(key)===page&&page.view.webContents===wc&&!wc.isDestroyed());}catch(error){failed(error);}
+  finally{
+   facts.boundary=boundary;facts.finishedAt=now();facts.disposed=true;
+   try{app.removeListener('web-contents-created',created);}catch(error){failed(error);facts.disposed=false;}
+   for(const [wc,row]of tracked)try{wc.removeListener('destroyed',row.retired);}catch(error){failed(error);facts.disposed=false;}
+   finished=true;
+  }
+  return facts;
+ }
+ return{facts,finish};
+}
+
+function assertDocumentWebContents(value){
+ assert.equal(value.disposed,true);assert.equal(value.boundary,'two-panes');assert.deepEqual(value.readErrors,[]);assert.equal(value.objectReferencesRetained,true);
+ assert.equal(value.created.length,0,'PDF/Word/Excel allocate no additional WebContents, including transient ones');
+ const {before,after}=value;assert.deepEqual(after.shell,before.shell,'The original shell object remains alive');assert.equal(after.shell.destroyed,false);
+ assert.deepEqual(after.owned,before.owned,'Every original tab/provider object and native WebContents stays owned and alive');
+ for(const row of before.owned)assert.equal(row.destroyed,false);
+ const key=row=>row.id+':'+row.objectId,prior=new Map(before.registry.map(row=>[key(row),row])),current=new Map(after.registry.map(row=>[key(row),row]));
+ assert.equal(prior.size,before.registry.length);assert.equal(current.size,after.registry.length);
+ const protectedKeys=new Set([key(before.shell),...before.owned.map(row=>key({id:row.webContentsId,objectId:row.objectId}))]);
+ for(const id of protectedKeys){assert.ok(prior.has(id));assert.ok(current.has(id),'An original owned WebContents cannot disappear');}
+ for(const [id,row]of current){assert.ok(prior.has(id),'No new WebContents can appear in the final registry');assert.equal(row.destroyed,false);for(const key of ['type','sessionId','sessionStoragePath'])assert.deepEqual(row[key],prior.get(id)[key],'The same WebContents retains '+key);}
+ const retired=value.retired.map(row=>{const id=key(row.contents);assert.equal(row.event,'destroyed');assert.equal(row.origin,'baseline');assert.deepEqual(row.contents,prior.get(id));assert.equal(protectedKeys.has(id),false,'Owned WebContents cannot retire');return id;});
+ assert.deepEqual([...new Set(retired)].sort(),[...prior.keys()].filter(id=>!current.has(id)).sort(),'Every departure has its actual destroyed event');assert.equal(new Set(retired).size,retired.length);
+}
+
 module.exports=async ctx=>{
  const {app,win,browser,store,documentService,privateMode}=ctx,native=ctx.nativeInput||(process.platform==='win32'?require('./mouse-windows-input.cjs').createWindowsInput():require('./mouse-native-menu.node'));
  const readNative=()=>readNativeSidebar(ctx),nativeState=()=>nativeSidebarReceipt(readNative()),ownerScope=nativeOwnerScope(app,process.platform);
  const facts={ok:false,version:app.getVersion(),platform:process.platform,arch:process.arch,budgetMs:120000,physicalUserDeviceVerified:false,restored:false,entry:{nora:false,settings:false,nativePicker:false,cancelPreserved:false,pickerSelection:'owned test dialog response'},formats:[],text:[],guards:{draftRejected:false,saveRejected:false,noSaveDialogs:false,noUnsavedPrompts:false,originalHashesUnchanged:false,rejections:[],originalFiles:[]},captures:[],nativeInputs:[],settingsBarriers:[]};
  const save=()=>fs.writeFile('mouse-632-documents.json',JSON.stringify(facts,null,2)+'\n');
- let fixture,server,directory,error,cleanupError,step='initialization';const originalDialog=documentService?.dialog,openChoices=[],ownedDocuments=new Set(),files=[],dialogCalls={open:0,save:0,message:0};
+ let fixture,server,directory,error,cleanupError,contentsProbe,step='initialization';const originalDialog=documentService?.dialog,openChoices=[],ownedDocuments=new Set(),files=[],dialogCalls={open:0,save:0,message:0};
  const describe=id=>documentService.state().documents.find(document=>document.id===id);
  let lastClick=null;
  try{
@@ -117,7 +172,8 @@ module.exports=async ctx=>{
   const privateMarker='PRIVATE_MOUSE632_VIEWER_SENTINEL_9c2b',privateFile=path.join(directory,'Mouse632-private.txt');await fs.writeFile(privateFile,privateMarker+'\n',{flag:'wx'});
   for(const file of [...Object.values(inputs),privateFile])files.push({file,name:path.basename(file),beforeSHA256:hash(await fs.readFile(file))});
   server=http.createServer((req,res)=>{const match=new URL(req.url,'http://localhost').pathname.match(/^\/page\/(\d+)\/$/);if(!match){res.writeHead(204);res.end();return;}res.writeHead(200,{'Content-Type':'text/html; charset=utf-8','Cache-Control':'no-store'});res.end(pageHTML(Number(match[1])));});await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));const base='http://127.0.0.1:'+server.address().port,live=[];for(let i=0;i<2;i++)live.push(await fixture.open(base+'/page/'+i+'/',i));await fixture.setLayout(live);
-  await js('MouseTest.model.tree.ratio=.42;MouseTest.renderTree();MouseTest.requestLayout();MouseTest.save()');await frame();const baseline=await js('MouseTest.prefs()'),identities=await Promise.all(live.map(record=>fixture.identity(record))),nativeIDs=[...browser.tabs.keys()].sort(),contentsBefore=webContents.getAllWebContents().map(contents=>contents.id).sort((a,b)=>a-b);
+  await js('MouseTest.model.tree.ratio=.42;MouseTest.renderTree();MouseTest.requestLayout();MouseTest.save()');await frame();const baseline=await js('MouseTest.prefs()'),identities=await Promise.all(live.map(record=>fixture.identity(record))),nativeIDs=[...browser.tabs.keys()].sort();
+  contentsProbe=observeDocumentWebContents({app,webContents,win,browser});facts.webContentsPhase=contentsProbe.facts;const contentsBefore=contentsProbe.facts.before.registry.map(row=>row.id);
   async function click(selector,{navigates=false}={}){
    step='native click '+selector;await ready();app.focus({steal:true});win.show();win.focus();win.webContents.focus();await until(()=>win.isFocused(),'viewer window focus');
    const parent=await js(`(()=>{const e=document.querySelector(${JSON.stringify(selector)});if(!e)throw Error('Missing control '+${JSON.stringify(selector)});const tab=e.closest('.tab-item');(tab||e).scrollIntoView({block:'nearest',inline:'nearest'});if(!tab)return null;const r=tab.getBoundingClientRect();return{x:r.x+r.width/2,y:r.y+r.height/2};})()`);
@@ -202,7 +258,8 @@ module.exports=async ctx=>{
   await click(sheetSelector+' td[data-cell=D1] .mouse-sheet-cell-button');const formulaRead=`document.querySelector(${JSON.stringify(sheetSelector+' .mouse-sheet-formula')}).value`;assert.equal(await js(formulaRead),'=SUM(A1,A2)');assert.equal(await js(`document.querySelector(${JSON.stringify(sheetSelector+' .mouse-sheet-formula')}).readOnly`),true);assert.equal(await js(`document.querySelector(${JSON.stringify(sheetSelector+' td[data-cell=D1] .mouse-sheet-cell-button')}).textContent`),'5');
   const sheetTyping=await attemptTyping(sheetSelector+' .mouse-sheet-formula',formulaRead);await js(`(()=>{const select=document.querySelector(${JSON.stringify(sheetSelector+' .mouse-sheet-select')});select.value='Keep';select.dispatchEvent(new Event('change',{bubbles:true}));})()`);await until(()=>js(`document.querySelector(${JSON.stringify(sheetSelector+' .mouse-sheet-editor')}).dataset.sheet==='Keep'&&document.querySelector(${JSON.stringify(sheetSelector+' td[data-cell=A1] .mouse-sheet-cell-button')}).textContent==='Second sheet retained'`),'Excel second sheet contents');
   facts.xlsx={cells:true,formulaVisible:true,sheetNavigation:true,readOnly:true,typingBlocked:true,typing:sheetTyping,secondSheet:await js(`document.querySelector(${JSON.stringify(sheetSelector+' td[data-cell=A1] .mouse-sheet-cell-button')}).textContent`)};await bothThemes('xlsx',sheetId);
-  await activateTab(wordId,'p1');await viewerReady(wordId);await activateTab(sheetId,'p2');await viewerReady(sheetId);assert.equal(await js('document.querySelectorAll(".page-slot>.document-pane").length'),2);assert.equal(await js('!!document.querySelector("#mouse-documents")'),false);assert.deepEqual([...browser.tabs.keys()].sort(),nativeIDs);const contentsAfter=webContents.getAllWebContents().map(contents=>contents.id).sort((a,b)=>a-b);assert.deepEqual(contentsAfter,contentsBefore,'PDF/Word/Excel allocate no additional WebContents');
+  await activateTab(wordId,'p1');await viewerReady(wordId);await activateTab(sheetId,'p2');await viewerReady(sheetId);assert.equal(await js('document.querySelectorAll(".page-slot>.document-pane").length'),2);assert.equal(await js('!!document.querySelector("#mouse-documents")'),false);assert.deepEqual([...browser.tabs.keys()].sort(),nativeIDs);
+  facts.webContentsPhase=contentsProbe.finish('two-panes');const contentsAfter=facts.webContentsPhase.after.registry.map(row=>row.id);assertDocumentWebContents(facts.webContentsPhase);
   await js(`void(globalThis.__mouse632Viewers=[MouseTest.documentsUI.records.get(${JSON.stringify(wordId)}).editor,MouseTest.documentsUI.records.get(${JSON.stringify(sheetId)}).editor])`);const beforeBounds=await js('Array.from(document.querySelectorAll(".document-pane"),e=>{const r=e.getBoundingClientRect();return{id:e.dataset.documentId,x:r.x,y:r.y,width:r.width,height:r.height}})'),divider=await js('(()=>{const r=document.querySelector("#stage>.split>.divider").getBoundingClientRect();return{x:r.x+r.width/2,y:r.y+r.height/2};})()'),content=win.getContentBounds(),start={x:Math.round(content.x+divider.x),y:Math.round(content.y+divider.y)};
   assert.equal(native.testMouse(start.x,start.y,0),true);try{for(let i=1;i<=8;i++){assert.equal(native.testMouse(start.x+48*i/8,start.y,1),true);await sleep(20);}}finally{assert.equal(native.testMouse(start.x+48,start.y,2),true);}await frame();const afterBounds=await js('Array.from(document.querySelectorAll(".document-pane"),e=>{const r=e.getBoundingClientRect();return{id:e.dataset.documentId,x:r.x,y:r.y,width:r.width,height:r.height}})');assert.ok(afterBounds.find(p=>p.id===wordId).width>beforeBounds.find(p=>p.id===wordId).width+20);assert.equal(await js(`MouseTest.documentsUI.records.get(${JSON.stringify(wordId)}).editor===__mouse632Viewers[0]&&MouseTest.documentsUI.records.get(${JSON.stringify(sheetId)}).editor===__mouse632Viewers[1]`),true);
   facts.twoPanes={ordinaryTabs:true,noExtraWebContents:true,simultaneous:true,resizePreserved:true,nodeCount:2,documentIds:[wordId,sheetId],webContentsCountBefore:contentsBefore.length,webContentsCountAfter:contentsAfter.length,webContentsIdsBefore:contentsBefore,webContentsIdsAfter:contentsAfter,beforeBounds,afterBounds};await capture('two-panes','dark',wordId);
@@ -216,8 +273,9 @@ module.exports=async ctx=>{
   facts.privacy={normalIdsCleared:true,privateIdCleared:true,privateTextAbsentFromProfile:true,normalId,privateId,documentsAfter:documentService.state().documents.length,normalProfileContainsPrivateText:false,normalProfileContainsPrivateId:false};facts.browser={layoutPreserved:true,pageIdentityPreserved:true,before:identities,after:await Promise.all(live.map(record=>fixture.identity(record))),tree:baseline.tree,slots:baseline.slots};
   for(const file of files){const afterSHA256=hash(await fs.readFile(file.file));assert.equal(afterSHA256,file.beforeSHA256);facts.guards.originalFiles.push({name:file.name,beforeSHA256:file.beforeSHA256,afterSHA256});}
   assert.equal(openChoices.length,0);assert.equal(dialogCalls.save,0);assert.equal(dialogCalls.message,0);Object.assign(facts.guards,{draftRejected:true,saveRejected:true,noSaveDialogs:true,noUnsavedPrompts:true,originalHashesUnchanged:true,dialogCalls});facts.elapsedMs=performance.now()-fixture.started;
- }catch(cause){error=cause;facts.error={step,message:cause.message,stack:cause.stack,lastClick,dialogCalls:{...dialogCalls},pendingOpenChoices:openChoices.length};if(fixture){facts.error.native=nativeState();facts.error.viewer=await fixture.js('({private:MouseTest.model.privateMode,documents:[...MouseTest.documentsUI.records.values()].map(r=>({id:r.id,name:r.name,loading:!!r.loading,editor:!!r.editor,visible:r.visible})),notice:document.querySelector(".pane.active .document-notice")?.textContent})').catch(()=>null);facts.error.input=await fixture.js('globalThis.__mouse632DocumentInput?.snapshot()').catch(()=>null);}await win.capturePage().then(image=>fs.writeFile('mouse-632-documents-failure.png',image.toPNG())).catch(()=>{});await save();}
+ }catch(cause){error=cause;if(contentsProbe)facts.webContentsPhase=contentsProbe.finish('error');facts.error={step,message:cause.message,stack:cause.stack,lastClick,dialogCalls:{...dialogCalls},pendingOpenChoices:openChoices.length};if(fixture){facts.error.native=nativeState();facts.error.viewer=await fixture.js('({private:MouseTest.model.privateMode,documents:[...MouseTest.documentsUI.records.values()].map(r=>({id:r.id,name:r.name,loading:!!r.loading,editor:!!r.editor,visible:r.visible})),notice:document.querySelector(".pane.active .document-notice")?.textContent})').catch(()=>null);facts.error.input=await fixture.js('globalThis.__mouse632DocumentInput?.snapshot()').catch(()=>null);}await win.capturePage().then(image=>fs.writeFile('mouse-632-documents-failure.png',image.toPNG())).catch(()=>{});await save();}
  finally{
+  if(contentsProbe)facts.webContentsPhase=contentsProbe.finish('error');
   if(fixture)try{
    await documentService.queue;for(const info of documentService.state().documents)if(ownedDocuments.has(info.id))await documentService.closeDocument(info.id,()=>{throw Error('Read-only cleanup cannot export');});if(privateMode.current)await privateMode.leave();await fixture.until(()=>fixture.js('document.documentElement.dataset.mouseReady==="true"').catch(()=>false),'normal viewer shell returns for cleanup');await fixture.js('globalThis.__mouse632DocumentInput?.dispose();document.querySelector("#settings-dialog[open]")?.close();delete globalThis.__mouse632Viewers');facts.cleanup=await bounded(fixture.cleanup(),22000,'documents viewer fixture cleanup');facts.restored=true;
   }catch(cause){cleanupError=cause;facts.cleanupError={message:cause.message,stack:cause.stack};}
@@ -229,4 +287,4 @@ module.exports=async ctx=>{
  if(error)throw error;if(cleanupError)throw cleanupError;console.log('MOUSE_632_DOCUMENTS_VIEW_ONLY_PASS');
 };
 module.exports.viewerPDF=viewerPDF;
-module.exports.fixtures={currentDocumentState,currentDocumentDragSource,dragOutsideDocument,closeCurrentDocument};
+module.exports.fixtures={currentDocumentState,currentDocumentDragSource,dragOutsideDocument,closeCurrentDocument,observeDocumentWebContents,assertDocumentWebContents};

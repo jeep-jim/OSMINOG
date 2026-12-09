@@ -80,6 +80,105 @@ def sha256(file: Path) -> str:
     return digest.hexdigest()
 
 
+def document_web_contents_phase(value, pid, execution):
+    """Read actual phase events and object inventories, not a producer summary."""
+    def need(condition, message):
+        if not condition:
+            raise ValueError('retained632 WebContents: ' + message)
+
+    def positive(value):
+        return type(value) is int and value > 0
+
+    def clock(value):
+        return type(value) in (int, float) and 0 <= value < float('inf')
+
+    def same(left, right):
+        return json.dumps(left, sort_keys=True, separators=(',', ':')) == json.dumps(right, sort_keys=True, separators=(',', ':'))
+
+    need(type(value) is dict and type(value.get('schema')) is int and value['schema'] == 1 and value.get('phase') == 'PDF/Word/Excel'
+         and value.get('source') == 'Electron web-contents-created and getAllWebContents', 'phase observation missing')
+    need(value.get('version') == VERSION and value.get('platform') == 'win32' and value.get('arch') == 'x64'
+         and positive(pid) and type(value.get('pid')) is int and value['pid'] == pid
+         and value.get('execution') == execution, 'actual process/execution differs')
+    need(value.get('boundary') == 'two-panes' and value.get('disposed') is True
+         and value.get('objectReferencesRetained') is True and value.get('readErrors') == [], 'incomplete or failed observer')
+    need(value.get('created') == [], 'document phase created a WebContents, even if later closed')
+    before, after = value.get('before'), value.get('after')
+    need(type(before) is dict and type(after) is dict, 'both actual snapshots required')
+    times = [value.get('startedAt'), before.get('at'), after.get('at'), value.get('finishedAt')]
+    need(all(clock(t) for t in times) and times == sorted(times), 'same-process phase order differs')
+
+    def registry(snapshot):
+        rows = snapshot.get('registry')
+        need(type(rows) is list and bool(rows), 'actual global registry missing')
+        seen_ids, seen_objects, result = set(), set(), {}
+        for row in rows:
+            need(type(row) is dict and positive(row.get('id')) and positive(row.get('objectId'))
+                 and row.get('destroyed') is False, 'invalid live registry object')
+            need(type(row.get('type')) is str and type(row.get('url')) is str and positive(row.get('sessionId'))
+                 and (row.get('sessionStoragePath') is None or type(row['sessionStoragePath']) is str), 'actual diagnostic metadata absent')
+            need(row['id'] not in seen_ids and row['objectId'] not in seen_objects, 'duplicate registry identity')
+            seen_ids.add(row['id']); seen_objects.add(row['objectId']); result[(row['id'], row['objectId'])] = row
+        return result
+
+    prior, current = registry(before), registry(after)
+    shell = before.get('shell')
+    need(type(shell) is dict and positive(shell.get('id')) and positive(shell.get('objectId'))
+         and shell.get('destroyed') is False and same(after.get('shell'), shell), 'original shell changed or disappeared')
+    owners = before.get('owned')
+    need(type(owners) is list and len(owners) >= 2 and same(after.get('owned'), owners), 'original tab/provider object mapping changed')
+    protected, owner_keys = {(shell['id'], shell['objectId'])}, set()
+    for row in owners:
+        need(type(row) is dict and row.get('collection') in ('tabs', 'providers')
+             and type(row.get('key')) is str and bool(row['key']) and type(row.get('tabId')) is str and bool(row['tabId'])
+             and positive(row.get('pageObjectId')) and positive(row.get('webContentsId')) and positive(row.get('objectId'))
+             and row.get('destroyed') is False, 'invalid original owned object')
+        key = (row['collection'], row['key'])
+        need(key not in owner_keys, 'duplicate owner mapping'); owner_keys.add(key)
+        protected.add((row['webContentsId'], row['objectId']))
+    need(protected <= prior.keys() and protected <= current.keys(), 'original owned WebContents disappeared or was replaced')
+    need(current.keys() <= prior.keys(), 'new object in final global registry')
+    for identity, row in current.items():
+        need(all(same(row.get(key), prior[identity].get(key)) for key in ('type', 'sessionId', 'sessionStoragePath')),
+             'surviving WebContents type or session identity changed')
+    retired = value.get('retired')
+    need(type(retired) is list, 'actual retirement ledger missing')
+    departures = []
+    for row in retired:
+        need(type(row) is dict and row.get('event') == 'destroyed' and row.get('origin') == 'baseline' and clock(row.get('at'))
+             and times[0] <= row['at'] <= times[-1] and type(row.get('contents')) is dict, 'retirement is outside the observed phase')
+        identity = (row['contents'].get('id'), row['contents'].get('objectId'))
+        need(identity in prior and same(row['contents'], prior[identity]) and identity not in protected,
+             'retired object is foreign, substituted or originally owned')
+        departures.append(identity)
+    need(len(set(departures)) == len(departures) and set(departures) == prior.keys() - current.keys(),
+         'global departure and actual destroyed ledger differ')
+    return {'pid': pid, 'createdCount': 0, 'beforeCount': len(prior), 'afterCount': len(current),
+            'retiredIds': [identity[0] for identity in departures], 'ownedObjectsPreserved': len(owners)}
+
+
+def document_web_contents_acceptance(output, process_result, env):
+    file = output / 'mouse-632-documents.json'
+    report = json.loads(file.read_text(encoding='utf-8'))
+    if not (report.get('ok') is True and report.get('restored') is True and report.get('version') == VERSION
+            and report.get('platform') == 'win32' and report.get('arch') == 'x64'):
+        raise ValueError('retained632 successful actual document report required')
+    execution = dict(zip(('sha', 'runId', 'attempt'), (env.get(name, '') for name in ('GITHUB_SHA', 'GITHUB_RUN_ID', 'GITHUB_RUN_ATTEMPT'))))
+    proof = report.get('webContentsPhase')
+    result = document_web_contents_phase(proof, process_result['pid'], execution)
+    panes = report.get('twoPanes', {})
+    before = [row['id'] for row in proof['before']['registry']]
+    after = [row['id'] for row in proof['after']['registry']]
+    if not (panes.get('noExtraWebContents') is True and type(panes.get('webContentsIdsBefore')) is list
+            and type(panes.get('webContentsIdsAfter')) is list
+            and all(type(i) is int for i in panes['webContentsIdsBefore'] + panes['webContentsIdsAfter'])
+            and panes['webContentsIdsBefore'] == before and panes['webContentsIdsAfter'] == after
+            and type(panes.get('webContentsCountBefore')) is int and panes['webContentsCountBefore'] == len(before)
+            and type(panes.get('webContentsCountAfter')) is int and panes['webContentsCountAfter'] == len(after)):
+        raise ValueError('retained632 document pane inventory differs from actual phase')
+    return {**result, 'reportSha256': sha256(file)}
+
+
 def feedback638(executable, output, profile, env):
     spec = importlib.util.spec_from_file_location("mouse638_feedback_run", Path(__file__).with_name("mouse665-windows-retained-638-feedback-run.py"))
     runner = importlib.util.module_from_spec(spec)
@@ -1396,6 +1495,8 @@ def main(argv=None) -> int:
                                 output / ("mouse-windows-smoke-" + mode + ".log"), 1500 if mode == "write" else 180)
             verify_markers(result.pop("output"), markers)
             result["requiredMarkers"] = markers
+            if mode == "write":
+                result['documentsWebContents'] = document_web_contents_acceptance(output, result, env)
             evidence["checks"][mode] = result
             saved = json.loads((output / ("mouse-windows-smoke-" + mode + ".json")).read_text(encoding="utf-8"))
             if saved.get("ok") is not True or saved.get("platform") != "win32" or saved.get("arch") != "x64" or saved.get("version") != VERSION:

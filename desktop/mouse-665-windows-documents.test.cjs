@@ -209,3 +209,56 @@ test('the exact Source23 top-strip routes refuse outside documents while the cur
   await legacyClose('a');assert.deepEqual(v.actions.filter(row=>row.click).map(row=>row.click),['#tabstrip .tab-item[data-tab="a"] .tab-close']);assert.equal(v.m.state.tabs.some(row=>row.id==='a'),false);
  }
 });
+
+function documentContentsFixture(){
+ const {EventEmitter}=require('node:events'),api=documentRouteExports(fs.readFileSync(require.resolve('./mouse-665-windows-retained-632-documents-smoke.cjs'),'utf8'));
+ const app=new EventEmitter(),registry=new Set(),session={storagePath:'C:\\owned-fixture'},runtime={platform:'win32',arch:'x64',pid:42,env:{GITHUB_SHA:'a'.repeat(40),GITHUB_RUN_ID:'123',GITHUB_RUN_ATTEMPT:'1'}};
+ let tick=0,readCount=0,readHook=null;app.getVersion=()=> '6.0.65';
+ function make(id){const wc=new EventEmitter();Object.assign(wc,{id,session,dead:false,getType:()=> 'window',getURL:()=> 'https://owned.invalid/'+id,isDestroyed(){return this.dead;},destroy(){this.dead=true;registry.delete(this);this.emit('destroyed');}});registry.add(wc);return wc;}
+ const shell=make(1),page=make(2),provider=make(3),unowned=make(9),win={webContents:shell},browser={tabs:new Map([['page',{id:'page',view:{webContents:page}}]]),providers:new Map([['provider',{id:'provider-tab',view:{webContents:provider}}]])};
+ const webContents={getAllWebContents(){readCount++;readHook?.(readCount);return[...registry];}};
+ const create=id=>{const wc=make(id);app.emit('web-contents-created',{},wc);return wc;};
+ return{api,app,registry,shell,page,provider,unowned,win,browser,create,make,runtime,
+  hook(fn){readHook=fn;},start(){return api.observeDocumentWebContents({app,webContents,win,browser,runtime,now:()=>++tick});}};
+}
+
+test('retained632 observes actual object ownership and permits only recorded pre-existing unowned retirement',()=>{
+ for(const retire of [false,true]){
+  const f=documentContentsFixture(),other=()=>{};f.app.on('web-contents-created',other);f.page.on('destroyed',other);
+  const probe=f.start();if(retire)f.unowned.destroy();const value=probe.finish('two-panes');f.api.assertDocumentWebContents(value);
+  assert.equal(value.created.length,0);assert.equal(value.retired.length,Number(retire));assert.equal(value.objectReferencesRetained,true);
+  assert.deepEqual(value.before.owned,value.after.owned);assert.equal(value.after.registry.length,retire?3:4);
+  if(retire){assert.equal(value.retired[0].contents.id,9);assert.deepEqual(value.retired[0].contents,value.before.registry.find(row=>row.id===9));}
+  assert.equal(f.app.listenerCount('web-contents-created'),1);assert.equal(f.page.listenerCount('destroyed'),1);
+  const saved=JSON.stringify(value);f.create(20).destroy();assert.equal(JSON.stringify(value),saved,'disposed observation excludes later fixture cleanup');
+ }
+});
+
+test('retained632 observes transient creation during baseline, document work and final snapshot',()=>{
+ for(const where of ['baseline','work','after']){
+  const f=documentContentsFixture();if(where!=='work')f.hook(count=>{if(count===(where==='baseline'?1:2))f.create(20).destroy();});
+  const probe=f.start();if(where==='work')f.create(20).destroy();const value=probe.finish('two-panes');
+  assert.equal(value.created.length,1);assert.equal(value.retired.length,1);assert.deepEqual(value.after.registry.map(row=>row.id),value.before.registry.map(row=>row.id));
+  assert.throws(()=>f.api.assertDocumentWebContents(value),/transient/);assert.equal(f.app.listenerCount('web-contents-created'),0);
+ }
+ const f=documentContentsFixture(),probe=f.start(),bad=f.make(20);bad.getType=()=>{throw Error('metadata unavailable');};
+ assert.doesNotThrow(()=>f.app.emit('web-contents-created',{},bad),'diagnostic listeners cannot interrupt native creation');
+ const value=probe.finish('two-panes');assert.ok(value.readErrors.some(error=>error.includes('metadata unavailable')));assert.throws(()=>f.api.assertDocumentWebContents(value));assert.equal(value.disposed,true);
+});
+
+test('retained632 rejects owned disappearance and same-ID replacements and disposes before error cleanup',()=>{
+ const mutations=[f=>f.page.destroy(),f=>f.provider.destroy(),f=>f.shell.destroy(),f=>f.browser.tabs.delete('page'),
+  f=>f.browser.tabs.set('page',{id:'page',view:{webContents:f.page}}),
+  f=>{const old=f.page;f.browser.tabs.get('page').view.webContents=f.make(old.id);f.registry.delete(old);},
+  f=>{f.win.webContents=f.make(f.shell.id);f.registry.delete(f.shell);}];
+ for(const mutate of mutations){const f=documentContentsFixture(),probe=f.start();mutate(f);const value=probe.finish('two-panes');assert.throws(()=>f.api.assertDocumentWebContents(value));assert.equal(value.disposed,true);assert.equal(f.app.listenerCount('web-contents-created'),0);}
+ const f=documentContentsFixture(),probe=f.start();f.unowned.destroy();const value=probe.finish('error');assert.equal(value.boundary,'error');assert.equal(value.retired.length,1);assert.throws(()=>f.api.assertDocumentWebContents(value));
+ const saved=JSON.stringify(value);f.page.destroy();f.provider.destroy();assert.equal(JSON.stringify(probe.finish('error')),saved,'cleanup retirement never replaces the failed phase');
+ for(const when of ['initial','finish']){
+  const v=documentContentsFixture();let observed;
+  if(when==='initial')Object.defineProperty(v.win,'webContents',{get(){throw Error('initial owner read failed');}});
+  assert.doesNotThrow(()=>observed=v.start());
+  if(when==='finish')v.shell.isDestroyed=()=>{throw Error('final owner read failed');};
+  let raw;assert.doesNotThrow(()=>raw=observed.finish('error'));assert.equal(raw.disposed,true);assert.ok(raw.readErrors.length>0);assert.equal(v.app.listenerCount('web-contents-created'),0);assert.throws(()=>v.api.assertDocumentWebContents(raw));
+ }
+});
