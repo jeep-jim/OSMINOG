@@ -606,4 +606,74 @@ class SingleGridGestureContracts(unittest.TestCase):
         with self.assertRaises(ValueError): self.checked(facts)
 
 
+
+
+def grid_delivery_fixture():
+    """Controlled delivery for the real policy contract; not an installed proof."""
+    page = {'id': 'owned', 'webContentsId': 109, 'identity': 'owned-lifetime', 'timeOrigin': 100.25}
+    gesture = {'before': {'pages': [page], 'ui': {'timeOrigin': 50.25}}, 'selected': {'ui': {'at': 4200}}}
+    inputs, events = [], []
+    before = {'serial': 48, 'gesture': 4, 'ownerSerial': 37, 'routing': {'forwarded': False}}
+    for index, (at, dx, phase) in enumerate([(1000, 2, 'began'), (1100, -8, 'changed'), (4000, -56, 'changed'), (4100, -56, 'changed')]):
+        route = {'ownerSerial': 49, 'acceptedSerial': 50 if index >= 2 else 0, 'passive': index >= 2, 'forwarded': index >= 2,
+                 'originalHit': index < 2, 'passiveHit': index >= 2, 'attached': True, 'visible': True, 'inside': True}
+        after = {'serial': 49+index, 'gesture': 5, 'ownerSerial': 49, 'routing': route}
+        inputs.append({'action': 'scroll', 'at': at, 'observedAt': at+20, 'phase': phase, 'momentum': 'none', 'deltaX': dx, 'deltaY': 0, 'nativeBefore': copy.deepcopy(before), 'nativeAfter': after})
+        before = after
+        events.append({'at': at+25, 'trusted': True, 'target': 'gesture-pad', 'deltaX': -dx, 'deltaY': 0, 'deltaMode': 0})
+    gesture.update(begin=inputs[0], small=inputs[1], changes=inputs[2:], calibration=events[0])
+    def observed(at, rows):
+        return {'startedAt': at, 'completedAt': at+2,
+                'page': {'at': at+1, 'identity': page['identity'], 'timeOrigin': page['timeOrigin'], 'count': len(rows), 'events': copy.deepcopy(rows)},
+                'shell': {'at': at+1, 'timeOrigin': 50.25, 'count': 0, 'events': []}}
+    gesture['delivery'] = {'pageId': 'owned', 'pageWebContentsId': 109, 'shellWebContentsId': 10, 'before': observed(990, []), 'selected': observed(4140, events)}
+    return gesture, inputs
+
+
+class PassiveGridDeliveryTests(unittest.TestCase):
+    def test_exact_trusted_page_delivery_and_two_guarded_native_changes(self):
+        gesture, inputs = grid_delivery_fixture(); G.grid_delivery(gesture, inputs)
+
+    def test_lost_coalesced_untrusted_shell_or_foreign_document_delivery_is_rejected(self):
+        changes = [
+            lambda g, n: g.pop('delivery'),
+            lambda g, n: g['delivery'].update(readError='original read failed'),
+            lambda g, n: g['delivery'].update(pageId='foreign'),
+            lambda g, n: g['delivery'].update(pageWebContentsId=110),
+            lambda g, n: g['delivery'].update(shellWebContentsId=109),
+            lambda g, n: g['delivery']['selected']['page'].update(identity='replacement'),
+            lambda g, n: g['delivery']['selected']['page'].update(timeOrigin=101.25),
+            lambda g, n: g['delivery']['selected']['shell'].update(timeOrigin=51.25),
+            lambda g, n: g['delivery']['before']['page'].update(count=1),
+            lambda g, n: g['delivery']['selected']['page']['events'].pop(),
+            lambda g, n: g['delivery']['selected']['page'].update(count=3),
+            lambda g, n: g['delivery']['selected']['page']['events'][-1].update(deltaX=112),
+            lambda g, n: g['delivery']['selected']['page']['events'][-1].update(trusted=False),
+            lambda g, n: g['delivery']['selected']['page']['events'][-1].update(target='foreign'),
+            lambda g, n: g['delivery']['selected']['page']['events'][-1].update(deltaY=1),
+            lambda g, n: g['delivery']['selected']['page']['events'][-1].update(at=4099),
+            lambda g, n: g['delivery']['selected']['shell'].update(count=1, events=[copy.deepcopy(g['delivery']['selected']['page']['events'][-1])]),
+        ]
+        for index, change in enumerate(changes):
+            with self.subTest(index=index):
+                gesture, inputs = grid_delivery_fixture(); change(gesture, inputs)
+                with self.assertRaises((ValueError, KeyError)): G.grid_delivery(gesture, inputs)
+
+    def test_native_lease_cannot_forward_end_inertia_wrong_epoch_or_unowned_hit(self):
+        changes = [lambda g, n: n[2].update(phase='ended'), lambda g, n: n[2].update(momentum='changed'),
+                   lambda g, n: n[2]['nativeAfter'].update(ownerSerial=50),
+                   lambda g, n: n[2]['nativeBefore']['routing'].update(forwarded=True),
+                   lambda g, n: n[2]['nativeAfter']['routing'].update(acceptedSerial=51),
+                   lambda g, n: n[2]['nativeAfter']['routing'].update(ownerSerial=50),
+                   lambda g, n: n[0]['nativeAfter']['routing'].update(forwarded=True),
+                   lambda g, n: n[2]['nativeAfter']['routing'].update(forwarded=False)]
+        for key in ('passive', 'passiveHit', 'attached', 'visible', 'inside'):
+            changes.append(lambda g, n, key=key: n[2]['nativeAfter']['routing'].update({key: False}))
+        changes.append(lambda g, n: n[2]['nativeAfter']['routing'].update(originalHit=True))
+        for index, change in enumerate(changes):
+            with self.subTest(index=index):
+                gesture, inputs = grid_delivery_fixture(); change(gesture, inputs)
+                with self.assertRaises(ValueError): G.grid_delivery(gesture, inputs)
+
+
 if __name__ == '__main__': unittest.main()

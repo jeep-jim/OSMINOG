@@ -317,6 +317,27 @@ def command(argv, cwd, env, output, name, timeout, marker=None):
     return {'pid': child.pid, 'exitCode': code, 'elapsedMs': round((time.monotonic() - started) * 1000),
             'log': log.name, 'logSha256': digest(log), 'requiredMarker': marker}
 
+def detach_fixture_image(mount):
+    # Only install()'s private, read-only fixture mount reaches this helper.
+    # Source26 returned EBUSY after the completed copy/signature commands.
+    # Keep using ordinary detach within the original 30-second budget;
+    # never force-unmount, stop a system service or accept a still-mounted image.
+    deadline = time.monotonic() + 30
+    while True:
+        remaining = deadline - time.monotonic()
+        need(remaining > 0, 'owned read-only image detach exceeded its 30-second deadline')
+        try:
+            subprocess.run(['/usr/bin/hdiutil', 'detach', str(mount)], check=True, timeout=remaining)
+            need(time.monotonic() <= deadline, 'owned read-only image detach exceeded its 30-second deadline')
+            return
+        except subprocess.CalledProcessError as error:
+            remaining = deadline - time.monotonic()
+            if error.returncode != 16 or remaining <= 0:
+                raise
+            print('MOUSE_665_FIXTURE_DETACH_BUSY remainingMs=' + str(round(remaining * 1000)), flush=True)
+            time.sleep(min(1, remaining))
+
+
 def install(package, root):
     mount, target = root / 'mount', root / 'Installed' / 'Mouse Browser.app'
     mount.mkdir()
@@ -330,7 +351,7 @@ def install(package, root):
         subprocess.run(['/usr/bin/ditto', str(source), str(target)], check=True, timeout=90)
         subprocess.run(['/usr/bin/codesign', '--verify', '--deep', '--strict', str(target)], check=True, timeout=60)
     finally:
-        subprocess.run(['/usr/bin/hdiutil', 'detach', str(mount)], check=True, timeout=30)
+        detach_fixture_image(mount)
     executable = target / 'Contents/MacOS/Mouse Browser'
     need(subprocess.check_output(['/usr/bin/lipo', '-archs', str(executable)], text=True).strip() == 'arm64', 'installed architecture differs')
     return target, executable

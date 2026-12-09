@@ -3,7 +3,7 @@
 // Native phases describe lifetime only; they cannot claim a page's scroll.
 const {axisOf,QUIET_MS,HORIZONTAL_THRESHOLD,CONTROL_THRESHOLD}=require('./mouse/desktop-wheel.js');
 const EVENT='mouse:desktop-gesture-feedback',FADE_MS=1000,POLL_MS=16;
-function create({send,context,readNativePhase=()=>null,now=Date.now,setTimer=setTimeout,clearTimer=clearTimeout}){
+function create({send,context,readNativePhase=()=>null,retainNativeWheelOwner=()=>false,now=Date.now,setTimer=setTimeout,clearTimer=clearTimeout}){
  let enabled=false,session=null,timer=null,serial=0;
  const phase=()=>{try{return readNativePhase();}catch{return null;}};
  const fresh=value=>!!(value&&value.attached===true&&Number.isFinite(value.at)&&now()-value.at>=-100&&now()-value.at<1000);
@@ -14,10 +14,10 @@ function create({send,context,readNativePhase=()=>null,now=Date.now,setTimer=set
    rooms:session.rooms,progress:Math.min(1,session.distance/session.threshold),physical:session.physical,startedAt:session.startedAt,lastInputAt:session.lastInputAt,
    releasedAt:session.releasedAt||0,fadeMs:FADE_MS,native:session.native?{...session.native}:null,...extra});
  }
- function reset(){clearTimerOnly();if(session)send({id:session.id,state:'hidden'});session=null;}
+ function reset(){retainNativeWheelOwner(null);clearTimerOnly();if(session)send({id:session.id,state:'hidden'});session=null;}
  function schedule(delay=POLL_MS){clearTimerOnly();timer=setTimer(poll,delay);timer?.unref?.();}
  function release(reason){
-  if(!session||session.releasedAt)return;const nativeEnd=Number(session.native?.releasedAt||session.native?.at);session.releasedAt=reason.startsWith('native')&&Number.isFinite(nativeEnd)&&nativeEnd>0&&nativeEnd<=now()?nativeEnd:now();session.reason=reason;packet('released',{reason});schedule(Math.max(0,FADE_MS-(now()-session.releasedAt)));
+  if(!session||session.releasedAt)return;retainNativeWheelOwner(null);const nativeEnd=Number(session.native?.releasedAt||session.native?.at);session.releasedAt=reason.startsWith('native')&&Number.isFinite(nativeEnd)&&nativeEnd>0&&nativeEnd<=now()?nativeEnd:now();session.reason=reason;packet('released',{reason});schedule(Math.max(0,FADE_MS-(now()-session.releasedAt)));
  }
  function poll(){
   timer=null;if(!session)return;const current=context();if(!sameOwner(current)){reset();return;}
@@ -51,6 +51,9 @@ function create({send,context,readNativePhase=()=>null,now=Date.now,setTimer=set
    const room=(item,i)=>({id:item.id,number:i+1,name:String(item.name||'').slice(0,60)});
    session={id:'feedback-'+(++serial),identity:current.identity,from:current.active,to:target.id,direction,surface,distance:0,threshold:surface==='nora'?48:axis==='x'?HORIZONTAL_THRESHOLD:CONTROL_THRESHOLD,
     returnToGrid:!!current.classicTabId,startedAt:time,lastInputAt:time,physical,gesture:physical?native.gesture:null,native:physical?native:null,rooms:[room(current.items[index],index),room(target,targetIndex)]};
+   // Only the already authenticated page input may retain its native owner,
+   // before its first held packet can raise the passive feedback shell.
+   if(enabled&&!session.returnToGrid&&surface==='page'&&physical&&native.held===true&&native.momentum==='none')retainNativeWheelOwner(native);
    // Reuse RAM-only encoded last-visible frames. This method cannot capture,
    // navigate, resize or wake a neighboring room, nor encode on the input path.
    let preview=null;try{if(!session.returnToGrid)preview=current.previews?.peek?.(target.id)||null;}catch{}

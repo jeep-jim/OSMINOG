@@ -10,7 +10,7 @@ const PAGE_CHANNEL='mouse:desktop-wheel',PAGE_RECOGNIZER='horizontal-wheel-and-d
 const {accumulator}=require('./mouse/desktop-wheel.js');
 const Feedback=require('./mouse-gesture-feedback.cjs');
 
-async function install({win,store,ipcMain,trusted,getContext,enabled=()=>true,readNativePhase=()=>null,powerMonitor=null,now=Date.now,setTimer=setTimeout,clearTimer=clearTimeout}){
+async function install({win,store,ipcMain,trusted,getContext,enabled=()=>true,readNativePhase=()=>null,retainNativeWheelOwner=()=>false,powerMonitor=null,now=Date.now,setTimer=setTimeout,clearTimer=clearTimeout}){
  // The native BrowserWindow getter is unavailable once 'closed' is emitted.
  // Keep the live emitter so teardown can always remove both shell listeners.
  const shellContents=win.webContents,intent=accumulator({now});
@@ -18,7 +18,7 @@ async function install({win,store,ipcMain,trusted,getContext,enabled=()=>true,re
  let learned=saved[KEY]?.completed===true,armed=null,classicView=null,pending=null,serial=0,disposed=false,lastWheel=-Infinity;
  const privateLearned=new WeakSet();
  const supported=true;
- const feedback=Feedback.create({send:packet=>{if(!disposed&&!win.isDestroyed()&&!shellContents.isDestroyed())shellContents.send(Feedback.EVENT,packet);},context,readNativePhase,now,setTimer,clearTimer});
+ const feedback=Feedback.create({send:packet=>{if(!disposed&&!win.isDestroyed()&&!shellContents.isDestroyed())shellContents.send(Feedback.EVENT,packet);},context,readNativePhase,retainNativeWheelOwner,now,setTimer,clearTimer});
  function context(){
   if(disposed||win.isDestroyed())return null;
   const value=getContext();

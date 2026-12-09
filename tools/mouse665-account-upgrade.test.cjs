@@ -1,6 +1,6 @@
 'use strict';
 const test=require('node:test'),assert=require('node:assert/strict'),vm=require('node:vm'),fs=require('node:fs'),path=require('node:path');
-const {registrationExpression,revealExpression,savePromptState,failureFrames,startupObserverReceipt,observeStartupFailure}=require('./mouse665-account-upgrade.cjs');
+const {registrationExpression,revealExpression,savePromptState,accountAvatarState,accountAvatarObservation,settleAccountAvatar,failureFrames,startupObserverReceipt,observeStartupFailure}=require('./mouse665-account-upgrade.cjs');
 require('./mouse665-keychain-consent.test.cjs');
 
 test('published predecessor registration reads the nested account state without returning credentials',async()=>{
@@ -125,6 +125,86 @@ test('before and after unlock mismatches retain distinguishable sanitized diagno
  const before=saveFixture({beforeUnlocked:false});await assert.rejects(before.run(),/starts with the expected vault unlock state/);assert.equal(before.report.saveFormObservation.stage,'vault-before');assert.deepEqual(before.clicks,[]);
  const after=saveFixture({afterUnlocked:false});await assert.rejects(after.run(),/preserves the vault unlock state/);assert.equal(after.report.saveFormObservation.stage,'vault-after');assert.equal(after.report.saveFormObservation.unlockedAfter,false);
  for(const f of [before,after])assert.equal(JSON.stringify(f.report).includes(f.secret),false);
+});
+
+const settingsSource=fs.readFileSync(path.join(__dirname,'../desktop/mouse/settings-panel.js'),'utf8');
+const avatarSource=fs.readFileSync(path.join(__dirname,'../desktop/mouse/avatar-picker.js'),'utf8');
+const functionBody=(source,start,end)=>source.slice(source.indexOf(start),source.indexOf(end,source.indexOf(start)));
+const promptAvatarSource=functionBody(settingsSource,' async function promptAvatar(','\n async function refreshProfile(');
+const avatarOpenSource=functionBody(avatarSource,' async function open(','\n async function save(');
+const avatarCancelSource=functionBody(avatarSource,' async function cancel(','\n for(const button of dialog.querySelectorAll');
+const avatarHideSource=functionBody(avatarSource,' function hide(','\n async function load(');
+function accountAvatarFixture(options={}){
+ let clock=0,stateReads=0,skipCalls=0;const initialState=deferred(),show=deferred(),skip=deferred(),inputs=[],receipt={};
+ const profile={avatar:null,avatarChoicePending:options.pending!==false,name:'private fixture presentation',mouseId:2};
+ const picker={open:options.open===true,isConnected:true,matches:()=>picker.open,close(){picker.open=false;},querySelector(selector){return selector==='[tabindex="0"]'?null:button;}};
+ const button={hidden:false,disabled:false,getBoundingClientRect:()=>({width:picker.open?100:0,height:picker.open?30:0})};
+ const doc={activeElement:null,querySelector(selector){
+  if(selector==='#mouse-avatar-picker')return picker;
+  if(selector==='dialog[open]:not([data-nonmodal])')return picker.open?picker:null;
+  throw Error('Unexpected avatar selector: '+selector);
+ }};
+ const context=vm.createContext({MouseNative:{profile:async()=>structuredClone(profile)},document:doc,doc,dialog:picker,m:{ready:true,privateMode:false},
+  N:{profile:async action=>{if(action==='state')return ++stateReads===1?initialState.promise:structuredClone(profile);assert.equal(action,'skip-avatar');skipCalls++;return skip.promise;}},
+  show:async(d,{isCurrent})=>{await show.promise;if(!isCurrent())return false;d.open=true;return true;},
+  profileValue:value=>value,renderProfile(){},render(){},notice(){},status(){},tr:ru=>ru,onChange(){},load:async()=>true,
+  $:()=>({querySelector:()=>null})});
+ vm.runInContext('let avatarPrompted=false,profileSerial=0,profileState=null,profile=null,opened=false,opening=false,firstRun=false,busy=false,loading=false,serial=0,selected=null,filter="all",items=[],unlocked=new Set(),catalogue=null,anchor=null;'+avatarHideSource+avatarOpenSource+avatarCancelSource+promptAvatarSource+';const avatarPicker={open};',context);
+ if(options.startup!==false)vm.runInContext('void promptAvatar()',context);
+ const advance=async()=>{
+  if(clock>=(options.profileAt??100))initialState.resolve(structuredClone(profile));
+  if(clock>=(options.showAt??200))show.resolve();
+  if(skipCalls&&clock>=(options.skipAt??300)){profile.avatarChoicePending=false;if(options.changeIdentity)profile.mouseId=3;skip.resolve(structuredClone(profile));}
+  await flush();
+ };
+ const realUntil=vm.runInNewContext('('+untilSource+')',{Date:{now:()=>clock},sleep:async ms=>{clock+=ms;await advance();}});
+ const read=async()=>accountAvatarObservation(await vm.runInContext('('+accountAvatarState.toString()+')()',context));
+ const click=async selector=>{inputs.push({at:clock,selector});void vm.runInContext('cancel()',context);return[{type:'click',trusted:options.trusted!==false,selector}];};
+ return{profile,picker,inputs,receipt,read,async tick(to){clock=to;await advance();},get now(){return clock;},get skipCalls(){return skipCalls;},
+  run:()=>settleAccountAvatar({read,click,until:realUntil,receipt,now:()=>clock})};
+}
+
+test('an early closed avatar sample does not mean the shipped asynchronous first-run offer is settled',async()=>{
+ const f=accountAvatarFixture();assert.equal((await f.read()).picker.open,false);
+ await f.tick(100);await f.tick(200);assert.equal(f.picker.open,true);
+ const prompt={open:false},ctx=vm.createContext({N:{passwords:async()=>({private:false})},dialog:{open:false},doc:{querySelector:()=>f.picker},
+  prompt,show:async()=>{prompt.open=true;},render(){}});
+ vm.runInContext('let promptSequence=0,disposed=false,offer={id:"owned-candidate"},state=null;'+presentOfferSource,ctx);
+ await vm.runInContext('presentOffer("owned-candidate")',ctx);assert.equal(prompt.open,false,'The actual shipped offer declines while the later avatar modal owns the shell');
+ assert.equal(f.inputs.length,0);
+});
+
+test('account initialization waits for the shipped avatar modal and persists one trusted Skip before form work',async()=>{
+ const f=accountAvatarFixture();await f.run();
+ assert.equal(f.receipt.initial.picker.open,false);assert.equal(f.receipt.before.picker.modal,true);assert.equal(f.receipt.complete,true);
+ assert.equal(f.receipt.performed,true);assert.equal(f.inputs.length,1);assert.equal(f.skipCalls,1);assert.equal(f.inputs[0].at,200);
+ assert.equal(f.receipt.after.profile.avatarChoicePending,false);assert.equal(f.receipt.after.picker.open,false);
+ assert.equal(f.receipt.initial.profile.preservedSha256,f.receipt.after.profile.preservedSha256);assert.equal(f.now,300);
+ assert.equal(JSON.stringify(f.receipt).includes('private fixture presentation'),false);
+});
+
+test('a completed avatar choice performs no click and an ordinary editor is never dismissed',async()=>{
+ const done=accountAvatarFixture({pending:false,startup:false});await done.run();assert.equal(done.receipt.performed,false);assert.deepEqual(done.inputs,[]);
+ const editor=accountAvatarFixture({pending:false,open:true,startup:false});await assert.rejects(editor.run(),/ordinary avatar editor/);assert.deepEqual(editor.inputs,[]);
+});
+
+test('avatar readiness and persistence share one20s deadline without repeating Skip',async()=>{
+ const never=accountAvatarFixture({showAt:Infinity});await assert.rejects(never.run(),/offer is visible/);assert.equal(never.now,20000);assert.deepEqual(never.inputs,[]);
+ const late=accountAvatarFixture({showAt:19900,skipAt:20100});await assert.rejects(late.run(),/Skip persists and closes/);assert.equal(late.now,20000);assert.equal(late.inputs.length,1);assert.equal(late.skipCalls,1);assert.equal(late.receipt.complete,false);
+});
+
+test('untrusted Skip and profile changes cannot complete account initialization',async()=>{
+ const untrusted=accountAvatarFixture({trusted:false});await assert.rejects(untrusted.run(),/One trusted/);assert.equal(untrusted.inputs.length,1);assert.equal(untrusted.receipt.complete,false);
+ const changed=accountAvatarFixture({changeIdentity:true});await assert.rejects(changed.run(),/Skip persists and closes/);assert.equal(changed.inputs.length,1);assert.equal(changed.receipt.complete,false);
+});
+
+test('save readiness retains bounded whitelisted modal facts without copying private IDs or page text',()=>{
+ const privateId='private-account-page-title',dialogs=Array.from({length:20},(_,i)=>({id:i?'unknown-'+privateId:'mouse-avatar-picker',matches:()=>true}));
+ const context={document:{readyState:'complete',visibilityState:'visible',documentElement:{dataset:{mouseReady:'true'}},
+  querySelectorAll:()=>dialogs,querySelector:selector=>selector==='#password-save-prompt'?{open:false,querySelectorAll:()=>[]}:
+   selector==='#password-save-now'?{getBoundingClientRect:()=>({width:0,height:0})}:{open:false}},Date:{now:()=>1234}};
+ const result=vm.runInNewContext('('+savePromptState.toString()+')()',context);assert.equal(result.ready,false);assert.equal(result.passive.openDialogCount,20);assert.equal(result.passive.openDialogs.length,16);
+ assert.equal(result.passive.openDialogs[0].id,'mouse-avatar-picker');assert.equal(result.passive.openDialogs[1].id,'other');assert.equal(JSON.stringify(result).includes(privateId),false);
 });
 
 function startupFixture(){

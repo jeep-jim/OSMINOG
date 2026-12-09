@@ -44,13 +44,13 @@ base.OWNED_FILES = list(dict.fromkeys(base.OWNED_FILES + [
 ]))
 base.OWNED_FILES = list(dict.fromkeys(base.OWNED_FILES + [
     'desktop/mouse-665-gesture-smoke.cjs', 'desktop/mouse-665-smoke-frames.cjs', 'desktop/mouse-gesture-feedback.cjs', 'desktop/mouse-gesture.cjs',
-    'desktop/mouse-native-menu.mm', 'desktop/mouse-native/desktop-wheel-napi.h', 'desktop/mouse-preload.cjs',
+    'desktop/mouse-native-menu.mm', 'desktop/mouse-native/desktop-wheel-napi.h', 'desktop/mouse-native/passive-wheel-owner.h', 'desktop/mouse-preload.cjs',
     'desktop/mouse-desktop-previews.cjs', 'desktop/mouse/desktop-gesture-feedback.js',
     'desktop/mouse/desktop-gesture.js', 'desktop/mouse/desktop-gesture.css', 'desktop/mouse/desktops.js',
     'desktop/mouse/index.html', 'desktop/mouse/overlays.js', 'desktop/mouse/settings-overlay.js',
     'desktop/mouse/settings-overlay.css', 'desktop/mouse/burrow-motion.js', 'desktop/mouse-gesture.test.cjs',
     'desktop/mouse-burrow.test.cjs', 'desktop/mouse-desktop-previews.test.cjs',
-    'desktop/mouse-647-settings-overlay-geometry.test.cjs', 'desktop/mouse-overlay-metadata.test.cjs',
+    'desktop/mouse-647-settings-overlay-geometry.test.cjs', 'desktop/mouse-settings-overlay.test.cjs', 'desktop/mouse-overlay-metadata.test.cjs',
     'desktop/mouse-desktop-slide.test.cjs', 'tools/mouse665-gestures-evidence.py',
     'tools/test_mouse665_gestures_evidence.py',
 ]))
@@ -161,7 +161,7 @@ def packaged_source_files():
     # Native source is fingerprinted with the full source, while its compiled
     # addon is separately hashed. These build inputs are not runtime ASAR files.
     return [name for name in _retained_packaged_source_files()
-            if name not in ('desktop/mouse665-build.cjs', 'desktop/mouse-native/desktop-wheel-napi.h',
+            if name not in ('desktop/mouse665-build.cjs', 'desktop/mouse-native/desktop-wheel-napi.h', 'desktop/mouse-native/passive-wheel-owner.h',
                             'desktop/mouse-native/test-escape-observer.h', 'desktop/mouse-native/test-window-clip.h', 'desktop/mouse-native/capture-priority-napi.h',
                             'desktop/mouse-native/capture-priority-policy.h', 'desktop/mouse-native/capture-priority-observation.h',
                             'desktop/mouse-native/capture-priority-observation-napi.h')]

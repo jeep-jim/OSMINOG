@@ -73,6 +73,41 @@ test('AppKit completion is owned through callback return and has a single deferr
  for(const field of ['completion','requestSerial','completedSerial','disposition','at'])assert.ok(probe.includes('"'+field+'"'),field);
 });
 
+test('sampler lifetime diagnosis is weak, request-bound and limited to installed65 notebook CI',()=>{
+ const fs=require('node:fs'),path=require('node:path'),vm=require('node:vm');
+ const native=fs.readFileSync(path.join(__dirname,'mouse-native-menu.mm'),'utf8'),source=fs.readFileSync(path.join(__dirname,'mouse-native/color-sampler-napi.h'),'utf8');
+ const match=native.match(/static bool colorSamplerLifetimeProbeAllowed\(\)\{([\s\S]*?)\n\}/);assert.ok(match,'CI-only lifetime observation must be declared');const guard=match[1];
+ const expression=guard.match(/return ([\s\S]*?);/)[1].replace('colorSamplerPresentationProbeAllowed()','presentationAllowed')
+  .replace('[NSBundle.mainBundle.infoDictionary[@"CFBundleShortVersionString"] isEqualToString:@"6.0.65"]','version==="6.0.65"');
+ const allowed=vm.runInNewContext('(presentationAllowed,version)=>!!('+expression+')');
+ assert.equal(allowed(true,'6.0.65'),true);
+ for(const [permission,version] of [[false,'6.0.65'],[true,'6.0.64'],[true,'6.0.66'],[true,null]])assert.equal(allowed(permission,version),false);
+ assert.match(native,/static __weak NSColorSampler\* mouseObservedColorSampler=nil/);
+ assert.match(source,/const bool observeLifetime=colorSamplerLifetimeProbeAllowed\(\)/);
+ assert.match(source,/if\(observeLifetime\)\{mouseObservedColorSampler=sampler;mouseColorSamplerLifetime=\{serial,false,false,false\};\}/);
+ const fields=['callbackEntered','releaseQueued','releaseTurnReached'];
+ for(const field of fields){
+  const line=source.split('\n').find(line=>line.includes('mouseColorSamplerLifetime.'+field+'=true'));
+  assert.ok(line,field);assert.match(line,/if\(observeLifetime&&mouseColorSamplerLifetime.requestSerial==serial\)/);
+  // Execute the actual guarded assignments: stale requests and non-CI calls
+  // cannot annotate the currently observed request.
+  for(const [observeLifetime,serial,expected] of [[true,2,true],[false,2,false],[true,1,false],[true,3,false]]){
+   const trace={requestSerial:2,callbackEntered:false,releaseQueued:false,releaseTurnReached:false};
+   vm.runInNewContext(line,{observeLifetime,serial,mouseColorSamplerLifetime:trace});
+   assert.equal(trace[field],expected);for(const other of fields.filter(key=>key!==field))assert.equal(trace[other],false);
+  }
+ }
+ const release=source.indexOf('mouseColorSamplerLifetime.releaseTurnReached=true');
+ assert.ok(source.indexOf('sampler=nil;')<release&&release<source.indexOf('mouseColorSamplerCompletedSerial=serial'));
+ assert.ok(source.indexOf('napi_release_threadsafe_function(completion,napi_tsfn_release)')<source.indexOf('mouseColorSamplerLifetime.releaseQueued=true'));
+ assert.ok(source.indexOf('showSamplerWithSelectionHandler:')<source.indexOf('mouseColorSamplerLifetime.callbackEntered=true'));
+ const probe=native.match(/static napi_value testColorSamplerPresentation\([^\n]+\{([\s\S]*?)\n\}/)[1];
+ assert.match(probe,/if\(colorSamplerLifetimeProbeAllowed\(\)\)\{/);assert.match(probe,/const BOOL weakAlive=mouseObservedColorSampler!=nil/);
+ for(const field of ['diagnosticOnly','requestSerial',...fields,'activeReferencePresent','weakAlive'])assert.ok(probe.includes('"'+field+'"'),field);
+ assert.doesNotMatch(probe,/mouseObservedColorSampler\s*=|mouseColorSamplerLifetime\.[a-zA-Z]+\s*=(?!=)|callbackReturned|callbackExited|deallocated/);
+ for(const file of ['mouse-665-appearance-smoke.cjs','../tools/mouse665-controls-evidence.py'])assert.doesNotMatch(fs.readFileSync(path.join(__dirname,file),'utf8'),/mouseColorSamplerLifetime|weakAlive|activeReferencePresent|releaseTurnReached/,'lifetime is diagnostic, not acceptance');
+});
+
 test('sampler presentation retains only the actual installed AppKit helper without requesting access or posting input',()=>{
  const fs=require('node:fs'),path=require('node:path'),code=fs.readFileSync(path.join(__dirname,'mouse-native-menu.mm'),'utf8');
  const body=code.match(/static napi_value testColorSamplerPresentation\([^\n]+\{([\s\S]*?)\n\}/)[1];

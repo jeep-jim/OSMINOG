@@ -40,6 +40,8 @@ static napi_value pickColor(napi_env env,napi_callback_info){
   request.get(),mouseColorResult,&completion)!=napi_ok){delete owner;napi_throw_error(env,nullptr,"Не удалось открыть пипетку");return nullptr;}
  __block NSColorSampler* sampler=[NSColorSampler new];mouseActiveColorSampler=sampler;mouseColorSamplerActive=YES;
  const uint64_t serial=++mouseColorSamplerRequestSerial;mouseColorSamplerDisposition="pending";
+ const bool observeLifetime=colorSamplerLifetimeProbeAllowed();
+ if(observeLifetime){mouseObservedColorSampler=sampler;mouseColorSamplerLifetime={serial,false,false,false};}
  // Keep the request and sampler alive through AppKit's callback return. The
  // next main-queue turn releases our ownership and only then queues JS delivery.
  // This ordering does not claim that the system's visible loupe has vanished.
@@ -48,14 +50,17 @@ static napi_value pickColor(napi_env env,napi_callback_info){
   dispatch_async(dispatch_get_main_queue(),^{
    if(mouseActiveColorSampler==sampler){mouseActiveColorSampler=nil;mouseColorSamplerActive=NO;}
    sampler=nil; // Break callback ownership only after its AppKit invocation returned.
+   if(observeLifetime&&mouseColorSamplerLifetime.requestSerial==serial)mouseColorSamplerLifetime.releaseTurnReached=true;
    mouseColorSamplerCompletedSerial=serial;mouseColorSamplerDisposition=sample->failed?"error":sample->cancelled?"cancelled":"selected";
    mouseColorSamplerCompletedAt=NSDate.date.timeIntervalSince1970*1000;
    if(napi_call_threadsafe_function(completion,sample,napi_tsfn_nonblocking)!=napi_ok)delete sample;
    napi_release_threadsafe_function(completion,napi_tsfn_release);
   });
+  if(observeLifetime&&mouseColorSamplerLifetime.requestSerial==serial)mouseColorSamplerLifetime.releaseQueued=true;
  };
  @try{
   [sampler showSamplerWithSelectionHandler:^(NSColor* color){
+   if(observeLifetime&&mouseColorSamplerLifetime.requestSerial==serial)mouseColorSamplerLifetime.callbackEntered=true;
    auto* sample=new MouseColorSample();
    if(color){
     NSColor* rgb=[color colorUsingColorSpace:NSColorSpace.sRGBColorSpace];

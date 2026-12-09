@@ -46,9 +46,53 @@ function revealExpression(entry,secret){
 }
 function savePromptState(){
  const dialog=document.querySelector('#password-save-prompt'),button=document.querySelector('#password-save-now'),rect=button?.getBoundingClientRect();
+ let passive;
+ try{
+  const known=new Set(['mouse-avatar-picker','settings-dialog','choice-dialog','mouse-account-dialog','mouse-welcome-dialog','mouse-password-dialog','password-save-prompt']);
+  const dialogs=document.querySelectorAll('dialog[open]'),choice=(value,allowed)=>allowed.includes(value)?value:null;
+  passive={schema:1,observedAt:Date.now(),readyState:choice(document.readyState,['loading','interactive','complete']),
+   mouseReady:choice(document.documentElement.dataset.mouseReady,['true','false','error']),visibility:choice(document.visibilityState,['visible','hidden']),
+   openDialogCount:dialogs.length,openDialogs:Array.from(dialogs).slice(0,16).map(value=>({id:known.has(value.id)?value.id:'other',modal:value.matches(':modal')}))};
+ }catch{passive={schema:1,unavailable:true};}
  return{offer:globalThis.__mouse665SaveOffer||null,
   prompt:{open:dialog?.open===true,inputs:dialog?.querySelectorAll('input').length,managerOpen:document.querySelector('#mouse-password-dialog')?.open===true},
-  ready:dialog?.open===true&&!dialog.hidden&&!!button&&!button.hidden&&!button.disabled&&rect?.width>0&&rect?.height>0};
+  ready:dialog?.open===true&&!dialog.hidden&&!!button&&!button.hidden&&!button.disabled&&rect?.width>0&&rect?.height>0,passive};
+}
+async function accountAvatarState(){
+ const profile=await MouseNative.profile('state'),picker=document.querySelector('#mouse-avatar-picker');
+ const button=picker?.querySelector('.avatar-picker-footer [data-avatar-action="cancel"]'),rect=button?.getBoundingClientRect();
+ return{profile,picker:{present:!!picker,open:picker?.open===true,modal:picker?.matches(':modal')===true,
+  cancelReady:!!button&&!button.hidden&&!button.disabled&&rect?.width>0&&rect?.height>0}};
+}
+function accountAvatarObservation(value){
+ assert.ok(value?.profile&&typeof value.profile==='object'&&!Array.isArray(value.profile));
+ const {avatarChoicePending,...preserved}=value.profile;assert.equal(typeof avatarChoicePending,'boolean');
+ assert.ok(value.picker&&['present','open','modal','cancelReady'].every(key=>typeof value.picker[key]==='boolean'));
+ const canonical=value=>Array.isArray(value)?value.map(canonical):value&&typeof value==='object'?Object.fromEntries(Object.keys(value).sort().map(key=>[key,canonical(value[key])])):value;
+ return{profile:{avatarChoicePending,avatarPresent:value.profile.avatar!==null,preservedSha256:sha(JSON.stringify(canonical(preserved)))},picker:{...value.picker}};
+}
+async function settleAccountAvatar({read,click,until,receipt,now=Date.now}){
+ const selector='#mouse-avatar-picker .avatar-picker-footer [data-avatar-action="cancel"]',startedAt=now(),deadline=startedAt+20000;
+ Object.assign(receipt,{schema:1,method:'owned loopback CDP first-run Skip',startedAt,deadlineAt:deadline,performed:false,complete:false});
+ const initial=receipt.initial=await read();assert.equal(initial.picker.present,true,'Installed account avatar picker must exist');
+ if(!initial.profile.avatarChoicePending){
+  assert.equal(initial.picker.open,false,'An ordinary avatar editor is not the first-run offer');assert.equal(initial.picker.modal,false);
+  receipt.after=await read();assert.deepEqual(receipt.after,initial);assert.ok(now()<deadline,'Initial avatar observation stays within its one deadline');receipt.complete=true;receipt.completedAt=now();return receipt;
+ }
+ assert.equal(initial.profile.avatarPresent,false,'An existing avatar must never be dismissed as a first-run offer');
+ // mouseReady precedes the shipped promptAvatar profile read and modal show.
+ // Observe that single pending offer; never call promptAvatar or showModal.
+ receipt.before=await until(async()=>{const value=await read();receipt.lastObserved=value;assert.deepEqual(value.profile,initial.profile);
+  return value.picker.present&&value.picker.open&&value.picker.modal&&value.picker.cancelReady&&value;
+ },'initial account avatar offer is visible',20000,deadline);
+ assert.ok(now()<deadline,'Initial avatar Skip stays within its one deadline');
+ receipt.input={selector,source:'CDP Input.dispatchMouseEvent',postedAt:now()};receipt.input.events=await click(selector);receipt.input.completedAt=now();
+ assert.deepEqual(receipt.input.events,[{type:'click',trusted:true,selector}],'One trusted first-run Skip click is required');receipt.performed=true;
+ receipt.after=await until(async()=>{const value=await read();receipt.lastObserved=value;
+  assert.equal(value.profile.preservedSha256,initial.profile.preservedSha256,'First-run Skip changed account profile presentation or identity');
+  return !value.profile.avatarChoicePending&&!value.profile.avatarPresent&&value.picker.present&&!value.picker.open&&!value.picker.modal&&value;
+ },'initial account avatar Skip persists and closes',20000,deadline);
+ receipt.complete=true;receipt.completedAt=now();return receipt;
 }
 function failureFrames(error){
  // Retain the actual assertion location without copying an exception's values,
@@ -185,7 +229,16 @@ async function main(){
   const point=await evaluate(client,'(()=>{const e=document.querySelector('+JSON.stringify(selector)+');if(!e)return null;e.scrollIntoView({block:"center"});const r=e.getBoundingClientRect();return r.width>0&&r.height>0?{x:r.x+r.width/2,y:r.y+r.height/2}:null;})()');assert.ok(point,'Fixture control visible');
   await client.send('Input.dispatchMouseEvent',{type:'mousePressed',...point,button:'left',clickCount:1});await client.send('Input.dispatchMouseEvent',{type:'mouseReleased',...point,button:'left',clickCount:1});
  };
- const closeAvatar=async()=>{if(await evaluate(live.shell,'document.querySelector("#mouse-avatar-picker")?.open===true')){await click(live.shell,'#mouse-avatar-picker [data-avatar-action="cancel"]');await until(()=>evaluate(live.shell,'!document.querySelector("#mouse-avatar-picker")?.open'),'optional avatar closes');}};
+ const closeAvatar=async()=>{
+  const receipt={pid:live.pid,version:input.version};(report.initialAvatars??=[]).push(receipt);
+  const skip=async selector=>{
+   await evaluate(live.shell,'(()=>{globalThis.__mouse665AvatarSkip=[];const selector='+JSON.stringify(selector)+';globalThis.__mouse665AvatarSkipListener=e=>{if(e.target.closest?.(selector))__mouse665AvatarSkip.push({type:e.type,trusted:e.isTrusted,selector});};document.addEventListener("click",__mouse665AvatarSkipListener,true);return true;})()');
+   try{await click(live.shell,selector);return await evaluate(live.shell,'globalThis.__mouse665AvatarSkip');}
+   finally{await evaluate(live.shell,'document.removeEventListener("click",__mouse665AvatarSkipListener,true);delete globalThis.__mouse665AvatarSkipListener;delete globalThis.__mouse665AvatarSkip;true');}
+  };
+  try{return await settleAccountAvatar({read:async()=>accountAvatarObservation(await evaluate(live.shell,'('+accountAvatarState.toString()+')()')),click:skip,until,receipt});}
+  finally{await save();}
+ };
  const account=async()=>slimAccount(await evaluate(live.shell,'MouseNative.account("state")'));
  const vault=()=>evaluate(live.shell,'MouseNative.passwords("state")');
  const page=async url=>{const target=await until(async()=>(await targets()).find(row=>row.url===url),'committed owned fixture page');const client=await connect(target.webSocketDebuggerUrl);clients.push(client);await until(()=>evaluate(client,'location.href==='+JSON.stringify(url)+'&&document.readyState==="complete"'),'fixture document commit');return{client,targetId:target.id};};
@@ -207,7 +260,7 @@ async function main(){
    // The main-owned candidate event precedes the renderer's asynchronous overlay
    // acquisition. Read both in one renderer turn, under the original single
    // candidate deadline; a candidate alone cannot authorize an early click.
-   const shown=await until(async()=>{const value=await evaluate(live.shell,'('+savePromptState.toString()+')()');report.saveFormObservation={...report.saveFormObservation,stage:'await-prompt',candidateReceived:!!value.offer,prompt:value.prompt,saveReady:value.ready};return value.offer&&value.ready?value:null;},'real page save candidate and actual visible dialog');
+   const shown=await until(async()=>{const value=await evaluate(live.shell,'('+savePromptState.toString()+')()');report.saveFormObservation={...report.saveFormObservation,stage:'await-prompt',candidateReceived:!!value.offer,prompt:value.prompt,saveReady:value.ready,passive:value.passive};return value.offer&&value.ready?value:null;},'real page save candidate and actual visible dialog');
    const {offer,prompt}=shown;assert.equal(offer.origin,origin,'Save candidate has the owned origin');assert.equal(offer.username,username,'Save candidate has the submitted username');assert.equal(offer.accountLoginRequired,false,'Signed predecessor can offer password saving');
    const events=await evaluate(entry.client,'globalThis.__mouse665Input');report.saveFormObservation={...report.saveFormObservation,stage:'trusted-input',events};await save();assert.ok(events.some(e=>e.type==='submit'&&e.trusted),'Real submitted form has a trusted submit event');for(const id of ['owned65-user','owned65-password'])assert.ok(events.some(e=>e.type==='input'&&e.id===id&&e.trusted),'Real submitted form has trusted input for '+id);
    assert.equal(prompt.open,true,'Actual save dialog is open');assert.equal(prompt.inputs,0,'Save offer does not ask for the vault key');assert.equal(prompt.managerOpen,false,'Save offer does not open the password manager');
@@ -278,5 +331,5 @@ async function main(){
   if(live?.pid&&!isGone(live.pid)){try{process.kill(live.pid,'SIGTERM');await until(()=>isGone(live.pid),'owned relaunch cleanup',5000);}catch{try{process.kill(live.pid,'SIGKILL');}catch{}}}
  }
 }
-module.exports={names,slimAccount,slimRooms,sameDocuments,sameLiveDocuments,primaryFact,registrationState,registrationExpression,revealExpression,savePromptState,failureFrames,startupObserverReceipt,observeStartupFailure};
+module.exports={names,slimAccount,slimRooms,sameDocuments,sameLiveDocuments,primaryFact,registrationState,registrationExpression,revealExpression,savePromptState,accountAvatarState,accountAvatarObservation,settleAccountAvatar,failureFrames,startupObserverReceipt,observeStartupFailure};
 if(require.main===module)main().catch(error=>{console.error(error.name+': '+error.message);process.exitCode=1;});

@@ -6,7 +6,7 @@ const {createMouseDesktopGesture}=require('./mouse/desktop-gesture.js');
 const Wheel=require('./mouse/desktop-wheel.js');
 const Feedback=require('./mouse-gesture-feedback.cjs');
 
-async function fixture({completed=false,retiredCompleted=false,enabled=()=>true,readNativePhase=()=>null,powerMonitor=null}={}){
+async function fixture({completed=false,retiredCompleted=false,enabled=()=>true,readNativePhase=()=>null,retainNativeWheelOwner=()=>false,powerMonitor=null}={}){
  const handlers=new Map(),writes=[],sent=[],timers=new Map(),data={[KEY]:{completed},mouseDesktopGestureHintV1:{completed:retiredCompleted},unrelated:{keep:true}};
  const ipcMain=new EventEmitter();ipcMain.handle=(name,handler)=>handlers.set(name,handler);
  const win=new EventEmitter();win.webContents=new EventEmitter();win.isDestroyed=win.webContents.isDestroyed=()=>false;win.isFocused=()=>true;
@@ -17,7 +17,7 @@ async function fixture({completed=false,retiredCompleted=false,enabled=()=>true,
  const normalPage={id:'normal',visible:true,nativeVisible:true,view:{webContents:{mainFrame:{},isDestroyed:()=>false,getURL:()=> 'https://fixture.example/'}}};normalPage.view.getVisible=()=>normalPage.nativeVisible;
  const normalBrowser={tabs:new Map([[normalPage.id,normalPage]]),mouseDesktops:{bank:{members:{normal:'b'}}}};let browser=normalBrowser;
  const service={state:()=>({desktopId:active,desktops:{active,items:['a','b','c'].map(id=>({id,active:id===active}))}})};
- const controller=await install({win,store,ipcMain,enabled,readNativePhase,powerMonitor,trusted:e=>{if(e!==event)throw Error('Untrusted frame');},getContext:()=>({privateMode,busy,desktopService:service,browser}),now:()=>time,setTimer:fn=>{const id=++nextTimer;timers.set(id,fn);return id;},clearTimer:id=>timers.delete(id)});
+ const controller=await install({win,store,ipcMain,enabled,readNativePhase,retainNativeWheelOwner,powerMonitor,trusted:e=>{if(e!==event)throw Error('Untrusted frame');},getContext:()=>({privateMode,busy,desktopService:service,browser}),now:()=>time,setTimer:fn=>{const id=++nextTimer;timers.set(id,fn);return id;},clearTimer:id=>timers.delete(id)});
  const command=(action,args)=>handlers.get(CHANNEL)(event,action,args);
  const wheel=direction=>command('wheel',{direction});
  const latest=()=>sent.filter(item=>item.channel===EVENT).at(-1)?.packet;
@@ -538,4 +538,34 @@ test('the actual feedback DOM keeps named labels and peek for a held pause, rele
   advance(799);assert.equal(ui.diagnostics().state,'released');advance(1);assert.equal(ui.diagnostics().state,'fading');advance(199);assert.equal(ui.diagnostics().visible,true);advance(1);assert.equal(ui.diagnostics().visible,false);
   receive({...packet,id:'next'});cleared();assert.equal(ui.diagnostics().visible,false);assert.equal(body.children[1].children[1].children.length,0,'privacy clearing removes cached neighboring pixels');
  }finally{ui.dispose();global.document=prior.document;global.window=prior.window;}
+});
+
+test('only the accepted visible physical page arms its exact native owner before the held packet',async()=>{
+ const calls=[],phase={attached:true,held:true,gesture:5,serial:50,ownerSerial:49,phase:'changed',momentum:'none',at:1000};let f;
+ f=await fixture({readNativePhase:()=>({...phase}),retainNativeWheelOwner:value=>{calls.push({value:value?{...value}:null,packets:f?.sent.length||0});return false;}});
+ await f.command('feedback',{enabled:true});f.pageWheel(f.normalPage,{deltaX:8,deltaY:0});
+ assert.deepEqual(calls.filter(row=>row.value),[{value:phase,packets:0}]);assert.equal(f.sent.at(-1).packet.state,'held','A refused native lease never fabricates input or suppresses actual UI feedback');
+ f.advance(2400);phase.at=f.now();f.pageWheel(f.normalPage,{deltaX:56,deltaY:0});f.advance(20);phase.at=f.now();f.pageWheel(f.normalPage,{deltaX:56,deltaY:0});
+ assert.equal(calls.filter(row=>row.value).length,1,'HUD updates and later deltas cannot retry arming');assert.equal(f.latest().gesture.count,2);assert.equal(f.latest().gesture.distance,112);
+ f.controller.dispose();assert.equal(calls.at(-1).value,null);
+ for(const invalid of ['hidden','native-hidden','frame','room','private','busy','disabled','detached','momentum','ordinary','control','Nora','classic']){
+  const seen=[],native={...phase,at:1000},g=await fixture({enabled:()=>invalid!=='disabled',readNativePhase:()=>native,retainNativeWheelOwner:value=>seen.push(value)});
+  try{
+   await g.command('feedback',{enabled:true});
+   if(invalid==='hidden')g.normalPage.visible=false;if(invalid==='native-hidden')g.normalPage.nativeVisible=false;if(invalid==='room')g.normalBrowser.mouseDesktops.bank.members.normal='a';if(invalid==='private')g.privateSession({});if(invalid==='busy')g.setBusy(true);
+   if(invalid==='detached')native.attached=false;if(invalid==='momentum')Object.assign(native,{held:false,phase:'none',momentum:'changed'});if(invalid==='ordinary')Object.assign(native,{held:false,phase:'none'});
+   if(invalid==='Nora')await g.command('context',{open:true});if(invalid==='classic')await g.command('context',{open:false,classicTabId:'normal',desktopId:'b'});
+   if(invalid==='control')await g.command('wheel',{scope:'control',deltaX:8,deltaY:0});else g.pageWheel(g.normalPage,{deltaX:8,deltaY:0},invalid==='frame'?{}:g.normalPage.view.webContents.mainFrame);
+   assert.equal(seen.filter(Boolean).length,0,invalid+' cannot grant the native page lease');
+  }finally{g.controller.dispose();}
+ }
+});
+
+test('page owner lease is revoked before feedback reset on lock, focus, context, renderer, release and disposal',async()=>{
+ for(const invalid of ['lock','blur','context','renderer','release','dispose']){
+  const power=new EventEmitter(),calls=[],phase={attached:true,held:true,gesture:5,serial:50,ownerSerial:49,phase:'changed',momentum:'none',at:1000};let f;
+  f=await fixture({powerMonitor:power,readNativePhase:()=>phase,retainNativeWheelOwner:value=>calls.push({value,packets:f?.sent.length||0})});await f.command('feedback',{enabled:true});f.pageWheel(f.normalPage,{deltaX:8,deltaY:0});const before=f.sent.length;
+  if(invalid==='lock')power.emit('lock-screen');else if(invalid==='blur')f.win.emit('blur');else if(invalid==='context')await f.command('context',{open:true});else if(invalid==='renderer')f.win.webContents.emit('render-process-gone');else if(invalid==='dispose')f.controller.dispose();else {Object.assign(phase,{held:false,phase:'ended',serial:51});const [id,run]=f.timers.entries().next().value;f.timers.delete(id);run();}
+  assert.equal(calls.at(-1).value,null,invalid);assert.equal(calls.at(-1).packets,before,invalid+' clears native permission before publishing the UI state');f.controller.dispose();
+ }
 });

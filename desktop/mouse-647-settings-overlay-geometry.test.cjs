@@ -68,7 +68,7 @@ test('the shipped overlay uses normalized holes without changing panel descripto
  const quick={x:610,y:400,width:375,height:310};
  await overlay.sync(panels,quick);
  assert.equal(classes.get('quick-overlay-open'),true);assert.equal(classes.get('settings-overlay-open'),false,'A quick panel must not enable the Settings scrim');
- assert.deepEqual(calls.at(-1),{open:true,anchor:{x:797.5,y:555}});assert.deepEqual(panels,before);
+ assert.deepEqual(calls.at(-1),{open:true,passiveWheel:false,anchor:{x:797.5,y:555}});assert.deepEqual(panels,before);
  model.settingsOpen=true;await overlay.sync(panels);assert.equal(classes.get('quick-overlay-open'),false);assert.equal(classes.get('settings-overlay-open'),true);assert.equal(calls.at(-1).open,true,'Switching owners retains the existing shell composition');
  model.settingsOpen=false;await overlay.sync(panels);assert.equal(calls.at(-1).open,false);assert.equal(classes.get('quick-overlay-open'),false);
 });
@@ -97,4 +97,15 @@ test('live Nora and held room peek reuse exact native page holes and restore the
  nora=false;doc.body.dataset.desktopGestureHeld='true';await overlay.sync(panels);assert.equal(underlay.style.clipPath,holes);assert.equal(calls.at(-1).open,true,'the held peek keeps identical native geometry');
  delete doc.body.dataset.desktopGestureHeld;await overlay.sync(panels);assert.equal(classes.get('desktop-overlay-open'),false);assert.equal(calls.at(-1).open,false);assert.deepEqual(panels,before);
  model.settingsOpen=true;await overlay.sync(panels);nora=true;await overlay.sync(panels);nora=false;await overlay.sync(panels);assert.equal(calls.at(-1).open,true,'closing Nora never releases a still-open Settings owner');
+});
+
+test('a held peek grants passive wheel scope only when no interactive overlay owns the shell',async()=>{
+ const calls=[],underlay={style:{},setAttribute(){}},box={x:0,y:40,width:1000,height:720},workspace={getBoundingClientRect:()=>box,prepend(){}},owners=new Set();
+ const doc={defaultView:{innerWidth:1000,innerHeight:760},body:{dataset:{desktopGestureHeld:'true'},classList:{toggle(){}}},createElement:()=>underlay,querySelectorAll:()=>[],querySelector:selector=>selector==='#workspace'?workspace:selector==='#settings-button'?{getBoundingClientRect:()=>({x:950,y:720,width:30,height:30})}:owners.has(selector)?{}:null};
+ const model={settingsOpen:false,flashOpen:false,state:{tabs:[]}},overlay=createMouseSettingsOverlay({N:{settingsOverlay:async value=>calls.push(value)},model,document:doc});
+ await overlay.sync();assert.equal(calls.at(-1).passiveWheel,true);
+ model.settingsOpen=true;await overlay.sync();assert.equal(calls.at(-1).passiveWheel,false);model.settingsOpen=false;
+ for(const selector of ['#mouse-avatar-picker[data-native-page-overlay]','#desktop-tray[data-native-page-overlay]']){owners.add(selector);await overlay.sync();assert.equal(calls.at(-1).passiveWheel,false,selector);owners.delete(selector);}
+ await overlay.sync([],box);assert.equal(calls.at(-1).passiveWheel,false,'quick panels and sidebars remain interactive');
+ delete doc.body.dataset.desktopGestureHeld;await overlay.sync();assert.equal(calls.at(-1).passiveWheel,false);assert.equal(calls.at(-1).open,false);
 });

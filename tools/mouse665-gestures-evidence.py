@@ -217,6 +217,63 @@ def inputs(facts):
     return values
 
 
+def grid_delivery(gesture, native_inputs):
+    delivery = gesture.get('delivery', {})
+    need(isinstance(delivery, dict) and not delivery.get('readError'), 'actual grid page and shell wheel delivery missing')
+    page = gesture.get('before', {}).get('pages', [{}])[0]
+    need(delivery.get('pageId') == page.get('id') and delivery.get('pageWebContentsId') == page.get('webContentsId')
+         and type(delivery.get('shellWebContentsId')) is int and delivery['shellWebContentsId'] > 0
+         and delivery['shellWebContentsId'] != page.get('webContentsId'), 'grid wheel observers changed their actual owners')
+    before, selected = delivery.get('before', {}), delivery.get('selected', {})
+    actions = [gesture.get('begin', {}), gesture.get('small', {})] + gesture.get('changes', [])
+    need(len(actions) == 4 and all(action in native_inputs for action in actions), 'original four grid inputs missing from delivery')
+    first = native_inputs.index(actions[0])
+    need([native_inputs.index(action) for action in actions] == list(range(first, first + 4)), 'grid wheel delivery inserted or reordered native inputs')
+    for value in (before, selected):
+        need(number(value.get('startedAt')) and number(value.get('completedAt')) and value['startedAt'] <= value['completedAt'], 'grid wheel observer read interval missing')
+        for owner in ('page', 'shell'):
+            row = value.get(owner, {})
+            interval(row.get('at'), value['startedAt'], value['completedAt'], 'actual wheel observer read')
+            need(type(row.get('count')) is int and 0 <= row['count'] <= 128 and isinstance(row.get('events'), list)
+                 and len(row['events']) == row['count'], 'grid wheel observer was missing, truncated or replaced')
+        need(value['page'].get('identity') == page.get('identity') and value['page'].get('timeOrigin') == page.get('timeOrigin')
+             and value['shell'].get('timeOrigin') == gesture['before']['ui']['timeOrigin'], 'grid wheel observer belongs to another document lifetime')
+    need(before['completedAt'] <= actions[0]['at'] and before['page']['count'] == before['shell']['count'] == 0
+         and selected['startedAt'] >= actions[-1]['observedAt'] and selected['completedAt'] <= gesture['selected']['ui']['at']
+         and selected['page']['count'] == 4 and selected['shell']['count'] == 0, 'grid threshold input was lost, coalesced or delivered to the covering shell')
+    calibration = gesture.get('calibration', {})
+    need(selected['page']['events'][0] == calibration and number(calibration.get('deltaX')) and calibration['deltaX'] != 0,
+         'grid delivery lost its actual calibration')
+    previous = actions[0]['at']
+    for action, event in zip(actions, selected['page']['events']):
+        need(event.get('trusted') is True and event.get('target') == 'gesture-pad' and event.get('deltaMode') == calibration.get('deltaMode')
+             and event.get('deltaY') == 0 and event.get('deltaX') == action['deltaX'] * calibration['deltaX'] / 2,
+             'grid threshold delivery is not the original trusted page wheel')
+        interval(event.get('at'), max(previous, action['at']), selected['page']['at'], 'trusted grid wheel event'); previous = event['at']
+    owner_serial, accepted_serial = actions[0]['nativeAfter']['serial'], actions[1]['nativeAfter']['serial']
+    physical = actions[0]['nativeAfter']['gesture']
+    need(all(action['nativeAfter'].get('ownerSerial') == owner_serial and action['nativeAfter'].get('gesture') == physical for action in actions),
+         'grid native responder changed its actual Began epoch')
+    need(all(action['nativeAfter'].get('routing', {}).get('ownerSerial') == owner_serial
+             and action['nativeAfter']['routing'].get('originalHit') is True
+             and all(action['nativeAfter']['routing'].get(key) is True for key in ('attached', 'visible', 'inside')) for action in actions[:2]),
+         'native lease did not begin on the actual visible page before shell elevation')
+    need(actions[2]['nativeBefore'] == actions[1]['nativeAfter'] and actions[3]['nativeBefore'] == actions[2]['nativeAfter'],
+         'grid routing rewrote or replaced an actual prior native observation')
+    forwarded = []
+    for index, action in enumerate(native_inputs):
+        if action.get('action') != 'scroll': continue
+        route = action.get('nativeAfter', {}).get('routing', {})
+        need(type(route.get('forwarded')) is bool, 'actual native wheel routing observation missing')
+        if route['forwarded']:
+            forwarded.append(index)
+            need(action.get('phase') == 'changed' and action.get('momentum') == 'none'
+                 and route.get('ownerSerial') == owner_serial and route.get('acceptedSerial') == accepted_serial
+                 and route.get('originalHit') is False and all(route.get(key) is True for key in ('passive', 'passiveHit', 'attached', 'visible', 'inside')),
+                 'native delivery escaped the accepted page or passive Changed-only lease')
+    need(forwarded == [first + 2, first + 3], 'passive wheel route omitted threshold inputs or changed unrelated input delivery')
+
+
 def pages(before, after):
     need(isinstance(before, list) and isinstance(after, list) and len(before) == len(after) == 8
          and len({item.get('id') for item in before}) == len({item.get('webContentsId') for item in before}) == 8
@@ -683,6 +740,7 @@ def verify(directory, summary, owner, account):
              and row.get('phase') == phase and row.get('momentum') == momentum, 'gesture scenario omitted or substituted its actual native input')
         positions.append(native_inputs.index(row))
     need(positions == sorted(set(positions)) and gesture['selected']['ui']['at'] <= gesture['extra']['at'] <= gesture['end']['at'], 'native selection/continued-hold/release sequence differs')
+    grid_delivery(gesture, native_inputs)
     release_timing(gesture)
     peek = gesture['stationary']['ui']['peek']; box = rectangle(peek.get('bounds')); content = gesture['stationary']['native']['content']
     need(10 <= content['width'] - box['x'] <= 42 and box['width'] >= 176 and box['height'] >= 108, 'adjacent room peek is not a small live-workspace edge preview')

@@ -22,6 +22,11 @@ static BOOL mouseColorSamplerActive=NO;
 static uint64_t mouseColorSamplerRequestSerial=0,mouseColorSamplerCompletedSerial=0;
 static const char* mouseColorSamplerDisposition="none";
 static double mouseColorSamplerCompletedAt=0;
+// Notebook CI diagnosis only: a weak reference never owns the sampler. These
+// flags describe our callback/queue statements, not AppKit's internal teardown.
+static __weak NSColorSampler* mouseObservedColorSampler=nil;
+struct MouseColorSamplerLifetime {uint64_t requestSerial=0;bool callbackEntered=false,releaseQueued=false,releaseTurnReached=false;};
+static MouseColorSamplerLifetime mouseColorSamplerLifetime;
 static NSApplicationPresentationOptions savedOptions,hoverOptions;
 static NSHashTable<NSView*>* hiddenTitleViews;
 static NSHashTable<NSWindow*>* hiddenTitleWindows;
@@ -316,6 +321,10 @@ static bool colorSamplerPresentationProbeAllowed(){
  return ci&&std::strcmp(ci,"true")==0&&profile&&profile[0]=='/'&&
   [NSProcessInfo.processInfo.arguments containsObject:@"--mouse-662-notebook-smoke"];
 }
+static bool colorSamplerLifetimeProbeAllowed(){
+ return colorSamplerPresentationProbeAllowed()&&
+  [NSBundle.mainBundle.infoDictionary[@"CFBundleShortVersionString"] isEqualToString:@"6.0.65"];
+}
 static NSString* colorSamplerProcessExecutable(pid_t pid){
  if(pid<=0)return nil;
  NSRunningApplication* application=[NSRunningApplication runningApplicationWithProcessIdentifier:pid];
@@ -341,6 +350,18 @@ static napi_value testColorSamplerPresentation(napi_env e,napi_callback_info inf
  napi_value completion;napi_create_object(e,&completion);number(e,completion,"requestSerial",mouseColorSamplerRequestSerial);number(e,completion,"completedSerial",mouseColorSamplerCompletedSerial);
  napi_value disposition;napi_create_string_utf8(e,mouseColorSamplerDisposition,NAPI_AUTO_LENGTH,&disposition);napi_set_named_property(e,completion,"disposition",disposition);
  number(e,completion,"at",mouseColorSamplerCompletedAt);napi_set_named_property(e,result,"completion",completion);
+ if(colorSamplerLifetimeProbeAllowed()){
+  napi_value lifetime;napi_create_object(e,&lifetime);
+  // The ARC weak load is scoped to this expression; no strong reference is
+  // retained by the receipt or across observations. Alive is not an idle gate.
+  const BOOL weakAlive=mouseObservedColorSampler!=nil;
+  boolean(e,lifetime,"diagnosticOnly",true);number(e,lifetime,"requestSerial",mouseColorSamplerLifetime.requestSerial);
+  boolean(e,lifetime,"callbackEntered",mouseColorSamplerLifetime.callbackEntered);
+  boolean(e,lifetime,"releaseQueued",mouseColorSamplerLifetime.releaseQueued);
+  boolean(e,lifetime,"releaseTurnReached",mouseColorSamplerLifetime.releaseTurnReached);
+  boolean(e,lifetime,"activeReferencePresent",mouseActiveColorSampler!=nil);boolean(e,lifetime,"weakAlive",weakAlive);
+  napi_set_named_property(e,result,"lifetime",lifetime);
+ }
  number(e,point,"x",x);number(e,point,"y",y);napi_set_named_property(e,result,"point",point);
  number(e,bounds,"x",ownBounds.origin.x);number(e,bounds,"y",ownBounds.origin.y);number(e,bounds,"width",ownBounds.size.width);number(e,bounds,"height",ownBounds.size.height);napi_set_named_property(e,result,"ownBounds",bounds);
  const NSPoint current=NSEvent.mouseLocation;number(e,pointer,"x",current.x);number(e,pointer,"y",primaryTop-current.y);napi_set_named_property(e,result,"pointer",pointer);
@@ -740,7 +761,7 @@ static napi_value init(napi_env e,napi_value exports){
  napi_property_descriptor sampler={"pickColor",0,pickColor,0,0,0,napi_default,0};napi_define_properties(e,exports,1,&sampler);
  napi_property_descriptor samplerProbe={"testColorSamplerPresentation",0,testColorSamplerPresentation,0,0,0,napi_default,0};napi_define_properties(e,exports,1,&samplerProbe);
  napi_property_descriptor decoder={"decodeImage",0,decodeImage,0,0,0,napi_default,0};napi_define_properties(e,exports,1,&decoder);
- napi_property_descriptor d[]={{"wheelState",0,wheelState,0,0,0,napi_default,0},{"testScroll",0,testScroll,0,0,0,napi_default,0},{"testMaterial",0,testMaterial,0,0,0,napi_default,0},{"testWindowPresentation",0,testWindowPresentation,0,0,0,napi_default,0},{"primaryDown",0,primaryDown,0,0,0,napi_default,0},{"testMouse",0,testMouse,0,0,0,napi_default,0},{"install",0,install,0,0,0,napi_default,0},{"state",0,state,0,0,0,napi_default,0},{"reveal",0,reveal,0,0,0,napi_default,0},{"release",0,release,0,0,0,napi_default,0},{"testPointer",0,testPointer,0,0,0,napi_default,0},{"testClick",0,testClick,0,0,0,napi_default,0},{"testRightClick",0,testRightClick,0,0,0,napi_default,0},{"testKey",0,testKey,0,0,0,napi_default,0},{"testCharacter",0,testCharacter,0,0,0,napi_default,0},{"testDialogButtons",0,testDialogButtons,0,0,0,napi_default,0},{"paneCorners",0,paneCorners,0,0,0,napi_default,0}};
+ napi_property_descriptor d[]={{"retainWheelOwner",0,retainWheelOwner,0,0,0,napi_default,0},{"passiveWheelOverlay",0,passiveWheelOverlay,0,0,0,napi_default,0},{"wheelState",0,wheelState,0,0,0,napi_default,0},{"testScroll",0,testScroll,0,0,0,napi_default,0},{"testMaterial",0,testMaterial,0,0,0,napi_default,0},{"testWindowPresentation",0,testWindowPresentation,0,0,0,napi_default,0},{"primaryDown",0,primaryDown,0,0,0,napi_default,0},{"testMouse",0,testMouse,0,0,0,napi_default,0},{"install",0,install,0,0,0,napi_default,0},{"state",0,state,0,0,0,napi_default,0},{"reveal",0,reveal,0,0,0,napi_default,0},{"release",0,release,0,0,0,napi_default,0},{"testPointer",0,testPointer,0,0,0,napi_default,0},{"testClick",0,testClick,0,0,0,napi_default,0},{"testRightClick",0,testRightClick,0,0,0,napi_default,0},{"testKey",0,testKey,0,0,0,napi_default,0},{"testCharacter",0,testCharacter,0,0,0,napi_default,0},{"testDialogButtons",0,testDialogButtons,0,0,0,napi_default,0},{"paneCorners",0,paneCorners,0,0,0,napi_default,0}};
  napi_define_properties(e,exports,sizeof(d)/sizeof(d[0]),d);installMouseInputLanguage(e,exports);return exports;
 }
 NAPI_MODULE(mouse_native_menu,init)

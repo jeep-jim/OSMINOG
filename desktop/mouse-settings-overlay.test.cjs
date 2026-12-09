@@ -1,12 +1,12 @@
 'use strict';
 const test=require('node:test'),assert=require('node:assert/strict'),{EventEmitter}=require('node:events');
 const {install}=require('./mouse-settings-overlay.cjs');
-function fixture(material=()=>false){
+function fixture(material=()=>false,passiveWheelOverlay=()=>false){
  const win=new EventEmitter(),wc=new EventEmitter(),handlers=new Map(),calls=[],colors=[],shellColors=[],cornerPaints=[],normalBrowser={id:'normal'},privateBrowser={id:'private'};let dark=false,fail=false,failAfterMove=false,destroyed=false,accepted=true,active=normalBrowser;
  const shell={id:'shell',setBackgroundColor:value=>shellColors.push(value)},first={id:'page-a',bounds:{x:0,y:68,width:600,height:700},webContents:{id:2}},second={id:'page-b',bounds:{x:600,y:68,width:680,height:700},webContents:{id:3}};
  const root={children:[shell,first,second],addChildView(view,index){if(fail)throw Error('Owned compositor unavailable');calls.push({view,index});const old=this.children.indexOf(view);if(old>=0)this.children.splice(old,1);this.children.splice(index===undefined?this.children.length:index,0,view);if(failAfterMove){failAfterMove=false;throw Error('Owned compositor failed after move');}},removeChildView(view){const at=this.children.indexOf(view);if(at>=0)this.children.splice(at,1);}};
  Object.assign(win,{webContents:wc,mouseShellView:shell,contentView:root,isDestroyed:()=>destroyed,getContentSize:()=>[1280,900],setBackgroundColor:value=>{colors.push(value);shell.setBackgroundColor(value);}});
- const add=root.addChildView,api=install({win,ipcMain:{handle:(name,handler)=>handlers.set(name,handler),removeHandler:name=>handlers.delete(name)},trusted:event=>{if(event!==wc||!accepted)throw Error('Untrusted frame');},theme:()=>dark?'dark':'light',material,paintCorners:rects=>{cornerPaints.push(structuredClone(rects));return rects.length;},activeBrowser:()=>active});
+ const add=root.addChildView,api=install({win,ipcMain:{handle:(name,handler)=>handlers.set(name,handler),removeHandler:name=>handlers.delete(name)},trusted:event=>{if(event!==wc||!accepted)throw Error('Untrusted frame');},theme:()=>dark?'dark':'light',material,paintCorners:rects=>{cornerPaints.push(structuredClone(rects));return rects.length;},activeBrowser:()=>active,passiveWheelOverlay});
  return{win,wc,api,root,shell,first,second,add,calls,colors,shellColors,cornerPaints,normalBrowser,privateBrowser,handlers,call:(value,event=wc)=>handlers.get('mouse:settings-overlay')(event,value),mask:(rects,owner=active)=>api.cornerMask(rects,owner),owner:value=>{active=value;},dark:()=>{dark=true;},destroy:()=>{destroyed=true;},revoke:()=>{accepted=false;},fail:()=>{fail=true;},failAfterMoving:()=>{failAfterMove=true;}};
 }
 const open={open:true,anchor:{x:1240,y:880}};
@@ -213,4 +213,16 @@ test('settled Settings overflow is returned for a strict assertion, never hidden
 test('a missing minimum-window layout receipt propagates the existing deadline without resizing again',async()=>{
  const failure=new Error('page.waitForFunction: Timeout 30000ms exceeded.'),f=viewportFixture([],{failure});
  await assert.rejects(settledSettingsViewport(f.page,f.target),error=>error===failure);assert.deepEqual(f.calls,[f.target]);assert.equal(f.disposed(),0);
+});
+
+test('only passive feedback binds native hit testing after elevation and revokes before interactive ownership or close',()=>{
+ let f;const route=[];f=fixture(()=>false,value=>route.push({value,order:f.root.children.map(view=>view.id),opened:f.api.opened}));
+ const passive={...open,passiveWheel:true};f.call(passive);assert.deepEqual(route,[{value:true,order:['page-a','page-b','shell'],opened:true}]);
+ f.call(open);assert.equal(route.at(-1).value,false);assert.equal(f.api.opened,true,'interactive controls keep their raised compositor and normal input');
+ f.call(passive);f.call({open:false});assert.deepEqual(route.at(-1),{value:false,order:['page-a','page-b','shell'],opened:true});assert.deepEqual(f.root.children,[f.shell,f.first,f.second]);
+ for(const value of ['true',1,null])assert.throws(()=>f.call({...open,passiveWheel:value}),/Invalid passive/);
+ for(const invalid of ['navigation','gone','close']){
+  f.call(passive);if(invalid==='navigation')f.wc.emit('did-start-navigation',{},'file://new',false,true);else if(invalid==='gone')f.wc.emit('render-process-gone');else f.win.emit('closed');
+  assert.equal(route.at(-1).value,false,invalid);if(invalid!=='close')f.wc.emit('did-finish-load');
+ }
 });

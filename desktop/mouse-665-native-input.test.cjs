@@ -236,3 +236,40 @@ test('installed single-grid tail posts four inertia events with a prompt Began a
  ]);assert.deepEqual(sleeps,[350,350,350]);assert.ok(calls[1].at-calls[0].at<100);
  for(let i=2;i<calls.length;i++)assert.ok(calls[i].at-calls[i-1].at>=350);
 });
+
+test('native passive wheel lease rejects Source26 shadow delivery until the exact accepted page and raised overlay are bound',()=>{
+ const os=require('node:os'),cp=require('node:child_process'),directory=fs.mkdtempSync(path.join(os.tmpdir(),'mouse665-wheel-owner-'));
+ try{
+  const source=path.join(directory,'owner.cc'),binary=path.join(directory,process.platform==='win32'?'owner.exe':'owner');
+  fs.writeFileSync(source,`#include <cassert>\n#include "passive-wheel-owner.h"\nint main(){
+   const auto arm=[](MousePassiveWheelOwner& p){return p.arm(5,50,49,5,50,49,true,true,true,true,true,true);};
+   const auto show=[](MousePassiveWheelOwner& p){return p.show(true,5,49,true,true,true,true,true,true);};
+   const auto changed=[](MousePassiveWheelOwner& p){return p.changed(5,49,true,true,true,true,true,true,true);};
+   MousePassiveWheelOwner missing;assert(!changed(missing));assert(!show(missing));
+   MousePassiveWheelOwner p;assert(arm(p));assert(!changed(p));assert(!show(p));
+   assert(arm(p));assert(show(p));assert(changed(p));assert(changed(p));assert(p.acceptedSerial==50);
+   // Other phases retain their original chain and never receive a dispatch.
+   assert(!p.changed(5,49,false,true,true,true,true,true,true));assert(p.acceptedSerial==50);
+   assert(!p.changed(5,49,false,true,false,true,true,true,true));assert(p.acceptedSerial==0);assert(!changed(p));
+   for(int invalid=0;invalid<6;invalid++){MousePassiveWheelOwner q;bool flags[6]={true,true,true,true,true,true};flags[invalid]=false;assert(!q.arm(5,50,49,5,50,49,flags[0],flags[1],flags[2],flags[3],flags[4],flags[5]));assert(!changed(q));}
+   for(int invalid=0;invalid<8;invalid++){MousePassiveWheelOwner q;assert(arm(q));bool flags[6]={true,true,true,true,true,true};if(invalid<6)flags[invalid]=false;assert(!q.show(true,invalid==6?6:5,invalid==7?51:49,flags[0],flags[1],flags[2],flags[3],flags[4],flags[5]));assert(!changed(q));}
+   for(int invalid=0;invalid<8;invalid++){MousePassiveWheelOwner q;assert(arm(q));assert(show(q));bool flags[6]={true,true,true,true,true,true};if(invalid<6)flags[invalid]=false;assert(!q.changed(invalid==6?6:5,invalid==7?51:49,true,flags[0],flags[1],flags[2],flags[3],flags[4],flags[5]));assert(!changed(q));assert(!show(q));}
+   // Serial binds the actual main->native read; a repeated Began may retain
+   // gesture=5 but changes ownerSerial, and cannot reuse the old acceptance.
+   assert(!p.arm(5,50,49,5,51,49,true,true,true,true,true,true));
+   assert(!p.arm(5,50,49,5,50,51,true,true,true,true,true,true));
+   assert(!p.arm(4,50,49,5,50,49,true,true,true,true,true,true));
+   assert(!p.arm(0,0,0,5,50,49,true,true,true,true,true,true));
+   assert(arm(p));assert(show(p));assert(!p.show(false,5,49,true,true,true,true,true,true));assert(!changed(p));
+   assert(arm(p));assert(show(p));p.clear();assert(!changed(p));assert(!show(p));
+  }\n`);
+  cp.execFileSync(process.platform==='win32'?'g++':process.env.CXX||'c++',['-std=c++17','-Wall','-Wextra','-Werror','-I',path.join(__dirname,'mouse-native'),source,'-o',binary],{stdio:'pipe',timeout:30000});cp.execFileSync(binary,[],{stdio:'pipe',timeout:5000});
+ }finally{fs.rmSync(directory,{recursive:true,force:true});}
+ const cocoa=fs.readFileSync(path.join(__dirname,'mouse-native/desktop-wheel-napi.h'),'utf8');
+ assert.match(cocoa,/phase==NSEventPhaseChanged&&momentum==NSEventPhaseNone/);
+ assert.match(cocoa,/if\(!mouseScrollHeld\|\|momentum!=NSEventPhaseNone\)clearPassiveScroll\(\)/);
+ assert.match(cocoa,/if\(forward\)\{mouseScrollRouteObservation.forwarded=true;\[owner scrollWheel:event\];return nil;\}/);
+ assert.match(cocoa,/parent&&root.window==mouseWindow\?\[root hitTest:\[parent convertPoint:point fromView:nil\]\]:nil/);
+ assert.match(cocoa,/!\[hit isDescendantOf:owner\]&&!\[owner isDescendantOf:hit\]/);
+ assert.match(cocoa,/static __weak NSView\* mouseScrollOwner/);
+});
