@@ -1,15 +1,15 @@
-name: Android63 fat host-tool bootstrap diagnostic (not production)
+name: Android63 complete fat packaging diagnostic (not production)
 on:
   push:
     branches: [mouse/android63-fat-bootstrap-check]
-    paths: [.github/workflows/mouse-android63-fat-bootstrap-check.yml]
+    paths: [.github/workflows/mouse-android63-fat-bootstrap-check.yml, tools/gecko-fat-package-diagnostic.py]
 permissions:
   contents: read
   actions: read
 jobs:
-  configure-only:
+  package-diagnostic:
     runs-on: ubuntu-24.04
-    timeout-minutes: 40
+    timeout-minutes: 120
     env:
       PYTHONUNBUFFERED: '1'
       GIT_TERMINAL_PROMPT: '0'
@@ -18,9 +18,10 @@ jobs:
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
-          ref: 5b872215fd2d606ec667114785db36781dffe0b8
           persist-credentials: false
-          sparse-checkout: desktop/home-android/gecko-production
+          sparse-checkout: |
+            desktop/home-android/gecko-production
+            tools
       - name: Download original armeabi-v7a diagnostic input
         uses: actions/download-artifact@v4
         with:
@@ -45,57 +46,18 @@ jobs:
           github-token: ${{ github.token }}
           path: ${{ runner.temp }}/mouse-gecko-production-inputs/x86_64
           merge-multiple: true
-      - name: Verify originals and test exact upstream artifact-mode host-tool bootstrap
+      - name: Verify originals and exercise complete fat packaging
         env:
           MOZBUILD_STATE_PATH: ${{ runner.temp }}/mouse-gecko-production-state
           MOUSE_GECKO_SOURCE: ${{ runner.temp }}/mouse-gecko-production-source
           MOUSE_GECKO_EVIDENCE: ${{ runner.temp }}/mouse-gecko-production-evidence
           MOUSE_GECKO_INPUTS: ${{ runner.temp }}/mouse-gecko-production-inputs
-        run: |
-          python3 -B - <<'PY'
-          import hashlib, importlib.util, json, os
-          from pathlib import Path
-          recipe = Path('desktop/home-android/gecko-production').resolve()
-          spec = importlib.util.spec_from_file_location('producer', recipe/'produce.py')
-          p = importlib.util.module_from_spec(spec)
-          spec.loader.exec_module(p)
-          source, state, evidence = p.paths()
-          assert not source.exists() and not state.exists() and not evidence.exists()
-          state.mkdir()
-          evidence.mkdir()
-          inputs = p.input_dir()
-          expected = {
-              'armeabi-v7a': ('abb14a71bd9dee5bc4ea89d824d618d327a89cd14d18d008369a19cd79306c6f','98f77c74d0e3d64260dbda3183d10c070892808c26b2c4f5d927458323244e40'),
-              'arm64-v8a': ('84d656879b8da78558153ba708fef2bb01d9fad9fcc0500ee70f3013b1bec382','7661844a6a8a9a1d01eadb2965d1b1c99c07260eab7513211c6d6e6d6cac94ff'),
-              'x86_64': ('606efd4bea3954034837538ad6b5d173a9d97fe913fe3043f74cfeba2c67a077','74abbecc4d8de6b46e9e3f242705546f5644c848b9e1979f6bc5975063c853c5')
-          }
-          for arch,(manifest_hash, target_hash) in expected.items():
-              folder = inputs/arch
-              manifest = folder/'abi-manifest.json'
-              target = folder/'target.maven.zip'
-              assert sorted(x.name for x in folder.iterdir()) == ['abi-manifest.json','target.maven.zip']
-              assert not manifest.is_symlink() and not target.is_symlink()
-              assert p.digest(manifest) == manifest_hash and p.digest(target) == target_hash
-              data = json.loads(manifest.read_text())
-              assert data['abi'] == arch and data['runId'] == 48199628181 and data['attempt'] == 1
-              assert data['recipeCommit'] == '5b872215fd2d606ec667114785db36781dffe0b8'
-              assert data['buildId'] == '20261209005154' and data['compiled'] is True
-              assert data['targetMaven'] == p.file_record(target)
-          p.write_json(evidence/'diagnostic.json', {'productionQualified':False,'sourceRun':48199628181,'sourceAttempt':1,'test':'artifact-mode bootstrap then unchanged fat configure'})
-          p.checkout(source,state,evidence)
-          p.resources(evidence,'before-bootstrap',minimum=True)
-          p.command(['./mach','--no-interactive','bootstrap','--application-choice','mobile_android_artifact_mode','--no-agentic-tools'], source,evidence,'bootstrap')
-          p.assert_source(source,True)
-          p.command(['./mach','--no-interactive','configure'],source,evidence,'configure')
-          p.resolved(source,evidence)
-          p.assert_source(source,True)
-          print('DIAGNOSTIC PASS: artifact-mode bootstrap and unchanged fat configure; NOT production acceptance')
-          PY
+        run: python3 -B tools/gecko-fat-package-diagnostic.py
       - name: Retain diagnostic logs
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
-          name: mouse63-fat-bootstrap-diagnostic
+          name: mouse63-fat-package-diagnostic-${{ github.run_id }}-${{ github.run_attempt }}
           path: ${{ runner.temp }}/mouse-gecko-production-evidence
-          if-no-files-found: warn
+          if-no-files-found: error
           retention-days: 14
