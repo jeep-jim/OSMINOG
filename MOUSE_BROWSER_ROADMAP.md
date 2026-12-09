@@ -2,13 +2,13 @@
 
 10.12.2026 KRAT. **Поручение65: сохранять вход/страницы/пароли; исправить fullscreen, вкладки, превью, жесты и Дом; раздельные температуры; убрать счётчик блокнота; граница «+»; свайп — в свою комнату; постоянная кнопка плагинов и Google Переводчик по умолчанию; фон активной вкладки — цвет сайта; выпустить Mac→Windows.** [Задача65](docs/desktop/2026-12-08-mouse665-session-vault-fullscreen.md). Windows64 не публиковать.
 
-- Mac65 `62e599fe`/[48381804371/2](https://github.com/jeep-jim/OSMINOG/actions/runs/48381804371/attempts/2) **3/3 SUCCESS**. Publisher `4dc24352`/[48396079372/1](https://github.com/jeep-jim/OSMINOG-Releases/actions/runs/48396079372) IN_PROGRESS; публикации ещё нет.
+- Mac65 `62e599fe`/[48381804371/2](https://github.com/jeep-jim/OSMINOG/actions/runs/48381804371/attempts/2) **3/3 SUCCESS**. Publisher `4dc24352`/[48396079372/1](https://github.com/jeep-jim/OSMINOG-Releases/actions/runs/48396079372) FAILURE: installed-read; publish/site SKIPPED.
 
 **Опубликованный Mac64 и сохранённая подготовка Windows64.** [Mac: изменения и проверки](docs/desktop/2026-12-07-macos-colors-capture-extensions.md), [audit](docs/desktop/evidence/mouse664-macos-publication.json), [Windows: перенос и история](docs/desktop/2026-12-07-windows64-parity.md).
 
 Mac source e5c7d8a/run47779692131: весь source/native SUCCESS. Publisher e7189de4/[47783699273/1](https://github.com/jeep-jim/OSMINOG-Releases/actions/runs/47783699273):5/5 SUCCESS. Чистая установка,63→64, кнопка Update, independent readers, полные GitHub/site GET и HEAD/Range PASS. Release472043820; feed13ed6ddd. [DMG](https://mouse.black/downloads/Mouse-Browser-6.0.64-mac-arm64.dmg). Ad-hoc; физический Mac не проверен.
 
-Windows65 `f440a1f7`/[48396993406/1](https://github.com/jeep-jim/OSMINOG/actions/runs/48396993406) IN_PROGRESS. [Source17](https://github.com/jeep-jim/OSMINOG/blob/f440a1f716d2103edd5d08ddd574119b16cd2d02/docs/desktop/2026-12-10-mouse665-windows-source17.md): live Nora/progress proof,28 tests PASS; Mac41 — предок. Source16 FAIL сохранён; выпуск после Mac65.
+Windows65 `f440a1f7`/[48396993406/1](https://github.com/jeep-jim/OSMINOG/actions/runs/48396993406) FAILURE: native progress/Nora. [Source17](https://github.com/jeep-jim/OSMINOG/blob/f440a1f716d2103edd5d08ddd574119b16cd2d02/docs/desktop/2026-12-10-mouse665-windows-source17.md): live Nora/progress proof,28 tests PASS; Mac41 — предок. Source16 FAIL сохранён; выпуск после Mac65.
 
 [Предыдущий Mac63](docs/desktop/2026-12-07-macos-input-correction-stability.md).
 
