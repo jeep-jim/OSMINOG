@@ -21,30 +21,77 @@ P = load('test_mouse665_process_observation.py')
 
 def button(title, default=False):
     return {'title': title, 'source': 'Cocoa', 'pid': 42, 'enabled': True, 'windowNumber': 8,
-            'defaultButton': default, 'keyEquivalent': 13 if default else 0, 'bounds': {'x': 10, 'y': 20, 'width': 100, 'height': 30}}
+            'defaultButton': default, 'keyEquivalent': 27 if title == 'Отмена' else 0, 'bounds': {'x': 10, 'y': 20, 'width': 100, 'height': 30}}
 
 
 def dialog(cancel=True):
-    buttons = [button('Отмена', True), button('Восстановить и перезапустить')]
+    buttons = [button('Отмена'), button('Восстановить и перезапустить')]
     return {'source': 'CGEvent', 'pid': 42, 'posted': True, 'at': 1001, 'observedAt': 1010,
             'buttons': buttons, 'chosen': buttons[0 if cancel else 1], 'point': {'x': 60, 'y': 35},
             'events': [{'type': index + 1, 'windowNumber': 8, 'button': 0, 'quartzAvailable': True,
                         'sourcePid': 42, 'targetPid': 42, 'at': 1002 + index, 'screenX': 60, 'screenY': 35} for index in range(2)]}
 
 
+def dialog_key(key, pid=42, at=1001):
+    code = 36 if key == 'ENTER' else 53
+    trace = {'source': 'NSEvent local monitor', 'pid': pid, 'windowNumber': 8, 'ownerWindowNumber': 7,
+             'keyCode': code, 'dialog': True, 'stopped': True, 'token': 1 if key == 'ENTER' else 2,
+             'startedAt': at - 1, 'observedAt': at + 3, 'posts': [], 'events': []}
+    for index in range(2):
+        on_alert = index == 0 or key == 'ENTER'
+        trace['posts'].append({'type': 10 + index, 'keyCode': code, 'token': trace['token'], 'flags': 0, 'at': at + index})
+        trace['events'].append({'type': 10 + index, 'quartzType': 10 + index, 'keyCode': code, 'token': trace['token'], 'flags': 0,
+                                'at': at + index + 1, 'timestamp': at + index, 'windowNumber': 8 if on_alert else 7,
+                                'matchesTargetWindow': on_alert, 'matchesMouseWindow': not on_alert, 'matchesFirstResponder': on_alert,
+                                'keyWindow': True, 'appActive': True, 'quartzAvailable': True, 'isRepeat': False})
+    return {'source': 'CGEvent', 'pid': pid, 'key': key, 'windowNumber': 8, 'at': at, 'observedAt': at + 4, 'posted': True, 'nativeKey': trace}
+
+
+def observation(pid=42, at=1000):
+    buttons = dialog()['buttons']
+    for row in buttons: row['pid'] = pid
+    return {'at': at, 'buttons': buttons, 'window': {'pid': pid, 'appActive': True, 'keyWindowNumber': 8, 'attachedSheetWindowNumber': 8, 'mainWindowNumber': 7}}
+
+
 class NativeRestoreDialog(unittest.TestCase):
-    def test_cancel_is_default_and_restore_is_separate_observed_native_click(self):
+    def test_electron44_escape_cancel_and_restore_are_separate_observed_native_clicks(self):
         E.native_dialog(dialog(), 42, True, 1000, 1020); E.native_dialog(dialog(False), 42, False, 1000, 1020)
+        # Source37's Return/defaultCell expectation rejects the actual
+        # source-derived Electron44.5.0 contract; these are not native receipts.
+        cancel = dialog()['buttons'][0]
+        self.assertNotEqual(cancel['keyEquivalent'], 13); self.assertFalse(cancel['defaultButton'])
+        E.confirmation_observation(observation(), 42, 1000, 1020)
 
     def test_wrong_default_foreign_window_absent_or_reordered_delivery_refused(self):
-        mutations = [lambda v: v['buttons'][0].update(defaultButton=False), lambda v: v['buttons'][1].update(defaultButton=True),
+        mutations = [lambda v: v['buttons'][0].update(keyEquivalent=13), lambda v: v['buttons'][1].update(defaultButton=True),
                      lambda v: v.update(pid=43), lambda v: v['events'].pop(), lambda v: v['events'].reverse(),
                      lambda v: v['events'][0].update(windowNumber=9), lambda v: v['point'].update(x=100),
-                     lambda v: v['buttons'][1].update(enabled=False)]
+                     lambda v: v['buttons'][1].update(enabled=False), lambda v: v['buttons'][1].update(keyEquivalent=13)]
         for mutate in mutations:
             with self.subTest(mutate=mutate):
                 value = dialog(); mutate(value)
                 with self.assertRaises(ValueError): E.native_dialog(value, 42, True, 1000, 1020)
+
+    def test_return_and_escape_require_actual_original_pair_in_the_owning_alert(self):
+        for key in ('ENTER', 'ESC'): E.native_dialog_key(dialog_key(key), 42, key, 1000, 1020)
+        mutations = [lambda r: r.update(posted=False), lambda r: r.update(pid=True), lambda r: r['nativeKey'].update(stopped=False),
+                     lambda r: r['nativeKey'].update(dialog=False), lambda r: r['nativeKey'].update(windowNumber=9),
+                     lambda r: r['nativeKey']['events'].pop(), lambda r: r['nativeKey']['posts'].reverse(),
+                     lambda r: r['nativeKey']['events'][0].update(token=99), lambda r: r['nativeKey']['events'][0].update(keyCode=53),
+                     lambda r: r['nativeKey']['events'][0].update(windowNumber=7, matchesTargetWindow=False, matchesMouseWindow=True),
+                     lambda r: r['nativeKey']['events'][0].update(matchesFirstResponder=False),
+                     lambda r: r['nativeKey']['events'][0].update(keyWindow=False), lambda r: r['nativeKey']['events'][1].update(isRepeat=True),
+                     lambda r: r['nativeKey']['events'][0].update(quartzType=True), lambda r: r['nativeKey']['posts'][0].update(flags=True),
+                     lambda r: r['nativeKey']['events'][1].update(timestamp=0)]
+        for mutate in mutations:
+            value = dialog_key('ENTER'); mutate(value)
+            with self.subTest(mutate=mutate), self.assertRaises(ValueError): E.native_dialog_key(value, 42, 'ENTER', 1000, 1020)
+
+    def test_button_count_alone_or_stale_nonkey_window_does_not_prove_readiness(self):
+        for mutate in (lambda r: r['buttons'].pop(0), lambda r: r['window'].update(keyWindowNumber=7),
+                       lambda r: r['window'].update(attachedSheetWindowNumber=9), lambda r: r['buttons'][0]['bounds'].update(width=0)):
+            value = observation(); mutate(value)
+            with self.subTest(mutate=mutate), self.assertRaises(ValueError): E.confirmation_observation(value, 42, 1000, 1020)
 
     def test_boolean_aliases_cannot_replace_native_event_integers_or_process_ids(self):
         original = dialog(); original['pid'] = 1
@@ -211,9 +258,13 @@ def complete_fixture(root):
                    foreignOwner={'rejected': True, 'code': 'ACCOUNT_PROFILE_CHANGED'}, unknownChoice={'rejected': True, 'message': 'Предложение устарело'},
                    staleChoice={'rejected': True, 'message': 'Предложение устарело'}, offlineHistory={'accountId': a_id, 'choices': [{'id': 'a' * 48}]},
                    denial={'deny': True, 'at': 2251}, connectionRestored={'deny': False, 'at': 2271}, explicitAt=2608, loginAt=2054, reauthAt=2200)
-    for key in ('afterLogin', 'afterRefusal', 'afterLater', 'afterCancel', 'beforeExplicit'): current[key] = copy.deepcopy(before)
-    selectors = ('[data-account-mode="login"]', '#mouse-login-id', '#mouse-login-password', '#mouse-account-login button[type="submit"]', '#mouse-workspace-later', '#mouse-workspace-choices [data-workspace-choice]', '#mouse-workspace-choices [data-workspace-choice]')
-    current['nativeInputs'] = [old.click(selector, current['pid'], at) for selector, at in zip(selectors, (2010, 2025, 2040, 2055, 2300, 2400, 2600))]
+    for key in ('afterLogin', 'afterRefusal', 'afterLater', 'afterReturn', 'afterEscape', 'afterCancel', 'beforeExplicit'): current[key] = copy.deepcopy(before)
+    for key in ('selectionAfterReturn', 'selectionAfterEscape'): current[key] = copy.deepcopy(before_select)
+    current['dialogKeys'] = [dialog_key('ENTER', current['pid'], 2350), dialog_key('ESC', current['pid'], 2360)]
+    current['afterReturnDialog'] = observation(current['pid'], 2355); current['escapeDismissedAt'] = 2365
+    current['confirmationObservations'] = [{'startedAt': at - 1, 'polls': 1, 'last': observation(current['pid'], at)} for at in (2335, 2405, 2605)]
+    selectors = ('[data-account-mode="login"]', '#mouse-login-id', '#mouse-login-password', '#mouse-account-login button[type="submit"]', '#mouse-workspace-later', '#mouse-workspace-choices [data-workspace-choice]', '#mouse-workspace-choices [data-workspace-choice]', '#mouse-workspace-choices [data-workspace-choice]')
+    current['nativeInputs'] = [old.click(selector, current['pid'], at) for selector, at in zip(selectors, (2010, 2025, 2040, 2055, 2300, 2330, 2400, 2600))]
     old.input_fields(current, ('#mouse-login-id', '#mouse-login-password'))
     current['dialogs'] = []
     for cancel, at in ((True, 2410), (False, 2610)):
@@ -257,6 +308,13 @@ class CompleteRestoreReader(unittest.TestCase):
 
     def test_claimed_pass_cannot_replace_live_preservation_actual_owner_grant_or_profile_bytes(self):
         cases = [('return-a', lambda r: r['afterLogin']['pages'][0].update(draft='lost')),
+                 ('return-a', lambda r: r['afterReturn']['pages'][0].update(draft='lost')),
+                 ('return-a', lambda r: r['afterEscape']['pages'][0].update(webContentsId=999)),
+                 ('return-a', lambda r: r['selectionAfterReturn'].update(sha256='0' * 64)),
+                 ('return-a', lambda r: r['selectionAfterEscape'].update(sha256='0' * 64)),
+                 ('return-a', lambda r: r['dialogKeys'].pop()),
+                 ('return-a', lambda r: r['afterReturnDialog']['buttons'][1].update(defaultButton=True)),
+                 ('return-a', lambda r: r.update(escapeDismissedAt=2800)),
                  ('return-a', lambda r: r['afterCancel']['pages'][0].update(webContentsId=999)),
                  ('return-a', lambda r: r['selectionAfterLater'].update(sha256='0' * 64)),
                  ('return-a', lambda r: r['bPreservedBeforeRestore']['files'][0].update(mtimeNs='0')),

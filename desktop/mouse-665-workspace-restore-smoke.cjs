@@ -7,6 +7,63 @@ const {createHash,randomBytes}=require('node:crypto');
 const {readPrivateJSON,writePrivateJSON}=require('./mouse-profile-context.cjs');
 const sha=bytes=>createHash('sha256').update(bytes).digest('hex'),sleep=ms=>new Promise(resolve=>setTimeout(resolve,ms));
 const phases=['b','return-a','restored-a'];
+const cancelTitle='Отмена',restoreTitle='Восстановить и перезапустить';
+function confirmationObservation(rows,presentation,at=Date.now()){
+ // Allowlisted control metadata only: no arbitrary window titles, text-field
+ // values, account names or recovery material enter a failed assertion.
+ return{at,buttons:rows.filter(row=>[cancelTitle,restoreTitle].includes(row.title)).slice(0,8).map(row=>Object.fromEntries(['title','source','pid','enabled','windowNumber','defaultButton','keyEquivalent','bounds'].map(key=>[key,structuredClone(row[key])]))),
+  window:Object.fromEntries(['pid','appActive','keyWindowNumber','attachedSheetWindowNumber','mainWindowNumber'].map(key=>[key,presentation[key]]))};
+}
+function confirmationReady(observation,pid){
+ const rows=observation.buttons,cancel=rows.find(row=>row.title===cancelTitle),restore=rows.find(row=>row.title===restoreTitle),window=observation.window;
+ return rows.length===2&&!!cancel&&!!restore&&rows.every(row=>row.source==='Cocoa'&&row.pid===pid&&row.enabled===true&&Number.isSafeInteger(row.windowNumber)&&row.windowNumber>0&&['x','y','width','height'].every(key=>Number.isFinite(row.bounds?.[key]))&&row.bounds.width>0&&row.bounds.height>0)&&
+  cancel.windowNumber===restore.windowNumber&&window.pid===pid&&window.appActive===true&&window.keyWindowNumber===cancel.windowNumber&&window.attachedSheetWindowNumber===cancel.windowNumber;
+}
+function assertConfirmation(observation,pid){
+ assert.ok(confirmationReady(observation,pid),'Both enabled Cocoa controls must belong to the current key restore sheet');
+ const buttons=observation.buttons,cancel=buttons.find(row=>row.title===cancelTitle),restore=buttons.find(row=>row.title===restoreTitle);
+ // Electron44.5.0 sets defaultId's Return first, then cancelId's Escape.
+ // With both IDs 0, Cancel is highlighted but its key equivalent is Escape;
+ // NSWindow.defaultButtonCell is not the Electron defaultId contract.
+ assert.equal(typeof cancel.defaultButton,'boolean');assert.equal(cancel.keyEquivalent,27,'Cancel must retain its actual native Escape binding');
+ assert.equal(restore.defaultButton,false,'Restore must never be the native Return default');assert.equal(restore.keyEquivalent,0,'Restore requires its separate explicit button');
+ return{buttons,cancel,restore};
+}
+function assertDialogKey(row,pid){
+ const trace=row.nativeKey,code=row.key==='ENTER'?36:row.key==='ESC'?53:null;
+ assert.ok(code);assert.equal(row.source,'CGEvent');assert.equal(row.pid,pid);assert.equal(row.posted,true);
+ assert.equal(trace?.source,'NSEvent local monitor');assert.equal(trace.pid,pid);assert.equal(trace.dialog,true);assert.equal(trace.stopped,true);assert.equal(trace.keyCode,code);
+ assert.ok(Number.isSafeInteger(trace.windowNumber)&&trace.windowNumber>0&&trace.windowNumber===row.windowNumber);
+ assert.ok(Number.isSafeInteger(trace.ownerWindowNumber)&&trace.ownerWindowNumber>0&&trace.ownerWindowNumber!==trace.windowNumber);
+ assert.ok(Number.isSafeInteger(trace.token)&&trace.token>0);assert.ok(trace.startedAt<=row.at+1&&trace.observedAt>=row.at&&trace.observedAt<=row.observedAt+1&&trace.observedAt-trace.startedAt<=5000);
+ assert.equal(trace.posts.length,2);assert.equal(trace.events.length,2);
+ for(let i=0;i<2;i++){
+  const post=trace.posts[i],event=trace.events[i],type=10+i;
+  for(const value of [post,event]){assert.equal(value.type,type);assert.equal(value.keyCode,code);assert.equal(value.token,trace.token);assert.equal(value.flags,0);}
+  assert.equal(event.quartzType,type);assert.equal(event.quartzAvailable,true);assert.equal(event.isRepeat,false);assert.equal(event.appActive,true);
+  assert.ok(row.at<=post.at&&post.at<=event.at&&event.at<=trace.observedAt);
+  if(i===0||row.key==='ENTER'){assert.equal(event.windowNumber,trace.windowNumber);assert.equal(event.matchesTargetWindow,true);assert.equal(event.matchesMouseWindow,false);assert.equal(event.keyWindow,true);}
+  else{assert.ok([trace.windowNumber,trace.ownerWindowNumber].includes(event.windowNumber));assert.equal(event.matchesTargetWindow,event.windowNumber===trace.windowNumber);assert.equal(event.matchesMouseWindow,event.windowNumber===trace.ownerWindowNumber);}
+  if(i===0)assert.equal(event.matchesFirstResponder,true);else assert.ok(event.at>=trace.events[0].at&&event.timestamp>=trace.events[0].timestamp);
+ }
+}
+function failureDetails(error,stage){
+ return{name:String(error.name),message:String(error.message).slice(0,1200),stage,
+  stack:String(error.stack||'').split('\n').filter(line=>/^\s+at /.test(line)).slice(0,8).join('\n').slice(0,2400)};
+}
+async function observeConfirmation({native,pid,until,save,ledger}){
+ const attempt={startedAt:Date.now(),polls:0,last:null};ledger.push(attempt);
+ await until(()=>{attempt.polls++;attempt.last=confirmationObservation(native.testDialogButtons(),native.testWindowPresentation());return confirmationReady(attempt.last,pid);},'real native restore confirmation');
+ // Persist the real button/window observation before any semantic assertion.
+ await save();return assertConfirmation(attempt.last,pid);
+}
+async function observeDialogKey({native,pid,windowNumber,key,until,save,ledger}){
+ const row={source:'CGEvent',pid,key,windowNumber,at:null,posted:false};ledger.push(row);let observing=false;
+ try{native.testEscapeTrace('dialog',key,row.windowNumber);observing=true;row.at=Date.now();row.posted=native.testKey(key);assert.equal(row.posted,true);
+  await until(()=>{row.nativeKey=native.testEscapeTrace('read');return row.nativeKey.events.length===2;},'actual restore '+key+' down/up delivery');
+ }finally{if(observing)row.nativeKey=native.testEscapeTrace('end');row.observedAt=Date.now();await save();}
+ assertDialogKey(row,pid);return row;
+}
 const plainAccount=account=>{const state=account.state();return{phase:state.phase,accountId:state.accountId,recoveryPending:state.recoveryPending,busy:state.busy};};
 function syncJSON(filename,value){
  const temporary=filename+'.'+randomBytes(8).toString('hex')+'.tmp',fd=fs.openSync(temporary,'wx',0o600);
@@ -31,7 +88,7 @@ module.exports=async function restoreSmoke(ctx){
  const base={schema:1,version:'6.0.65',phase,fixtureOnly:true,actualInstalled:true,physicalUserDeviceVerified:false,pid:process.pid,platform:process.platform,arch:process.arch,executable:process.execPath,executableSha256:sha(await fsp.readFile(process.execPath)),source:config.source,execution:config.execution,package:config.package,installed:config.installed,startedAt:Date.now()};
  assert.equal(base.executableSha256,config.installed.executableSha256);
  const entry=path.join(output,prefix+'-entry.json');await fsp.writeFile(entry,JSON.stringify(base)+'\n',{flag:'wx',mode:0o600});const entrySha256=sha(await fsp.readFile(entry));
- const proof={...base,nativeInputs:[],fieldInputs:[],captures:[],dialogs:[],checks:{},passed:false};let completed=false,beforeQuit=null;
+ const proof={...base,nativeInputs:[],fieldInputs:[],captures:[],dialogs:[],dialogKeys:[],confirmationObservations:[],checks:{},passed:false};let completed=false,beforeQuit=null,stage='initial';
  const save=()=>writePrivateJSON(filename,proof);
  const until=async(check,label,ms=15000)=>{const end=Date.now()+ms;do{const value=await check();if(value)return value;await sleep(40);}while(Date.now()<end);throw Error('Workspace restore native timeout: '+label);};
  process.once('exit',code=>syncJSON(path.join(output,prefix+'-exit.json'),{...base,entrySha256,completed,code,endedAt:Date.now()}));
@@ -39,7 +96,7 @@ module.exports=async function restoreSmoke(ctx){
  const selection=()=>({value:selector(),sha256:sha(fs.readFileSync(profileContext.marker))});
  const sealExit=check=>{
   beforeQuit=()=>{try{check();proof.passed=true;proof.completedAt=Date.now();syncJSON(filename,proof);completed=true;console.log('MOUSE_665_WORKSPACE_'+phase.toUpperCase().replaceAll('-','_')+'_PASS');}
-   catch(error){proof.failure={name:error.name,message:error.message};proof.completedAt=Date.now();syncJSON(filename,proof);completed=false;}};
+   catch(error){proof.failure=failureDetails(error,stage);proof.completedAt=Date.now();syncJSON(filename,proof);completed=false;}};
   app.prependOnceListener('before-quit',beforeQuit);
  };
  const awaitNativeExit=()=>new Promise((_,reject)=>setTimeout(()=>reject(Error('Workspace restore expected the actual native process to exit')),25000));
@@ -50,7 +107,8 @@ module.exports=async function restoreSmoke(ctx){
  const openAccount=async()=>{if(!await js('document.querySelector("#settings-dialog").open'))await click('#settings-button');await until(()=>js('!document.querySelector("#settings-profile-open").disabled'),'account available');if(!await js('MouseTest.settingsUI.account?.isOpen()===true'))await click('#settings-profile-open');await until(()=>js('MouseTest.settingsUI.account?.isOpen()===true&&document.querySelector("#mouse-account-notice").hidden'),'account pane ready');};
  const closeAccount=async()=>{if(await js('document.querySelector("#settings-dialog").open'))await click('#settings-dialog [data-close-dialog]');await until(()=>js('!document.querySelector("#settings-dialog").open'),'account closes');};
  const capture=async name=>{
-  assert.equal(await js('[...document.querySelectorAll("[data-account-secret]")].every(e=>!e.value)&&!document.querySelector("#mouse-recovery-key")?.textContent&&!document.querySelector(".password-revealed")'),true);
+  stage='secret-free capture '+name;proof.lastSecretCheck={name,at:Date.now(),...(await js('({empty:[...document.querySelectorAll("[data-account-secret]")].every(e=>!e.value),recoveryEmpty:!document.querySelector("#mouse-recovery-key")?.textContent,revealed:!!document.querySelector(".password-revealed")})'))};
+  assert.equal(proof.lastSecretCheck.empty&&proof.lastSecretCheck.recoveryEmpty&&!proof.lastSecretCheck.revealed,true,'OS capture requires a fresh secret-free document');
   const {screen,nativeImage}=require('electron'),display=screen.getDisplayMatching(win.getBounds()),contentBounds=win.getContentBounds(),frame=await globalCapture.acquire(display);assert.equal(frame.kind,'screen');assert.ok(frame.backend);
   const full=Buffer.from(frame.base.slice(frame.base.indexOf(',')+1),'base64'),screenSize={width:full.readUInt32BE(16),height:full.readUInt32BE(20)},geometry=require('./mouse-628-ui-smoke.cjs').screenCropGeometry(display.bounds,contentBounds,screenSize),png=nativeImage.createFromBuffer(full).crop(geometry.cropPixels).toPNG({scaleFactor:1}),file='workspace65-'+name+'.png';
   await fsp.writeFile(path.join(output,file),png,{flag:'wx',mode:0o600});const row={file,bytes:png.length,shellWebContentsId:win.webContents.id,sha256:sha(png),width:png.readUInt32BE(16),height:png.readUInt32BE(20),pid:process.pid,source:'globalCapture.acquire(display)',backend:frame.backend,contentBounds,display:{id:display.id,bounds:display.bounds,scaleFactor:display.scaleFactor},...geometry,secretFree:true,capturedAt:Date.now()};proof.captures.push(row);return row;
@@ -75,8 +133,10 @@ module.exports=async function restoreSmoke(ctx){
  const openConfirmation=async()=>{
   await until(()=>js('document.querySelectorAll("#mouse-workspace-choices [data-workspace-choice]").length===1&&!document.querySelector("#mouse-workspace-restore").hidden'),'one previous A workspace');
   await click('#mouse-workspace-choices [data-workspace-choice]');
-  const buttons=await until(()=>{const rows=native.testDialogButtons();return rows.some(row=>row.title==='Восстановить и перезапустить'&&row.enabled&&row.pid===process.pid)?rows:null;},'real native restore confirmation');
-  const cancel=buttons.find(row=>row.title==='Отмена'),restore=buttons.find(row=>row.title==='Восстановить и перезапустить');assert.ok(cancel&&restore);assert.equal(cancel.defaultButton,true);assert.equal(restore.defaultButton,false);assert.equal(cancel.windowNumber,restore.windowNumber);assert.equal(cancel.keyEquivalent,13);return{buttons,cancel,restore};
+  stage='native restore confirmation';return observeConfirmation({native,pid:process.pid,until,save,ledger:proof.confirmationObservations});
+ };
+ const pressDialog=async(dialog,key)=>{
+  stage='native restore '+key;return observeDialogKey({native,pid:process.pid,windowNumber:dialog.cancel.windowNumber,key,until,save,ledger:proof.dialogKeys});
  };
  const postDialog=(dialog,chosen)=>{const point={x:chosen.bounds.x+chosen.bounds.width/2,y:chosen.bounds.y+chosen.bounds.height/2},row={source:'CGEvent',pid:process.pid,buttons:dialog.buttons,chosen,point,at:Date.now(),posted:native.testClick(point.x,point.y)};assert.equal(row.posted,true);proof.dialogs.push(row);return row;};
  try{
@@ -105,6 +165,8 @@ module.exports=async function restoreSmoke(ctx){
    proof.unknownChoice=await rejectChoice('0'.repeat(48));const oldChoice=await js('MouseNative.account("workspace-history")');assert.equal(oldChoice.choices.length,1);proof.reauthAt=Date.now();await js('MouseNative.account("login",'+JSON.stringify({accountId:oldA.accountId,password:fixture.password})+').then(()=>true)');proof.staleChoice=await rejectChoice(oldChoice.choices[0].id);proof.afterRefusal=await snapshot(ids,'mouse665_restore_current');sameLive(proof.before,proof.afterRefusal);
    proof.denial=await control(true);try{await assert.rejects(accountService.request('GET','/me'));proof.offlineHistory=await js('MouseNative.account("workspace-history")');assert.equal(proof.offlineHistory.accountId,oldA.accountId);assert.equal(proof.offlineHistory.choices.length,1);assert.equal(accountService.state().phase,'authenticated');}finally{proof.connectionRestored=await control(false);}
    await openAccount();await until(()=>js('!document.querySelector("#mouse-workspace-restore").hidden'),'previous workspace card');await capture('a-offer');await click('#mouse-workspace-later');assert.equal(await js('document.querySelector("#mouse-workspace-restore").hidden'),true);await closeAccount();proof.afterLater=await snapshot(ids,'mouse665_restore_current');sameLive(proof.before,proof.afterLater);proof.selectionAfterLater=selection();assert.deepEqual(proof.selectionAfterLater,proof.selectionBefore);
+   await openAccount();const keyboard=await openConfirmation();await pressDialog(keyboard,'ENTER');proof.afterReturnDialog=confirmationObservation(native.testDialogButtons(),native.testWindowPresentation());assertConfirmation(proof.afterReturnDialog,process.pid);assert.equal(proof.afterReturnDialog.buttons[0].windowNumber,keyboard.cancel.windowNumber);proof.afterReturn=await snapshot(ids,'mouse665_restore_current');sameLive(proof.before,proof.afterReturn);proof.selectionAfterReturn=selection();assert.deepEqual(proof.selectionAfterReturn,proof.selectionBefore);
+   await pressDialog(keyboard,'ESC');await until(()=>!native.testDialogButtons().some(button=>button.title===restoreTitle),'native Escape closes confirmation');proof.escapeDismissedAt=Date.now();await until(()=>js('!document.querySelector("#mouse-workspace-later").disabled'),'escaped action settles');await closeAccount();proof.afterEscape=await snapshot(ids,'mouse665_restore_current');sameLive(proof.before,proof.afterEscape);proof.selectionAfterEscape=selection();assert.deepEqual(proof.selectionAfterEscape,proof.selectionBefore);
    await openAccount();const cancel=await openConfirmation();await capture('a-cancel-dialog');const cancelInput=postDialog(cancel,cancel.cancel);await until(()=>!native.testDialogButtons().some(button=>button.title==='Восстановить и перезапустить'),'native Cancel closes confirmation');dialogEvents(cancelInput);await until(()=>js('!document.querySelector("#mouse-workspace-later").disabled'),'cancelled action settles');await closeAccount();proof.afterCancel=await snapshot(ids,'mouse665_restore_current');sameLive(proof.before,proof.afterCancel);proof.selectionAfterCancel=selection();assert.deepEqual(proof.selectionAfterCancel,proof.selectionBefore);proof.bPreservedBeforeRestore=preserved('b',state.directoryB);
    state.phase='restored-a';await writePrivateJSON(statePath,state);await openAccount();const confirm=await openConfirmation();await capture('a-restore-dialog');proof.beforeExplicit=await snapshot(ids,'mouse665_restore_current');sameLive(proof.before,proof.beforeExplicit);proof.explicitAt=Date.now();
    let confirmInput;sealExit(()=>{assert.ok(confirmInput);dialogEvents(confirmInput);const selected=selector();assert.equal(selected.v,5);assert.equal(selected.accountId,oldA.accountId);assert.equal(profileContext._storagePath(selected.selectedStorage),oldA.directory);assert.ok(selected.bindings.some(row=>row.accountId===oldA.accountId&&profileContext._storagePath(row.storage)===state.currentDirectory));assert.ok(selected.bindings.some(row=>row.accountId===state.accountB&&profileContext._storagePath(row.storage)===state.directoryB));proof.exitSelector=selection();proof.retainedCurrentDirectory=state.currentDirectory;});
@@ -120,6 +182,6 @@ module.exports=async function restoreSmoke(ctx){
    await accountSync.stop();proof.fixtureSessionCleanup={startedAt:Date.now(),method:'POST',route:'/logout'};await accountService.request('POST','/logout',{});proof.fixtureSessionCleanup.completedAt=Date.now();
    sealExit(()=>{assert.equal(selector().accountId,oldA.accountId);proof.exitSelector=selection();});await save();void js('MouseNative.window("quit")').catch(()=>{});await awaitNativeExit();
   }
- }catch(error){completed=false;if(beforeQuit)app.removeListener('before-quit',beforeQuit);proof.failure={name:error.name,message:String(error.message).slice(0,1200)};proof.completedAt=Date.now();await save();await writePrivateJSON(path.join(output,prefix+'-failure.json'),{...base,error:proof.failure});throw error;}
+ }catch(error){completed=false;if(beforeQuit)app.removeListener('before-quit',beforeQuit);proof.failure=failureDetails(error,stage);proof.completedAt=Date.now();await save();await writePrivateJSON(path.join(output,prefix+'-failure.json'),{...base,error:proof.failure});throw error;}
 };
-module.exports.helpers={sameLive,fileFacts};
+module.exports.helpers={sameLive,fileFacts,confirmationObservation,confirmationReady,assertConfirmation,assertDialogKey,failureDetails,observeConfirmation,observeDialogKey};
