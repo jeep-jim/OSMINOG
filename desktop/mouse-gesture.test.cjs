@@ -143,6 +143,75 @@ async function uiFixture({changeBank=true,fail=false,open=true,disabled=false,cl
  return{...native,N,ui,tray,content,model,errors,input,wheel,windowInput,windowListeners,windows,returns:()=>returns,setDisabled:value=>{disabled=value;},calls:()=>calls,changes:()=>changed,finish:()=>resolveSwitch(),dispose:()=>{ui.dispose();native.controller.dispose();global.document=oldDocument;global.MutationObserver=oldObserver;global.window=oldWindow;}};
 }
 
+function noraWheelObserverFixture({bubbleOnly=false}={}){
+ const vm=require('node:vm'),source=require('node:fs').readFileSync(require.resolve('./mouse-665-gesture-smoke.cjs'),'utf8'),moduleScope={module:{exports:{}},require:()=>({})};
+ vm.runInNewContext(source,moduleScope);const helpers=moduleScope.module.exports.noraWheelObservation,registrations=[],removals=[];
+ const scope={addEventListener(type,listener,options){assert.equal(type,'wheel');registrations.push({listener,capture:bubbleOnly?false:options===true||options?.capture===true,passive:options?.passive===true});},removeEventListener(type,listener,capture){assert.equal(type,'wheel');removals.push({listener,capture});const index=registrations.findIndex(row=>row.listener===listener);if(index>=0)registrations.splice(index,1);}};
+ scope.window=scope;vm.createContext(scope);const js=async code=>vm.runInContext(code,scope);
+ const poll=source.match(/async\(\)=>\{observed=\(await js\('__mouse665ShellWheels'\)\)\.find\([^;]+;return observed;\}/)?.[0];assert.ok(poll,'Run the installed smoke driver\'s unchanged trusted calibration predicate');
+ const sample=new Function('js','let observed;return ('+poll+');')(js);
+ // Model DOM phase ordering around the actual product handler. This portable
+ // harness does not claim browser dispatch or native macOS input delivery.
+ function dispatch(onWheel,values={}){
+  const target={closest:selector=>selector==='.desktop-list,.desktop-gesture-hint'?target:null};let product=false;
+  const event={isTrusted:true,target,cancelable:true,defaultPrevented:false,deltaX:0,deltaY:2,deltaMode:0,stopped:false,preventDefault(){assert.equal(product,true,'The passive observer cannot cancel an event');this.defaultPrevented=true;},stopPropagation(){assert.equal(product,true,'The observer cannot stop propagation');this.stopped=true;},...values};
+  for(const row of [...registrations])if(row.capture)row.listener(event);
+  product=true;onWheel(event);product=false;
+  if(!event.stopped)for(const row of [...registrations])if(!row.capture)row.listener(event);
+  return event;
+ }
+ return{...helpers,scope,js,registrations,removals,sample,dispatch};
+}
+
+test('installed65 Nora wheel observes the actual product stopPropagation boundary in passive capture',async()=>{
+ for(const bubbleOnly of [true,false]){
+  const f=await uiFixture(),probe=noraWheelObserverFixture({bubbleOnly});
+  try{
+   probe.installNoraWheelObserver(probe.scope);assert.equal(probe.registrations[0].passive,true);
+   const event=probe.dispatch(f.content.listeners.get('wheel'));assert.equal(event.stopped,true);assert.equal(event.defaultPrevented,true);
+   assert.equal(f.ui.diagnostics().lastInput.delta,2);assert.equal(f.ui.diagnostics().lastInput.trusted,true);assert.equal(f.calls(),0,'Calibration remains below the real selection threshold');
+   const sample=await probe.sample();if(bubbleOnly)assert.equal(sample,undefined,'The former bubble phase cannot observe this handled event');else{assert.equal(sample.trusted,true);assert.equal(sample.deltaY,2);assert.equal(probe.scope.__mouse665ShellWheels.length,1);}
+   probe.scope.__mouse665NoraWheelObserver.stop();
+  }finally{f.dispose();}
+ }
+});
+
+test('installed65 Nora wheel keeps the actual trusted nonzero predicate and preserves bounded raw events',async()=>{
+ const f=await uiFixture(),probe=noraWheelObserverFixture();
+ try{
+  probe.installNoraWheelObserver(probe.scope);const onWheel=f.content.listeners.get('wheel');
+  probe.dispatch(onWheel,{isTrusted:false,deltaY:2});probe.dispatch(onWheel,{deltaY:0});assert.equal(await probe.sample(),undefined);
+  probe.dispatch(onWheel,{deltaY:2});assert.equal((await probe.sample()).trusted,true);assert.equal((await probe.sample()).deltaY,2);
+  for(let index=3;index<70;index++)probe.dispatch(onWheel,{isTrusted:false,deltaY:index});
+  const value=probe.scope.__mouse665NoraWheelObserver.stop();assert.equal(value.active,false);assert.equal(value.total,70);assert.equal(value.limit,64);assert.equal(value.events.length,64);assert.equal(value.dropped,6);
+  assert.equal(value.events[0].trusted,false);assert.equal(value.events[0].deltaY,2);assert.equal(value.events[1].deltaY,0);assert.equal(value.events[63].deltaY,63);assert.equal(probe.removals.length,1);assert.equal(probe.removals[0].capture,true);
+  probe.dispatch(onWheel,{deltaY:2});assert.equal(probe.scope.__mouse665NoraWheelObserver.read().total,70);assert.equal(probe.scope.__mouse665NoraWheelObserver.stop().stoppedAt,value.stoppedAt);assert.equal(probe.removals.length,1);
+ }finally{f.dispose();}
+});
+
+test('installed65 Nora wheel scope saves actual events and removes its observer on success and failure',async()=>{
+ for(const fail of [false,true]){
+  const f=await uiFixture(),probe=noraWheelObserverFixture(),receipt={},original=new Error('original Nora stage failure');
+  try{
+   const task=probe.withNoraWheelObservation({js:probe.js,receipt},async()=>{probe.dispatch(f.content.listeners.get('wheel'));if(fail)throw original;return 17;});
+   if(fail)await assert.rejects(task,error=>error===original);else assert.equal(await task,17);
+   assert.equal(receipt.events.length,1);assert.equal(receipt.events[0].trusted,true);assert.equal(receipt.events[0].deltaY,2);assert.equal(receipt.observation.active,false);assert.equal(receipt.observation.dropped,0);assert.equal(probe.registrations.length,0);assert.equal(probe.removals.length,1);
+   const count=receipt.observation.total;probe.dispatch(f.content.listeners.get('wheel'));assert.equal(probe.scope.__mouse665NoraWheelObserver.read().total,count);
+  }finally{f.dispose();}
+ }
+});
+
+test('installed65 Nora wheel cleanup handles a lost setup response without replacing the original error',async()=>{
+ const f=await uiFixture(),probe=noraWheelObserverFixture(),receipt={},original=new Error('setup response failed');let ran=false;
+ try{
+  const js=async code=>{const result=await probe.js(code);if(code.startsWith('(function installNoraWheelObserver'))throw original;return result;};
+  await assert.rejects(probe.withNoraWheelObservation({js,receipt},async()=>{ran=true;}),error=>error===original);assert.equal(ran,false);assert.equal(receipt.observation.active,false);assert.equal(probe.registrations.length,0);assert.equal(probe.removals.length,1);
+  const failedCleanup={},cleanup=new Error('cleanup readback unavailable');
+  await assert.rejects(probe.withNoraWheelObservation({js:code=>code.startsWith('globalThis.')?Promise.reject(cleanup):probe.js(code),receipt:failedCleanup},async()=>{throw original;}),error=>error===original);
+  assert.equal(failedCleanup.observationError,cleanup.message);assert.equal(failedCleanup.observation.active,true,'Do not claim removal when cleanup cannot be observed');probe.scope.__mouse665NoraWheelObserver.stop();
+ }finally{f.dispose();}
+});
+
 test('the hint stays until a panel wheel really changes the bank, then stays hidden after reopening Nora',async()=>{
  const f=await uiFixture();assert.equal(f.ui.diagnostics().hintVisible,true);
  f.content.children[0].details.listeners.get('toggle')();await tick();assert.equal(f.writes.length,0,'opening help or watching animation does not complete onboarding');
