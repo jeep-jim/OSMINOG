@@ -88,27 +88,46 @@ test('Home empty capacity never promotes background windows and a full room does
 const home65=require('./mouse-665-home-smoke.cjs').fixtures,{nativeHitTarget}=require('./mouse-smoke-hit-target.cjs');
 // Portable DOM doubles execute the exact serialized observer. They do not
 // represent native input; installed receipts still require actual CGEvent.
-function observedHomeDrag({kind='room',retarget=false,covered=false}={}){
+function observedHomeDrag({kind='room',retarget=false,covered=false,coalesced=false}={}){
  const from='.desk-tab-chip[data-tab="source-tab"] .desk-chip-select',to=kind==='room'?'[data-desk="desk-1"]':'.desk-tab-chip[data-tab="destination-tab"] .desk-chip-select';
  const listeners=new Map(),style={display:'block',visibility:'visible',opacity:'1',pointerEvents:'auto',overflowX:'visible',overflowY:'visible'};
- let clock=1000,captured=false;const document={defaultView:{innerWidth:1024,innerHeight:678,getComputedStyle:()=>style},addEventListener(type,fn){listeners.set(type,fn);},removeEventListener(type,fn){assert.equal(listeners.get(type),fn);listeners.delete(type);}};
- function element(tag,box,dataset={},parent=null){const node={tagName:tag,dataset,parentElement:parent,ownerDocument:document,isConnected:true,disabled:false,clientLeft:0,clientTop:0,clientWidth:box.width,clientHeight:box.height,
+ let clock=1000,captured=false,pendingCapture=null;const document={defaultView:{innerWidth:1024,innerHeight:678,getComputedStyle:()=>style},
+  addEventListener(type,fn,capture=false){const rows=listeners.get(type)||[];rows.push({fn,capture:capture===true});listeners.set(type,rows);},
+  removeEventListener(type,fn){const rows=listeners.get(type)||[],index=rows.findIndex(row=>row.fn===fn);assert.ok(index>=0);rows.splice(index,1);if(!rows.length)listeners.delete(type);}};
+ function element(tag,box,dataset={},parent=null){const node={tagName:tag,dataset,parentElement:parent,ownerDocument:document,isConnected:true,disabled:false,clientLeft:0,clientTop:0,clientWidth:box.width,clientHeight:box.height,style:{},classList:{add(){},remove(){}},
   getBoundingClientRect(){return{...box,left:box.x,top:box.y,right:box.x+box.width,bottom:box.y+box.height};},getClientRects(){return[this.getBoundingClientRect()];},
-  matches(){return false;},closest(selector){for(let current=this;current;current=current.parentElement){if(selector==='.desk-tab-chip[data-tab]'&&current.dataset.tab)return current;if(selector==='.desktop-card[data-desk]'&&current.dataset.desk)return current;}return null;},
-  contains(other){for(let current=other;current;current=current.parentElement)if(current===this)return true;return false;},hasPointerCapture(id){assert.equal(id,7);return captured;},
-  setPointerCapture(){throw Error('observer must not set capture');},releasePointerCapture(){throw Error('observer must not release capture');}};return node;}
- const sourceBounds={x:200,y:338,width:168,height:26},destinationBounds=kind==='room'?{x:250,y:450,width:170,height:70}:{x:40,y:338,width:132,height:26};
- const owner=element('DIV',sourceBounds,{tab:'source-tab'}),source=element('BUTTON',sourceBounds,{},owner),destinationOwner=element('DIV',destinationBounds,kind==='room'?{desk:'desk-1'}:{tab:'destination-tab'}),destination=kind==='room'?destinationOwner:element('BUTTON',destinationBounds,{},destinationOwner),destinationChild=element('SPAN',destinationBounds,{},destination),foreign=element('DIV',{x:0,y:0,width:1024,height:678});
+  matches(){return false;},closest(selector){for(let current=this;current;current=current.parentElement){if(selector==='.desk-tab-chip[data-tab]'&&current.dataset.tab)return current;if(['.desktop-card[data-desk]','.desktop-card'].includes(selector)&&current.dataset.desk)return current;}return null;},
+  contains(other){for(let current=other;current;current=current.parentElement)if(current===this)return true;return false;},hasPointerCapture(id){assert.equal(id,7);return this===owner&&captured;},
+  setPointerCapture(id){assert.equal(this,owner);assert.equal(id,7);assert.equal(captured,false);captured=true;pendingCapture='gotpointercapture';},
+  releasePointerCapture(id){assert.equal(this,owner);assert.equal(id,7);assert.equal(captured,true);captured=false;pendingCapture='lostpointercapture';},
+  cloneNode(){return element('DIV',box,{...dataset});},removeAttribute(name){if(name==='data-tab')delete this.dataset.tab;},setAttribute(){},remove(){this.isConnected=false;}};return node;}
+ const sourceBounds=coalesced?{x:252.25,y:339.5,width:64.125,height:22}:{x:200,y:338,width:168,height:26},destinationBounds=kind==='room'?{x:251,y:418,width:168,height:134.890625}:{x:40,y:338,width:132,height:26};
+ const owner=element('DIV',sourceBounds,{tab:'source-tab'}),source=element('BUTTON',sourceBounds,{},owner),destinationOwner=element(kind==='room'?'ARTICLE':'DIV',destinationBounds,kind==='room'?{desk:'desk-1'}:{tab:'destination-tab'}),destination=kind==='room'?destinationOwner:element('BUTTON',destinationBounds,{},destinationOwner),destinationChild=element('SPAN',destinationBounds,{},destination),foreign=element('DIV',{x:0,y:0,width:1024,height:678});
  const inside=(x,y,box)=>x>=box.x&&x<box.x+box.width&&y>=box.y&&y<box.y+box.height;
  document.querySelector=selector=>selector===from?source:selector===to?destination:null;document.querySelectorAll=selector=>document.querySelector(selector)?[document.querySelector(selector)]:[];
  let cover=false;document.elementFromPoint=(x,y)=>inside(x,y,destinationBounds)?(cover?foreign:destinationChild):inside(x,y,sourceBounds)?source:foreign;
- const context=vm.createContext({document,getComputedStyle:()=>style,Date:{now:()=>++clock}}),observed=vm.runInContext(`(${home65.observeHomeDrag.toString()})(${JSON.stringify(from)},${JSON.stringify(to)},${nativeHitTarget.toString()})`,context);
+ const tray=element('DIALOG',{x:0,y:0,width:1024,height:678});tray.append=()=>{};
+ const peekRow=element('DIV',{x:0,y:338,width:950,height:26}),changes=[];
+ const context=vm.createContext({document,window:{addEventListener(){}},getComputedStyle:()=>style,Date:{now:()=>++clock},performance:{now:()=>clock},
+  tray,peek:{querySelector:()=>peekRow},peekId:'desk-5',chipDrag:null,suppressChipClick:0,changeTabs:(kind,args)=>changes.push({kind,args})});
+ // Execute the shipped threshold, capture and release handlers. The observer
+ // remains the production document-capture listener; native acceptance is separate.
+ const runtime=fs.readFileSync(path.join(__dirname,'mouse/desktops.js'),'utf8'),begin=runtime.indexOf(' function clearChipDrag(){'),stop=runtime.indexOf(' const chipRow=peek.querySelector',begin);
+ assert.ok(begin>=0&&stop>begin);vm.runInContext(runtime.slice(begin,stop),context);
+ const observed=vm.runInContext('('+home65.observeHomeDrag.toString()+')('+JSON.stringify(from)+','+JSON.stringify(to)+','+nativeHitTarget.toString()+')',context);
  const row={from,to,source:'CGEvent',pid:26884,...JSON.parse(JSON.stringify(observed)),contentBounds:{x:0,y:30,width:1024,height:678},zoom:1,posted:[]},a={x:row.points.a.x,y:row.points.a.y+30},b={x:row.points.b.x,y:row.points.b.y+30};
- const emit=(type,target,point,buttons,button)=>listeners.get(type)({type,target,isTrusted:true,pointerId:7,pointerType:'mouse',isPrimary:true,buttons,button,clientX:point.x,clientY:point.y});
- emit('pointermove',source,row.points.a,0,-1);emit('pointerdown',source,row.points.a,1,0);
- for(let index=0;index<18;index++){const fraction=Math.min(index,16)/16,post={x:Math.round(a.x+(b.x-a.x)*fraction),y:Math.round(a.y+(b.y-a.y)*fraction),phase:index===0?0:index===17?2:1,posted:true};row.posted.push(post);if(index>=1&&index<=16){captured=true;emit('pointermove',owner,{x:post.x,y:post.y-30},1,-1);}}
- cover=covered;captured=!retarget;emit('pointerup',retarget?destinationChild:owner,row.points.b,0,0);
- Object.assign(row,JSON.parse(JSON.stringify(context.__mouse662HomeDrag.read())));context.__mouse662HomeDrag.dispose();assert.equal(listeners.size,0);
+ const dispatch=(type,event,capture)=>{for(const listener of listeners.get(type)||[])if(listener.capture===capture)listener.fn(event);};
+ const flushCapture=()=>{if(!pendingCapture)return;const type=pendingCapture;pendingCapture=null;const event={type,target:owner,isTrusted:true,pointerId:7};dispatch(type,event,true);dispatch(type,event,false);};
+ const emit=(type,point,buttons,button)=>{
+  flushCapture();const target=captured?owner:document.elementFromPoint(point.x,point.y),event={type,target,isTrusted:true,pointerId:7,pointerType:'mouse',isPrimary:true,buttons,button,clientX:point.x,clientY:point.y,preventDefault(){}};
+  dispatch(type,event,true);if(type==='pointerdown')context.beginChipDrag(event,'source-tab','desk-5',owner);dispatch(type,event,false);
+ };
+ emit('pointermove',row.points.a,0,-1);emit('pointerdown',row.points.a,1,0);
+ for(let index=0;index<18;index++){const fraction=Math.min(index,16)/16,post={x:Math.round(a.x+(b.x-a.x)*fraction),y:Math.round(a.y+(b.y-a.y)*fraction),phase:index===0?0:index===17?2:1,posted:true};row.posted.push(post);
+  if(index>=1&&index<=16&&!(coalesced&&index===1))emit('pointermove',{x:post.x,y:post.y-30},1,-1);}
+ cover=covered;if(retarget)owner.releasePointerCapture(7);emit('pointerup',row.points.b,0,0);flushCapture();
+ Object.assign(row,JSON.parse(JSON.stringify(context.__mouse662HomeDrag.read())));context.__mouse662HomeDrag.dispose();assert.ok([...listeners.values()].flat().every(row=>!row.capture),'The observer releases only its own listeners');
+ assert.deepEqual(JSON.parse(JSON.stringify(changes)),[{kind:'move',args:{id:'source-tab',desk:kind==='room'?'desk-1':'desk-5',...(kind==='tab'?{before:'destination-tab'}:{})}}]);
  return row;
 }
 test('Home native witness accepts captured source and independently hit destination releases for both drag kinds',()=>{
@@ -139,4 +158,35 @@ test('Home pointer witness rejects foreign pointers, targets, geometry, buttons 
 test('Home witness does not accept an old source-false release without the new original evidence',()=>{
  const row=observedHomeDrag({retarget:true});delete row.witness;delete row.readAt;delete row.overflow;delete row.captureEvents;
  row.events=row.events.map(({type,trusted,source,x,y,at})=>({type,trusted,source,x,y,at}));assert.throws(()=>home65.assertHomeDrag(row,26884));
+});
+
+test('Home threshold-crossing move retains its real pre-capture DOM target',()=>{
+ const row=observedHomeDrag({coalesced:true}),down=row.events.find(event=>event.type==='pointerdown'),first=row.events[row.events.indexOf(down)+1],got=row.captureEvents.find(event=>event.type==='gotpointercapture');
+ assert.equal(first.type,'pointermove');assert.equal(first.source,false);assert.equal(first.captured,false);assert.equal(first.target.tab,'');
+ assert.ok(first.y>=row.witness.source.bounds.y+row.witness.source.bounds.height);assert.ok(got.at>first.at);
+ assert.ok(row.events.filter(event=>event.at>got.at&&event.buttons===1).every(event=>event.captured&&event.source));
+ home65.assertHomeDrag(row,26884);
+});
+test('Home pre-capture exception requires the actual capture lifecycle and unchanged native guards',()=>{
+ const positive=observedHomeDrag({coalesced:true}),first=positive.events.findIndex(event=>event.type==='pointermove'&&event.buttons===1);
+ const changes=[
+  row=>row.captureEvents=[],row=>row.captureEvents[0].trusted=false,row=>row.captureEvents[0].pointerId++,
+  row=>row.captureEvents[0].source=false,row=>row.captureEvents[0].sourceConnected=false,row=>row.captureEvents[0].captured=false,
+  row=>row.captureEvents[0].at=row.events[first].at-1,row=>row.captureEvents[0].at=row.events[first+1].at+1,
+  row=>row.captureEvents.splice(1,0,{...row.captureEvents[0]}),
+  row=>row.events[first].trusted=false,row=>row.events[first].pointerId++,row=>row.events[first].sourceCurrent=false,
+  row=>row.events[first].sourceConnected=false,row=>row.events[first].target.connected=false,
+  row=>row.events[first].target.tab='foreign',row=>row.events[first].buttons=0,
+  row=>row.events[first+1].source=false,row=>row.events[first+1].captured=false,
+  row=>row.events.at(-1).destination.hit=false,row=>row.posted.at(-1).x++,
+ ];
+ for(const change of changes){const row=structuredClone(positive);change(row);assert.throws(()=>home65.assertHomeDrag(row,26884),String(change));}
+ const release=structuredClone(positive),up=release.events.at(-1);assert.equal(up.captured,true);up.source=false;up.target={...up.hit};up.destination.target=true;
+ assert.throws(()=>home65.assertHomeDrag(release,26884),/Home captured release must target its original owner/);
+});
+
+test('Home post-release capture loss may observe the transferred chip already removed',()=>{
+ const row=observedHomeDrag({coalesced:true}),lost=row.captureEvents.at(-1),up=row.events.find(event=>event.type==='pointerup');
+ assert.equal(lost.type,'lostpointercapture');assert.ok(lost.at>up.at);lost.source=false;lost.sourceConnected=false;
+ home65.assertHomeDrag(row,26884);lost.at=up.at-1;assert.throws(()=>home65.assertHomeDrag(row,26884),/pressed capture owner/);
 });

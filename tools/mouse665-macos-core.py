@@ -778,10 +778,59 @@ def verify_home_drag(row, pid):
     for event in events[:start] + events[end + 1:]:
         need(event.get('type') == 'pointermove' and type(event.get('buttons')) is int and event['buttons'] == 0,
              'Home drag contains another button sequence')
+    # The threshold-crossing move precedes the product's capture request.
+    # Its original DOM target may be outside the chip until capture is observed.
+    capture_clock, capture_state = witness['installedAt'], False
+    for event in captures:
+        need(event.get('type') in ('gotpointercapture', 'lostpointercapture')
+             and type(event.get('at')) is int and capture_clock <= event['at'] <= row['readAt'],
+             'Home capture event kind or chronology differs')
+        need(event.get('trusted') is True and type(event.get('pointerId')) is int
+             and event['pointerId'] == down['pointerId'] and type(event.get('source')) is bool
+             and type(event.get('sourceConnected')) is bool, 'Home capture lacks its real trusted pointer and owner observation')
+        acquired = event['type'] == 'gotpointercapture'
+        if acquired or event['at'] < up['at']:
+            need(event['source'] is True and event['sourceConnected'] is True, 'Home pressed capture lost its connected owner')
+        # Post-release loss may observe the source chip already removed by the
+        # completed transfer. It cannot replace the strict pressed/release proof.
+        need(event.get('captured') is acquired and acquired is not capture_state, 'Home capture transition differs')
+        capture_clock, capture_state = event['at'], acquired
+    first_capture = next((event for event in captures if event['type'] == 'gotpointercapture'), None)
+    if first_capture is not None:
+        need(down['at'] <= first_capture['at'] <= up['at']
+             and any(event['at'] <= first_capture['at'] and math.hypot(event['x'] - down['x'], event['y'] - down['y']) >= 6 for event in moves),
+             'Home capture must follow an observed threshold move')
+
+    def capture_states_at(at):
+        state, states = False, None
+        for event in captures:
+            if event['at'] > at:
+                break
+            if event['at'] < at:
+                state = event['captured']
+            else:
+                if states is None:
+                    states = {state}
+                states.add(event['captured'])
+        return {state} if states is None else states
+
+    # Equal millisecond timestamps preserve either actually witnessed boundary
+    # state; they do not create a capture event missing from the original ledger.
+    for event in events:
+        need(event['captured'] in capture_states_at(event['at']), 'Home pointer capture state lacks an actual capture event')
     for event in [down, *moves]:
-        need(event.get('source') is True and event.get('sourceCurrent') is True and event.get('sourceConnected') is True
-             and event.get('target', {}).get('tab') == source[1] and event['target'].get('connected') is True
-             and type(event.get('buttons')) is int and event['buttons'] == 1, 'Home pressed pointer left its original chip owner')
+        need(event.get('sourceCurrent') is True and event.get('sourceConnected') is True
+             and event.get('target', {}).get('connected') is True
+             and type(event.get('buttons')) is int and event['buttons'] == 1,
+             'Home pressed pointer lost its connected current owner, target or button')
+        if event is down or event['source'] or event['captured'] or first_capture is not None and event['at'] > first_capture['at']:
+            need(event['source'] is True and event['target'].get('tab') == source[1],
+                 'Home captured pointer left its original chip owner')
+        else:
+            need(event['type'] == 'pointermove' and event['captured'] is False and first_capture is not None
+                 and event['at'] <= first_capture['at'] and event['target'].get('tab') != source[1]
+                 and event['target'] == event.get('hit'),
+                 'Home pre-capture move lacks its actual DOM hit and subsequent observed owner capture')
     need(type(down.get('button')) is int and down['button'] == 0 and type(up.get('button')) is int and up['button'] == 0
          and type(up.get('buttons')) is int and up['buttons'] == 0 and native(down) == a and native(up) == b,
          'Home down/release does not bind the exact native endpoint and left button')
@@ -800,6 +849,7 @@ def verify_home_drag(row, pid):
     key = 'tab' if destination_kind == 'tab' else 'room'
     need(up.get('hit', {}).get(key) == destination_id and up['hit'].get('connected') is True
          and up.get('target', {}).get('connected') is True, 'Home release hit identity differs')
+    need(not up['captured'] or up['source'] is True, 'Home captured release must target its original owner')
     if up['source']:
         need(up.get('sourceCurrent') is True and up.get('sourceConnected') is True
              and up['target'].get('tab') == source[1] and current['target'] is False,
