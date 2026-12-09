@@ -3,6 +3,9 @@ name: Mouse65 Mac session continuity, password saving and fullscreen release can
 # All three source jobs must still succeed before pinning or publication.
 # Source20/21 hosted-runner acquisition failed; diagnostic 48120051777 records macOS arm64 capacity notices.
 # Propose one complete fresh invocation with unchanged jobs, macos-26 runner, deadlines and acceptance gates.
+# Source40 run 48375641889/1 never acquired its hosted macOS runner; native steps stayed empty.
+# GitHub correlation f64dea30-00a7-433a-988c-1d328cb622b8; original failure evidence is retained.
+# Source41 invokes all three jobs afresh with unchanged workflow semantics; no native acceptance is claimed.
 'on':
   push:
     branches: [mouse/macos65-session-continuity]

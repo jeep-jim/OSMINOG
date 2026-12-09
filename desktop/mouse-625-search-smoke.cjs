@@ -9,6 +9,17 @@ const copy=value=>JSON.parse(JSON.stringify(value));
 const layoutKeys=['desktopId','mode','tree','slots','active','tabOrder','aiId','aiSessions','aiOpen','aiWidth'];
 function searchPaneReadback(){const m=MouseTest.model,pane=document.querySelector('.pane.active'),key=pane?.dataset.pane;return{pane:key,id:MouseTest.paneTabId(key),classicTabId:m.classicTabId,url:pane?.querySelector('.pane-address input')?.value,grid:{tree:m.tree,slots:m.slots,active:m.active}};}
 function assertSearchPane(value,id,grid,url){assert.equal(value.pane,'p0');assert.equal(value.id,id);assert.equal(value.classicTabId,id);assert.equal(value.url,url);assert.deepEqual(value.grid,grid,'Native home and address search preserve the saved grid');}
+const isRoomPlacementSearchOwner=scope=>scope?.platform==='win32'&&scope?.version==='6.0.65';
+function searchGridBeforeSubmit(ownerScope,beforeGrid,id,home,placement){
+ if(!isRoomPlacementSearchOwner(ownerScope))return beforeGrid;
+ assert.ok(placement?.before&&placement?.after&&home,'Windows65 search needs its actual native new-tab placement and pre-submit readback');
+ const grid=value=>({tree:value.tree,slots:value.slots,active:value.active});
+ assert.deepEqual(grid(placement.before),beforeGrid,'New-tab placement begins at the independently observed pre-home grid');
+ placement.result=require('./mouse-665-windows-room-capacity-smoke.cjs').fixtures.assertTransition(placement.before,placement.after,id);
+ assert.equal(home.pane,'p0');assert.equal(home.id,id);assert.equal(home.classicTabId,id);
+ assert.deepEqual(home.grid,grid(placement.after),'Search begins at the independently observed post-home grid');
+ return copy(home.grid);
+}
 
 const CURRENT_SEARCH_CATALOG=Object.freeze([
  ['google','Google'],['bing','Bing'],['duckduckgo','DuckDuckGo'],['yandex','Яндекс'],
@@ -48,6 +59,7 @@ module.exports=async({app,win,browser,store,privateMode,startService,libraryServ
  assert.ok(process.env.MOUSE_TEST_PROFILE);assert.equal(path.resolve(app.getPath('userData')),path.resolve(process.env.MOUSE_TEST_PROFILE));
  assert.ok(privateMode&&startService&&libraryService&&browser.mouseSearch,'Installed search services are required');assert.equal(privateMode.current,null);
  const js=source=>win.webContents.executeJavaScript(source),native=nativeInput||require('./mouse-native-menu.node'),ownerScope=searchOwnerScope(app,process.platform);
+ const roomFixture=isRoomPlacementSearchOwner(ownerScope)?require('./mouse-665-windows-room-capacity-smoke.cjs').fixtures:null,readRoom=()=>js('('+roomFixture.readback.toString()+')()');
  const bounds=win.getBounds(),normalBounds=win.getNormalBounds(),wasFullscreen=win.isFullScreen(),original=await js('MouseTest.prefs()');
  const bank=browser.mouseDesktops.bank,savedBank=bank.snapshot(),savedGlobals=copy(bank.global),beforeTabs=new Set([...browser.tabs.keys(),...startService.tabs.keys()]);
  const originalPages=new Map([...browser.tabs.values(),...browser.providers.values()].map(page=>[page.id,{page,wc:page.view.webContents,url:page.view.webContents.getURL()}]));
@@ -145,7 +157,11 @@ module.exports=async({app,win,browser,store,privateMode,startService,libraryServ
   await key('Escape');await until(()=>js('!document.querySelector("#start-search-engine-dialog").open&&document.activeElement===document.querySelector(".pane .home-search-engine")'),'Escape closes the picker and returns focus');await picker(engine);
  }
  async function submitBoth(engine,label){
-  const grid=await js('('+searchPaneReadback.toString()+')().grid'),id=await home();assert.ok(id);await picker(engine);const query=token+'-'+(privateMode.current?'private':'normal')+' '+label+' & coffee +',before=captures.length;
+  const beforeGrid=await js('('+searchPaneReadback.toString()+')().grid'),placement=isRoomPlacementSearchOwner(ownerScope)?{before:await readRoom()}:null,id=await home();assert.ok(id);
+  if(placement)placement.after=await readRoom();
+  const beforeSubmit=placement?await js('('+searchPaneReadback.toString()+')()'):null,grid=searchGridBeforeSubmit(ownerScope,beforeGrid,id,beforeSubmit,placement);
+  if(placement)(facts.currentWindows65HomePlacements??=[]).push({owner:ownerScope,id,...placement,beforeSubmit});
+  await picker(engine);const query=token+'-'+(privateMode.current?'private':'normal')+' '+label+' & coffee +',before=captures.length;
   probe={route:'home',query};await type('.pane .home-query',query);await click('.pane .home-search button[type="submit"]');
   await until(()=>captures.length===before+1&&received.includes(before),'home submission reaches only loopback');
   assertDestination(captures[before],engine,query);
@@ -222,6 +238,8 @@ module.exports=async({app,win,browser,store,privateMode,startService,libraryServ
 };
 module.exports.searchPaneReadback=searchPaneReadback;
 module.exports.assertSearchPane=assertSearchPane;
+module.exports.isRoomPlacementSearchOwner=isRoomPlacementSearchOwner;
+module.exports.searchGridBeforeSubmit=searchGridBeforeSubmit;
 module.exports.CURRENT_SEARCH_CATALOG=CURRENT_SEARCH_CATALOG;
 module.exports.searchOwnerScope=searchOwnerScope;
 module.exports.searchPickerReadback=searchPickerReadback;

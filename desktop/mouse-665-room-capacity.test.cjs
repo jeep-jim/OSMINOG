@@ -89,6 +89,55 @@ test('retained641 follows actual new-tab placement and rejects its historical un
   assert.throws(()=>retained.assertClassicNavigation('top-tab',grid(before),grid(after),placement));
  }
 });
+
+async function retainedSearchBoundary(ownerScope,{classic=false}={}){
+ const vm=require('node:vm'),text=fs.readFileSync(require.resolve('./mouse-625-search-smoke.cjs'),'utf8'),module={exports:{}};
+ new Function('require','module','exports',text)(id=>id==='electron'?{}:require(id),module,module.exports);
+ const retained=module.exports,f=renderer({placed:1,outside:3,classic}),facts={},snapshot=()=>{
+  const m=f.m,main=m.state.tabs.filter(t=>t.lane!=='side').map(t=>t.id).sort(),placed=Object.values(m.slots).filter(id=>main.includes(id)).sort();
+  return clone({desktopId:m.desktopId,epoch:m.state.snapshot.epoch,tree:m.tree,slots:m.slots,pins:m.pinnedPanes,active:m.active,classic:m.classicTabId,ids:m.state.tabs.map(t=>t.id).sort(),main,placed,outside:main.filter(id=>!placed.includes(id)),count:main.length-placed.length,header:m.classicTabId?main:placed,view:m.classicTabId?'classic':'grid',home:!!m.classicTabId,workspace:size});
+ },before=snapshot(),grid=value=>clone({tree:value.tree,slots:value.slots,active:value.active});
+ const js=async code=>clone(vm.runInNewContext(code,{MouseTest:{model:f.m,paneTabId:pane=>pane==='p0'?f.m.classicTabId:f.m.slots[pane]},document:{querySelector(selector){assert.equal(selector,'.pane.active');return{dataset:{pane:f.m.classicTabId?'p0':f.m.active},querySelector(selector){assert.equal(selector,'.pane-address input');return{value:''};}};}}}));
+ const home=async()=>{const pending=f.openPage('mouse://start');await turn();f.resolve(0);await pending;return f.m.classicTabId;};
+ // Execute the installed driver's actual pre-submit boundary with its existing
+ // room model and openPage. The home/address native event paths stay unchanged.
+ const start=text.indexOf('async function submitBoth(engine,label){'),end=text.indexOf("  probe={route:'home',query};",start);assert.ok(start>0&&end>start);
+ const prepare=new Function('js','home','picker','readRoom','ownerScope','searchPaneReadback','isRoomPlacementSearchOwner','searchGridBeforeSubmit','assert','token','privateMode','captures','facts',
+  'return '+text.slice(start,end)+'return {grid,id};}')(
+  js,home,async()=>{},async()=>snapshot(),ownerScope,retained.searchPaneReadback,retained.isRoomPlacementSearchOwner,retained.searchGridBeforeSubmit,assert,'owned-search',{current:null},[],facts);
+ const result=await prepare('google','owned search'),after=snapshot();return{retained,before,after,grid,result,facts,ownerScope};
+}
+
+test('retained625 searches preserve the independently verified post-home Windows65 grid',async()=>{
+ for(const classic of [false,true]){
+  const f=await retainedSearchBoundary({platform:'win32',version:'6.0.65'},{classic}),{retained,before,after,grid,result,facts,ownerScope}=f;
+  const selected=url=>({pane:'p0',id:result.id,classicTabId:result.id,url,grid:grid(after)});
+  assert.equal(after.active,'p2');assert.equal(after.slots.p2,result.id);assert.equal(L.leaves(after.tree).length,2);
+  assert.throws(()=>retained.assertSearchPane(selected('http://127.0.0.1/home'),result.id,grid(before),'http://127.0.0.1/home'),/preserve the saved grid/,'The original pre-home comparison rejects legitimate actual new-tab placement');
+  // On the exact parent this call fails with the native failure's original
+  // unchanged-grid assertion, rather than merely a missing new helper export.
+  for(const route of ['home','address']){
+   const url='http://127.0.0.1/'+route,state=selected(url);retained.assertSearchPane(state,result.id,result.grid,url);
+   for(const mutate of [v=>v.grid.tree.ratio=.7,v=>v.grid.slots.p1=result.id,v=>v.grid.active='p1',v=>v.id='old-0',v=>v.classicTabId='old-0',v=>v.pane='p2',v=>v.url+='-other']){
+    const bad=clone(state);mutate(bad);assert.throws(()=>retained.assertSearchPane(bad,result.id,result.grid,url),'Search must not change its grid, selection or actual destination');
+   }
+  }
+  assert.deepEqual(result.grid,grid(after));assert.equal(facts.currentWindows65HomePlacements.length,1);
+  const proof=facts.currentWindows65HomePlacements[0];assert.deepEqual(proof.before,before);assert.deepEqual(proof.after,after);assert.deepEqual(proof.result,{placed:true,pane:'p2'});
+  for(const mutate of [p=>p.after.tree.ratio=.7,p=>p.after.slots.p1=result.id,p=>p.after.active='p1',p=>p.after.pins.p1='old-0',p=>p.after.epoch='foreign',p=>p.after.ids.push('extra'),p=>p.before.active='p2',p=>p.beforeSubmit.grid.slots.p1=result.id]){
+   const bad=clone(proof);mutate(bad);assert.throws(()=>retained.searchGridBeforeSubmit(ownerScope,grid(before),result.id,bad.beforeSubmit,bad),'Opening must obey the existing exact room-placement contract');
+  }
+  assert.throws(()=>retained.searchGridBeforeSubmit(ownerScope,grid(before),result.id,proof.beforeSubmit,null),/actual native new-tab placement/);
+ }
+});
+
+test('retained625 keeps its legacy pre-home grid contract outside exact Windows65',async()=>{
+ for(const owner of [{platform:'win32',version:'6.0.64'},{platform:'darwin',version:'6.0.65'},{platform:'win32',version:'6.0.650'}]){
+  const {retained,before,after,grid,result,facts}=await retainedSearchBoundary(owner);
+  assert.deepEqual(result.grid,grid(before));assert.equal(facts.currentWindows65HomePlacements,undefined);
+  assert.throws(()=>retained.assertSearchPane({pane:'p0',id:result.id,classicTabId:result.id,url:'owned',grid:grid(after)},result.id,result.grid,'owned'),/preserve the saved grid/);
+ }
+});
 test('new tabs sit beside the room boundary on either side, including late outside replies',async()=>{
  for(const placed of [11,12]){
   const f=renderer({placed,outside:8,classic:true}),before=f.m.state.tabs.map(tab=>tab.id),pending=f.openPage('mouse://start');await turn();f.resolve(0);await pending;
