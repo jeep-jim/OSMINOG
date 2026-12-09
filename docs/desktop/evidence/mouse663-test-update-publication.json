@@ -1,0 +1,808 @@
+{
+  "schema": "mouse-home63-test-update-delivery/v1",
+  "recordedAt": "2026-12-09T15:15:56.380074+00:00",
+  "applicationId": "black.mouse.home",
+  "version": "6.0.63",
+  "versionCode": 663,
+  "releaseMode": "test",
+  "deliveryThroughExistingUpdateButton": true,
+  "userFacingNotes": [
+    "Тестовая версия 6.0.63 для проверки на телефоне. Полная приёмка ещё не завершена; следующая версия придёт через ту же кнопку обновления.",
+    "Добавлено обновление страницы жестом вниз; можно проверить расположение панелей, последние изображения окон и прокрутку под поиском."
+  ],
+  "scope": {
+    "customEngine": true,
+    "engineKind": "diagnostic-custom-rgba",
+    "productionQualified": false,
+    "fullAcceptance": false,
+    "physicalPhoneVerified": false,
+    "physicalTvVerified": false,
+    "verificationEnvironment": "Android API 36 x86_64 emulator",
+    "nextMinimumVersion": "6.0.64",
+    "nextMinimumVersionCode": 664
+  },
+  "candidate": {
+    "filename": "Mouse-Home-6.0.63-Android.apk",
+    "size": 261241382,
+    "sha256": "83907b1d2feb780a249c254e9b7416f2717ee00f42cbfac4352e1dbba3ef95aa",
+    "signerSha256": "d0f552cda0525bb67de53c8dabd5452f3ad84afe5f0bc2746d506f310f4497bf",
+    "unsignedSha256": "166a5c89b5b963b0e741361a310a77516420dc8f910458e5335f6a3460595120",
+    "payloadUnchangedAfterSigning": true
+  },
+  "source": {
+    "run": {
+      "id": 48321104999,
+      "run_attempt": 1,
+      "head_sha": "cadd997bc785f497955b38365c9ee0ece14bdd6f",
+      "status": "completed",
+      "conclusion": "success",
+      "html_url": "https://github.com/jeep-jim/OSMINOG/actions/runs/48321104999"
+    },
+    "workflow": ".github/workflows/mouse-android63-test-update.yml",
+    "workflowSha256": "1dba5cf772722689f0f522ee0f67773ea817ddf48bb44195f9800d6e04b92254",
+    "jvmTests": 161,
+    "jvmFailures": 0,
+    "jvmErrors": 0,
+    "jvmSkipped": 0,
+    "actualGestureCases": 7,
+    "gestureInstrumentationMethods": 1,
+    "fullProductionNativeSuiteVerified": false,
+    "unsignedOriginal": {
+      "id": 16294674326,
+      "name": "mouse-home63-test-unsigned",
+      "size": 259876910,
+      "sha256": "b4bf00036a11cd2acf48bc060c5e325298179481e4225c8b1be3beebd3596a64",
+      "fileCount": 6
+    },
+    "nativeOriginal": {
+      "id": 16296635285,
+      "name": "mouse-home63-test-native-1",
+      "size": 3268227,
+      "sha256": "a201f53ccfb7eaf8d74210175bae46277ed08b8d039cc010127d2e5e3b24abfb",
+      "fileCount": 90
+    },
+    "engine": {
+      "aar": {
+        "sha256": "0898dba71f099f55565f7ccb748d07e65e17f0305e5cb7cd67af635321b57ce2",
+        "size": 237876916
+      },
+      "coordinate": "black.mouse.geckoview:geckoview-rgba:161.0.20261209005154-mouse-rgba1",
+      "kind": "diagnostic-custom-rgba",
+      "provenance": {
+        "aarMember": "black/mouse/geckoview/geckoview-rgba/161.0.20261209005154-mouse-rgba1/geckoview-rgba-161.0.20261209005154-mouse-rgba1.aar",
+        "artifact": {
+          "id": 16293120885,
+          "name": "mouse63-test-gecko-maven-48315167640-1",
+          "sha256": "736e29cdbc9d04205cd9d099a98edeea9c798af11fc855ab3487695e49fa8f9c",
+          "size": 240238951
+        },
+        "attempt": 1,
+        "job": 148342506274,
+        "repository": "jeep-jim/OSMINOG",
+        "run": 48315167640,
+        "source": "a92a6d06dd441fd1c5451888a532f0f1ca647165"
+      }
+    }
+  },
+  "signedPreparation": {
+    "run": {
+      "id": 48325196089,
+      "run_attempt": 1,
+      "head_sha": "539dbbd61ed973e5d0e0146b9062e0ccff69b1e3",
+      "status": "completed",
+      "conclusion": "success",
+      "html_url": "https://github.com/jeep-jim/OSMINOG-Releases/actions/runs/48325196089"
+    },
+    "job": 148378666919,
+    "original": {
+      "id": 16296488272,
+      "name": "mouse-home63-signed-preflight-1",
+      "size": 273557713,
+      "sha256": "8e3f49767bd296e52650ff1f064ad7d405d363aa578ce0b9e930472fba0c6717",
+      "fileCount": 476
+    },
+    "freshSignedApkSmokeVerified": true,
+    "actualSigned662To663AdbOverinstallVerified": true,
+    "windowsBookmarksThemeLanguageCookiesLocalStoragePreserved": true,
+    "actualPayloadEntryCount": 720,
+    "payloadIdenticalToUnsigned": true,
+    "inAppUpdaterUsedAtThisStage": false
+  },
+  "publication": {
+    "run": 48329598055,
+    "attempt": 1,
+    "head": "d0b10948253ce52c9c28c84bbf7078ddcd906bd0",
+    "wholeRunConclusion": "failure",
+    "publishJob": 148394244932,
+    "publishJobConclusion": "success",
+    "original": {
+      "id": 16299115637,
+      "name": "mouse-home63-test-publisher-1",
+      "size": 283837949,
+      "sha256": "26ad66abda061b9ec88a6ca20859abf531049a039bb0fb6a1a2f93710b6eda5c",
+      "fileCount": 389
+    },
+    "receipt": {
+      "schema": "mouse-home63-test-publication/v1",
+      "source": "cadd997bc785f497955b38365c9ee0ece14bdd6f",
+      "publisher": "d0b10948253ce52c9c28c84bbf7078ddcd906bd0",
+      "files": {
+        "verification.json": {
+          "size": 100973,
+          "sha256": "efbd2ca510f166d158eb63942a2a62cd42c3c830ca8c8c45459d3b20cb45345f"
+        },
+        "SHA256SUMS.txt": {
+          "size": 272,
+          "sha256": "fe3512f8324bfdcc4fd54fd98c679f6938fa59dd52f301c1415aebc992bf9b22"
+        },
+        "Mouse-Home-6.0.63-Android.apk": {
+          "size": 261241382,
+          "sha256": "83907b1d2feb780a249c254e9b7416f2717ee00f42cbfac4352e1dbba3ef95aa"
+        },
+        "mouse-home63-evidence.zip": {
+          "size": 13721788,
+          "sha256": "e5211b3931f7158f42fa762204d5ab4eb900a0307fdf042cd68bf520c3574ac1"
+        }
+      },
+      "releaseMode": "test",
+      "productionQualified": false,
+      "published": true,
+      "feedAdvanced": true,
+      "releaseId": 475356954,
+      "publicReadback": {
+        "Mouse-Home-6.0.63-Android.apk": {
+          "size": 261241382,
+          "sha256": "83907b1d2feb780a249c254e9b7416f2717ee00f42cbfac4352e1dbba3ef95aa",
+          "anonymousFullGet": true
+        },
+        "mouse-home63-evidence.zip": {
+          "size": 13721788,
+          "sha256": "e5211b3931f7158f42fa762204d5ab4eb900a0307fdf042cd68bf520c3574ac1",
+          "anonymousFullGet": true
+        },
+        "SHA256SUMS.txt": {
+          "size": 272,
+          "sha256": "fe3512f8324bfdcc4fd54fd98c679f6938fa59dd52f301c1415aebc992bf9b22",
+          "anonymousFullGet": true
+        },
+        "verification.json": {
+          "size": 100973,
+          "sha256": "efbd2ca510f166d158eb63942a2a62cd42c3c830ca8c8c45459d3b20cb45345f",
+          "anonymousFullGet": true
+        }
+      },
+      "channel": {
+        "commit": "3a3b684fd462b1e2f2690e455dc3aa08805c738b",
+        "expectedParent": "13ed6dddd0122a6454903eec72fc7d15dc5dc27a",
+        "onlyChangedPath": "channels/mouse/home-android.json",
+        "allOtherLeavesPreserved": true,
+        "previousFeed": {
+          "path": "channels/mouse/home-android.json",
+          "gitBlobSha": "f4cea15a0d6e319dbf5c4d39c9b9bee4a0f7d98c",
+          "size": 2889,
+          "sha256": "c2eb1f3196e616186911555cecef21765933bb5bd4729a1f66b5f2e02be240ff",
+          "version": "6.0.62",
+          "versionCode": 662,
+          "signerSha256": "d0f552cda0525bb67de53c8dabd5452f3ad84afe5f0bc2746d506f310f4497bf"
+        },
+        "previousFeedVerified": true,
+        "publicReadback": {
+          "size": 1372,
+          "sha256": "7467992bce852c47b6680ca2ce099b166c9fb41a3b104b4211a09c201159b264",
+          "anonymousFullGet": true
+        },
+        "feed": {
+          "schema": 1,
+          "platform": "android",
+          "arch": "universal",
+          "applicationId": "black.mouse.home",
+          "versionCode": 663,
+          "version": "6.0.63",
+          "url": "https://github.com/jeep-jim/OSMINOG-Releases/releases/download/mouse-home-android-v6.0.63/Mouse-Home-6.0.63-Android.apk",
+          "size": 261241382,
+          "digest": "sha256:83907b1d2feb780a249c254e9b7416f2717ee00f42cbfac4352e1dbba3ef95aa",
+          "minSdk": 26,
+          "targetSdk": 35,
+          "signerSha256": "d0f552cda0525bb67de53c8dabd5452f3ad84afe5f0bc2746d506f310f4497bf",
+          "source": "cadd997bc785f497955b38365c9ee0ece14bdd6f",
+          "sourceRun": 48321104999,
+          "sourceAttempt": 1,
+          "publishedAt": "2026-12-09T14:57:05Z",
+          "prerelease": true,
+          "releaseMode": "test",
+          "customEngine": true,
+          "productionQualified": false,
+          "physicalPhoneVerified": false,
+          "fullAcceptance": false,
+          "actualSignedApkEmulatorVerified": true,
+          "notes": "Тестовая версия 6.0.63 для проверки на телефоне. Полная приёмка ещё не завершена; следующая версия придёт через ту же кнопку обновления.\nДобавлено обновление страницы жестом вниз; можно проверить расположение панелей, последние изображения окон и прокрутку под поиском."
+        }
+      }
+    },
+    "initialPublicButtonFailure": {
+      "job": 148396464154,
+      "original": {
+        "id": 16297989419,
+        "name": "mouse-home63-test-update-button-1",
+        "size": 6109168,
+        "sha256": "b57d7a4807e5eda6b8d74dae54e5f9ccf8227cb37e952bd9fd873a189aa04fd4",
+        "fileCount": 114
+      },
+      "reason": "Verifier expected only the permission-already-granted Ready text; the installed signed662 correctly showed its permission-required Ready text after verifying the APK. It stopped before install.",
+      "actualStatus": "Allow updates from Mouse in Android settings, then tap Install.",
+      "baselineSource": "0594914c7bf36b3c24127d4a962067a37d8a527b",
+      "updateSectionBlob": "f8937e494e93531ae6f529fda4e2a0ba239f2970",
+      "homeUpdaterBlob": "9021a72591449a393531e8e67b01f48cf8521c3d",
+      "fixCommit": "dd518b3be6ad9970139cf5083d2b08e63f550d64",
+      "appAndPublishedBytesChangedByFix": false,
+      "focusedVerifierTests": 28,
+      "originalCapturedXmlVerified": true
+    }
+  },
+  "publicUpdateButton": {
+    "run": {
+      "id": 48332300783,
+      "run_attempt": 1,
+      "head_sha": "dd518b3be6ad9970139cf5083d2b08e63f550d64",
+      "status": "completed",
+      "conclusion": "success",
+      "html_url": "https://github.com/jeep-jim/OSMINOG-Releases/actions/runs/48332300783"
+    },
+    "job": 148403798356,
+    "jobConclusion": "success",
+    "workflow": ".github/workflows/verify-published-mouse663-android-test.yml",
+    "workflowSha256": "064abb54d64e9328a00c4b48801128b6edbbbd3d970f7614f5a8dd0b705b618e",
+    "stepCompletedAt": "2026-12-09T15:11:54Z",
+    "original": {
+      "id": 16299746916,
+      "name": "mouse-home63-test-update-button-1",
+      "size": 7539284,
+      "sha256": "dcb2e7ed2619443b4c7086aac2c0ba7d953052fe949dc7ca95d2fabd3d815711",
+      "fileCount": 156
+    },
+    "rawReview": {
+      "passed": true,
+      "run": 48332300783,
+      "attempt": 1,
+      "job": 148403798356,
+      "artifact": 16299746916,
+      "rawSettingsOffToOnVerified": true,
+      "rawSystemUpdateConfirmationVerified": true,
+      "rawInstalledVersionAndSameUidVerified": true,
+      "rawLanguageThemeAndWelcomeVerified": true,
+      "rawCanonicalFeedBeforeAndAfterVerified": true,
+      "rawLatestVersionReadbackVerified": true,
+      "exactInstalledCandidate": {
+        "size": 261241382,
+        "sha256": "83907b1d2feb780a249c254e9b7416f2717ee00f42cbfac4352e1dbba3ef95aa"
+      },
+      "orderedActualActionsVerified": true,
+      "physicalPhoneVerified": false,
+      "fullAcceptance": false
+    },
+    "proof": {
+      "schema": "mouse-home62-to63-public-test-update/v1",
+      "applicationId": "black.mouse.home",
+      "source": "cadd997bc785f497955b38365c9ee0ece14bdd6f",
+      "sourceRun": 48321104999,
+      "sourceAttempt": 1,
+      "releaseMode": "test",
+      "productionQualified": false,
+      "physicalPhoneVerified": false,
+      "fullAcceptance": false,
+      "baseline": {
+        "applicationId": "black.mouse.home",
+        "version": "6.0.62",
+        "versionCode": 662,
+        "url": "https://github.com/jeep-jim/OSMINOG-Releases/releases/download/mouse-home-android-v6.0.62/Mouse-Home-6.0.62-Android.apk",
+        "size": 272947606,
+        "sha256": "2e068bbe0835602e5c795eab071195880c708a0c46932edd374cba1f52b8669c",
+        "signerSha256": "d0f552cda0525bb67de53c8dabd5452f3ad84afe5f0bc2746d506f310f4497bf"
+      },
+      "candidate": {
+        "size": 261241382,
+        "sha256": "83907b1d2feb780a249c254e9b7416f2717ee00f42cbfac4352e1dbba3ef95aa"
+      },
+      "canonicalFeed": "https://raw.githubusercontent.com/jeep-jim/OSMINOG-Releases/main/channels/mouse/home-android.json",
+      "candidateUrl": "https://github.com/jeep-jim/OSMINOG-Releases/releases/download/mouse-home-android-v6.0.63/Mouse-Home-6.0.63-Android.apk",
+      "fromCode": 662,
+      "toCode": 663,
+      "method": "Installed signed662 public updater and visible Android system confirmation",
+      "passed": true,
+      "inAppUpdaterUsed": true,
+      "candidateAdbInstalled": false,
+      "fixtureFeedUsed": false,
+      "trustOverrideUsed": false,
+      "actions": [
+        {
+          "action": "welcome_language_en",
+          "package": "black.mouse.home",
+          "resourceId": "welcome_language_en",
+          "text": "",
+          "bounds": [
+            553,
+            1094,
+            1006,
+            1220
+          ]
+        },
+        {
+          "action": "welcome_continue",
+          "package": "black.mouse.home",
+          "resourceId": "welcome_continue",
+          "text": "",
+          "bounds": [
+            74,
+            1304,
+            1006,
+            1441
+          ]
+        },
+        {
+          "action": "home_menu",
+          "package": "black.mouse.home",
+          "resourceId": "home_menu",
+          "text": "",
+          "bounds": [
+            32,
+            128,
+            236,
+            311
+          ]
+        },
+        {
+          "action": "home_settings",
+          "package": "black.mouse.home",
+          "resourceId": "home_settings",
+          "text": "",
+          "bounds": [
+            42,
+            1470,
+            1038,
+            1596
+          ]
+        },
+        {
+          "action": "theme_dark",
+          "package": "black.mouse.home",
+          "resourceId": "theme_dark",
+          "text": "",
+          "bounds": [
+            228,
+            940,
+            391,
+            1066
+          ]
+        },
+        {
+          "action": "language-English",
+          "package": "black.mouse.home",
+          "resourceId": "",
+          "text": "English",
+          "bounds": [
+            341,
+            1219,
+            469,
+            1272
+          ]
+        },
+        {
+          "action": "panel_close",
+          "package": "black.mouse.home",
+          "resourceId": "panel_close",
+          "text": "",
+          "bounds": [
+            913,
+            699,
+            1039,
+            825
+          ]
+        },
+        {
+          "action": "update_check",
+          "package": "black.mouse.home",
+          "resourceId": "update_check",
+          "text": "",
+          "bounds": [
+            42,
+            2096,
+            1038,
+            2222
+          ]
+        },
+        {
+          "action": "reveal-update_download",
+          "swipe": [
+            540,
+            1958,
+            540,
+            1107
+          ],
+          "durationMs": 350
+        },
+        {
+          "action": "update_download",
+          "package": "black.mouse.home",
+          "resourceId": "update_download",
+          "text": "",
+          "bounds": [
+            42,
+            2096,
+            1038,
+            2222
+          ]
+        },
+        {
+          "action": "update_install",
+          "package": "black.mouse.home",
+          "resourceId": "update_install",
+          "text": "",
+          "bounds": [
+            42,
+            2096,
+            1038,
+            2222
+          ]
+        },
+        {
+          "action": "allow-Mouse-install-source",
+          "package": "com.android.settings",
+          "resourceId": "",
+          "text": "",
+          "bounds": [
+            0,
+            968,
+            1080,
+            1124
+          ]
+        },
+        {
+          "action": "update_install-return",
+          "package": "black.mouse.home",
+          "resourceId": "update_install",
+          "text": "",
+          "bounds": [
+            42,
+            2096,
+            1038,
+            2222
+          ]
+        },
+        {
+          "action": "system-confirm-update",
+          "package": "com.android.packageinstaller",
+          "resourceId": "android:id/button1",
+          "text": "UPDATE",
+          "bounds": [
+            777,
+            1266,
+            978,
+            1408
+          ]
+        },
+        {
+          "action": "home_menu",
+          "package": "black.mouse.home",
+          "resourceId": "home_menu",
+          "text": "",
+          "bounds": [
+            32,
+            128,
+            236,
+            311
+          ]
+        },
+        {
+          "action": "home_settings",
+          "package": "black.mouse.home",
+          "resourceId": "home_settings",
+          "text": "",
+          "bounds": [
+            42,
+            1470,
+            1038,
+            1596
+          ]
+        },
+        {
+          "action": "panel_close",
+          "package": "black.mouse.home",
+          "resourceId": "panel_close",
+          "text": "",
+          "bounds": [
+            913,
+            699,
+            1039,
+            825
+          ]
+        },
+        {
+          "action": "update_check",
+          "package": "black.mouse.home",
+          "resourceId": "update_check",
+          "text": "",
+          "bounds": [
+            42,
+            2096,
+            1038,
+            2222
+          ]
+        }
+      ],
+      "updaterStatuses": [
+        "Version 6.0.63 is available",
+        "Downloading: 0 / 261 MB",
+        "Downloading: 24 / 261 MB",
+        "Downloading: 45 / 261 MB",
+        "Downloading: 69 / 261 MB",
+        "Downloading: 93 / 261 MB",
+        "Downloading: 116 / 261 MB",
+        "Downloading: 143 / 261 MB",
+        "Downloading: 166 / 261 MB",
+        "Downloading: 191 / 261 MB",
+        "Downloading: 214 / 261 MB",
+        "Downloading: 234 / 261 MB",
+        "Downloading: 256 / 261 MB",
+        "Allow updates from Mouse in Android settings, then tap Install.",
+        "Verifying the update…",
+        "Version 6.0.63 is ready to install",
+        "You have the latest version"
+      ],
+      "publicFeedBefore": {
+        "size": 1372,
+        "sha256": "7467992bce852c47b6680ca2ce099b166c9fb41a3b104b4211a09c201159b264",
+        "anonymousFullGet": true
+      },
+      "emptyOwnedEmulator": true,
+      "actualSigned62Installed": true,
+      "appearanceBefore": {
+        "theme": "dark",
+        "language": "en"
+      },
+      "actualSettingsCheck": true,
+      "actualSettingsDownload": true,
+      "verifiedReadyStatus": "Allow updates from Mouse in Android settings, then tap Install.",
+      "verifiedReady": true,
+      "unknownSourcesGrantedThroughUI": true,
+      "installerPackage": "com.android.packageinstaller",
+      "actualSystemConfirmation": true,
+      "installedCandidate": {
+        "size": 261241382,
+        "sha256": "83907b1d2feb780a249c254e9b7416f2717ee00f42cbfac4352e1dbba3ef95aa"
+      },
+      "uidBefore": 10150,
+      "uidAfter": 10150,
+      "appearanceAfter": {
+        "theme": "dark",
+        "language": "en"
+      },
+      "publicFeedAfter": {
+        "size": 1372,
+        "sha256": "7467992bce852c47b6680ca2ce099b166c9fb41a3b104b4211a09c201159b264",
+        "anonymousFullGet": true
+      },
+      "exactInstalledCandidateVerified": true,
+      "sameSigner": true,
+      "uidPreserved": true,
+      "languagePreserved": true,
+      "themePreserved": true,
+      "completedWelcomePreserved": true,
+      "completedAvatarIntroductionPreserved": true,
+      "installedUpdaterReadback663": true,
+      "packageReplacedBySystemInstaller": true
+    }
+  },
+  "publicReadback": {
+    "schema": "mouse-home63-test-independent-public-boundary/v1",
+    "result": "PASS",
+    "observedAtUtc": "2026-12-09T15:01:00.874158+00:00",
+    "publicationRun": 48329598055,
+    "publicationAttempt": 1,
+    "publisherCommit": "d0b10948253ce52c9c28c84bbf7078ddcd906bd0",
+    "canonicalFeed": {
+      "url": "https://raw.githubusercontent.com/jeep-jim/OSMINOG-Releases/main/channels/mouse/home-android.json",
+      "startedAtUtc": "2026-12-09T14:59:39.192925+00:00",
+      "completedAtUtc": "2026-12-09T14:59:51.410455+00:00",
+      "method": "GET",
+      "query": "",
+      "authorizationHeaderSent": false,
+      "cookieHeaderSent": false,
+      "rangeHeaderSent": false,
+      "status": 200,
+      "size": 1372,
+      "sha256": "7467992bce852c47b6680ca2ce099b166c9fb41a3b104b4211a09c201159b264",
+      "gitBlobSha": "ab4282d93bb7a22f4f89a56f1447e85cca5d54fa",
+      "responseHeaders": {
+        "Content-Length": "1372",
+        "Content-Type": "text/plain; charset=utf-8",
+        "ETag": "\"237e45317e9fffba0d8db62c3db38190bfbbf2bbeb0d24b0e987a1cc759b0194\"",
+        "Date": "Wed, 09 Dec 2026 14:59:51 GMT",
+        "Cache-Control": "max-age=300",
+        "Age": null
+      },
+      "matchesPinnedSignedTestCandidate": true,
+      "metadata": {
+        "schema": 1,
+        "platform": "android",
+        "arch": "universal",
+        "applicationId": "black.mouse.home",
+        "versionCode": 663,
+        "version": "6.0.63",
+        "url": "https://github.com/jeep-jim/OSMINOG-Releases/releases/download/mouse-home-android-v6.0.63/Mouse-Home-6.0.63-Android.apk",
+        "size": 261241382,
+        "digest": "sha256:83907b1d2feb780a249c254e9b7416f2717ee00f42cbfac4352e1dbba3ef95aa",
+        "minSdk": 26,
+        "targetSdk": 35,
+        "signerSha256": "d0f552cda0525bb67de53c8dabd5452f3ad84afe5f0bc2746d506f310f4497bf",
+        "source": "cadd997bc785f497955b38365c9ee0ece14bdd6f",
+        "sourceRun": 48321104999,
+        "sourceAttempt": 1,
+        "publishedAt": "2026-12-09T14:57:05Z",
+        "prerelease": true,
+        "releaseMode": "test",
+        "customEngine": true,
+        "productionQualified": false,
+        "physicalPhoneVerified": false,
+        "fullAcceptance": false,
+        "actualSignedApkEmulatorVerified": true,
+        "notes": "Тестовая версия 6.0.63 для проверки на телефоне. Полная приёмка ещё не завершена; следующая версия придёт через ту же кнопку обновления.\nДобавлено обновление страницы жестом вниз; можно проверить расположение панелей, последние изображения окон и прокрутку под поиском."
+      }
+    },
+    "publicApk": {
+      "url": "https://github.com/jeep-jim/OSMINOG-Releases/releases/download/mouse-home-android-v6.0.63/Mouse-Home-6.0.63-Android.apk",
+      "startedAtUtc": "2026-12-09T14:59:51.411062+00:00",
+      "method": "GET",
+      "authorizationHeaderSent": false,
+      "cookieHeaderSent": false,
+      "rangeHeaderSent": false,
+      "completeAnonymousFullGet": true,
+      "status": 200,
+      "finalHost": "release-assets.githubusercontent.com",
+      "responseHeaders": {
+        "Content-Length": "261241382",
+        "Content-Type": "application/vnd.android.package-archive",
+        "Date": "Wed, 09 Dec 2026 15:00:03 GMT",
+        "Last-Modified": "Wed, 09 Dec 2026 14:57:00 GMT",
+        "ETag": "\"0x8DF5604AD8A95D0\""
+      },
+      "size": 261241382,
+      "sha256": "83907b1d2feb780a249c254e9b7416f2717ee00f42cbfac4352e1dbba3ef95aa",
+      "completedAtUtc": "2026-12-09T15:00:10.553690+00:00",
+      "elapsedSeconds": 19.143,
+      "exactPublishedCandidateMatchesSealedSignedApk": true
+    },
+    "actualPublicAvailabilityConfirmed": true,
+    "actualPublicUpdateButtonVerifiedByThisAudit": false,
+    "physicalPhoneVerified": false,
+    "productionQualified": false,
+    "fullAcceptance": false,
+    "nonAndroidTreeComparison": {
+      "schema": "mouse-home63-test-public-feed-parent-tree-review/v1",
+      "result": "PASS",
+      "observedAtUtc": "2026-12-09T15:00:42.759489+00:00",
+      "repository": "jeep-jim/OSMINOG-Releases",
+      "feedCommit": "3a3b684fd462b1e2f2690e455dc3aa08805c738b",
+      "parentCommit": "13ed6dddd0122a6454903eec72fc7d15dc5dc27a",
+      "feedTree": "07ef5e2ca425fd327e9ee2336a45d0edd344823e",
+      "parentTree": "1aaa91dedbb36e576f3f4be587a5ca5c01f43531",
+      "parentLeafCount": 5123,
+      "feedLeafCount": 5123,
+      "onlyChangedPath": "channels/mouse/home-android.json",
+      "changedPaths": [
+        "channels/mouse/home-android.json"
+      ],
+      "beforeFeed": {
+        "mode": "100644",
+        "type": "blob",
+        "sha": "f4cea15a0d6e319dbf5c4d39c9b9bee4a0f7d98c",
+        "size": 2889
+      },
+      "afterFeed": {
+        "mode": "100644",
+        "type": "blob",
+        "sha": "ab4282d93bb7a22f4f89a56f1447e85cca5d54fa",
+        "size": 1372
+      },
+      "unchangedOtherLeaves": 5122,
+      "allOtherLeavesExactlyPreserved": true,
+      "nonAndroidLeavesPreserved": true,
+      "anonymousApiReads": {
+        "feedCommit": {
+          "url": "https://api.github.com/repos/jeep-jim/OSMINOG-Releases/git/commits/3a3b684fd462b1e2f2690e455dc3aa08805c738b",
+          "startedAtUtc": "2026-12-09T15:00:33.911216+00:00",
+          "completedAtUtc": "2026-12-09T15:00:38.594752+00:00",
+          "status": 200,
+          "size": 2372,
+          "sha256": "a17c54020625c264c361b9a70d56a9a293bde91904d012e06a8213853b58f27b",
+          "anonymousGet": true
+        },
+        "parentCommit": {
+          "url": "https://api.github.com/repos/jeep-jim/OSMINOG-Releases/git/commits/13ed6dddd0122a6454903eec72fc7d15dc5dc27a",
+          "startedAtUtc": "2026-12-09T15:00:33.912182+00:00",
+          "completedAtUtc": "2026-12-09T15:00:38.638410+00:00",
+          "status": 200,
+          "size": 2318,
+          "sha256": "49b8937b27eb6071bea098a002eb7689e20ce09fa073d2ab40c52a3270a3009b",
+          "anonymousGet": true
+        },
+        "feedTree": {
+          "url": "https://api.github.com/repos/jeep-jim/OSMINOG-Releases/git/trees/07ef5e2ca425fd327e9ee2336a45d0edd344823e?recursive=1",
+          "startedAtUtc": "2026-12-09T15:00:38.639906+00:00",
+          "completedAtUtc": "2026-12-09T15:00:42.672353+00:00",
+          "status": 200,
+          "size": 1456083,
+          "sha256": "d5722da516bd2f78f0fe98c6ecc9f904922fda3a474507c5a01deff728fe22ad",
+          "anonymousGet": true
+        },
+        "parentTree": {
+          "url": "https://api.github.com/repos/jeep-jim/OSMINOG-Releases/git/trees/1aaa91dedbb36e576f3f4be587a5ca5c01f43531?recursive=1",
+          "startedAtUtc": "2026-12-09T15:00:38.642146+00:00",
+          "completedAtUtc": "2026-12-09T15:00:42.734509+00:00",
+          "status": 200,
+          "size": 1456083,
+          "sha256": "90c2cbebeba28df222fdfde99315f1365b018dfa600ef7c64c89af40d05b2aba",
+          "anonymousGet": true
+        }
+      },
+      "remoteWritesPerformed": false
+    },
+    "remoteWritesPerformed": false,
+    "publicationJob": {
+      "id": 148394244932,
+      "name": "Publish exact prepared Mouse63 Android test",
+      "status": "completed",
+      "conclusion": "success",
+      "completedAtUtc": "2026-12-09T14:57:37Z",
+      "observation": "Independent anonymous workflow jobs API GET before public bytes readback"
+    },
+    "wholeWorkflowSuccessClaimed": false,
+    "publisherReceiptSnapshot": {
+      "path": "/tmp/mouse63-test-publisher-48329598055-1/stage/receipt.json",
+      "size": 3928,
+      "sha256": "c29ffc109433a6c719e3dc4de855f15942c453fab89a894abcbb03f9ced2bb5e"
+    },
+    "publisherReceiptAgreesWithIndependentObservations": true,
+    "publicApkDownloadCountByThisAudit": 1
+  },
+  "website": {
+    "copySource": "8d61b83719639aad59e7b985cf5860c12b651f8b",
+    "copyRun": 48321509403,
+    "copyRunConclusion": "success",
+    "ru": "https://mouse.black/ru/",
+    "en": "https://mouse.black/en/",
+    "ruHeadline": "Твой дом — твои правила",
+    "enHeadline": "Your home — Your rules",
+    "ruSlogan": "Свобода действий",
+    "enSlogan": "Freedom of action",
+    "terminology": "Дом → комнаты → окна / home → rooms → windows",
+    "catalog": {
+      "passed": true,
+      "url": "https://mouse.black/downloads.json",
+      "anonymousFullGet": true,
+      "observedAt": "2026-12-09T15:03:33.276977+00:00",
+      "bytes": 1232,
+      "sha256": "fdb4a3ed1e423338014a1541fc87c855ac50778f165b0f622f0c78038a1423ee",
+      "headers": {
+        "date": "Wed, 09 Dec 2026 15:03:33 GMT",
+        "last-modified": "Wed, 09 Dec 2026 15:01:19 GMT",
+        "etag": "\"6b196d3f-4d0\"",
+        "cache-control": "no-cache"
+      },
+      "android": {
+        "platform": "android",
+        "version": "6.0.63",
+        "filename": "Mouse-Home-6.0.63-Android.apk",
+        "url": "/downloads/Mouse-Home-6.0.63-Android.apk",
+        "size": 261241382,
+        "sha256": "83907b1d2feb780a249c254e9b7416f2717ee00f42cbfac4352e1dbba3ef95aa"
+      },
+      "otherPlatformRecordsUnchanged": true
+    },
+    "otherPlatformRecordsPreserved": true
+  },
+  "completionMonitor": {
+    "id": "Automation_71a34ebb9b648191aba280d3a13c6470",
+    "isEnabled": false,
+    "disabledAt": "2026-12-09T15:13:25.479452Z"
+  }
+}

@@ -14,7 +14,7 @@ Windows65 Source10 `2bd7540b`/[48329939366/1](https://github.com/jeep-jim/OSMINO
 
 ## Android62/63
 
-63 TEST опубликован через «Обновить», code663. Подпись/662→663 PASS; проверка реальной кнопки [48332300783/1](https://github.com/jeep-jim/OSMINOG-Releases/actions/runs/48332300783) идёт после исправления её Ready-селектора. [История](docs/desktop/2026-12-08-android63-continuation.md).
+63 TEST/code663 опубликован через «Обновить». Реальный662→663 через кнопку и установщик Android — [PASS](https://github.com/jeep-jim/OSMINOG-Releases/actions/runs/48332300783). [Audit](docs/desktop/evidence/mouse663-test-update-publication.json); [история](docs/desktop/2026-12-08-android63-continuation.md). Физическая приёмка не заявлена; следующая версия≥64/code664.
 
 ## Предыдущий опубликованный релиз60
 
