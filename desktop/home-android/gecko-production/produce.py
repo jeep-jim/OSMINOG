@@ -356,7 +356,8 @@ def bootstrap(source, state, evidence):
     assert_source(source, True)
     resources(evidence, "before-bootstrap", minimum=True)
     command(["./mach", "--no-interactive", "bootstrap", "--application-choice",
-             "mobile_android", "--no-agentic-tools"], source, evidence, "bootstrap")
+             "mobile_android_artifact_mode" if abi() == "fat" else "mobile_android",
+             "--no-agentic-tools"], source, evidence, "bootstrap")
     assert_source(source, True)
     resources(evidence, "after-bootstrap")
 
