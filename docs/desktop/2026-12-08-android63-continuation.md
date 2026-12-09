@@ -1,5 +1,26 @@
 # Android63: продолжение после восстановления рабочей среды
 
+## 09.12.2026, 07:42 KRAT — установлен новый временный отказ зависимости
+
+В run48196790059/1 source `9c0a92add069ea9ebc531a9e3cb36a0d2ed472fd` x86_64 job147939156180 завершён FAILURE на dependency-preflight (00:38:19–00:38:48UTC), до C++ compilation. Original terminal cause: HTTP429 от прежнего `https://repo.maven.apache.org/maven2/org/jetbrains/kotlin/kotlin-serialization/2.4.10/kotlin-serialization-2.4.10.pom`. Это implementation dependency, а не plugin marker: прежний exact-marker classifier не разрешал retry; raw log2754928B также больше его2MiB parser bound. Aggregate подтверждает attemptCount1/backoff0. Новая bounded обработка именно dependency-resolution429 сейчас разрабатывается и проверяется; нового corrected source пока нет.
+
+Оригинальный full ABI evidence artifact16234223131: ZIP300403B/SHA256 `472e2a4447b57c8a78f63bd595cb0d6f9e54784fc04e37bb6e38fec1098acfc8`, CRC всех32 members PASS. Raw dependency log2754928B/SHA `5cbd2b71805d00b7fefdcc78789ee2b9933c006b95a051fcb5c931cb71cf7c48`; raw attempt phase635B/SHA `f64d303853c2216c8eef42bd5d9d55b7d642609f2735d7bb3749c2d2d8140e72`. Full job log3520061B/SHA `9dd98015b131faf532201efb8af35b2696cb88dee0a6b9bed12b1d98871f7fdf`.
+
+ARM64 job147939156338 и ARMv7 job147939156223 прошли dependencies с первой попытки (оба около120s), без429 или backoff, скачав тот же serialization2.4.10 из прежнего Central. Компиляция реально началась00:40:25/00:40:27UTC. Это не спасает неуспешную общую группу и не является доказательством успеха будущего retry. Оба dependency proof одинаковы:33546B/SHA `5960614c312693879a1d03c515779fef6a69cb98212082a008e555e8d914104d`,99 artifact entries, BuildID20261209003238, endpoints/versions unchanged. Не смешивать результаты разных source/run/attempt. Следующий полный producer запускать только после проверенного исправления; его push отменит оставшиеся старые задания отдельно от исходного x86 отказа.
+
+Для предотвращения конкурирующих изменений существующая hourly automation включена, но до09.12.2026 01:10UTC при неизменном head9c0 действует короткая координационная блокировка её мутаций: она только читает текущий статус, пока основная сессия готовит исправление. После истечения продолжает обычную работу; после смены head следует новому ref. APK/sign/upgrade/publish всё ещё PENDING.
+
+## Приём успешного producer: старый локальный assembler не требуется
+
+Точный app-кандидат `d74e7c8597c98351c09c85b561f1e721098e2a35` содержит весь receiver: `tools/receive-gecko-production.py` (52054 B, SHA256 `8fe6f0be5215f44999bf3fcb9c41fa128bcc02e1972e45d7feeb3482d89665a3`). Утраченный `ci-production-pin-assembly` не является runtime dependency. После полного SUCCESS pin можно заполнить прямо из исходных REST JSON и raw `producer-manifest.json` финальных ZIP.
+
+Для следующего полного успешного run нужны семь оригинальных JSON через github_fetch: `/actions/runs/{successful_run_id}`, `/actions/runs/{successful_run_id}/attempts/{successful_attempt}`, `/actions/runs/{successful_run_id}/attempts/{successful_attempt}/jobs?per_page=100`, `/actions/jobs/{actual_package_job_id}`, `/actions/runs/{successful_run_id}/artifacts?per_page=100`, `/actions/artifacts/{actual_package_artifact_id}`, `/actions/artifacts/{actual_evidence_artifact_id}` (база api.github.com/repos/jeep-jim/OSMINOG). Сокращённый fetch_workflow_run_jobs не заменяет raw REST: требуются run_attempt/head_sha/started_at/completed_at каждого job.
+
+В `production-producer-pin.json` перенести producer.source/runId/attempt/jobId из успешных API; buildId и manifest.bytes/sha256 — из исходных байтов manifest, одинаковых в двух ZIP; artifacts.package/evidence.id/name/sizeInBytes/digest — из финальных API (digest сохраняет префикс sha256:). Остальные поля шаблона, включая fullAcceptance:false, сохранить. BuildID брать у identity нового успешного запуска и окончательно сверить с обоими финальными manifest и тремя ABI. Отсутствующие IDs/размеры/хеши не заполнять до появления артефактов.
+
+Исходный disabled pin: 928 B, SHA256 `bcc5253beec17f5f4fa0cb1ae1be8679a9c4c4895e24e35387a5e1a851cb349e`. После заполнения заменить этот literal SHA также в `.github/workflows/mouse-android-home63.yml`; не вычислять expected digest из того же входа во время CI. Сначала existing pin_input/api_provenance и `python3 -B tools/test_home63_gecko_production.py -q`. Полный неизменённый receiver выполняется штатным source workflow с Temurin17 и github.token/actions:read; местный Java21 не удовлетворяет java17-javap-required. Всего receiver читает 11 API (7 первичных + 3 ABI artifacts + final run recheck), проверяет оба полных ZIP, Maven, AAR и равенство native bytes. Выходной каталог должен быть новым. Успешный приём продолжает штатную app-сборку и все24 native группы; источник/publisher ветки и Android62 feed дополнительно сверены неизменными 09.12.2026 около07:37 KRAT.
+
+
 ## 09.12.2026, 07:31 KRAT — исправлен новый отказ загрузки плагина
 
 Producer `9c0a92add069ea9ebc531a9e3cb36a0d2ed472fd`, tree `536445b29e09ee20a6e7e3787085450e881b5b50`, [run48196790059/1](https://github.com/jeep-jim/OSMINOG/actions/runs/48196790059) создан09.12.2026 в00:31:32UTC; при последнем чтении PENDING, ожидает освобождения прежней concurrency group. Remote bytes всех6 changed files сверены с reviewed candidate. Ещё нет successful engine или нового APK.
