@@ -54,6 +54,14 @@ jobs:
           MOUSE_GECKO_ORIGINAL_INPUTS: ${{ runner.temp }}/mouse-gecko-fat-original-inputs
           MOUSE_GECKO_INPUTS: ${{ runner.temp }}/mouse-gecko-production-inputs
         run: python3 -B tools/gecko-fat-package-diagnostic.py
+      - name: Retain the verified custom Gecko Maven package for test updates
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: mouse63-test-gecko-maven-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/mouse-gecko-fat-diagnostic-maven
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 14
       - name: Retain diagnostic logs
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
