@@ -89,8 +89,8 @@ def google_activation_case(popup, parent):
               'style': {'display': 'block', 'visibility': 'visible', 'opacity': '1', 'pointerEvents': 'auto', 'appRegion': 'drag'}}
     hit = {'found': True, 'ownedByCurrentProcess': True, 'ownerPID': pid, 'windowNumber': own, 'onScreen': True, 'alpha': 1, 'bounds': bounds}
     pointer = {'screenX': point['x'], 'screenY': point['y'], 'contentX': point['x'], 'contentY': point['y'], 'windowNumber': own,
-               'frontWindowNumber': own, 'pressedMouseButtons': 0, 'insideContent': True, 'hasHit': True,
-               'ancestors': [{'className': 'RenderWidgetHostViewCocoa', 'inMouseWindow': True}], 'windowServerOwn': hit, 'windowServerTarget': copy.deepcopy(hit)}
+               'frontWindowNumber': own, 'pressedMouseButtons': 0, 'insideContent': True, 'hasHit': False, 'hitTestFailed': False,
+               'ancestors': [], 'windowServerOwn': hit, 'windowServerTarget': copy.deepcopy(hit)}
     def state(at, activated):
         return {'at': at, 'bounds': copy.deepcopy(bounds), 'contentBounds': copy.deepcopy(bounds), 'zoom': 1,
                 'ownerVisible': True, 'ownerFocused': activated, 'popupFocused': not activated,
@@ -127,6 +127,10 @@ class PackagedGoogleEvidence(unittest.TestCase):
             lambda v: v.update(ownerWindowId=v['popupWindowId']), lambda v: v.update(popupWebContentsId=v['ownerWebContentsId']),
             lambda v: v['before']['native'].update(keyWindowNumber=v['ownerWindowNumber']),
             lambda v: v['atPointer']['native']['pointer'].update(frontWindowNumber=999),
+            lambda v: v['atPointer']['native']['pointer'].update(hasHit=True),
+            lambda v: v['atPointer']['native']['pointer'].update(hitTestFailed=True),
+            lambda v: v['atPointer']['native']['pointer'].pop('hitTestFailed'),
+            lambda v: v['atPointer']['native']['pointer'].update(ancestors=[{'className': 'RenderWidgetHostViewCocoa', 'inMouseWindow': True}]),
             lambda v: v['atPointer']['native']['pointer']['windowServerTarget'].update(ownerPID=999),
             lambda v: v['target'].update(interactive=True), lambda v: v['targetAtPointer']['bounds'].update(x=1),
             lambda v: v['atPointer']['bounds'].update(x=1), lambda v: v['after'].update(ownerFocused=False),

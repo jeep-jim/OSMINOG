@@ -120,7 +120,7 @@ async function returnFromOwnedGooglePopup({win,browser,popup,google,native,js,un
     keyWindowNumber:value.keyWindowNumber,modalWindowNumber:value.modalWindowNumber,attachedSheetWindowNumber:value.attachedSheetWindowNumber,
     pointer:pointer?{screenX:pointer.screenX,screenY:pointer.screenY,windowNumber:pointer.windowNumber,frontWindowNumber:pointer.frontWindowNumber,
      contentX:pointer.contentX,contentY:pointer.contentY,pressedMouseButtons:pointer.pressedMouseButtons,insideContent:pointer.insideContent,
-     hasHit:pointer.hasHit,ancestors:pointer.ancestors,windowServerOwn:pointer.windowServerOwn,windowServerTarget:pointer.windowServerTarget}:null}};
+     hasHit:pointer.hasHit,hitTestFailed:pointer.hitTestFailed===true,ancestors:pointer.ancestors,windowServerOwn:pointer.windowServerOwn,windowServerTarget:pointer.windowServerTarget}:null}};
  };
  const nativeOwner=value=>{assert.equal(value.native.pid,pid);assert.equal(value.native.attached,true);assert.equal(value.native.appActive,true);
   assert.equal(value.native.visible,true);assert.equal(value.native.modalWindowNumber,0);assert.equal(value.native.attachedSheetWindowNumber,0);};
@@ -159,8 +159,11 @@ async function returnFromOwnedGooglePopup({win,browser,popup,google,native,js,un
   assert.deepEqual(record.atPointer.contentBounds,b);assert.equal(record.atPointer.zoom,z);
   const pointer=record.atPointer.native.pointer;assert.equal(pointer.screenX,point.x);assert.equal(pointer.screenY,point.y);
   assert.equal(pointer.windowNumber,ownerNumber);assert.equal(pointer.frontWindowNumber,ownerNumber);assert.equal(pointer.pressedMouseButtons,0);
-  assert.equal(pointer.insideContent,true);assert.equal(pointer.hasHit,true);assert.ok(Array.isArray(pointer.ancestors)&&pointer.ancestors.length>0
-   &&pointer.ancestors.every(value=>value.inMouseWindow===true)&&pointer.ancestors.some(value=>value.className==='RenderWidgetHostViewCocoa'));
+  // The measured app-region:drag handle is a native nonclient surface:
+  // AppKit does not return a renderer hit there. Admit only that exact shape,
+  // with independent WindowServer ownership below; never call it a DOM hit.
+  assert.equal(pointer.insideContent,true);assert.equal(pointer.hitTestFailed,false);
+  assert.equal(pointer.hasHit,false);assert.deepEqual(pointer.ancestors,[]);
   for(const hit of [pointer.windowServerOwn,pointer.windowServerTarget]){assert.equal(hit.found,true);assert.equal(hit.ownedByCurrentProcess,true);
    assert.equal(hit.ownerPID,pid);assert.equal(hit.windowNumber,ownerNumber);assert.equal(hit.onScreen,true);assert.equal(hit.alpha,1);assert.deepEqual(hit.bounds,before.bounds);}
   assert.ok(Math.abs(pointer.contentX-record.target.point.x*z)<=1&&Math.abs(pointer.contentY-record.target.point.y*z)<=1);

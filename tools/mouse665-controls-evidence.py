@@ -817,11 +817,12 @@ def verify_google_popup_activation(popup, parent):
     pointer = value['atPointer']['native'].get('pointer', {})
     need(exact(pointer.get('screenX'), point['x']) and exact(pointer.get('screenY'), point['y'])
          and exact(pointer.get('windowNumber'), own) and exact(pointer.get('frontWindowNumber'), own)
-         and exact(pointer.get('pressedMouseButtons'), 0) and pointer.get('insideContent') is True and pointer.get('hasHit') is True,
+         and exact(pointer.get('pressedMouseButtons'), 0) and pointer.get('insideContent') is True,
          'Google activation actual OS point does not hit the owner')
-    ancestors = pointer.get('ancestors', [])
-    need(type(ancestors) is list and ancestors and all(row.get('inMouseWindow') is True for row in ancestors)
-         and any(row.get('className') == 'RenderWidgetHostViewCocoa' for row in ancestors), 'Google activation native hit left the shell')
+    # The exact measured app-region:drag handle is native nonclient chrome.
+    # Its nil AppKit hit is distinct from the later trusted renderer click.
+    need(pointer.get('hitTestFailed') is False and pointer.get('hasHit') is False
+         and exact(pointer.get('ancestors'), []), 'Google activation was not the verified native drag surface')
     for name in ('windowServerOwn', 'windowServerTarget'):
         hit = pointer.get(name, {})
         need(hit.get('found') is True and hit.get('ownedByCurrentProcess') is True and hit.get('onScreen') is True

@@ -317,10 +317,10 @@ function popupActivationHost(mode='normal'){
  const target={selector:'.toolbar .mouse-window-drag-handle',count:1,tag:'DIV',connected:true,children:0,interactive:false,exactHit:true,visibility:'visible',
   viewport:{width:1024,height:677},bounds:{x:870,y:7,width:26,height:26},point:{x:883,y:20},style:{display:'block',visibility:'visible',opacity:'1',pointerEvents:'auto',appRegion:'drag'}};
  const native={
-  testWindowPresentation(){const owner={found:true,ownedByCurrentProcess:true,ownerPID:pid,windowNumber:209,onScreen:true,alpha:1,bounds:copy(bounds)};
+  testWindowPresentation(){const owner={found:true,ownedByCurrentProcess:true,ownerPID:pid,windowNumber:209,onScreen:true,alpha:1,bounds:copy(bounds)},dragPoint=point.x===target.point.x&&point.y===target.point.y+31;
    return{pid:mode==='foreign-pid'?pid+1:pid,attached:true,appActive:true,visible:true,keyWindow:focused,keyWindowNumber:focused?209:263,modalWindowNumber:0,attachedSheetWindowNumber:0,
-    pointer:{screenX:point.x,screenY:point.y,windowNumber:209,frontWindowNumber:mode==='wrong-hit'?999:209,contentX:point.x,contentY:point.y-31,pressedMouseButtons:0,insideContent:true,hasHit:true,
-     ancestors:[{className:'RenderWidgetHostViewCocoa',inMouseWindow:true}],windowServerOwn:owner,windowServerTarget:{...owner,windowNumber:mode==='wrong-hit'?999:209}}};},
+    pointer:{screenX:point.x,screenY:point.y,windowNumber:209,frontWindowNumber:mode==='wrong-hit'?999:209,contentX:point.x,contentY:point.y-31,pressedMouseButtons:0,insideContent:true,hasHit:!dragPoint||mode==='drag-renderer-hit',hitTestFailed:dragPoint&&mode==='hit-test-failed',
+     ancestors:dragPoint&&mode!=='drag-renderer-hit'&&mode!=='drag-foreign-path'?[]:[{className:'RenderWidgetHostViewCocoa',inMouseWindow:mode!=='drag-foreign-path'}],windowServerOwn:owner,windowServerTarget:{...owner,windowNumber:mode==='wrong-hit'?999:209}}};},
   testPointer(x,y){posts.push({kind:'pointer',x,y,at:clock});point={x,y};moves=[focused?{type:'pointermove',at:clock,trusted:true,matches:true,x,y:y-31}:
    {type:'pointermove',at:clock,trusted:true,matches:false,x:111,y:663}];return{warpResult:0,postAccess:true};},
   testClick(x,y){posts.push({kind:'click',x,y,at:clock});
@@ -361,6 +361,7 @@ test('owned Google popup uses one inert native activation then the unchanged tru
  const {returnFromOwnedGooglePopup}=require('./mouse-665-extensions-smoke.cjs').fixtures,host=popupActivationHost();
  const click=await returnFromOwnedGooglePopup(host.ctx),record=host.google.popup.activation;
  assert.equal(record.passed,true);assert.equal(record.trustedDOMClaim,false);assert.equal(record.click.trustedDOMClaim,false);
+ assert.equal(record.atPointer.native.pointer.insideContent,true);assert.equal(record.atPointer.native.pointer.hasHit,false);assert.deepEqual(record.atPointer.native.pointer.ancestors,[]);
  assert.equal(record.deadlineAt-record.startedAt,12000);assert.equal(record.observersInstalled,4);assert.equal(record.observersRemoved,4);
  assert.deepEqual(record.events.map(row=>row.type),['owner-focus','popup-blur','popup-contents-destroyed','popup-closed']);
  assert.deepEqual(host.posts.filter(row=>row.kind==='click').map(row=>({x:row.x,y:row.y})),[{x:883,y:51},{x:61,y:694}]);
@@ -372,7 +373,7 @@ test('owned Google popup uses one inert native activation then the unchanged tru
 
 test('owned Google popup refuses foreign child, native PID, covered handle and stale geometry before activation',async()=>{
  const {returnFromOwnedGooglePopup}=require('./mouse-665-extensions-smoke.cjs').fixtures;
- for(const mode of ['foreign-child','foreign-pid','wrong-hit','stale-handle','moved-native-window']){
+ for(const mode of ['foreign-child','foreign-pid','wrong-hit','stale-handle','moved-native-window','drag-renderer-hit','hit-test-failed','drag-foreign-path']){
   const host=popupActivationHost(mode);await assert.rejects(returnFromOwnedGooglePopup(host.ctx),assert.AssertionError);
   assert.equal(host.posts.filter(row=>row.kind==='click').length,0,mode);assert.equal(host.ledger.length,0,mode);
   assert.equal(host.google.popup.activation.passed,false);assert.equal(host.google.popup.activation.observersRemoved,host.google.popup.activation.observersInstalled);
