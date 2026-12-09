@@ -35,7 +35,7 @@ jobs:
         run: |
           python3 -B tools/receive-gecko-production.py \
             --pin "$GITHUB_WORKSPACE/desktop/home-android/gecko-rgba/production-producer-pin.json" \
-            --pin-sha256 bcc5253beec17f5f4fa0cb1ae1be8679a9c4c4895e24e35387a5e1a851cb349e \
+            --pin-sha256 1ed378ae0d151f040fe2a3a9425536c037b816697a547f6a9a4f035dd521d33b \
             --output-root "$RUNNER_TEMP/mouse-gecko-production"
           python3 -B - <<'PYCODE'
           import hashlib, os, re

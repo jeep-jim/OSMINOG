@@ -2,6 +2,7 @@
 """Receive a byte-pinned complete production Gecko candidate; no runtime or release acceptance claim."""
 
 import argparse
+import contextlib
 import datetime as dt
 import hashlib
 import json
@@ -26,7 +27,7 @@ REPOSITORY = "jeep-jim/OSMINOG"
 WORKFLOW = ".github/workflows/mouse-android63-gecko-production.yml"
 UPSTREAM = "9c70d5d48c866afc2e581d6b7ff6de98a1371d99"
 UPSTREAM_TREE = "2fb72f4dc9e429ee2d51f5879021cf6555a60291"
-PATCH = "104474c318a89fcab57f6bdb0eb5e23b96dfac8b168b2b33f9eb3cede318acc5"
+PATCH = "b8f6b1beb16b78923b3718018c28015f59b5409cfdc376f412c14316d46696a6"
 HEADER = "f8dbd4a2d212a67f6eea2aec52e5f499df2fcbbbec95f2ef9e3025a24e5cbcc2"
 GIB = 1024 ** 3
 MIB = 1024 ** 2
@@ -38,6 +39,9 @@ SHA_RE = re.compile(r"[0-9a-f]{64}\Z")
 REL_RE = re.compile(r"[A-Za-z0-9._/-]+\Z")
 COORD_RE = re.compile(r"[A-Za-z0-9_][A-Za-z0-9_.-]*\Z")
 PHASE = "initialization"
+LICENSE_PAGE = "chrome/toolkit/content/global/license.html"
+MAX_LICENSE_PAGE = 2 * MIB
+MAX_OMNI = 256 * MIB
 
 
 class Refusal(Exception):
@@ -67,6 +71,25 @@ def relative(value):
 def record_valid(value, maximum=MAX_EXPANDED, positive=False):
     return (isinstance(value, dict) and integer(value.get("bytes"), maximum, positive)
             and sha(value.get("sha256")))
+
+
+def license_page_record(value, final=False):
+    keys = {"path", "bytes", "sha256"}
+    if final:
+        keys.update(("allNativeInputsMatch", "finalMatchesNative"))
+    require(isinstance(value, dict) and set(value) == keys
+            and value.get("path") == LICENSE_PAGE
+            and record_valid(value, MAX_LICENSE_PAGE, True), "license-page-record")
+    if final:
+        require(value["allNativeInputsMatch"] is True and value["finalMatchesNative"] is True,
+                "complete-native-license-preservation-required")
+    return {key: value[key] for key in ("path", "bytes", "sha256")}
+
+
+def check_abi_license_binding(final, linked, original):
+    expected = license_page_record(final, final=True)
+    require(license_page_record(linked) == license_page_record(original) == expected,
+            "abi-license-page-binding-differs")
 
 
 def unique_object(pairs):
@@ -380,6 +403,141 @@ def open_zip(path, maximum_files):
     return zipfile.ZipFile(path)
 
 
+@contextlib.contextmanager
+def open_license_omni(path, work, budget):
+    """Read Mozilla's optimized layout without weakening ordinary archive checks.
+
+    Validate the original duplicated directory/EOCD and every local range before
+    appending a temporary standard directory view for Python's zip reader.
+    Original member offsets and bytes are retained; the view is never published.
+    """
+    size = regular(path).st_size
+    require(22 <= size <= MAX_OMNI, "license-omni-container-bound")
+    with path.open("rb") as stream:
+        stream.seek(max(0, size - 65557))
+        tail = stream.read(65557)
+        offset = tail.rfind(b"PK\x05\x06")
+        require(offset >= 0 and offset + 22 <= len(tail), "license-omni-end-record")
+        end = struct.unpack_from("<4s4H2LH", tail, offset)
+        end_at = size - len(tail) + offset
+        require(offset + 22 + end[7] == len(tail), "license-omni-trailing-data")
+        optimized = end[6] == 4 and end[6] + end[5] != end_at
+        if not optimized:
+            with open_zip(path, 20000) as archive:
+                yield archive
+            return
+        require(end[1] == end[2] == 0 and end[3] == end[4]
+                and 0 < end[4] <= 20000 and 0 < end[5] <= 16 * MIB and end[7] == 0,
+                "license-omni-optimized-counts")
+        lower, upper = 4 + end[5] + 22, end_at
+        require(lower < upper, "license-omni-local-bounds")
+        stream.seek(4 + end[5])
+        require(stream.read(22) == struct.pack("<4s4H2LH", *end), "license-omni-end-copy")
+        stream.seek(0)
+        require(lower <= struct.unpack("<L", stream.read(4))[0] <= upper,
+                "license-omni-preload-bound")
+        stream.seek(upper - 20)
+        require(stream.read(4) != b"PK\x06\x07", "license-omni-zip64-refused")
+        stream.seek(4)
+        central = stream.read(end[5])
+        require(len(central) == end[5], "license-omni-central-truncated")
+        cursor, expanded, ranges, mapping = 0, 0, [], []
+        for _ in range(end[4]):
+            budget.check()
+            require(cursor + 46 <= len(central), "license-omni-central-entry")
+            row = struct.unpack_from("<4s6H3L5H2L", central, cursor)
+            (magic, _, needed, flags, method, _, _, crc, compressed, unpacked,
+             name_size, extra_size, comment_size, disk, _, _, local_at) = row
+            next_at = cursor + 46 + name_size + extra_size + comment_size
+            require(magic == b"PK\x01\x02" and needed < 45 and disk == 0
+                    and not flags & ~0x080E and method in (0, 8)
+                    and 0 < name_size <= 1024 and next_at <= len(central)
+                    and compressed <= MAX_OMNI and unpacked <= MAX_OMNI
+                    and (method != 0 or compressed == unpacked), "license-omni-entry-policy")
+            name = central[cursor + 46:cursor + 46 + name_size]
+            extra = central[cursor + 46 + name_size:cursor + 46 + name_size + extra_size]
+            position = 0
+            while position < len(extra):
+                require(position + 4 <= len(extra), "license-omni-extra-truncated")
+                kind, length = struct.unpack_from("<HH", extra, position)
+                require(kind != 1 and position + 4 + length <= len(extra), "license-omni-zip64-extra")
+                position += 4 + length
+            expanded += unpacked
+            require(expanded <= 512 * MIB and lower <= local_at < upper,
+                    "license-omni-expanded-or-offset")
+            stream.seek(local_at)
+            raw = stream.read(30)
+            require(len(raw) == 30, "license-omni-local-truncated")
+            local = struct.unpack("<4s5H3L2H", raw)
+            require(local[0] == b"PK\x03\x04" and local[2] == flags and local[3] == method
+                    and local[9] == name_size and local_at + 30 + name_size + local[10] <= upper,
+                    "license-omni-local-header")
+            require(stream.read(name_size) == name, "license-omni-local-name")
+            extra = stream.read(local[10]); position = 0
+            while position < len(extra):
+                require(position + 4 <= len(extra), "license-omni-extra-truncated")
+                kind, length = struct.unpack_from("<HH", extra, position)
+                require(kind != 1 and position + 4 + length <= len(extra), "license-omni-zip64-extra")
+                position += 4 + length
+            data_end = local_at + 30 + name_size + local[10] + compressed
+            require(data_end <= upper, "license-omni-data-range")
+            if flags & 8:
+                require(local[6] in (0, crc) and local[7] in (0, compressed)
+                        and local[8] in (0, unpacked), "license-omni-descriptor-sizes")
+                stream.seek(data_end)
+                descriptor = stream.read(min(16, upper - data_end))
+                expected = struct.pack("<3L", crc, compressed, unpacked)
+                if descriptor.startswith(b"PK\x07\x08" + expected):
+                    data_end += 16
+                else:
+                    require(descriptor.startswith(expected), "license-omni-descriptor")
+                    data_end += 12
+            else:
+                require(local[6:9] == (crc, compressed, unpacked), "license-omni-local-sizes")
+            ranges.append((local_at, data_end))
+            mapping.append((local_at, unpacked, compressed))
+            cursor = next_at
+        require(cursor == len(central), "license-omni-central-tail")
+        ranges.sort()
+        require(all(a[1] <= b[0] for a, b in zip(ranges, ranges[1:])), "license-omni-overlap")
+    with tempfile.TemporaryDirectory(prefix="license-omni-view-", dir=work) as temporary:
+        view = Path(temporary) / "omni.zip"
+        free_space(work, size + len(central) + 22)
+        with path.open("rb") as source, view.open("xb") as output:
+            count = 0
+            while chunk := source.read(CHUNK):
+                budget.check(); count += len(chunk)
+                require(count <= size, "license-omni-grew")
+                output.write(chunk)
+            require(count == size, "license-omni-truncated")
+            output.write(central)
+            adjusted = list(end); adjusted[6] = size
+            output.write(struct.pack("<4s4H2LH", *adjusted))
+        with open_zip(view, 20000) as archive:
+            require([(i.header_offset, i.file_size, i.compress_size) for i in archive.infolist()] == mapping,
+                    "license-omni-reader-mapping")
+            yield archive
+
+
+def verify_license_page(omni, declared, inspection, budget):
+    expected = license_page_record(declared, final=True)
+    with open_license_omni(omni, inspection, budget) as archive:
+        entries, _ = zip_members(archive, 20000, 512 * MIB, MAX_OMNI)
+        require(LICENSE_PAGE in entries, "complete-license-page-missing")
+        entry = entries[LICENSE_PAGE]
+        require(0 < entry.file_size <= MAX_LICENSE_PAGE, "license-page-bound")
+        digest, size = hashlib.sha256(), 0
+        with archive.open(entry) as stream:
+            while chunk := stream.read(CHUNK):
+                budget.check(); size += len(chunk)
+                require(size <= entry.file_size, "license-page-overrun")
+                digest.update(chunk)
+        actual = {"path": LICENSE_PAGE, "bytes": size, "sha256": digest.hexdigest()}
+        require(size == entry.file_size and actual == expected, "final-license-page-differs-from-native-inputs")
+    return {**actual, "allNativeInputsMatch": True, "finalMatchesNative": True,
+            "actualHtmlReadAndCrcVerified": True}
+
+
 def extract_zip(archive_path, target, budget, maximum_files=8192):
     budget.phase("extract-" + target.name, 300)
     require(not target.exists(), "fresh-extraction-required")
@@ -606,6 +764,7 @@ def check_manifest(pin, package, evidence, package_files, evidence_files, client
             and value.get("referenceAarSha256") == REFERENCE
             and isinstance(value.get("nativeAbis"), list) and len(value["nativeAbis"]) == 3
             and set(value["nativeAbis"]) == set(ABIS), "production-manifest-scope")
+    license_page_record(value.get("licensePage"), final=True)
     phase_results(value.get("phaseResults"))
     resolved_configuration(value.get("resolvedConfig"), False)
     packaging = value.get("packaging")
@@ -655,6 +814,7 @@ def check_manifest(pin, package, evidence, package_files, evidence_files, client
                 and sha(original.get("sharedConfigSha256")) and original.get("targetMaven") == row["targetMaven"]
                 and isinstance(original.get("maven"), dict) and original["maven"].get("aar") == row["aar"]["path"],
                 "original-abi-manifest-contract")
+        check_abi_license_binding(value["licensePage"], row.get("licensePage"), original.get("licensePage"))
         phase_results(original.get("phaseResults"))
         resolved_configuration(original.get("resolvedConfig"), True)
         original_files = exact_inventory(original["maven"].get("files"), 4096)
@@ -772,6 +932,7 @@ def verify_whole_aar(package, manifest, inspection, budget):
                 and row["name"] not in expected, "aar-member-record")
         expected[row["name"]] = {k: row[k] for k in ("bytes", "sha256")}
     actual = {}; native = {}; classes = None
+    inspection.mkdir()
     with open_zip(package / manifest["maven"]["aar"], 20000) as archive:
         entries, _ = zip_members(archive, 20000, 8 * GIB, 2 * GIB)
         require(set(entries) == set(expected)
@@ -794,7 +955,19 @@ def verify_whole_aar(package, manifest, inspection, budget):
                 and all("jni/" + abi + "/libxul.so" in native for abi in ABIS), "all-three-engine-abis-required")
         require(entries["classes.jar"].file_size <= 32 * MIB, "classes-jar-bound")
         classes = archive.read(entries["classes.jar"])
-    inspection.mkdir()
+        require(0 < entries["assets/omni.ja"].file_size <= MAX_OMNI, "license-omni-container-bound")
+        with tempfile.TemporaryDirectory(prefix="license-page-", dir=inspection) as temporary:
+            temporary = Path(temporary); omni = temporary / "omni.ja"
+            free_space(temporary, entries["assets/omni.ja"].file_size)
+            size, digest = 0, hashlib.sha256()
+            with archive.open(entries["assets/omni.ja"]) as stream, omni.open("xb") as output:
+                while chunk := stream.read(CHUNK):
+                    budget.check(); size += len(chunk)
+                    require(size <= MAX_OMNI, "license-omni-copy-bound")
+                    output.write(chunk); digest.update(chunk)
+            require({"bytes": size, "sha256": digest.hexdigest()} == actual["assets/omni.ja"],
+                    "license-omni-original-byte-binding")
+            license_page = verify_license_page(omni, manifest.get("licensePage"), temporary, budget)
     jar = inspection / "classes.jar"; write_new(jar, classes)
     class_name = "org/mozilla/geckoview/BuildConfig.class"
     with open_zip(jar, 20000) as archive:
@@ -837,6 +1010,7 @@ def verify_whole_aar(package, manifest, inspection, budget):
     public_constants = inspection / "BuildConfig.public-constants.json"
     write_new(public_constants, json_bytes(observed))
     return {"nativeMembers": native, "aarMemberCount": len(actual), "allMemberCrcAndSha256Verified": True,
+            "licensePage": license_page,
             "buildConfig": observed, "classesJar": actual["classes.jar"],
             "javapVersion": version.stdout.decode("ascii").strip(), "javapOutput": disassembly_record,
             "publicConstants": file_record(public_constants, budget),

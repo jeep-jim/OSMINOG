@@ -11,6 +11,7 @@ import tempfile
 import types
 import unittest
 from unittest import mock
+import warnings
 import zipfile
 
 
@@ -51,6 +52,32 @@ def zip_bytes(files):
     with zipfile.ZipFile(out, "w", zipfile.ZIP_DEFLATED) as archive:
         for name, raw in files.items(): archive.writestr(name, raw)
     return out.getvalue()
+
+
+def license_record(raw, final=False):
+    value = {"path": receiver.LICENSE_PAGE, **record(raw)}
+    if final:
+        value.update(allNativeInputsMatch=True, finalMatchesNative=True)
+    return value
+
+
+def optimized_zip(raw):
+    """Synthetic fixture with Mozilla's duplicated directory/EOCD layout."""
+    end_at = raw.rfind(b"PK\x05\x06")
+    end = list(struct.unpack_from("<4s4H2LH", raw, end_at))
+    central = bytearray(raw[end[6]:end_at])
+    local = raw[:end[6]]
+    lower = 4 + len(central) + 22
+    cursor = 0
+    for _ in range(end[4]):
+        offset = struct.unpack_from("<L", central, cursor + 42)[0]
+        struct.pack_into("<L", central, cursor + 42, lower + offset)
+        sizes = struct.unpack_from("<3H", central, cursor + 28)
+        cursor += 46 + sum(sizes)
+    assert cursor == len(central)
+    end[6] = 4
+    encoded = struct.pack("<4s4H2LH", *end)
+    return struct.pack("<L", lower + len(local)) + central + encoded + local + encoded
 
 
 class ProductionContractTests(unittest.TestCase):
@@ -139,10 +166,13 @@ class ProductionContractTests(unittest.TestCase):
 
     def test_only_public_whitelist_survives_javap_and_temp_is_cleaned(self):
         jar = zip_bytes({"org/mozilla/geckoview/BuildConfig.class": b"\xca\xfe\xba\xbe" + b"\0" * 16})
-        files = {"classes.jar": jar, "AndroidManifest.xml": b"<manifest/>", "assets/omni.ja": b"synthetic"}
+        license_html = b"<html>synthetic common native notices</html>"
+        files = {"classes.jar": jar, "AndroidManifest.xml": b"<manifest/>",
+                 "assets/omni.ja": optimized_zip(zip_bytes({receiver.LICENSE_PAGE: license_html}))}
         files.update({"jni/" + abi + "/libxul.so": elf(abi) for abi in receiver.ABIS})
         aar = self.root / "candidate.aar"; aar.write_bytes(zip_bytes(files))
         manifest = {"buildId": "20261208120000", "maven": {"aar": aar.name},
+                    "licensePage": license_record(license_html, final=True),
                     "aarMembers": [{"name": name, **record(raw)} for name, raw in files.items()]}
         constants = {"MOZ_APP_BUILDID": manifest["buildId"], "MOZILLA_VERSION": "161.0",
                      "MOZ_APP_VERSION": "161.0", "GRE_MILESTONE": "161.0", "MIN_SDK_VERSION": 26,
@@ -163,9 +193,97 @@ class ProductionContractTests(unittest.TestCase):
             result = receiver.verify_whole_aar(self.root, manifest, inspection, receiver.Budget(30))
         self.assertEqual(result["buildConfig"], constants)
         self.assertIs(result["rawDecodedOutputRetained"], False)
+        self.assertEqual({key: result["licensePage"][key] for key in ("path", "bytes", "sha256")},
+                         license_record(license_html))
+        self.assertIs(result["licensePage"]["actualHtmlReadAndCrcVerified"], True)
         self.assertFalse(list(inspection.rglob("*.javap.txt")))
         self.assertFalse(list(inspection.glob("public-constants-*")))
+        self.assertFalse(list(inspection.glob("license-page-*")))
         self.assertNotIn("MARKER_DO_NOT_RETAIN", (inspection / "BuildConfig.public-constants.json").read_text())
+
+    def test_common_license_records_refuse_missing_input_drift_and_truthy_flags(self):
+        original = license_record(b"synthetic common native notices")
+        final = license_record(b"synthetic common native notices", final=True)
+        for abi in receiver.ABIS:
+            receiver.check_abi_license_binding(final, dict(original), dict(original))
+            for key, value in (("path", "chrome/other.html"), ("bytes", original["bytes"] + 1),
+                               ("sha256", "0" * 64)):
+                for position in ("linked", "original"):
+                    linked, source = dict(original), dict(original)
+                    (linked if position == "linked" else source)[key] = value
+                    with self.subTest(abi=abi, field=key, position=position), self.assertRaises(receiver.Refusal):
+                        receiver.check_abi_license_binding(final, linked, source)
+        for linked, source in ((None, original), (original, None),
+                               ({**original, "unexpected": True}, original)):
+            with self.assertRaises(receiver.Refusal):
+                receiver.check_abi_license_binding(final, linked, source)
+        for key in ("allNativeInputsMatch", "finalMatchesNative"):
+            for value in (None, False, "true", 1):
+                with self.subTest(key=key, value=value), self.assertRaises(receiver.Refusal):
+                    receiver.check_abi_license_binding({**final, key: value}, original, original)
+
+    def test_actual_license_bytes_read_from_standard_and_optimized_omni(self):
+        raw = b"<html>synthetic libyuv and ONNX notices</html>"
+        source = zip_bytes({receiver.LICENSE_PAGE: raw, "chrome/unrelated.txt": b"retained"})
+        for name, data in (("standard", source), ("optimized", optimized_zip(source))):
+            path = self.root / (name + ".ja"); path.write_bytes(data)
+            result = receiver.verify_license_page(path, license_record(raw, True), self.root, receiver.Budget(20))
+            self.assertEqual(result["sha256"], hashlib.sha256(raw).hexdigest())
+            self.assertIs(result["actualHtmlReadAndCrcVerified"], True)
+        self.assertFalse(list(self.root.glob("license-omni-view-*")))
+
+    def test_missing_changed_duplicate_and_unsafe_license_archives_refused(self):
+        raw = b"synthetic complete notices"
+        out = io.BytesIO()
+        with warnings.catch_warnings():
+            warnings.simplefilter("ignore", UserWarning)
+            with zipfile.ZipFile(out, "w", zipfile.ZIP_STORED) as archive:
+                archive.writestr(receiver.LICENSE_PAGE, raw)
+                archive.writestr(receiver.LICENSE_PAGE, raw)
+        cases = {
+            "missing": zip_bytes({"chrome/other.html": raw}),
+            "changed": zip_bytes({receiver.LICENSE_PAGE: raw + b" altered"}),
+            "duplicate": out.getvalue(),
+            "unsafe": zip_bytes({receiver.LICENSE_PAGE: raw, "../escape": b"no"}),
+            "oversize": zip_bytes({receiver.LICENSE_PAGE: b"x" * (receiver.MAX_LICENSE_PAGE + 1)}),
+        }
+        for name, data in cases.items():
+            for layout, payload in (("standard", data), ("optimized", optimized_zip(data))):
+                path = self.root / (name + "-" + layout + ".ja"); path.write_bytes(payload)
+                with self.subTest(case=name, layout=layout), self.assertRaises(receiver.Refusal):
+                    receiver.verify_license_page(path, license_record(raw, True), self.root, receiver.Budget(20))
+        self.assertFalse(list(self.root.glob("license-omni-view-*")))
+
+    def test_optimized_omni_original_directory_and_local_ranges_are_required(self):
+        raw = b"synthetic complete notices"
+        source = optimized_zip(zip_bytes({receiver.LICENSE_PAGE: raw, "chrome/second.txt": b"other"}))
+        end_at = len(source) - 22
+        end = struct.unpack_from("<4s4H2LH", source, end_at)
+        damaged = {}
+        value = bytearray(source); value[4 + end[5] + 20] ^= 1; damaged["end-copy"] = value
+        value = bytearray(source); struct.pack_into("<L", value, 0, 0); damaged["preload"] = value
+        value = bytearray(source); struct.pack_into("<L", value, 4 + 42, 4); damaged["central-local-offset"] = value
+        first_local = struct.unpack_from("<L", source, 4 + 42)[0]
+        value = bytearray(source); value[first_local] = 0; damaged["local-magic"] = value
+        for name, data in damaged.items():
+            path = self.root / (name + ".ja"); path.write_bytes(data)
+            with self.subTest(case=name), self.assertRaises(receiver.Refusal):
+                receiver.verify_license_page(path, license_record(raw, True), self.root, receiver.Budget(20))
+        self.assertFalse(list(self.root.glob("license-omni-view-*")))
+
+    def test_license_crc_is_checked_and_temporary_read_view_is_removed_after_refusal(self):
+        raw = b"synthetic complete notices"
+        out = io.BytesIO()
+        with zipfile.ZipFile(out, "w", zipfile.ZIP_STORED) as archive:
+            archive.writestr(receiver.LICENSE_PAGE, raw)
+        data = bytearray(optimized_zip(out.getvalue()))
+        local_at = struct.unpack_from("<L", data, 4 + 42)[0]
+        name_size, extra_size = struct.unpack_from("<2H", data, local_at + 26)
+        data[local_at + 30 + name_size + extra_size] ^= 1
+        path = self.root / "crc.ja"; path.write_bytes(data)
+        with self.assertRaises(zipfile.BadZipFile):
+            receiver.verify_license_page(path, license_record(raw, True), self.root, receiver.Budget(20))
+        self.assertFalse(list(self.root.glob("license-omni-view-*")))
 
     def test_changed_bundle_hash_refuses_before_avd_and_saves_failure(self):
         directory = self.root / "bundle"; directory.mkdir()
