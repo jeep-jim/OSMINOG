@@ -2,7 +2,7 @@
 
 09.12.2026 KRAT. **Поручение65: сохранять вход/страницы/пароли; исправить fullscreen, вкладки, превью, жесты и Дом; раздельные температуры; убрать счётчик блокнота; граница «+»; свайп — в свою комнату; постоянная кнопка плагинов и Google Переводчик по умолчанию; фон активной вкладки — цвет сайта; выпустить Mac→Windows.** [Задача65](docs/desktop/2026-12-08-mouse665-session-vault-fullscreen.md). Публичные Mac64/Win56 сохранены; отдельный Windows64 не публиковать.
 
-- Mac65 Source35 `1f9def1a`/[48308085385/1](https://github.com/jeep-jim/OSMINOG/actions/runs/48308085385) FAILURE: UI12 — PNG decoder; controls14 — resize Google; owner18 — Норка195.2>150мс. Оба64→65 PASS. Source36 готовится; pin NOT_READY.
+- Mac65 Source36 `562be098`/[48316587656/1](https://github.com/jeep-jim/OSMINOG/actions/runs/48316587656) IN_PROGRESS: подготовка скрытой Норки во время ACK, BGRA и popup resize. Source35 FAILURE сохранён; оба64→65 PASS. Pin NOT_READY.
 
 **Опубликованный Mac64 и сохранённая подготовка Windows64.** [Mac: изменения и проверки](docs/desktop/2026-12-07-macos-colors-capture-extensions.md), [audit](docs/desktop/evidence/mouse664-macos-publication.json), [Windows: перенос и история](docs/desktop/2026-12-07-windows64-parity.md).
 
