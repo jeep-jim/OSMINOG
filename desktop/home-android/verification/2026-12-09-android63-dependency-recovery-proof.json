@@ -837,6 +837,863 @@
     },
     "releaseGatesUnchanged": true,
     "recoveryDecision": "All five current-attempt jobs including three native ABIs and package must succeed with one recipeCommit/runId/attempt/common BuildID and original verified artifacts. No cross-cohort ABI reuse.",
-    "next": "Verify actual cache restore/preflight and the complete current production cohort, then canonical25, exact APK signing, signed662→663 data-preserving upgrade, sealed publication and public full byte checks."
+    "next": "Verify actual cache restore/preflight and the complete current production cohort, then canonical25, exact APK signing, signed662→663 data-preserving upgrade, sealed publication and public full byte checks.",
+    "actualPrebuildFollowup": {
+      "verifiedAtUtc": "2026-12-09 12:07:18 UTC",
+      "rootReview": {
+        "schema": "mouse-android63-production18-prebuild-root-review/v1",
+        "recordedAtUtc": "2026-12-09T12:05:17.321121+00:00",
+        "source": "9afdcadfb26814a6bb33c7275e4418397328026d",
+        "runId": 48295974762,
+        "attempt": 1,
+        "buildId": "20261209115512",
+        "abis": {
+          "armeabi-v7a": {
+            "artifact": {
+              "id": 16280743107,
+              "name": "mouse-gecko161-rgba-prebuild-armeabi-v7a-48295974762-1",
+              "size_in_bytes": 112123,
+              "digest": "sha256:b035b1c6b1a5ce78cb6ab9b237eb4bb5a0300a68881353c9f87f7c830490ba06",
+              "created_at": "2026-12-09T12:02:47Z",
+              "workflow_run": {
+                "id": 48295974762,
+                "repository_id": 1345931696,
+                "head_repository_id": 1345931696,
+                "head_branch": "mouse/android63-gecko-production",
+                "head_sha": "9afdcadfb26814a6bb33c7275e4418397328026d"
+              }
+            },
+            "jobId": 148276344334,
+            "identity": {
+              "recipeCommit": "9afdcadfb26814a6bb33c7275e4418397328026d",
+              "runId": 48295974762,
+              "attempt": 1,
+              "job": "native_armv7",
+              "workflowPath": ".github/workflows/mouse-android63-gecko-production.yml",
+              "upstreamCommit": "9c70d5d48c866afc2e581d6b7ff6de98a1371d99",
+              "upstreamTree": "2fb72f4dc9e429ee2d51f5879021cf6555a60291",
+              "patchSha256": "b8f6b1beb16b78923b3718018c28015f59b5409cfdc376f412c14316d46696a6",
+              "buildId": "20261209115512",
+              "sharedConfigSha256": "f297396aaecd68a7c1f89860d01b4824519e5eac9509c9c103b25764f73e9806",
+              "abi": "armeabi-v7a",
+              "compiled": false,
+              "releaseCandidate": true,
+              "fullAcceptance": false,
+              "recipeFiles": {
+                "build-checkpoint.py": {
+                  "bytes": 17211,
+                  "sha256": "0ad04e3cc79cc6d012e318650990c69ab2ac85210d6f1b7697dbba1d275649f4"
+                },
+                "common.mozconfig": {
+                  "bytes": 1155,
+                  "sha256": "f297396aaecd68a7c1f89860d01b4824519e5eac9509c9c103b25764f73e9806"
+                },
+                "fat.mozconfig": {
+                  "bytes": 843,
+                  "sha256": "d31a6d845942454f9f30929f525b70a855b25c763de4164a6ac0641f50dd1a05"
+                },
+                "helpers-skia-rgba-android-licenses.patch": {
+                  "bytes": 10760,
+                  "sha256": "b8f6b1beb16b78923b3718018c28015f59b5409cfdc376f412c14316d46696a6"
+                },
+                "helpers-skia-rgba.patch": {
+                  "bytes": 595,
+                  "sha256": "104474c318a89fcab57f6bdb0eb5e23b96dfac8b168b2b33f9eb3cede318acc5"
+                },
+                "kotlin-marker.init.gradle": {
+                  "bytes": 3798,
+                  "sha256": "effc441b19f8a45ab712755ca62f958a504c44cb9f74e11ca7f093d45533d273"
+                },
+                "native.mozconfig": {
+                  "bytes": 481,
+                  "sha256": "9367086116f3d532dcd2ab6d6ec5c614a84a6a2d985937c94cadee04b09dd40e"
+                },
+                "produce.py": {
+                  "bytes": 61172,
+                  "sha256": "6de3349bbb84a71c3b770e96a98f449d296a22a7479c57813c46acd99c2a917c"
+                },
+                "production.init.gradle": {
+                  "bytes": 5656,
+                  "sha256": "d0040a46a63992bf77c3db61636c1a4e835157a1a8c0e07153f932fe51fbf87c"
+                },
+                "reference-inspector.py": {
+                  "bytes": 30129,
+                  "sha256": "8943dfb7f35e2fc62803cfa75cd66bcabe9f933cdd50aad1e311decf28d9a564"
+                },
+                "reference-public-baseline.json": {
+                  "bytes": 4769,
+                  "sha256": "1f5f54296210328b28f80ab7dfeb677a1edc4c81c9771dc8de781d893bf8d30e"
+                }
+              }
+            },
+            "zipCrcVerified": true,
+            "memberCount": 30,
+            "memberInventory": {
+              "applied-source.diff": {
+                "bytes": 10778,
+                "sha256": "3d58b751d6f502816c52a408af08d5f8505797e1c2c5c0136149116dd3f6414f"
+              },
+              "bootstrap.log": {
+                "bytes": 28981,
+                "sha256": "5541093c345b464a5dde62440a14f0726e306f8550d95b9091194eb949c88260"
+              },
+              "buildid-generator.log": {
+                "bytes": 35,
+                "sha256": "28ccc09748c2c11b578e8a51c11df97cd1a0a9dfe365c61d058081a9f0a7d98d"
+              },
+              "configure.log": {
+                "bytes": 17157,
+                "sha256": "b8e5c9be8f521335c8d9c41545b784af86b8b31759008d5d54744c3eb90ecaa6"
+              },
+              "dependency-preflight-attempt-1.log": {
+                "bytes": 834065,
+                "sha256": "79b19dc2c82fb39d79ca0641d923c5aaeaf4666ac2cb53f89db18ac2b0271e61"
+              },
+              "git-checkout.log": {
+                "bytes": 87,
+                "sha256": "b8ed05c3fc21b27abd39f99a3f9268fa1d691bfb010c24aa20cf934dc2248405"
+              },
+              "git-fetch.log": {
+                "bytes": 130,
+                "sha256": "902bf239eb8b72b91501330d7d16311003959cf6f70b9cf58c505845910a26e1"
+              },
+              "git-init.log": {
+                "bytes": 96,
+                "sha256": "d732ba42f4141c20176df106460b750e83843b24743c69ec7e9891a5d0add0d5"
+              },
+              "git-remote.log": {
+                "bytes": 0,
+                "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+              },
+              "gradle-dependencies.json": {
+                "bytes": 33546,
+                "sha256": "31db8f40f200d2b7fcbe7c3df8a891343bc2015836868920737491a5737c092c"
+              },
+              "identity.json": {
+                "bytes": 2231,
+                "sha256": "cb39a3f35ce0c3bb83e12e89be4cf7cc617e0e12b7946733e3b3a98c997ffb31"
+              },
+              "patch-apply.log": {
+                "bytes": 0,
+                "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+              },
+              "patch-check.log": {
+                "bytes": 0,
+                "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+              },
+              "phase-bootstrap.json": {
+                "bytes": 409,
+                "sha256": "f604be7fa3aa62dd8fefe1d4d5cec645ff640cbf7075ce27d47ae05758be7b49"
+              },
+              "phase-buildid-generator.json": {
+                "bytes": 402,
+                "sha256": "6bda0dc8b8804cde0b5e1cfd059ba18d062e3a6b704a5795625af2057df8b78b"
+              },
+              "phase-dependency-preflight-attempt-1.json": {
+                "bytes": 627,
+                "sha256": "5282ca7e2cc5d4cb3c8a92abc7ed01794a6d73b82cd5ad6dfeb266af7af82ec3"
+              },
+              "phase-configure.json": {
+                "bytes": 331,
+                "sha256": "dad00f2a023dd282676f4a8eb1f9aef0adf40cd1f8cb20080e3f093c8d8e603f"
+              },
+              "phase-dependency-preflight.json": {
+                "bytes": 1339,
+                "sha256": "fd97470e2a8de937ddf0396fbc8ed001c40bfb8e22fbba5e1c568612aa5d6b1d"
+              },
+              "phase-git-checkout.json": {
+                "bytes": 335,
+                "sha256": "a359100485a48aa25626837097214f382ff42598e46afa244b583a805e1bde3a"
+              },
+              "phase-git-fetch.json": {
+                "bytes": 426,
+                "sha256": "b15b15f0a4e6040b86102d3026349afacf75a5b0d0a734535d25e01c593d9f12"
+              },
+              "phase-git-init.json": {
+                "bytes": 343,
+                "sha256": "c418c266ca110ac92440c1531f388cb2dd32021ed3cdbc8cfe6b1a87e5f51fe3"
+              },
+              "phase-git-remote.json": {
+                "bytes": 380,
+                "sha256": "dce43a90100d45a3769504fc67e6f78d08959d6d6ed49881827af78793bd03c1"
+              },
+              "phase-patch-apply.json": {
+                "bytes": 420,
+                "sha256": "b0d77edd54cf28f041eff1d75230763dd8b300609002880710a3fd41206bc4e2"
+              },
+              "phase-patch-check.json": {
+                "bytes": 435,
+                "sha256": "542cd5e21c611e5c461470c012f4f5740f1240545abc14f357dfa471dff7de4c"
+              },
+              "preflight-buildid.json": {
+                "bytes": 326,
+                "sha256": "09132c57c20a55b07edcf75bd651ea7ed707268c10ca6b9c8f5a14b348195512"
+              },
+              "resolved-config.json": {
+                "bytes": 1431,
+                "sha256": "67e39c17209e4593ae82d95f3af61bcbfc2c964625672bf1f6af1b206f3b6255"
+              },
+              "resources-after-bootstrap.json": {
+                "bytes": 453,
+                "sha256": "9f9a4e31a4486e9904a7fcad01c8bb0340559573c4f10884cbc82ea2a4667783"
+              },
+              "resources-initial.json": {
+                "bytes": 466,
+                "sha256": "5fd1dbb3eb3201f1e09db7e421d48518b2deb741c623adf8731ad0660ae00d9e"
+              },
+              "source-verification.json": {
+                "bytes": 1475,
+                "sha256": "5978e6465ccdc512306d66e726168623b836156eab81c4dca8302ec279425a26"
+              },
+              "resources-before-bootstrap.json": {
+                "bytes": 466,
+                "sha256": "7e71a94db8b269618c6520713eb0908304e806d4fbced27f936d73ccfe90727f"
+              }
+            },
+            "phaseCount": 11,
+            "allPhasesExitZero": true,
+            "dependencyPhase": {
+              "argv": [
+                "./mach",
+                "--no-interactive",
+                "gradle",
+                "--no-daemon",
+                "--no-configuration-cache",
+                "--console=plain",
+                "--stacktrace",
+                "--info",
+                "--init-script",
+                "/home/runner/work/OSMINOG/OSMINOG/desktop/home-android/gecko-production/production.init.gradle",
+                ":geckoview:mouseProductionDependencyPreflight"
+              ],
+              "startedAtUtc": "2026-12-09T12:01:06.272823+00:00",
+              "finished": true,
+              "exitCode": 0,
+              "finishedAtUtc": "2026-12-09T12:02:46.647655+00:00",
+              "elapsedSeconds": 100.37484168700001,
+              "timeoutSeconds": 900,
+              "maximumAttempts": 3,
+              "attemptCount": 1,
+              "attempts": [
+                {
+                  "attempt": 1,
+                  "refreshDependencies": false,
+                  "phase": {
+                    "path": "phase-dependency-preflight-attempt-1.json",
+                    "bytes": 627,
+                    "sha256": "5282ca7e2cc5d4cb3c8a92abc7ed01794a6d73b82cd5ad6dfeb266af7af82ec3"
+                  },
+                  "log": {
+                    "path": "dependency-preflight-attempt-1.log",
+                    "bytes": 834065,
+                    "sha256": "79b19dc2c82fb39d79ca0641d923c5aaeaf4666ac2cb53f89db18ac2b0271e61"
+                  },
+                  "backoffSeconds": 0,
+                  "retryableDependencyFailure": false
+                }
+              ],
+              "logBytes": 834065,
+              "wrapperFailure": null,
+              "pluginVersionsChanged": false,
+              "repositoriesChanged": true,
+              "repositoryEndpointsChanged": false,
+              "repositoryFiltersChanged": true
+            },
+            "dependencyRecordCount": 99,
+            "dependencyMultisetMatchesOriginal17": true,
+            "original17Archive": {
+              "path": "mouse-gecko161-rgba-prebuild-armeabi-v7a-48257239111-1.zip",
+              "bytes": 111036,
+              "sha256": "ac732548393c3798b6680bc9c46d2fcb99c09351be4e48fe22759b9e31fe82b5"
+            },
+            "all11RecipeFilesMatchSource": true,
+            "appliedSourceMatches17": true,
+            "downloadLines": [
+              "Downloading https://services.gradle.org/distributions/gradle-9.8.1-bin.zip"
+            ],
+            "causal429Lines": [],
+            "nativeCompilationAccepted": false
+          },
+          "arm64-v8a": {
+            "artifact": {
+              "id": 16280743104,
+              "name": "mouse-gecko161-rgba-prebuild-arm64-v8a-48295974762-1",
+              "size_in_bytes": 110237,
+              "digest": "sha256:d24e3df3c615a40e83ea073bd26cb2f4ce8d88be4d9834d09a70584c671b2c9d",
+              "created_at": "2026-12-09T12:02:46Z",
+              "workflow_run": {
+                "id": 48295974762,
+                "repository_id": 1345931696,
+                "head_repository_id": 1345931696,
+                "head_branch": "mouse/android63-gecko-production",
+                "head_sha": "9afdcadfb26814a6bb33c7275e4418397328026d"
+              }
+            },
+            "jobId": 148276344381,
+            "identity": {
+              "recipeCommit": "9afdcadfb26814a6bb33c7275e4418397328026d",
+              "runId": 48295974762,
+              "attempt": 1,
+              "job": "native_arm64",
+              "workflowPath": ".github/workflows/mouse-android63-gecko-production.yml",
+              "upstreamCommit": "9c70d5d48c866afc2e581d6b7ff6de98a1371d99",
+              "upstreamTree": "2fb72f4dc9e429ee2d51f5879021cf6555a60291",
+              "patchSha256": "b8f6b1beb16b78923b3718018c28015f59b5409cfdc376f412c14316d46696a6",
+              "buildId": "20261209115512",
+              "sharedConfigSha256": "f297396aaecd68a7c1f89860d01b4824519e5eac9509c9c103b25764f73e9806",
+              "abi": "arm64-v8a",
+              "compiled": false,
+              "releaseCandidate": true,
+              "fullAcceptance": false,
+              "recipeFiles": {
+                "build-checkpoint.py": {
+                  "bytes": 17211,
+                  "sha256": "0ad04e3cc79cc6d012e318650990c69ab2ac85210d6f1b7697dbba1d275649f4"
+                },
+                "common.mozconfig": {
+                  "bytes": 1155,
+                  "sha256": "f297396aaecd68a7c1f89860d01b4824519e5eac9509c9c103b25764f73e9806"
+                },
+                "fat.mozconfig": {
+                  "bytes": 843,
+                  "sha256": "d31a6d845942454f9f30929f525b70a855b25c763de4164a6ac0641f50dd1a05"
+                },
+                "helpers-skia-rgba-android-licenses.patch": {
+                  "bytes": 10760,
+                  "sha256": "b8f6b1beb16b78923b3718018c28015f59b5409cfdc376f412c14316d46696a6"
+                },
+                "helpers-skia-rgba.patch": {
+                  "bytes": 595,
+                  "sha256": "104474c318a89fcab57f6bdb0eb5e23b96dfac8b168b2b33f9eb3cede318acc5"
+                },
+                "kotlin-marker.init.gradle": {
+                  "bytes": 3798,
+                  "sha256": "effc441b19f8a45ab712755ca62f958a504c44cb9f74e11ca7f093d45533d273"
+                },
+                "native.mozconfig": {
+                  "bytes": 481,
+                  "sha256": "9367086116f3d532dcd2ab6d6ec5c614a84a6a2d985937c94cadee04b09dd40e"
+                },
+                "produce.py": {
+                  "bytes": 61172,
+                  "sha256": "6de3349bbb84a71c3b770e96a98f449d296a22a7479c57813c46acd99c2a917c"
+                },
+                "production.init.gradle": {
+                  "bytes": 5656,
+                  "sha256": "d0040a46a63992bf77c3db61636c1a4e835157a1a8c0e07153f932fe51fbf87c"
+                },
+                "reference-inspector.py": {
+                  "bytes": 30129,
+                  "sha256": "8943dfb7f35e2fc62803cfa75cd66bcabe9f933cdd50aad1e311decf28d9a564"
+                },
+                "reference-public-baseline.json": {
+                  "bytes": 4769,
+                  "sha256": "1f5f54296210328b28f80ab7dfeb677a1edc4c81c9771dc8de781d893bf8d30e"
+                }
+              }
+            },
+            "zipCrcVerified": true,
+            "memberCount": 30,
+            "memberInventory": {
+              "applied-source.diff": {
+                "bytes": 10778,
+                "sha256": "3d58b751d6f502816c52a408af08d5f8505797e1c2c5c0136149116dd3f6414f"
+              },
+              "bootstrap.log": {
+                "bytes": 22038,
+                "sha256": "8dffdd1591f3f7a7f8059abfb45f3c508e2c551f7f85f943276fd1e57be3603e"
+              },
+              "buildid-generator.log": {
+                "bytes": 35,
+                "sha256": "28ccc09748c2c11b578e8a51c11df97cd1a0a9dfe365c61d058081a9f0a7d98d"
+              },
+              "configure.log": {
+                "bytes": 16686,
+                "sha256": "61ac2ee82bb37e5172c0bf9701bb87235d26d2794b56b36a7737d0a15512deef"
+              },
+              "dependency-preflight-attempt-1.log": {
+                "bytes": 833777,
+                "sha256": "dbcf424ffda0f80780c9f45a44a33479403de138dee305e25d9d69cc80066b91"
+              },
+              "git-checkout.log": {
+                "bytes": 87,
+                "sha256": "b8ed05c3fc21b27abd39f99a3f9268fa1d691bfb010c24aa20cf934dc2248405"
+              },
+              "git-fetch.log": {
+                "bytes": 130,
+                "sha256": "902bf239eb8b72b91501330d7d16311003959cf6f70b9cf58c505845910a26e1"
+              },
+              "git-init.log": {
+                "bytes": 96,
+                "sha256": "d732ba42f4141c20176df106460b750e83843b24743c69ec7e9891a5d0add0d5"
+              },
+              "git-remote.log": {
+                "bytes": 0,
+                "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+              },
+              "gradle-dependencies.json": {
+                "bytes": 33546,
+                "sha256": "31db8f40f200d2b7fcbe7c3df8a891343bc2015836868920737491a5737c092c"
+              },
+              "identity.json": {
+                "bytes": 2229,
+                "sha256": "7c2b2c7ec41a3f176fdb67e2ae5f60e3cc75e7318613baa747321b93b247a980"
+              },
+              "patch-apply.log": {
+                "bytes": 0,
+                "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+              },
+              "patch-check.log": {
+                "bytes": 0,
+                "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+              },
+              "phase-bootstrap.json": {
+                "bytes": 404,
+                "sha256": "14be5baee30542d8cce0936a6bb13be7bf142d84b9ae28dbeb07a4fe72ff7e18"
+              },
+              "phase-buildid-generator.json": {
+                "bytes": 402,
+                "sha256": "b03df00f45647fc6666504d5958e16e08112d6c9d7b5ad2f8c89a6fd19342168"
+              },
+              "phase-configure.json": {
+                "bytes": 332,
+                "sha256": "15af5c37169b310f4d741af7e7f7998443d0fd79a4e345cef1669bd98fd88bfe"
+              },
+              "phase-dependency-preflight-attempt-1.json": {
+                "bytes": 628,
+                "sha256": "08c25196d8951ab7ae7173c301ae73694013d52a1a04e086e50f2a49f4a7fa6c"
+              },
+              "phase-dependency-preflight.json": {
+                "bytes": 1339,
+                "sha256": "6e84bf39af6fa8e940d0341ca9c35a0c34762c958613a9a5f2d9ea741ada4b14"
+              },
+              "phase-git-checkout.json": {
+                "bytes": 334,
+                "sha256": "66a74e236b1b5a4a11bf9cbac8bf2d5324487b8a7b3d0dd1f47897c42bade29e"
+              },
+              "phase-git-fetch.json": {
+                "bytes": 427,
+                "sha256": "a0275bc3d6b09f02412d45cf35fc9bb83af740e39535cf55fe7273621196140a"
+              },
+              "phase-git-init.json": {
+                "bytes": 345,
+                "sha256": "111753c62c1b110c73bb80204a725e43f9df7fa813be43c02ee363d54b758d53"
+              },
+              "phase-git-remote.json": {
+                "bytes": 380,
+                "sha256": "244f353252749fdab3ad1597f721aedad2587eeacaf935a34694cb1e4df09402"
+              },
+              "phase-patch-apply.json": {
+                "bytes": 419,
+                "sha256": "47f2c3f343d75832162d851ca6f93b84085c8784e6302873f39c6fc62751445d"
+              },
+              "phase-patch-check.json": {
+                "bytes": 435,
+                "sha256": "86bcd3ebed94733c9a06f6f7359cbadf84d7727ef0326522c128be8f979ca4c2"
+              },
+              "preflight-buildid.json": {
+                "bytes": 326,
+                "sha256": "09132c57c20a55b07edcf75bd651ea7ed707268c10ca6b9c8f5a14b348195512"
+              },
+              "resolved-config.json": {
+                "bytes": 1431,
+                "sha256": "843d63f6c2bc079b58b542fdd5a7cb3a19bb9c7ad0f82d06e6d33dab204ed0a7"
+              },
+              "resources-after-bootstrap.json": {
+                "bytes": 453,
+                "sha256": "6cd1278e4b9f4e9b085787af9bdc97e8075165c53b5b2b2c5bf51b4ac81f2ce4"
+              },
+              "resources-before-bootstrap.json": {
+                "bytes": 466,
+                "sha256": "97505521bdfd122f5f4b2503c02e91e4c1e7da7a15186d41c8c0823d78530ea7"
+              },
+              "resources-initial.json": {
+                "bytes": 466,
+                "sha256": "629cd13eff284f7ff487c99d8069844c166cc31004d5ba3b5cd5ceae97684395"
+              },
+              "source-verification.json": {
+                "bytes": 1475,
+                "sha256": "02cd3e5bf4e3ed04aeca404f1680d56aa41c7e8133a9da3a2ad84933ba8fb606"
+              }
+            },
+            "phaseCount": 11,
+            "allPhasesExitZero": true,
+            "dependencyPhase": {
+              "argv": [
+                "./mach",
+                "--no-interactive",
+                "gradle",
+                "--no-daemon",
+                "--no-configuration-cache",
+                "--console=plain",
+                "--stacktrace",
+                "--info",
+                "--init-script",
+                "/home/runner/work/OSMINOG/OSMINOG/desktop/home-android/gecko-production/production.init.gradle",
+                ":geckoview:mouseProductionDependencyPreflight"
+              ],
+              "startedAtUtc": "2026-12-09T12:01:02.471496+00:00",
+              "finished": true,
+              "exitCode": 0,
+              "finishedAtUtc": "2026-12-09T12:02:45.183998+00:00",
+              "elapsedSeconds": 102.71251037799999,
+              "timeoutSeconds": 900,
+              "maximumAttempts": 3,
+              "attemptCount": 1,
+              "attempts": [
+                {
+                  "attempt": 1,
+                  "refreshDependencies": false,
+                  "phase": {
+                    "path": "phase-dependency-preflight-attempt-1.json",
+                    "bytes": 628,
+                    "sha256": "08c25196d8951ab7ae7173c301ae73694013d52a1a04e086e50f2a49f4a7fa6c"
+                  },
+                  "log": {
+                    "path": "dependency-preflight-attempt-1.log",
+                    "bytes": 833777,
+                    "sha256": "dbcf424ffda0f80780c9f45a44a33479403de138dee305e25d9d69cc80066b91"
+                  },
+                  "backoffSeconds": 0,
+                  "retryableDependencyFailure": false
+                }
+              ],
+              "logBytes": 833777,
+              "wrapperFailure": null,
+              "pluginVersionsChanged": false,
+              "repositoriesChanged": true,
+              "repositoryEndpointsChanged": false,
+              "repositoryFiltersChanged": true
+            },
+            "dependencyRecordCount": 99,
+            "dependencyMultisetMatchesOriginal17": true,
+            "original17Archive": {
+              "path": "mouse-gecko161-rgba-prebuild-arm64-v8a-48257239111-1.zip",
+              "bytes": 109859,
+              "sha256": "7ac70b12cd9c5a6fe47b57e0e0b05ec9f691d55113b026689ca264d44d4bd82d"
+            },
+            "all11RecipeFilesMatchSource": true,
+            "appliedSourceMatches17": true,
+            "downloadLines": [
+              "Downloading https://services.gradle.org/distributions/gradle-9.8.1-bin.zip"
+            ],
+            "causal429Lines": [],
+            "nativeCompilationAccepted": false
+          },
+          "x86_64": {
+            "artifact": {
+              "id": 16280628154,
+              "name": "mouse-gecko161-rgba-prebuild-x86_64-48295974762-1",
+              "size_in_bytes": 110189,
+              "digest": "sha256:87e92efad8126faa2995efe481f422309af9b5193d7572c0e14bbc9cd93dfd52",
+              "created_at": "2026-12-09T12:02:24Z",
+              "workflow_run": {
+                "id": 48295974762,
+                "repository_id": 1345931696,
+                "head_repository_id": 1345931696,
+                "head_branch": "mouse/android63-gecko-production",
+                "head_sha": "9afdcadfb26814a6bb33c7275e4418397328026d"
+              }
+            },
+            "jobId": 148276344284,
+            "identity": {
+              "recipeCommit": "9afdcadfb26814a6bb33c7275e4418397328026d",
+              "runId": 48295974762,
+              "attempt": 1,
+              "job": "native_x86_64",
+              "workflowPath": ".github/workflows/mouse-android63-gecko-production.yml",
+              "upstreamCommit": "9c70d5d48c866afc2e581d6b7ff6de98a1371d99",
+              "upstreamTree": "2fb72f4dc9e429ee2d51f5879021cf6555a60291",
+              "patchSha256": "b8f6b1beb16b78923b3718018c28015f59b5409cfdc376f412c14316d46696a6",
+              "buildId": "20261209115512",
+              "sharedConfigSha256": "f297396aaecd68a7c1f89860d01b4824519e5eac9509c9c103b25764f73e9806",
+              "abi": "x86_64",
+              "compiled": false,
+              "releaseCandidate": true,
+              "fullAcceptance": false,
+              "recipeFiles": {
+                "build-checkpoint.py": {
+                  "bytes": 17211,
+                  "sha256": "0ad04e3cc79cc6d012e318650990c69ab2ac85210d6f1b7697dbba1d275649f4"
+                },
+                "common.mozconfig": {
+                  "bytes": 1155,
+                  "sha256": "f297396aaecd68a7c1f89860d01b4824519e5eac9509c9c103b25764f73e9806"
+                },
+                "fat.mozconfig": {
+                  "bytes": 843,
+                  "sha256": "d31a6d845942454f9f30929f525b70a855b25c763de4164a6ac0641f50dd1a05"
+                },
+                "helpers-skia-rgba-android-licenses.patch": {
+                  "bytes": 10760,
+                  "sha256": "b8f6b1beb16b78923b3718018c28015f59b5409cfdc376f412c14316d46696a6"
+                },
+                "helpers-skia-rgba.patch": {
+                  "bytes": 595,
+                  "sha256": "104474c318a89fcab57f6bdb0eb5e23b96dfac8b168b2b33f9eb3cede318acc5"
+                },
+                "kotlin-marker.init.gradle": {
+                  "bytes": 3798,
+                  "sha256": "effc441b19f8a45ab712755ca62f958a504c44cb9f74e11ca7f093d45533d273"
+                },
+                "native.mozconfig": {
+                  "bytes": 481,
+                  "sha256": "9367086116f3d532dcd2ab6d6ec5c614a84a6a2d985937c94cadee04b09dd40e"
+                },
+                "produce.py": {
+                  "bytes": 61172,
+                  "sha256": "6de3349bbb84a71c3b770e96a98f449d296a22a7479c57813c46acd99c2a917c"
+                },
+                "production.init.gradle": {
+                  "bytes": 5656,
+                  "sha256": "d0040a46a63992bf77c3db61636c1a4e835157a1a8c0e07153f932fe51fbf87c"
+                },
+                "reference-inspector.py": {
+                  "bytes": 30129,
+                  "sha256": "8943dfb7f35e2fc62803cfa75cd66bcabe9f933cdd50aad1e311decf28d9a564"
+                },
+                "reference-public-baseline.json": {
+                  "bytes": 4769,
+                  "sha256": "1f5f54296210328b28f80ab7dfeb677a1edc4c81c9771dc8de781d893bf8d30e"
+                }
+              }
+            },
+            "zipCrcVerified": true,
+            "memberCount": 30,
+            "memberInventory": {
+              "applied-source.diff": {
+                "bytes": 10778,
+                "sha256": "3d58b751d6f502816c52a408af08d5f8505797e1c2c5c0136149116dd3f6414f"
+              },
+              "bootstrap.log": {
+                "bytes": 22775,
+                "sha256": "729897536cf3c369251cf5f6a871330f4a928ffd3df9888361a6522e57bec0bf"
+              },
+              "buildid-generator.log": {
+                "bytes": 35,
+                "sha256": "28ccc09748c2c11b578e8a51c11df97cd1a0a9dfe365c61d058081a9f0a7d98d"
+              },
+              "configure.log": {
+                "bytes": 16732,
+                "sha256": "49d802e022bd1d76bf12bc1387262c9c3738383ecc2d9b8c202476fd98ea5d8d"
+              },
+              "dependency-preflight-attempt-1.log": {
+                "bytes": 833891,
+                "sha256": "208afbe1506696c4e5290d5e00a73c7312c4ece00f47540d3334abd9620b4a1d"
+              },
+              "git-checkout.log": {
+                "bytes": 87,
+                "sha256": "b8ed05c3fc21b27abd39f99a3f9268fa1d691bfb010c24aa20cf934dc2248405"
+              },
+              "git-fetch.log": {
+                "bytes": 130,
+                "sha256": "902bf239eb8b72b91501330d7d16311003959cf6f70b9cf58c505845910a26e1"
+              },
+              "git-init.log": {
+                "bytes": 96,
+                "sha256": "d732ba42f4141c20176df106460b750e83843b24743c69ec7e9891a5d0add0d5"
+              },
+              "git-remote.log": {
+                "bytes": 0,
+                "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+              },
+              "identity.json": {
+                "bytes": 2227,
+                "sha256": "3a2674216b49278b57f310863dd621da99751d7094d1c5e234d073d1b387d453"
+              },
+              "gradle-dependencies.json": {
+                "bytes": 33546,
+                "sha256": "31db8f40f200d2b7fcbe7c3df8a891343bc2015836868920737491a5737c092c"
+              },
+              "patch-apply.log": {
+                "bytes": 0,
+                "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+              },
+              "patch-check.log": {
+                "bytes": 0,
+                "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+              },
+              "phase-bootstrap.json": {
+                "bytes": 409,
+                "sha256": "b910049504da24d015415b4897623679e2934338d4aeaae80862034c3427dd6b"
+              },
+              "phase-buildid-generator.json": {
+                "bytes": 402,
+                "sha256": "ac70dee9ae7a77ee64324377827aabb38a457a4d2dae4d936ce6e1a971550104"
+              },
+              "phase-configure.json": {
+                "bytes": 331,
+                "sha256": "872e71255663fcea2e771bc5ae481520835ac5769fa45cc2fe5b38f80ee4f9be"
+              },
+              "phase-dependency-preflight-attempt-1.json": {
+                "bytes": 622,
+                "sha256": "e72fdfa7bd1c361865d16c72c6f19c7b04f6a0d2f3275d84f352611fb64603b8"
+              },
+              "phase-dependency-preflight.json": {
+                "bytes": 1338,
+                "sha256": "e2709b6c03258954e37c23fc30db7769aaa6d2eb4a90f9cf2d0512bcf3cdd20f"
+              },
+              "phase-git-checkout.json": {
+                "bytes": 334,
+                "sha256": "734ef36f491cd684529e7bf9ab871d985fb8659b03332dfcb02e184103663f70"
+              },
+              "phase-git-fetch.json": {
+                "bytes": 431,
+                "sha256": "36a910ee9ed8183f8d289e2a1546483d95da3915593e55f5e9038f3eb6747ac3"
+              },
+              "phase-git-init.json": {
+                "bytes": 345,
+                "sha256": "121fd9fb6979340d8adbab29ebefa8157c3301e69c1845f964c8233c47221e98"
+              },
+              "phase-git-remote.json": {
+                "bytes": 379,
+                "sha256": "9aad7930b28728bef4b10b4d6bb2163ba428419eb6f0eaec5f68276d96fe6793"
+              },
+              "phase-patch-apply.json": {
+                "bytes": 420,
+                "sha256": "130ba36a67a97cabbd43f9c65452e2fe626bb596e504da4cc9248662e7fb5805"
+              },
+              "phase-patch-check.json": {
+                "bytes": 434,
+                "sha256": "a9f16c5d7a9fbcb1920fca43b39397571928565ad48a899b7f370a514e488235"
+              },
+              "preflight-buildid.json": {
+                "bytes": 326,
+                "sha256": "09132c57c20a55b07edcf75bd651ea7ed707268c10ca6b9c8f5a14b348195512"
+              },
+              "resolved-config.json": {
+                "bytes": 1431,
+                "sha256": "704714035d1c9c78bbeca3ff8196114e34e1839926ed13a828d5f234cf070e98"
+              },
+              "resources-after-bootstrap.json": {
+                "bytes": 453,
+                "sha256": "e04d32c8a85da58c23ba0b00cbb547008db56ab3f50b2db9cd2973f5c0440b15"
+              },
+              "resources-before-bootstrap.json": {
+                "bytes": 466,
+                "sha256": "66bc6382b9d3ce3323fcd5a0d05739a2315793dd337861e14cb020a2c42627fb"
+              },
+              "resources-initial.json": {
+                "bytes": 466,
+                "sha256": "de46e5ee6eedefa5e3b08d7bc19a8874baa689e072bf34ae18c7c6ce0d444509"
+              },
+              "source-verification.json": {
+                "bytes": 1475,
+                "sha256": "f06086b23f7ff64d3b128b5d72acc8b148f2abe7a1a45b3d6334237e83f11ae1"
+              }
+            },
+            "phaseCount": 11,
+            "allPhasesExitZero": true,
+            "dependencyPhase": {
+              "argv": [
+                "./mach",
+                "--no-interactive",
+                "gradle",
+                "--no-daemon",
+                "--no-configuration-cache",
+                "--console=plain",
+                "--stacktrace",
+                "--info",
+                "--init-script",
+                "/home/runner/work/OSMINOG/OSMINOG/desktop/home-android/gecko-production/production.init.gradle",
+                ":geckoview:mouseProductionDependencyPreflight"
+              ],
+              "startedAtUtc": "2026-12-09T12:00:44.723179+00:00",
+              "finished": true,
+              "exitCode": 0,
+              "finishedAtUtc": "2026-12-09T12:02:22.916725+00:00",
+              "elapsedSeconds": 98.19355900200003,
+              "timeoutSeconds": 900,
+              "maximumAttempts": 3,
+              "attemptCount": 1,
+              "attempts": [
+                {
+                  "attempt": 1,
+                  "refreshDependencies": false,
+                  "phase": {
+                    "path": "phase-dependency-preflight-attempt-1.json",
+                    "bytes": 622,
+                    "sha256": "e72fdfa7bd1c361865d16c72c6f19c7b04f6a0d2f3275d84f352611fb64603b8"
+                  },
+                  "log": {
+                    "path": "dependency-preflight-attempt-1.log",
+                    "bytes": 833891,
+                    "sha256": "208afbe1506696c4e5290d5e00a73c7312c4ece00f47540d3334abd9620b4a1d"
+                  },
+                  "backoffSeconds": 0,
+                  "retryableDependencyFailure": false
+                }
+              ],
+              "logBytes": 833891,
+              "wrapperFailure": null,
+              "pluginVersionsChanged": false,
+              "repositoriesChanged": true,
+              "repositoryEndpointsChanged": false,
+              "repositoryFiltersChanged": true
+            },
+            "dependencyRecordCount": 99,
+            "dependencyMultisetMatchesOriginal17": true,
+            "original17Archive": {
+              "path": "mouse-gecko161-rgba-prebuild-x86_64-48257239111-1.zip",
+              "bytes": 111256,
+              "sha256": "99853a992808bb64704d1c45a2755c3d5a94e0b543a45945978d0b90b727f0a3"
+            },
+            "all11RecipeFilesMatchSource": true,
+            "appliedSourceMatches17": true,
+            "downloadLines": [
+              "Downloading https://services.gradle.org/distributions/gradle-9.8.1-bin.zip"
+            ],
+            "causal429Lines": [],
+            "nativeCompilationAccepted": false
+          }
+        },
+        "productionComplete": false,
+        "publicationComplete": false
+      },
+      "rootReviewFile": {
+        "bytes": 31330,
+        "sha256": "706ef0eeefa85f5dcf2d6b8c352cac4f616ad723b0cdbd3dd86124b785bfae6c"
+      },
+      "independentReviewFile": {
+        "bytes": 31816,
+        "sha256": "c1b9177b1f106a89a2d63353483dd4209007b9b2f53c26116790653acbfb0c19"
+      },
+      "originalIdentityLog": {
+        "bytes": 3020,
+        "sha256": "8cbc1dc1e0c2ca9554b69f3df85503ad9e1b8faaab2fa173ffc2932e477097f4"
+      },
+      "cacheApiAfterRestore": {
+        "observedAtUtc": "2026-12-09T12:05:24.913998+00:00",
+        "httpStatus": 200,
+        "totalCount": 1,
+        "caches": [
+          {
+            "id": 11825125603,
+            "ref": "refs/heads/mouse/android63-gecko-production",
+            "key": "mouse-android63-production-modules2-v1-ubuntu24-x64-9c70d5d48c866afc2e581d6b7ff6de98a1371d99-0b58fdf5d4e7c323c7ca8ff4e0680a261a130540ae5d9cae4ce37eff448e5cf6-exact",
+            "version": "5e5ca2bfb07438ed2943764860572766af411fb405faa7fad0f20cab464763c5",
+            "last_accessed_at": "2026-12-09T12:01:04.089684Z",
+            "created_at": "2026-12-09T07:49:24.569026Z",
+            "size_in_bytes": 261083250
+          }
+        ]
+      },
+      "cacheInference": {
+        "restoreStepsAllSuccess": true,
+        "mandatoryPreflightAllSuccess": true,
+        "conditionalSaveStepsAllSkipped": true,
+        "downstreamCompilationAllInProgress": true,
+        "derivedCacheHit": true,
+        "cacheActionStdoutReviewed": false,
+        "completeCacheArchiveDownloaded": false
+      },
+      "nativeCompileStartedAtUtc": {
+        "armeabi-v7a": "2026-12-09T12:02:47Z",
+        "arm64-v8a": "2026-12-09T12:02:46Z",
+        "x86_64": "2026-12-09T12:02:24Z"
+      },
+      "fullProductionSucceeded": false,
+      "published": false
+    }
   }
 }
