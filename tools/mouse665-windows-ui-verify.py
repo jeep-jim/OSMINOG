@@ -40,7 +40,7 @@ def need(value, message):
 
 
 def verify_update_entry(update, platform):
-    available_version = {'darwin': '6.0.65', 'win32': '6.0.65'}.get(platform)
+    available_version = {'darwin': '6.0.65', 'win32': '6.0.66'}.get(platform)
     need(available_version is not None and update.get('fixtureOnly') is True and update.get('externalReleaseVerified') is False
          and update.get('available', {}).get('phase') == 'available'
          and update['available'].get('availableVersion') == available_version

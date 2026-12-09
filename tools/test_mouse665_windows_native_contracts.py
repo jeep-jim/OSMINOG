@@ -1352,5 +1352,106 @@ class WindowsExtensionPresentationInventory(unittest.TestCase):
             with self.assertRaises(ValueError): extension_reader.extension_inventory(directory)
 
 
+class Windows65UpdateNotificationFixture(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        # Execute the installed fixture's actual fetch/check statements with
+        # production MouseUpdates and badge rendering. Only DOM and waiting
+        # are controlled; no network, installer, native input or OS capture.
+        root = Path(__file__).resolve().parents[1]
+        program = r"""
+'use strict';
+const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),vm=require('node:vm');
+const root=process.argv[1],source=fs.readFileSync(path.join(root,'desktop/mouse-665-windows-retained-645-smoke.cjs'),'utf8');
+const {MouseUpdates}=require(path.join(root,'desktop/mouse-update.cjs')),badge=require(path.join(root,'desktop/mouse/mouse-update-badge.js'));
+const uiSource=fs.readFileSync(path.join(root,'desktop/mouse/mouse-620-ui.js'),'utf8');
+function uniqueLine(code,part){const rows=code.split('\n').filter(row=>row.includes(part));assert.equal(rows.length,1,part);return rows[0].trim();}
+async function exercise(code){
+ const declaration=uniqueLine(code,'const VERSION=').split(',REPORT=')[0]+';';
+ const installedVersion=new Function(declaration+'return VERSION;')();
+ const reset=uniqueLine(code,'async function checkCurrent()'),fetcher=uniqueLine(code,'updates.fetcher=async url=>');
+ const offer=uniqueLine(code,"'645 actual update notification'").split('facts.write.update.available=')[0];
+ const button={hidden:true,dataset:{},style:{setProperty(){}},setAttribute(){}},document={querySelector:selector=>selector==='#version-button'?button:null};
+ const context={document,MouseUpdateBadge:badge};vm.runInNewContext(uiSource,context);
+ const updates=new MouseUpdates({app:{getVersion:()=>installedVersion},target:{platform:'win32',arch:'x64'},fetcher:async()=>{throw Error('Unexpected external update request');},emit:state=>context.Mouse620UI.renderUpdate(state,installedVersion)});
+ const waits=[],fixture={js:async code=>vm.runInNewContext(code,context),until:async(check,label)=>{waits.push(label);if(!await check())throw Error('CONTROLLED_NOTIFICATION_TIMEOUT: '+label);}};
+ const read=()=>({state:{...updates.state},hidden:button.hidden});
+ try{
+  const run=new Function('updates','fixture','assert','Response','process','read','return (async()=>{'+declaration+'let manifestVersion=VERSION;'+reset+fetcher+'const initial=read();'+offer+'const available=read();await checkCurrent();return {initial,available,current:read()};})()');
+  return {ok:true,installedVersion,...await run(updates,fixture,assert,Response,{platform:'win32',arch:'x64'},read),waits};
+ }catch(error){return {ok:false,message:error.message,...read(),waits};}
+}
+(async()=>{
+ const current=await exercise(source);
+ assert.equal(current.ok,true,JSON.stringify(current));
+ assert.equal(current.installedVersion,'6.0.65');
+ assert.equal(current.initial.state.phase,'current');assert.equal(current.initial.state.availableVersion,'');assert.equal(current.initial.hidden,true);
+ assert.equal(current.available.state.phase,'available');assert.equal(current.available.state.availableVersion,'6.0.66');assert.equal(current.available.hidden,false);
+ assert.equal(current.current.state.phase,'current');assert.equal(current.current.state.availableVersion,'');assert.equal(current.current.hidden,true);
+ const offer=uniqueLine(source,"'645 actual update notification'"),counterexamples=[];
+ for(const version of ['6.0.65','6.0.64']){
+  const changed=offer.replace(/manifestVersion='[^']+';/,"manifestVersion='"+version+"';");
+  assert.notEqual(changed,offer);const value=await exercise(source.replace(offer,changed));
+  assert.equal(value.ok,false);assert.equal(value.message,'CONTROLLED_NOTIFICATION_TIMEOUT: 645 actual update notification');assert.equal(value.state.phase,'current');assert.equal(value.state.availableVersion,'');assert.equal(value.hidden,true);
+  counterexamples.push({version,...value});
+ }
+ console.log(JSON.stringify({current,counterexamples,nativeExecuted:false}));
+})().catch(error=>{console.error(error);process.exitCode=1;});
+"""
+        result = subprocess.run(['node', '-e', program, str(root)], cwd=root,
+                                capture_output=True, text=True, timeout=20)
+        if result.returncode != 0:
+            raise AssertionError(result.stderr or result.stdout)
+        cls.observed = json.loads(result.stdout)
+        cls.reader = load('mouse665-windows-ui-verify.py')
+
+    def update(self):
+        current = self.observed['current']
+        return {'fixtureOnly': True, 'externalReleaseVerified': False,
+                'available': copy.deepcopy(current['available']['state']),
+                'current': copy.deepcopy(current['current']['state'])}
+
+    def test_actual_fixture_checks_newer_offer_then_restores_current_hidden_state(self):
+        self.assertFalse(self.observed['nativeExecuted'])
+        self.assertEqual(self.observed['current']['waits'],
+                         ['645 no permanent version', '645 actual update notification',
+                          '645 no permanent version'])
+        self.reader.verify_update_entry(self.update(), 'win32')
+
+    def test_equal_source19_offer_and_older_offer_cannot_show_the_notification(self):
+        self.assertEqual([row['version'] for row in self.observed['counterexamples']],
+                         ['6.0.65', '6.0.64'])
+        for row in self.observed['counterexamples']:
+            with self.subTest(version=row['version']):
+                self.assertFalse(row['ok'])
+                self.assertTrue(row['hidden'])
+                self.assertEqual(row['state']['phase'], 'current')
+                value = self.update()
+                value['available'] = copy.deepcopy(row['state'])
+                with self.assertRaises(ValueError):
+                    self.reader.verify_update_entry(value, 'win32')
+
+    def test_reader_requires_exact_windows_offer_and_preserves_other_guards(self):
+        for change in (
+                lambda value: value['available'].update(availableVersion='6.0.65'),
+                lambda value: value['available'].update(availableVersion='6.0.67'),
+                lambda value: value['available'].update(phase='current'),
+                lambda value: value['current'].update(phase='available'),
+                lambda value: value['current'].update(availableVersion='6.0.66'),
+                lambda value: value.update(fixtureOnly=False),
+                lambda value: value.update(externalReleaseVerified=True)):
+            value = self.update()
+            change(value)
+            with self.assertRaises(ValueError):
+                self.reader.verify_update_entry(value, 'win32')
+        historical = self.update()
+        historical['available']['availableVersion'] = '6.0.65'
+        self.reader.verify_update_entry(historical, 'darwin')
+        with self.assertRaises(ValueError):
+            self.reader.verify_update_entry(self.update(), 'darwin')
+        with self.assertRaises(ValueError):
+            self.reader.verify_update_entry(self.update(), 'linux')
+
+
 if __name__ == '__main__':
     unittest.main()
