@@ -1,0 +1,309 @@
+{
+  "schema": "mouse-gecko-dependency-cache-recovery-observation/v1",
+  "observedAt": "2026-12-09T08:02:17.046026+00:00",
+  "codeBaseline": "3ca45fe1958e279f68b9e9574b0a121259f3c83a",
+  "failedRun": 48254159803,
+  "failedAttempt": 1,
+  "observation": "ARMv7 and x86_64 resolved dependencies on first attempt. ARM64 received the same causal Maven Central HTTP429 for Kotlin serialization2.4.10 on all3attempts with180/360-second backoff; this cohort cannot release.",
+  "originalPrebuilds": [
+    {
+      "abi": "armeabi-v7a",
+      "artifact": {
+        "archive_download_url": "https://api.github.com/repos/jeep-jim/OSMINOG/actions/artifacts/16260936049/zip",
+        "created_at": "2026-12-09T07:50:00Z",
+        "digest": "sha256:92f87770e2688c753c602ca4245d25d76a00a6279f0341cfc1a82367dc818025",
+        "expired": false,
+        "expires_at": "2026-12-23T07:49:59Z",
+        "id": 16260936049,
+        "name": "mouse-gecko161-rgba-prebuild-armeabi-v7a-48254159803-1",
+        "size_in_bytes": 135190,
+        "updated_at": "2026-12-09T07:50:00Z",
+        "url": "https://api.github.com/repos/jeep-jim/OSMINOG/actions/artifacts/16260936049",
+        "workflow_run": {
+          "head_branch": "mouse/android63-gecko-production",
+          "head_repository_id": 1345931696,
+          "head_sha": "3ca45fe1958e279f68b9e9574b0a121259f3c83a",
+          "id": 48254159803,
+          "repository_id": 1345931696
+        }
+      },
+      "identity": {
+        "recipeCommit": "3ca45fe1958e279f68b9e9574b0a121259f3c83a",
+        "runId": 48254159803,
+        "attempt": 1,
+        "job": "native_armv7",
+        "buildId": "20261209074212",
+        "upstreamCommit": "9c70d5d48c866afc2e581d6b7ff6de98a1371d99",
+        "patchSha256": "b8f6b1beb16b78923b3718018c28015f59b5409cfdc376f412c14316d46696a6"
+      },
+      "phase": {
+        "argv": [
+          "./mach",
+          "--no-interactive",
+          "gradle",
+          "--no-daemon",
+          "--no-configuration-cache",
+          "--console=plain",
+          "--stacktrace",
+          "--info",
+          "--init-script",
+          "/home/runner/work/OSMINOG/OSMINOG/desktop/home-android/gecko-production/production.init.gradle",
+          ":geckoview:mouseProductionDependencyPreflight"
+        ],
+        "startedAtUtc": "2026-12-09T07:47:49.486885+00:00",
+        "finished": true,
+        "exitCode": 0,
+        "finishedAtUtc": "2026-12-09T07:49:58.302573+00:00",
+        "elapsedSeconds": 128.815696736,
+        "timeoutSeconds": 900,
+        "maximumAttempts": 3,
+        "attemptCount": 1,
+        "attempts": [
+          {
+            "attempt": 1,
+            "refreshDependencies": false,
+            "phase": {
+              "path": "phase-dependency-preflight-attempt-1.json",
+              "bytes": 624,
+              "sha256": "4beb1f616aaf7996852f61db23a780f876fad6f4023f2e692202274a7d7bc1e4"
+            },
+            "log": {
+              "path": "dependency-preflight-attempt-1.log",
+              "bytes": 1037666,
+              "sha256": "df174e4fda10fa8781bd1939fff21ccf2b84e70a67c9f35b2fc758c7ba39535e"
+            },
+            "backoffSeconds": 0,
+            "retryableDependencyFailure": false
+          }
+        ],
+        "logBytes": 1037666,
+        "wrapperFailure": null,
+        "pluginVersionsChanged": false,
+        "repositoriesChanged": true,
+        "repositoryEndpointsChanged": false,
+        "repositoryFiltersChanged": true
+      }
+    },
+    {
+      "abi": "arm64-v8a",
+      "artifact": {
+        "archive_download_url": "https://api.github.com/repos/jeep-jim/OSMINOG/actions/artifacts/16260602885/zip",
+        "created_at": "2026-12-09T07:57:36Z",
+        "digest": "sha256:e424d630c179667b42c84c7cc476c17b7e102ec204d91343b3e454dd74bef02a",
+        "expired": false,
+        "expires_at": "2026-12-23T07:57:34Z",
+        "id": 16260602885,
+        "name": "mouse-gecko161-rgba-prebuild-arm64-v8a-48254159803-1",
+        "size_in_bytes": 861915,
+        "updated_at": "2026-12-09T07:57:36Z",
+        "url": "https://api.github.com/repos/jeep-jim/OSMINOG/actions/artifacts/16260602885",
+        "workflow_run": {
+          "head_branch": "mouse/android63-gecko-production",
+          "head_repository_id": 1345931696,
+          "head_sha": "3ca45fe1958e279f68b9e9574b0a121259f3c83a",
+          "id": 48254159803,
+          "repository_id": 1345931696
+        }
+      },
+      "identity": {
+        "recipeCommit": "3ca45fe1958e279f68b9e9574b0a121259f3c83a",
+        "runId": 48254159803,
+        "attempt": 1,
+        "job": "native_arm64",
+        "buildId": "20261209074212",
+        "upstreamCommit": "9c70d5d48c866afc2e581d6b7ff6de98a1371d99",
+        "patchSha256": "b8f6b1beb16b78923b3718018c28015f59b5409cfdc376f412c14316d46696a6"
+      },
+      "phase": {
+        "argv": [
+          "./mach",
+          "--no-interactive",
+          "gradle",
+          "--no-daemon",
+          "--no-configuration-cache",
+          "--console=plain",
+          "--stacktrace",
+          "--info",
+          "--init-script",
+          "/home/runner/work/OSMINOG/OSMINOG/desktop/home-android/gecko-production/production.init.gradle",
+          "--refresh-dependencies",
+          ":geckoview:mouseProductionDependencyPreflight"
+        ],
+        "startedAtUtc": "2026-12-09T07:47:43.835417+00:00",
+        "finished": true,
+        "exitCode": 1,
+        "finishedAtUtc": "2026-12-09T07:57:33.900771+00:00",
+        "elapsedSeconds": 590.065375123,
+        "timeoutSeconds": 900,
+        "maximumAttempts": 3,
+        "attemptCount": 3,
+        "attempts": [
+          {
+            "attempt": 1,
+            "refreshDependencies": false,
+            "phase": {
+              "path": "phase-dependency-preflight-attempt-1.json",
+              "bytes": 635,
+              "sha256": "826e2dfd8a3d3626abe52ee5c4a7b62edbebd7917b6afe34540baec7cfaf49bb"
+            },
+            "log": {
+              "path": "dependency-preflight-attempt-1.log",
+              "bytes": 2754915,
+              "sha256": "528249d613bf3f6a5bcb68a554b33bce00bd8a1da883ced6c226ca80bae325fb"
+            },
+            "backoffSeconds": 180,
+            "retryableDependencyFailure": true
+          },
+          {
+            "attempt": 2,
+            "refreshDependencies": true,
+            "phase": {
+              "path": "phase-dependency-preflight-attempt-2.json",
+              "bytes": 665,
+              "sha256": "894433a217319fccc368052fa292de5c9d78d538c726dadd91a1d47c331f4a52"
+            },
+            "log": {
+              "path": "dependency-preflight-attempt-2.log",
+              "bytes": 2749459,
+              "sha256": "31c37066b18a3c2656a42262913b881d96e573191d0aff4380c6ce40c31f08e6"
+            },
+            "backoffSeconds": 360,
+            "retryableDependencyFailure": true
+          },
+          {
+            "attempt": 3,
+            "refreshDependencies": true,
+            "phase": {
+              "path": "phase-dependency-preflight-attempt-3.json",
+              "bytes": 669,
+              "sha256": "d9612e45752c82ce8e437e53da3b1026c788bba640678e2da12a8cc9d7102b60"
+            },
+            "log": {
+              "path": "dependency-preflight-attempt-3.log",
+              "bytes": 2749458,
+              "sha256": "e3a409b42771b5f4b97331cc8e0397a2a76ab306f8b8d9ef05b984d90a77633e"
+            },
+            "backoffSeconds": 0,
+            "retryableDependencyFailure": true
+          }
+        ],
+        "logBytes": 8253832,
+        "wrapperFailure": "RuntimeError",
+        "pluginVersionsChanged": false,
+        "repositoriesChanged": true,
+        "repositoryEndpointsChanged": false,
+        "repositoryFiltersChanged": true
+      }
+    },
+    {
+      "abi": "x86_64",
+      "artifact": {
+        "archive_download_url": "https://api.github.com/repos/jeep-jim/OSMINOG/actions/artifacts/16260501753/zip",
+        "created_at": "2026-12-09T07:49:26Z",
+        "digest": "sha256:13879601b14b16cc31f65c0889d538d8bc8406b4203d888f05a67439839a861a",
+        "expired": false,
+        "expires_at": "2026-12-23T07:49:24Z",
+        "id": 16260501753,
+        "name": "mouse-gecko161-rgba-prebuild-x86_64-48254159803-1",
+        "size_in_bytes": 134466,
+        "updated_at": "2026-12-09T07:49:26Z",
+        "url": "https://api.github.com/repos/jeep-jim/OSMINOG/actions/artifacts/16260501753",
+        "workflow_run": {
+          "head_branch": "mouse/android63-gecko-production",
+          "head_repository_id": 1345931696,
+          "head_sha": "3ca45fe1958e279f68b9e9574b0a121259f3c83a",
+          "id": 48254159803,
+          "repository_id": 1345931696
+        }
+      },
+      "identity": {
+        "recipeCommit": "3ca45fe1958e279f68b9e9574b0a121259f3c83a",
+        "runId": 48254159803,
+        "attempt": 1,
+        "job": "native_x86_64",
+        "buildId": "20261209074212",
+        "upstreamCommit": "9c70d5d48c866afc2e581d6b7ff6de98a1371d99",
+        "patchSha256": "b8f6b1beb16b78923b3718018c28015f59b5409cfdc376f412c14316d46696a6"
+      },
+      "phase": {
+        "argv": [
+          "./mach",
+          "--no-interactive",
+          "gradle",
+          "--no-daemon",
+          "--no-configuration-cache",
+          "--console=plain",
+          "--stacktrace",
+          "--info",
+          "--init-script",
+          "/home/runner/work/OSMINOG/OSMINOG/desktop/home-android/gecko-production/production.init.gradle",
+          ":geckoview:mouseProductionDependencyPreflight"
+        ],
+        "startedAtUtc": "2026-12-09T07:47:28.616155+00:00",
+        "finished": true,
+        "exitCode": 0,
+        "finishedAtUtc": "2026-12-09T07:49:20.408918+00:00",
+        "elapsedSeconds": 111.79277431100002,
+        "timeoutSeconds": 900,
+        "maximumAttempts": 3,
+        "attemptCount": 1,
+        "attempts": [
+          {
+            "attempt": 1,
+            "refreshDependencies": false,
+            "phase": {
+              "path": "phase-dependency-preflight-attempt-1.json",
+              "bytes": 629,
+              "sha256": "32c81b7e06292140f8c1e3f4d05e3c8ad86122e9678f64d510dbdfb8a985b64a"
+            },
+            "log": {
+              "path": "dependency-preflight-attempt-1.log",
+              "bytes": 1038088,
+              "sha256": "e95ca974fd7cb41e0520231cde86bcaf95f9d9c3fce561dcf502b64043b6b8de"
+            },
+            "backoffSeconds": 0,
+            "retryableDependencyFailure": false
+          }
+        ],
+        "logBytes": 1038088,
+        "wrapperFailure": null,
+        "pluginVersionsChanged": false,
+        "repositoriesChanged": true,
+        "repositoryEndpointsChanged": false,
+        "repositoryFiltersChanged": true
+      }
+    }
+  ],
+  "cacheMetadata": {
+    "checkedAt": "2026-12-09T08:00:44.732710+00:00",
+    "url": "https://api.github.com/repos/jeep-jim/OSMINOG/actions/caches?ref=refs%2Fheads%2Fmouse%2Fandroid63-gecko-production",
+    "httpStatus": 200,
+    "authorizationUsed": false,
+    "api": {
+      "total_count": 1,
+      "actions_caches": [
+        {
+          "id": 11825125603,
+          "ref": "refs/heads/mouse/android63-gecko-production",
+          "key": "mouse-android63-production-modules2-v1-ubuntu24-x64-9c70d5d48c866afc2e581d6b7ff6de98a1371d99-0b58fdf5d4e7c323c7ca8ff4e0680a261a130540ae5d9cae4ce37eff448e5cf6-exact",
+          "version": "5e5ca2bfb07438ed2943764860572766af411fb405faa7fad0f20cab464763c5",
+          "last_accessed_at": "2026-12-09T07:49:24.569026Z",
+          "created_at": "2026-12-09T07:49:24.569026Z",
+          "size_in_bytes": 261083250
+        }
+      ]
+    },
+    "contentsVerified": false
+  },
+  "cacheContentsVerified": false,
+  "nextRestoreVerified": false,
+  "recovery": "Start a complete new same-branch cohort with the already stored exact-key dependency cache. Existing cancel-in-progress supersedes the failed cohort. Every native binary, BuildID and package must be newly produced in that new source/run/attempt. No native outputs are reused.",
+  "apiRetryObservation": {
+    "identityJob": 148131835393,
+    "httpStatus": 403,
+    "message": "The workflow run containing this job is already running",
+    "rerunStarted": false
+  },
+  "runtimeCodeChanges": false,
+  "newReleaseAcceptance": false
+}
