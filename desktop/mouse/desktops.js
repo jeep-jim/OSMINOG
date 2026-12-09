@@ -115,7 +115,7 @@ globalThis.createMouseDesktopUI=({N,model:m,preferences,switchDesktop,returnToGr
  document.querySelector('#statusbar').append(button);
  const tray=document.createElement('dialog');tray.id='desktop-tray';tray.hidden=true;tray.setAttribute('aria-label','Рабочие столы');tray.tabIndex=-1;
  tray.innerHTML=`<svg class="desk-burrow-shape" viewBox="0 0 1000 400" preserveAspectRatio="none" aria-hidden="true"><defs><clipPath id="mouse-desktop-burrow" clipPathUnits="userSpaceOnUse"><path d="M0 400C25 400 36 385 36 362V72C36 28 68 0 112 0H888C932 0 964 28 964 72V362C964 385 975 400 1000 400Z"/></clipPath></defs><path d="M0 400C25 400 36 385 36 362V72C36 28 68 0 112 0H888C932 0 964 28 964 72V362C964 385 975 400 1000 400" vector-effect="non-scaling-stroke"/></svg><div class="desk-glass" aria-hidden="true"></div><div class="desk-content"><section id="desktop-preview-popover" hidden aria-label="Предпросмотр стола"><div class="desk-peek-heading"><strong></strong><span></span><button class="desk-preview-go" type="button">Перейти ↗</button><button class="desk-preview-close" type="button" aria-label="Закрыть предпросмотр">×</button></div><div class="desk-peek-image"></div><div class="desk-peek-tabs"></div></section><header><div class="desk-title"><strong>Рабочие столы</strong><span class="desk-description">Пять пространств. Всё на своих местах.</span></div><div class="desk-actions"><button id="desk-modes-button" type="button" aria-expanded="false" aria-controls="desk-modes">Режимы <span aria-hidden="true">⌃</span></button><button id="desk-add" type="button" title="Перейти на свободный стол" aria-label="Перейти на свободный стол">+</button><button id="desks-close" type="button" aria-label="Закрыть рабочие столы">×</button></div></header><section id="desk-modes" aria-label="Режимы рабочего стола" inert><div class="desk-modes-inner"><p>Раскладка для текущего стола <strong class="desk-current-name"></strong></p><div class="desk-mode-list"></div><small>Готовые сайты открываются в выбранной сетке. Ваши вкладки сохраняются.</small></div></section><div class="desktop-list"></div><p class="desk-help">Нажмите миниатюру, чтобы посмотреть. «Перейти» откроет стол.</p></div>`;
- document.body.append(tray);let state={items:[],active:''},opening=false,epoch=0,peekId='',modesOpen=false,previewState=null,chipDrag=null,suppressChipClick=0,creatingRoomWindow=false;
+ document.body.append(tray);let state={items:[],active:''},opening=false,closing=0,closeReady=true,epoch=0,peekId='',modesOpen=false,previewState=null,chipDrag=null,suppressChipClick=0,creatingRoomWindow=false;
  const peek=tray.querySelector('#desktop-preview-popover'),modeButton=tray.querySelector('#desk-modes-button'),modes=tray.querySelector('#desk-modes');
  const content=tray.querySelector('.desk-content');content.inert=true;let motion=null;
  function shapeBurrow(){motion?.sync();}
@@ -186,7 +186,7 @@ globalThis.createMouseDesktopUI=({N,model:m,preferences,switchDesktop,returnToGr
    }
    return close();
   }
-  opening=true;const ticket=++epoch;let releasePreparation=null;
+  opening=true;closeReady=false;const ticket=++epoch;let releasePreparation=null;
   try{
    await gesture?.ready;if(ticket!==epoch)return;
    if(beforeOpen)await beforeOpen();if(ticket!==epoch)return;
@@ -217,11 +217,19 @@ globalThis.createMouseDesktopUI=({N,model:m,preferences,switchDesktop,returnToGr
  }
  function clearPreviewDOM(){previewState=null;tray.querySelector('.desktop-list').replaceChildren();peek.querySelector('.desk-peek-image').replaceChildren();peek.querySelector('.desk-peek-tabs').replaceChildren();}
  async function finishClose(){
-  motion.release();history.hide();closePeek();showModes(false);
-  if(tray.open)tray.close();tray.hidden=true;button.setAttribute('aria-expanded','false');clearPreviewDOM();
-  if(livePresentation){tray.removeAttribute('data-native-page-overlay');await restoreNative();}else await backdrop.hide('desktops');layout();
+  const ticket=epoch;closing++;closeReady=false;
+  try{
+   motion.release();history.hide();closePeek();showModes(false);
+   if(tray.open)tray.close();tray.hidden=true;button.setAttribute('aria-expanded','false');clearPreviewDOM();
+   if(livePresentation){tray.removeAttribute('data-native-page-overlay');await restoreNative();}else await backdrop.hide('desktops');layout();
+   if(ticket===epoch)closeReady=true;
+  }catch(error){closeReady=false;throw error;}finally{closing--;}
  }
  function close({immediate=false}={}){
+  // Ordinary desktop switches also close Nora. A fully closed live tray owns
+  // no native overlay to restore. Pending/failed cleanup, opening and motion
+  // still take the original path, even after that path has hidden the dialog.
+  if(livePresentation&&closeReady&&!closing&&tray.hidden&&!tray.open&&!opening&&!motion.active&&motion.isSettled&&motion.goal===0&&!chipDrag&&!peekId&&!modesOpen&&!tray.hasAttribute('data-native-page-overlay'))return Promise.resolve(true);
   const ticket=++epoch;opening=false;button.setAttribute('aria-expanded','false');clearChipDrag();
   if(immediate||tray.hidden||!tray.open)return finishClose().then(()=>true);
   return motion.close().then(async done=>{if(!done||ticket!==epoch)return false;const focus=tray.contains(document.activeElement)||document.activeElement===tray;await finishClose();if(focus)button.focus({preventScroll:true});return true;});

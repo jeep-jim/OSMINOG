@@ -575,3 +575,62 @@ test('installed65 Nora capture reads its actual modal heading without assuming a
  assert.throws(()=>matchFor('nora')({...args,background:{...args.background,source:'computed opaque settings heading'}}),/Invalid Nora foreground theme witness/);
  opaque=false;assert.throws(()=>probeFor('nora')(scope),/hidden or translucent/);opaque=true;covered=true;assert.throws(()=>probeFor('nora')(scope),/covered or clipped/);covered=false;tray.open=false;assert.throws(()=>probeFor('nora')(scope),/settled actual modal/);
 });
+
+function desktopCloseFixture(platform='win32',livePresentation=true){
+ const source=fs.readFileSync(require.resolve('./mouse/desktops.js'),'utf8'),start=source.indexOf(' async function open(){'),end=source.indexOf('\n tray.addEventListener(\'cancel\'',start);
+ assert.ok(start>=0&&end>start);
+ const f=controllerFixture({livePresentation,preparePaint:()=>true}),calls=[],{tray,content,motion}=f;
+ tray.hidden=true;tray.open=false;tray.focus=()=>{};tray.contains=()=>false;tray.showModal=()=>{tray.open=true;};tray.close=()=>{calls.push('dialog.close');tray.open=false;};
+ const query=tray.querySelector;tray.querySelector=selector=>selector==='.desktop-list'?{replaceChildren:()=>calls.push('clear-cards')}:query(selector);
+ const ctx={N:{platform},opening:false,closing:0,closeReady:true,epoch:0,chipDrag:null,peekId:'',modesOpen:false,previewState:null,livePresentation,
+  tray,content,motion,beforeOpen:null,gesture:{ready:Promise.resolve()},m:{state:{desktops:{items:[]}}},state:{items:[]},
+  document:{activeElement:null},button:{setAttribute:()=>calls.push('button'),focus:()=>calls.push('focus')},
+  peek:{querySelector:()=>({replaceChildren:()=>calls.push('clear-peek')})},history:{hide:()=>calls.push('history.hide')},
+  clearChipDrag(){ctx.chipDrag=null;calls.push('drag.clear');},closePeek(){ctx.peekId='';calls.push('peek.close');},showModes(value){ctx.modesOpen=value;calls.push('modes.close');},
+  layout:()=>calls.push('layout'),restoreBehavior:async()=>{},restoreNative:async()=>{calls.push('restore');await ctx.restoreBehavior();},
+  backdrop:{hide:async()=>calls.push('snapshot.hide'),show:async()=>true},render:()=>calls.push('render'),refreshPreviews:()=>calls.push('previews'),status:message=>assert.fail(message),nativeReady:Promise.resolve(true),
+  showLive:async(dialog,{isCurrent})=>{calls.push('native.begin');dialog.setAttribute('data-native-page-overlay','true');const ready=await ctx.nativeReady;if(!ready||!isCurrent())return false;dialog.open=true;calls.push('native.ack');return true;}};
+ vm.createContext(ctx);vm.runInContext(source.slice(start,end)+';globalThis.testOpen=open;globalThis.testClose=close;',ctx);
+ return Object.assign(f,{ctx,calls,async open(){const result=ctx.testOpen();await new Promise(setImmediate);await f.warm();await f.at(f.time+300);await result;assert.equal(tray.open,true);assert.equal(motion.goal,1);assert.equal(motion.isSettled,true);}});
+}
+
+test('closed live Nora is idempotent without native restore, layout, animation or DOM work',async()=>{
+ for(const platform of ['darwin','win32']){
+  const f=desktopCloseFixture(platform),before=f.counts();
+  for(const immediate of [true,false,true])assert.equal(await f.ctx.testClose({immediate}),true);
+  assert.deepEqual(f.calls,[]);assert.deepEqual(f.counts(),before);assert.equal(f.ctx.epoch,0);assert.equal(f.queuedFrames,0);assert.equal(f.animations.length,0);
+  await f.open();f.calls.length=0;assert.equal(await f.ctx.testClose({immediate:true}),true);
+  assert.equal(f.calls.filter(call=>call==='restore').length,1);assert.equal(f.calls.at(-1),'layout');assert.equal(f.ctx.closeReady,true);assert.equal(f.ctx.closing,0);assert.equal(f.tray.hidden,true);assert.equal(f.tray.open,false);assert.equal(f.content.inert,true);assert.equal(f.motion.active,false);assert.equal(f.tray.hasAttribute('data-native-page-overlay'),false);
+  f.calls.length=0;const after=f.counts(),epoch=f.ctx.epoch;assert.equal(await f.ctx.testClose(),true);assert.deepEqual(f.calls,[]);assert.deepEqual(f.counts(),after);assert.equal(f.ctx.epoch,epoch);
+ }
+ const fallback=desktopCloseFixture('linux',false);await fallback.ctx.testClose({immediate:true});assert.ok(fallback.calls.includes('snapshot.hide'));assert.equal(fallback.calls.at(-1),'layout','The snapshot fallback keeps its existing cleanup');
+});
+
+test('closed live Nora still cancels pending opening and queued layer preparation before restoring native ownership',async()=>{
+ for(const platform of ['darwin','win32'])for(const phase of ['hint','native-ack','layers']){
+  const f=desktopCloseFixture(platform);let finish,opened;
+  if(phase==='hint'){f.ctx.gesture.ready=new Promise(resolve=>{finish=resolve;});opened=f.ctx.testOpen();}
+  else if(phase==='native-ack'){f.ctx.nativeReady=new Promise(resolve=>{finish=resolve;});opened=f.ctx.testOpen();await new Promise(setImmediate);assert.equal(f.tray.open,false);assert.equal(f.motion.isSettled,false);}
+  else{f.motion.prepareLive();assert.equal(f.tray.hidden,true);assert.equal(f.motion.active,false);assert.equal(f.motion.isSettled,false);}
+  f.calls.length=0;assert.equal(await f.ctx.testClose({immediate:true}),true);assert.equal(f.calls.filter(call=>call==='restore').length,1);
+  finish?.(true);await opened;await new Promise(setImmediate);
+  assert.equal(f.motion.active,false);assert.equal(f.motion.goal,0);assert.equal(f.motion.isSettled,true);assert.equal(f.tray.hidden,true);assert.equal(f.tray.open,false);assert.equal(f.content.inert,true);assert.equal(f.tray.hasAttribute('data-native-page-overlay'),false);assert.equal(f.queuedFrames,0);assert.equal(f.calls.includes('previews'),false);
+  f.calls.length=0;assert.equal(await f.ctx.testClose(),true);assert.deepEqual(f.calls,[]);
+ }
+});
+
+test('closed live Nora does not bypass closing animation, pending restore or a failed native restoration',async()=>{
+ for(const platform of ['darwin','win32']){
+  const animated=desktopCloseFixture(platform);await animated.open();animated.calls.length=0;const closing=animated.ctx.testClose();await animated.warm();await animated.at(animated.time+150);
+  assert.equal(animated.motion.isSettled,false);assert.equal(animated.calls.includes('restore'),false);assert.equal(await animated.ctx.testClose({immediate:true}),true);assert.equal(await closing,false);
+  assert.equal(animated.calls.filter(call=>call==='restore').length,1);assert.equal(animated.motion.active,false);assert.equal(animated.queuedFrames,0);
+  const pending=desktopCloseFixture(platform),restore=[];pending.tray.setAttribute('data-native-page-overlay','true');pending.ctx.restoreBehavior=()=>new Promise(resolve=>restore.push(resolve));
+  const first=pending.ctx.testClose({immediate:true});assert.equal(restore.length,1);assert.equal(pending.tray.hidden,true);assert.equal(pending.tray.hasAttribute('data-native-page-overlay'),false);
+  const second=pending.ctx.testClose({immediate:true});assert.equal(restore.length,2,'The hidden dialog still has an unfinished native ownership restoration');assert.equal(pending.ctx.closing,2);
+  restore[0]();await first;assert.equal(pending.ctx.closeReady,false);assert.equal(pending.ctx.closing,1);restore[1]();await second;assert.equal(pending.ctx.closeReady,true);assert.equal(pending.ctx.closing,0);
+  pending.calls.length=0;await pending.ctx.testClose();assert.deepEqual(pending.calls,[]);
+  const failed=desktopCloseFixture(platform);failed.tray.setAttribute('data-native-page-overlay','true');failed.ctx.restoreBehavior=async()=>{throw Error('Native restore failed');};
+  await assert.rejects(failed.ctx.testClose({immediate:true}),/Native restore failed/);assert.equal(failed.ctx.closeReady,false);assert.equal(failed.ctx.closing,0);
+  failed.ctx.restoreBehavior=async()=>{};failed.calls.length=0;await failed.ctx.testClose({immediate:true});assert.equal(failed.calls.filter(call=>call==='restore').length,1);assert.equal(failed.ctx.closeReady,true);
+ }
+});

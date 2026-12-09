@@ -43,21 +43,93 @@ def preserved(directory, proof, manifest_name, path):
     return source
 
 
+def native_buttons(buttons, pid):
+    need(type(pid) is int and pid > 0 and isinstance(buttons, list) and len(buttons) == 2
+         and all(isinstance(button, dict) for button in buttons), 'two actual Cocoa confirmation buttons required')
+    cancel = next((button for button in buttons if button.get('title') == 'Отмена'), None)
+    restore = next((button for button in buttons if button.get('title') == 'Восстановить и перезапустить'), None)
+    need(cancel and restore, 'both Cancel and explicit Restore controls required')
+    for button in buttons:
+        need(button.get('source') == 'Cocoa' and type(button.get('pid')) is int and button['pid'] == pid
+             and button.get('enabled') is True and type(button.get('windowNumber')) is int and button['windowNumber'] > 0
+             and type(button.get('keyEquivalent')) is int and type(button.get('defaultButton')) is bool
+             and E.finite_rectangle(button.get('bounds')), 'native button observation belongs to another window, process or disabled control')
+    # Electron44.5.0 applies cancelId's Escape after defaultId's Return when
+    # they name the same button. Preserve the raw NSWindow default observation;
+    # the actual Return/Escape pair below proves safety instead of inventing it.
+    need(cancel['keyEquivalent'] == 27 and restore['keyEquivalent'] == 0 and restore['defaultButton'] is False
+         and cancel['windowNumber'] == restore['windowNumber'],
+         'Cancel must retain Escape and Restore must not receive an implicit Return action')
+    return cancel, restore
+
+
+def confirmation_observation(value, pid, start, end):
+    need(isinstance(value, dict) and number(value.get('at')) and start <= value['at'] <= end,
+         'raw native confirmation observation chronology required')
+    cancel, restore = native_buttons(value.get('buttons'), pid)
+    window = value.get('window', {})
+    need(type(window.get('pid')) is int and window['pid'] == pid and window.get('appActive') is True
+         and type(window.get('keyWindowNumber')) is int and type(window.get('attachedSheetWindowNumber')) is int
+         and window['keyWindowNumber'] == window['attachedSheetWindowNumber'] == cancel['windowNumber'],
+         'native confirmation must be the current owning key sheet')
+    return cancel, restore
+
+
+def native_dialog_key(row, pid, key, start, end):
+    code = {'ENTER': 36, 'ESC': 53}[key]
+    need(isinstance(row, dict) and row.get('source') == 'CGEvent' and type(row.get('pid')) is int and row['pid'] == pid
+         and row.get('key') == key and row.get('posted') is True and type(row.get('windowNumber')) is int
+         and number(row.get('at')) and number(row.get('observedAt')) and start <= row['at'] <= row['observedAt'] <= end,
+         'actual owning restore key input required')
+    trace = row.get('nativeKey', {})
+    need(trace.get('source') == 'NSEvent local monitor' and type(trace.get('pid')) is int and trace['pid'] == pid
+         and trace.get('dialog') is True and trace.get('stopped') is True and type(trace.get('keyCode')) is int and trace['keyCode'] == code
+         and type(trace.get('windowNumber')) is int and trace['windowNumber'] == row['windowNumber'] > 0
+         and type(trace.get('ownerWindowNumber')) is int and trace['ownerWindowNumber'] > 0 and trace['ownerWindowNumber'] != trace['windowNumber']
+         and type(trace.get('token')) is int and trace['token'] > 0
+         and number(trace.get('startedAt')) and number(trace.get('observedAt'))
+         and start <= trace['startedAt'] <= row['at'] + 1 and row['at'] <= trace['observedAt'] <= row['observedAt'] + 1
+         and 0 <= trace['observedAt'] - trace['startedAt'] <= 5000,
+         'bounded stopped observation of the exact installed alert key pair required')
+    posts, events = trace.get('posts'), trace.get('events')
+    need(isinstance(posts, list) and len(posts) == 2 and isinstance(events, list) and len(events) == 2,
+         'both original posted and AppKit-delivered restore key events required')
+    previous = row['at']; timestamp = 0
+    for index, (post, event) in enumerate(zip(posts, events)):
+        for item in (post, event):
+            need(isinstance(item, dict) and all(type(item.get(field)) is int for field in ('type', 'keyCode', 'token', 'flags'))
+                 and item['type'] == 10 + index and item['keyCode'] == code and item['token'] == trace['token'] and item['flags'] == 0,
+                 'restore key pair changed key, tag, order or modifiers')
+        need(number(post.get('at')) and number(event.get('at')) and previous <= event['at'] <= trace['observedAt']
+             and row['at'] <= post['at'] <= event['at'] and number(event.get('timestamp')) and event['timestamp'] >= timestamp
+             and type(event.get('quartzType')) is int and event['quartzType'] == 10 + index
+             and type(event.get('windowNumber')) is int and event.get('quartzAvailable') is True
+             and event.get('isRepeat') is False and event.get('appActive') is True,
+             'restore key pair has no original ordered AppKit/Quartz delivery')
+        if index == 0 or key == 'ENTER':
+            need(event['windowNumber'] == trace['windowNumber'] and event.get('matchesTargetWindow') is True
+                 and event.get('matchesMouseWindow') is False and event.get('keyWindow') is True,
+                 'restore key did not reach the current owning alert')
+        else:
+            need(event['windowNumber'] in (trace['windowNumber'], trace['ownerWindowNumber'])
+                 and event.get('matchesTargetWindow') is (event['windowNumber'] == trace['windowNumber'])
+                 and event.get('matchesMouseWindow') is (event['windowNumber'] == trace['ownerWindowNumber']),
+                 'Escape release belongs to another window')
+        if index == 0: need(event.get('matchesFirstResponder') is True, 'restore key changed its initial native responder')
+        previous, timestamp = event['at'], event['timestamp']
+
+
 def native_dialog(row, pid, default_cancel, start, end):
     need(type(pid) is int and pid > 0 and row.get('source') == 'CGEvent' and type(row.get('pid')) is int
          and row['pid'] == pid and row.get('posted') is True
          and number(row.get('at')) and number(row.get('observedAt')) and start <= row['at'] <= row['observedAt'] <= end,
          'native restore dialog lacks an observed input in its owning process')
     buttons, chosen = row.get('buttons'), row.get('chosen')
-    need(isinstance(buttons, list) and len(buttons) >= 2 and chosen in buttons, 'actual Cocoa confirmation buttons required')
-    cancel = next((button for button in buttons if button.get('title') == 'Отмена'), None)
-    restore = next((button for button in buttons if button.get('title') == 'Восстановить и перезапустить'), None)
-    need(cancel and restore and cancel.get('defaultButton') is True and cancel.get('keyEquivalent') == 13
-         and restore.get('defaultButton') is False and cancel.get('windowNumber') == restore.get('windowNumber')
-         and chosen == (cancel if default_cancel else restore) and type(chosen.get('pid')) is int
+    cancel, restore = native_buttons(buttons, pid)
+    need(chosen in buttons and chosen == (cancel if default_cancel else restore) and type(chosen.get('pid')) is int
          and type(chosen.get('windowNumber')) is int and type(chosen.get('keyEquivalent')) is int
          and type(chosen.get('defaultButton')) is bool and chosen.get('enabled') is True and E.finite_rectangle(chosen.get('bounds')),
-         'restore must require its separate explicit button; Cancel remains the native default')
+         'restore must require its separate explicit button; Cancel retains its own native action')
     for button in (cancel, restore):
         need(button.get('source') == 'Cocoa' and type(button.get('pid')) is int and button['pid'] == pid and button.get('enabled') is True
              and type(button.get('windowNumber')) is int and button['windowNumber'] > 0 and E.finite_rectangle(button.get('bounds')),
@@ -166,7 +238,7 @@ def verify(directory, summary, owners, exits, accounts, fixture):
          'B registration/logout or its real independent vault did not preserve its current profile')
     need(len(b['before'].get('cookies', [])) == 1 and b['before']['cookies'][0].get('name') == 'mouse665_restore_b'
          and E.hash_value(b['before']['cookies'][0].get('valueHash')), 'B has no actual distinct Chromium fixture cookie')
-    E.native_clicks(current, ('[data-account-mode="login"]', '#mouse-login-id', '#mouse-login-password', '#mouse-account-login button[type="submit"]', '#mouse-workspace-later', '#mouse-workspace-choices [data-workspace-choice]', '#mouse-workspace-choices [data-workspace-choice]'))
+    E.native_clicks(current, ('[data-account-mode="login"]', '#mouse-login-id', '#mouse-login-password', '#mouse-account-login button[type="submit"]', '#mouse-workspace-later', '#mouse-workspace-choices [data-workspace-choice]', '#mouse-workspace-choices [data-workspace-choice]', '#mouse-workspace-choices [data-workspace-choice]'))
     E.field_inputs(current, ('#mouse-login-id', '#mouse-login-password'))
     before = current.get('before', {}); path = before.get('directory')
     need(type(before.get('pid')) is int and before['pid'] == current['pid'] and len(before.get('pages', [])) == 2
@@ -178,13 +250,13 @@ def verify(directory, summary, owners, exits, accounts, fixture):
     need(len(before.get('cookies', [])) == 1 and before['cookies'][0].get('name') == 'mouse665_restore_current'
          and E.hash_value(before['cookies'][0].get('valueHash')) and before['cookies'][0]['valueHash'] != b['before']['cookies'][0]['valueHash'],
          'current guest inherited B cookie contents')
-    for name in ('afterLogin', 'afterRefusal', 'afterLater', 'afterCancel', 'beforeExplicit'):
+    for name in ('afterLogin', 'afterRefusal', 'afterLater', 'afterReturn', 'afterEscape', 'afterCancel', 'beforeExplicit'):
         need(type(current.get(name, {}).get('pid')) is int and current[name] == before, name + ' changed current PID, paths, WebContents, drafts, cookies or rooms')
     base = Path(a['directory']); current_storage = Path(path).relative_to(base).as_posix(); b_storage = Path(b['directory']).relative_to(base).as_posix()
     required = [{'accountId': aid, 'storage': 'base'}, {'accountId': aid, 'storage': current_storage}, {'accountId': bid, 'storage': b_storage}]
     selection(current.get('selectionBefore'), aid, current_storage, required)
-    need(current.get('selectionAfterLater') == current['selectionBefore'] and current.get('selectionAfterCancel') == current['selectionBefore'],
-         'Later or native Cancel changed actual profile selector bytes')
+    need(all(current.get(name) == current['selectionBefore'] for name in ('selectionAfterLater', 'selectionAfterReturn', 'selectionAfterEscape', 'selectionAfterCancel')),
+         'Later, native Return, Escape or Cancel changed actual profile selector bytes')
     selected = selection(current.get('exitSelector'), aid, 'base', required)
     need(restored.get('selector') == current['exitSelector'] and restored.get('exitSelector') == current['exitSelector'], 'actual restart did not open the exact selected old A directory')
     history = current.get('historyRows')
@@ -198,6 +270,25 @@ def verify(directory, summary, owners, exits, accounts, fixture):
     dialogs = current.get('dialogs'); need(isinstance(dialogs, list) and len(dialogs) == 2, 'both Cancel and explicit Restore confirmations required')
     for index, dialog in enumerate(dialogs): native_dialog(dialog, current['pid'], index == 0, current['startedAt'], current['completedAt'])
     need(dialogs[0]['observedAt'] < current.get('explicitAt', 0) <= dialogs[1]['at'], 'explicit restore preceded Cancel/live preservation')
+    keys = current.get('dialogKeys'); need(isinstance(keys, list) and len(keys) == 2, 'actual native Return and Escape safety proof required')
+    for key, expected in zip(keys, ('ENTER', 'ESC')): native_dialog_key(key, current['pid'], expected, current['startedAt'], current['completedAt'])
+    observations = current.get('confirmationObservations')
+    need(isinstance(observations, list) and len(observations) == 3, 'raw keyboard/Cancel/Restore button observations required')
+    for observation in observations:
+        need(isinstance(observation, dict) and number(observation.get('startedAt'))
+             and type(observation.get('polls')) is int and observation['polls'] > 0,
+             'native confirmation readiness observation missing')
+        confirmation_observation(observation.get('last'), current['pid'], observation['startedAt'], current['completedAt'])
+    first_cancel, _ = native_buttons(observations[0]['last']['buttons'], current['pid'])
+    after_return, _ = confirmation_observation(current.get('afterReturnDialog'), current['pid'], keys[0]['observedAt'], keys[1]['at'])
+    need(keys[0]['windowNumber'] == keys[1]['windowNumber'] == first_cancel['windowNumber'] == after_return['windowNumber']
+         and observations[0]['last']['at'] <= keys[0]['at']
+         and number(current.get('escapeDismissedAt')) and keys[1]['observedAt'] <= current['escapeDismissedAt'] <= observations[1]['startedAt']
+         and observations[1]['last']['at'] <= dialogs[0]['at'] < observations[2]['startedAt']
+         and observations[2]['last']['at'] <= current['explicitAt'] <= dialogs[1]['at'],
+         'Return must preserve its actual dialog, then Escape and Cancel must precede explicit Restore')
+    for observation, dialog in zip(observations[1:], dialogs):
+        need(observation['last']['buttons'] == dialog['buttons'], 'native click did not use the observed real confirmation controls')
     for proof in (current.get('bPreservedAtStart', {}), current.get('bPreservedBeforeRestore', {}), restored.get('bPreserved', {})):
         preserved(directory, proof, 'workspace65-b-closed-files.json', b['directory'])
     preserved(directory, restored.get('currentPreserved', {}), 'workspace65-return-a-closed-files.json', path)
