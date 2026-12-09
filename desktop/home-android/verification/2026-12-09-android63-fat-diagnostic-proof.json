@@ -1,0 +1,41 @@
+{
+  "schema": "mouse-android63-fat-diagnostic-root-review/v1",
+  "run": 48246493520,
+  "attempt": 1,
+  "source": "27c723fbf05d2a3e7b025f41db671b3833d60897",
+  "candidateRecipeCommit": "9ed5706e12a5cc38dba1219ab842bad39b4e5f2c",
+  "artifact": {
+    "id": 16258465574,
+    "bytes": 1325429,
+    "sha256": "ec149b0e097008235f95b23b28911a3657505d0f8f911706efa951e34c7093d7",
+    "members": 89,
+    "allMemberCrcAndExtractedBytesMatch": true
+  },
+  "all24PhaseReceiptsExitZero": true,
+  "actualNativeLicensePages": 3,
+  "completeLicense": {
+    "path": "chrome/toolkit/content/global/license.html",
+    "bytes": 303455,
+    "sha256": "fd93b9201bf88b85a5b978348111ea864fd4016a492a579ac5f6db3c843849a5"
+  },
+  "originalNativeMembersUnchanged": 45,
+  "allCandidateRecipeHashesMatch": true,
+  "allThreeUpstreamPatchedSourceHashesMatch": true,
+  "wholeWorkflowConclusion": "success",
+  "diagnosticOnly": true,
+  "productionQualified": false,
+  "newProductionCohortStillRequired": true,
+  "diagnosticAarLocallyDownloaded": false,
+  "diagnosticAarCiRecord": {
+    "bytes": 237876916,
+    "sha256": "0898dba71f099f55565f7ccb748d07e65e17f0305e5cb7cd67af635321b57ce2"
+  },
+  "newProduction": {
+    "run": 48249210047,
+    "attempt": 1,
+    "source": "9ed5706e12a5cc38dba1219ab842bad39b4e5f2c",
+    "buildId": "20261209070647",
+    "statusAtRecord": "in_progress",
+    "productionAcceptancePending": true
+  }
+}
