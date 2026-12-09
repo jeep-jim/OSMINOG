@@ -1,5 +1,33 @@
 # Android63: продолжение после восстановления рабочей среды
 
+## 09.12.2026 — pull-to-refresh добавлен в тот же выпуск63; актуальные app/publisher refs
+
+Новое поручение Антона: добавить отсутствующее обновление страницы жестом вниз. Оно входит в текущий6.0.63/code663. Ниже указаны новые подготовленные исходники; прежние ссылки на appd74/publisher7a и полный набор24 групп в исторических разделах больше не описывают текущую приёмку.
+
+- App branch `mouse/android63-production-app`, source [cebcf122ae2666b144fe2548e1bfafe3fde7d90f](https://github.com/jeep-jim/OSMINOG/commit/cebcf122ae2666b144fe2548e1bfafe3fde7d90f), tree `af4f35178622d4d804237e2a24d43edc55beef94`, потомок110ce8b иd74. Все14 изменённых файлов повторно получены из Git и побайтово сверены с проверенными файлами. Worktree `android63-pull-refresh` чистый.
+- Publisher `jeep-jim/OSMINOG-Releases`, branch `mouse/publish63-android`, source [08dc6a11885ce6ef773307312628e105fd9965db](https://github.com/jeep-jim/OSMINOG-Releases/commit/08dc6a11885ce6ef773307312628e105fd9965db), tree `6ad47ebaab456b62c1298cbf6025fba868836d3f`, потомок7a. Все7 файлов повторно получены/сверены, worktree `android63-pull-refresh-publisher` чистый. Signing/publication pins не активированы.
+- [Описание изменения и проверки исходников](https://github.com/jeep-jim/OSMINOG/blob/cebcf122ae2666b144fe2548e1bfafe3fde7d90f/desktop/home-android/verification/2026-12-09-android63-pull-refresh.md).
+
+Жест разрешает реальный Gecko InputResultDetail исходного DOWN: только верхняя граница текущего scroll target с разрешённым vertical overscroll, без CONTENT/IGNORED. DOWN отправляется один раз, UP до reload; session/document/binding/foreground проверяются повторно. Индикатор — пассивный Compose Box; geometry/lifecycle/multiple pointers/long press/горизонтальное движение отменяют распознавание. Метод не меняет Gecko touch listeners или обработчики выделения.
+
+### Что уже выполнено
+
+[Source-check48218898676/attempt1](https://github.com/jeep-jim/OSMINOG/actions/runs/48218898676) на110ce8b завершён SUCCESS: настоящая Android-компиляция, lint и161 JVM-тест в29 классах, включая17 новых. Failures/errors/skipped=0. Original stdout `BUILD SUCCESSFUL in 5m 25s`; полный reports artifact16244058983/149084B/SHA256 `2e91af5c3a5caaeffde3424cf75508d7ce74997b520d1d5372fcd9be9f28f3df` проверен по API size/digest, ZIP CRC и JUnit XML. Эта первая компиляция ещё не содержала новый native-класс следующего коммита.
+
+Новый [source/public-baseline run48220625826](https://github.com/jeep-jim/OSMINOG/actions/runs/48220625826) наcebcf122 запущен: компилирует новый instrumentation-класс и выполняет только `HomePullRefresh63NativeTest#nativePullRefreshRespectsPageOwnership` на установленном debug APK с публичным pinned Gecko161. На момент этой записи IN_PROGRESS, runtime PASS ещё не установлен. Workflow `.github/workflows/mouse-android63-page-refresh-check.yml` имеет отдельные artifact/concurrency names, явный `productionQualified=false`, тот же проверенный host-Mesa/API36/AVD/ASG setup. Этот диагностический результат не заменяет canonical production intake и не является APK для публикации.
+
+Локальные проверки: helper17, app reader9, scheduler/cleanup12, publisher reader9/current archive10/contracts36/site10 PASS. Новый ранний runner:8 проверок сохранения исходного вывода/первичной ошибки PASS, независимая проверка также завершена. Readers app/publisher побайтово одинаковы:18546B/SHA256 `1ceb19a555915b29694466985d7f66269a997c92e405a832a184241ce9c2c2e2`.
+
+### Изменение обязательной приёмки
+
+Прежние24 группы сохранены, добавлена25-я `pull-refresh63` с receipt field `pullRefresh63`. Семь реальных UiDevice-gestures: top/short дают ровно+1 HTTP GET и новый documentEpoch при прежнем session/window; midpage/inner-scroll/overscroll-none/prevent-default/horizontal дают+0. Два удержанных no-store HTTP-ответа позволяют снять исходные PNG/XML работающего индикатора; независимый reader проверяет original request journal, captures, ownership и события. Publisher требует все25 stages,50 current63 raw files, их mirrors и actual instrumentation, в том числе `pullRefresh63Verified=true`. Старый24-stage success теперь правильно отказывается.
+
+### Выпускной движок и продолжение
+
+Producer остаётся `5b872215fd2d606ec667114785db36781dffe0b8`, run48199628181/attempt1, BuildID20261209005154. Проверка03:23:58UTC/10:23:58KRAT: identity SUCCESS; ARMv7/ARM64/x86_64 compile и checkpoint12 IN_PROGRESS, failed/cancelled steps отсутствуют. Package ещё не создан. Ради изменения приложения producer не перезапускался.
+
+Далее проверить фактический исход нового baseline run, при отказе разобрать original log и исправить причину в app preparation. Здоровый producer не менять. После SUCCESS всех5 producer jobs пройти прежний exact artifact/manifest intake, заполнить реальными фактами app producer pin и literal SHA на потомке **нового appcebcf122**, затем свежим lease активировать canonical `mouse/android63-viewport` (его текущий ref перечитать). Дождаться **всех25** canonical native groups. Подготовку подписи начинать от **publisher08dc6a1** с реальными source/native artifacts, затем настоящий signed662→663, sealed preflight и публикация тех же APK bytes. Все production native/sign/upgrade/publish на момент этой записи PENDING. Разрешения Антона на всю эту цепочку уже даны; повторно не спрашивать. Другие платформы не менять.
+
 ## 09.12.2026, 08:02 KRAT — все три preflight успешны, native compile выполняется
 
 [Текущий run48199628181/attempt1](https://github.com/jeep-jim/OSMINOG/actions/runs/48199628181), source `5b872215fd2d606ec667114785db36781dffe0b8`, общий BuildID `20261209005154`. Проверка01:02:29UTC: ARM64 job147948937618, ARMv7 job147948937664 и x86_64 job147948937568 прошли dependency preflight SUCCESS и остаются IN_PROGRESS на native compile/checkpoint01. Последний compile стартовал115s до этой проверки; terminal failures нет. Native SUCCESS, package и663APK ещё не подтверждены.
