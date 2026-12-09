@@ -2,13 +2,13 @@
 
 10.12.2026 KRAT. **Поручение65: сохранять вход/страницы/пароли; исправить fullscreen, вкладки, превью, жесты и Дом; раздельные температуры; убрать счётчик блокнота; граница «+»; свайп — в свою комнату; постоянная кнопка плагинов и Google Переводчик по умолчанию; фон активной вкладки — цвет сайта; выпустить Mac→Windows.** [Задача65](docs/desktop/2026-12-08-mouse665-session-vault-fullscreen.md). Windows64 не публиковать.
 
-- Mac65 Source44 `2081114d`/[48422932044/1](https://github.com/jeep-jim/OSMINOG/actions/runs/48422932044) **IN_PROGRESS**: порядок native→карточки Норки и запись клика пипетки. 42 FAILURE (пипетка/174.4мс);43 FAILURE (C++ fixture), исправленный этап4 PASS. Publisher4 FAILURE сохранён.
+- Mac65 Source44 `2081114d`/[48422932044/1](https://github.com/jeep-jim/OSMINOG/actions/runs/48422932044) **IN_PROGRESS**: Home/notebook/owner/64→65 PASS; signed-in64 upgrade выполняется. 42 FAILURE (пипетка/174.4мс);43 FAILURE (C++ fixture), исправленный этап4 PASS. Publisher4 FAILURE сохранён.
 
 **Опубликованный Mac64 и сохранённая подготовка Windows64.** [Mac: изменения и проверки](docs/desktop/2026-12-07-macos-colors-capture-extensions.md), [audit](docs/desktop/evidence/mouse664-macos-publication.json), [Windows: перенос и история](docs/desktop/2026-12-07-windows64-parity.md).
 
 Mac source e5c7d8a/run47779692131: весь source/native SUCCESS. Publisher e7189de4/[47783699273/1](https://github.com/jeep-jim/OSMINOG-Releases/actions/runs/47783699273):5/5 SUCCESS. Чистая установка,63→64, кнопка Update, independent readers, полные GitHub/site GET и HEAD/Range PASS. Release472043820; feed13ed6ddd. [DMG](https://mouse.black/downloads/Mouse-Browser-6.0.64-mac-arm64.dmg). Ad-hoc; физический Mac не проверен.
 
-Windows65 Source19 `27ef41b9`/[48423229474/1](https://github.com/jeep-jim/OSMINOG/actions/runs/48423229474) **IN_PROGRESS**: проверка геометрии после скрытия подсказки; Mac44 — предок. Source18 FAILURE сохранён; progress PASS. Выпуск после Mac65.
+Windows65 Source20 `337aad1b`/[48430282115/1](https://github.com/jeep-jim/OSMINOG/actions/runs/48430282115) **IN_PROGRESS**: fixture предлагает66 установленной65; Mac44 — предок. Source19 FAILURE (равная версия скрывала уведомление);18 FAILURE сохранён. Выпуск после Mac65.
 
 [Предыдущий Mac63](docs/desktop/2026-12-07-macos-input-correction-stability.md).
 
