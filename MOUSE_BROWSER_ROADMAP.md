@@ -16,7 +16,7 @@ Windows65 Source8 `4507f914`/[48309969704/1](https://github.com/jeep-jim/OSMINOG
 
 62/code662 опубликован; [audit/история](docs/desktop/evidence/mouse662-final-publication.json). Mac61/Win56/Linux42/TV1.0.1 сохранены.
 
-63: engine9afdcadf/run48295974762/1: deps3 PASS, native3 RUNNING. Run17 ARMv7: lost runner; cause unknown. Appfc8516/pub08dc: pull-refresh; full25/upgrade/publish PENDING. [Продолжение](docs/desktop/2026-12-08-android63-continuation.md).
+63 TEST — по кнопке «Обновить». Упаковка RGBA a92a6d06/run48315167640/1 RUNNING; app/publisher test path готовится. Run18 x86: lost runner. [Продолжение](docs/desktop/2026-12-08-android63-continuation.md).
 
 ## Предыдущий опубликованный релиз60
 
