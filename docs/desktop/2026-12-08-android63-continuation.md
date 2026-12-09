@@ -1,5 +1,21 @@
 # Android63: продолжение после восстановления рабочей среды
 
+## 09.12.2026, 08:02 KRAT — все три preflight успешны, native compile выполняется
+
+[Текущий run48199628181/attempt1](https://github.com/jeep-jim/OSMINOG/actions/runs/48199628181), source `5b872215fd2d606ec667114785db36781dffe0b8`, общий BuildID `20261209005154`. Проверка01:02:29UTC: ARM64 job147948937618, ARMv7 job147948937664 и x86_64 job147948937568 прошли dependency preflight SUCCESS и остаются IN_PROGRESS на native compile/checkpoint01. Последний compile стартовал115s до этой проверки; terminal failures нет. Native SUCCESS, package и663APK ещё не подтверждены.
+
+| ABI | Dependency preflight UTC | Native compile старт UTC | Prebuild artifact | ZIP bytes | ZIP SHA256 |
+|---|---|---|---:|---:|---|
+| ARM64 | 00:57:44–00:59:40 SUCCESS | 00:59:42 | 16236600644 | 131188 | `abc359b43fb9f79ca35fe83985bc1fe26e64c6828c8e6efc772e97ad3a92e60b` |
+| ARMv7 | 00:57:40–01:00:02 SUCCESS | 01:00:03 | 16235337124 | 131146 | `32a180ddd67f2d69ad6e5f990c2d90317fade9a43cc1f2532daf06a6bbe2da13` |
+| x86_64 | 00:57:48–01:00:32 SUCCESS | 01:00:34 | 16237215245 | 132593 | `098471c5976809158f313fa0aa0b67efaab11ab956e5cbc29f0b2c7f241eb918` |
+
+Все3 ZIP полностью скачаны, API size/SHA совпали, CRC всех30 members каждого PASS. Raw identity подтверждает source/run/attempt/BuildID/ABI/job и reviewed producer/checkpoint SHA. Во всех3 originals: attemptCount1, backoff0, refreshDependencies:false, retryableDependencyFailure:false, finished:true, exitCode0, wrapperFailure:null. Исходные phase/log byte counts и hashes совпали с aggregate receipts; raw logs не содержат429 и заканчиваются BUILD SUCCESSFUL. В этой группе реального retry не было: live evidence подтверждает успешный preflight, а recovery после429 по-прежнему проверен отдельным original-failure→synthetic-success тестом.
+
+Все3 dependency proof побайтно одинаковы:33546B/SHA256 `b9cfa4cf888bf41f70fa7c2ce93905229b34d62f3b5a10b853242bc2f95d386a`,99 artifact entries, dependenciesResolved:true, endpoints/versions unchanged. Эти prebuild ZIP не заменяют финальные package/evidence ZIP.
+
+Hourly continuation включена и сверена на текущий5b/run48199628181; следующая назначенная проверка08:42:54KRAT. Пока задания здоровы, не перезапускать producer. При любом FAILED job немедленно читать original terminal log; после всех5 SUCCESS продолжить app d74 и publisher7a по инструкции ниже. APK, полные24 native группы, signed662→663 и публикация остаются PENDING. Физический телефон не проверен.
+
 ## 09.12.2026, 07:50 KRAT — проверенное исправление implementation429 запущено
 
 Новый producer `5b872215fd2d606ec667114785db36781dffe0b8`, tree `c5f316719fef7d24b2f41181e391615236a03625`, [run48199628181/attempt1](https://github.com/jeep-jim/OSMINOG/actions/runs/48199628181) создан09.12.2026 в00:50:42UTC. Branch обновлён expected9c0/force:false; все4 remote changed-file bytes сверены с проверенным local candidate, local worktree clean. При чтении00:51UTC статус PENDING до освобождения прежней concurrency group. Старый ARM64 уже CANCELLED, ARMv7 ещё завершает отмену; исходный FAILURE9c0 остаётся x86 dependency429, не native compiler failure.
