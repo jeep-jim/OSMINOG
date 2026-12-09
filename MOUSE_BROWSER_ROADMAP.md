@@ -2,13 +2,13 @@
 
 09.12.2026 KRAT. **Поручение65: сохранять вход/страницы/пароли; исправить fullscreen, вкладки, превью, жесты и Дом; раздельные температуры; убрать счётчик блокнота; граница «+»; свайп — в свою комнату; постоянная кнопка плагинов и Google Переводчик по умолчанию; выпустить Mac→Windows.** [Задача65](docs/desktop/2026-12-08-mouse665-session-vault-fullscreen.md). Публичные Mac64/Win56 сохранены; отдельный Windows64 не публиковать.
 
-- Mac65 Source28 `e87f47e2`/[48218218056/1](https://github.com/jeep-jim/OSMINOG/actions/runs/48218218056) FAILURE: sampler loupe, Nora animation, immutable64 avatar startup. Build/UI/documents/64→65 Update PASS. Source29: исправления fixtures и наблюдение Escape. Pin NOT_READY.
+- Mac65 Source29 `831a5c61`/[48227056689/1](https://github.com/jeep-jim/OSMINOG/actions/runs/48227056689) IN_PROGRESS: public PASS, portable/native PENDING. Escape observations + Nora/64 avatar fixtures. Source28 FAILURE сохранён. Pin NOT_READY.
 
 **Опубликованный Mac64 и сохранённая подготовка Windows64.** [Mac: изменения и проверки](docs/desktop/2026-12-07-macos-colors-capture-extensions.md), [audit](docs/desktop/evidence/mouse664-macos-publication.json), [Windows: перенос и история](docs/desktop/2026-12-07-windows64-parity.md).
 
 Mac source e5c7d8a/run47779692131: весь source/native SUCCESS. Publisher e7189de4/[47783699273/1](https://github.com/jeep-jim/OSMINOG-Releases/actions/runs/47783699273):5/5 SUCCESS. Чистая установка,63→64, кнопка Update, independent readers, полные GitHub/site GET и HEAD/Range PASS. Release472043820; feed13ed6ddd. [DMG](https://mouse.black/downloads/Mouse-Browser-6.0.64-mac-arm64.dmg). Ad-hoc; физический Mac не проверен.
 
-Windows65: prepared tree `bbd23471`, review `98a35bc9`. [Продолжение](docs/desktop/evidence/mouse665-windows-final-activation-map.md). Native PENDING; Win56.
+Windows65: prepared tree `49e3c5c9`, review `98a35bc9`. [Продолжение](docs/desktop/evidence/mouse665-windows-final-activation-map.md). Native PENDING; Win56.
 
 [Предыдущий Mac63](docs/desktop/2026-12-07-macos-input-correction-stability.md).
 
