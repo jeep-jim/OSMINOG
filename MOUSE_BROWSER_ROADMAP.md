@@ -16,7 +16,7 @@ Windows65: prepared tree `bbd23471`, review `98a35bc9`. [Продолжение]
 
 62/code662 опубликован; [audit/история](docs/desktop/evidence/mouse662-final-publication.json). Mac61/Win56/Linux42/TV1.0.1 сохранены.
 
-63: producer5b872215/[48199628181/1](https://github.com/jeep-jim/OSMINOG/actions/runs/48199628181): 3/3 dependency PASS, native compile IN_PROGRESS. Appd74/publisher7a BLOCKED; full24/upgrade/publish PENDING. [Продолжение](docs/desktop/2026-12-08-android63-continuation.md).
+63: producer5b/[48199628181/1](https://github.com/jeep-jim/OSMINOG/actions/runs/48199628181): 3 ABI compile IN_PROGRESS. Pull-to-refresh добавлен; JVM161 PASS. Appcebcf122/publisher08dc6a1; full25/upgrade/publish PENDING. [Продолжение](docs/desktop/2026-12-08-android63-continuation.md).
 
 ## Предыдущий опубликованный релиз60
 
