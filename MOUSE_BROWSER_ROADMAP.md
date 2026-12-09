@@ -2,7 +2,7 @@
 
 09.12.2026 KRAT. **Поручение65: сохранять вход/страницы/пароли; исправить fullscreen, вкладки, превью, жесты и Дом; раздельные температуры; убрать счётчик блокнота; граница «+»; свайп — в свою комнату; постоянная кнопка плагинов и Google Переводчик по умолчанию; фон активной вкладки — цвет сайта; выпустить Mac→Windows.** [Задача65](docs/desktop/2026-12-08-mouse665-session-vault-fullscreen.md). Публичные Mac64/Win56 сохранены; отдельный Windows64 не публиковать.
 
-- Mac65 Source32 `50b4fdd9`/[48251112950/1](https://github.com/jeep-jim/OSMINOG/actions/runs/48251112950) IN_PROGRESS: Nora wheel observer. Source31 FAILURE сохранён; Нора98,8мс. [Source32](docs/desktop/2026-12-09-mouse665-source32-nora-wheel-observer.md). Цвет активной вкладки готовится; pin NOT_READY.
+- Mac65 Source33 `ffb6f3ae`/[48294702537/1](https://github.com/jeep-jim/OSMINOG/actions/runs/48294702537) IN_PROGRESS: Нора без двойного render; цвет активной вкладки. Source32 FAIL: первый кадр176,8мс>150мс; исходные данные сохранены. Pin NOT_READY.
 
 **Опубликованный Mac64 и сохранённая подготовка Windows64.** [Mac: изменения и проверки](docs/desktop/2026-12-07-macos-colors-capture-extensions.md), [audit](docs/desktop/evidence/mouse664-macos-publication.json), [Windows: перенос и история](docs/desktop/2026-12-07-windows64-parity.md).
 
