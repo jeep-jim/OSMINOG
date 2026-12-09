@@ -14,9 +14,7 @@ Windows65 Source10 `2bd7540b`/[48329939366/1](https://github.com/jeep-jim/OSMINO
 
 ## Android62/63
 
-62/code662 опубликован; [audit/история](docs/desktop/evidence/mouse662-final-publication.json). Mac61/Win56/Linux42/TV1.0.1 сохранены.
-
-63 TEST — только «Обновить». Движок48315167640/1 SUCCESS; app cadd997b/run48321104999/1 выполняется. [Продолжение](docs/desktop/2026-12-08-android63-continuation.md).
+63 TEST опубликован через «Обновить», code663. Подпись/662→663 PASS; проверка реальной кнопки [48332300783/1](https://github.com/jeep-jim/OSMINOG-Releases/actions/runs/48332300783) идёт после исправления её Ready-селектора. [История](docs/desktop/2026-12-08-android63-continuation.md).
 
 ## Предыдущий опубликованный релиз60
 

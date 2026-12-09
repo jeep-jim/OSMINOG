@@ -1,5 +1,21 @@
 # Android63: продолжение после восстановления рабочей среды
 
+<!-- mouse63-test-delivery-current -->
+## 09.12.2026, 22:08 KRAT — TEST63 опубликован; завершается реальная кнопка обновления
+
+Последнее прямое поручение: тестовая версия **только через существующую кнопку «Обновить»**. Релиз уже опубликован; повторная подпись, замена APK/тега или повтор публикации не нужны.
+
+- App source `cadd997bc785f497955b38365c9ee0ece14bdd6f`, run48321104999/1: whole SUCCESS; 161 JVM tests, lint без errors, фактические семь жестов pull-to-refresh проверены.
+- Signed preparation `539dbbd61ed973e5d0e0146b9062e0ccff69b1e3`, run48325196089/1: whole SUCCESS; fresh signed запуск и настоящее обновление signed662→663 с сохранением окон/закладок/темы/языка/cookie/localStorage в AVD. Original artifact16296488272:273557713B/SHA8e3f49767bd296e52650ff1f064ad7d405d363aa578ce0b9e930472fba0c6717, все476 members проверены.
+- Publish commit `d0b10948253ce52c9c28c84bbf7078ddcd906bd0`, run48329598055/1: **publish job148394244932 SUCCESS**, release475356954 опубликован14:57:05UTC. Канал `3a3b684fd462b1e2f2690e455dc3aa08805c738b` над13ed6dddd0122a6454903eec72fc7d15dc5dc27a изменил толькоAndroidfeed; остальные5122 leaves сохранены. Полный anonymous GET APK:261241382B/SHA83907b1d2feb780a249c254e9b7416f2717ee00f42cbfac4352e1dbba3ef95aa; прежний signer/package.
+- Первый public-button job148396464154 остановился **до установки**: установленная662 нашла663, скачала и проверилаAPK, показала штатное `Allow updates from Mouse in Android settings, then tap Install.` Сценарий требовал только другой текст Ready. Это подтверждено actual artifact16297989419 и исходниками662/0594914c, а не предположением. Поэтому whole run48329598055 имеет FAILURE; успешную публикацию не переигрывать.
+- Исправлен только reader обоих допустимых Ready-состояний; проверки Android Settings, реального системного подтверждения, подписи и полного хеша установленногоAPK сохранены.28 focused tests + оригинальный update-ready.xml PASS. Commit `dd518b3be6ad9970139cf5083d2b08e63f550d64` запускает отдельный **read-only** [48332300783/1](https://github.com/jeep-jim/OSMINOG-Releases/actions/runs/48332300783), job148403798356. Пока он идёт, **inAppUpdaterUsed/PASS не заявлены**.
+- Сайт RU/EN Дом/комнаты/окна и «Свобода действий»/«Freedom of action» уже опубликован и проверен. Автоматический каталог15:01:19UTC перешёл наAndroid63; остальные платформы неизменны.
+
+Это ограниченный TEST: diagnostic custom RGBA engine, `productionQualified=false`, `fullAcceptance=false`, `physicalPhoneVerified=false`. Следующее обновление должно повышать и имя, и код: минимум6.0.64/code664. Root ведёт удалённые изменения до15:30UTC; hourly watcher до этой границы read-only. После фактического public-button PASS сохранить audit и отключить watcher, не оставлять только обещание будущей проверки.
+<!-- /mouse63-test-delivery-current -->
+
+
 
 ## 09.12.2026 14:20 UTC — готовый TEST engine; приложение Source2
 
