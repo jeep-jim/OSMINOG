@@ -196,5 +196,392 @@
     "Cache stores Gradle dependency modules-2 only, excludes locks and gc.properties; mandatory preflight still executes.",
     "Full diagnostic 48246493520/1 validates unchanged packaging path, but its old native fixtures cannot be release inputs.",
     "New native source build, final package, canonical 25 groups, signed upgrade, publication and public byte verification remain pending."
-  ]
+  ],
+  "warmCacheFollowup": {
+    "sourceCommit": "24ce977af241242c4acb8737b62b64f8f97e183c",
+    "sourceTree": "3a31e2d7932dbcf1d553cf57680eca8a8d037b0c",
+    "runtimeBaseline": "3ca45fe1958e279f68b9e9574b0a121259f3c83a",
+    "remoteVerification": {
+      "commit": "24ce977af241242c4acb8737b62b64f8f97e183c",
+      "parent": "3ca45fe1958e279f68b9e9574b0a121259f3c83a",
+      "tree": "3a31e2d7932dbcf1d553cf57680eca8a8d037b0c",
+      "onlyChangedPath": "desktop/home-android/gecko-production/observations/2026-12-09-cold-cache-recovery.json",
+      "bytes": 12133,
+      "sha256": "38fb7bdc13d7b4b79dd5629d1139b9c227002df8d9df50713fbc2c00eeb27549",
+      "remoteBytesMatch": true,
+      "allRuntimeRecipeFilesAndWorkflowUnchanged": true
+    },
+    "priorRun": {
+      "runId": 48254159803,
+      "attempt": 1,
+      "conclusion": "cancelled",
+      "completedApiUpdatedAt": "2026-12-09T08:07:56Z",
+      "cause": "ARM64 received same causal Kotlin serialization POM HTTP429 on all3 cold attempts; ARMv7/x86 preflights succeeded and dependency cache was stored.",
+      "originalObservationPath": "desktop/home-android/gecko-production/observations/2026-12-09-cold-cache-recovery.json",
+      "identityRerunRejected": {
+        "status": 403,
+        "message": "The workflow run containing this job is already running",
+        "noRerunStarted": true
+      }
+    },
+    "actualPrebuildRootReview": {
+      "schema": "mouse-warm-cache-prebuild-root-review/v1",
+      "verifiedAt": "2026-12-09T08:19:56.610107+00:00",
+      "runId": 48257239111,
+      "attempt": 1,
+      "source": "24ce977af241242c4acb8737b62b64f8f97e183c",
+      "buildId": "20261209080801",
+      "rows": [
+        {
+          "abi": "armeabi-v7a",
+          "artifact": {
+            "id": 16262141358,
+            "name": "mouse-gecko161-rgba-prebuild-armeabi-v7a-48257239111-1",
+            "bytes": 111036,
+            "sha256": "ac732548393c3798b6680bc9c46d2fcb99c09351be4e48fe22759b9e31fe82b5"
+          },
+          "members": 30,
+          "crcAndEveryExtractedByteVerified": true,
+          "identity": {
+            "recipeCommit": "24ce977af241242c4acb8737b62b64f8f97e183c",
+            "runId": 48257239111,
+            "attempt": 1,
+            "job": "native_armv7",
+            "buildId": "20261209080801",
+            "upstreamCommit": "9c70d5d48c866afc2e581d6b7ff6de98a1371d99",
+            "upstreamTree": "2fb72f4dc9e429ee2d51f5879021cf6555a60291",
+            "patchSha256": "b8f6b1beb16b78923b3718018c28015f59b5409cfdc376f412c14316d46696a6"
+          },
+          "recipeFilesEqualCodeBaseline3ca": true,
+          "dependencyPhase": {
+            "argv": [
+              "./mach",
+              "--no-interactive",
+              "gradle",
+              "--no-daemon",
+              "--no-configuration-cache",
+              "--console=plain",
+              "--stacktrace",
+              "--info",
+              "--init-script",
+              "/home/runner/work/OSMINOG/OSMINOG/desktop/home-android/gecko-production/production.init.gradle",
+              ":geckoview:mouseProductionDependencyPreflight"
+            ],
+            "startedAtUtc": "2026-12-09T08:13:29.245112+00:00",
+            "finished": true,
+            "exitCode": 0,
+            "finishedAtUtc": "2026-12-09T08:15:01.169079+00:00",
+            "elapsedSeconds": 91.92397853800003,
+            "timeoutSeconds": 900,
+            "maximumAttempts": 3,
+            "attemptCount": 1,
+            "attempts": [
+              {
+                "attempt": 1,
+                "refreshDependencies": false,
+                "phase": {
+                  "path": "phase-dependency-preflight-attempt-1.json",
+                  "bytes": 623,
+                  "sha256": "b4d25e82ed549497cca53a687b9478d9b0a7b6704cda6730de9c9a12899e78b2"
+                },
+                "log": {
+                  "path": "dependency-preflight-attempt-1.log",
+                  "bytes": 828400,
+                  "sha256": "07c1506e5594f693b9b3896a6f3af7baad3780ec9ff49ae8c50bbf52a2f24639"
+                },
+                "backoffSeconds": 0,
+                "retryableDependencyFailure": false
+              }
+            ],
+            "logBytes": 828400,
+            "wrapperFailure": null,
+            "pluginVersionsChanged": false,
+            "repositoriesChanged": true,
+            "repositoryEndpointsChanged": false,
+            "repositoryFiltersChanged": true
+          },
+          "resolvedDependencyRecords": 99,
+          "all99DependencyRecordsEqualBothColdOriginals": true,
+          "downloadLines": [
+            "Downloading https://services.gradle.org/distributions/gradle-9.8.1-bin.zip"
+          ],
+          "http429ResourceFailures": 0
+        },
+        {
+          "abi": "arm64-v8a",
+          "artifact": {
+            "id": 16262735692,
+            "name": "mouse-gecko161-rgba-prebuild-arm64-v8a-48257239111-1",
+            "bytes": 109859,
+            "sha256": "7ac70b12cd9c5a6fe47b57e0e0b05ec9f691d55113b026689ca264d44d4bd82d"
+          },
+          "members": 30,
+          "crcAndEveryExtractedByteVerified": true,
+          "identity": {
+            "recipeCommit": "24ce977af241242c4acb8737b62b64f8f97e183c",
+            "runId": 48257239111,
+            "attempt": 1,
+            "job": "native_arm64",
+            "buildId": "20261209080801",
+            "upstreamCommit": "9c70d5d48c866afc2e581d6b7ff6de98a1371d99",
+            "upstreamTree": "2fb72f4dc9e429ee2d51f5879021cf6555a60291",
+            "patchSha256": "b8f6b1beb16b78923b3718018c28015f59b5409cfdc376f412c14316d46696a6"
+          },
+          "recipeFilesEqualCodeBaseline3ca": true,
+          "dependencyPhase": {
+            "argv": [
+              "./mach",
+              "--no-interactive",
+              "gradle",
+              "--no-daemon",
+              "--no-configuration-cache",
+              "--console=plain",
+              "--stacktrace",
+              "--info",
+              "--init-script",
+              "/home/runner/work/OSMINOG/OSMINOG/desktop/home-android/gecko-production/production.init.gradle",
+              ":geckoview:mouseProductionDependencyPreflight"
+            ],
+            "startedAtUtc": "2026-12-09T08:13:33.706812+00:00",
+            "finished": true,
+            "exitCode": 0,
+            "finishedAtUtc": "2026-12-09T08:15:06.420243+00:00",
+            "elapsedSeconds": 92.71344618799998,
+            "timeoutSeconds": 900,
+            "maximumAttempts": 3,
+            "attemptCount": 1,
+            "attempts": [
+              {
+                "attempt": 1,
+                "refreshDependencies": false,
+                "phase": {
+                  "path": "phase-dependency-preflight-attempt-1.json",
+                  "bytes": 627,
+                  "sha256": "45569375f85b572c52d48b63a9f6490ca42b059b8f3ffc806a026fc0a626e26b"
+                },
+                "log": {
+                  "path": "dependency-preflight-attempt-1.log",
+                  "bytes": 828215,
+                  "sha256": "4c2109ff024131da7c531276dcdbad3f3f2c75a1bb08d83b9268186beadebc0a"
+                },
+                "backoffSeconds": 0,
+                "retryableDependencyFailure": false
+              }
+            ],
+            "logBytes": 828215,
+            "wrapperFailure": null,
+            "pluginVersionsChanged": false,
+            "repositoriesChanged": true,
+            "repositoryEndpointsChanged": false,
+            "repositoryFiltersChanged": true
+          },
+          "resolvedDependencyRecords": 99,
+          "all99DependencyRecordsEqualBothColdOriginals": true,
+          "downloadLines": [
+            "Downloading https://services.gradle.org/distributions/gradle-9.8.1-bin.zip"
+          ],
+          "http429ResourceFailures": 0
+        },
+        {
+          "abi": "x86_64",
+          "artifact": {
+            "id": 16261864160,
+            "name": "mouse-gecko161-rgba-prebuild-x86_64-48257239111-1",
+            "bytes": 111256,
+            "sha256": "99853a992808bb64704d1c45a2755c3d5a94e0b543a45945978d0b90b727f0a3"
+          },
+          "members": 30,
+          "crcAndEveryExtractedByteVerified": true,
+          "identity": {
+            "recipeCommit": "24ce977af241242c4acb8737b62b64f8f97e183c",
+            "runId": 48257239111,
+            "attempt": 1,
+            "job": "native_x86_64",
+            "buildId": "20261209080801",
+            "upstreamCommit": "9c70d5d48c866afc2e581d6b7ff6de98a1371d99",
+            "upstreamTree": "2fb72f4dc9e429ee2d51f5879021cf6555a60291",
+            "patchSha256": "b8f6b1beb16b78923b3718018c28015f59b5409cfdc376f412c14316d46696a6"
+          },
+          "recipeFilesEqualCodeBaseline3ca": true,
+          "dependencyPhase": {
+            "argv": [
+              "./mach",
+              "--no-interactive",
+              "gradle",
+              "--no-daemon",
+              "--no-configuration-cache",
+              "--console=plain",
+              "--stacktrace",
+              "--info",
+              "--init-script",
+              "/home/runner/work/OSMINOG/OSMINOG/desktop/home-android/gecko-production/production.init.gradle",
+              ":geckoview:mouseProductionDependencyPreflight"
+            ],
+            "startedAtUtc": "2026-12-09T08:14:46.130967+00:00",
+            "finished": true,
+            "exitCode": 0,
+            "finishedAtUtc": "2026-12-09T08:16:35.309443+00:00",
+            "elapsedSeconds": 109.17848890700009,
+            "timeoutSeconds": 900,
+            "maximumAttempts": 3,
+            "attemptCount": 1,
+            "attempts": [
+              {
+                "attempt": 1,
+                "refreshDependencies": false,
+                "phase": {
+                  "path": "phase-dependency-preflight-attempt-1.json",
+                  "bytes": 628,
+                  "sha256": "50f9b40bf4a228198f536d4a426df9ea51078cd52d07b4454ae643007f4a83cf"
+                },
+                "log": {
+                  "path": "dependency-preflight-attempt-1.log",
+                  "bytes": 834025,
+                  "sha256": "538c867c134100de82f0f71f55a0c7bb39f77254bbbbaaf747d840483e2179b7"
+                },
+                "backoffSeconds": 0,
+                "retryableDependencyFailure": false
+              }
+            ],
+            "logBytes": 834025,
+            "wrapperFailure": null,
+            "pluginVersionsChanged": false,
+            "repositoriesChanged": true,
+            "repositoryEndpointsChanged": false,
+            "repositoryFiltersChanged": true
+          },
+          "resolvedDependencyRecords": 99,
+          "all99DependencyRecordsEqualBothColdOriginals": true,
+          "downloadLines": [
+            "Downloading https://services.gradle.org/distributions/gradle-9.8.1-bin.zip"
+          ],
+          "http429ResourceFailures": 0
+        }
+      ],
+      "nativeCompilationSuccessProven": false,
+      "wholeProductionQualified": false,
+      "publicationVerified": false
+    },
+    "jobsSnapshotAt": "2026-12-09T08:16:45Z",
+    "cacheHitEvidence": {
+      "kind": "Derived from successful preceding steps, dependency success, save skipped and subsequent native compilation beginning under the exact inspected save guard; not direct cache-action stdout.",
+      "jobs": [
+        {
+          "jobId": 148144476434,
+          "name": "native_armv7",
+          "restore": {
+            "name": "Restore only the exact Gradle dependency cache",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 10,
+            "started_at": "2026-12-09T08:13:23Z",
+            "completed_at": "2026-12-09T08:13:29Z"
+          },
+          "dependencies": {
+            "name": "Resolve unchanged Gradle dependencies before compilation",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 11,
+            "started_at": "2026-12-09T08:13:29Z",
+            "completed_at": "2026-12-09T08:15:01Z"
+          },
+          "save": {
+            "name": "Save resolved dependencies before native or package work",
+            "status": "completed",
+            "conclusion": "skipped",
+            "number": 12,
+            "started_at": "2026-12-09T08:15:01Z",
+            "completed_at": "2026-12-09T08:15:01Z"
+          },
+          "nativeStartedAt": "2026-12-09T08:15:02Z",
+          "cacheHitDerivedFromInspectedSaveCondition": true
+        },
+        {
+          "jobId": 148144476498,
+          "name": "native_arm64",
+          "restore": {
+            "name": "Restore only the exact Gradle dependency cache",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 10,
+            "started_at": "2026-12-09T08:13:28Z",
+            "completed_at": "2026-12-09T08:13:33Z"
+          },
+          "dependencies": {
+            "name": "Resolve unchanged Gradle dependencies before compilation",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 11,
+            "started_at": "2026-12-09T08:13:33Z",
+            "completed_at": "2026-12-09T08:15:06Z"
+          },
+          "save": {
+            "name": "Save resolved dependencies before native or package work",
+            "status": "completed",
+            "conclusion": "skipped",
+            "number": 12,
+            "started_at": "2026-12-09T08:15:06Z",
+            "completed_at": "2026-12-09T08:15:06Z"
+          },
+          "nativeStartedAt": "2026-12-09T08:15:08Z",
+          "cacheHitDerivedFromInspectedSaveCondition": true
+        },
+        {
+          "jobId": 148144476500,
+          "name": "native_x86_64",
+          "restore": {
+            "name": "Restore only the exact Gradle dependency cache",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 10,
+            "started_at": "2026-12-09T08:14:42Z",
+            "completed_at": "2026-12-09T08:14:46Z"
+          },
+          "dependencies": {
+            "name": "Resolve unchanged Gradle dependencies before compilation",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 11,
+            "started_at": "2026-12-09T08:14:46Z",
+            "completed_at": "2026-12-09T08:16:35Z"
+          },
+          "save": {
+            "name": "Save resolved dependencies before native or package work",
+            "status": "completed",
+            "conclusion": "skipped",
+            "number": 12,
+            "started_at": "2026-12-09T08:16:35Z",
+            "completed_at": "2026-12-09T08:16:35Z"
+          },
+          "nativeStartedAt": "2026-12-09T08:16:37Z",
+          "cacheHitDerivedFromInspectedSaveCondition": true
+        }
+      ],
+      "metadataAfterRestores": {
+        "total_count": 1,
+        "actions_caches": [
+          {
+            "id": 11825125603,
+            "ref": "refs/heads/mouse/android63-gecko-production",
+            "key": "mouse-android63-production-modules2-v1-ubuntu24-x64-9c70d5d48c866afc2e581d6b7ff6de98a1371d99-0b58fdf5d4e7c323c7ca8ff4e0680a261a130540ae5d9cae4ce37eff448e5cf6-exact",
+            "version": "5e5ca2bfb07438ed2943764860572766af411fb405faa7fad0f20cab464763c5",
+            "last_accessed_at": "2026-12-09T08:14:42.743983Z",
+            "created_at": "2026-12-09T07:49:24.569026Z",
+            "size_in_bytes": 261083250
+          }
+        ]
+      },
+      "cacheArchiveContentsSeparatelyVerified": false,
+      "actual99ResolvedDependencyRecordsVerified": true
+    },
+    "gateStatus": {
+      "nativeCompilation": "in_progress",
+      "wholeProducer": "pending",
+      "finalPackage": "pending",
+      "appCanonical25": "pending",
+      "signedUpgrade": "pending",
+      "publication": "pending",
+      "physicalPhoneVerified": false
+    }
+  }
 }
