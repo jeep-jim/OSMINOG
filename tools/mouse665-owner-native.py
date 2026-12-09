@@ -29,6 +29,7 @@ def load(filename):
     return module
 
 support = load('mouse665-macos-native.py')
+process_observation = load('mouse665-process-observation.py')
 need, read, write, digest, identity = support.need, support.read, support.write, support.digest, support.identity
 VERSION = '6.0.65'
 MODES = ('write', 'read', 'guest-read')
@@ -60,12 +61,6 @@ def inventory(output):
     return [identity(path) for path in paths]
 
 
-def parse_process(raw, pid, executable):
-    matched = re.fullmatch(r'\s*(\d+)\s+(\d+)\s+(.+?)\s*', raw)
-    need(matched and int(matched[1]) == pid and int(matched[2]) > 0 and matched[3] == str(executable), 'observed PID is not the exact installed executable')
-    return {'pid': pid, 'ppid': int(matched[2]), 'executable': str(executable)}
-
-
 def observe_entry(output, mode, executable, summary, initial_pid=None):
     file = output / ('owner-' + mode + '-entry.json')
     if not file.exists():
@@ -81,10 +76,13 @@ def observe_entry(output, mode, executable, summary, initial_pid=None):
         need(row['pid'] == initial_pid, 'initial process PID differs from actual Popen child')
     observed_file = output / ('owner-' + mode + '-observed.json')
     if not observed_file.exists():
-        raw = subprocess.check_output(['/bin/ps', '-p', str(row['pid']), '-o', 'pid=', '-o', 'ppid=', '-o', 'comm=', '-ww'], text=True, timeout=5)
-        observed = {**parse_process(raw, row['pid'], executable), 'mode': mode, 'source': 'ps', 'raw': raw, 'observedAt': int(time.time() * 1000), 'entrySha256': digest(file)}
-        write(observed_file, observed)
-    return row
+        observed = process_observation.acknowledge(observed_file, pid=row['pid'], executable=executable,
+                                                  entry_sha256=digest(file), label={'mode': mode})
+    else:
+        observed = read(observed_file)
+    process_observation.verify_observed(observed, row['pid'], executable)
+    need(observed.get('entrySha256') == digest(file) and observed.get('mode') == mode, 'observed process belongs to another entry')
+    return row, observed, digest(observed_file)
 
 
 def drive(executable, mode, output, environment, summary):
@@ -92,7 +90,7 @@ def drive(executable, mode, output, environment, summary):
     log = output / ('owner-' + mode + '.log')
     started = time.monotonic()
     modes = ('write',) if mode == 'write' else ('read', 'guest-read')
-    seen = {}
+    seen, observations, terminations = {}, {}, {}
     with log.open('x', encoding='utf-8') as stream:
         child = subprocess.Popen([str(executable), flag], cwd=output, env=environment, stdout=stream, stderr=subprocess.STDOUT)
         try:
@@ -104,9 +102,10 @@ def drive(executable, mode, output, environment, summary):
             while time.monotonic() < deadline:
                 for phase in modes:
                     if phase not in seen:
-                        row = observe_entry(output, phase, executable, summary, child.pid if phase == mode else None)
-                        if row:
-                            seen[phase] = row
+                        observed_entry = observe_entry(output, phase, executable, summary, child.pid if phase == mode else None)
+                        if observed_entry:
+                            row, observed, observed_hash = observed_entry
+                            seen[phase] = row; observations[phase] = (observed, observed_hash)
                     failed = output / ('owner-' + phase + '-failure.json')
                     need(not failed.exists(), 'installed65 helper failed in ' + phase + '; inspect its raw failure receipt')
                 code = child.poll()
@@ -125,33 +124,43 @@ def drive(executable, mode, output, environment, summary):
                 # A real relaunched child is not Python's direct child. Observe its
                 # termination separately; never fabricate a subprocess returncode.
                 if phase == 'guest-read':
+                    observed, observed_hash = observations[phase]
+                    observer = process_observation.Termination(output / 'owner-guest-read-termination.json',
+                        observed, observed_hash, label={'mode': phase}, maximum=100)
+                    terminations[phase] = observer
                     gone = False
                     for _ in range(100):
-                        check = subprocess.run(['/bin/ps', '-p', str(entry['pid']), '-o', 'comm='], capture_output=True, text=True, timeout=5)
-                        if check.returncode == 1 and not check.stdout.strip():
+                        if observer.poll():
                             gone = True
                             break
-                        need(check.returncode == 0 and check.stdout.strip() == str(executable), 'logout child process identity changed')
                         time.sleep(.05)
-                    need(gone, 'real logout child did not terminate after its native exit receipt')
-                    write(output / 'owner-guest-read-termination.json', {'pid': entry['pid'], 'executable': str(executable), 'source': 'ps', 'absent': True, 'observedAt': int(time.time() * 1000)})
+                    if not gone:
+                        observer.fail('real logout child did not terminate after its native exit receipt')
             return {'pid': child.pid, 'exitCode': child.returncode, 'flag': flag, 'log': log.name, 'logSha256': digest(log),
                     'elapsedMs': round((time.monotonic() - started) * 1000), 'phases': list(modes), 'observedPids': {key: value['pid'] for key, value in seen.items()}}
         finally:
             # Cleanup is limited to independently observed exact app processes.
-            for entry in seen.values():
+            signalled_child = False
+            for phase, entry in seen.items():
                 if entry['pid'] == child.pid and child.poll() is not None:
                     continue
-                raw = subprocess.run(['/bin/ps', '-p', str(entry['pid']), '-o', 'pid=', '-o', 'ppid=', '-o', 'comm=', '-ww'], capture_output=True, text=True, timeout=5)
-                if raw.returncode == 0:
-                    parse_process(raw.stdout, entry['pid'], executable)
-                    os.kill(entry['pid'], signal.SIGTERM)
-            if child.poll() is None:
-                child.terminate()
+                observer = terminations.get(phase)
+                if observer is None:
+                    observed, observed_hash = observations[phase]
+                    observer = process_observation.Termination(output / ('owner-' + phase + '-termination.json'),
+                        observed, observed_hash, label={'mode': phase})
+                    terminations[phase] = observer
+                signalled = observer.cleanup()
+                signalled_child = signalled_child or (signalled and entry['pid'] == child.pid)
+            if signalled_child and child.poll() is None:
                 try:
                     child.wait(timeout=5)
                 except subprocess.TimeoutExpired:
-                    child.kill(); child.wait(timeout=5)
+                    # A second signal requires a fresh exact live identity too.
+                    # Never signal a terminal, foreign or recycled PID.
+                    child_phase = next(phase for phase, entry in seen.items() if entry['pid'] == child.pid)
+                    observer = terminations.get(child_phase)
+                    if observer is not None and observer.cleanup(signal.SIGKILL): child.wait(timeout=5)
 
 
 def verify(output, package, tree, binding, execution):
