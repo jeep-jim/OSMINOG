@@ -110,6 +110,19 @@ function assertSingleGridPhase(action,first){
  if(action.phase==='began')assert.equal(after.gesture,before.gesture+1,'A distinct actual AppKit began starts this gesture');
  if(first){assert.equal(after.gesture,first.nativeAfter.gesture,'Held and momentum posts retain the same AppKit gesture');assert.equal(after.windowNumber,first.nativeAfter.windowNumber);}
 }
+function assertMomentumHandoff(end,began){
+ assert.equal(end.phase,'ended');assert.equal(end.momentum,'none');assert.equal(end.posted,true);
+ assert.equal(began.phase,'none');assert.equal(began.momentum,'began');assert.equal(began.posted,true);
+ assert.deepEqual(began.nativeBefore,end.nativeAfter,'Momentum continues the actual recorded physical end');
+ const before=end.nativeAfter,after=began.nativeAfter;
+ assert.equal(before.attached,true);assert.equal(before.phase,'ended');assert.equal(before.momentum,'none');assert.equal(before.held,false);
+ assert.equal(after.attached,true);assert.equal(after.phase,'none');assert.equal(after.momentum,'began');assert.equal(after.held,false);assert.equal(after.serial,before.serial+1);
+ for(const key of ['gesture','windowNumber','releasedAt'])assert.equal(after[key],before[key]);
+ // Date.now is integer ms; AppKit's NSDate observation retains fractional ms.
+ assert.ok(began.at>=before.at-1&&began.at-before.at<100,'Momentum is posted within the native handoff');
+ assert.ok(after.at>before.at&&after.at-before.at<100,'Native momentum begins before Chromium dispatches its 100ms pending end');
+ assert.ok(after.timestamp>before.timestamp&&after.timestamp-before.timestamp<.1,'Native event timestamps retain the same prompt momentum handoff');
+}
 async function singleGridProof({facts,fixture,win,browser,records,rooms,focus,target,scroll,readNativePhase,save}){
  const {js,pageJS,until,frame,bank}=fixture,references=new Map([...browser.tabs].map(([id,page])=>[id,{page,wc:page.view.webContents}]));
  const proof=facts.singleViewReturns={schema:1,scope:{platform:facts.platform,version:facts.version,pid:facts.pid,shellWebContentsId:win.webContents.id},phaseSource:'AppKit-scroll-phases',nativeReleaseObserved:true,physicalUserDeviceVerified:false,holdMs:2400,quietMs:QUIET_MS,before:{},cases:[],complete:false};
@@ -149,8 +162,10 @@ async function singleGridProof({facts,fixture,win,browser,records,rooms,focus,ta
    value.target=await target(selector,surface==='page'?record:undefined);value.preInput={at:Date.now(),native:singleGridNativeState(win,records,bank),retention:{}};observe(value.preInput.retention);assertSingleGridInputStage(row,value,inputStage);
    const selected=value.preInput.native.pages.find(page=>page.tabId===record.id);assert.ok(selected?.visible&&selected.parentVisible&&selected.cachedVisible&&selected.attached);assert.equal(value.target.webContentsId,owner.webContentsId);
    assert.deepEqual(value.target.viewOffset,surface==='page'?selected.actualBounds:{x:0,y:0});assert.deepEqual(value.target.contentBounds,value.preInput.native.content);
-   const action=await scroll(value.target,!zero&&axis==='x'?delta:0,!zero&&axis==='y'?delta:0,phase,momentum);assertSingleGridPhase(action,first);if(!first){assert.deepEqual(action.nativeBefore,row.before.nativePhase);first=action;}
-   if(zero){await evaluate('new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)))');value.ack=await eventRead(cursor);assert.ok(value.ack.events.length<=1);}
+   const action=await scroll(value.target,!zero&&axis==='x'?delta:0,!zero&&axis==='y'?delta:0,phase,momentum,role==='end');assertSingleGridPhase(action,first);if(!first){assert.deepEqual(action.nativeBefore,row.before.nativePhase);first=action;}
+   // Physical end must hand off promptly to momentum Began. Retain its actual
+   // zero-event read and state checks; only terminal momentum-end waits frames.
+   if(zero){if(role!=='end')await evaluate('new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)))');value.ack=await eventRead(cursor);assert.ok(value.ack.events.length<=1);}
    else await until(async()=>{value.ack=await eventRead(cursor);return value.ack.events.length>0;},'actual trusted phased page wheel');
    assert.equal(value.ack.count,cursor+value.ack.events.length);assert.equal(value.ack.identity,surface==='page'?row.before.pages[index*4].identity:owner.identity);assert.equal(value.ack.timeOrigin,surface==='page'?row.before.pages[index*4].timeOrigin:owner.timeOrigin);
    if(!zero)assert.equal(value.ack.events.length,1);
@@ -175,7 +190,8 @@ async function singleGridProof({facts,fixture,win,browser,records,rooms,focus,ta
   assert.equal(row.stationary.nativePhase.held,true);assert.equal(row.stationary.nativePhase.gesture,first.nativeAfter.gesture);assert.equal(row.stationary.nativePhase.serial,facts.nativeInputs[row.posts.at(-1).index].nativeAfter.serial);
   for(let n=0;n<3;n++)await post('held-tail','changed');
   await post('end','ended','none',true);
-  for(let n=0;n<4;n++){await sleep(350);await post('momentum','none','changed');}
+  await post('momentum','none','began');
+  for(let n=0;n<3;n++){await sleep(350);await post('momentum','none','changed');}
   await post('momentum-end','none','ended',true);row.streamStoppedAt=Date.now();row.requestsEnd=facts.swipeRequests.length;
   assertSingleGridRequest(row,facts.swipeRequests.slice(row.requestsStart,row.requestsEnd));
   row.quiet={};await until(async()=>{row.quiet.ack=await eventRead(cursor);row.quiet.observedAt=Date.now();return row.quiet.ack.at-row.streamStoppedAt>=1100;},'native ended and inertia settle before a distinct grid gesture');assert.deepEqual(row.quiet.ack.events,[]);
@@ -230,9 +246,14 @@ module.exports=async function gestureSmoke(ctx){
   for(const page of browser.tabs.values()){const wc=page.view.webContents,original=wc.capturePage;wc.capturePage=function(...args){facts.pageCaptures.push({tabId:page.id,webContentsId:wc.id,at:Date.now()});return original.apply(this,args);};restore.push(()=>{if(!wc.isDestroyed())wc.capturePage=original;});}
   async function focus(record){app.focus({steal:true});win.show();win.focus();const wc=record?.page.view.webContents||win.webContents;wc.focus();await until(()=>win.isFocused()&&wc.isFocused(),'actual focused wheel owner');}
   async function target(selector,record){const evaluate=record?source=>pageJS(record,source):js;let hit;await until(async()=>{hit=await evaluate(`(${nativeHitTarget.toString()})(document.querySelector(${JSON.stringify(selector)}),{})`);return hit.ready;},'actual scroll hit '+selector);const contentBounds=win.getContentBounds(),viewOffset=record?fixture.nativeState(record).actualBounds:{x:0,y:0},zoom=record?record.page.view.webContents.getZoomFactor():win.webContents.getZoomFactor(),clientPoint={x:hit.x,y:hit.y};return{selector,tabId:record?.id||null,webContentsId:(record?.page.view.webContents||win.webContents).id,contentBounds,viewOffset,zoom,clientPoint,point:{x:Math.round(contentBounds.x+viewOffset.x+hit.x*zoom),y:Math.round(contentBounds.y+viewOffset.y+hit.y*zoom)}};}
-  async function scroll(where,dx,dy,phase,momentum='none'){
-   const row={action:'scroll',source:'CGEvent',pid:process.pid,...where,deltaX:dx,deltaY:dy,phase,momentum,at:Date.now(),nativeBefore:native.wheelState(),posted:false};facts.nativeInputs.push(row);row.posted=native.testScroll(where.point.x,where.point.y,dx,dy,phase,momentum);assert.equal(row.posted,true);
-   await until(()=>{row.nativeAfter=native.wheelState();return row.nativeAfter.serial>row.nativeBefore.serial;},'AppKit observes actual scroll phase');assert.equal(row.nativeAfter.phase,phase);assert.equal(row.nativeAfter.momentum,momentum);row.observedAt=Date.now();await save();return row;
+  async function scroll(where,dx,dy,phase,momentum='none',deferSave=false){
+   const end=momentum==='began'?facts.nativeInputs.at(-1):null;
+   assert.ok(!deferSave||phase==='ended'&&momentum==='none'&&dx===0&&dy===0,'Only the physical end defers its receipt until momentum Began');
+   if(momentum==='began')assert.ok(end,'Momentum Began requires its preceding recorded physical end');
+   const row={action:'scroll',source:'CGEvent',pid:process.pid,...where,deltaX:dx,deltaY:dy,phase,momentum,at:Date.now(),nativeBefore:native.wheelState(),posted:false};facts.nativeInputs.push(row);
+   if(end){assert.equal(end.phase,'ended');assert.equal(end.momentum,'none');assert.deepEqual(row.nativeBefore,end.nativeAfter);assert.ok(row.at>=end.nativeAfter.at-1&&row.at-end.nativeAfter.at<100,'Post momentum Began before the native handoff expires');}
+   row.posted=native.testScroll(where.point.x,where.point.y,dx,dy,phase,momentum);assert.equal(row.posted,true);
+   await until(()=>{row.nativeAfter=native.wheelState();return row.nativeAfter.serial>row.nativeBefore.serial;},'AppKit observes actual scroll phase');assert.equal(row.nativeAfter.phase,phase);assert.equal(row.nativeAfter.momentum,momentum);row.observedAt=Date.now();if(end)assertMomentumHandoff(end,row);if(!deferSave)await save();return row;
   }
   async function click(selector){await focus();const where=await target(selector);await js(`(${installInputProbe.toString()})();__mouse633Input.begin(${JSON.stringify(selector)})`);const row={action:'click',source:'CGEvent',pid:process.pid,...where,at:Date.now(),posted:false};facts.nativeInputs.push(row);row.posted=native.testClick(where.point.x,where.point.y);assert.equal(row.posted,true);await until(async()=>{row.events=await js('__mouse633Input.read()');return row.events.some(event=>event.type==='click'&&event.trusted&&event.matches);},'trusted native click '+selector);row.observedAt=Date.now();return row;}
   async function capture(name,selectors){
@@ -257,9 +278,10 @@ module.exports=async function gestureSmoke(ctx){
    const image=gesture.stationary.ui.peek.images[index],src=peekSources[index],entry=[...(ctx.desktopService||browser.mouseDesktops).previews.cache.entries()].find(([,value])=>value.src===src);assert.ok(entry&&entry[1].desk===rooms[1]);const [tabId,cached]=entry;assert.ok(cached.capturedAt<gesture.before.ui.at);const record=records.find(row=>row.id===tabId);assert.ok(record);const bytes=Buffer.from(src.split(',')[1],'base64'),filename='mouse665-gestures-peek-'+index+'.jpg';await fs.writeFile(filename,bytes);gesture.cached.push({filename,sha256:sha256(bytes),width:image.width,height:image.height,tabId,webContentsId:record.page.view.webContents.id,desk:cached.desk,url:cached.url,navigationEpoch:cached.epoch,capturedAt:cached.capturedAt});
   }
   gesture.capture=await capture('held',['#desktop-gesture-status','#desktop-gesture-peek']);gesture.changes=[await scroll(where,sign*56,0,'changed'),await scroll(where,sign*56,0,'changed')];await until(()=>js(`!MouseTest.model.switching&&MouseTest.model.desktopId===${JSON.stringify(rooms[1])}`),'one adjacent room selected');
-  gesture.selected=await snapshot();retain(gesture.before.pages,gesture.selected.pages);gesture.extra=await scroll(where,sign*200,0,'changed');await sleep(100);assert.equal(fixture.bank.active,rooms[1]);gesture.end=await scroll(where,0,0,'ended');
+  gesture.selected=await snapshot();retain(gesture.before.pages,gesture.selected.pages);gesture.extra=await scroll(where,sign*200,0,'changed');await sleep(100);assert.equal(fixture.bank.active,rooms[1]);gesture.end=await scroll(where,0,0,'ended','none',true);
+  gesture.momentum=await scroll(where,sign*80,0,'none','began');
   await until(()=>js('MouseTest.desktopUI.gesture.diagnostics().feedback?.state==="released"'),'physical release reaches indicator');gesture.released=await snapshot();assert.equal(gesture.released.ui.held,false);assert.equal(gesture.released.ui.feedback.packet.native.held,false);const releasedAt=gesture.released.ui.feedback.packet.releasedAt;
-  gesture.momentum=await scroll(where,sign*80,0,'none','changed');await sleep(Math.max(0,releasedAt+700-Date.now()));gesture.at700=await js(`(${readUI.toString()})()`);assert.equal(gesture.at700.hud.hidden,false);assert.equal(gesture.at700.feedback.packet.releasedAt,releasedAt);assert.equal(fixture.bank.active,rooms[1]);await scroll(where,0,0,'none','ended');
+  assert.ok(Math.abs(releasedAt-gesture.end.nativeAfter.at)<=1);await sleep(Math.max(0,releasedAt+700-Date.now()));gesture.at700=await js(`(${readUI.toString()})()`);assert.equal(gesture.at700.hud.hidden,false);assert.equal(gesture.at700.feedback.packet.releasedAt,releasedAt);assert.equal(fixture.bank.active,rooms[1]);await scroll(where,0,0,'none','ended');
   await until(()=>js('document.querySelector("#desktop-gesture-status").hidden'),'fade after native end');gesture.after=await snapshot();const hidden=gesture.after.ui.feedback.events.findLast(row=>row.state==='hidden');assert.ok(hidden.at-releasedAt>=1000&&hidden.at-releasedAt<=1200);retain(gesture.before.pages,gesture.after.pages);const next=facts.swipeRequests[facts.singleViewReturns.nextGridRequestIndex];assert.equal(next.packet.from,rooms[0]);assert.equal(next.packet.to,rooms[1]);assert.equal(next.packet.returnToGrid,undefined);assert.equal(gesture.after.ui.gesture.lastResult.id,next.packet.id);assert.equal(gesture.after.ui.gesture.lastResult.completed,true);assert.ok(gesture.begin.nativeAfter.gesture>facts.nativeInputs[facts.singleViewReturns.cases.at(-1).posts.at(-1).index].nativeAfter.gesture);await save();
   await fixture.switchDesk(rooms[0]);await fixture.frame();const nora=facts.nora={before:await snapshot(),captureCountBefore:facts.pageCaptures.length};await js(`(${observeOpening.toString()})()`);nora.click=await click('#desktops-button');
   await until(()=>win.contentView.children.at(-1)===win.mouseShellView,'live shell compositor ACK');nora.nativeDuring=nativeState();await until(()=>js('__mouse665Opening.done&&!MouseTest.desktopUI.isPreparing'),'unchanged Nora animation completes');nora.opened=await snapshot();nora.trace=await js('__mouse665Opening');assert.equal(nora.trace.click.trusted,true);
@@ -280,4 +302,4 @@ module.exports.readUI=readUI;
 module.exports.observeOpening=observeOpening;
 module.exports.themeProbeFor=themeProbeFor;
 module.exports.frameMatchFor=frameMatchFor;
-module.exports.singleGrid={observeSingleGridNative,assertSingleGridNative,singleGridNativeState,assertSingleGridRoom,assertSingleGridViews,assertSingleGridRequest,assertSingleGridInputStage,assertSingleGridPhase};
+module.exports.singleGrid={observeSingleGridNative,assertSingleGridNative,singleGridNativeState,assertSingleGridRoom,assertSingleGridViews,assertSingleGridRequest,assertSingleGridInputStage,assertSingleGridPhase,assertMomentumHandoff};

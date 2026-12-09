@@ -157,11 +157,30 @@ def verify_capture(directory, row, facts, name):
     return row
 
 
+def momentum_handoff(end, began):
+    need(type(end) is dict and type(began) is dict and end.get('phase') == 'ended' and end.get('momentum') == 'none'
+         and began.get('phase') == 'none' and began.get('momentum') == 'began'
+         and end.get('posted') is True and began.get('posted') is True, 'actual physical end followed by momentum Began required')
+    before, after = end.get('nativeAfter', {}), began.get('nativeAfter', {})
+    need(exact_value(began.get('nativeBefore'), before) and before.get('attached') is after.get('attached') is True
+         and before.get('phase') == 'ended' and before.get('momentum') == 'none' and before.get('held') is False
+         and after.get('phase') == 'none' and after.get('momentum') == 'began' and after.get('held') is False
+         and type(before.get('serial')) is int and type(after.get('serial')) is int and after['serial'] == before['serial'] + 1
+         and all(exact_value(after.get(key), before.get(key)) for key in ('gesture', 'windowNumber', 'releasedAt')),
+         'momentum replaced the recorded end or its native gesture, window, serial or release')
+    # Integer Date.now posts may round below fractional NSDate ms by less than
+    # one ms. Actual AppKit wall/event deltas remain strictly positive and <100ms.
+    need(all(number(value.get(key)) for value in (before, after) for key in ('at', 'timestamp'))
+         and number(began.get('at')) and -1 <= began['at'] - before['at'] < 100
+         and 0 < after['at'] - before['at'] < 100 and 0 < after['timestamp'] - before['timestamp'] < .1,
+         'momentum Began missed Chromium\'s actual 100ms native handoff')
+
+
 def inputs(facts):
     values = facts.get('nativeInputs'); pages = {page['id']: page for page in facts['initialPages']}
     need(isinstance(values, list) and 15 <= len(values) <= 128, 'complete actual gesture native input ledger required')
     previous, window = facts['startedAt'], None
-    for row in values:
+    for index, row in enumerate(values):
         need(row.get('source') == 'CGEvent' and row.get('pid') == facts['pid'] and row.get('posted') is True
              and type(row.get('webContentsId')) is int and row['webContentsId'] > 0, 'gesture input belongs to another installed process')
         interval(row.get('at'), previous, facts['completedAt'], 'posted native input')
@@ -183,7 +202,7 @@ def inputs(facts):
                  and all(number(events[0].get(axis)) and abs(events[0][axis] - local[axis]) <= 2 for axis in ('x', 'y')), 'native click did not reach its actual trusted DOM control')
         else:
             need(row.get('action') == 'scroll' and row.get('phase') in ('began', 'changed', 'ended', 'cancelled', 'none')
-                 and row.get('momentum') in ('none', 'changed', 'ended') and all(number(row.get(key)) and abs(row[key]) <= 256 for key in ('deltaX', 'deltaY')), 'actual bounded Quartz phase required')
+                 and row.get('momentum') in ('none', 'began', 'changed', 'ended') and all(number(row.get(key)) and abs(row[key]) <= 256 for key in ('deltaX', 'deltaY')), 'actual bounded Quartz phase required')
             before, after = row.get('nativeBefore', {}), row.get('nativeAfter', {})
             need(after.get('attached') is True and after.get('phase') == row['phase'] and after.get('momentum') == row['momentum']
                  and after.get('held') is (row['phase'] in ('began', 'changed'))
@@ -191,6 +210,8 @@ def inputs(facts):
                  and type(after.get('gesture')) is int and after['gesture'] >= 0 and type(after.get('windowNumber')) is int and after['windowNumber'] > 0
                  and number(after.get('timestamp')) and after['timestamp'] > 0, 'AppKit did not observe the actual posted phase in the active native window')
             interval(after.get('at'), row['at'] - 1, row['observedAt'] + 1, 'AppKit event')
+            if row['momentum'] == 'began':
+                momentum_handoff(values[index - 1] if index else None, row)
             if window is None: window = after['windowNumber']
             need(after['windowNumber'] == window, 'native wheel crossed into another NSWindow')
     return values
@@ -451,7 +472,7 @@ def single_view_returns(facts, native_inputs):
         for post_number, post in enumerate(posts):
             position = post.get('index'); need(type(position) is int and position not in consumed, 'single-grid native input reused or changed integer type'); consumed.add(position); action = native_inputs[position]
             role = post['role']; zero = role in ('end', 'momentum-end')
-            phase, momentum = ('began' if post_number == 0 else 'changed', 'none') if role in ('recognition', 'held-tail') else ('ended', 'none') if role == 'end' else ('none', 'changed' if role == 'momentum' else 'ended')
+            phase, momentum = ('began' if post_number == 0 else 'changed', 'none') if role in ('recognition', 'held-tail') else ('ended', 'none') if role == 'end' else ('none', ('began' if post_number == recognition_count + 4 else 'changed') if role == 'momentum' else 'ended')
             need(action.get('tabId') == owner['id'] and action.get('webContentsId') == owner['webContentsId']
                  and action.get('selector') == ('#gesture-pad' if surface == 'page' else '#desktops-button') and action.get('action') == 'scroll' and action[other_delta] == 0
                  and action.get('phase') == phase and action.get('momentum') == momentum and (action[delta_key] == 0 if zero else action[delta_key] != 0), 'single-grid tail left its actual Quartz page target or phase')
@@ -500,7 +521,8 @@ def single_view_returns(facts, native_inputs):
         end_action = native_inputs[posts[recognition_count+3]['index']]
         need(type(end_action['nativeAfter'].get('releasedAt')) in (int, float) and end_action['at'] - 1 <= end_action['nativeAfter']['releasedAt'] <= end_action['observedAt'] + 1,
              'single-grid AppKit end lacks its observed release time')
-        need(momentum_times[0] - end_action['observedAt'] >= 350 and all(right - left >= 350 for left, right in zip(momentum_times, momentum_times[1:])),
+        momentum_handoff(end_action, native_inputs[posts[recognition_count+4]['index']])
+        need(all(right - left >= 350 for left, right in zip(momentum_times, momentum_times[1:])),
              'single-grid inertia did not continue across quiet/fade boundaries')
         for post in posts[recognition_count+4:]:
             need(exact_value(native_inputs[post['index']]['nativeAfter'].get('releasedAt'), end_action['nativeAfter']['releasedAt']), 'single-grid inertia changed the physical phase release time')
@@ -654,7 +676,7 @@ def verify(directory, summary, owner, account):
     required = [(gesture['begin'], 2, 'began', 'none'), (gesture['small'], sign * 8, 'changed', 'none')]
     need(isinstance(gesture.get('changes'), list) and len(gesture['changes']) == 2, 'two actual threshold-crossing inputs required')
     required += [(row, sign * 56, 'changed', 'none') for row in gesture['changes']]
-    required += [(gesture['extra'], sign * 200, 'changed', 'none'), (gesture['end'], 0, 'ended', 'none'), (gesture['momentum'], sign * 80, 'none', 'changed')]
+    required += [(gesture['extra'], sign * 200, 'changed', 'none'), (gesture['end'], 0, 'ended', 'none'), (gesture['momentum'], sign * 80, 'none', 'began')]
     positions = []
     for row, dx, phase, momentum in required:
         need(row in native_inputs and row.get('action') == 'scroll' and row.get('deltaX') == dx and row.get('deltaY') == 0

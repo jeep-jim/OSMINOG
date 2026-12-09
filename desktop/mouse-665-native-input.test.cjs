@@ -174,3 +174,65 @@ test('single-grid actual wheel guard accepts signed zero without changing the ob
   }
  }
 });
+
+// Exact failed Source25 phase observations; only fields consumed by the guard.
+// Original mouse665-gestures.json SHA256: 6243a6cf932058a88d12971ce75e47939df54d115ebb6d3cbbca216b5a59c696.
+const source25Momentum = {"end":{"phase":"ended","momentum":"none","posted":true,"at":1796780647693,"observedAt":1796780647720,"nativeBefore":{"attached":true,"held":true,"serial":7,"gesture":1,"at":1796780647656.7822,"timestamp":1208.623781875,"releasedAt":0,"windowNumber":369,"phase":"changed","momentum":"none"},"nativeAfter":{"attached":true,"held":false,"serial":8,"gesture":1,"at":1796780647694.288,"timestamp":1208.661235333,"releasedAt":1796780647694.288,"windowNumber":369,"phase":"ended","momentum":"none"}},"first":{"phase":"none","momentum":"changed","posted":true,"at":1796780648099,"observedAt":1796780648128,"nativeBefore":{"attached":true,"held":false,"serial":8,"gesture":1,"at":1796780647694.288,"timestamp":1208.661235333,"releasedAt":1796780647694.288,"windowNumber":369,"phase":"ended","momentum":"none"},"nativeAfter":{"attached":true,"held":false,"serial":9,"gesture":1,"at":1796780648106.798,"timestamp":1209.067306375,"releasedAt":1796780647694.288,"windowNumber":369,"phase":"none","momentum":"changed"}}};
+function validMomentumPair(){
+ const pair=structuredClone(source25Momentum),before=pair.end.nativeAfter;
+ // Controlled valid protocol counterpart, never represented as native evidence.
+ pair.first.momentum='began';pair.first.at=Math.ceil(before.at)+20;
+ pair.first.nativeAfter.momentum='began';pair.first.nativeAfter.at=before.at+30;
+ pair.first.nativeAfter.timestamp=before.timestamp+.03;pair.first.observedAt=Math.ceil(before.at)+40;
+ return pair;
+}
+test('actual handoff guard rejects Source25 changed and late inertia while retaining native ownership',()=>{
+ const {assertMomentumHandoff}=installedSingleGrid();
+ assert.throws(()=>assertMomentumHandoff(source25Momentum.end,source25Momentum.first));
+ const late=structuredClone(source25Momentum);late.first.momentum=late.first.nativeAfter.momentum='began';
+ assert.throws(()=>assertMomentumHandoff(late.end,late.first),/handoff/);
+ const good=validMomentumPair();assertMomentumHandoff(good.end,good.first);
+ const fractional=validMomentumPair();fractional.first.at=Math.floor(fractional.end.nativeAfter.at);
+ fractional.first.nativeAfter.at=fractional.end.nativeAfter.at+.5;fractional.first.nativeAfter.timestamp=fractional.end.nativeAfter.timestamp+.0005;
+ assertMomentumHandoff(fractional.end,fractional.first);
+ for(const mutate of [
+  p=>p.first.nativeBefore.serial++,p=>p.first.nativeAfter.serial++,p=>p.first.nativeAfter.gesture++,
+  p=>p.first.nativeAfter.windowNumber++,p=>p.first.nativeAfter.releasedAt++,p=>p.first.nativeAfter.held=true,
+  p=>p.first.nativeAfter.at=p.end.nativeAfter.at+100,p=>p.first.nativeAfter.timestamp=p.end.nativeAfter.timestamp+.100001,
+  p=>p.first.at=Math.ceil(p.end.nativeAfter.at)+100,p=>p.first.nativeAfter.momentum='changed'
+ ]){const candidate=validMomentumPair();mutate(candidate);assert.throws(()=>assertMomentumHandoff(candidate.end,candidate.first));}
+});
+test('installed scroll defers only end persistence until the observed timely momentum Began',async()=>{
+ const actual=installedSingleGrid(),source=actual.source,start=source.indexOf('  async function scroll('),end=source.indexOf('  async function click(',start);
+ assert.ok(start>=0&&end>start);const expression=source.slice(start,end).trim();
+ const run=async defer=>{
+  let clock=1000,state={attached:true,held:true,serial:7,gesture:1,windowNumber:369,phase:'changed',momentum:'none',at:999,timestamp:.999,releasedAt:0};
+  const calls=[],facts={nativeInputs:[]},native={wheelState:()=>structuredClone(state),testScroll:(x,y,dx,dy,phase,momentum)=>{
+   calls.push({kind:'post',phase,momentum,dx,dy,at:clock});clock++;
+   state={...state,serial:state.serial+1,phase,momentum,held:['began','changed'].includes(phase),at:clock,timestamp:clock/1000};
+   if(phase==='ended')state.releasedAt=clock;return true;
+  }},save=async()=>{calls.push({kind:'save',at:clock});clock+=250;};
+  const scroll=new Function('native','facts','assert','process','Date','until','save','assertMomentumHandoff','return ('+expression+');')
+   (native,facts,assert,{pid:55},{now:()=>clock},async fn=>assert.equal(await fn(),true),save,actual.assertMomentumHandoff);
+  const where={point:{x:30,y:40}};await scroll(where,0,0,'ended','none',defer);clock+=20;
+  let error;try{await scroll(where,56,0,'none','began');}catch(value){error=value;}
+  return{calls,facts,error};
+ };
+ const valid=await run(true);assert.equal(valid.error,undefined);
+ assert.deepEqual(valid.calls.map(row=>row.kind),['post','post','save']);
+ assert.deepEqual(valid.calls.filter(row=>row.kind==='post').map(row=>[row.phase,row.momentum]),[['ended','none'],['none','began']]);
+ assert.equal(valid.facts.nativeInputs[1].nativeAfter.releasedAt,valid.facts.nativeInputs[0].nativeAfter.releasedAt);
+ const old=await run(false);assert.match(old.error.message,/handoff expires/);
+ assert.deepEqual(old.calls.map(row=>row.kind),['post','save']);assert.equal(old.facts.nativeInputs[1].posted,false);
+});
+test('installed single-grid tail posts four inertia events with a prompt Began and three long gaps',async()=>{
+ const {source}=installedSingleGrid(),start=source.indexOf("  await post('end','ended','none',true);"),end=source.indexOf("  await post('momentum-end'",start);
+ assert.ok(start>=0&&end>start);let clock=0;const calls=[],sleeps=[];
+ await new Function('post','sleep','return (async()=>{'+source.slice(start,end)+'})();')
+  (async(role,phase,momentum,zero=false)=>{calls.push({role,phase,momentum,zero,at:clock});clock+=10;},async ms=>{sleeps.push(ms);clock+=ms;});
+ assert.deepEqual(calls.map(row=>[row.role,row.phase,row.momentum,row.zero]),[
+  ['end','ended','none',true],['momentum','none','began',false],
+  ['momentum','none','changed',false],['momentum','none','changed',false],['momentum','none','changed',false]
+ ]);assert.deepEqual(sleeps,[350,350,350]);assert.ok(calls[1].at-calls[0].at<100);
+ for(let i=2;i<calls.length;i++)assert.ok(calls[i].at-calls[i-1].at>=350);
+});

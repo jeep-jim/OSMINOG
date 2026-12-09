@@ -145,7 +145,26 @@ def native_select_all_observed(row, platform='darwin'):
             and type(selection.get('length')) is int and selection['length'] >= 0 and selection.get('end') == selection['length'])
 
 
-def validate_inputs(value, mode):
+def capture_hint_pastes(value, proof):
+    """Bind the two additional address pastes to their actual capture scenes."""
+    preservation = module('mouse665_notebook_hint_inputs', 'mouse665-capture-preservation-evidence.py')
+    need(type(proof) is dict and proof.get('schema') == 'mouse65-capture-preservation-native/v1'
+         and proof.get('passed') is True and proof.get('actualInstalled') is True
+         and proof.get('fixtureOnly') is True and proof.get('physicalUserDeviceVerified') is False
+         and proof.get('platform') == 'darwin' and proof.get('arch') == 'arm64' and proof.get('version') == '6.0.65'
+         and all(proof.get(key) == value.get(key) for key in ('pid', 'source', 'execution', 'package', 'installed')),
+         'hint keyboard input requires the same installed capture execution')
+    rows = proof.get('rows')
+    need(type(rows) is list and all(type(row) is dict for row in rows), 'capture scene rows required for hint keyboard input')
+    hints = [row for row in rows if row.get('scene') == 'hints']
+    need([(row.get('theme'), row.get('selector'), row.get('trigger')) for row in hints]
+         == [('light', '#address-suggestions', trigger) for trigger in ('button', 'shortcut')]
+         and all(preservation.hints_ready(row.get('hints')) for row in hints),
+         'both exact capture hint scenes must bind their typed query to actual suggestion rows')
+    return [('.pane.active .pane-address input', row['hints']['query']) for row in hints]
+
+
+def validate_inputs(value, mode, capture_preservation=None):
     inputs = value.get('nativeInputs', [])
     minimum = {'#notebook-button': 4, '#mouse-notebook [data-note-command="minimize"]': 5,
                '#mouse-notebook [data-note-view="preview"]': 2, '#mouse-notebook [data-note-view="edit"]': 1,
@@ -165,8 +184,13 @@ def validate_inputs(value, mode):
     if mode == 'read':
         need(keys == gestures == value.get('dialogs', [] ) == [], 'read phase unexpectedly edits or deletes')
         return
+    hints = capture_hint_pastes(value, capture_preservation) if value.get('version') == '6.0.65' else []
     key_counts = Counter(row.get('name') for row in keys)
-    need(key_counts == {'SELECT_ALL': 4, 'PASTE': 4, 'SAVE': 2, 'FIND': 1}, 'native keyboard scenario differs')
+    need(key_counts == {'SELECT_ALL': 4 + len(hints), 'PASTE': 4 + len(hints), 'SAVE': 2, 'FIND': 1}, 'native keyboard scenario differs')
+    if hints:
+        need([(row.get('name'), row.get('selector')) for row in keys[-4:]]
+             == [(name, selector) for selector, _ in hints for name in ('SELECT_ALL', 'PASTE')],
+             'capture hint queries must each follow their own native Select All')
     need(all(row.get('source') == 'CGEvent' and row.get('posted') is True and row.get('pid') == value['pid'] for row in keys),
          'keyboard input is not posted by the installed process')
     for row in keys:
@@ -179,7 +203,9 @@ def validate_inputs(value, mode):
                  'keyboard delivery is not observed trusted native input')
     pastes = [row for row in keys if row['name'] == 'PASTE']
     expected = [('#mouse-notebook .notebook-title', TITLE), ('#mouse-notebook .notebook-editor', MARKDOWN),
-                ('#mouse-notebook .notebook-find input', 'needle'), ('#mouse-notebook .notebook-editor', EDITED_ARCHIVE_TEXT)]
+                ('#mouse-notebook .notebook-find input', 'needle'), ('#mouse-notebook .notebook-editor', EDITED_ARCHIVE_TEXT)] + hints
+    need([row.get('selector') for row in keys if row['name'] == 'SELECT_ALL'] == [selector for selector, _ in expected],
+         'native Select All targets differ from the exact subsequent paste fields')
     need([(row['selector'], row.get('textSha256'), row.get('bytes')) for row in pastes]
          == [(selector, hashlib.sha256(text.encode()).hexdigest(), len(text.encode())) for selector, text in expected]
          and all(any(event.get('type') == 'input' and event.get('trusted') is True and event.get('matches') is True for event in row['events']) for row in pastes),
@@ -595,7 +621,8 @@ def verify(output, package, tree, binding, execution):
         need(process.get('pid') == value.get('pid') and process.get('exitCode') == 0 and process.get('requiredMarker') == marker
              and process.get('log') == 'notebook-' + mode + '.log' and digest(output / process['log']) == process.get('logSha256')
              and marker in (output / process['log']).read_text().splitlines(), 'actual notebook process completion missing')
-        validate_inputs(value, mode)
+        validate_inputs(value, mode, read(output / 'capture-preservation65.json')
+                        if mode == 'write' and support.VERSION == '6.0.65' else None)
         need(value.get('checks', {}).get('savedLayoutPreserved') is True and value['checks'].get('archiveDefaultDisabled') is True
              and value.get('archiveAfter', {}).get('enabled') is False and value['archiveAfter'].get('count') == 2, 'notebook changes the saved layout or archive collection setting')
         names = ({'dark-edit', 'dark-preview', 'light-edit', 'light-preview', 'image-preview', 'image-editor', 'input-dark', 'input-light'} if mode == 'write'

@@ -319,5 +319,92 @@ class ChromeEdgesReader(unittest.TestCase):
             with self.assertRaises(ValueError):self.reader.validate_chrome_edge_samples(row, row['actual'], row['under'])
 
 
+class NotebookHintKeyboard(unittest.TestCase):
+    """Synthetic refusal cases for the actual installed keyboard ledger reader."""
+    def fixture(self):
+        import hashlib
+        reader = load('mouse665-notebook-core')
+        value = {'version': '6.0.65', 'platform': 'darwin', 'pid': 77, 'source': {'sha': 'a' * 40},
+                 'execution': {'sha': 'a' * 40}, 'package': {'sha256': 'b' * 64}, 'installed': {'asarSha256': 'c' * 64},
+                 'nativeInputs': [], 'keys': [], 'gestures': [], 'dialogs': []}
+        counts = {'#notebook-button': 4, '#mouse-notebook [data-note-command="minimize"]': 5,
+                  '#mouse-notebook [data-note-view="preview"]': 2, '#mouse-notebook [data-note-view="edit"]': 1,
+                  '#mouse-notebook [data-note-command="copy"]': 1, '#mouse-notebook [data-note-command="find-next"]': 2,
+                  '#local-preview-dialog [data-preview-action="copy"]': 1, '#local-preview-dialog [data-preview-action="edit"]': 1,
+                  '#local-preview-dialog [data-preview-action="remove"]': 1, '#capture-dialog [data-tool="rect"]': 1,
+                  '#capture-save-copy': 1, '#capture-close': 1, '#history-button': 1, '[data-library="captures"]': 1, '#library-close': 1}
+        def event(kind):
+            return {'type': kind, 'trusted': True, 'matches': True}
+        for selector, count in counts.items():
+            value['nativeInputs'] += [{'selector': selector, 'source': 'CGEvent', 'posted': True, 'pid': 77, 'events': [event('click')]} for _ in range(count)]
+        def key(name, selector, text=''):
+            row = {'name': name, 'selector': selector, 'source': 'CGEvent', 'posted': True, 'pid': 77,
+                   'events': [event('input' if name == 'PASTE' else 'keydown')]}
+            if name == 'SELECT_ALL':
+                row.update(nativeEvents=[{'type': 'keyDown', 'code': 'KeyA', 'meta': True, 'control': False, 'alt': False, 'shift': False}],
+                           selection={'focused': True, 'start': 0, 'end': 10, 'length': 10})
+            if name == 'PASTE':
+                row.update(textSha256=hashlib.sha256(text.encode()).hexdigest(), bytes=len(text.encode()))
+            value['keys'].append(row)
+        title, editor, find = '#mouse-notebook .notebook-title', '#mouse-notebook .notebook-editor', '#mouse-notebook .notebook-find input'
+        for selector, text in [(title, reader.TITLE), (editor, reader.MARKDOWN)]:
+            key('SELECT_ALL', selector); key('PASTE', selector, text)
+        key('SAVE', editor); key('FIND', editor)
+        for selector, text in [(find, 'needle'), (editor, reader.EDITED_ARCHIVE_TEXT)]:
+            key('SELECT_ALL', selector); key('PASTE', selector, text)
+        key('SAVE', editor)
+        proof = {key: copy.deepcopy(value[key]) for key in ('pid', 'source', 'execution', 'package', 'installed')}
+        proof.update(schema='mouse65-capture-preservation-native/v1', passed=True, actualInstalled=True, fixtureOnly=True,
+                     physicalUserDeviceVerified=False, platform='darwin', arch='arm64', version='6.0.65', rows=[])
+        for trigger, query in [('button', 'Первый запрос'), ('shortcut', 'Second query')]:
+            key('SELECT_ALL', '.pane.active .pane-address input'); key('PASTE', '.pane.active .pane-address input', query)
+            proof['rows'].append({'scene': 'hints', 'theme': 'light', 'selector': '#address-suggestions', 'trigger': trigger,
+                'hints': {'query': query, 'expected': [{'title': query, 'value': 'https://owned.invalid/'}],
+                          'ready': {'query': query, 'focused': True, 'expanded': 'true', 'open': True, 'visible': True,
+                                    'rows': [{'id': 'address-option-0', 'role': 'option', 'title': query, 'value': 'https://owned.invalid/'}]}}})
+        for selector in ['#mouse-notebook .notebook-resize', '#mouse-notebook .notebook-header', '#capture-canvas']:
+            value['gestures'].append({'selector': selector, 'source': 'CGEvent', 'pid': 77,
+                'posts': [{'phase': phase, 'posted': True, 'x': 1, 'y': 2} for phase in [0] + [1] * 8 + [2]],
+                'events': [event(kind) for kind in ('pointerdown', 'pointermove', 'pointerup')]})
+        chosen = {'source': 'Cocoa', 'pid': 77, 'enabled': True, 'title': 'Удалить локальные копии'}
+        value['dialogs'] = [{'source': 'CGEvent', 'posted': True, 'pid': 77, 'chosen': chosen, 'buttons': [chosen]}]
+        return reader, value, proof
+
+    def test_exact_six_pastes_require_two_matching_capture_scenes_and_retain_legacy_contract(self):
+        reader, value, proof = self.fixture()
+        reader.validate_inputs(value, 'write', proof)
+        with self.assertRaises(ValueError): reader.validate_inputs(value, 'write')
+        old = copy.deepcopy(value); old['keys'] = old['keys'][:-4]
+        with self.assertRaises(ValueError): reader.validate_inputs(old, 'write', proof)
+        old['version'] = '6.0.64'; reader.validate_inputs(old, 'write')
+
+    def test_capture_queries_require_exact_binding_order_and_actual_focused_rows(self):
+        for field in ('pid', 'source', 'execution', 'package', 'installed'):
+            reader, value, proof = self.fixture(); proof[field] = None
+            with self.subTest(field=field), self.assertRaises(ValueError): reader.validate_inputs(value, 'write', proof)
+        changes = [lambda p: p.update(passed=1), lambda p: p['rows'].pop(), lambda p: p['rows'].reverse(),
+                   lambda p: p['rows'][0].update(selector='#different'), lambda p: p['rows'][0].update(trigger='shortcut'),
+                   lambda p: p['rows'][0]['hints']['ready'].update(focused=False),
+                   lambda p: p['rows'][0]['hints']['ready'].update(query='stale'),
+                   lambda p: p['rows'][0]['hints']['ready']['rows'][0].update(value='https://foreign.invalid/')]
+        for change in changes:
+            reader, value, proof = self.fixture(); change(proof)
+            with self.assertRaises(ValueError): reader.validate_inputs(value, 'write', proof)
+
+    def test_hint_pair_cannot_drop_reorder_or_forge_input_and_query_bytes(self):
+        changes = [lambda v: v['keys'].pop(), lambda v: v['keys'].append(copy.deepcopy(v['keys'][-1])),
+                   lambda v: v['keys'].__setitem__(slice(-4, None), list(reversed(v['keys'][-4:]))),
+                   lambda v: v['keys'][0].update(selector='#different'),
+                   lambda v: v['keys'][-2].update(selector='#mouse-notebook .notebook-editor'),
+                   lambda v: v['keys'][-1].update(textSha256='0' * 64), lambda v: v['keys'][-1].update(bytes=1),
+                   lambda v: v['keys'][-1].update(posted=False), lambda v: v['keys'][-1].update(pid=78),
+                   lambda v: v['keys'][-1]['events'][0].update(trusted=False),
+                   lambda v: v['keys'][-2]['nativeEvents'][0].update(meta=False),
+                   lambda v: v['keys'][-2]['selection'].update(end=9)]
+        for change in changes:
+            reader, value, proof = self.fixture(); change(value)
+            with self.assertRaises(ValueError): reader.validate_inputs(value, 'write', proof)
+
+
 if __name__ == '__main__':
     unittest.main()

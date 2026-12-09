@@ -337,7 +337,7 @@ def single_grid_ledger():
         count += 1
         phases = [('recognition', 'began', 'none', 500), ('recognition', 'changed', 'none', 580)]
         phases += [('held-tail', 'changed', 'none', at) for at in (3010, 3030, 3050)]
-        phases += [('end', 'ended', 'none', 3070)] + [('momentum', 'none', 'changed', at) for at in (3430, 3790, 4150, 4510)] + [('momentum-end', 'none', 'ended', 4530)]
+        phases += [('end', 'ended', 'none', 3070), ('momentum', 'none', 'began', 3100)] + [('momentum', 'none', 'changed', at) for at in (3460, 3820, 4180)] + [('momentum-end', 'none', 'ended', 4530)]
         for n, (role, phase, momentum, delay) in enumerate(phases):
             at = start+delay; prior_classic = page['id'] if n <= 1 else ''; current_classic = page['id'] if n == 0 else ''; zero = role in ('end', 'momentum-end')
             layout = native(room, prior_classic); position, target = post_input(at, owner, layout, 0 if zero else dx, phase, momentum)
@@ -375,7 +375,7 @@ def single_grid_ledger():
     gesture['small'] = legacy_scroll(48020, 8, 'changed')
     gesture['changes'] = [legacy_scroll(50500, 56, 'changed'), legacy_scroll(50520, 56, 'changed')]
     gesture['extra'] = legacy_scroll(50620, 200, 'changed'); gesture['end'] = legacy_scroll(50720, 0, 'ended')
-    gesture['momentum'] = legacy_scroll(50730, 80, 'none', 'changed'); legacy_scroll(51420, 0, 'none', 'ended')
+    gesture['momentum'] = legacy_scroll(50730, 80, 'none', 'began'); legacy_scroll(51420, 0, 'none', 'ended')
     gesture['after'] = {'ui': {'at': 52000, 'gesture': {'lastResult': {'id': 'grid-3', 'from': 'desk-1', 'to': 'desk-2', 'completed': True}}}}
     facts['swipeRequests'].append({'at': 50525, 'packet': {'id': 'grid-3', 'source': 'trusted-wheel', 'surface': 'page', 'direction': 'left', 'from': 'desk-1', 'to': 'desk-2'}})
     facts['nora'] = {'click': legacy_click(52200, '#desktops-button'), 'close': legacy_click(52400, '#desks-close')}
@@ -557,6 +557,44 @@ class SingleGridGestureContracts(unittest.TestCase):
         for change in changes:
             facts = single_grid_ledger(); change(facts)
             with self.assertRaises(ValueError): self.checked(facts)
+
+    def test_momentum_began_requires_the_prompt_actual_native_end_and_same_identity(self):
+        facts = single_grid_ledger(); posts = facts['singleViewReturns']['cases'][0]['posts']
+        end, began = (facts['nativeInputs'][posts[index]['index']] for index in (5, 6))
+        G.momentum_handoff(end, began)
+        fractional_end, fractional_begin = copy.deepcopy(end), copy.deepcopy(began)
+        fractional_end['nativeAfter']['at'] += .5; fractional_begin['nativeBefore'] = copy.deepcopy(fractional_end['nativeAfter'])
+        fractional_begin['at'] = int(fractional_end['nativeAfter']['at'])
+        G.momentum_handoff(fractional_end, fractional_begin)
+        mutations = [
+            lambda row: row.update(momentum='changed'),
+            lambda row: row.update(at=end['nativeAfter']['at'] + 100),
+            lambda row: row['nativeAfter'].update(at=end['nativeAfter']['at'] + 100),
+            lambda row: row['nativeAfter'].update(timestamp=end['nativeAfter']['timestamp'] + .100001),
+            lambda row: row['nativeBefore'].update(serial=999),
+            lambda row: row['nativeAfter'].update(serial=end['nativeAfter']['serial'] + 2),
+            lambda row: row['nativeAfter'].update(gesture=999),
+            lambda row: row['nativeAfter'].update(windowNumber=999),
+            lambda row: row['nativeAfter'].update(releasedAt=end['nativeAfter']['releasedAt'] + 1),
+            lambda row: row['nativeAfter'].update(held=True),
+        ]
+        for index, mutate in enumerate(mutations):
+            candidate = copy.deepcopy(began); mutate(candidate)
+            with self.subTest(mutation=index), self.assertRaises(ValueError):
+                G.momentum_handoff(end, candidate)
+
+    def test_each_native_single_grid_stream_begins_momentum_once(self):
+        for case_index in range(4):
+            facts = single_grid_ledger(); posts = facts['singleViewReturns']['cases'][case_index]['posts']
+            first = facts['nativeInputs'][posts[6]['index']]
+            first['momentum'] = first['nativeAfter']['momentum'] = 'changed'
+            with self.subTest(case=case_index, failure='missing began'), self.assertRaises(ValueError):
+                self.checked(facts)
+            facts = single_grid_ledger(); posts = facts['singleViewReturns']['cases'][case_index]['posts']
+            later = facts['nativeInputs'][posts[7]['index']]
+            later['momentum'] = later['nativeAfter']['momentum'] = 'began'
+            with self.subTest(case=case_index, failure='repeated began'), self.assertRaises(ValueError):
+                self.checked(facts)
 
     def test_zero_delta_dom_delivery_is_optional_but_cannot_replace_native_release(self):
         facts = single_grid_ledger(); case = facts['singleViewReturns']['cases'][0]; post = case['posts'][5]; action = facts['nativeInputs'][post['index']]
