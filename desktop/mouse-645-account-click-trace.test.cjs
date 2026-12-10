@@ -582,3 +582,118 @@ test('installed65 connections cannot post later when abandoned focus recovery re
   assert.equal(f.posts(), 0); assert.equal(f.ledger[0].posted, false);
   assert.equal(f.ledger[0].foregroundReadiness.postChecks, 1);
 });
+
+function nativeFolderFixture(options = {}) {
+  const fs = require('node:fs'), path = require('node:path'), {createHash} = require('node:crypto');
+  const connections = require('./mouse-665-connections-smoke.cjs');
+  const source = fs.readFileSync(path.join(__dirname, 'mouse-665-connections-smoke.cjs'), 'utf8');
+  const config = {downloads: '/owned/downloads'}, folderCalls = [], folderHandoffs = [], calls = [];
+  const bytes = Buffer.from('Mouse60 owned Flash receipt\n'.repeat(8192));
+  const row = {id: 'flash:' + 'a'.repeat(32) + ':' + 'b'.repeat(32), source: 'flash', path: '/owned/downloads/receipt/mouse660-owned.txt',
+    filename: 'mouse660-owned.txt', state: 'completed', received: bytes.length, total: bytes.length};
+  let clock = 1000, readyAt = Infinity, front = {appActive: true, selfFrontmost: true, finderFrontmost: false}, reads = 0;
+  const snapshot = () => ({at: clock, ...(clock >= readyAt ? options.finderState || {appActive: false, selfFrontmost: false, finderFrontmost: true} : front)});
+  const nativeInput = {testWorkspaceFrontmost() { reads++; if (options.queryError) throw Error('workspace query failed'); return options.snapshot ? options.snapshot(snapshot()) : snapshot(); }};
+  const oldOpenPath = async function(file) { assert.equal(this, shell); calls.push({kind: 'open', file}); if (options.actionError) throw Error('original open failed'); readyAt = clock + (options.delay ?? 80); return options.openResult ?? ''; };
+  const oldShowItem = function(file) { assert.equal(this, shell); calls.push({kind: 'show', file}); if (options.actionError) throw Error('original show failed'); readyAt = clock + (options.delay ?? 80); };
+  const shell = {openPath: oldOpenPath, showItemInFolder: oldShowItem};
+  const wrappers = source.slice(source.indexOf('  shell.openPath=async file=>'), source.indexOf("\n  if(mode==='read')"));
+  assert.ok(wrappers.includes('oldOpenPath.call(shell,file)') && wrappers.includes('oldShowItem.call(shell,file)'));
+  new Function('shell', 'oldOpenPath', 'oldShowItem', 'config', 'path', 'folderCalls', 'assert', 'nativeInput', 'folderHandoffs', 'beginNativeFolderHandoff', wrappers)(
+    shell, oldOpenPath, oldShowItem, config, path, folderCalls, assert, nativeInput, folderHandoffs, connections.beginNativeFolderHandoff);
+  const untilSource = source.slice(source.indexOf(' const until=async'), source.indexOf(' const bounded=async'));
+  const deadline = clock + 50000;
+  const until = new Function('Date', 'deadline', 'pause', untilSource + ';return until;')(
+    {now: () => clock}, deadline, async ms => { clock += ms; });
+  const click = async selector => {
+    calls.push({kind: 'click', selector});
+    if (selector === '#downloads-button') { readyAt = Infinity; front = {appActive: true, selfFrontmost: true, finderFrontmost: false}; return; }
+    if (selector === '#open-received-folder') { await shell.openPath(config.downloads); return; }
+    if (selector.includes('.library-actions button:nth-child(2)')) { shell.showItemInFolder(row.path); return; }
+    assert.equal(selector, '#library-close');
+    assert.equal(snapshot().finderFrontmost, true, 'The actual history must observe Finder before its next focus/click');
+    readyAt = Infinity; front = {appActive: true, selfFrontmost: true, finderFrontmost: false};
+  };
+  const historySource = source.slice(source.indexOf(' async function history('), source.indexOf('\n try{', source.indexOf(' async function history(')));
+  const history = new Function('libraryService', 'fs', 'config', 'path', 'assert', 'sha', 'click', 'until', 'mainJS', 'folderCalls', 'screenshot',
+    'nativeInput', 'nativeFolderHandoffReady', historySource + ';return history;')(
+    {flush: async () => {}, library: {data: {downloads: [row]}}},
+    {readFile: async file => { assert.equal(file, row.path); return bytes; }, stat: async file => { assert.equal(file, row.path); return {ino: 41, mtimeMs: 900}; }},
+    config, path, assert, value => createHash('sha256').update(value).digest('hex'), click, until,
+    async script => script.includes('row.querySelector') ? {name: row.filename, detail: 'Флэш', actions: ['Открыть', 'Открыть папку']} : true,
+    folderCalls, async name => { calls.push({kind: 'screenshot', name}); }, nativeInput, connections.nativeFolderHandoffReady);
+  const openStart = source.indexOf("const before=folderCalls.length;await click('#open-received-folder'");
+  const openSource = source.slice(openStart, source.indexOf('\n    report.checks.flash=', openStart));
+  const open = new Function('folderCalls', 'click', 'flashService', 'until', 'assert', 'nativeInput', 'nativeFolderHandoffReady',
+    'return(async()=>{' + openSource + '})()');
+  return {history, open: () => open(folderCalls, click, {}, until, assert, nativeInput, connections.nativeFolderHandoffReady),
+    shell, folderCalls, folderHandoffs, calls, row, snapshot, reads: () => reads, clock: () => clock, deadline,
+    front: state => { readyAt = Infinity; front = state; }};
+}
+
+test('installed65 actual history and receipt wait for Finder handoff before the next owned action', async () => {
+  const f = nativeFolderFixture();
+  const history = await f.history(false);
+  assert.equal(f.calls.filter(row => row.kind === 'open').length, 0);
+  assert.equal(f.calls.filter(row => row.kind === 'show').length, 1);
+  assert.equal(f.calls.filter(row => row.kind === 'click' && row.selector === '#library-close').length, 1);
+  assert.deepEqual(f.folderHandoffs.map(row => row.kind), ['show']);
+  const open = nativeFolderFixture(); await open.open();
+  assert.equal(open.snapshot().finderFrontmost, true); assert.equal(open.calls.filter(row => row.kind === 'open').length, 1);
+  assert.deepEqual(open.folderHandoffs.map(row => row.kind), ['open']);
+  for (const row of [...open.folderHandoffs, ...f.folderHandoffs]) {
+    assert.equal(row.before.selfFrontmost, true); assert.equal(row.before.appActive, true); assert.equal(row.before.finderFrontmost, false);
+    assert.equal(row.returned, true); assert.equal(row.completed, true); assert.ok(row.samples >= 3);
+    assert.deepEqual({...row.last, at: 0}, {at: 0, appActive: false, selfFrontmost: false, finderFrontmost: true});
+  }
+  assert.equal(history.nativeFolderOpened, true);
+  assert.equal('handoff' in history, false); assert.equal('nativeFolderHandoffs' in history, false);
+  const restarted = await f.history(true);
+  assert.deepEqual({...restarted, afterRelaunch: false}, history);
+});
+
+test('installed65 Finder wait retains the original action budget and refuses another application or an active Mouse', async () => {
+  for (const finderState of [
+    {appActive: false, selfFrontmost: false, finderFrontmost: false},
+    {appActive: true, selfFrontmost: false, finderFrontmost: true}
+  ]) {
+    const f = nativeFolderFixture({finderState});
+    await assert.rejects(f.history(false), /Installed connections timeout: native Downloads folder action/);
+    assert.equal(f.clock(), 16000); assert.equal(f.deadline, 51000);
+    assert.equal(f.calls.filter(row => row.kind === 'show').length, 1);
+    assert.equal(f.calls.some(row => row.selector === '#library-close'), false);
+    assert.equal(f.folderHandoffs[0].returned, true); assert.equal(f.folderHandoffs[0].completed, false);
+  }
+});
+
+test('installed65 folder observation refuses nonowner or malformed state before the original owned call', async () => {
+  for (const state of [
+    {appActive: false, selfFrontmost: true, finderFrontmost: false},
+    {appActive: false, selfFrontmost: false, finderFrontmost: true},
+    {appActive: true, selfFrontmost: false, finderFrontmost: false}
+  ]) {
+    const f = nativeFolderFixture(); f.front(state);
+    assert.throws(() => f.shell.showItemInFolder(f.row.path), /foreground Mouse process/);
+    assert.equal(f.calls.length, 0); assert.equal(f.folderCalls.length, 0);
+    assert.equal(f.folderHandoffs[0].returned, false);
+  }
+  for (const options of [{queryError: true}, {snapshot: state => ({...state, at: NaN})},
+    {snapshot: state => ({...state, selfFrontmost: 'true'})}, {snapshot: state => ({...state, finderFrontmost: true})}]) {
+    const f = nativeFolderFixture(options);
+    await assert.rejects(f.shell.openPath('/owned/downloads'), /workspace|timestamp|selfFrontmost|frontmost/);
+    assert.equal(f.calls.length, 0); assert.equal(f.folderCalls.length, 0);
+  }
+});
+
+test('installed65 workspace observation preserves original folder errors and ignores unowned paths', async () => {
+  const failed = nativeFolderFixture({actionError: true});
+  assert.throws(() => failed.shell.showItemInFolder(failed.row.path), /original show failed/);
+  await assert.rejects(failed.shell.openPath('/owned/downloads'), /original open failed/);
+  assert.equal(failed.folderCalls.length, 0); assert.equal(failed.folderHandoffs.length, 2);
+  assert.ok(failed.folderHandoffs.every(row => row.returned === false && row.completed === false));
+  const foreign = nativeFolderFixture();
+  assert.equal(await foreign.shell.openPath('/owned/downloads-other/file'), '');
+  foreign.shell.showItemInFolder('/unowned/file');
+  assert.equal(foreign.reads(), 0); assert.equal(foreign.folderCalls.length, 0); assert.equal(foreign.folderHandoffs.length, 0);
+  assert.deepEqual(foreign.calls.map(row => row.kind), ['open', 'show']);
+});

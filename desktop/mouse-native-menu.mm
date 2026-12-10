@@ -7,6 +7,7 @@
 #include <cmath>
 #include <cctype>
 #include <algorithm>
+#include <unistd.h>
 #include "mouse-native/pane-corner-gradient-napi.h"
 void installMouseInputLanguage(napi_env env,napi_value exports);
 static void clearPaneTrim();
@@ -583,6 +584,15 @@ static void collectDialogButtons(napi_env e,NSView* view,napi_value result,uint3
  }
  for(NSView* child in view.subviews)collectDialogButtons(e,child,result,count,depth+1,primaryTop);
 }
+// Passive CI readback for an owned file action's external Finder handoff.
+// Classify only this process and Finder; never expose another app's identity.
+static napi_value testWorkspaceFrontmost(napi_env e,napi_callback_info info){
+ if(!nativeInputProbeAllowed()||!NSThread.isMainThread){napi_throw_error(e,nullptr,"Workspace frontmost probe is CI smoke-only on the main thread");return nullptr;}
+ NSRunningApplication* front=NSWorkspace.sharedWorkspace.frontmostApplication;
+ napi_value result;napi_create_object(e,&result);number(e,result,"at",NSDate.date.timeIntervalSince1970*1000);
+ boolean(e,result,"appActive",NSApp.active);boolean(e,result,"selfFrontmost",front&&front.processIdentifier==getpid());
+ boolean(e,result,"finderFrontmost",front&&[front.bundleIdentifier isEqualToString:@"com.apple.finder"]);return result;
+}
 static napi_value testDialogButtons(napi_env e,napi_callback_info info){
  if(!nativeInputProbeAllowed()||!NSThread.isMainThread){napi_throw_error(e,nullptr,"Dialog probe is CI smoke-only on the main thread");return nullptr;}
  napi_value result;napi_create_array(e,&result);uint32_t count=0;
@@ -818,6 +828,7 @@ static napi_value decodeImage(napi_env e,napi_callback_info info){
 #include "mouse-native/test-window-clip.h"
 static napi_value init(napi_env e,napi_value exports){
  napi_property_descriptor clipProbe={"testWindowClip",0,testWindowClip,0,0,0,napi_default,0};napi_define_properties(e,exports,1,&clipProbe);
+ napi_property_descriptor workspaceProbe={"testWorkspaceFrontmost",0,testWorkspaceFrontmost,0,0,0,napi_default,0};napi_define_properties(e,exports,1,&workspaceProbe);
  napi_property_descriptor escapeProbe={"testEscapeTrace",0,testEscapeTrace,0,0,0,napi_default,0};napi_define_properties(e,exports,1,&escapeProbe);
  napi_property_descriptor samplerEscapeProbe={"testSamplerEscapeTrace",0,testSamplerEscapeTrace,0,0,0,napi_default,0};napi_define_properties(e,exports,1,&samplerEscapeProbe);
  mouse_capture_native::exports(e,exports);

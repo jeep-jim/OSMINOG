@@ -34,6 +34,24 @@ function labelConnectionInput(row,service,{flashService,peer}){
  assert.ok(surface,'Native connection input must belong to a known owned surface');
  row.surface=surface;return row;
 }
+function workspaceFrontmost(nativeInput){
+ const state=nativeInput.testWorkspaceFrontmost();
+ assert.ok(state&&Number.isFinite(state.at)&&state.at>0,'Native workspace observation requires its actual timestamp');
+ for(const key of ['appActive','selfFrontmost','finderFrontmost'])assert.equal(typeof state[key],'boolean','Native workspace observation requires '+key);
+ assert.ok(!(state.selfFrontmost&&state.finderFrontmost),'One workspace frontmost application is required');
+ return{at:state.at,appActive:state.appActive,selfFrontmost:state.selfFrontmost,finderFrontmost:state.finderFrontmost};
+}
+function beginNativeFolderHandoff(nativeInput,ledger,kind){
+ const row={schema:1,kind,before:workspaceFrontmost(nativeInput),returned:false,samples:0,completed:false};ledger.push(row);
+ assert.ok(row.before.appActive&&row.before.selfFrontmost&&!row.before.finderFrontmost,'Owned native folder action must start in the foreground Mouse process');
+ return row;
+}
+function nativeFolderHandoffReady(nativeInput,row){
+ assert.equal(row.returned,true,'The actual native folder action must return before observing its handoff');
+ const state=workspaceFrontmost(nativeInput);row.samples++;row.last=state;
+ row.completed=state.finderFrontmost&&!state.selfFrontmost&&!state.appActive;
+ return row.completed;
+}
 function observeMainGeometry({window,screen,ownedWindows=()=>[window],record={},stage=()=>null,now=Date.now}){
  Object.assign(record,{schema:1,clock:'Date.now milliseconds',entries:[],dropped:0});let stopped=false;
  const read=fn=>{try{return fn();}catch(error){return{error:error.name};}};
@@ -118,7 +136,7 @@ module.exports=async function run({app,win,browser,store,desktopService,flashSer
  const execute=(contents,source)=>bounded(contents.executeJavaScript(source),'renderer readback'),mainJS=source=>execute(win.webContents,source),serviceJS=(service,source)=>execute(service.window.webContents,source);
  const nativeInput=require('./mouse-native-menu.node'),probe=require('./mouse-633-smoke-helpers.cjs').installInputProbe;
  let peer,originalFlashBefore=flashService.beforeLoad,originalDownloadDirectory=flashService.getDownloadDirectory,oldOpenPath=shell.openPath,oldShowItem=shell.showItemInFolder;
- const folderCalls=[];
+ const folderCalls=[],folderHandoffs=report.checks.nativeFolderHandoffs=[];
  const mainGeometry=observeMainGeometry({window:win,screen:electron.screen,ownedWindows:()=>electron.BaseWindow.getAllWindows(),record:report.checks.mainGeometry={},stage:()=>report.stage});
  const stage=async(name,work)=>{report.stage=name;mainGeometry.checkpoint('stage:'+name);await persist();console.log('MOUSE_660_CONNECTION_STAGE '+name);return work();};
  async function focus(service=null,wait=until){
@@ -158,7 +176,7 @@ module.exports=async function run({app,win,browser,store,desktopService,flashSer
   const expected=Buffer.from('Mouse60 owned Flash receipt\n'.repeat(8192));assert.equal(sha(bytes),sha(expected));
   await click('#downloads-button');await until(async()=>await mainJS('document.querySelector("#library-dialog").open&&!!document.querySelector('+JSON.stringify('.library-row[data-id="'+row.id+'"]')+')'),'unified Downloads row');
   const selector='.library-row[data-id="'+row.id+'"]',ui=await mainJS('(()=>{const row=document.querySelector('+JSON.stringify(selector)+');return{name:row.querySelector(".library-name").textContent,detail:row.querySelector(".library-detail").textContent,actions:[...row.querySelectorAll(".library-actions button")].map(b=>b.textContent)}})()');assert.equal(ui.name,row.filename);assert.match(ui.detail,/Флэш/);assert.deepEqual(ui.actions,['Открыть','Открыть папку']);
-  const before=folderCalls.length;await click(selector+' .library-actions button:nth-child(2)');await until(()=>folderCalls.length===before+1,'native Downloads folder action');assert.equal(folderCalls.at(-1).kind,'show');assert.equal(folderCalls.at(-1).path,row.path);
+  const before=folderCalls.length;await click(selector+' .library-actions button:nth-child(2)');await until(()=>folderCalls.length===before+1&&nativeFolderHandoffReady(nativeInput,folderCalls.at(-1).handoff),'native Downloads folder action');assert.equal(folderCalls.at(-1).kind,'show');assert.equal(folderCalls.at(-1).path,row.path);
   await screenshot('flash-downloads');await click('#library-close');
   return{id:row.id,filename:row.filename,source:row.source,state:row.state,size:bytes.length,sha256:sha(bytes),ino:stat.ino,mtimeMs:stat.mtimeMs,relative:path.relative(config.downloads,row.path),afterRelaunch,ui,nativeFolderOpened:true};
  }
@@ -166,8 +184,8 @@ module.exports=async function run({app,win,browser,store,desktopService,flashSer
   assert.equal(mainGeometry.initial.fitsWorkArea,true,'The actual Mac constructor frame fits its display before fixture resizing');report.checks.initialWindowFitsWorkArea=true;
   await until(()=>mainJS('document.documentElement.dataset.mouseReady==="true"&&!!globalThis.MouseTest'),'main document');await mainJS('('+probe.toString()+')()');
   const work=electron.screen.getPrimaryDisplay().workArea;win.setBounds({x:work.x,y:work.y,width:Math.min(1280,work.width),height:Math.min(900,work.height)});await focus();
-  shell.openPath=async file=>{const result=await oldOpenPath.call(shell,file);if(file===config.downloads||file.startsWith(config.downloads+path.sep)){folderCalls.push({kind:'open',path:file,result});assert.equal(result,'');}return result;};
-  shell.showItemInFolder=file=>{const result=oldShowItem.call(shell,file);if(file.startsWith(config.downloads+path.sep))folderCalls.push({kind:'show',path:file});return result;};
+  shell.openPath=async file=>{const owned=file===config.downloads||file.startsWith(config.downloads+path.sep),handoff=owned?beginNativeFolderHandoff(nativeInput,folderHandoffs,'open'):null;const result=await oldOpenPath.call(shell,file);if(owned){handoff.returned=true;folderCalls.push({kind:'open',path:file,result,handoff});assert.equal(result,'');}return result;};
+  shell.showItemInFolder=file=>{const owned=file.startsWith(config.downloads+path.sep),handoff=owned?beginNativeFolderHandoff(nativeInput,folderHandoffs,'show'):null;const result=oldShowItem.call(shell,file);if(owned){handoff.returned=true;folderCalls.push({kind:'show',path:file,handoff});}return result;};
   if(mode==='read'){
    report.checks.history=await stage('persisted-downloads',()=>history(true));
    const earlier=JSON.parse(await fs.readFile(path.join(config.output,'connections-write.json'),'utf8'));assert.equal(earlier.pass,true);assert.notEqual(earlier.pid,process.pid);assert.deepEqual({...report.checks.history,afterRelaunch:false},earlier.checks.history);
@@ -182,7 +200,7 @@ module.exports=async function run({app,win,browser,store,desktopService,flashSer
     await click('#flash-button');await until(()=>flashService.window&&flashService.context,'real Flash sidebar');await ready(flashService,'files');assert.equal(flashService.window.parentWindow,win);assert.equal(flashService.homeShare==null,true);
     const consent=await invite(peer,flashService);await click('#confirm-code',peer);await click('#confirm-code',flashService);await click('#approve-host',peer);await until(async()=>await serviceJS(flashService,'!document.getElementById("approve-receiver").disabled'),'receiver consent available');await click('#approve-receiver',flashService);
     await until(async()=>{const values=await Promise.all([rtc(peer),rtc(flashService)]);if(values.some(value=>value.error))throw Error(values.find(value=>value.error).error);return values.every(value=>value.complete);},'verified durable Flash completion',25000);
-    const sender=await rtc(peer),receiver=await rtc(flashService);assert.ok(sender.sentBytes>=bytes.length&&receiver.receivedBytes>=bytes.length);assert.ok(sender.maxMessage<=16384&&receiver.maxMessage<=16384);assert.ok(receiver.direct.length);const before=folderCalls.length;await click('#open-received-folder',flashService);await until(()=>folderCalls.length===before+1,'completed receipt opens its actual folder');assert.equal(folderCalls.at(-1).kind,'open');
+    const sender=await rtc(peer),receiver=await rtc(flashService);assert.ok(sender.sentBytes>=bytes.length&&receiver.receivedBytes>=bytes.length);assert.ok(sender.maxMessage<=16384&&receiver.maxMessage<=16384);assert.ok(receiver.direct.length);const before=folderCalls.length;await click('#open-received-folder',flashService);await until(()=>folderCalls.length===before+1&&nativeFolderHandoffReady(nativeInput,folderCalls.at(-1).handoff),'completed receipt opens its actual folder');assert.equal(folderCalls.at(-1).kind,'open');
     report.checks.flash={...consent,actualDirectRtc:true,sourceBytes:bytes.length,sourceSha256:sha(bytes),sender,receiver,completedReceiptFolder:true,nativeFolderResult:folderCalls.at(-1).result};await peer.dispose();peer=null;
     // The normal main UI closes the sidebar before presenting Downloads.
     await click('#flash-button');await until(()=>!flashService.window?.visible,'Flash sidebar closed');report.checks.history=await history(false);
@@ -201,3 +219,4 @@ module.exports=async function run({app,win,browser,store,desktopService,flashSer
 };
 module.exports.observeRTC=observeRTC;module.exports.readRTC=readRTC;module.exports.observeMainGeometry=observeMainGeometry;module.exports.labelConnectionInput=labelConnectionInput;
 module.exports.postConnectionClick=postConnectionClick;
+module.exports.beginNativeFolderHandoff=beginNativeFolderHandoff;module.exports.nativeFolderHandoffReady=nativeFolderHandoffReady;
