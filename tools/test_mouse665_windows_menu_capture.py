@@ -1,7 +1,11 @@
 """Execute the real observer/input policy at a declared controlled Win32 API boundary."""
 import copy
+import contextlib
 import importlib.util
+import io
+import json
 from pathlib import Path
+import tempfile
 from types import SimpleNamespace
 import unittest
 
@@ -40,13 +44,17 @@ class NativeFixture:
             assert flag == 2
             return self.chain[self.chain.index(handle)+1] if handle in self.chain and self.chain.index(handle)+1 < len(self.chain) else 0
         def cloak(handle, attr, out, size): out._obj.value = 1 if handle in self.cloaked else 0; return 1 if handle in self.cloak_error else 0
+        def classname(handle, out, count):
+            out.value = ('#32768' if handle == 13 else 'FixtureWindow' + str(handle))[:count-1]; return len(out.value)
         self.api = SimpleNamespace(**{name: wrap(name, fn) for name, fn in {
             'IsWindow': lambda h: h in self.bounds, 'IsWindowVisible': lambda h: h not in self.hidden,
             'IsWindowEnabled': lambda h: h not in self.disabled, 'IsIconic': lambda h: False,
             'GetClientRect': client, 'ClientToScreen': origin, 'GetWindowRect': bounds,
             'GetWindowThreadProcessId': thread, 'GetForegroundWindow': lambda: self.foreground,
             'GetAncestor': lambda h, flag: self.roots.get(h, h), 'GetTopWindow': lambda _: self.chain[0],
-            'GetWindow': window, 'WindowFromPoint': lambda point: self.hit}.items()})
+            'GetWindow': window, 'WindowFromPoint': lambda point: self.hit,
+            'GetClassNameW': classname, 'GetWindowLongPtrW': lambda h, index: 0x96000000 if index == -16 else 0x80,
+            'GetWindowLongW': lambda h, index: 0x96000000 if index == -16 else 0x80}.items()})
         self.dwm = SimpleNamespace(DwmGetWindowAttribute=wrap('DwmGetWindowAttribute', cloak))
 
     def run(self): return M.observe(self.api, self.request, self.dwm)
@@ -54,13 +62,59 @@ class NativeFixture:
 
 class MenuObservation(unittest.TestCase):
     def test_exact_popup_chain_and_child_footer_are_measured_without_paint_or_input(self):
-        fixture = NativeFixture(); row = fixture.run()
+        fixture = NativeFixture(); stderr = io.StringIO()
+        with contextlib.redirect_stderr(stderr): row = fixture.run()
+        self.assertEqual(stderr.getvalue(), '')
         self.assertEqual(row['state']['menu']['ownerChain'], ['13', '12'])
         self.assertEqual(row['state']['menu']['bounds'], {'x': 700, 'y': 400, 'width': 250, 'height': 330})
         self.assertEqual(row['state']['pointWindow'], {'hwnd': '14', 'pid': 42, 'threadId': 77, 'rootHwnd': '12'})
         self.assertEqual(row['zOrder']['ownedMenuOverlap'], 1); self.assertEqual(row['ownershipChecks'], 2)
         self.assertLessEqual(row['startedAt'], row['observedAt']); self.assertEqual(fixture.reads, 2)
         self.assertFalse(any(word in call for call in fixture.calls for word in ('Paint', 'SendInput', 'ShowWindow', 'GetDC', 'GetWindowText')))
+        self.assertNotIn('GetClassNameW', fixture.calls); self.assertNotIn('GetWindowLongPtrW', fixture.calls)
+
+    def test_failure_metadata_identifies_actual_offender_without_accepting_it_or_reading_titles(self):
+        for owned in (False, True):
+            fixture = NativeFixture(); fixture.chain.insert(0, 15); stderr = io.StringIO()
+            if owned: fixture.pid[15] = 42; fixture.thread[15] = 77; fixture.parents[15] = 12
+            with self.subTest(owned=owned), contextlib.redirect_stderr(stderr), self.assertRaisesRegex(ValueError, 'another visible native window'):
+                fixture.run()
+            text = stderr.getvalue(); self.assertTrue(text.startswith('MOUSE65_MENU_OVERLAP_DIAGNOSTIC '))
+            report = json.loads(text.split(' ', 1)[1]); self.assertTrue(report['diagnosticOnly']); self.assertFalse(report['acceptanceProduced'])
+            self.assertEqual(report['request'], fixture.request); self.assertEqual(report['offenderHwnd'], '15')
+            self.assertEqual(report['zOrderRankFromTop'], 0); self.assertEqual(report['before']['menu']['hwnd'], '13')
+            offender = next(row for row in report['windows'] if row['hwnd'] == '15')
+            self.assertEqual((offender['pid'], offender['threadId']), (42, 77) if owned else (99, 88))
+            self.assertEqual((offender['rootHwnd'], offender['gwOwnerHwnd']), ('15', '12' if owned else '0'))
+            self.assertEqual(offender['className'], 'FixtureWindow15')
+            self.assertEqual((offender['styleHex'], offender['exStyleHex']), ('0x96000000', '0x00000080'))
+            self.assertEqual(offender['bounds'], report['offenderObservedBounds']); self.assertTrue(offender['visible'])
+            self.assertEqual(offender['cloakedValue'], 0); self.assertLessEqual(len(report['windows']), 4)
+            self.assertLessEqual(len(text.encode()) - len('MOUSE65_MENU_OVERLAP_DIAGNOSTIC '), 16384)
+            self.assertFalse(any(word in call for call in fixture.calls for word in ('GetWindowText', 'SendInput', 'Paint', 'ShowWindow', 'GetDC', 'BitBlt')))
+
+    def test_owned_diagnostic_file_keeps_first_original_and_never_replaces_refusal(self):
+        fixture = NativeFixture(); fixture.chain.insert(0, 15)
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / 'mouse665-menu-overlap-diagnostic.json'
+            with contextlib.redirect_stderr(io.StringIO()), self.assertRaisesRegex(ValueError, 'another visible native window'):
+                M.observe(fixture.api, fixture.request, fixture.dwm, diagnostic_file=path)
+            original = path.read_bytes(); self.assertLessEqual(len(original), 16384)
+            self.assertFalse(json.loads(original)['acceptanceProduced'])
+            fixture.pid[15] = 100
+            with contextlib.redirect_stderr(io.StringIO()), self.assertRaisesRegex(ValueError, 'another visible native window'):
+                M.observe(fixture.api, fixture.request, fixture.dwm, diagnostic_file=path)
+            self.assertEqual(path.read_bytes(), original)
+
+    def test_diagnostic_api_error_cannot_suppress_refusal_or_export_exception_text(self):
+        fixture = NativeFixture(); fixture.chain.insert(0, 15); stderr = io.StringIO()
+        def fail(*args): raise OSError('private window title must not be exported')
+        fixture.api.GetClassNameW = Function(fail)
+        with contextlib.redirect_stderr(stderr), self.assertRaisesRegex(ValueError, 'another visible native window'):
+            fixture.run()
+        self.assertNotIn('private window title', stderr.getvalue())
+        report = json.loads(stderr.getvalue().split(' ', 1)[1])
+        self.assertTrue(all(row['collectionErrorType'] == 'OSError' for row in report['windows']))
 
     def test_another_visible_window_cannot_be_accepted_as_a_menu(self):
         for owned in (False, True):

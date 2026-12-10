@@ -49,7 +49,55 @@ def request(value):
     return value
 
 
-def observe(api, value, dwm=None):
+def overlap_diagnostic(api, dwm, value, before, handle, observed_bounds, rank, cloak_hr, cloak_value, output=None):
+    """Failure-only metadata; never changes the existing ownership decision."""
+    report = {'schema': 1, 'diagnosticOnly': True, 'acceptanceProduced': False,
+              'reason': 'another visible native window overlaps the source client or popup',
+              'request': value, 'before': before, 'offenderHwnd': str(handle),
+              'offenderObservedBounds': observed_bounds, 'zOrderRankFromTop': rank,
+              'offenderObservedCloakHresult': cloak_hr, 'offenderObservedCloakValue': cloak_value,
+              'observedAt': time.time_ns()//1000000, 'windows': []}
+    try:
+        api.GetClassNameW.argtypes, api.GetClassNameW.restype = [wintypes.HWND, wintypes.LPWSTR, ctypes.c_int], ctypes.c_int
+        get_long = api.GetWindowLongPtrW if ctypes.sizeof(ctypes.c_void_p) == 8 else api.GetWindowLongW
+        get_long.argtypes, get_long.restype = [wintypes.HWND, ctypes.c_int], ctypes.c_ssize_t
+        for hwnd in dict.fromkeys((int(value['hwnd']), int(before['menu']['hwnd']), int(value['captureHwnd']), handle)):
+            row = {'hwnd': str(hwnd)}; report['windows'].append(row)
+            try:
+                pid = wintypes.DWORD(); row['threadId'] = api.GetWindowThreadProcessId(hwnd, ctypes.byref(pid)); row['pid'] = pid.value
+                row.update(rootHwnd=str(api.GetAncestor(hwnd, 2) or 0), gwOwnerHwnd=str(api.GetWindow(hwnd, 4) or 0),
+                           isWindow=bool(api.IsWindow(hwnd)), visible=bool(api.IsWindowVisible(hwnd)),
+                           enabled=bool(api.IsWindowEnabled(hwnd)), minimized=bool(api.IsIconic(hwnd)))
+                cloak = wintypes.DWORD(); row['cloakedHresult'] = dwm.DwmGetWindowAttribute(hwnd, 14, ctypes.byref(cloak), ctypes.sizeof(cloak))
+                row['cloakedValue'] = cloak.value
+                rect = wintypes.RECT(); row['rectAvailable'] = bool(api.GetWindowRect(hwnd, ctypes.byref(rect)))
+                row['bounds'] = {'x': rect.left, 'y': rect.top, 'width': rect.right-rect.left, 'height': rect.bottom-rect.top} if row['rectAvailable'] else None
+                name = ctypes.create_unicode_buffer(256); row['classChars'] = api.GetClassNameW(hwnd, name, 256)
+                row['className'] = name.value[:255]; row['classMayBeTruncated'] = row['classChars'] == 255
+                for key, index in (('style', -16), ('exStyle', -20)):
+                    if hasattr(ctypes, 'set_last_error'): ctypes.set_last_error(0)
+                    result = get_long(hwnd, index); row[key] = result & 0xffffffff
+                    row[key + 'Hex'] = '0x' + format(result & 0xffffffff, '08x')
+                    row[key + 'LastError'] = ctypes.get_last_error() if result == 0 and hasattr(ctypes, 'get_last_error') else 0
+            except Exception as error:
+                row['collectionErrorType'] = type(error).__name__
+    except Exception as error:
+        report['collectionErrorType'] = type(error).__name__
+    try:
+        raw = (json.dumps(report, ensure_ascii=True, separators=(',', ':')) + '\n').encode('ascii')
+        if len(raw) > 16384:
+            raw = b'{"schema":1,"diagnosticOnly":true,"acceptanceProduced":false,"collectionErrorType":"BoundExceeded"}\n'
+        if output is not None:
+            try:
+                with Path(output).open('xb') as stream: stream.write(raw)
+            except OSError:
+                pass  # Preserve the first original diagnostic, then keep refusing.
+        sys.stderr.write('MOUSE65_MENU_OVERLAP_DIAGNOSTIC ' + raw.decode('ascii')); sys.stderr.flush()
+    except Exception:
+        pass  # Diagnostic failures must not replace or bypass the original refusal.
+
+
+def observe(api, value, dwm=None, diagnostic_file=None):
     value = request(value); started_at = time.time_ns()//1000000; started = time.monotonic(); owner = int(value['hwnd']); capture = int(value['captureHwnd'])
     definitions = {
         'IsWindow': ([wintypes.HWND], wintypes.BOOL), 'IsWindowVisible': ([wintypes.HWND], wintypes.BOOL),
@@ -124,6 +172,11 @@ def observe(api, value, dwm=None):
             else:
                 visible += 1; box = bounds(current)
                 if intersects(box, before['clientBounds']) or intersects(box, before['menu']['bounds']):
+                    if not (str(current) == before['menu']['hwnd'] and box == before['menu']['bounds']):
+                        try:
+                            overlap_diagnostic(api, dwm, value, before, current, box, len(visited)-1, hr, cloak.value, diagnostic_file)
+                        except Exception:
+                            pass  # Keep the existing rejection even if diagnostics fail.
                     need(str(current) == before['menu']['hwnd'] and box == before['menu']['bounds'], 'another visible native window overlaps the source client or popup')
                     identity(current); own_overlap += 1
         current = api.GetWindow(current, 2)
@@ -176,8 +229,9 @@ def main(argv):
     common = load('mouse665-windows-common.py'); config = common.strict_json(config_file.read_bytes())
     need(config.get('schema') == 1 and config.get('fixtureOnly') is True and config.get('profile') == str(profile), 'exact owned notebook configuration required')
     value = request(common.strict_json(argv[-1].encode())); driver = load('mouse665-windows-retained.py'); api = driver.user32()
+    diagnostic_file = profile / 'mouse665-menu-overlap-diagnostic.json'
     if argv[0] == '--observe' and len(argv) == 2:
-        print(json.dumps(observe(api, value), separators=(',', ':')), flush=True); return 0
+        print(json.dumps(observe(api, value, diagnostic_file=diagnostic_file), separators=(',', ':')), flush=True); return 0
     need(argv[0] == '--input' and len(argv) == 3 and argv[1] in ('button', 'shortcut'), 'unknown native menu input action')
     pointer = ctypes.c_size_t
     class Mouse(ctypes.Structure):
@@ -198,7 +252,7 @@ def main(argv):
         return api.SendInput(1, ctypes.byref(row), ctypes.sizeof(Input))
     def cursor():
         point = wintypes.POINT(); need(api.GetCursorPos(ctypes.byref(point)), 'actual cursor read failed'); return {'x': point.x, 'y': point.y}
-    result = input_sequence(argv[1], value, observation=lambda: observe(api, value), post=post, cursor=cursor,
+    result = input_sequence(argv[1], value, observation=lambda: observe(api, value, diagnostic_file=diagnostic_file), post=post, cursor=cursor,
                             released=lambda: all(not api.GetAsyncKeyState(key)&0x8000 for key in keys.values()))
     print(json.dumps(result, separators=(',', ':')), flush=True); return 0 if result['passed'] else 1
 

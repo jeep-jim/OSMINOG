@@ -1,0 +1,84 @@
+name: Mouse65 Windows26 native menu diagnostic only
+on:
+  push:
+    branches: [mouse/diagnostic-windows26-menu-overlap]
+permissions:
+  contents: read
+concurrency:
+  group: mouse65-windows26-menu-diagnostic-${{ github.sha }}
+  cancel-in-progress: false
+jobs:
+  notebook-menu-diagnostic:
+    name: Unaccepted Windows2022 notebook menu observation
+    runs-on: windows-2022
+    timeout-minutes: 35
+    defaults:
+      run: {shell: pwsh}
+    env:
+      CI: 'true'
+      PYTHONDONTWRITEBYTECODE: '1'
+      PYTHONUTF8: '1'
+      PYTHONIOENCODING: utf-8
+      CSC_IDENTITY_AUTO_DISCOVERY: 'false'
+    steps:
+    - name: Configure fresh diagnostic paths and preserve checkout bytes
+      run: |
+        $ErrorActionPreference = 'Stop'
+        "MOUSE_MENU_DIAGNOSTIC_ROOT=$env:RUNNER_TEMP/mouse65-menu-diagnostic" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+        git config --global core.autocrlf false
+        if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+    - uses: actions/checkout@v4
+      with: {fetch-depth: 0, persist-credentials: false}
+    - uses: actions/setup-node@v4
+      with: {node-version: '22.23.5'}
+    - uses: actions/setup-python@v5
+      with: {python-version: '3.12'}
+    - name: Bind unchanged Source26 product files to the real diagnostic checkout
+      run: |
+        python -B tools/mouse665-windows-menu-diagnostic.py prepare --source-tree "$env:GITHUB_WORKSPACE" --output "$env:MOUSE_MENU_DIAGNOSTIC_ROOT"
+        if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+    - name: Install the exact Source26 build dependencies
+      run: |
+        npm ci --prefix desktop --no-audit --no-fund *> "$env:MOUSE_MENU_DIAGNOSTIC_ROOT/logs/dependencies.log"
+        if ($LASTEXITCODE -ne 0) { Get-Content "$env:MOUSE_MENU_DIAGNOSTIC_ROOT/logs/dependencies.log"; exit $LASTEXITCODE }
+        npm ci --prefix tools/mouse-windows-native-toolchain --ignore-scripts --no-audit --no-fund *> "$env:MOUSE_MENU_DIAGNOSTIC_ROOT/logs/native-toolchain.log"
+        if ($LASTEXITCODE -ne 0) { Get-Content "$env:MOUSE_MENU_DIAGNOSTIC_ROOT/logs/native-toolchain.log"; exit $LASTEXITCODE }
+    - name: Compile the unchanged product runtime and native adapter once
+      working-directory: desktop
+      run: |
+        $env:npm_config_python = Join-Path $env:pythonLocation 'python.exe'
+        $env:npm_config_node_gyp = Join-Path $env:GITHUB_WORKSPACE 'tools/mouse-windows-native-toolchain/node_modules/node-gyp/bin/node-gyp.js'
+        npm run prepare:runtime
+        if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+        node mouse-native-build.cjs *> "$env:MOUSE_MENU_DIAGNOSTIC_ROOT/logs/native-build.log"
+        if ($LASTEXITCODE -ne 0) { Get-Content "$env:MOUSE_MENU_DIAGNOSTIC_ROOT/logs/native-build.log"; exit $LASTEXITCODE }
+        node mouse-windows-icon.cjs
+        if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+    - name: Build one new diagnostic NSIS package with publishing disabled
+      working-directory: desktop
+      run: |
+        npx electron-builder --config mouse665-windows-build.cjs --win nsis --x64 --publish never *> "$env:MOUSE_MENU_DIAGNOSTIC_ROOT/logs/build.log"
+        if ($LASTEXITCODE -ne 0) { Get-Content "$env:MOUSE_MENU_DIAGNOSTIC_ROOT/logs/build.log"; exit $LASTEXITCODE }
+        python -B ../tools/mouse665-windows-menu-diagnostic.py record-package --source-tree "$env:GITHUB_WORKSPACE" --output "$env:MOUSE_MENU_DIAGNOSTIC_ROOT" --package "$env:GITHUB_WORKSPACE/desktop/dist-mouse-windows/Mouse-Browser-6.0.65-Windows-x64.exe"
+        if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+    - name: Preserve the new unaccepted installer before running the diagnostic
+      uses: actions/upload-artifact@v4
+      with:
+        name: mouse65-windows26-menu-diagnostic-unaccepted-installer-${{ github.run_attempt }}
+        path: ${{ runner.temp }}/mouse65-menu-diagnostic/unaccepted-installer
+        if-no-files-found: error
+        retention-days: 14
+    - name: Run only the original installed notebook WRITE path with diagnostic refusal metadata
+      run: |
+        python -B tools/mouse665-windows-menu-diagnostic.py run --source-tree "$env:GITHUB_WORKSPACE" --output "$env:MOUSE_MENU_DIAGNOSTIC_ROOT"
+        if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+    - name: Preserve raw diagnostic evidence without acceptance or publication
+      if: always()
+      uses: actions/upload-artifact@v4
+      with:
+        name: mouse65-windows26-menu-diagnostic-evidence-${{ github.run_attempt }}
+        path: |
+          ${{ runner.temp }}/mouse65-menu-diagnostic/evidence
+          ${{ runner.temp }}/mouse65-menu-diagnostic/logs
+        if-no-files-found: error
+        retention-days: 14
