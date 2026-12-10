@@ -15,6 +15,10 @@ P = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(P)
 VERSION = '6.0.65'
 
+_capacity_spec = importlib.util.spec_from_file_location('mouse643_windows_room_capacity', Path(__file__).with_name('mouse665-windows-room-capacity-evidence.py'))
+ROOM_CAPACITY = importlib.util.module_from_spec(_capacity_spec)
+_capacity_spec.loader.exec_module(ROOM_CAPACITY)
+
 
 def version_for(platform):
     # Offline readers follow the evidence platform, not the host running Python.
@@ -261,6 +265,43 @@ def traffic_hover(value, theme, platform, content_bounds, *, version=None):
                  'custom theme obscures native traffic feedback')
 
 
+def search_grid(value, pid, platform, version):
+    if platform == 'win32' and version == '6.0.65':
+        proof = value.get('homePlacement')
+        need(isinstance(proof, dict) and proof.get('owner') == {'platform': platform, 'version': version},
+             'current native search requires its actual new-tab room placement')
+        before, after = proof.get('before'), proof.get('after')
+        need(isinstance(before, dict) and isinstance(after, dict), 'new-tab room snapshots are missing')
+        result = ROOM_CAPACITY.transition(before, after, value.get('tabId'))
+        original = value.get('otherBefore', [])
+        need(isinstance(original, list) and len(original) == 2 and all(isinstance(row, dict) for row in original)
+             and set(ROOM_CAPACITY.leaves(before['tree'])) == {'p1', 'p2'}
+             and set(before['slots']) == {'p1', 'p2'}
+             and len(set(before['slots'].values())) == 2
+             and set(before['slots'].values()) == {row.get('id') for row in original}
+             and all(row.get('desk') == before['desktopId'] for row in original),
+             'new-tab placement must preserve both original live pane owners in their room')
+        need(result == {'placed': True, 'pane': 'p3'} and set(after['slots']) == {'p1', 'p2', 'p3'}
+             and isinstance(proof.get('result'), dict) and set(proof['result']) == {'placed', 'pane'}
+             and proof['result'].get('placed') is True and proof['result'].get('pane') == 'p3',
+             'new-tab placement did not add exactly its expected third pane')
+        grid = lambda state: {key: state[key] for key in ('tree', 'slots', 'active')}
+        submitted = proof.get('beforeSubmit', {})
+        need(proof.get('beforeGrid') == grid(before)
+             and isinstance(submitted, dict) and submitted.get('pane') == 'p0'
+             and submitted.get('id') == value['tabId'] and submitted.get('classicTabId') == value['tabId']
+             and submitted.get('grid') == grid(after)
+             and value.get('savedGrid') == grid(after) and value.get('afterGrid') == grid(after),
+             'search must preserve its independently observed post-new-tab grid')
+        native_input(proof.get('input'), pid, platform)
+        need(proof['input'].get('selector') == '#new-tab', 'new-tab placement has no actual native creation click')
+        return
+    grid = value.get('savedGrid', {})
+    need(set(grid) == {'tree', 'slots', 'active'} and grid == value.get('afterGrid')
+         and isinstance(grid['slots'], dict) and len(grid['slots']) == 2 and grid['active'] in grid['slots'],
+         'native new-tab search changed the saved grid')
+
+
 def search(value, theme, pid, platform='darwin', *, version=None):
     need(value.get('theme') == theme and value.get('query') == 'mouse browser'
          and value.get('suggestion') == 'mouse browser tips' and value.get('externalProviderVerified') is False,
@@ -294,10 +335,7 @@ def search(value, theme, pid, platform='darwin', *, version=None):
     else:
         need(value.get('homeMark') == {'src': 'mouse-head.svg', 'filter': 'none'},
              'ordinary new tab does not preserve the black Mouse favicon in both themes')
-    grid = value.get('savedGrid', {})
-    need(set(grid) == {'tree', 'slots', 'active'} and grid == value.get('afterGrid')
-         and isinstance(grid['slots'], dict) and len(grid['slots']) == 2 and grid['active'] in grid['slots'],
-         'native new-tab search changed the saved grid')
+    search_grid(value, pid, platform, version)
     need(home == {'id': value.get('tabId'), 'internal': True, 'hadNativePage': False}
          and after.get('id') == home['id'] and after.get('sameHomeTab') is True and after.get('newNativePage') is True
          and type(after.get('webContentsId')) is int and after['webContentsId'] > 0 and after.get('url') == value.get('actualURL'),
@@ -647,6 +685,8 @@ def verify(read, expected_platform=None, expected_arch=None):
         row = searches[index]; search(row, theme, pid, platform, version=facts['version'])
         need(row.get('actualURL') == origin + '/page/3/', 'search fixture committed outside its owned HTTP origin')
         need(row.get('input') in inputs and row.get('submit') in inputs and row.get('capture') == CAPTURES[7+index], 'native suggestion action/frame not in ledger')
+        if platform == 'win32' and facts['version'] == '6.0.65':
+            need(row['homePlacement']['input'] in inputs, 'new-tab creation action not in native ledger')
         shell_capture(bound, by_name[CAPTURES[7+index]], CAPTURES[7+index], '.pane.active .home-search-suggestions')
     need(len([h for h in write.get('httpHits', []) if h.get('path') == '/suggest' and h.get('query') == 'mouse browser']) == 2, 'actual loopback provider requests missing')
     schemes = write.get('scheme', [])

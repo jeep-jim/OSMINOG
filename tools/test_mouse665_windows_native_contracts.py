@@ -345,6 +345,74 @@ class PackagedGoogleEvidence(unittest.TestCase):
                     reader.verify_default_google(value, extension, parent, lambda proof: frames[proof['name']])
 
 
+
+
+POLISH65_SEARCH_PLACEMENT_BRIDGE = r"""
+'use strict';
+const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),vm=require('node:vm');
+const root=process.argv[1],file=path.join(root,'desktop/mouse-665-room-capacity.test.cjs'),local=require('node:module').createRequire(file);
+const host=new Function('require',fs.readFileSync(file,'utf8')+'\nreturn {renderer,L,Room,Appearance};')(name=>name==='node:test'?()=>{}:local(name));
+const searchModule={exports:{}};new Function('require','module','exports',fs.readFileSync(path.join(root,'desktop/mouse-625-search-smoke.cjs'),'utf8'))(name=>name==='electron'?{}:local(name),searchModule,searchModule.exports);
+const fixtureRequire=name=>name==='./mouse-625-search-smoke.cjs'?searchModule.exports:local(name);
+const source=fs.readFileSync(path.join(root,'desktop/mouse-665-windows-retained-643-polish-smoke.cjs'),'utf8');
+const start=source.indexOf('     await theme(color);const savedGrid='),end=source.indexOf("     await click('.pane.active .home-search-engine');",start);
+assert.ok(start>=0&&end>start);const currentBoundary=source.slice(start,end);
+const parentBoundary="     await theme(color);const savedGrid=await fixture.js('({tree:structuredClone(MouseTest.model.tree),slots:structuredClone(MouseTest.model.slots),active:MouseTest.model.active})');await click('#new-tab');await fixture.until(()=>fixture.js('!!document.querySelector(\".pane.active .home-query\")'),'643 real new tab');const homeId=await fixture.js('MouseTest.model.classicTabId');assert.equal(startService.tabs.has(homeId),true);assert.equal(browser.tabs.has(homeId),false);const row={theme:color,query:QUERY,suggestion:SUGGESTION,tabId:homeId,home:{id:homeId,internal:true,hadNativePage:false},savedGrid,otherBefore:await Promise.all(records.map(fixture.identity)),transport:[],loads:[],externalProviderVerified:false};facts.write.search.push(row);let homePage,wc;";
+const finalPredicates=source.match(/assert\.deepEqual\(row\.afterGrid,row\.savedGrid\);/g);
+assert.equal(finalPredicates?.length,1);const preserve=new Function('assert','row',finalPredicates[0]);
+async function exercise(boundary,currentWindows65=true){
+ const f=host.renderer({placed:2,outside:0}),records=f.m.state.tabs.slice(0,2).map((tab,index)=>({id:tab.id,index})),facts={write:{search:[]}},inputs=[];
+ const main=()=>f.m.state.tabs.filter(tab=>tab.lane!=='side').map(tab=>tab.id),placed=()=>Object.values(f.m.slots).filter(id=>main().includes(id));
+ const document={documentElement:{get dataset(){return{viewMode:f.m.classicTabId?'classic':'grid'};}},
+  querySelector(selector){
+   if(selector==='#stage')return{getBoundingClientRect:()=>({width:1200,height:800})};
+   if(selector==='#room-tabs-button')return{dataset:{count:String(main().length-placed().length)}};
+   if(selector==='.pane.active .home-query'||selector==='#stage .pane[data-pane="p0"] .home-page')return f.m.classicTabId?{}:null;
+   if(selector==='.pane.active')return{dataset:{pane:f.m.classicTabId?'p0':f.m.active},querySelector:selector=>{assert.equal(selector,'.pane-address input');return{value:''};}};
+   throw Error('Unexpected controlled selector '+selector);
+  },
+  querySelectorAll(selector){assert.equal(selector,'#tabstrip .tab-item');return(f.m.classicTabId?main():placed()).map(tab=>({dataset:{tab}}));}
+ };
+ const context={MouseTest:{model:f.m,paneTabId:pane=>pane==='p0'?f.m.classicTabId:f.m.slots[pane]},MouseAppearance:host.Appearance,document,structuredClone};
+ const identity=async record=>{const tab=f.m.state.tabs.find(tab=>tab.id===record.id);return{id:tab.id,index:record.index,desk:f.m.desktopId,webContentsId:tab.webContentsId,url:tab.url,navigationEpoch:1,identity:'document-'+tab.id,timeOrigin:1000+record.index,field:tab.draft,scrollX:0,scrollY:0,cookie:'owned-cookie',ticks:1};};
+ const fixture={js:async code=>structuredClone(vm.runInNewContext(code,context)),identity,until:async(check,label)=>{assert.equal(!!await check(),true,label);}};
+ const startService={tabs:new Set()},browser={tabs:new Map(records.map(record=>[record.id,record]))};
+ const click=async selector=>{assert.equal(selector,'#new-tab');const opening=f.openPage('mouse://start');await new Promise(setImmediate);f.resolve(f.opens.length-1);await opening;startService.tabs.add(f.m.classicTabId);
+  const input={pid:1010,source:'User32',selector,point:{x:20,y:20},at:1,events:[{type:'click',trusted:true,matches:true}]};inputs.push(input);return input;};
+ const prepare=new Function('theme','fixture','click','startService','browser','records','ownerScope','currentWindows65','color','QUERY','SUGGESTION','facts','assert','require','return (async()=>{'+boundary+'return row;})()');
+ const row=await prepare(async()=>{},fixture,click,startService,browser,records,{platform:'win32',version:'6.0.65'},currentWindows65,'light','mouse browser','mouse browser tips',facts,assert,fixtureRequire);
+ row.afterGrid=await fixture.js('({tree:structuredClone(MouseTest.model.tree),slots:structuredClone(MouseTest.model.slots),active:MouseTest.model.active})');
+ row.otherAfter=await Promise.all(records.map(identity));
+ let error=null;try{preserve(assert,row);}catch(cause){error={code:cause.code,message:cause.message};}
+ return{row,inputs,error};
+}
+(async()=>{
+ const current=await exercise(currentBoundary);assert.equal(current.error,null,JSON.stringify(current.error));assert.equal(current.row.savedGrid.active,'p3');assert.equal(current.row.savedGrid.slots.p3,current.row.tabId);
+ const parent=await exercise(parentBoundary);assert.equal(parent.error?.code,'ERR_ASSERTION');assert.equal(parent.row.savedGrid.active,'p1');assert.equal(parent.row.afterGrid.active,'p3');
+ const legacy=await exercise(currentBoundary,false);assert.equal(legacy.error?.code,'ERR_ASSERTION');assert.equal(legacy.row.homePlacement,undefined);assert.deepEqual(legacy.row.savedGrid,parent.row.savedGrid);
+ console.log(JSON.stringify({current,parent,legacy,nativeExecuted:false,actualProductionOpenPage:true}));
+})().catch(error=>{console.error(error);process.exitCode=1;});
+"""
+
+@functools.lru_cache(maxsize=1)
+def polish_search_placement_observations():
+    # Actual renderer openPage and installed producer boundary; synthetic DOM,
+    # input delivery and native page records are not an installed proof.
+    root = Path(__file__).resolve().parents[1]
+    result = subprocess.run(['node', '-e', POLISH65_SEARCH_PLACEMENT_BRIDGE, str(root)],
+                            cwd=root / 'desktop', capture_output=True, text=True, timeout=20)
+    if result.returncode != 0:
+        raise AssertionError(result.stderr or result.stdout)
+    return json.loads(result.stdout)
+
+def with_polish_search_placement(value):
+    observed = copy.deepcopy(polish_search_placement_observations()['current']['row'])
+    for key in ('tabId', 'home', 'homePlacement', 'savedGrid', 'afterGrid', 'otherBefore', 'otherAfter'):
+        value[key] = observed[key]
+    value['after']['id'] = observed['tabId']
+    return value
+
+
 class Windows65NativeContracts(unittest.TestCase):
     def test_source_and_publisher_execution_cannot_be_inferred_from_report(self):
         common = load('mouse665-windows-common.py')
@@ -860,6 +928,7 @@ class Windows65NativeContracts(unittest.TestCase):
                 with self.assertRaisesRegex(ValueError, 'actual renderer'):
                     reader.search(value, theme, 1010, 'win32', version='6.0.65')
                 value['homeMark'].update(renderer={'platform': 'win32', 'version': '6.0.65'}, theme=theme)
+                with_polish_search_placement(value)
                 before = copy.deepcopy(value)
                 reader.search(value, theme, 1010, 'win32', version='6.0.65')
                 self.assertEqual(value, before)
@@ -871,6 +940,7 @@ class Windows65NativeContracts(unittest.TestCase):
         base = load('test_mouse643_polish.py').search('win32')
         base['theme'] = 'dark'
         base['homeMark'].update(filter='invert(1)', renderer={'platform': 'win32', 'version': '6.0.65'}, theme='dark')
+        with_polish_search_placement(base)
         changes = (
             ('missing renderer', lambda s: s['homeMark'].pop('renderer')),
             ('renderer platform', lambda s: s['homeMark']['renderer'].update(platform='darwin')),
@@ -894,6 +964,62 @@ class Windows65NativeContracts(unittest.TestCase):
                 change(value)
                 with self.assertRaises(ValueError):
                     reader.search(value, 'dark', 1010, 'win32', version='6.0.65')
+
+    def test_windows_643_search_uses_actual_openpage_placement_and_preserves_original20_refusal(self):
+        observed = polish_search_placement_observations()
+        self.assertIs(observed['nativeExecuted'], False)
+        self.assertIs(observed['actualProductionOpenPage'], True)
+        current, parent = observed['current'], observed['parent']
+        self.assertIsNone(current['error'])
+        self.assertEqual(parent['error']['code'], 'ERR_ASSERTION')
+        self.assertEqual(len(parent['row']['savedGrid']['slots']), 2)
+        self.assertEqual(len(parent['row']['afterGrid']['slots']), 3)
+        self.assertEqual(current['row']['homePlacement']['input'], current['inputs'][0])
+        self.assertEqual(current['row']['otherBefore'], current['row']['otherAfter'])
+        self.assertEqual(observed['legacy']['row']['savedGrid'], parent['row']['savedGrid'])
+        self.assertNotIn('homePlacement', observed['legacy']['row'])
+        reader = load('mouse665-windows-retained-643-polish-acceptance.py')
+        value = with_polish_search_placement(load('test_mouse643_polish.py').search('win32'))
+        value['homeMark'].update(renderer={'platform': 'win32', 'version': '6.0.65'}, theme='light')
+        reader.search(value, 'light', 1010, 'win32', version='6.0.65')
+        old = copy.deepcopy(value)
+        old['savedGrid'] = copy.deepcopy(parent['row']['savedGrid'])
+        with self.assertRaisesRegex(ValueError, 'post-new-tab grid'):
+            reader.search(old, 'light', 1010, 'win32', version='6.0.65')
+
+    def test_windows_643_search_refuses_missing_foreign_or_changed_newtab_placement(self):
+        reader = load('mouse665-windows-retained-643-polish-acceptance.py')
+        base = with_polish_search_placement(load('test_mouse643_polish.py').search('win32'))
+        base['homeMark'].update(renderer={'platform': 'win32', 'version': '6.0.65'}, theme='light')
+        reader.search(base, 'light', 1010, 'win32', version='6.0.65')
+        changes = (
+            ('missing proof', lambda s: s.pop('homePlacement')),
+            ('foreign owner', lambda s: s['homePlacement']['owner'].update(platform='darwin')),
+            ('foreign room', lambda s: s['homePlacement']['after'].update(desktopId='foreign')),
+            ('stale epoch', lambda s: s['homePlacement']['after'].update(epoch='stale')),
+            ('another new tab', lambda s: s['homePlacement']['after']['ids'].append('extra')),
+            ('lost old page', lambda s: s['homePlacement']['after']['main'].remove('old-0')),
+            ('move existing page', lambda s: s['homePlacement']['after']['slots'].update(p1=s['tabId'])),
+            ('wrong active pane', lambda s: s['homePlacement']['after'].update(active='p1')),
+            ('changed tree', lambda s: s['homePlacement']['after']['tree'].update(ratio=.7)),
+            ('wrong declared result', lambda s: s['homePlacement']['result'].update(pane='p2')),
+            ('numeric declared placement', lambda s: s['homePlacement']['result'].update(placed=1)),
+            ('pre-creation grid replaced', lambda s: s['homePlacement']['beforeGrid']['slots'].update(p1='other')),
+            ('wrong pre-submit view', lambda s: s['homePlacement']['beforeSubmit'].update(pane='p1')),
+            ('pre-submit old grid', lambda s: s['homePlacement']['beforeSubmit'].update(grid=copy.deepcopy(s['homePlacement']['beforeGrid']))),
+            ('different retained native owner', lambda s: s['otherBefore'][0].update(id='foreign')),
+            ('different retained room', lambda s: s['otherBefore'][0].update(desk='foreign')),
+            ('search grid changed', lambda s: s['afterGrid']['slots'].update(p1='other')),
+            ('search restarted native page', lambda s: s['otherAfter'][0].update(webContentsId=999)),
+            ('no native creation click', lambda s: s['homePlacement']['input'].update(selector='#other')),
+            ('foreign native creation PID', lambda s: s['homePlacement']['input'].update(pid=999)),
+            ('untrusted creation event', lambda s: s['homePlacement']['input']['events'][0].update(trusted=False)),
+        )
+        for name, change in changes:
+            value = copy.deepcopy(base)
+            change(value)
+            with self.subTest(name=name), self.assertRaises(ValueError):
+                reader.search(value, 'light', 1010, 'win32', version='6.0.65')
 
     def test_windows_643_home_mark_scope_keeps_legacy_and_mac_contract(self):
         reader = load('mouse665-windows-retained-643-polish-acceptance.py')

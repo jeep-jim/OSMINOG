@@ -58,6 +58,32 @@ function createRendererDiagnostics({phase=()=>({}),now=Date.now}={}){
  }
  return{evaluate,snapshot:()=>JSON.parse(JSON.stringify(state)),dispose:()=>{for(const [wc,listener]of listeners)wc.removeListener('console-message',listener);listeners.clear();}};
 }
+function readDocumentsForeground(){
+ const value=globalThis.MouseDesktopSlide?.last,slide=value?Object.fromEntries(['strategy','phase','startedAt','selectedAt','layoutAt','presented','layoutCalls','totalDurationMs','error'].filter(key=>Object.hasOwn(value,key)).map(key=>[key,key==='error'?String(value[key]).slice(0,2048):value[key]])):null;
+ return{visibility:document.visibilityState,hasFocus:document.hasFocus(),ready:document.documentElement.dataset.mouseReady,slide};
+}
+function readNativeDocumentsForeground(win){
+ const read=operation=>{try{return operation();}catch(error){return{error:{name:String(error.name).slice(0,128),message:String(error.message).slice(0,2048)}};}};
+ return{windowVisible:read(()=>win.isVisible()),windowMinimized:read(()=>win.isMinimized()),windowFocused:read(()=>win.isFocused()),
+  shellFocused:read(()=>win.webContents.isFocused()),shellBackgroundThrottling:read(()=>win.webContents.getBackgroundThrottling()),
+  shellVisible:read(()=>win.mouseShellView.getVisible()),shellAttached:read(()=>win.contentView.children.includes(win.mouseShellView))};
+}
+async function focusDocuments({app,win,js,until,observe=()=>{},now=Date.now}){
+ const proof={startedAt:now(),before:{at:now(),native:readNativeDocumentsForeground(win)},activationRequested:false,shellFocusRequested:false,first:null,last:null,ready:false};observe(proof);
+ try{
+  app.focus({steal:true});if(win.isMinimized())win.restore();win.show();win.focus();proof.activationRequested=true;
+  await until(async()=>{
+   const beforeShell=readNativeDocumentsForeground(win),foreground=beforeShell.windowVisible===true&&beforeShell.windowMinimized===false&&beforeShell.windowFocused===true;
+   // A shell focus request made before the native window becomes foreground can
+   // be ignored. Request it once after that acknowledgement, within this wait.
+   if(foreground&&!proof.shellFocusRequested){win.webContents.focus();proof.shellFocusRequested=true;proof.shellFocusRequestedAt=now();}
+   const shell=await js('('+readDocumentsForeground.toString()+')()','documents-foreground'),native=readNativeDocumentsForeground(win),value={at:now(),beforeShell,native,shell};
+   if(!proof.first)proof.first=value;proof.last=value;
+   return native.windowVisible===true&&native.windowMinimized===false&&native.windowFocused===true&&shell.visibility==='visible'?value:null;
+  },'foreground Mouse shell after Finder');
+  proof.ready=true;proof.completedAt=now();return proof;
+ }catch(error){proof.failedAt=now();proof.error={name:String(error.name).slice(0,128),message:String(error.message).slice(0,2048)};throw error;}
+}
 function observeDocumentClose(selector){
  const node=document.querySelector(selector),original=node?.onclick;if(typeof original!=='function')throw Error('The document close handler is absent');
  globalThis.__mouse662Close?.restore();
@@ -120,13 +146,14 @@ module.exports=async function({app,win,browser,desktopService,documentService,ex
  let phase={stage:'installed-shell'},diagnosticGuest=null;const renderer=createRendererDiagnostics({phase:()=>phase}),mark=(stage,details={})=>{phase={...phase,...details,stage};};
  const js=(source,label='shell-evaluation')=>renderer.evaluate(win.webContents,source,label,'shell'),guestJS=(source,label)=>renderer.evaluate(diagnosticGuest.view.webContents,source,label,'guest');
  const until=async(check,label,timeout=18000)=>{const end=Date.now()+timeout;do{const value=await check();if(value)return value;await new Promise(resolve=>setTimeout(resolve,40));}while(Date.now()<end);throw Error('Mac62 documents timeout: '+label);};
- const focus=()=>{app.focus({steal:true});if(win.isMinimized())win.restore();win.show();win.focus();win.webContents.focus();};
+ const focus=()=>focusDocuments({app,win,js,until,observe:proof=>{proof.phase={...phase};const rows=report.foreground??=[];rows.push(proof);if(rows.length>32)rows.shift();}});
  const command=args=>driverCommand(config.driver,args,{onFailure:value=>{report.driverFailure=value;}});
  async function failureDiagnostics(){
   const details=report.failureDiagnostics={diagnosticOnly:true,phase:{...phase},startedAt:Date.now()};
   const read=async(name,operation)=>{let timer,active=true;try{const value=await Promise.race([Promise.resolve().then(operation),new Promise((_,reject)=>{timer=setTimeout(()=>reject(Error('Document diagnostic timed out: '+name)),1000);})]);if(active)details[name]=value;}
    catch(error){details[name]={error:{name:String(error.name).slice(0,128),message:String(error.message).slice(0,2048)}};}finally{active=false;clearTimeout(timer);}};
   await Promise.all([
+   read('foreground',async()=>({native:readNativeDocumentsForeground(win),shell:await win.webContents.executeJavaScript('('+readDocumentsForeground.toString()+')()')})),
    read('shell',()=>win.webContents.executeJavaScript('(()=>{const m=globalThis.MouseTest?.model,slot=document.querySelector("#stage .pane[data-pane=p0] .page-slot"),r=slot?.getBoundingClientRect();return{ready:document.documentElement.dataset.mouseReady,view:document.body.dataset.viewMode,room:m?.desktopId,classic:m?.classicTabId,switching:m?.switching,request:m?.viewRequest,tabs:(m?.state?.tabs||[]).slice(0,32).map(t=>({id:t.id,documentId:t.documentId||null})),panes:[...document.querySelectorAll("#stage .pane")].slice(0,16).map(p=>p.dataset.pane),documents:[...document.querySelectorAll("#stage .document-pane")].slice(0,16).map(p=>({id:p.dataset.documentId,kind:p.dataset.kind,busy:p.getAttribute("aria-busy")})),slot:r?{x:r.x,y:r.y,width:r.width,height:r.height}:null,close:globalThis.__mouse662Close?.receipt||null}})()')),
    read('guest',()=>diagnosticGuest?.view.webContents.executeJavaScript('({url:location.href,ready:document.readyState,visibility:document.visibilityState,width:innerWidth,height:innerHeight,probeExists:Array.isArray(globalThis.__mouse662Drops),probeCount:globalThis.__mouse662Drops?.length??null,drops:Array.isArray(globalThis.__mouse662Drops)?globalThis.__mouse662Drops.slice(-4):null})')||null),
    read('native',()=>{const guest=diagnosticGuest,view=guest?.view,clip=guest?.clipView;return{room:desktopService.bank.active,panels:browser.panels.slice(0,16),records:[...documentService.records.values()].slice(0,16).map(r=>({id:r.id,name:r.name,kind:r.kind})),guest:guest?{id:guest.id,navigationEpoch:guest.navigationEpoch,visible:guest.visible,webContentsId:view.webContents.id,destroyed:view.webContents.isDestroyed(),bounds:view.getBounds(),viewVisible:view.getVisible(),parent:clip?.getBounds()||null,parentVisible:clip?.getVisible()??null,attached:win.contentView.children.includes(clip||view),childAttached:!clip||clip.children.includes(view)}:null};})
@@ -135,7 +162,7 @@ module.exports=async function({app,win,browser,desktopService,documentService,ex
  let restoredSelection=null;
  try{
   await until(()=>js('document.documentElement.dataset.mouseReady==="true"&&!!globalThis.MouseTest','installed-shell-ready'),'installed shell');
-  const {screen,nativeImage}=require('electron'),work=screen.getPrimaryDisplay().workArea;win.setBounds({x:work.x,y:work.y,width:Math.min(1280,work.width),height:Math.min(900,work.height)});focus();await until(()=>win.isFocused(),'Mouse focus');
+  const {screen,nativeImage}=require('electron'),work=screen.getPrimaryDisplay().workArea;win.setBounds({x:work.x,y:work.y,width:Math.min(1280,work.width),height:Math.min(900,work.height)});await focus();
   await js('('+require('./mouse-633-smoke-helpers.cjs').installInputProbe.toString()+')()');await js('('+installDropProbe.toString()+')()');
   const click=selector=>require('./mouse-645-account-smoke.cjs').postNativeClick({selector,win,nativeInput:native,js,until,ledger:report.nativeInputs,settlePresentation:()=>require('./mouse-645-account-smoke.cjs').nativeClickPresentation({selector,win,browser,js})});
   const capture=async name=>{const png=(await win.webContents.capturePage()).toPNG(),image=nativeImage.createFromBuffer(png).getSize();assert.ok(png.length>10000&&image.width>=800&&image.height>=600);await fs.writeFile(path.join(config.output,name),png);report.screenshots.push({name,size:png.length,sha256:hash(png),...image});};
@@ -156,7 +183,7 @@ module.exports=async function({app,win,browser,desktopService,documentService,ex
   const baselineIds=[...browser.tabs.keys()].sort(),room=desktopService.bank.active,guest=browser.tabs.get(config.pageId);assert.ok(guest);diagnosticGuest=guest;
   const baseline=await js('({room:MouseTest.model.desktopId,tabs:MouseTest.model.state.tabs.map(t=>t.id).sort()})','baseline-renderer-tabs');
   async function showGuest(){
-   mark('show-guest');focus();if(desktopService.bank.active!==room)await js('MouseTest.switchDesktop('+JSON.stringify(room)+').then(()=>true)','restore-fixture-room');
+   mark('show-guest');await focus();if(desktopService.bank.active!==room)await js('MouseTest.switchDesktop('+JSON.stringify(room)+').then(()=>true)','restore-fixture-room');
    await js('MouseTest.showClassic('+JSON.stringify(config.pageId)+')','show-classic');
    await until(async()=>{
     if(browser.panels.length!==1||browser.panels[0].id!==config.pageId||!guest.visible||!guest.view.getVisible()||guest.clipView?.getVisible()===false)return false;
@@ -172,7 +199,7 @@ module.exports=async function({app,win,browser,desktopService,documentService,ex
    const startedAt=Date.now(),driver=await command(['--file',await fs.realpath(file),'--target-pid',String(process.pid),'--target-executable',process.execPath,'--target-x',String(x),'--target-y',String(y)]);
    assert.equal(driver.source,'Finder');assert.equal(driver.finder.bundleID,'com.apple.finder');assert.equal(driver.input.backend,'CGEvent');assert.equal(driver.input.postAccess,true);assert.equal(driver.input.mouseReleased,true);assert.equal(driver.input.posted,33);assert.equal(driver.target.pid,process.pid);assert.equal(driver.file.name,path.basename(file));
    mark('trusted-drop-readback');const event=await until(async()=>{const values=await renderer.evaluate(wc,'__mouse662Drops.slice('+before+')','drop-probe-after',surface);return values.find(value=>value.trusted&&value.files.length===1&&value.files[0].name===path.basename(file));},'a trusted Finder drop reaches the '+surface+' renderer');
-   assert.equal(event.files[0].size,original.get(file).size);focus();return{surface,startedAt,driver,event};
+   assert.equal(event.files[0].size,original.get(file).size);await focus();return{surface,startedAt,driver,event};
   }
   for(const [kind,file,surface]of [['pdf',fixtures.paths.pdf,'guest'],['docx',fixtures.paths.docx,'shell'],['xlsx',fixtures.paths.xlsx,'guest'],['image',imagePaths.get('portrait.png'),'shell'],['image',imagePaths.get('portrait.tiff'),'guest'],['image',imagePaths.get('portrait.heic'),'shell']]){
    const dropped=await drag(file,surface);mark('opened-record');const record=await until(()=>[...documentService.records.values()].find(value=>value.name===path.basename(file)),'opaque opened record');assert.equal(record.originalHash,original.get(file).sha256);assert.equal(record.private,false);assert.equal(record.dirty,false);assert.equal(record.kind,kind);
@@ -208,4 +235,4 @@ module.exports=async function({app,win,browser,desktopService,documentService,ex
   mark('original-files');report.originalAfter=[];for(const [file,value]of original){const bytes=await fs.readFile(file),after={name:value.name,size:bytes.length,sha256:hash(bytes)};assert.deepEqual(after,value);report.originalAfter.push(after);}report.originalFilesUnchanged=true;report.documentsClosed=documentService.records.size===0;report.pass=true;report.completedAt=new Date().toISOString();renderer.dispose();await persist();console.log('MOUSE_662_DOCUMENTS_NATIVE_PASS');app.quit();
  }catch(error){report.error=error.stack||String(error);try{await failureDiagnostics();}catch(diagnosticError){report.diagnosticError={name:String(diagnosticError.name),message:String(diagnosticError.message).slice(0,2048)};report.rendererFailure=renderer.snapshot();}renderer.dispose();await persist();console.error('MOUSE_662_DOCUMENTS_NATIVE_FAIL',error.stack||error);app.exit(1);}finally{renderer.dispose();restoredSelection?.();}
 };
-module.exports.fixtures={installDropProbe,readDocument,validDocument,driverCommand,createRendererDiagnostics,observeDocumentClose,readDocumentClose,documentCloseReady,readClassicSlot,isolateFinderFixtures};
+module.exports.fixtures={focusDocuments,readDocumentsForeground,readNativeDocumentsForeground,installDropProbe,readDocument,validDocument,driverCommand,createRendererDiagnostics,observeDocumentClose,readDocumentClose,documentCloseReady,readClassicSlot,isolateFinderFixtures};
