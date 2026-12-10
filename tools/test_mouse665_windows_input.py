@@ -1,7 +1,10 @@
 import copy
+import ctypes
 import importlib.util
+import io
 from pathlib import Path
 import unittest
+from unittest.mock import Mock, patch
 
 spec = importlib.util.spec_from_file_location('mouse665_windows_input', Path(__file__).with_name('mouse665-windows-input.py'))
 driver = importlib.util.module_from_spec(spec)
@@ -79,6 +82,35 @@ class Windows65WheelInput(unittest.TestCase):
             change(row)
             with self.subTest(row=row), self.assertRaises(ValueError):
                 driver.validate_request(row)
+
+
+class Windows65RoomInput(unittest.TestCase):
+    def test_installed_room_driver_posts_only_the_exact_new_tab_chord_and_releases_control(self):
+        spec = importlib.util.spec_from_file_location('room_retained', Path(__file__).with_name('mouse665-windows-retained.py'))
+        retained = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(retained)
+        calls, api, stdout = [], Mock(), io.StringIO()
+
+        def send(count, pointer, size):
+            event = pointer._obj
+            self.assertEqual((count, size, event.type), (1, ctypes.sizeof(event), 1))
+            calls.append((event.ki.wVk, event.ki.dwFlags))
+            return 1
+
+        api.SendInput.side_effect = send
+        # Keep the real ctypes INPUT layout check with fixed-width Windows LONG/DWORD on a portable host.
+        with (patch.dict(retained.os.environ, CI='true', MOUSE_TEST_PROFILE=str(Path(__file__).resolve().parent)),
+              patch.object(retained.wintypes, 'LONG', ctypes.c_int32),
+              patch.object(retained.wintypes, 'DWORD', ctypes.c_uint32),
+              patch.object(retained, 'user32', return_value=api), patch('sys.stdout', stdout)):
+            for refused in (['T'], ['ALT+T'], ['CTRL+SHIFT+T'], ['CTRL+T', 'CTRL+T']):
+                with self.assertRaisesRegex(ValueError, 'Unsupported native test chord'):
+                    retained.native_input('key', refused)
+            self.assertEqual(calls, [])
+            self.assertEqual(stdout.getvalue(), '')
+            retained.native_input('key', ['CTRL+T'])
+            self.assertEqual(calls, [(0x11, 0), (0x54, 0), (0x54, 2), (0x11, 2)])
+            self.assertEqual(stdout.getvalue(), 'MOUSE_WINDOWS_INPUT_OK\n')
 
 
 if __name__ == '__main__':

@@ -693,9 +693,9 @@ def native_input(action: str, values: list[str]) -> None:
                 send(Input(type=0, mi=MouseInput(0, 0, 0, down if phase == 0 else up, 0, 0)))
                 time.sleep(0.015)
     elif action == "key":
-        keys = {"CTRL": 0x11, "ALT": 0x12, "SHIFT": 0x10, "A": 0x41, "S": 0x53, "C": 0x43, "V": 0x56, "F": 0x46, "ESC": 0x1B,
+        keys = {"CTRL": 0x11, "ALT": 0x12, "SHIFT": 0x10, "A": 0x41, "S": 0x53, "T": 0x54, "C": 0x43, "V": 0x56, "F": 0x46, "ESC": 0x1B,
                 "HOME": 0x24, "END": 0x23, "UP": 0x26, "DOWN": 0x28, "LEFT": 0x25, "RIGHT": 0x27, "ENTER": 0x0D}
-        if len(values) != 1 or values[0] not in ("CTRL+A", "CTRL+C", "CTRL+V", "CTRL+S", "CTRL+F", "CTRL+ALT+S", "ESC", "HOME", "END", "UP", "DOWN", "LEFT", "RIGHT", "ENTER"):
+        if len(values) != 1 or values[0] not in ("CTRL+A", "CTRL+C", "CTRL+V", "CTRL+S", "CTRL+F", "CTRL+T", "CTRL+ALT+S", "ESC", "HOME", "END", "UP", "DOWN", "LEFT", "RIGHT", "ENTER"):
             raise ValueError("Unsupported native test chord")
         held = []
         try:
