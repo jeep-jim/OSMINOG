@@ -2,7 +2,7 @@
 
 10.12.2026 KRAT. **Поручение65: сохранять вход/страницы/пароли; исправить fullscreen, вкладки, превью, жесты и Дом; раздельные температуры; убрать счётчик блокнота; граница «+»; свайп — в свою комнату; постоянная кнопка плагинов и Google Переводчик по умолчанию; фон активной вкладки — цвет сайта; выпустить Mac→Windows.** [Задача65](docs/desktop/2026-12-08-mouse665-session-vault-fullscreen.md). Windows64 не публиковать.
 
-- Mac65 Source49 `a2ad1a85`/[48455324203/1](https://github.com/jeep-jim/OSMINOG/actions/runs/48455324203) — CI идёт; фокус Flash/диагностика account исправлены. Source48/48449382238 FAILURE: Flash, Escape, account evidence. 47/46/45 FAILURE,44 SUCCESS; история в задаче. Publisher5 `fb438473`/[48432585792/1](https://github.com/jeep-jim/OSMINOG-Releases/actions/runs/48432585792) FAILURE documents. Mac65 ещё не опубликован.
+- Mac65 Source49 `a2ad1a85`/[48455324203/1](https://github.com/jeep-jim/OSMINOG/actions/runs/48455324203) — CI идёт; исправлены 2 ошибки fixtures. [Пипетка](docs/desktop/2026-12-10-appkit-control.md): причина не установлена. Source44 SUCCESS,45–48 FAILURE — в задаче. Publisher5 `fb438473`/[48432585792/1](https://github.com/jeep-jim/OSMINOG-Releases/actions/runs/48432585792) FAILURE documents;65 не опубликован.
 
 **Опубликованный Mac64 и сохранённая подготовка Windows64.** [Mac: изменения и проверки](docs/desktop/2026-12-07-macos-colors-capture-extensions.md), [audit](docs/desktop/evidence/mouse664-macos-publication.json), [Windows: перенос и история](docs/desktop/2026-12-07-windows64-parity.md).
 
