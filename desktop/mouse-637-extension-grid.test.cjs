@@ -19,6 +19,29 @@ const viewFunctions=['function syncView(','async function showClassic(','functio
 const L=require('./mouse/layout.js'),plain=value=>value===undefined?value:JSON.parse(JSON.stringify(value));
 const flush=async()=>{for(let i=0;i<12;i++)await Promise.resolve();};
 
+test('a newly revealed Windows return control waits for pointer movement without losing its accessible name',()=>{
+ for(const platform of ['win32','darwin','linux']){
+  const span={},attributes=new Map(),button={hidden:true,querySelector:selector=>{assert.equal(selector,'span');return span;},
+   setAttribute:(key,value)=>attributes.set(key,value),getAttribute:key=>attributes.get(key)};
+  const document={body:{dataset:{}},documentElement:{dataset:{}}},m={classicTabId:'',locale:'ru'};
+  const {syncView}=vm.runInNewContext(viewFunctions+'\n;({syncView})',{document,m,N:{platform},desktopUI:null,$:selector=>{assert.equal(selector,'#return-to-grid');return button;}});
+  syncView();assert.equal(button.hidden,true);
+  m.classicTabId='new-home';syncView();syncView();
+  const ru='Вернуться к расположению окон · Esc',en='Return to your saved window arrangement · Escape';
+  assert.equal(document.body.dataset.viewMode,'classic');assert.equal(button.hidden,false);
+  assert.equal(button.getAttribute('aria-label'),ru);assert.equal(span.textContent,'К окнам');
+  assert.equal(button.title,platform==='win32'?'':ru);
+  button.onpointermove?.({movementX:0,movementY:0});m.locale='en';syncView();
+  assert.equal(button.getAttribute('aria-label'),en);assert.equal(span.textContent,'Windows');
+  assert.equal(button.title,platform==='win32'?'':en);
+  button.onpointermove?.({movementX:1,movementY:0});assert.equal(button.title,en);
+  syncView();assert.equal(button.title,en);
+  m.classicTabId='';syncView();assert.equal(button.hidden,true);
+  m.classicTabId='next-home';syncView();assert.equal(button.title,platform==='win32'?'':en);
+  button.onpointermove?.({movementX:0,movementY:-1});assert.equal(button.title,en);
+ }
+});
+
 async function fixture(options={}){
  const desk='owned-desk',id='owned-extension',url='chrome-extension://'+'a'.repeat(32)+'/panel.html';
  let now=0,stateResolve,layoutAt=Infinity,openingFinished=false;
