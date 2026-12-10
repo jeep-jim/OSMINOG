@@ -1,9 +1,11 @@
 package black.mouse.home
 
 import android.content.Intent
+import android.graphics.BitmapFactory
 import android.graphics.Rect
 import android.os.Build
 import android.os.SystemClock
+import android.view.WindowManager
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import androidx.test.runner.lifecycle.ActivityLifecycleMonitorRegistry
@@ -40,6 +42,7 @@ class HomeSimplify64NativeTest {
     private val evidence get() = File(context.getExternalFilesDir(null), "home54-evidence").apply { mkdirs() }
     private val cases = JSONArray()
     private val screenshots = JSONArray()
+    private val pageFrames = JSONArray()
 
     private fun <T> onMain(block: () -> T): T {
         var result: Result<T>? = null
@@ -73,6 +76,58 @@ class HomeSimplify64NativeTest {
         device.waitForIdle(500)
         val file = File(evidence, "home64-$name.png")
         assertTrue("Capture the actual displayed native frame", device.takeScreenshot(file))
+        screenshots.put(binding(file))
+    }
+    /** DOM reports alone cannot prove that Gecko's display reached the screen. */
+    private fun capturePage(name: String) {
+        assertFalse("Only ordinary owned pages may be captured", onMain { activity.home.privateMode })
+        assertEquals("Ordinary page capture must retain the normal window policy", 0, onMain {
+            activity.window.attributes.flags and WindowManager.LayoutParams.FLAG_SECURE
+        })
+        val file = File(evidence, "home64-$name.png")
+        var observed = JSONObject().put("file", file.name).put("matched", false)
+        try {
+            await("The displayed site header and footer must paint inside the real Gecko viewport: $name") {
+                val bounds = viewBounds()
+                val expected = onMain { activity.controller.siteTopColor to activity.controller.siteBottomColor }
+                if (expected.first == null || expected.second == null || !device.takeScreenshot(file)) false
+                else {
+                    val bitmap = BitmapFactory.decodeFile(file.path)
+                    if (bitmap == null) false
+                    else try {
+                        val samples = JSONArray()
+                        var matched = bounds.left >= 0 && bounds.top >= 0 &&
+                            bounds.right <= bitmap.width && bounds.bottom <= bitmap.height && bounds.height() > 24
+                        if (matched) {
+                            listOf(bounds.top + 6 to requireNotNull(expected.first),
+                                bounds.bottom - 7 to requireNotNull(expected.second)).forEach { (y, color) ->
+                                listOf(bounds.left + bounds.width() / 4, bounds.left + bounds.width() * 3 / 4).forEach { x ->
+                                    val actual = bitmap.getPixel(x, y)
+                                    samples.put(JSONObject().put("x", x).put("y", y).put("actual", hex(actual)).put("expected", hex(color)))
+                                    matched = matched && (actual ushr 24) == 255 && listOf(0, 8, 16).all {
+                                        kotlin.math.abs(((actual ushr it) and 255) - ((color ushr it) and 255)) <= 3
+                                    }
+                                }
+                            }
+                        }
+                        observed = JSONObject().put("file", file.name).put("viewBounds", rect(bounds))
+                            .put("samples", samples).put("matched", matched)
+                        matched
+                    } finally { bitmap.recycle() }
+                }
+            }
+        } catch (error: Throwable) {
+            // Keep the live ordinary-page display state before teardown changes
+            // surfaces. These diagnostics never run on a private document.
+            if (!onMain { activity.home.privateMode }) {
+                listOf("layers" to "dumpsys SurfaceFlinger", "windows" to "dumpsys window",
+                    "logcat" to "logcat -d -t 1500 -b main -b system").forEach { (suffix, command) ->
+                    runCatching { File(evidence, "home64-$name-$suffix.txt")
+                        .writeText(device.executeShellCommand(command).take(2 * 1024 * 1024)) }
+                }
+            }
+            throw error
+        } finally { pageFrames.put(observed) }
         screenshots.put(binding(file))
     }
     private fun rect(value: Rect) = JSONArray(listOf(value.left, value.top, value.right, value.bottom))
@@ -113,6 +168,7 @@ class HomeSimplify64NativeTest {
         val pages = FixturePages()
         val proof = JSONObject().put("schema", "mouse-home64-simplify-v1").put("fixture", true)
             .put("physicalPhoneVerified", false).put("cases", cases).put("screenshots", screenshots)
+            .put("pageFrames", pageFrames)
         var completed = false
         try {
             configurator.setWaitForIdleTimeout(0L); device.setOrientationNatural()
@@ -190,9 +246,20 @@ class HomeSimplify64NativeTest {
             click("home_account"); node("account_id"); node("account_password")
             assertNull("Account opens its own content", find("settings_destinations"))
             click("panel_close")
+            await("The account sheet must finish closing before the ordinary page can receive input") {
+                find("home_sheet") == null && onMain {
+                    activity.hasWindowFocus() &&
+                        activity.window.attributes.flags and WindowManager.LayoutParams.FLAG_SECURE == 0
+                }
+            }
             record("direct-account-entry")
 
             // Open one owned page after the real theme action above.
+            proof.put("beforeSiteOpen", onMain {
+                JSONObject().put("windowSecure", activity.window.attributes.flags and WindowManager.LayoutParams.FLAG_SECURE != 0)
+                    .put("windowFocused", activity.hasWindowFocus())
+                    .put("previewAttempt", activity.controller.previewAttemptStatus(activity.home.profileKey, firstWindow)?.toString())
+            })
             onMain { activity.controller.select(firstWindow) }
             pageReady(pages.url("normal-0"), pages, "normal-0")
             await("Site and both opaque browser edges acquire the selected dark theme") {
@@ -212,7 +279,7 @@ class HomeSimplify64NativeTest {
             })
             record("site-theme-and-viewport", JSONObject().put("viewBounds", rect(displayed))
                 .put("controlsBounds", rect(controls)).put("bodyBrightness", pages.report("normal-0")!!.getDouble("backgroundBrightness")))
-            capture("page-dark")
+            capturePage("page-dark")
 
             assertTrue(device.swipe(displayed.centerX(), displayed.top + displayed.height() * 4 / 5,
                 displayed.centerX(), displayed.top + displayed.height() / 4, 45))
@@ -222,7 +289,7 @@ class HomeSimplify64NativeTest {
             }
             val expanded = viewBounds()
             assertTrue("Hidden controls return their space to the actual Gecko viewport", expanded.height() > displayed.height())
-            capture("page-reading")
+            capturePage("page-reading")
             assertTrue(device.swipe(expanded.centerX(), expanded.top + expanded.height() / 4,
                 expanded.centerX(), expanded.top + expanded.height() * 3 / 5, 45))
             await("Reverse page scroll restores the same bottom controls") {
@@ -238,7 +305,16 @@ class HomeSimplify64NativeTest {
             }
             capture("page-menu")
             click("panel_close")
-            record("page-menu-current-site-only")
+            click("home_address")
+            node("home_address").text = "fixture keeps text 64"
+            click("home_search_provider")
+            val provider = onMain { if (activity.home.searchEngine == "google") "yandex" else "google" }
+            click("search_provider_$provider")
+            await("Search-provider choice preserves the text already entered") {
+                find("home_address")?.text == "fixture keeps text 64"
+            }
+            click("home_close_search")
+            record("page-menu-current-site-only", JSONObject().put("searchProviderRetainsInput", true))
 
             click("home_windows"); node("home_quick_theme"); click("home_quick_theme")
             await("Light action switches back globally") { onMain { activity.home.theme == "light" } }
@@ -248,13 +324,30 @@ class HomeSimplify64NativeTest {
                     onMain { activity.home.current?.id == firstWindow && activity.home.current?.url == pages.url("normal-0") }
             }
             record("existing-site-follows-global-light")
-            capture("page-light")
+            capturePage("page-light")
 
             click("home_windows"); click("home_private_toggle")
             await("Private mode opens through the shared Home control") { onMain { activity.home.privateMode } }
-            val privateAccount = node("home_account")
-            assertFalse("Account remains unavailable in the private workspace", privateAccount.isEnabled)
-            assertTrue("The visible shared header identifies incognito", privateAccount.contentDescription.orEmpty().contains("Incognito"))
+            var stablePrivateHeader = 0
+            await("The visible shared header must identify incognito and disable the account") {
+                val observation = runCatching {
+                    val header = find("home_account")
+                    val visible = header?.visibleBounds?.isEmpty == false
+                    val description = header?.contentDescription.orEmpty()
+                    val label = header?.text.orEmpty()
+                    val enabled = header?.isEnabled != false
+                    JSONObject().put("visible", visible).put("description", description)
+                        .put("label", label).put("enabled", enabled)
+                }.getOrElse { JSONObject().put("observationError", it.javaClass.simpleName) }
+                // Only the non-sensitive mode label is recorded, never a private document.
+                proof.put("privateHeader", observation)
+                val matches = observation.optBoolean("visible") && !observation.optBoolean("enabled", true) &&
+                    observation.optString("description").contains("Incognito") &&
+                    onMain { activity.home.privateMode &&
+                        activity.window.attributes.flags and WindowManager.LayoutParams.FLAG_SECURE != 0 }
+                stablePrivateHeader = if (matches) stablePrivateHeader + 1 else 0
+                stablePrivateHeader >= 2
+            }
             val privateOne = pages.url("private-one")
             onMain { activity.controller.open(privateOne) }
             pageReady(privateOne, pages, "private-one")

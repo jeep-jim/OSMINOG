@@ -517,6 +517,7 @@ private fun selectHomeRoom(activity: MainActivity, index: Int): Boolean {
     var editor by remember(s.profileKey, page?.id) { mutableStateOf(TextFieldValue()) }
     var userEdited by remember(s.profileKey, page?.id) { mutableStateOf(false) }
     var resumeAfterProvider by remember(s.profileKey, page?.id) { mutableStateOf(false) }
+    var preserveEditorOnNextFocus by remember(s.profileKey, page?.id) { mutableStateOf(false) }
     var focused by remember { mutableStateOf(false) }
     var normalBeforePrivate by remember(s.profileKey) { mutableStateOf(s.current?.takeUnless { it.privateMode }?.id) }
     var privateBeforeNormal by remember(s.profileKey) { mutableStateOf(s.current?.takeIf { it.privateMode }?.id) }
@@ -551,6 +552,7 @@ private fun selectHomeRoom(activity: MainActivity, index: Int): Boolean {
     LaunchedEffect(suggestionsEnabled) {
         if (suggestionsEnabled && resumeAfterProvider) {
             resumeAfterProvider = false
+            preserveEditorOnNextFocus = true
             requester.requestFocus(); keyboard?.show()
         }
     }
@@ -617,9 +619,12 @@ private fun selectHomeRoom(activity: MainActivity, index: Int): Boolean {
                 editor = next
             }, Modifier.weight(1f).fillMaxHeight().testTag("home_address")
                 .focusRequester(requester).onFocusChanged {
-                    if (it.isFocused && !focused && !overview) {
-                        val url = page?.url.orEmpty()
-                        editor = TextFieldValue(url, TextRange(0, url.length))
+                    if (it.isFocused && !focused) {
+                        if (!overview && !preserveEditorOnNextFocus) {
+                            val url = page?.url.orEmpty()
+                            editor = TextFieldValue(url, TextRange(0, url.length))
+                        }
+                        preserveEditorOnNextFocus = false
                     }
                     focused = it.isFocused; onEditingChanged(focused)
                 },
