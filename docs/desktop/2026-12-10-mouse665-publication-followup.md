@@ -762,3 +762,7 @@ Diagnostic 929c4a6844f5d3cc1de48cae855e2186234d9b87 [00849040,ecaa] [48517196645
 ## Select-all ordering 1035fdee verified in scope
 
 Confirmed direct child 1035fdeeea4610b86bcb10a9b95f14b8c9c0858b of 00849040, 5512→5513 leaves, only producer, existing test and doc. Same trusted user input, native room, capture and publication gates. Approved for the single isolated installed diagnostic under current owner. Canonical remains 588f0e44 until evidence. Mac publisher preflight and prepare passed, fresh-macos in progress.
+
+## Resume already approved Windows diagnostic without duplicate push
+
+As of 09:59:48 UTC the diagnostic branch still points to 929c. Both single-owner artifacts are prepared, runtime and independent repin reviews approved. Publication root is resuming with only this exact approved two-file tree 19b5f2b8 via lease against 929c. Adopt any matching execution already activated; do not reissue. Same sole original collector windows_release_finish remains assigned at windows-select-all-ordering-run.
