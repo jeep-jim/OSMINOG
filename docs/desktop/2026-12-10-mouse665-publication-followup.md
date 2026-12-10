@@ -675,3 +675,7 @@ Only diagnostic branch CAS to 34e6c0dbb59c9b071c6d48fb437a8b23261d60ec tree28961
 ## Grid-return local fixture: pre-existing missing binding
 
 The old 637 grid test extracts extensions.js run() and omits its enclosing statePending=false initialization (extensions.js:10,49). Candidate and unchanged e876 both throw ReferenceError on the same open-page finally; production declares the binding. Local verification should include the existing grid cases with matching fixture scope and the same updated test against e876. No change to production extensions, no removal of existing cases; preserve both initial logs. Only the existing Windows author owns that file.
+
+## Canonical integration of the 637 fixture
+
+Confirmed the detached a0b3d02b and three-path scope. A single isolated diagnostic of that runtime is approved, owned by the same windows_release_finish. To avoid blocking the product diagnosis, publication root will now handle the missing test-only VM binding separately for the canonical integration over a0b3d02b, unless already resolved by the external author. No second edit of browser.js or new installed run here.
