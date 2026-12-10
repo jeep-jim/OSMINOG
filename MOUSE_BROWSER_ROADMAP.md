@@ -14,7 +14,7 @@ Windows65 Source29 `588f0e44`/[48483106910/1](https://github.com/jeep-jim/OSMINO
 
 ## Android64 TEST
 
-[Единый Дом, настройки, тема и инкогнито](docs/desktop/2026-12-10-android64-interface-simplification.md). Source `8e91ebdb`/48484919155 SUCCESS. Подготовка2 `f74e01d3`/48489963770 идёт после отказа чтения UI старой63; далее663→664 и «Обновить». Пока опубликован63: [audit](docs/desktop/evidence/mouse663-test-update-publication.json). Физический Android и показанный Shorts ещё не проверены.
+**6.0.64 опубликована через «Обновить».** [Изменения](docs/desktop/2026-12-10-android64-interface-simplification.md), [audit](docs/desktop/evidence/mouse664-test-update-publication.json). Source, подпись, сохранение профиля 663→664 и публичная кнопка — PASS; run48493531493 SUCCESS. Проверено на API36 AVD. Физический Android и показанная реклама Shorts ещё не проверены.
 
 ## Предыдущий опубликованный релиз60
 
