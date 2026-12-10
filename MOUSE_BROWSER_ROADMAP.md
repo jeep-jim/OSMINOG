@@ -2,7 +2,7 @@
 
 10.12.2026 KRAT. **Поручение65: сохранять вход/страницы/пароли; исправить fullscreen, вкладки, превью, жесты и Дом; раздельные температуры; убрать счётчик блокнота; граница «+»; свайп — в свою комнату; постоянная кнопка плагинов и Google Переводчик по умолчанию; фон активной вкладки — цвет сайта; выпустить Mac→Windows.** [Задача65](docs/desktop/2026-12-08-mouse665-session-vault-fullscreen.md). Windows64 не публиковать.
 
-- Mac65 Source51 `74d2facb`/[48471142290/1](https://github.com/jeep-jim/OSMINOG/actions/runs/48471142290) — UI12 FAILURE: нажатие «Закрыть» после Флэша; остальные native-проверки продолжаются. [Данные и ход работы](docs/desktop/2026-12-10-mouse665-publication-followup.md). Публикация65 не выполнена.
+- Mac65 Source52 `cc6f2129`/[48475044493/1](https://github.com/jeep-jim/OSMINOG/actions/runs/48475044493) — CI: переход Finder перед следующим вводом. [Исходный отказ51 и правка](docs/desktop/2026-12-10-mouse665-source52-folder-handoff.md). Публикация65 ещё не выполнена.
 
 **Опубликованный Mac64 и сохранённая подготовка Windows64.** [Mac: изменения и проверки](docs/desktop/2026-12-07-macos-colors-capture-extensions.md), [audit](docs/desktop/evidence/mouse664-macos-publication.json), [Windows: перенос и история](docs/desktop/2026-12-07-windows64-parity.md).
 
