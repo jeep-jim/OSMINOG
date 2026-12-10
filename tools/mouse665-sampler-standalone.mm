@@ -254,7 +254,7 @@ int main(int argc,const char **argv){@autoreleasepool{
  if(argc!=4||strcmp(getenv("CI")?:"","true")||strcmp(getenv("GITHUB_REPOSITORY")?:"","jeep-jim/OSMINOG")){fprintf(stderr,"Owned macOS CI diagnostic only\n");return 2;}
  outputDirectory=[NSString stringWithUTF8String:argv[1]];keyDuration=atoi(argv[2]);NSString *style=[NSString stringWithUTF8String:argv[3]];
  if((keyDuration!=0&&keyDuration!=50)||(![style isEqualToString:@"frameless14"]&&![style isEqualToString:@"titled32783"]))return 2;
- requests=[NSMutableArray array];report=[@{ @"schema":1,@"diagnosticOnly":@YES,@"releaseAcceptance":@NO,@"status":@"RUNNING",@"pid":@(getpid()),@"startedAt":@(wall()),
+ requests=[NSMutableArray array];report=[@{ @"schema":@1,@"diagnosticOnly":@YES,@"releaseAcceptance":@NO,@"status":@"RUNNING",@"pid":@(getpid()),@"startedAt":@(wall()),
   @"operatingSystem":NSProcessInfo.processInfo.operatingSystemVersionString,@"nominalEscapeMilliseconds":@(keyDuration),@"windowStyle":style,
   @"source":[NSString stringWithUTF8String:getenv("GITHUB_SHA")?:""],@"requests":requests,@"captures":[NSMutableArray array],
   @"adapter":@"Unchanged production header and exact cache body; diagnostic Node-API result delivery via a later main-queue turn; no Electron, DOM restoration or Mouse title suppression" } mutableCopy];save();
