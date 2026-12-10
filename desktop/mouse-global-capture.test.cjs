@@ -192,3 +192,34 @@ test('Windows scope bridge refuses occupied message slots and only removes its o
  g.controls.destroyed=true;g.win.emit('closed');assert.equal(g.service.registered,false);assert.equal(g.service.shortcutSuspended,false);assert.equal(g.Menu.prototype.popup,g.original);assert.equal(g.trace.some(row=>row[0]==='unhook'),false);
  g.state.systemMenu=true;stale(Buffer.alloc(8));assert.equal(g.service.registered,false);assert.equal(g.registered.has(WINDOWS_SHORTCUT),false);
 });
+test('actual main keyboard callback honors the live Windows preference without blocking manual requests or changing other platforms',async()=>{
+ const fs=require('node:fs'),path=require('node:path'),vm=require('node:vm');
+ const main=fs.readFileSync(path.join(__dirname,'mouse-main.cjs'),'utf8');
+ const startup=main.split('\n').find(line=>line.trimStart().startsWith("require('./mouse-shell.cjs').install("));assert.ok(startup,'Actual main shell installation is present');
+ const shellSource=fs.readFileSync(path.join(__dirname,'mouse-shell.cjs'),'utf8');
+ for(const platform of ['win32','darwin','linux']){
+  const f=fixture({platform,installNative:false});await f.service.init();const win=f.service.main,electron={...f.service.e,app:f.app};
+  electron.globalShortcut.isRegistered=name=>f.registered.has(name);
+  win.webContents=Object.assign(new EventEmitter(),win.webContents,{selectAll(){}});win.setWindowButtonVisibility=()=>{};
+  const page=()=>({view:{webContents:new EventEmitter()}}),tab=page(),provider=page(),browser={tabs:new Map([['tab',tab]]),providers:new Map([['provider',provider]]),make:page};
+  const module={exports:{}},dependencies={electron,'./mouse-emoji.cjs':{install(){}},'./mouse-mac-chrome.cjs':{install:()=>({state:()=>({})})}};
+  vm.runInNewContext(shellSource,{module,exports:module.exports,process:{platform},Buffer,URL,require:id=>Object.hasOwn(dependencies,id)?dependencies[id]:require(id)},{filename:'mouse-shell.cjs'});
+  const shell=module.exports;
+  vm.runInNewContext(startup,{process:{platform},globalCapture:f.service,win,browser,ipcMain:electron.ipcMain,trusted:f.service.trusted,send(){},test:true,require:id=>{assert.equal(id,'./mouse-shell.cjs');return shell;}},{filename:'actual mouse-main shell installation'});
+  const targets=[win.webContents,tab.view.webContents,provider.view.webContents,browser.make().view.webContents],calls=[],pending=[];
+  const originalRequest=f.service.request.bind(f.service);f.service.request=(...args)=>{calls.push(args);const result=originalRequest(...args);pending.push(result);return result;};
+  f.service.acquire=async()=>null;
+  const input={type:'keyDown',control:true,meta:false,shift:false,alt:platform!=='darwin',key:platform==='darwin'?'a':'s',code:platform==='darwin'?'KeyA':'KeyS'};
+  const press=async(wc,isAutoRepeat=false)=>{let prevented=0;wc.emit('before-input-event',{preventDefault(){prevented++;}},{...input,isAutoRepeat});await Promise.all(pending);assert.equal(prevented,1,'Existing shortcut event handling is preserved');};
+  try{
+   const command=f.handlers.get('mouse:global-capture-admin');await command({trusted:true},'enable',{enabled:false});
+   for(const wc of targets)await press(wc);
+   assert.equal(calls.length,platform==='win32'?0:targets.length,'Disabled Windows keyboard route must return before the actual request wrapper is called');
+   assert.equal(f.service.requests,calls.length,'Production request accounting is not rewritten');
+   const beforeManual=calls.length;await command({trusted:true},'request');await Promise.all(pending);await command({trusted:true},'choose');await Promise.all(pending);
+   assert.equal(calls.length,beforeManual+2);assert.deepEqual(calls.at(-2),[]);assert.deepEqual(calls.at(-1),[true]);
+   const beforeEnabled=calls.length;await command({trusted:true},'enable',{enabled:true});for(const wc of targets)await press(wc);assert.equal(calls.length,beforeEnabled+targets.length);
+   await press(targets[0],true);assert.equal(calls.length,beforeEnabled+targets.length,'Autorepeat still cannot create another request');
+  }finally{f.service.dispose();}
+ }
+});
