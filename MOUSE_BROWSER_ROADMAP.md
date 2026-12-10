@@ -2,7 +2,7 @@
 
 10.12.2026 KRAT. **Поручение65: сохранять вход/страницы/пароли; исправить fullscreen, вкладки, превью, жесты и Дом; раздельные температуры; убрать счётчик блокнота; граница «+»; свайп — в свою комнату; постоянная кнопка плагинов и Google Переводчик по умолчанию; фон активной вкладки — цвет сайта; выпустить Mac→Windows.** [Задача65](docs/desktop/2026-12-08-mouse665-session-vault-fullscreen.md). Windows64 не публиковать.
 
-- Mac65 Source55 `f4f99e22`/[48493280826/1](https://github.com/jeep-jim/OSMINOG/actions/runs/48493280826) — полный прогон идёт: Home endpoint + время жизни пипетки. Source54 остался FAILURE. [Разбор](docs/desktop/2026-12-10-mouse665-publication-followup.md). Ещё не опубликован.
+- Mac65 Source56 `547e8e27`/[48499323193/1](https://github.com/jeep-jim/OSMINOG/actions/runs/48499323193) — идёт полный прогон: убран повторный рендер карточек. Source55: Home/пипетка/документы/обновление PASS; Nora195мс — FAILURE. [Разбор](docs/desktop/2026-12-10-mouse665-publication-followup.md). Не опубликован.
 
 **Опубликованный Mac64 и сохранённая подготовка Windows64.** [Mac: изменения и проверки](docs/desktop/2026-12-07-macos-colors-capture-extensions.md), [audit](docs/desktop/evidence/mouse664-macos-publication.json), [Windows: перенос и история](docs/desktop/2026-12-07-windows64-parity.md).
 
