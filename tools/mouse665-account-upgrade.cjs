@@ -45,7 +45,7 @@ function revealExpression(entry,secret){
  return'MouseNative.passwords("authorize",'+JSON.stringify(authorization)+').then(async grant=>{if(grant?.authorized!==true)throw Error("Installed reveal authorization was not granted");const value=await MouseNative.passwords("reveal",'+JSON.stringify({id:entry.id})+');return{authorized:grant.authorized,matches:value.password==='+JSON.stringify(secret)+',length:value.password.length};})';
 }
 function saveFormPageState(){
- const names={user:'owned65-user',password:'owned65-password',submit:'owned65-submit'},width=window.innerWidth,height=window.innerHeight;
+ const names={user:'owned65-user',passwordField:'owned65-password',submit:'owned65-submit'},width=window.innerWidth,height=window.innerHeight;
  const controls={};
  for(const [name,id]of Object.entries(names)){
   const e=document.getElementById(id),r=e?.getBoundingClientRect(),x=r?r.x+r.width/2:0,y=r?r.y+r.height/2:0;
@@ -376,7 +376,7 @@ async function main(){
    },'trusted owned form focus accepted by password manager',20000,deadline);
    assert.ok(Date.now()<deadline,'Original form candidate deadline expired before credential input');
    await entry.client.send('Input.insertText',{text:username});await click(entry.client,'#owned65-password');
-   await until(async()=>{const value=await readPage('await-password-focus');return ready(value)&&value.focused&&value.controls.password.active;},'actual owned password field focus',20000,deadline);
+   await until(async()=>{const value=await readPage('await-password-focus');return ready(value)&&value.focused&&value.controls.passwordField.active;},'actual owned password field focus',20000,deadline);
    await entry.client.send('Input.insertText',{text:password});
    const values=await evaluate(entry.client,'({usernameMatches:document.querySelector("#owned65-user").value==='+JSON.stringify(username)+',passwordMatches:document.querySelector("#owned65-password").value==='+JSON.stringify(password)+'})');
    report.saveFormObservation={...report.saveFormObservation,values};

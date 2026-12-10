@@ -4,6 +4,7 @@ import hashlib
 import importlib.util
 import json
 from pathlib import Path
+import subprocess
 import tempfile
 import unittest
 
@@ -377,6 +378,35 @@ class SignedAccountUpgradeEvidenceTests(unittest.TestCase):
         self.rejected(lambda s, o, n, f, b, e: n.__setitem__('singleExplicitUnlock', False))
 
     def test_plaintext_secret_fields_and_private_archive_files_fail(self):
+        # Execute the shipped diagnostic producer and the unchanged independent
+        # reader together. The owned field contains a sentinel secret, but its
+        # observation must contain only booleans under a non-secret field name.
+        script = r"""
+const vm=require('node:vm'),{saveFormPageState}=require(process.argv[1]);
+const fields={};
+for(const [i,id] of ['owned65-user','owned65-password','owned65-submit'].entries())
+ fields[id]={id,isConnected:true,disabled:false,hidden:false,value:'fixture-secret-never-in-receipts',
+  getBoundingClientRect:()=>({x:10,y:10+i*40,width:100,height:20})};
+const document={readyState:'complete',visibilityState:'visible',activeElement:fields['owned65-password'],
+ hasFocus:()=>true,getElementById:id=>fields[id],
+ elementFromPoint:(_x,y)=>Object.values(fields).find(e=>{const r=e.getBoundingClientRect();return y>=r.y&&y<r.y+r.height;})};
+const page=vm.runInNewContext('('+saveFormPageState.toString()+')()',
+ {document,window:{innerWidth:640,innerHeight:480},location:{href:'http://127.0.0.1:49152/fixture/upgrade-login'},performance:{timeOrigin:1}});
+process.stdout.write(JSON.stringify({saveFormObservation:{page}}));
+"""
+        result = subprocess.run(['node', '-e', script, str(Path(__file__).with_name('mouse665-account-upgrade.cjs').resolve())],
+                                check=True, capture_output=True, text=True, timeout=10)
+        observed = json.loads(result.stdout)
+        reader.no_secrets(observed)
+        controls = observed['saveFormObservation']['page']['controls']
+        self.assertEqual(set(controls), {'user', 'passwordField', 'submit'})
+        self.assertEqual(controls['passwordField'], {'present': True, 'connected': True, 'enabled': True, 'hit': True, 'active': True})
+        self.assertNotIn('fixture-secret-never-in-receipts', result.stdout)
+        legacy = copy.deepcopy(observed)
+        legacy_controls = legacy['saveFormObservation']['page']['controls']
+        legacy_controls['password'] = legacy_controls.pop('passwordField')
+        with self.assertRaisesRegex(ValueError, 'secret field in archived evidence'):
+            reader.no_secrets(legacy)
         self.rejected(lambda s, o, n, f, b, e: n.__setitem__('refreshToken', 'private'))
         with tempfile.TemporaryDirectory() as temporary:
             (Path(temporary) / 'identity-private.json').write_text('{}')

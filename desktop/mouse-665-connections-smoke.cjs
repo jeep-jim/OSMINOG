@@ -60,6 +60,47 @@ function observeMainGeometry({window,screen,ownedWindows=()=>[window],record={},
  return{initial,checkpoint,stop(){if(stopped)return;checkpoint('observer-stop');stopped=true;for(const[event,fn]of listeners)window.removeListener(event,fn);
   if(window.setBounds===wrapped){if(descriptor)Object.defineProperty(window,'setBounds',descriptor);else delete window.setBounds;}record.stopped=true;}};
 }
+async function postConnectionClick({selector,app,host,parent,surface,nativeInput,js,until,ledger,browser,restoreFocus,record={},now=Date.now,platform=process.platform}){
+ const driver=require('./mouse-645-account-smoke.cjs'),startedAt=now(),deadline=startedAt+12000,firstRow=ledger.length;
+ Object.assign(record,{schema:1,selector,startedAt,deadlineAt:deadline,samples:0,recoveryRequests:0,postChecks:0});
+ let finished=false;
+ const check=label=>{if(finished||now()>=deadline)throw Error('Account fixture timeout: '+label);};
+ const wait=async(predicate,label,ms=12000)=>{
+  check(label);let timer;
+  try{
+   const result=await Promise.race([until(async()=>{check(label);const value=await predicate();check(label);return value;},label,Math.min(ms,deadline-now())),
+    new Promise((_,reject)=>{timer=setTimeout(()=>reject(Error('Account fixture timeout: '+label)),deadline-now());})]);
+   check(label);return result;
+  }finally{clearTimeout(timer);}
+ };
+ const foreground=phase=>{
+  const state={appActive:app.isActive(),windowFocused:parent.isFocused(),contentsFocused:host.webContents.isFocused()};
+  const observation={at:now(),phase,...state};record.samples++;record.first??=observation;record.last=observation;
+  if(!Object.values(state).every(value=>value===true))record.firstUnfocused??=observation;
+  return state;
+ };
+ const focused=state=>state.appActive===true&&state.windowFocused===true&&state.contentsFocused===true;
+ const settlePresentation=async()=>{
+  check('connections native foreground readiness');
+  if(!focused(foreground('before-presentation'))&&record.recoveryRequests===0){
+   record.recoveryRequests++;await restoreFocus(wait);check('connections native foreground readiness');
+  }
+  const value=await driver.nativeClickPresentation({selector,win:surface,browser,js});
+  check('connections native foreground readiness');
+  // A visible DOM and an earlier trusted move can survive a native blur. Read
+  // the actual owner after the renderer await before accepting that move.
+  const current=foreground('after-presentation'),state={...value.state,foreground:current};
+  return{...value,ready:value.ready&&focused(current),state,signature:JSON.stringify(state)};
+ };
+ try{
+  return await driver.postNativeClick({selector,win:surface,nativeInput,js,until:wait,ledger,now,platform,absoluteDeadline:deadline,settlePresentation,
+   beforePost:()=>{check('connections native foreground before post');record.postChecks++;
+    assert.ok(focused(foreground('before-native-post')),'Native connection input requires its actual focused owner');}});
+ }finally{
+  finished=true;record.finishedAt=now();
+  const row=ledger[firstRow];if(row&&row.selector===selector)row.foregroundReadiness=record;
+ }
+}
 module.exports=async function run({app,win,browser,store,desktopService,flashService,libraryService,expectedVersion='6.0.65'}){
  const mode=process.argv.includes('--mouse-660-connections-read')?'read':'write',electron=require('electron'),{safeStorage,shell}=electron;
  assert.equal(process.env.CI,'true');assert.equal(process.platform,'darwin');assert.equal(process.arch,'arm64');assert.equal(app.isPackaged,true);assert.ok(['6.0.65'].includes(expectedVersion));assert.equal(app.getVersion(),expectedVersion);
@@ -80,20 +121,21 @@ module.exports=async function run({app,win,browser,store,desktopService,flashSer
  const folderCalls=[];
  const mainGeometry=observeMainGeometry({window:win,screen:electron.screen,ownedWindows:()=>electron.BaseWindow.getAllWindows(),record:report.checks.mainGeometry={},stage:()=>report.stage});
  const stage=async(name,work)=>{report.stage=name;mainGeometry.checkpoint('stage:'+name);await persist();console.log('MOUSE_660_CONNECTION_STAGE '+name);return work();};
- async function focus(service=null){
+ async function focus(service=null,wait=until){
   const host=service?.window||win,parent=host.parentWindow||host,contents=host.webContents;
   const surface=!service?'main':service===flashService?'files':'peer';mainGeometry.checkpoint('before-focus:'+surface);
-  if(!app.isActive()){app.focus({steal:true});await until(()=>app.isActive(),'application activation');}
+  if(!app.isActive()){app.focus({steal:true});await wait(()=>app.isActive(),'application activation');}
   parent.show();parent.focus();if(host.parentWindow)host.show();contents.focus();
-  await until(()=>parent.isFocused()&&contents.isFocused()&&app.isActive(),'owned native focus');
+  await wait(()=>parent.isFocused()&&contents.isFocused()&&app.isActive(),'owned native focus');
   mainGeometry.checkpoint('after-focus:'+surface);
  }
  async function click(selector,service=null){
   await focus(service);const host=service?.window||win,parent=host.parentWindow||host,js=source=>execute(host.webContents,source);
   await js('document.querySelector('+JSON.stringify(selector)+')?.scrollIntoView({block:"center",inline:"nearest"});new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)))');
   const surface=host.parentWindow?{webContents:host.webContents,contentView:parent.contentView,getBounds:()=>parent.getBounds(),isFocused:()=>parent.isFocused(),isVisible:()=>parent.isVisible(),getContentBounds:()=>{const b=parent.getContentBounds(),v=host.view.getBounds();return{x:b.x+v.x,y:b.y+v.y,width:v.width,height:v.height};}}:parent;
-  const driver=require('./mouse-645-account-smoke.cjs');
-  const row=await driver.postNativeClick({selector,win:surface,nativeInput,js,until,ledger:report.nativeInputs,settlePresentation:()=>driver.nativeClickPresentation({selector,win:surface,browser:service?null:browser,js})});return labelConnectionInput(row,service,{flashService,peer});
+  const record=report.checks.lastNativeForeground={};
+  const row=await postConnectionClick({selector,app,host,parent,surface,nativeInput,js,until,ledger:report.nativeInputs,browser:service?null:browser,
+   restoreFocus:wait=>focus(service,wait),record});return labelConnectionInput(row,service,{flashService,peer});
  }
  async function installObserver(host){
   const wc=host.webContents,prefs=wc.getLastWebPreferences();assert.equal(prefs.sandbox,true);assert.equal(prefs.nodeIntegration,false);assert.equal(prefs.contextIsolation,true);
@@ -158,3 +200,4 @@ module.exports=async function run({app,win,browser,store,desktopService,flashSer
  app.exit(report.pass?0:1);
 };
 module.exports.observeRTC=observeRTC;module.exports.readRTC=readRTC;module.exports.observeMainGeometry=observeMainGeometry;module.exports.labelConnectionInput=labelConnectionInput;
+module.exports.postConnectionClick=postConnectionClick;
