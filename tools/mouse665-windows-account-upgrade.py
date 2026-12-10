@@ -170,6 +170,31 @@ def installed_payload(executable):
             'nativeAddonSha256': C.identity(resources / 'app.asar.unpacked/mouse-platform.node')['sha256']}
 
 
+def record_cold_denial(output, service, *, now_ms=lambda: time.time_ns() // 1000000,
+                        monotonic=time.monotonic, wait=time.sleep):
+    """Wait for the observer clock to reach the server's persisted denial.
+
+    The server writes its receipt synchronously before it acknowledges the
+    only POST. Its wall clock and Python's can straddle a Windows timer tick.
+    Never manufacture a timestamp, repeat the POST or start the app on timeout.
+    """
+    receipt = read(output / 'owner-fixture.json')
+    controls = receipt.get('controls')
+    need(receipt.get('schema') == 1 and receipt.get('fixtureOnly') is True
+         and receipt.get('pid') == service['pid'] and receipt.get('origin') == service['origin']
+         and isinstance(controls, list) and len(controls) == 1 and controls[0].get('deny') is True,
+         'one durable denial by this migration service is required before launch')
+    denied_at = controls[0].get('at')
+    need(type(denied_at) is int and denied_at > 0, 'missing server denial time')
+    deadline = monotonic() + 1.0
+    while True:
+        observed = now_ms()
+        need(monotonic() < deadline, 'server denial is ahead of the local observation deadline')
+        if observed >= denied_at:
+            return observed
+        wait(0.001)
+
+
 def run(args):
     need(sys.platform == 'win32' and platform.machine().lower() in ('amd64', 'x86_64')
          and os.environ.get('CI') == 'true', 'actual Windows x64 CI required for signed migration')
@@ -251,7 +276,7 @@ def run(args):
         need(summary['installed'] == summary['originalInstalled'],
              'signed migration installed payload differs from the original candidate installation')
         owner.control(service, 'controlURL', {'deny': True})
-        summary['coldNetworkDeniedAt'] = time.time_ns() // 1000000
+        summary['coldNetworkDeniedAt'] = record_cold_denial(output, service)
         drive(config('read', '6.0.65', candidate, summary['installed65']), output, tree, environment)
         owner.control(service, 'finishURL', {})
         need(fixture.wait(timeout=10) == 0, 'identity service failed its authenticated graceful finish')

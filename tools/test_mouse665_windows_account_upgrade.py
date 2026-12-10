@@ -16,6 +16,29 @@ spec.loader.exec_module(reader)
 
 
 class RegistrationCommandTests(unittest.TestCase):
+    def test_cold_denial_precedes_the_observed_local_time_without_rewriting_either_clock(self):
+        spec = importlib.util.spec_from_file_location('denial_driver', Path(__file__).with_name('mouse665-windows-account-upgrade.py'))
+        module = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(module)
+        service = {'pid': 410, 'origin': 'http://127.0.0.1:19080'}
+        fact = dict(service, schema=1, fixtureOnly=True, controls=[{'at': 1005, 'deny': True}])
+        with tempfile.TemporaryDirectory() as folder:
+            output = Path(folder)
+            receipt = output / 'owner-fixture.json'
+            original = json.dumps(fact).encode()
+            receipt.write_bytes(original)
+            samples = iter([1000, 1002, 1007])
+            self.assertEqual(module.record_cold_denial(output, service, now_ms=samples.__next__, wait=lambda _: None), 1007)
+            self.assertEqual(receipt.read_bytes(), original)
+            with self.assertRaisesRegex(ValueError, 'deadline'):
+                module.record_cold_denial(output, service, now_ms=lambda: 1000, monotonic=iter([0, 0.2, 1.1]).__next__, wait=lambda _: None)
+            for change in ({'pid': 411}, {'origin': 'http://localhost:19080'}, {'controls': []},
+                           {'controls': fact['controls'] * 2}, {'controls': [{'at': 1005, 'deny': False}]},
+                           {'controls': [{'at': True, 'deny': True}]}):
+                receipt.write_text(json.dumps({**fact, **change}), encoding='utf-8')
+                with self.assertRaises(ValueError):
+                    module.record_cold_denial(output, service)
+
     def test_installed_save_readiness_and_deadline_execute_actual_renderer(self):
         result = subprocess.run(['node', '--test', '--test-reporter=tap', 'tools/mouse665-windows-account-upgrade.test.cjs'],
                                 cwd=Path(__file__).resolve().parents[1], text=True, capture_output=True, timeout=15)

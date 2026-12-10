@@ -88,8 +88,8 @@ jobs:
       max-parallel: 3
       matrix:
         # Prove post-exit owner inventory and the separate signed-in migration on isolated installations.
-        # Account migration and owner restore passed in isolation and remain required in full gates.
-        phase: [tools]
+        # Recheck the migration observer against the real loopback service before the two complete installs.
+        phase: [account-upgrade]
     runs-on: windows-2022
     timeout-minutes: 40
     defaults:
