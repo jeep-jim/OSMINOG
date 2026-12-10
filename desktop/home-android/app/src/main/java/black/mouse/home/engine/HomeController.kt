@@ -1063,7 +1063,10 @@ class HomeController(private val activity: Activity, val state: HomeState) {
         }
         session.contentDelegate = object : GeckoSession.ContentDelegate {
             override fun onFirstComposite(s: GeckoSession) {
-                if (owns(s) && s === activeSession) { currentView?.notifyAccessibilitySubtreeChanged(s); schedulePagePreview(350) }
+                if (owns(s) && s === activeSession) {
+                    currentView?.onSessionFirstComposite(s)
+                    currentView?.notifyAccessibilitySubtreeChanged(s); schedulePagePreview(350)
+                }
                 if (owns(s) && renderingPreview?.session === s) scheduleRenderedPreview(s, 350)
             }
             override fun onFirstContentfulPaint(s: GeckoSession) {

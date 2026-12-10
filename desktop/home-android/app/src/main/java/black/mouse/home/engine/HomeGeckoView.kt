@@ -44,9 +44,6 @@ class HomeGeckoView(context: Context) : GeckoView(context) {
     internal var sessionBindingEpoch = 0L; private set
     internal var sessionCoverColor = Color.WHITE
     internal var hasPresentedSessionFrame = false; private set
-    private var handoffSession: GeckoSession? = null
-    private var handoffDraw: Runnable? = null
-    private var handoffQueued = false
     init { setBackgroundColor(android.graphics.Color.TRANSPARENT) }
     private var requestedBrowserInsets = BrowserViewportInsets()
     private var protectTopFade = false
@@ -328,40 +325,13 @@ class HomeGeckoView(context: Context) : GeckoView(context) {
         recoveryTrace.addLast(observation)
     }
 
-    private fun cancelSessionHandoff() {
-        val owner = handoffSession
-        val callback = handoffDraw
-        handoffSession = null; handoffDraw = null; handoffQueued = false
-        if (owner != null && callback != null) owner.compositorController.removeDrawCallback(callback)
-    }
-
     override fun releaseSession(): GeckoSession? {
-        cancelSessionHandoff()
         hasPresentedSessionFrame = false
         return super.releaseSession()
     }
 
-    private fun awaitSessionFrame(session: GeckoSession) {
-        val binding = sessionBindingEpoch
-        handoffSession = session
-        val callback = Runnable {
-            if (handoffSession === session && this.session === session &&
-                binding == sessionBindingEpoch && !handoffQueued) {
-                handoffQueued = true
-                // The compositor iterates its callback list while notifying;
-                // remove ours only after that iteration has completed.
-                post {
-                    if (handoffSession === session && this.session === session && binding == sessionBindingEpoch) {
-                        cancelSessionHandoff()
-                        hasPresentedSessionFrame = true
-                        coverUntilFirstPaint(Color.TRANSPARENT)
-                        session.compositorController.setClearColor(sessionCoverColor)
-                    }
-                }
-            }
-        }
-        handoffDraw = callback
-        session.compositorController.addDrawCallback(callback)
+    internal fun onSessionFirstComposite(expected: GeckoSession) {
+        if (session === expected && isAttachedToWindow) hasPresentedSessionFrame = true
     }
 
     override fun setSession(session: GeckoSession) {
@@ -369,11 +339,11 @@ class HomeGeckoView(context: Context) : GeckoView(context) {
         cancelPageRefreshGesture(); sessionBindingEpoch++
         // A persistent Surface can still contain the previous window's pixels.
         // Cover the handoff, including private-to-ordinary changes, until this
-        // session actually draws. First-document-paint alone is insufficient
-        // when returning to an already loaded page.
+        // session actually renders. Gecko161 forces FIRST_PAINT after display
+        // resume/resize even for an already loaded document, clears this cover,
+        // and then delivers ContentDelegate.onFirstComposite for its owner.
         coverUntilFirstPaint(sessionCoverColor)
         super.setSession(session)
-        awaitSessionFrame(session)
         bindRecoverySession(this.session)
         if (isAttachedToWindow) observeImeViewport()
     }
@@ -439,14 +409,12 @@ class HomeGeckoView(context: Context) : GeckoView(context) {
 
     override fun onAttachedToWindow() {
         super.onAttachedToWindow()
-        if (!hasPresentedSessionFrame && handoffSession == null) session?.let(::awaitSessionFrame)
         bindRecoverySession(session)
         if (session != null) observeImeViewport()
         viewTreeObserver.addOnPreDrawListener(positionListener)
     }
 
     override fun onDetachedFromWindow() {
-        cancelSessionHandoff()
         clearPointerGestureObservation()
         if (viewTreeObserver.isAlive) viewTreeObserver.removeOnPreDrawListener(positionListener)
         removeCallbacks(accessibilityChange)
