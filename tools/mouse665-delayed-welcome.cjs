@@ -2,7 +2,7 @@ const {chromium}=require(process.env.PLAYWRIGHT_MODULE),assert=require('node:ass
 const desktop=path.resolve('desktop');
 const helper=require(desktop+'/mouse-645-account-smoke.cjs');
 const draft=fs.readFileSync(desktop+'/mouse-665-windows-welcome-smoke.cjs','utf8');
-const make=new Function('gate','js','helper','before','report','assert',draft.slice(draft.indexOf('const focused='),draft.indexOf('const nativeInput='))+'return {ready,beforeLanguagePost}');
+const make=new Function('gate','js','helper','before','report','assert','language',draft.slice(draft.indexOf('const focused='),draft.indexOf('const nativeInput='))+'return {ready,beforeLanguagePost}');
 (async()=>{
  const browser=await chromium.launch({channel:'chrome',headless:true,chromiumSandbox:true});
  try{
@@ -17,7 +17,7 @@ const make=new Function('gate','js','helper','before','report','assert',draft.sl
  },locale);
  await p.goto(pathToFileURL(desktop+'/mouse/welcome.html').href);
  const selector='[data-language="ru"]',js=source=>p.evaluate(source),gate={isMinimized:()=>false,isFocused:()=>true,isVisible:()=>true,getContentBounds:()=>({x:0,y:0,width,height}),webContents:{getZoomFactor:()=>1,isFocused:()=>true}},ledger=[];
- const {ready,beforeLanguagePost}=make(gate,js,helper,{locale,languageChosen:false},{nativeInputs:ledger},assert);
+ const {ready,beforeLanguagePost}=make(gate,js,helper,{locale,languageChosen:false},{nativeInputs:ledger},assert,selector);
  const sample=async()=>({old:await js('document.hasFocus()&&MouseWelcome.isOpen()'),fresh:await ready(),point:(await helper.nativeClickPresentation({selector,js,win:gate})).state.point,focus:await js('document.activeElement.id')});
  const pre=await sample();assert.ok(pre.old&&!pre.fresh);await p.evaluate(()=>beginFixture());await p.waitForSelector('[data-language][aria-pressed="true"]');const post=await sample();assert.ok(post.fresh);
  const staleHits=pre.point&&await p.evaluate(({x,y})=>Boolean(document.elementFromPoint(x,y)?.closest('[data-language="ru"]')),pre.point);
