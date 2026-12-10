@@ -1,7 +1,8 @@
 // Diagnostic only. Builds an owned AppKit window, without Electron or Mouse
-// renderer/window-chrome code. The current production sampler header is included
-// unchanged; the generated cache include is an exact source slice. This small
-// Node-API adapter substitutes only result delivery, on a later main-queue turn.
+// renderer/window-chrome code. The current arm includes the unchanged production
+// sampler header and exact cache slice. The reference arm compiles those and the
+// Node-API adapter out, using a local public NSColorSampler without callback/cache
+// ownership as in WebKit platformPickColorFromScreen, commit 03c2777325c25eba.
 #import <AppKit/AppKit.h>
 #import <ApplicationServices/ApplicationServices.h>
 #import <CommonCrypto/CommonDigest.h>
@@ -34,6 +35,10 @@ static void finishFailure(NSString *message){
  if(requestRow){ requestRow[@"failure"]=message; requestRow[@"failedAt"]=@(wall()); }
  save(); fprintf(stderr,"SAMPLER_DIAGNOSTIC_FAILED %s\n",message.UTF8String); exit(1);
 }
+#ifndef MOUSE_SAMPLER_REFERENCE
+#error The diagnostic runner must select one explicit ownership arm
+#endif
+#if !MOUSE_SAMPLER_REFERENCE
 static bool colorSamplerLifetimeProbeAllowed(){ return true; }
 static void noteMouseSamplerEscapePhase(uint64_t serial,int phase){
  if(!requestRow)return;
@@ -77,6 +82,74 @@ static int napi_release_threadsafe_function(napi_threadsafe_function function,in
  dispatch_async(dispatch_get_main_queue(),^{ function->finalize(reinterpret_cast<void*>(1),function->finalizeData,nullptr);delete function; });return napi_ok;
 }
 #include "color-sampler-napi.h"
+static NSString *ownershipMode(){return @"current";}
+static uint64_t requestSerial(){return mouseColorSamplerRequestSerial;}
+static uint64_t completedSerial(){return mouseColorSamplerCompletedSerial;}
+static BOOL requestActive(){return mouseColorSamplerActive;}
+static BOOL callbackEntered(){return mouseColorSamplerLifetime.callbackEntered;}
+static BOOL releaseTurnReached(){return mouseColorSamplerLifetime.releaseTurnReached;}
+static NSString *disposition(){return [NSString stringWithUTF8String:mouseColorSamplerDisposition];}
+static double completedAt(){return mouseColorSamplerCompletedAt;}
+static NSDictionary *lifetime(){
+ return @{ @"policy":@"Source48 cache and request ownership", @"weakAlive":@(mouseObservedColorSampler!=nil), @"activeReference":@(mouseActiveColorSampler!=nil),
+  @"cacheReference":@(mouseCachedColorSampler!=nil), @"instanceSerial":@(mouseColorSamplerLifetime.instanceSerial),
+  @"reusedInstance":@(mouseColorSamplerLifetime.reusedInstance), @"releaseTurnReached":@(mouseColorSamplerLifetime.releaseTurnReached),
+  @"cacheReleaseReason":[NSString stringWithUTF8String:mouseColorSamplerCacheObservation.lastReleaseReason] };
+}
+static void invokeSampler(){pickColor(reinterpret_cast<void*>(1),nullptr);}
+static void bindSamplerWindow(NSWindow *window){bindMouseColorSamplerWindow(window);}
+#else
+// This branch has no NAPI, cached sampler, request-retained sampler, deferred
+// Mouse finish block, or strong reference captured by the AppKit callback.
+// The local variable is explicitly cleared after show returns, equivalent to
+// WebKit's local adoptNS RetainPtr reaching the end of platformPickColorFromScreen.
+// Only the weak diagnostic reference observes AppKit's actual object lifetime.
+static __weak NSColorSampler *referenceObserved=nil;
+static uint64_t referenceSerial=0,referenceCompletedSerial=0;
+static BOOL referenceActive=NO,referenceCallbackEntered=NO;
+static double referenceCompletedAt=0;
+static NSString *referenceDisposition=@"none";
+static NSString *ownershipMode(){return @"reference";}
+static uint64_t requestSerial(){return referenceSerial;}
+static uint64_t completedSerial(){return referenceCompletedSerial;}
+static BOOL requestActive(){return referenceActive;}
+static BOOL callbackEntered(){return referenceCallbackEntered;}
+static BOOL releaseTurnReached(){return NO;}
+static NSString *disposition(){return referenceDisposition;}
+static double completedAt(){return referenceCompletedAt;}
+static NSDictionary *lifetime(){
+ return @{ @"policy":@"Local public sampler; no callback or cache ownership", @"weakAlive":@(referenceObserved!=nil),
+  @"activeReference":@NO, @"cacheReference":@NO, @"instanceSerial":@(referenceSerial), @"reusedInstance":@NO,
+  @"releaseTurnReached":@NO, @"deferredReleaseUsed":@NO, @"cacheReleaseReason":@"no-cache" };
+}
+static void invokeSampler(){
+ if(!NSThread.isMainThread||!mouseWindow.keyWindow||!NSApp.active||referenceActive)finishFailure(@"Reference sampler requires an idle owned foreground window");
+ const uint64_t serial=++referenceSerial;referenceActive=YES;referenceCallbackEntered=NO;referenceDisposition=@"pending";
+ NSColorSampler *sampler=[[NSColorSampler alloc] init];referenceObserved=sampler;
+ if(!sampler)finishFailure(@"Reference sampler allocation failed");
+ [sampler showSamplerWithSelectionHandler:^(NSColor *selectedColor){
+  if(!NSThread.isMainThread||serial!=referenceSerial||[requestRow[@"serial"] unsignedLongLongValue]!=serial||referenceCallbackEntered)finishFailure(@"Reference callback crossed its original request");
+  referenceCallbackEntered=YES;referenceActive=NO;referenceCompletedSerial=serial;referenceCompletedAt=wall();
+  NSMutableDictionary *result=[NSMutableDictionary dictionary];BOOL rejected=NO;
+  if(!selectedColor){result[@"cancelled"]=@YES;referenceDisposition=@"cancelled";}
+  else{
+   NSColor *rgb=[selectedColor colorUsingColorSpace:NSColorSpace.sRGBColorSpace];
+   if(!rgb){result[@"message"]=@"Reference color conversion failed";rejected=YES;referenceDisposition=@"error";}
+   else{
+    const auto byte=[](CGFloat value){return (unsigned)std::round(std::clamp((double)value,0.0,1.0)*255.0);};
+    result[@"color"]=[NSString stringWithFormat:@"#%02X%02X%02X",byte(rgb.redComponent),byte(rgb.greenComponent),byte(rgb.blueComponent)];referenceDisposition=@"selected";
+   }
+  }
+  [requestRow[@"phases"] addObject:@{ @"serial":@(serial), @"phase":@"public-reference-callback", @"at":@(wall()), @"monotonicMs":@(monotonic()),
+   @"appActive":@(NSApp.active), @"keyWindow":@(mouseWindow.keyWindow), @"pressedMouseButtons":@(NSEvent.pressedMouseButtons) }];
+  requestRow[@"result"]=result;requestRow[@"rejected"]=@(rejected);requestRow[@"resultAt"]=@(wall());requestRow[@"resultMonotonicMs"]=@(monotonic());
+ }];
+ requestRow[@"showReturnedAt"]=@(wall());
+ sampler=nil;
+ requestRow[@"localOwnershipEndedAt"]=@(wall());requestRow[@"weakAliveAfterLocalRelease"]=@(referenceObserved!=nil);
+}
+static void bindSamplerWindow(NSWindow*){}
+#endif
 
 @interface DiagnosticWindow:NSWindow
 @end
@@ -118,13 +191,9 @@ static NSDictionary *observation(){
  CGEventRef event=CGEventCreate(nullptr);CGPoint pointer=event?CGEventGetLocation(event):CGPointMake(NAN,NAN);if(event)CFRelease(event);
  return @{ @"at":@(wall()), @"monotonicMs":@(monotonic()), @"pid":@(getpid()), @"windowNumber":@(mouseWindow.windowNumber),
   @"styleMask":@((unsigned long long)mouseWindow.styleMask), @"appActive":@(NSApp.active), @"keyWindow":@(mouseWindow.keyWindow),
-  @"ownBounds":rectJSON(ownBounds()), @"pointer":pointJSON(pointer), @"active":@(mouseColorSamplerActive),
-  @"requestSerial":@(mouseColorSamplerRequestSerial), @"completedSerial":@(mouseColorSamplerCompletedSerial),
-  @"disposition":[NSString stringWithUTF8String:mouseColorSamplerDisposition], @"completedAt":@(mouseColorSamplerCompletedAt),
-  @"lifetime":@{ @"weakAlive":@(mouseObservedColorSampler!=nil), @"activeReference":@(mouseActiveColorSampler!=nil),
-   @"cacheReference":@(mouseCachedColorSampler!=nil), @"instanceSerial":@(mouseColorSamplerLifetime.instanceSerial),
-   @"reusedInstance":@(mouseColorSamplerLifetime.reusedInstance), @"releaseTurnReached":@(mouseColorSamplerLifetime.releaseTurnReached),
-   @"cacheReleaseReason":[NSString stringWithUTF8String:mouseColorSamplerCacheObservation.lastReleaseReason] }, @"helpers":helpers() };
+  @"ownBounds":rectJSON(ownBounds()), @"pointer":pointJSON(pointer), @"active":@(requestActive()),
+  @"requestSerial":@(requestSerial()), @"completedSerial":@(completedSerial()),
+  @"disposition":disposition(), @"completedAt":@(completedAt()), @"lifetime":lifetime(), @"helpers":helpers() };
 }
 struct Observer {CFMachPortRef tap=nullptr;CFRunLoopSourceRef source=nullptr;pid_t pid=0;};
 static Observer observers[2];static int64_t token=0;static BOOL keyUpPending=NO;
@@ -134,7 +203,7 @@ static NSDictionary *eventFacts(CGEventRef event,NSString *kind,pid_t observer=0
   @"flags":[NSString stringWithFormat:@"%llu",(unsigned long long)CGEventGetFlags(event)], @"point":pointJSON(CGEventGetLocation(event)),
   @"sourcePid":@(CGEventGetIntegerValueField(event,kCGEventSourceUnixProcessID)), @"targetPid":@(CGEventGetIntegerValueField(event,kCGEventTargetUnixProcessID)),
   @"observerPid":@(observer), @"appActive":@(NSApp.active), @"keyWindow":@(mouseWindow.keyWindow),
-  @"callbackEntered":@(mouseColorSamplerLifetime.callbackEntered), @"releaseTurnReached":@(mouseColorSamplerLifetime.releaseTurnReached) };
+  @"callbackEntered":@(callbackEntered()), @"releaseTurnReached":@(releaseTurnReached()) };
 }
 static CGEventRef observeEvent(CGEventTapProxy,CGEventType type,CGEventRef event,void *context){
  Observer *observer=static_cast<Observer*>(context);
@@ -190,7 +259,7 @@ static void capture(NSString *name,void(^continuation)(void)){
  NSError *error=nil;if(![task launchAndReturnError:&error])finishFailure(@"Could not launch display capture");
 }
 
-static int requestIndex=0,keyDuration=0;static BOOL capturing=NO,neutralMoved=NO;static double stageDeadline=0,inputDeadline=0,initialFocusDeadline=0;
+static int requestIndex=0,keyDuration=0,cycleCount=1;static BOOL capturing=NO,neutralMoved=NO;static double stageDeadline=0,inputDeadline=0,initialFocusDeadline=0;
 static NSString *stage;static DiagnosticView *content;
 static BOOL selectedColorMatches(NSString *color){
  if(![color isKindOfClass:NSString.class]||color.length!=7||![color hasPrefix:@"#"])return NO;
@@ -199,14 +268,14 @@ static BOOL selectedColorMatches(NSString *color){
   &&std::abs(static_cast<int>(red)-57)<=2&&std::abs(static_cast<int>(green)-122)<=2&&std::abs(static_cast<int>(blue)-197)<=2;
 }
 static void startRequest(){
- if(requestIndex==4){closeObservers();report[@"status"]=@"OBSERVED_ALL_FOUR_COMPLETIONS";report[@"finishedAt"]=@(wall());save();fprintf(stdout,"SAMPLER_DIAGNOSTIC_COMPLETE\n");exit(0);}
- BOOL dark=requestIndex<2;content.dark=dark;content.needsDisplay=YES;[content displayIfNeeded];
+ if(requestIndex==cycleCount*4){closeObservers();report[@"status"]=@"OBSERVED_ALL_REQUEST_COMPLETIONS";report[@"finishedAt"]=@(wall());save();fprintf(stdout,"SAMPLER_DIAGNOSTIC_COMPLETE\n");exit(0);}
+ BOOL dark=requestIndex%4<2;content.dark=dark;content.needsDisplay=YES;[content displayIfNeeded];
  mouseWindow.appearance=[NSAppearance appearanceNamed:dark?NSAppearanceNameDarkAqua:NSAppearanceNameAqua];
- requestRow=[@{ @"serial":@(mouseColorSamplerRequestSerial+1), @"theme":dark?@"dark":@"light", @"action":requestIndex%2?@"cancel":@"select", @"phases":[NSMutableArray array], @"posts":[NSMutableArray array], @"events":[NSMutableArray array], @"tapFailures":[NSMutableArray array] } mutableCopy];
+ requestRow=[@{ @"serial":@(requestSerial()+1), @"cycle":@(requestIndex/4+1), @"theme":dark?@"dark":@"light", @"action":requestIndex%2?@"cancel":@"select", @"phases":[NSMutableArray array], @"posts":[NSMutableArray array], @"events":[NSMutableArray array], @"tapFailures":[NSMutableArray array] } mutableCopy];
  [requests addObject:requestRow];requestRow[@"baseline"]=observation();if([requestRow[@"baseline"][@"helpers"] count])finishFailure(@"A sampler helper is present before this request");
  if(!NSApp.active||!mouseWindow.keyWindow)finishFailure(@"Owned window lost focus before sampler invocation");
- token=0x4d53616d00000000LL+mouseColorSamplerRequestSerial+1;neutralMoved=NO;stage=@"presentation";stageDeadline=monotonic()+15000;
- requestRow[@"invokedAt"]=@(wall());pickColor(reinterpret_cast<void*>(1),nullptr);save();
+ token=0x4d53616d00000000LL+requestSerial()+1;neutralMoved=NO;stage=@"presentation";stageDeadline=monotonic()+15000;
+ requestRow[@"invokedAt"]=@(wall());invokeSampler();save();
 }
 static void tick(){
  if(capturing)return;
@@ -229,7 +298,7 @@ static void tick(){
   for(NSDictionary *helper in observed[@"helpers"]){NSDictionary *r=helper[@"bounds"];CGRect bounds=CGRectMake([r[@"x"] doubleValue],[r[@"y"] doubleValue],[r[@"width"] doubleValue],[r[@"height"] doubleValue]);contains|=CGRectContainsPoint(bounds,point);}
   if(contains){
    capturing=YES;NSString *name=[NSString stringWithFormat:@"request-%d-before",requestIndex+1];capture(name,^{
-    capturing=NO;requestRow[@"beforeInput"]=observation();if(!mouseColorSamplerActive||[requestRow[@"beforeInput"][@"helpers"] count]==0)finishFailure(@"Sampler disappeared before the one original input");
+    capturing=NO;requestRow[@"beforeInput"]=observation();if(!requestActive()||[requestRow[@"beforeInput"][@"helpers"] count]==0)finishFailure(@"Sampler disappeared before the one original input");
     requestRow[@"postedAt"]=@(wall());requestRow[@"postedMonotonicMs"]=@(monotonic());inputDeadline=monotonic()+15000;stage=@"completion";
     if(requestIndex%2)escape(keyDuration);else click(point);save();
    });
@@ -240,7 +309,7 @@ static void tick(){
    if(!(requestIndex%2))requestRow[@"colorComparison"]=@{ @"expected":@"#397AC5", @"tolerancePerChannel":@2, @"matched":@(selectedColorMatches(result[@"color"])) };
    if([requestRow[@"rejected"] boolValue] || cancelled!=(requestIndex%2==1) || (!(requestIndex%2)&&!selectedColorMatches(result[@"color"])))finishFailure(@"Original callback result differed from the selected action/color");
    if(!neutralMoved){requestRow[@"callbackObserved"]=observed;CGRect own=ownBounds();CGPoint point=CGPointMake(own.origin.x+8,own.origin.y+8);pointer(point);neutralMoved=YES;requestRow[@"neutralPoint"]=pointJSON(point);save();return;}
-   if(!mouseColorSamplerActive&&[observed[@"helpers"] count]==0&&[observed[@"pointer"] isEqual:requestRow[@"neutralPoint"]]){
+   if(!requestActive()&&[observed[@"helpers"] count]==0&&[observed[@"pointer"] isEqual:requestRow[@"neutralPoint"]]){
     requestRow[@"completed"]=observed;stage=@"captured";capturing=YES;closeObservers();capture([NSString stringWithFormat:@"request-%d-after",requestIndex+1],^{capturing=NO;requestIndex++;dispatch_after(dispatch_time(DISPATCH_TIME_NOW,150*NSEC_PER_MSEC),dispatch_get_main_queue(),^{startRequest();});});
    }
   }
@@ -251,13 +320,16 @@ static void tick(){
 }
 
 int main(int argc,const char **argv){@autoreleasepool{
- if(argc!=4||strcmp(getenv("CI")?:"","true")||strcmp(getenv("GITHUB_REPOSITORY")?:"","jeep-jim/OSMINOG")){fprintf(stderr,"Owned macOS CI diagnostic only\n");return 2;}
+ if(argc!=6||strcmp(getenv("CI")?:"","true")||strcmp(getenv("GITHUB_REPOSITORY")?:"","jeep-jim/OSMINOG")){fprintf(stderr,"Owned macOS CI diagnostic only\n");return 2;}
  outputDirectory=[NSString stringWithUTF8String:argv[1]];keyDuration=atoi(argv[2]);NSString *style=[NSString stringWithUTF8String:argv[3]];
  if((keyDuration!=0&&keyDuration!=50)||(![style isEqualToString:@"frameless14"]&&![style isEqualToString:@"titled32783"]))return 2;
+ cycleCount=atoi(argv[4]);if(cycleCount<1||cycleCount>3||![ownershipMode() isEqualToString:[NSString stringWithUTF8String:argv[5]]])return 2;
  requests=[NSMutableArray array];report=[@{ @"schema":@1,@"diagnosticOnly":@YES,@"releaseAcceptance":@NO,@"status":@"RUNNING",@"pid":@(getpid()),@"startedAt":@(wall()),
   @"operatingSystem":NSProcessInfo.processInfo.operatingSystemVersionString,@"nominalEscapeMilliseconds":@(keyDuration),@"windowStyle":style,
-  @"source":[NSString stringWithUTF8String:getenv("GITHUB_SHA")?:""],@"requests":requests,@"captures":[NSMutableArray array],
-  @"adapter":@"Unchanged production header and exact cache body; diagnostic Node-API result delivery via a later main-queue turn; no Electron, DOM restoration or Mouse title suppression" } mutableCopy];save();
+  @"source":[NSString stringWithUTF8String:getenv("GITHUB_SHA")?:""],@"requests":requests,@"captures":[NSMutableArray array], @"cycles":@(cycleCount), @"maximumRequests":@(cycleCount*4),
+  @"ownershipMode":ownershipMode(), @"referenceSource":@"https://chromium.googlesource.com/external/github.com/WebKit/webkit/+/03c2777325c25eba032e6adf5e4fc7b889848abf/Source/WebKit/UIProcess/Inspector/mac/WebInspectorUIProxyMac.mm#727",
+  @"adapter":MOUSE_SAMPLER_REFERENCE?@"Public NSColorSampler with only local ownership through show return, no NAPI or Mouse completion path":@"Unchanged Source48 header and cache; diagnostic Node-API result delivery via a later main-queue turn",
+  @"electronOrRendererPresent":@NO } mutableCopy];save();
  [NSApplication sharedApplication];[NSApp setActivationPolicy:NSApplicationActivationPolicyRegular];
  NSDictionary *permissions=@{ @"postAlreadyAllowed":@(CGPreflightPostEventAccess()),@"listenAlreadyAllowed":@(CGPreflightListenEventAccess()),@"captureAlreadyAllowed":@(CGPreflightScreenCaptureAccess()) };report[@"permissions"]=permissions;save();
  if(![permissions[@"postAlreadyAllowed"] boolValue]||![permissions[@"listenAlreadyAllowed"] boolValue]||![permissions[@"captureAlreadyAllowed"] boolValue])finishFailure(@"Required permissions unavailable; no permission was requested or changed");
@@ -271,7 +343,7 @@ int main(int argc,const char **argv){@autoreleasepool{
  if(width<300||height<300)finishFailure(@"Owned display is too small for the bounded fixture");
  DiagnosticWindow *window=[[DiagnosticWindow alloc] initWithContentRect:NSMakeRect(40,40,width,height) styleMask:mask backing:NSBackingStoreBuffered defer:NO];mouseWindow=window;
  window.title=@"Owned AppKit sampler diagnostic";window.titleVisibility=NSWindowTitleHidden;window.titlebarAppearsTransparent=YES;window.releasedWhenClosed=NO;
- content=[[DiagnosticView alloc] initWithFrame:NSMakeRect(0,0,width,height)];window.contentView=content;[window makeKeyAndOrderFront:nil];[NSApp activateIgnoringOtherApps:YES];bindMouseColorSamplerWindow(window);
+ content=[[DiagnosticView alloc] initWithFrame:NSMakeRect(0,0,width,height)];window.contentView=content;[window makeKeyAndOrderFront:nil];[NSApp activateIgnoringOtherApps:YES];bindSamplerWindow(window);
  report[@"window"]=observation();initialFocusDeadline=monotonic()+5000;stage=@"initial-focus";
  report[@"initialFocus"]=[@{ @"startedAt":@(wall()), @"startedMonotonicMs":@(monotonic()), @"deadlineMonotonicMs":@(initialFocusDeadline) } mutableCopy];save();
  [NSTimer scheduledTimerWithTimeInterval:.035 repeats:YES block:^(NSTimer*){tick();}];

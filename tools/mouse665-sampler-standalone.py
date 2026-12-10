@@ -34,7 +34,7 @@ def run(command, *, log, timeout, cwd=None):
     if completed.returncode:
         raise RuntimeError(f'{log.name} failed with exit {completed.returncode}')
 
-def prepare(tree, output):
+def prepare(tree, output, ownership):
     sources = {}
     for name, expected in SOURCE_HASHES.items():
         data = (tree / name).read_bytes()
@@ -52,7 +52,8 @@ def prepare(tree, output):
     (compiled / 'sampler-cache.inc').write_text(cache)
     shutil.copyfile(tree / 'desktop/mouse-native/color-sampler-napi.h', compiled / 'color-sampler-napi.h')
     shutil.copyfile(tree / 'tools/mouse665-sampler-standalone.mm', compiled / 'mouse665-sampler-standalone.mm')
-    result = {'schema': 1, 'diagnosticOnly': True, 'releaseAcceptance': False,
+    result = {'schema': 1, 'diagnosticOnly': True, 'releaseAcceptance': False, 'ownershipMode': ownership,
+              'productionHeaderCompiled': ownership == 'current', 'nodeAPIAdapterCompiled': ownership == 'current',
               'productionSource': SOURCE48, 'sourceFiles': sources,
               'sourceSlice': {'file': 'desktop/mouse-native-menu.mm', 'startUtf8Byte': len(native[:start].encode()),
                               'endUtf8Byte': len(native[:stop].encode()), 'sha256': digest(cache.encode())},
@@ -66,6 +67,8 @@ def main():
     parser.add_argument('--output', required=True, type=Path)
     parser.add_argument('--key-ms', required=True, type=int, choices=(0, 50))
     parser.add_argument('--style', required=True, choices=('frameless14', 'titled32783'))
+    parser.add_argument('--ownership', required=True, choices=('current', 'reference'))
+    parser.add_argument('--cycles', required=True, type=int, choices=(1, 2, 3))
     parser.add_argument('--prepare-only', action='store_true', help='Only verify immutable source slicing; no native run claimed')
     args = parser.parse_args()
     tree = Path(__file__).resolve().parent.parent
@@ -73,7 +76,7 @@ def main():
     if output.exists():
         raise ValueError('Fresh diagnostic output required')
     output.mkdir(parents=True)
-    compiled = prepare(tree, output)
+    compiled = prepare(tree, output, args.ownership)
     if args.prepare_only:
         print('Source48 production header and cache slice verified; native compilation not performed')
         return
@@ -89,7 +92,8 @@ def main():
     result = {'schema': 1, 'diagnosticOnly': True, 'releaseAcceptance': False, 'executionSha': execution,
               'productionSource': SOURCE48, 'runId': os.environ.get('GITHUB_RUN_ID'),
               'runAttempt': os.environ.get('GITHUB_RUN_ATTEMPT'), 'keyMilliseconds': args.key_ms,
-              'windowStyle': args.style, 'startedAt': time.time(), 'status': 'RUNNING'}
+              'windowStyle': args.style, 'ownershipMode': args.ownership, 'cycles': args.cycles,
+              'maximumRequests': args.cycles * 4, 'startedAt': time.time(), 'status': 'RUNNING'}
     write(output / 'runner.json', result)
     try:
         # Existing CI prompt preflight; no TCC grants, permission requests, or
@@ -108,20 +112,27 @@ def main():
             'CFBundleName': 'Owned Sampler Diagnostic', 'CFBundlePackageType': 'APPL',
             'CFBundleVersion': '1', 'CFBundleShortVersionString': '0.0.0',
             'NSHighResolutionCapable': True, 'NSPrincipalClass': 'NSApplication'}))
-        run(['xcrun', 'clang++', '-std=c++17', '-fobjc-arc', '-fblocks', '-O0', '-g',
-             '-framework', 'AppKit', '-framework', 'ApplicationServices',
-             compiled / 'mouse665-sampler-standalone.mm', '-o', executable],
+        compile_command = ['xcrun', 'clang++', '-std=c++17', '-fobjc-arc', '-fblocks', '-O0', '-g',
+                           '-DMOUSE_SAMPLER_REFERENCE=' + ('1' if args.ownership == 'reference' else '0'),
+                           '-framework', 'AppKit', '-framework', 'ApplicationServices',
+                           compiled / 'mouse665-sampler-standalone.mm', '-o', executable]
+        result['compileCommand'] = [str(part) for part in compile_command]
+        write(output / 'runner.json', result)
+        run(compile_command,
             log=output / 'compile.log', timeout=90)
         run(['codesign', '--force', '--sign', '-', app], log=output / 'sign.log', timeout=30)
         run(['codesign', '--verify', '--strict', '--deep', app], log=output / 'signature.log', timeout=30)
         result['executableSha256'] = digest(executable.read_bytes())
         result['executableBytes'] = executable.stat().st_size
         write(output / 'runner.json', result)
-        run([executable, output, args.key_ms, args.style], log=output / 'native.log', timeout=165)
+        run([executable, output, args.key_ms, args.style, args.cycles, args.ownership], log=output / 'native.log', timeout=165)
         native = json.loads((output / 'report.json').read_text())
-        if native.get('status') != 'OBSERVED_ALL_FOUR_COMPLETIONS' or len(native.get('requests', [])) != 4:
-            raise ValueError('Four original native completions were not observed')
-        result['status'] = 'OBSERVED_ALL_FOUR_COMPLETIONS'
+        if (native.get('status') != 'OBSERVED_ALL_REQUEST_COMPLETIONS'
+                or native.get('ownershipMode') != args.ownership
+                or native.get('cycles') != args.cycles
+                or len(native.get('requests', [])) != args.cycles * 4):
+            raise ValueError('The bounded original native request sequence was not completed')
+        result['status'] = 'OBSERVED_ALL_REQUEST_COMPLETIONS'
     except Exception as error:
         result['status'] = 'FAILED'
         result['failure'] = str(error)
