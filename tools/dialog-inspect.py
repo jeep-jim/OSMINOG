@@ -11,11 +11,12 @@ u.GetWindowLongW.argtypes=[W.HWND,ctypes.c_int]
 u.GetWindowLongW.restype=ctypes.c_long
 import os
 trace=Path(os.environ["RUNNER_TEMP"])/"dialog-timeline.txt"
-root=trace.parent/'DialogDiagnostic'
+dist=Path('desktop/node_modules/electron/dist').resolve()
+root=dist/'resources'/'app'
 root.mkdir()
 (root/'package.json').write_text(json.dumps(dict(name="dialog-diagnostic",main="main.cjs",version="1.0.0")))
 (root/'main.cjs').write_bytes(Path('desktop/dialog-inspect.cjs').read_bytes())
-p=subprocess.Popen([str(Path('desktop/node_modules/electron/dist/electron.exe').resolve()),str(root)],env={**os.environ,'TRACE_FILE':str(trace)},stdout=subprocess.PIPE,stderr=subprocess.STDOUT)
+p=subprocess.Popen([str(dist/'electron.exe'),'--enable-logging=stderr','--user-data-dir='+str(trace.parent/'ProbeData')],env={**os.environ,'TRACE_FILE':str(trace),'ELECTRON_ENABLE_LOGGING':'1'},stdin=subprocess.DEVNULL,stdout=subprocess.PIPE,stderr=subprocess.STDOUT)
 try:
     start=time.monotonic()
     count=0
