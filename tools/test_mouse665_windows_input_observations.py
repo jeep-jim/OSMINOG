@@ -318,7 +318,8 @@ def typing_fixture(code_kind='empty'):
             if index == 0 and kind == 'textarea':
                 step = copy.deepcopy(SOURCE35['step'])
             else:
-                started = base_time + index * 1000
+                # Leave a three-ms install gap before the first appended character.
+                started = base_time + (5992 if index == 5 else index * 1000)
                 code = '' if code_kind == 'empty' else ('Space' if character == ' ' else 'Key' + character.upper())
                 events = []
                 for offset, event_type in enumerate(['keydown', 'beforeinput', 'input', 'keyup']):
@@ -356,7 +357,10 @@ def typing_fixture(code_kind='empty'):
                                              ('frame', finished - 1, -1), ('stop', finished, -1)]:
             samples.append({'kind': sample_kind, 'at': at, 'visible': True, 'hidden': False, 'connected': True,
                             'overlay': True, **row['checkpoints'][checkpoint]['snapshot']['shell']['suggestion']})
-        row['visibility'] = {'schema': 1, 'limit': 1024, 'overflow': False, 'frames': 2, 'mutations': 0,
+        observer_id = '51a1607d-0c65-4b02-8d49-00000000000' + str(len(value['cases']))
+        row['visibilityIPC'] = {'observerId': observer_id, 'installStartedAt': started, 'installCompletedAt': started + 1,
+                                'stopStartedAt': finished - 1, 'stopCompletedAt': finished}
+        row['visibility'] = {'schema': 1, 'observerId': observer_id, 'limit': 1024, 'overflow': False, 'frames': 2, 'mutations': 0,
                              'startedAt': started, 'finishedAt': finished, 'samples': samples}
         row['apply'] = {'selector': '[data-input-correction=accept]', 'source': 'User32', 'pid': PID,
                         'posted': True, 'events': [{'type': 'click', 'trusted': True, 'matches': True}]}
@@ -460,6 +464,118 @@ console.log(JSON.stringify({runtime:process.version,actualCharacterFunction:true
         with self.assertRaisesRegex(ValueError, 'actual typed character/keycode/input effect differs'):
             self.verify_typing(proof, inputs, old=True)
         self.assertEqual(canonical_hash(proof['cases'][0]['steps'][0]), STEP_HASH)
+
+    def test_installed_visibility_observer_uses_actual_shell_ledger_and_main_await_boundaries(self):
+        # Execute the two existing IPC call sites and the serialized observer. No installed app or keystrokes.
+        script = r"""
+const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/strict');
+const file=process.argv[1],source=fs.readFileSync(file,'utf8'),rows=JSON.parse(fs.readFileSync(0,'utf8'));
+const {observeTypingVisibility,validateVisibility}=require(file).fixtures;
+function between(start,end){
+ const a=source.indexOf(start),b=source.indexOf(end,a);
+ assert.ok(a>0&&b>a);return source.slice(a,b);
+}
+const install=between('if(index===5)','if(index===7)');
+const stop=between('const ipc=row.visibilityIPC;ipc.stopStartedAt','const replacement=mappedTypingReplacement');
+const run=new Function('row','js','Date','require','assert','observeTypingVisibility','validateVisibility','advance',
+ 'return (async()=>{const index=5,LIMIT=1024;'+install+'advance();'+stop+'})();');
+async function observe(row,skew,bad){
+ const actual={},start=row.steps[5].completedAt,finish=row.steps.at(-1).completedAt;
+ let main=start+1,shellTime=main+skew,tick,calls=0;
+ const offer=i=>row.checkpoints.at(i).snapshot.shell.suggestion,ui={suggestion:offer(0)};
+ const bubble={isConnected:true,hidden:false,getBoundingClientRect:()=>({width:100,height:18})};
+ const ctx=vm.createContext({Date:{now:()=>shellTime},MouseTest:{inputLanguageUI:ui},
+  document:{querySelector:()=>bubble,body:{classList:{contains:()=>true}}},
+  getComputedStyle:()=>({display:'block',visibility:'visible',opacity:'1'}),
+  MutationObserver:class{observe(){}disconnect(){}takeRecords(){return[];}},
+  requestAnimationFrame:fn=>{tick=fn;return 1;},cancelAnimationFrame(){}});
+ async function js(code){
+  calls++;const value=vm.runInContext(code,ctx);await Promise.resolve();main++;
+  if(bad==='install'&&calls===1)return 'wrong';
+  if(bad==='stop'&&calls===2)value.observerId='wrong';
+  return value;
+ }
+ await run(actual,js,{now:()=>main},require,assert,observeTypingVisibility,validateVisibility,()=>{
+  ui.suggestion=offer(2);shellTime=row.pause.startedAt+skew;tick();
+  ui.suggestion=offer(-1);shellTime=finish+skew;tick();main=finish+1;shellTime=main+skew;
+ });
+ assert.equal(calls,2);assert.ok(!ctx.__mouse664Visibility);
+ const {observerId,...times}=actual.visibilityIPC;
+ assert.equal(observerId,actual.visibility.observerId);assert.equal(actual.visibility.startedAt,start+1+skew);
+ assert.equal(actual.visibility.finishedAt,finish+1+skew);
+ assert.deepEqual(times,{installStartedAt:start+1,installCompletedAt:start+2,stopStartedAt:finish+1,stopCompletedAt:finish+2});
+ return actual;
+}
+(async()=>{
+ const receipts=[await observe(rows[0],14),await observe(rows[1],-16)];
+ for(const phase of ['install','stop'])await assert.rejects(observe(rows[0],14,phase),{code:'ERR_ASSERTION',actual:'wrong'});
+ console.log(JSON.stringify(receipts));
+})().catch(error=>{console.error(error);process.exitCode=1;});
+"""
+        proof, inputs = typing_fixture()
+        node = shutil.which('node') or os.environ.get('CODEX_PRIMARY_RUNTIME_NODE')
+        self.assertTrue(node, 'Node is required to run the actual observer')
+        completed = subprocess.run([node, '-e', script, str(TYPING)], input=json.dumps(proof['cases']),
+                                   text=True, capture_output=True, timeout=30, check=False)
+        self.assertEqual(completed.returncode, 0, completed.stdout + completed.stderr)
+        receipts = json.loads(completed.stdout)
+        self.assertEqual(len(receipts), 2)
+        for row, receipt in zip(proof['cases'], receipts):
+            row.update(receipt)
+        self.verify_typing(proof, inputs)
+
+    def test_visibility_reader_orders_each_clock_without_adjusting_any_raw_timestamp(self):
+        proof, inputs = typing_fixture()
+        for row, offset in zip(proof['cases'], (14, -16)):
+            # Controlled clocks only. Source31 has no IPC brackets and cannot be upgraded in place.
+            shell = row['visibility']
+            shell['startedAt'] += offset
+            shell['finishedAt'] += offset
+            for sample in shell['samples']:
+                sample['at'] += offset
+        first, second = proof['cases']
+        self.assertEqual(first['visibility']['startedAt'] - first['steps'][6]['startedAt'], 12)
+        self.assertLess(second['visibility']['finishedAt'], second['steps'][-1]['completedAt'])
+        original = copy.deepcopy(proof)
+        self.verify_typing(proof, inputs)
+        self.assertEqual(original, proof)
+
+    def test_visibility_reader_requires_same_observer_and_both_original_ipc_brackets(self):
+        changes = [
+            lambda ipc, shell, row: row.pop('visibilityIPC'),
+            lambda ipc, shell, row: ipc.update(observerId=''),
+            lambda ipc, shell, row: shell.update(observerId='51a1607d-0c65-4b02-8d49-000000000009'),
+            lambda ipc, shell, row: ipc.update(installStartedAt=row['steps'][5]['completedAt'] - 1),
+            lambda ipc, shell, row: ipc.update(installCompletedAt=ipc['installStartedAt'] - 1),
+            lambda ipc, shell, row: ipc.update(installCompletedAt=row['steps'][6]['startedAt'] + 1),
+            lambda ipc, shell, row: ipc.update(stopStartedAt=row['steps'][-1]['completedAt'] - 1),
+            lambda ipc, shell, row: ipc.update(stopCompletedAt=ipc['stopStartedAt'] - 1),
+            lambda ipc, shell, row: row['pause'].update(startedAt=row['steps'][7]['completedAt'] - 1),
+            lambda ipc, shell, row: row['pause'].update(completedAt=row['steps'][8]['startedAt'] + 1),
+            lambda ipc, shell, row: shell['samples'][0].update(at=shell['startedAt'] - 1),
+            lambda ipc, shell, row: shell['samples'][-1].update(at=shell['finishedAt'] + 1),
+            lambda ipc, shell, row: shell['samples'][2].update(at=shell['samples'][1]['at'] - 1),
+        ]
+        for field in ('installStartedAt', 'installCompletedAt', 'stopStartedAt', 'stopCompletedAt'):
+            changes.extend([lambda ipc, shell, row, key=field: ipc.pop(key),
+                            lambda ipc, shell, row, key=field: ipc.update({key: True})])
+        for index, change in enumerate(changes):
+            proof, inputs = typing_fixture()
+            row = proof['cases'][0]
+            change(row['visibilityIPC'], row['visibility'], row)
+            with self.subTest(index=index), self.assertRaises(ValueError):
+                self.verify_typing(proof, inputs)
+        proof, inputs = typing_fixture()
+        first, second = proof['cases']
+        second['visibility']['observerId'] = second['visibilityIPC']['observerId'] = first['visibility']['observerId']
+        with self.assertRaisesRegex(ValueError, 'observer identity'):
+            self.verify_typing(proof, inputs)
+        proof, inputs = typing_fixture()
+        shell = proof['cases'][0]['visibility']
+        for sample, delta in zip(shell['samples'], [0, 1, 318, 319]):
+            sample['at'] = shell['startedAt'] + delta
+        with self.assertRaisesRegex(ValueError, 'shell interval'):
+            self.verify_typing(proof, inputs)
 
     def test_typed_reader_rejects_incorrect_or_missing_code_and_native_effect(self):
         changes = []

@@ -349,6 +349,7 @@ def validate_typing(value, pid, page_id, wc_id, shell_inputs, geometry):
     need([(row.get('theme'), row.get('kind'), row.get('selector')) for row in cases]
          == [('dark', 'textarea', '#typing-control'), ('light', 'contenteditable', '#typing-editable')],
          'native typing must cover the actual textarea and editable field')
+    observer_ids = set()
     for row in cases:
         need(row.get('passed') is True, 'native typing case did not finish')
         selector = row['selector']
@@ -420,11 +421,32 @@ def validate_typing(value, pid, page_id, wc_id, shell_inputs, geometry):
         need(visibility.get('schema') == 1 and visibility.get('limit') == 1024 and visibility.get('overflow') is False
              and type(visibility.get('frames')) is int and visibility['frames'] >= 2
              and type(visibility.get('startedAt')) is int and type(visibility.get('finishedAt')) is int
-             and visibility['startedAt'] <= pause['startedAt'] < pause['completedAt'] <= visibility['finishedAt']
-             and steps[5]['completedAt'] <= visibility['startedAt'] <= steps[6]['startedAt']
-             and steps[-1]['completedAt'] <= visibility['finishedAt']
              and 2 < len(samples) <= 1024 and samples[0].get('kind') == 'start' and samples[-1].get('kind') == 'stop',
              'continuous native typing visibility trace is incomplete')
+        if support.VERSION == '6.0.65':
+            # Main awaits installation before the next key, and stops the same shell observer only
+            # after the final key. Its two IPC brackets never compare Date.now() across processes.
+            ipc = row.get('visibilityIPC')
+            need(type(ipc) is dict and isinstance(ipc.get('observerId'), str)
+                 and re.fullmatch(r'[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}', ipc['observerId'])
+                 and ipc['observerId'] == visibility.get('observerId') and ipc['observerId'] not in observer_ids,
+                 'native typing visibility observer identity differs')
+            observer_ids.add(ipc['observerId'])
+            main = [steps[5]['completedAt'], ipc.get('installStartedAt'), ipc.get('installCompletedAt'),
+                    steps[6]['startedAt'], steps[6]['completedAt'], steps[7]['startedAt'], steps[7]['completedAt'],
+                    pause['startedAt'], pause['completedAt'], steps[8]['startedAt'], steps[8]['completedAt'],
+                    steps[9]['startedAt'], steps[9]['completedAt'], ipc.get('stopStartedAt'), ipc.get('stopCompletedAt')]
+            need(all(type(stamp) is int and 0 < stamp < 2**53 for stamp in main) and main == sorted(main),
+                 'native typing visibility main IPC chronology differs')
+            need(0 < visibility['startedAt'] < visibility['finishedAt'] < 2**53
+                 and type(samples[0].get('at')) is int and type(samples[-1].get('at')) is int
+                 and samples[-1]['at'] - samples[0]['at'] >= 320,
+                 'native typing visibility shell interval is too short')
+        else:
+            need(visibility['startedAt'] <= pause['startedAt'] < pause['completedAt'] <= visibility['finishedAt']
+                 and steps[5]['completedAt'] <= visibility['startedAt'] <= steps[6]['startedAt']
+                 and steps[-1]['completedAt'] <= visibility['finishedAt'],
+                 'continuous native typing visibility trace is incomplete')
         need(samples[0].get('token') == tokens[0] and samples[-1].get('token') == tokens[-1],
              'visibility trace does not span the full append sequence')
         need(Counter(sample.get('kind') for sample in samples)

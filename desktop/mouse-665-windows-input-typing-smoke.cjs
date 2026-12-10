@@ -7,10 +7,10 @@ const SAMPLE='ghbdtn vbh',REPLACEMENT='привет мир',LIMIT=1024,PAUSE=320
 const sleep=ms=>new Promise(resolve=>setTimeout(resolve,ms));
 
 // Serialized into the shell. Keep all dependencies local to this function.
-function observeTypingVisibility(limit){
+function observeTypingVisibility(limit,observerId){
  const bubble=document.querySelector('#input-correction-bubble');
  if(!bubble||globalThis.__mouse664Visibility)throw Error('Owned visibility observer unavailable');
- const proof={schema:1,limit,startedAt:Date.now(),frames:0,mutations:0,overflow:false,samples:[]};let frame=0,closed=false;
+ const proof={schema:1,limit,observerId,startedAt:Date.now(),frames:0,mutations:0,overflow:false,samples:[]};let frame=0,closed=false;
  const state=(kind,extra={})=>{
   const s=getComputedStyle(bubble),r=bubble.getBoundingClientRect(),p=MouseTest.inputLanguageUI.suggestion;
   const row={at:Date.now(),kind,hidden:bubble.hidden,connected:bubble.isConnected,
@@ -36,7 +36,7 @@ function observeTypingVisibility(limit){
  const tick=()=>{if(closed)return;proof.frames++;state('frame');frame=requestAnimationFrame(tick);};
  state('start');frame=requestAnimationFrame(tick);
  globalThis.__mouse664Visibility={stop:()=>{if(!closed){closed=true;cancelAnimationFrame(frame);mutations(observer.takeRecords());observer.disconnect();state('stop');proof.finishedAt=Date.now();}return proof;}};
- return true;
+ return proof.observerId;
 }
 
 // Serialized into the guest; the selector is an explicit argument.
@@ -131,11 +131,19 @@ module.exports=async function typingSmoke({win,wc,native,guest,js,until,dom,nati
      const raw=step.after.value,translated=mappedTypingReplacement(kind,index,raw);
      const current=await until(async()=>{const value=await snapshot(selector),p=value.shell.suggestion;if(!value.shell.visible||p?.original!==raw||p?.replacement!==translated||p?.token===token)return null;try{return geometry(value);}catch{return null;}},'fresh offer after native character '+index);
      assert.equal(current.guest.value,raw);assert.equal(current.guest.focused,true);token=current.shell.suggestion.token;row.checkpoints.push({index,snapshot:current});
-     if(index===5)await js('('+observeTypingVisibility.toString()+')('+LIMIT+')');
+     if(index===5){
+      // Main brackets the two existing shell calls. Keep every raw shell timestamp in its own clock.
+      const observerId=require('node:crypto').randomUUID(),install='('+observeTypingVisibility.toString()+')('+LIMIT+','+JSON.stringify(observerId)+')';
+      const ipc=row.visibilityIPC={installStartedAt:Date.now()};
+      ipc.observerId=await js(install);ipc.installCompletedAt=Date.now();
+      assert.equal(ipc.observerId,observerId);
+     }
      if(index===7){const startedAt=Date.now();await sleep(PAUSE);const after=geometry(await snapshot(selector));assert.equal(after.shell.suggestion.token,token);assert.equal(after.shell.suggestion.original,raw);assert.equal(after.shell.suggestion.replacement,translated);assert.equal(after.guest.value,raw);row.pause={startedAt,completedAt:Date.now(),snapshot:after};}
     }
    }
-   row.visibility=await js('(()=>{const value=__mouse664Visibility.stop();delete globalThis.__mouse664Visibility;return value})()');validateVisibility(row.visibility);
+   const ipc=row.visibilityIPC;ipc.stopStartedAt=Date.now();
+   row.visibility=await js('(()=>{const value=__mouse664Visibility.stop();delete globalThis.__mouse664Visibility;return value})()');
+   ipc.stopCompletedAt=Date.now();assert.equal(row.visibility.observerId,ipc.observerId);validateVisibility(row.visibility);
    const replacement=mappedTypingReplacement(kind,SAMPLE.length-1,previous);
    row.apply=await click('[data-input-correction=accept]');await until(()=>dom(selector).then(value=>value.value===replacement),'native Apply after typed continuation');await hidden();row.accepted=await dom(selector);assert.equal(row.accepted.value,replacement);row.passed=true;
   }finally{
