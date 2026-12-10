@@ -88,7 +88,7 @@ test('Home empty capacity never promotes background windows and a full room does
 const home65=require('./mouse-665-home-smoke.cjs').fixtures,{nativeHitTarget}=require('./mouse-smoke-hit-target.cjs');
 // Portable DOM doubles execute the exact serialized observer. They do not
 // represent native input; installed receipts still require actual CGEvent.
-function observedHomeDrag({kind='room',retarget=false,covered=false,coalesced=false}={}){
+function observedHomeDrag({kind='room',retarget=false,covered=false,coalesced=false,manual=false}={}){
  const from='.desk-tab-chip[data-tab="source-tab"] .desk-chip-select',to=kind==='room'?'[data-desk="desk-1"]':'.desk-tab-chip[data-tab="destination-tab"] .desk-chip-select';
  const listeners=new Map(),style={display:'block',visibility:'visible',opacity:'1',pointerEvents:'auto',overflowX:'visible',overflowY:'visible'};
  let clock=1000,captured=false,pendingCapture=null;const document={defaultView:{innerWidth:1024,innerHeight:678,getComputedStyle:()=>style},
@@ -96,19 +96,19 @@ function observedHomeDrag({kind='room',retarget=false,covered=false,coalesced=fa
   removeEventListener(type,fn){const rows=listeners.get(type)||[],index=rows.findIndex(row=>row.fn===fn);assert.ok(index>=0);rows.splice(index,1);if(!rows.length)listeners.delete(type);}};
  function element(tag,box,dataset={},parent=null){const node={tagName:tag,dataset,parentElement:parent,ownerDocument:document,isConnected:true,disabled:false,clientLeft:0,clientTop:0,clientWidth:box.width,clientHeight:box.height,style:{},classList:{add(){},remove(){}},
   getBoundingClientRect(){return{...box,left:box.x,top:box.y,right:box.x+box.width,bottom:box.y+box.height};},getClientRects(){return[this.getBoundingClientRect()];},
-  matches(){return false;},closest(selector){for(let current=this;current;current=current.parentElement){if(selector==='.desk-tab-chip[data-tab]'&&current.dataset.tab)return current;if(['.desktop-card[data-desk]','.desktop-card'].includes(selector)&&current.dataset.desk)return current;}return null;},
-  contains(other){for(let current=other;current;current=current.parentElement)if(current===this)return true;return false;},hasPointerCapture(id){assert.equal(id,7);return this===owner&&captured;},
+  matches(){return manual;},closest(selector){for(let current=this;current;current=current.parentElement){if(selector==='.desk-tab-chip[data-tab]'&&current.dataset.tab)return current;if(['.desktop-card[data-desk]','.desktop-card'].includes(selector)&&current.dataset.desk)return current;}return null;},
+  contains(other){for(let current=other;current;current=current.parentElement)if(current===this)return true;return false;},hasPointerCapture(id){if(!manual)assert.equal(id,7);return this===owner&&captured&&id===7;},
   setPointerCapture(id){assert.equal(this,owner);assert.equal(id,7);assert.equal(captured,false);captured=true;pendingCapture='gotpointercapture';},
   releasePointerCapture(id){assert.equal(this,owner);assert.equal(id,7);assert.equal(captured,true);captured=false;pendingCapture='lostpointercapture';},
   cloneNode(){return element('DIV',box,{...dataset});},removeAttribute(name){if(name==='data-tab')delete this.dataset.tab;},setAttribute(){},remove(){this.isConnected=false;}};return node;}
  const sourceBounds=coalesced?{x:252.25,y:339.5,width:64.125,height:22}:{x:200,y:338,width:168,height:26},destinationBounds=kind==='room'?{x:251,y:418,width:168,height:134.890625}:{x:40,y:338,width:132,height:26};
  const owner=element('DIV',sourceBounds,{tab:'source-tab'}),source=element('BUTTON',sourceBounds,{},owner),destinationOwner=element(kind==='room'?'ARTICLE':'DIV',destinationBounds,kind==='room'?{desk:'desk-1'}:{tab:'destination-tab'}),destination=kind==='room'?destinationOwner:element('BUTTON',destinationBounds,{},destinationOwner),destinationChild=element('SPAN',destinationBounds,{},destination),foreign=element('DIV',{x:0,y:0,width:1024,height:678});
  const inside=(x,y,box)=>x>=box.x&&x<box.x+box.width&&y>=box.y&&y<box.y+box.height;
- document.querySelector=selector=>selector===from?source:selector===to?destination:null;document.querySelectorAll=selector=>document.querySelector(selector)?[document.querySelector(selector)]:[];
+ let ghost;document.querySelector=selector=>selector===from?source:selector===to?destination:selector==='.desk-chip-ghost'&&ghost?.isConnected?ghost:null;document.querySelectorAll=selector=>document.querySelector(selector)?[document.querySelector(selector)]:[];
  let cover=false;document.elementFromPoint=(x,y)=>inside(x,y,destinationBounds)?(cover?foreign:destinationChild):inside(x,y,sourceBounds)?source:foreign;
- const tray=element('DIALOG',{x:0,y:0,width:1024,height:678});tray.append=()=>{};
+ const tray=element('DIALOG',{x:0,y:0,width:1024,height:678});tray.append=node=>{ghost=node;};
  const peekRow=element('DIV',{x:0,y:338,width:950,height:26}),changes=[];
- const context=vm.createContext({document,window:{addEventListener(){}},getComputedStyle:()=>style,Date:{now:()=>++clock},performance:{now:()=>clock},
+ const context=vm.createContext({document,window:{addEventListener(){}},getComputedStyle:()=>style,Date:{now:()=>manual?clock:++clock},performance:{now:()=>clock},
   tray,peek:{querySelector:()=>peekRow},peekId:'desk-5',chipDrag:null,suppressChipClick:0,changeTabs:(kind,args)=>changes.push({kind,args})});
  // Execute the shipped threshold, capture and release handlers. The observer
  // remains the production document-capture listener; native acceptance is separate.
@@ -118,10 +118,11 @@ function observedHomeDrag({kind='room',retarget=false,covered=false,coalesced=fa
  const row={from,to,source:'CGEvent',pid:26884,...JSON.parse(JSON.stringify(observed)),contentBounds:{x:0,y:30,width:1024,height:678},zoom:1,posted:[]},a={x:row.points.a.x,y:row.points.a.y+30},b={x:row.points.b.x,y:row.points.b.y+30};
  const dispatch=(type,event,capture)=>{for(const listener of listeners.get(type)||[])if(listener.capture===capture)listener.fn(event);};
  const flushCapture=()=>{if(!pendingCapture)return;const type=pendingCapture;pendingCapture=null;const event={type,target:owner,isTrusted:true,pointerId:7};dispatch(type,event,true);dispatch(type,event,false);};
- const emit=(type,point,buttons,button)=>{
-  flushCapture();const target=captured?owner:document.elementFromPoint(point.x,point.y),event={type,target,isTrusted:true,pointerId:7,pointerType:'mouse',isPrimary:true,buttons,button,clientX:point.x,clientY:point.y,preventDefault(){}};
+ const emit=(type,point,buttons,button,overrides={})=>{
+  flushCapture();const target=captured?owner:document.elementFromPoint(point.x,point.y),event={type,target,isTrusted:true,pointerId:7,pointerType:'mouse',isPrimary:true,buttons,button,clientX:point.x,clientY:point.y,preventDefault(){},...overrides};
   dispatch(type,event,true);if(type==='pointerdown')context.beginChipDrag(event,'source-tab','desk-5',owner);dispatch(type,event,false);
  };
+ if(manual)return{context,row,owner,source,destination,document,emit,flushCapture,changes,get clock(){return clock;},advance(ms){clock+=ms;},releaseCapture(){if(captured)owner.releasePointerCapture(7);flushCapture();}};
  emit('pointermove',row.points.a,0,-1);emit('pointerdown',row.points.a,1,0);
  for(let index=0;index<18;index++){const fraction=Math.min(index,16)/16,post={x:Math.round(a.x+(b.x-a.x)*fraction),y:Math.round(a.y+(b.y-a.y)*fraction),phase:index===0?0:index===17?2:1,posted:true};row.posted.push(post);
   if(index>=1&&index<=16&&!(coalesced&&index===1))emit('pointermove',{x:post.x,y:post.y-30},1,-1);}
@@ -189,4 +190,85 @@ test('Home post-release capture loss may observe the transferred chip already re
  const row=observedHomeDrag({coalesced:true}),lost=row.captureEvents.at(-1),up=row.events.find(event=>event.type==='pointerup');
  assert.equal(lost.type,'lostpointercapture');assert.ok(lost.at>up.at);lost.source=false;lost.sourceConnected=false;
  home65.assertHomeDrag(row,26884);lost.at=up.at-1;assert.throws(()=>home65.assertHomeDrag(row,26884),/pressed capture owner/);
+});
+
+// Run the shipped nested producer, serialized DOM observer and product drag
+// handlers with controlled native delivery. The delayed final native event is
+// not delivered just because testMouse returned or the 25ms sleep completed.
+function homeDragProducer(options={}){
+ const dom=observedHomeDrag({manual:true,coalesced:true}),body=fs.readFileSync(process.env.MOUSE_TEST_HOME_DRAG_SOURCE||path.join(__dirname,'mouse-665-home-smoke.cjs'),'utf8'),
+  observerStart=body.indexOf('function observeHomeDrag('),observerEnd=body.indexOf('module.exports=async function homeSmoke',observerStart),
+  dragStart=body.indexOf(' async function drag(from,to){'),dragEnd=body.indexOf('\n let failure;',dragStart),
+  ui=fs.readFileSync(path.join(__dirname,'mouse-665-ui-smoke.cjs'),'utf8'),untilStart=ui.indexOf(' const until=async('),untilEnd=ui.indexOf('\n const js=',untilStart);
+ assert.ok(observerStart>=0&&observerEnd>observerStart&&dragStart>=0&&dragEnd>dragStart&&untilStart>=0&&untilEnd>untilStart);
+ const calls=[],sleeps=[],facts={drags:[]};let pending,dragPosts=0,heldAt=null,upBeforeHeld=null,upCalls=0,pointerCalls=0;
+ const plain=value=>value===undefined?undefined:JSON.parse(JSON.stringify(value)),css=point=>({x:point.x,y:point.y-30});
+ function deliverFinal(buttons){
+  if(!pending)return;const point=pending.point;pending=null;
+  if(buttons===0)dom.releaseCapture();
+  dom.emit('pointermove',options.wrongEndpoint?{x:point.x-1,y:point.y}:point,buttons,-1,options.eventOverrides);
+  if(buttons===1){heldAt=dom.clock;options.mutateEndpoint?.(dom);}
+ }
+ const js=async script=>{
+  if(script.startsWith('__mouse662HomeDrag.heldEndpoint(')&&pending&&!options.neverEndpoint&&dom.clock>=pending.due)deliverFinal(1);
+  const result=await vm.runInContext(script,dom.context);
+  if(script.startsWith('__mouse662HomeDrag.heldEndpoint(')&&result.ready&&options.lateEndpointReply)dom.advance(options.lateEndpointReply);
+  return plain(result);
+ };
+ const nativeInput={
+  testPointer(x,y){pointerCalls++;dom.emit('pointermove',css({x,y}),0,-1);return{postAccess:true,warpResult:0};},
+  testMouse(x,y,phase){
+   calls.push({x,y,phase,at:dom.clock});const point=css({x,y});
+   if(phase===0)dom.emit('pointerdown',point,1,0);
+   else if(phase===1){dragPosts++;if(dragPosts===16)pending={point,due:dom.clock+(options.endpointDelay??75)};else if(dragPosts!==5)dom.emit('pointermove',point,1,-1);}
+   else{
+    upCalls++;upBeforeHeld=heldAt===null;if(options.upError)throw Error('controlled native up failure');
+    // Counterexample to the old producer: the queued final move can be read
+    // after release, with current buttons=0, before the pointerup callback.
+    if(pending&&!options.neverEndpoint)deliverFinal(0);
+    if(!options.neverRelease){dom.emit('pointerup',point,0,0);dom.flushCapture();}else dom.releaseCapture();
+   }
+   return true;
+  }
+ };
+ const context=vm.createContext({assert,Date:{now:()=>dom.clock},process:{pid:26884},facts,driver:{nativeClickPresentation:async()=>({ready:true,signature:'same-owned-source'})},
+  win:{getContentBounds:()=>({x:0,y:30,width:1024,height:678}),webContents:{getZoomFactor:()=>1}},browser:{},js,nativeInput,hit:nativeHitTarget,
+  sleep:async ms=>{sleeps.push(ms);dom.advance(ms);}});
+ vm.runInContext(ui.slice(untilStart,untilEnd)+'\n'+body.slice(observerStart,observerEnd),context);
+ const drag=vm.runInContext('('+body.slice(dragStart,dragEnd)+')',context);
+ return{run:()=>drag(dom.row.from,dom.row.to),get row(){return plain(facts.drags[0]);},get clock(){return dom.clock;},get disposed(){return !dom.context.__mouse662HomeDrag;},
+  summary:()=>({calls:plain(calls),pointerCalls,upCalls,heldAt,upBeforeHeld,sleeps:plain(sleeps),boundary:plain(facts.drags[0]?.releaseBoundary),events:plain(facts.drags[0]?.events)})};
+}
+function assertOneHomeDragInput(f){
+ const summary=f.summary(),row=f.row;assert.equal(summary.pointerCalls,1);assert.equal(summary.upCalls,1);assert.equal(summary.calls.length,18);
+ assert.deepEqual(summary.calls.map(value=>value.phase),[0,...Array(16).fill(1),2]);assert.equal(summary.sleeps.filter(ms=>ms===25).length,16);
+ const native=point=>({x:Math.round(row.contentBounds.x+point.x*row.zoom),y:Math.round(row.contentBounds.y+point.y*row.zoom)}),a=native(row.points.a),b=native(row.points.b);
+ summary.calls.forEach((call,index)=>{const fraction=Math.min(index,16)/16;assert.equal(call.x,Math.round(a.x+(b.x-a.x)*fraction));assert.equal(call.y,Math.round(a.y+(b.y-a.y)*fraction));});
+ assert.equal(f.disposed,true,'The actual observer is disposed even after refusal');return summary;
+}
+test('Home producer waits for its actual held endpoint before the one release',async t=>{
+ const f=homeDragProducer();
+ try{await f.run();}finally{const s=f.summary();t.diagnostic(JSON.stringify({nativePosts:s.calls.length,upCalls:s.upCalls,upBeforeHeld:s.upBeforeHeld,heldAt:s.heldAt,lastBeforeUp:s.events?.at(-2),releaseBoundary:s.boundary}));}
+ const summary=assertOneHomeDragInput(f),row=f.row;assert.equal(summary.upBeforeHeld,false);assert.ok(summary.calls.at(-1).at>=summary.heldAt);
+ assert.equal(row.releaseBoundary.lastEndpoint.ready,true);assert.equal(row.releaseBoundary.lastEndpoint.event.buttons,1);assert.equal(row.releaseBoundary.lastEndpoint.event.captured,true);
+ assert.ok(row.events.filter(event=>event.type==='pointermove'&&event.buttons===1).length<16,'Native delivery may coalesce intermediate moves');
+ assert.equal(row.releaseBoundary.deadline-row.releaseBoundary.startedAt,15000);home65.assertHomeDrag(row,26884);
+});
+test('Home held endpoint refuses stale or foreign evidence and still cleans up once in the original budget',async()=>{
+ const changes=[
+  {neverEndpoint:true},{wrongEndpoint:true},{eventOverrides:{isTrusted:false}},{eventOverrides:{pointerId:8}},
+  {eventOverrides:{buttons:0}},{eventOverrides:{pointerType:'touch'}},{eventOverrides:{isPrimary:false}},
+  {mutateEndpoint:dom=>{dom.owner.isConnected=false;}},
+  {mutateEndpoint:dom=>{const original=dom.document.querySelectorAll;dom.document.querySelectorAll=selector=>selector===dom.row.from?[dom.source,dom.source]:original(selector);}},
+  {mutateEndpoint:dom=>dom.releaseCapture()},
+  {mutateEndpoint:dom=>{dom.context.__mouse662HomeDrag.events.push({...dom.context.__mouse662HomeDrag.events.at(-1),x:0});}},
+ ];
+ for(const options of changes){const f=homeDragProducer(options);await assert.rejects(f.run(),/Home delivered held drag endpoint/);const summary=assertOneHomeDragInput(f);assert.equal(f.clock,f.row.releaseBoundary.deadline);assert.equal(f.row.releaseBoundary.budgetMs,15000);assert.equal(summary.boundary.heldAt,undefined);}
+});
+test('Home endpoint and release share one deadline including late replies and cleanup failures',async()=>{
+ const late=homeDragProducer({lateEndpointReply:15000});await assert.rejects(late.run(),/Home delivered held drag endpoint/);assertOneHomeDragInput(late);assert.equal(late.row.releaseBoundary.heldAt,undefined);assert.ok(late.clock>=late.row.releaseBoundary.deadline);
+ const release=homeDragProducer({endpointDelay:10025,neverRelease:true});await assert.rejects(release.run(),/Home trusted drag release/);const summary=assertOneHomeDragInput(release);
+ assert.equal(release.clock,release.row.releaseBoundary.deadline);assert.ok(summary.calls.at(-1).at>release.row.releaseBoundary.startedAt+9000);assert.ok(summary.calls.at(-1).at<release.row.releaseBoundary.deadline);assert.equal(summary.upBeforeHeld,false);
+ const cleanup=homeDragProducer({neverEndpoint:true,upError:true});await assert.rejects(cleanup.run(),/Home delivered held drag endpoint/);const failed=assertOneHomeDragInput(cleanup);
+ assert.equal(failed.boundary.releaseFailure.message,'controlled native up failure');assert.equal(cleanup.clock,cleanup.row.releaseBoundary.deadline);
 });
