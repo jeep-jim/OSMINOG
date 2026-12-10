@@ -83,6 +83,25 @@ test('actual Windows addon rejects malformed or foreign owner handles before sho
  assert.throws(()=>native.testColorSamplerState(foreign));
 });
 
+test('Windows65 binds a single picker action to Win32 even when the JS clock is four milliseconds behind',()=>{
+ const {postPickerInput,finishedState}=require('./mouse-665-windows-color-smoke.cjs').fixtures;
+ const baseline={pid:12,threadId:34,owner:'100',ownerBounds:{x:0,y:0,width:800,height:600},requestSerial:5,completedSerial:5,at:100};
+ const point={x:900,y:200},dipPoint={x:450,y:100},before={...baseline,schema:1,source:'Win32/GDI',coordinateSpace:'physical-screen-pixels',active:true,ready:true,popupExists:true,popupVisible:true,
+  popup:'200',foreground:'200',captureWindow:'200',requestSerial:6,snapshotBounds:{x:0,y:0,width:1280,height:900},popupBounds:{x:0,y:0,width:1280,height:900},snapshotBytes:1280*900*4,
+  paints:1,snapshotAt:101,presentedAt:102,at:110,pointer:point,samplePoint:point,sampleHex:'#397AC5',mouseDowns:0,mouseUps:0,escapeKeys:0};
+ for(const disposition of ['selected','cancelled']){
+  const clicks=[],select=disposition==='selected',input={testClick:(x,y)=>!!clicks.push([x,y]),testKey:key=>!!clicks.push(key)};
+  const run=delta=>postPickerInput({inspect:()=>({...before,at:111,...delta}),input,baseline,before,disposition,point,dipPoint});
+  for(const delta of [{at:109},{captureWindow:'0'},{popupVisible:false},{sampleHex:'#FFFFFF'}])assert.throws(()=>run(delta));
+  assert.deepEqual(clicks,[]);
+  const result=run({});assert.deepEqual(clicks,[select?[450,100]:'ESC']);assert.equal(result.at,111);
+  const after={...before,active:false,ready:false,popupExists:false,popupVisible:false,captureWindow:'0',foreground:'100',completedSerial:6,disposition,
+   completedAt:130,settledAt:131,at:132,reason:select?'left-button-up':'escape',mouseDowns:+select,mouseUps:+select,escapeKeys:+!select};
+  assert.equal(finishedState(after,before,disposition,before.at-4),false);
+  assert.equal(finishedState(after,before,disposition,result.at),true);
+ }
+});
+
 test('installed driver refuses input before actual popup/capture/physical-point observation and rejects stale completions',()=>{
  const {activeState,finishedState}=require('./mouse-664-windows-color-smoke.cjs').fixtures;
  const baseline={pid:12,threadId:34,owner:'100',ownerBounds:{x:0,y:0,width:800,height:600},requestSerial:5,completedSerial:5,at:100};

@@ -32,6 +32,17 @@ function activeState(value,baseline,point){
   &&value.paints>0&&value.snapshotAt>=baseline.at&&value.presentedAt>=value.snapshotAt&&value.at>=value.presentedAt
   &&(!point||(same(value.pointer,point)&&same(value.samplePoint,point)));
 }
+// Use the same live Win32 clock as snapshotAt/completedAt. Date.now in
+// Electron may lag the native pre-input observation by several milliseconds.
+function postPickerInput({inspect,input,baseline,before,disposition,point,dipPoint}){
+ assert.ok(disposition==='selected'||disposition==='cancelled');
+ const current=inspect();
+ assert.ok(activeState(current,baseline,point)&&current.at>=before.at,'Picker must still own capture at the native input boundary');
+ for(const key of ['popup','snapshotAt','presentedAt','sampleHex','requestSerial'])assert.equal(current[key],before[key]);
+ const select=disposition==='selected';
+ return{source:'User32',kind:select?'click':'ESC',point:select?point:null,at:current.at,
+  posted:select?input.testClick(dipPoint.x,dipPoint.y):input.testKey('ESC')};
+}
 function finishedState(value,before,disposition,inputAt=before.at){
  return value?.active===false&&value.ready===false&&value.popup===before.popup&&value.popupExists===false&&value.popupVisible===false&&value.captureWindow!==before.popup&&value.foreground===value.owner
   &&value.owner===before.owner&&value.pid===before.pid&&value.threadId===before.threadId&&same(value.ownerBounds,before.ownerBounds)&&value.requestSerial===before.requestSerial&&value.completedSerial===before.requestSerial
@@ -99,7 +110,7 @@ module.exports=async function colorSmoke(ctx){
   assert.deepEqual(size,{width:displayPhysical.width,height:displayPhysical.height});const crop={x:bounds.x-displayPhysical.x,y:bounds.y-displayPhysical.y,width:bounds.width,height:bounds.height};
   assert.ok(crop.x>=0&&crop.y>=0&&crop.width>0&&crop.height>0&&crop.x+crop.width<=size.width&&crop.y+crop.height<=size.height);
   const image=nativeImage.createFromBuffer(source).crop(crop),bytes=image.toPNG({scaleFactor:1});assert.equal(bytes.readUInt32BE(16),crop.width);assert.equal(bytes.readUInt32BE(20),crop.height);
-  const row={name:'mouse-665-windows-colors-'+name+'.png',size:bytes.length,sha256:hash(bytes),source:'Windows desktopCapturer screen crop',backend:frame.backend,pid:process.pid,at:Date.now(),bounds:region,physicalBounds:bounds,
+  const row={name:'mouse-665-windows-colors-'+name+'.png',size:bytes.length,sha256:hash(bytes),source:'Windows desktopCapturer screen crop',backend:frame.backend,pid:process.pid,at:inspect().at,bounds:region,physicalBounds:bounds,
    display:{id:display.id,bounds:display.bounds,scaleFactor:display.scaleFactor,physicalBounds:displayPhysical},sourcePixelSize:size,sourceSha256:hash(source),cropPixels:crop,width:crop.width,height:crop.height};
   await fs.writeFile(path.join(output,row.name),bytes);report.captures.push(row);await save();return{row,image};
  };
@@ -126,12 +137,12 @@ module.exports=async function colorSmoke(ctx){
    for(const disposition of ['selected','cancelled']){
     const row=current[disposition]={baseline:await observe(),passed:false};assert.equal(row.baseline.native.active,false);row.open=await click(pickSelector);
     row.shown=await until(()=>{const value=inspect();row.lastObserved=value;return activeState(value,row.baseline.native)?value:null;},'native fullscreen picker shown');
-    row.pointer={source:'User32',point,dipPoint,at:Date.now(),result:input.testPointer(dipPoint.x,dipPoint.y)};assert.equal(row.pointer.result.postAccess,true);assert.equal(row.pointer.result.warpResult,0);
+    row.pointer={source:'User32',point,dipPoint,at:inspect().at,result:input.testPointer(dipPoint.x,dipPoint.y)};assert.equal(row.pointer.result.postAccess,true);assert.equal(row.pointer.result.warpResult,0);
     await until(()=>{const value=inspect();row.lastObserved=value;return activeState(value,row.baseline.native,point)?value:null;},'native picker observes external physical point');
     row.image=(await capture(theme+'-'+(disposition==='selected'?'select':'cancel'),externalBounds)).row;row.before=await observe();assert.ok(activeState(row.before.native,row.baseline.native,point));
     assert.equal(row.before.native.sampleHex,current.expectedHex);assert.ok(contains(externalPhysical,{x:row.before.native.loupeBounds.x,y:row.before.native.loupeBounds.y})&&contains(externalPhysical,{x:row.before.native.loupeBounds.x+row.before.native.loupeBounds.width-1,y:row.before.native.loupeBounds.y+row.before.native.loupeBounds.height-1}));
     pendingSettings(row.baseline.settings,row.before.settings,disposition==='selected');preserve(row.baseline.grid,row.before.grid);await save();
-    row.input={source:'User32',kind:disposition==='selected'?'click':'ESC',point:disposition==='selected'?point:null,at:Date.now(),posted:disposition==='selected'?input.testClick(dipPoint.x,dipPoint.y):input.testKey('ESC')};assert.equal(row.input.posted,true);
+    row.input=postPickerInput({inspect,input,baseline:row.baseline.native,before:row.before.native,disposition,point,dipPoint});assert.equal(row.input.posted,true);
     row.after=await until(async()=>{const value=await observe();row.lastObserved=value;return finishedState(value.native,row.before.native,disposition,row.input.at)&&value.settings.picking===false?value:null;},'native '+disposition+' callback, popup and capture release');
     preserve(row.baseline.grid,row.after.grid);restoredSettings(row.baseline.settings,row.after.settings,theme,disposition==='selected'?current.expectedHex:null);
     row.externalClicks=await fixture.webContents.executeJavaScript('colorFixtureClicks');assert.deepEqual(row.externalClicks,[],'The sampled external window never receives the selection click');row.passed=true;await save();
@@ -171,4 +182,4 @@ module.exports=async function colorSmoke(ctx){
  }
  report.passed=true;await save();return report;
 };
-module.exports.fixtures={FILES,configValid,activeState,finishedState,pendingSettings,restoredSettings,contains,disjoint};
+module.exports.fixtures={FILES,configValid,activeState,postPickerInput,finishedState,pendingSettings,restoredSettings,contains,disjoint};

@@ -88,8 +88,8 @@ jobs:
       max-parallel: 3
       matrix:
         # Prove post-exit owner inventory and the separate signed-in migration on isolated installations.
-        # Signed upgrade passed in isolation; full gates still exercise it on both machines.
-        phase: [owner, tools]
+        # Account migration and owner restore passed in isolation and remain required in full gates.
+        phase: [tools]
     runs-on: windows-2022
     timeout-minutes: 40
     defaults:
