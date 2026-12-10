@@ -723,3 +723,8 @@ Publication root verified 33ebb2dbc2a8d76b541f4619d18e6ca16240a5af, only T=0x54 
 ## Single b78caac1 installed diagnostic confirmed
 
 Publication root confirms single isolated validation of exact b78caac1 by the existing collector, with the passive pair already in that tree. No competing activation or need for another parent. Canonical Windows source still 588f0e44 pending this outcome. Mac57 native steps18/20/21 all SUCCESS, whole run completing.
+
+
+## Exact b78 coverage gap caught before activation
+
+No diagnostic activated on b78. Its input-smoke.cjs:100 four fixture IDs omit the actual failing #nested-message; read(selector).current would be null, event rows absent. Sole Windows author preparing direct b78 child adding only that fixed nonsecret textarea to passive observation, its regression and scope. No duplicate pair, broad logging or new waits. Use that direct child for canonical if accepted (already genuine 33ebb + Mac57 ancestry). b78 exact raw/tree peer f9a32dfd9fe87d432e55b59c56653e579e92cb6f; 8e88 raw/peer 735226fa41a47ce4f62d8276993a6bdd2cb4d331 / 38e76d59ebe7224e1e5d6280383368b80ac222e3.
