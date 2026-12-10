@@ -105,6 +105,48 @@ class Windows65WheelInput(unittest.TestCase):
 
 
 class Windows65RoomInput(unittest.TestCase):
+    def test_cover_is_classified_on_exact_refusal_never_in_place_of_it(self):
+        retained, api, dwm = driver.retained_driver(), Mock(), Mock()
+        target = {'schema': 1, 'pid': 11, 'hwnd': '6', 'clientBounds': {'x': 0, 'y': 0, 'width': 1000, 'height': 600}}
+        refusal = 'Visible window above Mouse overlaps the owned capture client'
+
+        def rect(hwnd, pointer):
+            pointer._obj.right, pointer._obj.bottom = 1000, 600
+            return 1
+
+        def identity(hwnd, pointer):
+            pointer._obj.value = 11 if hwnd == 6 else 39
+            return 1
+
+        api.GetWindowThreadProcessId.side_effect = identity
+        api.GetClientRect.side_effect = api.GetWindowRect.side_effect = rect
+        api.GetForegroundWindow.return_value = api.GetAncestor.return_value = 6
+        api.GetTopWindow.return_value = 4
+        api.GetWindow.side_effect = lambda hwnd, _: hwnd + 1
+        api.IsIconic.return_value = False
+        api.IsWindowVisible.side_effect = lambda hwnd: hwnd != 4
+        dwm.DwmGetWindowAttribute.return_value = 0
+        for name, marker in [('tooltips_class32', 'tooltip'), ('PrivateTestClass', 'other'), (None, None)]:
+            def lookup(hwnd, buf, _capacity):
+                self.assertEqual(hwnd, 5)
+                if not name:
+                    return 0
+                buf.value = name
+                return len(name)
+
+            api.GetClassNameW.side_effect = lookup
+            out, err = io.StringIO(), io.StringIO()
+            with (self.subTest(kind=marker), patch.object(driver, 'retained_driver', return_value=retained),
+                  patch.object(retained, 'user32', return_value=api), patch.object(ctypes, 'WinDLL', return_value=dwm, create=True),
+                  patch.dict(driver.os.environ, CI='true', MOUSE_TEST_PROFILE=str(Path.cwd()),
+                             MOUSE_664_WINDOWS_CAPTURE='1', MOUSE_665_RESTORED_OVERLAP='1'),
+                  patch('sys.stdout', out), patch('sys.stderr', err)):
+                with self.assertRaisesRegex(RuntimeError, '^' + refusal + '$'):
+                    driver.main(['--input', 'window-observe', driver.json.dumps(target)])
+                self.assertEqual(out.getvalue(), '')
+                self.assertEqual(err.getvalue(), 'MOUSE_665_COVER ' + marker + ' 0\n' if marker else '')
+                api.SendInput.assert_not_called()
+
     def test_welcome_posts_one_pair_only_to_the_foreground_owner_at_the_exact_point(self):
         spec = importlib.util.spec_from_file_location('welcome_retained', Path(__file__).with_name('mouse665-windows-retained.py'))
         retained = importlib.util.module_from_spec(spec)
