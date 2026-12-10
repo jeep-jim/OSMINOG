@@ -4,7 +4,7 @@ globalThis.createMouseCapture=({N,show,restore,locale,priority})=>{
  document.body.append(d);const $=s=>d.querySelector(s),c=$('#capture-canvas'),ctx=c.getContext('2d'),core=MouseCaptureCore,mac=N.platform==='darwin';
  if(mac)d.dataset.captureMac='true';
  let full,base,ops=[],undo=[],redo=[],current=null,start=null,tool='select',busy=false,opened=false,selected=-1,moving=null,exporting=false,session=0;
- let textEdit=null,textFocusTimer=0,picking=false,pickerSource=null,pickerPreviousTool='move',releasePriority=null;
+ let textEdit=null,textFocusTimer=0,picking=false,pickerSource=null,pickerPreviousTool='move',pickerStatus='',releasePriority=null;
  const release=()=>{const end=releasePriority;releasePriority=null;end?.();};
  let archiveId='';const archiveSave=document.createElement('button');archiveSave.id='capture-save-copy';archiveSave.type='button';archiveSave.textContent='Сохранить копию';archiveSave.hidden=true;$('#capture-save').before(archiveSave);
  const visualFeedback=createMouseCaptureFeedback({stage:$('.capture-stage'),locale});
@@ -25,7 +25,7 @@ globalThis.createMouseCapture=({N,show,restore,locale,priority})=>{
  const pos=e=>{const r=c.getBoundingClientRect();return{x:Math.max(0,Math.min(c.width,(e.clientX-r.x)*c.width/r.width)),y:Math.max(0,Math.min(c.height,(e.clientY-r.y)*c.height/r.height))};};
  c.onpointerdown=e=>{
   if(e.button!==0)return;e.preventDefault();closePalette();
-  if(mac&&picking){const p=pos(e),pixel=samplePixel(pickerSource,p);stopPicking();setColor(pixel.hex);c.focus();status('Цвет '+pixel.hex.toUpperCase());return;}
+  if(mac&&picking){const p=pos(e),pixel=samplePixel(pickerSource,p);stopPicking();setColor(pixel.hex);finishColorEdit();c.focus();status('Цвет '+pixel.hex.toUpperCase());return;}
   if(mac)finishText();c.focus();start=pos(e);
   if(mac&&tool==='text'){
    const hit=core.hit(ops,start,6*c.width/Math.max(1,c.clientWidth),measure);
@@ -61,7 +61,7 @@ globalThis.createMouseCapture=({N,show,restore,locale,priority})=>{
  c.addEventListener('pointerleave',()=>{if(mac&&!start)hideLens();});
  d.querySelectorAll('[data-tool]').forEach(b=>b.onclick=()=>{if(b.dataset.tool==='select')reset();else{selectTool(b.dataset.tool);if(tool==='text'&&!mac)$('#capture-text').focus();else c.focus();}});
  $('#capture-all').onclick=()=>crop({x:0,y:0,width:full.width,height:full.height});
- $('#capture-undo').onclick=()=>{if(mac)finishText();const change=undo.pop();if(change){redo.push(change);apply(change,false);}};$('#capture-redo').onclick=()=>{if(mac)finishText();const change=redo.pop();if(change){undo.push(change);apply(change,true);}};
+ $('#capture-undo').onclick=()=>{stopPicking();if(mac)finishText();const change=undo.pop();if(change){redo.push(change);apply(change,false);}};$('#capture-redo').onclick=()=>{stopPicking();if(mac)finishText();const change=redo.pop();if(change){undo.push(change);apply(change,true);}};
  const palette=$('#capture-palette'),color=$('#capture-color'),spectrum=$('#capture-spectrum'),thumb=$('#capture-spectrum-thumb'),hue=$('#capture-hue'),hex=$('#capture-hex'),colorError=$('#capture-color-error');
  let hsv={h:0,s:1,v:1},colorPointer=null,colorEdit=null;
  // The Mac editor keeps editing controls out of the bitmap. Pixel sampling
@@ -111,9 +111,17 @@ globalThis.createMouseCapture=({N,show,restore,locale,priority})=>{
   let left=e.clientX-r.left+pad,top=e.clientY-r.top+pad;if(left+w>r.width-6)left=e.clientX-r.left-w-pad;if(top+h>r.height-6)top=e.clientY-r.top-h-pad;
   lens.style.left=Math.max(6,Math.min(r.width-w-6,left))+'px';lens.style.top=Math.max(6,Math.min(r.height-h-6,top))+'px';
  }
- function stopPicking(){if(!picking)return;picking=false;pickerSource=null;d.dataset.picking='false';hideLens();tool=pickerPreviousTool;d.dataset.tool=tool;$('#capture-eyedropper')?.setAttribute('aria-pressed','false');}
+ function stopPicking(){
+  if(!picking)return;
+  picking=false;pickerSource=null;d.dataset.picking='false';hideLens();
+  tool=pickerPreviousTool;d.dataset.tool=tool;
+  $('#capture-eyedropper').setAttribute('aria-pressed','false');
+  status(pickerStatus);pickerStatus='';
+ }
  function startPicking(){
-  finishText();closePalette();if(!base)return;pickerPreviousTool=tool;picking=true;d.dataset.picking='true';
+  finishText();closePalette();if(!base||picking)return;
+  pickerStatus=$('#capture-status').textContent;pickerPreviousTool=tool;
+  picking=true;d.dataset.picking='true';
   pickerSource=document.createElement('canvas');pickerSource.width=c.width;pickerSource.height=c.height;const x=pickerSource.getContext('2d');x.drawImage(base,0,0);for(const op of ops)core.draw(x,op);
   $('#capture-eyedropper').setAttribute('aria-pressed','true');status('Пипетка · Нажмите на цвет снимка · Esc — отменить');c.focus();
  }
@@ -158,7 +166,7 @@ globalThis.createMouseCapture=({N,show,restore,locale,priority})=>{
  hex.oninput=()=>{hex.removeAttribute('aria-invalid');colorError.hidden=true;if(/^#?[0-9a-f]{6}$/i.test(hex.value.trim()))setColor(hex.value);};hex.onchange=commitHex;
  hex.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();e.stopPropagation();if(commitHex()){closePalette();c.focus();}}};
  function positionPalette(){if(palette.hidden)return;const r=color.getBoundingClientRect(),dr=d.getBoundingClientRect();palette.style.left=Math.max(8,Math.min(d.clientWidth-palette.offsetWidth-8,r.left-dr.left-d.clientLeft))+'px';palette.style.top=Math.max(8,Math.min(d.clientHeight-palette.offsetHeight-8,r.bottom-dr.top-d.clientTop+6))+'px';}
- if(mac)setupMacEditor();setColor('#32c76a');color.onclick=()=>{if(!palette.hidden){closePalette();return;}if((tool==='move'||mac&&ops[selected]?.tool==='text')&&ops[selected])setColor(ops[selected].color,undefined,false);palette.hidden=false;positionPalette();color.setAttribute('aria-expanded','true');spectrum.focus();};
+ if(mac)setupMacEditor();setColor('#32c76a');color.onclick=()=>{if(picking){stopPicking();c.focus();return;}if(!palette.hidden){closePalette();return;}if((tool==='move'||mac&&ops[selected]?.tool==='text')&&ops[selected])setColor(ops[selected].color,undefined,false);palette.hidden=false;positionPalette();color.setAttribute('aria-expanded','true');spectrum.focus();};
  window.addEventListener('resize',positionPalette);
  d.addEventListener('pointerdown',e=>{if(!palette.contains(e.target)&&!color.contains(e.target))closePalette();});
  async function exportImage(action){

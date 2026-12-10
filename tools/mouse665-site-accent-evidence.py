@@ -100,21 +100,21 @@ def validate_observation(ui, case):
     need(type(model.get('siteThemeColor')) is str and model['siteThemeColor'].lower() == (COLORS['theme'] if kind == 'theme' else ''), 'native theme priority differs')
     if 'epoch' in case:
         need(integer(case['epoch'], 1) and model['siteColorEpoch'] == case['epoch'], 'document epoch changed')
-    need(tab.get('source') == kind and tab.get('accentEpoch') == str(model['siteColorEpoch'])
-         and type(tab.get('surface')) is str and tab['surface'].lower() == COLORS[kind], 'selected tab provenance or actual CSS variable differs')
-    need(rgba(tab.get('backgroundRGBA')) == rgb(COLORS[kind])+[255] and tab.get('image') == 'none'
-         and number(tab.get('opacity')) and tab['opacity'] == 1, 'active site surface must be the actual opaque color')
-    need(tab.get('inkMode') in ('light', 'dark'), 'bounded foreground choice required')
-    ink = ([255]*3 if tab['inkMode'] == 'light' else [0]*3)+[255]
+    need(all(tab.get(key) is None for key in ('source', 'inkMode', 'accentEpoch'))
+         and all(tab.get(key) == '' for key in ('surface', 'ink', 'hover')), 'website paint leaked into the selected tab')
+    need(rgba(tab.get('backgroundRGBA')) == [0]*4 and re.fullmatch(r'linear-gradient[(].*50%.*1px.*', tab.get('image', ''))
+         and number(tab.get('opacity')) and tab['opacity'] == 1, 'active tab must keep the built-in neutral fade')
+    ink, surface = rgba(tab.get('themeInk')), rgba(tab.get('themeRGBA'))
+    need(ink[3] == surface[3] == 255 and all(surface[:3] != rgb(value) for value in COLORS.values()), 'neutral theme palette required')
     title, close = tab.get('title', {}), tab.get('close', {})
     need(rgba(tab.get('rgba')) == rgba(title.get('rgba')) == rgba(close.get('rgba')) == ink
          and number(title.get('opacity')) and title['opacity'] == 1 and title.get('visible') is True
-         and title.get('image') == 'none' and contrast(ink[:3], tab['backgroundRGBA'][:3]) >= 4.5, 'actual title foreground/contrast differs')
+         and title.get('image') == 'none' and contrast(ink[:3], surface[:3]) >= 4.5, 'actual title foreground/contrast differs')
     need(tab.get('hovered') is (state == 'close-hover') and close.get('hovered') is (state == 'close-hover')
          and close.get('disabled') is False, 'actual pointer/close state differs')
     if state == 'close-hover':
         need(number(close.get('opacity')) and close['opacity'] == 1 and close.get('visible') is True
-             and close.get('image') == 'none' and contrast(ink[:3], composite(rgba(close.get('backgroundRGBA')), tab['backgroundRGBA'])) >= 3,
+             and close.get('image') == 'none' and contrast(ink[:3], composite(rgba(close.get('backgroundRGBA')), surface)) >= 3,
              'hovered close glyph/backing contrast differs')
     inactive = [t for t in tabs if not t['active']]
     base = next((t for t in inactive if t['id'] != case['otherId']), other)
@@ -182,7 +182,12 @@ def verify_pixels(case, images, ui):
     for name, image in images.items():
         points = sample_points(tab, ui['viewport'], image['width'], image['height'])
         expected = [{'point': p, 'rgba': pixel(image, p['x'], p['y'])} for p in points]
-        need(proof['samples'].get(name) == expected and all(row['rgba'][3] == 255 and near(row['rgba'], rgb(COLORS[case['kind']])) for row in expected), 'actual native/shell opaque site color differs')
+        need(proof['samples'].get(name) == expected and
+             all((row['rgba'][3] == 255 or (name == 'reference' and ui.get('glassTop') == 'true')) and
+                 all(not near(row['rgba'], rgb(value)) for value in COLORS.values()) for row in expected),
+             'actual native/shell contains site color or differs from reported samples')
+        if ui.get('glassTop') != 'true':
+            need(near(expected[0]['rgba'], tab['themeRGBA']), 'neutral top stop differs from toolbar paint')
     native, reference = images['native'], images['reference']
     scale = {'referenceX': reference['width']/ui['viewport']['width'], 'referenceY': reference['height']/ui['viewport']['height'],
              'nativeX': native['width']/ui['viewport']['width'], 'nativeY': native['height']/ui['viewport']['height']}
@@ -216,7 +221,7 @@ def verify_pixels(case, images, ui):
     close = None
     if case['state'] == 'close-hover':
         control = tab['close']
-        bg = composite(control['backgroundRGBA'], tab['backgroundRGBA'])
+        bg = composite(control['backgroundRGBA'], tab['themeRGBA'])
         close = {'ink': 0, 'background': 0, 'missingInk': 0, 'missingBackground': 0}
         for a, b in samples(control['bounds']):
             if a[3] == 255 and near(a, control['rgba']):

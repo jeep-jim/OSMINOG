@@ -85,14 +85,25 @@ test('actual native theme ownership rejects replaced, crashed and destroyed tabs
  const replacement={...normal.t,siteThemeColor:'#BB2200'};normal.browser.tabs.set(normal.t.id,replacement);normal.wc.emit('did-change-theme-color',{},'#0011FF');normal.wc.emit('did-navigate',{},normal.wc.url);assert.equal(normal.t.siteColorPending,true);assert.equal(replacement.siteThemeColor,'#BB2200');
  privateView.wc.close();privateView.wc.emit('did-change-theme-color',{},'#FF0000');privateView.wc.emit('did-navigate',{},privateView.wc.url);assert.equal(privateView.t.siteColorPending,true);assert.equal(privateView.t.siteThemeColor,'');normal.browser.dispose();privateView.browser.dispose();
 });
-test('actual renderTabs paints only the selected classic/grid tab using its loaded icon and current native theme',async()=>{
- const f=rendererFixture([tab('a','#68CE25'),tab('b')]);f.renderTabs();const a=f.box('a'),b=f.box('b');assert.equal(a.dataset.siteAccent,'theme');assert.equal(a.style.getPropertyValue('--mouse-tab-site-surface'),'#68CE25');assert.equal(b.dataset.siteAccent,undefined);
- f.load(f.image('b'),'#D93025');assert.equal(f.image('b').dataset.siteColor,undefined,'The globe never supplies a site palette');
- for(const request of f.pending)request.resolve('data:image/png;base64,'+request.id);await tick();f.load(f.image('a'),'#D93025');f.load(f.image('b'),'#D93025');assert.equal(a.dataset.siteAccent,'theme');
- f.m.active='p2';f.renderTabs();assert.equal(a.dataset.siteAccent,undefined);assert.equal(a.style.getPropertyValue('--mouse-tab-site-surface'),'');assert.equal(b.dataset.siteAccent,'favicon');assert.equal(b.style.getPropertyValue('--mouse-tab-site-surface'),'#D93025');
- f.m.classicTabId='a';f.renderTabs();assert.equal(a.dataset.siteAccent,'theme');assert.equal(b.dataset.siteAccent,undefined);assert.equal(f.counts.layout,0);assert.equal(f.counts.bitmap,3,'One existing bitmap readback per actual load event');
- f.m.state.tabs[0].siteThemeColor='#FFFFFF';f.renderTabs();assert.equal(a.dataset.siteAccent,'favicon','A neutral body/theme does not hide the observed brand color');
- f.m.state.tabs[0].siteColorPending=true;f.renderTabs();assert.equal(a.dataset.siteAccent,undefined);
+test('actual classic and grid tabs keep their own neutral selection after metadata and icon changes',async()=>{
+ const f=rendererFixture([tab('a','#68CE25'),tab('b')]);f.renderTabs();
+ const neutral=selected=>{
+  for(const id of ['a','b']){
+   const item=f.box(id);
+   assert.equal(item.classList.contains('active'),id===selected);
+   for(const key of ['siteAccent','siteInk','siteAccentEpoch'])assert.equal(item.dataset[key],undefined);
+   for(const key of ['surface','hover','ink'])assert.equal(item.style.getPropertyValue('--mouse-tab-site-'+key),'');
+   assert.equal(f.image(id).dataset.siteColor,undefined);
+  }
+ };
+ neutral('a');f.load(f.image('b'),'#D93025');neutral('a');
+ for(const request of f.pending)request.resolve('data:image/png;base64,'+request.id);
+ await tick();f.load(f.image('a'),'#D93025');f.load(f.image('b'),'#D93025');neutral('a');
+ f.m.active='p2';f.renderTabs();neutral('b');
+ f.m.classicTabId='a';f.renderTabs();neutral('a');
+ assert.equal(f.counts.layout,0);assert.equal(f.counts.bitmap,3);
+ f.m.state.tabs[0].siteThemeColor='#FFFFFF';f.renderTabs();neutral('a');
+ f.m.state.tabs[0].siteColorPending=true;f.renderTabs();neutral('a');
 });
 test('actual favicon callbacks refuse late navigation, removal, session, desk and private-context responses',async()=>{
  const changes=[f=>f.m.state.tabs[0].siteColorEpoch++,f=>f.m.state.tabs[0].url='https://foreign.test/',f=>f.m.state.tabs.splice(0,1),f=>f.m.state.snapshot.epoch='another-session',f=>f.m.desktopId='another-room',f=>f.m.privateMode=true];
@@ -104,10 +115,18 @@ test('actual renderer keeps internal/documents neutral and clears bounded icon p
  const selected=tabs[0];selected.internal=true;f.renderTabs();assert.equal(f.box(selected.id).dataset.siteAccent,undefined);selected.internal=false;selected.documentId='doc';selected.documentKind='pdf';f.renderTabs();assert.equal(f.box(selected.id).dataset.siteAccent,undefined);
  f.m.state.tabs=[];f.renderTabs();assert.equal(f.iconCache.size,0);
 });
-test('site stylesheet is last, scoped to active site tabs and preserves opaque readable close hover in each theme',()=>{
- const index=fs.readFileSync(path.join(__dirname,'mouse/index.html'),'utf8'),sheets=[...index.matchAll(/<link rel="stylesheet" href="([^\"]+)">/g)].map(row=>row[1]);assert.equal(sheets.at(-1),'tab-accent.css');assert.ok(index.indexOf('src="tab-accent.js"')<index.indexOf('src="icon-contrast.js"'));
- const css=fs.readFileSync(path.join(__dirname,'mouse/tab-accent.css'),'utf8').replace(/\/\*[\s\S]*?\*\//g,'');for(const block of css.split('}').map(x=>x.trim()).filter(Boolean)){const selectors=block.split('{')[0];assert.ok(selectors.split(',\n').every(selector=>selector.includes('.tab-item.active[data-site-')),selectors);}
- assert.match(css,/background:var\(--mouse-tab-site-hover\)!important;color:var\(--mouse-tab-site-ink\)!important;opacity:1/);assert.doesNotMatch(css,/--accent\s*:|\.toolbar\s*\{/);
+test('Mac loads the built-in tab selection fade without site-specific overrides',()=>{
+ const file=name=>fs.readFileSync(path.join(__dirname,'mouse',name),'utf8');
+ const html=file('index.html');
+ assert.doesNotMatch(html,/tab-accent[.](?:js|css)/);
+ assert.doesNotMatch(renderer,/MouseTabAccent|paintTabAccent|siteThemeColor/);
+ assert.doesNotMatch(file('icon-contrast.js'),/MouseTabAccent|onAccent/);
+ for(const name of ['mac-workspace-polish.css','chrome-glass.css']){
+  assert.ok(html.includes('href="'+name+'"'));
+  const style=file(name);
+  assert.match(style,/data-platform=darwin.*[.]tab-item[.]active[{][^}]*linear-gradient[^}]* 50%,transparent calc\(100% - 1px\)/);
+  assert.doesNotMatch(style,/data-site-accent|--mouse-tab-site-/);
+ }
 });
 
 test('actual pane icon update replaces a guarded same-URL promise on commit/reload and avoids palette work',async()=>{

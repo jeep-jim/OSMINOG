@@ -42,10 +42,6 @@ function createMouseDesktopGesture({N,tray,content,model,switchBehind,switchClos
   if(!axis||(axis==='y'&&!target?.closest?.('.desktop-list,.desktop-gesture-hint')))return;
   if(event.cancelable)event.preventDefault();
   event.stopPropagation?.();
-  if(typeof N.onDesktopGestureFeedback==='function'||model.classicTabId){
-   const scale=mode===1?16:mode===2?Math.max(48,content.clientWidth||480):1,clamp=value=>Math.max(-1024,Math.min(1024,value*scale));
-   void N.desktopGesture('progress',{deltaX:clamp(dx),deltaY:clamp(dy)}).catch(error=>{if(!disposed)status(error.message);});
-  }
   const at=now(),idle=at-lastWheelAt>280;
   if(idle&&!running&&!model.switching){wheelTotal=0;wheelAxis='';wheelLatched=false;}
   lastWheelAt=at;

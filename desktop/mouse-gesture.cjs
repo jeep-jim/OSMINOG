@@ -15,6 +15,7 @@ async function install({win,store,ipcMain,trusted,getContext,enabled=()=>true,re
  // Keep the live emitter so teardown can always remove both shell listeners.
  const shellContents=win.webContents,intent=accumulator({now});
  const saved=await store.get(KEY);
+ let gridReturn=null;
  let learned=saved[KEY]?.completed===true,armed=null,classicView=null,pending=null,serial=0,disposed=false,lastWheel=-Infinity;
  const privateLearned=new WeakSet();
  const supported=true;
@@ -35,21 +36,45 @@ async function install({win,store,ipcMain,trusted,getContext,enabled=()=>true,re
   return{supported:supported&&enabled(),enabled:enabled(),learned:current?.privateMode?privateLearned.has(current.privateMode):learned,recognizer:'two-finger-or-wheel'};
  }
  function clearPending(){if(pending?.timer)clearTimer(pending.timer);pending=null;}
- function reset(keepClassic=false){armed=null;if(keepClassic!==true)classicView=null;clearPending();intent.reset();feedback.reset();}
+ function reset(keepClassic=false){armed=null;gridReturn=null;if(keepClassic!==true)classicView=null;clearPending();intent.reset();feedback.reset();}
  function destination(current,direction){
   const index=current.items.findIndex(item=>item.id===current.active);
   return index<0?null:current.items[current.classicTabId?index:index+(direction==='left'?1:-1)];
  }
+ // Grid navigation uses the original picker/closed-wheel burst rules. Only
+ // a swipe that returned a single tab to its grid owns its physical tail.
+ // Keep that identity separate from the preview's visibility and fade clock.
+ function nativeOwner(){
+  try{
+   const phase=readNativePhase();
+   if(!phase?.attached||!(phase.gesture>0))return null;
+   if(phase.held)return phase;
+   if((phase.phase==='ended'||phase.momentum&&phase.momentum!=='none')&&now()-phase.at<1000)return phase;
+  }catch{/* A phaseless wheel still uses the normal burst rules. */}
+  return null;
+ }
+ function returning(current){
+  if(!gridReturn)return false;
+  const phase=nativeOwner();
+  if(current.identity===gridReturn.identity&&current.active===gridReturn.room&&phase?.gesture===gridReturn.gesture&&phase.ownerSerial===gridReturn.ownerSerial)return true;
+  gridReturn=null;return false;
+ }
+ function commit(request){
+  if(request.classicTabId){
+   const phase=nativeOwner();
+   if(phase)gridReturn={identity:request.identity,room:request.from,gesture:phase.gesture,ownerSerial:phase.ownerSerial};
+  }else feedback.commit(request);
+ }
  function wheel(direction){
   const current=context(),time=now();
-  if(disposed||!enabled()||!current||current.busy||armed!==current.identity||pending||feedback.locked()||time-lastWheel<180)return false;
+  if(disposed||!enabled()||!current||current.busy||armed!==current.identity||pending||returning(current)||time-lastWheel<180)return false;
   if(win.isDestroyed()||shellContents.isDestroyed()||win.isFocused?.()===false)return false;
   const next=destination(current,direction);
   if(!next||!current.classicTabId&&next.id===current.active)return false;
   lastWheel=time;
   const request={id:'wheel-'+(++serial),identity:current.identity,from:current.active,to:next.id,surface:'nora',classicTabId:current.classicTabId,expires:time+5000,timer:null};
   pending=request;
-  feedback.commit(request);
+  commit(request);
   request.timer=setTimer(()=>{if(pending===request)clearPending();},5000);request.timer?.unref?.();
   shellContents.send(EVENT,{id:request.id,direction,from:request.from,to:request.to,source:'nora-wheel',...(request.classicTabId?{returnToGrid:true,classicTabId:request.classicTabId}:{})});
   return true;
@@ -60,12 +85,13 @@ async function install({win,store,ipcMain,trusted,getContext,enabled=()=>true,re
   const current=context();
   if(disposed||!enabled()||!current||current.busy||armed===current.identity||win.isDestroyed()||shellContents.isDestroyed()||win.isFocused?.()===false)return false;
   if(!value||typeof value!=='object'||![value.deltaX,value.deltaY].every(n=>typeof n==='number'&&Number.isFinite(n)&&Math.abs(n)<=1024))return false;
-  if(feedback.input(value,surface))return false;
+  if(returning(current))return false;
+  if(!current.classicTabId)feedback.input(value,surface);
   const gesture=intent.push({...value,scope:surface});if(!gesture||pending)return false;
   const next=destination(current,gesture.direction);
   if(!next||!current.classicTabId&&next.id===current.active)return false;
   const request={id:'wheel-'+(++serial),identity:current.identity,from:current.active,to:next.id,surface,classicTabId:current.classicTabId,expires:now()+5000,timer:null};pending=request;
-  feedback.commit(request);
+  commit(request);
   request.timer=setTimer(()=>{if(pending===request)clearPending();},5000);request.timer?.unref?.();
   shellContents.send(EVENT,{id:request.id,direction:gesture.direction,from:request.from,to:request.to,source:'trusted-wheel',surface,tabId,gesture,...(request.classicTabId?{returnToGrid:true,classicTabId:request.classicTabId}:{})});return true;
  }
@@ -88,10 +114,6 @@ async function install({win,store,ipcMain,trusted,getContext,enabled=()=>true,re
    feedback.enable(args.enabled);return state(current);
   }
   if(action==='cancel-feedback'){feedback.reset();return state(current);}
-  if(action==='progress'){
-   if(armed!==current?.identity||current.busy||!enabled()||!['deltaX','deltaY'].every(key=>typeof args[key]==='number'&&Number.isFinite(args[key])&&Math.abs(args[key])<=1024))return{accepted:false};
-   feedback.input(args,'nora');return{accepted:true};
-  }
   if(action==='wheel'){
    if(args.scope!==undefined){
     if(!['control','panel'].includes(args.scope))throw Error('Некорректная область жеста');
@@ -114,7 +136,7 @@ async function install({win,store,ipcMain,trusted,getContext,enabled=()=>true,re
    const next=args.open&&supported&&enabled()&&current&&!current.busy?current.identity:null;
    // Leaving classic view is the result of this gesture, not a new gesture.
    // Preserve its accumulator and physical/momentum latch until the old end.
-   if(armed!==next){clearPending();intent.reset();feedback.reset();armed=next;}
+   if(armed!==next){gridReturn=null;clearPending();intent.reset();feedback.reset();armed=next;}
    return state(current);
   }
   if(action==='finish'){
@@ -135,7 +157,7 @@ async function install({win,store,ipcMain,trusted,getContext,enabled=()=>true,re
   }
   throw Error('Неизвестная команда жеста');
  }
- const navigation=(_event,_url,_inPlace,isMainFrame)=>{if(isMainFrame!==false)reset();},blur=()=>{clearPending();intent.reset();feedback.reset();};
+ const navigation=(_event,_url,_inPlace,isMainFrame)=>{if(isMainFrame!==false)reset();},blur=()=>{gridReturn=null;clearPending();intent.reset();feedback.reset();};
  // Locking ends the input stream, but does not replace the renderer's view.
  const lock=()=>reset(true);
  const dispose=()=>{if(disposed)return;disposed=true;reset();win.removeListener('closed',dispose);win.removeListener('blur',blur);shellContents.removeListener('did-start-navigation',navigation);shellContents.removeListener('render-process-gone',reset);ipcMain.removeListener(PAGE_CHANNEL,pageWheel);powerMonitor?.removeListener('lock-screen',lock);powerMonitor?.removeListener('unlock-screen',lock);};

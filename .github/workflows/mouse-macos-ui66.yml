@@ -1,0 +1,82 @@
+name: Mouse 6.0.66 Mac room scrolling, tabs and capture candidate
+on:
+  push:
+    branches: [mouse/macos66-room-scroll]
+    paths: ['desktop/**', 'tools/**', '.github/workflows/mouse-macos-ui66.yml']
+  workflow_dispatch: {}
+permissions:
+  contents: read
+jobs:
+  mac-candidate:
+    runs-on: macos-26
+    timeout-minutes: 45
+    defaults:
+      run:
+        working-directory: desktop
+    env:
+      CSC_IDENTITY_AUTO_DISCOVERY: 'false'
+      CSC_FOR_PULL_REQUEST: 'true'
+    steps:
+      - uses: actions/checkout@v4
+        with: {persist-credentials: false}
+      - uses: actions/setup-node@v4
+        with: {node-version: '22'}
+      - name: Install locked desktop dependencies
+        run: |
+          test "$(uname -m)" = arm64
+          npm ci --no-audit --no-fund
+      - name: Retained profiles and input, rooms, neutral tab paint and screenshot tools
+        run: |
+          npm test
+          node --test mouse-gesture.test.cjs mouse-desktop-slide.test.cjs mouse-burrow.test.cjs mouse-desktop-previews.test.cjs mouse-workspace-gestures.test.cjs mouse-media-metadata.test.cjs mouse-665-tab-accent.test.cjs mouse-665-site-accent-smoke.test.cjs mouse-665-glass-tabs.test.cjs mouse-665-theme-tones.test.cjs mouse-665-workspace-restore.test.cjs mouse-665-capture-preservation.test.cjs mouse-662-archive-edit.test.cjs mouse-664-capture.test.cjs mouse-capture.test.cjs
+          python3 -B -m unittest discover -s ../tools -p 'test_mouse665_site_accent.py'
+          python3 -B -m unittest discover -s ../tools -p 'test_mouse665_gestures_evidence.py'
+      - name: Check the real screenshot editor with Chromium
+        env:
+          PLAYWRIGHT_MODULE: ${{ runner.temp }}/mouse66-browser/node_modules/playwright
+          MOUSE_664_CAPTURE_UI_OUTPUT: ${{ runner.temp }}/mouse66-editor
+        run: |
+          npm install --prefix "$RUNNER_TEMP/mouse66-browser" --package-lock=false --ignore-scripts playwright@1.62.1
+          "$RUNNER_TEMP/mouse66-browser/node_modules/.bin/playwright" install chromium
+          export PLAYWRIGHT_EXECUTABLE="$(node -e 'process.stdout.write(require(process.env.PLAYWRIGHT_MODULE).chromium.executablePath())')"
+          node ../tools/mouse664-capture-ui-check.cjs
+      - name: Prepare native runtime and package an unpublished arm64 candidate
+        run: |
+          npm run prepare:runtime
+          node mouse-native-build.cjs
+          node mouse-icon.cjs
+          npx electron-builder --config mouse666-build.cjs --mac dmg zip --arm64 --publish never
+      - name: Check the mounted DMG, version, signature and changed app resources
+        run: |
+          set -euo pipefail
+          build="dist-mouse/Mouse-Browser-6.0.66-mac-arm64.dmg"
+          mount="$RUNNER_TEMP/mouse66-volume"
+          mkdir -p "$mount"
+          hdiutil attach "$build" -readonly -nobrowse -mountpoint "$mount"
+          trap 'hdiutil detach "$mount"' EXIT
+          app="$mount/Mouse Browser.app"
+          codesign --verify --strict --deep "$app"
+          test "$(lipo -archs "$app/Contents/MacOS/Mouse Browser")" = arm64
+          test "$(/usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' "$app/Contents/Info.plist")" = '6.0.66'
+          export ASAR="$app/Contents/Resources/app.asar"
+          node <<'JS'
+          const fs=require('node:fs'),assert=require('node:assert/strict'),asar=require('@electron/asar');
+          for(const name of ['mouse-main.cjs','mouse-gesture.cjs','mouse-gesture-feedback.cjs','mouse/desktop-gesture.js','mouse/index.html','mouse/browser.js','mouse/mac-workspace-polish.css','mouse/icon-contrast.js','mouse/capture.js','mouse/capture-editor.css','mouse/capture-eyedropper.svg','mouse-665-workspace-restore.cjs']){
+            assert.deepEqual(asar.extractFile(process.env.ASAR,name),fs.readFileSync(name),name);
+          }
+          JS
+          shasum -a 256 "$build" > dist-mouse/mouse66-dmg.sha256
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: mouse66-editor-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/mouse66-editor/
+          if-no-files-found: warn
+      - uses: actions/upload-artifact@v4
+        with:
+          name: mouse66-macos-arm64-candidate-${{ github.run_attempt }}
+          path: |
+            desktop/dist-mouse/Mouse-Browser-6.0.66-mac-arm64.dmg
+            desktop/dist-mouse/mouse66-dmg.sha256
+          if-no-files-found: error
+          compression-level: 0

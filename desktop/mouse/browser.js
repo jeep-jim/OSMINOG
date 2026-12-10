@@ -67,20 +67,14 @@
  function privateArtwork(){return m.theme==='light'?'mouse-private-light.svg':'mouse-private.svg'}
  function iconContext(){return JSON.stringify([m.desktopId||'',!!m.privateMode,m.state.snapshot?.epoch||'']);}
  function siteIconKey(t){return JSON.stringify([iconContext(),t.id,t.siteColorEpoch||0,t.url||'',t.favicon||'',!!t.internal,t.documentId||'',!!t.siteColorPending,!!t.siteFaviconReady]);}
- function paintTabAccent(box,t){
-  let eligible=false;try{const url=new URL(t.url);eligible=!t.internal&&!t.documentId&&!t.error&&t.siteColorPending===false&&['http:','https:'].includes(url.protocol)&&!url.username&&!url.password;}catch{}
-  return globalThis.MouseTabAccent.apply(box,{active:(m.classicTabId||m.slots[m.active])===t.id,eligible,themeColor:t.siteThemeColor,faviconColor:t.siteFaviconReady?box.querySelector('.favicon')?.dataset.siteColor:'',epoch:t.siteColorEpoch});
- }
- function favicon(t,accent=false){
+ function favicon(t){
   if(t?.documentId){const icon=el('span','favicon document-tab-icon',({pdf:'PDF',docx:'W',xlsx:'X',text:'T'})[t.documentKind]||'▤');icon.dataset.kind=t.documentKind;icon.setAttribute('aria-hidden','true');return icon;}
-  const im=el('img','favicon'),identity=t?siteIconKey(t):'',context=iconContext();let delivered='';im.alt='';im.draggable=false;
+  const im=el('img','favicon'),identity=t?siteIconKey(t):'',context=iconContext();im.alt='';im.draggable=false;
   const current=()=>{const now=t&&tab(t.id);return now&&siteIconKey(now)===identity?now:null;};
-  // Reuse the icon's existing bitmap readback. The placeholder, a detached
-  // image, or a response for another document/private desk cannot paint a tab.
-  globalThis.MouseIcons.watch(im,accent?color=>{const now=current();if(!now||!im.isConnected||!delivered||im.currentSrc!==delivered)return;im.dataset.siteColor=color;const box=im.closest('.tab-item');if(box?.dataset.tab===now.id)paintTabAccent(box,now);}:undefined);
+  globalThis.MouseIcons.watch(im);
   im.src='globe.svg';if(!t)return im;if(t.internal){im.src=m.privateMode&&m.theme==='dark'?'mouse-head-dark.svg':'mouse-head.svg';im.classList.add(m.privateMode?'private-logo':'mouse-logo');return im;}
   const key=identity;if(!iconCache.has(key)){if(iconCache.size>=100)iconCache.delete(iconCache.keys().next().value);iconCache.set(key,{id:t.id,context,promise:N.favicon(t.id).catch(()=>'')});}
-  iconCache.get(key).promise.then(src=>{if(typeof src==='string'&&src.startsWith('data:image/')&&im.isConnected&&current()){delivered=src;im.src=src;}});return im;
+  iconCache.get(key).promise.then(src=>{if(typeof src==='string'&&src.startsWith('data:image/')&&im.isConnected&&current()){im.src=src;}});return im;
  }
  function syncLayoutControl(){
   const button=$('#layout-menu-button');if(!button)return;const count=L.leaves(m.tree).length,preset=L.currentPreset(m.tree),en=m.locale==='en',custom=!preset;
@@ -130,7 +124,7 @@
    wanted.add(t.id);let box=existing.get(t.id);
    if(!box){box=el('div','tab-item');box.dataset.tab=t.id;const select=el('button','tab-title'),close=el('button','tab-close','×');close.title='Закрыть вкладку';select.onclick=()=>safe(()=>showClassic(box.dataset.tab));close.onclick=()=>safe(async()=>{return N.browser('close',{id:box.dataset.tab});});const mute=el('button','tab-mute');mute.type='button';mute.dataset.tabMute='';mute.onclick=()=>safe(()=>N.browser('mute',{id:box.dataset.tab,muted:!tab(box.dataset.tab)?.muted}));box.append(close,select,mute);changed=true;}
    box.classList.toggle('active',(m.classicTabId||m.slots[m.active])===t.id);const mute=box.querySelector('[data-tab-mute]');mute.hidden=!t.audible&&!t.muted;mute.title=m.locale==='en'?(t.muted?'Unmute tab':'Mute tab'):(t.muted?'Включить звук вкладки':'Выключить звук вкладки');mute.setAttribute('aria-label',mute.title);mute.setAttribute('aria-pressed',String(!!t.muted));if(mute.dataset.muted!==String(!!t.muted)){mute.dataset.muted=String(!!t.muted);mute.innerHTML=t.muted?'<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M8 4 4 7H2v6h2l4 3V4ZM12 7l6 6m0-6-6 6"/></svg>':'<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M8 4 4 7H2v6h2l4 3V4Zm4 3a5 5 0 0 1 0 6m3-9a9 9 0 0 1 0 12"/></svg>';}const pinned=Object.values(m.pinnedPanes).includes(t.id),close=box.querySelector('.tab-close');close.disabled=pinned;close.title=pinned?'Сначала открепите окно':'Закрыть вкладку';box.dataset.pinned=String(pinned);const select=box.querySelector('.tab-title'),label=(t.documentId&&t.dirty?'● ':'')+(t.title||t.url);if(box.dataset.documentId!==(t.documentId||''))box.dataset.documentId=t.documentId||'';if(select.textContent!==label)select.textContent=label;if(select.title!==label)select.title=label;if(box.title!==label)box.title=label;
-   const iconKey=siteIconKey(t);if(box.dataset.iconKey!==iconKey){box.dataset.iconKey=iconKey;box.querySelector('.favicon')?.remove();select.before(favicon(t,true));}paintTabAccent(box,t);
+   const iconKey=siteIconKey(t);if(box.dataset.iconKey!==iconKey){box.dataset.iconKey=iconKey;box.querySelector('.favicon')?.remove();select.before(favicon(t));}
    box.dataset.roomGroup=placed.has(t.id)?'placed':'outside';
    insert(box,index+(index>=boundary?1:0));
   }

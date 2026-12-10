@@ -220,7 +220,7 @@ if(ownsProfile)app.whenReady().then(async()=>{
   selectAvatarPreset:async(item)=>{const current=accountClient.snapshot();if(!current){if(profileContext.active!==null)throw Error('Войдите в Mouse ID, чтобы изменить Мауса.');return null;}if(current.accountId!==profileContext.active)throw Error('Сначала завершите вход в Mouse ID.');return accountClient.selectAvatarPreset(item.presetId,{expectedAvatarHash:item.sha256});}});
  if(profileService){
   const accountExport=require('./mouse-account-export.cjs').create({client:accountClient,clipboard:require('electron').clipboard,getDirectory:()=>app.getPath('downloads'),onDownload:event=>{if(!libraryService?.recordNativeDownload(event))throw Error('Загрузки сейчас недоступны.');},isAvailable:()=>!privateMode?.current&&!privateMode?.busy&&!exitController.isClosing()&&!accountProfileLocked});
-  if(app.getVersion()==='6.0.65')workspaceRestore=new (require('./mouse-665-workspace-restore.cjs').MouseWorkspaceRestore)({context:profileContext,account:accountClient,
+  if(['6.0.65','6.0.66'].includes(app.getVersion()))workspaceRestore=new (require('./mouse-665-workspace-restore.cjs').MouseWorkspaceRestore)({context:profileContext,account:accountClient,
    canUse:()=>!privateMode?.current&&!privateMode?.busy&&!win.isDestroyed(),confirm:options=>dialog.showMessageBox(win,options),
    transition:require('./mouse-665-workspace-restore.cjs').createWorkspaceRestoreTransition({exitController,canSwitch:()=>!accountProfileLocked,
     lock:()=>{accountProfileLocked=true;},stop:()=>accountSync?.stop(),relaunch:relaunchAccount,

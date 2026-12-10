@@ -36,8 +36,8 @@ def fixture_ui(theme, kind, state, ident=None, document_epoch=2):
     for index, name in enumerate(('green', 'red', 'original')):
         active = name == ident
         position = 40+index*220
-        color = READER.rgb(READER.COLORS[kind]) if active else [230, 230, 230]
-        ink = [255]*3 if active and kind == 'favicon' else [0]*3
+        color = [239, 243, 248] if active else [230, 230, 230]
+        ink = [0]*3
         box = {'x': position, 'y': 10, 'width': 200, 'height': 32}
         title = {'bounds': {'x': position+40, 'y': 14, 'width': 140, 'height': 20}, 'text': name+' site',
                  'rgba': ink+[255], 'color': 'rgb('+', '.join(map(str, ink))+')', 'backgroundRGBA': [0, 0, 0, 0],
@@ -45,13 +45,13 @@ def fixture_ui(theme, kind, state, ident=None, document_epoch=2):
         hovered = active and state == 'close-hover'
         close = dict(copy.deepcopy(title), bounds={'x': position+2, 'y': 12, 'width': 20, 'height': 28}, text='×', opacity=1 if hovered else 0, hovered=hovered)
         if hovered:
-            close['backgroundRGBA'] = ([100, 200, 130] if kind == 'theme' else [130, 30, 30])+[255]
+            close['backgroundRGBA'] = [200, 210, 220, 255]
             close['background'] = 'rgb('+', '.join(map(str, close['backgroundRGBA'][:3]))+')'
         tabs.append({'id': name, 'active': active, 'hovered': hovered, 'bounds': box, 'opacity': 1,
-                     'source': kind if active else None, 'inkMode': ('light' if kind == 'favicon' else 'dark') if active else None,
-                     'accentEpoch': str(document_epoch) if active else None, 'surface': READER.COLORS[kind].upper() if active else '',
-                     'ink': ('#FFFFFF' if kind == 'favicon' else '#000000') if active else '', 'hover': '#888888' if active else '',
-                     'background': 'rgb('+', '.join(map(str, color))+')', 'backgroundRGBA': color+[255], 'image': 'none', 'color': title['color'],
+                     'source': None, 'inkMode': None, 'accentEpoch': None, 'surface': '', 'ink': '', 'hover': '',
+                     'themeInk': ink+[255], 'themeRGBA': color+[255], 'backgroundRGBA': [0]*4 if active else color+[255],
+                     'background': 'rgba(0,0,0,0)' if active else 'rgb(230,230,230)', 'color': title['color'],
+                     'image': 'linear-gradient(rgb(239, 243, 248) 50%, transparent calc(100% - 1px))' if active else 'none',
                      'rgba': ink+[255], 'title': title, 'close': close,
                      'foreground': [{'x': position+40, 'y': 17, 'width': 70, 'height': 16}, close['bounds'], {'x': position+24, 'y': 18, 'width': 16, 'height': 16}],
                      'icon': {'source': icon, 'complete': True, 'width': 20, 'height': 20}})
@@ -81,7 +81,7 @@ def painted(ui):
             for x in range(r['x'], r['x']+r['width']):
                 data[(y*width+x)*4:(y*width+x)*4+4] = bytes(color)
     for tab in ui['tabs']:
-        fill(tab['bounds'], tab['backgroundRGBA'])
+        fill(tab['bounds'], tab['themeRGBA'])
         title = tab['title']
         fill({'x': title['bounds']['x']+5, 'y': 20, 'width': 50, 'height': 3}, title['rgba'])
         if tab['close']['hovered']:
@@ -192,6 +192,9 @@ class SiteAccent(unittest.TestCase):
         mutations = [lambda p: p.update(schema=True), lambda p: p['cases'][0]['ui']['models'][0].update(siteColorEpoch=True),
                      lambda p: p['cases'][0]['ui']['models'][0].update(siteColorPending=True),
                      lambda p: p['cases'][0]['ui']['models'][0].update(url='https://foreign.invalid/'),
+                     lambda p: p['cases'][0]['ui']['tabs'][0].update(source='theme'),
+                     lambda p: p['cases'][0]['ui']['tabs'][0].update(surface='#20A559'),
+                     lambda p: p['cases'][0]['ui']['tabs'][0].update(image='none'),
                      lambda p: p['cases'][0]['ui']['tabs'][1].update(source='favicon'),
                      lambda p: p['cases'][0]['ui']['tabs'][0]['title'].update(rgba=[32, 165, 89, 255]),
                      lambda p: p['cases'][1]['ui']['tabs'][0]['close'].update(backgroundRGBA=[0, 0, 0, 255]),

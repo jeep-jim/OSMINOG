@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 28 28">
+  <!-- The sampling tip is at (3,24). The two outlines remain visible on photos. -->
+  <g stroke-linecap="round" stroke-linejoin="round">
+    <path d="M3 24l1-5L15 8l4 4L8 23zM12 7l8 8M15 9l5-5a3 3 0 0 1 4 4l-5 5" stroke="white" stroke-width="4" fill="white"/>
+    <path d="M3 24l1-5L15 8l4 4L8 23z" stroke="#121821" stroke-width="1.7" fill="white"/>
+    <path d="M14 9l6-6a3.55 3.55 0 0 1 5 5l-6 6z" fill="#121821"/>
+    <path d="M12 7l8 8" stroke="#121821" stroke-width="2.8"/>
+    <path d="M6 21l5-5" stroke="#121821" stroke-width="1.7"/>
+  </g>
+</svg>
