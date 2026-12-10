@@ -1,6 +1,6 @@
 'use strict';
 const test=require('node:test'),assert=require('node:assert/strict'),vm=require('node:vm'),fs=require('node:fs'),path=require('node:path');
-const {registrationExpression,revealExpression,saveFormPageState,savePromptState,AVATAR_CONTROLS,accountAvatarState,accountAvatarObservation,predecessorAvatarStartup,settleAccountAvatar,failureFrames,startupObserverReceipt,observeStartupFailure}=require('./mouse665-account-upgrade.cjs');
+const {registrationExpression,revealExpression,saveFormPageState,observeSaveFormInput,saveFormNativeState,savePromptState,AVATAR_CONTROLS,accountAvatarState,accountAvatarObservation,predecessorAvatarStartup,settleAccountAvatar,failureFrames,startupObserverReceipt,observeStartupFailure}=require('./mouse665-account-upgrade.cjs');
 require('./mouse665-keychain-consent.test.cjs');
 const {EventEmitter}=require('node:events');
 const {createPasswordPageTools}=require('../desktop/mouse-password-page.cjs');
@@ -42,6 +42,9 @@ const driverSource=fs.readFileSync(path.join(__dirname,'mouse665-account-upgrade
 const uiSource=fs.readFileSync(path.join(__dirname,'../desktop/mouse/passwords-ui.js'),'utf8');
 const saveFormSource=driverSource.slice(driverSource.indexOf(' const saveForm=async('),driverSource.indexOf('\n try{\n  report.installedObserved'));
 const untilSource=driverSource.slice(driverSource.indexOf('async function until('),driverSource.indexOf('\nasync function connect('));
+const clickSource=driverSource.slice(driverSource.indexOf(' const click=async('),driverSource.indexOf('\n const closeAvatar=async('));
+const mainSource=fs.readFileSync(path.join(__dirname,'../desktop/mouse-main.cjs'),'utf8');
+const presentationSource=mainSource.slice(mainSource.indexOf("let signedUpgradeFocusedPage='';"),mainSource.indexOf('\nfunction observeStartupStorage('));
 // This is the shipped renderer function and subscription, including both awaits.
 // The predecessor's presentOffer has the same code. Only OS/CDP boundaries below
 // are doubles; the caller, its polling deadline and UI ordering execute directly.
@@ -51,9 +54,29 @@ const closePromptSource=uiSource.slice(uiSource.indexOf(' function closePrompt()
 const closeSource=uiSource.slice(uiSource.indexOf(' function close(){'),uiSource.indexOf("dialog.addEventListener('close',onClose);"));
 const deferred=()=>{let resolve;const promise=new Promise(done=>{resolve=done;});return{promise,resolve};};
 const flush=async()=>{for(let i=0;i<8;i++)await Promise.resolve();};
+function nativePresentationFixture(now=()=>0,options={}){
+ const owner={},calls=[],id='owned-login-tab',url='http://127.0.0.1:49152/fixture/upgrade-login';
+ const state={visible:false,windowFocused:false,pageFocused:false,url,bounds:{x:10,y:80,width:1000,height:800}};
+ const wc={isDestroyed:()=>false,getURL:()=>state.url,isFocused:()=>state.pageFocused&&now()>=(options.focusAt??0),focus(){calls.push('page-focus');state.pageFocused=true;}};
+ const view={webContents:wc,getVisible:()=>state.visible,getBounds:()=>({...state.bounds})};
+ const tab={id,project:'owned-project',view,get visible(){return state.visible;}};
+ const win={isDestroyed:()=>false,webContents:{isDestroyed:()=>false},contentView:{children:[view]},isVisible:()=>true,isMinimized:()=>false,
+  isFocused:()=>state.windowFocused&&now()>=(options.focusAt??0),show(){calls.push('show');},focus(){calls.push('window-focus');state.windowFocused=true;}};
+ const browser={get:value=>{assert.equal(value,id);return tab;},tabs:new Map([[id,tab]]),project:'owned-project',disposed:false,
+  mouseDesktops:{bank:{active:'owned-room',members:{[id]:'owned-room'}}},layoutPages:new Set(),panels:[]};
+ const accountClient={phase:'authenticated',snapshot:()=>({accountId:2,name:'Owned fixture',avatar:null,certificate:null})};
+ const context={trusted:event=>assert.equal(event,owner),test:true,isMac:true,process:{env:{CI:'true'},argv:['--mouse-665-signed-upgrade-probe'],pid:77},
+  app:{getVersion:()=> '6.0.65'},URL,accountClient,accountConfig:{origin:'http://127.0.0.1:49152'},privateMode:{current:null,busy:false},accountProfileLocked:false,
+  exitController:{isClosing:()=>false},win,browser,profileContext:{active:2},Date:{now}};
+ const read=vm.runInNewContext(presentationSource+'\nsignedUpgradePagePresentation;',context,{filename:'mouse-main.cjs actual signed upgrade presentation'});
+ return{state,calls,context,tab,view,win,browser,owner,args:{id,url,focus:false},read:(args={})=>read(owner,{id,url,focus:false,...args}),rawRead:read,
+  present(){state.visible=options.presented!==false;browser.layoutPages.add(tab);browser.panels=[{id}];},
+  focused:()=>win.isFocused()&&wc.isFocused()};
+}
 function saveFixture(options={}){
  let clock=0,submitted=false,emitted=false,focused='',vaultReads=0,submitCount=0,credentialInputs=0,manager=null,receivePolicy=null;
  const stateGate=deferred(),showGate=deferred(),listeners=[],pageListeners=new Map(),windowListeners=new Map(),clicks=[],waits=[],report={},policyQueue=[],changedTasks=[];
+ const native=options.installed65?nativePresentationFixture(()=>clock,options):null,presentationCalls=[],pointerCommands=[],pageClicks=[],layoutCalls=[];
  const closeState={message:{hidden:false},search:{value:'pending'},entries:{cleared:false,replaceChildren(){this.cleared=true;}},searchCancelled:0,displayCleared:0,completedChanges:0};
  const origin='http://127.0.0.1:49152',url=origin+'/fixture/upgrade-login',username='owned-website-user',secret='fixture-secret-never-in-receipts';
  const account={accountId:2,private:false,unlocked:options.locked!==true,saveWithoutUnlock:true,settings:{offerSave:true,fill:true}};
@@ -61,6 +84,7 @@ function saveFixture(options={}){
  const button={hidden:options.buttonHidden===true,disabled:options.buttonDisabled===true,getBoundingClientRect:()=>({width:prompt.open?80:0,height:prompt.open?24:0})};
  const document={querySelector(selector){
   if(selector==='#password-save-prompt')return prompt;if(selector==='#password-save-now')return button;if(selector==='#mouse-password-dialog')return managerDialog;
+  if(selector==='.pane[data-pane="p0"] .page-slot')return{getBoundingClientRect:()=>({x:10,y:80,width:1000,height:800})};
   if(selector==='dialog[open]:not([data-nonmodal])')return managerDialog.open?managerDialog:prompt.open?prompt:null;
   throw Error('Unexpected DOM selector: '+selector);
  }};
@@ -68,7 +92,7 @@ function saveFixture(options={}){
  const onPasswords=callback=>{listeners.push(callback);return()=>{const index=listeners.indexOf(callback);if(index>=0)listeners.splice(index,1);};};
  const pageDocument={readyState:'complete',activeElement:null,
   get visibilityState(){return clock>=(options.visibleAt??0)?'visible':'hidden';},
-  hasFocus(){return options.focused!==false&&!!this.activeElement&&this.visibilityState==='visible';},
+  hasFocus(){return options.focused!==false&&(native?native.focused():!!this.activeElement)&&this.visibilityState==='visible';},
   addEventListener:(type,listener)=>add(pageListeners,type,listener),removeEventListener(){},
   getElementById:id=>fields[id]||null,querySelector:selector=>fields[selector.slice(1)]||null,
   elementFromPoint:(x,y)=>options.covered?{}:Object.values(fields).find(e=>{const r=e.getBoundingClientRect();return x>=r.x&&x<r.x+r.width&&y>=r.y&&y<r.y+r.height;})||null
@@ -78,6 +102,7 @@ function saveFixture(options={}){
   fields[id]={id,localName:index===2?'button':'input',type:index===0?'text':index===1?'password':'submit',
    autocomplete:index===0?'username':index===1?'current-password':'',name:id,value:'',textContent:index===2?'Sign in':'',
    isConnected:true,disabled:false,hidden:false,readOnly:false,form,closest:selector=>selector==='form'?form:fields[id],contains:value=>value===fields[id],
+   scrollIntoView(){if(native&&id==='owned65-user'&&options.atPointer){options.atPointer({native,model,setClock:value=>{clock=value;}});}},
    getBoundingClientRect:()=>({x:20,y:20+index*50,width:200,height:32})};
  }
  const passwordContext=()=>manager?manager.context():{origin:focused&&clock>=(options.policyAt??0)?origin:'',hasForm:!!focused&&clock>=(options.policyAt??0)};
@@ -87,15 +112,17 @@ function saveFixture(options={}){
   promptElement:selector=>{assert.equal(selector,'#password-save-message');return closeState.message;},
   $:selector=>{assert.ok(['#password-search','#password-entries'].includes(selector));return selector==='#password-search'?closeState.search:closeState.entries;},
   cancelSearch(){closeState.searchCancelled++;},clearDisplayed(){closeState.displayCleared++;},
-  MouseNative:{onPasswords,browser:async()=>true,passwords:async action=>{assert.equal(action,'state');return manager?manager.call('state'):{context:passwordContext()};}},
-  MouseTest:{model,openPage:async()=>{model.classicTabId='owned-login-tab';return{id:'owned-login-tab'};},renderTree(){},applySide(){},requestLayout(){},save:async()=>true},MouseFlush:async()=>true});
+  MouseNative:{onPasswords,browser:async()=>true,passwords:async action=>{assert.equal(action,'state');return manager?manager.call('state'):{context:passwordContext()};},
+   testSignedUpgradePage:async args=>{assert.ok(native,'The immutable64 path must not call the new65 operation');presentationCalls.push({...args,at:clock});return native.read(args);}},
+  MouseTest:{model,openPage:async()=>{model.classicTabId='owned-login-tab';return{id:'owned-login-tab'};},renderTree(){},applySide(){},requestLayout(){},save:async()=>true,
+   layoutNow:async()=>{assert.ok(native);layoutCalls.push({requestedAt:clock});clock=Math.max(clock,options.layoutAt??0);native.present();await advance();layoutCalls.at(-1).acknowledgedAt=clock;}},MouseFlush:async()=>true});
  vm.runInContext('let promptSequence=0,disposed=false,offer=null,state=null,epoch=0,auth=null,recoveryCode="",recoveryMode=false,bindingMode=false;'
   +(options.omitClosePrompt?'':closePromptSource)+closeSource+presentOfferSource+subscriptionSource,shellContext);
  const pageWindow={innerWidth:1000,innerHeight:800,location:{href:url,origin},crypto:{randomUUID:()=> 'owned-fixture-document'},
   setTimeout:()=>0,getComputedStyle:()=>({visibility:'visible',display:'block'}),
   addEventListener:(type,listener)=>add(windowListeners,type,listener),removeEventListener(){}};
- const pageContext=vm.createContext({document:pageDocument,window:pageWindow,location:pageWindow.location,performance:{timeOrigin:1}});
- const emitPage=(type,id)=>{const event={type,target:fields[id]||form,isTrusted:options.untrustedInput!==true};for(const callback of [...(pageListeners.get(type)||[])])callback(event);};
+ const pageContext=vm.createContext({document:pageDocument,window:pageWindow,location:pageWindow.location,performance:{timeOrigin:1},Date:{now:()=>clock}});
+ const emitPage=(type,id,extra={})=>{const event={type,target:fields[id]||form,isTrusted:options.untrustedInput!==true,...extra};for(const callback of [...(pageListeners.get(type)||[])])callback(event);};
  if(options.realManager){
   const wc=Object.assign(new EventEmitter(),{id:31,mainFrame:{url},getURL:()=>url,isDestroyed:()=>false});
   const tab={id:'owned-login-tab',project:'owned-project',get visible(){return clock>=(options.nativeVisibleAt??options.visibleAt??0);}};
@@ -119,8 +146,13 @@ function saveFixture(options={}){
   if(clock>=(options.stateAt??100))stateGate.resolve(account);if(clock>=(options.showAt??200))showGate.resolve();await flush();
  };
  const realUntil=vm.runInNewContext('('+untilSource+')',{Date:{now:()=>clock},sleep:async ms=>{assert.ok(ms>0&&ms<=100);clock+=ms;await advance();}});
- const shell={},pageClient={close(){},async send(method,args){assert.equal(method,'Input.insertText');credentialInputs++;fields[focused].value+=args.text;emitPage('input',focused);}};
- const context=vm.createContext({assert,report,origin,live:{shell},savePromptState,saveFormPageState,Date:{now:()=>clock},
+ const shell={},pageClient={close(){},async send(method,args){
+  if(method==='Input.insertText'){credentialInputs++;fields[focused].value+=args.text;emitPage('input',focused);return;}
+  assert.equal(method,'Input.dispatchMouseEvent');pointerCommands.push({...args,at:clock});const e=pageDocument.elementFromPoint(args.x,args.y),delivered=native.state.visible&&native.focused();
+  if(!delivered)return;if(args.type==='mousePressed'){emitPage('pointerdown',e.id,{clientX:args.x,clientY:args.y,button:0,pointerId:1});emitPage('mousedown',e.id,{clientX:args.x,clientY:args.y,button:0});if(e!==pageDocument.activeElement){focused=e.id;pageDocument.activeElement=e;emitPage('focusin',e.id);}await advance();}
+  else{assert.equal(args.type,'mouseReleased');emitPage('pointerup',e.id,{clientX:args.x,clientY:args.y,button:0,pointerId:1});emitPage('mouseup',e.id,{clientX:args.x,clientY:args.y,button:0});emitPage('click',e.id,{clientX:args.x,clientY:args.y,button:0});pageClicks.push(e.id);if(e.id==='owned65-submit'){submitCount++;emitPage('submit','owned65-form');submitted=true;}await advance();}
+ }};
+ const context=vm.createContext({assert,report,origin,input:{mode:options.installed65?'read':'write',version:options.installed65?'6.0.65':'6.0.64'},live:{shell,pid:77},savePromptState,saveFormPageState,observeSaveFormInput,saveFormNativeState,Date:{now:()=>clock},
   vault:async()=>({unlocked:++vaultReads===1?(options.beforeUnlocked??account.unlocked):(options.afterUnlocked??account.unlocked),saveWithoutUnlock:true,context:passwordContext()}),
   evaluate:async(client,expression)=>vm.runInContext(expression,client===shell?shellContext:pageContext),
   page:async()=>({client:pageClient,targetId:'owned-page-target'}),save:async()=>{},
@@ -130,6 +162,7 @@ function saveFixture(options={}){
    if(selector==='#owned65-submit'){submitCount++;emitPage('submit','owned65-form');submitted=true;await advance();}
    else{focused=selector.slice(1);pageDocument.activeElement=fields[focused];emitPage('focusin',focused);await advance();}
   }});
+ if(native){const actualClick=vm.runInContext('(()=>{'+clickSource+'\n return click;})()',context);const originalClick=context.click;context.click=(client,selector,guard)=>client===shell?originalClick(client,selector):actualClick(client,selector,guard);}
  let body=options.driverBody||saveFormSource;
  if(options.source9){
   const begin=body.indexOf('   // The main-owned candidate event'),end=body.indexOf('   // The existing Save button');assert.ok(begin>=0&&end>begin);
@@ -141,7 +174,7 @@ function saveFixture(options={}){
  return{run:async()=>{try{return await run(username,secret,options.locked===true);}finally{
    const failures=[];for(const task of changedTasks){const result=await task;closeState.completedChanges++;if(!result.ok)failures.push(result.error);}
    if(failures.length)throw failures[0];
-  }},report,clicks,waits,manager,closeState,get now(){return clock;},get submits(){return submitCount;},get inputs(){return credentialInputs;},secret};
+  }},report,clicks,waits,manager,closeState,native,presentationCalls,pointerCommands,pageClicks,layoutCalls,get now(){return clock;},get submits(){return submitCount;},get inputs(){return credentialInputs;},secret};
 }
 
 test('Source9 immediate dialog assertion rejects a still-pending shipped renderer offer',async()=>{
@@ -211,6 +244,56 @@ test('missing candidate preserves the real input witness without starting a seco
  assert.equal(f.now,20000);assert.equal(f.inputs,2);assert.equal(f.submits,1);assert.equal(f.report.saveFormObservation.candidateReceived,false);
  assert.equal(f.report.saveFormObservation.events.filter(e=>e.type==='submit'&&e.trusted).length,1);
  assert.ok(f.waits.every(row=>row.deadline===20000));assert.deepEqual(f.clicks,[]);assert.equal(JSON.stringify(f.report).includes(f.secret),false);
+});
+
+test('installed65 actual save caller awaits native layout and one focus preparation before its first real CDP click',async()=>{
+ const f=saveFixture({installed65:true,realManager:true,locked:true,layoutAt:300,focusAt:500});let result;
+ try{result=await f.run();}catch(error){assert.fail(error.message+'; observed '+JSON.stringify({layoutAcknowledgements:f.layoutCalls.length,focusPreparations:f.presentationCalls.filter(row=>row.focus).length,pointerCommands:f.pointerCommands.map(({type,at})=>({type,at})),credentialInputs:f.inputs,submits:f.submits}));}
+ assert.equal(result.saved,true);assert.equal(f.layoutCalls.length,1);assert.deepEqual(f.layoutCalls[0],{requestedAt:0,acknowledgedAt:300});
+ assert.deepEqual(f.native.calls,['show','window-focus','page-focus']);assert.equal(f.presentationCalls.filter(row=>row.focus===true).length,1);
+ assert.deepEqual(f.pageClicks,['owned65-user','owned65-password','owned65-submit']);assert.equal(f.pointerCommands.length,6);assert.equal(f.pointerCommands[0].at,500);assert.equal(f.pointerCommands[0].type,'mousePressed');
+ assert.equal(f.submits,1);assert.equal(f.inputs,2);assert.equal(f.manager.pending.size,1);assert.ok(f.waits.slice(0,-1).every(row=>row.ms===20000&&row.deadline===20000));
+ const observation=f.report.saveFormObservation,p=observation.presentation;assert.equal(p.layoutAcknowledgedAt,300);assert.equal(p.pointer.selector,'#owned65-user');assert.equal(p.pointer.pressedAt,500);assert.equal(p.pointer.releasedAt,500);
+ assert.ok(observation.page.delivery.some(row=>row.type==='click'&&row.id==='owned65-user'&&row.trusted===true));assert.ok(observation.page.delivery.every(row=>!Object.hasOwn(row,'value')));
+ assert.ok(observation.events.every(row=>['input','submit'].includes(row.type)));assert.equal(observation.events.filter(row=>row.type==='submit'&&row.trusted).length,1);assert.equal(JSON.stringify(f.report).includes(f.secret),false);
+});
+
+test('installed65 preparation cannot extend the shared20s deadline or post a late first pointer',async()=>{
+ for(const [name,options,message]of [
+  ['late-layout',{layoutAt:20000},/expired while awaiting owned native layout/],
+  ['never-presented',{presented:false},/actual owned native page presentation/],
+  ['never-focused',{focusAt:Infinity},/actual owned native window and page focus/],
+  ['late-point',{atPointer:({setClock})=>setClock(20000)},/expired before the single pointer press/]
+ ]){
+  const f=saveFixture({installed65:true,realManager:true,locked:true,...options});await assert.rejects(f.run(),message,name);assert.equal(f.now,20000,name);assert.deepEqual(f.pointerCommands,[],name);assert.equal(f.inputs,0,name);assert.equal(f.submits,0,name);assert.equal(f.manager.pending.size,0,name);
+  assert.equal(f.layoutCalls.length,1,name);assert.ok(f.presentationCalls.filter(row=>row.focus).length<=1,name);assert.ok(f.waits.every(row=>row.deadline===20000),name);assert.equal(JSON.stringify(f.report).includes(f.secret),false,name);
+ }
+});
+
+test('installed65 first-pointer guard rejects a changed owner, selection, bounds or focus after coordinates are requested',async()=>{
+ for(const [name,atPointer]of [
+  ['process',({native})=>{native.context.process.pid=78;}],
+  ['account',({native})=>{native.context.profileContext.active=3;native.context.accountClient.snapshot=()=>({accountId:3});}],
+  ['selection',({model})=>{model.classicTabId='another-owned-tab';}],
+  ['bounds',({native})=>{native.state.bounds.width--;}],
+  ['focus',({native})=>{native.state.windowFocused=false;}]
+ ]){
+  const f=saveFixture({installed65:true,realManager:true,locked:true,atPointer});await assert.rejects(f.run(),/installed process|original account|remain current/,name);
+  assert.deepEqual(f.pointerCommands,[],name);assert.equal(f.inputs,0,name);assert.equal(f.submits,0,name);assert.equal(f.manager.pending.size,0,name);assert.equal(f.presentationCalls.filter(row=>row.focus===true).length,1,name);
+ }
+});
+
+test('actual installed65 main presentation gate uses the client phase and focuses only one valid owned native page',()=>{
+ const f=nativePresentationFixture();f.present();assert.equal(Object.hasOwn(f.context.accountClient.snapshot(),'phase'),false,'Actual account snapshot contains identity, not the client lifecycle phase');
+ const before=f.read();assert.equal(before.accountId,2);assert.equal(before.windowFocused,false);assert.equal(before.pageFocused,false);assert.equal(before.focusPrepared,false);
+ const after=f.read({focus:true});assert.equal(after.windowFocused,true);assert.equal(after.pageFocused,true);assert.equal(after.focusPrepared,true);assert.deepEqual(f.calls,['show','window-focus','page-focus']);
+ assert.throws(()=>f.read({focus:true}),/single focus preparation/);assert.equal(f.calls.length,3);
+ for(const change of [x=>{x.context.test=false;},x=>{x.context.isMac=false;},x=>{x.context.process.env.CI='false';},x=>{x.context.app.getVersion=()=> '6.0.64';},x=>{x.context.process.argv=[];}]){
+  const invalid=nativePresentationFixture();invalid.present();change(invalid);assert.throws(()=>invalid.read({focus:true}),/CI-only/);assert.deepEqual(invalid.calls,[]);
+ }
+ const sender=nativePresentationFixture();sender.present();assert.throws(()=>sender.rawRead({},sender.args));assert.deepEqual(sender.calls,[]);
+ const foreign=nativePresentationFixture();foreign.present();assert.throws(()=>foreign.read({url:'http://127.0.0.1:49153/fixture/upgrade-login',focus:true}),/exact owned loopback/);assert.deepEqual(foreign.calls,[]);
+ const hidden=nativePresentationFixture();hidden.present();hidden.state.bounds.width=0;assert.throws(()=>hidden.read({focus:true}),/single focus preparation/);assert.deepEqual(hidden.calls,[]);
 });
 
 const settingsSource=fs.readFileSync(path.join(__dirname,'../desktop/mouse/settings-panel.js'),'utf8');

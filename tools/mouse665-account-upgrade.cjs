@@ -55,7 +55,23 @@ function saveFormPageState(){
  }
  const events=Array.isArray(globalThis.__mouse665Input)?globalThis.__mouse665Input.slice(0,16):[];
  return{url:location.href,timeOrigin:performance.timeOrigin,readyState:document.readyState,visibility:document.visibilityState,
-  focused:document.hasFocus(),viewport:{width,height},controls,events};
+  focused:document.hasFocus(),viewport:{width,height},controls,events,
+  ...(Array.isArray(globalThis.__mouse665PointerFocus)?{delivery:globalThis.__mouse665PointerFocus.slice(0,32)}:{})};
+}
+function observeSaveFormInput(){
+ const ids=new Set(['owned65-user','owned65-password','owned65-submit']),rows=[];globalThis.__mouse665PointerFocus=rows;
+ const listener=event=>{if(rows.length>=32||!ids.has(event.target?.id))return;
+  rows.push({type:event.type,id:event.target.id,trusted:event.isTrusted,at:Date.now(),focused:document.hasFocus(),
+   activeId:ids.has(document.activeElement?.id)?document.activeElement.id:null,
+   x:Number.isFinite(event.clientX)?event.clientX:null,y:Number.isFinite(event.clientY)?event.clientY:null,
+   button:Number.isInteger(event.button)?event.button:null,pointerId:Number.isInteger(event.pointerId)?event.pointerId:null});};
+ for(const type of ['pointerdown','pointerup','mousedown','mouseup','click','focusin','focusout'])document.addEventListener(type,listener,true);
+ return true;
+}
+async function saveFormNativeState(id,url,focus){
+ const native=await MouseNative.testSignedUpgradePage({id,url,focus}),r=document.querySelector('.pane[data-pane="p0"] .page-slot')?.getBoundingClientRect();
+ return{native,selected:MouseTest.model.classicTabId===id,
+  slot:r?{x:Math.round(r.x),y:Math.round(r.y),width:Math.round(r.x+r.width)-Math.round(r.x),height:Math.round(r.y+r.height)-Math.round(r.y)}:null};
 }
 function savePromptState(){
  const dialog=document.querySelector('#password-save-prompt'),button=document.querySelector('#password-save-now'),rect=button?.getBoundingClientRect();
@@ -314,9 +330,11 @@ async function main(){
  };
  const waitExit=async row=>{let timer;const value=await Promise.race([row.exited,new Promise((_,reject)=>{timer=setTimeout(()=>reject(Error('Native installed lifecycle did not exit')),25000);})]).finally(()=>clearTimeout(timer));assert.deepEqual(value,{code:0,signal:null});await until(()=>isGone(row.child.pid),'native direct process exit',5000);return value;};
  const quit=async shell=>{await evaluate(shell,'MouseNative.window("quit")').catch(error=>{if(!/closed|redacted/i.test(error.message))throw error;});};
- const click=async(client,selector)=>{
+ const click=async(client,selector,guard)=>{
   const point=await evaluate(client,'(()=>{const e=document.querySelector('+JSON.stringify(selector)+');if(!e)return null;e.scrollIntoView({block:"center"});const r=e.getBoundingClientRect();return r.width>0&&r.height>0?{x:r.x+r.width/2,y:r.y+r.height/2}:null;})()');assert.ok(point,'Fixture control visible');
-  await client.send('Input.dispatchMouseEvent',{type:'mousePressed',...point,button:'left',clickCount:1});await client.send('Input.dispatchMouseEvent',{type:'mouseReleased',...point,button:'left',clickCount:1});
+  if(guard){Object.assign(guard.receipt,{selector,point,observedAt:Date.now()});await guard.beforePress(point);assert.ok(Date.now()<guard.deadline,'Original form deadline expired before the single pointer press');}
+  await client.send('Input.dispatchMouseEvent',{type:'mousePressed',...point,button:'left',clickCount:1});if(guard)guard.receipt.pressedAt=Date.now();
+  await client.send('Input.dispatchMouseEvent',{type:'mouseReleased',...point,button:'left',clickCount:1});if(guard)guard.receipt.releasedAt=Date.now();
  };
  const closeAvatar=async()=>{
   const receipt={pid:live.pid,version:input.version};(report.initialAvatars??=[]).push(receipt);
@@ -356,7 +374,8 @@ async function main(){
   const url=origin+'/fixture/upgrade-login',opened=await evaluate(live.shell,'MouseTest.openPage('+JSON.stringify(url)+')');assert.ok(opened?.id);const entry=await page(url);
   try{
    await evaluate(entry.client,'globalThis.__mouse665Input=[];document.addEventListener("input",e=>__mouse665Input.push({type:e.type,id:e.target.id,trusted:e.isTrusted}),true);document.addEventListener("submit",e=>__mouse665Input.push({type:e.type,id:e.target.id,trusted:e.isTrusted}),true);true');
-   const deadline=Date.now()+20000;let documentTimeOrigin=null;
+   const deadline=Date.now()+20000,installedPresentation=input.mode==='read'&&input.version==='6.0.65';let documentTimeOrigin=null;
+   if(installedPresentation)await evaluate(entry.client,'('+observeSaveFormInput.toString()+')()');
    const readPage=async stage=>{
     const value=await evaluate(entry.client,'('+saveFormPageState.toString()+')()');
     const selected=await evaluate(live.shell,'MouseTest.model.classicTabId==='+JSON.stringify(opened.id));
@@ -368,7 +387,35 @@ async function main(){
    };
    const ready=value=>value.readyState==='complete'&&value.visibility==='visible'&&value.viewport.width>0&&value.viewport.height>0&&Object.values(value.controls).every(c=>c.present&&c.connected&&c.enabled&&c.hit)&&report.saveFormObservation.selectedOwnedTab===true;
    await until(async()=>ready(await readPage('await-visible-form')),'actual visible owned login form',20000,deadline);
-   await click(entry.client,'#owned65-user');
+   let pointerGuard;
+   if(installedPresentation){
+    const presentation={layoutRequestedAt:Date.now()};report.saveFormObservation.presentation=presentation;
+    await evaluate(live.shell,'MouseTest.layoutNow().then(()=>true)');presentation.layoutAcknowledgedAt=Date.now();
+    assert.ok(Date.now()<deadline,'Original form deadline expired while awaiting owned native layout');
+    let ownerAccount=null;
+    const readNative=async focus=>{
+     const value=await evaluate(live.shell,'('+saveFormNativeState.toString()+')('+JSON.stringify(opened.id)+','+JSON.stringify(url)+','+focus+')'),n=value.native;
+     presentation.last=value;assert.equal(n.pid,live.pid,'Presentation belongs to the installed process');assert.equal(n.id,opened.id);assert.equal(n.url,url);
+     assert.ok(Number.isSafeInteger(n.accountId)&&n.accountId>1);if(ownerAccount===null)ownerAccount=n.accountId;else assert.equal(n.accountId,ownerAccount,'Presentation retains its original account');
+     return value;
+    };
+    const presented=(value,page,focused=false)=>{const n=value.native,r=value.slot;
+     return ready(page)&&value.selected===true&&n.attached===true&&n.visible===true&&n.selected===true&&n.windowVisible===true&&n.minimized===false&&r&&
+      ['x','y','width','height'].every(key=>Number.isFinite(r[key])&&n.bounds[key]===r[key])&&r.width>0&&r.height>0&&
+      page.viewport.width===r.width&&page.viewport.height===r.height&&(!focused||n.focusPrepared===true&&n.windowFocused===true&&n.pageFocused===true&&page.focused===true);
+    };
+    await until(async()=>{const page=await readPage('await-native-presentation'),value=await readNative(false);return presented(value,page);},'actual owned native page presentation',20000,deadline);
+    assert.ok(Date.now()<deadline,'Original form deadline expired before focus preparation');presentation.beforeFocus=presentation.last;
+    presentation.focus=await readNative(true);
+    await until(async()=>{const page=await readPage('await-native-focus'),value=await readNative(false);return presented(value,page,true);},'actual owned native window and page focus',20000,deadline);
+    pointerGuard={deadline,receipt:presentation.pointer={},beforePress:async point=>{
+     const page=await readPage('before-single-pointer'),value=await readNative(false),n=value.native,clip=n.clip;
+     presentation.beforePointer={page,native:value};assert.ok(presented(value,page,true),'Owned presentation must remain current immediately before the single pointer press');
+     const x=n.bounds.x+point.x,y=n.bounds.y+point.y;assert.ok(point.x>=0&&point.y>=0&&point.x<page.viewport.width&&point.y<page.viewport.height&&
+      clip&&['x','y','width','height'].every(key=>Number.isFinite(clip[key]))&&x>=clip.x&&y>=clip.y&&x<clip.x+clip.width&&y<clip.y+clip.height,'The owned pointer point remains inside its actual native clip');
+    }};
+   }
+   await click(entry.client,'#owned65-user',pointerGuard);
    await until(async()=>{
     const value=await readPage('await-focused-form'),context=await evaluate(live.shell,'MouseNative.passwords("state").then(value=>value.context)');
     report.saveFormObservation={...report.saveFormObservation,focusContext:context};
@@ -460,5 +507,5 @@ async function main(){
   if(live?.pid&&!isGone(live.pid)){try{process.kill(live.pid,'SIGTERM');await until(()=>isGone(live.pid),'owned relaunch cleanup',5000);}catch{try{process.kill(live.pid,'SIGKILL');}catch{}}}
  }
 }
-module.exports={names,slimAccount,slimRooms,sameDocuments,sameLiveDocuments,primaryFact,registrationState,registrationExpression,revealExpression,saveFormPageState,savePromptState,AVATAR_CONTROLS,accountAvatarState,accountAvatarObservation,predecessorAvatarStartup,settleAccountAvatar,failureFrames,startupObserverReceipt,observeStartupFailure};
+module.exports={names,slimAccount,slimRooms,sameDocuments,sameLiveDocuments,primaryFact,registrationState,registrationExpression,revealExpression,saveFormPageState,observeSaveFormInput,saveFormNativeState,savePromptState,AVATAR_CONTROLS,accountAvatarState,accountAvatarObservation,predecessorAvatarStartup,settleAccountAvatar,failureFrames,startupObserverReceipt,observeStartupFailure};
 if(require.main===module)main().catch(error=>{console.error(error.name+': '+error.message);process.exitCode=1;});
