@@ -93,11 +93,11 @@ function correctionGridGeometry(value){
 function requireCorrectionGridPreserved(before,after){
  assert.deepEqual(correctionGridGeometry(after),correctionGridGeometry(before),'Native correction changed the actual grid, page identity, viewport or scroll');
 }
-// Passive CI observations of this fixture's four non-secret controls only.
+// Passive CI observations of this fixture's five non-secret controls only.
 // This function is serialized into its already-owned loopback guest.
 function installCorrectionInputObservation(){
  try{globalThis.__mouse665InputObservation?.dispose();}catch{}
- const ids=new Set(['message','typing-control','typing-editable','editor']),limit=128,rows=[],listeners=[];
+ const ids=new Set(['message','typing-control','typing-editable','editor','nested-message']),limit=128,rows=[],listeners=[];
  let total=0,disposed=false;
  const clock=()=>({wallAt:Date.now(),performanceNow:performance.now(),timeOrigin:performance.timeOrigin});
  const field=target=>{for(let node=target;node&&node!==document;node=node.parentElement)if(ids.has(node.id)&&document.getElementById(node.id)===node)return node;return null;};

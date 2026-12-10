@@ -333,6 +333,26 @@ test('owned correction DOM observations preserve events and record selection wit
  f.dispose();f.dispose();f.emit('input',fresh);assert.equal(f.read().total,value.total);assert.ok([...f.listeners.values()].every(list=>list.length===0));
 });
 
+test('nested correction records the live fixture paste and selection without password or event data',()=>{
+ const f=inputObservationDOM(),secret='do-not-copy-the-input-payload';
+ assert.equal(f.read('#nested-message').current,null);
+ const stale=f.field('nested-message'),nested=f.field('nested-message');f.document.activeElement=nested;
+ f.emit('input',stale,{inputType:'insertFromPaste',data:secret});
+ f.emit('input',nested,{inputType:'insertFromPaste',data:secret});
+ f.emit('selectionchange',f.document);
+ const value=f.read('#nested-message');
+ assert.equal(value.total,2);assert.deepEqual(value.rows.map(row=>row.event),['input','selectionchange']);
+ assert.equal(value.rows[0].inputType,'insertFromPaste');assert.equal(value.rows[0].trusted,true);
+ assert.deepEqual(value.rows[0].field,value.current);assert.deepEqual(value.rows[1].field,value.current);
+ assert.equal(value.current.selector,'#nested-message');assert.equal(value.current.focused,true);
+ assert.equal(value.current.textLength,10);assert.equal(value.current.sampleMatch,true);
+ assert.deepEqual(value.current.selection,{start:10,end:10,collapsed:true,inside:null});
+ f.document.activeElement=f.password;f.emit('input',f.password,{data:secret});f.emit('selectionchange',f.document);
+ const excluded=f.read('#password');assert.equal(excluded.total,2);assert.equal(excluded.current,null);assert.equal(f.secretReads,0);
+ const serialized=JSON.stringify([value,excluded]);assert.equal(serialized.includes(secret),false);assert.equal(serialized.includes(nested.value),false);
+ f.dispose();
+});
+
 test('passive correction IPC observations leave original callbacks intact and refuse unrelated senders',()=>{
  const f=inputObservationMain(),secret='private-payload-not-recorded',value={token:randomUUID(),original:secret,replacement:'other-private-text',from:'en',to:'ru',anchor:{x:1,y:2,width:3,height:4,viewportWidth:637,viewportHeight:752,offsetX:0,offsetY:0,scale:1},unrelated:secret},before=structuredClone(value),event=f.event;
  let productionFirst=false;f.ipcMain.on(f.PROPOSAL,()=>{productionFirst=f.forwarded.at(-1).value===value;});
