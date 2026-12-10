@@ -43,12 +43,14 @@ try {
   $ownedProfile=[IO.Path]::GetFullPath($config.profile).TrimEnd('\');$filePath=[IO.Path]::GetFullPath($File)
   Require ($filePath.StartsWith($ownedProfile+'\DropFiles-',[StringComparison]::OrdinalIgnoreCase)) 'Only isolated owned drop fixtures are allowed'
   $item=Get-Item -LiteralPath $filePath -Force
-  Require (-not $item.PSIsContainer -and $item.Length -gt 0 -and $item.Length -le 33554432) 'Bounded ordinary fixture required'
-  $ancestor=$item
+  Require ($item -is [IO.FileInfo] -and $item.Length -gt 0 -and $item.Length -le 33554432) 'Bounded ordinary fixture required'
+  Require (($item.Attributes -band [IO.FileAttributes]::ReparsePoint) -eq 0) 'Linked fixture paths are refused'
+  # FileInfo.Directory and DirectoryInfo.Parent return plain .NET directories.
+  $ancestor=$item.Directory
   while ($ancestor -and $ancestor.FullName.Length -ge $ownedProfile.Length) {
     Require (($ancestor.Attributes -band [IO.FileAttributes]::ReparsePoint) -eq 0) 'Linked fixture paths are refused'
     if (SamePath $ancestor.FullName $ownedProfile) { break }
-    if ($ancestor.PSIsContainer) { $ancestor=$ancestor.Parent } else { $ancestor=$ancestor.Directory }
+    $ancestor=$ancestor.Parent
   }
   Require ($ancestor -and (SamePath $ancestor.FullName $ownedProfile)) 'Fixture escaped the owned profile'
   $items=@(Get-ChildItem -LiteralPath $item.DirectoryName -Force)

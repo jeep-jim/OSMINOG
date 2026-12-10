@@ -350,6 +350,8 @@ def validate_typing(value, pid, page_id, wc_id, shell_inputs, geometry):
          == [('dark', 'textarea', '#typing-control'), ('light', 'contenteditable', '#typing-editable')],
          'native typing must cover the actual textarea and editable field')
     observer_ids = set()
+    previous_main = previous_guest = 0
+    observer_pattern = r'[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}'
     for row in cases:
         need(row.get('passed') is True, 'native typing case did not finish')
         selector = row['selector']
@@ -366,6 +368,13 @@ def validate_typing(value, pid, page_id, wc_id, shell_inputs, geometry):
              and any(event.get('type') == 'click' and event.get('trusted') is True and event.get('matches') is True
                      for event in click.get('events', [])), 'native typing field was not really clicked')
         steps = row.get('steps', []); need(len(steps) == len(text), 'one native pair per fixture character is required')
+        if support.VERSION == '6.0.65':
+            typed = row.get('typingIPC')
+            need(type(typed) is dict and type(typed.get('observerId')) is str
+                 and re.fullmatch(observer_pattern, typed['observerId']) and typed['observerId'] not in observer_ids
+                 and type(typed.get('keys')) is list and len(typed['keys']) == len(steps),
+                 'native typing guest observer identity or key count differs')
+            observer_ids.add(typed['observerId'])
         previous_raw, transitions = '', []
         for index, step in enumerate(steps):
             prefix, character = text[:index + 1], text[index]
@@ -389,9 +398,30 @@ def validate_typing(value, pid, page_id, wc_id, shell_inputs, geometry):
                  and events[0].get('value') == events[1].get('value') == previous_raw
                  and events[2].get('value') == events[3].get('value') == actual,
                  'actual typed character/keycode/input effect differs')
-            need(type(step.get('startedAt')) is int and type(step.get('completedAt')) is int
-                 and step['startedAt'] <= events[0].get('at', 0) <= events[-1].get('at', 0) <= step['completedAt'],
-                 'native typing input chronology differs')
+            if support.VERSION == '6.0.65':
+                # Main and guest have separate clocks. The awaited guest positions
+                # bracket the exact four new events for one native key pair.
+                receipt = typed['keys'][index]
+                need(type(receipt) is dict, 'native key IPC receipt missing')
+                arm, readback = receipt.get('before'), receipt.get('after')
+                for point, count, raw in ((arm, 4*index, previous_raw), (readback, 4*index+4, actual)):
+                    need(type(point) is dict and point.get('observerId') == typed['observerId']
+                         and point.get('selector') == selector and point.get('focused') is True
+                         and point.get('overflow') is False and point.get('value') == raw
+                         and type(point.get('count')) is int and point['count'] == count,
+                         'native typing guest position differs')
+                main = [step.get('startedAt'), receipt.get('postStartedAt'), receipt.get('postCompletedAt'),
+                        receipt.get('readStartedAt'), receipt.get('readCompletedAt'), step.get('completedAt')]
+                guest = [arm.get('at'), *(event.get('at') for event in events), readback.get('at')]
+                need(all(type(t) is int and 0 < t < 2**53 for t in main + guest)
+                     and previous_main <= main[0] and main == sorted(main)
+                     and previous_guest <= guest[0] and guest == sorted(guest),
+                     'native typing input chronology differs')
+                previous_main, previous_guest = main[-1], guest[-1]
+            else:
+                need(type(step.get('startedAt')) is int and type(step.get('completedAt')) is int
+                     and step['startedAt'] <= events[0].get('at', 0) <= events[-1].get('at', 0) <= step['completedAt'],
+                     'native typing input chronology differs')
             if index >= 7 and previous_raw[6] != actual[6]:
                 need(row['kind'] == 'contenteditable' and previous_raw[6] == '\u00a0' and actual[6] == ' ',
                      'only an actual editable NBSP-to-SP separator rebalance is permitted')
@@ -428,7 +458,7 @@ def validate_typing(value, pid, page_id, wc_id, shell_inputs, geometry):
             # after the final key. Its two IPC brackets never compare Date.now() across processes.
             ipc = row.get('visibilityIPC')
             need(type(ipc) is dict and isinstance(ipc.get('observerId'), str)
-                 and re.fullmatch(r'[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}', ipc['observerId'])
+                 and re.fullmatch(observer_pattern, ipc['observerId'])
                  and ipc['observerId'] == visibility.get('observerId') and ipc['observerId'] not in observer_ids,
                  'native typing visibility observer identity differs')
             observer_ids.add(ipc['observerId'])
@@ -438,6 +468,7 @@ def validate_typing(value, pid, page_id, wc_id, shell_inputs, geometry):
                     steps[9]['startedAt'], steps[9]['completedAt'], ipc.get('stopStartedAt'), ipc.get('stopCompletedAt')]
             need(all(type(stamp) is int and 0 < stamp < 2**53 for stamp in main) and main == sorted(main),
                  'native typing visibility main IPC chronology differs')
+            previous_main = ipc['stopCompletedAt']
             need(0 < visibility['startedAt'] < visibility['finishedAt'] < 2**53
                  and type(samples[0].get('at')) is int and type(samples[-1].get('at')) is int
                  and samples[-1]['at'] - samples[0]['at'] >= 320,

@@ -14,7 +14,7 @@ pixels = C.load('mouse660-avatar-pixels.py')
 FILES = {'mouse-665-windows-color-smoke.cjs', 'mouse-color-picker.cjs', 'mouse-main.cjs', 'mouse-preload.cjs',
          'mouse-windows-input.cjs', 'mouse-platform.node', 'mouse-662-input-smoke.cjs', 'mouse/browser.js',
          'mouse/appearance.js', 'mouse/appearance.css', 'mouse/chrome-surface-settings.js', 'mouse/chrome-surface-settings.css',
-         'mouse/settings.js', 'mouse/settings.css', 'mouse/settings-overlay.js', 'mouse/settings-overlay.css'}
+         'mouse/settings-panel.js', 'mouse/settings-glass.css', 'mouse/settings-overlay.js', 'mouse/settings-overlay.css'}
 need = C.need
 
 

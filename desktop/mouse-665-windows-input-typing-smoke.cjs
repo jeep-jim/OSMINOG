@@ -40,7 +40,7 @@ function observeTypingVisibility(limit,observerId){
 }
 
 // Serialized into the guest; the selector is an explicit argument.
-function observeTypedCharacters(selector){
+function observeTypedCharacters(selector,observerId){
  const target=document.querySelector(selector);if(!target||globalThis.__mouse664Typed)throw Error('Owned typing observer unavailable');
  const proof={selector,events:[],overflow:false};
  const value=()=>target.isContentEditable?target.textContent:target.value;
@@ -51,8 +51,28 @@ function observeTypedCharacters(selector){
    meta:event.metaKey===true,control:event.ctrlKey===true,alt:event.altKey===true,shift:event.shiftKey===true,value:value(),focused:document.activeElement===target});
  };
  const types=['keydown','beforeinput','input','keyup'];for(const type of types)target.addEventListener(type,listener,true);
- globalThis.__mouse664Typed={read:()=>({...proof,value:value(),focused:document.activeElement===target}),dispose:()=>{for(const type of types)target.removeEventListener(type,listener,true);delete globalThis.__mouse664Typed;}};
- return true;
+ const position=()=>({observerId,selector,at:Date.now(),count:proof.events.length,overflow:proof.overflow,value:value(),focused:document.activeElement===target});
+ globalThis.__mouse664Typed={position,read:()=>({...position(),events:proof.events.slice()}),dispose:()=>{for(const type of types)target.removeEventListener(type,listener,true);delete globalThis.__mouse664Typed;}};
+ return observerId;
+}
+
+// Main waits for the guest's pre-key position before the one native post.
+// Keep the matching keyup read on the same observer and its own clock.
+async function deliverCharacter({step,kind,observerId,guest,native,until,win}){
+ const offset=4*step.index,before=await guest('__mouse664Typed.position()');
+ assert.equal(before.observerId,observerId);assert.equal(before.selector,step.before.selector);
+ assert.equal(before.focused,true);assert.equal(before.value,step.before.value);assert.equal(before.overflow,false);assert.equal(before.count,offset);
+ assert.equal(step.focused,true);assert.equal(win.isFocused(),true);
+ const receipt={before,postStartedAt:Date.now()};
+ step.posted=native.testCharacter(step.character);receipt.postCompletedAt=Date.now();assert.equal(step.posted,true);
+ const observed=await until(async()=>{
+  receipt.readStartedAt=Date.now();const read=await guest('__mouse664Typed.read()');receipt.readCompletedAt=Date.now();
+  assert.equal(read.observerId,observerId);assert.equal(read.selector,before.selector);assert.equal(read.overflow,false);
+  assert.equal(read.count,read.events.length);assert.ok(read.count>=offset&&read.count<=offset+4);
+  return matchesTypedValue(kind,step.index,read.value)&&read.events.slice(offset).some(event=>event.type==='keyup')?read:null;
+ },'trusted native character '+step.index);
+ const {events,...after}=observed;assert.equal(after.count,offset+4);assert.equal(after.focused,true);
+ step.events=events.slice(offset);receipt.after=after;return receipt;
 }
 
 function validateVisibility(proof){
@@ -117,14 +137,16 @@ module.exports=async function typingSmoke({win,wc,native,guest,js,until,dom,nati
    win.focus();wc.focus();const pointer=native.testPointer(point.x,point.y);assert.equal(pointer.postAccess,true);assert.equal(pointer.warpResult,0);const posted=native.testClick(point.x,point.y);assert.equal(posted,true);
    const events=await until(async()=>{const events=await guest('__mouse633Input.read()');return events.some(event=>event.type==='click'&&event.trusted&&event.matches)?events:null;},'native typing field click');
    row.click={selector,pid:process.pid,webContentsId:wc.id,source:'User32',point,posted,events};assert.equal((await dom(selector)).focused,true);
-   await guest('('+observeTypedCharacters.toString()+')('+JSON.stringify(selector)+')');
-   let token='',offset=0,previous='';
+   const typedId=require('node:crypto').randomUUID();
+   const typingIPC=row.typingIPC={observerId:await guest('('+observeTypedCharacters.toString()+')('+JSON.stringify(selector)+','+JSON.stringify(typedId)+')'),keys:[]};
+   assert.equal(typingIPC.observerId,typedId);
+   let token='',previous='';
    for(let index=0;index<SAMPLE.length;index++){
     const character=SAMPLE[index],expected=SAMPLE.slice(0,index+1),before=await dom(selector),step={index,character,expected,pid:process.pid,webContentsId:wc.id,source:'User32',startedAt:Date.now(),before,focused:wc.isFocused()&&before.focused};row.steps.push(step);
     assert.equal(before.value,previous);
-    assert.equal(step.focused,true);assert.equal(win.isFocused(),true);step.posted=native.testCharacter(character);assert.equal(step.posted,true);
-    const observed=await until(async()=>{const read=await guest('__mouse664Typed.read()');assert.equal(read.overflow,false);return matchesTypedValue(kind,index,read.value)&&read.events.slice(offset).some(event=>event.type==='keyup')?read:null;},'trusted native character '+index);
-    step.events=observed.events.slice(offset);offset=observed.events.length;step.after=await dom(selector);step.completedAt=Date.now();validateCharacter(step,kind,previous);
+    const receipt=await deliverCharacter({step,kind,observerId:typedId,guest,native,until,win});
+    typingIPC.keys.push(receipt);step.after=await dom(selector);step.completedAt=Date.now();validateCharacter(step,kind,previous);
+    assert.equal(receipt.after.value,step.after.value);
     if(index>=7&&previous[6]!==step.after.value[6])row.separatorTransitions.push({index,from:previous[6],to:step.after.value[6]});
     previous=step.after.value;
     if(index>=5){
@@ -156,4 +178,4 @@ module.exports=async function typingSmoke({win,wc,native,guest,js,until,dom,nati
  }
  proof.passed=true;return proof;
 };
-module.exports.fixtures={observeTypingVisibility,observeTypedCharacters,validateVisibility,validateCharacter,matchesTypedValue,mappedTypingReplacement};
+module.exports.fixtures={observeTypingVisibility,observeTypedCharacters,deliverCharacter,validateVisibility,validateCharacter,matchesTypedValue,mappedTypingReplacement};

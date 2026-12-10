@@ -3,8 +3,8 @@
 
 Mouse acknowledges each processed modifier before the next SendInput. This
 avoids a synchronous chord batch that leaves Alt/S queued while Node is blocked.
-Only Ctrl/Alt/S and system-menu Alt+Space are supported; no text, foreign input
-hook or policy changes.
+Only Ctrl/Alt/S, system-menu Alt+Space and the owner's fullscreen Escape
+are supported. No text, foreign input hook or policy changes.
 """
 from __future__ import annotations
 import ctypes
@@ -21,6 +21,7 @@ import threading
 import time
 
 ORDERS = {
+    'fullscreen-escape': [('ESC', True), ('ESC', False)],
     'alt-space': [('ALT', True), ('SPACE', True), ('SPACE', False), ('ALT', False)],
     'ctrl-alt-s': [('CTRL', True), ('ALT', True), ('S', True), ('S', False), ('ALT', False), ('CTRL', False)],
     'alt-ctrl-s': [('ALT', True), ('CTRL', True), ('S', True), ('S', False), ('CTRL', False), ('ALT', False)],
@@ -83,7 +84,8 @@ def main(arguments):
     request = validate(json.loads(arguments[1]))
     profile = Path(os.environ.get('MOUSE_TEST_PROFILE', ''))
     context = os.environ.get('MOUSE_665_CAPTURE_INPUT_CONTEXT')
-    if context not in ('owner', 'notebook'):
+    escape = request['order'] == 'fullscreen-escape'
+    if context not in ('owner', 'notebook') or (escape and context != 'owner'):
         raise ValueError('Exact installed owner or notebook capture input scope required')
     config_file = Path(os.environ.get('MOUSE_665_OWNER_CONFIG' if context == 'owner' else 'MOUSE_662_NOTEBOOK_CONFIG', ''))
     if (not profile.is_absolute() or not profile.is_dir() or profile.is_symlink()
@@ -103,7 +105,10 @@ def main(arguments):
             raise ValueError('Actual Mouse executable differs from the reviewed installed package')
     api = driver.user32()
     api.GetAsyncKeyState.argtypes, api.GetAsyncKeyState.restype = [ctypes.c_int], ctypes.c_short
-    if any(api.GetAsyncKeyState(key) & 0x8000 for key in ((0x11, 0x12, 0x53, 0x20) if request['order'] == 'alt-space' else (0x11, 0x12, 0x53))):
+    checked = (0x11, 0x12, 0x53) + ((0x20,) if request['order'] == 'alt-space' else ())
+    if escape:
+        checked += (0x1B, 0x10, 0x5B, 0x5C)
+    if any(api.GetAsyncKeyState(key) & 0x8000 for key in checked):
         raise RuntimeError('Refusing to claim already held shortcut keys')
     api.GetForegroundWindow.argtypes, api.GetForegroundWindow.restype = [], wintypes.HWND
     api.GetAncestor.argtypes, api.GetAncestor.restype = [wintypes.HWND, wintypes.UINT], wintypes.HWND
@@ -145,6 +150,9 @@ def main(arguments):
         gui = GuiThreadInfo(cbSize=ctypes.sizeof(GuiThreadInfo))
         if not api.GetGUIThreadInfo(request['threadId'], ctypes.byref(gui)):
             raise RuntimeError('Actual Mouse UI-thread observation failed')
+        if escape and (foreground != owner or gui.active != owner or not gui.focus
+                       or api.GetAncestor(gui.focus, 2) != owner or gui.menuOwner):
+            raise RuntimeError('Fullscreen Escape requires the focused Mouse client')
         for handle in (gui.active, gui.focus, gui.capture, gui.menuOwner):
             if handle and identity(handle) != (request['pid'], request['threadId']):
                 raise RuntimeError('Mouse UI-thread observation references a foreign HWND')
@@ -171,7 +179,7 @@ def main(arguments):
     api.SendInput.argtypes, api.SendInput.restype = [wintypes.UINT, ctypes.POINTER(Input), ctypes.c_int], wintypes.UINT
 
     def send(key, down):
-        value = Input(type=1, keyboard=KeyInput({'CTRL': 0x11, 'ALT': 0x12, 'S': 0x53, 'SPACE': 0x20}[key], 0, 0 if down else 2, 0, 0))
+        value = Input(type=1, keyboard=KeyInput({'CTRL': 0x11, 'ALT': 0x12, 'S': 0x53, 'SPACE': 0x20, 'ESC': 0x1B}[key], 0, 0 if down else 2, 0, 0))
         return api.SendInput(1, ctypes.byref(value), ctypes.sizeof(Input))
 
     commands = queue.Queue(maxsize=16)

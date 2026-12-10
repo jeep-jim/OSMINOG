@@ -310,6 +310,9 @@ def typing_fixture(code_kind='empty'):
                'inputSource': copy.deepcopy(state), 'steps': [], 'checkpoints': [], 'separatorTransitions': [],
                'click': {'selector': selector, 'pid': PID, 'webContentsId': WC, 'source': 'User32', 'posted': True,
                          'events': [{'type': 'click', 'trusted': True, 'matches': True}]}}
+        base_time += 12000 * len(value['cases'])
+        typed_id = '61a1607d-0c65-4b02-8d49-00000000000' + str(len(value['cases']))
+        row['typingIPC'] = {'observerId': typed_id, 'keys': []}
         previous = ''
         for index, character in enumerate(TEXT):
             actual = TEXT[:index + 1]
@@ -338,6 +341,13 @@ def typing_fixture(code_kind='empty'):
                 for event in (step['events'][0], step['events'][3]):
                     event['code'] = 'Space' if character == ' ' else 'Key' + character.upper()
             row['steps'].append(step)
+            start, end = step['startedAt'], step['completedAt']
+            position = {'observerId': typed_id, 'selector': selector, 'focused': True, 'overflow': False}
+            row['typingIPC']['keys'].append({
+                'before': {**position, 'count': index*4, 'at': start, 'value': previous},
+                'postStartedAt': start, 'postCompletedAt': start+1,
+                'readStartedAt': start+2, 'readCompletedAt': end,
+                'after': {**position, 'count': index*4+4, 'at': end, 'value': actual}})
             if index >= 7 and previous[6] != actual[6]:
                 row['separatorTransitions'].append({'index': index, 'from': previous[6], 'to': actual[6]})
             previous = actual
@@ -523,6 +533,97 @@ async function observe(row,skew,bad){
         for row, receipt in zip(proof['cases'], receipts):
             row.update(receipt)
         self.verify_typing(proof, inputs)
+
+    def test_guest_key_observer_brackets_one_post_without_cross_clock_comparisons(self):
+        script = r"""
+const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/strict');
+const file=process.argv[1],row=JSON.parse(fs.readFileSync(0,'utf8'));
+const {observeTypedCharacters,deliverCharacter,validateCharacter}=require(file).fixtures;
+async function exercise(bad){
+ const selector=row.selector,id=row.typingIPC.observerId,listeners=new Map(),calls=[];
+ const field={value:'',isContentEditable:false,addEventListener:(type,fn)=>listeners.set(type,fn)};
+ let now=0,posts=0;
+ const context=vm.createContext({Date:{now:()=>now},document:{querySelector:()=>field,activeElement:field}});
+ assert.equal(vm.runInContext('('+observeTypedCharacters.toString()+')('+JSON.stringify(selector)+','+JSON.stringify(id)+')',context),id);
+ const guest=async code=>{
+  calls.push(code.endsWith('.position()')?'before':'after');
+  const point=JSON.parse(JSON.stringify(vm.runInContext(code,context)));
+  if(bad==='stale')point.count+=4;
+  if(bad==='wrong')point.observerId='other';
+  if(bad==='late'&&code.endsWith('.read()'))point.observerId='other';
+  return point;
+ };
+ const receipts=[];
+ for(const raw of row.steps){
+  const step=structuredClone(raw);now=step.startedAt+5000;
+  const native={testCharacter(character){
+   posts++;calls.push('post');assert.equal(character,step.character);
+   for(const event of raw.events){
+    now=event.at+5000;field.value=event.value;
+    listeners.get(event.type)({...event,target:field,isTrusted:event.trusted});
+   }
+   return true;
+  }};
+  delete step.events;delete step.posted;
+  const receipt=await deliverCharacter({step,kind:row.kind,observerId:id,guest,native,until:fn=>fn(),win:{isFocused:()=>true}});
+  validateCharacter(step,row.kind,raw.before.value);assert.deepEqual(step.events,raw.events.map(e=>({...e,at:e.at+5000})));
+  receipts.push(receipt);
+ }
+ assert.equal(posts,10);assert.deepEqual(calls,Array(10).fill(['before','post','after']).flat());
+ assert.equal(receipts[0].before.count,0);assert.equal(receipts.at(-1).after.count,40);
+}
+(async()=>{await exercise();for(const bad of ['stale','wrong','late'])await assert.rejects(exercise(bad),{code:'ERR_ASSERTION'});})()
+.catch(error=>{console.error(error);process.exitCode=1;});
+"""
+        proof, _ = typing_fixture()
+        node = shutil.which('node') or os.environ.get('CODEX_PRIMARY_RUNTIME_NODE')
+        result = subprocess.run([node, '-e', script, str(TYPING)], input=json.dumps(proof['cases'][0]),
+                                text=True, capture_output=True, timeout=30)
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+
+    def test_keyboard_clocks_can_differ_but_each_retains_complete_order(self):
+        proof, inputs = typing_fixture()
+        for row, offset in zip(proof['cases'], (50, -50)):
+            for step, receipt in zip(row['steps'], row['typingIPC']['keys']):
+                for stamp in [receipt['before'], *step['events'], receipt['after']]:
+                    stamp['at'] += offset
+        first, second = proof['cases']
+        self.assertGreater(first['steps'][1]['events'][-1]['at'], first['steps'][1]['completedAt'])
+        self.assertLess(second['steps'][1]['events'][0]['at'], second['steps'][1]['startedAt'])
+        original = copy.deepcopy(proof)
+        self.verify_typing(proof, inputs)
+        self.assertEqual(proof, original)
+
+    def test_missing_replayed_or_reordered_native_key_ipc_is_refused(self):
+        changes = [
+            lambda row, keys, steps: row.pop('typingIPC'),
+            lambda row, keys, steps: keys.pop(),
+            lambda row, keys, steps: keys.reverse(),
+            lambda row, keys, steps: keys[1]['before'].update(count=0),
+            lambda row, keys, steps: keys[1]['after'].update(overflow=True),
+            lambda row, keys, steps: keys[0]['before'].update(count=False),
+            lambda row, keys, steps: keys[1]['before'].update(focused=False),
+            lambda row, keys, steps: keys[1]['after'].update(selector='#other'),
+            lambda row, keys, steps: keys[1]['before'].update(observerId='other'),
+            lambda row, keys, steps: keys[1]['after'].update(value='other'),
+            lambda row, keys, steps: keys[1]['before'].update(at=keys[0]['after']['at']-1),
+            lambda row, keys, steps: keys[1]['after'].update(at=steps[1]['events'][3]['at']-1),
+            lambda row, keys, steps: steps[1].update(startedAt=steps[0]['completedAt']-1),
+            lambda row, keys, steps: keys[1].update(readStartedAt=keys[1]['postCompletedAt']-1),
+            lambda row, keys, steps: keys[1].update(readCompletedAt=steps[1]['completedAt']+1),
+            lambda row, keys, steps: steps[1]['events'][2].update(at=steps[1]['events'][1]['at']-1),
+        ]
+        for key in ('postStartedAt', 'postCompletedAt', 'readStartedAt', 'readCompletedAt'):
+            changes.append(lambda row, keys, steps, k=key: keys[1].pop(k))
+        for index in range(4):
+            for stamp in (None, True, 1.5, 0, 2**53):
+                changes.append(lambda row, keys, steps, i=index, t=stamp: steps[1]['events'][i].update(at=t))
+        for index, change in enumerate(changes):
+            proof, inputs = typing_fixture()
+            row = proof['cases'][0]
+            change(row, row['typingIPC']['keys'], row['steps'])
+            with self.subTest(index=index), self.assertRaises(ValueError):
+                self.verify_typing(proof, inputs)
 
     def test_visibility_reader_orders_each_clock_without_adjusting_any_raw_timestamp(self):
         proof, inputs = typing_fixture()

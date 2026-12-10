@@ -5,7 +5,7 @@ const assert=require('node:assert/strict'),fs=require('node:fs/promises'),path=r
 const hash=bytes=>createHash('sha256').update(bytes).digest('hex'),same=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
 const contains=(r,p)=>r&&r.width>0&&r.height>0&&p.x>=r.x&&p.y>=r.y&&p.x<r.x+r.width&&p.y<r.y+r.height;
 const disjoint=(a,b)=>a.x+a.width<=b.x||b.x+b.width<=a.x||a.y+a.height<=b.y||b.y+b.height<=a.y;
-const FILES=['mouse-665-windows-color-smoke.cjs','mouse-color-picker.cjs','mouse-main.cjs','mouse-preload.cjs','mouse-windows-input.cjs','mouse-platform.node','mouse-662-input-smoke.cjs','mouse/browser.js','mouse/appearance.js','mouse/appearance.css','mouse/chrome-surface-settings.js','mouse/chrome-surface-settings.css','mouse/settings.js','mouse/settings.css','mouse/settings-overlay.js','mouse/settings-overlay.css'];
+const FILES=['mouse-665-windows-color-smoke.cjs','mouse-color-picker.cjs','mouse-main.cjs','mouse-preload.cjs','mouse-windows-input.cjs','mouse-platform.node','mouse-662-input-smoke.cjs','mouse/browser.js','mouse/appearance.js','mouse/appearance.css','mouse/chrome-surface-settings.js','mouse/chrome-surface-settings.css','mouse/settings-panel.js','mouse/settings-glass.css','mouse/settings-overlay.js','mouse/settings-overlay.css'];
 function binding(value){return value&&/^[a-f0-9]{40}$/.test(value.sha)&&/^[1-9]\d*$/.test(value.runId)&&/^[1-9]\d*$/.test(value.attempt);}
 function configValid(value,runtime=process){
  assert.equal(runtime.platform,'win32');assert.equal(runtime.env.CI,'true');assert.ok(runtime.argv.includes('--mouse-windows-smoke'));

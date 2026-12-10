@@ -204,6 +204,7 @@ napi_value state(napi_env env,bool accepted=false){
  string(env,value,"lastInputBoundary",lastInputBoundary==2?"User32-WH_MSGFILTER":lastInputBoundary==1?"User32-WH_GETMESSAGE":"none");
  // Bounded shortcut-modifier state also lets the isolated native verifier
  // acknowledge actual queue processing before it posts the next key phase.
+ boolean(env,value,"escapeDown",(GetKeyState(VK_ESCAPE)&0x8000)!=0);
  boolean(env,value,"controlDown",(GetKeyState(VK_CONTROL)&0x8000)!=0);boolean(env,value,"altDown",(GetKeyState(VK_MENU)&0x8000)!=0);boolean(env,value,"sDown",(GetKeyState('S')&0x8000)!=0);boolean(env,value,"spaceDown",(GetKeyState(VK_SPACE)&0x8000)!=0);
  number(env,value,"menuCount",double(menus.size())+(systemMenuTracked()?1:0));number(env,value,"windowNumber",double(reinterpret_cast<uintptr_t>(owner)));number(env,value,"captureWindow",double(reinterpret_cast<uintptr_t>(GetCapture())));
  number(env,value,"pid",GetCurrentProcessId());number(env,value,"threadId",uiThread);number(env,value,"currentThreadId",GetCurrentThreadId());number(env,value,"serial",double(serial));number(env,value,"pendingSerial",double(pendingSerial));

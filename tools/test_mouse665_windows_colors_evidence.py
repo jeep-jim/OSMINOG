@@ -6,6 +6,7 @@ import importlib.util
 import json
 from pathlib import Path
 import struct
+import subprocess
 import tempfile
 import unittest
 import zlib
@@ -131,6 +132,20 @@ def full_fixture(directory):
 
 
 class WindowsColorEvidenceTests(unittest.TestCase):
+    def test_installed_color_probe_fingerprints_the_actual_packaged_settings(self):
+        tree = Path(__file__).resolve().parents[1]
+        desktop = tree / 'desktop'
+        probe = json.loads(subprocess.check_output(
+            ['node', '-e', "console.log(JSON.stringify(require('./mouse-665-windows-color-smoke.cjs').fixtures.FILES))"],
+            cwd=desktop))
+        self.assertCountEqual(probe, R.FILES)
+        sources = {'desktop/' + name for name in probe if name != 'mouse-platform.node'}
+        self.assertFalse(sources - set(R.C.packaged_source_files(tree)))
+        html = (desktop / 'mouse/index.html').read_text(encoding='utf-8')
+        for name in ('settings-panel.js', 'settings-glass.css', 'settings-overlay.js', 'settings-overlay.css'):
+            self.assertIn('mouse/' + name, probe)
+            self.assertIn(('src=' if name.endswith('.js') else 'href=') + '"' + name + '"', html)
+
     def test_complete_synthetic_evidence_recomputes_raw_pixels_and_exact_native_sequence(self):
         with tempfile.TemporaryDirectory() as temporary:
             directory=Path(temporary);report,installed=full_fixture(directory)

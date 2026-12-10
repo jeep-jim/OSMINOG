@@ -3,6 +3,7 @@
 // event loop processes it; never post an entire chord through spawnSync.
 const path=require('node:path'),{createHash}=require('node:crypto');
 const ORDERS={
+ 'fullscreen-escape':[['ESC',true],['ESC',false]],
  'alt-space':[['ALT',true],['SPACE',true],['SPACE',false],['ALT',false]],
  'ctrl-alt-s':[['CTRL',true],['ALT',true],['S',true],['S',false],['ALT',false],['CTRL',false]],
  'alt-ctrl-s':[['ALT',true],['CTRL',true],['S',true],['S',false],['CTRL',false],['ALT',false]],
@@ -11,14 +12,17 @@ const ORDERS={
  'ctrl-alt-no-s':[['CTRL',true],['ALT',true],['ALT',false],['CTRL',false]]
 };
 async function runKeySequence({window,native,order,onPhase,runtime=process,spawn=require('node:child_process').spawn,wallNow=Date.now}){
- const notebook=runtime.argv?.includes('--mouse-662-notebook-smoke')===true,owner=runtime.argv?.includes('--mouse-665-owner-write')===true;
+ const notebook=runtime.argv?.includes('--mouse-662-notebook-smoke')===true,write=runtime.argv?.includes('--mouse-665-owner-write')===true;
+ const fullscreen=runtime.argv?.includes('--mouse-665-fullscreen-smoke')===true,escape=order==='fullscreen-escape';
+ if((fullscreen&&(!escape||write))||(escape&&notebook))throw Error('Fullscreen Escape requires the isolated owner scope');
+ const owner=write||fullscreen;
  const context=owner?'owner':'notebook',configuration=runtime.env[owner?'MOUSE_665_OWNER_CONFIG':'MOUSE_662_NOTEBOOK_CONFIG'];
  if(runtime.platform!=='win32'||runtime.env.CI!=='true'||owner===notebook||!path.win32.isAbsolute(runtime.env.MOUSE_TEST_PROFILE||'')||!path.win32.isAbsolute(configuration||'')||!Object.hasOwn(ORDERS,order)||typeof onPhase!=='function')throw Error('Owned Windows65 capture sequence required');
  const python=runtime.env.MOUSE_WINDOWS_TEST_PYTHON,driver=runtime.env.MOUSE_WINDOWS_TEST_DRIVER;
  if(!path.win32.isAbsolute(python||'')||!path.win32.isAbsolute(driver||''))throw Error('Windows native capture driver paths are missing');
  const bytes=window.getNativeWindowHandle(),state=native.capturePriorityState();
  if(!Buffer.isBuffer(bytes)||bytes.length!==8||bytes.readBigUInt64LE()===0n||!state.installed||!state.owned||state.pid!==runtime.pid||!Number.isSafeInteger(state.threadId)||state.threadId<1||state.currentThreadId!==state.threadId||!Number.isSafeInteger(state.windowNumber)||BigInt(state.windowNumber)!==bytes.readBigUInt64LE())throw Error('Exact installed Mouse UI-thread/HWND is required');
- if(['controlDown','altDown','sDown',...(order==='alt-space'?['spaceDown']:[])].some(key=>state[key]!==false))throw Error('Capture input refuses already held shortcut keys');
+ if(['controlDown','altDown','sDown',...(order==='alt-space'?['spaceDown']:[]),...(escape?['escapeDown']:[])].some(key=>state[key]!==false))throw Error('Capture input refuses already held shortcut keys');
  const request={schema:1,pid:runtime.pid,hwnd:String(bytes.readBigUInt64LE()),threadId:state.threadId,order};
  const script=path.win32.join(path.win32.dirname(driver),'mouse665-windows-capture-input.py');
  const child=spawn(python,[script,'--sequence',JSON.stringify(request)],{env:{...runtime.env,MOUSE_665_CAPTURE_INPUT_CONTEXT:context},windowsHide:true,stdio:['pipe','pipe','pipe']});
@@ -60,4 +64,26 @@ async function runKeySequence({window,native,order,onPhase,runtime=process,spawn
   }).catch(reject);});
  });
 }
-module.exports={runKeySequence,ORDERS};
+// Chromium can consume the fullscreen Escape press before before-input-event.
+// Require a real down state in Mouse's UI queue and the owning HTML leave
+// before authorizing release. The release must reach that same WebContents.
+async function runFullscreenEscape({window,native,tabId,webContents,events,until,runtime=process,spawn}){
+ const webContentsId=webContents.id,initial=window.mouseHtmlFullscreen.state(),start=events.length;
+ if(!window.isFocused()||!webContents.isFocused()||initial?.tabId!==tabId||initial.webContentsId!==webContentsId)throw Error('Focused HTML fullscreen owner required');
+ const wallNow=()=>native.capturePriorityClock();
+ return runKeySequence({window,native,runtime,spawn,order:'fullscreen-escape',wallNow,onPhase:async phase=>{
+  let state,event;
+  await until(()=>{
+   state=native.capturePriorityState();
+   if(state.escapeDown!==phase.down||window.mouseHtmlFullscreen.active)return false;
+   event=events.slice(start).find(e=>e.tabId===tabId&&e.webContentsId===webContentsId&&(phase.down
+    ?e.event==='leave-html-full-screen':e.event==='before-input-event'&&e.type==='keyUp'&&e.key==='Escape'));
+   return !!event;
+  },'owned fullscreen Escape '+(phase.down?'press and HTML leave':'release'),5000);
+  const checked=wallNow();
+  if(!state.installed||!state.owned||state.menuCount!==0||!window.isFocused()||!webContents.isFocused()||
+    !Number.isSafeInteger(event.wallAt)||event.wallAt+1<phase.postedAt||event.wallAt>checked)throw Error('Fullscreen Escape ownership or timing changed');
+  return{native:state,event,focused:true,tabId,webContentsId};
+ }});
+}
+module.exports={runKeySequence,runFullscreenEscape,ORDERS};

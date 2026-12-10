@@ -1,6 +1,6 @@
 'use strict';
 const test=require('node:test'),assert=require('node:assert/strict'),{EventEmitter}=require('node:events'),{PassThrough,Writable}=require('node:stream');
-const {runKeySequence,ORDERS}=require('./mouse-665-windows-capture-input.cjs');
+const {runKeySequence,runFullscreenEscape,ORDERS}=require('./mouse-665-windows-capture-input.cjs');
 function fixture({onPhase=async()=>({}),failAt=-1,owner=false,wallNow}={}){
  const phases=[],commands=[];let completed=-1;
  const runtime={platform:'win32',pid:101,argv:['--mouse-662-notebook-smoke'],env:{CI:'true',MOUSE_TEST_PROFILE:'C:\\fixture\\Profile',MOUSE_662_NOTEBOOK_CONFIG:'C:\\fixture\\notebook.json',MOUSE_WINDOWS_TEST_PYTHON:'C:\\Python\\python.exe',MOUSE_WINDOWS_TEST_DRIVER:'C:\\source\\tools\\mouse665-windows-input.py'}};
@@ -16,12 +16,12 @@ function fixture({onPhase=async()=>({}),failAt=-1,owner=false,wallNow}={}){
    if(command==='abort'){queueMicrotask(()=>{emit({type:'done',passed:false,phaseCount:phases.length,cleanup:[{key:'ALT',down:false,sent:1}]});child.emit('close',1);});done();return;}
    if(command==='done '+ORDERS[request.order].length){assert.equal(completed,ORDERS[request.order].length-1);queueMicrotask(()=>{emit({type:'done',passed:true,phaseCount:phases.length,cleanup:[]});child.emit('close',0);});done();return;}
    const index=Number(command.slice(5));assert.equal(index,completed+1,'no next key can be sent before the previous onPhase resolves');
-   const [key,down]=ORDERS[request.order][index],phase={type:'phase',index,key,down,sent:1};phases.push(phase);
+   const [key,down]=ORDERS[request.order][index],phase={type:'phase',index,key,down,sent:1,postedAt:100+index*10};phases.push(phase);
    queueMicrotask(()=>emit(phase));done();
   }});
   queueMicrotask(()=>emit({type:'ready',request,at:Date.now()}));return child;
  }
- return{runtime,window,native,phases,commands,run:order=>runKeySequence({runtime,window,native,order,spawn,wallNow,onPhase:async phase=>{
+ return{runtime,window,native,phases,commands,spawn,ack:index=>{completed=index;},run:order=>runKeySequence({runtime,window,native,order,spawn,wallNow,onPhase:async phase=>{
   if(phase.index===failAt)throw Error('source menu closed');
   await onPhase(phase);completed=phase.index;return{processed:true};
  }})};
@@ -62,6 +62,39 @@ test('isolated owner Alt+Space uses the same acknowledged original-output protoc
  assert.deepEqual(f.commands,['next 0','next 1','next 2','next 3','done 4']);assert.equal(receipt.done.passed,true);
  const held=fixture({owner:true}),read=held.native.capturePriorityState;held.native.capturePriorityState=()=>({...read(),spaceDown:true});await assert.rejects(held.run('alt-space'),/already held/);assert.deepEqual(held.commands,[]);
  const ambiguous=fixture({owner:true});ambiguous.runtime.argv.push('--mouse-662-notebook-smoke');await assert.rejects(ambiguous.run('alt-space'),/Owned Windows65/);assert.deepEqual(ambiguous.commands,[]);
+});
+
+function escapeFixture(fault){
+ const f=fixture({owner:true}),read=f.native.capturePriorityState,events=[],id={tabId:'video',webContentsId:10};
+ f.window.isFocused=()=>true;
+ f.window.mouseHtmlFullscreen={state:()=>id,active:true};
+ f.native.capturePriorityClock=()=>100+f.phases.length*10;
+ f.native.capturePriorityState=()=>({...read(),menuCount:0,escapeDown:f.phases.length===1&&fault!=='queue'});
+ const until=async(check,label)=>{
+  const {index,down,postedAt}=f.phases.at(-1);assert.equal(check(),false);
+  const event=down?{event:'leave-html-full-screen'}:{event:'before-input-event',key:'Escape',type:'keyUp'};
+  if(fault!=='no exit')f.window.mouseHtmlFullscreen.active=false;
+  events.push({...event,...id,webContentsId:fault==='foreign'&&!down?11:10,wallAt:postedAt+(fault==='stale'?-2:1)});
+  if(!check())throw Error(label);
+  f.ack(index);
+ };
+ return{...f,events,run:()=>runFullscreenEscape({...f,events,until,tabId:id.tabId,webContents:{id:10,isFocused:()=>true}})};
+}
+test('fullscreen Escape requires UI-thread down and HTML leave before authorizing the original keyUp',async()=>{
+ const f=escapeFixture(),proof=await f.run();
+ assert.deepEqual(f.commands,['next 0','next 1','done 2']);
+ assert.deepEqual(proof.phases.map(p=>[p.native.key,p.native.down,p.observed.native.escapeDown]),[['ESC',true,true],['ESC',false,false]]);
+ assert.deepEqual(proof.phases.map(p=>p.observed.event),f.events);
+ assert.equal(f.events.some(e=>e.type==='keyDown'),false);
+});
+test('fullscreen Escape rejects another scope, stale or foreign delivery, absent down and absent exit',async()=>{
+ await assert.rejects(fixture().run('fullscreen-escape'),/isolated owner/);
+ const held=escapeFixture(),read=held.native.capturePriorityState;held.native.capturePriorityState=()=>({...read(),escapeDown:true});
+ await assert.rejects(held.run(),/already held/);assert.deepEqual(held.commands,[]);
+ for(const fault of ['foreign','stale','queue','no exit']){
+  const f=escapeFixture(fault);await assert.rejects(f.run(),/fullscreen Escape/i);
+  assert.deepEqual(f.commands,fault==='foreign'?['next 0','next 1','abort']:['next 0','abort']);
+ }
 });
 
 function retainedCaptureClick({emit=true,alter=event=>event,ordinaryTrusted=true}={}){

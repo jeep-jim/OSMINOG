@@ -1,6 +1,8 @@
 #!/usr/bin/env python3
 """Portable driver/reader refusal fixtures. These do not run Win32 or a menu."""
 import copy
+import hashlib
+import json
 import importlib.util
 from pathlib import Path
 import unittest
@@ -69,6 +71,69 @@ class DriverTests(unittest.TestCase):
         self.assertFalse(receipts[-1]['passed'])
         self.assertEqual(receipts[-1]['cleanup'], [])
 
+
+
+fullscreen = load('mouse665-windows-fullscreen-evidence.py')
+
+
+def escape_case():
+    target = {'tabId': 'video', 'webContentsId': 10}
+    request = {**REQUEST, 'order': 'fullscreen-escape'}
+    records, commands, times = [], iter(['next 0', 'next 1', 'done 2']), iter(range(100, 200))
+    def observe(_):
+        return {'source': 'User32 exact PID/HWND/UI-thread', 'pid': 101, 'threadId': 202, 'owner': '303',
+                'foreground': '303', 'active': '303', 'focus': '303', 'capture': '0', 'at': next(times)}
+    driver.drive(request, observe=observe, send=lambda key, down: 1, ack=lambda: next(commands),
+                 emit=records.append, now=lambda: next(times))
+    raw = ''.join('MOUSE_665_CAPTURE_INPUT ' + json.dumps(row) + chr(10) for row in records).encode()
+    proof = {'source': 'User32 SendInput acknowledged phases', 'request': request,
+             'ready': records[0], 'done': records[-1], 'phases': [],
+             'driverOutput': {'encoding': 'utf8', 'text': raw.decode(), 'size': len(raw), 'sha256': hashlib.sha256(raw).hexdigest()}}
+    events = []
+    for phase, down in zip(records[1:3], [True, False]):
+        state = {'source': 'User32-WH_GETMESSAGE', 'installed': True, 'owned': True, 'pid': 101, 'threadId': 202,
+                 'currentThreadId': 202, 'windowNumber': 303, 'menuCount': 0, 'menuEpoch': 1,
+                 'controlDown': False, 'altDown': False, 'sDown': False, 'escapeDown': down}
+        event = {'event': 'leave-html-full-screen'} if down else {'event': 'before-input-event', 'type': 'keyUp', 'key': 'Escape'}
+        event.update(**target, at=phase['postedAt'], wallAt=phase['postedAt'])
+        events.append(event)
+        proof['phases'].append({'native': phase, 'checkedAt': phase['after']['at'],
+                                'observed': {**target, 'native': state, 'event': event.copy(), 'focused': True}})
+    return {**target, 'after': {'events': events}, 'exitInput': {**target, 'action': 'key', 'key': 'ESC', 'posted': True,
+            'source': 'User32', 'pid': 101, 'at': 90, 'observedAt': 130, 'sequence': proof}}
+
+
+class EscapeDelivery(unittest.TestCase):
+    def test_native_down_can_be_consumed_before_electron_input(self):
+        fullscreen.escape_delivery(escape_case(), 101, '303')
+
+    def test_release_alone_or_invalid_owner_order_and_timing_cannot_pass(self):
+        for change in (lambda case, seq: case['exitInput'].pop('sequence'),
+                       lambda case, seq: seq['phases'][0]['observed']['native'].update(escapeDown=False),
+                       lambda case, seq: seq['phases'][1]['observed']['native'].update(escapeDown=True),
+                       lambda case, seq: seq['phases'][0]['observed'].update(focused=False),
+                       lambda case, seq: seq['phases'][0]['observed']['event'].update(wallAt=101),
+                       lambda case, seq: seq['phases'][1]['observed']['event'].update(webContentsId=11),
+                       lambda case, seq: seq['phases'][0]['observed']['native'].update(windowNumber=11),
+                       lambda case, seq: seq['phases'][0].update(checkedAt=125),
+                       lambda case, seq: seq['driverOutput'].update(sha256='f'*64),
+                       lambda case, seq: case['after']['events'].pop(),
+                       lambda case, seq: case['after']['events'].reverse(),
+                       lambda case, seq: case['after']['events'][0].update(tabId='other')):
+            case = escape_case()
+            change(case, case['exitInput']['sequence'])
+            with self.subTest(change=change), self.assertRaises(ValueError):
+                fullscreen.escape_delivery(case, 101, '303')
+        with self.assertRaises(ValueError):
+            fullscreen.escape_delivery(escape_case(), 101, '404')
+
+    def test_unacknowledged_escape_press_is_released_on_abort(self):
+        commands, posts = iter(['next 0', 'abort']), []
+        with self.assertRaises(ValueError):
+            driver.drive({**REQUEST, 'order': 'fullscreen-escape'}, observe=lambda _: {},
+                         send=lambda key, down: posts.append((key, down)) or 1,
+                         ack=lambda: next(commands), emit=lambda _: None)
+        self.assertEqual(posts, [('ESC', True), ('ESC', False)])
 
 
 if __name__ == '__main__':

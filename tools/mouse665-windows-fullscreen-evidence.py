@@ -20,6 +20,7 @@ def load(name):
 E = load('mouse665-windows-owner-evidence.py')
 P = load('mouse-631-acceptance.py')
 W = load('mouse665-windows-owner-pixels.py')
+K = load('mouse665-windows-capture-input-evidence.py')
 need, read, regular, number = E.need, E.read, E.regular, E.number
 CASES = ('website', 'video-escape', 'design-in-window-fullscreen', 'design-in-pane-fullscreen')
 CORNERS = ((213, 47, 71), (42, 146, 81), (47, 103, 209), (225, 158, 38))
@@ -218,6 +219,10 @@ def inputs(row):
         else:
             need(value.get('action') == 'key' and value.get('key') in ('ESC', 'END'), 'unexpected native fullscreen key action')
             previous = value['at']
+            if value.get('tabId') is not None:
+                need(K.integer(value.get('observedAt'), 1) and previous <= value['observedAt'] <= row['completedAt'],
+                     'fullscreen key receipt overlaps another action')
+                previous = value['observedAt']
     return values
 
 
@@ -342,6 +347,42 @@ def jpeg_dimensions(raw):
     raise ValueError('preview JPEG has no dimensions')
 
 
+def escape_delivery(case, pid, hwnd):
+    # Chromium can consume Escape down while it exits HTML fullscreen.
+    # A release alone cannot prove which key (or which window) caused the exit.
+    action, events = case['exitInput'], case['after']['events']
+    target = {'tabId': case['tabId'], 'webContentsId': case['webContentsId']}
+    need(action.get('action') == 'key' and action.get('key') == 'ESC' and action.get('source') == 'User32'
+         and action.get('posted') is True and action.get('pid') == pid
+         and K.integer(action.get('at'), 1) and K.integer(action.get('observedAt'), 1)
+         and all(K.exact(action.get(key), value) for key, value in target.items()), 'owned fullscreen Escape post required')
+    sequence = action.get('sequence')
+    need(type(sequence) is dict and type(sequence.get('request')) is dict, 'native Escape sequence required')
+    request = {'schema': 1, 'pid': pid, 'hwnd': hwnd, 'threadId': sequence['request'].get('threadId'), 'order': 'fullscreen-escape'}
+
+    def check(record, state, held, index):
+        observed, native = record['observed'], record['native']
+        event = observed.get('event')
+        need(state['owned'] is True and state['menuCount'] == 0 and observed.get('focused') is True
+             and all(K.exact(observed.get(key), value) for key, value in target.items()), 'Escape left the focused owner')
+        need(type(event) is dict and all(K.exact(event.get(key), value) for key, value in target.items())
+             and K.integer(event.get('at'), 1) and action['at'] <= event['at'] <= action['observedAt']
+             and K.integer(event.get('wallAt'), 1) and native['postedAt'] - 1 <= event['wallAt'] <= record['checkedAt'],
+             'Escape response is outside its acknowledged phase')
+        if index == 0:
+            need(event.get('event') == 'leave-html-full-screen', 'Escape press did not exit owning HTML fullscreen')
+        else:
+            need(event.get('event') == 'before-input-event' and event.get('type') == 'keyUp'
+                 and event.get('key') == 'Escape', 'Escape release did not reach owning WebContents')
+        for sample in (sequence['ready']['observation'], native['before'], native['after']):
+            need(sample['foreground'] == sample['active'] == hwnd and sample['focus'] != '0', 'Escape sent to another HWND')
+
+    down, up = K.verify_sequence(sequence, request, check)
+    matching = [e for e in events if e.get('event') == 'leave-html-full-screen' or e.get('type') == 'keyUp']
+    need(K.exact(matching, [down['observed']['event'], up['observed']['event']])
+         and matching[0]['at'] <= matching[1]['at'], 'original Escape leave/release events differ')
+
+
 def verify(directory, summary, owner, account):
     row = read(directory, 'mouse665-fullscreen.json'); E.binding(row, summary)
     need(row.get('schema') == 1 and row.get('version') == '6.0.65' and row.get('mode') == 'write' and row.get('passed') is True
@@ -393,8 +434,7 @@ def verify(directory, summary, owner, account):
              and any(event.get('event') == 'enter-html-full-screen' and event.get('tabId') == case['tabId'] for event in events)
              and any(event.get('event') == 'leave-html-full-screen' and event.get('tabId') == case['tabId'] for event in events), 'actual Electron HTML fullscreen enter/leave events required')
         if index in (1, 3):
-            need(leave.get('action') == 'key' and leave.get('key') == 'ESC'
-                 and any(event.get('event') == 'before-input-event' and event.get('type') == 'keyDown' and event.get('key') == 'Escape' and event.get('tabId') == case['tabId'] for event in events), 'actual native Escape did not exit HTML fullscreen')
+            escape_delivery(case, row['pid'], shot_map.get(case.get('capture'), {}).get('window', {}).get('hwnd'))
         else:
             need(leave.get('selector') == ('#site-exit' if index == 0 else '#design-exit'), 'explicit page exitFullscreen control was not clicked')
         if index < 2:

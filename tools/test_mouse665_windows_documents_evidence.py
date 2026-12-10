@@ -3,6 +3,7 @@
 import copy
 import importlib.util
 import json
+import os
 from pathlib import Path
 import shutil
 import struct
@@ -53,6 +54,40 @@ def drop_case(name='portrait.heic', surface='guest'):
 
 
 class DocumentsEvidence(unittest.TestCase):
+    def test_explorer_checks_the_file_and_every_directory_up_to_the_owned_profile(self):
+        driver = Path(__file__).with_name('mouse665-windows-document-drop.ps1').read_text(encoding='utf-8')
+        walk = driver[driver.index('$item=Get-Item'):driver.index('$items=@(Get-ChildItem')]
+        self.assertNotIn('.PSIsContainer', walk)
+        self.assertIn('$item -is [IO.FileInfo]', walk)
+        self.assertIn('$ancestor=$item.Directory', walk)
+        self.assertIn('$ancestor=$ancestor.Parent', walk)
+        self.assertIn('$item.Attributes -band [IO.FileAttributes]::ReparsePoint', walk)
+        self.assertIn('$ancestor.Attributes -band [IO.FileAttributes]::ReparsePoint', walk)
+        self.assertIn('Require ($ancestor -and (SamePath $ancestor.FullName $ownedProfile))', walk)
+
+    @unittest.skipUnless(shutil.which('powershell.exe') or shutil.which('pwsh'), 'PowerShell required')
+    def test_real_explorer_path_walk_accepts_nested_pdf_and_refuses_another_root(self):
+        # Run just the shipped path checks. No Explorer, window or user input.
+        driver = Path(__file__).with_name('mouse665-windows-document-drop.ps1').read_text(encoding='utf-8')
+        script = ("$ErrorActionPreference='Stop'\n" + driver[driver.index('function Require('):driver.index('function Remaining-')]
+                  + '$filePath=$env:TEST_DROP_FILE;$ownedProfile=$env:TEST_OWNED_PROFILE\n'
+                  + driver[driver.index('$item=Get-Item'):driver.index('$items=@(Get-ChildItem')])
+        shell = shutil.which('powershell.exe') or shutil.which('pwsh')
+        with tempfile.TemporaryDirectory() as tmp:
+            profile = Path(tmp).resolve() / 'Профиль Mouse'
+            file = profile / 'DropFiles-IwxFNX/DropFiles-IwxFNX-01/Mouse625-original.pdf'
+            file.parent.mkdir(parents=True)
+            file.write_bytes(b'owned fixture')
+            def check(root):
+                return subprocess.run([shell, '-NoProfile', '-NonInteractive', '-Command', script],
+                                      env={**os.environ, 'TEST_DROP_FILE': str(file), 'TEST_OWNED_PROFILE': str(root)},
+                                      capture_output=True, timeout=15)
+            valid = check(profile)
+            self.assertEqual(valid.returncode, 0, valid.stderr)
+            foreign = check(profile.with_name('Профиль Other'))
+            self.assertNotEqual(foreign.returncode, 0)
+            self.assertIn(b'Fixture escaped the owned profile', foreign.stderr)
+
     def test_explorer_uses_the_same_utf8_config_as_the_installed_document_process(self):
         tools = Path(__file__).resolve().parent
         launcher = Path(R.__file__).read_text(encoding='utf-8')

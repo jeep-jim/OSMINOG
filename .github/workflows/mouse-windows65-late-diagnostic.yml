@@ -85,7 +85,7 @@ jobs:
       fail-fast: false
       max-parallel: 3
       matrix:
-        phase: [documents, owner, tools, account-upgrade, connections, notebook]
+        phase: [documents, owner, tools, notebook]
     runs-on: windows-2022
     timeout-minutes: 40
     defaults:
