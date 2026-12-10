@@ -1,0 +1,30 @@
+name: Read-only Mouse65 Source45 renderer failure diagnosis
+'on':
+  push:
+    branches: [mouse/read-only-mac65-source45-renderer-failure]
+    paths:
+      - .github/workflows/mouse65-failure-readonly.yml
+      - tools/mouse65-failure-readonly.py
+permissions:
+  contents: read
+  actions: read
+jobs:
+  extract:
+    if: github.repository == 'jeep-jim/OSMINOG' && github.ref == 'refs/heads/mouse/read-only-mac65-source45-renderer-failure'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    env:
+      GH_TOKEN: ${{ github.token }}
+      PYTHONDONTWRITEBYTECODE: '1'
+    steps:
+      - uses: actions/checkout@v4
+        with: {persist-credentials: false}
+      - name: Collect exact original failure reports
+        run: python3 -B tools/mouse65-failure-readonly.py --target mac --output "$RUNNER_TEMP/mouse65-failure-readonly"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: mouse65-source45-renderer-failure-readonly-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/mouse65-failure-readonly/result/
+          if-no-files-found: error
+          retention-days: 14
