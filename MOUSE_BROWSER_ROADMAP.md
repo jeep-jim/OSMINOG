@@ -2,13 +2,13 @@
 
 10.12.2026 KRAT. **Поручение65: сохранять вход/страницы/пароли; исправить fullscreen, вкладки, превью, жесты и Дом; раздельные температуры; убрать счётчик блокнота; граница «+»; свайп — в свою комнату; постоянная кнопка плагинов и Google Переводчик по умолчанию; фон активной вкладки — цвет сайта; выпустить Mac→Windows.** [Задача65](docs/desktop/2026-12-08-mouse665-session-vault-fullscreen.md). Windows64 не публиковать.
 
-- Mac65 Source49 `a2ad1a85`/[48455324203/1](https://github.com/jeep-jim/OSMINOG/actions/runs/48455324203): UI, документы, owner, Update64→65 и signed64/v1-vault SUCCESS; notebook FAILURE — остаётся круг пипетки. [Диагностика](docs/desktop/2026-12-10-appkit-control.md), исправление lifetime готовится. Publisher5 `fb438473` FAILURE;65 не опубликован.
+- Mac65 Source50 `a17c01d1`/[48459911048/1](https://github.com/jeep-jim/OSMINOG/actions/runs/48459911048) — CI идёт. [Локальное владение пипеткой](docs/desktop/2026-12-10-mouse665-source50-sampler-lifetime.md). Source49: owner/Update/signed64-vault PASS, notebook FAILURE. Publisher5 `fb438473` FAILURE;65 не опубликован.
 
 **Опубликованный Mac64 и сохранённая подготовка Windows64.** [Mac: изменения и проверки](docs/desktop/2026-12-07-macos-colors-capture-extensions.md), [audit](docs/desktop/evidence/mouse664-macos-publication.json), [Windows: перенос и история](docs/desktop/2026-12-07-windows64-parity.md).
 
 Mac64 source e5c7d8a/47779692131 SUCCESS; publisher e7189de4/[47783699273/1](https://github.com/jeep-jim/OSMINOG-Releases/actions/runs/47783699273):5/5 SUCCESS. Установка/63→64/Update/independent/public bytes PASS; детали в audit. [DMG](https://mouse.black/downloads/Mouse-Browser-6.0.64-mac-arm64.dmg). Ad-hoc; физический Mac не проверен.
 
-Windows65 Source24 `64290b07`/[48456307617/1](https://github.com/jeep-jim/OSMINOG/actions/runs/48456307617): renderer SUCCESS, native идёт; actual Mac49 parent. [v5 owner](docs/desktop/2026-12-10-mouse665-windows-source24.md). [Новая цепочка выпуска P/R/Q/T](docs/desktop/2026-12-10-windows65-site-accent-release-notes.md): цвет сайта в notes. Выпуск после Mac65.
+Windows65 Source25 `7369cfe7`/[48460272303/1](https://github.com/jeep-jim/OSMINOG/actions/runs/48460272303) — CI идёт; [24+Mac50, v5 owner сохранён](docs/desktop/2026-12-10-mouse665-windows-source25.md). [Цепочка выпуска P/R/Q/T](docs/desktop/2026-12-10-windows65-site-accent-release-notes.md). Выпуск после Mac65.
 
 [Предыдущий Mac63](docs/desktop/2026-12-07-macos-input-correction-stability.md).
 
