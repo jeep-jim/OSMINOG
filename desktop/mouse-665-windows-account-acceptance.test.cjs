@@ -162,3 +162,92 @@ test('vault receipt requires keyless locked save and repeated use of one explici
     const proof = vaultProof(); mutate(proof); assert.throws(() => assertProof(proof));
   }
 });
+
+test('current account reader accepts actual v5 live-directory claims, explicit selection and fresh-guest logout', async t => {
+  const {MouseProfileContext} = require('./mouse-profile-context.cjs');
+  const base = fs.mkdtempSync(path.join(require('node:os').tmpdir(), 'mouse665-reader-owner-'));
+  t.after(() => fs.rmSync(base, {recursive: true, force: true}));
+  const record = context => ({guestGeneration: context.guestGeneration,
+    selector: JSON.parse(fs.readFileSync(context.marker, 'utf8'))});
+  const check = (context, profile) => reader.verifyProfileDirectoryOwner(record(context), {profile},
+    {profileBase: base, userData: context.directory, guestIsolated: context.guestIsolated, paths: path});
+  const initial = new MouseProfileContext(base);
+  assert.equal(reader.verifyProfileDirectoryOwner({selector: null, guestGeneration: null}, {profile: null},
+    {profileBase: base, userData: base, guestIsolated: false, paths: path}), true);
+  await initial.activate(2);
+  assert.equal(record(initial).selector.v, 5); assert.equal(initial.directory, base);
+  assert.equal(record(initial).selector.selectedStorage, 'base'); assert.equal(check(initial, 2), true);
+  await initial.select(null, {isolateGuest: true, freshGuest: true});
+  const guest = new MouseProfileContext(base);
+  assert.notEqual(guest.directory, base); assert.equal(record(guest).selector.selectedStorage, null);
+  assert.equal(check(guest, null), true);
+  const liveDirectory = guest.directory;
+  await guest.activate(2);
+  assert.equal(guest.directory, liveDirectory); assert.equal(check(guest, 2), true);
+  assert.equal(record(guest).selector.bindings.filter(value => value.accountId === 2).length, 2);
+  // The v5 selector, not the ordering of this account's historical bindings,
+  // chooses the real directory when the production context is reopened.
+  const selected = record(guest).selector; selected.bindings.reverse();
+  fs.writeFileSync(guest.marker, JSON.stringify(selected), {mode: 0o600});
+  const reopened = new MouseProfileContext(base);
+  assert.equal(reopened.directory, liveDirectory); assert.equal(check(reopened, 2), true);
+  assert.notEqual(selected.bindings.at(-1).storage, selected.selectedStorage);
+  await reopened.select(null, {isolateGuest: true, freshGuest: true});
+  const next = new MouseProfileContext(base);
+  assert.notEqual(next.directory, liveDirectory); assert.equal(check(next, null), true);
+});
+
+function selectedWindowsOwner() {
+  const generation = '68c3114d70da4a089495e6d4141c6f5b', storage = 'mouse-guests/' + generation;
+  const profileBase = 'D:\\Mouse fixture\\Accounts profile';
+  return {row: {guestGeneration: generation, selector: {v: 5, accountId: 2, guestIsolated: true,
+    guestGeneration: generation, bindings: [{accountId: 2, storage}, {accountId: 2, storage: 'base'}], selectedStorage: storage}},
+    spec: {profile: 2}, options: {profileBase, userData: path.win32.join(profileBase, ...storage.split('/')),
+      guestIsolated: true, paths: path.win32}};
+}
+test('current v5 reader binds the selected Windows storage to its exact owner and refuses substituted directory proofs', () => {
+  const check = value => reader.verifyProfileDirectoryOwner(value.row, value.spec, value.options);
+  assert.equal(check(selectedWindowsOwner()), true);
+  const mutations = [
+    value => { value.row.selector.v = 4; },
+    value => { delete value.row.selector.selectedStorage; },
+    value => { value.row.selector.selectedStorage = 'base'; },
+    value => { value.row.selector.selectedStorage = 'mouse-guests/' + 'f'.repeat(32); },
+    value => { value.row.selector.accountId = 3; },
+    value => { value.row.selector.accountId = true; },
+    value => { value.row.selector.guestIsolated = false; },
+    value => { value.row.selector.guestGeneration = 'f'.repeat(32); },
+    value => { value.row.selector.bindings[0].accountId = 3; },
+    value => { value.row.selector.bindings.shift(); },
+    value => { value.row.selector.bindings.push({...value.row.selector.bindings[0]}); },
+    value => { value.row.selector.bindings.push({...value.row.selector.bindings[0], accountId: 3}); },
+    value => { value.row.selector.bindings[0].accountId = true; },
+    value => { value.options.userData += '-different'; },
+    value => { value.options.userData = value.options.profileBase; },
+    value => { const storage = '../foreign'; value.row.selector.selectedStorage = storage;
+      value.row.selector.bindings[0].storage = storage; value.options.userData = path.win32.resolve(value.options.profileBase, storage); },
+    value => { const storage = 'mouse-guests/' + value.row.guestGeneration + '/../' + 'f'.repeat(32);
+      value.row.selector.selectedStorage = storage; value.row.selector.bindings[0].storage = storage; },
+    value => { value.row.selector.bindings[1].storage = 'mouse-accounts/2'; },
+    value => { value.row.selector.bindings[1].storage = 'C:\\foreign'; }
+  ];
+  for (const [index, mutate] of mutations.entries()) {
+    const value = selectedWindowsOwner(); mutate(value);
+    assert.throws(() => check(value), undefined, 'mutated selected owner case ' + index);
+  }
+});
+test('current guest selector cannot retain an account directory selection or a stale generation', () => {
+  const original = selectedWindowsOwner(); original.spec.profile = null;
+  original.row.selector.accountId = null; original.row.selector.selectedStorage = null;
+  original.row.guestGeneration = original.row.selector.guestGeneration = 'f'.repeat(32);
+  original.options.userData = path.win32.join(original.options.profileBase, 'mouse-guests', original.row.guestGeneration);
+  const check = value => reader.verifyProfileDirectoryOwner(value.row, value.spec, value.options);
+  assert.equal(check(original), true);
+  for (const mutate of [row => { row.selector.v = 4; }, row => { row.selector.accountId = 2; },
+    row => { row.selector.guestIsolated = false; },
+    row => { row.selector.selectedStorage = 'base'; }, row => { delete row.selector.selectedStorage; },
+    row => { row.selector.guestGeneration = null; }]) {
+    const value = {...original, row: structuredClone(original.row)}; mutate(value.row);
+    assert.throws(() => check(value), /fresh guest/);
+  }
+});

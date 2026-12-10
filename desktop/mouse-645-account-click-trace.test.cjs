@@ -462,3 +462,123 @@ test('installed59 retargeting cannot extend the original pointer deadline or cli
   assert.equal(f.ledger[0].pointerReadiness.deadlineAt, f.ledger[0].at + 12000);
   assert.equal(f.ledger[0].posted, false); assert.equal(f.listeners(), 0); assert.equal(f.timers.size, 0);
 });
+
+function connectionFixture(options = {}) {
+  const fs = require('node:fs'), path = require('node:path');
+  const connections = require('./mouse-665-connections-smoke.cjs');
+  const source = fs.readFileSync(path.join(__dirname, 'mouse-665-connections-smoke.cjs'), 'utf8');
+  const inputOptions = {platform: 'darwin', ...options}, f = fixture(inputOptions);
+  const state = {app: true, window: true, contents: true}, report = {nativeInputs: f.ledger, checks: {}}, calls = [];
+  const app = {isActive: () => options.readActive?.(state, report) ?? state.app,
+    focus() { calls.push('app.focus'); if (!options.neverFocused) state.app = true; }};
+  f.win.isFocused = () => state.window;
+  f.win.show = () => calls.push('window.show');
+  f.win.focus = () => { calls.push('window.focus'); if (!options.neverFocused) state.window = true; };
+  f.webContents.isFocused = () => state.contents;
+  f.webContents.focus = () => { calls.push('contents.focus'); if (!options.neverFocused) state.contents = true; };
+  const originalJS = f.args.js;
+  const js = async script => {
+    if (script.includes('?.scrollIntoView(')) return;
+    const value = await originalJS(script);
+    if (script.includes('targetCurrent:globalThis.__mouse647AccountClick')) await options.presentationRead?.(f, state, report);
+    return value;
+  };
+  const originalClick = f.args.nativeInput.testClick;
+  f.args.nativeInput.testClick = (...args) => {
+    calls.push('native.click');
+    // An unfocused post remains a real attempted post in the model; it cannot
+    // manufacture delivery. The old caller must fail on the actual click gate.
+    if (!(state.app && state.window && state.contents)) {
+      const previous = {delivered: inputOptions.delivered, nativeDelivered: inputOptions.nativeDelivered};
+      inputOptions.delivered = inputOptions.nativeDelivered = false;
+      try { return originalClick(...args); } finally { Object.assign(inputOptions, previous); }
+    }
+    return originalClick(...args);
+  };
+  const originalUntil = f.args.until;
+  const until = async (check, label, maximum) => {
+    const value = await originalUntil(check, label, maximum);
+    if (label === 'owned native focus') await options.focusCompleted?.(f, state, report);
+    return value;
+  };
+  const focusSource = source.slice(source.indexOf(' async function focus('), source.indexOf(' async function click('));
+  const focus = new Function('app', 'win', 'mainGeometry', 'flashService', 'until', focusSource + ';return focus;')(
+    app, f.win, {checkpoint: name => calls.push(name)}, {}, until);
+  const clickSource = source.slice(source.indexOf(' async function click('), source.indexOf(' async function installObserver('));
+  const currentPost = args => connections.postConnectionClick({...args, platform: 'darwin', now: f.args.now});
+  const click = new Function('app', 'focus', 'win', 'execute', 'browser', 'nativeInput', 'until', 'report', 'require',
+    'postConnectionClick', 'labelConnectionInput', 'flashService', 'peer', clickSource + ';return click;')(
+    app, focus, f.win, (_contents, script) => js(script), null, f.args.nativeInput, until, report,
+    name => { assert.equal(name, './mouse-645-account-smoke.cjs'); return {...smoke, postNativeClick: args => smoke.postNativeClick({...args, platform: 'darwin', now: f.args.now})}; },
+    currentPost, connections.labelConnectionInput, {}, null);
+  return {...f, state, report, connectionCalls: calls, click: () => click(f.args.selector)};
+}
+
+test('installed65 connections rechecks native foreground after a late renderer await before its one trusted click', async () => {
+  let blurred = false;
+  const f = connectionFixture({presentationRead: async (f, state) => {
+    if (f.moves() === 1 && !blurred) { blurred = true; state.app = state.window = state.contents = false; f.advance(200); }
+  }});
+  const row = await f.click();
+  assert.equal(blurred, true); assert.equal(f.moves(), 1); assert.equal(f.posts(), 1);
+  assert.equal(row.events.some(event => event.type === 'click' && event.trusted && event.matches), true);
+  assert.equal(row.foregroundReadiness.firstUnfocused.phase, 'after-presentation');
+  assert.equal(row.foregroundReadiness.firstUnfocused.windowFocused, false);
+  assert.equal(row.foregroundReadiness.recoveryRequests, 1); assert.equal(row.foregroundReadiness.postChecks, 2);
+  assert.equal(f.connectionCalls.filter(value => value === 'app.focus').length, 1);
+  assert.deepEqual(row.presentationReadiness.final.foreground, {appActive: true, windowFocused: true, contentsFocused: true});
+  assert.deepEqual(row.point, f.expectedPoint); assert.equal(row.surface, 'main');
+  assert.equal(row.absoluteDeadline, row.foregroundReadiness.startedAt + 12000);
+  assert.equal(row.pointerReadiness.deadlineAt, row.absoluteDeadline);
+  assert.equal(f.listeners(), 0); assert.equal(f.webContents.listenerCount('before-mouse-event'), 0); assert.equal(f.timers.size, 0);
+});
+
+test('installed65 connections refuse a late native blur at the synchronous post boundary', async () => {
+  const f = connectionFixture({readActive: (state, report) => report.checks.lastNativeForeground?.postChecks === 2 ? false : state.app});
+  await assert.rejects(f.click(), /actual focused owner/);
+  assert.equal(f.moves(), 1); assert.equal(f.posts(), 0); assert.equal(f.ledger[0].posted, false);
+  assert.equal(f.ledger[0].foregroundReadiness.last.phase, 'before-native-post');
+  assert.equal(f.ledger[0].foregroundReadiness.last.appActive, false);
+  assert.equal(f.listeners(), 0); assert.equal(f.webContents.listenerCount('before-mouse-event'), 0);
+});
+
+test('installed65 connections recovery cannot renew the original 12-second deadline or accept absent focus', async () => {
+  for (const expired of [false, true]) {
+    let blurred = false;
+    const f = connectionFixture({neverFocused: !expired, presentationRead: async (f, state) => {
+      if (f.moves() === 1 && !blurred) { blurred = true; state.app = state.window = state.contents = false; }
+    }, focusCompleted: (f, _state, report) => { if (report.checks.lastNativeForeground?.recoveryRequests === 1) f.advance(12000); }});
+    await assert.rejects(f.click(), /timeout/);
+    assert.equal(f.moves(), 1); assert.equal(f.posts(), 0); assert.equal(f.ledger[0].posted, false);
+    assert.equal(f.ledger[0].absoluteDeadline, f.ledger[0].foregroundReadiness.startedAt + 12000);
+    assert.equal(f.ledger[0].foregroundReadiness.recoveryRequests, 1);
+    assert.equal(f.listeners(), 0); assert.equal(f.webContents.listenerCount('before-mouse-event'), 0); assert.equal(f.timers.size, 0);
+  }
+});
+
+test('installed65 connections foreground does not replace the original click delivery or presentation gates', async () => {
+  const f = connectionFixture({delivered: false});
+  await assert.rejects(f.click(), /account trusted native click/);
+  assert.equal(f.moves(), 1); assert.equal(f.posts(), 1); assert.equal(f.ledger[0].posted, true);
+  assert.equal(f.ledger[0].events.some(event => event.type === 'click'), false);
+  const hidden = connectionFixture(); hidden.scope.document.visibilityState = 'hidden';
+  await assert.rejects(hidden.click(), /account native hit target/);
+  assert.equal(hidden.moves(), 0); assert.equal(hidden.posts(), 0);
+});
+
+test('installed65 connections cannot post later when abandoned focus recovery resolves after the deadline', async t => {
+  let blurred = false, releaseFocus;
+  const f = connectionFixture({presentationRead: async (f, state) => {
+    if (f.moves() === 1 && !blurred) { blurred = true; state.app = state.window = state.contents = false; }
+  }, focusCompleted: async (_f, _state, report) => {
+    if (report.checks.lastNativeForeground?.recoveryRequests === 1) await new Promise(resolve => { releaseFocus = resolve; });
+  }});
+  t.mock.timers.enable({apis: ['setTimeout']});
+  const rejected = assert.rejects(f.click(), /timeout/);
+  while (!releaseFocus) await Promise.resolve();
+  f.advance(12000); t.mock.timers.tick(12000); await rejected;
+  assert.equal(f.moves(), 1); assert.equal(f.posts(), 0); assert.equal(f.listeners(), 0);
+  releaseFocus(); await new Promise(resolve => setImmediate(resolve));
+  assert.equal(f.posts(), 0); assert.equal(f.ledger[0].posted, false);
+  assert.equal(f.ledger[0].foregroundReadiness.postChecks, 1);
+});

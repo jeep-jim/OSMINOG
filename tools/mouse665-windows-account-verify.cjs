@@ -306,6 +306,25 @@ function verifyColdLocalRooms(before, after) {
   return true;
 }
 
+function verifyProfileDirectoryOwner(row, spec, {profileBase, userData, guestIsolated, paths}) {
+  if (spec.profile !== null) {
+    need(row.selector?.v === 5 && row.selector.accountId === spec.profile && row.selector.guestIsolated === true
+      && row.selector.guestGeneration === row.guestGeneration && Array.isArray(row.selector.bindings), 'durable account directory owner is missing');
+    const storage = userData === profileBase ? 'base' : paths.relative(profileBase, userData).split(paths.sep).join('/');
+    // v5 selects one actual owned directory; another historical binding for the
+    // same account must not replace that selection merely because it comes last.
+    const binding = row.selector.bindings.find(value => value.accountId === spec.profile && value.storage === row.selector.selectedStorage);
+    need(row.selector.selectedStorage === storage && binding?.storage === storage
+      && row.selector.bindings.every(value => [2, 3].includes(value.accountId)
+        && (value.storage === 'base' || /^mouse-guests\/[a-f0-9]{32}$/.test(value.storage))), 'account does not own the observed live directory');
+    need(new Set(row.selector.bindings.map(value => value.storage)).size === row.selector.bindings.length,
+      'two account owners reused one live directory');
+  } else if (guestIsolated) need(row.selector?.v === 5 && row.selector.accountId === null && row.selector.guestIsolated === true
+    && row.selector.guestGeneration === row.guestGeneration && row.selector.selectedStorage === null,
+  'explicit logout did not select the actual fresh guest');
+  return true;
+}
+
 function verify(read) {
   const processes = JSON.parse(read(PROCESS_REPORT));
   const server = JSON.parse(read(SERVER_REPORT));
@@ -338,17 +357,7 @@ function verify(read) {
     const guestDirectory = !guestIsolated ? profileBase : legacyGeneration
       ? paths.join(profileBase, 'mouse-guest') : paths.join(profileBase, 'mouse-guests', row.guestGeneration);
     const userData = legacyGeneration ? profileBase : guestDirectory;
-    if (spec.profile !== null) {
-      need(row.selector?.v === 4 && row.selector.accountId === spec.profile && row.selector.guestIsolated === true
-        && row.selector.guestGeneration === row.guestGeneration && Array.isArray(row.selector.bindings), 'durable account directory owner is missing');
-      const storage = userData === profileBase ? 'base' : paths.relative(profileBase, userData).split(paths.sep).join('/');
-      const binding = row.selector.bindings.findLast(value => value.accountId === spec.profile);
-      need(binding?.storage === storage && row.selector.bindings.every(value => [2, 3].includes(value.accountId)
-        && (value.storage === 'base' || /^mouse-guests\/[a-f0-9]{32}$/.test(value.storage))), 'account does not own the observed live directory');
-      need(new Set(row.selector.bindings.map(value => value.storage)).size === row.selector.bindings.length,
-        'two account owners reused one live directory');
-    } else if (guestIsolated) need(row.selector?.accountId === null && row.selector.guestGeneration === row.guestGeneration,
-      'explicit logout did not select the actual fresh guest');
+    verifyProfileDirectoryOwner(row, spec, {profileBase, userData, guestIsolated, paths});
     need(row.schema === 1 && row.version === VERSION && row.runId === runId && row.index === spec.index
       && row.label === spec.label && row.device === spec.device && row.platform === platform && row.arch === arch
       && row.packaged === true && row.fixtureOnly === true && row.physicalUserDeviceVerified === false
@@ -819,7 +828,7 @@ async function run({executable, output, profile, env = process.env}) {
   return finalize(output);
 }
 
-module.exports = {run, finalize, verify, parseProcess, parseWindowsProcess, loopback, serviceFixture, CHECKS, INSTALLED_PROCESSES, verifyInPlaceTransition, verifyColdLocalRooms, windowsProcessIdentity, sanitizedStartupLog, collectStartupLogs, terminateOwnedProcesses};
+module.exports = {run, finalize, verify, parseProcess, parseWindowsProcess, loopback, serviceFixture, CHECKS, INSTALLED_PROCESSES, verifyInPlaceTransition, verifyColdLocalRooms, verifyProfileDirectoryOwner, windowsProcessIdentity, sanitizedStartupLog, collectStartupLogs, terminateOwnedProcesses};
 if (require.main === module) {
   (async () => {
     const args = process.argv.slice(2), options = {};
