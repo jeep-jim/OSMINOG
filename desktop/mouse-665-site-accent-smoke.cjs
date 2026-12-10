@@ -13,6 +13,24 @@ function contrast(a,b){const x=luminance(a),y=luminance(b);return(Math.max(x,y)+
 const composite=(top,bottom)=>top.slice(0,3).map((v,i)=>v*top[3]/255+bottom[i]*(1-top[3]/255));
 function originalState(){const m=MouseTest.model;return{desktopId:m.desktopId,epoch:m.state.snapshot.epoch,theme:m.theme,appearance:structuredClone(m.appearance),storedAppearance:localStorage.getItem('mouseAppearance'),tree:structuredClone(m.tree),slots:structuredClone(m.slots),active:m.active,classic:m.classicTabId,tabOrder:[...m.tabOrder],pinnedPanes:structuredClone(m.pinnedPanes),ids:m.state.tabs.map(t=>t.id).sort()};}
 function headerSetupState(){const m=MouseTest.model;return{desktopId:m.desktopId,epoch:m.state.snapshot.epoch,classic:m.classicTabId,tree:structuredClone(m.tree),slots:{...m.slots},header:[...document.querySelectorAll('#tabstrip .tab-item')].map(node=>node.dataset.tab)};}
+async function distinctRendererFrames({js,record}){
+ // Callback count alone is not two observed frame boundaries. Keep the shared
+ // capture's absolute Node deadline; never manufacture an advancing timestamp.
+ const deadline=record.startedAt+record.budgetMs,frames=[];
+ const observed=record.rendererFrameCallbacks={values:[],count:0,omitted:0};
+ while(frames.length<2){
+  assert.ok(performance.now()<deadline,'Owned Glass capture deadline');
+  const stamp=await js('new Promise(resolve=>requestAnimationFrame(resolve))');
+  observed.count++;
+  const value=Number.isFinite(stamp)?stamp:{type:typeof stamp,value:String(stamp)};
+  if(observed.values.length<64)observed.values.push(value);else observed.omitted++;
+  assert.ok(performance.now()<deadline,'Owned Glass capture deadline');
+  assert.ok(Number.isFinite(stamp),'Actual renderer frame timestamp must be finite');
+  assert.ok(!frames.length||stamp>=frames[0],'Actual renderer frame timestamp moved backwards');
+  if(!frames.length||stamp>frames[0])frames.push(stamp);
+ }
+ return frames;
+}
 async function prepareHeader({original,created,click,until,js}){
  const anchorId=original.classic||original.slots?.[original.active];assert.ok(typeof anchorId==='string'&&original.ids.includes(anchorId));
  const selector='.tab-item[data-tab="'+anchorId+'"] .tab-title';await click(selector);
@@ -114,7 +132,7 @@ module.exports=async function siteAccent({mode,win,browser,js,click,until,native
   const prefix=mode+'-site-accent-'+row.theme+'-'+row.kind+'-'+row.state,record=row.presentation={};await persist();
   const scene=async()=>{const material=nativeInput.testMaterial(),bounds=win.getBounds(),contentBounds=win.getContentBounds(),source=win.getMediaSourceId();assert.equal(material.pid,process.pid);assert.equal(material.attached,true);assert.equal(material.captureAlreadyAllowed,true);assert.ok(Number.isSafeInteger(material.windowNumber)&&material.windowNumber>0);assert.equal(Number(/^window:(\d+):/.exec(source)?.[1]),material.windowNumber);assert.deepEqual(bounds,contentBounds);assert.equal(win.isVisible(),true);assert.equal(win.isFocused(),true);const ui=await read();validateObservation(ui,row);return{pid:process.pid,webContentsId:win.webContents.id,windowNumber:material.windowNumber,captureAlreadyAllowed:material.captureAlreadyAllowed,attached:material.attached,visible:win.isVisible(),focused:win.isFocused(),source,bounds,contentBounds,zoom:win.webContents.getZoomFactor(),ui,pages:await Promise.all(created.map(t=>pageIdentity(t.id)))};};
   const saveImage=async(name,bytes,source,extra,write=true)=>{const file=path.join(output,name);if(write)await fs.writeFile(file,bytes);assert.ok(bytes.length>10000&&bytes.length<=16*1024*1024);const image=decodePNG(bytes);assert.ok(image.width>=800&&image.height>=600);return{...image,proof:{name,size:bytes.length,sha256:sha(bytes),width:image.width,height:image.height,source,...extra}};};
-  const pair=await captureFirstNativePair({record,scene,framesSource:'renderer requestAnimationFrame after settled active tab',frames:()=>js('new Promise(resolve=>requestAnimationFrame(a=>requestAnimationFrame(b=>resolve([a,b]))))'),native:async remaining=>{
+  const pair=await captureFirstNativePair({record,scene,framesSource:'renderer requestAnimationFrame after settled active tab',frames:()=>distinctRendererFrames({js,record}),native:async remaining=>{
    const name=prefix+'-native.png',file=path.join(output,name),number=record.before.windowNumber;await execute('/usr/sbin/screencapture',['-x','-o','-l',String(number),'-t','png',file],{timeout:Math.floor(remaining),maxBuffer:32768});
    const image=await saveImage(name,await fs.readFile(file),'macOS screencapture of owned NSWindow',{pid:process.pid,windowNumber:number},false);record.native=image.proof;return image;
   },shell:async()=>{const image=await win.webContents.capturePage(undefined,{stayHidden:true,stayAwake:false}),scale=Math.max(...image.getScaleFactors());const result=await saveImage(prefix+'-shell.png',image.toPNG({scaleFactor:scale}),'owned shell capturePage after first native frame',{webContentsId:win.webContents.id});record.reference=result.proof;return result;}});
