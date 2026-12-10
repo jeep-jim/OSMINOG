@@ -696,3 +696,8 @@ Genuine inactive Windows join 76e93b039fe1082f64fc54318eb95837ec055963 tree 11c1
 ## Installed growth-1 now has its screenshot; growth-2 cannot issue its required CTRL+T
 
 789fcd93/48510405507/1 FAILED. The existing archive16386865568 room-capacity65.json c11cd5cb4b75f55db10ae2e71f841dd2a7a16a2707ef20f530aa91ae905ec036 has actual write-room-capacity-1.png and the User32 CTRL+T intent posted:false. The immutable room reader requires CTRL+T and the driver requests it exactly once. The retained.py:696-699 map/allowlist lacks both T and CTRL+T. This is a producer omission, not evidence of an app shortcut failure. Existing Windows sole author owns the narrowly scoped real chord integration and diagnostic; 76e93b03 retired. Preserve all rejections outside the required chord, original native events, counts, releases, readers and existing authority. No additional product change implied.
+
+
+## Windows grid return verified; next isolated input correction
+
+[48510405507/1](https://github.com/jeep-jim/OSMINOG/actions/runs/48510405507) FAILED later. Artifact 16386865568 (13865892 B SHA256 3b86e3b84a4b275b68112323ff57fe2565a8cad18727fb250695c5b10528dd56, 112 CRC-safe files): growth-1 placed p1, client PNG 1200×820 SHA 0bbdb0171ab20cbb155fdbcb95389c6b6418233d593ddeb62e0f1387619b8d7f, zero overlap on both observations. growth-2 ledger CTRL+T posted=false, no event or menu. retained.py:696–699 omits T and CTRL+T, fails before SendInput (log 818). Sole author adding only these to the test driver on a0b3 with regression. Keep 76e93b03 inactive, reuse its 637 correction with the new parent. No change to product planned.
