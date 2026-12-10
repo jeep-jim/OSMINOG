@@ -705,3 +705,8 @@ Genuine inactive Windows join 76e93b039fe1082f64fc54318eb95837ec055963 tree 11c1
 ## Windows source preparation over verified Ctrl+T adapter
 
 Publication root verified 33ebb2dbc2a8d76b541f4619d18e6ca16240a5af, only T=0x54 and CTRL+T added to retained 665 map/chord pair; the single canonical installed diagnostic on this parent is approved under its current sole owner. All other reviewed callers are covered, no expansion of 664 warranted. Inactive b78caac19e92f71d448a80d4452b2e9e7f12f1d6 tree 82bf04515e0b35ba03bbb6f05ad5093795faf5b3 parents [33ebb2db,765d3559] includes all 19 previous integration files unchanged (including the two recovered 637 fixture bindings). Receipt a6a411478bcafc5abe346084b59ca00e180fde14. Await full installed diagnostic and original disposition. Mac57 step18 in progress. No desktop65 publication yet.
+
+
+## Windows input diagnostic 8e88da6c
+
+[48512463684/1](https://github.com/jeep-jim/OSMINOG/actions/runs/48512463684) job149033923157 active on 8e88da6c043ed0f04c4e882d575e3b5f80471a00 tree155199f21904498cc3636884893d98cdad1ec7e8 [33ebb2db,789fcd93]. Sole collector /workspace/scratch/75bf7daf5754/windows_release_finish/windows-capacity-ctrl-t-run. Previous original/peer a80c0c946db8966600e65208eb638a7782230b06 / c478f61c5dc17aa9265115cb0ebd48f28cbb5f19. 33ebb2db manifest/peer d641b41a0511caf2008bd596d2fd17ede402d296 / 4e0df8b12352431028d6cc5e1e48c67358a7d762 (4/5 → 5/5). Repin manifest/peer f45c17ee6e9d2c38f0ebf8472fdbc8b3a35c74cf / cc9f638d167bb7aed00abb9ae65724a7ee166e1b. Acknowledge held b78caac1. Shared scratch reached ENOSPC at 09:12 UTC; originals retained, historical extracted copies relocated to recover 1 GB.
