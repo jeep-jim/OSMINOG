@@ -22,21 +22,21 @@ test('empty-pane action is revalidated after restoring fullscreen before it can 
  const applying=ui.apply({desk:'desk',id:'',pane:'p2',action:'split-x'});f.m.slots.p2='second';release();assert.equal(await applying,false);assert.deepEqual(events,[]);ui.dispose();
 });
 
-function footerMenuFixture(platform,{flush=async()=>{}}={}){
+function footerMenuFixture(platform,{flush=async()=>{},rect={left:133.375,top:835,width:54,height:22}}={}){
  const source=fs.readFileSync(path.join(__dirname,'mouse/browser.js'),'utf8'),start=source.indexOf(' function syncLayoutControl('),end=source.indexOf('\n function setLocale(',start);assert.ok(start>=0&&end>start);
- const attrs=new Map([['aria-expanded','false']]),calls=[],titles=[],icon={replaceChildren(){}},label={dataset:{}},heading={};
- const button={dataset:{},getAttribute:name=>attrs.get(name)??null,setAttribute:(name,value)=>attrs.set(name,String(value)),getBoundingClientRect:()=>({left:133.375,top:835})};
+ const attrs=new Map([['aria-expanded','false']]),calls=[],titles=[],boundsReads=[],icon={replaceChildren(){}},label={dataset:{}},heading={};
+ const button={dataset:{},getAttribute:name=>attrs.get(name)??null,setAttribute:(name,value)=>attrs.set(name,String(value)),getBoundingClientRect:()=>{boundsReads.push({...rect});return{...rect};}};
  Object.defineProperty(button,'title',{get:()=>attrs.get('title')||'',set:value=>{titles.push(String(value));attrs.set('title',String(value));}});
  let resolve,reject;const pending=new Promise((yes,no)=>{resolve=yes;reject=no;});
  const m={locale:'ru',tree:L.preset(2),switching:false},N={platform,contextMenu:value=>{calls.push({request:structuredClone(value),title:button.title,label:button.getAttribute('aria-label'),expanded:button.getAttribute('aria-expanded')});return pending;}};
  const elements={'#layout-menu-button':button,'#layout-current-icon':icon,'#layout-current-label':label,'#layout-control-title':heading};
  const context={L,m,N,$:selector=>elements[selector],document:{createElementNS:()=>({setAttribute(){},append(){}})},MouseFlush:async()=>{calls.push({flush:true});await flush();}};
  vm.runInNewContext(source.slice(start,end)+'\nglobalThis.api={syncLayoutControl,openLayoutMenu};',context,{filename:'mouse/browser.js footer menu fixture',timeout:1000});context.api.syncLayoutControl();
- return{...context.api,m,button,calls,titles,resolve,reject};
+ return{...context.api,m,button,calls,titles,boundsReads,rect,resolve,reject};
 }
 test('Windows footer keeps the live accessible label without a hover popup before, during and after its native menu',async()=>{
  const f=footerMenuFixture('win32'),label=f.button.getAttribute('aria-label');assert.equal(f.button.title,'');assert.ok(label.includes('2 окна'));
- const opening=f.openLayoutMenu();await new Promise(setImmediate);assert.equal(f.calls.length,2);assert.equal(f.calls[0].flush,true);assert.deepEqual(f.calls[1],{request:{kind:'layout',x:133,y:835},title:'',label,expanded:'true'});
+ const opening=f.openLayoutMenu();await new Promise(setImmediate);assert.equal(f.calls.length,2);assert.equal(f.calls[0].flush,true);assert.deepEqual(f.calls[1],{request:{kind:'layout',x:133,y:813},title:'',label,expanded:'true'});
  await f.openLayoutMenu();assert.equal(f.calls.length,2,'An already open native menu must not be opened twice');
  f.m.tree=L.preset(3);f.syncLayoutControl();const next=f.button.getAttribute('aria-label');assert.notEqual(next,label);assert.equal(f.button.title,'','A layout update must not rearm the native tooltip while its menu is open');
  f.resolve();await opening;assert.equal(f.button.getAttribute('aria-expanded'),'false');assert.equal(f.button.title,'');assert.equal(f.button.getAttribute('aria-label'),next);assert.ok(f.titles.every(title=>title===''));
@@ -56,7 +56,35 @@ test('Windows footer cannot arm a hover popup while layout flush is pending or l
 test('other platforms retain their footer title during the native menu and switching still prevents opening',async()=>{
  for(const platform of ['darwin','linux']){
   const f=footerMenuFixture(platform),label=f.button.title;f.m.switching=true;await f.openLayoutMenu();assert.deepEqual(f.calls,[]);assert.equal(f.button.title,label);
-  f.m.switching=false;const opening=f.openLayoutMenu();await new Promise(setImmediate);assert.equal(f.calls[1].title,label);assert.equal(f.calls[1].label,label);assert.equal(f.button.title,label);
+  f.m.switching=false;const opening=f.openLayoutMenu();await new Promise(setImmediate);assert.equal(f.calls[1].title,label);assert.equal(f.calls[1].label,label);assert.equal(f.button.title,label);assert.deepEqual(f.calls[1].request,{kind:'layout',x:133,y:835});
   f.resolve();await opening;assert.equal(f.button.title,label);assert.equal(f.button.getAttribute('aria-expanded'),'false');
  }
+});
+
+test('Windows footer placement clears the taskbar in the recorded Electron 44.5 native geometry',async()=>{
+ // Original diagnostic run48481992511/1: the complete popup includes shadow.
+ // Pinned Chromium152 above-anchor geometry is x=anchor.x-24 and
+ // y=anchor.y-outerHeight+36; these are independent of the product policy.
+ const actualPopup={x:109,y:519,width:279,height:352},taskbar={x:0,y:860,width:1440,height:40};
+ const above=anchor=>({x:anchor.x-24,y:anchor.y-actualPopup.height+36,width:actualPopup.width,height:actualPopup.height});
+ const overlap=(a,b)=>({width:Math.max(0,Math.min(a.x+a.width,b.x+b.width)-Math.max(a.x,b.x)),height:Math.max(0,Math.min(a.y+a.height,b.y+b.height)-Math.max(a.y,b.y))});
+ assert.deepEqual(above({x:133,y:835}),actualPopup);assert.deepEqual(overlap(actualPopup,taskbar),{width:279,height:11});
+ const f=footerMenuFixture('win32'),opening=f.openLayoutMenu();await new Promise(setImmediate);
+ const placed=above(f.calls[1].request);assert.deepEqual(overlap(placed,taskbar),{width:279,height:0});assert.equal(placed.y+placed.height,849);assert.ok(placed.y>=0);
+ f.resolve();await opening;
+});
+
+test('Windows footer measures the current button after the pending layout flush before positioning one native menu',async()=>{
+ let release;const held=new Promise(resolve=>{release=resolve;}),f=footerMenuFixture('win32',{flush:()=>held});
+ const opening=f.openLayoutMenu();assert.deepEqual(f.boundsReads,[]);assert.equal(f.calls.length,1);assert.equal(f.button.title,'');
+ Object.assign(f.rect,{left:37.6,top:417.6,height:28.2});release();await new Promise(setImmediate);
+ assert.deepEqual(f.boundsReads,[{left:37.6,top:417.6,width:54,height:28.2}]);assert.deepEqual(f.calls[1].request,{kind:'layout',x:38,y:389});
+ await f.openLayoutMenu();assert.equal(f.calls.length,2);assert.equal(f.boundsReads.length,1);assert.equal(f.button.title,'');
+ f.resolve();await opening;assert.equal(f.button.getAttribute('aria-expanded'),'false');
+});
+
+test('Windows footer placement keeps a nonnegative client anchor when the control is close to the top',async()=>{
+ const f=footerMenuFixture('win32',{rect:{left:9.6,top:10,height:22,width:54}}),opening=f.openLayoutMenu();await new Promise(setImmediate);
+ assert.deepEqual(f.calls[1].request,{kind:'layout',x:10,y:0});assert.equal(f.button.title,'');
+ f.resolve();await opening;assert.equal(f.button.getAttribute('aria-expanded'),'false');
 });

@@ -96,7 +96,10 @@
  }
  async function openLayoutMenu(){
   const button=$('#layout-menu-button');if(button.getAttribute('aria-expanded')==='true'||m.switching)return;await globalThis.MouseFlush?.();const box=button.getBoundingClientRect();button.setAttribute('aria-expanded','true');
-  try{await N.contextMenu({kind:'layout',x:Math.round(box.left),y:Math.round(box.top)});}finally{button.setAttribute('aria-expanded','false');}
+  // Leave one measured button height above the Windows footer for the native
+  // menu's outer shadow. Keep client coordinates; Electron adds the origin.
+  const menuTop=N.platform==='win32'?Math.max(0,box.top-box.height):box.top;
+  try{await N.contextMenu({kind:'layout',x:Math.round(box.left),y:Math.round(menuTop)});}finally{button.setAttribute('aria-expanded','false');}
  }
  function setLocale(value){m.locale=value==='en'?'en':'ru';document.documentElement.lang=m.locale;globalThis.MouseLocale.apply(m.locale);syncLayoutControl();if(m.ready)void home.refresh();settingsUI?.sync();flashUI?.sync();aiPreviewUI?.sync();toneUI?.sync();inputLanguageUI?.sync();passwordsUI?.sync();roomTabsUI?.sync();notebookUI?.sync();if(m.ready&&!m.privateMode)void N.onboarding?.('set-language',{locale:m.locale}).catch(e=>setStatus(e.message));save()}
  document.querySelectorAll('[data-window]').forEach(b=>b.onclick=()=>safe(()=>b.dataset.window==='minimize'&&m.classicTabId?returnClassicWithPreview():N.window(b.dataset.window)));
