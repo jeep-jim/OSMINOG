@@ -532,7 +532,7 @@ test('live Nora prepares clipped rooms during native acknowledgement and reconci
   const calls=[],list=node('div'),badge=node('span'),label=node('strong'),add=node('button'),content={inert:true},button=node('button');button.querySelector=()=>badge;
   const tray={hidden:true,open:false,focus(){},querySelector:selector=>({'.desktop-list':list,'.desk-current-name':label,'#desk-add':add})[selector],querySelectorAll:()=>[]};let finishMotion,acknowledge;
   let rejectNative;const initial={items:[{id:'before'}]},current={items:[{id:'after',name:'Fresh room',active:true,unread:0,count:0}]},nativeReady=new Promise((resolve,reject)=>{acknowledge=resolve;rejectNative=reject;});
-  const ctx={N:{platform},opening:false,epoch:0,livePresentation:true,beforeOpen:null,gesture:{ready:Promise.resolve()},tray,content,button,m:{state:{desktops:initial,tabs:[]},slots:{},tree:{id:'p1'},tabOrder:[]},state:{items:[]},peekId:'',
+  const ctx={N:{platform},opening:false,epoch:0,livePresentation:true,beforeOpen:null,gesture:{ready:Promise.resolve()},tray,content,button,m:{state:{desktops:initial,tabs:[]},slots:{},tree:{id:'p1'},tabOrder:[]},state:{items:[]},peekId:'',previewState:null,creatingRoomWindow:false,
    make:node,MouseTabOrder:{ordered:tabs=>tabs},MouseDesktopPreview:{render:(target,room)=>{target.textContent=room.name;calls.push('card '+room.id);}},enriched:room=>room,roomName:room=>room?.name||'',wordsForMac:text=>text,localized:text=>text,outsideCaption:()=>'',caption:()=>'',nameText:(target,room)=>{target.textContent=room?.name||'';},nameAttribute:(target,name,value)=>target.setAttribute(name,value),setText:(target,text)=>{target.textContent=text;},history:{render:()=>calls.push('render')},shapeBurrow:()=>calls.push('geometry'),
    backdrop:{show(){calls.push('capture');throw Error('The live entry must never capture');}},showLive:async(dialog,{isCurrent,prepareContent})=>{assert.equal(isCurrent(),true);assert.equal(dialog,tray);calls.push('native-live-request');prepareContent?.();const ready=await nativeReady;if(ready&&isCurrent()){calls.push('native-live-ack');tray.open=true;return true;}return false;},
    motion:{prepareLive:()=>{calls.push('prepare-layers');let current=true;return(commit=false)=>{if(current){current=false;calls.push(commit?'commit-layers':'cancel-layers');}};},open:()=>{calls.push('motion');return new Promise(resolve=>{finishMotion=resolve;});}},layout:()=>calls.push('layout'),refreshPreviews:()=>calls.push('preview'),close:async()=>{calls.push('close');},status:message=>{assert.equal(message,'Native refusal');calls.push('status');}};
@@ -582,7 +582,7 @@ function desktopCloseFixture(platform='win32',livePresentation=true){
  const f=controllerFixture({livePresentation,preparePaint:()=>true}),calls=[],{tray,content,motion}=f;
  tray.hidden=true;tray.open=false;tray.focus=()=>{};tray.contains=()=>false;tray.showModal=()=>{tray.open=true;};tray.close=()=>{calls.push('dialog.close');tray.open=false;};
  const query=tray.querySelector;tray.querySelector=selector=>selector==='.desktop-list'?{replaceChildren:()=>calls.push('clear-cards')}:query(selector);
- const ctx={N:{platform},opening:false,closing:0,closeReady:true,epoch:0,chipDrag:null,peekId:'',modesOpen:false,previewState:null,livePresentation,
+ const ctx={N:{platform},opening:false,closing:0,closeReady:true,epoch:0,chipDrag:null,peekId:'',modesOpen:false,previewState:null,creatingRoomWindow:false,livePresentation,
   tray,content,motion,beforeOpen:null,gesture:{ready:Promise.resolve()},m:{state:{desktops:{items:[]}}},state:{items:[]},
   document:{activeElement:null},button:{setAttribute:()=>calls.push('button'),focus:()=>calls.push('focus')},
   peek:{querySelector:()=>({replaceChildren:()=>calls.push('clear-peek')})},history:{hide:()=>calls.push('history.hide')},
@@ -632,5 +632,97 @@ test('closed live Nora does not bypass closing animation, pending restore or a f
   const failed=desktopCloseFixture(platform);failed.tray.setAttribute('data-native-page-overlay','true');failed.ctx.restoreBehavior=async()=>{throw Error('Native restore failed');};
   await assert.rejects(failed.ctx.testClose({immediate:true}),/Native restore failed/);assert.equal(failed.ctx.closeReady,false);assert.equal(failed.ctx.closing,0);
   failed.ctx.restoreBehavior=async()=>{};failed.calls.length=0;await failed.ctx.testClose({immediate:true});assert.equal(failed.calls.filter(call=>call==='restore').length,1);assert.equal(failed.ctx.closeReady,true);
+ }
+});
+
+function preparedCardsFixture({before=()=>{},platform='darwin'}={}){
+ const source=fs.readFileSync(require.resolve('./mouse/desktops.js'),'utf8');
+ const part=(start,end)=>source.slice(source.indexOf(start),source.indexOf(end,source.indexOf(start)));
+ const node=(tag,cls='',text='')=>({tag,className:cls,textContent:text,dataset:{},children:[],setAttribute(name,value){this[name]=String(value);},append(...items){for(const item of items){item.remove();item.parent=this;this.children.push(item);}},insertBefore(item,anchor){item.remove();item.parent=this;const index=this.children.indexOf(anchor);this.children.splice(index<0?this.children.length:index,0,item);},remove(){if(this.parent){this.parent.children.splice(this.parent.children.indexOf(this),1);this.parent=null;}},querySelector(selector){for(const child of this.children){if(child.className.split(' ').includes(selector.slice(1)))return child;const found=child.querySelector(selector);if(found)return found;}return null;}});
+ const calls=[],previews=[],list=node('div'),badge=node('span'),heading=node('strong'),add=node('button'),button=node('button'),content={inert:true};button.querySelector=()=>badge;
+ const tray={hidden:true,open:false,focus(){calls.push('focus');},querySelector:selector=>({'.desktop-list':list,'.desk-current-name':heading,'#desk-add':add})[selector],querySelectorAll:()=>[]};
+ const image='data:image/png;base64,'+'A'.repeat(1024*1024);
+ let acknowledge,finishMotion;const native=new Promise(resolve=>{acknowledge=resolve;}),motion=new Promise(resolve=>{finishMotion=resolve;});
+ const ctx={N:{platform},opening:false,closeReady:true,epoch:0,livePresentation:true,beforeOpen:null,gesture:{ready:Promise.resolve()},tray,content,button,fixtureImage:image,peekId:'',creatingRoomWindow:false,
+  make:node,MouseLayout:require('./mouse/layout.js'),MouseTabOrder:{ordered:(values,order)=>[...values].sort((a,b)=>order.indexOf(a.id)-order.indexOf(b.id))},
+  MouseDesktopPreview:{render:(target,room)=>{calls.push('card '+room.id);previews.push({id:room.id,name:room.name,panes:room.preview?.panes?.map(pane=>({id:pane.id,title:pane.title,src:pane.src})),tabs:room.tabs?.map(tab=>({id:tab.id,title:tab.title}))});target.textContent=room.name;}},
+  roomName:room=>room?.name||'',wordsForMac:text=>text,localized:text=>text,outsideCaption:()=>'',caption:()=>'',nameText:(target,room)=>{if(target===heading)calls.push('heading');target.textContent=room?.name||'';},nameAttribute:(target,name,value)=>target.setAttribute(name,value),setText:(target,text)=>{target.textContent=text;},
+  history:{render:()=>calls.push('history')},shapeBurrow:()=>calls.push('geometry'),drawPeek:()=>calls.push('peek'),
+  backdrop:{show(){assert.fail('Prepared live cards must not capture pages');}},
+  showLive:async(dialog,{isCurrent,prepareContent})=>{calls.push('native-request');prepareContent();await native;assert.equal(isCurrent(),true);dialog.open=true;calls.push('native-ack');return true;},
+  motion:{prepareLive:()=>{calls.push('prepare');let active=true;return commit=>{if(active){active=false;calls.push(commit?'commit':'cancel');}};},open:()=>{calls.push('motion');return motion;}},
+  layout:()=>calls.push('layout'),refreshPreviews:()=>calls.push('preview-refresh'),close:async()=>calls.push('close'),status:message=>assert.fail(message),
+  JSON:{stringify(){assert.fail('The prepared-card witness must not serialize image data');}}};
+ vm.createContext(ctx);
+ // The real renderer's IPC data and normalization share one JavaScript realm.
+ // Construct those containers here; keep the image string as the same value.
+ vm.runInContext(`{
+  const tree={id:'p1'},slots={p1:'one'},tabs=[{id:'one',title:'One',url:'https://one.test',lane:'main'},{id:'two',title:'Two',url:'https://two.test',lane:'main'}];
+  const initial={items:[{id:'desk-1',name:'Original room',active:true,unread:0,count:2,tree,slots,tabs},{id:'desk-2',name:'Other room',active:false,unread:0,count:0,tree:{id:'p1'},slots:{},tabs:[]}]};
+  globalThis.m={state:{desktops:initial,tabs},tabOrder:['one','two'],tree,slots,aiOpen:false,aiId:'',aiPreviewId:'',mode:'grid',locale:'ru',desktopId:'desk-1'};globalThis.state={items:[]};
+  globalThis.previewState={items:[{id:'desk-1',preview:{panes:[{pane:'p1',id:'one',title:'One',url:'https://one.test',src:fixtureImage,capturedAt:100}]}}]};
+ }`,ctx);
+ const initial=ctx.m.state.desktops;before(ctx,initial);
+ vm.runInContext(part(' function enriched(d){',' const words=')+part(' async function open(){','\n function clearPreviewDOM')+part(' function render(','\n for(const mode of MouseModes.modes)')+';globalThis.openForReuse=open;globalThis.renderForReuse=render;',ctx);
+ let opened;
+ return{ctx,initial,calls,previews,list,heading,image,async prepare(){opened=ctx.openForReuse();await new Promise(setImmediate);assert.equal(tray.open,false);assert.equal(calls.includes('motion'),false);assert.deepEqual(calls.slice(0,2),['native-request','prepare']);},
+  async ack(){acknowledge();await new Promise(setImmediate);assert.equal(tray.open,true);assert.ok(calls.indexOf('native-ack')<calls.indexOf('motion'));assert.equal(calls.includes('preview-refresh'),false);},
+  async finish(){finishMotion(true);await opened;assert.equal(calls.at(-1),'preview-refresh');}};
+}
+
+test('prepared live Nora cards reuse shared model data while history, heading and geometry reconcile after ACK',async()=>{
+ for(const platform of ['darwin','win32']){
+  const f=preparedCardsFixture({platform});await f.prepare();
+  assert.equal(f.ctx.m.tree,f.initial.items[0].tree);assert.equal(f.ctx.m.slots,f.initial.items[0].slots);assert.equal(f.ctx.m.state.tabs,f.initial.items[0].tabs);
+  assert.equal(f.ctx.state.items[0].tree,f.ctx.m.tree,'Actual normalization keeps shared inputs rather than independent toy roots');
+  assert.deepEqual(f.calls.filter(call=>call.startsWith('card ')),['card desk-1','card desk-2']);
+  assert.equal(f.previews[0].panes[0].src,f.image);await f.ack();
+  assert.deepEqual(f.calls.filter(call=>call.startsWith('card ')),['card desk-1','card desk-2'],'Unchanged prepared cards have one traversal, not a second pass after ACK');
+  for(const name of ['history','heading','geometry'])assert.equal(f.calls.filter(call=>call===name).length,2,name+' must remain fresh after ACK');
+  assert.equal(f.calls.includes('layout'),false);await f.finish();
+  f.ctx.renderForReuse(f.initial);assert.equal(f.calls.filter(call=>call.startsWith('card ')).length,4,'Ordinary renders never inherit this opening-only reuse');assert.equal(f.calls.at(-1),'layout');
+ }
+});
+
+test('prepared Nora cards reconcile fresh replacements and in-place edits before motion',async()=>{
+ const changes={
+  replacement:f=>{f.ctx.m.state.desktops={...f.initial,items:f.initial.items.map(room=>({...room,name:'Replacement '+room.id}))};},
+  roomName:f=>{f.initial.items[0].name='Changed in place';},unread:f=>{f.initial.items[1].unread=2;},
+  title:f=>{f.ctx.m.state.tabs[0].title='Changed title';},tabOrder:f=>{f.ctx.m.tabOrder.reverse();},
+  tree:f=>{f.ctx.m.tree.id='p2';},slots:f=>{f.ctx.m.slots.p1='two';},
+  aiOpen:f=>{f.ctx.m.aiOpen=true;},aiId:f=>{f.ctx.m.aiId='two';},aiPreview:f=>{f.ctx.m.aiPreviewId='one';},
+  locale:f=>{f.ctx.m.locale='en';},mode:f=>{f.ctx.m.mode='other';},desktop:f=>{f.ctx.m.desktopId='desk-2';},
+  previewImage:f=>{f.ctx.previewState.items[0].preview.panes[0].src='data:image/png;base64,changed';},
+  previewUrl:f=>{f.ctx.previewState.items[0].preview.panes[0].url='https://changed.test';},
+  previewTime:f=>{f.ctx.previewState.items[0].preview.panes[0].capturedAt++;},
+  added:f=>{f.initial.items[0].newValue=true;},removed:f=>{delete f.initial.items[0].count;},
+  enumerable:f=>{Object.defineProperty(f.initial.items[0],'name',{enumerable:false});},
+  history:f=>{f.initial.layoutHistory={currentId:'new',undoCount:1};},
+  renderedState:f=>{f.ctx.state={...f.ctx.state};},peek:f=>{f.ctx.peekId='desk-1';},creation:f=>{f.ctx.creatingRoomWindow=true;}
+ };
+ for(const [name,change]of Object.entries(changes)){
+  const f=preparedCardsFixture();await f.prepare();change(f);await f.ack();
+  if(name==='enumerable'){assert.equal(f.heading.textContent,'');assert.equal(f.list.querySelector('.desk-name').textContent,'','Cards must reflect changed property enumerability after actual normalization');}
+  assert.equal(f.calls.filter(call=>call.startsWith('card ')).length,4,name+' must retain the full fresh card traversal');
+  assert.ok(f.calls.lastIndexOf('card desk-2')<f.calls.indexOf('motion'));assert.equal(f.calls.filter(call=>call==='history').length,2);assert.equal(f.calls.filter(call=>call==='geometry').length,2);
+  if(name==='roomName')assert.equal(f.list.querySelector('.desk-name').textContent,'Changed in place');
+  if(name==='title')assert.equal(f.previews[2].tabs[0].title,'Changed title');
+  await f.finish();
+ }
+});
+
+test('unsupported or bounded-out Nora data keeps the original fresh render without invoking accessors',async()=>{
+ for(const kind of ['accessor','cycle','nonplain','function','wide','deep','proxy']){
+  let accessorReads=0;
+  const f=preparedCardsFixture({before(_ctx,initial){
+   if(kind==='accessor')Object.defineProperty(initial,'extra',{get(){accessorReads++;return 1;}});
+   else if(kind==='cycle')initial.extra=initial;
+   else if(kind==='nonplain')initial.extra=new Date(0);
+   else if(kind==='function')initial.extra=()=>{};
+   else if(kind==='wide')initial.extra=Array.from({length:4097},(_,i)=>i);
+   else if(kind==='deep'){let next=initial;for(let i=0;i<34;i++){next.extra=vm.runInContext('({})',_ctx);next=next.extra;}}
+   else initial.extra=new Proxy({},{ownKeys(){throw Error('Opaque input');}});
+  }});
+  await f.prepare();await f.ack();assert.equal(f.calls.filter(call=>call.startsWith('card ')).length,4,kind);assert.equal(accessorReads,0);await f.finish();
  }
 });

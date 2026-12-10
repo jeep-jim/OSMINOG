@@ -263,7 +263,7 @@ async function noraOpeningOrderFixture(platform,{throwRender=false}={}){
  const f=fixture({platform,prepare:()=>{calls.push('prepare');return prepare.promise;},preservePages:()=>{calls.push('native-request');return native.promise.then(value=>{calls.push('native-ack');return value;});}});await f.ready();
  const tray=f.document.createElement('dialog'),content=f.document.createElement('section'),button=f.document.createElement('button');tray.id='desktop-tray';tray.hidden=true;content.inert=true;tray.append(content);f.document.body.append(tray,button);await f.flush();f.reset();
  const original={page:f.page,view:f.view,roots:f.win.contentView.children.slice()};
- const ctx={opening:false,closeReady:true,epoch:0,livePresentation:true,beforeOpen:null,gesture:{ready:Promise.resolve()},tray,content,button,m:{state:{desktops:{name:'before'}}},state:{items:[]},
+ const ctx={opening:false,closeReady:true,epoch:0,livePresentation:true,beforeOpen:null,gesture:{ready:Promise.resolve()},tray,content,button,m:{state:{desktops:{name:'before'}}},state:{items:[]},previewState:null,peekId:'',creatingRoomWindow:false,
   showLive:(dialog,options)=>f.overlays.show(dialog,options),
   motion:{prepareLive(){calls.push('prepare-cards');assert.equal(tray.open,false);assert.equal(content.inert,true);let held=true;return(commit=false)=>{if(held){held=false;calls.push(commit?'commit-cards':'cancel-cards');}};},open(){calls.push('motion');assert.equal(tray.open,true);return motion.promise;}},
   render(next,options){assert.equal(options.nativeLayout,false);calls.push('render '+next.name);if(throwRender)throw Error('Card render failed');content.textContent=next.name;},
