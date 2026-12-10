@@ -1,3 +1,4 @@
+# Fresh unchanged-suite retry after the QEMU2 host crash in run 48483437537.
 name: Mouse64 interface test update source and gestures
 on:
   push:
