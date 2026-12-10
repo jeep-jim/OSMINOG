@@ -37,6 +37,66 @@ test('actual menu close producer preserves completion order with the recorded 4m
  assert.ok(f.nativeCompleted()<=f.row.menu.closedAt,'The actual close listener must not precede the native completion that closed it');assert.equal(f.row.menu.closedAt,1796883442641);assert.equal(f.acquisitions(),1);
 });
 
+// Execute the actual producer and failure serializer through the real input
+// helper. This declared child releases its keys only after receiving abort.
+function keyPhaseFailureFixture({captured=true,timeoutStateThrows=false,staleAcquisition=false}={}){
+ const fs=require('node:fs'),vm=require('node:vm'),{PassThrough,Writable}=require('node:stream'),{runKeySequence,ORDERS}=require('./mouse-665-windows-capture-input.cjs');
+ const source=fs.readFileSync(require.resolve('./mouse-665-windows-native-menu-capture-smoke.cjs'),'utf8'),start=source.indexOf(' const phaseUntil='),end=source.indexOf('\n async function inputFile',start);
+ const catchStart=source.lastIndexOf('}catch(error){'),finallyAt=source.indexOf(' finally{',catchStart),failureBody=source.slice(catchStart+'}catch(error){'.length,finallyAt).trim().slice(0,-1);assert.ok(start>=0&&end>start&&catchStart>end&&finallyAt>catchStart);
+ const commands=[],events=[],files=[];let clock=1000,posted=0,originalError=null,beforeAbort=null,saved=null,cleaned=false,captureCalls=0;
+ const handle=Buffer.alloc(8);handle.writeBigUInt64LE(303n);const win={getNativeWindowHandle:()=>handle},owner={pid:101,hwnd:'303'};
+ const state={source:'User32-WH_GETMESSAGE',installed:true,owned:true,pid:101,windowNumber:303,threadId:202,currentThreadId:202,menuCount:1,captureWindow:404,buttonRegion:true,screenAlreadyAllowed:true,shortcutEnabled:true,controlDown:false,altDown:false,sDown:false,serial:1,delivered:1,completed:1,altDeferred:false};
+ const editorHandle=Buffer.alloc(8);editorHandle.writeBigUInt64LE(505n);const editor={id:77,isDestroyed:()=>false,isVisible:()=>true,isFocused:()=>true,getNativeWindowHandle:()=>editorHandle,webContents:{id:88,isDestroyed:()=>false}};
+ const row={trigger:'shortcut',menu:{shownAt:1796885654789,closedAt:null}},frameBytes=Buffer.from('declared already acquired frame bytes'),acquisition=captured||staleAcquisition?{record:{before:{serial:2,sDown:false},startedAt:1796885656604,completedAt:1796885657000},bytes:frameBytes}:null;
+ const globalCapture={requests:8,captureCount:16,busy:false,registered:true,enabled:true,lastError:'',editor:null,acquire:()=>{captureCalls++;assert.fail('Failure observation must not acquire another frame');}};
+ const priority={capturePriorityState:()=>{if(timeoutStateThrows&&clock>=7000&&!cleaned)throw Error('declared timeout state unavailable');return{...state};}};
+ const runtime={platform:'win32',pid:101,argv:['--mouse-662-notebook-smoke'],env:{CI:'true',MOUSE_TEST_PROFILE:'C:\\fixture\\Profile',MOUSE_662_NOTEBOOK_CONFIG:'C:\\fixture\\notebook.json',MOUSE_WINDOWS_TEST_PYTHON:'C:\\Python\\python.exe',MOUSE_WINDOWS_TEST_DRIVER:'C:\\source\\tools\\mouse665-windows-input.py'}};
+ const spawn=(_exe,args)=>{
+  const request=JSON.parse(args[2]),child=new EventEmitter();child.stdout=new PassThrough();child.stderr=new PassThrough();const emit=value=>child.stdout.write('MOUSE_665_CAPTURE_INPUT '+JSON.stringify(value)+'\n');
+  child.stdin=new Writable({write(chunk,_encoding,done){
+   const command=String(chunk).trim();commands.push(command);
+   if(command==='abort'){
+    beforeAbort=originalError.keyPhaseFailure?JSON.parse(JSON.stringify(originalError.keyPhaseFailure)):null;events.push('abort');cleaned=true;state.controlDown=false;state.altDown=false;state.serial=99;globalCapture.editor=null;
+    if(acquisition){acquisition.record.before.serial=99;acquisition.bytes.fill(0);}
+    queueMicrotask(()=>{emit({type:'done',passed:false,phaseCount:posted,cleanup:['S','ALT','CTRL'].map(key=>({key,down:false,sent:1}))});child.emit('close',1);});done();return;
+   }
+   const index=Number(command.slice(5)),[key,down]=ORDERS[request.order][index];assert.ok(index<=2,'No key follows the unacknowledged S press');posted++;
+   if(key==='CTRL')state.controlDown=down;if(key==='ALT'){state.altDown=down;state.altDeferred=down;}
+   if(key==='S'&&captured){Object.assign(state,{owned:false,menuCount:0,serial:2,delivered:2,completed:2});row.menu.closedAt=1796885657057;globalCapture.requests++;globalCapture.captureCount++;globalCapture.editor=editor;}
+   queueMicrotask(()=>emit({type:'phase',index,key,down,sent:1,postedAt:1796885656604}));done();
+  }});
+  queueMicrotask(()=>emit({type:'ready',request}));return child;
+ };
+ const context={assert,Buffer,priority,globalCapture,row,acquisition,capturing:!staleAcquisition,win,owner,assertMenuState,Date:{now:()=>clock},wallNow:()=>1796885656604+clock-1000,
+  setTimeout:fn=>{clock+=25;queueMicrotask(fn);},proof:{},save:async()=>{events.push('save');saved=JSON.parse(JSON.stringify(context.proof));},file:async(name,bytes,source)=>{events.push('file');files.push(Buffer.from(bytes));return{name,size:bytes.length,source};},
+  runKeySequence:options=>runKeySequence({...options,runtime,spawn,onPhase:async phase=>{try{return await options.onPhase(phase);}catch(error){originalError=error;throw error;}}})};
+ vm.runInNewContext(source.slice(start,end)+'\nglobalThis.run=()=>sequence("ctrl-alt-s",{positive:capturing});\nglobalThis.persist=async function(error){'+failureBody+'};',context,{filename:'actual key phase failure producer',timeout:1000});
+ return{run:async()=>{let failure;try{await context.run();assert.fail('S must remain unacknowledged');}catch(error){failure=error;}try{await context.persist(failure);}catch(error){return error;}assert.fail('The original failure must propagate');},commands,events,files,
+  original:()=>originalError,beforeAbort:()=>beforeAbort,saved:()=>saved,clock:()=>clock,captureCalls:()=>captureCalls};
+}
+
+test('actual failed S phase retains pre-cleanup native and acquired-frame evidence while the original error aborts input',async()=>{
+ const f=keyPhaseFailureFixture(),error=await f.run();assert.equal(error,f.original());assert.equal(error.message,'Owned native key phase timed out: actual dequeued S true');
+ assert.ok(f.beforeAbort(),'The actual producer must retain application state before driver cleanup');const d=f.beforeAbort();
+ assert.equal(d.diagnosticOnly,true);assert.equal(d.predicateKey,'sDown');assert.equal(d.expectedDown,true);assert.equal(d.lastPredicateNative.sDown,false);assert.equal(d.timeoutNative.serial,2);assert.equal(d.timeoutNative.completed,2);
+ assert.equal(d.capture.requests,9);assert.equal(d.capture.captures,17);assert.equal(d.capture.editor.hwnd,'505');assert.equal(d.capture.editor.webContentsId,88);assert.equal(d.acquisition.before.serial,2);assert.deepEqual(d.readErrors,{});
+ assert.deepEqual(f.commands,['next 0','next 1','next 2','abort']);assert.equal(error.receipt.phases.length,2);assert.ok(error.receipt.driverOutput.text.includes('"passed":false'));assert.equal(f.clock(),7000);assert.equal(f.captureCalls(),0);
+ assert.deepEqual(f.events,['abort','file','save']);assert.equal(f.files.length,1);assert.equal(f.files[0].toString(),'declared already acquired frame bytes');assert.equal(f.saved().failure.keyPhase.acquisition.before.serial,2);assert.equal(f.saved().failure.message,error.message);
+});
+
+test('failed S phase retains an unavailable timeout observation without masking the original timeout or acquiring a frame',async()=>{
+ const f=keyPhaseFailureFixture({captured:false,timeoutStateThrows:true}),error=await f.run();assert.equal(error,f.original());assert.equal(error.message,'Owned native key phase timed out: actual dequeued S true');
+ assert.ok(f.beforeAbort(),'The actual producer must preserve the failure even when its final read is unavailable');const d=f.beforeAbort();
+ assert.equal(d.lastPredicateNative.sDown,false);assert.equal(d.timeoutNative,null);assert.equal(d.readErrors.timeoutNative.message,'declared timeout state unavailable');assert.equal(d.capture.editor,null);assert.equal(d.acquisition,null);
+ assert.deepEqual(f.commands,['next 0','next 1','next 2','abort']);assert.deepEqual(f.events,['abort','save']);assert.equal(f.files.length,0);assert.equal(f.captureCalls(),0);assert.equal(error.receipt.phases.length,2);assert.equal(f.saved().failure.keyPhase.timeoutNative,null);
+});
+
+test('an inactive capture row never retains the preceding row acquisition as current failure evidence',async()=>{
+ const f=keyPhaseFailureFixture({captured:false,staleAcquisition:true}),error=await f.run();assert.equal(error,f.original());
+ assert.ok(f.beforeAbort(),'The failed phase must still retain its current native-state observation');assert.equal(f.beforeAbort().acquisition,null);assert.equal(f.saved().failure.keyPhase.acquisition,null);
+ assert.equal(error.keyPhaseFailureFrame,undefined);assert.deepEqual(f.events,['abort','save']);assert.equal(f.files.length,0);assert.equal(f.captureCalls(),0);assert.equal(error.receipt.phases.length,2);
+});
+
 function captureFixture(){
  const events=[],menus=new Set();let callback,resolve,reject,owned=true;
  const main=new EventEmitter();Object.assign(main,{isDestroyed:()=>false,getNativeWindowHandle:()=>Buffer.alloc(8),webContents:{getZoomFactor:()=>1,send:(name,value)=>events.push({name,value})}});

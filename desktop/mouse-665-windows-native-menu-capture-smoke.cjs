@@ -78,11 +78,31 @@ module.exports=async function nativeMenuCapture({app,win,browser,globalCapture,c
   assert.deepEqual(await room(),row.roomBefore);assert.deepEqual(live(),row.liveBefore);acquisition=value;return value.frame;
  };
  const phaseUntil=async(predicate,label)=>{const deadline=Date.now()+6000;do{if(await predicate())return;await new Promise(resolve=>setTimeout(resolve,25));}while(Date.now()<deadline);throw Error('Owned native key phase timed out: '+label);};
+ function retainKeyPhaseFailure(error,phase,key,lastPredicateNative){
+  // Snapshot synchronously before runKeySequence aborts and releases held keys.
+  // These read-only diagnostics cannot acknowledge a phase or start a capture.
+  const readErrors={},copy=value=>JSON.parse(JSON.stringify(value)),read=(name,fn)=>{try{return fn();}catch(cause){readErrors[name]={name:cause.name,message:cause.message};return null;}};
+  const currentAcquisition=capturing?acquisition:null,editor=globalCapture.editor,editorState=editor?{id:editor.id,destroyed:read('editor.destroyed',()=>editor.isDestroyed())}:null;
+  if(editorState&&editorState.destroyed===false){
+   editorState.hwnd=read('editor.hwnd',()=>{const bytes=editor.getNativeWindowHandle();assert.ok(Buffer.isBuffer(bytes)&&bytes.length===8);return bytes.readBigUInt64LE().toString();});
+   editorState.visible=read('editor.visible',()=>editor.isVisible());editorState.focused=read('editor.focused',()=>editor.isFocused());
+   editorState.webContentsId=read('editor.webContentsId',()=>editor.webContents.id);editorState.webContentsDestroyed=read('editor.webContentsDestroyed',()=>editor.webContents.isDestroyed());
+  }
+  error.keyPhaseFailure={schema:'mouse65-native-menu-key-phase-failure/v1',diagnosticOnly:true,boundary:'before native input abort and cleanup',phase:copy(phase),predicateKey:key,expectedDown:phase.down,
+   lastPredicateNative:read('lastPredicateNative',()=>copy(lastPredicateNative)),timeoutAt:read('timeoutAt',wallNow),timeoutNative:read('timeoutNative',()=>copy(priority.capturePriorityState())),
+   capture:{requests:globalCapture.requests,captures:globalCapture.captureCount,busy:globalCapture.busy,registered:globalCapture.registered,enabled:globalCapture.enabled,lastError:globalCapture.lastError,editor:editorState},
+   menu:read('menu',()=>copy(row.menu)),acquisition:read('acquisition',()=>currentAcquisition?copy(currentAcquisition.record):null),readErrors};
+  if(currentAcquisition?.bytes)error.keyPhaseFailureFrame=read('acquisition.bytes',()=>Buffer.from(currentAcquisition.bytes));
+ }
  async function sequence(order,{positive,disabled=false}={}){
   let sPosted=false,cancelled=false;
   return runKeySequence({window:win,native:priority,order,wallNow,onPhase:async phase=>{
-   const key={CTRL:'controlDown',ALT:'altDown',S:'sDown'}[phase.key];
-   await phaseUntil(()=>priority.capturePriorityState()[key]===phase.down,'actual dequeued '+phase.key+' '+phase.down);
+   const key={CTRL:'controlDown',ALT:'altDown',S:'sDown'}[phase.key],label='actual dequeued '+phase.key+' '+phase.down;let lastPredicateNative=null;
+   try{await phaseUntil(()=>{lastPredicateNative=priority.capturePriorityState();return lastPredicateNative[key]===phase.down;},label);}
+   catch(error){
+    if(error.message==='Owned native key phase timed out: '+label)try{retainKeyPhaseFailure(error,phase,key,lastPredicateNative);}catch(cause){error.keyPhaseFailureRecorderError={name:cause.name,message:cause.message};}
+    throw error;
+   }
    if(phase.key==='S'&&phase.down)sPosted=true;
    if(positive&&sPosted)await phaseUntil(()=>globalCapture.editor&&!globalCapture.busy,'first original OS frame and editor');
    else if(phase.key==='ALT'&&((phase.down&&disabled)||(!phase.down&&!sPosted))){await phaseUntil(()=>row.menu.closedAt!==null,'ordinary native Alt dismissal');cancelled=true;}
@@ -141,7 +161,16 @@ module.exports=async function nativeMenuCapture({app,win,browser,globalCapture,c
    row.roomAfter=await room();row.liveAfter=live();assert.deepEqual(row.roomAfter,row.roomBefore);assert.deepEqual(row.liveAfter,row.liveBefore);row.completedAt=wallNow();proof.negative.push(row);await save();
   }
   proof.passed=true;await save();return proof;
- }catch(error){proof.failure={name:error.name,message:error.message,current:row};await save();throw error;}
+ }catch(error){
+  proof.failure={name:error.name,message:error.message,current:row};
+  if(error.keyPhaseFailureRecorderError)proof.failure.keyPhaseRecorderError=error.keyPhaseFailureRecorderError;
+  if(error.keyPhaseFailure){
+   proof.failure.keyPhase=error.keyPhaseFailure;
+   if(error.keyPhaseFailureFrame)try{proof.failure.keyPhase.originalAcquisition=await file('capture65-native-menu-'+row.trigger+'-failure-screen.png',error.keyPhaseFailureFrame,'already acquired production OS frame retained after failed key acknowledgement');}
+   catch(cause){proof.failure.keyPhase.frameSaveError={name:cause.name,message:cause.message};}
+  }
+  await save();throw error;
+ }
  finally{capturing=false;Menu.prototype.popup=oldPopup;globalCapture.acquire=oldAcquire;if(activeMenu)try{activeMenu.closePopup(win);}catch{}globalCapture.enabled=originalEnabled;globalCapture.register();}
 };
 module.exports.fixtures={menuPixels,assertMenuState,menuChild};
