@@ -8,7 +8,7 @@
 
 Mac64 source e5c7d8a/47779692131 SUCCESS; publisher e7189de4/[47783699273/1](https://github.com/jeep-jim/OSMINOG-Releases/actions/runs/47783699273):5/5 SUCCESS. Установка/63→64/Update/independent/public bytes PASS; детали в audit. [DMG](https://mouse.black/downloads/Mouse-Browser-6.0.64-mac-arm64.dmg). Ad-hoc; физический Mac не проверен.
 
-Windows65 Source23 `48ef772b`/[48449977363/1](https://github.com/jeep-jim/OSMINOG/actions/runs/48449977363) FAILURE: reader требует v4 при actual профиле v5. Source22 тот же отказ; retained643/644 PASS. 24 готовится с Mac49. Source21 `c94655db`/48439955853 FAILURE retained643;18–20 сохранены. Выпуск после Mac65.
+Windows65 Source24 `64290b07`/[48456307617/1](https://github.com/jeep-jim/OSMINOG/actions/runs/48456307617) — CI идёт; actual Mac49 parent. [Исправление v5 owner](docs/desktop/2026-12-10-mouse665-windows-source24.md). Source22/23 FAILURE сохранены; retained643/644 PASS. Source18–21 FAILURE — в истории. Выпуск после Mac65.
 
 [Предыдущий Mac63](docs/desktop/2026-12-07-macos-input-correction-stability.md).
 
