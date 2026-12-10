@@ -3,11 +3,33 @@ on:
   push:
     branches: [mouse/macos66-room-scroll]
     paths: ['desktop/**', 'tools/**', '.github/workflows/mouse-macos-ui66.yml']
-  workflow_dispatch: {}
+env:
+  PYTHONDONTWRITEBYTECODE: "1"
 permissions:
   contents: read
+concurrency:
+  group: mouse-macos-ui66-${{ github.ref }}-${{ github.sha }}
+  cancel-in-progress: false
 jobs:
+  public-readiness:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with: {persist-credentials: false}
+      - name: Require live identity, rendezvous, avatar and persistent-device services
+        run: |
+          python3 -B -m unittest discover -s infra/mouse-services -p 'test_public_probe65.py'
+          python3 infra/mouse-services/public-probe.py --output "$RUNNER_TEMP/mouse66-public-readiness.json" --require-ready --require-connections --require-avatars --require-persistent-device-sessions --attempts 3
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: mouse66-public-readiness-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/mouse66-public-readiness.json
+          if-no-files-found: error
+          retention-days: 14
   mac-candidate:
+    needs: public-readiness
     runs-on: macos-26
     timeout-minutes: 45
     defaults:
@@ -31,6 +53,11 @@ jobs:
           node --test mouse-gesture.test.cjs mouse-desktop-slide.test.cjs mouse-burrow.test.cjs mouse-desktop-previews.test.cjs mouse-workspace-gestures.test.cjs mouse-media-metadata.test.cjs mouse-665-tab-accent.test.cjs mouse-665-site-accent-smoke.test.cjs mouse-665-glass-tabs.test.cjs mouse-665-theme-tones.test.cjs mouse-665-workspace-restore.test.cjs mouse-665-capture-preservation.test.cjs mouse-662-archive-edit.test.cjs mouse-664-capture.test.cjs mouse-capture.test.cjs
           python3 -B -m unittest discover -s ../tools -p 'test_mouse665_site_accent.py'
           python3 -B -m unittest discover -s ../tools -p 'test_mouse665_gestures_evidence.py'
+      - name: Check installed account, vault, updater and acceptance contracts
+        working-directory: .
+        run: |
+          node --test tools/mouse666-account-upgrade.test.cjs tools/mouse666-update-button.test.cjs
+          python3 -B -m unittest discover -s tools -p 'test_mouse666_*.py'
       - name: Check the real screenshot editor with Chromium
         env:
           PLAYWRIGHT_MODULE: ${{ runner.temp }}/mouse66-browser/node_modules/playwright
@@ -65,18 +92,46 @@ jobs:
             assert.deepEqual(asar.extractFile(process.env.ASAR,name),fs.readFileSync(name),name);
           }
           JS
-          shasum -a 256 "$build" > dist-mouse/mouse66-dmg.sha256
+      - name: Verify real published 65 to 66 profile replacement and Settings update
+        run: |
+          set -euo pipefail
+          dmg="$PWD/dist-mouse/Mouse-Browser-6.0.66-mac-arm64.dmg"
+          mkdir -p mouse66-proof/upgrades/mac65
+          cd mouse66-proof/upgrades/mac65
+          python3 "$GITHUB_WORKSPACE/tools/mouse666-upgrade.py" "$dmg" --from-version 6.0.65
+          python3 "$GITHUB_WORKSPACE/tools/mouse666-update-button.py" "$dmg" --from-version 6.0.65
+          python3 "$GITHUB_WORKSPACE/tools/mouse666-upgrade-evidence.py" --directory "$PWD" --platform darwin --previous 6.0.65 --package "$dmg" --output "$PWD/upgrade-acceptance.json"
+      - name: Verify signed-in 65 to 66 with the original base profile, live tabs and encrypted vault
+        run: >-
+          python3 ../tools/mouse666-account-upgrade.py "$PWD/dist-mouse/Mouse-Browser-6.0.66-mac-arm64.dmg"
+          --output "$PWD/mouse66-proof/upgrades/account65" --source-tree "$GITHUB_WORKSPACE"
+          --source "$GITHUB_SHA" --run "$GITHUB_RUN_ID" --attempt "$GITHUB_RUN_ATTEMPT"
+      - name: Bind exact package bytes to both independently checked installed proofs
+        run: >-
+          python3 ../tools/mouse666-install-acceptance.py --bind --package "$PWD/dist-mouse/Mouse-Browser-6.0.66-mac-arm64.dmg"
+          --proof "$PWD/mouse66-proof" --source-tree "$GITHUB_WORKSPACE"
+          --source "$GITHUB_SHA" --run "$GITHUB_RUN_ID" --attempt "$GITHUB_RUN_ATTEMPT"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: mouse66-macos-arm64-verification-${{ github.run_attempt }}
+          path: desktop/mouse66-proof/
+          if-no-files-found: error
+          retention-days: 14
       - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: mouse66-editor-${{ github.run_attempt }}
           path: ${{ runner.temp }}/mouse66-editor/
-          if-no-files-found: warn
+          if-no-files-found: error
+          retention-days: 14
       - uses: actions/upload-artifact@v4
         with:
           name: mouse66-macos-arm64-candidate-${{ github.run_attempt }}
           path: |
             desktop/dist-mouse/Mouse-Browser-6.0.66-mac-arm64.dmg
-            desktop/dist-mouse/mouse66-dmg.sha256
+            desktop/dist-mouse/Mouse-Browser-6.0.66-mac-arm64.zip
+            desktop/dist-mouse/SHA256SUMS
+            desktop/dist-mouse/mouse-build.json
           if-no-files-found: error
           compression-level: 0
