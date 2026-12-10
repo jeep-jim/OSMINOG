@@ -54,12 +54,24 @@ class StartupObserverPreparationTests(unittest.TestCase):
         self.assertEqual(self.calls[0][1]['timeout'], 60)
         self.assertEqual(self.calls[1][0][1:], ['--self-test'])
         self.assertEqual(self.calls[1][1]['timeout'], 5)
-        executable = self.root / 'mouse665-startup-observer'
+        # macOS can expose the same temporary root as /var and /private/var.
+        # Match the owner's canonical directory without following a substituted binary.
+        executable = self.root.resolve(strict=True) / 'mouse665-startup-observer'
         self.assertEqual(result['executable'], str(executable))
+        self.assertFalse(executable.is_symlink())
+        self.assertEqual(self.calls[0][0][-1], str(executable))
+        self.assertEqual(self.calls[1][0][0], str(executable))
         self.assertEqual(executable.stat().st_mode & 0o777, 0o700)
         self.assertEqual(result['sha256'], hashlib.sha256(executable.read_bytes()).hexdigest())
         self.assertEqual(result['sourceSha256'], hashlib.sha256((self.tree / 'tools/mouse665-startup-observer.swift').read_bytes()).hexdigest())
         self.assertTrue(result['diagnosticOnly'])
+
+    def test_runner_temp_alias_preserves_the_exact_owned_executable(self):
+        alias = self.runner / 'tmp-alias'
+        alias.symlink_to(self.runner, target_is_directory=True)
+        self.root = alias / self.root.name
+        self.env['RUNNER_TEMP'] = str(alias)
+        self.test_compile_and_self_test_once_before_any_live_process_with_owned_binary_and_source_hashes()
 
     def test_failed_compile_or_timeout_is_diagnostic_and_never_executes_a_stale_binary(self):
         compiler = SimpleNamespace(returncode=1, stderr=str(self.tree) + ': compile error at ' + str(self.root), stdout='')
