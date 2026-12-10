@@ -47,14 +47,17 @@ const untilSource=driverSource.slice(driverSource.indexOf('async function until(
 // are doubles; the caller, its polling deadline and UI ordering execute directly.
 const presentOfferSource=uiSource.slice(uiSource.indexOf(' async function presentOffer('),uiSource.indexOf('\n promptElement(\'#password-save-now\')'));
 const subscriptionSource=uiSource.slice(uiSource.indexOf(' const unsubscribe=N.onPasswords?.('),uiSource.indexOf('\n translations();render();'));
+const closePromptSource=uiSource.slice(uiSource.indexOf(' function closePrompt(){'),uiSource.indexOf('\n async function dismissOffer('));
+const closeSource=uiSource.slice(uiSource.indexOf(' function close(){'),uiSource.indexOf("dialog.addEventListener('close',onClose);"));
 const deferred=()=>{let resolve;const promise=new Promise(done=>{resolve=done;});return{promise,resolve};};
 const flush=async()=>{for(let i=0;i<8;i++)await Promise.resolve();};
 function saveFixture(options={}){
  let clock=0,submitted=false,emitted=false,focused='',vaultReads=0,submitCount=0,credentialInputs=0,manager=null,receivePolicy=null;
- const stateGate=deferred(),showGate=deferred(),listeners=[],pageListeners=new Map(),windowListeners=new Map(),clicks=[],waits=[],report={},policyQueue=[];
+ const stateGate=deferred(),showGate=deferred(),listeners=[],pageListeners=new Map(),windowListeners=new Map(),clicks=[],waits=[],report={},policyQueue=[],changedTasks=[];
+ const closeState={message:{hidden:false},search:{value:'pending'},entries:{cleared:false,replaceChildren(){this.cleared=true;}},searchCancelled:0,displayCleared:0,completedChanges:0};
  const origin='http://127.0.0.1:49152',url=origin+'/fixture/upgrade-login',username='owned-website-user',secret='fixture-secret-never-in-receipts';
  const account={accountId:2,private:false,unlocked:options.locked!==true,saveWithoutUnlock:true,settings:{offerSave:true,fill:true}};
- const prompt={open:false,hidden:false,querySelectorAll:()=>Array(options.inputs||0).fill({}),close(){this.open=false;}},managerDialog={open:false};
+ const prompt={open:false,hidden:false,querySelectorAll:()=>Array(options.inputs||0).fill({}),close(){this.open=false;}},managerDialog={open:false,close(){this.open=false;}};
  const button={hidden:options.buttonHidden===true,disabled:options.buttonDisabled===true,getBoundingClientRect:()=>({width:prompt.open?80:0,height:prompt.open?24:0})};
  const document={querySelector(selector){
   if(selector==='#password-save-prompt')return prompt;if(selector==='#password-save-now')return button;if(selector==='#mouse-password-dialog')return managerDialog;
@@ -81,9 +84,13 @@ function saveFixture(options={}){
  const model={tree:{id:'p1'},slots:{},active:'p1',classicTabId:null,focusPane:null,focusAI:false,aiOpen:false};
  const shellContext=vm.createContext({document,doc:document,prompt,dialog:managerDialog,N:{passwords:async action=>{assert.equal(action,'state');return stateGate.promise;},onPasswords},
   show:async value=>{await showGate.promise;value.open=true;managerDialog.open=options.managerOpen===true;},render(){},status(){},tr:ru=>ru,
+  promptElement:selector=>{assert.equal(selector,'#password-save-message');return closeState.message;},
+  $:selector=>{assert.ok(['#password-search','#password-entries'].includes(selector));return selector==='#password-search'?closeState.search:closeState.entries;},
+  cancelSearch(){closeState.searchCancelled++;},clearDisplayed(){closeState.displayCleared++;},
   MouseNative:{onPasswords,browser:async()=>true,passwords:async action=>{assert.equal(action,'state');return manager?manager.call('state'):{context:passwordContext()};}},
   MouseTest:{model,openPage:async()=>{model.classicTabId='owned-login-tab';return{id:'owned-login-tab'};},renderTree(){},applySide(){},requestLayout(){},save:async()=>true},MouseFlush:async()=>true});
- vm.runInContext('let promptSequence=0,disposed=false,offer=null,state=null;'+presentOfferSource+subscriptionSource,shellContext);
+ vm.runInContext('let promptSequence=0,disposed=false,offer=null,state=null,epoch=0,auth=null,recoveryCode="",recoveryMode=false,bindingMode=false;'
+  +(options.omitClosePrompt?'':closePromptSource)+closeSource+presentOfferSource+subscriptionSource,shellContext);
  const pageWindow={innerWidth:1000,innerHeight:800,location:{href:url,origin},crypto:{randomUUID:()=> 'owned-fixture-document'},
   setTimeout:()=>0,getComputedStyle:()=>({visibility:'visible',display:'block'}),
   addEventListener:(type,listener)=>add(windowListeners,type,listener),removeEventListener(){}};
@@ -97,6 +104,10 @@ function saveFixture(options={}){
   wc.send=(channel,value)=>{assert.equal(channel,'mouse:password-policy');policyQueue.push(value);};
   manager=new PasswordManager({vault:{status:async()=>({...account}),state:()=>({...account})},win,browser:{project:'owned-project',disposed:false},
    ipcMain,trusted(){},now:()=>clock,setTimer:()=>({unref(){}}),clearTimer(){}});
+  // Observe the actual manager's already-created asynchronous state notifications.
+  // Rejections become failures of this fixture before its test completes.
+  const actualChanged=manager.changed.bind(manager);
+  manager.changed=(...args)=>{const task=actualChanged(...args);changedTasks.push(task.then(()=>({ok:true}),error=>({ok:false,error})));return task;};
   manager.track(wc,tab);
   createPasswordPageTools().listen({document:pageDocument,window:pageWindow,
    send:(channel,value)=>{if(options.wrongNonce&&channel!=='mouse:password-page-ready')value={...value,nonce:'foreign-nonce'};ipcMain.emit(channel,{sender:wc,senderFrame:wc.mainFrame},value);},
@@ -127,7 +138,10 @@ function saveFixture(options={}){
 `+body.slice(end);
  }
  const run=vm.runInContext(body+'\n saveForm;',context);
- return{run:()=>run(username,secret,options.locked===true),report,clicks,waits,manager,get now(){return clock;},get submits(){return submitCount;},get inputs(){return credentialInputs;},secret};
+ return{run:async()=>{try{return await run(username,secret,options.locked===true);}finally{
+   const failures=[];for(const task of changedTasks){const result=await task;closeState.completedChanges++;if(!result.ok)failures.push(result.error);}
+   if(failures.length)throw failures[0];
+  }},report,clicks,waits,manager,closeState,get now(){return clock;},get submits(){return submitCount;},get inputs(){return credentialInputs;},secret};
 }
 
 test('Source9 immediate dialog assertion rejects a still-pending shipped renderer offer',async()=>{
@@ -174,6 +188,12 @@ test('actual driver waits for visible native ownership and real password policy 
  assert.ok(f.waits.slice(0,4).every(row=>row.deadline===20000));assert.ok(f.now>=500&&f.now<20000);
  assert.equal(f.report.saveFormObservation.events.filter(e=>e.type==='submit'&&e.trusted).length,1);
  assert.equal(JSON.stringify(f.report).includes(f.secret),false);
+ assert.ok(f.closeState.completedChanges>0);assert.equal(f.closeState.message.hidden,true);
+ assert.ok(f.closeState.searchCancelled>0);assert.ok(f.closeState.displayCleared>0);
+ assert.equal(f.closeState.search.value,'');assert.equal(f.closeState.entries.cleared,true);
+ const missing=saveFixture({realManager:true,locked:true,omitClosePrompt:true});
+ await assert.rejects(missing.run(),/closePrompt is not defined/);
+ assert.ok(missing.closeState.completedChanges>0,'The original missing collaborator must fail before this test returns');
 });
 
 test('hidden, unfocused, foreign-nonce and unavailable policy forms expire before credentials or submit',async()=>{
