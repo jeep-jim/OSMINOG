@@ -100,7 +100,11 @@ class HomeState(private val context: Context) {
         if (i >= 0) { windows[i] = transform(windows[i]); changed() }
     }
     fun closeWindow(id: String) {
+        val wasPrivate = windows.any { it.id == id && it.privateMode }
         windows.removeAll { it.id == id }
+        // The last private window ends its session; never silently create a
+        // new private window with the previous session's cookies and storage.
+        if (wasPrivate && windows.none { it.privateMode }) { endPrivate(); return }
         if (activeWindowId == id) {
             activeWindowId = visibleWindows.lastOrNull()?.id ?: ""
             if (activeWindowId.isEmpty()) newWindow()
@@ -145,13 +149,14 @@ class HomeState(private val context: Context) {
         changed()
     }
     fun bookmark(url: String, title: String) {
-        if (!HomeUrls.safeToRemember(url) || url == HomeUrls.START) return
+        if (privateMode || !HomeUrls.safeToRemember(url) || url == HomeUrls.START) return
         if (bookmarks.none { it.url == url }) bookmarks.add(SavedSite(url = url, title = title.take(500)))
         changed()
     }
     fun removeBookmark(id: String) { bookmarks.removeAll { it.id == id }; changed() }
     fun clearHistory() { history.clear(); changed() }
     fun saveWebApp(app: InstalledWebApp) {
+        if (privateMode) return
         require(app.startUrl.startsWith("https://") && HomeUrls.origin(app.startUrl) == HomeUrls.origin(app.scope) && HomeUrls.safeToRemember(app.startUrl) && HomeUrls.safeToRemember(app.scope))
         webApps.removeAll { it.id == app.id }; webApps.add(app); changed()
     }
@@ -187,6 +192,7 @@ class HomeState(private val context: Context) {
         storageBlocked = false; storageError = null; recoveryNotice = null
         searchSelection = SearchEngineSelection.restore(SearchEngines.DEFAULT_ID)
         background = "dusk"; showRecent = true; blockAds = true
+        var filteredPrivateRecords = false
         try {
             val raw = store().openRead().use { input -> input.readBytes().also { require(it.size <= 8 * 1024 * 1024) } }
             val data = JSONObject(String(raw, Charsets.UTF_8))
@@ -197,6 +203,7 @@ class HomeState(private val context: Context) {
             val ww = data.optJSONArray("windows") ?: JSONArray()
             for (i in 0 until minOf(ww.length(), 1000)) {
                 val w = ww.getJSONObject(i); val url = w.optString("url", HomeUrls.START)
+                if (w.optBoolean("privateMode") || w.optBoolean("private")) { filteredPrivateRecords = true; continue }
                 if (rooms.any { it.id == w.optString("roomId") } && HomeUrls.safeToRemember(url))
                     windows.add(HomeWindow(w.getString("id"), w.getString("roomId"), false, url, w.optString("title").take(500), w.optBoolean("desktopMode")))
             }
@@ -215,6 +222,7 @@ class HomeState(private val context: Context) {
             background = data.optString("background", "dusk").takeIf { it in setOf("dusk", "sea", "aurora", "plain") } ?: "dusk"
             showRecent = data.optBoolean("showRecent", true); blockAds = data.optBoolean("blockAds", true); syncEnvelope = data.optJSONObject("syncEnvelope")
         } catch (_: Exception) {
+            filteredPrivateRecords = false // Preserve recoverable normal data if the file itself is damaged.
             val original = store().baseFile
             if (original.exists()) {
                 try {
@@ -231,6 +239,7 @@ class HomeState(private val context: Context) {
         if (windows.none { it.id == activeWindowId }) activeWindowId = windows.firstOrNull()?.id.orEmpty()
         if (activeWindowId.isEmpty()) { val w = HomeWindow(roomId = activeRoomId); windows.add(w); activeWindowId = w.id }
         privateMode = false
+        if (filteredPrivateRecords) persist()
     }
     private fun readSites(data: JSONArray?, target: MutableList<SavedSite>, limit: Int) {
         if (data == null) return

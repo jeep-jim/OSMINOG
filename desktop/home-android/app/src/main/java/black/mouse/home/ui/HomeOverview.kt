@@ -3,6 +3,9 @@ package black.mouse.home.ui
 
 import android.view.accessibility.AccessibilityEvent
 import androidx.compose.foundation.Image
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.lazy.grid.GridItemSpan
+import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.combinedClickable
@@ -39,6 +42,7 @@ import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.BlendMode
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.StrokeCap
@@ -119,8 +123,8 @@ private fun homeAccent(background: String, dark: Boolean): Color = if (dark) Col
         Row(Modifier.fillMaxWidth().height(height).testTag("home_toolbar")
             .padding(horizontal = 12.dp, vertical = if (attachToRooms) 0.dp else 6.dp),
             verticalAlignment = Alignment.CenterVertically) {
-            HeaderAction(caption, "$caption · ${s.text("Меню", "Menu")}", "home_menu", mutedInk = iconInk, docked = attachToRooms, dockDrop = dockDrop,
-                onClick = { open(HomePanel.MENU) }, onLongClick = if (s.privateMode) null else ({ open(HomePanel.ACCOUNT) })) {
+            HeaderAction(caption, caption, "home_account", mutedInk = iconInk, docked = attachToRooms, dockDrop = dockDrop,
+                onClick = { if (!s.privateMode) open(HomePanel.ACCOUNT) }, enabled = !s.privateMode) {
                 ProfileAvatar(activity, Modifier.size(30.dp), defaultTint = iconInk)
             }
             HeaderAction(s.text("Флэш", "Flash"), s.text("Флэш", "Flash"), "home_quick_flash", mutedInk = iconInk, enabled = !s.privateMode, docked = attachToRooms, dockDrop = dockDrop,
@@ -130,11 +134,10 @@ private fun homeAccent(background: String, dark: Boolean): Color = if (dark) Col
             }
             HeaderAction(s.text("Дом", "Home"), s.text("Дом — обзор окон", "Home — window overview"), "home_burrow", mutedInk = iconInk, isSelected = overview, labelAbove = true, docked = attachToRooms,
                 captionGapAdjustment = captionGapAdjustment,
-                onClick = { focus.clearFocus(); c.showOverview(); open(HomePanel.NONE) }, onLongClick = { open(HomePanel.ROOMS) }) { HeaderBurrowIcon(dark, background, iconInk) }
-            HeaderAction(s.text("Пульт", "Remote"), s.text("Телевизор — пульт и кино", "Television — remote and films"), "home_quick_tv", mutedInk = iconInk, enabled = !s.privateMode, docked = attachToRooms, dockDrop = dockDrop,
-                onClick = { open(HomePanel.NONE); activity.openTv() }) {
-                Image(painterResource(R.drawable.home_cast_figma), null, Modifier.size(28.dp),
-                    colorFilter = ColorFilter.tint(iconInk), alpha = if (s.privateMode) .38f else 1f)
+                onClick = { focus.clearFocus(); c.showOverview(); open(HomePanel.NONE) }) { HeaderBurrowIcon(dark, background, iconInk) }
+            HeaderAction(s.text("Настройки", "Settings"), s.text("Настройки", "Settings"), "home_settings", mutedInk = iconInk, docked = attachToRooms, dockDrop = dockDrop,
+                onClick = { open(HomePanel.SETTINGS) }) {
+                Image(painterResource(R.drawable.home_settings_figma), null, Modifier.size(28.dp), colorFilter = ColorFilter.tint(iconInk))
             }
             HeaderAction(s.text("Свет", "Light"), s.text("Сменить тему", "Change theme"), "home_quick_theme", mutedInk = iconInk, docked = attachToRooms, dockDrop = dockDrop,
                 onClick = { s.chooseTheme(if (dark) "light" else "dark") }, onLongClick = { open(HomePanel.SETTINGS) }) {
@@ -199,7 +202,7 @@ private fun homeAccent(background: String, dark: Boolean): Color = if (dark) Col
         Row(Modifier.fillMaxWidth().height(48.dp).padding(horizontal = 20.dp), verticalAlignment = Alignment.CenterVertically) {
             Text(s.text("Окна инкогнито", "Incognito windows"), Modifier.weight(1f), fontSize = 12.sp,
                 color = MaterialTheme.colorScheme.onSurfaceVariant)
-            TextButton({ open(HomePanel.WINDOWS) }) { Text(s.text("Управлять", "Manage"), fontSize = 12.sp) }
+            TextButton({ activity.controller.closePrivate(); activity.controller.showOverview() }, Modifier.testTag("close_private")) { Text(s.text("Закрыть все", "Close all"), fontSize = 12.sp) }
         }
         return
     }
@@ -266,7 +269,7 @@ private fun homeAccent(background: String, dark: Boolean): Color = if (dark) Col
                         onClick = {
                             focus.clearFocus()
                             selectHomeRoom(activity, index)
-                        }, onLongClick = { open(HomePanel.ROOMS) }), contentAlignment = Alignment.Center) {
+                        }), contentAlignment = Alignment.Center) {
                     // All five Mouse3 rooms, including the selected one, have
                     // the same ten-percent white fill and individual glass.
                     Box(Modifier.width(if (active) selectedWidth else pillSize).height(pillSize)
@@ -295,7 +298,6 @@ private fun homeAccent(background: String, dark: Boolean): Color = if (dark) Col
     headerDocked: Boolean = false) {
     val s = activity.home
     val focus = LocalFocusManager.current
-    val activeLayout = RoomWindowLayout.from(s.visibleWindows)
     Column(Modifier.fillMaxSize()) {
         BoxWithConstraints(Modifier.weight(1f).fillMaxWidth().testTag("home_grid")) {
             // The 976-unit grid and room capsule share their outer edges. Arrows
@@ -347,15 +349,7 @@ private fun homeAccent(background: String, dark: Boolean): Color = if (dark) Col
                     modifier = Modifier.align(Alignment.CenterEnd).offset(y = topInset / 2))
             }
         }
-        Box(Modifier.fillMaxWidth().height(40.dp), contentAlignment = Alignment.Center) {
-            IconButton(onClick = { focus.clearFocus(); open(HomePanel.OVERFLOW) },
-                enabled = activeLayout.overflow.isNotEmpty(), modifier = Modifier.size(48.dp, 40.dp).testTag("home_overflow")) {
-                Image(painterResource(R.drawable.home_chevron_down_figma),
-                    s.text("Остальные окна: ${activeLayout.overflow.size}", "More windows: ${activeLayout.overflow.size}"),
-                    Modifier.size(20.dp), alpha = if (activeLayout.overflow.isEmpty()) .35f else .85f,
-                    colorFilter = ColorFilter.tint(MaterialTheme.colorScheme.onSurfaceVariant))
-            }
-        }
+
     }
 }
 
@@ -366,7 +360,10 @@ private fun homeAccent(background: String, dark: Boolean): Color = if (dark) Col
     val layout = RoomWindowLayout.from(roomWindows)
     val gridState = rememberLazyGridState()
     val previewOwner = remember { Any() }
-    val previewWindows = layout.tiles
+    val previewWindows by remember(roomWindows, gridState) { derivedStateOf {
+        val visibleIds = gridState.layoutInfo.visibleItemsInfo.map { it.key }.toSet()
+        roomWindows.filter { it.id in visibleIds }.ifEmpty { layout.tiles }.take(12)
+    } }
     LaunchedEffect(currentPage, s.profileKey, s.privateMode, previewWindows.map { Triple(it.id, it.url, it.desktopMode) }) {
         if (currentPage) activity.controller.observePreviewCards(previewOwner, previewWindows, preload = true)
         else activity.controller.releasePreviewCards(previewOwner)
@@ -399,7 +396,8 @@ private fun homeAccent(background: String, dark: Boolean): Color = if (dark) Col
         LazyVerticalGrid(columns = GridCells.Fixed(3), state = gridState,
             modifier = Modifier.fillMaxSize().padding(start = left, end = right, top = topInset).clipToBounds()
                 .currentPageTag(currentPage, "home_grid_viewport"),
-            horizontalArrangement = Arrangement.spacedBy(gap), verticalArrangement = Arrangement.spacedBy(gap)) {
+            horizontalArrangement = Arrangement.spacedBy(gap), verticalArrangement = Arrangement.spacedBy(gap),
+            contentPadding = PaddingValues(bottom = 16.dp)) {
             items(RoomWindowLayout.CAPACITY, key = { index -> if (index == 0 && layout.showAddTile) "add"
                 else layout.tiles.getOrNull(index - if (layout.showAddTile) 1 else 0)?.id ?: "empty_$index" }) { index ->
                 CompositionLocalProvider(LocalViewConfiguration provides itemViewConfiguration) {
@@ -407,7 +405,7 @@ private fun homeAccent(background: String, dark: Boolean): Color = if (dark) Col
                     Box(Modifier.fillMaxWidth().height(tileHeight).currentPageTag(currentPage, "home_grid_slot_$index")) {
                         if (window != null) HomeWindowTile(activity, window, radius, currentPage,
                             onClick = { focus.clearFocus(); activity.controller.select(window.id) },
-                            onLongClick = { open(HomePanel.WINDOWS) })
+                            onLongClick = {})
                         else {
                             val first = index == 0 && layout.showAddTile
                             Box(Modifier.fillMaxSize().clip(RoundedCornerShape(radius)).homeMaterialGlass(radius)
@@ -422,6 +420,21 @@ private fun homeAccent(background: String, dark: Boolean): Color = if (dark) Col
                                 }
                             }
                         }
+                    }
+                }
+            }
+            if (layout.overflow.isNotEmpty()) {
+                item(key = "overflow_hint", span = { GridItemSpan(3) }) {
+                    Column(Modifier.fillMaxWidth().padding(vertical = 8.dp).testTag("home_overflow"),
+                        horizontalAlignment = Alignment.CenterHorizontally) {
+                        Icon(Icons.Outlined.KeyboardArrowDown, null, Modifier.size(20.dp), tint = MaterialTheme.colorScheme.onSurfaceVariant)
+                        Text(s.text("Остальные окна", "More windows"), fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    }
+                }
+                items(layout.overflow, key = { it.id }) { window ->
+                    Box(Modifier.fillMaxWidth().height(tileHeight).currentPageTag(currentPage, "home_overflow_window_${window.id}")) {
+                        HomeWindowTile(activity, window, radius, currentPage,
+                            onClick = { focus.clearFocus(); activity.controller.select(window.id) }, onLongClick = {})
                     }
                 }
             }
@@ -457,6 +470,8 @@ private fun selectHomeRoom(activity: MainActivity, index: Int): Boolean {
 
 @Composable private fun HomeWindowTile(activity: MainActivity, window: HomeWindow, radius: Dp, currentPage: Boolean,
     onClick: () -> Unit, onLongClick: () -> Unit) {
+    var actions by remember(window.id) { mutableStateOf(false) }
+    var moving by remember(window.id) { mutableStateOf(false) }
     val preview = activity.controller.previewFor(window)
     val active = window.id == activity.home.activeWindowId
     val dark = MaterialTheme.colorScheme.background.luminance() < .3f
@@ -464,7 +479,19 @@ private fun selectHomeRoom(activity: MainActivity, index: Int): Boolean {
     Column(Modifier.fillMaxSize().clip(RoundedCornerShape(radius)).homeMaterialGlass(radius)
         .currentPageTag(currentPage, "home_grid_window_${window.id}")
         .semantics(mergeDescendants = true) { contentDescription = title; selected = active }
-        .combinedClickable(role = Role.Button, enabled = currentPage, onClick = onClick, onLongClick = onLongClick)) {
+        .combinedClickable(role = Role.Button, enabled = currentPage, onClick = onClick, onLongClick = { actions = true })) {
+        DropdownMenu(expanded = actions, onDismissRequest = { actions = false }) {
+            DropdownMenuItem(text = { Text(activity.home.text("Закрыть окно", "Close window")) },
+                onClick = { actions = false; activity.controller.close(window.id); activity.controller.showOverview() },
+                leadingIcon = { Icon(Icons.Outlined.Close, null) }, modifier = Modifier.testTag("close_window_${window.id}"))
+            if (!window.privateMode) DropdownMenuItem(text = { Text(activity.home.text("Перенести в комнату", "Move to room")) },
+                onClick = { actions = false; moving = true }, leadingIcon = { Icon(Icons.Outlined.DriveFileMove, null) })
+        }
+        if (moving) AlertDialog(onDismissRequest = { moving = false },
+            title = { Text(activity.home.text("Перенести в комнату", "Move to room")) },
+            text = { Column { activity.home.rooms.forEach { room ->
+                TextButton(onClick = { activity.home.moveWindow(window.id, room.id); moving = false }) { Text(stateRoomName(activity.home, room)) }
+            } } }, confirmButton = {}, dismissButton = { TextButton(onClick = { moving = false }) { Text(activity.home.text("Отмена", "Cancel")) } })
         Row(Modifier.fillMaxWidth().heightIn(min = 24.dp).padding(horizontal = 8.dp)
             .currentPageTag(currentPage, "home_grid_title_${window.id}"),
             verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
@@ -484,7 +511,8 @@ private fun selectHomeRoom(activity: MainActivity, index: Int): Boolean {
 
 @Composable internal fun HomeAddressBar(activity: MainActivity, overview: Boolean, focusRequest: Boolean,
     onFocusRequestConsumed: () -> Unit, open: (HomePanel) -> Unit,
-    glassFrame: PageGlass? = null, onBoundsChanged: (Rect) -> Unit = {}, suggestionsEnabled: Boolean = true) {
+    glassFrame: PageGlass? = null, onBoundsChanged: (Rect) -> Unit = {}, suggestionsEnabled: Boolean = true,
+    pageColor: Color? = null, onEditingChanged: (Boolean) -> Unit = {}) {
     val s = activity.home; val c = activity.controller; val page = s.current
     var editor by remember(s.profileKey, page?.id) { mutableStateOf(TextFieldValue()) }
     var userEdited by remember(s.profileKey, page?.id) { mutableStateOf(false) }
@@ -496,7 +524,7 @@ private fun selectHomeRoom(activity: MainActivity, index: Int): Boolean {
     val requester = remember { FocusRequester() }
     val focus = LocalFocusManager.current
     val keyboard = LocalSoftwareKeyboardController.current
-    val ink = (if (!overview) backdrop?.foreground else null) ?: MaterialTheme.colorScheme.onSurface
+    val ink = if (!overview && pageColor != null) { if (pageColor.luminance() > .45f) Color(0xFF202124) else Color(0xFFF4F4F5) } else MaterialTheme.colorScheme.onSurface
     val placeholderInk = if (overview) MaterialTheme.colorScheme.onSurfaceVariant else ink.copy(alpha = .65f)
     val editingInk = if (overview) MaterialTheme.colorScheme.primary else ink
     val engines = SearchEngines.choices(s.ru)
@@ -505,7 +533,7 @@ private fun selectHomeRoom(activity: MainActivity, index: Int): Boolean {
     val adsBlocked = s.blockAds && !c.filter.isSiteExcluded(page?.url.orEmpty())
     LaunchedEffect(page?.id, page?.url, overview, focused, s.profileKey) {
         if (!focused && !resumeAfterProvider) {
-            val text = if (overview) "" else page?.url?.takeUnless { it == HomeUrls.START }.orEmpty()
+            val text = if (overview) "" else page?.url?.takeUnless { it == HomeUrls.START }?.let { HomeUrls.host(it) }.orEmpty()
             editor = TextFieldValue(text, TextRange(text.length)); userEdited = false
         }
     }
@@ -535,9 +563,9 @@ private fun selectHomeRoom(activity: MainActivity, index: Int): Boolean {
     val suggestionEngine = s.searchEngine
     val suggestions = rememberSearchSuggestions(activity, suggestionQuery, focused, userEdited, suggestionsEnabled)
     BoxWithConstraints(Modifier.fillMaxWidth()) {
-      val left = maxWidth * (53f / 1080f)
-      val right = maxWidth * (51f / 1080f)
-      val radius = (maxWidth * (60f / 1080f)).coerceAtMost(24.dp)
+      val left = if (overview) maxWidth * (53f / 1080f) else 8.dp
+      val right = if (overview) maxWidth * (51f / 1080f) else 8.dp
+      val radius = if (overview) (maxWidth * (60f / 1080f)).coerceAtMost(24.dp) else 10.dp
       val shape = RoundedCornerShape(radius)
       val availableSuggestionHeight = (maxHeight - 64.dp).coerceIn(0.dp, 232.dp)
       Column(Modifier.fillMaxWidth()) {
@@ -563,20 +591,18 @@ private fun selectHomeRoom(activity: MainActivity, index: Int): Boolean {
             }, Modifier.size(48.dp).clip(CircleShape).homeBarMaterial(overview, backdrop, 24.dp)
                 .then(if (s.privateMode) Modifier.border(1.dp, Color(0xFFA855F7), CircleShape) else Modifier)
                 .testTag("home_private_toggle").semantics { selected = s.privateMode }) {
-                Image(painterResource(R.drawable.home_private_glasses_figma), s.text(if (s.privateMode) "Вернуться к обычным окнам" else "Открыть инкогнито",
-                    if (s.privateMode) "Return to normal windows" else "Open incognito"), Modifier.size(29.dp, 11.dp), contentScale = ContentScale.Fit)
+                Image(painterResource(if (MaterialTheme.colorScheme.background.luminance() < .3f) R.drawable.home_private_mouse else R.drawable.home_private_mouse_light), s.text(if (s.privateMode) "Вернуться к обычным окнам" else "Открыть инкогнито",
+                    if (s.privateMode) "Return to normal windows" else "Open incognito"), Modifier.size(27.dp, 37.dp), contentScale = ContentScale.Fit)
             }
         } else if (!overview && !focused) {
-            IconButton({ open(HomePanel.SITE) }, Modifier.size(48.dp).clip(CircleShape)
-                .homeBarMaterial(overview, backdrop, 24.dp).testTag("home_site")
-                .semantics { stateDescription = s.text(if (adsBlocked) "Реклама заблокирована" else "Реклама разрешена",
-                    if (adsBlocked) "Ads blocked" else "Ads allowed") }) {
-                Icon(painterResource(if (adsBlocked) R.drawable.home_ad_circle_off else R.drawable.home_ad_circle),
-                    s.text("Защита от рекламы — меню сайта", "Ad protection — site menu"), Modifier.size(24.dp), tint = ink)
+            IconButton({ c.captureCurrentPreview(); c.showOverview(); open(HomePanel.NONE) },
+                Modifier.size(48.dp).testTag("home_windows")) {
+                Icon(Icons.Outlined.Home, s.text("Дом — окна и комнаты", "Home — windows and rooms"), Modifier.size(26.dp), tint = ink)
             }
         }
+
         Row(Modifier.weight(1f).fillMaxHeight().clip(shape)
-            .homeBarMaterial(overview, backdrop, radius)
+            .then(if (overview) Modifier.homeMaterialGlass(radius) else Modifier.background(lerp(pageColor ?: MaterialTheme.colorScheme.background, ink, .07f)))
             .then(if (focused) Modifier.border(1.dp, editingInk.copy(alpha = .7f), shape) else Modifier)
             .testTag("home_glass_backdrop"), verticalAlignment = Alignment.CenterVertically) {
             if (overview || focused) {
@@ -590,7 +616,13 @@ private fun selectHomeRoom(activity: MainActivity, index: Int): Boolean {
                 if (next.text != editor.text) userEdited = true
                 editor = next
             }, Modifier.weight(1f).fillMaxHeight().testTag("home_address")
-                .focusRequester(requester).onFocusChanged { focused = it.isFocused },
+                .focusRequester(requester).onFocusChanged {
+                    if (it.isFocused && !focused && !overview) {
+                        val url = page?.url.orEmpty()
+                        editor = TextFieldValue(url, TextRange(0, url.length))
+                    }
+                    focused = it.isFocused; onEditingChanged(focused)
+                },
                 singleLine = true, textStyle = LocalTextStyle.current.copy(fontSize = 14.sp, color = ink),
                 cursorBrush = SolidColor(editingInk),
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Uri, imeAction = ImeAction.Go, autoCorrectEnabled = false),
@@ -600,7 +632,7 @@ private fun selectHomeRoom(activity: MainActivity, index: Int): Boolean {
                         fontSize = 14.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
                     field()
                 } })
-            if (focused || !overview) IconButton({
+            if (focused) IconButton({
                 if (focused) submit() else if (c.currentStatus.loading) c.stop() else { page?.let { c.close(it.id) } }
             }, Modifier.size(48.dp).testTag("home_reload")) {
                 Icon(if (focused) Icons.AutoMirrored.Outlined.ArrowForward else Icons.Outlined.Close,
@@ -610,22 +642,17 @@ private fun selectHomeRoom(activity: MainActivity, index: Int): Boolean {
         if (focused) IconButton({ focus.clearFocus(); keyboard?.hide() }, Modifier.size(48.dp).clip(CircleShape)
             .homeBarMaterial(overview, backdrop, 24.dp).testTag("home_close_search")) {
             Icon(Icons.Outlined.Close, s.text("Закрыть поиск", "Close search"), Modifier.size(22.dp), tint = ink)
-        } else if (overview) IconButton({ open(HomePanel.SETTINGS) }, Modifier.size(48.dp).clip(CircleShape)
-            .homeBarMaterial(overview, backdrop, 24.dp).testTag("home_settings")) {
-            Image(painterResource(R.drawable.home_settings_figma), s.text("Настройки", "Settings"), Modifier.size(26.dp),
-                colorFilter = ColorFilter.tint(ink.copy(alpha = .75f)))
-        } else IconButton({ c.captureCurrentPreview(); open(HomePanel.WINDOWS) }, Modifier.size(48.dp).clip(CircleShape)
-            .homeBarMaterial(overview, backdrop, 24.dp).testTag("home_windows")) {
-            Text(s.visibleWindows.size.coerceAtMost(999).toString(), fontSize = 14.sp, fontWeight = FontWeight.Medium,
-                color = ink, modifier = Modifier.semantics { contentDescription = s.text("Окна текущей комнаты", "Current room windows") })
+        } else if (!overview) IconButton({ open(HomePanel.MENU) }, Modifier.size(48.dp).testTag("home_page_menu")) {
+            Icon(Icons.Outlined.MoreHoriz, s.text("Меню окна", "Window menu"), Modifier.size(25.dp), tint = ink)
         }
+
     }
       }
     }
 }
 
 private fun Modifier.homeBarMaterial(overview: Boolean, frame: PageGlass?, radius: Dp): Modifier =
-    if (overview) homeMaterialGlass(radius) else glassBackdrop(frame, Color.White.copy(alpha = .10f), radius)
+    if (overview) homeMaterialGlass(radius) else this
 
 /** Translate only the old generated desk IDs/names for presentation. Storage, sync and custom names stay intact. */
 internal fun stateRoomName(state: HomeState, room: black.mouse.home.model.HomeRoom): String {

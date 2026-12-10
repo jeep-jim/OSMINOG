@@ -51,102 +51,111 @@ import black.mouse.home.vault.SiteLogin
 import kotlinx.coroutines.launch
 import org.mozilla.geckoview.GeckoSession
 
+/** Only actions for the current page. App destinations live in Home and Settings. */
 @Composable internal fun MenuPanel(activity: MainActivity, open: (HomePanel) -> Unit) {
     val s = activity.home; val c = activity.controller
-    val account by activity.account.state.collectAsStateWithLifecycle()
     var find by remember { mutableStateOf(false) }
-    Column(Modifier.fillMaxWidth().heightIn(max = 540.dp).verticalScroll(rememberScrollState())) {
-        if (!s.privateMode) MenuAction(Icons.Outlined.AccountCircle,
-            if (account.phase == "authenticated") "Mouse ID ${account.accountId}" else s.text("Войти в Mouse ID", "Sign in to Mouse ID"),
-            "home_account") { open(HomePanel.ACCOUNT) }
-        Row(Modifier.fillMaxWidth().padding(bottom = 6.dp), horizontalArrangement = Arrangement.SpaceEvenly, verticalAlignment = Alignment.CenterVertically) {
+    val hasPage = HomeUrls.origin(s.current?.url.orEmpty()) != null
+    Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState())) {
+        if (hasPage) Text(HomeUrls.host(s.current!!.url),
+            Modifier.fillMaxWidth().padding(start = 8.dp, top = 4.dp, bottom = 12.dp).testTag("menu_site_host"),
+            style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant,
+            maxLines = 1, overflow = TextOverflow.Ellipsis)
+        Row(Modifier.fillMaxWidth().padding(vertical = 4.dp), horizontalArrangement = Arrangement.SpaceEvenly,
+            verticalAlignment = Alignment.CenterVertically) {
             IconButton(onClick = { c.back(); open(HomePanel.NONE) }, enabled = c.currentStatus.back, modifier = Modifier.testTag("menu_back")) {
-                Icon(Icons.AutoMirrored.Outlined.ArrowBack, s.text("Назад", "Back"), Modifier.size(22.dp))
+                Icon(Icons.AutoMirrored.Outlined.ArrowBack, s.text("Назад", "Back"), Modifier.size(24.dp))
             }
             IconButton(onClick = { c.forward(); open(HomePanel.NONE) }, enabled = c.currentStatus.forward, modifier = Modifier.testTag("home_forward")) {
-                Icon(Icons.AutoMirrored.Outlined.ArrowForward, s.text("Вперёд", "Forward"), Modifier.size(22.dp))
+                Icon(Icons.AutoMirrored.Outlined.ArrowForward, s.text("Вперёд", "Forward"), Modifier.size(24.dp))
             }
-            IconButton(onClick = { c.reload(); open(HomePanel.NONE) }, modifier = Modifier.testTag("menu_reload")) {
-                Icon(Icons.Outlined.Refresh, s.text("Обновить", "Reload"), Modifier.size(22.dp))
+            IconButton(onClick = { c.reload(); open(HomePanel.NONE) }, enabled = hasPage, modifier = Modifier.testTag("menu_reload")) {
+                Icon(Icons.Outlined.Refresh, s.text("Обновить", "Reload"), Modifier.size(24.dp))
             }
-            IconButton(onClick = { c.showOverview(); open(HomePanel.NONE) }, modifier = Modifier.testTag("home_start")) {
-                Icon(Icons.Outlined.Home, s.text("Домой", "Home"), Modifier.size(22.dp))
-            }
-            IconButton(onClick = { activity.shareCurrent(); open(HomePanel.NONE) }, enabled = HomeUrls.origin(s.current?.url.orEmpty()) != null, modifier = Modifier.testTag("menu_share")) {
-                Icon(Icons.Outlined.Share, s.text("Поделиться страницей", "Share page"), Modifier.size(21.dp))
+            IconButton(onClick = { activity.shareCurrent(); open(HomePanel.NONE) }, enabled = hasPage, modifier = Modifier.testTag("menu_share")) {
+                Icon(Icons.Outlined.Share, s.text("Поделиться страницей", "Share page"), Modifier.size(23.dp))
             }
         }
-        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            FilledTonalButton(onClick = { c.newWindow(false); open(HomePanel.NONE) }, Modifier.weight(1f).testTag("new_window")) {
-                Icon(Icons.Outlined.Add, null, Modifier.size(19.dp)); Spacer(Modifier.width(5.dp)); Text(s.text("Новое окно", "New window"), fontSize = 13.sp)
-            }
-            FilledTonalButton(onClick = { c.newWindow(true); open(HomePanel.NONE) }, Modifier.weight(1f).testTag("new_private_window")) {
-                Icon(Icons.Outlined.VisibilityOff, null, Modifier.size(19.dp)); Spacer(Modifier.width(5.dp)); Text(s.text("Инкогнито", "Incognito"), fontSize = 13.sp)
-            }
-        }
-        MenuAction(Icons.Outlined.GridView, s.text("Окна", "Windows"), "home_windows") { open(HomePanel.WINDOWS) }
-        if (!s.privateMode) MenuAction(Icons.Outlined.Dashboard, s.text("Комнаты", "Rooms"), "home_rooms") { open(HomePanel.ROOMS) }
-        if (s.privateMode) MenuAction(Icons.Outlined.Close, s.text("Закрыть все окна инкогнито", "Close all incognito windows"), "close_private") { c.closePrivate(); open(HomePanel.NONE) }
-        MenuAction(Icons.Outlined.Settings, s.text("Настройки", "Settings"), "home_settings") { open(HomePanel.SETTINGS) }
-        MenuAction(Icons.Outlined.Tune, s.text("Оформление Дома", "Customize Home"), "home_customize") { open(HomePanel.CUSTOMIZE) }
-        MenuAction(Icons.Outlined.BookmarkBorder, s.text("Избранное", "Bookmarks"), "home_bookmarks") { open(HomePanel.BOOKMARKS) }
-        if (!s.privateMode) {
-            MenuAction(Icons.Outlined.History, s.text("История", "History"), "home_history") { open(HomePanel.HISTORY) }
-            MenuAction(Icons.Outlined.Bolt, s.text("Флэш", "Flash"), "home_flash") { open(HomePanel.NONE); activity.openFlash() }
-            MenuAction(Icons.Outlined.Tv, s.text("ТВ", "TV"), "home_tv") { open(HomePanel.NONE); activity.openTv() }
-            MenuAction(Icons.Outlined.Apps, s.text("Приложения", "Apps"), "home_apps") { open(HomePanel.APPS) }
-            MenuAction(Icons.Outlined.Key, s.text("Пароли и логины", "Passwords and logins"), "home_passwords") { open(HomePanel.PASSWORDS) }
-        }
-        MenuAction(Icons.Outlined.Download, s.text("Загрузки", "Downloads"), "home_downloads") { open(HomePanel.DOWNLOADS) }
-        if (HomeUrls.origin(s.current?.url.orEmpty()) != null) {
-            HorizontalDivider(Modifier.padding(vertical = 4.dp))
+        if (hasPage) {
+            HorizontalDivider(Modifier.padding(vertical = 8.dp), color = MaterialTheme.colorScheme.outlineVariant)
             if (!s.privateMode) MenuAction(Icons.Outlined.BookmarkAdd, s.text("В избранное", "Add bookmark"), "add_bookmark") {
                 s.current?.let { s.bookmark(it.url, it.title.ifBlank { HomeUrls.host(it.url) }) }; open(HomePanel.NONE)
             }
-            MenuAction(Icons.Outlined.Share, s.text("Поделиться страницей", "Share page"), "share_page") { open(HomePanel.NONE); activity.shareCurrent() }
             MenuAction(Icons.Outlined.FindInPage, s.text("Найти на странице", "Find in page"), "find_page") { find = true }
-            ToggleRow(s.text("Версия для компьютера", "Desktop version"), s.current?.desktopMode == true, "desktop_site") { c.desktopMode(it); open(HomePanel.NONE) }
-            if (!s.privateMode && c.manifests.containsKey(s.activeWindowId)) MenuAction(Icons.Outlined.AddToHomeScreen, s.text("Добавить приложение", "Add web app"), "install_web_app") { open(HomePanel.NONE); activity.installCurrentApp() }
+            MenuAction(Icons.Outlined.Info, s.text("О странице", "Page information"), "site_info") { open(HomePanel.SITE) }
+            ToggleRow(s.text("Версия для компьютера", "Desktop version"), s.current?.desktopMode == true, "desktop_site") {
+                c.desktopMode(it); open(HomePanel.NONE)
+            }
+        }
+        if (s.current != null) MenuAction(Icons.Outlined.Close,
+            s.text("Закрыть окно", "Close window"), "close_window") {
+            s.current?.let { c.close(it.id) }; open(HomePanel.NONE)
+        }
+        if (s.privateMode) MenuAction(Icons.Outlined.LayersClear,
+            s.text("Закрыть окна инкогнито", "Close incognito windows"), "close_private") {
+            c.closePrivate(); open(HomePanel.NONE)
         }
     }
     if (find) FindPageDialog(activity) { find = false; open(HomePanel.NONE) }
 }
 
+/** One settings entry, with short rows and explicit nested destinations. */
 @Composable internal fun SettingsPanel(activity: MainActivity, open: (HomePanel) -> Unit) {
-    val s = activity.home; val account by activity.account.state.collectAsStateWithLifecycle()
-    Column(Modifier.fillMaxWidth().heightIn(max = 540.dp).verticalScroll(rememberScrollState())) {
-        SectionLabel(s.text("Оформление", "Appearance"))
-        FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(7.dp)) {
-            listOf("light" to s.text("Светлая", "Light"), "dark" to s.text("Тёмная", "Dark"), "system" to s.text("Система", "System")).forEach { (key, label) ->
-                FilterChip(selected = s.theme == key, onClick = { s.chooseTheme(key) }, label = { Text(label, fontSize = 13.sp) }, modifier = Modifier.testTag("theme_$key"))
-            }
+    val s = activity.home
+    Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).testTag("settings_destinations")) {
+        SettingsAction(Icons.Outlined.Palette, s.text("Оформление и язык", "Appearance and language"), "home_customize") { open(HomePanel.CUSTOMIZE) }
+        SettingsAction(Icons.Outlined.Search, s.text("Поиск", "Search"), "search_engine") { open(HomePanel.SEARCH) }
+        SettingsAction(Icons.Outlined.Shield, s.text("Защита сайтов", "Site protection"), "settings_protection") { open(HomePanel.PROTECTION) }
+        SettingsAction(Icons.Outlined.Headphones, s.text("Музыка в фоне", "Background audio"), "settings_background_audio") { open(HomePanel.BACKGROUND_AUDIO) }
+        HorizontalDivider(Modifier.padding(vertical = 8.dp), color = MaterialTheme.colorScheme.outlineVariant)
+        SettingsAction(Icons.Outlined.CollectionsBookmark, s.text("Сохранённое", "Saved"), "settings_saved") { open(HomePanel.SAVED) }
+        if (!s.privateMode) SettingsAction(Icons.Outlined.Tv, s.text("Пульт", "Remote"), "home_tv") { activity.openTv() }
+        HorizontalDivider(Modifier.padding(vertical = 8.dp), color = MaterialTheme.colorScheme.outlineVariant)
+        SettingsAction(Icons.Outlined.SystemUpdate, s.text("Обновление Mouse", "Mouse updates"), "settings_updates") { open(HomePanel.UPDATES) }
+        Text("Mouse ${BuildConfig.VERSION_NAME}", Modifier.padding(horizontal = 12.dp, vertical = 12.dp),
+            style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+    }
+}
+
+@Composable internal fun ProtectionPanel(activity: MainActivity) {
+    val s = activity.home
+    Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState())) {
+        ToggleRow(s.text("Блокировать рекламу и трекеры", "Block ads and trackers"), s.blockAds,
+            "filter_enabled", enabled = !s.privateMode) {
+            s.blockAds = it; s.changed(); activity.controller.filter.setEnabled(it)
         }
-        SectionLabel(s.text("Язык", "Language"))
-        FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            FilterChip(selected = s.language == "ru", onClick = { s.chooseLanguage("ru") }, label = { Text("Русский") })
-            FilterChip(selected = s.language == "en", onClick = { s.chooseLanguage("en") }, label = { Text("English") })
-        }
-        SectionLabel(s.text("Поиск", "Search"))
-        val engines = SearchEngines.choices(s.ru)
-        Box(Modifier.fillMaxWidth()) {
-            OutlinedButton(onClick = { open(HomePanel.SEARCH) }, modifier = Modifier.fillMaxWidth().testTag("search_engine"), shape = RoundedCornerShape(12.dp)) {
-                Icon(Icons.Outlined.Search, null, Modifier.size(19.dp)); Spacer(Modifier.width(10.dp))
-                Text(engines.firstOrNull { it.first == s.searchEngine }?.second ?: "Google", Modifier.weight(1f))
-                Icon(Icons.Outlined.ExpandMore, null, Modifier.size(20.dp))
-            }
-        }
-        SectionLabel(s.text("Защита сайтов", "Site protection"))
-        ToggleRow(s.text("Блокировать рекламу и трекеры", "Block ads and trackers"), s.blockAds, "filter_enabled", enabled = !s.privateMode) { s.blockAds = it; s.changed(); activity.controller.filter.setEnabled(it) }
-        Text(s.text("Те же списки правил, что в Mouse на компьютере. Исключение для текущего сайта — в сведениях о странице.", "The same filter lists as Mouse on your computer. Site exceptions are available in page information."), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Text(s.text("Исключение для текущего сайта — в сведениях о странице.",
+            "Change protection for the current site in page information."),
+            Modifier.padding(horizontal = 12.dp, vertical = 8.dp), style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant)
+        if (s.privateMode) Text(s.text("Общие настройки защиты меняются в обычном окне.",
+            "Change global protection settings in a normal window."), Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
+            style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+    }
+}
+
+@Composable internal fun BackgroundAudioPanel(activity: MainActivity) {
+    Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(horizontal = 8.dp)) {
         BackgroundAudioSettings(activity)
-        HorizontalDivider(Modifier.padding(vertical = 12.dp))
+    }
+}
+
+@Composable internal fun SavedPanel(activity: MainActivity, open: (HomePanel) -> Unit) {
+    val s = activity.home
+    Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState())) {
         if (!s.privateMode) {
-            MenuAction(Icons.Outlined.AccountCircle, if (account.phase == "authenticated") "Mouse ID ${account.accountId}" else s.text("Войти в Mouse ID", "Sign in to Mouse ID"), "home_account") { open(HomePanel.ACCOUNT) }
-            MenuAction(Icons.Outlined.Key, s.text("Пароли и логины", "Passwords and logins"), "home_passwords") { open(HomePanel.PASSWORDS) }
-            MenuAction(Icons.Outlined.Sync, s.text("Синхронизация", "Sync"), "home_sync") { open(HomePanel.SYNC) }
+            SettingsAction(Icons.Outlined.BookmarkBorder, s.text("Избранное", "Bookmarks"), "home_bookmarks") { open(HomePanel.BOOKMARKS) }
+            SettingsAction(Icons.Outlined.History, s.text("История окон", "Window history"), "home_history") { open(HomePanel.HISTORY) }
         }
-        MenuAction(Icons.Outlined.OpenInNew, s.text("Открывать ссылки в Mouse", "Open links in Mouse"), "set_default") { activity.makeDefault() }
-        HorizontalDivider(Modifier.padding(vertical = 12.dp))
+        SettingsAction(Icons.Outlined.Download, s.text("Загрузки", "Downloads"), "home_downloads") { open(HomePanel.DOWNLOADS) }
+        if (s.privateMode) Text(s.text("Просмотренные страницы инкогнито не добавляются в историю.",
+            "Incognito pages are not added to history."), Modifier.padding(horizontal = 12.dp, vertical = 12.dp),
+            style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+    }
+}
+
+@Composable internal fun UpdatesPanel(activity: MainActivity) {
+    Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(horizontal = 8.dp, vertical = 12.dp)) {
         UpdateSection(activity)
     }
 }
@@ -161,7 +170,6 @@ import org.mozilla.geckoview.GeckoSession
         activity.lifecycle.addObserver(observer)
         onDispose { activity.lifecycle.removeObserver(observer) }
     }
-    SectionLabel(s.text("Музыка в фоне", "Background audio"))
     val power = powerState
     Text(when {
         power == null -> s.text("Не удалось прочитать настройки батареи Android.", "Android battery settings could not be read.")
@@ -175,9 +183,11 @@ import org.mozilla.geckoview.GeckoSession
     if (power?.lowPowerStandby == true) Text(s.text("Включён режим экономии в ожидании: он может ограничивать сеть при выключенном экране.",
         "Low Power Standby is enabled and may restrict network access while the screen is off."),
         style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-    Text(s.text("Если звук обрывается после блокировки, выбери для Mouse «Без ограничений» и разреши работу в фоне. В оптимизации батареи Android выбери Mouse → «Не оптимизировать». Названия пунктов зависят от телефона.",
-        "If audio stops after locking the screen, select Unrestricted for Mouse and allow background activity. In Android battery optimization, select Mouse → Don't optimize. Menu names vary by phone."),
-        style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+    Spacer(Modifier.height(12.dp))
+    Text(s.text("Если музыка прерывается при блокировке, разреши Mouse работу в фоне без ограничений в настройках батареи телефона.",
+        "If music stops when the screen locks, allow unrestricted background activity for Mouse in your phone's battery settings."),
+        style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+    Spacer(Modifier.height(12.dp))
     MenuAction(Icons.Outlined.BatteryChargingFull, s.text("Батарея и работа в фоне", "Battery and background activity"), "background_audio_settings") {
         activity.openBackgroundAudioSettings()
     }
@@ -186,7 +196,7 @@ import org.mozilla.geckoview.GeckoSession
     }
 }
 
-/** Provider selection is an app glass sheet, shared by Home and Settings. */
+/** Provider selection is shared by the search icon and Settings. */
 @Composable internal fun SearchEnginesPanel(activity: MainActivity, done: () -> Unit) {
     val s = activity.home
     Column(Modifier.fillMaxWidth().heightIn(max = 560.dp).verticalScroll(rememberScrollState()).testTag("home_search_engines")) {
@@ -197,7 +207,7 @@ import org.mozilla.geckoview.GeckoSession
                 SearchEngineIcon(key, null, Modifier.size(24.dp))
                 Spacer(Modifier.width(12.dp)); Text(label, Modifier.weight(1f), fontSize = 15.sp)
                 if (s.searchEngine == key) Icon(Icons.Outlined.CheckCircle,
-                    s.text("Выбрано", "Selected"), Modifier.size(22.dp), tint = MaterialTheme.colorScheme.primary)
+                    s.text("Выбрано", "Selected"), Modifier.size(22.dp), tint = androidx.compose.ui.graphics.Color(0xFF25864B))
             }
         }
     }
@@ -295,6 +305,7 @@ import org.mozilla.geckoview.GeckoSession
                 if (working) CircularProgressIndicator(Modifier.size(20.dp), strokeWidth = 2.dp) else Text(if (register) s.text("Создать Mouse ID", "Create Mouse ID") else s.text("Войти", "Sign in"))
             }
             TextButton(onClick = { register = !register; error = ""; passwordFieldGeneration++; restorePasswordFocus = false; passwordVisible = false; password = TextFieldValue() }, enabled = !working) { Text(if (register) s.text("У меня уже есть Mouse ID", "I already have a Mouse ID") else s.text("Создать Mouse ID", "Create Mouse ID")) }
+            if (!activity.startupLocked) MenuAction(Icons.Outlined.Key, s.text("Пароли на этом устройстве", "Passwords on this device"), "home_passwords") { open(HomePanel.PASSWORDS) }
         }
         val shownError = error.ifBlank { account.error }
         if (shownError.isNotBlank()) Text(shownError, Modifier.padding(vertical = 12.dp), color = MaterialTheme.colorScheme.error, fontSize = 13.sp)
@@ -406,12 +417,29 @@ import org.mozilla.geckoview.GeckoSession
 
 @Composable internal fun CustomizePanel(activity: MainActivity) {
     val s = activity.home
-    Column(Modifier.fillMaxWidth()) {
-        SectionLabel(s.text("Фон Дома", "Home background"))
-        listOf("dusk" to s.text("Сумерки", "Dusk"), "sea" to s.text("Море", "Sea"), "aurora" to s.text("Сияние", "Aurora"), "plain" to s.text("Цвет темы", "Theme color")).forEach { (key, label) ->
-            Row(Modifier.fillMaxWidth().clickable { s.background = key; s.changed() }, verticalAlignment = Alignment.CenterVertically) {
-                RadioButton(selected = s.background == key, onClick = { s.background = key; s.changed() }); Text(label)
+    Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(horizontal = 8.dp)) {
+        SectionLabel(s.text("Тема", "Theme"))
+        FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            listOf("light" to s.text("Светлая", "Light"), "dark" to s.text("Тёмная", "Dark"),
+                "system" to s.text("Система", "System")).forEach { (key, label) ->
+                FilterChip(selected = s.theme == key, onClick = { s.chooseTheme(key) },
+                    label = { Text(label) }, modifier = Modifier.testTag("theme_$key"))
             }
+        }
+        SectionLabel(s.text("Фон Дома", "Home background"))
+        listOf("dusk" to s.text("Сумерки", "Dusk"), "sea" to s.text("Море", "Sea"),
+            "aurora" to s.text("Сияние", "Aurora"), "plain" to s.text("Цвет темы", "Theme color")).forEach { (key, label) ->
+            Row(Modifier.fillMaxWidth().heightIn(min = 48.dp).clip(RoundedCornerShape(12.dp))
+                .clickable { s.background = key; s.changed() }, verticalAlignment = Alignment.CenterVertically) {
+                RadioButton(selected = s.background == key, onClick = { s.background = key; s.changed() },
+                    colors = RadioButtonDefaults.colors(selectedColor = androidx.compose.ui.graphics.Color(0xFF25864B)))
+                Text(label, style = MaterialTheme.typography.bodyMedium)
+            }
+        }
+        SectionLabel(s.text("Язык", "Language"))
+        FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            FilterChip(selected = s.language == "ru", onClick = { s.chooseLanguage("ru") }, label = { Text("Русский") })
+            FilterChip(selected = s.language == "en", onClick = { s.chooseLanguage("en") }, label = { Text("English") })
         }
     }
 }
@@ -425,14 +453,33 @@ import org.mozilla.geckoview.GeckoSession
 }
 
 @Composable private fun MenuAction(icon: ImageVector, label: String, tag: String, click: () -> Unit) {
-    Row(Modifier.fillMaxWidth().testTag(tag).clip(RoundedCornerShape(10.dp)).clickable(onClick = click).heightIn(min = 48.dp).padding(horizontal = 2.dp, vertical = 9.dp), verticalAlignment = Alignment.CenterVertically) {
-        Icon(icon, null, Modifier.size(22.dp)); Spacer(Modifier.width(14.dp)); Text(label, Modifier.weight(1f), fontSize = 15.sp)
+    Row(Modifier.fillMaxWidth().testTag(tag).clip(RoundedCornerShape(12.dp)).clickable(onClick = click)
+        .heightIn(min = 52.dp).padding(horizontal = 12.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) {
+        Icon(icon, null, Modifier.size(22.dp), tint = MaterialTheme.colorScheme.onSurfaceVariant)
+        Spacer(Modifier.width(14.dp)); Text(label, Modifier.weight(1f), style = MaterialTheme.typography.bodyLarge)
     }
 }
+
+@Composable private fun SettingsAction(icon: ImageVector, label: String, tag: String, click: () -> Unit) {
+    Row(Modifier.fillMaxWidth().testTag(tag).clip(RoundedCornerShape(12.dp)).clickable(onClick = click)
+        .heightIn(min = 56.dp).padding(horizontal = 12.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) {
+        Icon(icon, null, Modifier.size(23.dp), tint = MaterialTheme.colorScheme.onSurfaceVariant)
+        Spacer(Modifier.width(14.dp)); Text(label, Modifier.weight(1f), style = MaterialTheme.typography.bodyLarge)
+        Spacer(Modifier.width(8.dp)); Icon(Icons.Outlined.ChevronRight, null, Modifier.size(21.dp),
+            tint = MaterialTheme.colorScheme.onSurfaceVariant)
+    }
+}
+
 @Composable private fun ToggleRow(label: String, checked: Boolean, tag: String, enabled: Boolean = true, change: (Boolean) -> Unit) {
-    Row(Modifier.fillMaxWidth().padding(vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
-        Text(label, Modifier.weight(1f).padding(end = 12.dp), fontSize = 14.sp)
-        Switch(checked = checked, onCheckedChange = change, enabled = enabled, modifier = Modifier.testTag(tag))
+    Row(Modifier.fillMaxWidth().heightIn(min = 56.dp).padding(horizontal = 12.dp, vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+        Text(label, Modifier.weight(1f).padding(end = 12.dp), style = MaterialTheme.typography.bodyLarge)
+        Switch(checked = checked, onCheckedChange = change, enabled = enabled, modifier = Modifier.testTag(tag),
+            colors = SwitchDefaults.colors(checkedTrackColor = androidx.compose.ui.graphics.Color(0xFF25864B),
+                checkedThumbColor = androidx.compose.ui.graphics.Color.White, checkedBorderColor = androidx.compose.ui.graphics.Color.Transparent))
     }
 }
-@Composable private fun SectionLabel(text: String) { Text(text, Modifier.padding(top = 14.dp, bottom = 6.dp), fontWeight = FontWeight.SemiBold, fontSize = 14.sp) }
+
+@Composable private fun SectionLabel(text: String) {
+    Text(text, Modifier.padding(top = 16.dp, bottom = 8.dp), fontWeight = FontWeight.SemiBold,
+        style = MaterialTheme.typography.titleSmall)
+}

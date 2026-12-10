@@ -70,7 +70,9 @@ class HomePullRefresh63NativeTest {
 
     private fun owner(): JSONObject {
         if (Build.VERSION.SDK_INT >= 34) assertTrue(instrumentation.uiAutomation.clearCache())
-        val address = requireNotNull(device.findObject(By.pkg(context.packageName).res("home_address_bar"))).visibleBounds
+        // Mouse64 hides its controls after a real downward page scroll. The
+        // Gecko rectangle remains the actual available viewport in both states.
+        val address = device.findObject(By.pkg(context.packageName).res("home_address_bar"))?.visibleBounds
         return onMain {
             val controller = activity.controller
             val view = requireNotNull(controller.visibleBrowserView())
@@ -79,7 +81,7 @@ class HomePullRefresh63NativeTest {
             val root = activity.window.decorView
             val frame = Rect(at[0], at[1], at[0] + view.width, at[1] + view.height)
             val clear = Rect(frame.left, frame.top + view.browserInsets.top, frame.right,
-                minOf(frame.bottom - view.browserInsets.bottom, address.top))
+                minOf(frame.bottom - view.browserInsets.bottom, address?.top ?: frame.bottom))
             check(clear.width() > 200 && clear.height() > 300)
             JSONObject().put("profile", activity.home.profileKey).put("window", activity.home.activeWindowId)
                 .put("windowCount", activity.home.windows.size).put("session", System.identityHashCode(session))

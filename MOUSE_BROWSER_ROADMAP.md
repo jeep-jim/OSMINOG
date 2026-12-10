@@ -1,41 +1,39 @@
 # Mouse — рабочая сводка
 
-07.12.2026 KRAT. **Mac6.0.62 опубликован:** [задача](https://github.com/jeep-jim/OSMINOG/blob/9b43f4b09a1dd965427c5c3f0fb3f1c39eb77d9f/docs/desktop/2026-12-06-macos-notebook-files-ui.md), [audit](https://github.com/jeep-jim/OSMINOG/blob/9b43f4b09a1dd965427c5c3f0fb3f1c39eb77d9f/docs/desktop/evidence/mouse662-macos-publication.json), [история61](https://github.com/jeep-jim/OSMINOG/blob/9b43f4b09a1dd965427c5c3f0fb3f1c39eb77d9f/docs/desktop/2026-12-06-macos-room-tabs-ui.md).
+10.12.2026 KRAT. **Поручение65: сохранять вход/страницы/пароли; исправить fullscreen, вкладки, превью, жесты и Дом; раздельные температуры; убрать счётчик блокнота; граница «+»; свайп — в свою комнату; постоянная кнопка плагинов и Google Переводчик по умолчанию; фон активной вкладки — цвет сайта; выпустить Mac→Windows.** [Задача65](docs/desktop/2026-12-08-mouse665-session-vault-fullscreen.md). Windows64 не публиковать.
 
-Source `2035505a`/[47687344913/1](https://github.com/jeep-jim/OSMINOG/actions/runs/47687344913):685/685+native PASS. Publisher `dafae798`/[47689921789/1](https://github.com/jeep-jim/OSMINOG-Releases/actions/runs/47689921789):5/5 SUCCESS; fresh install/61→62/сайт PASS. Release471469340/feed95bc2e3. 12 полных GET/447317487B + DMG сайта совпали;5122 прочих leaves сохранены.
+- Mac65 Source50 `a17c01d1`/[48459911048/1](https://github.com/jeep-jim/OSMINOG/actions/runs/48459911048) — CI идёт. [Локальное владение пипеткой](docs/desktop/2026-12-10-mouse665-source50-sampler-lifetime.md). Source49: owner/Update/signed64-vault PASS, notebook FAILURE. Publisher5 `fb438473` FAILURE;65 не опубликован.
 
-Дом/комнаты/уведомления, Блокнот/файлы/UI. Ad-hoc; физический Mac не проверен. Fresh HEIC кадр NOT_CONFIRMED, decoded верен; Source14 виден. Далее: Mac владельца.
+**Опубликованный Mac64 и сохранённая подготовка Windows64.** [Mac: изменения и проверки](docs/desktop/2026-12-07-macos-colors-capture-extensions.md), [audit](docs/desktop/evidence/mouse664-macos-publication.json), [Windows: перенос и история](docs/desktop/2026-12-07-windows64-parity.md).
 
-## Android63 — в работе
+Mac64 source e5c7d8a/47779692131 SUCCESS; publisher e7189de4/[47783699273/1](https://github.com/jeep-jim/OSMINOG-Releases/actions/runs/47783699273):5/5 SUCCESS. Установка/63→64/Update/independent/public bytes PASS; детали в audit. [DMG](https://mouse.black/downloads/Mouse-Browser-6.0.64-mac-arm64.dmg). Ad-hoc; физический Mac не проверен.
 
-Меню: `c10ddfe9`,4 viewport cases PASS. Gecko3ABI `3c857a6d`/[48035963867/1](https://github.com/jeep-jim/OSMINOG/actions/runs/48035963867) запущен. [Статус/FAIL](desktop/home-android/verification/2026-12-08-android63-production-menu-engine.md). Full24/signed662→663/publish pending.
+Windows65 Source25 `7369cfe7`/[48460272303/1](https://github.com/jeep-jim/OSMINOG/actions/runs/48460272303) — CI идёт; [24+Mac50, v5 owner сохранён](docs/desktop/2026-12-10-mouse665-windows-source25.md). [Цепочка выпуска P/R/Q/T](docs/desktop/2026-12-10-windows65-site-accent-release-notes.md). Выпуск после Mac65.
 
-## Android62 — опубликован
+[Предыдущий Mac63](docs/desktop/2026-12-07-macos-input-correction-stability.md).
 
-06.12.2026,23:41 KRAT: Android6.0.62/code662 опубликован; source21/21/signed661→662/publisher/сайт PASS. [APK/хеши/история](https://github.com/jeep-jim/OSMINOG/blob/9b43f4b09a1dd965427c5c3f0fb3f1c39eb77d9f/docs/desktop/2026-12-06-mouse662-android-publication.md), [audit](https://github.com/jeep-jim/OSMINOG/blob/9b43f4b09a1dd965427c5c3f0fb3f1c39eb77d9f/docs/desktop/evidence/mouse662-final-publication.json). Данные661 сохранены в AVD; полный public GET = signed APK. Release471349835, run47673021334/1. Mac61/Win56/Linux42/TV1.0.1 сохранены. Физические устройства не проверены; prerelease.
+## Android64 — упрощение интерфейса
 
-## Выпуск60
+10.12: сохраняем главное меню; единый Дом с жестами, настройки/вложенности, сплошные цвета сайта, автотема и очистка инкогнито. [Задача64](docs/desktop/2026-12-10-android64-interface-simplification.md). Ветка `mouse/android64-simplify`, база63 `cadd997b`,6.0.64/code664; прежний TEST Gecko. Локально JS13/границы7/Flash derivation PASS. Source/native/signed663→664/Update pending; не опубликовано.
 
-[Задача60 и приёмка](docs/desktop/2026-12-04-mouse660-port-removal-glass-ui.md): Mac/Android6.0.60, code660; fixture661. Source `9641b69d560d044e3833b3259818e9432f78d31a`, [база поиска/глазика — PR241](https://github.com/jeep-jim/OSMINOG/pull/241). Порт удалён с десктопа, показ экрана — с Android; TV и files-only Flash сохранены. Source21/подпись/сайт/профиль PASS в CI/AVD; failures сохранены, физической приёмки нет.
+## Android62/63
 
-База сайта: Mac62/Win56/Linux42; [site audit](docs/website/2026-11-22-mouse-black-launch.md) 07.12, независимый полный DMG GET PASS, все три feed blobs совпали; прямой DNS blocked.
+63 TEST/code663 опубликован через «Обновить». Реальный662→663 через кнопку и установщик Android — [PASS](https://github.com/jeep-jim/OSMINOG-Releases/actions/runs/48332300783). [Audit](docs/desktop/evidence/mouse663-test-update-publication.json); [история](docs/desktop/2026-12-08-android63-continuation.md). Физическая приёмка не заявлена; следующая версия≥64/code664.
 
-## Выпуск59
+## Предыдущие выпуски
 
-Mac/Android6.0.59, TV1.0.1. [Хеши, подписи, проверки и исходные failures](docs/desktop/evidence/mouse659-final-publication.json). Старые bytes/чужие каналы сохранять; CI/AVD — не физическая приёмка.
-
-Коллекция: 30 персонажей, 28 общих; Лев/Тая за второй ключ Mouse ID. Выбор/своё фото сохранять; официальный маскот исключён.
+[Релиз60](docs/desktop/2026-12-04-mouse660-port-removal-glass-ui.md): удалены Порт и показ экрана; TV/files-only Flash сохранены. Source, подпись, сайт и профиль PASS в CI/AVD; исходные failures в задаче. [Релиз59: audit/хеши/история](docs/desktop/evidence/mouse659-final-publication.json). Старые пакеты и чужие каналы сохранять; физическая приёмка не заявлена.
 
 ## Сохранённые поручения
 
 [Control, страны, поиск и экономика](docs/desktop/2026-12-04-mouse-control-countries-search.md).
 
-- Сайт без $3 опубликован: [PR240](https://github.com/jeep-jim/OSMINOG/pull/240), mergeaf7cce7, run47327400290 SUCCESS. 72 перевода; сейчас 5 комнат/12 окон, 18 комнат/Сыр обозначены разработкой. Public HTML/5 загрузок проверены, визуально — RU desktop/light. [Доказательства](docs/desktop/evidence/mouse-free-site-publication.json).
+- Сайт: Дом/комнаты/окна; «Свобода действий» / «Freedom of action» опубликованы RU/EN, run48321509403/1 SUCCESS. [Проверка](docs/website/2026-12-09-home-rooms-copy.md); [ранее без $3](docs/desktop/evidence/mouse-free-site-publication.json).
 - Подготовлены 12 вариантов поиска: прежние4 + Baidu/Naver/Seznam/Cốc Cốc/Ecosia/Brave/Yahoo US/Yahoo JP. Новые8 ID локальные, syncv1 сохранён. Android: 11 адаптеров подсказок проверены на fixture; YahooJP — ручной поиск; native preview ещё открыт. Глазик входа/регистрации: пароль скрыт по умолчанию, сохранение курсора, remask в фоне, FLAG_SECURE.
 - Control: вход из Дома desktop/mobile; серверная роль владельца управляет ID1. Права/отзыв устройств/recovery/audit ещё не реализованы; ID1 автоматически не активировать.
-- Новая вкладка: страна → категории → сайты/иконки/партнёрки; draft/preview/publish/rollback, GLOBAL fallback/cache. Сохранять личные закладки/скрытия и явный выбор поиска.
+- Новая вкладка: страна/категории/сайты; личные закладки и выбор поиска сохранять; детали в поручении выше.
 - Экономика: 5 бесплатных/18 максимум, до одной дополнительной комнаты в день; earned/purchased/admin Сыр отдельно, idempotency/day cap; рейтинг earned. Покупка в обход дневного ограничения не решена. Billing/18 комнат пока не работают.
-- Метрики: скачивания, установки и люди — разные величины. Online/active time/traffic/конверсии отдельно, со свежестью; отсутствие данных показывать «—».
+- Метрики: показывать подтверждённые данные со свежестью; отсутствие — «—».
 
 ## Постоянные правила
 
@@ -46,3 +44,4 @@ Mac/Android6.0.59, TV1.0.1. [Хеши, подписи, проверки и ис�
 Flash: encrypted signaling/STUN/direct RTC без TURN/file relay; 100000000000B на передачу, не облачная квота. Не все NAT/firewall соединяются; неизмеренную скорость не обещать. Mouse ID необязателен; пароль аккаунта не сохранять; vault локальный. Sync≤2MiB: layout/комнаты/обычные URL/закладки/вид, без файлов/captures/history/downloads/cookies/паролей/auth callbacks. Account profiles раздельные; logout — чистый гость; формы сохранять. Capture opt-in/default off, private/lock guards.
 
 Mac ad-hoc: нет Developer ID/notarization/Touch ID entitlement. Защиту ОС/sandbox не отключать. VIDAA-сайт/Store/CSP не возвращать. TV APK для Android/Google TV; DLNA для поддерживаемых прямых media URL. Совместимость с физическим Hisense не подтверждена. История и исходные FAILURE остаются в Git и адресных задачах.
+

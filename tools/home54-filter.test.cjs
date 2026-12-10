@@ -38,7 +38,7 @@ test('a resource or iframe cannot impersonate an excluded top site during naviga
 });
 test('content geometry has a separate scoped native channel and cannot enter private policy or history storage',()=>{
  const manifest=JSON.parse(fs.readFileSync(path.join(dir,'manifest.json')));assert.equal(manifest.incognito,'spanning');assert.ok(manifest.permissions.includes('nativeMessagingFromContent'));
- assert.deepEqual(manifest.content_scripts,[{matches:['http://*/*','https://*/*'],js:['page-insets.js','page-bottom-menu.js'],run_at:'document_start',all_frames:false}]);
+ assert.deepEqual(manifest.content_scripts,[{matches:['http://*/*','https://*/*'],js:['page-insets.js','page-theme-contracts.js','page-appearance-core.js','page-appearance.js'],run_at:'document_start',all_frames:false}]);
  assert.ok(!manifest.externally_connectable);
  const insets=fs.readFileSync(path.join(dir,'page-insets.js'),'utf8');
  assert.doesNotMatch(insets,/\b(fetch|XMLHttpRequest|WebSocket|sendNativeMessage|connectNative|postMessage|localStorage|sessionStorage)\s*[.(]/);

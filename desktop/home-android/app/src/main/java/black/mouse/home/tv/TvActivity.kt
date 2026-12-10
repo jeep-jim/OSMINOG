@@ -150,9 +150,7 @@ class TvActivity : FragmentActivity() {
         androidx.core.view.WindowCompat.getInsetsController(window, window.decorView).apply {
             isAppearanceLightStatusBars = !dark; isAppearanceLightNavigationBars = !dark
         }
-        setContent { MaterialTheme(colorScheme = if (dark) darkColorScheme(primary = Color(0xFFBFB2EA)) else lightColorScheme(primary = Color(0xFF665483))) {
-            black.mouse.home.ui.WithoutPressIndication { TvScreen() }
-        } }
+        setContent { black.mouse.home.ui.MouseHomeTheme(if (dark) "dark" else "light") { TvScreen() } }
         lifecycleScope.launch {
             saved = try { withContext(Dispatchers.IO) { store.read() } } catch (_: Exception) { storageFailure = true; emptyList() }
             initialized = true
@@ -532,24 +530,20 @@ class TvActivity : FragmentActivity() {
 
     @OptIn(ExperimentalMaterial3Api::class)
     @Composable private fun TvScreen() {
-        val dark = resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK == Configuration.UI_MODE_NIGHT_YES
-        val background = if (dark) listOf(Color(0xFF25272B), Color(0xFF292534)) else listOf(Color(0xFFF8ECEE), Color(0xFFD2DFEC))
-        // Transparent is not a Material palette color, so contentColorFor cannot
-        // infer its foreground. Provide the actual theme foreground explicitly
-        // for every plain heading/body beneath the custom gradient.
-        Scaffold(modifier = Modifier.semantics { testTagsAsResourceId = true }, containerColor = Color.Transparent,
-            contentColor = MaterialTheme.colorScheme.onBackground, topBar = { TopAppBar(title = { Text(text("Телевизор", "Television")) }, navigationIcon = {
-            IconButton(onClick = { finish() }) { Icon(Icons.AutoMirrored.Outlined.ArrowBack, text("Назад", "Back")) }
-        }, actions = { TextButton(onClick = ::openHome, modifier = Modifier.testTag("tv_browser")) {
-            Icon(Icons.Outlined.Home, null, Modifier.size(20.dp)); Spacer(Modifier.width(6.dp)); Text(text("Дом", "Home"))
-        } }, colors = TopAppBarDefaults.topAppBarColors(containerColor = Color.Transparent)) }) { insets ->
-            Column(Modifier.fillMaxSize().background(Brush.verticalGradient(background)).padding(insets).imePadding()
-                .verticalScroll(rememberScrollState()).padding(horizontal = 20.dp, vertical = 14.dp).testTag("tv_port").semantics { testTagsAsResourceId = true }, verticalArrangement = Arrangement.spacedBy(16.dp)) {
-                Text(if (connected) title else if (bluetoothState == "connected") bluetoothName else text("Кино на большом экране", "Films on the big screen"),
-                    modifier = Modifier.testTag("tv_intro_title"), fontSize = 27.sp, fontWeight = FontWeight.SemiBold)
-                Text(text("Найди фильм в Mouse и открой его на ТВ. Телевизор воспроизводит сам — телефон остаётся пультом.", "Find a film in Mouse and open it on TV. The TV handles playback; your phone is the remote."),
-                    modifier = Modifier.testTag("tv_intro_body"), lineHeight = 22.sp)
-                if (message.isNotEmpty()) Surface(shape = RoundedCornerShape(18.dp), color = MaterialTheme.colorScheme.surface.copy(alpha = .65f),
+        var otherConnections by remember { mutableStateOf(false) }
+        Scaffold(modifier = Modifier.semantics { testTagsAsResourceId = true },
+            containerColor = MaterialTheme.colorScheme.background, contentColor = MaterialTheme.colorScheme.onBackground,
+            topBar = { TopAppBar(title = { Text(text("Пульт", "Remote"), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold) },
+                navigationIcon = { IconButton(onClick = { finish() }, modifier = Modifier.testTag("tv_browser")) {
+                    Icon(Icons.AutoMirrored.Outlined.ArrowBack, text("Назад", "Back"))
+                } }, colors = TopAppBarDefaults.topAppBarColors(containerColor = MaterialTheme.colorScheme.background)) }) { insets ->
+            Column(Modifier.fillMaxSize().padding(insets).imePadding()
+                .verticalScroll(rememberScrollState()).padding(horizontal = 20.dp, vertical = 8.dp)
+                .testTag("tv_port").semantics { testTagsAsResourceId = true }, verticalArrangement = Arrangement.spacedBy(14.dp)) {
+                if (connected || bluetoothState == "connected") Text(if (connected) title else bluetoothName,
+                    modifier = Modifier.testTag("tv_intro_title"), style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.SemiBold)
+                if (message.isNotEmpty()) Surface(shape = RoundedCornerShape(18.dp), color = MaterialTheme.colorScheme.surface,
                     contentColor = MaterialTheme.colorScheme.onSurface) {
                     Column(Modifier.fillMaxWidth().padding(16.dp)) {
                         val playback = stateLabel()
@@ -588,7 +582,7 @@ class TvActivity : FragmentActivity() {
                     }
                     if (resumePair != null) TextButton(onClick = ::forget, enabled = !busy) { Text(text("Забыть этот телевизор", "Forget this TV")) }
                 } else {
-                    Text("Mouse TV", modifier = Modifier.testTag("tv_mouse_title"), fontWeight = FontWeight.SemiBold, fontSize = 20.sp)
+                    Text("Mouse TV", modifier = Modifier.testTag("tv_mouse_title"), fontWeight = FontWeight.SemiBold, style = MaterialTheme.typography.titleMedium)
                     Text(text("На Android TV или Google TV открой Mouse TV → «Подключить телефон». Телефон и ТВ должны быть в одной сети.", "On Android TV or Google TV, open Mouse TV → Connect phone. The phone and TV must be on the same network."),
                         modifier = Modifier.testTag("tv_mouse_body"), lineHeight = 21.sp)
                     Button(onClick = ::scan, enabled = !busy, modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp).testTag("tv_scan")) {
@@ -608,16 +602,30 @@ class TvActivity : FragmentActivity() {
                         Text(text("Найден: ", "Found: ") + device.name + text(". Для первого подключения отсканируй его QR.", ". Scan its QR to pair for the first time."), fontSize = 14.sp)
                     }
                     if (busy) TextButton(onClick = { disconnectControl(false); sendPending = false; message = text("Подключение отменено.", "Connection cancelled.") }) { Text(text("Отменить подключение", "Cancel connection")) }
-                    HorizontalDivider()
-                    Text(text("Другой телевизор", "Another TV"), modifier = Modifier.testTag("tv_other_title"), fontWeight = FontWeight.SemiBold, fontSize = 20.sp)
-                    Text(text("Найти встроенный приёмник видео в этой сети. Он принимает прямые видеоссылки; открытие сайтов и пульт Mouse TV доступны через приложение Mouse TV.", "Find a built-in video receiver on this network. It accepts direct video links. Website opening and the Mouse TV remote use the Mouse TV app."),
-                        modifier = Modifier.testTag("tv_other_body"), lineHeight = 21.sp)
-                    OutlinedButton(onClick = ::discoverMediaReceivers, enabled = !discovering && !busy, modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp).testTag("tv_find_dlna")) {
-                        Icon(Icons.Outlined.WifiFind, null); Spacer(Modifier.width(10.dp)); Text(text("Найти приёмник видео", "Find a video receiver"))
-                    }
-                    renderers.forEach { device -> OutlinedButton({ chooseMediaReceiver(device) }, Modifier.fillMaxWidth().heightIn(min = 52.dp)) { Text(device.name) } }
+                    HorizontalDivider(Modifier.padding(vertical = 4.dp), color = MaterialTheme.colorScheme.outlineVariant)
                 }
-                BluetoothPanel()
+                TextButton(onClick = { otherConnections = !otherConnections },
+                    modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp).testTag("tv_other_connections")) {
+                    Text(text("Другие способы подключения", "Other connection methods"), Modifier.weight(1f))
+                    Icon(if (otherConnections) Icons.Outlined.ExpandLess else Icons.Outlined.ExpandMore, null)
+                }
+                if (otherConnections) {
+                    if (!connected) {
+                        Text(text("Приёмник видео", "Video receiver"), modifier = Modifier.testTag("tv_other_title"),
+                            fontWeight = FontWeight.SemiBold, style = MaterialTheme.typography.titleSmall)
+                        Text(text("Для телевизоров с поддержкой прямых видеоссылок. Телефон и телевизор должны быть в одной сети.",
+                            "For TVs that support direct video links. Your phone and TV must be on the same network."),
+                            modifier = Modifier.testTag("tv_other_body"), style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        OutlinedButton(onClick = ::discoverMediaReceivers, enabled = !discovering && !busy,
+                            modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp).testTag("tv_find_dlna")) {
+                            Icon(Icons.Outlined.WifiFind, null); Spacer(Modifier.width(10.dp)); Text(text("Найти приёмник видео", "Find a video receiver"))
+                        }
+                        renderers.forEach { device -> OutlinedButton({ chooseMediaReceiver(device) },
+                            Modifier.fillMaxWidth().heightIn(min = 48.dp)) { Text(device.name) } }
+                    }
+                    BluetoothPanel()
+                }
                 if (storageFailure) Text(text("Не удалось сохранить подключение в защищённом хранилище. Текущий сеанс работает; в следующий раз понадобится QR.", "Pairing could not be saved securely. This session still works; scan the QR again next time."), fontSize = 13.sp)
                 Spacer(Modifier.height(8.dp))
             }

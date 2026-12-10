@@ -1,0 +1,150 @@
+import groovy.json.JsonOutput
+import groovy.json.JsonSlurper
+import java.nio.file.Files
+import java.nio.file.LinkOption
+import java.nio.file.Path
+import java.security.MessageDigest
+import org.gradle.api.GradleException
+import org.gradle.api.artifacts.component.ModuleComponentIdentifier
+import org.gradle.api.artifacts.component.ModuleComponentSelector
+import org.gradle.api.artifacts.repositories.MavenArtifactRepository
+import org.gradle.api.artifacts.type.ArtifactTypeDefinition
+import org.gradle.api.initialization.resolve.RepositoriesMode
+
+// This consumer binds an explicitly diagnostic engine for the requested test
+// update. It never turns diagnostic evidence into production qualification.
+def fail = { String message -> throw new GradleException('Mouse test engine: ' + message) }
+if (System.getenv('CI') != 'true' || System.getenv('GITHUB_ACTIONS') != 'true' ||
+        System.getenv('GITHUB_REPOSITORY') != 'jeep-jim/OSMINOG' ||
+        System.getenv('GITHUB_REF_NAME') != 'mouse/android64-simplify' ||
+        System.getenv('GITHUB_WORKFLOW') != 'Mouse64 interface test update source and gestures') fail('owned test workflow required')
+def expectedTasks = [':app:testDebugUnitTest', ':app:compileDebugAndroidTestKotlin', ':app:lintDebug',
+                     ':app:assembleDebug', ':app:assembleDebugAndroidTest', ':app:assembleRelease'] as Set
+if (gradle.startParameter.taskNames.size() != expectedTasks.size() ||
+        gradle.startParameter.taskNames.toSet() != expectedTasks ||
+        !gradle.startParameter.excludedTaskNames.isEmpty() || gradle.startParameter.dryRun ||
+        gradle.startParameter.configurationCacheRequested ||
+        gradle.startParameter.projectProperties.containsKey('mouseHomeUpdateFixtureCode')) fail('exact test assembly required')
+def sha256 = { Path path ->
+    def digest = MessageDigest.getInstance('SHA-256')
+    Files.newInputStream(path).withCloseable { stream ->
+        byte[] block = new byte[1024 * 1024]
+        int count
+        while ((count = stream.read(block)) != -1) { if (count > 0) digest.update(block, 0, count) }
+    }
+    digest.digest().collect { String.format('%02x', it & 0xff) }.join()
+}
+def intakeName = System.getenv('MOUSE_TEST_ENGINE_INTAKE')
+def intakeSha = System.getenv('MOUSE_TEST_ENGINE_INTAKE_SHA256')
+if (!intakeName || !(intakeSha ==~ /[a-f0-9]{64}/)) fail('verified intake identity required')
+Path intakePath = new File(intakeName).toPath()
+if (!intakePath.isAbsolute() || Files.isSymbolicLink(intakePath) || !Files.isRegularFile(intakePath) ||
+        Files.size(intakePath) > 8 * 1024 * 1024 || sha256(intakePath) != intakeSha) fail('intake bytes differ')
+def intake = new JsonSlurper().parseText(Files.readString(intakePath))
+if (intake.schema != 'mouse-home64-test-engine-intake/v1' || intake.releaseMode != 'test' ||
+        intake.customEngine != true || intake.diagnosticOnly != true || intake.productionQualified != false ||
+        intake.fullAcceptance != false || intake.engine.kind != 'diagnostic-custom-rgba') fail('explicit diagnostic test scope required')
+def engine = intake.engine
+String notation = engine.coordinate
+if (notation != 'black.mouse.geckoview:geckoview-rgba:161.0.20261209005154-mouse-rgba1') fail('chosen test coordinate required')
+def parts = notation.split(':')
+String targetGroup = parts[0], targetArtifact = parts[1], targetVersion = parts[2]
+Path mavenRoot = new File(intake.mavenRoot).toPath()
+if (!mavenRoot.isAbsolute() || !Files.isDirectory(mavenRoot, LinkOption.NOFOLLOW_LINKS) ||
+        mavenRoot.normalize() != mavenRoot.toRealPath()) fail('canonical verified Maven root required')
+def actualFiles = [] as Set
+Files.walk(mavenRoot).withCloseable { paths ->
+    paths.forEach { Path path ->
+        if (Files.isSymbolicLink(path)) fail('Maven symlink refused')
+        if (Files.isDirectory(path, LinkOption.NOFOLLOW_LINKS)) return
+        if (!Files.isRegularFile(path, LinkOption.NOFOLLOW_LINKS)) fail('Maven special file refused')
+        String name = mavenRoot.relativize(path).toString().replace(File.separatorChar, '/' as char)
+        def expected = intake.mavenFiles[name]
+        if (expected == null || Files.size(path) != expected.bytes || sha256(path) != expected.sha256) fail('Maven file bytes differ')
+        actualFiles.add(name)
+    }
+}
+if (actualFiles.size() != 30 || actualFiles != intake.mavenFiles.keySet()) fail('complete30-file Maven inventory required')
+gradle.settingsEvaluated { settings ->
+    if (settings.rootProject.name != 'MouseHome' ||
+            settings.dependencyResolutionManagement.repositoriesMode.get() != RepositoriesMode.FAIL_ON_PROJECT_REPOS) fail('owned Mouse settings required')
+    def repositories = settings.dependencyResolutionManagement.repositories
+    repositories.withType(MavenArtifactRepository).each { repository ->
+        repository.content { excludeModule('org.mozilla.geckoview', 'geckoview') }
+    }
+    repositories.exclusiveContent {
+        forRepository { repositories.maven {
+            name = 'MouseExplicitDiagnosticTestEngine'; url = mavenRoot.toUri()
+            metadataSources { gradleMetadata(); mavenPom() }
+        } }
+        filter { includeModule(targetGroup, targetArtifact) }
+    }
+}
+gradle.beforeProject { project ->
+    if (project.path != ':app') return
+    // The pinned diagnostic publication has the custom component ID but only
+    // explicit Mozilla capabilities. Supply its missing default capability in
+    // memory; preserve the original variant attributes, dependencies and files.
+    // BEGIN exact-test-engine-default-capability
+    project.dependencies.components.withModule(targetGroup + ':' + targetArtifact) { details ->
+        if (details.id.version != targetVersion) fail('unexpected diagnostic metadata version')
+        details.allVariants {
+            withCapabilities {
+                addCapability(targetGroup, targetArtifact, targetVersion)
+            }
+        }
+    }
+    // END exact-test-engine-default-capability
+    def matches = { id -> id instanceof ModuleComponentIdentifier && id.group == targetGroup && id.module == targetArtifact }
+    def inspect = { configuration, required ->
+        def ids = configuration.incoming.resolutionResult.allComponents.collect { it.id }
+        def targets = ids.findAll { matches(it) }
+        if (targets.size() > 1 || (required && targets.size() != 1) || targets.any { it.version != targetVersion } ||
+                ids.any { id -> id instanceof ModuleComponentIdentifier && id.group == 'org.mozilla.geckoview' && id.module == 'geckoview' }) fail('public engine fallback refused')
+    }
+    project.configurations.configureEach { configuration ->
+        configuration.resolutionStrategy.dependencySubstitution.all { substitution ->
+            def requested = substitution.requested
+            if (requested instanceof ModuleComponentSelector && requested.group == 'org.mozilla.geckoview' && requested.module == 'geckoview') {
+                if (requested.version != '161.0.20261118180411') fail('unexpected original Gecko version')
+                substitution.useTarget(notation, 'Owner-requested test of the verified diagnostic custom RGBA engine')
+            }
+        }
+        configuration.incoming.afterResolve { ignored -> inspect(configuration, false) }
+    }
+    project.plugins.withId('com.android.application') {
+        project.extensions.getByName('androidComponents').finalizeDsl { android ->
+            if (android.namespace != 'black.mouse.home' || android.defaultConfig.applicationId != 'black.mouse.home' ||
+                    android.defaultConfig.versionCode != 664 || android.defaultConfig.versionName != '6.0.64' ||
+                    android.defaultConfig.ndk.abiFilters.toSet() != ['arm64-v8a', 'armeabi-v7a', 'x86_64'].toSet() ||
+                    android.packaging.jniLibs.useLegacyPackaging != true || !android.packaging.jniLibs.keepDebugSymbols.isEmpty() ||
+                    android.buildTypes.getByName('release').debuggable != false ||
+                    android.buildTypes.getByName('release').signingConfig != null) fail('original unsigned application identity must remain unchanged')
+        }
+        def verify = project.tasks.register('verifyMouseExplicitTestEngine') {
+            doLast {
+                if (sha256(intakePath) != intakeSha) fail('intake changed during Gradle execution')
+                def checked = [:]
+                ['debugRuntimeClasspath', 'releaseRuntimeClasspath'].each { name ->
+                    def config = project.configurations.getByName(name); inspect(config, true)
+                    def artifacts = config.incoming.artifactView { view ->
+                        view.attributes.attribute(ArtifactTypeDefinition.ARTIFACT_TYPE_ATTRIBUTE, 'aar')
+                        view.componentFilter { id -> matches(id) }
+                    }.artifacts.artifacts
+                    if (artifacts.size() != 1) fail('one resolved diagnostic AAR required')
+                    def artifact = artifacts.iterator().next(); Path file = artifact.file.toPath()
+                    if (!matches(artifact.id.componentIdentifier) || artifact.id.componentIdentifier.version != targetVersion ||
+                            Files.size(file) != engine.aar.size || sha256(file) != engine.aar.sha256) fail('resolved diagnostic AAR bytes differ')
+                    checked[name] = [path: file.toString(), size: engine.aar.size, sha256: engine.aar.sha256]
+                }
+                def output = project.layout.buildDirectory.file('reports/mouse64-test-update-engine/resolution.json').get().asFile
+                output.parentFile.mkdirs()
+                output.text = JsonOutput.prettyPrint(JsonOutput.toJson([
+                    schema: 'mouse-home64-test-engine-resolution/v1', releaseMode: 'test', productionQualified: false,
+                    source: System.getenv('GITHUB_SHA'), run: System.getenv('GITHUB_RUN_ID'), attempt: System.getenv('GITHUB_RUN_ATTEMPT'),
+                    intakeSha256: intakeSha, engine: engine, configurations: checked])) + '\n'
+            }
+        }
+        project.tasks.matching { it.name == 'preBuild' }.configureEach { dependsOn(verify) }
+    }
+}

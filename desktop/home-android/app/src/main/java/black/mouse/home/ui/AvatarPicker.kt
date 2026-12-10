@@ -26,6 +26,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
@@ -132,16 +133,23 @@ internal fun finishAvatarIntroduction(activity: MainActivity) {
     BoxWithConstraints(modifier.fillMaxWidth().testTag("avatar_picker")) {
       val previewMaxHeight = maxHeight * .28f
       Column(Modifier.fillMaxSize()) {
-        LazyVerticalGrid(GridCells.Adaptive(88.dp), Modifier.fillMaxWidth().weight(1f).testTag("avatar_grid"), contentPadding = PaddingValues(vertical = 12.dp),
-            horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            item(key = "avatar-introduction", span = { GridItemSpan(maxLineSpan) }) {
-                Column {
-                    Text(s.text("Выбери своего Мауса. Он будет жить в твоем Доме", "Choose your Mouse. They will live in your Home"),
-                        style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.SemiBold, modifier = Modifier.padding(vertical = 10.dp))
-                    Text(s.text("Можно сменить в профиле в любой момент.", "You can change your choice in your profile anytime."),
-                        style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                }
+        if (chosen != null) Row(Modifier.fillMaxWidth().heightIn(max = previewMaxHeight)
+            .padding(top = 8.dp, bottom = 12.dp), verticalAlignment = Alignment.CenterVertically) {
+            AvatarAsset(catalog!!, chosen, Modifier.size(56.dp))
+            Spacer(Modifier.width(12.dp))
+            Column(Modifier.weight(1f)) {
+                Text(chosen.label(s.ru), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold,
+                    maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Text(if (chosen.rare && !unlocked) s.text("Войди в один Mouse ID на двух устройствах", "Sign in to one Mouse ID on two devices")
+                    else if (chosen.rare) s.text("Достижение «Два Дома» получено", "Two Homes achievement earned")
+                    else s.text("Твой новый сосед по Дому", "Your new friend at Home"),
+                    style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
+        } else Text(s.text("Можно сменить в профиле в любой момент.", "You can change your choice in your profile anytime."),
+            Modifier.padding(vertical = 10.dp), style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant)
+        LazyVerticalGrid(GridCells.Adaptive(88.dp), Modifier.fillMaxWidth().weight(1f).testTag("avatar_grid"), contentPadding = PaddingValues(vertical = 8.dp),
+            horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             if (catalog != null) items(catalog!!.items, key = { it.presetId }) { avatar ->
                 val locked = avatar.presetId !in access.unlockedPresetIds
                 val isSelected = selected == avatar.presetId
@@ -163,23 +171,13 @@ internal fun finishAvatarIntroduction(activity: MainActivity) {
                 Box(Modifier.fillMaxWidth().padding(24.dp), contentAlignment = Alignment.Center) { CircularProgressIndicator() }
             }
         }
-        if (chosen != null || error.isNotBlank()) Column(Modifier.fillMaxWidth().heightIn(max = previewMaxHeight)
+        if (error.isNotBlank()) Column(Modifier.fillMaxWidth().heightIn(max = previewMaxHeight)
             .verticalScroll(rememberScrollState())) {
-          if (chosen != null) Row(Modifier.fillMaxWidth().padding(vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
-            AvatarAsset(catalog!!, chosen, Modifier.size(56.dp))
-            Spacer(Modifier.width(10.dp))
-            Column(Modifier.weight(1f)) {
-                Text(chosen.label(s.ru), fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                Text(if (chosen.rare && !unlocked) s.text("Войди в один Mouse ID на двух устройствах", "Sign in to one Mouse ID on two devices")
-                    else if (chosen.rare) s.text("Достижение «Два Дома» получено", "Two Homes achievement earned")
-                    else s.text("Твой новый сосед по Дому", "Your new friend at Home"), style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Text(error, Modifier.testTag("avatar_error").padding(vertical = 6.dp), color = MaterialTheme.colorScheme.error,
+                style = MaterialTheme.typography.bodySmall)
+            TextButton({ retry++ }, enabled = !busy && !loading, modifier = Modifier.testTag("avatar_retry")) {
+                Text(s.text("Повторить", "Try again"))
             }
-          }
-          if (error.isNotBlank()) {
-            Text(error, Modifier.testTag("avatar_error").padding(vertical = 6.dp), color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall)
-            TextButton({ retry++ }, enabled = !busy && !loading, modifier = Modifier.testTag("avatar_retry")) { Text(s.text("Повторить", "Try again")) }
-          }
         }
         HorizontalDivider()
         Row(Modifier.fillMaxWidth().padding(vertical = 8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -204,7 +202,7 @@ internal fun finishAvatarIntroduction(activity: MainActivity) {
             }
         }, enabled = chosen != null && unlocked && !busy, modifier = Modifier.weight(1.35f).heightIn(min = 48.dp).testTag("avatar_choose")) {
             if (busy) CircularProgressIndicator(Modifier.size(20.dp), strokeWidth = 2.dp)
-            else Text(s.text("Выбрать Мауса", "Choose this Mouse"), maxLines = 1, overflow = TextOverflow.Ellipsis)
+            else Text(s.text("Сохранить", "Save"), maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
         }
       }
@@ -246,7 +244,10 @@ internal fun finishAvatarIntroduction(activity: MainActivity) {
         }
     }
     val bitmap = loaded?.takeIf { it.first == profile && canEditAvatar(activity, profile) }?.second
-    ProfileAvatarArtwork(bitmap, s.text("Твой Маус", "Your Mouse"), modifier, defaultTint)
+    if (s.privateMode) Image(
+        painterResource(if (MaterialTheme.colorScheme.background.luminance() < .5f) R.drawable.home_private_mouse else R.drawable.home_private_mouse_light),
+        s.text("Инкогнито", "Incognito"), modifier.testTag("profile_avatar_private"), contentScale = ContentScale.Fit)
+    else ProfileAvatarArtwork(bitmap, s.text("Твой Маус", "Your Mouse"), modifier, defaultTint)
 }
 
 /** The empty profile uses the bare pixel mark; selected photos/avatars keep their circle. */

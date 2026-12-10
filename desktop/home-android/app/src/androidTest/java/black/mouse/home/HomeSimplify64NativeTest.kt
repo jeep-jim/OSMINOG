@@ -1,0 +1,367 @@
+package black.mouse.home
+
+import android.content.Intent
+import android.graphics.Rect
+import android.os.Build
+import android.os.SystemClock
+import androidx.test.ext.junit.runners.AndroidJUnit4
+import androidx.test.platform.app.InstrumentationRegistry
+import androidx.test.runner.lifecycle.ActivityLifecycleMonitorRegistry
+import androidx.test.runner.lifecycle.Stage
+import androidx.test.uiautomator.By
+import androidx.test.uiautomator.Configurator
+import androidx.test.uiautomator.UiDevice
+import androidx.test.uiautomator.UiObject2
+import org.json.JSONArray
+import org.json.JSONObject
+import org.junit.Assert.*
+import org.junit.Test
+import org.junit.runner.RunWith
+import java.io.File
+import java.net.InetAddress
+import java.net.ServerSocket
+import java.net.Socket
+import java.net.URI
+import java.net.URLDecoder
+import java.security.MessageDigest
+import java.util.concurrent.ConcurrentHashMap
+import java.util.concurrent.Executors
+
+/** Installed UI proof on a disposable guest profile and an owned loopback site.
+ * Gestures and navigation use Android input. Fixture setup is explicitly separate
+ * from observations; no test callback simulates scrolling, colors or privacy.
+ */
+@RunWith(AndroidJUnit4::class)
+class HomeSimplify64NativeTest {
+    private val instrumentation = InstrumentationRegistry.getInstrumentation()
+    private val context = instrumentation.targetContext
+    private val device = UiDevice.getInstance(instrumentation)
+    private lateinit var activity: MainActivity
+    private val evidence get() = File(context.getExternalFilesDir(null), "home54-evidence").apply { mkdirs() }
+    private val cases = JSONArray()
+    private val screenshots = JSONArray()
+
+    private fun <T> onMain(block: () -> T): T {
+        var result: Result<T>? = null
+        instrumentation.runOnMainSync { result = runCatching(block) }
+        return requireNotNull(result).getOrThrow()
+    }
+    private fun await(message: String, condition: () -> Boolean) {
+        val end = SystemClock.elapsedRealtime() + 25000
+        while (SystemClock.elapsedRealtime() < end) {
+            if (Build.VERSION.SDK_INT >= 34) instrumentation.uiAutomation.clearCache()
+            if (condition()) return
+            SystemClock.sleep(100)
+        }
+        fail(message)
+    }
+    private fun find(tag: String) = device.findObject(By.pkg(context.packageName).res(tag))
+    private fun node(tag: String): UiObject2 {
+        await("Visible control required: $tag") { find(tag)?.visibleBounds?.isEmpty == false }
+        return requireNotNull(find(tag))
+    }
+    private fun click(tag: String) { node(tag).click(); device.waitForIdle(500) }
+    private fun record(id: String, facts: JSONObject = JSONObject()) {
+        cases.put(facts.put("id", id).put("passed", true))
+    }
+    private fun binding(file: File): JSONObject {
+        val bytes = file.readBytes()
+        val hash = MessageDigest.getInstance("SHA-256").digest(bytes).joinToString("") { "%02x".format(it) }
+        return JSONObject().put("file", file.name).put("size", bytes.size).put("sha256", hash)
+    }
+    private fun capture(name: String) {
+        device.waitForIdle(500)
+        val file = File(evidence, "home64-$name.png")
+        assertTrue("Capture the actual displayed native frame", device.takeScreenshot(file))
+        screenshots.put(binding(file))
+    }
+    private fun rect(value: Rect) = JSONArray(listOf(value.left, value.top, value.right, value.bottom))
+    private fun hex(color: Int?) = color?.let { "#%06x".format(it and 0xffffff) }
+    private fun viewBounds(): Rect = onMain {
+        val view = requireNotNull(activity.controller.visibleBrowserView())
+        val xy = IntArray(2); view.getLocationOnScreen(xy)
+        Rect(xy[0], xy[1], xy[0] + view.width, xy[1] + view.height)
+    }
+    private fun pageReady(url: String, pages: FixturePages, id: String) {
+        await("Owned document $id must render in the current Gecko session") {
+            pages.report(id) != null && onMain {
+                activity.home.current?.url == url && !activity.controller.currentStatus.loading &&
+                    !activity.controller.overviewVisible && activity.controller.visibleBrowserView() != null
+            }
+        }
+    }
+
+    @Test fun simplifiedInterfaceAndPrivateState() {
+        check(BuildConfig.DEBUG) { "This fixture runs only in the isolated debug app" }
+        context.startActivity(Intent(context, MainActivity::class.java)
+            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK))
+        HomeNativeNavigation.completeWelcomeIfShown(device)
+        await("Home must complete native startup") {
+            onMain {
+                ActivityLifecycleMonitorRegistry.getInstance().getActivitiesInStage(Stage.RESUMED)
+                    .filterIsInstance<MainActivity>().singleOrNull()?.let {
+                        activity = it; it.accountReady && !it.startupLocked && it.controller.ready
+                    } == true
+            }
+        }
+        val originalProfile = onMain { activity.home.profileKey }
+        val originalTheme = onMain { activity.home.theme }
+        val originalLanguage = onMain { activity.home.language }
+        val originalWindows = onMain { activity.home.windows.filterNot { it.privateMode }.map { it.id to it.url } }
+        val configurator = Configurator.getInstance()
+        val originalIdle = configurator.waitForIdleTimeout
+        val pages = FixturePages()
+        val proof = JSONObject().put("schema", "mouse-home64-simplify-v1").put("fixture", true)
+            .put("physicalPhoneVerified", false).put("cases", cases).put("screenshots", screenshots)
+        var completed = false
+        try {
+            configurator.setWaitForIdleTimeout(0L); device.setOrientationNatural()
+            onMain {
+                activity.controller.switchProfile(activity.home.newGuest())
+                activity.home.chooseLanguage("en"); activity.home.chooseTheme("light")
+                activity.controller.showOverview()
+            }
+            HomeNativeNavigation.skipAvatarChoiceIfShown(device)
+            val seeded = onMain {
+                val state = activity.home
+                while (state.rooms.size < 5) state.addRoom("Fixture room ${state.rooms.size + 1}")
+                state.selectRoom(state.rooms.first().id)
+                val first = requireNotNull(state.current).id
+                state.updateWindow(first) { it.copy(url = pages.url("normal-0"), title = "Fixture 1") }
+                repeat(14) { index ->
+                    val window = state.newWindow(false, pages.url("normal-${index + 1}"))
+                    state.updateWindow(window.id) { it.copy(title = "Fixture ${index + 2}") }
+                }
+                state.selectWindow(first)
+                activity.controller.showOverview()
+                Triple(first, state.rooms.map { it.id }, state.visibleWindows.last().id)
+            }
+            val firstWindow = seeded.first
+            val roomIds = seeded.second
+            val overflowWindow = seeded.third
+            proof.put("profile", onMain { activity.home.profileKey })
+            listOf("home_account", "home_quick_flash", "home_burrow", "home_settings", "home_quick_theme").forEach { node(it) }
+            assertNull("No separate global menu in the Home header", find("home_menu"))
+            assertNull("Remote belongs inside Settings", find("home_quick_tv"))
+            assertNull("No sixth room control", find("home_room_5"))
+            record("home-primary-actions")
+            capture("home-light")
+
+            val pager = node("home_rooms_pager").visibleBounds
+            assertTrue(device.swipe(pager.left + pager.width() * 4 / 5, pager.centerY(),
+                pager.left + pager.width() / 5, pager.centerY(), 45))
+            await("Horizontal swipe selects the next room in the same Home") {
+                onMain { activity.home.activeRoomId == roomIds[1] }
+            }
+            assertNull("Room swipe must not open a duplicate sheet", find("home_sheet"))
+            assertTrue(device.swipe(pager.left + pager.width() / 5, pager.centerY(),
+                pager.left + pager.width() * 4 / 5, pager.centerY(), 45))
+            await("Reverse swipe returns to the original room") { onMain { activity.home.activeRoomId == roomIds[0] } }
+            record("horizontal-room-swipe", JSONObject().put("input", "UiDevice.swipe").put("roomCount", roomIds.size))
+
+            val grid = node("home_grid_viewport").visibleBounds
+            repeat(3) {
+                if (find("home_overflow_window_$overflowWindow")?.visibleBounds?.isEmpty != false) {
+                    assertTrue(device.swipe(grid.centerX(), grid.top + grid.height() * 4 / 5,
+                        grid.centerX(), grid.top + grid.height() / 4, 40))
+                    device.waitForIdle(500)
+                }
+            }
+            node("home_overflow_window_$overflowWindow")
+            assertNull("Additional windows stay in the main grid", find("home_sheet"))
+            record("vertical-overflow-in-main-grid", JSONObject().put("input", "UiDevice.swipe"))
+            capture("home-more-windows")
+
+            click("home_settings")
+            node("settings_destinations")
+            listOf("home_customize", "search_engine", "settings_protection", "settings_background_audio", "settings_saved", "home_tv", "settings_updates").forEach { node(it) }
+            assertNull("Account no longer duplicates into Settings", find("account_id"))
+            assertNull("No broken default-link action", find("set_default"))
+            assertNull("No apps route", find("home_apps"))
+            capture("settings")
+            click("home_customize"); node("theme_light"); click("theme_dark")
+            await("Visible theme action changes the global Mouse theme") { onMain { activity.home.theme == "dark" } }
+            capture("appearance-dark")
+            click("panel_back"); node("settings_destinations")
+            click("panel_close"); node("home_settings")
+            record("settings-one-root-and-back")
+            capture("home-dark")
+
+            click("home_account"); node("account_id"); node("account_password")
+            assertNull("Account opens its own content", find("settings_destinations"))
+            click("panel_close")
+            record("direct-account-entry")
+
+            // Open one owned page after the real theme action above.
+            onMain { activity.controller.select(firstWindow) }
+            pageReady(pages.url("normal-0"), pages, "normal-0")
+            await("Site and both opaque browser edges acquire the selected dark theme") {
+                val report = pages.report("normal-0")
+                report != null && report.getDouble("backgroundBrightness") < 128 && onMain {
+                    hex(activity.controller.siteTopColor) == report.optString("top") &&
+                        hex(activity.controller.siteBottomColor) == report.optString("bottom")
+                }
+            }
+            val displayed = viewBounds()
+            val controls = node("page_controls_surface").visibleBounds
+            assertTrue("Site viewport ends before browser controls", displayed.bottom <= controls.top + 1)
+            assertTrue("Site viewport has useful height", displayed.height() > 300)
+            assertTrue("No transparent native edge colors", onMain {
+                (requireNotNull(activity.controller.siteTopColor) ushr 24) == 255 &&
+                    (requireNotNull(activity.controller.siteBottomColor) ushr 24) == 255
+            })
+            record("site-theme-and-viewport", JSONObject().put("viewBounds", rect(displayed))
+                .put("controlsBounds", rect(controls)).put("bodyBrightness", pages.report("normal-0")!!.getDouble("backgroundBrightness")))
+            capture("page-dark")
+
+            assertTrue(device.swipe(displayed.centerX(), displayed.top + displayed.height() * 4 / 5,
+                displayed.centerX(), displayed.top + displayed.height() / 4, 45))
+            await("Downward page reading hides browser controls after the gesture") {
+                pages.report("normal-0")?.optDouble("scrollY", 0.0)?.let { it > 80 } == true &&
+                    onMain { !activity.controller.browserControlsVisible } && find("page_controls_surface") == null
+            }
+            val expanded = viewBounds()
+            assertTrue("Hidden controls return their space to the actual Gecko viewport", expanded.height() > displayed.height())
+            capture("page-reading")
+            assertTrue(device.swipe(expanded.centerX(), expanded.top + expanded.height() / 4,
+                expanded.centerX(), expanded.top + expanded.height() * 3 / 5, 45))
+            await("Reverse page scroll restores the same bottom controls") {
+                onMain { activity.controller.browserControlsVisible } && find("page_controls_surface") != null
+            }
+            record("page-controls-follow-real-scroll", JSONObject().put("input", "UiDevice.swipe")
+                .put("shownHeight", displayed.height()).put("hiddenHeight", expanded.height()))
+
+            click("home_page_menu")
+            listOf("menu_reload", "site_info", "find_page", "desktop_site", "close_window").forEach { node(it) }
+            listOf("home_apps", "home_settings", "home_rooms", "home_flash", "home_tv").forEach {
+                assertNull("Page menu has no global destination $it", find(it))
+            }
+            capture("page-menu")
+            click("panel_close")
+            record("page-menu-current-site-only")
+
+            click("home_windows"); node("home_quick_theme"); click("home_quick_theme")
+            await("Light action switches back globally") { onMain { activity.home.theme == "light" } }
+            onMain { activity.controller.select(firstWindow) }
+            await("Existing page follows the light theme without losing its URL") {
+                pages.report("normal-0")?.optDouble("backgroundBrightness", 0.0)?.let { it > 200 } == true &&
+                    onMain { activity.home.current?.id == firstWindow && activity.home.current?.url == pages.url("normal-0") }
+            }
+            record("existing-site-follows-global-light")
+            capture("page-light")
+
+            click("home_windows"); click("home_private_toggle")
+            await("Private mode opens through the shared Home control") { onMain { activity.home.privateMode } }
+            val privateAccount = node("home_account")
+            assertFalse("Account remains unavailable in the private workspace", privateAccount.isEnabled)
+            assertTrue("The visible shared header identifies incognito", privateAccount.contentDescription.orEmpty().contains("Incognito"))
+            val privateOne = pages.url("private-one")
+            onMain { activity.controller.open(privateOne) }
+            pageReady(privateOne, pages, "private-one")
+            await("Private fixture actually sets cookies and local storage") {
+                pages.report("private-one")?.optBoolean("written", false) == true
+            }
+            val snapshot = onMain {
+                activity.home.persist()
+                File(context.filesDir, "home/${activity.home.profileKey}.json").readText()
+            }
+            assertFalse("Private URL is absent from durable profile data", snapshot.contains("private-one"))
+            assertTrue("Ordinary windows remain persisted", snapshot.contains("normal-0"))
+            assertTrue("Private visit is absent from history", onMain { activity.home.history.none { it.url == privateOne } })
+            assertNull("Private page does not expose a retained preview", onMain {
+                activity.controller.previewFor(requireNotNull(activity.home.current))
+            })
+            click("home_page_menu"); click("close_window")
+            await("Closing the last private window ends private mode") { onMain { !activity.home.privateMode && activity.home.windows.none { it.privateMode } } }
+            record("private-visit-not-persisted")
+
+            // Same origin, new private context: real Gecko storage must be empty.
+            if (find("home_windows") != null) click("home_windows")
+            node("home_private_toggle"); click("home_private_toggle")
+            val privateTwo = pages.url("private-two")
+            onMain { activity.controller.open(privateTwo) }
+            pageReady(privateTwo, pages, "private-two")
+            val privateReport = requireNotNull(pages.report("private-two"))
+            assertFalse("Previous private cookie is gone", privateReport.getBoolean("previousCookie"))
+            assertFalse("Previous private local storage is gone", privateReport.getBoolean("previousLocal"))
+            assertFalse("Previous private session storage is gone", privateReport.getBoolean("previousSession"))
+            click("home_page_menu"); click("close_private")
+            await("Explicit close-all also ends the private session") { onMain { !activity.home.privateMode } }
+            record("last-private-close-isolates-next-session")
+            completed = true
+            proof.put("passed", true)
+        } catch (error: Throwable) {
+            proof.put("passed", false).put("failure", error.javaClass.name + ": " + error.message)
+            if (::activity.isInitialized && !onMain { activity.home.privateMode }) runCatching { capture("failure") }
+            throw error
+        } finally {
+            File(evidence, "home64-simplify.json").writeText(proof.toString(2))
+            pages.close()
+            onMain {
+                activity.controller.switchProfile(originalProfile)
+                activity.home.chooseTheme(originalTheme); activity.home.chooseLanguage(originalLanguage)
+                if (completed) assertEquals("Original ordinary workspace is preserved", originalWindows,
+                    activity.home.windows.filterNot { it.privateMode }.map { it.id to it.url })
+            }
+            configurator.setWaitForIdleTimeout(originalIdle)
+            device.unfreezeRotation()
+        }
+    }
+
+    private class FixturePages : AutoCloseable {
+        private val server = ServerSocket(0, 40, InetAddress.getByName("127.0.0.1"))
+        private val workers = Executors.newCachedThreadPool()
+        private val reports = ConcurrentHashMap<String, JSONObject>()
+        @Volatile private var stopped = false
+        private val base = "http://127.0.0.1:${server.localPort}"
+        init { workers.execute { while (!stopped) try { val socket = server.accept(); workers.execute { handle(socket) } } catch (_: Exception) { if (!stopped) throw IllegalStateException("Fixture listener failed") } } }
+        fun url(id: String) = "$base/page?id=$id"
+        fun report(id: String): JSONObject? = reports[id]
+        private fun handle(socket: Socket) {
+            socket.use {
+                try {
+                    socket.soTimeout = 10000
+                    val reader = socket.getInputStream().bufferedReader()
+                    val request = reader.readLine()?.split(' ') ?: return
+                    if (request.size < 2) return
+                    while (!reader.readLine().isNullOrEmpty()) Unit
+                    val uri = URI(base + request[1])
+                    val query = uri.rawQuery.orEmpty().split('&').mapNotNull { pair ->
+                        val parts = pair.split('=', limit = 2)
+                        if (parts.size == 2) parts[0] to URLDecoder.decode(parts[1], "UTF-8") else null
+                    }.toMap()
+                    val id = query["id"].orEmpty()
+                    val body = if (uri.path == "/report") {
+                        query["json"]?.let { json -> reports[id] = JSONObject(json) }; "ok"
+                    } else if (uri.path == "/page") html(id) else ""
+                    val bytes = body.toByteArray(Charsets.UTF_8)
+                    val headers = "HTTP/1.1 200 OK\r\nContent-Type: text/html; charset=utf-8\r\nCache-Control: no-store\r\nContent-Length: ${bytes.size}\r\nConnection: close\r\n\r\n"
+                    socket.getOutputStream().write(headers.toByteArray(Charsets.US_ASCII)); socket.getOutputStream().write(bytes)
+                } catch (_: Exception) { /* Closed document/teardown can cancel its own report. */ }
+            }
+        }
+        private fun html(id: String): String {
+            require(Regex("[a-z0-9-]{1,32}").matches(id))
+            return """<!doctype html><html><head><meta name="viewport" content="width=device-width,initial-scale=1">
+                <title>Mouse fixture $id</title><style>
+                html,body{margin:0;background:#f4f6f8;color:#181b20;font:17px sans-serif}header{position:sticky;top:0;background:#e4eaf2;padding:18px;z-index:2}
+                main{min-height:4500px;padding:24px}section{margin:24px 0;padding:24px;background:#e3eaf2;border:1px solid #c4ceda;border-radius:12px}
+                footer{position:fixed;bottom:0;left:0;right:0;background:#cedbea;padding:18px;z-index:3}button{background:#25864b;color:white;border:0;padding:12px}
+                </style></head><body><header>Site navigation · $id</header><main><h1>Space for the site</h1>
+                <section>Products and page controls</section><section>Scroll the real document</section><button>Fixture action</button></main><footer>Site bottom menu · Cart</footer>
+                <script>
+                const id='$id';
+                const previousCookie=document.cookie.includes('mouse64private=');
+                const previousLocal=localStorage.getItem('mouse64private')!==null;
+                const previousSession=sessionStorage.getItem('mouse64private')!==null;
+                let written=false;
+                if(id==='private-one'){document.cookie='mouse64private=one;path=/;SameSite=Lax';localStorage.setItem('mouse64private','one');sessionStorage.setItem('mouse64private','one');written=document.cookie.includes('mouse64private=one')&&localStorage.getItem('mouse64private')==='one'&&sessionStorage.getItem('mouse64private')==='one';}
+                function hex(value){return '#'+(value.match(/[\d.]+/g)||[]).slice(0,3).map(v=>Math.round(Number(v)).toString(16).padStart(2,'0')).join('');}
+                function report(){if(document.hidden)return;const style=getComputedStyle(document.body);const nums=style.backgroundColor.match(/[\d.]+/g)||[];
+                const data={scrollY:window.scrollY,background:style.backgroundColor,backgroundBrightness:(Number(nums[0])+Number(nums[1])+Number(nums[2]))/3,top:hex(getComputedStyle(document.querySelector('header')).backgroundColor),bottom:hex(getComputedStyle(document.querySelector('footer')).backgroundColor),previousCookie,previousLocal,previousSession,written};
+                fetch('/report?id='+id+'&json='+encodeURIComponent(JSON.stringify(data)),{cache:'no-store'}).catch(()=>{});}
+                setInterval(report,180);report();</script></body></html>""".trimIndent()
+        }
+        override fun close() { stopped = true; runCatching { server.close() }; workers.shutdownNow() }
+    }
+}

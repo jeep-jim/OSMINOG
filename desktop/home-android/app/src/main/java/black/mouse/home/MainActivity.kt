@@ -63,7 +63,8 @@ import kotlin.coroutines.resume
 
 data class HomeDownload(val name: String, val written: Long = 0, val complete: Boolean = false, val error: String? = null, val uri: Uri? = null,
     val profileKey: String = "", val privateMode: Boolean = false, val privateSessionId: String? = null,
-    val source: String = "browser", val flashTransferId: String? = null, val flashFileId: String? = null)
+    val source: String = "browser", val flashTransferId: String? = null, val flashFileId: String? = null,
+    val id: String = UUID.randomUUID().toString())
 
 class MainActivity : FragmentActivity() {
     lateinit var home: HomeState
@@ -110,6 +111,7 @@ class MainActivity : FragmentActivity() {
     private var pendingDownloadPrivate = false
     private var pendingDownloadSession: String? = null
     private val jobs = mutableMapOf<String, Job>()
+    private val downloadResponses = mutableMapOf<String, WebResponse>()
     private val androidPermission = registerForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { grants ->
         pendingAndroid?.let { (valid, callback) -> if (valid() && grants.isNotEmpty() && grants.values.all { it }) callback.grant() else callback.reject() }
         pendingAndroid = null
@@ -254,6 +256,11 @@ class MainActivity : FragmentActivity() {
         if (input != null) { controller.open(input, newWindow = true, isPrivate = false); setIntent(Intent(Intent.ACTION_MAIN)) }
     }
     fun consumeUpdatePanelRequest() { openUpdatesRequested = false }
+    override fun onConfigurationChanged(configuration: android.content.res.Configuration) {
+        super.onConfigurationChanged(configuration)
+        if (::home.isInitialized) applyAppearance()
+        if (::controller.isInitialized) controller.applyTheme()
+    }
     override fun onStop() {
         if (::controller.isInitialized) controller.media.onForegroundChanged(false)
         super.onStop()
@@ -282,7 +289,8 @@ class MainActivity : FragmentActivity() {
         uploadPreparation?.cancel(); uploadJob?.cancel()
         pendingFile?.let { if (!it.prompt.isComplete) it.output.complete(it.prompt.dismiss()) }
         pendingAndroid?.second?.reject(); pendingAndroid = null
-        jobs.values.forEach { it.cancel() }
+        downloadResponses.values.toList().forEach { runCatching { it.body?.close() } }; downloadResponses.clear()
+        jobs.values.toList().forEach { it.cancel() }
         vault?.lock()
         if (::controller.isInitialized) controller.dispose()
         super.onDestroy()
@@ -290,10 +298,30 @@ class MainActivity : FragmentActivity() {
     fun privacyChanged() {
         connectionInbox?.invalidate()
         cancelStaleUpload()
+        forgetEndedPrivateDownloads()
         account.setPrivateMode(home.privateMode)
         if (home.privateMode) { FlashService.stopForPrivacy(this); vault?.lock(); syncEngine?.pause(); window.addFlags(WindowManager.LayoutParams.FLAG_SECURE) }
         else { syncEngine?.resume(); window.clearFlags(WindowManager.LayoutParams.FLAG_SECURE) }
         refreshFlashDownloads()
+    }
+    private fun forgetEndedPrivateDownloads() {
+        val expired = downloads.filter { it.privateMode &&
+            (it.privateSessionId != controller.privateSessionId || it.profileKey != home.profileKey) }
+        if (expired.isNotEmpty()) {
+            val ids = expired.map { it.id }.toSet()
+            downloads = downloads.filterNot { it.id in ids }
+            ids.forEach { id ->
+                runCatching { downloadResponses.remove(id)?.body?.close() }
+                jobs.remove(id)?.cancel()
+            }
+            notice = null
+        }
+        if (pendingDownloadPrivate && (pendingDownloadSession != controller.privateSessionId ||
+                pendingDownloadProfile != home.profileKey)) {
+            pendingDownload?.body?.close(); pendingDownload = null
+            pendingDownloadName = ""; pendingDownloadProfile = ""; pendingDownloadSession = null
+            pendingDownloadPrivate = false
+        }
     }
     fun refreshFlashDownloads() {
         if (!accountReady || startupLocked || home.privateMode) {
@@ -305,7 +333,7 @@ class MainActivity : FragmentActivity() {
         flashDownloadsJob?.cancel()
         val epoch = ++flashDownloadsEpoch
         flashDownloadsLoadingProfile = profile; flashDownloadsRefreshPending = false
-        // Browser downloads keep their existing in-session list and progress indexes.
+        // Browser downloads keep their existing session-owned list and stable IDs.
         flashDownloads = flashDownloads.filter { it.profileKey == profile }
         flashDownloadsJob = lifecycleScope.launch {
             try {
@@ -355,6 +383,26 @@ class MainActivity : FragmentActivity() {
         androidx.core.view.WindowCompat.getInsetsController(window, window.decorView).apply {
             isAppearanceLightStatusBars = !dark
             isAppearanceLightNavigationBars = !dark
+        }
+        // Configuration/theme callbacks can run after Compose's page SideEffect.
+        // Preserve already measured site colors and their system-icon contrast.
+        if (::controller.isInitialized && !controller.overviewVisible) {
+            controller.siteTopColor?.let { top -> applySiteAppearance(top, controller.siteBottomColor ?: top) }
+        }
+    }
+    fun applySiteAppearance(top: Int, bottom: Int) {
+        androidx.core.view.WindowCompat.setDecorFitsSystemWindows(window, false)
+        val opaqueTop = top or 0xff000000.toInt()
+        val opaqueBottom = bottom or 0xff000000.toInt()
+        window.statusBarColor = opaqueTop
+        window.navigationBarColor = opaqueBottom
+        if (Build.VERSION.SDK_INT >= 29) {
+            window.isNavigationBarContrastEnforced = false
+            window.isStatusBarContrastEnforced = false
+        }
+        androidx.core.view.WindowCompat.getInsetsController(window, window.decorView).apply {
+            isAppearanceLightStatusBars = androidx.core.graphics.ColorUtils.calculateLuminance(opaqueTop) > 0.179
+            isAppearanceLightNavigationBars = androidx.core.graphics.ColorUtils.calculateLuminance(opaqueBottom) > 0.179
         }
     }
     suspend fun authenticate(id: Long?, name: String?, password: CharArray) {
@@ -442,12 +490,12 @@ class MainActivity : FragmentActivity() {
         val dark = isDarkTheme(home.theme)
         startActivity(Intent(this, FlashActivity::class.java).putExtra("theme", if (dark) "dark" else "light").putExtra("profileKey", home.profileKey))
     }
-    fun openTv() {
+    fun openTv(includeCurrentPage: Boolean = false) {
         if (home.privateMode || !accountReady || startupLocked) return
         startActivity(Intent(this, black.mouse.home.tv.TvActivity::class.java)
             .putExtra("profileKey", home.profileKey)
             .putExtra("theme", if (isDarkTheme(home.theme)) "dark" else "light")
-            .putExtra("url", home.current?.url?.takeIf { HomeUrls.origin(it) != null }.orEmpty()))
+            .putExtra("url", if (includeCurrentPage) home.current?.url?.takeIf { HomeUrls.origin(it) != null }.orEmpty() else ""))
     }
     fun shareCurrent() {
         val url = home.current?.url?.takeIf { HomeUrls.origin(it) != null } ?: return
@@ -573,8 +621,9 @@ class MainActivity : FragmentActivity() {
     }
     private fun writeDownload(response: WebResponse, uri: Uri, name: String, profileKey: String, privateMode: Boolean, privateSessionId: String?) {
         if (uri.scheme != "content") { response.body?.close(); return }
-        val key = UUID.randomUUID().toString(); val index = downloads.size
-        downloads = downloads + HomeDownload(name, uri = uri, profileKey = profileKey, privateMode = privateMode, privateSessionId = privateSessionId)
+        val key = UUID.randomUUID().toString()
+        downloads = downloads + HomeDownload(name, uri = uri, profileKey = profileKey, privateMode = privateMode, privateSessionId = privateSessionId, id = key)
+        downloadResponses[key] = response
         jobs[key] = lifecycleScope.launch {
             try {
                 val count = withContext(Dispatchers.IO) {
@@ -586,19 +635,19 @@ class MainActivity : FragmentActivity() {
                             output.write(bytes, 0, n); total += n
                             if (System.currentTimeMillis() - lastReport > 500) {
                                 lastReport = System.currentTimeMillis()
-                                withContext(Dispatchers.Main) { downloads = downloads.mapIndexed { i, d -> if (i == index) d.copy(written = total) else d } }
+                                withContext(Dispatchers.Main) { downloads = downloads.map { d -> if (d.id == key) d.copy(written = total) else d } }
                             }
                         }
                         output.flush()
                     } }; total
                 }
-                downloads = downloads.mapIndexed { i, d -> if (i == index) d.copy(written = count, complete = true) else d }
+                downloads = downloads.map { d -> if (d.id == key) d.copy(written = count, complete = true) else d }
                 if (home.profileKey == profileKey && home.privateMode == privateMode && (!privateMode || privateSessionId == controller.privateSessionId)) notify(home.text("Сохранено: $name", "Saved: $name"))
             } catch (_: Exception) {
                 response.body?.close()
                 runCatching { android.provider.DocumentsContract.deleteDocument(contentResolver, uri) }
-                downloads = downloads.mapIndexed { i, d -> if (i == index) d.copy(error = home.text("Загрузка прервана", "Download interrupted")) else d }
-            } finally { jobs.remove(key) }
+                downloads = downloads.map { d -> if (d.id == key) d.copy(error = home.text("Загрузка прервана", "Download interrupted")) else d }
+            } finally { downloadResponses.remove(key); jobs.remove(key) }
         }
     }
     private fun externalLink(uri: String) {

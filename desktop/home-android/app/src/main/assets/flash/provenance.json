@@ -58,7 +58,7 @@
     "index.html": {
       "source": "desktop/mouse/flash/index.html",
       "sha256": "bf74d44da9864500785fb7862bae391898e316c87d871a8a96bbdbf78c4687f7",
-      "packagedSha256": "8c655bf1e919f3841cfd1e0c451be757bf436e9645498bdbbcc9e7ba79a9e7be",
+      "packagedSha256": "8b4dfd5ab44e0faf1e5870842f7afb22bbc02406be8b3fd5baee3bb928e23110",
       "adaptation": "Native file bridge, packaged resource paths and Android presentation labels"
     }
   }

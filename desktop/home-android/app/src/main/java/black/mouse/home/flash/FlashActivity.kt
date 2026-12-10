@@ -58,8 +58,8 @@ open class FlashActivity : Activity() {
         if (intent.getBooleanExtra("private", false)) { finish(); return }
         val dark = intent.getStringExtra("theme")?.let { it == "dark" }
             ?: ((resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES)
-        val background = Color.parseColor(if (dark) "#111218" else "#F5F6FA")
-        val foreground = Color.parseColor(if (dark) "#EFF0F8" else "#21232D")
+        val background = Color.parseColor(if (dark) "#25272C" else "#F5F5F7")
+        val foreground = Color.parseColor(if (dark) "#F0F0F4" else "#202126")
         window.setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE)
         WindowCompat.setDecorFitsSystemWindows(window, false)
         window.statusBarColor = Color.TRANSPARENT
@@ -76,15 +76,15 @@ open class FlashActivity : Activity() {
             view.setPadding(system.left, system.top, system.right, maxOf(system.bottom, ime.bottom))
             insets
         }
-        val bar = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL; setPadding(dp(4), 0, dp(16), 0) }
+        val bar = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL; setPadding(dp(8), dp(4), dp(16), dp(4)) }
         val ru = getSharedPreferences("mouse-home-preferences", MODE_PRIVATE).getString("language", "ru") == "ru"
         bar.addView(ImageButton(this).apply {
             setImageResource(R.drawable.home_back); imageTintList = ColorStateList.valueOf(foreground)
-            contentDescription = if (ru) "Вернуться в Дом" else "Return to Home"
+            contentDescription = if (ru) "Назад" else "Back"
             setBackgroundColor(Color.TRANSPARENT); minimumWidth = 0
             setPadding(dp(12), dp(12), dp(12), dp(12)); setOnClickListener { requestClose() }
         }, LinearLayout.LayoutParams(dp(48), dp(48)))
-        bar.addView(TextView(this).apply { text = (if (ru) "Флэш" else "Flash"); textSize = 18f; setTextColor(foreground); gravity = Gravity.CENTER_VERTICAL; typeface = android.graphics.Typeface.DEFAULT_BOLD }, LinearLayout.LayoutParams(0, dp(48), 1f))
+        bar.addView(TextView(this).apply { text = (if (ru) "Флэш" else "Flash"); textSize = 18f; setTextColor(foreground); gravity = Gravity.CENTER_VERTICAL; typeface = androidx.core.content.res.ResourcesCompat.getFont(this@FlashActivity, R.font.inter_variable)?.let { android.graphics.Typeface.create(it, android.graphics.Typeface.BOLD) } ?: android.graphics.Typeface.DEFAULT_BOLD }, LinearLayout.LayoutParams(0, dp(48), 1f))
         layout.addView(bar)
         body = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
         body.addView(TextView(this).apply { text = (if (ru) "Подготавливаем передачу…" else "Preparing transfer…"); setTextColor(foreground); setPadding(dp(16), dp(20), dp(16), 0) })

@@ -23,11 +23,12 @@ function derivePackaged(name,original){
  let text=original.toString('utf8');if(!Buffer.from(text).equals(original))throw Error(name+': noncanonical UTF-8');
  if(name==='index.html')for(const[from,to]of[
   ['<title>Mouse Flash</title>','<title>Флэш · Mouse</title>'],['href="flash.css"','href="base.css"'],
-  ['<link rel="stylesheet" href="base.css">','<link rel="stylesheet" href="base.css">\n  <link rel="stylesheet" href="mobile.css">'],
+  ['<link rel="stylesheet" href="connection-ui.css">','<link rel="stylesheet" href="connection-ui.css">\n  <link rel="stylesheet" href="mobile.css">'],
   ['<script src="../../mouse-flash-crypto.js"></script>','<script src="native.js"></script>\n  <script src="crypto.js"></script>'],
   ['src="../chrome-icons.js"','src="chrome-icons.js"'],
   ['id="receive-mode" type="button" aria-pressed="false">Принять','id="receive-mode" type="button" aria-pressed="false">Получить'],
   ['Файлы появятся в «Загрузках».','Выберите папку для сохранения. Полученные файлы также появятся в «Загрузках» Дома.'],
+  ['Войдите в Mouse ID в настройках Дома,','Войдите в Mouse ID через значок аккаунта в Доме,'],
  ])text=replaceOnce(text,from,to);
  const packaged=Buffer.from(text);
  if(Object.hasOwn(retainedSha256,name)&&hash(packaged)!==retainedSha256[name])throw Error(name+': retained file protocol/baseline bytes changed');

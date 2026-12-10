@@ -123,7 +123,7 @@ internal class FlashRuntime(private val owner: FlashService, val profileKey: Str
         view.id = View.generateViewId()
         view.tag = "mouse_flash_native"
         WebView.setWebContentsDebuggingEnabled(BuildConfig.DEBUG)
-        view.setBackgroundColor(Color.parseColor(if (theme == "light") "#F5F6FA" else "#111218"))
+        view.setBackgroundColor(Color.parseColor(if (theme == "light") "#F5F5F7" else "#25272C"))
         view.setRendererPriorityPolicy(WebView.RENDERER_PRIORITY_IMPORTANT, false)
         view.settings.apply {
             javaScriptEnabled = true; allowFileAccess = false; allowContentAccess = false
