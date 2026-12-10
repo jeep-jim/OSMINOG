@@ -108,7 +108,7 @@ function scene(theme,mode,native={platform:'win32',version:'6.0.65'}){
  // Model the live controller dependency and observe the state at notification,
  // rather than suppressing the actual syncView call with an absent controller.
  const gestureCalls=[],desktopUI={gesture:{sync(){gestureCalls.push({classicTabId:model.classicTabId,bodyView:body.dataset.viewMode,rootView:html.dataset.viewMode,returnHidden:returnButton.hidden});return Promise.resolve(true);}}};
- vm.runInNewContext('('+syncView[0]+')()',{m:model,document,desktopUI,$:selector=>{assert.equal(selector,'#return-to-grid');return returnButton;}});
+ vm.runInNewContext('('+syncView[0]+')()',{N:native,m:model,document,desktopUI,$:selector=>{assert.equal(selector,'#return-to-grid');return returnButton;}});
  assert.deepEqual(gestureCalls,[{classicTabId:'',bodyView:'grid',rootView:'grid',returnHidden:true}],'Actual syncView must notify the gesture after updating grid DOM');
  assert.equal(html.dataset.viewMode,'grid');assert.equal(returnButton.hidden,true);
  const base={backgroundColor:'rgba(0, 0, 0, 0)',backgroundImage:'none',color:cssColor(ink),borderTopLeftRadius:'0px',borderTopRightRadius:'0px',borderBottomRightRadius:'0px',borderBottomLeftRadius:'0px',webkitAppRegion:'no-drag',outlineWidth:'0px',opacity:'1',fontWeight:'400'};

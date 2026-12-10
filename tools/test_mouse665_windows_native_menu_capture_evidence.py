@@ -564,9 +564,18 @@ class NativeMenuEvidenceTests(unittest.TestCase):
         bridge = (tools.parent / 'desktop/mouse-665-windows-capture-input.cjs').read_text()
         producer = (tools.parent / 'desktop/mouse-665-windows-native-menu-capture-smoke.cjs').read_text()
         self.assertIn('value.QuadPart/10000ULL-11644473600000ULL', native)
-        self.assertIn('checkedAt:Date.now()', bridge)
-        self.assertIn('row.menu.closedObservedAt=Date.now()', producer)
-        self.assertIn('row.completedAt=Date.now()', producer)
+        # The installed producer supplies the UI thread's FILETIME clock.
+        # Date.now is only the standalone bridge default, not the receipt clock.
+        self.assertIn('GetSystemTimeAsFileTime(&time)', native)
+        self.assertIn('{"capturePriorityClock",0,clockSample,', native)
+        self.assertIn('napi_create_double(env,now(),&value)', native.split('napi_value clockSample(', 1)[1].split('\n', 1)[0])
+        self.assertIn('const wallNow=()=>{const value=priority.capturePriorityClock();', producer)
+        self.assertIn('runKeySequence({window:win,native:priority,order,wallNow,onPhase:', producer)
+        self.assertIn('checkedAt:wallNow()', bridge)
+        for boundary in ('row.menu.closedObservedAt', 'row.completedAt'):
+            # Both the real capture and the no-capture branch must use this clock.
+            self.assertEqual(producer.count(boundary + '='), 2)
+            self.assertEqual(producer.count(boundary + '=wallNow();'), 2)
         self.assertIn("'at': round(time.time()*1000)", (tools / 'mouse665-windows-capture-input.py').read_text())
         for floor_ms in (4135, 4332, 4647):
             with self.subTest(floor_ms=floor_ms):
