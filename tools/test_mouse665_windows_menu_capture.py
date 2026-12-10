@@ -1,6 +1,7 @@
 """Execute the real observer/input policy at a declared controlled Win32 API boundary."""
 import copy
 import importlib.util
+import json
 from pathlib import Path
 from types import SimpleNamespace
 import unittest
@@ -21,6 +22,7 @@ class NativeFixture:
         self.chain = [13, 12]; self.pid = {12: 42, 13: 42, 14: 42, 15: 99}; self.thread = {12: 77, 13: 77, 14: 77, 15: 88}
         self.parents = {13: 12}; self.roots = {14: 12}; self.foreground = 12; self.disabled = set(); self.hidden = set(); self.cloaked = set(); self.cloak_error = set()
         self.bounds = {12: (-50, 0, 1230, 800), 13: (700, 400, 950, 730), 14: (-50, 0, 1230, 800), 15: (720, 500, 800, 600)}
+        self.classes = {12: 'Chrome_WidgetWin_1', 13: 'Chrome_WidgetWin_0', 14: 'Chrome_RenderWidgetHostHWND', 15: 'FixtureOtherWindow'}
         self.reads = 0; self.move = False
         self.request = {'schema': 1, 'pid': 42, 'threadId': 77, 'hwnd': '12', 'captureHwnd': '13',
                         'clientBounds': {'x': -50, 'y': 0, 'width': 1280, 'height': 800},
@@ -40,13 +42,15 @@ class NativeFixture:
             assert flag == 2
             return self.chain[self.chain.index(handle)+1] if handle in self.chain and self.chain.index(handle)+1 < len(self.chain) else 0
         def cloak(handle, attr, out, size): out._obj.value = 1 if handle in self.cloaked else 0; return 1 if handle in self.cloak_error else 0
+        def class_name(handle, out, size):
+            out.value = self.classes.get(handle, '')[:size-1]; return len(out.value)
         self.api = SimpleNamespace(**{name: wrap(name, fn) for name, fn in {
             'IsWindow': lambda h: h in self.bounds, 'IsWindowVisible': lambda h: h not in self.hidden,
             'IsWindowEnabled': lambda h: h not in self.disabled, 'IsIconic': lambda h: False,
             'GetClientRect': client, 'ClientToScreen': origin, 'GetWindowRect': bounds,
             'GetWindowThreadProcessId': thread, 'GetForegroundWindow': lambda: self.foreground,
             'GetAncestor': lambda h, flag: self.roots.get(h, h), 'GetTopWindow': lambda _: self.chain[0],
-            'GetWindow': window, 'WindowFromPoint': lambda point: self.hit}.items()})
+            'GetWindow': window, 'WindowFromPoint': lambda point: self.hit, 'GetClassNameW': class_name}.items()})
         self.dwm = SimpleNamespace(DwmGetWindowAttribute=wrap('DwmGetWindowAttribute', cloak))
 
     def run(self): return M.observe(self.api, self.request, self.dwm)
@@ -60,13 +64,62 @@ class MenuObservation(unittest.TestCase):
         self.assertEqual(row['state']['pointWindow'], {'hwnd': '14', 'pid': 42, 'threadId': 77, 'rootHwnd': '12'})
         self.assertEqual(row['zOrder']['ownedMenuOverlap'], 1); self.assertEqual(row['ownershipChecks'], 2)
         self.assertLessEqual(row['startedAt'], row['observedAt']); self.assertEqual(fixture.reads, 2)
+        self.assertNotIn('GetClassNameW', fixture.calls)
         self.assertFalse(any(word in call for call in fixture.calls for word in ('Paint', 'SendInput', 'ShowWindow', 'GetDC', 'GetWindowText')))
 
     def test_another_visible_window_cannot_be_accepted_as_a_menu(self):
         for owned in (False, True):
             fixture = NativeFixture(); fixture.chain.insert(0, 15)
             if owned: fixture.pid[15] = 42; fixture.thread[15] = 77; fixture.parents[15] = 12
-            with self.subTest(owned=owned), self.assertRaisesRegex(ValueError, 'another visible native window'): fixture.run()
+            with self.subTest(owned=owned), self.assertRaisesRegex(ValueError, 'another visible native window') as refused:
+                fixture.run()
+            facts = self.refusal_observation(refused.exception)
+            self.assertEqual(facts['before']['hwnd'], '12')
+            self.assertEqual(facts['before']['menu']['hwnd'], '13')
+            self.assertEqual(facts['before']['clientBounds'], fixture.request['clientBounds'])
+            self.assertEqual(facts['current'], {'hwnd': '15', 'bounds': {'x': 720, 'y': 500, 'width': 80, 'height': 100},
+                                               'pid': fixture.pid[15], 'threadId': fixture.thread[15], 'className': fixture.classes[15]})
+            self.assertEqual(facts['readErrors'], [])
+
+    def refusal_observation(self, error):
+        prefix = 'Windows65 menu capture: another visible native window overlaps the source client or popup; observation='
+        message = str(error)
+        self.assertTrue(message.startswith(prefix), 'the original refusal must carry the measured comparison')
+        self.assertLess(len(message.encode('utf-8')), 8192)
+        return json.loads(message[len(prefix):])
+
+    def test_same_popup_rectangle_drift_is_refused_with_both_actual_rectangles(self):
+        fixture = NativeFixture(); original = fixture.api.GetWindowRect; reads = 0
+        def moved(handle, out):
+            nonlocal reads
+            result = original(handle, out)
+            if handle == fixture.menu:
+                reads += 1
+                if reads == 2: out._obj.right += 1
+            return result
+        fixture.api.GetWindowRect = Function(moved)
+        with self.assertRaisesRegex(ValueError, 'another visible native window') as refused: fixture.run()
+        facts = self.refusal_observation(refused.exception)
+        self.assertEqual(facts['before']['menu']['hwnd'], facts['current']['hwnd'])
+        self.assertEqual(facts['before']['menu']['bounds'], {'x': 700, 'y': 400, 'width': 250, 'height': 330})
+        self.assertEqual(facts['current'], {'hwnd': '13', 'bounds': {'x': 700, 'y': 400, 'width': 251, 'height': 330},
+                                           'pid': 42, 'threadId': 77, 'className': fixture.classes[13]})
+        self.assertEqual(facts['readErrors'], [])
+
+    def test_diagnostic_read_failures_preserve_the_original_refusal_and_compared_geometry(self):
+        for failing in ('GetWindowThreadProcessId', 'GetClassNameW'):
+            fixture = NativeFixture(); fixture.chain.insert(0, 15); original = getattr(fixture.api, failing)
+            def failed(handle, *args):
+                if handle == 15: raise OSError('diagnostic fixture failure')
+                return original(handle, *args)
+            setattr(fixture.api, failing, Function(failed))
+            with self.subTest(api=failing), self.assertRaisesRegex(ValueError, 'another visible native window') as refused:
+                fixture.run()
+            facts = self.refusal_observation(refused.exception)
+            self.assertEqual(facts['current']['hwnd'], '15')
+            self.assertEqual(facts['current']['bounds'], {'x': 720, 'y': 500, 'width': 80, 'height': 100})
+            self.assertEqual(facts['before']['menu']['hwnd'], '13')
+            self.assertEqual(facts['readErrors'], [{'api': failing, 'errorType': 'OSError'}])
 
     def test_foreign_capture_owner_thread_or_focus_and_stale_geometry_are_refused(self):
         mutations = [lambda f: f.pid.update({13: 99}), lambda f: f.thread.update({13: 78}),

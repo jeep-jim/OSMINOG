@@ -88,6 +88,30 @@ def observe(api, value, dwm=None):
     def contained(box, display):
         return box['x'] >= display['x'] and box['y'] >= display['y'] and box['x']+box['width'] <= display['x']+display['width'] and box['y']+box['height'] <= display['y']+display['height']
 
+    def overlap_diagnostic(before, handle, box):
+        # Only the already-refused observation reaches this path. Preserve the
+        # compared rectangles; metadata reads must never replace that refusal.
+        current = {'hwnd': str(handle), 'bounds': box, 'pid': None, 'threadId': None, 'className': None}
+        facts = {'before': before, 'current': current, 'readErrors': []}
+        try:
+            pid = wintypes.DWORD(); thread = api.GetWindowThreadProcessId(handle, ctypes.byref(pid))
+            current.update(pid=int(pid.value), threadId=int(thread))
+            if not thread:
+                facts['readErrors'].append({'api': 'GetWindowThreadProcessId', 'result': 0})
+        except Exception as error:
+            facts['readErrors'].append({'api': 'GetWindowThreadProcessId', 'errorType': type(error).__name__})
+        try:
+            name = api.GetClassNameW
+            name.argtypes, name.restype = [wintypes.HWND, wintypes.LPWSTR, ctypes.c_int], ctypes.c_int
+            buffer = ctypes.create_unicode_buffer(257); length = name(handle, buffer, len(buffer))
+            if 0 < length < len(buffer):
+                current['className'] = buffer.value[:256]
+            else:
+                facts['readErrors'].append({'api': 'GetClassNameW', 'result': int(length)})
+        except Exception as error:
+            facts['readErrors'].append({'api': 'GetClassNameW', 'errorType': type(error).__name__})
+        return json.dumps(facts, separators=(',', ':'), ensure_ascii=True)
+
     def state():
         base = identity(owner); need(api.GetAncestor(owner, 2) == owner, 'owner must be its actual root window')
         captured = identity(capture); popup = api.GetAncestor(capture, 2)
@@ -124,7 +148,9 @@ def observe(api, value, dwm=None):
             else:
                 visible += 1; box = bounds(current)
                 if intersects(box, before['clientBounds']) or intersects(box, before['menu']['bounds']):
-                    need(str(current) == before['menu']['hwnd'] and box == before['menu']['bounds'], 'another visible native window overlaps the source client or popup')
+                    matched = str(current) == before['menu']['hwnd'] and box == before['menu']['bounds']
+                    message = 'another visible native window overlaps the source client or popup'
+                    need(matched, message if matched else message + '; observation=' + overlap_diagnostic(before, current, box))
                     identity(current); own_overlap += 1
         current = api.GetWindow(current, 2)
     need(own_overlap == 1 and int(before['menu']['hwnd']) in visited and state() == before, 'actual own menu or source window changed during observation')

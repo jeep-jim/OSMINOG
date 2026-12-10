@@ -1,0 +1,76 @@
+name: Mouse65 Windows notebook diagnostic only
+'on':
+  push:
+    branches: [mouse/windows65-session-continuity]
+    paths:
+    - .github/workflows/mouse-windows65-notebook-diagnostic.yml
+    - tools/mouse665-windows-notebook-diagnostic.py
+    - tools/mouse665-windows-menu-capture.py
+permissions:
+  contents: read
+concurrency:
+  group: mouse65-windows-notebook-diagnostic-${{ github.sha }}
+  cancel-in-progress: false
+jobs:
+  notebook-diagnostic:
+    name: Diagnostic only — installed notebook and native menu
+    if: github.repository == 'jeep-jim/OSMINOG'
+    runs-on: windows-2022
+    timeout-minutes: 45
+    defaults:
+      run: {shell: pwsh}
+    env:
+      CI: 'true'
+      PYTHONDONTWRITEBYTECODE: '1'
+      PYTHONUTF8: '1'
+      PYTHONIOENCODING: utf-8
+      CSC_IDENTITY_AUTO_DISCOVERY: 'false'
+    steps:
+    - name: Preserve exact checkout bytes
+      run: |
+        git config --global core.autocrlf false
+        if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+    - uses: actions/checkout@v4
+      with: {fetch-depth: 0, persist-credentials: false}
+    - uses: actions/setup-node@v4
+      with: {node-version: '22.23.5'}
+    - uses: actions/setup-python@v5
+      with: {python-version: '3.12'}
+    - name: Install existing locked build dependencies
+      run: |
+        $ErrorActionPreference = 'Stop'
+        $diagnostic = Join-Path $env:RUNNER_TEMP 'mouse65-notebook-diagnostic'
+        New-Item -ItemType Directory -Path $diagnostic | Out-Null
+        "MOUSE_665_NOTEBOOK_DIAGNOSTIC=$diagnostic" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+        npm ci --prefix desktop --no-audit --no-fund *> "$diagnostic/dependencies.log"
+        if ($LASTEXITCODE -ne 0) { Get-Content "$diagnostic/dependencies.log"; exit $LASTEXITCODE }
+        npm ci --prefix tools/mouse-windows-native-toolchain --ignore-scripts --no-audit --no-fund *> "$diagnostic/native-toolchain.log"
+        if ($LASTEXITCODE -ne 0) { Get-Content "$diagnostic/native-toolchain.log"; exit $LASTEXITCODE }
+    - name: Build the existing runtime and native adapters
+      working-directory: desktop
+      run: |
+        $ErrorActionPreference = 'Stop'
+        $env:npm_config_python = Join-Path $env:pythonLocation 'python.exe'
+        $env:npm_config_node_gyp = Join-Path $env:GITHUB_WORKSPACE 'tools/mouse-windows-native-toolchain/node_modules/node-gyp/bin/node-gyp.js'
+        npm run prepare:runtime
+        if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+        node mouse-native-build.cjs *> "$env:MOUSE_665_NOTEBOOK_DIAGNOSTIC/native-build.log"
+        if ($LASTEXITCODE -ne 0) { Get-Content "$env:MOUSE_665_NOTEBOOK_DIAGNOSTIC/native-build.log"; exit $LASTEXITCODE }
+        node mouse-windows-icon.cjs
+        if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+    - name: Build the ordinary NSIS package without publishing
+      working-directory: desktop
+      run: |
+        npx electron-builder --config mouse665-windows-build.cjs --win nsis --x64 --publish never *> "$env:MOUSE_665_NOTEBOOK_DIAGNOSTIC/build.log"
+        if ($LASTEXITCODE -ne 0) { Get-Content "$env:MOUSE_665_NOTEBOOK_DIAGNOSTIC/build.log"; exit $LASTEXITCODE }
+    - name: Run the unchanged installed notebook CLI for diagnosis only
+      run: |
+        python -B tools/mouse665-windows-notebook-diagnostic.py --package "$env:GITHUB_WORKSPACE/desktop/dist-mouse-windows/Mouse-Browser-6.0.65-Windows-x64.exe" --source-tree "$env:GITHUB_WORKSPACE" --output "$env:MOUSE_665_NOTEBOOK_DIAGNOSTIC/installed"
+        if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+    - uses: actions/upload-artifact@v4
+      if: always()
+      with:
+        name: mouse65-windows-notebook-diagnostic-${{ github.run_attempt }}
+        path: ${{ runner.temp }}/mouse65-notebook-diagnostic
+        if-no-files-found: error
+        retention-days: 14
