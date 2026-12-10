@@ -1,0 +1,137 @@
+diff --git a/desktop/mouse-645-account-click-trace.test.cjs b/desktop/mouse-645-account-click-trace.test.cjs
+index fb771b4..93d2603 100644
+--- a/desktop/mouse-645-account-click-trace.test.cjs
++++ b/desktop/mouse-645-account-click-trace.test.cjs
+@@ -95,7 +95,7 @@ function fixture(options = {}) {
+   };
+   const until = async (check, label, maximum = 12000) => {
+     deadlineLabels.push({label, maximum});
+-    for (let i = 0; i < 3; i++) if (await check()) return;
++    for (let i = 0; i < (options.pollLimit || 3); i++) if (await check()) return;
+     throw Error('Account fixture timeout: ' + label);
+   };
+   return {args: {selector, win, nativeInput, js, until, ledger, platform: options.platform || 'win32', now: () => clock}, scope, webContents, win, rect, emit, timers, ledger, calls, deadlineLabels, readbackStarted,
+@@ -467,7 +467,7 @@ function connectionFixture(options = {}) {
+   const fs = require('node:fs'), path = require('node:path');
+   const connections = require('./mouse-665-connections-smoke.cjs');
+   const source = fs.readFileSync(path.join(__dirname, 'mouse-665-connections-smoke.cjs'), 'utf8');
+-  const inputOptions = {platform: 'darwin', ...options}, f = fixture(inputOptions);
++  const inputOptions = {platform: 'darwin', pollLimit: 6, ...options}, f = fixture(inputOptions);
+   const state = {app: true, window: true, contents: true}, report = {nativeInputs: f.ledger, checks: {}}, calls = [];
+   const app = {isActive: () => options.readActive?.(state, report) ?? state.app,
+     focus() { calls.push('app.focus'); if (!options.neverFocused) state.app = true; }};
+@@ -514,17 +514,48 @@ function connectionFixture(options = {}) {
+   return {...f, state, report, connectionCalls: calls, click: () => click(f.args.selector)};
+ }
+ 
++test('installed65 connections refresh a lost pointer after owned focus recovery before their one trusted click', async () => {
++  const f = connectionFixture({pointerDelivered: false}), pointer = f.args.nativeInput.testPointer;
++  f.args.nativeInput.testPointer = (...args) => {
++    const result = pointer(...args);
++    if (f.moves() === 1) {
++      // Source51: no pointer delivery was observed, then the owner blurred.
++      // Restoring the same frame and true focus flags cannot revive that move.
++      f.advance(337); f.state.app = f.state.window = f.state.contents = false;
++    } else f.emit('pointermove');
++    return result;
++  };
++  const row = await f.click();
++  assert.equal(f.moves(), 2); assert.equal(f.posts(), 1); assert.equal(row.posted, true);
++  assert.equal(row.foregroundReadiness.firstUnfocused.phase, 'before-presentation');
++  assert.equal(row.foregroundReadiness.recoveryRequests, 1);
++  assert.equal(row.pointerAttempts.length, 1); assert.deepEqual(row.pointerAttempts[0].events, []);
++  assert.equal(row.presentationReadiness.retargets, 1);
++  assert.deepEqual(row.presentationReadiness.initial.target, row.presentationReadiness.final.target);
++  assert.deepEqual(row.presentationReadiness.initial.foreground, row.presentationReadiness.final.foreground);
++  assert.equal(row.presentationReadiness.initial.foregroundGeneration, 0);
++  assert.equal(row.presentationReadiness.final.foregroundGeneration, 1);
++  assert.ok(row.pointerReadiness.events.some(event => event.trusted && event.matches));
++  assert.ok(row.events.some(event => event.type === 'click' && event.trusted && event.matches));
++  assert.equal(row.absoluteDeadline, row.foregroundReadiness.startedAt + 12000);
++  assert.equal(row.pointerAttempts[0].deadlineAt, row.absoluteDeadline);
++  assert.equal(row.pointerReadiness.deadlineAt, row.absoluteDeadline);
++  assert.equal(f.listeners(), 0); assert.equal(f.webContents.listenerCount('before-mouse-event'), 0); assert.equal(f.timers.size, 0);
++});
++
+ test('installed65 connections rechecks native foreground after a late renderer await before its one trusted click', async () => {
+   let blurred = false;
+   const f = connectionFixture({presentationRead: async (f, state) => {
+     if (f.moves() === 1 && !blurred) { blurred = true; state.app = state.window = state.contents = false; f.advance(200); }
+   }});
+   const row = await f.click();
+-  assert.equal(blurred, true); assert.equal(f.moves(), 1); assert.equal(f.posts(), 1);
++  assert.equal(blurred, true); assert.equal(f.moves(), 2); assert.equal(f.posts(), 1);
+   assert.equal(row.events.some(event => event.type === 'click' && event.trusted && event.matches), true);
+   assert.equal(row.foregroundReadiness.firstUnfocused.phase, 'after-presentation');
+   assert.equal(row.foregroundReadiness.firstUnfocused.windowFocused, false);
+-  assert.equal(row.foregroundReadiness.recoveryRequests, 1); assert.equal(row.foregroundReadiness.postChecks, 2);
++  assert.equal(row.foregroundReadiness.recoveryRequests, 1); assert.equal(row.foregroundReadiness.postChecks, 3);
++  assert.equal(row.pointerAttempts.length, 1); assert.equal(row.presentationReadiness.retargets, 1);
++  assert.equal(row.presentationReadiness.final.foregroundGeneration, 1);
+   assert.equal(f.connectionCalls.filter(value => value === 'app.focus').length, 1);
+   assert.deepEqual(row.presentationReadiness.final.foreground, {appActive: true, windowFocused: true, contentsFocused: true});
+   assert.deepEqual(row.point, f.expectedPoint); assert.equal(row.surface, 'main');
+@@ -533,6 +564,27 @@ test('installed65 connections rechecks native foreground after a late renderer a
+   assert.equal(f.listeners(), 0); assert.equal(f.webContents.listenerCount('before-mouse-event'), 0); assert.equal(f.timers.size, 0);
+ });
+ 
++test('installed65 connections still reject a missing or untrusted fresh pointer after focus recovery without posting a click', async () => {
++  for (const delivered of ['absent', 'untrusted', 'wrong-target']) {
++    const f = connectionFixture({pointerDelivered: false}), pointer = f.args.nativeInput.testPointer;
++    f.args.nativeInput.testPointer = (...args) => {
++      const result = pointer(...args);
++      if (f.moves() === 1) f.state.app = f.state.window = f.state.contents = false;
++      else if (delivered === 'untrusted') f.emit('pointermove', {isTrusted: false});
++      else if (delivered === 'wrong-target') f.emit('pointermove', {target: {id: 'wrong-target', tagName: 'BUTTON'}});
++      return result;
++    };
++    await assert.rejects(f.click(), /account trusted native pointer/);
++    const row = f.ledger[0];
++    assert.equal(f.moves(), 2); assert.equal(f.posts(), 0); assert.equal(row.posted, false);
++    assert.equal(row.pointerAttempts.length, 1); assert.equal(row.presentationReadiness.retargets, 1);
++    assert.equal(row.foregroundReadiness.recoveryRequests, 1);
++    assert.equal(row.pointerReadiness.deadlineAt, row.foregroundReadiness.startedAt + 12000);
++    assert.equal(row.pointerReadiness.completed, false);
++    assert.equal(f.listeners(), 0); assert.equal(f.webContents.listenerCount('before-mouse-event'), 0); assert.equal(f.timers.size, 0);
++  }
++});
++
+ test('installed65 connections refuse a late native blur at the synchronous post boundary', async () => {
+   const f = connectionFixture({readActive: (state, report) => report.checks.lastNativeForeground?.postChecks === 2 ? false : state.app});
+   await assert.rejects(f.click(), /actual focused owner/);
+diff --git a/desktop/mouse-665-connections-smoke.cjs b/desktop/mouse-665-connections-smoke.cjs
+index ab4202b..80315bf 100644
+--- a/desktop/mouse-665-connections-smoke.cjs
++++ b/desktop/mouse-665-connections-smoke.cjs
+@@ -63,7 +63,7 @@ function observeMainGeometry({window,screen,ownedWindows=()=>[window],record={},
+ async function postConnectionClick({selector,app,host,parent,surface,nativeInput,js,until,ledger,browser,restoreFocus,record={},now=Date.now,platform=process.platform}){
+  const driver=require('./mouse-645-account-smoke.cjs'),startedAt=now(),deadline=startedAt+12000,firstRow=ledger.length;
+  Object.assign(record,{schema:1,selector,startedAt,deadlineAt:deadline,samples:0,recoveryRequests:0,postChecks:0});
+- let finished=false;
++ let finished=false,foregroundGeneration=0,wasUnfocused=false;
+  const check=label=>{if(finished||now()>=deadline)throw Error('Account fixture timeout: '+label);};
+  const wait=async(predicate,label,ms=12000)=>{
+   check(label);let timer;
+@@ -76,7 +76,9 @@ async function postConnectionClick({selector,app,host,parent,surface,nativeInput
+  const foreground=phase=>{
+   const state={appActive:app.isActive(),windowFocused:parent.isFocused(),contentsFocused:host.webContents.isFocused()};
+   const observation={at:now(),phase,...state};record.samples++;record.first??=observation;record.last=observation;
+-  if(!Object.values(state).every(value=>value===true))record.firstUnfocused??=observation;
++  const unfocused=!Object.values(state).every(value=>value===true);
++  if(unfocused){record.firstUnfocused??=observation;if(!wasUnfocused)foregroundGeneration++;}
++  wasUnfocused=unfocused;
+   return state;
+  };
+  const focused=state=>state.appActive===true&&state.windowFocused===true&&state.contentsFocused===true;
+@@ -89,7 +91,10 @@ async function postConnectionClick({selector,app,host,parent,surface,nativeInput
+   check('connections native foreground readiness');
+   // A visible DOM and an earlier trusted move can survive a native blur. Read
+   // the actual owner after the renderer await before accepting that move.
+-  const current=foreground('after-presentation'),state={...value.state,foreground:current};
++  // Returning to identical bounds/focus flags does not restore a lost move or
++  // make a pre-blur pointer observation current. The existing retarget path
++  // observes two agreeing readbacks and a fresh move before its single click.
++  const current=foreground('after-presentation'),state={...value.state,foreground:current,foregroundGeneration};
+   return{...value,ready:value.ready&&focused(current),state,signature:JSON.stringify(state)};
+  };
+  try{

@@ -1,0 +1,80 @@
+{
+  "base_source": "74d2facb781dd7f5337223f9f1a3792f7d5cc09e",
+  "local_worktree": "/workspace/scratch/75bf7daf5754/mac65_fix/source52-focus-generation",
+  "remote_mutation": false,
+  "artifact": {
+    "artifact_id": 16366982287,
+    "size": 17523003,
+    "sha256": "577fe16dc4a413c666af45fa5811684d51a7b74b06464c8c05d3d1bb23ad2627",
+    "run_id": 48471142290,
+    "run_attempt": 1,
+    "source": "74d2facb781dd7f5337223f9f1a3792f7d5cc09e",
+    "original_zip": "/workspace/scratch/75bf7daf5754/mac65_fix/source51-ui-failure/original.zip",
+    "members": 175,
+    "crc": "PASS",
+    "safe_paths": "PASS",
+    "encrypted_or_link_members": false
+  },
+  "failure": {
+    "stage": "flash-completed-receipt",
+    "message": "Account fixture timeout: account trusted native pointer #library-close",
+    "pointer_posted_at": 1796877479686,
+    "native_blur_at": 1796877480023,
+    "focus_recovery_started_at": 1796877480049,
+    "focus_recovery_completed_at": 1796877480159,
+    "native_focus_at": 1796877480182,
+    "click_posted": false,
+    "trusted_pointer_events": 0,
+    "native_events": [
+      "mouseLeave"
+    ],
+    "focus_recovery_requests": 1,
+    "presentation_retargets": 0,
+    "deadline_at": 1796877491636
+  },
+  "finding": "An observed native focus loss and recovery is hidden by an unchanged geometric and boolean foreground presentation signature. The first unobserved move is still awaited; no new pointer proof is requested, and no click is posted. The actual destination or cause of lost pointer delivery is not known.",
+  "change": "Include a monotonic generation for observed focused-to-unfocused transitions in the connection presentation state. Existing shared retargeting requires two agreeing readbacks, a fresh trusted native move and the same single click within the unchanged absolute deadline. No product/native/shared-driver code changed.",
+  "test": {
+    "before": {
+      "status": "FAIL",
+      "name": "lost pointer after owned focus recovery",
+      "reason": "account trusted native pointer",
+      "path": "/workspace/scratch/75bf7daf5754/mac65_fix/source51-ui-failure/regression-before-fix.log"
+    },
+    "after": {
+      "status": "PASS",
+      "command": "node --test desktop/mouse-645-account-click-trace.test.cjs",
+      "tests": 34,
+      "pass": 34,
+      "fail": 0,
+      "skip": 0,
+      "duration_ms": 472.365565,
+      "path": "/workspace/scratch/75bf7daf5754/mac65_fix/source51-ui-failure/regression-after-fix.log"
+    },
+    "native_acceptance": "PENDING; portable model does not prove installed native delivery"
+  },
+  "files": [
+    {
+      "path": "desktop/mouse-665-connections-smoke.cjs",
+      "original_git_blob": "ab4202bf4dd9e24c2fd2d3208bcb7faf60e0ced7",
+      "original_sha256": "d3a76284277c71b336003e0cf01de928ecf29f83c473a258a0055c7e05e24b53",
+      "new_git_blob": "80315bf3530308cc2e0f915b6fecaede7ac10989",
+      "new_sha256": "d4e2bbfc0c064a5fbb0e07ff73e328b62276fc16b327f7a0c60cc79e15a12d4d",
+      "size": 25054
+    },
+    {
+      "path": "desktop/mouse-645-account-click-trace.test.cjs",
+      "original_git_blob": "fb771b41556e7253ce17d17d01b1ab2db9bd4029",
+      "original_sha256": "eee02c7b5b7222269789d5a11ba447f9dc8d03a3647661e0271ea7d92c05a2f3",
+      "new_git_blob": "93d26032cd221b57b84fb4573ce6ed279cc12964",
+      "new_sha256": "694bbc00f43ee715f3ed44777cbeb9e096511b77c9d4a800b89d888a36d31349",
+      "size": 45700
+    }
+  ],
+  "patch": {
+    "path": "/workspace/scratch/75bf7daf5754/mac65_fix/source51-ui-failure/focus-generation.patch",
+    "size": 9862,
+    "sha256": "df6d62a9a245c6e9401a2a2bbc5f70224a7df3311baa1ececf3644b870ed6e71"
+  },
+  "external_work": "Separate Source52 Finder handoff and passive frontmost probe worktree /workspace/scratch/mouse65-source52 read only; this delta must be reviewed/coordinated before integration."
+}
