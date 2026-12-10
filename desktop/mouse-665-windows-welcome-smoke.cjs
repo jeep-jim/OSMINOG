@@ -27,15 +27,37 @@ module.exports=async function welcome({app,gate,onboarding,profileContext}){
   before,selectorBefore,flag:process.argv.find(flag=>FLAGS.has(flag))||'MOUSE_665_NATIVE_WELCOME',nativeInputs:[],completed:false,physicalUserDeviceVerified:false};
  const until=async(check,label)=>{const end=Date.now()+12000;do{const value=await check();if(value)return value;await new Promise(r=>setTimeout(r,50));}while(Date.now()<end);throw Error('Welcome native fixture timeout: '+label);};
  if(process.platform==='darwin')app.focus({steal:true});if(gate.isMinimized())gate.restore();gate.show();gate.focus();gate.webContents.focus();
- await until(async()=>gate.isVisible()&&gate.isFocused()&&gate.webContents.isFocused()&&await js('document.hasFocus()&&globalThis.MouseWelcome?.isOpen()===true'),'focused welcome');
- await js('('+require('./mouse-633-smoke-helpers.cjs').installInputProbe.toString()+')()');
+ const language='[data-language="ru"]',helper=require('./mouse-645-account-smoke.cjs');
+ const focused=()=>gate.isVisible()&&!gate.isMinimized()&&gate.isFocused()&&gate.webContents.isFocused();
+ let presentation=null;
+ // open() exposes the static buttons before the onboarding state arrives.
+ // Only render() marks the current step and the selected locale.
+ const ready=async()=>{
+  if(!focused()||!await js('document.hasFocus()&&globalThis.MouseWelcome?.isOpen()===true'))return false;
+  if(before.languageChosen)return true;
+  if(!await js(`document.querySelector('[data-step="language"]')?.dataset.active==="true"&&document.querySelector('[data-language][aria-pressed="true"]')?.dataset.language===${JSON.stringify(before.locale)}`))return false;
+  const current=await helper.nativeClickPresentation({win:gate,selector:language,js});
+  if(!current.ready||!focused())return false;
+  presentation=current.state;return true;
+ };
+ const beforeLanguagePost=()=>{
+  const row=report.nativeInputs.at(-1),dom=row.delivery.beforeDOM;
+  assert.ok(focused()&&dom.focused===true&&dom.targetCurrent===true&&dom.visibility==='visible','Focused welcome target required');
+  assert.deepEqual(row.contentBounds,presentation.native.contentBounds);assert.deepEqual(gate.getContentBounds(),row.contentBounds);
+  assert.equal(row.zoom,presentation.native.zoom);assert.equal(gate.webContents.getZoomFactor(),row.zoom);
+  assert.deepEqual(dom.targetBounds,presentation.target);
+  assert.deepEqual(row.clientPoint,presentation.point);
+ };
  const nativeInput=process.platform==='win32'?require('./mouse-665-windows-input.cjs').createWindowsInput65():require('./mouse-native-menu.node');
- const click=selector=>require('./mouse-645-account-smoke.cjs').postNativeClick({selector,win:gate,nativeInput,js,until,ledger:report.nativeInputs});
+ const click=selector=>helper.postNativeClick({selector,win:gate,nativeInput,js,until,ledger:report.nativeInputs,
+  beforePost:selector===language?beforeLanguagePost:undefined});
  let release,reject,entered=null;const permit=new Promise((resolve,fail)=>{release=resolve;reject=fail;});permit.catch(()=>{});
  const previous=onboarding.onContinue;
  onboarding.onContinue=async value=>{entered=value;await permit;return previous(value);};
  try{
-  if(!before.languageChosen){await click('[data-language="ru"]');await click('[data-ob="language-next"]');await until(async()=>onboarding.state().languageChosen&&onboarding.state().locale==='ru'&&await js('!document.querySelector("[data-page=account]").hidden'),'persisted language and account page');}
+  await until(ready,'focused welcome');
+  await js('('+require('./mouse-633-smoke-helpers.cjs').installInputProbe.toString()+')()');
+  if(!before.languageChosen){await click(language);await click('[data-ob="language-next"]');await until(async()=>onboarding.state().languageChosen&&onboarding.state().locale==='ru'&&await js('!document.querySelector("[data-page=account]").hidden'),'persisted language and account page');}
   await click('[data-ob="dismiss"]');await until(()=>entered?.reason==='dismiss','ordinary welcome close');
   report.nonGateWebContents=webContents.getAllWebContents().filter(w=>w.id!==gate.webContents.id).length;
   assert.equal(report.nonGateWebContents,0,'No protected page exists before the actual native welcome action');
@@ -44,7 +66,18 @@ module.exports=async function welcome({app,gate,onboarding,profileContext}){
   report.action=entered.reason;report.completed=true;report.completedAt=Date.now();
   await writePrivateJSON(path.join(profileContext.base,'mouse-660-welcome-receipt.json'),report);
   console.log('MOUSE_660_WELCOME_NATIVE_PASS');release();return true;
- }catch(error){reject(error);throw error;}finally{onboarding.onContinue=previous;}
+ }catch(error){
+  try{
+   const row=report.nativeInputs.at(-1),delivery=row?.delivery,events=delivery?.afterDOM?.events;
+   const flag=value=>typeof value==='boolean'?value:null;
+   console.log('MOUSE_665_WINDOWS_WELCOME_FAILURE '+JSON.stringify({inputs:report.nativeInputs.length,
+    languagePresented:!!presentation,posted:flag(row?.posted),nativeEvents:delivery?.nativeEvents?.length??null,
+    windowFocused:flag(delivery?.afterNative?.windowFocused),documentFocused:flag(delivery?.afterDOM?.state?.focused),
+    targetCurrent:flag(delivery?.afterDOM?.state?.targetCurrent),
+    trustedHits:Array.isArray(events)?['mousedown','mouseup','click'].map(type=>events.some(e=>e.type===type&&e.trusted&&e.matches)):null}));
+  }catch{/* Preserve the original failure even if the passive trace is unavailable. */}
+  reject(error);throw error;
+ }finally{onboarding.onContinue=previous;}
 };
 module.exports.enabled=enabled;
 

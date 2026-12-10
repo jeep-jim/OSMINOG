@@ -1,0 +1,23 @@
+name: Mouse65 delayed welcome geometry (diagnostic only)
+on:
+  push:
+    branches: [mouse/windows65-welcome-geometry]
+permissions: {contents: read}
+jobs:
+  observe:
+    runs-on: windows-2022
+    timeout-minutes: 7
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with: {node-version: '22.23.5'}
+      - name: Run delayed fixture on the desktop welcome page (not a release gate)
+        shell: pwsh
+        run: |
+          $fixture = Join-Path $env:RUNNER_TEMP 'welcome'
+          npm install --prefix "$fixture" --ignore-scripts --package-lock=false --no-audit --no-fund playwright@1.62.1
+          if ($LASTEXITCODE -ne 0) {exit $LASTEXITCODE}
+          $env:PLAYWRIGHT_MODULE = Join-Path $fixture 'node_modules/playwright'
+          node tools/mouse665-delayed-welcome.cjs
