@@ -1,0 +1,205 @@
+{
+  "schema": "mouse-home65-test-publication-audit/v1",
+  "version": "6.0.65",
+  "versionCode": 665,
+  "releaseMode": "test",
+  "applicationId": "black.mouse.home",
+  "apk": {
+    "filename": "Mouse-Home-6.0.65-Android.apk",
+    "size": 261249930,
+    "sha256": "7b668f1d5d809dd28fd6d64a444e737be9e5a7713944e029259d9e3e0ff87d8b",
+    "signerSha256": "d0f552cda0525bb67de53c8dabd5452f3ad84afe5f0bc2746d506f310f4497bf",
+    "unsignedSha256": "0812fc33bc976ed6425e4feadea983d5dc5b4abc4faf5114aa499aa772344904",
+    "payloadUnchangedAfterSigning": true
+  },
+  "source": {
+    "commit": "ee0f424322846c6dd6cb3705e230f5373b63b341",
+    "id": 48531461610,
+    "attempt": 1,
+    "url": "https://github.com/jeep-jim/OSMINOG/actions/runs/48531461610",
+    "conclusion": "success",
+    "artifacts": [
+      {
+        "name": "mouse-home65-test-native-1",
+        "id": 16400935648,
+        "size_in_bytes": 4408439,
+        "digest": "sha256:fb756003ad781c815e5f6044c7ca51310d67bf33759b5ebbcf8971bca5837bad"
+      },
+      {
+        "name": "mouse-home65-test-apks",
+        "id": 16400546265,
+        "size_in_bytes": 287736496,
+        "digest": "sha256:f393e78429a41286dd10d6809e085cb872e563b8a858935f2b87bc043823eec1"
+      },
+      {
+        "name": "mouse-home65-test-source-reports-1",
+        "id": 16399816876,
+        "size_in_bytes": 1512098,
+        "digest": "sha256:01c235ba0c1311ba3745faca8638aea423e06c82431b4dc4bc0efd63f761cd1e"
+      },
+      {
+        "name": "mouse-home65-test-unsigned",
+        "id": 16399762130,
+        "size_in_bytes": 259884653,
+        "digest": "sha256:93cbd24c7bcad7ae087ac4cad537ce80a2e50f2206b1608c209d5a8fa9184c52"
+      }
+    ]
+  },
+  "preparation": {
+    "commit": "04d1dade56a76566df11f215bc931c411b17636b",
+    "id": 48534458186,
+    "attempt": 1,
+    "url": "https://github.com/jeep-jim/OSMINOG-Releases/actions/runs/48534458186",
+    "conclusion": "success",
+    "artifacts": [
+      {
+        "name": "mouse-home65-signed-preflight-1",
+        "id": 16401541262,
+        "size_in_bytes": 274082777,
+        "digest": "sha256:e988f5fc5f51c15b058585aaa8ac3f676d513053ed74eab38ee52efd98e87292"
+      }
+    ]
+  },
+  "publication": {
+    "commit": "d75978250047c9a231f6f536c9f986d677e3df4c",
+    "id": 48537658198,
+    "attempt": 1,
+    "url": "https://github.com/jeep-jim/OSMINOG-Releases/actions/runs/48537658198",
+    "conclusion": "success",
+    "artifacts": [
+      {
+        "name": "mouse-home65-test-update-button-1",
+        "id": 16403012573,
+        "size_in_bytes": 3904543,
+        "digest": "sha256:e80f06ce151c3fc787833975a23beaf45e2a2bf566a73d2916298989ae767029"
+      },
+      {
+        "name": "mouse-home65-test-publisher-1",
+        "id": 16401592068,
+        "size_in_bytes": 283710022,
+        "digest": "sha256:d3f8f81f5e202ec4f444a3148aede936c4f37ac1f5797d7023fd4374bc4d6638"
+      }
+    ]
+  },
+  "interface": {
+    "privateStart": {
+      "mascotBounds": [
+        417,
+        933,
+        664,
+        1269
+      ],
+      "searchBounds": [
+        326,
+        1332,
+        987,
+        1458
+      ]
+    },
+    "cases": [
+      "home-primary-actions",
+      "horizontal-room-swipe",
+      "vertical-overflow-in-main-grid",
+      "settings-one-root-and-back",
+      "direct-account-entry",
+      "site-theme-and-viewport",
+      "page-controls-follow-real-scroll",
+      "page-menu-current-site-only",
+      "existing-site-follows-global-light",
+      "private-visit-not-persisted",
+      "last-private-close-isolates-next-session"
+    ],
+    "viewChanges": [
+      {
+        "viewBounds": [
+          0,
+          128,
+          1080,
+          2127
+        ],
+        "controlsBounds": [
+          0,
+          2127,
+          1080,
+          2274
+        ],
+        "bodyBrightness": 25.333333333333332,
+        "id": "site-theme-and-viewport",
+        "passed": true
+      },
+      {
+        "input": "UiDevice.swipe",
+        "reverseWhileHeld": true,
+        "reverseTravelPx": 42,
+        "shownHeight": 1999,
+        "hiddenHeight": 2146,
+        "id": "page-controls-follow-real-scroll",
+        "passed": true
+      }
+    ],
+    "refreshCases": 7,
+    "filterVisits": 12,
+    "filterAssetSHA256": {
+      "adapter.js": "ea734b36721d5a27e4cf4de28c38eddbb7e66fdf6bf21d706952bad660d03551",
+      "background.js": "5c7ccf71237268d75a8713c7581f8c1bd9e1ea2f919074d6dedbd217cda298d5",
+      "easylist.txt": "bca770b29edb08af4f6680431cc20823bdf13446e8f43b4c24b2c9bb381e6c25",
+      "list-manifest.json": "93e039aaa0f0caf94320d862e30f7b5209d11d0cda64f561dbabee8d2fb04b2d",
+      "manifest.json": "230e5393035c3e41a24e97e4f7bc387845a00227dfcd2663fb8687178c8e7dd7",
+      "matcher.js": "4b85b72d02d6395a004d6dc9ec978a6ce673422bc9f15f8c416da3b7f019e232",
+      "provenance.json": "44a9b06057fdc0e6fef8862d19114b0594c11093d05b7baa0af6ad4f4bb2f5ba",
+      "ruadlist.txt": "7e23435e9380b15159e4a165ce5b4c472090919187f7a8b1b307979c10c9bddb"
+    }
+  },
+  "upgrade": {
+    "actualSigned64To65UpgradeVerified": true,
+    "cookiePreserved": true,
+    "twoWindowIdsPreserved": true,
+    "twoWindowUrlsPreserved": true,
+    "localStoragePreserved": true,
+    "bookmarkPreserved": true,
+    "uidPreserved": true,
+    "languagePreserved": true,
+    "themePreserved": true
+  },
+  "channel": {
+    "commit": "011383c80bd49d27c66e035f9352aa15f274e446",
+    "expectedParent": "df24b05715bda253f8b2179030c68e1380b566aa",
+    "onlyChangedPath": "channels/mouse/home-android.json",
+    "allOtherLeavesPreserved": true
+  },
+  "publicUpdateButton": {
+    "inAppUpdaterUsed": true,
+    "actualSettingsCheck": true,
+    "actualSettingsDownload": true,
+    "actualSystemConfirmation": true,
+    "exactInstalledCandidateVerified": true,
+    "sameSigner": true,
+    "uidPreserved": true,
+    "languagePreserved": true,
+    "themePreserved": true,
+    "packageReplacedBySystemInstaller": true,
+    "installedUpdaterReadback665": true,
+    "uidBefore": 10150,
+    "uidAfter": 10150,
+    "installedCandidate": {
+      "size": 261249930,
+      "sha256": "7b668f1d5d809dd28fd6d64a444e737be9e5a7713944e029259d9e3e0ff87d8b"
+    }
+  },
+  "physicalPhoneVerified": false,
+  "liveYouTubeShortsVerified": false,
+  "productionQualified": false,
+  "publicReadback": {
+    "valid": true,
+    "feedBlob": "54b15fffd0685c936efd98b90dd26ff718921a33",
+    "version": "6.0.65",
+    "code": 665,
+    "releaseId": 476583852,
+    "apk": 860125534,
+    "sha": "sha256:7b668f1d5d809dd28fd6d64a444e737be9e5a7713944e029259d9e3e0ff87d8b",
+    "size": 261249930,
+    "mode": "test",
+    "source": "ee0f424322846c6dd6cb3705e230f5373b63b341",
+    "signer": "d0f552cda0525bb67de53c8dabd5452f3ad84afe5f0bc2746d506f310f4497bf"
+  }
+}
