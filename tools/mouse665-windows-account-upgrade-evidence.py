@@ -16,6 +16,7 @@ BASELINE = {'name': 'Mouse-Browser-6.0.56-Windows-x64.exe', 'tag': 'mouse-window
             'sha256': 'baa29c268f0dbe51eea00318dfb4e0529e042a2eae4e6173e0d4f88013fafb3a',
             'source': 'c258f519821f5d3240463145c27f5c893dbf83a2'}
 SOURCES = ('tools/mouse665-windows-account-upgrade.cjs', 'tools/mouse665-windows-account-upgrade.py', 'tools/mouse665-windows-account-upgrade-evidence.py',
+           'tools/mouse665-windows-profile-upgrade.cjs', 'desktop/mouse-665-windows-owner-avatar.cjs',
            'tools/test_mouse665_windows_account_upgrade.py', 'tools/mouse665-windows-owner-fixture.cjs', 'tools/mouse665-windows-upgrade.py',
            'desktop/mouse-account-client.cjs', 'desktop/mouse-profile-context.cjs', 'desktop/mouse-main.cjs',
            'desktop/mouse-password-vault.cjs', 'desktop/mouse-password-manager.cjs', 'desktop/mouse-password-device-store.cjs',
@@ -166,6 +167,69 @@ def no_secrets(value):
             no_secrets(item)
 
 
+def verify_avatar(new):
+    """Bind the one main-process Skip to the signed-read process and the cold, offline owner."""
+    rows = new.get('initialAvatars')
+    need(type(rows) is list and len(rows) == 1 and type(rows[0]) is dict, 'one signed-read avatar receipt required')
+    row, pid = rows[0], new['process']['pid']
+    need(new['process']['label'] == 'signed-read' and type(row.get('schema')) is int and row['schema'] == 1
+         and row.get('version') == '6.0.65' and type(row.get('pid')) is int and row['pid'] == pid
+         and row.get('method') == 'installed User32 first-run Skip' and row.get('performed') is True
+         and row.get('complete') is True and row.get('mainCompleted') is True, 'installed65 avatar startup not completed')
+    need(all(type(row.get(key)) is int for key in ('startedAt', 'deadlineAt', 'completedAt'))
+         and row['deadlineAt'] == row['startedAt'] + 20000 and row['completedAt'] < row['deadlineAt']
+         and new['process']['observedAt'] <= row['startedAt'] <= row['completedAt'] <= new['coldAt'],
+         'avatar wait must complete within its original deadline before cold acceptance')
+    native = row.get('native')
+    need(type(native) is dict and type(native.get('schema')) is int and native['schema'] == 1
+         and native.get('version') == '6.0.65' and type(native.get('pid')) is int and native['pid'] == pid
+         and native.get('fixtureOnly') is True and native.get('packaged') is True
+         and native.get('physicalUserDeviceVerified') is False and native.get('passed') is True,
+         'native avatar receipt is not from the installed signed-read process')
+
+    # JSON equality must distinguish booleans from integers, including nested selector fields.
+    def exact(a, b):
+        return json.dumps(a, sort_keys=True, allow_nan=False) == json.dumps(b, sort_keys=True, allow_nan=False)
+
+    before, after = native.get('before'), native.get('after')
+    need(type(before) is dict and type(after) is dict and before.get('avatarChoicePending') is True
+         and after.get('avatarChoicePending') is False and exact(before, {**after, 'avatarChoicePending': True})
+         and SHA.fullmatch(before.get('nameSha256', '')) and 'avatarSha256' in before and before['avatarSha256'] is None,
+         'native Skip must preserve the profile and change only the pending choice')
+    selection = native.get('selectorBefore')
+    need(type(selection) is dict and exact(selection, native.get('selectorAfter'))
+         and type(selection.get('accountId')) is int and selection['accountId'] == new['account']['accountId']
+         and type(selection.get('v')) is int and selection['v'] == new['selector']['version'],
+         'avatar Skip changed the active profile selector or selected another owner')
+    inputs = native.get('nativeInputs')
+    selector = '#mouse-avatar-picker .avatar-picker-footer [data-avatar-action="cancel"]'
+    need(type(inputs) is list and len(inputs) == 1 and type(inputs[0]) is dict, 'exactly one native avatar action required')
+    click = inputs[0]
+    need(type(click.get('pid')) is int and click['pid'] == pid and click.get('source') == 'User32'
+         and click.get('action') == 'click' and click.get('posted') is True and click.get('selector') == selector
+         and type(click.get('events')) is list and all(type(event) is dict for event in click['events']),
+         'one posted User32 Skip from the signed-read process required')
+    events = [event for event in click['events'] if event.get('type') == 'click']
+    need(len(events) == 1 and events[0].get('trusted') is True and events[0].get('matches') is True
+         and events[0].get('selector') == selector, 'exactly one trusted event at the installed Skip control required')
+    # Main can complete its own startup input before the driver attaches and starts its wait.
+    times = (click.get('at'), events[0].get('at'), click.get('observedAt'))
+    need(all(type(at) is int for at in times) and new['startedAt'] <= times[0] <= times[1] <= times[2] <= row['completedAt'],
+         'native avatar input must occur during this installed launch')
+    state = row.get('after')
+    need(type(state) is dict and type(state.get('profile')) is dict
+         and state['profile'].get('avatarChoicePending') is False and state['profile'].get('avatarPresent') is False
+         and SHA.fullmatch(state['profile'].get('preservedSha256', ''))
+         and exact(state.get('picker'), {'present': True, 'open': False, 'modal': False, 'cancelReady': False}),
+         'signed-read avatar prompt did not persist and close')
+
+
+def verify_avatar_log(text, pid):
+    passed, complete = 'MOUSE_660_AVATAR_PROMPT_NATIVE_PASS', 'MOUSE_665_WINDOWS_AVATAR_STARTUP_COMPLETE'
+    markers = [line for line in text.splitlines() if line.startswith((passed, complete))]
+    need(markers == [passed, complete + ' ' + str(pid)], 'missing, duplicate or mismatched installed avatar lifecycle markers')
+
+
 def verify_facts(summary, old, new, fixture, binding, execution):
     for expected in (binding, execution):
         need(set(expected) == {'sha', 'runId', 'attempt'} and re.fullmatch(r'[a-f0-9]{40}', expected.get('sha', ''))
@@ -200,6 +264,7 @@ def verify_facts(summary, old, new, fixture, binding, execution):
     account(old['account'], owner); account(new['account'], owner); account(new['accountAfter'], owner)
     need(windows_path(old['directory']) == windows_path(new['directory']) == windows_path(ntpath.join(old['profileBase'], 'mouse-accounts', str(owner))) and windows_path(old['profileBase']) == windows_path(new['profileBase']), 'signed-in56 storage directory moved')
     need(old['selector']['accountId'] == new['selector']['accountId'] == owner and old['selector']['version'] in (1, 2, 3), 'real predecessor account selector missing')
+    verify_avatar(new)
     for raw in (old, new):
         need(raw.get('vaultBefore') == {'configured': True, 'accountBound': True, 'accountId': owner, 'unlocked': False}, 'existing account vault did not start locked')
         for key in ('primaryBefore', 'primaryClosed'):
@@ -256,6 +321,8 @@ def verify(output, package, tree, binding, execution):
     for name in ('account-upgrade56-signed-write-app.log', 'account-upgrade65-signed-read-app.log'):
         text = (output / name).read_text(encoding='utf-8', errors='replace')
         need('MOUSE_EXIT_SAVED' in text and 'MOUSE_APP_QUIT' in text, 'real native lifecycle markers missing')
+        if name == 'account-upgrade65-signed-read-app.log':
+            verify_avatar_log(text, new['process']['pid'])
     verify_facts(summary, old, new, fixture, binding, execution)
     verify_kernel_records(output, summary, old, new, binding, execution)
     spec = importlib.util.spec_from_file_location('mouse665_windows_signed_package', tree / 'tools/mouse665-windows-common.py')

@@ -103,8 +103,8 @@ def dialog_observation(value, entry, kernel, main_hwnd, start, end, modal=True):
         for button in buttons:
             need(isinstance(button, dict) and handle(button.get('handle')) and button['handle'] not in handles
                  and button.get('window') == dialog['hwnd'] and type(button.get('pid')) is int and button['pid'] == pid
-                 and button.get('enabled') is True and type(button.get('controlId')) is int and button['controlId'] > 0
-                 and button['controlId'] not in controls and type(button.get('defaultButton')) is bool
+                 and button.get('enabled') is True and type(button.get('controlId')) is int and button['controlId'] >= 0
+                 and (button['controlId'] == 0 or button['controlId'] not in controls) and type(button.get('defaultButton')) is bool
                  and isinstance(button.get('title'), str) and physical_rectangle(button.get('bounds')),
                  'native confirmation control is foreign, disabled or malformed')
             handles.add(button['handle']); controls.add(button['controlId'])
@@ -114,9 +114,23 @@ def dialog_observation(value, entry, kernel, main_hwnd, start, end, modal=True):
         cancel = [button for button in buttons if button['title'] == CANCEL]
         restore = [button for button in buttons if button['title'] == RESTORE]
         need(len(cancel) == len(restore) == 1 and cancel[0]['defaultButton'] is True and restore[0]['defaultButton'] is False
-             and type(dialog.get('defaultResult')) is int and dialog['defaultResult'] >> 16 == 0x534B
-             and dialog['defaultResult'] & 0xFFFF == cancel[0]['controlId'],
+             and type(dialog.get('defaultResult')) is int and dialog['defaultResult'] >> 16 == 0x534B,
              'Cancel must be the observed Windows default and Restore a separate explicit native button')
+        if 0 in controls:
+            # Re-evaluate the raw desktop observations, independently of the
+            # driver's computed defaultButton value. Neither ID alone is usable.
+            need(len(buttons) == 2 and controls == {0} and dialog['defaultResult'] == 0x534B0001,
+                 'only the two measured zero-ID TaskDialog controls are supported')
+            for b in buttons:
+                style, code = b.get('buttonStyle'), b.get('dialogCode')
+                need(type(style) is int and 0 < style <= 0xffffffff and type(code) is int and 0 <= code <= 0xffff
+                     and type(b.get('windowId')) is int and b['windowId'] == 0
+                     and type(b.get('controlError')) is int and b['controlError'] == 0
+                     and style & 0x58000000 == 0x50000000 and code & 0x2000
+                     and (style & 15, code & 0x30) == ((1, 0x10) if b['title'] == CANCEL else (0, 0x20)),
+                     'TaskDialog control identity or default role differs from its displayed decision')
+        else:
+            need(dialog['defaultResult'] & 0xFFFF == cancel[0]['controlId'], 'native default differs from Cancel')
     else:
         need(dialog is None, 'Cancel did not close its real native confirmation')
     order = value.get('zOrder', {})

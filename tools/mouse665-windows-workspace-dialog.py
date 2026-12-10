@@ -62,13 +62,26 @@ def ready(value, pid, main_hwnd):
     restore = [button for button in buttons if button.get('title') == RESTORE]
     need(len(cancel) == len(restore) == 1 and cancel[0].get('defaultButton') is True and restore[0].get('defaultButton') is False,
          'Cancel must remain the actual default and Restore a separate explicit native button')
-    need(type(dialog.get('defaultResult')) is int and dialog['defaultResult'] >> 16 == 0x534B
-         and dialog['defaultResult'] & 0xFFFF == cancel[0].get('controlId'), 'native default-button result differs from the observed Cancel control')
+    zero_ids = any(b.get('controlId') == 0 for b in buttons)
+    need(len({b['handle'] for b in buttons}) == len(buttons), 'duplicate native button HWND')
+    if zero_ids:
+        need(len(buttons) == 2 and type(dialog.get('defaultResult')) is int and dialog['defaultResult'] == 0x534B0001,
+             'expected the measured default response from the two-button native TaskDialog')
+        for b, kind, role in ((cancel[0], 1, 0x2010), (restore[0], 0, 0x2020)):
+            need(all(type(b.get(key)) is int and b[key] == 0 for key in ('controlId', 'controlError', 'windowId'))
+                 and type(b.get('buttonStyle')) is int and 0 < b['buttonStyle'] <= 0xFFFFFFFF
+                 and b['buttonStyle'] & 0x5800000F == 0x50000000 | kind
+                 and type(b.get('dialogCode')) is int and 0 <= b['dialogCode'] <= 65535
+                 and b['dialogCode'] & 0x2030 == role, 'ambiguous or inconsistent native TaskDialog button')
+    else:
+        need(len({b['controlId'] for b in buttons}) == len(buttons) and type(dialog.get('defaultResult')) is int
+             and dialog['defaultResult'] >> 16 == 0x534B and dialog['defaultResult'] & 0xFFFF == cancel[0].get('controlId'),
+             'native default-button result differs from the observed Cancel control')
     for button in buttons:
         box = button.get('bounds', {})
         need(handle(button.get('handle')) and button.get('window') == dialog['hwnd'] and type(button.get('pid')) is int
              and button['pid'] == pid and button.get('enabled') is True and type(button.get('controlId')) is int
-             and button['controlId'] > 0 and type(button.get('defaultButton')) is bool
+             and (zero_ids or button['controlId'] > 0) and type(button.get('defaultButton')) is bool
              and set(box) == {'x', 'y', 'width', 'height'} and all(type(number) is int for number in box.values())
              and min(box['width'], box['height']) > 0, 'native confirmation control is foreign, disabled or malformed')
     return dialog
@@ -137,6 +150,7 @@ class NativeDialog:
             'GetClientRect': ([wintypes.HWND, ctypes.POINTER(wintypes.RECT)], wintypes.BOOL),
             'ClientToScreen': ([wintypes.HWND, ctypes.POINTER(wintypes.POINT)], wintypes.BOOL),
             'GetDlgCtrlID': ([wintypes.HWND], ctypes.c_int),
+            'GetWindowLongW': ([wintypes.HWND, ctypes.c_int], ctypes.c_long),
             'SendMessageTimeoutW': ([wintypes.HWND, wintypes.UINT, wintypes.WPARAM, wintypes.LPARAM,
                                     wintypes.UINT, wintypes.UINT, ctypes.POINTER(ctypes.c_size_t)], ctypes.c_ssize_t),
             'SetCursorPos': ([ctypes.c_int, ctypes.c_int], wintypes.BOOL),
@@ -199,9 +213,38 @@ class NativeDialog:
             buttons = []
             for button in self.driver.native_dialog_buttons(api, pid):
                 if button['window'] != hwnd: continue
-                control_id = api.GetDlgCtrlID(button['handle'])
-                buttons.append({'handle': str(button['handle']), 'window': str(hwnd), 'pid': pid, 'title': button['title'],
-                                'controlId': control_id, 'defaultButton': result.value >> 16 == 0x534B and result.value & 0xFFFF == control_id,
+                handle = button['handle']
+                ctypes.set_last_error(0)
+                control_id = api.GetDlgCtrlID(handle)
+                error = ctypes.get_last_error()
+                extra = {}
+                default = result.value >> 16 == 0x534B and result.value & 0xFFFF == control_id
+                if control_id == 0:
+                    # Windows TaskDialog can give both Button HWNDs ID 0, even
+                    # when the caller supplied positive distinct IDs. Keep the
+                    # error, raw GWL_ID, style and WM_GETDLGCODE independently.
+                    ctypes.set_last_error(0)
+                    window_id = api.GetWindowLongW(handle, -12)
+                    need(not ctypes.get_last_error(), 'cannot read native Button ID')
+                    style = api.GetWindowLongW(handle, -16) & 0xFFFFFFFF
+                    code = ctypes.c_size_t()
+                    need(api.SendMessageTimeoutW(handle, 0x0087, 0, 0, 3, 1000, ctypes.byref(code)),
+                         'cannot obtain actual native dialog role')
+                    # GetWindowTextW is not a cross-process control text API.
+                    # Read only this owned Button, never infer its caption from
+                    # a position, control ID, or the action we want to perform.
+                    label, count = ctypes.create_unicode_buffer(128), ctypes.c_size_t()
+                    need(api.SendMessageTimeoutW(handle, 0x000D, len(label), ctypes.addressof(label), 3, 500, ctypes.byref(count))
+                         and 0 < count.value == len(label.value) < len(label) - 1,
+                         'native TaskDialog control label is missing or truncated')
+                    label_text = label.value.replace('&', '')
+                    need(label_text in (CANCEL, RESTORE) and button['title'] in ('', label_text),
+                         'native TaskDialog control label differs')
+                    button['title'] = label_text
+                    extra = dict(controlError=error, windowId=window_id, buttonStyle=style, dialogCode=code.value)
+                    default = code.value & 0x2030 == 0x2010 and style & 15 == 1
+                buttons.append({'handle': str(handle), 'window': str(hwnd), 'pid': pid, 'title': button['title'],
+                                'controlId': control_id, 'defaultButton': default, **extra,
                                 'enabled': button['enabled'], 'bounds': button['bounds']})
             dialog = {'hwnd': str(hwnd), 'ownerHwnd': str(api.GetAncestor(hwnd, 3) or 0), 'foreground': str(api.GetForegroundWindow() or 0),
                       'className': '#32770', 'bounds': dict(zip(('x', 'y', 'width', 'height'), window['bounds'])),

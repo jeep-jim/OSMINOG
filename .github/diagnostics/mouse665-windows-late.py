@@ -63,6 +63,17 @@ def main():
         summary['stage'] = 'install'
         common.write(receipt, summary)
         summary['installation'] = retained.install(package, root / 'Установленный Mouse', env, output / 'install.log')
+        # Reproduce the actual consecutive feature order that failed in the
+        # full Windows job; a standalone tools launch could not exhibit it.
+        if args.phase == 'tools':
+            summary['stage'] = 'connections'
+            common.write(receipt, summary)
+            summary['connections'] = common.run_command([
+                sys.executable, tree / 'tools' / 'mouse665-windows-connections-evidence.py',
+                '--executable', summary['installation']['executable'], '--package', package,
+                '--source-tree', tree, '--source', binding['sha'], '--run', binding['runId'],
+                '--attempt', binding['attempt'], '--output', output / 'connections'],
+                output, env, output / 'connections-driver.log', 600, 'MOUSE_665_WINDOWS_CONNECTIONS_PASS')
         summary['stage'] = args.phase
         common.write(receipt, summary)
         destination = output / args.phase

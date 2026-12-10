@@ -88,7 +88,7 @@ jobs:
       max-parallel: 3
       matrix:
         # Prove post-exit owner inventory and the separate signed-in migration on isolated installations.
-        phase: [owner, account-upgrade]
+        phase: [owner, account-upgrade, tools]
     runs-on: windows-2022
     timeout-minutes: 40
     defaults:
@@ -115,7 +115,7 @@ jobs:
         artifact-ids: ${{ needs.diagnostic-package.outputs.installer }}
         merge-multiple: true
         path: ${{ runner.temp }}/late-package
-    - name: Check bytes and exercise one installed feature on an isolated runner
+    - name: Check exact bytes and exercise the isolated installed scenarios
       env:
         PHASE: ${{ matrix.phase }}
         EXPECTED_SHA: ${{ needs.diagnostic-package.outputs.sha }}

@@ -5,6 +5,7 @@
 // input is explicitly distinct from the separate native User32 owner gate.
 const assert=require('node:assert/strict'),fs=require('node:fs/promises'),sync=require('node:fs'),path=require('node:path');
 const cp=require('node:child_process'),net=require('node:net'),crypto=require('node:crypto');
+const {avatarStartupMonitor,validateAvatarPrompt}=require('./mouse665-windows-profile-upgrade.cjs');
 const appearanceUpgrade=require('./mouse665-windows-appearance-upgrade.cjs');
 const sha=bytes=>crypto.createHash('sha256').update(bytes).digest('hex');
 const sleep=ms=>new Promise(resolve=>setTimeout(resolve,ms));
@@ -86,6 +87,27 @@ async function settleAccountAvatar({read,click,until,receipt,now=Date.now}){
  },'initial account avatar Skip persists and closes',20000,deadline);
  receipt.complete=true;receipt.completedAt=now();return receipt;
 }
+// The installed fixture owns the single User32 Skip. CDP only observes it.
+// Attach the marker monitor at spawn: the click may predate CDP attachment.
+async function observeSignedAvatar({session,profile,read,receipt,wait=until,now=Date.now}){
+ const {pid}=receipt,startedAt=now(),deadlineAt=startedAt+20000;
+ assert.equal(session.label,'signed-read');assert.equal(session.child.pid,pid);
+ Object.assign(receipt,{schema:1,method:'installed User32 first-run Skip',startedAt,deadlineAt,performed:false,complete:false});
+ await wait(()=>!session.closed&&session.avatarStartup.completed(),'installed signed-in avatar startup marker',20000,deadlineAt);
+ receipt.mainCompleted=true;
+ const file=path.join(profile,'mouse-660-avatar-prompt-'+pid+'.json');
+ const stat=await fs.lstat(file);
+ assert.ok(stat.isFile()&&!stat.isSymbolicLink()&&stat.nlink===1&&stat.size>0&&stat.size<=1024*1024);
+ const raw=await fs.readFile(file);assert.equal(raw.length,stat.size);
+ receipt.native=validateAvatarPrompt(JSON.parse(raw),pid);
+ receipt.performed=true;
+ receipt.after=await read();
+ assert.equal(receipt.after.profile.avatarChoicePending,false);assert.equal(receipt.after.profile.avatarPresent,false);
+ assert.deepEqual(receipt.after.picker,{present:true,open:false,modal:false,cancelReady:false});
+ assert.deepEqual(await read(),receipt.after,'Closed signed-in avatar state must remain stable');
+ receipt.completedAt=now();assert.ok(!session.closed&&receipt.completedAt<deadlineAt);
+ receipt.complete=true;return receipt;
+}
 function slimRooms(value){return{active:value.active,items:value.items.map(row=>({id:row.id,name:row.name,tree:row.tree,slots:row.slots,aiOpen:row.aiOpen,aiId:row.aiId,tabs:row.tabs.map(tab=>({id:tab.id,url:tab.url,lane:tab.lane,placed:tab.placed}))}))};}
 function sameDocuments(before,after){assert.deepEqual(after.map(({targetId,timeOrigin,...value})=>value),before.map(({targetId,timeOrigin,...value})=>value));}
 function sameLiveDocuments(before,after){assert.deepEqual(after,before);}
@@ -138,7 +160,9 @@ async function main(){
  const launch=async label=>{
   const logName='account-upgrade'+input.version.split('.').at(-1)+'-'+label+'-app.log',log=sync.createWriteStream(path.join(input.output,logName),{flags:'wx'});
   const child=cp.spawn(input.executable,['--remote-debugging-port='+port,'--remote-debugging-address=127.0.0.1'],{env,stdio:['ignore','pipe','pipe']});child.stdout.pipe(log,{end:false});child.stderr.pipe(log,{end:false});
-  const row={label,child,log,logName,closed:false};row.exited=new Promise((resolve,reject)=>{child.once('error',reject);child.once('exit',(code,signal)=>{row.closed=true;row.exit={code,signal};resolve(row.exit);});});sessions.push(row);live=await attach(child.pid,label);row.observation=live;return row;
+  const row={label,child,log,logName,closed:false};
+  if(label==='signed-read')row.avatarStartup=avatarStartupMonitor(child);
+  row.exited=new Promise((resolve,reject)=>{child.once('error',reject);child.once('exit',(code,signal)=>{row.closed=true;row.exit={code,signal};resolve(row.exit);});});sessions.push(row);live=await attach(child.pid,label);row.observation=live;return row;
  };
  const waitExit=async row=>{let timer;const value=await Promise.race([row.exited,new Promise((_,reject)=>{timer=setTimeout(()=>reject(Error('Native installed lifecycle did not exit')),25000);})]).finally(()=>clearTimeout(timer));assert.deepEqual(value,{code:0,signal:null});await witnessedExit(row.observation);return value;};
  const quit=async shell=>{await evaluate(shell,'MouseNative.window("quit")').catch(error=>{if(!/closed|redacted/i.test(error.message))throw error;});};
@@ -153,12 +177,8 @@ async function main(){
    try{receipt.pickerPresent=await evaluate(live.shell,'!!document.querySelector("#mouse-avatar-picker")');assert.equal(receipt.pickerPresent,false);receipt.method="published56 picker absence observation";receipt.performed=false;receipt.complete=true;return receipt;}finally{await save();}
   }
   assert.equal(input.version,"6.0.65");
-  const skip=async selector=>{
-   await evaluate(live.shell,'(()=>{globalThis.__mouse665AvatarSkip=[];const selector='+JSON.stringify(selector)+';globalThis.__mouse665AvatarSkipListener=e=>{if(e.target.closest?.(selector))__mouse665AvatarSkip.push({type:e.type,trusted:e.isTrusted,selector});};document.addEventListener("click",__mouse665AvatarSkipListener,true);return true;})()');
-   try{await click(live.shell,selector);return await evaluate(live.shell,'globalThis.__mouse665AvatarSkip');}
-   finally{await evaluate(live.shell,'document.removeEventListener("click",__mouse665AvatarSkipListener,true);delete globalThis.__mouse665AvatarSkipListener;delete globalThis.__mouse665AvatarSkip;true');}
-  };
-  try{return await settleAccountAvatar({read:async()=>accountAvatarObservation(await evaluate(live.shell,'('+accountAvatarState.toString()+')()')),click:skip,until,receipt});}
+  try{return await observeSignedAvatar({session:sessions.at(-1),profile:input.profile,receipt,
+   read:async()=>accountAvatarObservation(await evaluate(live.shell,'('+accountAvatarState.toString()+')()'))});}
   finally{await save();}
  };
  const account=async()=>slimAccount(await evaluate(live.shell,'MouseNative.account("state")'));
@@ -254,5 +274,5 @@ async function main(){
   // Failure cleanup uses those identities; it never selects a process by PID alone.
  }
 }
-module.exports={names,slimAccount,slimRooms,sameDocuments,sameLiveDocuments,primaryFact,registrationExpression,revealExpression,savePromptState,accountAvatarState,accountAvatarObservation,settleAccountAvatar};
+module.exports={names,slimAccount,slimRooms,sameDocuments,sameLiveDocuments,primaryFact,registrationExpression,revealExpression,savePromptState,accountAvatarState,accountAvatarObservation,settleAccountAvatar,observeSignedAvatar};
 if(require.main===module)main().catch(error=>{console.error(error.name+': '+error.message);process.exitCode=1;});

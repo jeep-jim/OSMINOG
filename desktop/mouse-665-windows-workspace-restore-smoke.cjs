@@ -161,9 +161,29 @@ function assertDialogObservation(value,{pid,mainHwnd,creation,executable,modal=t
  if(!modal){assert.equal(value.dialog,null);return value;}
  const dialog=value.dialog;assert.ok(dialog&&hwnd(dialog.hwnd));assert.equal(dialog.ownerHwnd,mainHwnd);assert.equal(dialog.foreground,dialog.hwnd);assert.equal(dialog.className,'#32770');rectangle(dialog.bounds,true);
  assert.ok(Array.isArray(dialog.buttons)&&dialog.buttons.length>=2&&dialog.buttons.length<=8);assert.ok(Number.isSafeInteger(dialog.defaultResult)&&dialog.defaultResult>=0&&dialog.defaultResult<=0xffffffff);assert.equal(dialog.defaultResult>>>16,0x534b);
- const controls=new Set();for(const button of dialog.buttons){assert.ok(hwnd(button.handle)&&!controls.has(button.handle));controls.add(button.handle);assert.equal(button.window,dialog.hwnd);assert.equal(button.pid,pid);assert.equal(button.enabled,true);assert.ok(Number.isSafeInteger(button.controlId)&&button.controlId>0);assert.equal(typeof button.defaultButton,'boolean');rectangle(button.bounds,true);assert.equal(typeof button.title,'string');}
+ const zeroIds=dialog.buttons.length===2&&dialog.buttons.every(button=>button.controlId===0);
+ const handles=new Set(),controls=new Set();
+ for(const button of dialog.buttons){
+  assert.ok(hwnd(button.handle)&&!handles.has(button.handle));handles.add(button.handle);
+  assert.equal(button.window,dialog.hwnd);assert.equal(button.pid,pid);assert.equal(button.enabled,true);
+  assert.equal(typeof button.defaultButton,'boolean');rectangle(button.bounds,true);assert.equal(typeof button.title,'string');
+  if(!zeroIds){assert.ok(Number.isSafeInteger(button.controlId)&&button.controlId>0&&!controls.has(button.controlId));controls.add(button.controlId);}
+ }
  const cancel=dialog.buttons.filter(button=>button.title==='Отмена'),restore=dialog.buttons.filter(button=>button.title==='Восстановить и перезапустить');assert.equal(cancel.length,1);assert.equal(restore.length,1);
- assert.equal(cancel[0].defaultButton,true);assert.equal(restore[0].defaultButton,false);assert.equal(dialog.defaultResult&0xffff,cancel[0].controlId);return value;
+ assert.equal(cancel[0].defaultButton,true);assert.equal(restore[0].defaultButton,false);
+ if(zeroIds){
+  // A native TaskDialog can expose two zero child IDs. Require both independent button roles.
+  assert.equal(dialog.defaultResult,0x534b0001);
+  for(const [button,type,code] of [[cancel[0],1,0x2010],[restore[0],0,0x2020]]){
+   assert.equal(button.controlError,0);assert.equal(button.windowId,0);
+   assert.ok(Number.isSafeInteger(button.buttonStyle)&&button.buttonStyle>0&&button.buttonStyle<=0xffffffff);
+   assert.equal(button.buttonStyle&0x58000000,0x50000000); // WS_VISIBLE | WS_CHILD, without WS_DISABLED
+   assert.equal(button.buttonStyle&0xf,type);
+   assert.ok(Number.isSafeInteger(button.dialogCode)&&button.dialogCode>=0&&button.dialogCode<=0xffff);
+   assert.equal(button.dialogCode&0x2030,code); // DLGC_BUTTON with exactly one default/non-default role
+  }
+ }else assert.equal(dialog.defaultResult&0xffff,cancel[0].controlId);
+ return value;
 }
 function validateDialogClick(value,expected,chosen,identity){
  assertDialogObservation(expected,{...identity,modal:true});assert.equal(value?.schema,1);assert.equal(value.source,DIALOG_CLICK_SOURCE);assert.equal(value.pid,identity.pid);assert.equal(value.mainHwnd,identity.mainHwnd);
@@ -211,7 +231,24 @@ function createNativeDialogBridge({output,pid,mainHwnd,creation,executable,runti
  const filename=chosen=>path.join(output,'workspace65-native-'+(chosen.title==='Отмена'?'cancel':'restore')+'-input.json');
  const read=(expected,chosen,options={})=>readReceiptAtExit(filename(chosen),value=>validateDialogClick(value,expected,chosen,identity()),{io,...exitReadOptions,...options});
  return{
-  async observe(options){const value=await invoke('--observe',{schema:1,pid,mainHwnd},options);assertDialogObservation(value,{...identity(),modal:value.dialog!==null});return value;},
+  async observe(options){
+   const value=await invoke('--observe',{schema:1,pid,mainHwnd},options);
+   try{assertDialogObservation(value,{...identity(),modal:value.dialog!==null});}
+   catch(error){
+    try{
+     const dialog=value?.dialog,integer=n=>Number.isSafeInteger(n)?n:null,flag=b=>typeof b==='boolean'?b:null;
+     const buttons=(Array.isArray(dialog?.buttons)?dialog.buttons:[]).slice(0,8).map(button=>({
+      controlId:integer(button?.controlId),title:button?.title==='Отмена'?'cancel':button?.title==='Восстановить и перезапустить'?'restore':'other',
+      defaultButton:flag(button?.defaultButton),enabled:flag(button?.enabled),
+      ...(button?.buttonStyle!==undefined?{buttonStyle:integer(button.buttonStyle)}:{}),
+      ...(button?.dialogCode!==undefined?{dialogCode:integer(button.dialogCode)}:{})
+     }));
+     console.log('MOUSE_665_WORKSPACE_DIALOG_REFUSAL '+JSON.stringify({defaultResult:integer(dialog?.defaultResult),buttons}));
+    }catch{}
+    throw error;
+   }
+   return value;
+  },
   async click(expected,chosen){
    validateDialogChoice(expected,chosen,identity());const value=await invoke('--click',{schema:1,pid,mainHwnd,expected,chosen:chosen.handle});validateDialogClick(value,expected,chosen,identity());
    const original=read(expected,chosen),{nativeReceipt,...actual}=original;assert.deepEqual(actual,value);return{...value,nativeReceipt};

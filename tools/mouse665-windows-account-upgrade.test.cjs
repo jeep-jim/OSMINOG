@@ -194,3 +194,43 @@ test('the actual Windows caller preserves immutable56 absence without invoking65
   assert.equal(reads.length,1);assert.equal(writes.length,1);assert.equal(report.initialAvatars[0].input,undefined);
  }
 });
+
+async function nativeSkipFixture(t){
+ const {PassThrough}=require('node:stream'),{avatarStartupMonitor}=require('./mouse665-windows-profile-upgrade.cjs');
+ const {observeSignedAvatar}=require('./mouse665-windows-account-upgrade.cjs');
+ const profile=fs.mkdtempSync(path.join(require('node:os').tmpdir(),'signed-mouse-'));
+ t.after(()=>fs.rmSync(profile,{recursive:true,force:true}));
+ const pid=2196,selector='#mouse-avatar-picker .avatar-picker-footer [data-avatar-action="cancel"]';
+ const child={pid,stdout:new PassThrough()},session={label:'signed-read',child,closed:false,avatarStartup:avatarStartupMonitor(child)};
+ const native={schema:1,version:'6.0.65',fixtureOnly:true,packaged:true,pid,passed:true,
+  before:{avatarChoicePending:true,nameSha256:'2'.repeat(64)},after:{avatarChoicePending:false,nameSha256:'2'.repeat(64)},
+  selectorBefore:{accountId:2},selectorAfter:{accountId:2},
+  nativeInputs:[{pid,selector,source:'User32',posted:true,action:'click',events:[{selector,type:'click',trusted:true,matches:true}]}]};
+ const value={profile:{avatarChoicePending:false,avatarPresent:false,preservedSha256:'1'.repeat(64)},
+  picker:{present:true,open:false,modal:false,cancelReady:false}};
+ const mark=(owner=pid)=>child.stdout.write('MOUSE_665_WINDOWS_AVATAR_STARTUP_COMPLETE '+owner+'\r\n');
+ const run=async(wait,read=async()=>structuredClone(value))=>{
+  fs.writeFileSync(path.join(profile,'mouse-660-avatar-prompt-'+pid+'.json'),JSON.stringify(native));
+  return observeSignedAvatar({session,profile,read,receipt:{pid,version:'6.0.65'},wait});
+ };
+ return {run,mark,native,value};
+}
+test('signed-in 65 observes native Skip before or during attach without sending a second input',async t=>{
+ for(const early of [false,true]){
+  const f=await nativeSkipFixture(t);
+  if(early)f.mark();
+  const proof=await f.run(async probe=>{
+   assert.equal(probe(),early);
+   if(!early){f.mark(999);assert.equal(probe(),false);f.mark();}
+   assert.equal(probe(),true);
+  });
+  assert.equal(proof.complete,true);assert.deepEqual(proof.native,f.native);assert.deepEqual(proof.after,f.value);
+ }
+});
+test('native marker cannot replace the exact trusted Skip, owner identity or persistent closure',async t=>{
+ for(const change of [f=>f.native.pid++,f=>f.native.nativeInputs.push(f.native.nativeInputs[0]),
+  f=>f.native.nativeInputs[0].events[0].trusted=false,f=>f.native.after.nameSha256='3'.repeat(64),
+  f=>f.value.profile.avatarChoicePending=true,f=>f.value.picker.open=true]){
+  const f=await nativeSkipFixture(t);f.mark();change(f);await assert.rejects(f.run(),{code:'ERR_ASSERTION'});
+ }
+});

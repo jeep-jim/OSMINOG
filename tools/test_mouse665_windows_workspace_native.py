@@ -29,6 +29,20 @@ def observation():
 
 
 class NativeConfirmationTransaction(unittest.TestCase):
+    def test_unnumbered_taskdialog_requires_independent_default_role_and_handle(self):
+        original = observation()
+        panel = original['dialog']
+        panel['defaultResult'] = 0x534B0001
+        for index, b in enumerate(panel['buttons']):
+            b.update(controlId=0, controlError=0, windowId=0, buttonStyle=0x50000001-index, dialogCode=(8211,8227)[index])
+        D.ready(original, 42, '700')
+        for change in (dict(dialogCode=8211), dict(buttonStyle=0x50000001), dict(controlId=1), dict(windowId=False),
+                       dict(controlError=5), dict(controlId=False), dict(handle='901'), dict(buttonStyle=0x58000000)):
+            bad = copy.deepcopy(original)
+            bad['dialog']['buttons'][1].update(change)
+            with self.assertRaises(ValueError):
+                D.ready(bad, 42, '700')
+
     def drive(self, selected=0, *, mutation=None, changed=None, cover=None, sent=2, clipped=False):
         original = observation(); request = {'schema': 1, 'pid': 42, 'mainHwnd': '700', 'expected': copy.deepcopy(original), 'chosen': str(901 + selected)}
         if mutation: mutation(request)

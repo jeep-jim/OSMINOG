@@ -81,6 +81,21 @@ def dialog(directory, cancel=True, entry=None, kernel=None, at=1005):
 
 
 class NativeRestoreDialog(unittest.TestCase):
+    def test_taskdialog_default_cannot_be_inferred_from_the_label_or_zero_id(self):
+        entry, kernel = native_context()
+        original = dialog_snapshot(entry, kernel, 1002)
+        panel = original['dialog']
+        panel['defaultResult'] = 0x534B0001
+        for b, style, code in zip(panel['buttons'], (0x50000001,0x50000000), (8211,8227)):
+            b.update(controlId=0, controlError=0, windowId=0, buttonStyle=style, dialogCode=code)
+        E.dialog_observation(original, entry, kernel, '9', 1000, 1020)
+        for change in (dict(dialogCode=8227), dict(buttonStyle=0x50000000), dict(controlId=100), dict(windowId=1),
+                       dict(controlError=True), dict(buttonStyle=0x40000001), dict(dialogCode=0x10)):
+            bad = copy.deepcopy(original)
+            bad['dialog']['buttons'][0].update(change)
+            with self.assertRaises(ValueError):
+                E.dialog_observation(bad, entry, kernel, '9', 1000, 1020)
+
     def test_cancel_default_and_restore_bind_original_input_and_actual_kernel_owner(self):
         with tempfile.TemporaryDirectory() as name:
             root = Path(name); entry, kernel = native_context()

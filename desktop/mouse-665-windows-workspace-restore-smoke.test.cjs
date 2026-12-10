@@ -49,6 +49,64 @@ test('Windows native confirmation requires the actual default Cancel, exact fore
  }
 });
 
+function taskDialog(){
+ const value=observation(),[cancel,restore]=value.dialog.buttons;
+ value.dialog.defaultResult=0x534b0001;
+ Object.assign(cancel,{controlId:0,controlError:0,windowId:0,buttonStyle:0x50000001,dialogCode:0x2013});
+ Object.assign(restore,{controlId:0,controlError:0,windowId:0,buttonStyle:0x50000000,dialogCode:0x2023});
+ return value;
+}
+test('two zero-ID TaskDialog buttons require both observed roles, independent HWNDs and explicit owned input',()=>{
+ const expected=taskDialog();expected.dialog.buttons.reverse();
+ for(const chosen of expected.dialog.buttons){
+  const row=dispatch(expected,chosen.title);
+  assert.doesNotThrow(()=>validateDialogClick(row,expected,chosen,identity));
+  for(const mutate of [v=>v.beforePost.dialog.buttons[0].buttonStyle^=0x10000,v=>v.before.dialog.buttons[0].dialogCode^=1,
+   v=>v.hitWindow=expected.dialog.buttons.find(button=>button!==chosen).handle,v=>v.sent=1]){
+   const changed=structuredClone(row);mutate(changed);assert.throws(()=>validateDialogClick(changed,expected,chosen,identity));
+  }
+ }
+ for(const mutate of [d=>d.defaultResult=0x534b0000,d=>d.defaultResult=0x534b0002,d=>d.buttons[1].handle=d.buttons[0].handle,
+  d=>d.buttons[0].title=d.buttons[1].title,d=>d.buttons[1].title='unrecognized',d=>d.buttons[1].window='91',
+  d=>d.buttons.push({...d.buttons[1],title:'other',handle:'14'}),d=>d.buttons[0].defaultButton=false,d=>d.buttons[1].defaultButton=true]){
+  const changed=taskDialog();mutate(changed.dialog);assert.throws(()=>assertDialogObservation(changed,identity));
+ }
+ for(const index of [0,1]){
+  for(const mutate of [b=>b.pid++,b=>b.enabled=false,b=>b.controlId=1,b=>b.controlId=false,b=>b.controlId=-1,
+   b=>b.controlError=5,b=>b.controlError=false,b=>b.windowId=1,b=>b.windowId=false,b=>b.buttonStyle^=1,
+   b=>b.buttonStyle^=0x10000000,b=>b.buttonStyle^=0x40000000,b=>b.buttonStyle|=0x08000000,
+   b=>b.buttonStyle+=0x100000000,b=>b.buttonStyle-=0x100000000,b=>b.buttonStyle+=0.5,
+   b=>b.dialogCode^=0x30,b=>b.dialogCode|=0x30,b=>b.dialogCode^=0x2000,b=>b.dialogCode+=0x10000,
+   b=>b.dialogCode-=0x10000,b=>b.dialogCode+=0.5,...['controlId','controlError','windowId','dialogCode','buttonStyle'].map(key=>b=>delete b[key])]){
+   const changed=taskDialog();mutate(changed.dialog.buttons[index]);assert.throws(()=>assertDialogObservation(changed,identity));
+  }
+ }
+ for(const key of ['controlId','handle']){
+  const duplicate=observation();duplicate.dialog.buttons[1][key]=duplicate.dialog.buttons[0][key];
+  assert.throws(()=>assertDialogObservation(duplicate,identity));
+ }
+});
+
+test('a rejected observation reports only bounded numeric controls and title roles, then preserves the original refusal',async t=>{
+ const value=taskDialog(),lines=[];
+ const bridge=createNativeDialogBridge({output:temporary(t),...identity,creation:()=>creation,runtime,
+  execFile:(_file,args,_options,done)=>{assert.equal(args[1],'--observe');done(null,packet(value),'');}});
+ const previous=console.log;
+ try{
+  console.log=(...args)=>lines.push(args);await bridge.observe();assert.equal(lines.length,0);
+  value.dialog.buttons.push({title:'private sample',handle:'14',window:'11',pid,enabled:true,defaultButton:false,
+   controlId:'private sample',bounds:{x:0,y:0,width:1,height:1},buttonStyle:'private sample'});
+  await assert.rejects(bridge.observe(),{code:'ERR_ASSERTION'});
+  assert.deepEqual(lines,[['MOUSE_665_WORKSPACE_DIALOG_REFUSAL '+JSON.stringify({defaultResult:0x534b0001,buttons:[
+   {controlId:0,title:'cancel',defaultButton:true,enabled:true,buttonStyle:0x50000001,dialogCode:0x2013},
+   {controlId:0,title:'restore',defaultButton:false,enabled:true,buttonStyle:0x50000000,dialogCode:0x2023},
+   {controlId:null,title:'other',defaultButton:false,enabled:true,buttonStyle:null}
+  ]})]]);
+  console.log=()=>{throw Error('diagnostic sink failed');};
+  await assert.rejects(bridge.observe(),{code:'ERR_ASSERTION'});
+ }finally{console.log=previous;}
+});
+
 test('explicit native input checks its exact chosen control, covered point, queued pair and before-post observation',()=>{
  const expected=observation(),row=dispatch(expected),chosen=expected.dialog.buttons[0];assert.doesNotThrow(()=>validateDialogClick(row,expected,chosen,identity));
  for(const mutate of [v=>v.sent=1,v=>v.sent=true,v=>v.posted=false,v=>v.hitWindow='14',v=>v.point.x++,v=>v.cursor.y++,v=>v.chosen=expected.dialog.buttons[1],v=>v.beforePost.dialog.hwnd='14',v=>v.beforePost.process.creationTime100ns='134449500000000001',v=>v.at=1000,v=>v.source='CGEvent']){

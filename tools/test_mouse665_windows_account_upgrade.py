@@ -20,7 +20,7 @@ class RegistrationCommandTests(unittest.TestCase):
         result = subprocess.run(['node', '--test', '--test-reporter=tap', 'tools/mouse665-windows-account-upgrade.test.cjs'],
                                 cwd=Path(__file__).resolve().parents[1], text=True, capture_output=True, timeout=15)
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
-        self.assertIn('# pass 14', result.stdout)
+        self.assertIn('# pass 16', result.stdout.splitlines())
 
     def test_published56_register_wrapper_is_unwrapped_without_returning_secrets(self):
         # Frozen56 MouseAccountClient.operation returns {state, recoveryKey}.
@@ -185,6 +185,25 @@ class SignedMigrationCoordinatorTests(unittest.TestCase):
                         seal.verify_candidate(root, root, binding['sha'], '42', '1')
 
 
+def signed_avatar(pid, owner):
+    selector = '#mouse-avatar-picker .avatar-picker-footer [data-avatar-action="cancel"]'
+    marker = {'v': 3, 'accountId': owner, 'guestIsolated': True, 'guestGeneration': None}
+    profile = {'nameSha256': 'a' * 64, 'avatarSha256': None, 'avatarPresetId': None, 'mouseId': owner,
+               'verified': False, 'avatarChoicePending': True}
+    # The installed app can finish the click before the driver waits for startup.
+    action = {'pid': pid, 'webContentsId': 1, 'source': 'User32', 'action': 'click', 'selector': selector,
+              'posted': True, 'at': 315, 'observedAt': 317, 'events': [
+                  {'type': 'click', 'trusted': True, 'matches': True, 'selector': selector, 'at': 316}]}
+    native = {'schema': 1, 'version': '6.0.65', 'fixtureOnly': True, 'packaged': True, 'passed': True, 'pid': pid,
+              'physicalUserDeviceVerified': False, 'before': profile, 'after': {**profile, 'avatarChoicePending': False},
+              'selectorBefore': marker, 'selectorAfter': copy.deepcopy(marker), 'nativeInputs': [action]}
+    return {'schema': 1, 'version': '6.0.65', 'pid': pid, 'method': 'installed User32 first-run Skip',
+            'startedAt': 321, 'deadlineAt': 20321, 'completedAt': 322, 'performed': True, 'complete': True,
+            'mainCompleted': True, 'native': native,
+            'after': {'profile': {'avatarChoicePending': False, 'avatarPresent': False, 'preservedSha256': 'b' * 64},
+                      'picker': {'present': True, 'open': False, 'modal': False, 'cancelReady': False}}}
+
+
 def fixture():
     binding = {'sha': 'a' * 40, 'runId': '101', 'attempt': '1'}
     execution = {'sha': 'b' * 40, 'runId': '102', 'attempt': '2'}
@@ -234,6 +253,7 @@ def fixture():
     old.update(before=documents, after=copy.deepcopy(documents), roomsBefore=rooms, roomsAfter=copy.deepcopy(rooms), saved=offer('mouse665-upgrade-old', False), controls=[],
                registration={'accountId': owner, 'original': process(101, 105, 'register'), 'originalExit': {'code': 0, 'signal': None}, 'relaunched': process(102, 115, 'relaunched'), 'relaunchedQuitObserved': True})
     new = raw('read', '6.0.65', 104, 300, 400, package, '4')
+    new['initialAvatars'] = [signed_avatar(104, owner)]
     new.update(primaryBefore=blob('7'), primaryAfterLockedSave=blob('7'), primaryAfterExplicitKey=blob('8'), primaryClosed=blob('8'),
                cold=cold, after=copy.deepcopy(cold), coldRooms=copy.deepcopy(rooms), roomsAfter=copy.deepcopy(rooms),
                coldAt=330, noAutomaticAuth={'login': False, 'unlock': False, 'welcomeTargets': 0}, networkEnabled={'deny': False, 'at': 340},
@@ -262,6 +282,56 @@ class SignedAccountUpgradeEvidenceTests(unittest.TestCase):
         mutate(*values)
         with self.assertRaises((ValueError, KeyError, TypeError)):
             reader.verify_facts(*values)
+
+    def test_only_one_actual_installed_signed_read_skip_is_accepted(self):
+        self.rejected(lambda s, o, n, *rest: n.pop('initialAvatars'))
+        self.rejected(lambda s, o, n, *rest: n['initialAvatars'].clear())
+        self.rejected(lambda s, o, n, *rest: n['initialAvatars'].extend(n['initialAvatars']))
+        for changes in ({'method': 'CDP click'}, {'version': '6.0.56'}, {'pid': 103}, {'schema': True},
+                        {'performed': False}, {'complete': 1}, {'mainCompleted': False}, {'startedAt': 319, 'deadlineAt': 20319},
+                        {'deadlineAt': 20322}, {'completedAt': 320}, {'completedAt': 331}, {'native': None}):
+            with self.subTest(changes=changes):
+                self.rejected(lambda s, o, n, *rest: n['initialAvatars'][0].update(changes))
+        for changes in ({'pid': 103}, {'version': '6.0.56'}, {'passed': 1}, {'packaged': False},
+                        {'fixtureOnly': False}, {'physicalUserDeviceVerified': True}, {'nativeInputs': []}):
+            with self.subTest(changes=changes):
+                self.rejected(lambda s, o, n, *rest: n['initialAvatars'][0]['native'].update(changes))
+
+    def test_user32_post_and_one_matching_trusted_event_are_both_required(self):
+        def inputs(n):
+            return n['initialAvatars'][0]['native']['nativeInputs']
+        self.rejected(lambda s, o, n, *rest: inputs(n).extend(inputs(n)))
+        self.rejected(lambda s, o, n, *rest: inputs(n)[0]['events'].extend(inputs(n)[0]['events']))
+        for changes in ({'pid': 103}, {'source': 'CDP'}, {'action': 'move'}, {'posted': 1}, {'selector': '#other'},
+                        {'events': []}, {'at': 299}, {'observedAt': 323}):
+            with self.subTest(changes=changes):
+                self.rejected(lambda s, o, n, *rest: inputs(n)[0].update(changes))
+        for changes in ({'type': 'input'}, {'trusted': False}, {'matches': 1}, {'selector': '#other'}, {'at': 314}):
+            with self.subTest(changes=changes):
+                self.rejected(lambda s, o, n, *rest: inputs(n)[0]['events'][0].update(changes))
+
+    def test_skip_preserves_profile_and_selector_and_closes_picker(self):
+        for part, changes in (('before', {'avatarChoicePending': False}), ('after', {'avatarChoicePending': 0}),
+                              ('after', {'verified': 0}), ('after', {'nameSha256': 'c' * 64}),
+                              ('selectorBefore', {'accountId': 3}), ('selectorAfter', {'guestIsolated': 1})):
+            with self.subTest(part=part, changes=changes):
+                self.rejected(lambda s, o, n, *rest: n['initialAvatars'][0]['native'][part].update(changes))
+        self.rejected(lambda s, o, n, *rest: n['initialAvatars'][0]['native'].update(
+            selectorBefore={'v': 3, 'accountId': 3}, selectorAfter={'v': 3, 'accountId': 3}))
+        for part, changes in (('profile', {'avatarPresent': True}), ('profile', {'avatarChoicePending': True}),
+                              ('profile', {'preservedSha256': 'missing'}), ('picker', {'open': True}),
+                              ('picker', {'present': False}), ('picker', {'modal': True}), ('picker', {'cancelReady': True})):
+            with self.subTest(part=part, changes=changes):
+                self.rejected(lambda s, o, n, *rest: n['initialAvatars'][0]['after'][part].update(changes))
+
+    def test_installed_avatar_log_binds_the_same_pid_and_order_once(self):
+        passed = 'MOUSE_660_AVATAR_PROMPT_NATIVE_PASS'
+        complete = 'MOUSE_665_WINDOWS_AVATAR_STARTUP_COMPLETE 104'
+        reader.verify_avatar_log('\r\n'.join([passed, 'unrelated', complete]), 104)
+        for lines in ([passed], [complete], [complete, passed], [passed, complete + '0'],
+                      [passed, complete, complete], [passed, passed, complete], ['ignored ' + passed, complete]):
+            with self.subTest(lines=lines), self.assertRaises(ValueError):
+                reader.verify_avatar_log('\n'.join(lines), 104)
 
     def test_every_reveal_requires_its_own_strict_authorization_acknowledgement(self):
         for index in range(3):
@@ -374,6 +444,7 @@ class SignedWindowsKernelBindingTests(unittest.TestCase):
         facts = [old['registration']['original'], old['registration']['relaunched'], old['process'], new['process']]
         for fact in facts:
             fact['pid'] = fact['process']['pid'] = fact['processIdentity']['pid'] = fact['process']['identity']['pid'] = 4444
+        new['initialAvatars'] = [signed_avatar(4444, new['account']['accountId'])]
         with tempfile.TemporaryDirectory() as temporary:
             directory = Path(temporary)
             kernel_records(directory, values)
