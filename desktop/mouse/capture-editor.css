@@ -31,7 +31,15 @@
 #capture-dialog[data-capture-mac=true] #capture-width{width:72px;height:17px;min-height:17px;padding:0;margin:0}
 #capture-dialog[data-capture-mac=true] #capture-font{width:48px;height:30px;min-height:30px}
 #capture-dialog[data-capture-mac=true][data-tool=text] #capture-canvas{cursor:text}
-#capture-dialog[data-capture-mac=true][data-picking=true] #capture-canvas{cursor:crosshair}
+/* Only the bitmap accepts samples. Keep the pointer hotspot on the tip. */
+#capture-dialog[data-capture-mac=true][data-picking=true] #capture-canvas{cursor:url("capture-eyedropper.svg") 3 24,crosshair}
+#capture-dialog[data-picking=true] #capture-color{position:relative;outline:2px solid var(--accent);outline-offset:1px}
+#capture-dialog[data-picking=true] #capture-color::after,#capture-eyedropper::before{
+ content:"";display:inline-block;width:18px;height:18px;vertical-align:middle;
+ background:center / contain no-repeat url("capture-eyedropper.svg");pointer-events:none;
+}
+#capture-dialog[data-picking=true] #capture-color::after{position:absolute;inset:0;margin:auto}
+#capture-eyedropper::before{margin-right:4px}
 #capture-dialog[data-capture-mac=true] #capture-palette{z-index:30}
 #capture-dialog[data-capture-mac=true] .capture-palette-actions{display:flex;align-items:center;gap:8px;margin-top:10px}
 #capture-dialog[data-capture-mac=true] .capture-palette-actions button{flex:1;font-size:11px;height:30px;min-height:30px;padding:4px}

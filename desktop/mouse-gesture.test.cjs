@@ -582,10 +582,10 @@ test('an accepted page drag holds room feedback through stationary fingers, swit
  f.advance(300);fire();assert.equal(rows().at(-1).state,'hidden');assert.equal(f.now()-ended.releasedAt,1000);f.controller.dispose();
 });
 
-test('Nora wheel feedback uses current numbered room names before selection and quiet release only for a phaseless wheel',async()=>{
- const f=await fixture();f.service.state=()=>({desktopId:f.active(),desktops:{active:f.active(),items:[{id:'a',name:'Личное'},{id:'b',name:'Проект'},{id:'c',name:'Видео'}]}});await f.command('feedback',{enabled:true});await f.command('context',{open:true});
- await f.command('progress',{deltaX:0,deltaY:12});const rows=()=>f.sent.filter(item=>item.channel===Feedback.EVENT).map(item=>item.packet);assert.deepEqual(rows().at(-1).rooms,[{id:'b',number:2,name:'Проект'},{id:'c',number:3,name:'Видео'}]);assert.equal(rows().at(-1).physical,false);assert.equal(f.latest(),undefined);
- f.advance(200);await f.command('progress',{deltaX:0,deltaY:36});f.wheel('left');f.setActive('c');await f.command('finish',{id:f.latest().id,changed:true});
+test('closed room button feedback uses current numbered room names before selection and quiet release only for a phaseless wheel',async()=>{
+ const f=await fixture();f.service.state=()=>({desktopId:f.active(),desktops:{active:f.active(),items:[{id:'a',name:'Личное'},{id:'b',name:'Проект'},{id:'c',name:'Видео'}]}});await f.command('feedback',{enabled:true});await f.command('context',{open:false});
+ await f.command('wheel',{scope:'control',deltaX:0,deltaY:12});const rows=()=>f.sent.filter(item=>item.channel===Feedback.EVENT).map(item=>item.packet);assert.deepEqual(rows().at(-1).rooms,[{id:'b',number:2,name:'Проект'},{id:'c',number:3,name:'Видео'}]);assert.equal(rows().at(-1).physical,false);assert.equal(f.latest(),undefined);
+ f.advance(200);await f.command('wheel',{scope:'control',deltaX:0,deltaY:52});assert.equal(f.latest().to,'c');f.setActive('c');await f.command('finish',{id:f.latest().id,changed:true});
  f.advance(279);const fire=()=>{const [id,run]=f.timers.entries().next().value;f.timers.delete(id);run();};fire();assert.equal(rows().at(-1).state,'held');f.advance(1);fire();assert.equal(rows().at(-1).reason,'wheel-quiet');
  f.controller.dispose();assert.equal(f.timers.size,0);
 });
@@ -796,3 +796,57 @@ test('installed65 scroll keeps default persistence and permits only the original
   }
  }finally{h.dispose();}
 });
+
+// Exercise the same renderer/controller boundary as Mouse with the feedback
+// bridge present. A native sample describes presentation timing, not whether
+// a trusted wheel delta counts toward a normal grid switch.
+for(const [route,first,last] of [
+ ['open picker',8,40],['open horizontal',8,40],['button',8,56],['page',56,56],['panel',56,56]
+]){
+ test('room scrolling keeps the 6.0.64 threshold and one switch per burst on '+route,async()=>{
+  for(const mode of ['release','phaseless','held']){
+   let phase=mode==='phaseless'?null:{attached:true,held:true,gesture:7,serial:1,phase:'began',momentum:'none',at:1000};
+   const open=route.startsWith('open'),f=await uiFixture({open,rooms:['a','b','c','d'],nativeOptions:{readNativePhase:()=>phase&&{...phase}}});
+   try{
+    let peeks=0,progress=0;
+    f.service.previews={peek:()=>{peeks++;return null;}};
+    f.N.desktopGesture=(action,value)=>{if(action==='progress')progress++;return f.command(action,value);};
+    f.N.onDesktopGestureFeedback=()=>{};await f.command('feedback',{enabled:true});
+    const send=async delta=>{
+     if(route==='button')f.windowInput({deltaY:delta});
+     else if(route==='page')f.pageWheel(f.normalPage,{deltaX:delta,deltaY:0});
+     else if(route==='panel')await f.command('wheel',{scope:'panel',deltaX:delta,deltaY:0});
+     else f.input(route==='open picker'?{deltaY:delta}:{deltaX:delta});
+     await tick();
+    };
+    await send(first);assert.equal(f.calls(),0,mode+' below threshold');
+    f.advance(16);
+    if(mode==='release')phase={...phase,held:false,phase:'none',momentum:'began',serial:2,at:f.now()};
+    await send(last);assert.equal(f.calls(),1,mode+' exact threshold');assert.equal(f.latest().to,'c');
+    f.finish();await tick();await tick();assert.equal(f.active(),'c');assert.equal(f.ui.diagnostics().lastResult.completed,true);
+    if(!open&&mode==='release'){
+     const packets=f.sent.filter(row=>row.channel===Feedback.EVENT).map(row=>row.packet);
+     const released=packets.findIndex(packet=>packet.state==='released');
+     assert.ok(released>0,'release follows the first drag sample');
+     assert.equal(packets.slice(released).some(packet=>packet.state==='held'),false,'a switch must not re-arm a released overlay');
+    }
+    f.normalBrowser.mouseDesktops.bank.members.normal='c';
+    for(const delta of [first,last]){f.advance(40);await send(delta);}
+    assert.equal(f.calls(),1,mode+' tail must not enter the fourth room');
+    // The next independent burst uses the original picker/closed thresholds,
+    // even while the prior animation or an old held sample is still present.
+    f.advance(open?281:421);
+    if(mode==='release')phase={...phase,held:true,phase:'began',momentum:'none',gesture:8,serial:3,at:f.now()};
+    await send(-first);assert.equal(f.calls(),1);f.advance(16);await send(-last);
+    assert.equal(f.calls(),2,mode+' next independent burst');assert.equal(f.latest().to,'b');
+    f.finish();await tick();await tick();assert.equal(f.active(),'b');assert.equal(f.tray.open,open);
+    assert.equal(f.writes.length,1);assert.deepEqual(f.errors,[]);
+    if(open){
+     assert.equal(progress,0,'the picker must not send per-delta progress IPC');
+     assert.equal(peeks,0,'the open picker already shows the neighboring rooms');
+     assert.equal(f.sent.some(row=>row.channel===Feedback.EVENT&&row.packet.state==='held'),false);
+    }
+   }finally{f.dispose();}
+  }
+ });
+}

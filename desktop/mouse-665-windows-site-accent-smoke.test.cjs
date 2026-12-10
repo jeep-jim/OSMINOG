@@ -3,14 +3,14 @@ const test=require('node:test'),assert=require('node:assert/strict'),{EventEmitt
 const driver=require('./mouse-665-windows-site-accent-smoke.cjs'),F=driver.fixtures;
 const copy=value=>structuredClone(value);
 function observation(kind='theme',state='idle'){
- const origin='http://127.0.0.1:8123',ids={theme:'green',favicon:'red'},id=ids[kind],otherId=ids[kind==='theme'?'favicon':'theme'],color=F.COLORS[kind],channels=[1,3,5].map(at=>parseInt(color.slice(at,at+2),16)),ink=kind==='theme'?[0,0,0,255]:[255,255,255,255];
+ const origin='http://127.0.0.1:8123',ids={theme:'green',favicon:'red'},id=ids[kind],otherId=ids[kind==='theme'?'favicon':'theme'],ink=[0,0,0,255];
  const control={bounds:{x:20,y:10,width:100,height:20},text:'Site title',rgba:ink,color:'',backgroundRGBA:[0,0,0,0],background:'',image:'none',opacity:1,visible:true,hovered:false,disabled:false};
  const neutral={active:false,hovered:false,source:null,inkMode:null,accentEpoch:null,surface:'',ink:'',hover:'',background:'rgb(230, 230, 230)',backgroundRGBA:[230,230,230,255],image:'none',opacity:1,rgba:[0,0,0,255],title:copy(control),close:copy(control)};
- const active={...copy(neutral),id,active:true,hovered:state==='close-hover',source:kind,inkMode:kind==='theme'?'dark':'light',accentEpoch:'2',surface:color.toUpperCase(),ink:kind==='theme'?'#000000':'#FFFFFF',hover:'#888888',backgroundRGBA:[...channels,255],rgba:ink,title:copy(control),close:{...copy(control),hovered:state==='close-hover'},icon:{complete:true,source:'data:image/png;base64,actual-pixels-tested-by-independent-reader',width:20,height:20}};
+ const active={...copy(neutral),id,active:true,hovered:state==='close-hover',themeRGBA:[230,230,230,255],themeInk:ink,backgroundRGBA:[0,0,0,0],image:'linear-gradient(rgb(230, 230, 230) 50%, transparent calc(100% - 1px))',rgba:ink,title:copy(control),close:{...copy(control),hovered:state==='close-hover'},icon:{complete:true,source:'data:image/png;base64,actual-pixels-tested-by-independent-reader',width:20,height:20}};
  const ui={choice:'light',activeId:id,tabs:[active,{...copy(neutral),id:otherId},{...copy(neutral),id:'original'}],models:['theme','favicon'].map(k=>({id:ids[k],url:origin+F.ROUTES[k],favicon:origin+F.ROUTES.icon,siteColorPending:false,siteColorEpoch:2,siteFaviconReady:true,siteThemeColor:k==='theme'?F.COLORS.theme.toUpperCase():''}))};
  return{ui,case:{kind,state,id,otherId,origin,epoch:2}};
 }
-test('additive observed color contract rejects neutral/stale/foreign provenance and inactive tint leakage',()=>{
+test('additive observed color contract rejects site paint, stale and foreign provenance and inactive tint leakage',()=>{
  for(const kind of ['theme','favicon'])for(const state of ['idle','close-hover']){const value=observation(kind,state);assert.doesNotThrow(()=>F.validateObservation(value.ui,value.case));}
  for(const mutate of [v=>v.ui.models[0].siteColorPending=true,v=>v.ui.models[0].siteColorEpoch=true,v=>v.ui.models[0].url='https://foreign.invalid/',v=>v.ui.models[0].siteThemeColor='',v=>v.ui.tabs[0].backgroundRGBA=[230,230,230,255],v=>v.ui.tabs[0].source='favicon',v=>v.ui.tabs[0].image='linear-gradient(red,green)',v=>v.ui.tabs[1].surface='#BC3737',v=>v.ui.tabs[1].source='favicon',v=>v.ui.tabs[0].icon.source='globe.svg']){
   const value=observation();mutate(value);assert.throws(()=>F.validateObservation(value.ui,value.case));
@@ -18,7 +18,7 @@ test('additive observed color contract rejects neutral/stale/foreign provenance 
 });
 test('actual title and hovered close keep their separate unchanged contrast thresholds',()=>{
  const value=observation('favicon','close-hover');assert.doesNotThrow(()=>F.validateObservation(value.ui,value.case));
- for(const mutate of [v=>v.ui.tabs[0].title.rgba=[188,55,55,255],v=>v.ui.tabs[0].title.opacity=.7,v=>v.ui.tabs[0].close.backgroundRGBA=[255,255,255,255],v=>v.ui.tabs[0].close.opacity=.7,v=>v.ui.tabs[0].close.hovered=false]){
+ for(const mutate of [v=>v.ui.tabs[0].title.rgba=[188,55,55,255],v=>v.ui.tabs[0].title.opacity=.7,v=>v.ui.tabs[0].close.backgroundRGBA=[0,0,0,255],v=>v.ui.tabs[0].close.opacity=.7,v=>v.ui.tabs[0].close.hovered=false]){
   const changed=copy(value);mutate(changed);assert.throws(()=>F.validateObservation(changed.ui,changed.case));
  }
  assert.ok(F.contrast([0,0,0],[32,165,89])>=4.5);assert.ok(F.contrast([255,255,255],[188,55,55])>=4.5);
@@ -26,12 +26,12 @@ test('actual title and hovered close keep their separate unchanged contrast thre
 test('a failed color await records only the last bounded observed state and preserves the original timeout',async()=>{
  const value=observation('favicon','close-hover'),timeout=Error('original fixed deadline'),row=value.case,reads=[];
  value.ui.tabs[0].icon.source='data:image/png;base64,'+'x'.repeat(170000);
- const first=copy(value.ui),last=copy(value.ui);first.tabs[0].close.backgroundRGBA=[255,255,255,255];last.tabs[0].close.backgroundRGBA=[220,214,211,255];last.tabs[0].close.background='rgb(220, 214, 211)';
+ const first=copy(value.ui),last=copy(value.ui);first.tabs[0].close.backgroundRGBA=[0,0,0,255];last.tabs[0].close.backgroundRGBA=[21,24,23,255];last.tabs[0].close.background='rgb(21, 24, 23)';
  const until=async(read,label)=>{assert.equal(label,'actual committed site color and pointer state');for(let i=0;i<2;i++){reads.push(await read());}throw timeout;};
  await assert.rejects(F.waitForObservation({row,read:async()=>reads.length?last:first,until,label:'actual committed site color and pointer state'}),error=>error===timeout);
  assert.deepEqual(reads,[null,null]);assert.match(row.lastObservation.failure.message,/Actual hovered close glyph contrast is at least3/);
- assert.equal(row.lastObservation.ui.activeId,row.id);assert.deepEqual(row.lastObservation.ui.tabs[0].close.backgroundRGBA,[220,214,211,255]);
- assert.equal(row.lastObservation.ui.tabs[0].close.hovered,true);assert.deepEqual(row.lastObservation.ui.tabs[0].rgba,[255,255,255,255]);
+ assert.equal(row.lastObservation.ui.activeId,row.id);assert.deepEqual(row.lastObservation.ui.tabs[0].close.backgroundRGBA,[21,24,23,255]);
+ assert.equal(row.lastObservation.ui.tabs[0].close.hovered,true);assert.deepEqual(row.lastObservation.ui.tabs[0].rgba,[0,0,0,255]);
  assert.equal(JSON.stringify(row.lastObservation).includes('base64'),false);assert.ok(Buffer.byteLength(JSON.stringify(row.lastObservation))<12000);assert.equal(row.ui,undefined);
 });
 test('color await accepts the same first valid observation without persisting prior diagnostic state',async()=>{
@@ -60,7 +60,7 @@ function capturedTitles({kind='theme',neutralInk=[228,242,252,255],scale=1,damag
  }
  const make=damage=>{const data=Buffer.alloc(width*height*4),fill=(r,color)=>{for(let y=r.y*scale;y<(r.y+r.height)*scale;y++)for(let x=r.x*scale;x<(r.x+r.width)*scale;x++)data.set(color,(y*width+x)*4);};
   fill({x:0,y:0,width:320,height:64},background);
-  for(const [index,tab]of ui.tabs.entries()){fill(tab.bounds,tab.backgroundRGBA);const ink=tab.title.rgba;
+  for(const [index,tab]of ui.tabs.entries()){fill(tab.bounds,tab.themeRGBA||tab.backgroundRGBA);const ink=tab.title.rgba;
    if(index&&damage==='missing')continue;
    fill(index&&damage==='solid'?tab.title.bounds:tab.foreground[0],index&&damage==='channels'?[ink[2],ink[1],ink[0],ink[3]]:ink);
   }

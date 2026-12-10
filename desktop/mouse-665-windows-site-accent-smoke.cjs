@@ -30,7 +30,7 @@ function observe(){
   const s=getComputedStyle(node),icon=node.querySelector('.favicon'),foreground=[];
   const walker=document.createTreeWalker(node,NodeFilter.SHOW_TEXT);for(let text;text=walker.nextNode();)if(text.textContent.trim()){const range=document.createRange();range.selectNodeContents(text);for(const r of range.getClientRects())foreground.push({x:r.x,y:r.y,width:r.width,height:r.height});}
   for(const child of node.querySelectorAll('img,svg,.tab-close,.tab-mute')){const cs=getComputedStyle(child);if(cs.display!=='none'&&cs.visibility==='visible'&&Number(cs.opacity)>0)foreground.push(rect(child));}
-  return{id:node.dataset.tab,active:node.classList.contains('active'),hovered:node.matches(':hover'),bounds:rect(node),opacity:Number(s.opacity),source:node.getAttribute('data-site-accent'),inkMode:node.getAttribute('data-site-ink'),accentEpoch:node.getAttribute('data-site-accent-epoch'),surface:s.getPropertyValue('--mouse-tab-site-surface').trim(),ink:s.getPropertyValue('--mouse-tab-site-ink').trim(),hover:s.getPropertyValue('--mouse-tab-site-hover').trim(),background:s.backgroundColor,backgroundRGBA:rgba(s.backgroundColor),image:s.backgroundImage,color:s.color,rgba:rgba(s.color),title:control(node.querySelector('.tab-title')),close:control(node.querySelector('.tab-close')),foreground:foreground.filter(r=>r.width>0&&r.height>0),icon:icon?{source:icon.currentSrc||icon.src||'',complete:icon.complete===true,width:icon.naturalWidth||0,height:icon.naturalHeight||0}:null};
+  return{id:node.dataset.tab,active:node.classList.contains('active'),hovered:node.matches(':hover'),bounds:rect(node),opacity:Number(s.opacity),source:node.getAttribute('data-site-accent'),inkMode:node.getAttribute('data-site-ink'),accentEpoch:node.getAttribute('data-site-accent-epoch'),themeRGBA:rgba(s.getPropertyValue(root.dataset.glassTop==='true'?'--panel':'--mouse-active-tab-surface').trim()),themeInk:rgba(s.getPropertyValue('--text').trim()),surface:s.getPropertyValue('--mouse-tab-site-surface').trim(),ink:s.getPropertyValue('--mouse-tab-site-ink').trim(),hover:s.getPropertyValue('--mouse-tab-site-hover').trim(),background:s.backgroundColor,backgroundRGBA:rgba(s.backgroundColor),image:s.backgroundImage,color:s.color,rgba:rgba(s.color),title:control(node.querySelector('.tab-title')),close:control(node.querySelector('.tab-close')),foreground:foreground.filter(r=>r.width>0&&r.height>0),icon:icon?{source:icon.currentSrc||icon.src||'',complete:icon.complete===true,width:icon.naturalWidth||0,height:icon.naturalHeight||0}:null};
  }).filter(row=>row.bounds.width>0&&row.bounds.height>0&&row.bounds.x>=0&&row.bounds.x+row.bounds.width<=innerWidth);
  return{shell:{url:location.href,timeOrigin:performance.timeOrigin},viewport:{width:innerWidth,height:innerHeight},theme:m.theme,choice:root.dataset.themeChoice,glassTop:root.dataset.glassTop,glassBottom:root.dataset.glassBottom,density:document.querySelector('#tabstrip').dataset.density||'',activeId:m.classicTabId||m.slots[m.active],desktopId:m.desktopId,epoch:m.state.snapshot.epoch,tabs,models:m.state.tabs.map(t=>({id:t.id,url:t.url,favicon:t.favicon||'',siteColorEpoch:t.siteColorEpoch,siteColorPending:t.siteColorPending,siteThemeColor:t.siteThemeColor,siteFaviconReady:t.siteFaviconReady}))};
 }
@@ -41,13 +41,16 @@ function validateObservation(ui,{kind,state,id,otherId,origin,epoch}){
  assert.ok(tab&&other&&model);assert.equal(tab.active,true);assert.equal(other.active,false);
  assert.equal(model.url,origin+ROUTES[kind]);assert.equal(model.siteColorPending,false);assert.ok(Number.isSafeInteger(model.siteColorEpoch)&&model.siteColorEpoch>0);if(epoch!==undefined)assert.equal(model.siteColorEpoch,epoch);
  assert.equal(model.siteThemeColor.toLowerCase(),kind==='theme'?COLORS.theme:'');assert.equal(model.siteFaviconReady,true);assert.equal(model.favicon,origin+ROUTES.icon);
- assert.equal(tab.source,kind);assert.equal(tab.accentEpoch,String(model.siteColorEpoch));assert.equal(tab.surface.toLowerCase(),COLORS[kind]);
- assert.deepEqual(tab.backgroundRGBA,[...rgb(COLORS[kind]),255]);assert.equal(tab.image,'none');assert.equal(tab.opacity,1);
- assert.ok(['light','dark'].includes(tab.inkMode));const ink=tab.inkMode==='light'?[255,255,255,255]:[0,0,0,255];
+ // The selected tab uses the toolbar theme even when the page sends a strong color.
+ assert.equal(tab.source,null);assert.equal(tab.inkMode,null);assert.equal(tab.accentEpoch,null);
+ assert.equal(tab.surface,'');assert.equal(tab.ink,'');assert.equal(tab.hover,'');assert.equal(tab.opacity,1);
+ assert.deepEqual(tab.backgroundRGBA,[0,0,0,0]);assert.match(tab.image,/^linear-gradient[(].*50%.*1px/);
+ const ink=tab.themeInk;assert.equal(ink[3],255);assert.equal(tab.themeRGBA[3],255);
+ for(const color of Object.values(COLORS))assert.notDeepEqual(tab.themeRGBA,[...rgb(color),255]);
  assert.deepEqual(tab.rgba,ink);assert.deepEqual(tab.title.rgba,ink);assert.deepEqual(tab.close.rgba,ink);assert.equal(tab.title.opacity,1);assert.equal(tab.title.image,'none');assert.equal(tab.title.visible,true);
- assert.ok(contrast(ink.slice(0,3),tab.backgroundRGBA.slice(0,3))>=4.5,'Actual title contrast is at least4.5');
+ assert.ok(contrast(ink.slice(0,3),tab.themeRGBA.slice(0,3))>=4.5,'Actual title contrast is at least4.5');
  assert.equal(tab.hovered,state==='close-hover');assert.equal(tab.close.hovered,state==='close-hover');assert.equal(tab.close.disabled,false);
- if(state==='close-hover'){assert.equal(tab.close.opacity,1);assert.equal(tab.close.visible,true);assert.equal(tab.close.image,'none');assert.ok(contrast(ink.slice(0,3),composite(tab.close.backgroundRGBA,tab.backgroundRGBA))>=3,'Actual hovered close glyph contrast is at least3');}
+ if(state==='close-hover'){assert.equal(tab.close.opacity,1);assert.equal(tab.close.visible,true);assert.equal(tab.close.image,'none');assert.ok(contrast(ink.slice(0,3),composite(tab.close.backgroundRGBA,tab.themeRGBA))>=3,'Actual hovered close glyph contrast is at least3');}
  const inactive=ui.tabs.filter(t=>!t.active),base=inactive.find(t=>t.id!==otherId)||other;assert.ok(inactive.length>=2);
  for(const t of inactive){assert.equal(t.source,null);assert.equal(t.inkMode,null);assert.equal(t.accentEpoch,null);assert.equal(t.surface,'');assert.equal(t.ink,'');assert.equal(t.hover,'');assert.equal(t.opacity,1);assert.equal(t.hovered,false);assert.equal(t.background,base.background);assert.equal(t.image,base.image);assert.deepEqual(t.rgba,base.rgba);}
  assert.ok(tab.icon?.complete&&/^data:image\/png;base64,/.test(tab.icon.source)&&tab.icon.source.length<=180000,'Actual decoded favicon uses its bounded owned data URI');
@@ -71,20 +74,24 @@ function samplePoints(tab,viewport,width,height){
  assert.ok(r.width>=36&&r.height>=24&&r.x>=0&&r.x+r.width<=viewport.width);
  const rows=[.25,.5,.75].map(f=>Math.floor((r.y+r.height*f)*sy));let x=Math.floor((r.x+r.width-12)*sx);
  for(;x>=Math.ceil((r.x+12)*sx);x--){const cx=(x+.5)/sx;if(rows.every(y=>tab.foreground.every(b=>cx<b.x-2||cx>b.x+b.width+2||(y+.5)/sy<b.y-2||(y+.5)/sy>b.y+b.height+2)))break;}
- assert.ok(x>=Math.ceil((r.x+12)*sx),'Actual colored tab has a foreground-free sample column');return rows.map(y=>({x,y}));
+ assert.ok(x>=Math.ceil((r.x+12)*sx),'Actual neutral tab has a foreground-free sample column');return rows.map(y=>({x,y}));
 }
 function comparePixels({native,reference,ui,kind,state,id,otherId}){
  const {pixel}=require('./mouse-660-avatar-pixels.cjs'),{matchForeground}=require('./mouse-660-glass-capture.cjs');
  const tab=ui.tabs.find(t=>t.id===id),other=ui.tabs.find(t=>t.id===otherId),samples={};
  for(const [name,image]of Object.entries({native,reference})){
   samples[name]=samplePoints(tab,ui.viewport,image.width,image.height).map(point=>({point,rgba:pixel(image,point.x,point.y)}));
-  for(const row of samples[name]){assert.equal(row.rgba[3],255);assert.ok(row.rgba.slice(0,3).every((n,i)=>Math.abs(n-rgb(COLORS[kind])[i])<=2),'Actual site background differs from the page color');}
+  for(const row of samples[name]){
+   if(name==='native'||ui.glassTop!=='true')assert.equal(row.rgba[3],255);
+   for(const color of Object.values(COLORS))assert.ok(row.rgba.slice(0,3).some((n,i)=>Math.abs(n-rgb(color)[i])>2),'Site paint leaked into neutral selection');
+  }
+  if(ui.glassTop!=='true')assert.ok(samples[name][0].rgba.slice(0,3).every((n,i)=>Math.abs(n-tab.themeRGBA[i])<=2),'Neutral top stop differs from toolbar paint');
  }
  const regions=[tab,other].map(t=>({selector:'.tab-item[data-tab="'+t.id+'"] .tab-title',bounds:t.title.bounds,foreground:t.title.rgba}));
  // decodePNG already returns the BGRA bitmap consumed by matchForeground.
  const foreground=matchForeground({native,reference,viewport:ui.viewport,regions});assert.equal(foreground.matched,true,'The first native frame contains both actual title glyphs');
  let close=null;if(state==='close-hover'){
-  const r=tab.close.bounds,ink=tab.close.rgba,bg=composite(tab.close.backgroundRGBA,tab.backgroundRGBA),sx=reference.width/ui.viewport.width,sy=reference.height/ui.viewport.height,nx=native.width/ui.viewport.width,ny=native.height/ui.viewport.height;
+  const r=tab.close.bounds,ink=tab.close.rgba,bg=composite(tab.close.backgroundRGBA,tab.themeRGBA),sx=reference.width/ui.viewport.width,sy=reference.height/ui.viewport.height,nx=native.width/ui.viewport.width,ny=native.height/ui.viewport.height;
   close={ink:0,background:0,missingInk:0,missingBackground:0};const near=(a,b)=>a[3]===255&&a.slice(0,3).every((n,i)=>Math.abs(n-b[i])<=2);
   for(let y=Math.ceil(r.y*sy);y<Math.floor((r.y+r.height)*sy);y++)for(let x=Math.ceil(r.x*sx);x<Math.floor((r.x+r.width)*sx);x++){
    const a=pixel(reference,x,y),b=pixel(native,Math.floor((x+.5)/sx*nx),Math.floor((y+.5)/sy*ny));
