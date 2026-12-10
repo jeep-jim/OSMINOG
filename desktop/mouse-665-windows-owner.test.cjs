@@ -27,11 +27,12 @@ test('owner startup distinguishes a new installation, signed restart and explici
 test('actual Windows owner checks cold temperatures before vault UI and seals only after live temperature verification',async()=>{
  const fs=require('node:fs'),vm=require('node:vm'),source=fs.readFileSync(require.resolve('./mouse-665-windows-owner-smoke.cjs'),'utf8'),start=source.indexOf("   let themeTemperatures="),end=source.indexOf('\n  }\n  result.passed=true;',start);assert.ok(start>=0&&end>start);
  for(const mode of ['write','read'])for(const failTemperature of [false,true]){
-  const calls=[],common={owned:true},active={receipt:{sealed:'cold'},accountKey:'transient-only'};let views=0;
-  const context={mode,common,active,base:{mode},startup:{welcome:null,avatar:null},assert,require:name=>async value=>{
+  const calls=[],common={owned:true},active={receipt:{sealed:'cold'},accountKey:'transient-only'},wallNow=()=>1796883442641;let views=0;
+  const context={mode,common,active,wallNow,base:{mode},startup:{welcome:null,avatar:null},assert,require:name=>async value=>{
    const kind=name.match(/windows-(.+)-smoke/)[1];calls.push(kind);
    if(kind==='theme-temperatures'){assert.deepEqual(JSON.parse(JSON.stringify(value)),{...common,accountReceipt:active.receipt});if(failTemperature)throw Error('temperature failed');}
    else if(kind==='passwords'){assert.equal(value.actualAccountKey,'transient-only');}
+   else if(kind==='system-menu-capture'){assert.equal(value.wallNow,wallNow);assert.deepEqual(JSON.parse(JSON.stringify(value)),common);}
    else assert.equal(value,common);
    views++;return{passed:true};
   },account:async value=>{assert.deepEqual(JSON.parse(JSON.stringify(value)),{...common,phase:'finish'});calls.push('seal');return{receipt:{sealed:views}};}};

@@ -1,7 +1,7 @@
 'use strict';
 const test=require('node:test'),assert=require('node:assert/strict'),{EventEmitter}=require('node:events'),{PassThrough,Writable}=require('node:stream');
 const {runKeySequence,ORDERS}=require('./mouse-665-windows-capture-input.cjs');
-function fixture({onPhase=async()=>({}),failAt=-1,owner=false}={}){
+function fixture({onPhase=async()=>({}),failAt=-1,owner=false,wallNow}={}){
  const phases=[],commands=[];let completed=-1;
  const runtime={platform:'win32',pid:101,argv:['--mouse-662-notebook-smoke'],env:{CI:'true',MOUSE_TEST_PROFILE:'C:\\fixture\\Profile',MOUSE_662_NOTEBOOK_CONFIG:'C:\\fixture\\notebook.json',MOUSE_WINDOWS_TEST_PYTHON:'C:\\Python\\python.exe',MOUSE_WINDOWS_TEST_DRIVER:'C:\\source\\tools\\mouse665-windows-input.py'}};
  if(owner){runtime.argv=['--mouse-665-owner-write'];delete runtime.env.MOUSE_662_NOTEBOOK_CONFIG;runtime.env.MOUSE_665_OWNER_CONFIG='C:\\fixture\\owner.json';}
@@ -21,7 +21,7 @@ function fixture({onPhase=async()=>({}),failAt=-1,owner=false}={}){
   }});
   queueMicrotask(()=>emit({type:'ready',request,at:Date.now()}));return child;
  }
- return{runtime,window,native,phases,commands,run:order=>runKeySequence({runtime,window,native,order,spawn,onPhase:async phase=>{
+ return{runtime,window,native,phases,commands,run:order=>runKeySequence({runtime,window,native,order,spawn,wallNow,onPhase:async phase=>{
   if(phase.index===failAt)throw Error('source menu closed');
   await onPhase(phase);completed=phase.index;return{processed:true};
  }})};
@@ -36,6 +36,13 @@ test('async real-input driver waits for the application acknowledgement before e
 test('failed modifier observation aborts without sending S and keeps the native child cleanup path',async()=>{
  const f=fixture({failAt:1});await assert.rejects(f.run('ctrl-alt-s'),/source menu closed/);
  assert.deepEqual(f.phases.map(row=>row.key),['CTRL','ALT']);assert.deepEqual(f.commands,['next 0','next 1','abort']);
+});
+
+test('acknowledged key phases sample the supplied wall clock after each actual phase callback',async()=>{
+ let current=-1;const events=[],f=fixture({onPhase:phase=>{current=phase.index;events.push('phase'+current);},wallNow:()=>{events.push('clock'+current);return 1796883442183+current*20;}});
+ const receipt=await f.run('ctrl-alt-s');assert.deepEqual(receipt.phases.map(row=>row.checkedAt),[1796883442183,1796883442203,1796883442223,1796883442243,1796883442263,1796883442283]);
+ assert.deepEqual(events,[0,1,2,3,4,5].flatMap(index=>['phase'+index,'clock'+index]));assert.deepEqual(f.commands,['next 0','next 1','next 2','next 3','next 4','next 5','done 6']);
+ const original=receipt.driverOutput.text.trim().split('\n').map(line=>JSON.parse(line.slice('MOUSE_665_CAPTURE_INPUT '.length)));assert.deepEqual(original,[receipt.ready,...receipt.phases.map(row=>row.native),receipt.done]);
 });
 test('helper refuses a different HWND and invalid scope before launching native input',async()=>{
  const f=fixture();f.native.capturePriorityState=()=>({installed:true,owned:true,pid:101,threadId:202,currentThreadId:202,windowNumber:304});

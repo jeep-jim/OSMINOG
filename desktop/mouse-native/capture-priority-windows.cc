@@ -212,6 +212,9 @@ napi_value state(napi_env env,bool accepted=false){
  string(env,value,"source","User32-WH_GETMESSAGE");return value;
 }
 napi_value status(napi_env env,napi_callback_info){if(installed&&GetCurrentThreadId()!=uiThread)return fail(env,"Screenshot priority belongs to the Mouse UI thread");return state(env);}
+// Evidence milestones use the same wall clock as native queue/delivery/finish.
+// Keep this scalar separate from stable ownership snapshots.
+napi_value clockSample(napi_env env,napi_callback_info){if(installed&&GetCurrentThreadId()!=uiThread)return fail(env,"Screenshot clock belongs to the Mouse UI thread");napi_value value;napi_create_double(env,now(),&value);return value;}
 void nativeMenuEnded(){
  if(!nativeMenuLoop)return;
  nativeMenuLoop=false;nativeSystemMenu=nullptr;menuEpoch++;discardAlt();menuEndedAt=now();
@@ -316,7 +319,7 @@ napi_value dispose(napi_env env,napi_callback_info){if(installed&&GetCurrentThre
 void installMouseCapturePriority(napi_env env,napi_value exports){
  napi_property_descriptor methods[]={
   {"capturePriorityInstall",0,install,0,0,0,napi_default,0},{"capturePriorityConfigure",0,configure,0,0,0,napi_default,0},
-  {"capturePriorityMenu",0,menu,0,0,0,napi_default,0},{"capturePriorityState",0,status,0,0,0,napi_default,0},
+  {"capturePriorityMenu",0,menu,0,0,0,napi_default,0},{"capturePriorityState",0,status,0,0,0,napi_default,0},{"capturePriorityClock",0,clockSample,0,0,0,napi_default,0},
   {"capturePriorityFinish",0,finish,0,0,0,napi_default,0},{"capturePriorityBusy",0,busy,0,0,0,napi_default,0},{"capturePriorityDispose",0,dispose,0,0,0,napi_default,0}
  };
  napi_define_properties(env,exports,sizeof(methods)/sizeof(methods[0]),methods);

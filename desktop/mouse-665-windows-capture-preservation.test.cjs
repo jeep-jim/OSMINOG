@@ -51,3 +51,10 @@ test('local source observation measures the same native owner without asking for
   const bad=fixture();mutate(bad);await assert.rejects(observeOwnWindow(bad.win,bad.options));assert.deepEqual(bad.events,[]);
  }
 });
+
+test('source observation samples an injected wall clock while keeping its monotonic duration independent',async()=>{
+ const f=fixture(),wall=[1796883442360,1796883442625],ticks=[100,107];
+ const value=await observeOwnWindow(f.win,{...f.options,wallNow:()=>wall.shift(),now:()=>ticks.shift()});
+ assert.equal(value.startedAt,1796883442360);assert.equal(value.completedAt,1796883442625);assert.equal(value.elapsedMs,7);
+ assert.deepEqual(wall,[]);assert.deepEqual(ticks,[]);assert.deepEqual(f.events,['observe']);assert.equal(f.service.captureCount,0);assert.equal(f.calls[0].options.timeout,3500);
+});

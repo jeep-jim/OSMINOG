@@ -6,6 +6,37 @@ const {createWindowsCapturePriority}=require('./mouse-windows-capture-priority.c
 const {menuPixels,assertMenuState,menuChild}=require('./mouse-665-windows-native-menu-capture-smoke.cjs').fixtures;
 const turn=()=>new Promise(setImmediate);
 
+// Execute the actual passive producer body with the two clock traces recorded
+// by diagnostic48485431087. No global clock or production receipt is changed.
+function clockProducerFixture(){
+ const fs=require('node:fs'),vm=require('node:vm'),source=fs.readFileSync(require.resolve('./mouse-665-windows-native-menu-capture-smoke.cjs'),'utf8');
+ const start=source.indexOf(' const oldPopup='),end=source.indexOf('\n globalCapture.acquire=',start);assert.ok(start>=0&&end>start);
+ const clockLine=source.split('\n').find(line=>line.includes('const wallNow=()=>'))||'';
+ let jsTime=1796883440558,nativeTime=1796883440564,nativeCompleted=0,observations=0,acquisitions=0;const menus=new Set();
+ const win={getNativeWindowHandle:()=>Buffer.alloc(8),getContentBounds:()=>({x:0,y:0,width:1280,height:860})},owner={pid:7704,hwnd:'327894'};
+ class Menu extends EventEmitter{constructor(){super();this.items=[{id:'mouse-context-layout-12',enabled:true,visible:true}];}popup(options){this.options=options;this.emit('menu-will-show');}closePopup(){this.emit('menu-will-close');this.options.callback?.();}}
+ const state=()=>({source:'User32-WH_GETMESSAGE',installed:true,owned:true,pid:7704,windowNumber:327894,threadId:5360,currentThreadId:5360,menuCount:menus.size,captureWindow:721520,buttonRegion:true,screenAlreadyAllowed:true,shortcutEnabled:true,menuEpoch:1,menuBeganAt:1796883440564,pending:true,pendingSerial:1,delivered:1,deliveredAt:1796883442183});
+ const napi={capturePriorityInstall(){},capturePriorityMenu(id,open){if(open)menus.add(id);else menus.delete(id);},capturePriorityState:state,capturePriorityClock:()=>nativeTime,capturePriorityFinish(){nativeCompleted=nativeTime;return{owned:true,completionAccepted:true};}};
+ const priority=createWindowsCapturePriority({native:napi,Menu,window:win});priority.capturePriorityInstall(()=>{});
+ const display={id:1,bounds:{x:0,y:0,width:1440,height:900},scaleFactor:1},bytes=Buffer.alloc(24);bytes.writeUInt32BE(1440,16);bytes.writeUInt32BE(900,20);
+ const globalCapture={enabled:true,acquire:async()=>{acquisitions++;jsTime=1796883442466;nativeTime=1796883442471;return{kind:'screen',backend:'desktopCapturer',width:1440,height:900,base:'data:image/png;base64,'+bytes.toString('base64')};}};
+ const observedState={hwnd:owner.hwnd,pid:owner.pid,menu:{capture:{hwnd:'721520'}}};
+ const context={assert,Buffer,Menu,win,owner,priority,globalCapture,assertMenuState,Date:{now:()=>jsTime},screen:{dipToScreenRect:(_win,rect)=>({...rect})},menuChild:async(_action,request)=>{if(++observations===2){jsTime=1796883442636;nativeTime=1796883442641;}return{report:{request,state:observedState}};}};
+ vm.runInNewContext(clockLine+'\n'+source.slice(start,end)+'\nglobalThis.producer={acquireMenu,setRow:value=>{row=value;}};',context,{filename:'actual Windows menu evidence producer',timeout:1000});
+ const row={target:{physicalPoint:{x:1071,y:846}},menuState:null};context.producer.setRow(row);const menu=new Menu();menu.popup({window:win});row.menuState=state();
+ return{row,acquire:async()=>{jsTime=1796883442178;nativeTime=1796883442183;return context.producer.acquireMenu(display,false,{preserveNativeMenu:true});},close:()=>{jsTime=1796883442637;nativeTime=1796883442641;priority.capturePriorityFinish(1,true);},nativeCompleted:()=>nativeCompleted,acquisitions:()=>acquisitions};
+}
+
+test('actual menu acquisition producer preserves delivery order with the recorded 5ms Date clock skew',async()=>{
+ const f=clockProducerFixture(),value=await f.acquire();assert.equal(value.record.before.deliveredAt,1796883442183);
+ assert.ok(value.record.before.deliveredAt<=value.record.startedAt,'The actual producer must not place acquisition before its delivered serial');assert.equal(value.record.startedAt,1796883442183);assert.equal(f.acquisitions(),1);
+});
+
+test('actual menu close producer preserves completion order with the recorded 4ms Date clock skew',async()=>{
+ const f=clockProducerFixture();await f.acquire();f.close();assert.equal(f.nativeCompleted(),1796883442641);
+ assert.ok(f.nativeCompleted()<=f.row.menu.closedAt,'The actual close listener must not precede the native completion that closed it');assert.equal(f.row.menu.closedAt,1796883442641);assert.equal(f.acquisitions(),1);
+});
+
 function captureFixture(){
  const events=[],menus=new Set();let callback,resolve,reject,owned=true;
  const main=new EventEmitter();Object.assign(main,{isDestroyed:()=>false,getNativeWindowHandle:()=>Buffer.alloc(8),webContents:{getZoomFactor:()=>1,send:(name,value)=>events.push({name,value})}});

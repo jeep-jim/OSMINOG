@@ -5,11 +5,11 @@
 const assert=require('node:assert/strict'),fs=require('node:fs/promises'),path=require('node:path'),{createHash}=require('node:crypto');
 const {decodePNG}=require('./mouse-660-avatar-pixels.cjs');
 const sha=bytes=>createHash('sha256').update(bytes).digest('hex');
-async function observeOwnWindow(win,{runtime=process,screen,execFile=require('node:child_process').execFile,now=()=>performance.now()}={}){
+async function observeOwnWindow(win,{runtime=process,screen,execFile=require('node:child_process').execFile,now=()=>performance.now(),wallNow=Date.now}={}){
  assert.equal(runtime.platform,'win32');assert.equal(runtime.env.CI,'true');assert.ok(runtime.argv.includes('--mouse-662-notebook-smoke'));
  assert.ok(Number.isSafeInteger(runtime.pid)&&runtime.pid>0);
  for(const key of ['MOUSE_TEST_PROFILE','MOUSE_WINDOWS_TEST_PYTHON','MOUSE_WINDOWS_TEST_DRIVER'])assert.ok(path.win32.isAbsolute(runtime.env[key]||''));
- screen||=require('electron').screen;const startedAt=Date.now(),started=now();
+ screen||=require('electron').screen;const startedAt=wallNow(),started=now();
  const state=()=>{
   assert.equal(win.isDestroyed(),false);assert.equal(win.isVisible(),true);assert.equal(win.isMinimized(),false);assert.equal(win.isFocused(),true);
   const handle=win.getNativeWindowHandle();assert.ok(Buffer.isBuffer(handle)&&handle.length===8);const hwnd=handle.readBigUInt64LE().toString();assert.notEqual(hwnd,'0');
@@ -22,7 +22,7 @@ async function observeOwnWindow(win,{runtime=process,screen,execFile=require('no
   try{if(error)throw Error('Actual source-window observation failed: '+(stderr||error.message));const lines=String(stdout).trim().split(/\r?\n/);assert.equal(lines.length,2);assert.equal(lines[1],'MOUSE_WINDOWS_INPUT_OK');assert.ok(lines[0].startsWith('MOUSE_664_WINDOWS_WINDOW_OBSERVATION '));const value=JSON.parse(lines[0].slice('MOUSE_664_WINDOWS_WINDOW_OBSERVATION '.length));require('./mouse-665-windows-window-capture.cjs').validateObservation(value,initial);resolve(value);}catch(cause){reject(cause);}
  }));
  const elapsedMs=now()-started;assert.ok(elapsedMs>=0&&elapsedMs<=3500);assert.deepEqual(state(),initial,'Own window changed during the original shell acquisition');
- return{schema:1,...initial,observation,startedAt,completedAt:Date.now(),elapsedMs};
+ return{schema:1,...initial,observation,startedAt,completedAt:wallNow(),elapsedMs};
 }
 async function captureOriginalScreen({win,globalCapture,display,choose,options,acquire,capture=require('./mouse-665-windows-window-capture.cjs').captureOwnClient}){
  let frame=null,calls=0,acquiredAt=null;

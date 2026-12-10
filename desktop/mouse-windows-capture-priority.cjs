@@ -55,6 +55,7 @@ function createWindowsCapturePriority({native,Menu,window}){
   capturePriorityConfigure:(...args)=>native.capturePriorityConfigure(...args),
   capturePriorityBusy:value=>native.capturePriorityBusy(value),
   capturePriorityState:()=>native.capturePriorityState(),
+  capturePriorityClock:()=>native.capturePriorityClock(),
   capturePriorityFinish:finish,
   capturePriorityDispose:dispose
  };

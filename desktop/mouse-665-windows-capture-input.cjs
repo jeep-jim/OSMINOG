@@ -10,7 +10,7 @@ const ORDERS={
  'alt-only':[['ALT',true],['ALT',false]],
  'ctrl-alt-no-s':[['CTRL',true],['ALT',true],['ALT',false],['CTRL',false]]
 };
-async function runKeySequence({window,native,order,onPhase,runtime=process,spawn=require('node:child_process').spawn}){
+async function runKeySequence({window,native,order,onPhase,runtime=process,spawn=require('node:child_process').spawn,wallNow=Date.now}){
  const notebook=runtime.argv?.includes('--mouse-662-notebook-smoke')===true,owner=runtime.argv?.includes('--mouse-665-owner-write')===true;
  const context=owner?'owner':'notebook',configuration=runtime.env[owner?'MOUSE_665_OWNER_CONFIG':'MOUSE_662_NOTEBOOK_CONFIG'];
  if(runtime.platform!=='win32'||runtime.env.CI!=='true'||owner===notebook||!path.win32.isAbsolute(runtime.env.MOUSE_TEST_PROFILE||'')||!path.win32.isAbsolute(configuration||'')||!Object.hasOwn(ORDERS,order)||typeof onPhase!=='function')throw Error('Owned Windows65 capture sequence required');
@@ -38,7 +38,7 @@ async function runKeySequence({window,native,order,onPhase,runtime=process,spawn
    if(value.type==='phase'){
     const plan=ORDERS[order][expected];
     if(!ready||done||!plan||value.index!==expected||value.key!==plan[0]||value.down!==plan[1]||value.sent!==1)throw Error('Native capture key phases differ');
-    const observed=await onPhase(value);phases.push({native:value,observed,checkedAt:Date.now()});expected++;
+    const observed=await onPhase(value);phases.push({native:value,observed,checkedAt:wallNow()});expected++;
     child.stdin.write((expected<ORDERS[order].length?'next ':'done ')+expected+'\n');return;
    }
    if(value.type==='done'){if(done)throw Error('Duplicate native capture completion');done=value;return;}

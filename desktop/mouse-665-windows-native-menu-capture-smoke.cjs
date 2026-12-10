@@ -40,6 +40,9 @@ module.exports=async function nativeMenuCapture({app,win,browser,globalCapture,c
  const {Menu,screen}=require('electron');assert.equal(process.platform,'win32');assert.equal(process.arch,'x64');assert.equal(app.getVersion(),'6.0.65');assert.ok(app.isPackaged&&process.env.CI==='true');assert.ok(process.argv.includes('--mouse-662-notebook-smoke'));
  assert.ok(!globalCapture.testFrame);assert.equal(globalCapture.permission(),'not-required');assert.equal(globalCapture.registered,true);
  const priority=globalCapture.nativePriority;assert.ok(priority&&typeof priority.capturePriorityState==='function');
+ // Main-process Date.now uses V8's calibrated clock; native/Python milestones
+ // use FILETIME. Sample their existing native clock at each receipt boundary.
+ assert.equal(typeof priority.capturePriorityClock,'function');const wallNow=()=>{const value=priority.capturePriorityClock();assert.ok(Number.isSafeInteger(value)&&value>0);return value;};
  const handle=win.getNativeWindowHandle();assert.equal(handle.length,8);const owner={pid:process.pid,hwnd:handle.readBigUInt64LE().toString()};
  const proof={schema:'mouse65-native-menu-capture/v1',passed:false,actualInstalled:true,fixtureOnly:true,physicalUserDeviceVerified:false,platform:process.platform,arch:process.arch,version:app.getVersion(),...owner,source:config.source,execution:config.execution,package:config.package,installed,rows:[],negative:[]};
  const output=path.join(config.output,'native-menu-capture65.json'),save=()=>fs.writeFile(output,JSON.stringify(proof,null,2)+'\n');
@@ -52,7 +55,7 @@ module.exports=async function nativeMenuCapture({app,win,browser,globalCapture,c
  Menu.prototype.popup=function(options){
   if(row&&!activeMenu&&this.items.some(item=>item.id==='mouse-context-layout-12')){
    assert.equal(options.window,win);activeMenu=this;row.menu={items:this.items.map(item=>({id:item.id||'',enabled:item.enabled,visible:item.visible})),shownAt:null,closedAt:null};
-   this.once('menu-will-show',()=>{row.menu.shownAt=Date.now();});this.once('menu-will-close',()=>{row.menu.closedAt=Date.now();});
+   this.once('menu-will-show',()=>{row.menu.shownAt=wallNow();});this.once('menu-will-close',()=>{row.menu.closedAt=wallNow();});
   }
   return Reflect.apply(oldPopup,this,arguments);
  };
@@ -62,12 +65,12 @@ module.exports=async function nativeMenuCapture({app,win,browser,globalCapture,c
  }
  const observeMenu=async(display,state)=>{const input=request(display,state),value=(await menuChild('observe',input)).report;assert.deepEqual(value.request,input);assert.equal(value.state.hwnd,owner.hwnd);assert.equal(value.state.pid,owner.pid);assert.equal(value.state.menu.capture.hwnd,input.captureHwnd);return value;};
  async function acquireMenu(display,choose,options){
-  const startedAt=Date.now(),before=assertMenuState(priority.capturePriorityState(),owner,row.menuState),ownerBefore=await observeMenu(display,before);
-  assert.equal(row.menu.closedAt,null);const frame=await oldAcquire.call(globalCapture,display,choose,options),completedAt=Date.now(),after=assertMenuState(priority.capturePriorityState(),owner,before),ownerAfter=await observeMenu(display,after);
+  const startedAt=wallNow(),before=assertMenuState(priority.capturePriorityState(),owner,row.menuState),ownerBefore=await observeMenu(display,before);
+  assert.equal(row.menu.closedAt,null);const frame=await oldAcquire.call(globalCapture,display,choose,options),completedAt=wallNow(),after=assertMenuState(priority.capturePriorityState(),owner,before),ownerAfter=await observeMenu(display,after);
   assert.equal(row.menu.closedAt,null,'First actual OS image exists before native menu dismissal');assert.deepEqual(ownerAfter.state,ownerBefore.state);
   assert.equal(frame.kind,'screen');assert.equal(frame.backend,'desktopCapturer');assert.deepEqual([frame.width,frame.height],[display.bounds.width,display.bounds.height]);
   const bytes=Buffer.from(frame.base.split(',')[1],'base64'),physicalBounds=screen.dipToScreenRect(win,display.bounds);assert.deepEqual([bytes.readUInt32BE(16),bytes.readUInt32BE(20)],[physicalBounds.width,physicalBounds.height]);
-  return{frame,record:{before,after,ownerBefore,ownerAfter,startedAt,completedAt,observedAt:Date.now(),backend:frame.backend,display:{id:display.id,bounds:display.bounds,scaleFactor:display.scaleFactor,physicalBounds}},bytes};
+  return{frame,record:{before,after,ownerBefore,ownerAfter,startedAt,completedAt,observedAt:wallNow(),backend:frame.backend,display:{id:display.id,bounds:display.bounds,scaleFactor:display.scaleFactor,physicalBounds}},bytes};
  }
  globalCapture.acquire=async function(display,choose,options){
   if(!capturing)return oldAcquire.call(this,display,choose,options);assert.equal(acquisition,null);assert.equal(options?.preserveNativeMenu,true);
@@ -77,7 +80,7 @@ module.exports=async function nativeMenuCapture({app,win,browser,globalCapture,c
  const phaseUntil=async(predicate,label)=>{const deadline=Date.now()+6000;do{if(await predicate())return;await new Promise(resolve=>setTimeout(resolve,25));}while(Date.now()<deadline);throw Error('Owned native key phase timed out: '+label);};
  async function sequence(order,{positive,disabled=false}={}){
   let sPosted=false,cancelled=false;
-  return runKeySequence({window:win,native:priority,order,onPhase:async phase=>{
+  return runKeySequence({window:win,native:priority,order,wallNow,onPhase:async phase=>{
    const key={CTRL:'controlDown',ALT:'altDown',S:'sDown'}[phase.key];
    await phaseUntil(()=>priority.capturePriorityState()[key]===phase.down,'actual dequeued '+phase.key+' '+phase.down);
    if(phase.key==='S'&&phase.down)sPosted=true;
@@ -97,17 +100,17 @@ module.exports=async function nativeMenuCapture({app,win,browser,globalCapture,c
    row={scene:'layout-native',trigger};activeMenu=null;acquisition=null;
    const screenshot=await target('#screenshot-button'),layout=await target('#layout-menu-button'),display=screen.getDisplayNearestPoint(screenshot.point);row.target=screenshot;row.layoutTarget=layout;
    const pointer=native.testPointer(screenshot.point.x,screenshot.point.y);assert.equal(pointer.postAccess,true);assert.equal(pointer.warpResult,0);await frames();
-   const prefix='capture65-native-menu-'+trigger,closedStarted=Date.now(),closedBefore=await require('./mouse-665-windows-capture-preservation-smoke.cjs').fixtures.observeOwnWindow(win),closedFrame=await oldAcquire.call(globalCapture,display,false),closedCompleted=Date.now(),closedAfter=await require('./mouse-665-windows-capture-preservation-smoke.cjs').fixtures.observeOwnWindow(win);
+   const prefix='capture65-native-menu-'+trigger,closedStarted=wallNow(),closedBefore=await require('./mouse-665-windows-capture-preservation-smoke.cjs').fixtures.observeOwnWindow(win,{wallNow}),closedFrame=await oldAcquire.call(globalCapture,display,false),closedCompleted=wallNow(),closedAfter=await require('./mouse-665-windows-capture-preservation-smoke.cjs').fixtures.observeOwnWindow(win,{wallNow});
    assert.equal(closedFrame.kind,'screen');assert.equal(closedFrame.backend,'desktopCapturer');assert.deepEqual(closedBefore.contentBounds,closedAfter.contentBounds);
    const closedBytes=Buffer.from(closedFrame.base.split(',')[1],'base64'),closed=decodePNG(closedBytes);row.closed=await file(prefix+'-closed.png',closedBytes,'original OS reference; production globalCapture.acquire');
-   row.closedCapture={startedAt:closedStarted,completedAt:closedCompleted,observedAt:Date.now(),before:closedBefore,after:closedAfter,display:{id:display.id,bounds:display.bounds,scaleFactor:display.scaleFactor,physicalBounds:screen.dipToScreenRect(win,display.bounds)}};
+   row.closedCapture={startedAt:closedStarted,completedAt:closedCompleted,observedAt:wallNow(),before:closedBefore,after:closedAfter,display:{id:display.id,bounds:display.bounds,scaleFactor:display.scaleFactor,physicalBounds:screen.dipToScreenRect(win,display.bounds)}};
    await click('#layout-menu-button');await until(()=>row.menu?.shownAt&&priority.capturePriorityState().menuCount===1,'real installed native layout menu');
    const parked=native.testPointer(screenshot.point.x,screenshot.point.y);assert.equal(parked.warpResult,0);await frames();await new Promise(resolve=>setTimeout(resolve,160));
    row.menuState=assertMenuState(priority.capturePriorityState(),owner);assert.equal(row.menu.closedAt,null);
    const first=await acquireMenu(display,false,{preserveNativeMenu:true});await new Promise(resolve=>setTimeout(resolve,60));const second=await acquireMenu(display,false,{preserveNativeMenu:true});
    row.referenceFirst=await file(prefix+'-menu-first.png',first.bytes,'original OS reference; production globalCapture.acquire');row.referenceSecond=await file(prefix+'-menu-second.png',second.bytes,'original OS reference; production globalCapture.acquire');row.firstCapture=first.record;row.secondCapture=second.record;
    row.roomBefore=await room();row.liveBefore=live();const requestCount=globalCapture.requests,captureCount=globalCapture.captureCount;
-   capturing=true;row.startedAt=Date.now();row.input={source:'User32',trigger,pid:process.pid,pointer:parked};
+   capturing=true;row.startedAt=wallNow();row.input={source:'User32',trigger,pid:process.pid,pointer:parked};
    let input;
    try{
     if(trigger==='button'){input=await menuChild(trigger,request(display,priority.capturePriorityState()));await inputFile(prefix,input.report,input.raw);assert.equal(input.report.passed,true);assert.equal(input.report.released,true);assert.deepEqual(input.report.cleanup,[]);}
@@ -118,24 +121,24 @@ module.exports=async function nativeMenuCapture({app,win,browser,globalCapture,c
    const data=await globalCapture.editor.webContents.executeJavaScript('MouseCaptureTest.test.getFull().toDataURL("image/png")'),frozen=Buffer.from(data.split(',')[1],'base64');row.frozen=await file(prefix+'-frozen.png',frozen,'production capture editor original bitmap');assert.equal(row.frozen.pixelsSha256,row.screen.pixelsSha256);
    const popup=acquisition.record.ownerBefore.state.menu.bounds,physical=acquisition.record.display.physicalBounds,region={x:popup.x-physical.x,y:popup.y-physical.y,width:popup.width,height:popup.height};
    assert.deepEqual(first.record.ownerBefore.state.menu.bounds,popup);assert.deepEqual(second.record.ownerBefore.state.menu.bounds,popup);row.pixels=menuPixels(closed,decodePNG(first.bytes),decodePNG(second.bytes),decodePNG(acquisition.bytes),region);assert.equal(row.pixels.matched,true,'Actual first OS frame retains stable pixels from the owned native menu');
-   await until(()=>row.menu.closedAt!==null,'native menu closes only after its OS frame');assert.ok(row.menu.closedAt>=acquisition.record.completedAt);row.completedNative=priority.capturePriorityState();row.menu.closedObservedAt=Date.now();
+   await until(()=>row.menu.closedAt!==null,'native menu closes only after its OS frame');assert.ok(row.menu.closedAt>=acquisition.record.completedAt);row.completedNative=priority.capturePriorityState();row.menu.closedObservedAt=wallNow();
    const before=acquisition.record.before;assert.equal(before.lastTrigger,trigger==='button'?1:2);assert.equal(before.pending,true);assert.ok(before.deliveredAt>=row.startedAt&&before.deliveredAt<=acquisition.record.startedAt);assert.equal(acquisition.record.after.delivered,before.pendingSerial);assert.equal(row.completedNative.completed,before.pendingSerial);assert.equal(row.completedNative.lastCaptured,true);assert.equal(row.completedNative.menuCount,0);
    if(trigger!=='button'){assert.equal(before.altDeferredCount,row.menuState.altDeferredCount+1);assert.equal(row.completedNative.altReplayedCount,row.menuState.altReplayedCount);}
-   row.cancel={source:'User32',key:'ESC',pid:process.pid,posted:native.testKey('ESC')};assert.equal(row.cancel.posted,true);await until(()=>!globalCapture.editor,'actual native menu capture cancellation');await frames();row.roomAfter=await room();row.liveAfter=live();assert.deepEqual(row.roomAfter,row.roomBefore);assert.deepEqual(row.liveAfter,row.liveBefore);row.completedAt=Date.now();proof.rows.push(row);await save();
+   row.cancel={source:'User32',key:'ESC',pid:process.pid,posted:native.testKey('ESC')};assert.equal(row.cancel.posted,true);await until(()=>!globalCapture.editor,'actual native menu capture cancellation');await frames();row.roomAfter=await room();row.liveAfter=live();assert.deepEqual(row.roomAfter,row.roomBefore);assert.deepEqual(row.liveAfter,row.liveBefore);row.completedAt=wallNow();proof.rows.push(row);await save();
   }
   for(const trigger of ['alt-only','ctrl-alt-no-s','disabled-ctrl-alt-s']){
    const disabled=trigger.startsWith('disabled-');if(disabled){globalCapture.enabled=false;globalCapture.register();assert.equal(globalCapture.registered,false);}
    row={scene:'layout-native',trigger};activeMenu=null;row.layoutTarget=await target('#layout-menu-button');
    await click('#layout-menu-button');await until(()=>row.menu?.shownAt&&priority.capturePriorityState().menuCount===1,'actual native menu for ordinary Alt');await frames();
    row.before=assertMenuState(priority.capturePriorityState(),owner,null,!disabled);row.roomBefore=await room();row.liveBefore=live();
-   row.countsBefore={requests:globalCapture.requests,captures:globalCapture.captureCount};row.startedAt=Date.now();row.input={source:'User32',trigger,pid:process.pid};
+   row.countsBefore={requests:globalCapture.requests,captures:globalCapture.captureCount};row.startedAt=wallNow();row.input={source:'User32',trigger,pid:process.pid};
    const prefix='capture65-native-menu-'+trigger;
    try{await inputFile(prefix,await sequence(disabled?'ctrl-alt-s':trigger,{positive:false,disabled}));}
    catch(error){if(error.receipt)await inputFile(prefix,error.receipt);throw error;}
-   await until(()=>row.menu.closedAt!==null,'ordinary native Alt leaves screenshot inactive');row.after=priority.capturePriorityState();row.menu.closedObservedAt=Date.now();
+   await until(()=>row.menu.closedAt!==null,'ordinary native Alt leaves screenshot inactive');row.after=priority.capturePriorityState();row.menu.closedObservedAt=wallNow();
    row.countsAfter={requests:globalCapture.requests,captures:globalCapture.captureCount};assert.deepEqual(row.countsAfter,row.countsBefore);assert.ok(!globalCapture.editor);
    assert.equal(row.after.altReplayedCount-row.before.altReplayedCount,disabled?0:1);assert.equal(row.after.serial,row.before.serial);
-   row.roomAfter=await room();row.liveAfter=live();assert.deepEqual(row.roomAfter,row.roomBefore);assert.deepEqual(row.liveAfter,row.liveBefore);row.completedAt=Date.now();proof.negative.push(row);await save();
+   row.roomAfter=await room();row.liveAfter=live();assert.deepEqual(row.roomAfter,row.roomBefore);assert.deepEqual(row.liveAfter,row.liveBefore);row.completedAt=wallNow();proof.negative.push(row);await save();
   }
   proof.passed=true;await save();return proof;
  }catch(error){proof.failure={name:error.name,message:error.message,current:row};await save();throw error;}
