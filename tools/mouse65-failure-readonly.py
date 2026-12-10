@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """One fixed read-only diagnostic download; never an acceptance decision."""
-import argparse, hashlib, json, os, re, resource, stat, subprocess, sys, zipfile
+import argparse, base64, hashlib, json, os, re, resource, stat, subprocess, sys, zipfile
 from datetime import datetime, timezone
 from pathlib import Path, PurePosixPath
 W = '.github/workflows/mouse65-failure-readonly.yml'
@@ -13,12 +13,8 @@ T = {
   upload=15, uploadName='Preserve notebook diagnostics immediately after a failed native scenario',
   artifact=16351099849, artifactName='mouse65-macos-notebook-failure-diagnostics-1', size=15107178,
   sha256='b67f99d75e7091deaa2c40abe1b7c8aed3d0a2b93cd5b85d7d141f2129680071',
-  report='notebook-summary.json', limit=32*1024**2,
-  optional=['notebook-write.json','notebook-read.json','notebook-write.log','notebook-read.log',
-   'tools64-capture.json','tools64-controls.json','notebook-fixture.json',
-   'display-preflight.json','python-display-preflight.json',
-   'notebook-write-failure.png','notebook-write-failure-display.png','notebook-write-failure-window.png',
-   'notebook-read-failure.png','notebook-read-failure-display.png','notebook-read-failure-window.png'])
+  report='appearance-light-cancel-failed-display.png', limit=32*1024**2,
+  optional=['tools64-controls.json'])
 }
 def need(ok, text):
  if not ok: raise ValueError(text)
@@ -51,11 +47,50 @@ def clean(v, depth=0, field=''):
  if depth>=6:return dict(type=type(v).__name__,length=len(v),depthBound=True)
  if isinstance(v,list):return dict(count=len(v),tail=[clean(x,depth+1) for x in v[-3:]])
  return {key(k):clean(x,depth+1,k) for k,x in list(v.items())[:64]}
+MAX_RESULT_BYTES = 16 * 1024**2
+CHUNK_CHARS = 4096
+def require(value, message):
+    if not value:
+        raise ValueError(message)
+
+
+def canonical(value):
+    return (json.dumps(value, ensure_ascii=True, sort_keys=True, separators=(',', ':'),
+                       allow_nan=False) + '\n').encode('ascii')
+
+
+def digest(raw):
+    return {'size': len(raw), 'sha256': hashlib.sha256(raw).hexdigest()}
+
+
+def emit_chunks(files):
+    """Each JSON log line is under 64 KiB; concatenated data restores file bytes."""
+    encoded = {name: canonical(value) for name, value in files.items()}
+    require(sum(len(raw) for raw in encoded.values()) <= MAX_RESULT_BYTES, 'Complete review logs exceed bound')
+    manifest = {}
+    require(all(re.fullmatch('[A-Za-z0-9-]+[.]json', name) for name in encoded), 'Unsafe review result name')
+    for name, raw in encoded.items():
+        text = raw.decode('ascii')
+        parts = [text[start:start + CHUNK_CHARS] for start in range(0, len(text), CHUNK_CHARS)]
+        manifest[name] = {**digest(raw), 'parts': len(parts), 'encoding': 'canonical-ascii-json'}
+        print('MOUSE65_REVIEW_BEGIN ' + json.dumps({'name': name, **manifest[name]}, separators=(',', ':')), flush=True)
+        for index, value in enumerate(parts):
+            print('MOUSE65_REVIEW_PART ' + json.dumps({'name': name, 'index': index, 'data': value},
+                  ensure_ascii=True, separators=(',', ':')), flush=True)
+        print('MOUSE65_REVIEW_END ' + json.dumps({'name': name, **digest(raw)}, separators=(',', ':')), flush=True)
+    print('MOUSE65_REVIEW_MANIFEST ' + json.dumps(manifest, sort_keys=True, separators=(',', ':')), flush=True)
+    return encoded, manifest
+
+
+
+
 def main():
  p=argparse.ArgumentParser();p.add_argument('--target',choices=T,required=True);p.add_argument('--output',type=Path,required=True);a=p.parse_args();t=T[a.target]
  need(os.getenv('GITHUB_REPOSITORY')==t['repo'] and os.getenv('GITHUB_REF')=='refs/heads/'+t['operator'] and os.getenv('GITHUB_EVENT_NAME')=='push' and os.getenv('GITHUB_WORKFLOW_REF')==t['repo']+'/'+W+'@refs/heads/'+t['operator'],'Own-repository operator binding differs')
  a.output.mkdir(parents=True,exist_ok=False);out=a.output/'result';work=a.output/'work';out.mkdir();work.mkdir()
  calls=[];receipt=dict(target=t,acceptanceVerified=False,publicationTriggered=False,collectionComplete=False,requests=calls,startedAt=now(),operator={k:os.getenv(k) for k in ('GITHUB_SHA','GITHUB_RUN_ID','GITHUB_RUN_ATTEMPT')})
+ receipt['additionalOriginalArchiveReadAuthorized']=True
+ receipt['repeatReadReason']='Root-authorized additional read of the original notebook archive solely for the previously omitted pre-cleanup appearance PNG and its byte-identical controls binding. The archive was already read in collector48443328571; this is not a first acquisition or a native rerun.'
  try:
   base='repos/'+t['repo']+'/';data={}
   for name,ep in [('run',f'actions/runs/{t["run"]}/attempts/{t["attempt"]}'),('jobs',f'actions/runs/{t["run"]}/attempts/{t["attempt"]}/jobs?per_page=100'),('artifact',f'actions/artifacts/{t["artifact"]}'),('artifacts',f'actions/runs/{t["run"]}/artifacts?per_page=100')]:
@@ -91,46 +126,37 @@ def main():
     bound=t['limit'] if e.filename.endswith(('.json','.png')) else 8*1024**2;need(not e.is_dir() and 0<=e.file_size<=bound,'Selected report exceeds bound')
     raw=z.read(e);need(len(raw)==e.file_size,'Original member length differs');dest=out/'raw'/q;dest.parent.mkdir(parents=True,exist_ok=True);dest.write_bytes(raw);selected.append(dict(path=e.filename,size=len(raw),sha256=sha(raw)))
    write(out/'inventory.json',dict(entries=inventory,extracted=selected,missingOptional=[n for n in wanted[1:] if n not in names]))
-  diagnostics=[]
-  for name in [t['report'],'notebook-write.json','notebook-read.json','tools64-capture.json','tools64-controls.json']:
-   file=out/'raw'/name
-   if not file.is_file():continue
-   report=json.loads(file.read_bytes());need(isinstance(report,dict),'Original report shape differs')
-   checks=report.get('checks',{});need(isinstance(checks,dict),'Original checks shape differs');keys=list(checks)
-   failure=report.get('failure');error=report.get('error')
-   def failure_detail(value):
-    if isinstance(value,str):return value[:8192]
-    if isinstance(value,dict):return {k:str(value[k])[:8192] for k in ('name','message','stack') if k in value}
-    return clean(value)
-   detail=dict(file=name,identity=ident(file),passed=report.get('passed'),source=report.get('source'),execution=report.get('execution'),reportKeys=[key(k) for k in report],checksInsertionOrder=[key(k) for k in keys],lastRecordedCheck=key(keys[-1]) if keys else None,completionNotInferredFromKeyPresence=True,failure=failure_detail(failure),error=failure_detail(error))
-   for field in ('nativeInputs','inputs','failureDiagnostics','failedUI','restored'):
-    if field in report:detail[field]=clean(report[field])
-   if keys:detail['lastCheck']=clean(checks[keys[-1]])
-   diagnostics.append(detail)
-   console=dict(detail);encoded=json.dumps(console,ensure_ascii=True,allow_nan=False)
-   if len(encoded)>120000:
-    for field in ('lastCheck','nativeInputs','inputs','failureDiagnostics','failedUI'):console.pop(field,None)
-    console['consoleBoundReached']=True;encoded=json.dumps(console,ensure_ascii=True,allow_nan=False)
-   need(len(encoded)<=120000,'Bounded diagnostic console exceeded');print('MOUSE65_NOTEBOOK_FAILURE_DETAIL '+encoded)
-  # Preserve selected original UTF-8 JSON/log bytes in the same diagnostic log.
-  # This adds no request and makes no acceptance decision; PNGs stay in the artifact.
-  transport=dict(emitted=[],omitted=[],consoleBytes=0)
-  for entry in selected:
-   name=entry['path']
-   if not name.endswith(('.json','.log')):continue
-   file=out/'raw'/name;raw=file.read_bytes()
-   if len(raw)>2*1024**2:
-    transport['omitted'].append(dict(path=name,reason='member-byte-bound',identity=ident(file)));continue
-   payload=dict(path=name,identity=ident(file),originalText=raw.decode('utf-8'),acceptanceVerified=False)
-   encoded=json.dumps(payload,ensure_ascii=True,allow_nan=False)
-   size=len(encoded.encode('ascii'))
-   if transport['consoleBytes']+size>8*1024**2:
-    transport['omitted'].append(dict(path=name,reason='console-byte-bound',identity=ident(file)));continue
-   print('MOUSE65_NOTEBOOK_ORIGINAL_TEXT '+encoded)
-   transport['consoleBytes']+=size;transport['emitted'].append(dict(path=name,identity=ident(file)))
-  receipt['originalTextTransport']=transport
-  print('MOUSE65_NOTEBOOK_ORIGINAL_TRANSPORT '+json.dumps(transport,ensure_ascii=True,allow_nan=False))
-  write(out/'diagnosis.json',diagnostics);receipt['collectionComplete']=True
+  controlsFile=out/'raw'/'tools64-controls.json'
+  need(ident(controlsFile)=={'size':10535941,'sha256':'f58a27894e761ebf197cb1050774a1dd00ad31f3d8e7d34f4e10d92664a41de5'},'Original controls bytes differ')
+  controls=json.loads(controlsFile.read_bytes())
+  expectedSource={'sha':t['sha'],'runId':str(t['run']),'attempt':str(t['attempt'])}
+  error='Tools64 timeout: native Escape cancels sampler and releases its visible helper'
+  need(controls.get('passed') is False and controls.get('source')==expectedSource and controls.get('execution')==expectedSource and controls.get('pid')==29655 and controls.get('failure',{}).get('message')==error,'Original sampler failure binding differs')
+  appearance=controls.get('appearance');need(isinstance(appearance,dict) and isinstance(appearance.get('samples'),list),'Original sampler samples missing')
+  samples=[s for s in appearance['samples'] if isinstance(s,dict) and s.get('theme')=='light']
+  need(len(samples)==1,'Unique original light sample missing')
+  cancellation=samples[0].get('cancellation');need(isinstance(cancellation,dict) and cancellation.get('passed') is False and cancellation.get('failure',{}).get('message')==error,'Original cancellation differs')
+  recorded=cancellation.get('failureImage')
+  need(isinstance(recorded,dict) and recorded.get('name')==t['report'] and recorded.get('pid')==29655 and recorded.get('windowNumber')==215 and recorded.get('permissionRequested') is False,'Original pre-cleanup PNG observation differs')
+  png=out/'raw'/t['report'];pngRaw=png.read_bytes()
+  pngIdentity={'size':12756,'sha256':'6d50e16ec6ff8c1d71e0af151281f448db4a6144d63d47ef90d6925a1a9104e8'}
+  need(ident(png)==pngIdentity and {k:recorded.get(k) for k in ('size','sha256')}==pngIdentity,'Original pre-cleanup PNG bytes differ')
+  need(pngRaw[:8]==b'\x89PNG\r\n\x1a\n' and pngRaw[12:16]==b'IHDR' and int.from_bytes(pngRaw[16:20],'big')==216 and int.from_bytes(pngRaw[20:24],'big')==256 and recorded.get('width')==216 and recorded.get('height')==256,'Original PNG header or dimensions differ')
+  before=cancellation.get('failureBeforeCleanup');endTrace=cancellation.get('escapeTrace',{}).get('end')
+  need(isinstance(before,dict) and isinstance(endTrace,dict) and before.get('at')==1796863473996 and endTrace.get('observedAt')==1796863474168.399,'Original observed capture-order bounds differ')
+  receipt['repeatOriginalArchiveRead']=True
+  picture={'path':t['report'],**pngIdentity,'width':216,'height':256,'encoding':'base64','data':base64.b64encode(pngRaw).decode('ascii'),'observation':recorded,'acceptanceVerified':False}
+  diagnostic={'source':expectedSource,'execution':controls['execution'],'pid':controls['pid'],'originalControls':ident(controlsFile),'failure':controls['failure'],'image':{k:v for k,v in picture.items() if k!='data'},
+   'failureBeforeCleanup':{'at':before['at'],'presentation':before.get('presentation')},
+   'escapeTraceEndObservedAt':endTrace['observedAt'],
+   'captureTimingNote':'The image has no separate capture timestamp. The actual driver captures it after failureBeforeCleanup and before escapeTrace.end; these original observations bound the operation.',
+   'repeatOriginalArchiveRead':True,'acceptanceVerified':False,'publicationTriggered':False}
+  files={'sampler-precleanup-png.json':picture,'sampler-precleanup-diagnosis.json':diagnostic}
+  encoded,manifest=emit_chunks(files)
+  for name,raw in encoded.items():(out/name).write_bytes(raw)
+  write(out/'console-manifest.json',manifest)
+  print('MOUSE65_PRE_CLEANUP_PNG '+json.dumps({k:v for k,v in picture.items() if k!='data'},ensure_ascii=True,allow_nan=False))
+  receipt['collectionComplete']=True
  except Exception as error:
   receipt['error']=dict(name=type(error).__name__,messageSHA256=sha(str(error).encode()));print(json.dumps(dict(collectionComplete=False,error=receipt['error'])));return 1
  finally:
