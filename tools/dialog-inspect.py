@@ -9,7 +9,13 @@ u.SendMessageTimeoutW.argtypes=[W.HWND,W.UINT,W.WPARAM,W.LPARAM,W.UINT,W.UINT,ct
 u.SendMessageTimeoutW.restype=ctypes.c_ssize_t
 u.GetWindowLongW.argtypes=[W.HWND,ctypes.c_int]
 u.GetWindowLongW.restype=ctypes.c_long
-p=subprocess.Popen(['desktop/node_modules/electron/dist/electron.exe','desktop/dialog-inspect.cjs'])
+import os
+trace=Path(os.environ["RUNNER_TEMP"])/"dialog-timeline.txt"
+root=trace.parent/'DialogDiagnostic'
+root.mkdir()
+(root/'package.json').write_text(json.dumps(dict(name="dialog-diagnostic",main="main.cjs",version="1.0.0")))
+(root/'main.cjs').write_bytes(Path('desktop/dialog-inspect.cjs').read_bytes())
+p=subprocess.Popen([str(Path('desktop/node_modules/electron/dist/electron.exe').resolve()),str(root)],env={**os.environ,'TRACE_FILE':str(trace)},stdout=subprocess.PIPE,stderr=subprocess.STDOUT)
 try:
     start=time.monotonic()
     count=0
@@ -34,4 +40,5 @@ try:
     assert count==6
 finally:
     if p.poll() is None:p.terminate()
-    p.wait(timeout=8)
+    data=p.communicate(timeout=8)[0]
+    print('PROBE',p.returncode,trace.read_text() if trace.exists() else 'no trace',repr(data[-600:]))
