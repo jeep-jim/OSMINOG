@@ -22,16 +22,13 @@ module.exports=async function owner(ctx){
  assert.equal(path.resolve(ctx.profileContext.base),config.profile);
  const accountFixture=config.accountFixture;assert.ok(accountFixture&&new URL(accountFixture.origin).hostname==='127.0.0.1');
  const mode=flags[0].endsWith('-write')?'write':fs.existsSync(path.join(config.output,'account665-logout-request.json'))?'guest-read':'read';
- // Preserve the original JS deadline baseline; WRITE evidence uses the same
- // native FILETIME clock as its independently observed process/menu events.
- const ownerStartedAt=Date.now(),wallNow=mode==='write'?()=>{const value=ctx.globalCapture.nativePriority.capturePriorityClock();assert.ok(Number.isSafeInteger(value)&&value>0);return value;}:Date.now;
- const startedAt=mode==='write'?wallNow():ownerStartedAt,executable=process.execPath,executableSha256=sha(await fsp.readFile(executable));
+ const startedAt=Date.now(),executable=process.execPath,executableSha256=sha(await fsp.readFile(executable));
  assert.equal(executableSha256,config.installed.executableSha256);
  const base={schema:1,version:app.getVersion(),mode,pid:process.pid,platform:process.platform,arch:process.arch,fixtureOnly:true,actualInstalled:true,physicalUserDeviceVerified:false,source:config.source,execution:config.execution,package:config.package,installed:config.installed,executable,executableSha256,startedAt};
  const entry=path.join(config.output,'owner-'+mode+'-entry.json');await write(entry,base);
  const entrySha256=sha(await fsp.readFile(entry));
  let completed=false;
- process.once('exit',code=>fs.writeFileSync(path.join(config.output,'owner-'+mode+'-exit.json'),JSON.stringify({...base,entrySha256,code,completed,endedAt:wallNow()})+'\n',{mode:0o600}));
+ process.once('exit',code=>fs.writeFileSync(path.join(config.output,'owner-'+mode+'-exit.json'),JSON.stringify({...base,entrySha256,code,completed,endedAt:Date.now()})+'\n',{mode:0o600}));
  try{
   let observed;const deadline=Date.now()+18000;
   do{try{observed=await ordinaryJSON(path.join(config.output,'owner-'+mode+'-observed.json'));}catch(error){if(error.code!=='ENOENT')throw error;}if(observed)break;await delay(50);}while(Date.now()<deadline);
@@ -45,7 +42,7 @@ module.exports=async function owner(ctx){
    if(value?.pid===process.pid){const bytes=await fsp.readFile(original),filename='owner-'+mode+'-'+kind+'.json';await fsp.writeFile(path.join(config.output,filename),bytes,{flag:'wx',mode:0o600});startup[kind]={name:filename,size:bytes.length,sha256:sha(bytes)};}
   }
   assertStartup(mode,startup);
-  const common={...ctx,config,ownerStartedAt,mode:mode==='guest-read'?'read':mode,embedded:true,accountFixture};
+  const common={...ctx,config,ownerStartedAt:startedAt,mode:mode==='guest-read'?'read':mode,embedded:true,accountFixture};
   const account=require('./mouse-665-windows-account-smoke.cjs');
   let result;
   if(mode==='guest-read'){
@@ -53,6 +50,7 @@ module.exports=async function owner(ctx){
   }else{
    const active=await account({...common,phase:'start'});
    assert.ok(active&&typeof active==='object'&&active.receipt);
+   const wallNow=()=>{const value=ctx.globalCapture.nativePriority.capturePriorityClock();assert.ok(Number.isSafeInteger(value)&&value>0);return value;};
    let themeTemperatures=mode==='read'?await require('./mouse-665-windows-theme-temperatures-smoke.cjs')({...common,accountReceipt:active.receipt}):null;
    const passwordContext={...common,actualAccountKey:active.accountKey,accountKey:active.accountKey};
    const passwords=await require('./mouse-665-windows-passwords-smoke.cjs')(passwordContext);
@@ -66,7 +64,7 @@ module.exports=async function owner(ctx){
    assert.ok(finalAccount?.receipt);
    result={...base,startup,checks:{account:finalAccount.receipt,passwords,themeTemperatures,...(fullscreen?{fullscreen}: {}),...(gestures?{gestures}: {}),...(systemMenu?{systemMenu}: {})}};
   }
-  result.passed=true;result.completedAt=wallNow();
+  result.passed=true;result.completedAt=Date.now();
   await write(path.join(config.output,'owner-'+mode+'.json'),result);
   completed=true;
   console.log('MOUSE_665_OWNER_'+mode.toUpperCase().replace('-','_')+'_PASS');

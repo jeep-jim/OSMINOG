@@ -40,7 +40,7 @@ async function run({app,win,browser,globalCapture,config,wallNow}){
  const live=()=>[...browser.tabs.values(),...browser.providers.values()].map(page=>({id:page.id,webContentsId:page.view.webContents.id,url:page.view.webContents.getURL(),epoch:page.navigationEpoch||0,visible:page.visible===true,bounds:page.view.getBounds()}));
  const room=()=>js('(({desktopId,tree,slots,active,state})=>({desktopId,tree,slots,active,ids:state.tabs.map(tab=>tab.id)}))(MouseTest.model)');
  const target=async()=>{const rect=await js('(()=>{const r=document.querySelector("#screenshot-button").getBoundingClientRect();return{x:r.x,y:r.y,width:r.width,height:r.height}})()'),content=win.getContentBounds(),zoom=win.webContents.getZoomFactor(),point={x:Math.round(content.x+(rect.x+rect.width/2)*zoom),y:Math.round(content.y+(rect.y+rect.height/2)*zoom)};return{rect,content,zoom,point,physicalPoint:screen.dipToScreenPoint(point)};};
- const proof={schema:'mouse65-windows-system-menu-capture/v1',passed:false,actualInstalled:true,fixtureOnly:true,physicalUserDeviceVerified:false,platform:process.platform,arch:process.arch,version:app.getVersion(),...owner,source:config.source,execution:config.execution,package:config.package,installed:config.installed,startedAt:wallNow(),rows:[],negative:[]};
+ const proof={schema:'mouse65-windows-system-menu-capture/v1',passed:false,actualInstalled:true,fixtureOnly:true,physicalUserDeviceVerified:false,platform:process.platform,arch:process.arch,version:app.getVersion(),...owner,source:config.source,execution:config.execution,package:config.package,installed:config.installed,startedAt:Date.now(),rows:[],negative:[]};
  const output=path.join(config.output,'windows-system-menu-capture65.json'),save=()=>fs.writeFile(output,JSON.stringify(proof,null,2)+'\n');
  const file=async(name,bytes,source)=>{await fs.writeFile(path.join(config.output,name),bytes);const image=decodePNG(bytes);return{name,size:bytes.length,sha256:sha(bytes),width:image.width,height:image.height,pixelsSha256:sha(image.data),source};};
  const oldAcquire=globalCapture.acquire,originalEnabled=globalCapture.enabled;
@@ -125,7 +125,7 @@ async function run({app,win,browser,globalCapture,config,wallNow}){
   row.error=globalCapture.lastError;assert.equal(row.error,'Mouse65 isolated system-menu acquisition refusal');assert.equal(row.after.pending,false);assert.equal(row.after.lastCaptured,false);assert.ok(!globalCapture.editor);assert.equal(row.menu.closedAt,null);
   row.refusalObservedAt=wallNow();
   row.countsAfter={requests:globalCapture.requests,captures:globalCapture.captureCount};assert.equal(row.countsAfter.captures,row.countsBefore.captures);row.cancel=await cancel();await until(()=>!status().systemMenuLive,'user Escape after refusal');row.roomAfter=await room();row.liveAfter=live();assert.deepEqual(row.roomAfter,row.roomBefore);assert.deepEqual(row.liveAfter,row.liveBefore);row.completedAt=wallNow();proof.failureCase=row;
-  proof.passed=true;proof.completedAt=wallNow();await save();return proof;
+  proof.passed=true;proof.completedAt=Date.now();await save();return proof;
  }catch(error){proof.failure={name:error.name,message:error.message,current:row};await save();throw error;}
  finally{
   capturing=false;expectedFailure=false;globalCapture.acquire=oldAcquire;

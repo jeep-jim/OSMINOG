@@ -1,6 +1,6 @@
 # Windows65: one clock for native menu evidence
 
-Scope: local candidate on runtime `35711e857d59302855f4aba506caec1e734bf5f6`, preserving canonical29/Mac53 ancestry, Windows title prevention and measured footer placement. Installed native acceptance remains pending.
+Scope: local successor of detached review runtime `669c5c9ab0428f9b7e5a7327e476c9362aac0340`, whose product base is `35711e857d59302855f4aba506caec1e734bf5f6`. Preserve canonical29/Mac53 ancestry, Windows title prevention and measured footer placement. Installed native acceptance remains pending.
 
 ## Original result
 
@@ -22,7 +22,7 @@ Expose a separate read-only `capturePriorityClock()` scalar through the existing
 
 The installed layout-menu producer samples this scalar at its14 cross-compared milestones. Existing `observeOwnWindow` and `runKeySequence` accept an optional `wallNow`, defaulting to their previous `Date.now`; the native-menu caller passes the scalar at the original observation/acknowledgement boundaries. Returned Python receipts are kept verbatim.
 
-The existing system-menu producer uses the same provider for12 proof/row/acquisition/refusal timestamps and both key-sequence calls. Its already-native menu shown/closed timestamps are unchanged. WRITE-owner entry, completion and process-exit envelopes use three scalar samples. A separate original JavaScript start still feeds `common.ownerStartedAt` and its existing deadlines. READ/guest modes, account HTTP, fullscreen, gestures, theme helpers and the independent runner deadline remain unchanged.
+The existing system-menu producer uses the same provider for10 internal row/acquisition/refusal timestamps and both key-sequence calls. Its already-native menu shown/closed timestamps are unchanged. Its two outer proof timestamps retain the original `Date.now`, as do all three owner entry/completion/process-exit timestamps. The frozen system reader compares this outer proof only with the owner envelope; it does not compare those two fields with internal native rows. The owner reader also orders gesture completion, system proof and theme start in their original JavaScript domain. Preserve that original sequence, `common.ownerStartedAt`, all deadlines, READ/guest modes, account HTTP, fullscreen, gesture and theme producers. The scalar provider is passed only to the WRITE system-menu call.
 
 All frozen Python readers, inequalities, menu/source observers, serial checks, one-input/one-capture rules, thresholds and budgets are unchanged. The existing3500ms monotonic observation duration and6000/8000ms JavaScript polling deadlines keep their original clocks. There is no offset correction, added tolerance, historical timestamp rewrite or global clock replacement.
 
@@ -32,4 +32,4 @@ Regression executes the actual menu producer bodies with the recorded5/4ms skew,
 
 The three targeted suites report original15 PASS/7 FAIL and candidate19 PASS/3 FAIL. Four clock regressions change from failure to success. The same three unchanged `captureOriginalScreen` tests remain blocked by this host's missing npm Electron dependency; no replacement Electron module or test bypass was introduced. The focused actual owner forwarding/startup tests report original1 PASS/1 FAIL and candidate2 PASS/0 FAIL. All seven changed JavaScript runtime files pass syntax checks.
 
-These checks do not compile or execute the Windows addon. The existing bounded installed diagnostic must verify actual event chronology with the unchanged readers; the eventual full source and publication gates remain mandatory. The original failed run and its acceptance flags remain unchanged.
+The final successor changes only the owner/system outer clock boundary and this scope note relative to detached669; the14 layout-menu samples,10 internal system samples, native scalar and four clock regressions are unchanged. The focused owner forwarding/startup checks were repeated on the final successor:2 PASS/0 FAIL. These checks do not compile or execute the Windows addon. The existing bounded installed diagnostic must verify actual event chronology with the unchanged readers; the eventual full source and publication gates remain mandatory. The original failed run and its acceptance flags remain unchanged.
