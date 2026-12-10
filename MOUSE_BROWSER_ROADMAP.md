@@ -8,7 +8,7 @@
 
 Mac64 source e5c7d8a/47779692131 SUCCESS; publisher e7189de4/[47783699273/1](https://github.com/jeep-jim/OSMINOG-Releases/actions/runs/47783699273):5/5 SUCCESS. Установка/63→64/Update/independent/public bytes PASS; детали в audit. [DMG](https://mouse.black/downloads/Mouse-Browser-6.0.64-mac-arm64.dmg). Ad-hoc; физический Mac не проверен.
 
-Windows65 Source27 `0606f385`/[48470536329/1](https://github.com/jeep-jim/OSMINOG/actions/runs/48470536329) — CI; диагностика меню. [Отказ26 и запуск27](docs/desktop/2026-12-10-mouse665-windows-source26.md). Notebook diagnostic48470536464 не заменяет acceptance. [P/R/Q/T](docs/desktop/2026-12-10-windows65-site-accent-release-notes.md). Выпуск после Mac65.
+Windows65 Source28 `b950fea4`/[48472751412/1](https://github.com/jeep-jim/OSMINOG/actions/runs/48472751412) — CI: меню, журнал HTTP, ancestry Mac51. [Правки и исходные отказы](docs/desktop/2026-12-10-windows65-menu-tooltip-and-response-time.md). Native ещё не принят. [P/R/Q/T](docs/desktop/2026-12-10-windows65-site-accent-release-notes.md). Выпуск после Mac65.
 
 [Предыдущий Mac63](docs/desktop/2026-12-07-macos-input-correction-stability.md).
 
