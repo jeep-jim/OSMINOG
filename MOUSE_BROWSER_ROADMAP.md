@@ -2,13 +2,13 @@
 
 10.12.2026 KRAT. **Поручение65: сохранять вход/страницы/пароли; исправить fullscreen, вкладки, превью, жесты и Дом; раздельные температуры; убрать счётчик блокнота; граница «+»; свайп — в свою комнату; постоянная кнопка плагинов и Google Переводчик по умолчанию; фон активной вкладки — цвет сайта; выпустить Mac→Windows.** [Задача65](docs/desktop/2026-12-08-mouse665-session-vault-fullscreen.md). Windows64 не публиковать.
 
-- Mac65 Source48 `a4778521`/[48449382238/1](https://github.com/jeep-jim/OSMINOG/actions/runs/48449382238) — CI идёт. Source47/48448017789 FAILURE: тестовый closePrompt исправлен. Source46 `fd99a2ea`/48439707977 FAILURE: Escape/signed64→65; Documents/owner/Update PASS. Source45 FAILURE, Source44 SUCCESS. Publisher5 `fb438473`/[48432585792/1](https://github.com/jeep-jim/OSMINOG-Releases/actions/runs/48432585792) FAILURE documents; публикации65 нет. 42/43/Publisher4 FAILURE сохранены.
+- Mac65 Source49 `a2ad1a85`/[48455324203/1](https://github.com/jeep-jim/OSMINOG/actions/runs/48455324203) — CI идёт; фокус Flash/диагностика account исправлены. Source48/48449382238 FAILURE: Flash, Escape, account evidence. 47/46/45 FAILURE,44 SUCCESS; история в задаче. Publisher5 `fb438473`/[48432585792/1](https://github.com/jeep-jim/OSMINOG-Releases/actions/runs/48432585792) FAILURE documents. Mac65 ещё не опубликован.
 
 **Опубликованный Mac64 и сохранённая подготовка Windows64.** [Mac: изменения и проверки](docs/desktop/2026-12-07-macos-colors-capture-extensions.md), [audit](docs/desktop/evidence/mouse664-macos-publication.json), [Windows: перенос и история](docs/desktop/2026-12-07-windows64-parity.md).
 
 Mac64 source e5c7d8a/47779692131 SUCCESS; publisher e7189de4/[47783699273/1](https://github.com/jeep-jim/OSMINOG-Releases/actions/runs/47783699273):5/5 SUCCESS. Установка/63→64/Update/independent/public bytes PASS; детали в audit. [DMG](https://mouse.black/downloads/Mouse-Browser-6.0.64-mac-arm64.dmg). Ad-hoc; физический Mac не проверен.
 
-Windows65 Source23 `48ef772b`/[48449977363/1](https://github.com/jeep-jim/OSMINOG/actions/runs/48449977363) — CI идёт; Mac48 parent. 22: portable PASS/native CI. Source21 `c94655db`/48439955853 FAILURE retained643; 18–20 FAILURE сохранены. Выпуск после Mac65.
+Windows65 Source23 `48ef772b`/[48449977363/1](https://github.com/jeep-jim/OSMINOG/actions/runs/48449977363) FAILURE: reader требует v4 при actual профиле v5. Source22 тот же отказ; retained643/644 PASS. 24 готовится с Mac49. Source21 `c94655db`/48439955853 FAILURE retained643;18–20 сохранены. Выпуск после Mac65.
 
 [Предыдущий Mac63](docs/desktop/2026-12-07-macos-input-correction-stability.md).
 
