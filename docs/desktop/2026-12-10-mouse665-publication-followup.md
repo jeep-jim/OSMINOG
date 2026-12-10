@@ -732,3 +732,8 @@ No diagnostic activated on b78. Its input-smoke.cjs:100 four fixture IDs omit th
 ## Installed Mac57 SUCCESS, read-only collection activated; nested observer child accepted in scope
 
 Source57 765d3559 [48507388767/1](https://github.com/jeep-jim/OSMINOG/actions/runs/48507388767) whole 3/3 SUCCESS. Native149023903131 includes 12/14/16/18/20/21 and candidate binding. Publication root alone activated exact c1da8bc6 read-only [48514169392/1](https://github.com/jeep-jim/OSMINOG/actions/runs/48514169392), job149039777048, owns sole completed-log collection and publisher. Not live yet. Direct b78 child covering the fixed owned nested field is appropriate for the single Windows diagnostic under the same Windows author. Use its real Mac ancestry. No competing branch movement.
+
+
+## Windows integrated diagnostic live
+
+[3657a8ac](https://github.com/jeep-jim/OSMINOG/commit/3657a8aca8591d40468ed274bbdf1ad4be266038) tree e2435a9e8a45bf0cee30194db0180ed679d40ac2 soleparent b78caac1, #nested-message passive observation + test + scope. 29/30 → 30/30. Manifest 32050c2c8eb56f6f711da44d24c3a5553420d888 peer 336cb5f75e4502f17914c10324bc08e690f064f7. Diagnostic only ecaa4f3e76600443b6827e0820ee9ca9cd9113d7 [3657,8e88] [48514547534/1](https://github.com/jeep-jim/OSMINOG/actions/runs/48514547534) job149041089723, sole collector /workspace/scratch/75bf7daf5754/windows_release_finish/windows-nested-input-witness-run. Repin manifest 7837cb0657a4c2371babdbfa5bba6b918d341fbb peer 560412f9e99bdcf2635390d529ac7d4df137cab4. Use 3657 directly for full Windows source when verified and ready; release after Mac.
