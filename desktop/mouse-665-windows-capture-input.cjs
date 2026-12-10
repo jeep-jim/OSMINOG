@@ -4,6 +4,7 @@
 const path=require('node:path'),{createHash}=require('node:crypto');
 const ORDERS={
  'fullscreen-escape':[['ESC',true],['ESC',false]],
+ 'system-menu-escape':[['ESC',true],['ESC',false]],
  'alt-space':[['ALT',true],['SPACE',true],['SPACE',false],['ALT',false]],
  'ctrl-alt-s':[['CTRL',true],['ALT',true],['S',true],['S',false],['ALT',false],['CTRL',false]],
  'alt-ctrl-s':[['ALT',true],['CTRL',true],['S',true],['S',false],['CTRL',false],['ALT',false]],
@@ -14,6 +15,8 @@ const ORDERS={
 async function runKeySequence({window,native,order,onPhase,runtime=process,spawn=require('node:child_process').spawn,wallNow=Date.now}){
  const notebook=runtime.argv?.includes('--mouse-662-notebook-smoke')===true,write=runtime.argv?.includes('--mouse-665-owner-write')===true;
  const fullscreen=runtime.argv?.includes('--mouse-665-fullscreen-smoke')===true,escape=order==='fullscreen-escape';
+ const menuEscape=order==='system-menu-escape';
+ if(menuEscape&&(!write||fullscreen||notebook))throw Error('System menu Escape requires the isolated owner scope');
  if((fullscreen&&(!escape||write))||(escape&&notebook))throw Error('Fullscreen Escape requires the isolated owner scope');
  const owner=write||fullscreen;
  const context=owner?'owner':'notebook',configuration=runtime.env[owner?'MOUSE_665_OWNER_CONFIG':'MOUSE_662_NOTEBOOK_CONFIG'];
@@ -22,7 +25,8 @@ async function runKeySequence({window,native,order,onPhase,runtime=process,spawn
  if(!path.win32.isAbsolute(python||'')||!path.win32.isAbsolute(driver||''))throw Error('Windows native capture driver paths are missing');
  const bytes=window.getNativeWindowHandle(),state=native.capturePriorityState();
  if(!Buffer.isBuffer(bytes)||bytes.length!==8||bytes.readBigUInt64LE()===0n||!state.installed||!state.owned||state.pid!==runtime.pid||!Number.isSafeInteger(state.threadId)||state.threadId<1||state.currentThreadId!==state.threadId||!Number.isSafeInteger(state.windowNumber)||BigInt(state.windowNumber)!==bytes.readBigUInt64LE())throw Error('Exact installed Mouse UI-thread/HWND is required');
- if(['controlDown','altDown','sDown',...(order==='alt-space'?['spaceDown']:[]),...(escape?['escapeDown']:[])].some(key=>state[key]!==false))throw Error('Capture input refuses already held shortcut keys');
+ if(menuEscape&&(state.systemMenuLive!==true||state.menuCount!==1||state.nativeMenuOwner!==state.windowNumber||state.pending!==false))throw Error('System menu Escape requires the current owned menu after a completed request');
+ if(['controlDown','altDown','sDown',...(order==='alt-space'||menuEscape?['spaceDown']:[]),...(escape||menuEscape?['escapeDown']:[])].some(key=>state[key]!==false))throw Error('Capture input refuses already held shortcut keys');
  const request={schema:1,pid:runtime.pid,hwnd:String(bytes.readBigUInt64LE()),threadId:state.threadId,order};
  const script=path.win32.join(path.win32.dirname(driver),'mouse665-windows-capture-input.py');
  const child=spawn(python,[script,'--sequence',JSON.stringify(request)],{env:{...runtime.env,MOUSE_665_CAPTURE_INPUT_CONTEXT:context},windowsHide:true,stdio:['pipe','pipe','pipe']});

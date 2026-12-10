@@ -22,6 +22,7 @@ common = load('mouse665-windows-common.py')
 # Acceptance owns its ordering contract independently of the executable driver.
 ORDERS = {
     'fullscreen-escape': [('ESC', True), ('ESC', False)],
+    'system-menu-escape': [('ESC', True), ('ESC', False)],
     'alt-space': [('ALT', True), ('SPACE', True), ('SPACE', False), ('ALT', False)],
     'ctrl-alt-s': [('CTRL', True), ('ALT', True), ('S', True), ('S', False), ('ALT', False), ('CTRL', False)],
     'alt-ctrl-s': [('ALT', True), ('CTRL', True), ('S', True), ('S', False), ('CTRL', False), ('ALT', False)],
@@ -139,7 +140,7 @@ def verify_sequence(event, request, on_phase):
         held.add(key) if down else held.discard(key)
         state = native_state(record.get('observed', {}).get('native'), request)
         names = [('CTRL', 'controlDown'), ('ALT', 'altDown'), ('S', 'sDown')]
-        if request['order'] == 'fullscreen-escape':
+        if request['order'] in ('fullscreen-escape', 'system-menu-escape'):
             names.append(('ESC', 'escapeDown'))
         if request['order'] == 'alt-space':
             names.append(('SPACE', 'spaceDown'))

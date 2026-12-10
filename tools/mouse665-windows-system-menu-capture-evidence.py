@@ -228,6 +228,63 @@ def verify_button(row, scope, reference):
         need(value['completedAt'] <= row['ownerAfter']['startedAt'], 'refusal observation predates the button release')
 
 
+def verify_refusal_escape(row, owner):
+    """Only the original live menu can receive another acknowledged Escape."""
+    initial, refused = row['menuState'], row['after']
+    sequences = row.get('escapeSequences')
+    need(type(sequences) is list and 1 <= len(sequences) <= 2,
+         'one or two complete native system-menu Escapes required')
+    req = request(initial, owner['pid'], 'system-menu-escape')
+    need(req['hwnd'] == owner['hwnd'], 'Escape owner differs from refused menu')
+    need(integer(refused.get('serial'), 1) and exact(refused.get('delivered'), refused['serial'])
+         and exact(refused.get('completed'), refused['serial']) and refused.get('pending') is False
+         and refused.get('lastCaptured') is False and refused.get('lastNativeCancelRequested') is False
+         and refused.get('escapeDown') is False and integer(refused.get('menuEndedAt'))
+         and refused['menuEndedAt'] <= initial['menuBeganAt'], 'refusal did not finish before Escape')
+    for name in ('nativeAltCancelCount', 'deliveryFailureCount'):
+        need(exact(refused.get(name), initial[name]), 'unexpected cancellation or delivery failure before Escape')
+    closed_at = row['menu'].get('closedAt')
+    need(integer(closed_at, 1) and integer(row.get('refusalObservedAt'), 1)
+         and integer(row.get('completedAt'), 1), 'native refusal/exit timestamps required')
+    previous = row['refusalObservedAt']
+    for attempt, sequence in enumerate(sequences):
+        final = attempt == len(sequences)-1
+        closed = False
+        def phase(record, state, held, index):
+            nonlocal closed
+            seen = record['observed']
+            need(set(seen) == {'native', 'menuClosedAt', 'requests', 'captures', 'editor'}
+                 and seen['editor'] is False and exact({k: seen[k] for k in ('requests', 'captures')}, row['countsAfter']),
+                 'Escape acquired a frame or changed the refused request')
+            need(state['owned'] is True and state.get('escapeDown') is ('ESC' in held)
+                 and state.get('spaceDown') is False and state.get('shortcutEnabled') is True,
+                 'Escape did not reach the original owned UI thread')
+            for key in ('menuBeganAt', 'nativeMenuEnterCount', 'nativeMenuCancelCount', 'nativeAltCancelCount',
+                        'deliveryFailureCount', 'serial', 'delivered', 'completed', 'pending', 'lastCaptured',
+                        'lastNativeCancelRequested'):
+                need(exact(state.get(key), refused[key]), 'Escape changed the original refusal state: ' + key)
+            if seen['menuClosedAt'] is None:
+                need(not closed and not (final and index == 1) and exact(state.get('menuEndedAt'), refused['menuEndedAt']),
+                     'Escape sequence ended without a real native exit or reopened a menu')
+                system_state(state, initial, owner['pid'])
+                return
+            need(final and exact(seen['menuClosedAt'], closed_at) and exact(state.get('menuEndedAt'), closed_at)
+                 and state.get('systemMenu') is False and state.get('systemMenuLive') is False
+                 and state['menuCount'] == 0 and state['menuEpoch'] == initial['menuEpoch'] + 1
+                 and exact(state.get('nativeMenuExitCount'), initial['nativeMenuExitCount'] + 1),
+                 'Escape must exit exactly the original system menu once')
+            # Python rounds its SendInput times. Native menuEndedAt is floored.
+            need(sequence['phases'][0]['native']['postedAt'] <= closed_at + 1 and closed_at <= record['checkedAt']
+                 and (not index or closed or sequence['phases'][0]['checkedAt'] <= closed_at),
+                 'native menu exit is not correlated with this Escape')
+            closed = True
+        keys.verify_sequence(sequence, req, phase)
+        need(previous <= sequence['ready']['observation']['at'] and sequence['done']['at'] <= row['completedAt'] + 1
+             and sequence['phases'][-1]['checkedAt'] <= row['completedAt'],
+             'Escape input overlaps another sequence or escaped the refusal interval')
+        previous = sequence['done']['at']
+
+
 def verify_system(directory, owner):
     directory, name = Path(directory), 'windows-system-menu-capture65.json'
     proof = common.read(directory/name)
@@ -305,5 +362,6 @@ def verify_system(directory, owner):
          and exact(failure.get('cancel'), {'source': 'User32', 'pid': proof['pid'], 'key': 'ESC', 'posted': True}), 'failed acquisition did not preserve the own menu and release its request')
     times = [failure['ownerAfter']['observedAt'], failure.get('refusalObservedAt'), failure['menu'].get('closedAt'), failure.get('completedAt')]
     need(all(finite(value) for value in times) and times == sorted(times), 'failed acquisition source was not preserved until explicit user Escape')
+    verify_refusal_escape(failure, scope)
     return {'schema': proof['schema'], 'passed': True, 'caseCount': 8, 'proofSha256': base.digest((directory/name).read_bytes()),
             'startedAt': proof['startedAt'], 'completedAt': proof['completedAt']}

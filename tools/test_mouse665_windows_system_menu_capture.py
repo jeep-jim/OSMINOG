@@ -21,6 +21,7 @@ keys, source = reader.keys, reader.source
 OWNER = {'pid': 101, 'hwnd': '303'}
 # Fixture input plans are independent of both the executable and its reader.
 ORDERS = {
+    'system-menu-escape': [('ESC', True), ('ESC', False)],
     'alt-space': [('ALT', True), ('SPACE', True), ('SPACE', False), ('ALT', False)],
     'ctrl-alt-s': [('CTRL', True), ('ALT', True), ('S', True), ('S', False), ('ALT', False), ('CTRL', False)],
     'alt-ctrl-s': [('ALT', True), ('CTRL', True), ('S', True), ('S', False), ('CTRL', False), ('ALT', False)],
@@ -61,11 +62,32 @@ def sequence(order, states, start=10):
         current = start+index*10
         seen = states(index, key, down)
         seen['native'].update(controlDown='CTRL' in held, altDown='ALT' in held, sDown='S' in held, spaceDown='SPACE' in held)
+        if order == 'system-menu-escape':
+            seen['native']['escapeDown'] = 'ESC' in held
         event['phases'].append({'native': {'type': 'phase', 'index': index, 'key': key, 'down': down, 'sent': 1,
                                          'acknowledgedAt': current+1, 'before': observation(current+2), 'postedAt': current+3, 'after': observation(current+4)},
                                 'observed': seen, 'checkedAt': current+5})
     event['done'] = {'type': 'done', 'passed': True, 'phaseCount': len(event['phases']), 'cleanup': [], 'at': current+6}
     return originals(event)
+
+
+def refusal_escapes(row, attempts=1, exit_phase=0):
+    row['after'].update(serial=5, delivered=5, completed=5, lastNativeCancelRequested=False,
+                        escapeDown=False, menuEndedAt=1)
+    row['escapeSequences'] = []
+    for attempt in range(attempts):
+        start = 210 + 50*attempt
+        closed_at = start + 10*exit_phase + 4
+        def observed(index, key, down):
+            state = copy.deepcopy(row['after'])
+            closed = attempt == attempts-1 and index >= exit_phase
+            if closed:
+                state.update(menuCount=0, menuEpoch=10, nativeMenuExitCount=5, systemMenu=False,
+                             systemMenuLive=False, menuEndedAt=closed_at, nativeMenuFlags=0, nativeMenuOwner=0)
+            return {'native': state, 'menuClosedAt': closed_at if closed else None, 'editor': False,
+                    **row['countsAfter']}
+        row['escapeSequences'].append(sequence('system-menu-escape', observed, start))
+    row['menu']['closedAt'] = closed_at
 
 
 def opening():
@@ -433,7 +455,7 @@ def complete_fixture(directory):
                    error='Mouse65 isolated system-menu acquisition refusal', countsAfter={'requests': 9, 'captures': 12},
                    input={'source': 'User32', 'pid': 101, 'trigger': 'button', 'posted': True},
                    cancel={'source': 'User32', 'pid': 101, 'key': 'ESC', 'posted': True})
-    failure['menu']['closedAt'] = 201
+    refusal_escapes(failure)
     proof['failureCase'] = failure
     owner['checks']['systemMenu'] = copy.deepcopy(proof)
     (directory / 'windows-system-menu-capture65.json').write_text(json.dumps(proof), encoding='utf8')
@@ -441,6 +463,48 @@ def complete_fixture(directory):
 
 
 class WholeSystemMenuTests(unittest.TestCase):
+    def test_only_the_original_live_refused_menu_can_receive_a_second_escape(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            row = complete_fixture(Path(temporary))[0]['failureCase']
+            for attempts in (1, 2):
+                for exit_phase in (0, 1):
+                    refusal_escapes(row, attempts, exit_phase)
+                    reader.verify_refusal_escape(row, OWNER)
+            def rejected(mutate):
+                trial = copy.deepcopy(row)
+                first, last = trial['escapeSequences']
+                mutate(trial, first, last)
+                with self.assertRaises(ValueError):
+                    reader.verify_refusal_escape(trial, OWNER)
+            for mutate in (
+                lambda r, a, b: r.pop('escapeSequences'),
+                lambda r, a, b: r.update(escapeSequences=[]),
+                lambda r, a, b: r['escapeSequences'].append(b),
+                lambda r, a, b: r['escapeSequences'].reverse(),
+                lambda r, a, b: a['phases'].pop(),
+                lambda r, a, b: b['request'].update(order='fullscreen-escape'),
+                lambda r, a, b: b['driverOutput'].update(sha256='a'*64),
+                lambda r, a, b: a['phases'][1].update(observed=b['phases'][1]['observed']),
+                lambda r, a, b: b['phases'][1].update(observed=a['phases'][1]['observed']),
+                lambda r, a, b: r.update(refusalObservedAt=211),
+                lambda r, a, b: r.update(completedAt=271),
+                lambda r, a, b: r['menu'].update(closedAt=299),
+                lambda r, a, b: a['phases'][1]['observed'].update(editor=True),
+                lambda r, a, b: b['phases'][1]['observed'].update(captures=13),
+                lambda r, a, b: b['phases'][0]['observed'].update(requests=10),
+                lambda r, a, b: a['phases'][0]['observed'].update(menuClosedAt=214),
+            ):
+                rejected(mutate)
+            for attempt, index in ((0, 0), (0, 1), (1, 0), (1, 1)):
+                for key, value in (('owned', False), ('pid', 7), ('menuEpoch', 99), ('menuBeganAt', 25),
+                                   ('nativeMenuEnterCount', 6), ('nativeMenuExitCount', 8),
+                                   ('nativeMenuCancelCount', 1), ('nativeAltCancelCount', 1),
+                                   ('deliveryFailureCount', 1), ('lastNativeCancelRequested', True),
+                                   ('lastCaptured', True), ('pending', True), ('escapeDown', bool(index)),
+                                   ('menuEndedAt', 444), ('serial', 6), ('completed', 5.0)):
+                    with self.subTest(attempt=attempt, index=index, key=key):
+                        rejected(lambda r, a, b: (a,b)[attempt]['phases'][index]['observed']['native'].update({key:value}))
+
     def test_footer_requires_an_owned_parked_pair_and_rejects_foreign_or_reordered_input(self):
         with tempfile.TemporaryDirectory() as temporary:
             proof, _ = complete_fixture(Path(temporary))

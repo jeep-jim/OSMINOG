@@ -159,3 +159,39 @@ test('Windows65 real system-menu button leaves the window thread free for dispat
  }
  const previous=calls;runtime.argv=[];await assert.rejects(press());assert.equal(calls,previous);
 });
+
+test('system Escape is a separate paired owner action, refusing absent, busy, held or foreign menus',async()=>{
+ await assert.rejects(fixture().run('system-menu-escape'),/isolated owner/);
+ const f=fixture({owner:true}),read=f.native.capturePriorityState;
+ const menu={systemMenuLive:true,menuCount:1,nativeMenuOwner:303,pending:false,escapeDown:false};
+ for(const bad of [{systemMenuLive:false},{menuCount:0},{pending:true},{nativeMenuOwner:505},{escapeDown:true},{spaceDown:true}]){
+  f.native.capturePriorityState=()=>({...read(),...menu,...bad});await assert.rejects(f.run('system-menu-escape'));
+ }
+ assert.deepEqual(f.commands,[]);f.native.capturePriorityState=()=>({...read(),...menu});
+ const receipt=await f.run('system-menu-escape');assert.equal(receipt.done.passed,true);
+ assert.deepEqual(f.commands,['next 0','next 1','done 2']);assert.deepEqual(f.phases.map(p=>[p.key,p.down]),[['ESC',true],['ESC',false]]);
+});
+
+test('menu refusal Escape stops on actual exit and never crosses into another menu',async()=>{
+ const {dismissRefusedMenu}=require('./mouse-665-windows-system-menu-capture-smoke.cjs').fixtures;
+ const owner={pid:101,hwnd:'303'};
+ for(const scenario of [1,2,'replaced','stuck','programmatic']){
+  const start={installed:true,owned:true,systemMenu:true,systemMenuLive:true,pid:101,windowNumber:303,nativeMenuOwner:303,
+   threadId:202,currentThreadId:202,menuCount:1,nativeMenuFlags:20,menuEpoch:15,menuBeganAt:30,nativeMenuEnterCount:8,
+   nativeMenuExitCount:7,nativeMenuCancelCount:4,pending:false,escapeDown:false};
+  let calls=0,state={...start};const row={menuState:start,menu:{closedAt:null},refusalObservedAt:100};
+  const post=async()=>{
+   calls++;
+   if(scenario==='replaced')state.menuEpoch+=2;
+   if(calls===scenario||scenario==='programmatic'){
+    row.menu.closedAt=115;
+    state={...state,menuCount:0,systemMenuLive:false,menuEndedAt:115,menuEpoch:16,nativeMenuExitCount:8};
+    if(scenario==='programmatic')state.nativeMenuCancelCount++;
+   }
+   return{done:{passed:true,cleanup:[]}};
+  };
+  const outcome=dismissRefusedMenu({row,owner,status:()=>state,post});
+  if(typeof scenario==='number'){assert.deepEqual(await outcome,{source:'User32',pid:101,key:'ESC',posted:true});assert.equal(row.escapeSequences.length,scenario);assert.equal(calls,scenario);}
+  else{await assert.rejects(outcome);assert.equal(calls,scenario==='stuck'?2:1);}
+ }
+});

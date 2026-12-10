@@ -49,6 +49,28 @@ async function systemButton(reference,{runtime=process,execFile=require('node:ch
   }catch(cause){reject(cause);}
  }));
 }
+// Escape may unwind the popup before the parent menu loop exits. A second
+// press is only valid inside the exact same live User32 menu lifetime.
+async function dismissRefusedMenu({row,owner,status,post}){
+ row.escapeSequences=[];
+ for(let index=0;index<2;index++){
+  const state=assertSystem(status(),owner,row.menuState);
+  assert.equal(state.pending,false);assert.equal(state.escapeDown,false);
+  const receipt=await post();
+  assert.equal(receipt.done.passed,true);assert.deepEqual(receipt.done.cleanup,[]);
+  row.escapeSequences.push(receipt);
+  const after=status();
+  if(!after.systemMenuLive){
+   assert.equal(after.menuCount,0);assert.equal(after.nativeMenuExitCount,row.menuState.nativeMenuExitCount+1);
+   assert.equal(after.nativeMenuEnterCount,row.menuState.nativeMenuEnterCount);
+   assert.equal(after.nativeMenuCancelCount,row.menuState.nativeMenuCancelCount);
+   assert.equal(after.menuEpoch,row.menuState.menuEpoch+1);assert.equal(after.menuEndedAt,row.menu.closedAt);
+   assert.equal(after.escapeDown,false);assert.ok(row.menu.closedAt>=row.refusalObservedAt);
+   return{source:'User32',pid:owner.pid,key:'ESC',posted:true};
+  }
+ }
+ throw Error('Windows did not exit the original system menu after the acknowledged Escape releases');
+}
 async function run({app,win,browser,globalCapture,config,wallNow}){
  const {Menu,screen}=require('electron'),platform=require('./mouse-platform.node');
  const input=require('./mouse-windows-input.cjs').createWindowsInput({screen});
@@ -157,7 +179,19 @@ async function run({app,win,browser,globalCapture,config,wallNow}){
   await until(()=>globalCapture.requests===row.countsBefore.requests+1&&!globalCapture.busy,'acquisition refusal status');capturing=false;expectedFailure=false;row.after=assertSystem(status(),owner,row.before);row.ownerAfter=await observe(display,row.after);assert.deepEqual(row.ownerAfter.state,row.ownerBefore.state);
   row.error=globalCapture.lastError;assert.equal(row.error,'Mouse65 isolated system-menu acquisition refusal');assert.equal(row.after.pending,false);assert.equal(row.after.lastCaptured,false);assert.ok(!globalCapture.editor);assert.equal(row.menu.closedAt,null);
   row.refusalObservedAt=wallNow();
-  row.countsAfter={requests:globalCapture.requests,captures:globalCapture.captureCount};assert.equal(row.countsAfter.captures,row.countsBefore.captures);row.cancel=await cancel();await until(()=>!status().systemMenuLive,'user Escape after refusal');row.roomAfter=await room();row.liveAfter=live();assert.deepEqual(row.roomAfter,row.roomBefore);assert.deepEqual(row.liveAfter,row.liveBefore);row.completedAt=wallNow();proof.failureCase=row;
+  row.countsAfter={requests:globalCapture.requests,captures:globalCapture.captureCount};assert.equal(row.countsAfter.captures,row.countsBefore.captures);
+  row.cancel=await dismissRefusedMenu({row,owner,status,post:()=>runKeySequence({
+   window:win,native:platform,order:'system-menu-escape',wallNow,onPhase:async phase=>{
+    await until(()=>native().escapeDown===phase.down,'dequeued menu Escape '+phase.down);
+    if(!phase.down)await delay(100);
+    const value=status();
+    assert.equal(value.escapeDown,phase.down);assert.equal(value.owned,true);
+    assert.equal(globalCapture.requests,row.countsAfter.requests);assert.equal(globalCapture.captureCount,row.countsAfter.captures);
+    assert.ok(!globalCapture.editor&&!globalCapture.busy);
+    return{native:value,menuClosedAt:row.menu.closedAt,requests:globalCapture.requests,captures:globalCapture.captureCount,editor:!!globalCapture.editor};
+   }
+  })});
+  await frames();row.roomAfter=await room();row.liveAfter=live();assert.deepEqual(row.roomAfter,row.roomBefore);assert.deepEqual(row.liveAfter,row.liveBefore);row.completedAt=wallNow();proof.failureCase=row;
   proof.passed=true;proof.completedAt=Date.now();await save();return proof;
  }catch(error){
   const read=fn=>{try{return fn();}catch(e){return{unavailable:e.message};}};
@@ -175,4 +209,4 @@ async function run({app,win,browser,globalCapture,config,wallNow}){
   globalCapture.enabled=originalEnabled;globalCapture.register();
  }
 }
-module.exports=run;module.exports.fixtures={assertSystem,systemObserver,systemButton};
+module.exports=run;module.exports.fixtures={assertSystem,systemObserver,systemButton,dismissRefusedMenu};

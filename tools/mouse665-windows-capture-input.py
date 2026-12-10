@@ -3,7 +3,7 @@
 
 Mouse acknowledges each processed modifier before the next SendInput. This
 avoids a synchronous chord batch that leaves Alt/S queued while Node is blocked.
-Only Ctrl/Alt/S, system-menu Alt+Space and the owner's fullscreen Escape
+Only Ctrl/Alt/S, system-menu Alt+Space and the owner's menu/fullscreen Escape
 are supported. No text, foreign input hook or policy changes.
 """
 from __future__ import annotations
@@ -22,6 +22,7 @@ import time
 
 ORDERS = {
     'fullscreen-escape': [('ESC', True), ('ESC', False)],
+    'system-menu-escape': [('ESC', True), ('ESC', False)],
     'alt-space': [('ALT', True), ('SPACE', True), ('SPACE', False), ('ALT', False)],
     'ctrl-alt-s': [('CTRL', True), ('ALT', True), ('S', True), ('S', False), ('ALT', False), ('CTRL', False)],
     'alt-ctrl-s': [('ALT', True), ('CTRL', True), ('S', True), ('S', False), ('CTRL', False), ('ALT', False)],
@@ -85,7 +86,8 @@ def main(arguments):
     profile = Path(os.environ.get('MOUSE_TEST_PROFILE', ''))
     context = os.environ.get('MOUSE_665_CAPTURE_INPUT_CONTEXT')
     escape = request['order'] == 'fullscreen-escape'
-    if context not in ('owner', 'notebook') or (escape and context != 'owner'):
+    menu_escape = request['order'] == 'system-menu-escape'
+    if context not in ('owner', 'notebook') or ((escape or menu_escape) and context != 'owner'):
         raise ValueError('Exact installed owner or notebook capture input scope required')
     config_file = Path(os.environ.get('MOUSE_665_OWNER_CONFIG' if context == 'owner' else 'MOUSE_662_NOTEBOOK_CONFIG', ''))
     if (not profile.is_absolute() or not profile.is_dir() or profile.is_symlink()
@@ -106,7 +108,9 @@ def main(arguments):
     api = driver.user32()
     api.GetAsyncKeyState.argtypes, api.GetAsyncKeyState.restype = [ctypes.c_int], ctypes.c_short
     checked = (0x11, 0x12, 0x53) + ((0x20,) if request['order'] == 'alt-space' else ())
-    if escape:
+    if menu_escape:
+        checked += (0x20, 0x01, 0x02, 0x04)
+    if escape or menu_escape:
         checked += (0x1B, 0x10, 0x5B, 0x5C)
     if any(api.GetAsyncKeyState(key) & 0x8000 for key in checked):
         raise RuntimeError('Refusing to claim already held shortcut keys')
@@ -153,6 +157,8 @@ def main(arguments):
         if escape and (foreground != owner or gui.active != owner or not gui.focus
                        or api.GetAncestor(gui.focus, 2) != owner or gui.menuOwner):
             raise RuntimeError('Fullscreen Escape requires the focused Mouse client')
+        if menu_escape and (foreground != owner or gui.active != owner or gui.menuOwner not in (None, 0, owner)):
+            raise RuntimeError('Menu Escape requires the exact active window')
         for handle in (gui.active, gui.focus, gui.capture, gui.menuOwner):
             if handle and identity(handle) != (request['pid'], request['threadId']):
                 raise RuntimeError('Mouse UI-thread observation references a foreign HWND')
@@ -179,6 +185,11 @@ def main(arguments):
     api.SendInput.argtypes, api.SendInput.restype = [wintypes.UINT, ctypes.POINTER(Input), ctypes.c_int], wintypes.UINT
 
     def send(key, down):
+        if menu_escape and down:
+            gui = GuiThreadInfo(cbSize=ctypes.sizeof(GuiThreadInfo))
+            if (not api.GetGUIThreadInfo(request['threadId'], ctypes.byref(gui)) or not gui.flags & 4
+                    or gui.menuOwner != owner or gui.active != owner or api.GetForegroundWindow() != owner):
+                raise RuntimeError('The owned system menu closed before the Escape press')
         value = Input(type=1, keyboard=KeyInput({'CTRL': 0x11, 'ALT': 0x12, 'S': 0x53, 'SPACE': 0x20, 'ESC': 0x1B}[key], 0, 0 if down else 2, 0, 0))
         return api.SendInput(1, ctypes.byref(value), ctypes.sizeof(Input))
 
