@@ -377,7 +377,9 @@ def single_grid_ledger():
             rows.append({'tabId': page['id'], 'index': page['index'], 'desk': page['desk'], 'webContentsId': page['webContentsId'], 'bounds': copy.deepcopy(bounds),
                          'actualBounds': copy.deepcopy(bounds), 'viewBounds': copy.deepcopy(bounds), 'parentBounds': None,
                          'visible': visible, 'parentVisible': True, 'cachedVisible': visible, 'attached': True})
-        return {'content': copy.deepcopy(content), 'shellLast': True, 'shellVisible': True, 'pages': rows, 'order': [page['id'] for page in facts['initialPages']] + ['shell']}
+        return {'content': copy.deepcopy(content), 'shellLast': False, 'shellVisible': True, 'pages': rows,
+                'order': ['shell', 'other'] + [page['id'] for page in facts['initialPages']],
+                'others': [{'visible': False, 'bounds': {'x': 0, 'y': 0, 'width': 1200, 'height': 800}}]}
 
     def ui(at, room, classic='', result=None):
         ids = [page['id'] for page in facts['initialPages'] if page['desk'] == room]
@@ -676,6 +678,20 @@ class SingleGridGestureContracts(unittest.TestCase):
             for post in case['posts']: post['state']['room']['tree'] = {}
         with self.assertRaisesRegex(ValueError, 'saved four-page room arrangement'): self.checked(facts)
 
+
+    def test_single_grid_requires_normal_stack_and_an_exposed_native_target(self):
+        facts = single_grid_ledger(); self.checked(facts)
+        for index in (0, 2):
+            case = facts['singleViewReturns']['cases'][index]
+            pre = case['calibration']['preInput']
+            action = facts['nativeInputs'][case['calibration']['inputIndex']]
+            for change in (lambda n: n.update(shellLast=True), lambda n: n.update(shellVisible=False),
+                           lambda n: n['order'].append('shell'), lambda n: n['order'].reverse(), lambda n: n['order'].pop(2),
+                           lambda n: n['others'].clear(), lambda n: n['others'][0].update(visible=True),
+                           lambda n: n['pages'][0 if index == 0 else 4]['actualBounds'].update(y=500 if index == 0 else 0)):
+                altered = copy.deepcopy(pre); change(altered['native'])
+                with self.assertRaises(ValueError):
+                    self.reader.single_target_binding(case, action, pre['target'], altered, facts['singleViewReturns']['controlOwner'])
 
     def test_single_grid_control_axes_shell_hit_and_event_owner_refusals(self):
         facts = single_grid_ledger(); self.checked(facts)

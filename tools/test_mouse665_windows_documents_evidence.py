@@ -53,6 +53,17 @@ def drop_case(name='portrait.heic', surface='guest'):
 
 
 class DocumentsEvidence(unittest.TestCase):
+    def test_explorer_uses_the_same_utf8_config_as_the_installed_document_process(self):
+        tools = Path(__file__).resolve().parent
+        launcher = Path(R.__file__).read_text(encoding='utf-8')
+        smoke = (tools.parent / 'desktop/mouse-665-windows-documents-smoke.cjs').read_text(encoding='utf-8')
+        driver = (tools / 'mouse665-windows-document-drop.ps1').read_text(encoding='utf-8')
+        key = 'MOUSE_664_WINDOWS_CONFIG'
+        self.assertIn(f"env['{key}'] = str(config_file)", launcher)
+        self.assertIn(f"fs.readFile(process.env.{key},'utf8')", smoke)
+        self.assertIn(f"$env:{key} -match", driver)
+        self.assertIn(f"Get-Content -LiteralPath $env:{key} -Raw -Encoding UTF8 | ConvertFrom-Json", driver)
+
     def test_actual_drop_reader_checks_both_shell_and_guest(self):
         for surface in ('shell', 'guest'):
             row, original, owner, config = drop_case(surface=surface)

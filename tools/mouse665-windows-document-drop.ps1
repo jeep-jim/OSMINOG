@@ -36,9 +36,9 @@ $ownedExplorer=[IntPtr]::Zero;$oldDpi=[IntPtr]::Zero;$down=$false;$shell=$null;$
 try {
   Require ($driverLimit -gt 6000 -and $driverLimit -le 30000) 'One bounded driver deadline with a reserved release/cleanup interval is required'
   Require ($env:CI -eq 'true' -and [Environment]::OSVersion.Platform -eq 'Win32NT') 'Windows CI is required'
-  Require ($env:MOUSE_TEST_PROFILE -match '^[A-Za-z]:\\' -and $env:MOUSE_665_WINDOWS_CONFIG -match '^[A-Za-z]:\\') 'Owned absolute profile/config required'
+  Require ($env:MOUSE_TEST_PROFILE -match '^[A-Za-z]:\\' -and $env:MOUSE_664_WINDOWS_CONFIG -match '^[A-Za-z]:\\') 'Owned absolute profile/config required'
   Require ([Threading.Thread]::CurrentThread.GetApartmentState() -eq 'STA') 'Explorer requires the ordinary STA COM apartment'
-  $config=Get-Content -LiteralPath $env:MOUSE_665_WINDOWS_CONFIG -Raw | ConvertFrom-Json
+  $config=Get-Content -LiteralPath $env:MOUSE_664_WINDOWS_CONFIG -Raw -Encoding UTF8 | ConvertFrom-Json
   Require ($config.schema -eq 1 -and $config.version -eq '6.0.65' -and $config.fixtureOnly -eq $true -and (SamePath $config.profile $env:MOUSE_TEST_PROFILE)) 'Owned documents config differs'
   $ownedProfile=[IO.Path]::GetFullPath($config.profile).TrimEnd('\');$filePath=[IO.Path]::GetFullPath($File)
   Require ($filePath.StartsWith($ownedProfile+'\DropFiles-',[StringComparison]::OrdinalIgnoreCase)) 'Only isolated owned drop fixtures are allowed'

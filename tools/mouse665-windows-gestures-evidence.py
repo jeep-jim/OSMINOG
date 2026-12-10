@@ -386,8 +386,25 @@ def single_target_binding(row, action, target, pre, owner):
          and exact_value(target, {key: action[key] for key in target}) and exact_value(pre.get('target'), target),
          'single-grid remeasured target differs from the original native input')
     native = pre.get('native', {})
-    need(exact_value(target['contentBounds'], native.get('content')) and native.get('shellLast') is True and native.get('shellVisible') is True,
-         'single-grid pre-post geometry lost the actual front shell')
+    order, pages = native.get('order'), native.get('pages')
+    need(exact_value(target['contentBounds'], native.get('content')) and native.get('shellLast') is False and native.get('shellVisible') is True
+         and type(order) is list and order[:1] == ['shell'] and order.count('shell') == 1 and all(type(item) is str for item in order)
+         and type(pages) is list and len(pages) == 8 and all(type(page.get('tabId')) is str for page in pages)
+         and sorted(item for item in order[1:] if item != 'other') == sorted(page['tabId'] for page in pages if page.get('attached') is True),
+         'single-grid pre-post geometry lost the normal shell and attached page order')
+    content = native['content']
+    x, y = (target['point'][axis] - content[axis] for axis in ('x', 'y'))
+    need(0 <= x < content['width'] and 0 <= y < content['height'], 'single-grid input outside the native client')
+    def contains(box):
+        rectangle(box)
+        return box['x'] <= x < box['x'] + box['width'] and box['y'] <= y < box['y'] + box['height']
+    others = native.get('others')
+    need(type(others) is list and len(others) == order.count('other') and all(type(view) is dict
+         and type(view.get('visible')) is bool and (not view['visible'] or not contains(view.get('bounds'))) for view in others),
+         'an untracked native view covers the wheel point or is missing')
+    hits = [page['tabId'] for page in pages if page.get('attached') and page.get('visible') and page.get('parentVisible')
+            and contains(page.get('actualBounds')) and (page.get('parentBounds') is None or contains(page['parentBounds']))]
+    need(hits == ([row['classicTabId']] if row['surface'] == 'page' else []), 'actual wheel point does not expose only its intended view')
     if row['surface'] == 'page':
         selected = next((value for value in native.get('pages', []) if value.get('tabId') == row['classicTabId']), {})
         need(target['selector'] == '#gesture-pad' and target['tabId'] == row['classicTabId']

@@ -1,0 +1,135 @@
+name: Mouse65 Windows late diagnostic only
+'on':
+  push:
+    branches: [mouse/windows65-session-continuity]
+    paths:
+    - .github/workflows/mouse-windows65-late-diagnostic.yml
+    - .github/diagnostics/mouse665-windows-late.py
+permissions:
+  contents: read
+concurrency:
+  group: mouse65-windows-late-diagnostic-${{ github.sha }}
+  cancel-in-progress: false
+jobs:
+  diagnostic-package:
+    name: Build an isolated diagnostic installer
+    outputs:
+      installer: ${{ steps.upload.outputs.artifact-id }}
+      sha: ${{ steps.measure.outputs.sha }}
+    if: github.repository == 'jeep-jim/OSMINOG'
+    runs-on: windows-2022
+    timeout-minutes: 45
+    defaults:
+      run: {shell: pwsh}
+    env:
+      CI: 'true'
+      PYTHONDONTWRITEBYTECODE: '1'
+      PYTHONUTF8: '1'
+      PYTHONIOENCODING: utf-8
+      CSC_IDENTITY_AUTO_DISCOVERY: 'false'
+    steps:
+    - name: Preserve exact checkout bytes
+      run: |
+        git config --global core.autocrlf false
+        if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+    - uses: actions/checkout@v4
+      with: {fetch-depth: 0, persist-credentials: false}
+    - uses: actions/setup-node@v4
+      with: {node-version: '22.23.5'}
+    - uses: actions/setup-python@v5
+      with: {python-version: '3.12'}
+    - name: Install existing locked build dependencies
+      run: |
+        $ErrorActionPreference = 'Stop'
+        $diagnostic = Join-Path $env:RUNNER_TEMP 'mouse65-late-diagnostic'
+        New-Item -ItemType Directory -Path $diagnostic | Out-Null
+        "MOUSE_665_LATE_DIAGNOSTIC=$diagnostic" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+        npm ci --prefix desktop --no-audit --no-fund *> "$diagnostic/dependencies.log"
+        if ($LASTEXITCODE -ne 0) { Get-Content "$diagnostic/dependencies.log"; exit $LASTEXITCODE }
+        npm ci --prefix tools/mouse-windows-native-toolchain --ignore-scripts --no-audit --no-fund *> "$diagnostic/native-toolchain.log"
+        if ($LASTEXITCODE -ne 0) { Get-Content "$diagnostic/native-toolchain.log"; exit $LASTEXITCODE }
+    - name: Build the existing runtime and native adapters
+      working-directory: desktop
+      run: |
+        $ErrorActionPreference = 'Stop'
+        $env:npm_config_python = Join-Path $env:pythonLocation 'python.exe'
+        $env:npm_config_node_gyp = Join-Path $env:GITHUB_WORKSPACE 'tools/mouse-windows-native-toolchain/node_modules/node-gyp/bin/node-gyp.js'
+        npm run prepare:runtime
+        if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+        node mouse-native-build.cjs *> "$env:MOUSE_665_LATE_DIAGNOSTIC/native-build.log"
+        if ($LASTEXITCODE -ne 0) { Get-Content "$env:MOUSE_665_LATE_DIAGNOSTIC/native-build.log"; exit $LASTEXITCODE }
+        node mouse-windows-icon.cjs
+        if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+    - name: Build the ordinary NSIS package without publishing
+      working-directory: desktop
+      run: |
+        npx electron-builder --config mouse665-windows-build.cjs --win nsis --x64 --publish never *> "$env:MOUSE_665_LATE_DIAGNOSTIC/build.log"
+        if ($LASTEXITCODE -ne 0) { Get-Content "$env:MOUSE_665_LATE_DIAGNOSTIC/build.log"; exit $LASTEXITCODE }
+    - id: measure
+      shell: pwsh
+      run: |
+        $sha = (Get-FileHash -Algorithm SHA256 -LiteralPath 'desktop/dist-mouse-windows/Mouse-Browser-6.0.65-Windows-x64.exe').Hash
+        "sha=$sha" | Out-File -FilePath $env:GITHUB_OUTPUT -Encoding utf8 -Append
+    - id: upload
+      uses: actions/upload-artifact@v4
+      with:
+        name: diagnostic-only-win65-${{ github.run_attempt }}
+        path: desktop/dist-mouse-windows/Mouse-Browser-6.0.65-Windows-x64.exe
+        compression-level: 0
+        retention-days: 1
+        if-no-files-found: error
+  probe:
+    needs: diagnostic-package
+    name: Diagnostic only — ${{ matrix.phase }}
+    strategy:
+      fail-fast: false
+      max-parallel: 3
+      matrix:
+        phase: [documents, owner, tools, account-upgrade, connections, notebook]
+    runs-on: windows-2022
+    timeout-minutes: 40
+    defaults:
+      run: {shell: pwsh}
+    env:
+      CI: 'true'
+      PYTHONDONTWRITEBYTECODE: '1'
+      PYTHONUTF8: '1'
+      PYTHONIOENCODING: utf-8
+      CSC_IDENTITY_AUTO_DISCOVERY: 'false'
+    steps:
+    - name: Preserve exact checkout bytes
+      run: |
+        git config --global core.autocrlf false
+        if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+    - uses: actions/checkout@v4
+      with: {fetch-depth: 0, persist-credentials: false}
+    - uses: actions/setup-node@v4
+      with: {node-version: '22.23.5'}
+    - uses: actions/setup-python@v5
+      with: {python-version: '3.12'}
+    - uses: actions/download-artifact@v4
+      with:
+        artifact-ids: ${{ needs.diagnostic-package.outputs.installer }}
+        merge-multiple: true
+        path: ${{ runner.temp }}/late-package
+    - name: Check bytes and exercise one installed feature on an isolated runner
+      env:
+        PHASE: ${{ matrix.phase }}
+        EXPECTED_SHA: ${{ needs.diagnostic-package.outputs.sha }}
+      run: |
+        $ErrorActionPreference = 'Stop'
+        $installer = Join-Path $env:RUNNER_TEMP 'late-package/Mouse-Browser-6.0.65-Windows-x64.exe'
+        if (!$env:EXPECTED_SHA -or (Get-FileHash -Algorithm SHA256 -LiteralPath $installer).Hash -ne $env:EXPECTED_SHA) { throw 'Unexpected diagnostic installer' }
+        npm ci --prefix desktop --no-audit --no-fund
+        if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+        npm run --prefix desktop prepare:runtime
+        if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+        python -B .github/diagnostics/mouse665-windows-late.py --phase "$env:PHASE" --package "$installer" --source-tree "$env:GITHUB_WORKSPACE" --output "$env:RUNNER_TEMP/late-probe"
+        if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+    - uses: actions/upload-artifact@v4
+      if: failure()
+      with:
+        name: diagnostic-only-${{ matrix.phase }}-${{ github.run_attempt }}
+        path: ${{ runner.temp }}/late-probe
+        if-no-files-found: warn
+        retention-days: 2

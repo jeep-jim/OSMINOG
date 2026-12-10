@@ -254,7 +254,7 @@ function singleGridNativeHost(){
   const page={id,project:'normal',url:wc.url,navigationEpoch:3,loading:false,error:'',view,bounds,visible:i<=4};browser.tabs.set(id,page);bank.assign(id,desk);win.contentView.children.push(view);
   if(i<=8)records.push({id,index:i,desk,page});
  }
- win.contentView.children.push(shell);
+ win.contentView.children.unshift(shell);
  const references=new Map([...browser.tabs].map(([id,page])=>[id,{page,wc:page.view.webContents}]));
  const room={desktopId:bank.active,tree:L.preset(4),slots:Object.fromEntries(L.leaves(L.preset(4)).map((id,i)=>[id,records[i].id])),pinnedPanes:{},tabOrder:records.slice(0,4).map(row=>row.id),active:'p1',classicTabId:'',focusPane:'',focusAI:false,mode:'grid',switching:false};
  return{bank,browser,records,references,win,room};
@@ -359,6 +359,26 @@ test('single-grid installed guards cover actual control up and down, tail owners
  }
 });
 
+test('single-grid targets use the normal native stack after a real overlay closes',()=>{
+ const H=installedSingleGrid(),f=singleGridNativeHost(),root=f.win.contentView;
+ const shell=f.win.mouseShellView;assert.equal(root.children[0],shell);
+ root.addChildView=(view,index)=>{const old=root.children.indexOf(view);if(old>=0)root.children.splice(old,1);root.children.splice(index??root.children.length,0,view);};
+ const win=Object.assign(new EventEmitter(),f.win,{webContents:new EventEmitter(),isDestroyed:()=>false,getContentSize:()=>[1200,800],setBackgroundColor(){}});
+ shell.setBackgroundColor=()=>{};
+ const overlay=require('./mouse-settings-overlay.cjs').install({win,ipcMain:{handle(){},removeHandler(){}},trusted(){}});
+ const snapshot=()=>H.singleGridNativeState(win,f.records,f.bank),row={surface:'page',classicTabId:'page-1'};
+ const target={selector:'#gesture-pad',tabId:'page-1',webContentsId:101,contentBounds:win.getContentBounds(),viewOffset:snapshot().pages[0].actualBounds,point:{x:50,y:110}};
+ H.assertSingleGridTarget(row,target,snapshot());
+ overlay.set({open:true,anchor:{x:40,y:25}});assert.equal(snapshot().shellLast,true);
+ assert.throws(()=>H.assertSingleGridTarget(row,target,snapshot()));
+ overlay.set({open:false});assert.equal(snapshot().order[0],'shell');
+ H.assertSingleGridTarget(row,target,snapshot());
+ assert.throws(()=>H.assertSingleGridTarget(row,{...target,point:{x:640,y:110}},snapshot()));
+ const altered=snapshot();altered.order.splice(1,1);assert.throws(()=>H.assertSingleGridTarget(row,target,altered));
+ const covered=snapshot();covered.others[0].visible=true;assert.throws(()=>H.assertSingleGridTarget(row,target,covered));
+ win.emit('closed');
+});
+
 test('single-grid control posts bind actual shell observation, fresh button hit geometry and native shell ownership',()=>{
  const H=installedSingleGrid(),f=singleGridNativeHost(),native=H.singleGridNativeState(f.win,f.records,f.bank),owner={webContentsId:5,timeOrigin:1000},point={x:40,y:25};
  const element={disabled:false,getBoundingClientRect:()=>({x:20,y:10,width:60,height:30}),contains:hit=>hit===element};
@@ -374,7 +394,9 @@ test('single-grid control posts bind actual shell observation, fresh button hit 
  for(const change of [v=>v.tabId='page-1',v=>v.webContentsId=101,v=>v.selector='#gesture-pad',v=>v.viewOffset.x=1,v=>v.contentBounds.width--]){
   const bad=structuredClone(target);change(bad);assert.throws(()=>H.assertSingleGridTarget(row,bad,native,owner,observation));
  }
- const covered=structuredClone(native);covered.shellLast=false;assert.throws(()=>H.assertSingleGridTarget(row,target,covered,owner,observation));
+ for(const change of [n=>n.shellLast=true,n=>n.shellVisible=false,n=>n.order.push('shell'),n=>n.order.reverse(),n=>n.pages[0].actualBounds.y=0]){
+  const covered=structuredClone(native);change(covered);assert.throws(()=>H.assertSingleGridTarget(row,target,covered,owner,observation));
+ }
  element.disabled=true;assert.equal(read(point,5).enabled,false);element.disabled=false;style.visibility='hidden';assert.equal(read(point,5).visible,false);style.visibility='visible';document.elementFromPoint=()=>null;assert.equal(read(point,5).hitOwned,false);
 });
 

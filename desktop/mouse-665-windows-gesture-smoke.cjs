@@ -98,10 +98,12 @@ function assertSingleGridNative(before,value){
  return value;
 }
 function singleGridNativeState(win,records,bank){
- return{content:win.getContentBounds(),shellLast:win.contentView.children.at(-1)===win.mouseShellView,shellVisible:win.mouseShellView.getVisible(),pages:records.map(record=>{
+ const children=win.contentView.children,order=children.map(view=>view===win.mouseShellView?'shell':records.find(record=>(record.page.clipView||record.page.view)===view)?.id||'other');
+ const others=children.filter((view,index)=>order[index]==='other').map(view=>({visible:view.getVisible(),bounds:view.getBounds()}));
+ return{content:win.getContentBounds(),shellLast:children.at(-1)===win.mouseShellView,shellVisible:win.mouseShellView.getVisible(),order,others,pages:records.map(record=>{
   const page=record.page,root=page.clipView||page.view,view=page.view.getBounds(),parent=page.clipView?.getBounds()||null;
   return{tabId:page.id,index:record.index,desk:bank.members[page.id],webContentsId:page.view.webContents.id,bounds:{...page.bounds},viewBounds:view,parentBounds:parent,actualBounds:{x:view.x+(parent?.x||0),y:view.y+(parent?.y||0),width:view.width,height:view.height},visible:page.view.getVisible(),parentVisible:page.clipView?.getVisible()??true,cachedVisible:!!page.visible,attached:win.contentView.children.includes(root)};
- }),order:win.contentView.children.map(view=>view===win.mouseShellView?'shell':records.find(record=>(record.page.clipView||record.page.view)===view)?.id||'other')};
+ })};
 }
 function assertSingleGridRoom(saved,value,classicTabId){
  assert.equal(value.desktop,saved.desktop);assert.equal(value.private,false);assert.equal(value.room.switching,false);assert.equal(value.nora.open,false);assert.equal(value.overlay,false);
@@ -130,7 +132,18 @@ function readSingleGridControl(point,webContentsId){
   hitOwned:!!element&&(hit===element||element.contains(hit))};
 }
 function assertSingleGridTarget(row,target,native,controlOwner,control){
- assert.deepEqual(target.contentBounds,native.content);assert.equal(native.shellLast,true);assert.equal(native.shellVisible,true);
+ // Closed-grid input uses the ordinary shell at index zero. Only a live
+ // overlay raises it. Verify the actual point against the visible guests.
+ assert.deepEqual(target.contentBounds,native.content);assert.equal(native.shellVisible,true);assert.equal(native.shellLast,false);
+ assert.equal(native.order[0],'shell');assert.equal(native.order.filter(id=>id==='shell').length,1);
+ assert.deepEqual(native.order.slice(1).filter(id=>id!=='other').sort(),native.pages.filter(page=>page.attached).map(page=>page.tabId).sort());
+ const x=target.point.x-native.content.x,y=target.point.y-native.content.y;
+ const contains=b=>x>=b.x&&x<b.x+b.width&&y>=b.y&&y<b.y+b.height;
+ assert.ok(x>=0&&x<native.content.width&&y>=0&&y<native.content.height);
+ assert.equal(native.others.length,native.order.filter(id=>id==='other').length);
+ for(const other of native.others){assert.equal(typeof other.visible,'boolean');if(other.visible)assert.equal(contains(other.bounds),false);}
+ const hits=native.pages.filter(page=>page.attached&&page.visible&&page.parentVisible&&contains(page.actualBounds)&&(!page.parentBounds||contains(page.parentBounds)));
+ assert.deepEqual(hits.map(page=>page.tabId),row.surface==='page'?[row.classicTabId]:[],'The actual wheel point must expose only its intended view');
  if(row.surface==='page'){
   const selected=native.pages.find(page=>page.tabId===row.classicTabId);
   assert.ok(selected?.visible&&selected.parentVisible&&selected.cachedVisible&&selected.attached);assert.equal(target.selector,'#gesture-pad');assert.equal(target.tabId,row.classicTabId);assert.equal(selected.webContentsId,target.webContentsId);
