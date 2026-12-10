@@ -14,6 +14,7 @@ FIELDS = ('whiteTone', 'whiteTemperature', 'blackTone', 'blackTemperature')
 THEMES = ('light', 'dark', 'glass')
 DEFAULT = dict(zip(FIELDS, (55, 0, 55, 0)))
 INITIAL = {'paneMode': 'rounded', 'whiteTone': 55}
+GUEST_RGB = ([153, 69, 193], [43, 164, 99])
 
 
 def need(value, message):
@@ -123,6 +124,28 @@ def appearance(written, final, write_pid, read_pid):
     selected_tones(value['initial'], 'light')
     samples = value.get('samples', [])
     need(isinstance(samples, list) and [row.get('theme') for row in samples] == ['light', 'dark'], 'both native themes are required')
+    # The owned media fixture replaces audio only in records[0], changing that
+    # guest's witness to purple. records[1] keeps its original green witness.
+    media = written.get('media', {})
+    need(isinstance(media, dict), 'appearance media replacement evidence is missing')
+    before, after = media.get('nativeBefore', {}), media.get('nativeAfter', {})
+    need(isinstance(before, dict) and isinstance(after, dict), 'appearance media replacement owners are missing')
+    replaced = (before.get('tabId'), before.get('webContentsId'))
+    need(json.dumps(media, sort_keys=True) == json.dumps(final.get('media'), sort_keys=True)
+         and media.get('ok') is True and media.get('unrelatedPaused') is True
+         and all(isinstance(page.get('tabId'), str) and page['tabId']
+                 and type(page.get('webContentsId')) is int and page['webContentsId'] > 0 for page in (before, after))
+         and type(before.get('index')) is int and before['index'] == 0
+         and type(after.get('index')) is int and after['index'] == 0
+         and (after.get('tabId'), after.get('webContentsId')) == replaced
+         and media.get('after', {}).get('current') == 'audio-two'
+         and media['after'].get('replaceClickTrusted') is True and media['after'].get('error') is None,
+         'appearance media replacement owner is missing or changed')
+    replacement = media.get('replaceInput', {})
+    native_clicks([replacement], write_pid, {'#media-replace': 1})
+    need(replacement.get('tabId') == replaced[0] and replacement in written.get('nativeInputs', []),
+         'appearance media replacement input belongs to another guest')
+    original_owners = None
     for index, (row, theme) in enumerate(zip(samples, ('light', 'dark'))):
         appearance_state(row.get('initial'), INITIAL if index == 0 else expected_model(), theme, settings=True, allow_unstored_default=index == 0)
         for name, tone in (('minimum', 0), ('maximum', 100), ('reset', 55)):
@@ -133,6 +156,13 @@ def appearance(written, final, write_pid, read_pid):
                  'light-theme white-tone edits changed the original dark text')
         appearance_state(row.get('square'), expected_model('square'), theme)
         square_geometry(row['square'], row.get('native'))
+        native = row['native']
+        owners = [(page['tabId'], page['webContentsId']) for page in native]
+        need(all(type(page.get('index')) is int and page['index'] == i for i, page in enumerate(native))
+             and len({owner[0] for owner in owners}) == len({owner[1] for owner in owners}) == 2
+             and owners[0] == replaced and (original_owners is None or owners == original_owners),
+             'appearance fixture guest identities or order differ')
+        original_owners = owners
         appearance_state(row.get('rounded'), expected_model(), theme)
     saved_model = expected_model('square', dark=0)
     appearance_state(value.get('persisted'), saved_model, 'dark')
@@ -222,14 +252,16 @@ def capture(read, row, filename, pid, owners=None):
         owner = next((item for item in owners if item.get('tabId') == probe.get('tabId') and item.get('webContentsId') == probe.get('webContentsId')), None)
         need(owner is not None and type(probe.get('webContentsId')) is int and probe['webContentsId'] > 0,
              'appearance pixels belong to another native guest')
+        need(type(owner.get('index')) is int and owner['index'] in (0, 1), 'appearance guest fixture index differs')
+        expected = GUEST_RGB[owner['index']]
         point = probe.get('point', {})
         need(all(P.finite(point.get(key)) for key in ('x', 'y')), 'actual guest witness point is missing')
         x, y = math.floor(mapping['originX'] + point['x'] * sx), math.floor(mapping['originY'] + point['y'] * sy)
         actual = P.pixel(image, x, y)
         need(type(probe.get('x')) is int and type(probe.get('y')) is int and (probe['x'], probe['y']) == (x, y)
-             and probe.get('expectedRGB') == [43, 164, 99] and type(probe.get('tolerance')) is int and probe['tolerance'] == 3
+             and probe.get('expectedRGB') == expected and type(probe.get('tolerance')) is int and probe['tolerance'] == 3
              and probe.get('accepted') is True and probe.get('actualRGBA') == actual == P.pixel(full, x + crop['x'], y + crop['y'])
-             and P.close_rgba(actual, [43, 164, 99, 255], 3), 'original native guest pixels differ')
+             and P.close_rgba(actual, expected + [255], 3), 'original native guest pixels differ')
 
 
 def extension_baseline(written, final):

@@ -68,10 +68,20 @@ function host({appearance=A.DEFAULTS,theme='light'}={}){
  return{document,context,m,storage,fixture,$,edit,setAppearance:context.setAppearance,setTheme:context.setTheme,async observe637(){return js('('+read637+')()');}};
 }
 (async()=>{
+ const mediaPage=fn(source637,'function ownedMediaPage(index){','\nfunction ownedExtensionFiles(');
+ const html=new Function('pageHTML','return ('+mediaPage.toString()+')')(()=>'<body></body>')(0);
+ const initial=html.match(/#native-witness\{[^}]*background:(rgb\([^)]*\))/)[1],nodes={
+  '#media-play':{},'#media-replace':{},'#native-witness':{style:{background:initial}},
+  '#audio-one':{addEventListener(){},pause(){},remove(){}},'#audio-two':{addEventListener(){},async play(){}}
+ };
+ vm.runInNewContext(html.match(/<script>([\s\S]*?)<\/script>/)[1],{navigator:{},document:{querySelector:selector=>nodes[selector],querySelectorAll:()=>[nodes['#audio-one'],nodes['#audio-two']]}});
+ await nodes['#media-replace'].onclick({isTrusted:true});
+ const guestRGB=[nodes['#native-witness'].style.background,initial].map(color=>color.match(/\d+/g).map(Number));
+ assert.deepEqual(guestRGB,[[153,69,193],[43,164,99]]);
  const f=host(),calls=[];const selectContext={fixture:f.fixture,click:async selector=>{calls.push(selector);f.$(selector).focus();},key:async code=>{assert.ok(['Home','End'].includes(code));f.edit('#settings-white-tone',code==='Home'?0:100);}};
  const selectTone=new Function('fixture','click','key','return ('+slice(source637,'async function selectTone(','\n try{')+')')(...Object.values(selectContext));
  const appearance={initial:clone(A.DEFAULTS),expectedRestartTheme:'light',range:{min:0,max:100,minimum:'#a0a0a0',maximum:'#ffffff',default:55,defaultColor:'#d4d4d4'},samples:[],writeVerified:true};
- const native=[0,1].map(i=>({tabId:'page'+i,webContentsId:10+i,visible:true,parentVisible:true,attached:true,roundBottom:0}));
+ const native=[0,1].map(i=>({tabId:'page'+i,index:i,webContentsId:10+i,visible:true,parentVisible:true,attached:true,roundBottom:0}));
  for(const theme of ['light','dark']){
   await f.setTheme(theme);const row={theme,initial:await f.observe637()};
   await selectTone('min');row.minimum=await f.observe637();assert.equal(f.m.appearance.whiteTone,55);assert637(row.minimum,{mode:'rounded',tone:0,theme,settings:true});
@@ -114,7 +124,7 @@ function host({appearance=A.DEFAULTS,theme='light'}={}){
  for(const theme of ['light','dark']){const states=[];for(const phase of update.PHASES){const value=presentation(phase,theme);Object.assign(value,{platform:'win32',version:'6.0.65',choice:theme,appearance:clone(appearance.persisted.model),selected:clone(appearance.persisted.model.themeTones[theme])});update.assertPresentation(value,phase,theme);assert.throws(()=>oldUpdate.assertPresentation(value,phase,theme));states.push(value);}updateDialog.samples.push({theme,states});}
  const updaterBad=[v=>v.platform='darwin',v=>v.version='6.0.64',v=>v.appearance.themeTones.light.whiteTone=0,v=>v.selected.whiteTone=55,v=>v.bounds.height=400,v=>v.backdrop.backgroundColor='rgba(0,0,0,.1)',v=>v.logo.src='other.svg',v=>v.controls.find(c=>c.selector==='#update-open').hit.ready=false];
  for(const mutate of updaterBad){const value=clone(updateDialog.samples[1].states[3]);mutate(value);assert.throws(()=>update.assertPresentation(value,'ready','dark'));}
- console.log(JSON.stringify({appearance,tones:facts.write.tones,restart,cleanup:await readAppearance(),updateDialog,selectedCalls:calls}));
+ console.log(JSON.stringify({appearance,tones:facts.write.tones,restart,cleanup:await readAppearance(),updateDialog,selectedCalls:calls,guestRGB}));
 })().catch(error=>{console.error(error.stack);process.exitCode=1;});
 '''
 
@@ -127,10 +137,11 @@ def producer():
     return json.loads(result.stdout)
 
 
-def png():
+def png(first=(153, 69, 193), second=(43, 164, 99)):
     def chunk(kind, data):
         return struct.pack('>I', len(data)) + kind + data + struct.pack('>I', zlib.crc32(kind + data) & 0xffffffff)
-    return b'\x89PNG\r\n\x1a\n' + chunk(b'IHDR', struct.pack('>IIBBBBB', 4, 2, 8, 6, 0, 0, 0)) + chunk(b'IDAT', zlib.compress((b'\x00' + bytes([43, 164, 99, 255]) * 4) * 2)) + chunk(b'IEND', b'')
+    pixels = b''.join(bytes([*rgb, 255]) for rgb in (second, first, second, second))
+    return b'\x89PNG\r\n\x1a\n' + chunk(b'IHDR', struct.pack('>IIBBBBB', 4, 2, 8, 6, 0, 0, 0)) + chunk(b'IDAT', zlib.compress((b'\x00' + pixels) * 2)) + chunk(b'IEND', b'')
 
 
 def raw_fixture():
@@ -145,6 +156,12 @@ def raw_fixture():
                 'events': [{'type': 'click', 'trusted': True, 'matches': True}]}
     for selector, count in (('#settings-white-tone', 5), ('#settings-white-tone-reset', 2), ('#settings-square-grid', 5)):
         written['nativeInputs'] += [click(selector, 100) for _ in range(count)]
+    replacement = {**click('#media-replace', 100), 'tabId': 'page0'}
+    written['nativeInputs'].append(replacement)
+    owner = appearance['samples'][0]['native'][0]
+    written['media'] = {'ok': True, 'unrelatedPaused': True, 'nativeBefore': copy.deepcopy(owner),
+                        'nativeAfter': copy.deepcopy(owner), 'replaceInput': replacement,
+                        'after': {'current': 'audio-two', 'replaceClickTrusted': True, 'error': None}}
     google = {'id': 'aapbdbdomjkkjkaonfhkkikfgjllcleb', 'version': '2.0.18', 'source': 'chrome-web-store', 'enabled': True, 'pinned': True}
     owned = {'id': '01234567-89ab-cdef-0123-456789abcdef', 'enabled': True, 'pinned': True}
     written['extensionBaseline'] = {'state': [google], 'pins': [google['id']]}
@@ -163,7 +180,7 @@ def raw_fixture():
                'attempts': [{'attempt': 1, 'accepted': True}], 'probes': []}
         if square:
             row['probes'] = [{'tabId': 'page' + str(i), 'webContentsId': 10 + i, 'point': {'x': 1 + i, 'y': 1},
-                              'x': 1 + i, 'y': 1, 'expectedRGB': [43, 164, 99], 'actualRGBA': [43, 164, 99, 255],
+                              'x': 1 + i, 'y': 1, 'expectedRGB': observed['guestRGB'][i], 'actualRGBA': observed['guestRGB'][i] + [255],
                               'tolerance': 3, 'accepted': True} for i in (0, 1)]
         return row
     for theme in ('light', 'dark'):
@@ -230,6 +247,57 @@ class RetainedTemperatures(unittest.TestCase):
         accepted = R.verify(files.__getitem__, processes)
         self.assertEqual((accepted['writePid'], accepted['readPid']), (100, 200))
         self.assertEqual(len(accepted['artifacts']), 14)
+
+    def test_637_native_witness_colors_follow_the_actual_media_replacement_fixture(self):
+        self.assertEqual(producer()['guestRGB'], [[153, 69, 193], [43, 164, 99]])
+        written, _, files, processes, _ = raw_fixture()
+        for frame in written['captures']:
+            if not frame['probes']:
+                continue
+            decoded = R.P.decode_png(files[frame['filename']], frame['filename'])
+            self.assertEqual([R.P.pixel(decoded, probe['x'], probe['y']) for probe in frame['probes']],
+                             [[153, 69, 193, 255], [43, 164, 99, 255]])
+        R.verify(files.__getitem__, processes)
+
+    def test_637_guest_identity_order_and_trusted_replacement_cannot_be_substituted(self):
+        for mutation in ('expected', 'swapped-probes', 'duplicate-probe', 'swapped-owners', 'duplicate-owner',
+                         'foreign-media-owner', 'replacement-tab', 'untrusted-replacement', 'changed-dark-owner', 'missing-media'):
+            with self.subTest(mutation=mutation):
+                written, final, files, processes, seal = raw_fixture()
+                for row in (written, final):
+                    probes = row['captures'][1]['probes']
+                    if mutation == 'expected': probes[0]['expectedRGB'] = [1, 2, 3]
+                    elif mutation == 'swapped-probes':
+                        for key in ('tabId', 'webContentsId'):
+                            probes[0][key], probes[1][key] = probes[1][key], probes[0][key]
+                    elif mutation == 'duplicate-probe': probes[1] = copy.deepcopy(probes[0])
+                    elif mutation == 'swapped-owners': row['appearance']['samples'][0]['native'].reverse()
+                    elif mutation == 'duplicate-owner': row['appearance']['samples'][0]['native'][1]['webContentsId'] = 10
+                    elif mutation == 'foreign-media-owner':
+                        for key in ('nativeBefore', 'nativeAfter'): row['media'][key].update(tabId='page1', webContentsId=11)
+                    elif mutation == 'replacement-tab': row['media']['replaceInput']['tabId'] = 'page1'
+                    elif mutation == 'untrusted-replacement': row['media']['replaceInput']['events'][0]['trusted'] = False
+                    elif mutation == 'changed-dark-owner':
+                        row['appearance']['samples'][1]['native'][1].update(tabId='page2', webContentsId=12)
+                        row['captures'][3]['probes'][1].update(tabId='page2', webContentsId=12)
+                    else: row.pop('media')
+                seal()
+                with self.assertRaises(ValueError): R.verify(files.__getitem__, processes)
+
+    def test_637_rehashed_crop_and_display_pixels_cannot_choose_their_own_color(self):
+        for rewrite_expected in (False, True):
+            with self.subTest(rewrite_expected=rewrite_expected):
+                written, final, files, processes, seal = raw_fixture()
+                wrong = [19, 31, 47]; raw = png(first=wrong)
+                for row in (written, final):
+                    frame = row['captures'][1]
+                    files[frame['filename']] = files[frame['displayFilename']] = raw
+                    frame.update(sha256=R.sha(raw), displaySha256=R.sha(raw), bytes=len(raw))
+                    frame['probes'][0]['actualRGBA'] = wrong + [255]
+                    if rewrite_expected: frame['probes'][0]['expectedRGB'] = wrong
+                seal()
+                with self.assertRaisesRegex(ValueError, 'original native guest pixels differ'):
+                    R.verify(files.__getitem__, processes)
 
     def test_complete_map_and_legacy_mutations_cannot_hide_behind_selected_controls(self):
         for path, replacement in (
