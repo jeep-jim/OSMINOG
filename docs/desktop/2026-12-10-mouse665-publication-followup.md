@@ -749,3 +749,8 @@ Full Source57 success receipt cb78c92c7761c455bb2616569d87b6d009019987. Freezer4
 ## Windows displacement successor confirmed
 
 Canonical inspection 00849040b18ffc3ab5bf5d13be3c06feb32d4636 over 3657a8ac: 5511 to 5512 leaves, exactly the three intended scoped paths. Actual openPage returns result with ID. One isolated installed verification under existing sole Windows owner is approved. The direct source already contains accepted Mac57; no new merge needed if approved. Source ref remains unchanged pending outcome. Mac publisher preflight succeeded; prepare in progress.
+
+
+## Windows 00849040 installed check
+
+Diagnostic 929c4a6844f5d3cc1de48cae855e2186234d9b87 [00849040,ecaa] [48517196645/1](https://github.com/jeep-jim/OSMINOG/actions/runs/48517196645), job149050247602. Sole collector /workspace/scratch/75bf7daf5754/windows_release_finish/windows-displaced-tab-title-run. New title regression 16/17 → 17/17. Receipts (original / peer, source / peer, repin / peer): 17caf058953f984b37acc11e9b08ba5474722ed2 / b34f8d1ebb5cb3b859fce5614595d41d0cb64d3a; 1bcbd48841fc040561ea774f293cb55f7ab35999 / 9c978b84d0b07bbb80781595e316e281eb479870; cc7b7accb916a5a728a4e1bd33277d3f388f8436 / fa218c1c23ce2d65226ca9517c76d3ca35cee75b. Await terminal.
