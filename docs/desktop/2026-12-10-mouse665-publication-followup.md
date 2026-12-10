@@ -679,3 +679,10 @@ The old 637 grid test extracts extensions.js run() and omits its enclosing state
 ## Canonical integration of the 637 fixture
 
 Confirmed the detached a0b3d02b and three-path scope. A single isolated diagnostic of that runtime is approved, owned by the same windows_release_finish. To avoid blocking the product diagnosis, publication root will now handle the missing test-only VM binding separately for the canonical integration over a0b3d02b, unless already resolved by the external author. No second edit of browser.js or new installed run here.
+
+
+## Windows return control: installed check in progress
+
+Original 34e6 artifact 16385197995 (110 safe CRC-checked entries), diagnosis 89958ac95d01e255ad1663d0391b72d335992ad8. Detached [a0b3d02b](https://github.com/jeep-jim/OSMINOG/commit/a0b3d02bcf7ebdb26c61b32c8fa89a6a5367ad3d) tree 2c1bd058d172439de34a6f35c024f1bb70712e7c on e876 defers only the newly revealed Windows return title until nonzero movement. Russian/English text and ARIA, later hover and all other controls preserved. Manifest b5867fa3a0a10bce6b41349ba8b6bbb964c4e549; original+runtime peer f54479f0638a64536650e850e019c12df3ae7341. Confirm publication root owns 637 fixture repair in canonical integration.
+
+Only diagnostic branch advanced to 789fcd9384009aa63c9615eeb675961f0854a2cb tree e1c84d7bb4d8cf5ee315ed02e2815c1ed69b6784 [a0b3,34e6]; repin manifest 7f06b536cbd383d19bd8bde55009314a50ee2e59 peer d75569343fb3b6e343fa6a83e121d8fb25278687. [48510405507/1](https://github.com/jeep-jim/OSMINOG/actions/runs/48510405507) job149026888359 active. Sole collector /workspace/scratch/75bf7daf5754/windows_release_finish/windows-grid-return-hover-run. No source acceptance or release yet.
