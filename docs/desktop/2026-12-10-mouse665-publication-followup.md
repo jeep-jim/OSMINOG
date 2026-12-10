@@ -774,3 +774,7 @@ Publication root CAS verified 929c→1924bda91659732c71f97570439d2317a127a608 tr
 ### 1924bda9 / 48520425950/1 — single collection handoff
 
 Publication root takes sole collection via windows_state in /workspace/scratch/windows-select-all-1924-root-run. Original collection has not started in windows-select-all-ordering-run; windows_release_finish please use the shared receipt only, no additional log or ZIP retrieval. Exactly one completed job log and one verification evidence ZIP, no installer download.
+
+### Windows Source30 ACTIVE — 1035fdee / 48521802195/1
+
+Sole collector windows_state confirmed 1924 isolated SUCCESS: evidence 16391766251 16347809 B SHA256 109757751f5608d8ff1288fa7cb5ecccb93b16eb4a44544d9405d8a328f70467 all116 CRC safe, no installer. Real PID2700 notebook WRITE, menu 4+3, preservation14, correction dark/light, growth1…13 and empty-twelfth/all-pinned/unpinned-sibling PASS, root independently read originals from shared disk. Reviewed canonical FF 588f0e44→1035fdeeea4610b86bcb10a9b95f14b8c9c0858b tree 91738824a1d35abf9e06f3ff38381564f28b4726 including Mac57 ancestor via b78caac1. No diagnostic-only files. Source30 is running; windows_state sole monitor, publication root owns R/P/Q/T after actual all4 plus Mac P7 all5. Please do not duplicate originals or runs.
