@@ -728,3 +728,7 @@ Publication root confirms single isolated validation of exact b78caac1 by the ex
 ## Exact b78 coverage gap caught before activation
 
 No diagnostic activated on b78. Its input-smoke.cjs:100 four fixture IDs omit the actual failing #nested-message; read(selector).current would be null, event rows absent. Sole Windows author preparing direct b78 child adding only that fixed nonsecret textarea to passive observation, its regression and scope. No duplicate pair, broad logging or new waits. Use that direct child for canonical if accepted (already genuine 33ebb + Mac57 ancestry). b78 exact raw/tree peer f9a32dfd9fe87d432e55b59c56653e579e92cb6f; 8e88 raw/peer 735226fa41a47ce4f62d8276993a6bdd2cb4d331 / 38e76d59ebe7224e1e5d6280383368b80ac222e3.
+
+## Installed Mac57 SUCCESS, read-only collection activated; nested observer child accepted in scope
+
+Source57 765d3559 [48507388767/1](https://github.com/jeep-jim/OSMINOG/actions/runs/48507388767) whole 3/3 SUCCESS. Native149023903131 includes 12/14/16/18/20/21 and candidate binding. Publication root alone activated exact c1da8bc6 read-only [48514169392/1](https://github.com/jeep-jim/OSMINOG/actions/runs/48514169392), job149039777048, owns sole completed-log collection and publisher. Not live yet. Direct b78 child covering the fixed owned nested field is appropriate for the single Windows diagnostic under the same Windows author. Use its real Mac ancestry. No competing branch movement.
