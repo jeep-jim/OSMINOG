@@ -1,0 +1,39 @@
+name: Mouse65 Source48 standalone AppKit sampler diagnostic
+on:
+  push:
+    branches: [mouse/diagnose65-source48-appkit-sampler]
+    paths:
+    - .github/workflows/mouse-sampler-source48-diagnostic.yml
+    - tools/mouse665-sampler-standalone.py
+    - tools/mouse665-sampler-standalone.mm
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  standalone:
+    if: ${{ github.repository == 'jeep-jim/OSMINOG' && github.ref == 'refs/heads/mouse/diagnose65-source48-appkit-sampler' }}
+    name: AppKit ${{ matrix.style }} Escape ${{ matrix.key_ms }}ms
+    runs-on: macos-26
+    timeout-minutes: 8
+    strategy:
+      fail-fast: false
+      matrix:
+        style: [frameless14, titled32783]
+        key_ms: [0, 50]
+    steps:
+    - uses: actions/checkout@v4
+      with:
+        persist-credentials: false
+    - name: Build and observe the unchanged Source48 sampler lifecycle
+      run: >-
+        python3 tools/mouse665-sampler-standalone.py
+        --output "$RUNNER_TEMP/mouse65-sampler-${{ matrix.style }}-${{ matrix.key_ms }}"
+        --key-ms ${{ matrix.key_ms }} --style ${{ matrix.style }}
+    - name: Preserve original diagnostic source, native observations and images
+      if: ${{ always() }}
+      uses: actions/upload-artifact@v4
+      with:
+        name: mouse65-sampler-${{ matrix.style }}-${{ matrix.key_ms }}-${{ github.run_attempt }}
+        path: ${{ runner.temp }}/mouse65-sampler-${{ matrix.style }}-${{ matrix.key_ms }}/
+        if-no-files-found: error
+        retention-days: 14
