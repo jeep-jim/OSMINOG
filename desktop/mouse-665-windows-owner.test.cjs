@@ -53,7 +53,7 @@ test('Windows65 native commands preserve User32 driver and translate SELECT_ALL 
  assert.throws(()=>createWindowsInput65({...options,runtime:{...runtime,env:{...runtime.env,CI:'false'}}}));assert.throws(()=>createWindowsInput65({...options,runtime:{...runtime,platform:'darwin'}}));
 });
 
-test('Windows65 wheel passes one physical coordinate conversion and requires every actual owner observation',()=>{
+test('Windows65 wheel passes one physical coordinate conversion and requires every actual owner observation',async()=>{
  const calls=[],runtime={platform:'win32',arch:'x64',pid:55,argv:['--mouse-665-owner-write'],env:{CI:'true',MOUSE_TEST_PROFILE:'C:/Owned/Profile',MOUSE_665_OWNER_CONFIG:'C:/Owned/private/owner.json',MOUSE_WINDOWS_TEST_PYTHON:'C:/Python/python.exe',MOUSE_WINDOWS_TEST_DRIVER:'C:/Owned/tools/mouse665-windows-input.py'}};
  let points=0,boxes=0,mutate;
  const win={isDestroyed:()=>false,isVisible:()=>true,isMinimized:()=>false,isFocused:()=>true,getContentBounds:()=>({x:4,y:6,width:200,height:120}),getNativeWindowHandle:()=>{const handle=Buffer.alloc(8);handle.writeBigUInt64LE(12n);return handle;}};
@@ -66,7 +66,26 @@ test('Windows65 wheel passes one physical coordinate conversion and requires eve
  assert.equal(points,1);assert.equal(boxes,1);assert.equal(calls.length,1);assert.deepEqual(receipt.request.point,{x:24,y:34});assert.equal(receipt.request.owner.hwnd,'12');assert.equal(receipt.physical,false);assert.deepEqual(calls[0].args.slice(0,3),[runtime.env.MOUSE_WINDOWS_TEST_DRIVER,'--input','wheel']);assert.equal(calls[0].options.shell,undefined);
  for(const change of [row=>row.physical=true,row=>row.request.owner.pid++,row=>row.cursor.x++,row=>row.observations.beforePost.state.foreground='99',row=>row.observations.after.zOrder.overlapping=1]){mutate=change;assert.throws(()=>native.testWheel(win,12,17,8,0));}
  mutate=null;const count=calls.length;for(const values of [[12,17,0,0],[12,17,8,8],[12,17,1201,0],[-100,17,8,0]])assert.throws(()=>native.testWheel(win,...values));assert.equal(calls.length,count);
- runtime.argv=['--mouse-windows-smoke'];assert.throws(()=>native.testWheel(win,12,17,8,0));assert.equal(calls.length,count);
+ const {PassThrough,Writable}=require('node:stream'),commands=[];
+ const spawn=(file,args,options)=>{
+  assert.equal(args[2],'wheel-cadence');assert.equal(options.windowsHide,true);
+  const child=new EventEmitter();child.stdout=new PassThrough();child.stderr=new PassThrough();
+  child.kill=()=>{child.killed=true;child.stdout.end();};
+  child.stdin=new Writable({write(chunk,encoding,done){
+   const cmd=String(chunk).trim();commands.push(cmd);
+   if(cmd.startsWith('next '))child.stdout.write(spawnSync(file,args,options).stdout.replaceAll('\n','\r\n'));
+   else{child.stdout.end('MOUSE_665_WINDOWS_DONE '+cmd.slice(5)+'\r\n');child.exitCode=0;queueMicrotask(()=>child.emit('close',0));}
+   done();
+  }});
+  child.stdout.write('MOUSE_665_WINDOWS_READY\r\n');return child;
+ };
+ const driver=createWindowsInput65({runtime,screen,spawn}),stream=await driver.openWheelCadence(win,12,17,-8);
+ for(let i=0;i<20;i++)assert.deepEqual(await stream.post(),receipt);
+ win.isFocused=()=>false;await assert.rejects(stream.post());win.isFocused=()=>true;
+ await stream.close();assert.deepEqual(commands,[...Array.from({length:20},(_,i)=>'next '+i),'done 20']);
+ const bad=await driver.openWheelCadence(win,12,17,-8);mutate=row=>row.observations.beforePost.state.foreground='99';
+ await assert.rejects(bad.post());await bad.close();assert.equal(commands.at(-1),'next 0');
+ const last=calls.length;runtime.argv=['--mouse-windows-smoke'];assert.throws(()=>native.testWheel(win,12,17,8,0));await assert.rejects(driver.openWheelCadence(win,12,17,-8));assert.equal(calls.length,last);
 });
 
 function png(width,height){const value=Buffer.alloc(24);Buffer.from('89504e470d0a1a0a','hex').copy(value);value.write('IHDR',12);value.writeUInt32BE(width,16);value.writeUInt32BE(height,20);return value;}
@@ -131,8 +150,44 @@ function installedSingleGrid(){
  // Native-only top-level imports are unused by these exported actual guards.
  // The real installed functions, assertions, recognizer and controller stay intact.
  const dep=id=>id.startsWith('node:')||['./mouse-gesture.cjs','./mouse/desktop-wheel.js'].includes(id)?require(id):{};
- new Function('require','module','exports',source)(dep,module,module.exports);return{...module.exports.singleGrid,...module.exports.noraMotion,...module.exports.documentClock,readUI:module.exports.readUI,observeOpening:module.exports.observeOpening,source};
+ new Function('require','module','exports',source)(dep,module,module.exports);return{...module.exports.cadence,...module.exports.singleGrid,...module.exports.noraMotion,...module.exports.documentClock,readUI:module.exports.readUI,observeOpening:module.exports.observeOpening,source};
 }
+test('Windows65 brackets actual renderer and User32 timestamps without rewriting clocks or admitting stale reads',async()=>{
+ const {afterRead}=installedSingleGrid();
+ let time=1000;const pauses=[],pause=async ms=>{pauses.push(ms);time+=ms+2;};
+ assert.equal(await afterRead(1001,()=>time,pause),1003);assert.equal(await afterRead(1012,()=>time,pause),1014);
+ assert.equal(await afterRead(1012,()=>time,pause),1014);assert.deepEqual(pauses,[1,9]);
+ await assert.rejects(afterRead(2000,()=>time,pause));await assert.rejects(afterRead(1015,()=>time,async()=>{}));
+});
+test('wheel-label parking stays at the actual continuing input point outside both live measurements',()=>{
+ const {wheelParking}=installedSingleGrid(),content={x:4,y:4,width:1200,height:820};
+ const regions=[{bounds:{x:502.921875,y:8,width:194.15625,height:30}},{bounds:{x:1162,y:80,width:38,height:120}}];
+ wheelParking({x:507,y:293},content,regions);
+ for(const point of [{x:510,y:18},{x:1180,y:93},{x:2100,y:53}])assert.throws(()=>wheelParking(point,content,regions));
+});
+test('real wheel cadence waits for count and duration, continues during the capture and closes on failure',async()=>{
+ const {wheelCadence}=installedSingleGrid();
+ for(const delay of [8,125,192,'reject']){
+  let time=10,closed=0,seen=0;const gesture={},pending=[],pause=ms=>new Promise(done=>pending.push({at:time+ms,done})),now=()=>time;
+  const driver={async close(){closed++;}};
+  const result=wheelCadence({gesture,driver,now,pause,prepare:async()=>{},post:async input=>{
+   assert.equal(input,driver);if(delay==='reject')throw Error('unowned input');
+   const at=time;await pause(delay);return{at,observedAt:time};
+  },observe:async()=>{
+   seen=gesture.cadence.length;assert.ok(seen>=20);assert.ok(time>=2410);await pause(918);
+  }});
+  let completed=false;const ended=result.then(()=>{completed=true;},()=>{completed=true;});
+  for(let i=0;i<1000&&!completed;i++){
+   await new Promise(setImmediate);pending.sort((a,b)=>a.at-b.at);
+   if(pending.length){const step=pending.shift();time=step.at;step.done();}
+  }
+  assert.equal(completed,true);await ended;assert.equal(closed,1);
+  if(delay==='reject'){await assert.rejects(result,/unowned input/);continue;}
+  await result;assert.ok(gesture.cadence.length>seen);
+  assert.ok(gesture.cadence.every((v,i,a)=>!i||v.at-a[i-1].at<280));
+  assert.ok(gesture.cadence.at(-1).observedAt<=gesture.streamStoppedAt);
+ }
+});
 function noraMotionHost({inherited=false,attached=false,setError=false,clearError=false}={}){
  const fs=require('node:fs'),vm=require('node:vm'),H=installedSingleGrid(),filename=require.resolve('./mouse-burrow.test.cjs'),from=require('node:module').createRequire(filename),source=fs.readFileSync(filename,'utf8');
  // Reuse the existing host for the real motion controller; no tests from the

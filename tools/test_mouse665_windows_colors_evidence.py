@@ -64,6 +64,7 @@ def pages():
 def settings(theme):
     return {'open':True,'theme':theme,'appearance':{'surfaces':{theme:{'top':{'mode':'solid','color':'#102030','endColor':'#000000','angle':0,'opacity':100}}}},
             'page':'surfaces','scrollTop':220,'scrollHeight':1100,'clientHeight':650,'rect':{'x':200,'y':50,'width':700,'height':650},
+            'pickerHint':{'text':'','height':0,'gap':7},'pickerDisabled':False,
             'picking':False,'visibility':'visible','dimDisplay':'block','fields':[{'id':'surface-top-color-value','value':'#102030'}],'pickerFocused':False}
 
 
@@ -111,9 +112,13 @@ def full_fixture(directory):
         for selector in ('#settings-button','[data-settings-page="surfaces"]','[data-surface="top"][data-surface-mode="solid"]'):input_row(selector,at-10)
         for offset,disposition,stage in ((10,'selected','select'),(60,'cancelled','cancel')):
             baseline=copy.deepcopy(base);baseline['at']=at+offset;shown=active(baseline,at+offset+10);before=copy.deepcopy(shown);before['at']+=10
-            pending={**copy.deepcopy(ui),'picking':True,'visibility':'hidden','dimDisplay':'none','pickerFocused':True}
+            pending={**copy.deepcopy(ui),'picking':True,'visibility':'hidden','dimDisplay':'none','pickerFocused':False,'pickerDisabled':True}
+            pending.update(scrollHeight=1100,pickerHint={'text':'','height':0,'gap':7})
             after=finished(before,at+offset+40,disposition);after_ui=copy.deepcopy(ui);after_ui['pickerFocused']=True
-            if disposition=='selected':after_ui['appearance']['surfaces'][theme]['top']['color']='#397AC5';after_ui['fields'][0]['value']='#397AC5'
+            after_ui.update(scrollHeight=1100,pickerHint={'text':'','height':0,'gap':7})
+            if disposition=='selected':
+                after_ui.update(scrollHeight=1121,pickerHint={'text':'Цвет выбран','height':14,'gap':7})
+                after_ui['appearance']['surfaces'][theme]['top']['color']='#397AC5';after_ui['fields'][0]['value']='#397AC5'
             row[disposition]={'baseline':observation(baseline,ui),'open':input_row('[data-surface="top"][data-surface-pick="color"]',baseline['at']+1),
                               'shown':shown,'pointer':{'source':'User32','point':POINT,'dipPoint':POINT,'at':shown['at']+1,'result':{'warpResult':0,'postAccess':True}},
                               'before':observation(before,pending),'image':image(theme,stage,EXTERNAL,before['at']-1,True),
@@ -132,6 +137,36 @@ def full_fixture(directory):
 
 
 class WindowsColorEvidenceTests(unittest.TestCase):
+    def test_picker_status_row_and_disabled_control_are_bound_without_moving_the_view(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            report, _ = full_fixture(root)
+            case = report['themes'][0]
+            script = '''const assert=require('node:assert/strict');
+const F=require('./mouse-665-windows-color-smoke.cjs').fixtures;
+const sample=JSON.parse(require('node:fs').readFileSync(0,'utf8'));
+for(const name of ['selected','cancelled']){
+ const row=sample[name],base=row.baseline.settings,active=row.before.settings,after=row.after.settings,selecting=name==='selected';
+ F.pendingSettings(base,active,selecting);
+ assert.throws(()=>F.pendingSettings(base,{...active,pickerFocused:true},selecting));
+ assert.throws(()=>F.pendingSettings(base,{...active,pickerDisabled:false},selecting));
+ const restore=s=>F.restoredSettings(base,s,'dark',selecting?'#397AC5':null);
+ restore(after);
+ for(const delta of [{scrollTop:1},{scrollHeight:after.scrollHeight+1},{pickerFocused:false},{pickerDisabled:true},{pickerHint:base.pickerHint}])
+  assert.throws(()=>restore({...after,...delta}));
+}'''
+            subprocess.run(['node', '-e', script], cwd=Path(__file__).resolve().parents[1]/'desktop',
+                           input=json.dumps(case).encode(), check=True)
+            for name in ('selected', 'cancelled'):
+                row = case[name]
+                before, after = row['baseline']['settings'], row['after']['settings']
+                color = '#397AC5' if name == 'selected' else None
+                R.settings(before, after, 'dark', color)
+                for change in ({'scrollTop':0}, {'scrollHeight':after['scrollHeight']+1}, {'pickerHint':before['pickerHint']},
+                               {'pickerFocused':False}, {'pickerDisabled':True}, {'theme':'light'}):
+                    with self.assertRaises(ValueError):
+                        R.settings(before, {**after, **change}, 'dark', color)
+
     def test_installed_color_probe_fingerprints_the_actual_packaged_settings(self):
         tree = Path(__file__).resolve().parents[1]
         desktop = tree / 'desktop'

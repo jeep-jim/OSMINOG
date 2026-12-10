@@ -67,7 +67,28 @@ def dispatch_wheel(request, *, observe, move, cursor, post, now=lambda: round(ti
             'observations': {'before': before, 'beforePost': before_post, 'after': after}}
 
 
-def wheel_input(text, driver):
+def wheel_cadence(request, dispatch, commands, emit, clock=time.monotonic):
+    # One fixed point and delta, one command and fresh ownership checks per
+    # SendInput. No background timer or buffered automatic wheel sequence.
+    validate_request(request)
+    if request['deltaY']:
+        raise ValueError('Only the continuing page-horizontal stream is supported')
+    count, start = 0, clock()
+    emit('MOUSE_665_WINDOWS_READY')
+    for command in commands:
+        if clock() - start > 20:
+            raise RuntimeError('Windows65 wheel cadence exceeded its bounded lifetime')
+        if command == f'done {count}\n':
+            emit(f'MOUSE_665_WINDOWS_DONE {count}')
+            return
+        if count >= 250 or command != f'next {count}\n':
+            raise ValueError('Unexpected Windows65 wheel cadence command')
+        dispatch()
+        count += 1
+    raise RuntimeError('Missing final Windows65 wheel cadence acknowledgement')
+
+
+def wheel_input(text, driver, cadence=False):
     if os.name != 'nt' or os.environ.get('CI') != 'true':
         raise RuntimeError('Windows65 wheel input requires Windows CI')
     profile = Path(os.environ.get('MOUSE_TEST_PROFILE', ''))
@@ -120,19 +141,25 @@ def wheel_input(text, driver):
         event = Input(type=0, mi=MouseInput(0, 0, (dx or dy) & 0xffffffff, 0x1000 if dx else 0x0800, 0, 0))
         return api.SendInput(1, ctypes.byref(event), ctypes.sizeof(Input))
 
-    report = dispatch_wheel(request, observe=lambda owner: driver.native_window_observe(api, owner), move=move, cursor=cursor, post=post)
-    print('MOUSE_665_WINDOWS_WHEEL ' + json.dumps(report, separators=(',', ':')), flush=True)
-    print('MOUSE_WINDOWS_INPUT_OK', flush=True)
+    def dispatch():
+        report = dispatch_wheel(request, observe=lambda owner: driver.native_window_observe(api, owner), move=move, cursor=cursor, post=post)
+        print('MOUSE_665_WINDOWS_WHEEL ' + json.dumps(report, separators=(',', ':')), flush=True)
+        print('MOUSE_WINDOWS_INPUT_OK', flush=True)
+
+    if cadence:
+        wheel_cadence(request, dispatch, iter(lambda: sys.stdin.readline(32), ''), lambda line: print(line, flush=True))
+    else:
+        dispatch()
 
 
 def main(argv):
     if len(argv) < 2 or argv[0] != '--input':
         raise ValueError('Only the existing isolated native input entry is supported')
     driver = retained_driver()
-    if argv[1] == 'wheel':
+    if argv[1] in ('wheel', 'wheel-cadence'):
         if len(argv) != 3:
             raise ValueError('One exact Windows65 wheel request required')
-        wheel_input(argv[2], driver)
+        wheel_input(argv[2], driver, cadence=argv[1] == 'wheel-cadence')
     else:
         driver.native_input(argv[1], argv[2:])
 

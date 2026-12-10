@@ -307,6 +307,12 @@ def verify(directory, package, source_tree, source, execution):
     return summary
 
 
+def document_environment(environment):
+    # The pwsh runner's module search path is incompatible with Windows
+    # PowerShell. Let the child rebuild its defaults, as for Authenticode.
+    return {key: value for key, value in environment.items() if key.casefold() != 'psmodulepath'}
+
+
 def run(args):
     need(sys.platform == 'win32' and platform.machine().lower() in ('amd64', 'x86_64') and os.environ.get('CI') == 'true', 'actual Windows x64 CI required')
     tree, package, executable, output = (Path(getattr(args, name)).resolve() for name in ('source_tree', 'package', 'executable', 'output'))
@@ -341,7 +347,7 @@ def run(args):
                   'powershell': str(powershell), 'explorerExecutable': str(explorer), 'executable': str(executable),
                   'imageDirectory': str(tree/'tools/fixtures/mouse664-windows-images'), **fixture}
         config_file = output/'documents-fixture.json';write(config_file, config)
-        env = C.owned_environment(profile, tree);env['MOUSE_664_WINDOWS_CONFIG'] = str(config_file)
+        env = document_environment(C.owned_environment(profile, tree));env['MOUSE_664_WINDOWS_CONFIG'] = str(config_file)
         summary['process'] = C.command([executable, '--mouse-665-windows-documents-smoke'], output, env, output, 'documents-installed', 480, MARKER)
         shutil.copyfile(profile/'mouse-660-welcome-receipt.json', output/'documents-welcome.json')
         summary['passed'] = True;summary['artifacts'] = inventory(output);write(output/'summary.json', summary)

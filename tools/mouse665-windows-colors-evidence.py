@@ -111,8 +111,22 @@ def grid(value):
     return result
 
 
-def settings(before, after, theme, color=None):
+def hint_layout(before, selected):
+    # The selected color creates one live status line. The next request
+    # removes it. No other content or viewport displacement is accepted.
+    empty = {'text': '', 'height': 0, 'gap': 7}
+    shown = {'text': 'Цвет выбран', 'height': 14, 'gap': 7}
+    need(before.get('pickerHint') == (empty if selected else shown)
+         and before.get('pickerDisabled') is False and type(before.get('scrollHeight')) is int,
+         'unexpected color hint, layout, or disabled picker')
     expected = copy.deepcopy(before)
+    expected['pickerHint'] = shown if selected else empty
+    expected['scrollHeight'] += (1 if selected else -1) * (shown['height'] + shown['gap'])
+    return expected
+
+
+def settings(before, after, theme, color=None):
+    expected = hint_layout(before, color is not None)
     expected['pickerFocused'] = True
     if color is not None:
         expected['appearance']['surfaces'][theme]['top']['color'] = color
@@ -231,7 +245,9 @@ def verify(directory, source, execution, package, installed):
             active(action.get('shown'), base['native']);active(before.get('native'), base['native'], point)
             move = action.get('pointer', {});need(move.get('source') == 'User32' and move.get('point') == point and move.get('dipPoint') == fixture['dipPoint']
                                                    and move.get('result') == {'warpResult': 0, 'postAccess': True}, 'real outside-window pointer movement missing')
-            expected_pending = {**copy.deepcopy(base['settings']), 'pickerFocused': True, 'picking': True, 'visibility': 'hidden', 'dimDisplay': 'none'}
+            inactive = base['settings'] if disposition == 'selected' else hint_layout(base['settings'], False)
+            expected_pending = {**inactive, 'pickerFocused': False, 'pickerDisabled': True,
+                                'picking': True, 'visibility': 'hidden', 'dimDisplay': 'none'}
             need(before.get('settings') == expected_pending and grid(before.get('grid')) == grid(base.get('grid')), 'native presentation changed live pages or failed to undim Settings')
             need(before['native'].get('sampleHex') == '#397AC5', 'native DIB pixel disagrees with the independent raw source image')
             image_row = action.get('image');need(image_row in captures and image_row['name'] == 'mouse-665-windows-colors-'+theme+'-'+stage+'.png'

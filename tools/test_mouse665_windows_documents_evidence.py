@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Explicit synthetic refusal cases; none is an installed Windows acceptance."""
 import copy
+import hashlib
 import importlib.util
 import json
 import os
@@ -54,6 +55,44 @@ def drop_case(name='portrait.heic', surface='guest'):
 
 
 class DocumentsEvidence(unittest.TestCase):
+    def test_explorer_hashes_the_same_literal_file_before_and_after_the_drag(self):
+        env = {'PSModulePath': 'pwsh', 'pSmOdUlEpAtH': 'pwsh', 'PATH': 'keep', 'CI': 'true'}
+        self.assertEqual(R.document_environment(env), {'PATH': 'keep', 'CI': 'true'})
+        self.assertEqual(env['PSModulePath'], 'pwsh')
+        driver = Path(__file__).with_name('mouse665-windows-document-drop.ps1').read_text(encoding='utf-8')
+        self.assertNotIn('Get-FileHash', driver)
+        self.assertIn('[Security.Cryptography.SHA256]::Create()', driver)
+        self.assertIn('[IO.File]::OpenRead($Path)', driver)
+        self.assertIn('$sha.ComputeHash($stream)', driver)
+        self.assertEqual(driver.count('Fixture-Sha256 $filePath'), 2)
+        self.assertLess(driver.index('$fileHash=Fixture-Sha256 $filePath'), driver.index('sha256=$fileHash'))
+        self.assertLess(driver.index('sha256=$fileHash'), driver.index('::Button($true)'))
+        self.assertLess(driver.index('::Button($false)'), driver.index('(Fixture-Sha256 $filePath) -ceq $fileHash'))
+        self.assertIn('(Get-Item -LiteralPath $filePath).Length -eq $item.Length', driver)
+
+    @unittest.skipUnless(os.name == 'nt', 'Windows PowerShell and desktop assemblies required')
+    def test_explorer_windows_driver_dependencies_before_any_native_input(self):
+        # Load the shipped assemblies and P/Invoke body without selecting files,
+        # changing focus, opening Explorer windows or posting any native input.
+        driver = Path(__file__).with_name('mouse665-windows-document-drop.ps1').read_text(encoding='utf-8')
+        script = ("$ErrorActionPreference='Stop'\n"
+                  + driver[driver.index('function Require('):driver.index('$driverClock=')]
+                  + driver[driver.index('  Add-Type -AssemblyName'):driver.index('  $oldDpi=[Mouse65ExplorerInput]')]
+                  + "$driverClock=[Diagnostics.Stopwatch]::StartNew();$driverLimit=[long]30000\n"
+                  + "Require (Wait-Observed { $true } 'test') 'Observation failed'\n"
+                  + "$layout=[Mouse65ExplorerInput].GetNestedType('INPUT',[Reflection.BindingFlags]::NonPublic)\n"
+                  + "Require ([Runtime.InteropServices.Marshal]::SizeOf([type]$layout) -eq 40) 'Wrong Win64 INPUT size'\n"
+                  + driver[driver.index('  $shell=New-Object -ComObject'):driver.index('  [Mouse65ExplorerInput]::Select(')]
+                  + next(line for line in driver.splitlines() if '$condition=' in line)
+                  + "\nRequire ($null -ne $condition -and [Mouse65ExplorerInput]::Downs -eq 0) 'Driver dependencies missing'\n")
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / 'check.ps1'
+            path.write_text(script, encoding='utf-8-sig')
+            shell = Path(os.environ['SystemRoot']) / 'System32/WindowsPowerShell/v1.0/powershell.exe'
+            check = subprocess.run([str(shell), '-NoProfile', '-NonInteractive', '-STA', '-File', str(path)],
+                                   env=R.document_environment(os.environ), capture_output=True, timeout=30)
+            self.assertEqual(check.returncode, 0, check.stderr)
+
     def test_explorer_checks_the_file_and_every_directory_up_to_the_owned_profile(self):
         driver = Path(__file__).with_name('mouse665-windows-document-drop.ps1').read_text(encoding='utf-8')
         walk = driver[driver.index('$item=Get-Item'):driver.index('$items=@(Get-ChildItem')]
@@ -67,11 +106,12 @@ class DocumentsEvidence(unittest.TestCase):
 
     @unittest.skipUnless(shutil.which('powershell.exe') or shutil.which('pwsh'), 'PowerShell required')
     def test_real_explorer_path_walk_accepts_nested_pdf_and_refuses_another_root(self):
-        # Run just the shipped path checks. No Explorer, window or user input.
+        # Run the shipped path and hash checks. No Explorer, window or user input.
         driver = Path(__file__).with_name('mouse665-windows-document-drop.ps1').read_text(encoding='utf-8')
         script = ("$ErrorActionPreference='Stop'\n" + driver[driver.index('function Require('):driver.index('function Remaining-')]
                   + '$filePath=$env:TEST_DROP_FILE;$ownedProfile=$env:TEST_OWNED_PROFILE\n'
-                  + driver[driver.index('$item=Get-Item'):driver.index('$items=@(Get-ChildItem')])
+                  + driver[driver.index('$item=Get-Item'):driver.index('  $receipt.file=')]
+                  + "Require ($fileHash -ceq $env:TEST_SHA256) 'Fixture bytes differ'\n")
         shell = shutil.which('powershell.exe') or shutil.which('pwsh')
         with tempfile.TemporaryDirectory() as tmp:
             profile = Path(tmp).resolve() / 'Профиль Mouse'
@@ -80,13 +120,18 @@ class DocumentsEvidence(unittest.TestCase):
             file.write_bytes(b'owned fixture')
             def check(root):
                 return subprocess.run([shell, '-NoProfile', '-NonInteractive', '-Command', script],
-                                      env={**os.environ, 'TEST_DROP_FILE': str(file), 'TEST_OWNED_PROFILE': str(root)},
+                                      env={**R.document_environment(os.environ), 'TEST_DROP_FILE': str(file),
+                                           'TEST_OWNED_PROFILE': str(root), 'TEST_SHA256': hashlib.sha256(b'owned fixture').hexdigest()},
                                       capture_output=True, timeout=15)
             valid = check(profile)
             self.assertEqual(valid.returncode, 0, valid.stderr)
             foreign = check(profile.with_name('Профиль Other'))
             self.assertNotEqual(foreign.returncode, 0)
             self.assertIn(b'Fixture escaped the owned profile', foreign.stderr)
+            file.write_bytes(b'other fixture')
+            changed = check(profile)
+            self.assertNotEqual(changed.returncode, 0)
+            self.assertIn(b'Fixture bytes differ', changed.stderr)
 
     def test_explorer_uses_the_same_utf8_config_as_the_installed_document_process(self):
         tools = Path(__file__).resolve().parent

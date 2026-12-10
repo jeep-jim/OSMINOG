@@ -4,7 +4,7 @@
 const assert=require('node:assert/strict'),fs=require('node:fs'),fsp=require('node:fs/promises'),path=require('node:path'),{createHash}=require('node:crypto');
 const sha=bytes=>createHash('sha256').update(bytes).digest('hex');
 const delay=ms=>new Promise(resolve=>setTimeout(resolve,ms));
-const write=(file,value)=>fsp.writeFile(file,JSON.stringify(value,null,2)+'\n',{mode:0o600});
+const write=(file,value)=>fsp.writeFile(file,JSON.stringify(value)+'\n',{mode:0o600});
 async function ordinaryJSON(file){const stat=await fsp.lstat(file);assert.ok(stat.isFile()&&!stat.isSymbolicLink()&&stat.size>0&&stat.size<=8*1024*1024);return JSON.parse(await fsp.readFile(file,'utf8'));}
 function assertStartup(mode,startup){
  if(mode==='read')assert.deepEqual(startup,{welcome:null,avatar:null});

@@ -18,11 +18,19 @@ $ProgressPreference = 'SilentlyContinue'
 [Console]::OutputEncoding = New-Object System.Text.UTF8Encoding($false)
 function Require($Value, [string]$Message) { if (-not $Value) { throw $Message } }
 function SamePath([string]$A,[string]$B) { return [string]::Equals([IO.Path]::GetFullPath($A),[IO.Path]::GetFullPath($B),[StringComparison]::OrdinalIgnoreCase) }
+function Fixture-Sha256([string]$Path) {
+  $sha=[Security.Cryptography.SHA256]::Create()
+  try {
+    $stream=[IO.File]::OpenRead($Path)
+    try { return [BitConverter]::ToString($sha.ComputeHash($stream)).Replace('-','').ToLowerInvariant() }
+    finally { $stream.Dispose() }
+  } finally { $sha.Dispose() }
+}
 function Remaining-Milliseconds { return $driverLimit-$driverClock.ElapsedMilliseconds }
 function Wait-Observed([scriptblock]$Read,[string]$Label,[int]$Milliseconds=12000,[int]$Reserve=6000) {
   $available=(Remaining-Milliseconds)-$Reserve
   Require ($available -gt 0) ('No safe remaining observation budget: '+$Label)
-  $end=$driverClock.ElapsedMilliseconds+[Math]::Min($Milliseconds,$available)
+  $end=$driverClock.ElapsedMilliseconds+[Math]::Min([long]$Milliseconds,[long]$available)
   do { $value=& $Read; if ($value) { return $value }; Start-Sleep -Milliseconds 40 } while ($driverClock.ElapsedMilliseconds -lt $end)
   throw ('Explorer observation timeout: '+$Label)
 }
@@ -55,7 +63,7 @@ try {
   Require ($ancestor -and (SamePath $ancestor.FullName $ownedProfile)) 'Fixture escaped the owned profile'
   $items=@(Get-ChildItem -LiteralPath $item.DirectoryName -Force)
   Require ($items.Count -eq 1 -and (SamePath $items[0].FullName $filePath)) 'Explorer folder must contain exactly the selected fixture'
-  $fileHash=(Get-FileHash -LiteralPath $filePath -Algorithm SHA256).Hash.ToLowerInvariant()
+  $fileHash=Fixture-Sha256 $filePath
   $receipt.file=@{path=$filePath;name=$item.Name;size=[long]$item.Length;sha256=$fileHash;folder=$item.DirectoryName;folderItems=1}
   Add-Type -AssemblyName UIAutomationClient,UIAutomationTypes,WindowsBase
   Add-Type -TypeDefinition @'
@@ -132,7 +140,7 @@ public static class Mouse65ExplorerInput {
   $expectedExplorer=Join-Path ([Environment]::GetFolderPath([Environment+SpecialFolder]::Windows)) 'explorer.exe'
   Require ((SamePath $explorerPath $expectedExplorer) -and $explorerPid -ne $TargetPid) 'Selected folder is not the actual system Explorer process'
   $ownedExplorer=$handle
-  $width=[Math]::Min(560,[Math]::Floor($work.Width*0.45));$height=[Math]::Min(760,$work.Height)
+  $width=[Math]::Min(560,[int][Math]::Floor($work.Width*0.45));$height=[Math]::Min(760,$work.Height)
   $left=if($TargetX -ge $work.X+$work.Width/2){$work.X}else{$work.X+$work.Width-$width}
   Require ([Mouse65ExplorerInput]::SetWindowPos($handle,[IntPtr]::Zero,[int]$left,$work.Y,[int]$width,[int]$height,0x0044)) 'Cannot position owned Explorer'
   Require ([Mouse65ExplorerInput]::SetForegroundWindow($handle)) 'Explorer foreground request was refused'
@@ -174,7 +182,7 @@ public static class Mouse65ExplorerInput {
   $pointer=[Mouse65ExplorerInput]::Pointer()
   $receipt.input.finishedAt=[DateTimeOffset]::UtcNow.ToUnixTimeMilliseconds()
   $receipt.input.pointer=@{x=$pointer.x;y=$pointer.y};$receipt.input.mouseDowns=[Mouse65ExplorerInput]::Downs;$receipt.input.mouseUps=[Mouse65ExplorerInput]::Ups;$receipt.input.pointerMoves=[Mouse65ExplorerInput]::Moves;$receipt.input.posted=[Mouse65ExplorerInput]::Downs+[Mouse65ExplorerInput]::Ups;$receipt.input.mouseReleased=$true
-  Require ($pointer.x -eq $TargetX -and $pointer.y -eq $TargetY -and (Get-FileHash -LiteralPath $filePath -Algorithm SHA256).Hash.ToLowerInvariant() -eq $fileHash -and (Get-Item -LiteralPath $filePath).Length -eq $item.Length) 'Drop pointer or original file changed'
+  Require ($pointer.x -eq $TargetX -and $pointer.y -eq $TargetY -and (Fixture-Sha256 $filePath) -ceq $fileHash -and (Get-Item -LiteralPath $filePath).Length -eq $item.Length) 'Drop pointer or original file changed'
   $receipt.originalUnchanged=$true;$receipt.ok=$true;$exitCode=0
 } catch {
   $receipt.error=@{name=$_.Exception.GetType().FullName;message=$_.Exception.Message;position=$_.InvocationInfo.PositionMessage}

@@ -16,11 +16,13 @@ function configValid(value,runtime=process){
 }
 function settingsState(){
  const dialog=document.querySelector('#settings-dialog'),main=dialog.querySelector('.settings-main'),r=main.getBoundingClientRect(),model=MouseTest.model;
+ const button=dialog.querySelector('[data-surface="top"][data-surface-pick="color"]'),hint=dialog.querySelector('#surface-top-color-hint');
+ const pickerHint={text:hint.textContent,height:hint.offsetHeight,gap:parseFloat(getComputedStyle(hint.parentElement).rowGap)};
  return{open:dialog.open,theme:model.theme,appearance:structuredClone(model.appearance),page:dialog.querySelector('[data-settings-page][aria-current=page]')?.dataset.settingsPage,
   scrollTop:main.scrollTop,scrollHeight:main.scrollHeight,clientHeight:main.clientHeight,rect:{x:r.x,y:r.y,width:r.width,height:r.height},
   picking:document.body.classList.contains('surface-color-picking'),visibility:getComputedStyle(dialog).visibility,dimDisplay:getComputedStyle(document.body,'::after').display,
   fields:[...dialog.querySelectorAll('[data-surface-hex]')].map(input=>({id:input.id,value:input.value})),
-  pickerFocused:document.activeElement===dialog.querySelector('[data-surface="top"][data-surface-pick="color"]')};
+  pickerHint,pickerDisabled:button.disabled,pickerFocused:document.activeElement===button};
 }
 function activeState(value,baseline,point){
  return value?.schema===1&&value.source==='Win32/GDI'&&value.coordinateSpace==='physical-screen-pixels'&&value.pid===baseline.pid&&value.threadId===baseline.threadId&&value.owner===baseline.owner&&same(value.ownerBounds,baseline.ownerBounds)
@@ -37,8 +39,24 @@ function finishedState(value,before,disposition,inputAt=before.at){
   &&same(value.snapshotBounds,before.snapshotBounds)&&value.snapshotBytes===before.snapshotBytes&&value.snapshotAt===before.snapshotAt&&value.presentedAt===before.presentedAt&&value.sampleHex===before.sampleHex&&same(value.samplePoint,before.samplePoint)
   &&(disposition==='selected'?value.reason==='left-button-up'&&value.mouseDowns===1&&value.mouseUps===1&&value.escapeKeys===0&&same(value.samplePoint,before.samplePoint):value.reason==='escape'&&value.mouseDowns===0&&value.mouseUps===0&&value.escapeKeys===1);
 }
+// The aria-live hint is a separate flex row. Verify the exact row and
+// gap while preserving scroll position, viewport and every other field.
+function pickerLayout(before,chosen){
+ const visible={text:'Цвет выбран',height:14,gap:7},empty={text:'',height:0,gap:7};
+ assert.deepEqual(before.pickerHint,chosen?empty:visible);
+ assert.equal(before.pickerDisabled,false);
+ const expected=structuredClone(before);
+ expected.pickerHint=chosen?visible:empty;
+ expected.scrollHeight+=(chosen?1:-1)*(visible.height+visible.gap);
+ return expected;
+}
+function pendingSettings(before,active,selecting){
+ const expected=selecting?structuredClone(before):pickerLayout(before,false);
+ Object.assign(expected,{picking:true,visibility:'hidden',dimDisplay:'none',pickerFocused:false,pickerDisabled:true});
+ assert.deepEqual(active,expected,'Native picker disables the control and clears only its hint while sampling');
+}
 function restoredSettings(before,after,theme,color){
- const expected=structuredClone(before);expected.pickerFocused=true;
+ const expected=pickerLayout(before,!!color);expected.pickerFocused=true;
  if(color){expected.appearance.surfaces[theme].top.color=color;expected.fields.find(field=>field.id==='surface-top-color-value').value=color;}
  assert.deepEqual(after,expected,'Native picker restores the exact Settings view, scroll and unrelated colors');
 }
@@ -112,14 +130,21 @@ module.exports=async function colorSmoke(ctx){
     await until(()=>{const value=inspect();row.lastObserved=value;return activeState(value,row.baseline.native,point)?value:null;},'native picker observes external physical point');
     row.image=(await capture(theme+'-'+(disposition==='selected'?'select':'cancel'),externalBounds)).row;row.before=await observe();assert.ok(activeState(row.before.native,row.baseline.native,point));
     assert.equal(row.before.native.sampleHex,current.expectedHex);assert.ok(contains(externalPhysical,{x:row.before.native.loupeBounds.x,y:row.before.native.loupeBounds.y})&&contains(externalPhysical,{x:row.before.native.loupeBounds.x+row.before.native.loupeBounds.width-1,y:row.before.native.loupeBounds.y+row.before.native.loupeBounds.height-1}));
-    assert.equal(row.before.settings.picking,true);assert.equal(row.before.settings.visibility,'hidden');assert.equal(row.before.settings.dimDisplay,'none');preserve(row.baseline.grid,row.before.grid);await save();
+    pendingSettings(row.baseline.settings,row.before.settings,disposition==='selected');preserve(row.baseline.grid,row.before.grid);await save();
     row.input={source:'User32',kind:disposition==='selected'?'click':'ESC',point:disposition==='selected'?point:null,at:Date.now(),posted:disposition==='selected'?input.testClick(dipPoint.x,dipPoint.y):input.testKey('ESC')};assert.equal(row.input.posted,true);
     row.after=await until(async()=>{const value=await observe();row.lastObserved=value;return finishedState(value.native,row.before.native,disposition,row.input.at)&&value.settings.picking===false?value:null;},'native '+disposition+' callback, popup and capture release');
     preserve(row.baseline.grid,row.after.grid);restoredSettings(row.baseline.settings,row.after.settings,theme,disposition==='selected'?current.expectedHex:null);
     row.externalClicks=await fixture.webContents.executeJavaScript('colorFixtureClicks');assert.deepEqual(row.externalClicks,[],'The sampled external window never receives the selection click');row.passed=true;await save();
    }
    current.restoredImage=(await capture(theme+'-restored',win.getContentBounds())).row;
-   await close();const release=current.release={before:await observe(),pageId:restorePage.id};await restorePage.view.webContents.executeJavaScript('__mouse664ColorRestore.length=0;true');
+   await close();
+   // The dialog closes before asynchronous native layout lowers the shell.
+   // Wait for the page to own input before posting the single control click.
+   await until(()=>{
+    const children=win.contentView.children,shell=children.indexOf(win.mouseShellView);
+    return !ctx.settingsOverlay.opened&&shell>=0&&children.indexOf(restorePage.clipView||restorePage.view)>shell;
+   },'native page above closed Settings');
+   const release=current.release={before:await observe(),pageId:restorePage.id};await restorePage.view.webContents.executeJavaScript('__mouse664ColorRestore.length=0;true');
    const hit=await restorePage.view.webContents.executeJavaScript('('+require('./mouse-smoke-hit-target.cjs').nativeHitTarget.toString()+')(document.querySelector("#mouse664-color-restore"))');assert.equal(hit.ready,true);
    const bounds=restorePage.view.getBounds(),parent=restorePage.clipView?.getBounds()||{x:0,y:0},content=win.getContentBounds(),zoom=restorePage.view.webContents.getZoomFactor(),target={x:content.x+bounds.x+parent.x+hit.x*zoom,y:content.y+bounds.y+parent.y+hit.y*zoom};
    release.input={source:'User32',coordinateSpace:'electron-screen-dip',point:target,physicalPoint:screen.dipToScreenPoint({x:Math.round(target.x),y:Math.round(target.y)}),at:Date.now(),posted:input.testClick(target.x,target.y)};assert.equal(release.input.posted,true);
@@ -146,4 +171,4 @@ module.exports=async function colorSmoke(ctx){
  }
  report.passed=true;await save();return report;
 };
-module.exports.fixtures={FILES,configValid,activeState,finishedState,restoredSettings,contains,disjoint};
+module.exports.fixtures={FILES,configValid,activeState,finishedState,pendingSettings,restoredSettings,contains,disjoint};

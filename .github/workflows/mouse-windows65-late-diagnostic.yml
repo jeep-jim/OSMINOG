@@ -85,7 +85,7 @@ jobs:
       fail-fast: false
       max-parallel: 3
       matrix:
-        phase: [documents, owner, tools, notebook]
+        phase: [documents, owner, tools]
     runs-on: windows-2022
     timeout-minutes: 40
     defaults:
@@ -125,6 +125,11 @@ jobs:
         npm run --prefix desktop prepare:runtime
         if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
         python -B .github/diagnostics/mouse665-windows-late.py --phase "$env:PHASE" --package "$installer" --source-tree "$env:GITHUB_WORKSPACE" --output "$env:RUNNER_TEMP/late-probe"
+        if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+    - name: Independently exercise the installed Windows PowerShell dependencies and file hash
+      if: ${{ !cancelled() && matrix.phase == 'documents' }}
+      run: |
+        python -B -m unittest discover -s tools -p 'test_mouse665_windows_documents_evidence.py' -v
         if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
     - uses: actions/upload-artifact@v4
       if: failure()

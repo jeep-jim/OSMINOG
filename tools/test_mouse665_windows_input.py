@@ -69,6 +69,26 @@ class Windows65WheelInput(unittest.TestCase):
                 driver.dispatch_wheel(request(), observe=observe, move=lambda _: None,
                                       cursor=lambda: request()['point'], post=lambda *_: 0 if failure == 'post' else 1)
 
+    def test_continuing_wheel_posts_once_per_exact_request_and_stops_at_the_bound(self):
+        calls, events = [], []
+        def post():
+            calls.append(1)
+        driver.wheel_cadence(request(), post, [*(f'next {i}\n' for i in range(20)), 'done 20\n'], events.append)
+        self.assertEqual(events, ['MOUSE_665_WINDOWS_READY', 'MOUSE_665_WINDOWS_DONE 20'])
+        self.assertEqual(len(calls), 20)
+        for commands, sent in [(['next 0\n', 'next 0\n'], 1), (['next 1\n'], 0), (['done 2\n'], 0), (['next 0\n'], 1),
+                               ([f'next {i}\n' for i in range(251)], 250)]:
+            calls.clear()
+            with self.assertRaises((RuntimeError, ValueError)):
+                driver.wheel_cadence(request(), post, commands, lambda _: None)
+            self.assertEqual(len(calls), sent)
+        calls.clear()
+        with self.assertRaises(RuntimeError):
+            driver.wheel_cadence(request(), post, ['next 0\n'], lambda _: None, iter([0, 21]).__next__)
+        with self.assertRaises(ValueError):
+            driver.wheel_cadence({**request(), 'deltaX': 0, 'deltaY': 8}, post, ['next 0\n'], lambda _: None)
+        self.assertEqual(calls, [])
+
     def test_exact_owner_point_and_single_bounded_axis_are_required(self):
         changes = [lambda row: row.update(extra=True), lambda row: row.update(schema=True),
                    lambda row: row['owner'].update(pid=0), lambda row: row['owner'].update(hwnd='0'),
