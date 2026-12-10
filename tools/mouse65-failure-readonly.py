@@ -13,8 +13,8 @@ T = {
   upload=13, uploadName='Preserve ui diagnostics immediately after a failed native scenario',
   artifact=16357705080, artifactName='mouse65-macos-ui-failure-diagnostics-1', size=17512683,
   sha256='9aefb071091900861f5f32a3c5004bac08aa234ca5e327fb45669388720a2182',
-  report='summary.json', limit=32*1024**2,
-  optional=['installed-write.json','installed-read.json','installed-write.log','installed-read.log'])
+  report='connections-write.json', limit=32*1024**2,
+  optional=['summary.json','connections-write.log','connections-read.json','connections-read.log'])
 }
 def need(ok, text):
  if not ok: raise ValueError(text)
@@ -124,8 +124,13 @@ def main():
     bound=64*1024**2 if e.filename in ('installed-write.json','installed-read.json') else t['limit'] if e.filename.endswith(('.json','.png')) else 8*1024**2;need(not e.is_dir() and 0<=e.file_size<=bound,'Selected report exceeds bound')
     raw=z.read(e);need(len(raw)==e.file_size,'Original member length differs');dest=out/'raw'/q;dest.parent.mkdir(parents=True,exist_ok=True);dest.write_bytes(raw);selected.append(dict(path=e.filename,size=len(raw),sha256=sha(raw)))
    write(out/'inventory.json',dict(entries=inventory,extracted=selected,missingOptional=[n for n in wanted[1:] if n not in names]))
+  receipt['repeatOriginalArchiveRead']=True
+  receipt['repeatReason']='One additional original UI ZIP read authorized for connections reports omitted from the first UI-only collection; this is not a CI rerun or a first archive read.'
+  need(ident(out/'raw'/'connections-write.json')==dict(size=330023,sha256='f3797b849cd4afa43e4c3cc5fc4a0fc3890797cedaa216d0e0052faa83a0b1f0'),'Original summary-bound connections report differs')
+  need(ident(out/'raw'/'connections-write.log')==dict(size=3106,sha256='55a2a8d5e63d0699e659133639b05a09343e97d3b47bb4b7596f1e8f3553d866'),'Original summary-bound connections log differs')
+  need(ident(out/'raw'/'summary.json')==dict(size=101278,sha256='48a0ca536ea8a616b5eb32d55091d49c363a25dca0889dd8b5576f5917623d9f'),'Original UI summary differs')
   diagnostics=[];imageCandidates=[]
-  for name in [t['report'],'installed-write.json','installed-read.json']:
+  for name in [t['report'],'connections-read.json','summary.json']:
    file=out/'raw'/name
    if not file.is_file():continue
    report=json.loads(file.read_bytes());need(isinstance(report,dict),'Original report shape differs')
@@ -135,7 +140,7 @@ def main():
     if isinstance(value,str):return value[:8192]
     if isinstance(value,dict):return {k:str(value[k])[:8192] for k in ('name','message','stack') if k in value}
     return clean(value)
-   detail=dict(file=name,identity=ident(file),passed=report.get('passed'),passValue=report.get('pass'),source=report.get('source'),execution=report.get('execution'),reportKeys=[key(k) for k in report],checksInsertionOrder=[key(k) for k in keys],lastRecordedCheck=key(keys[-1]) if keys else None,completionNotInferredFromKeyPresence=True,failure=failure_detail(failure),error=failure_detail(error))
+   detail=dict(file=name,identity=ident(file),passed=report.get('passed'),passValue=report.get('pass'),stage=report.get('stage'),source=report.get('source'),execution=report.get('execution'),reportKeys=[key(k) for k in report],checksInsertionOrder=[key(k) for k in keys],lastRecordedCheck=key(keys[-1]) if keys else None,completionNotInferredFromKeyPresence=True,failure=failure_detail(failure),error=failure_detail(error))
    for field in ('nativeInputs','inputs','failureDiagnostics','failedUI','restored'):
     if field in report:detail[field]=clean(report[field])
    if keys:detail['lastCheck']=clean(checks[keys[-1]])
@@ -151,7 +156,7 @@ def main():
       if isinstance(n,str) and n.endswith('.png') and re.search('fail|error',trail+'/'+n,re.I):imageCandidates.append(dict(report=name,reference=value))
       pending.extend((v,trail+'/'+str(k)) for k,v in value.items() if isinstance(v,(dict,list)))
      elif isinstance(value,list):pending.extend((v,trail) for v in value if isinstance(v,(dict,list)))
-    shots=report.get('screenshots')
+    shots=report.get('screenshots',report.get('captures'))
     if isinstance(shots,list):imageCandidates.extend(dict(report=name,reference=v,lastRecordedNotFailureTimestamp=True) for v in shots[-1:] if isinstance(v,dict))
    console=dict(detail);encoded=json.dumps(console,ensure_ascii=True,allow_nan=False)
    if len(encoded)>120000:
