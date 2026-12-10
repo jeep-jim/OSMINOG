@@ -42,7 +42,6 @@ import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.BlendMode
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.StrokeCap
@@ -512,7 +511,7 @@ private fun selectHomeRoom(activity: MainActivity, index: Int): Boolean {
 @Composable internal fun HomeAddressBar(activity: MainActivity, overview: Boolean, focusRequest: Boolean,
     onFocusRequestConsumed: () -> Unit, open: (HomePanel) -> Unit,
     glassFrame: PageGlass? = null, onBoundsChanged: (Rect) -> Unit = {}, suggestionsEnabled: Boolean = true,
-    pageColor: Color? = null, onEditingChanged: (Boolean) -> Unit = {}) {
+    onEditingChanged: (Boolean) -> Unit = {}) {
     val s = activity.home; val c = activity.controller; val page = s.current
     var editor by remember(s.profileKey, page?.id) { mutableStateOf(TextFieldValue()) }
     var userEdited by remember(s.profileKey, page?.id) { mutableStateOf(false) }
@@ -525,7 +524,12 @@ private fun selectHomeRoom(activity: MainActivity, index: Int): Boolean {
     val requester = remember { FocusRequester() }
     val focus = LocalFocusManager.current
     val keyboard = LocalSoftwareKeyboardController.current
-    val ink = if (!overview && pageColor != null) { if (pageColor.luminance() > .45f) Color(0xFF202124) else Color(0xFFF4F4F5) } else MaterialTheme.colorScheme.onSurface
+    val ink = MaterialTheme.colorScheme.onSurface
+    // Use an opaque fill for every page control. A colorful footer must not
+    // become the background of the address field or either adjacent button.
+    val controlFill = if (MaterialTheme.colorScheme.background.luminance() < .5f)
+        Color(0xFF393A42) else Color(0xFFE7E8ED)
+    val circle = Modifier.size(48.dp).clip(CircleShape).background(controlFill)
     val placeholderInk = if (overview) MaterialTheme.colorScheme.onSurfaceVariant else ink.copy(alpha = .65f)
     val editingInk = if (overview) MaterialTheme.colorScheme.primary else ink
     val engines = SearchEngines.choices(s.ru)
@@ -567,19 +571,21 @@ private fun selectHomeRoom(activity: MainActivity, index: Int): Boolean {
     BoxWithConstraints(Modifier.fillMaxWidth()) {
       val left = if (overview) maxWidth * (53f / 1080f) else 8.dp
       val right = if (overview) maxWidth * (51f / 1080f) else 8.dp
-      val radius = if (overview) (maxWidth * (60f / 1080f)).coerceAtMost(24.dp) else 10.dp
+      val radius = if (overview) (maxWidth * (60f / 1080f)).coerceAtMost(24.dp) else 24.dp
+      val verticalPadding = if (overview) 8.dp else 4.dp
+      val barHeight = 48.dp + verticalPadding * 2
       val shape = RoundedCornerShape(radius)
-      val availableSuggestionHeight = (maxHeight - 64.dp).coerceIn(0.dp, 232.dp)
+      val availableSuggestionHeight = (maxHeight - barHeight).coerceIn(0.dp, 232.dp)
       Column(Modifier.fillMaxWidth()) {
         HomeSearchSuggestions(activity, suggestions.rows, availableSuggestionHeight) { text ->
             if (focused && suggestionsEnabled && editor.text == suggestionQuery &&
                 s.searchEngine == suggestionEngine && suggestions.accepts(text)) submit(text)
         }
-    Row(Modifier.fillMaxWidth().height(64.dp).testTag("home_address_bar")
+    Row(Modifier.fillMaxWidth().height(barHeight).testTag("home_address_bar")
         .onGloballyPositioned { coordinates ->
             val r = coordinates.boundsInWindow()
             onBoundsChanged(Rect(r.left.roundToInt(), r.top.roundToInt(), r.right.roundToInt(), r.bottom.roundToInt()))
-        }.padding(start = left, end = right, top = 8.dp, bottom = 8.dp),
+        }.padding(start = left, end = right, top = verticalPadding, bottom = verticalPadding),
         verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         if (overview && !focused) {
             IconButton(onClick = {
@@ -593,18 +599,18 @@ private fun selectHomeRoom(activity: MainActivity, index: Int): Boolean {
             }, Modifier.size(48.dp).clip(CircleShape).homeBarMaterial(overview, backdrop, 24.dp)
                 .then(if (s.privateMode) Modifier.border(1.dp, Color(0xFFA855F7), CircleShape) else Modifier)
                 .testTag("home_private_toggle").semantics { selected = s.privateMode }) {
-                Image(painterResource(if (MaterialTheme.colorScheme.background.luminance() < .3f) R.drawable.home_private_mouse else R.drawable.home_private_mouse_light), s.text(if (s.privateMode) "Вернуться к обычным окнам" else "Открыть инкогнито",
-                    if (s.privateMode) "Return to normal windows" else "Open incognito"), Modifier.size(27.dp, 37.dp), contentScale = ContentScale.Fit)
+                Image(painterResource(R.drawable.home_private_glasses_figma), s.text(if (s.privateMode) "Вернуться к обычным окнам" else "Открыть инкогнито",
+                    if (s.privateMode) "Return to normal windows" else "Open incognito"), Modifier.size(29.dp, 11.dp), contentScale = ContentScale.Fit)
             }
         } else if (!overview && !focused) {
             IconButton({ c.captureCurrentPreview(); c.showOverview(); open(HomePanel.NONE) },
-                Modifier.size(48.dp).testTag("home_windows")) {
+                circle.testTag("home_windows")) {
                 Icon(Icons.Outlined.Home, s.text("Дом — окна и комнаты", "Home — windows and rooms"), Modifier.size(26.dp), tint = ink)
             }
         }
 
         Row(Modifier.weight(1f).fillMaxHeight().clip(shape)
-            .then(if (overview) Modifier.homeMaterialGlass(radius) else Modifier.background(lerp(pageColor ?: MaterialTheme.colorScheme.background, ink, .07f)))
+            .then(if (overview) Modifier.homeMaterialGlass(radius) else Modifier.background(controlFill))
             .then(if (focused) Modifier.border(1.dp, editingInk.copy(alpha = .7f), shape) else Modifier)
             .testTag("home_glass_backdrop"), verticalAlignment = Alignment.CenterVertically) {
             if (overview || focused) {
@@ -645,9 +651,10 @@ private fun selectHomeRoom(activity: MainActivity, index: Int): Boolean {
             } else Spacer(Modifier.width(16.dp))
         }
         if (focused) IconButton({ focus.clearFocus(); keyboard?.hide() }, Modifier.size(48.dp).clip(CircleShape)
-            .homeBarMaterial(overview, backdrop, 24.dp).testTag("home_close_search")) {
+            .then(if (overview) Modifier.homeMaterialGlass(24.dp) else Modifier.background(controlFill))
+            .testTag("home_close_search")) {
             Icon(Icons.Outlined.Close, s.text("Закрыть поиск", "Close search"), Modifier.size(22.dp), tint = ink)
-        } else if (!overview) IconButton({ open(HomePanel.MENU) }, Modifier.size(48.dp).testTag("home_page_menu")) {
+        } else if (!overview) IconButton({ open(HomePanel.MENU) }, circle.testTag("home_page_menu")) {
             Icon(Icons.Outlined.MoreHoriz, s.text("Меню окна", "Window menu"), Modifier.size(25.dp), tint = ink)
         }
 

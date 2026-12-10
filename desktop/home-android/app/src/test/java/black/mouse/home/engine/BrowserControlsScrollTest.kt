@@ -4,14 +4,29 @@ import org.junit.Assert.*
 import org.junit.Test
 
 class BrowserControlsScrollTest {
-    @Test fun viewportOnlyChangesAfterActualScrollSettles() {
+    @Test fun shortReverseRestoresControlsBeforeFingerUp() {
         val controls = BrowserControlsScroll(48)
         controls.scroll(90)
         assertTrue("Pointer scrolling must not resize the viewport", controls.visible)
         assertFalse(controls.settle())
-        controls.scroll(20)
-        assertFalse("Reverse drag is deferred too", controls.visible)
+        controls.scroll(92)
+        controls.scroll(85)
+        assertFalse("Ignore jitter during a fling", controls.visible)
+        controls.scroll(84)
+        assertTrue("Show on the short reverse drag itself", controls.visible)
         assertTrue(controls.settle())
+    }
+    @Test fun reversalWithinOneDragCancelsPendingHide() {
+        val controls = BrowserControlsScroll(48)
+        controls.scroll(180)
+        controls.scroll(171)
+        assertTrue(controls.settle())
+        controls.scroll(220)
+        assertFalse(controls.settle())
+        controls.anchor(25)
+        assertFalse("Viewport clamp is not a gesture", controls.visible)
+        controls.scroll(0)
+        assertTrue(controls.visible)
     }
     @Test fun jitterAndHorizontalOnlyMovementKeepTheCurrentState() {
         val controls = BrowserControlsScroll(48)

@@ -302,6 +302,8 @@ enum class HomePanel { NONE, MENU, ROOMS, WINDOWS, OVERFLOW, SETTINGS, BOOKMARKS
     // Keep the same editor composed so its text and selection survive that route.
     val controlsVisible = !c.fullScreen && (!keyboard || addressEditing || !suggestionsEnabled) &&
         (c.browserControlsVisible || addressEditing || !suggestionsEnabled)
+    val controlsColor = MaterialTheme.colorScheme.background
+    val navigationColor = if (controlsVisible || keyboard) controlsColor else bottomColor
     val topSafe = if (c.fullScreen) 0 else maxOf(WindowInsets.statusBars.getTop(density), WindowInsets.displayCutout.getTop(density))
     val bottomSafe = if (keyboard || c.fullScreen) 0 else WindowInsets.navigationBars.getBottom(density)
     val media = c.media.nowPlaying
@@ -312,7 +314,7 @@ enum class HomePanel { NONE, MENU, ROOMS, WINDOWS, OVERFLOW, SETTINGS, BOOKMARKS
     }
     SideEffect {
         if (overview) activity.applyAppearance()
-        else activity.applySiteAppearance(topColor.toArgb(), bottomColor.toArgb())
+        else activity.applySiteAppearance(topColor.toArgb(), navigationColor.toArgb())
     }
     // This is a background sibling of the Home/error controls, so it consumes
     // empty-area touches without intercepting their clicks, scrolls or swipes.
@@ -324,7 +326,7 @@ enum class HomePanel { NONE, MENU, ROOMS, WINDOWS, OVERFLOW, SETTINGS, BOOKMARKS
     HomeGlassBackground(homeBackdrop(s), Modifier.fillMaxSize()) {
         // Keep one attached page host across Home and retained-session handoffs.
         // Gecko owns the Surface lifecycle; Home only covers the inactive page.
-        Column(Modifier.fillMaxSize().background(topColor).imePadding()
+        Column(Modifier.fillMaxSize().background(controlsColor).imePadding()
                 .windowInsetsPadding(WindowInsets.systemBars.union(WindowInsets.displayCutout).only(WindowInsetsSides.Horizontal))
                 .then(if (overview) Modifier.clearAndSetSemantics { } else Modifier)) {
                 Spacer(Modifier.fillMaxWidth().height(with(density) { topSafe.toDp() }).background(topColor)
@@ -401,14 +403,14 @@ enum class HomePanel { NONE, MENU, ROOMS, WINDOWS, OVERFLOW, SETTINGS, BOOKMARKS
                     }
                 }
                 if (!overview && controlsVisible) {
-                    Column(Modifier.fillMaxWidth().background(bottomColor).testTag("page_controls_surface")) {
+                    Column(Modifier.fillMaxWidth().background(controlsColor).testTag("page_controls_surface")) {
                         visibleMedia?.let { HomeMediaPlayer(activity, it, overview = false) }
                         HomeAddressBar(activity, false, focusSearch, { focusSearch = false }, open,
-                            suggestionsEnabled = suggestionsEnabled, pageColor = bottomColor,
+                            suggestionsEnabled = suggestionsEnabled,
                             onEditingChanged = { addressEditing = it; if (it) c.showBrowserControls() })
                     }
                 }
-                Spacer(Modifier.fillMaxWidth().height(with(density) { bottomSafe.toDp() }).background(bottomColor)
+                Spacer(Modifier.fillMaxWidth().height(with(density) { bottomSafe.toDp() }).background(navigationColor)
                     .testTag("page_bottom_surface"))
         }
         if (overview) {
@@ -417,19 +419,33 @@ enum class HomePanel { NONE, MENU, ROOMS, WINDOWS, OVERFLOW, SETTINGS, BOOKMARKS
             Box(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background).background(homeBackdrop(s))) {
                 Box(Modifier.matchParentSize().then(blockPageTouches))
                 Column(Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding().imePadding().displayCutoutPadding()) {
+                    // Only the single blank private window is a start page. Existing
+                    // private pages must remain reachable when returning to Home.
+                    val privateStart = s.privateMode && s.current?.url == HomeUrls.START && s.visibleWindows.size == 1
                     if (!c.fullScreen && !keyboard) {
                         HomeHeader(activity, true, attachToRooms = !s.privateMode, open = open)
-                        HomeRoomStrip(activity, open)
+                        if (!privateStart) HomeRoomStrip(activity, open)
                     }
                     Box(Modifier.weight(1f).fillMaxWidth().testTag("home_content")) {
-                        key(s.profileKey, s.privateMode) {
+                        if (privateStart) PrivateStartArtwork()
+                        else key(s.profileKey, s.privateMode) {
                             HomeOverview(activity, onAdd = { c.newWindow(); focusSearch = true }, open = open,
                                 headerDocked = !c.fullScreen && !keyboard && !s.privateMode)
                         }
                     }
                     visibleMedia?.let { HomeMediaPlayer(activity, it, overview = true) }
+                    // Keep the same editor, selection and provider picker while the
+                    // IME moves the search row to the bottom of the available space.
                     HomeAddressBar(activity, true, focusSearch, { focusSearch = false }, open,
                         suggestionsEnabled = suggestionsEnabled)
+                    if (privateStart && !keyboard) {
+                        Box(Modifier.weight(.8f).fillMaxWidth(), contentAlignment = Alignment.BottomCenter) {
+                            TextButton(onClick = { focus.clearFocus(); c.closePrivate(); c.showOverview() },
+                                modifier = Modifier.testTag("close_private")) {
+                                Text(s.text("Закрыть инкогнито", "Close incognito"))
+                            }
+                        }
+                    }
                 }
             }
         }
@@ -437,6 +453,21 @@ enum class HomePanel { NONE, MENU, ROOMS, WINDOWS, OVERFLOW, SETTINGS, BOOKMARKS
             Text(warning, Modifier.align(Alignment.TopCenter).fillMaxWidth().statusBarsPadding()
                 .background(MaterialTheme.colorScheme.errorContainer).padding(10.dp),
                 color = MaterialTheme.colorScheme.onErrorContainer, fontSize = 12.sp)
+        }
+    }
+}
+
+@Composable private fun PrivateStartArtwork() {
+    BoxWithConstraints(Modifier.fillMaxSize().testTag("home_private_start"), contentAlignment = Alignment.BottomCenter) {
+        // Preserve the desktop mascot's 47:64 artwork. The editor is measured
+        // first, so even landscape with a tall keyboard can use the whole row.
+        val height = minOf(128.dp, maxWidth * .4f, maxHeight * .8f)
+        if (height >= 24.dp) {
+            val dark = MaterialTheme.colorScheme.background.luminance() < .5f
+            Image(painterResource(if (dark) R.drawable.home_private_mouse else R.drawable.home_private_mouse_light),
+                contentDescription = null, contentScale = ContentScale.Fit,
+                modifier = Modifier.padding(bottom = minOf(16.dp, maxHeight * .1f))
+                    .size(height * (47f / 64f), height).testTag("home_private_mascot"))
         }
     }
 }

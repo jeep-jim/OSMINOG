@@ -1,4 +1,4 @@
-"""Exercise Android64 consumer, package and native-evidence refusal boundaries."""
+"""Exercise Android test consumer, package and native-evidence refusal boundaries."""
 import copy
 import hashlib
 import importlib.util
@@ -6,6 +6,8 @@ from pathlib import Path
 import struct
 import unittest
 import zlib
+
+from home_android_test_release import ANDROID64, ANDROID65
 
 
 def load(name, filename):
@@ -22,17 +24,21 @@ NATIVE = load('mouse64_test_native', 'home64-test-update-native.py')
 
 
 class ConsumerBoundaryTests(unittest.TestCase):
-    def test_only_exact_owned64_workflow_receives_engine(self):
+    def test_only_exact_owned_workflow_branch_pairs_receive_engine(self):
         environment = {'CI': 'true', 'GITHUB_ACTIONS': 'true', 'GITHUB_REPOSITORY': 'jeep-jim/OSMINOG',
                        'GITHUB_REF_NAME': 'mouse/android64-simplify',
                        'GITHUB_WORKFLOW': 'Mouse64 interface test update source and gestures'}
-        INTAKE.validate_consumer_environment(environment)
-        for key, value in [('CI', 'false'), ('GITHUB_ACTIONS', ''),
-                           ('GITHUB_REPOSITORY', 'jeep-jim/OSMINOG-Releases'),
-                           ('GITHUB_REF_NAME', 'mouse/android63-test-update'), ('GITHUB_REF_NAME', 'main'),
-                           ('GITHUB_WORKFLOW', 'Mouse63 test update source and gestures')]:
-            with self.subTest(key=key, value=value), self.assertRaises(ValueError):
-                INTAKE.validate_consumer_environment({**environment, key: value})
+        controls = {**environment, 'GITHUB_REF_NAME': 'mouse/android65-controls',
+                    'GITHUB_WORKFLOW': 'Mouse65 controls test update source and gestures'}
+        for current, wrong, expected in [(environment, controls, ANDROID64), (controls, environment, ANDROID65)]:
+            self.assertEqual(INTAKE.owned_release(current), expected)
+            for key, value in [('CI', 'false'), ('GITHUB_ACTIONS', ''),
+                               ('GITHUB_REPOSITORY', 'jeep-jim/OSMINOG-Releases'),
+                               ('GITHUB_REF_NAME', 'mouse/android63-test-update'), ('GITHUB_REF_NAME', 'main'),
+                               ('GITHUB_WORKFLOW', 'Mouse63 test update source and gestures'),
+                               ('GITHUB_REF_NAME', wrong['GITHUB_REF_NAME']), ('GITHUB_WORKFLOW', wrong['GITHUB_WORKFLOW'])]:
+                with self.subTest(key=key, value=value), self.assertRaises(ValueError):
+                    INTAKE.owned_release({**current, key: value})
 
     def test_reviewed_engine_pin_cannot_be_replaced_or_silently_rewritten(self):
         raw = Path(__file__).with_name('mouse63-test-engine-pin.json').read_bytes()
@@ -48,12 +54,15 @@ class ConsumerBoundaryTests(unittest.TestCase):
         source = 'a' * 40
         build = {'source': source, 'run': 1, 'attempt': 1, 'applicationId': 'black.mouse.home',
                  'version': '6.0.64', 'versionCode': 664, 'unsigned': True}
-        SCOPE.validate_build_identity(build, source, 1, 1)
-        for key, value in [('source', 'b' * 40), ('run', 2), ('attempt', 2),
-                           ('applicationId', 'black.mouse.home.debug'), ('version', '6.0.63'),
-                           ('versionCode', 663), ('versionCode', '664'), ('unsigned', False)]:
-            with self.subTest(key=key), self.assertRaises(ValueError):
-                SCOPE.validate_build_identity({**build, key: value}, source, 1, 1)
+        controls = {**build, 'version': '6.0.65', 'versionCode': 665}
+        for current, release, other in [(build, ANDROID64, ANDROID65), (controls, ANDROID65, ANDROID64)]:
+            SCOPE.validate_build_identity(current, source, 1, 1, release)
+            for key, value in [('source', 'b' * 40), ('run', 2), ('attempt', 2),
+                               ('applicationId', 'black.mouse.home.debug'), ('version', '6.0.63'),
+                               ('versionCode', 663), ('versionCode', str(release.code)), ('unsigned', False),
+                               ('version', other.version), ('versionCode', other.code)]:
+                with self.subTest(key=key), self.assertRaises(ValueError):
+                    SCOPE.validate_build_identity({**current, key: value}, source, 1, 1, release)
 
 
 class PackageIdentityTests(unittest.TestCase):
@@ -65,8 +74,12 @@ launchable-activity: name='black.mouse.home.MainActivity'
 """
 
     def test_current_unsigned_identity_accepts_both_aosp_minimum_labels(self):
-        PACKAGE.validate_badging(self.REPORT)
-        PACKAGE.validate_badging(self.REPORT.replace('sdkVersion:', 'minSdkVersion:'))
+        controls = self.REPORT.replace("versionCode='664'", "versionCode='665'").replace('6.0.64', '6.0.65')
+        for report, release, other in [(self.REPORT, ANDROID64, ANDROID65), (controls, ANDROID65, ANDROID64)]:
+            PACKAGE.validate_badging(report, release)
+            PACKAGE.validate_badging(report.replace('sdkVersion:', 'minSdkVersion:'), release)
+            with self.assertRaises(AssertionError):
+                PACKAGE.validate_badging(report, other)
 
     def test_other_versions_debug_packages_and_ambiguous_identity_are_refused(self):
         candidates = [self.REPORT.replace("versionCode='664'", "versionCode='663'"),
@@ -77,7 +90,7 @@ launchable-activity: name='black.mouse.home.MainActivity'
                       self.REPORT.replace("targetSdkVersion:'35'", "targetSdkVersion:'34'")]
         for report in candidates:
             with self.subTest(report=report.splitlines()[0]), self.assertRaises(AssertionError):
-                PACKAGE.validate_badging(report)
+                PACKAGE.validate_badging(report, ANDROID64)
 
 
 def png_bytes(overrides=None, uniform=None):

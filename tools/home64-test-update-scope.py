@@ -14,8 +14,7 @@ spec = importlib.util.spec_from_file_location('mouse_test_intake', Path(__file__
 INTAKE = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(INTAKE)
 U, need = INTAKE.U, INTAKE.need
-UNSIGNED = 'Mouse-Home-6.0.64-Android-unsigned.apk'
-FILES = {UNSIGNED, 'build.json', 'badging.txt', 'manifest.txt', 'SHA256SUMS.txt'}
+METADATA = {'build.json', 'badging.txt', 'manifest.txt', 'SHA256SUMS.txt'}
 
 
 def record(path):
@@ -53,18 +52,18 @@ def match_apk(apk, entries):
             need(digest == expected['sha256'], 'APK engine member bytes differ')
 
 
-def validate_build_identity(build, source, run, attempt):
+def validate_build_identity(build, source, run, attempt, release):
     need(build['source'] == source and build['run'] == run and build['attempt'] == attempt
-         and build['applicationId'] == 'black.mouse.home' and build['version'] == '6.0.64'
-         and type(build['versionCode']) is int and build['versionCode'] == 664
-         and build['unsigned'] is True, 'Actual unsigned Android64 package identity differs')
+         and build['applicationId'] == 'black.mouse.home' and build['version'] == release.version
+         and type(build['versionCode']) is int and build['versionCode'] == release.code
+         and build['unsigned'] is True, 'Actual unsigned Android package identity differs')
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--output', type=Path, required=True)
     args = parser.parse_args()
-    INTAKE.validate_consumer_environment(os.environ)
+    release = INTAKE.owned_release(os.environ)
     root = Path(__file__).resolve().parents[1]
     source = subprocess.check_output(['git', 'rev-parse', 'HEAD'], cwd=root, text=True).strip()
     need(source == os.environ['GITHUB_SHA'] and re.fullmatch(r'[a-f0-9]{40}', source), 'Actual source identity required')
@@ -75,11 +74,11 @@ def main():
     intake_sha = hashlib.sha256(raw).hexdigest()
     need(intake_sha == os.environ['MOUSE_TEST_ENGINE_INTAKE_SHA256'], 'Unchanged verified intake required')
     intake = U.parse_json(raw)
-    need(intake['schema'] == 'mouse-home64-test-engine-intake/v1' and intake['releaseMode'] == 'test'
+    need(intake['schema'] == release.schema('engine-intake') and intake['releaseMode'] == 'test'
          and intake['customEngine'] is True and intake['diagnosticOnly'] is True
          and intake['productionQualified'] is False and intake['fullAcceptance'] is False, 'Explicit test-only intake required')
-    resolution = U.parse_json(U.read_small(root / 'desktop/home-android/app/build/reports/mouse64-test-update-engine/resolution.json', U.MIB))
-    need(resolution['schema'] == 'mouse-home64-test-engine-resolution/v1'
+    resolution = U.parse_json(U.read_small(root / f'desktop/home-android/app/build/reports/mouse{release.number}-test-update-engine/resolution.json', U.MIB))
+    need(resolution['schema'] == release.schema('engine-resolution')
          and resolution['source'] == source and resolution['run'] == str(run) and resolution['attempt'] == str(attempt)
          and resolution['intakeSha256'] == intake_sha and resolution['engine'] == intake['engine']
          and set(resolution['configurations']) == {'debugRuntimeClasspath', 'releaseRuntimeClasspath'},
@@ -87,21 +86,21 @@ def main():
     for value in resolution['configurations'].values():
         need(value['size'] == intake['engine']['aar']['size'] and value['sha256'] == intake['engine']['aar']['sha256'],
              'Actual resolved AAR bytes differ')
-    need(set(p.name for p in args.output.iterdir()) == FILES, 'Exactly the original five unsigned package files required')
+    need(set(p.name for p in args.output.iterdir()) == METADATA | {release.unsigned}, 'Exactly the original five unsigned package files required')
     build = U.parse_json(U.read_small(args.output / 'build.json', U.MIB))
-    validate_build_identity(build, source, run, attempt)
-    unsigned = args.output / UNSIGNED
+    validate_build_identity(build, source, run, attempt, release)
+    unsigned = args.output / release.unsigned
     debug = root / 'desktop/home-android/app/build/outputs/apk/debug/app-debug.apk'
     instrumentation = root / 'desktop/home-android/app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk'
     unsigned_record = record(unsigned)
     need(unsigned_record['size'] == build['size'] and unsigned_record['sha256'] == build['sha256'], 'Unsigned package bytes changed')
     entries = engine_entries(intake['aarMembers'])
     match_apk(unsigned, entries); match_apk(debug, entries)
-    scope = {'schema': 'mouse-home64-test-source/v1', 'releaseMode': 'test', 'customEngine': True,
+    scope = {'schema': release.schema('source'), 'releaseMode': 'test', 'customEngine': True,
              'productionQualified': False, 'fullAcceptance': False, 'physicalPhoneVerified': False,
              'source': source, 'run': run, 'attempt': attempt, 'repository': INTAKE.REPO,
-             'workflow': '.github/workflows/mouse-android64-test-update.yml', 'branch': 'mouse/android64-simplify',
-             'applicationId': 'black.mouse.home', 'version': '6.0.64', 'versionCode': 664,
+             'workflow': release.workflow, 'branch': release.branch,
+             'applicationId': 'black.mouse.home', 'version': release.version, 'versionCode': release.code,
              'engine': intake['engine'], 'nativeOrigin': intake['nativeOrigin'], 'licensePage': intake['licensePage'],
              'unsigned': unsigned_record, 'debug': record(debug), 'instrumentation': record(instrumentation),
              'engineEntries': entries, 'engineMatchesUnsigned': True, 'engineMatchesDebug': True}

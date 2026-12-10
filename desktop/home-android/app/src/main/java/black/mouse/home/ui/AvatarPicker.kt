@@ -26,7 +26,6 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.graphics.asImageBitmap
-import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
@@ -244,9 +243,9 @@ internal fun finishAvatarIntroduction(activity: MainActivity) {
         }
     }
     val bitmap = loaded?.takeIf { it.first == profile && canEditAvatar(activity, profile) }?.second
-    if (s.privateMode) Image(
-        painterResource(if (MaterialTheme.colorScheme.background.luminance() < .5f) R.drawable.home_private_mouse else R.drawable.home_private_mouse_light),
-        s.text("Инкогнито", "Incognito"), modifier.testTag("profile_avatar_private"), contentScale = ContentScale.Fit)
+    if (s.privateMode) Image(painterResource(R.drawable.mouse_head),
+        s.text("Инкогнито", "Incognito"), modifier.testTag("profile_avatar_private"),
+        contentScale = ContentScale.Fit, colorFilter = ColorFilter.tint(defaultTint))
     else ProfileAvatarArtwork(bitmap, s.text("Твой Маус", "Your Mouse"), modifier, defaultTint)
 }
 

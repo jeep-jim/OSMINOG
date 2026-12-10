@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Verify native network filtering, retained gestures and the Android64 UI.
+"""Verify native network filtering, retained gestures and the Android UI.
 
 This limited native check does not qualify a production engine or full native
 acceptance. It binds the actual tested debug APK to the unsigned test package.
@@ -13,6 +13,8 @@ from pathlib import Path
 import re
 import subprocess
 import sys
+
+from home_android_test_release import owned_release
 
 
 PACKAGE = 'black.mouse.home.debug'
@@ -79,7 +81,7 @@ def raw_command(output, name, arguments, timeout=30):
     return path
 
 
-def validate_apks(directory, output):
+def validate_apks(directory, output, release):
     apks = list(directory.rglob('*.apk'))
     expected = {'app-debug.apk', 'app-debug-androidTest.apk'}
     need(len(apks) == 2 and {path.name for path in apks} == expected,
@@ -96,8 +98,8 @@ def validate_apks(directory, output):
         need(len(rows) == 1 and rows[0].startswith("package: name='" + package + "' "),
              'Only the expected debug application/test package may be installed')
         if name == 'app-debug.apk':
-            need(re.match(r"package: name='black\.mouse\.home\.debug' versionCode='664' versionName='6\.0\.64'(?:\s|$)", rows[0])
-                 and 'application-debuggable' in text, 'The actual664 candidate must be debuggable')
+            need(re.match(rf"package: name='black\.mouse\.home\.debug' versionCode='{release.code}' versionName='{re.escape(release.version)}'(?:\s|$)", rows[0])
+                 and 'application-debuggable' in text, 'The tested candidate must be debuggable')
     return values, records
 
 
@@ -253,7 +255,8 @@ def main():
     args.output.mkdir(parents=True, exist_ok=True)
     need(not args.output.is_symlink() and not (args.output / 'source-check-receipt.json').exists()
          and not (args.output / 'receipt.json').exists(), 'A fresh diagnostic output is required')
-    receipt = {'schema': 'mouse-home64-test-native/v1',
+    release = owned_release(os.environ)
+    receipt = {'schema': release.schema('native'),
                'source': os.environ.get('GITHUB_SHA'), 'run': os.environ.get('GITHUB_RUN_ID'),
                'attempt': os.environ.get('GITHUB_RUN_ATTEMPT'), 'publicGeckoBaseline': False,
                'releaseMode': 'test', 'customEngine': True, 'productionQualified': False,
@@ -268,11 +271,6 @@ def main():
     phase = 'source-context'
     owned_emulator = False
     try:
-        need(os.environ.get('CI') == 'true' and os.environ.get('GITHUB_ACTIONS') == 'true'
-             and os.environ.get('GITHUB_REPOSITORY') == 'jeep-jim/OSMINOG'
-             and os.environ.get('GITHUB_REF_NAME') == 'mouse/android64-simplify'
-             and os.environ.get('GITHUB_WORKFLOW') == 'Mouse64 interface test update source and gestures',
-             'The test native check is restricted to its explicit owned workflow and branch')
         need(re.fullmatch(r'[a-f0-9]{40}', receipt['source'] or '')
              and all(re.fullmatch(r'[1-9][0-9]*', receipt[key] or '') for key in ('run', 'attempt')),
              'Actual source/run/attempt identity is required')
@@ -284,9 +282,9 @@ def main():
         need(scope_path.is_file() and not scope_path.is_symlink() and 0 < scope_path.stat().st_size <= 1024**2,
              'A bounded original test scope is required')
         scope = json.loads(scope_path.read_text())
-        need(scope['schema'] == 'mouse-home64-test-source/v1' and scope['releaseMode'] == 'test'
-             and scope['applicationId'] == 'black.mouse.home' and scope['version'] == '6.0.64'
-             and type(scope['versionCode']) is int and scope['versionCode'] == 664
+        need(scope['schema'] == release.schema('source') and scope['releaseMode'] == 'test'
+             and scope['applicationId'] == 'black.mouse.home' and scope['version'] == release.version
+             and type(scope['versionCode']) is int and scope['versionCode'] == release.code
              and scope['productionQualified'] is False and scope['fullAcceptance'] is False
              and scope['physicalPhoneVerified'] is False and scope['customEngine'] is True
              and scope['engine']['kind'] == 'diagnostic-custom-rgba'
@@ -297,7 +295,7 @@ def main():
         receipt['expectedGeckoCoordinate'] = scope['engine']['coordinate']
         receipt['unsignedTestApk'] = scope['unsigned']
         phase = 'debug-apk-identity'
-        apks, receipt['apks'] = validate_apks(args.apks, args.output)
+        apks, receipt['apks'] = validate_apks(args.apks, args.output, release)
         need(receipt['apks']['app-debug.apk'] == scope['debug']
              and receipt['apks']['app-debug-androidTest.apk'] == scope['instrumentation'],
              'The tested debug and instrumentation APKs must equal the unsigned test scope')

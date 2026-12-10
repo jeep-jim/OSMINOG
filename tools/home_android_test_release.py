@@ -1,0 +1,41 @@
+"""Fixed consumers of the retained Android test-engine and evidence readers."""
+from typing import NamedTuple
+
+
+class Release(NamedTuple):
+    number: int
+    branch: str
+    workflow_name: str
+
+    @property
+    def version(self):
+        return f'6.0.{self.number}'
+
+    @property
+    def code(self):
+        return 600 + self.number
+
+    @property
+    def workflow(self):
+        return f'.github/workflows/mouse-android{self.number}-test-update.yml'
+
+    @property
+    def unsigned(self):
+        return f'Mouse-Home-{self.version}-Android-unsigned.apk'
+
+    def schema(self, kind):
+        return f'mouse-home{self.number}-test-{kind}/v1'
+
+
+ANDROID64 = Release(64, 'mouse/android64-simplify', 'Mouse64 interface test update source and gestures')
+ANDROID65 = Release(65, 'mouse/android65-controls', 'Mouse65 controls test update source and gestures')
+
+
+def owned_release(environment):
+    if (environment.get('CI') == 'true' and environment.get('GITHUB_ACTIONS') == 'true'
+            and environment.get('GITHUB_REPOSITORY') == 'jeep-jim/OSMINOG'):
+        for release in (ANDROID64, ANDROID65):
+            if (environment.get('GITHUB_REF_NAME') == release.branch
+                    and environment.get('GITHUB_WORKFLOW') == release.workflow_name):
+                return release
+    raise ValueError('The exact Android test workflow and its own branch are required')

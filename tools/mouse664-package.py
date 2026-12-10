@@ -11,13 +11,15 @@ import shutil
 import subprocess
 import zipfile
 
+from home_android_test_release import owned_release
 
-def validate_badging(report):
+
+def validate_badging(report, release):
     """Accept both AOSP minimum labels while keeping the package/SDK gate exact."""
     lines = [line.strip() for line in report.splitlines()]
     packages = [line for line in lines if line.startswith('package:')]
     assert len(packages) == 1 and re.match(
-        r"package:\s+name='black\.mouse\.home'\s+versionCode='664'\s+versionName='6\.0\.64'(?:\s|$)", packages[0]), 'Package identity/version mismatch'
+        rf"package:\s+name='black\.mouse\.home'\s+versionCode='{release.code}'\s+versionName='{re.escape(release.version)}'(?:\s|$)", packages[0]), 'Package identity/version mismatch'
     for key in ('name', 'versionCode', 'versionName'):
         assert len(re.findall(r"(?:^|\s)" + key + r"='[^']*'", packages[0])) == 1, 'Ambiguous package identity'
     # AOSP d228691c8c4e768002ae48a5e428db1359aa36a1 renamed sdkVersion to
@@ -114,6 +116,7 @@ def main():
     parser.add_argument('--sdk', type=Path, required=True)
     parser.add_argument('--output', type=Path, required=True)
     args = parser.parse_args()
+    release = owned_release(os.environ)
     root = Path(__file__).resolve().parents[1]
     apk = root / 'desktop/home-android/app/build/outputs/apk/release/app-release-unsigned.apk'
     assert apk.is_file() and not apk.is_symlink()
@@ -125,7 +128,7 @@ def main():
     diagnostic_prefixes = ('package:', 'sdkVersion:', 'minSdkVersion:', 'targetSdkVersion:', 'application-debuggable', 'launchable-activity:', 'native-code:')
     diagnostics = [line.strip()[:300] for line in report.splitlines() if line.strip().startswith(diagnostic_prefixes)]
     print(json.dumps({'apkManifest': diagnostics[:12], 'badgingSha256': hashlib.sha256(report.encode()).hexdigest()}), flush=True)
-    validate_badging(report)
+    validate_badging(report, release)
     manifest = subprocess.check_output([str(aapt), 'dump', 'xmltree', '--file', 'AndroidManifest.xml', str(apk)], text=True)
     validate_feature_manifest(manifest)
     validate_media_manifest(manifest)
@@ -148,13 +151,13 @@ def main():
         filters = {path: hashlib.sha256(archive.read(path)).hexdigest() for path in required}
         assert not any(path.endswith(('.jks', '.keystore', '.p12')) for path in names)
     args.output.mkdir(parents=True, exist_ok=True)
-    target = args.output / 'Mouse-Home-6.0.64-Android-unsigned.apk'
+    target = args.output / release.unsigned
     shutil.copyfile(apk, target)
     sha = hashlib.sha256(target.read_bytes()).hexdigest()
     record = {'schema': 'mouse-home-android-build/v1', 'source': source,
               'run': int(os.environ.get('GITHUB_RUN_ID', '0')),
               'attempt': int(os.environ.get('GITHUB_RUN_ATTEMPT', '0')),
-              'applicationId': 'black.mouse.home', 'displayName': 'Mouse', 'version': '6.0.64', 'versionCode': 664,
+              'applicationId': 'black.mouse.home', 'displayName': 'Mouse', 'version': release.version, 'versionCode': release.code,
               'minSdk': 26, 'targetSdk': 35, 'unsigned': True,
               'filename': target.name, 'size': target.stat().st_size, 'sha256': sha,
               'abis': abis, 'filterAssetSha256': filters, 'physicalPhoneVerified': False}

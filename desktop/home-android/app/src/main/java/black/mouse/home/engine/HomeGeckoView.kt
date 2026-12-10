@@ -27,6 +27,11 @@ class HomeGeckoView(context: Context) : GeckoView(context) {
     var onViewportChanged: (() -> Unit)? = null
     internal var onBrowserInsetsChanged: ((BrowserViewportInsets, Int) -> Unit)? = null
     internal var onPointerGestureChanged: ((Boolean) -> Unit)? = null
+    internal var onControlsReveal: (() -> Unit)? = null
+    private val revealSlop = ViewConfiguration.get(context).scaledTouchSlop.toFloat()
+    private var revealBinding = -1L
+    private var revealX = 0f
+    private var revealY = 0f
     internal var pointerGestureActive = false; private set
     internal var readPageRefreshTarget: (() -> PageRefreshTarget?)? = null
     internal var onPageRefresh: ((PageRefreshTarget) -> Boolean)? = null
@@ -114,6 +119,22 @@ class HomeGeckoView(context: Context) : GeckoView(context) {
     /** Observe the real gesture without replacing listeners or changing input. */
     override fun dispatchTouchEvent(event: MotionEvent): Boolean {
         val action = event.actionMasked
+        // A nested scroller may never change the document's scrollY. Observe
+        // a single deliberate downward stroke without consuming Gecko input.
+        if (action == MotionEvent.ACTION_DOWN) {
+            revealBinding = if (event.isFromSource(InputDevice.SOURCE_TOUCHSCREEN)) sessionBindingEpoch else -1L
+            revealX = event.x
+            revealY = event.y
+        } else if (action != MotionEvent.ACTION_MOVE || event.pointerCount != 1) {
+            revealBinding = -1L
+        } else if (revealBinding == sessionBindingEpoch && pointerGestureActive) {
+            val dx = kotlin.math.abs(event.x - revealX)
+            val dy = event.y - revealY
+            if (maxOf(dx, kotlin.math.abs(dy)) >= revealSlop) {
+                revealBinding = -1L
+                if (dy >= revealSlop && dy > dx * 1.25f) onControlsReveal?.invoke()
+            }
+        }
         if (action == MotionEvent.ACTION_DOWN && !pointerGestureActive) {
             pointerGestureActive = true
             onPointerGestureChanged?.invoke(true)
@@ -134,6 +155,7 @@ class HomeGeckoView(context: Context) : GeckoView(context) {
 
     internal fun clearPointerGestureObservation() {
         pointerGestureActive = false
+        revealBinding = -1L
         cancelPageRefreshGesture()
     }
 

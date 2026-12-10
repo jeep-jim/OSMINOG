@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Receive the unchanged reviewed TEST engine for the Android64 UI update.
+"""Receive the unchanged reviewed TEST engine for the Android UI updates.
 
 All producer provenance, native payload, ZIP and complete-license checks remain
 in the original63 reader. Only this explicitly owned consumer and its resulting
@@ -12,23 +12,15 @@ import json
 import os
 from pathlib import Path
 
+from home_android_test_release import owned_release
+
 
 SPEC = importlib.util.spec_from_file_location(
     'mouse64_retained_engine_intake', Path(__file__).with_name('receive-gecko-test-update.py'))
 ENGINE = importlib.util.module_from_spec(SPEC)
 SPEC.loader.exec_module(ENGINE)
 U, need, REPO = ENGINE.U, ENGINE.need, ENGINE.REPO
-SOURCE_BRANCH = 'mouse/android64-simplify'
-SOURCE_WORKFLOW_NAME = 'Mouse64 interface test update source and gestures'
 PIN_SHA256 = 'ba5116f73c2a8b4fcb4b91ce5b0580af733365b338a174b93555ebe65572df3f'
-
-
-def validate_consumer_environment(environment):
-    need(environment.get('CI') == 'true' and environment.get('GITHUB_ACTIONS') == 'true'
-         and environment.get('GITHUB_REPOSITORY') == REPO
-         and environment.get('GITHUB_REF_NAME') == SOURCE_BRANCH
-         and environment.get('GITHUB_WORKFLOW') == SOURCE_WORKFLOW_NAME,
-         'Only the owned Android64 interface test workflow may receive this engine')
 
 
 def validate_reviewed_pin(raw, digest):
@@ -44,7 +36,7 @@ def main():
     parser.add_argument('--pin-sha256', required=True)
     parser.add_argument('--output', type=Path, required=True)
     args = parser.parse_args()
-    validate_consumer_environment(os.environ)
+    release = owned_release(os.environ)
     pin, engine = validate_reviewed_pin(U.read_small(args.pin, U.MIB), args.pin_sha256)
     need(not args.output.exists() and args.output.is_absolute(), 'Fresh absolute output required')
     args.output.mkdir(mode=0o700)
@@ -57,7 +49,7 @@ def main():
         archive, _ = client.archive(download, role)
         inventories[role] = U.extract_zip(archive, args.output / role, budget)
     verified = ENGINE.check_diagnostic(pin, args.output / 'maven', args.output / 'evidence', inventories['maven'], budget)
-    manifest = {'schema': 'mouse-home64-test-engine-intake/v1', 'releaseMode': 'test', 'customEngine': True,
+    manifest = {'schema': release.schema('engine-intake'), 'releaseMode': 'test', 'customEngine': True,
                 'diagnosticOnly': True, 'productionQualified': False, 'fullAcceptance': False,
                 'engine': engine, 'mavenRoot': str(args.output / 'maven'), 'mavenFiles': inventories['maven'],
                 'aarPath': str(args.output / 'maven' / engine['provenance']['aarMember']),

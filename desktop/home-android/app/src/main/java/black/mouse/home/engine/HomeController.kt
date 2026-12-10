@@ -133,36 +133,26 @@ class HomeController(private val activity: Activity, val state: HomeState) {
     private val pageAppearance = HomePageAppearance()
     private val pageScrollY = mutableMapOf<GeckoSession, Int>()
     private val controlsScroll = BrowserControlsScroll((48 * activity.resources.displayMetrics.density).toInt())
-    private var controlsSettle: Runnable? = null
     private var controlsViewportSettlesAt = 0L
     val siteTopColor: Int? get() = pageAppearance.colors(activeSession)?.top
     val siteBottomColor: Int? get() = pageAppearance.colors(activeSession)?.bottom
     var browserControlsVisible by mutableStateOf(true)
         private set
     fun showBrowserControls() {
-        controlsSettle?.let(previewHandler::removeCallbacks); controlsSettle = null
         controlsScroll.show(); browserControlsVisible = true
     }
     private fun resetBrowserControls(session: GeckoSession? = activeSession) {
         showBrowserControls(); controlsScroll.reset(session?.let { pageScrollY[it] } ?: 0)
     }
-    private fun settleBrowserControls() {
-        controlsSettle?.let(previewHandler::removeCallbacks); controlsSettle = null
-        if (disposed || overviewVisible || currentView?.pointerGestureActive == true) return
-        val session = activeSession ?: return
-        val epoch = documentEpoch
-        val task = Runnable {
-            controlsSettle = null
-            if (!disposed && !overviewVisible && activeSession === session && documentEpoch == epoch &&
-                currentView?.pointerGestureActive != true) browserControlsVisible = controlsScroll.settle()
-        }
-        controlsSettle = task
-        previewHandler.postDelayed(task, 160L)
-    }
     private fun noteControlsScroll(y: Int) {
-        if (currentStatus.loading || fullScreen || SystemClock.elapsedRealtime() < controlsViewportSettlesAt) { controlsScroll.anchor(y); return }
+        val dragging = currentView?.pointerGestureActive == true
+        if (disposed || fullScreen || (!dragging && (currentStatus.loading ||
+                SystemClock.elapsedRealtime() < controlsViewportSettlesAt))) {
+            controlsScroll.anchor(y)
+            return
+        }
         controlsScroll.scroll(y)
-        if (currentView?.pointerGestureActive != true) settleBrowserControls()
+        browserControlsVisible = if (dragging) controlsScroll.visible else controlsScroll.settle()
     }
     internal val pageBottomMenu = HomePageBottomMenu(::pageBottomMenuOwner)
     private fun pageBottomMenuOwner(): HomePageBottomMenu.Owner? {
@@ -251,6 +241,7 @@ class HomeController(private val activity: Activity, val state: HomeState) {
     fun attachView(view: HomeGeckoView) {
         if (currentView !== view) {
             currentView?.onPointerGestureChanged = null
+            currentView?.onControlsReveal = null
             currentView?.cancelPageRefreshGesture()
             currentView?.readPageRefreshTarget = null
             currentView?.onPageRefresh = null
@@ -258,6 +249,10 @@ class HomeController(private val activity: Activity, val state: HomeState) {
             pageBottomMenu.invalidate()
             currentView = view
             view.onPointerGestureChanged = { onPreviewPointerGestureChanged(view) }
+            view.onControlsReveal = {
+                if (!disposed && !fullScreen && !browserControlsVisible && visibleBrowserView() === view)
+                    showBrowserControls()
+            }
             view.readPageRefreshTarget = { pageRefreshTarget(view) }
             view.onPageRefresh = { target -> requestPageRefresh(view, target.session, target.document) }
             schedulePagePreview(350)
@@ -268,7 +263,6 @@ class HomeController(private val activity: Activity, val state: HomeState) {
             if (currentView === view && (overviewVisible || !view.isEnabled)) view.session?.setActive(false)
             // Resizing for our own controls/IME can clamp root scrollY at the
             // document bottom. It is layout, not a reverse browsing gesture.
-            controlsSettle?.let(previewHandler::removeCallbacks); controlsSettle = null
             controlsViewportSettlesAt = SystemClock.elapsedRealtime() + 250L
             controlsScroll.anchor(activeSession?.let { pageScrollY[it] } ?: 0)
             pageBottomMenu.refresh(); onVisibleViewportChanged?.invoke()
@@ -278,6 +272,7 @@ class HomeController(private val activity: Activity, val state: HomeState) {
         view.cancelPageRefreshGesture()
         view.readPageRefreshTarget = null; view.onPageRefresh = null
         view.onViewportChanged = null; view.onPointerGestureChanged = null
+        view.onControlsReveal = null
         if (currentView === view) { pageBottomMenu.invalidate(); clearPagePreviewWork(); currentView = null; onVisibleViewportChanged?.invoke() }
     }
     fun visibleBrowserView(): HomeGeckoView? = currentView?.takeIf {
@@ -571,9 +566,8 @@ class HomeController(private val activity: Activity, val state: HomeState) {
     }
     private fun onPreviewPointerGestureChanged(view: HomeGeckoView) {
         if (currentView !== view) return
-        if (view.pointerGestureActive) {
-            controlsSettle?.let(previewHandler::removeCallbacks); controlsSettle = null
-        } else settleBrowserControls()
+        if (!view.pointerGestureActive && !disposed && !fullScreen && visibleBrowserView() === view)
+            browserControlsVisible = controlsScroll.settle()
         if (BuildConfig.DEBUG) (view.session as? MediaGeckoSession)?.let { session ->
             val at = SystemClock.elapsedRealtimeNanos()
             val owner = previewTraceOwner(view, session)
@@ -941,7 +935,7 @@ class HomeController(private val activity: Activity, val state: HomeState) {
     }
     fun dispose() {
         pageBottomMenu.close(); pageAppearance.close()
-        controlsSettle?.let(previewHandler::removeCallbacks); controlsSettle = null
+        currentView?.onControlsReveal = null
         cancelPreviewWork(); clearPagePreviewWork(); currentView?.onPointerGestureChanged = null
         (activity as? LifecycleOwner)?.lifecycle?.removeObserver(previewLifecycle)
         activity.window.decorView.viewTreeObserver.takeIf { it.isAlive }?.removeOnWindowFocusChangeListener(previewFocus)

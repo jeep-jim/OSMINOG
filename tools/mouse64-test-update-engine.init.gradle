@@ -14,10 +14,15 @@ import org.gradle.api.initialization.resolve.RepositoriesMode
 // This consumer binds an explicitly diagnostic engine for the requested test
 // update. It never turns diagnostic evidence into production qualification.
 def fail = { String message -> throw new GradleException('Mouse test engine: ' + message) }
+def consumers = [
+    'mouse/android64-simplify': [number: 64, workflow: 'Mouse64 interface test update source and gestures'],
+    'mouse/android65-controls': [number: 65, workflow: 'Mouse65 controls test update source and gestures']
+]
+def consumer = consumers[System.getenv('GITHUB_REF_NAME')]
 if (System.getenv('CI') != 'true' || System.getenv('GITHUB_ACTIONS') != 'true' ||
         System.getenv('GITHUB_REPOSITORY') != 'jeep-jim/OSMINOG' ||
-        System.getenv('GITHUB_REF_NAME') != 'mouse/android64-simplify' ||
-        System.getenv('GITHUB_WORKFLOW') != 'Mouse64 interface test update source and gestures') fail('owned test workflow required')
+        consumer == null || System.getenv('GITHUB_WORKFLOW') != consumer.workflow) fail('owned test workflow required')
+int releaseNumber = consumer.number
 def expectedTasks = [':app:testDebugUnitTest', ':app:compileDebugAndroidTestKotlin', ':app:lintDebug',
                      ':app:assembleDebug', ':app:assembleDebugAndroidTest', ':app:assembleRelease'] as Set
 if (gradle.startParameter.taskNames.size() != expectedTasks.size() ||
@@ -41,7 +46,7 @@ Path intakePath = new File(intakeName).toPath()
 if (!intakePath.isAbsolute() || Files.isSymbolicLink(intakePath) || !Files.isRegularFile(intakePath) ||
         Files.size(intakePath) > 8 * 1024 * 1024 || sha256(intakePath) != intakeSha) fail('intake bytes differ')
 def intake = new JsonSlurper().parseText(Files.readString(intakePath))
-if (intake.schema != 'mouse-home64-test-engine-intake/v1' || intake.releaseMode != 'test' ||
+if (intake.schema != "mouse-home${releaseNumber}-test-engine-intake/v1" || intake.releaseMode != 'test' ||
         intake.customEngine != true || intake.diagnosticOnly != true || intake.productionQualified != false ||
         intake.fullAcceptance != false || intake.engine.kind != 'diagnostic-custom-rgba') fail('explicit diagnostic test scope required')
 def engine = intake.engine
@@ -115,7 +120,7 @@ gradle.beforeProject { project ->
     project.plugins.withId('com.android.application') {
         project.extensions.getByName('androidComponents').finalizeDsl { android ->
             if (android.namespace != 'black.mouse.home' || android.defaultConfig.applicationId != 'black.mouse.home' ||
-                    android.defaultConfig.versionCode != 664 || android.defaultConfig.versionName != '6.0.64' ||
+                    android.defaultConfig.versionCode != 600 + releaseNumber || android.defaultConfig.versionName != "6.0.${releaseNumber}" ||
                     android.defaultConfig.ndk.abiFilters.toSet() != ['arm64-v8a', 'armeabi-v7a', 'x86_64'].toSet() ||
                     android.packaging.jniLibs.useLegacyPackaging != true || !android.packaging.jniLibs.keepDebugSymbols.isEmpty() ||
                     android.buildTypes.getByName('release').debuggable != false ||
@@ -137,10 +142,10 @@ gradle.beforeProject { project ->
                             Files.size(file) != engine.aar.size || sha256(file) != engine.aar.sha256) fail('resolved diagnostic AAR bytes differ')
                     checked[name] = [path: file.toString(), size: engine.aar.size, sha256: engine.aar.sha256]
                 }
-                def output = project.layout.buildDirectory.file('reports/mouse64-test-update-engine/resolution.json').get().asFile
+                def output = project.layout.buildDirectory.file("reports/mouse${releaseNumber}-test-update-engine/resolution.json").get().asFile
                 output.parentFile.mkdirs()
                 output.text = JsonOutput.prettyPrint(JsonOutput.toJson([
-                    schema: 'mouse-home64-test-engine-resolution/v1', releaseMode: 'test', productionQualified: false,
+                    schema: "mouse-home${releaseNumber}-test-engine-resolution/v1", releaseMode: 'test', productionQualified: false,
                     source: System.getenv('GITHUB_SHA'), run: System.getenv('GITHUB_RUN_ID'), attempt: System.getenv('GITHUB_RUN_ATTEMPT'),
                     intakeSha256: intakeSha, engine: engine, configurations: checked])) + '\n'
             }

@@ -5,7 +5,10 @@ import android.graphics.BitmapFactory
 import android.graphics.Rect
 import android.os.Build
 import android.os.SystemClock
+import android.view.InputDevice
+import android.view.MotionEvent
 import android.view.View
+import android.view.ViewConfiguration
 import android.view.WindowManager
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
@@ -296,12 +299,30 @@ class HomeSimplify64NativeTest {
             val expanded = viewBounds()
             assertTrue("Hidden controls return their space to the actual Gecko viewport", expanded.height() > displayed.height())
             capturePage("page-reading")
-            assertTrue(device.swipe(expanded.centerX(), expanded.top + expanded.height() / 4,
-                expanded.centerX(), expanded.top + expanded.height() * 3 / 5, 45))
-            await("Reverse page scroll restores the same bottom controls") {
-                onMain { activity.controller.browserControlsVisible } && find("page_controls_surface") != null
+            // Hold a short reverse stroke. Checking only after swipe() returns
+            // would let the old wait-for-pointer-up behavior pass again.
+            val start = SystemClock.uptimeMillis()
+            val originY = expanded.centerY().toFloat()
+            val slop = onMain { ViewConfiguration.get(activity).scaledTouchSlop }
+            fun touch(action: Int, y: Float) {
+                val event = MotionEvent.obtain(start, SystemClock.uptimeMillis(), action,
+                    expanded.centerX().toFloat(), y, 0)
+                event.source = InputDevice.SOURCE_TOUCHSCREEN
+                try { instrumentation.sendPointerSync(event) } finally { event.recycle() }
+            }
+            touch(MotionEvent.ACTION_DOWN, originY)
+            try {
+                touch(MotionEvent.ACTION_MOVE, originY + slop * .5f)
+                touch(MotionEvent.ACTION_MOVE, originY + slop * 2f)
+                await("Controls must be visible before the reverse drag ends") {
+                    onMain { displayedView.pointerGestureActive && activity.controller.browserControlsVisible } &&
+                        viewBounds().height() == displayed.height() && find("page_controls_surface") != null
+                }
+            } finally {
+                touch(MotionEvent.ACTION_UP, originY + slop * 2f)
             }
             record("page-controls-follow-real-scroll", JSONObject().put("input", "UiDevice.swipe")
+                .put("reverseWhileHeld", true).put("reverseTravelPx", slop * 2)
                 .put("shownHeight", displayed.height()).put("hiddenHeight", expanded.height()))
 
             click("home_page_menu")
@@ -378,6 +399,12 @@ class HomeSimplify64NativeTest {
                 stablePrivateHeader = if (matches) stablePrivateHeader + 1 else 0
                 stablePrivateHeader >= 2
             }
+            val mascot = node("home_private_mascot").visibleBounds
+            val search = node("home_address").visibleBounds
+            node("home_private_toggle")
+            assertTrue("Private start artwork is above the search field", mascot.bottom <= search.top)
+            assertNull("A single empty private window has no tile grid", find("home_grid_viewport"))
+            proof.put("privateStart", JSONObject().put("mascotBounds", rect(mascot)).put("searchBounds", rect(search)))
             val privateOne = pages.url("private-one")
             onMain { activity.controller.open(privateOne) }
             pageReady(privateOne, pages, "private-one")

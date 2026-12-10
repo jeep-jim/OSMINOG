@@ -370,6 +370,7 @@ class MainActivity : FragmentActivity() {
     }
     fun notify(message: String) { notice = message; Toast.makeText(this, message, Toast.LENGTH_LONG).show() }
     private fun isDarkTheme(selected: String) = selected == "dark" || (selected == "system" && resources.configuration.uiMode and android.content.res.Configuration.UI_MODE_NIGHT_MASK == android.content.res.Configuration.UI_MODE_NIGHT_YES)
+    private var pageNavigationColor: Int? = null
     fun applyAppearance() {
         val dark = isDarkTheme(home.theme)
         setTheme(if (dark) R.style.HomeThemeDark else R.style.HomeTheme)
@@ -387,10 +388,11 @@ class MainActivity : FragmentActivity() {
         // Configuration/theme callbacks can run after Compose's page SideEffect.
         // Preserve already measured site colors and their system-icon contrast.
         if (::controller.isInitialized && !controller.overviewVisible) {
-            controller.siteTopColor?.let { top -> applySiteAppearance(top, controller.siteBottomColor ?: top) }
-        }
+            controller.siteTopColor?.let { top -> applySiteAppearance(top, pageNavigationColor ?: controller.siteBottomColor ?: top) }
+        } else pageNavigationColor = null
     }
     fun applySiteAppearance(top: Int, bottom: Int) {
+        pageNavigationColor = bottom
         androidx.core.view.WindowCompat.setDecorFitsSystemWindows(window, false)
         val opaqueTop = top or 0xff000000.toInt()
         val opaqueBottom = bottom or 0xff000000.toInt()
