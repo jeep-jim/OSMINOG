@@ -399,7 +399,35 @@ def native_window_observe(api, request, dwm=None):
                     raise RuntimeError("A visible window changed during passive observation")
                 if (rect.left < expected["x"] + expected["width"] and rect.right > expected["x"]
                         and rect.top < expected["y"] + expected["height"] and rect.bottom > expected["y"]):
-                    raise RuntimeError("Visible window above Mouse overlaps the owned capture client")
+                    refusal = RuntimeError("Visible window above Mouse overlaps the owned capture client")
+                    # The result is already a refusal. Preserve its sampled intersection in stderr;
+                    # disclose a window identity only for our own PID, rechecked after reading its class.
+                    x, y = max(rect.left, expected["x"]), max(rect.top, expected["y"])
+                    note = {"clientBounds": expected, "aboveIndex": len(visited), "sameProcess": None,
+                            "overlap": {"x": x, "y": y, "width": min(rect.right, expected["x"] + expected["width"]) - x,
+                                        "height": min(rect.bottom, expected["y"] + expected["height"]) - y}}
+                    try:
+                        owner = wintypes.DWORD()
+                        thread = api.GetWindowThreadProcessId(current, ctypes.byref(owner))
+                        if thread and owner.value == pid:
+                            kind = ctypes.create_unicode_buffer(256)
+                            api.GetClassNameW.argtypes = [wintypes.HWND, wintypes.LPWSTR, ctypes.c_int]
+                            api.GetClassNameW.restype = ctypes.c_int
+                            length = api.GetClassNameW(current, kind, len(kind))
+                            confirmed = wintypes.DWORD()
+                            if api.GetWindowThreadProcessId(current, ctypes.byref(confirmed)) == thread and confirmed.value == pid:
+                                note.update(sameProcess=True, ownWindow={"hwnd": str(current), "pid": pid, "thread": thread,
+                                    "class": kind.value if length else None, "bounds": {"x": rect.left, "y": rect.top,
+                                    "width": rect.right - rect.left, "height": rect.bottom - rect.top}})
+                        elif thread and owner.value:
+                            note["sameProcess"] = False
+                    except Exception:
+                        pass  # A disappearing window cannot replace the original refusal.
+                    try:
+                        refusal.add_note("MOUSE_665_REFUSED_OVERLAP " + json.dumps(note, separators=(",", ":")))
+                    except Exception:
+                        pass
+                    raise refusal
         current = api.GetWindow(current, 2)
     if state() != before:
         raise RuntimeError("Windows65 own window changed during passive observation")

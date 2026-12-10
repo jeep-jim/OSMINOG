@@ -1,6 +1,8 @@
 import copy
 import importlib.util
+import json
 from pathlib import Path
+import traceback
 from types import SimpleNamespace
 import unittest
 
@@ -105,6 +107,53 @@ class Windows65PassiveCaptureTests(unittest.TestCase):
             change(fixture)
             with self.assertRaises(RuntimeError):
                 fixture.run()
+
+    def test_refused_overlap_survives_in_stderr_with_own_metadata_only(self):
+        for case in ('own', 'foreign', 'reused', 'lookup-error'):
+            with self.subTest(case=case):
+                fixture = NativeFixture()
+                fixture.rectangles[13] = (-194, 7, -191, 9)  # one physical pixel inside the client
+                lookups = []
+
+                def owner(hwnd, pointer):
+                    if hwnd == fixture.hwnd:
+                        pointer._obj.value = fixture.pid
+                        return 1
+                    lookups.append(hwnd)
+                    if case == 'lookup-error':
+                        raise OSError('window disappeared')
+                    foreign = case == 'foreign' or (case == 'reused' and len(lookups) > 1)
+                    pointer._obj.value = 999 if foreign else fixture.pid
+                    return 31
+
+                classes = []
+
+                def window_class(hwnd, output, size):
+                    classes.append(hwnd)
+                    output.value = 'OwnedPopup'
+                    return len(output.value)
+
+                fixture.api.GetWindowThreadProcessId = Function(owner)
+                fixture.api.GetClassNameW = Function(window_class)
+                with self.assertRaises(RuntimeError) as raised:
+                    fixture.run()
+                error = raised.exception
+                self.assertEqual(str(error), 'Visible window above Mouse overlaps the owned capture client')
+                stderr = ''.join(traceback.format_exception(error))
+                self.assertIn('MOUSE_665_REFUSED_OVERLAP ', stderr)
+                note = json.loads(stderr.split('MOUSE_665_REFUSED_OVERLAP ', 1)[1].splitlines()[0])
+                self.assertEqual(note['clientBounds'], fixture.bounds)
+                self.assertEqual(note['overlap'], {'x': -192, 'y': 8, 'width': 1, 'height': 1})
+                self.assertEqual(note['aboveIndex'], 2)
+                self.assertIs(note['sameProcess'], {'own': True, 'foreign': False}.get(case))
+                if case == 'own':
+                    self.assertEqual(note['ownWindow'], {'hwnd': '13', 'pid': 42, 'thread': 31,
+                        'class': 'OwnedPopup', 'bounds': {'x': -194, 'y': 7, 'width': 3, 'height': 2}})
+                else:
+                    self.assertNotIn('ownWindow', note)
+                    self.assertNotIn('OwnedPopup', stderr)
+                if case in ('foreign', 'lookup-error'):
+                    self.assertEqual(classes, [])
 
     def test_changed_missing_or_cyclic_z_order_never_becomes_complete_observation(self):
         missing = NativeFixture()

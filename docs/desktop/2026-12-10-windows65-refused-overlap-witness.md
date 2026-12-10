@@ -1,0 +1,9 @@
+# Windows 6.0.65 — preserve the reason for a refused client capture
+
+[Diagnostic run 48504956185, attempt 1](https://github.com/jeep-jim/OSMINOG/actions/runs/48504956185) used execution 2269cee1e25b0ce326b518aba28c2b7cfdcaf40c and runtime e901853f40005e1a46c32e88adbea419107d17fb. Evidence artifact 16382762488 (ZIP SHA-256 20099b406ac2db002d51041d8a9f627e3aefe08a1cfdada2f5d144e8ecbdf12c) records four positive and three negative native menu rows passed. The disabled shortcut left requests 11, captures 25 and serial 4 unchanged.
+
+The same WRITE failed in room-capacity growth-1 following the #new-tab click at (60, 24). The first requested image was not saved. The observer refused a visible rectangle above the Mouse client, without recording its identity or geometry. The later shell-only failure image was taken after fixture cleanup. It cannot identify the overlapping window or which of the two observation boundaries failed.
+
+Keep every original visibility, ownership, time, Z-order and rectangle check. After the overlap predicate has already rejected the capture, add a bounded exception note to the same RuntimeError message. It carries the sampled client rectangle, clipped intersection, one-based Z-order position and same-process status (null when indeterminate). Only the Mouse process may emit window bounds, HWND, PID, UI thread ID and class, with a second PID/thread check after the class lookup. No title, window content, further capture, input, retry or new success path. An unavailable lookup or note cannot turn refusal into acceptance. Python 3.12 prints the note in stderr already preserved by the installed capture caller.
+
+The existing passive capture suite exercises the production observer with a one-pixel intersection, including own, foreign, changed-owner and lookup-error cases. This is diagnostic evidence only. It does not fix or identify the original overlap, validate a release, or change the native acceptance criteria.
