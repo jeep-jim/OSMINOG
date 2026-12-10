@@ -758,3 +758,7 @@ Diagnostic 929c4a6844f5d3cc1de48cae855e2186234d9b87 [00849040,ecaa] [48517196645
 ## 929c4a68 refusal: post-paste selection not collapsed
 
 48517196645/1 failed before capacity on dark #nested-message. Original notebook-write c23c7505d07175776305eec5c9170a3708f5934814334226302cbffa85c426e4 shows trusted A and V keydowns both 1796895913503; input full sample collapsed10/10 at 1796895913505, selectionchange0..10 at +3ms and still full selection at final read, no proposal IPC after guest focus. input-correction.js propose explicitly requires collapsed caret. In driver paste() the Select All predicate is already true before an empty field receives Ctrl+A (0==0); its synchronous testKey posting does not prove completion. Preserve real Select All and paste, require actual focused-target key delivery before paste within the existing predicate/budget, maintain no retries or synthetic cursor resets. No claim of specific async IPC cause absent on wire. Existing sole Windows author owns fix on 008490; no competing implementation here.
+
+## Select-all ordering 1035fdee verified in scope
+
+Confirmed direct child 1035fdeeea4610b86bcb10a9b95f14b8c9c0858b of 00849040, 5512→5513 leaves, only producer, existing test and doc. Same trusted user input, native room, capture and publication gates. Approved for the single isolated installed diagnostic under current owner. Canonical remains 588f0e44 until evidence. Mac publisher preflight and prepare passed, fresh-macos in progress.
