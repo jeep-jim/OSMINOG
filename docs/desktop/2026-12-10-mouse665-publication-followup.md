@@ -1,0 +1,23 @@
+# Mouse65: actual publication follow-up, 10 December 2026
+
+Mac65 and Windows65 are not yet published. This note records actual failures and separately labelled diagnostic work. Existing account, profile, capture-ownership and publication gates remain required.
+
+## Mac Source 50 and publisher
+
+Source 50 `a17c01d189f224f6962c79e08911eda2572162b6`, [run 48459911048/1](https://github.com/jeep-jim/OSMINOG/actions/runs/48459911048), completed all three jobs successfully. The read-only freezer `24d7ef507ae1727b11a94c7ec82cceb069fb0896`, [run 48465235686/1](https://github.com/jeep-jim/OSMINOG/actions/runs/48465235686), independently accepted its originals. Exact accepted pin:133312 bytes, SHA-256 `20c2c291a77b864acabd8e7799f8716cb2a4aae1c4bba10a1ba2e0ad9bac8c84`.
+
+Publisher `971ff15848fa8027989c29bb901b786b44943c89`, [run 48466452394/1](https://github.com/jeep-jim/OSMINOG-Releases/actions/runs/48466452394), passed preflight/prepare and fresh avatar, notebook/pipette and documents. Fresh owner verification failed; publish and website were skipped. Its original native artifact 16365082206 is 30317323 bytes, SHA-256 `d1f0e5b099c0183a4b1f3eafb0b17ffd31b77c2afee885350d3690f73f46de50`. The same DMG is 135939250 bytes, SHA-256 `bc9ef3d04d706967bd64179d1a7271ec8f54a0eda89321b02226912783111f5d`.
+
+The owner write/read, fullscreen, gestures and workspace receipts passed. The final reader rejected the staged-conflict request chronology: client PUT 1796875549982–1796875549991; accepted server PUT 200 was recorded at1796875549992; revision GET 1796875550004 and sync GET 1796875550009 occurred within polling 1796875549991–1796875550016. The existing fixture records its timestamp in the asynchronous response finish listener, so the real accepted PUT fell 1 ms outside the client interval. The original log does not contain an earlier response or arrival timestamp and must remain unmodified.
+
+A narrow fixture correction is being prepared: record responseAt/responseStatus immediately before the original response end, after actual dispatch; retain the existing actual finish at/status and emit ledger rows only on finish. Schema2 readers must require consistent response/finish facts and retain actual accepted PUT 200 and subsequent production polls. Legacy schema 1 validation stays unchanged. The signed64 consumer also requires explicit schema 2 compatibility. No product service or app behavior is being changed for this timing correction. No successor Mac source has yet been activated by this follow-up.
+
+## Windows26 failure and two distinct diagnostic paths
+
+Source 26 `e3d35cbab7c480c22a08990b912f2478db7d4ed8`, [run 48462867276/1](https://github.com/jeep-jim/OSMINOG/actions/runs/48462867276), passed both actual56 upgrade paths, all retained sections including the corrected637 reader/account checks, and avatar. It failed the first notebook native-menu observation before a reference frame or screenshot input. The unchanged observer rejected another visible overlapping window but did not retain that HWND identity. Original verification artifact 16364856192 is 155748748 bytes, SHA-256 `dc5e07e1b2588e791c130a40c69f0909b8f3ebc68f0f822069f51e4b3b12a759`,1252 members. The original failed EXE was not uploaded; its known package hash is not a substitute for missing installer bytes.
+
+Concurrent canonical work advanced Windows to Source 27 `0606f3858cf68d446615821df8556c11fcd593e2`, [source run 48470536329/1](https://github.com/jeep-jim/OSMINOG/actions/runs/48470536329), plus notebook diagnostic48470536464. Preserve those changes; see [the Windows handoff](2026-12-10-mouse665-windows-source26.md).
+
+Separately, the reviewed diagnostic child26 `20a04852da47e560d23eb551b6dfe6f6979325da` on `mouse/diagnostic-windows26-menu-overlap` is running [48470424249/1](https://github.com/jeep-jim/OSMINOG/actions/runs/48470424249). Exactly four CI/diagnostic files change; product paths remain identical to 26. It builds one new explicitly unaccepted installer, uploads it before the single notebook WRITE, and retains at most 16 KiB of actual rejected-window metadata. It captures no window titles and does not relax any ownership/refusal predicate. Source/native acceptance is always false; a successful diagnostic writer would only mean non-reproduction in that isolated run. This diagnostic must not be promoted as a release candidate.
+
+Next Windows acceptance must preserve the current canonical work, resolve the actual overlap using observed evidence, and include the final genuinely published Mac source as an ancestor. Release order remains Mac first, then Windows, through the existing update channels.
