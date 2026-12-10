@@ -1,7 +1,10 @@
 'use strict';
 const test=require('node:test'),assert=require('node:assert/strict'),vm=require('node:vm'),fs=require('node:fs'),path=require('node:path');
-const {registrationExpression,revealExpression,savePromptState,AVATAR_CONTROLS,accountAvatarState,accountAvatarObservation,predecessorAvatarStartup,settleAccountAvatar,failureFrames,startupObserverReceipt,observeStartupFailure}=require('./mouse665-account-upgrade.cjs');
+const {registrationExpression,revealExpression,saveFormPageState,savePromptState,AVATAR_CONTROLS,accountAvatarState,accountAvatarObservation,predecessorAvatarStartup,settleAccountAvatar,failureFrames,startupObserverReceipt,observeStartupFailure}=require('./mouse665-account-upgrade.cjs');
 require('./mouse665-keychain-consent.test.cjs');
+const {EventEmitter}=require('node:events');
+const {createPasswordPageTools}=require('../desktop/mouse-password-page.cjs');
+const {PasswordManager}=require('../desktop/mouse-password-manager.cjs');
 
 test('published predecessor registration reads the nested account state without returning credentials',async()=>{
  const payload={password:'fixture-key-123',name:'Owned migration',email:'owned@example.invalid'};
@@ -47,49 +50,84 @@ const subscriptionSource=uiSource.slice(uiSource.indexOf(' const unsubscribe=N.o
 const deferred=()=>{let resolve;const promise=new Promise(done=>{resolve=done;});return{promise,resolve};};
 const flush=async()=>{for(let i=0;i<8;i++)await Promise.resolve();};
 function saveFixture(options={}){
- let clock=0,submitted=false,emitted=false,focused='',vaultReads=0;
- const stateGate=deferred(),showGate=deferred(),listeners=[],pageListeners=new Map(),clicks=[],waits=[],report={};
- const origin='http://127.0.0.1:49152',username='owned-website-user',secret='fixture-secret-never-in-receipts';
- const account={accountId:2,private:false,unlocked:true},prompt={open:false,hidden:false,querySelectorAll:()=>Array(options.inputs||0).fill({}),close(){this.open=false;}},manager={open:false};
+ let clock=0,submitted=false,emitted=false,focused='',vaultReads=0,submitCount=0,credentialInputs=0,manager=null,receivePolicy=null;
+ const stateGate=deferred(),showGate=deferred(),listeners=[],pageListeners=new Map(),windowListeners=new Map(),clicks=[],waits=[],report={},policyQueue=[];
+ const origin='http://127.0.0.1:49152',url=origin+'/fixture/upgrade-login',username='owned-website-user',secret='fixture-secret-never-in-receipts';
+ const account={accountId:2,private:false,unlocked:options.locked!==true,saveWithoutUnlock:true,settings:{offerSave:true,fill:true}};
+ const prompt={open:false,hidden:false,querySelectorAll:()=>Array(options.inputs||0).fill({}),close(){this.open=false;}},managerDialog={open:false};
  const button={hidden:options.buttonHidden===true,disabled:options.buttonDisabled===true,getBoundingClientRect:()=>({width:prompt.open?80:0,height:prompt.open?24:0})};
  const document={querySelector(selector){
-  if(selector==='#password-save-prompt')return prompt;if(selector==='#password-save-now')return button;if(selector==='#mouse-password-dialog')return manager;
-  if(selector==='dialog[open]:not([data-nonmodal])')return manager.open?manager:prompt.open?prompt:null;
+  if(selector==='#password-save-prompt')return prompt;if(selector==='#password-save-now')return button;if(selector==='#mouse-password-dialog')return managerDialog;
+  if(selector==='dialog[open]:not([data-nonmodal])')return managerDialog.open?managerDialog:prompt.open?prompt:null;
   throw Error('Unexpected DOM selector: '+selector);
  }};
+ const add=(map,type,listener)=>{const rows=map.get(type)||[];rows.push(listener);map.set(type,rows);};
  const onPasswords=callback=>{listeners.push(callback);return()=>{const index=listeners.indexOf(callback);if(index>=0)listeners.splice(index,1);};};
- const shellContext=vm.createContext({document,doc:document,prompt,dialog:manager,N:{passwords:async action=>{assert.equal(action,'state');return stateGate.promise;},onPasswords},
-  show:async value=>{await showGate.promise;value.open=true;manager.open=options.managerOpen===true;},render(){},status(){},tr:ru=>ru,
-  MouseNative:{onPasswords,browser:async()=>true},MouseTest:{model:{tree:{id:'p1'},slots:{},active:'p1',classicTabId:null,focusPane:null,focusAI:false,aiOpen:false},openPage:async()=>({id:'owned-login-tab'}),renderTree(){},applySide(){},requestLayout(){},save:async()=>true},MouseFlush:async()=>true});
+ const pageDocument={readyState:'complete',activeElement:null,
+  get visibilityState(){return clock>=(options.visibleAt??0)?'visible':'hidden';},
+  hasFocus(){return options.focused!==false&&!!this.activeElement&&this.visibilityState==='visible';},
+  addEventListener:(type,listener)=>add(pageListeners,type,listener),removeEventListener(){},
+  getElementById:id=>fields[id]||null,querySelector:selector=>fields[selector.slice(1)]||null,
+  elementFromPoint:(x,y)=>options.covered?{}:Object.values(fields).find(e=>{const r=e.getBoundingClientRect();return x>=r.x&&x<r.x+r.width&&y>=r.y&&y<r.y+r.height;})||null
+ };
+ const form={id:'owned65-form',action:url,querySelectorAll:()=>[fields['owned65-user'],fields['owned65-password']],closest:()=>form};
+ const fields={};for(const [index,id]of ['owned65-user','owned65-password','owned65-submit'].entries()){
+  fields[id]={id,localName:index===2?'button':'input',type:index===0?'text':index===1?'password':'submit',
+   autocomplete:index===0?'username':index===1?'current-password':'',name:id,value:'',textContent:index===2?'Sign in':'',
+   isConnected:true,disabled:false,hidden:false,readOnly:false,form,closest:selector=>selector==='form'?form:fields[id],contains:value=>value===fields[id],
+   getBoundingClientRect:()=>({x:20,y:20+index*50,width:200,height:32})};
+ }
+ const passwordContext=()=>manager?manager.context():{origin:focused&&clock>=(options.policyAt??0)?origin:'',hasForm:!!focused&&clock>=(options.policyAt??0)};
+ const model={tree:{id:'p1'},slots:{},active:'p1',classicTabId:null,focusPane:null,focusAI:false,aiOpen:false};
+ const shellContext=vm.createContext({document,doc:document,prompt,dialog:managerDialog,N:{passwords:async action=>{assert.equal(action,'state');return stateGate.promise;},onPasswords},
+  show:async value=>{await showGate.promise;value.open=true;managerDialog.open=options.managerOpen===true;},render(){},status(){},tr:ru=>ru,
+  MouseNative:{onPasswords,browser:async()=>true,passwords:async action=>{assert.equal(action,'state');return manager?manager.call('state'):{context:passwordContext()};}},
+  MouseTest:{model,openPage:async()=>{model.classicTabId='owned-login-tab';return{id:'owned-login-tab'};},renderTree(){},applySide(){},requestLayout(){},save:async()=>true},MouseFlush:async()=>true});
  vm.runInContext('let promptSequence=0,disposed=false,offer=null,state=null;'+presentOfferSource+subscriptionSource,shellContext);
- const pageContext=vm.createContext({document:{addEventListener(type,listener){const rows=pageListeners.get(type)||[];rows.push(listener);pageListeners.set(type,rows);}}});
- const emitPage=(type,id)=>{for(const callback of pageListeners.get(type)||[])callback({type,target:{id},isTrusted:true});};
+ const pageWindow={innerWidth:1000,innerHeight:800,location:{href:url,origin},crypto:{randomUUID:()=> 'owned-fixture-document'},
+  setTimeout:()=>0,getComputedStyle:()=>({visibility:'visible',display:'block'}),
+  addEventListener:(type,listener)=>add(windowListeners,type,listener),removeEventListener(){}};
+ const pageContext=vm.createContext({document:pageDocument,window:pageWindow,location:pageWindow.location,performance:{timeOrigin:1}});
+ const emitPage=(type,id)=>{const event={type,target:fields[id]||form,isTrusted:options.untrustedInput!==true};for(const callback of [...(pageListeners.get(type)||[])])callback(event);};
+ if(options.realManager){
+  const wc=Object.assign(new EventEmitter(),{id:31,mainFrame:{url},getURL:()=>url,isDestroyed:()=>false});
+  const tab={id:'owned-login-tab',project:'owned-project',get visible(){return clock>=(options.nativeVisibleAt??options.visibleAt??0);}};
+  const win=Object.assign(new EventEmitter(),{isDestroyed:()=>false,webContents:{isDestroyed:()=>false,send:(channel,value)=>{assert.equal(channel,'mouse:password-event');for(const listener of [...listeners])listener(value);}}});
+  const ipcMain=Object.assign(new EventEmitter(),{handle(){},removeHandler(){}});
+  wc.send=(channel,value)=>{assert.equal(channel,'mouse:password-policy');policyQueue.push(value);};
+  manager=new PasswordManager({vault:{status:async()=>({...account}),state:()=>({...account})},win,browser:{project:'owned-project',disposed:false},
+   ipcMain,trusted(){},now:()=>clock,setTimer:()=>({unref(){}}),clearTimer(){}});
+  manager.track(wc,tab);
+  createPasswordPageTools().listen({document:pageDocument,window:pageWindow,
+   send:(channel,value)=>{if(options.wrongNonce&&channel!=='mouse:password-page-ready')value={...value,nonce:'foreign-nonce'};ipcMain.emit(channel,{sender:wc,senderFrame:wc.mainFrame},value);},
+   subscribe:callback=>{receivePolicy=callback;return()=>{};}});
+ }
  const advance=async()=>{
-  if(submitted&&!emitted&&clock>=(options.offerAt??0)){emitted=true;for(const listener of [...listeners])listener({kind:'save',id:'owned-form-candidate',origin,username,accountLoginRequired:false});}
+  if(clock>=(options.policyAt??0)&&receivePolicy)while(policyQueue.length)receivePolicy('policy',policyQueue.shift());
+  if(!manager&&submitted&&!emitted&&clock>=(options.offerAt??0)){emitted=true;for(const listener of [...listeners])listener({kind:'save',id:'owned-form-candidate',origin,username,accountLoginRequired:false});}
   if(clock>=(options.stateAt??100))stateGate.resolve(account);if(clock>=(options.showAt??200))showGate.resolve();await flush();
  };
- const realUntil=vm.runInNewContext('('+untilSource+')',{Date:{now:()=>clock},sleep:async ms=>{assert.equal(ms,100);clock+=ms;await advance();}});
- const shell={},pageClient={close(){},async send(method){assert.equal(method,'Input.insertText');emitPage('input',focused);}};
- const context=vm.createContext({assert,report,origin,live:{shell},savePromptState,
-  vault:async()=>({unlocked:++vaultReads===1?(options.beforeUnlocked??true):(options.afterUnlocked??true),saveWithoutUnlock:true}),
+ const realUntil=vm.runInNewContext('('+untilSource+')',{Date:{now:()=>clock},sleep:async ms=>{assert.ok(ms>0&&ms<=100);clock+=ms;await advance();}});
+ const shell={},pageClient={close(){},async send(method,args){assert.equal(method,'Input.insertText');credentialInputs++;fields[focused].value+=args.text;emitPage('input',focused);}};
+ const context=vm.createContext({assert,report,origin,live:{shell},savePromptState,saveFormPageState,Date:{now:()=>clock},
+  vault:async()=>({unlocked:++vaultReads===1?(options.beforeUnlocked??account.unlocked):(options.afterUnlocked??account.unlocked),saveWithoutUnlock:true,context:passwordContext()}),
   evaluate:async(client,expression)=>vm.runInContext(expression,client===shell?shellContext:pageContext),
-  page:async()=>({client:pageClient}),save:async()=>{},
-  until:async(read,label,ms)=>{waits.push({label,ms:ms??20000,startedAt:clock});return realUntil(read,label,ms);},
+  page:async()=>({client:pageClient,targetId:'owned-page-target'}),save:async()=>{},
+  until:async(read,label,ms,deadline)=>{waits.push({label,ms:ms??20000,deadline,startedAt:clock});return realUntil(read,label,ms,deadline);},
   click:async(client,selector)=>{
    if(client===shell){assert.equal(selector,'#password-save-now');assert.equal(prompt.open,true);assert.equal(button.disabled,false);clicks.push(clock);prompt.open=false;return;}
-   if(selector==='#owned65-submit'){emitPage('submit','owned65-form');submitted=true;await advance();}else focused=selector.slice(1);
+   if(selector==='#owned65-submit'){submitCount++;emitPage('submit','owned65-form');submitted=true;await advance();}
+   else{focused=selector.slice(1);pageDocument.activeElement=fields[focused];emitPage('focusin',focused);await advance();}
   }});
- let body=saveFormSource;
+ let body=options.driverBody||saveFormSource;
  if(options.source9){
   const begin=body.indexOf('   // The main-owned candidate event'),end=body.indexOf('   // The existing Save button');assert.ok(begin>=0&&end>begin);
-  // Exact Source9 readiness ordering: event, then a separate immediate dialog read.
   body=body.slice(0,begin)+`   const offer=await until(()=>evaluate(live.shell,'globalThis.__mouse665SaveOffer'),'real page save candidate');
-   const events=await evaluate(entry.client,'globalThis.__mouse665Input');
    const prompt=await evaluate(live.shell,'(()=>{const d=document.querySelector("#password-save-prompt");return{open:!!d?.open,inputs:d?.querySelectorAll("input").length,managerOpen:document.querySelector("#mouse-password-dialog")?.open===true};})()');assert.equal(prompt.open,true);
 `+body.slice(end);
  }
  const run=vm.runInContext(body+'\n saveForm;',context);
- return{run:()=>run(username,secret,false),report,clicks,waits,get now(){return clock;},secret};
+ return{run:()=>run(username,secret,options.locked===true),report,clicks,waits,manager,get now(){return clock;},get submits(){return submitCount;},get inputs(){return credentialInputs;},secret};
 }
 
 test('Source9 immediate dialog assertion rejects a still-pending shipped renderer offer',async()=>{
@@ -99,19 +137,19 @@ test('Source9 immediate dialog assertion rejects a still-pending shipped rendere
 test('the actual save caller waits through shipped renderer state and overlay work before clicking',async()=>{
  const fixed=saveFixture();const result=await fixed.run();assert.deepEqual(fixed.clicks,[200]);assert.equal(result.saved,true);
  assert.deepEqual(JSON.parse(JSON.stringify(result.prompt)),{open:true,inputs:0,managerOpen:false});
- assert.equal(fixed.waits.length,2,'one candidate/readiness wait, then the existing save acknowledgement');assert.equal(fixed.waits[0].ms,20000);
+ assert.equal(fixed.waits.length,5,'three input readiness waits share the candidate deadline, followed by the existing save acknowledgement');assert.ok(fixed.waits.slice(0,4).every(row=>row.ms===20000&&row.deadline===20000));
  assert.equal(fixed.report.saveFormObservation.candidateReceived,true);assert.equal(fixed.report.saveFormObservation.saveReady,true);
  assert.equal(JSON.stringify(fixed.report).includes(fixed.secret),false);
 });
 
 test('a late candidate does not grant a second deadline for its asynchronous prompt',async()=>{
  const f=saveFixture({offerAt:19900,stateAt:19900,showAt:20100});await assert.rejects(f.run(),/real page save candidate and actual visible dialog/);
- assert.equal(f.now,20000);assert.equal(f.waits.length,1);assert.deepEqual(f.clicks,[]);assert.equal(f.report.saveFormObservation.candidateReceived,true);assert.equal(f.report.saveFormObservation.prompt.open,false);
+ assert.equal(f.now,20000);assert.equal(f.waits.length,4);assert.deepEqual(f.clicks,[]);assert.equal(f.report.saveFormObservation.candidateReceived,true);assert.equal(f.report.saveFormObservation.prompt.open,false);
 });
 
 test('missing overlay completion or an unavailable Save control expires without clicking',async()=>{
  for(const options of [{showAt:Infinity},{buttonHidden:true},{buttonDisabled:true}]){
-  const f=saveFixture(options);await assert.rejects(f.run(),/real page save candidate and actual visible dialog/);assert.equal(f.now,20000);assert.equal(f.waits.length,1);assert.deepEqual(f.clicks,[]);
+  const f=saveFixture(options);await assert.rejects(f.run(),/real page save candidate and actual visible dialog/);assert.equal(f.now,20000);assert.equal(f.waits.length,4);assert.deepEqual(f.clicks,[]);
  }
 });
 
@@ -125,6 +163,34 @@ test('before and after unlock mismatches retain distinguishable sanitized diagno
  const before=saveFixture({beforeUnlocked:false});await assert.rejects(before.run(),/starts with the expected vault unlock state/);assert.equal(before.report.saveFormObservation.stage,'vault-before');assert.deepEqual(before.clicks,[]);
  const after=saveFixture({afterUnlocked:false});await assert.rejects(after.run(),/preserves the vault unlock state/);assert.equal(after.report.saveFormObservation.stage,'vault-after');assert.equal(after.report.saveFormObservation.unlockedAfter,false);
  for(const f of [before,after])assert.equal(JSON.stringify(f.report).includes(f.secret),false);
+});
+
+
+test('actual driver waits for visible native ownership and real password policy before one locked save submit',async()=>{
+ const f=saveFixture({realManager:true,locked:true,visibleAt:300,nativeVisibleAt:300,policyAt:500});
+ const result=await f.run();assert.equal(result.saved,true);assert.equal(f.submits,1);assert.equal(f.inputs,2);
+ assert.equal(f.manager.pending.size,1,'Only the actual PasswordPage to PasswordManager submit creates a candidate');
+ assert.equal(f.report.saveFormObservation.focusContext.origin,'http://127.0.0.1:49152');assert.equal(f.report.saveFormObservation.focusContext.hasForm,true);
+ assert.ok(f.waits.slice(0,4).every(row=>row.deadline===20000));assert.ok(f.now>=500&&f.now<20000);
+ assert.equal(f.report.saveFormObservation.events.filter(e=>e.type==='submit'&&e.trusted).length,1);
+ assert.equal(JSON.stringify(f.report).includes(f.secret),false);
+});
+
+test('hidden, unfocused, foreign-nonce and unavailable policy forms expire before credentials or submit',async()=>{
+ for(const options of [{visibleAt:Infinity},{nativeVisibleAt:Infinity},{policyAt:Infinity},{focused:false},{covered:true},{wrongNonce:true}]){
+  const f=saveFixture({realManager:true,locked:true,...options});
+  await assert.rejects(f.run(),/actual visible owned login form|trusted owned form focus accepted by password manager/);
+  assert.equal(f.now,20000);assert.equal(f.inputs,0);assert.equal(f.submits,0);assert.equal(f.manager.pending.size,0);assert.deepEqual(f.clicks,[]);
+  assert.equal(JSON.stringify(f.report).includes(f.secret),false);
+ }
+});
+
+test('missing candidate preserves the real input witness without starting a second prompt budget',async()=>{
+ const f=saveFixture({offerAt:Infinity,visibleAt:300,policyAt:500});
+ await assert.rejects(f.run(),/real page save candidate and actual visible dialog/);
+ assert.equal(f.now,20000);assert.equal(f.inputs,2);assert.equal(f.submits,1);assert.equal(f.report.saveFormObservation.candidateReceived,false);
+ assert.equal(f.report.saveFormObservation.events.filter(e=>e.type==='submit'&&e.trusted).length,1);
+ assert.ok(f.waits.every(row=>row.deadline===20000));assert.deepEqual(f.clicks,[]);assert.equal(JSON.stringify(f.report).includes(f.secret),false);
 });
 
 const settingsSource=fs.readFileSync(path.join(__dirname,'../desktop/mouse/settings-panel.js'),'utf8');

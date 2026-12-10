@@ -49,11 +49,14 @@ static napi_value pickColor(napi_env env,napi_callback_info){
  }
  // Keep the request and sampler alive through AppKit's callback return. The
  // next main-queue turn releases request ownership and only then queues JS
- // delivery. The separate window cache may continue to retain this instance.
+ // delivery. Only a successful selection keeps the separate window cache.
  // This ordering does not claim that the system's visible loupe has vanished.
  void(^finish)(MouseColorSample*)=^(MouseColorSample* sample){
   if(request->finishScheduled){delete sample;return;}request->finishScheduled=true;
   dispatch_async(dispatch_get_main_queue(),^{
+   // A cancelled or failed interaction must not retain its instance for reuse.
+   // Never clear a cache that has since been rebound to another sampler.
+   if((sample->cancelled||sample->failed)&&mouseCachedColorSampler==sampler)clearMouseColorSamplerCache(sample->failed?"request-failed":"request-cancelled");
    if(mouseActiveColorSampler==sampler){mouseActiveColorSampler=nil;mouseColorSamplerActive=NO;}
    sampler=nil; // Break callback ownership only after its AppKit invocation returned.
    if(observeLifetime&&mouseColorSamplerLifetime.requestSerial==serial)mouseColorSamplerLifetime.releaseTurnReached=true;

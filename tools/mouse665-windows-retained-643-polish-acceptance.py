@@ -161,16 +161,27 @@ def windows_active_tab_paint(value, active):
     need(neighbours and all(tab.get('active') is False and tab.get('id') != active.get('id')
                            and tab.get('image') == 'none' and tab.get('opacity') == '1' for tab in neighbours),
          'current active tab has no distinct opaque-element inactive neighbour')
-    expected = (*panel[:3], panel[3] * (.5 if value.get('mode') == 'square' else 1))
+    # The actual toolbar uses Appearance's legacy rgba(..., 0.96). Blink152
+    # parses its alpha as an 8-bit value before color-mix: 245/255 * .5,
+    # not the rounded legacy CSSOM spelling .96 * .5. Modern color(srgb)
+    # inputs retain their float alpha. No comparison tolerance is widened.
+    alpha = panel[3]
+    if value.get('mode') == 'square' and palette['panel'].startswith(('rgb(', 'rgba(')):
+        alpha = math.floor(alpha * 255 + .5) / 255
+    expected = (*panel[:3], alpha * (.5 if value.get('mode') == 'square' else 1))
     for neighbour in neighbours:
         need(same_rgba(computed_rgba(neighbour.get('background')), expected)
              and same_rgba(computed_rgba(neighbour.get('color')), ink),
              'inactive neighbour differs from the actual toolbar-local surface or ink')
+    # Blink152 omits 180deg. It omits the default sRGB interpolation only
+    # when both stops are legacy colors. A modern color(srgb ...) stop without
+    # an explicit interpolation space defaults to OKLab and must fail here.
     match = re.fullmatch(
-        r'linear-gradient\((?:180deg )?in srgb, (.+) 50%, rgba\(0, 0, 0, 0\) calc\(100% - 1px\)\)',
+        r'linear-gradient\(((?:180deg )?in srgb, )?(.+) 50%, rgba\(0, 0, 0, 0\) calc\(100% - 1px\)\)',
         active.get('image') or '')
-    need(match is not None, 'current active tab does not have its exact two-stop downward sRGB fade')
-    observed = computed_rgba(match[1])
+    need(match is not None and (match[1] is not None or re.fullmatch(r'rgba?\([^()]*\)', match[2]) is not None),
+         'current active tab does not have its exact two-stop downward sRGB fade')
+    observed = computed_rgba(match[2])
     need(same_rgba(observed, expected) and all(same_rgba(observed, computed_rgba(tab['background'])) for tab in neighbours),
          'current active tab surface differs from its actual inactive neighbour')
 
