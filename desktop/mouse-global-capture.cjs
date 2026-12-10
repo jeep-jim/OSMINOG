@@ -14,6 +14,7 @@ class GlobalCapture {
   this.dir=entryDirectory;this.test=test;this.enabled=true;this.registered=false;this.busy=false;
   this.editor=null;this.pending=null;this.lastError='';this.captureCount=0;this.requests=0;this.sessionSerial=0;this.activeSession=0;
   this.nativePriority=null;this.buttonRegion={};this.initialized=false;this.disposed=false;this.shortcutSuspended=false;this.registrationError='';
+  this.windowsMenuScope=false;this.windowsShortcutUpdating=false;this.windowsShortcutDirty=false;this.windowsShortcutRetry=false;this.windowsShortcutGeneration=0;
   this.editorEntry=pathToFileURL(path.join(this.dir,'mouse/capture-global.html')).href;
  }
  async init() {
@@ -50,15 +51,17 @@ class GlobalCapture {
  nativeStatus(){try{return this.nativeCapture?.status()||{};}catch{return{};}}
  installNativePriority(native){
   if(this.disposed||!(this.isMac||this.isWindows)||this.nativePriority)return;
-  const adapter=native||(this.isWindows?require('./mouse-windows-capture-priority.cjs').createWindowsCapturePriority({native:require('./mouse-platform.node'),Menu:this.e.Menu,window:this.main}):require('./mouse-native-menu.node'));
-  adapter.capturePriorityInstall(value=>{
+  const adapter=native||(this.isWindows?require('./mouse-windows-capture-priority.cjs').createWindowsCapturePriority({native:require('./mouse-platform.node'),Menu:this.e.Menu,window:this.main,onMenuScope:active=>this.windowsMenuScopeChanged(active)}):require('./mouse-native-menu.node'));
+  if(this.isWindows)this.nativePriority=adapter;
+  try{adapter.capturePriorityInstall(value=>{
    if(this.disposed||this.nativePriority!==adapter)return;
    if(this.isMac&&value?.kind==='shortcut-state'){this.applyNativeShortcutState(adapter.capturePriorityState());this.publish();return;}
    if(this.isMac&&value?.kind==='global-shortcut'){if(this.enabled)void this.request();return;}
    if(!value||!Number.isSafeInteger(value.serial)||value.serial<1)return;
    if(!value.owned||!value.tracking||this.busy||this.editor&&!this.editor.isDestroyed()){adapter.capturePriorityFinish(value.serial,false);return;}
    void this.request(false,value);
-  });
+  });}catch(error){if(this.isWindows&&this.nativePriority===adapter)this.nativePriority=null;throw error;}
+  if(this.isWindows&&(this.disposed||this.nativePriority!==adapter))return;
   this.nativePriority=adapter;this.configureNativePriority(this.buttonRegion);this.configureNativeBusy();if(this.isMac&&this.initialized)this.register();
  }
  applyNativeShortcutState(value){
@@ -73,13 +76,54 @@ class GlobalCapture {
   if(keys.some(key=>!names.includes(key))||keys.length!==0&&(keys.length!==names.length||names.some(key=>!Number.isFinite(value[key]))))throw Error('Invalid screenshot button region');
   if(keys.length&&!(value.x>=0&&value.y>=0&&value.width>=4&&value.height>=4&&value.width<=160&&value.height<=160&&value.viewportWidth>=100&&value.viewportHeight>=100&&value.x+value.width<=value.viewportWidth+1&&value.y+value.height<=value.viewportHeight+1&&value.y>=value.viewportHeight-160))throw Error('Invalid screenshot button region');
   this.buttonRegion={...value};if(!this.nativePriority)return;
-  const zoom=this.main.webContents.getZoomFactor();this.nativePriority.capturePriorityConfigure(Object.fromEntries(names.map(key=>[key,(value[key]||0)*zoom])),this.registered||this.isMac&&this.shortcutSuspended);
+  const zoom=this.main.webContents.getZoomFactor();this.nativePriority.capturePriorityConfigure(Object.fromEntries(names.map(key=>[key,(value[key]||0)*zoom])),this.isWindows?this.enabled&&(this.registered||this.shortcutSuspended):this.registered||this.isMac&&this.shortcutSuspended);
  }
  finishNativePriority(serial,captured){if(this.nativePriority)this.nativePriority.capturePriorityFinish(serial,captured);}
  configureNativeBusy(){this.nativePriority?.capturePriorityBusy(this.busy||!!(this.editor&&!this.editor.isDestroyed()));}
  permission(){if(!this.isMac)return 'not-required';if(this.nativeStatus().granted)return 'granted';return this.e.systemPreferences.getMediaAccessStatus('screen');}
  state(){return{enabled:this.enabled,registered:this.registered,shortcutSuspended:this.shortcutSuspended,shortcut:this.shortcut,platform:this.platform,permission:this.permission(),error:this.lastError,runningOnly:true,pickerAvailable:!!this.nativeStatus().pickerAvailable,applicationPath:this.app.getPath?.('exe')||''};}
  publish(){if(!this.main.isDestroyed())this.main.webContents.send('mouse:global-capture-state',this.state());}
+ windowsMenuScopeChanged(active){
+  if(!this.isWindows||this.disposed||this.windowsMenuScope===(active===true))return;
+  this.windowsMenuScope=active===true;this.reconcileWindowsShortcut(false);
+ }
+ reconcileWindowsShortcut(retry){
+  if(!this.isWindows||this.disposed)return;
+  this.windowsShortcutRetry=this.windowsShortcutRetry||retry;this.windowsShortcutDirty=true;if(this.windowsShortcutUpdating)return;
+  this.windowsShortcutUpdating=true;let error=this.registrationError;
+  const unavailable='Ctrl+Alt+S занято другим приложением или недоступно. Освободите сочетание либо нажмите «Снять экран сейчас» в настройках Mouse Browser.';
+  const releaseError='Не удалось временно отключить Ctrl+Alt+S. Повторите переключение сочетания в настройках.';
+  const acquire=()=>{
+   const generation=++this.windowsShortcutGeneration;let okay=false;
+   try{okay=this.e.globalShortcut.register(this.shortcut,()=>{if(!this.disposed&&this.enabled&&this.registered&&!this.windowsMenuScope&&!this.windowsShortcutUpdating&&generation===this.windowsShortcutGeneration)void this.request();})===true;}catch{}
+   if(this.disposed){if(okay)try{this.e.globalShortcut.unregister(this.shortcut);}catch{}this.registered=false;this.shortcutSuspended=false;return;}
+   this.registered=okay;error=okay?'':unavailable;
+  };
+  const release=()=>{
+   try{this.e.globalShortcut.unregister(this.shortcut);const present=this.e.globalShortcut.isRegistered(this.shortcut);if(typeof present!=='boolean')throw Error('Shortcut registration state unavailable');this.registered=present;}
+   catch{error=releaseError;return false;}
+   if(this.registered){error=releaseError;return false;}
+   this.windowsShortcutGeneration++;error='';return true;
+  };
+  try{
+   while(this.windowsShortcutDirty&&!this.disposed){
+    this.windowsShortcutDirty=false;const requested=this.windowsShortcutRetry;this.windowsShortcutRetry=false;
+    if(!this.enabled){if(this.registered)release();else error='';this.shortcutSuspended=false;}
+    else if(this.windowsMenuScope){
+     // Scope notifications cannot turn a previously unavailable global chord
+     // into a local one. Explicit enable/retry first establishes our own lease.
+     if(!this.registered&&!this.shortcutSuspended&&requested)acquire();
+     if(this.disposed)break;
+     if(!this.enabled||!this.windowsMenuScope){this.windowsShortcutDirty=true;continue;}
+     if(this.registered){const released=release();if(this.disposed)break;if(released)this.shortcutSuspended=true;}
+    }else if(this.shortcutSuspended||!this.registered&&requested){acquire();this.shortcutSuspended=false;}
+    else if(this.registered)error='';
+   }
+  }finally{
+   this.windowsShortcutUpdating=false;
+   if(!this.disposed){const previous=this.registrationError;this.registrationError=error;if(error)this.lastError=error;else if(this.lastError===previous)this.lastError='';this.configureNativePriority(this.buttonRegion);this.publish();}
+  }
+ }
  register(){
   if(this.disposed)return;
   if(this.isMac){
@@ -88,6 +132,7 @@ class GlobalCapture {
    if(this.nativePriority){this.applyNativeShortcutState(this.nativePriority.capturePriorityShortcut(this.enabled));this.configureNativePriority(this.buttonRegion);}
    this.publish();return;
   }
+  if(this.isWindows){this.reconcileWindowsShortcut(true);return;}
   if(this.registered)this.e.globalShortcut.unregister(this.shortcut);
   this.registered=false;this.lastError='';
   if(this.enabled){

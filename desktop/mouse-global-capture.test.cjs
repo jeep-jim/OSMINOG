@@ -1,6 +1,7 @@
 'use strict';
 const test=require('node:test'),assert=require('node:assert/strict'),{EventEmitter}=require('node:events');
 const {GlobalCapture,SHORTCUT,WINDOWS_SHORTCUT}=require('./mouse-global-capture.cjs');
+const {createWindowsCapturePriority}=require('./mouse-windows-capture-priority.cjs');
 function fixture({granted='denied',available=true,platform='darwin',installNative=true}={}){
  const app=new EventEmitter(),win=new EventEmitter(),handlers=new Map(),registered=new Map(),events=[],saved={},electronCalls=[],nativeRegistrationCalls=[];
  Object.assign(win,{isDestroyed:()=>false,webContents:{getZoomFactor:()=>1,send:(...args)=>events.push(['state',...args])}});
@@ -71,4 +72,123 @@ test('capture suspension begins before acquisition and ends once on cancellation
 test('a stale editor close cannot release the current capture suspension',()=>{
  const f=fixture();f.service.captureSession(true,7);f.service.captureSession(true,8);f.service.captureSession(false,7);assert.equal(f.service.activeSession,8);f.service.captureSession(false,8);assert.equal(f.service.activeSession,0);
  assert.deepEqual(f.events.filter(event=>event[1]==='mouse:capture-session').map(event=>event[2]),[{id:7,active:true},{id:8,active:true},{id:8,active:false}]);
+});
+
+// Exercise the production service and adapter together at their Electron/N-API
+// boundaries. These state samples do not simulate the Windows input queue.
+function windowsMenuFixture({available=true,occupied=null}={}){
+ const f=fixture({platform:'win32',installNative:false}),win=f.service.main,electron=f.service.e;
+ const hooks=new Map(),active=new Set(),trace=[],callbacks=[],configurations=[],hwnd=Buffer.alloc(8);hwnd.writeBigUInt64LE(328152n);
+ const controls={available,keepRegistered:false,focused:true,destroyed:false,onRegister:null,onUnregister:null,onPopup:null,accepted:true};
+ const state={installed:false,pid:process.pid,windowNumber:328152,threadId:1632,currentThreadId:1632,owned:true,systemMenu:false,systemMenuLive:false,screenAlreadyAllowed:true,menuBeganAt:1};
+ Object.assign(win,{getNativeWindowHandle:()=>hwnd,isFocused:()=>controls.focused,isDestroyed:()=>controls.destroyed,
+  isWindowMessageHooked:message=>hooks.has(message),hookWindowMessage:(message,callback)=>{assert.equal(hooks.has(message),false);hooks.set(message,callback);trace.push(['hook',message]);},
+  unhookWindowMessage:message=>{assert.equal(controls.destroyed,false,'Destroyed BrowserWindow must not be unhooked');hooks.delete(message);trace.push(['unhook',message]);}});
+ if(occupied!==null)hooks.set(occupied,()=>{});
+ electron.globalShortcut={register:(name,callback)=>{trace.push(['register',name]);const okay=controls.available&&!f.registered.has(name);if(okay){f.registered.set(name,callback);callbacks.push(callback);}controls.onRegister?.();return okay;},
+  unregister:name=>{trace.push(['unregister',name]);if(!controls.keepRegistered)f.registered.delete(name);controls.onUnregister?.();},isRegistered:name=>f.registered.has(name)};
+ class Menu extends EventEmitter{
+  popup(options){trace.push(['popup',this]);controls.onPopup?.();this.options=options;this.emit('menu-will-show');return 'actual-popup-return';}
+  closePopup(){trace.push(['close',this]);this.emit('menu-will-close');this.options?.callback?.();}
+ }
+ const original=Menu.prototype.popup;
+ const native={capturePriorityInstall:()=>{state.installed=true;},capturePriorityState:()=>({...state,menuCount:active.size+(state.systemMenu?1:0)}),
+  capturePriorityMenu:(id,open)=>{if(open)active.add(id);else active.delete(id);},capturePriorityConfigure:(_region,enabled)=>{state.shortcutEnabled=enabled;configurations.push(enabled);},
+  capturePriorityBusy:()=>{},capturePriorityClock:()=>1,capturePriorityFinish:(serial,captured)=>{trace.push(['finish',serial,captured]);return{...state,completionAccepted:controls.accepted};},
+  capturePriorityDispose:()=>{state.installed=false;active.clear();}};
+ const adapter=createWindowsCapturePriority({native,Menu,window:win,onMenuScope:active=>f.service.windowsMenuScopeChanged(active)});
+ const message=(id,value=0)=>{const wparam=Buffer.alloc(8);wparam.writeUInt32LE(value);hooks.get(id)?.(wparam,Buffer.alloc(8));};
+ return{...f,win,electron,Menu,original,native,adapter,hooks,active,trace,callbacks,configurations,controls,state,message,
+  install:()=>f.service.installNativePriority(adapter),enable:enabled=>f.handlers.get('mouse:global-capture-admin')({trusted:true},'enable',{enabled})};
+}
+test('Windows own Views popup releases only its global lease before dispatch and restores after the last close',async()=>{
+ const f=windowsMenuFixture();await f.service.init();f.install();f.configurations.length=0;
+ f.registered.set('Control+Shift+X',()=>{});f.service.lastError='An unrelated capture error';
+ f.controls.onPopup=()=>{assert.equal(f.registered.has(WINDOWS_SHORTCUT),false,'Global hotkey must be released before the own popup can receive S');assert.equal(f.service.state().registered,false);assert.equal(f.service.state().shortcutSuspended,true);assert.equal(f.state.shortcutEnabled,true);};
+ try{
+  const first=new f.Menu(),second=new f.Menu();assert.equal(first.popup({window:f.win}),'actual-popup-return');const old=first.options.callback;first.popup({window:f.win});old();assert.equal(f.service.shortcutSuspended,true);second.popup({window:f.win});
+  first.closePopup();assert.equal(f.service.shortcutSuspended,true);assert.equal(f.registered.has(WINDOWS_SHORTCUT),false);
+  second.closePopup();assert.equal(f.registered.has(WINDOWS_SHORTCUT),true);assert.equal(f.service.registered,true);assert.equal(f.service.shortcutSuspended,false);
+  assert.equal(f.registered.has('Control+Shift+X'),true);assert.equal(f.service.lastError,'An unrelated capture error');assert.ok(f.configurations.length>0&&f.configurations.every(Boolean),'No transient native disable while replacing an available route');
+  assert.deepEqual(f.trace.filter(row=>['register','unregister'].includes(row[0])),[['register',WINDOWS_SHORTCUT],['unregister',WINDOWS_SHORTCUT],['register',WINDOWS_SHORTCUT]]);
+ }finally{f.service.dispose();}
+});
+test('Windows exact system-menu initialization suspends before live capture and restores on exit or lost ownership',async()=>{
+ const f=windowsMenuFixture();await f.service.init();f.install();
+ try{
+  f.state.owned=false;f.state.systemMenu=false;f.message(0x0116);assert.equal(f.service.registered,true,'A foreign/untracked native menu cannot take the lease');
+  f.state.systemMenu=true;f.controls.focused=false;f.message(0x0116);assert.equal(f.service.registered,true,'Exact identity alone does not establish current foreground ownership');
+  f.controls.focused=true;for(const key of ['windowNumber','pid','currentThreadId']){const saved=f.state[key];f.state[key]=saved+1;f.message(0x0116);assert.equal(f.service.registered,true,'A mismatched native owner cannot take the lease');f.state[key]=saved;}
+  f.message(0x0116);assert.equal(f.service.registered,false);assert.equal(f.service.shortcutSuspended,true);assert.equal(f.state.systemMenuLive,false);assert.equal(f.state.shortcutEnabled,true);
+  f.state.systemMenu=false;f.message(0x0212);assert.equal(f.service.registered,true);assert.equal(f.service.shortcutSuspended,false);
+  f.state.systemMenu=true;f.message(0x0117);assert.equal(f.service.shortcutSuspended,true);
+  f.state.systemMenu=false;f.controls.focused=false;f.message(0x001c,0);assert.equal(f.service.registered,true);assert.equal(f.service.shortcutSuspended,false);
+  f.controls.focused=true;f.message(0x001c,1);assert.equal(f.service.registered,true);
+ }finally{f.service.dispose();}
+});
+test('Windows menu scope cannot promote an unavailable chord; explicit enable acquires a lease before suspension',async()=>{
+ const f=windowsMenuFixture({available:false});await f.service.init();f.install();
+ try{
+  assert.equal(f.service.registered,false);assert.match(f.service.registrationError,/занято/);const menu=new f.Menu();menu.popup({window:f.win});
+  assert.equal(f.service.shortcutSuspended,false);assert.equal(f.state.shortcutEnabled,false);assert.equal(f.trace.filter(row=>row[0]==='register').length,1);
+  await f.enable(false);assert.equal(f.service.registrationError,'');assert.equal(f.service.lastError,'');
+  f.service.lastError='The current capture failed';await f.enable(false);assert.equal(f.service.lastError,'The current capture failed');
+  f.controls.available=true;await f.enable(true);assert.equal(f.service.registered,false);assert.equal(f.service.shortcutSuspended,true);assert.equal(f.state.shortcutEnabled,true);
+  assert.deepEqual(f.trace.filter(row=>['register','unregister'].includes(row[0])).slice(-2),[['register',WINDOWS_SHORTCUT],['unregister',WINDOWS_SHORTCUT]]);
+  menu.closePopup();assert.equal(f.service.registered,true);assert.equal(f.service.lastError,'The current capture failed');
+ }finally{f.service.dispose();}
+});
+test('Windows failed disable unregister remains truthful and cannot leave native screenshot input enabled',async()=>{
+ const f=windowsMenuFixture();await f.service.init();f.install();let requests=0;f.service.request=async()=>{requests++;};
+ try{
+  f.controls.keepRegistered=true;await f.enable(false);assert.equal(f.registered.has(WINDOWS_SHORTCUT),true);assert.equal(f.service.registered,true);assert.equal(f.service.shortcutSuspended,false);assert.match(f.service.registrationError,/отключить/);
+  assert.equal(f.state.shortcutEnabled,false,'Disabled preference must block local input even if the OS lease could not be released');f.callbacks[0]();assert.equal(requests,0);
+  f.controls.keepRegistered=false;await f.enable(false);assert.equal(f.service.registered,false);assert.equal(f.service.registrationError,'');assert.equal(f.state.shortcutEnabled,false);
+ }finally{f.service.dispose();}
+});
+test('Windows restoration collision reports unavailable and does not invent a suspended local route',async()=>{
+ const f=windowsMenuFixture();await f.service.init();f.install();
+ try{
+  const menu=new f.Menu();menu.popup({window:f.win});f.controls.available=false;menu.closePopup();
+  assert.equal(f.service.registered,false);assert.equal(f.service.shortcutSuspended,false);assert.equal(f.state.shortcutEnabled,false);assert.match(f.service.registrationError,/занято/);
+  const attempts=f.trace.filter(row=>row[0]==='register').length;menu.popup({window:f.win});assert.equal(f.service.shortcutSuspended,false);assert.equal(f.trace.filter(row=>row[0]==='register').length,attempts);menu.closePopup();
+  f.controls.available=true;await f.enable(true);assert.equal(f.service.registered,true);assert.equal(f.service.registrationError,'');
+ }finally{f.service.dispose();}
+});
+test('Windows failed acquisition and stale completion keep the actual own menu and its lease scope',async()=>{
+ const f=windowsMenuFixture();await f.service.init();f.install();
+ try{
+  const menu=new f.Menu();menu.popup({window:f.win});f.service.acquire=async()=>{throw Error('Actual frame unavailable');};
+  await f.service.request(false,{serial:7});assert.equal(f.active.size,1);assert.equal(f.service.registered,false);assert.equal(f.service.shortcutSuspended,true);assert.equal(f.service.lastError,'Actual frame unavailable');
+  f.controls.accepted=false;f.adapter.capturePriorityFinish(6,true);assert.equal(f.active.size,1);assert.equal(f.service.shortcutSuspended,true);
+  menu.closePopup();assert.equal(f.service.registered,true);assert.equal(f.service.lastError,'Actual frame unavailable');
+ }finally{f.service.dispose();}
+});
+test('Windows old global callbacks cannot capture inside a menu, after reacquisition, or after disposal',async()=>{
+ const f=windowsMenuFixture();await f.service.init();f.install();let requests=0;f.service.request=async()=>{requests++;};
+ const before=f.callbacks[0];before();assert.equal(requests,1);const menu=new f.Menu();menu.popup({window:f.win});before();assert.equal(requests,1);
+ menu.closePopup();const current=f.callbacks.at(-1);assert.notEqual(current,before);before();assert.equal(requests,1);current();assert.equal(requests,2);
+ f.service.dispose();current();assert.equal(requests,2);assert.equal(f.registered.has(WINDOWS_SHORTCUT),false);assert.equal(f.hooks.size,0);
+});
+test('Windows synchronous close during suspension cannot dispatch the removed popup or strand its lease',async()=>{
+ const f=windowsMenuFixture();await f.service.init();f.install();
+ try{
+  const menu=new f.Menu();f.controls.onUnregister=()=>{f.controls.onUnregister=null;menu.emit('menu-will-close');};menu.popup({window:f.win});
+  assert.equal(f.trace.filter(row=>row[0]==='popup').length,0);assert.equal(f.service.registered,true);assert.equal(f.service.shortcutSuspended,false);assert.equal(f.active.size,0);
+ }finally{f.service.dispose();}
+});
+test('Windows synchronous disposal during restore or adapter install cannot resurrect registration or an adapter',async()=>{
+ const f=windowsMenuFixture();await f.service.init();f.install();const menu=new f.Menu();menu.popup({window:f.win});
+ f.controls.onRegister=()=>{f.controls.onRegister=null;f.service.dispose();};menu.closePopup();
+ assert.equal(f.service.nativePriority,null);assert.equal(f.service.registered,false);assert.equal(f.service.shortcutSuspended,false);assert.equal(f.registered.has(WINDOWS_SHORTCUT),false);assert.equal(f.hooks.size,0);
+ const g=fixture({platform:'win32',installNative:false});await g.service.init();let configured=0;
+ g.service.installNativePriority({capturePriorityInstall:()=>g.service.dispose(),capturePriorityConfigure:()=>configured++,capturePriorityBusy:()=>{},capturePriorityDispose:()=>{}});
+ assert.equal(g.service.nativePriority,null,'An install result cannot reattach an adapter after service disposal');assert.equal(configured,0);
+});
+test('Windows scope bridge refuses occupied message slots and only removes its own hooks while the owner exists',async()=>{
+ const f=windowsMenuFixture({occupied:0x0117});await f.service.init();const existing=f.hooks.get(0x0117);
+ assert.throws(()=>f.install(),/slot is already in use/);assert.equal(f.hooks.size,1);assert.equal(f.hooks.get(0x0117),existing);assert.equal(f.Menu.prototype.popup,f.original);assert.equal(f.service.nativePriority,null);f.service.dispose();
+ const g=windowsMenuFixture();await g.service.init();g.install();const stale=g.hooks.get(0x0116);const menu=new g.Menu();menu.popup({window:g.win});
+ g.controls.destroyed=true;g.win.emit('closed');assert.equal(g.service.registered,false);assert.equal(g.service.shortcutSuspended,false);assert.equal(g.Menu.prototype.popup,g.original);assert.equal(g.trace.some(row=>row[0]==='unhook'),false);
+ g.state.systemMenu=true;stale(Buffer.alloc(8));assert.equal(g.service.registered,false);assert.equal(g.registered.has(WINDOWS_SHORTCUT),false);
 });
