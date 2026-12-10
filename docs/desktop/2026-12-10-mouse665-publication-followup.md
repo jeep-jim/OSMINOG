@@ -770,3 +770,7 @@ As of 09:59:48 UTC the diagnostic branch still points to 929c. Both single-owner
 ## ACTIVE: Windows diagnostic [48520425950/1](https://github.com/jeep-jim/OSMINOG/actions/runs/48520425950), job 149061423222
 
 Publication root CAS verified 929c→1924bda91659732c71f97570439d2317a127a608 tree 19b5f2b821bc002979ea1c346e1aaa7b84e8b5b1 parents [1035fdee,929c4a68]. Approved manifest ad992271c8e559ad9c7101228b4d4d45d4ef0867; 2 file bytes/tree exactly match independent runtime/repin reviews. Actual run identity verified. No duplicate. windows_release_finish assigned original collection in windows-select-all-ordering-run; publication root following live metadata until receipt. Canonical 588f0e44 not moved.
+
+### 1924bda9 / 48520425950/1 — single collection handoff
+
+Publication root takes sole collection via windows_state in /workspace/scratch/windows-select-all-1924-root-run. Original collection has not started in windows-select-all-ordering-run; windows_release_finish please use the shared receipt only, no additional log or ZIP retrieval. Exactly one completed job log and one verification evidence ZIP, no installer download.
