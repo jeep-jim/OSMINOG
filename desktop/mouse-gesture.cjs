@@ -7,7 +7,7 @@ const KEY='mouseDesktopWheelHintV2';
 const CHANNEL='mouse:desktop-gesture';
 const EVENT='mouse:desktop-swipe';
 const PAGE_CHANNEL='mouse:desktop-wheel',PAGE_RECOGNIZER='horizontal-wheel-and-desktop-controls';
-const {accumulator}=require('./mouse/desktop-wheel.js');
+const {accumulator,QUIET_MS}=require('./mouse/desktop-wheel.js');
 const Feedback=require('./mouse-gesture-feedback.cjs');
 
 async function install({win,store,ipcMain,trusted,getContext,enabled=()=>true,readNativePhase=()=>null,retainNativeWheelOwner=()=>false,powerMonitor=null,now=Date.now,setTimer=setTimeout,clearTimer=clearTimeout}){
@@ -56,13 +56,22 @@ async function install({win,store,ipcMain,trusted,getContext,enabled=()=>true,re
  function returning(current){
   if(!gridReturn)return false;
   const phase=nativeOwner();
-  if(current.identity===gridReturn.identity&&current.active===gridReturn.room&&phase?.gesture===gridReturn.gesture&&phase.ownerSerial===gridReturn.ownerSerial)return true;
+  if(current.identity===gridReturn.identity&&current.active===gridReturn.room){
+   if(phase&&phase.gesture===gridReturn.gesture&&phase.ownerSerial===gridReturn.ownerSerial)return true;
+   if(!phase&&gridReturn.lastInputAt!==undefined&&now()-gridReturn.lastInputAt<=QUIET_MS){gridReturn.lastInputAt=now();return true;}
+  }
   gridReturn=null;return false;
  }
  function commit(request){
   if(request.classicTabId){
    const phase=nativeOwner();
    if(phase)gridReturn={identity:request.identity,room:request.from,gesture:phase.gesture,ownerSerial:phase.ownerSerial};
+   else if(request.surface!=='nora'){
+    // Own the wheel tail before feedback can preview a neighbour. Returning
+    // to the same room must not apply the room-switch cooldown to a new burst.
+    gridReturn={identity:request.identity,room:request.from,lastInputAt:now()};
+    intent.reset();
+   }
   }else feedback.commit(request);
  }
  function wheel(direction){

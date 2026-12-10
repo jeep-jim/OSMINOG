@@ -175,7 +175,8 @@ def verify_facts(summary, old, new, fixture, binding, execution):
     need(type(summary.get('schema')) is int and summary['schema'] == 1 and summary.get('version') == '6.0.65' and summary.get('platform') == 'win32' and summary.get('arch') == 'x64' and summary.get('passed') is True and summary.get('actualSignedIn56Upgrade') is True, 'signed upgrade summary did not pass')
     need(summary.get('fixtureOnly') is True and summary.get('actualInstalled') is True and summary.get('physicalUserDeviceVerified') is False, 'fixture scope must remain explicit')
     need(summary.get('source') == binding and summary.get('execution') == execution, 'source/execution binding differs')
-    need(summary.get('installed') == summary.get('installed65'), 'migration payload differs from the exact installed65 feature identity')
+    need(summary.get('originalInstalled') == summary.get('installed') == summary.get('installed65')
+         == summary.get('finalInstalled'), 'migration payload differs from the original or final installed65 identity')
     identity(summary['package']); need(summary['package']['name'] == PACKAGE and summary.get('baseline') == BASELINE, 'package or immutable56 predecessor differs')
     old_package = {key: BASELINE[key] for key in ('name', 'size', 'sha256')}
     origin = fixture.get('origin', '')

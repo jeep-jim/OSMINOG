@@ -20,6 +20,7 @@ spec.loader.exec_module(png)
 spec = importlib.util.spec_from_file_location('mouse665_windows_site_accent_common', Path(__file__).with_name('mouse665-windows-common.py'))
 C = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(C)
+material_reader = C.load('mouse665-windows-theme-temperatures-evidence.py')
 
 
 def need(value, message):
@@ -246,6 +247,38 @@ def verify_page(row, ident, url, kind, origin):
          and page.get('theme') == (COLORS['theme'] if kind == 'theme' else '') and page.get('icon') == origin+ROUTES['icon'], 'actual owned guest document/metadata differs')
 
 
+def material_matrix(report, scene):
+    """Resolve effective Glass from the independent on/off DWM reads for this window."""
+    material = report.get('material')
+    need(type(material) is dict and material.get('passed') is True and type(material.get('before')) is dict
+         and material_reader.exact(material['before'], material.get('after')), 'missing or unrestored DWM observation')
+    cases = material.get('cases')
+    expected = [(theme, enabled) for theme in ('dark', 'light') for enabled in (True, False)]
+    need(type(cases) is list and len(cases) == len(expected), 'both DWM themes and both panel settings are required')
+    effective = {}
+    for row, (theme, enabled) in zip(cases, expected):
+        requested = {'top': enabled, 'bottom': enabled}
+        need(type(row) is dict and row.get('theme') == theme and material_reader.exact(row.get('requested'), requested),
+             'DWM theme or requested panels differ')
+        state, observed = row.get('state'), row.get('observed')
+        # Independently require the capture's PID and HWND, typed state, successful
+        # setter, and type 3 whenever composition and accessibility permit Acrylic.
+        material_reader.windows_material(state, observed, scene)
+        need(state['theme'] == theme and material_reader.exact(state['requested'], requested)
+             and 'material' in state and 'backdropType' in observed, 'DWM request or readback is incomplete')
+        effective[theme, enabled] = state['effective']
+    return effective
+
+
+def verify_theme(ui, choice, effective):
+    # Selecting Glass keeps the previous base theme (dark in the ordered matrix).
+    theme = 'dark' if choice == 'glass' else choice
+    panels = effective[theme, choice == 'glass']
+    need(ui.get('choice') == choice and ui.get('theme') == theme
+         and ui.get('glassTop') == str(panels['top']).lower()
+         and ui.get('glassBottom') == str(panels['bottom']).lower(), 'actual theme/Glass differs from the native DWM cascade')
+
+
 def verify(proof, report, directory, expected_url):
     need(type(proof) is dict and type(proof.get('schema')) is int and proof['schema'] == 1
          and proof.get('version') == '6.0.65' and proof.get('pid') == report['pid'] and integer(proof.get('pid'), 1)
@@ -303,8 +336,9 @@ def verify(proof, report, directory, expected_url):
         ui = scene.get('ui', {})
         validate_observation(ui, case)
         need(case['ui'] == ui and ui.get('desktopId') == original['desktopId'] and ui.get('epoch') == original['epoch'], 'observed scene escaped the original room/document context')
-        need(ui.get('choice') == case['theme'] and ui.get('theme') == ('dark' if case['theme'] == 'glass' else case['theme'])
-             and ui.get('glassTop') == ui.get('glassBottom') == str(case['theme'] == 'glass').lower(), 'actual theme/Glass cascade not applied')
+        if not owners:
+            effective = material_matrix(report, scene)
+        verify_theme(ui, case['theme'], effective)
         owner = (scene['webContentsId'], scene['hwnd'], ui.get('shell', {}).get('url'), ui.get('shell', {}).get('timeOrigin'))
         if owners:
             need(owners['owner'] == owner, 'shell document/window replaced during accent matrix')
@@ -356,6 +390,7 @@ def verify(proof, report, directory, expected_url):
     for row in returns:
         need(row.get('kind') == 'theme' and row.get('state') == 'idle' and row.get('id') == ids['theme'] and row.get('otherId') == ids['favicon'] and row.get('origin') == origin, 'native reselection identity differs')
         validate_observation(row.get('ui', {}), row)
+        verify_theme(row['ui'], row['theme'], effective)
     events = proof.get('events', [])
     need(type(events) is list and 1 <= len(events) <= 64 and integer(proof.get('eventsDropped', 0)) and proof.get('eventsDropped', 0) == 0, 'complete bounded native metadata ledger required')
     for item in events:
@@ -371,6 +406,7 @@ def verify(proof, report, directory, expected_url):
     same = proof.get('sameOrigin', {})
     need(same.get('id') == ids['theme'] and same.get('otherId') == ids['favicon'] and same.get('origin') == origin and same.get('kind') == 'favicon' and same.get('state') == 'idle', 'same-origin real navigation identity differs')
     validate_observation(same.get('ui', {}), same)
+    verify_theme(same['ui'], THEMES[-1], effective)
     verify_page(same.get('before', {}), ids['theme'], origin+ROUTES['theme'], 'theme', origin)
     verify_page(same.get('after', {}), ids['theme'], origin+ROUTES['favicon'], 'favicon', origin)
     need(same['before'] == page_owners[ids['theme']], 'same-origin transition does not start at the measured original document')

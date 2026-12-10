@@ -2,6 +2,7 @@
 import copy
 import importlib.util
 import json
+import shutil
 from pathlib import Path
 import subprocess
 import tempfile
@@ -52,6 +53,35 @@ def load(name):
 
 
 class SignedMigrationCoordinatorTests(unittest.TestCase):
+    def test_replacement_can_remove_original_but_all_three_files_must_match(self):
+        driver = load('mouse665-windows-account-upgrade.py')
+        with tempfile.TemporaryDirectory() as temporary:
+            original = Path(temporary) / 'A Приложение'
+            target = Path(temporary) / 'B Обновление'
+            files = ('Mouse Browser.exe', 'resources/app.asar', 'resources/app.asar.unpacked/mouse-platform.node')
+            for name in files:
+                file = original / name
+                file.parent.mkdir(parents=True, exist_ok=True)
+                file.write_bytes(name.encode())
+            before = driver.installed_payload(original / files[0])
+            shutil.copytree(original, target)
+            shutil.rmtree(original)
+            with self.assertRaises(FileNotFoundError):
+                driver.installed_payload(original / files[0])
+            self.assertEqual(driver.installed_payload(target / files[0]), before)
+            for name in files:
+                with self.subTest(name=name):
+                    file = target / name
+                    file.write_bytes(b'changed')
+                    self.assertNotEqual(driver.installed_payload(target / files[0]), before)
+                    file.write_bytes(name.encode())
+                    alias = target / 'other-link'
+                    alias.hardlink_to(file)
+                    with self.assertRaises(ValueError):
+                        driver.installed_payload(target / files[0])
+                    alias.unlink()
+
+
     def test_adapter_returns_the_independent_readers_exact_acceptance(self):
         driver = load('mouse665-windows-account-upgrade.py')
         value = {'fixture': 'explicit synthetic parsed acceptance'}
@@ -213,6 +243,7 @@ def fixture():
     closed = {key: old['primaryClosed'][key] for key in ('size', 'sha256')}
     summary = {'schema': 1, 'version': '6.0.65', 'passed': True, 'actualSignedIn56Upgrade': True, 'fixtureOnly': True,
                'physicalUserDeviceVerified': False, 'actualInstalled': True, 'platform': 'win32', 'arch': 'x64', 'source': binding, 'execution': execution, 'package': package, 'baseline': reader.BASELINE,
+               'originalInstalled': new['installed'].copy(), 'finalInstalled': new['installed'].copy(),
                'installed56': old['installed'], 'installed65': new['installed'], 'installed': new['installed'], 'ownerSentinel': {'name': 'mouse637-update-owner.txt', 'sha256': 'b' * 64}, 'replacement': {'before': closed, 'after': copy.deepcopy(closed), 'accountId': owner, 'directory': directory, 'at': 250},
                'coldNetworkDeniedAt': 290, 'completedAt': 420}
     server = {'schema': 1, 'version': '6.0.65', 'fixtureOnly': True, 'origin': origin, 'completed': True, 'persistentDeviceSessions': 1,
@@ -237,6 +268,13 @@ class SignedAccountUpgradeEvidenceTests(unittest.TestCase):
             self.rejected(lambda s, o, n, f, b, e: n['reveal'][index].pop('authorized'))
             for value in (False, None, 1, 'true'):
                 self.rejected(lambda s, o, n, f, b, e: n['reveal'][index].__setitem__('authorized', value))
+
+    def test_missing_or_different_installation_snapshots_fail(self):
+        for stage in ('originalInstalled', 'installed', 'installed65', 'finalInstalled'):
+            with self.subTest(stage=stage):
+                self.rejected(lambda s, *rest: s.pop(stage))
+                for field in ('executableSha256', 'asarSha256', 'nativeAddonSha256'):
+                    self.rejected(lambda s, *rest: s[stage].__setitem__(field, '0' * 64))
 
     def test_wrong_candidate_source_and_execution_each_fail(self):
         for field in ('source', 'execution'):

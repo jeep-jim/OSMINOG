@@ -329,6 +329,10 @@ def run(options):
                          '--attempt', options.attempt, '--output', output / 'owner'], output, 1680, 'MOUSE_665_WINDOWS_OWNER_NATIVE_PASS')
         summary['owner'] = load('mouse665-windows-owner-native.py', source_tree).verify(output / 'owner', package, source_tree, binding, execution)
         summary['ownerContinuityVerified'] = True
+        # The signed migration may uninstall this copy before installing 56.
+        need(identity(executable) == installed, 'installed executable changed during native phases')
+        windows = load('mouse665-windows-retained.py', source_tree)
+        installed_signature = windows.authenticode(executable, env)
         command('account-upgrade', [sys.executable, tools / 'mouse665-windows-account-upgrade.py', '--executable', executable,
                          '--package', package, '--source-tree', source_tree, '--source', options.source, '--run', options.run,
                          '--attempt', options.attempt, '--output', output / 'upgrades/account56'], output, 1200,
@@ -336,10 +340,8 @@ def run(options):
         summary['accountUpgrade'] = load('mouse665-windows-account-upgrade.py', source_tree).verify(
             output / 'upgrades/account56', package, source_tree, binding, execution)
         summary['actualSignedIn56UpgradeVerified'] = True
-        need(identity(executable) == installed, 'installed executable changed during native phases')
-        windows = load('mouse665-windows-retained.py', source_tree)
         summary['authenticode'] = {'installer': windows.authenticode(package, env),
-                                   'installedExecutable': windows.authenticode(executable, env)}
+                                   'installedExecutable': installed_signature}
         write(output / 'authenticode.json', summary['authenticode'])
         summary['status'] = 'PASS'
         summary['finishedAt'] = datetime.now(timezone.utc).isoformat()

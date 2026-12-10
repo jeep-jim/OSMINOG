@@ -570,3 +570,33 @@ test('retained631 Nora phase proof flows through the actual637 consumer while ba
   v=>{const n=v.candidate.stages[1].nora;n.captureLedger.records[0].native=structuredClone(n.nativeBefore[20]);}
  ]){const bad=structuredClone(input);mutate(bad);assert.throws(()=>check(bad));}
 });
+
+test('shared Windows fixtures retain the first-run avatar receipt before removing the private profile',async()=>{
+ const path=require('node:path'),base=path.resolve('profile'),output=path.resolve('proof'),configFile=path.resolve('shared.json');
+ const src=require('node:fs').readFileSync(require.resolve('./mouse-665-windows-owner-avatar.cjs'),'utf8');
+ const source={sha:'a'.repeat(40),runId:'23',attempt:'1'},execution={sha:'b'.repeat(40),runId:'65',attempt:'2'};
+ const config={schema:1,fixtureOnly:true,profile:base,version:'6.0.65',output,source,execution};
+ async function run(change={},shared=true,owner=false){
+  const env={GITHUB_SHA:execution.sha,GITHUB_RUN_ID:execution.runId,GITHUB_RUN_ATTEMPT:execution.attempt};
+  if(shared)env.MOUSE_664_WINDOWS_CONFIG=configFile;
+  if(owner)env.MOUSE_665_OWNER_CONFIG=configFile;
+  const writes=new Map();let pending=true;
+  const normal=new Function('process','path','assert','require','FLAGS','check','summary','readPrivateJSON','writePrivateJSON','harness','console',
+   src.slice(src.indexOf('async function normal('),src.indexOf('module.exports='))+'\nreturn normal;')(
+   {pid:44,argv:[],env},path,assert,()=>({enabled:()=>true}),[],()=>{},value=>value,
+   async key=>key===configFile?{...config,...change}:{selection:'unchanged'},
+   async(key,record)=>writes.set(key,structuredClone(record)),
+   async({report})=>({pickerReady:async()=>{},click:async selector=>{pending=false;report.nativeInputs.push({selector});},
+    js:async()=>true,until:async fn=>assert.equal(await fn(),true)}),{log(){}});
+  assert.equal(await normal({app:{getVersion:()=>config.version},profileContext:{base,marker:'marker'},
+   profileService:{state:async()=>({avatarChoicePending:pending}),flush:async()=>{}}}),true);
+  return writes;
+ }
+ const name='mouse-660-avatar-prompt-44.json',both=await run(),stored=both.get(path.join(output,name));
+ assert.equal(both.size,2);assert.deepEqual(stored,both.get(path.join(base,name)));assert.equal(stored.passed,true);
+ assert.deepEqual(stored.source,source);assert.deepEqual(stored.execution,execution);
+ assert.equal(stored.nativeInputs.length,1);assert.equal(stored.before.avatarChoicePending,true);assert.equal(stored.after.avatarChoicePending,false);
+ for(const value of [{profile:output},{version:'6.0.64'},{fixtureOnly:false},{execution:source},{output:'relative'},{source:{...source,sha:'bad'}}])await assert.rejects(run(value));
+ await assert.rejects(run({},true,true));
+ for(const owner of [false,true])assert.deepEqual([...(await run({},false,owner)).keys()],[path.join(base,name)]);
+});

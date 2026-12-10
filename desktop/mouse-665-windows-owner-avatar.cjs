@@ -45,12 +45,24 @@ async function normal(context){
  const selectorBefore=await readPrivateJSON(profileContext.marker,4096);
  const report={schema:1,fixtureOnly:true,version:app.getVersion(),pid:process.pid,packaged:true,physicalUserDeviceVerified:false,before:summary(before),selectorBefore,nativeInputs:[],passed:false};
  const file=path.join(profileContext.base,'mouse-660-avatar-prompt-'+process.pid+'.json');
+ const shared=process.env.MOUSE_664_WINDOWS_CONFIG;
+ let evidence=null;
  if(process.env.MOUSE_665_OWNER_CONFIG){
+  assert.ok(!shared,'Ambiguous Windows avatar fixture configuration');
   assert.ok(path.isAbsolute(process.env.MOUSE_665_OWNER_CONFIG));const config=await readPrivateJSON(process.env.MOUSE_665_OWNER_CONFIG,16384);
   assert.equal(config?.schema,1);assert.equal(config.fixtureOnly,true);assert.equal(config.profile,path.resolve(profileContext.base));
   report.source=config.source;report.execution=config.execution;
+ }else if(shared){
+  // The notebook, document, connection and tool runs use the shared Windows
+  // fixture. Retain their real first-run input before the profile is removed.
+  assert.ok(path.isAbsolute(shared));const config=await readPrivateJSON(shared,16384);
+  assert.equal(config?.schema,1);assert.equal(config.version,app.getVersion());assert.equal(config.fixtureOnly,true);
+  assert.equal(config.profile,path.resolve(profileContext.base));assert.ok(path.isAbsolute(config.output));
+  assert.match(config.source.sha,/^[a-f0-9]{40}$/);assert.match(config.source.runId,/^[1-9][0-9]*$/);assert.match(config.source.attempt,/^[1-9][0-9]*$/);
+  assert.deepEqual(config.execution,{sha:process.env.GITHUB_SHA,runId:process.env.GITHUB_RUN_ID,attempt:process.env.GITHUB_RUN_ATTEMPT});
+  report.source=config.source;report.execution=config.execution;evidence=path.join(config.output,path.basename(file));
  }
- const persist=()=>writePrivateJSON(file,report);
+ const persist=async()=>{await writePrivateJSON(file,report);if(evidence)await writePrivateJSON(evidence,report);};
  try{
   const {js,until,click,pickerReady}=await harness({app,win,report});await pickerReady();
   await click('#mouse-avatar-picker .avatar-picker-footer [data-avatar-action="cancel"]');

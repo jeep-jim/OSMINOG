@@ -113,9 +113,25 @@ def native_capture(raw):
             'cropPixels': bounds, 'elapsedMs': 2}
 
 
+def material_fixture(supported=True, restricted=False):
+    cases = []
+    for theme in ('dark', 'light'):
+        for enabled in (True, False):
+            active = enabled and supported and not restricted
+            requested = dict(top=enabled, bottom=enabled)
+            observed = dict(pid=100, windowHandle='0x7', compositionEnabled=True, compositionHresult=0,
+                            backdropSupported=supported, backdropHresult=0 if supported else -2147024809,
+                            backdropType=(3 if active else 1) if supported else None)
+            state = dict(platform='win32', theme=theme, colorScheme=theme, requested=requested.copy(),
+                         effective=dict(top=active, bottom=active), native=observed.copy(),
+                         material='acrylic' if active else None, highContrast=False, reducedTransparency=restricted)
+            cases.append(dict(theme=theme, requested=requested, observed=observed, state=state))
+    return dict(passed=True, cases=cases, before=copy.deepcopy(cases[1]['state']), after=copy.deepcopy(cases[1]['state']))
+
+
 def full_fixture(directory):
     report = {'mode': 'write', 'pid': 100, 'source': {'sha': 'a'*40}, 'execution': {'sha': 'a'*40}, 'package': {'sha256': 'b'*64},
-              'installed': {'asarSha256': 'c'*64}}
+              'installed': {'asarSha256': 'c'*64}, 'material': material_fixture()}
     original = {'desktopId': 'desk', 'epoch': EPOCH, 'ids': ['original'], 'theme': 'dark', 'appearance': {}, 'tree': {'id': 'p1'}, 'slots': {'p1': 'original'}, 'active': 'p1', 'classic': '', 'tabOrder': ['original'], 'pinnedPanes': {}, 'storedAppearance': '{}'}
     proof = {key: copy.deepcopy(report[key]) for key in ('pid', 'source', 'execution', 'package', 'installed')}
     proof.update(schema=1, version='6.0.65', fixtureOnly=True, actualInstalled=True, passed=True, originalURL=ORIGIN+'/owned-profile', origin=ORIGIN,
@@ -189,6 +205,60 @@ class SiteAccent(unittest.TestCase):
 
     def test_actual_producer_pixel_accounting_replays_in_independent_reader(self):
         self.assertEqual(len(READER.verify(self.proof, self.report, self.directory, ORIGIN+'/owned-profile')), 24)
+
+    def test_glass_choice_with_unavailable_dwm_keeps_all_neutral_tab_checks(self):
+        proof = copy.deepcopy(self.proof)
+        for row in [*proof['cases'], *proof['returns'], proof['sameOrigin']]:
+            if row['ui']['choice'] == 'glass':
+                row['ui'].update(glassTop='false', glassBottom='false')
+                if 'presentation' in row:
+                    for phase in ('before', 'afterFrames', 'afterNative', 'afterShell'):
+                        row['presentation'][phase]['ui'] = copy.deepcopy(row['ui'])
+        fallback = dict(self.report, material=material_fixture(False))
+        self.assertEqual(len(READER.verify(proof, fallback, self.directory, ORIGIN+'/owned-profile')), 24)
+        with self.assertRaisesRegex(ValueError, 'DWM cascade'):
+            READER.verify(proof, self.report, self.directory, ORIGIN+'/owned-profile')
+        with self.assertRaisesRegex(ValueError, 'DWM cascade'):
+            READER.verify(self.proof, fallback, self.directory, ORIGIN+'/owned-profile')
+        for changes in ({'image': 'none'}, {'image': 'linear-gradient(white 75%, transparent calc(100% - 1px))'},
+                        {'backgroundRGBA': [0, 0, 0, 255]}, {'surface': '#20A559'}):
+            case = copy.deepcopy(proof['cases'][8])
+            case['ui']['tabs'][0].update(changes)
+            with self.assertRaises(ValueError):
+                READER.validate_observation(case['ui'], case)
+
+    def test_only_same_window_ordered_dwm_matrix_can_authorize_glass_or_fallback(self):
+        scene = self.proof['cases'][0]['presentation']['before']
+        for supported, restricted in ((True, False), (False, False), (True, True)):
+            matrix = READER.material_matrix(dict(material=material_fixture(supported, restricted)), scene)
+            for theme in ('light', 'dark'):
+                self.assertEqual(matrix[theme, True], dict(top=supported and not restricted, bottom=supported and not restricted))
+                self.assertEqual(matrix[theme, False], dict(top=False, bottom=False))
+        for change in (lambda m: m.pop('before'), lambda m: m['after'].update(highContrast=True),
+                       lambda m: m['cases'].pop(), lambda m: m['cases'].reverse(),
+                       lambda m: m['cases'][0]['state'].update(failure='apply-failed'),
+                       lambda m: m['cases'][1]['requested'].update(top=0),
+                       lambda m: m['cases'][2]['state']['effective'].update(bottom=False),
+                       lambda m: m['cases'][3]['observed'].update(windowHandle='0x8')):
+            material = material_fixture()
+            change(material)
+            with self.assertRaises(ValueError):
+                READER.material_matrix(dict(material=material), scene)
+        for changes in (dict(pid=101), dict(windowHandle='0x8'), dict(backdropType=1),
+                        dict(backdropSupported=False), dict(compositionHresult=-1)):
+            material = material_fixture()
+            case = material['cases'][0]
+            case['observed'].update(changes)
+            case['state']['native'].update(changes)
+            with self.assertRaises(ValueError):
+                READER.material_matrix(dict(material=material), scene)
+        fallback = READER.material_matrix(dict(material=material_fixture(False)), scene)
+        for changes in (dict(choice='dark'), dict(theme='light'), dict(glassTop='true'),
+                        dict(glassBottom='true'), dict(glassTop=False)):
+            ui = dict(choice='glass', theme='dark', glassTop='false', glassBottom='false')
+            ui.update(changes)
+            with self.assertRaises(ValueError):
+                READER.verify_theme(ui, 'glass', fallback)
 
     def test_original_visible_header_setup_requires_native_click_and_unchanged_grid(self):
         mutations = [lambda p: p['headerSetup'].update(anchorId='green'),

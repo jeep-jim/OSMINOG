@@ -374,17 +374,43 @@ test('classic return keeps the whole phaseless wheel tail in the same room and t
  }finally{f.dispose();}
 });
 
+test('classic wheel return suppresses previews for the whole tail, then accepts a fresh burst after quiet',async()=>{
+ for(const axis of ['x','y'])for(const sign of [-1,1])for(const tail of [false,true]){
+  const f=await fixture();let peeks=0;
+  f.service.previews={peek:()=>{peeks++;return null;}};
+  const pulse=()=>axis==='x'?f.pageWheel(f.normalPage,{deltaX:sign*56,deltaY:0}):f.command('wheel',{scope:'control',deltaX:0,deltaY:sign*64});
+  const burst=async()=>{await pulse();if(axis==='x'){f.advance(20);await pulse();}};
+  try{
+   await f.command('feedback',{enabled:true});
+   await f.command('context',{open:false,desktopId:'b',classicTabId:'normal'});
+   await burst();assert.equal(f.latest().returnToGrid,true);
+   const id=f.latest().id;
+   await f.command('context',{open:false,desktopId:'b',classicTabId:''});
+   if(tail){f.advance(65);await pulse();} // Input may arrive before the renderer acknowledges the return.
+   assert.equal((await f.command('finish',{id,returnedToGrid:true})).returnedToGrid,true);
+   if(tail)for(const gap of [65,65,65,65,65,65,65,65,Wheel.QUIET_MS]){f.advance(gap);await pulse();}
+   assert.equal(peeks,0);assert.deepEqual(f.sent.map(row=>row.channel),[EVENT]);
+   f.advance(Wheel.QUIET_MS+1);await burst();
+   assert.equal(peeks,1);assert.ok(f.sent.some(row=>row.channel===Feedback.EVENT&&row.packet.state==='held'));
+   assert.notEqual(f.latest().id,id);assert.equal(f.latest().to,sign>0?'c':'a');
+  }finally{f.controller.dispose();}
+ }
+});
+
 test('classic return keeps a physical gesture through a stale held pause, native end and all momentum before a new gesture',async()=>{
  let phase={attached:true,held:true,gesture:1,serial:1,phase:'began',momentum:'none',at:1000};
  const f=await uiFixture({open:false,classicTabId:'normal',nativeOptions:{readNativePhase:()=>({...phase})}});
  const input=deltaX=>f.pageWheel(f.normalPage,{deltaX,deltaY:0});
  try{
+  await f.command('feedback',{enabled:true});
   input(56);f.advance(20);phase.at=f.now();input(56);await tick();await tick();assert.equal(f.returns(),1);assert.equal(f.calls(),0);
   f.advance(2400);input(200);await tick();assert.equal(f.calls(),0,'last native timestamp can be stale while the same fingers are still held');
   phase={...phase,held:false,phase:'ended',serial:2,at:f.now()};for(const [id,run]of [...f.timers]){f.timers.delete(id);run();}
   for(let n=0;n<4;n++){f.advance(700);phase={...phase,phase:'none',momentum:'changed',serial:phase.serial+1,at:f.now()};input(200);await tick();}
   assert.equal(f.calls(),0);assert.equal(f.active(),'b');assert.equal(f.sent.filter(row=>row.channel===EVENT).length,1);
+  assert.equal(f.sent.some(row=>row.channel===Feedback.EVENT),false);
   f.advance(500);phase={...phase,held:true,phase:'began',momentum:'none',gesture:2,serial:phase.serial+1,at:f.now()};input(56);f.advance(20);phase.at=f.now();input(56);await tick();assert.equal(f.calls(),1);assert.equal(f.latest().to,'c');f.finish();await tick();await tick();assert.equal(f.active(),'c');
+  assert.ok(f.sent.some(row=>row.channel===Feedback.EVENT&&row.packet.state==='held'));
  }finally{f.dispose();}
 });
 

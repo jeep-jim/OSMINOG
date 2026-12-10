@@ -162,6 +162,14 @@ def verify(output, package, tree, binding, execution):
     return load('mouse665-windows-account-upgrade-evidence.py').verify(output, package, tree, binding, execution)
 
 
+def installed_payload(executable):
+    executable = Path(executable)
+    resources = executable.parent / 'resources'
+    return {'executableSha256': C.identity(executable)['sha256'],
+            'asarSha256': C.identity(resources / 'app.asar')['sha256'],
+            'nativeAddonSha256': C.identity(resources / 'app.asar.unpacked/mouse-platform.node')['sha256']}
+
+
 def run(args):
     need(sys.platform == 'win32' and platform.machine().lower() in ('amd64', 'x86_64')
          and os.environ.get('CI') == 'true', 'actual Windows x64 CI required for signed migration')
@@ -208,10 +216,7 @@ def run(args):
         need(fixture.poll() is None and service.get('pid') == fixture.pid and service.get('fixtureOnly') is True
              and service.get('version') == '6.0.65', 'owned signed migration identity service did not start')
 
-        def installed():
-            return {'executableSha256': digest(target / 'Mouse Browser.exe'),
-                    'asarSha256': digest(target / 'resources/app.asar'),
-                    'nativeAddonSha256': digest(target / 'resources/app.asar.unpacked/mouse-platform.node')}
+        executable = target / 'Mouse Browser.exe'
 
         def config(mode, version, package_fact, installed_fact):
             return {'executable': str(target / 'Mouse Browser.exe'), 'profile': str(profile), 'output': str(output),
@@ -220,9 +225,12 @@ def run(args):
                     'ownerSentinel': owner_sentinel}
 
         installer = U.sibling('mouse656-windows-verify.py')
+        # Both NSIS builds share the per-user uninstall key. The first install
+        # can remove the retained copy even with a different /D destination.
+        summary['originalInstalled'] = installed_payload(args.executable)
         summary['oldInstallation'] = installer.install(old_package, target, environment, output / 'account-upgrade56-install.log')
         summary['oldInstallation'].pop('output', None)
-        summary['installed56'] = installed()
+        summary['installed56'] = installed_payload(executable)
         old = drive(config('write', '6.0.56', {key: baseline[key] for key in ('name', 'size', 'sha256')}, summary['installed56']),
                     output, tree, environment)
         need(owner.OwnedProcessGuard(target / 'Mouse Browser.exe').empty(),
@@ -239,14 +247,9 @@ def run(args):
         summary['replacement'] = {'before': protected_before, 'after': protected_after, 'accountId': old['account']['accountId'],
                                   'directory': old['directory'], 'at': time.time_ns() // 1000000}
         C.inspect_package(target, tree, output)
-        summary['installed65'] = summary['installed'] = installed()
-        # The phase uses another isolated installation of the exact same NSIS.
-        if args.executable:
-            original = Path(args.executable).resolve()
-            need(summary['installed'] == {'executableSha256': digest(original),
-                 'asarSha256': digest(original.parent / 'resources/app.asar'),
-                 'nativeAddonSha256': digest(original.parent / 'resources/app.asar.unpacked/mouse-platform.node')},
-                 'signed migration installed payload differs from the original candidate installation')
+        summary['installed65'] = summary['installed'] = installed_payload(executable)
+        need(summary['installed'] == summary['originalInstalled'],
+             'signed migration installed payload differs from the original candidate installation')
         owner.control(service, 'controlURL', {'deny': True})
         summary['coldNetworkDeniedAt'] = time.time_ns() // 1000000
         drive(config('read', '6.0.65', candidate, summary['installed65']), output, tree, environment)
@@ -256,6 +259,8 @@ def run(args):
         need(U.owned_profile_sentinel(profile) == owner_sentinel, 'signed migration changed its process ownership sentinel')
         need(owner.OwnedProcessGuard(target / 'Mouse Browser.exe').empty(),
              'signed migration left a live owned application process')
+        summary['finalInstalled'] = installed_payload(executable)
+        need(summary['finalInstalled'] == summary['installed'], 'installed payload changed during signed migration')
         summary.update(passed=True, actualSignedIn56Upgrade=True, completedAt=time.time_ns() // 1000000)
         summary['artifacts'] = E.inventory(output)
         write(output / E.SUMMARY, summary)
@@ -290,7 +295,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     for name in ('package', 'output', 'source-tree', 'source', 'run', 'attempt'):
         parser.add_argument('--' + name, required=True)
-    parser.add_argument('--executable')
+    parser.add_argument('--executable', required=True)
     parser.add_argument('--baseline-package')
     run(parser.parse_args())
 
