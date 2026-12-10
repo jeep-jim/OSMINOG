@@ -332,7 +332,7 @@ def run(args):
         fixture = None; summary['passed'] = True; summary['finishedAt'] = datetime.now(timezone.utc).isoformat(); summary['artifacts'] = inventory(output)
         write(output / 'owner-summary.json', summary); verify(output, package, tree, binding, execution)
     except BaseException as error:
-        summary.update(passed=False, failure=str(error), artifacts=inventory(output)); write(output / 'owner-summary.json', summary); raise
+        summary.update(passed=False, failure=str(error)); raise
     finally:
         if fixture is not None and fixture.poll() is None:
             try:
@@ -342,6 +342,10 @@ def run(args):
         # The native drivers own every app process before acknowledging entry;
         # temporary credentials are retained on failure for runner-local cleanup.
         if summary['passed']: shutil.rmtree(root)
+        else:
+            # Closing the fixture writes its final status and session counts.
+            summary['artifacts'] = inventory(output)
+            write(output / 'owner-summary.json', summary)
 
     # The parent process and the independent reader require a complete line.
     # Keep the source identity separate, after verification and cleanup.

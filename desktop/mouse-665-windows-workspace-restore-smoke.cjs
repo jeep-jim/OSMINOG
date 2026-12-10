@@ -50,7 +50,8 @@ module.exports=async function restoreSmoke(ctx){
   app.prependOnceListener('before-quit',beforeQuit);
  };
  const awaitNativeExit=deadline=>new Promise((_,reject)=>setTimeout(()=>reject(Error('Workspace restore expected the actual native process to exit')),Math.max(0,deadline-Date.now())));
- const control=async deny=>{const response=await fetch(fixture.controlURL,{method:'POST',headers:{Authorization:'Bearer '+fixture.controlToken,'Content-Type':'application/json'},body:JSON.stringify({deny})});assert.equal(response.ok,true);return{deny,at:Date.now()};};
+ const {fixtureControl,fixtureRequest}=require('./mouse-665-windows-account-smoke.cjs');
+ const control=deny=>fixtureControl(fixture,deny);
  const focus=async()=>{app.focus({steal:true});win.show();win.focus();win.webContents.focus();await until(()=>win.isFocused()&&win.webContents.isFocused(),'owning shell focus');};
  const click=async(selector,options={})=>{await focus();await js('document.querySelector('+JSON.stringify(selector)+')?.scrollIntoView({block:"nearest",inline:"nearest"});new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)))');return helpers.postNativeClick({selector,win,nativeInput:native,js,until:options.until||until,beforePost:options.beforePost,ledger:proof.nativeInputs});};
  const type=(selector,value)=>helpers.replaceAccountControlText({selector,value,win,js,until,proof,click:options=>click(selector,options)});
@@ -130,7 +131,7 @@ module.exports=async function restoreSmoke(ctx){
    await passwordVault.unlock({method:'password',password:fixture.password});const listed=await passwordVault.list({query:'mouse65-owned-sign-in'}),originals=listed.items.filter(item=>item.username==='mouse65-owned-sign-in'&&/^http:\/\/127\.0\.0\.1:[1-9][0-9]{0,4}$/.test(item.origin));assert.equal(originals.length,1);const old=originals[0],grant=await passwordVault.authorize({id:old.id,purpose:'reveal'});assert.equal(grant.authorized,true);const secret=await passwordVault.reveal(old.id);assert.equal(secret,'Owned-website-fixture-65!');proof.vault={method:'explicit account-key PasswordVault unlock and authorized old-entry reveal',accountId:passwordVault.state().accountId,entryId:old.id,origin:old.origin,username:old.username,authorized:grant.authorized,exactOldSecret:true,secretLength:secret.length};passwordVault.lock();assert.equal(passwordVault.state().unlocked,false);proof.vault.unlockedAfter=false;await capture('a-restored');
    // Revoke only this disposable fixture session before the normal quit. This
    // is service cleanup, not a product Logout or a claimed fourth relaunch.
-   await accountSync.stop();proof.fixtureSessionCleanup={startedAt:Date.now(),method:'POST',route:'/logout'};await accountService.request('POST','/logout',{});proof.fixtureSessionCleanup.completedAt=Date.now();
+   await accountSync.stop();proof.fixtureSessionCleanup={startedAt:Date.now(),method:'POST',route:'/logout'};await fixtureRequest(fixture,()=>accountService.request('POST','/logout',{}));proof.fixtureSessionCleanup.completedAt=Date.now();
    const exitDeadline=Date.now()+25000;sealExit(()=>{assert.equal(selector().accountId,oldA.accountId);proof.exitSelector=selection();});await save();void js('MouseNative.window("quit")').catch(()=>{});await awaitNativeExit(exitDeadline);
   }
  }catch(error){completed=false;if(beforeQuit)app.removeListener('before-quit',beforeQuit);proof.failure={name:error.name,message:String(error.message).slice(0,1200)};proof.completedAt=Date.now();await save();await writePrivateJSON(path.join(output,prefix+'-failure.json'),{...base,error:proof.failure});throw error;}

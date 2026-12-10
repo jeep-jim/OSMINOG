@@ -147,12 +147,26 @@ const request=route=>new Promise((resolve,reject)=>{
                 self.assertEqual(request('/__mouse665/control', {'deny': True}, 'Bearer wrong')[0], 403)
                 self.assertEqual(request('/v1/accounts/info')[0], 200)
                 authorization = 'Bearer ' + private['controlToken']
+                def clock(token):
+                    req = urllib.request.Request(private['controlURL'], method='HEAD', headers={'Authorization': token})
+                    with urllib.request.urlopen(req, timeout=3) as response:
+                        self.assertEqual((response.status, response.read()), (204, b''))
+                        self.assertEqual(response.headers['Cache-Control'], 'no-store')
+                        return int(response.headers['x-mouse-fixture-at'])
+                with self.assertRaises(urllib.error.HTTPError) as denied:
+                    clock('Bearer wrong')
+                self.assertEqual(denied.exception.code, 403)
+                self.assertEqual(request('/favicon.ico'), (204, b''))
+                before = clock(authorization)
                 self.assertEqual(request('/__mouse665/control', {'deny': True}, authorization)[0], 200)
                 self.assertEqual(request('/v1/accounts/me', authorization='Bearer fixture-header-must-never-be-archived')[0], 503)
+                middle = clock(authorization)
+                self.assertEqual(request('/favicon.ico'), (204, b''))
                 # Restored persistent pages remain reachable during service denial.
                 self.assertEqual(request('/fixture/chat?i=0')[0], 200)
                 self.assertEqual(request('/__mouse665/control', {'deny': False}, authorization)[0], 200)
                 self.assertEqual(request('/v1/accounts/info')[0], 200)
+                after = clock(authorization)
                 self.assertEqual(request('/__mouse665/finish', {}, 'Bearer wrong')[0], 403)
                 self.assertIsNone(child.poll())
                 self.assertEqual(request('/__mouse665/finish', {}, authorization), (200, b'{"ok":true,"closing":true}'))
@@ -164,6 +178,7 @@ const request=route=>new Promise((resolve,reject)=>{
             self.assertEqual(child.returncode, 0)
             raw = (output / 'owner-fixture.json').read_text(); proof = json.loads(raw)
             self.assertTrue(proof['completed']); self.assertEqual([row['deny'] for row in proof['controls']], [True, False])
+            self.assertTrue(before <= proof['controls'][0]['at'] <= middle <= proof['controls'][1]['at'] <= after)
             self.assertEqual([row['status'] for row in proof['requests']], [200, 200, 503, 200])
             self.assertTrue(all(set(row) == {'method', 'pathname', 'status', 'at', 'denied'} for row in proof['requests']))
             self.assertEqual(proof['activeSessions'], 0); self.assertEqual(proof['revokedSessions'], 0)

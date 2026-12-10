@@ -26,6 +26,29 @@ async function systemObserver(request,{runtime=process,execFile=require('node:ch
   try{if(error)throw error;assert.equal(String(stderr).trim(),'');const lines=String(stdout).trim().split(/\r?\n/);assert.equal(lines.length,1);const report=JSON.parse(lines[0]);assert.deepEqual(report.request,request);resolve(report);}catch(error){reject(error);}
  }));
 }
+// Keep the menu owner's message loop free while the isolated driver checks
+// the exact HMENU, the parked cursor, the down and the matching release.
+async function systemButton(reference,{runtime=process,execFile=require('node:child_process').execFile}={}){
+ const {request}=reference;
+ assert.ok(runtime.platform==='win32'&&runtime.env.CI==='true'&&runtime.argv.includes('--mouse-665-owner-write'));
+ assert.equal(request.pid,runtime.pid);
+ const python=runtime.env.MOUSE_WINDOWS_TEST_PYTHON,base=runtime.env.MOUSE_WINDOWS_TEST_DRIVER;
+ assert.ok(path.win32.isAbsolute(python||'')&&path.win32.isAbsolute(base||''));
+ const driver=path.win32.join(path.win32.dirname(base),'mouse665-windows-system-menu-button.py');
+ return new Promise((resolve,reject)=>execFile(python,[driver,'--button',JSON.stringify(request)],{env:runtime.env,encoding:'utf8',windowsHide:true,timeout:10000,maxBuffer:256*1024},(error,stdout,stderr)=>{
+  try{
+   if(error)throw Error('Windows system menu button: '+String(stdout||stderr||error.message).slice(-1600));
+   assert.equal(String(stderr).trim(),'');const lines=String(stdout).trim().split(/\r?\n/);assert.equal(lines.length,1);
+   const report=JSON.parse(lines[0]);assert.equal(report.schema,1);assert.equal(report.trigger,'button');
+   assert.equal(report.source,'User32 SendInput');assert.equal(report.physicalUserDeviceVerified,false);
+   assert.equal(report.passed,true);assert.equal(report.released,true);assert.deepEqual(report.cleanup,[]);
+   assert.deepEqual(report.request,request);assert.deepEqual(report.cursorBefore,request.point);
+   assert.deepEqual(report.observations.before.request,request);assert.deepEqual(report.observations.before.state,reference.state);
+   assert.deepEqual(report.phases.map(p=>[p.name,p.key,p.down,p.sent]),[['buttonDown','LBUTTON',true,1],['buttonUp','LBUTTON',false,1]]);
+   resolve(report);
+  }catch(cause){reject(cause);}
+ }));
+}
 async function run({app,win,browser,globalCapture,config,wallNow}){
  const {Menu,screen}=require('electron'),platform=require('./mouse-platform.node');
  const input=require('./mouse-windows-input.cjs').createWindowsInput({screen});
@@ -44,7 +67,7 @@ async function run({app,win,browser,globalCapture,config,wallNow}){
  const output=path.join(config.output,'windows-system-menu-capture65.json'),save=()=>fs.writeFile(output,JSON.stringify(proof,null,2)+'\n');
  const file=async(name,bytes,source)=>{await fs.writeFile(path.join(config.output,name),bytes);const image=decodePNG(bytes);return{name,size:bytes.length,sha256:sha(bytes),width:image.width,height:image.height,pixelsSha256:sha(image.data),source};};
  const oldAcquire=globalCapture.acquire,originalEnabled=globalCapture.enabled;
- let row=null,acquisition=null,capturing=false,expectedFailure=false;
+ let row=null,acquisition=null,capturing=false,expectedFailure=false,acquireStage='idle',acquireError=null;
  const status=()=>{const state=native();if(row?.menu&&state.nativeMenuExitCount>row.menu.entered.nativeMenuExitCount)row.menu.closedAt=state.menuEndedAt;return state;};
  const observe=async(display,state)=>systemObserver({schema:1,...owner,threadId:state.threadId,clientBounds:screen.dipToScreenRect(win,win.getContentBounds()),displayBounds:screen.dipToScreenRect(win,display.bounds),point:row.target.physicalPoint});
  async function acquireMenu(display,choose,options){
@@ -58,12 +81,16 @@ async function run({app,win,browser,globalCapture,config,wallNow}){
  }
  globalCapture.acquire=async function(display,choose,options){
   if(!capturing)return oldAcquire.call(this,display,choose,options);
-  assert.equal(options?.preserveNativeMenu,true);assert.deepEqual(await room(),row.roomBefore);assert.deepEqual(live(),row.liveBefore);
-  if(expectedFailure)throw Error('Mouse65 isolated system-menu acquisition refusal');
-  assert.equal(acquisition,null);acquisition=await acquireMenu(display,choose,options);
-  assert.deepEqual(await room(),row.roomBefore);assert.deepEqual(live(),row.liveBefore);return acquisition.frame;
+  try{
+   acquireStage='before';assert.equal(options?.preserveNativeMenu,true);assert.deepEqual(await room(),row.roomBefore);assert.deepEqual(live(),row.liveBefore);
+   if(expectedFailure)throw Error('Mouse65 isolated system-menu acquisition refusal');
+   acquireStage='original';assert.equal(acquisition,null);acquisition=await acquireMenu(display,choose,options);
+   acquireStage='after';assert.deepEqual(await room(),row.roomBefore);assert.deepEqual(live(),row.liveBefore);
+   acquireStage='returned';return acquisition.frame;
+  }catch(error){acquireError=String(error.stack||error.message).slice(0,2200);throw error;}
  };
  async function openMenu(){
+  acquireStage='idle';acquireError=null;acquisition=null;
   assert.equal(native().menuCount,0);const before=native();assert.equal(win.isMenuBarVisible(),false);
   row.opening={applicationMenuAssigned:!!Menu.getApplicationMenu(),applicationBarVisible:false,before};
   let spacePosted=false;
@@ -98,7 +125,10 @@ async function run({app,win,browser,globalCapture,config,wallNow}){
    await openMenu();const first=await acquireMenu(display,false,{preserveNativeMenu:true});await delay(60);const second=await acquireMenu(display,false,{preserveNativeMenu:true});row.references={first:first.record,second:second.record};
    row.referenceFirst=await file(prefix+'-menu-first.png',first.bytes,'original OS reference; production globalCapture.acquire');row.referenceSecond=await file(prefix+'-menu-second.png',second.bytes,'original OS reference; production globalCapture.acquire');
    row.roomBefore=await room();row.liveBefore=live();row.countsBefore={requests:globalCapture.requests,captures:globalCapture.captureCount};row.startedAt=wallNow();capturing=true;
-   row.input=trigger==='button'?{source:'User32',pid:process.pid,trigger,posted:input.testClick(row.target.point.x,row.target.point.y)}:await sequence(trigger,{positive:true});
+   if(trigger==='button'){
+    row.buttonInput=await systemButton(second.record.ownerAfter);
+    row.input={source:'User32',pid:process.pid,trigger,posted:row.buttonInput.passed};
+   }else row.input=await sequence(trigger,{positive:true});
    await until(()=>globalCapture.editor&&!globalCapture.busy,'actual system-menu capture editor');capturing=false;assert.ok(acquisition);
    row.countsAfter={requests:globalCapture.requests,captures:globalCapture.captureCount};assert.equal(row.countsAfter.requests,row.countsBefore.requests+1);assert.equal(row.countsAfter.captures,row.countsBefore.captures+1);
    row.acquisition=acquisition.record;row.screen=await file(prefix+'-screen.png',acquisition.bytes,'first production globalCapture.acquire(display) frame');
@@ -118,19 +148,31 @@ async function run({app,win,browser,globalCapture,config,wallNow}){
    assert.equal(row.after.nativeAltCancelCount-row.before.nativeAltCancelCount,disabled?0:1);assert.equal(row.after.nativeMenuCancelCount,row.before.nativeMenuCancelCount);
    row.roomAfter=await room();row.liveAfter=live();assert.deepEqual(row.roomAfter,row.roomBefore);assert.deepEqual(row.liveAfter,row.liveBefore);row.completedAt=wallNow();proof.negative.push(row);await save();
   }
-  globalCapture.enabled=originalEnabled;globalCapture.register();row={scene:'system-native',trigger:'acquisition-refusal',target:await target()};await openMenu();row.before=native();row.roomBefore=await room();row.liveBefore=live();row.countsBefore={requests:globalCapture.requests,captures:globalCapture.captureCount};row.startedAt=wallNow();
+  globalCapture.enabled=originalEnabled;globalCapture.register();row={scene:'system-native',trigger:'acquisition-refusal',target:await target()};
+  row.pointer=input.testPointer(row.target.point.x,row.target.point.y);assert.deepEqual(row.pointer,{warpResult:0,postAccess:true});await frames();
+  await openMenu();row.before=native();row.roomBefore=await room();row.liveBefore=live();row.countsBefore={requests:globalCapture.requests,captures:globalCapture.captureCount};row.startedAt=wallNow();
   const display=screen.getDisplayNearestPoint(row.target.point);row.ownerBefore=await observe(display,native());capturing=true;expectedFailure=true;
-  row.input={source:'User32',pid:process.pid,trigger:'button',posted:input.testClick(row.target.point.x,row.target.point.y)};
+  row.buttonInput=await systemButton(row.ownerBefore);
+  row.input={source:'User32',pid:process.pid,trigger:'button',posted:row.buttonInput.passed};
   await until(()=>globalCapture.requests===row.countsBefore.requests+1&&!globalCapture.busy,'acquisition refusal status');capturing=false;expectedFailure=false;row.after=assertSystem(status(),owner,row.before);row.ownerAfter=await observe(display,row.after);assert.deepEqual(row.ownerAfter.state,row.ownerBefore.state);
   row.error=globalCapture.lastError;assert.equal(row.error,'Mouse65 isolated system-menu acquisition refusal');assert.equal(row.after.pending,false);assert.equal(row.after.lastCaptured,false);assert.ok(!globalCapture.editor);assert.equal(row.menu.closedAt,null);
   row.refusalObservedAt=wallNow();
   row.countsAfter={requests:globalCapture.requests,captures:globalCapture.captureCount};assert.equal(row.countsAfter.captures,row.countsBefore.captures);row.cancel=await cancel();await until(()=>!status().systemMenuLive,'user Escape after refusal');row.roomAfter=await room();row.liveAfter=live();assert.deepEqual(row.roomAfter,row.roomBefore);assert.deepEqual(row.liveAfter,row.liveBefore);row.completedAt=wallNow();proof.failureCase=row;
   proof.passed=true;proof.completedAt=Date.now();await save();return proof;
- }catch(error){proof.failure={name:error.name,message:error.message,current:row};await save();throw error;}
+ }catch(error){
+  const read=fn=>{try{return fn();}catch(e){return{unavailable:e.message};}};
+  proof.failure={name:error.name,message:error.message,current:row,stack:String(error.stack||'').slice(0,2200),
+   at:read(wallNow),native:read(status),cursor:read(()=>screen.getCursorScreenPoint()),acquireStage,acquireError,
+   acquisition:acquisition?.record||null,requests:globalCapture.requests,captures:globalCapture.captureCount,
+   busy:globalCapture.busy,registered:globalCapture.registered,enabled:globalCapture.enabled,shortcutSuspended:globalCapture.shortcutSuspended,
+   lastError:globalCapture.lastError,buttonRegion:globalCapture.buttonRegion,editor:!!globalCapture.editor,
+   live:read(live),keyPhase:error.receipt||null};
+  await save();throw error;
+ }
  finally{
   capturing=false;expectedFailure=false;globalCapture.acquire=oldAcquire;
   if(native().systemMenuLive)try{await cancel();}catch{}
   globalCapture.enabled=originalEnabled;globalCapture.register();
  }
 }
-module.exports=run;module.exports.fixtures={assertSystem,systemObserver};
+module.exports=run;module.exports.fixtures={assertSystem,systemObserver,systemButton};

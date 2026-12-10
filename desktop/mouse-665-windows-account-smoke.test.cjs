@@ -5,6 +5,32 @@ const {stageRestartConflict,snapshotLiveBaseline,sameLive}=require('./mouse-665-
 const {exportWorkspace,importWorkspace,mergeWorkspace,restoreWorkspaceAtStartup,MouseConfigSync,CACHE}=require('./mouse-config-sync.cjs');
 const {validateSyncState}=require('./mouse-sync-schema.cjs'),L=require('./mouse/layout.js');
 const clone=value=>structuredClone(value);
+const {fixtureRequest,fixtureControl}=require('./mouse-665-windows-account-smoke.cjs');
+const accountFixture={controlToken:'test-only'},controls=[],order=[];
+const service=require('node:http').createServer((req,res)=>{
+ if(req.url!=='/__mouse665/control'||req.headers.authorization!=='Bearer '+accountFixture.controlToken){res.writeHead(403);res.end();return;}
+ order.push(req.method);
+ if(req.method==='HEAD'){res.writeHead(204,{'x-mouse-fixture-at':String(Date.now())});res.end();return;}
+ let raw='';req.on('data',chunk=>raw+=chunk);req.on('end',()=>{
+  const {deny}=JSON.parse(raw);controls.push({deny,at:Date.now()});res.end(JSON.stringify({ok:true,deny}));
+ });
+});
+test.before(async()=>{
+ await new Promise(resolve=>service.listen(0,'127.0.0.1',resolve));
+ accountFixture.origin='http://127.0.0.1:'+service.address().port;accountFixture.controlURL=accountFixture.origin+'/__mouse665/control';
+});
+test.after(async()=>{service.closeAllConnections();await new Promise(resolve=>service.close(resolve));});
+test('the real local control request is bounded by two independent clock observations',async()=>{
+ const start=Date.now(),deny=await fixtureControl(accountFixture,true),restore=await fixtureControl(accountFixture,false);
+ assert.deepEqual(order,['HEAD','POST','HEAD','HEAD','POST','HEAD']);
+ assert.deepEqual(controls.map(row=>row.deny),[true,false]);
+ assert.ok(start<=controls[0].at&&controls[0].at<=deny.at&&deny.at<=controls[1].at&&controls[1].at<=restore.at&&restore.at<=Date.now());
+ let sent=false;
+ for(const change of [{controlToken:'wrong'},{controlURL:accountFixture.origin+'/foreign'},{origin:'https://example.invalid'}]){
+  await assert.rejects(fixtureRequest({...accountFixture,...change},async()=>{sent=true;}));
+ }
+ assert.equal(sent,false);assert.equal(controls.length,2);
+});
 function debouncedLayout(){
  const vm=require('node:vm'),source=require('node:fs').readFileSync(require('node:path').join(__dirname,'mouse/browser.js'),'utf8');
  const save=source.split('\n').find(line=>line.trimStart().startsWith('function save(reason='));
@@ -65,7 +91,7 @@ function fixture({pinned=false,single=false}={}){
  const accountSync=new MouseConfigSync({store,account:accountService});
  const snapshot=async()=>({pid:process.pid,directory:'/owned/profile',sessionStoragePath:'/owned/profile/Partitions/mouse',
   pages:ids.map((tabId,index)=>({tabId,webContentsId:index+2,timeOrigin:1000+index,draft:'unsent '+index})),rooms:exportWorkspace(await store.get()).desktops,cookies:[{name:'mouse665_session',valueHash:'a'.repeat(64)}]});
- return{store,accountService,accountSync,snapshot,accountId,requests,remote};
+ return{accountFixture,store,accountService,accountSync,snapshot,accountId,requests,remote};
 }
 test('installed65 conflict helper uses real sync polling and accepted revision before the cold boundary',async()=>{
  const f=fixture(),proof=await stageRestartConflict(f),data=await f.store.get(),cache=data[CACHE];

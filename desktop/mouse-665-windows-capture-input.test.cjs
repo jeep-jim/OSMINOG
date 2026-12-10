@@ -136,3 +136,26 @@ test('retained636 ordinary controls still require their original trusted documen
  const f=retainedCaptureClick(),row=await f.click('#ordinary-control');assert.equal(f.posts.length,1);assert.equal(f.opened(),0);assert.equal(row.eventSource,undefined);assert.equal(row.events.length,1);assert.equal(row.events[0].type,'click');assert.equal(row.events[0].matches,true);f.priority.dispose();
  const bad=retainedCaptureClick({ordinaryTrusted:false});await assert.rejects(bad.click('#ordinary-control'),/634 trusted click #ordinary-control/);assert.equal(bad.posts.length,1);bad.priority.dispose();
 });
+
+test('Windows65 real system-menu button leaves the window thread free for dispatch, and requires an owned press + release',async()=>{
+ const {systemButton}=require('./mouse-665-windows-system-menu-capture-smoke.cjs').fixtures;
+ const {runtime}=fixture({owner:true}),request={schema:1,pid:101,hwnd:'303',point:{x:90,y:97}},
+  reference={request,state:{pid:101,hwnd:'303',menu:{hwnd:'505'}}};
+ let calls=0,change=()=>{};
+ const execFile=(python,args,opts,done)=>{
+  calls++;assert.equal(python,runtime.env.MOUSE_WINDOWS_TEST_PYTHON);
+  assert.ok(args[0].endsWith('mouse665-windows-system-menu-button.py'));assert.equal(args[1],'--button');
+  assert.deepEqual(JSON.parse(args[2]),request);assert.equal(opts.timeout,10000);assert.equal(opts.windowsHide,true);
+  const result=structuredClone({schema:1,source:'User32 SendInput',trigger:'button',physicalUserDeviceVerified:false,request,
+   cursorBefore:request.point,observations:{before:reference},passed:true,cleanup:[],released:true,
+   phases:[{name:'buttonDown',key:'LBUTTON',down:true,sent:1},{name:'buttonUp',key:'LBUTTON',down:false,sent:1}]});
+  change(result);setImmediate(()=>done(null,JSON.stringify(result)+'\r\n',''));
+ };
+ const press=()=>systemButton(reference,{runtime,execFile});
+ assert.equal((await press()).passed,true);
+ for(change of [r=>r.phases.pop(),r=>r.phases.reverse(),r=>r.phases[0].sent=0,r=>r.cleanup.push('LBUTTON'),r=>r.released=false,
+                r=>r.cursorBefore.x++,r=>r.observations.before.state.menu.hwnd='909',r=>r.passed=false]){
+  await assert.rejects(press());
+ }
+ const previous=calls;runtime.argv=[];await assert.rejects(press());assert.equal(calls,previous);
+});

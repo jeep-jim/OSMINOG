@@ -51,6 +51,10 @@ async function main(){
    req.on('end',()=>{try{assert.deepEqual(JSON.parse(raw),{});res.once('finish',()=>finish().catch(()=>process.exit(1)));res.writeHead(200,{'content-type':'application/json'});res.end(JSON.stringify({ok:true,closing:true}));}catch{res.writeHead(400);res.end();}});return;
   }
   if(parsed.pathname==='/__mouse665/control'){
+   // Authenticated read-only clock barrier. A HEAD cannot toggle denial.
+   if(req.method==='HEAD'&&req.headers.authorization==='Bearer '+token){
+    res.writeHead(204,{'cache-control':'no-store','x-mouse-fixture-at':String(Date.now())});res.end();return;
+   }
    if(req.method!=='POST'||req.headers.authorization!=='Bearer '+token){res.writeHead(403);res.end();return;}
    let raw='';req.on('data',chunk=>{raw+=chunk;if(raw.length>1024)req.destroy();});
    req.on('end',()=>{try{const value=JSON.parse(raw);assert.deepEqual(Object.keys(value),['deny']);assert.equal(typeof value.deny,'boolean');deny=value.deny;controls.push({at:Date.now(),deny});persist();res.writeHead(200,{'content-type':'application/json'});res.end(JSON.stringify({ok:true,deny}));}catch{res.writeHead(400);res.end();}});return;
@@ -66,6 +70,10 @@ async function main(){
   if(/^\/page\/[1-4]$/.test(parsed.pathname)){
    const n=parsed.pathname.at(-1);res.writeHead(200,{'content-type':'text/html; charset=utf-8','cache-control':'no-store'});
    res.end('<!doctype html><meta charset="utf-8"><title>Mouse65 owned room '+n+'</title><style>body{font:22px system-ui;background:#e8eff7;color:#203650;padding:36px}textarea{width:70%;height:180px}</style><h1>Owned Mouse65 continuity page '+n+'</h1><textarea id="draft"></textarea><script>globalThis.mouse665OwnedPage='+n+';document.cookie="mouse665page='+n+'; SameSite=Lax; path=/";</script>');return;
+  }
+  // The browser requests this static page resource independently of account traffic.
+  if(req.method==='GET'&&parsed.pathname==='/favicon.ico'){
+   res.writeHead(204,{'cache-control':'no-store'});res.end();return;
   }
   if(requests.length>=8192){res.writeHead(429);res.end();return;}
   const requestDenied=deny;recordResponse(req,res,parsed.pathname,requestDenied);

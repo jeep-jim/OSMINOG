@@ -389,8 +389,18 @@ def complete_fixture(directory):
         event = sequence(row['trigger'].removeprefix('disabled-'), observed, 110)
         row['menu']['closedAt'] = closed_at
         return event
+    def footer(at):
+        before = witness(at)
+        return {'schema': 1, 'source': 'User32 SendInput', 'trigger': 'button', 'physicalUserDeviceVerified': False,
+                'request': copy.deepcopy(before['request']), 'observations': {'before': before}, 'passed': True,
+                'cursorBefore': before['request']['point'].copy(), 'startedAt': at, 'completedAt': at+6,
+                'phases': [{'name': name, 'key': 'LBUTTON', 'down': down, 'sent': 1, 'startedAt': t, 'at': t+1}
+                           for name, down, t in [('buttonDown', True, at+1), ('buttonUp', False, at+4)]],
+                'cleanup': [], 'released': True}
     for trigger in ('button', 'ctrl-alt-s', 'alt-ctrl-s', 'alt-repeat-ctrl-s'):
         row = row_for(trigger)
+        if trigger == 'button':
+            row['buttonInput'] = footer(110)
         row['input'] = {'source': 'User32', 'pid': 101, 'trigger': 'button', 'posted': True} if trigger == 'button' else input_event(row, True)
         at = 130 if trigger == 'button' else next(entry['native']['postedAt'] for entry in row['input']['phases'] if entry['native']['key'] == 'S' and entry['native']['down'])
         row['references'] = {'first': acquisition(row['menuState'], 60), 'second': acquisition(row['menuState'], 70)}
@@ -417,6 +427,7 @@ def complete_fixture(directory):
         row['countsAfter'] = row['countsBefore'].copy()
         proof['negative'].append(row)
     failure = row_for('acquisition-refusal')
+    failure['buttonInput'] = footer(151)
     failure.update(before=copy.deepcopy(failure['menuState']), after={**copy.deepcopy(failure['menuState']), 'pending': False, 'lastCaptured': False},
                    ownerBefore=witness(150), ownerAfter=witness(160), refusalObservedAt=200,
                    error='Mouse65 isolated system-menu acquisition refusal', countsAfter={'requests': 9, 'captures': 12},
@@ -430,6 +441,22 @@ def complete_fixture(directory):
 
 
 class WholeSystemMenuTests(unittest.TestCase):
+    def test_footer_requires_an_owned_parked_pair_and_rejects_foreign_or_reordered_input(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            proof, _ = complete_fixture(Path(temporary))
+            for base in (proof['rows'][0], proof['failureCase']):
+                reference = base.get('ownerBefore') or base['references']['second']['ownerAfter']
+                reader.verify_button(base, OWNER, reference)
+                for change in (lambda b: b.update(released=False), lambda b: b.update(cleanup=[1]),
+                               lambda b: b['cursorBefore'].update(x=33), lambda b: b.update(completedAt=1),
+                               lambda b: b['observations']['before']['state']['menu'].update(hwnd='2222'),
+                               lambda b: b['phases'][0].update(sent=True), lambda b: b['phases'].reverse(),
+                               lambda b: b['phases'].pop(), lambda b: b.update(startedAt=True)):
+                    row = copy.deepcopy(base)
+                    change(row['buttonInput'])
+                    with self.assertRaises(ValueError):
+                        reader.verify_button(row, OWNER, reference)
+
     def test_complete_original_packets_and_bgra_raster_hashes_are_read(self):
         with tempfile.TemporaryDirectory() as temporary:
             directory = Path(temporary)

@@ -195,20 +195,26 @@ def observe(api, value, dwm=None):
             'startedAt': started_at, 'observedAt': time.time_ns()//1000000, 'elapsedMs': elapsed}
 
 
-def main(argv):
-    need(os.name == 'nt' and os.environ.get('CI') == 'true' and len(argv) == 2 and argv[0] == '--observe', 'actual Windows CI observation required')
+def owned_context(raw):
+    need(os.name == 'nt' and os.environ.get('CI') == 'true', 'actual Windows CI observation required')
     profile, configuration = Path(os.environ.get('MOUSE_TEST_PROFILE', '')), Path(os.environ.get('MOUSE_665_OWNER_CONFIG', ''))
     need(profile.is_absolute() and profile.is_dir() and not profile.is_symlink() and configuration.is_absolute()
          and configuration.is_file() and not configuration.is_symlink(), 'actual isolated owner profile/configuration required')
     config = json.loads(configuration.read_text(encoding='utf-8'))
     need(type(config.get('schema')) is int and config['schema'] == 1 and config.get('fixtureOnly') is True
          and config.get('profile') == str(profile), 'exact owner configuration differs')
-    value, driver = request(json.loads(argv[1])), load('mouse665-windows-retained.py')
+    value, driver = request(json.loads(raw)), load('mouse665-windows-retained.py')
     executable = driver.process_image(value['pid'])
     need(executable and Path(executable).name == 'Mouse Browser.exe', 'actual installed Mouse process required')
     with Path(executable).open('rb') as stream:
         need(hashlib.file_digest(stream, 'sha256').hexdigest() == config.get('installed', {}).get('executableSha256'), 'actual installed executable hash differs')
-    print(json.dumps(observe(driver.user32(), value), separators=(',', ':')), flush=True)
+    return driver.user32(), value
+
+
+def main(argv):
+    need(len(argv) == 2 and argv[0] == '--observe', 'actual Windows CI observation required')
+    api, value = owned_context(argv[1])
+    print(json.dumps(observe(api, value), separators=(',', ':')), flush=True)
 
 
 if __name__ == '__main__':

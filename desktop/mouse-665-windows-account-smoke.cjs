@@ -37,7 +37,31 @@ function syncCache(data){
  const value=data[require('./mouse-config-sync.cjs').CACHE];assert.equal(value?.schema,1);
  return structuredClone({schema:value.schema,accountId:value.accountId,revision:value.revision,local:value.local,cloud:value.cloud});
 }
-async function stageRestartConflict({accountSync,accountService,store,snapshot,accountId}){
+// The Windows fixture process and Electron can read different milliseconds.
+// Wait for the other process before sending the request and for this one after
+// its response. Keep every observed timestamp, including the server ledger.
+async function fixtureRequest(fixture,operation){
+ assert.match(fixture.origin,/^http:\/\/127\.0\.0\.1:[1-9][0-9]{0,4}$/);
+ assert.equal(fixture.controlURL,fixture.origin+'/__mouse665/control');
+ const readClock=async()=>{
+  const res=await fetch(fixture.controlURL,{method:'HEAD',redirect:'error',cache:'no-store',signal:AbortSignal.timeout(2000),headers:{Authorization:'Bearer '+fixture.controlToken}});
+  const at=Number(res.headers.get('x-mouse-fixture-at'));
+  assert.ok(res.status===204&&Number.isSafeInteger(at)&&at>0,'Owned fixture clock unavailable');return at;
+ };
+ const start=Date.now();
+ await until(async()=>await readClock()>=start,'fixture before request',1000);
+ const result=await operation(),end=await readClock();
+ await until(()=>Date.now()>=end,'fixture after response',1000);
+ return result;
+}
+async function fixtureControl(fixture,deny){
+ await fixtureRequest(fixture,async()=>{
+  const response=await fetch(fixture.controlURL,{method:'POST',redirect:'error',headers:{Authorization:'Bearer '+fixture.controlToken,'Content-Type':'application/json'},body:JSON.stringify({deny})});
+  assert.equal(response.ok,true,'Owned fixture control accepted');assert.deepEqual(await response.json(),{ok:true,deny});
+ });
+ return{deny,at:Date.now()};
+}
+async function stageRestartConflict({accountSync,accountService,store,snapshot,accountId,accountFixture}){
  // Exercise the production polling/cache path and the actual owned HTTP
  // service. Never manufacture a cache or apply a remote layout to live tabs.
  const {exportWorkspace}=require('./mouse-config-sync.cjs'),{validateSyncState}=require('./mouse-sync-schema.cjs'),L=require('./mouse/layout.js');
@@ -46,7 +70,7 @@ async function stageRestartConflict({accountSync,accountService,store,snapshot,a
  const first=await accountSync.tick();assert.equal(first.phase,'synced');assert.equal(first.pendingRemote,false);
  const before=await snapshot(),data=await store.get(null),stagedLocal=exportWorkspace(data),cacheBefore=syncCache(data);
  const baselineRequest={method:'GET',route:'/sync',startedAt:Date.now()};
- const baseline=await accountService.request('GET','/sync');baselineRequest.completedAt=Date.now();
+ const baseline=await fixtureRequest(accountFixture,()=>accountService.request('GET','/sync'));baselineRequest.completedAt=Date.now();
  assert.equal(cacheBefore.accountId,accountId);assert.equal(baseline.revision,cacheBefore.revision);
  assert.deepEqual(cacheBefore.local,stagedLocal);assert.deepEqual(cacheBefore.cloud,stagedLocal);assert.deepEqual(baseline.state,stagedLocal);
  const targetDesktopId=before.rooms.active,tabId=before.pages[0].tabId;
@@ -58,10 +82,10 @@ async function stageRestartConflict({accountSync,accountService,store,snapshot,a
  if(Object.keys(original.layout.pinnedPanes||{}).length)delete target.layout.pinnedPanes;else target.layout.pinnedPanes={[panes[0]]:tabId};
  const remote=validateSyncState(stagedRemote);assert.notDeepEqual(remote.desktops,stagedLocal.desktops);
  const put={method:'PUT',route:'/sync',startedAt:Date.now(),baseRevision:baseline.revision};
- const written=await accountService.request('PUT','/sync',{revision:baseline.revision,state:remote});put.completedAt=Date.now();put.revision=written.revision;
+ const written=await fixtureRequest(accountFixture,()=>accountService.request('PUT','/sync',{revision:baseline.revision,state:remote}));put.completedAt=Date.now();put.revision=written.revision;
  assert.equal(written.revision,baseline.revision+1);assert.deepEqual(written.state,remote);
  if(accountSync.work)await accountSync.work;
- const poll={startedAt:Date.now()},syncState=await accountSync.tick();poll.completedAt=Date.now();
+ const poll={startedAt:Date.now()},syncState=await fixtureRequest(accountFixture,()=>accountSync.tick());poll.completedAt=Date.now();
  assert.equal(syncState.phase,'pending');assert.equal(syncState.pendingRemote,true);assert.equal(syncState.error,'');
  const cache=syncCache(await store.get(null));assert.equal(cache.accountId,accountId);assert.equal(cache.revision,written.revision);assert.deepEqual(cache.local,stagedLocal);assert.deepEqual(cache.cloud,remote);
  const after=await snapshot();sameLive(before,after);
@@ -93,7 +117,7 @@ module.exports=async function accountSmoke(ctx){
  const finish=async(name)=>{receipt.completed=true;receipt.completedAt=Date.now();await writePrivateJSON(path.join(output,name),receipt);return{receipt,accountKey:accountFixture?.password};};
  const origin=new URL(accountFixture.pageOrigin||accountFixture.origin).origin;assert.equal(new URL(origin).hostname,'127.0.0.1');
  const cookieValue='mouse665-'+String(config.source.runId),js=source=>win.webContents.executeJavaScript(source);
- const control=async deny=>{const response=await fetch(accountFixture.controlURL,{method:'POST',headers:{Authorization:'Bearer '+accountFixture.controlToken,'Content-Type':'application/json'},body:JSON.stringify({deny})});assert.equal(response.ok,true,'Owned fixture control accepted');return{deny,at:Date.now()};};
+ const control=deny=>fixtureControl(accountFixture,deny);
  const snapshot=async ids=>{
   const pages=[];for(const id of ids){const tab=browser.get(id),wc=tab.view.webContents;assert.equal(wc.isDestroyed(),false);const value=await wc.executeJavaScript('('+pageSnapshot.toString()+')()');assert.equal(value.fixture,true);pages.push({tabId:id,webContentsId:wc.id,...value});}
   const cookies=(await browser.session.cookies.get({url:origin,name:COOKIE})).map(({name,value,path:cookiePath,domain})=>({name,valueHash:sha(value),path:cookiePath,domain}));
@@ -121,7 +145,7 @@ module.exports=async function accountSmoke(ctx){
   if(mode==='write'){
    const written=await readPrivateJSON(path.join(output,NAMES.write));assert.equal(written?.completed,true);assert.equal(written.process.pid,process.pid);
    const ids=written.before.pages.map(page=>page.tabId);await browser.save();await desktopService.flush();await browser.session.cookies.flushStore();browser.session.flushStorageData();
-   written.stagedWorkspace=await stageRestartConflict({accountSync,accountService,store,snapshot:()=>snapshot(ids),accountId:written.accountId});
+   written.stagedWorkspace=await stageRestartConflict({accountFixture,accountSync,accountService,store,snapshot:()=>snapshot(ids),accountId:written.accountId});
    written.sealed=await snapshot(ids);assert.deepEqual(written.sealed.pages,written.before.pages,'Other owner checks preserve all four live account documents');assert.deepEqual(written.sealed.cookies,written.before.cookies);assert.equal(written.sealed.directory,written.before.directory);assert.equal(written.sealed.sessionStoragePath,written.before.sessionStoragePath);
    sameLive(written.stagedWorkspace.after,written.sealed);
    written.sealedAt=Date.now();written.completedAt=written.sealedAt;await writePrivateJSON(path.join(output,NAMES.write),written);return{receipt:written};
@@ -179,6 +203,8 @@ module.exports=async function accountSmoke(ctx){
  // local facts may later explicit password-vault checks use the real service.
  receipt.connectionRestored=await control(false);await accountService.restore();await openAccount();receipt.noAutomaticPasswordForm=await js('document.querySelector("#mouse-account-unlock").hidden&&document.querySelector("#mouse-account-login").hidden');assert.equal(receipt.noAutomaticPasswordForm,true);await closeAccount();await capture('read');receipt.directory=profileContext.directory;return finish(NAMES.read);
 };
+module.exports.fixtureRequest=fixtureRequest;
+module.exports.fixtureControl=fixtureControl;
 module.exports.NAMES=NAMES;
 module.exports.pageSnapshot=pageSnapshot;
 module.exports.sameLive=sameLive;

@@ -197,6 +197,37 @@ def verify_completion(row, owner):
     need(all(finite(value) for value in times) and times == sorted(times), 'system menu dismissed before the actual original bitmap')
 
 
+def verify_button(row, scope, reference):
+    value = row.get('buttonInput')
+    need(type(value) is dict and exact(value.get('schema'), 1) and value.get('source') == 'User32 SendInput'
+         and value.get('trigger') == 'button' and value.get('physicalUserDeviceVerified') is False
+         and value.get('passed') is True and value.get('released') is True and value.get('cleanup') == []
+         and 'failure' not in value, 'complete owned footer input required')
+    obs = value.get('observations')
+    need(type(obs) is dict and set(obs) == {'before'} and type(obs['before']) is dict,
+         'a fresh system-menu observation before SendInput is required')
+    before = obs['before']
+    need(exact(value.get('request'), reference['request']) and exact(before.get('request'), reference['request'])
+         and exact(value.get('cursorBefore'), reference['request']['point'])
+         and exact(verify_observer(before, scope, row['menuState']['threadId']), reference['state']),
+         'the initial cursor or menu differs from the original owned display')
+    events = value.get('phases')
+    need(type(events) is list and len(events) == 2 and all(type(event) is dict for event in events),
+         'the actual paired press and release are required')
+    times = [row['startedAt'], value.get('startedAt'), before['startedAt'], before['observedAt']]
+    for event, name, down in zip(events, ('buttonDown', 'buttonUp'), (True, False)):
+        need(event.get('name') == name and event.get('key') == 'LBUTTON' and event.get('down') is down
+             and exact(event.get('sent'), 1), 'missing or duplicated User32 button phase')
+        times.extend([event.get('startedAt'), event.get('at')])
+    times.extend([value.get('completedAt'), row['completedAt']])
+    need(all(integer(t, 1) for t in times) and times == sorted(times) and value['completedAt']-value['startedAt'] <= 10000,
+         'the footer input must be posted within this owned capture')
+    if row['trigger'] == 'button':
+        need(events[0]['startedAt'] <= row['acquisition']['before']['deliveredAt'], 'delivery predates this press')
+    else:
+        need(value['completedAt'] <= row['ownerAfter']['startedAt'], 'refusal observation predates the button release')
+
+
 def verify_system(directory, owner):
     directory, name = Path(directory), 'windows-system-menu-capture65.json'
     proof = common.read(directory/name)
@@ -241,6 +272,7 @@ def verify_system(directory, owner):
             verify_completion(row, scope)
             if row['trigger'] == 'button':
                 need(exact(row.get('input'), {'source': 'User32', 'pid': proof['pid'], 'trigger': 'button', 'posted': True}), 'actual footer User32 press required')
+                verify_button(row, scope, row['references']['second']['ownerAfter'])
             else:
                 verify_input(row, scope, True)
             images, prefix = {}, 'capture65-windows-system-menu-'+row['trigger']
@@ -266,6 +298,7 @@ def verify_system(directory, owner):
     system_state(failure.get('before', {}), initial, proof['pid'])
     system_state(failure.get('after', {}), initial, proof['pid'])
     need(exact(verify_observer(failure.get('ownerBefore'), scope, initial['threadId']), verify_observer(failure.get('ownerAfter'), scope, initial['threadId'])), 'source menu changed on acquisition refusal')
+    verify_button(failure, scope, failure['ownerBefore'])
     need(failure.get('error') == 'Mouse65 isolated system-menu acquisition refusal' and failure['after'].get('pending') is False and failure['after'].get('lastCaptured') is False
          and exact(failure['countsAfter'], {'requests': failure['countsBefore']['requests']+1, 'captures': failure['countsBefore']['captures']})
          and exact(failure.get('input'), {'source': 'User32', 'pid': proof['pid'], 'trigger': 'button', 'posted': True})
