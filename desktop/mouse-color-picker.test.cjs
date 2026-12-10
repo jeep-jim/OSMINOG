@@ -185,7 +185,7 @@ int main(){
  auto first=start();std::weak_ptr<Sampler> firstWeak=*first.sampler;assert(!first.reused&&unavailable()&&samplersAlive==1);
  assert(mouseColorSamplerLifetime.instanceSerial==1&&mouseColorSamplerLifetime.ownerWindowNumber==101&&!mouseColorSamplerLifetime.reusedInstance);
  Completion c1;auto r1=std::make_shared<MouseColorRequest>();auto finish1=finishFor(r1,first.sampler,first.serial,first.observe,&c1);
- finish1(new MouseColorSample);finish1(new MouseColorSample);assert(turns.size()==1&&samplesAlive==1&&mouseColorSamplerActive&&c1.calls==0);
+ auto* selected=new MouseColorSample;selected->cancelled=false;finish1(selected);finish1(new MouseColorSample);assert(turns.size()==1&&samplesAlive==1&&mouseColorSamplerActive&&c1.calls==0);
  drain();assert(c1.calls==1&&c1.releases==1&&samplesAlive==0&&!mouseActiveColorSampler&&!*first.sampler&&!unavailable());
  assert(mouseCachedColorSampler&&!firstWeak.expired()&&mouseObservedColorSampler!=nullptr&&samplersAlive==1&&mouseColorSamplerLifetime.releaseTurnReached);
  // Same-window reinstall removes old observers while retaining that same instance.
@@ -215,7 +215,7 @@ int main(){
  // Cache ownership does not own the window. An idle close releases the only
  // sampler reference; a denied Node callback still releases its sample once.
  installWindow(b);auto fourth=start();Completion c4;c4.accept=false;
- auto finish4=finishFor(std::make_shared<MouseColorRequest>(),fourth.sampler,fourth.serial,fourth.observe,&c4);finish4(new MouseColorSample);drain();
+ auto finish4=finishFor(std::make_shared<MouseColorRequest>(),fourth.sampler,fourth.serial,fourth.observe,&c4);auto* undeliveredSelected=new MouseColorSample;undeliveredSelected->cancelled=false;finish4(undeliveredSelected);drain();
  assert(c4.calls==1&&c4.releases==1&&samplesAlive==0&&samplersAlive==1);
  closeWindow({b});assert(samplersAlive==0&&mouseObservedColorSampler==nullptr&&mouseColorSamplerCacheWindow==nullptr);
  auto weakWindow=std::weak_ptr<Window>(b);installWindow(b);b.reset();assert(weakWindow.expired()&&mouseColorSamplerCacheWindow==nullptr&&mouseWindow==nullptr);
@@ -224,6 +224,43 @@ int main(){
  assert(!fifth.observe&&mouseColorSamplerLifetime.requestSerial==observedSerial);Completion c5;
  auto finish5=finishFor(std::make_shared<MouseColorRequest>(),fifth.sampler,fifth.serial,fifth.observe,&c5);finish5(new MouseColorSample);drain();
  closeWindow({a});assert(c5.calls==1&&c5.releases==1&&samplersAlive==0&&samplesAlive==0&&turns.empty());
+ // Cancellation clears only the matching cache in the existing completion
+ // turn. Until then, both the request and its cache still own the sampler.
+ lifetimeAllowed=true;installWindow(a);auto cancelled=start();
+ const auto cancelledInstance=mouseColorSamplerCacheObservation.instanceSerial;
+ const int createdBeforeCancel=samplersCreated;
+ std::weak_ptr<Sampler> cancelledWeak=*cancelled.sampler;Completion cancelledResult;
+ auto cancelFinish=finishFor(std::make_shared<MouseColorRequest>(),cancelled.sampler,cancelled.serial,cancelled.observe,&cancelledResult);
+ cancelFinish(new MouseColorSample);cancelFinish(new MouseColorSample);
+ assert(turns.size()==1&&samplesAlive==1&&mouseCachedColorSampler==*cancelled.sampler&&mouseActiveColorSampler&&unavailable()&&cancelledResult.calls==0);
+ drain();assert(cancelledWeak.expired()&&!mouseCachedColorSampler&&!*cancelled.sampler&&!mouseActiveColorSampler&&!unavailable());
+ assert(cancelledResult.calls==1&&cancelledResult.releases==1&&samplesAlive==0&&samplersAlive==0&&mouseColorSamplerCacheWindow==a);
+ assert(mouseColorSamplerCacheObservation.lastReleasedInstanceSerial==cancelledInstance&&mouseColorSamplerCacheObservation.lastReleasedOwnerWindowNumber==101);
+ assert(std::strcmp(mouseColorSamplerCacheObservation.lastReleaseReason,"request-cancelled")==0);
+ // The next same-window request receives a fresh instance. Failure also drops
+ // that exact cache, including an error after a non-cancelled color conversion.
+ auto failed=start();assert(!failed.reused&&samplersCreated==createdBeforeCancel+1);
+ std::weak_ptr<Sampler> failedWeak=*failed.sampler;Completion failedResult;
+ const auto failedInstance=mouseColorSamplerCacheObservation.instanceSerial;
+ auto failFinish=finishFor(std::make_shared<MouseColorRequest>(),failed.sampler,failed.serial,failed.observe,&failedResult);
+ auto* failedSample=new MouseColorSample;failedSample->cancelled=false;failedSample->failed=true;failFinish(failedSample);
+ assert(mouseCachedColorSampler==*failed.sampler&&!failedWeak.expired()&&failedResult.calls==0);
+ drain();assert(failedWeak.expired()&&!mouseCachedColorSampler&&samplersAlive==0&&samplesAlive==0&&mouseColorSamplerCacheWindow==a);
+ assert(failedResult.calls==1&&failedResult.releases==1&&mouseColorSamplerCacheObservation.lastReleasedInstanceSerial==failedInstance);
+ assert(std::strcmp(mouseColorSamplerCacheObservation.lastReleaseReason,"request-failed")==0);
+ // A completion for the old owner cannot evict a different instance already
+ // bound to a replacement window. The original active-request guard persists.
+ b=std::make_shared<Window>(Window{202}); // The earlier weak-owner check reset b.
+ auto old=start();std::weak_ptr<Sampler> oldWeak=*old.sampler;Completion oldResult;
+ auto oldFinish=finishFor(std::make_shared<MouseColorRequest>(),old.sampler,old.serial,old.observe,&oldResult);
+ oldFinish(new MouseColorSample);installWindow(b);assert(unavailable()&&!mouseCachedColorSampler);
+ bool replacementReused=false;auto replacement=mouseColorSamplerForWindow(b,replacementReused);
+ const auto replacementInstance=mouseColorSamplerCacheObservation.instanceSerial;
+ assert(!replacementReused&&replacement!=*old.sampler&&samplersAlive==2);
+ drain();assert(oldWeak.expired()&&mouseCachedColorSampler==replacement&&samplersAlive==1&&samplesAlive==0&&oldResult.calls==1&&oldResult.releases==1);
+ assert(mouseColorSamplerCacheObservation.instanceSerial==replacementInstance&&mouseColorSamplerCacheObservation.ownerWindowNumber==202);
+ assert(std::strcmp(mouseColorSamplerCacheObservation.lastReleaseReason,"window-replaced")==0);
+ closeWindow({b});replacement.reset();assert(samplersAlive==0&&!mouseCachedColorSampler&&!mouseActiveColorSampler&&turns.empty());
 }
 `;
  const directory=fs.mkdtempSync(path.join(os.tmpdir(),'mouse-sampler-cache-')),file=path.join(directory,'test.cc'),binary=path.join(directory,'test');

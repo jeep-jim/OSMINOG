@@ -44,6 +44,19 @@ function revealExpression(entry,secret){
  const authorization={id:entry.id,purpose:'reveal',origin:entry.origin};
  return'MouseNative.passwords("authorize",'+JSON.stringify(authorization)+').then(async grant=>{if(grant?.authorized!==true)throw Error("Installed reveal authorization was not granted");const value=await MouseNative.passwords("reveal",'+JSON.stringify({id:entry.id})+');return{authorized:grant.authorized,matches:value.password==='+JSON.stringify(secret)+',length:value.password.length};})';
 }
+function saveFormPageState(){
+ const names={user:'owned65-user',password:'owned65-password',submit:'owned65-submit'},width=window.innerWidth,height=window.innerHeight;
+ const controls={};
+ for(const [name,id]of Object.entries(names)){
+  const e=document.getElementById(id),r=e?.getBoundingClientRect(),x=r?r.x+r.width/2:0,y=r?r.y+r.height/2:0;
+  const hit=r&&r.width>0&&r.height>0&&x>=0&&y>=0&&x<width&&y<height?document.elementFromPoint(x,y):null;
+  controls[name]={present:!!e,connected:e?.isConnected===true,enabled:!!e&&!e.disabled&&!e.hidden,
+   hit:!!e&&!!hit&&(e===hit||e.contains(hit)),active:document.activeElement===e};
+ }
+ const events=Array.isArray(globalThis.__mouse665Input)?globalThis.__mouse665Input.slice(0,16):[];
+ return{url:location.href,timeOrigin:performance.timeOrigin,readyState:document.readyState,visibility:document.visibilityState,
+  focused:document.hasFocus(),viewport:{width,height},controls,events};
+}
 function savePromptState(){
  const dialog=document.querySelector('#password-save-prompt'),button=document.querySelector('#password-save-now'),rect=button?.getBoundingClientRect();
  let passive;
@@ -336,18 +349,49 @@ async function main(){
  const saveForm=async(username,password,locked)=>{
   const before=await vault();report.saveFormObservation={stage:'vault-before',expectedLocked:locked,unlockedBefore:before.unlocked===true,saveWithoutUnlock:before.saveWithoutUnlock===true};
   assert.equal(before.unlocked,!locked,'Save form starts with the expected vault unlock state');if(locked)assert.equal(before.saveWithoutUnlock,true,'Locked account supports saving without another key');
+  assert.equal(before.context?.origin,'','Owned retained chat pages have no previously selected password origin');
+  assert.equal(before.context?.hasForm,false,'Owned retained chat pages have no previously selected password form');
   const original=await evaluate(live.shell,'({tree:MouseTest.model.tree,slots:MouseTest.model.slots,active:MouseTest.model.active,classicTabId:MouseTest.model.classicTabId,focusPane:MouseTest.model.focusPane,focusAI:MouseTest.model.focusAI,aiOpen:MouseTest.model.aiOpen})');
   await evaluate(live.shell,'globalThis.__mouse665SaveOffer=null;globalThis.__mouse665SaveOff?.();globalThis.__mouse665SaveOff=MouseNative.onPasswords(e=>{if(e.kind==="save")globalThis.__mouse665SaveOffer={id:e.id,origin:e.origin,username:e.username,accountLoginRequired:e.accountLoginRequired};});true');
   const url=origin+'/fixture/upgrade-login',opened=await evaluate(live.shell,'MouseTest.openPage('+JSON.stringify(url)+')');assert.ok(opened?.id);const entry=await page(url);
   try{
    await evaluate(entry.client,'globalThis.__mouse665Input=[];document.addEventListener("input",e=>__mouse665Input.push({type:e.type,id:e.target.id,trusted:e.isTrusted}),true);document.addEventListener("submit",e=>__mouse665Input.push({type:e.type,id:e.target.id,trusted:e.isTrusted}),true);true');
-   await click(entry.client,'#owned65-user');await entry.client.send('Input.insertText',{text:username});await click(entry.client,'#owned65-password');await entry.client.send('Input.insertText',{text:password});await click(entry.client,'#owned65-submit');
+   const deadline=Date.now()+20000;let documentTimeOrigin=null;
+   const readPage=async stage=>{
+    const value=await evaluate(entry.client,'('+saveFormPageState.toString()+')()');
+    const selected=await evaluate(live.shell,'MouseTest.model.classicTabId==='+JSON.stringify(opened.id));
+    report.saveFormObservation={...report.saveFormObservation,stage,deadlineAt:deadline,page:value,selectedOwnedTab:selected};
+    assert.equal(value.url,url,'Only the original owned login document may receive credentials');
+    assert.ok(Number.isFinite(value.timeOrigin)&&value.timeOrigin>0,'Owned login document identity is present');
+    if(documentTimeOrigin===null)documentTimeOrigin=value.timeOrigin;else assert.equal(value.timeOrigin,documentTimeOrigin,'Owned login document must not change during form input');
+    return value;
+   };
+   const ready=value=>value.readyState==='complete'&&value.visibility==='visible'&&value.viewport.width>0&&value.viewport.height>0&&Object.values(value.controls).every(c=>c.present&&c.connected&&c.enabled&&c.hit)&&report.saveFormObservation.selectedOwnedTab===true;
+   await until(async()=>ready(await readPage('await-visible-form')),'actual visible owned login form',20000,deadline);
+   await click(entry.client,'#owned65-user');
+   await until(async()=>{
+    const value=await readPage('await-focused-form'),context=await evaluate(live.shell,'MouseNative.passwords("state").then(value=>value.context)');
+    report.saveFormObservation={...report.saveFormObservation,focusContext:context};
+    return ready(value)&&value.focused&&value.controls.user.active&&context?.origin===origin&&context.hasForm===true;
+   },'trusted owned form focus accepted by password manager',20000,deadline);
+   assert.ok(Date.now()<deadline,'Original form candidate deadline expired before credential input');
+   await entry.client.send('Input.insertText',{text:username});await click(entry.client,'#owned65-password');
+   await until(async()=>{const value=await readPage('await-password-focus');return ready(value)&&value.focused&&value.controls.password.active;},'actual owned password field focus',20000,deadline);
+   await entry.client.send('Input.insertText',{text:password});
+   const values=await evaluate(entry.client,'({usernameMatches:document.querySelector("#owned65-user").value==='+JSON.stringify(username)+',passwordMatches:document.querySelector("#owned65-password").value==='+JSON.stringify(password)+'})');
+   report.saveFormObservation={...report.saveFormObservation,values};
+   assert.equal(values.usernameMatches,true,'Real username input reached the owned form');
+   assert.equal(values.passwordMatches,true,'Real password input reached the owned form without exposing its value');
+   assert.ok(Date.now()<deadline,'Original form candidate deadline expired before submit');
+   await click(entry.client,'#owned65-submit');
+   const events=await evaluate(entry.client,'globalThis.__mouse665Input');report.saveFormObservation={...report.saveFormObservation,stage:'trusted-input',events};await save();
+   assert.equal(events.filter(e=>e.type==='submit'&&e.trusted).length,1,'Exactly one real submitted form has a trusted submit event');
+   for(const id of ['owned65-user','owned65-password'])assert.ok(events.some(e=>e.type==='input'&&e.id===id&&e.trusted),'Real submitted form has trusted input for '+id);
    // The main-owned candidate event precedes the renderer's asynchronous overlay
    // acquisition. Read both in one renderer turn, under the original single
    // candidate deadline; a candidate alone cannot authorize an early click.
-   const shown=await until(async()=>{const value=await evaluate(live.shell,'('+savePromptState.toString()+')()');report.saveFormObservation={...report.saveFormObservation,stage:'await-prompt',candidateReceived:!!value.offer,prompt:value.prompt,saveReady:value.ready,passive:value.passive};return value.offer&&value.ready?value:null;},'real page save candidate and actual visible dialog');
+   const shown=await until(async()=>{const value=await evaluate(live.shell,'('+savePromptState.toString()+')()');report.saveFormObservation={...report.saveFormObservation,stage:'await-prompt',candidateReceived:!!value.offer,prompt:value.prompt,saveReady:value.ready,passive:value.passive};return value.offer&&value.ready?value:null;},'real page save candidate and actual visible dialog',20000,deadline);
    const {offer,prompt}=shown;assert.equal(offer.origin,origin,'Save candidate has the owned origin');assert.equal(offer.username,username,'Save candidate has the submitted username');assert.equal(offer.accountLoginRequired,false,'Signed predecessor can offer password saving');
-   const events=await evaluate(entry.client,'globalThis.__mouse665Input');report.saveFormObservation={...report.saveFormObservation,stage:'trusted-input',events};await save();assert.ok(events.some(e=>e.type==='submit'&&e.trusted),'Real submitted form has a trusted submit event');for(const id of ['owned65-user','owned65-password'])assert.ok(events.some(e=>e.type==='input'&&e.id===id&&e.trusted),'Real submitted form has trusted input for '+id);
    assert.equal(prompt.open,true,'Actual save dialog is open');assert.equal(prompt.inputs,0,'Save offer does not ask for the vault key');assert.equal(prompt.managerOpen,false,'Save offer does not open the password manager');
    // The existing Save button consumes the main-owned form candidate through
    // real native IPC. Waiting for its dismissal also proves the write finished.
@@ -416,5 +460,5 @@ async function main(){
   if(live?.pid&&!isGone(live.pid)){try{process.kill(live.pid,'SIGTERM');await until(()=>isGone(live.pid),'owned relaunch cleanup',5000);}catch{try{process.kill(live.pid,'SIGKILL');}catch{}}}
  }
 }
-module.exports={names,slimAccount,slimRooms,sameDocuments,sameLiveDocuments,primaryFact,registrationState,registrationExpression,revealExpression,savePromptState,AVATAR_CONTROLS,accountAvatarState,accountAvatarObservation,predecessorAvatarStartup,settleAccountAvatar,failureFrames,startupObserverReceipt,observeStartupFailure};
+module.exports={names,slimAccount,slimRooms,sameDocuments,sameLiveDocuments,primaryFact,registrationState,registrationExpression,revealExpression,saveFormPageState,savePromptState,AVATAR_CONTROLS,accountAvatarState,accountAvatarObservation,predecessorAvatarStartup,settleAccountAvatar,failureFrames,startupObserverReceipt,observeStartupFailure};
 if(require.main===module)main().catch(error=>{console.error(error.name+': '+error.message);process.exitCode=1;});
