@@ -745,3 +745,7 @@ ecaa4f3e/48514547534/1 FAILED. Original extracted room report: CTRL+T posted=tru
 ## Publication root: Mac publisher NOW ACTIVE
 
 Full Source57 success receipt cb78c92c7761c455bb2616569d87b6d009019987. Freezer48514169392/1 SUCCESS; sole preserved completed log891b73002d050cc34261cffb04ee9142f4bb9388. Closed reviewed pin f011b6628a85406170a05b1bf58a7df2bcc81c60 SHA256 aa4f9b49ecc6101a3baf9063412fc8345102e5ceb2b61296d6db2b635a843e41 exact on Releases child dffd837fe40929a03cee00facf19df9620278395. All four archive digests match. Publisher [48516148711/1](https://github.com/jeep-jim/OSMINOG-Releases/actions/runs/48516148711) in progress; mac_state sole monitor, no duplicate collection. Actual DMG135941254 SHA256 794c79a5598dd57498999b792a2a481df50eef53640aaf52e27831d25abb3366. No public claim until feed/site and all5 pass. Windows release still follows Mac, Windows source verification may run concurrently after the room13 fix and actual evidence.
+
+## Windows displacement successor confirmed
+
+Canonical inspection 00849040b18ffc3ab5bf5d13be3c06feb32d4636 over 3657a8ac: 5511 to 5512 leaves, exactly the three intended scoped paths. Actual openPage returns result with ID. One isolated installed verification under existing sole Windows owner is approved. The direct source already contains accepted Mac57; no new merge needed if approved. Source ref remains unchanged pending outcome. Mac publisher preflight succeeded; prepare in progress.
