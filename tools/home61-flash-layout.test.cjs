@@ -36,12 +36,12 @@ function nativeFixture(options){
 }
 
 async function observeLayout(){
-  const {calls,options}=FlashLayoutFixture,issues=[],rows=[],modes=[];
+  const {calls,options}=FlashLayoutFixture,issues=[],rows=[],modes=[],overflow=[];
   const $=id=>document.getElementById(id),tick=()=>new Promise(resolve=>setTimeout(resolve,0));
   const check=(ok,code)=>{if(!ok)issues.push(code);};
   const overlaps=(a,b)=>Math.min(a.right,b.right)-Math.max(a.left,b.left)>.5&&Math.min(a.bottom,b.bottom)-Math.max(a.top,b.top)>.5;
   const within=(inner,outer)=>inner.left>=outer.left-.5&&inner.right<=outer.right+.5;
-  const emit=extra=>parent.postMessage({kind:'mouse-flash-layout',report:{...options,viewport:innerWidth,issues,rows,modes,...extra}},'*');
+  const emit=extra=>parent.postMessage({kind:'mouse-flash-layout',report:{...options,viewport:innerWidth,issues,rows,modes,overflow,...extra}},'*');
   try{
     for(let i=0;i<100&&($('resumable-list').children.length!==3||$('id-connection').hidden||$('id-recent').hidden);i++)await new Promise(resolve=>setTimeout(resolve,10));
     check($('resumable-list').children.length===3,'fixture-history-missing');
@@ -76,6 +76,18 @@ async function observeLayout(){
       check(within(a,{left:0,right:innerWidth})&&within(button,{left:0,right:innerWidth}),'id-overflow:'+mode);
     }
     check(document.documentElement.scrollWidth<=innerWidth+1,'page-horizontal-overflow');
+    if(document.documentElement.scrollWidth>innerWidth+1){
+      for(const element of document.querySelectorAll('html,body,body *')){
+        const rect=element.getBoundingClientRect(),style=getComputedStyle(element);
+        if(rect.width<=0||rect.height<=0||style.display==='none'||style.visibility==='hidden'||
+            !(rect.left<-.5||rect.right>innerWidth+.5))continue;
+        overflow.push({selector:element.tagName.toLowerCase()+(element.id?'#'+element.id:'')+
+          (typeof element.className==='string'&&element.className.trim()?'.'+element.className.trim().split(/\s+/).join('.'):''),
+          bounds:[rect.left,rect.right,rect.width],scrollWidth:element.scrollWidth,clientWidth:element.clientWidth,
+          text:(element.textContent||'').replace(/\s+/g,' ').trim().slice(0,80)});
+        if(overflow.length===30)break;
+      }
+    }
     // Exercise the real row handlers after checking their hit targets. The
     // synthetic bridge records actions; it cannot open or delete real files.
     const folder=$('resumable-list').querySelector('[data-action="open-folder"]');

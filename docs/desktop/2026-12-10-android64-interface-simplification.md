@@ -32,3 +32,5 @@ Workflow `mouse-android64-test-update.yml` проверяет JVM/lint/комп�
 3. `HomePrivateState64NativeTest#privateVisitsNeverEnterDiskAndClosingTheLastWindowReturnsToNormal`: реальный AtomicFile/SharedPreferences в отдельном каталоге, повторное чтение и очистка явно помеченного старого приватного record.
 
 Дальше: успешный source/native, просмотр фактических PNG, подписанный663→664 с сохранением профиля, публикация TEST канала и проверка настоящей кнопки «Обновить». CI/эмулятор не выдаются за проверку телефона владельца; production qualification и full acceptance не заявляются.
+
+Первый source `c7edd5a7`/[48463623530](https://github.com/jeep-jim/OSMINOG/actions/runs/48463623530) остановился до компиляции Android: Flash renderer выявил горизонтальное переполнение при увеличении текста1.5×/2×. Случаи320px/1× прошли. Кнопки подключения и выбора файлов переведены на ширину по содержимому с переносом строки; обрезание содержимого и ослабление assertions не используются. Следующий run должен проверить фактическую геометрию исправления.
