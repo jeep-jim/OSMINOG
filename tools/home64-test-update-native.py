@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Verify retained gestures and the Android64 interface/private-state update.
+"""Verify native network filtering, retained gestures and the Android64 UI.
 
 This limited native check does not qualify a production engine or full native
 acceptance. It binds the actual tested debug APK to the unsigned test package.
@@ -51,6 +51,7 @@ def load(name, filename):
 
 NATIVE = load('mouse63_source_check_native_helpers', 'mouse663-android-native.py')
 READER = load('mouse63_source_check_pull_reader', 'home63-pull-refresh-evidence.py')
+FILTER = load('mouse64_source_check_filter_reader', 'home64-filter-evidence.py')
 
 
 def need(condition, message):
@@ -125,6 +126,14 @@ def run_interface_instrumentation(output):
          and set(re.findall(r'(?m)^INSTRUMENTATION_STATUS: test=(\S+)\s*$', text)) == {UI_METHOD}
          and not re.search(r'FAILURES!!!|INSTRUMENTATION_FAILED|Process crashed|INSTRUMENTATION_ABORTED', text),
          'Exactly the installed Android64 interface/private-state method must pass')
+    return record(path)
+
+
+def run_filter_instrumentation(output):
+    path = raw_command(output, FILTER.LOG,
+                       ['adb', 'shell', 'am', 'instrument', '-w', '-r', '-e', 'class',
+                        FILTER.SELECTOR, COMPONENT], INSTRUMENTATION_SECONDS)
+    FILTER.verify_instrumentation(path.read_bytes())
     return record(path)
 
 
@@ -252,6 +261,7 @@ def main():
                'signingPerformed': False, 'physicalPhoneVerified': False, 'passed': False,
                'instrumentationSelector': CLASS + '#' + METHOD,
                'interfaceInstrumentationSelector': UI_CLASS + '#' + UI_METHOD,
+               'filterInstrumentationSelector': FILTER.SELECTOR,
                'privateStorageInstrumentationSelector': PRIVATE_CLASS + '#' + PRIVATE_METHOD,
                'instrumentationTimeoutSeconds': INSTRUMENTATION_SECONDS}
     failures = []
@@ -304,6 +314,15 @@ def main():
         for name in ('app-debug.apk', 'app-debug-androidTest.apk'):
             raw_command(args.output, name + '-install.txt', ['adb', 'install', '-r', '-t', str(apks[name])], 120)
         NATIVE.command('adb', 'logcat', '-c')
+        # Keep real network evidence even if a later page/UI assertion fails.
+        phase = 'network-filter64'
+        receipt['filterInstrumentation'] = run_filter_instrumentation(args.output)
+        phase = 'original-network-filter64-evidence'
+        filter_path = raw_command(args.output, FILTER.PROOF, ['adb', 'exec-out', 'cat', BASE + FILTER.PROOF])
+        filter_proof = FILTER.decode_json(filter_path.read_bytes())
+        receipt['filterReview'] = FILTER.verify_filter_evidence(filter_proof,
+            FILTER.apk_asset_digests(apks['app-debug.apk']))
+        receipt['filterProof'] = record(filter_path)
         phase = 'pull-refresh63'
         receipt['instrumentation'] = run_instrumentation(args.output)
         phase = 'original-pull-refresh-evidence'

@@ -41,6 +41,7 @@ import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
@@ -54,6 +55,7 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.layout.boundsInWindow
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.testTagsAsResourceId
 import androidx.compose.ui.text.font.FontWeight
@@ -287,10 +289,12 @@ enum class HomePanel { NONE, MENU, ROOMS, WINDOWS, OVERFLOW, SETTINGS, BOOKMARKS
     var addressEditing by remember(s.profileKey, s.activeWindowId, overview) { mutableStateOf(false) }
     val keyboard = WindowInsets.isImeVisible
     val density = LocalDensity.current
+    val expectedSession = c.activeSession
+    val pageError = c.currentStatus.error
+    val pageExposed = !overview && c.ready && c.startupError == null && pageError == null && expectedSession != null
     var pagePullProgress by remember(c.activeSession, s.profileKey, s.privateMode) { mutableFloatStateOf(0f) }
     val pageRefreshing = c.pageRefreshing
-    val pagePullAllowed = !overview && !c.fullScreen && !keyboard && suggestionsEnabled &&
-        c.ready && !c.currentStatus.loading
+    val pagePullAllowed = pageExposed && !c.fullScreen && !keyboard && suggestionsEnabled && !c.currentStatus.loading
     val topColor = c.siteTopColor?.let { Color(it) } ?: MaterialTheme.colorScheme.background
     val bottomColor = c.siteBottomColor?.let { Color(it) } ?: topColor
     // A sheet can briefly outlive the keyboard while choosing a search engine.
@@ -309,75 +313,77 @@ enum class HomePanel { NONE, MENU, ROOMS, WINDOWS, OVERFLOW, SETTINGS, BOOKMARKS
         if (overview) activity.applyAppearance()
         else activity.applySiteAppearance(topColor.toArgb(), bottomColor.toArgb())
     }
+    // This is a background sibling of the Home/error controls, so it consumes
+    // empty-area touches without intercepting their clicks, scrolls or swipes.
+    val blockPageTouches = Modifier.pointerInput(Unit) {
+        awaitPointerEventScope {
+            while (true) awaitPointerEvent().changes.forEach { it.consume() }
+        }
+    }.clearAndSetSemantics { }
     HomeGlassBackground(homeBackdrop(s), Modifier.fillMaxSize()) {
-        if (overview) {
-            Column(Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding().imePadding().displayCutoutPadding()) {
-                if (!c.fullScreen && !keyboard) {
-                    HomeHeader(activity, true, attachToRooms = !s.privateMode, open = open)
-                    HomeRoomStrip(activity, open)
-                }
-                Box(Modifier.weight(1f).fillMaxWidth().testTag("home_content")) {
-                    key(s.profileKey, s.privateMode) {
-                        HomeOverview(activity, onAdd = { c.newWindow(); focusSearch = true }, open = open,
-                            headerDocked = !c.fullScreen && !keyboard && !s.privateMode)
-                    }
-                }
-                visibleMedia?.let { HomeMediaPlayer(activity, it, overview = true) }
-                HomeAddressBar(activity, true, focusSearch, { focusSearch = false }, open,
-                    suggestionsEnabled = suggestionsEnabled)
-            }
-        } else {
-            Column(Modifier.fillMaxSize().background(topColor).imePadding()
-                .windowInsetsPadding(WindowInsets.systemBars.union(WindowInsets.displayCutout).only(WindowInsetsSides.Horizontal))) {
+        // Keep the same native Surface for every session and return from Home.
+        // Gecko161 SWGL retains its first native window even after a display
+        // transfer, so removing this AndroidView would strand the document.
+        Column(Modifier.fillMaxSize().background(topColor).imePadding()
+                .windowInsetsPadding(WindowInsets.systemBars.union(WindowInsets.displayCutout).only(WindowInsetsSides.Horizontal))
+                .then(if (overview) Modifier.clearAndSetSemantics { } else Modifier)) {
                 Spacer(Modifier.fillMaxWidth().height(with(density) { topSafe.toDp() }).background(topColor)
                     .testTag("page_top_surface"))
                 Box(Modifier.weight(1f).fillMaxWidth().background(MaterialTheme.colorScheme.background)
-                    .testTag("home_content")) {
-                    val error = c.currentStatus.error
-                    when {
-                        c.startupError != null -> MessagePage(c.startupError!!, s.text("Повторить", "Retry")) { c.start() }
-                        error != null -> MessagePage(error, s.text("Повторить", "Retry")) { c.retry() }
-                        !c.ready -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { CircularProgressIndicator() }
-                        else -> {
-                            val expectedSession = c.activeSession
-                            key(expectedSession) {
-                                AndroidView(factory = { context -> HomeGeckoView(context).apply {
-                                    importantForAutofill = View.IMPORTANT_FOR_AUTOFILL_NO_EXCLUDE_DESCENDANTS
-                                    onPagePullProgress = { pagePullProgress = it }
-                                    pagePullEnabled = pagePullAllowed
-                                    onBrowserInsetsChanged = { _, width -> c.filter.setPageInsets(0, 0, width) }
-                                    setBrowserInsets(0, 0, 0, 0)
-                                    c.attachView(this)
-                                    doOnLayout {
-                                        post {
-                                            if (expectedSession != null && session === expectedSession &&
-                                                c.activeSession === expectedSession && c.visibleBrowserView() === this &&
-                                                isAttachedToWindow && isShown && hasWindowFocus() &&
-                                                width > 0 && height > 0 && !c.overviewVisible) {
-                                                focus.clearFocus(force = true)
-                                                keyboardController?.hide()
-                                                requestFocus()
-                                            }
-                                        }
+                    .then(if (!overview) Modifier.testTag("home_content") else Modifier)) {
+                    AndroidView(factory = { context -> HomeGeckoView(context).apply {
+                        importantForAutofill = View.IMPORTANT_FOR_AUTOFILL_NO_EXCLUDE_DESCENDANTS
+                        importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS
+                        isEnabled = false
+                        setBrowserInsets(0, 0, 0, 0)
+                        c.attachView(this)
+                    } }, modifier = Modifier.fillMaxSize().testTag("home_page_surface")
+                        .then(if (!pageExposed) Modifier.clearAndSetSemantics { } else Modifier),
+                        update = { view ->
+                            val newlyPresented = pageExposed && (!view.isEnabled || view.session !== expectedSession)
+                            c.attachView(view)
+                            if (view.session !== expectedSession) {
+                                view.sessionCoverColor = topColor.toArgb()
+                                view.releaseSession()
+                                if (expectedSession != null) view.setSession(expectedSession)
+                            }
+                            view.isEnabled = pageExposed
+                            view.isFocusable = pageExposed
+                            view.isFocusableInTouchMode = pageExposed
+                            view.importantForAccessibility = if (pageExposed) View.IMPORTANT_FOR_ACCESSIBILITY_YES
+                                else View.IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS
+                            if (!pageExposed) { view.clearFocus(); expectedSession?.setFocused(false) }
+                            expectedSession?.setActive(pageExposed)
+                            view.onPagePullProgress = { pagePullProgress = it }
+                            view.pagePullEnabled = pagePullAllowed
+                            view.onBrowserInsetsChanged = { _, width -> c.filter.setPageInsets(0, 0, width) }
+                            view.setBrowserInsets(0, 0, 0, 0)
+                            if (newlyPresented) view.doOnLayout {
+                                view.post {
+                                    if (expectedSession != null && view.session === expectedSession &&
+                                        c.activeSession === expectedSession && c.visibleBrowserView() === view &&
+                                        view.isEnabled && view.isAttachedToWindow && view.isShown && view.hasWindowFocus() &&
+                                        view.width > 0 && view.height > 0 && !c.overviewVisible) {
+                                        focus.clearFocus(force = true)
+                                        keyboardController?.hide()
+                                        view.requestFocus()
                                     }
-                                } }, modifier = Modifier.fillMaxSize().testTag("home_page_surface"),
-                                    update = { view ->
-                                        c.attachView(view)
-                                        if (view.session !== expectedSession) {
-                                            view.releaseSession()
-                                            if (expectedSession != null) view.setSession(expectedSession)
-                                        }
-                                        view.onPagePullProgress = { pagePullProgress = it }
-                                        view.pagePullEnabled = pagePullAllowed
-                                        view.onBrowserInsetsChanged = { _, width -> c.filter.setPageInsets(0, 0, width) }
-                                        view.setBrowserInsets(0, 0, 0, 0)
-                                    }, onReset = null, onRelease = { view ->
-                                        c.detachView(view); view.onPagePullProgress = null; view.releaseSession()
-                                    })
+                                }
+                            }
+                        }, onReset = null, onRelease = { view ->
+                            c.detachView(view); view.onPagePullProgress = null; view.releaseSession()
+                        })
+                    if (!overview && (c.startupError != null || pageError != null || !c.ready)) {
+                        Box(Modifier.matchParentSize().background(MaterialTheme.colorScheme.background)) {
+                            Box(Modifier.matchParentSize().then(blockPageTouches))
+                            when {
+                                c.startupError != null -> MessagePage(c.startupError!!, s.text("Повторить", "Retry")) { c.start() }
+                                pageError != null -> MessagePage(pageError, s.text("Повторить", "Retry")) { c.retry() }
+                                else -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { CircularProgressIndicator() }
                             }
                         }
                     }
-                    if (!c.fullScreen && !keyboard && suggestionsEnabled && (pagePullProgress > 0f || pageRefreshing)) {
+                    if (pageExposed && !c.fullScreen && !keyboard && suggestionsEnabled && (pagePullProgress > 0f || pageRefreshing)) {
                         val fraction = if (pageRefreshing) 1f else pagePullProgress.coerceIn(0f, 1f)
                         val description = when {
                             pageRefreshing -> s.text("Обновление страницы", "Refreshing page")
@@ -394,7 +400,7 @@ enum class HomePanel { NONE, MENU, ROOMS, WINDOWS, OVERFLOW, SETTINGS, BOOKMARKS
                         }
                     }
                 }
-                if (controlsVisible) {
+                if (!overview && controlsVisible) {
                     Column(Modifier.fillMaxWidth().background(bottomColor).testTag("page_controls_surface")) {
                         visibleMedia?.let { HomeMediaPlayer(activity, it, overview = false) }
                         HomeAddressBar(activity, false, focusSearch, { focusSearch = false }, open,
@@ -404,6 +410,27 @@ enum class HomePanel { NONE, MENU, ROOMS, WINDOWS, OVERFLOW, SETTINGS, BOOKMARKS
                 }
                 Spacer(Modifier.fillMaxWidth().height(with(density) { bottomSafe.toDp() }).background(bottomColor)
                     .testTag("page_bottom_surface"))
+        }
+        if (overview) {
+            // The native page stays attached underneath, with no pointer or
+            // accessibility access. The solid fill covers it before Home draws.
+            Box(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background).background(homeBackdrop(s))) {
+                Box(Modifier.matchParentSize().then(blockPageTouches))
+                Column(Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding().imePadding().displayCutoutPadding()) {
+                    if (!c.fullScreen && !keyboard) {
+                        HomeHeader(activity, true, attachToRooms = !s.privateMode, open = open)
+                        HomeRoomStrip(activity, open)
+                    }
+                    Box(Modifier.weight(1f).fillMaxWidth().testTag("home_content")) {
+                        key(s.profileKey, s.privateMode) {
+                            HomeOverview(activity, onAdd = { c.newWindow(); focusSearch = true }, open = open,
+                                headerDocked = !c.fullScreen && !keyboard && !s.privateMode)
+                        }
+                    }
+                    visibleMedia?.let { HomeMediaPlayer(activity, it, overview = true) }
+                    HomeAddressBar(activity, true, focusSearch, { focusSearch = false }, open,
+                        suggestionsEnabled = suggestionsEnabled)
+                }
             }
         }
         if (!c.fullScreen) (s.storageError ?: s.recoveryNotice)?.let { warning ->

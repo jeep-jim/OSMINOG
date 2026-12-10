@@ -14,7 +14,7 @@ Windows65 Source25 `7369cfe7`/[48460272303/1](https://github.com/jeep-jim/OSMINO
 
 ## Android64 — упрощение интерфейса
 
-10.12: сохраняем главное меню; единый Дом с жестами, настройки/вложенности, сплошные цвета сайта, автотема и очистка инкогнито. [Задача64](docs/desktop/2026-12-10-android64-interface-simplification.md). Ветка `mouse/android64-simplify`, база63 `cadd997b`,6.0.64/code664; прежний TEST Gecko. Локально JS13/границы7/Flash derivation PASS. Source/native/signed663→664/Update pending; не опубликовано.
+10.12: единый Дом/настройки, жесты, тема, инкогнито и прежняя блокировка рекламы. [Задача64](docs/desktop/2026-12-10-android64-interface-simplification.md). `mouse/android64-simplify`, прежний TEST Gecko. `fee69caf`/[48468246930](https://github.com/jeep-jim/OSMINOG/actions/runs/48468246930): build PASS, native FAIL (чёрная страница). Постоянный GeckoView и проверка фильтра готовы к CI; signed663→664/Update pending. Не опубликовано.
 
 ## Android62/63
 

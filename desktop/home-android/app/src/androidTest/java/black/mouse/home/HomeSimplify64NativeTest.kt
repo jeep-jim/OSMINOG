@@ -5,6 +5,7 @@ import android.graphics.BitmapFactory
 import android.graphics.Rect
 import android.os.Build
 import android.os.SystemClock
+import android.view.View
 import android.view.WindowManager
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
@@ -141,7 +142,7 @@ class HomeSimplify64NativeTest {
         await("Owned document $id must render in the current Gecko session") {
             pages.report(id) != null && onMain {
                 activity.home.current?.url == url && !activity.controller.currentStatus.loading &&
-                    !activity.controller.overviewVisible && activity.controller.visibleBrowserView() != null
+                    !activity.controller.overviewVisible && activity.controller.visibleBrowserView()?.hasPresentedSessionFrame == true
             }
         }
     }
@@ -262,6 +263,8 @@ class HomeSimplify64NativeTest {
             })
             onMain { activity.controller.select(firstWindow) }
             pageReady(pages.url("normal-0"), pages, "normal-0")
+            val displayedView = onMain { requireNotNull(activity.controller.visibleBrowserView()) }
+            val displayedSession = onMain { requireNotNull(displayedView.session) }
             await("Site and both opaque browser edges acquire the selected dark theme") {
                 val report = pages.report("normal-0")
                 report != null && report.getDouble("backgroundBrightness") < 128 && onMain {
@@ -316,14 +319,28 @@ class HomeSimplify64NativeTest {
             click("home_close_search")
             record("page-menu-current-site-only", JSONObject().put("searchProviderRetainsInput", true))
 
-            click("home_windows"); node("home_quick_theme"); click("home_quick_theme")
+            click("home_windows"); node("home_quick_theme")
+            await("Home keeps the page attached while removing its input and accessibility") {
+                onMain {
+                    activity.controller.overviewVisible && activity.controller.visibleBrowserView() == null &&
+                        displayedView.isAttachedToWindow && !displayedView.isEnabled && !displayedView.isFocusable &&
+                        displayedView.importantForAccessibility == View.IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS &&
+                        displayedView.session === displayedSession
+                }
+            }
+            click("home_quick_theme")
             await("Light action switches back globally") { onMain { activity.home.theme == "light" } }
             onMain { activity.controller.select(firstWindow) }
             await("Existing page follows the light theme without losing its URL") {
                 pages.report("normal-0")?.optDouble("backgroundBrightness", 0.0)?.let { it > 200 } == true &&
                     onMain { activity.home.current?.id == firstWindow && activity.home.current?.url == pages.url("normal-0") }
             }
-            record("existing-site-follows-global-light")
+            assertSame("Returning from Home keeps the actual native page host", displayedView,
+                onMain { activity.controller.visibleBrowserView() })
+            assertSame("Theme changes preserve the existing document session", displayedSession,
+                onMain { activity.controller.activeSession })
+            record("existing-site-follows-global-light", JSONObject().put("sameNativeView", true)
+                .put("sameSession", true).put("hiddenPageInputDisabled", true))
             capturePage("page-light")
 
             click("home_windows"); click("home_private_toggle")

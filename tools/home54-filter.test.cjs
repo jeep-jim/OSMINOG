@@ -62,6 +62,21 @@ test('bundled production filters compile and preserve media request handling',()
  // The desktop's fallback blanket rule is absent when full lists are usable.
  assert.equal(full.shouldBlock({url:'https://doubleclick.net/ad.mp4',resourceType:'media',initiatorOrigin:'https://video.example/'}),false);
  assert.equal(full.shouldBlock({url:'https://doubleclick.net/',resourceType:'mainFrame'}),false);
+ // The native two-host probe must require full subscriptions, not merely the
+ // emergency advertising-domain seed; a resource host never grants an exception.
+ const seed=mobile.compile([mobile.SEED_RULES]);
+ for(const pageHost of ['127.0.0.1','localhost']){
+  const resourceHost=pageHost==='localhost'?'127.0.0.1':'localhost',top='http://'+pageHost+':48621/filter';
+  const context=new adapter.RequestContext();context.committed({tabId:1,frameId:0,url:top});
+  for(const [path,type,blocked] of [['/allowed.js','script',false],['/control.mp4','media',false],['/ads/slideup.js','script',true],['/ads/advert.mp4','media',true]]){
+   const request={url:'http://'+resourceHost+':48621'+path+'?phase=enabled-0',type,tabId:1,frameId:0,documentUrl:top,originUrl:top};
+   assert.equal(adapter.decision(seed,context,{enabled:true,hosts:new Set()},request),false);
+   assert.equal(adapter.decision(full,context,{enabled:true,hosts:new Set()},request),blocked);
+   assert.equal(adapter.decision(full,context,{enabled:false,hosts:new Set()},request),false);
+   assert.equal(adapter.decision(full,context,{enabled:true,hosts:new Set([pageHost])},request),false);
+   assert.equal(adapter.decision(full,context,{enabled:true,hosts:new Set([resourceHost])},request),blocked);
+  }
+ }
 });
 
 function backgroundFixture(fetchLists){

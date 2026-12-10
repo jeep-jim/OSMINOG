@@ -11,6 +11,8 @@ on:
       - '.github/workflows/mouse-android64-test-update.yml'
       - 'tools/home64-test-update-scope.py'
       - 'tools/home64-test-update-native.py'
+      - 'tools/home64-filter-evidence.py'
+      - 'tools/test_home64_filter_evidence.py'
       - 'tools/home64-page-appearance.test.cjs'
       - 'tools/test_home63_test_update_scope.py'
       - 'tools/test_home64_test_update_scope.py'
@@ -50,6 +52,7 @@ jobs:
         run: |
           python3 -B -m unittest discover -s tools -p 'test_home63_test_update_scope.py' -v
           python3 -B -m unittest discover -s tools -p 'test_home64_test_update_scope.py' -v
+          python3 -B -m unittest discover -s tools -p 'test_home64_filter_evidence.py' -v
       - name: Verify Flash presentation derivation and real phone-width layout
         env:
           MOUSE_FLASH_LAYOUT_EVIDENCE: ${{ runner.temp }}/mouse64-flash-layout.json

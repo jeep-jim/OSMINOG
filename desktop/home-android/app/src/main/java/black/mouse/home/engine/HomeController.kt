@@ -263,6 +263,9 @@ class HomeController(private val activity: Activity, val state: HomeState) {
             schedulePagePreview(350)
         }
         view.onViewportChanged = {
+            // The Surface stays attached below Home. Gecko can reactivate a
+            // session when its Surface first appears or changes size.
+            if (currentView === view && (overviewVisible || !view.isEnabled)) view.session?.setActive(false)
             // Resizing for our own controls/IME can clamp root scrollY at the
             // document bottom. It is layout, not a reverse browsing gesture.
             controlsSettle?.let(previewHandler::removeCallbacks); controlsSettle = null
@@ -277,9 +280,11 @@ class HomeController(private val activity: Activity, val state: HomeState) {
         view.onViewportChanged = null; view.onPointerGestureChanged = null
         if (currentView === view) { pageBottomMenu.invalidate(); clearPagePreviewWork(); currentView = null; onVisibleViewportChanged?.invoke() }
     }
-    fun visibleBrowserView(): HomeGeckoView? = currentView?.takeIf { it.isShown && it.session === activeSession }
+    fun visibleBrowserView(): HomeGeckoView? = currentView?.takeIf {
+        !overviewVisible && it.isEnabled && it.isAttachedToWindow && it.isShown && it.session != null && it.session === activeSession
+    }
     fun browserBounds(): Rect? = visibleBrowserView()?.let { view -> Rect().takeIf { view.getGlobalVisibleRect(it) && !it.isEmpty } }
-    fun captureCurrentPreview() { currentView?.let(::capturePreview) }
+    fun captureCurrentPreview() { visibleBrowserView()?.let(::capturePreview) }
     fun capturePreview(view: HomeGeckoView) = capturePreview(view, PagePreviewCause.EXPLICIT)
     private fun capturePreview(view: HomeGeckoView, cause: PagePreviewCause) {
         if (cause == PagePreviewCause.SCROLL) {
@@ -292,7 +297,7 @@ class HomeController(private val activity: Activity, val state: HomeState) {
         val window = state.current ?: return
         val session = activeSession ?: return
         val key = previewKey(window) ?: return
-        if (!previewOwnerReady() || capturePending || view.session !== session || view.width <= 0 || view.height <= 0 ||
+        if (!previewOwnerReady() || capturePending || !view.hasPresentedSessionFrame || view.session !== session || view.width <= 0 || view.height <= 0 ||
             (currentStatus.loading && session !in contentPainted) || warmPreviews.containsKey(session)) return
         val mediaSession = session as? MediaGeckoSession ?: return
         if (mediaSession.captureDisplay() == null) return
@@ -436,11 +441,14 @@ class HomeController(private val activity: Activity, val state: HomeState) {
             running, running && renderingCapturePending, running && previewCaptureRetry != null)
     }
 
-    /** Cards first restore durable pixels, then queue only missing visible pages.
+    /** Restore only real pixels saved from an already viewed page. Missing cards
+     * remain placeholders; observing Home never starts a hidden page load.
      * Adjacent pager pages never register, and only twelve cards are considered.
      */
-    fun observePreviewCards(owner: Any, windows: List<HomeWindow>, preload: Boolean) {
-        previewCards[owner] = PreviewCards(windows.take(12).mapNotNull(::previewKey), preload)
+    fun observePreviewCards(owner: Any, windows: List<HomeWindow>) {
+        // Gecko161 SWGL keeps its first native window after a surface transfer.
+        // An offscreen ImageReader would strand the later visible page there.
+        previewCards[owner] = PreviewCards(windows.take(12).mapNotNull(::previewKey), preload = false)
         refreshPreviewCards()
     }
     fun releasePreviewCards(owner: Any) { previewCards.remove(owner); refreshPreviewCards() }

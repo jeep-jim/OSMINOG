@@ -365,7 +365,7 @@ private fun homeAccent(background: String, dark: Boolean): Color = if (dark) Col
         roomWindows.filter { it.id in visibleIds }.ifEmpty { layout.tiles }.take(12)
     } }
     LaunchedEffect(currentPage, s.profileKey, s.privateMode, previewWindows.map { Triple(it.id, it.url, it.desktopMode) }) {
-        if (currentPage) activity.controller.observePreviewCards(previewOwner, previewWindows, preload = true)
+        if (currentPage) activity.controller.observePreviewCards(previewOwner, previewWindows)
         else activity.controller.releasePreviewCards(previewOwner)
     }
     DisposableEffect(previewOwner) { onDispose { activity.controller.releasePreviewCards(previewOwner) } }
