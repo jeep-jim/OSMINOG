@@ -231,14 +231,18 @@ test('existing private toggles observe new document clocks in the same shell wit
  const original=JSON.parse(JSON.stringify(await js(`(${H.readShellClock.toString()})(${webContents.id})`)));
  const mode={async toggle(){events.push('toggle');privateMode=!privateMode;timeOrigin+=1000;}};
  for(const expected of [true,false]){
-  const receipt={};await H.transitionPrivacyDocument({privateMode:mode,js,until,webContents,receipt,expected});
+  const previousAt=Date.now()+12,receipt={};
+  await H.transitionPrivacyDocument({privateMode:mode,js,until,webContents,receipt,expected,previousAt});
+  assert.ok(previousAt<=receipt.startedAt,'The main process must observe the prior renderer snapshot before either navigation');
   assert.equal(receipt.expectedPrivate,expected);assert.equal(receipt.owner.private,expected);assert.equal(receipt.owner.ready,true);
   assert.equal(receipt.webContentsId,2);assert.equal(receipt.owner.webContentsId,2);assert.equal(receipt.owner.timeOrigin,timeOrigin);
   assert.ok(receipt.startedAt<=receipt.toggledAt&&receipt.toggledAt<=receipt.readyAt&&receipt.readyAt<=receipt.owner.clock.wallAt&&receipt.owner.clock.wallAt<=receipt.completedAt);
   assert.equal(receipt.owner.clock.performanceBefore,25);assert.equal(receipt.owner.clock.performanceAfter,25);
  }
  assert.equal(events.filter(x=>x==='toggle').length,2);assert.equal(original.timeOrigin,10000);assert.equal(original.private,false);
- const failed={};await assert.rejects(H.transitionPrivacyDocument({privateMode:{async toggle(){throw Error('original toggle failure');}},js,until,webContents,receipt:failed,expected:true}),/original toggle failure/);
+ await assert.rejects(H.transitionPrivacyDocument({privateMode:mode,js,until,webContents,receipt:{},expected:true,previousAt:Date.now()+10000}),/Clock separation/);
+ assert.equal(events.filter(x=>x==='toggle').length,2,'A clock error must stop before toggling');
+ const failed={};await assert.rejects(H.transitionPrivacyDocument({privateMode:{async toggle(){throw Error('original toggle failure');}},js,until,webContents,receipt:failed,expected:true,previousAt:Date.now()}),/original toggle failure/);
  assert.equal(failed.owner,undefined);assert.equal(failed.completedAt,undefined);
 });
 async function noraFailureFinally(host){

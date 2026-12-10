@@ -483,6 +483,8 @@ class WholeSystemMenuTests(unittest.TestCase):
                 lambda r, a, b: r['escapeSequences'].reverse(),
                 lambda r, a, b: a['phases'].pop(),
                 lambda r, a, b: b['request'].update(order='fullscreen-escape'),
+                lambda r, a, b: (a['ready']['observation'].update(active='909'), originals(a)),
+                lambda r, a, b: (b['phases'][1]['native']['before'].update(foreground='909'), originals(b)),
                 lambda r, a, b: b['driverOutput'].update(sha256='a'*64),
                 lambda r, a, b: a['phases'][1].update(observed=b['phases'][1]['observed']),
                 lambda r, a, b: b['phases'][1].update(observed=a['phases'][1]['observed']),

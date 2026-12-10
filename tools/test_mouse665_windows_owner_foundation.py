@@ -66,6 +66,7 @@ class OwnerKernelBoundaryTests(unittest.TestCase):
             def __init__(self, fn): self.fn=fn
             def __call__(self,*args): return self.fn(*args)
         def image(handle, _flags, output, size):
+            self.assertFalse(clock['ended'], 'no image query is valid on a signalled process')
             events.append(('image', handle)); output.value=self.exe; size._obj.value=len(self.exe); return 1
         def times(handle, created, exited, _kernel, _user):
             events.append(('times', handle))
@@ -87,6 +88,58 @@ class OwnerKernelBoundaryTests(unittest.TestCase):
         self.assertEqual(len([e for e in events if e[0]=='open']),1)
         self.assertEqual([e for e in events if e[0]=='close'],[('close',91)])
         self.assertTrue(all(e[1]==91 for e in events if e[0] in ('image','times','code','wait')))
+        self.assertEqual([v for v in events if v[0]=='image'], [('image',91),('image',91)])
+        self.assertEqual(last['imagePath'], first['imagePath'])
+
+    def test_termination_between_kernel_calls_uses_only_same_retained_live_identity(self):
+        for scenario in ('image-exit', 'times-exit', 'query-error', 'wrong-image', 'wrong-time',
+                         'other-handle', 'closed', 'early-exit', 'unobserved', 'nonzero', 'bad-wait'):
+            with self.subTest(scenario=scenario):
+                process = native.ProcessObject.__new__(native.ProcessObject)
+                process.pid, process.executable, process.handle = self.pid, self.exe, 761
+                if scenario != 'unobserved':
+                    process.creation, process.identity_handle = self.alive['creationTime100ns'], 761
+                    process.live_image = self.exe.upper()
+                if scenario == 'other-handle': process.handle = 762
+                if scenario == 'closed': process.handle = None
+                done = scenario in ('early-exit', 'nonzero', 'wrong-time', 'unobserved')
+                events = []
+                def wait(handle, ms):
+                    self.assertEqual(handle, 761)
+                    if scenario == 'bad-wait': return 0xffffffff
+                    return 0 if done else 258
+                def image(handle, flags, path, size):
+                    nonlocal done
+                    self.assertFalse(done); self.assertEqual(handle, 761)
+                    if scenario == 'image-exit': done = True; return 0
+                    if scenario == 'query-error': return 0
+                    path.value = self.exe if scenario != 'wrong-image' else r'C:\another\Mouse Browser.exe'
+                    return 1
+                def times(handle, created, exited, kernel, user):
+                    nonlocal done
+                    self.assertEqual(handle, 761); events.append(done)
+                    for ptr, number in ((created, int(self.alive['creationTime100ns']) + int(scenario == 'wrong-time')),
+                                        (exited, int(self.ended['exitTime100ns']) + 321 if done else 0)):
+                        ptr._obj.dwHighDateTime, ptr._obj.dwLowDateTime = number >> 32, number & 0xffffffff
+                    if scenario == 'times-exit': done = True
+                    return 1
+                def code(handle, ptr):
+                    self.assertEqual(handle, 761)
+                    ptr._obj.value = int(scenario == 'nonzero') if done else 259
+                    return 1
+                process.kernel = SimpleNamespace(QueryFullProcessImageNameW=image, WaitForSingleObject=wait,
+                                                 GetProcessTimes=times, GetExitCodeProcess=code)
+                with patch.object(native.time, 'time_ns', side_effect=[101000000000, 101001000000]):
+                    if scenario in ('image-exit', 'times-exit', 'early-exit'):
+                        last = process.observe()
+                        native.process_record(last, self.pid, self.exe, ended=True, creation=process.creation)
+                        self.assertEqual(last['imagePath'], self.exe.upper())
+                        self.assertEqual(last['observedAt'], 101001)
+                        self.assertEqual(events, [False, True] if scenario == 'times-exit' else [True])
+                    else:
+                        with self.assertRaises(ValueError):
+                            last = process.observe()
+                            native.process_record(last, self.pid, self.exe, ended=True, creation=self.alive['creationTime100ns'])
 
     def test_parent_exit_is_archived_when_observed_before_slow_logout_child_finishes(self):
         # Execute the real coordinator loop with an explicit process/clock

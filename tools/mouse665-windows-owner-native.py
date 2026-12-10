@@ -97,22 +97,64 @@ class ProcessObject:
         try:
             first = self.observe(); process_record(first, pid, executable)
             self.creation = first['creationTime100ns']
+            self.live_image = first['imagePath']
+            self.identity_handle = self.handle
         except BaseException:
             self.close(); raise
 
     def observe(self):
-        length, image = wintypes.DWORD(32768), ctypes.create_unicode_buffer(32768)
-        need(self.kernel.QueryFullProcessImageNameW(self.handle, 0, image, ctypes.byref(length)), 'cannot read the process image from its retained kernel object')
-        created, exited, kernel, user = (wintypes.FILETIME() for _ in range(4))
-        code = wintypes.DWORD()
-        need(self.kernel.GetProcessTimes(self.handle, ctypes.byref(created), ctypes.byref(exited), ctypes.byref(kernel), ctypes.byref(user))
-             and self.kernel.GetExitCodeProcess(self.handle, ctypes.byref(code)), 'cannot read actual process lifetime and exit code')
+        # An exiting process can lose its image mapping before the object is
+        # signalled. Read image identity while live and retain that exact HANDLE.
+        # Never look up the PID again or use the expected path as an observation.
+        bound = hasattr(self, 'identity_handle')
+        need(self.handle and (not bound or self.handle == self.identity_handle), 'process handle changed or closed')
         wait = int(self.kernel.WaitForSingleObject(self.handle, 0))
         need(wait in (0, 258), 'kernel wait returned an invalid process result')
+        if wait == 258:
+            length, image = wintypes.DWORD(32768), ctypes.create_unicode_buffer(32768)
+            if self.kernel.QueryFullProcessImageNameW(self.handle, 0, image, ctypes.byref(length)):
+                path = image.value
+                need(same_path(path, self.executable) and (not bound or same_path(path, self.live_image)),
+                     'retained process image differs from the observed installation')
+            else:
+                need(bound and self.kernel.WaitForSingleObject(self.handle, 1000) == 0,
+                     'cannot read the process image from a live kernel object')
+                wait = 0
+        if wait == 0:
+            need(bound, 'process ended before an independent live image observation')
+        created, exited, kernel, user = (wintypes.FILETIME() for _ in range(4))
+        code = wintypes.DWORD()
         number = lambda value: str((int(value.dwHighDateTime) << 32) | int(value.dwLowDateTime))
-        return {'source': PROCESS_SOURCE, 'pid': self.pid, 'executable': self.executable, 'imagePath': image.value,
+        while True:
+            need(self.kernel.GetProcessTimes(self.handle, ctypes.byref(created), ctypes.byref(exited), ctypes.byref(kernel), ctypes.byref(user))
+                 and self.kernel.GetExitCodeProcess(self.handle, ctypes.byref(code)), 'cannot read actual process lifetime and exit code')
+            need(not bound or number(created) == self.creation, 'retained process creation identity changed')
+            if wait == 0:
+                break
+            # A transition between either kernel read must not combine a live
+            # timestamp or STILL_ACTIVE with the termination observation.
+            final = int(self.kernel.WaitForSingleObject(self.handle, 0))
+            need(final in (0, 258), 'kernel wait returned an invalid process result')
+            if final == 258 and code.value == 259 and number(exited) == '0':
+                break
+            need(bound and (final == 0 or self.kernel.WaitForSingleObject(self.handle, 1000) == 0),
+                 'kernel lifetime changed without a confirmed termination')
+            wait = 0
+        observed = time.time_ns() // 1000000
+        # Kernel timestamps retain fractions of a millisecond. Observe the
+        # following clock tick if the wall sample still floors below exit.
+        if wait == 0:
+            path = self.live_image
+            end = int(number(exited)) - FILETIME_EPOCH
+            until = time.monotonic() + .1
+            while observed * 10000 < end:
+                need(time.monotonic() < until, 'kernel exit remains ahead of the observed clock')
+                time.sleep(.001)
+                observed = time.time_ns() // 1000000
+        return {'source': PROCESS_SOURCE, 'pid': self.pid, 'executable': self.executable, 'imagePath': path,
+                'imageObservation': 'same live process handle' if wait == 0 else 'current live image',
                 'creationTime100ns': number(created), 'exitTime100ns': number(exited), 'waitResult': wait,
-                'exitCode': int(code.value), 'terminated': wait == 0, 'observedAt': time.time_ns() // 1000000}
+                'exitCode': int(code.value), 'terminated': wait == 0, 'observedAt': observed}
 
     def terminate(self):
         if self.handle and self.kernel.WaitForSingleObject(self.handle, 0) == 258:

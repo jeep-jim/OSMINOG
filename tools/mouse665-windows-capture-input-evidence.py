@@ -77,6 +77,8 @@ def observation(value, request):
          and integer(value['threadId'], 1) and value['threadId'] == request['threadId']
          and value['owner'] == request['hwnd'] and all(handle(value[key]) for key in ('owner', 'foreground', 'active', 'focus', 'capture'))
          and value['foreground'] != '0' and value['active'] != '0' and integer(value['at'], 1), 'exact external phase ownership observation required')
+    if request['order'] == 'system-menu-escape':
+        need(value['foreground'] == value['active'] == request['hwnd'], 'Escape must remain on the original menu owner')
 
 
 def verify_sequence(event, request, on_phase):
