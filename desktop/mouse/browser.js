@@ -87,14 +87,16 @@
   const noun=en?(count===1?'window':'windows'):(count===1?'окно':count>=2&&count<=4?'окна':'окон');
   const description=custom?(en?'Custom layout':'Своя раскладка')+' · '+count+' '+noun:count+' '+noun+(count===2?(preset.axis==='y'?(en?' · stacked':' · друг над другом'):(en?' · side by side':' · рядом')):'');
   $('#layout-control-title').textContent=en?'Windows':'Окна';const label=$('#layout-current-label');label.textContent=String(count)+(custom?(en?' · custom':' · своя'):'');label.dataset.custom=String(custom);
-  button.title=(en?'Current room window arrangement: ':(['darwin','win32'].includes(N.platform)?'Раскладка текущей комнаты: ':'Раскладка текущего стола: '))+description;button.setAttribute('aria-label',button.title);button.dataset.layout=custom?'custom':String(count)+(count===2?'-'+preset.axis:'');
+  const title=(en?'Current room window arrangement: ':(['darwin','win32'].includes(N.platform)?'Раскладка текущей комнаты: ':'Раскладка текущего стола: '))+description;button.setAttribute('aria-label',title);button.title=N.platform==='win32'&&button.getAttribute('aria-expanded')==='true'?'':title;button.dataset.layout=custom?'custom':String(count)+(count===2?'-'+preset.axis:'');
   const ns='http://www.w3.org/2000/svg',svg=document.createElementNS(ns,'svg');svg.setAttribute('viewBox','0 0 15 15');svg.setAttribute('fill','none');svg.setAttribute('stroke','currentColor');svg.setAttribute('stroke-width','1');
   function draw(tree,x,y,width,height){if(tree.id){const rect=document.createElementNS(ns,'rect');for(const [key,value]of Object.entries({x,y,width,height,rx:.4}))rect.setAttribute(key,String(Math.round(value*1000)/1000));svg.append(rect);return;}const gap=Math.min(.9,(tree.axis==='x'?width:height)*.2);if(tree.axis==='x'){const a=(width-gap)*tree.ratio;draw(tree.a,x,y,a,height);draw(tree.b,x+a+gap,y,width-a-gap,height);}else{const a=(height-gap)*tree.ratio;draw(tree.a,x,y,width,a);draw(tree.b,x,y+a+gap,width,height-a-gap);}}
   draw(m.tree,1,1.5,13,12);$('#layout-current-icon').replaceChildren(svg);
  }
  async function openLayoutMenu(){
   const button=$('#layout-menu-button');if(button.getAttribute('aria-expanded')==='true'||m.switching)return;await globalThis.MouseFlush?.();const box=button.getBoundingClientRect();button.setAttribute('aria-expanded','true');
-  try{await N.contextMenu({kind:'layout',x:Math.round(box.left),y:Math.round(box.top)});}finally{button.setAttribute('aria-expanded','false');}
+  // Keep the accessible label while the Windows native popup owns the pointer.
+  if(N.platform==='win32')button.title='';
+  try{await N.contextMenu({kind:'layout',x:Math.round(box.left),y:Math.round(box.top)});}finally{button.setAttribute('aria-expanded','false');if(N.platform==='win32')button.title=button.getAttribute('aria-label')||'';}
  }
  function setLocale(value){m.locale=value==='en'?'en':'ru';document.documentElement.lang=m.locale;globalThis.MouseLocale.apply(m.locale);syncLayoutControl();if(m.ready)void home.refresh();settingsUI?.sync();flashUI?.sync();aiPreviewUI?.sync();toneUI?.sync();inputLanguageUI?.sync();passwordsUI?.sync();roomTabsUI?.sync();notebookUI?.sync();if(m.ready&&!m.privateMode)void N.onboarding?.('set-language',{locale:m.locale}).catch(e=>setStatus(e.message));save()}
  document.querySelectorAll('[data-window]').forEach(b=>b.onclick=()=>safe(()=>b.dataset.window==='minimize'&&m.classicTabId?returnClassicWithPreview():N.window(b.dataset.window)));

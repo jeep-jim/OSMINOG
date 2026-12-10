@@ -6,6 +6,28 @@ const fs=require('node:fs'),path=require('node:path'),http=require('node:http');
 const assert=require('node:assert/strict');
 const {randomBytes,generateKeyPairSync,createHash}=require('node:crypto');
 const sha=value=>createHash('sha256').update(value).digest('hex');
+function createResponseRecorder(requests,persist){
+ const order=new WeakMap();let sequence=0;
+ return(req,res,pathname,denied)=>{
+  let sent=null;const writeHead=res.writeHead;
+  res.writeHead=function(...args){
+   // A client can consume the response before the independent fixture's
+   // finish callback runs. Observe header commitment before handing bytes off;
+   // keep it only when the actual writeHead succeeds, including implicit end.
+   const at=Date.now(),result=Reflect.apply(writeHead,this,args);
+   if(sent===null&&this.headersSent)sent={at,status:this.statusCode,order:++sequence};
+   return result;
+  };
+  res.once('finish',()=>{
+   assert.ok(sent,'A finished fixture response must have committed headers');
+   const row={method:req.method,pathname,status:sent.status,at:sent.at,denied};
+   order.set(row,sent.order);requests.push(row);
+   // Completion callbacks can run in another order. Preserve header order,
+   // including equal milliseconds; never sort away a backwards wall clock.
+   requests.sort((a,b)=>order.get(a)-order.get(b));persist();
+  });
+ };
+}
 async function main(){
  const [root,descriptor,output]=process.argv.slice(2).map(value=>path.resolve(value));
  assert.equal(process.env.CI,'true');
@@ -20,6 +42,7 @@ async function main(){
  const token=randomBytes(32).toString('base64url');
  const receipt={schema:1,version:'6.0.65',fixtureOnly:true,pid:process.pid,issuerSha256:sha(service.serverPublicKey),persistentDeviceSessions:service.info().persistentDeviceSessions??null,startedAt:Date.now(),requests,controls,completed:false};
  const persist=()=>fs.writeFileSync(path.join(output,'owner-fixture.json'),JSON.stringify(receipt,null,2)+'\n',{mode:0o600});
+ const recordResponse=createResponseRecorder(requests,persist);
  server.on('request',(req,res)=>{
   const parsed=new URL(req.url,'http://127.0.0.1');
   if(parsed.pathname==='/__mouse665/control'){
@@ -44,7 +67,7 @@ async function main(){
    res.writeHead(204,{'cache-control':'no-store'});res.end();return;
   }
   if(requests.length>=8192){res.writeHead(429);res.end();return;}
-  const requestDenied=deny;res.once('finish',()=>{requests.push({method:req.method,pathname:parsed.pathname,status:res.statusCode,at:Date.now(),denied:requestDenied});persist();});
+  const requestDenied=deny;recordResponse(req,res,parsed.pathname,requestDenied);
   if(deny){res.writeHead(503,{'content-type':'application/json','cache-control':'no-store'});res.end(JSON.stringify({ok:false,error:{code:'OWNED_NETWORK_DENIAL'}}));return;}
   for(const handle of handlers)handle.call(server,req,res);
  });
@@ -56,3 +79,4 @@ async function main(){
  process.once('SIGTERM',()=>finish().catch(()=>process.exit(1)));process.once('SIGINT',()=>finish().catch(()=>process.exit(1)));
 }
 if(require.main===module)main().catch(error=>{console.error(error.name+': '+error.message);process.exitCode=1;});
+module.exports={createResponseRecorder};
