@@ -382,3 +382,35 @@ test('actual writer finally freezes pre-cleanup observations and disposes guest 
   assert.equal(disposed,true);assert.equal(result.inputObservations.lastGuest.value.total,1);assert.equal(result.inputObservations.lastGuest.value.rows.length,1);assert.equal(result.inputObservations.total,0);assert.ok([...dom.listeners.values()].every(list=>list.length===0));assert.equal(result.inputObservations.guestBoundary,'last existing guest read before cleanup');
  }
 });
+
+test('Windows guest Paste waits for focused trusted Ctrl+A and the nested selection before writing the clipboard',async()=>{
+ const vm=require('node:vm'),{installInputProbe}=require('./mouse-633-smoke-helpers.cjs');
+ const source=await fs.readFile(path.join(__dirname,'mouse-665-windows-input-smoke.cjs'),'utf8'),start=source.indexOf(' const paste=async(selector,text)=>{'),end=source.indexOf('\n try{',start);
+ assert.ok(start>0&&end>start);
+ const run=new Function('assert','hidden','guestClick','guest','until','native','clipboard','dom','wc','result','sha',source.slice(start,end)+'\nreturn paste;');
+ const nested=source.match(/<textarea id="nested-message"[^>]*>([^<]*)<\/textarea>/)[1];
+ async function scenario(selector,preselected=false){
+  const events={},calls=[],value=selector==='#nested-message'?nested:'',text='ghbdtn vbh';
+  const e={id:selector.slice(1),value,selectionStart:0,selectionEnd:preselected?value.length:0,contains:()=>false};
+  const document={querySelector:s=>s===selector?e:null,activeElement:e,hasFocus:()=>true,addEventListener:(type,fn)=>{events[type]=fn;}};
+  const context=vm.createContext({document});vm.runInContext('('+installInputProbe.toString()+')()',context);
+  const guest=async code=>vm.runInContext(code,context);
+  const key=(key,isTrusted=true,target=e)=>events.keydown({type:'keydown',key,isTrusted,target});
+  const native={testKey(action){calls.push(action);if(action==='PASTE'){e.value=text;events.input({type:'input',target:e,isTrusted:true});}return true;}};
+  const until=async(check,label)=>{
+   if(label==='native guest Select All'){
+    assert.equal(await check(),false,'empty or as-yet unselected field cannot acknowledge undelivered Ctrl+A');
+    key('a');key('Control');key('a',false);key('a',true,{id:'other'});assert.equal(await check(),false);
+    context.__mouse633Input.begin(selector);key('Control');key('a');
+    if(selector==='#nested-message'){assert.ok(value.length>0);assert.equal(await check(),false);e.selectionEnd=value.length;}
+    document.activeElement=null;assert.equal(await check(),false);document.activeElement=e;
+    assert.deepEqual(calls,['SELECT_ALL']);assert.equal(await check(),true);calls.push('selected');return true;
+   }
+   const proof=await check();assert.ok(proof);return proof;
+  };
+  const paste=run(assert,async()=>{},async()=>{},guest,until,native,{writeText:async t=>{assert.equal(t,text);calls.push('clipboard');}},async()=>({value:e.value}),{id:3},{keys:[]},()=>null);
+  if(preselected){await assert.rejects(paste(selector,text),/initial nested selection/);assert.deepEqual(calls,[]);return;}
+  const proof=await paste(selector,text);assert.equal(proof.posted,true);assert.deepEqual(calls,['SELECT_ALL','selected','clipboard','PASTE']);
+ }
+ await scenario('#password');await scenario('#nested-message');await scenario('#nested-message',true);
+});

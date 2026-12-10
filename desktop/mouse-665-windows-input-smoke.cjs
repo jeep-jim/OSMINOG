@@ -234,8 +234,23 @@ module.exports=async function inputAnchorSmoke({win,browser,pageId,native,clipbo
   const proof={selector,pid:process.pid,webContentsId:wc.id,source:'User32',point,posted,events};result.inputs.push(proof);return proof;
  };
  const paste=async(selector,text)=>{
-  await hidden();await guestClick(selector);await guest('__mouse633Input.begin('+JSON.stringify(selector)+')');const selectAll=native.testKey('SELECT_ALL');assert.equal(selectAll,true);
-  await until(()=>guest(`(()=>{const e=document.querySelector(${JSON.stringify(selector)});return e.isContentEditable?getSelection()?.toString()===e.textContent:e.selectionStart===0&&e.selectionEnd===e.value.length})()`),'native guest Select All');
+  await hidden();await guestClick(selector);
+  // A fresh empty field already satisfies 0..0 before Ctrl+A reaches the guest.
+  // Start the existing probe and verify the nested fixture has a real selection to make.
+  assert.equal(await guest(`(()=>{
+   const selector=${JSON.stringify(selector)};__mouse633Input.begin(selector);
+   if(selector!=='#nested-message')return true;
+   const e=document.querySelector(selector);
+   return document.activeElement===e&&document.hasFocus()&&e.value==='0'&&e.selectionStart===e.selectionEnd;
+  })()`),true,'initial nested selection must be collapsed on the focused fixture');
+  const selectAll=native.testKey('SELECT_ALL');assert.equal(selectAll,true);
+  await until(()=>guest(`(()=>{
+   const selector=${JSON.stringify(selector)},e=document.querySelector(selector);
+   const keys=__mouse633Input.read().filter(event=>event.type==='keydown'&&event.trusted&&event.matches&&event.selector===selector);
+   if(!e||document.activeElement!==e||!document.hasFocus()||keys[0]?.key!=='Control'||keys[1]?.key?.toLowerCase()!=='a')return false;
+   if(selector==='#nested-message'&&e.value!=='0')return false;
+   return e.isContentEditable?getSelection()?.toString()===e.textContent:e.selectionStart===0&&e.selectionEnd===e.value.length;
+  })()`),'native guest Select All');
   await clipboard.writeText(text);const posted=native.testKey('PASTE');assert.equal(posted,true);const events=await until(async()=>{const events=await guest('__mouse633Input.read()'),state=await dom(selector);return state.value===text&&events.some(event=>event.type==='input'&&event.trusted&&event.matches)?events:null;},'native guest clipboard paste');
   const proof={selector,pid:process.pid,webContentsId:wc.id,source:'User32',selectAll,posted,textSha256:sha(Buffer.from(text)),bytes:Buffer.byteLength(text),events};result.keys.push(proof);return proof;
  };
@@ -258,7 +273,7 @@ module.exports=async function inputAnchorSmoke({win,browser,pageId,native,clipbo
    await paste('#message',result.next);const renewed=await offer('#message');assert.equal(renewed.shell.suggestion.replacement,result.nextReplacement);assert.notEqual(renewed.shell.suggestion.token,rejected.shell.suggestion.token);await click('[data-input-correction=accept]');await until(()=>dom('#message').then(v=>v.value===result.nextReplacement),'new draft can accept without clearing field');await hidden();const renewedAccepted=await dom('#message');
    // Put a scrollable child toward the right edge. At 125% a mistaken
    // division by guest zoom would send this wheel into the body instead.
-   await guest(`(()=>{document.querySelector('#nested')?.remove();const n=document.createElement('div');n.id='nested';n.style.cssText='position:fixed;left:62%;top:22%;width:34%;height:65%;overflow:auto;background:#d5deec';n.innerHTML='<div style="height:80px"></div><textarea id="nested-message" aria-label="Owned nested message" style="width:100%;margin:0;height:44px;min-height:44px"></textarea><div style="height:800px"></div>';document.body.append(n);globalThis.__mouse662Wheel=[];n.addEventListener('wheel',event=>__mouse662Wheel.push({trusted:event.isTrusted,x:event.clientX,y:event.clientY,deltaY:event.deltaY,inNested:n.contains(event.target)}),true);return true})()`);
+   await guest(`(()=>{document.querySelector('#nested')?.remove();const n=document.createElement('div');n.id='nested';n.style.cssText='position:fixed;left:62%;top:22%;width:34%;height:65%;overflow:auto;background:#d5deec';n.innerHTML='<div style="height:80px"></div><textarea id="nested-message" aria-label="Owned nested message" style="width:100%;margin:0;height:44px;min-height:44px">0</textarea><div style="height:800px"></div>';document.body.append(n);globalThis.__mouse662Wheel=[];n.addEventListener('wheel',event=>__mouse662Wheel.push({trusted:event.isTrusted,x:event.clientX,y:event.clientY,deltaY:event.deltaY,inNested:n.contains(event.target)}),true);return true})()`);
    await paste('#nested-message',result.sample);const nestedBefore=await offer('#nested-message'),target=await guest(`(()=>{const r=document.querySelector('#nested').getBoundingClientRect();return{x:r.x+8,y:r.bottom-12}})()`),n=nativeState();
    const client={x:(n.view.x+(n.parent?.x||0)+target.x*n.zoom)/n.shellZoom,y:(n.view.y+(n.parent?.y||0)+target.y*n.zoom)/n.shellZoom};assert.ok(client.y>nestedBefore.shell.rect.y+nestedBefore.shell.rect.height);
    const wheel={source:'Electron WebContents.sendInputEvent mouseWheel',syntheticNativeEvent:true,physicalTrackpadVerified:false,client,deltaY:-40,before:nestedBefore};result.wheels.push(wheel);
