@@ -147,6 +147,14 @@ class OwnerKernelBoundaryTests(unittest.TestCase):
         clock={'ms':0}; phases={'read':(737,0,1000),'guest-read':(738,20000,40000)}
         with tempfile.TemporaryDirectory() as temp:
             output=Path(temp)
+            profile=output/'Profile'
+            storage=profile/'Partitions'/'osminog-browser'
+            (storage/'Network').mkdir(parents=True)
+            for path in (profile/'workspace.json',profile/'mouse665-owned-marker.json',storage/'Network'/'Cookies'):
+                path.write_bytes(b'owner fixture data')
+            request={'process':{'pid':737},'parentExit':{'pid':737,'code':0,'at':101000},
+                     'owner':{'directory':str(profile),'sessionStoragePath':str(storage)},'logoutRequested':True}
+            (output/'account665-logout-request.json').write_text(json.dumps(request))
             for phase,(pid,born,exited) in phases.items():
                 (output/('owner-'+phase+'-entry.json')).write_text(json.dumps({'pid':pid}))
                 (output/('owner-'+phase+'-exit.json')).write_text(json.dumps({'pid':pid,'code':0,'completed':True}))
@@ -168,6 +176,9 @@ class OwnerKernelBoundaryTests(unittest.TestCase):
                 def wait(self,timeout):return self.poll()
                 def terminate(self):raise AssertionError('completed initial process cannot be terminated')
             def observe(_output,phase,*args):
+                if phase=='guest-read':
+                    completed=json.loads((output/'owner-read-termination.json').read_text())
+                    self.assertEqual(completed['closedOwner']['files'][-1]['sha256'],native.digest(storage/'Network'/'Cookies'))
                 return ({'pid':phases[phase][0]},Process(phase)) if clock['ms']>=phases[phase][1] else None
             def pause(seconds):clock['ms']+=round(seconds*1000)
             with patch.object(native,'observe_entry',side_effect=observe),patch.object(native.subprocess,'Popen',return_value=Child()) as launch, \
@@ -175,12 +186,17 @@ class OwnerKernelBoundaryTests(unittest.TestCase):
                  patch.object(native,'OwnedProcessGuard') as Guard:
                 Guard.return_value.empty.return_value=True
                 Guard.return_value.cleanup.return_value=0
-                report=native.drive(self.exe,'read',output,{}, {})
+                report=native.drive(self.exe,'read',output,{'MOUSE_TEST_PROFILE':str(profile)}, {})
             self.assertEqual(launch.call_args.kwargs['env']['MOUSE_665_OWNER_PHASE_DEADLINE'], str(report['deadlineAt']))
             self.assertIs(type(report['deadlineAt']), int)
             parent=json.loads((output/'owner-read-termination.json').read_text())
             child=json.loads((output/'owner-guest-read-termination.json').read_text())
             self.assertEqual(parent['observedAt'],101000)
+            with self.assertRaises(ValueError):
+                native.closed_owner(output, profile, {**parent,'terminated':False})
+            (storage/'Network'/'Cookies').unlink()
+            with self.assertRaises(ValueError):
+                native.closed_owner(output, profile, parent)
             self.assertEqual(child['observedAt'],140000)
             self.assertEqual(report['observedPids'],{'read':737,'guest-read':738})
 

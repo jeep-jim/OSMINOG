@@ -51,7 +51,7 @@ def account_fixture(directory, summary, owners):
     pages = [{'tabId': 'chat-' + str(index), 'webContentsId': 200 + index, 'fixture': True, 'url': 'http://127.0.0.1:2345/fixture/chat?i=' + str(index),
               'timeOrigin': 1000 + index, 'draft': 'Mouse65 unsent chat ' + str(index), 'local': 'persisted-' + str(index),
               'navigation': [{'type': 'navigate', 'startTime': 0}], 'input': [{'type': 'input', 'trusted': True}]} for index in range(4)]
-    before = {'pid': 100, 'directory': path, 'sessionStoragePath': path + '/Partitions/mouse', 'pages': pages,
+    before = {'pid': 100, 'directory': path, 'sessionStoragePath': path + '/Partitions/osminog-browser', 'pages': pages,
               'rooms': {'active': 'main', 'items': [{'id': 'main', 'name': 'Owned', 'layout': {}}], 'members': {page['tabId']: 'main' for page in pages}},
               'cookies': [{'name': 'mouse665_session', 'valueHash': E.sha(b'mouse665-123'), 'path': '/', 'domain': '127.0.0.1'}]}
     before['rooms']['items'][0]['layout'] = {'tree': {'axis': 'x', 'ratio': .5, 'a': {'id': 'p1'}, 'b': {'id': 'p2'}},
@@ -86,12 +86,15 @@ def account_fixture(directory, summary, owners):
          'syncState': {'phase': 'pending', 'pendingRemote': True, 'error': '', 'lastSyncedAt': 107070},
          'before': copy.deepcopy(before), 'after': copy.deepcopy(before)}
     rows['read']['coldWorkspace'] = copy.deepcopy(cache)
-    files = [{'relative': name, 'bytes': 123, 'sha256': '1' * 64} for name in ('workspace.json', 'mouse665-owned-marker.json', 'Partitions/mouse/Cookies')]
+    files = [{'relative': name, 'bytes': 123, 'sha256': '1' * 64} for name in ('workspace.json', 'mouse665-owned-marker.json', 'Partitions/osminog-browser/Cookies')]
     request = {'schema': 1, 'fixtureOnly': True, 'physicalUserDeviceVerified': False, **bindings, 'logoutRequested': True,
                'process': rows['read']['process'], 'owner': {'accountId': 100001, 'directory': path, 'sessionStoragePath': before['sessionStoragePath']},
-               'parentExit': {'code': 0, 'pid': 101, 'at': 119000, 'files': files}}
+               'parentExit': {'code': 0, 'pid': 101, 'at': 119000}}
     save(directory, 'account665-logout-request.json', request)
-    rows['guest-read'].update(logoutRequest={'file': 'account665-logout-request.json', 'sha256': E.identity(directory, 'account665-logout-request.json')['sha256'], 'parentPid': 101},
+    term = E.read(directory, 'owner-read-termination.json')
+    term['closedOwner'] = {'files': files, 'requestSha256': E.identity(directory, 'account665-logout-request.json')['sha256'], 'observedAt': 119002}
+    save(directory, 'owner-read-termination.json', term)
+    rows['guest-read'].update(logoutRequest={'terminationSha256': E.identity(directory, 'owner-read-termination.json')['sha256'], 'file': 'account665-logout-request.json', 'sha256': E.identity(directory, 'account665-logout-request.json')['sha256'], 'parentPid': 101},
          account={'phase': 'guest', 'accountId': None}, directory=path + '/mouse-guests/fresh', previousOwner=request['owner'], guestCookieCount=0, guestsOwnStorage=True,
          retainedFiles=[{**item, 'matched': True} for item in files])
     for mode, row in rows.items():
@@ -265,6 +268,19 @@ class OwnerFeatureContracts(unittest.TestCase):
             changed = copy.deepcopy(original);changed['checks'].pop('themeTemperatures');save(self.directory, name, changed)
             with self.assertRaises(ValueError): E.verify_processes(self.directory, self.summary)
             save(self.directory, name, original)
+
+    def test_closed_inventory_is_anchored_between_exit_and_guest_acknowledgement(self):
+        name = 'owner-read-termination.json'
+        original = E.read(self.directory, name)
+        for change in (lambda row: row.update(observedAt=119000), lambda row: row.update(observedAt=120002),
+                       lambda row: row.update(requestSha256='c'*64), lambda row: row['files'][-1].update(sha256='f'*64)):
+            term = copy.deepcopy(original)
+            change(term['closedOwner'])
+            save(self.directory, name, term)
+            self.mutate(self.accounts, 'guest-read', 'account665-guest-read.json',
+                        lambda row: row['logoutRequest'].update(terminationSha256=E.identity(self.directory, name)['sha256']))
+            with self.assertRaises(ValueError):
+                E.verify_account(self.directory, self.summary, self.owners)
 
     def test_account_adopts_live_profile_retains_cold_storage_and_logout_uses_empty_guest(self):
         E.verify_account(self.directory, self.summary, self.owners)

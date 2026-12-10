@@ -101,11 +101,41 @@ function syncJSON(filename,value,{io=fs,platform=process.platform}={}){
  const after=io.lstatSync(parent);assert.ok(after.isDirectory()&&!after.isSymbolicLink());
  if(platform!=='win32'){const directory=io.openSync(parent,'r');try{io.fsyncSync(directory);}finally{io.closeSync(directory);}}
 }
+// Electron's exit callback precedes signalled kernel termination. Never open
+// the Chromium profile or its cookie database while the parent is exiting.
+function recordLogoutExit(output,receipt,code){
+ try{syncJSON(path.join(output,NAMES.logout),{...receipt,parentExit:{code,pid:process.pid,at:Date.now()}});}
+ catch(error){
+  const reason=['EACCES','EBUSY','EEXIST','EIO','ENOENT','ENOSPC','EPERM','EROFS','ERR_ASSERTION'].includes(error?.code)?error.code:'OTHER';
+  const message='MOUSE_665_WINDOWS_LOGOUT_EXIT_FAILURE syncJSON '+reason;
+  process.exitCode=1;
+  try{fs.writeSync(2,message+'\n');}catch{}
+  // The existing Python coordinator refuses this marker even if Electron
+  // already fixed the process return code before the exit callback.
+  try{fs.writeFileSync(path.join(output,'owner-read-failure.json'),JSON.stringify({passed:false,pid:process.pid,error:{message}})+'\n',{flag:'wx',mode:0o600});}catch{}
+ }
+}
 function trackedFiles(directory,sessionStoragePath){
  const candidates=[path.join(directory,'workspace.json'),path.join(directory,MARKER),...['Cookies','Network/Cookies'].map(file=>path.join(sessionStoragePath,...file.split('/')))];
  return candidates.filter(file=>fs.existsSync(file)).map(file=>{const relative=path.relative(directory,file);assert.ok(relative&&!relative.startsWith('..')&&!path.isAbsolute(relative));const stat=fs.lstatSync(file);assert.ok(stat.isFile()&&!stat.isSymbolicLink());const bytes=fs.readFileSync(file);return{relative,bytes:bytes.length,sha256:sha(bytes)};});
 }
 
+async function closedOwnerProof(output){
+ const requestPath=path.join(output,NAMES.logout),terminationPath=path.join(output,'owner-read-termination.json');
+ const request=await readPrivateJSON(requestPath),termination=await readPrivateJSON(terminationPath);
+ assert.equal(request?.schema,1);assert.equal(request.logoutRequested,true);assert.ok(request.parentExit&&request.parentExit.code===0);
+ const parentPid=request.process.pid;
+ assert.ok(Number.isSafeInteger(parentPid)&&parentPid>0&&parentPid!==process.pid);
+ assert.equal(request.parentExit.pid,parentPid);assert.ok(Number.isSafeInteger(request.parentExit.at)&&request.parentExit.at>0);
+ assert.equal(termination?.mode,'read');assert.equal(termination.pid,parentPid);
+ assert.equal(termination.terminated,true);assert.equal(termination.exitCode,0);
+ const requestBytes=await fsp.readFile(requestPath),terminationBytes=await fsp.readFile(terminationPath);
+ assert.deepEqual(JSON.parse(requestBytes),request);assert.deepEqual(JSON.parse(terminationBytes),termination);
+ const {closedOwner}=termination;
+ assert.equal(closedOwner?.requestSha256,sha(requestBytes));
+ assert.ok(Number.isSafeInteger(closedOwner.observedAt)&&closedOwner.observedAt>=termination.observedAt);
+ return{request,closedOwner,logoutRequest:{file:NAMES.logout,sha256:closedOwner.requestSha256,parentPid,terminationSha256:sha(terminationBytes)}};
+}
 module.exports=async function accountSmoke(ctx){
  const {app,win,browser,store,desktopService,accountService,accountSync,profileContext,accountFixture,globalCapture}=ctx,config=ctx.config,mode=ctx.mode||config?.mode,phase=ctx.phase||'start';
  assert.equal(process.env.CI,'true');assert.equal(process.platform,'win32');assert.equal(process.arch,'x64');assert.equal(app.isPackaged,true);assert.equal(app.getVersion(),'6.0.65');
@@ -132,13 +162,16 @@ module.exports=async function accountSmoke(ctx){
   const record={file,bytes:png.length,sha256:sha(png),width:owned.width,height:owned.height,source:owned.source,backend:'desktopCapturer',pid:process.pid,shellWebContentsId:win.webContents.id,capturedAt:Date.now(),contentBounds,window:owned.window,secretFree:true};receipt.captures.push(record);return record;
  };
  if(phase==='guest-read'){
-  const request=await readPrivateJSON(path.join(output,NAMES.logout));assert.equal(request?.schema,1);assert.equal(request.logoutRequested,true);assert.ok(request.parentExit&&request.parentExit.code===0);assert.notEqual(request.process.pid,process.pid);
+  const {request,closedOwner,logoutRequest}=await closedOwnerProof(output);
   assert.equal(profileContext.active,null);assert.equal(accountService.state().phase,'guest');assert.equal(accountService.state().accountId,null);assert.notEqual(profileContext.directory,request.owner.directory);assert.equal(app.getPath('userData'),profileContext.directory);
   const cookies=await browser.session.cookies.get({url:origin,name:COOKIE});assert.equal(cookies.length,0);
   const data=await store.get(null);assert.ok(!JSON.stringify(data).includes('/fixture/chat?i='),'The fresh guest never mounts the signed-out account tabs');
-  const retained=request.parentExit.files.map(file=>{const filename=path.join(request.owner.directory,file.relative),stat=fs.lstatSync(filename);assert.ok(stat.isFile()&&!stat.isSymbolicLink());const bytes=fs.readFileSync(filename);assert.equal(bytes.length,file.bytes);assert.equal(sha(bytes),file.sha256);return{...file,matched:true};});
+  // Derive the list independently. Never open a path supplied by the hash ledger.
+  const files=trackedFiles(request.owner.directory,request.owner.sessionStoragePath);
+  assert.deepEqual(files,closedOwner.files,'The guest sees the complete unchanged closed owner inventory');
+  const retained=files.map(file=>({...file,matched:true}));
   assert.ok(retained.some(file=>file.relative==='workspace.json'));assert.ok(retained.some(file=>file.relative===MARKER));assert.ok(retained.some(file=>/Cookies$/.test(file.relative)));
-  receipt.logoutRequest={file:NAMES.logout,sha256:sha(await fsp.readFile(path.join(output,NAMES.logout))),parentPid:request.process.pid};receipt.account=accountState(accountService);receipt.directory=profileContext.directory;receipt.previousOwner=request.owner;receipt.retainedFiles=retained;receipt.guestCookieCount=cookies.length;receipt.guestsOwnStorage=browser.session.storagePath.startsWith(profileContext.directory+path.sep);assert.equal(receipt.guestsOwnStorage,true);
+  receipt.logoutRequest=logoutRequest;receipt.account=accountState(accountService);receipt.directory=profileContext.directory;receipt.previousOwner=request.owner;receipt.retainedFiles=retained;receipt.guestCookieCount=cookies.length;receipt.guestsOwnStorage=browser.session.storagePath.startsWith(profileContext.directory+path.sep);assert.equal(receipt.guestsOwnStorage,true);
   await capture('guest-read');return finish(NAMES.guest);
  }
  if(phase==='finish'){
@@ -153,7 +186,7 @@ module.exports=async function accountSmoke(ctx){
   assert.equal(mode,'read');const written=await readPrivateJSON(path.join(output,NAMES.write));assert.equal(profileContext.active,written.accountId);assert.equal(accountService.state().accountId,written.accountId);
   receipt.logoutRequested=true;receipt.owner={accountId:profileContext.active,directory:profileContext.directory,sessionStoragePath:browser.session.storagePath};receipt.before=accountState(accountService);
   await writePrivateJSON(path.join(output,NAMES.logout),receipt);
-  process.once('exit',code=>{const value={...receipt,parentExit:{code,pid:process.pid,at:Date.now(),files:trackedFiles(receipt.owner.directory,receipt.owner.sessionStoragePath)}};syncJSON(path.join(output,NAMES.logout),value);});
+  process.once('exit',code=>recordLogoutExit(output,receipt,code));
   // Call the actual account operation and its untouched main logout callbacks.
   // The parent exits; the real app.relaunch child proves the new guest state.
   await accountService.operation('logout');return{receipt};

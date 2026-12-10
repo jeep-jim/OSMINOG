@@ -363,17 +363,34 @@ def verify_account(directory, summary, owners):
          and request.get('owner') == {'accountId': first['accountId'], 'directory': first['directory'], 'sessionStoragePath': sealed['sessionStoragePath']}, 'explicit logout did not bind the active owner and profile')
     ended = request.get('parentExit', {})
     need(type(ended.get('code')) is int and ended['code'] == 0 and ended.get('pid') == owners['read']['pid'] and number(ended.get('at')), 'actual explicit logout parent did not exit successfully')
-    expected_request = {'file': 'account665-logout-request.json', 'sha256': sha(regular(directory, 'account665-logout-request.json').read_bytes()), 'parentPid': owners['read']['pid']}
+    termination = read(directory, 'owner-read-termination.json')
+    closed = termination.get('closedOwner', {})
+    ack = read(directory, 'owner-guest-read-observed.json')
+    request_hash = identity(directory, 'account665-logout-request.json')['sha256']
+    need(set(ended) == {'code', 'pid', 'at'} and termination.get('mode') == 'read'
+         and termination.get('pid') == ended['pid'] and termination.get('terminated') is True
+         and termination.get('exitCode') == termination.get('waitResult') == 0
+         and closed.get('requestSha256') == request_hash and number(closed.get('observedAt'))
+         and ack.get('mode') == 'guest-read' and ack.get('pid') == owners['guest-read']['pid']
+         and second['completedAt'] <= ended['at'] <= (int(termination['exitTime100ns']) - 116444736000000000) / 10000
+         <= termination['observedAt'] <= closed['observedAt'] <= ack['observedAt'] <= guest['startedAt'],
+         'profile hashes must bind logout after actual kernel exit and before guest acknowledgement')
+    expected_request = {'file': 'account665-logout-request.json', 'sha256': request_hash, 'parentPid': owners['read']['pid'],
+                        'terminationSha256': identity(directory, 'owner-read-termination.json')['sha256']}
     need(guest.get('logoutRequest') == expected_request and guest.get('account', {}).get('phase') == 'guest'
          and guest.get('account', {}).get('accountId') is None and guest.get('directory') != first['directory']
          and guest.get('previousOwner') == request['owner'] and guest.get('guestCookieCount') == 0 and guest.get('guestsOwnStorage') is True,
          'real relaunch did not select a distinct empty guest partition')
-    files = ended.get('files')
+    files = closed.get('files')
     need(isinstance(files, list) and len(files) >= 3 and all(isinstance(item.get('relative'), str) and not PureWindowsPath(item['relative']).is_absolute()
          and '..' not in PureWindowsPath(item['relative']).parts and type(item.get('bytes')) is int and item['bytes'] >= 0 and hash_value(item.get('sha256')) for item in files),
          'actual exited owner files were not hashed safely')
-    names = {item['relative'] for item in files}
-    need({'workspace.json', 'mouse665-owned-marker.json'} <= names and any(name.endswith('Cookies') for name in names)
+    names = [PureWindowsPath(item['relative']).as_posix() for item in files]
+    base = 'Partitions/osminog-browser/'
+    need(names[:2] == ['workspace.json', 'mouse665-owned-marker.json']
+         and names[2:] in ([base + 'Cookies'], [base + 'Network/Cookies'], [base + 'Cookies', base + 'Network/Cookies'])
+         and PureWindowsPath(request['owner']['sessionStoragePath']) == PureWindowsPath(first['directory']) / 'Partitions' / 'osminog-browser'
+         and all(0 < item['bytes'] <= 128 * 1024**2 for item in files)
          and guest.get('retainedFiles') == [{**item, 'matched': True} for item in files], 'guest relaunch changed owned workspace or Chromium cookie bytes')
     need(guest.get('nativeInputs') == guest.get('fieldInputs') == [], 'guest acknowledgement must not log in or enter a password')
     return rows

@@ -48,6 +48,8 @@ jobs:
         if ($LASTEXITCODE -ne 0) { Get-Content "$diagnostic/dependencies.log"; exit $LASTEXITCODE }
         npm ci --prefix tools/mouse-windows-native-toolchain --ignore-scripts --no-audit --no-fund *> "$diagnostic/native-toolchain.log"
         if ($LASTEXITCODE -ne 0) { Get-Content "$diagnostic/native-toolchain.log"; exit $LASTEXITCODE }
+    - name: Check first-run readiness on the exact Windows welcome driver
+      run: node --test desktop/mouse-665-windows-welcome.test.cjs
     - name: Build the existing runtime and native adapters
       working-directory: desktop
       run: |
@@ -85,8 +87,8 @@ jobs:
       fail-fast: false
       max-parallel: 3
       matrix:
-        # Verify the retained process object across orderly exit and relaunch.
-        phase: [owner]
+        # Prove post-exit owner inventory and the separate signed-in migration on isolated installations.
+        phase: [owner, account-upgrade]
     runs-on: windows-2022
     timeout-minutes: 40
     defaults:

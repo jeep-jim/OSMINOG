@@ -238,6 +238,43 @@ class OwnedProcessGuard:
             need(time.monotonic() < deadline, 'owned relaunch cleanup exceeded its fixed bound')
 
 
+def closed_owner(output, profile, termination):
+    """Only the runner, after kernel exit and before guest acknowledgement, reads the closed owner."""
+    request_path = output / 'account665-logout-request.json'
+    request = read(request_path)
+    parent, owner = request.get('parentExit', {}), request.get('owner', {})
+    need(termination.get('terminated') is True and termination.get('waitResult') == termination.get('exitCode') == 0
+         and termination.get('mode') == 'read' and termination['pid'] == parent.get('pid') == request['process']['pid']
+         and type(parent.get('code')) is int and parent['code'] == 0 and request.get('logoutRequested') is True
+         and set(parent) == {'code', 'pid', 'at'}, 'closed owner requires a distinct real logout and zero kernel exit')
+    profile = Path(profile)
+    storage = profile / 'Partitions' / 'osminog-browser'
+    need(profile.is_absolute() and Path(owner['directory']) == profile and Path(owner['sessionStoragePath']) == storage,
+         'logout inventory must be rooted in the actual installed fixture profile')
+    ordinary = load('mouse665-windows-workspace-restore-native.py').ordinary
+    for folder in (profile, storage.parent, storage):
+        ordinary(folder, directory=True)
+    paths = [profile / 'workspace.json', profile / 'mouse665-owned-marker.json']
+    for path in (storage / 'Cookies', storage / 'Network' / 'Cookies'):
+        try:
+            ordinary(path.parent, directory=True)
+            ordinary(path)
+        except FileNotFoundError:
+            continue
+        paths.append(path)
+    need(len(paths) >= 3, 'closed owner Chromium cookie store missing')
+    files = []
+    for path in paths:
+        before = ordinary(path)
+        need(0 < before.st_size <= 128 * 1024**2, 'bounded nonempty owner data required')
+        hashed = digest(path)
+        after = ordinary(path)
+        need((before.st_dev, before.st_ino, before.st_size, before.st_mtime_ns) ==
+             (after.st_dev, after.st_ino, after.st_size, after.st_mtime_ns), 'closed owner changed during read')
+        files.append({'relative': str(path.relative_to(profile)), 'bytes': before.st_size, 'sha256': hashed})
+    return {'requestSha256': digest(request_path), 'files': files, 'observedAt': time.time_ns() // 1000000}
+
+
 def observe_entry(output, mode, executable, summary, initial_pid=None):
     file = output / ('owner-' + mode + '-entry.json')
     if not file.exists(): return None
@@ -273,7 +310,7 @@ def drive(executable, mode, output, environment, summary):
             deadline = started + (840 if mode == 'write' else 240)
             while time.monotonic() < deadline:
                 for phase in phases:
-                    if phase not in seen:
+                    if phase not in seen and (phase != 'guest-read' or 'read' in terminated):
                         value = observe_entry(output, phase, executable, summary, child.pid if phase == mode else None)
                         if value: seen[phase] = value
                     need(not (output / ('owner-' + phase + '-failure.json')).exists(), 'installed65 helper failed in ' + phase)
@@ -285,6 +322,8 @@ def drive(executable, mode, output, environment, summary):
                                  and ended.get('completed') is True, 'native helper exit receipt is incomplete')
                             process_record(actual, entry['pid'], executable, ended=True, creation=process.creation)
                             terminated[phase] = {**actual, 'mode': phase, 'entrySha256': digest(output / ('owner-' + phase + '-entry.json'))}
+                            if phase == 'read':
+                                terminated[phase]['closedOwner'] = closed_owner(output, environment['MOUSE_TEST_PROFILE'], terminated[phase])
                             write(output / ('owner-' + phase + '-termination.json'), terminated[phase])
                 need(child.poll() in (None, 0), 'installed65 initial process exited with failure')
                 if child.poll() == 0 and all(phase in terminated for phase in phases) and guard.empty(): break
