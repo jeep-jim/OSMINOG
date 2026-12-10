@@ -265,12 +265,15 @@ class HomeSimplify64NativeTest {
             pageReady(pages.url("normal-0"), pages, "normal-0")
             val displayedView = onMain { requireNotNull(activity.controller.visibleBrowserView()) }
             val displayedSession = onMain { requireNotNull(displayedView.session) }
+            var matchedDarkReport: JSONObject? = null
             await("Site and both opaque browser edges acquire the selected dark theme") {
                 val report = pages.report("normal-0")
-                report != null && report.getDouble("backgroundBrightness") < 128 && onMain {
+                val matches = report != null && report.getDouble("backgroundBrightness") < 128 && onMain {
                     hex(activity.controller.siteTopColor) == report.optString("top") &&
                         hex(activity.controller.siteBottomColor) == report.optString("bottom")
                 }
+                if (matches) matchedDarkReport = report
+                matches
             }
             val displayed = viewBounds()
             val controls = node("page_controls_surface").visibleBounds
@@ -281,7 +284,7 @@ class HomeSimplify64NativeTest {
                     (requireNotNull(activity.controller.siteBottomColor) ushr 24) == 255
             })
             record("site-theme-and-viewport", JSONObject().put("viewBounds", rect(displayed))
-                .put("controlsBounds", rect(controls)).put("bodyBrightness", pages.report("normal-0")!!.getDouble("backgroundBrightness")))
+                .put("controlsBounds", rect(controls)).put("bodyBrightness", requireNotNull(matchedDarkReport).getDouble("backgroundBrightness")))
             capturePage("page-dark")
 
             assertTrue(device.swipe(displayed.centerX(), displayed.top + displayed.height() * 4 / 5,
@@ -352,14 +355,24 @@ class HomeSimplify64NativeTest {
                     val visible = header?.visibleBounds?.isEmpty == false
                     val description = header?.contentDescription.orEmpty()
                     val label = header?.text.orEmpty()
+                    // Compose exports a merging parent's description as its
+                    // synthetic accessibility child. Scope both lookups to the
+                    // actual account header, not another incognito label.
+                    val descriptionChild = header?.findObject(By.desc("Incognito"))
+                    val labelChild = header?.findObject(By.res("home_account_label"))
                     val enabled = header?.isEnabled != false
                     JSONObject().put("visible", visible).put("description", description)
                         .put("label", label).put("enabled", enabled)
+                        .put("descendantDescription", descriptionChild?.contentDescription.orEmpty())
+                        .put("descendantDescriptionVisible", descriptionChild?.visibleBounds?.isEmpty == false)
+                        .put("descendantLabel", labelChild?.text.orEmpty())
                 }.getOrElse { JSONObject().put("observationError", it.javaClass.simpleName) }
                 // Only the non-sensitive mode label is recorded, never a private document.
                 proof.put("privateHeader", observation)
                 val matches = observation.optBoolean("visible") && !observation.optBoolean("enabled", true) &&
-                    observation.optString("description").contains("Incognito") &&
+                    (observation.optString("description") == "Incognito" ||
+                        (observation.optString("descendantDescription") == "Incognito" &&
+                            observation.optBoolean("descendantDescriptionVisible"))) &&
                     onMain { activity.home.privateMode &&
                         activity.window.attributes.flags and WindowManager.LayoutParams.FLAG_SECURE != 0 }
                 stablePrivateHeader = if (matches) stablePrivateHeader + 1 else 0
