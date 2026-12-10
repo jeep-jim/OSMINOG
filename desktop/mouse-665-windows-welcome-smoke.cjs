@@ -54,24 +54,32 @@ module.exports=async function welcome({app,gate,onboarding,profileContext}){
  async function acquireLanguage(){
   const {contentBounds:b,zoom}=presentation.native,p=presentation.point;
   const x=Math.round(b.x+p.x*zoom),y=Math.round(b.y+p.y*zoom);
-  const move=(x,y)=>{const sent=nativeInput.testPointer(x,y);assert.equal(sent.warpResult,0);assert.equal(sent.postAccess,true);};
+  const move=(x,y)=>assert.equal(nativeInput.testWelcomePoint(gate,x,y),true);
   const cursor=require('electron').screen.getCursorScreenPoint();
   if(cursor.x===x&&cursor.y===y)move(x-4,y);
   const observe=(selector,x,y,tolerance)=>{
    const target=document.querySelector(selector);
-   let reached=false;
+   let reached=false,last=null;
    function record(event){
+    last={trusted:event.isTrusted===true,mouse:event.pointerType==='mouse',released:event.buttons===0,
+     matches:!!target?.contains(event.target),near:Math.abs(event.clientX-x)<=tolerance&&Math.abs(event.clientY-y)<=tolerance};
     if(event.isTrusted===true&&event.pointerType==='mouse'&&event.buttons===0&&target?.contains(event.target)
       &&Math.abs(event.clientX-x)<=tolerance&&Math.abs(event.clientY-y)<=tolerance)reached=true;
    }
    addEventListener('pointermove',record,true);
-   globalThis.__mouse665Approach={read:()=>reached&&document.hasFocus()&&document.querySelector(selector)===target,
+   globalThis.__mouse665Approach={last:()=>last,read:()=>reached&&document.hasFocus()&&document.querySelector(selector)===target,
     stop:()=>{removeEventListener('pointermove',record,true);delete globalThis.__mouse665Approach;}};
   };
   await js('('+observe.toString()+')(...'+JSON.stringify([language,(x-b.x)/zoom,(y-b.y)/zoom,1/zoom])+')');
   try{
    move(x,y);
    await until(async()=>focused()&&await js('__mouse665Approach.read()'),'trusted Windows pointer at welcome language');
+  }catch(error){
+   try{
+    const last=await js('__mouse665Approach.last()'),current=require('electron').screen.getCursorScreenPoint();
+    console.log('MOUSE_665_WINDOWS_APPROACH '+JSON.stringify({last,focused:focused(),atPoint:current.x===x&&current.y===y}));
+   }catch{/* Diagnostics do not replace the original failure. */}
+   throw error;
   }finally{await js('__mouse665Approach.stop()');}
  }
  const toolsWelcome=process.argv.includes('--mouse-windows-smoke')&&path.basename(process.env.MOUSE_664_WINDOWS_CONFIG||'')==='tools-fixture.json';

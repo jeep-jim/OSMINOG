@@ -136,7 +136,9 @@ module.exports=async function restoreSmoke(ctx){
    const ids=oldA.sealed.pages.map(page=>page.tabId);await until(()=>ids.every(id=>browser.get(id)),'original A tab identities restored');for(const id of ids)await until(()=>browser.get(id).view.webContents.executeJavaScript('globalThis.mouse665ChatFixture===true').catch(()=>false),'original A actual page');proof.restored=await snapshot(ids,'mouse665_session');assert.deepEqual(proof.restored.rooms,oldA.sealed.rooms);assert.deepEqual(proof.restored.cookies,oldA.sealed.cookies);for(let i=0;i<ids.length;i++){assert.equal(proof.restored.pages[i].tabId,oldA.sealed.pages[i].tabId);assert.equal(proof.restored.pages[i].url,oldA.sealed.pages[i].url);assert.equal(proof.restored.pages[i].local,oldA.sealed.pages[i].local);}
    proof.bPreserved=preserved('b',state.directoryB);proof.currentPreserved=preserved('return-a',state.currentDirectory);
    const file=path.join(profileContext.directory,'mouse-credentials.enc'),prior=JSON.parse(fs.readFileSync(path.join(output,'workspace65-a-vault-before.json'),'utf8'));assert.equal(sha(fs.readFileSync(file)),prior.sha256);assert.equal(passwordVault.state().accountId,oldA.accountId);assert.equal(passwordVault.state().unlocked,false);proof.primaryBeforeReveal={size:fs.statSync(file).size,sha256:sha(fs.readFileSync(file))};
-   await passwordVault.unlock({method:'password',password:fixture.password});const listed=await passwordVault.list({query:'mouse65-owned-sign-in'}),originals=listed.items.filter(item=>item.username==='mouse65-owned-sign-in'&&/^http:\/\/127\.0\.0\.1:[1-9][0-9]{0,4}$/.test(item.origin));assert.equal(originals.length,1);const old=originals[0],grant=await passwordVault.authorize({id:old.id,purpose:'reveal'});assert.equal(grant.authorized,true);const secret=await passwordVault.reveal(old.id);assert.equal(secret,'Owned-website-fixture-65!');proof.vault={method:'explicit account-key PasswordVault unlock and authorized old-entry reveal',accountId:passwordVault.state().accountId,entryId:old.id,origin:old.origin,username:old.username,authorized:grant.authorized,exactOldSecret:true,secretLength:secret.length};passwordVault.lock();assert.equal(passwordVault.state().unlocked,false);proof.vault.unlockedAfter=false;await capture('a-restored');
+   await passwordVault.unlock({method:'password',password:fixture.password});const listed=await passwordVault.list({query:'mouse65-owned-sign-in'}),originals=listed.items.filter(item=>item.username==='mouse65-owned-sign-in'&&/^http:\/\/127\.0\.0\.1:[1-9][0-9]{0,4}$/.test(item.origin));assert.equal(originals.length,1);const old=originals[0],grant=await passwordVault.authorize({id:old.id,purpose:'reveal'});assert.equal(grant.authorized,true);const secret=await passwordVault.reveal(old.id);assert.equal(secret,'Owned-website-fixture-65!');proof.vault={method:'explicit account-key PasswordVault unlock and authorized old-entry reveal',accountId:passwordVault.state().accountId,entryId:old.id,origin:old.origin,username:old.username,authorized:grant.authorized,exactOldSecret:true,secretLength:secret.length};passwordVault.lock();assert.equal(passwordVault.state().unlocked,false);proof.vault.unlockedAfter=false;
+   proof.pointerParking=await parkOnChat({win,native,js,screen:require('electron').screen,views:ids.map(id=>browser.get(id).view)});
+   await capture('a-restored');
    // Revoke only this disposable fixture session before the normal quit. This
    // is service cleanup, not a product Logout or a claimed fourth relaunch.
    await accountSync.stop();proof.fixtureSessionCleanup={startedAt:Date.now(),method:'POST',route:'/logout'};await fixtureRequest(fixture,()=>accountService.request('POST','/logout',{}));proof.fixtureSessionCleanup.completedAt=Date.now();
@@ -144,7 +146,28 @@ module.exports=async function restoreSmoke(ctx){
   }
  }catch(error){completed=false;if(beforeQuit)app.removeListener('before-quit',beforeQuit);proof.failure={name:error.name,message:String(error.message).slice(0,1200)};proof.completedAt=Date.now();await save();await writePrivateJSON(path.join(output,prefix+'-failure.json'),{...base,error:proof.failure});throw error;}
 };
-module.exports.helpers={sameLive,fileFacts,syncJSON,assertDialogObservation,validateDialogClick,createNativeDialogBridge,readReceiptAtExit,captureModalClient,captureRestoredClient};
+module.exports.helpers={sameLive,fileFacts,syncJSON,assertDialogObservation,validateDialogClick,createNativeDialogBridge,readReceiptAtExit,captureModalClient,captureRestoredClient,parkOnChat};
+
+// Restore leaves the cursor over the newly mounted grid. Preserve the
+// original viewport. Move once to an owned chat body before screen observation
+// so that native title tooltips are not requested by an idle pointer.
+async function parkOnChat({win,native,screen,js,views}){
+ const bounds=rectangle(win.getContentBounds(),true),before=screen.getCursorScreenPoint(),zoom=win.webContents.getZoomFactor();
+ assert.ok(Number.isFinite(zoom)&&zoom>0&&win.isFocused());
+ const previous=await js('(()=>{const e=document.elementFromPoint('+((before.x-bounds.x)/zoom)+','+((before.y-bounds.y)/zoom)+');return{titled:!!e?.closest("[title]")?.title,remove:!!e?.closest("[data-pane-action=remove]")};})()');
+ const view=views.find(v=>{const b=v.getBounds();return v.getVisible()&&b.width>=100&&b.height>=100;});
+ assert.ok(view,'One real visible restored chat required');
+ const area=rectangle(view.getBounds(),true);
+ assert.ok(area.x>=0&&area.y>=0&&area.x+area.width<=bounds.width&&area.y+area.height<=bounds.height);
+ const target={x:bounds.x+area.x+Math.floor(area.width/2),y:bounds.y+area.y+Math.floor(area.height/2)};
+ const safe='globalThis.mouse665ChatFixture===true&&!document.elementFromPoint(innerWidth/2,innerHeight/2)?.closest("[title]")';
+ assert.equal(await view.webContents.executeJavaScript(safe),true);
+ assert.deepEqual(win.getContentBounds(),bounds);assert.deepEqual(view.getBounds(),area);assert.ok(win.isFocused()&&view.getVisible());
+ const sent=native.testPointer(target.x,target.y);assert.equal(sent.warpResult,0);assert.equal(sent.postAccess,true);
+ const actual=screen.getCursorScreenPoint();assert.deepEqual(actual,target);
+ return{source:'User32',action:'move',bounds,before,previous,area,target,actual};
+}
+
 
 // The restored launch has no intervening UI. Its kernel acknowledgement and
 // the four live documents do not establish an unobstructed foreground client.
@@ -166,11 +189,15 @@ async function captureRestoredClient(win,globalCapture,{mainHwnd,proof,secretFre
  for(;;){
   const budget=remaining();proof.attempts++;
   const response=await new Promise((resolve,reject)=>execFile(python,[driver,'--input','window-observe',JSON.stringify(request)],
-   {env:{...runtime.env,MOUSE_664_WINDOWS_CAPTURE:'1'},encoding:'utf8',windowsHide:true,timeout:Math.ceil(budget),maxBuffer:65536},(error,stdout,stderr)=>{
+   {env:{...runtime.env,MOUSE_664_WINDOWS_CAPTURE:'1',MOUSE_665_RESTORED_OVERLAP:'1'},encoding:'utf8',windowsHide:true,timeout:Math.ceil(budget),maxBuffer:65536},(error,stdout,stderr)=>{
     if(!error)return resolve(String(stdout));
     // Only the exact passive Z-order condition can be pending. A failed
     // capture, lost owner, driver error or another refusal is never retried.
-    if(error.code===1&&!error.killed&&!stdout&&String(stderr).trimEnd().split(/\r?\n/).at(-1)==='RuntimeError: Visible window above Mouse overlaps the owned capture client')return resolve(null);
+    if(error.code===1&&!error.killed&&!stdout&&String(stderr).trimEnd().split(/\r?\n/).at(-1)==='RuntimeError: Visible window above Mouse overlaps the owned capture client'){
+     const marker=String(stderr).match(/^MOUSE_665_COVER ([a-z]{1,24}) ([01])\r?$/m);
+     if(marker)proof.cover={kind:marker[1],sameProcess:marker[2]==='1'};
+     return resolve(null);
+    }
     reject(Error('Restored client observation failed: '+(stderr||error.message)));
    }));
   remaining();assert.deepEqual(bounds(),request.clientBounds);

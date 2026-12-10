@@ -7,7 +7,7 @@ function createWindowsInput65(options={}){
  const runtime=options.runtime||process;
  assert.equal(runtime.platform,'win32');assert.equal(runtime.env.CI,'true');assert.ok(path.win32.isAbsolute(runtime.env.MOUSE_TEST_PROFILE||''));
  const base=require('./mouse-windows-input.cjs').createWindowsInput(options);
- function testWelcomeClick(win,x,y){
+ function welcomeInput(win,x,y,action){
   assert.equal(runtime.arch,'x64');assert.ok(runtime.argv.includes('--mouse-windows-smoke'));
   assert.ok(Number.isInteger(runtime.pid)&&runtime.pid>0&&path.win32.basename(runtime.env.MOUSE_WINDOWS_TEST_DRIVER)==='mouse665-windows-retained.py');
   assert.ok(win.isVisible()&&!win.isMinimized()&&win.isFocused()&&win.webContents.isFocused());
@@ -16,7 +16,7 @@ function createWindowsInput65(options={}){
   const p=(options.screen||require('electron').screen).dipToScreenPoint({x,y});
   assert.ok([p.x,p.y].every(Number.isSafeInteger));
   const spawn=options.spawnSync||require('node:child_process').spawnSync;
-  const result=spawn(runtime.env.MOUSE_WINDOWS_TEST_PYTHON,[runtime.env.MOUSE_WINDOWS_TEST_DRIVER,'--input','welcome-click',String(p.x),String(p.y),String(runtime.pid),hwnd],
+  const result=spawn(runtime.env.MOUSE_WINDOWS_TEST_PYTHON,[runtime.env.MOUSE_WINDOWS_TEST_DRIVER,'--input',action,String(p.x),String(p.y),String(runtime.pid),hwnd],
    {env:runtime.env,encoding:'utf8',windowsHide:true,timeout:7000,maxBuffer:65536});
   if(result.error||result.status!==0||result.stdout?.trim()!=='MOUSE_WINDOWS_INPUT_OK')throw Error('Windows65 welcome target rejected: '+(result.error?.message||result.stderr||'code '+result.status));
   return true;
@@ -83,6 +83,7 @@ function createWindowsInput65(options={}){
    }
   };
  }
- return{...base,testWelcomeClick,testKey:name=>base.testKey(CHORDS[name]||name),testWheel,openWheelCadence};
+ return{...base,testWelcomeClick:(win,x,y)=>welcomeInput(win,x,y,'welcome-click'),
+  testWelcomePoint:(win,x,y)=>welcomeInput(win,x,y,'welcome-point'),testKey:name=>base.testKey(CHORDS[name]||name),testWheel,openWheelCadence};
 }
 module.exports={createWindowsInput65,CHORDS};

@@ -24,10 +24,11 @@ test('Tools User32 call binds physical pixels to the exact 64-bit welcome HWND a
  const options={runtime,screen:{dipToScreenPoint:({x,y})=>({x:x*2,y:y*2})},spawnSync:(_file,args)=>{
   calls.push(args);return {status:0,stdout:'MOUSE_WINDOWS_INPUT_OK\r\n'};
  }};
- const {testWelcomeClick}=require('./mouse-665-windows-input.cjs').createWindowsInput65(options);
+ const {testWelcomeClick,testWelcomePoint}=require('./mouse-665-windows-input.cjs').createWindowsInput65(options);
+ assert.equal(testWelcomePoint(gate,125,81),true);
  assert.equal(testWelcomeClick(gate,125,81),true);
- assert.deepEqual(calls,[[runtime.env.MOUSE_WINDOWS_TEST_DRIVER,'--input','welcome-click','250','162','3896','9007199254740993']]);
- gate.isFocused=()=>false;assert.throws(()=>testWelcomeClick(gate,125,81));assert.equal(calls.length,1);
+ assert.deepEqual(calls,['welcome-point','welcome-click'].map(action=>[runtime.env.MOUSE_WINDOWS_TEST_DRIVER,'--input',action,'250','162','3896','9007199254740993']));
+ gate.isFocused=()=>false;assert.throws(()=>testWelcomeClick(gate,125,81));assert.equal(calls.length,2);
 });
 
 // Run the production welcome, presentation, hit, trace and click code. Only
@@ -71,18 +72,19 @@ function fixture({pending=false,drift='',approach='',failure,brokenOutput=false}
   if(target===buttons[done]){completed=true;void onboarding.onContinue({reason:'dismiss'});}
   return true;
  };
- const testPointer=(x,y)=>{
+ const testWelcomePoint=(w,x,y)=>{
+  assert.equal(w,gate);
   moves.push([x,y]);
   view.emit('pointermove',{target:approach==='foreign'?buttons[next]:document.elementFromPoint(x-left),
    isTrusted:approach!=='untrusted',pointerType:'mouse',buttons:approach==='held'?1:0,clientX:x-left+(approach==='offset'?8:0),clientY:y-40});
-  return {postAccess:true,warpResult:0};
+  return true;
  };
  const testWelcomeClick=(window,x,y)=>{assert.equal(window,gate);gated.push([x,y]);return testClick(x,y);};
  const input={platform:'win32',arch:'x64',pid:44,env:approach?{...env,MOUSE_664_WINDOWS_CONFIG:path.resolve('tools-fixture.json')}:env,argv:['--mouse-windows-smoke'],execPath:__filename};
  const welcome=load(input,{
   electron:{screen:{getCursorScreenPoint:()=>({x:approach==='same'?232:20,y:120})},webContents:{getAllWebContents:()=>[wc]}},
   './mouse-profile-context.cjs':{readPrivateJSON:async()=>null,writePrivateJSON:async(_path,row)=>saved.push(row)},
-  './mouse-665-windows-input.cjs':{createWindowsInput65:()=>({testClick,testPointer,testWelcomeClick})},
+  './mouse-665-windows-input.cjs':{createWindowsInput65:()=>({testClick,testWelcomePoint,testWelcomeClick})},
   './mouse-645-account-smoke.cjs':{...helper,postNativeClick:args=>helper.postNativeClick({...args,platform:'win32'})}
  },{console:{log:line=>{if(brokenOutput)throw Error('closed stdout');output.push(line);}},
   setTimeout:fn=>{if(approach&&rendered)throw Error('bounded pending pointer');assert.equal(rendered,false,'no second poll or retry');rendered=true;queueMicrotask(fn);}});

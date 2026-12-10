@@ -193,6 +193,20 @@ test('modal capture shares the existing 3500ms deadline and never retries an exp
  await assert.rejects(captureModalClient(fixture.win,fixture.globalCapture,fixture.args),/deadline/);assert.equal(fixture.stats().acquisitions,1);
 });
 
+test('restored pointer leaves the pane action through one move into the actual visible chat, keeping the original client',async()=>{
+ const {parkOnChat}=require('./mouse-665-windows-workspace-restore-smoke.cjs').helpers;
+ const calls=[],cursor={x:708,y:447},bounds={x:0,y:0,width:1440,height:860},area={x:4,y:69,width:704,height:342};
+ const win={getContentBounds:()=>bounds,isFocused:()=>true,webContents:{getZoomFactor:()=>1}};
+ const native={testPointer:(x,y)=>{calls.push({x,y});Object.assign(cursor,{x,y});return{warpResult:0,postAccess:true};}};
+ const screen={getCursorScreenPoint:()=>({...cursor})},js=async()=>({titled:true,remove:true});
+ const view={getBounds:()=>area,getVisible:()=>true,webContents:{executeJavaScript:async()=>true}};
+ const run=()=>parkOnChat({win,native,js,screen,views:[{...view,getVisible:()=>false},view]});
+ const proof=await run();assert.deepEqual(proof.before,{x:708,y:447});assert.deepEqual(proof.actual,{x:356,y:240});
+ assert.deepEqual(calls,[proof.target]);assert.deepEqual(proof.bounds,bounds);
+ view.webContents.executeJavaScript=async()=>false;await assert.rejects(run());view.getVisible=()=>false;
+ await assert.rejects(run());assert.equal(calls.length,1);
+});
+
 function restoredFixture(sequence,ms=100){
  const {captureRestoredClient}=require('./mouse-665-windows-workspace-restore-smoke.cjs').helpers;
  const f=captureFixture(),proof={},timeline=[],timeouts=[],{EventEmitter}=require('node:events');
@@ -201,7 +215,7 @@ function restoredFixture(sequence,ms=100){
   assert.equal(args[1],'--input');assert.equal(args[2],'window-observe');assert.equal(options.env.MOUSE_664_WINDOWS_CAPTURE,'1');
   const clientBounds={x:20,y:16,width:200,height:140};assert.deepEqual(JSON.parse(args[3]),{schema:1,pid,hwnd:mainHwnd,clientBounds});
   const step=sequence.shift();assert.ok(step);timeline.push(step);timeouts.push(options.timeout);f.elapse(ms);
-  if(step==='overlap'||step==='error')return done({code:1},'',step==='overlap'?'RuntimeError: Visible window above Mouse overlaps the owned capture client\r\n':'unrelated error');
+  if(step==='overlap'||step==='error')return done({code:1},'',step==='overlap'?'MOUSE_665_COVER tooltip 1\r\nRuntimeError: Visible window above Mouse overlaps the owned capture client\r\n':'unrelated error');
   const value={schema:1,source:'User32 client geometry and bounded Z-order',dpiAwareness:'PER_MONITOR_AWARE_V2',ownershipChecks:2,elapsedMs:42,
    state:{hwnd:mainHwnd,pid,foreground:mainHwnd,visible:true,minimized:false,cloaked:false,cloakedHresult:0,clientBounds},
    zOrder:{limit:512,above:0,visibleAbove:0,cloakedAbove:0,overlapping:step==='invalid'?1:0,reachedOwner:true}};
@@ -214,7 +228,7 @@ function restoredFixture(sequence,ms=100){
 test('restored A waits for a clear native client before its one secret-free capture with both ordinary observations',async()=>{
  const f=restoredFixture(['overlap','clear','before','after']),shot=await f.run();
  assert.deepEqual(f.timeline,['overlap','clear','secrets','before','screen','after']);
- assert.deepEqual(f.timeouts,[3500,3400,3290,3190]);assert.equal(f.proof.overlaps,1);assert.equal(f.stats().acquisitions,1);
+ assert.deepEqual(f.timeouts,[3500,3400,3290,3190]);assert.equal(f.proof.overlaps,1);assert.deepEqual(f.proof.cover,{kind:'tooltip',sameProcess:true});assert.equal(f.stats().acquisitions,1);
  assert.equal(shot.window.before.zOrder.overlapping,0);assert.equal(shot.window.after.zOrder.overlapping,0);
 });
 test('restored A never accepts persistent overlap, malformed readiness, another error or an obscured frame',async()=>{

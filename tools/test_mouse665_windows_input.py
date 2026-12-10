@@ -153,6 +153,15 @@ class Windows65RoomInput(unittest.TestCase):
                         with self.assertRaises(ValueError):
                             retained.native_input('welcome-click', bad)
                     self.assertEqual(events, [])
+                    retained.native_input('welcome-point', args)
+                    self.assertEqual(events, [(-45, 90), 'hit', 'foreground'])
+                    api.SendInput.assert_not_called()
+                    wait.assert_not_called()
+                    self.assertEqual(stdout.getvalue(), 'MOUSE_WINDOWS_INPUT_OK\n')
+                    events.clear()
+                    stdout.seek(0)
+                    stdout.truncate()
+                    api.GetAncestor.reset_mock()
                     retained.native_input('welcome-click', args)
                     self.assertEqual(events, [(-45, 90), 'hit', 'foreground', 2, 4])
                     self.assertEqual([x.args for x in wait.call_args_list], [(0.015,), (0.015,)])
@@ -161,7 +170,9 @@ class Windows65RoomInput(unittest.TestCase):
                 else:
                     with self.assertRaises(RuntimeError) as failure:
                         retained.native_input('welcome-click', args)
-                    self.assertEqual(api.SetCursorPos.call_count, 1)
+                    with self.assertRaises(RuntimeError):
+                        retained.native_input('welcome-point', args)
+                    self.assertEqual(api.SetCursorPos.call_count, 2)
                     api.SendInput.assert_not_called()
                     wait.assert_not_called()
                     self.assertEqual(stdout.getvalue(), '')

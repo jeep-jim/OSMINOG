@@ -2,6 +2,7 @@
 """Installed Windows65 files-only Flash, actual consent/Explorer input and durable restart reader."""
 from __future__ import annotations
 import argparse
+import base64
 from collections import Counter
 import hashlib
 import http.server
@@ -164,6 +165,109 @@ def verify(directory, package, source_tree, source, execution):
     return value
 
 
+def owned_transfer_directories(root, downloads, received, reports):
+    # Bind COM cleanup to this mkdtemp root AND to the independently read file.
+    folder = received.parent.parent
+    need(root.is_absolute() and root.name.startswith('mouse64-connections-') and downloads == root / 'Received'
+         and folder.parent == downloads and re.fullmatch(r'Mouse Flash-[A-Za-z0-9]{6}', folder.name)
+         and received.parent.name == 'Owned Files' and received.name == 'mouse660-owned.txt', 'unexpected owned Flash transfer location')
+    for path in (root, downloads, folder, received.parent, received):
+        need(not path.is_symlink() and not getattr(path, 'is_junction', lambda: False)()
+             and path.resolve(strict=True) == path, 'redirected Flash transfer location')
+    need(received.is_file() and received.read_bytes() == PAYLOAD, 'owned transfer payload changed')
+    for mode in ('write', 'read'):
+        report = reports[mode]
+        calls = report['folderCalls']
+        need(Path(report['downloads']) == downloads and report['checks']['history']['relative'] == received.relative_to(downloads).as_posix()
+             and [call['kind'] for call in calls] == (['open', 'show'] if mode == 'write' else ['show'])
+             and Path(calls[-1]['path']) == received, 'Explorer reveal differs from owned transfer')
+        if mode == 'write':
+            need(calls[0]['result'] == '' and Path(calls[0]['path']) == folder, 'Explorer open differs from owned transfer')
+    return folder, received.parent
+
+
+EXPLORER_CLEANUP = r"""
+$ErrorActionPreference = 'Stop'
+$stage = 'initialize'
+trap {
+    Write-Output ("MOUSE_665_CONNECTIONS_EXPLORER_ERROR stage={0} type={1} line={2}" -f $stage,$_.Exception.GetType().Name,$_.InvocationInfo.ScriptLineNumber)
+    exit 1
+}
+$targets = @($env:MOUSE65_TRANSFER_DIRECTORY, $env:MOUSE65_REVEAL_DIRECTORY)
+$exe = [IO.Path]::Combine($env:SystemRoot, 'explorer.exe')
+Add-Type -TypeDefinition @'
+using System;
+using System.Runtime.InteropServices;
+public static class OwnedFolderWindow {
+    [DllImport("user32.dll")] public static extern bool IsWindow(IntPtr hwnd);
+    [DllImport("user32.dll")] public static extern uint GetWindowThreadProcessId(IntPtr hwnd, out uint pid);
+}
+'@
+function Is-OwnedFolder($view, [long]$handle) {
+    if ($handle -le 0 -or [long]$view.HWND -ne $handle -or [string]$view.FullName -ine $exe) { return $false }
+    $folder = [string]$view.Document.Folder.Self.Path
+    return ($targets -icontains $folder.TrimEnd('\'))
+}
+$stage = 'shell'
+$shell = New-Object -ComObject Shell.Application
+$timer = [Diagnostics.Stopwatch]::StartNew()
+$closing = @{}
+$checks = 0
+$clear = 0
+do {
+    $stage = 'enumerate'
+    $views = @($shell.Windows())
+    $checks++
+    $matching = 0
+    $counts = @{}
+    foreach ($view in $views) { $counts[[long]$view.HWND]++ }
+    foreach ($view in $views) {
+        $stage = 'identity'
+        $handle = [long]$view.HWND
+        if ($closing.ContainsKey($handle)) { continue }
+        if (-not (Is-OwnedFolder $view $handle)) { continue }
+        $matching++
+        if ($counts[$handle] -ne 1) { throw 'Ambiguous Explorer window' }
+        [uint32]$ownerPid = 0
+        $thread = [OwnedFolderWindow]::GetWindowThreadProcessId([IntPtr]$handle, [ref]$ownerPid)
+        if (-not $thread -or [Diagnostics.Process]::GetProcessById($ownerPid).MainModule.FileName -ine $exe) { throw 'Explorer identity mismatch' }
+        if (-not (Is-OwnedFolder $view $handle)) { throw 'Explorer changed folder' }
+        $stage = 'close'
+        $view.Quit()
+        $closing[$handle] = $true
+    }
+    $stage = 'confirmation'
+    $pending = @($closing.Keys | Where-Object { [OwnedFolderWindow]::IsWindow([IntPtr]$_) }).Count
+    if ($pending -eq 0 -and $matching -eq 0) { $clear++ } else { $clear = 0 }
+    if ($clear -ge 2) { break }
+    Start-Sleep -Milliseconds 100
+} while ($timer.ElapsedMilliseconds -lt 8000)
+Write-Output ("MOUSE_665_CONNECTIONS_EXPLORER scans={0} closed={1} pending={2} clear={3}" -f $checks,($closing.Count-$pending),$pending,$clear)
+if ($clear -lt 2) { throw 'Explorer cleanup unconfirmed' }
+"""
+
+
+def close_transfer_windows(folders):
+    shell = Path(os.environ['SystemRoot']) / 'System32/WindowsPowerShell/v1.0/powershell.exe'
+    need(shell.is_file() and not shell.is_symlink(), 'native Windows PowerShell required')
+    env = {key: value for key, value in os.environ.items() if key.casefold() != 'psmodulepath'}
+    env['MOUSE65_TRANSFER_DIRECTORY'], env['MOUSE65_REVEAL_DIRECTORY'] = map(str, folders)
+    command = base64.b64encode(EXPLORER_CLEANUP.encode('utf-16le')).decode('ascii')
+    try:
+        proc = subprocess.run([str(shell), '-NoProfile', '-NonInteractive', '-STA', '-EncodedCommand', command],
+                              env=env, capture_output=True, timeout=18)
+    except (subprocess.TimeoutExpired, OSError) as error:
+        print('MOUSE_665_CONNECTIONS_EXPLORER_ERROR stage=process type=' + type(error).__name__, flush=True)
+        raise ValueError('Explorer observation did not complete') from None
+    lines = proc.stdout.decode('ascii', errors='replace').splitlines()
+    for line in lines:
+        if re.fullmatch(r'MOUSE_665_CONNECTIONS_EXPLORER(?: scans=\d+ closed=\d+ pending=\d+ clear=\d+|_ERROR stage=[a-z]+ type=\w+ line=\d+)', line):
+            print(line, flush=True)
+    need(proc.returncode == 0 and len(lines) == 1 and re.fullmatch(
+         r'MOUSE_665_CONNECTIONS_EXPLORER scans=[1-9]\d* closed=\d+ pending=0 clear=2', lines[0]),
+         'owned Explorer closure not confirmed (exit ' + str(proc.returncode) + ')')
+
+
 def run(args):
     need(sys.platform == 'win32' and platform.machine().lower() in ('amd64', 'x86_64') and os.environ.get('CI') == 'true',
          'actual Windows x64 CI required')
@@ -180,6 +284,7 @@ def run(args):
     root = Path(tempfile.mkdtemp(prefix='mouse64-connections-', dir=os.environ.get('RUNNER_TEMP')))
     server = None
     broker = None
+    cleanup_pending = False
     result = {'schema': 'mouse65-windows-connections/v1', 'passed': False, 'actualInstalled': True,
               'fixtureOnly': True, 'physicalUserDevicesVerified': False, 'source': source, 'execution': execution,
               'package': candidate, 'processes': {}}
@@ -203,6 +308,7 @@ def run(args):
         env['MOUSE_664_WINDOWS_CONFIG'] = str(config_file)
         broker, connection = C.load('mouse662-macos-native.py', tree).start_connection_fixture(tree, root, env, output)
         env.update(MOUSE_FLASH_BROKER=connection['broker'], MOUSE_FLASH_STUN=connection['stun'])
+        cleanup_pending = True
         for mode, flag, seconds in [('write', '--mouse-660-connections-smoke', 180), ('read', '--mouse-660-connections-read', 60)]:
             result['processes']['connections' + mode.title()] = C.command([executable, flag], output, env, output,
                 'connections-' + mode, seconds, 'MOUSE_660_CONNECTIONS_' + mode.upper() + '_PASS')
@@ -239,6 +345,9 @@ def run(args):
         result['artifacts'] = C.inventory(output)
         write(output / 'summary.json', result)
         verify(output, package, tree, source, execution)
+        reports = {mode: read(output / ('connections-' + mode + '.json')) for mode in ('write', 'read')}
+        close_transfer_windows(owned_transfer_directories(root, downloads, file, reports))
+        cleanup_pending = False
         print('MOUSE_665_WINDOWS_CONNECTIONS_PASS', flush=True)
     except Exception as error:
         result['passed'] = False
@@ -256,7 +365,9 @@ def run(args):
         if server is not None:
             server.shutdown()
             server.server_close()
-        shutil.rmtree(root, ignore_errors=True)
+        # Never remove a directory that may still be displayed by Explorer.
+        if not cleanup_pending:
+            shutil.rmtree(root, ignore_errors=True)
 
 
 def main():

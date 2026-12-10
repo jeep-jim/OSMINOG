@@ -92,6 +92,56 @@ class ConnectionsEvidenceTest(unittest.TestCase):
             values=copy.deepcopy(self.reports);mutation(values)
             with self.subTest(mutation=mutation), self.assertRaises(ValueError):self.verify(values)
 
+    def test_exact_flash_transfer_and_reveal_directories_only(self):
+        root = self.output.resolve() / 'mouse64-connections-owned'
+        downloads = root / 'Received'
+        folder = downloads / 'Mouse Flash-bFsgwd'
+        file = folder / 'Owned Files' / 'mouse660-owned.txt'
+        file.parent.mkdir(parents=True)
+        file.write_bytes(reader.PAYLOAD)
+        for report in self.reports.values():
+            report['downloads'] = str(downloads)
+            report['checks']['history']['relative'] = file.relative_to(downloads).as_posix()
+            report['folderCalls'][-1]['path'] = str(file)
+        self.reports['write']['folderCalls'][0]['path'] = str(folder)
+        def targets(reports):
+            return reader.owned_transfer_directories(root, downloads, file, reports)
+        self.assertEqual(targets(self.reports), (folder, file.parent))
+        for mode, index, wrong in [('write', 0, downloads), ('write', 0, file.parent),
+                                   ('write', -1, folder / file.name), ('read', 0, root / file.name),
+                                   ('read', 0, file.parent / '..' / 'Owned Files' / file.name)]:
+            bad = copy.deepcopy(self.reports)
+            bad[mode]['folderCalls'][index]['path'] = str(wrong)
+            with self.assertRaises(ValueError):
+                targets(bad)
+        file.write_bytes(b'changed')
+        with self.assertRaises(ValueError):
+            targets(self.reports)
+
+    def test_explorer_requires_bounded_positive_confirmation_even_without_windows(self):
+        from unittest.mock import patch
+        import subprocess
+        shell = self.output / 'System32/WindowsPowerShell/v1.0/powershell.exe'
+        shell.parent.mkdir(parents=True)
+        shell.touch()
+        paths = (self.output, self.output / 'Owned Files')
+        with patch.dict(reader.os.environ, SystemRoot=str(self.output)), patch.object(reader.subprocess, 'run') as run:
+            for closed in (0, 2):
+                line = f'MOUSE_665_CONNECTIONS_EXPLORER scans=3 closed={closed} pending=0 clear=2'
+                run.return_value = subprocess.CompletedProcess([], 0, stdout=line.encode())
+                reader.close_transfer_windows(paths)
+                options = run.call_args.kwargs
+                self.assertEqual(options['timeout'], 18)
+                self.assertEqual(options['env']['MOUSE65_TRANSFER_DIRECTORY'], str(paths[0]))
+                self.assertEqual(options['env']['MOUSE65_REVEAL_DIRECTORY'], str(paths[1]))
+            for status, text in [(1, line), (0, ''), (0, line.replace('pending=0','pending=1')), (0, line.replace('clear=2','clear=1'))]:
+                run.return_value = subprocess.CompletedProcess([], status, stdout=text.encode())
+                with self.assertRaises(ValueError):
+                    reader.close_transfer_windows(paths)
+            run.side_effect = subprocess.TimeoutExpired('powershell', 18)
+            with self.assertRaises(ValueError):
+                reader.close_transfer_windows(paths)
+
     def test_rehashed_corrupt_png_still_fails_chunk_integrity(self):
         file=self.output/'write-flash-downloads.png';raw=bytearray(file.read_bytes());raw[-5]^=1;file.write_bytes(raw)
         self.reports['write']['captures'][0].update(reader.identity(file))

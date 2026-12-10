@@ -152,6 +152,27 @@ def wheel_input(text, driver, cadence=False):
         dispatch()
 
 
+def report_overlap(driver, error):
+    # Use the exact first intersecting HWND selected by the retained Z-order
+    # check. A second scan could already be looking at a different window.
+    trace = error.__traceback__
+    while trace.tb_next:
+        trace = trace.tb_next
+    if trace.tb_frame.f_code is not driver.native_window_observe.__code__:
+        return
+    state = trace.tb_frame.f_locals
+    api, hwnd = state['api'], state['current']
+    pid, name = wintypes.DWORD(), ctypes.create_unicode_buffer(256)
+    api.GetClassNameW.argtypes = [wintypes.HWND, wintypes.LPWSTR, ctypes.c_int]
+    api.GetClassNameW.restype = ctypes.c_int
+    if not api.GetWindowThreadProcessId(hwnd, ctypes.byref(pid)) or not api.GetClassNameW(hwnd, name, len(name)):
+        return
+    kind = {'shell_traywnd': 'taskbar', 'shell_secondarytraywnd': 'taskbar', 'tooltips_class32': 'tooltip',
+            'chrome_widgetwin_0': 'browser', 'chrome_widgetwin_1': 'browser', '#32770': 'dialog', '#32768': 'menu',
+            'cabinetwclass': 'explorer', 'explorewclass': 'explorer', 'ime': 'ime', 'msctfime ui': 'ime'}.get(name.value.lower(), 'other')
+    print('MOUSE_665_COVER', kind, int(pid.value == state['pid']), file=sys.stderr, flush=True)
+
+
 def main(argv):
     if len(argv) < 2 or argv[0] != '--input':
         raise ValueError('Only the existing isolated native input entry is supported')
@@ -161,7 +182,16 @@ def main(argv):
             raise ValueError('One exact Windows65 wheel request required')
         wheel_input(argv[2], driver, cadence=argv[1] == 'wheel-cadence')
     else:
-        driver.native_input(argv[1], argv[2:])
+        try:
+            driver.native_input(argv[1], argv[2:])
+        except RuntimeError as error:
+            if (argv[1] == 'window-observe' and os.environ.get('MOUSE_665_RESTORED_OVERLAP') == '1'
+                    and str(error) == 'Visible window above Mouse overlaps the owned capture client'):
+                try:
+                    report_overlap(driver, error)
+                except Exception:
+                    pass  # Diagnostics must never replace the original refusal.
+            raise
 
 
 if __name__ == '__main__':

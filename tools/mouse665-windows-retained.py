@@ -632,6 +632,13 @@ def require_welcome_target(api, point, pid, hwnd):
              "buttonsUp": all(not api.GetAsyncKeyState(key) & 0x8000 for key in (1, 2, 4, 5, 6)),
              "foreground": api.GetForegroundWindow() == hwnd}
     if not all(facts.values()):
+        if hit and not facts["hitRoot"]:
+            api.GetClassNameW.argtypes, api.GetClassNameW.restype = [wintypes.HWND, wintypes.LPWSTR, ctypes.c_int], ctypes.c_int
+            cls = ctypes.create_unicode_buffer(128)
+            api.GetClassNameW(api.GetAncestor(hit, 2), cls, 128)
+            facts.update(shell=cls.value in {"CabinetWClass", "ExploreWClass", "Shell_TrayWnd"},
+                         dialog=cls.value == "#32770", browser=cls.value.startswith("Chrome_WidgetWin"),
+                         tooltip=cls.value == "tooltips_class32", menu=cls.value == "#32768")
         raise RuntimeError("MOUSE_665_WELCOME_REFUSED " + json.dumps(facts, separators=(",", ":")))
 
 
@@ -690,8 +697,8 @@ def native_input(action: str, values: list[str]) -> None:
         if api.SendInput(1, ctypes.byref(value), ctypes.sizeof(Input)) != 1:
             raise RuntimeError("User32 SendInput failed: " + str(ctypes.get_last_error()))
 
-    if action in ("click", "right-click", "mouse", "welcome-click"):
-        if action == "welcome-click":
+    if action in ("click", "right-click", "mouse", "welcome-click", "welcome-point"):
+        if action in ("welcome-click", "welcome-point"):
             if (len(values) != 4 or not all(re.fullmatch(r"0|-?[1-9][0-9]{0,9}", n) for n in values[:2])
                     or not all(re.fullmatch(r"[1-9][0-9]{0,19}", n) for n in values[2:])):
                 raise ValueError("Invalid welcome pointer arguments")
@@ -707,6 +714,12 @@ def native_input(action: str, values: list[str]) -> None:
         point = wintypes.POINT()
         if not api.GetCursorPos(ctypes.byref(point)) or (point.x, point.y) != (x, y):
             raise RuntimeError("Native pointer was clipped or moved to another display position")
+        if action == "welcome-point":
+            # A move is not a click. Verify the window below the cursor now,
+            # while a real before-down check is still required for the click.
+            require_welcome_target(api, point, pid, hwnd)
+            print("MOUSE_WINDOWS_INPUT_OK", flush=True)
+            return
         phases = [int(values[2])] if action == "mouse" else [0, 2]
         for phase in phases:
             if phase not in (0, 1, 2):
