@@ -719,3 +719,7 @@ Publication root verified 33ebb2dbc2a8d76b541f4619d18e6ca16240a5af, only T=0x54 
 ## 8e88da6c: earlier input refusal, use b78caac1 as diagnostic base
 
 [48512463684/1](https://github.com/jeep-jim/OSMINOG/actions/runs/48512463684) failed on the same #nested-message as canonical29 BEFORE menu/capacity, original 16385932782, raw notebook-write.json ae5c25e0f1ba4331b7035954f8905223763bfaeed3dd3b4ed67400c35c052312. 33ebb2db lacks already reviewed passive input pair. Preparing sole diagnostic on exact held b78caac1 (incl input observation, 637 test and genuine Mac57 join) under current diagnostic branch, leaving canonical activation with publication root. No product, timeout or acceptance change. Please notify if already activating another diagnostic.
+
+## Single b78caac1 installed diagnostic confirmed
+
+Publication root confirms single isolated validation of exact b78caac1 by the existing collector, with the passive pair already in that tree. No competing activation or need for another parent. Canonical Windows source still 588f0e44 pending this outcome. Mac57 native steps18/20/21 all SUCCESS, whole run completing.
