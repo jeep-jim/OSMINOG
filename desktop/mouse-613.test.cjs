@@ -33,15 +33,16 @@ test('single-window fitting retains real favicon width and scrolls overflow inst
  const grid=tabstripFit(1000,12,{roomGrid:true,newTabWidth:28});assert.equal(grid.tabWidth,(1000-28-12)/12);assert.equal(tabstripFit(1000,0,{newTabWidth:28}).width,28);
  const pair=tabstripFit(1000,2,{newTabWidth:28});assert.equal(pair.width,2*230+28+2*pair.gap);assert.equal(pair.tabWidth,230);
 });
-test('actual header renderer retains the existing + and places it between room and outside tabs',()=>{
- const source=fs.readFileSync('mouse/browser.js','utf8'),start=source.indexOf(' function renderTabs(){'),end=source.indexOf('\n const paneBindings',start),L=require('./mouse/layout.js');
- function node(_tag,kind='',text=''){
+function headerNode(_tag,kind='',text=''){
   const n={dataset:{},children:[],textContent:text,kind,parent:null,setAttribute(){},style:{removeProperty(){},getPropertyValue(){return '';},setProperty(){}},classList:{toggle(name,value){n[name]=value;}}};
   n.remove=()=>{if(n.parent){n.parent.children.splice(n.parent.children.indexOf(n),1);n.parent=null;}};
   n.insertBefore=(child,before)=>{if(child===before)return;child.remove();const index=before?n.children.indexOf(before):n.children.length;assert.ok(index>=0);n.children.splice(index,0,child);child.parent=n;};
   n.append=(...children)=>children.forEach(child=>n.insertBefore(child,null));n.before=child=>n.parent.insertBefore(child,n);
   n.querySelector=selector=>{for(const child of n.children){if(selector==='[data-tab-mute]'?Object.hasOwn(child.dataset,'tabMute'):child.kind===selector.slice(1))return child;const found=child.querySelector(selector);if(found)return found;}return null;};return n;
  }
+test('actual header renderer retains the existing + and places it between room and outside tabs',()=>{
+ const source=fs.readFileSync('mouse/browser.js','utf8'),start=source.indexOf(' function renderTabs(){'),end=source.indexOf('\n const paneBindings',start),L=require('./mouse/layout.js');
+ const node=headerNode;
  for(const count of [13,100]){
   const tabs=Array.from({length:count},(_,i)=>({id:'t'+i,lane:'main',url:'https://owned.test/'+i})),tree=L.preset(12),slots=Object.fromEntries(L.leaves(tree).map((pane,i)=>[pane,tabs[i].id]));
   const m={tree,slots,state:{tabs,desktopId:'room'},desktopId:'room',classicTabId:tabs.at(-1).id,active:'p1',pinnedPanes:{},tabOrder:tabs.map(tab=>tab.id)},strip=node('nav'),plus=node('button');plus.onclick=()=>42;strip.append(plus);const click=plus.onclick;
@@ -51,6 +52,47 @@ test('actual header renderer retains the existing + and places it between room a
   const expected=[...tabs.slice(0,12).map(tab=>tab.id),'+',...tabs.slice(12).map(tab=>tab.id)],read=()=>strip.children.map(child=>child===plus?'+':child.dataset.tab);
   render();assert.deepEqual(read(),expected);const existing=[...strip.children];render();assert.deepEqual(strip.children,existing);assert.equal(plus.onclick,click);assert.equal(strip.children.filter(child=>child===plus).length,1);
   m.classicTabId='';render();assert.deepEqual(read(),[...expected.slice(0,12),'+']);m.classicTabId=tabs.at(-1).id;render();assert.deepEqual(read(),expected);assert.equal(m.state.tabs,tabs);assert.equal(L.leaves(m.tree).length,12);
+ }
+});
+test('a pointer opening a tab only defers the label displaced under it after header fitting',async()=>{
+ const source=fs.readFileSync('mouse/browser.js','utf8'),L=require('./mouse/layout.js'),vm=require('node:vm');
+ const render=source.slice(source.indexOf(' function renderTabs(){'),source.indexOf('\n const paneBindings'));
+ const bind=source.slice(source.indexOf(" document.querySelectorAll('[data-action]').forEach(b=>b.onclick="),source.indexOf("$('#layout-select').onchange"));
+ const icons=source.slice(source.indexOf(' function iconContext(){'),source.indexOf(' function favicon('));
+ for(const mode of ['hit','moved','miss','keyboard','blur','removed','stale','foreign','darwin','linux']){
+  const tabs=[{id:'a',url:'First'},{id:'b',url:'Second'}],strip=headerNode('nav'),plus=headerNode('button'),frames=[],events=[];
+  plus.id='new-tab';plus.dataset.action='new-tab';plus.title='New tab';strip.append(plus);
+  const m={tree:L.preset(1),slots:{p1:'a'},state:{tabs,desktopId:'desk'},desktopId:'desk',active:'p1',classicTabId:'a',pinnedPanes:{}};
+  const window=new EventTarget(),document=new EventTarget(),signal=(name,data={})=>window.dispatchEvent(Object.assign(new Event(name),data));
+  let fitted=false,hit=null;
+  // A child blur reaches only capture listeners on window. A real window blur still reaches window.
+  const listen=window.addEventListener.bind(window),capture=new EventTarget();
+  window.addEventListener=(type,fn,options)=>{listen(type,fn,options);if(options?.capture)capture.addEventListener(type,fn,options);};
+  document.querySelectorAll=selector=>{assert.equal(selector,'[data-action]');return[plus];};
+  document.elementFromPoint=(x,y)=>{assert.equal(fitted,true);assert.deepEqual([x,y],[651,20]);return hit;};
+  strip.contains=target=>strip.children.some(box=>box.children.includes(target));
+  const context={m,L,window,document,AbortController,MouseTabOrder:require('./mouse/mouse-613-ui.js'),MouseTabAccent:require('./mouse/tab-accent.js'),
+   $:selector=>selector==='#tabstrip'?strip:selector==='#new-tab'?plus:null,mainTabs:()=>tabs,roomTabsUI:{sync(){}},el:headerNode,favicon:()=>headerNode('img','favicon'),
+   arrangement:null,safe:fn=>Promise.resolve().then(fn),tab:id=>tabs.find(t=>t.id===id),N:{platform:['darwin','linux'].includes(mode)?mode:'win32'},
+   requestAnimationFrame:fn=>frames.push(fn),action:name=>{events.push(name);capture.dispatchEvent(new Event('blur'));m.classicTabId='b';frames.push(()=>{fitted=true;if(mode==='stale')m.classicTabId='a';});return{id:'b'};}};
+  vm.runInNewContext('const iconCache=new Map();'+icons+render+bind,context);context.renderTabs();
+  const box=strip.children.find(node=>node.dataset.tab==='b'),label=box.querySelector('.tab-title'),other=strip.querySelector('.tab-title');
+  label.parentElement=box;other.parentElement=strip.children[0];
+  for(const node of [label,other])node.closest=selector=>selector.includes('.tab-title')?node:null;
+  hit=mode==='miss'?null:mode==='foreign'?other:label;
+  const click=plus.onclick({isTrusted:true,detail:mode==='keyboard'?0:1,button:0,clientX:651,clientY:20});
+  if(mode==='moved')signal('pointermove',{clientX:650,clientY:20});
+  assert.equal((await click).id,'b');for(const frame of frames)frame();
+  assert.deepEqual(events,['new-tab']);assert.equal(plus.title,'New tab');assert.equal(other.title,'First');
+  assert.equal(label.textContent,'Second');assert.equal(box.title,'Second');
+  const held=['hit','blur','removed'].includes(mode);
+  assert.equal(label.title,held?'':'Second');
+  signal('pointermove',{clientX:651,clientY:20});tabs[1].title='Updated';context.renderTabs();
+  assert.equal(label.title,held?'':'Updated');assert.equal(label.textContent,'Updated');assert.equal(box.title,'Updated');
+  if(mode==='removed'){tabs.pop();m.classicTabId='a';context.renderTabs();}
+  else if(mode==='blur')signal('blur');
+  else signal('pointermove',{clientX:651,clientY:19});
+  assert.equal(label.title,'Updated');
  }
 });
 test('moving only a newly created tab to the boundary preserves existing order, side tabs and live objects',()=>{
