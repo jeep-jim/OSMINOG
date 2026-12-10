@@ -331,7 +331,6 @@ def run(args):
         need(control(service, 'finishURL', {}) == {'ok': True, 'closing': True} and fixture.wait(timeout=10) == 0, 'actual identity fixture did not close cleanly')
         fixture = None; summary['passed'] = True; summary['finishedAt'] = datetime.now(timezone.utc).isoformat(); summary['artifacts'] = inventory(output)
         write(output / 'owner-summary.json', summary); verify(output, package, tree, binding, execution)
-        print('MOUSE_665_WINDOWS_OWNER_NATIVE_PASS', args.source, args.run, args.attempt)
     except BaseException as error:
         summary.update(passed=False, failure=str(error), artifacts=inventory(output)); write(output / 'owner-summary.json', summary); raise
     finally:
@@ -343,6 +342,11 @@ def run(args):
         # The native drivers own every app process before acknowledging entry;
         # temporary credentials are retained on failure for runner-local cleanup.
         if summary['passed']: shutil.rmtree(root)
+
+    # The parent process and the independent reader require a complete line.
+    # Keep the source identity separate, after verification and cleanup.
+    print('MOUSE_665_WINDOWS_OWNER_BINDING', args.source, args.run, args.attempt)
+    print('MOUSE_665_WINDOWS_OWNER_NATIVE_PASS', flush=True)
 
 
 def main():
