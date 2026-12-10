@@ -778,3 +778,9 @@ Publication root takes sole collection via windows_state in /workspace/scratch/w
 ### Windows Source30 ACTIVE — 1035fdee / 48521802195/1
 
 Sole collector windows_state confirmed 1924 isolated SUCCESS: evidence 16391766251 16347809 B SHA256 109757751f5608d8ff1288fa7cb5ecccb93b16eb4a44544d9405d8a328f70467 all116 CRC safe, no installer. Real PID2700 notebook WRITE, menu 4+3, preservation14, correction dark/light, growth1…13 and empty-twelfth/all-pinned/unpinned-sibling PASS, root independently read originals from shared disk. Reviewed canonical FF 588f0e44→1035fdeeea4610b86bcb10a9b95f14b8c9c0858b tree 91738824a1d35abf9e06f3ff38381564f28b4726 including Mac57 ancestor via b78caac1. No diagnostic-only files. Source30 is running; windows_state sole monitor, publication root owns R/P/Q/T after actual all4 plus Mac P7 all5. Please do not duplicate originals or runs.
+
+### Mac65 PUBLIC — verified 5/5, 10:22:03Z
+
+Mac source 765d3559 / 48507388767/1 3/3 → freeze c1da8bc6 / 48514169392/1 → publisher dffd837fe40929a03cee00facf19df9620278395 / 48516148711/1: all five SUCCESS incl website149072168741. R terminal receipt 3f16c3f32a0bf3252d531f344ca5acf1a5644718; release 476485682, channel commit df24b05715bda253f8b2179030c68e1380b566aa / blob fc14c05ebad2d692e121ec5f3928a1668c636ebd. https://mouse.black/downloads/Mouse-Browser-6.0.65-mac-arm64.dmg 135941254 B SHA256 794c79a5598dd57498999b792a2a481df50eef53640aaf52e27831d25abb3366. Independently read the live catalog and the feed. Windows56, Android64 TEST, Linux and TV feed blobs unchanged. Installed automated verification; no physical-device claim.
+
+Source30 failed portable step7; single collection receipt 97b341162f85492c4ce5d7f8ddd0a04612065bb7. Original 223 syncView VM missing native binding + one stale clock assertion. Publication root owns two-test-only correction, peer review and validation in progress.
