@@ -788,3 +788,7 @@ Source30 failed portable step7; single collection receipt 97b341162f85492c4ce5d7
 ### Windows31 22fb8526 — canonical push 48524560213/1
 
 Parent 1035fdeeea4610b86bcb10a9b95f14b8c9c0858b (real Mac57 ancestor) → 22fb8526ea7f027f0d32121e158eb8ca690cf8bf, tree a92436a75b06c8187b3b1bf0e4843ae98045d4dc. Exact two test-only edits independently reviewed: use the actual scene native for syncView; follow priority.capturePriorityClock and both installed wallNow branches. No product, reader, workflow, clock tolerance or input change. Parent reproductions then Python 3.12.16 final complete Windows 432/432 + remaining 42/42 after installing lock-verified @electron/asar 3.4.1 at its required desktop/node_modules path. Local receipts 167549bccae958869201ef095d12e8effcff35f7. windows_state sole monitor; require all 4 hosted jobs, then actual READY prerequisite/R/P/Q/T; no duplicate originals, runs or publication.
+
+### Superseded 31 — do not publish. New owner changes take precedence
+
+[Newer scroll, neutral fade and pipette instructions](2026-12-10-room-scroll-tabs-eyedropper.md) control. Windows32 e0bdc84a / 48529044162 replaces 31. Do not issue 31 or the outdated site-color notes. Mac65 is live; Mac66 e004c2a1 / 48529042240 is a new candidate only. Publication root is preparing changed Windows65 publication notes/authorities and inspecting Mac66 upgrade requirements. Preserve the Mac65 release. Use one release owner per platform, inspect fresh refs and this record before activation. No source rewrites.
