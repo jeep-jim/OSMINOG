@@ -93,6 +93,83 @@ function correctionGridGeometry(value){
 function requireCorrectionGridPreserved(before,after){
  assert.deepEqual(correctionGridGeometry(after),correctionGridGeometry(before),'Native correction changed the actual grid, page identity, viewport or scroll');
 }
+// Passive CI observations of this fixture's four non-secret controls only.
+// This function is serialized into its already-owned loopback guest.
+function installCorrectionInputObservation(){
+ try{globalThis.__mouse665InputObservation?.dispose();}catch{}
+ const ids=new Set(['message','typing-control','typing-editable','editor']),limit=128,rows=[],listeners=[];
+ let total=0,disposed=false;
+ const clock=()=>({wallAt:Date.now(),performanceNow:performance.now(),timeOrigin:performance.timeOrigin});
+ const field=target=>{for(let node=target;node&&node!==document;node=node.parentElement)if(ids.has(node.id)&&document.getElementById(node.id)===node)return node;return null;};
+ const state=e=>{
+  if(!e)return null;
+  const value=e.isContentEditable?e.textContent:e.value,selection={start:null,end:null,collapsed:null,inside:null};
+  if(e.isContentEditable){const s=getSelection();if(s){selection.collapsed=s.isCollapsed;selection.inside=!!(s.anchorNode&&s.focusNode&&e.contains(s.anchorNode)&&e.contains(s.focusNode));if(selection.inside){selection.anchorOffset=s.anchorOffset;selection.focusOffset=s.focusOffset;}}}
+  else{selection.start=Number.isInteger(e.selectionStart)?e.selectionStart:null;selection.end=Number.isInteger(e.selectionEnd)?e.selectionEnd:null;selection.collapsed=selection.start!==null&&selection.start===selection.end;}
+  return{selector:'#'+e.id,focused:document.activeElement===e,documentFocused:document.hasFocus(),connected:e.isConnected===true,textLength:typeof value==='string'?value.length:null,sampleMatch:value==='ghbdtn vbh',selection};
+ };
+ const inputTypes=new Set(['insertText','insertReplacementText','insertFromPaste','insertCompositionText','deleteContentBackward','deleteContentForward','historyUndo','historyRedo']);
+ const observe=event=>{
+  if(disposed)return;
+  try{const e=field(event.type==='selectionchange'?document.activeElement:event.target);if(!e)return;const row={sequence:++total,clock:clock(),event:event.type,trusted:event.isTrusted===true,defaultPrevented:event.defaultPrevented===true,composing:event.isComposing===true,inputType:typeof event.inputType==='string'?(inputTypes.has(event.inputType)?event.inputType:'other'):null,field:state(e)};rows.push(row);if(rows.length>limit)rows.shift();}
+  catch{rows.push({sequence:++total,clock:clock(),event:event.type,readError:true});if(rows.length>limit)rows.shift();}
+ };
+ for(const name of ['beforeinput','input','selectionchange','focusin','focusout','compositionstart','compositionend']){document.addEventListener(name,observe,{passive:true});listeners.push(name);}
+ const installedAt=clock();
+ globalThis.__mouse665InputObservation={
+  read(selector){try{return{schema:1,installedAt,readAt:clock(),limit,total,dropped:Math.max(0,total-limit),rows:rows.map(row=>structuredClone(row)),current:ids.has(selector?.slice(1))?state(document.getElementById(selector.slice(1))):null};}catch{return{schema:1,readAt:clock(),readError:true};}},
+  dispose(){if(disposed)return;disposed=true;for(const name of listeners)try{document.removeEventListener(name,observe);}catch{}}
+ };
+}
+function observeCorrectionInputMessages({ipcMain,win,browser,page,now=Date.now}){
+ const {PROPOSAL,GEOMETRY,FOCUS,TOKEN}=require('./mouse-input-language.cjs'),wc=page.view.webContents,shell=win.webContents,limit=128,rows=[],readErrors=[],listeners=[];
+ let total=0,errorCount=0,guestCopies=0,lastGuest=null,frozen=null,stopped=false;
+ const error=label=>{errorCount++;if(readErrors.length<16)readErrors.push(label);};
+ const read=(label,fn)=>{try{return fn();}catch{error(label);return null;}};
+ const integer=value=>Number.isSafeInteger(value)?value:null;
+ const rect=value=>value&&['x','y','width','height'].every(key=>Number.isFinite(value[key]))?Object.fromEntries(['x','y','width','height'].map(key=>[key,value[key]])):null;
+ const context=()=>({pid:process.pid,pageId:page.id,webContentsId:wc.id,
+  pageOwned:read('page-owned',()=>browser.tabs.get(page.id)===page&&page.view.webContents===wc),browserDisposed:browser.disposed===true,projectMatches:page.project===browser.project,
+  managedExtension:page.managedExtension===true,ephemeral:page.ephemeral===true,pageVisible:page.visible===true,
+  bankPresent:!!browser.mouseDesktops?.bank,deskAssigned:read('desk-assigned',()=>!!browser.mouseDesktops?.bank?.members[page.id]),activeDesk:read('active-desk',()=>!!browser.mouseDesktops?.bank&&browser.mouseDesktops.bank.members[page.id]===browser.mouseDesktops.bank.active),
+  windowFocused:read('window-focus',()=>win.isFocused()),guestFocused:read('guest-focus',()=>wc.isFocused()),shellFocused:read('shell-focus',()=>shell.isFocused()),guestDestroyed:read('guest-destroyed',()=>wc.isDestroyed()),
+  guestLoopback:read('guest-loopback',()=>new URL(wc.getURL()).hostname==='127.0.0.1'),navigationEpoch:integer(page.navigationEpoch),
+  nativeVisible:read('native-visible',()=>page.view.getVisible()),parentVisible:read('parent-visible',()=>page.clipView?.getVisible()??true),
+  attached:read('attached',()=>win.contentView.children.includes(page.clipView||page.view)&&(!page.clipView||page.clipView.children.includes(page.view))),
+  shellTop:read('shell-top',()=>win.contentView.children.at(-1)===win.mouseShellView),view:read('view-bounds',()=>rect(page.view.getBounds())),parent:read('parent-bounds',()=>page.clipView?rect(page.clipView.getBounds()):null)
+ });
+ const payload=value=>{
+  if(value===null)return{kind:'null'};
+  if(!value||typeof value!=='object'||Array.isArray(value))return{kind:typeof value};
+  const token=typeof value.token==='string'&&TOKEN.test(value.token)?value.token:null,anchor=value.anchor;
+  return{kind:'object',keyCount:Object.keys(value).length,tokenSha256:token?sha(token):null,
+   originalLength:typeof value.original==='string'?value.original.length:null,replacementLength:typeof value.replacement==='string'?value.replacement.length:null,
+   from:['en','ru'].includes(value.from)?value.from:null,to:['en','ru'].includes(value.to)?value.to:null,
+   anchor:anchor&&typeof anchor==='object'?Object.fromEntries(['x','y','width','height','viewportWidth','viewportHeight','offsetX','offsetY','scale'].map(key=>[key,Number.isFinite(anchor[key])?anchor[key]:null])):null};
+ };
+ for(const [channel,name]of [[PROPOSAL,'proposal'],[GEOMETRY,'geometry'],[FOCUS,'focus']]){
+  const listener=(event,value)=>{
+   if(stopped)return;
+   try{
+    const sender=event?.sender===wc?'guest':channel===FOCUS&&event?.sender===shell?'shell':null;if(!sender)return;
+    rows.push({sequence:++total,wallAt:now(),message:name,sender,webContentsId:event.sender.id,mainFrame:event.senderFrame===event.sender.mainFrame,frameDetached:event.senderFrame?.detached===true,frameProcessId:integer(event.senderFrame?.processId),frameRoutingId:integer(event.senderFrame?.routingId),state:context(),payload:payload(value)});
+    if(rows.length>limit)rows.shift();
+   }catch{error('message-observation');}
+  };
+  // Production handlers are already installed. Append; never wrap, prevent,
+  // reorder, or pretend these later observations are their refusal reasons.
+  ipcMain.on(channel,listener);listeners.push([channel,listener]);
+ }
+ return{
+  copyGuest(value){if(stopped)return;try{lastGuest={copySequence:++guestCopies,copiedAt:now(),value:structuredClone(value)};}catch{error('guest-copy');}},
+  freeze(){
+   if(frozen)return frozen;
+   stopped=true;const frozenAt=now();for(const [channel,listener]of listeners)read('remove-listener',()=>ipcMain.removeListener(channel,listener));
+   const finalState=read('final-state',context);
+   frozen={schema:1,diagnosticOnly:true,observationOrder:'after existing IPC handlers',guestBoundary:'last existing guest read before cleanup',limit,total,dropped:Math.max(0,total-limit),rows:structuredClone(rows),guestCopies,lastGuest,frozenAt,finalState,readErrors:[...readErrors],readErrorCount:errorCount};return frozen;
+  }
+ };
+}
 module.exports=async function inputAnchorSmoke({win,browser,pageId,native,clipboard,globalCapture,js,until,click,capture,chooseTheme,stableGrid,report,output}){
  assert.equal(process.env.CI,'true');assert.equal(process.platform,'win32');assert.ok(process.argv.includes('--mouse-662-notebook-smoke'));
  const page=browser.tabs.get(pageId),wc=page?.view.webContents;assert.ok(wc&&!wc.isDestroyed()&&page.visible);assert.equal(new URL(wc.getURL()).hostname,'127.0.0.1');
@@ -100,7 +177,8 @@ module.exports=async function inputAnchorSmoke({win,browser,pageId,native,clipbo
  assert.ok(originalBounds.width>=832,'The native fixture needs room for an actual 32px window resize');
  const before=await stableGrid('grid before input correction'),result={schema:1,actualInstalled:true,fixtureOnly:true,physicalUserDeviceVerified:false,pageId,webContentsId:wc.id,source:'installed controller/service/shell with User32 field input',sample:'ghbdtn vbh',replacement:'привет мир',next:'ghbdtn vbh gj;fkeqcnf',nextReplacement:'привет мир пожалуйста',nativeBefore:before,inputs:[],keys:[],cases:[],wheels:[],composites:[],osBefore};
  report.checks.inputCorrection=result;
- const dom=selector=>guest('('+readGuestField.toString()+')('+JSON.stringify(selector)+')');
+ const observations=observeCorrectionInputMessages({ipcMain:require('electron').ipcMain,win,browser,page});
+ const dom=async selector=>{const value=await guest('(()=>{const field=('+readGuestField.toString()+')('+JSON.stringify(selector)+');let observation=null;try{observation=globalThis.__mouse665InputObservation?.read('+JSON.stringify(selector)+')||null;}catch{}return{field,observation};})()');observations.copyGuest(value.observation);return value.field;};
  const nativeState=()=>{const b=page.view.getBounds(),parent=page.clipView?.getBounds()||null;return{id:page.id,webContentsId:wc.id,view:b,parent,visible:page.view.getVisible(),parentVisible:page.clipView?.getVisible()??true,attached:win.contentView.children.includes(page.clipView||page.view)&&(!page.clipView||page.clipView.children.includes(page.view)),shellTop:win.contentView.children.at(-1)===win.mouseShellView,zoom:wc.getZoomFactor(),shellZoom:win.webContents.getZoomFactor(),content:win.getContentBounds()};};
  const shell=()=>js('('+readCorrectionShell.toString()+')()');
  const snapshot=async selector=>({guest:await dom(selector),native:nativeState(),shell:await shell()});
@@ -163,7 +241,7 @@ module.exports=async function inputAnchorSmoke({win,browser,pageId,native,clipbo
  };
  try{
   assert.equal(await guest('globalThis.mouse660Fixture===true'),true);
-  await guest(`(()=>{document.body.innerHTML='<div style="height:340px"></div><textarea id="message" aria-label="Owned message"></textarea><div id="editor" contenteditable="true"><p></p></div><input id="password" type="password">';const style=document.createElement('style');style.textContent='html,body{margin:0!important;padding:0!important;background:#edf1f7!important;color:#172030!important;font:18px system-ui!important}body{height:1800px!important}textarea,[contenteditable],input{box-sizing:border-box;display:block;margin:0 24px 24px;width:calc(100% - 48px);height:56px;min-height:56px;background:#fff;color:#172030;border:1px solid #697385;font:18px system-ui}#editor{height:70px}#editor p{margin:0}';document.head.append(style);scrollTo(0,0);return true})()`);
+  await guest(`(()=>{document.body.innerHTML='<div style="height:340px"></div><textarea id="message" aria-label="Owned message"></textarea><div id="editor" contenteditable="true"><p></p></div><input id="password" type="password">';const style=document.createElement('style');style.textContent='html,body{margin:0!important;padding:0!important;background:#edf1f7!important;color:#172030!important;font:18px system-ui!important}body{height:1800px!important}textarea,[contenteditable],input{box-sizing:border-box;display:block;margin:0 24px 24px;width:calc(100% - 48px);height:56px;min-height:56px;background:#fff;color:#172030;border:1px solid #697385;font:18px system-ui}#editor{height:70px}#editor p{margin:0}';document.head.append(style);try{(${installCorrectionInputObservation.toString()})();}catch{globalThis.__mouse665InputObservation={read:()=>({schema:1,readError:true}),dispose(){}};}scrollTo(0,0);return true})()`);
   if(['6.0.63','6.0.65'].includes(report.version))await require('./mouse-665-windows-input-typing-smoke.cjs')({win,wc,native,guest,js,until,dom,nativeState,snapshot,geometry,close,hidden,chooseTheme,click,result});
   for(const theme of ['dark','light']){
    await close();wc.setZoomFactor(originalZoom);win.setBounds(originalBounds);await stableGrid('restored grid before '+theme+' input');await chooseTheme(theme);
@@ -192,8 +270,13 @@ module.exports=async function inputAnchorSmoke({win,browser,pageId,native,clipbo
    result.cases.push({theme,first,scrolled,resized,zoomed,accepted,rejected,rejectedText,sameText,renewed,renewedAccepted,editable,editableAccepted,password,screenshot,composite:compositeCapture});
   }
  }finally{
-  await close();wc.setZoomFactor(originalZoom);win.setBounds(originalBounds);await guest('document.querySelector("#nested")?.remove();scrollTo(0,0);true');await chooseTheme(before.ui.theme);if(osBefore.available&&osBefore.currentId)await js('MouseNative.inputLanguage("select",{id:'+JSON.stringify(osBefore.currentId)+'})');
+  // Freeze the last existing guest read, not a later cleanup snapshot. No new
+  // guest IPC, input, timer or frame is introduced at this failure boundary.
+  result.inputObservations=observations.freeze();
+  try{await close();wc.setZoomFactor(originalZoom);win.setBounds(originalBounds);}
+  finally{await guest('globalThis.__mouse665InputObservation?.dispose();document.querySelector("#nested")?.remove();scrollTo(0,0);true');}
+  await chooseTheme(before.ui.theme);if(osBefore.available&&osBefore.currentId)await js('MouseNative.inputLanguage("select",{id:'+JSON.stringify(osBefore.currentId)+'})');
  }
  result.osAfter=await js('MouseNative.inputLanguage("state")');assert.deepEqual(result.osAfter,osBefore);result.nativeAfter=await stableGrid('grid after input correction');requireCorrectionGridPreserved(before,result.nativeAfter);delete result.lastSnapshot;result.passed=true;return result;
 };
-module.exports.fixtures={readGuestField,observeCorrectionComposite,correctionCompositePixels,requireCorrectionCompositor,correctionGridGeometry,requireCorrectionGridPreserved};
+module.exports.fixtures={readGuestField,observeCorrectionComposite,correctionCompositePixels,requireCorrectionCompositor,correctionGridGeometry,requireCorrectionGridPreserved,installCorrectionInputObservation,observeCorrectionInputMessages};

@@ -75,7 +75,20 @@ function observeHomeDrag(from,to,hitTarget){
  const capture=e=>{if(captures.length>=20){overflow=true;return;}captures.push({type:e.type,trusted:e.isTrusted,pointerId:e.pointerId,source:contains(owner,e.target),sourceConnected:owner.isConnected===true,captured:owner.hasPointerCapture(e.pointerId),at:Date.now()});};
  for(const name of ['pointerdown','pointermove','pointerup'])document.addEventListener(name,record,true);
  for(const name of ['gotpointercapture','lostpointercapture'])document.addEventListener(name,capture,true);
- globalThis.__mouse662HomeDrag={events,read(){return{events:events.slice(),captureEvents:captures.slice(),overflow,readAt:Date.now()};},dispose(){
+ globalThis.__mouse662HomeDrag={events,read(){return{events:events.slice(),captureEvents:captures.slice(),overflow,readAt:Date.now()};},
+  heldEndpoint(point,bounds,zoom){
+   const downs=events.filter(event=>event.type==='pointerdown'),down=downs[0],event=events.at(-1),at=Date.now(),
+    sourceCurrent=document.querySelectorAll(from).length===1&&document.querySelector(from)?.closest('.desk-tab-chip[data-tab]')===owner,
+    sourceConnected=owner.isConnected===true,captured=!!down&&owner.hasPointerCapture(down.pointerId),released=events.some(event=>event.type==='pointerup');
+   const ready=overflow===false&&downs.length===1&&!released&&sourceCurrent&&sourceConnected&&captured&&
+    down.trusted===true&&Number.isSafeInteger(down.pointerId)&&down.pointerId>0&&down.pointerType==='mouse'&&down.isPrimary===true&&down.buttons===1&&down.button===0&&
+    down.source===true&&down.sourceTab===owner.dataset.tab&&down.sourceCurrent===true&&down.sourceConnected===true&&
+    event?.type==='pointermove'&&event.trusted===true&&event.pointerId===down.pointerId&&event.pointerType==='mouse'&&event.isPrimary===true&&event.buttons===1&&
+    event.source===true&&event.sourceTab===owner.dataset.tab&&event.sourceCurrent===true&&event.sourceConnected===true&&event.captured===true&&
+    event.target?.connected===true&&event.target.tab===owner.dataset.tab&&event.at>=down.at&&event.at<=at&&
+    Math.round(bounds.x+event.x*zoom)===point.x&&Math.round(bounds.y+event.y*zoom)===point.y;
+   return{at,ready,sourceCurrent,sourceConnected,captured,released,overflow,down:down||null,event:event||null};
+  },dispose(){
   for(const name of ['pointerdown','pointermove','pointerup'])document.removeEventListener(name,record,true);
   for(const name of ['gotpointercapture','lostpointercapture'])document.removeEventListener(name,capture,true);
   delete globalThis.__mouse662HomeDrag;
@@ -198,8 +211,25 @@ module.exports=async function homeSmoke({app,win,browser,desktopService,libraryS
   const {points,witness}=await js(`(${observeHomeDrag.toString()})(${JSON.stringify(from)},${JSON.stringify(to)},${hit.toString()})`);
   const bounds=win.getContentBounds(),zoom=win.webContents.getZoomFactor(),row={from,to,source:'CGEvent',pid:process.pid,points,witness,contentBounds:bounds,zoom,posted:[],events:[]};facts.drags.push(row);
   const point=p=>({x:Math.round(bounds.x+p.x*zoom),y:Math.round(bounds.y+p.y*zoom)}),a=point(points.a),b=point(points.b),post=(p,phase)=>{const posted=nativeInput.testMouse(p.x,p.y,phase);row.posted.push({...p,phase,posted});assert.equal(posted,true);};
-  try{const pointer=nativeInput.testPointer(a.x,a.y);assert.equal(pointer.postAccess,true);assert.equal(pointer.warpResult,0);await until(()=>js('document.querySelector('+JSON.stringify(from)+').matches(":hover")'),'Home real drag hover');post(a,0);for(let index=1;index<=16;index++){post({x:Math.round(a.x+(b.x-a.x)*index/16),y:Math.round(a.y+(b.y-a.y)*index/16)},1);await sleep(25);if(index===2)await until(()=>js('!!document.querySelector(".desk-chip-ghost")'),'Home native drag ghost');}}
-  finally{post(b,2);await until(()=>js('__mouse662HomeDrag.events.some(event=>event.type==="pointerup")'),'Home trusted drag release');Object.assign(row,await js('__mouse662HomeDrag.read()'));await js('__mouse662HomeDrag.dispose();true');}
+  // Posting the final drag and sleeping does not acknowledge its delivered
+  // button state. Keep that actual endpoint and the release within one existing
+  // 15s release budget; the finally block still sends exactly one mouse-up.
+  const releaseBoundary=()=>{if(!row.releaseBoundary){const startedAt=Date.now();row.releaseBoundary={startedAt,budgetMs:15000,deadline:startedAt+15000};}return row.releaseBoundary;},
+   withinRelease=async(check,label)=>{const boundary=releaseBoundary(),remaining=boundary.deadline-Date.now(),expired=()=>Error('Desktop native fixture timeout: '+label);if(remaining<=0)throw expired();return until(async()=>{if(Date.now()>=boundary.deadline)throw expired();const value=await check();if(Date.now()>=boundary.deadline)throw expired();return value;},label,remaining);};
+  let failure;
+  try{
+   const pointer=nativeInput.testPointer(a.x,a.y);assert.equal(pointer.postAccess,true);assert.equal(pointer.warpResult,0);await until(()=>js('document.querySelector('+JSON.stringify(from)+').matches(":hover")'),'Home real drag hover');post(a,0);
+   for(let index=1;index<=16;index++){post({x:Math.round(a.x+(b.x-a.x)*index/16),y:Math.round(a.y+(b.y-a.y)*index/16)},1);await sleep(25);if(index===2)await until(()=>js('!!document.querySelector(".desk-chip-ghost")'),'Home native drag ghost');}
+   await withinRelease(async()=>{const observation=await js('__mouse662HomeDrag.heldEndpoint('+JSON.stringify(b)+','+JSON.stringify(bounds)+','+JSON.stringify(zoom)+')');row.releaseBoundary.lastEndpoint=observation;return observation.ready===true;},'Home delivered held drag endpoint');
+   row.releaseBoundary.heldAt=Date.now();
+  }catch(error){failure=error;}
+  finally{
+   const boundary=releaseBoundary();
+   try{post(b,2);boundary.upPostedAt=Date.now();await withinRelease(()=>js('__mouse662HomeDrag.events.some(event=>event.type==="pointerup")'),'Home trusted drag release');}
+   catch(error){boundary.releaseFailure={name:error.name,message:error.message};failure??=error;}
+   finally{try{Object.assign(row,await js('(()=>{try{return __mouse662HomeDrag.read();}finally{__mouse662HomeDrag.dispose();}})()'));}catch(error){boundary.observationFailure={name:error.name,message:error.message};failure??=error;}}
+  }
+  if(failure)throw failure;
   assertHomeDrag(row,process.pid);
  }
  let failure;

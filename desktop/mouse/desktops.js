@@ -193,7 +193,32 @@ globalThis.createMouseDesktopUI=({N,model:m,preferences,switchDesktop,returnToGr
    }
    return close();
   }
-  opening=true;closeReady=false;const ticket=++epoch;let releasePreparation=null;
+  opening=true;closeReady=false;const ticket=++epoch;let releasePreparation=null,preparedCards=null;
+  // Remember data links only for this pending opening. Image strings remain
+  // the original values; no serialization, hashing or pixel copies are needed.
+  const rememberCards=()=>{
+   const inputs=()=>[m.state.desktops||state,state,m.state.tabs,m.tabOrder,m.tree,m.slots,m.aiOpen,m.aiId,m.aiPreviewId,m.mode,m.locale,m.desktopId,previewState,peekId,creatingRoomWindow];
+   const roots=inputs(),rows=[],seen=new Set(),active=new Set();let size=0;
+   const visit=(value,depth)=>{
+    if(typeof value==='function')return false;if(!value||typeof value!=='object')return true;
+    if(depth>32||active.has(value))return false;if(seen.has(value))return true;
+    const proto=Object.getPrototypeOf(value);if(!Array.isArray(value)&&proto!==Object.prototype&&proto!==null)return false;
+    const keys=Reflect.ownKeys(value);if((size+=keys.length)>4096)return false;
+    const descriptors=keys.map(key=>Object.getOwnPropertyDescriptor(value,key));if(descriptors.some(field=>!Object.hasOwn(field,'value')))return false;
+    const values=descriptors.map(field=>field.value),enumerable=descriptors.map(field=>field.enumerable);rows.push({value,proto,keys,values,enumerable});seen.add(value);active.add(value);
+    const valid=values.every(next=>visit(next,depth+1));active.delete(value);return valid;
+   };
+   try{if(!roots.every(value=>visit(value,0)))return null;}catch{return null;}
+   return()=>{try{
+    const next=inputs();return roots.every((value,index)=>Object.is(value,next[index]))&&rows.every(({value,proto,keys,values,enumerable})=>{
+     if(Object.getPrototypeOf(value)!==proto)return false;const current=Reflect.ownKeys(value);
+     return current.length===keys.length&&keys.every((key,index)=>{
+      if(current[index]!==key)return false;const field=Object.getOwnPropertyDescriptor(value,key);
+      return field&&Object.hasOwn(field,'value')&&field.enumerable===enumerable[index]&&Object.is(field.value,values[index]);
+     });
+    });
+   }catch{return false;}};
+  };
   try{
    await gesture?.ready;if(ticket!==epoch)return;
    if(beforeOpen)await beforeOpen();if(ticket!==epoch)return;
@@ -207,7 +232,7 @@ globalThis.createMouseDesktopUI=({N,model:m,preferences,switchDesktop,returnToGr
      // The compositor has started native layout, not merely entered show().
      // Prepare clipped, inert cards during that request; reconcile after ACK.
      releasePreparation=motion.prepareLive();
-     if(releasePreparation)render(m.state.desktops||state,{nativeLayout:false});
+     if(releasePreparation){render(m.state.desktops||state,{nativeLayout:false});preparedCards=rememberCards();}
     }}));nativeReady.catch(()=>{});
     const ready=await nativeReady;if(ticket!==epoch)return;
     if(!ready){await close({immediate:true});return;}
@@ -220,7 +245,7 @@ globalThis.createMouseDesktopUI=({N,model:m,preferences,switchDesktop,returnToGr
    // The live ACK has already laid out and masked the unchanged native pages.
    // Room cards need their own geometry, not a second workspace layout during
    // the first animation commit. Other renders keep their normal layout work.
-   render(m.state.desktops||state,{nativeLayout:!livePresentation});const done=await motion.open();if(done&&ticket===epoch)void refreshPreviews(ticket);
+   render(m.state.desktops||state,{nativeLayout:!livePresentation,reuseCards:preparedCards?.()===true});const done=await motion.open();if(done&&ticket===epoch)void refreshPreviews(ticket);
   }catch(error){await close({immediate:true}).catch(()=>{});status(error.message);}finally{releasePreparation?.();if(ticket===epoch)opening=false;}
  }
  function clearPreviewDOM(){previewState=null;tray.querySelector('.desktop-list').replaceChildren();peek.querySelector('.desk-peek-image').replaceChildren();peek.querySelector('.desk-peek-tabs').replaceChildren();}
@@ -245,9 +270,12 @@ globalThis.createMouseDesktopUI=({N,model:m,preferences,switchDesktop,returnToGr
  tray.addEventListener('cancel',e=>{e.preventDefault();if(peekId)closePeek();else void close();});
  tray.addEventListener('close',()=>{if(tray.open||opening)return;epoch++;finishClose();});
  async function choose(id,add=false){try{if(!await close({immediate:true}))return;await switchDesktop(id,add);render(m.state.desktops);}catch(error){status(error.message)}}
- function render(next,{nativeLayout=true}={}){
+ function render(next,{nativeLayout=true,reuseCards=false}={}){
   if(!next)return;state={...next,items:next.items.map(d=>{if(!d.active)return d;const tabs=MouseTabOrder.ordered(m.state.tabs||[],m.tabOrder),placed=new Set([...Object.values(m.slots).filter(id=>tabs.some(t=>t.id===id&&t.lane!=='side')),...(m.aiOpen?[m.aiId,m.aiPreviewId].filter(id=>tabs.some(t=>t.id===id)):[])]);return{...d,tree:m.tree,slots:m.slots,aiOpen:m.aiOpen,aiId:m.aiId,count:tabs.length,paneCount:placed.size,hiddenCount:tabs.length-placed.size,tabs:tabs.map(t=>({...t,placed:placed.has(t.id)}))};})};const unseen=state.items.filter(d=>!d.active).reduce((sum,d)=>sum+d.unread,0),badge=button.querySelector('.desktop-total-badge');badge.hidden=['darwin','win32'].includes(N.platform)||!unseen;setText(badge,unseen>99?'99+':String(unseen));button.title=wordsForMac('Рабочие столы')+(!['darwin','win32'].includes(N.platform)&&unseen?' · Непрочитано по счётчикам сайтов: '+unseen:'');history.render(state);if(tray.hidden)return;
-  nameText(tray.querySelector('.desk-current-name'),state.items.find(d=>d.active));const list=tray.querySelector('.desktop-list'),existing=new Map([...list.children].map(e=>[e.dataset.desk,e])),wanted=new Set();
+  nameText(tray.querySelector('.desk-current-name'),state.items.find(d=>d.active));
+  // History, headings and geometry always reconcile after the native ACK.
+  // Only cards with a complete unchanged preparation witness can be reused.
+  if(!reuseCards){const list=tray.querySelector('.desktop-list'),existing=new Map([...list.children].map(e=>[e.dataset.desk,e])),wanted=new Set();
   for(let index=0;index<state.items.length;index++){
    const d=state.items[index];wanted.add(d.id);let tile=existing.get(d.id);
    if(!tile){tile=make('article','desktop-card');tile.dataset.desk=d.id;const preview=make('button','desk-preview-button'),picture=make('span','desk-preview'),name=make('button','desk-name'),meta=make('span','desk-meta'),go=make('button','desk-open');preview.type=name.type=go.type='button';preview.append(picture);preview.onclick=()=>showPeek(d.id);name.title='Двойной щелчок — переименовать';name.onclick=()=>showPeek(d.id);name.ondblclick=async e=>{e.preventDefault();const current=state.items.find(v=>v.id===d.id);if(!current)return;renameId=d.id;rename.querySelector('input').value=roomName(current);close({immediate:true});await N.browser('layout',{panels:[]});rename.showModal();rename.querySelector('input').focus();};go.onclick=()=>choose(d.id);tile.append(preview,name,meta,go);}
@@ -255,7 +283,7 @@ globalThis.createMouseDesktopUI=({N,model:m,preferences,switchDesktop,returnToGr
    let unread=tile.querySelector('.desk-badge');if(d.unread){if(!unread){unread=make('span','desk-badge');tile.append(unread);}setText(unread,d.unread>99?'99+':String(d.unread));}else unread?.remove();
    if(list.children[index]!==tile)list.insertBefore(tile,list.children[index]||null);
   }
-  for(const [id,node]of existing)if(!wanted.has(id))node.remove();
+  for(const [id,node]of existing)if(!wanted.has(id))node.remove();}
   tray.querySelector('#desk-add').disabled=!state.items.some(d=>d.count===0);for(const el of tray.querySelectorAll('[data-mode]')){el.setAttribute('aria-pressed',String(el.dataset.mode===m.mode));}if(peekId)drawPeek();shapeBurrow();if(nativeLayout)layout();
  }
  for(const mode of MouseModes.modes){const b=make('button','desk-mode');b.type='button';b.dataset.mode=mode.id;b.title=mode.hint;b.setAttribute('aria-pressed','false');b.append(MouseDesktopPreview.icon(mode),make('strong','',mode.name));const diagram=make('span','desk-preview');MouseDesktopPreview.render(diagram,{tree:mode.tree,count:mode.sites.length},{tree:mode.tree});b.append(diagram);b.onclick=async()=>{b.disabled=true;try{await applyMode(mode.id);previewState=null;render(m.state.desktops);await refreshPreviews();}catch(error){status(error.message)}finally{b.disabled=false}};tray.querySelector('.desk-mode-list').append(b);}

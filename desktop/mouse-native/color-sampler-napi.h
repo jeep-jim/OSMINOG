@@ -40,6 +40,7 @@ static napi_value pickColor(napi_env env,napi_callback_info){
   request.get(),mouseColorResult,&completion)!=napi_ok){delete owner;napi_throw_error(env,nullptr,"Не удалось открыть пипетку");return nullptr;}
  bool reusedInstance=false;
  NSColorSampler* sampler=mouseColorSamplerForWindow(mouseWindow,reusedInstance);mouseActiveColorSampler=sampler;mouseColorSamplerActive=YES;
+ __weak NSColorSampler* requestSampler=sampler;
  const uint64_t serial=++mouseColorSamplerRequestSerial;mouseColorSamplerDisposition="pending";
  const bool observeLifetime=colorSamplerLifetimeProbeAllowed();
  if(observeLifetime){
@@ -47,14 +48,16 @@ static napi_value pickColor(napi_env env,napi_callback_info){
   mouseColorSamplerLifetime.instanceSerial=mouseColorSamplerCacheObservation.instanceSerial;
   mouseColorSamplerLifetime.ownerWindowNumber=mouseColorSamplerCacheObservation.ownerWindowNumber;mouseColorSamplerLifetime.reusedInstance=reusedInstance;
  }
- // Keep the request alive through AppKit's callback return and preserve the
- // existing next-main-queue JS delivery. The sampler is only a local owner:
- // neither this completion block nor the selection handler captures it.
- // This follows public NSColorSampler use; callback completion is still not
- // evidence that the system's visible loupe has vanished.
- void(^finish)(MouseColorSample*)=^(MouseColorSample* sample){
+ // A pending handler keeps only a weak sampler identity. At callback entry,
+ // promote that same instance through the handler and the entire existing
+ // queued completion, including TSFN release. AppKit on macOS Tahoe can leave
+ // its loupe behind when a sampler dies inside its selection handler:
+ // https://crbug.com/509627745
+ // This bounded ownership does not prove that the visible helper has gone.
+ void(^finish)(MouseColorSample*,NSColorSampler*)=^(MouseColorSample* sample,NSColorSampler* keepAlive){
   if(request->finishScheduled){delete sample;return;}request->finishScheduled=true;
   dispatch_async(dispatch_get_main_queue(),^{
+   NS_VALID_UNTIL_END_OF_SCOPE NSColorSampler* samplerKeepalive=keepAlive;
    if(mouseColorSamplerRequestSerial==serial){mouseActiveColorSampler=nil;mouseColorSamplerActive=NO;}
    if(observeLifetime&&mouseColorSamplerLifetime.requestSerial==serial)mouseColorSamplerLifetime.releaseTurnReached=true;
    if(observeLifetime)noteMouseSamplerEscapePhase(serial,2);
@@ -68,6 +71,7 @@ static napi_value pickColor(napi_env env,napi_callback_info){
  };
  @try{
   [sampler showSamplerWithSelectionHandler:^(NSColor* color){
+   NS_VALID_UNTIL_END_OF_SCOPE NSColorSampler* callbackSampler=requestSampler;
    if(observeLifetime&&mouseColorSamplerLifetime.requestSerial==serial)mouseColorSamplerLifetime.callbackEntered=true;
    if(observeLifetime)noteMouseSamplerEscapePhase(serial,0);
    auto* sample=new MouseColorSample();
@@ -79,10 +83,10 @@ static napi_value pickColor(napi_env env,napi_callback_info){
      sample->cancelled=false;
     }else sample->failed=true;
    }
-   finish(sample);
+   finish(sample,callbackSampler);
   }];
  }@catch(NSException* exception){
-  (void)exception;auto* sample=new MouseColorSample();sample->failed=true;finish(sample);
+  (void)exception;auto* sample=new MouseColorSample();sample->failed=true;finish(sample,sampler);
  }@finally{
   // Release only our invocation's owners, also if show throws. A rebound
   // window's distinct sampler must survive this original invocation's return.

@@ -58,13 +58,16 @@ test('native sampler presentation refuses non-CI, unrelated and inexact fixture 
  assert.ok(body.indexOf('CGRectContainsPoint')<body.indexOf('windowNumberAtPoint:'),'Reject an outside point before observing its owner');
 });
 
-test('AppKit owns the sampler after show while the request keeps one deferred result path',()=>{
+test('pending sampler ownership stays weak while callback completion has a precise lifetime fence',()=>{
  const fs=require('node:fs'),path=require('node:path'),source=fs.readFileSync(path.join(__dirname,'mouse-native/color-sampler-napi.h'),'utf8');
  const finish=source.slice(source.indexOf('void(^finish)'),source.indexOf('\n @try{'));
  assert.match(finish,/if\(request->finishScheduled\)\{delete sample;return;\}request->finishScheduled=true/);
  assert.ok(finish.indexOf('dispatch_async(dispatch_get_main_queue()')<finish.indexOf('mouseActiveColorSampler=nil'));
  assert.ok(finish.indexOf('mouseColorSamplerRequestSerial==serial')<finish.indexOf('napi_call_threadsafe_function'));
- assert.doesNotMatch(finish,/\bsampler\b/,'neither finish nor its dispatched block captures the sampler');
+ assert.match(source,/__weak NSColorSampler\* requestSampler=sampler/);
+ assert.match(source,/NS_VALID_UNTIL_END_OF_SCOPE NSColorSampler\* callbackSampler=requestSampler/);
+ assert.match(finish,/dispatch_async\(dispatch_get_main_queue\(\),\^\{\n +NS_VALID_UNTIL_END_OF_SCOPE NSColorSampler\* samplerKeepalive=keepAlive;/);
+ assert.match(source,/finish\(sample,callbackSampler\)/);assert.match(source,/sample->failed=true;finish\(sample,sampler\)/);
  assert.doesNotMatch(source,/__block NSColorSampler/);
  assert.match(source,/@finally\{[\s\S]*if\(mouseCachedColorSampler==sampler\)clearMouseColorSamplerCache\("show-returned"\);[\s\S]*sampler=nil;/);
  assert.equal((source.match(/napi_call_threadsafe_function\(/g)||[]).length,1);assert.equal((source.match(/napi_release_threadsafe_function\(/g)||[]).length,1);
@@ -197,7 +200,7 @@ int main(){
  finally{fs.rmSync(directory,{recursive:true,force:true});}
 });
 
-test('local sampler ownership ends after show while pending requests survive weak expiry, close and rebind',
+test('local sampler ownership and completion fence preserve weak expiry, close and rebind',
  {skip:process.platform==='win32'},()=>{
  const fs=require('node:fs'),os=require('node:os'),path=require('node:path'),cp=require('node:child_process');
  const native=fs.readFileSync(path.join(__dirname,'mouse-native-menu.mm'),'utf8'),source=fs.readFileSync(path.join(__dirname,'mouse-native/color-sampler-napi.h'),'utf8');
@@ -208,14 +211,18 @@ test('local sampler ownership ends after show while pending requests survive wea
  assert.ok(closed.startsWith('if(note.object!=mouseWindow)return;'),'an old close cannot clear the replacement window');
  const guard=source.match(/static napi_value pickColor[^\n]+\{\n if\(([^\n]+)\)\{/)?.[1];assert.ok(guard);
  assert.ok(guard.endsWith('||mouseColorSamplerActive'),'pending admission cannot depend on a weak object still being alive');
- const start=source.match(/ bool reusedInstance=false;([\s\S]*?)\n \/\/ Keep the request/)?.[0]?.split('\n // Keep the request')[0];assert.ok(start);
- const finish=source.slice(source.indexOf('void(^finish)(MouseColorSample*)=^(MouseColorSample* sample){')+'void(^finish)(MouseColorSample*)=^(MouseColorSample* sample){'.length,source.indexOf('\n };\n @try{'));assert.ok(finish);
- assert.doesNotMatch(finish,/\bsampler\b/,'the entire queued completion path has no captured sampler');
+ const startAt=source.indexOf(' bool reusedInstance=false;'),start=source.slice(startAt,source.indexOf('\n // ',startAt));assert.ok(startAt>=0&&start);
+ const finishMatch=source.match(/void\(\^finish\)\(MouseColorSample\*(?:,NSColorSampler\*)?\)=\^\(MouseColorSample\* sample(?:,NSColorSampler\* keepAlive)?\)\{([\s\S]*?)\n \};\n @try\{/);assert.ok(finishMatch);
+ const finish=finishMatch[1],hasFence=finishMatch[0].includes('NSColorSampler* keepAlive');
+ const promotion=source.match(/NS_VALID_UNTIL_END_OF_SCOPE NSColorSampler\* callbackSampler=requestSampler;/)?.[0]||'';
+ const callbackCall=source.match(/\n   (finish\(sample(?:,callbackSampler)?\);)/)?.[1];assert.ok(callbackCall);
  const cleanup=source.match(/ \}@finally\{([\s\S]*?)\n \}\n return promise;/)?.[1];assert.ok(cleanup,'normal return and show exceptions share ownership cleanup');
  // Compile the exact production allocation/start/cleanup/finish/window bodies.
  // Only Objective-C reference/block syntax and external APIs are adapted.
  // The explicit appKitOwner below models system ownership, not helper teardown.
- const adapt=text=>text.replaceAll('static __weak NSColorSampler*','static Weak<Sampler>').replaceAll('static __weak NSWindow*','static Weak<Window>')
+ // C++ shared_ptr has precise scope lifetime; this does not execute Objective-C ARC.
+ const adapt=text=>text.replaceAll('__weak NSColorSampler*','Weak<Sampler>').replaceAll('static __weak NSWindow*','static Weak<Window>')
+  .replaceAll('NS_VALID_UNTIL_END_OF_SCOPE ','')
   .replaceAll('NSColorSampler*','SamplerRef').replaceAll('NSWindow*','WindowRef')
   .replaceAll('[NSColorSampler new]','std::make_shared<Sampler>()').replaceAll('window.windowNumber','window->windowNumber')
   .replaceAll('for(id token in observers)[NSNotificationCenter.defaultCenter removeObserver:token];observers=nil;','for(int token:observers)removeObserver(token);observers.clear();')
@@ -232,7 +239,7 @@ struct Window {long windowNumber;bool keyWindow=true;};using WindowRef=std::shar
 int samplersAlive=0,samplersCreated=0;
 struct Sampler {Sampler(){samplersAlive++;samplersCreated++;}~Sampler(){samplersAlive--;}};using SamplerRef=std::shared_ptr<Sampler>;
 template<class T>struct Weak {
- std::weak_ptr<T> value;Weak(std::nullptr_t=nullptr){};
+ std::weak_ptr<T> value;Weak(std::nullptr_t=nullptr){};Weak(const std::shared_ptr<T>& ref):value(ref){};
  Weak& operator=(const std::shared_ptr<T>& ref){value=ref;return *this;}
  Weak& operator=(std::nullptr_t){value.reset();return *this;}
  operator std::shared_ptr<T>()const{return value.lock();}explicit operator bool()const{return !value.expired();}
@@ -253,20 +260,20 @@ struct Notification{WindowRef object;};
 bool colorSamplerLifetimeProbeAllowed(){return lifetimeAllowed;}
 struct MouseColorRequest {bool finishScheduled=false;};
 int samplesAlive=0;struct MouseColorSample {bool failed=false,cancelled=true;MouseColorSample(){samplesAlive++;}~MouseColorSample(){samplesAlive--;}};
-struct Completion {int calls=0,releases=0;bool accept=true;};constexpr int napi_ok=0,napi_tsfn_nonblocking=1,napi_tsfn_release=2;
+struct Completion {int calls=0,releases=0;bool accept=true,requireAlive=false;std::weak_ptr<Sampler> expectedAlive;};constexpr int napi_ok=0,napi_tsfn_nonblocking=1,napi_tsfn_release=2;
 std::vector<std::function<void()>> turns;int dispatch_get_main_queue(){return 1;}
 void dispatch_async(int queue,std::function<void()> body){assert(queue==1);turns.push_back(body);}
-int napi_call_threadsafe_function(Completion* c,MouseColorSample* s,int mode){assert(mode==1);c->calls++;if(!c->accept)return 1;delete s;return napi_ok;}
-void napi_release_threadsafe_function(Completion* c,int mode){assert(mode==2);c->releases++;}
+int napi_call_threadsafe_function(Completion* c,MouseColorSample* s,int mode){assert(mode==1);if(c->requireAlive)assert(!c->expectedAlive.expired()&&"sampler alive during TSFN send");c->calls++;if(!c->accept)return 1;delete s;return napi_ok;}
+void napi_release_threadsafe_function(Completion* c,int mode){assert(mode==2);if(c->requireAlive)assert(!c->expectedAlive.expired()&&"sampler alive through TSFN release");c->releases++;}
 void noteMouseSamplerEscapePhase(uint64_t,unsigned){}
 void drain(){assert(turns.size()==1);auto next=turns.front();turns.clear();next();}
 `;
  const actual=adapt(storage)+'\nvoid installWindow(WindowRef w){'+adapt(installed)+'}\nvoid closeWindow(Notification note){'+adapt(closed)+'}\n'
   +'bool unavailable(){return '+guard.replaceAll('NSThread.isMainThread','mainThread').replaceAll('NSApp.active','appActive').replaceAll('mouseWindow.keyWindow','mouseWindow.lock()->keyWindow')+';}\n'
-  +'struct Started {std::shared_ptr<SamplerRef> sampler;uint64_t serial;bool observe,reused;};\nStarted start(){assert(!unavailable());'+adapt(start)+'return {std::make_shared<SamplerRef>(sampler),serial,observeLifetime,reusedInstance};}\n'
+   +'struct Started {std::shared_ptr<SamplerRef> sampler;Weak<Sampler> requestSampler;uint64_t serial;bool observe,reused;};\nStarted start(){assert(!unavailable());'+adapt(start)+'return {std::make_shared<SamplerRef>(sampler),'+(hasFence?'requestSampler':'sampler')+',serial,observeLifetime,reusedInstance};}\n'
   +'void showReturned(Started& started){auto& sampler=*started.sampler;'+adapt(cleanup)+'}\n'
-  +'auto finishFor(std::shared_ptr<MouseColorRequest> request,uint64_t serial,bool observeLifetime,Completion* completion){return [=](MouseColorSample* sample){'
-  +adapt(finish).replace('dispatch_async(dispatch_get_main_queue(),^{','dispatch_async(dispatch_get_main_queue(),[=]{')+'};}\n';
+   +'auto finishFor(std::shared_ptr<MouseColorRequest> request,uint64_t serial,bool observeLifetime,Completion* completion,Weak<Sampler> requestSampler){auto finish=[=](MouseColorSample* sample'+(hasFence?',SamplerRef keepAlive':'')+'){'
+   +adapt(finish).replace('dispatch_async(dispatch_get_main_queue(),^{','dispatch_async(dispatch_get_main_queue(),[=]{')+'};return [=](MouseColorSample* sample){(void)requestSampler;'+adapt(promotion)+callbackCall+'};}\n';
  const checks=String.raw`
 int main(){
  auto a=std::make_shared<Window>(Window{101}),b=std::make_shared<Window>(Window{202});
@@ -274,7 +281,7 @@ int main(){
  mainThread=false;assert(unavailable());mainThread=true;appActive=false;assert(unavailable());appActive=true;a->keyWindow=false;assert(unavailable());a->keyWindow=true;
  auto first=start();SamplerRef appKitOwner=*first.sampler;std::weak_ptr<Sampler> firstWeak=appKitOwner;
  assert(!first.reused&&unavailable()&&samplersAlive==1&&mouseActiveColorSampler!=nullptr);
- Completion c1;auto finish1=finishFor(std::make_shared<MouseColorRequest>(),first.serial,first.observe,&c1);
+ Completion c1;auto finish1=finishFor(std::make_shared<MouseColorRequest>(),first.serial,first.observe,&c1,first.requestSampler);
  showReturned(first);assert(!*first.sampler&&!mouseCachedColorSampler&&!firstWeak.expired()&&appKitOwner.use_count()==1&&unavailable());
  assert(std::strcmp(mouseColorSamplerCacheObservation.lastReleaseReason,"show-returned")==0);
  assert(mouseColorSamplerCacheObservation.lastReleasedInstanceSerial==1&&mouseColorSamplerCacheObservation.lastReleasedOwnerWindowNumber==101);
@@ -291,7 +298,7 @@ int main(){
  assert(!second.reused&&samplersCreated==2&&!mouseColorSamplerLifetime.reusedInstance);
  showReturned(second);assert(appKitOwner.use_count()==1&&!mouseCachedColorSampler&&unavailable());
  finish1(new MouseColorSample);assert(turns.empty()&&samplesAlive==0&&mouseColorSamplerActive&&c1.calls==1);
- Completion c2;auto finish2=finishFor(std::make_shared<MouseColorRequest>(),second.serial,second.observe,&c2);
+ Completion c2;auto finish2=finishFor(std::make_shared<MouseColorRequest>(),second.serial,second.observe,&c2,second.requestSampler);
  // Replacement and stale-close handling retain their native window guards.
  observers={3,4,5};installWindow(b);assert(removed==5&&observers.empty()&&!mouseCachedColorSampler&&unavailable());
  const int cleanups=cleanupCalls;closeWindow({a});assert(mouseWindow==b&&!windowClosing&&cleanupCalls==cleanups&&unavailable());
@@ -300,23 +307,23 @@ int main(){
  // Closing the real owner during a pending request neither fabricates a
  // callback nor clears pending admission. Genuine completion still drains once.
  auto third=start();appKitOwner=*third.sampler;showReturned(third);
- Completion c3;auto finish3=finishFor(std::make_shared<MouseColorRequest>(),third.serial,third.observe,&c3);
+ Completion c3;auto finish3=finishFor(std::make_shared<MouseColorRequest>(),third.serial,third.observe,&c3,third.requestSampler);
  observers={6};closeWindow({b});assert(mouseWindow==nullptr&&windowClosing&&removed==6&&unavailable()&&mouseColorSamplerActive);
  assert(c3.calls==0&&turns.empty()&&appKitOwner.use_count()==1);
  appKitOwner.reset();finish3(new MouseColorSample);drain();assert(samplersAlive==0&&c3.calls==1&&c3.releases==1&&samplesAlive==0&&!mouseColorSamplerActive);
- // A show exception schedules the same error and finally drops both temporary
- // owners before the queued result. Failed TSFN delivery frees its sample once.
+ // A show exception drops its temporary owners in finally, but the queued
+ // completion owns its fence through failed send and TSFN release, then expires.
  installWindow(a);auto failed=start();Completion denied;denied.accept=false;
- auto failedWeak=std::weak_ptr<Sampler>(*failed.sampler);
- auto failFinish=finishFor(std::make_shared<MouseColorRequest>(),failed.serial,failed.observe,&denied);
+ auto failedWeak=std::weak_ptr<Sampler>(*failed.sampler);denied.requireAlive=true;denied.expectedAlive=failedWeak;
+ auto failFinish=finishFor(std::make_shared<MouseColorRequest>(),failed.serial,failed.observe,&denied,failed.requestSampler);
  auto* error=new MouseColorSample;error->failed=true;failFinish(error);showReturned(failed);
- assert(failedWeak.expired()&&samplersAlive==0&&!mouseActiveColorSampler&&unavailable()&&samplesAlive==1&&denied.calls==0);
+ assert(!failedWeak.expired()&&samplersAlive==1&&mouseActiveColorSampler&&unavailable()&&samplesAlive==1&&denied.calls==0&&"show-error sampler survives until queued completion ends");
  failFinish(new MouseColorSample);assert(samplesAlive==1&&turns.size()==1);
- drain();assert(denied.calls==1&&denied.releases==1&&samplesAlive==0&&!unavailable());
+ drain();assert(denied.calls==1&&denied.releases==1&&samplesAlive==0&&!unavailable()&&failedWeak.expired()&&samplersAlive==0);
  // A synchronous invocation rebind cannot let its finally clear another
  // window's distinct allocation. Completion owns only request admission.
  auto original=start();auto oldWeak=std::weak_ptr<Sampler>(*original.sampler);Completion oldResult;
- auto oldFinish=finishFor(std::make_shared<MouseColorRequest>(),original.serial,original.observe,&oldResult);
+ auto oldFinish=finishFor(std::make_shared<MouseColorRequest>(),original.serial,original.observe,&oldResult,original.requestSampler);
  installWindow(b);bool reused=false;auto replacement=mouseColorSamplerForWindow(b,reused);const auto replacementSerial=mouseColorSamplerCacheObservation.instanceSerial;
  assert(!reused&&replacement!=*original.sampler&&samplersAlive==2);
  showReturned(original);assert(oldWeak.expired()&&mouseCachedColorSampler==replacement&&samplersAlive==1&&unavailable());
@@ -327,8 +334,22 @@ int main(){
  installWindow(b);auto weakWindow=std::weak_ptr<Window>(b);b.reset();assert(weakWindow.expired()&&mouseWindow==nullptr&&mouseColorSamplerCacheWindow==nullptr);
  lifetimeAllowed=false;installWindow(a);const auto observedSerial=mouseColorSamplerLifetime.requestSerial;auto optional=start();showReturned(optional);
  assert(!optional.observe&&mouseColorSamplerLifetime.requestSerial==observedSerial&&unavailable()&&samplersAlive==0);
- Completion c4;auto finish4=finishFor(std::make_shared<MouseColorRequest>(),optional.serial,optional.observe,&c4);finish4(new MouseColorSample);drain();
+ Completion c4;auto finish4=finishFor(std::make_shared<MouseColorRequest>(),optional.serial,optional.observe,&c4,optional.requestSampler);finish4(new MouseColorSample);drain();
  assert(c4.calls==1&&c4.releases==1&&samplersAlive==0&&samplesAlive==0&&!unavailable()&&turns.empty());
+ // With a live system sampler, both selection and cancellation promote only
+ // that request's weak identity. Keep the callback closure alive after draining
+ // to prove it cannot form a permanent owner cycle or a completed-instance cache.
+ for(bool cancelled:{false,true}){
+  auto pending=start();SamplerRef systemOwner=*pending.sampler;auto weak=std::weak_ptr<Sampler>(systemOwner);
+  showReturned(pending);assert(systemOwner.use_count()==1&&!mouseCachedColorSampler);
+  Completion result;result.requireAlive=true;result.expectedAlive=weak;
+  auto callback=finishFor(std::make_shared<MouseColorRequest>(),pending.serial,pending.observe,&result,pending.requestSampler);
+  auto* value=new MouseColorSample;value->cancelled=cancelled;callback(value);systemOwner.reset();
+  assert(!weak.expired()&&samplersAlive==1&&turns.size()==1&&result.calls==0&&"callback sampler survives until queued completion ends");
+  callback(new MouseColorSample);assert(turns.size()==1&&samplesAlive==1);
+  drain();assert(weak.expired()&&samplersAlive==0&&samplesAlive==0&&result.calls==1&&result.releases==1&&!mouseCachedColorSampler&&!unavailable());
+  callback(new MouseColorSample);assert(turns.empty()&&samplesAlive==0&&weak.expired());
+ }
 }
 `;
  const directory=fs.mkdtempSync(path.join(os.tmpdir(),'mouse-sampler-local-')),file=path.join(directory,'test.cc'),binary=path.join(directory,'test');

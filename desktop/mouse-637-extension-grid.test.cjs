@@ -15,7 +15,8 @@ const contains=between(helpers,'function containsRect(','function fixtureWindowB
 const receiver=between(browser,'function createStateReceiver(','const stateReceiver=');
 const pinRun=between(extensions,'async function run(','function render(');
 const placeTab=between(browser,'placeTab:async ({id,desk})=>{','\n }});').slice('placeTab:'.length)+'\n }';
-const viewFunctions=['function syncView(','async function showClassic(','function returnToGrid(','async function activateDesktopTab('].map(start=>oneLine(browser,start)).join('\n');
+const viewFunctions=['function syncView(','async function showClassic(','function returnToGrid(','async function activateDesktopTab('].map(start=>oneLine(browser,start))
+ .concat(between(browser,'async function rememberClassicPreview(','async function returnClassicWithPreview(')).join('\n');
 const L=require('./mouse/layout.js'),plain=value=>value===undefined?value:JSON.parse(JSON.stringify(value));
 const flush=async()=>{for(let i=0;i<12;i++)await Promise.resolve();};
 
@@ -61,7 +62,7 @@ async function fixture(options={}){
   browser(action){assert.equal(action,'state');trace.push({phase:'state-request',at:now});return new Promise(resolve=>{stateResolve=resolve;});},
   async window(){throw Error('Unexpected native window mutation');}
  },tab:id=>model.state.tabs.find(tab=>tab.id===id),desktopUI:{close(){}},renderTree(){renderer.syncView();requestLayout();},applySide:requestLayout,requestLayout,renderAISites(){},save(){},restorePane(){throw Error('Unexpected pane restore');},setStatus(){},switchDesktop(){throw Error('Unexpected desktop switch');},
-  busy:false,privateMode:()=>false,install:{},store:{},status:{dataset:{}},modal:{open:false},renderStorePage(){},render(){},copy:()=>({error:'extension open failed'}),list:{querySelectorAll:()=>[]}
+  busy:false,statePending:false,privateMode:()=>false,install:{},store:{},status:{dataset:{}},modal:{open:false},renderStorePage(){},render(){},copy:()=>({error:'extension open failed'}),list:{querySelectorAll:()=>[]}
  });
  vm.runInContext(receiver+'\nconst stateReceiver=createStateReceiver(m);stateReceiver.init(m.state,m.desktopId);\n'+viewFunctions+'\nconst placeTab='+placeTab+';\n'+pinRun,renderer);
  renderer.MouseTest={model,renderTree:renderer.renderTree,renderAISites:renderer.renderAISites,applySide:renderer.applySide,requestLayout,save(){}};

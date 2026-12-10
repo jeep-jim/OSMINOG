@@ -293,3 +293,72 @@ test('native correction pixel witnesses allow only an opaque self backdrop and s
  const changed=correctionCompositePixels(bitmap,binding);assert.equal(changed.accepted,false);
  assert.equal(changed.points[1].matched,false);assert.equal(changed.tolerance,2);
 });
+
+function inputObservationDOM(){
+ const vm=require('node:vm'),{installCorrectionInputObservation}=require('./mouse-665-windows-input-smoke.cjs').fixtures,listeners=new Map(),fields=new Map();let focused=true,tick=0,secretReads=0;
+ const field=(id,value='ghbdtn vbh')=>{const e={id,value,isContentEditable:false,isConnected:true,selectionStart:value.length,selectionEnd:value.length,parentElement:null};fields.set(id,e);return e;};
+ const message=field('message'),typing=field('typing-control'),editable=field('typing-editable');editable.isContentEditable=true;editable.textContent='ghbdtn vbh';editable.child={parentElement:editable};editable.contains=node=>node===editable||node===editable.child;
+ const password=field('password');Object.defineProperty(password,'value',{get(){secretReads++;throw Error('password must never be read');}});
+ const document={activeElement:message,getElementById:id=>fields.get(id)||null,hasFocus:()=>focused,querySelector:()=>null,
+  addEventListener(name,listener,options){assert.equal(options.passive,true);const list=listeners.get(name)||[];list.push(listener);listeners.set(name,list);},
+  removeEventListener(name,listener){listeners.set(name,(listeners.get(name)||[]).filter(item=>item!==listener));}};
+ const selection={anchorNode:editable.child,focusNode:editable.child,anchorOffset:10,focusOffset:10,isCollapsed:true};
+ const context=vm.createContext({document,performance:{timeOrigin:100,now:()=>++tick},Date:{now:()=>1000+tick},getSelection:()=>selection,structuredClone,scrollTo(){}});
+ vm.runInContext('('+installCorrectionInputObservation.toString()+')()',context);
+ return{context,document,message,typing,editable,password,selection,field,listeners,get secretReads(){return secretReads;},setFocused(value){focused=value;},
+  emit(name,target=message,extra={}){const event={type:name,target,isTrusted:true,defaultPrevented:false,isComposing:false,...extra};for(const listener of listeners.get(name)||[])listener(event);return event;},
+  read(selector='#message'){return JSON.parse(JSON.stringify(context.__mouse665InputObservation.read(selector)));},dispose(){context.__mouse665InputObservation.dispose();}};
+}
+function inputObservationMain(){
+ const {observeCorrectionInputMessages}=require('./mouse-665-windows-input-smoke.cjs').fixtures,{PROPOSAL,GEOMETRY,FOCUS}=require('./mouse-input-language.cjs'),ipcMain=new EventEmitter(),forwarded=[];
+ const frame={processId:101,routingId:7,detached:false},wc={id:3,mainFrame:frame,isFocused:()=>true,isDestroyed:()=>false,getURL:()=> 'http://127.0.0.1/owned'},shell={id:2,mainFrame:{processId:102,routingId:8,detached:false},isFocused:()=>false};
+ const view={webContents:wc,getBounds:()=>({x:0,y:74,width:637,height:752}),getVisible:()=>true},page={id:'owned-page',view,project:'owned-project',visible:true,navigationEpoch:1},win={webContents:shell,isFocused:()=>true,contentView:{children:[view]},mouseShellView:{}},browser={tabs:new Map([[page.id,page]]),project:'owned-project',mouseDesktops:{bank:{members:{[page.id]:'owned-desk'},active:'owned-desk'}}};
+ for(const channel of [PROPOSAL,GEOMETRY,FOCUS])ipcMain.on(channel,(event,value)=>forwarded.push({channel,event,value}));
+ let now=1000;const observer=observeCorrectionInputMessages({ipcMain,win,browser,page,now:()=>++now});
+ return{ipcMain,forwarded,observer,wc,shell,page,browser,win,PROPOSAL,GEOMETRY,FOCUS,event:{sender:wc,senderFrame:frame}};
+}
+
+test('owned correction DOM observations preserve events and record selection without field or input data',()=>{
+ const f=inputObservationDOM(),secret='do-not-record-event-data';
+ f.message.selectionStart=2;f.message.selectionEnd=5;f.setFocused(false);
+ const event=f.emit('beforeinput',f.message,{inputType:'insertFromPaste',data:secret,defaultPrevented:true});
+ assert.equal(event.data,secret);assert.equal(event.defaultPrevented,true);assert.equal(f.message.value,'ghbdtn vbh');
+ f.emit('input',f.password,{data:secret});f.emit('input',{id:'unowned',value:secret,parentElement:null});assert.equal(f.secretReads,0);
+ let value=f.read();assert.equal(value.total,1);assert.equal(value.rows[0].inputType,'insertFromPaste');assert.equal(value.rows[0].defaultPrevented,true);assert.equal(value.current.documentFocused,false);assert.deepEqual(value.current.selection,{start:2,end:5,collapsed:false,inside:null});assert.equal(value.current.sampleMatch,true);assert.equal(value.current.textLength,10);
+ assert.equal(JSON.stringify(value).includes(secret),false);assert.equal(JSON.stringify(value).includes('ghbdtn vbh'),false);assert.equal(f.read('#password').current,null);
+ f.document.activeElement=f.editable;f.emit('selectionchange',f.document);value=f.read('#typing-editable');assert.equal(value.current.selection.inside,true);assert.equal(value.current.selection.focusOffset,10);
+ const old=f.message,fresh=f.field('message');f.document.activeElement=fresh;f.emit('input',old);assert.equal(f.read().total,2);f.emit('input',fresh,{inputType:'unrecognized-private-string'});assert.equal(f.read().rows.at(-1).inputType,'other');
+ for(let i=0;i<140;i++)f.emit('input',fresh,{inputType:'insertText'});
+ value=f.read();assert.equal(value.rows.length,128);assert.equal(value.dropped,value.total-128);assert.ok(value.readAt.performanceNow>=value.rows.at(-1).clock.performanceNow);
+ f.dispose();f.dispose();f.emit('input',fresh);assert.equal(f.read().total,value.total);assert.ok([...f.listeners.values()].every(list=>list.length===0));
+});
+
+test('passive correction IPC observations leave original callbacks intact and refuse unrelated senders',()=>{
+ const f=inputObservationMain(),secret='private-payload-not-recorded',value={token:randomUUID(),original:secret,replacement:'other-private-text',from:'en',to:'ru',anchor:{x:1,y:2,width:3,height:4,viewportWidth:637,viewportHeight:752,offsetX:0,offsetY:0,scale:1},unrelated:secret},before=structuredClone(value),event=f.event;
+ let productionFirst=false;f.ipcMain.on(f.PROPOSAL,()=>{productionFirst=f.forwarded.at(-1).value===value;});
+ f.ipcMain.emit(f.PROPOSAL,event,value);assert.equal(productionFirst,true);assert.equal(f.forwarded[0].event,event);assert.equal(f.forwarded[0].value,value);assert.deepEqual(value,before);
+ f.ipcMain.emit(f.PROPOSAL,{sender:{id:99}},value);f.ipcMain.emit(f.PROPOSAL,{sender:f.shell,senderFrame:f.shell.mainFrame},value);f.ipcMain.emit(f.FOCUS,{sender:f.shell,senderFrame:f.shell.mainFrame});
+ const proof=f.observer.freeze();assert.equal(proof.total,2);assert.deepEqual(proof.rows.map(row=>row.sender),['guest','shell']);assert.equal(proof.rows[0].state.guestFocused,true);assert.equal(proof.rows[0].state.activeDesk,true);assert.equal(proof.rows[0].mainFrame,true);assert.equal(proof.rows[0].payload.originalLength,secret.length);assert.match(proof.rows[0].payload.tokenSha256,/^[a-f0-9]{64}$/);assert.equal(JSON.stringify(proof).includes(value.token),false);assert.equal(JSON.stringify(proof).includes(secret),false);
+ for(const channel of [f.PROPOSAL,f.GEOMETRY,f.FOCUS])assert.equal(f.ipcMain.listenerCount(channel),channel===f.PROPOSAL?2:1);
+ const total=f.forwarded.length;f.ipcMain.emit(f.PROPOSAL,event,value);assert.equal(f.forwarded.length,total+1);assert.equal(f.observer.freeze(),proof);assert.equal(proof.total,2);
+});
+
+test('correction observations bound traffic and contain read errors without changing emitter results',()=>{
+ const f=inputObservationMain();f.wc.isFocused=()=>{throw Error('never-record-this-focus-error-text');};
+ for(let i=0;i<140;i++)assert.equal(f.ipcMain.emit(f.GEOMETRY,f.event,{token:randomUUID(),anchor:{x:i}}),true);
+ const proof=f.observer.freeze();assert.equal(f.forwarded.length,140);assert.equal(proof.total,140);assert.equal(proof.dropped,12);assert.equal(proof.rows.length,128);assert.equal(proof.readErrors.length,16);assert.ok(proof.readErrorCount>=140);assert.equal(proof.rows[0].state.guestFocused,null);assert.equal(JSON.stringify(proof).includes('never-record-this'),false);
+ const original=Error('original handler refusal');f.ipcMain.on(f.FOCUS,()=>{throw original;});assert.throws(()=>f.ipcMain.emit(f.FOCUS,f.event),error=>error===original);
+});
+
+test('actual writer finally freezes pre-cleanup observations and disposes guest listeners even when close fails',async()=>{
+ const source=await fs.readFile(path.join(__dirname,'mouse-665-windows-input-smoke.cjs'),'utf8'),start=source.indexOf(' }finally{\n  // Freeze the last existing guest read'),end=source.indexOf('\n result.osAfter=',start);assert.ok(start>0&&end>start);
+ const AsyncFunction=Object.getPrototypeOf(async function(){}).constructor,cleanup=new AsyncFunction('original','observations','result','close','wc','win','originalZoom','originalBounds','guest','chooseTheme','before','osBefore','js','try{throw original;'+source.slice(start,end));
+ for(const closeFails of [false,true]){
+  const dom=inputObservationDOM(),f=inputObservationMain(),result={},original=Error('original fixture timeout'),closeError=Error('original close failure');
+  dom.emit('input',dom.message,{inputType:'insertFromPaste'});const copied=dom.read();f.observer.copyGuest(copied);copied.rows.length=0;
+  const close=async()=>{assert.ok(result.inputObservations);assert.equal(result.inputObservations.lastGuest.value.total,1);assert.equal(f.ipcMain.listenerCount(f.PROPOSAL),1);dom.emit('input',dom.message);f.ipcMain.emit(f.PROPOSAL,f.event,null);if(closeFails)throw closeError;};
+  let disposed=false;const guest=async script=>{require('node:vm').runInContext(script,dom.context);disposed=true;return true;};
+  await assert.rejects(cleanup(original,f.observer,result,close,{setZoomFactor(){}},{setBounds(){}},1,{},guest,async()=>{},{ui:{theme:'dark'}},{available:false},async()=>{}),error=>error===(closeFails?closeError:original));
+  assert.equal(disposed,true);assert.equal(result.inputObservations.lastGuest.value.total,1);assert.equal(result.inputObservations.lastGuest.value.rows.length,1);assert.equal(result.inputObservations.total,0);assert.ok([...dom.listeners.values()].every(list=>list.length===0));assert.equal(result.inputObservations.guestBoundary,'last existing guest read before cleanup');
+ }
+});

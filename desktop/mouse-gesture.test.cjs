@@ -715,3 +715,84 @@ test('retained Windows65 already-trained switches retain the original full stati
  const {proof,verify}=await actualCompletedNoraGeometry({completed:true}),result=verify(proof);assert.equal(result.firstUse,false);assert.equal(result.reflowSeen,false);
  const bad=structuredClone(proof);bad.states[3].height-=3;bad.states[3].y+=3;bad.states[3].fit.contentHeight-=3;assert.throws(()=>verify(bad),{code:'ERR_ASSERTION'});
 });
+
+// Run the shipped scroll, adjacent-room block, failure catch and poller with
+// controlled delivery and persistence. No native input is simulated as proof.
+async function installedPageBurstFixture({delivery='at-post',rejectRoom=false,missingAck=0,postError=null,saveError=null}={}){
+ const fs=require('node:fs'),vm=require('node:vm'),source=fs.readFileSync(require.resolve('./mouse-665-gesture-smoke.cjs'),'utf8'),helpers=fs.readFileSync(require.resolve('./mouse-631-smoke-helpers.cjs'),'utf8');
+ const scrollSource=source.slice(source.indexOf('  async function scroll('),source.indexOf('  async function click('));
+ const burstSource=source.slice(source.indexOf("  gesture.capture=await capture('held'"),source.indexOf("  await readGridDelivery('selected')"));
+ const catchStart=source.indexOf(' }catch(error){failure=error;facts.error='),catchSource=source.slice(catchStart,source.indexOf('\n finally{',catchStart));
+ const untilStart=helpers.indexOf(' async function until(check,label,ms=10000){'),untilSource=helpers.slice(untilStart,helpers.indexOf(' const frame=()=>',untilStart));
+ assert.ok(scrollSource.startsWith('  async function scroll(')&&burstSource.includes("'one adjacent room selected'")&&catchSource.includes('failure=error')&&untilSource.includes('const limit=Math.min(deadline,performance.now()+ms)'));
+ let state={attached:true,held:true,serial:50,gesture:5,ownerSerial:49,phase:'changed',momentum:'none',at:1000};
+ const f=await fixture({readNativePhase:()=>({...state})});await f.command('feedback',{enabled:true});f.pageWheel(f.normalPage,{deltaX:8,deltaY:0});f.advance(2400);
+ const facts={nativeInputs:[],pageGesture:{delivery:{}}},gesture=facts.pageGesture,where={selector:'#gesture-pad',tabId:'normal',webContentsId:109,point:{x:415,y:324}},events=[],posts=[],saved=[],queued=[];
+ const copy=value=>JSON.parse(JSON.stringify(value)),deliver=packet=>{events.push('page-wheel');f.pageWheel(f.normalPage,{deltaX:-packet.dx,deltaY:-packet.dy});};
+ const native={wheelState:()=>({...state}),testScroll(x,y,dx,dy,phase,momentum){
+  const packet={x,y,dx,dy,phase,momentum};posts.push(packet);events.push('native-post');f.advance(10);
+  if(postError)throw postError;
+  if(posts.length!==missingAck){state={...state,serial:state.serial+1,phase,momentum,at:f.now()};if(delivery==='after-second-ack'&&posts.length===2)queued.push(packet);else deliver(packet);}
+  return true;
+ }};
+ const untilCalls=[],actualUntil=new Function('performance','deadline','sleep','name',untilSource+'\nreturn until;')({now:()=>f.now()},f.now()+240000,async ms=>{f.advance(ms);},'665-gestures');
+ const until=async(check,label,...args)=>{const call={label,args,startedAt:f.now()};untilCalls.push(call);try{return await actualUntil(check,label,...args);}finally{call.completedAt=f.now();events.push(label==='one adjacent room selected'?'room-wait-finished':'native-wait-finished');}};
+ const js=async code=>{
+  while(queued.length)deliver(queued.shift());
+  const request=f.latest();if(request&&!rejectRoom&&f.active()!==request.to){f.setActive(request.to);const result=await f.command('finish',{id:request.id,changed:true});assert.equal(result.completed,true);events.push('room-ack');}
+  return vm.runInNewContext(code,{MouseTest:{model:{switching:false,desktopId:f.active()}}});
+ };
+ const save=async()=>{saved.push({at:f.now(),active:f.active(),facts:copy(facts)});events.push('save');f.advance(Wheel.QUIET_MS+7);if(saveError)throw saveError;};
+ const readGridDelivery=async label=>{facts.pageGesture.delivery[label]={observed:true};};
+ const runFactory=new Function('assert','facts','gesture','where','sign','rooms','native','until','js','capture','save','Date','process','readGridDelivery',
+  scrollSource+'\nreturn {scroll,run:async()=>{let failure;try{\n'+burstSource+'\n'+catchSource+'\nif(failure)throw failure;}};');
+ const driver=runFactory(assert,facts,gesture,where,-1,['b','c'],native,until,js,async()=>{events.push('held-capture');return 'original-held.png';},save,{now:()=>f.now()},{pid:45919},readGridDelivery);
+ return{...driver,f,facts,gesture,where,events,posts,saved,untilCalls,source,dispose:()=>f.controller.dispose()};
+}
+
+test('installed65 adjacent-room burst persists only after both original changes produce the actual room ACK',async()=>{
+ for(const delivery of ['at-post','after-second-ack']){
+  const h=await installedPageBurstFixture({delivery});
+  try{
+   try{await h.run();}catch(error){
+    console.log('CONTROLLED_PAGE_BURST '+JSON.stringify({delivery,error:error.message,nativePosts:h.posts,requests:h.f.sent.filter(row=>row.channel===EVENT).length,fullSaves:h.saved.length,room:h.f.active(),until:h.untilCalls}));throw error;
+   }
+   const requests=h.f.sent.filter(row=>row.channel===EVENT);assert.equal(requests.length,1);assert.equal(requests[0].packet.to,'c');assert.equal(requests[0].packet.gesture.distance,112);assert.equal(requests[0].packet.gesture.count,2);
+   assert.deepEqual(h.posts,Array.from({length:2},()=>({x:415,y:324,dx:-56,dy:0,phase:'changed',momentum:'none'})));
+   assert.equal(h.f.active(),'c');assert.equal(h.facts.nativeInputs.length,2);assert.equal(h.gesture.changes.length,2);
+   h.gesture.changes.forEach((row,index)=>{assert.equal(row,h.facts.nativeInputs[index]);assert.equal(row.posted,true);assert.equal(row.nativeAfter.serial,row.nativeBefore.serial+1);assert.equal(row.nativeAfter.phase,'changed');assert.equal(row.nativeAfter.momentum,'none');});
+   assert.equal(h.saved.length,1,'Full persistence is outside both posts and the pending room IPC');assert.equal(h.saved[0].active,'c');assert.equal(h.saved[0].facts.pageGesture.changes.length,2);
+   assert.ok(h.events.indexOf('room-ack')<h.events.indexOf('save'));assert.deepEqual(h.untilCalls.map(row=>[row.label,row.args]),[['AppKit observes actual scroll phase',[]],['AppKit observes actual scroll phase',[]],['one adjacent room selected',[]]]);
+  }finally{h.dispose();}
+ }
+});
+
+test('installed65 page burst preserves native ACK and room refusal receipts without extra posts or a new deadline',async()=>{
+ for(const control of [{missingAck:2,label:'AppKit observes actual scroll phase'},{rejectRoom:true,label:'one adjacent room selected'}]){
+  const h=await installedPageBurstFixture(control);
+  try{
+   await assert.rejects(h.run(),error=>error.message==='Mouse631 665-gestures timeout: '+control.label);
+   assert.equal(h.posts.length,2);assert.equal(h.facts.nativeInputs.length,2);assert.equal(h.saved.length,1);assert.equal(h.saved[0].facts.nativeInputs.length,2);assert.equal(h.saved[0].facts.pageGesture.delivery.failure.observed,true);
+   assert.equal(h.facts.error.message,'Mouse631 665-gestures timeout: '+control.label);assert.equal(h.saved[0].facts.error.message,h.facts.error.message);
+   const waited=h.untilCalls.at(-1);assert.equal(waited.label,control.label);assert.deepEqual(waited.args,[]);assert.equal(waited.completedAt-waited.startedAt,10000,'Run the unchanged existing 10-second until budget');assert.equal(h.f.active(),'b');
+   if(control.missingAck){assert.equal(h.f.latest(),undefined);assert.equal(h.gesture.changes,undefined);assert.equal(h.facts.nativeInputs[1].nativeAfter.serial,h.facts.nativeInputs[1].nativeBefore.serial);}
+   else{assert.equal(h.f.latest().gesture.distance,112);assert.equal(h.gesture.changes.length,2,'A request alone cannot replace the existing room predicate');}
+  }finally{h.dispose();}
+ }
+ const original=Error('original Quartz post failure'),h=await installedPageBurstFixture({postError:original,saveError:Error('secondary persistence failure')});
+ try{
+  await assert.rejects(h.run(),error=>error===original);assert.equal(h.posts.length,1);assert.equal(h.facts.nativeInputs.length,1);assert.equal(h.facts.nativeInputs[0].posted,false);assert.equal(h.saved.length,1);assert.equal(h.facts.error.message,original.message);
+ }finally{h.dispose();}
+});
+
+test('installed65 scroll keeps default persistence and permits only the original end or exact adjacent-room changes to defer it',async()=>{
+ const h=await installedPageBurstFixture();
+ try{
+  await h.scroll(h.where,-8,0,'changed');assert.equal(h.saved.length,1);
+  await h.scroll(h.where,0,0,'ended','none',true);assert.equal(h.saved.length,1);
+  await h.scroll(h.where,-56,0,'changed','none',true);await h.scroll(h.where,56,0,'changed','none',true);assert.equal(h.saved.length,1);assert.equal(h.posts.length,4);
+  for(const args of [[-8,0,'changed','none'],[-56,1,'changed','none'],[-56,0,'began','none'],[-56,0,'changed','changed'],[1,0,'ended','none'],[0,1,'ended','none']]){
+   await assert.rejects(h.scroll(h.where,...args,true),/Only the physical end or the two adjacent-room changes defer persistence/);assert.equal(h.posts.length,4,'Refused deferral cannot post another input');assert.equal(h.facts.nativeInputs.length,4);
+  }
+ }finally{h.dispose();}
+});

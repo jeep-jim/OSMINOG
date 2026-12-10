@@ -123,3 +123,66 @@ test('actual fixture keeps the original failure while recording a failed restora
  assert.deepEqual(value.closed,['created']);assert.equal(value.report.checks.siteAccent.cleanupError.message,'explicit restoration failure');assert.equal(value.report.checks.siteAccent.passed,false);
  assert.equal(value.report.checks.siteAccent.restored,undefined);assert.deepEqual(value.created.view.webContents.eventNames(),[]);
 });
+
+// Execute the shipped frames supplier, including the original nested supplier
+// when this same test is run beside an immutable parent driver.
+function frameCapture({values=[82694.014,82694.014,82710.681],step=10,sceneDelay=0,changeScene=false,lateFrame=false}={}){
+ const fs=require('node:fs'),path=require('node:path'),vm=require('node:vm');
+ const filename=path.join(__dirname,'mouse-665-site-accent-smoke.cjs'),source=fs.readFileSync(filename,'utf8');
+ const call=source.indexOf('const pair=await captureFirstNativePair('),start=source.indexOf('frames:',call)+7,end=source.indexOf(',native:async remaining=>{',start);
+ assert.ok(call>=0&&start>call&&end>start,'Actual site-accent capture supplier exists');
+ const record={},calls=[],observed={requests:0,callbacks:0,native:0,shell:0,js:0};let clock=0,scenes=0,release;
+ const renderer=vm.createContext({requestAnimationFrame(callback){
+  const index=observed.requests++;const deliver=()=>{clock+=step;observed.callbacks++;const stamp=values[Math.min(index,values.length-1)];calls.push('frame');callback(stamp);};
+  if(lateFrame&&index===1)release=deliver;else queueMicrotask(deliver);
+  return index+1;
+ }});
+ const context=vm.createContext({module:{exports:{}},require:require('node:module').createRequire(filename),performance:{now:()=>clock}});
+ vm.runInContext(source+'\nmodule.exports.framesForTest=(js,record)=>('+source.slice(start,end)+')();',context,{filename});
+ const frames=()=>context.module.exports.framesForTest(script=>{observed.js++;return vm.runInContext(script,renderer);},record);
+ const pending=require('./mouse-660-glass-capture.cjs').captureFirstNativePair({record,frames,now:()=>clock,
+  scene:async()=>{calls.push('scene');if(++scenes===1)clock+=sceneDelay;return{pid:12,webContentsId:2,windowNumber:66,visible:true,focused:true,attached:true,bounds:{width:changeScene&&scenes>1?1025:1024,height:678}};},
+  native:async()=>{observed.native++;calls.push('native');clock++;return'first native';},
+  shell:async()=>{observed.shell++;calls.push('shell');clock++;return'later shell';}});
+ return{pending,record,calls,observed,get time(){return clock;},expire(){clock=5000;},release(){assert.equal(typeof release,'function');release();},hasPendingFrame:()=>typeof release==='function'};
+}
+test('actual site-accent supplier waits for distinct observed frames before the unchanged first native capture',async t=>{
+ const value=frameCapture();let pair;
+ try{pair=await value.pending;}catch(error){t.diagnostic(JSON.stringify({error:error.message,observed:value.observed,rendererFrames:value.record.rendererFrames,calls:value.calls}));throw error;}
+ assert.deepEqual(pair,{candidate:'first native',reference:'later shell'});
+ assert.deepEqual([...value.record.rendererFrames],[82694.014,82710.681]);
+ assert.deepEqual(JSON.parse(JSON.stringify(value.record.rendererFrameCallbacks)),{values:[82694.014,82694.014,82710.681],count:3,omitted:0});
+ assert.deepEqual(value.observed,{requests:3,callbacks:3,native:1,shell:1,js:3});
+ assert.deepEqual(value.calls,['scene','frame','frame','frame','scene','native','scene','shell','scene']);
+ assert.equal(value.record.budgetMs,5000);assert.ok(value.record.nativeCompletedAt<=value.record.shellStartedAt);
+ assert.deepEqual(value.record.before,value.record.afterFrames);assert.deepEqual(value.record.before,value.record.afterShell);
+});
+test('equal callbacks cannot renew the original deadline and their diagnostic trace is bounded',async()=>{
+ const value=frameCapture({values:[82694.014]});
+ await assert.rejects(value.pending,/Owned Glass capture deadline/);
+ assert.equal(value.time,5000);assert.equal(value.observed.native,0);assert.equal(value.observed.shell,0);
+ assert.equal(value.observed.callbacks,500);assert.equal(value.record.rendererFrameCallbacks.count,500);
+ assert.equal(value.record.rendererFrameCallbacks.values.length,64);assert.equal(value.record.rendererFrameCallbacks.omitted,436);
+ assert.ok(value.record.rendererFrameCallbacks.values.every(stamp=>stamp===82694.014));
+ assert.equal(value.record.nativeStartedAt,undefined);
+ const consumed=frameCapture({values:[100,116],sceneDelay:4000,step:500});
+ await assert.rejects(consumed.pending,/Owned Glass capture deadline/);
+ assert.equal(consumed.time,5000);assert.equal(consumed.observed.callbacks,2);assert.equal(consumed.observed.native,0);assert.equal(consumed.observed.shell,0);
+});
+test('backward and nonfinite renderer timestamps refuse before any native or shell image',async()=>{
+ for(const values of [[100,99],[NaN],[100,Infinity],[100,-Infinity],[100,'116']]){
+  const value=frameCapture({values});await assert.rejects(value.pending,/timestamp (must be finite|moved backwards)/);
+  assert.equal(value.observed.native,0);assert.equal(value.observed.shell,0);assert.equal(value.record.nativeStartedAt,undefined);
+  assert.ok(value.observed.callbacks<=2);assert.equal(value.record.rendererFrameCallbacks.count,value.observed.callbacks);
+ }
+});
+test('changed scenes and a late advancing callback cannot bypass the original capture boundary',async()=>{
+ const changed=frameCapture({changeScene:true});await assert.rejects(changed.pending,/Owned scene changed while waiting for renderer frames/);
+ assert.equal(changed.observed.native,0);assert.equal(changed.observed.shell,0);
+ const late=frameCapture({values:[100,116],lateFrame:true});
+ for(let i=0;i<30&&!late.hasPendingFrame();i++)await Promise.resolve();
+ assert.equal(late.hasPendingFrame(),true);late.expire();late.release();
+ await assert.rejects(late.pending,/Owned Glass capture deadline/);
+ assert.equal(late.observed.requests,2);assert.equal(late.observed.native,0);assert.equal(late.observed.shell,0);
+ assert.equal(late.record.nativeStartedAt,undefined);
+});
