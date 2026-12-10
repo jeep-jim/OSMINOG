@@ -22,29 +22,36 @@ test('empty-pane action is revalidated after restoring fullscreen before it can 
  const applying=ui.apply({desk:'desk',id:'',pane:'p2',action:'split-x'});f.m.slots.p2='second';release();assert.equal(await applying,false);assert.deepEqual(events,[]);ui.dispose();
 });
 
-function footerMenuFixture(platform){
+function footerMenuFixture(platform,{flush=async()=>{}}={}){
  const source=fs.readFileSync(path.join(__dirname,'mouse/browser.js'),'utf8'),start=source.indexOf(' function syncLayoutControl('),end=source.indexOf('\n function setLocale(',start);assert.ok(start>=0&&end>start);
- const attrs=new Map([['aria-expanded','false']]),calls=[],icon={replaceChildren(){}},label={dataset:{}},heading={};
+ const attrs=new Map([['aria-expanded','false']]),calls=[],titles=[],icon={replaceChildren(){}},label={dataset:{}},heading={};
  const button={dataset:{},getAttribute:name=>attrs.get(name)??null,setAttribute:(name,value)=>attrs.set(name,String(value)),getBoundingClientRect:()=>({left:133.375,top:835})};
- Object.defineProperty(button,'title',{get:()=>attrs.get('title')||'',set:value=>attrs.set('title',String(value))});
+ Object.defineProperty(button,'title',{get:()=>attrs.get('title')||'',set:value=>{titles.push(String(value));attrs.set('title',String(value));}});
  let resolve,reject;const pending=new Promise((yes,no)=>{resolve=yes;reject=no;});
  const m={locale:'ru',tree:L.preset(2),switching:false},N={platform,contextMenu:value=>{calls.push({request:structuredClone(value),title:button.title,label:button.getAttribute('aria-label'),expanded:button.getAttribute('aria-expanded')});return pending;}};
  const elements={'#layout-menu-button':button,'#layout-current-icon':icon,'#layout-current-label':label,'#layout-control-title':heading};
- const context={L,m,N,$:selector=>elements[selector],document:{createElementNS:()=>({setAttribute(){},append(){}})},MouseFlush:async()=>{calls.push({flush:true});}};
+ const context={L,m,N,$:selector=>elements[selector],document:{createElementNS:()=>({setAttribute(){},append(){}})},MouseFlush:async()=>{calls.push({flush:true});await flush();}};
  vm.runInNewContext(source.slice(start,end)+'\nglobalThis.api={syncLayoutControl,openLayoutMenu};',context,{filename:'mouse/browser.js footer menu fixture',timeout:1000});context.api.syncLayoutControl();
- return{...context.api,m,button,calls,resolve,reject};
+ return{...context.api,m,button,calls,titles,resolve,reject};
 }
-test('Windows footer native menu suppresses its title while preserving the live accessible label and restores it on close',async()=>{
- const f=footerMenuFixture('win32'),label=f.button.getAttribute('aria-label');assert.equal(f.button.title,label);
+test('Windows footer keeps the live accessible label without a hover popup before, during and after its native menu',async()=>{
+ const f=footerMenuFixture('win32'),label=f.button.getAttribute('aria-label');assert.equal(f.button.title,'');assert.ok(label.includes('2 окна'));
  const opening=f.openLayoutMenu();await new Promise(setImmediate);assert.equal(f.calls.length,2);assert.equal(f.calls[0].flush,true);assert.deepEqual(f.calls[1],{request:{kind:'layout',x:133,y:835},title:'',label,expanded:'true'});
  await f.openLayoutMenu();assert.equal(f.calls.length,2,'An already open native menu must not be opened twice');
  f.m.tree=L.preset(3);f.syncLayoutControl();const next=f.button.getAttribute('aria-label');assert.notEqual(next,label);assert.equal(f.button.title,'','A layout update must not rearm the native tooltip while its menu is open');
- f.resolve();await opening;assert.equal(f.button.getAttribute('aria-expanded'),'false');assert.equal(f.button.title,next);
+ f.resolve();await opening;assert.equal(f.button.getAttribute('aria-expanded'),'false');assert.equal(f.button.title,'');assert.equal(f.button.getAttribute('aria-label'),next);assert.ok(f.titles.every(title=>title===''));
 });
-test('Windows footer title and expansion state are restored when native menu transport rejects',async()=>{
- const f=footerMenuFixture('win32'),label=f.button.title,error=Error('declared native menu refusal'),opening=f.openLayoutMenu();const refused=assert.rejects(opening,cause=>cause===error);
+test('Windows footer keeps its accessible label and clears expansion when native menu transport rejects',async()=>{
+ const f=footerMenuFixture('win32'),label=f.button.getAttribute('aria-label'),error=Error('declared native menu refusal'),opening=f.openLayoutMenu();const refused=assert.rejects(opening,cause=>cause===error);
  await new Promise(setImmediate);assert.equal(f.button.title,'');assert.equal(f.button.getAttribute('aria-label'),label);f.reject(error);await refused;
- assert.equal(f.button.getAttribute('aria-expanded'),'false');assert.equal(f.button.title,label);
+ assert.equal(f.button.getAttribute('aria-expanded'),'false');assert.equal(f.button.title,'');assert.equal(f.button.getAttribute('aria-label'),label);assert.ok(f.titles.every(title=>title===''));
+});
+test('Windows footer cannot arm a hover popup while layout flush is pending or locale and layout refresh',async()=>{
+ let release;const held=new Promise(resolve=>{release=resolve;}),f=footerMenuFixture('win32',{flush:()=>held});
+ const opening=f.openLayoutMenu();assert.equal(f.calls.length,1);assert.equal(f.calls[0].flush,true);assert.equal(f.button.title,'');assert.equal(f.button.getAttribute('aria-expanded'),'false');
+ f.m.locale='en';f.m.tree=L.preset(3);f.syncLayoutControl();assert.equal(f.button.getAttribute('aria-label'),'Current room window arrangement: 3 windows');assert.equal(f.button.title,'');
+ release();await new Promise(setImmediate);assert.equal(f.calls.length,2);assert.equal(f.calls[1].title,'');assert.equal(f.calls[1].label,'Current room window arrangement: 3 windows');
+ f.resolve();await opening;f.m.tree=L.preset(4);f.syncLayoutControl();assert.equal(f.button.getAttribute('aria-label'),'Current room window arrangement: 4 windows');assert.equal(f.button.title,'');assert.ok(f.titles.every(title=>title===''));
 });
 test('other platforms retain their footer title during the native menu and switching still prevents opening',async()=>{
  for(const platform of ['darwin','linux']){
