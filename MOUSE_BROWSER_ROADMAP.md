@@ -12,9 +12,9 @@ Windows65 Source29 `588f0e44`/[48483106910/1](https://github.com/jeep-jim/OSMINO
 
 [Предыдущий Mac63](docs/desktop/2026-12-07-macos-input-correction-stability.md).
 
-## Android62/63
+## Android64 TEST
 
-63 TEST/code663 опубликован через «Обновить». Реальный662→663 через кнопку и установщик Android — [PASS](https://github.com/jeep-jim/OSMINOG-Releases/actions/runs/48332300783). [Audit](docs/desktop/evidence/mouse663-test-update-publication.json); [история](docs/desktop/2026-12-08-android63-continuation.md). Физическая приёмка не заявлена; следующая версия≥64/code664.
+[Единый Дом, настройки, тема и инкогнито](docs/desktop/2026-12-10-android64-interface-simplification.md). Source `8e91ebdb`/48484919155 SUCCESS. Подпись `d24171b2`/48486916914 идёт; далее663→664 и настоящая кнопка «Обновить». Пока опубликован63: [audit](docs/desktop/evidence/mouse663-test-update-publication.json). Физический Android и показанный Shorts ещё не проверены.
 
 ## Предыдущий опубликованный релиз60
 
