@@ -22,6 +22,52 @@ class RegistrationCommandTests(unittest.TestCase):
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
         self.assertIn('# pass 16', result.stdout.splitlines())
 
+    def test_actual_reconnect_control_orders_server_and_client_clocks(self):
+        # Execute the installed driver adapter and the production fixtureControl.
+        # Only clock progression, sleep and the loopback HTTP transport are modeled.
+        program = r"""
+const assert=require('node:assert/strict'),fs=require('node:fs');
+const file=require.resolve('./tools/mouse665-windows-account-upgrade.cjs');
+const source=fs.readFileSync(file,'utf8');
+const run=Function('require','fixture','controls',source.slice(0,source.indexOf('const sha=bytes=>'))+
+ source.slice(source.indexOf(' const control=async deny=>'),source.indexOf('\n const targets=async'))+
+ '\nreturn control(false);');
+const localRequire=require('node:module').createRequire(file);
+const origin='http://127.0.0.1:49500',fixture={origin,controlURL:origin+'/__mouse665/control',controlToken:'test-only'};
+async function check(frozen=false){
+ const cold=1796914172914,methods=[],posts=[],controls=[];
+ let client=cold,server=cold-5;
+ Date.now=()=>client;
+ global.setTimeout=(callback,ms)=>{client+=ms;if(!frozen)server+=ms;queueMicrotask(callback);};
+ global.fetch=async(url,options)=>{
+  assert.equal(url,fixture.controlURL);assert.equal(options.headers.Authorization,'Bearer test-only');
+  methods.push(options.method);
+  if(options.method==='HEAD'){
+   const at=server;
+   return{status:204,headers:{get(key){assert.equal(key,'x-mouse-fixture-at');return String(at);}}};
+  }
+  assert.equal(options.method,'POST');assert.deepEqual(JSON.parse(options.body),{deny:false});
+  // Make the response clock lead the caller as well, exercising the second barrier.
+  if(server>=cold)server=client+5;
+  posts.push(server);
+  return{ok:true,json:async()=>({ok:true,deny:false})};
+ };
+ const pending=run(localRequire,fixture,controls);
+ if(frozen){
+  await assert.rejects(pending,/fixture before request/);
+  assert.deepEqual(posts,[]);assert.deepEqual(controls,[]);return;
+ }
+ const receipt=await pending;
+ assert.ok(cold<=posts[0]&&posts[0]<=receipt.at,'Server enable must fall between observed cold state and client receipt');
+ assert.equal(posts.length,1);assert.deepEqual(controls,[{deny:false,at:client}]);
+ assert.deepEqual(methods,['HEAD','HEAD','POST','HEAD']);
+}
+check().then(()=>check(true)).catch(error=>{console.error(error);process.exitCode=1;});
+"""
+        result = subprocess.run(['node', '-'], input=program, cwd=Path(__file__).resolve().parents[1],
+                                text=True, capture_output=True, timeout=10)
+        self.assertEqual(result.returncode, 0, result.stderr)
+
     def test_published56_register_wrapper_is_unwrapped_without_returning_secrets(self):
         # Frozen56 MouseAccountClient.operation returns {state, recoveryKey}.
         # Execute the same CDP expression the installed driver sends; do not

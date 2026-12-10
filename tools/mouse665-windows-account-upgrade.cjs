@@ -7,6 +7,7 @@ const assert=require('node:assert/strict'),fs=require('node:fs/promises'),sync=r
 const cp=require('node:child_process'),net=require('node:net'),crypto=require('node:crypto');
 const {avatarStartupMonitor,validateAvatarPrompt}=require('./mouse665-windows-profile-upgrade.cjs');
 const appearanceUpgrade=require('./mouse665-windows-appearance-upgrade.cjs');
+const {fixtureControl}=require('../desktop/mouse-665-windows-account-smoke.cjs');
 const sha=bytes=>crypto.createHash('sha256').update(bytes).digest('hex');
 const sleep=ms=>new Promise(resolve=>setTimeout(resolve,ms));
 const MAGIC='MOUSE-PASSWORD-VAULT-1\n';
@@ -130,7 +131,9 @@ async function main(){
  for(const key of ['GH_TOKEN','GITHUB_TOKEN','ELECTRON_RUN_AS_NODE','APPIMAGE','APPDIR'])delete env[key];
  const controls=[],sessions=[],clients=[];let live,accountId=prior?.accountId,directory=prior?.directory;
  const save=()=>privateJSON(path.join(input.output,names[input.mode]),report);
- const control=async deny=>{const response=await fetch(fixture.controlURL,{method:'POST',headers:{Authorization:'Bearer '+fixture.controlToken,'Content-Type':'application/json'},body:JSON.stringify({deny})});assert.equal(response.ok,true);const value=await response.json();assert.equal(value.deny,deny);const row={deny,at:Date.now()};controls.push(row);return row;};
+ // Keep the single real control POST between the fixture's authenticated
+ // clock observations. The driver and service can see different milliseconds.
+ const control=async deny=>{const row=await fixtureControl(fixture,deny);controls.push(row);return row;};
  const targets=async()=>{const response=await fetch('http://127.0.0.1:'+port+'/json/list',{signal:AbortSignal.timeout(1500)});assert.equal(response.ok,true);return response.json();};
  const debuggerPID=async()=>{const response=await fetch('http://127.0.0.1:'+port+'/json/version',{signal:AbortSignal.timeout(1500)});assert.equal(response.ok,true);const browser=await connect((await response.json()).webSocketDebuggerUrl);try{const list=(await browser.send('SystemInfo.getProcessInfo')).processInfo.filter(row=>row.type==='browser');assert.equal(list.length,1);assert.ok(Number.isSafeInteger(list[0].id)&&list[0].id>0);return list[0].id;}finally{browser.close();}};
  const processFact=async(pid,label)=>{

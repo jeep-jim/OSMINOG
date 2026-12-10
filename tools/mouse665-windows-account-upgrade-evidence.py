@@ -18,6 +18,7 @@ BASELINE = {'name': 'Mouse-Browser-6.0.56-Windows-x64.exe', 'tag': 'mouse-window
 SOURCES = ('tools/mouse665-windows-account-upgrade.cjs', 'tools/mouse665-windows-account-upgrade.py', 'tools/mouse665-windows-account-upgrade-evidence.py',
            'tools/mouse665-windows-profile-upgrade.cjs', 'desktop/mouse-665-windows-owner-avatar.cjs',
            'tools/test_mouse665_windows_account_upgrade.py', 'tools/mouse665-windows-owner-fixture.cjs', 'tools/mouse665-windows-upgrade.py',
+           'desktop/mouse-665-windows-account-smoke.cjs',
            'desktop/mouse-account-client.cjs', 'desktop/mouse-profile-context.cjs', 'desktop/mouse-main.cjs',
            'desktop/mouse-password-vault.cjs', 'desktop/mouse-password-manager.cjs', 'desktop/mouse-password-device-store.cjs',
            'desktop/mouse-password-account.cjs', 'desktop/mouse/passwords-ui.js',

@@ -88,6 +88,7 @@ jobs:
       max-parallel: 3
       matrix:
         # Prove post-exit owner inventory and the separate signed-in migration on isolated installations.
+        # Measure the owned restore, synchronized control and post-Connections pointer independently.
         phase: [owner, account-upgrade, tools]
     runs-on: windows-2022
     timeout-minutes: 40

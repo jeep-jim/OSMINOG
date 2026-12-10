@@ -16,10 +16,24 @@ test('Windows65 native welcome admits only a CI owned-profile invocation and an 
  assert.equal(enabled('win32',{MOUSE_665_NATIVE_WELCOME:'0'},['--mouse-662-notebook-smoke']),true);
 });
 
+test('Tools User32 call binds physical pixels to the exact 64-bit welcome HWND and app PID',()=>{
+ const runtime={platform:'win32',arch:'x64',pid:3896,argv:['--mouse-windows-smoke'],env:{
+  CI:'true',MOUSE_TEST_PROFILE:'C:\\Owner',MOUSE_WINDOWS_TEST_PYTHON:'C:\\python.exe',MOUSE_WINDOWS_TEST_DRIVER:'C:\\mouse665-windows-retained.py'}};
+ const calls=[],handle=Buffer.alloc(8);handle.writeBigUInt64LE(9007199254740993n);
+ const gate={isVisible:()=>true,isMinimized:()=>false,isFocused:()=>true,webContents:{isFocused:()=>true},getNativeWindowHandle:()=>handle};
+ const options={runtime,screen:{dipToScreenPoint:({x,y})=>({x:x*2,y:y*2})},spawnSync:(_file,args)=>{
+  calls.push(args);return {status:0,stdout:'MOUSE_WINDOWS_INPUT_OK\r\n'};
+ }};
+ const {testWelcomeClick}=require('./mouse-665-windows-input.cjs').createWindowsInput65(options);
+ assert.equal(testWelcomeClick(gate,125,81),true);
+ assert.deepEqual(calls,[[runtime.env.MOUSE_WINDOWS_TEST_DRIVER,'--input','welcome-click','250','162','3896','9007199254740993']]);
+ gate.isFocused=()=>false;assert.throws(()=>testWelcomeClick(gate,125,81));assert.equal(calls.length,1);
+});
+
 // Run the production welcome, presentation, hit, trace and click code. Only
 // Electron, the two renderer states and OS delivery are controlled here.
-function fixture({pending=false,drift='',failure,brokenOutput=false}={}){
- const helper=require('./mouse-645-account-smoke.cjs'),posts=[],output=[],saved=[],dom=new EventEmitter(),view=new EventEmitter();
+function fixture({pending=false,drift='',approach='',failure,brokenOutput=false}={}){
+ const helper=require('./mouse-645-account-smoke.cjs'),moves=[],gated=[],posts=[],output=[],saved=[],dom=new EventEmitter(),view=new EventEmitter();
  let rendered=!pending,chosen=false,completed=false,focused=true,left=32,languageX=160;
  const document={hasFocus:()=>true,visibilityState:'visible',addEventListener:dom.on.bind(dom),removeEventListener:dom.off.bind(dom)};
  function button(x){
@@ -57,17 +71,38 @@ function fixture({pending=false,drift='',failure,brokenOutput=false}={}){
   if(target===buttons[done]){completed=true;void onboarding.onContinue({reason:'dismiss'});}
   return true;
  };
- const input={platform:'win32',arch:'x64',pid:44,env,argv:['--mouse-windows-smoke'],execPath:__filename};
+ const testPointer=(x,y)=>{
+  moves.push([x,y]);
+  view.emit('pointermove',{target:approach==='foreign'?buttons[next]:document.elementFromPoint(x-left),
+   isTrusted:approach!=='untrusted',pointerType:'mouse',buttons:approach==='held'?1:0,clientX:x-left+(approach==='offset'?8:0),clientY:y-40});
+  return {postAccess:true,warpResult:0};
+ };
+ const testWelcomeClick=(window,x,y)=>{assert.equal(window,gate);gated.push([x,y]);return testClick(x,y);};
+ const input={platform:'win32',arch:'x64',pid:44,env:approach?{...env,MOUSE_664_WINDOWS_CONFIG:path.resolve('tools-fixture.json')}:env,argv:['--mouse-windows-smoke'],execPath:__filename};
  const welcome=load(input,{
-  electron:{webContents:{getAllWebContents:()=>[wc]}},
+  electron:{screen:{getCursorScreenPoint:()=>({x:approach==='same'?232:20,y:120})},webContents:{getAllWebContents:()=>[wc]}},
   './mouse-profile-context.cjs':{readPrivateJSON:async()=>null,writePrivateJSON:async(_path,row)=>saved.push(row)},
-  './mouse-665-windows-input.cjs':{createWindowsInput65:()=>({testClick})},
+  './mouse-665-windows-input.cjs':{createWindowsInput65:()=>({testClick,testPointer,testWelcomeClick})},
   './mouse-645-account-smoke.cjs':{...helper,postNativeClick:args=>helper.postNativeClick({...args,platform:'win32'})}
  },{console:{log:line=>{if(brokenOutput)throw Error('closed stdout');output.push(line);}},
-  setTimeout:fn=>{assert.equal(rendered,false,'no second poll or retry');rendered=true;queueMicrotask(fn);}});
+  setTimeout:fn=>{if(approach&&rendered)throw Error('bounded pending pointer');assert.equal(rendered,false,'no second poll or retry');rendered=true;queueMicrotask(fn);}});
  const run=()=>welcome({app:{isPackaged:true,getVersion:()=>'6.0.65'},gate,onboarding,profileContext:{base:env.MOUSE_TEST_PROFILE}});
- return {run,posts,output,saved,onboarding,previous};
+ return {run,posts,output,saved,onboarding,previous,moves,gated,view};
 }
+test('Tools requires a new real pointer arrival, then exactly one owned language click',async()=>{
+ for(const approach of ['same','away']){
+  const f=fixture({approach,pending:true});assert.equal(await f.run(),true);
+  assert.deepEqual(f.moves,approach==='same'?[[228,120],[232,120]]:[[232,120]]);
+  assert.deepEqual(f.gated,[[232,120]]);assert.equal(f.posts.length,3);assert.equal(f.view.listenerCount('pointermove'),0);
+ }
+});
+test('a foreign, untrusted, pressed or off-center arrival never arms a Tools click',async()=>{
+ for(const approach of ['foreign','untrusted','held','offset']){
+  const f=fixture({approach});await assert.rejects(f.run(),/bounded pending pointer/);
+  assert.equal(f.posts.length,0);assert.equal(f.gated.length,0);assert.equal(f.saved.length,0);
+  assert.equal(f.view.listenerCount('pointermove'),0);assert.equal(f.onboarding.onContinue,f.previous);
+ }
+});
 test('static, focused language controls do not receive a click until the initial locale render',async()=>{
  const f=fixture({pending:true});assert.equal(await f.run(),true);
  assert.deepEqual(f.posts,[232,432,632].map(x=>({x,y:120,rendered:true})));

@@ -619,6 +619,22 @@ def native_window_capture(api, request, gdi=None):
             "png": base64.b64encode(png).decode("ascii"), **({"fallback": fallback} if fallback is not None else {})}
 
 
+def require_welcome_target(api, point, pid, hwnd):
+    """One physical hit test at the actual down boundary, with no focus repair."""
+    api.GetForegroundWindow.argtypes, api.GetForegroundWindow.restype = [], wintypes.HWND
+    api.GetAncestor.argtypes, api.GetAncestor.restype = [wintypes.HWND, wintypes.UINT], wintypes.HWND
+    api.WindowFromPoint.argtypes, api.WindowFromPoint.restype = [wintypes.POINT], wintypes.HWND
+    api.GetAsyncKeyState.argtypes, api.GetAsyncKeyState.restype = [ctypes.c_int], wintypes.SHORT
+    owner = wintypes.DWORD()
+    hit = api.WindowFromPoint(point)
+    facts = {"hitRoot": bool(hit and api.GetAncestor(hit, 2) == hwnd),
+             "owner": bool(api.GetWindowThreadProcessId(hwnd, ctypes.byref(owner)) and owner.value == pid),
+             "buttonsUp": all(not api.GetAsyncKeyState(key) & 0x8000 for key in (1, 2, 4, 5, 6)),
+             "foreground": api.GetForegroundWindow() == hwnd}
+    if not all(facts.values()):
+        raise RuntimeError("MOUSE_665_WELCOME_REFUSED " + json.dumps(facts, separators=(",", ":")))
+
+
 def native_input(action: str, values: list[str]) -> None:
     if os.environ.get("CI") != "true" or not Path(os.environ.get("MOUSE_TEST_PROFILE", "")).is_absolute():
         raise RuntimeError("Native input requires an isolated CI profile")
@@ -674,10 +690,18 @@ def native_input(action: str, values: list[str]) -> None:
         if api.SendInput(1, ctypes.byref(value), ctypes.sizeof(Input)) != 1:
             raise RuntimeError("User32 SendInput failed: " + str(ctypes.get_last_error()))
 
-    if action in ("click", "right-click", "mouse"):
-        if len(values) != (3 if action == "mouse" else 2):
-            raise ValueError("Invalid native pointer arguments")
-        x, y = map(int, values[:2])
+    if action in ("click", "right-click", "mouse", "welcome-click"):
+        if action == "welcome-click":
+            if (len(values) != 4 or not all(re.fullmatch(r"0|-?[1-9][0-9]{0,9}", n) for n in values[:2])
+                    or not all(re.fullmatch(r"[1-9][0-9]{0,19}", n) for n in values[2:])):
+                raise ValueError("Invalid welcome pointer arguments")
+            x, y, pid, hwnd = map(int, values)
+            if not (-2**31 <= x < 2**31 and -2**31 <= y < 2**31 and pid < 2**32 and hwnd < 2**64):
+                raise ValueError("Invalid welcome pointer range")
+        else:
+            if len(values) != (3 if action == "mouse" else 2):
+                raise ValueError("Invalid native pointer arguments")
+            x, y = map(int, values[:2])
         if not api.SetCursorPos(x, y):
             raise RuntimeError("Cannot move native pointer")
         point = wintypes.POINT()
@@ -690,6 +714,8 @@ def native_input(action: str, values: list[str]) -> None:
             # SetCursorPos already emitted the native move.
             if phase != 1:
                 down, up = (0x0008, 0x0010) if action == "right-click" else (0x0002, 0x0004)
+                if action == "welcome-click" and phase == 0:
+                    require_welcome_target(api, point, pid, hwnd)
                 send(Input(type=0, mi=MouseInput(0, 0, 0, down if phase == 0 else up, 0, 0)))
                 time.sleep(0.015)
     elif action == "key":

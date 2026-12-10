@@ -192,3 +192,36 @@ test('modal capture shares the existing 3500ms deadline and never retries an exp
  const fixture=captureFixture(),original=fixture.globalCapture.acquire;fixture.globalCapture.acquire=async()=>{const value=await original();fixture.elapse(3501);return value;};
  await assert.rejects(captureModalClient(fixture.win,fixture.globalCapture,fixture.args),/deadline/);assert.equal(fixture.stats().acquisitions,1);
 });
+
+function restoredFixture(sequence,ms=100){
+ const {captureRestoredClient}=require('./mouse-665-windows-workspace-restore-smoke.cjs').helpers;
+ const f=captureFixture(),proof={},timeline=[],timeouts=[],{EventEmitter}=require('node:events');
+ const win=Object.assign(new EventEmitter(),f.win,{isFocused:()=>true,webContents:Object.assign(new EventEmitter(),f.win.webContents)});
+ function execFile(file,args,options,done){
+  assert.equal(args[1],'--input');assert.equal(args[2],'window-observe');assert.equal(options.env.MOUSE_664_WINDOWS_CAPTURE,'1');
+  const clientBounds={x:20,y:16,width:200,height:140};assert.deepEqual(JSON.parse(args[3]),{schema:1,pid,hwnd:mainHwnd,clientBounds});
+  const step=sequence.shift();assert.ok(step);timeline.push(step);timeouts.push(options.timeout);f.elapse(ms);
+  if(step==='overlap'||step==='error')return done({code:1},'',step==='overlap'?'RuntimeError: Visible window above Mouse overlaps the owned capture client\r\n':'unrelated error');
+  const value={schema:1,source:'User32 client geometry and bounded Z-order',dpiAwareness:'PER_MONITOR_AWARE_V2',ownershipChecks:2,elapsedMs:42,
+   state:{hwnd:mainHwnd,pid,foreground:mainHwnd,visible:true,minimized:false,cloaked:false,cloakedHresult:0,clientBounds},
+   zOrder:{limit:512,above:0,visibleAbove:0,cloakedAbove:0,overlapping:step==='invalid'?1:0,reachedOwner:true}};
+  done(null,'MOUSE_664_WINDOWS_WINDOW_OBSERVATION '+JSON.stringify(value)+'\nMOUSE_WINDOWS_INPUT_OK\n','');
+ }
+ const acquire=f.globalCapture.acquire;f.globalCapture.acquire=async()=>{timeline.push('screen');return acquire();};
+ const run=()=>captureRestoredClient(win,f.globalCapture,{...f.args,mainHwnd,proof,secretFree:async()=>{timeline.push('secrets');f.elapse(10);},execFile});
+ return {run,proof,timeline,timeouts,stats:f.stats};
+}
+test('restored A waits for a clear native client before its one secret-free capture with both ordinary observations',async()=>{
+ const f=restoredFixture(['overlap','clear','before','after']),shot=await f.run();
+ assert.deepEqual(f.timeline,['overlap','clear','secrets','before','screen','after']);
+ assert.deepEqual(f.timeouts,[3500,3400,3290,3190]);assert.equal(f.proof.overlaps,1);assert.equal(f.stats().acquisitions,1);
+ assert.equal(shot.window.before.zOrder.overlapping,0);assert.equal(shot.window.after.zOrder.overlapping,0);
+});
+test('restored A never accepts persistent overlap, malformed readiness, another error or an obscured frame',async()=>{
+ for(const [sequence,ms,pattern,frames] of [
+  [['overlap','overlap'],1750,/deadline/,0],[['error'],100,/unrelated error/,0],[['invalid'],100,/strictly equal/,0],
+  [['clear','overlap'],100,/overlaps the owned capture client/,0],[['clear','before','overlap'],100,/overlaps the owned capture client/,1]
+ ]){
+  const f=restoredFixture(sequence,ms);await assert.rejects(f.run(),pattern);assert.equal(f.stats().acquisitions,frames);assert.equal(sequence.length,0);
+ }
+});

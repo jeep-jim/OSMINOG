@@ -105,6 +105,71 @@ class Windows65WheelInput(unittest.TestCase):
 
 
 class Windows65RoomInput(unittest.TestCase):
+    def test_welcome_posts_one_pair_only_to_the_foreground_owner_at_the_exact_point(self):
+        spec = importlib.util.spec_from_file_location('welcome_retained', Path(__file__).with_name('mouse665-windows-retained.py'))
+        retained = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(retained)
+        hwnd = 2**54 + 13
+        args = ['-45', '90', '55', str(hwnd)]
+        for fault in (None, 'foreground', 'occluded', 'no-hit', 'wrong-pid', 'no-thread', 'pointer', 1, 2, 4, 5, 6):
+            api, events, stdout = Mock(), [], io.StringIO()
+
+            def cursor(pointer):
+                pointer._obj.x, pointer._obj.y = (-44 if fault == 'pointer' else -45), 90
+                return 1
+
+            def owner(handle, pointer):
+                self.assertEqual(handle, hwnd)
+                pointer._obj.value = 56 if fault == 'wrong-pid' else 55
+                return 0 if fault == 'no-thread' else 102
+
+            def hit(point):
+                self.assertEqual((point.x, point.y), (-45, 90))
+                events.append('hit')
+                return 0 if fault == 'no-hit' else 17
+
+            def send(count, pointer, size):
+                self.assertEqual((count, pointer._obj.type, size), (1, 0, ctypes.sizeof(pointer._obj)))
+                events.append(pointer._obj.mi.dwFlags)
+                return 1
+
+            api.SetCursorPos.side_effect = lambda x, y: events.append((x, y)) or 1
+            api.GetCursorPos.side_effect = cursor
+            api.GetWindowThreadProcessId.side_effect = owner
+            api.WindowFromPoint.side_effect = hit
+            api.GetAncestor.return_value = hwnd + int(fault == 'occluded')
+            api.GetAsyncKeyState.side_effect = lambda key: -32768 if fault == key else 1
+            api.GetForegroundWindow.side_effect = lambda: events.append('foreground') or hwnd + int(fault == 'foreground')
+            api.SendInput.side_effect = send
+            with (self.subTest(fault=fault),
+                  patch.dict(retained.os.environ, CI='true', MOUSE_TEST_PROFILE=str(Path(__file__).resolve().parent)),
+                  patch.object(retained.wintypes, 'LONG', ctypes.c_int32),
+                  patch.object(retained.wintypes, 'DWORD', ctypes.c_uint32),
+                  patch.object(retained, 'user32', return_value=api), patch('sys.stdout', stdout),
+                  patch.object(retained.time, 'sleep') as wait):
+                if fault is None:
+                    for bad in (args[:-1], [*args, '1'], [*args[:3], '0'], [*args[:3], str(2**64)],
+                                ['2147483648', *args[1:]], [*args[:2], '05', args[3]], [*args[:2], str(2**32), args[3]]):
+                        with self.assertRaises(ValueError):
+                            retained.native_input('welcome-click', bad)
+                    self.assertEqual(events, [])
+                    retained.native_input('welcome-click', args)
+                    self.assertEqual(events, [(-45, 90), 'hit', 'foreground', 2, 4])
+                    self.assertEqual([x.args for x in wait.call_args_list], [(0.015,), (0.015,)])
+                    api.GetAncestor.assert_called_once_with(17, 2)
+                    self.assertEqual(stdout.getvalue(), 'MOUSE_WINDOWS_INPUT_OK\n')
+                else:
+                    with self.assertRaises(RuntimeError) as failure:
+                        retained.native_input('welcome-click', args)
+                    self.assertEqual(api.SetCursorPos.call_count, 1)
+                    api.SendInput.assert_not_called()
+                    wait.assert_not_called()
+                    self.assertEqual(stdout.getvalue(), '')
+                    if fault != 'pointer':
+                        observed = retained.json.loads(str(failure.exception).split(' ', 1)[1])
+                        self.assertTrue(all(type(value) is bool for value in observed.values()))
+                        self.assertFalse(all(observed.values()))
+
     def test_installed_room_driver_posts_only_the_exact_new_tab_chord_and_releases_control(self):
         spec = importlib.util.spec_from_file_location('room_retained', Path(__file__).with_name('mouse665-windows-retained.py'))
         retained = importlib.util.module_from_spec(spec)

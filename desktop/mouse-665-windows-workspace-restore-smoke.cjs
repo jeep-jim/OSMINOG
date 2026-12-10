@@ -58,8 +58,16 @@ module.exports=async function restoreSmoke(ctx){
  const openAccount=async()=>{if(!await js('document.querySelector("#settings-dialog").open'))await click('#settings-button');await until(()=>js('!document.querySelector("#settings-profile-open").disabled'),'account available');if(!await js('MouseTest.settingsUI.account?.isOpen()===true'))await click('#settings-profile-open');await until(()=>js('MouseTest.settingsUI.account?.isOpen()===true&&document.querySelector("#mouse-account-notice").hidden'),'account pane ready');};
  const closeAccount=async()=>{if(await js('document.querySelector("#settings-dialog").open'))await click('#settings-dialog [data-close-dialog]');await until(()=>js('!document.querySelector("#settings-dialog").open'),'account closes');};
  const capture=async(name,dialog)=>{
-  assert.equal(await js('[...document.querySelectorAll("[data-account-secret]")].every(e=>!e.value)&&!document.querySelector("#mouse-recovery-key")?.textContent&&!document.querySelector(".password-revealed")'),true);
-  const owned=dialog?await captureModalClient(win,globalCapture,{observe:options=>dialogBridge.observe(options),expected:dialog,creation:observedProcess.creationTime100ns}):await require('./mouse-665-windows-window-capture.cjs').captureOwnClient(win,globalCapture);
+  const secretFree=async()=>assert.equal(await js('[...document.querySelectorAll("[data-account-secret]")].every(e=>!e.value)&&!document.querySelector("#mouse-recovery-key")?.textContent&&!document.querySelector(".password-revealed")'),true);
+  const {captureOwnClient}=require('./mouse-665-windows-window-capture.cjs');
+  let owned;
+  if(name==='a-restored'){
+   assert.equal(phase,'restored-a');assert.ok(!dialog);proof.restoreReadiness={};
+   owned=await captureRestoredClient(win,globalCapture,{mainHwnd,proof:proof.restoreReadiness,secretFree});
+  }else{
+   await secretFree();
+   owned=dialog?await captureModalClient(win,globalCapture,{observe:options=>dialogBridge.observe(options),expected:dialog,creation:observedProcess.creationTime100ns}):await captureOwnClient(win,globalCapture);
+  }
   const png=owned.png,file='workspace65-'+name+'.png';await fsp.writeFile(path.join(output,file),png,{flag:'wx',mode:0o600});
   const row={file,bytes:png.length,shellWebContentsId:win.webContents.id,sha256:sha(png),width:owned.width,height:owned.height,pid:process.pid,source:owned.source,backend:'desktopCapturer',contentBounds:owned.window.contentBounds,window:owned.window,secretFree:true,capturedAt:Date.now()};
   if(dialog){const file='workspace65-'+name+'-display.png';await fsp.writeFile(path.join(output,file),owned.displayPng,{flag:'wx',mode:0o600});row.displayCapture={file,bytes:owned.displayPng.length,sha256:sha(owned.displayPng),...owned.window.sourcePixelSize};}
@@ -136,7 +144,44 @@ module.exports=async function restoreSmoke(ctx){
   }
  }catch(error){completed=false;if(beforeQuit)app.removeListener('before-quit',beforeQuit);proof.failure={name:error.name,message:String(error.message).slice(0,1200)};proof.completedAt=Date.now();await save();await writePrivateJSON(path.join(output,prefix+'-failure.json'),{...base,error:proof.failure});throw error;}
 };
-module.exports.helpers={sameLive,fileFacts,syncJSON,assertDialogObservation,validateDialogClick,createNativeDialogBridge,readReceiptAtExit,captureModalClient};
+module.exports.helpers={sameLive,fileFacts,syncJSON,assertDialogObservation,validateDialogClick,createNativeDialogBridge,readReceiptAtExit,captureModalClient,captureRestoredClient};
+
+// The restored launch has no intervening UI. Its kernel acknowledgement and
+// the four live documents do not establish an unobstructed foreground client.
+// Wait passively before the single acquisition, sharing its existing deadline.
+async function captureRestoredClient(win,globalCapture,{mainHwnd,proof,secretFree,runtime=process,screen,nativeImage,execFile=require('node:child_process').execFile,now=()=>performance.now()}){
+ assert.equal(runtime.platform,'win32');assert.equal(runtime.arch,'x64');assert.equal(runtime.env.CI,'true');assert.ok(runtime.argv.includes('--mouse-665-owner-read'));
+ const python=runtime.env.MOUSE_WINDOWS_TEST_PYTHON,driver=runtime.env.MOUSE_WINDOWS_TEST_DRIVER;
+ assert.ok([python,driver,runtime.env.MOUSE_TEST_PROFILE].every(name=>path.win32.isAbsolute(name||'')));
+ const {validateObservation,captureOwnClient}=require('./mouse-665-windows-window-capture.cjs');
+ screen||=require('electron').screen;
+ const start=now(),deadline=start+3500,remaining=()=>{const budget=deadline-now();assert.ok(budget>0,'Restored client not clear within the original capture deadline');return budget;};
+ function bounds(){
+  assert.ok(!win.isDestroyed()&&!win.webContents.isDestroyed()&&win.isVisible()&&!win.isMinimized()&&win.isFocused());
+  assert.equal(win.getNativeWindowHandle().readBigUInt64LE().toString(),mainHwnd);
+  return rectangle(screen.dipToScreenRect(win,win.getContentBounds()),true);
+ }
+ const request={schema:1,pid:runtime.pid,hwnd:mainHwnd,clientBounds:bounds()};
+ Object.assign(proof,{attempts:0,overlaps:0,budgetMs:3500});
+ for(;;){
+  const budget=remaining();proof.attempts++;
+  const response=await new Promise((resolve,reject)=>execFile(python,[driver,'--input','window-observe',JSON.stringify(request)],
+   {env:{...runtime.env,MOUSE_664_WINDOWS_CAPTURE:'1'},encoding:'utf8',windowsHide:true,timeout:Math.ceil(budget),maxBuffer:65536},(error,stdout,stderr)=>{
+    if(!error)return resolve(String(stdout));
+    // Only the exact passive Z-order condition can be pending. A failed
+    // capture, lost owner, driver error or another refusal is never retried.
+    if(error.code===1&&!error.killed&&!stdout&&String(stderr).trimEnd().split(/\r?\n/).at(-1)==='RuntimeError: Visible window above Mouse overlaps the owned capture client')return resolve(null);
+    reject(Error('Restored client observation failed: '+(stderr||error.message)));
+   }));
+  remaining();assert.deepEqual(bounds(),request.clientBounds);
+  if(response===null){proof.overlaps++;continue;}
+  const lines=String(response).trim().split(/\r?\n/),marker='MOUSE_664_WINDOWS_WINDOW_OBSERVATION ';
+  assert.equal(lines.length,2);assert.equal(lines[1],'MOUSE_WINDOWS_INPUT_OK');assert.ok(lines[0].startsWith(marker));
+  proof.clear=validateObservation(JSON.parse(lines[0].slice(marker.length)),{pid:request.pid,hwnd:mainHwnd,physicalBounds:request.clientBounds});
+  proof.elapsedMs=now()-start;remaining();await secretFree();assert.deepEqual(bounds(),request.clientBounds);
+  return captureOwnClient(win,globalCapture,{runtime,screen,nativeImage,execFile,now,timeoutMs:remaining()});
+ }
+}
 
 const DIALOG_SOURCE='User32 owned restore dialog',DIALOG_CLICK_SOURCE='User32 SendInput native dialog';
 const MODAL_CAPTURE_SOURCE='Windows desktopCapturer owned modal screen crop';

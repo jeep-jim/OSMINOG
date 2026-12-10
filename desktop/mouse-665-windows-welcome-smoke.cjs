@@ -49,13 +49,41 @@ module.exports=async function welcome({app,gate,onboarding,profileContext}){
   assert.deepEqual(row.clientPoint,presentation.point);
  };
  const nativeInput=process.platform==='win32'?require('./mouse-665-windows-input.cjs').createWindowsInput65():require('./mouse-native-menu.node');
- const click=selector=>helper.postNativeClick({selector,win:gate,nativeInput,js,until,ledger:report.nativeInputs,
+ // The first action in Tools follows the shutdown of the Connections UI.
+ // Verify a real pointer transition at the rounded point before a single click.
+ async function acquireLanguage(){
+  const {contentBounds:b,zoom}=presentation.native,p=presentation.point;
+  const x=Math.round(b.x+p.x*zoom),y=Math.round(b.y+p.y*zoom);
+  const move=(x,y)=>{const sent=nativeInput.testPointer(x,y);assert.equal(sent.warpResult,0);assert.equal(sent.postAccess,true);};
+  const cursor=require('electron').screen.getCursorScreenPoint();
+  if(cursor.x===x&&cursor.y===y)move(x-4,y);
+  const observe=(selector,x,y,tolerance)=>{
+   const target=document.querySelector(selector);
+   let reached=false;
+   function record(event){
+    if(event.isTrusted===true&&event.pointerType==='mouse'&&event.buttons===0&&target?.contains(event.target)
+      &&Math.abs(event.clientX-x)<=tolerance&&Math.abs(event.clientY-y)<=tolerance)reached=true;
+   }
+   addEventListener('pointermove',record,true);
+   globalThis.__mouse665Approach={read:()=>reached&&document.hasFocus()&&document.querySelector(selector)===target,
+    stop:()=>{removeEventListener('pointermove',record,true);delete globalThis.__mouse665Approach;}};
+  };
+  await js('('+observe.toString()+')(...'+JSON.stringify([language,(x-b.x)/zoom,(y-b.y)/zoom,1/zoom])+')');
+  try{
+   move(x,y);
+   await until(async()=>focused()&&await js('__mouse665Approach.read()'),'trusted Windows pointer at welcome language');
+  }finally{await js('__mouse665Approach.stop()');}
+ }
+ const toolsWelcome=process.argv.includes('--mouse-windows-smoke')&&path.basename(process.env.MOUSE_664_WINDOWS_CONFIG||'')==='tools-fixture.json';
+ const languageInput=toolsWelcome?{...nativeInput,testClick:(x,y)=>nativeInput.testWelcomeClick(gate,x,y)}:nativeInput;
+ const click=selector=>helper.postNativeClick({selector,win:gate,nativeInput:selector===language?languageInput:nativeInput,js,until,ledger:report.nativeInputs,
   beforePost:selector===language?beforeLanguagePost:undefined});
  let release,reject,entered=null;const permit=new Promise((resolve,fail)=>{release=resolve;reject=fail;});permit.catch(()=>{});
  const previous=onboarding.onContinue;
  onboarding.onContinue=async value=>{entered=value;await permit;return previous(value);};
  try{
   await until(ready,'focused welcome');
+  if(toolsWelcome&&!before.languageChosen)await acquireLanguage();
   await js('('+require('./mouse-633-smoke-helpers.cjs').installInputProbe.toString()+')()');
   if(!before.languageChosen){await click(language);await click('[data-ob="language-next"]');await until(async()=>onboarding.state().languageChosen&&onboarding.state().locale==='ru'&&await js('!document.querySelector("[data-page=account]").hidden'),'persisted language and account page');}
   await click('[data-ob="dismiss"]');await until(()=>entered?.reason==='dismiss','ordinary welcome close');
@@ -71,6 +99,7 @@ module.exports=async function welcome({app,gate,onboarding,profileContext}){
    const row=report.nativeInputs.at(-1),delivery=row?.delivery,events=delivery?.afterDOM?.events;
    const flag=value=>typeof value==='boolean'?value:null;
    console.log('MOUSE_665_WINDOWS_WELCOME_FAILURE '+JSON.stringify({inputs:report.nativeInputs.length,
+    nativeKinds:['mouseMove','mouseDown','mouseUp','mouseEnter','mouseLeave'].map(kind=>delivery?.nativeEvents?.some(e=>e.type===kind)===true),
     languagePresented:!!presentation,posted:flag(row?.posted),nativeEvents:delivery?.nativeEvents?.length??null,
     windowFocused:flag(delivery?.afterNative?.windowFocused),documentFocused:flag(delivery?.afterDOM?.state?.focused),
     targetCurrent:flag(delivery?.afterDOM?.state?.targetCurrent),
