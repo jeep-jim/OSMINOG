@@ -15,7 +15,7 @@ import org.junit.rules.TemporaryFolder
 
 class HomeRendererStartupConfigTest {
     @get:Rule val temporary = TemporaryFolder()
-    private val expected = "prefs:\n  gfx.webrender.software: true\n  gfx.webrender.software.opengl: false\n".toByteArray(Charsets.UTF_8)
+    private val expected = "prefs:\n  gfx.webrender.software: true\n  gfx.webrender.software.opengl: true\n".toByteArray(Charsets.UTF_8)
     private val fileName = "mouse-gecko-swgl-v1.yaml"
 
     @Test fun onlyExactEmulatorHardwareMayTouchConfigurationStorage() {
@@ -43,8 +43,8 @@ class HomeRendererStartupConfigTest {
             assertArrayEquals(expected, file.readBytes())
             assertEquals(setOf(PosixFilePermission.OWNER_READ), Files.getPosixFilePermissions(file.toPath()))
             assertEquals(listOf(fileName), directory.listFiles().orEmpty().map { it.name })
-            assertEquals("software-webrender-native-window", result.metadata.requestedMode)
-            assertEquals("software-webrender-native-window", result.metadata.configuredMode)
+            assertEquals("software-webrender-opengl", result.metadata.requestedMode)
+            assertEquals("software-webrender-opengl", result.metadata.configuredMode)
             assertTrue(result.metadata.configurationAvailable)
             assertEquals(expected.size, result.metadata.configBytes)
             assertEquals(MessageDigest.getInstance("SHA-256").digest(expected).joinToString("") { "%02x".format(it) }, result.metadata.configSha256)
@@ -118,7 +118,7 @@ class HomeRendererStartupConfigTest {
 
     private fun assertDefaultFallback(result: HomeRendererStartupConfig.Prepared) {
         assertNull(result.configFilePath)
-        assertEquals("software-webrender-native-window", result.metadata.requestedMode)
+        assertEquals("software-webrender-opengl", result.metadata.requestedMode)
         assertEquals("default", result.metadata.configuredMode)
         assertFalse(result.metadata.configurationAvailable)
         assertNull(result.metadata.configSha256)

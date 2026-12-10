@@ -119,6 +119,7 @@ import org.mozilla.geckoview.GeckoSession
 
 @Composable internal fun ProtectionPanel(activity: MainActivity) {
     val s = activity.home
+    val currentUrl = s.current?.url.orEmpty()
     Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState())) {
         ToggleRow(s.text("Блокировать рекламу и трекеры", "Block ads and trackers"), s.blockAds,
             "filter_enabled", enabled = !s.privateMode) {
@@ -126,6 +127,11 @@ import org.mozilla.geckoview.GeckoSession
         }
         Text(s.text("Исключение для текущего сайта — в сведениях о странице.",
             "Change protection for the current site in page information."),
+            Modifier.padding(horizontal = 12.dp, vertical = 8.dp), style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant)
+        if (s.blockAds && activity.controller.filter.isSiteExcluded(currentUrl)) Text(
+            s.text("Для ${HomeUrls.host(currentUrl)} защита выключена: сайт добавлен в исключения.",
+                "Protection is off for ${HomeUrls.host(currentUrl)}: this site is excluded."),
             Modifier.padding(horizontal = 12.dp, vertical = 8.dp), style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant)
         if (s.privateMode) Text(s.text("Общие настройки защиты меняются в обычном окне.",
@@ -391,9 +397,10 @@ import org.mozilla.geckoview.GeckoSession
     }
 }
 
-@Composable internal fun SitePanel(activity: MainActivity, done: () -> Unit) {
+@Composable internal fun SitePanel(activity: MainActivity, openProtection: () -> Unit, done: () -> Unit) {
     val s = activity.home; val c = activity.controller; val url = s.current?.url.orEmpty(); val origin = HomeUrls.origin(url)
-    var excluded by remember(url) { mutableStateOf(c.filter.isSiteExcluded(url)) }
+    var excluded by remember(s.profileKey, url) { mutableStateOf(c.filter.isSiteExcluded(url)) }
+    val globalEnabled = s.blockAds
     if (origin == null) { Text(s.text("Открой сайт через строку поиска и адреса снизу.", "Open a website using the address and search field below."), Modifier.padding(vertical = 16.dp)); return }
     Column(Modifier.fillMaxWidth()) {
         Text(origin, Modifier.padding(vertical = 10.dp), fontWeight = FontWeight.SemiBold)
@@ -402,7 +409,8 @@ import org.mozilla.geckoview.GeckoSession
             Text(if (c.currentStatus.secure) s.text("Защищённое соединение", "Secure connection") else s.text("Соединение не защищено", "Connection is not secure"), fontSize = 13.sp)
         }
         Spacer(Modifier.height(14.dp))
-        if (!s.privateMode) ToggleRow(s.text("Защита от рекламы на этом сайте", "Ad protection on this site"), !excluded, "site_filter") { enabled ->
+        if (!s.privateMode) ToggleRow(s.text("Защита от рекламы на этом сайте", "Ad protection on this site"),
+            globalEnabled && !excluded, "site_filter", enabled = globalEnabled) { enabled ->
             excluded = !enabled
             c.filter.setSiteExcluded(url, excluded).accept({ if (s.current?.url == url) c.reload() }, {
                 excluded = c.filter.isSiteExcluded(url)
@@ -410,7 +418,15 @@ import org.mozilla.geckoview.GeckoSession
             })
         }
         else Text(s.text("Настройки защиты сайта можно менять в обычном окне.", "Site protection settings can be changed in a normal window."), fontSize = 13.sp)
-        Text(if (!c.filter.isEnabled) s.text("Общая защита выключена в настройках.", "Global protection is disabled in Settings.") else c.filter.status(), color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 12.sp)
+        Text(when {
+            !globalEnabled -> s.text("Общая защита выключена. Включи её в настройках защиты.",
+                "Global protection is off. Turn it on in protection settings.")
+            excluded -> s.text("На этом сайте защита выключена: сайт добавлен в исключения.",
+                "Protection is off on this site: it is excluded.")
+            else -> c.filter.status()
+        }, color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 12.sp)
+        if (!globalEnabled) MenuAction(Icons.Outlined.Shield, s.text("Настройки защиты", "Protection settings"),
+            "site_protection_settings", openProtection)
         if (!s.privateMode) MenuAction(Icons.Outlined.BookmarkAdd, s.text("В избранное", "Add bookmark"), "add_bookmark") { s.current?.let { s.bookmark(it.url, it.title.ifBlank { HomeUrls.host(it.url) }) }; done() }
     }
 }

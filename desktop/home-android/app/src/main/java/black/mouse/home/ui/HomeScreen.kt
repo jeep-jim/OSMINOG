@@ -241,7 +241,8 @@ enum class HomePanel { NONE, MENU, ROOMS, WINDOWS, OVERFLOW, SETTINGS, BOOKMARKS
                             HomePanel.PASSWORDS -> PasswordsPanel(activity)
                             HomePanel.SYNC -> SyncPanel(activity)
                             HomePanel.DOWNLOADS -> DownloadsPanel(activity)
-                            HomePanel.SITE -> SitePanel(activity) { closePanel() }
+                            HomePanel.SITE -> SitePanel(activity,
+                                openProtection = { openPanel(HomePanel.PROTECTION, nested = true) }) { closePanel() }
                             HomePanel.CUSTOMIZE -> CustomizePanel(activity)
                             HomePanel.APPS -> AppsPanel(activity) { closePanel() }
                             else -> Unit
@@ -321,9 +322,8 @@ enum class HomePanel { NONE, MENU, ROOMS, WINDOWS, OVERFLOW, SETTINGS, BOOKMARKS
         }
     }.clearAndSetSemantics { }
     HomeGlassBackground(homeBackdrop(s), Modifier.fillMaxSize()) {
-        // Keep the same native Surface for every session and return from Home.
-        // Gecko161 SWGL retains its first native window even after a display
-        // transfer, so removing this AndroidView would strand the document.
+        // Keep one attached page host across Home and retained-session handoffs.
+        // Gecko owns the Surface lifecycle; Home only covers the inactive page.
         Column(Modifier.fillMaxSize().background(topColor).imePadding()
                 .windowInsetsPadding(WindowInsets.systemBars.union(WindowInsets.displayCutout).only(WindowInsetsSides.Horizontal))
                 .then(if (overview) Modifier.clearAndSetSemantics { } else Modifier)) {

@@ -113,6 +113,25 @@ class HomeFilter64NativeTest {
         await("The settings panel must close") { device.findObject(By.pkg(context.packageName).res("home_sheet")) == null }
     }
 
+    private fun verifySiteProtectionControls(globalEnabled: Boolean, blocks: Boolean) {
+        click("home_page_menu")
+        click("site_info")
+        assertEquals("The site switch must show effective protection, including the global setting",
+            blocks, node("site_filter").isChecked)
+        assertEquals("A site exception cannot override disabled global protection",
+            globalEnabled, node("site_filter").isEnabled)
+        if (!globalEnabled) {
+            click("site_protection_settings")
+            assertFalse("The direct route must open the same disabled global setting", node("filter_enabled").isChecked)
+            click("panel_back")
+            assertFalse("Back must restore the disabled site switch", node("site_filter").isChecked)
+        }
+        click("panel_close")
+        await("The site panel must close without changing protection") {
+            device.findObject(By.pkg(context.packageName).res("home_sheet")) == null
+        }
+    }
+
     @Test fun nativeNetworkFilterPreservesLocalPolicy() {
         check(BuildConfig.DEBUG) { "This fixture runs only in the isolated debug app" }
         context.startActivity(Intent(context, MainActivity::class.java)
@@ -193,6 +212,12 @@ class HomeFilter64NativeTest {
                             assertTrue("Disabled/excluded $key must reach the server: $phase", hits.getInt(key) > 0)
                             assertEquals("Allowed $key must complete: $phase", if (key == "adScript") "load" else "loadedmetadata", events.getString(key))
                         }
+                    }
+                    if (index == 0 && name in listOf("enabled", "disabled", "exception")) {
+                        // The user's report exposed contradictory switches. Read
+                        // the actual site controls for the policy just exercised,
+                        // without changing or republishing that policy.
+                        verifySiteProtectionControls(isEnabled, blocks)
                     }
                     result.put("settled", true)
                 }

@@ -13,14 +13,14 @@ import java.nio.file.attribute.PosixFilePermission
 import java.security.MessageDigest
 
 /** Fixed startup input for the software-rendered Android emulator compatibility path.
- * It requests Gecko's software rasterizer with native-window presentation.
+ * It requests Gecko's software rasterizer with Android OpenGL presentation.
  * The metadata describes the input passed to Gecko, never proof of the active backend.
  */
 internal object HomeRendererStartupConfig {
     const val DEFAULT_MODE = "default"
-    const val SOFTWARE_MODE = "software-webrender-native-window"
+    const val SOFTWARE_MODE = "software-webrender-opengl"
     private const val FILE_NAME = "mouse-gecko-swgl-v1.yaml"
-    private val CONTENT = "prefs:\n  gfx.webrender.software: true\n  gfx.webrender.software.opengl: false\n".toByteArray(Charsets.UTF_8)
+    private val CONTENT = "prefs:\n  gfx.webrender.software: true\n  gfx.webrender.software.opengl: true\n".toByteArray(Charsets.UTF_8)
     private val OWNER_READ = setOf(PosixFilePermission.OWNER_READ)
     private val OWNER_READ_WRITE = OWNER_READ + PosixFilePermission.OWNER_WRITE
 
