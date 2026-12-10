@@ -250,7 +250,7 @@ function documentsForegroundFixture(source,{automatic=false,rendererError=null}=
  return{state,events,report,win,run:()=>context.run(),flush,async tick(){assert.ok(timers.length,'The actual existing until must be waiting');const {fn,ms}=timers.shift();state.time+=ms;fn();await flush();}};
 }
 test('Mac65 document restore waits for actual foreground and visible shell before its original room switch',async()=>{
- const source=fsSync.readFileSync('mouse-665-documents-smoke.cjs','utf8'),f=documentsForegroundFixture(source),pending=f.run();
+ const source=fsSync.readFileSync(path.join(__dirname,'mouse-665-documents-smoke.cjs'),'utf8'),f=documentsForegroundFixture(source),pending=f.run();
  await f.flush();assert.equal(f.events.includes('switch'),false,'A focus request alone must not start the actual room switch');assert.equal(f.events.includes('shell-focus'),false);
  f.state.windowFocused=true;await f.tick();assert.equal(f.events.filter(x=>x==='shell-focus').length,1);assert.equal(f.events.includes('switch'),false,'A foreground native window does not replace actual renderer visibility');
  f.state.visibility='visible';await f.tick();await pending;
@@ -258,18 +258,18 @@ test('Mac65 document restore waits for actual foreground and visible shell befor
  const proof=f.report.foreground[0];assert.equal(proof.ready,true);assert.equal(proof.before.native.windowFocused,false);assert.equal(proof.first.shell.visibility,'hidden');assert.equal(proof.last.native.windowFocused,true);assert.equal(proof.last.shell.visibility,'visible');assert.equal(proof.last.shell.hasFocus,false,'Keyboard focus is diagnostic, not a replacement for actual visible foreground');assert.equal(proof.last.native.shellBackgroundThrottling,true,'The fixture does not alter the production throttle policy');
 });
 test('Mac65 foreground proof rechecks native focus after the awaited renderer observation',async()=>{
- const source=fsSync.readFileSync('mouse-665-documents-smoke.cjs','utf8'),f=documentsForegroundFixture(source);f.state.windowFocused=true;f.state.visibility='visible';f.state.loseFocusDuringRead=true;
+ const source=fsSync.readFileSync(path.join(__dirname,'mouse-665-documents-smoke.cjs'),'utf8'),f=documentsForegroundFixture(source);f.state.windowFocused=true;f.state.visibility='visible';f.state.loseFocusDuringRead=true;
  const pending=f.run();await f.flush();assert.equal(f.events.includes('switch'),false);assert.equal(f.report.foreground[0].last.beforeShell.windowFocused,true);assert.equal(f.report.foreground[0].last.native.windowFocused,false);assert.equal(f.report.foreground[0].ready,false);
  f.state.windowFocused=true;await f.tick();await pending;assert.equal(f.events.filter(x=>x==='shell-focus').length,1);assert.equal(f.events.filter(x=>x==='switch').length,1);
 });
 test('Mac65 document foreground uses the existing deadline and refuses a window that never becomes focused',async()=>{
- const source=fsSync.readFileSync('mouse-665-documents-smoke.cjs','utf8'),f=documentsForegroundFixture(source,{automatic:true});f.state.visibility='visible';
+ const source=fsSync.readFileSync(path.join(__dirname,'mouse-665-documents-smoke.cjs'),'utf8'),f=documentsForegroundFixture(source,{automatic:true});f.state.visibility='visible';
  await assert.rejects(f.run(),/Mac62 documents timeout: foreground Mouse shell after Finder/);
  assert.equal(f.state.time,18000);assert.equal(f.events.includes('switch'),false);assert.equal(f.events.includes('shell-focus'),false);assert.equal(f.events.filter(x=>x==='activate').length,1);
  const proof=f.report.foreground[0];assert.equal(proof.ready,false);assert.equal(proof.last.native.windowFocused,false);assert.match(proof.error.message,/foreground Mouse shell after Finder/);
 });
 test('Mac65 document foreground propagates the original renderer rejection and records measured slide state',async()=>{
- const source=fsSync.readFileSync('mouse-665-documents-smoke.cjs','utf8'),error=Error('Original foreground renderer rejection'),f=documentsForegroundFixture(source,{rendererError:error});f.state.windowFocused=true;f.state.visibility='visible';
+ const source=fsSync.readFileSync(path.join(__dirname,'mouse-665-documents-smoke.cjs'),'utf8'),error=Error('Original foreground renderer rejection'),f=documentsForegroundFixture(source,{rendererError:error});f.state.windowFocused=true;f.state.visibility='visible';
  await assert.rejects(f.run(),actual=>actual===error);assert.equal(f.events.includes('switch'),false);assert.equal(f.events.filter(x=>x==='activate').length,1);assert.equal(f.report.foreground[0].error.message,error.message);
  const {readDocumentsForeground}=require('./mouse-665-documents-smoke.cjs').fixtures,slide={strategy:'live',phase:'failed',presented:false,totalDurationMs:1658,error:'original two-frame refusal',unrelated:'excluded'};
  const value=vm.runInNewContext('('+readDocumentsForeground.toString()+')()',{document:{visibilityState:'hidden',hasFocus:()=>false,documentElement:{dataset:{mouseReady:'true'}}},MouseDesktopSlide:{last:slide}});
