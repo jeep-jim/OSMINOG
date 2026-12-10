@@ -701,3 +701,7 @@ Genuine inactive Windows join 76e93b039fe1082f64fc54318eb95837ec055963 tree 11c1
 ## Windows grid return verified; next isolated input correction
 
 [48510405507/1](https://github.com/jeep-jim/OSMINOG/actions/runs/48510405507) FAILED later. Artifact 16386865568 (13865892 B SHA256 3b86e3b84a4b275b68112323ff57fe2565a8cad18727fb250695c5b10528dd56, 112 CRC-safe files): growth-1 placed p1, client PNG 1200×820 SHA 0bbdb0171ab20cbb155fdbcb95389c6b6418233d593ddeb62e0f1387619b8d7f, zero overlap on both observations. growth-2 ledger CTRL+T posted=false, no event or menu. retained.py:696–699 omits T and CTRL+T, fails before SendInput (log 818). Sole author adding only these to the test driver on a0b3 with regression. Keep 76e93b03 inactive, reuse its 637 correction with the new parent. No change to product planned.
+
+## Windows source preparation over verified Ctrl+T adapter
+
+Publication root verified 33ebb2dbc2a8d76b541f4619d18e6ca16240a5af, only T=0x54 and CTRL+T added to retained 665 map/chord pair; the single canonical installed diagnostic on this parent is approved under its current sole owner. All other reviewed callers are covered, no expansion of 664 warranted. Inactive b78caac19e92f71d448a80d4452b2e9e7f12f1d6 tree 82bf04515e0b35ba03bbb6f05ad5093795faf5b3 parents [33ebb2db,765d3559] includes all 19 previous integration files unchanged (including the two recovered 637 fixture bindings). Receipt a6a411478bcafc5abe346084b59ca00e180fde14. Await full installed diagnostic and original disposition. Mac57 step18 in progress. No desktop65 publication yet.
