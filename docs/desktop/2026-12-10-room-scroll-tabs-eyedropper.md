@@ -240,3 +240,9 @@ ZIP 16410371464 диагностики №38, SHA-256 d19e2007ed26fdcb5172dc89bc
 ### Windows №45 — единственный актуальный кандидат
 
 [026aeeadc306a59e3f7e7cd6dbccdd0e90c85679](https://github.com/jeep-jim/OSMINOG/commit/026aeeadc306a59e3f7e7cd6dbccdd0e90c85679) на 449b7f2b. [Полный 48577417391](https://github.com/jeep-jim/OSMINOG/actions/runs/48577417391), [диагностика 48577417121](https://github.com/jeep-jim/OSMINOG/actions/runs/48577417121) owner, connections→tools на отдельных установках. Сверены все 11 файлов, 67 тестов Node, 13 Python. Для выпуска обязательны четыре успешных задания одного запуска, далее R/P/Q/T и Mac66. Координатор ведёт обе проверки, скачивает журналы и архивы при сбоях; не дублировать и не выпускать предшественников.
+
+### Windows №46 — единственный актуальный кандидат
+
+[Сервисы в №45](https://github.com/jeep-jim/OSMINOG/actions/runs/48577417391/job/149261584205): три измерения одного хоста, HTTPS и STUN timeout. SHA256 исходного лога 6d0cba84e8e0aa3d5078ef6dfa86b0495adff0210257b86961cd029532d1d5b3. [Диагностика №45](https://github.com/jeep-jim/OSMINOG/actions/runs/48577417121/job/149263801381) прошла приветствие после Connections; далее timeout палитры, ZIP 16421226418 sha256 f93df5e456454ddaf9d8b5f2c1ba74cc02f3445deef6035dece2f198fa4fa6a4.
+
+[e11afd915b69bd8512751bc4e7f4939ae6f9e2dd](https://github.com/jeep-jim/OSMINOG/commit/e11afd915b69bd8512751bc4e7f4939ae6f9e2dd) на 026aeead, только постоянная проверка отказа при перекрытии даже при недоступности метаданных, 8/8 локально. [Полный запуск 48578643443](https://github.com/jeep-jim/OSMINOG/actions/runs/48578643443), включая новую проверку сервисов с прежними требованиями. Сопровождение и логи у координатора, продолжение по результатам, не дублировать. Выпуск только после 4/4, R/P/Q/T до Mac66.
