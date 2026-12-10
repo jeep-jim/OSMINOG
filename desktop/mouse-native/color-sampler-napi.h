@@ -25,7 +25,7 @@ static void mouseColorResult(napi_env env,napi_value,void* context,void* raw){
  delete sample;
 }
 static napi_value pickColor(napi_env env,napi_callback_info){
- if(!NSThread.isMainThread||!mouseWindow||!mouseWindow.keyWindow||!NSApp.active||mouseActiveColorSampler){
+ if(!NSThread.isMainThread||!mouseWindow||!mouseWindow.keyWindow||!NSApp.active||mouseColorSamplerActive){
   napi_throw_error(env,nullptr,"Пипетка доступна в активном окне Mouse");return nullptr;
  }
  auto request=std::make_shared<MouseColorRequest>();napi_value promise,name;
@@ -39,7 +39,7 @@ static napi_value pickColor(napi_env env,napi_callback_info){
   [](napi_env,void* data,void*){delete static_cast<std::shared_ptr<MouseColorRequest>*>(data);},
   request.get(),mouseColorResult,&completion)!=napi_ok){delete owner;napi_throw_error(env,nullptr,"Не удалось открыть пипетку");return nullptr;}
  bool reusedInstance=false;
- __block NSColorSampler* sampler=mouseColorSamplerForWindow(mouseWindow,reusedInstance);mouseActiveColorSampler=sampler;mouseColorSamplerActive=YES;
+ NSColorSampler* sampler=mouseColorSamplerForWindow(mouseWindow,reusedInstance);mouseActiveColorSampler=sampler;mouseColorSamplerActive=YES;
  const uint64_t serial=++mouseColorSamplerRequestSerial;mouseColorSamplerDisposition="pending";
  const bool observeLifetime=colorSamplerLifetimeProbeAllowed();
  if(observeLifetime){
@@ -47,18 +47,15 @@ static napi_value pickColor(napi_env env,napi_callback_info){
   mouseColorSamplerLifetime.instanceSerial=mouseColorSamplerCacheObservation.instanceSerial;
   mouseColorSamplerLifetime.ownerWindowNumber=mouseColorSamplerCacheObservation.ownerWindowNumber;mouseColorSamplerLifetime.reusedInstance=reusedInstance;
  }
- // Keep the request and sampler alive through AppKit's callback return. The
- // next main-queue turn releases request ownership and only then queues JS
- // delivery. Only a successful selection keeps the separate window cache.
- // This ordering does not claim that the system's visible loupe has vanished.
+ // Keep the request alive through AppKit's callback return and preserve the
+ // existing next-main-queue JS delivery. The sampler is only a local owner:
+ // neither this completion block nor the selection handler captures it.
+ // This follows public NSColorSampler use; callback completion is still not
+ // evidence that the system's visible loupe has vanished.
  void(^finish)(MouseColorSample*)=^(MouseColorSample* sample){
   if(request->finishScheduled){delete sample;return;}request->finishScheduled=true;
   dispatch_async(dispatch_get_main_queue(),^{
-   // A cancelled or failed interaction must not retain its instance for reuse.
-   // Never clear a cache that has since been rebound to another sampler.
-   if((sample->cancelled||sample->failed)&&mouseCachedColorSampler==sampler)clearMouseColorSamplerCache(sample->failed?"request-failed":"request-cancelled");
-   if(mouseActiveColorSampler==sampler){mouseActiveColorSampler=nil;mouseColorSamplerActive=NO;}
-   sampler=nil; // Break callback ownership only after its AppKit invocation returned.
+   if(mouseColorSamplerRequestSerial==serial){mouseActiveColorSampler=nil;mouseColorSamplerActive=NO;}
    if(observeLifetime&&mouseColorSamplerLifetime.requestSerial==serial)mouseColorSamplerLifetime.releaseTurnReached=true;
    if(observeLifetime)noteMouseSamplerEscapePhase(serial,2);
    mouseColorSamplerCompletedSerial=serial;mouseColorSamplerDisposition=sample->failed?"error":sample->cancelled?"cancelled":"selected";
@@ -86,6 +83,11 @@ static napi_value pickColor(napi_env env,napi_callback_info){
   }];
  }@catch(NSException* exception){
   (void)exception;auto* sample=new MouseColorSample();sample->failed=true;finish(sample);
+ }@finally{
+  // Release only our invocation's owners, also if show throws. A rebound
+  // window's distinct sampler must survive this original invocation's return.
+  if(mouseCachedColorSampler==sampler)clearMouseColorSamplerCache("show-returned");
+  sampler=nil;
  }
  return promise;
 }

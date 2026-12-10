@@ -22,7 +22,9 @@ static bool mouseSamplerEscapeRecordingActive();
 static __weak NSWindow* mouseWindow=nil;
 static NSMutableArray* observers;
 static BOOL hasSaved=NO,menuHeld=NO;
-static NSColorSampler* mouseActiveColorSampler=nil;
+// AppKit owns the asynchronous sampler after show returns. This weak identity
+// is diagnostic; the pending boolean, not object lifetime, gates another request.
+static __weak NSColorSampler* mouseActiveColorSampler=nil;
 static BOOL mouseColorSamplerActive=NO;
 static uint64_t mouseColorSamplerRequestSerial=0,mouseColorSamplerCompletedSerial=0;
 static const char* mouseColorSamplerDisposition="none";
@@ -35,9 +37,9 @@ struct MouseColorSamplerLifetime {
  uint64_t instanceSerial=0;NSInteger ownerWindowNumber=0;bool reusedInstance=false;
 };
 static MouseColorSamplerLifetime mouseColorSamplerLifetime;
-// One reusable sampler belongs to the installed window. The weak window does
-// not keep a closed window alive; the active request retains its own sampler
-// until the existing completion turn, even if this cache is released first.
+// Associate allocation with the installed window only through show invocation.
+// pickColor clears this matching temporary cache when show returns or throws;
+// neither it nor the callback retains a sampler across asynchronous sampling.
 static NSColorSampler* mouseCachedColorSampler=nil;
 static __weak NSWindow* mouseColorSamplerCacheWindow=nil;
 struct MouseColorSamplerCacheObservation {
