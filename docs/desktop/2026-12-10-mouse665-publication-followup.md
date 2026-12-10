@@ -1,6 +1,6 @@
 # Mouse65: actual publication follow-up, 10 December 2026
 
-Mac65 and Windows65 are not yet published. This note records actual failures and separately labelled diagnostic work. Existing account, profile, capture-ownership and publication gates remain required.
+**Current status and superseding release notes: [desktop release ledger](2026-12-10-room-scroll-tabs-eyedropper.md).** Mac65 was [published and verified](https://github.com/jeep-jim/OSMINOG-Releases/actions/runs/48516148711). The dated entries below are historical: a later failure, handoff or superseding commit overrides an earlier ACTIVE entry. This note records actual failures and separately labelled diagnostic work. Existing account, profile, capture-ownership and publication gates remain required.
 
 ## Mac Source 50 and publisher
 
@@ -798,3 +798,10 @@ Parent 1035fdeeea4610b86bcb10a9b95f14b8c9c0858b (real Mac57 ancestor) → 22fb85
 Publication root: R repo branch mouse/prepare65-windows-neutral-reviews at 5a963da0b620172cca9a17523143c8d99d665185. Exact plan blob 432da87b6bb0d8278917e642dc53850295d02b80. P 8b8467450129def4ae97a74d0a8785140d309e70 → R 4691c396d7abc74b9ee35ab16c8f337509dc9376 → Q d612e0c9116c06c9780dd50fa6d2eb261850ddc3 → T 6a40fa217f6666cf3e87b7c71b37e4bcde5eccf2 → collectors 5a963da0. Only notes [3,4] and supporting IDs, hashes, control receipts/docs updated. 17/5353 leaves, portable review19, final audit92, decoder86 controls pass. Inactive branch, all activation specs still closed. Mac65 must remain live until Windows65 Q/T readback. Mac66 installed/profile checks in preparation separately.
 
 Superseded31 failed at notebook log verification; single completed log blob efe48e40774e88dd73c3b1d2790ebd497347cbfd. Original verification ZIP 16399079553 164469995 B SHA256 4ea84d43c0772dcda4ae711e77d8d68edc35adfb3d9ba34c36d77f67a1b7ebf5 all1296 CRC safe. Dark + light visibility startedAt (shell) read 12ms after next key startedAt (main), despite awaited install. Keep raw evidence. Source32 pending; on confirmed recurrence prefer causal install acknowledgement + separate strict clock sequences, never rewrite timestamps. Coordinate before collecting 32.
+
+
+### Windows 32 rejected; 33 sole source. Mac 66 ready for gated release
+
+32 failed the same cross-process event-order check as 31. Both raw results remain rejected. Source 33 [fc818f4a](https://github.com/jeep-jim/OSMINOG/actions/runs/48537596472) keeps the full native input sequence and shell observations; causal ack before keys, each independent clock ordered, strict duration. Parent e0bdc84a. Sole 32 log/source receipt a617116276aa7b9e6706bc75bf6d10d69223ec88. Both public and renderer jobs passed. Do not make a second fetch of original failure data or issue concurrent successor pushes.
+
+Mac 66 [7676b707](https://github.com/jeep-jim/OSMINOG/actions/runs/48538833852) passed 2/2 with both installed proofs. Source inputs de129c532cd1dbac29e7ee66dac6aa1fe2dbdb04. Keep Mac65 live for Windows M/R/P/Q/T. Preserve the independent Android65 test publication: release d7597825, feed 54b15fffd0685c936efd98b90dd26ff718921a33, site and channel matched.
