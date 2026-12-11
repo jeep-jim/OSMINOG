@@ -190,3 +190,12 @@ Exact gesture smoke blob993f139f5ca6095bfc8aa60e12cf81a730345dcb одинако�
 - desktop/mouse-passwords-ui.test.cjs — bloba48990214e57c3e05affea332827906ac6876b86. 24/24 PASS у автора и при отдельном повторном запуске root. Новые проверки используют production UI fixture и задержанный реальный list Promise, а также скрытые/отсутствующие/disabled controls, закрытие во время загрузки и исходный10-секундный предел.
 
 Эти два blob можно включить вместе с готовящейся правкой gesture afterRead в следующий точный source commit. Отдельного acceptance изменения, повторения промахнувшегося клика, синтетических UI событий и изменения raw timestamps нет. Исходные fail55/fail57 сохраняются.
+
+
+## Source58 завершился отказом межпроцессного времени Nora
+
+[Run48731437593, primary149806851559](https://github.com/jeep-jim/OSMINOG/actions/runs/48731437593/job/149806851559) завершён FAILURE в07:58:28 UTC. Оригинал16497819330 имеет189824834 байт, SHA-256c3f328b3770b970bc33f16304e193d71b7a1b7df702eee67e4db00409b2aa506, все1573 CRC проверены. В mouse665-gestures.json runtime passed=true, затем reader остановился на Nora motion preference readback.
+
+Точная пара часов в motionMedia — clearedAt(main)=1796975721022, restored.at(renderer)=1796975721021. Разница минус1мс. Эти значения остаются исходными. createNoraMotionScope.read() читает renderer сразу после main acknowledgement без ожидания main timestamp на принимающем renderer. afterRead(scoped.at) на main обеспечивает обратное направление и этот нижний предел не закрывает. Аналогичный переход scoped после appliedAt в данном прогоне прошёл, но имеет ту же структуру.
+
+Текущий code-only аудит проверяет оба направления main/renderer для motion scope и аналогичный privacy readyAt перед renderer owner clock, чтобы включить коррекцию в общий следующий source вместе с coarse-clock afterRead и подготовленным vault7ac1f7b6. Читатели и исходные доказательства пока не изменялись, новый полный run root не запускал. Сборка58 к выпуску не принята.
