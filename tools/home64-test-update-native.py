@@ -405,7 +405,7 @@ def main():
         receipt['interfaceProof'] = record(ui_path)
         phase = 'private-storage64'
         receipt['privateStorageInstrumentation'] = run_private_storage_instrumentation(args.output)
-        if release.code == 667:
+        if release.code in (667, 668):
             phase = 'music-shortcut67'
             NATIVE.command('adb', 'shell', 'settings', 'put', 'global', 'animator_duration_scale', '1')
             try:

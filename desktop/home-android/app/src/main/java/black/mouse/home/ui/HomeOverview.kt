@@ -41,6 +41,7 @@ import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ColorFilter
+import androidx.compose.ui.graphics.ColorMatrix
 import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.StrokeCap
@@ -109,6 +110,16 @@ private fun homeAccent(background: String, dark: Boolean): Color = when (backgro
     val dark = MaterialTheme.colorScheme.background.luminance() < .3f
     val background = if (s.privateMode) "plain" else s.background
     val iconInk = homeAccent(background, dark)
+    // The Figma gear has a baked-in peak alpha of 128. Normalize its opacity
+    // while preserving its original edge coverage and the shared theme color.
+    val settingsColor = remember(iconInk) {
+        ColorFilter.colorMatrix(ColorMatrix(floatArrayOf(
+            0f, 0f, 0f, 0f, iconInk.red * 255f,
+            0f, 0f, 0f, 0f, iconInk.green * 255f,
+            0f, 0f, 0f, 0f, iconInk.blue * 255f,
+            0f, 0f, 0f, 255f / 128f, 0f
+        )))
+    }
     val caption = if (s.privateMode) s.text("Инкогнито", "Incognito")
         else if (account.phase == "authenticated" && account.accountId != null) "id: ${account.accountId}" else "Mouse ID"
     BoxWithConstraints(Modifier.fillMaxWidth()) {
@@ -134,7 +145,7 @@ private fun homeAccent(background: String, dark: Boolean): Color = when (backgro
                 onClick = { focus.clearFocus(); c.showOverview(); open(HomePanel.NONE) }) { BurrowIcon(tint = iconInk) }
             HeaderAction(s.text("Настройки", "Settings"), s.text("Настройки", "Settings"), "home_settings", mutedInk = iconInk, docked = attachToRooms, dockDrop = dockDrop,
                 onClick = { open(HomePanel.SETTINGS) }) {
-                Image(painterResource(R.drawable.home_settings_figma), null, Modifier.size(28.dp), colorFilter = ColorFilter.tint(iconInk))
+                Image(painterResource(R.drawable.home_settings_figma), null, Modifier.size(28.dp), colorFilter = settingsColor)
             }
             HeaderAction(s.text("Свет", "Light"), s.text("Сменить тему", "Change theme"), "home_quick_theme", mutedInk = iconInk, docked = attachToRooms, dockDrop = dockDrop,
                 onClick = { s.chooseTheme(if (dark) "light" else "dark") }, onLongClick = { open(HomePanel.SETTINGS) }) {
