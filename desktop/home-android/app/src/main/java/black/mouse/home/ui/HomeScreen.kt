@@ -33,7 +33,6 @@ import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.tween
 import androidx.compose.ui.draw.clipToBounds
-import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -299,10 +298,7 @@ enum class HomePanel { NONE, MENU, ROOMS, WINDOWS, OVERFLOW, SETTINGS, BOOKMARKS
     Layout(modifier = modifier.clipToBounds(), content = {
         page()
         if (visible || mounted) {
-            Box(Modifier.fillMaxWidth().graphicsLayer {
-                translationY = (1f - travel.value) * size.height
-                if (black.mouse.home.BuildConfig.DEBUG) observe(translationY.toInt())
-            }) { controls() }
+            Box(Modifier.fillMaxWidth()) { controls() }
         }
     }) { children, bounds ->
         val bar = children.getOrNull(1)?.measure(bounds.copy(minHeight = 0))
@@ -310,7 +306,12 @@ enum class HomePanel { NONE, MENU, ROOMS, WINDOWS, OVERFLOW, SETTINGS, BOOKMARKS
         val content = children.first().measure(bounds.copy(minHeight = pageHeight, maxHeight = pageHeight))
         layout(bounds.maxWidth, bounds.maxHeight) {
             content.place(0, 0)
-            if (bar != null) bar.place(0, bounds.maxHeight - bar.height)
+            // Use the measured height even on the first layer update after a
+            // reveal. A newly attached graphics layer can still have size zero.
+            if (bar != null) bar.placeWithLayer(0, bounds.maxHeight - bar.height) {
+                translationY = (1f - travel.value) * bar.height
+                if (black.mouse.home.BuildConfig.DEBUG) observe(translationY.toInt())
+            }
         }
     }
 }
