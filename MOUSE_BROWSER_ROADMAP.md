@@ -1,12 +1,14 @@
 # Mouse — рабочая сводка
 
+[Mac67 · ИИ в 13-м окне](docs/desktop/2026-12-11-mac-home-connector.md) f6e6776e/48748780097 PASS. Личный DMG, не в канале. Далее проверка владельцем с живым ChatGPT.
+
 [Как устроено](docs/desktop/2026-12-11-adblock-disclosure.md): не выпущено.
 
 **11.12 KRAT. [Выпуск](docs/desktop/2026-12-11-link-capture.md), [системная мышка](docs/desktop/2026-12-11-macos-system-icon.md).** Mac66 опубликован, publisher48727852990 PASS5/5; сайт13:34 — 27/27. Win65 source#59 db2b8a60/48742146339 запущен после отказа58 на часах Nora. Затем Win R/P/Q/T с защитой Mac66/Home68.
 
 10.12.2026 KRAT. **Поручение65: сохранять вход/страницы/пароли; исправить fullscreen, вкладки, превью, жесты и Дом; раздельные температуры; убрать счётчик блокнота; граница «+»; свайп — в свою комнату; постоянная кнопка плагинов и Google Переводчик по умолчанию; выпустить Mac→Windows.** [Задача65](docs/desktop/2026-12-08-mouse665-session-vault-fullscreen.md). Windows64 не публиковать.
 
-- **Mac65 опубликован.** [DMG arm64](https://mouse.black/downloads/Mouse-Browser-6.0.65-mac-arm64.dmg) · [проверка 3/3](https://github.com/jeep-jim/OSMINOG/actions/runs/48507388767) · [выпуск и сайт 5/5](https://github.com/jeep-jim/OSMINOG-Releases/actions/runs/48516148711). Сайт 17:22 KRAT: 27/27, Win56/Linux42; [audit](docs/website/2026-11-22-mouse-black-launch.md).
+- [Mac65](https://github.com/jeep-jim/OSMINOG-Releases/actions/runs/48516148711) опубликован, [проверки](https://github.com/jeep-jim/OSMINOG/actions/runs/48507388767).
 
 **64.** [Mac: изменения и проверки](docs/desktop/2026-12-07-macos-colors-capture-extensions.md), [audit](docs/desktop/evidence/mouse664-macos-publication.json), [Windows: перенос и история](docs/desktop/2026-12-07-windows64-parity.md).
 
