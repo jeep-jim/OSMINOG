@@ -31,20 +31,19 @@ const executable=identity(process.execPath);
 fs.writeFileSync(configPath,JSON.stringify({schema:1,fixtureOnly:true,profile,installed:{executableSha256:executable.sha256}})+'\n',{flag:'wx'});
 const fromSource=name=>require(path.join(source,'desktop',name));
 const native=fromSource('mouse-platform.node');
-assert.equal(typeof native.capturePriorityTrace,'function');
 const {GlobalCapture}=fromSource('mouse-global-capture.cjs');
 const {runKeySequence}=fromSource('mouse-665-windows-capture-input.cjs');
 const {awaitMenuKey,assertSystem,dismissRefusedMenu}=fromSource('mouse-665-windows-system-menu-capture-smoke.cjs').fixtures;
 assert.equal(typeof awaitMenuKey,'function');
-const report={schema:1,kind:'source-runtime-system-menu-trace-diagnostic',completed:false,actualInstalled:false,
- diagnosticNativeSourceChanged:true,nativePolicyChanged:false,nativeRoutingChanged:true,nativeTrace:null,
+const report={schema:1,kind:'source-runtime-system-menu-diagnostic',completed:false,actualInstalled:false,
+ diagnosticNativeSourceChanged:true,nativePolicyChanged:false,nativeRoutingChanged:true,nativeOrdinaryAltChanged:true,diagnosticInstrumentation:false,
  fixtureOnly:true,physicalUserDeviceVerified:false,acceptance:false,pixelsAcquired:false,editorVerified:false,
- base:BASE,diagnosticCommit:process.env.GITHUB_SHA,platform:process.platform,arch:process.arch,pid:process.pid,
+ base:BASE,productionBase:'c27155f023b5d1a6d3d3bef82f689cc2d2ca36aa',diagnosticCommit:process.env.GITHUB_SHA,runner:process.env.MOUSE_54_RUNNER,platform:process.platform,arch:process.arch,pid:process.pid,
  versions:process.versions,electronReportsPackaged:app.isPackaged,executable,startedAt:Date.now(),pollIntervalMs:1,phaseDeadlineMs:4000,
  sourceFiles:{},rows:[],deliveries:[],observedDequeueBeforeDeferred:0,limitations:[
   'The program is a minimal BaseWindow in a copied source Electron runtime.',
-  'The native addon includes the owned-menu keyboard queue correction and passive diagnostic trace instrumentation. Its source differs from the production candidate.',
-  'The trace holds at most 64 events for Ctrl, Alt, S and Escape inside the existing own-thread menu hooks.',
+  'The native addon uses the exact prepared production bytes for keyboard routing and ordinary disabled Alt, with no diagnostic instrumentation.',
+  'The diagnostic ancestry retains the b5a4a79 system-menu smoke. Its real input driver and policy header are unchanged; this is not a full candidate build.',
   'The runtime executable is renamed without changing its bytes for the original driver identity check.',
   'Electron may report isPackaged for the renamed executable. That flag does not establish an installer test.',
   'The production request callback is replaced by an explicit Finish(serial,false) refusal.',
@@ -55,7 +54,7 @@ for(const name of ['mouse-native/capture-priority-windows.cc','mouse-native/capt
  'mouse-windows-capture-priority.cjs','mouse-global-capture.cjs','mouse-665-windows-capture-input.cjs',
  'mouse-665-windows-system-menu-capture-smoke.cjs','mouse-platform.node'])report.sourceFiles['desktop/'+name]=identity(path.join(source,'desktop',name));
 for(const name of ['mouse665-windows-capture-input.py','mouse665-windows-retained.py'])report.sourceFiles['tools/'+name]=identity(path.join(source,'tools',name));
-const save=()=>{report.nativeTrace=native.capturePriorityTrace();fs.writeFileSync(path.join(output,'system-menu-observation.json'),JSON.stringify(report,null,2)+'\n');};
+const save=()=>fs.writeFileSync(path.join(output,'system-menu-observation.json'),JSON.stringify(report,null,2)+'\n');
 const log=(stage,value)=>console.log('MOUSE_SYSTEM_MENU_OBSERVATION '+stage+' '+JSON.stringify(value));
 let window,view,capture,current,owner,fatal=null;
 const wallNow=()=>native.capturePriorityClock();
@@ -97,6 +96,7 @@ async function openMenu(){
  const state=ownMenu(status(),null);
  assert.equal(state.nativeMenuEnterCount,before.nativeMenuEnterCount+1);assert.equal(state.nativeMenuExitCount,before.nativeMenuExitCount);
  current.menuState=state;current.menu={shownAt:state.menuBeganAt,closedAt:null};keysReleased(state);
+ assert.equal(state.nativePassthroughAltEpoch,0,'the Alt+Space opener must not arm an ordinary Alt pair');
  await delay(30);ownMenu(status());lease(true,current.enabled);
 }
 async function sequence(order,{positive,disabled}){
@@ -175,9 +175,13 @@ async function runCase(round,trigger){
  assert.equal(after.nativeMenuExitCount,current.menuState.nativeMenuExitCount+1);
  assert.equal(after.nativeMenuCancelCount,current.menuState.nativeMenuCancelCount);
  assert.equal(after.nativeAltCancelCount-current.menuState.nativeAltCancelCount,positive||disabled?0:1);
+ assert.equal(after.nativePassthroughAltEpoch,0);
+ const ordinaryFallbacks=after.nativePassthroughAltCancelCount-current.menuState.nativePassthroughAltCancelCount;
+ assert.ok(Number.isInteger(ordinaryFallbacks)&&ordinaryFallbacks>=0&&ordinaryFallbacks<=1);
+ if(!disabled)assert.equal(ordinaryFallbacks,0);else assert.equal(after.altDeferredCount,current.menuState.altDeferredCount);
  assert.equal(capture.editor,null);lease(false,!disabled);
  current.after=after;current.completedAt=wallNow();current.complete=true;
- save();log('case',{round,trigger,deliveries:current.deliveries.length,raceObservations:report.observedDequeueBeforeDeferred});
+ save();log('case',{round,trigger,deliveries:current.deliveries.length,ordinaryFallbacks,raceObservations:report.observedDequeueBeforeDeferred});
 }
 async function run(){
  await app.whenReady();assert.equal(app.getVersion(),'6.0.65');assert.equal(app.getPath('userData'),profile);
@@ -218,7 +222,7 @@ const watchdog=setTimeout(()=>{
  try{save();}catch{}app.exit(1);
 },240000);watchdog.unref();
 run().then(()=>finish(0),error=>{
- report.failure={name:error.name,message:error.message,stack:error.stack,at:Date.now(),native:safeState(),nativeTrace:native.capturePriorityTrace(),keyPhase:error.receipt||null};
+ report.failure={name:error.name,message:error.message,stack:error.stack,at:Date.now(),native:safeState(),keyPhase:error.receipt||null};
  try{save();}catch{}log('failed',report.failure);finish(1);
 });
 function finish(code){
