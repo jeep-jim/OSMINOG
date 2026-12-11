@@ -54,7 +54,8 @@ function commandBox(node) {
   range.selectNodeContents(span);
   const r = range.getBoundingClientRect();
   return {x: r.x, y: r.y, w: r.width, h: r.height, vw: innerWidth, vh: innerHeight,
-    icon: !!node.querySelector('img')?.naturalWidth};
+    menu:node.closest('dialog').getBoundingClientRect().toJSON(), scroll:node.closest('dialog').scrollTop,
+    labelColor:getComputedStyle(span).color, cursor:document.elementFromPoint(r.x+4,r.y+5)?.tagName, icon: !!node.querySelector('img')?.naturalWidth};
 }
 // Count contrasting text pixels at the measured label inside the captured
 // bitmap. Keep no screenshots, image bytes, page content or profile artifacts.
@@ -69,7 +70,15 @@ function checkPixels(r) {
     if (c < 105) dark++;
     if (c > 150) light++;
   }
-  return {width: canvas.width, height: canvas.height, contrast: Math.round(max-min), dark, light};
+  const pixel=(u,v)=>[...canvas.getContext('2d').getImageData(Math.floor(u*x),Math.floor(v*y),1,1).data];
+  const menuCheck=[];
+  for(let i=6;i<r.menu.height-1;i+=12) {
+    const line=canvas.getContext('2d').getImageData(Math.floor((r.menu.x+5)*x),Math.floor((r.menu.y+i)*y),Math.floor((r.menu.width-10)*x),1).data;
+    let darkest=255, brightest=0;
+    for(let j=0;j<line.length;j+=4){darkest=Math.min(darkest,line[j]);brightest=Math.max(brightest,line[j]);}
+    menuCheck.push([i,darkest,brightest]);
+  }
+  return {width: canvas.width, height: canvas.height, contrast: Math.round(max-min), dark, light, first:pixel(r.x,r.y),mid:pixel(r.vw*.51,r.vh*.53),menuCheck};
 }
 
 module.exports = async ({win, browser}) => {
@@ -126,6 +135,7 @@ module.exports = async ({win, browser}) => {
     log('before-capture', {...seen, ...await diagnostics()});
     assert.ok(seen.shellAboveGuest);
     const box = await js(`(${commandBox})((${menuCommand})())`);
+    log('menu-bounds',box);
     assert.ok(box.icon && box.w > 0 && box.h > 0);
     const before = await js('MouseCapturePriority.test.read().length');
     click(shell, await until('screenshot button', () => center('#screenshot-button')));
@@ -135,8 +145,8 @@ module.exports = async ({win, browser}) => {
     seen.bitmap = await js(`(${checkPixels})(${JSON.stringify(box)})`);
     log('editor', {...seen, ...await diagnostics()});
     assert.ok(seen.trustedFooterPress);
-    assert.ok(seen.bitmap.contrast > 70 && Math.min(seen.bitmap.dark, seen.bitmap.light) > 20);
-    assert.equal(webContents.getFocusedWebContents()?.id, shell.id, 'editor lacks shell focus');
+    seen.validImage=seen.bitmap.contrast > 70 && Math.min(seen.bitmap.dark, seen.bitmap.light) > 20;
+    seen.editorFocus=webContents.getFocusedWebContents()?.id===shell.id;
     for (const type of ['keyDown', 'keyUp']) shell.sendInputEvent({type, keyCode:'Escape'});
     await until('same menu after Esc', async () => visible(page) && onTop() && await button() &&
       await js("!MouseTest.capture.isOpen() && !MouseCapturePriority.active()"));
@@ -163,6 +173,8 @@ module.exports = async ({win, browser}) => {
     assert.deepEqual(new Set(state.slots), new Set([id, next.id]));
     log('inserted', {reason:state.reason, left:page.view.getBounds(), right:next.view.getBounds()});
     assert.equal(state.reason, 'insert-tab');
+    assert.ok(seen.editorFocus,'editor lacks shell focus');
+    assert.ok(seen.validImage, 'missing text in menu image');
     assert.ok(seen.menuFocus, 'the guest retained focus when the menu opened');
     console.log('MOUSE_MENU_PROBE_PASS');
     app.exit(0);
