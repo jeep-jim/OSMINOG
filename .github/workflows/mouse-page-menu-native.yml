@@ -1,0 +1,75 @@
+name: Mouse 6.0.65 Windows Electron page menu diagnostic
+on:
+  push:
+    branches: [mouse/check-page-menu-native-65]
+    paths:
+      - 'tools/mouse-page-menu-native.cjs'
+      - '.github/workflows/mouse-page-menu-native.yml'
+      - 'desktop/mouse-context-menu.cjs'
+permissions:
+  contents: read
+jobs:
+  page-menu:
+    if: github.repository == 'jeep-jim/OSMINOG' && github.ref == 'refs/heads/mouse/check-page-menu-native-65'
+    runs-on: windows-2022
+    timeout-minutes: 18
+    defaults:
+      run: {shell: pwsh}
+    env:
+      CI: 'true'
+      GIT_CONFIG_COUNT: '1'
+      GIT_CONFIG_KEY_0: core.autocrlf
+      GIT_CONFIG_VALUE_0: 'false'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Check diagnostic branch and source delta
+        run: |
+          $base = '16e350eadd554a5372e2d595b8b3b38d5b54b2bf'
+          if ((git rev-parse HEAD) -cne $env:GITHUB_SHA) { throw 'Unexpected checkout' }
+          git merge-base --is-ancestor $base HEAD
+          if ($LASTEXITCODE -ne 0) { throw 'Unexpected ancestry' }
+          $changes = @(git diff --name-only --no-renames $base HEAD)
+          $allowed = @('tools/mouse-page-menu-native.cjs','.github/workflows/mouse-page-menu-native.yml','desktop/mouse-context-menu.cjs')
+          if ($LASTEXITCODE -ne 0 -or (Compare-Object -ReferenceObject $allowed -DifferenceObject $changes -CaseSensitive)) { throw 'Unexpected source changes' }
+          git diff --stat $base HEAD
+          if ((git hash-object desktop/mouse-context-menu.cjs) -cne (git rev-parse HEAD:desktop/mouse-context-menu.cjs)) { throw 'Menu bytes changed' }
+          git rev-parse HEAD:desktop/mouse-context-menu.cjs
+      - uses: actions/setup-node@v4
+        with: {node-version: '22.23.5'}
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.12'}
+      - name: Prepare source Electron runtime and Windows native adapters
+        working-directory: desktop
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $PSNativeCommandUseErrorActionPreference = $true
+          npm ci --no-audit --no-fund
+          npm ci --prefix ../tools/mouse-windows-native-toolchain --ignore-scripts --no-audit --no-fund
+          $env:npm_config_python = Join-Path $env:pythonLocation 'python.exe'
+          $env:npm_config_node_gyp = Join-Path $env:GITHUB_WORKSPACE 'tools/mouse-windows-native-toolchain/node_modules/node-gyp/bin/node-gyp.js'
+          npm run prepare:runtime
+          node mouse-native-build.cjs
+          node mouse-windows-icon.cjs
+          git diff --exit-code HEAD -- mouse-context-menu.cjs mouse-main.cjs mouse-preload.cjs mouse/context-menu.js mouse/overlays.js mouse/browser.js mouse/capture.js mouse/capture-priority.js
+      - name: Check live page, menu IPC, editor focus, return and adjacent split
+        working-directory: desktop
+        timeout-minutes: 4
+        run: |
+          $ErrorActionPreference = 'Stop'
+          New-Item -ItemType Directory -Path menu-probe | Out-Null
+          Copy-Item -LiteralPath ../tools/mouse-page-menu-native.cjs -Destination menu-probe/
+          '{"name":"mouse-menu-probe","version":"6.0.65","main":"mouse-page-menu-native.cjs"}' | Set-Content -Encoding ascii -LiteralPath menu-probe/package.json
+          $env:MOUSE_TEST_PROFILE = (New-Item -ItemType Directory -Path (Join-Path $env:RUNNER_TEMP ('mouse-menu-'+[guid]::NewGuid().ToString('N')))).FullName
+          $report = Join-Path $env:RUNNER_TEMP 'mouse-menu-probe.log'
+          node node_modules/electron/cli.js menu-probe --mouse-665-windows-documents-smoke | Tee-Object -FilePath $report
+          if ($LASTEXITCODE -ne 0 -or -not (Select-String -LiteralPath $report -Pattern '^MOUSE_MENU_PROBE_PASS$' -Quiet)) { throw 'Source Electron diagnostic failed' }
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: mouse-windows-local-fixture
+          path: desktop/menu-probe/fixture.png
+          if-no-files-found: warn
+          retention-days: 1
