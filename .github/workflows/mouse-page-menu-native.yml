@@ -12,15 +12,14 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          path: probe
-          persist-credentials: false
-          sparse-checkout: tools/mouse-page-menu-native.cjs
-          sparse-checkout-cone-mode: false
-      - uses: actions/checkout@v4
-        with:
-          ref: '24275a11c08e27968f2f487d601722d35a2146c5'
           path: source
           persist-credentials: false
+          fetch-depth: 5
+      - name: Check changes against the last macOS source
+        working-directory: source
+        run: |
+          git diff --name-only 24275a11c08e27968f2f487d601722d35a2146c5 HEAD
+          git diff --exit-code 24275a11c08e27968f2f487d601722d35a2146c5 HEAD -- . ':!desktop/mouse-context-menu.cjs' ':!tools/mouse-page-menu-native.cjs' ':!.github/workflows/mouse-page-menu-native.yml'
       - uses: actions/setup-node@v4
         with: {node-version: '22'}
       - name: Prepare source runtime and native modules
@@ -38,8 +37,15 @@ jobs:
         run: |
           set -euo pipefail
           mkdir menu-probe
-          cp ../../probe/tools/mouse-page-menu-native.cjs menu-probe/
+          cp ../tools/mouse-page-menu-native.cjs menu-probe/
           echo '{"name":"mouse-menu-probe","version":"6.0.66","main":"mouse-page-menu-native.cjs"}' > menu-probe/package.json
           export MOUSE_TEST_PROFILE="$(mktemp -d "$RUNNER_TEMP/mouse-menu.XXXXXXXX")"
           ./node_modules/.bin/electron menu-probe --mouse-665-fullscreen-smoke | tee "$RUNNER_TEMP/menu-probe.log"
           grep -q '^MOUSE_MENU_PROBE_PASS' "$RUNNER_TEMP/menu-probe.log"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: mouse-local-fixture
+          path: source/desktop/menu-probe/fixture.png
+          if-no-files-found: warn
+          retention-days: 1

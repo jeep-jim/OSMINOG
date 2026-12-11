@@ -58,7 +58,7 @@ function commandBox(node) {
     labelColor:getComputedStyle(span).color, cursor:document.elementFromPoint(r.x+4,r.y+5)?.tagName, icon: !!node.querySelector('img')?.naturalWidth};
 }
 // Count contrasting text pixels at the measured label inside the captured
-// bitmap. Keep no screenshots, image bytes, page content or profile artifacts.
+// bitmap. Inspect only the isolated local fixture, never the OS desktop.
 function checkPixels(r) {
   const canvas = MouseTest.capture.test.getFull(), x = canvas.width / r.vw, y = canvas.height / r.vh;
   const data = canvas.getContext('2d').getImageData(Math.floor(r.x*x), Math.floor(r.y*y),
@@ -134,6 +134,8 @@ module.exports = async ({win, browser}) => {
     seen.shellAboveGuest = visible(page) && onTop();
     log('before-capture', {...seen, ...await diagnostics()});
     assert.ok(seen.shellAboveGuest);
+    log('scene',require('../mouse-shell.cjs').captureScene(win,browser).items.map(x=>[x.kind,x.wc.id===shell.id,x.wc.id===guest.id,x.geometry?.bounds]));
+    log('dom',await js(`({url: document.body.className, html:document.documentElement.dataset.theme, menuBg:getComputedStyle(document.querySelector('#mouse-page-menu')).backgroundColor, layers:document.elementsFromPoint(520,320).slice(0,7).map(n=>[n.id,n.tagName, getComputedStyle(n).backgroundColor])})`));
     const box = await js(`(${commandBox})((${menuCommand})())`);
     log('menu-bounds',box);
     assert.ok(box.icon && box.w > 0 && box.h > 0);
@@ -142,6 +144,9 @@ module.exports = async ({win, browser}) => {
     await until('capture editor', () => js("MouseTest.capture.isOpen() && document.querySelector('#capture-dialog').open"));
     seen.trustedFooterPress = await js(`MouseCapturePriority.test.read().slice(${before}).some(
       e => e.type === 'pointerdown' && e.trusted && e.button === 0 && e.route === 'button')`);
+    assert.equal(guest.getURL(),origin+'/source');
+    const localFixture = await js("MouseTest.capture.test.getFull().toDataURL('image/png')");
+    fs.writeFileSync(path.join(__dirname,'fixture.png'), Buffer.from(localFixture.split(',')[1], 'base64'));
     seen.bitmap = await js(`(${checkPixels})(${JSON.stringify(box)})`);
     log('editor', {...seen, ...await diagnostics()});
     assert.ok(seen.trustedFooterPress);
