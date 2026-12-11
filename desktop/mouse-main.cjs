@@ -409,7 +409,7 @@ browser.mouseAdBlockExceptions=adBlockExceptions;browser.mouseAdBlockEnabled=()=
  await win.loadURL(entry);show();
  await win.webContents.executeJavaScript("new Promise((resolve,reject)=>{let n=0;const t=setInterval(()=>{const s=document.documentElement.dataset.mouseReady;if(s==='true'){clearInterval(t);resolve()}else if(s==='error'||++n>300){clearInterval(t);reject(Error('Mouse UI failed to start'))}},100)})");
  log('MOUSE_READY '+app.getVersion());
- if(test&&isMac&&app.getVersion()==='6.0.68'&&process.env.GITHUB_ACTIONS==='true'&&process.argv.includes('--mouse-668-gesture-smoke'))return require('./mouse-668-gesture-smoke.cjs')({app,win,browser,desktopService,privateMode});
+ if(test&&isMac&&app.getVersion()==='6.0.68'&&process.env.GITHUB_ACTIONS==='true'&&process.argv.includes('--mouse-668-gesture-smoke'))return require('./mouse-668-gesture-smoke.cjs')({app,win,browser,store,desktopService,privateMode});
  if(accountClient){accountSync=new (require('./mouse-config-sync.cjs').MouseConfigSync)({store,account:accountClient,canSync:()=>!privateMode?.current&&!privateMode?.busy&&!exitController.isClosing()&&profileContext.active===accountClient.snapshot()?.accountId,beforeRead:async()=>{await browser.save();await libraryService.flush();await desktopService.flush();},onState:state=>accountClient.setSync(state)});accountSync.start();if(!test)void accountClient.restore().then(()=>accountSync.tick());app.once('will-quit',()=>{accountClient.dispose();void accountSync.stop();});}
  if(test&&isMac&&app.getVersion()==='6.0.59'){
   const avatarSmoke=require('./mouse-659-avatar-smoke.cjs'),avatarContext={app,win,profileService,profileContext};

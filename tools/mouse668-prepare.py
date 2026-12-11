@@ -9,7 +9,7 @@ from pathlib import Path
 import re
 import subprocess
 
-BASE = '9e908c584d75ffd3262c152706de48b3c3fa9dc9'
+BASE = '694ed542a7defffdd5c1cea693f42fb848064961'
 PREVIOUS = '2540c8ce049dd92de0f59e3849a3f77136e17967'
 DMG66_SHA = '87d2b94c28ca4392711fbf8283a5e03b8d633a78c8fa56ce32cb358887c6ad5b'
 DMG66_SIZE = 136215193

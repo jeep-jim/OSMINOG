@@ -7,7 +7,7 @@ const {setTimeout:sleep}=require('node:timers/promises');
 const {nativeHitTarget}=require('./mouse-smoke-hit-target.cjs');
 const {EVENT}=require('./mouse-gesture.cjs');
 
-module.exports=async function run({app,win,browser,desktopService,privateMode}){
+module.exports=async function run({app,win,browser,store,desktopService,privateMode}){
  const profile=process.env.MOUSE_TEST_PROFILE;
  assert.equal(process.env.CI,'true');assert.equal(process.env.GITHUB_ACTIONS,'true');
  assert.equal(process.platform,'darwin');assert.equal(process.arch,'arm64');
@@ -40,22 +40,49 @@ module.exports=async function run({app,win,browser,desktopService,privateMode}){
  await until(()=>js('!document.querySelector("#mouse-avatar-picker").open'),'dismiss avatar');
  assert.equal(await js('document.querySelector("#home-access")===null'),true);
  assert.equal(await js('MouseNative.homeAccess("available").then(value=>value.configured)'),false);
- const origin=bank.active,index=bank.items.findIndex(item=>item.id===origin);
- assert.ok(index>=0&&index+1<bank.items.length);
- const next=bank.items[index+1].id,url='https://example.org/room-input';
- await browser.session.protocol.handle('https',request=>new Response(request.url===url?
-  '<!doctype html><style>body{margin:0}main{height:100vh}</style><main>Room input fixture</main>':'',
-  {status:request.url===url?200:404,headers:{'Content-Type':'text/html'}}));
- const opened=await js('MouseTest.openPage('+JSON.stringify(url)+',"p1")'),tab=browser.tabs.get(opened.id),wc=tab.view.webContents;
- const live=async()=>until(()=>tab.visible&&tab.view.getVisible()&&wc.getURL()===url&&!wc.isLoadingMainFrame()&&wc.executeJavaScript('!!document.querySelector("main")'),'visible live page');
+ // Exercise two populated grids. Use the same local origin, positioned
+ // hit regions, and native view measurements as the installed Mac65 proof.
+ process.chdir(profile);
+ const {createFixture,pageHTML}=require('./mouse-631-smoke-helpers.cjs');
+ const fixture=await createFixture({app,win,browser,store},'668-gestures',125000);
+ const server=require('node:http').createServer((request,response)=>{
+  const match=/^\/page\/(\d+)\/$/.exec(request.url||'');
+  if(!match){response.writeHead(404);response.end();return;}
+  response.setHeader('Content-Type','text/html; charset=utf-8');
+  response.setHeader('Cache-Control','no-store');
+  response.end(pageHTML(Number(match[1])).replace('</body>',
+   '<div id="gesture-pad" style="position:fixed;right:14px;top:180px;width:160px;height:70px;background:#d9e8df">Owned scroll target</div>'+
+   '<script>window.mouse668Wheels=[];addEventListener("wheel",function(e){window.mouse668Wheels.push([e.isTrusted,e.deltaX,e.deltaY,e.target.id])},{capture:true,passive:true})</script></body>'));
+ });
+ await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
+ const baseURL='http://127.0.0.1:'+server.address().port,rooms=[],pages=[];
+ for(let index=0;index<2;index++){
+  await js("MouseTest.switchDesktop('',true)");
+  await until(()=>js('!MouseTest.model.switching'),'new room');
+  rooms.push(bank.active);
+  const group=[];
+  for(let i=0;i<4;i++){
+   const number=pages.length+1,record=await fixture.open(baseURL+'/page/'+number+'/',number);
+   pages.push(record);group.push(record);
+  }
+  await fixture.setLayout(group);
+  await js('MouseNative.desktops("previews",{preferences:MouseTest.prefs()}).then(()=>true)');
+ }
+ const [origin,next]=rooms;
+ assert.equal(bank.items.findIndex(item=>item.id===next)-bank.items.findIndex(item=>item.id===origin),1);
+ await fixture.switchDesk(origin);await fixture.frame();
+ await js('MouseTest.setTheme("light")');await js('MouseFlush().then(()=>true)');await fixture.frame();
+ const opened=pages[0],tab=opened.page,wc=tab.view.webContents,url=wc.getURL();
+ const live=async()=>until(()=>tab.visible&&tab.view.getVisible()&&wc.getURL()===url&&!wc.isLoadingMainFrame()&&wc.executeJavaScript('!!document.querySelector("#gesture-pad")'),'visible live page');
  await live();
+ await js('window.mouse668Wheels=[];window.addEventListener("wheel",e=>window.mouse668Wheels.push([e.isTrusted,e.deltaX,e.deltaY,e.target.id]),{capture:true,passive:true});true');
  const sent=[],send=shell.send;
  shell.send=function(channel,...args){if(channel===EVENT)sent.push(args[0]);return send.call(this,channel,...args);};
  const native=require('./mouse-native-menu.node');
  const observe=async (contents,selector,axis,direction,expected,kind)=>{
   await focus(contents);
   const read=script=>contents.executeJavaScript(script);
-  await read('(()=>{window.__w68=[];if(!window.__probe68){window.__probe68=true;addEventListener("wheel",e=>__w68.push([e.isTrusted,e.deltaX,e.deltaY]),{capture:true,passive:true})}})()');
+  await read('window.mouse668Wheels.length=0');
   await until(()=>read('document.hasFocus()'),'focused '+kind);
   async function place(){
    const hit=await read('('+nativeHitTarget.toString()+')(document.querySelector('+JSON.stringify(selector)+'))');
@@ -78,38 +105,42 @@ module.exports=async function run({app,win,browser,desktopService,privateMode}){
    console.log('MAC68_APPKIT',kind,phase,ack.serial,point.x,point.y);
   }
   await sleep(500);const count=sent.length;
-  await post(2,'none');
-  const sample=await until(()=>read('window.__w68[0]'),'trusted calibration '+kind);
+  console.log('MAC68_BEFORE',kind,JSON.stringify({shellLast:win.contentView.children.at(-1)===win.mouseShellView,views:win.contentView.children.filter(c=>c.getVisible()).length,focused:contents.isFocused(),target:point,active:bank.active}));
+  await post(2,axis==='x'?'began':'none');
+  await sleep(100);
+  console.log('MAC68_DELIVERY',kind,JSON.stringify({shell:await js('window.mouse668Wheels.slice(-3)'),target:await read('window.mouse668Wheels.slice(-3)'),events:sent.length}));
+  const sample=await until(async()=>(await read('window.mouse668Wheels.slice()')).find(e=>e[0]&&e[axis==='x'?1:2]),'trusted calibration '+kind);
   const delta=sample[axis==='x'?1:2],sign=Math.sign(delta);assert.ok(sample[0]&&sign);
+  if(axis==='x')await post(0,'ended');
   await sleep(500);assert.equal(sent.length,count);
   assert.equal(await js('document.querySelector("#desktop-gesture-peek")===null&&!document.body.dataset.desktopGestureHeld'),true);
   assert.deepEqual(await place(),point);
   const units=Math.ceil((axis==='x'?64:82)*2/Math.abs(delta));
   assert.ok(units>0&&units<=256);
   const step=units*sign*direction;
-  await post(step,'began');
+  await post(step,axis==='x'?'began':'none');
   if(axis==='x'){
-   await until(()=>read('__w68.some(e=>e[0]&&Math.abs(e[1])>3)'),'first real movement '+kind);
+   await until(()=>read('mouse668Wheels.some(e=>e[0]&&Math.abs(e[1])>3)'),'first real movement '+kind);
    assert.equal(sent.length,count);
    await post(step,'changed');
+   await post(0,'ended');
   }
-  await post(0,'ended');
   await until(()=>sent.length>count,'request '+kind);
   const packet=sent[count];assert.equal(packet.to,expected);assert.equal(packet.direction,direction>0?'left':'right');
   const isReturn=kind==='single';
   assert.equal(!!packet.returnToGrid,isReturn);
   await until(async()=>bank.active===expected&&await js('(()=>{const d=MouseTest.desktopUI.gesture.diagnostics();return !d.running&&!MouseTest.model.switching&&MouseTest.model.desktopId==='+JSON.stringify(expected)+'&&d.lastResult?.id==='+JSON.stringify(packet.id)+'&&d.lastResult.'+(isReturn?'returnedToGrid':'completed')+'===true})()'),'committed '+kind);
   await sleep(350);assert.equal(sent.length,count+1);
-  assert.ok(await read('__w68.length>1&&__w68.every(event=>event[0])'));
+  assert.ok(await read('mouse668Wheels.length>1&&mouse668Wheels.every(event=>event[0])'));
   console.log('MAC68_ROOM',kind,packet.source,packet.from,packet.to);
  };
  try{
-  await observe(wc,'main','x',1,next,'page');
+  await observe(wc,'#gesture-pad','x',1,next,'page');
   await observe(shell,'#desktops-button','y',-1,origin,'button');
   await live();assert.equal(browser.tabs.get(opened.id).view.webContents,wc);
-  await js('MouseTest.showClassic('+JSON.stringify(opened.id)+').then(()=>MouseTest.desktopUI.gesture.sync())');
+  await js('MouseTest.showClassic('+JSON.stringify(opened.id)+').then(()=>MouseTest.desktopUI.gesture.sync())');await fixture.frame();
   await until(()=>js('!!MouseTest.model.classicTabId'),'classic');
-  await live();await observe(wc,'main','x',-1,origin,'single');
+  await live();await observe(wc,'#gesture-pad','x',-1,origin,'single');
   assert.equal(await js('!!MouseTest.model.classicTabId'),false);
   await focus(shell);await js('MouseTest.desktopUI.open().then(()=>true)');
   await until(()=>js('MouseTest.desktopUI.isOpen&&MouseTest.desktopUI.motion.isSettled'),'open picker');
@@ -119,6 +150,6 @@ module.exports=async function run({app,win,browser,desktopService,privateMode}){
   assert.equal(wc.isDestroyed(),false);
   assert.equal(wc.getURL(),url);
   console.log('MOUSE_668_GESTURES_OK '+JSON.stringify({transitions:sent.length,physicalTrackpadVerified:false}));
- }finally{shell.send=send;}
+ }finally{shell.send=send;server.close();server.closeAllConnections();}
  app.quit();
 };
