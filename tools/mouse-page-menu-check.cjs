@@ -64,6 +64,7 @@ function inkChecks(){
   const apply=t=>MouseAppearance.apply({glass:{top:glass,bottom:glass},whiteTone:t<0?0:t>0?100:55,tones:{blackTone:t<0?0:t>0?100:55,whiteTemperature:t,blackTemperature:t}});
   apply(0);const base=ink(),chrome=getComputedStyle(document.body).color;
   if(background==='dusk'&&base[2]!=='rgb(255, 255, 255)')throw Error('Wallpaper lost its white ink');
+  if(theme==="dark"&&[base[4],base[6]].some(c=>c!=="rgb(255, 255, 255)"))throw Error("Card titles must be white in the dark theme");
   for(const t of [-100,100]){
    apply(t);const result=ink();
    if(getComputedStyle(document.body).color===chrome)throw Error('Shell tone did not change');

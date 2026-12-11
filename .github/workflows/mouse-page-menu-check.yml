@@ -18,13 +18,13 @@ jobs:
           sparse-checkout-cone-mode: false
       - uses: actions/checkout@v4
         with:
-          ref: 16e350eadd554a5372e2d595b8b3b38d5b54b2bf
+          ref: bb50f3a213fb977b1258ecfd30a41ef4ddfae389
           path: windows
           persist-credentials: false
           sparse-checkout: desktop
       - uses: actions/checkout@v4
         with:
-          ref: 24275a11c08e27968f2f487d601722d35a2146c5
+          ref: a85d3ead74ba27abfdf2064fa2f388b0b785db11
           path: macos
           persist-credentials: false
           sparse-checkout: desktop
