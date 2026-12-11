@@ -1,0 +1,45 @@
+name: Mouse 6.0.66 macOS Electron page menu probe
+on:
+  push:
+    branches: [mouse/check-page-menu-native-66]
+    paths: ['tools/mouse-page-menu-native.cjs', '.github/workflows/mouse-page-menu-native.yml']
+permissions:
+  contents: read
+jobs:
+  page-menu:
+    runs-on: macos-26
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: probe
+          persist-credentials: false
+          sparse-checkout: tools/mouse-page-menu-native.cjs
+          sparse-checkout-cone-mode: false
+      - uses: actions/checkout@v4
+        with:
+          ref: '24275a11c08e27968f2f487d601722d35a2146c5'
+          path: source
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with: {node-version: '22'}
+      - name: Prepare source runtime and native modules
+        working-directory: source/desktop
+        run: |
+          test "$(uname -m)" = arm64
+          git rev-parse HEAD
+          npm ci --no-audit --no-fund
+          npm run prepare:runtime
+          node mouse-native-build.cjs
+          node mouse-icon.cjs
+      - name: Run the source app in an empty test profile
+        working-directory: source/desktop
+        timeout-minutes: 4
+        run: |
+          set -euo pipefail
+          mkdir menu-probe
+          cp ../../probe/tools/mouse-page-menu-native.cjs menu-probe/
+          echo '{"name":"mouse-menu-probe","version":"6.0.66","main":"mouse-page-menu-native.cjs"}' > menu-probe/package.json
+          export MOUSE_TEST_PROFILE="$(mktemp -d "$RUNNER_TEMP/mouse-menu.XXXXXXXX")"
+          ./node_modules/.bin/electron menu-probe --mouse-665-fullscreen-smoke | tee "$RUNNER_TEMP/menu-probe.log"
+          grep -q '^MOUSE_MENU_PROBE_PASS' "$RUNNER_TEMP/menu-probe.log"
