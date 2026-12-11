@@ -1,7 +1,7 @@
 'use strict';
 const test=require('node:test'),assert=require('node:assert/strict'),vm=require('node:vm');
 const A=require('./mouse/appearance.js');
-const {TARGETS,bank,appearanceReadback,assertState,assertIsolated,rangePlan,readGuestTone}=require('./mouse-665-windows-theme-temperatures-smoke.cjs').fixtures;
+const {TARGETS,bank,appearanceReadback,assertState,assertIsolated,rangePlan,rangeObservedAt,readGuestTone}=require('./mouse-665-windows-theme-temperatures-smoke.cjs').fixtures;
 const state=(appearance,choice)=>({appearance,stored:structuredClone(appearance),choice,pressed:[choice],quick:A.toneSettings(appearance,choice),settings:A.toneSettings(appearance,choice)});
 
 test('the native profile check rejects cross-theme edits and changes to legacy or custom appearance',()=>{
@@ -25,6 +25,30 @@ test('native range entry uses a bounded real Home or End plus arrow sequence',()
  assert.deepEqual(rangePlan(0,100,99),['END','LEFT']);assert.deepEqual(rangePlan(-100,100,-99),['HOME','RIGHT']);
  assert.deepEqual(rangePlan(-100,100,100),['END']);assert.deepEqual(rangePlan(0,100,3),['HOME','RIGHT','RIGHT','RIGHT']);
  for(const args of [[0,100,101],[0,100,-1],[0,100,1.5],[100,0,50],[false,100,0]])assert.throws(()=>rangePlan(...args));
+});
+
+
+function rangeClock({now=1796969699250,step=3,deadline=1796970353007}={}){
+ const samples=[],waits=[];let time=now;
+ const until=async check=>{for(let attempt=0;attempt<8;attempt++){const value=await check();if(value)return value;waits.push(time);time+=step;}throw Error('Test polling limit exceeded');};
+ return{samples,waits,read:events=>rangeObservedAt(events,{until,deadline,now:()=>{samples.push(time);return time;}})};
+}
+test('range observation waits for the real main clock after the original renderer keyup without changing evidence',async()=>{
+ const events=Object.freeze([Object.freeze({type:'keydown',at:1796969699231}),Object.freeze({type:'keyup',at:1796969699253})]),before=JSON.stringify(events),f=rangeClock();
+ assert.equal(await f.read(events),1796969699253);assert.deepEqual(f.samples,[1796969699250,1796969699253]);assert.deepEqual(f.waits,[1796969699250]);assert.equal(JSON.stringify(events),before);
+ const reached=rangeClock({now:1796969699257});assert.equal(await reached.read(events),1796969699257);assert.deepEqual(reached.samples,[1796969699257]);assert.deepEqual(reached.waits,[]);assert.equal(JSON.stringify(events),before);
+});
+test('range observation rejects a stopped or excessively separated main clock instead of fabricating a time',async()=>{
+ const events=[{at:1796969699253}],stopped=rangeClock({step:0});await assert.rejects(stopped.read(events),/receiving main clock did not reach/);assert.equal(stopped.samples.length,4);assert.equal(stopped.waits.length,3);
+ const distant=rangeClock({now:1796969699202});await assert.rejects(distant.read(events),/clock separation/);assert.equal(distant.samples.length,1);assert.deepEqual(distant.waits,[]);
+});
+test('range observation rejects malformed raw clocks and cannot cross its original phase deadline',async()=>{
+ for(const at of [NaN,Infinity,-1,0,1.5,true,Number.MAX_SAFE_INTEGER+1,1796970353007]){const f=rangeClock();await assert.rejects(f.read([{at}]),/Raw range key time/);assert.deepEqual(f.samples,[]);}
+ const empty=rangeClock();await assert.rejects(empty.read([]),/Original range key events/);
+ for(const now of [NaN,Infinity,-1,0,1.5,true,Number.MAX_SAFE_INTEGER+1,1796970353007]){const f=rangeClock({now});await assert.rejects(f.read([{at:1796969699253}]),/receiving main clock must remain/);assert.deepEqual(f.waits,[]);}
+ const expired=rangeClock({deadline:1796969699252});await assert.rejects(expired.read([{at:1796969699253}]),/Raw range key time/);
+ const crossing=rangeClock({deadline:1796969699254,step:10});await assert.rejects(crossing.read([{at:1796969699253}]),/receiving main clock must remain/);assert.equal(crossing.waits.length,1);
+ for(const deadline of [NaN,Infinity,0,-1,true,1.5])await assert.rejects(rangeClock({deadline}).read([{at:1796969699253}]),/actual range phase deadline/);
 });
 
 test('the native readback records rendered CSS and DOM values instead of recomputing them from the appearance API',()=>{

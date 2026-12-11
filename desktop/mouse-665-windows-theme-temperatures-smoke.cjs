@@ -42,6 +42,22 @@ function rangePlan(min,max,value){
  const from=value-min<=max-value?min:max;
  return[from===min?'HOME':'END',...Array(Math.abs(value-from)).fill(value>from?'RIGHT':'LEFT')];
 }
+// The renderer and main clocks may differ by a few ms. Wait on the receiving
+// main clock, preserving every raw event; a sampled time is the observation.
+async function rangeObservedAt(events,{until,deadline,now=Date.now}){
+ assert.ok(Number.isSafeInteger(deadline)&&deadline>0,'An actual range phase deadline is required');
+ assert.ok(Array.isArray(events)&&events.length>0,'Original range key events are required');
+ let latest=0,samples=0;
+ for(const event of events){assert.ok(Number.isSafeInteger(event?.at)&&event.at>0&&event.at<deadline,'Raw range key time must precede the phase deadline');if(event.at>latest)latest=event.at;}
+ return until(()=>{
+  const current=now();samples++;
+  assert.ok(Number.isSafeInteger(current)&&current>0&&current<deadline,'The receiving main clock must remain inside the phase deadline');
+  assert.ok(latest-current<=50,'Range key clock separation exceeds the bounded observation');
+  if(current>=latest)return current;
+  assert.ok(samples<4,'The receiving main clock did not reach the original range key events');
+  return false;
+ },'main clock reaches original range key events');
+}
 function guestToneReadback(){
  const api=globalThis[Symbol.for('mouse.isolated.readingTone.v1')];
  return{url:location.href,timeOrigin:performance.timeOrigin,readyState:document.readyState,state:typeof api?.state==='function'?api.state():null};
@@ -137,7 +153,7 @@ module.exports=async function windowsThemeTemperatures(ctx){
   const at=Date.now(),row={name,selector,source:'User32',pid:process.pid,webContentsId:win.webContents.id,at,posted:native.testKey(name)};assert.equal(row.posted,true);
   const logical={HOME:'Home',END:'End',LEFT:'ArrowLeft',RIGHT:'ArrowRight'}[name];
   await until(async()=>{row.events=await js('__mouse665ToneRange.keys.filter(e=>e.at>='+at+')');return ['keydown','keyup'].every(type=>row.events.some(e=>e.type===type&&e.key===logical&&e.trusted&&e.focused&&!e.alt&&!e.control&&!e.meta&&!e.shift));},'actual trusted native range key '+name);
-  row.observedAt=Date.now();return row;
+  row.observedAt=await rangeObservedAt(row.events,{until,deadline});return row;
  };
  async function open(){if(!await js('document.querySelector("#temperature-panel").open'))await click('#temperature-button');await until(()=>js('document.querySelector("#temperature-panel").open'),'temperature controls open');}
  async function choose(theme){await open();await click('#temperature-panel [data-tone-theme="'+theme+'"]');await until(async()=>{const value=await settled();return value.choice===theme&&isDeepStrictEqual(value.material.requested,{top:theme==='glass',bottom:theme==='glass'});},'selected '+theme+' profile');}
@@ -177,4 +193,4 @@ module.exports=async function windowsThemeTemperatures(ctx){
   await click('#temperature-panel .mouse-quick-close');await flush();proof.saved=await read();assertState(proof.saved,'glass',TARGETS.glass);if(mode==='read')await restore();proof.liveAfter=await live();assert.deepEqual(proof.liveAfter,proof.liveBefore);proof.passed=true;proof.completedAt=Date.now();remaining();await persist();return proof;
  }catch(error){proof.failure={name:error.name,message:String(error.message).slice(0,1000)};proof.completedAt=Date.now();await persist();throw error;}
 };
-module.exports.fixtures={THEMES,FIELDS,TARGETS,bank,appearanceReadback,assertState,assertIsolated,rangePlan,guestToneReadback,readGuestTone,windowsMaterial,phaseDeadline,pageReadback};
+module.exports.fixtures={THEMES,FIELDS,TARGETS,bank,appearanceReadback,assertState,assertIsolated,rangePlan,rangeObservedAt,guestToneReadback,readGuestTone,windowsMaterial,phaseDeadline,pageReadback};
