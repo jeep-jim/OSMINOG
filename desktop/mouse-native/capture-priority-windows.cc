@@ -26,6 +26,7 @@ uint64_t serial=0,pendingSerial=0,delivered=0,completed=0,altDeferredCount=0,alt
 bool nativeMenuLoop=false,savedAltNative=false,lastNativeCancelRequested=false;
 HMENU nativeSystemMenu=nullptr;
 uint64_t pendingMenuEpoch=0,nativeMenuEnterCount=0,nativeMenuExitCount=0,nativeMenuCancelCount=0,nativeAltCancelCount=0,nativeOrdinaryAltCancelCount=0,deliveryFailureCount=0;
+uint64_t nativeOrdinaryEscapeCancelCount=0;
 double queuedAt=0,deliveredAt=0,completedAt=0,menuBeganAt=0,menuEndedAt=0;
 unsigned lastTrigger=0,lastInputBoundary=0;
 bool lastCaptured=false,lastSystemMenu=false;
@@ -204,6 +205,7 @@ napi_value state(napi_env env,bool accepted=false){
  number(env,value,"nativeMenuEnterCount",double(nativeMenuEnterCount));number(env,value,"nativeMenuExitCount",double(nativeMenuExitCount));
  number(env,value,"nativeMenuCancelCount",double(nativeMenuCancelCount));number(env,value,"nativeAltCancelCount",double(nativeAltCancelCount));
  number(env,value,"nativeOrdinaryAltCancelCount",double(nativeOrdinaryAltCancelCount));
+ number(env,value,"nativeOrdinaryEscapeCancelCount",double(nativeOrdinaryEscapeCancelCount));
  number(env,value,"deliveryFailureCount",double(deliveryFailureCount));
  number(env,value,"pendingMenuEpoch",double(pendingMenuEpoch));boolean(env,value,"lastSystemMenu",lastSystemMenu);
  string(env,value,"lastInputBoundary",lastInputBoundary==2?"User32-WH_MSGFILTER":lastInputBoundary==1?"User32-WH_GETMESSAGE":"none");
@@ -241,8 +243,30 @@ bool closeDispatchedOrdinaryAlt(HWND window,UINT message,WPARAM wparam,LPARAM lp
  if(!EndMenu())return false;
  nativeOrdinaryAltCancelCount++;return true;
 }
+bool systemMenuHasNoSubmenus(){
+ if(!systemMenuLive())return false;
+ const int count=GetMenuItemCount(nativeSystemMenu);
+ if(count<1||count>128)return false;
+ for(int index=0;index<count;index++){
+  MENUITEMINFOW item{sizeof(item)};item.fMask=MIIM_SUBMENU;
+  if(!GetMenuItemInfoW(nativeSystemMenu,UINT(index),TRUE,&item)||item.hSubMenu)return false;
+ }
+ return true;
+}
+bool closeDispatchedOrdinaryEscape(HWND window,UINT message,WPARAM wparam,LPARAM lparam){
+ // A real first Escape-down reaching this HWND was already dispatched past
+ // User32's menu processing. Restore only the unmodified flat-menu action;
+ // a submenu can require closing one level, so unknown/child menus pass.
+ if(!installed||window!=owner||GetCurrentThreadId()!=uiThread||held.pending||captureBusy
+  ||held.altDeferred||held.altConsumed||(message!=WM_KEYDOWN&&message!=WM_SYSKEYDOWN)
+  ||wparam!=VK_ESCAPE||(lparam&(1LL<<30))||modifiers()!=0||!owned()||!systemMenuLive()
+  ||!systemMenuHasNoSubmenus())return false;
+ if(!EndMenu())return false;
+ nativeOrdinaryEscapeCancelCount++;return true;
+}
 LRESULT CALLBACK ownerProc(HWND window,UINT message,WPARAM wparam,LPARAM lparam,UINT_PTR,DWORD_PTR){
  if(closeDispatchedOrdinaryAlt(window,message,wparam,lparam))return 0;
+ if(closeDispatchedOrdinaryEscape(window,message,wparam,lparam))return 0;
  if(message==WM_NCDESTROY)clear(nullptr);
  else if(message==WM_ENTERMENULOOP&&installed&&window==owner&&GetCurrentThreadId()==uiThread){
   // The main HWND's native system menu is recognized only when User32 also
