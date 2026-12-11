@@ -172,12 +172,16 @@ bool processInput(MSG* message,bool nativeMenu,bool fromMenuHook){
 LRESULT CALLBACK filter(int code,WPARAM removed,LPARAM pointer){
  const LRESULT next=CallNextHookEx(queueHook,code,removed,pointer);
  if(code!=HC_ACTION||removed!=PM_REMOVE||!pointer||!installed||GetCurrentThreadId()!=uiThread)return next;
- // TrackPopupMenu owns its key/pointer filtering boundary. WM_HOTKEY can be
- // addressed to Electron's own thread window rather than a menu; take the
- // exact registered chord here if it was removed from the queue first.
+ // Chromium's nested work pump can remove a menu key and dispatch it without
+ // CallMsgFilter. Handle keyboard messages at this actual queue boundary.
+ // Consumed keys become WM_NULL, so a later menu hook cannot repeat them.
+ // Pointer messages retain the User32 menu filtering boundary. WM_HOTKEY can
+ // be addressed to Electron's own thread window and keeps its existing route.
  auto* message=reinterpret_cast<MSG*>(pointer);
  const bool nativeLoopLive=systemMenuLive();
- if(nativeLoopLive&&message->message!=WM_HOTKEY)return next;
+ const bool keyboard=message->message==WM_KEYDOWN||message->message==WM_SYSKEYDOWN
+  ||message->message==WM_KEYUP||message->message==WM_SYSKEYUP;
+ if(nativeLoopLive&&!keyboard&&message->message!=WM_HOTKEY)return next;
  processInput(message,nativeLoopLive,false);
  return next;
 }
