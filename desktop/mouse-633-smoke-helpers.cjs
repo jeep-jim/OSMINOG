@@ -22,6 +22,20 @@ function installInputProbe(){
  for(const type of ['click','input','change','keydown'])document.addEventListener(type,listener,true);
  globalThis.__mouse633Input={begin(value){selector=value;expected=document.querySelector(value);events.length=0;},read(){return events.slice();},dispose(){for(const type of ['click','input','change','keydown'])document.removeEventListener(type,listener,true);delete globalThis.__mouse633Input;}};
 }
+// Windows renderer and main clocks can differ by a few ms. Sample the
+// receiving clock again across coarse ticks, without changing the raw event
+// or repeating the OS input. Keep the caller's original phase deadline.
+async function windowsClickObservedAt(row,now=Date.now,pause=ms=>new Promise(resolve=>setTimeout(resolve,ms))){
+ const event=row.events.findLast(e=>e.type==='click'&&e.trusted&&e.matches&&e.selector===row.selector);
+ assert.ok(Number.isSafeInteger(event?.at)&&event.at>0,'Raw trusted Windows click time required');
+ for(let attempt=0;attempt<=4;attempt++){
+  const current=now(),gap=event.at-current;
+  assert.ok(Number.isSafeInteger(current)&&current>0&&gap<=50,'Windows click clock separation exceeds bound');
+  if(gap<=0)return current;
+  if(attempt<4)await pause(Math.max(16,gap));
+ }
+ throw Error('Main clock did not reach the original Windows click');
+}
 function downloadReadback(){
  const button=document.querySelector('#downloads-button'),ring=button.querySelector('.mouse-download-ring'),arrow=button.querySelector('.mouse-download-arrow'),badge=button.querySelector('.mouse-download-badge'),style=getComputedStyle(ring),rect=button.getBoundingClientRect(),state=MouseTest.downloadUI.snapshot();
  return{at:Date.now(),state, tasks:MouseTest.downloadUI.tasks(),button:{state:button.dataset.downloadState,active:button.dataset.active==='true',count:Number(button.dataset.downloadCount),indeterminate:button.dataset.indeterminate==='true',percent:Number(button.style.getPropertyValue('--download-progress')),unread:Number(button.dataset.unreadCount),badgeHidden:badge.hidden||getComputedStyle(badge).display==='none',badgeText:badge.textContent,bounce:button.dataset.completionBounce==='true',arrowDisplay:getComputedStyle(arrow).display,animationName:getComputedStyle(arrow).animationName,ringDisplay:style.display,ringDashoffset:style.strokeDashoffset,ringAnimation:style.animationName,reducedMotion:matchMedia('(prefers-reduced-motion:reduce)').matches,bounds:{x:rect.x,y:rect.y,width:rect.width,height:rect.height}}};
@@ -42,4 +56,4 @@ function assertBranding(value,version){
  assert.equal(typeof b.settingsHeading,'string');assert.ok(b.settingsHeading.trim());assert.doesNotMatch(b.settingsHeading,/Mouse Browser/i);
  assert.equal(typeof b.versionLabel,'string');assert.equal(b.versionLabel.trim().split(/\s+/,1)[0],'v'+version);assert.doesNotMatch(b.versionLabel,/Mouse Browser/i);
 }
-module.exports={METER_RGB,METER_WIDTH,METER_HEIGHT,ownerPage,colorBounds,assertRetained,installInputProbe,downloadReadback,installDownloadProbe,settingsReadback,assertBranding};
+module.exports={METER_RGB,METER_WIDTH,METER_HEIGHT,ownerPage,colorBounds,assertRetained,installInputProbe,windowsClickObservedAt,downloadReadback,installDownloadProbe,settingsReadback,assertBranding};

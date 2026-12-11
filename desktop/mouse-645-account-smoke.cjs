@@ -656,7 +656,9 @@ async function postNativeClick({selector, win, nativeInput, js, until, ledger, r
     await wait(async () => { row.events = await js('__mouse633Input.read()');
       return row.events.some(event => event.type === 'click' && event.trusted && event.matches && event.selector === selector);
     }, 'account trusted native click ' + selector);
-    row.observedAt = now(); return row;
+    row.observedAt = platform === 'win32'
+      ? await require('./mouse-633-smoke-helpers.cjs').windowsClickObservedAt(row, now) : now();
+    return row;
   } finally {
     finished = true;
     try {

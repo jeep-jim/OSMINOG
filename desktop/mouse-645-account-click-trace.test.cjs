@@ -104,6 +104,33 @@ function fixture(options = {}) {
     listeners: () => [...windowListeners.values()].reduce((sum, values) => sum + values.size, 0)};
 }
 
+test('Windows waits for the main clock after the trusted click without posting or reading it twice', async () => {
+  const f = fixture();
+  f.scope.Date.now = () => 1002;
+  let samples = 0;
+  const row = await smoke.postNativeClick({...f.args, now: () => {
+    if (f.calls.includes('__mouse633Input.read()') && ++samples === 2) f.advance(16);
+    return f.args.now();
+  }});
+  assert.equal(row.events.find(event => event.type === 'click').at, 1002);
+  assert.equal(row.observedAt, 1016);
+  assert.equal(f.posts(), 1);
+  assert.equal(f.calls.filter(s => s === '__mouse633Input.read()').length, 1);
+  assert.equal(f.listeners(), 0);
+});
+
+test('Windows rejects a stalled or widely separated clock and preserves the raw target', async () => {
+  for (const offset of [2, 51]) {
+    const f = fixture();
+    f.scope.Date.now = () => 1000 + offset;
+    await assert.rejects(smoke.postNativeClick(f.args), /clock/i);
+    assert.equal(f.ledger[0].events.find(event => event.type === 'click').at, 1000 + offset);
+    assert.equal(f.ledger[0].observedAt, undefined);
+    assert.equal(f.posts(), 1);
+    assert.equal(f.listeners(), 0);
+  }
+});
+
 test('account click trace observes one native post through both layers, actual shell ordering and redacted bounds', async () => {
   const f = fixture(), row = await smoke.postNativeClick(f.args);
   assert.equal(f.posts(), 1); assert.equal(f.prevented(), 0); assert.equal(row.posted, true);

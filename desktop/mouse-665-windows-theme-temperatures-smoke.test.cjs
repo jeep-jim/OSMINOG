@@ -28,6 +28,22 @@ test('native range entry uses a bounded real Home or End plus arrow sequence',()
 });
 
 
+test('a trusted temperature click keeps its renderer time until the Windows main clock catches up',async()=>{
+ const {windowsClickObservedAt}=require('./mouse-633-smoke-helpers.cjs');
+ const selector='#quick-black-tone',at=1796998208713;
+ const event=Object.freeze({type:'click',trusted:true,matches:true,selector,at,x:826,y:683});
+ const row=Object.freeze({selector,events:Object.freeze([event])});
+ let clock=at-2,waits=0;
+ const observed=await windowsClickObservedAt(row,()=>clock,async ms=>{assert.equal(ms,16);if(++waits===4)clock+=ms;});
+ assert.equal(observed,at+14);assert.equal(waits,4);assert.equal(event.at,at);
+ assert.equal(await windowsClickObservedAt(row,()=>at,()=>assert.fail('already observed')),at);
+ await assert.rejects(windowsClickObservedAt(row,()=>at-51),/separation/);
+ await assert.rejects(windowsClickObservedAt(row,()=>at-2,async()=>{}),/did not reach/);
+ for(const change of [{selector:'#other'},{trusted:false},{matches:false},{type:'change'},{at:0}]){
+  await assert.rejects(windowsClickObservedAt({selector,events:[{...event,...change}]}),/trusted/);
+ }
+});
+
 function rangeClock({now=1796969699250,step=3,deadline=1796970353007}={}){
  const samples=[],waits=[];let time=now;
  const until=async check=>{for(let attempt=0;attempt<8;attempt++){const value=await check();if(value)return value;waits.push(time);time+=step;}throw Error('Test polling limit exceeded');};

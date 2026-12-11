@@ -7,7 +7,7 @@ const {createFixture,pageHTML,bounded,sleep,sha256,closeFixtureServer,captureAtt
 const {screenCropGeometry,cornerBackground}=require('./mouse-628-ui-smoke.cjs');
 const {staticShellReadback,staticThemeProbe,nativeStaticFrameMatch}=require('./mouse-smoke-frames.cjs');
 const {nativeHitTarget}=require('./mouse-smoke-hit-target.cjs');
-const {installInputProbe}=require('./mouse-633-smoke-helpers.cjs');
+const {installInputProbe,windowsClickObservedAt}=require('./mouse-633-smoke-helpers.cjs');
 const {runFullscreenEscape}=require('./mouse-665-windows-capture-input.cjs');
 const L=require('./mouse/layout.js');
 const FULL_RGB=[38,78,126],VIDEO_RGB=[44,102,70],CORNERS=[[213,47,71],[42,146,81],[47,103,209],[225,158,38]];
@@ -116,7 +116,7 @@ module.exports=async function fullscreenSmoke(ctx){
    const content=win.getContentBounds(),offset=record?fixture.nativeState(record).actualBounds:{x:0,y:0},zoom=record?record.page.view.webContents.getZoomFactor():win.webContents.getZoomFactor();
    const point={x:Math.round(content.x+offset.x+hit.x*zoom),y:Math.round(content.y+offset.y+hit.y*zoom)},row={action:'click',selector,tabId:record?.id||null,webContentsId:(record?record.page.view.webContents:win.webContents).id,source:process.platform==='darwin'?'CGEvent':'User32',pid:process.pid,point,clientPoint:{x:hit.x,y:hit.y},contentBounds:content,viewOffset:offset,zoom,at:Date.now(),posted:false};facts.nativeInputs.push(row);await save();
    row.posted=await native.testClick(point.x,point.y);assert.equal(row.posted,true);
-   await until(async()=>{row.events=await evaluate('__mouse633Input.read()');return row.events.some(event=>event.type==='click'&&event.trusted&&event.matches);},'665 trusted click '+selector);row.observedAt=Date.now();await save();return row;
+   await until(async()=>{row.events=await evaluate('__mouse633Input.read()');return row.events.some(event=>event.type==='click'&&event.trusted&&event.matches);},'665 trusted click '+selector);row.observedAt=await windowsClickObservedAt(row);await save();return row;
   }
   async function press(key,record){await focus(record);const row={action:'key',key,tabId:record?.id||null,webContentsId:(record?record.page.view.webContents:win.webContents).id,source:process.platform==='darwin'?'CGEvent':'User32',pid:process.pid,at:Date.now(),posted:await native.testKey(key)};facts.nativeInputs.push(row);assert.equal(row.posted,true);await save();return row;}
   const priority=globalCapture.nativePriority;
