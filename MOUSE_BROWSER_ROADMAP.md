@@ -1,6 +1,6 @@
 # Mouse — рабочая сводка
 
-**11.12 KRAT. [Меню, скриншот, цвета](docs/desktop/2026-12-11-link-capture.md), [прокрутка, вкладки, пипетка](docs/desktop/2026-12-10-room-scroll-tabs-eyedropper.md).** Mac66 a85d3ead74ba27abfdf2064fa2f388b0b785db11/48688685774 2/2. Win65 bb50f3a213fb977b1258ecfd30a41ef4ddfae389/48688339740 2/4, установка. R и Mac66 подготовлены с Android66. Ждать 4/4 → R/P/Q/T → Mac66.
+**11.12 KRAT. [Меню, скриншот, цвета](docs/desktop/2026-12-11-link-capture.md), [прокрутка, вкладки, пипетка](docs/desktop/2026-12-10-room-scroll-tabs-eyedropper.md).** Mac66 a85d3ead74ba27abfdf2064fa2f388b0b785db11/48688685774 2/2. Win65 90d18487e0be406693f37b49b9e08cea7e861dd5/48693621709 на проверке. Ждать 4/4 → R/P/Q/T → Mac66. Старые не выпускать.
 
 10.12.2026 KRAT. **Поручение65: сохранять вход/страницы/пароли; исправить fullscreen, вкладки, превью, жесты и Дом; раздельные температуры; убрать счётчик блокнота; граница «+»; свайп — в свою комнату; постоянная кнопка плагинов и Google Переводчик по умолчанию; выпустить Mac→Windows.** [Задача65](docs/desktop/2026-12-08-mouse665-session-vault-fullscreen.md). Windows64 не публиковать.
 
