@@ -18,7 +18,8 @@ def consumers = [
     'mouse/android64-simplify': [number: 64, workflow: 'Mouse64 interface test update source and gestures'],
     'mouse/android65-controls': [number: 65, workflow: 'Mouse65 controls test update source and gestures'],
     'mouse/android66-mobile': [number: 66, workflow: 'Mouse66 mobile test update source and gestures'],
-    'mouse/android67-home': [number: 67, workflow: 'Mouse67 home test update source and gestures']
+    'mouse/android67-home': [number: 67, workflow: 'Mouse67 home test update source and gestures'],
+    'mouse/android68-home': [number: 68, workflow: 'Mouse68 home test update source and gestures']
 ]
 def consumer = consumers[System.getenv('GITHUB_REF_NAME')]
 if (System.getenv('CI') != 'true' || System.getenv('GITHUB_ACTIONS') != 'true' ||
