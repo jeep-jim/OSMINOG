@@ -126,7 +126,7 @@ test('Windows65 Nora capture uses the actual modal heading and preserves its str
  const scope={innerWidth:1200,innerHeight:800,MouseTest:{desktopUI:{motion:{sample:()=>({state:'open'})}}},
   document:{body:{classList:{contains:()=>false}},documentElement:{dataset:{theme:'light',platform:'win32'}},querySelector:selector=>({'.toolbar #new-tab':toolbar,'#desktop-tray':tray,'#desktop-tray .desk-title > strong':heading}[selector]||null),elementFromPoint:(_x,y)=>covered?body:y<100?tray:heading,createRange:()=>({selectNodeContents(value){assert.equal(value,heading);},getBoundingClientRect:()=>({x:160,y:323,width:126,height:18})})},
   getComputedStyle:element=>({display:'block',visibility:'visible',opacity:element===panel&&!opaque?'.5':'1',backgroundImage:'none',backgroundColor:'rgb(255, 255, 255)',color:'rgb('+ink.join(', ')+')',fill:'url("#mouse-room-surface-1-edge")'})};
- assert.equal(probeFor('wheel-label'),frames.staticThemeProbe);assert.equal(matchFor('wheel-label'),frames.nativeStaticFrameMatch,'Closed-room HUD retains its original pixel algorithm');
+ assert.equal(probeFor('wheel-grid'),frames.staticThemeProbe);assert.equal(matchFor('wheel-grid'),frames.nativeStaticFrameMatch,'Closed-room grid retains its original pixel algorithm');
  assert.throws(()=>frames.staticThemeProbe(scope),/covered or clipped/,'The old modal capture route cannot use inert toolbar controls');
  assert.throws(()=>probeFor('other'),/Unknown Windows65 gesture capture/);assert.throws(()=>matchFor('held'),/Unknown Windows65 gesture capture/);
  const witnesses=['nora','nora-wheel'].map(name=>probeFor(name)(scope));
@@ -150,7 +150,7 @@ function installedSingleGrid(){
  // Native-only top-level imports are unused by these exported actual guards.
  // The real installed functions, assertions, recognizer and controller stay intact.
  const dep=id=>id.startsWith('node:')||['./mouse-gesture.cjs','./mouse/desktop-wheel.js'].includes(id)?require(id):{};
- new Function('require','module','exports',source)(dep,module,module.exports);return{...module.exports.cadence,...module.exports.singleGrid,...module.exports.noraMotion,...module.exports.documentClock,readUI:module.exports.readUI,observeOpening:module.exports.observeOpening,source};
+ new Function('require','module','exports',source)(dep,module,module.exports);return{...module.exports.cadence,...module.exports.direct,...module.exports.singleGrid,...module.exports.noraMotion,...module.exports.documentClock,readUI:module.exports.readUI,observeOpening:module.exports.observeOpening,source};
 }
 test('Windows65 brackets actual renderer and User32 timestamps without rewriting clocks or admitting stale reads',async()=>{
  const {afterRead}=installedSingleGrid();
@@ -206,7 +206,19 @@ test('the shell waits on its own clock after a guest wheel ACK before taking exa
  const stuck=evaluate(2001,2000,false);await assert.rejects(stuck.result,/receiving clock/);assert.equal(stuck.observed.reads,0);
  for(const invalid of [NaN,0,-1,'2000',1.25])assert.throws(()=>stateAfterAckSource(invalid));
 });
-test('wheel-label parking stays at the actual continuing input point outside both live measurements',()=>{
+test('direct Windows room proof rejects even hidden gesture nodes, a raised native shell, and a stale transition',()=>{
+ const {directGrid,directResult}=installedSingleGrid();
+ const value={ui:{held:false,feedback:null,hud:null,peek:null,desktop:'b',nora:{open:false},overlay:false,room:{mode:'grid',switching:false},
+  gesture:{running:false,lastResult:{id:'wheel-4',from:'a',to:'b',completed:true}}},native:{order:['shell','page'],shellLast:false}};
+ const request={packet:{id:'wheel-4',source:'trusted-wheel',from:'a',to:'b'}};
+ const check=v=>{directGrid(v,'b');directResult(v,request,'a','b','trusted-wheel');};check(value);
+ for(const change of [v=>v.ui.hud={hidden:true},v=>delete v.ui.peek,v=>v.ui.feedback={held:false},v=>v.ui.held=true,
+  v=>v.ui.overlay=true,v=>v.native.shellLast=true,v=>v.native.order.reverse(),v=>v.ui.gesture.running=true,
+  v=>v.ui.gesture.lastResult.id='wheel-3',v=>v.ui.gesture.lastResult.completed=false,v=>v.ui.room.mode='classic']){
+  const bad=structuredClone(value);change(bad);assert.throws(()=>check(bad));
+ }
+});
+test('wheel-grid parking stays at the actual continuing input point outside both live measurements',()=>{
  const {wheelParking}=installedSingleGrid(),content={x:4,y:4,width:1200,height:820};
  const regions=[{bounds:{x:502.921875,y:8,width:194.15625,height:30}},{bounds:{x:1162,y:80,width:38,height:120}}];
  wheelParking({x:507,y:293},content,regions);
@@ -564,6 +576,7 @@ function singleGridPartitionFixture(){
   facts.singleViewReturns.cases.push(row);
  }
  facts.singleViewReturns.inputEnd=facts.nativeInputs.length;facts.pageGesture={inputBegin:facts.nativeInputs.length,calibrationInput:post(),small:post(),cadence:Array.from({length:20},()=>post())};
+ facts.buttonGesture={calibrationInput:post(),input:post()};
  facts.nora={click:post('click'),close:post('click')};facts.noraWheel={open:post('click'),calibrationInput:post(),input:post(),close:post('click')};
  facts.lock={inputIndex:facts.nativeInputs.length,input:post()};facts.privacy={inputIndex:facts.nativeInputs.length,open:post('click')};return facts;
 }
@@ -578,6 +591,7 @@ test('single-grid installed input partition starts at zero, binds the old calibr
   f=>f.pageGesture.inputBegin++,
   f=>f.pageGesture.calibrationInput=f.pageGesture.small,
   f=>f.pageGesture.cadence.splice(5,1),
+  f=>f.buttonGesture.input=f.buttonGesture.calibrationInput,
   f=>f.nora.click=f.nora.close,
   f=>f.lock.input=f.privacy.open,
   f=>f.singleViewReturns.cases.reverse()

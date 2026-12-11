@@ -3,6 +3,9 @@ const {contextBridge,ipcRenderer,webUtils}=require('electron');
 const on=(channel,callback)=>{const listener=(_event,data)=>callback(data);ipcRenderer.on(channel,listener);return()=>ipcRenderer.removeListener(channel,listener)};
 if(process.isMainFrame)contextBridge.exposeInMainWorld('MouseNative',Object.freeze({
  platform:process.platform,arch:process.arch,
+ ...(['darwin','win32'].includes(process.platform)&&process.argv.includes('--mouse-home-link')?{
+   homeAccess:(action,args)=>ipcRenderer.invoke('mouse:home-access',action,args),
+   onHomeAccess:cb=>on('mouse:home-access-state',cb)}:{}),
  ...(['darwin','win32'].includes(process.platform)?{pickColor:()=>ipcRenderer.invoke('mouse:pick-color'),colorClipboard:(action,value)=>ipcRenderer.invoke('mouse:color-clipboard',action,value)}:{}),
  ...(['darwin','win32'].includes(process.platform)?{notebook:(action,args)=>ipcRenderer.invoke('mouse:notebook',action,args),onNotebook:cb=>on('mouse:notebook-event',cb)}:{}),
  ...(['darwin','win32'].includes(process.platform)?{onMaterial:cb=>on('mouse:material-state',cb)}:{}),

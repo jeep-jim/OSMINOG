@@ -10,7 +10,7 @@ const PAGE_CHANNEL='mouse:desktop-wheel',PAGE_RECOGNIZER='horizontal-wheel-and-d
 const {accumulator,QUIET_MS}=require('./mouse/desktop-wheel.js');
 const Feedback=require('./mouse-gesture-feedback.cjs');
 
-async function install({win,store,ipcMain,trusted,getContext,enabled=()=>true,readNativePhase=()=>null,retainNativeWheelOwner=()=>false,powerMonitor=null,now=Date.now,setTimer=setTimeout,clearTimer=clearTimeout}){
+async function install({win,store,ipcMain,trusted,getContext,enabled=()=>true,directRooms=false,readNativePhase=()=>null,retainNativeWheelOwner=()=>false,powerMonitor=null,now=Date.now,setTimer=setTimeout,clearTimer=clearTimeout}){
  // The native BrowserWindow getter is unavailable once 'closed' is emitted.
  // Keep the live emitter so teardown can always remove both shell listeners.
  const shellContents=win.webContents,intent=accumulator({now});
@@ -19,7 +19,10 @@ async function install({win,store,ipcMain,trusted,getContext,enabled=()=>true,re
  let learned=saved[KEY]?.completed===true,armed=null,classicView=null,pending=null,serial=0,disposed=false,lastWheel=-Infinity;
  const privateLearned=new WeakSet();
  const supported=true;
- const feedback=Feedback.create({send:packet=>{if(!disposed&&!win.isDestroyed()&&!shellContents.isDestroyed())shellContents.send(Feedback.EVENT,packet);},context,readNativePhase,retainNativeWheelOwner,now,setTimer,clearTimer});
+ // Mac and Windows grid/picker input goes directly to the 6.0.64 recognizer. In
+ // particular, a below-threshold delta must never raise the shell over a
+ // WebContents, decode a preview, start a phase poll or acquire its wheel.
+ const feedback=directRooms?null:Feedback.create({send:packet=>{if(!disposed&&!win.isDestroyed()&&!shellContents.isDestroyed())shellContents.send(Feedback.EVENT,packet);},context,readNativePhase,retainNativeWheelOwner,now,setTimer,clearTimer});
  function context(){
   if(disposed||win.isDestroyed())return null;
   const value=getContext();
@@ -36,7 +39,7 @@ async function install({win,store,ipcMain,trusted,getContext,enabled=()=>true,re
   return{supported:supported&&enabled(),enabled:enabled(),learned:current?.privateMode?privateLearned.has(current.privateMode):learned,recognizer:'two-finger-or-wheel'};
  }
  function clearPending(){if(pending?.timer)clearTimer(pending.timer);pending=null;}
- function reset(keepClassic=false){armed=null;gridReturn=null;if(keepClassic!==true)classicView=null;clearPending();intent.reset();feedback.reset();}
+ function reset(keepClassic=false){armed=null;gridReturn=null;if(keepClassic!==true)classicView=null;clearPending();intent.reset();feedback?.reset();}
  function destination(current,direction){
   const index=current.items.findIndex(item=>item.id===current.active);
   return index<0?null:current.items[current.classicTabId?index:index+(direction==='left'?1:-1)];
@@ -67,12 +70,12 @@ async function install({win,store,ipcMain,trusted,getContext,enabled=()=>true,re
    const phase=nativeOwner();
    if(phase)gridReturn={identity:request.identity,room:request.from,gesture:phase.gesture,ownerSerial:phase.ownerSerial};
    else if(request.surface!=='nora'){
-    // Own the wheel tail before feedback can preview a neighbour. Returning
+    // A phaseless User32 return owns the full wheel tail. Returning
     // to the same room must not apply the room-switch cooldown to a new burst.
     gridReturn={identity:request.identity,room:request.from,lastInputAt:now()};
     intent.reset();
    }
-  }else feedback.commit(request);
+  }else feedback?.commit(request);
  }
  function wheel(direction){
   const current=context(),time=now();
@@ -90,12 +93,11 @@ async function install({win,store,ipcMain,trusted,getContext,enabled=()=>true,re
  }
  // The accepted Nora route above keeps its threshold, tutorial and burst
  // lifetime. Closed-shell/page input has its own scroll ownership recognizer.
- function closedWheel(value,surface,tabId=''){
-  const current=context();
+ function closedWheel(value,surface,tabId='',current=context()){
   if(disposed||!enabled()||!current||current.busy||armed===current.identity||win.isDestroyed()||shellContents.isDestroyed()||win.isFocused?.()===false)return false;
   if(!value||typeof value!=='object'||![value.deltaX,value.deltaY].every(n=>typeof n==='number'&&Number.isFinite(n)&&Math.abs(n)<=1024))return false;
   if(returning(current))return false;
-  if(!current.classicTabId)feedback.input(value,surface);
+  if(!current.classicTabId)feedback?.input(value,surface);
   const gesture=intent.push({...value,scope:surface});if(!gesture||pending)return false;
   const next=destination(current,gesture.direction);
   if(!next||!current.classicTabId&&next.id===current.active)return false;
@@ -107,9 +109,9 @@ async function install({win,store,ipcMain,trusted,getContext,enabled=()=>true,re
  function pageWheel(event,value){
   try{
    const current=context(),wc=event.sender;if(!current||current.busy||!wc||wc.isDestroyed()||event.senderFrame!==wc.mainFrame)return;
-   const page=[...(current.browser?.tabs.values()||[])].find(page=>page.view.webContents===wc);
+   let page;for(const item of current.browser?.tabs.values()||[]){if(item.view?.webContents===wc){page=item;break;}}
    if(!page||!page.visible||page.view.getVisible?.()===false||page.clipView?.getVisible?.()===false||current.browser.mouseDesktops?.bank.members[page.id]!==current.active||!/^https?:/i.test(wc.getURL()))return;
-   if(value?.scope!=='page')return;closedWheel(value,'page',page.id);
+   if(value?.scope!=='page')return;closedWheel(value,'page',page.id,current);
   }catch{/* A closing guest cannot escape its current browsing session. */}
  }
  async function command(event,action,args={}){
@@ -120,13 +122,13 @@ async function install({win,store,ipcMain,trusted,getContext,enabled=()=>true,re
   if(action==='state')return state(current);
   if(action==='feedback'){
    if(typeof args.enabled!=='boolean')throw Error('Некорректное состояние индикатора');
-   feedback.enable(args.enabled);return state(current);
+   feedback?.enable(args.enabled);return state(current);
   }
-  if(action==='cancel-feedback'){feedback.reset();return state(current);}
+  if(action==='cancel-feedback'){feedback?.reset();return state(current);}
   if(action==='wheel'){
    if(args.scope!==undefined){
     if(!['control','panel'].includes(args.scope))throw Error('Некорректная область жеста');
-    return{...state(current),accepted:closedWheel(args,args.scope)};
+    return{...state(current),accepted:closedWheel(args,args.scope,'',current)};
    }
    if(!['left','right'].includes(args.direction))throw Error('Некорректное направление жеста');
    return{...state(current),accepted:wheel(args.direction)};
@@ -145,7 +147,7 @@ async function install({win,store,ipcMain,trusted,getContext,enabled=()=>true,re
    const next=args.open&&supported&&enabled()&&current&&!current.busy?current.identity:null;
    // Leaving classic view is the result of this gesture, not a new gesture.
    // Preserve its accumulator and physical/momentum latch until the old end.
-   if(armed!==next){gridReturn=null;clearPending();intent.reset();feedback.reset();armed=next;}
+   if(armed!==next||!enabled()){gridReturn=null;clearPending();intent.reset();feedback?.reset();armed=next;}
    return state(current);
   }
   if(action==='finish'){
@@ -161,12 +163,12 @@ async function install({win,store,ipcMain,trusted,getContext,enabled=()=>true,re
     if(current.privateMode)privateLearned.add(current.privateMode);
     else if(!learned){await store.set({[KEY]:{completed:true}});learned=true;}
    }
-   feedback.complete();
+   feedback?.complete();
    return{...state(current),accepted:true,completed:!!completed,...(request.classicTabId?{returnedToGrid}:{})};
   }
   throw Error('Неизвестная команда жеста');
  }
- const navigation=(_event,_url,_inPlace,isMainFrame)=>{if(isMainFrame!==false)reset();},blur=()=>{gridReturn=null;clearPending();intent.reset();feedback.reset();};
+ const navigation=(_event,_url,_inPlace,isMainFrame)=>{if(isMainFrame!==false)reset();},blur=()=>{gridReturn=null;clearPending();intent.reset();feedback?.reset();};
  // Locking ends the input stream, but does not replace the renderer's view.
  const lock=()=>reset(true);
  const dispose=()=>{if(disposed)return;disposed=true;reset();win.removeListener('closed',dispose);win.removeListener('blur',blur);shellContents.removeListener('did-start-navigation',navigation);shellContents.removeListener('render-process-gone',reset);ipcMain.removeListener(PAGE_CHANNEL,pageWheel);powerMonitor?.removeListener('lock-screen',lock);powerMonitor?.removeListener('unlock-screen',lock);};

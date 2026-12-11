@@ -399,7 +399,7 @@ def single_grid_ledger():
 
     def ui(at, room, classic='', result=None):
         ids = [page['id'] for page in facts['initialPages'] if page['desk'] == room]
-        return {'at': at, 'performanceNow': at-1000, 'timeOrigin': 1000, 'clock': paired_clock_fixture(at, 1000), 'desktop': room, 'private': False, 'overlay': False, 'nora': {'open': False}, 'hud': {'hidden': True},
+        return {'at': at, 'performanceNow': at-1000, 'timeOrigin': 1000, 'clock': paired_clock_fixture(at, 1000), 'desktop': room, 'private': False, 'overlay': False, 'nora': {'open': False}, 'hud': None, 'peek': None, 'feedback': None, 'held': False,
                 'gesture': {'running': False, 'currentId': '', 'lastResult': copy.deepcopy(result)},
                 'room': {'desktopId': room, 'tree': copy.deepcopy(tree), 'slots': dict(zip(['p1', 'p2', 'p3', 'p4'], ids)), 'pinnedPanes': {}, 'tabOrder': ids,
                          'active': 'p1', 'classicTabId': classic, 'focusPane': '', 'focusAI': False, 'mode': 'classic' if classic else 'grid', 'switching': False}}
@@ -505,15 +505,15 @@ def single_grid_partition_ledger():
     facts = single_grid_ledger(); prefix = facts['singleViewReturns']['inputEnd']
     template = copy.deepcopy(facts['nativeInputs'][prefix]); del facts['nativeInputs'][prefix:]
     labels = ['page:calibration', 'page:first'] + ['page:cadence:'+str(index) for index in range(20)]
-    labels += ['nora:open', 'nora:close', 'nora-wheel:open', 'nora-wheel:calibration', 'nora-wheel:input', 'nora-wheel:close', 'lock:wheel', 'privacy:open']
+    labels += ['button:calibration', 'button:input', 'nora:open', 'nora:close', 'nora-wheel:open', 'nora-wheel:calibration', 'nora-wheel:input', 'nora-wheel:close', 'lock:wheel', 'privacy:open']
     old = []
     for index, label in enumerate(labels):
         action = copy.deepcopy(template); at = 26020+80*index
         action.update(at=at, observedAt=at+2)
-        shell = label.startswith('nora:') or label.startswith('nora-wheel:') or label == 'privacy:open'
-        wheel = label.startswith('page:') or label in ('nora-wheel:calibration', 'nora-wheel:input', 'lock:wheel')
+        shell = label.startswith('button:') or label.startswith('nora:') or label.startswith('nora-wheel:') or label == 'privacy:open'
+        wheel = label.startswith('button:') or label.startswith('page:') or label in ('nora-wheel:calibration', 'nora-wheel:input', 'lock:wheel')
         if shell:
-            selector = '#desks-close' if label.endswith(':close') else '#desktop-tray .desktop-list' if wheel else '#desktops-button'
+            selector = '#desks-close' if label.endswith(':close') else '#desktop-tray .desktop-list' if wheel and label.startswith('nora-wheel:') else '#desktops-button'
             action.update(tabId=None, webContentsId=5, selector=selector, viewOffset={'x': 0, 'y': 0}, clientPoint={'x': 40, 'y': 25}, point={'x': 50, 'y': 45})
         if wheel:
             delta = 2 if label.endswith(':calibration') else 12
@@ -525,10 +525,11 @@ def single_grid_partition_ledger():
             action.update(action='click', events=[{'type': 'click', 'trusted': True, 'matches': True, 'selector': action['selector'], 'at': at+1, 'x': 40, 'y': 25}])
         facts['nativeInputs'].append(action); old.append(copy.deepcopy(action))
     facts['pageGesture'].update(calibrationInput=old[0], small=old[1], cadence=old[2:22])
-    facts['nora'] = {'click': old[22], 'close': old[23]}
-    facts['noraWheel'] = {'open': old[24], 'calibrationInput': old[25], 'input': old[26], 'close': old[27]}
-    facts['lock'] = {'inputIndex': prefix+28, 'input': old[28]}
-    facts['privacy'] = {'inputIndex': prefix+29, 'open': old[29]}
+    facts['buttonGesture'] = {'calibrationInput': old[22], 'input': old[23]}
+    facts['nora'] = {'click': old[24], 'close': old[25]}
+    facts['noraWheel'] = {'open': old[26], 'calibrationInput': old[27], 'input': old[28], 'close': old[29]}
+    facts['lock'] = {'inputIndex': prefix+30, 'input': old[30]}
+    facts['privacy'] = {'inputIndex': prefix+31, 'open': old[31]}
     prefix_labels = []
     for row in facts['singleViewReturns']['cases']:
         prefix_labels += [row['inputDirection']+':calibration'] + [row['inputDirection']+':post:'+str(index) for index in range(len(row['posts']))]
@@ -542,6 +543,33 @@ class SingleGridGestureContracts(unittest.TestCase):
     def setUpClass(cls): cls.reader = load('mouse665-windows-gestures-evidence.py')
 
     def checked(self, facts): return self.reader.single_view_returns(facts, self.reader.inputs(facts))
+
+    def test_direct_room_proof_requires_absent_feedback_and_the_actual_current_request(self):
+        facts = single_grid_ledger(); value = facts['singleViewReturns']['cases'][0]['baseline']
+        room = value['ui']['desktop']
+        self.reader.direct_grid(value, room)
+        for change in (lambda v: v['ui'].pop('hud'), lambda v: v['ui'].update(held=True),
+                       lambda v: v['ui'].update(feedback={'held': False}), lambda v: v['ui'].update(peek={'hidden': True}),
+                       lambda v: v['native'].update(shellLast=True), lambda v: v['native']['order'].reverse(),
+                       lambda v: v['ui']['gesture'].update(running=True), lambda v: v['ui']['room'].update(mode='classic')):
+            bad = copy.deepcopy(value); change(bad)
+            with self.assertRaises(ValueError): self.reader.direct_grid(bad, room)
+        packet = {'id': 'wheel-5', 'from': 'a', 'to': 'b', 'source': 'trusted-wheel', 'direction': 'left'}
+        ui = {'gesture': {'lastResult': {'id': 'wheel-5', 'from': 'a', 'to': 'b', 'completed': True}}}
+        def check(row): self.reader.direct_result(ui, {'packet': row}, 'a', 'b', 'trusted-wheel', 'left')
+        check(packet)
+        for change in ({'id': 'wheel-4'}, {'from': 'b'}, {'direction': 'right'}, {'returnToGrid': False}, {'source': 'nora-wheel'}):
+            with self.assertRaises(ValueError): check({**packet, **change})
+
+    def test_direct_room_live_presentation_has_no_capture_or_overlay_lease(self):
+        slide = {'strategy': 'live', 'phase': 'complete', 'presented': True, 'decoded': False, 'animated': False,
+                 'borrowedHold': False, 'direction': 1, 'snapshotCaptures': 0, 'layoutCalls': 1,
+                 'startedAt': 110, 'selectedAt': 114, 'layoutAt': 120}
+        def check(row): self.reader.live_slide(row, {'performanceNow': 105}, {'performanceNow': 130}, 1)
+        check(slide)
+        for change in ({'strategy': 'nora-snapshot'}, {'borrowedHold': True}, {'snapshotCaptures': 1},
+                       {'direction': -1}, {'layoutCalls': 2}, {'startedAt': 104}, {'selectedAt': 125}, {'layoutAt': 131}):
+            with self.assertRaises(ValueError): check({**slide, **change})
 
     def test_single_grid_prefix_gaps_refuse_native_and_request_positions(self):
         def input_gap(facts, position, at):
@@ -763,8 +791,8 @@ class SingleGridGestureContracts(unittest.TestCase):
         result = self.reader.complete_input_partition(facts, self.reader.inputs(facts))
         self.assertIs(result, facts['inputPartition']); self.assertEqual(len(result['rows']), len(facts['nativeInputs']))
         self.assertEqual(len(facts['pageGesture']['cadence']), 20)
-        self.assertEqual(result['rows'][-8:], [{'label': label, 'index': facts['singleViewReturns']['inputEnd']+22+index} for index, label in enumerate(
-            ['nora:open', 'nora:close', 'nora-wheel:open', 'nora-wheel:calibration', 'nora-wheel:input', 'nora-wheel:close', 'lock:wheel', 'privacy:open'])])
+        self.assertEqual(result['rows'][-10:], [{'label': label, 'index': facts['singleViewReturns']['inputEnd']+22+index} for index, label in enumerate(
+            ['button:calibration', 'button:input', 'nora:open', 'nora:close', 'nora-wheel:open', 'nora-wheel:calibration', 'nora-wheel:input', 'nora-wheel:close', 'lock:wheel', 'privacy:open'])])
 
         def checked(value):
             self.checked(value)
@@ -797,6 +825,7 @@ class SingleGridGestureContracts(unittest.TestCase):
             lambda f: f['pageGesture'].update(inputBegin=float(prefix)),
             lambda f: f['nora'].update(close=copy.deepcopy(f['nora']['click'])),
             lambda f: f['pageGesture']['cadence'].pop(),
+            lambda f: f['buttonGesture'].update(input=f['buttonGesture']['calibrationInput']),
             lambda f: f['noraWheel'].update(calibrationInput=copy.deepcopy(f['noraWheel']['input'])),
             lambda f: f['lock'].update(inputIndex=float(f['lock']['inputIndex'])),
             lambda f: f['privacy'].pop('open'),

@@ -12,7 +12,7 @@ function createMouseDesktopGesture({N,tray,content,model,switchBehind,switchClos
  let learned=false,supported=false,disposed=false,contextOpen=null,contextDesktop='',contextClassic='',contextSync=null,revision=0,running=false,currentId='',lastResult=null;
  let wheelTotal=0,wheelAxis='',wheelLatched=false,lastWheelAt=-Infinity,lastInput=null;
  const received=new Set();
- const feedback=globalThis.createMouseDesktopGestureFeedback?.({N,tray,model,changed});
+ const feedback=N.platform==='darwin'||N.platform==='win32'?null:globalThis.createMouseDesktopGestureFeedback?.({N,tray,model,changed});
  const visible=()=>tray.open===true&&!tray.hidden;
  const active=()=>model.desktopId||model.state?.desktopId||model.state?.desktops?.active||'';
  const tools=typeof MouseDesktopWheel!=='undefined'?MouseDesktopWheel:typeof module==='object'?require('./desktop-wheel.js'):null;
@@ -63,7 +63,9 @@ function createMouseDesktopGesture({N,tray,content,model,switchBehind,switchClos
  async function sync(){
   if(disposed)return false;
   paint();const open=visible(),desktopId=active(),classicTabId=model.classicTabId||'';
-  if(contextOpen===open&&contextDesktop===desktopId&&contextClassic===classicTabId)return contextSync;
+  // Room selection alone does not change wheel ownership. Like 64, do
+  // not send an extra context IPC when switching between grids.
+  if(contextOpen===open&&contextClassic===classicTabId&&(!classicTabId||contextDesktop===desktopId))return contextSync;
   if(contextOpen!==open)resetWheel();
   contextOpen=open;contextDesktop=desktopId;contextClassic=classicTabId;const ticket=++revision;
   // renderTree/syncView may already have submitted this exact transition.
@@ -103,9 +105,16 @@ function createMouseDesktopGesture({N,tray,content,model,switchBehind,switchClos
  content.addEventListener('wheel',onWheel,{passive:false});
  const observer=new MutationObserver(()=>{void sync();});observer.observe(tray,{attributes:true,attributeFilter:['open','hidden']});
  const unsubscribe=N.onDesktopSwipe(packet=>{void receive(packet);});
+ // A settings change must reach the currently visible grid too. Reopening
+ // the Home picker must never be required just to enable gestures again.
+ const stopSettings=N.onSettings?.(value=>{
+  if(disposed||typeof value?.desktopGestures!=='boolean'||value.desktopGestures===supported)return;
+  supported=value.desktopGestures;
+  contextOpen=null;resetWheel();closedWheel?.reset();void sync();
+ });
  const ready=N.desktopGesture('state').then(value=>{apply(value);return sync();}).catch(error=>{if(!disposed)status(error.message);});
  function dispose(){
-  if(disposed)return;disposed=true;revision++;resetWheel();feedback?.dispose();closedWheel?.dispose();observer.disconnect();unsubscribe?.();content.removeEventListener('wheel',onWheel);hint.querySelector('details').removeEventListener('toggle',onToggle);hint.remove();
+  if(disposed)return;disposed=true;revision++;resetWheel();feedback?.dispose();closedWheel?.dispose();stopSettings?.();observer.disconnect();unsubscribe?.();content.removeEventListener('wheel',onWheel);hint.querySelector('details').removeEventListener('toggle',onToggle);hint.remove();
   void N.desktopGesture('context',{open:false}).catch(()=>{});
  }
  return{ready,sync,dispose,...(N.test===true?{diagnostics:()=>({supported,learned,running,currentId,hintVisible:visible()&&!hint.hidden,lastResult,lastInput,feedback:feedback?.diagnostics()||null})}:{})};
