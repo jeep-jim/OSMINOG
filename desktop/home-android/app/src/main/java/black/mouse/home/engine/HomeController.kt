@@ -133,6 +133,8 @@ class HomeController(private val activity: Activity, val state: HomeState) {
     private val pageScrollY = mutableMapOf<GeckoSession, Int>()
     private val controlsScroll = BrowserControlsScroll((48 * activity.resources.displayMetrics.density).toInt())
     private var controlsViewportSettlesAt = 0L
+    // Optional debug instrumentation only. No addresses or page pixels.
+    internal var controlsOffsetObserver: ((Int) -> Unit)? = null
     var browserControlsVisible by mutableStateOf(true)
         private set
     fun showBrowserControls() {
@@ -545,9 +547,12 @@ class HomeController(private val activity: Activity, val state: HomeState) {
         val now = SystemClock.elapsedRealtime()
         val previous = scrollPreviewRequest
         if (previous != null && ownsScrollPreview(previous)) previous.lastScrollElapsedMs = now
-        else scrollPreviewRequest = ScrollPreviewRequest(view, mediaSession,
-            state.current?.let(::previewKey) ?: return, imageGeneration,
-            mediaSession.previewDocumentEpoch, view.sessionBindingEpoch, now)
+        else {
+            clearScrollPreviewWork()
+            scrollPreviewRequest = ScrollPreviewRequest(view, mediaSession,
+                state.current?.let(::previewKey) ?: return, imageGeneration,
+                mediaSession.previewDocumentEpoch, view.sessionBindingEpoch, now)
+        }
         if (BuildConfig.DEBUG) scrollPreviewRequest?.let { request ->
             request.traceScrollSequence = ++previewScrollTraceSequence
             request.traceScrollX = scrollX; request.traceScrollY = scrollY
@@ -592,7 +597,9 @@ class HomeController(private val activity: Activity, val state: HomeState) {
         // A first-paint deadline stays prompt. Its completion or runnable will
         // resume any scroll request that arrives after that page-ready capture.
         if (pagePreviewPendingCause == PagePreviewCause.PAGE_READY) return
-        if (pagePreviewPendingCause == PagePreviewCause.SCROLL) cancelPendingPagePreview()
+        // One timer per sequence. capturePreview checks the latest deadline
+        // and re-arms itself if scrolling continued while this timer was pending.
+        if (pagePreviewPendingCause == PagePreviewCause.SCROLL) return
         if (capturePending) return // Completion-driven; never poll the readback.
         val remaining = (scrollPreviewQuietMs - (SystemClock.elapsedRealtime() - request.lastScrollElapsedMs)).coerceAtLeast(0L)
         pagePreviewPendingCause = PagePreviewCause.SCROLL
@@ -823,7 +830,7 @@ class HomeController(private val activity: Activity, val state: HomeState) {
         captureCurrentPreview(); cancelPreviewWork(); attemptedPreviews.clear()
         if (newWindow || state.current == null || state.current?.privateMode != isPrivate) {
             if (!canAddWindow()) return
-            state.newWindow(isPrivate)
+            state.newWindow(isPrivate, url)
         }
         documentEpoch++; onPrivacyChanged?.invoke()
         val id = state.activeWindowId
@@ -930,6 +937,7 @@ class HomeController(private val activity: Activity, val state: HomeState) {
     }
     fun dispose() {
         pageBottomMenu.close()
+        controlsOffsetObserver = null
         currentView?.onControlsReveal = null
         cancelPreviewWork(); clearPagePreviewWork(); currentView?.onPointerGestureChanged = null
         (activity as? LifecycleOwner)?.lifecycle?.removeObserver(previewLifecycle)

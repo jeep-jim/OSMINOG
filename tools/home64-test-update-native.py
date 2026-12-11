@@ -340,10 +340,19 @@ def main():
         need(receipt['review']['passed'] is True and set(captures) == READER.FILES,
              'The same independent reader must accept every original capture')
         phase = 'interface64'
-        receipt['interfaceInstrumentation'] = run_interface_instrumentation(args.output)
+        # Exercise real Compose movement on this isolated API36 emulator.
+        # Window-manager transitions remain disabled, as in the other checks.
+        NATIVE.command('adb', 'shell', 'settings', 'put', 'global', 'animator_duration_scale', '1')
+        try:
+            receipt['interfaceInstrumentation'] = run_interface_instrumentation(args.output)
+        finally:
+            NATIVE.command('adb', 'shell', 'settings', 'put', 'global', 'animator_duration_scale', '0')
         phase = 'original-interface64-evidence'
         ui_path = raw_command(args.output, UI_PROOF, ['adb', 'exec-out', 'cat', BASE + UI_PROOF])
         ui_proof = READER.decode_json(ui_path.read_bytes())
+        motion = ui_proof.get('controlsMotion', {})
+        need(motion.get('scale') == 1 and ui_proof.get('redundantRevisions') == 0,
+             'Real animator scale and unchanged profile revision checks required')
         def read_ui_capture(name):
             path = raw_command(args.output, name, ['adb', 'exec-out', 'cat', BASE + name])
             need(0 < path.stat().st_size <= 16 * 1024**2, 'Original interface capture exceeds its bound')

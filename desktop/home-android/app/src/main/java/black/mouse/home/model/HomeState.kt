@@ -91,13 +91,22 @@ class HomeState(private val context: Context) {
     }
     fun selectWindow(id: String) {
         val window = windows.firstOrNull { it.id == id } ?: return
+        if (activeWindowId == id && privateMode == window.privateMode &&
+            (window.privateMode || activeRoomId == window.roomId)) return
         activeWindowId = id; privateMode = window.privateMode
         if (!window.privateMode) activeRoomId = window.roomId
         changed()
     }
     fun updateWindow(id: String, transform: (HomeWindow) -> HomeWindow) {
         val i = windows.indexOfFirst { it.id == id }
-        if (i >= 0) { windows[i] = transform(windows[i]); changed() }
+        if (i < 0) return
+        val current = windows[i]
+        val next = transform(current)
+        // Gecko often reports the URL already committed by open(), then
+        // repeats the title. Do not re-encode and sync the entire profile.
+        if (next == current) return
+        windows[i] = next
+        changed()
     }
     fun closeWindow(id: String) {
         val wasPrivate = windows.any { it.id == id && it.privateMode }
@@ -107,22 +116,22 @@ class HomeState(private val context: Context) {
         if (wasPrivate && windows.none { it.privateMode }) { endPrivate(); return }
         if (activeWindowId == id) {
             activeWindowId = visibleWindows.lastOrNull()?.id ?: ""
-            if (activeWindowId.isEmpty()) newWindow()
+            if (activeWindowId.isEmpty()) { newWindow(); return }
         }
         changed()
     }
     fun endPrivate() {
         windows.removeAll { it.privateMode }; privateMode = false
         activeWindowId = visibleWindows.lastOrNull()?.id ?: ""
-        if (activeWindowId.isEmpty()) newWindow(false)
-        changed()
+        if (activeWindowId.isEmpty()) newWindow(false) else changed()
     }
     fun selectRoom(id: String) {
         if (rooms.none { it.id == id }) return
+        val target = windows.lastOrNull { !it.privateMode && it.roomId == id }?.id
+        if (!privateMode && activeRoomId == id && activeWindowId == target) return
         privateMode = false; activeRoomId = id
-        activeWindowId = visibleWindows.lastOrNull()?.id ?: ""
-        if (activeWindowId.isEmpty()) newWindow(false)
-        changed()
+        activeWindowId = target.orEmpty()
+        if (activeWindowId.isEmpty()) newWindow(false) else changed()
     }
     fun addRoom(name: String) {
         require(rooms.size < 5)
@@ -136,8 +145,9 @@ class HomeState(private val context: Context) {
     }
     fun moveWindow(id: String, targetRoom: String) {
         if (rooms.none { it.id == targetRoom }) return
-        val w = windows.firstOrNull { it.id == id && !it.privateMode } ?: return
-        updateWindow(id) { w.copy(roomId = targetRoom) }
+        val index = windows.indexOfFirst { it.id == id && !it.privateMode }
+        if (index < 0 || windows[index].roomId == targetRoom) return
+        windows[index] = windows[index].copy(roomId = targetRoom)
         if (activeWindowId == id) activeRoomId = targetRoom
         changed()
     }

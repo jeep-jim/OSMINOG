@@ -285,7 +285,7 @@ enum class HomePanel { NONE, MENU, ROOMS, WINDOWS, OVERFLOW, SETTINGS, BOOKMARKS
  */
 @Composable private fun PageWithControls(
     modifier: Modifier, session: Any?, visible: Boolean, animate: Boolean,
-    page: @Composable () -> Unit, controls: @Composable () -> Unit
+    observe: (Int) -> Unit, page: @Composable () -> Unit, controls: @Composable () -> Unit
 ) {
     val target = if (visible) 1f else 0f
     val travel = remember(session, animate) { Animatable(target) }
@@ -301,6 +301,7 @@ enum class HomePanel { NONE, MENU, ROOMS, WINDOWS, OVERFLOW, SETTINGS, BOOKMARKS
         if (visible || mounted) {
             Box(Modifier.fillMaxWidth().graphicsLayer {
                 translationY = (1f - travel.value) * size.height
+                if (black.mouse.home.BuildConfig.DEBUG) observe(translationY.toInt())
             }) { controls() }
         }
     }) { children, bounds ->
@@ -361,6 +362,7 @@ enum class HomePanel { NONE, MENU, ROOMS, WINDOWS, OVERFLOW, SETTINGS, BOOKMARKS
                 PageWithControls(Modifier.weight(1f).fillMaxWidth(), expectedSession,
                     visible = controlsVisible && !overview,
                     animate = pageExposed && !c.fullScreen && !keyboard && !addressEditing && suggestionsEnabled,
+                    observe = { c.controlsOffsetObserver?.invoke(it) },
                     page = {
                 Box(Modifier.fillMaxSize().background(controlsColor)
                     .then(if (!overview) Modifier.testTag("home_content") else Modifier)) {

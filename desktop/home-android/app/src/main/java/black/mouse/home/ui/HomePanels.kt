@@ -418,18 +418,31 @@ import org.mozilla.geckoview.GeckoSession
     var applying by remember(s.profileKey, url) { mutableStateOf(false) }
     ToggleRow(s.text("Блокировать рекламу на сайте", "Block ads on this site"),
         s.blockAds && !excluded, tag, enabled = s.blockAds && !applying) { enabled ->
-        applying = true
-        excluded = !enabled
-        onExcluded(excluded)
-        c.filter.setSiteExcluded(url, excluded).accept({
+        val profile = s.profileKey
+        val window = s.activeWindowId
+        val epoch = c.documentEpoch
+        fun stillHere() = !activity.isFinishing && !activity.isDestroyed && !s.privateMode &&
+            s.profileKey == profile && s.activeWindowId == window && s.current?.url == url && c.documentEpoch == epoch
+        fun failed() {
             applying = false
-            if (s.current?.url == url) c.reload()
-        }, {
-            applying = false
-            excluded = c.filter.isSiteExcluded(url)
+            if (s.profileKey == profile) {
+                excluded = c.filter.isSiteExcluded(url)
+                onExcluded(excluded)
+            }
+            if (stillHere()) activity.notify(s.text("Не удалось изменить защиту сайта.", "Could not change site protection."))
+        }
+        if (stillHere()) {
+            applying = true
+            excluded = !enabled
             onExcluded(excluded)
-            activity.notify(s.text("Настройку защиты не удалось применить. Попробуй ещё раз.", "Could not apply the protection setting. Try again."))
-        })
+            try {
+                c.filter.setSiteExcluded(url, excluded).accept({
+                    applying = false
+                    if (stillHere() && !c.overviewVisible) c.reload()
+                }, { failed() })
+            } catch (_: IllegalStateException) { failed() }
+              catch (_: IllegalArgumentException) { failed() }
+        }
     }
 }
 

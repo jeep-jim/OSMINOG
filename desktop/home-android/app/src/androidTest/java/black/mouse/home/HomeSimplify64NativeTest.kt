@@ -252,7 +252,18 @@ class HomeSimplify64NativeTest {
             HomeNativeNavigation.skipAvatarChoiceIfShown(device)
             val seeded = onMain {
                 val state = activity.home
+                val beforeAdd = state.revision
+                val missingRooms = 5 - state.rooms.size
                 while (state.rooms.size < 5) state.addRoom("Fixture room ${state.rooms.size + 1}")
+                assertEquals("One profile revision per created room", beforeAdd + missingRooms, state.revision)
+                val beforeRepeat = state.revision
+                val selected = requireNotNull(state.current)
+                repeat(10) {
+                    state.selectWindow(selected.id)
+                    state.updateWindow(selected.id) { it.copy(url = selected.url, title = selected.title) }
+                }
+                assertEquals("Repeated window/metadata notifications must not rewrite the profile", beforeRepeat, state.revision)
+                proof.put("redundantRevisions", state.revision - beforeRepeat)
                 state.selectRoom(state.rooms.first().id)
                 val first = requireNotNull(state.current).id
                 state.updateWindow(first) { it.copy(url = pages.url("normal-0"), title = "Fixture 1") }
@@ -367,6 +378,11 @@ class HomeSimplify64NativeTest {
                 .put("fixedPaletteUnchanged", true).put("nativeDarkQuery", true)
                 .put("controlsBounds", rect(controls)).put("bodyBrightness", requireNotNull(matchedDarkReport).getDouble("backgroundBrightness")))
             capturePage("page-dark")
+            val hideOffsets = java.util.concurrent.CopyOnWriteArrayList<Int>()
+            val showOffsets = java.util.concurrent.CopyOnWriteArrayList<Int>()
+            onMain { activity.controller.controlsOffsetObserver = { offset ->
+                if (hideOffsets.lastOrNull() != offset && hideOffsets.size < 80) hideOffsets.add(offset)
+            } }
 
             assertTrue(device.swipe(displayed.centerX(), displayed.top + displayed.height() * 4 / 5,
                 displayed.centerX(), displayed.top + displayed.height() / 4, 45))
@@ -377,6 +393,9 @@ class HomeSimplify64NativeTest {
             val expanded = viewBounds()
             assertTrue("Hidden controls return their space to the actual Gecko viewport", expanded.height() > displayed.height())
             capturePage("page-reading")
+            onMain { activity.controller.controlsOffsetObserver = { offset ->
+                if (showOffsets.lastOrNull() != offset && showOffsets.size < 80) showOffsets.add(offset)
+            } }
             // Hold a short reverse stroke. Checking only after swipe() returns
             // would let the old wait-for-pointer-up behavior pass again.
             val start = SystemClock.uptimeMillis()
@@ -398,6 +417,18 @@ class HomeSimplify64NativeTest {
                 }
             } finally {
                 touch(MotionEvent.ACTION_UP, originY + slop * 2f)
+            }
+            onMain { activity.controller.controlsOffsetObserver = null }
+            val scale = android.provider.Settings.Global.getFloat(context.contentResolver,
+                android.provider.Settings.Global.ANIMATOR_DURATION_SCALE, 1f)
+            val motion = JSONObject().put("scale", scale).put("height", controls.height())
+                .put("hide", JSONArray(hideOffsets)).put("show", JSONArray(showOffsets))
+            proof.put("controlsMotion", motion)
+            if (scale > 0f) {
+                assertTrue("Toolbar must slide out through intermediate positions: $motion",
+                    hideOffsets.any { it in 1 until controls.height() } && hideOffsets.zipWithNext().all { it.first <= it.second })
+                assertTrue("Toolbar must slide back through intermediate positions: $motion",
+                    showOffsets.any { it in 1 until controls.height() } && showOffsets.zipWithNext().all { it.first >= it.second })
             }
             record("page-controls-follow-real-scroll", JSONObject().put("input", "UiDevice.swipe")
                 .put("reverseWhileHeld", true).put("reverseTravelPx", slop * 2)
