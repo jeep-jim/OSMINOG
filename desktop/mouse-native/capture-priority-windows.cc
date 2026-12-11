@@ -25,7 +25,7 @@ bool savedAltValid=false,installed=false,shortcutEnabled=false,captureBusy=false
 uint64_t serial=0,pendingSerial=0,delivered=0,completed=0,altDeferredCount=0,altReplayedCount=0,menuEpoch=0,savedAltEpoch=0;
 bool nativeMenuLoop=false,savedAltNative=false,lastNativeCancelRequested=false;
 HMENU nativeSystemMenu=nullptr;
-uint64_t pendingMenuEpoch=0,nativeMenuEnterCount=0,nativeMenuExitCount=0,nativeMenuCancelCount=0,nativeAltCancelCount=0,deliveryFailureCount=0;
+uint64_t pendingMenuEpoch=0,nativeMenuEnterCount=0,nativeMenuExitCount=0,nativeMenuCancelCount=0,nativeAltCancelCount=0,nativeOrdinaryAltCancelCount=0,deliveryFailureCount=0;
 double queuedAt=0,deliveredAt=0,completedAt=0,menuBeganAt=0,menuEndedAt=0;
 unsigned lastTrigger=0,lastInputBoundary=0;
 bool lastCaptured=false,lastSystemMenu=false;
@@ -172,12 +172,16 @@ bool processInput(MSG* message,bool nativeMenu,bool fromMenuHook){
 LRESULT CALLBACK filter(int code,WPARAM removed,LPARAM pointer){
  const LRESULT next=CallNextHookEx(queueHook,code,removed,pointer);
  if(code!=HC_ACTION||removed!=PM_REMOVE||!pointer||!installed||GetCurrentThreadId()!=uiThread)return next;
- // TrackPopupMenu owns its key/pointer filtering boundary. WM_HOTKEY can be
- // addressed to Electron's own thread window rather than a menu; take the
- // exact registered chord here if it was removed from the queue first.
+ // Chromium's nested work pump can remove a menu key and dispatch it without
+ // CallMsgFilter. Handle keyboard messages at this actual queue boundary.
+ // Consumed keys become WM_NULL, so a later menu hook cannot repeat them.
+ // Pointer messages retain the User32 menu filtering boundary. WM_HOTKEY can
+ // be addressed to Electron's own thread window and keeps its existing route.
  auto* message=reinterpret_cast<MSG*>(pointer);
  const bool nativeLoopLive=systemMenuLive();
- if(nativeLoopLive&&message->message!=WM_HOTKEY)return next;
+ const bool keyboard=message->message==WM_KEYDOWN||message->message==WM_SYSKEYDOWN
+  ||message->message==WM_KEYUP||message->message==WM_SYSKEYUP;
+ if(nativeLoopLive&&!keyboard&&message->message!=WM_HOTKEY)return next;
  processInput(message,nativeLoopLive,false);
  return next;
 }
@@ -199,6 +203,7 @@ napi_value state(napi_env env,bool accepted=false){
  number(env,value,"nativeMenuOwner",gui?double(reinterpret_cast<uintptr_t>(info.hwndMenuOwner)):0);number(env,value,"nativeMenuFlags",gui?info.flags:0);
  number(env,value,"nativeMenuEnterCount",double(nativeMenuEnterCount));number(env,value,"nativeMenuExitCount",double(nativeMenuExitCount));
  number(env,value,"nativeMenuCancelCount",double(nativeMenuCancelCount));number(env,value,"nativeAltCancelCount",double(nativeAltCancelCount));
+ number(env,value,"nativeOrdinaryAltCancelCount",double(nativeOrdinaryAltCancelCount));
  number(env,value,"deliveryFailureCount",double(deliveryFailureCount));
  number(env,value,"pendingMenuEpoch",double(pendingMenuEpoch));boolean(env,value,"lastSystemMenu",lastSystemMenu);
  string(env,value,"lastInputBoundary",lastInputBoundary==2?"User32-WH_MSGFILTER":lastInputBoundary==1?"User32-WH_GETMESSAGE":"none");
@@ -220,7 +225,24 @@ void nativeMenuEnded(){
  if(!nativeMenuLoop)return;
  nativeMenuLoop=false;nativeSystemMenu=nullptr;menuEpoch++;discardAlt();menuEndedAt=now();
 }
+bool closeDispatchedOrdinaryAlt(HWND window,UINT message,WPARAM wparam,LPARAM lparam){
+ // A Chromium nested pump can dispatch a key without User32's menu loop
+ // interpreting it. The normal loop consumes ordinary Alt before dispatch;
+ // recover only a first Alt-down actually delivered to this exact owner.
+ // Disabled screenshot input stays pass-through in both input filters.
+ if(!installed||window!=owner||GetCurrentThreadId()!=uiThread||shortcutEnabled
+  ||held.pending||captureBusy||held.altDeferred||held.altConsumed
+  ||(message!=WM_KEYDOWN&&message!=WM_SYSKEYDOWN)
+  ||(wparam!=VK_MENU&&wparam!=VK_LMENU&&wparam!=VK_RMENU)
+  ||(lparam&(1LL<<30))||(modifiers()&~(control|alt))||!owned()||!systemMenuLive())return false;
+ // EndMenu ends this calling thread's active menu. Its actual
+ // WM_EXITMENULOOP is the only source of lifecycle/epoch updates here.
+ // A failure leaves the original key available to the normal window proc.
+ if(!EndMenu())return false;
+ nativeOrdinaryAltCancelCount++;return true;
+}
 LRESULT CALLBACK ownerProc(HWND window,UINT message,WPARAM wparam,LPARAM lparam,UINT_PTR,DWORD_PTR){
+ if(closeDispatchedOrdinaryAlt(window,message,wparam,lparam))return 0;
  if(message==WM_NCDESTROY)clear(nullptr);
  else if(message==WM_ENTERMENULOOP&&installed&&window==owner&&GetCurrentThreadId()==uiThread){
   // The main HWND's native system menu is recognized only when User32 also
