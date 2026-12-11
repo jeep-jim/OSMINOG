@@ -155,9 +155,37 @@ function installedSingleGrid(){
 test('Windows65 brackets actual renderer and User32 timestamps without rewriting clocks or admitting stale reads',async()=>{
  const {afterRead}=installedSingleGrid();
  let time=1000;const pauses=[],pause=async ms=>{pauses.push(ms);time+=ms+2;};
- assert.equal(await afterRead(1001,()=>time,pause),1003);assert.equal(await afterRead(1012,()=>time,pause),1014);
- assert.equal(await afterRead(1012,()=>time,pause),1014);assert.deepEqual(pauses,[1,9]);
- await assert.rejects(afterRead(2000,()=>time,pause));await assert.rejects(afterRead(1015,()=>time,async()=>{}));
+ assert.equal(await afterRead(1001,()=>time,pause),1018);assert.equal(await afterRead(1027,()=>time,pause),1036);
+ assert.equal(await afterRead(1027,()=>time,pause),1036);assert.deepEqual(pauses,[16,16]);
+ await assert.rejects(afterRead(2000,()=>time,pause));await assert.rejects(afterRead(1037,()=>time,async()=>{}));
+});
+test('Windows65 clock observation includes the final bounded wait without another pause',async()=>{
+ const {afterRead}=installedSingleGrid(),target=1796974805938;
+ for(const gap of [4,50]){
+  let time=target-gap,reads=0;const pauses=[];
+  const result=await afterRead(target,()=>{reads++;return time;},async ms=>{pauses.push(ms);if(pauses.length===4)time=target;});
+  assert.equal(result,time);assert.equal(result,target);assert.equal(reads,5);assert.equal(pauses.length,4);
+  assert.deepEqual(pauses,Array(4).fill(Math.max(16,gap)));assert.ok(pauses.reduce((sum,ms)=>sum+ms,0)<=200);
+ }
+});
+test('Windows65 clock observation crosses coarse ticks and preserves the actual late sample',async()=>{
+ const {afterRead}=installedSingleGrid();let elapsed=0,reads=0;const pauses=[];
+ const sampled=await afterRead(1001,()=>{reads++;return 1000+Math.floor(elapsed/16)*16;},async ms=>{pauses.push(ms);elapsed+=ms;});
+ assert.equal(sampled,1016);assert.notEqual(sampled,1001);assert.equal(reads,2);assert.deepEqual(pauses,[16]);
+ let time=1000;const delayed=[];
+ assert.equal(await afterRead(1001,()=>time,async ms=>{delayed.push(ms);time=5000;}),5000);
+ assert.deepEqual(delayed,[16],'A delayed callback has no new wall-time rejection when the actual clock is ready');
+});
+test('Windows65 clock observation still refuses stopped and excessively separated clocks',async()=>{
+ const {afterRead}=installedSingleGrid();let reads=0;const pauses=[];
+ await assert.rejects(afterRead(1001,()=>{reads++;return 1000;},async ms=>pauses.push(ms)),/receiving clock/);
+ assert.equal(reads,5);assert.deepEqual(pauses,[16,16,16,16]);
+ let distantReads=0;const distantPauses=[];
+ await assert.rejects(afterRead(1051,()=>{distantReads++;return 1000;},async ms=>distantPauses.push(ms)),/Clock separation/);
+ assert.equal(distantReads,1);assert.deepEqual(distantPauses,[]);
+ let time=1000;const driftPauses=[];
+ await assert.rejects(afterRead(1001,()=>time,async ms=>{driftPauses.push(ms);time=900;}),/Clock separation/);
+ assert.deepEqual(driftPauses,[16]);
 });
 test('the shell waits on its own clock after a guest wheel ACK before taking exactly one raw reading',async()=>{
  const {stateAfterAckSource,source}=installedSingleGrid();
@@ -165,13 +193,14 @@ test('the shell waits on its own clock after a guest wheel ACK before taking exa
  const evaluate=(at,start,advance=true)=>{
   const observed={reads:0,waits:[],now:start};
   const realm={observed,Date:{now:()=>observed.now},setTimeout(resolve,ms){
-   observed.waits.push(ms);if(advance)observed.now+=ms+1;resolve();
+   observed.waits.push(ms);if(advance)observed.now+=typeof advance==='function'?advance(ms):ms+1;resolve();
   }};
   const read=function(){observed.reads++;return Date.now();};
   return {observed,result:vm.runInNewContext(stateAfterAckSource(at,read),realm)};
  };
  const lag=evaluate(1796956898398,1796956898397);
- assert.equal(await lag.result,1796956898399);assert.deepEqual(lag.observed.waits,[1]);assert.equal(lag.observed.reads,1);
+ assert.equal(await lag.result,1796956898414);assert.deepEqual(lag.observed.waits,[16]);assert.equal(lag.observed.reads,1);
+ const last=evaluate(2004,2000,()=>1);assert.equal(await last.result,2004);assert.deepEqual(last.observed.waits,[16,16,16,16]);assert.equal(last.observed.reads,1);
  const current=evaluate(2000,2001);assert.equal(await current.result,2001);assert.deepEqual(current.observed.waits,[]);assert.equal(current.observed.reads,1);
  const far=evaluate(2051,2000);await assert.rejects(far.result,/Clock separation/);assert.equal(far.observed.reads,0);
  const stuck=evaluate(2001,2000,false);await assert.rejects(stuck.result,/receiving clock/);assert.equal(stuck.observed.reads,0);
@@ -263,6 +292,27 @@ test('existing private toggles observe new document clocks in the same shell wit
  const failed={};await assert.rejects(H.transitionPrivacyDocument({privateMode:{async toggle(){throw Error('original toggle failure');}},js,until,webContents,receipt:failed,expected:true,previousAt:Date.now()}),/original toggle failure/);
  assert.equal(failed.owner,undefined);assert.equal(failed.completedAt,undefined);
 });
+test('privacy navigation observes its actual ready ACK before one shell clock read and refuses a halted receiving clock',async()=>{
+ const H=installedSingleGrid();
+ for(const kind of ['progress','stopped','separated']){
+  const receipt={},waits=[],webContents={id:2};let privateMode=false,toggles=0,readyChecks=0,reads=0,rendererClock;
+  const scope={Date:{now:()=>rendererClock??=receipt.readyAt-(kind==='separated'?51:1)},
+   setTimeout(resolve,ms){waits.push(ms);if(kind==='progress')rendererClock+=ms;resolve();},
+   performance:{now:()=>25,get timeOrigin(){reads++;return 10000;}},MouseTest:{model:{get privateMode(){return privateMode;}}},document:{documentElement:{dataset:{mouseReady:'true'}}}};
+  const js=async code=>vm.runInNewContext(code,scope),until=async predicate=>{readyChecks++;assert.equal(await predicate(),true);};
+  const run=H.transitionPrivacyDocument({privateMode:{async toggle(){toggles++;privateMode=true;}},js,until,webContents,receipt,expected:true,previousAt:Date.now()});
+  if(kind==='progress'){
+   await run;assert.ok(receipt.readyAt<=receipt.owner.clock.wallAt&&receipt.owner.clock.wallAt<=receipt.completedAt);
+   assert.equal(receipt.owner.clock.wallAt,rendererClock);assert.equal(receipt.owner.clock.wallAt,receipt.readyAt+15);assert.equal(reads,1);
+   assert.equal(receipt.owner.webContentsId,2);assert.equal(receipt.owner.identity,'shell:2');assert.equal(receipt.owner.timeOrigin,10000);assert.equal(receipt.owner.private,true);assert.equal(receipt.owner.ready,true);
+   assert.equal(receipt.owner.clock.performanceBefore,25);assert.equal(receipt.owner.clock.performanceAfter,25);assert.deepEqual(waits,[16]);
+  }else{
+   await assert.rejects(run,kind==='stopped'?/did not reach the original observation/:/Clock separation/);
+   assert.equal(receipt.owner,undefined);assert.equal(receipt.completedAt,undefined);assert.equal(reads,0);assert.deepEqual(waits,kind==='stopped'?[16,16,16,16]:[]);
+  }
+  assert.equal(toggles,1);assert.equal(readyChecks,1,'Only the existing actual navigation is observed');
+ }
+});
 async function noraFailureFinally(host){
  const line=host.H.source.split('\n').find(value=>value.startsWith(' finally{if(restoreNoraMotion)'));assert.ok(line,'actual installed failure-finally must own the media cleanup');
  const body=line.slice(' finally{'.length,-1),AsyncFunction=Object.getPrototypeOf(async function(){}).constructor,facts={nora:{motionMedia:host.receipt},error:{message:'original assertion'}},saved=[];
@@ -283,6 +333,33 @@ test('the actual normal-motion Nora scope preserves either inherited preference 
  const h=noraMotionHost({inherited:true});h.f.tray.hidden=false;h.f.tray.open=true;assert.equal(await h.f.motion.open(),true);assert.equal(h.f.animations.length,0);
  assert.deepEqual(Array.from(h.f.motion.diagnostics().events,row=>row.event),['request','complete'],'the documented reduced-motion branch remains unchanged');
 });
+test('Nora reads the environment once after each actual CDP ACK on the receiving renderer clock',async()=>{
+ const h=noraMotionHost({inherited:true}),readbacks=[],waits=[],clocks={},matchMedia=h.scope.matchMedia;
+ const stage=()=>h.receipt.clearedAt!==undefined?'restored':h.receipt.appliedAt!==undefined?'scoped':'before';
+ h.scope.Date={now(){const key=stage();if(key==='before')return Date.now();return clocks[key]??=(key==='scoped'?h.receipt.appliedAt:h.receipt.clearedAt)-1;}};
+ h.scope.setTimeout=(resolve,ms)=>{const key=stage();waits.push([key,ms]);clocks[key]+=ms;resolve();};
+ h.scope.matchMedia=query=>{readbacks.push({stage:stage(),at:h.scope.Date.now()});return matchMedia(query);};
+ await h.lease.begin();await h.lease.restore();
+ assert.deepEqual(readbacks.map(row=>row.stage),['before','scoped','restored']);
+ for(const [key,ack]of [['scoped',h.receipt.appliedAt],['restored',h.receipt.clearedAt]]){
+  assert.ok(h.receipt[key].at>=ack,`${key} renderer read ${h.receipt[key].at} must follow actual main ACK ${ack}`);
+  assert.equal(h.receipt[key].at,ack+15);assert.equal(h.receipt[key].clock.wallAt,clocks[key]);
+  assert.equal(readbacks.find(row=>row.stage===key).at,h.receipt[key].at,'The sole environment read retains its actual renderer timestamp');
+ }
+ assert.deepEqual(waits,[['scoped',16],['restored',16]]);
+ assert.equal(h.receipt.restored.reduced,true);assert.equal(h.receipt.debuggerAfter,false);assert.equal(h.calls.filter(row=>row[0]==='Emulation.setEmulatedMedia').length,2);
+});
+test('Nora refuses a stopped or separated renderer clock before the restored environment read and still detaches',async()=>{
+ for(const gap of [1,51]){
+  const h=noraMotionHost({inherited:true}),readbacks=[],waits=[],matchMedia=h.scope.matchMedia;
+  h.scope.Date={now:()=>h.receipt.clearedAt===undefined?Date.now():h.receipt.clearedAt-gap};
+  h.scope.setTimeout=(resolve,ms)=>{waits.push(ms);resolve();};h.scope.matchMedia=query=>{readbacks.push(query);return matchMedia(query);};
+  await h.lease.begin();await assert.rejects(h.lease.restore(),gap===1?/did not reach the original observation/:/Clock separation/);
+  assert.equal(h.receipt.restored,undefined);assert.equal(readbacks.length,2,'A failed clock barrier cannot manufacture or repeat an environment read');
+  assert.deepEqual(waits,gap===1?[16,16,16,16]:[]);assert.equal(h.receipt.debuggerAfter,false);assert.equal(h.debug.isAttached(),false);assert.ok(h.receipt.cleanupError);
+  await h.lease.restore();assert.equal(h.calls.length,4,'Failed cleanup is not replayed');
+ }
+});
 test('Nora conditioning refuses a foreign debugger, missing animate API or nonclosed initial state without taking ownership',async()=>{
  for(const kind of ['foreign','api','open']){
   const h=noraMotionHost({attached:kind==='foreign'});if(kind==='api')h.panel.animate=undefined;if(kind==='open')h.f.tray.open=true;
@@ -300,7 +377,7 @@ test('a failed clear or changed shell document stays a failure while the owned d
  for(const kind of ['clear','document']){
   const h=noraMotionHost({inherited:true,clearError:kind==='clear'});await h.lease.begin();if(kind==='document')h.scope.performance.timeOrigin++;
   const saved=await noraFailureFinally(h);assert.ok(saved.nora.motionMedia.cleanupError);assert.equal(saved.nora.motionMedia.debuggerAfter,false);assert.ok(saved.nora.motionMedia.restored);assert.equal(h.debug.isAttached(),false);
-  if(kind==='clear')assert.equal(saved.nora.motionMedia.clearedAt,undefined);else assert.notEqual(saved.nora.motionMedia.restored.timeOrigin,saved.nora.motionMedia.before.timeOrigin);
+  if(kind==='clear'){assert.equal(saved.nora.motionMedia.clearedAt,undefined);assert.equal(saved.nora.motionMedia.cleanupError.message,'clear failed');}else assert.notEqual(saved.nora.motionMedia.restored.timeOrigin,saved.nora.motionMedia.before.timeOrigin);
  }
 });
 test('single-grid installed calibration accepts numeric signed zero and rejects cross-axis movement or malformed evidence',()=>{

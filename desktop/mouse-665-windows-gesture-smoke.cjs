@@ -14,13 +14,17 @@ const {QUIET_MS,HORIZONTAL_THRESHOLD,CONTROL_THRESHOLD}=require('./mouse/desktop
 const {nativeNoraFrameMatch}=require('./mouse-665-smoke-frames.cjs');
 // Renderer, User32 and main-process clocks can differ by several ms. Wait
 // for the actual receiving clock, without shifting any recorded timestamp.
+// GetSystemTimeAsFileTime can advance in 10-16 ms ticks. Keep four waits,
+// each at most 50 ms, and observe the clock after the final existing wait.
+// https://learn.microsoft.com/en-us/windows/desktop/SysInfo/acquiring-high-resolution-time-stamps
 async function afterRead(at,now=Date.now,pause=ms=>new Promise(resolve=>setTimeout(resolve,ms))){
  if(!Number.isSafeInteger(at)||at<=0)throw Error('A raw observation timestamp is required');
- for(let attempt=0;attempt<4;attempt++){
+ for(let attempt=0;attempt<=4;attempt++){
   const current=now(),gap=at-current;
   if(gap<=0)return current;
   if(!(gap<=50))throw Error('Clock separation exceeds the bounded observation');
-  await pause(gap);
+  if(attempt===4)break;
+  await pause(Math.max(16,gap));
  }
  throw Error('The receiving clock did not reach the original observation');
 }
@@ -103,7 +107,7 @@ async function transitionPrivacyDocument({privateMode,js,until,webContents,recei
  assert.equal(typeof expected,'boolean');Object.assign(receipt,{schema:1,expectedPrivate:expected,webContentsId:webContents.id,startedAt:await afterRead(previousAt)});
  await privateMode.toggle();receipt.toggledAt=Date.now();
  await until(()=>js(`globalThis.MouseTest?.model.privateMode===${expected}&&document.documentElement.dataset.mouseReady==="true"`),expected?'actual private renderer':'normal renderer restored');
- receipt.readyAt=Date.now();receipt.owner=await js(`(${readShellClock.toString()})(${webContents.id})`);receipt.completedAt=await afterRead(receipt.owner.clock.wallAt);
+ receipt.readyAt=Date.now();receipt.owner=await js(`(async()=>{await (${afterRead.toString()})(${receipt.readyAt});return (${readShellClock.toString()})(${webContents.id});})()`);receipt.completedAt=await afterRead(receipt.owner.clock.wallAt);
  assert.equal(receipt.owner.webContentsId,receipt.webContentsId);assert.equal(receipt.owner.private,expected);assert.equal(receipt.owner.ready,true);
 }
 function readUI(){
@@ -329,18 +333,19 @@ function assertClosedNoraMotion(value){
  assert.equal(motion.goal,0);assert.equal(motion.progress,0);assert.equal(current.goal,0);assert.equal(current.preparing,false);assert.equal(current.phase,'closed');assert.equal(current.movement,null);assert.equal(current.shade,null);
 }
 function createNoraMotionScope({webContents,js,receipt}){
- const debug=webContents.debugger,read=async()=>({webContentsId:webContents.id,...await js(`(${readNoraMotionEnvironment.toString()})()`)});let owned=false;
+ // Main stamps each CDP ACK; let the receiving renderer reach it before its one environment read.
+ const debug=webContents.debugger,read=async after=>({webContentsId:webContents.id,...await js(after===undefined?`(${readNoraMotionEnvironment.toString()})()`:stateAfterAckSource(after,readNoraMotionEnvironment))});let owned=false;
  Object.assign(receipt,{schema:1,scope:'nora-opening',method:'Emulation.setEmulatedMedia',feature:{name:'prefers-reduced-motion',value:'no-preference'}});
  return{async begin(){
   receipt.before=await read();await afterRead(receipt.before.at);assertClosedNoraMotion(receipt.before);receipt.debuggerBefore=debug.isAttached();assert.equal(receipt.debuggerBefore,false,'Nora fixture cannot take an already-owned debugger');
   debug.attach('1.3');owned=true;await debug.sendCommand(receipt.method,{features:[receipt.feature]});receipt.appliedAt=Date.now();
-  receipt.scoped=await read();await afterRead(receipt.scoped.at);receipt.debuggerScoped=debug.isAttached();assert.equal(receipt.debuggerScoped,true);assertClosedNoraMotion(receipt.scoped);assert.equal(receipt.scoped.reduced,false);
+  receipt.scoped=await read(receipt.appliedAt);await afterRead(receipt.scoped.at);receipt.debuggerScoped=debug.isAttached();assert.equal(receipt.debuggerScoped,true);assertClosedNoraMotion(receipt.scoped);assert.equal(receipt.scoped.reduced,false);
   assert.equal(receipt.scoped.timeOrigin,receipt.before.timeOrigin);assert.equal(receipt.scoped.motion.current.generation,receipt.before.motion.current.generation);
  },async restore(){
   if(!owned)return;owned=false;let failure;
   try{await debug.sendCommand('Emulation.setEmulatedMedia',{media:'',features:[]});receipt.clearedAt=Date.now();}catch(error){failure=error;}
   try{debug.detach();}catch(error){failure??=error;}
-  try{receipt.debuggerAfter=debug.isAttached();receipt.restored=await read();assert.equal(receipt.debuggerAfter,false);assert.equal(receipt.restored.timeOrigin,receipt.before.timeOrigin);assert.equal(receipt.restored.reduced,receipt.before.reduced,'Nora fixture restores the inherited motion preference');}catch(error){failure??=error;}
+  try{receipt.debuggerAfter=debug.isAttached();receipt.restored=await read(receipt.clearedAt);assert.equal(receipt.debuggerAfter,false);assert.equal(receipt.restored.timeOrigin,receipt.before.timeOrigin);assert.equal(receipt.restored.reduced,receipt.before.reduced,'Nora fixture restores the inherited motion preference');}catch(error){failure??=error;}
   if(failure){receipt.cleanupError={message:failure.message,stack:failure.stack};throw failure;}
  }};
 }
