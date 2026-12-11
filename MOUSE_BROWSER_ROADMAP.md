@@ -1,8 +1,8 @@
 # Mouse — рабочая сводка
 
-**[«Как устроено»](docs/desktop/2026-12-11-adblock-disclosure.md): Android/desktop; код готов, ещё не опубликован.**
+[Как устроено](docs/desktop/2026-12-11-adblock-disclosure.md): не выпущено.
 
-**11.12 KRAT. [Выпуск](docs/desktop/2026-12-11-link-capture.md), [системная мышка](docs/desktop/2026-12-11-macos-system-icon.md).** Mac66 source2540/48726479158 PASS2/2. Publisherf5edde8b/48727852990 запущен. Win65:a9815a34/48725215842 полный прогон. Mac отдельно, затем Win R/P/Q/T. Android68 сохраняется.
+**11.12 KRAT. [Выпуск](docs/desktop/2026-12-11-link-capture.md), [системная мышка](docs/desktop/2026-12-11-macos-system-icon.md).** Mac66 опубликован, publisherf5edde8b/48727852990 PASS5/5, сайт и обновление проверены. Win65 source#56 a9815a34/48725215842 остановился на OS file drop; разбирается исходный отчёт. Затем Win R/P/Q/T с защитой Mac66/Home68.
 
 10.12.2026 KRAT. **Поручение65: сохранять вход/страницы/пароли; исправить fullscreen, вкладки, превью, жесты и Дом; раздельные температуры; убрать счётчик блокнота; граница «+»; свайп — в свою комнату; постоянная кнопка плагинов и Google Переводчик по умолчанию; выпустить Mac→Windows.** [Задача65](docs/desktop/2026-12-08-mouse665-session-vault-fullscreen.md). Windows64 не публиковать.
 
