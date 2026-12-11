@@ -1,16 +1,14 @@
 # Mouse — рабочая сводка
 
-[Как устроено](docs/desktop/2026-12-11-adblock-disclosure.md): не выпущено.
+**Mac68 доступен по кнопке.** [Свайпы комнат и свитч ИИ](docs/desktop/2026-12-11-mac68-room-swipe.md) · a9292e4f/48761106138 · 09e8ae8a/48762436478, 5/5 с сайтом. Апгрейд с 66 прошёл дважды. Трекпад владельца не проверен. [Как устроено](docs/desktop/2026-12-11-adblock-disclosure.md) вошло в Mac68.
 
-**11.12 KRAT. [Выпуск](docs/desktop/2026-12-11-link-capture.md), [системная мышка](docs/desktop/2026-12-11-macos-system-icon.md).** Mac66 опубликован, publisher48727852990 PASS5/5; сайт13:34 — 27/27. Win65 №61 c5fc2f93/48760617884 запущен, исправлен тест температуры №60. Затем Win R/P/Q/T с защитой Mac66/Home68.
+**11.12 KRAT. [Выпуск](docs/desktop/2026-12-11-link-capture.md), [системная мышка](docs/desktop/2026-12-11-macos-system-icon.md).** Mac66 опубликован, publisher48727852990 PASS5/5; сайт13:34 — 27/27. Win65 №61 c5fc2f93/48760617884 запущен, исправлен тест температуры №60. Затем Win R/P/Q/T с защитой Mac68/Home68.
 
 10.12.2026 KRAT. **Поручение65: сохранять вход/страницы/пароли; исправить fullscreen, вкладки, превью, жесты и Дом; раздельные температуры; убрать счётчик блокнота; граница «+»; свайп — в свою комнату; постоянная кнопка плагинов и Google Переводчик по умолчанию; выпустить Mac→Windows.** [Задача65](docs/desktop/2026-12-08-mouse665-session-vault-fullscreen.md). Windows64 не публиковать.
 
 - **Mac65 опубликован.** [DMG arm64](https://mouse.black/downloads/Mouse-Browser-6.0.65-mac-arm64.dmg) · [проверка 3/3](https://github.com/jeep-jim/OSMINOG/actions/runs/48507388767) · [выпуск и сайт 5/5](https://github.com/jeep-jim/OSMINOG-Releases/actions/runs/48516148711). Сайт 17:22 KRAT: 27/27, Win56/Linux42; [audit](docs/website/2026-11-22-mouse-black-launch.md).
 
 **64.** [Mac: изменения и проверки](docs/desktop/2026-12-07-macos-colors-capture-extensions.md), [audit](docs/desktop/evidence/mouse664-macos-publication.json), [Windows: перенос и история](docs/desktop/2026-12-07-windows64-parity.md).
-
-Mac64 source e5c7d8a/47779692131 SUCCESS; publisher e7189de4/[47783699273/1](https://github.com/jeep-jim/OSMINOG-Releases/actions/runs/47783699273):5/5 SUCCESS. Проверки в audit. [DMG](https://mouse.black/downloads/Mouse-Browser-6.0.64-mac-arm64.dmg). Ad-hoc; физический Mac не проверен.
 
 Windows65: [Разбор](docs/desktop/2026-12-10-mouse665-publication-followup.md), [P/R/Q/T](docs/desktop/2026-12-10-windows65-site-accent-release-notes.md).
 
