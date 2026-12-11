@@ -137,6 +137,7 @@ jobs:
           path: ${{ runner.temp }}/mouse-home68-test-apks/
           if-no-files-found: error
           retention-days: 7
+  # Retry run48713404634 after its emulator exited while reading filter evidence.
   baseline-native:
     name: Verify Mouse68 test gestures
     needs: compile
