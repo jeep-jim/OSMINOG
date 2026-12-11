@@ -329,3 +329,66 @@ test('final vault validation persists safe failure evidence and excludes secret-
   await assert.rejects(validateAndSaveVaultProof(null,save),/sanitized raw receipt/);assert.equal(JSON.parse(fs.readFileSync(file,'utf8')).failure.type,'UnsafeReceipt');
  }finally{fs.rmSync(dir,{recursive:true,force:true});}
 });
+
+function windowsSearchReadiness(f,index=1){
+ const {vaultSearchReadiness}=require('./mouse-665-windows-retained-656-vault-smoke.cjs');
+ return vm.runInNewContext('('+vaultSearchReadiness.toString()+')('+JSON.stringify(f.item.username)+','+index+')',{document:f.document});
+}
+test('Windows waits for the real unlock list response before reading search coordinates',async()=>{
+ const f=await listFixture(),{waitForVaultSearch}=require('./mouse-665-windows-retained-656-vault-smoke.cjs');
+ try{
+  f.ui.close();f.state({...ACCOUNT,unlocked:false,count:1});await f.ui.open();
+  const list=f.nextList();await f.submit('#password-unlock-form');
+  assert.equal(f.$('#password-unlock').hidden,true);assert.equal(f.$('#password-list-section').hidden,false);
+  assert.equal(f.$('#password-search').disabled,false);assert.equal(f.$('#password-search').value,'');pending(f,true);
+  let clock=1000,reads=0;const proof={};
+  const read=async code=>{reads++;const state=vm.runInNewContext(code,{document:f.document,Date:{now:()=>clock+15}});clock+=2;return state;};
+  const until=async check=>{for(let attempt=0;attempt<4;attempt++){const ready=await check();if(ready)return ready;if(attempt===1){list.resolve({items:[f.item],offset:0,total:1});await flush();}clock+=20;}throw Error('Owned readiness deadline');};
+  await waitForVaultSearch(read,until,f.item.username,1,proof,()=>clock);
+  assert.equal(reads,3);assert.deepEqual(proof.searchReadiness[0].samples.map(row=>row.ready),[false,false,true]);
+  assert.equal(proof.searchReadiness[0].samples.at(-1).targetEnabled,true);
+  assert.equal(f.$('#password-search').value,'');assert.ok(f.requests.every(row=>row.query===''));
+  assert.equal(JSON.stringify(proof).includes(f.item.username),false);assert.equal(f.calls.some(row=>row.action==='authorize'),false);
+  assert.equal(Object.hasOwn(proof,'resultReadiness'),false,'the existing post-search observations remain separate');
+ }finally{f.close();}
+});
+test('Windows pre-search readiness rejects stale, hidden, disabled, missing and authenticated controls',async()=>{
+ const mutations=[
+  f=>{f.$('#mouse-password-dialog').open=false;},f=>{f.$('#password-list-section').hidden=true;},
+  f=>{f.$('#password-entries').setAttribute('aria-busy','true');},f=>{f.$('#password-search-status').hidden=false;},
+  f=>{f.$('#password-search-status').remove();},f=>{f.$('#password-auth').hidden=false;},f=>{f.$('#password-auth').remove();},
+  f=>{f.$('#password-search').disabled=true;},f=>{f.$('#password-search').readOnly=true;},f=>{f.$('#password-search').hidden=true;},f=>{f.$('#password-search').remove();},
+  f=>{f.$('#password-entries .password-entry span').textContent='obsolete-owned-entry';},
+  f=>{f.$('#password-entries .password-actions button').disabled=true;},f=>{f.$('#password-entries .password-entry').remove();}
+ ];
+ for(const mutate of mutations){const f=await listFixture(),originalNodes=['#password-search-status','#password-auth','#password-search','#password-entries .password-entry'].map(selector=>{const node=f.$(selector);return{node,parent:node.parentElement};});try{
+  const query=f.$('#password-search').value;assert.equal(windowsSearchReadiness(f).ready,true);mutate(f);assert.equal(windowsSearchReadiness(f).ready,false);
+  if(f.$('#password-search'))assert.equal(f.$('#password-search').value,query);
+ }finally{for(const {node,parent}of originalNodes)if(!node.isConnected)parent.append(node);f.close();}}
+});
+test('Windows cannot reach search after an in-flight list is revoked by closing the vault',async()=>{
+ const f=await listFixture(),{waitForVaultSearch}=require('./mouse-665-windows-retained-656-vault-smoke.cjs');
+ try{
+  const list=f.nextList();f.ui.sync();await flush();pending(f,true);let clock=1000;const proof={};
+  const read=async code=>vm.runInNewContext(code,{document:f.document,Date:{now:()=>clock}});
+  const until=async check=>{for(let attempt=0;attempt<3;attempt++){assert.equal(await check(),false);if(attempt===0){f.ui.close();list.resolve({items:[f.item],offset:0,total:1});await flush();}clock+=25;}throw Error('Owned readiness deadline');};
+  await assert.rejects(waitForVaultSearch(read,until,f.item.username,1,proof,()=>clock),/Owned readiness deadline/);
+  assert.ok(proof.searchReadiness[0].samples.every(row=>row.ready===false));assert.equal(Object.hasOwn(proof.searchReadiness[0],'completedAt'),false);
+  assert.equal(f.$('#password-search').value,'');assert.equal(f.$('#password-entries').querySelectorAll('.password-entry').length,0);
+ }finally{f.close();}
+});
+test('Windows pre-search observation stays within its existing ten-second wait and retains at most sixteen samples',async()=>{
+ const {waitForVaultSearch}=require('./mouse-665-windows-retained-656-vault-smoke.cjs');
+ for(const elapsed of [9999,10000]){const f=await listFixture();let clock=1000;const proof={};try{
+  const read=async code=>{const state=vm.runInNewContext(code,{document:f.document,Date:{now:()=>clock+15}});clock=1000+elapsed;return state;};
+  const until=async check=>{const ready=await check();if(elapsed===10000){assert.equal(ready,false);throw Error('Owned observation deadline');}assert.equal(ready,true);clock=11000;};
+  await assert.rejects(waitForVaultSearch(read,until,f.item.username,1,proof,()=>clock));assert.equal(f.$('#password-search').value,'');
+ }finally{f.close();}}
+ const f=await listFixture();let clock=1000;const proof={};try{
+  f.$('#password-entries').setAttribute('aria-busy','true');
+  const read=async code=>vm.runInNewContext(code,{document:f.document,Date:{now:()=>clock}});
+  const until=async check=>{for(let attempt=0;attempt<20;attempt++){assert.equal(await check(),false);clock+=25;}throw Error('Owned readiness deadline');};
+  await assert.rejects(waitForVaultSearch(read,until,f.item.username,1,proof,()=>clock));assert.equal(proof.searchReadiness[0].samples.length,16);
+  assert.equal(proof.searchReadiness[0].samples[0].requestedAt,1100);assert.equal(f.$('#password-search').value,'');
+ }finally{f.close();}
+});

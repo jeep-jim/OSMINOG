@@ -101,6 +101,27 @@ function vaultListReadiness(expectedUsername,index){
  state.ready=state.dialogOpen&&state.listVisible&&state.ariaBusy==='false'&&!state.loadingVisible&&state.queryMatches&&state.entryCount===1&&state.entryMatches&&state.targetAttached&&state.targetEnabled&&!state.authVisible;
  return state;
 }
+// The backend can unlock before the renderer finishes its initial list.
+// Read the visible lifecycle before choosing coordinates for the search field.
+function vaultSearchReadiness(expectedUsername,index){
+ const dialog=document.querySelector('#mouse-password-dialog'),box=document.querySelector('#password-entries'),search=document.querySelector('#password-search'),loading=document.querySelector('#password-search-status'),section=document.querySelector('#password-list-section'),auth=document.querySelector('#password-auth');
+ const entries=box?.querySelectorAll('.password-entry')||[],entry=entries.length===1?entries[0]:null,target=entry?.querySelector('.password-actions button:nth-child('+index+')');
+ const state={at:Date.now(),dialogOpen:dialog?.open===true,listVisible:!!section&&!section.hidden,ariaBusy:box?.getAttribute('aria-busy')??null,
+  loadingPresent:!!loading,loadingVisible:!!loading&&!loading.hidden,authPresent:!!auth,authVisible:!!auth&&!auth.hidden,
+  searchAttached:search?.isConnected===true,searchVisible:!!search&&!search.hidden,searchEnabled:!!search&&!search.disabled&&!search.readOnly,
+  entryCount:entries.length,entryMatches:entry?.querySelector('span')?.textContent===expectedUsername,targetAttached:target?.isConnected===true,targetEnabled:!!target&&!target.disabled};
+ state.ready=state.dialogOpen&&state.listVisible&&state.ariaBusy==='false'&&state.loadingPresent&&!state.loadingVisible&&state.authPresent&&!state.authVisible&&state.searchAttached&&state.searchVisible&&state.searchEnabled&&state.entryCount===1&&state.entryMatches&&state.targetAttached&&state.targetEnabled;
+ return state;
+}
+async function waitForVaultSearch(read,until,expectedUsername,index,proof,now=Date.now){
+ const observation={action:index,startedAt:now(),samples:[]};(proof.searchReadiness??=[]).push(observation);
+ await until(async()=>{
+  const requestedAt=now(),{at:rendererAt,...state}=await read('('+vaultSearchReadiness.toString()+')('+JSON.stringify(expectedUsername)+','+index+')'),receivedAt=now();
+  const sample={...state,requestedAt,receivedAt,rendererAt};if(observation.samples.length===16)observation.samples.shift();observation.samples.push(sample);
+  return sample.ready&&now()-observation.startedAt<10000;
+ },'settled owned vault before search');
+ observation.completedAt=now();assert.ok(observation.completedAt>=observation.startedAt&&observation.completedAt-observation.startedAt<10000);return observation;
+}
 async function waitForVaultList(read,until,expectedUsername,index,proof,now=Date.now){
  const observation={action:index,startedAt:now(),samples:[]};(proof.resultReadiness??=[]).push(observation);
  await until(async()=>{
@@ -169,7 +190,7 @@ async function run(ctx){
  let server,error,syncSuspended=false,originalWorkspace;const username='owned56-'+randomUUID(),secret='Owned site 56 '+randomUUID();
  const status=()=>passwordVault.status(),pageJS=(page,code)=>bounded(page.view.webContents.executeJavaScript(code),10000,'656 owned login');
  async function choose(index){
-  await open();await text('#password-search',username);
+  await open();await waitForVaultSearch(js,until,username,index,proof);await text('#password-search',username);
   await waitForVaultList(js,until,username,index,proof);
   assert.equal((await status()).unlocked,true);
   await click('#password-entries .password-entry .password-actions button:nth-child('+index+')');
@@ -288,4 +309,4 @@ async function profileBoundary(ctx){
  }
  if(error)throw Error('Installed guest profile vault boundary failed; sanitized raw receipt '+BOUNDARY);return proof;
 }
-module.exports=run;module.exports.profileBoundary=profileBoundary;module.exports.assertProof=assertProof;module.exports.assertBoundary=assertBoundary;module.exports.vaultListReadiness=vaultListReadiness;module.exports.assertResultReadiness=assertResultReadiness;module.exports.waitForVaultList=waitForVaultList;module.exports.validateAndSaveVaultProof=validateAndSaveVaultProof;module.exports.constants={REPORT,BOUNDARY};
+module.exports=run;module.exports.profileBoundary=profileBoundary;module.exports.assertProof=assertProof;module.exports.assertBoundary=assertBoundary;module.exports.vaultListReadiness=vaultListReadiness;module.exports.assertResultReadiness=assertResultReadiness;module.exports.waitForVaultList=waitForVaultList;module.exports.vaultSearchReadiness=vaultSearchReadiness;module.exports.waitForVaultSearch=waitForVaultSearch;module.exports.validateAndSaveVaultProof=validateAndSaveVaultProof;module.exports.constants={REPORT,BOUNDARY};
