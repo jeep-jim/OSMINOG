@@ -85,7 +85,17 @@ static napi_value passiveWheelOverlay(napi_env e,napi_callback_info info){
  mouseScrollPassiveHit=accepted?hit:nil;napi_get_boolean(e,accepted,&result);return result;
 }
 static napi_value testScroll(napi_env e,napi_callback_info info){
- if(!nativeInputProbeAllowed()||![NSBundle.mainBundle.infoDictionary[@"CFBundleShortVersionString"] isEqualToString:@"6.0.65"]||!NSThread.isMainThread||!NSApp.active||!mouseWindow||!mouseWindow.keyWindow){napi_throw_error(e,nullptr,"Scroll probe requires the focused installed65 CI owner");return nullptr;}
+ // Restrict the additional test path to this one scroll probe and a
+ // disposable CI profile. Other native input probes stay unchanged.
+ NSDictionary* env=NSProcessInfo.processInfo.environment;
+ NSString* profile=env[@"MOUSE_TEST_PROFILE"];
+ const bool mac68=[NSBundle.mainBundle.infoDictionary[@"CFBundleShortVersionString"] isEqualToString:@"6.0.68"]&&
+   [env[@"CI"] isEqualToString:@"true"]&&[env[@"GITHUB_ACTIONS"] isEqualToString:@"true"]&&
+   [NSProcessInfo.processInfo.arguments containsObject:@"--mouse-668-gesture-smoke"]&&
+   [profile isAbsolutePath]&&[profile.lastPathComponent hasPrefix:@"mouse-gesture-profile."]&&
+   [profile.stringByDeletingLastPathComponent.stringByStandardizingPath isEqualToString:[env[@"RUNNER_TEMP"] stringByStandardizingPath]];
+ const bool mac65=nativeInputProbeAllowed()&&[NSBundle.mainBundle.infoDictionary[@"CFBundleShortVersionString"] isEqualToString:@"6.0.65"];
+ if((!mac65&&!mac68)||!NSThread.isMainThread||!NSApp.active||!mouseWindow||!mouseWindow.keyWindow){napi_throw_error(e,nullptr,"Scroll probe requires a focused installed CI owner");return nullptr;}
  size_t n=6;napi_value args[6];napi_get_cb_info(e,info,&n,args,nullptr,nullptr);double values[4]={};char phase[20]={},momentum[20]={};size_t length=0;
  bool valid=n==6;for(size_t i=0;i<4&&valid;i++)valid=napi_get_value_double(e,args[i],&values[i])==napi_ok&&std::isfinite(values[i]);
  valid=valid&&std::abs(values[2])<=256&&std::abs(values[3])<=256&&napi_get_value_string_utf8(e,args[4],phase,sizeof(phase),&length)==napi_ok&&length>0&&length<sizeof(phase)-1&&napi_get_value_string_utf8(e,args[5],momentum,sizeof(momentum),&length)==napi_ok&&length>0&&length<sizeof(momentum)-1;

@@ -51,19 +51,49 @@ module.exports=async function run({app,win,browser,desktopService,privateMode}){
  await live();
  const sent=[],send=shell.send;
  shell.send=function(channel,...args){if(channel===EVENT)sent.push(args[0]);return send.call(this,channel,...args);};
- const observe=async (contents,point,axis,direction,expected,kind)=>{
+ const native=require('./mouse-native-menu.node');
+ const observe=async (contents,selector,axis,direction,expected,kind)=>{
   await focus(contents);
   const read=script=>contents.executeJavaScript(script);
   await read('(()=>{window.__w68=[];if(!window.__probe68){window.__probe68=true;addEventListener("wheel",e=>__w68.push([e.isTrusted,e.deltaX,e.deltaY]),{capture:true,passive:true})}})()');
-  const post=value=>contents.sendInputEvent({type:'mouseWheel',...point,deltaX:axis==='x'?value:0,deltaY:axis==='y'?value:0,hasPreciseScrollingDeltas:true,canScroll:true});
-  contents.sendInputEvent({type:'mouseMove',...point});
+  await until(()=>read('document.hasFocus()'),'focused '+kind);
+  async function place(){
+   const hit=await read('('+nativeHitTarget.toString()+')(document.querySelector('+JSON.stringify(selector)+'))');
+   if(!hit.ready||!contents.isFocused()||!win.isFocused())return null;
+   const base=win.getContentBounds(),zoom=contents.getZoomFactor(),page=contents===wc;
+   if(page&&(!tab.visible||!tab.view.getVisible()||tab.clipView?.getVisible()===false||!win.contentView.children.includes(tab.clipView||tab.view)))return null;
+   const rect=page?tab.view.getBounds():null,clip=page?tab.clipView?.getBounds():null;
+   return {x:Math.round(base.x+(rect?.x||0)+(clip?.x||0)+hit.x*zoom),y:Math.round(base.y+(rect?.y||0)+(clip?.y||0)+hit.y*zoom)};
+  }
+  let last=null;
+  const point=await until(async()=>{
+   const previous=last;last=await place();
+   return last&&previous&&last.x===previous.x&&last.y===previous.y&&last;
+  },'stable hit '+kind);
+  async function post(value,phase){
+   const before=native.wheelState();assert.ok(before.attached);
+   assert.equal(native.testScroll(point.x,point.y,axis==='x'?value:0,axis==='y'?value:0,phase,'none'),true);
+   const ack=await until(()=>{const state=native.wheelState();return state.serial>before.serial&&state;},'AppKit '+kind+' '+phase);
+   assert.equal(ack.phase,phase);
+   console.log('MAC68_APPKIT',kind,phase,ack.serial,point.x,point.y);
+  }
   await sleep(500);const count=sent.length;
-  post(2);
+  await post(2,'none');
   const sample=await until(()=>read('window.__w68[0]'),'trusted calibration '+kind);
-  const sign=Math.sign(sample[axis==='x'?1:2]);assert.ok(sample[0]&&sign);
+  const delta=sample[axis==='x'?1:2],sign=Math.sign(delta);assert.ok(sample[0]&&sign);
   await sleep(500);assert.equal(sent.length,count);
   assert.equal(await js('document.querySelector("#desktop-gesture-peek")===null&&!document.body.dataset.desktopGestureHeld'),true);
-  for(let n=0;n<(axis==='x'?3:1);n++){post(sign*direction*(axis==='x'?65:90));await sleep(22);}
+  assert.deepEqual(await place(),point);
+  const units=Math.ceil((axis==='x'?64:82)*2/Math.abs(delta));
+  assert.ok(units>0&&units<=256);
+  const step=units*sign*direction;
+  await post(step,'began');
+  if(axis==='x'){
+   await until(()=>read('__w68.some(e=>e[0]&&Math.abs(e[1])>3)'),'first real movement '+kind);
+   assert.equal(sent.length,count);
+   await post(step,'changed');
+  }
+  await post(0,'ended');
   await until(()=>sent.length>count,'request '+kind);
   const packet=sent[count];assert.equal(packet.to,expected);assert.equal(packet.direction,direction>0?'left':'right');
   const isReturn=kind==='single';
@@ -73,18 +103,17 @@ module.exports=async function run({app,win,browser,desktopService,privateMode}){
   assert.ok(await read('__w68.length>1&&__w68.every(event=>event[0])'));
   console.log('MAC68_ROOM',kind,packet.source,packet.from,packet.to);
  };
- const pagePoint=async()=>wc.executeJavaScript('({x:Math.floor(innerWidth/2),y:Math.floor(innerHeight/2)})');
  try{
-  await observe(wc,await pagePoint(),'x',1,next,'page');
-  await observe(shell,await target('#desktops-button'),'y',-1,origin,'button');
+  await observe(wc,'main','x',1,next,'page');
+  await observe(shell,'#desktops-button','y',-1,origin,'button');
   await live();assert.equal(browser.tabs.get(opened.id).view.webContents,wc);
   await js('MouseTest.showClassic('+JSON.stringify(opened.id)+').then(()=>MouseTest.desktopUI.gesture.sync())');
   await until(()=>js('!!MouseTest.model.classicTabId'),'classic');
-  await live();await observe(wc,await pagePoint(),'x',-1,origin,'single');
+  await live();await observe(wc,'main','x',-1,origin,'single');
   assert.equal(await js('!!MouseTest.model.classicTabId'),false);
   await focus(shell);await js('MouseTest.desktopUI.open().then(()=>true)');
   await until(()=>js('MouseTest.desktopUI.isOpen&&MouseTest.desktopUI.motion.isSettled'),'open picker');
-  await observe(shell,await target('#desktop-tray .desktop-list'),'y',1,next,'home');
+  await observe(shell,'#desktop-tray .desktop-list','y',1,next,'home');
   assert.equal(await js('MouseTest.desktopUI.isOpen'),true);
   assert.deepEqual(sent.map(row=>row.source),['trusted-wheel','trusted-wheel','trusted-wheel','nora-wheel']);
   assert.equal(wc.isDestroyed(),false);
