@@ -78,7 +78,16 @@ function checkPixels(r) {
     for(let j=0;j<line.length;j+=4){darkest=Math.min(darkest,line[j]);brightest=Math.max(brightest,line[j]);}
     menuCheck.push([i,darkest,brightest]);
   }
-  return {width: canvas.width, height: canvas.height, contrast: Math.round(max-min), dark, light, first:pixel(r.x,r.y),mid:pixel(r.vw*.51,r.vh*.53),menuCheck};
+  // Test the unobscured guest in compositor coordinates, avoiding the menu
+  // and its shadow. A previous blank frame must never count as page content.
+  const samples = [], m = r.menu, g = r.guest;
+  for (const fy of [.28,.5,.72]) for (const fx of [.16,.33,.5,.67,.84]) {
+    const u=(g.x+fx*g.width)*r.vw/r.viewWidth, v=(g.y+fy*g.height)*r.vh/r.viewHeight;
+    if(u >= m.left-40 && u <= m.right+40 && v >= m.top-40 && v <= m.bottom+40)continue;
+    samples.push(pixel(u,v));
+  }
+  const matches=samples.filter(p=>[165,44,103,255].every((v,i)=>Math.abs(v-p[i])<=12)).length;
+  return {samples,matches,width: canvas.width, height: canvas.height, contrast: Math.round(max-min), dark, light, first:pixel(r.x,r.y),mid:pixel(r.vw*.51,r.vh*.53),menuCheck};
 }
 
 module.exports = async ({win, browser}) => {
@@ -123,7 +132,17 @@ module.exports = async ({win, browser}) => {
     });
     guest.focus();
     await until('guest focus', () => guest.isFocused());
-    await delay(350);
+    // Check the real link and first paint before the single right-click.
+    await until('guest first painted link',async()=>{
+      if(!visible(page)||!win.isFocused()||!guest.isFocused()||!await guest.executeJavaScript("document.hasFocus() && document.elementFromPoint(innerWidth/2,innerHeight/2)?.tagName==='A'"))return false;
+      const im=await guest.capturePage();
+      if(im.isEmpty())return false;
+      const {width,height}=im.getSize(),b=im.crop({x:Math.floor(width/2),y:Math.floor(height/2),width:1,height:1}).toBitmap();
+      return [103,44,165,255].every((n,i)=>Math.abs(b[i]-n)<=15);
+    });
+    await guest.executeJavaScript('new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(()=>r(true))))');
+    log('guest-ready',{view:page.view.getBounds(),focused:guest.isFocused(),above:win.contentView.children.indexOf(page.view)>win.contentView.children.indexOf(win.mouseShellView)});
+    guest.on('before-input-event',(_e,v)=>{if(v.type==='mouseDown'||v.type==='mouseUp')log('guest-input',{type:v.type});});
     const size = page.view.getBounds();
     click(guest, {x:Math.round(size.width/2), y:Math.round(size.height/2)}, 'right');
     await until('guest context-menu event', () => seen.guestMenu === 1);
@@ -137,6 +156,7 @@ module.exports = async ({win, browser}) => {
     log('scene',require('../mouse-shell.cjs').captureScene(win,browser).items.map(x=>[x.kind,x.wc.id===shell.id,x.wc.id===guest.id,x.geometry?.bounds]));
     log('dom',await js(`({url: document.body.className, html:document.documentElement.dataset.theme, menuBg:getComputedStyle(document.querySelector('#mouse-page-menu')).backgroundColor, layers:document.elementsFromPoint(520,320).slice(0,7).map(n=>[n.id,n.tagName, getComputedStyle(n).backgroundColor])})`));
     const box = await js(`(${commandBox})((${menuCommand})())`);
+    box.guest=page.view.getBounds();[box.viewWidth,box.viewHeight]=win.getContentSize();
     log('menu-bounds',box);
     assert.ok(box.icon && box.w > 0 && box.h > 0);
     const before = await js('MouseCapturePriority.test.read().length');
@@ -179,6 +199,7 @@ module.exports = async ({win, browser}) => {
     log('inserted', {reason:state.reason, left:page.view.getBounds(), right:next.view.getBounds()});
     assert.equal(state.reason, 'insert-tab');
     assert.ok(seen.editorFocus,'editor lacks shell focus');
+    assert.ok(seen.bitmap.samples.length>=4&&seen.bitmap.matches===seen.bitmap.samples.length,'live guest color missing');
     assert.ok(seen.validImage, 'missing text in menu image');
     assert.ok(seen.menuFocus, 'the guest retained focus when the menu opened');
     console.log('MOUSE_MENU_PROBE_PASS');
