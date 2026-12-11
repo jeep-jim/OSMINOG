@@ -1,10 +1,12 @@
 """Negative contracts for real native icon receipts; no Mac result is simulated."""
 import copy
+import base64
 import hashlib
 import importlib.util
 import json
 from pathlib import Path
 import unittest
+import zlib
 
 spec = importlib.util.spec_from_file_location('system_icon666', Path(__file__).with_name('mouse666-system-icon-evidence.py'))
 reader = importlib.util.module_from_spec(spec)
@@ -79,12 +81,36 @@ class SystemIcons(unittest.TestCase):
             proof = reader.compare(reference, head_pixels(size, scale=scale), size)
             self.assertGreaterEqual(proof['overlap'], .78)
             self.assertLess(proof['rawOverlap'], .78)
-            self.assertEqual(proof['normalization']['method'], 'bounded-centered-uniform-scale')
+            self.assertEqual(proof['normalization']['method'], 'bounded-centered-uniform-rgba-resize')
         for changed in (head_pixels(size, shape='colored'), head_pixels(size, shape='document'),
                         head_pixels(size, shape='circle'), head_pixels(size, horizontal=.65),
                         head_pixels(size, scale=.5), head_pixels(size, shift=size * .2)):
             with self.subTest(changed=hashlib.sha256(changed).hexdigest()), self.assertRaises(ValueError):
                 reader.compare(reference, changed, size)
+
+    def test_recorded_low_resolution_frames_resize_rgba_before_thresholding(self):
+        # Original Source9 frames from the failed scale-guard receipt. This
+        # reader regression does not claim that the source run passed CI.
+        fixture = json.loads((Path(__file__).parent / 'fixtures/mouse666-system-icon-quantization.json').read_text())
+        expected = {16: (10, 6, 9), 32: (22, 50, 58)}
+        for case in fixture['cases']:
+            size = case['size']
+            def raw(key):
+                item = case[key]
+                data = zlib.decompress(base64.b64decode(item['rgba'], validate=True))
+                self.assertEqual(len(data), size * size * 4)
+                self.assertEqual(hashlib.sha256(data).hexdigest(), item['sha256'])
+                return data
+            reference, actual = raw('reference'), raw('actual')
+            proof = reader.compare(reference, actual, size)
+            self.assertEqual((proof['normalization']['renderedSize'], proof['intersection'], proof['union']), expected[size])
+            self.assertEqual(proof['colored'], 0)
+            negatives = [(shape, head_pixels(size, shape=shape)) for shape in ('colored', 'document', 'circle')]
+            negatives += [('stretched', head_pixels(size, horizontal=.65)),
+                          ('shifted', head_pixels(size, shift=size * .2)), ('tiny', head_pixels(size, scale=.5))]
+            for name, changed in negatives:
+                with self.subTest(size=size, shape=name), self.assertRaises(ValueError):
+                    reader.compare(reference, changed, size)
 
     def test_complete_join_reads_all_five_bundles_and_running_process(self):
         files, _, binding, _ = fixture()

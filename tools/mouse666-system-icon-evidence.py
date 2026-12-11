@@ -1,5 +1,6 @@
 """Independently compare actual macOS system icons with packaged Mouse artwork."""
 import argparse
+from functools import lru_cache
 import hashlib
 import json
 import math
@@ -18,6 +19,35 @@ HELPERS = {'main': ('', ''), 'helper': ('Mouse Browser Helper.app', '.helper'),
 def need(value, message):
     if not value:
         raise ValueError('Mac66 system icon: ' + message)
+
+
+@lru_cache(maxsize=96)
+def scaled_reference_mask(reference, size, width):
+    """Resize the original RGBA uniformly before applying the black predicate."""
+    offset = (size - width) / 2
+    mask = set()
+    for y in range(math.ceil(.13 * size), math.floor(.87 * size) + 1):
+        for x in range(math.ceil(.13 * size), math.floor(.87 * size) + 1):
+            if not (offset <= x + .5 < offset + width and offset <= y + .5 < offset + width):
+                continue
+            sx, sy = (x + .5 - offset) * size / width - .5, (y + .5 - offset) * size / width - .5
+            x0, y0 = math.floor(sx), math.floor(sy)
+            fx, fy = sx - x0, sy - y0
+            taps = []
+            for dx, dy, weight in ((0, 0, (1 - fx) * (1 - fy)), (1, 0, fx * (1 - fy)),
+                                   (0, 1, (1 - fx) * fy), (1, 1, fx * fy)):
+                xx, yy = min(size - 1, max(0, x0 + dx)), min(size - 1, max(0, y0 + dy))
+                taps.append(((yy * size + xx) * 4, weight))
+            # Interpolate premultiplied colours, then return to straight RGBA;
+            # transparent pixels must not create a dark edge in the reference.
+            alpha = sum(reference[i + 3] * weight for i, weight in taps)
+            if round(alpha) < 128:
+                continue
+            rgb = [round(sum(reference[i + c] * reference[i + 3] * weight for i, weight in taps) / alpha)
+                   for c in range(3)]
+            if max(rgb) < 96:
+                mask.add((x, y))
+    return frozenset(mask)
 
 
 def compare(reference, actual, size):
@@ -56,26 +86,34 @@ def compare(reference, actual, size):
 
     ref_side, ref_x, ref_y = placement(reference_bounds)
     actual_side, actual_x, actual_y = placement(actual_bounds)
-    # IconServices may inset the same artwork within the system tile. Allow
-    # only a bounded uniform scale and a pixel-sized centering difference;
-    # preserve aspect ratio, orientation and the original colour check above.
-    need(.80 <= actual_side / ref_side <= 1.20, 'system head scale differs')
+    # Source9's real small system tiles fit the original RGBA at 10/16 and
+    # 22/32 pixels. Permit one 16px-grid step below that smallest inset;
+    # retain the previous large-icon bound and the original colour/IoU limits.
+    minimum_scale = 9 / 16 if size <= 32 else .80
+    need(minimum_scale <= actual_side / ref_side <= 1.20, 'system head scale differs')
     need(max(abs(actual_x - ref_x), abs(actual_y - ref_y)) <= max(1, size * .025), 'system head position differs')
-    grid = 128
-    def normalized(mask, side, center_x, center_y):
-        return {(x, y) for y in range(grid) for x in range(grid)
-                if (math.floor(center_x - side / 2 + (x + .5) * side / grid),
-                    math.floor(center_y - side / 2 + (y + .5) * side / grid)) in mask}
-
-    reference_shape = normalized(ref_mask, ref_side, ref_x, ref_y)
-    actual_shape = normalized(actual_mask, actual_side, actual_x, actual_y)
-    overlap, union = len(reference_shape & actual_shape), len(reference_shape | actual_shape)
-    ratio = overlap / union if union else 0
+    # Estimate only uniform size from the observed ink bounds. Thresholding
+    # can move each edge by one output pixel: convert that two-pixel width
+    # uncertainty back to the full reference canvas, then try centered sizes.
+    estimate, quantization = size * actual_side / ref_side, 2 * size / ref_side
+    widths = range(math.ceil(max(size * minimum_scale, estimate - quantization)),
+                   math.floor(min(size * 1.20, estimate + quantization)) + 1)
+    candidates = []
+    for width in widths:
+        if (width - size) % 2:
+            continue  # Keep the image center fixed at the same pixel phase.
+        expected = scaled_reference_mask(reference, size, width)
+        overlap, union = len(expected & actual_mask), len(expected | actual_mask)
+        candidates.append((overlap / union if union else 0, width, overlap, union, len(expected)))
+    need(candidates, 'no bounded centered reference size')
+    ratio, width, overlap, union, expected_black = max(candidates)
     need(ratio >= (.60 if size == 16 else .78), 'system icon does not match the packaged Mouse head')
     return {'size': size, 'intersection': overlap, 'union': union, 'overlap': ratio,
             'referenceBlack': len(ref_mask), 'actualBlack': len(actual_mask), 'colored': colored,
             'rawOverlap': len(ref_mask & actual_mask) / len(ref_mask | actual_mask),
-            'normalization': {'method': 'bounded-centered-uniform-scale', 'grid': grid,
+            'normalization': {'method': 'bounded-centered-uniform-rgba-resize', 'renderedSize': width,
+                              'scale': width / size, 'minimumScale': minimum_scale, 'maximumScale': 1.20,
+                              'resizedReferenceBlack': expected_black,
                               'referenceBounds': reference_bounds, 'actualBounds': actual_bounds}}
 
 
