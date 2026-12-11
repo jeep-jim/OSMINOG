@@ -71,6 +71,16 @@ async function dismissRefusedMenu({row,owner,status,post}){
  }
  throw Error('Windows did not exit the original system menu after the acknowledged Escape releases');
 }
+// GetKeyState can acknowledge a dequeued modifier before WH_MSGFILTER
+// has consumed it. Observe both stages on the owning thread before the next
+// SendInput phase. The menu, capture and deferred-key assertions remain exact.
+async function awaitMenuKey({phase,read,until,deferred=false}){
+ const key={CTRL:'controlDown',ALT:'altDown',S:'sDown'}[phase.key];
+ assert.ok(key&&typeof phase.down==='boolean');
+ assert.ok(!deferred||phase.key==='ALT'&&phase.down);
+ await until(()=>{const state=read();return state[key]===phase.down&&(!deferred||state.altDeferred===true);},
+  'dequeued '+phase.key+' '+phase.down+(deferred?' and deferred by menu filter':''));
+}
 async function run({app,win,browser,globalCapture,config,wallNow}){
  const {Menu,screen}=require('electron'),platform=require('./mouse-platform.node');
  const input=require('./mouse-windows-input.cjs').createWindowsInput({screen});
@@ -129,7 +139,7 @@ async function run({app,win,browser,globalCapture,config,wallNow}){
  async function sequence(order,{positive,disabled=false}){
   let sPosted=false,cancelled=false;
   return runKeySequence({window:win,native:platform,order,wallNow,onPhase:async phase=>{
-   const key={CTRL:'controlDown',ALT:'altDown',S:'sDown'}[phase.key];await until(()=>native()[key]===phase.down,'dequeued '+phase.key+' '+phase.down);
+   await awaitMenuKey({phase,read:native,until,deferred:!disabled&&!sPosted&&!cancelled&&phase.key==='ALT'&&phase.down});
    if(phase.key==='S'&&phase.down)sPosted=true;
    if(positive&&sPosted)await until(()=>globalCapture.editor&&!globalCapture.busy,'actual editor after S');
    else if(!disabled&&phase.key==='ALT'&&!phase.down&&!sPosted){await until(()=>!status().systemMenuLive&&row.menu.closedAt!==null,'ordinary held Alt release');cancelled=true;}
@@ -209,4 +219,4 @@ async function run({app,win,browser,globalCapture,config,wallNow}){
   globalCapture.enabled=originalEnabled;globalCapture.register();
  }
 }
-module.exports=run;module.exports.fixtures={assertSystem,systemObserver,systemButton,dismissRefusedMenu};
+module.exports=run;module.exports.fixtures={awaitMenuKey,assertSystem,systemObserver,systemButton,dismissRefusedMenu};
