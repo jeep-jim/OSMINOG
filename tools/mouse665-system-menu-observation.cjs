@@ -31,16 +31,20 @@ const executable=identity(process.execPath);
 fs.writeFileSync(configPath,JSON.stringify({schema:1,fixtureOnly:true,profile,installed:{executableSha256:executable.sha256}})+'\n',{flag:'wx'});
 const fromSource=name=>require(path.join(source,'desktop',name));
 const native=fromSource('mouse-platform.node');
+assert.equal(typeof native.capturePriorityTrace,'function');
 const {GlobalCapture}=fromSource('mouse-global-capture.cjs');
 const {runKeySequence}=fromSource('mouse-665-windows-capture-input.cjs');
 const {awaitMenuKey,assertSystem,dismissRefusedMenu}=fromSource('mouse-665-windows-system-menu-capture-smoke.cjs').fixtures;
 assert.equal(typeof awaitMenuKey,'function');
-const report={schema:1,kind:'source-runtime-system-menu-diagnostic',completed:false,actualInstalled:false,
+const report={schema:1,kind:'source-runtime-system-menu-trace-diagnostic',completed:false,actualInstalled:false,
+ diagnosticNativeSourceChanged:true,nativePolicyChanged:false,nativeTrace:null,
  fixtureOnly:true,physicalUserDeviceVerified:false,acceptance:false,pixelsAcquired:false,editorVerified:false,
  base:BASE,diagnosticCommit:process.env.GITHUB_SHA,platform:process.platform,arch:process.arch,pid:process.pid,
  versions:process.versions,electronReportsPackaged:app.isPackaged,executable,startedAt:Date.now(),pollIntervalMs:1,phaseDeadlineMs:4000,
  sourceFiles:{},rows:[],deliveries:[],observedDequeueBeforeDeferred:0,limitations:[
   'The program is a minimal BaseWindow in a copied source Electron runtime.',
+  'The native addon includes passive diagnostic trace instrumentation. Its source differs from the production candidate.',
+  'The trace holds at most 64 events for Ctrl, Alt, S and Escape inside the existing own-thread menu hooks.',
   'The runtime executable is renamed without changing its bytes for the original driver identity check.',
   'Electron may report isPackaged for the renamed executable. That flag does not establish an installer test.',
   'The production request callback is replaced by an explicit Finish(serial,false) refusal.',
@@ -51,7 +55,7 @@ for(const name of ['mouse-native/capture-priority-windows.cc','mouse-native/capt
  'mouse-windows-capture-priority.cjs','mouse-global-capture.cjs','mouse-665-windows-capture-input.cjs',
  'mouse-665-windows-system-menu-capture-smoke.cjs','mouse-platform.node'])report.sourceFiles['desktop/'+name]=identity(path.join(source,'desktop',name));
 for(const name of ['mouse665-windows-capture-input.py','mouse665-windows-retained.py'])report.sourceFiles['tools/'+name]=identity(path.join(source,'tools',name));
-const save=()=>fs.writeFileSync(path.join(output,'system-menu-observation.json'),JSON.stringify(report,null,2)+'\n');
+const save=()=>{report.nativeTrace=native.capturePriorityTrace();fs.writeFileSync(path.join(output,'system-menu-observation.json'),JSON.stringify(report,null,2)+'\n');};
 const log=(stage,value)=>console.log('MOUSE_SYSTEM_MENU_OBSERVATION '+stage+' '+JSON.stringify(value));
 let window,view,capture,current,owner,fatal=null;
 const wallNow=()=>native.capturePriorityClock();
@@ -212,7 +216,7 @@ const watchdog=setTimeout(()=>{
  try{save();}catch{}app.exit(1);
 },240000);watchdog.unref();
 run().then(()=>finish(0),error=>{
- report.failure={name:error.name,message:error.message,stack:error.stack,at:Date.now(),native:safeState(),keyPhase:error.receipt||null};
+ report.failure={name:error.name,message:error.message,stack:error.stack,at:Date.now(),native:safeState(),nativeTrace:native.capturePriorityTrace(),keyPhase:error.receipt||null};
  try{save();}catch{}log('failed',report.failure);finish(1);
 });
 function finish(code){

@@ -9,6 +9,7 @@
 #include <cstring>
 #include <memory>
 #include <set>
+#include <array>
 #include "capture-priority-windows-policy.h"
 
 namespace {
@@ -77,6 +78,61 @@ bool owned(){
 unsigned modifiers(){
  return((GetKeyState(VK_CONTROL)&0x8000)?control:0)|((GetKeyState(VK_MENU)&0x8000)?alt:0)
   |((GetKeyState(VK_SHIFT)&0x8000)?shift:0)|(((GetKeyState(VK_LWIN)|GetKeyState(VK_RWIN))&0x8000)?meta:0);
+}
+// Diagnostic branch only. A bounded passive trace of the existing own-thread
+// hooks. It records shortcut key identities only while our system menu is
+// tracked and our process still owns the foreground. It changes no decision.
+struct ProbeTraceEntry {
+ uint64_t sequence=0,epoch=0;double at=0;const char* stage="";
+ int hookCode=0,hookArg=0,action=-1;unsigned message=0,key=0,mods=0;
+ uintptr_t target=0;bool nullTarget=false,targetOwn=false,targetRelated=false,targetSystem=false;
+ bool live=false,ownerOkay=false,repeat=false,ready=false,enabled=false,busy=false,deliveryReady=false;
+ bool scoped=false,messageOwned=false,active=false,menu=false,pending=false,altDeferred=false,altConsumed=false,replay=false,queueSkipped=false;
+ int inputKind=-1,inputModifiers=-1;
+};
+std::array<ProbeTraceEntry,64> probeTrace{};uint64_t probeTraceCount=0;
+void recordProbeTrace(const char* stage,int code,int argument,const MSG* message,int action=-1,bool replay=false,bool queueSkipped=false,const Scope* scope=nullptr,const Event* input=nullptr,bool messageOwned=false){
+ if(!message||!installed||GetCurrentThreadId()!=uiThread||!systemMenuTracked()||!ownThreadWindow(owner)||!related(GetForegroundWindow()))return;
+ if(message->message!=WM_KEYDOWN&&message->message!=WM_SYSKEYDOWN&&message->message!=WM_KEYUP&&message->message!=WM_SYSKEYUP&&message->message!=WM_HOTKEY)return;
+ unsigned key=message->message==WM_HOTKEY?HIWORD(message->lParam):unsigned(message->wParam);
+ if(key==VK_LMENU||key==VK_RMENU)key=keyAlt;
+ if(key==VK_LCONTROL||key==VK_RCONTROL)key=keyControl;
+ if(key!=keyAlt&&key!=keyControl&&key!=keyS&&key!=VK_ESCAPE)return;
+ ProbeTraceEntry row;row.sequence=probeTraceCount++;row.at=now();row.epoch=menuEpoch;row.stage=stage;
+ row.hookCode=code;row.hookArg=argument;row.message=message->message;row.key=key;row.mods=modifiers();
+ row.nullTarget=!message->hwnd;row.targetOwn=ownThreadWindow(message->hwnd);
+ // Foreign window handles and text never enter this diagnostic ledger.
+ row.target=row.targetOwn?reinterpret_cast<uintptr_t>(message->hwnd):0;
+ row.targetRelated=related(message->hwnd);row.targetSystem=systemInputWindow(message->hwnd);
+ row.live=systemMenuLive();row.ownerOkay=owned();
+ row.repeat=(message->message==WM_KEYDOWN||message->message==WM_SYSKEYDOWN)&&(message->lParam&(1LL<<30));
+ row.ready=delivery&&!captureBusy;row.deliveryReady=delivery!=nullptr;row.enabled=shortcutEnabled;row.busy=captureBusy;
+ row.scoped=scope!=nullptr;row.messageOwned=messageOwned;
+ if(scope){row.active=scope->active;row.menu=scope->menu;row.ready=scope->ready;}
+ if(input){row.inputKind=int(input->kind);row.inputModifiers=int(input->modifiers);}
+ row.pending=held.pending;row.altDeferred=held.altDeferred;row.altConsumed=held.altConsumed;
+ row.action=action;row.replay=replay;row.queueSkipped=queueSkipped;probeTrace[row.sequence%probeTrace.size()]=row;
+}
+napi_value captureProbeTrace(napi_env env,napi_callback_info){
+ if(installed&&GetCurrentThreadId()!=uiThread)return fail(env,"Diagnostic trace belongs to the Mouse UI thread");
+ napi_value result,events;napi_create_object(env,&result);napi_create_array(env,&events);
+ boolean(env,result,"diagnosticOnly",true);number(env,result,"limit",64);number(env,result,"total",double(probeTraceCount));
+ const uint64_t begin=probeTraceCount>probeTrace.size()?probeTraceCount-probeTrace.size():0;
+ for(uint64_t index=begin;index<probeTraceCount;index++){
+  const auto& row=probeTrace[index%probeTrace.size()];napi_value value;napi_create_object(env,&value);
+  number(env,value,"sequence",double(row.sequence));number(env,value,"at",row.at);number(env,value,"menuEpoch",double(row.epoch));string(env,value,"stage",row.stage);
+  number(env,value,"hookCode",row.hookCode);number(env,value,"hookArg",row.hookArg);number(env,value,"message",row.message);number(env,value,"key",row.key);number(env,value,"modifiers",row.mods);
+  number(env,value,"ownTargetHwnd",double(row.target));boolean(env,value,"targetNull",row.nullTarget);boolean(env,value,"targetOwnThread",row.targetOwn);
+  boolean(env,value,"targetRelated",row.targetRelated);boolean(env,value,"targetSystemInput",row.targetSystem);
+  boolean(env,value,"systemMenuLive",row.live);boolean(env,value,"owned",row.ownerOkay);boolean(env,value,"repeat",row.repeat);
+  boolean(env,value,"ready",row.ready);boolean(env,value,"deliveryReady",row.deliveryReady);boolean(env,value,"shortcutEnabled",row.enabled);boolean(env,value,"busy",row.busy);
+  boolean(env,value,"scopeObserved",row.scoped);boolean(env,value,"messageOwned",row.messageOwned);boolean(env,value,"scopeActive",row.active);boolean(env,value,"scopeMenu",row.menu);
+  number(env,value,"inputKind",row.inputKind);number(env,value,"inputModifiers",row.inputModifiers);
+  boolean(env,value,"pending",row.pending);boolean(env,value,"altDeferred",row.altDeferred);boolean(env,value,"altConsumed",row.altConsumed);
+  number(env,value,"action",row.action);boolean(env,value,"replayAlt",row.replay);boolean(env,value,"skippedNativeLoop",row.queueSkipped);
+  napi_set_element(env,events,uint32_t(index-begin),value);
+ }
+ napi_set_named_property(env,result,"events",events);return result;
 }
 void discardAlt(){savedAltValid=false;savedAlt={};savedAltEpoch=0;savedAltNative=false;held.altDeferred=false;}
 void loseInputOwnership(){discardAlt();loseOwnership(held);}
@@ -151,7 +207,9 @@ bool processInput(MSG* message,bool nativeMenu,bool fromMenuHook){
  // Ignore popup coverage: the actual visible hit must be the main client (or
  // its child), not a menu/editor/dialog owned by that same top-level HWND.
  scope.buttonUncovered=scope.active&&input.kind==Kind::leftDown&&ownThreadWindow(hit)&&GetAncestor(hit,GA_ROOT)==owner;
+ recordProbeTrace(fromMenuHook?"policy-menu-before":"policy-queue-before",0,0,message,-1,false,false,&scope,&input,messageOwned);
  const Decision decision=decide(input,scope,region,held);
+ recordProbeTrace(fromMenuHook?"policy-menu-after":"policy-queue-after",0,0,message,int(decision.action),decision.replayAlt,false,&scope,&input,messageOwned);
  if(decision.replayAlt)replayAlt();
  if(decision.action==Action::pass)return false;
  if(decision.action==Action::consume){if(savedAltValid&&!held.altDeferred)discardAlt();neutralize(message);return true;}
@@ -170,6 +228,7 @@ bool processInput(MSG* message,bool nativeMenu,bool fromMenuHook){
  neutralize(message);return true;
 }
 LRESULT CALLBACK filter(int code,WPARAM removed,LPARAM pointer){
+ if(pointer&&code==HC_ACTION)recordProbeTrace("queue-before-chain",code,int(removed),reinterpret_cast<MSG*>(pointer));
  const LRESULT next=CallNextHookEx(queueHook,code,removed,pointer);
  if(code!=HC_ACTION||removed!=PM_REMOVE||!pointer||!installed||GetCurrentThreadId()!=uiThread)return next;
  // TrackPopupMenu owns its key/pointer filtering boundary. WM_HOTKEY can be
@@ -177,11 +236,13 @@ LRESULT CALLBACK filter(int code,WPARAM removed,LPARAM pointer){
  // exact registered chord here if it was removed from the queue first.
  auto* message=reinterpret_cast<MSG*>(pointer);
  const bool nativeLoopLive=systemMenuLive();
+ recordProbeTrace("queue-after-chain",code,int(removed),message,-1,false,nativeLoopLive&&message->message!=WM_HOTKEY);
  if(nativeLoopLive&&message->message!=WM_HOTKEY)return next;
  processInput(message,nativeLoopLive,false);
  return next;
 }
 LRESULT CALLBACK filterMenu(int code,WPARAM wparam,LPARAM pointer){
+ if(pointer&&code>=0)recordProbeTrace("menu-hook-entry",code,int(wparam),reinterpret_cast<MSG*>(pointer));
  if(code!=MSGF_MENU||!pointer||!installed||GetCurrentThreadId()!=uiThread||!systemMenuLive())return CallNextHookEx(menuHook,code,wparam,pointer);
  const bool consumed=processInput(reinterpret_cast<MSG*>(pointer),true,true);
  // Other own-thread hooks still receive the neutralized message; no target
@@ -262,7 +323,7 @@ napi_value install(napi_env env,napi_callback_info info){
  menuHook=SetWindowsHookExW(WH_MSGFILTER,filterMenu,nullptr,uiThread);
  if(!menuHook){clear(nullptr);return fail(env,"Mouse UI-thread system-menu filter is unavailable");}
  if(!SetWindowSubclass(owner,ownerProc,captureSubclass,0)){clear(nullptr);return fail(env,"Mouse screenshot window lifetime is unavailable");}
- installed=true;
+ probeTrace={};probeTraceCount=0;installed=true;
  if(!cleanupRegistered){napi_add_env_cleanup_hook(env,clear,nullptr);cleanupRegistered=true;}
  return state(env);
 }
@@ -321,6 +382,7 @@ void installMouseCapturePriority(napi_env env,napi_value exports){
  napi_property_descriptor methods[]={
   {"capturePriorityInstall",0,install,0,0,0,napi_default,0},{"capturePriorityConfigure",0,configure,0,0,0,napi_default,0},
   {"capturePriorityMenu",0,menu,0,0,0,napi_default,0},{"capturePriorityState",0,status,0,0,0,napi_default,0},{"capturePriorityClock",0,clockSample,0,0,0,napi_default,0},
+  {"capturePriorityTrace",0,captureProbeTrace,0,0,0,napi_default,0},
   {"capturePriorityFinish",0,finish,0,0,0,napi_default,0},{"capturePriorityBusy",0,busy,0,0,0,napi_default,0},{"capturePriorityDispose",0,dispose,0,0,0,napi_default,0}
  };
  napi_define_properties(env,exports,sizeof(methods)/sizeof(methods[0]),methods);

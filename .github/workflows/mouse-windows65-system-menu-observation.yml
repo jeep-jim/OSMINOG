@@ -1,4 +1,4 @@
-name: Mouse65 source Windows system menu observation
+name: Mouse65 source Windows system menu trace
 'on':
   push:
     branches: [mouse/windows65-system-menu-observation]
@@ -25,6 +25,7 @@ jobs:
       GIT_CONFIG_KEY_0: core.autocrlf
       GIT_CONFIG_VALUE_0: 'false'
       MOUSE_54_BASE: b5a4a79fc3df50bb6afdc6615852d5812f6edaa7
+      MOUSE_54_NATIVE_TRACE_BLOB: a0b47b3f5da3e47c254de940252f65800cf2b772
     steps:
       - uses: actions/checkout@v4
         with:
@@ -36,7 +37,8 @@ jobs:
           $PSNativeCommandUseErrorActionPreference = $true
           if ((git rev-parse HEAD) -cne $env:GITHUB_SHA) { throw 'Unexpected checkout' }
           git merge-base --is-ancestor $env:MOUSE_54_BASE HEAD
-          git diff --exit-code $env:MOUSE_54_BASE HEAD -- desktop tools/mouse665-windows-capture-input.py tools/mouse665-windows-retained.py tools/mouse-windows-native-toolchain
+          git diff --exit-code $env:MOUSE_54_BASE HEAD -- desktop ':(exclude)desktop/mouse-native/capture-priority-windows.cc' tools/mouse665-windows-capture-input.py tools/mouse665-windows-retained.py tools/mouse-windows-native-toolchain
+          if ((git hash-object desktop/mouse-native/capture-priority-windows.cc) -cne $env:MOUSE_54_NATIVE_TRACE_BLOB) { throw 'Unexpected diagnostic native trace bytes' }
           git diff --exit-code HEAD -- desktop tools
           git rev-parse HEAD:desktop/mouse-native/capture-priority-windows.cc HEAD:desktop/mouse-665-windows-system-menu-capture-smoke.cjs HEAD:desktop/mouse-665-windows-capture-input.cjs HEAD:tools/mouse665-windows-capture-input.py
       - uses: actions/setup-node@v4
@@ -45,7 +47,7 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      - name: Build the unchanged Windows native addon and source Electron runtime
+      - name: Build the native addon with passive trace and source Electron runtime
         working-directory: desktop
         run: |
           $ErrorActionPreference = 'Stop'
@@ -56,7 +58,8 @@ jobs:
           $env:npm_config_python = Join-Path $env:pythonLocation 'python.exe'
           $env:npm_config_node_gyp = Join-Path $env:GITHUB_WORKSPACE 'tools/mouse-windows-native-toolchain/node_modules/node-gyp/bin/node-gyp.js'
           node mouse-native-build.cjs
-          git diff --exit-code $env:MOUSE_54_BASE -- . ../tools/mouse665-windows-capture-input.py ../tools/mouse665-windows-retained.py
+          git -C $env:GITHUB_WORKSPACE diff --exit-code $env:MOUSE_54_BASE -- desktop ':(exclude)desktop/mouse-native/capture-priority-windows.cc' tools/mouse665-windows-capture-input.py tools/mouse665-windows-retained.py
+          if ((git hash-object mouse-native/capture-priority-windows.cc) -cne $env:MOUSE_54_NATIVE_TRACE_BLOB) { throw 'Diagnostic native trace changed during compilation' }
       - name: Observe real Alt Space and acknowledged native key phases
         timeout-minutes: 6
         run: |
@@ -110,12 +113,12 @@ jobs:
           if ($errors) { Write-Output $errors }
           if ($process.ExitCode -ne 0 -or $text -notmatch '(?m)^MOUSE_SYSTEM_MENU_OBSERVATION_COMPLETE\r?$') { throw 'Native source observation did not complete' }
           $result = Get-Content -Raw -LiteralPath (Join-Path $output 'system-menu-observation.json') | ConvertFrom-Json
-          if ($result.completed -ne $true -or $result.actualInstalled -ne $false -or $result.acceptance -ne $false -or $result.rows.Count -ne 48 -or $result.deliveries.Count -ne 24) { throw 'Diagnostic scope or sequence differs' }
+          if ($result.completed -ne $true -or $result.diagnosticNativeSourceChanged -ne $true -or $result.actualInstalled -ne $false -or $result.acceptance -ne $false -or $result.rows.Count -ne 48 -or $result.deliveries.Count -ne 24) { throw 'Diagnostic scope or sequence differs' }
       - name: Retain the bounded diagnostic observations
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: mouse-system-menu-observation-${{ github.run_attempt }}
+          name: mouse-system-menu-trace-${{ github.run_attempt }}
           path: ${{ runner.temp }}/mouse-system-menu-observation/
           if-no-files-found: warn
           retention-days: 1
