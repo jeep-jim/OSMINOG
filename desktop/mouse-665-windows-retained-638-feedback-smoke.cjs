@@ -38,29 +38,6 @@ function newTabReadback(){
  return{bounds:view,background:root.dataset.background,backgroundImage:getComputedStyle(root).backgroundImage,theme:MouseTest.model.theme,zoom:Number(getComputedStyle(document.documentElement).getPropertyValue('--page-zoom'))||1,appearance:{...MouseTest.model.appearance},regions};
 }
 
-// These functions run in the actual shell. Read the complete bank, including
-// the retained legacy settings; the selected profile is only an effective view.
-async function appearanceReadback(){
- const m=MouseTest.model,appearance=structuredClone(m.appearance),choice=MouseAppearance.themeChoice(m.theme,appearance);
- return{theme:m.theme,choice,effective:MouseAppearance.toneSettings(appearance,choice),appearance,stored:JSON.parse(localStorage.getItem('mouseAppearance')),zoom:(await MouseNative.zoom('state')).factor};
-}
-function appearanceReady(mode,tone){const m=MouseTest.model;return m.appearance.paneMode===mode&&MouseAppearance.toneSettings(m.appearance,MouseAppearance.themeChoice(m.theme,m.appearance)).whiteTone===tone;}
-async function restoreAppearance(snapshot){
- // setAppearance is deliberately a shallow product edit. Replace first so a
- // fixture-created optional bank cannot survive restoration of a flat profile.
- MouseTest.model.appearance=MouseAppearance.normalize(snapshot.appearance);
- MouseTest.setAppearance(MouseTest.model.appearance);
- await MouseTest.setTheme(snapshot.theme,{preserveGlass:true});
- await MouseTest.zoomUI.change('set',snapshot.zoom);await MouseFlush();
-}
-function assertAppearanceEdit(before,after,mode,tone){
- const expected=A.normalize({...before.appearance,paneMode:mode,...A.toneChanges(before.appearance,{whiteTone:tone},before.choice)});
- assert.equal(after.theme,before.theme);assert.equal(after.choice,before.choice);assert.equal(after.zoom,before.zoom);
- assert.deepEqual(after.appearance,expected,'638 edit changed another theme, legacy value or unrelated appearance setting');
- assert.deepEqual(after.effective,A.toneSettings(expected,before.choice));assert.deepEqual(after.stored,expected);
-}
-function assertPersistedAppearance(value){assert.deepEqual(value.stored,value.appearance);assert.deepEqual(value.nativeStore,{theme:value.theme,appearance:value.appearance});}
-
 // Enabling the store extension can add an action line and recenter this modal.
 // Its main-process state is available before the shell finishes rendering it.
 async function extensionCloseHit(id,expected,hitTarget){
@@ -83,6 +60,29 @@ async function extensionCloseHit(id,expected,hitTarget){
  const next=sample();
  return next?.ready&&first.x===next.x&&first.y===next.y?next:{ready:false};
 }
+
+// These functions run in the actual shell. Read the complete bank, including
+// the retained legacy settings; the selected profile is only an effective view.
+async function appearanceReadback(){
+ const m=MouseTest.model,appearance=structuredClone(m.appearance),choice=MouseAppearance.themeChoice(m.theme,appearance);
+ return{theme:m.theme,choice,effective:MouseAppearance.toneSettings(appearance,choice),appearance,stored:JSON.parse(localStorage.getItem('mouseAppearance')),zoom:(await MouseNative.zoom('state')).factor};
+}
+function appearanceReady(mode,tone){const m=MouseTest.model;return m.appearance.paneMode===mode&&MouseAppearance.toneSettings(m.appearance,MouseAppearance.themeChoice(m.theme,m.appearance)).whiteTone===tone;}
+async function restoreAppearance(snapshot){
+ // setAppearance is deliberately a shallow product edit. Replace first so a
+ // fixture-created optional bank cannot survive restoration of a flat profile.
+ MouseTest.model.appearance=MouseAppearance.normalize(snapshot.appearance);
+ MouseTest.setAppearance(MouseTest.model.appearance);
+ await MouseTest.setTheme(snapshot.theme,{preserveGlass:true});
+ await MouseTest.zoomUI.change('set',snapshot.zoom);await MouseFlush();
+}
+function assertAppearanceEdit(before,after,mode,tone){
+ const expected=A.normalize({...before.appearance,paneMode:mode,...A.toneChanges(before.appearance,{whiteTone:tone},before.choice)});
+ assert.equal(after.theme,before.theme);assert.equal(after.choice,before.choice);assert.equal(after.zoom,before.zoom);
+ assert.deepEqual(after.appearance,expected,'638 edit changed another theme, legacy value or unrelated appearance setting');
+ assert.deepEqual(after.effective,A.toneSettings(expected,before.choice));assert.deepEqual(after.stored,expected);
+}
+function assertPersistedAppearance(value){assert.deepEqual(value.stored,value.appearance);assert.deepEqual(value.nativeStore,{theme:value.theme,appearance:value.appearance});}
 
 module.exports=async ctx=>{
  const {app,win,browser,store,globalCapture}=ctx,read=process.argv.includes('--mouse-638-feedback-restore-read'),budgetMs=read?180000:360000,started=Date.now();
