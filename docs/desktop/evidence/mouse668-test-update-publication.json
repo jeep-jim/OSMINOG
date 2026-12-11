@@ -1,0 +1,225 @@
+{
+  "schema": "mouse-home68-test-publication-audit/v1",
+  "version": "6.0.68",
+  "versionCode": 668,
+  "applicationId": "black.mouse.home",
+  "releaseMode": "test",
+  "source": {
+    "id": 48715400950,
+    "commit": "457342092a8aedd74d0f924004e9976ca800dcc2",
+    "attempt": 1,
+    "url": "https://github.com/jeep-jim/OSMINOG/actions/runs/48715400950",
+    "conclusion": "success",
+    "artifacts": [
+      {
+        "name": "mouse-home68-test-unsigned",
+        "id": 16488220790,
+        "size_in_bytes": 259884389,
+        "digest": "sha256:d01eaf6d7aa9fd1ee7daf105522440268279349e21dcdf307a93f12d70e66de2"
+      },
+      {
+        "name": "mouse-home68-test-native-1",
+        "id": 16488162373,
+        "size_in_bytes": 4638646,
+        "digest": "sha256:9832dd2d1d7dc3fab91fb91c535acefd12c5608b9b424f4534422419154b4193"
+      },
+      {
+        "name": "mouse-home68-test-source-reports-1",
+        "id": 16487043160,
+        "size_in_bytes": 1521408,
+        "digest": "sha256:fce530db386d8f13e7c5ad1a841f727b1e17be4fb3b90d94f16a2ddd624f8fd6"
+      },
+      {
+        "name": "mouse-home68-test-apks",
+        "id": 16486838920,
+        "size_in_bytes": 287762293,
+        "digest": "sha256:c56dfea29a9bb6dbc60040d28af572c668af0f87cd87ceff70ddd291823b9cf9"
+      }
+    ]
+  },
+  "preparation": {
+    "id": 48716866776,
+    "commit": "ffce7bf2b0ac88cee26b8106e63837c6d53f7d48",
+    "attempt": 1,
+    "url": "https://github.com/jeep-jim/OSMINOG-Releases/actions/runs/48716866776",
+    "conclusion": "success",
+    "artifacts": [
+      {
+        "name": "mouse-home68-signed-preflight-1",
+        "id": 16489147709,
+        "size_in_bytes": 273316479,
+        "digest": "sha256:0b013dc86d0f2a0442f19ab0f95d952c9dbfd427c4a9e00e5e6a4b1ee4e65c69"
+      }
+    ]
+  },
+  "publication": {
+    "id": 48719596818,
+    "commit": "aa4db75cb1fea1c3fec2df40aea86d22f07448dd",
+    "attempt": 1,
+    "url": "https://github.com/jeep-jim/OSMINOG-Releases/actions/runs/48719596818",
+    "conclusion": "success",
+    "artifacts": [
+      {
+        "name": "mouse-home68-test-update-button-1",
+        "id": 16490555456,
+        "size_in_bytes": 3021170,
+        "digest": "sha256:afb93dbabbfa57ebb1e25145a8b57ed557b9700bec83dc34b85958bce3586971"
+      },
+      {
+        "name": "mouse-home68-test-publisher-1",
+        "id": 16489901677,
+        "size_in_bytes": 281913887,
+        "digest": "sha256:1f6f0979c962cbabc7e3182db18aa69ac6927c775aee30ff7fa5de2b52bdfc13"
+      }
+    ]
+  },
+  "apk": {
+    "filename": "Mouse-Home-6.0.68-Android.apk",
+    "size": 261250226,
+    "sha256": "09e35cbf6bd66bcf7d5d49fd0e99bd0bd3eaefd4045f486b93e685517ec6dddd",
+    "signerSha256": "d0f552cda0525bb67de53c8dabd5452f3ad84afe5f0bc2746d506f310f4497bf",
+    "unsignedSha256": "6203bf8513d14ee7cbd7a52ee80e1aad8a46dd3a22a5df6baca830d9945518c1",
+    "payloadUnchangedAfterSigning": true
+  },
+  "upgrade": {
+    "passed": true,
+    "actualSigned67To68UpgradeVerified": true,
+    "sameSigner": true,
+    "uidPreserved": true,
+    "twoWindowIdsPreserved": true,
+    "twoWindowUrlsPreserved": true,
+    "bookmarkPreserved": true,
+    "cookiePreserved": true,
+    "localStoragePreserved": true,
+    "languagePreserved": true,
+    "themePreserved": true,
+    "quickReturnPreservedPage": true
+  },
+  "publicUpdateButton": {
+    "passed": true,
+    "inAppUpdaterUsed": true,
+    "actualSettingsCheck": true,
+    "actualSettingsDownload": true,
+    "actualSystemConfirmation": true,
+    "exactInstalledCandidateVerified": true,
+    "sameSigner": true,
+    "uidPreserved": true,
+    "languagePreserved": true,
+    "themePreserved": true,
+    "packageReplacedBySystemInstaller": true,
+    "installedUpdaterReadback668": true,
+    "uidBefore": 10150,
+    "uidAfter": 10150,
+    "installedCandidate": {
+      "size": 261250226,
+      "sha256": "09e35cbf6bd66bcf7d5d49fd0e99bd0bd3eaefd4045f486b93e685517ec6dddd"
+    }
+  },
+  "colors": {
+    "bounds": {
+      "home_quick_flash_icon": [
+        301,
+        159,
+        375,
+        238
+      ],
+      "home_settings_icon": [
+        707,
+        159,
+        781,
+        238
+      ],
+      "home_quick_theme_icon": [
+        910,
+        159,
+        984,
+        238
+      ]
+    },
+    "schemes": {
+      "dark": {
+        "file": "home64-home-dark.png",
+        "sha256": "c2020b5001e511d4ff8bb6bd4175e946cb26cd9e8e406c5067fb5f1d72dcf348",
+        "dimensions": [
+          1080,
+          2400
+        ],
+        "color": "#D1C5DF",
+        "before": {
+          "home_quick_flash_icon": 1224,
+          "home_settings_icon": 0,
+          "home_quick_theme_icon": 1468
+        },
+        "after": {
+          "home_quick_flash_icon": 1224,
+          "home_settings_icon": 1360,
+          "home_quick_theme_icon": 1468
+        }
+      },
+      "light": {
+        "file": "home64-home-light.png",
+        "sha256": "b14b654ef7a158ae9b34ab804ba7a1ac4849fa36cbdac1c6081284b095ea6784",
+        "dimensions": [
+          1080,
+          2400
+        ],
+        "color": "#665D6A",
+        "before": {
+          "home_quick_flash_icon": 1224,
+          "home_settings_icon": 0,
+          "home_quick_theme_icon": 1468
+        },
+        "after": {
+          "home_quick_flash_icon": 1224,
+          "home_settings_icon": 1360,
+          "home_quick_theme_icon": 1468
+        }
+      }
+    }
+  },
+  "physicalPhoneVerified": false,
+  "ownerAcceptedPreviousVersion": true,
+  "productionQualified": false,
+  "earlierSourceFailure": {
+    "run": 48713179374,
+    "commit": "4b8da328486beb729ae6eaf0da87f92a2075abde",
+    "reason": "Gradle consumer registry omitted Android68. Added the new branch and workflow pair, then reran the complete build.",
+    "published": false
+  },
+  "channel": {
+    "commit": "165b68dea384f17ae97db4be97c42d9aa693a8c3",
+    "expectedParent": "5c80c4aaf2fbd10db1c55acc2934409c140d211f",
+    "onlyChangedPath": "channels/mouse/home-android.json",
+    "allOtherLeavesPreserved": true
+  },
+  "publicReadback": {
+    "valid": true,
+    "feedBlob": "5c32be7398e8d8d6dd360633aac2574a97bab6be",
+    "version": "6.0.68",
+    "code": 668,
+    "releaseId": 477711044,
+    "apk": 863848806,
+    "sha": "sha256:09e35cbf6bd66bcf7d5d49fd0e99bd0bd3eaefd4045f486b93e685517ec6dddd",
+    "size": 261250226,
+    "mode": "test",
+    "source": "457342092a8aedd74d0f924004e9976ca800dcc2",
+    "signer": "d0f552cda0525bb67de53c8dabd5452f3ad84afe5f0bc2746d506f310f4497bf",
+    "sameSignedBytes": true,
+    "canonicalFeedConfirmed": true
+  },
+  "jvm": {
+    "tests": 176,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "emulatorRetry": {
+    "run": 48713404634,
+    "commit": "652953502f0f2678dee0a80bb827ba950609533f",
+    "artifact": 16488080839,
+    "sha256": "cc3a62b8513fa94de1a94996dc4a81162a26a3cb6abcd1c8ef4e95c4683ee22b",
+    "networkFilterInstrumentationPassed": true,
+    "reason": "Emulator exited after native filter check. ADB proof collection timed out. Restarted the same code on a new runner.",
+    "published": false
+  }
+}

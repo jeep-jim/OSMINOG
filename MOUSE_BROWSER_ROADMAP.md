@@ -14,9 +14,9 @@ Windows65: [Разбор](docs/desktop/2026-12-10-mouse665-publication-followup.
 
 [Предыдущий Mac63](docs/desktop/2026-12-07-macos-input-correction-stability.md).
 
-## Android67 TEST
+## Android68 TEST
 
-**6.0.67 доступна через «Обновить».** [Дом, музыка, видео, цвета](docs/desktop/2026-12-11-android67-home.md). [Проверки](docs/desktop/evidence/mouse667-test-update-publication.json) b03f5e2641636ad4f709f8519059f798acc2acd6/48707467251. API 36, 666→667. Проверить Tecno и живые Shorts.
+**6.0.68 доступна через «Обновить».** [Цвет настроек](docs/desktop/2026-12-11-android68-settings.md), [проверки](docs/desktop/evidence/mouse668-test-update-publication.json). Код 457342092a8aedd74d0f924004e9976ca800dcc2, выпуск 48719596818. На API 36 проверены обе темы и обновление с 6.0.67. Физический телефон не проверен.
 
 ## Предыдущий опубликованный релиз60
 
