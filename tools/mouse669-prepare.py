@@ -9,7 +9,7 @@ from pathlib import Path
 import re
 import subprocess
 
-BASE = 'a9292e4f40a7a1e5f4c79239ae9a582c6d1c6839'
+BASE = '4b2c9dbaf5dffe2d5269bf0cae5477144d9eb9d1'
 PREVIOUS = 'a9292e4f40a7a1e5f4c79239ae9a582c6d1c6839'
 DMG68_SHA = '8d8166b67b07808a44db055eafbee626b118bb3ac24ede6b30c78984b98b6dc4'
 DMG68_SIZE = 136250791
@@ -52,6 +52,22 @@ TOKENS = re.compile('|'.join(map(re.escape, sorted(PINS, key=len, reverse=True))
 
 def render(name, original):
     data = TOKENS.sub(lambda match: PINS[match.group()], original)
+    if name == 'tools/mouse666-update-button.cjs':
+        # Source run 48826576722 wrote the full ready PNG but missed the
+        # inspector receipt. Bound only that compositor call separately.
+        # Input, lifecycle checks and the total 300-second budget stay intact.
+        for old, new in [
+            ('send:(method,params={})=>', 'send:(method,params={},timeout=12000)=>'),
+            ('},12000);pending.set(id,', '},timeout);pending.set(id,'),
+            ('function evaluate(client,expression){', 'function evaluate(client,expression,timeout){'),
+            ('awaitPromise:true,returnByValue:true});if(result.exceptionDetails)',
+             'awaitPromise:true,returnByValue:true},timeout);if(result.exceptionDetails)'),
+            ('height:png.readUInt32BE(20)};})()`);',
+             'height:png.readUInt32BE(20)};})()`,Math.max(1,Math.min(45000,deadline-Date.now())));'),
+        ]:
+            if data.count(old) != 1:
+                raise ValueError('The pinned capture driver changed')
+            data = data.replace(old, new)
     if name == 'tools/mouse666-install-acceptance.py':
         # A generated driver is bound through its exact tracked template, the
         # tracked generator, and a byte-for-byte verification of both runs.
