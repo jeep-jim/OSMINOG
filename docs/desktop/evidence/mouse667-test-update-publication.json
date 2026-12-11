@@ -1,0 +1,646 @@
+{
+  "schema": "mouse-home67-test-publication-audit/v1",
+  "version": "6.0.67",
+  "versionCode": 667,
+  "releaseMode": "test",
+  "applicationId": "black.mouse.home",
+  "source": {
+    "commit": "b03f5e2641636ad4f709f8519059f798acc2acd6",
+    "id": 48703560949,
+    "attempt": 1,
+    "url": "https://github.com/jeep-jim/OSMINOG/actions/runs/48703560949",
+    "conclusion": "success",
+    "artifacts": [
+      {
+        "name": "mouse-home67-test-native-1",
+        "id": 16483462028,
+        "size_in_bytes": 4628192,
+        "digest": "sha256:cb3c3da13af7cf01128a70073c6c93616efe39ab56a2f6b5a0e5b88d6a8f1aff"
+      },
+      {
+        "name": "mouse-home67-test-unsigned",
+        "id": 16483365893,
+        "size_in_bytes": 259883765,
+        "digest": "sha256:1fcc3c7f718436fb0d8131ae278444c7e0dbe28de01bf69eb754cf357f08b1b3"
+      },
+      {
+        "name": "mouse-home67-test-source-reports-1",
+        "id": 16482826589,
+        "size_in_bytes": 1521220,
+        "digest": "sha256:3b5b7d6f57eab99dda5e8539701941e49a258d7284477248b04401022c814c61"
+      },
+      {
+        "name": "mouse-home67-test-apks",
+        "id": 16482593156,
+        "size_in_bytes": 287761822,
+        "digest": "sha256:54a8e6ee99454a94997e56f28943927880244c8f4f31c9622bedb6dc36a69322"
+      }
+    ]
+  },
+  "jvm": {
+    "tests": 176,
+    "skipped": 0,
+    "errors": 0,
+    "failures": 0
+  },
+  "interface": {
+    "welcome": {
+      "logoBounds": [
+        416,
+        643,
+        665,
+        866
+      ],
+      "signInBounds": [
+        63,
+        1434,
+        1017,
+        1581
+      ],
+      "guestBounds": [
+        63,
+        1613,
+        1017,
+        1760
+      ],
+      "mouseIdFormOpened": true,
+      "optionalSignIn": true
+    },
+    "privateStart": {
+      "mascotBounds": [
+        417,
+        933,
+        664,
+        1269
+      ],
+      "searchBounds": [
+        326,
+        1332,
+        987,
+        1458
+      ]
+    },
+    "pageButtons": {
+      "settings": [
+        21,
+        2139,
+        147,
+        2265
+      ],
+      "field": [
+        273,
+        2138,
+        870,
+        2264
+      ],
+      "windows": [
+        933,
+        2139,
+        1059,
+        2265
+      ]
+    },
+    "browserEdges": {
+      "page-dark": {
+        "expectedTop": "#202f45",
+        "expectedBottom": "#293b53",
+        "darkStatusIcons": false,
+        "darkNavigationIcons": false,
+        "top": [
+          "#202f45",
+          "#202f45",
+          "#202f45",
+          "#202f45",
+          "#202f45",
+          "#202f45",
+          "#202f45",
+          "#202f45"
+        ],
+        "bottom": [
+          "#293b53",
+          "#293b53",
+          "#293b53",
+          "#293b53",
+          "#293b53",
+          "#293b53",
+          "#293b53",
+          "#293b53",
+          "#293b53"
+        ],
+        "controls": [
+          "#293b53",
+          "#293b53",
+          "#293b53",
+          "#293b53",
+          "#293b53",
+          "#293b53",
+          "#293b53",
+          "#293b53",
+          "#293b53"
+        ]
+      },
+      "page-reading": {
+        "expectedTop": "#202f45",
+        "expectedBottom": "#293b53",
+        "darkStatusIcons": false,
+        "darkNavigationIcons": false,
+        "top": [
+          "#202f45",
+          "#202f45",
+          "#202f45",
+          "#202f45",
+          "#202f45",
+          "#202f45",
+          "#202f45",
+          "#202f45"
+        ],
+        "bottom": [
+          "#293b53",
+          "#293b53",
+          "#293b53",
+          "#293b53",
+          "#293b53",
+          "#293b53",
+          "#293b53",
+          "#293b53",
+          "#293b53"
+        ]
+      },
+      "page-light": {
+        "expectedTop": "#e4eaf2",
+        "expectedBottom": "#cedbea",
+        "darkStatusIcons": true,
+        "darkNavigationIcons": true,
+        "top": [
+          "#e4eaf2",
+          "#e4eaf2",
+          "#e4eaf2",
+          "#e4eaf2",
+          "#e4eaf2",
+          "#e4eaf2",
+          "#e4eaf2",
+          "#e4eaf2"
+        ],
+        "bottom": [
+          "#cedbea",
+          "#cedbea",
+          "#cedbea",
+          "#cedbea",
+          "#cedbea",
+          "#cedbea",
+          "#cedbea",
+          "#cedbea",
+          "#cedbea"
+        ],
+        "controls": [
+          "#cedbea",
+          "#cedbea",
+          "#cedbea",
+          "#cedbea",
+          "#cedbea",
+          "#cedbea",
+          "#cedbea",
+          "#cedbea",
+          "#cedbea"
+        ]
+      }
+    },
+    "controlsMotion": {
+      "scale": 1,
+      "height": 147,
+      "hide": [
+        3,
+        146,
+        147
+      ],
+      "show": [
+        147,
+        75,
+        3,
+        0
+      ]
+    },
+    "redundantRevisions": 0,
+    "navigationHints": {
+      "centerY": 1243,
+      "left": [
+        0,
+        1212,
+        53,
+        1275
+      ],
+      "right": [
+        1029,
+        1212,
+        1080,
+        1275
+      ],
+      "down": [
+        509,
+        2022,
+        572,
+        2085
+      ],
+      "rowFourBottom": 2000,
+      "searchTop": 2106,
+      "rim": [
+        493,
+        243,
+        588,
+        311
+      ],
+      "bridge": [
+        53,
+        311,
+        1029,
+        312
+      ],
+      "flash": [
+        301,
+        159,
+        375,
+        238
+      ]
+    },
+    "quickReturn": {
+      "arrow": [
+        53,
+        2127,
+        179,
+        2253
+      ],
+      "favicon": [
+        200,
+        2127,
+        326,
+        2253
+      ],
+      "address": [
+        326,
+        2127,
+        840,
+        2253
+      ],
+      "private": [
+        903,
+        2127,
+        1029,
+        2253
+      ],
+      "fullUrl": true,
+      "sameSession": true,
+      "sameDocument": true
+    },
+    "cases": [
+      "home-primary-actions",
+      "horizontal-room-swipe",
+      "vertical-overflow-in-main-grid",
+      "settings-one-root-and-back",
+      "direct-account-entry",
+      "site-theme-and-viewport",
+      "page-controls-follow-real-scroll",
+      "page-menu-current-site-only",
+      "existing-site-follows-global-light",
+      "private-visit-not-persisted",
+      "last-private-close-isolates-next-session"
+    ],
+    "viewChanges": [
+      {
+        "viewBounds": [
+          0,
+          128,
+          1080,
+          2127
+        ],
+        "fixedPaletteUnchanged": true,
+        "nativeDarkQuery": true,
+        "controlsBounds": [
+          0,
+          2127,
+          1080,
+          2274
+        ],
+        "bodyBrightness": 31,
+        "id": "site-theme-and-viewport",
+        "passed": true
+      },
+      {
+        "sameNativeView": true,
+        "sameSession": true,
+        "sameDocument": true,
+        "nativeLightQuery": true,
+        "hiddenPageInputDisabled": true,
+        "id": "existing-site-follows-global-light",
+        "passed": true
+      }
+    ],
+    "refreshCases": 7,
+    "filterVisits": 12,
+    "filterAssetSHA256": {
+      "adapter.js": "ea734b36721d5a27e4cf4de28c38eddbb7e66fdf6bf21d706952bad660d03551",
+      "background.js": "b7ecc436314de5040c13b87afb06b3e5b56967480182bc20957e618c5572c16a",
+      "easylist.txt": "bca770b29edb08af4f6680431cc20823bdf13446e8f43b4c24b2c9bb381e6c25",
+      "list-manifest.json": "93e039aaa0f0caf94320d862e30f7b5209d11d0cda64f561dbabee8d2fb04b2d",
+      "manifest.json": "940b382f187bfdbab39c531bd23b0944e0fe102e87de7d5bfd67ca164c9c6c5c",
+      "matcher.js": "4b85b72d02d6395a004d6dc9ec978a6ce673422bc9f15f8c416da3b7f019e232",
+      "provenance.json": "44a9b06057fdc0e6fef8862d19114b0594c11093d05b7baa0af6ad4f4bb2f5ba",
+      "ruadlist.txt": "7e23435e9380b15159e4a165ce5b4c472090919187f7a8b1b307979c10c9bddb"
+    },
+    "headerColors": {
+      "light": {
+        "file": "home64-home-light.png",
+        "sha256": "095f8f7fefe9f61dc1be35a9724a93424468a2012036751676565329999ccf1d",
+        "dimensions": [
+          1080,
+          2400
+        ],
+        "color": "#665D6A",
+        "exactPixelCounts": {
+          "flash": 1224,
+          "rim": 1283,
+          "bridge": 63
+        },
+        "bridgeSampleXExclusiveEnd": [
+          500,
+          583
+        ]
+      },
+      "dark": {
+        "file": "home64-home-dark.png",
+        "sha256": "401bb8c8a8e9ad7c7fb48e5eb0a621a441688ddba0bdaa96f4a560ee89c52cd0",
+        "dimensions": [
+          1080,
+          2400
+        ],
+        "color": "#D1C5DF",
+        "exactPixelCounts": {
+          "flash": 1224,
+          "rim": 1283,
+          "bridge": 63
+        },
+        "bridgeSampleXExclusiveEnd": [
+          500,
+          583
+        ]
+      }
+    }
+  },
+  "physicalPhoneVerified": false,
+  "loggedInLiveSitesVerified": false,
+  "productionQualified": false,
+  "fullAcceptance": false,
+  "music": {
+    "sameDocument": true,
+    "notification": true,
+    "noteReturnedToSource": true,
+    "noOverlay": true,
+    "screenOffPauseResume": true,
+    "localHttpFixture": true,
+    "physicalPhoneVerified": false,
+    "systemUiTapVerified": false,
+    "addressBounds": [
+      326,
+      2127,
+      756,
+      2253
+    ],
+    "noteBounds": [
+      756,
+      2127,
+      882,
+      2253
+    ],
+    "fieldBounds": [
+      200,
+      2127,
+      882,
+      2253
+    ],
+    "gridBounds": [
+      0,
+      438,
+      1080,
+      2106
+    ],
+    "barBounds": [
+      0,
+      2106,
+      1080,
+      2274
+    ],
+    "pageLoads": 1,
+    "capture": {
+      "file": "home67-media-home.png",
+      "size": 159592,
+      "sha256": "b5dca317f0bf4d4f8fecc1586912481399b7f8dd6d826d320743bedbfd98ef9c",
+      "width": 1080,
+      "height": 2400
+    },
+    "clock": {
+      "start": {
+        "timeSeconds": 1.105,
+        "paused": false
+      },
+      "beforeTap": {
+        "timeSeconds": 31.339062,
+        "paused": false
+      },
+      "afterTap": {
+        "timeSeconds": 32.388812,
+        "paused": false
+      },
+      "locked": {
+        "timeSeconds": 32.921583,
+        "paused": false
+      },
+      "beforePause": {
+        "timeSeconds": 33.980041,
+        "paused": false
+      },
+      "paused": {
+        "timeSeconds": 33.980041,
+        "paused": true
+      },
+      "resumed": {
+        "timeSeconds": 35.07775,
+        "paused": false
+      }
+    }
+  },
+  "video": {
+    "pageLoads": 1,
+    "realWebM": true,
+    "clock": {
+      "playing": {
+        "timeSeconds": 0.82602,
+        "paused": false
+      },
+      "inHome": {
+        "timeSeconds": 0.907583,
+        "paused": true
+      },
+      "resumedByUser": {
+        "timeSeconds": 1.057625,
+        "paused": false
+      },
+      "minimized": {
+        "timeSeconds": 2.225166,
+        "paused": true
+      }
+    }
+  },
+  "shorts": {
+    "offlineMarkup": true,
+    "liveYouTube": false,
+    "fixtures": [
+      {
+        "name": "mobile-ru",
+        "y": 812,
+        "height": 812,
+        "clicked": false
+      },
+      {
+        "name": "desktop-en",
+        "y": 812,
+        "height": 812,
+        "clicked": false
+      },
+      {
+        "name": "site-disabled",
+        "y": 0,
+        "height": 812,
+        "clicked": false
+      },
+      {
+        "name": "caption-only",
+        "y": 0,
+        "height": 812,
+        "clicked": false
+      },
+      {
+        "name": "unmarked",
+        "y": 0,
+        "height": 812,
+        "clicked": false
+      },
+      {
+        "name": "unrelated-host",
+        "y": 0,
+        "height": 812,
+        "clicked": false
+      }
+    ]
+  },
+  "earlierChecks": [
+    {
+      "source": 48696007653,
+      "preparation": 48698852487,
+      "androidFeedChanged": false,
+      "conclusion": "Timed out during baseline 666 fixture URL input. Kept prefix checks and allowed 150 s. Superseded."
+    },
+    {
+      "source": 48700708039,
+      "preparation": 48702472321,
+      "androidFeedChanged": false,
+      "conclusion": "Music shortcut verified. Superseded before publication by site bars, video pause and YouTube changes."
+    }
+  ],
+  "preparation": {
+    "commit": "3a938b0d12a74aaa65925690dbe3ca743194d4c2",
+    "id": 48705296229,
+    "attempt": 1,
+    "url": "https://github.com/jeep-jim/OSMINOG-Releases/actions/runs/48705296229",
+    "conclusion": "success",
+    "artifacts": [
+      {
+        "name": "mouse-home67-signed-preflight-1",
+        "id": 16484680233,
+        "size_in_bytes": 273180742,
+        "digest": "sha256:1b55ad15f307b2dd50244b365d18b571918b328d817c9d8a0d4e156f27f38d83"
+      }
+    ]
+  },
+  "publication": {
+    "commit": "d1c4ddf1a7ffe8d4fd50840c235f577fa5f21211",
+    "id": 48707467251,
+    "attempt": 1,
+    "url": "https://github.com/jeep-jim/OSMINOG-Releases/actions/runs/48707467251",
+    "conclusion": "success",
+    "artifacts": [
+      {
+        "name": "mouse-home67-test-update-button-1",
+        "id": 16485027237,
+        "size_in_bytes": 2913647,
+        "digest": "sha256:00642b91b322268f3e93daeda7f0cb5800bcc5ad9f6fdc0934821c7b126cd4ed"
+      },
+      {
+        "name": "mouse-home67-test-publisher-1",
+        "id": 16483518854,
+        "size_in_bytes": 281645191,
+        "digest": "sha256:d89fe568b7dbb5c71550103eaef45e7011b92c34efa1ae2eb060dc6772a16ea3"
+      }
+    ]
+  },
+  "apk": {
+    "size": 261250226,
+    "sha256": "d413fcfba9e102fc1ce1b908e3c2a8d9f3993f76922d14577f52b0e36b296e5c",
+    "signerSha256": "d0f552cda0525bb67de53c8dabd5452f3ad84afe5f0bc2746d506f310f4497bf",
+    "unsignedSha256": "ef80c11998ac89febe297d2485416f33a5eb7c37c061ea6116c16e18d65d1a5e",
+    "payloadUnchangedAfterSigning": true,
+    "filename": "Mouse-Home-6.0.67-Android.apk"
+  },
+  "upgrade": {
+    "actualSigned66To67UpgradeVerified": true,
+    "cookiePreserved": true,
+    "twoWindowIdsPreserved": true,
+    "twoWindowUrlsPreserved": true,
+    "localStoragePreserved": true,
+    "bookmarkPreserved": true,
+    "uidPreserved": true,
+    "languagePreserved": true,
+    "themePreserved": true,
+    "quickReturnPreservedPage": true
+  },
+  "publicUpdateButton": {
+    "inAppUpdaterUsed": true,
+    "actualSettingsCheck": true,
+    "actualSettingsDownload": true,
+    "actualSystemConfirmation": true,
+    "exactInstalledCandidateVerified": true,
+    "sameSigner": true,
+    "uidPreserved": true,
+    "languagePreserved": true,
+    "themePreserved": true,
+    "packageReplacedBySystemInstaller": true,
+    "installedUpdaterReadback667": true,
+    "uidBefore": 10150,
+    "uidAfter": 10150,
+    "installedCandidate": {
+      "size": 261250226,
+      "sha256": "d413fcfba9e102fc1ce1b908e3c2a8d9f3993f76922d14577f52b0e36b296e5c"
+    }
+  },
+  "channel": {
+    "commit": "5c80c4aaf2fbd10db1c55acc2934409c140d211f",
+    "expectedParent": "157ac81ee7d0fbd536b8606722745126931b6490",
+    "onlyChangedPath": "channels/mouse/home-android.json",
+    "allOtherLeavesPreserved": true
+  },
+  "publicReadback": {
+    "valid": true,
+    "feedBlob": "62cef3f31f2b42c2c41821fcaf23af70febbce29",
+    "version": "6.0.67",
+    "code": 667,
+    "releaseId": 477644121,
+    "apk": 863576556,
+    "sha": "sha256:d413fcfba9e102fc1ce1b908e3c2a8d9f3993f76922d14577f52b0e36b296e5c",
+    "size": 261250226,
+    "mode": "test",
+    "source": "b03f5e2641636ad4f709f8519059f798acc2acd6",
+    "signer": "d0f552cda0525bb67de53c8dabd5452f3ad84afe5f0bc2746d506f310f4497bf",
+    "sameSignedBytes": true,
+    "canonicalFeedConfirmed": true
+  },
+  "liveYouTubeShortsVerified": false,
+  "emulatorApiLevel": 36
+}
