@@ -77,7 +77,7 @@ module.exports=async function nativeMenuCapture({app,win,browser,globalCapture,c
   assert.deepEqual(await room(),row.roomBefore);assert.deepEqual(live(),row.liveBefore);const value=await acquireMenu(display,choose,options);
   assert.deepEqual(await room(),row.roomBefore);assert.deepEqual(live(),row.liveBefore);acquisition=value;return value.frame;
  };
- const phaseUntil=async(predicate,label)=>{const deadline=Date.now()+6000;do{if(await predicate())return;await new Promise(resolve=>setTimeout(resolve,25));}while(Date.now()<deadline);throw Error('Owned native key phase timed out: '+label);};
+ const phaseUntil=async(predicate,label,deadline=Date.now()+6000)=>{do{if(await predicate())return;await new Promise(resolve=>setTimeout(resolve,25));}while(Date.now()<deadline);throw Error('Owned native key phase timed out: '+label);};
  function retainKeyPhaseFailure(error,phase,key,lastPredicateNative){
   // Snapshot synchronously before runKeySequence aborts and releases held keys.
   // These read-only diagnostics cannot acknowledge a phase or start a capture.
@@ -97,8 +97,8 @@ module.exports=async function nativeMenuCapture({app,win,browser,globalCapture,c
  async function sequence(order,{positive,disabled=false}={}){
   let sPosted=false,cancelled=false;
   return runKeySequence({window:win,native:priority,order,wallNow,onPhase:async phase=>{
-   const key={CTRL:'controlDown',ALT:'altDown',S:'sDown'}[phase.key],label='actual dequeued '+phase.key+' '+phase.down;let lastPredicateNative=null;
-   try{await phaseUntil(()=>{lastPredicateNative=priority.capturePriorityState();return lastPredicateNative[key]===phase.down;},label);}
+   const key={CTRL:'controlDown',ALT:'altDown',S:'sDown'}[phase.key],label='actual dequeued '+phase.key+' '+phase.down,phaseDeadline=Date.now()+6000;let lastPredicateNative=null;
+   try{await phaseUntil(()=>{lastPredicateNative=priority.capturePriorityState();return lastPredicateNative[key]===phase.down;},label,phaseDeadline);}
    catch(error){
     if(error.message==='Owned native key phase timed out: '+label)try{retainKeyPhaseFailure(error,phase,key,lastPredicateNative);}catch(cause){error.keyPhaseFailureRecorderError={name:cause.name,message:cause.message};}
     throw error;
@@ -106,7 +106,11 @@ module.exports=async function nativeMenuCapture({app,win,browser,globalCapture,c
    if(phase.key==='S'&&phase.down)sPosted=true;
    if(positive&&sPosted)await phaseUntil(()=>globalCapture.editor&&!globalCapture.busy,'first original OS frame and editor');
    else if(phase.key==='ALT'&&((phase.down&&disabled)||(!phase.down&&!sPosted))){await phaseUntil(()=>row.menu.closedAt!==null,'ordinary native Alt dismissal');cancelled=true;}
-   else if(!sPosted&&!cancelled){assert.equal(row.menu.closedAt,null);const state=assertMenuState(priority.capturePriorityState(),owner,null,!disabled);if(phase.key==='ALT'&&phase.down)assert.equal(state.altDeferred,true);}
+   else if(!sPosted&&!cancelled){
+    // Wait for this menu's modifier effect before acknowledging the next key.
+    if(phase.key==='ALT'&&phase.down)await phaseUntil(()=>priority.capturePriorityState().altDeferred===true,'processed native-menu Alt deferral',phaseDeadline);
+    assert.equal(row.menu.closedAt,null);const state=assertMenuState(priority.capturePriorityState(),owner,null,!disabled);if(phase.key==='ALT'&&phase.down)assert.equal(state.altDeferred,true);
+   }
    return{native:priority.capturePriorityState(),menuClosedAt:row.menu.closedAt,requests:globalCapture.requests,captures:globalCapture.captureCount,editor:!!globalCapture.editor};
   }});
  }

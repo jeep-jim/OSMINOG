@@ -79,7 +79,7 @@ async function run({app,win,browser,globalCapture,config,wallNow}){
  assert.ok(!globalCapture.testFrame&&globalCapture.nativePriority&&typeof menuPixels==='function');assert.equal(globalCapture.registered,true);assert.equal(typeof wallNow,'function');
  const handle=win.getNativeWindowHandle();assert.equal(handle.length,8);const owner={pid:process.pid,hwnd:handle.readBigUInt64LE().toString()};
  const js=script=>win.webContents.executeJavaScript(script);
- const until=async(predicate,label)=>{const end=Date.now()+8000;do{if(await predicate())return;await delay(25);}while(Date.now()<end);throw Error('Windows system-menu capture timed out: '+label);};
+ const until=async(predicate,label,end=Date.now()+8000)=>{do{if(await predicate())return;await delay(25);}while(Date.now()<end);throw Error('Windows system-menu capture timed out: '+label);};
  const frames=()=>js('new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)))');
  const native=()=>platform.capturePriorityState();
  const live=()=>[...browser.tabs.values(),...browser.providers.values()].map(page=>({id:page.id,webContentsId:page.view.webContents.id,url:page.view.webContents.getURL(),epoch:page.navigationEpoch||0,visible:page.visible===true,bounds:page.view.getBounds()}));
@@ -129,11 +129,15 @@ async function run({app,win,browser,globalCapture,config,wallNow}){
  async function sequence(order,{positive,disabled=false}){
   let sPosted=false,cancelled=false;
   return runKeySequence({window:win,native:platform,order,wallNow,onPhase:async phase=>{
-   const key={CTRL:'controlDown',ALT:'altDown',S:'sDown'}[phase.key];await until(()=>native()[key]===phase.down,'dequeued '+phase.key+' '+phase.down);
+   const key={CTRL:'controlDown',ALT:'altDown',S:'sDown'}[phase.key],phaseDeadline=Date.now()+8000;await until(()=>native()[key]===phase.down,'dequeued '+phase.key+' '+phase.down,phaseDeadline);
    if(phase.key==='S'&&phase.down)sPosted=true;
    if(positive&&sPosted)await until(()=>globalCapture.editor&&!globalCapture.busy,'actual editor after S');
    else if(!disabled&&phase.key==='ALT'&&!phase.down&&!sPosted){await until(()=>!status().systemMenuLive&&row.menu.closedAt!==null,'ordinary held Alt release');cancelled=true;}
-   else if(!disabled&&!sPosted&&!cancelled){assertSystem(status(),owner,row.menuState);assert.equal(row.menu.closedAt,null);if(phase.key==='ALT'&&phase.down)assert.equal(native().altDeferred,true);}
+   else if(!disabled&&!sPosted&&!cancelled){
+    // Queue key state may precede the system menu's modifier dispatch.
+    if(phase.key==='ALT'&&phase.down)await until(()=>native().altDeferred===true,'processed system-menu Alt deferral',phaseDeadline);
+    assertSystem(status(),owner,row.menuState);assert.equal(row.menu.closedAt,null);if(phase.key==='ALT'&&phase.down)assert.equal(native().altDeferred,true);
+   }
    return{native:status(),menuClosedAt:row.menu.closedAt,requests:globalCapture.requests,captures:globalCapture.captureCount,editor:!!globalCapture.editor};
   }});
  }
