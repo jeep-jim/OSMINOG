@@ -15,14 +15,21 @@ const {nativeNoraFrameMatch}=require('./mouse-665-smoke-frames.cjs');
 // Renderer, User32 and main-process clocks can differ by several ms. Wait
 // for the actual receiving clock, without shifting any recorded timestamp.
 async function afterRead(at,now=Date.now,pause=ms=>new Promise(resolve=>setTimeout(resolve,ms))){
- assert.ok(Number.isSafeInteger(at)&&at>0,'A raw observation timestamp is required');
+ if(!Number.isSafeInteger(at)||at<=0)throw Error('A raw observation timestamp is required');
  for(let attempt=0;attempt<4;attempt++){
   const current=now(),gap=at-current;
   if(gap<=0)return current;
-  assert.ok(gap<=50,'Clock separation exceeds the bounded observation');
+  if(!(gap<=50))throw Error('Clock separation exceeds the bounded observation');
   await pause(gap);
  }
  throw Error('The receiving clock did not reach the original observation');
+}
+// A guest ACK and the next UI observation belong to different renderer
+// clocks. Run the bounded barrier on the receiving shell before reading the
+// room once. No input is repeated, and neither clock nor evidence is edited.
+function stateAfterAckSource(at,read=readUI){
+ assert.ok(Number.isSafeInteger(at)&&at>0,'A real wheel ACK is required');
+ return '(async()=>{await ('+afterRead.toString()+')('+at+');return ('+read.toString()+')();})()';
 }
 async function wheelCadence({gesture,driver,prepare,post,observe,now=Date.now,pause=sleep}){
  let active=true,worker,failure;
@@ -278,7 +285,7 @@ async function singleGridProof({facts,fixture,win,browser,records,rooms,focus,ta
    assert.ok(event.at>=facts.nativeInputs[post.index].at&&event.at<=post.ack.at);assert.equal(post.ack.identity,surface==='page'?row.before.pages[index*4].identity:proof.controlOwner.identity);assert.equal(post.ack.timeOrigin,surface==='page'?row.before.pages[index*4].timeOrigin:row.before.ui.timeOrigin);
    if(surface==='control')for(const [key,pointKey]of [['clientX','x'],['clientY','y']])assert.ok(Number.isFinite(event[key])&&Math.abs(event[key]-post.target.clientPoint[pointKey])<=2);
    if(lastEventAt)assert.ok(event.at>=lastEventAt&&event.at-lastEventAt<=QUIET_MS,'No gap may turn the tail into a fresh gesture');lastEventAt=event.at;
-   post.state=await js('('+readUI.toString()+')()');post.native=singleGridNativeState(win,records,bank);post.bankActive=bank.active;post.requestsEnd=facts.swipeRequests.length;
+   post.state=await js(stateAfterAckSource(post.ack.at));assert.ok(post.state.at>=post.ack.at,'Shell clock moved back after the wheel ACK');post.native=singleGridNativeState(win,records,bank);post.bankActive=bank.active;post.requestsEnd=facts.swipeRequests.length;
    if(JSON.stringify(post.native.pages)===JSON.stringify(row.baseline.native.pages))inputStage.grid=true;
    assert.equal(post.state.desktop,originRoom);assert.equal(post.bankActive,originRoom);assert.ok(['',record.id].includes(post.state.room.classicTabId));assertSingleGridRoom(row.baseline.ui,post.state,post.state.room.classicTabId);
    if(post.state.gesture.lastResult?.returnedToGrid===true&&post.state.gesture.lastResult?.id!==row.before.ui.gesture.lastResult?.id&&!returned&&JSON.stringify(post.native.pages)===JSON.stringify(row.baseline.native.pages)){
@@ -446,7 +453,7 @@ module.exports=async function gestureSmoke(ctx){
  finally{if(restoreNoraMotion)try{await restoreNoraMotion();}catch(error){if(!failure)failure=error;}for(const release of restore.splice(0).reverse())release();if(ctx.privateMode?.current)try{await ctx.privateMode.toggle();}catch{}if(fixture&&!cleaned)try{facts.cleanup=await fixture.cleanup();}catch(error){facts.cleanupError=error.message;}if(server)await closeFixtureServer(server);await save().catch(()=>{});process.chdir(previousCwd);}
  if(failure)throw failure;if(!ctx.embedded)app.exit(0);return facts;
 };
-module.exports.cadence={afterRead,wheelCadence,wheelParking};
+module.exports.cadence={afterRead,stateAfterAckSource,wheelCadence,wheelParking};
 module.exports.readUI=readUI;
 module.exports.documentClock={readShellClock,transitionPrivacyDocument};
 module.exports.observeOpening=observeOpening;

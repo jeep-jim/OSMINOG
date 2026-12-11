@@ -159,6 +159,24 @@ test('Windows65 brackets actual renderer and User32 timestamps without rewriting
  assert.equal(await afterRead(1012,()=>time,pause),1014);assert.deepEqual(pauses,[1,9]);
  await assert.rejects(afterRead(2000,()=>time,pause));await assert.rejects(afterRead(1015,()=>time,async()=>{}));
 });
+test('the shell waits on its own clock after a guest wheel ACK before taking exactly one raw reading',async()=>{
+ const {stateAfterAckSource,source}=installedSingleGrid();
+ assert.ok(source.includes('post.state=await js(stateAfterAckSource(post.ack.at))'));
+ const evaluate=(at,start,advance=true)=>{
+  const observed={reads:0,waits:[],now:start};
+  const realm={observed,Date:{now:()=>observed.now},setTimeout(resolve,ms){
+   observed.waits.push(ms);if(advance)observed.now+=ms+1;resolve();
+  }};
+  const read=function(){observed.reads++;return Date.now();};
+  return {observed,result:vm.runInNewContext(stateAfterAckSource(at,read),realm)};
+ };
+ const lag=evaluate(1796956898398,1796956898397);
+ assert.equal(await lag.result,1796956898399);assert.deepEqual(lag.observed.waits,[1]);assert.equal(lag.observed.reads,1);
+ const current=evaluate(2000,2001);assert.equal(await current.result,2001);assert.deepEqual(current.observed.waits,[]);assert.equal(current.observed.reads,1);
+ const far=evaluate(2051,2000);await assert.rejects(far.result,/Clock separation/);assert.equal(far.observed.reads,0);
+ const stuck=evaluate(2001,2000,false);await assert.rejects(stuck.result,/receiving clock/);assert.equal(stuck.observed.reads,0);
+ for(const invalid of [NaN,0,-1,'2000',1.25])assert.throws(()=>stateAfterAckSource(invalid));
+});
 test('wheel-label parking stays at the actual continuing input point outside both live measurements',()=>{
  const {wheelParking}=installedSingleGrid(),content={x:4,y:4,width:1200,height:820};
  const regions=[{bounds:{x:502.921875,y:8,width:194.15625,height:30}},{bounds:{x:1162,y:80,width:38,height:120}}];
