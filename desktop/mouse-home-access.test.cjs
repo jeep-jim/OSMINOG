@@ -79,3 +79,21 @@ test('untrusted web callers cannot enable access and changing chat, locking or c
   service.dispose();
  }
 });
+
+test('public update has no default connector, ignores arbitrary sites and never opens a transport on install',async()=>{
+ const {browser,chat,page}=fixture();
+ const win=Object.assign(new EventEmitter(),{isDestroyed:()=>false,webContents:Object.assign(new EventEmitter(),{isDestroyed:()=>false,send(){}})});
+ const fake='https://untrusted.chatgpt.site';
+ let writes=0,calls=0,handle;
+ browser.session.fetch=()=>{calls++;throw Error('Unexpected network access');};
+ const service=install({electron:{powerMonitor:new EventEmitter(),ipcMain:{handle:(_,fn)=>{handle=fn;},removeHandler:()=>{}}},
+  win,browser,trusted:e=>assert.equal(e,win),available:()=>true,store:{get:async key=>({[key]:fake}),set:async()=>{writes++;}}});
+ try{
+  for(const wc of [chat,page]){
+   wc.getURL=()=>fake;wc.emit('did-navigate',{},fake,200);
+  }
+  assert.deepEqual(await handle(win,'available'),{configured:false});
+  for(const action of ['state','setup','enable'])assert.deepEqual(await handle(win,action,opts),{phase:'off'});
+  assert.equal(writes,0);assert.equal(calls,0);
+ }finally{service.dispose();}
+});

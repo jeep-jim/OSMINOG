@@ -1,7 +1,7 @@
 'use strict';
 const {grant}=require('./mouse-home-mcp.cjs');
 const {availableWindows}=require('./mouse-home-reader.cjs');
-const {listen,ORIGIN}=require('./mouse-home-transport.cjs');
+const {listen,pinnedOrigin}=require('./mouse-home-transport.cjs');
 
 function conversation(browser,aiId) {
   try{
@@ -16,11 +16,33 @@ function conversation(browser,aiId) {
     return {wc,tab,path:url.pathname,room:room.id,frame:wc.mainFrame};
   }catch{return null;}
 }
-function install({electron,win,browser,trusted,available,transport=listen}){
+function install({electron,win,browser,trusted,available,store,transport=listen}){
   const {ipcMain,powerMonitor,BrowserWindow}=electron;
-  let active=null,setup=null,locked=false;
+  let active=null,setup=null,locked=false,disposed=false,origin='';
+  const key='mouseHomeConnectorOrigin',seen=new WeakSet();
+  const initialized=store?store.get(key).then(values=>{
+    if(!disposed&&!origin)origin=pinnedOrigin(values[key]);
+  }).catch(()=>{}):Promise.resolve();
+  const configured=()=>!!origin||transport!==listen;
+  // No provider request, list of windows, or read grant follows enrollment.
+  // Only a successful top-level visit in the ordinary profile can enroll it.
+  function track(wc,tab){
+    if(!store||origin||seen.has(wc)||tab.lane==='side'||tab.managedExtension)return;
+    seen.add(wc);
+    wc.on('did-navigate',async(_event,url,status)=>{
+      const candidate=!origin&&status>=200&&status<300&&pinnedOrigin(url);
+      if(!candidate)return;
+      await initialized;
+      if(origin||!safe()||wc.isDestroyed()||wc.session!==browser.session||tab.lane==='side'||
+        browser.tabs.get(tab.id)!==tab||tab.project!==browser.project||wc.getURL()!==url)return;
+      origin=candidate;
+      emit({phase:'off',configured:true});
+      await store.set({[key]:origin}).catch(()=>{});
+    });
+  }
+  for(const tab of browser.tabs.values())if(tab.view?.webContents)track(tab.view.webContents,tab);
   function safe(){
-    return !locked&&available()&&!browser.privateMode&&!browser.disposed&&!win.isDestroyed()&&!win.webContents.isDestroyed();
+    return !disposed&&!locked&&available()&&!browser.privateMode&&!browser.disposed&&!win.isDestroyed()&&!win.webContents.isDestroyed();
   }
   function state(){
     if(!active)return {phase:'off'};
@@ -64,7 +86,7 @@ function install({electron,win,browser,trusted,available,transport=listen}){
       e.preventDefault();
     });
     login.once('closed',()=>{if(login===setup)setup=null;});
-    void login.loadURL(ORIGIN+'/').catch(()=>{
+    void login.loadURL(origin+'/').catch(()=>{
       if(setup===login){login.destroy();emit({phase:'error',error:locale==='en'?'Unable to open the private Mouse connector.':'Не удалось открыть личный коннектор Mouse.'});}
     });
     return state();
@@ -103,7 +125,7 @@ function install({electron,win,browser,trusted,available,transport=listen}){
     item.watch=setInterval(()=>{if(active===item&&!item.access.usable())off();},500);
     item.watch.unref?.();
     emit();
-    void transport(browser.session,item.abort.signal,item.access).then(revoke,error=>{
+    void transport(browser.session,item.abort.signal,item.access,origin).then(revoke,error=>{
       if(active!==item)return;
       off(error.message==='auth'?t('Нажмите «Подключить Mouse» и войдите в ChatGPT.','Select Connect Mouse and sign in to ChatGPT.'):
          t('Коннектор недоступен. Проверьте вход через «Подключить Mouse» и повторите.','Connector unavailable. Check your sign-in via Connect Mouse and retry.'));
@@ -112,6 +134,8 @@ function install({electron,win,browser,trusted,available,transport=listen}){
   }
   function request(event,action,options={}){
     trusted(event);
+    if(action==='available')return initialized.then(()=>({configured:safe()&&configured()}));
+    if(!configured())return {phase:'off'};
     if(!safe()){cancel();return {phase:'off'};}
     if(!options||typeof options!=='object'||Array.isArray(options)||JSON.stringify(options).length>8192)throw Error('Invalid request');
     if(active&&!active.access.usable())off();
@@ -133,7 +157,7 @@ function install({electron,win,browser,trusted,available,transport=listen}){
     [win.webContents,'render-process-gone',cancel],[win.webContents,'did-start-navigation',(_e,_url,_same,main)=>{if(main)cancel();}],
     [win,'closed',cancel]];
   for(const [target,event,fn] of events)target.on(event,fn);
-  return {cancel,dispose(){cancel();ipcMain.removeHandler('mouse:home-access');
+  return {track,cancel,dispose(){disposed=true;cancel();ipcMain.removeHandler('mouse:home-access');
     for(const [target,event,fn] of events)target.removeListener(event,fn);}};
 }
 module.exports={install,conversation};

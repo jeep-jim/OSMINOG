@@ -107,3 +107,19 @@ test('an outstanding connection can be cancelled and its late response cannot re
  assert.equal(f.$('switch').checked,false);
  assert.equal(f.$('toggle').closest('#home-access').dataset.phase,'off');
 });
+
+test('collapsing the flat picker names the scope without granting access',async()=>{
+ const f=fixture();await flush();
+ const click=async()=>{f.$('toggle').dispatch('click');await flush();};
+ await click();f.choose('home');await click();
+ assert.equal(f.$('options').hidden,true);
+ assert.equal(f.$('label').textContent,'Показать ИИ весь Дом');
+ assert.equal(f.$('switch').checked,false);
+ await click();f.choose('selected');await flush();
+ const item=f.$('windows').querySelector('input');
+ item.checked=true;item.dispatch('change');await click();
+ assert.equal(f.$('label').textContent,'Показать ИИ 1 окно');
+ f.model.locale='en';f.hooks.locale();
+ assert.equal(f.$('label').textContent,'Share 1 window');
+ assert.ok(f.calls.every(call=>call.action==='state'));
+});

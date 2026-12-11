@@ -9,7 +9,17 @@ globalThis.createMouseAIPanel=({N,presets,selected,open,safe,model,layout})=>{
   const b=document.createElement('button');b.type='button';b.dataset.action='ai-'+action;b.title=label;b.setAttribute('aria-label',label);b.textContent=symbol;b.disabled=true;
   b.onclick=()=>safe(()=>{const t=selected();if(t&&t[action])return N.browser(action,{id:t.id});});controls.prepend(b);
  }
- const access=globalThis.createMouseHomeAccess?.({N,model,selected,layout});
+ let access;
+ if(N.platform==='darwin'&&N.homeAccess&&N.onHomeAccess){
+  const attach=result=>{
+   if(!access&&result?.configured===true){
+    access=globalThis.createMouseHomeAccess?.({N,model,selected,layout});
+    access?.sync();
+   }
+  };
+  N.onHomeAccess(attach);
+  void N.homeAccess('available').then(attach).catch(()=>{});
+ }
  function sync(){access?.sync();const t=selected();document.querySelector('[data-action=ai-back]').disabled=!t?.back;document.querySelector('[data-action=ai-forward]').disabled=!t?.forward;document.querySelector('[data-action=ai-reload]').disabled=!t;}
  sync();return{sync};
 };

@@ -3,7 +3,17 @@
 // native shell opens this connection. No inbound port or model API keys.
 const {webcrypto:{subtle}, randomBytes} = require('node:crypto');
 const {setTimeout:delay}=require('node:timers/promises');
-const ORIGIN='https://mouse-home-mac-a86d.mav90909090.chatgpt.site';
+// Do not distribute the personal endpoint or connect another profile to
+// it on install. A visit to the pinned site may expose an OFF switch only.
+const PIN='e91c5eac92b4bcac6e13346e618b8090faf545cb28ab119ae6f6b0dfa9cc6e79';
+function pinnedOrigin(target){
+  if(typeof target!=='string'||target.length>4096||!target.startsWith('https://'))return '';
+  try{
+    const url=new URL(target);
+    if(url.username||url.password||url.port||!url.hostname.endsWith('.chatgpt.site'))return '';
+    return require('node:crypto').createHash('sha256').update(url.origin).digest('hex')===PIN?url.origin:'';
+  }catch{return '';}
+}
 async function seal(job,reply){
   const remote=await subtle.importKey('raw',Buffer.from(job.pub,'base64'),{name:'ECDH',namedCurve:'P-256'},false,[]);
   const keys=await subtle.generateKey({name:'ECDH',namedCurve:'P-256'},false,['deriveKey']);
@@ -14,7 +24,7 @@ async function seal(job,reply){
   return {id:job.id,iv:iv.toString('base64'),data:Buffer.from(data).toString('base64'),
           pub:Buffer.from(await subtle.exportKey('raw',keys.publicKey)).toString('base64')};
 }
-async function post(session,op,signal,body={}){
+async function post(session,ORIGIN,op,signal,body={}){
   const r=await session.fetch(ORIGIN+'/bridge/'+op,{
     method:'POST',credentials:'include',redirect:'manual',cache:'no-store',bypassCustomProtocolHandlers:true,
     headers:{'Content-Type':'application/json','X-Mouse-Home':'1','Origin':ORIGIN},
@@ -28,13 +38,14 @@ async function post(session,op,signal,body={}){
   if(source.length>5000)throw Error('server');
   return JSON.parse(source);
 }
-async function listen(session,signal,access){
-  if(!(await post(session,'check',signal)).ok)throw Error('auth');
+async function listen(session,signal,access,origin){
+  if(!origin||pinnedOrigin(origin)!==origin)throw Error('auth');
+  if(!(await post(session,origin,'check',signal)).ok)throw Error('auth');
   let retries=0;
   while(!signal.aborted&&access.usable()){
     let request;
     try{
-      request=await post(session,'poll',signal);
+      request=await post(session,origin,'poll',signal);
       retries=0;
     }catch(error){
       if(signal.aborted)return;
@@ -51,7 +62,7 @@ async function listen(session,signal,access){
     let envelope=await seal(job,answer);
     if(answer.eligible&&!answer.eligible())envelope=await seal(job,{text:'Окно больше недоступно.',failed:true});
     if(signal.aborted||!access.usable())return;
-    await post(session,'reply',signal,envelope);
+    await post(session,origin,'reply',signal,envelope);
   }
 }
-module.exports={listen,ORIGIN};
+module.exports={listen,pinnedOrigin};

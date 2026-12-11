@@ -33,10 +33,13 @@ static void clearMouseScroll(){
  clearPassiveScroll();mouseScrollOwner=mouseScrollLastHit=nil;mouseScrollOwnerSerial=0;mouseScrollRouteObservation={};
 }
 static void observeMouseScroll(){
+ // Mac68 needs phase identity only for a classic-to-grid return. Keep
+ // AppKit's original responder for the entire stream, including inertia.
+ const bool phaseOnly=[NSBundle.mainBundle.infoDictionary[@"CFBundleShortVersionString"] isEqualToString:@"6.0.68"];
  clearMouseScroll();mouseScrollMonitor=[NSEvent addLocalMonitorForEventsMatchingMask:NSEventMaskScrollWheel handler:^NSEvent*(NSEvent* event){
   if(!mouseWindow||event.window!=mouseWindow||!NSApp.active||!mouseWindow.keyWindow){clearPassiveScroll();return event;}
   const NSEventPhase phase=event.phase,momentum=event.momentumPhase;
-  mouseScrollPoint=event.locationInWindow;mouseScrollLastHit=scrollHit(mouseScrollPoint);
+  if(!phaseOnly){mouseScrollPoint=event.locationInWindow;mouseScrollLastHit=scrollHit(mouseScrollPoint);}
   // Even a repeated Began with the same native gesture counter invalidates
   // the old lease. A delayed main-process arm must match this exact epoch.
   if(phase&(NSEventPhaseBegan|NSEventPhaseMayBegin)){clearPassiveScroll();mouseScrollOwner=mouseScrollLastHit;mouseScrollOwnerSerial=mouseScrollSerial+1;}
@@ -45,6 +48,7 @@ static void observeMouseScroll(){
   if(phase&(NSEventPhaseEnded|NSEventPhaseCancelled)||phase==NSEventPhaseNone)mouseScrollHeld=false;
   mouseScrollPhase=phase;mouseScrollMomentum=momentum;mouseScrollAt=NSDate.date.timeIntervalSince1970*1000;
   if(!mouseScrollReleasedAt&&(phase&(NSEventPhaseEnded|NSEventPhaseCancelled)||momentum!=NSEventPhaseNone))mouseScrollReleasedAt=mouseScrollAt;mouseScrollTimestamp=event.timestamp;mouseScrollSerial++;
+  if(phaseOnly)return event;
   NSView* owner=mouseScrollOwner;const bool attached=scrollViewAttached(owner),visible=scrollViewVisible(owner),inside=scrollPointInside(owner,mouseScrollPoint),hit=mouseScrollLastHit&&mouseScrollLastHit==mouseScrollPassiveHit&&scrollViewVisible(mouseScrollPassiveHit);
   mouseScrollRouteObservation={mouseScrollOwnerSerial,mouseScrollRoute.acceptedSerial,mouseScrollRoute.passive,false,owner&&mouseScrollLastHit==owner,hit,attached,visible,inside};
   const bool forward=mouseScrollRoute.changed(mouseScrollGesture,mouseScrollOwnerSerial,phase==NSEventPhaseChanged&&momentum==NSEventPhaseNone,true,mouseScrollHeld,attached,visible,inside,hit);

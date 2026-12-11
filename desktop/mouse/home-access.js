@@ -8,7 +8,7 @@ globalThis.createMouseHomeAccess=({N,model:m,selected,layout})=>{
  panel.id='home-access';panel.hidden=true;panel.setAttribute('data-mouse-literal-text','');
  panel.innerHTML=`
   <div class="home-access-head">
-   <input id="home-access-switch" type="checkbox" role="switch" disabled>
+   <input id="home-access-switch" type="checkbox" role="switch" aria-describedby="home-access-note" disabled>
    <button type="button" id="home-access-toggle" aria-controls="home-access-options" aria-expanded="false">
     <span class="home-access-dot" aria-hidden="true"></span>
     <span id="home-access-label" role="status" aria-live="polite" aria-atomic="true"></span>
@@ -62,6 +62,7 @@ globalThis.createMouseHomeAccess=({N,model:m,selected,layout})=>{
    const label=document.createElement('label'),input=document.createElement('input'),title=document.createElement('span'),site=document.createElement('small');
    input.type='checkbox';input.value=row.id;input.checked=chosen.has(row.id);
    title.textContent=row.title||row.site;
+   title.title=[row.title,row.site].filter(Boolean).join(' · ');
    if(row.title&&row.title!==row.site){site.textContent=row.site;title.append(site);}
    label.append(input,title);picker.append(label);
    input.addEventListener('change',()=>{
@@ -84,15 +85,21 @@ globalThis.createMouseHomeAccess=({N,model:m,selected,layout})=>{
    count+' '+t(nouns[plural.select(count)],count===1?'window':'windows');
   const phase=enabling&&state.phase==='off'?'waiting':state.phase;
   const status=phase==='reading'?t('Читает','Reading'):phase==='connected'?t('Подключено','Connected'):
-   phase==='confirm'?t('Введите код из этого чата','Enter the code from this chat'):
+   phase==='confirm'?t('Код из ChatGPT','Code from ChatGPT'):
    phase==='waiting'?t('Ждём ChatGPT…','Waiting for ChatGPT…'):phase==='error'?t('Ошибка подключения','Connection failed'):title;
   panel.dataset.phase=phase;panel.dataset.start=String(startPage);
-  $('label').textContent=open?status+' · '+target:status;
+  // A collapsed selector must still show when the grant would cover the whole Home.
+  const preview=scope==='home'?t('Показать ИИ весь Дом','Share entire Home'):
+   t('Показать ИИ ','Share ')+target;
+  const label=open?status+' · '+target:
+   !expanded&&phase==='off'&&scope!=='room'?preview:status;
+  $('label').textContent=label;toggle.title=label;
   switcher.setAttribute('aria-label',title);switcher.checked=live;
   switcher.disabled=busy==='disable'||(!live&&(!view.chat||!!busy||scope==='selected'&&!chosen.size));
   toggle.setAttribute('aria-expanded',String(expanded));options.hidden=!expanded;
   $('all').textContent=t('Весь Дом','Entire Home');
-  $('room').textContent=t('Текущая комната','Current room')+(name?' · '+name:'');
+  $('scopes').setAttribute('aria-label',t('Что показать ИИ','What to share with AI'));
+  $('room').textContent=t('Текущая комната','Current room');$('room').title=name;
   $('pick').textContent=t('Выбрать окна','Choose windows')+(scope==='selected'&&chosen.size?' · '+chosen.size:'');
   const locked=live||!!busy;
   $('scopes').disabled=locked;$('scopes').hidden=live;
@@ -103,9 +110,9 @@ globalThis.createMouseHomeAccess=({N,model:m,selected,layout})=>{
   if(!pairing)code.value='';
   code.setAttribute('aria-label',t('Код из ChatGPT','Code from ChatGPT'));
   confirm.textContent=t('Подтвердить','Confirm');confirm.disabled=!!busy||!/^\d{6}$/.test(code.value);
-  const disclosure=t('ChatGPT получит текст выбранных окон по запросу. Доступ на 30 минут или до смены беседы.','ChatGPT can request text from these windows for 30 minutes or until you change chats.');
+  const disclosure=t('ChatGPT сможет читать текст выбранных окон по запросу. Доступ до 30 минут или до смены беседы.','ChatGPT can request text from these windows for up to 30 minutes or until you change chats.');
   $('note').textContent=pairing?target+'. '+disclosure:
-   phase==='waiting'?t('В этом чате выберите @Mouse и попросите код подключения.','Select @Mouse in this chat and ask for a pairing code.'):
+   phase==='waiting'?t('Выберите @Mouse в чате и попросите код подключения.','Select @Mouse in this chat and ask for a pairing code.'):
    open?t('Только чтение. Чтобы изменить выбор, выключите доступ.','Read only. Switch access off to change the selection.'):
    !view.chat?t('Откройте беседу в ChatGPT или отправьте первое сообщение.','Open a ChatGPT conversation or send the first message.'):
    disclosure;
