@@ -472,7 +472,23 @@
  zoomUI=createMouseZoomUI({N,layout:requestLayout,status:setStatus,beforeOpen:async()=>{roomTabsUI?.close();toneUI?.close();await inputLanguageUI?.close();}});
  toneUI=createMouseTemperatureUI({N,model:m,setAppearance,setTheme,layout:requestLayout,beforeOpen:async()=>{roomTabsUI?.close();await zoomUI?.close();await inputLanguageUI?.close();}});
  inputLanguageUI=createMouseInputLanguageUI({N,model:m,layout:requestLayout,status:setStatus,beforeOpen:async()=>{roomTabsUI?.close();await zoomUI?.close();toneUI?.close();}});
- contextUI=createMouseContextMenu({N,model:m,L,flush:()=>globalThis.MouseFlush?.(),activate:activateDesktopTab,setActive,changeLayout,split,pinPane,restoreFocused:async()=>{if(m.focusPane||m.focusAI){restorePane();await N.window('pane-restore');}},status:setStatus});
+ async function openAdjacent(url,placement){
+  const desk=m.desktopId,epoch=m.state.snapshot?.epoch,request=m.viewRequest=(m.viewRequest||0)+1;
+  const current=()=>!m.switching&&m.desktopId===desk&&m.state.desktopId===desk&&m.state.snapshot?.epoch===epoch&&request===m.viewRequest;
+  if(!current())return false;
+  const existing=new Set(m.state.tabs.map(t=>t.id)),result=await N.browser('open',{url,lane:'main'});
+  if(!current()||!result?.id||existing.has(result.id))return false;
+  const next=await N.browser('state');
+  if(!current()||!stateReceiver.refresh(next,desk)||!tab(result.id)||tab(result.id).lane==='side')return false;
+  // Only a fresh, unplaced tab may be inserted. If the room filled while
+  // awaiting the browser, keep its entire layout and show the tab separately.
+  if(placement&&placement.valid()&&L.leaves(m.tree).length<L.LIMIT&&!Object.values(m.slots).includes(result.id)&&
+     arrangement.insertTab(result.id,placement.pane,placement.edge)){
+   applySide();return true;
+  }
+  return showClassic(result.id,{remember:false});
+ }
+ contextUI=createMouseContextMenu({N,model:m,L,openAdjacent,returnToGrid,showClassic,togglePaneFullscreen,show:(dialog,options)=>overlays.show(dialog,options),flush:()=>globalThis.MouseFlush?.(),activate:activateDesktopTab,setActive,changeLayout,split,pinPane,restoreFocused:async()=>{if(m.focusPane||m.focusAI){restorePane();await N.window('pane-restore');}},status:setStatus});
  chromeControls=createMouseChromeControls({model:m,tab});chromeControls.fullscreen(nativeFullscreen);
  N.onActivateTab?.(value=>safe(async()=>{if(!m.ready||m.switching||value.desk!==m.desktopId)return;const request=m.viewRequest=(m.viewRequest||0)+1,next=await N.browser('state');if(request===m.viewRequest&&stateReceiver.refresh(next,value.desk)&&tab(value.id))await showClassic(value.id);}));
  function receiveState(state){

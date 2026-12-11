@@ -232,3 +232,19 @@ test('complete-shell capture transport has live Nora overlay and gesture acknowl
   assert.equal((await scope.MouseNative.init()).state.desktopId,'desk-3');
  }
 });
+
+test('page menu stays underneath the capture editor on footer click and second activation',()=>{
+ for(const id of ['mouse-page-menu','mouse-adjacent-link'])for(const route of ['body','documentElement','dialog']){
+  const f=priorityFixture(),modal=modalNora({id});f.dialogs.push(modal);
+  const source=route==='dialog'?modal:f.doc[route];
+  for(let i=1;i<=2;i++){
+   const down=f.event('pointerdown',source);
+   assert.ok(down.prevented&&down.stopped);assert.ok(f.scope.active());
+   assert.ok(f.event('pointerup',source).stopped);assert.ok(f.event('click',source).stopped);
+   assert.equal(f.opened,i);f.release();assert.ok(modal.open);
+  }
+  assert.equal(f.event('pointerdown',source,{clientX:800}).stopped,undefined);
+ }
+ const f=priorityFixture();f.dialogs.push(modalNora({id:'mouse-page-menu',covered:true}));
+ assert.equal(f.event('pointerdown',f.doc.body).stopped,undefined);assert.equal(f.opened,0);
+});

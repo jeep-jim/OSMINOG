@@ -88,3 +88,53 @@ test('Windows footer placement keeps a nonnegative client anchor when the contro
  assert.deepEqual(f.calls[1].request,{kind:'layout',x:10,y:0});assert.equal(f.button.title,'');
  f.resolve();await opening;assert.equal(f.button.getAttribute('aria-expanded'),'false');
 });
+
+test('link placement chooses all four sides and previews exactly the half that Layout.place creates',()=>{
+ const {adjacentHit}=require('./mouse/context-menu.js');
+ const rect={left:0,top:0,width:705,height:309},model={tree:L.preset(1),slots:{p1:'first'}};
+ for(const [x,y,edge]of [[50,150,'left'],[650,150,'right'],[350,20,'top'],[350,280,'bottom']]){
+  for(const gap of [1,6]){
+   const hit=adjacentHit(rect,x,y,gap);assert.equal(hit.edge,edge);
+   const next=L.place(model,'new','p1',hit.edge);
+   const pane=L.pixelLayout(next.tree,rect.width,rect.height,gap).panes.find(item=>item.id===next.active);
+   assert.deepEqual(hit.box,{left:pane.x,top:pane.y,width:pane.width,height:pane.height});
+   assert.equal(next.slots.p1,'first');assert.equal(next.slots[next.active],'new');
+  }
+ }
+ assert.equal(adjacentHit(rect,-1,10,6),null);
+});
+function linkPicker(){
+ const {EventEmitter}=require('node:events');
+ const node=()=>{const e=new EventEmitter();Object.assign(e,{addEventListener:e.on,removeEventListener:e.off,style:{},dataset:{},setAttribute(){},append(...values){this.children=values;},close(){this.open=false;this.emit('close');},remove(){this.detached=true;}});return e;};
+ const doc=node(),opened=[],m=fixture().m,item={action:'open-adjacent',id:'first',pane:'p1',desk:'desk',url:'https://example.test/'};
+ m.appearance={};m.classicTabId='';m.locale='ru';
+ doc.defaultView=node();doc.body=node();doc.createElement=node;
+ doc.querySelectorAll=()=>['p1','p2'].map((pane,i)=>({dataset:{pane},getBoundingClientRect:()=>({left:410*i,top:10,width:400,height:300})}));
+ const ui=createMouseContextMenu({N:{onContextAction:()=>()=>{}},model:m,L,document:doc,
+  show:async(d,options)=>{d.open=options.isCurrent();return d.open;},openAdjacent:(url,placement)=>{opened.push([url,placement?.pane,placement?.edge]);return true;},
+  returnToGrid:async()=>{m.classicTabId='';},showClassic:async id=>{m.classicTabId=id;}});
+ return{m,doc,ui,item,opened,dialog:()=>doc.body.children[0]};
+}
+test('hover and Escape never open a link, click inserts at the indicated free pane, stale rooms cancel',async t=>{
+ const prior=global.MouseAppearance;global.MouseAppearance=require('./mouse/appearance.js');
+ t.after(()=>{if(prior)global.MouseAppearance=prior;else delete global.MouseAppearance;});
+ for(const action of ['escape','click','stale','dispose']){
+  const f=linkPicker();f.m.pinnedPanes={p1:'first'};if(action==='escape')f.m.classicTabId='first';
+  const pending=f.ui.apply(f.item);await new Promise(setImmediate);const d=f.dialog(),preview=d.children[0];
+  d.emit('click',{clientX:30,clientY:110,button:0});assert.equal(preview.hidden,true);
+  const event={clientX:792,clientY:110,button:0};d.emit('pointermove',event);
+  assert.equal(preview.hidden,false);assert.equal(preview.dataset.edge,'right');assert.deepEqual(f.opened,[]);
+  if(action==='escape')f.doc.emit('keydown',{key:'Escape',preventDefault(){},stopImmediatePropagation(){}});
+  else if(action==='dispose')f.ui.dispose();
+  else{if(action==='stale')f.m.desktopId='another';d.emit('click',event);d.emit('click',event);}
+  assert.equal(await pending,action==='click');
+  assert.deepEqual(f.opened,action==='click'?[[f.item.url,'p2','right']]:[]);
+  assert.equal(d.detached,true);assert.equal(f.doc.listenerCount('keydown'),0);
+  if(action==='escape')assert.equal(f.m.classicTabId,'first');
+ }
+});
+test('twelve panes use the new-tab path without changing slots, private URLs are refused',async()=>{
+ const f=linkPicker();f.m.tree=L.preset(12);const before=structuredClone(f.m);
+ for(const url of ['mouse://start','https://owner@host.test/','data:text/html,a'])assert.equal(await f.ui.apply({...f.item,url}),false);
+ assert.equal(await f.ui.apply(f.item),true);assert.deepEqual(f.opened,[[f.item.url,undefined,undefined]]);assert.deepEqual(f.m,before);assert.equal(f.doc.body.children,undefined);
+});

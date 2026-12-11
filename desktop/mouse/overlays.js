@@ -34,7 +34,7 @@ globalThis.createMouseOverlays=({N,restore,error,prepare,preservePages})=>{
   if(prepare)await prepare();
   if(!current()){if(owns())opening.delete(d);return false;}
   bind(d);held.add(d);
-  const keepPages=typeof preservePages==='function'&&['darwin','win32'].includes(N.platform)&&['mouse-avatar-picker','desktop-tray'].includes(d.id);
+  const keepPages=typeof preservePages==='function'&&['darwin','win32'].includes(N.platform)&&['mouse-avatar-picker','desktop-tray','mouse-adjacent-link','mouse-page-menu'].includes(d.id);
   if(keepPages){live.add(d);d.setAttribute('data-native-page-overlay','true');}
   try{
    if(keepPages){

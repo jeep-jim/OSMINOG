@@ -38,11 +38,11 @@
    // actual uncovered rectangle, never a dialog control painted over it.
    let dialog=event.target;
    if(dialog&&(dialog===doc.documentElement||dialog===doc.body)){
-    // Nora's backdrop ends above the footer, whose controls remain modal-inert.
+    // A live page menu or Nora may retarget the visible, inert footer to the root.
     // A root-retargeted press may name that uncovered icon only for this one
-    // actual modal. Never infer a click through another dialog or its content.
+    // verified modal. Never infer a click through another dialog or its content.
     const opened=[...doc.querySelectorAll('dialog[open]')],modals=opened.filter(node=>node.matches(':modal'));
-    if(modals.length!==1||modals[0].id!=='desktop-tray')return false;
+    if(modals.length!==1||!['desktop-tray','mouse-page-menu','mouse-adjacent-link'].includes(modals[0].id))return false;
     dialog=modals[0];const css=win.getComputedStyle(dialog);
     if(dialog.hidden||css.display==='none'||css.visibility!=='visible')return false;
     for(const other of opened){
@@ -60,7 +60,7 @@
   const on=(type,listener)=>{win.addEventListener(type,listener,true);listeners.push(()=>win.removeEventListener(type,listener,true));};
   if(typeof N.globalCapture==='function'){
    on('resize',scheduleNativeRegion);on('toggle',scheduleNativeRegion);on('close',scheduleNativeRegion);on('contextmenu',nativeRegion);
-   if(typeof win.ResizeObserver==='function'){regionObserver=new win.ResizeObserver(scheduleNativeRegion);const button=doc.querySelector('#screenshot-button');if(button)regionObserver.observe(button);if(doc.documentElement)regionObserver.observe(doc.documentElement);}
+   if(typeof win.ResizeObserver==='function'){regionObserver=new win.ResizeObserver(scheduleNativeRegion);const button=doc.querySelector('#screenshot-button');if(button)regionObserver.observe(button);for(const id of ['#statusbar','#footer-right','#footer-library']){const node=doc.querySelector(id);if(node)regionObserver.observe(node);}if(doc.documentElement)regionObserver.observe(doc.documentElement);}
    scheduleNativeRegion();
   }
   on('pointerdown',event=>{

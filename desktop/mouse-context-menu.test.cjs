@@ -11,7 +11,7 @@ async function fixture(t,{privateMode=false,platform='darwin',dispose,isAvailabl
  for(const id of ['a','b','side','other']){const row=descriptors.get(id),contents={audioMuted:false,isAudioMuted:()=>contents.audioMuted,setAudioMuted:value=>{contents.audioMuted=value;},getURL:()=>row.url,isDestroyed:()=>!!contents.dead,close(options){contents.dead=true;contents.closeOptions=options;}},page={...row,project:'mouse',visible:id!=='b',navigationEpoch:1,view:{webContents:contents,getVisible:()=>page.visible}};browser.tabs.set(id,page);}
  class FakeMenu extends EventEmitter{constructor(items){super();this.items=items;}popup(options){this.options=options;this.shown=true;this.emit('menu-will-show');}closePopup(){this.shown=false;this.emit('menu-will-close');}getMenuItemById(id){const find=items=>{for(const row of items){if(row.id===id)return row;if(row.submenu){const hit=find(row.submenu);if(hit)return hit;}}};return find(this.items);}static buildFromTemplate(items){return new FakeMenu(items);}}
  const images=[],nativeImage={createFromBitmap:(data,options)=>{const image={data:Buffer.from(data),...options,template:false,setTemplateImage(value){this.template=value;}};images.push(image);return image;}},ipcMain={handle:(name,fn)=>handlers.set(name,fn),removeHandler:name=>handlers.delete(name)};
- const service=await install({win,browser,store,library,ipcMain,trusted:event=>{assert.equal(event,token,'trusted shell required');},notify:()=>sent.push(['library-changed']),isAvailable,Menu:FakeMenu,nativeImage,platform});
+ const service=await install({win,browser,store,library,ipcMain,trusted:event=>{assert.equal(event,token,'trusted shell required');},notify:()=>sent.push(['library-changed']),isAvailable,Menu:FakeMenu,nativeImage,platform,cursorPoint:()=>({x:205,y:135})});
  t.after(()=>{browser.dispose();clearTimeout(library.timer);});return{service,browser,library,store,saved,bank,prefs,descriptors,win,wc,sent,images,handlers,open:value=>handlers.get('mouse:context-menu')(token,value),guest:(id,legacy=[])=>browser.mouseContextMenu(browser.tabs.get(id),{},legacy),item:id=>service.lastMenu.getMenuItemById(id)};
 }
 test('native Mouse menu adds current-page favorites and retains legacy link/image/edit callbacks',async t=>{
@@ -158,4 +158,44 @@ test('Windows64 retained menu routing preserves historical inventories outside t
  assert.equal(value.items.length,12);assert.equal(value.items[7].submenu.length,9);assert.equal(footer.items.length,9);
  for(const scope of [undefined,{platform:'win32',version:'6.0.63'},{platform:'darwin',version:'6.0.64'},{platform:'linux',version:'6.0.64'}]){assert.deepEqual(retained633.contextControls(f.browser,f.wc,scope),value.controls);retained633.assertGuestMenu(value.items,value.controls,scope);retained635.assertFooterMenu(footer,scope);}
  assert.throws(()=>retained633.assertGuestMenu(value.items,value.controls,WIN64_MENU),assert.AssertionError);assert.throws(()=>retained635.assertFooterMenu(footer,WIN64_MENU),assert.AssertionError);
+});
+
+test('only real safe guest links offer the guarded adjacent action beside the original new-tab command',async t=>{
+ const f=await fixture(t),page=f.browser.tabs.get('a'),url='https://example.test/read?q=1#mark';
+ const show=linkURL=>{
+  const legacy=require('./context-menu.cjs').template(page.view.webContents,{linkURL,selectionText:"Selected"},{open:()=>{}});
+  f.browser.mouseContextMenu(page,{linkURL},legacy);return f.item('mouse-context-open-adjacent');
+ };
+ for(const unsafe of [undefined,'','javascript:alert(1)','file:///tmp/a','https://name:pw@host.test/','https://bad.test/\n','https://long.test/'+'x'.repeat(8192)])assert.equal(show(unsafe),undefined);
+ for(const [locale,title] of [['ru','Открыть ссылку в окне рядом'],['en','Open link in an adjacent pane']]){
+  f.prefs.locale=locale;
+  const item=show(url),rows=f.service.lastMenu.items;
+  assert.equal(item.label,title);assert.ok(item.icon);assert.equal(rows[rows.indexOf(item)-1].label,locale==='en'?'Open link in new tab':'Открыть ссылку в новой вкладке');
+  item.click();assert.deepEqual(f.sent.at(-1),['mouse:context-action',{action:'open-adjacent',desk:'desk',pane:'p1',id:'a',url}]);
+  const count=f.sent.length;page.navigationEpoch++;item.click();assert.equal(f.sent.length,count);
+ }
+ assert.notDeepEqual(iconBitmap('target').data,iconBitmap('grid').data);
+});
+
+test('live link menu sends labels only, cannot replay a click or act after navigation',async t=>{
+ const f=await fixture(t,{platform:process.platform==='win32'?'win32':'darwin'});
+ f.win.mouseShellView={};
+ assert.equal(await f.open({kind:'page-menu-ready'}),true);
+ let copies=0;
+ const a=f.browser.tabs.get('a'),legacy=[{label:'Копировать адрес ссылки',click:()=>copies++}];
+ const present=()=>{
+  f.browser.mouseContextMenu(a,{linkURL:'https://example.org/no-secret-in-descriptor'},legacy);
+  const [channel,msg]=f.sent.at(-1);
+  assert.equal(channel,'mouse:context-action');assert.equal(msg.action,'page-menu');
+  assert.equal(JSON.stringify(msg).includes('no-secret-in-descriptor'),false);
+  assert.ok(msg.rows.some(row=>row.label==='Открыть ссылку в окне рядом'));
+  assert.ok(msg.rows.some(row=>row.children?.length>=9));
+  return{kind:'page-menu',serial:msg.serial,command:msg.rows.find(row=>row.label==='Копировать адрес ссылки').command};
+ };
+ const first=present();assert.equal(await f.open(first),true);assert.equal(copies,1);
+ assert.equal(await f.open(first),false);
+ const next=present();a.navigationEpoch++;assert.equal(await f.open(next),false);
+ const cancelled=present();assert.equal(await f.open({...cancelled,command:null}),true);assert.equal(await f.open(cancelled),false);
+ const wrong=present();assert.equal(await f.open({...wrong,command:-1}),false);
+ const old=present(),fresh=present();assert.equal(await f.open(old),false);assert.equal(await f.open(fresh),true);assert.equal(copies,2);
 });
