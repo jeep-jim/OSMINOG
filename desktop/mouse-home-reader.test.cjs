@@ -30,11 +30,125 @@ function fixture() {
   add('other', 'desk-1');
   add('extra', 'desk-1', false);
   const grant = {active: true};
-  const reader = (scope = 'room', ids) => createReader(browser, {scope, ids, aiId: 'chat', valid: () => grant.active});
+  const reader = (scope = 'room', ids, live = false) =>
+    createReader(browser, {scope, ids, live, aiId: 'chat', valid: () => grant.active});
   return {browser, bank, add, tab, wc: tab.view.webContents, calls, reader, grant};
 }
 
 const ids = reader => reader.list().map(row => row.id);
+function navigate(tab, url) {
+  tab.navigationEpoch++;
+  tab.view.webContents.getURL = () => url;
+  tab.siteColorDocument = url;
+}
+
+test('live room and Home count occupied slots and follow eligible main windows including AI sites', async () => {
+  const {reader, browser, add, bank, calls} = fixture();
+  const room = reader('room', [], true), home = reader('home', [], true);
+  assert.equal(room.total(), 1);
+  assert.equal(home.total(), 2);
+  const deep = add('deep', bank.active, true, 'https://chat.deepseek.com/a/chat/s/123');
+  for (const host of ['chatgpt.com', 'claude.ai', 'gemini.google.com', 'grok.com']) {
+    add(host, bank.active, true, 'https://' + host + '/chat/1');
+  }
+  add('login', bank.active, true, 'https://auth.example.org/detail');
+  add('vk', bank.active, true, 'https://vk.ru/audio');
+  add('protected').privateMode = true;
+  const pending = add('pending');
+  pending.siteColorPending = true;
+  add('web');
+  add('overflow', bank.active, false);
+  add('new-room', 'desk-1');
+  bank.current().layout.slots.empty = '';
+  assert.equal(room.total(), 11);
+  assert.equal(home.total(), 13);
+  assert.deepEqual(ids(room), ['car', 'deep', 'chatgpt.com', 'claude.ai', 'gemini.google.com', 'grok.com', 'vk', 'web']);
+  assert.equal(ids(home).length, 10);
+  assert.ok(ids(home).includes('new-room'));
+  pending.siteColorPending = false;
+  assert.equal(ids(room).length, 9);
+  const picker = availableWindows(browser, {live: true}).map(row => row.id);
+  assert.ok(picker.includes('deep') && picker.includes('overflow'));
+  assert.ok(!picker.includes('chat') && !picker.includes('login'));
+  assert.ok(!availableWindows(browser).some(row => row.id === 'deep'));
+  for (const id of ['chat', 'other', 'overflow', 'login', 'protected']) await assert.rejects(room.read(id));
+  assert.deepEqual(calls, []);
+  assert.equal((await room.read('deep')).site, 'chat.deepseek.com');
+  navigate(deep, 'https://chat.deepseek.com/login');
+  assert.ok(!ids(room).includes('deep'));
+  navigate(deep, 'https://chat.deepseek.com/a/chat/s/345');
+  assert.ok(ids(room).includes('deep'));
+  delete bank.current().layout.slots.deep;
+  bank.members.deep = 'desk-1';
+  bank.items.find(item => item.id === 'desk-1').layout.slots.deep = 'deep';
+  assert.equal(room.total(), 10);
+  assert.equal(home.total(), 13);
+  assert.ok(!ids(room).includes('deep') && ids(home).includes('deep'));
+});
+
+test('live selected windows follow committed navigation and reload without inheriting a replacement', async () => {
+  const {reader, browser, add, tab, wc, calls, bank} = fixture();
+  const picks = ['car'], selected = reader('selected', picks, true);
+  picks.push('other');
+  add('later');
+  assert.equal(selected.total(), 1);
+  assert.deepEqual(ids(selected), ['car']);
+  const original = selected.list()[0];
+  wc.isLoadingMainFrame = () => true;
+  assert.deepEqual(selected.list(), []);
+  wc.isLoadingMainFrame = () => false;
+  navigate(tab, 'https://vk.ru/audio?section=all');
+  assert.equal(selected.isCurrent(original), false);
+  await assert.rejects(selected.read('car', original));
+  await assert.rejects(selected.read('later'));
+  assert.deepEqual(calls, []);
+  const vk = selected.list()[0];
+  const page = await selected.read('car', vk);
+  assert.ok(selected.isCurrent(page));
+  assert.equal(page.site, 'vk.ru');
+  assert.doesNotMatch(JSON.stringify(page), /section|https|navigationEpoch|routingId|processId/);
+  navigate(tab, wc.getURL());
+  assert.equal(selected.isCurrent(page), false);
+  assert.ok((await selected.read('car')).text);
+  wc.getURL = () => 'https://vk.ru/audio?section=playlists';
+  assert.deepEqual(selected.list(), []);
+  tab.siteColorDocument = wc.getURL();
+  assert.deepEqual(ids(selected), ['car']);
+  for (const path of ['/oauth', '/%6cogin', '/callback?code=one', '/?token=credential', '/#access_token=private']) {
+    navigate(tab, 'https://vk.ru' + path);
+    assert.deepEqual(ids(selected), []);
+    await assert.rejects(selected.read('car'));
+  }
+  navigate(tab, 'https://vk.ru/audio');
+  assert.deepEqual(ids(selected), ['car']);
+  const replacement = add('car', bank.active, true, wc.getURL());
+  assert.equal(browser.tabs.get('car'), replacement);
+  assert.deepEqual(selected.list(), []);
+  await assert.rejects(selected.read('car'));
+});
+
+test('response eligibility is bound to one document and one grant for both live and snapshot mode', async () => {
+  for (const live of [false, true]) {
+    const {reader, grant, tab, wc} = fixture();
+    const active = reader('room', [], live), foreign = reader('room', [], live);
+    const listed = active.list()[0];
+    assert.ok(active.isCurrent(listed));
+    assert.equal(active.isCurrent({...listed}), false);
+    assert.equal(foreign.isCurrent(listed), false);
+    await assert.rejects(foreign.read('car', listed));
+    const read = await active.read('car', listed);
+    assert.ok(active.isCurrent(read));
+    navigate(tab, wc.getURL());
+    assert.equal(active.isCurrent(read), false);
+    assert.equal(active.isCurrent(listed), false);
+    await assert.rejects(active.read('car', listed));
+    assert.equal(active.list().length, live ? 1 : 0);
+    grant.active = false;
+    assert.equal(active.isCurrent(read), false);
+    assert.throws(() => active.total());
+  }
+});
+
 test('a room, the whole Home and explicit picks have separate read scopes and never gain new windows', async () => {
   const {reader, browser, add, calls} = fixture();
   const room = reader(), home = reader('home'), rows = ['extra'], picks = reader('selected', rows);
@@ -99,8 +213,9 @@ test('a denied or revoked conversation cannot enumerate names or race a read', a
 });
 
 test('all document/profile pins are checked after awaiting the isolated world', async () => {
-  for (const mutate of [
+  for (const live of [false, true]) for (const mutate of [
     f => f.tab.navigationEpoch++,
+    f => navigate(f.tab, 'https://vk.ru/audio'),
     f => { f.wc.getURL = () => 'https://vehicle.test/different'; },
     f => { f.wc.mainFrame.routingId++; },
     f => { f.wc.mainFrame.processId++; },
@@ -117,7 +232,7 @@ test('all document/profile pins are checked after awaiting the isolated world', 
     f => { delete f.bank.current().layout.slots.car; }
   ]) {
     const f = fixture();
-    const pending = f.reader().read('car');
+    const pending = f.reader('room', [], live).read('car');
     assert.equal(f.calls.length, 1);
     mutate(f);
     await assert.rejects(pending, /Window unavailable/, String(mutate));
@@ -162,7 +277,7 @@ test('isolated Chromium page returns visible table data without controls, hidden
     const response = await cdp.send('Runtime.evaluate', {expression: code, contextId: executionContextId, returnByValue: true});
     return response.result.value;
   };
-  const active = reader();
+  const active = reader('room', [], true);
   const result = await active.read('car');
   assert.equal(result.text, 'Объявление\nЦена | 1 000 000\nОписание');
   assert.equal(result.truncated, false);

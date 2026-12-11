@@ -5,12 +5,13 @@ const source=fs.readFileSync(require.resolve('./mouse/home-access.js'),'utf8');
 const flush=()=>new Promise(resolve=>setImmediate(resolve));
 const initial='https://chatgpt.com/g/g-foo/c/123e4567-e89b-12d3-a456-426614174000';
 
-function fixture({platform='darwin',privateMode=false,url=initial,onCall}={}){
+function fixture({platform='darwin',privateMode=false,url=initial,onCall,configured,api}={}){
  const document=createDOM();
  document.body.innerHTML='<section id="ai-chat-pane"><div id="ai-slot"><div class="empty"></div></div></section>';
  const slot=document.querySelector('#ai-slot');
  slot.before=panel=>{slot.parentElement.append(panel,slot);};
  const model={aiOpen:true,aiId:url?'chat':'',privateMode,locale:'ru',desktopId:'desk-1',state:{desktops:{items:[{id:'desk-1',name:'Моя комната'}]}}};
+ model.homeConnectorConfigured=configured;model.homeAPIAvailable=api;
  const tab={id:'chat',lane:'side',url};
  const windows=[{id:'alpha',roomId:'desk-1',room:'Моя комната',title:'<img src="https://example.invalid/">',site:'example.org'},{id:'beta',roomId:'desk-2',room:'Работа',title:'Article',site:'research.example.org'}];
  const calls=[],hooks={};
@@ -54,7 +55,7 @@ test('explicit window selection, pairing, read indicator, language and revoke us
  const picker=f.$('windows');
  assert.equal(picker.querySelector('img'),null);assert.match(picker.textContent,/<img/);
  const first=picker.querySelector('input');first.checked=true;first.dispatch('change');f.toggle();await flush();
- assert.deepEqual(f.calls.at(-1),{action:'enable',args:{aiId:'chat',scope:'selected',locale:'ru',ids:['alpha']}});
+ assert.deepEqual(f.calls.at(-1),{action:'enable',args:{aiId:'chat',scope:'selected',locale:'ru',control:false,ids:['alpha']}});
  assert.match(f.$('note').textContent,/@Mouse/);
  f.hooks.changed({phase:'confirm',aiId:'chat'});
  assert.equal(f.$('pair').hidden,false);assert.equal(f.$('confirm').disabled,true);
@@ -121,5 +122,171 @@ test('collapsing the flat picker names the scope without granting access',async(
  assert.equal(f.$('label').textContent,'Показать ИИ 1 окно');
  f.model.locale='en';f.hooks.locale();
  assert.equal(f.$('label').textContent,'Share 1 window');
+ assert.ok(f.calls.every(call=>call.action==='state'));
+});
+
+test('the two pairing steps show the exact prompt, code instructions and live scope before confirmation',async()=>{
+ for(const [scope,expected] of [['home',/новых окнах всего Дома/],['room',/новых окнах этой комнаты/],['selected',/только в выбранных окнах/]]){
+  const f=fixture();await flush();
+  f.$('toggle').dispatch('click');await flush();
+  f.choose(scope);await flush();
+  if(scope==='selected'){
+   const item=f.$('windows').querySelector('input');
+   item.checked=true;item.dispatch('change');
+  }
+  const disclosure=f.$('disclosure');
+  assert.equal(disclosure.hidden,false);
+  assert.match(disclosure.textContent,expected);
+  if(scope==='selected')assert.doesNotMatch(disclosure.textContent,/новых окнах/);
+  f.$('options').scrollTop=360;
+  f.toggle();await flush();
+  assert.equal(f.$('options').scrollTop,0);
+  assert.match(f.$('label').textContent,/Шаг 1/);
+  assert.equal(f.$('command').textContent,'@Mouse дай код подключения');
+  assert.equal(f.$('pair').hidden,true);
+  const pending={phase:'confirm',aiId:'chat',scope,count:1,total:1};
+  f.hooks.changed(pending);
+  assert.match(f.$('label').textContent,/Шаг 2/);
+  assert.equal(f.$('command').hidden,true);
+  assert.match(f.$('note').textContent,/6 цифр/);
+  assert.equal(f.$('count').hidden,true);
+  for(const expectedText of [expected,/ИИ-чатов/,/перехода/,/Приватные окна/,/защищённые страницы/,/блокировки Mac/,/1 из 1/]){
+   assert.match(disclosure.textContent,expectedText);
+  }
+  f.$('code').value='012';f.$('code').dispatch('input');
+  f.$('toggle').dispatch('click');
+  f.hooks.changed({...pending,count:0});
+  assert.equal(f.$('options').hidden,true);
+  assert.equal(f.$('code').value,'012');
+  assert.equal(f.calls.some(c=>c.action==='confirm'),false);
+ }
+});
+
+test('actions require a distinct opt-in per connection, with a new prompt for each action',async()=>{
+ const f=fixture();await flush();f.$('toggle').dispatch('click');await flush();
+ assert.equal(f.$('control').checked,false);
+ f.$('control').checked=true;f.$('control').dispatch('change');
+ assert.match(f.$('control-note').textContent,/каждым действием/);
+ f.toggle();await flush();assert.equal(f.calls.at(-1).args.control,true);
+ assert.equal(f.$('control').disabled,true);
+ f.hooks.changed({phase:'confirm',aiId:'chat',control:true});
+ assert.match(f.$('note').textContent,/5 минут/);
+ f.hooks.changed({phase:'connected',aiId:'chat',control:true});
+ f.toggle();await flush();
+ assert.equal(f.$('control').checked,false);
+ f.toggle();await flush();assert.equal(f.calls.at(-1).args.control,false);
+});
+
+function apiFixture(options={}){
+ return fixture({url:'',api:true,configured:false,...options,onCall:async(action,args)=>{
+  const override=await options.onCall?.(action,args);
+  if(override!==undefined)return override;
+  if(action==='enableAPI')return {phase:'connected',aiId:args.aiId,api:true,provider:args.provider,
+   scope:args.scope,ids:args.ids,control:args.control,count:5,total:11};
+  if(action==='askAPI')return {answer:'<img src="https://invalid.example/"> synthetic answer'};
+ }});
+}
+
+test('an unenrolled Mac can deliberately open a separate API chat only in the launcher or an allowed provider',async()=>{
+ for(const options of [{url:'https://claude.ai.evil.invalid/'},{url:'http://chatgpt.com/c/example'},{url:'blob:https://claude.ai/chat/demo'},
+  {url:'https://fake@chat.deepseek.com/'},{url:'https://example.org/'},{api:false},{platform:'win32'},{privateMode:true}]){
+  const f=apiFixture(options);
+  assert.equal(f.$('api-open'),null);
+  assert.deepEqual(f.calls,[]);
+ }
+ for(const [url,id] of [['','openai'],[initial,'openai'],['https://claude.ai/chat/demo','claude'],
+   ['https://gemini.google.com/app','gemini'],['https://chat.deepseek.com/','deepseek'],
+   ['https://alice.yandex.ru/','alice'],['https://alisa.yandex.ru/','alice']]){
+  const f=apiFixture({url});await flush();
+  assert.equal(f.$('head').hidden,true);assert.equal(f.$('switch').disabled,true);
+  assert.equal(f.$('api-open').hidden,false);
+  f.$('api-open').dispatch('click');
+  assert.equal(f.$('provider').value,id);
+  assert.equal(f.$('api-key').type,'password');
+  assert.equal(f.$('api-key').getAttribute('autocomplete'),'off');
+  assert.equal(f.$('api-config').hidden,false);
+  assert.equal(f.$('folder').hidden,id!=='alice');
+  assert.equal(f.$('api-connect').disabled,true);
+  assert.match(f.$('billing').textContent,/плату/);
+  f.$('api-key').value='synthetic-fixture';f.$('api-key').dispatch('input');
+  f.$('api-back').dispatch('click');
+  assert.equal(f.$('api-key').value,'');
+  assert.deepEqual(f.calls,[]);
+ }
+});
+
+test('API key enters only the trusted enable call, answers stay literal, and disconnect erases form and history',async()=>{
+ const f=apiFixture();
+ f.$('api-open').dispatch('click');
+ f.$('api-key').value='synthetic-fixture';f.$('provider').value='alice';f.$('provider').dispatch('change');
+ assert.equal(f.$('api-key').value,'');
+ f.$('api-key').value='synthetic-fixture';f.$('api-key').dispatch('input');
+ assert.equal(f.$('api-connect').disabled,true);
+ f.$('folder').value='test-folder';f.$('folder').dispatch('input');
+ f.$('model').value='not a model';f.$('model').dispatch('input');
+ assert.equal(f.$('api-connect').disabled,true);
+ f.$('model').value='fixture-model';f.$('model').dispatch('input');
+ f.$('control').checked=true;f.$('control').dispatch('change');
+ assert.equal(f.$('api-connect').disabled,false);
+ f.$('api-connect').dispatch('click');await flush();
+ assert.equal(f.$('api-key').value,'');assert.equal(f.$('folder').value,'');assert.equal(f.$('model').value,'');
+ assert.equal(f.$('api-chat').hidden,false);assert.equal(f.$('switch').checked,true);
+ assert.equal(f.$('count').textContent,'5 из 11');assert.equal(f.$('pair').hidden,true);
+ assert.equal(f.calls.length,1);assert.equal(f.calls[0].action,'enableAPI');
+ assert.equal(f.calls[0].args.control,true);assert.equal(f.calls[0].args.provider,'alice');
+ assert.equal(f.calls[0].args.model,'fixture-model');assert.equal(f.calls[0].args.folder,'test-folder');
+ f.$('text').value='test question';f.$('text').dispatch('input');f.$('send').dispatch('click');await flush();
+ assert.deepEqual(f.calls[1],{action:'askAPI',args:{aiId:'',text:'test question'}});
+ assert.equal(f.$('log').querySelector('img'),null);
+ assert.match(f.$('log').textContent,/synthetic answer/);
+ f.$('text').value='draft';f.toggle();await flush();
+ assert.deepEqual(f.calls[2],{action:'disable',args:{aiId:''}});
+ assert.equal(f.$('text').value,'');assert.equal(f.$('log').textContent,'');assert.equal(f.$('control').checked,false);
+ assert.equal(f.$('api-chat').hidden,true);assert.equal(f.$('head').hidden,true);
+});
+
+test('API mode suspends personal ChatGPT controls and never shows late answers after a receiver change',async()=>{
+ for(const change of [f=>{f.tab.url='https://chatgpt.com/c/another';},f=>{f.model.aiOpen=false;},f=>{f.model.desktopId='desk-2';},
+   f=>{f.tab.url='https://chat.deepseek.com/';},f=>{f.model.privateMode=true;}]){
+  let finish;
+  const f=apiFixture({url:initial,configured:true,onCall:action=>action==='askAPI'?new Promise(resolve=>{finish=resolve;}):undefined});
+  await flush();assert.equal(f.$('head').hidden,false);
+  f.$('toggle').dispatch('click');await flush();
+  f.$('api-open').dispatch('click');
+  assert.equal(f.$('head').hidden,true);
+  f.$('api-key').value='synthetic-fixture';f.$('api-key').dispatch('input');f.$('api-connect').dispatch('click');
+  await flush();f.$('text').value='hello';f.$('text').dispatch('input');
+  f.$('text').dispatch('keydown',{key:'Enter',preventDefault(){}});await flush();
+  assert.equal(f.$('send').disabled,true);change(f);f.ui.sync();
+  finish({answer:'stale reply'});await flush();
+  assert.equal(f.$('log').textContent,'');assert.equal(f.$('api-key').value,'');
+  assert.deepEqual(f.calls.filter(c=>c.action==='disable'),[{action:'disable',args:{aiId:'chat'}}]);
+ }
+});
+
+test('live availability includes zero, refreshes without granting new scope, and clears on revoke',async()=>{
+ const f=fixture();await flush();
+ assert.equal(f.$('count').hidden,true);
+ const active={phase:'connected',aiId:'chat',scope:'room',room:'Комната 3',total:11,count:5};
+ f.hooks.changed(active);
+ assert.equal(f.$('count').hidden,false);
+ assert.equal(f.$('count').textContent,'5 из 11');
+ assert.match(f.$('toggle').getAttribute('aria-label'),/Комната 3 · Доступно окон — 5 из 11/);
+ f.hooks.changed({...active,phase:'reading',count:11});
+ assert.equal(f.$('count').textContent,'11 из 11');
+ f.hooks.changed({...active,count:0});
+ assert.equal(f.$('count').textContent,'0 из 11');
+ f.hooks.changed({...active,scope:'selected',ids:['alpha'],count:0,total:1});
+ assert.equal(f.$('count').textContent,'0 из 1');
+ assert.match(f.$('label').textContent,/Выбранные окна/);
+ f.model.locale='en';f.hooks.locale();
+ assert.equal(f.$('count').textContent,'0 of 1');
+ assert.match(f.$('disclosure').textContent,/only in selected windows/);
+ f.hooks.changed({...active,scope:'home',count:0,total:0});
+ assert.equal(f.$('count').textContent,'0 of 0');
+ assert.match(f.$('disclosure').textContent,/new windows across your Home/);
+ f.hooks.changed({phase:'off',aiId:'chat'});
+ assert.equal(f.$('count').hidden,true);
+ assert.equal(f.$('count').textContent,'');
  assert.ok(f.calls.every(call=>call.action==='state'));
 });

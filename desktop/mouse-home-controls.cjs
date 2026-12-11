@@ -1,0 +1,282 @@
+'use strict';
+
+// Private Mac connector. No input events are dispatched to the desktop, to
+// another WebContents or to the address bar. A grant alone cannot act.
+const {randomBytes} = require('node:crypto');
+const {maybeURL} = require('./mouse-sync-schema.cjs');
+const WORLD = 1488;
+const UNAVAILABLE = 'Окно или элемент изменился. Запросите список элементов заново.';
+const DENIED = 'Это действие недоступно для выбранного элемента или страницы.';
+const CANCELLED = 'Пользователь не подтвердил действие.';
+const FAILED = 'Не удалось проверить результат действия. Проверьте страницу.';
+const BUSY = 'Дождитесь завершения текущего действия.';
+class ControlError extends Error {}
+const reject = message => { throw new ControlError(message); };
+const PROTECTED = /(?:^|[^\p{Letter}])(?:login|sign[-_ ]?in|oauth2?|oidc|auth|authorize|callback|password|passwd|passcode|passkey|pin|otp|2fa|mfa|cvv|cvc|iban|token|secret|sso|two[-_ ]?factor|checkout|payment|billing|wallet|credit[-_ ]?card|bank[-_ ]?card|one[-_ ]?time[-_ ]?code|парол\p{Letter}*|пин|код|оплат\p{Letter}*|плат[её]ж\p{Letter}*|кошел[её]к|банковск\p{Letter}*|войти|авторизац\p{Letter}*)(?=$|[^\p{Letter}])/iu;
+const UNSAFE = /[\u0000-\u001f\u007f-\u009f\u200b-\u200f\u2028-\u202e\u2066-\u2069]/;
+const SECRET = /(?:^|\D)(?:\d[ -]?){13,19}(?!\d)|^\s*(?:\d[\s-]*){4,8}$|(?:bearer|api[-_ ]?key|access[-_ ]?token|secret|пароль)\s*[:= ]\s*\S|(?:https?:\/\/|www\.)\S+:\S+@/i;
+function safeURL(input) {
+  if (typeof input !== 'string' || input.length > 2048 || !/^https:\/\//i.test(input) ||
+      /[\s\\]/.test(input) || UNSAFE.test(input) || !maybeURL(input)) return '';
+  try {
+    const url = new URL(input);
+    if (url.protocol !== 'https:' || PROTECTED.test(decodeURIComponent(url.hostname + url.pathname + url.search + url.hash)) ||
+        /(?:[?&#])(?:code|pin|otp|pass|key)=/i.test(decodeURIComponent(url.search + url.hash))) return '';
+    return url.href;
+  } catch { return ''; }
+}
+function clean(text, max) {
+  if (typeof text !== 'string') return '';
+  return text.replace(/[\p{Cc}\p{Cf}]/gu, ' ').replace(/\s+/g, ' ').trim()
+    .replace(/(?:https?|ftp|file):\/\/\S+/gi, '[ссылка]').slice(0, max);
+}
+
+// This entire function runs in a separate, page-inaccessible JS world. Only
+// data arguments cross into it. Keep DOM nodes here, never in the tool result.
+function pageControls(op) {
+  if (window !== top || !document.body || document.designMode === 'on' || Date.now() > op.until ||
+      !['text/html','application/xhtml+xml'].includes(document.contentType)) return null;
+  const selectors = 'a[href],button,input,textarea,[role=button i],[role=link i],[contenteditable]';
+  const blocked = '[disabled],[inert],[hidden],[aria-disabled=true i],[aria-hidden=true i],[readonly],[aria-readonly=true i],fieldset:disabled,details:not([open]),iframe,object,embed';
+  const privateFields = 'input[type=password i],input[type=file i],input[type=number i],input[type=tel i],' +
+    'input[autocomplete*=password i],[autocomplete*=one-time i],[autocomplete^="cc-" i]';
+  const protectedField = /passw|passwd|passcode|passkey|pin[-_ ]?(?:code|number)|\bpin\b|(?:^|[_\s-])(?:auth|otp|mfa|2fa|cvv|cvc|ssn|iban|cc|card|cash|pay|code|file|upload)(?:$|[_\s-])|one[-_ ]?time|verification|security[-_ ]?code|two[-_ ]?factor|token|secret|payment|checkout|billing|credit[-_ ]?card|card[-_ ]?(?:number|holder)|attach[-_ ]?file|парол|пин|код|плат[её]ж|оплат|кошел[её]к|банковск|номер карты|файл|прикрепить|загрузить|подтвердить вход|авторизац/i;
+  const visible = node => {
+    for (let p=node; p; p=p.parentElement) {
+      const s=getComputedStyle(p);
+      if (s.display === 'none' || s.visibility !== 'visible' || Number(s.opacity) < 0.1 ||
+          s.contentVisibility === 'hidden' || s.webkitTextSecurity !== 'none') return false;
+    }
+    const r=node.getBoundingClientRect();
+    const left=Math.max(0,r.left), right=Math.min(innerWidth,r.right);
+    const top=Math.max(0,r.top), bottom=Math.min(innerHeight,r.bottom);
+    if (right-left < 3 || bottom-top < 3) return false;
+    const hit=document.elementFromPoint((left+right)/2,(top+bottom)/2);
+    return !!hit && node.contains(hit);
+  };
+  function captionText(node) {
+    // innerText includes transparent or visually clipped descendants. Require
+    // a rendered, hit-testable text fragment before using any button copy.
+    const walker=document.createTreeWalker(node,NodeFilter.SHOW_TEXT);
+    const range=document.createRange();
+    let text='';
+    for (let i=0;i<48 && walker.nextNode() && text.length<=320;i++) {
+      const n=walker.currentNode, parent=n.parentElement;
+      if (!parent || parent.closest(blocked+',script,style,svg,noscript,template,option,select') ||
+          parent.isContentEditable || !visible(parent)) continue;
+      range.selectNodeContents(n);
+      const r=range.getBoundingClientRect(), x=r.left+r.width/2, y=r.top+r.height/2;
+      if (r.width<1 || r.height<1 || !node.contains(document.elementFromPoint(x,y))) continue;
+      const style=getComputedStyle(parent);
+      if (style.clip!=='auto' || style.clipPath!=='none' ||
+          /^(?:rgba\(.*?,\s*0\)|.*\/\s*0\))$/.test(style.webkitTextFillColor)) continue;
+      text+=' '+n.substringData(0,321);
+    }
+    return text.trim();
+  }
+  function describe(node) {
+    if (!node || !node.isConnected || node.ownerDocument!==document ||
+        !(node instanceof HTMLElement) || node.closest(blocked) || node.matches(':disabled') ||
+        node.parentElement?.isContentEditable || node.closest('label')?.control?.matches(privateFields)) return null;
+    const tag=node.localName;
+    const edit=(tag==='input' && ['search','text'].includes(node.type)) || tag==='textarea' ||
+      (node.hasAttribute('contenteditable') && node.isContentEditable);
+    if (!edit && (tag==='input' || node.isContentEditable || node.querySelector('input,textarea,select,[contenteditable]'))) return null;
+    const form=node.form || node.closest('form,[role=form i]');
+    if (form && (form.querySelector(privateFields) || protectedField.test(form.getAttribute('action') || '') ||
+        (form.target && !/^_self$/i.test(form.target)))) return null;
+    if (node.hasAttribute('formaction') || node.hasAttribute('formtarget')) return null;
+    const link=node.closest('a[href]');
+    if (link && (link.hasAttribute('download') || link.target && !/^_self$/i.test(link.target))) return null;
+    const meta=['aria-label','placeholder','title','name','autocomplete','inputmode','id','class'].map(k=>node.getAttribute(k)||'');
+    if (protectedField.test(meta.join(' ').replace(/([a-z])([A-Z])/g,'$1 $2')) ||
+        (edit && /^(?:numeric|decimal|tel)$/i.test(meta[5]))) return null;
+    if (edit) {
+      const labels=[...(node.labels||[])];
+      for (const id of (node.getAttribute('aria-labelledby')||'').split(/\s+/).slice(0,8)) {
+        if (id) labels.push(document.getElementById(id));
+      }
+      if (labels.some(label=>label && protectedField.test(label.innerText||''))) return null;
+    }
+    const rect=node.getBoundingClientRect();
+    if (rect.bottom<=0 || rect.right<=0 || rect.top>=innerHeight || rect.left>=innerWidth || !visible(node)) return null;
+    // No form value or edit buffer, no aria-labelledby lookup into other nodes.
+    const text=edit ? '' : captionText(node);
+    const caption=(text || meta[0] || meta[1] || meta[2] || (edit?'Поле ввода':'')).replace(/\s+/g,' ').trim();
+    if (!caption || caption.length>320 || protectedField.test(caption+' '+text)) return null;
+    return {kind:edit?'type':'click',caption,href:link?.href || '',tag,fieldType:node.type || '',formAction:form?.action||''};
+  }
+  const key='__mouseMacControls';
+  if (op.command==='list') {
+    const state={token:op.token,doc:document,url:location.href,title:document.title,nodes:[]};
+    globalThis[key]=state;
+    const rows=[], candidates=document.querySelectorAll(selectors);
+    for (let i=0;i<Math.min(candidates.length,4000)&&rows.length<100;i++) {
+      if (i%32===0 && Date.now()>op.until) break;
+      const node=candidates[i], item=describe(node);
+      if (!item) continue;
+      state.nodes.push({ref:new WeakRef(node),signature:JSON.stringify(item)});
+      rows.push(item);
+    }
+    return rows;
+  }
+  const state=globalThis[key];
+  if (!state || state.token!==op.token || state.doc!==document || state.url!==location.href) return false;
+  const entry=state.nodes[op.index], node=entry?.ref.deref();
+  const valid=()=>{
+    if (Date.now()>op.until || state.doc!==document || state.url!==location.href || state.title!==document.title) return false;
+    if (op.index===-1) return true;
+    if (!entry) return false;
+    const item=describe(node);
+    return !!item && item.kind===op.action && JSON.stringify(item)===entry.signature;
+  };
+  if (!valid()) return false;
+  if (op.command==='check') return true;
+  if (op.command!=='run') return false;
+  delete globalThis[key];
+  if (op.action==='scroll') {
+    const sign=op.value==='up'?-1:1;
+    let region=document.elementFromPoint(innerWidth/2,innerHeight/2);
+    while (region && region!==document.body) {
+      const room=region.scrollHeight-region.clientHeight;
+      if (room>0 && /^(auto|scroll)$/.test(getComputedStyle(region).overflowY) &&
+          (sign<0?region.scrollTop>0:region.scrollTop<room-1)) break;
+      region=region.parentElement;
+    }
+    const surface=region && region!==document.body?region:document.scrollingElement;
+    if (!surface) return false;
+    surface.scrollBy({top:sign*Math.max(60,Math.floor(surface.clientHeight*0.75)),behavior:'instant'});
+    return true;
+  }
+  if (!entry) return false;
+  if (op.action==='click') { node.click(); return true; }
+  if (op.action!=='type') return false;
+  node.focus({preventScroll:true});
+  if (document.activeElement!==node || !valid()) return false;
+  if (node.isContentEditable) {
+    const range=document.createRange(), selection=document.getSelection();
+    range.selectNodeContents(node);
+    range.collapse(false);
+    selection.removeAllRanges();
+    selection.addRange(range);
+  } else {
+    node.setSelectionRange(2147483647,2147483647);
+  }
+  if (document.activeElement!==node || !valid()) return false;
+  // Plain text only, no key events, no Enter, no submit and no clipboard.
+  return document.execCommand('insertText',false,op.value)===true;
+}
+
+const SCRIPT='('+pageControls.toString()+')';
+async function invoke(wc, data) {
+  let timeout;
+  try {
+    const payload=JSON.stringify({...data,until:Date.now()+2500}).replace(/</g,'\\u003c')
+      .replace(/\u2028/g,'\\u2028').replace(/\u2029/g,'\\u2029');
+    const result=await Promise.race([
+      wc.executeJavaScriptInIsolatedWorld(WORLD,[{code:SCRIPT+'('+payload+')'}],false),
+      new Promise(resolve=>{timeout=setTimeout(()=>resolve(null),3000);})
+    ]);
+    return result;
+  } catch { reject(FAILED); } finally { clearTimeout(timeout); }
+}
+
+const NAMES={click:'Кнопка или ссылка',type:'Поле ввода',scroll:'Прокрутка',back:'Назад',forward:'Вперёд',reload:'Обновить',navigate:'Открыть сайт'};
+function destination(wc,action,value) {
+  if (action==='navigate') return safeURL(value);
+  if (action==='reload') return safeURL(wc.getURL());
+  if (action==='back' || action==='forward') {
+    const history=wc.navigationHistory, back=action==='back';
+    if (!(back?history.canGoBack():history.canGoForward())) return '';
+    return safeURL(history.getEntryAtIndex(history.getActiveIndex()+(back?-1:1))?.url);
+  }
+  return null;
+}
+
+function createControls({resolve,approve}) {
+  if (typeof resolve!=='function' || typeof approve!=='function') reject(DENIED);
+  const sessions=new WeakMap();
+  let sequence=0,busy=false;
+  function current(row,expected) {
+    const wc=resolve(row);
+    if (!wc || wc.isDestroyed() || wc.isLoadingMainFrame() || !safeURL(wc.getURL())) reject(UNAVAILABLE);
+    const frame=wc.mainFrame;
+    if (!frame || frame.detached || new URL(wc.getURL()).hostname!==row.site ||
+        expected && (expected.wc!==wc || sessions.get(wc)!==expected || expected.row!==row ||
+        expected.url!==wc.getURL() || expected.process!==frame.processId || expected.route!==frame.routingId)) reject(UNAVAILABLE);
+    return wc;
+  }
+  async function exclusive(task) {
+    if (busy) reject(BUSY);
+    busy=true;
+    try {return await task();}
+    catch (error) { if (error instanceof ControlError) throw error; reject(FAILED); }
+    finally {busy=false;}
+  }
+  async function list(row) {
+    return exclusive(async()=>{
+      const wc=current(row);
+      const session={row,wc,token:randomBytes(24).toString('hex'),url:wc.getURL(),
+        process:wc.mainFrame.processId,route:wc.mainFrame.routingId,targets:new Map()};
+      sessions.set(wc,session);
+      const rows=await invoke(wc,{command:'list',token:session.token});
+      current(row,session);
+      if (!Array.isArray(rows)) reject(UNAVAILABLE);
+      const lines=[];
+      for (const [index,item] of rows.entries()) {
+        const {kind,caption,href,formAction}=item;
+        if (!['click','type'].includes(kind) || PROTECTED.test(caption) || SECRET.test(caption) ||
+            (href && !safeURL(href)) || (formAction && !safeURL(formAction))) continue;
+        const label=clean(caption,96);
+        if (!label) continue;
+        const name='c'+(++sequence);
+        const description=label+(href?' → '+new URL(href).hostname:'');
+        session.targets.set(name,{index,kind,description});
+        lines.push(name+' · '+kind+' · '+description);
+      }
+      session.ready=true;
+      return lines.join('\n') || 'Нет доступных кнопок или полей на экране.';
+    });
+  }
+  async function perform(row,{action,target='',value=''}={}) {
+    return exclusive(async()=>{
+      const wc=current(row), session=sessions.get(wc);
+      if (!session?.ready || session.row!==row) reject(UNAVAILABLE);
+      current(row,session);
+      if (typeof action!=='string'||!Object.hasOwn(NAMES,action)||typeof target!=='string'||typeof value!=='string') reject(DENIED);
+      const item=session.targets.get(target);
+      if (action==='click'||action==='type') {
+        if (!item || item.kind!==action) reject(UNAVAILABLE);
+        if (action==='click' && value || action==='type' && (!value.trim() || value.length>800 ||
+            UNSAFE.test(value) || PROTECTED.test(value) || SECRET.test(value))) reject(DENIED);
+      } else if (action==='scroll') {
+        if (target && value) reject(DENIED);
+        value=value||target;
+        if (!['up','down'].includes(value)) reject(DENIED);
+      } else if (target || (action!=='navigate' && value)) reject(DENIED);
+      const dest=destination(wc,action,value);
+      if (dest==='') reject(DENIED);
+      const op={action,token:session.token,index:item?.index??-1};
+      if (await invoke(wc,{...op,command:'check'})!==true) reject(UNAVAILABLE);
+      current(row,session);
+      session.ready=false;
+      const allowed=await approve({site:row.site,title:clean(row.title,140),action,
+        target:item?.description||NAMES[action],value:dest||value});
+      if (allowed!==true) reject(CANCELLED);
+      current(row,session);
+      if (await invoke(wc,{...op,command:'check'})!==true) reject(UNAVAILABLE);
+      current(row,session);
+      if (destination(wc,action,value)!==dest) reject(UNAVAILABLE);
+      sessions.delete(wc);
+      if (action==='navigate') {
+        void wc.loadURL(dest).catch(()=>{});
+      } else if (action==='back') wc.navigationHistory.goBack();
+      else if (action==='forward') wc.navigationHistory.goForward();
+      else if (action==='reload') wc.reload();
+      else if (await invoke(wc,{...op,command:'run',value})!==true) reject(FAILED);
+      return 'Команда передана странице. Проверьте результат в окне или запросите его заново.';
+    });
+  }
+  return Object.freeze({list,perform});
+}
+module.exports={createControls,ControlError};

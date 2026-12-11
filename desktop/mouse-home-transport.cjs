@@ -42,6 +42,7 @@ async function listen(session,signal,access,origin){
   if(!origin||pinnedOrigin(origin)!==origin)throw Error('auth');
   if(!(await post(session,origin,'check',signal)).ok)throw Error('auth');
   let retries=0;
+  const actions=new Map();
   while(!signal.aborted&&access.usable()){
     let request;
     try{
@@ -57,7 +58,18 @@ async function listen(session,signal,access,origin){
     if(!job)continue;
     if(typeof job.id!=='string'||!/^[a-f0-9-]{36}$/.test(job.id)||typeof job.pub!=='string'||job.pub.length!==88)throw Error('server');
     if(!access.usable()||signal.aborted)return;
-    const answer=await access.run(job);
+    let answer;
+    if(job.name==='act_on_window'){
+      const now=Date.now();
+      for(const [id,expires] of actions)if(expires<=now)actions.delete(id);
+      if(!Number.isSafeInteger(job.expires)||job.expires<=now+3000||job.expires>now+60000||actions.has(job.id)){
+        answer={text:'Запрос истёк или уже обработан. Проверьте результат в окне.',failed:true};
+      }else{
+        actions.set(job.id,job.expires);
+        const deadline=AbortSignal.timeout(job.expires-now-2500);
+        answer=await access.run(job,AbortSignal.any([deadline,signal]));
+      }
+    }else answer=await access.run(job);
     if(!access.usable()||signal.aborted)return;
     let envelope=await seal(job,answer);
     if(answer.eligible&&!answer.eligible())envelope=await seal(job,{text:'Окно больше недоступно.',failed:true});

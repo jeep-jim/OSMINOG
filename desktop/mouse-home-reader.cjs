@@ -31,7 +31,7 @@ function liveBank(browser) {
 
 // Obtain a document identity from native state, never from renderer-supplied
 // labels, URLs or room membership. Inspecting the picker runs no script.
-function inspect(browser, bank, id) {
+function inspect(browser, bank, id, live) {
   try {
     const tab = browser.tabs.get(id);
     if (!tab || tab.id !== id || tab.project !== browser.project || tab.internal || tab.provider ||
@@ -44,7 +44,8 @@ function inspect(browser, bank, id) {
     const url = wc.getURL();
     if (!url || url.length > 2048 || tab.siteColorDocument !== url || !maybeURL(url)) return null;
     const parsed = new URL(url);
-    if (CHATS.test(parsed.hostname.replace(/\.$/, '')) ||
+    if ((live !== true && CHATS.test(parsed.hostname.replace(/\.$/, ''))) ||
+        /^(?:login|signin|oauth2?|auth|sso)\./i.test(parsed.hostname) ||
         AUTH.test(decodeURIComponent(parsed.pathname + parsed.hash))) return null;
     const frame = wc.mainFrame;
     if (!frame || frame.detached || !Number.isInteger(frame.processId) || !Number.isInteger(frame.routingId)) return null;
@@ -60,12 +61,12 @@ function inspect(browser, bank, id) {
   }
 }
 
-function availableWindows(browser) {
+function availableWindows(browser, {live = false} = {}) {
   const bank = liveBank(browser);
   if (!bank) return [];
   const rows = [];
   for (const id of browser.tabs.keys()) {
-    const page = inspect(browser, bank, id);
+    const page = inspect(browser, bank, id, live);
     if (page) rows.push(page.row);
   }
   // Tab insertion order can alternate between rooms. Keep the picker's
@@ -133,7 +134,15 @@ function visibleText(limit) {
 
 const SCRIPT = '(' + visibleText.toString() + ')(' + LIMIT + ')';
 
-function createReader(browser, {scope, ids, aiId, valid} = {}) {
+// Live permission covers a scope. Each individual result still belongs to one
+// committed document, even for same-URL reloads and in-page navigation.
+function sameDocument(a, b) {
+  return !!a && !!b && a.tab === b.tab && a.wc === b.wc && a.url === b.url &&
+    a.epoch === b.epoch && a.route === b.route && a.process === b.process &&
+    a.row.id === b.row.id && a.row.roomId === b.row.roomId;
+}
+
+function createReader(browser, {scope, ids, aiId, valid, live = false} = {}) {
   const bank = liveBank(browser);
   if (!bank || !['room', 'home', 'selected'].includes(scope) || typeof valid !== 'function' ||
       typeof aiId !== 'string' || !aiId) throw Error(DENIED);
@@ -141,13 +150,18 @@ function createReader(browser, {scope, ids, aiId, valid} = {}) {
   const selected = scope === 'selected';
   if (selected && (!Array.isArray(ids) || !ids.length || ids.length > 60 ||
       ids.some(id => typeof id !== 'string' || !id))) throw Error(DENIED);
-  const pins = new Map();
-  // The grant only ever shrinks. No newly opened window, moved tab, changed
-  // document, or same-URL reload inherits the previous permission.
-  for (const id of selected ? ids : browser.tabs.keys()) {
-    if (id === aiId || (scope === 'room' && bank.members[id] !== room)) continue;
-    const pin = inspect(browser, bank, id);
-    if (pin && (selected || pin.row.placed)) pins.set(id, pin);
+  const pins = new Map(), snapshots = new WeakMap();
+  const dynamic = live === true;
+  function inspectScope(id) {
+    if (id === aiId || (scope === 'room' && bank.members[id] !== room)) return null;
+    const page = inspect(browser, bank, id, dynamic);
+    return page && (selected || page.row.placed) ? page : null;
+  }
+  // A snapshot pins each exact document. Explicit live picks pin the original
+  // native windows instead, never a replacement or a caller-mutated ids array.
+  if (!dynamic || selected) for (const id of selected ? ids : browser.tabs.keys()) {
+    const pin = inspectScope(id);
+    if (pin) pins.set(id, pin);
   }
   if (selected && pins.size !== ids.length) throw Error(DENIED);
 
@@ -156,29 +170,59 @@ function createReader(browser, {scope, ids, aiId, valid} = {}) {
         browser.project !== project || bank.active !== room) throw Error(DENIED);
   }
   function current(id) {
+    if (dynamic && !selected) return inspectScope(id);
     const pin = pins.get(id);
     if (!pin) return null;
-    const page = inspect(browser, bank, id);
-    if (page && page.tab === pin.tab && page.wc === pin.wc && page.url === pin.url &&
-        page.epoch === pin.epoch && page.route === pin.route && page.process === pin.process &&
-        page.row.roomId === pin.row.roomId && (selected || page.row.placed)) return page;
+    const page = inspectScope(id);
+    if (dynamic) {
+      return page && page.tab === pin.tab && page.wc === pin.wc &&
+        page.row.roomId === pin.row.roomId ? page : null;
+    }
+    if (sameDocument(page, pin)) return page;
     pins.delete(id);
     return null;
   }
+  function occupied() {
+    const windows = new Set();
+    for (const item of bank.items) {
+      if (scope === 'room' && item.id !== room) continue;
+      for (const id of Object.values(item.layout.slots)) {
+        if (typeof id === 'string' && id && id !== aiId && id !== item.layout.aiId) windows.add(id);
+      }
+    }
+    return windows;
+  }
+  function remember(page, data) {
+    // Keep native document identity private, out of the IPC payload and labels.
+    const row = {...page.row, ...data};
+    snapshots.set(row, page);
+    return row;
+  }
   return Object.freeze({
+    total() {
+      check();
+      return selected ? pins.size : occupied().size;
+    },
     list() {
       check();
       const rows = [];
-      for (const id of pins.keys()) {
+      for (const id of dynamic && !selected ? occupied() : pins.keys()) {
         const page = current(id);
-        if (page) rows.push(page.row);
+        if (page) rows.push(remember(page));
       }
       return rows;
     },
-    async read(id) {
+    isCurrent(row) {
+      try {
+        check();
+        const pin = snapshots.get(row);
+        return !!pin && sameDocument(pin, current(pin.row.id));
+      } catch { return false; }
+    },
+    async read(id, expected) {
       check();
       const page = current(id);
-      if (!page) throw Error(DENIED);
+      if (!page || (expected !== undefined && !sameDocument(snapshots.get(expected), page))) throw Error(DENIED);
       let timeout, result;
       try {
         result = await Promise.race([
@@ -192,9 +236,9 @@ function createReader(browser, {scope, ids, aiId, valid} = {}) {
       }
       check();
       const after = current(id);
-      if (!after || typeof result?.text !== 'string' || result.text.length > LIMIT ||
+      if (!sameDocument(page, after) || typeof result?.text !== 'string' || result.text.length > LIMIT ||
           typeof result.truncated !== 'boolean') throw Error(DENIED);
-      return {...after.row, text: clean(result.text), truncated: result.truncated};
+      return remember(after, {text: clean(result.text), truncated: result.truncated});
     }
   });
 }

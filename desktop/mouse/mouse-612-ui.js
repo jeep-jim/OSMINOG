@@ -12,10 +12,11 @@ globalThis.createMouseAIPanel=({N,presets,selected,open,safe,model,layout})=>{
  let access;
  if(N.platform==='darwin'&&N.homeAccess&&N.onHomeAccess){
   const attach=result=>{
-   if(!access&&result?.configured===true){
-    access=globalThis.createMouseHomeAccess?.({N,model,selected,layout});
-    access?.sync();
-   }
+   if(result?.configured!==true&&result?.api!==true)return;
+   if(result.configured===true||model.homeConnectorConfigured!==true)model.homeConnectorConfigured=result.configured===true;
+   if(result.api===true)model.homeAPIAvailable=true;
+   access??=globalThis.createMouseHomeAccess?.({N,model,selected,layout});
+   access?.sync();
   };
   N.onHomeAccess(attach);
   void N.homeAccess('available').then(attach).catch(()=>{});

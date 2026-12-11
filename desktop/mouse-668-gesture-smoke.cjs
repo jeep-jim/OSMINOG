@@ -12,7 +12,7 @@ module.exports=async function run({app,win,browser,store,desktopService,privateM
  assert.equal(process.env.CI,'true');assert.equal(process.env.GITHUB_ACTIONS,'true');
  assert.equal(process.platform,'darwin');assert.equal(process.arch,'arm64');
  assert.ok(app.isPackaged&&process.argv.includes('--mouse-668-gesture-smoke'));
- assert.equal(app.getVersion(),'6.0.68');
+ assert.ok(['6.0.68','6.0.69'].includes(app.getVersion()));
  assert.equal(path.dirname(profile),path.resolve(process.env.RUNNER_TEMP));
  assert.match(path.basename(profile),/^mouse-gesture-profile\.[a-zA-Z0-9]+$/);
  assert.equal(path.resolve(app.getPath('userData')),path.resolve(profile));
@@ -38,8 +38,13 @@ module.exports=async function run({app,win,browser,store,desktopService,privateM
  shell.sendInputEvent({type:'mouseMove',...cancel});
  for(const type of ['mouseDown','mouseUp'])shell.sendInputEvent({type,...cancel,button:'left',clickCount:1});
  await until(()=>js('!document.querySelector("#mouse-avatar-picker").open'),'dismiss avatar');
- assert.equal(await js('document.querySelector("#home-access")===null'),true);
- assert.equal(await js('MouseNative.homeAccess("available").then(value=>value.configured)'),false);
+ const available=await js('MouseNative.homeAccess("available")');
+ assert.equal(available.configured,false);
+ if(app.getVersion()==='6.0.69')assert.equal(available.api,true);
+ assert.equal(await js(`(()=>{
+  const control=document.querySelector('#home-access-switch');
+  return !control || (control.disabled && !control.checked && !!control.closest('[hidden]') && control.getClientRects().length===0);
+ })()`),true);
  // Exercise two populated grids. Use the same local origin, positioned
  // hit regions, and native view measurements as the installed Mac65 proof.
  process.chdir(profile);
