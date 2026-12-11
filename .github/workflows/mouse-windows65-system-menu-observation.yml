@@ -1,0 +1,121 @@
+name: Mouse65 source Windows system menu observation
+'on':
+  push:
+    branches: [mouse/windows65-system-menu-observation]
+    paths:
+      - '.github/workflows/mouse-windows65-system-menu-observation.yml'
+      - 'tools/mouse665-system-menu-observation.cjs'
+permissions:
+  contents: read
+concurrency:
+  group: mouse65-system-menu-observation
+  cancel-in-progress: false
+jobs:
+  system-menu:
+    if: github.repository == 'jeep-jim/OSMINOG' && github.ref == 'refs/heads/mouse/windows65-system-menu-observation'
+    runs-on: windows-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        shell: pwsh
+    env:
+      CI: 'true'
+      PYTHONDONTWRITEBYTECODE: '1'
+      GIT_CONFIG_COUNT: '1'
+      GIT_CONFIG_KEY_0: core.autocrlf
+      GIT_CONFIG_VALUE_0: 'false'
+      MOUSE_54_BASE: b5a4a79fc3df50bb6afdc6615852d5812f6edaa7
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Bind the diagnostic to the candidate source
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $PSNativeCommandUseErrorActionPreference = $true
+          if ((git rev-parse HEAD) -cne $env:GITHUB_SHA) { throw 'Unexpected checkout' }
+          git merge-base --is-ancestor $env:MOUSE_54_BASE HEAD
+          git diff --exit-code $env:MOUSE_54_BASE HEAD -- desktop tools/mouse665-windows-capture-input.py tools/mouse665-windows-retained.py tools/mouse-windows-native-toolchain
+          git diff --exit-code HEAD -- desktop tools
+          git rev-parse HEAD:desktop/mouse-native/capture-priority-windows.cc HEAD:desktop/mouse-665-windows-system-menu-capture-smoke.cjs HEAD:desktop/mouse-665-windows-capture-input.cjs HEAD:tools/mouse665-windows-capture-input.py
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22.23.5'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Build the unchanged Windows native addon and source Electron runtime
+        working-directory: desktop
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $PSNativeCommandUseErrorActionPreference = $true
+          npm ci --ignore-scripts --no-audit --no-fund
+          node node_modules/electron/install.js
+          npm ci --prefix ../tools/mouse-windows-native-toolchain --ignore-scripts --no-audit --no-fund
+          $env:npm_config_python = Join-Path $env:pythonLocation 'python.exe'
+          $env:npm_config_node_gyp = Join-Path $env:GITHUB_WORKSPACE 'tools/mouse-windows-native-toolchain/node_modules/node-gyp/bin/node-gyp.js'
+          node mouse-native-build.cjs
+          git diff --exit-code $env:MOUSE_54_BASE -- . ../tools/mouse665-windows-capture-input.py ../tools/mouse665-windows-retained.py
+      - name: Observe real Alt Space and acknowledged native key phases
+        timeout-minutes: 6
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $PSNativeCommandUseErrorActionPreference = $true
+          $root = Join-Path $env:RUNNER_TEMP ('mouse-system-menu-' + [guid]::NewGuid().ToString('N'))
+          $runtime = Join-Path $root 'runtime'
+          $application = Join-Path $root 'app'
+          $profile = Join-Path $root 'profile'
+          $output = Join-Path $env:RUNNER_TEMP 'mouse-system-menu-observation'
+          New-Item -ItemType Directory -Path $root,$runtime,$application,$profile,$output | Out-Null
+          $distribution = Join-Path $env:GITHUB_WORKSPACE 'desktop/node_modules/electron/dist'
+          Copy-Item -Path (Join-Path $distribution '*') -Destination $runtime -Recurse
+          Rename-Item -LiteralPath (Join-Path $runtime 'electron.exe') -NewName 'Mouse Browser.exe'
+          $executable = Join-Path $runtime 'Mouse Browser.exe'
+          $original = Get-FileHash -Algorithm SHA256 -LiteralPath (Join-Path $distribution 'electron.exe')
+          $actual = Get-FileHash -Algorithm SHA256 -LiteralPath $executable
+          if ($original.Hash -cne $actual.Hash) { throw 'The copied source executable changed' }
+          Copy-Item -LiteralPath tools/mouse665-system-menu-observation.cjs -Destination (Join-Path $application 'probe.cjs')
+          '{"name":"mouse-system-menu-observation","version":"6.0.65","main":"probe.cjs"}' | Set-Content -Encoding ascii -LiteralPath (Join-Path $application 'package.json')
+          $env:MOUSE_54_SOURCE = $env:GITHUB_WORKSPACE
+          $env:MOUSE_54_OUTPUT = $output
+          $env:MOUSE_TEST_PROFILE = $profile
+          $env:MOUSE_665_OWNER_CONFIG = Join-Path $root 'owner.json'
+          $env:MOUSE_WINDOWS_TEST_PYTHON = Join-Path $env:pythonLocation 'python.exe'
+          $env:MOUSE_WINDOWS_TEST_DRIVER = Join-Path $env:GITHUB_WORKSPACE 'tools/mouse665-windows-retained.py'
+          Remove-Item Env:ELECTRON_RUN_AS_NODE -ErrorAction SilentlyContinue
+          $start = [System.Diagnostics.ProcessStartInfo]::new()
+          $start.FileName = $executable
+          $start.WorkingDirectory = $application
+          $start.UseShellExecute = $false
+          $start.RedirectStandardOutput = $true
+          $start.RedirectStandardError = $true
+          $start.ArgumentList.Add($application)
+          $start.ArgumentList.Add('--mouse-665-owner-write')
+          $process = [System.Diagnostics.Process]::new()
+          $process.StartInfo = $start
+          if (-not $process.Start()) { throw 'Source diagnostic did not start' }
+          $stdout = $process.StandardOutput.ReadToEndAsync()
+          $stderr = $process.StandardError.ReadToEndAsync()
+          if (-not $process.WaitForExit(270000)) {
+            $process.Kill($true)
+            $process.WaitForExit()
+            throw 'Source diagnostic process exceeded its bound'
+          }
+          $text = $stdout.GetAwaiter().GetResult()
+          $errors = $stderr.GetAwaiter().GetResult()
+          [System.IO.File]::WriteAllText((Join-Path $output 'stdout.txt'),$text)
+          [System.IO.File]::WriteAllText((Join-Path $output 'stderr.txt'),$errors)
+          Write-Output $text
+          if ($errors) { Write-Output $errors }
+          if ($process.ExitCode -ne 0 -or $text -notmatch '(?m)^MOUSE_SYSTEM_MENU_OBSERVATION_COMPLETE\r?$') { throw 'Native source observation did not complete' }
+          $result = Get-Content -Raw -LiteralPath (Join-Path $output 'system-menu-observation.json') | ConvertFrom-Json
+          if ($result.completed -ne $true -or $result.actualInstalled -ne $false -or $result.acceptance -ne $false -or $result.rows.Count -ne 48 -or $result.deliveries.Count -ne 24) { throw 'Diagnostic scope or sequence differs' }
+      - name: Retain the bounded diagnostic observations
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: mouse-system-menu-observation-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/mouse-system-menu-observation/
+          if-no-files-found: warn
+          retention-days: 1
