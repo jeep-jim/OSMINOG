@@ -135,3 +135,13 @@ Releases main01d410edbb91418868b2722397646f8dbf8e76f7 содержит Mac feed9
 [Windows source #56 a9815a34](https://github.com/jeep-jim/OSMINOG/actions/runs/48725215842/job/149786382407) остановился в retained637 native-library-file-actions, на третьем переносе download-image. Первые archive-image/archive-text получены настоящими страницами, третий жест дошёл до целевого DIV, но drop отсутствует. Оригинальный ZIP16494306148 (83616390 байт, SHA-256 d94be3ccf575f9add0d79f0d09e9916c63f4f70407b220181f085dfe60c5281a) и CRC проверены. Причина пока уточняется по исходным receiver/gesture observations. Системное меню этим запуском ещё не проверено. Исторический отказ остаётся.
 
 Дальше нужен целиком успешный Windows source attempt, затем независимые R7fe8725/P1da9639/Q31922b6/Tf1f66a3. Исторический Mac65 prerequisite M68 сохраняется, protectedFeeds должен закрепить текущий Mac66 blob и Home68. Не смешивать successful jobs или ZIP из разных попыток.
+
+## Windows №57 после проверки native file drop
+
+Активирован прямой потомок a9815a34 — 11bd146709ad5eb24a7515ff30819b1e86f61afa, tree5aabf3a96ed0f5ba3cdf90c6579cd63729b370de. [Полный source run48730266638](https://github.com/jeep-jim/OSMINOG/actions/runs/48730266638), attempt1, запущен. Изменены только desktop/mouse-637-native-drag.cjs (blob80ee41c4360eb684576991ede7dec19773053912) и его .test.cjs (23c99c0523b2bac85a0dda94d15e1b062009ba20).
+
+В CI-жесте Windows удержание над целью увеличено со120 до700мс. В точном Chromium152 DesktopDropTargetWin::OnDragOver возвращает сохранённую операцию, а WebContentsViewAura::OnDragUpdated запускает асинхронный hit-test/renderer ответ. Один trusted DOM dragover ещё не подтверждает, что OLE прочитал разрешение. Финальная операция OLE в исходном отказе №56 не записана; это обоснованное объяснение, а не измеренная причина. Новое ожидание не считается доказательством доставки.
+
+Все13 настоящих фаз, координаты, независимый процесс, бюджет10с, handshake, finally release и обязательные три trusted drops с точными bytes сохранены. 15/15 локальных проверок драйвера пройдены, включая ошибку при бюджете900мс с фактическим выполнением UP. Frozen source/publisher readers не менялись. Дополнительные диагностические native прогоны не нужны; ожидаем полный source57 4/4 и пять его оригинальных архивов.
+
+Mac66 уже опубликован, его повторно не выпускать. Далее независимые R/P/Q/T принимают точный успешный Windows source/run/attempt, исторический Mac65 anchor M68 и текущие protected feeds Mac66/Home68.
