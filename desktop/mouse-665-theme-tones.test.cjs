@@ -103,6 +103,7 @@ test('new-tab labels and cards use neutral ink while shell and glass tones remai
  const local=theme=>css.split(':root[data-theme='+theme+'] :is(.home-page,.home-dialog,.home-search-engine-dialog){')[1]?.split('}')[0];
  assert.equal(local('light'),'--text:'+A.blackColor(A.DEFAULTS));
  assert.equal(local('dark'),'--text-primary:'+A.whiteColor(A.DEFAULTS)+';--text:var(--text-primary)');
+ assert.ok(css.includes(':root[data-theme=dark] .home-page :is(.recent-open,.home-open-tab){--text:#fff}'));
  assert.doesNotMatch(css,/\.home-page\s*\{[^}]*--home-ink:/);
  assert.match(start,/\.home-page\{--home-ink:#fff;/);
  assert.match(start,/\.home-page\[data-background=plain\]\{--home-ink:var\(--text\)/);

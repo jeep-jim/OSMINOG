@@ -181,10 +181,11 @@ test('live link menu sends labels only, cannot replay a click or act after navig
  const f=await fixture(t,{platform:process.platform==='win32'?'win32':'darwin'});
  f.win.mouseShellView={};
  assert.equal(await f.open({kind:'page-menu-ready'}),true);
- let copies=0;
+ let copies=0,focused=0;f.wc.focus=()=>{focused++;};
  const a=f.browser.tabs.get('a'),legacy=[{label:'Копировать адрес ссылки',click:()=>copies++}];
  const present=()=>{
-  f.browser.mouseContextMenu(a,{linkURL:'https://example.org/no-secret-in-descriptor'},legacy);
+  const before=focused;f.browser.mouseContextMenu(a,{linkURL:'https://example.org/no-secret-in-descriptor'},legacy);
+  assert.equal(focused,before+1);
   const [channel,msg]=f.sent.at(-1);
   assert.equal(channel,'mouse:context-action');assert.equal(msg.action,'page-menu');
   assert.equal(JSON.stringify(msg).includes('no-secret-in-descriptor'),false);
@@ -192,7 +193,10 @@ test('live link menu sends labels only, cannot replay a click or act after navig
   assert.ok(msg.rows.some(row=>row.children?.length>=9));
   return{kind:'page-menu',serial:msg.serial,command:msg.rows.find(row=>row.label==='Копировать адрес ссылки').command};
  };
- const first=present();assert.equal(await f.open(first),true);assert.equal(copies,1);
+ const first=present();
+ f.wc.emit('did-start-navigation',{},'about:blank',false,false);
+ f.wc.emit('did-start-navigation',{},'about:blank#anchor',true,true);
+ assert.equal(await f.open(first),true);assert.equal(copies,1);
  assert.equal(await f.open(first),false);
  const next=present();a.navigationEpoch++;assert.equal(await f.open(next),false);
  const cancelled=present();assert.equal(await f.open({...cancelled,command:null}),true);assert.equal(await f.open(cancelled),false);

@@ -23,6 +23,9 @@
    The bookmark, background and provider dialogs are mounted under body. */
 :root[data-theme=light] :is(.home-page,.home-dialog,.home-search-engine-dialog){--text:#172033}
 :root[data-theme=dark] :is(.home-page,.home-dialog,.home-search-engine-dialog){--text-primary:#D4D4D4;--text:var(--text-primary)}
+/* Dark tiles and wallpaper labels share the same neutral white even when
+   the surrounding chrome uses a dimmed white tone. Keep addresses secondary. */
+:root[data-theme=dark] .home-page :is(.recent-open,.home-open-tab){--text:#fff}
 /* Keep start.css's white wallpaper labels readable over bright photographs.
    Plain pages and private windows retain their own theme-specific ink. */
 :root:not([data-private=true]) .home-page[data-background]:not([data-background=plain]) :is(.home-welcome,h2,.home-open-tabs-hint,.favorite-open .home-site-label){

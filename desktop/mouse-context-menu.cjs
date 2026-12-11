@@ -71,6 +71,8 @@ async function install({win,browser,store,library,ipcMain,trusted,notify=()=>{},
   const values=describe(rows),serial=generation;
   popupLease={serial,target,commands};
   try{
+   // Keyboard navigation must belong to the popup, not the guest below it.
+   shellContents.focus?.();
    shellContents.send('mouse:context-action',{action:'page-menu',serial,desk:target.desk,rows:values,...anchor});
    return true;
   }catch{popupLease=null;return false;}
@@ -89,7 +91,7 @@ async function install({win,browser,store,library,ipcMain,trusted,notify=()=>{},
   live.commands[value.command]();return true;
  }
  function invalidate(){clearPageMenu();generation++;try{lastMenu?.closePopup(win);}catch{}}
- const navigating=()=>{shellReady=false;invalidate();};
+ const navigating=(_event,_url,inPlace,mainFrame)=>{if(mainFrame===false||inPlace)return;shellReady=false;invalidate();};
  shellContents.on('did-start-navigation',navigating);
  function resolve(input,source,nativePage){
   if(!current())return null;const bank=browser.mouseDesktops?.bank,p=preferences(),panes=paneIds(p),state=browser.state();if(!bank?.active||!panes.length||state.desktopId!==bank.active)return null;
