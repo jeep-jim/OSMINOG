@@ -1,6 +1,6 @@
 # Mouse — рабочая сводка
 
-**11.12 KRAT. [Меню, скриншот, цвета](docs/desktop/2026-12-11-link-capture.md), [прокрутка, вкладки, пипетка](docs/desktop/2026-12-10-room-scroll-tabs-eyedropper.md).** Mac66 a85d3ead/48688685774 2/2. Win65 пропускает клавиши native-menu queue. c27155f0 готов поверх a9c0afdf, проба 48721187455 на двух Windows. Затем полные 4/4 → R/P/Q/T → Mac66.
+**11.12 KRAT. [Меню, скриншот, цвета](docs/desktop/2026-12-11-link-capture.md), [прокрутка, вкладки, пипетка](docs/desktop/2026-12-10-room-scroll-tabs-eyedropper.md).** Mac66 [46291035/48721607747](https://github.com/jeep-jim/OSMINOG/actions/runs/48721607747): иконка, CI. Win65 пропускает клавиши native-menu queue. c27155f0 готов поверх a9c0afdf, проба 48721187455 на двух Windows. Windows: 4/4 → R/P/Q/T. Mac отдельно.
 
 10.12.2026 KRAT. **Поручение65: сохранять вход/страницы/пароли; исправить fullscreen, вкладки, превью, жесты и Дом; раздельные температуры; убрать счётчик блокнота; граница «+»; свайп — в свою комнату; постоянная кнопка плагинов и Google Переводчик по умолчанию; выпустить Mac→Windows.** [Задача65](docs/desktop/2026-12-08-mouse665-session-vault-fullscreen.md). Windows64 не публиковать.
 
