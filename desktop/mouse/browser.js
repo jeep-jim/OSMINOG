@@ -337,7 +337,7 @@
  }
 
  const aiIcons=createMouseAIIcons({N,tabs:()=>m.state.tabs,sessions:()=>m.aiSessions});
- const aiPanel=createMouseAIPanel({N,presets,selected:()=>tab(m.aiId),open:openAI,safe});
+ const aiPanel=createMouseAIPanel({N,presets,selected:()=>tab(m.aiId),open:openAI,safe,model:m,layout:requestLayout});
  function syncAIIcon(){aiIcons.apply($('#ai-provider-icon'),$('#ai-select').value,m.aiId);aiPanel.sync();}
  function renderAISites(){const s=$('#ai-select');s.replaceChildren(el('option','','Выберите сервис…'));s.firstElementChild.value='';for(const site of [...presets,...m.aiSites]){const o=el('option','',site.name);o.value=site.url;s.append(o)}const selectedUrl=Object.keys(m.aiSessions).find(url=>m.aiSessions[url]===m.aiId);s.value=selectedUrl||'';const custom=el('option','','Другой ИИ по ссылке…');custom.value='custom';s.append(custom);syncAIIcon()}
  $('#ai-select').onchange=e=>safe(async()=>{if(e.target.value==='custom'){await showUrl('ai');renderAISites();}else if(e.target.value)await openAI(e.target.value);syncAIIcon();});

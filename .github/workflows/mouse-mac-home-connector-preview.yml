@@ -1,0 +1,118 @@
+name: Mouse Mac Home connector preview
+on:
+  push:
+    branches: [mouse/mac-home-connector-preview]
+    paths:
+      - desktop/**
+      - .github/workflows/mouse-mac-home-connector-preview.yml
+permissions:
+  contents: read
+concurrency:
+  group: mouse-home-preview-${{ github.sha }}
+  cancel-in-progress: false
+jobs:
+  preview:
+    runs-on: macos-26
+    timeout-minutes: 25
+    defaults:
+      run:
+        working-directory: desktop
+    env:
+      CSC_IDENTITY_AUTO_DISCOVERY: 'false'
+      CSC_FOR_PULL_REQUEST: 'true'
+      DMG: Mouse-6.0.67-Home-Preview-mac-arm64.dmg
+    steps:
+      - uses: actions/checkout@v4
+        with: {persist-credentials: false}
+      - uses: actions/setup-node@v4
+        with: {node-version: '22'}
+      - name: Install locked dependencies on Apple Silicon
+        run: |
+          test "$(uname -m)" = arm64
+          npm ci --no-fund --no-audit
+      - name: Check the connector and retained desktop contracts
+        run: |
+          npm test
+          tests=()
+          for file in mouse-home-*.test.cjs; do
+            case "$file" in mouse-home-share*) continue ;; esac
+            tests+=("$file")
+          done
+          test -f mouse-home-reader.test.cjs
+          test -f mouse-home-access-ui.test.cjs
+          node --test "${tests[@]}" mouse-settings-ui.test.cjs mouse-adblock-subscriptions-ui.test.cjs \
+            mouse-macos-system-icon.test.cjs mouse-665-workspace-restore.test.cjs \
+            mouse-gesture.test.cjs mouse-desktop-slide.test.cjs mouse-burrow.test.cjs \
+            mouse-desktop-previews.test.cjs mouse-workspace-gestures.test.cjs mouse-media-metadata.test.cjs \
+            mouse-665-tab-accent.test.cjs mouse-665-site-accent-smoke.test.cjs mouse-665-glass-tabs.test.cjs \
+            mouse-665-theme-tones.test.cjs mouse-665-capture-preservation.test.cjs \
+            mouse-662-archive-edit.test.cjs mouse-664-capture.test.cjs mouse-capture.test.cjs
+      - name: Build the unpublished macOS arm64 preview
+        run: |
+          npm run prepare:runtime
+          node mouse-native-build.cjs
+          node mouse-icon.cjs
+          npx --no-install electron-builder --config mouse-home-preview-build.cjs --mac dmg --arm64 --publish never
+      - name: Verify the mounted app, isolated startup and 13th window
+        run: |
+          set -euo pipefail
+          volume="$RUNNER_TEMP/mouse-home-volume"
+          mkdir -p "$volume" preview-proof
+          hdiutil attach "dist-mouse/$DMG" -readonly -nobrowse -mountpoint "$volume"
+          trap 'hdiutil detach "$volume"' EXIT
+          app="$volume/Mouse Browser.app"
+          codesign --verify --strict --deep "$app"
+          test "$(lipo -archs "$app/Contents/MacOS/Mouse Browser")" = arm64
+          test "$(/usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' "$app/Contents/Info.plist")" = '6.0.67'
+          test "$(/usr/libexec/PlistBuddy -c 'Print :CFBundleIdentifier' "$app/Contents/Info.plist")" = 'com.osminog.desktop.preview'
+          export ASAR="$app/Contents/Resources/app.asar"
+          node <<'JS'
+          const fs = require('node:fs'), assert = require('node:assert/strict'), asar = require('@electron/asar');
+          const archive = process.env.ASAR, config = require('./mouse-home-preview-build.cjs');
+          const pkg = JSON.parse(asar.extractFile(archive, 'package.json'));
+          assert.equal(pkg.main, 'mouse-main.cjs');
+          assert.equal(pkg.version, '6.0.67');
+          assert.equal(pkg.mousePreview, 'home-connector');
+          const files = config.files.filter(name => name.startsWith('mouse-home-'));
+          for (const file of [...files, 'mouse-main.cjs', 'mouse-preload.cjs', 'mouse-macos-system-icon.cjs',
+            'mouse/browser.js', 'mouse/index.html', 'mouse/mouse-612-ui.js', 'mouse/home-access.js', 'mouse/home-access.css']) {
+            assert.deepEqual(asar.extractFile(archive,file),fs.readFileSync(file),file);
+          }
+          assert(!asar.listPackage(archive).some(name => /^\/(mouse-home-share|mouse-home-.*\.test\.cjs|mcp-host\.cjs)/.test(name)));
+          JS
+          export MOUSE_TEST_PROFILE="$(mktemp -d "$RUNNER_TEMP/mouse-home-profile.XXXXXXXX")"
+          export MOUSE_HOME_PREVIEW_PROOF="$PWD/preview-proof"
+          export PREVIEW_APP="$app/Contents/MacOS/Mouse Browser"
+          python3 - <<'PY'
+          import os, pathlib, subprocess
+          process = subprocess.run([os.environ['PREVIEW_APP'], '--mouse-home-preview-smoke'], timeout=150, check=True)
+          log = pathlib.Path(os.environ['MOUSE_TEST_PROFILE'], 'mouse-startup.log').read_text()
+          if 'MOUSE_READY 6.0.67' not in log or 'STARTUP_FAILED' in log or 'PRELOAD_ERROR' in log:
+              raise RuntimeError('Preview startup failed')
+          PY
+          test -s preview-proof/verified.json
+          test -s preview-proof/home-light.png
+          test -s preview-proof/home-dark.png
+      - name: Hash the verified image
+        working-directory: desktop/dist-mouse
+        run: |
+          shasum -a 256 "$DMG" > SHA256SUMS
+          shasum -a 256 -c SHA256SUMS
+          cat SHA256SUMS
+          cat SHA256SUMS >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: Mouse-Home-Preview-Checks-${{ github.run_attempt }}
+          path: desktop/preview-proof/
+          if-no-files-found: warn
+          retention-days: 14
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Mouse-6.0.67-Home-Preview-mac-arm64-${{ github.run_attempt }}
+          path: |
+            desktop/dist-mouse/Mouse-6.0.67-Home-Preview-mac-arm64.dmg
+            desktop/dist-mouse/SHA256SUMS
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 14
