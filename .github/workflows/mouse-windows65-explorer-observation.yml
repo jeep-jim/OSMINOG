@@ -1,0 +1,22 @@
+name: Mouse65 isolated PDF selection observation
+on:
+  push:
+    branches: [mouse/windows65-explorer-observation]
+    paths: ['.github/workflows/mouse-windows65-explorer-observation.yml', 'tools/mouse665-document-selection-probe.ps1']
+permissions:
+  contents: read
+jobs:
+  explorer:
+    runs-on: windows-latest
+    timeout-minutes: 8
+    steps:
+      - run: git config --global core.autocrlf false
+      - uses: actions/checkout@v4
+        with: {persist-credentials: false}
+      - name: Prepare the same disposable virtual display as the installed checks
+        run: pwsh -NoProfile -File tools/mouse665-windows-display.ps1 -OutputPath "$env:RUNNER_TEMP/display-proof.json"
+      - name: Observe one real Explorer drag without building a package
+        shell: cmd
+        run: |
+          set PSModulePath=
+          powershell.exe -NoProfile -NonInteractive -STA -File tools\mouse665-document-selection-probe.ps1
