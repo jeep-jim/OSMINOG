@@ -61,6 +61,29 @@ function assertAppearanceEdit(before,after,mode,tone){
 }
 function assertPersistedAppearance(value){assert.deepEqual(value.stored,value.appearance);assert.deepEqual(value.nativeStore,{theme:value.theme,appearance:value.appearance});}
 
+// Enabling the store extension can add an action line and recenter this modal.
+// Its main-process state is available before the shell finishes rendering it.
+async function extensionCloseHit(id,expected,hitTarget){
+ const sample=()=>{
+  const dialog=document.getElementById('mouse-extensions-dialog'),list=document.getElementById('mouse-extensions-list');
+  if(!dialog?.open||!dialog.matches(':modal')||!list||!dialog.contains(list))return null;
+  for(const name of ['mouse-extensions-install','mouse-extensions-store']){
+   const control=document.getElementById(name);if(!control||!dialog.contains(control)||control.disabled!==false)return null;
+  }
+  const rows=[...list.querySelectorAll('.mouse-extension-row')].filter(row=>row.dataset.id===id);
+  if(expected===null){if(rows.length)return null;}
+  else{
+   const row=rows[0],pin=row?.querySelector('[data-action="set-pinned"]');
+   if(rows.length!==1||row.dataset.state!==(expected.enabled?'enabled':'disabled')||pin?.disabled!==!expected.enabled||pin.getAttribute('aria-pressed')!==String(expected.pinned))return null;
+  }
+  return hitTarget(dialog.querySelector('[data-close-dialog]'),{});
+ };
+ const first=sample();if(!first?.ready)return{ready:false};
+ await new Promise(resolve=>requestAnimationFrame(resolve));
+ const next=sample();
+ return next?.ready&&first.x===next.x&&first.y===next.y?next:{ready:false};
+}
+
 module.exports=async ctx=>{
  const {app,win,browser,store,globalCapture}=ctx,read=process.argv.includes('--mouse-638-feedback-restore-read'),budgetMs=read?180000:360000,started=Date.now();
  const exit=require('./mouse-smoke-exit.cjs')({app,win});
@@ -80,7 +103,15 @@ module.exports=async ctx=>{
  async function click(selector,record){
   const wc=record?.page.view.webContents||win.webContents,run=record?source=>fixture.pageJS(record,source):js;
   await focus(wc);await run(`document.querySelector(${JSON.stringify(selector)})?.scrollIntoView({block:'nearest',inline:'nearest'});true`);await fixture.frame();
-  let hit;await fixture.until(async()=>{hit=await run(`(${nativeHitTarget.toString()})(document.querySelector(${JSON.stringify(selector)}),{})`);return hit.ready;},'638 native target '+selector);
+  let target=`(${nativeHitTarget.toString()})(document.querySelector(${JSON.stringify(selector)}),{})`;
+  if(!record&&selector==='#mouse-extensions-dialog [data-close-dialog]'){
+   const id=facts.webStore[read?'restart':'write'].id,entry=ctx.extensions.state().find(item=>item.id===id);
+   assert.match(id,/^[a-p]{32}$/);
+   const expected=entry?{enabled:entry.enabled,pinned:entry.pinned}:null;
+   if(expected){assert.equal(typeof expected.enabled,'boolean');assert.equal(typeof expected.pinned,'boolean');}
+   target=`(${extensionCloseHit.toString()})(${JSON.stringify(id)},${JSON.stringify(expected)},${nativeHitTarget.toString()})`;
+  }
+  let hit;await fixture.until(async()=>{hit=await run(target);return hit.ready;},'638 native target '+selector);
   await run(`if(!globalThis.__mouse633Input)(${installInputProbe.toString()})();__mouse633Input.begin(${JSON.stringify(selector)})`);
   const origin=win.getContentBounds(),offset=record?fixture.nativeState(record).bounds:{x:0,y:0},point={x:Math.round(origin.x+offset.x+hit.x),y:Math.round(origin.y+offset.y+hit.y)};
   assert.equal(await nativeInput.testClick(point.x,point.y),true);

@@ -481,3 +481,41 @@ test('Google popup observation only reads the real extension runtime and package
  assert.equal(result.id,id);assert.equal(result.version,'2.0.18');assert.equal(result.nodes.length,4);assert.equal(result.nodes[0].tag,'INPUT');
  nodes.delete('help');assert.equal(vm.runInNewContext('('+googlePopupReadback.toString()+')()',{document,location:{href:'chrome-extension://'+id+'/popup.html'},performance:{timeOrigin:123456},chrome:{runtime:{id,getManifest:()=>({version:'2.0.18'})}}}).nodes[1].missing,true);
 });
+
+function windows638Manager({restart=false,enabled=true,pinned=true,removed=false}={}){
+ const vm=require('node:vm'),source=read('mouse-665-windows-retained-638-feedback-smoke.cjs'),id='eimadpbcbfnmbkopoojfekhnkhdbieeh';
+ const start=source.indexOf('async function extensionCloseHit('),end=source.indexOf('\nmodule.exports=',start);
+ const clickStart=source.indexOf(' async function click('),clickEnd=source.indexOf('\n async function key(',clickStart);
+ assert.ok(start>0&&end>start&&clickStart>end&&clickEnd>clickStart);
+ const selector='#mouse-extensions-dialog [data-close-dialog]',install={disabled:false},store={disabled:false},pin={disabled:!enabled,pressed:String(pinned),getAttribute:key=>key==='aria-pressed'?pin.pressed:null};
+ const row={dataset:{id,state:enabled?'enabled':'disabled'},querySelector:key=>key==='[data-action="set-pinned"]'?pin:null};
+ const f={rows:removed?[]:[row],install,store,pin,row,y:158,posted:[],frames:0,covered:false,match:true};
+ const list={querySelectorAll:()=>f.rows},button={tagName:'BUTTON',scrollIntoView(){},disabled:false,matches:()=>false,contains:hit=>hit===button,getBoundingClientRect:()=>({left:836,top:f.y-14,width:28,height:28}),getClientRects:()=>[]};
+ const dialog=f.dialog={open:true,matches:key=>key===':modal',contains:node=>[install,store,list].includes(node),querySelector:key=>key==='[data-close-dialog]'?button:null};
+ const nodes={'mouse-extensions-dialog':dialog,'mouse-extensions-install':install,'mouse-extensions-store':store,'mouse-extensions-list':list};
+ const document=button.ownerDocument={defaultView:{innerWidth:1200,innerHeight:820,getComputedStyle:()=>({opacity:'1'})},getElementById:key=>nodes[key],querySelector:key=>key===selector?button:null,elementFromPoint:()=>f.covered?{tagName:'HEADER'}:button};
+ const realm=vm.createContext({document,requestAnimationFrame(resolve){f.frames++;f.nextFrame?.();resolve();},__mouse633Input:{begin(){},read:()=>[{type:'click',trusted:true,matches:f.match,target:f.match?'BUTTON':'HEADER'}]}});
+ const fixture={async frame(){},async until(check,label){for(let i=0;i<5;i++){if(await check())return;f.advance?.(i);}throw Error('timeout: '+label);}};
+ const facts=f.facts={nativeInputs:[],webStore:{[restart?'restart':'write']:{id}}},win={webContents:{},getContentBounds:()=>({x:4,y:4})};
+ const scope={assert,process,win,fixture,facts,read:restart,ctx:{extensions:{state:()=>removed?[]:[{id,enabled,pinned}]}},focus:async()=>{},js:code=>vm.runInContext(code,realm),installInputProbe:function(){},
+  nativeHitTarget:require('./mouse-smoke-hit-target.cjs').nativeHitTarget,nativeInput:{testClick(x,y){f.posted.push([x,y]);return true;}}};
+ const click=vm.runInNewContext('(()=>{'+source.slice(start,end)+source.slice(clickStart,clickEnd)+';return click;})()',scope);
+ f.close=()=>click(selector);return f;
+}
+test('Windows638 waits for enabled extension rendering and stable close geometry before the sole native click',async()=>{
+ const f=windows638Manager();f.y=176;f.install.disabled=f.store.disabled=true;f.row.dataset.state='disabled';f.pin.disabled=true;
+ f.advance=i=>{assert.equal(f.posted.length,0);if(i===0)f.install.disabled=f.store.disabled=false;if(i===1){f.row.dataset.state='enabled';f.pin.disabled=false;f.nextFrame=()=>{f.y=158;};}};
+ await f.close();assert.deepEqual(f.posted,[[854,162]]);assert.equal(f.frames,2);assert.equal(f.facts.nativeInputs.length,1);
+});
+test('Windows638 closes after unpinned installation, disable and removal in either process',async()=>{
+ for(const options of [{pinned:false},{restart:true,enabled:false},{restart:true,removed:true}]){const f=windows638Manager(options);await f.close();assert.deepEqual(f.posted,[[854,162]]);}
+});
+test('Windows638 refuses busy, stale, missing, ambiguous and covered manager targets without posting input',async()=>{
+ for(const alter of [f=>{f.install.disabled=true;},f=>{f.store.disabled=true;},f=>{f.dialog.open=false;},f=>{f.row.dataset.state='disabled';},f=>{f.pin.pressed='false';},f=>{f.pin.disabled=true;},f=>{f.rows=[];},f=>{f.rows.push(f.row);},f=>{f.covered=true;},f=>{f.nextFrame=()=>{f.y+=1;};}]){
+  const f=windows638Manager();alter(f);await assert.rejects(f.close(),/timeout: 638 native target/);assert.deepEqual(f.posted,[]);
+ }
+ const removed=windows638Manager({removed:true});removed.rows.push(removed.row);await assert.rejects(removed.close(),/timeout: 638 native target/);assert.deepEqual(removed.posted,[]);
+});
+test('Windows638 keeps a trusted HEADER miss as a hard failure without a second click',async()=>{
+ const f=windows638Manager();f.match=false;await assert.rejects(f.close(),/timeout: 638 actual trusted click/);assert.deepEqual(f.posted,[[854,162]]);assert.equal(f.facts.nativeInputs[0].events[0].target,'HEADER');
+});
