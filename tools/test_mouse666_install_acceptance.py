@@ -23,7 +23,7 @@ class CandidateContracts(unittest.TestCase):
         for field in env:
             with self.subTest(field=field), self.assertRaises(ValueError):
                 reader.authorize_bind(s, {**env, field: '2' if 'RUN' in field else 'wrong'})
-        good = 'parent cb8d448a9f8c90f996eea97f8d06b423992ad301'
+        good = 'parent 7676b707531dc64a6a3ebc1ff8fe3b6fd74084f8'
         reader.require_parent('tree ' + 'f' * 40 + '\n' + good + '\n\nowner\nparent in message')
         for parent in ('', 'parent ' + 'a' * 40, good + '\nparent ' + 'c' * 40, '\n\n' + good):
             with self.assertRaises(ValueError):

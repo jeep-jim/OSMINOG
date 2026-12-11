@@ -18,7 +18,16 @@
 :root[data-pane-mode=square] .ai-divider>.divider-hit{inset:0 -3px}
 :root[data-pane-mode=square] .divider[data-axis=y]>.divider-hit{inset:-3px 0}
 
-:root[data-theme=dark] .home-page{--home-ink:var(--text-primary);color:var(--home-ink)}
+/* New-tab text keeps the original ink for each scheme, including Glass.
+   Set --text locally: a var() inherited from :root is already resolved.
+   The bookmark, background and provider dialogs are mounted under body. */
+:root[data-theme=light] :is(.home-page,.home-dialog,.home-search-engine-dialog){--text:#172033}
+:root[data-theme=dark] :is(.home-page,.home-dialog,.home-search-engine-dialog){--text-primary:#D4D4D4;--text:var(--text-primary)}
+/* Keep start.css's white wallpaper labels readable over bright photographs.
+   Plain pages and private windows retain their own theme-specific ink. */
+:root:not([data-private=true]) .home-page[data-background]:not([data-background=plain]) :is(.home-welcome,h2,.home-open-tabs-hint,.favorite-open .home-site-label){
+ text-shadow:0 1px 2px #000b,0 2px 8px #0007;
+}
 :root[data-theme=dark] .home-page :is(.home-customize,.home-more){color:var(--text-primary)!important}
 :root[data-theme=dark] :is(.resize-size-hud,.desktop-total-badge,.desk-badge,.background-preset),
 :root[data-theme=dark] #downloads-button .mouse-download-badge,

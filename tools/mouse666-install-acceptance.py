@@ -13,7 +13,7 @@ import re
 import subprocess
 import zipfile
 
-BASE = 'cb8d448a9f8c90f996eea97f8d06b423992ad301'
+BASE = '7676b707531dc64a6a3ebc1ff8fe3b6fd74084f8'
 SOURCE = 'jeep-jim/OSMINOG'
 REF = 'refs/heads/mouse/macos66-room-scroll'
 WORKFLOW = '.github/workflows/mouse-macos-ui66.yml'
