@@ -84,3 +84,19 @@ Local Python90/90 и независимый peer review PASS. Root отдель�
 Pin содержит проверенные четыре архива, два jobID, source2540c8ce/run48726479158/1 и workflow SHA25625229b7e30340158d485f62d47815aa9f0cd438c2cb6bed5f7c40ad2876b0b3c. Local publisher tests28/28 и локальная проверка73страниц/19файлов прошли. Защищены действующие Windows56, Android68, TV и Linux. Используется [независимая цепочка дальнейшей публикации Windows](2026-12-11-independent-desktop-publication.md).
 
 Подпись кандидата остаётся ad-hoc, notarized=false. Меню аккумулятора физического Mac владельца после обновления не наблюдалось.
+
+## Mac66 опубликован и проверен
+
+11.12.2026 в13:31 KRAT опубликован [релиз6.0.66](https://github.com/jeep-jim/OSMINOG-Releases/releases/tag/quadro-macos-v6.0.66-arm64). [Publisher48727852990/1](https://github.com/jeep-jim/OSMINOG-Releases/actions/runs/48727852990) завершился success5/5 на точном f5edde8b36b68a4cb113546eb11abb393c62ea19. Source и повторная установка на отдельном Mac успешны. Повторный выпуск Mac не требуется.
+
+Feed commit01d410edbb91418868b2722397646f8dbf8e76f7 меняет только channels/mouse/macos-arm64.json. Его Git blob984bb92e9b219ee6510d1a6e5b87c4b1eb0565c4. Release ID477760481, draft=false. Все другие каналы сохранены.
+
+Свежие фактические36 наблюдений иконок в publisher также проверены независимо. Прямая замена имеет PID3843, Settings update PID5373. Обе регистрации status0. Source2540/run48726479158/1 и executionf5/run48727852990/1 различаются и закреплены в исходных receipts. Проверен тот же DMG136215193байта с SHA25687d2b94c28ca4392711fbf8283a5e03b8d633a78c8fa56ce32cb358887c6ad5b.
+
+Original publication artifact16494306580 имеет635974байта и SHA25668a4881bb3c551629ba49a38d85366dc3e1f7acfbe5864a026e2ad7958071cd9. Original website artifact16494116614 имеет55045байт и SHA256a19dfcfdfc401a9a44487f0df8a11fc8f1be0dd39b9ab21df02bbff707f11a4e. Оба ZIP скачаны полностью, размер, SHA и CRC прошли. Publication receipt SHA256e4cf52df02eebe05de46991c054a020abbf4d6b639440613d2a69adb9ae7d038 совпал с привязкой website report.
+
+Проверены страницы /, /ru/, /en/, каталог6.0.66 и ссылка скачивания. Файл https://mouse.black/downloads/Mouse-Browser-6.0.66-mac-arm64.dmg прошёл анонимную полную загрузку, HEAD и Range без перенаправления на другой origin. Размер и SHA совпали с проверенным источником. Первые три чтения сайта видели старый каталог при развёртывании, финальная повторная проверка успешна.
+
+Модуль обновления исходной6.0.65 проверен со свежими публичными feed и списком GitHub releases. Основной и резервный API дают available6.0.66 для6.0.65 и current6.0.66 для6.0.66. Эти четыре проверки логики используют реально полученные публичные метаданные. Физическое меню аккумулятора пользователя не наблюдалось. Подпись остаётся ad-hoc, нотарификации Apple нет.
+
+Оставшаяся работа относится к Windows. Source56a9815a34/run48725215842 остановился на retained637 при ожидании настоящего перетаскивания файла в заданную живую страницу. Исходные данные исследуются. Windows feed остаётся56. Новые R/P/Q/T должны сохранять уже опубликованный Mac66 blob984bb92e и Android68.
