@@ -182,7 +182,14 @@ class HomeController(private val activity: Activity, val state: HomeState) {
     // Presentation only: returning Home never navigates, replaces a session or writes a URL.
     var overviewVisible by mutableStateOf(state.current == null || state.current?.url == HomeUrls.START)
         private set
-    fun showOverview() {
+    // Navigation state only. The URL stays with the live window (including
+    // redirects) and never becomes a second persisted history entry.
+    var returnWindowId by mutableStateOf<String?>(null)
+        private set
+    fun showOverview(fromWindowCounter: Boolean = false) {
+        returnWindowId = state.current?.takeIf {
+            fromWindowCounter && !overviewVisible && it.url != HomeUrls.START && it.privateMode == state.privateMode
+        }?.id
         captureCurrentPreview()
         clearScrollPreviewWork()
         currentView?.cancelPageRefreshGesture()
@@ -198,6 +205,7 @@ class HomeController(private val activity: Activity, val state: HomeState) {
         refreshPreviewCards(force = true)
     }
     fun showCurrentPage() {
+        returnWindowId = null
         // A tap can arrive during that card's first load. Transfer its display
         // to the real view without stopping/reloading the selected document.
         cancelPreviewWork(stopLoading = renderingPreview?.id != state.activeWindowId); attemptedPreviews.clear()
@@ -836,6 +844,7 @@ class HomeController(private val activity: Activity, val state: HomeState) {
         val id = state.activeWindowId
         val oldUrl = state.current?.url
         state.updateWindow(id) { it.copy(url = url, title = "") }
+        returnWindowId = null
         overviewVisible = url == HomeUrls.START
         if (oldUrl != url) forgetImages(id)
         manifests.remove(id)
@@ -847,7 +856,7 @@ class HomeController(private val activity: Activity, val state: HomeState) {
         promotePreview(w, session, recordVisit = false)
         session.loadUri(url); activate()
     }
-    fun newWindow(privateMode: Boolean = state.privateMode) { if (!canAddWindow()) return; captureCurrentPreview(); cancelPreviewWork(); attemptedPreviews.clear(); state.newWindow(privateMode); overviewVisible = true; documentEpoch++; onPrivacyChanged?.invoke(); activate() }
+    fun newWindow(privateMode: Boolean = state.privateMode) { if (!canAddWindow()) return; captureCurrentPreview(); cancelPreviewWork(); attemptedPreviews.clear(); state.newWindow(privateMode); returnWindowId = null; overviewVisible = true; documentEpoch++; onPrivacyChanged?.invoke(); activate() }
     fun select(id: String) { captureCurrentPreview(); state.selectWindow(id); showCurrentPage(); documentEpoch++; onPrivacyChanged?.invoke(); activate() }
     /** Reveal the exact existing player. A stale source never creates or reloads a window. */
     fun openMediaSource(sourceId: String): Boolean {
@@ -864,6 +873,7 @@ class HomeController(private val activity: Activity, val state: HomeState) {
         state.selectRoom(id); showCurrentPage(); documentEpoch++; onPrivacyChanged?.invoke(); activate()
     }
     fun close(id: String) {
+        if (returnWindowId == id) returnWindowId = null
         if (renderingPreview?.id == id) cancelPreviewWork()
         sessions.remove(id)?.let(::closeSession); status.remove(id); manifests.remove(id); forgetImages(id)
         val wasPrivate = state.windows.any { it.id == id && it.privateMode }

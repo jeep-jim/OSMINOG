@@ -92,11 +92,11 @@ import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.isActive
 
-private fun homeAccent(background: String, dark: Boolean): Color = if (dark) Color(0xFFB8B8BB) else when (background) {
-    "sea" -> Color(0xFF3D606A)
-    "aurora" -> Color(0xFF465976)
-    "plain" -> Color(0xFF565967)
-    else -> Color(0xFF665D6A)
+private fun homeAccent(background: String, dark: Boolean): Color = when (background) {
+    "sea" -> if (dark) Color(0xFFADD1D8) else Color(0xFF3D606A)
+    "aurora" -> if (dark) Color(0xFFB5C9E8) else Color(0xFF465976)
+    "plain" -> if (dark) Color(0xFFB8B8BB) else Color(0xFF565967)
+    else -> if (dark) Color(0xFFD1C5DF) else Color(0xFF665D6A)
 }
 
 /** Owner's center reference: five tools, rooms, twelve window slots, bottom search. */
@@ -130,7 +130,7 @@ private fun homeAccent(background: String, dark: Boolean): Color = if (dark) Col
             }
             HeaderAction(s.text("Дом", "Home"), s.text("Дом — обзор окон", "Home — window overview"), "home_burrow", mutedInk = iconInk, isSelected = overview, labelAbove = true, docked = attachToRooms,
                 captionGapAdjustment = captionGapAdjustment,
-                onClick = { focus.clearFocus(); c.showOverview(); open(HomePanel.NONE) }) { HeaderBurrowIcon() }
+                onClick = { focus.clearFocus(); c.showOverview(); open(HomePanel.NONE) }) { BurrowIcon(tint = iconInk) }
             HeaderAction(s.text("Настройки", "Settings"), s.text("Настройки", "Settings"), "home_settings", mutedInk = iconInk, docked = attachToRooms, dockDrop = dockDrop,
                 onClick = { open(HomePanel.SETTINGS) }) {
                 Image(painterResource(R.drawable.home_settings_figma), null, Modifier.size(28.dp), colorFilter = ColorFilter.tint(iconInk))
@@ -141,12 +141,6 @@ private fun homeAccent(background: String, dark: Boolean): Color = if (dark) Col
             }
         }
     }
-}
-
-@Composable private fun HeaderBurrowIcon() {
-    // The original raster includes its border. A tint masks the arch and rim.
-    Image(painterResource(R.drawable.home_burrow_figma), null,
-        Modifier.size(36.dp, 26.dp).testTag("home_burrow_asset"), contentScale = ContentScale.Fit)
 }
 
 @Composable private fun RowScope.HeaderAction(label: String, description: String, tag: String, mutedInk: Color, enabled: Boolean = true,
@@ -208,7 +202,7 @@ private fun homeAccent(background: String, dark: Boolean): Color = if (dark) Col
         val left = maxWidth * (53f / 1080f)
         val right = maxWidth * (51f / 1080f)
         val capsuleWidth = maxWidth - left - right
-        val bridgeHeight = maxWidth / 1080f
+        val bridgeHeight = (maxWidth / 1080f).coerceAtLeast(with(density) { 1.toDp() })
         val capsuleHeight = (maxWidth * (120f / 1080f)).coerceAtLeast(48.dp)
             .coerceAtLeast((labelHeight + 16.dp) * 1.5f)
         val pillSize = capsuleHeight * (80f / 120f)
@@ -223,11 +217,8 @@ private fun homeAccent(background: String, dark: Boolean): Color = if (dark) Col
         LaunchedEffect(s.activeRoomId, maxWidth, fontScale, selectedLabel) { activeRoomRequester.bringIntoView() }
         Column(Modifier.fillMaxWidth().padding(start = left, end = right)) {
           Spacer(Modifier.fillMaxWidth().height(bridgeHeight).testTag("home_rooms_gradient").drawBehind {
-              val lineInk = if (dark) Color(0xFF525151) else mutedInk
-              val brush = Brush.horizontalGradient(0f to Color.White.copy(alpha = 0f),
-                  (if (dark) .45f else .447114885f) to lineInk,
-                  (if (dark) .55f else .548077345f) to lineInk,
-                  1f to Color.White.copy(alpha = 0f))
+              val edge = mutedInk.copy(alpha = 0f)
+              val brush = Brush.horizontalGradient(0f to edge, .45f to mutedInk, .55f to mutedInk, 1f to edge)
               drawLine(brush, Offset(size.height / 2, size.height / 2),
                   Offset(size.width - size.height / 2, size.height / 2),
                   strokeWidth = size.height, cap = StrokeCap.Round)
@@ -278,6 +269,8 @@ private fun homeAccent(background: String, dark: Boolean): Color = if (dark) Col
     }
 }
 
+private val roomHintHeight = 24.dp
+
 @Composable internal fun HomeOverview(activity: MainActivity, onAdd: () -> Unit, open: (HomePanel) -> Unit,
     headerDocked: Boolean = false) {
     val s = activity.home
@@ -292,10 +285,21 @@ private fun homeAccent(background: String, dark: Boolean): Color = if (dark) Col
             val topInset = if (headerDocked) maxWidth * (48f / 1080f) else gap
             val radius = maxWidth * (40f / 1080f)
             val tileWidth = (maxWidth - left - right - gap * 2) / 3
-            val tileHeight = ((maxHeight - topInset - gap * 3) / 4)
-                .coerceAtLeast(tileWidth * 1.10f).coerceAtMost(tileWidth * (350f / 300f))
+            // Use the same integer-pixel spacing as LazyVerticalGrid. The cards
+            // have a maximum aspect ratio, so tall screens have spare space
+            // below row four. Center the hints on the cards, not the viewport.
+            val density = LocalDensity.current
+            val gridHeightPx = constraints.maxHeight
+            val tileHeight = with(density) {
+                val available = gridHeightPx - topInset.roundToPx() - gap.roundToPx() * 3 - roomHintHeight.roundToPx()
+                (available / 4).toDp().coerceAtLeast(tileWidth * 1.10f).coerceAtMost(tileWidth * (350f / 300f))
+            }
+            val hintBand = with(density) {
+                val fourRows = tileHeight.roundToPx() * 4 + gap.roundToPx() * 3
+                (gridHeightPx - topInset.roundToPx() - fourRows).toDp().coerceAtLeast(roomHintHeight)
+            }
             if (s.privateMode) {
-                HomeRoomGrid(activity, s.visibleWindows, true, left, right, topInset, gap, tileHeight, radius, onAdd, open)
+                HomeRoomGrid(activity, s.visibleWindows, true, left, right, topInset, gap, tileHeight, hintBand, radius, onAdd, open)
             } else {
                 val activeIndex = s.rooms.indexOfFirst { it.id == s.activeRoomId }.coerceAtLeast(0)
                 val pager = rememberPagerState(initialPage = activeIndex, pageCount = { maxOf(5, s.rooms.size) })
@@ -321,16 +325,24 @@ private fun homeAccent(background: String, dark: Boolean): Color = if (dark) Col
                     val windows = room?.let { existing -> s.windows.filter { !it.privateMode && it.roomId == existing.id } }
                         ?: emptyList()
                     Box(Modifier.fillMaxSize().testTag("home_room_page_$index")) {
-                        HomeRoomGrid(activity, windows, index == activeIndex, left, right, topInset, gap, tileHeight, radius,
+                        HomeRoomGrid(activity, windows, index == activeIndex, left, right, topInset, gap, tileHeight, hintBand, radius,
                             onAdd = { if (selectHomeRoom(activity, index)) onAdd() },
                             open = { panel -> if (selectHomeRoom(activity, index)) open(panel) })
                     }
                 }
+                val arrowTop = with(density) {
+                    val middle = topInset.roundToPx() + 2 * tileHeight.roundToPx() + 1.5f * gap.roundToPx()
+                    val h = roomHintHeight.roundToPx()
+                    // A keyboard or landscape mode can leave fewer than two
+                    // rows visible. Keep the swipe hints within that viewport.
+                    val center = if (middle + h / 2f <= gridHeightPx - h) middle else gridHeightPx / 2f
+                    (center - h / 2f).coerceAtLeast(0f).toDp()
+                }
                 RoomArrow(previous = true, enabled = activeIndex > 0,
-                    modifier = Modifier.align(Alignment.CenterStart).offset(y = topInset / 2))
+                    modifier = Modifier.align(Alignment.TopStart).width(left).offset(y = arrowTop))
                 RoomArrow(previous = false,
                     enabled = activeIndex + 1 < s.rooms.size || (activeIndex < 4 && s.rooms.size < 5 && s.windows.size < 1000),
-                    modifier = Modifier.align(Alignment.CenterEnd).offset(y = topInset / 2))
+                    modifier = Modifier.align(Alignment.TopEnd).width(right).offset(y = arrowTop))
             }
         }
 
@@ -355,8 +367,8 @@ private fun Modifier.windowCard(radius: Dp, dark: Boolean, occupied: Boolean, ac
     return clip(shape).background(fill).border(if (active) 1.5.dp else 1.dp, outline, shape)
 }
 
-@Composable private fun HomeRoomGrid(activity: MainActivity, roomWindows: List<HomeWindow>, currentPage: Boolean,
-    left: Dp, right: Dp, topInset: Dp, gap: Dp, tileHeight: Dp, radius: Dp,
+@Composable private fun BoxScope.HomeRoomGrid(activity: MainActivity, roomWindows: List<HomeWindow>, currentPage: Boolean,
+    left: Dp, right: Dp, topInset: Dp, gap: Dp, tileHeight: Dp, hintBand: Dp, radius: Dp,
     onAdd: () -> Unit, open: (HomePanel) -> Unit) {
     val s = activity.home
     val layout = remember(roomWindows) { RoomWindowLayout.from(roomWindows) }
@@ -398,10 +410,9 @@ private fun Modifier.windowCard(radius: Dp, dark: Boolean, occupied: Boolean, ac
     // Android's normal touch target; narrow/keyboard layouts can scroll vertically.
     CompositionLocalProvider(LocalViewConfiguration provides viewportViewConfiguration) {
         LazyVerticalGrid(columns = GridCells.Fixed(3), state = gridState,
-            modifier = Modifier.fillMaxSize().padding(start = left, end = right, top = topInset).clipToBounds()
+            modifier = Modifier.fillMaxSize().padding(start = left, end = right, top = topInset, bottom = hintBand).clipToBounds()
                 .currentPageTag(currentPage, "home_grid_viewport"),
-            horizontalArrangement = Arrangement.spacedBy(gap), verticalArrangement = Arrangement.spacedBy(gap),
-            contentPadding = PaddingValues(bottom = 16.dp)) {
+            horizontalArrangement = Arrangement.spacedBy(gap), verticalArrangement = Arrangement.spacedBy(gap)) {
             items(RoomWindowLayout.CAPACITY, key = { index -> if (index == 0 && layout.showAddTile) "add"
                 else layout.tiles.getOrNull(index - if (layout.showAddTile) 1 else 0)?.id ?: "empty_$index" }) { index ->
                 CompositionLocalProvider(LocalViewConfiguration provides itemViewConfiguration) {
@@ -431,7 +442,6 @@ private fun Modifier.windowCard(radius: Dp, dark: Boolean, occupied: Boolean, ac
                 item(key = "overflow_hint", span = { GridItemSpan(3) }) {
                     Column(Modifier.fillMaxWidth().padding(vertical = 8.dp).testTag("home_overflow"),
                         horizontalAlignment = Alignment.CenterHorizontally) {
-                        Icon(Icons.Outlined.KeyboardArrowDown, null, Modifier.size(20.dp), tint = MaterialTheme.colorScheme.onSurfaceVariant)
                         Text(s.text("Остальные окна", "More windows"), fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
                 }
@@ -442,6 +452,18 @@ private fun Modifier.windowCard(radius: Dp, dark: Boolean, occupied: Boolean, ac
                     }
                 }
             }
+        }
+    }
+    // The hint lives in the gap below the viewport. A full, stationary page
+    // gets a muted chevron like a boundary room; reaching the end hides it.
+    val moreBelow = gridState.canScrollForward
+    val fullPage = layout.tiles.size == RoomWindowLayout.CAPACITY && layout.overflow.isEmpty()
+    if (moreBelow || (fullPage && !gridState.canScrollBackward)) {
+        Box(Modifier.align(Alignment.BottomCenter).height(hintBand), contentAlignment = Alignment.Center) {
+            val ink = homeAccent(if (s.privateMode) "plain" else s.background, dark)
+            Icon(Icons.Outlined.KeyboardArrowDown, null,
+                Modifier.size(roomHintHeight).currentPageTag(currentPage, "home_room_down"),
+                tint = if (moreBelow) ink else ink.copy(alpha = .45f))
         }
     }
 }
@@ -464,11 +486,11 @@ private fun selectHomeRoom(activity: MainActivity, index: Int): Boolean {
 
 @Composable private fun RoomArrow(previous: Boolean, enabled: Boolean, modifier: Modifier) {
     // A visual hint, not a control: no click handler, touch target or button role.
-    Box(modifier.size(24.dp, 48.dp).testTag(if (previous) "home_room_previous" else "home_room_next"),
+    Box(modifier.height(roomHintHeight).testTag(if (previous) "home_room_previous" else "home_room_next"),
         contentAlignment = Alignment.Center) {
         Image(painterResource(if (previous) R.drawable.home_chevron_left_figma else R.drawable.home_chevron_right_figma), null,
-            Modifier.size(17.dp), alpha = if (enabled) .75f else .18f,
-            colorFilter = ColorFilter.tint(MaterialTheme.colorScheme.onSurfaceVariant))
+            Modifier.requiredSize(22.dp), alpha = if (enabled) 1f else .3f,
+            colorFilter = ColorFilter.tint(MaterialTheme.colorScheme.onSurface))
     }
 }
 
@@ -519,7 +541,13 @@ private fun selectHomeRoom(activity: MainActivity, index: Int): Boolean {
     glassFrame: PageGlass? = null, onBoundsChanged: (Rect) -> Unit = {}, suggestionsEnabled: Boolean = true,
     onEditingChanged: (Boolean) -> Unit = {}) {
     val s = activity.home; val c = activity.controller; val page = s.current
-    var editor by remember(s.profileKey, page?.id) { mutableStateOf(TextFieldValue()) }
+    val returnPage = page?.takeIf { overview && c.returnWindowId == it.id &&
+        it.privateMode == s.privateMode && (it.privateMode || it.roomId == s.activeRoomId) &&
+        it.url != HomeUrls.START }
+    val returnUrl = remember(returnPage?.url) {
+        returnPage?.url?.let { if (HomeUrls.safeToRemember(it)) it else HomeUrls.origin(it).orEmpty() }.orEmpty()
+    }
+    var editor by remember(s.profileKey, page?.id) { mutableStateOf(TextFieldValue(returnUrl)) }
     var userEdited by remember(s.profileKey, page?.id) { mutableStateOf(false) }
     var resumeAfterProvider by remember(s.profileKey, page?.id) { mutableStateOf(false) }
     var preserveEditorOnNextFocus by remember(s.profileKey, page?.id) { mutableStateOf(false) }
@@ -540,10 +568,11 @@ private fun selectHomeRoom(activity: MainActivity, index: Int): Boolean {
     val editingInk = if (overview) MaterialTheme.colorScheme.primary else ink
     val engines = SearchEngines.choices(s.ru)
     val providerName = engines.firstOrNull { it.first == s.searchEngine }?.second ?: "Google"
-    LaunchedEffect(page?.id, page?.url, overview, focused, s.profileKey) {
+    LaunchedEffect(page?.id, page?.url, overview, focused, s.profileKey, returnUrl) {
         if (!focused && !resumeAfterProvider) {
-            val text = if (overview) "" else page?.url?.takeUnless { it == HomeUrls.START }?.let { HomeUrls.host(it) }.orEmpty()
-            editor = TextFieldValue(text, TextRange(text.length)); userEdited = false
+            val text = if (overview) returnUrl else page?.url?.takeUnless { it == HomeUrls.START }?.let { HomeUrls.host(it) }.orEmpty()
+            // Keep the origin in view for long links, never the tail of a query.
+            editor = TextFieldValue(text, TextRange(if (overview) 0 else text.length)); userEdited = false
         }
     }
     LaunchedEffect(page?.id, s.privateMode) {
@@ -564,7 +593,17 @@ private fun selectHomeRoom(activity: MainActivity, index: Int): Boolean {
             requester.requestFocus(); keyboard?.show()
         }
     }
+    fun returnToPage() {
+        if (returnPage == null || !c.overviewVisible || c.returnWindowId != returnPage.id ||
+            s.activeWindowId != returnPage.id || s.privateMode != returnPage.privateMode) return
+        focus.clearFocus(); keyboard?.hide()
+        c.showCurrentPage()
+    }
     fun submit(text: String = editor.text) {
+        if (returnPage != null && text == returnUrl) {
+            returnToPage()
+            return
+        }
         userEdited = false
         c.open(text, newWindow = overview && page?.url != HomeUrls.START)
         focus.clearFocus(); keyboard?.hide()
@@ -591,7 +630,7 @@ private fun selectHomeRoom(activity: MainActivity, index: Int): Boolean {
             onBoundsChanged(Rect(r.left.roundToInt(), r.top.roundToInt(), r.right.roundToInt(), r.bottom.roundToInt()))
         }.padding(start = left, end = right, top = verticalPadding, bottom = verticalPadding),
         verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        if (overview && !focused) {
+        val privateToggle: @Composable () -> Unit = {
             IconButton(onClick = {
                 c.captureCurrentPreview()
                 if (s.privateMode) privateBeforeNormal = s.activeWindowId else normalBeforePrivate = s.activeWindowId
@@ -606,6 +645,16 @@ private fun selectHomeRoom(activity: MainActivity, index: Int): Boolean {
                 Image(painterResource(R.drawable.home_private_glasses_figma), s.text(if (s.privateMode) "Вернуться к обычным окнам" else "Открыть инкогнито",
                     if (s.privateMode) "Return to normal windows" else "Open incognito"), Modifier.size(29.dp, 11.dp), contentScale = ContentScale.Fit)
             }
+        }
+        val returning = returnPage != null && !focused
+        val backLabel = s.text("Вернуться на страницу", "Return to page")
+        if (returning) {
+            IconButton({ returnToPage() }, Modifier.size(48.dp).clip(CircleShape)
+                .homeBarMaterial(true, backdrop, 24.dp).testTag("home_return_to_page")) {
+                Icon(Icons.AutoMirrored.Outlined.ArrowBack, backLabel, Modifier.size(24.dp), tint = ink)
+            }
+        } else if (overview && !focused) {
+            privateToggle()
         } else if (!overview && !focused) {
             IconButton({ open(HomePanel.MENU) }, circle.testTag("home_page_menu")) {
                 Icon(Icons.Outlined.Tune, s.text("Настройки страницы", "Page settings"), Modifier.size(24.dp), tint = ink)
@@ -616,7 +665,12 @@ private fun selectHomeRoom(activity: MainActivity, index: Int): Boolean {
             .then(if (overview) Modifier.homeMaterialGlass(radius) else Modifier.background(controlFill))
             .then(if (focused) Modifier.border(1.dp, editingInk.copy(alpha = .7f), shape) else Modifier)
             .testTag("home_glass_backdrop"), verticalAlignment = Alignment.CenterVertically) {
-            if (overview || focused) {
+            if (returning) {
+                IconButton({ returnToPage() }, Modifier.size(48.dp).testTag("home_return_favicon")
+                    .semantics { contentDescription = backLabel }) {
+                    SiteIcon(activity, page?.url.orEmpty(), Modifier.size(21.dp), tint = ink)
+                }
+            } else if (overview || focused) {
                     IconButton({ resumeAfterProvider = focused; open(HomePanel.SEARCH) }, Modifier.size(48.dp).testTag("home_search_provider")) {
                         SearchEngineIcon(s.searchEngine, providerName, Modifier.size(24.dp))
                     }
@@ -629,8 +683,8 @@ private fun selectHomeRoom(activity: MainActivity, index: Int): Boolean {
             }, Modifier.weight(1f).fillMaxHeight().testTag("home_address")
                 .focusRequester(requester).onFocusChanged {
                     if (it.isFocused && !focused) {
-                        if (!overview && !preserveEditorOnNextFocus) {
-                            val url = page?.url.orEmpty()
+                        if ((!overview || returnPage != null) && !preserveEditorOnNextFocus) {
+                            val url = if (overview) returnUrl else page?.url.orEmpty()
                             editor = TextFieldValue(url, TextRange(0, url.length))
                         }
                         preserveEditorOnNextFocus = false
@@ -657,10 +711,12 @@ private fun selectHomeRoom(activity: MainActivity, index: Int): Boolean {
             .then(if (overview) Modifier.homeMaterialGlass(24.dp) else Modifier.background(controlFill))
             .testTag("home_close_search")) {
             Icon(Icons.Outlined.Close, s.text("Закрыть поиск", "Close search"), Modifier.size(22.dp), tint = ink)
+        } else if (returning) {
+            privateToggle()
         } else if (!overview) {
             val count by remember(s) { derivedStateOf { s.visibleWindows.size } }
             val description = s.text("Дом, окон: $count", "Home, windows: $count")
-            IconButton({ c.showOverview(); open(HomePanel.NONE) }, circle.testTag("home_windows")
+            IconButton({ c.showOverview(fromWindowCounter = true); open(HomePanel.NONE) }, circle.testTag("home_windows")
                 .semantics { contentDescription = description }) {
                 Box(Modifier.height(23.dp).widthIn(min = 23.dp).border(1.7.dp, ink, RoundedCornerShape(6.dp))
                     .padding(horizontal = 4.dp), contentAlignment = Alignment.Center) {

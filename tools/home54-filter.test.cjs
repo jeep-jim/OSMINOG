@@ -40,7 +40,9 @@ test('filter runs in the background only and site content cannot enter private p
  const manifest=JSON.parse(fs.readFileSync(path.join(dir,'manifest.json')));assert.equal(manifest.incognito,'spanning');
  assert.ok(manifest.permissions.includes('nativeMessaging'));
  assert.ok(!manifest.permissions.includes('nativeMessagingFromContent'));
- assert.equal(manifest.content_scripts,undefined);
+ assert.deepEqual(manifest.content_scripts.map(entry=>entry.js),[['page-theme-contracts.js']]);
+ const theme=fs.readFileSync(path.join(dir,'page-theme-contracts.js'),'utf8');
+ assert.doesNotMatch(theme,/\b(browser|chrome|fetch|XMLHttpRequest|WebSocket|connectNative|postMessage|localStorage|sessionStorage|cookie|indexedDB|textContent|innerHTML|outerHTML)\b/);
  assert.deepEqual(manifest.background.scripts,['matcher.js','adapter.js','background.js']);
  assert.ok(!manifest.externally_connectable);
  const insets=fs.readFileSync(path.join(dir,'page-insets.js'),'utf8');

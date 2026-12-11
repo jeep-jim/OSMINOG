@@ -285,6 +285,24 @@ class HomeSimplify64NativeTest {
             assertNull("No sixth room control", find("home_room_5"))
             record("home-primary-actions")
             capture("home-light")
+            val rowTwo = node("home_grid_slot_3").visibleBounds
+            val rowThree = node("home_grid_slot_6").visibleBounds
+            val rowFour = node("home_grid_slot_11").visibleBounds
+            val gapCenter = (rowTwo.bottom + rowThree.top) / 2
+            val leftHint = node("home_room_previous").visibleBounds
+            val rightHint = node("home_room_next").visibleBounds
+            val downHint = node("home_room_down").visibleBounds
+            val barTop = node("home_address_bar").visibleBounds.top
+            assertTrue("Both room hints centered in the gap between rows 2 and 3",
+                listOf(leftHint, rightHint).all { kotlin.math.abs(it.centerY() - gapCenter) <= 2 })
+            assertTrue("Down hint remains visible above search and below the cards",
+                downHint.top >= rowFour.bottom && downHint.bottom <= barTop)
+            proof.put("navigationHints", JSONObject().put("centerY", gapCenter)
+                .put("left", rect(leftHint)).put("right", rect(rightHint)).put("down", rect(downHint))
+                .put("rowFourBottom", rowFour.bottom).put("searchTop", barTop)
+                .put("rim", rect(node("home_burrow_asset").visibleBounds))
+                .put("bridge", rect(node("home_rooms_gradient").visibleBounds))
+                .put("flash", rect(node("home_quick_flash_icon").visibleBounds)))
 
             val pager = node("home_rooms_pager").visibleBounds
             assertTrue(device.swipe(pager.left + pager.width() * 4 / 5, pager.centerY(),
@@ -467,9 +485,21 @@ class HomeSimplify64NativeTest {
                         displayedView.session === displayedSession
                 }
             }
+            val originalAddress = pages.url("normal-0")
+            await("The window counter keeps the current site's full URL in Home") {
+                find("home_address")?.text == originalAddress
+            }
+            val resumeArrow = node("home_return_to_page").visibleBounds
+            val resumeIcon = node("home_return_favicon").visibleBounds
+            val resumeAddress = node("home_address").visibleBounds
+            val privateButton = node("home_private_toggle").visibleBounds
+            assertTrue("Return, favicon, URL and incognito have independent targets",
+                resumeArrow.right <= resumeIcon.left && resumeIcon.right <= resumeAddress.left &&
+                    resumeAddress.right <= privateButton.left)
             click("home_quick_theme")
             await("Light action switches back globally") { onMain { activity.home.theme == "light" } }
-            onMain { activity.controller.select(firstWindow) }
+            click("home_return_to_page")
+            node("home_page_menu")
             await("Existing page follows the light theme without losing its URL") {
                 val light = pages.report("normal-0")
                 light != null && !light.optBoolean("darkQuery", true) && light.optBoolean("authorStylesIntact") &&
@@ -485,6 +515,15 @@ class HomeSimplify64NativeTest {
                 .put("sameSession", true).put("sameDocument", true).put("nativeLightQuery", true)
                 .put("hiddenPageInputDisabled", true))
             capturePage("page-light")
+            click("home_windows"); click("home_return_favicon")
+            await("The favicon also restores the same open document without reloading") {
+                onMain { activity.controller.visibleBrowserView() === displayedView &&
+                    activity.controller.activeSession === displayedSession && activity.home.activeWindowId == firstWindow } &&
+                    pages.report("normal-0")?.optString("documentId") == darkDocument && find("home_windows") != null
+            }
+            proof.put("quickReturn", JSONObject().put("arrow", rect(resumeArrow)).put("favicon", rect(resumeIcon))
+                .put("address", rect(resumeAddress)).put("private", rect(privateButton)).put("fullUrl", true)
+                .put("sameSession", true).put("sameDocument", true))
 
             click("home_windows"); click("home_private_toggle")
             await("Private mode opens through the shared Home control") { onMain { activity.home.privateMode } }
@@ -521,6 +560,8 @@ class HomeSimplify64NativeTest {
             val mascot = node("home_private_mascot").visibleBounds
             val search = node("home_address").visibleBounds
             node("home_private_toggle")
+            assertNull("No regular URL shortcut in private mode", find("home_return_to_page"))
+            assertNull("No regular favicon in private mode", find("home_return_favicon"))
             assertTrue("Private start artwork is above the search field", mascot.bottom <= search.top)
             assertNull("A single empty private window has no tile grid", find("home_grid_viewport"))
             proof.put("privateStart", JSONObject().put("mascotBounds", rect(mascot)).put("searchBounds", rect(search)))

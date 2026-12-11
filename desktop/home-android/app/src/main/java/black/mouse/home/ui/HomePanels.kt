@@ -416,7 +416,7 @@ import org.mozilla.geckoview.GeckoSession
     val s = activity.home; val c = activity.controller
     var excluded by remember(s.profileKey, url) { mutableStateOf(c.filter.isSiteExcluded(url)) }
     var applying by remember(s.profileKey, url) { mutableStateOf(false) }
-    ToggleRow(s.text("Блокировать рекламу на сайте", "Block ads on this site"),
+    ToggleRow(s.text("Блокировать рекламные трекеры", "Block ad trackers"),
         s.blockAds && !excluded, tag, enabled = s.blockAds && !applying) { enabled ->
         val profile = s.profileKey
         val window = s.activeWindowId

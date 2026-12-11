@@ -7,8 +7,11 @@ import androidx.compose.material3.Typography
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.ColorFilter
+import androidx.compose.ui.graphics.ColorMatrix
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.ExperimentalTextApi
 import androidx.compose.ui.text.font.Font
@@ -65,12 +68,24 @@ private val Dark = darkColorScheme(primary = Color(0xFFD0C9EB), onPrimary = Colo
     }
 }
 
-/** Original owner Figma node 833:1153; preserve its aspect, stroke and gradient in every theme. */
-@Composable fun BurrowIcon(modifier: Modifier = Modifier) {
+/** Figma node 833:1153 has an opaque #AFA4AE rim and a shaded interior.
+ * Use the red channel as a ramp ending at the exact icon color. A flat tint
+ * would also paint the inside of the arch, losing its depth. */
+@Composable fun BurrowIcon(modifier: Modifier = Modifier, tint: Color = MaterialTheme.colorScheme.onSurfaceVariant) {
+    val filter = remember(tint) {
+        val scale = 255f / 175f
+        ColorFilter.colorMatrix(ColorMatrix(floatArrayOf(
+            tint.red * scale, 0f, 0f, 0f, 0f,
+            tint.green * scale, 0f, 0f, 0f, 0f,
+            tint.blue * scale, 0f, 0f, 0f, 0f,
+            0f, 0f, 0f, 1f, 0f
+        )))
+    }
     androidx.compose.foundation.Image(
         painter = androidx.compose.ui.res.painterResource(black.mouse.home.R.drawable.home_burrow_figma),
         contentDescription = null,
         modifier = modifier.size(36.dp, 26.dp).testTag("home_burrow_asset"),
+        colorFilter = filter,
         contentScale = androidx.compose.ui.layout.ContentScale.Fit
     )
 }
