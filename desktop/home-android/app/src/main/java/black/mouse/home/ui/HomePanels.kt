@@ -131,7 +131,7 @@ import org.mozilla.geckoview.GeckoSession
     }
 }
 
-@Composable internal fun ProtectionPanel(activity: MainActivity) {
+@Composable internal fun ProtectionPanel(activity: MainActivity, openReference: (String) -> Unit) {
     val s = activity.home
     val currentUrl = s.current?.url.orEmpty()
     Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState())) {
@@ -151,6 +151,49 @@ import org.mozilla.geckoview.GeckoSession
         if (s.privateMode) Text(s.text("Общие настройки защиты меняются в обычном окне.",
             "Change global protection settings in a normal window."), Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
             style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        ProtectionExplanation(activity, openReference)
+    }
+}
+
+@Composable private fun ProtectionExplanation(activity: MainActivity, openReference: (String) -> Unit) {
+    val s = activity.home
+    var expanded by remember { mutableStateOf(false) }
+    TextButton(onClick = { expanded = !expanded }, modifier = Modifier.fillMaxWidth()
+        .testTag("filter_how_it_works").semantics {
+            stateDescription = if (expanded) s.text("Развёрнуто", "Expanded") else s.text("Свёрнуто", "Collapsed")
+        }) {
+        Text(s.text("Как устроено", "How it works"), Modifier.weight(1f))
+        Icon(if (expanded) Icons.Outlined.ExpandLess else Icons.Outlined.ExpandMore, null)
+    }
+    if (expanded) Column(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 4.dp)
+        .testTag("filter_how_it_works_details")) {
+        Text(s.text(
+            "Mouse проверяет сетевые запросы на устройстве по поддерживаемым правилам EasyList и RU AdList. Совпавшие запросы отменяются. Это может затронуть рекламу и трекеры, в том числе на самом сайте.\n\n" +
+                "На YouTube в Android применяется дополнительная обработка: Mouse удаляет распознанные рекламные записи из локально полученных данных плеера и ленты. Если рекламный Shorts уже показан и рядом есть следующий ролик, Mouse может прокрутить к нему. Поэтому полученные данные и то, что ты видишь на странице, могут изменяться.\n\n" +
+                "Фильтрация выполняется в Mouse и не меняет исходные файлы на серверах сайтов. Эти фильтры не обходят DRM или платный доступ и не предоставляют подписку YouTube Premium.\n\n" +
+                "Защиту можно выключить полностью или для отдельного сайта. Она не гарантирует удаление всей рекламы и может нарушить работу страницы. После изменения настройки при необходимости обнови страницу.\n\n" +
+                "YouTube указывает, что блокировка рекламы нарушает его Условия использования, и может ограничивать воспроизведение при включённом блокировщике.\n\n" +
+                "Списки фильтров распространяются с указанием авторов: EasyList — CC BY-SA 3.0, RU AdList — CC BY 3.0. Исходные уведомления и тексты лицензий включены в приложение.",
+            "Mouse checks network requests on your device against supported rules from EasyList and RU AdList. Matching requests are cancelled. This can affect ads and trackers, including requests to the website itself.\n\n" +
+                "On YouTube, Mouse for Android also removes recognized advertising entries from locally received player and feed data. If an advertising Short is already visible and a next video is available, Mouse may scroll to it. This can change the received data and what you see on the page.\n\n" +
+                "Filtering takes place in Mouse and does not change the original files on websites' servers. These filters do not bypass DRM or paid access and do not provide a YouTube Premium subscription.\n\n" +
+                "You can turn protection off completely or for an individual site. It does not guarantee removal of every ad and may affect how a page works. Reload the page after changing the setting if needed.\n\n" +
+                "YouTube states that ad blocking violates its Terms of Service and may restrict playback while an ad blocker is enabled.\n\n" +
+                "Filter lists are distributed with attribution: EasyList under CC BY-SA 3.0, and RU AdList under CC BY 3.0. Original notices and license texts are included in the app."),
+            style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        val references = listOf(
+            s.text("Правила YouTube о блокировке рекламы", "YouTube's guidance on ad blocking") to "https://support.google.com/youtube/answer/14129599",
+            s.text("Условия использования YouTube", "YouTube Terms of Service") to "https://www.youtube.com/static?template=terms",
+            s.text("Лицензия EasyList — CC BY-SA 3.0", "EasyList license — CC BY-SA 3.0") to "https://creativecommons.org/licenses/by-sa/3.0/",
+            s.text("Лицензия RU AdList — CC BY 3.0", "RU AdList license — CC BY 3.0") to "https://creativecommons.org/licenses/by/3.0/"
+        )
+        references.forEachIndexed { index, (label, url) ->
+            TextButton(onClick = { openReference(url) }, modifier = Modifier.fillMaxWidth()
+                .testTag("filter_reference_$index")) {
+                Text(label, Modifier.weight(1f))
+                Icon(Icons.Outlined.OpenInNew, s.text("Открыть в новом окне", "Open in a new window"), Modifier.size(18.dp))
+            }
+        }
     }
 }
 
@@ -467,7 +510,7 @@ import org.mozilla.geckoview.GeckoSession
                 "Protection is off on this site: it is excluded.")
             else -> c.filter.status()
         }, color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 12.sp)
-        if (!globalEnabled) MenuAction(Icons.Outlined.Shield, s.text("Настройки защиты", "Protection settings"),
+        MenuAction(Icons.Outlined.Shield, s.text("Настройки защиты", "Protection settings"),
             "site_protection_settings", openProtection)
         if (!s.privateMode) MenuAction(Icons.Outlined.BookmarkAdd, s.text("В избранное", "Add bookmark"), "add_bookmark") { s.current?.let { s.bookmark(it.url, it.title.ifBlank { HomeUrls.host(it.url) }) }; done() }
     }

@@ -222,7 +222,10 @@ enum class HomePanel { NONE, MENU, ROOMS, WINDOWS, OVERFLOW, SETTINGS, BOOKMARKS
                             HomePanel.MENU -> MenuPanel(activity) { openPanel(it, nested = true) }
                             HomePanel.SETTINGS -> SettingsPanel(activity) { openPanel(it, nested = true) }
                             HomePanel.SEARCH -> SearchEnginesPanel(activity) { backPanel() }
-                            HomePanel.PROTECTION -> ProtectionPanel(activity)
+                            HomePanel.PROTECTION -> ProtectionPanel(activity) { url ->
+                                closePanel()
+                                controller.open(url, newWindow = true)
+                            }
                             HomePanel.BACKGROUND_AUDIO -> BackgroundAudioPanel(activity)
                             HomePanel.SAVED -> SavedPanel(activity) { openPanel(it, nested = true) }
                             HomePanel.UPDATES -> UpdatesPanel(activity)
