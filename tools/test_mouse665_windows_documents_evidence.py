@@ -55,6 +55,26 @@ def drop_case(name='portrait.heic', surface='guest'):
 
 
 class DocumentsEvidence(unittest.TestCase):
+    def test_explorer_selection_is_scoped_confirmed_and_bounded_before_input(self):
+        driver = Path(__file__).with_name('mouse665-windows-document-drop.ps1').read_text(encoding='utf-8')
+        ordered = [
+            '[Mouse65ExplorerInput]::Select($filePath)', '$selectionEnd=$driverClock.ElapsedMilliseconds+12000',
+            '$existing -contains $hwndValue', 'SamePath ([string]$folder.Self.Path) $item.DirectoryName',
+            'SamePath $explorerPath $expectedExplorer', '$ownedExplorer=$handle',
+            'SamePath ([string]$entry.Path) $filePath', 'Unexpected initial Explorer selection',
+            'if ($initial.Count -eq 0)', '$view.SelectItem($entry,25)',
+            '$selectionBudget=$selectionEnd-$driverClock.ElapsedMilliseconds',
+            'SamePath ([string]$selected.Item(0).Path) $filePath', "'one selected owned file' $selectionBudget",
+            '$receipt.selection.confirmed=$true', 'selected native Explorer file rectangle',
+            'Explorer view changed before input', 'Explorer selection changed before input',
+            '$beforeInputRemaining -gt 6000', '::Button($true)',
+        ]
+        pos = 0
+        for statement in ordered:
+            pos = driver.index(statement, pos) + len(statement)
+        self.assertEqual(driver.count('.SelectItem('), 1)
+        self.assertEqual(driver.count('::Button($true)'), 1)
+
     def test_explorer_hashes_the_same_literal_file_before_and_after_the_drag(self):
         env = {'PSModulePath': 'pwsh', 'pSmOdUlEpAtH': 'pwsh', 'PATH': 'keep', 'CI': 'true'}
         self.assertEqual(R.document_environment(env), {'PATH': 'keep', 'CI': 'true'})

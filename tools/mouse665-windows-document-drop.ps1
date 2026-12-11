@@ -125,21 +125,49 @@ public static class Mouse65ExplorerInput {
   $shell=New-Object -ComObject Shell.Application
   $existing=@($shell.Windows() | ForEach-Object { [long]$_.HWND })
   [Mouse65ExplorerInput]::Select($filePath)
+  # Folder navigation and selection complete separately. Never act on a
+  # pre-existing view or mistake the Shell32 return value for a selection.
+  $selectionEnd=$driverClock.ElapsedMilliseconds+12000
+  $receipt.selection=[ordered]@{folderSeen=$false;requestIssued=$false;confirmed=$false}
   $explorer=Wait-Observed {
     foreach ($window in @($shell.Windows())) {
-      try { if ((SamePath ([string]$window.Document.Folder.Self.Path) $item.DirectoryName)) {
-        $selected=$window.Document.SelectedItems()
-        if ($selected.Count -eq 1 -and (SamePath ([string]$selected.Item(0).Path) $filePath)) { return $window }
-      }} catch { }
+      try {
+        $hwndValue=[long]$window.HWND
+        if ($hwndValue -eq 0 -or $existing -contains $hwndValue -or $window.Busy) { continue }
+        $folder=$window.Document.Folder
+        if (-not (SamePath ([string]$folder.Self.Path) $item.DirectoryName)) { continue }
+        $receipt.selection.folderSeen=$true
+        $entry=$folder.ParseName($item.Name)
+        if ($null -ne $entry -and (SamePath ([string]$entry.Path) $filePath)) { return $window }
+      } catch { $receipt.selection.lastHResult=$_.Exception.HResult }
     }
     return $null
-  } 'one selected owned file'
+  } 'new Explorer view of the owned folder and file'
   $handle=[IntPtr]([long]$explorer.HWND)
   Require ($existing -notcontains $handle.ToInt64()) 'Refusing to move or close a pre-existing Explorer window'
   $explorerPid=[Mouse65ExplorerInput]::Pid($handle);$explorerPath=[Mouse65ExplorerInput]::Executable($explorerPid)
   $expectedExplorer=Join-Path ([Environment]::GetFolderPath([Environment+SpecialFolder]::Windows)) 'explorer.exe'
   Require ((SamePath $explorerPath $expectedExplorer) -and $explorerPid -ne $TargetPid) 'Selected folder is not the actual system Explorer process'
   $ownedExplorer=$handle
+  $view=$explorer.Document
+  Require (SamePath ([string]$view.Folder.Self.Path) $item.DirectoryName) 'Explorer navigated away from the fixture'
+  $entry=$view.Folder.ParseName($item.Name)
+  Require ($null -ne $entry -and (SamePath ([string]$entry.Path) $filePath)) 'Explorer item is not the owned file'
+  $initial=$view.SelectedItems()
+  Require ($null -ne $initial -and ($initial.Count -eq 0 -or ($initial.Count -eq 1 -and (SamePath ([string]$initial.Item(0).Path) $filePath)))) 'Unexpected initial Explorer selection'
+  if ($initial.Count -eq 0) {
+    # Select, ensure visible and focus. No synthetic drop or second drag.
+    $receipt.selection.requestIssued=$true
+    $null=$view.SelectItem($entry,25)
+  }
+  $selectionBudget=$selectionEnd-$driverClock.ElapsedMilliseconds
+  Require ($selectionBudget -gt 0) 'Explorer selection observation budget expired'
+  $null=Wait-Observed {
+    if ([long]$explorer.HWND -ne $handle.ToInt64() -or -not (SamePath ([string]$explorer.Document.Folder.Self.Path) $item.DirectoryName)) { return $false }
+    $selected=$explorer.Document.SelectedItems()
+    return ($selected.Count -eq 1 -and (SamePath ([string]$selected.Item(0).Path) $filePath))
+  } 'one selected owned file' $selectionBudget
+  $receipt.selection.confirmed=$true
   $width=[Math]::Min(560,[int][Math]::Floor($work.Width*0.45));$height=[Math]::Min(760,$work.Height)
   $left=if($TargetX -ge $work.X+$work.Width/2){$work.X}else{$work.X+$work.Width-$width}
   Require ([Mouse65ExplorerInput]::SetWindowPos($handle,[IntPtr]::Zero,[int]$left,$work.Y,[int]$width,[int]$height,0x0044)) 'Cannot position owned Explorer'
@@ -159,6 +187,7 @@ public static class Mouse65ExplorerInput {
     if ($matchingItems.Count -eq 1) { return $matchingItems[0] };return $null
   } 'selected native Explorer file rectangle'
   $selected=$explorer.Document.SelectedItems()
+  Require ([long]$explorer.HWND -eq $handle.ToInt64() -and [Mouse65ExplorerInput]::Pid($handle) -eq $explorerPid -and (SamePath ([string]$explorer.Document.Folder.Self.Path) $item.DirectoryName)) 'Explorer view changed before input'
   Require ($selected.Count -eq 1 -and (SamePath ([string]$selected.Item(0).Path) $filePath)) 'Explorer selection changed before input'
   $bounds=$element.Current.BoundingRectangle;$windowBounds=[Mouse65ExplorerInput]::Bounds($handle)
   $fromX=[int][Math]::Floor($bounds.X+$bounds.Width/2);$fromY=[int][Math]::Floor($bounds.Y+$bounds.Height/2)

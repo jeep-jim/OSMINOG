@@ -96,3 +96,18 @@ for(const platform of ['darwin','win32'])test('shipped '+platform+' controls and
  assert.deepEqual(f.document.querySelectorAll('[data-tone-field]'),liveControls);assert.deepEqual(A.read(f.storage),f.m.appearance);assert.deepEqual(f.errors,[]);
  const saved=f.storage.getItem(A.KEY);f.m.privateMode=true;await f.setTheme('glass');f.edit('quick','white-temperature','45');assert.equal(A.toneSettings(f.m.appearance,'glass').whiteTemperature,45);assert.equal(f.storage.getItem(A.KEY),saved);
 });
+
+test('new-tab labels and cards use neutral ink while shell and glass tones remain adjustable',()=>{
+ const css=fs.readFileSync(require.resolve('./mouse/appearance.css'),'utf8');
+ const start=fs.readFileSync(require.resolve('./mouse/start.css'),'utf8');
+ const local=theme=>css.split(':root[data-theme='+theme+'] :is(.home-page,.home-dialog,.home-search-engine-dialog){')[1]?.split('}')[0];
+ assert.equal(local('light'),'--text:'+A.blackColor(A.DEFAULTS));
+ assert.equal(local('dark'),'--text-primary:'+A.whiteColor(A.DEFAULTS)+';--text:var(--text-primary)');
+ assert.doesNotMatch(css,/\.home-page\s*\{[^}]*--home-ink:/);
+ assert.match(start,/\.home-page\{--home-ink:#fff;/);
+ assert.match(start,/\.home-page\[data-background=plain\]\{--home-ink:var\(--text\)/);
+ assert.match(start,/\.favorite-open\{[^}]*color:var\(--home-ink\)/);
+ assert.match(start,/\.recent-open \.home-site-label,\.home-page \.home-open-tab-copy strong\{[^}]*color:var\(--text\)/);
+ assert.match(start,/\.home-search input\{[^}]*color:#334155/);
+ assert.match(start,/\.home-search input::placeholder\{color:#687483/);
+});
