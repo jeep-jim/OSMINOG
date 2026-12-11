@@ -2,6 +2,7 @@
 import argparse
 import hashlib
 import json
+import math
 from pathlib import Path
 import re
 
@@ -24,7 +25,8 @@ def compare(reference, actual, size):
     # Compare the actual black head geometry. A generic monochrome document
     # cannot pass by sharing a white background; the old coloured logo cannot
     # pass by merely having an opaque image. Exclude the system's outer shadow.
-    overlap = union = ref_black = actual_black = colored = samples = 0
+    ref_mask, actual_mask = set(), set()
+    colored = samples = 0
     for y in range(size):
         for x in range(size):
             if not (.13 * size <= x <= .87 * size and .13 * size <= y <= .87 * size):
@@ -33,15 +35,48 @@ def compare(reference, actual, size):
             r, a = reference[i:i+4], actual[i:i+4]
             rb = r[3] >= 128 and max(r[:3]) < 96
             ab = a[3] >= 128 and max(a[:3]) < 96
-            ref_black += rb; actual_black += ab; overlap += rb and ab; union += rb or ab
+            if rb:
+                ref_mask.add((x, y))
+            if ab:
+                actual_mask.add((x, y))
             colored += a[3] >= 128 and max(a[:3]) - min(a[:3]) > 32
             samples += 1
-    need(ref_black >= size * size * .06, 'packaged reference lacks the Mouse head')
+    need(len(ref_mask) >= size * size * .06, 'packaged reference lacks the Mouse head')
+    need(colored <= samples * .01, 'system icon contains unexpected colour')
+    need(actual_mask, 'system icon lacks the Mouse head')
+
+    def bounds(mask):
+        return [min(x for x, _ in mask), min(y for _, y in mask),
+                max(x for x, _ in mask) + 1, max(y for _, y in mask) + 1]
+
+    reference_bounds, actual_bounds = bounds(ref_mask), bounds(actual_mask)
+    def placement(box):
+        left, top, right, bottom = box
+        return max(right - left, bottom - top), (left + right) / 2, (top + bottom) / 2
+
+    ref_side, ref_x, ref_y = placement(reference_bounds)
+    actual_side, actual_x, actual_y = placement(actual_bounds)
+    # IconServices may inset the same artwork within the system tile. Allow
+    # only a bounded uniform scale and a pixel-sized centering difference;
+    # preserve aspect ratio, orientation and the original colour check above.
+    need(.80 <= actual_side / ref_side <= 1.20, 'system head scale differs')
+    need(max(abs(actual_x - ref_x), abs(actual_y - ref_y)) <= max(1, size * .025), 'system head position differs')
+    grid = 128
+    def normalized(mask, side, center_x, center_y):
+        return {(x, y) for y in range(grid) for x in range(grid)
+                if (math.floor(center_x - side / 2 + (x + .5) * side / grid),
+                    math.floor(center_y - side / 2 + (y + .5) * side / grid)) in mask}
+
+    reference_shape = normalized(ref_mask, ref_side, ref_x, ref_y)
+    actual_shape = normalized(actual_mask, actual_side, actual_x, actual_y)
+    overlap, union = len(reference_shape & actual_shape), len(reference_shape | actual_shape)
     ratio = overlap / union if union else 0
-    need(colored <= samples * .01, 'system icon still contains the old coloured mark')
     need(ratio >= (.60 if size == 16 else .78), 'system icon does not match the packaged Mouse head')
     return {'size': size, 'intersection': overlap, 'union': union, 'overlap': ratio,
-            'referenceBlack': ref_black, 'actualBlack': actual_black, 'colored': colored}
+            'referenceBlack': len(ref_mask), 'actualBlack': len(actual_mask), 'colored': colored,
+            'rawOverlap': len(ref_mask & actual_mask) / len(ref_mask | actual_mask),
+            'normalization': {'method': 'bounded-centered-uniform-scale', 'grid': grid,
+                              'referenceBounds': reference_bounds, 'actualBounds': actual_bounds}}
 
 
 def verify(binding, pid, read):

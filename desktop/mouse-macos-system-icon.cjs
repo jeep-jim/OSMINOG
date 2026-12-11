@@ -1,17 +1,50 @@
 'use strict';
-const fs=require('node:fs'),path=require('node:path'),cp=require('node:child_process');
+const fs=require('node:fs'),path=require('node:path'),os=require('node:os'),cp=require('node:child_process');
 
 const ICON='MouseSystem-v66.icns';
 const APP_ID='com.osminog.desktop.preview';
 const HELPERS=[['Mouse Browser Helper.app','.helper'],['Mouse Browser Helper (Renderer).app','.helper.Renderer'],['Mouse Browser Helper (GPU).app','.helper.GPU'],['Mouse Browser Helper (Plugin).app','.helper.Plugin']];
 
+function icnsParts(source){
+ if(source.length<8||source.toString('ascii',0,4)!=='icns'||source.readUInt32BE(4)!==source.length)throw Error('Approved Mouse ICNS is missing or invalid');
+ const parts=new Map();
+ for(let offset=8;offset<source.length;){
+  if(offset+8>source.length)throw Error('Invalid Mouse ICNS chunk');
+  const type=source.toString('ascii',offset,offset+4),length=source.readUInt32BE(offset+4);
+  if(length<8||offset+length>source.length||parts.has(type))throw Error('Invalid Mouse ICNS chunk');
+  parts.set(type,source.subarray(offset+8,offset+length));offset+=length;
+ }
+ return parts;
+}
+
+function canonicalIcon(source,run){
+ const parts=icnsParts(source),root=fs.mkdtempSync(path.join(os.tmpdir(),'mouse-native-icon-'));
+ try{
+  const iconset=path.join(root,'Mouse.iconset'),output=path.join(root,'Mouse.icns');fs.mkdirSync(iconset);
+  // The builder's ICNS wraps correct PNGs in small-icon/retina slots that
+  // IconServices misreads. Keep those PNG bytes exactly, and let Apple's
+  // encoder write the native container from standard iconset filenames.
+  const frames=[['icp4',16,['icon_16x16']],['icp5',32,['icon_16x16@2x','icon_32x32']],
+   ['icp6',64,['icon_32x32@2x']],['ic07',128,['icon_128x128']],
+   ['ic08',256,['icon_128x128@2x','icon_256x256']],['ic09',512,['icon_256x256@2x','icon_512x512']],
+   ['ic10',1024,['icon_512x512@2x']]];
+  for(const [type,size,names] of frames){
+   const png=parts.get(type);
+   if(!png||png.length<33||!png.subarray(0,8).equals(Buffer.from('89504e470d0a1a0a','hex'))||png.toString('ascii',12,16)!=='IHDR'||png.readUInt32BE(8)!==13||png.readUInt32BE(16)!==size||png.readUInt32BE(20)!==size)throw Error('Approved Mouse PNG frame is missing or invalid: '+type);
+   for(const name of names)fs.writeFileSync(path.join(iconset,name+'.png'),png);
+  }
+  run('/usr/bin/iconutil',['-c','icns',iconset,'-o',output],{stdio:'pipe'});
+  const canonical=fs.readFileSync(output);icnsParts(canonical);return canonical;
+ }finally{fs.rmSync(root,{recursive:true,force:true});}
+}
+
 // Electron's Dock override does not update bundle icons used by other apps.
-// Reuse the approved ICNS bytes; package every helper before codesigning.
+// Preserve the approved PNG artwork and package every helper before signing.
 function brandMacSystemIcon(context,{run=cp.execFileSync}={}){
  if(context.electronPlatformName!=='darwin')return;
  const application=path.join(context.appOutDir,'Mouse Browser.app'),resources=path.join(application,'Contents','Resources');
- const source=fs.readFileSync(path.join(resources,'icon.icns'));
- if(source.length<8||source.toString('ascii',0,4)!=='icns'||source.readUInt32BE(4)!==source.length)throw Error('Approved Mouse ICNS is missing or invalid');
+ const source=canonicalIcon(fs.readFileSync(path.join(resources,'icon.icns')),run);
+ fs.writeFileSync(path.join(resources,'icon.icns'),source,{mode:0o644});
  for(const [bundle,id] of [[application,APP_ID],...HELPERS.map(([name,suffix])=>[path.join(application,'Contents','Frameworks',name),APP_ID+suffix])]){
   const info=path.join(bundle,'Contents','Info.plist'),values=JSON.parse(run('/usr/bin/plutil',['-convert','json','-o','-',info],{encoding:'utf8'}));
   if(values.CFBundleIdentifier!==id)throw Error('Unexpected Mouse bundle identity: '+path.basename(bundle));

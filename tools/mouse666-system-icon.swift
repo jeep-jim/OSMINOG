@@ -63,7 +63,7 @@ do {
     let referenceURL = application.appendingPathComponent("Contents/Resources/" + icon)
     let referenceBytes = try Data(contentsOf: referenceURL)
     let oldResource = try Data(contentsOf: application.appendingPathComponent("Contents/Resources/icon.icns"))
-    try check(referenceBytes == oldResource, "The approved Mouse artwork was altered")
+    try check(referenceBytes == oldResource, "Main system icon differs from the canonical packaged icon")
     guard let reference = NSImage(contentsOf: referenceURL), let processIcon = running.icon else {
         throw NSError(domain: "MouseSystemIcon", code: 1, userInfo: [NSLocalizedDescriptionKey: "System running icon is missing"])
     }

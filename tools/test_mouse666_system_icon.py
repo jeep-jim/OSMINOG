@@ -22,6 +22,23 @@ def pixels(size, *, colored=False, empty=False, shifted=False):
     return bytes(result)
 
 
+def head_pixels(size, *, scale=1, horizontal=1, shift=0, shape='mouse'):
+    head = json.loads((Path(__file__).resolve().parents[1] / 'desktop/mouse/mouse-head.json').read_text())['pixels']
+    result = bytearray()
+    side = size * .68 * scale
+    for y in range(size):
+        for x in range(size):
+            gx = (x + .5 - size / 2 - shift) * 19 / (side * horizontal) + 9.5
+            gy = (y + .5 - size / 2) * 19 / side + 8.5
+            dark = 0 <= gx < 19 and 0 <= gy < 17 and head[int(gy)][int(gx)] == '1'
+            if shape == 'document':
+                dark = 1 <= gx < 18 and 0 <= gy < 17 and (gx < 3 or gx >= 16 or gy < 2 or gy >= 15)
+            elif shape == 'circle':
+                dark = (gx - 9.5) ** 2 + (gy - 8.5) ** 2 < 8 ** 2
+            result.extend((85, 212, 143, 255) if dark and shape == 'colored' else (0, 0, 0, 255) if dark else (241, 241, 241, 255))
+    return bytes(result)
+
+
 def fixture():
     files = {}
     def store(name, data):
@@ -54,6 +71,20 @@ class SystemIcons(unittest.TestCase):
             for changed in (pixels(size, colored=True), pixels(size, empty=True), pixels(size, shifted=True), reference[:-4]):
                 with self.subTest(size=size), self.assertRaises(ValueError):
                     reader.compare(reference, changed, size)
+
+    def test_uniform_system_inset_keeps_strict_colour_shape_and_placement_checks(self):
+        size = 128
+        reference = head_pixels(size)
+        for scale in (.90, .93, .95):
+            proof = reader.compare(reference, head_pixels(size, scale=scale), size)
+            self.assertGreaterEqual(proof['overlap'], .78)
+            self.assertLess(proof['rawOverlap'], .78)
+            self.assertEqual(proof['normalization']['method'], 'bounded-centered-uniform-scale')
+        for changed in (head_pixels(size, shape='colored'), head_pixels(size, shape='document'),
+                        head_pixels(size, shape='circle'), head_pixels(size, horizontal=.65),
+                        head_pixels(size, scale=.5), head_pixels(size, shift=size * .2)):
+            with self.subTest(changed=hashlib.sha256(changed).hexdigest()), self.assertRaises(ValueError):
+                reader.compare(reference, changed, size)
 
     def test_complete_join_reads_all_five_bundles_and_running_process(self):
         files, _, binding, _ = fixture()
