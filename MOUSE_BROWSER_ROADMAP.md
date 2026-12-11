@@ -1,6 +1,6 @@
 # Mouse — рабочая сводка
 
-**12.12 KRAT.** [Mac69](docs/desktop/2026-12-11-mac69-live-home.md) ca65db64/48831514528 и [Win65](docs/desktop/2026-12-12-win65-home-previews.md) 0f2996b8/48831444113 на проверке. По кнопке пока [Mac68](docs/desktop/2026-12-11-mac68-room-swipe.md) и Win56. Проверить установку и выпустить раздельно. Win65 №64 отклонён. Устройства владельца не проверены.
+**12.12 KRAT. [Mac69 доступен по кнопке](docs/desktop/2026-12-11-mac69-live-home.md)** ca65db64/48831514528 → b18bebda/48833499766, 5/5. Обновление с [68](docs/desktop/2026-12-11-mac68-room-swipe.md) дважды. [Win65](docs/desktop/2026-12-12-win65-home-previews.md) 0f2996b8/48831444113 на проверке. Выпустить после проверки с Win56, сохранить Mac69. Устройства владельца не проверены.
 
 [Выпуск](docs/desktop/2026-12-11-link-capture.md) · [иконка](docs/desktop/2026-12-11-macos-system-icon.md) · [Как устроено](docs/desktop/2026-12-11-adblock-disclosure.md) в Mac68.
 
