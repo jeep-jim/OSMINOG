@@ -11,6 +11,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ColorFilter
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.graphics.ColorMatrix
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.ExperimentalTextApi
@@ -60,6 +61,9 @@ private val Dark = darkColorScheme(primary = Color(0xFFD0C9EB), onPrimary = Colo
     background = Color(0xFF25272C), surface = Color(0xFF2B2C33), surfaceVariant = Color(0xFF35353F),
     onBackground = Color(0xFFF0F0F4), onSurface = Color(0xFFF0F0F4), onSurfaceVariant = Color(0xFFC3C2CC),
     outline = Color(0xFF4B4D5A), outlineVariant = Color(0xFF353740))
+
+// Equal black/white contrast at relative luminance sqrt(.05 * 1.05) - .05.
+internal fun Color.prefersDarkInk(): Boolean = luminance() >= .17913f
 
 @Composable fun MouseHomeTheme(theme: String, content: @Composable () -> Unit) {
     val dark = theme == "dark" || (theme == "system" && isSystemInDarkTheme())

@@ -336,7 +336,19 @@ enum class HomePanel { NONE, MENU, ROOMS, WINDOWS, OVERFLOW, SETTINGS, BOOKMARKS
     // Keep the same editor composed so its text and selection survive that route.
     val controlsVisible = !c.fullScreen && (!keyboard || addressEditing || !suggestionsEnabled) &&
         (c.browserControlsVisible || addressEditing || !suggestionsEnabled)
-    val controlsColor = MaterialTheme.colorScheme.background
+    val pageShown = pageExposed && !c.fullScreen && !s.privateMode
+    val mode = LocalConfiguration.current.uiMode
+    LaunchedEffect(pageShown, expectedSession, s.current?.url, s.theme, mode) {
+        if (pageShown) c.refreshPageEdges()
+    }
+    val edges = if (pageShown) c.pageEdgeColors else null
+    val background = MaterialTheme.colorScheme.background
+    val topColor = edges?.let { Color(it.top) } ?: background
+    val controlsColor = edges?.let { Color(it.bottom) } ?: background
+    SideEffect {
+        activity.pageBarIcons = edges?.let { topColor.prefersDarkInk() to controlsColor.prefersDarkInk() }
+    }
+    DisposableEffect(activity) { onDispose { activity.pageBarIcons = null } }
     val topSafe = if (c.fullScreen) 0 else maxOf(WindowInsets.statusBars.getTop(density), WindowInsets.displayCutout.getTop(density))
     val bottomSafe = if (keyboard || c.fullScreen) 0 else WindowInsets.navigationBars.getBottom(density)
     // This is a background sibling of the Home/error controls, so it consumes
@@ -352,14 +364,14 @@ enum class HomePanel { NONE, MENU, ROOMS, WINDOWS, OVERFLOW, SETTINGS, BOOKMARKS
         Column(Modifier.fillMaxSize().background(controlsColor).imePadding()
                 .windowInsetsPadding(WindowInsets.systemBars.union(WindowInsets.displayCutout).only(WindowInsetsSides.Horizontal))
                 .then(if (overview) Modifier.clearAndSetSemantics { } else Modifier)) {
-                Spacer(Modifier.fillMaxWidth().height(with(density) { topSafe.toDp() }).background(controlsColor)
+                Spacer(Modifier.fillMaxWidth().height(with(density) { topSafe.toDp() }).background(topColor)
                     .testTag("page_top_surface"))
                 PageWithControls(Modifier.weight(1f).fillMaxWidth(), expectedSession,
                     visible = controlsVisible && !overview,
                     animate = pageExposed && !c.fullScreen && !keyboard && !addressEditing && suggestionsEnabled,
                     observe = { c.controlsOffsetObserver?.invoke(it) },
                     page = {
-                Box(Modifier.fillMaxSize().background(controlsColor)
+                Box(Modifier.fillMaxSize().background(background)
                     .then(if (!overview) Modifier.testTag("home_content") else Modifier)) {
                     AndroidView(factory = { context -> HomeGeckoView(context).apply {
                         importantForAutofill = View.IMPORTANT_FOR_AUTOFILL_NO_EXCLUDE_DESCENDANTS
@@ -372,7 +384,7 @@ enum class HomePanel { NONE, MENU, ROOMS, WINDOWS, OVERFLOW, SETTINGS, BOOKMARKS
                         update = { view ->
                             val newlyPresented = pageExposed && (!view.isEnabled || view.session !== expectedSession)
                             val rebound = view.session !== expectedSession
-                            view.sessionCoverColor = controlsColor.toArgb()
+                            view.sessionCoverColor = background.toArgb()
                             if (rebound) {
                                 view.releaseSession()
                                 if (expectedSession != null) view.setSession(expectedSession)
@@ -433,7 +445,7 @@ enum class HomePanel { NONE, MENU, ROOMS, WINDOWS, OVERFLOW, SETTINGS, BOOKMARKS
                 }) {
                     Column(Modifier.fillMaxWidth().background(controlsColor).testTag("page_controls_surface")) {
                         HomeAddressBar(activity, false, focusSearch, { focusSearch = false }, open,
-                            suggestionsEnabled = suggestionsEnabled,
+                            pageFill = edges?.let { controlsColor }, suggestionsEnabled = suggestionsEnabled,
                             onEditingChanged = { addressEditing = it; if (it) c.showBrowserControls() })
                     }
                 }

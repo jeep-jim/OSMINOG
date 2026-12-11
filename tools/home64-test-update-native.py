@@ -174,6 +174,29 @@ def verify_home_media(output):
     return {'selector': cls + '#' + method, 'instrumentation': record(log), 'files': files}
 
 
+def verify_video_pause(output):
+    selector = 'black.mouse.home.HomeMediaPlaybackNativeTest#videoPausesWhenHidden'
+    log = raw_command(output, 'home67-video-instrumentation.txt',
+                      ['adb', 'shell', 'am', 'instrument', '-w', '-r', '-e', 'class',
+                       selector, COMPONENT], 240)
+    text = log.read_text()
+    need(re.findall(r'(?m)^OK \((\d+) tests?\)\s*$', text) == ['1']
+         and set(re.findall(r'(?m)^INSTRUMENTATION_STATUS: class=(\S+)\s*$', text)) == {selector.split('#')[0]}
+         and set(re.findall(r'(?m)^INSTRUMENTATION_STATUS: test=(\S+)\s*$', text)) == {selector.split('#')[1]}
+         and not re.search(r'FAILURES!!!|INSTRUMENTATION_FAILED|Process crashed|INSTRUMENTATION_ABORTED', text),
+         'The installed WebM pause test must pass')
+    name = 'home67-video-pause.json'
+    path = raw_command(output, name, ['adb', 'exec-out', 'cat', BASE + name])
+    proof = json.loads(path.read_text())
+    states = [proof[k] for k in ('playing', 'inHome', 'resumedByUser', 'minimized')]
+    need(proof.get('passed') is True and proof.get('pageLoads') == 1
+         and len({state['loadId'] for state in states}) == 1
+         and [v['paused'] for v in states] == [False, True, False, True]
+         and all(a['sequence'] < b['sequence'] for a, b in zip(states, states[1:])),
+         'Require two actual video pauses in one document and an explicit play between them')
+    return {'selector': selector, 'instrumentation': record(log), 'proof': record(path)}
+
+
 def verify_page_frames(frames, images):
     need(type(frames) is list and len(frames) == 3,
          'Exactly three original painted page observations are required')
@@ -387,6 +410,8 @@ def main():
             NATIVE.command('adb', 'shell', 'settings', 'put', 'global', 'animator_duration_scale', '1')
             try:
                 receipt['mediaShortcut'] = verify_home_media(args.output)
+                phase = 'video-pause67'
+                receipt['videoPause'] = verify_video_pause(args.output)
             finally:
                 NATIVE.command('adb', 'shell', 'settings', 'put', 'global', 'animator_duration_scale', '0')
         need({name: record(path) for name, path in apks.items()} == receipt['apks'],

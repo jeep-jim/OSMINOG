@@ -380,9 +380,21 @@ class MainActivity : FragmentActivity() {
             window.isNavigationBarContrastEnforced = false
             window.isStatusBarContrastEnforced = false
         }
+        applyBarIcons()
+    }
+    // Preserve independent icon contrast across configuration changes. The
+    // Compose page owns this override and releases it when returning Home.
+    internal var pageBarIcons: Pair<Boolean, Boolean>? = null
+        set(value) {
+            if (field == value) return
+            field = value
+            applyBarIcons()
+        }
+    private fun applyBarIcons() {
+        val useDarkIcons = !isDarkTheme(home.theme)
         androidx.core.view.WindowCompat.getInsetsController(window, window.decorView).apply {
-            isAppearanceLightStatusBars = !dark
-            isAppearanceLightNavigationBars = !dark
+            isAppearanceLightStatusBars = pageBarIcons?.first ?: useDarkIcons
+            isAppearanceLightNavigationBars = pageBarIcons?.second ?: useDarkIcons
         }
     }
     suspend fun authenticate(id: Long?, name: String?, password: CharArray) {

@@ -16,14 +16,22 @@ test('installed 6.0.66 extension upgrades in place with the same ID', () => {
   assert.match(read('java/black/mouse/home/filter/FilterController.java'), /ensureBuiltIn\("resource:\/\/android\/assets\/filter\/",ID\)/);
 });
 
-test('only the top-level theme switch runs on two known sites, with no style, data or native access', () => {
+test('theme and Shorts stay top-level, only media visibility needs a native content channel', () => {
   assert.deepEqual(manifest.content_scripts, [{
     matches: ['https://chatgpt.com/*', 'https://chat.openai.com/*', 'https://github.com/*'],
     js: ['page-theme-contracts.js'], run_at: 'document_end', all_frames: false
+  }, {
+    matches: ['https://m.youtube.com/*', 'https://www.youtube.com/*'],
+    js: ['page-youtube-shorts.js'], run_at: 'document_end', all_frames: false
+  }, {
+    matches: ['http://*/*', 'https://*/*'],
+    js: ['page-video-visibility.js'], run_at: 'document_start', all_frames: true
   }]);
   assert.doesNotMatch(read('assets/filter/page-theme-contracts.js'),
     /\b(style|styleSheets|getComputedStyle|insertCSS|createElement|querySelector|querySelectorAll|setProperty|cssText|click|dispatchEvent|reload|localStorage|sessionStorage|browser|fetch)\b/);
-  assert.equal(manifest.permissions.includes('nativeMessagingFromContent'), false);
+  assert.equal(manifest.permissions.includes('nativeMessagingFromContent'), true);
+  assert.doesNotMatch(read('assets/filter/page-youtube-shorts.js'),
+    /\b(connectNative|sendNativeMessage|fetch|postMessage|click|dispatchEvent|localStorage|sessionStorage)\b\s*[(.]/);
   for (const file of manifest.background.scripts) {
     assert.doesNotMatch(read('assets/filter/' + file), /\b(?:executeScript|insertCSS|registerContentScripts)\s*\(/);
   }
@@ -147,8 +155,19 @@ test('Gecko receives the Mouse preference without reloading pages or mutating th
   assert.doesNotMatch(method, /\b(?:reload|loadUri|evaluateJavascript|executeScript)\b/);
 });
 
-test('system edges have no mutable site-color bridge', () => {
-  const source = [engine('HomeController.kt'), engine('HomePageAppearance.kt'),
-    read('java/black/mouse/home/MainActivity.kt'), read('java/black/mouse/home/ui/HomeScreen.kt')].join('\n');
+test('system edges use the validated foreground preview with no script color bridge', () => {
+  const controller = engine('HomeController.kt');
+  const screen = read('java/black/mouse/home/ui/HomeScreen.kt');
+  const source = [controller, engine('HomePageAppearance.kt'),
+    read('java/black/mouse/home/MainActivity.kt'), screen].join('\n');
   assert.doesNotMatch(source, /\b(?:siteTopColor|siteBottomColor|mouse_page_appearance|pageAppearance)\b/);
+  assert.match(controller, /ownsPreview\(key\) && sessions\[window\.id\] === session[\s\S]*?document == documentEpoch[\s\S]*?visibleBrowserView\(\) === view[\s\S]*?updateEdges = current/);
+  assert.match(controller, /if \(updateEdges\) pageEdgeColors = PageEdgeColors\.fromPreview\(pixels,/);
+  assert.doesNotMatch(engine('PageEdgeColors.kt'), /\b(?:PixelCopy|capturePixels|WebExtension|postDelayed|Timer)\b/);
+  assert.match(screen, /val pageShown = pageExposed && !c\.fullScreen && !s\.privateMode/);
+  assert.match(screen, /background\(topColor\)\s*\.testTag\("page_top_surface"\)/);
+  for (const tag of ['page_bottom_surface', 'page_controls_surface']) {
+    assert.ok(screen.includes('.background(controlsColor)') && screen.split('.background(controlsColor)').some(
+      part => part.trimStart().startsWith('.testTag("' + tag + '")')));
+  }
 });

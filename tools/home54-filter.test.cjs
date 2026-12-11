@@ -36,14 +36,17 @@ test('a resource or iframe cannot impersonate an excluded top site during naviga
  assert.equal(adapter.decision(engine,c,s,{url:'https://ad.example/x',type:'script',tabId:1,frameId:2,documentUrl:'https://excluded.example/',frameAncestors:[{frameId:0,url:'https://site.example/'}]}),true);
  c.removed(1);assert.equal(c.current.size,0);assert.equal(c.pending.size,0);
 });
-test('filter runs in the background only and site content cannot enter private policy or history storage',()=>{
+test('network policy stays in the background and neither theme nor Shorts can access native messaging',()=>{
  const manifest=JSON.parse(fs.readFileSync(path.join(dir,'manifest.json')));assert.equal(manifest.incognito,'spanning');
  assert.ok(manifest.permissions.includes('nativeMessaging'));
- assert.ok(!manifest.permissions.includes('nativeMessagingFromContent'));
- assert.deepEqual(manifest.content_scripts.map(entry=>entry.js),[['page-theme-contracts.js']]);
+ assert.ok(manifest.permissions.includes('nativeMessagingFromContent'));
+ const shorts=fs.readFileSync(path.join(dir,'page-youtube-shorts.js'),'utf8');
+ assert.doesNotMatch(shorts,/\b(connectNative|sendNativeMessage|postMessage|fetch|XMLHttpRequest|WebSocket|localStorage|sessionStorage|cookie|indexedDB)\b/);
+ assert.doesNotMatch(fs.readFileSync(path.join(dir,'youtube-ads.js'),'utf8'),/\b(connectNative|sendNativeMessage|postMessage|fetch|storage|console|cookie|indexedDB)\b/);
+ assert.deepEqual(manifest.content_scripts.map(entry=>entry.js),[['page-theme-contracts.js'],['page-youtube-shorts.js'],['page-video-visibility.js']]);
  const theme=fs.readFileSync(path.join(dir,'page-theme-contracts.js'),'utf8');
  assert.doesNotMatch(theme,/\b(browser|chrome|fetch|XMLHttpRequest|WebSocket|connectNative|postMessage|localStorage|sessionStorage|cookie|indexedDB|textContent|innerHTML|outerHTML)\b/);
- assert.deepEqual(manifest.background.scripts,['matcher.js','adapter.js','background.js']);
+ assert.deepEqual(manifest.background.scripts,['matcher.js','adapter.js','youtube-ads.js','background.js']);
  assert.ok(!manifest.externally_connectable);
  const insets=fs.readFileSync(path.join(dir,'page-insets.js'),'utf8');
  assert.doesNotMatch(insets,/\b(fetch|XMLHttpRequest|WebSocket|sendNativeMessage|connectNative|postMessage|localStorage|sessionStorage)\s*[.(]/);
@@ -84,13 +87,14 @@ test('bundled production filters compile and preserve media request handling',()
  }
 });
 
-function backgroundFixture(fetchLists){
+function backgroundFixture(fetchLists,webRequest={onBeforeRequest:{addListener(){}}}){
  const sent=[],callbacks={},event=()=>({addListener:()=>{}}),port={postMessage:value=>sent.push(value),onMessage:{addListener:fn=>{callbacks.message=fn;}},onDisconnect:event()};
  const browser={storage:{local:{get:async()=>({checkedAt:Date.now()}),set:async()=>{}}},runtime:{id:'mouse-filter@mouse.black',onConnect:{addListener:fn=>{callbacks.connect=fn;}},getURL:name=>'moz-extension://fixture/'+name,connectNative:()=>port},
-  webNavigation:{onBeforeNavigate:event(),onCommitted:event(),onHistoryStateUpdated:event()},tabs:{onRemoved:event()},webRequest:{onBeforeRequest:event()},alarms:{create:()=>{},onAlarm:event()}};
+  webNavigation:{onBeforeNavigate:event(),onCommitted:event(),onHistoryStateUpdated:event()},tabs:{onRemoved:event()},webRequest,alarms:{create:()=>{},onAlarm:event()}};
  const bundledManifest={schema:1,lists:['easylist','ruadlist'].map(id=>({id,url:'https://easylist-downloads.adblockplus.org/'+id+'.txt',file:id+'.txt',bytes:Buffer.byteLength(fixtureList),sha256:crypto.createHash('sha256').update(fixtureList).digest('hex'),updatedAt:new Date().toISOString()}))};
  const fetcher=url=>url.endsWith('list-manifest.json')?Promise.resolve({ok:true,json:async()=>bundledManifest}):fetchLists(url);
  const runtime=vm.createContext({MouseFilter:mobile,MouseFilterAdapter:adapter,browser,crypto:crypto.webcrypto,TextEncoder,TextDecoder,URL,AbortController,setTimeout,clearTimeout,fetch:fetcher});
+ vm.runInContext(fs.readFileSync(path.join(dir,'youtube-ads.js'),'utf8'),runtime);
  vm.runInContext(fs.readFileSync(path.join(dir,'background.js'),'utf8'),runtime);
  return {sent,settings:revision=>callbacks.message({type:'settings',revision,enabled:true,hosts:[]}),native:callbacks.message,connect:callbacks.connect};
 }
@@ -124,4 +128,134 @@ test('page geometry channel is top-frame only, bounded and cannot forward conten
  assert.deepEqual(page.sent.at(-1),{type:'page-insets',top:90,bottom:300,width:1080});
  for(const invalid of [{top:-1,bottom:300,width:1080},{top:90,bottom:40000,width:1080},{top:90,bottom:300,width:0},{top:90.5,bottom:300,width:1080}])await b.native({type:'page-insets',...invalid});
  assert.equal(page.sent.length,2);assert.equal(JSON.stringify(b.sent),nativeBefore);
+});
+
+const ytOrigin='https://m.youtube.com';
+const sequence=ytOrigin+'/youtubei/v1/reel/reel_watch_sequence?prettyPrint=false';
+function youtubeFixture(){
+ let intercept,output;
+ const b=backgroundFixture(async()=>({ok:true,text:async()=>fixtureList}),{
+  onBeforeRequest:{addListener(){}},
+  onHeadersReceived:{addListener(listener,filter,flags){
+   assert.deepEqual(Array.from(filter.urls).sort(),['https://m.youtube.com/youtubei/v1/*','https://www.youtube.com/youtubei/v1/*']);
+   assert.deepEqual(Array.from(filter.types),['xmlhttprequest']);
+   assert.deepEqual(Array.from(flags),['blocking','responseHeaders']);
+   intercept=listener;
+  }},
+  filterResponseData(id){
+   if(id==='unsupported')throw Error('unsupported');
+   const chunks=[];
+   return output={write:bytes=>chunks.push(Buffer.from(bytes)),disconnect(){this.disconnected=true;},close(){this.closed=true;},
+    push(data){this.ondata({data:Uint8Array.from(data).buffer});},
+    finish(){this.onstop();return Buffer.concat(chunks);}};
+  }
+ });
+ function stream(extra={}){
+  output=null;
+  intercept({url:sequence,method:'POST',type:'xmlhttprequest',frameId:0,tabId:3,statusCode:200,
+   documentUrl:ytOrigin+'/shorts/abc',originUrl:ytOrigin+'/',requestId:'ok',
+   responseHeaders:[{name:'Content-Type',value:'application/json; charset=UTF-8'}],...extra});
+  return output;
+ }
+ function page(extra={}){
+  const channel={name:'mouse-youtube-shorts',sender:{id:'mouse-filter@mouse.black',frameId:0,tab:{id:3},url:ytOrigin+'/shorts/abc',...extra},
+   sent:[],disconnect(){this.disconnected=true;},onDisconnect:{addListener(fn){channel.close=fn;}},
+   onMessage:{addListener(){assert.fail('No page-to-background data');}},
+   postMessage(value){this.sent.push(JSON.parse(JSON.stringify(value)));}};
+  b.connect(channel);
+  return channel;
+ }
+ let revision=0;
+ return {stream,page,policy:(enabled=true,hosts=[])=>b.native({type:'settings',revision:++revision,enabled,hosts})};
+}
+const entry=isAd=>({command:{reelWatchEndpoint:{videoId:'ordinary',adClientParams:{isAd}}}});
+const adBody=Buffer.from(JSON.stringify({entries:[entry(true),entry(false)]}));
+test('YouTube requires a positive live policy and browser-provided same-origin top frame, including for the fallback',async()=>{
+ const api=youtubeFixture(),mobile=api.page(),desktop=api.page({url:'https://www.youtube.com/'});
+ for(const invalid of [{id:'other'},{frameId:1},{tab:null},{url:'https://m.youtube.com.example/'},{url:'http://m.youtube.com/'},{url:'https://m.youtube.com:444/'}]){
+  assert.equal(api.page(invalid).disconnected,true);
+ }
+ assert.equal(api.stream(),null);
+ assert.deepEqual(mobile.sent,[{enabled:false}]);
+ await api.policy();
+ assert.deepEqual(mobile.sent.at(-1),{enabled:true});
+ for(const invalid of [{url:sequence.replace('m.','www.')},{url:sequence.replace('reel_watch_sequence','reel_watch_sequence_extra')},
+  {originUrl:'https://other.example/'},{documentUrl:''},{type:'media'},{method:'GET'},{frameId:2},{tabId:-1},
+  {statusCode:206},{responseHeaders:[{name:'Content-Type',value:'video/mp4'}]},{requestId:'unsupported'}]){
+  assert.equal(api.stream(invalid),null);
+ }
+ const ongoing=api.stream();
+ ongoing.push(adBody);
+ await api.policy(true,['m.youtube.com']);
+ assert.deepEqual(ongoing.finish(),adBody);
+ assert.deepEqual(mobile.sent.at(-1),{enabled:false});
+ assert.deepEqual(desktop.sent.at(-1),{enabled:true});
+ assert.equal(api.stream(),null);
+ desktop.close();
+ await api.policy(false);
+ assert.equal(api.stream(),null);
+ assert.deepEqual(desktop.sent.at(-1),{enabled:true});
+});
+test('only explicit Shorts ads leave the sequence, preserving normal reels, overlays, metadata and continuations',async()=>{
+ const api=youtubeFixture();await api.policy();
+ const ordinary=[entry(false),entry('true'),entry(1),{title:'Реклама • В магазин',overlay:{isAd:true}},{adClientParams:{isAd:true}}];
+ const response={entries:[entry(true),...ordinary],reelWatchSequenceResponse:{entries:[...ordinary,entry(true)]},
+  continuation:'страница',adSlots:[{}],other:{entries:[entry(true)]}};
+ const raw=Buffer.from(JSON.stringify(response)),stream=api.stream();
+ const split=raw.indexOf('Реклама')+1;
+ stream.push(raw.subarray(0,split));stream.push(raw.subarray(split));
+ assert.deepEqual(JSON.parse(stream.finish()),{...response,entries:ordinary,reelWatchSequenceResponse:{entries:ordinary}});
+ assert.equal(stream.closed,true);
+});
+test('player ads are removed only at known response levels, leaving media and unrelated objects intact',async()=>{
+ const api=youtubeFixture();await api.policy();
+ for(const path of ['player','get_watch','reel/reel_item_watch']){
+  const stream=api.stream({url:ytOrigin+'/youtubei/v1/'+path});
+  const keep={streamingData:{url:'untouched',adSlots:[1]},videoDetails:{title:'Ad'},entries:[entry(true)]};
+  stream.push(Buffer.from(JSON.stringify({...keep,adPlacements:[{}],playerAds:[{}],playerResponse:{...keep,adSlots:[{}]}})));
+  assert.deepEqual(JSON.parse(stream.finish()),{...keep,playerResponse:keep});
+ }
+});
+test('invalid, oversize, unchanged, concurrent and interrupted streams fail open and release capacity',async()=>{
+ const api=youtubeFixture();await api.policy();
+ const active=[api.stream(),api.stream(),api.stream()];
+ assert.equal(api.stream(),null);
+ for(const stream of active)stream.onerror();
+ for(const raw of [Buffer.from('{ "isAd":true '),Buffer.from([255,254,0]),Buffer.from(' {"entries":[{"isAd":true}]} '),Buffer.alloc(2097153)]){
+  const stream=api.stream();stream.push(raw);
+  assert.deepEqual(stream.finish(),raw);
+  assert.equal(stream.disconnected===true,raw.length>2097152);
+ }
+});
+
+function shortsPage({slot=true,badge='Реклама',action='В магазин',visible=true,frame=false,pathname='/shorts/id',next=true}={}){
+ const listeners=new Map(),timers=new Set();
+ let policy,skips=0;
+ const box={getBoundingClientRect:()=>({top:0,left:0,right:300,bottom:700,width:300,height:700})};
+ const sibling={matches:selector=>selector.includes('ytm-reel-video-renderer'),getBoundingClientRect:()=>({top:700,height:700}),scrollIntoView(){skips++;}};
+ const ad={...box,checkVisibility:()=>visible,closest:()=>reel,querySelectorAll:selector=>[{...box,textContent:'other'}, {...box,textContent:selector.includes('a[href]')?action:badge}]};
+ const reel={...box,closest:()=>null,querySelector:selector=>slot&&selector.includes('ad-slot-renderer')?ad:null,nextElementSibling:next?sibling:null};
+ const document={contentType:'text/html',elementFromPoint:()=>({closest:()=>reel})};
+ const window={location:{origin:ytOrigin,pathname},innerHeight:700,innerWidth:300,
+  addEventListener:(name,fn)=>listeners.set(name,fn),removeEventListener:name=>listeners.delete(name),
+  setTimeout(fn){timers.add(fn);return fn;},clearTimeout:fn=>timers.delete(fn)};
+ window.top=frame?{}:window;
+ const browser={runtime:{connect({name}){
+  assert.equal(name,'mouse-youtube-shorts');
+  return {onMessage:{addListener:fn=>{policy=enabled=>fn({enabled});}},onDisconnect:{addListener(){}},disconnect(){}};
+ }}};
+ vm.runInNewContext(fs.readFileSync(path.join(dir,'page-youtube-shorts.js'),'utf8'),{window,document,browser});
+ return {policy,fire:event=>listeners.get(event)?.({isTrusted:true}),run(){for(const cb of timers)cb();timers.clear();return skips;}};
+}
+test('initial Shorts fallback advances once only with a visible ad renderer inside the centered reel and an actual next reel',()=>{
+ assert.equal(shortsPage({frame:true}).policy,undefined);
+ for(const invalid of [{slot:false},{badge:'Видео'},{action:'Подписаться'},{visible:false},{next:false},{pathname:'/watch'}]){
+  const page=shortsPage(invalid);page.policy(true);assert.equal(page.run(),0);
+ }
+ const page=shortsPage();
+ assert.equal(page.run(),0);
+ page.policy(true);page.policy(false);assert.equal(page.run(),0);
+ page.policy(true);assert.equal(page.run(),1);
+ page.fire('playing');page.fire('scrollend');assert.equal(page.run(),1);
+ const hidden=shortsPage();hidden.policy(true);hidden.fire('pagehide');assert.equal(hidden.run(),0);
 });

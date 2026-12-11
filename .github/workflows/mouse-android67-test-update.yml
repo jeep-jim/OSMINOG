@@ -15,6 +15,8 @@ on:
       - 'tools/home64-filter-evidence.py'
       - 'tools/test_home64_filter_evidence.py'
       - 'tools/home64-page-appearance.test.cjs'
+      - 'tools/home67-video-visibility.test.cjs'
+      - 'tools/home54-filter.test.cjs'
       - 'tools/test_home63_test_update_scope.py'
       - 'tools/test_home64_test_update_scope.py'
       - 'tools/mouse664-package.py'
@@ -62,7 +64,7 @@ jobs:
           node tools/home60-flash-bundle.cjs --check
           node --test tools/home61-flash-layout.test.cjs 2>&1 | tee "$RUNNER_TEMP/mouse67-flash-layout.log"
       - name: Verify site appearance and retained filter behavior
-        run: node --test tools/home64-page-appearance.test.cjs tools/home54-filter.test.cjs
+        run: node --test tools/home64-page-appearance.test.cjs tools/home54-filter.test.cjs tools/home67-video-visibility.test.cjs
       - name: Receive the exact diagnostic custom engine for this test update
         env:
           GH_TOKEN: ${{ github.token }}

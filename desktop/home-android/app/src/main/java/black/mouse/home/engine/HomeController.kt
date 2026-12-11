@@ -196,6 +196,7 @@ class HomeController(private val activity: Activity, val state: HomeState) {
         pageRefreshSession = null
         attemptedPreviews.clear()
         overviewVisible = true
+        media.video.presentation.show(null)
         pageBottomMenu.invalidate()
         // select() and Home can run in one UI update without a GeckoView ever
         // attaching. Record the real presentation here, not only on view detach.
@@ -210,10 +211,17 @@ class HomeController(private val activity: Activity, val state: HomeState) {
         // to the real view without stopping/reloading the selected document.
         cancelPreviewWork(stopLoading = renderingPreview?.id != state.activeWindowId); attemptedPreviews.clear()
         overviewVisible = state.current == null || state.current?.url == HomeUrls.START
+        media.video.presentation.show(if (overviewVisible) null else sessions[state.activeWindowId])
         showBrowserControls()
     }
+    internal var pageEdgeColors by mutableStateOf<PageEdgeColors?>(null)
+        private set
     var documentEpoch: Long = 0
-        private set(value) { field = value; resetBrowserControls(); pageBottomMenu.invalidate(); currentView?.cancelPageRefreshGesture() }
+        private set(value) {
+            field = value
+            pageEdgeColors = null
+            resetBrowserControls(); pageBottomMenu.invalidate(); currentView?.cancelPageRefreshGesture()
+        }
     private var disposed = false
     private var starting = false
     private var privateContext = "private-${UUID.randomUUID()}"
@@ -236,7 +244,10 @@ class HomeController(private val activity: Activity, val state: HomeState) {
         if (event == Lifecycle.Event.ON_RESUME) { pageBottomMenu.refresh(); attemptedPreviews.clear(); refreshPreviewCards(force = true) }
     }
     private val previewFocus = ViewTreeObserver.OnWindowFocusChangeListener { focused ->
-        if (focused) { pageBottomMenu.refresh(); attemptedPreviews.clear(); refreshPreviewCards(force = true) }
+        if (focused) {
+            pageBottomMenu.refresh(); attemptedPreviews.clear(); refreshPreviewCards(force = true)
+            if (pageEdgeColors == null) refreshPageEdges()
+        }
         else { pageBottomMenu.invalidate(); clearPagePreviewWork(); cancelPreviewWork() }
     }
     init {
@@ -314,6 +325,7 @@ class HomeController(private val activity: Activity, val state: HomeState) {
         val captureHeight = (sourceBounds.height() * scale).toInt().coerceIn(1, 720)
         val generation = imageGeneration
         val epoch = mediaSession.previewDocumentEpoch
+        val document = documentEpoch
         val binding = view.sessionBindingEpoch
         val traceContext = if (BuildConfig.DEBUG) {
             val owner = previewTraceOwner(view, mediaSession)
@@ -369,8 +381,11 @@ class HomeController(private val activity: Activity, val state: HomeState) {
                         if (bitmap.width == captureWidth && bitmap.height == captureHeight &&
                             generation == imageGeneration && epoch == mediaSession.previewDocumentEpoch &&
                             binding == view.sessionBindingEpoch &&
-                            ownsPreview(key) && sessions[window.id] === session)
-                            retainPreview(key, bitmap, persist = true)
+                            ownsPreview(key) && sessions[window.id] === session) {
+                            val current = document == documentEpoch && !fullScreen && visibleBrowserView() === view &&
+                                state.activeWindowId == window.id && activeSession === session && currentStatus.error == null
+                            retainPreview(key, bitmap, persist = true, updateEdges = current)
+                        }
                     } finally { bitmap.recycle() }
                 }
             }
@@ -494,7 +509,8 @@ class HomeController(private val activity: Activity, val state: HomeState) {
         }
     }
 
-    private fun retainPreview(key: HomePreviewKey, bitmap: Bitmap, persist: Boolean): Boolean {
+    private fun retainPreview(key: HomePreviewKey, bitmap: Bitmap, persist: Boolean,
+        updateEdges: Boolean = false): Boolean {
         if (!ownsPreview(key) || bitmap.isRecycled || bitmap.width < 2 || bitmap.height < 2) return false
         val scale = minOf(1f, 360f / bitmap.width, 720f / bitmap.height)
         val width = (bitmap.width * scale).toInt().coerceAtLeast(1)
@@ -506,6 +522,7 @@ class HomeController(private val activity: Activity, val state: HomeState) {
             val pixels = IntArray(width * height)
             scaled.getPixels(pixels, 0, width, 0, 0, width, height)
             if (!previewHasContent(pixels)) return false
+            if (updateEdges) pageEdgeColors = PageEdgeColors.fromPreview(pixels, width, height, pageEdgeColors)
             scaled.copy(Bitmap.Config.ARGB_8888, false) ?: return false
         } finally { if (scaled !== bitmap) scaled.recycle() }
         previews[key.window] = preview; previewKeys[key.window] = key
@@ -615,6 +632,13 @@ class HomeController(private val activity: Activity, val state: HomeState) {
             pagePreviewPending = null; pagePreviewPendingCause = null
             if (scrollPreviewRequest === request) capturePreview(request.view, PagePreviewCause.SCROLL)
         }.also { previewHandler.postDelayed(it, remaining) }
+    }
+    // A retained page can be revealed or change its CSS color scheme without
+    // loading. Coalesce this with the usual foreground preview, never poll.
+    internal fun refreshPageEdges() {
+        if (!overviewVisible && !fullScreen && previewOwnerReady() && activeSession != null &&
+            currentStatus.error == null && state.current?.let(::previewKey) != null)
+            schedulePagePreview(350)
     }
     private fun schedulePagePreview(delayMs: Long = 180) {
         cancelPendingPagePreview()
@@ -819,11 +843,13 @@ class HomeController(private val activity: Activity, val state: HomeState) {
         if (disposed) return
         val w = state.current
         if (!ready || w == null || w.url == HomeUrls.START) {
+            media.video.presentation.show(null)
             clearScrollPreviewWork()
             sessions.values.forEach { it.setActive(false) }
             activeSession = null; fullScreen = false; return
         }
         val session = sessions[w.id] ?: create(w, true).also { it.loadUri(w.url) }
+        media.video.presentation.show(if (overviewVisible) null else session)
         if (!overviewVisible) promotePreview(w, session, recordVisit = true)
         // Only hidden sessions become inactive. Do not suspend the selected
         // document immediately after loadUri, before its native host attaches.
@@ -846,6 +872,7 @@ class HomeController(private val activity: Activity, val state: HomeState) {
         state.updateWindow(id) { it.copy(url = url, title = "") }
         returnWindowId = null
         overviewVisible = url == HomeUrls.START
+        if (overviewVisible) media.video.presentation.show(null)
         if (oldUrl != url) forgetImages(id)
         manifests.remove(id)
         status[id] = PageStatus(loading = url != HomeUrls.START)
@@ -964,13 +991,14 @@ class HomeController(private val activity: Activity, val state: HomeState) {
         val settings = GeckoSessionSettings.Builder()
             .contextId(if (w.privateMode) privateContext else state.profileKey)
             .usePrivateMode(w.privateMode)
-            // Browsing another room or turning off the display must not suspend the player.
+            // Let music continue. Video is paused per element, not per tab.
             .suspendMediaWhenInactive(forPreview)
             .userAgentMode(if (w.desktopMode) GeckoSessionSettings.USER_AGENT_MODE_DESKTOP else GeckoSessionSettings.USER_AGENT_MODE_MOBILE)
             .viewportMode(if (w.desktopMode) GeckoSessionSettings.VIEWPORT_MODE_DESKTOP else GeckoSessionSettings.VIEWPORT_MODE_MOBILE)
             .build()
         val session = MediaGeckoSession(settings)
         sessions[w.id] = session
+        filter.geometryExtension()?.let { media.video.bind(session, it) }
         if (forPreview) {
             // Include the native accessibility provider when Gecko opens this
             // background session. Its real view is bound only on selection.
@@ -1020,6 +1048,7 @@ class HomeController(private val activity: Activity, val state: HomeState) {
                 overviewVisible = false
                 documentEpoch++; onPrivacyChanged?.invoke()
                 val openedByGecko = create(next, false)
+                media.video.presentation.show(openedByGecko)
                 // Include the accessibility provider when Gecko opens the popup, before Compose attaches its view.
                 openedByGecko.accessibility
                 sessions.values.filter { it !== openedByGecko && it.isOpen }.forEach { it.setActive(false) }

@@ -41,6 +41,7 @@ import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ColorFilter
+import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.geometry.Offset
@@ -539,7 +540,7 @@ private fun selectHomeRoom(activity: MainActivity, index: Int): Boolean {
 @Composable internal fun HomeAddressBar(activity: MainActivity, overview: Boolean, focusRequest: Boolean,
     onFocusRequestConsumed: () -> Unit, open: (HomePanel) -> Unit,
     glassFrame: PageGlass? = null, onBoundsChanged: (Rect) -> Unit = {}, suggestionsEnabled: Boolean = true,
-    onEditingChanged: (Boolean) -> Unit = {}) {
+    pageFill: Color? = null, onEditingChanged: (Boolean) -> Unit = {}) {
     val s = activity.home; val c = activity.controller; val page = s.current
     val returnPage = page?.takeIf { overview && c.returnWindowId == it.id &&
         it.privateMode == s.privateMode && (it.privateMode || it.roomId == s.activeRoomId) &&
@@ -558,13 +559,17 @@ private fun selectHomeRoom(activity: MainActivity, index: Int): Boolean {
     val requester = remember { FocusRequester() }
     val focus = LocalFocusManager.current
     val keyboard = LocalSoftwareKeyboardController.current
-    val ink = MaterialTheme.colorScheme.onSurface
-    // Use an opaque fill for every page control. A colorful footer must not
-    // become the background of the address field or either adjacent button.
-    val controlFill = if (MaterialTheme.colorScheme.background.luminance() < .5f)
-        Color(0xFF393A42) else Color(0xFFE7E8ED)
+    // Mix once against the opaque footer, then choose the higher-contrast
+    // ink for the resulting field and both buttons, independently of Home.
+    val controlFill = if (pageFill != null) {
+        val overlay = if (pageFill.prefersDarkInk()) Color.Black.copy(alpha = .08f) else Color.White.copy(alpha = .11f)
+        overlay.compositeOver(pageFill)
+    } else if (MaterialTheme.colorScheme.background.luminance() < .5f) Color(0xFF393A42) else Color(0xFFE7E8ED)
+    val ink = if (pageFill == null) MaterialTheme.colorScheme.onSurface
+        else if (controlFill.prefersDarkInk()) Color.Black else Color.White
     val circle = Modifier.size(48.dp).clip(CircleShape).background(controlFill)
-    val placeholderInk = if (overview) MaterialTheme.colorScheme.onSurfaceVariant else ink.copy(alpha = .65f)
+    val placeholderInk = if (overview) MaterialTheme.colorScheme.onSurfaceVariant
+        else if (pageFill != null) ink else ink.copy(alpha = .65f)
     val editingInk = if (overview) MaterialTheme.colorScheme.primary else ink
     val engines = SearchEngines.choices(s.ru)
     val providerName = engines.firstOrNull { it.first == s.searchEngine }?.second ?: "Google"

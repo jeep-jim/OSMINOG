@@ -4,11 +4,32 @@
  const SOURCES=[{id:'easylist',url:'https://easylist-downloads.adblockplus.org/easylist.txt'},{id:'ruadlist',url:'https://easylist-downloads.adblockplus.org/ruadlist.txt'}];
  const MAX_BYTES=8*1024*1024,INTERVAL=12*60*60*1000,context=new MouseFilterAdapter.RequestContext();
  let settings={enabled:true,hosts:new Set()},engine=MouseFilter.compile([MouseFilter.SEED_RULES]),port=null,texts=[],updating=false,ready=false,loading=null;
- // This isolated extension channel only distributes native chrome dimensions.
+ // The Shorts fallback receives only the on/off decision for its own host.
+ // Do not expose host lists, ports to native policy or a page-to-filter channel.
+ let receivedPolicy=false;
+ const youtubePorts=new Map();
+ const protects=host=>receivedPolicy&&ready&&settings.enabled&&!settings.hosts.has(host);
+ MouseYouTubeAds.install(browser.webRequest,protects);
+ function publishYouTube(){
+  for(const [target,host] of youtubePorts){
+   try{target.postMessage({enabled:protects(host)});}catch{youtubePorts.delete(target);}
+  }
+ }
+ // The geometry channel only distributes native chrome dimensions.
  // Content scripts cannot send native messages or change the filter policy.
  let pageInsets={type:'page-insets',top:0,bottom:0,width:1};const pagePorts=new Set();
  browser.runtime.onConnect.addListener(candidate=>{
-  if(candidate.name!=='mouse-page-insets'||candidate.sender?.id!==browser.runtime.id||candidate.sender?.frameId!==0){candidate.disconnect();return;}
+  const sender=candidate.sender;
+  if(sender?.id!==browser.runtime.id||sender?.frameId!==0){candidate.disconnect();return;}
+  if(candidate.name==='mouse-youtube-shorts'){
+   const host=MouseYouTubeAds.host(sender.url);
+   if(!host||!Number.isSafeInteger(sender.tab?.id)||sender.tab.id<0){candidate.disconnect();return;}
+   youtubePorts.set(candidate,host);
+   candidate.onDisconnect.addListener(()=>youtubePorts.delete(candidate));
+   try{candidate.postMessage({enabled:protects(host)});}catch{youtubePorts.delete(candidate);}
+   return;
+  }
+  if(candidate.name!=='mouse-page-insets'){candidate.disconnect();return;}
   pagePorts.add(candidate);candidate.onDisconnect.addListener(()=>pagePorts.delete(candidate));
   try{candidate.postMessage(pageInsets);}catch{pagePorts.delete(candidate);}
  });
@@ -80,14 +101,15 @@
      return;
     }
     if(value?.type==='settings'&&Number.isSafeInteger(value.revision)&&value.revision>0&&typeof value.enabled==='boolean'&&Array.isArray(value.hosts)&&value.hosts.length<=500&&value.hosts.every(x=>typeof x==='string'&&MouseFilterAdapter.host('https://'+x)===x)){
-     settings={enabled:value.enabled,hosts:new Set(value.hosts)};
+     settings={enabled:value.enabled,hosts:new Set(value.hosts)};receivedPolicy=true;
+     if(ready)publishYouTube();
      try{
-      if(!ready){if(!loading)loading=load().finally(()=>{loading=null;});await loading;}
+      if(!ready){if(!loading)loading=load().finally(()=>{loading=null;});await loading;publishYouTube();}
       send({type:'ready',revision:value.revision,rules:engine.count});void update();
      }catch{send({type:'failed'});}
     }else if(value?.type==='update')void update();
    });
-   port.onDisconnect.addListener(()=>{port=null;setTimeout(connect,1000);});
+   port.onDisconnect.addListener(()=>{port=null;receivedPolicy=false;publishYouTube();setTimeout(connect,1000);});
    port.postMessage({type:'hello'});
   }catch{setTimeout(connect,1000);}
  }

@@ -416,6 +416,67 @@ class HomeMediaPlaybackNativeTest {
         checkNoMediaOverlay()
     }
 
+    @Test fun videoPausesWhenHidden() {
+        val config = Configurator.getInstance()
+        val oldTimeout = config.waitForIdleTimeout
+        config.setWaitForIdleTimeout(0L)
+        try { verifyVideoPause() }
+        finally { config.setWaitForIdleTimeout(oldTimeout) }
+    }
+
+    private fun verifyVideoPause() {
+        val evidenceFile = File(evidence, "home67-video-pause.json")
+        evidenceFile.delete()
+        val movie = instrumentation.context.assets.open("home67-audible-video.webm").use { it.readBytes() }
+        fixture = AudioFixture(movie)
+        activity = instrumentation.startActivitySync(Intent(context, MainActivity::class.java)
+            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK)) as MainActivity
+        HomeNativeNavigation.completeWelcomeIfShown(device)
+        eventually("Normal startup before playing video", 40_000) { activity.accountReady && activity.controller.ready }
+        val windowId = onMain {
+            originalWindow = activity.home.activeWindowId
+            activity.controller.open(fixture.origin + "/movie", newWindow = true, isPrivate = false)
+            activity.home.activeWindowId.also { added.add(it) }
+        }
+        fun play(): Probe {
+            val last = fixture.probes["movie"]?.sequence ?: 0L
+            eventually("The actual video control is visible") { device.hasObject(By.text("Play video fixture")) }
+            device.findObject(By.text("Play video fixture")).click()
+            eventually("Gecko must play unmuted WebM with decoded frames", 30_000) {
+                fixture.probes["movie"]?.let { it.sequence > last && it.track == 180 &&
+                    it.timeSeconds > 0.7 && !it.paused && !it.hidden } == true
+            }
+            return probe("movie")
+        }
+        fun paused(before: Probe): Probe {
+            eventually("A real pause event is required on the same video") {
+                probe("movie").let { it.sequence > before.sequence && it.loadId == before.loadId &&
+                    it.paused && it.hiddenPauseEvents > before.hiddenPauseEvents }
+            }
+            return probe("movie")
+        }
+        val playing = play()
+        eventually("Window counter visible") { device.hasObject(tagged("home_windows")) }
+        action("home_windows").click()
+        eventually("Home has the original video shortcut") { device.hasObject(tagged("home_return_to_page")) }
+        val inHome = paused(playing)
+        action("home_return_to_page").click()
+        eventually("The original document remains paused after return") {
+            onMain { activity.home.activeWindowId == windowId && !activity.controller.overviewVisible } &&
+                probe("movie").let { it.loadId == playing.loadId && it.paused && it.sequence > inHome.sequence }
+        }
+        val restarted = play()
+        assertTrue(device.pressHome())
+        val minimized = paused(restarted)
+        assertEquals(playing.loadId, minimized.loadId)
+        assertEquals(1, fixture.loads("movie"))
+        evidenceFile.writeText(JSONObject().put("schema", "mouse-home67-video-pause/v1")
+            .put("passed", true).put("physicalPhoneVerified", false).put("realWebM", true)
+            .put("pageLoads", fixture.loads("movie")).put("playing", playing.json())
+            .put("inHome", inHome.json()).put("resumedByUser", restarted.json())
+            .put("minimized", minimized.json()).toString(2))
+    }
+
     @Test fun systemMediaControlsOnly() {
         // The shortcut continually animates. Each lookup observes a fresh frame
         // under the test deadline instead of waiting for app-wide idleness.
@@ -881,7 +942,7 @@ class HomeMediaPlaybackNativeTest {
             .put("hidden", hidden).put("visibilityState", visibilityState).put("hiddenPauseEvents", hiddenPauseEvents)
     }
 
-    private class AudioFixture : AutoCloseable {
+    private class AudioFixture(private val movie: ByteArray? = null) : AutoCloseable {
         private val socket = ServerSocket(0, 20, InetAddress.getByName("127.0.0.1"))
         private val workers = Executors.newFixedThreadPool(4)
         val origin = "http://127.0.0.1:${socket.localPort}"
@@ -908,6 +969,19 @@ class HomeMediaPlaybackNativeTest {
             var start = 0; var end = 0
             var code = "200 OK"; var extra = ""
             when (uri.path) {
+                "/movie" -> {
+                    pageLoads.compute("movie") { _, count -> (count ?: 0) + 1 }
+                    bytes = videoPage().toByteArray(); type = "text/html; charset=utf-8"; end = bytes.lastIndex
+                }
+                "/movie.webm" -> {
+                    bytes = requireNotNull(movie); type = "video/webm"; end = bytes.lastIndex
+                    headers["range"]?.let { range ->
+                        val value = range.removePrefix("bytes=").substringBefore(',')
+                        start = value.substringBefore('-').toIntOrNull()?.coerceIn(0, end) ?: 0
+                        end = value.substringAfter('-').toIntOrNull()?.coerceIn(start, end) ?: end
+                        code = "206 Partial Content"; extra = "Content-Range: bytes $start-$end/${bytes.size}\r\n"
+                    }
+                }
                 "/tone.wav" -> {
                     type = "audio/wav"; end = audio.size - 1
                     headers["range"]?.let { range ->
@@ -948,6 +1022,21 @@ class HomeMediaPlaybackNativeTest {
                 if (uri.path == "/tone.wav") audio.writeTo(out, start, end) else out.write(bytes, start, end - start + 1)
             }
         }
+        // Observes pause events without implementing a visibility or pause policy.
+        // In these samples the shared probe's track field holds decoded video width.
+        private fun videoPage() = """<!doctype html><meta name="viewport" content="width=device-width,initial-scale=1">
+            <title>Window fixture</title><style>button{font-size:20px;padding:16px}video{display:block;width:180px;height:400px}</style>
+            <button id="play">Play video fixture</button><video playsinline loop preload="auto" src="/movie.webm"></video>
+            <script>
+            const v=document.querySelector('video');let sequence=0,pauses=0;
+            function report(){fetch('/probe?'+new URLSearchParams({tag:'movie',loadId:'${UUID.randomUUID()}',
+              sequence:++sequence,time:v.currentTime,duration:v.duration,paused:v.paused,track:v.muted?0:v.videoWidth,
+              ended:0,hidden:document.hidden,visibility:document.visibilityState,hiddenPauses:pauses}),{keepalive:true}).catch(()=>{});}
+            v.addEventListener('pause',()=>{pauses++;report()});
+            for(const key of ['playing','timeupdate','loadeddata'])v.addEventListener(key,report);
+            document.getElementById('play').onclick=()=>v.play();
+            document.addEventListener('visibilitychange',report);setInterval(report,500);
+            </script>""".trimIndent()
         private fun page(tag: String): String {
             val loadId = UUID.randomUUID().toString()
             return """<!doctype html><meta name="viewport" content="width=device-width,initial-scale=1">

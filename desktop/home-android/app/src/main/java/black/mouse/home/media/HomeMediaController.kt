@@ -38,6 +38,7 @@ class HomeMediaController(context: Context) {
             state.interrupted || state.resuming || retainingHandoff()) }
     }
     private val entries = linkedMapOf<GeckoSession, Entry>()
+    internal val video = VideoVisibility()
     private var selected: Entry? = null
     private var disposed = false
     private var lastNoticeAt = -30_000L
@@ -90,6 +91,7 @@ class HomeMediaController(context: Context) {
     fun onForegroundChanged(visible: Boolean) {
         if (disposed) return
         foreground = visible
+        video.presentation.foreground(visible)
         // A retained session may never have acquired a surface (for example,
         // select followed immediately by Home). Activity stop is still an
         // authoritative hidden request. MediaGeckoSession keeps only actual
@@ -200,6 +202,7 @@ class HomeMediaController(context: Context) {
     }
 
     fun detach(session: GeckoSession) {
+        video.forget(session)
         val entry = entries.remove(session) ?: return
         cancelResumeExpiry(entry)
         cancelHandoff(entry)
@@ -364,6 +367,7 @@ class HomeMediaController(context: Context) {
 
     fun dispose() {
         if (disposed) return
+        video.close()
         stop()
         handler.removeCallbacksAndMessages(null)
         entries.keys.toList().forEach { it.mediaSessionDelegate = null }

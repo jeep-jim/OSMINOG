@@ -13,6 +13,7 @@ import android.view.View
 import android.view.ViewConfiguration
 import android.view.WindowManager
 import androidx.core.view.ViewCompat
+import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
@@ -90,14 +91,21 @@ class HomeSimplify64NativeTest {
     /** Inspect the browser outside Gecko, in the same screenshot as the site.
      * Sample near the page side of each system bar, excluding hardware cutouts.
      * A majority of matches tolerates individual system glyphs. */
-    private fun browserEdgesMatch(name: String, bitmap: Bitmap, bounds: Rect): Boolean {
+    private fun browserEdgesMatch(name: String, bitmap: Bitmap, bounds: Rect, expected: Pair<String, String>): Boolean {
         val insets = onMain { ViewCompat.getRootWindowInsets(activity.window.decorView) } ?: return false
         val bottom = insets.getInsets(WindowInsetsCompat.Type.navigationBars()).bottom
         val cutouts = insets.displayCutout?.boundingRects.orEmpty()
-        val background = Color.parseColor(if (name == "page-light") "#f5f5f7" else "#25272c")
-        val evidence = JSONObject().put("expected", hex(background))
+        val topColor = Color.parseColor(expected.first)
+        val bottomColor = Color.parseColor(expected.second)
+        val icons = onMain {
+            val bars = WindowCompat.getInsetsController(activity.window, activity.window.decorView)
+            bars.isAppearanceLightStatusBars to bars.isAppearanceLightNavigationBars
+        }
+        val evidence = JSONObject().put("expectedTop", expected.first).put("expectedBottom", expected.second)
+            .put("darkStatusIcons", icons.first).put("darkNavigationIcons", icons.second)
         browserEdges.put(name, evidence)
-        fun band(label: String, y: Int): Boolean {
+        fun band(label: String, y: Int, background: Int): Boolean {
+            if (y !in 0 until bitmap.height) return false
             val colors = JSONArray()
             evidence.put(label, colors)
             var same = 0
@@ -112,9 +120,13 @@ class HomeSimplify64NativeTest {
             }
             return same * 2 > colors.length()
         }
-        val topMatches = bounds.top < 10 || band("top", bounds.top - 6)
-        val bottomMatches = bottom < 10 || band("bottom", bitmap.height - bottom + 6)
-        return topMatches && bottomMatches
+        val topMatches = bounds.top < 10 || band("top", bounds.top - 6, topColor)
+        val bottomMatches = bottom < 10 || band("bottom", bitmap.height - bottom + 6, bottomColor)
+        // Sample the opaque padding above the address field. In reading mode
+        // the whole row is hidden, leaving only the system navigation area.
+        val controlsMatch = name == "page-reading" || band("controls", bounds.bottom + 1, bottomColor)
+        return topMatches && bottomMatches && controlsMatch &&
+            icons.first == (Color.luminance(topColor) > .18f) && icons.second == (Color.luminance(bottomColor) > .18f)
     }
     /** DOM reports alone cannot prove that Gecko's display reached the screen. */
     private fun capturePage(name: String) {
@@ -139,7 +151,7 @@ class HomeSimplify64NativeTest {
                         var matched = bounds.left >= 0 && bounds.top >= 0 &&
                             bounds.right <= bitmap.width && bounds.bottom <= bitmap.height && bounds.height() > 24
                         if (matched) {
-                            matched = browserEdgesMatch(name, bitmap, bounds)
+                            matched = browserEdgesMatch(name, bitmap, bounds, expected)
                             listOf(bounds.top + 6 to Color.parseColor(expected.first),
                                 bounds.bottom - 7 to Color.parseColor(expected.second)).forEach { (y, color) ->
                                 listOf(bounds.left + bounds.width() / 4, bounds.left + bounds.width() * 3 / 4).forEach { x ->
@@ -368,6 +380,10 @@ class HomeSimplify64NativeTest {
                     plain.optString("bottom") == "#cedbea"
             }
 
+            await("A light page inside dark Mouse must still get dark system icons") {
+                onMain { activity.pageBarIcons == (true to true) }
+            }
+
             // The other page opts in using only prefers-color-scheme.
             proof.put("beforeSiteOpen", onMain {
                 JSONObject().put("windowSecure", activity.window.attributes.flags and WindowManager.LayoutParams.FLAG_SECURE != 0)
@@ -568,6 +584,9 @@ class HomeSimplify64NativeTest {
             val privateOne = pages.url("private-one")
             onMain { activity.controller.open(privateOne) }
             pageReady(privateOne, pages, "private-one")
+            assertTrue("Incognito has no page-derived bar colors", onMain {
+                activity.controller.pageEdgeColors == null && activity.pageBarIcons == null
+            })
             await("Private fixture actually sets cookies and local storage") {
                 pages.report("private-one")?.optBoolean("written", false) == true
             }
