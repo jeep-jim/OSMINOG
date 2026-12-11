@@ -182,6 +182,7 @@ async function main(){
   const bookmarks=await evaluate(shell,'MouseNative.library("list",{kind:"bookmarks"})');assert.ok(bookmarks.items.some(item=>item.url===url&&item.title==='Mouse637 preserved profile fixture'));
   const preferences=(await evaluate(shell,'MouseNative.init()')).preferences;assert.equal(preferences.theme,'dark');assert.equal(preferences.aiWidth,413);assert.equal(preferences.libraryWidth,417);
   facts.profile={pageId,url,rooms,tokenSha256:hash(token),preferences:{theme:preferences.theme,aiWidth:preferences.aiWidth,libraryWidth:preferences.libraryWidth},cookiePreserved:true,localStoragePreserved:true,bookmarkPreserved:true,tabPreserved:true,preferencesPreserved:true};
+  if(input.mode==='read')facts.systemIcon=await require('./mouse666-system-icon.cjs').observeInstalledIcon({executable:input.executable,pid:facts.pid,output:input.output,prefix:prefix+'-system-icon',appLog:path.join(input.output,prefix+'-'+input.mode+'-app.log')});
   await evaluate(shell,'MouseNative.window("quit")').catch(error=>{if(!/closed|context|target/i.test(error.message))throw error;});
   let exitTimer;const end=await Promise.race([exited,new Promise((_,reject)=>{exitTimer=setTimeout(()=>reject(Error('Real profile probe did not quit through production lifecycle')),25000);})]).finally(()=>clearTimeout(exitTimer));assert.equal(end.code,0);assert.equal(end.signal,null);
   if(process.platform==='linux'){await until(()=>processExited(facts.pid),'owned native browser exited',5000);facts.processIdentity.exited=true;}

@@ -826,7 +826,9 @@ static napi_value decodeImage(napi_env e,napi_callback_info info){
 #include "mouse-native/desktop-wheel-napi.h"
 #include "mouse-native/capture-priority-napi.h"
 #include "mouse-native/test-window-clip.h"
+#include "mouse-native/system-icon-registration.h"
 static napi_value init(napi_env e,napi_value exports){
+ mouse_system_icon::exports(e,exports);
  napi_property_descriptor clipProbe={"testWindowClip",0,testWindowClip,0,0,0,napi_default,0};napi_define_properties(e,exports,1,&clipProbe);
  napi_property_descriptor workspaceProbe={"testWorkspaceFrontmost",0,testWorkspaceFrontmost,0,0,0,napi_default,0};napi_define_properties(e,exports,1,&workspaceProbe);
  napi_property_descriptor escapeProbe={"testEscapeTrace",0,testEscapeTrace,0,0,0,napi_default,0};napi_define_properties(e,exports,1,&escapeProbe);

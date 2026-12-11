@@ -107,6 +107,7 @@ if(!ownsProfile)app.quit();
 app.on('second-instance',show);app.on('activate',show);
 if(ownsProfile)app.whenReady().then(async()=>{
  signedUpgradeStartup('app-ready');
+ if(isMac&&app.isPackaged&&app.getVersion()==='6.0.66')void require('./mouse-macos-system-icon.cjs').register({app,report:log});
  store=new (require('./storage.cjs').Store)(app.getPath('userData'));
  if(isMac||isWindows){
   signedUpgradeStartup('account-keychain:begin');

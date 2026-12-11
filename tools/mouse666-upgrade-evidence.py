@@ -188,6 +188,8 @@ def verify(directory, platform, previous, package):
                      ('cookiePreserved', 'localStoragePreserved', 'bookmarkPreserved', 'tabPreserved', 'preferencesPreserved')),
                  'profile persistence assertion missing')
             verify_rooms(native['profile'])
+            if mode == 'read':
+                load('mouse666-system-icon-evidence.py').verify(native.get('systemIcon'), native['pid'], read)
             pair.append(native)
         need(pair[0]['pid'] != pair[1]['pid'] and pair[0]['profile'] == pair[1]['profile'], 'profile was read from another state or reused process')
         pids += [row['pid'] for row in pair]

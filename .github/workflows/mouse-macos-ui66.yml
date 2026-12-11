@@ -57,6 +57,7 @@ jobs:
         working-directory: .
         run: |
           node --test tools/mouse666-account-upgrade.test.cjs tools/mouse666-update-button.test.cjs
+          node --test desktop/mouse-macos-system-icon.test.cjs tools/mouse666-system-icon.test.cjs
           python3 -B -m unittest discover -s tools -p 'test_mouse666_*.py'
       - name: Check the real screenshot editor with Chromium
         env:
@@ -88,7 +89,7 @@ jobs:
           export ASAR="$app/Contents/Resources/app.asar"
           node <<'JS'
           const fs=require('node:fs'),assert=require('node:assert/strict'),asar=require('@electron/asar');
-          for(const name of ['mouse-main.cjs','mouse-gesture.cjs','mouse-gesture-feedback.cjs','mouse/desktop-gesture.js','mouse/index.html','mouse/browser.js','mouse/mac-workspace-polish.css','mouse/icon-contrast.js','mouse/capture.js','mouse/capture-editor.css','mouse/capture-eyedropper.svg','mouse-665-workspace-restore.cjs']){
+          for(const name of ['mouse-main.cjs','mouse-macos-system-icon.cjs','mouse-gesture.cjs','mouse-gesture-feedback.cjs','mouse/desktop-gesture.js','mouse/index.html','mouse/browser.js','mouse/mac-workspace-polish.css','mouse/icon-contrast.js','mouse/capture.js','mouse/capture-editor.css','mouse/capture-eyedropper.svg','mouse-665-workspace-restore.cjs']){
             assert.deepEqual(asar.extractFile(process.env.ASAR,name),fs.readFileSync(name),name);
           }
           JS

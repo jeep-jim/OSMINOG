@@ -13,7 +13,7 @@ import re
 import subprocess
 import zipfile
 
-BASE = '24275a11c08e27968f2f487d601722d35a2146c5'
+BASE = 'a85d3ead74ba27abfdf2064fa2f388b0b785db11'
 SOURCE = 'jeep-jim/OSMINOG'
 REF = 'refs/heads/mouse/macos66-room-scroll'
 WORKFLOW = '.github/workflows/mouse-macos-ui66.yml'
@@ -67,6 +67,9 @@ def checkout(tree, source):
     members = set(account.SOURCES) | {
         'tools/mouse666-install-acceptance.py', 'tools/mouse666-upgrade-evidence.py',
         'tools/mouse666-profile-upgrade.cjs', 'tools/mouse666-update-button.cjs',
+        'tools/mouse666-system-icon.cjs', 'tools/mouse666-system-icon.swift', 'tools/mouse666-system-icon-evidence.py',
+        'desktop/mouse-macos-system-icon.cjs', 'desktop/mouse-native/system-icon-registration.h',
+        'desktop/mouse666-build.cjs', 'desktop/mouse-main.cjs', 'desktop/mouse-native-menu.mm', 'desktop/mouse-native-build.cjs',
         'tools/mouse666-branding.swift', 'tools/mouse666-fixture.py',
         'desktop/mouse665-build.cjs', 'desktop/mouse-update.cjs', 'infra/mouse-services/public-probe.py'}
     tracked = git('ls-tree', '-r', 'HEAD', '--', *sorted(members)).splitlines()
