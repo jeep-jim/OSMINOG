@@ -1,6 +1,6 @@
 # Mouse — рабочая сводка
 
-**11.12 KRAT. [Меню, снимок, цвета](docs/desktop/2026-12-11-link-capture.md), [прокрутка и пипетка](docs/desktop/2026-12-10-room-scroll-tabs-eyedropper.md).** Mac66 [09cb2b62/48722674641](https://github.com/jeep-jim/OSMINOG/actions/runs/48722674641): повтор native после исправления observer. Win65: queue исправлен, ordinary Alt ещё проверяется в f1a9d825. Далее4/4 → R/P/Q/T. Mac отдельно.
+**11.12 KRAT. [Меню, скриншот, цвета](docs/desktop/2026-12-11-link-capture.md), [прокрутка, вкладки, пипетка](docs/desktop/2026-12-10-room-scroll-tabs-eyedropper.md).** Mac66 a85d3ead/48688685774 2/2. Win65 4fe6cddc/48723419699 на полном прогоне. Проба 128/128 на двух Windows. Android68/M подтверждены. После 4/4 → R/P/Q/T → Mac66.
 
 10.12.2026 KRAT. **Поручение65: сохранять вход/страницы/пароли; исправить fullscreen, вкладки, превью, жесты и Дом; раздельные температуры; убрать счётчик блокнота; граница «+»; свайп — в свою комнату; постоянная кнопка плагинов и Google Переводчик по умолчанию; выпустить Mac→Windows.** [Задача65](docs/desktop/2026-12-08-mouse665-session-vault-fullscreen.md). Windows64 не публиковать.
 
