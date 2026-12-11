@@ -375,6 +375,12 @@ async function install({browser,store,ipcMain,trusted,win,powerMonitor,screen,pl
   trusted(event);if(disposed||browser.disposed)throw Error('Рабочее пространство закрыто');
   if(!args||typeof args!=='object'||JSON.stringify(args).length>120000)throw Error('Invalid desktop request');
   if(action==='state')return bank.describe(rawLiveState().tabs);
+  if(platform==='win32'&&action==='preview-ready'){
+   // Observe the receiving clock only. The shell rechecks its opening ticket
+   // after this reply, before making the ordinary previews request.
+   if(args.from!==bank.active||previews.locked||win.isDestroyed?.()||win.isVisible?.()===false)return null;
+   return Date.now();
+  }
   if(action==='surfaces')return surfaces.capture(args);
   if(action==='surface-present')return surfaces.present(args);
   if(action==='surface-hold'){

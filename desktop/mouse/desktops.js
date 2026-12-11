@@ -183,12 +183,38 @@ globalThis.createMouseDesktopUI=({N,model:m,preferences,switchDesktop,returnToGr
    request:pick(value.events.findLast(event=>event.event==='request'&&event.to===1&&event.generation===current?.generation)),
    complete:pick(value.events.findLast(event=>event.event==='complete'&&event.to===1&&event.generation===current?.generation))};
  }
- async function refreshPreviews(ticket=epoch){try{const args={preferences:preferences()};if(N.test&&livePresentation)try{args.noraObservation=previewObservation();}catch{args.noraObservation=null;}const next=await N.desktops('previews',args);if(ticket!==epoch||tray.hidden)return;previewState=next;render(next);}catch(error){if(ticket===epoch&&!tray.hidden)status(error.message)}}
+ async function refreshPreviews(ticket=epoch,afterOpening=false){
+  try{
+   let current=()=>ticket===epoch&&!tray.hidden;
+   if(afterOpening&&livePresentation&&N.platform==='win32'){
+    // Animation.finished can resolve before the settled panel has painted.
+    // Leave one full frame for it before asking Chromium to copy guest pages.
+    const openedAt=Date.now(),from=m.desktopId,privateMode=m.privateMode;
+    current=()=>ticket===epoch&&!tray.hidden&&tray.open&&motion.isSettled&&motion.goal===1&&m.desktopId===from&&m.privateMode===privateMode;
+    const frame=()=>new Promise(resolve=>requestAnimationFrame(resolve));
+    await frame();if(!current())return;
+    // The Windows main clock can still be in its preceding coarse tick. A
+    // bounded, read-only ACK leaves the input, animation and IPC queue free.
+    for(let attempt=0;attempt<6;attempt++){
+     await frame();if(!current())return;
+     const received=await N.desktops('preview-ready',{from});
+     if(!current()||!Number.isSafeInteger(received))return;
+     if(received>=openedAt)break;
+     if(openedAt-received>50||attempt===5)return;
+    }
+   }
+   const args={preferences:preferences()};
+   if(N.test&&livePresentation)try{args.noraObservation=previewObservation();}catch{args.noraObservation=null;}
+   const next=await N.desktops('previews',args);
+   if(!current())return;
+   previewState=next;render(next);
+  }catch(error){if(ticket===epoch&&!tray.hidden)status(error.message);}
+ }
  async function open(){
   if(!tray.hidden||opening){
    if(tray.open&&motion.goal===0){
     const ticket=++epoch;opening=true;button.setAttribute('aria-expanded','true');
-    try{const done=await motion.open();if(done&&ticket===epoch)void refreshPreviews(ticket);}finally{if(ticket===epoch)opening=false;}
+    try{const done=await motion.open();if(done&&ticket===epoch)void refreshPreviews(ticket,true);}finally{if(ticket===epoch)opening=false;}
     return;
    }
    return close();
@@ -245,7 +271,7 @@ globalThis.createMouseDesktopUI=({N,model:m,preferences,switchDesktop,returnToGr
    // The live ACK has already laid out and masked the unchanged native pages.
    // Room cards need their own geometry, not a second workspace layout during
    // the first animation commit. Other renders keep their normal layout work.
-   render(m.state.desktops||state,{nativeLayout:!livePresentation,reuseCards:preparedCards?.()===true});const done=await motion.open();if(done&&ticket===epoch)void refreshPreviews(ticket);
+   render(m.state.desktops||state,{nativeLayout:!livePresentation,reuseCards:preparedCards?.()===true});const done=await motion.open();if(done&&ticket===epoch)void refreshPreviews(ticket,true);
   }catch(error){await close({immediate:true}).catch(()=>{});status(error.message);}finally{releasePreparation?.();if(ticket===epoch)opening=false;}
  }
  function clearPreviewDOM(){previewState=null;tray.querySelector('.desktop-list').replaceChildren();peek.querySelector('.desk-peek-image').replaceChildren();peek.querySelector('.desk-peek-tabs').replaceChildren();}

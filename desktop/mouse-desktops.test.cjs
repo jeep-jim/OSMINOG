@@ -45,6 +45,23 @@ async function roomSlotFixture({platform='darwin',configure=()=>{}}={}){
  const describe=desk=>service.state().desktops.items.find(item=>item.id===desk),request=(desk,position,extra={})=>({desk,from:service.bank.active,key:describe(desk)?.roomSlotKey,position,...extra}),call=args=>f.handlers.get('mouse:desktops')({trusted:true},'open-room-slot',args);
  return Object.assign(f,{service,describe,request,call});
 }
+test('Windows preview readiness only acknowledges the trusted visible current room and performs no capture',async()=>{
+ const f=await roomSlotFixture({platform:'win32'}),from=f.service.bank.active;
+ try{
+  const ack=(args={from},event={trusted:true})=>f.handlers.get('mouse:desktops')(event,'preview-ready',args);
+  let captures=0;f.service.previews.capture=async()=>{captures++;};
+  const before=Date.now(),time=await ack();
+  assert.ok(Number.isSafeInteger(time)&&time>=before&&time<=Date.now());
+  await assert.rejects(ack({from},{trusted:false}),/Untrusted frame/);
+  assert.equal(await ack({from:'desk-other'}),null);
+  f.win.isVisible=()=>false;assert.equal(await ack(),null);
+  f.win.isVisible=()=>true;f.service.previews.lock();assert.equal(await ack(),null);
+  assert.equal(captures,0);
+ }finally{f.b.dispose();}
+ const mac=await roomSlotFixture();
+ try{await assert.rejects(mac.handlers.get('mouse:desktops')({trusted:true},'preview-ready',{from:mac.service.bank.active}),/Unknown desktop action/);}
+ finally{mac.b.dispose();}
+});
 for(const platform of ['darwin','win32']) test('Desktop Home slot keys ignore page titles and cached pixels but reject changed room, privacy and shell contexts'+' · '+platform,async()=>{
  const f=await roomSlotFixture({platform}),s=f.service,page=await f.b.command('open',{url:'https://owned.test/'}),initial=f.describe('desk-3').roomSlotKey,before=structuredClone(f.saved);
  assert.match(initial,/^[a-f0-9]{64}$/);f.b.tabs.get(page.id).title='Different title';f.b.tabs.get(page.id).favicon='different-icon';

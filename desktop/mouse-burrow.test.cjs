@@ -526,6 +526,42 @@ test('test-only Nora observation accompanies the same preview IPC without changi
  }
 });
 
+test('Windows Nora leaves the settled frame clear and checks the native clock before requesting fresh thumbnails',async()=>{
+ const source=fs.readFileSync(require.resolve('./mouse/desktops.js'),'utf8'),start=source.indexOf(' function previewObservation(){'),end=source.indexOf('\n async function open(){',start);
+ assert.ok(start>=0&&end>start);
+ const openedAt=1797007826153;
+ async function check({platform='win32',afterOpening=true,ticks=[openedAt],cancel}={}){
+  const calls=[],frames=[],m={desktopId:'desk-3',privateMode:false};
+  const ctx={Date:{now:()=>openedAt},m,N:{platform,desktops:async(action,args)=>{
+   calls.push(action);
+   if(action==='preview-ready'){assert.equal(args.from,'desk-3');if(cancel==='reopen')ctx.epoch+=2;return ticks.shift();}
+   assert.equal(action,'previews');if(cancel==='late')m.desktopId='desk-2';return {items:[]};
+  }},motion:{goal:1,isSettled:true},livePresentation:true,epoch:1,tray:{open:true,hidden:false},requestAnimationFrame:fn=>frames.push(fn),
+  preferences:()=>({desktopId:m.desktopId}),previewState:null,render:()=>calls.push('render'),status:message=>assert.fail(message)};
+  vm.runInNewContext(source.slice(start,end)+';globalThis.refresh=refreshPreviews;',ctx);
+  const work=ctx.refresh(1,afterOpening);
+  if(platform==='win32'&&afterOpening){
+   assert.deepEqual(calls,[]);assert.equal(frames.length,1);
+   frames.shift()();await new Promise(setImmediate);assert.deepEqual(calls,[]);assert.equal(frames.length,1);
+   if(cancel==='close'){ctx.epoch++;ctx.tray.open=false;}
+   if(cancel==='switch')m.desktopId='desk-2';
+   if(cancel==='privacy')m.privateMode=true;
+   if(cancel==='reversal')ctx.motion.goal=0;
+   for(let i=0;frames.length&&i<7;i++){frames.shift()();await new Promise(setImmediate);}
+   assert.equal(frames.length,0);
+  }
+  await work;return calls;
+ }
+ assert.deepEqual(await check(),['preview-ready','previews','render']);
+ assert.deepEqual(await check({ticks:[1797007826144,1797007826147,openedAt]}),['preview-ready','preview-ready','preview-ready','previews','render']);
+ for(const cancel of ['close','switch','privacy','reversal'])assert.deepEqual(await check({cancel}),[]);
+ assert.deepEqual(await check({cancel:'reopen'}),['preview-ready']);
+ assert.deepEqual(await check({cancel:'late'}),['preview-ready','previews']);
+ for(const bad of [null,openedAt-51])assert.deepEqual(await check({ticks:[bad]}),['preview-ready']);
+ assert.deepEqual(await check({ticks:Array(6).fill(openedAt-1)}),Array(6).fill('preview-ready'));
+ for(const params of [{platform:'darwin'},{afterOpening:false}])assert.deepEqual(await check(params),['previews','render']);
+});
+
 test('only the existing live native presentation passes its opening prerequisite to the motion controller',async()=>{
  const source=fs.readFileSync(require.resolve('./mouse/desktops.js'),'utf8'),start=source.indexOf(' const livePresentation='),end=source.indexOf(' const gesture=',start);assert.ok(start>=0&&end>start);
  for(const platform of ['darwin','win32','linux'])for(const live of [true,false]){
