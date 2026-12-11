@@ -153,6 +153,27 @@ def run_private_storage_instrumentation(output):
     return record(path)
 
 
+def verify_home_media(output):
+    cls = 'black.mouse.home.HomeMediaPlaybackNativeTest'
+    method = 'systemMediaControlsOnly'
+    log = raw_command(output, 'home67-media-instrumentation.txt',
+                      ['adb', 'shell', 'am', 'instrument', '-w', '-r', '-e', 'class',
+                       cls + '#' + method, COMPONENT], 240)
+    text = log.read_text()
+    need(re.findall(r'(?m)^OK \((\d+) tests?\)\s*$', text) == ['1']
+         and set(re.findall(r'(?m)^INSTRUMENTATION_STATUS: class=(\S+)\s*$', text)) == {cls}
+         and set(re.findall(r'(?m)^INSTRUMENTATION_STATUS: test=(\S+)\s*$', text)) == {method}
+         and not re.search(r'FAILURES!!!|INSTRUMENTATION_FAILED|Process crashed|INSTRUMENTATION_ABORTED', text),
+         'The installed notification and music shortcut instrumentation must pass')
+    files = {}
+    for name in ('home67-system-media.json', 'home67-media-home.png', 'home67-media-home.xml'):
+        files[name] = record(raw_command(output, name, ['adb', 'exec-out', 'cat', BASE + name]))
+    proof = json.loads((output / 'home67-system-media.json').read_text())
+    need(all(proof.get(k) is True for k in ('passed', 'sameDocument', 'notification',
+         'noteReturnedToSource', 'noOverlay', 'screenOffPauseResume')), 'Incomplete Android media evidence')
+    return {'selector': cls + '#' + method, 'instrumentation': record(log), 'files': files}
+
+
 def verify_page_frames(frames, images):
     need(type(frames) is list and len(frames) == 3,
          'Exactly three original painted page observations are required')
@@ -361,6 +382,13 @@ def main():
         receipt['interfaceProof'] = record(ui_path)
         phase = 'private-storage64'
         receipt['privateStorageInstrumentation'] = run_private_storage_instrumentation(args.output)
+        if release.code == 667:
+            phase = 'music-shortcut67'
+            NATIVE.command('adb', 'shell', 'settings', 'put', 'global', 'animator_duration_scale', '1')
+            try:
+                receipt['mediaShortcut'] = verify_home_media(args.output)
+            finally:
+                NATIVE.command('adb', 'shell', 'settings', 'put', 'global', 'animator_duration_scale', '0')
         need({name: record(path) for name, path in apks.items()} == receipt['apks'],
              'The tested debug APK bytes changed during the diagnostic')
         receipt['passed'] = True

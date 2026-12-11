@@ -339,12 +339,6 @@ enum class HomePanel { NONE, MENU, ROOMS, WINDOWS, OVERFLOW, SETTINGS, BOOKMARKS
     val controlsColor = MaterialTheme.colorScheme.background
     val topSafe = if (c.fullScreen) 0 else maxOf(WindowInsets.statusBars.getTop(density), WindowInsets.displayCutout.getTop(density))
     val bottomSafe = if (keyboard || c.fullScreen) 0 else WindowInsets.navigationBars.getBottom(density)
-    val media = c.media.nowPlaying
-    val visibleMedia = media?.takeIf { source ->
-        !c.fullScreen && !keyboard && suggestionsEnabled && source.privateMode == s.privateMode &&
-            s.windows.any { it.id == source.windowId && it.privateMode == source.privateMode } &&
-            (overview || source.windowId != s.activeWindowId)
-    }
     // This is a background sibling of the Home/error controls, so it consumes
     // empty-area touches without intercepting their clicks, scrolls or swipes.
     val blockPageTouches = Modifier.pointerInput(Unit) {
@@ -438,7 +432,6 @@ enum class HomePanel { NONE, MENU, ROOMS, WINDOWS, OVERFLOW, SETTINGS, BOOKMARKS
                 }
                 }) {
                     Column(Modifier.fillMaxWidth().background(controlsColor).testTag("page_controls_surface")) {
-                        visibleMedia?.let { HomeMediaPlayer(activity, it, overview = false) }
                         HomeAddressBar(activity, false, focusSearch, { focusSearch = false }, open,
                             suggestionsEnabled = suggestionsEnabled,
                             onEditingChanged = { addressEditing = it; if (it) c.showBrowserControls() })
@@ -467,7 +460,6 @@ enum class HomePanel { NONE, MENU, ROOMS, WINDOWS, OVERFLOW, SETTINGS, BOOKMARKS
                                 headerDocked = !c.fullScreen && !keyboard && !s.privateMode)
                         }
                     }
-                    visibleMedia?.let { HomeMediaPlayer(activity, it, overview = true) }
                     // Keep the same editor, selection and provider picker while the
                     // IME moves the search row to the bottom of the available space.
                     HomeAddressBar(activity, true, focusSearch, { focusSearch = false }, open,

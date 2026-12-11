@@ -705,6 +705,9 @@ private fun selectHomeRoom(activity: MainActivity, index: Int): Boolean {
             }, Modifier.size(48.dp).testTag("home_reload")) {
                 Icon(if (focused) Icons.AutoMirrored.Outlined.ArrowForward else Icons.Outlined.Close,
                     if (focused) s.text("Открыть", "Open") else if (c.currentStatus.loading) s.text("Остановить загрузку", "Stop loading") else s.text("Закрыть окно", "Close window"), Modifier.size(20.dp), tint = ink)
+            } else if (overview && suggestionsEnabled) {
+                HomeMediaShortcut(activity, homeAccent(if (s.privateMode) "plain" else s.background,
+                    MaterialTheme.colorScheme.background.luminance() < .3f))
             } else Spacer(Modifier.width(16.dp))
         }
         if (focused) IconButton({ focus.clearFocus(); keyboard?.hide() }, Modifier.size(48.dp).clip(CircleShape)

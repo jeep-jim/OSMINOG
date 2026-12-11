@@ -17,7 +17,6 @@ import android.media.session.PlaybackState
 import android.os.Handler
 import android.os.BatteryManager
 import android.os.Build
-import android.os.Bundle
 import android.os.Looper
 import android.os.PowerManager
 import android.os.SystemClock
@@ -30,6 +29,7 @@ import android.view.accessibility.AccessibilityNodeInfo
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import androidx.test.uiautomator.By
+import androidx.test.uiautomator.Configurator
 import androidx.test.uiautomator.UiDevice
 import androidx.test.uiautomator.UiObject2
 import black.mouse.home.media.MediaPlaybackService
@@ -59,7 +59,6 @@ import java.util.concurrent.atomic.AtomicBoolean
 import java.util.concurrent.atomic.AtomicReference
 import kotlin.math.roundToInt
 import kotlin.math.sin
-import kotlin.math.abs
 
 /** Real Gecko audio clock + Android media controls. No synthetic playback callback or YouTube claim. */
 @RunWith(AndroidJUnit4::class)
@@ -376,7 +375,7 @@ class HomeMediaPlaybackNativeTest {
         }
     }
 
-    private fun verifyActualGeckoAudio() {
+    private fun startAudio() {
         activity = instrumentation.startActivitySync(Intent(context, MainActivity::class.java)
             .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK)) as MainActivity
         HomeNativeNavigation.completeWelcomeIfShown(device)
@@ -386,10 +385,137 @@ class HomeMediaPlaybackNativeTest {
             activity.controller.open(fixture.origin + "/player?tag=normal", newWindow = true, isPrivate = false)
             added.add(activity.home.activeWindowId)
         }
-        eventually("Real fixture button must be reachable") { device.hasObject(By.text("Play media fixture")) }
+        eventually("Real fixture button must be reachable") {
+            clearAccessibilityCache()
+            device.hasObject(By.text("Play media fixture"))
+        }
         device.findObject(By.text("Play media fixture")).click()
         eventually("Gecko must start real audible HTML audio", 30_000) { fixture.probes["normal"]?.let { !it.paused && it.timeSeconds > 1.0 } == true }
         eventually("Actual foreground media notification must appear") { mediaNotification()?.isOngoing == true }
+    }
+
+    private fun checkNoMediaOverlay() {
+        clearAccessibilityCache()
+        for (tag in listOf("home_media_player", "home_media_toggle", "home_media_stop", "home_media_seek",
+                "home_media_previous", "home_media_next")) {
+            assertFalse("Unexpected in-app playback control: $tag", device.hasObject(tagged(tag)))
+        }
+    }
+
+    private fun enterHomeFromReader() {
+        eventually("The reading page must have an accessible window counter") {
+            fixture.reading != null && device.hasObject(tagged("home_windows"))
+        }
+        checkNoMediaOverlay()
+        action("home_windows").click()
+        eventually("The playing source shortcut must appear alongside the Home address") {
+            clearAccessibilityCache()
+            device.hasObject(tagged("home_grid")) && device.hasObject(tagged("home_address")) &&
+                device.hasObject(tagged("home_media_source"))
+        }
+        checkNoMediaOverlay()
+    }
+
+    @Test fun systemMediaControlsOnly() {
+        // The shortcut continually animates. Each lookup observes a fresh frame
+        // under the test deadline instead of waiting for app-wide idleness.
+        val config = Configurator.getInstance()
+        val oldTimeout = config.waitForIdleTimeout
+        config.setWaitForIdleTimeout(0L)
+        try { verifySystemMediaControls() }
+        finally { config.setWaitForIdleTimeout(oldTimeout) }
+    }
+
+    private fun verifySystemMediaControls() {
+        val report = File(evidence, "home67-system-media.json")
+        report.delete()
+        fixture = AudioFixture()
+        startAudio()
+        val windowId = added.first()
+        val session = onMain { requireNotNull(activity.controller.sessions[windowId]) }
+        val controls = nativeController()
+        eventually("Notification must control the actual playing Gecko source") {
+            val source = onMain { activity.controller.media.nowPlaying }
+            source != null && source.windowId == windowId && source.playing &&
+                controls.metadata?.getString(MediaMetadata.METADATA_KEY_MEDIA_ID) == source.sourceId &&
+                controls.playbackState?.state == PlaybackState.STATE_PLAYING
+        }
+        val sourceId = requireNotNull(controls.metadata?.getString(MediaMetadata.METADATA_KEY_MEDIA_ID))
+        val start = probe()
+        val readerId = onMain {
+            activity.controller.open(fixture.origin + "/reading", newWindow = true, isPrivate = false)
+            activity.home.activeWindowId.also { added.add(it) }
+        }
+        assertNotEquals(windowId, readerId)
+        enterHomeFromReader()
+        val address = action("home_address").visibleBounds
+        val field = action("home_glass_backdrop").visibleBounds
+        val note = action("home_media_source").visibleBounds
+        val grid = action("home_grid").visibleBounds
+        val bar = action("home_address_bar").visibleBounds
+        assertTrue("Note must sit on the right of the address, below the window grid",
+            note.left >= address.right && note.centerY() in address.top..address.bottom &&
+                note.top >= grid.bottom && bar.contains(note) && field.contains(note))
+        eventually("Audio must advance in the background while Home is visible") {
+            probe().let { it.loadId == start.loadId && !it.paused && it.timeSeconds > start.timeSeconds + 1 } &&
+                onMain { activity.controller.overviewVisible && activity.home.activeWindowId == readerId }
+        }
+        val home = captureFiles("home67-media-home")
+        val beforeTap = probe()
+        action("home_media_source").click()
+        eventually("The music note must expose the same existing source window") {
+            clearAccessibilityCache()
+            onMain { activity.home.activeWindowId == windowId && !activity.controller.overviewVisible &&
+                activity.controller.activeSession === session && session.isOpen &&
+                activity.controller.visibleBrowserView()?.session === session &&
+                activity.controller.media.nowPlaying?.sourceId == sourceId } &&
+                device.hasObject(By.text("Queue next track"))
+        }
+        checkNoMediaOverlay()
+        eventually("The original document must continue playing after tapping the note") {
+            probe().let { it.loadId == start.loadId && !it.paused && it.timeSeconds > beforeTap.timeSeconds + 1 }
+        }
+        val afterTap = probe()
+        assertEquals(1, fixture.loads())
+        assertTrue(mediaNotification()?.isOngoing == true)
+        assertTrue(device.pressHome())
+        device.sleep()
+        val locked = probe()
+        eventually("The same audio must keep advancing with the screen off") {
+            !device.isScreenOn && !powerManager.isInteractive &&
+                probe().let { it.loadId == start.loadId && !it.paused && it.timeSeconds > locked.timeSeconds + 1 }
+        }
+        val beforePause = probe()
+        controls.transportControls.pause()
+        eventually("Android MediaSession pause must reach real audio") {
+            probe().let { it.paused && it.sequence > beforePause.sequence } &&
+                controls.playbackState?.state == PlaybackState.STATE_PAUSED
+        }
+        val paused = probe()
+        assertFalse(device.isScreenOn)
+        controls.transportControls.play()
+        eventually("Android MediaSession play must resume the same locked document") {
+            probe().let { !it.paused && it.loadId == start.loadId && it.timeSeconds > paused.timeSeconds + 1 } &&
+                controls.playbackState?.state == PlaybackState.STATE_PLAYING
+        }
+        assertFalse(device.isScreenOn)
+        assertEquals(1, fixture.loads())
+        assertEquals(sourceId, controls.metadata?.getString(MediaMetadata.METADATA_KEY_MEDIA_ID))
+        assertTrue(mediaNotification()?.isOngoing == true)
+        report.writeText(JSONObject().put("schema", "mouse-home67-system-media/v1")
+            .put("passed", true).put("sameDocument", true).put("notification", true)
+            .put("noteReturnedToSource", true).put("noOverlay", true).put("screenOffPauseResume", true)
+            .put("localHttpFixture", true).put("physicalPhoneVerified", false).put("systemUiTapVerified", false)
+            .put("sourceId", sourceId).put("windowId", windowId).put("readerWindowId", readerId)
+            .put("capture", home).put("addressBounds", bounds(address)).put("noteBounds", bounds(note))
+            .put("gridBounds", bounds(grid)).put("barBounds", bounds(bar)).put("fieldBounds", bounds(field)).put("pageLoads", fixture.loads())
+            .put("start", start.json()).put("beforeTap", beforeTap.json()).put("afterTap", afterTap.json())
+            .put("locked", locked.json()).put("beforePause", beforePause.json()).put("paused", paused.json())
+            .put("resumed", probe().json()).toString(2))
+    }
+
+    private fun verifyActualGeckoAudio() {
+        startAudio()
         val hiddenPauseBaseline = probe().hiddenPauseEvents
         assertFalse(probe().hidden); assertEquals("visible", probe().visibilityState)
         val windowId = added.first()
@@ -433,56 +559,6 @@ class HomeMediaPlaybackNativeTest {
                 .put("windowCount", activity.home.windows.size).put("sessionCount", activity.controller.sessions.size)
                 .put("playingSourceId", activity.controller.media.nowPlaying?.sourceId.orEmpty())
         }
-        fun playerView(name: String, playing: Boolean): JSONObject {
-            eventually("The actual glass media player must be visible and actionable", 10_000) {
-                device.hasObject(tagged("home_media_player")) && device.hasObject(tagged("home_media_source")) &&
-                    device.hasObject(tagged("home_media_toggle")) && device.hasObject(tagged("home_media_seek")) &&
-                    onMain { activity.controller.media.nowPlaying?.let { it.playing == playing && it.canSeek && it.durationMs == 600_000L } == true }
-            }
-            clearAccessibilityCache()
-            val player = action("home_media_player")
-            val sourceAction = action("home_media_source")
-            val toggle = action("home_media_toggle")
-            val stop = action("home_media_stop")
-            val seek = action("home_media_seek")
-            val label = actualText(sourceAction)
-            assertTrue("The real source action must identify this actual stream", label.contains("Mouse audio fixture") &&
-                label.contains("127.0.0.1") && label.contains("Mouse media fixture"))
-            val actionObservations = listOf("home_media_source" to sourceAction, "home_media_toggle" to toggle, "home_media_stop" to stop).map { (tag, control) ->
-                JSONObject().put("tag", tag).put("enabled", control.isEnabled).put("clickable", control.isClickable)
-            }
-            lastPlayerActionObservation = JSONObject().put("observedAtMs", SystemClock.elapsedRealtime())
-                .put("controls", JSONArray(actionObservations)).put("capabilities", onMain {
-                    val media = activity.controller.media
-                    val current = media.nowPlaying
-                    JSONObject().put("features", media.snapshot()?.features).put("playing", current?.playing)
-                        .put("canPlay", current?.canPlay).put("canPause", current?.canPause)
-                        .put("canSeek", current?.canSeek).put("durationMs", current?.durationMs)
-                        .put("interrupted", current?.interrupted).put("transitioning", current?.transitioning)
-                })
-            for (observation in actionObservations) {
-                val tag = observation.getString("tag")
-                val enabled = observation.getBoolean("enabled")
-                val clickable = observation.getBoolean("clickable")
-                assertTrue("$tag must be enabled and clickable: enabled=$enabled, clickable=$clickable", enabled && clickable)
-            }
-            val toggleLabel = actualText(toggle)
-            assertTrue(if (playing) toggleLabel.contains("Pause") || toggleLabel.contains("Пауза")
-                else toggleLabel.contains("Play") || toggleLabel.contains("Воспроизвести"))
-            val identity = onMain { requireNotNull(activity.controller.media.nowPlaying) }
-            assertEquals(sourceId, identity.sourceId); assertEquals(windowId, identity.windowId)
-            assertTrue(identity.canSeek); assertEquals(600_000L, identity.durationMs)
-            assertTrue(seek.isEnabled); assertEquals("android.widget.SeekBar", seek.className)
-            val result = JSONObject().put("name", name).put("sourceId", identity.sourceId).put("playingWindowId", identity.windowId)
-                .put("playing", identity.playing).put("presentation", presentation()).put("sourceText", label)
-                .put("canSeek", identity.canSeek).put("durationMs", identity.durationMs).put("seekBounds", bounds(seek.visibleBounds))
-                .put("toggleText", toggleLabel).put("playerBounds", bounds(player.visibleBounds))
-                .put("sourceBounds", bounds(sourceAction.visibleBounds)).put("toggleBounds", bounds(toggle.visibleBounds))
-                .put("addressBounds", bounds(action("home_address_bar").visibleBounds))
-                .put("capture", captureFiles("home62-media-player-$name"))
-            verifyPlayerCaptureXml("home62-media-player-$name", playing)
-            return result
-        }
         fun sourceReturn(name: String, deliver: () -> Unit): JSONObject {
             val before = probe()
             val beforeState = presentation()
@@ -507,67 +583,6 @@ class HomeMediaPlaybackNativeTest {
                 .put("sourcePageVisible", device.hasObject(By.pkg(context.packageName).text("Queue next track")))
                 .put("playerHiddenOnOwnPage", !device.hasObject(tagged("home_media_player")))
         }
-        fun readingFooter(): JSONObject {
-            eventually("The retained player must be visible above the reading page search", 8_000) {
-                device.hasObject(tagged("home_media_player")) && device.hasObject(tagged("home_address_bar"))
-            }
-            var swipes = 0
-            fun observation(): JSONObject? {
-                val dom = fixture.reading ?: return null
-                val native = pageGeometry()
-                val surface = rect(native.getJSONArray("surfaceBounds"))
-                val root = rect(native.getJSONArray("rootBounds"))
-                val document = rect(native.getJSONArray("documentBounds"))
-                val player = rect(native.getJSONArray("playerBounds"))
-                val address = rect(native.getJSONArray("addressBounds"))
-                val css = dom.getJSONArray("footer"); val scale = dom.getDouble("devicePixelRatio")
-                val footer = Rect((surface.left + css.getDouble(0) * scale).roundToInt(),
-                    (surface.top + css.getDouble(1) * scale).roundToInt(),
-                    (surface.left + css.getDouble(2) * scale).roundToInt(),
-                    (surface.top + css.getDouble(3) * scale).roundToInt())
-                val control = device.findObject(By.pkg(context.packageName).text("Media reading footer")) ?: return null
-                val actual = control.visibleBounds
-                if (surface != root || root != Rect(0, 0, device.displayWidth, device.displayHeight) ||
-                    !control.isEnabled || !control.isClickable || actual.isEmpty || !document.contains(actual) || !document.contains(footer) ||
-                    !footer.contains(actual.centerX(), actual.centerY()) || player.bottom > address.top ||
-                    document.bottom > player.top - native.getInt("footerGapPx") + 2 ||
-                    !native.getBoolean("surfaceValid") || !native.getBoolean("sessionBound")) return null
-                return JSONObject().put("native", native).put("domBefore", JSONObject(dom.toString()))
-                    .put("domBounds", bounds(footer)).put("nativeBounds", bounds(actual))
-            }
-            var observed = observation()
-            while (observed == null && swipes < 6) {
-                val frame = rect(pageGeometry().getJSONArray("documentBounds"))
-                assertTrue(frame.height() > 120)
-                val sequence = fixture.reading?.optLong("sequence") ?: 0
-                assertTrue(device.swipe(frame.centerX(), frame.bottom - frame.height() / 8,
-                    frame.centerX(), frame.top + frame.height() / 8, 24))
-                swipes++
-                eventually("The real reading page must report its native scroll", 2_000) {
-                    (fixture.reading?.optLong("sequence") ?: 0) > sequence
-                }
-                device.waitForIdle(250)
-                observed = observation()
-            }
-            assertTrue("The actual footer must scroll entirely above the player and search", observed != null && swipes > 0)
-            var stableFrom = requireNotNull(fixture.reading)
-            eventually("The real footer must settle before measuring and tapping it", 2_000) {
-                val current = requireNotNull(fixture.reading)
-                if (current.getJSONArray("footer").toString() != stableFrom.getJSONArray("footer").toString()) {
-                    stableFrom = current; false
-                } else if (current.getLong("receivedAtMs") - stableFrom.getLong("receivedAtMs") >= 250) {
-                    observed = observation(); observed != null
-                } else false
-            }
-            val result = requireNotNull(observed)
-            val before = result.getJSONObject("domBefore")
-            device.findObject(By.pkg(context.packageName).text("Media reading footer")).click()
-            eventually("A native tap must reach the real reading-page footer", 3_000) {
-                fixture.reading?.optInt("clicks") == before.getInt("clicks") + 1
-            }
-            return result.put("swipes", swipes).put("domAfter", JSONObject(requireNotNull(fixture.reading).toString()))
-        }
-        val playerSurfaces = JSONArray()
         val sourceReturns = JSONArray()
         var readingWindowId = ""
         val checkpoints = JSONArray()
@@ -596,133 +611,7 @@ class HomeMediaPlaybackNativeTest {
             }
             eventually("A different real reading page must be visible", 10_000) { device.hasObject(By.text("Other media reading window")) && fixture.reading != null }
         }
-        val footer = readingFooter()
-        playerSurfaces.put(playerView("other", true).put("footer", footer))
-        // Invoke the actual native Slider accessibility action once. The page's
-        // independent HTMLAudioElement clock, not a controller callback, proves
-        // that the supported seek reached this same retained source.
-        val seekNode = accessibilityNode("home_media_seek")
-        val seekNodeRefreshed = seekNode.refresh()
-        recentSeekPositionObservations.addLast(JSONObject().put("phase", "before-seek-action")
-            .put("refreshSucceeded", seekNodeRefreshed).put("control", seekRangeObservation(seekNode))
-            .put("positionState", playbackPositionObservation()))
-        assertTrue("The native seek control must refresh before its single action", seekNodeRefreshed)
-        assertEquals(context.packageName, seekNode.packageName?.toString())
-        assertEquals("home_media_seek", seekNode.viewIdResourceName)
-        val seekAction = AccessibilityNodeInfo.AccessibilityAction.ACTION_SET_PROGRESS.id
-        val seekRange = requireNotNull(seekNode.rangeInfo)
-        val seekActions = seekNode.actionList.map { it.id }.distinct().sorted()
-        val seekRangeBefore = JSONObject().put("type", seekRange.type).put("min", seekRange.min)
-            .put("max", seekRange.max).put("current", seekRange.current)
-        assertTrue(seekNode.isVisibleToUser && seekNode.isEnabled)
-        assertEquals("android.widget.SeekBar", seekNode.className.toString())
-        assertEquals(AccessibilityNodeInfo.RangeInfo.RANGE_TYPE_FLOAT, seekRange.type)
-        assertEquals(0f, seekRange.min, 0f); assertEquals(600_000f, seekRange.max, 0f)
-        assertTrue(seekActions.contains(seekAction))
-        val seekBefore = probe()
-        val requestedPosition = if (abs(seekBefore.timeSeconds - 90.0) <= 10.0) 30_000L else 90_000L
-        val seekObservedBefore = SystemClock.elapsedRealtime()
-        assertTrue(seekObservedBefore - seekBefore.receivedAtMs in 0..5_000)
-        val seekAccepted = try {
-            seekNode.performAction(seekAction, Bundle().apply {
-                putFloat(AccessibilityNodeInfo.ACTION_ARGUMENT_PROGRESS_VALUE, requestedPosition.toFloat())
-            })
-        } finally { @Suppress("DEPRECATION") seekNode.recycle() }
-        assertTrue("The real Slider must accept its supported native set-progress action", seekAccepted)
-        eventually("The actual retained audio must reach the native Slider's requested position", 10_000) {
-            val current = probe()
-            val elapsed = (current.receivedAtMs - seekObservedBefore) / 1000.0
-            val normalProgress = (current.receivedAtMs - seekBefore.receivedAtMs) / 1000.0
-            current.sequence > seekBefore.sequence && current.receivedAtMs >= seekObservedBefore &&
-                !current.paused && !current.hidden && current.visibilityState == "visible" &&
-                current.loadId == fixtureLoadId && current.track == 0 && current.endedEvents == 0 &&
-                current.hiddenPauseEvents == hiddenPauseBaseline &&
-                current.timeSeconds >= requestedPosition / 1000.0 - .5 &&
-                current.timeSeconds <= requestedPosition / 1000.0 + elapsed + 1 &&
-                abs((current.timeSeconds - seekBefore.timeSeconds) - normalProgress) >= 8
-        }
-        val seekAfter = probe()
-        val seekObservedAfter = SystemClock.elapsedRealtime()
-        assertTrue(seekObservedAfter - seekObservedBefore in 1..15_000)
-        @Suppress("DEPRECATION")
-        fun displayedSeekPosition(): JSONObject {
-            // Keep each actual read before any assertion can abort the scenario.
-            // The bounded journal remains available to the failure checkpoint.
-            val observation = JSONObject().put("readStartedAtMs", SystemClock.elapsedRealtime())
-            recentSeekPositionObservations.addLast(observation)
-            while (recentSeekPositionObservations.size > 32) recentSeekPositionObservations.removeFirst()
-            val control = accessibilityNode("home_media_seek")
-            val position = try {
-                // AccessibilityNodeInfo is a snapshot. Refresh the same native
-                // node, and refuse an obsolete node instead of accepting it.
-                val refreshed = control.refresh()
-                observation.put("refreshSucceeded", refreshed)
-                    .put("control", seekRangeObservation(control))
-                assertTrue("The live native seek control must refresh successfully", refreshed)
-                assertEquals(context.packageName, control.packageName?.toString())
-                assertEquals("home_media_seek", control.viewIdResourceName)
-                val range = requireNotNull(control.rangeInfo)
-                assertTrue(control.isVisibleToUser && control.isEnabled)
-                assertEquals("android.widget.SeekBar", control.className.toString())
-                assertEquals(AccessibilityNodeInfo.RangeInfo.RANGE_TYPE_FLOAT, range.type)
-                assertEquals(0f, range.min, 0f); assertEquals(600_000f, range.max, 0f)
-                assertTrue(range.current.isFinite() && range.current in 0f..600_000f)
-                range.current.toDouble()
-            } finally { control.recycle() }
-            val audio = probe()
-            val observedAt = SystemClock.elapsedRealtime()
-            observation.put("observedAtMs", observedAt).put("currentMs", position)
-                .put("sourceId", sourceId).put("probe", audio.json())
-                .put("positionState", playbackPositionObservation())
-            assertTrue(observedAt - audio.receivedAtMs in 0..5_000)
-            assertTrue(!audio.paused && !audio.hidden && audio.visibilityState == "visible" &&
-                audio.loadId == fixtureLoadId && audio.track == 0 && audio.endedEvents == 0 &&
-                audio.hiddenPauseEvents == hiddenPauseBaseline)
-            val sameSource = onMain {
-                activity.home.activeWindowId == readingWindowId && !activity.controller.overviewVisible &&
-                    activity.controller.sessions[windowId] === session && session.isOpen &&
-                    activity.controller.media.nowPlaying?.let { it.sourceId == sourceId && it.playing && it.canSeek } == true
-            }
-            observation.put("sameSession", sameSource)
-            assertTrue("The displayed seek position must still belong to the same playing source", sameSource)
-            return JSONObject().put("observedAtMs", observedAt).put("currentMs", position)
-                .put("sourceId", sourceId).put("sameSession", sameSource).put("probe", audio.json())
-        }
-        fun followsActualAudio(observation: JSONObject): Boolean =
-            abs(observation.getDouble("currentMs") - observation.getJSONObject("probe").getDouble("timeSeconds") * 1000) <= 1500
-        var positionBefore = displayedSeekPosition()
-        eventually("The visible seek thumb must reach the actual playing audio position", 3_000) {
-            positionBefore = displayedSeekPosition()
-            followsActualAudio(positionBefore)
-        }
-        var positionAfter = positionBefore
-        // Read the real native range twice without another playback command.
-        // Allow one visible 1Hz redraw of lag, but refuse a frozen seek thumb.
-        eventually("The visible seek thumb must advance with the same actual audio clock", 5_000) {
-            val observed = displayedSeekPosition()
-            val elapsed = observed.getLong("observedAtMs") - positionBefore.getLong("observedAtMs")
-            val firstAudio = positionBefore.getJSONObject("probe")
-            val nextAudio = observed.getJSONObject("probe")
-            val positionAdvance = observed.getDouble("currentMs") - positionBefore.getDouble("currentMs")
-            val audioAdvance = (nextAudio.getDouble("timeSeconds") - firstAudio.getDouble("timeSeconds")) * 1000
-            (elapsed in 1200..5000 && nextAudio.getLong("sequence") > firstAudio.getLong("sequence") &&
-                nextAudio.getLong("receivedAtMs") - firstAudio.getLong("receivedAtMs") >= 1000 &&
-                positionAdvance >= 900 && audioAdvance >= 1000 && followsActualAudio(observed) &&
-                abs(positionAdvance - audioAdvance) <= 1200).also { if (it) positionAfter = observed }
-        }
-        val seekSameSession = onMain {
-            activity.controller.sessions[windowId] === session && session.isOpen &&
-                activity.controller.media.nowPlaying?.sourceId == sourceId
-        }
-        assertTrue("Seeking must retain the exact owned source and Gecko session", seekSameSession)
-        val uiSeek = JSONObject().put("method", "native-accessibility-set-progress/v1").put("control", "home_media_seek")
-            .put("actionId", seekAction).put("actionCount", 1).put("actionAccepted", seekAccepted)
-            .put("sourceId", sourceId).put("windowId", windowId).put("sameSession", seekSameSession)
-            .put("requestedPositionMs", requestedPosition).put("durationMs", 600_000L)
-            .put("before", seekBefore.json()).put("after", seekAfter.json())
-            .put("observedBeforeMs", seekObservedBefore).put("observedAfterMs", seekObservedAfter)
-            .put("rangeBefore", seekRangeBefore).put("actionIdsBefore", JSONArray(seekActions))
-            .put("positionObservations", JSONArray().put(positionBefore).put(positionAfter))
+        enterHomeFromReader()
         sourceReturns.put(sourceReturn("other") { action("home_media_source").click() })
         progressed("room") {
             main {
@@ -740,7 +629,7 @@ class HomeMediaPlaybackNativeTest {
             main { activity.controller.select(windowId); activity.controller.showOverview() }
         }
         capture("home62-media-overview")
-        playerSurfaces.put(playerView("home", true))
+        checkNoMediaOverlay()
         sourceReturns.put(sourceReturn("home") { action("home_media_source").click() })
         progressed("background") {
             main { activity.controller.select(readingWindowId) }
@@ -888,39 +777,6 @@ class HomeMediaPlaybackNativeTest {
             .put("screenWasOff", screenWasOff).put("screenOnAfterUnlock", device.isScreenOn)
             .put("sessionActivityMatched", matchedSessionActivity).put("ownedIntent", intentOwned).put("nativeMediaId", nativeSourceId)
             .put("capture", captureFiles("home62-media-source-notification"))
-        // Preserve the old locked native transport gate above. Exercise the new
-        // visible in-app buttons afterwards, so they cannot alter its baseline.
-        main { activity.controller.showOverview() }
-        eventually("The source-bound player must remain available on Home", 8_000) { device.hasObject(tagged("home_media_toggle")) }
-        val uiBefore = probe()
-        action("home_media_toggle").click()
-        eventually("Visible player Pause must reach the same actual Gecko audio", 10_000) {
-            probe().let { it.paused && it.sequence > uiBefore.sequence && it.hidden && it.hiddenPauseEvents > uiBefore.hiddenPauseEvents } &&
-                controls.playbackState?.state == PlaybackState.STATE_PAUSED
-        }
-        val uiPauseBefore = probe()
-        val pausedPlayer = playerView("paused", false)
-        eventually("Visible player pause must hold the real clock for two seconds", 5_000) {
-            probe().let { it.paused && it.sequence > uiPauseBefore.sequence && it.receivedAtMs - uiPauseBefore.receivedAtMs >= 2000 }
-        }
-        val uiPauseAfter = probe()
-        val uiAndroidPausedState = controls.playbackState?.state ?: -1
-        assertEquals(PlaybackState.STATE_PAUSED, uiAndroidPausedState)
-        assertTrue(kotlin.math.abs(uiPauseAfter.timeSeconds - uiPauseBefore.timeSeconds) <= .2)
-        action("home_media_toggle").click()
-        eventually("Visible player Play must resume its same real audio source", 10_000) {
-            probe().let { !it.paused && !it.hidden && it.loadId == fixtureLoadId && it.sequence > uiPauseAfter.sequence &&
-                it.timeSeconds - uiPauseAfter.timeSeconds >= 1.2 && it.receivedAtMs - uiPauseAfter.receivedAtMs >= 1200 &&
-                it.hiddenPauseEvents == uiPauseAfter.hiddenPauseEvents } && controls.playbackState?.state == PlaybackState.STATE_PLAYING
-        }
-        val uiResumed = probe()
-        val resumedPlayer = playerView("resumed", true)
-        val uiTransport = JSONObject().put("before", uiBefore.json()).put("pauseBefore", uiPauseBefore.json())
-            .put("pauseAfter", uiPauseAfter.json()).put("resumeAfter", uiResumed.json())
-            .put("pauseObservationMs", uiPauseAfter.receivedAtMs - uiPauseBefore.receivedAtMs)
-            .put("androidPausedState", uiAndroidPausedState).put("androidPlayingState", controls.playbackState?.state ?: -1)
-            .put("pausedView", pausedPlayer).put("resumedView", resumedPlayer)
-        sourceReturns.put(sourceReturn("after-controls") { action("home_media_source").click() })
         eventually("Actual playlist cue must be visible") { device.hasObject(By.text("Queue next track")) }
         device.findObject(By.text("Queue next track")).click()
         eventually("The fixture must seek to its real first track's end") {
@@ -991,8 +847,7 @@ class HomeMediaPlaybackNativeTest {
             .put("longLockedPlayback", longLocked)
             .put("audioFocus", focus)
             .put("playerUi", JSONObject().put("source", sourceIdentity).put("nativeIdentity", nativeIdentity)
-                .put("surfaces", playerSurfaces).put("sourceReturns", sourceReturns).put("transport", uiTransport)
-                .put("seek", uiSeek)
+                .put("sourceReturns", sourceReturns)
                 .put("notificationReturn", notificationReturn).put("staleSourceIntent", staleSourceIntent))
             .put("playlistHandoff", handoff)
             .put("privateMetadataRedacted", redacted).put("privateClosedCleanup", true).put("closedSessionReleased", released).toString(2))
