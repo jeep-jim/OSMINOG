@@ -72,6 +72,21 @@ function inkChecks(){
    comparisons++;
   }
  }
+ if(root.dataset.platform==='win32'){
+  root.dataset.private='true';
+  for(const theme of ['light','dark','light']){
+   root.dataset.theme=theme;
+   for(const t of [0,100,-100]){
+    MouseAppearance.apply({whiteTone:t<0?0:t>0?100:55,tones:{whiteTemperature:t,blackTemperature:t}});
+    const style=getComputedStyle(home),light=theme==='light';
+    if(style.color!==(light?'rgb(25, 25, 35)':'rgb(212, 212, 212)')||
+       style.backgroundColor!==(light?'rgb(237, 238, 240)':'rgb(23, 24, 34)'))
+     throw Error('Private ink or background changed: '+theme+' '+style.color+' '+style.backgroundColor);
+   }
+  }
+  root.dataset.private='false';root.dataset.theme='dark';
+  MouseAppearance.apply({whiteTone:55});
+ }
  return comparisons;
 }
 
