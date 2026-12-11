@@ -25,8 +25,8 @@ bool savedAltValid=false,installed=false,shortcutEnabled=false,captureBusy=false
 uint64_t serial=0,pendingSerial=0,delivered=0,completed=0,altDeferredCount=0,altReplayedCount=0,menuEpoch=0,savedAltEpoch=0;
 bool nativeMenuLoop=false,savedAltNative=false,lastNativeCancelRequested=false;
 HMENU nativeSystemMenu=nullptr;
-uint64_t pendingMenuEpoch=0,nativeMenuEnterCount=0,nativeMenuExitCount=0,nativeMenuCancelCount=0,nativeAltCancelCount=0,deliveryFailureCount=0;
-uint64_t nativePassthroughAltEpoch=0,nativePassthroughAltCancelCount=0;
+uint64_t pendingMenuEpoch=0,nativeMenuEnterCount=0,nativeMenuExitCount=0,nativeMenuCancelCount=0,nativeAltCancelCount=0,nativeOrdinaryAltCancelCount=0,deliveryFailureCount=0;
+uint64_t nativeOrdinaryEscapeCancelCount=0;
 double queuedAt=0,deliveredAt=0,completedAt=0,menuBeganAt=0,menuEndedAt=0;
 unsigned lastTrigger=0,lastInputBoundary=0;
 bool lastCaptured=false,lastSystemMenu=false;
@@ -79,7 +79,7 @@ unsigned modifiers(){
  return((GetKeyState(VK_CONTROL)&0x8000)?control:0)|((GetKeyState(VK_MENU)&0x8000)?alt:0)
   |((GetKeyState(VK_SHIFT)&0x8000)?shift:0)|(((GetKeyState(VK_LWIN)|GetKeyState(VK_RWIN))&0x8000)?meta:0);
 }
-void discardAlt(){savedAltValid=false;savedAlt={};savedAltEpoch=0;savedAltNative=false;held.altDeferred=false;nativePassthroughAltEpoch=0;}
+void discardAlt(){savedAltValid=false;savedAlt={};savedAltEpoch=0;savedAltNative=false;held.altDeferred=false;}
 void loseInputOwnership(){discardAlt();loseOwnership(held);}
 void replayAlt(){
  const MSG message=savedAlt;const bool native=savedAltNative;
@@ -99,25 +99,6 @@ void replayAlt(){
  altReplayedCount++;TranslateMessage(&message);DispatchMessageW(&message);
 }
 void neutralize(MSG* message){message->message=WM_NULL;message->wParam=0;message->lParam=0;}
-
-void observePassthroughAlt(const Event& input,const Scope& scope,bool nativeMenu,bool fromMenuHook){
- // With capture disabled, Alt is never deferred or consumed. Chromium's
- // nested pump can nevertheless dispatch its down/up without User32's menu
- // filter. Pair only a new down seen inside this exact own system menu; the
- // Alt+Space opener's release has no such down and cannot close a new menu.
- if(!nativeMenu||!scope.active||!scope.menu||scope.shortcutEnabled||held.pending){nativePassthroughAltEpoch=0;return;}
- if(input.key!=keyAlt)return;
- if(input.kind==Kind::keyDown&&!input.repeat){nativePassthroughAltEpoch=menuEpoch;return;}
- if(input.kind!=Kind::keyUp)return;
- const bool matching=nativePassthroughAltEpoch!=0&&nativePassthroughAltEpoch==menuEpoch;
- nativePassthroughAltEpoch=0;
- // When User32 already closed the menu, its lifecycle cleared the pair. A
- // matching release removed by Chromium resolves only the still-live owner.
- // This is ordinary pass-through Alt, separate from replaying deferred Alt.
- if(matching&&!fromMenuHook&&owned()&&systemMenuLive()){
-  nativePassthroughAltCancelCount++;SendMessageW(owner,WM_CANCELMODE,0,0);
- }
-}
 
 void callJS(napi_env env,napi_value callback,void*,void* raw){
  std::unique_ptr<Request> request(static_cast<Request*>(raw));
@@ -173,7 +154,7 @@ bool processInput(MSG* message,bool nativeMenu,bool fromMenuHook){
  scope.buttonUncovered=scope.active&&input.kind==Kind::leftDown&&ownThreadWindow(hit)&&GetAncestor(hit,GA_ROOT)==owner;
  const Decision decision=decide(input,scope,region,held);
  if(decision.replayAlt)replayAlt();
- if(decision.action==Action::pass){observePassthroughAlt(input,scope,nativeMenu,fromMenuHook);return false;}
+ if(decision.action==Action::pass)return false;
  if(decision.action==Action::consume){if(savedAltValid&&!held.altDeferred)discardAlt();neutralize(message);return true;}
  if(decision.action==Action::deferAlt){savedAlt=*message;savedAltValid=true;savedAltEpoch=menuEpoch;savedAltNative=nativeMenu;altDeferredCount++;neutralize(message);return true;}
  const auto requestSerial=++serial;const double at=now();const unsigned trigger=decision.action==Action::button?1u:2u;
@@ -223,7 +204,8 @@ napi_value state(napi_env env,bool accepted=false){
  number(env,value,"nativeMenuOwner",gui?double(reinterpret_cast<uintptr_t>(info.hwndMenuOwner)):0);number(env,value,"nativeMenuFlags",gui?info.flags:0);
  number(env,value,"nativeMenuEnterCount",double(nativeMenuEnterCount));number(env,value,"nativeMenuExitCount",double(nativeMenuExitCount));
  number(env,value,"nativeMenuCancelCount",double(nativeMenuCancelCount));number(env,value,"nativeAltCancelCount",double(nativeAltCancelCount));
- number(env,value,"nativePassthroughAltEpoch",double(nativePassthroughAltEpoch));number(env,value,"nativePassthroughAltCancelCount",double(nativePassthroughAltCancelCount));
+ number(env,value,"nativeOrdinaryAltCancelCount",double(nativeOrdinaryAltCancelCount));
+ number(env,value,"nativeOrdinaryEscapeCancelCount",double(nativeOrdinaryEscapeCancelCount));
  number(env,value,"deliveryFailureCount",double(deliveryFailureCount));
  number(env,value,"pendingMenuEpoch",double(pendingMenuEpoch));boolean(env,value,"lastSystemMenu",lastSystemMenu);
  string(env,value,"lastInputBoundary",lastInputBoundary==2?"User32-WH_MSGFILTER":lastInputBoundary==1?"User32-WH_GETMESSAGE":"none");
@@ -245,7 +227,46 @@ void nativeMenuEnded(){
  if(!nativeMenuLoop)return;
  nativeMenuLoop=false;nativeSystemMenu=nullptr;menuEpoch++;discardAlt();menuEndedAt=now();
 }
+bool closeDispatchedOrdinaryAlt(HWND window,UINT message,WPARAM wparam,LPARAM lparam){
+ // A Chromium nested pump can dispatch a key without User32's menu loop
+ // interpreting it. The normal loop consumes ordinary Alt before dispatch;
+ // recover only a first Alt-down actually delivered to this exact owner.
+ // Disabled screenshot input stays pass-through in both input filters.
+ if(!installed||window!=owner||GetCurrentThreadId()!=uiThread||shortcutEnabled
+  ||held.pending||captureBusy||held.altDeferred||held.altConsumed
+  ||(message!=WM_KEYDOWN&&message!=WM_SYSKEYDOWN)
+  ||(wparam!=VK_MENU&&wparam!=VK_LMENU&&wparam!=VK_RMENU)
+  ||(lparam&(1LL<<30))||(modifiers()&~(control|alt))||!owned()||!systemMenuLive())return false;
+ // EndMenu ends this calling thread's active menu. Its actual
+ // WM_EXITMENULOOP is the only source of lifecycle/epoch updates here.
+ // A failure leaves the original key available to the normal window proc.
+ if(!EndMenu())return false;
+ nativeOrdinaryAltCancelCount++;return true;
+}
+bool systemMenuHasNoSubmenus(){
+ if(!systemMenuLive())return false;
+ const int count=GetMenuItemCount(nativeSystemMenu);
+ if(count<1||count>128)return false;
+ for(int index=0;index<count;index++){
+  MENUITEMINFOW item{sizeof(item)};item.fMask=MIIM_SUBMENU;
+  if(!GetMenuItemInfoW(nativeSystemMenu,UINT(index),TRUE,&item)||item.hSubMenu)return false;
+ }
+ return true;
+}
+bool closeDispatchedOrdinaryEscape(HWND window,UINT message,WPARAM wparam,LPARAM lparam){
+ // A real first Escape-down reaching this HWND was already dispatched past
+ // User32's menu processing. Restore only the unmodified flat-menu action;
+ // a submenu can require closing one level, so unknown/child menus pass.
+ if(!installed||window!=owner||GetCurrentThreadId()!=uiThread||held.pending||captureBusy
+  ||held.altDeferred||held.altConsumed||(message!=WM_KEYDOWN&&message!=WM_SYSKEYDOWN)
+  ||wparam!=VK_ESCAPE||(lparam&(1LL<<30))||modifiers()!=0||!owned()||!systemMenuLive()
+  ||!systemMenuHasNoSubmenus())return false;
+ if(!EndMenu())return false;
+ nativeOrdinaryEscapeCancelCount++;return true;
+}
 LRESULT CALLBACK ownerProc(HWND window,UINT message,WPARAM wparam,LPARAM lparam,UINT_PTR,DWORD_PTR){
+ if(closeDispatchedOrdinaryAlt(window,message,wparam,lparam))return 0;
+ if(closeDispatchedOrdinaryEscape(window,message,wparam,lparam))return 0;
  if(message==WM_NCDESTROY)clear(nullptr);
  else if(message==WM_ENTERMENULOOP&&installed&&window==owner&&GetCurrentThreadId()==uiThread){
   // The main HWND's native system menu is recognized only when User32 also

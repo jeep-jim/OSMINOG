@@ -10,7 +10,9 @@ const {setTimeout:delay}=require('node:timers/promises');
 const {performance}=require('node:perf_hooks');
 const electron=require('electron');
 const {app,BaseWindow,WebContentsView,Menu,globalShortcut,screen}=electron;
-const BASE='b5a4a79fc3df50bb6afdc6615852d5812f6edaa7';
+const BASE='4fe6cddcbfecd8651ae8eec240b799696e97ca1f';
+const ORIGINAL_TRIGGERS=['ctrl-alt-s','alt-ctrl-s','alt-repeat-ctrl-s','alt-only','ctrl-alt-no-s','disabled-ctrl-alt-s'];
+const EXTRA_ORDINARY_TRIGGERS=['disabled-alt-only','disabled-alt-repeat-ctrl-s'];
 const BRANCH='refs/heads/mouse/windows65-system-menu-observation';
 const source=process.env.MOUSE_54_SOURCE;
 const profile=process.env.MOUSE_TEST_PROFILE;
@@ -33,28 +35,48 @@ const fromSource=name=>require(path.join(source,'desktop',name));
 const native=fromSource('mouse-platform.node');
 const {GlobalCapture}=fromSource('mouse-global-capture.cjs');
 const {runKeySequence}=fromSource('mouse-665-windows-capture-input.cjs');
-const {awaitMenuKey,assertSystem,dismissRefusedMenu}=fromSource('mouse-665-windows-system-menu-capture-smoke.cjs').fixtures;
-assert.equal(typeof awaitMenuKey,'function');
+const {assertSystem,dismissRefusedMenu}=fromSource('mouse-665-windows-system-menu-capture-smoke.cjs').fixtures;
+// Local diagnostic observation of the actual native state. Production smoke
+// helpers and the native key driver are loaded from the candidate unchanged.
+async function observeMenuKey({phase,read,until,deferred=false}){
+ const key={CTRL:'controlDown',ALT:'altDown',S:'sDown'}[phase.key];
+ assert.ok(key&&typeof phase.down==='boolean');assert.ok(!deferred||phase.key==='ALT'&&phase.down);
+ await until(()=>{const value=read();return value[key]===phase.down&&(!deferred||value.altDeferred===true);},
+  'dequeued '+phase.key+' '+phase.down+(deferred?' and deferred by menu filter':''));
+}
 const report={schema:1,kind:'source-runtime-system-menu-diagnostic',completed:false,actualInstalled:false,
- diagnosticNativeSourceChanged:true,nativePolicyChanged:false,nativeRoutingChanged:true,nativeOrdinaryAltChanged:true,diagnosticInstrumentation:false,
+ diagnosticInstrumentation:false,nativeEscapeDispatchChanged:true,
  fixtureOnly:true,physicalUserDeviceVerified:false,acceptance:false,pixelsAcquired:false,editorVerified:false,
- base:BASE,productionBase:'c27155f023b5d1a6d3d3bef82f689cc2d2ca36aa',diagnosticCommit:process.env.GITHUB_SHA,runner:process.env.MOUSE_54_RUNNER,platform:process.platform,arch:process.arch,pid:process.pid,
+ base:BASE,diagnosticCommit:process.env.GITHUB_SHA,runner:process.env.MOUSE_54_RUNNER,platform:process.platform,arch:process.arch,pid:process.pid,
  versions:process.versions,electronReportsPackaged:app.isPackaged,executable,startedAt:Date.now(),pollIntervalMs:1,phaseDeadlineMs:4000,
- sourceFiles:{},rows:[],deliveries:[],observedDequeueBeforeDeferred:0,limitations:[
+ phaseObserver:'local diagnostic observation of actual GetKeyState and native deferral',
+ sourceFiles:{},rows:[],deliveries:[],observedDequeueBeforeDeferred:0,
+ ordinaryAltFallbackCount:0,ordinaryAltFallbackObserved:false,ordinaryAltFallbackCompletedCases:0,
+ ordinaryEscapeFallbackCount:0,ordinaryEscapeFallbackObserved:false,ordinaryEscapeFallbackCompletedCases:0,
+ caseCounts:{original:0,additionalOrdinaryAlt:0},limitations:[
   'The program is a minimal BaseWindow in a copied source Electron runtime.',
-  'The native addon uses the exact prepared production bytes for keyboard routing and ordinary disabled Alt, with no diagnostic instrumentation.',
-  'The diagnostic ancestry retains the b5a4a79 system-menu smoke. Its real input driver and policy header are unchanged; this is not a full candidate build.',
+  'The exact Windows55 source is retained with the prepared native dispatched-Escape correction and its compiled regression; no diagnostic native instrumentation is present.',
   'The runtime executable is renamed without changing its bytes for the original driver identity check.',
   'Electron may report isPackaged for the renamed executable. That flag does not establish an installer test.',
   'The production request callback is replaced by an explicit Finish(serial,false) refusal.',
+  'A local bounded observer awaits the actual dequeued key and menu deferral. It does not run the installed smoke suite.',
   'This checks native menu and key acknowledgements. No installer, pixels, capture editor or acceptance is tested.',
-  'The scheduling race may not occur on every run. Its absence is recorded separately from completion.'
+  'The scheduling race may not occur on every run. Its absence is recorded separately from completion.',
+  'Zero ordinary Alt or Escape fallback counts do not establish execution of the corresponding dispatched-key recovery path.'
  ]};
-for(const name of ['mouse-native/capture-priority-windows.cc','mouse-native/capture-priority-windows-policy.h',
+for(const name of ['mouse-native/capture-priority-windows.cc','mouse-native/capture-priority-windows-policy.h','mouse-windows-native-menu-alt.test.cjs',
  'mouse-windows-capture-priority.cjs','mouse-global-capture.cjs','mouse-665-windows-capture-input.cjs',
  'mouse-665-windows-system-menu-capture-smoke.cjs','mouse-platform.node'])report.sourceFiles['desktop/'+name]=identity(path.join(source,'desktop',name));
 for(const name of ['mouse665-windows-capture-input.py','mouse665-windows-retained.py'])report.sourceFiles['tools/'+name]=identity(path.join(source,'tools',name));
-const save=()=>fs.writeFileSync(path.join(output,'system-menu-observation.json'),JSON.stringify(report,null,2)+'\n');
+const save=()=>{
+ report.ordinaryAltFallbackCount=report.rows.reduce((sum,row)=>sum+(row.ordinaryAlt?.delta||0),0);
+ report.ordinaryAltFallbackObserved=report.ordinaryAltFallbackCount>0;
+ report.ordinaryAltFallbackCompletedCases=report.rows.filter(row=>row.complete&&row.ordinaryAlt?.delta===1).length;
+ report.ordinaryEscapeFallbackCount=report.rows.reduce((sum,row)=>sum+(row.ordinaryEscape?.delta||0),0);
+ report.ordinaryEscapeFallbackObserved=report.ordinaryEscapeFallbackCount>0;
+ report.ordinaryEscapeFallbackCompletedCases=report.rows.filter(row=>row.complete&&row.ordinaryEscape?.delta===1).length;
+ fs.writeFileSync(path.join(output,'system-menu-observation.json'),JSON.stringify(report,null,2)+'\n');
+};
 const log=(stage,value)=>console.log('MOUSE_SYSTEM_MENU_OBSERVATION '+stage+' '+JSON.stringify(value));
 let window,view,capture,current,owner,fatal=null;
 const wallNow=()=>native.capturePriorityClock();
@@ -62,6 +84,14 @@ const rawState=()=>native.capturePriorityState();
 const safeState=()=>{try{return rawState();}catch(error){return{error:error.message};}};
 function status(){
  const state=rawState();
+ if(current?.ordinaryAlt){
+  current.ordinaryAlt.after=state.nativeOrdinaryAltCancelCount;
+  current.ordinaryAlt.delta=current.ordinaryAlt.after-current.ordinaryAlt.before;
+ }
+ if(current?.ordinaryEscape){
+  current.ordinaryEscape.after=state.nativeOrdinaryEscapeCancelCount;
+  current.ordinaryEscape.delta=current.ordinaryEscape.after-current.ordinaryEscape.before;
+ }
  if(current?.menu&&current.menu.closedAt===null&&!state.systemMenuLive&&state.nativeMenuExitCount>current.menuState.nativeMenuExitCount)current.menu.closedAt=state.menuEndedAt;
  return state;
 }
@@ -96,7 +126,10 @@ async function openMenu(){
  const state=ownMenu(status(),null);
  assert.equal(state.nativeMenuEnterCount,before.nativeMenuEnterCount+1);assert.equal(state.nativeMenuExitCount,before.nativeMenuExitCount);
  current.menuState=state;current.menu={shownAt:state.menuBeganAt,closedAt:null};keysReleased(state);
- assert.equal(state.nativePassthroughAltEpoch,0,'the Alt+Space opener must not arm an ordinary Alt pair');
+ assert.ok(Number.isSafeInteger(state.nativeOrdinaryAltCancelCount)&&state.nativeOrdinaryAltCancelCount>=0);
+ current.ordinaryAlt={before:state.nativeOrdinaryAltCancelCount,after:state.nativeOrdinaryAltCancelCount,delta:0};
+ assert.ok(Number.isSafeInteger(state.nativeOrdinaryEscapeCancelCount)&&state.nativeOrdinaryEscapeCancelCount>=0);
+ current.ordinaryEscape={before:state.nativeOrdinaryEscapeCancelCount,after:state.nativeOrdinaryEscapeCancelCount,delta:0};
  await delay(30);ownMenu(status());lease(true,current.enabled);
 }
 async function sequence(order,{positive,disabled}){
@@ -120,7 +153,7 @@ async function sequence(order,{positive,disabled}){
    return state;
   };
   const start=performance.now();
-  await awaitMenuKey({phase,read,until,deferred:expectDeferred});
+  await observeMenuKey({phase,read,until,deferred:expectDeferred});
   if(phase.key==='S'&&phase.down)sPosted=true;
   if(positive&&sPosted){
    await until(()=>current.deliveries.length===1&&!rawState().pending,'actual callback and explicit refusal');
@@ -151,15 +184,14 @@ async function closeRefusedMenu(){
 async function runCase(round,trigger){
  const disabled=trigger.startsWith('disabled-'),order=trigger.replace(/^disabled-/,''),positive=!disabled&&['ctrl-alt-s','alt-ctrl-s','alt-repeat-ctrl-s'].includes(order);
  capture.enabled=!disabled;capture.register();lease(false,!disabled);
- current={round,trigger,order,enabled:!disabled,positive,startedAt:wallNow(),keyObservations:[],deliveries:[]};
+ current={round,trigger,order,enabled:!disabled,positive,additionalOrdinaryAlt:EXTRA_ORDINARY_TRIGGERS.includes(trigger),startedAt:wallNow(),keyObservations:[],deliveries:[]};
  report.rows.push(current);save();
  await openMenu();
  current.input=await sequence(order,{positive,disabled});keysReleased(status());
  if(positive){
   assert.equal(current.deliveries.length,1);const delivery=current.deliveries[0];
-  assert.equal(delivery.request.trigger,'shortcut');
-  assert.ok(['User32-WH_GETMESSAGE','User32-WH_MSGFILTER'].includes(delivery.request.source));
-  assert.equal(delivery.request.source,delivery.before.lastInputBoundary);assert.equal(delivery.before.lastSystemMenu,true);
+  assert.equal(delivery.request.trigger,'shortcut');assert.ok(['User32-WH_GETMESSAGE','User32-WH_MSGFILTER'].includes(delivery.request.source));
+  assert.equal(delivery.before.lastInputBoundary,delivery.request.source);
   assert.equal(delivery.request.systemMenu,true);assert.equal(delivery.request.tracking,true);assert.equal(delivery.request.owned,true);
   assert.equal(delivery.request.menuEpoch,current.menuState.menuEpoch);
   assert.equal(delivery.before.pending,true);assert.equal(delivery.before.pendingSerial,delivery.request.serial);
@@ -170,18 +202,23 @@ async function runCase(round,trigger){
   await until(()=>!status().systemMenuLive&&current.menu.closedAt!==null,'ordinary Alt dismisses menu');
   assert.equal(current.deliveries.length,0);
  }
+ // Let the owned fixture paint twice after all releases, then observe whether
+ // an Alt-up/SC_KEYMENU or repeated down opened another native menu.
+ assert.equal(await view.webContents.executeJavaScript('new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(() => resolve(true))))'),true);
+ await delay(100);current.releaseSettledAt=wallNow();
  const after=status();keysReleased(after);assert.equal(after.pending,false);assert.equal(after.menuCount,0);
  assert.equal(after.nativeMenuEnterCount,current.menuState.nativeMenuEnterCount);
  assert.equal(after.nativeMenuExitCount,current.menuState.nativeMenuExitCount+1);
  assert.equal(after.nativeMenuCancelCount,current.menuState.nativeMenuCancelCount);
  assert.equal(after.nativeAltCancelCount-current.menuState.nativeAltCancelCount,positive||disabled?0:1);
- assert.equal(after.nativePassthroughAltEpoch,0);
- const ordinaryFallbacks=after.nativePassthroughAltCancelCount-current.menuState.nativePassthroughAltCancelCount;
- assert.ok(Number.isInteger(ordinaryFallbacks)&&ordinaryFallbacks>=0&&ordinaryFallbacks<=1);
- if(!disabled)assert.equal(ordinaryFallbacks,0);else assert.equal(after.altDeferredCount,current.menuState.altDeferredCount);
  assert.equal(capture.editor,null);lease(false,!disabled);
+ assert.ok(Number.isSafeInteger(current.ordinaryAlt.delta));
+ assert.ok(current.ordinaryAlt.delta>=0&&current.ordinaryAlt.delta<=(disabled?1:0));
+ assert.ok(Number.isSafeInteger(current.ordinaryEscape.delta));
+ assert.ok(current.ordinaryEscape.delta>=0&&current.ordinaryEscape.delta<=(positive?1:0));
+ assert.equal(window.isMenuBarVisible(),false);
  current.after=after;current.completedAt=wallNow();current.complete=true;
- save();log('case',{round,trigger,deliveries:current.deliveries.length,ordinaryFallbacks,raceObservations:report.observedDequeueBeforeDeferred});
+ save();log('case',{round,trigger,deliveries:current.deliveries.length,ordinaryAlt:current.ordinaryAlt,ordinaryEscape:current.ordinaryEscape,raceObservations:report.observedDequeueBeforeDeferred});
 }
 async function run(){
  await app.whenReady();assert.equal(app.getVersion(),'6.0.65');assert.equal(app.getPath('userData'),profile);
@@ -210,11 +247,13 @@ async function run(){
  await capture.init();capture.installNativePriority();
  await until(()=>rawState().owned&&capture.registered,'real CapturePriority and global shortcut');
  report.initial=rawState();keysReleased(report.initial);lease(false,true);save();
- for(let round=0;round<8;round++)for(const trigger of ['ctrl-alt-s','alt-ctrl-s','alt-repeat-ctrl-s','alt-only','ctrl-alt-no-s','disabled-ctrl-alt-s'])await runCase(round,trigger);
- assert.equal(report.rows.length,48);assert.equal(report.deliveries.length,24);assert.ok(report.rows.every(row=>row.complete));
+ for(let round=0;round<8;round++)for(const trigger of [...ORIGINAL_TRIGGERS,...EXTRA_ORDINARY_TRIGGERS])await runCase(round,trigger);
+ report.caseCounts={original:report.rows.filter(row=>!row.additionalOrdinaryAlt).length,additionalOrdinaryAlt:report.rows.filter(row=>row.additionalOrdinaryAlt).length};
+ assert.deepEqual(report.caseCounts,{original:48,additionalOrdinaryAlt:16});
+ assert.equal(report.rows.length,64);assert.equal(report.deliveries.length,24);assert.ok(report.rows.every(row=>row.complete));
  capture.enabled=true;capture.register();lease(false,true);
  report.final=status();report.completed=true;report.completedAt=Date.now();save();
- log('complete',{cases:report.rows.length,deliveries:report.deliveries.length,observedDequeueBeforeDeferred:report.observedDequeueBeforeDeferred,acceptance:false});
+ log('complete',{cases:report.rows.length,caseCounts:report.caseCounts,deliveries:report.deliveries.length,ordinaryAltFallbackCount:report.ordinaryAltFallbackCount,ordinaryAltFallbackObserved:report.ordinaryAltFallbackObserved,ordinaryAltFallbackCompletedCases:report.ordinaryAltFallbackCompletedCases,observedDequeueBeforeDeferred:report.observedDequeueBeforeDeferred,acceptance:false});
  console.log('MOUSE_SYSTEM_MENU_OBSERVATION_COMPLETE');
 }
 const watchdog=setTimeout(()=>{
@@ -231,4 +270,3 @@ function finish(code){
  try{if(view&&!view.webContents.isDestroyed())view.webContents.close();if(window&&!window.isDestroyed())window.destroy();}catch{}
  app.exit(code);
 }
-

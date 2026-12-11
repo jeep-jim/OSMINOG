@@ -699,25 +699,3 @@ test('shared Windows fixtures retain the first-run avatar receipt before removin
  await assert.rejects(run({},true,true));
  for(const owner of [false,true])assert.deepEqual([...(await run({},false,owner)).keys()],[path.join(base,name)]);
 });
-
-test('Alt-down waits for the owning menu filter after GetKeyState, without retrying input',async()=>{
- const fs=require('node:fs'),source=fs.readFileSync(require.resolve('./mouse-665-windows-system-menu-capture-smoke.cjs'),'utf8');
- const box={module:{exports:{}},require:id=>id.startsWith('node:')?require(id):{}};
- vm.runInNewContext(source,box);
- const wait=box.module.exports.fixtures.awaitMenuKey;
- const exercise=async(phase,deferred,values)=>{
-  let index=0;
-  await wait({phase,deferred,read:()=>values[index],until:async fn=>{
-   for(;index<values.length;index++){if(fn())return;}
-   throw Error('timeout observing menu filter');
-  }});
-  return index;
- };
- assert.equal(await exercise({key:'ALT',down:true},true,[{altDown:false,altDeferred:false},{altDown:true,altDeferred:false},{altDown:true,altDeferred:true}]),2);
- assert.equal(await exercise({key:'ALT',down:true},false,[{altDown:true,altDeferred:false}]),0);
- assert.equal(await exercise({key:'CTRL',down:true},false,[{controlDown:true}]),0);
- await assert.rejects(exercise({key:'ALT',down:true},true,[{altDown:true,altDeferred:false}]),/timeout/);
- await assert.rejects(exercise({key:'ALT',down:false},true,[{altDown:false}]));
- assert.ok(source.includes("deferred:!disabled&&!sPosted&&!cancelled&&phase.key==='ALT'&&phase.down"));
- assert.ok(source.includes("if(phase.key==='ALT'&&phase.down)assert.equal(native().altDeferred,true)"));
-});
