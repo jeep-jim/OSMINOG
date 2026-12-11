@@ -2,7 +2,7 @@
 
 [Как устроено](docs/desktop/2026-12-11-adblock-disclosure.md): не выпущено.
 
-**11.12 KRAT. [Выпуск](docs/desktop/2026-12-11-link-capture.md), [системная мышка](docs/desktop/2026-12-11-macos-system-icon.md).** Mac66 опубликован, publisher48727852990 PASS5/5; сайт 13:34 — 27/27 (Win56/Linux42), см. audit ниже. Win65 source#58 510e561b/48731437593 запущен с исправленными наблюдениями CI. Затем Win R/P/Q/T с защитой Mac66/Home68.
+**11.12 KRAT. [Выпуск](docs/desktop/2026-12-11-link-capture.md), [системная мышка](docs/desktop/2026-12-11-macos-system-icon.md).** Mac66 опубликован, publisher48727852990 PASS5/5; сайт13:34 — 27/27. Win65 source#59 db2b8a60/48742146339 запущен после отказа58 на часах Nora. Затем Win R/P/Q/T с защитой Mac66/Home68.
 
 10.12.2026 KRAT. **Поручение65: сохранять вход/страницы/пароли; исправить fullscreen, вкладки, превью, жесты и Дом; раздельные температуры; убрать счётчик блокнота; граница «+»; свайп — в свою комнату; постоянная кнопка плагинов и Google Переводчик по умолчанию; выпустить Mac→Windows.** [Задача65](docs/desktop/2026-12-08-mouse665-session-vault-fullscreen.md). Windows64 не публиковать.
 
