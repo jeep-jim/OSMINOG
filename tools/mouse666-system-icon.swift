@@ -13,7 +13,7 @@ func write(_ data: Data, _ name: String, _ directory: URL) throws -> [String: An
 func render(_ image: NSImage, _ size: Int, _ name: String, _ directory: URL) throws -> [String: Any] {
     guard let bitmap = NSBitmapImageRep(bitmapDataPlanes: nil, pixelsWide: size, pixelsHigh: size,
         bitsPerSample: 8, samplesPerPixel: 4, hasAlpha: true, isPlanar: false,
-        colorSpaceName: .deviceRGB, bitmapFormat: .alphaNonpremultiplied, bytesPerRow: size * 4, bitsPerPixel: 32),
+        colorSpaceName: .deviceRGB, bitmapFormat: [], bytesPerRow: size * 4, bitsPerPixel: 32),
         let context = NSGraphicsContext(bitmapImageRep: bitmap) else {
         throw NSError(domain: "MouseSystemIcon", code: 1, userInfo: [NSLocalizedDescriptionKey: "Cannot render native icon"])
     }
@@ -27,7 +27,20 @@ func render(_ image: NSImage, _ size: Int, _ name: String, _ directory: URL) thr
     guard let pixels = bitmap.bitmapData, let png = bitmap.representation(using: .png, properties: [:]) else {
         throw NSError(domain: "MouseSystemIcon", code: 1, userInfo: [NSLocalizedDescriptionKey: "Native icon is empty"])
     }
-    return ["size": size, "rgba": try write(Data(bytes: pixels, count: size * size * 4), name + ".rgba", directory),
+    // Quartz bitmap drawing supports premultiplied RGBA. Preserve the reader's
+    // straight-RGBA contract in a separate copy; do not alter the native image
+    // or the bitmap from which AppKit encoded the observation PNG.
+    var straight = Data(bytes: pixels, count: size * size * 4)
+    straight.withUnsafeMutableBytes { storage in
+        let rgba = storage.bindMemory(to: UInt8.self)
+        for i in stride(from: 0, to: rgba.count, by: 4) {
+            let alpha = Int(rgba[i + 3])
+            for component in 0..<3 {
+                rgba[i + component] = alpha == 0 ? 0 : UInt8(min(255, (Int(rgba[i + component]) * 255 + alpha / 2) / alpha))
+            }
+        }
+    }
+    return ["size": size, "rgba": try write(straight, name + ".rgba", directory),
             "png": try write(png, name + ".png", directory)]
 }
 
