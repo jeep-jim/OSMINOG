@@ -1,0 +1,47 @@
+name: Mouse desktop menu and capture smoke
+on:
+  push:
+    branches: [mouse/check-page-menu-66]
+    paths: [.github/workflows/mouse-page-menu-check.yml, tools/mouse-page-menu-check.cjs]
+permissions:
+  contents: read
+jobs:
+  visual:
+    runs-on: macos-26
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          path: probe
+          sparse-checkout: tools/mouse-page-menu-check.cjs
+          sparse-checkout-cone-mode: false
+      - uses: actions/checkout@v4
+        with:
+          ref: 16e350eadd554a5372e2d595b8b3b38d5b54b2bf
+          path: windows
+          persist-credentials: false
+          sparse-checkout: desktop
+      - uses: actions/checkout@v4
+        with:
+          ref: 24275a11c08e27968f2f487d601722d35a2146c5
+          path: macos
+          persist-credentials: false
+          sparse-checkout: desktop
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Run both shell fixtures in Chromium
+        env:
+          PLAYWRIGHT_MODULE: ${{ runner.temp }}/mouse-check/node_modules/playwright
+        run: |
+          npm install --prefix "$RUNNER_TEMP/mouse-check" --package-lock=false --ignore-scripts --no-audit --no-fund playwright@1.62.1
+          "$RUNNER_TEMP/mouse-check/node_modules/.bin/playwright" install chromium
+          node probe/tools/mouse-page-menu-check.cjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: desktop-menu-screenshots-${{ github.run_attempt }}
+          path: evidence
+          retention-days: 7
+          if-no-files-found: warn
