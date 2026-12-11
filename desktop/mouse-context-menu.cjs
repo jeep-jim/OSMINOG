@@ -3,6 +3,7 @@
 // unchanged context-menu.cjs template. No web page receives this privileged API.
 const {webURL}=require('./mouse-library.cjs');
 const Layout=require('./mouse/layout.js');
+const {safeLink}=require('./mouse/context-menu.js');
 const GRID=Object.freeze([{count:1},{count:2,axis:'x'},{count:2,axis:'y'},{count:3},{count:4},{count:6},{count:8},{count:9},{count:12}]);
 const EN=Object.freeze({'Открыть ссылку в новой вкладке':'Open link in new tab','Копировать адрес ссылки':'Copy link address','Сохранить файл по ссылке…':'Save linked file…','Копировать изображение':'Copy image','Копировать адрес изображения':'Copy image address','Сохранить изображение как…':'Save image as…','Копировать адрес медиа':'Copy media address','Сохранить медиа как…':'Save media as…','Добавить на рабочий стол':'Add to workspace','Прикрепить к чату':'Attach to chat','Отменить':'Undo','Повторить':'Redo','Вырезать':'Cut','Копировать':'Copy','Вставить':'Paste','Выделить всё':'Select all','Назад':'Back','Вперёд':'Forward','Обновить':'Reload'});
 function distance(x,y,line){const [a,b]=line,dx=b[0]-a[0],dy=b[1]-a[1],length=dx*dx+dy*dy,t=length?Math.max(0,Math.min(1,((x-a[0])*dx+(y-a[1])*dy)/length)):0;return Math.hypot(x-a[0]-t*dx,y-a[1]-t*dy);}
@@ -10,6 +11,11 @@ function inside(x,y,points){let yes=false;for(let i=0,j=points.length-1;i<points
 function iconBitmap(kind,{count=4,axis='x',filled=false}={}){
  const lines=[],star=[],line=(x1,y1,x2,y2)=>lines.push([[x1,y1],[x2,y2]]),box=(x,y,w,h)=>{line(x,y,x+w,y);line(x+w,y,x+w,y+h);line(x+w,y+h,x,y+h);line(x,y+h,x,y);};
  if(kind==='star'){for(let i=0;i<10;i++){const angle=-Math.PI/2+i*Math.PI/5,r=i%2?3:6.4;star.push([8+Math.cos(angle)*r,8+Math.sin(angle)*r]);}for(let i=0;i<10;i++)lines.push([star[i],star[(i+1)%10]]);}
+ else if(kind==='target'){
+  const point=i=>[8+5*Math.cos(i*Math.PI/12),8+5*Math.sin(i*Math.PI/12)];
+  for(let i=0;i<24;i++)lines.push([point(i),point(i+1)]);
+  line(1,8,5,8);line(11,8,15,8);line(8,1,8,5);line(8,11,8,15);line(7.3,8,8.7,8);line(8,7.3,8,8.7);
+ }
  else if(kind==='pin'){line(6,1.8,11.5,4.2);line(6.8,2.2,5,6);line(10.8,4,9,7.8);line(5,6,2.8,7);line(2.8,7,10.5,10.4);line(10.5,10.4,9,7.8);line(6.6,8.7,4.4,14);if(filled){line(6.8,4,9.3,5.1);line(6.3,5.1,8.8,6.2);line(5.8,6.2,8.3,7.3);}}
  else{box(1.8,2.5,12.4,11);if(kind==='split-x'||kind==='split-y'){if(kind==='split-x'){line(8,2.5,8,13.5);line(9.5,8,12.5,8);line(11,6.5,11,9.5);}else{line(1.8,8,14.2,8);line(6.5,10.75,9.5,10.75);line(8,9.25,8,12.25);}}
   else{const tree=Layout.preset(count);if(count===2&&axis==='y')tree.axis='y';const draw=(node,x,y,w,h)=>{if(node.id)return;if(node.axis==='x'){const cut=w*node.ratio;line(x+cut,y,x+cut,y+h);draw(node.a,x,y,cut,h);draw(node.b,x+cut,y,w-cut,h);}else{const cut=h*node.ratio;line(x,y+cut,x+w,y+cut);draw(node.a,x,y,w,cut);draw(node.b,x,y+cut,w,h-cut);}};draw(tree,1.8,2.5,12.4,11);}}
@@ -26,7 +32,7 @@ function paneIds(preferences){try{return Layout.leaves(Layout.validate(preferenc
 function args(value,bounds){if(!value||typeof value!=='object'||Array.isArray(value)||Object.keys(value).some(key=>!['id','pane','x','y','kind'].includes(key))||!['x','y'].every(key=>Number.isFinite(value[key])&&value[key]>=0&&value[key]<(key==='x'?bounds.width:bounds.height))||value.kind!==undefined&&(value.kind!=='layout'||value.id!==undefined||value.pane!==undefined)||value.id!==undefined&&(typeof value.id!=='string'||value.id.length>100)||value.pane!==undefined&&(typeof value.pane!=='string'||value.pane!==''&&!/^p\d{1,8}$/.test(value.pane)))throw Error('Некорректная цель контекстного меню');return{...(value.kind?{kind:value.kind}:{}),id:value.id||'',pane:value.pane||'',x:Math.min(Math.floor(bounds.width)-1,Math.round(value.x)),y:Math.min(Math.floor(bounds.height)-1,Math.round(value.y))};}
 function gridLabel(item,en){if(item.count===2)return en?'2 panes · '+(item.axis==='x'?'side by side':'stacked'):'2 окна · '+(item.axis==='x'?'рядом':'друг над другом');return en?item.count+' '+(item.count===1?'pane':'panes'):item.count+' '+(item.count===1?'окно':item.count<=4?'окна':'окон');}
 
-async function install({win,browser,store,library,ipcMain,trusted,notify=()=>{},isAvailable=()=>true,Menu,nativeImage,platform=process.platform}){
+async function install({win,browser,store,library,ipcMain,trusted,notify=()=>{},isAvailable=()=>true,Menu,nativeImage,cursorPoint=()=>require('electron').screen.getCursorScreenPoint(),platform=process.platform}){
  if(!Menu||!nativeImage){const electron=require('electron');Menu??=electron.Menu;nativeImage??=electron.nativeImage;}
  // Keep the shell reference while the native window is alive. The window's
  // webContents getter may throw from its closed event, before guest disposal.
@@ -37,8 +43,54 @@ async function install({win,browser,store,library,ipcMain,trusted,notify=()=>{},
  const report=error=>{if(current())shellContents.send('browser:error',String(error?.message||error));};
  const tray=platform==='darwin'?await new (require('./mouse-tray-notifications.cjs').TrayNotifications)({store,isAvailable:()=>current()&&isAvailable()===true,notify:()=>{if(current())browser.emit();},report}).initialize():null;
  if(tray)browser.mouseTrayNotifications=tray;
- function invalidate(){generation++;try{lastMenu?.closePopup(win);}catch{}}
- shellContents.on('did-start-navigation',invalidate);
+ // Keep callbacks, URLs and WebContents in the main process. The shell
+ // paints a menu of labels/icons and returns a single opaque row number.
+ let shellReady=false,popupLease=null;
+ function clearPageMenu(){
+  const old=popupLease;popupLease=null;
+  if(old&&current())shellContents.send('mouse:context-action',{action:'page-menu-close',serial:old.serial});
+ }
+ function shellMenu(target,rows,anchor){
+  if(!shellReady||!win.mouseShellView||!isAvailable()||!valid(target))return false;
+  const commands=[];
+  const describe=(list,available=true)=>list.filter(row=>row.visible!==false).map(row=>{
+   if(row.type==='separator')return{separator:true};
+   const enabled=available&&row.enabled!==false;
+   const result={label:String(row.label||''),enabled};
+   if(row.icon?.toDataURL)result.icon=row.icon.toDataURL();
+   if(row.type==='checkbox'||row.type==='radio')result.checked=!!row.checked;
+   if(Array.isArray(row.submenu))result.children=describe(row.submenu,enabled);
+   else if(enabled&&typeof row.click==='function'){
+    result.command=commands.length;commands.push(row.click);
+   }else result.enabled=false;
+   return result;
+  });
+  // Native roles and opaque extension submenus must retain their OS behavior.
+  const supported=list=>list.every(row=>!row.role&&(!row.submenu||Array.isArray(row.submenu)&&supported(row.submenu)));
+  if(!supported(rows))return false;
+  const values=describe(rows),serial=generation;
+  popupLease={serial,target,commands};
+  try{
+   shellContents.send('mouse:context-action',{action:'page-menu',serial,desk:target.desk,rows:values,...anchor});
+   return true;
+  }catch{popupLease=null;return false;}
+ }
+ function pageReply(value){
+  if(value.kind==='page-menu-ready'&&Object.keys(value).length===1){
+   shellReady=!!win.mouseShellView&&['darwin','win32'].includes(platform);return shellReady;
+  }
+  const live=popupLease;
+  if(!live||!Number.isSafeInteger(value.serial)||value.serial!==live.serial||
+     Object.keys(value).some(k=>!['kind','serial','command'].includes(k)))return false;
+  popupLease=null;
+  if(!isAvailable()||!valid(live.target))return false;
+  if(value.command===null)return true;
+  if(!Number.isSafeInteger(value.command)||value.command<0||value.command>=live.commands.length)return false;
+  live.commands[value.command]();return true;
+ }
+ function invalidate(){clearPageMenu();generation++;try{lastMenu?.closePopup(win);}catch{}}
+ const navigating=()=>{shellReady=false;invalidate();};
+ shellContents.on('did-start-navigation',navigating);
  function resolve(input,source,nativePage){
   if(!current())return null;const bank=browser.mouseDesktops?.bank,p=preferences(),panes=paneIds(p),state=browser.state();if(!bank?.active||!panes.length||state.desktopId!==bank.active)return null;
   let id=input.id||'',pane=input.pane||'';if(pane&&!panes.includes(pane))return null;
@@ -68,7 +120,7 @@ async function install({win,browser,store,library,ipcMain,trusted,notify=()=>{},
   if(platform==='darwin')items.push({id:'mouse-context-layout-custom',label:en?'Custom grid':'Своя сетка',type:'checkbox',checked:!active,enabled:false});
   return items;
  }
- function template(target,legacy=[]){
+ function template(target,legacy=[],linkURL=''){
   const p=preferences(),en=p.locale==='en',url=target.internal?'':webURL(target.url),saved=!!url&&library.data.bookmarks.some(row=>row.url===url),canLayout=target.lane!=='side',pinned=Object.hasOwn(Layout.pins(p),target.pane),emit=(action,extra={})=>shellContents.send('mouse:context-action',{desk:target.desk,id:target.id,pane:target.pane,action,...extra});
   const bookmark={id:'mouse-context-bookmark',label:en?(saved?'Already in favorites':'Add to favorites'):(saved?'Уже в избранном':'Добавить в избранное'),icon:icon('star',{filled:saved}),enabled:!!url&&!saved,click:guarded(target,async()=>{if(!url||library.data.bookmarks.some(row=>row.url===url))return;library.bookmark(url,target.title);if(target.native?.favicon)library.favicon(url,target.native.favicon);await library.flush();notify();})};
   const items=[bookmark,{type:'separator'},{id:'mouse-context-pin',label:en?(pinned?'Unpin pane':'Pin pane'):(pinned?'Открепить окно':'Закрепить окно'),icon:icon('pin',{filled:pinned}),enabled:canLayout&&!!target.pane,click:guarded(target,()=>emit(pinned?'unpin':'pin'))},{id:'mouse-context-split-x',label:en?'Split to the right':'Разделить справа',icon:icon('split-x'),enabled:canLayout&&!pinned&&target.panes<Layout.LIMIT,click:guarded(target,()=>emit('split-x'))},{id:'mouse-context-split-y',label:en?'Split below':'Разделить снизу',icon:icon('split-y'),enabled:canLayout&&!pinned&&target.panes<Layout.LIMIT,click:guarded(target,()=>emit('split-y'))},{id:'mouse-context-grid',label:en?'Pane layout':'Расположение окон',icon:icon('grid',{count:4}),enabled:canLayout,submenu:gridItems(target)}];
@@ -76,19 +128,42 @@ async function install({win,browser,store,library,ipcMain,trusted,notify=()=>{},
   if(target.native?.view?.webContents&&!target.internal){const wc=target.native.view.webContents;items.splice(1,0,{id:'mouse-context-mute',type:'checkbox',label:en?'Mute tab':'Выключить звук вкладки',checked:wc.isAudioMuted(),click:guarded(target,()=>{wc.setAudioMuted(!wc.isAudioMuted());browser.emit();})});}
   if(tray&&url){const enabled=tray.enabled(url),revision=tray.revision,guard=()=>valid(target)&&isAvailable()===true&&revision===tray.revision;items.splice(2,0,{id:'mouse-context-tray-notifications',type:'checkbox',label:en?'Show notifications in tray':'Показывать уведомления в трее',checked:enabled,enabled:isAvailable()===true,click:guarded(target,()=>{if(!guard())return;return tray.setEnabled(url,!enabled,{guard});})});}
   if(legacy.length){items.push({type:'separator'});for(const item of legacy)items.push({...item,...(en&&item.label?{label:EN[item.label]||item.label}:{}),...(typeof item.click==='function'?{click:guarded(target,item.click)}:{})});}
+  if(linkURL&&canLayout&&!target.internal&&target.source==='guest'){
+   const after=items.findIndex(item=>item.label===(en?EN['Открыть ссылку в новой вкладке']:'Открыть ссылку в новой вкладке'));
+   const adjacent={id:'mouse-context-open-adjacent',label:en?'Open link in an adjacent pane':'Открыть ссылку в окне рядом',icon:icon('target'),click:guarded(target,()=>{
+    shellContents.focus?.();emit('open-adjacent',{url:linkURL});
+   })};
+   items.splice(after<0?items.length:after+1,0,adjacent);
+  }
   return items;
  }
- function popup(input,source,legacy=[],nativePage){
+ function popup(input,source,legacy=[],nativePage,linkURL=''){
   const layoutOnly=input.kind==='layout',target=resolve(input,source,nativePage);if(!target)return{shown:false};invalidate();target.generation=generation;
-  const menu=Menu.buildFromTemplate(layoutOnly?gridItems(target,{preserveOrder:true}):template(target,legacy));lastMenu=menu;lastTarget={id:target.id,pane:target.pane,desk:target.desk,source,...(layoutOnly?{kind:'layout'}:{})};
+  const rows=layoutOnly?gridItems(target,{preserveOrder:true}):template(target,legacy,linkURL);
+  lastTarget={id:target.id,pane:target.pane,desk:target.desk,source,...(layoutOnly?{kind:'layout'}:{})};
+  // AppKit owns clicks outside a native popup. Keep page actions in the
+  // live compositor so a browser-only screenshot can include the menu.
+  // Windows keeps native navigation/system menus and their User32 route.
+  if(!layoutOnly&&shellReady&&(platform==='darwin'||linkURL||input.pageActions)){
+   const bounds=win.getContentBounds(),zoom=shellContents.getZoomFactor?.()||1;
+   let anchor={x:input.x,y:input.y};
+   if(source==='guest'){
+    const point=cursorPoint();
+    anchor={x:(point.x-bounds.x)/zoom,y:(point.y-bounds.y)/zoom};
+   }
+   if(Number.isFinite(anchor.x)&&Number.isFinite(anchor.y)&&shellMenu(target,rows,anchor)){
+    lastMenu=null;return{shown:true,id:target.id,pane:target.pane};
+   }
+  }
+  const menu=Menu.buildFromTemplate(rows);lastMenu=menu;
   const options={window:win};if(source==='shell'){options.x=input.x;options.y=input.y;}
   if(!layoutOnly){menu.popup(options);return{shown:true,id:target.id,pane:target.pane};}
   return new Promise(resolve=>{let settled=false;const closed=()=>{if(settled)return;settled=true;resolve({shown:true,closed:true});};menu.once('menu-will-close',closed);menu.popup({...options,callback:closed});});
  }
- const previousContext=browser.mouseContextMenu;browser.mouseContextMenu=(page,params,legacy)=>{try{return popup({id:page.id},'guest',legacy,page);}catch(error){report(error);return{shown:false};}};
- ipcMain.handle('mouse:context-menu',(event,value)=>{trusted(event);if(!current())throw Error('Окно закрыто');const input=args(value,win.getContentBounds());return popup(input,'shell');});
+ const previousContext=browser.mouseContextMenu;browser.mouseContextMenu=(page,params,legacy)=>{try{return popup({id:page.id,pageActions:!!(params?.srcURL||params?.selectionText||params?.isEditable)},'guest',legacy,page,safeLink(params?.linkURL));}catch(error){report(error);return{shown:false};}};
+ ipcMain.handle('mouse:context-menu',(event,value)=>{trusted(event);if(!current())throw Error('Окно закрыто');if(value?.kind==='page-menu-ready'||value?.kind==='page-menu')return pageReply(value);const input=args(value,win.getContentBounds());return popup(input,'shell');});
  const originalDispose=browser.dispose.bind(browser);browser.dispose=(...values)=>{dispose();return originalDispose(...values);};
- function dispose(){if(disposed)return;disposed=true;invalidate();tray?.dispose();if(browser.mouseTrayNotifications===tray)delete browser.mouseTrayNotifications;shellContents.removeListener('did-start-navigation',invalidate);if(browser.mouseContextMenu!==previousContext)browser.mouseContextMenu=previousContext;ipcMain.removeHandler?.('mouse:context-menu');}
+ function dispose(){if(disposed)return;disposed=true;invalidate();tray?.dispose();if(browser.mouseTrayNotifications===tray)delete browser.mouseTrayNotifications;shellContents.removeListener('did-start-navigation',navigating);if(browser.mouseContextMenu!==previousContext)browser.mouseContextMenu=previousContext;ipcMain.removeHandler?.('mouse:context-menu');}
  return{get lastMenu(){return lastMenu;},get lastTarget(){return lastTarget?{...lastTarget}:null;},flush:()=>tray?.flush()||Promise.resolve(),dispose};
 }
 module.exports={install,GRID,iconBitmap,args};
