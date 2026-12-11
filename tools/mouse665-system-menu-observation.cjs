@@ -37,13 +37,13 @@ const {runKeySequence}=fromSource('mouse-665-windows-capture-input.cjs');
 const {awaitMenuKey,assertSystem,dismissRefusedMenu}=fromSource('mouse-665-windows-system-menu-capture-smoke.cjs').fixtures;
 assert.equal(typeof awaitMenuKey,'function');
 const report={schema:1,kind:'source-runtime-system-menu-trace-diagnostic',completed:false,actualInstalled:false,
- diagnosticNativeSourceChanged:true,nativePolicyChanged:false,nativeTrace:null,
+ diagnosticNativeSourceChanged:true,nativePolicyChanged:false,nativeRoutingChanged:true,nativeTrace:null,
  fixtureOnly:true,physicalUserDeviceVerified:false,acceptance:false,pixelsAcquired:false,editorVerified:false,
  base:BASE,diagnosticCommit:process.env.GITHUB_SHA,platform:process.platform,arch:process.arch,pid:process.pid,
  versions:process.versions,electronReportsPackaged:app.isPackaged,executable,startedAt:Date.now(),pollIntervalMs:1,phaseDeadlineMs:4000,
  sourceFiles:{},rows:[],deliveries:[],observedDequeueBeforeDeferred:0,limitations:[
   'The program is a minimal BaseWindow in a copied source Electron runtime.',
-  'The native addon includes passive diagnostic trace instrumentation. Its source differs from the production candidate.',
+  'The native addon includes the owned-menu keyboard queue correction and passive diagnostic trace instrumentation. Its source differs from the production candidate.',
   'The trace holds at most 64 events for Ctrl, Alt, S and Escape inside the existing own-thread menu hooks.',
   'The runtime executable is renamed without changing its bytes for the original driver identity check.',
   'Electron may report isPackaged for the renamed executable. That flag does not establish an installer test.',
@@ -157,7 +157,9 @@ async function runCase(round,trigger){
  current.input=await sequence(order,{positive,disabled});keysReleased(status());
  if(positive){
   assert.equal(current.deliveries.length,1);const delivery=current.deliveries[0];
-  assert.equal(delivery.request.trigger,'shortcut');assert.equal(delivery.request.source,'User32-WH_MSGFILTER');
+  assert.equal(delivery.request.trigger,'shortcut');
+  assert.ok(['User32-WH_GETMESSAGE','User32-WH_MSGFILTER'].includes(delivery.request.source));
+  assert.equal(delivery.request.source,delivery.before.lastInputBoundary);assert.equal(delivery.before.lastSystemMenu,true);
   assert.equal(delivery.request.systemMenu,true);assert.equal(delivery.request.tracking,true);assert.equal(delivery.request.owned,true);
   assert.equal(delivery.request.menuEpoch,current.menuState.menuEpoch);
   assert.equal(delivery.before.pending,true);assert.equal(delivery.before.pendingSerial,delivery.request.serial);
@@ -225,3 +227,4 @@ function finish(code){
  try{if(view&&!view.webContents.isDestroyed())view.webContents.close();if(window&&!window.isDestroyed())window.destroy();}catch{}
  app.exit(code);
 }
+

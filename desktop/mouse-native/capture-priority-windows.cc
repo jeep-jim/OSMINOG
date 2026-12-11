@@ -196,7 +196,7 @@ bool processInput(MSG* message,bool nativeMenu,bool fromMenuHook){
   if(input.key==VK_LCONTROL||input.key==VK_RCONTROL)input.key=keyControl;
  }
  const bool messageOwned=input.kind==Kind::hotkey?(!message->hwnd||ownThreadWindow(message->hwnd))
-  :nativeMenu&&fromMenuHook?systemInputWindow(message->hwnd):related(message->hwnd);
+  :nativeMenu?systemInputWindow(message->hwnd):related(message->hwnd);
  RECT client{};const UINT dpi=owner?GetDpiForWindow(owner):0;const double scale=dpi?double(dpi)/96.0:0;
  POINT point=message->pt;
  const bool dimensions=scale>0&&GetClientRect(owner,&client)&&ScreenToClient(owner,&point);
@@ -231,13 +231,18 @@ LRESULT CALLBACK filter(int code,WPARAM removed,LPARAM pointer){
  if(pointer&&code==HC_ACTION)recordProbeTrace("queue-before-chain",code,int(removed),reinterpret_cast<MSG*>(pointer));
  const LRESULT next=CallNextHookEx(queueHook,code,removed,pointer);
  if(code!=HC_ACTION||removed!=PM_REMOVE||!pointer||!installed||GetCurrentThreadId()!=uiThread)return next;
- // TrackPopupMenu owns its key/pointer filtering boundary. WM_HOTKEY can be
- // addressed to Electron's own thread window rather than a menu; take the
- // exact registered chord here if it was removed from the queue first.
+ // Electron may remove a key through its nested pump while User32's own menu
+ // is still live. That message is not guaranteed to reach WH_MSGFILTER.
+ // Process removed keyboard messages here with the same exact menu/owner
+ // checks. Neutralized messages cannot trigger a second menu-hook action.
+ // Pointer input stays at TrackPopupMenu's boundary so its source menu is
+ // retained through the footer's original OS-frame acquisition.
  auto* message=reinterpret_cast<MSG*>(pointer);
  const bool nativeLoopLive=systemMenuLive();
- recordProbeTrace("queue-after-chain",code,int(removed),message,-1,false,nativeLoopLive&&message->message!=WM_HOTKEY);
- if(nativeLoopLive&&message->message!=WM_HOTKEY)return next;
+ const bool keyboard=message->message==WM_KEYDOWN||message->message==WM_SYSKEYDOWN
+  ||message->message==WM_KEYUP||message->message==WM_SYSKEYUP||message->message==WM_HOTKEY;
+ recordProbeTrace("queue-after-chain",code,int(removed),message,-1,false,nativeLoopLive&&!keyboard);
+ if(nativeLoopLive&&!keyboard)return next;
  processInput(message,nativeLoopLive,false);
  return next;
 }
@@ -387,3 +392,4 @@ void installMouseCapturePriority(napi_env env,napi_value exports){
  };
  napi_define_properties(env,exports,sizeof(methods)/sizeof(methods[0]),methods);
 }
+

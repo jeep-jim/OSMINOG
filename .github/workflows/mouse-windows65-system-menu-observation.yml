@@ -25,7 +25,7 @@ jobs:
       GIT_CONFIG_KEY_0: core.autocrlf
       GIT_CONFIG_VALUE_0: 'false'
       MOUSE_54_BASE: b5a4a79fc3df50bb6afdc6615852d5812f6edaa7
-      MOUSE_54_NATIVE_TRACE_BLOB: a0b47b3f5da3e47c254de940252f65800cf2b772
+      MOUSE_54_NATIVE_TRACE_BLOB: 44945ba7594794aabe0ce56e73de2264bd5c6d27
     steps:
       - uses: actions/checkout@v4
         with:
@@ -113,7 +113,7 @@ jobs:
           if ($errors) { Write-Output $errors }
           if ($process.ExitCode -ne 0 -or $text -notmatch '(?m)^MOUSE_SYSTEM_MENU_OBSERVATION_COMPLETE\r?$') { throw 'Native source observation did not complete' }
           $result = Get-Content -Raw -LiteralPath (Join-Path $output 'system-menu-observation.json') | ConvertFrom-Json
-          if ($result.completed -ne $true -or $result.diagnosticNativeSourceChanged -ne $true -or $result.actualInstalled -ne $false -or $result.acceptance -ne $false -or $result.rows.Count -ne 48 -or $result.deliveries.Count -ne 24) { throw 'Diagnostic scope or sequence differs' }
+          if ($result.completed -ne $true -or $result.diagnosticNativeSourceChanged -ne $true -or $result.nativeRoutingChanged -ne $true -or $result.actualInstalled -ne $false -or $result.acceptance -ne $false -or $result.rows.Count -ne 48 -or $result.deliveries.Count -ne 24) { throw 'Diagnostic scope or sequence differs' }
       - name: Retain the bounded diagnostic observations
         if: always()
         uses: actions/upload-artifact@v4
@@ -122,3 +122,4 @@ jobs:
           path: ${{ runner.temp }}/mouse-system-menu-observation/
           if-no-files-found: warn
           retention-days: 1
+
