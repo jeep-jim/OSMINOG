@@ -6,7 +6,7 @@
 
 Проверены точные candidate bytes [source a85d3ead](https://github.com/jeep-jim/OSMINOG/commit/a85d3ead74ba27abfdf2064fa2f388b0b785db11), [run48688685774/1](https://github.com/jeep-jim/OSMINOG/actions/runs/48688685774). Основной `icon.icns` уже содержит нынешнюю мышку; у четырёх Helper.app нет CFBundleIconFile и собственного ресурса. Старый установщик после замены приложения сразу выполняет open, без явной перерегистрации. Состояние системного кэша физического Mac не установлено.
 
-## Изменение
+## Первое изменение (source7–8)
 
 - afterPack66 копирует исходные ICNS bytes в `MouseSystem-v66.icns` основного приложения и четырёх Helper.app и задаёт им CFBundleIconFile до подписания. Существующий `icon.icns` и все bundle IDs сохраняются.
 - Новый66 при packaged запуске один раз асинхронно вызывает публичный `LSRegisterURL(mainBundleURL,true)`. Ошибка регистрации не блокирует запуск и сохраняется как неуспех. Нет произвольного пути, очистки общих кэшей или остановки системных процессов.
@@ -14,7 +14,7 @@
 
 Apple: [LSRegisterURL](https://developer.apple.com/documentation/coreservices/1446350-lsregisterurl?language=objc), [Application Registration](https://developer.apple.com/library/archive/documentation/Carbon/Conceptual/LaunchServicesConcepts/LSCConcepts/LSCConcepts.html).
 
-## Проверка и следующий шаг
+## Проверка source7–8
 
 Local Node77/77 и Python88/88 PASS. Независимое ревью не обнаружило блокеров. В оба existing actual installed read-пути — replacement65→66 и Update65→66 — добавлен внешний read-only Swift observer. Он наблюдает NSWorkspace.iconForFile для всех пяти bundles и NSRunningApplication.icon точного PID в16/32/128px, сохраняет реальные RGBA/PNG, сверяет неизменность artwork и идентификаторов. Отдельный Python reader повторно сравнивает геометрию мышки и отклоняет старый цветной/пустой/другой значок; прежние upgrade/account/vault gates сохранены. Установка также требует codesign --deep --strict и фактический успешный LSRegisterURL из журнала текущего процесса.
 
@@ -25,3 +25,15 @@ Local Node77/77 и Python88/88 PASS. Независимое ревью не об
 Следующий source [09cb2b62d5af8031cd58bf6100fc24b8c21bce87](https://github.com/jeep-jim/OSMINOG/commit/09cb2b62d5af8031cd58bf6100fc24b8c21bce87) — прямой потомок46291035, [run48722674641/1](https://github.com/jeep-jim/OSMINOG/actions/runs/48722674641). Observer использует поддерживаемый premultiplied контекст, затем преобразует отдельную копию пикселей в straight RGBA для прежнего независимого сравнения. PNG остаётся из исходного bitmap; системные источники, геометрические пороги, продуктовые изменения и установочные условия не менялись. LocalPython88/88 и независимое ревью PASS; native CI выполняется.
 
 Публикация пока PENDING. После успешной native приёмки закрепить новые точные архивы и выполнить отдельный Mac publisher с повтором65→66; сохранить действующие Windows56, Android68, TV и Linux. Battery UI физического Mac не проверен; successful CI не считать такой проверкой. Исторические source failures сохранены в Git и задаче65.
+
+## Source8: повреждённые малые ICNS representations
+
+[Run48722674641](https://github.com/jeep-jim/OSMINOG/actions/runs/48722674641) завершился FAILURE в проверке реальных системных пикселей. Original artifact16491487001:162678байт, SHA-256 8f8baa52d37408e86892d4170b6938bb23fb99bfbf3fb6073fdbcc0e1ffba292; CRC всех51members PASS. Main, четыреhelpers и runningPID32351 возвращают одинаковые системные PNG/RGBA:128px содержит правильную мышь,16/32px — цветные полосы. Независимое чтение PNG вPIL побайтно совпало с rawRGBA. У reference из NSImage.contents все три размера правильные. Следовательно, объяснение перепутанными RGBAканалами не подтверждено.
+
+Исходный ICNS112124байта, SHA-256 f927dce4ce3cecaa25e46c9d727fdb2c656c54a4c0f7aae8d8dad3af0498437a, содержит PNG вicp4/icp5/icp6. Это точно соответствует [подтверждённой ошибке upstream#220](https://github.com/electron-userland/electron-builder-binaries/pull/220): IconServices неверно читает эти малые slots. Внутренние PNG сами содержат правильный рисунок. [Upstream changelog](https://github.com/electron-userland/electron-builder-binaries/blob/master/packages/icons/CHANGELOG.md) также фиксирует неверные размерыic13/ic14 старого конвертера.
+
+Готовится focused исправление упаковки: извлечь семь исходных PNG напрямую, без resize или перерисовки, разложить по10 стандартным именам iconset и выполнить native iconutil в afterPack до подписи. Новый правильный ICNS записывается в основной icon.icns и пять MouseSystem-v66.icns. Сохраняются именно исходные PNG artwork bytes; требование равенства прежнего дефектного контейнера отменено необходимым исправлением его кодировки. Общие builder/dependencies, bundleIDs и profiles не меняются.
+
+Для128px система дополнительно уменьшает изображение: blackbbox reference(21,26)–(107,102), actual(24,29)–(104,99), центр почти тот же. Подготавливается ограниченная равномерная нормализация масштаба при сравнении формы. Исходные цветовые predicates и overlap thresholds сохраняются, никакого поворота, отражения или отдельного растяжения осей. Это ещё не принятый новый source; после локального контроля и peerreview требуется новый native run и все исходные архивы.
+
+Mac публикуется самостоятельно после этих проверок. Старый a85d3ead/run48688685774 не включает исправления системной иконки и больше не выбран для выпуска. Физическое меню аккумулятора владельца не наблюдалось.
