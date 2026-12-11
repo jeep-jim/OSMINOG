@@ -14,9 +14,9 @@ Windows65: [Разбор](docs/desktop/2026-12-10-mouse665-publication-followup.
 
 [Предыдущий Mac63](docs/desktop/2026-12-07-macos-input-correction-stability.md).
 
-## Android65 TEST
+## Android66 TEST
 
-**6.0.65 доступна через «Обновить».** [Панель сайта и инкогнито](docs/desktop/2026-12-10-android65-controls.md), [проверки](docs/desktop/evidence/mouse665-test-update-publication.json). На API 36 прошли сохранение профиля и обновление 664→665 через кнопку. Физический телефон и реклама в Shorts ещё не проверены.
+**6.0.66 доступна через «Обновить».** [Панель, темы и первый вход](docs/desktop/2026-12-11-android66-mobile.md), [проверки](docs/desktop/evidence/mouse666-test-update-publication.json). На API 36 проверены профиль и обновление 665→666 по кнопке. Tecno и живая лента Shorts не проверялись.
 
 ## Предыдущий опубликованный релиз60
 

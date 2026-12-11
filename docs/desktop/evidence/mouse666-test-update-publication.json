@@ -1,0 +1,359 @@
+{
+  "schema": "mouse-home66-test-publication-audit/v1",
+  "version": "6.0.66",
+  "versionCode": 666,
+  "releaseMode": "test",
+  "applicationId": "black.mouse.home",
+  "apk": {
+    "size": 261245890,
+    "sha256": "39c186121adeff93a96d5cb80e2da9b2163b9047fd8543a7c0b47b80a64f17e4",
+    "signerSha256": "d0f552cda0525bb67de53c8dabd5452f3ad84afe5f0bc2746d506f310f4497bf",
+    "unsignedSha256": "42e4c0b065f88993b0ebade4f0b5c44bf4fdd453a3aafb782aee108ef04250b0",
+    "payloadUnchangedAfterSigning": true,
+    "filename": "Mouse-Home-6.0.66-Android.apk"
+  },
+  "source": {
+    "commit": "9e12edbfb77876f9cd2809ff6ae8fa73883475f6",
+    "id": 48687010871,
+    "attempt": 1,
+    "url": "https://github.com/jeep-jim/OSMINOG/actions/runs/48687010871",
+    "conclusion": "success",
+    "artifacts": [
+      {
+        "name": "mouse-home66-test-unsigned",
+        "id": 16475930180,
+        "size_in_bytes": 259876142,
+        "digest": "sha256:e69de1782d30cb768720a4a6c7f5ed34a241a1f0856f40bdff7320897b7baebf"
+      },
+      {
+        "name": "mouse-home66-test-native-1",
+        "id": 16475017819,
+        "size_in_bytes": 4414070,
+        "digest": "sha256:873761b755b4087b1a6ca021c95f27733ff906f048a456577f1d35c9d175ac2a"
+      },
+      {
+        "name": "mouse-home66-test-apks",
+        "id": 16474732133,
+        "size_in_bytes": 287734210,
+        "digest": "sha256:4e783bc0996efc055a2e411171bd230cbdd81a333c8bd40f0aa761da6286179b"
+      },
+      {
+        "name": "mouse-home66-test-source-reports-1",
+        "id": 16474138086,
+        "size_in_bytes": 1516566,
+        "digest": "sha256:fa1f53c835f1969cfdb9394e47f6b2c77768c4e111092f3950bd852fa9dec0ec"
+      }
+    ]
+  },
+  "preparation": {
+    "commit": "8f739cb33e241136a4e50ad4e9100a453da0bee6",
+    "id": 48688834051,
+    "attempt": 1,
+    "url": "https://github.com/jeep-jim/OSMINOG-Releases/actions/runs/48688834051",
+    "conclusion": "success",
+    "artifacts": [
+      {
+        "name": "mouse-home66-signed-preflight-1",
+        "id": 16475314821,
+        "size_in_bytes": 273563474,
+        "digest": "sha256:072b38216e406974e1f19abd5291a04d115b9f6b72d0a4469b91318b4e5af9cc"
+      }
+    ]
+  },
+  "publication": {
+    "commit": "619166adfa7d0f8693d2e9fe54553d01d33d127b",
+    "id": 48691177888,
+    "attempt": 1,
+    "url": "https://github.com/jeep-jim/OSMINOG-Releases/actions/runs/48691177888",
+    "conclusion": "success",
+    "artifacts": [
+      {
+        "name": "mouse-home66-test-publisher-1",
+        "id": 16477840529,
+        "size_in_bytes": 282655103,
+        "digest": "sha256:33d6b1adaef2a725097d7d8b2f0b3352c492cdc4ea79fc1dbac2371dd5211499"
+      },
+      {
+        "name": "mouse-home66-test-update-button-1",
+        "id": 16476178865,
+        "size_in_bytes": 3975208,
+        "digest": "sha256:539d795e1a154b7fb0b4914c8efba31e7c3740a79e007c9f5fc76ba760f5b957"
+      }
+    ]
+  },
+  "jvm": {
+    "tests": 169,
+    "skipped": 0,
+    "errors": 0,
+    "failures": 0
+  },
+  "interface": {
+    "welcome": {
+      "logoBounds": [
+        416,
+        643,
+        665,
+        866
+      ],
+      "signInBounds": [
+        63,
+        1434,
+        1017,
+        1581
+      ],
+      "guestBounds": [
+        63,
+        1613,
+        1017,
+        1760
+      ],
+      "mouseIdFormOpened": true,
+      "optionalSignIn": true
+    },
+    "privateStart": {
+      "mascotBounds": [
+        417,
+        933,
+        664,
+        1269
+      ],
+      "searchBounds": [
+        326,
+        1332,
+        987,
+        1458
+      ]
+    },
+    "pageButtons": {
+      "settings": [
+        21,
+        2139,
+        147,
+        2265
+      ],
+      "field": [
+        273,
+        2138,
+        870,
+        2264
+      ],
+      "windows": [
+        933,
+        2139,
+        1059,
+        2265
+      ]
+    },
+    "browserEdges": {
+      "page-dark": {
+        "expected": "#25272c",
+        "top": [
+          "#25272c",
+          "#25272c",
+          "#25272c",
+          "#25272c",
+          "#25272c",
+          "#25272c",
+          "#25272c",
+          "#25272c"
+        ],
+        "bottom": [
+          "#25272c",
+          "#25272c",
+          "#25272c",
+          "#25272c",
+          "#25272c",
+          "#25272c",
+          "#25272c",
+          "#25272c",
+          "#25272c"
+        ]
+      },
+      "page-reading": {
+        "expected": "#25272c",
+        "top": [
+          "#25272c",
+          "#25272c",
+          "#25272c",
+          "#25272c",
+          "#25272c",
+          "#25272c",
+          "#25272c",
+          "#25272c"
+        ],
+        "bottom": [
+          "#25272c",
+          "#25272c",
+          "#25272c",
+          "#25272c",
+          "#25272c",
+          "#25272c",
+          "#25272c",
+          "#25272c",
+          "#25272c"
+        ]
+      },
+      "page-light": {
+        "expected": "#f5f5f7",
+        "top": [
+          "#f5f5f7",
+          "#f5f5f7",
+          "#f5f5f7",
+          "#f5f5f7",
+          "#f5f5f7",
+          "#f5f5f7",
+          "#f5f5f7",
+          "#f5f5f7"
+        ],
+        "bottom": [
+          "#f5f5f7",
+          "#f5f5f7",
+          "#f5f5f7",
+          "#f5f5f7",
+          "#f5f5f7",
+          "#f5f5f7",
+          "#f5f5f7",
+          "#f5f5f7",
+          "#f5f5f7"
+        ]
+      }
+    },
+    "controlsMotion": {
+      "scale": 1,
+      "height": 147,
+      "hide": [
+        3,
+        146,
+        147
+      ],
+      "show": [
+        147,
+        141,
+        9,
+        0
+      ]
+    },
+    "redundantRevisions": 0,
+    "cases": [
+      "home-primary-actions",
+      "horizontal-room-swipe",
+      "vertical-overflow-in-main-grid",
+      "settings-one-root-and-back",
+      "direct-account-entry",
+      "site-theme-and-viewport",
+      "page-controls-follow-real-scroll",
+      "page-menu-current-site-only",
+      "existing-site-follows-global-light",
+      "private-visit-not-persisted",
+      "last-private-close-isolates-next-session"
+    ],
+    "viewChanges": [
+      {
+        "viewBounds": [
+          0,
+          128,
+          1080,
+          2127
+        ],
+        "fixedPaletteUnchanged": true,
+        "nativeDarkQuery": true,
+        "controlsBounds": [
+          0,
+          2127,
+          1080,
+          2274
+        ],
+        "bodyBrightness": 31,
+        "id": "site-theme-and-viewport",
+        "passed": true
+      },
+      {
+        "input": "UiDevice.swipe",
+        "reverseWhileHeld": true,
+        "reverseTravelPx": 42,
+        "shownHeight": 1999,
+        "hiddenHeight": 2146,
+        "id": "page-controls-follow-real-scroll",
+        "passed": true
+      },
+      {
+        "searchProviderRetainsInput": true,
+        "id": "page-menu-current-site-only",
+        "passed": true
+      },
+      {
+        "sameNativeView": true,
+        "sameSession": true,
+        "sameDocument": true,
+        "nativeLightQuery": true,
+        "hiddenPageInputDisabled": true,
+        "id": "existing-site-follows-global-light",
+        "passed": true
+      }
+    ],
+    "refreshCases": 7,
+    "filterVisits": 12,
+    "filterAssetSHA256": {
+      "adapter.js": "ea734b36721d5a27e4cf4de28c38eddbb7e66fdf6bf21d706952bad660d03551",
+      "background.js": "5c7ccf71237268d75a8713c7581f8c1bd9e1ea2f919074d6dedbd217cda298d5",
+      "easylist.txt": "bca770b29edb08af4f6680431cc20823bdf13446e8f43b4c24b2c9bb381e6c25",
+      "list-manifest.json": "93e039aaa0f0caf94320d862e30f7b5209d11d0cda64f561dbabee8d2fb04b2d",
+      "manifest.json": "9f4b0c1fdc9157c50b9dd4478880eb4632228b04f1e913644ef115b47c94d7cc",
+      "matcher.js": "4b85b72d02d6395a004d6dc9ec978a6ce673422bc9f15f8c416da3b7f019e232",
+      "provenance.json": "44a9b06057fdc0e6fef8862d19114b0594c11093d05b7baa0af6ad4f4bb2f5ba",
+      "ruadlist.txt": "7e23435e9380b15159e4a165ce5b4c472090919187f7a8b1b307979c10c9bddb"
+    }
+  },
+  "upgrade": {
+    "actualSigned65To66UpgradeVerified": true,
+    "cookiePreserved": true,
+    "twoWindowIdsPreserved": true,
+    "twoWindowUrlsPreserved": true,
+    "localStoragePreserved": true,
+    "bookmarkPreserved": true,
+    "uidPreserved": true,
+    "languagePreserved": true,
+    "themePreserved": true
+  },
+  "channel": {
+    "commit": "157ac81ee7d0fbd536b8606722745126931b6490",
+    "expectedParent": "011383c80bd49d27c66e035f9352aa15f274e446",
+    "onlyChangedPath": "channels/mouse/home-android.json",
+    "allOtherLeavesPreserved": true
+  },
+  "publicUpdateButton": {
+    "inAppUpdaterUsed": true,
+    "actualSettingsCheck": true,
+    "actualSettingsDownload": true,
+    "actualSystemConfirmation": true,
+    "exactInstalledCandidateVerified": true,
+    "sameSigner": true,
+    "uidPreserved": true,
+    "languagePreserved": true,
+    "themePreserved": true,
+    "packageReplacedBySystemInstaller": true,
+    "installedUpdaterReadback666": true,
+    "uidBefore": 10150,
+    "uidAfter": 10150,
+    "installedCandidate": {
+      "size": 261245890,
+      "sha256": "39c186121adeff93a96d5cb80e2da9b2163b9047fd8543a7c0b47b80a64f17e4"
+    }
+  },
+  "physicalPhoneVerified": false,
+  "liveYouTubeShortsVerified": false,
+  "productionQualified": false,
+  "publicReadback": {
+    "valid": true,
+    "feedBlob": "fbb876077e70b41bd05739f7bf581b65db82583a",
+    "version": "6.0.66",
+    "code": 666,
+    "releaseId": 477552451,
+    "apk": 863195249,
+    "sha": "sha256:39c186121adeff93a96d5cb80e2da9b2163b9047fd8543a7c0b47b80a64f17e4",
+    "size": 261245890,
+    "mode": "test",
+    "source": "9e12edbfb77876f9cd2809ff6ae8fa73883475f6",
+    "signer": "d0f552cda0525bb67de53c8dabd5452f3ad84afe5f0bc2746d506f310f4497bf"
+  }
+}
