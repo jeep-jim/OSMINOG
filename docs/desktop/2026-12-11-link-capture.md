@@ -180,3 +180,13 @@ Exact gesture smoke blob993f139f5ca6095bfc8aa60e12cf81a730345dcb одинако�
 Найдена конкретная неполнота готовности CI. choose() в desktop/mouse-665-windows-retained-656-vault-smoke.cjs сразу печатает в поиск после backend unlocked/count, а waitForVaultList вызывается лишь после текста. Production refresh() сначала показывает unlocked section, затем асинхронно заполняет список. Центрированный диалог имеет автоматическую высоту. До первого поиска требуется дождаться уже существующего list lifecycle — aria-busy=false, загрузка скрыта, список и доступное поле видимы. Это узкая корректировка CI, без повторения промахнувшегося клика, изменения raw evidence или ослабления итоговых проверок.
 
 Параллельно готовится локальная правка только этого ожидания и её тесты. Отдельный полный source run ради неё пока не запускался. Её можно объединить с исправлением gesture afterRead, если новый исходный commit ещё готовится. Source58 продолжает текущий прогон. Исторический отказ55 сохраняется, готовность Windows к публикации пока не подтверждена.
+
+
+## Подготовленная правка ожидания списка паролей
+
+Две точные правки закреплены в [7ac1f7b64d62ae4ee0b5297f1ffec9209fa83d0b](https://github.com/jeep-jim/OSMINOG/commit/7ac1f7b64d62ae4ee0b5297f1ffec9209fa83d0b), ветка mouse/prepare65-vault-search-ready, прямой parent510e561b. Основная Windows-ветка этим действием не изменена, новый полный Windows run не запускался.
+
+- desktop/mouse-665-windows-retained-656-vault-smoke.cjs — blob1ffbf1f6b8892b1252c56208cf489af76bb6947e. Перед вводом в #password-search ожидает существующий видимый готовый список с нужной записью. Сохраняет прежнее ожидание результата после поиска, User32 input, итоговые assertions и phase deadline. searchReadiness содержит максимум16 диагностических samples без секретов.
+- desktop/mouse-passwords-ui.test.cjs — bloba48990214e57c3e05affea332827906ac6876b86. 24/24 PASS у автора и при отдельном повторном запуске root. Новые проверки используют production UI fixture и задержанный реальный list Promise, а также скрытые/отсутствующие/disabled controls, закрытие во время загрузки и исходный10-секундный предел.
+
+Эти два blob можно включить вместе с готовящейся правкой gesture afterRead в следующий точный source commit. Отдельного acceptance изменения, повторения промахнувшегося клика, синтетических UI событий и изменения raw timestamps нет. Исходные fail55/fail57 сохраняются.
