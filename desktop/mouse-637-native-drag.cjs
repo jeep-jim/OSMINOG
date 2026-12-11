@@ -8,7 +8,12 @@ const SOURCES={darwin:'CGEvent',win32:'User32',linux:'XTest'};
 // renderer updates its accepted operation asynchronously. Allow two cycles
 // at the Linux destination; this is input settling, not proof of a drop.
 // https://github.com/chromium/chromium/blob/152.0.7977.130/ui/base/x/x11_drag_drop_client.cc#L713-L731
-const DESTINATION_SETTLE_MS={linux:2*350,darwin:120,win32:120};
+// Windows OnDragOver reads a cached operation while renderer acceptance
+// updates asynchronously. Allow the same bounded 700 ms at the destination
+// for subsequent OLE updates; the actual drop and bytes still prove delivery.
+// https://github.com/chromium/chromium/blob/152.0.7977.130/ui/views/widget/desktop_aura/desktop_drop_target_win.cc#L77-L90
+// https://github.com/chromium/chromium/blob/152.0.7977.130/content/browser/web_contents/web_contents_view_aura.cc#L1621-L1650
+const DESTINATION_SETTLE_MS={linux:2*350,darwin:120,win32:2*350};
 const sleep=ms=>new Promise(resolve=>setTimeout(resolve,ms));
 const monotonic=()=>process.hrtime.bigint(),nsPattern=/^(?:0|[1-9]\d*)$/;
 function elapsed(origin,clock){const value=clock()-origin;assert.ok(value>=0n,'A process-local monotonic clock cannot go backwards');return value;}
