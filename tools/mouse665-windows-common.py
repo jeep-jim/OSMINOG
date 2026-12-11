@@ -8,7 +8,7 @@ import importlib.util
 import json
 import math
 import os
-from pathlib import Path, PurePosixPath
+from pathlib import Path, PurePosixPath, PureWindowsPath
 import re
 import stat
 import subprocess
@@ -195,11 +195,21 @@ def candidate_identity(file):
     return result
 
 
+def windows_inventory_paths(directory):
+    """Recompute the Windows producer's component order on every review host."""
+    paths = {}
+    for file in directory.rglob('*'):
+        key = PureWindowsPath(file.relative_to(directory).as_posix())
+        need(key not in paths, 'ambiguous Windows inventory path')
+        paths[key] = file
+    return [paths[key] for key in sorted(paths)]
+
+
 def inventory(directory, exclude=('summary.json',), allow_empty=False):
     directory = Path(directory)
     need(directory.is_dir() and not directory.is_symlink(), 'ordinary evidence directory required')
     rows, total = [], 0
-    for file in sorted(directory.rglob('*')):
+    for file in windows_inventory_paths(directory):
         need(not file.is_symlink(), 'linked evidence path')
         if file.is_dir():
             continue

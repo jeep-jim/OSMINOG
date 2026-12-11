@@ -47,7 +47,7 @@ def extension_inventory(directory, *, attempt_prefix='', exclude=('tools-summary
     directory = Path(directory)
     common.need(directory.is_dir() and not directory.is_symlink(), 'ordinary evidence directory required')
     rows, total, ordinary, attempts = [], 0, 0, 0
-    for file in sorted(directory.rglob('*')):
+    for file in common.windows_inventory_paths(directory):
         common.need(not file.is_symlink(), 'linked evidence path')
         if file.is_dir():
             continue
