@@ -1,20 +1,16 @@
 package black.mouse.home.ui
 
 import androidx.compose.foundation.Image
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Check
-import androidx.compose.material.icons.outlined.Language
 import androidx.compose.material3.*
-import androidx.compose.runtime.*
+import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Brush
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
@@ -26,54 +22,61 @@ import black.mouse.home.MainActivity
 import black.mouse.home.R
 import black.mouse.home.model.HomeLanguages
 
-/** The first visible Home screen; the browsing session starts after an explicit choice. */
+/** The account is optional. The language follows the device until a choice is saved. */
 @Composable fun WelcomeScreen(activity: MainActivity, continueHome: () -> Unit, signIn: () -> Unit) {
     val state = activity.home
-    val languages = remember { HomeLanguages.catalog(activity).filter { it.available } }
     val colors = MaterialTheme.colorScheme
-    Box(Modifier.fillMaxSize().testTag("welcome_screen").background(Brush.verticalGradient(
-        listOf(colors.background, colors.primary.copy(alpha = .08f), colors.background)))) {
-        Column(Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding().displayCutoutPadding().padding(horizontal = 28.dp)
-            .verticalScroll(rememberScrollState()), horizontalAlignment = Alignment.CenterHorizontally) {
-            Spacer(Modifier.height(44.dp))
-            Image(painterResource(R.drawable.mouse_head), null, Modifier.size(88.dp), colorFilter = ColorFilter.tint(colors.onBackground))
-            Spacer(Modifier.height(24.dp))
-            Text("Mouse", fontSize = 34.sp, fontWeight = FontWeight.SemiBold, letterSpacing = (-1).sp)
-            Spacer(Modifier.height(10.dp))
-            Text(state.text("Добро пожаловать домой", "Welcome Home"), style = MaterialTheme.typography.headlineSmall,
-                fontWeight = FontWeight.Medium, textAlign = TextAlign.Center)
-            Spacer(Modifier.height(12.dp))
-            Text(state.text("Твои сайты, комнаты и устройства.\nВсё в одном Доме.", "Your websites, rooms and devices.\nAll in your Home."),
-                style = MaterialTheme.typography.bodyLarge, color = colors.onSurfaceVariant, textAlign = TextAlign.Center)
-            Spacer(Modifier.height(32.dp))
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically) {
-                Icon(Icons.Outlined.Language, null, Modifier.size(18.dp), tint = colors.onSurfaceVariant)
-                Spacer(Modifier.width(8.dp))
-                Text("Язык / Language", color = colors.onSurfaceVariant, fontSize = 13.sp)
-            }
-            Spacer(Modifier.height(12.dp))
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                languages.forEach { language ->
-                    val selected = state.language == language.code
-                    FilterChip(selected, { state.chooseLanguage(language.code) },
-                        label = { Text(language.label.replaceFirstChar { it.titlecase() }) },
-                        leadingIcon = if (selected) ({ Icon(Icons.Outlined.Check, null, Modifier.size(16.dp)) }) else null,
-                        modifier = Modifier.weight(1f).heightIn(min = 48.dp).testTag("welcome_language_${language.code}"),
-                        shape = RoundedCornerShape(14.dp))
+    BoxWithConstraints(Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding()
+        .displayCutoutPadding().testTag("welcome_screen"), contentAlignment = Alignment.TopCenter) {
+        val compact = maxHeight < 560.dp
+        val availableHeight = maxHeight
+        Column(Modifier.widthIn(max = 440.dp).fillMaxWidth().verticalScroll(rememberScrollState())
+            .heightIn(min = availableHeight).padding(horizontal = 24.dp, vertical = 24.dp),
+            horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
+            Image(painterResource(R.drawable.mouse_head), null,
+                Modifier.width(if (compact) 76.dp else 95.dp).aspectRatio(19f / 17f).testTag("welcome_logo"),
+                colorFilter = ColorFilter.tint(colors.onBackground))
+            Spacer(Modifier.height(if (compact) 16.dp else 24.dp))
+            Text(state.text("Добро пожаловать в Mouse", "Welcome to Mouse"),
+                style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.SemiBold,
+                textAlign = TextAlign.Center)
+            Spacer(Modifier.height(if (compact) 24.dp else 40.dp))
+            Text(state.text("Язык", "Language"), color = colors.onSurfaceVariant,
+                style = MaterialTheme.typography.labelLarge)
+            Spacer(Modifier.height(8.dp))
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                HomeLanguages.welcomeOptions.forEach { (code, label) ->
+                    val selected = state.language == code
+                    FilterChip(selected = selected, onClick = { if (!selected) state.chooseLanguage(code) },
+                        label = {
+                            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.Center,
+                                verticalAlignment = Alignment.CenterVertically) {
+                                if (selected) {
+                                    Icon(Icons.Outlined.Check, null, Modifier.size(18.dp))
+                                    Spacer(Modifier.width(6.dp))
+                                }
+                                Text(label, fontSize = 15.sp, textAlign = TextAlign.Center)
+                            }
+                        },
+                        modifier = Modifier.weight(1f).heightIn(min = 48.dp).testTag("welcome_language_$code"),
+                        shape = RoundedCornerShape(16.dp))
                 }
             }
-            Spacer(Modifier.height(32.dp))
-            Button(continueHome, Modifier.fillMaxWidth().heightIn(min = 52.dp).testTag("welcome_continue"), shape = RoundedCornerShape(16.dp)) {
-                Text(state.text("Начать пользоваться", "Start browsing"), fontSize = 16.sp)
+            Spacer(Modifier.height(if (compact) 24.dp else 44.dp))
+            val action = Modifier.fillMaxWidth().heightIn(min = 56.dp)
+            val shape = RoundedCornerShape(20.dp)
+            val padding = PaddingValues(horizontal = 16.dp, vertical = 14.dp)
+            Button(onClick = signIn, modifier = action.testTag("welcome_sign_in"),
+                shape = shape, contentPadding = padding) {
+                Text(state.text("Войти в свой Mouse ID", "Sign in to Mouse ID"),
+                    fontSize = 16.sp, textAlign = TextAlign.Center)
             }
-            Spacer(Modifier.height(8.dp))
-            TextButton(signIn, Modifier.fillMaxWidth().heightIn(min = 48.dp).testTag("welcome_sign_in")) {
-                Text(state.text("Войти в Mouse ID", "Sign in to Mouse ID"))
+            Spacer(Modifier.height(12.dp))
+            FilledTonalButton(onClick = continueHome, modifier = action.testTag("welcome_continue"),
+                shape = shape, contentPadding = padding) {
+                Text(state.text("Продолжить без аккаунта", "Continue without an account"),
+                    fontSize = 16.sp, textAlign = TextAlign.Center)
             }
-            Spacer(Modifier.height(8.dp))
-            Text(state.text("Аккаунт можно подключить позже", "You can connect an account later"), fontSize = 12.sp,
-                color = colors.onSurfaceVariant, textAlign = TextAlign.Center)
-            Spacer(Modifier.height(28.dp))
         }
     }
 }

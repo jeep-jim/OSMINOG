@@ -35,18 +35,14 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.draw.drawBehind
-import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.Brush
-import androidx.compose.ui.graphics.BlendMode
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.StrokeCap
-import androidx.compose.ui.graphics.CompositingStrategy
-import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.luminance
@@ -66,6 +62,7 @@ import androidx.compose.ui.platform.ViewConfiguration
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
@@ -96,10 +93,10 @@ import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.isActive
 
 private fun homeAccent(background: String, dark: Boolean): Color = if (dark) Color(0xFFB8B8BB) else when (background) {
-    "sea" -> Color(0xFF6D929C)
-    "aurora" -> Color(0xFF8291AA)
-    "plain" -> Color(0xFF8B8B8B)
-    else -> Color(0xFFAFA4AE)
+    "sea" -> Color(0xFF3D606A)
+    "aurora" -> Color(0xFF465976)
+    "plain" -> Color(0xFF565967)
+    else -> Color(0xFF665D6A)
 }
 
 /** Owner's center reference: five tools, rooms, twelve window slots, bottom search. */
@@ -133,7 +130,7 @@ private fun homeAccent(background: String, dark: Boolean): Color = if (dark) Col
             }
             HeaderAction(s.text("Дом", "Home"), s.text("Дом — обзор окон", "Home — window overview"), "home_burrow", mutedInk = iconInk, isSelected = overview, labelAbove = true, docked = attachToRooms,
                 captionGapAdjustment = captionGapAdjustment,
-                onClick = { focus.clearFocus(); c.showOverview(); open(HomePanel.NONE) }) { HeaderBurrowIcon(dark, background, iconInk) }
+                onClick = { focus.clearFocus(); c.showOverview(); open(HomePanel.NONE) }) { HeaderBurrowIcon() }
             HeaderAction(s.text("Настройки", "Settings"), s.text("Настройки", "Settings"), "home_settings", mutedInk = iconInk, docked = attachToRooms, dockDrop = dockDrop,
                 onClick = { open(HomePanel.SETTINGS) }) {
                 Image(painterResource(R.drawable.home_settings_figma), null, Modifier.size(28.dp), colorFilter = ColorFilter.tint(iconInk))
@@ -146,22 +143,10 @@ private fun homeAccent(background: String, dark: Boolean): Color = if (dark) Col
     }
 }
 
-@Composable private fun HeaderBurrowIcon(dark: Boolean, background: String, accent: Color) {
-    // Retain the original silhouette and90:65 aspect. Light dusk keeps its exact
-    // reference raster; the other backgrounds use their own muted pigment.
-    val top = if (dark) Color(0xFF181818) else when (background) {
-        "sea" -> Color(0xFF1E353D)
-        "aurora" -> Color(0xFF28313F)
-        else -> Color(0xFF242424)
-    }
-    val bottom = if (dark) Color(0xFF525151) else accent
+@Composable private fun HeaderBurrowIcon() {
+    // The original raster includes its border. A tint masks the arch and rim.
     Image(painterResource(R.drawable.home_burrow_figma), null,
-        Modifier.size(36.dp, 26.dp).testTag("home_burrow_asset")
-            .then(if (dark || background != "dusk") Modifier.graphicsLayer { compositingStrategy = CompositingStrategy.Offscreen }
-                .drawWithCache {
-                    val pigment = Brush.verticalGradient(listOf(top, bottom))
-                    onDrawWithContent { drawContent(); drawRect(pigment, blendMode = BlendMode.SrcAtop) }
-                } else Modifier), contentScale = ContentScale.Fit)
+        Modifier.size(36.dp, 26.dp).testTag("home_burrow_asset"), contentScale = ContentScale.Fit)
 }
 
 @Composable private fun RowScope.HeaderAction(label: String, description: String, tag: String, mutedInk: Color, enabled: Boolean = true,
@@ -352,11 +337,31 @@ private fun homeAccent(background: String, dark: Boolean): Color = if (dark) Col
     }
 }
 
+// Unlike the stationary header, scrolling cards have no need for sampled
+// glass bitmaps. A solid fill also keeps white previews distinct on light walls.
+private fun Modifier.windowCard(radius: Dp, dark: Boolean, occupied: Boolean, active: Boolean = false): Modifier {
+    val shape = RoundedCornerShape(radius)
+    val fill = when {
+        dark -> if (occupied) Color(0xFF393B43) else Color(0xFF303239)
+        active -> Color(0xFFD8E0F7)
+        occupied -> Color(0xFFF4F6FD)
+        else -> Color(0xFFDCE3F0)
+    }
+    val outline = when {
+        active -> if (dark) Color(0xFFBCB3EA) else Color(0xFF66639A)
+        dark -> Color(0xFF535560)
+        else -> Color(0xFF929DB6)
+    }
+    return clip(shape).background(fill).border(if (active) 1.5.dp else 1.dp, outline, shape)
+}
+
 @Composable private fun HomeRoomGrid(activity: MainActivity, roomWindows: List<HomeWindow>, currentPage: Boolean,
     left: Dp, right: Dp, topInset: Dp, gap: Dp, tileHeight: Dp, radius: Dp,
     onAdd: () -> Unit, open: (HomePanel) -> Unit) {
     val s = activity.home
-    val layout = RoomWindowLayout.from(roomWindows)
+    val layout = remember(roomWindows) { RoomWindowLayout.from(roomWindows) }
+    val dark = MaterialTheme.colorScheme.background.luminance() < .3f
+    val addInk = if (dark) Color(0xFFE5E7F2) else Color(0xFF424F6F)
     val gridState = rememberLazyGridState()
     val previewOwner = remember { Any() }
     val previewWindows by remember(roomWindows, gridState) { derivedStateOf {
@@ -407,15 +412,15 @@ private fun homeAccent(background: String, dark: Boolean): Color = if (dark) Col
                             onLongClick = {})
                         else {
                             val first = index == 0 && layout.showAddTile
-                            Box(Modifier.fillMaxSize().clip(RoundedCornerShape(radius)).homeMaterialGlass(radius)
+                            Box(Modifier.fillMaxSize().windowCard(radius, dark, occupied = false)
                                 .currentPageTag(currentPage, if (first) "home_grid_add" else "home_grid_empty_$index")
                                 .semantics { contentDescription = s.text("Новое окно", "New window") }
                                 .combinedClickable(role = Role.Button, enabled = currentPage && s.windows.size < 1000, onClick = onAdd),
                                 contentAlignment = Alignment.Center) {
                                 if (first) Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                                    Image(painterResource(R.drawable.home_add_window_figma), null, Modifier.size(30.dp))
+                                    Image(painterResource(R.drawable.home_add_window_figma), null, Modifier.size(30.dp), colorFilter = ColorFilter.tint(addInk))
                                     Text(s.text("Окно", "Window"), fontSize = 11.sp, lineHeight = 14.sp,
-                                        fontWeight = FontWeight.SemiBold, color = Color.White)
+                                        fontWeight = FontWeight.SemiBold, color = addInk)
                                 }
                             }
                         }
@@ -475,7 +480,7 @@ private fun selectHomeRoom(activity: MainActivity, index: Int): Boolean {
     val active = window.id == activity.home.activeWindowId
     val dark = MaterialTheme.colorScheme.background.luminance() < .3f
     val title = window.title.ifBlank { HomeUrls.host(window.url) }
-    Column(Modifier.fillMaxSize().clip(RoundedCornerShape(radius)).homeMaterialGlass(radius)
+    Column(Modifier.fillMaxSize().windowCard(radius, dark, occupied = true, active = active)
         .currentPageTag(currentPage, "home_grid_window_${window.id}")
         .semantics(mergeDescendants = true) { contentDescription = title; selected = active }
         .combinedClickable(role = Role.Button, enabled = currentPage, onClick = onClick, onLongClick = { actions = true })) {
@@ -495,12 +500,13 @@ private fun selectHomeRoom(activity: MainActivity, index: Int): Boolean {
             .currentPageTag(currentPage, "home_grid_title_${window.id}"),
             verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
             SiteIcon(activity, window.url, Modifier.size(12.dp))
-            Text(title, color = if (dark) MaterialTheme.colorScheme.onSurface else Color(0xFF525151),
+            Text(title, color = if (dark) MaterialTheme.colorScheme.onSurface else Color(0xFF293149),
                 fontSize = 10.sp, lineHeight = 13.sp, fontWeight = FontWeight.Bold,
                 maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
         Box(Modifier.weight(1f).fillMaxWidth().padding(start = 4.dp, end = 4.dp, bottom = 4.dp)
             .clip(RoundedCornerShape((radius - 4.dp).coerceAtLeast(0.dp)))
+            .background(if (dark) Color(0xFF2B2D34) else Color(0xFFE3E8F3))
             .currentPageTag(currentPage, "home_grid_preview_${window.id}"), contentAlignment = Alignment.Center) {
             if (preview != null) Image(preview.asImageBitmap(), null, Modifier.fillMaxSize(), contentScale = ContentScale.Crop, alignment = Alignment.TopCenter)
             else SiteIcon(activity, window.url, Modifier.size(28.dp))
@@ -534,8 +540,6 @@ private fun selectHomeRoom(activity: MainActivity, index: Int): Boolean {
     val editingInk = if (overview) MaterialTheme.colorScheme.primary else ink
     val engines = SearchEngines.choices(s.ru)
     val providerName = engines.firstOrNull { it.first == s.searchEngine }?.second ?: "Google"
-    // Read on each composition so closing the site sheet immediately refreshes the icon.
-    val adsBlocked = s.blockAds && !c.filter.isSiteExcluded(page?.url.orEmpty())
     LaunchedEffect(page?.id, page?.url, overview, focused, s.profileKey) {
         if (!focused && !resumeAfterProvider) {
             val text = if (overview) "" else page?.url?.takeUnless { it == HomeUrls.START }?.let { HomeUrls.host(it) }.orEmpty()
@@ -603,9 +607,8 @@ private fun selectHomeRoom(activity: MainActivity, index: Int): Boolean {
                     if (s.privateMode) "Return to normal windows" else "Open incognito"), Modifier.size(29.dp, 11.dp), contentScale = ContentScale.Fit)
             }
         } else if (!overview && !focused) {
-            IconButton({ c.captureCurrentPreview(); c.showOverview(); open(HomePanel.NONE) },
-                circle.testTag("home_windows")) {
-                Icon(Icons.Outlined.Home, s.text("Дом — окна и комнаты", "Home — windows and rooms"), Modifier.size(26.dp), tint = ink)
+            IconButton({ open(HomePanel.MENU) }, circle.testTag("home_page_menu")) {
+                Icon(Icons.Outlined.Tune, s.text("Настройки страницы", "Page settings"), Modifier.size(24.dp), tint = ink)
             }
         }
 
@@ -654,8 +657,17 @@ private fun selectHomeRoom(activity: MainActivity, index: Int): Boolean {
             .then(if (overview) Modifier.homeMaterialGlass(24.dp) else Modifier.background(controlFill))
             .testTag("home_close_search")) {
             Icon(Icons.Outlined.Close, s.text("Закрыть поиск", "Close search"), Modifier.size(22.dp), tint = ink)
-        } else if (!overview) IconButton({ open(HomePanel.MENU) }, circle.testTag("home_page_menu")) {
-            Icon(Icons.Outlined.MoreHoriz, s.text("Меню окна", "Window menu"), Modifier.size(25.dp), tint = ink)
+        } else if (!overview) {
+            val count by remember(s) { derivedStateOf { s.visibleWindows.size } }
+            val description = s.text("Дом, окон: $count", "Home, windows: $count")
+            IconButton({ c.showOverview(); open(HomePanel.NONE) }, circle.testTag("home_windows")
+                .semantics { contentDescription = description }) {
+                Box(Modifier.height(23.dp).widthIn(min = 23.dp).border(1.7.dp, ink, RoundedCornerShape(6.dp))
+                    .padding(horizontal = 4.dp), contentAlignment = Alignment.Center) {
+                    Text(if (count > 99) "99+" else count.toString(), Modifier.clearAndSetSemantics { },
+                        color = ink, fontWeight = FontWeight.Bold, fontSize = 12.sp, lineHeight = 14.sp, maxLines = 1)
+                }
+            }
         }
 
     }
@@ -676,10 +688,9 @@ internal fun stateRoomName(state: HomeState, room: black.mouse.home.model.HomeRo
 @Composable internal fun homeBackdrop(s: HomeState): Brush {
     val dark = MaterialTheme.colorScheme.background.luminance() < .3f
     if (!dark && s.background == "dusk" && !s.privateMode) return Brush.verticalGradient(
-        0f to Color.White,
-        .302910924f to Color(.915817618f, .848310530f, .880456805f),
-        .682722211f to Color(.748152196f, .787366867f, .850110352f),
-        1f to Color(.748152196f, .787366867f, .850110352f))
+        0f to Color(0xFFF6F3F8),
+        .37f to Color(0xFFE4DFEE),
+        1f to Color(0xFFB6C5DC))
     val colors = if (s.background == "plain" || s.privateMode) listOf(MaterialTheme.colorScheme.background, MaterialTheme.colorScheme.background)
     else if (dark) when (s.background) {
         "sea" -> listOf(Color(0xFF242A2D), Color(0xFF252A2E))

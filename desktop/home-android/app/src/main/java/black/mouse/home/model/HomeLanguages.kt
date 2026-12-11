@@ -8,7 +8,9 @@ import java.util.Locale
 data class HomeLanguage(val code: String, val label: String, val english: String, val russian: String, val available: Boolean)
 
 object HomeLanguages {
-    val translated = setOf("ru", "en")
+    // On cold launch the two available choices need no asset I/O or JSON parsing.
+    val welcomeOptions = mapOf("ru" to "Русский", "en" to "English")
+    val translated: Set<String> = welcomeOptions.keys
     fun initial(saved: String?, device: Locale = Locale.getDefault()): String =
         saved?.takeIf { it in translated } ?: device.language.takeIf { it in translated } ?: "en"
 

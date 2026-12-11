@@ -37,7 +37,7 @@ class HomeGeckoView(context: Context) : GeckoView(context) {
     internal var onPageRefresh: ((PageRefreshTarget) -> Boolean)? = null
     internal var onPagePullProgress: ((Float) -> Unit)? = null
     internal var pagePullEnabled = false
-        set(value) { field = value; if (!value) cancelPageRefreshGesture() }
+        set(value) { if (field != value) { field = value; if (!value) cancelPageRefreshGesture() } }
     private val pagePull = PagePullRefreshGesture(ViewConfiguration.get(context).scaledTouchSlop.toFloat(),
         96f * resources.displayMetrics.density, ViewConfiguration.getLongPressTimeout().toLong())
     private var pagePullTarget: PageRefreshTarget? = null

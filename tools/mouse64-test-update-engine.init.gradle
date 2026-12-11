@@ -16,7 +16,8 @@ import org.gradle.api.initialization.resolve.RepositoriesMode
 def fail = { String message -> throw new GradleException('Mouse test engine: ' + message) }
 def consumers = [
     'mouse/android64-simplify': [number: 64, workflow: 'Mouse64 interface test update source and gestures'],
-    'mouse/android65-controls': [number: 65, workflow: 'Mouse65 controls test update source and gestures']
+    'mouse/android65-controls': [number: 65, workflow: 'Mouse65 controls test update source and gestures'],
+    'mouse/android66-mobile': [number: 66, workflow: 'Mouse66 mobile test update source and gestures']
 ]
 def consumer = consumers[System.getenv('GITHUB_REF_NAME')]
 if (System.getenv('CI') != 'true' || System.getenv('GITHUB_ACTIONS') != 'true' ||

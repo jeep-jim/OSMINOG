@@ -57,10 +57,18 @@ import org.mozilla.geckoview.GeckoSession
     var find by remember { mutableStateOf(false) }
     val hasPage = HomeUrls.origin(s.current?.url.orEmpty()) != null
     Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState())) {
-        if (hasPage) Text(HomeUrls.host(s.current!!.url),
-            Modifier.fillMaxWidth().padding(start = 8.dp, top = 4.dp, bottom = 12.dp).testTag("menu_site_host"),
-            style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant,
-            maxLines = 1, overflow = TextOverflow.Ellipsis)
+        if (hasPage) {
+            Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).background(MaterialTheme.colorScheme.surfaceVariant)
+                .testTag("site_info").clickable { open(HomePanel.SITE) }.heightIn(min = 52.dp)
+                .padding(horizontal = 12.dp), verticalAlignment = Alignment.CenterVertically) {
+                Icon(if (c.currentStatus.secure) Icons.Outlined.Lock else Icons.Outlined.Info,
+                    s.text("О странице", "Page information"), Modifier.size(20.dp))
+                Text(HomeUrls.host(s.current!!.url), Modifier.weight(1f).padding(horizontal = 12.dp).testTag("menu_site_host"),
+                    style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.SemiBold,
+                    maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Icon(Icons.Outlined.ChevronRight, null, Modifier.size(22.dp))
+            }
+        }
         Row(Modifier.fillMaxWidth().padding(vertical = 4.dp), horizontalArrangement = Arrangement.SpaceEvenly,
             verticalAlignment = Alignment.CenterVertically) {
             IconButton(onClick = { c.back(); open(HomePanel.NONE) }, enabled = c.currentStatus.back, modifier = Modifier.testTag("menu_back")) {
@@ -78,14 +86,20 @@ import org.mozilla.geckoview.GeckoSession
         }
         if (hasPage) {
             HorizontalDivider(Modifier.padding(vertical = 8.dp), color = MaterialTheme.colorScheme.outlineVariant)
+            if (!s.privateMode) {
+                if (s.blockAds) SiteProtectionSwitch(activity, s.current!!.url, "page_filter")
+                else MenuAction(Icons.Outlined.Shield, s.text("Включить защиту", "Enable protection"), "page_protection") {
+                    open(HomePanel.PROTECTION)
+                }
+            }
+            ToggleRow(s.text("Версия для компьютера", "Desktop version"), s.current?.desktopMode == true, "desktop_site") {
+                c.desktopMode(it); open(HomePanel.NONE)
+            }
+            HorizontalDivider(Modifier.padding(vertical = 6.dp), color = MaterialTheme.colorScheme.outlineVariant)
             if (!s.privateMode) MenuAction(Icons.Outlined.BookmarkAdd, s.text("В избранное", "Add bookmark"), "add_bookmark") {
                 s.current?.let { s.bookmark(it.url, it.title.ifBlank { HomeUrls.host(it.url) }) }; open(HomePanel.NONE)
             }
             MenuAction(Icons.Outlined.FindInPage, s.text("Найти на странице", "Find in page"), "find_page") { find = true }
-            MenuAction(Icons.Outlined.Info, s.text("О странице", "Page information"), "site_info") { open(HomePanel.SITE) }
-            ToggleRow(s.text("Версия для компьютера", "Desktop version"), s.current?.desktopMode == true, "desktop_site") {
-                c.desktopMode(it); open(HomePanel.NONE)
-            }
         }
         if (s.current != null) MenuAction(Icons.Outlined.Close,
             s.text("Закрыть окно", "Close window"), "close_window") {
@@ -397,6 +411,28 @@ import org.mozilla.geckoview.GeckoSession
     }
 }
 
+@Composable private fun SiteProtectionSwitch(activity: MainActivity, url: String, tag: String,
+    onExcluded: (Boolean) -> Unit = {}) {
+    val s = activity.home; val c = activity.controller
+    var excluded by remember(s.profileKey, url) { mutableStateOf(c.filter.isSiteExcluded(url)) }
+    var applying by remember(s.profileKey, url) { mutableStateOf(false) }
+    ToggleRow(s.text("Блокировать рекламу на сайте", "Block ads on this site"),
+        s.blockAds && !excluded, tag, enabled = s.blockAds && !applying) { enabled ->
+        applying = true
+        excluded = !enabled
+        onExcluded(excluded)
+        c.filter.setSiteExcluded(url, excluded).accept({
+            applying = false
+            if (s.current?.url == url) c.reload()
+        }, {
+            applying = false
+            excluded = c.filter.isSiteExcluded(url)
+            onExcluded(excluded)
+            activity.notify(s.text("Настройку защиты не удалось применить. Попробуй ещё раз.", "Could not apply the protection setting. Try again."))
+        })
+    }
+}
+
 @Composable internal fun SitePanel(activity: MainActivity, openProtection: () -> Unit, done: () -> Unit) {
     val s = activity.home; val c = activity.controller; val url = s.current?.url.orEmpty(); val origin = HomeUrls.origin(url)
     var excluded by remember(s.profileKey, url) { mutableStateOf(c.filter.isSiteExcluded(url)) }
@@ -409,14 +445,7 @@ import org.mozilla.geckoview.GeckoSession
             Text(if (c.currentStatus.secure) s.text("Защищённое соединение", "Secure connection") else s.text("Соединение не защищено", "Connection is not secure"), fontSize = 13.sp)
         }
         Spacer(Modifier.height(14.dp))
-        if (!s.privateMode) ToggleRow(s.text("Защита от рекламы на этом сайте", "Ad protection on this site"),
-            globalEnabled && !excluded, "site_filter", enabled = globalEnabled) { enabled ->
-            excluded = !enabled
-            c.filter.setSiteExcluded(url, excluded).accept({ if (s.current?.url == url) c.reload() }, {
-                excluded = c.filter.isSiteExcluded(url)
-                activity.notify(s.text("Настройку защиты не удалось применить. Попробуй ещё раз.", "Could not apply the protection setting. Try again."))
-            })
-        }
+        if (!s.privateMode) SiteProtectionSwitch(activity, url, "site_filter") { excluded = it }
         else Text(s.text("Настройки защиты сайта можно менять в обычном окне.", "Site protection settings can be changed in a normal window."), fontSize = 13.sp)
         Text(when {
             !globalEnabled -> s.text("Общая защита выключена. Включи её в настройках защиты.",

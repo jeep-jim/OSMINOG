@@ -130,12 +130,9 @@ class HomeController(private val activity: Activity, val state: HomeState) {
     private val previewIo = Dispatchers.IO.limitedParallelism(1)
     private var imageGeneration = 0
     private var currentView: HomeGeckoView? = null
-    private val pageAppearance = HomePageAppearance()
     private val pageScrollY = mutableMapOf<GeckoSession, Int>()
     private val controlsScroll = BrowserControlsScroll((48 * activity.resources.displayMetrics.density).toInt())
     private var controlsViewportSettlesAt = 0L
-    val siteTopColor: Int? get() = pageAppearance.colors(activeSession)?.top
-    val siteBottomColor: Int? get() = pageAppearance.colors(activeSession)?.bottom
     var browserControlsVisible by mutableStateOf(true)
         private set
     fun showBrowserControls() {
@@ -239,7 +236,8 @@ class HomeController(private val activity: Activity, val state: HomeState) {
     }
 
     fun attachView(view: HomeGeckoView) {
-        if (currentView !== view) {
+        if (currentView === view) return
+        run {
             currentView?.onPointerGestureChanged = null
             currentView?.onControlsReveal = null
             currentView?.cancelPageRefreshGesture()
@@ -541,14 +539,14 @@ class HomeController(private val activity: Activity, val state: HomeState) {
         val deliveredAt = if (BuildConfig.DEBUG) SystemClock.elapsedRealtimeNanos() else 0L
         val view = currentView ?: return
         val mediaSession = session as? MediaGeckoSession ?: return
-        val key = state.current?.let(::previewKey) ?: return
         if (view.session !== session || activeSession !== session || overviewVisible || !previewOwnerReady()) {
             clearScrollPreviewWork(); return
         }
         val now = SystemClock.elapsedRealtime()
         val previous = scrollPreviewRequest
         if (previous != null && ownsScrollPreview(previous)) previous.lastScrollElapsedMs = now
-        else scrollPreviewRequest = ScrollPreviewRequest(view, mediaSession, key, imageGeneration,
+        else scrollPreviewRequest = ScrollPreviewRequest(view, mediaSession,
+            state.current?.let(::previewKey) ?: return, imageGeneration,
             mediaSession.previewDocumentEpoch, view.sessionBindingEpoch, now)
         if (BuildConfig.DEBUG) scrollPreviewRequest?.let { request ->
             request.traceScrollSequence = ++previewScrollTraceSequence
@@ -801,9 +799,6 @@ class HomeController(private val activity: Activity, val state: HomeState) {
             "dark" -> GeckoRuntimeSettings.COLOR_SCHEME_DARK
             else -> GeckoRuntimeSettings.COLOR_SCHEME_SYSTEM
         }
-        pageAppearance.setDark(state.theme == "dark" || (state.theme == "system" &&
-            activity.resources.configuration.uiMode and android.content.res.Configuration.UI_MODE_NIGHT_MASK ==
-            android.content.res.Configuration.UI_MODE_NIGHT_YES))
     }
     fun activate() {
         if (disposed) return
@@ -934,7 +929,7 @@ class HomeController(private val activity: Activity, val state: HomeState) {
         reload()
     }
     fun dispose() {
-        pageBottomMenu.close(); pageAppearance.close()
+        pageBottomMenu.close()
         currentView?.onControlsReveal = null
         cancelPreviewWork(); clearPagePreviewWork(); currentView?.onPointerGestureChanged = null
         (activity as? LifecycleOwner)?.lifecycle?.removeObserver(previewLifecycle)
@@ -958,7 +953,6 @@ class HomeController(private val activity: Activity, val state: HomeState) {
             .build()
         val session = MediaGeckoSession(settings)
         sessions[w.id] = session
-        filter.geometryExtension()?.let { pageAppearance.bind(session, it) }
         if (forPreview) {
             // Include the native accessibility provider when Gecko opens this
             // background session. Its real view is bound only on selection.
@@ -1029,7 +1023,7 @@ class HomeController(private val activity: Activity, val state: HomeState) {
             override fun onPageStart(s: GeckoSession, url: String) {
                 if (!owns(s)) return
                 (s as? MediaGeckoSession)?.notePreviewDocumentStart()
-                pageBottomMenu.documentStarted(s); pageAppearance.documentStarted(s); pageScrollY[s] = 0
+                pageBottomMenu.documentStarted(s); pageScrollY[s] = 0
                 contentPainted.remove(s)
                 warmPreviews[s]?.let { it.successfulLoad = false; it.loadedUrl = null }
                 if (state.activeWindowId == w.id) { clearScrollPreviewWork(); documentEpoch++; onDocumentChanged?.invoke() }
@@ -1116,14 +1110,14 @@ class HomeController(private val activity: Activity, val state: HomeState) {
         if (renderingPreview?.id == id) finishPreview(stopLoading = false)
         sessions.remove(id)?.let {
             if (pageRefreshSession === it) pageRefreshSession = null
-            pageBottomMenu.forget(it); pageAppearance.forget(it); pageScrollY.remove(it); contentPainted.remove(it); warmPreviews.remove(it); media.detach(it); uploads.release(it)
+            pageBottomMenu.forget(it); pageScrollY.remove(it); contentPainted.remove(it); warmPreviews.remove(it); media.detach(it); uploads.release(it)
         }
         update(id) { it.copy(loading = false, error = state.text("Окно было выгружено. Нажми «Повторить».", "This window was unloaded. Tap Retry.")) }
         if (state.activeWindowId == id) { clearScrollPreviewWork(); activeSession = null; fullScreen = false }
     }
     private fun closeSession(session: GeckoSession) {
         if (pageRefreshSession === session) pageRefreshSession = null
-        pageBottomMenu.forget(session); pageAppearance.forget(session); pageScrollY.remove(session)
+        pageBottomMenu.forget(session); pageScrollY.remove(session)
         if (scrollPreviewRequest?.session === session) clearScrollPreviewWork()
         if (renderingPreview?.session === session) finishPreview(stopLoading = true, advance = false)
         warmPreviews.remove(session)

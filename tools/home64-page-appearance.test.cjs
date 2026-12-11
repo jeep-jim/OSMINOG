@@ -1,46 +1,50 @@
 'use strict';
-const test=require('node:test'),assert=require('node:assert/strict'),path=require('node:path'),fs=require('node:fs');
-const directory=path.resolve(__dirname,'../desktop/home-android/app/src/main/assets/filter');
-const colors=require(path.join(directory,'page-appearance-core.js'));
-const contrast=(a,b)=>{const values=[colors.luminance(a),colors.luminance(b)].sort((x,y)=>y-x);return(values[0]+.05)/(values[1]+.05);};
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const path = require('node:path');
+const fs = require('node:fs');
+const main = path.resolve(__dirname, '../desktop/home-android/app/src/main');
+const read = file => fs.readFileSync(path.join(main, file), 'utf8');
+const manifest = JSON.parse(read('assets/filter/manifest.json'));
+const engine = file => read('java/black/mouse/home/engine/' + file);
 
-test('computed RGB, CSS alpha, hex and sRGB parse without admitting CSS expressions',()=>{
-  assert.deepEqual(colors.parseColor('#abc'),[170,187,204,1]);
-  assert.deepEqual(colors.parseColor('#11223380'),[17,34,51,128/255]);
-  assert.deepEqual(colors.parseColor('rgba(12, 23, 34, .4)'),[12,23,34,.4]);
-  assert.deepEqual(colors.parseColor('rgb(12 23 34 / 40%)'),[12,23,34,.4]);
-  assert.equal(colors.hex(colors.parseColor('rgb(100% 0% 50%)')),'#ff0080');
-  assert.deepEqual(colors.parseColor('color(srgb 1 0 0 / .5)'),[255,0,0,.5]);
-  for(const invalid of [null,'','url(https://private.example/path)','var(--secret)','rgb(NaN,0,0)','rgb(0,0,0,1,2)','#ff00gg','color(srgb .. 0 0)'])
-    assert.equal(colors.parseColor(invalid),null,String(invalid));
+test('installed 6.0.64 extension upgrades in place with the same ID', () => {
+  assert.equal(manifest.browser_specific_settings.gecko.id, 'mouse-filter@mouse.black');
+  const [major, minor, patch] = manifest.version.split('.').map(Number);
+  assert.ok(major > 6 || (major === 6 && (minor > 0 || (minor === 0 && patch >= 66))));
+  assert.match(read('java/black/mouse/home/filter/FilterController.java'), /ensureBuiltIn\("resource:\/\/android\/assets\/filter\/",ID\)/);
 });
-test('edge background composition always produces stable opaque sRGB colors',()=>{
-  const composited=colors.composite([255,0,0,.5],[0,0,255,1]);
-  assert.deepEqual(composited,[127.5,0,127.5,1]);
-  assert.equal(colors.hex(composited),'#800080');
-  assert.deepEqual(colors.composite([200,150,100,0],[24,24,24,1]),[24,24,24,1]);
-  assert.equal(colors.mostCommon(['#ffffff','#121212','#121212','#121212','#ff0000']),'#121212');
-  assert.equal(colors.mostCommon(['#ffffff','#ffffff','#121212','#121212','#ff0000']),'#121212');
-});
-test('automatic dark and light adaptation preserve readable text contrast',()=>{
-  const white=[255,255,255,1],black=[0,0,0,1];
-  const darkBackground=colors.adapt(white,'background',true),darkText=colors.adapt(black,'text',true);
-  assert.ok(colors.luminance(darkBackground)<.03);
-  assert.ok(contrast(darkBackground,darkText)>10);
-  const lightBackground=colors.adapt(black,'background',false),lightText=colors.adapt(white,'text',false);
-  assert.ok(colors.luminance(lightBackground)>.85);
-  assert.ok(contrast(lightBackground,lightText)>10);
-  assert.deepEqual(colors.adapt([12,45,89,0],'background',true),[12,45,89,0]);
-});
-test('already matching native site colors are stable and alpha is retained',()=>{
-  for(const [color,role,dark] of [[[24,24,24,1],'background',true],[[255,255,255,1],'background',false],[[240,240,240,1],'text',true],[[20,20,20,1],'text',false]]) {
-    const actual=colors.adapt(color,role,dark);
-    assert.equal(colors.hex(actual),colors.hex(color));
+
+test('site documents have no injected palette or obsolete inset observers', () => {
+  assert.equal(manifest.content_scripts, undefined);
+  assert.equal(manifest.permissions.includes('nativeMessagingFromContent'), false);
+  for (const file of manifest.background.scripts) {
+    assert.doesNotMatch(read('assets/filter/' + file), /\b(?:executeScript|insertCSS|registerContentScripts)\s*\(/);
   }
-  assert.equal(colors.adapt([0,0,0,.45],'text',true)[3],.45);
 });
-test('Android explicit site theme contracts are the desktop implementation',()=>{
-  const desktop=require('../desktop/mouse-page-theme.cjs');
-  const source=fs.readFileSync(path.join(directory,'page-theme-contracts.js'),'utf8');
-  assert.equal(source.slice(source.indexOf('\n')+1),desktop.bundlePagePreload(''));
+
+test('obsolete theme scripts cannot change author CSS, attributes or preferences', () => {
+  for (const file of ['page-appearance.js', 'page-appearance-core.js', 'page-theme-contracts.js']) {
+    const body = read('assets/filter/' + file).replace(/^\s*\/\/.*$/gm, '').trim();
+    assert.equal(body, '', file);
+  }
+});
+
+test('Gecko receives the Mouse preference without reloading pages or mutating their DOM', () => {
+  const source = engine('HomeController.kt');
+  const start = source.indexOf('fun applyTheme()');
+  const end = source.indexOf('\n    }', start);
+  assert.ok(start > 0 && end > start);
+  const method = source.slice(start, end);
+  assert.match(method, /runtime\.settings\.preferredColorScheme\s*=\s*when\s*\(state\.theme\)/);
+  assert.match(method, /"dark"\s*->\s*GeckoRuntimeSettings\.COLOR_SCHEME_DARK/);
+  assert.match(method, /"light"\s*->\s*GeckoRuntimeSettings\.COLOR_SCHEME_LIGHT/);
+  assert.match(method, /else\s*->\s*GeckoRuntimeSettings\.COLOR_SCHEME_SYSTEM/);
+  assert.doesNotMatch(method, /\b(?:reload|loadUri|evaluateJavascript|executeScript)\b/);
+});
+
+test('system edges have no mutable site-color bridge', () => {
+  const source = [engine('HomeController.kt'), engine('HomePageAppearance.kt'),
+    read('java/black/mouse/home/MainActivity.kt'), read('java/black/mouse/home/ui/HomeScreen.kt')].join('\n');
+  assert.doesNotMatch(source, /\b(?:siteTopColor|siteBottomColor|mouse_page_appearance|pageAppearance)\b/);
 });

@@ -29,6 +29,12 @@ import androidx.compose.material.icons.automirrored.outlined.ArrowForward
 import androidx.compose.material.icons.outlined.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.tween
+import androidx.compose.ui.draw.clipToBounds
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -91,27 +97,20 @@ enum class HomePanel { NONE, MENU, ROOMS, WINDOWS, OVERFLOW, SETTINGS, BOOKMARKS
     var panel by remember { mutableStateOf(HomePanel.NONE) }
     val panelHistory = remember { mutableStateListOf<HomePanel>() }
     var avatarOwner by remember { mutableStateOf<String?>(null) }
-    var firstAvatarChoice by remember(state.profileKey) { mutableStateOf(false) }
     var avatarSaving by remember(state.profileKey) { mutableStateOf(false) }
-    fun openAvatarPicker(profile: String, firstChoice: Boolean) {
-        if (!canEditAvatar(activity, profile) || firstChoice &&
-            (panel != HomePanel.NONE || !state.welcomeComplete || activity.account.state.value.avatar != null)) return
-        if (!firstChoice) panelHistory.add(HomePanel.ACCOUNT)
-        avatarOwner = profile; firstAvatarChoice = firstChoice; panel = HomePanel.AVATARS
+    fun openAvatarPicker(profile: String) {
+        if (panel != HomePanel.ACCOUNT || !canEditAvatar(activity, profile)) return
+        panelHistory.add(HomePanel.ACCOUNT)
+        avatarOwner = profile; panel = HomePanel.AVATARS
     }
     fun closePanel() {
         if (panel == HomePanel.AVATARS && avatarSaving) return
-        val owner = avatarOwner
-        if (panel == HomePanel.AVATARS && firstAvatarChoice && owner != null && canEditAvatar(activity, owner)) {
-            try { finishAvatarIntroduction(activity) }
-            catch (error: Exception) { activity.notify(black.mouse.home.identity.HomeAccountRepository.userMessage(error)); return }
-        }
-        firstAvatarChoice = false; avatarOwner = null; panelHistory.clear(); panel = HomePanel.NONE
+        avatarOwner = null; panelHistory.clear(); panel = HomePanel.NONE
     }
     fun backPanel() {
         if (panel == HomePanel.AVATARS && avatarSaving) return
         if (panelHistory.isNotEmpty()) {
-            firstAvatarChoice = false; avatarOwner = null
+            avatarOwner = null
             panel = panelHistory.removeAt(panelHistory.lastIndex)
         } else closePanel()
     }
@@ -127,13 +126,11 @@ enum class HomePanel { NONE, MENU, ROOMS, WINDOWS, OVERFLOW, SETTINGS, BOOKMARKS
     LaunchedEffect(state.profileKey, state.privateMode, activity.startupLocked, activity.accountReady,
         account.phase, account.accountId, avatarOwner) {
         val owner = avatarOwner
-        // Initial composition and restoration unlock must not close a newly
-        // valid offer. Only invalidate the picker belonging to an unsafe owner.
+        // The picker belongs to the profile that explicitly opened it.
         if (panel == HomePanel.AVATARS && (owner == null || !canEditAvatar(activity, owner))) {
-            firstAvatarChoice = false; avatarOwner = null; panel = HomePanel.NONE
+            avatarOwner = null; panelHistory.clear(); panel = HomePanel.NONE
         }
     }
-    AvatarOnboardingOffer(activity, panel) { profile -> openAvatarPicker(profile, firstChoice = true) }
     LaunchedEffect(activity.openUpdatesRequested, activity.accountReady, activity.startupLocked, state.welcomeComplete) {
         if (activity.openUpdatesRequested && activity.accountReady && !activity.startupLocked && state.welcomeComplete)
             { panelHistory.clear(); panelHistory.add(HomePanel.SETTINGS); panel = HomePanel.UPDATES }
@@ -233,11 +230,11 @@ enum class HomePanel { NONE, MENU, ROOMS, WINDOWS, OVERFLOW, SETTINGS, BOOKMARKS
                             HomePanel.BOOKMARKS -> SitesPanel(activity, state.bookmarks.toList(), true) { closePanel() }
                             HomePanel.HISTORY -> SitesPanel(activity, state.history.toList(), false) { closePanel() }
                             HomePanel.ACCOUNT -> AccountPanel(activity) {
-                                if (it == HomePanel.AVATARS) openAvatarPicker(state.profileKey, firstChoice = false) else openPanel(it, nested = true)
+                                if (it == HomePanel.AVATARS) openAvatarPicker(state.profileKey) else openPanel(it, nested = true)
                             }
-                            HomePanel.AVATARS -> key(state.profileKey) { AvatarPickerPanel(activity, firstAvatarChoice,
-                                done = { avatarSaving = false; if (firstAvatarChoice) closePanel() else backPanel() },
-                                dismiss = { if (firstAvatarChoice) closePanel() else backPanel() }, saving = { avatarSaving = it }, modifier = Modifier.weight(1f)) }
+                            HomePanel.AVATARS -> key(state.profileKey) { AvatarPickerPanel(activity,
+                                done = { avatarSaving = false; backPanel() },
+                                dismiss = { backPanel() }, saving = { avatarSaving = it }, modifier = Modifier.weight(1f)) }
                             HomePanel.PASSWORDS -> PasswordsPanel(activity)
                             HomePanel.SYNC -> SyncPanel(activity)
                             HomePanel.DOWNLOADS -> DownloadsPanel(activity)
@@ -280,6 +277,43 @@ enum class HomePanel { NONE, MENU, ROOMS, WINDOWS, OVERFLOW, SETTINGS, BOOKMARKS
         dismissButton = { TextButton({ confirmGuest = false }) { Text(state.text("Отмена", "Cancel")) } })
 }
 
+/**
+ * The phone toolbar slides as one opaque layer. Resizing Gecko's SurfaceView
+ * every frame would restart its viewport and fixed-element layout on each tick.
+ * Reserve space only at rest. During motion the layer travels over the expanded
+ * viewport, clipped above the Android navigation area. Reversals keep position.
+ */
+@Composable private fun PageWithControls(
+    modifier: Modifier, session: Any?, visible: Boolean, animate: Boolean,
+    page: @Composable () -> Unit, controls: @Composable () -> Unit
+) {
+    val target = if (visible) 1f else 0f
+    val travel = remember(session, animate) { Animatable(target) }
+    LaunchedEffect(travel, visible) {
+        if (animate && travel.value != target) {
+            travel.animateTo(target, tween(if (visible) 145 else 180, easing = FastOutSlowInEasing))
+        } else travel.snapTo(target)
+    }
+    val mounted by remember(travel) { derivedStateOf { travel.value > 0f } }
+    val docked by remember(travel) { derivedStateOf { travel.value >= 1f } }
+    Layout(modifier = modifier.clipToBounds(), content = {
+        page()
+        if (visible || mounted) {
+            Box(Modifier.fillMaxWidth().graphicsLayer {
+                translationY = (1f - travel.value) * size.height
+            }) { controls() }
+        }
+    }) { children, bounds ->
+        val bar = children.getOrNull(1)?.measure(bounds.copy(minHeight = 0))
+        val pageHeight = (bounds.maxHeight - if (docked) (bar?.height ?: 0) else 0).coerceAtLeast(0)
+        val content = children.first().measure(bounds.copy(minHeight = pageHeight, maxHeight = pageHeight))
+        layout(bounds.maxWidth, bounds.maxHeight) {
+            content.place(0, 0)
+            if (bar != null) bar.place(0, bounds.maxHeight - bar.height)
+        }
+    }
+}
+
 /** The page owns a real rectangle. Native controls never cover its buttons. */
 @Composable private fun BrowserChrome(activity: MainActivity, suggestionsEnabled: Boolean, open: (HomePanel) -> Unit) {
     val s = activity.home; val c = activity.controller
@@ -296,14 +330,11 @@ enum class HomePanel { NONE, MENU, ROOMS, WINDOWS, OVERFLOW, SETTINGS, BOOKMARKS
     var pagePullProgress by remember(c.activeSession, s.profileKey, s.privateMode) { mutableFloatStateOf(0f) }
     val pageRefreshing = c.pageRefreshing
     val pagePullAllowed = pageExposed && !c.fullScreen && !keyboard && suggestionsEnabled && !c.currentStatus.loading
-    val topColor = c.siteTopColor?.let { Color(it) } ?: MaterialTheme.colorScheme.background
-    val bottomColor = c.siteBottomColor?.let { Color(it) } ?: topColor
     // A sheet can briefly outlive the keyboard while choosing a search engine.
     // Keep the same editor composed so its text and selection survive that route.
     val controlsVisible = !c.fullScreen && (!keyboard || addressEditing || !suggestionsEnabled) &&
         (c.browserControlsVisible || addressEditing || !suggestionsEnabled)
     val controlsColor = MaterialTheme.colorScheme.background
-    val navigationColor = if (controlsVisible || keyboard) controlsColor else bottomColor
     val topSafe = if (c.fullScreen) 0 else maxOf(WindowInsets.statusBars.getTop(density), WindowInsets.displayCutout.getTop(density))
     val bottomSafe = if (keyboard || c.fullScreen) 0 else WindowInsets.navigationBars.getBottom(density)
     val media = c.media.nowPlaying
@@ -311,10 +342,6 @@ enum class HomePanel { NONE, MENU, ROOMS, WINDOWS, OVERFLOW, SETTINGS, BOOKMARKS
         !c.fullScreen && !keyboard && suggestionsEnabled && source.privateMode == s.privateMode &&
             s.windows.any { it.id == source.windowId && it.privateMode == source.privateMode } &&
             (overview || source.windowId != s.activeWindowId)
-    }
-    SideEffect {
-        if (overview) activity.applyAppearance()
-        else activity.applySiteAppearance(topColor.toArgb(), navigationColor.toArgb())
     }
     // This is a background sibling of the Home/error controls, so it consumes
     // empty-area touches without intercepting their clicks, scrolls or swipes.
@@ -329,9 +356,13 @@ enum class HomePanel { NONE, MENU, ROOMS, WINDOWS, OVERFLOW, SETTINGS, BOOKMARKS
         Column(Modifier.fillMaxSize().background(controlsColor).imePadding()
                 .windowInsetsPadding(WindowInsets.systemBars.union(WindowInsets.displayCutout).only(WindowInsetsSides.Horizontal))
                 .then(if (overview) Modifier.clearAndSetSemantics { } else Modifier)) {
-                Spacer(Modifier.fillMaxWidth().height(with(density) { topSafe.toDp() }).background(topColor)
+                Spacer(Modifier.fillMaxWidth().height(with(density) { topSafe.toDp() }).background(controlsColor)
                     .testTag("page_top_surface"))
-                Box(Modifier.weight(1f).fillMaxWidth().background(MaterialTheme.colorScheme.background)
+                PageWithControls(Modifier.weight(1f).fillMaxWidth(), expectedSession,
+                    visible = controlsVisible && !overview,
+                    animate = pageExposed && !c.fullScreen && !keyboard && !addressEditing && suggestionsEnabled,
+                    page = {
+                Box(Modifier.fillMaxSize().background(controlsColor)
                     .then(if (!overview) Modifier.testTag("home_content") else Modifier)) {
                     AndroidView(factory = { context -> HomeGeckoView(context).apply {
                         importantForAutofill = View.IMPORTANT_FOR_AUTOFILL_NO_EXCLUDE_DESCENDANTS
@@ -343,23 +374,23 @@ enum class HomePanel { NONE, MENU, ROOMS, WINDOWS, OVERFLOW, SETTINGS, BOOKMARKS
                         .then(if (!pageExposed) Modifier.clearAndSetSemantics { } else Modifier),
                         update = { view ->
                             val newlyPresented = pageExposed && (!view.isEnabled || view.session !== expectedSession)
-                            c.attachView(view)
-                            if (view.session !== expectedSession) {
-                                view.sessionCoverColor = topColor.toArgb()
+                            val rebound = view.session !== expectedSession
+                            view.sessionCoverColor = controlsColor.toArgb()
+                            if (rebound) {
                                 view.releaseSession()
                                 if (expectedSession != null) view.setSession(expectedSession)
                             }
-                            view.isEnabled = pageExposed
-                            view.isFocusable = pageExposed
-                            view.isFocusableInTouchMode = pageExposed
-                            view.importantForAccessibility = if (pageExposed) View.IMPORTANT_FOR_ACCESSIBILITY_YES
-                                else View.IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS
-                            if (!pageExposed) { view.clearFocus(); expectedSession?.setFocused(false) }
-                            expectedSession?.setActive(pageExposed)
+                            if (rebound || view.isEnabled != pageExposed) {
+                                view.isEnabled = pageExposed
+                                view.isFocusable = pageExposed
+                                view.isFocusableInTouchMode = pageExposed
+                                view.importantForAccessibility = if (pageExposed) View.IMPORTANT_FOR_ACCESSIBILITY_YES
+                                    else View.IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS
+                                if (!pageExposed) { view.clearFocus(); expectedSession?.setFocused(false) }
+                                expectedSession?.setActive(pageExposed)
+                            }
                             view.onPagePullProgress = { pagePullProgress = it }
                             view.pagePullEnabled = pagePullAllowed
-                            view.onBrowserInsetsChanged = { _, width -> c.filter.setPageInsets(0, 0, width) }
-                            view.setBrowserInsets(0, 0, 0, 0)
                             if (newlyPresented) view.doOnLayout {
                                 view.post {
                                     if (expectedSession != null && view.session === expectedSession &&
@@ -402,7 +433,7 @@ enum class HomePanel { NONE, MENU, ROOMS, WINDOWS, OVERFLOW, SETTINGS, BOOKMARKS
                         }
                     }
                 }
-                if (!overview && controlsVisible) {
+                }) {
                     Column(Modifier.fillMaxWidth().background(controlsColor).testTag("page_controls_surface")) {
                         visibleMedia?.let { HomeMediaPlayer(activity, it, overview = false) }
                         HomeAddressBar(activity, false, focusSearch, { focusSearch = false }, open,
@@ -410,7 +441,7 @@ enum class HomePanel { NONE, MENU, ROOMS, WINDOWS, OVERFLOW, SETTINGS, BOOKMARKS
                             onEditingChanged = { addressEditing = it; if (it) c.showBrowserControls() })
                     }
                 }
-                Spacer(Modifier.fillMaxWidth().height(with(density) { bottomSafe.toDp() }).background(navigationColor)
+                Spacer(Modifier.fillMaxWidth().height(with(density) { bottomSafe.toDp() }).background(controlsColor)
                     .testTag("page_bottom_surface"))
         }
         if (overview) {
@@ -488,6 +519,7 @@ enum class HomePanel { NONE, MENU, ROOMS, WINDOWS, OVERFLOW, SETTINGS, BOOKMARKS
 }
 
 private fun panelTitle(panel: HomePanel, s: HomeState): String = when (panel) {
+    HomePanel.MENU -> s.text("Настройки страницы", "Page settings")
     HomePanel.ROOMS -> s.text("Мои комнаты", "My rooms")
     HomePanel.WINDOWS -> s.text("Окна", "Windows")
     HomePanel.OVERFLOW -> s.text("Остальные окна", "More windows")

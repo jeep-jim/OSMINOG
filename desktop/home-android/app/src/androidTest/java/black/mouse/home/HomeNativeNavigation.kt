@@ -147,6 +147,11 @@ object HomeNativeNavigation {
             action(device, "welcome_language_en", settle = settle).click()
             assertTrue("A real language choice must be selected", await(device, Until.hasObject(tagged("welcome_language_en").checked(true)), 15000, settle))
             continueAction(device, "welcome_continue", settle).click()
+            assertTrue("Continue without an account must go directly to Home",
+                until(SystemClock.elapsedRealtime() + 30000, settle) {
+                    device.hasObject(tagged("home_address")) && !device.hasObject(tagged("home_sheet")) &&
+                        !device.hasObject(tagged("avatar_picker")) && mainWindowFocused()
+                })
         }
         refresh(settle)
         if (device.hasObject(tagged("home_locked_restore"))) return
@@ -156,16 +161,11 @@ object HomeNativeNavigation {
     }
 
     fun skipAvatarChoiceIfShown(device: UiDevice, settle: () -> Unit = {}) {
-        assertTrue("The app must show the optional avatar choice or browser", await(device, Until.hasObject(
-            By.pkg(packageName).res(Regex("^(home_address|avatar_picker)$").toPattern())), 30000, settle))
-        // The profile-specific offer loads packaged metadata off the UI thread.
-        // Wait for that bounded UI decision before navigating the retained tests.
-        device.waitForIdle(1000)
-        if (await(device, Until.hasObject(tagged("avatar_picker")), 2500, settle)) {
-            action(device, "avatar_skip", settle = settle).click()
-            assertTrue("A real Skip action closes the optional choice and returns focus to Home",
-                until(SystemClock.elapsedRealtime() + 15000, settle) { !device.hasObject(tagged("avatar_picker")) && mainWindowFocused() })
-        }
+        // Retain the helper signature for earlier fixtures, but never dismiss a
+        // stray second screen: the picker now requires an explicit account action.
+        assertTrue("The browser must open without an automatic avatar picker",
+            await(device, Until.hasObject(tagged("home_address")), 30000, settle))
+        assertTrue("Avatar picker opened without a user action", !device.hasObject(tagged("avatar_picker")))
     }
 
     fun continueAction(device: UiDevice, tag: String, settle: () -> Unit = {}): UiObject2 {

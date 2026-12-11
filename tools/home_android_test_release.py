@@ -29,12 +29,13 @@ class Release(NamedTuple):
 
 ANDROID64 = Release(64, 'mouse/android64-simplify', 'Mouse64 interface test update source and gestures')
 ANDROID65 = Release(65, 'mouse/android65-controls', 'Mouse65 controls test update source and gestures')
+ANDROID66 = Release(66, 'mouse/android66-mobile', 'Mouse66 mobile test update source and gestures')
 
 
 def owned_release(environment):
     if (environment.get('CI') == 'true' and environment.get('GITHUB_ACTIONS') == 'true'
             and environment.get('GITHUB_REPOSITORY') == 'jeep-jim/OSMINOG'):
-        for release in (ANDROID64, ANDROID65):
+        for release in (ANDROID64, ANDROID65, ANDROID66):
             if (environment.get('GITHUB_REF_NAME') == release.branch
                     and environment.get('GITHUB_WORKFLOW') == release.workflow_name):
                 return release

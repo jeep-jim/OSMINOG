@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Same pixels as mouse_head.xml, centered with transparent space around the mark. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="288dp" android:height="288dp" android:viewportWidth="57" android:viewportHeight="57">
+    <group android:translateX="19" android:translateY="20">
+        <path android:fillColor="@color/home_launch_ink" android:pathData="M2 0h3v1h-3zM14 0h3v1h-3zM1 1h5v1h-5zM13 1h5v1h-5zM0 2h7v1h-7zM12 2h7v1h-7zM0 3h7v1h-7zM12 3h7v1h-7zM0 4h7v1h-7zM12 4h7v1h-7zM1 5h5v1h-5zM13 5h5v1h-5zM2 6h3v1h-3zM14 6h3v1h-3zM4 7h1v1h-1zM7 7h2v1h-2zM10 7h2v1h-2zM14 7h1v1h-1zM2 8h1v1h-1zM4 8h1v1h-1zM7 8h2v1h-2zM10 8h2v1h-2zM14 8h1v1h-1zM16 8h1v1h-1zM3 9h2v1h-2zM14 9h2v1h-2zM0 10h1v1h-1zM2 10h1v1h-1zM4 10h2v1h-2zM13 10h2v1h-2zM16 10h1v1h-1zM18 10h1v1h-1zM3 11h1v1h-1zM5 11h1v1h-1zM13 11h1v1h-1zM15 11h1v1h-1zM2 12h1v1h-1zM6 12h1v1h-1zM12 12h2v1h-2zM16 12h1v1h-1zM1 13h1v1h-1zM6 13h1v1h-1zM11 13h2v1h-2zM17 13h1v1h-1zM5 14h3v1h-3zM10 14h2v1h-2zM5 15h6v1h-6zM5 16h3v1h-3z" />
+    </group>
+</vector>

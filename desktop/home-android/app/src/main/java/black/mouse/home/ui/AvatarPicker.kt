@@ -56,42 +56,8 @@ internal fun canEditAvatar(activity: MainActivity, profile: String = activity.ho
         (account.phase == "guest" && profile.startsWith("guest-") || account.phase == "authenticated" && profile == "account-${account.accountId}")
 }
 
-/** Runs only after the existing native account gate and never replaces an existing photo. */
-@Composable internal fun AvatarOnboardingOffer(activity: MainActivity, panel: HomePanel, offer: (String) -> Unit) {
-    val s = activity.home; val account by activity.account.state.collectAsStateWithLifecycle()
-    val profile = s.profileKey
-    var handled by remember(profile) { mutableStateOf(false) }
-    val show by rememberUpdatedState(offer)
-    LaunchedEffect(profile, s.welcomeComplete, activity.accountReady, activity.startupLocked, s.privateMode,
-        account.phase, account.accountId, account.avatar, panel) {
-        if (handled || !s.welcomeComplete || panel != HomePanel.NONE || !canEditAvatar(activity, profile)) return@LaunchedEffect
-        try {
-            val (catalog, choice) = withContext(Dispatchers.IO) {
-                val catalog = HomeAvatarCatalog.load(activity)
-                catalog to HomeAvatarChoiceStore(activity, profile).read(catalog)
-            }
-            if (!canEditAvatar(activity, profile)) return@LaunchedEffect
-            if (choice.completed || choice.presetId != null || activity.account.state.value.avatar != null) {
-                if (!choice.completed) HomeAvatarChoiceStore(activity, profile).complete(catalog)
-                handled = true
-            } else {
-                // Opening a sheet is not a completed choice. A privacy/owner
-                // transition may close it before the owner selects or skips.
-                show(profile)
-            }
-        } catch (cancelled: CancellationException) { throw cancelled }
-        catch (_: Exception) { /* A catalog/storage failure must not block ordinary browsing. The profile picker can retry. */ }
-    }
-}
-
-internal fun finishAvatarIntroduction(activity: MainActivity) {
-    val profile = activity.home.profileKey
-    check(canEditAvatar(activity, profile))
-    HomeAvatarChoiceStore(activity, profile).complete(HomeAvatarCatalog.load(activity))
-}
-
 /** The collection is bundled. Entitlements come from the account service; guest images stay local. */
-@Composable internal fun AvatarPickerPanel(activity: MainActivity, firstChoice: Boolean, done: () -> Unit, dismiss: () -> Unit,
+@Composable internal fun AvatarPickerPanel(activity: MainActivity, done: () -> Unit, dismiss: () -> Unit,
     saving: (Boolean) -> Unit, modifier: Modifier = Modifier) {
     val s = activity.home; val profile = s.profileKey
     val account by activity.account.state.collectAsStateWithLifecycle()
@@ -181,7 +147,7 @@ internal fun finishAvatarIntroduction(activity: MainActivity) {
         HorizontalDivider()
         Row(Modifier.fillMaxWidth().padding(vertical = 8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         TextButton(dismiss, enabled = !busy, modifier = Modifier.weight(1f).heightIn(min = 48.dp).testTag("avatar_skip")) {
-            Text(if (firstChoice) s.text("Пока пропустить", "Skip for now") else s.text("Отмена", "Cancel"), maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text(s.text("Отмена", "Cancel"), maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
         Button(onClick = {
             val target = chosen ?: return@Button; val source = catalog ?: return@Button

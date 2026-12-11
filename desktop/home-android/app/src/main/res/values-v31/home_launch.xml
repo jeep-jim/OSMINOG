@@ -1,0 +1,7 @@
+<resources>
+    <!-- Use the mark alone on Android's starting surface. The launcher keeps its own icon. -->
+    <style name="HomeLaunchTheme" parent="HomeTheme">
+        <item name="android:windowSplashScreenBackground">@color/home_launch_background</item>
+        <item name="android:windowSplashScreenAnimatedIcon">@drawable/home_launch_mark</item>
+    </style>
+</resources>

@@ -1,7 +1,9 @@
 package black.mouse.home
 
 import android.content.Intent
+import android.graphics.Bitmap
 import android.graphics.BitmapFactory
+import android.graphics.Color
 import android.graphics.Rect
 import android.os.Build
 import android.os.SystemClock
@@ -10,6 +12,8 @@ import android.view.MotionEvent
 import android.view.View
 import android.view.ViewConfiguration
 import android.view.WindowManager
+import androidx.core.view.ViewCompat
+import androidx.core.view.WindowInsetsCompat
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import androidx.test.runner.lifecycle.ActivityLifecycleMonitorRegistry
@@ -47,6 +51,7 @@ class HomeSimplify64NativeTest {
     private val cases = JSONArray()
     private val screenshots = JSONArray()
     private val pageFrames = JSONArray()
+    private val browserEdges = JSONObject()
 
     private fun <T> onMain(block: () -> T): T {
         var result: Result<T>? = null
@@ -82,6 +87,35 @@ class HomeSimplify64NativeTest {
         assertTrue("Capture the actual displayed native frame", device.takeScreenshot(file))
         screenshots.put(binding(file))
     }
+    /** Inspect the browser outside Gecko, in the same screenshot as the site.
+     * Sample near the page side of each system bar, excluding hardware cutouts.
+     * A majority of matches tolerates individual system glyphs. */
+    private fun browserEdgesMatch(name: String, bitmap: Bitmap, bounds: Rect): Boolean {
+        val insets = onMain { ViewCompat.getRootWindowInsets(activity.window.decorView) } ?: return false
+        val bottom = insets.getInsets(WindowInsetsCompat.Type.navigationBars()).bottom
+        val cutouts = insets.displayCutout?.boundingRects.orEmpty()
+        val background = Color.parseColor(if (name == "page-light") "#f5f5f7" else "#25272c")
+        val evidence = JSONObject().put("expected", hex(background))
+        browserEdges.put(name, evidence)
+        fun band(label: String, y: Int): Boolean {
+            val colors = JSONArray()
+            evidence.put(label, colors)
+            var same = 0
+            for (column in 1..9) {
+                val x = bounds.left + bounds.width() * column / 10
+                if (cutouts.any { it.contains(x, y) }) continue
+                val pixel = bitmap.getPixel(x, y)
+                colors.put(hex(pixel))
+                if ((pixel ushr 24) == 255 && listOf(0, 8, 16).all {
+                    kotlin.math.abs(((pixel ushr it) and 255) - ((background ushr it) and 255)) <= 3
+                }) same++
+            }
+            return same * 2 > colors.length()
+        }
+        val topMatches = bounds.top < 10 || band("top", bounds.top - 6)
+        val bottomMatches = bottom < 10 || band("bottom", bitmap.height - bottom + 6)
+        return topMatches && bottomMatches
+    }
     /** DOM reports alone cannot prove that Gecko's display reached the screen. */
     private fun capturePage(name: String) {
         assertFalse("Only ordinary owned pages may be captured", onMain { activity.home.privateMode })
@@ -93,8 +127,10 @@ class HomeSimplify64NativeTest {
         try {
             await("The displayed site header and footer must paint inside the real Gecko viewport: $name") {
                 val bounds = viewBounds()
-                val expected = onMain { activity.controller.siteTopColor to activity.controller.siteBottomColor }
-                if (expected.first == null || expected.second == null || !device.takeScreenshot(file)) false
+                // Compare the screen to the fixture's author palette, independently
+                // of the browser UI and the value reported by the DOM.
+                val expected = if (name == "page-light") "#e4eaf2" to "#cedbea" else "#202f45" to "#293b53"
+                if (!device.takeScreenshot(file)) false
                 else {
                     val bitmap = BitmapFactory.decodeFile(file.path)
                     if (bitmap == null) false
@@ -103,8 +139,9 @@ class HomeSimplify64NativeTest {
                         var matched = bounds.left >= 0 && bounds.top >= 0 &&
                             bounds.right <= bitmap.width && bounds.bottom <= bitmap.height && bounds.height() > 24
                         if (matched) {
-                            listOf(bounds.top + 6 to requireNotNull(expected.first),
-                                bounds.bottom - 7 to requireNotNull(expected.second)).forEach { (y, color) ->
+                            matched = browserEdgesMatch(name, bitmap, bounds)
+                            listOf(bounds.top + 6 to Color.parseColor(expected.first),
+                                bounds.bottom - 7 to Color.parseColor(expected.second)).forEach { (y, color) ->
                                 listOf(bounds.left + bounds.width() / 4, bounds.left + bounds.width() * 3 / 4).forEach { x ->
                                     val actual = bitmap.getPixel(x, y)
                                     samples.put(JSONObject().put("x", x).put("y", y).put("actual", hex(actual)).put("expected", hex(color)))
@@ -152,9 +189,38 @@ class HomeSimplify64NativeTest {
 
     @Test fun simplifiedInterfaceAndPrivateState() {
         check(BuildConfig.DEBUG) { "This fixture runs only in the isolated debug app" }
-        context.startActivity(Intent(context, MainActivity::class.java)
-            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK))
-        HomeNativeNavigation.completeWelcomeIfShown(device)
+        // The network and gesture fixtures used the guest button on this AVD.
+        // Exercise the other route on the same guest without ever submitting credentials.
+        val prefs = context.getSharedPreferences("mouse-home-preferences", android.content.Context.MODE_PRIVATE)
+        check(prefs.getString("profile", null)?.startsWith("guest-") != false)
+        val completedBefore = prefs.getBoolean("welcomeComplete", false)
+        assertTrue(prefs.edit().remove("welcomeComplete").commit())
+        val logo: Rect
+        val signIn: Rect
+        val guest: Rect
+        try {
+            context.startActivity(Intent(context, MainActivity::class.java)
+                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK))
+            node("welcome_screen")
+            logo = node("welcome_logo").visibleBounds
+            val languageRow = node("welcome_language_en").visibleBounds
+            node("welcome_language_ru")
+            signIn = node("welcome_sign_in").visibleBounds
+            guest = node("welcome_continue").visibleBounds
+            assertTrue("Mouse, languages, sign-in and guest actions appear in order",
+                logo.bottom <= languageRow.top && languageRow.bottom <= signIn.top && signIn.bottom <= guest.top)
+            click("welcome_sign_in")
+            node("account_id"); node("account_password")
+            assertNull("Sign-in must not preselect registration", find("account_name"))
+            assertTrue(prefs.getBoolean("welcomeComplete", false))
+            click("panel_close")
+            await("Closing optional sign-in goes straight to Home") {
+                find("home_sheet") == null && find("home_address") != null && find("avatar_picker") == null
+            }
+        } finally {
+            if (completedBefore && !prefs.getBoolean("welcomeComplete", false))
+                assertTrue(prefs.edit().putBoolean("welcomeComplete", true).commit())
+        }
         await("Home must complete native startup") {
             onMain {
                 ActivityLifecycleMonitorRegistry.getInstance().getActivitiesInStage(Stage.RESUMED)
@@ -171,8 +237,10 @@ class HomeSimplify64NativeTest {
         val originalIdle = configurator.waitForIdleTimeout
         val pages = FixturePages()
         val proof = JSONObject().put("schema", "mouse-home64-simplify-v1").put("fixture", true)
+            .put("welcome", JSONObject().put("logoBounds", rect(logo)).put("signInBounds", rect(signIn))
+                .put("guestBounds", rect(guest)).put("mouseIdFormOpened", true).put("optionalSignIn", true))
             .put("physicalPhoneVerified", false).put("cases", cases).put("screenshots", screenshots)
-            .put("pageFrames", pageFrames)
+            .put("pageFrames", pageFrames).put("browserEdges", browserEdges)
         var completed = false
         try {
             configurator.setWaitForIdleTimeout(0L); device.setOrientationNatural()
@@ -258,7 +326,20 @@ class HomeSimplify64NativeTest {
             }
             record("direct-account-entry")
 
-            // Open one owned page after the real theme action above.
+            // This separate top-level site does not provide dark CSS. A dark
+            // preference must arrive without any edits to the author's palette.
+            onMain {
+                activity.controller.select(activity.home.windows.first { it.url == pages.url("normal-1") }.id)
+            }
+            pageReady(pages.url("normal-1"), pages, "normal-1")
+            await("A site without dark styles must retain its original colors and attributes") {
+                val plain = pages.report("normal-1")
+                plain != null && plain.optBoolean("darkQuery") && plain.optBoolean("authorStylesIntact") &&
+                    plain.optString("authorBody") == "#f4f6f8" && plain.optString("top") == "#e4eaf2" &&
+                    plain.optString("bottom") == "#cedbea"
+            }
+
+            // The other page opts in using only prefers-color-scheme.
             proof.put("beforeSiteOpen", onMain {
                 JSONObject().put("windowSecure", activity.window.attributes.flags and WindowManager.LayoutParams.FLAG_SECURE != 0)
                     .put("windowFocused", activity.hasWindowFocus())
@@ -269,12 +350,11 @@ class HomeSimplify64NativeTest {
             val displayedView = onMain { requireNotNull(activity.controller.visibleBrowserView()) }
             val displayedSession = onMain { requireNotNull(displayedView.session) }
             var matchedDarkReport: JSONObject? = null
-            await("Site and both opaque browser edges acquire the selected dark theme") {
+            await("The site's native dark media query supplies its own palette") {
                 val report = pages.report("normal-0")
-                val matches = report != null && report.getDouble("backgroundBrightness") < 128 && onMain {
-                    hex(activity.controller.siteTopColor) == report.optString("top") &&
-                        hex(activity.controller.siteBottomColor) == report.optString("bottom")
-                }
+                val matches = report != null && report.optBoolean("darkQuery") && report.optBoolean("authorStylesIntact") &&
+                    report.optString("authorBody") == "#171d29" && report.optString("top") == "#202f45" &&
+                    report.optString("bottom") == "#293b53"
                 if (matches) matchedDarkReport = report
                 matches
             }
@@ -282,11 +362,9 @@ class HomeSimplify64NativeTest {
             val controls = node("page_controls_surface").visibleBounds
             assertTrue("Site viewport ends before browser controls", displayed.bottom <= controls.top + 1)
             assertTrue("Site viewport has useful height", displayed.height() > 300)
-            assertTrue("No transparent native edge colors", onMain {
-                (requireNotNull(activity.controller.siteTopColor) ushr 24) == 255 &&
-                    (requireNotNull(activity.controller.siteBottomColor) ushr 24) == 255
-            })
+            val darkDocument = requireNotNull(matchedDarkReport).getString("documentId")
             record("site-theme-and-viewport", JSONObject().put("viewBounds", rect(displayed))
+                .put("fixedPaletteUnchanged", true).put("nativeDarkQuery", true)
                 .put("controlsBounds", rect(controls)).put("bodyBrightness", requireNotNull(matchedDarkReport).getDouble("backgroundBrightness")))
             capturePage("page-dark")
 
@@ -325,8 +403,14 @@ class HomeSimplify64NativeTest {
                 .put("reverseWhileHeld", true).put("reverseTravelPx", slop * 2)
                 .put("shownHeight", displayed.height()).put("hiddenHeight", expanded.height()))
 
+            val pageButton = node("home_page_menu").visibleBounds
+            val addressField = node("home_address").visibleBounds
+            val homeButton = node("home_windows").visibleBounds
+            assertTrue("Page settings left, window count right", pageButton.right <= addressField.left && addressField.right <= homeButton.left)
+            proof.put("pageButtons", JSONObject().put("settings", rect(pageButton)).put("field", rect(addressField)).put("windows", rect(homeButton)))
             click("home_page_menu")
             listOf("menu_reload", "site_info", "find_page", "desktop_site", "close_window").forEach { node(it) }
+            node(if (onMain { activity.home.blockAds }) "page_filter" else "page_protection")
             listOf("home_apps", "home_settings", "home_rooms", "home_flash", "home_tv").forEach {
                 assertNull("Page menu has no global destination $it", find(it))
             }
@@ -356,7 +440,10 @@ class HomeSimplify64NativeTest {
             await("Light action switches back globally") { onMain { activity.home.theme == "light" } }
             onMain { activity.controller.select(firstWindow) }
             await("Existing page follows the light theme without losing its URL") {
-                pages.report("normal-0")?.optDouble("backgroundBrightness", 0.0)?.let { it > 200 } == true &&
+                val light = pages.report("normal-0")
+                light != null && !light.optBoolean("darkQuery", true) && light.optBoolean("authorStylesIntact") &&
+                    light.optString("documentId") == darkDocument && light.optString("authorBody") == "#f4f6f8" &&
+                    light.optString("top") == "#e4eaf2" && light.optString("bottom") == "#cedbea" &&
                     onMain { activity.home.current?.id == firstWindow && activity.home.current?.url == pages.url("normal-0") }
             }
             assertSame("Returning from Home keeps the actual native page host", displayedView,
@@ -364,7 +451,8 @@ class HomeSimplify64NativeTest {
             assertSame("Theme changes preserve the existing document session", displayedSession,
                 onMain { activity.controller.activeSession })
             record("existing-site-follows-global-light", JSONObject().put("sameNativeView", true)
-                .put("sameSession", true).put("hiddenPageInputDisabled", true))
+                .put("sameSession", true).put("sameDocument", true).put("nativeLightQuery", true)
+                .put("hiddenPageInputDisabled", true))
             capturePage("page-light")
 
             click("home_windows"); click("home_private_toggle")
@@ -492,15 +580,24 @@ class HomeSimplify64NativeTest {
         }
         private fun html(id: String): String {
             require(Regex("[a-z0-9-]{1,32}").matches(id))
+            val optionalDarkStyles = if (id == "normal-0") """
+                @media (prefers-color-scheme:dark){
+                  html,body{background:#171d29;color:#f3f7fc}
+                  header{background:#202f45}footer{background:#293b53}
+                  section{background:#202f45;border-color:#415777}
+                }""" else ""
             return """<!doctype html><html><head><meta name="viewport" content="width=device-width,initial-scale=1">
                 <title>Mouse fixture $id</title><style>
                 html,body{margin:0;background:#f4f6f8;color:#181b20;font:17px sans-serif}header{position:sticky;top:0;background:#e4eaf2;padding:18px;z-index:2}
                 main{min-height:4500px;padding:24px}section{margin:24px 0;padding:24px;background:#e3eaf2;border:1px solid #c4ceda;border-radius:12px}
                 footer{position:fixed;bottom:0;left:0;right:0;background:#cedbea;padding:18px;z-index:3}button{background:#25864b;color:white;border:0;padding:12px}
+                $optionalDarkStyles
                 </style></head><body><header>Site navigation · $id</header><main><h1>Space for the site</h1>
                 <section>Products and page controls</section><section>Scroll the real document</section><button>Fixture action</button></main><footer>Site bottom menu · Cart</footer>
                 <script>
                 const id='$id';
+                const query=matchMedia('(prefers-color-scheme: dark)');
+                const documentId=String(performance.timeOrigin)+'-'+Math.random();
                 const previousCookie=document.cookie.includes('mouse64private=');
                 const previousLocal=localStorage.getItem('mouse64private')!==null;
                 const previousSession=sessionStorage.getItem('mouse64private')!==null;
@@ -509,6 +606,10 @@ class HomeSimplify64NativeTest {
                 function hex(value){return '#'+(value.match(/[\d.]+/g)||[]).slice(0,3).map(v=>Math.round(Number(v)).toString(16).padStart(2,'0')).join('');}
                 function report(){if(document.hidden)return;const style=getComputedStyle(document.body);const nums=style.backgroundColor.match(/[\d.]+/g)||[];
                 const data={scrollY:window.scrollY,background:style.backgroundColor,backgroundBrightness:(Number(nums[0])+Number(nums[1])+Number(nums[2]))/3,top:hex(getComputedStyle(document.querySelector('header')).backgroundColor),bottom:hex(getComputedStyle(document.querySelector('footer')).backgroundColor),previousCookie,previousLocal,previousSession,written};
+                data.documentId=documentId;
+                data.darkQuery=query.matches;
+                data.authorBody=hex(style.backgroundColor);
+                data.authorStylesIntact=!document.querySelector('[style],[class],[data-theme],[data-color-mode],[data-color-scheme]');
                 fetch('/report?id='+id+'&json='+encodeURIComponent(JSON.stringify(data)),{cache:'no-store'}).catch(()=>{});}
                 setInterval(report,180);report();</script></body></html>""".trimIndent()
         }

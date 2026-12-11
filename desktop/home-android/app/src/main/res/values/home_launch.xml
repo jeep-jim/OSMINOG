@@ -1,0 +1,5 @@
+<resources>
+    <style name="HomeLaunchTheme" parent="HomeTheme" />
+    <color name="home_launch_background">#F5F5F7</color>
+    <color name="home_launch_ink">#202126</color>
+</resources>

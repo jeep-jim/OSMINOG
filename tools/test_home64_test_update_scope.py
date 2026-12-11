@@ -7,7 +7,7 @@ import struct
 import unittest
 import zlib
 
-from home_android_test_release import ANDROID64, ANDROID65
+from home_android_test_release import ANDROID64, ANDROID65, ANDROID66
 
 
 def load(name, filename):
@@ -30,7 +30,10 @@ class ConsumerBoundaryTests(unittest.TestCase):
                        'GITHUB_WORKFLOW': 'Mouse64 interface test update source and gestures'}
         controls = {**environment, 'GITHUB_REF_NAME': 'mouse/android65-controls',
                     'GITHUB_WORKFLOW': 'Mouse65 controls test update source and gestures'}
-        for current, wrong, expected in [(environment, controls, ANDROID64), (controls, environment, ANDROID65)]:
+        mobile = {**environment, 'GITHUB_REF_NAME': 'mouse/android66-mobile',
+                  'GITHUB_WORKFLOW': 'Mouse66 mobile test update source and gestures'}
+        for current, wrong, expected in [(environment, controls, ANDROID64), (controls, environment, ANDROID65),
+                                          (mobile, controls, ANDROID66)]:
             self.assertEqual(INTAKE.owned_release(current), expected)
             for key, value in [('CI', 'false'), ('GITHUB_ACTIONS', ''),
                                ('GITHUB_REPOSITORY', 'jeep-jim/OSMINOG-Releases'),
@@ -55,7 +58,9 @@ class ConsumerBoundaryTests(unittest.TestCase):
         build = {'source': source, 'run': 1, 'attempt': 1, 'applicationId': 'black.mouse.home',
                  'version': '6.0.64', 'versionCode': 664, 'unsigned': True}
         controls = {**build, 'version': '6.0.65', 'versionCode': 665}
-        for current, release, other in [(build, ANDROID64, ANDROID65), (controls, ANDROID65, ANDROID64)]:
+        mobile = {**build, 'version': '6.0.66', 'versionCode': 666}
+        for current, release, other in [(build, ANDROID64, ANDROID65), (controls, ANDROID65, ANDROID64),
+                                         (mobile, ANDROID66, ANDROID65)]:
             SCOPE.validate_build_identity(current, source, 1, 1, release)
             for key, value in [('source', 'b' * 40), ('run', 2), ('attempt', 2),
                                ('applicationId', 'black.mouse.home.debug'), ('version', '6.0.63'),
@@ -75,7 +80,9 @@ launchable-activity: name='black.mouse.home.MainActivity'
 
     def test_current_unsigned_identity_accepts_both_aosp_minimum_labels(self):
         controls = self.REPORT.replace("versionCode='664'", "versionCode='665'").replace('6.0.64', '6.0.65')
-        for report, release, other in [(self.REPORT, ANDROID64, ANDROID65), (controls, ANDROID65, ANDROID64)]:
+        mobile = self.REPORT.replace("versionCode='664'", "versionCode='666'").replace('6.0.64', '6.0.66')
+        for report, release, other in [(self.REPORT, ANDROID64, ANDROID65), (controls, ANDROID65, ANDROID64),
+                                        (mobile, ANDROID66, ANDROID65)]:
             PACKAGE.validate_badging(report, release)
             PACKAGE.validate_badging(report.replace('sdkVersion:', 'minSdkVersion:'), release)
             with self.assertRaises(AssertionError):
