@@ -1,6 +1,7 @@
 'use strict';
-globalThis.createMouseSettings=({N,model:m,action,setTheme,setLocale,setAppearance,changeLayout,applySide,save,zoom,onSidebar,status,show})=>{
+globalThis.createMouseSettings=({N,model:m,action,openPage,setTheme,setLocale,setAppearance,changeLayout,applySide,save,zoom,onSidebar,status,show})=>{
  const d=document.querySelector('#settings-dialog'),body=d.querySelector('.dialog-content');
+ const adBlockInfoUrls=new Set(['https://creativecommons.org/licenses/by-sa/3.0/','https://creativecommons.org/licenses/by/3.0/','https://support.google.com/youtube/answer/14129599','https://www.youtube.com/static?template=terms']);
  const shapes={
   overview:'<rect x="3" y="3" width="7" height="7" rx="2"></rect><rect x="14" y="3" width="7" height="7" rx="2"></rect><rect x="3" y="14" width="7" height="7" rx="2"></rect><rect x="14" y="14" width="7" height="7" rx="2"></rect>',
   surfaces:'<path d="m12 3 9 5-9 5-9-5 9-5Zm-9 9 9 5 9-5M3 16l9 5 9-5"></path>',
@@ -71,6 +72,15 @@ globalThis.createMouseSettings=({N,model:m,action,setTheme,setLocale,setAppearan
      ${heading('privacy','green','Реклама и фильтры')}
      ${toggle('blockAds','Блокировать рекламу','Блокирует рекламные запросы. После изменения при необходимости обновите страницу.',true)}
      <div class="settings-status-row" data-state="off"><span class="settings-status-dot" aria-hidden="true"></span><strong id="settings-blockads-label">Выключена</strong><small id="settings-adblock-state" role="status" aria-live="polite" hidden></small></div><button type="button" class="settings-exceptions-link" data-settings-page="privacy" data-settings-target="adblock-exclusions">Исключения сайтов ${svg('chevron')}</button>
+     <details class="settings-details" id="settings-adblock-details">
+      <summary>Как устроено</summary>
+      <p class="hint">Mouse на компьютере проверяет запросы на вашем устройстве и отменяет те, которые совпадают с включёнными правилами блокировки рекламы.</p>
+      <p class="hint">Этот блокировщик не переписывает ответы сайтов и не меняет исходный код на их серверах. Он не обходит DRM и не открывает платные видео без необходимого доступа.</p>
+      <p class="hint"><span>Встроенные списки</span> — <a href="https://creativecommons.org/licenses/by-sa/3.0/" data-settings-adblock-info>EasyList (CC BY-SA 3.0)</a>, <a href="https://creativecommons.org/licenses/by/3.0/" data-settings-adblock-info>RU AdList (CC BY 3.0)</a>. <span>Авторы и источники указаны в настройках списков.</span></p>
+      <p class="hint"><span>У сайтов есть собственные условия использования. YouTube указывает, что блокировка рекламы нарушает его условия, и может ограничивать воспроизведение при включённом блокировщике.</span> <a href="https://www.youtube.com/static?template=terms" data-settings-adblock-info>Условия YouTube</a> · <a href="https://support.google.com/youtube/answer/14129599" data-settings-adblock-info>Разъяснение YouTube</a></p>
+      <p class="hint">Блокировку можно выключить целиком или добавить отдельный сайт в исключения. После изменения настройки при необходимости обновите страницу.</p>
+      <button type="button" class="settings-exceptions-link" data-settings-page="privacy" data-settings-target="adblock-subscriptions">Списки и лицензии ${svg('chevron')}</button>
+     </details>
     </section>
     <section class="settings-overview-links" data-settings-section="overview-links" data-pages="overview" data-settings-searchable="false">
      <h3>Настройте под себя</h3><div class="settings-quick-grid">${quick('appearance','Тема, цвета и масштаб')}${quick('workspace','Комнаты и расположение окон')}${quick('capture','Снимки и горячие клавиши')}${quick('imports','Закладки и пароли')}</div>
@@ -297,7 +307,7 @@ globalThis.createMouseSettings=({N,model:m,action,setTheme,setLocale,setAppearan
  }
  function close(){opened=false;surfaceSettingsUI.cancel();serial++;profileSerial++;profileBusy=false;if(m.privateMode)profileEditing=false;avatarPicker?.close();accountUI?.close();renderProfile();clearTimeout(queryTimer);if(d.open)d.close();onSidebar(false);document.querySelector('#settings-button')?.setAttribute('aria-expanded','false');document.querySelector('#settings-button')?.focus({preventScroll:true});}
  d.querySelector('[data-close-dialog]').onclick=close;d.addEventListener('close',()=>{if(opened)close();});
- d.addEventListener('click',e=>{const page=e.target.closest('[data-settings-page]');if(page){selectPage(page.dataset.settingsPage);if(page.dataset.settingsTarget)$('[data-settings-section='+page.dataset.settingsTarget+']')?.scrollIntoView({block:'start',behavior:'instant'});return;}const a=e.target.closest('[data-settings-action]');if(a)void run(async()=>{if(['privacy','desktops','new-desktop','history','bookmarks','downloads','captures','start-settings','website','fullscreen'].includes(a.dataset.settingsAction))close();return action(a.dataset.settingsAction);});});
+ d.addEventListener('click',e=>{const info=e.target.closest('a[data-settings-adblock-info]');if(info){e.preventDefault();const url=info.getAttribute('href');if(adBlockInfoUrls.has(url)&&typeof openPage==='function')void run(async()=>{close();return openPage(url);});return;}const page=e.target.closest('[data-settings-page]');if(page){selectPage(page.dataset.settingsPage);if(page.dataset.settingsTarget)$('[data-settings-section='+page.dataset.settingsTarget+']')?.scrollIntoView({block:'start',behavior:'instant'});return;}const a=e.target.closest('[data-settings-action]');if(a)void run(async()=>{if(['privacy','desktops','new-desktop','history','bookmarks','downloads','captures','start-settings','website','fullscreen'].includes(a.dataset.settingsAction))close();return action(a.dataset.settingsAction);});});
  for(const button of d.querySelectorAll('[data-settings-theme]'))button.onclick=()=>{setTheme(button.dataset.settingsTheme);sync();};$('#settings-language').onchange=e=>{setLocale(e.target.value);sync();};
  $('#settings-square-grid').onchange=e=>setAppearance({paneMode:e.target.checked?'square':'rounded'});
  $('#settings-layout').onchange=e=>run(()=>changeLayout(Number(e.target.value)));$('#settings-ai-width').oninput=e=>{m.aiWidth=Number(e.target.value);applySide();save();};
