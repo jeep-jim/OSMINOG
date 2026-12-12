@@ -45,7 +45,7 @@ Mac/Android6.0.59, TV1.0.1. [Хеши/подписи/проверки/failures](
 - Экономика: 5 free/18 max, +1 комната/день; earned/purchased/admin Сыр отдельно, idempotency/day cap, рейтинг earned. Покупка сверх cap не решена; billing/18 комнат не работают.
 - Метрики: факты/свежесть; нет данных — «—».
 
-Сайт 12.12. Проверка Mac81/Win56/Linux42 прошла. [Журнал](docs/website/2026-11-22-mouse-black-launch.md).
+Сайт 12.12 20:03 KRAT: Mac81/Win56/Linux42 PASS, 27/27, Mac81 полный SHA256. [Журнал](docs/website/2026-11-22-mouse-black-launch.md).
 
 ## Правила
 
