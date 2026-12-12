@@ -128,7 +128,7 @@ function install({electron,win,browser,show,trusted,available,accountName,provid
  async function execute(command,n){
   const {kind}=command;
   if(kind==='wake'){
-   awake=true;pin=null;show();
+   awake=true;pin=null;show();emit({awakened:true});
    const name=clean(prefs.data.name||accountName(),48).replace(/[^\p{L} -]/gu,'').trim();
    const text='Привет'+(name?', '+name:'')+'! Я слушаю.';
    await say(text,n);return text;

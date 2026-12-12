@@ -65,7 +65,12 @@ test('Voice UI requires opt-in, shows actual phases, resumes after chat and stop
  assert.equal(await page.innerText('#voice-error'),'Нет доступа к микрофону.');
  await page.evaluate(()=>window.failure='');await toggle.click();
  assert.equal(await toggle.isChecked(),true);assert.equal(await indicator.isVisible(),true);
+ await page.evaluate(()=>push({...state,awakened:true}));
+ await page.waitForSelector('#mouse-voice-home',{state:'hidden'});
+ await indicator.locator('button').first().click();
  await page.fill('#voice-name','Мой выбор');
+ await page.evaluate(()=>push({...state,awakened:true}));
+ assert.equal(await page.isVisible('#mouse-voice-home'),true);
  await page.evaluate(()=>push({...state,phase:'listening'}));
  assert.equal(await page.inputValue('#voice-name'),'Мой выбор');
  assert.equal(await page.innerText('#voice-phase'),'Слушаю');

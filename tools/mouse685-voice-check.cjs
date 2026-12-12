@@ -32,16 +32,17 @@ try {
   assert.deepEqual(run([], '{"op":"pause"}\n{"op":"stop"}\n'), [{event: 'paused'}]);
   assert.deepEqual(run([], ''), []);
   const pcm = path.join(temp, 'fixture.pcm');
-  for (const key of ['wake', 'negative', 'open', 'activate', 'voice']) {
+  for (const key of ['wake', 'negative', 'mother', 'open', 'activate', 'voice']) {
     const data = gunzipSync(Buffer.from(samples[key].pcm, 'base64'), {maxOutputLength: 160000});
     assert.ok(data.length > 0 && data.length % 2 === 0);
     fs.writeFileSync(pcm, data);
-    const awake = key !== 'wake' && key !== 'negative';
+    const negative = key === 'negative' || key === 'mother';
+    const awake = key !== 'wake' && !negative;
     const phrases = grammar(table, awake);
     const input = JSON.stringify({op: 'start', grammar: phrases}) + '\n';
     const [ready, ...results] = run(['--test-pcm', pcm], input);
     assert.deepEqual(ready, {event: 'ready'}, key);
-    assert.equal(results.length, key === 'negative' ? 0 : 1, key);
+    assert.equal(results.length, negative ? 0 : 1, key);
     for (const event of results) {
       assert.equal(event.event, 'result', key);
       assert.ok(phrases.includes(event.text), key);
@@ -50,7 +51,7 @@ try {
       if (key === 'open') assert.equal(action.url, 'https://chat.deepseek.com/');
     }
   }
-  console.log('MOUSE685_VOICE_PCM_OK wake negative open activate voice');
+  console.log('MOUSE685_VOICE_PCM_OK wake negative mother open activate voice');
 } finally {
   fs.rmSync(temp, {recursive: true, force: true});
 }

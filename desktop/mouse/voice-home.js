@@ -98,7 +98,7 @@ globalThis.createMouseVoiceHome=({N,model:m,show,status})=>{
    activate:text('В выбранном чате ИИ с пустым полем ввода Mouse отправит «Я дома. Поздоровайся и спроси, чем помочь.» Права на управление Домом задаются отдельно.','If the selected AI chat has no draft, Mouse sends “Я дома. Поздоровайся и спроси, чем помочь.” Home access is managed separately.'),
    chat:text('Mouse приостановит распознавание и нажмёт кнопку голосового ввода в чате ИИ. Сервис сможет получать звук с микрофона.','Mouse pauses local recognition and presses the voice button in the AI chat. The service can then receive audio from your microphone.'),
    standby:text('Mouse снова ждёт фразу «Маус, я дома!». Чтобы выключить распознавание, скажите «Выключи микрофон» или нажмите квадрат в верхней панели.','Mouse goes back to waiting for the wake phrase. To stop recognition, say “Выключи микрофон” or press the square in the top bar.'),
-   more:text('Ещё команды — «Комната два», «Сверни Дом», «Разверни Дом», «Скопируй код», «Вставь».','Other commands include “Комната два”, “Сверни Дом”, “Разверни Дом”, “Скопируй код” and “Вставь”.'),
+   more:text('Ещё команды — «Комната два», «Сверни Дом», «Разверни Дом», «Скопируй код», «Вставь в поле».','Other commands include “Комната два”, “Сверни Дом”, “Разверни Дом”, “Скопируй код” and “Вставь в поле”.'),
    'name-label':text('Как к вам обращаться?','What should Mouse call you?'),
    save:text('Сохранить','Save'),
    profile:text('Имя для приветствия, даты и список приложений хранятся на этом Mac.','Your greeting name, dates and app list stay on this Mac.'),
@@ -241,6 +241,8 @@ globalThis.createMouseVoiceHome=({N,model:m,show,status})=>{
  N.onVoiceHome(next=>{
   if(m.privateMode)return;
   update(next);
+  // Let a new user try the wake phrase straight from Settings. Never discard edits.
+  if(next?.awakened&&dialog.open&&!dirty&&!title.value&&!when.value&&!alias.value&&!annual.checked)dialog.close();
   if(typeof next?.reminder==='string')status?.(next.reminder);
  });
  return{sync,open};

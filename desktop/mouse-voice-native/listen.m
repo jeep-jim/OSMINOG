@@ -58,7 +58,10 @@ static void createDecoder(NSArray *commands) {
     // Vosk otherwise drops just the unknown word, turning a multi-word
     // command into a different phrase. Ignore the entire phrase instead.
     NSMutableOrderedSet *phrases = [NSMutableOrderedSet orderedSet];
-    for (NSString *s in commands) {
+    // A grammar containing only valid commands forces sound-alikes to match.
+    // Give the recognizer common alternatives but never expose them to the parent.
+    NSArray *alternatives = [@"мама я дома|мам я дома|макс я дома|маша я дома|мышь я дома|масса я дома|малыш я дома|марс я дома|мау я дома|папа я дома|привет я дома|да я дома|майя я дома|сегодня я дома|завтра я дома|можно я дома|миша я дома|маш я дома|пап я дома|все я дома|уже я дома|мария я дома|машка я дома|наташа я дома|мася я дома|мус я дома|нас я дома|вас я дома|моя я дома|мы я дома|тоже я дома|наш я дома|муж я дома|ты я дома|саша я дома|опять я дома|наша я дома|мы у себя дома|майя дома|я дома|ты дома|можно я останусь дома|я не дома|а у себя дома|маус|привет|я дома уже|я дома один|свой голос|мой голос|твой голос|голосом|голосовое|класс|сегодня|включайся|не активируй ся|активируй|активируется|вставь сюда|не вставь|встань|не открывай|поставь|спасибо|нет|остановись|продолжи|отправь|это не команда|продолжай говорить|сколько сейчас времени|покажи что ты умеешь|не надо|выключи голос|не включай|активировать|остановить|сейчас|маус я дома открой|маус я дома открой вэ ка|повтори|покажи|подскажи|запусти|открой|пожалуйста|не запускать|не открывать|не хочу|давай|колос|волос" componentsSeparatedByString:@"|"];
+    for (NSString *s in [commands arrayByAddingObjectsFromArray:alternatives]) {
         if (![s isKindOfClass:NSString.class] || !s.length || s.length > 200) fail(@"grammar");
         if ([s isEqualToString:@"[unk]"]) continue;
         BOOL known = YES;
@@ -73,7 +76,9 @@ static void createDecoder(NSArray *commands) {
     if (!phrases.count) fail(@"grammar");
     // Vosk's grammar can still combine parts of different phrases.
     // Forward complete allow-listed commands only, never partial matches.
-    allowed = [NSSet setWithArray:phrases.array];
+    NSMutableSet *accepted = [NSMutableSet setWithArray:phrases.array];
+    [accepted intersectSet:[NSSet setWithArray:commands]];
+    allowed = [accepted copy];
     [phrases addObject:@"[unk]"];
     NSData *data = [NSJSONSerialization dataWithJSONObject:phrases.array options:0 error:NULL];
     NSString *grammar = [[NSString alloc] initWithData:data encoding:NSUTF8StringEncoding];
