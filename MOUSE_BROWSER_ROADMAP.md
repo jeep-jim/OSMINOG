@@ -1,6 +1,6 @@
 # Mouse — рабочая сводка
 
-**12.12 KRAT. [Mac70 по кнопке](docs/desktop/2026-12-12-mac70-panel.md)** 93215a07/48905355384 → 04256aec/48906533537. Сохранять 13-е окно, адрес, доступ в исходных пределах, чтение DeepSeek и снимки для веб-чатов. Проверено обновление с [69](docs/desktop/2026-12-11-mac69-live-home.md) дважды. Повторить в живом чате владельца. [Win65](docs/desktop/2026-12-12-win65-home-previews.md) 0f2996b8/48831444113 на проверке. Выпустить после проверки с Win56, сохранить Mac70 (blob 4b59b52b7448f56657eb99ba47cb34423817dbd0). Устройства владельца не проверены.
+**12.12 KRAT. [Mac71 по кнопке](docs/desktop/2026-12-12-mac71-actions.md)** 608d2890/48919326394 → 14847495/48920221482. Два перехода с [70](docs/desktop/2026-12-12-mac70-panel.md). Управление 1–60 мин, диалог ИИ до 30 отправок, микрофон отдельно. Проверить на Mac владельца звук и два чата. [Win65](docs/desktop/2026-12-12-win65-home-previews.md) 0f2996b8/48831444113 на проверке. Сохранить Mac71 blob 69190d09fb1f661cfde397951dfc766948f3709c.
 
 [Выпуск](docs/desktop/2026-12-11-link-capture.md) · [иконка](docs/desktop/2026-12-11-macos-system-icon.md) · [Как устроено](docs/desktop/2026-12-11-adblock-disclosure.md) в Mac68.
 
@@ -37,7 +37,7 @@ Mac/Android6.0.59, TV1.0.1. [Хеши, подписи, проверки и ис�
 - Экономика: 5 бесплатных/18 максимум, до одной дополнительной комнаты в день; earned/purchased/admin Сыр отдельно, idempotency/day cap; рейтинг earned. Покупка в обход дневного ограничения не решена. Billing/18 комнат пока не работают.
 - Метрики: показывать подтверждённые данные со свежестью; отсутствие — «—».
 
-Сайт 12.12 07:47: Mac70/Win56/Linux42, 27/27, GET Mac70 PASS. [Аудит](docs/website/2026-11-22-mouse-black-launch.md).
+Сайт 12.12 — Mac71/Win56/Linux42. [Аудит](docs/website/2026-11-22-mouse-black-launch.md).
 
 ## Постоянные правила
 
@@ -48,4 +48,3 @@ Mac/Android6.0.59, TV1.0.1. [Хеши, подписи, проверки и ис�
 Flash: encrypted signaling/STUN/direct RTC без TURN/file relay; 100000000000B на передачу, не облачная квота. Не все NAT/firewall соединяются; неизмеренную скорость не обещать. Mouse ID необязателен; пароль аккаунта не сохранять; vault локальный. Sync≤2MiB: layout/комнаты/обычные URL/закладки/вид, без файлов/captures/history/downloads/cookies/паролей/auth callbacks. Account profiles раздельные; logout — чистый гость; формы сохранять. Capture opt-in/default off, private/lock guards.
 
 Mac ad-hoc: нет Developer ID/notarization/Touch ID entitlement. Защиту ОС/sandbox не отключать. VIDAA-сайт/Store/CSP не возвращать. TV APK для Android/Google TV; DLNA для поддерживаемых прямых media URL. Совместимость с физическим Hisense не подтверждена. История и исходные FAILURE остаются в Git и адресных задачах.
-
