@@ -1,12 +1,14 @@
 # Mouse — рабочая сводка
 
+**13.12. [Mac85](docs/desktop/2026-12-13-mouse85-voice-home.md)** «Маус, я дома!» локально, микрофон по выбору. ad9189affc5391968026d0dd65e219480e2182cb/49021601403. Сборка, 84→85 и записи прошли. Проверить живую речь. Сохранить Mac84 до конца Win65/49017721561, затем выпустить Mac85 на сайте и через «Обновить».
+
 **13.12. Приоритет Win65.** [Сверка 4f034066](https://github.com/jeep-jim/OSMINOG-Releases/actions/runs/49011729717) → выпуск. До конца сверок сохранить каналы, включая Mac84. Linux после тестов Mac и Windows.
 
 13.12. [Голосовые](docs/desktop/2026-12-13-telegram-voice.md) Роли по беседам, голос у аватарок позже. Запись WebK и ответ проверены локально. Далее «Избранное» в Mouse, без отправки клиентам.
 
-**13.12. [Mac84](docs/desktop/2026-12-13-mouse84-ai-switches.md)** Свитчи и ПКМ, «Оркестрация», права. ae5909f5c833692935475f5368928f171288e8b8/49007158547 → 19e0a865491c1713a72884c2ca110ca80c733fc2/49008592015. 83→84 OK, сайт и кнопка. Тест DeepSeek открыт.
+[Mac84](docs/desktop/2026-12-13-mouse84-ai-switches.md) опубликован. Свитчи, ПКМ и права. Тест DeepSeek открыт.
 
-**12.12. [Перевод страниц](docs/desktop/2026-12-12-google-page-translation.md)** ПКМ, авто. Google запросил CAPTCHA. [Mac83 c3941f2c опубликован](https://github.com/jeep-jim/OSMINOG-Releases/actions/runs/48993646839). Установки [Win65 bc84f63d](https://github.com/jeep-jim/OSMINOG/actions/runs/48992136132). [Вход в ChatGPT](docs/desktop/2026-12-12-chatgpt-sign-in.md) и [автоответы](docs/desktop/2026-12-12-mac81-windows65-telegram.md).
+[Перевод страниц](docs/desktop/2026-12-12-google-page-translation.md) ПКМ, авто. Google запросил CAPTCHA. Mac83 опубликован. Установки [Win65 bc84f63d](https://github.com/jeep-jim/OSMINOG/actions/runs/48992136132). [Вход в ChatGPT](docs/desktop/2026-12-12-chatgpt-sign-in.md) и [автоответы](docs/desktop/2026-12-12-mac81-windows65-telegram.md).
 
 **12.12.** [Mac81](https://github.com/jeep-jim/OSMINOG-Releases/actions/runs/48976319024) · [отправка Mac80](docs/desktop/2026-12-12-mac80-telegram-send.md) · [диалоги Mac79](docs/desktop/2026-12-12-mac79-telegram.md).
 
@@ -34,7 +36,7 @@ Windows65: [Разбор](docs/desktop/2026-12-10-mouse665-publication-followup.
 
 ## Релиз60
 
-[Задача60](docs/desktop/2026-12-04-mouse660-port-removal-glass-ui.md): Mac/Android6.0.60, code660; fixture661. Source `9641b69d560d044e3833b3259818e9432f78d31a`, [база поиска/глазика — PR241](https://github.com/jeep-jim/OSMINOG/pull/241). Удалены desktop Порт/Android показ; TV/files-only Flash сохранены. Source21/подпись/сайт/профиль PASS CI/AVD; failures в задаче; физ. тест открыт.
+[Mac/Android60](docs/desktop/2026-12-04-mouse660-port-removal-glass-ui.md) Порт и показ удалены. TV и файлы Flash сохранены. Физический тест открыт.
 
 ## База59
 
@@ -50,8 +52,6 @@ Mac/Android59, TV1.0.1. [Проверки](docs/desktop/evidence/mouse659-final-
 - Новая вкладка: страна/категории/сайты; личные закладки/поиск сохранить.
 - Экономика: 5 free/18 max, +1 комната/день; earned/purchased/admin Сыр отдельно, idempotency/day cap, рейтинг earned. Покупка сверх cap не решена; billing/18 комнат не работают.
 - Метрики: факты/свежесть; нет данных — «—».
-
-[Mac84 сайт PASS](https://github.com/jeep-jim/OSMINOG-Releases/actions/runs/49008592015/job/150745279823); Win56/Linux42 OK; DNS.
 
 ## Правила
 
