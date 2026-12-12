@@ -509,7 +509,7 @@ test('Home conversation halts instead of forwarding a sensitive answer or loopin
  }
 });
 
-function homeSettings(t,{data={},get,set,configured=true,createProvider}={}){
+function homeSettings(t,{data={},get,set,configured=true,createProvider,accounts}={}){
  const f=fixture(),events=[],writes=[],powerMonitor=new EventEmitter();
  const win=Object.assign(new EventEmitter(),{isDestroyed:()=>false,
   webContents:Object.assign(new EventEmitter(),{isDestroyed:()=>false,send:(_,state)=>events.push(state)})});
@@ -517,7 +517,7 @@ function homeSettings(t,{data={},get,set,configured=true,createProvider}={}){
   set:async patch=>{writes.push(patch);await set?.(patch);Object.assign(data,patch);}};
  let handle;
  const electron={powerMonitor,ipcMain:{handle:(_,fn)=>{handle=fn;},removeHandler(){}}};
- const service=install({electron,win,browser:f.browser,store,webAvailable:true,apiAvailable:true,createProvider,
+ const service=install({electron,win,browser:f.browser,store,webAvailable:true,apiAvailable:true,createProvider,accounts,
   trusted:e=>assert.equal(e,win),available:()=>!f.busy,
   transport:configured?async(_,signal,access)=>{f.access=access;f.signal=signal;await new Promise(r=>signal.addEventListener('abort',r));}:undefined});
  t.after(()=>service.dispose());
@@ -677,4 +677,49 @@ test('session never spreads from arguments, titles, a different chat or a previo
   assert.equal(count,1);
   f.powerMonitor.emit('unlock-screen');await flushTalk();
  }
+});
+
+test('77 direct plan uses only declared OpenAI endpoints after a local login and a separate lease; never the web relay', async t=>{
+ const response=output=>new Response('data: '+JSON.stringify({type:'response.completed',response:{status:'completed',output}})+'\r\n\r\n',
+   {headers:{'Content-Type':'text/event-stream; charset=utf-8'}});
+ const calls=[],keys=[],secret='test-bearer-is-local';
+ const accounts={cancel(){},list:async()=>[{id:'profile-A',label:'test',connected:true}],
+  token:async id=>{keys.push(id);return secret;}};
+ const f=homeSettings(t,{accounts,configured:false});
+ const before=await f.call('available');assert.equal(before.configured,false);
+ const orig=global.fetch;
+ t.after(()=>{global.fetch=orig;});
+ global.fetch=async(url,opts)=>{
+  assert.equal(opts.headers.Authorization,'Bearer '+secret);assert.equal(opts.credentials,'omit');
+  assert.equal(opts.redirect,'error');calls.push(url);
+  if(calls.length===1)return Response.json({models:[{slug:'visible',display_name:'Plan',visibility:'list'},{slug:'hidden',visibility:'hide'}]});
+  const body=JSON.parse(opts.body);
+  assert.equal(body.stream,true);assert.equal(body.store,false);
+  assert.equal(opts.body.includes(secret),false);
+  assert.equal(body.model,'visible');assert.equal(body.tools[0].type,'namespace');
+  assert.equal(body.tools[0].name,'mouse');assert.equal(body.tools[0].tools.length,3);
+  assert.equal(body.input.some(x=>x.role==='system'),false);
+  if(calls.length===2)return response([{type:'function_call',namespace:'mouse',name:'list_windows',arguments:'{}',call_id:'req1'}]);
+  assert.equal(body.input.at(-1).type,'function_call_output');assert.match(body.input.at(-1).output,/example.org/);
+  assert.doesNotMatch(body.input.at(-1).output,/example.com/);
+  return response([{type:'message',role:'assistant',content:[{type:'output_text',text:'Открыто первое окно.'}]}]);
+ };
+ const auth={aiId:'ai',id:'profile-A'};
+ const input={...opts,provider:'chatgpt',account:auth.id,model:'visible'};
+ assert.equal(f.call('enableAPI',input).phase,'error');
+ assert.equal((await f.call('plan-accounts',auth)).accounts[0].id,auth.id);
+ assert.deepEqual(calls,[]);
+ assert.deepEqual((await f.call('plan-models',auth)).models,[{id:'visible',label:'Plan'}]);
+ assert.equal(f.call('enableAPI',{...input,account:'other'}).phase,'error');
+ assert.equal(f.call('enableAPI',{...input,model:'hidden'}).phase,'error');
+ assert.equal(f.call('enableAPI',input).phase,'connected');
+ assert.equal(calls.length,1);
+ assert.deepEqual(await f.call('askAPI',{aiId:'ai',text:'Назови окно'}),{answer:'Открыто первое окно.'});
+ assert.deepEqual(calls,['models','responses','responses'].map(path=>'https://api.openai.com/v1/'+path));
+ assert.deepEqual(keys,[auth.id,auth.id]);assert.equal(f.access,undefined);
+ assert.ok(!JSON.stringify(f.events).includes(secret));
+ f.powerMonitor.emit('lock-screen');
+ assert.equal(f.call('state').phase,'off');
+ assert.equal((await f.call('askAPI',{aiId:'ai',text:'test'})).answer,undefined);
+ assert.equal(calls.length,3);
 });

@@ -536,6 +536,39 @@ test('an ordinary profile can start from Settings without enrollment, automatic 
  }
 });
 
+test('77 web ChatGPT room preview needs explicit choice and insertion, never inherits single-window controls or follows rooms',async()=>{
+ const f=fixture({version:'6.0.77',configured:false,api:true,onCall(action){
+  if(action==='draft-list')return {windows:[
+   {id:'a',site:'a.test',roomId:'desk-1',placed:true},{id:'b',site:'b.test',roomId:'desk-1',placed:true},
+   {id:'out',site:'out.test',roomId:'desk-1',placed:false},{id:'other',site:'other.test',roomId:'desk-2',placed:true}
+  ]};
+  if(action==='draft-prepare')return {preview:'A + B',recipient:'chatgpt.com',truncated:true};
+  if(action==='draft-insert')return {inserted:true};
+ }});
+ f.model.homeAccessEnabled=true;f.model.state.followPanel=true;
+ assert.ok(f.ui.reveal());assert.equal(f.calls.length,0);
+ const $=f.$;
+ assert.match($('snapshot-toggle').textContent,/комнаты/);
+ $('snapshot-toggle').dispatch('click');await flush();
+ assert.equal($('inspect').disabled,true);
+ const room=$('source').children.find(o=>o.textContent.includes('Текущая комната'));
+ assert.match(room.textContent,/2$/);
+ $('allow').checked=true;$('source').value=room.value;$('source').dispatch('change');
+ assert.equal($('allow').checked,false);assert.equal($('allow').disabled,true);
+ assert.deepEqual(f.calls.map(c=>c.action),['draft-list']);
+ $('inspect').dispatch('click');await flush();
+ assert.deepEqual(f.calls.at(-1),{action:'draft-prepare',args:{aiId:'chat',receiver:initial,locale:'ru',
+  scope:'room',ids:['a','b'],roomId:'desk-1',control:false}});
+ assert.equal($('preview').value,'A + B');assert.match($('notice').textContent,/сокращена/);
+ $('insert').dispatch('click');await flush();
+ assert.equal($('act').hidden,true);assert.equal($('insert').hidden,true);
+ assert.deepEqual(f.calls.map(c=>c.action),['draft-list','draft-prepare','draft-insert']);
+ f.model.desktopId='desk-2';f.ui.sync();await flush();
+ assert.equal($('preview').value,'');assert.equal(f.calls.filter(c=>c.action==='draft-stop').length,1);
+ const enrolled=fixture({version:'6.0.77',configured:true,api:true});await flush();
+ enrolled.ui.reveal();
+ assert.equal(enrolled.$('switch').hidden,false);assert.equal(enrolled.$('snapshot').hidden,true);
+});
 async function homeControl76(){
  const f=fixture({version:'6.0.76',api:true,configured:true});
  await flush();f.$('toggle').dispatch('click');await flush();
@@ -657,4 +690,34 @@ test('76 API providers support timed session consent, but no stale opt-in crosse
  g.$('snapshot-toggle').dispatch('click');await flush();
  assert.equal(g.calls.at(-1).action,'draft-list');
  assert.equal('mode' in g.calls.at(-1).args,false);
+});
+
+test('77 Direct ChatGPT signs in separately, needs an explicit scope grant and returns to the original web chat',async()=>{
+ for(const configured of [false,true]){
+  const f=fixture({version:'6.0.77',configured,api:true,onCall:async(action,args)=>{
+   if(action==='plan-accounts')return {accounts:[]};
+   if(action==='plan-login')return {id:'local',accounts:[{id:'local',label:'ChatGPT A',connected:true}]};
+   if(action==='plan-models')return {models:[{id:'model',label:'Model'}]};
+   if(action==='enableAPI')return {phase:'connected',api:true,...args};
+  }});
+  f.model.homeAccessEnabled=true;await flush();
+  const $=f.$;
+  $('toggle').dispatch('click');await flush();
+  assert.equal($('plan-open').hidden,false);
+  $('plan-open').dispatch('click');await flush();
+  assert.equal($('api-key').hidden,true);assert.equal($('plan-grant').hidden,true);
+  assert.equal($('plan-login').hidden,false);assert.equal($('plan').hidden,false);
+  $('plan-login').dispatch('click');await flush();
+  assert.equal($('plan-grant').hidden,false);
+  assert.equal($('plan-switch').checked,false);assert.equal($('plan-switch').disabled,false);
+  assert.equal(f.calls.some(c=>c.action==='enable'||c.action==='enableAPI'),false);
+  $('plan-switch').checked=true;$('plan-switch').dispatch('change');await flush();
+  const last=f.calls.at(-1);assert.equal(last.action,'enableAPI');
+  assert.equal(last.args.account,'local');assert.equal(last.args.provider,'chatgpt');
+  assert.equal(last.args.model,'model');assert.equal(last.args.scope,'room');assert.equal(last.args.control,false);
+  assert.equal('key' in last.args,false);assert.equal($('api-chat').hidden,false);assert.equal($('switch').checked,true);
+  $('api-back').dispatch('click');await flush();
+  assert.equal(f.calls.at(-1).action,'disable');assert.equal($('api-chat').hidden,true);
+  assert.equal(f.tab.url,initial);
+ }
 });

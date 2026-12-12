@@ -1,6 +1,6 @@
 'use strict';
 
-// Native process only. These fixed endpoints use explicit provider API keys.
+// Native process only. The services table uses explicit API keys. The ChatGPT plan has a separate OAuth path.
 // No web-chat login, cookie jar, connector relay, storage or background calls.
 const SERVICES = Object.freeze({
   openai:   ['https://api.openai.com/v1/chat/completions', 'gpt-5.4-mini'],
@@ -150,13 +150,116 @@ function appendTools(messages,claude,calls,results) {
   }
 }
 
-function createProvider({provider,key,model='',folder='',control=false,sessionConsent=false,invoke,signal}={}) {
-  if(typeof provider!=='string'||!Object.hasOwn(SERVICES,provider)||typeof invoke!=='function')fail('Выберите сервис ИИ.');
-  if(typeof key!=='string'||!matches(key.trim(),/^[!-~]{8,1024}$/))fail('Введите ключ API выбранного сервиса.');
-  key=key.trim();
+// Sign in with ChatGPT for the free local Mac client. No polling, remote MCP,
+// shared usage pool, page cookies, cross-provider retry or session replay.
+const PLAN_API='https://api.openai.com/v1/';
+async function planFetch(path,token,signal,body){
+  const headers={Authorization:'Bearer '+token};
+  if(body)headers['Content-Type']='application/json';
+  const res=await fetch(PLAN_API+path,{method:body?'POST':'GET',headers,body,
+    signal,redirect:'error',credentials:'omit',cache:'no-store'});
+  if(res.ok&&!res.redirected)return res;
+  await res.body?.cancel().catch(()=>{});
+  if(res.status===429||res.status===402)fail('Достигнут лимит запросов. Проверьте расход в настройках ChatGPT.');
+  if(res.status===401)fail('Войдите в ChatGPT заново.');
+  if(res.status===403)fail('Проверьте доступ к тарифу и разрешения ChatGPT.');
+  fail('OpenAI отклонил запрос. Проверьте доступ к модели в ChatGPT.');
+}
+async function planModels(token,signal){
+  const res=await planFetch('models',token,AbortSignal.any([signal,AbortSignal.timeout(15000)]));
+  const reader=res.body.getReader(),buf=[];let size=0;
+  try{
+    for(;;){
+      const {done,value}=await reader.read();
+      if(done)break;
+      if((size+=value.byteLength)>8*1024*1024)fail();
+      buf.push(value);
+    }
+  }finally{await reader.cancel().catch(()=>{});}
+  const data=JSON.parse(Buffer.concat(buf).toString('utf8'));
+  const items=(Array.isArray(data.models)?data.models:[]).filter(row=>row?.visibility==='list'&&
+    matches(row.slug,/^[a-zA-Z0-9._-]{1,96}$/)).slice(0,100);
+  if(!items.length)fail('В этом аккаунте пока нет доступных моделей ChatGPT.');
+  return items.map(row=>({id:row.slug,label:typeof row.display_name==='string'?row.display_name.slice(0,96):row.slug}));
+}
+function planBody(messages,model,instructions,tools){
+  const input=[];
+  for(const msg of messages){
+    if(msg.role==='system')continue;
+    if(msg.role==='tool')input.push({type:'function_call_output',call_id:msg.tool_call_id,output:msg.content});
+    else if(msg.tool_calls)for(const fn of msg.tool_calls){
+      input.push({type:'function_call',call_id:fn.id,namespace:'mouse',name:fn.function.name,arguments:fn.function.arguments});
+    }else input.push({role:msg.role,content:msg.content});
+  }
+  return {model,instructions,input,store:false,stream:true,
+    tools:[{type:'namespace',name:'mouse',description:'Local tools for permitted Mouse windows.',
+      tools:tools.map(fn=>({type:'function',...fn.function,strict:true}))}]};
+}
+// Accept a turn only after response.completed. Never execute a partial or
+// interrupted function call. A tool response is supplied in this turn only.
+async function planTurn(requestBody,token,signal){
+  const body=JSON.stringify(requestBody);
+  if(Buffer.byteLength(body)>MAX_BYTES)fail('Слишком много данных. Уточните запрос.');
+  const res=await planFetch('responses',token,signal,body);
+  if(!/^text\/event-stream\b/i.test(res.headers.get('content-type')||'')){
+    await res.body?.cancel().catch(()=>{});fail();
+  }
+  const reader=res.body.getReader(),decoder=new TextDecoder('utf-8',{fatal:true});
+  let source='',size=0;
+  try{
+    for(;;){
+      signal.throwIfAborted();
+      const {done,value}=await reader.read();
+      if(!done&&(size+=value.byteLength)>4*1024*1024)fail('Слишком большой ответ ChatGPT.');
+      source+=done?decoder.decode()+'\n\n':decoder.decode(value,{stream:true});
+      let end;
+      while((end=/\r?\n\r?\n/.exec(source))){
+        const block=source.slice(0,end.index);
+        source=source.slice(end.index+end[0].length);
+        const data=block.split(/\r?\n/).filter(x=>x.startsWith('data:')).map(x=>x.slice(5).trimStart()).join('\n');
+        if(!data)continue;
+        if(data==='[DONE]')fail();
+        const event=JSON.parse(data);
+        if(['error','response.failed','response.incomplete','response.cancelled'].includes(event.type))fail('ChatGPT прервал ответ. Проверьте результат в окне.');
+        if(event.type!=='response.completed')continue;
+        const reply=event.response;
+        if(reply?.status!=='completed'||!Array.isArray(reply.output)||reply.output.length>48)fail();
+        const calls=[],parts=[];
+        for(const item of reply.output){
+          if(item.type==='reasoning')continue;
+          if(item.type==='message'&&item.role==='assistant'&&Array.isArray(item.content)){
+            for(const part of item.content){
+              if(part.type==='output_text'&&typeof part.text==='string')parts.push(part.text);
+              else if(part.type==='refusal'&&typeof part.refusal==='string')parts.push(part.refusal);
+              else fail();
+            }
+          }else if(item.type==='function_call'&&item.namespace==='mouse'&&
+              (item.status==null||item.status==='completed')&&typeof item.arguments==='string'&&item.arguments.length<=8192){
+            calls.push({id:item.call_id,name:item.name,args:JSON.parse(item.arguments)});
+          }else fail();
+        }
+        const text=parts.join('\n');
+        if(calls.length>MAX_BATCH||(!calls.length&&!text.trim())||text.length>MAX_ANSWER)fail();
+        signal.throwIfAborted();
+        return {text,calls};
+      }
+      if(done)fail();
+    }
+  }finally{await reader.cancel().catch(()=>{});}
+}
+
+function createProvider({provider,key,getToken,model='',folder='',control=false,sessionConsent=false,invoke,signal}={}) {
+  const plan=provider==='chatgpt';
+  if(plan){
+    if(typeof getToken!=='function'||!model||key)fail('Войдите в ChatGPT.');
+    key=null;
+  }
+  if((!plan&&(typeof provider!=='string'||!Object.hasOwn(SERVICES,provider)))||typeof invoke!=='function')fail('Выберите сервис ИИ.');
+  if(!plan&&(typeof key!=='string'||!matches(key.trim(),/^[!-~]{8,1024}$/)))fail('Введите ключ API выбранного сервиса.');
+  if(!plan)key=key.trim();
   if(typeof model!=='string'||!matches(model.trim(),/^[a-zA-Z0-9._-]{0,96}$/))fail('Проверьте имя модели.');
   if(provider==='alice'&&!matches(folder,/^[A-Za-z0-9_-]{3,128}$/))fail('Укажите идентификатор каталога Yandex Cloud.');
-  const [url,defaultModel]=SERVICES[provider];
+  const [url,defaultModel]=plan?[]:SERVICES[provider];
   model=model.trim()||defaultModel;
   const claude=provider==='claude';
   const headers={'Content-Type':'application/json'};
@@ -168,8 +271,8 @@ function createProvider({provider,key,model='',folder='',control=false,sessionCo
     headers['OpenAI-Project']=folder;
     headers['x-data-logging-enabled']='false';
     model='gpt://'+folder+'/'+model;
-  }else headers.Authorization='Bearer '+key;
-  if(model.includes(key))fail('Проверьте имя модели.');
+  }else if(!plan)headers.Authorization='Bearer '+key;
+  if(!plan&&model.includes(key))fail('Проверьте имя модели.');
   const tools=schemas(provider,control===true);
   const delegated=control===true&&sessionConsent===true;
   const instructions=SYSTEM+(delegated?
@@ -182,19 +285,24 @@ function createProvider({provider,key,model='',folder='',control=false,sessionCo
   if(signal?.aborted)clear();
 
   async function send(input) {
-    if(!key||signal?.aborted)fail('Доступ отключён.');
+    if((!key&&!plan)||signal?.aborted)fail('Доступ отключён.');
     if(busy)fail('Дождитесь ответа на предыдущий запрос.');
     if(typeof input!=='string'||!input.trim()||input.length>8000)fail('Введите вопрос до 8000 символов.');
     busy=true;
     const timer=AbortSignal.timeout(150000);
     const active=signal?AbortSignal.any([signal,timer]):timer;
-    const redact=text=>key?text.replaceAll(key,'[скрыто]'):'';
+    let credential='';
+    const redact=text=>plan?(credential?text.replaceAll(credential,'[скрыто]'):text):key?text.replaceAll(key,'[скрыто]'):'';
     const prompt=redact(input.trim());
     const messages=[...history.flat(),{role:'user',content:prompt}];
     if(!claude)messages.unshift({role:'system',content:instructions});
     const seen=new Set(), ready=new Set();
     let used=0, charsLeft=48000, stopped=false;
     try {
+      if(plan){
+        try{credential=await getToken(active);}catch{fail('Войдите в ChatGPT заново и разрешите использование тарифа.');}
+        if(!matches(credential,/^[!-~]{8,32768}$/))fail();
+      }
       for(let round=0;round<MAX_ROUNDS;round++){
         active.throwIfAborted();
         const options=claude?{system:instructions,max_tokens:3000}
@@ -203,9 +311,11 @@ function createProvider({provider,key,model='',folder='',control=false,sessionCo
           :provider==='alice'?{store:false,max_tokens:3000}:{max_tokens:4096};
         const body=JSON.stringify({model,tools,messages,...options});
         const timeout=AbortSignal.timeout(45000);
-        const response=await request(url,headers,body,AbortSignal.any([active,timeout]));
+        const callSignal=AbortSignal.any([active,plan?AbortSignal.timeout(120000):timeout]);
+        const response=plan?await planTurn(planBody(messages,model,instructions,tools),credential,callSignal)
+          :await request(url,headers,body,callSignal);
         active.throwIfAborted();
-        const {text,calls}=parseReply(response,provider);
+        const {text,calls}=plan?response:parseReply(response,provider);
         if(!calls.length){
           const answer=redact(text.trim());
           history.push([{role:'user',content:prompt},{role:'assistant',content:answer}]);
@@ -218,7 +328,7 @@ function createProvider({provider,key,model='',folder='',control=false,sessionCo
         const results=[];
         for(const {id,name,args,signature} of calls) {
           if(!matches(id,/^[a-zA-Z0-9_.:-]{1,160}$/)||seen.has(id)||!validArgs(name,args,control===true)||
-              [id,name,signature,...Object.values(args)].some(v=>v?.includes(key)))fail('Модель запросила недопустимую операцию.');
+              [id,name,signature,...Object.values(args)].some(v=>v?.includes(plan?credential:key)))fail('Модель запросила недопустимую операцию.');
           seen.add(id);
           // Only a separate, preceding model round may supply controls. Never
           // execute multiple actions from one response or reuse an old target.
@@ -248,8 +358,8 @@ function createProvider({provider,key,model='',folder='',control=false,sessionCo
       if(timer.aborted||error?.name==='TimeoutError')fail('Время ожидания истекло. Повторите запрос.');
       if(error instanceof PublicError)throw error;
       fail('Не удалось связаться с сервисом ИИ. Проверьте подключение.');
-    }finally{busy=false;}
+    }finally{credential='';busy=false;}
   }
   return Object.freeze({send});
 }
-module.exports={createProvider,PublicError};
+module.exports={createProvider,PublicError,planModels};

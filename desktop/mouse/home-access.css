@@ -321,3 +321,26 @@
 }
 #home-access #home-access-setup[hidden],#home-access #home-access-snapshot[hidden],
 #home-access #home-access-api-open[hidden],#home-access #home-access-options[hidden]{display:none}
+#home-access #home-access-plan-open,#home-access #home-access-plan-login {
+  flex:none; width:min(100% - 24px,330px); min-height:34px;
+  margin:5px auto 2px; border-radius:18px; color:var(--bg,white); background:var(--text);
+  cursor:pointer; font-size:13px; font-weight:550;
+}
+#home-access #home-access-plan-login {width:100%;background:#111;color:white;border:1px solid #8887;}
+#home-access #home-access-plan {display:grid;gap:7px;min-width:0}
+#home-access #home-access-plan-grant {
+  justify-content:space-between; border-top:1px solid var(--line);
+  margin-top:10px; padding:10px 0; font-weight:600;
+}
+#home-access #home-access-plan-switch {
+  appearance:none; flex:none; width:32px;height:19px;padding:2px;margin:0;border-radius:12px;
+  background:var(--muted);cursor:pointer;
+}
+#home-access #home-access-plan-switch::before {content:"";display:block;width:15px;height:15px;border-radius:50%;background:white;}
+#home-access #home-access-plan-switch:checked {background:var(--access-green)}
+#home-access #home-access-plan-switch:checked::before {transform:translateX(13px)}
+#home-access #home-access-plan-switch:disabled {opacity:.45}
+#home-access :is(#home-access-plan-usage,#home-access-plan-logout) {
+  background:none; color:var(--accent); padding:4px 0; flex:none; cursor:pointer;
+}
+#home-access :is(#home-access-plan,#home-access-plan-grant,#home-access-provider-wrap,#home-access-plan-models,#home-access-plan-saved,#home-access-plan-open,#home-access-plan-login,#home-access-plan-logout,#home-access-plan-usage)[hidden]{display:none}

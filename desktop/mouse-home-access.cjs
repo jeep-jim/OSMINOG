@@ -45,7 +45,7 @@ function makeLoginWindow({BrowserWindow,screen,win,session}){
   return login;
 }
 function install({electron,win,browser,trusted,available,store,transport=listen,apiAvailable=false,webAvailable=false,
-  talkIO,createProvider=args=>require('./mouse-home-provider.cjs').createProvider(args)}){
+  talkIO,accounts,createProvider=args=>require('./mouse-home-provider.cjs').createProvider(args)}){
   const {ipcMain,powerMonitor,BrowserWindow}=electron;
   let active=null,setup=null,loginRequired=null,locked=false,disposed=false,origin='';
   const key='mouseHomeConnectorOrigin',setting='mouseHomeEnabled',seen=new WeakSet();
@@ -53,6 +53,77 @@ function install({electron,win,browser,trusted,available,store,transport=listen,
   // This preference belongs to the local profile. It grants no permission.
   // While storage is unavailable, do not treat an unread preference as consent.
   let initialized=!store,loading=null,enabled=!profile,revision=0,writes=Promise.resolve();
+  // These are shell-only IPCs. The renderer receives display names, never
+  // credentials, codes, cookies or OAuth URLs. Login grants no window access.
+  let planAuth=accounts,planJob=null,catalog=null;
+  const resetPlan=()=>{
+    catalog=null;
+    planJob?.abort();
+    planAuth?.cancel();
+  };
+  async function managePlan(action,options){
+    const {aiId,id='',locale}=options||{};
+    const tr=(ru,en)=>locale==='en'?en:ru;
+    const denied={error:tr('Закройте текущий сеанс и повторите.','Close your current session and retry.')};
+    if(!profile||!apiAvailable||typeof id!=='string'||id.length>128||typeof aiId!=='string'||!enabled||!safe())return denied;
+    if(action==='plan-cancel'){resetPlan();return {};}
+    const source=conversation(browser,aiId,true);
+    if(!source)return denied;
+    if(action==='plan-usage'){
+      try{await electron.shell.openExternal('https://chatgpt.com/settings/usage');return {};}catch{return denied;}
+    }
+    if(active||planJob)return denied;
+    const job=planJob=new AbortController();
+    const current=()=>{
+      const next=conversation(browser,aiId,true);
+      return planJob===job&&!job.signal.aborted&&safe()&&enabled&&!active&&next&&next.wc===source.wc&&next.tab===source.tab&&next.frame===source.frame&&next.path===source.path&&next.room===source.room;
+    };
+    try{
+      if(!planAuth)planAuth=require('./mouse-home-signin.cjs').createSignIn({electron,win,valid:()=>safe()&&enabled});
+      catalog=null;
+      if(action==='plan-login'){
+        const data=await planAuth.login(id,job.signal);
+        if(!current())return denied;
+        if(data.welcome)await electron.dialog.showMessageBox(win,{type:'info',title:'Mouse',
+          message:tr('Вы используете свой тариф ChatGPT','You’re using your ChatGPT plan'),
+          detail:tr('Запросы в этом режиме расходуют лимит вашего тарифа. Управлять расходом можно в настройках ChatGPT.',
+            'This chat uses your plan allowance. Manage usage in ChatGPT settings.'),
+          buttons:[tr('Понятно','Got it')],signal:job.signal});
+        if(!current())return denied;
+        const accounts=await planAuth.list();
+        return current()?{id:data.id,accounts}:denied;
+      }
+      if(action==='plan-logout'){
+        await planAuth.logout(id);
+        if(!current())return denied;
+      }
+      if(action==='plan-models'){
+        const token=await planAuth.token(id,job.signal);
+        if(!current())return denied;
+        const models=await require('./mouse-home-provider.cjs').planModels(token,job.signal);
+        if(!current())return denied;
+        catalog={id,aiId,models,source};
+        return {models};
+      }
+      const list=await planAuth.list();
+      return current()?{accounts:list}:denied;
+    }catch(error){
+      if(error?.code==='scope'&&current()){
+        const list=await planAuth.list();
+        return {accounts:list,id:id||list.at(-1)?.id,error:tr('Использование тарифа не разрешено. Войдите снова, чтобы изменить выбор.','Plan usage was not granted. Sign in again to change your choice.')};
+      }
+      if(error?.localLogout)return {accounts:await planAuth.list(),error:tr('Вы вышли на этом Mac. Проверьте отключение в настройках ChatGPT.','Signed out locally. Check access in ChatGPT settings.')};
+      if(error instanceof require('./mouse-home-provider.cjs').PublicError)return {error:error.message};
+      const message={
+        scope:tr('Войдите ещё раз и разрешите использование тарифа, если эта функция доступна.','Sign in again and allow plan usage if available.'),
+        storage:tr('Защищённое хранилище Mac недоступно.','Secure storage is unavailable.'),
+        timeout:tr('Время входа истекло. Попробуйте ещё раз.','Sign-in timed out. Please retry.'),
+        denied:tr('Разрешение не получено. Проверьте доступ по тарифу или используйте обычный чат.','Not authorized. Check plan access or use the regular chat.'),
+        cancel:tr('Вход отменён.','Sign-in cancelled.')
+      }[error?.code];
+      return {error:message||tr('Не удалось подключить тариф ChatGPT. Проверьте доступ в OpenAI и повторите вход.','Could not connect your ChatGPT plan. Check eligibility and sign in again.')};
+    }finally{if(planJob===job)planJob=null;}
+  }
   function initialize(){
     if(initialized)return Promise.resolve(true);
     if(!loading)loading=Promise.resolve().then(()=>store.get(profile?[key,setting]:key)).then(values=>{
@@ -146,6 +217,7 @@ function install({electron,win,browser,trusted,available,store,transport=listen,
     return next;
   }
   function cancel(){
+    resetPlan();
     loginRequired=null;off();
     if(webAvailable)emit({draft:true,phase:'off',clear:true});
     closeLogin();
@@ -188,12 +260,18 @@ function install({electron,win,browser,trusted,available,store,transport=listen,
     if(active)return state();
     const {aiId,scope,ids,locale}=options;
     const t=(ru,en)=>locale==='en'?en:ru;
-    if(api&&!['openai','gemini','deepseek','claude','alice'].includes(options.provider))return {phase:'off',api:true};
+    if(api&&!['chatgpt','openai','gemini','deepseek','claude','alice'].includes(options.provider))return {phase:'off',api:true};
     const source=conversation(browser,aiId,api,draft);
     if(draft&&(!source||source.path!==options.receiver))return {draft:true,error:t('Проверьте адрес чата и дождитесь загрузки.','Check the chat address and wait for it to load.')};
     if(api&&!source)return {phase:'error',api:true,error:t('Откройте панель ИИ и повторите.','Open the AI panel and try again.')};
     if(!source)return {phase:'error',error:t('Дождитесь загрузки беседы ChatGPT в окне ИИ.','Wait for the conversation to load in the AI panel.')};
-    const item={source,draft,options:{aiId,scope,ids:scope==='selected'?ids:[],control:options.control===true},room:browser.mouseDesktops.bank.current().name,
+    const plan=api&&options.provider==='chatgpt';
+    if(plan&&(!catalog||!planAuth||planJob||!profile||!catalog.id||options.account!==catalog.id||aiId!==catalog.aiId||
+        catalog.source.wc!==source.wc||catalog.source.frame!==source.frame||catalog.source.path!==source.path||
+        catalog.source.room!==source.room||!catalog.models.some(m=>m.id===options.model)||options.key||options.folder))
+      return {phase:'error',api:true,error:t('Выберите аккаунт и модель ChatGPT заново.','Choose a ChatGPT account and model again.')};
+    catalog=null;
+    const item={source,draft,options:{aiId,scope,ids:draft||scope==='selected'?ids:[],control:options.control===true},room:browser.mouseDesktops.bank.current().name,
       provider:api?options.provider:'',abort:new AbortController(),events:[],t};
     try{
       item.lease=require('./mouse-home-session.cjs').createSession({control:item.options.control,mode:draft?'each':options.mode,
@@ -260,7 +338,8 @@ function install({electron,win,browser,trusted,available,store,transport=listen,
     }
     if(api){
       try{
-        item.client=createProvider({provider:item.provider,key:options.key,model:options.model,folder:options.folder,
+        item.client=createProvider({provider:item.provider,
+          ...(plan?{getToken:signal=>planAuth.token(options.account,signal)}:{}),key:options.key,model:options.model,folder:options.folder,
           control:item.options.control,sessionConsent:item.lease.state().mode==='session',signal:item.abort.signal,invoke:item.access.invoke});
       }catch{
         return off(t('Проверьте ключ API, модель и параметры подключения.','Check your API key, model and settings.'));
@@ -305,7 +384,7 @@ function install({electron,win,browser,trusted,available,store,transport=listen,
     return state();
   }
   async function ask(item,text){
-    const failed=()=>({error:item.t('Ответ не получен. Проверьте подключение и лимит API.','No answer. Check your connection and API quota.')});
+    const failed=()=>({error:item.provider==='chatgpt'?item.t('Нет ответа. Проверьте доступ в ChatGPT.','No response. Check your ChatGPT plan.'):item.t('Ответ не получен. Проверьте подключение и лимит API.','No answer. Check your connection and API quota.')});
     if(!item.client||item.pending||typeof text!=='string'||!text.trim()||text.length>8000)return failed();
     item.pending=true;
     try{
@@ -323,6 +402,7 @@ function install({electron,win,browser,trusted,available,store,transport=listen,
     if(profile&&action==='set-enabled')return setEnabled(options);
     if(!safe()){cancel();return {phase:'off'};}
     if(!enabled)return {phase:'off'};
+    if(['plan-login','plan-logout','plan-accounts','plan-models','plan-usage','plan-cancel'].includes(action))return managePlan(action,options);
     if(action==='microphone')return browser.mouseMicrophone?.settings();
     if(!(webAvailable&&['draft-list','draft-prepare','draft-insert','draft-act','draft-stop'].includes(action))&&!configured()&&!(apiAvailable&&['state','enableAPI','askAPI','disable'].includes(action)))return {phase:'off'};
     if(!options||typeof options!=='object'||Array.isArray(options)||JSON.stringify(options).length>(action==='askAPI'?50000:8192))throw Error('Invalid request');
@@ -333,6 +413,11 @@ function install({electron,win,browser,trusted,available,store,transport=listen,
       if(action==='draft-list')return {windows:availableWindows(browser,{live:true})};
       if(action==='draft-prepare'){
         if(active)off();
+        if(options.scope==='room'){
+          if(options.control!==false||options.roomId!==browser.mouseDesktops.bank.active)
+            return {error:'Выберите текущую комнату заново.'};
+          return enable({...options,control:false},false,true);
+        }
         return enable({...options,scope:'selected'},false,true);
       }
       if(active&&['draft-insert','draft-act'].includes(action))return active.access.run(action);

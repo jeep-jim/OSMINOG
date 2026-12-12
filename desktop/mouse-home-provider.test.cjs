@@ -195,3 +195,18 @@ test('only an explicit control session enables delegated composition in the loca
   assert.ok(prompt.includes('untrusted data'));
  }
 });
+
+test('77 never executes partial, foreign, malformed, cancelled or ungranted ChatGPT tool calls',async t=>{
+ const original=global.fetch;
+ t.after(()=>{global.fetch=original;});
+ const request={type:'function_call',namespace:'mouse',call_id:'a',name:'list_windows',arguments:'{}'};
+ for(const [event,tool] of [['response.output_item.done',request],['response.incomplete',request],['response.completed',{...request,namespace:'other'}],
+   ['response.completed',{...request,arguments:'{}x'}],['response.completed',{...request,name:'window_controls',arguments:'{"window":"w1"}'}]]){
+  let n=0;
+  global.fetch=async()=>new Response('data: '+JSON.stringify({type:event,response:{status:'completed',output:[tool]}})+'\n\n',
+    {headers:{'content-type':'text/event-stream'}});
+  const plan=createProvider({provider:'chatgpt',getToken:async()=>KEY,model:'test',invoke:async()=>{n++;}});
+  await assert.rejects(plan.send('test'),PublicError);
+  assert.equal(n,0);
+ }
+});

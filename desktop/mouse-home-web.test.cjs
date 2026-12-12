@@ -39,7 +39,7 @@ function fixture(url=gpt){
   dialog:{showMessageBox:async()=>{f.decisions++;return {response:Number(f.approved)};}}},
   win,browser,trusted:event=>assert.equal(event,win),available:()=>true,webAvailable:true,apiAvailable:true,
   transport:async(_,signal,access)=>{f.access=access;await new Promise(resolve=>signal.addEventListener('abort',resolve));}});
- return Object.assign(f,{ai,page,url,powerMonitor,service,request:(action,args={})=>handle(win,action,{aiId:'ai',receiver:url,ids:['deep'],...args}),
+ return Object.assign(f,{ai,page,url,powerMonitor,service,add,request:(action,args={})=>handle(win,action,{aiId:'ai',receiver:url,ids:['deep'],...args}),
   switchTo(id){bank.carryPanel(id,tabs());bank.select(id);},run:(name,args={})=>f.access.run({binding,name,args})});
 }
 for(const scope of ['room','home','selected'])test('active '+scope+' follows only the same receiver and preserves the originally allowed sources',async t=>{
@@ -109,6 +109,62 @@ test('no snapshots for login, credential, private, hidden, or changed documents'
   change(f);assert.ok(!(await f.request('draft-insert')).inserted);assert.equal(f.web.length,0);
  }
  assert.equal(parseProposal('{"mouse":"id","action":"click","target":"c1","extra":true}','id'),null);
+});
+function roomSelection(f,count){
+ const ids=['deep'];
+ for(let i=2;i<=count;i++){
+  const id='window-'+i;
+  f.add(id,'main','https://example.org/'+i);
+  f.bank.current().layout.slots['p'+i]=id;
+  ids.push(id);
+ }
+ return {scope:'room',roomId:f.room,ids,control:false};
+}
+test('room handoff previews up to 12 placed windows, marks truncation and inserts just once without actions',async t=>{
+ const f=fixture();t.after(()=>f.service.dispose());
+ const choice=roomSelection(f,12);
+ f.add('outside','main','https://outside.test/');
+ f.page.view.webContents.executeJavaScriptInIsolatedWorld=async()=>{
+  f.reads++;return {text:'A'.repeat(12000),truncated:false};
+ };
+ const draft=await f.request('draft-prepare',choice);
+ assert.equal(f.reads,12);assert.equal(f.web.length,0);assert.equal(f.access,undefined);
+ assert.ok(draft.preview.length<=12000);assert.equal(draft.truncated,true);
+ assert.match(draft.preview,/Текст сокращён/);assert.match(draft.preview,/window-12/);
+ assert.doesNotMatch(draft.preview,/outside|foreign|another\.test|mouse="/);
+ assert.equal((await f.request('draft-insert',choice)).inserted,true);
+ assert.ok((await f.request('draft-insert',choice)).error);
+ assert.ok((await f.request('draft-act',{...choice,control:true})).error);
+ assert.equal(f.web.length,1);assert.equal(f.writes,0);assert.equal(f.decisions,0);
+});
+test('the room selection cannot be widened, redirected or used for control, even with one source',async t=>{
+ for(const bad of [{control:true},{roomId:'elsewhere'},{ids:['foreign']},{ids:[]},{ids:['deep','deep']}]){
+  const f=fixture();t.after(()=>f.service.dispose());
+  assert.ok((await f.request('draft-prepare',{...roomSelection(f,1),...bad})).error);
+  assert.equal(f.reads,0);assert.equal(f.web.length,0);
+ }
+ for(const [url,count] of [[gpt,13],['https://chatgpt.com.evil.test/c/a',1],['https://chatgpt.com/settings',1]]){
+  const f=fixture(url);t.after(()=>f.service.dispose());
+  assert.ok((await f.request('draft-prepare',roomSelection(f,count))).error);
+  assert.equal(f.reads,0);
+ }
+});
+test('room read or insertion is cancelled on changed selection, room, source, chat or lock',async t=>{
+ for(const change of [f=>f.switchTo(f.dest),f=>f.powerMonitor.emit('lock-screen'),
+    f=>f.browser.tabs.get('window-2').navigationEpoch=1,f=>f.ai.view.webContents.getURL=()=>gpt+'-different',
+    f=>delete f.bank.current().layout.slots.p2,
+    f=>{f.add('new','main','https://extra.test/');f.bank.current().layout.slots.p3='new';}]){
+  const f=fixture();t.after(()=>f.service.dispose());
+  const choice=roomSelection(f,2);
+  assert.ok((await f.request('draft-prepare',choice)).preview);
+  change(f);assert.ok(!(await f.request('draft-insert',choice)).inserted);assert.equal(f.web.length,0);
+ }
+ const f=fixture('https://chatgpt.com/');t.after(()=>f.service.dispose());
+ const choice=roomSelection(f,1);
+ assert.ok((await f.request('draft-prepare',choice)).preview);
+ f.request('draft-stop');roomSelection(f,2);
+ assert.ok((await f.request('draft-prepare',choice)).error);
+ assert.equal(f.reads,1);assert.equal(f.web.length,0);
 });
 test('real isolated composer appends text without submission and rejects ambiguous or sensitive forms',
  {skip:!process.env.PLAYWRIGHT_EXECUTABLE},async t=>{
