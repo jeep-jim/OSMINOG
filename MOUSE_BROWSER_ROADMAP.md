@@ -45,7 +45,7 @@ Mac/Android6.0.59, TV1.0.1. [Хеши/подписи/проверки/failures](
 - Экономика: 5 free/18 max, +1 комната/день; earned/purchased/admin Сыр отдельно, idempotency/day cap, рейтинг earned. Покупка сверх cap не решена; billing/18 комнат не работают.
 - Метрики: факты/свежесть; нет данных — «—».
 
-Сайт 12.12 22:34 KRAT: Mac82/Win56/Linux42 PASS, 27/27; Mac82 полный GET/SHA256 по [аудиту](https://github.com/jeep-jim/OSMINOG-Releases/actions/runs/48990793299/job/150687607504), прямой GET наблюдения DNS-блокирован. [Журнал](docs/website/2026-11-22-mouse-black-launch.md).
+Сайт 12.12 до 22:59:37 KRAT: Mac83/Win56/Linux42 PASS, 27/27; Mac83 полный GET/SHA256 по [аудиту](https://github.com/jeep-jim/OSMINOG-Releases/actions/runs/48993646839/job/150696382964), прямой GET наблюдения DNS-блокирован. [Журнал](docs/website/2026-11-22-mouse-black-launch.md).
 
 ## Правила
 
