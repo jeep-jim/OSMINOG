@@ -1,6 +1,6 @@
 # Mouse — рабочая сводка
 
-**12.12 KRAT. [Mac73 по кнопке](docs/desktop/2026-12-12-mac73-live-home.md)** a6fba583/48928459543 → 17a68834/48929108933. [Дом 72](docs/desktop/2026-12-12-mac72-simple-home.md). Живой разговор по одному согласию, свитч «Без ограничения времени», исходные чаты при смене комнат. [Win65](docs/desktop/2026-12-12-win65-home-previews.md) 0f2996b8/48831444113 на проверке. Сохранить Mac73 blob 52546d4a375904d1727eed1b12449b4e7fcf2938.
+**12.12 KRAT. [Mac74 по кнопке](docs/desktop/2026-12-12-mac74-incognito.md)** 5a1b429d/48931485305 → 16128fce/48932290779. [Дом 73](docs/desktop/2026-12-12-mac73-live-home.md). Единая кнопка «К окнам», центрирование и выход по × в инкогнито. [Win65](docs/desktop/2026-12-12-win65-home-previews.md) 0f2996b8/48831444113 на проверке. Сохранить Mac74 blob d09994bcfdd5fad2f5561eed67efcd56319ff7fa.
 
 [Выпуск](docs/desktop/2026-12-11-link-capture.md) · [иконка](docs/desktop/2026-12-11-macos-system-icon.md) · [Как устроено](docs/desktop/2026-12-11-adblock-disclosure.md) в Mac68.
 
@@ -37,7 +37,7 @@ Mac/Android6.0.59, TV1.0.1. [Хеши, подписи, проверки и ис�
 - Экономика: 5 бесплатных/18 максимум, до одной дополнительной комнаты в день; earned/purchased/admin Сыр отдельно, idempotency/day cap; рейтинг earned. Покупка в обход дневного ограничения не решена. Billing/18 комнат пока не работают.
 - Метрики: показывать подтверждённые данные со свежестью; отсутствие — «—».
 
-Сайт 12.12 11:19 KRAT — Mac73/Win56/Linux42. [Проверка Mac и загрузки](https://github.com/jeep-jim/OSMINOG-Releases/actions/runs/48929108933/job/150489470312). [Аудит](docs/website/2026-11-22-mouse-black-launch.md).
+Сайт 12.12 — Mac74/Win56/Linux42. [Проверка Mac и загрузки](https://github.com/jeep-jim/OSMINOG-Releases/actions/runs/48932290779/job/150499895900). [Аудит](docs/website/2026-11-22-mouse-black-launch.md).
 
 ## Постоянные правила
 
