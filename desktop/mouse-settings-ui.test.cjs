@@ -497,6 +497,23 @@ test('Windows640 refuses the retired width, hidden or blocked switches and forei
  f.helpers.assertOverview(legacy,true,'darwin','6.0.64');f.helpers.assertOverview(legacy,true,'win32','6.0.56');legacy.adblock.bounds.width=42;assert.throws(()=>f.helpers.assertOverview(legacy,true,'darwin','6.0.64'));
 });
 
+test('Windows65 removal acceptance keeps every settings section including the scoped Home controls',async()=>{
+ const C=require('./mouse-637-agent-removal-contract.cjs'),owner={platform:'win32',version:'6.0.65'};
+ const f=fixture({home:{platform:owner.platform,enabled:false,change:async()=>assert.fail('Unexpected request')}});
+ await f.ui.open();
+ const sections=f.document.querySelectorAll('[data-settings-section]').map(card=>card.dataset.settingsSection);
+ const current={selectors:Object.fromEntries(C.SELECTORS.map(id=>[id,0])),preloadKeys:[],globals:[],modelKeys:[],
+  modes:['content','design','support','trader'],presetKeys:[],aiOptions:[...C.AI_CATALOG,'custom'],settingsSections:sections};
+ C.assertReadback(current,owner);
+ for(const invalid of [C.SETTINGS_SECTIONS,sections.slice(1),[...sections,'agent'],[...sections,'home-access'],[sections[1],sections[0],...sections.slice(2)]]){
+  assert.throws(()=>C.assertReadback({...current,settingsSections:invalid},owner),/Browser settings sections/);
+ }
+ for(const legacy of [{platform:'win32',version:'6.0.64'},{platform:'darwin',version:'6.0.65'}]){
+  assert.throws(()=>C.assertReadback(current,legacy),/Browser settings sections/);
+  C.assertReadback({...current,settingsSections:C.SETTINGS_SECTIONS},legacy);
+ }
+ assert.throws(()=>C.assertReadback({...current,preloadKeys:['agent']},owner),/Removed Agent runtime/);
+});
 test('Home connection follows ad blocking on Overview and Privacy and is searchable in both languages',async()=>{
  const f=fixture({home:{platform:'win32',enabled:true,change:async()=>assert.fail('Opening settings must not grant access')}});
  await f.ui.open();

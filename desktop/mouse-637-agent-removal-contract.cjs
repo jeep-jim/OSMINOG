@@ -22,12 +22,14 @@ function removalReadback(selectors){
   aiOptions:[...document.querySelectorAll('#ai-select option')].map(option=>option.value).filter(Boolean),
   settingsSections:[...document.querySelectorAll('#settings-dialog [data-settings-section]')].map(section=>section.dataset.settingsSection)};
 }
-function assertReadback(value){
+function assertReadback(value,{platform,version}={}){
  assert.deepEqual(Object.keys(value.selectors),SELECTORS);for(const [selector,count]of Object.entries(value.selectors))assert.equal(count,0,'Removed Agent control remains: '+selector);
  for(const field of ['preloadKeys','globals','modelKeys'])assert.deepEqual(value[field],[],'Removed Agent runtime remains: '+field);
  assert.deepEqual([...value.modes].sort(),['content','design','support','trader']);assert.equal(value.presetKeys.includes('agents'),false);
  assert.deepEqual(value.aiOptions.slice(0,AI_CATALOG.length),AI_CATALOG,'All canonical AI websites remain available');assert.equal(value.aiOptions.filter(url=>url==='custom').length,1,'The custom AI website action remains exactly once');assert.ok(value.aiOptions.every(url=>url==='custom'||website(url)),'AI chooser contains a removed internal service or invalid website');
- assert.deepEqual(value.settingsSections,SETTINGS_SECTIONS,'Browser settings sections remain available without Agent');
+ const expected=platform==='win32'&&version==='6.0.65'
+  ?[SETTINGS_SECTIONS[0],'home-access',...SETTINGS_SECTIONS.slice(1)]:SETTINGS_SECTIONS;
+ assert.deepEqual(value.settingsSections,expected,'Browser settings sections remain available without Agent');
 }
 function assertPackage(value){
  assert.deepEqual(value.paths.map(row=>[row.root,row.path]),[...APP_PATHS.map(name=>['app',name]),...RESOURCE_PATHS.map(name=>['resources',name])]);

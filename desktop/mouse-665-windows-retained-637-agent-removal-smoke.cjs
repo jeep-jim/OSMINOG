@@ -31,7 +31,7 @@ module.exports=async function verifyAgentRemoval(ctx,{fixture,click,screenCaptur
   for(const theme of ['light','dark']){
    await selectTheme(theme);
    await click('#settings-button');await fixture.until(()=>fixture.js('MouseTest.settingsUI.isOpen()'),'637 removal browser settings');
-   const read=await fixture.js(`(${removalReadback.toString()})(${JSON.stringify(SELECTORS)})`);assertReadback(read);
+   const read=await fixture.js(`(${removalReadback.toString()})(${JSON.stringify(SELECTORS)})`);assertReadback(read,facts);
    const native=records.map(fixture.nativeState);assert.ok(native.every(row=>row.visible&&row.cachedVisible&&row.parentVisible&&row.attached));
    const capture=await screenCapture('mouse-637-agent-removed-'+theme+'.png','agent removed '+theme);facts.themes.push({...read,native,capture:capture.filename});facts.captures.push(capture.filename);
    await click('#settings-dialog [data-close-dialog]');await fixture.until(()=>fixture.js('!MouseTest.settingsUI.isOpen()'),'637 removal settings closes');
