@@ -124,7 +124,8 @@ test('expansion returns to the saved room and preserves Windows native pane full
  N.platform='win32';m.classicTabId='';calls.length=0;
  await toggle('p2');m.focusPane='p2';await toggle('p2');
  m.focusPane='';m.classicTabId='page';await toggle('p0');
- assert.deepEqual(calls,['native','native','grid']);
+ assert.deepEqual(calls,['native','native','native']);
+ assert.equal(m.classicTabId,'page','Native fullscreen retains the active single tab');
 });
 
 test('private start centres its artwork, text and every favourites row on search in wide and narrow panes',
