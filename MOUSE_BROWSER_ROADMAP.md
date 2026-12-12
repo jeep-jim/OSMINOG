@@ -49,7 +49,7 @@ Mac/Android59, TV1.0.1. [Проверки](docs/desktop/evidence/mouse659-final-
 - Экономика: 5 free/18 max, +1 комната/день; earned/purchased/admin Сыр отдельно, idempotency/day cap, рейтинг earned. Покупка сверх cap не решена; billing/18 комнат не работают.
 - Метрики: факты/свежесть; нет данных — «—».
 
-[Mac83 проверка сайта](https://github.com/jeep-jim/OSMINOG-Releases/actions/runs/48993646839/job/150696382964).
+[Mac84 сайт PASS](https://github.com/jeep-jim/OSMINOG-Releases/actions/runs/49008592015/job/150745279823); Win56/Linux42 OK; DNS.
 
 ## Правила
 
