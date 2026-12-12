@@ -102,7 +102,11 @@ function pageControls(op) {
     if (rect.bottom<=0 || rect.right<=0 || rect.top>=innerHeight || rect.left>=innerWidth || !visible(node)) return null;
     // No form value or edit buffer, no aria-labelledby lookup into other nodes.
     const text=edit ? '' : captionText(node);
-    const caption=(text || meta[0] || meta[1] || meta[2] || (edit?'Поле ввода':'')).replace(/\s+/g,' ').trim();
+    // K keeps the voice, edit, schedule and send glyphs in the same button.
+    // Name only the actual send state. Never infer it from a child icon.
+    const mode=telegram&&!edit&&sendMode(node);
+    if(mode==='blocked')return null;
+    const caption=(mode==='send'?'Отправить':text || meta[0] || meta[1] || meta[2] || (edit?'Поле ввода':'')).replace(/\s+/g,' ').trim();
     if (!caption || caption.length>320 || protectedField.test(caption+' '+text)) return null;
     return {kind:edit?'type':'click',caption,href:link?.href || '',tag,fieldType:node.type || '',formAction:form?.action||''};
   }
@@ -112,6 +116,28 @@ function pageControls(op) {
   const notification=/^(?:Telegram Web(?: [AK])?|\d+ (?:уведомлени(?:е|я|й)|notifications?))$/iu;
   const compose='.input-message-input[contenteditable],#editable-message-text,[data-testid="message-input"][contenteditable]';
   const heading='.topbar .user-title,[data-testid="chat-header-info"] .title';
+  const composer='.chat-input-container,.chat-input,.Composer,.middle-column-footer';
+  const mainButton='.btn-send,[data-testid="composer-main-button"],.Composer .main-button';
+  function sendMode(n) {
+    const button=n.closest(mainButton);
+    if(!button)return '';
+    if(button!==n||!n.matches('button,[role=button]')||!n.matches('.send')||
+       n.matches('.record,.recording,.voice-recording,.edit,.schedule,.stop,.forward,.not-ready,.paid,.has-paid-stars,.is-applying-ai-send-style,.has-ai-send-style')||
+       n.closest('.is-recording,.is-ai-rewriting,.is-ephemeral-composer')||
+       n.querySelector('.ai-rewrite-comet')||n.parentElement?.querySelector('.btn-send-stars-badge--active'))return 'blocked';
+    const label=(n.getAttribute('aria-label')||n.title||'').trim();
+    if(label&&!/^(?:отправить(?: сообщение)?|send(?: message)?)(?:\s*\([^()]{1,30}\))?$/iu.test(label))return 'blocked';
+    if(n.matches('.btn-send'))return /^\/k\/?$/.test(location.pathname)&&!n.matches('.record-video')?'send':'blocked';
+    return /^\/a\/?$/.test(location.pathname)&&n.matches('.Composer [data-testid="composer-main-button"].main-button')?'send':'blocked';
+  }
+  function onlySend(pin,node) {
+    if(!pin||!pin.box.contains(node)||node.closest('a,form,[role=link]'))return false;
+    const buttons=[...pin.box.querySelectorAll('button,[role=button]')].filter(n=>{
+      if(!visible(n)||n.closest(blocked)||n.matches(':disabled'))return false;
+      return n.matches(mainButton)||/^(?:отправить|send)$/iu.test((n.getAttribute('aria-label')||n.title||n.textContent).trim());
+    });
+    return buttons.length===1&&buttons[0]===node&&sendMode(node)==='send';
+  }
   function chat() {
     if (!telegram || !/^#(?:@[\w]+|-?\d+)(?:_\d+)?$/.test(location.hash)) return null;
     const shown=q=>[...document.querySelectorAll(q)].filter(n=>!n.closest(blocked) &&
@@ -121,14 +147,16 @@ function pageControls(op) {
     const input=editors[0], title=titles[0], peer=title?.querySelector('.peer-title');
     const id=input.dataset.peerId, to=peer?.dataset.peerId;
     if ((!id && !title?.innerText?.trim()) || (id && to && id!==to)) return null;
-    const box=input.closest('.chat-input,.Composer,.middle-column-footer') || input.parentElement;
+    const box=input.closest('.chat-input-container')||input.closest(composer);
+    if(!box||input.closest('.is-helper-active,.is-recording,.is-ai-rewriting,.with-embedded')||
+       box.querySelector('.reply-wrapper.active,.is-recording,.btn-send-stars-badge--active'))return null;
     return {input,title,box,identity:JSON.stringify([id,to,peer?.dataset.threadId,title?.innerText])};
   }
   const same=(a,b)=>!!a && !!b && a.input===b.input && a.title===b.title && a.box===b.box && a.identity===b.identity;
   // Only the isolated world compares a Telegram draft. Never return a field
   // value, a peer ID, the URL fragment or other private content to the client.
   function matchesDraft({input,box},text) {
-    if (input.querySelector('video,audio,canvas,iframe,object,svg,[data-document-id]')) return false;
+    if (input.querySelector('video,audio,canvas,iframe,object,svg,[data-document-id],a,pre,blockquote,[hidden],[aria-hidden=true],[inert]')) return false;
     if ([...box.querySelectorAll('input[type=file]')].some(n=>n.files?.length)) return false;
     let value='', count=0;
     function walk(n) {
@@ -152,7 +180,8 @@ function pageControls(op) {
   const key='__mouseMacControls';
   if (op.command==='list') {
     const state={token:op.token,doc:document,url:location.href,title:document.title,pin:chat(),nodes:[]};
-    if (telegram && !prepared(state.pin)) globalThis[draftKey]?.clear();
+    const bound=telegram&&prepared(state.pin);
+    if (telegram && !bound) globalThis[draftKey]?.clear();
     globalThis[key]=state;
     const rows=[], candidates=document.querySelectorAll(selectors);
     for (let i=0;i<Math.min(candidates.length,4000)&&rows.length<100;i++) {
@@ -160,11 +189,15 @@ function pageControls(op) {
       const node=candidates[i], item=describe(node);
       if (!item) continue;
       const editor=telegram && item.kind==='type' && node.matches(compose);
-      const send=telegram && item.kind==='click' && (node.matches('.btn-send.send') || /^(?:отправить|send)$/iu.test(item.caption));
+      const send=telegram && item.kind==='click' && (node.matches(mainButton) || /^(?:отправить|send)$/iu.test(item.caption));
       if (editor && (node!==state.pin?.input || !matchesDraft(state.pin,''))) continue;
-      if (send && (!prepared(state.pin) || !state.pin.box.contains(node))) continue;
+      if (send && (!bound || !onlySend(state.pin,node))) continue;
       state.nodes.push({ref:new WeakRef(node),signature:JSON.stringify(item),editor,send});
       rows.push(item);
+    }
+    // Diagnostic contains no draft, URL, chat name or peer ID.
+    if(telegram&&op.draftId&&!state.nodes.some(n=>n.send)){
+      rows.push({kind:'telegram-status',reason:!state.pin?'chat':!bound?'draft':'button'});
     }
     return rows;
   }
@@ -178,7 +211,7 @@ function pageControls(op) {
     if (op.index===-1) return true;
     if (!entry) return false;
     if (entry.editor && !matchesDraft(state.pin,'')) return false;
-    if (entry.send && (!prepared(state.pin) || !state.pin.box.contains(node))) return false;
+    if (entry.send && (!prepared(state.pin) || !onlySend(state.pin,node))) return false;
     const item=describe(node);
     return !!item && item.kind===op.action && JSON.stringify(item)===entry.signature;
   };
@@ -222,14 +255,34 @@ function pageControls(op) {
   const ok=document.execCommand('insertText',false,op.value)===true;
   if (ok && entry.editor && op.newDraftId && state.url===location.href && same(state.pin,chat())) {
     globalThis[draftKey]?.clear();
+    // Web K's Tiptap editor consumes the native input and commits it with
+    // one synthetic input in a microtask. This is still the original edit.
+    // Observe beforeinput at document capture, ahead of Telegram's listeners.
+    // Never rebind to a field or text discovered later, even if it looks equal.
+    let committing=/^\/k\/?$/.test(location.pathname)&&node.matches('.input-message-input[data-chat-input-editor="tiptap"]');
+    const changed=event=>{
+      if(event.target!==node&&!node.contains(event.target))return;
+      if(committing&&event.target===node&&event.type==='input'&&!event.isTrusted&&
+         event.bubbles&&event.cancelable&&!(event instanceof InputEvent)&&
+         state.url===location.href&&same(state.pin,chat())&&matchesDraft(state.pin,op.value)){
+        committing=false;
+        return;
+      }
+      clear();
+    };
     const clear=()=>{
-      node.removeEventListener('input',clear,true);
+      document.removeEventListener('beforeinput',changed,true);
+      document.removeEventListener('input',changed,true);
       window.removeEventListener('pagehide',clear);
-      delete globalThis[draftKey];
+      window.removeEventListener('hashchange',clear);
+      if(globalThis[draftKey]?.clear===clear)delete globalThis[draftKey];
     };
     globalThis[draftKey]={id:op.newDraftId,pin:state.pin,url:state.url,clear};
-    node.addEventListener('input',clear,true);
+    if(committing)setTimeout(()=>{committing=false;},0);
+    document.addEventListener('beforeinput',changed,true);
+    document.addEventListener('input',changed,true);
     window.addEventListener('pagehide',clear);
+    window.addEventListener('hashchange',clear);
   }
   return ok;
 }
@@ -294,6 +347,13 @@ function createControls({resolve,approve,extras}) {
       const lines=[];
       for (const [index,item] of rows.entries()) {
         const {kind,caption,href,formAction}=item;
+        if(kind==='telegram-status'&&row.site==='web.telegram.org'&&draft){
+          const reason=item.reason==='chat'?'Не удалось подтвердить чат или редактор.':
+            item.reason==='draft'?'Черновик изменён или больше не связан с этим чатом.':
+            'Черновик совпадает, однозначной кнопки отправки нет.';
+          lines.push('Mouse · Telegram · '+reason+' Отправка недоступна.');
+          continue;
+        }
         if(extras?.reserved?.(wc,kind,caption))continue;
         if (!['click','type'].includes(kind) || PROTECTED.test(caption) || SECRET.test(caption) ||
             (href && !safeURL(href)) || (formAction && !safeURL(formAction))) continue;

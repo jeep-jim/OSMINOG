@@ -257,3 +257,145 @@ test('Telegram notification changes preserve only the exact chat, target and loc
       assert.deepEqual(a.state.runs,[]);
     }
   });
+
+
+test('Mac79 Telegram preserves a single Tiptap commit and binds send to the exact composer and draft',
+  {skip:!process.env.PLAYWRIGHT_EXECUTABLE},async t=>{
+    const {chromium}=require(process.env.PLAYWRIGHT_MODULE||'playwright');
+    const host=await chromium.launch({executablePath:process.env.PLAYWRIGHT_EXECUTABLE,headless:true});
+    t.after(()=>host.close());
+    const page=await host.newPage();
+    const cdp=await page.context().newCDPSession(page);
+    const telegram='https://web.telegram.org/k/#@local_fixture';
+    // Intercept the entire page, including subresources. No live Telegram account.
+    await page.route('**/*',r=>r.fulfill({contentType:'text/html',body:'<!doctype html>'}));
+    const draft='Тест машины 😄';
+    const sendIds=rows=>rows.split('\n').filter(s=>/ · click · .*?(?:Отправить|Send)/iu.test(s)).map(s=>s.split(' ')[0]);
+    async function open({url=telegram,sibling=false,role=false,named=false,preexisting=false,commit=false,variantA=false}={}){
+      await page.goto('about:blank');
+      await page.goto(url);
+      const glyph=role?'<span class="tgico">\ue900</span>':'<span><svg width="20" height="20"><path d="M1 1L19 10L1 19Z"/></svg></span>';
+      const tag=role?'div':'button';
+      const button=variantA?'<button type="button" class="main-button send" data-testid="composer-main-button" aria-label="Send (Enter)">Go</button>':`<${tag} role="button" class="btn-send send" ${named?'aria-label="Отправить"':''}>${glyph}</${tag}>`;
+      await page.setContent(`<!doctype html><title>Telegram Web</title>
+        <style>.input-message-input{min-height:40px}.btn-send{width:48px;height:48px;display:inline-block}</style>
+        <div class="topbar"><div class="user-title"><span class="peer-title" data-peer-id="72">Fixture Peer</span></div></div>
+        <div class="${variantA?'Composer':'chat-input-container'}"><div class="chat-input">
+          <div ${variantA?'id="editable-message-text" data-testid="message-input"':''} ${commit?'data-chat-input-editor="tiptap"':''} class="input-message-input" contenteditable="true" data-peer-id="72" aria-label="Message">${preexisting?draft:''}</div>
+          <input type="file" hidden>
+          ${sibling?'':button}
+        </div>${sibling?button:''}</div>
+        <script>window.taps=0;window.enters=0;window.echoes=0;
+          // Simulate the editor's commit in the next microtask. As in Web K,
+          // the first input is intercepted and a synthetic update follows.
+          const input=document.querySelector('[contenteditable]');
+          if(input.dataset.chatInputEditor==='tiptap'){
+            const send=document.querySelector('.btn-send');
+            send.className='btn-send record';
+            send.setAttribute('aria-label','Отправка голосовых');
+            input.addEventListener('input',e=>{
+              if(!e.isTrusted)return;
+              e.stopImmediatePropagation();
+              queueMicrotask(()=>{
+                send.className='btn-send send';
+                send.setAttribute('aria-label','Отправить');
+                const p=document.createElement('p');
+                p.textContent=input.textContent;
+                const end=document.createElement('p');
+                end.innerHTML='<br class="ProseMirror-trailingBreak">';
+                input.replaceChildren(p,end);
+                window.echoes++;
+                input.dispatchEvent(new Event('input',{bubbles:true,cancelable:true}));
+              });
+            },true);
+          }
+          document.addEventListener('click',e=>{if(e.target.closest('.btn-send,.main-button'))window.taps++;});
+          document.addEventListener('keydown',e=>{if(e.key==='Enter')window.enters++;});
+        </script>`);
+      const {frameTree}=await cdp.send('Page.getFrameTree');
+      const {executionContextId}=await cdp.send('Page.createIsolatedWorld',{frameId:frameTree.frame.id,worldName:'telegram-icons'});
+      const f=fixture();
+      f.row.site=new URL(url).hostname;f.state.url=url;
+      f.wc.executeJavaScriptInIsolatedWorld=async (world,[{code}])=>{
+        assert.equal(world,1488);
+        const r=await cdp.send('Runtime.evaluate',{expression:code,contextId:executionContextId,returnByValue:true});
+        assert.equal(r.exceptionDetails,undefined);
+        return r.result.value;
+      };
+      const before=await f.list();
+      assert.deepEqual(sendIds(before),[]);
+      assert.doesNotMatch(before,/Тест машины|Fixture Peer|local_fixture/);
+      if(preexisting){assert.doesNotMatch(before,/ · type · /);return f;}
+      const field=before.match(/^(c\d+) · type · /m);
+      assert.ok(field,before);
+      await f.act({action:'type',target:field[1],value:draft});
+      assert.equal(await page.locator('[contenteditable]').textContent(),draft);
+      return f;
+    }
+    async function sendTarget(f){
+      const rows=await f.list(),ids=sendIds(rows);
+      assert.doesNotMatch(rows,/Тест машины|Fixture Peer|local_fixture/);
+      assert.equal(ids.length,1,rows);
+      return ids[0];
+    }
+    // Check the same turn, a later identical echo, real edits, toggled AI
+    // rewrite and recording, including failures during native approval.
+    const active=await open({commit:true});
+    assert.equal(await page.evaluate(()=>window.echoes),1);
+    const commitButton=await sendTarget(active);
+    await active.act({action:'click',target:commitButton});
+    assert.deepEqual(await page.evaluate(()=>[window.taps,window.enters]),[1,0]);
+    for(const kind of ['beforeinput','input','record','ai','paid','helper','rewrite']){
+      const f=await open({commit:true}),target=await sendTarget(f);
+      f.state.during=()=>page.evaluate(kind=>{
+        const box=document.querySelector('.chat-input'),input=box.querySelector('[contenteditable]');
+        if(kind==='record')box.classList.add('is-recording');
+        else if(kind==='ai')box.querySelector('.btn-send').classList.add('has-ai-send-style');
+        else if(kind==='paid')box.insertAdjacentHTML('beforeend','<div class="btn-send-stars-badge--active"></div>');
+        else if(kind==='helper')box.classList.add('is-helper-active');
+        else if(kind==='rewrite')input.querySelector('p').textContent='changed';
+        else input.dispatchEvent(new Event(kind,{bubbles:true,cancelable:true}));
+      },kind);
+      await assert.rejects(f.act({action:'click',target}),ControlError,kind);
+      assert.equal(await page.evaluate(()=>window.taps),0);
+    }
+    const a=await open({url:'https://web.telegram.org/a/#1234',variantA:true});
+    await a.act({action:'click',target:await sendTarget(a)});
+    assert.deepEqual(await page.evaluate(()=>[window.taps,window.enters]),[1,0]);
+    await open({preexisting:true});
+    for(const args of [{named:true},{},{sibling:true},{role:true}]){
+      const f=await open(args);
+      if(args.role)await page.evaluate(()=>{
+        const img=document.createElement('img');
+        img.className='emoji';img.alt='😄';
+        document.querySelector('[contenteditable]').replaceChildren('Тест машины\u00a0',img);
+      });
+      const target=await sendTarget(f);
+      f.state.during=()=>page.evaluate(()=>{document.title='1 уведомление';});
+      await f.act({action:'click',target});
+      await assert.rejects(f.act({action:'click',target}),ControlError);
+      assert.deepEqual(await page.evaluate(()=>[window.taps,window.enters]),[1,0]);
+      assert.deepEqual(sendIds(await f.list()),[]);
+    }
+    for(const state of ['record','edit','schedule','duplicate','file','reply','recipient','text']){
+      const f=await open({sibling:true});
+      const target=await sendTarget(f);
+      f.state.during=()=>page.evaluate(state=>{
+        const button=document.querySelector('.btn-send');
+        if(state==='duplicate')button.after(button.cloneNode(true));
+        else if(state==='file'){
+          const data=new DataTransfer();
+          data.items.add(new File(['local'],'sample.txt'));
+          document.querySelector('input[type=file]').files=data.files;
+        }else if(state==='reply')document.querySelector('.chat-input').insertAdjacentHTML('afterbegin','<div class="reply-wrapper active">Different message</div>');
+        else if(state==='recipient')document.querySelector('.peer-title').dataset.peerId='73';
+        else if(state==='text')document.querySelector('[contenteditable]').append('!');
+        else button.className='btn-send '+state;
+      },state);
+      await assert.rejects(f.act({action:'click',target}),ControlError,state);
+      assert.deepEqual(await page.evaluate(()=>[window.taps,window.enters]),[0,0],state);
+      assert.deepEqual(sendIds(await f.list()),[],state);
+    }
+    const other=await open({url:'https://controls.invalid/k/#@local_fixture'});
+    assert.deepEqual(sendIds(await other.list()),[]);
+  });
