@@ -10,7 +10,7 @@ const roomLabel = name => name.replace(/^Стол (\d+)$/, 'Комната $1');
 const denied = () => failure('У этого разговора нет доступа. Для подключения используйте переключатель Mouse на Mac.');
 const codes = () => String(randomInt(1000000)).padStart(6,'0');
 const timeToPair = 5*60*1000;
-function grant({browser, options, valid, emit, now=Date.now, live=false, direct=false, approve, extras, sessionConsent=()=>false}) {
+function grant({browser, options, valid, emit, now=Date.now, live=false, direct=false, approve, extras, indicate, sessionConsent=()=>false}) {
   if(direct&&!live)throw Error('Direct chat requires a live grant');
   let end = now()+timeToPair, phase='waiting', code='', binding='', attempts=0;
   const duration=live?Infinity:30*60*1000;
@@ -29,6 +29,13 @@ function grant({browser, options, valid, emit, now=Date.now, live=false, direct=
   // the document the caller saw. Never recycle one for a different page.
   let sequence=0, total=0, count=0;
   const handles=new Map();
+  let picked=[];
+  const selection=()=>picked.map(({id,title,site,room,roomId})=>({id,title,site,room,roomId}));
+  // This is a one-way visual cue, never a source of permission or page input.
+  function notify(row){
+    if(!indicate||!permitted()||!reader.isCurrent(row))return false;
+    try{return indicate(row.id,()=>usable()&&reader.isCurrent(row))===true;}catch{return false;}
+  }
   function snapshot(){
     const rows=reader.list();
     const active=new Set(rows.map(row=>row.id));
@@ -39,6 +46,7 @@ function grant({browser, options, valid, emit, now=Date.now, live=false, direct=
         handles.set(row.id,{name:'w'+(++sequence),row});
       }
     }
+    if(options.scope==='selected')picked=rows;
     count=rows.length;
     total=reader.total();
     return rows;
@@ -49,12 +57,12 @@ function grant({browser, options, valid, emit, now=Date.now, live=false, direct=
   // single text node. The transport still gets data only on a paired request.
   function refresh(){
     if(!live||!usable()||extras?.talking?.())return;
-    const before=count, size=total;
+    const before=count, size=total, labels=picked.length?JSON.stringify(picked):'';
     snapshot();
-    if(count!==before||total!==size)emit();
+    if(count!==before||total!==size||(labels&&labels!==JSON.stringify(picked)))emit();
   }
   const update=next=>{phase=next;emit();};
-  const stop=()=>{end=0;phase='off';code=binding='';handles.clear();};
+  const stop=()=>{end=0;phase='off';code=binding='';handles.clear();picked=[];};
   const confirm=input=>{
     if(!usable()||phase!=='confirm')return false;
     if(typeof input!=='string'||!code||input!==code){
@@ -107,6 +115,7 @@ function grant({browser, options, valid, emit, now=Date.now, live=false, direct=
           try{
             if(name==='window_controls'){
               requested.add(pinned);
+              notify(pinned);
               const listed=await controls.list(pinned);
               // Out-of-band capability. No page title, page content or tool
               // argument can assert consent, including on older clients.
@@ -119,10 +128,12 @@ function grant({browser, options, valid, emit, now=Date.now, live=false, direct=
                typeof target!=='string'||target.length>20||typeof value!=='string'||value.length>800)return failure();
             // A successful navigation changes the document. Only the receipt,
             // never the text of a new page, may be returned in this case.
+            notify(pinned);
             const receipt=await controls.perform(pinned,{action,target,value});
             return {...ok(receipt),eligible};
           }catch(error){return failure(error instanceof controlModule.ControlError?error.message:undefined);}
         }
+        notify(row);
         const page=await reader.read(row.id,row);
         requested.add(page);
         if(!page.text)return {...failure(label(page)+'\nMouse не нашёл доступного текста на странице. '+
@@ -131,12 +142,13 @@ function grant({browser, options, valid, emit, now=Date.now, live=false, direct=
       }
       if(typeof args.query!=='string'||args.query.length>100||!args.query.trim())return failure();
       const term=args.query.trim().toLowerCase(), excerpts=[];
-      let limited=false, read=0;
+      let limited=false, read=0, announced=false;
       const started=now();
       for(const row of rows){
         if(!permitted())return denied();
         if(excerpts.length>=16||now()-started>6500){limited=true;break;}
         let page;
+        if(!announced)announced=notify(row);
         try{page=await reader.read(row.id,row,{search:true});}catch{limited=true;continue;}
         if(!page.text){limited=true;continue;}
         read++;
@@ -157,6 +169,6 @@ function grant({browser, options, valid, emit, now=Date.now, live=false, direct=
     if(!usable()||signal?.aborted||(reply.eligible&&!reply.eligible()))return failure();
     return {text:reply.text,failed:reply.failed};
   }
-  return Object.freeze({run,confirm,stop,usable,status,refresh,invoke});
+  return Object.freeze({run,confirm,stop,usable,status,refresh,selection,invoke});
 }
 module.exports={grant};

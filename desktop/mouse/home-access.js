@@ -23,10 +23,12 @@ globalThis.createMouseHomeAccess=({N,model:m,selected,layout})=>{
   </div>
   <div id="home-access-quick" hidden>
    <button id="home-access-rights" type="button"></button>
+   <button id="home-access-end-dialog" type="button" hidden></button>
    <button id="home-access-mic" type="button"></button>
    <span id="home-access-clock" hidden></span>
    <button type="button" id="home-access-stop" hidden></button>
   </div>
+  <div id="home-access-dialog-report" role="status" hidden></div>
   <div id="home-access-options" hidden>
    <div id="home-access-api-config" hidden>
     <p id="home-access-billing"></p>
@@ -62,6 +64,11 @@ globalThis.createMouseHomeAccess=({N,model:m,selected,layout})=>{
     <button type="button" id="home-access-confirm" class="primary"></button>
    </div>
    <p id="home-access-error" role="alert" hidden></p>
+   <section id="home-access-permissions" hidden aria-labelledby="home-access-permissions-title">
+    <strong id="home-access-permissions-title"></strong>
+    <div id="home-access-permissions-rows"></div>
+    <div id="home-access-permissions-list" hidden></div>
+   </section>
    <p id="home-access-control-note" hidden></p>
    <p id="home-access-disclosure" hidden></p>
    <label id="home-access-plan-grant" hidden><span id="home-access-plan-grant-label"></span><input type="checkbox" role="switch" id="home-access-plan-switch" autocomplete="off" aria-describedby="home-access-billing home-access-disclosure" disabled></label>
@@ -101,8 +108,10 @@ globalThis.createMouseHomeAccess=({N,model:m,selected,layout})=>{
  const providers=new Map([['openai','OpenAI'],['claude','Claude'],['gemini','Gemini'],['deepseek','DeepSeek'],['alice','Алиса']]);
  const origins=new Map([['https://chatgpt.com','openai'],['https://claude.ai','claude'],['https://gemini.google.com','gemini'],
   ['https://chat.deepseek.com','deepseek'],['https://alice.yandex.ru','alice'],['https://alisa.yandex.ru','alice']]);
- if(N.version==='6.0.77')providers.set('chatgpt','ChatGPT');
- const supportsSession=['6.0.76','6.0.77'].includes(N.version);
+ const inspectRights=N.version==='6.0.78';
+ const hasDirect=inspectRights||N.version==='6.0.77';
+ if(hasDirect)providers.set('chatgpt','ChatGPT');
+ const supportsSession=inspectRights||['6.0.76','6.0.77'].includes(N.version);
  const actions=supportsSession||['6.0.71','6.0.72','6.0.73','6.0.74','6.0.75'].includes(N.version);
  let clockTimer;
  const minutes=$('minutes'),timed=$('timed'),unlimited=$('unlimited'),session=$('session');
@@ -131,7 +140,7 @@ globalThis.createMouseHomeAccess=({N,model:m,selected,layout})=>{
   allow=$('allow'),preview=$('preview'),result=$('result'),box=$('snapshot-box'),openSnapshot=$('snapshot-toggle');
  let handoff=null,revision=0,working=false;
  const roomChoice='@current-room';
- const canShareRoom=()=>N.version==='6.0.77'&&!!view?.receiver&&
+ const canShareRoom=()=>hasDirect&&!!view?.receiver&&
    /^https:\/\/chatgpt\.com\/(?:g\/[^/?#]+\/)?(?:c\/[\w-]+\/?)?(?:[?#]|$)/.test(view.receiver);
  const pickedRoom=()=>canShareRoom()&&!!handoff?.roomIds&&pick.value===roomChoice;
  // Every supported provider can open the Home chooser. A personal
@@ -261,7 +270,7 @@ globalThis.createMouseHomeAccess=({N,model:m,selected,layout})=>{
  }
  const planButton=$('plan-open'),account=$('plan-account'),planModel=$('plan-model');
  let planSerial=0,planTask='',people=[],models=[];
- const direct=()=>api&&provider.value==='chatgpt'&&N.version==='6.0.77';
+ const direct=()=>api&&provider.value==='chatgpt'&&hasDirect;
  function resetPlan(){
   ++planSerial;
   if(planTask&&view)void N.homeAccess('plan-cancel',{aiId:view.aiId}).catch(()=>{});
@@ -304,7 +313,7 @@ globalThis.createMouseHomeAccess=({N,model:m,selected,layout})=>{
  }
  function planView(open,live){
   const plan=direct(),edit=plan&&!open,selected=person(),ready=planReady();
-  planButton.hidden=N.version!=='6.0.77'||!view.canAPI||api||live||!expanded||!!handoff||view.preferred!=='openai';
+  planButton.hidden=!hasDirect||!view.canAPI||api||live||!expanded||!!handoff||view.preferred!=='openai';
   planButton.textContent=t('ChatGPT напрямую','Direct ChatGPT');
   planButton.disabled=!!busy;
   $('plan').hidden=!edit;
@@ -437,12 +446,21 @@ globalThis.createMouseHomeAccess=({N,model:m,selected,layout})=>{
   const showTools=!api&&!!view.aiId&&(!view.web&&!chooser()||expanded)&&!handoff;
   $('quick').hidden=!actions||(!showTools&&!stop);
   if(!actions)return;
-  $('rights').hidden=!view.chat||api||!live||stop||!expanded;
+  $('rights').hidden=inspectRights||!view.chat||api||!live||stop||!expanded;
+  const end=$('end-dialog');
+  end.hidden=!inspectRights||!liveTalk();
+  end.disabled=!!busy;
+  end.textContent=t('Завершить диалог','End conversation');
+  const report=$('dialog-report');
+  report.hidden=!inspectRights||!granted()||!!liveTalk()||!state.talkNotice;
+  const reportText=report.hidden?'':state.talkNotice;
+  if(report.textContent!==reportText)report.textContent=reportText;
   $('rights').disabled=!!busy;
   $('rights').textContent=t('Отключить и настроить','Disconnect and edit');
   $('mic').hidden=!showTools;
   $('mic').textContent=t('Микрофон…','Microphone…');
-  $('stop').hidden=!stop;$('stop').textContent=t('Стоп','Stop');
+  $('stop').hidden=!stop;$('stop').textContent=inspectRights&&liveTalk()?t('Отключить всё','Disconnect all'):t('Стоп','Stop');
+  $('stop').title=t('Отключить весь доступ к Дому','Disconnect all Home access');
   $('session-label').textContent=sessionLabel();
   $('session-choice').hidden=live||!sessionAvailable();
   session.disabled=$('session-choice').hidden||!!busy;
@@ -503,6 +521,52 @@ globalThis.createMouseHomeAccess=({N,model:m,selected,layout})=>{
   $('count').title=t('Отправлено реплик — ','Messages sent — ')+sent;
   toggle.title=[$('status').textContent,turn,$('count').title].join(' · ');
  }
+ // Reflect the native grant. The expandable sheet never issues a new grant,
+ // changes a time limit or edits the underlying selection.
+ let permissionView='';
+ function showPermissions(live,open,target,available){
+  const sheet=$('permissions');
+  sheet.hidden=!inspectRights||!live;
+  if(sheet.hidden){
+   if(permissionView){$('permissions-rows').replaceChildren();$('permissions-list').replaceChildren();permissionView='';}
+   return;
+  }
+  const hasControl=state.control===true;
+  const mode=state.mode,unlimitedNow=state.unlimited===true;
+  const access=hasControl?t('Чтение и управление','Read and control'):t('Только чтение','Read only');
+  const approvals=mode==='session'?t('Без повторных подтверждений Mouse','No repeat approvals in Mouse'):
+   mode==='timed'?t('Без запроса только для прокрутки и навигации','Scroll and navigate without asking'):
+   t('На каждое действие','Ask for every action');
+  const duration=!hasControl?t('До отключения или смены беседы','Until disconnected or chat changes'):
+   unlimitedNow?t('Без ограничения времени','No time limit'):
+    state.minutes?String(state.minutes)+t(' мин',' min')+(open?'':t(' после подключения',' after pairing')):t('По таймеру','Timed');
+  const rows=[
+   [t('Область','Scope'),target],
+   [t('Доступ','Access'),access],
+   ...(hasControl?[[t('Подтверждение','Approval'),approvals]]:[]),
+   [t('Срок','Duration'),duration],
+   ...(available?[[t('Окна','Windows'),state.count+t(' из ',' of ')+state.total]]:[])
+  ];
+  const list=scope==='selected'?(state.selectedWindows||windows.filter(w=>chosen.has(w.id))):[];
+  const caption=liveTalk()?t('Разрешения · действует только диалог','Permissions · conversation only'):
+    open?t('Действующие разрешения','Current permissions'):t('После подключения','After pairing');
+  const key=JSON.stringify([caption,rows,list,m.locale]);
+  if(key===permissionView)return;
+  permissionView=key;
+  $('permissions-title').textContent=caption;
+  const content=$('permissions-rows'),items=$('permissions-list');
+  content.replaceChildren();items.replaceChildren();
+  for(const [label,value] of rows){
+   const line=document.createElement('div'),term=document.createElement('span'),answer=document.createElement('strong');
+   term.textContent=label;answer.textContent=value;line.append(term,answer);content.append(line);
+  }
+  items.hidden=!list.length;
+  for(const row of list){
+   const entry=document.createElement('div');
+   entry.textContent=[row.title===row.site?'':row.title,row.site,roomName(row.roomId,row.room)].filter(Boolean).join(' · ');
+   items.append(entry);
+  }
+ }
  function render(){
   if(!view)return;
   const enabling=busy==='enable',live=started()||enabling,open=granted(),pairing=state.phase==='confirm',startPage=!view.aiId&&!api;
@@ -542,7 +606,13 @@ globalThis.createMouseHomeAccess=({N,model:m,selected,layout})=>{
   $('count').textContent=open?fraction:'';
   $('count').title=available;
   toggle.title=open?[sessionMode()?sessionLabel():label,target,available].filter(Boolean).join(' · '):$('status').textContent;
+  showPermissions(started(),open,target,available);
+  if(inspectRights&&started()&&!open){
+   $('target').textContent=' · '+target;
+   toggle.title=[label,target,available].filter(Boolean).join(' · ');
+  }
   compactStatus();
+  if(inspectRights&&started())toggle.title+=' · '+(expanded?t('Скрыть разрешения','Hide permissions'):t('Показать разрешения','Show permissions'));
   toggle.setAttribute('aria-label',toggle.title);
   switcher.setAttribute('aria-label',title);switcher.checked=live;
   switcher.disabled=!showHead||!live&&!validTime()||busy==='disable'||(!live&&(!view.chat||!!busy||scope==='selected'&&!chosen.size));
@@ -572,7 +642,7 @@ globalThis.createMouseHomeAccess=({N,model:m,selected,layout})=>{
    t('Для @Mouse откройте личную ссылку коннектора в обычном окне Mouse. Без неё можно передать текст одного окна или открыть чат со своим API-ключом.','To use @Mouse, open your personal connector link in a regular Mouse window. You can also share text from one window or use your own API key.')):
    setupOnly?
    (view.receiver?t('Для этой беседы доступна передача текста одного окна. Для работы с комнатами откройте чат через API со своим ключом.','Share text from one window here, or use your own API key for room access.'):
-    N.version==='6.0.77'?t('Откройте обычный чат выше или выберите прямой доступ к окнам через свой ChatGPT.','Open your regular chat above or connect your ChatGPT plan directly.'):t('Выберите ИИ выше или откройте чат через API со своим ключом.','Choose an AI above or open an API chat with your own key.')):waiting?t('Отправьте в этой беседе сообщение','Send this message in this chat'):
+    hasDirect?t('Откройте обычный чат выше или выберите прямой доступ к окнам через свой ChatGPT.','Open your regular chat above or connect your ChatGPT plan directly.'):t('Выберите ИИ выше или откройте чат через API со своим ключом.','Choose an AI above or open an API chat with your own key.')):waiting?t('Отправьте в этой беседе сообщение','Send this message in this chat'):
    pairing?t('Введите 6 цифр из ответа ChatGPT и подтвердите доступ в течение 5 минут после включения.','Enter the 6 digits from ChatGPT’s reply within 5 minutes of switching on access.'):
    open?(control.checked?t('Назовите окно и действие в этом чате.','Name the window and action in this chat.'):t('Спросите об открытом окне прямо в этом чате.','Ask about an open window here.')):
    !view.chat?t('Откройте беседу в ChatGPT или отправьте первое сообщение. Затем включите доступ.','Open a ChatGPT conversation or send your first message. Then turn on access.'):
@@ -600,6 +670,17 @@ globalThis.createMouseHomeAccess=({N,model:m,selected,layout})=>{
    $('control-note').textContent=t('Mouse по очереди отправляет новые ответы в эти два чата от вашего имени.','Mouse sends new replies to these two chats in turn on your behalf.');
    $('disclosure').textContent=t('Доступ к остальным окнам приостановлен.','Access to other windows is paused.');
   }
+  if(inspectRights&&liveTalk()){
+   $('help').textContent=t('«Завершить диалог» остановит обмен и сохранит подключение. «Отключить всё» закроет доступ к Дому.','End conversation keeps the connection. Disconnect all revokes Home access.');
+  }
+  if(inspectRights&&started()&&!liveTalk()){
+   $('disclosure').textContent=(api?providerName(provider.value):'ChatGPT')+
+    t(' сможет запрашивать текст страниц и ИИ-чатов в пределах выбранной области при смене сайта. Приватные окна и защищённые страницы исключены. Блокировка Mac или смена беседы закрывает доступ.',
+      ' can request pages and AI chat text within the scope, including after navigation. Private windows and protected pages are excluded. Locking your Mac or switching chats revokes access.')+
+    (scope==='selected'?'':t(' Новые окна этой области также доступны.',' New windows in this scope are included.'))+
+    (api?t(' Провайдер может получить до четырёх предыдущих пар вопросов и ответов.',' The provider may receive up to four previous exchanges.'):'');
+   if(!control.checked)$('control-note').hidden=true;
+  }
   $('error').hidden=!message;$('error').textContent=message;
   setup.hidden=live||!web||state.needsLogin!==true;setup.disabled=!!busy||setup.hidden;
   setup.textContent=t('Войти в коннектор','Sign in to connector');
@@ -619,6 +700,10 @@ globalThis.createMouseHomeAccess=({N,model:m,selected,layout})=>{
   }else if(active&&typeof next.control==='boolean'){
    control.checked=next.control;
    session.checked=sessionAvailable()&&next.mode==='session';
+  }
+  if(inspectRights&&active&&typeof next.control==='boolean'){
+   unlimited.checked=next.control&&chatSession()&&next.unlimited===true;
+   timed.checked=next.control&&next.mode==='timed';
   }
   if(active&&(next.minutes||next.unlimited===true&&chatSession())){
    unlimited.checked=chatSession()&&next.unlimited===true;
@@ -724,7 +809,7 @@ globalThis.createMouseHomeAccess=({N,model:m,selected,layout})=>{
   events++;receive(next);
  });
  toggle.addEventListener('click',()=>{
-  expanded=!expanded;render();
+  expanded=!expanded;if(expanded&&inspectRights)options.scrollTop=0;render();
   if(expanded&&view&&!started()&&!chooser())void request('state');
  });
  for(const radio of radios)radio.addEventListener('change',()=>{
@@ -809,6 +894,9 @@ globalThis.createMouseHomeAccess=({N,model:m,selected,layout})=>{
    if(started())await request('disable');
    if(owner!==view||started())return;
    expanded=true;render();options.scrollTop=0;control.focus();
+  });
+  $('end-dialog').addEventListener('click',()=>{
+   if(inspectRights&&liveTalk()&&!busy&&current()?.key===view.key)void request('stop-talk');
   });
   $('stop').addEventListener('click',()=>void request('disable'));
  }

@@ -113,7 +113,11 @@ function storeManagerFixture({platform='linux',loadState,privateMode=false}={}){
  class Element{
   constructor(tag='div'){this.tagName=tag.toUpperCase();this.children=[];this.dataset={};this.attributes={};this.textContent='';this.className='';this.isConnected=true;this.listeners={};this.open=false;}
   append(...children){this.children.push(...children)}replaceChildren(...children){this.children=[...children]}after(...children){this.afterElements=children}
-  setAttribute(name,value){this.attributes[name]=value}addEventListener(event,fn){this.listeners[event]=fn}focus(){}cloneNode(){return new Element(this.tagName)}
+  setAttribute(name,value){this.attributes[name]=value}addEventListener(event,fn){this.listeners[event]=fn}focus(){document.activeElement=this}cloneNode(){return new Element(this.tagName)}
+  contains(target){return target===this||this.children.some(c=>c.contains(target))}
+  showPopover(){this.style={};this.popoverOpen=true}
+  hidePopover(){this.popoverOpen=false}
+  matches(selector){return selector===':popover-open'&&this.popoverOpen}
   close(){this.open=false;this.listeners.close?.()}
   querySelector(selector){return this.querySelectorAll(selector)[0]||null}
   getBoundingClientRect(){return{x:40,y:50,width:100,height:30}}
@@ -126,7 +130,8 @@ function storeManagerFixture({platform='linux',loadState,privateMode=false}={}){
  let observer;
  const f={nodes,root,calls,loadState,tabId:'owned-tab',entries:[],page:{tabId:'owned-tab',extensionId:'a'.repeat(32),url:'https://chromewebstore.google.com/detail/fixture/'+'a'.repeat(32)},
   result:{result:'user_cancelled',extensions:[]},flush:()=>new Promise(resolve=>setImmediate(resolve)),observe:()=>observer()};
- const context=vm.createContext({document,MutationObserver:class{constructor(fn){observer=fn}observe(){}}});
+ f.document=document;
+ const context=vm.createContext({document,innerWidth:800,innerHeight:600,MutationObserver:class{constructor(fn){observer=fn}observe(){}}});
  vm.runInContext(read('mouse/extensions.js'),context);
  context.createMouseExtensionsUI({currentTab:()=>f.tabId,showDialog:async modal=>{modal.open=true},N:{platform,extensions:async(action,args)=>{
   calls.push({action,args});if(action==='store-page')return typeof f.page==='function'?f.page(args):f.page;
@@ -214,6 +219,49 @@ test('Mac disabled and failed extensions keep identity but cannot open or expose
  await f.flush();await f.open();const row=f.nodes.get('mouse-extensions-list').children[0],actions=row.querySelector('.mouse-extension-actions').children;
  assert.equal(f.nodes.get('mouse-extensions-pins').children.length,0);assert.equal(row.querySelector('.mouse-extension-name').textContent,f.entries[0].name);
  assert.equal(actions.some(b=>['options','activate'].includes(b.dataset.action)),false);assert.equal(actions.find(b=>b.dataset.action==='set-pinned').disabled,true);
+});
+test('Mac card actions stay separate from the keyboard-accessible store and removal menu',async()=>{
+ const f=storeManagerFixture({platform:'darwin'});
+ const id='a'.repeat(32),second='b'.repeat(32);
+ f.entries.push({id,name:'Translate',source:'chrome-web-store',enabled:true,browserAction:true,optionsPage:true},
+  {id:second,name:'Local',source:'unpacked',enabled:false});
+ await f.flush();await f.open();
+ const modal=f.nodes.get('mouse-extensions-dialog'),list=f.nodes.get('mouse-extensions-list');
+ const [row,local]=list.children,trigger=row.querySelector('.mouse-extension-more'),menu=row.querySelector('.mouse-extension-menu');
+ const main=row.querySelector('.mouse-extension-actions');
+ assert.deepEqual(main.children.map(b=>b.dataset.action),['activate','options','set-enabled','set-pinned']);
+ assert.equal(trigger.attributes['aria-expanded'],'false');assert.equal(trigger.attributes['aria-controls'],menu.id);
+ assert.equal(menu.hidden,true);assert.equal(menu.attributes.popover,'manual');
+ assert.deepEqual(menu.children.map(b=>b.dataset.action),['open-store','remove']);
+ const key=(target,key)=>({target,key,preventDefault(){this.prevented=true;},stopPropagation(){}});
+ trigger.getBoundingClientRect=()=>({top:563,bottom:595,right:798});
+ trigger.listeners.keydown(key(trigger,'ArrowDown'));
+ assert.equal(trigger.attributes['aria-expanded'],'true');assert.equal(f.document.activeElement,menu.children[0]);
+ assert.equal(menu.style.top,'529px');assert.equal(menu.style.left,'692px');
+ menu.listeners.keydown(key(menu.children[0],'ArrowDown'));assert.equal(f.document.activeElement,menu.children[1]);
+ const esc=key(menu.children[1],'Escape');modal.listeners.keydown(esc);
+ assert.equal(esc.prevented,true);assert.equal(menu.hidden,true);assert.equal(f.document.activeElement,trigger);assert.equal(modal.open,true);
+ trigger.onclick();modal.listeners.pointerdown({target:main});assert.equal(menu.hidden,true);
+ trigger.onclick();list.listeners.scroll();assert.equal(menu.hidden,true);
+ const more=local.querySelector('.mouse-extension-more'),localMenu=local.querySelector('.mouse-extension-menu');
+ assert.deepEqual(localMenu.children.map(b=>b.dataset.action),['remove']);
+ trigger.onclick();more.onclick();assert.equal(menu.hidden,true);assert.equal(localMenu.hidden,false);
+ menu.children[1].onclick();assert.ok(!f.calls.some(c=>c.action==='remove'));
+ localMenu.children[0].onclick();await f.flush();
+ assert.equal(f.calls.at(-1).action,'remove');assert.equal(f.calls.at(-1).args.id,second);
+ const updated=list.children[0];
+ updated.querySelector('.mouse-extension-more').onclick();
+ updated.querySelector('.mouse-extension-menu').children[0].onclick();await f.flush();
+ assert.equal(f.calls.at(-1).action,'open-store');assert.equal(f.calls.at(-1).args.id,id);assert.equal(modal.open,false);
+});
+test('Mac menu closes on a private transition and never runs a stale action',async()=>{
+ const f=storeManagerFixture({platform:'darwin'});
+ f.entries.push({id:'owned',name:'Owned',enabled:false});
+ await f.flush();await f.open();
+ const row=f.nodes.get('mouse-extensions-list').children[0],menu=row.querySelector('.mouse-extension-menu');
+ row.querySelector('.mouse-extension-more').onclick();assert.equal(menu.hidden,false);
+ f.root.dataset.private='true';f.observe();assert.equal(menu.hidden,true);
+ menu.children[0].onclick();await f.flush();assert.equal(f.calls.some(c=>c.action==='remove'),false);
 });
 test('the browser install control appears only for a verified current store page and reports the real result',async()=>{
  const f=storeManagerFixture();await f.flush();assert.equal(f.install.hidden,true);

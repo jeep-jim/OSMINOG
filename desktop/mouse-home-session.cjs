@@ -107,7 +107,7 @@ function createTalk({browser,source,lease,valid,signal,emit,finish,win,electron,
     return true;
   }
   const status=()=>current?{site:current.site,sent:current.sent,turn:current.turn}:null;
-  function end(s,why){
+  function end(s,why,side=s.turn){
     if(current!==s)return;
     current=null;
     s.abort.abort();
@@ -118,7 +118,7 @@ function createTalk({browser,source,lease,valid,signal,emit,finish,win,electron,
       try{if(same(p))Promise.resolve(execute(p,'release',{sessionId:s.id,until:Date.now()+1200})).catch(()=>{});}catch{}
     }
     s.last.clear();
-    if(!signal.aborted)finish(why,s.sent);
+    if(!signal.aborted)finish(why,s.sent,side==='source'?'ChatGPT':side==='peer'?s.site:'');
   }
   function attach(s,p){
     const {wc}=p;
@@ -148,12 +148,12 @@ function createTalk({browser,source,lease,valid,signal,emit,finish,win,electron,
     const pause=ms=>sleep(ms,undefined,{signal:abort});
     // The initiating ChatGPT turn is usually still returning the tool result.
     // Wait for an idle composer. Never mistake that turn for the first reply.
-    if(await probe(s.b,'ready')!==true)return end(s,'editor');
+    if(await probe(s.b,'ready')!==true)return end(s,'editor','peer');
     await pause(1200);
     while(alive()){
       const ready=await probe(s.a,'ready');
       if(ready===true)break;
-      if(ready!=='busy')return end(s,'editor');
+      if(ready!=='busy')return end(s,'editor','source');
       await pause(450);
     }
     let previous='';
@@ -164,7 +164,7 @@ function createTalk({browser,source,lease,valid,signal,emit,finish,win,electron,
     while(alive()){
       const fromSource=s.turn!=='peer';
       const peer=fromSource?s.a:s.b,other=fromSource?s.b:s.a;
-      if(await probe(other,'check')!==true||!alive())return end(s,'changed');
+      if(await probe(other,'check')!==true||!alive())return end(s,'changed',fromSource?'peer':'source');
       // Only actual new assistant output reaches the peer. No next question
       // is chosen in advance, and no previous chat history is scraped.
       const text=!fromSource?previous:!previous?
@@ -204,6 +204,9 @@ function createTalk({browser,source,lease,valid,signal,emit,finish,win,electron,
       return true;
     }catch{end(s,'changed');return false;}
   }
-  return Object.freeze({offer,confirm,start,status,active:()=>!!current});
+  function stopConversation(){
+    if(current)end(current,'manual');
+  }
+  return Object.freeze({offer,confirm,start,status,stopConversation,active:()=>!!current});
 }
 module.exports={bounded,createSession,createTalk};

@@ -16,6 +16,72 @@ globalThis.createMouseExtensionsUI=({N,showDialog,placeTab,currentTab=()=>undefi
  const el=(tag,cls,label)=>{const x=document.createElement(tag);if(cls)x.className=cls;if(label)x.textContent=label;return x};
  const button=(text,fn,action)=>{const b=el('button','',text);b.type='button';b.onclick=fn;if(action)b.dataset.action=action;return b};
  const extensionName=entry=>typeof entry.name==='string'&&entry.name.trim()?entry.name.trim():(document.documentElement.lang==='en'?'Extension':'Расширение');
+ // A manual popover stays in the modal's focus tree, above the clipped list.
+ // The original dialog continues to own the native page overlay.
+ let activeMenu=null,menuNumber=0;
+ function dismissMenu(restore=false){
+  const current=activeMenu;if(!current)return;
+  activeMenu=null;
+  const {trigger,menu}=current;
+  trigger.setAttribute('aria-expanded','false');
+  if(menu.matches(':popover-open'))menu.hidePopover();
+  menu.hidden=true;
+  if(restore&&trigger.isConnected&&modal.open)trigger.focus({preventScroll:true});
+ }
+ function cardMenu(header,entry,c){
+  const label=(document.documentElement.lang==='en'?'More actions for ':'Другие действия · ')+extensionName(entry);
+  const trigger=button('',()=>show(false),'more'),menu=el('div','mouse-extension-menu');
+  trigger.className='mouse-extension-more';trigger.title=label;
+  menu.id='mouse-extension-menu-'+(++menuNumber);menu.hidden=true;
+  menu.setAttribute('popover','manual');menu.setAttribute('role','menu');menu.setAttribute('aria-label',label);
+  trigger.setAttribute('aria-label',label);trigger.setAttribute('aria-haspopup','menu');
+  trigger.setAttribute('aria-expanded','false');trigger.setAttribute('aria-controls',menu.id);
+  const items=[];
+  function add(text,action){
+   const item=button(text,()=>{
+    if(activeMenu?.menu!==menu||!modal.open||busy||privateMode())return;
+    dismissMenu(true);
+    void run(action,{id:entry.id});
+   },action);
+   item.tabIndex=-1;item.setAttribute('role','menuitem');items.push(item);menu.append(item);
+  }
+  if(entry.source==='chrome-web-store')add(c.update,'open-store');
+  add(c.remove,'remove');
+  function show(last){
+   if(!modal.open||busy||privateMode()||!trigger.isConnected)return;
+   if(activeMenu?.menu===menu){dismissMenu(true);return;}
+   dismissMenu();
+   menu.hidden=false;menu.showPopover();
+   activeMenu={trigger,menu};trigger.setAttribute('aria-expanded','true');
+   const anchor=trigger.getBoundingClientRect(),box=menu.getBoundingClientRect();
+   const margin=8,below=anchor.bottom+4,above=anchor.top-4-box.height;
+   const y=below+box.height<=innerHeight-margin||above<margin?below:above;
+   menu.style.left=Math.max(margin,Math.min(innerWidth-margin-box.width,anchor.right-box.width))+'px';
+   menu.style.top=Math.max(margin,Math.min(innerHeight-margin-box.height,y))+'px';
+   items[last?items.length-1:0].focus({preventScroll:true});
+  }
+  trigger.addEventListener('keydown',e=>{
+   if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();e.stopPropagation();show(e.key==='ArrowUp');}
+  });
+  menu.addEventListener('keydown',e=>{
+   if(e.key==='Tab'){dismissMenu(true);return;}
+   if(!['ArrowDown','ArrowUp','Home','End'].includes(e.key))return;
+   e.preventDefault();e.stopPropagation();
+   const i=items.indexOf(e.target),n=items.length;
+   items[e.key==='Home'?0:e.key==='End'?n-1:(i+(e.key==='ArrowUp'?-1:1)+n)%n].focus();
+  });
+  header.append(trigger,menu);
+ }
+ if(mac){
+  const outside=e=>{if(activeMenu&&!activeMenu.menu.contains(e.target)&&!activeMenu.trigger.contains(e.target))dismissMenu();};
+  modal.addEventListener('pointerdown',outside,true);modal.addEventListener('focusin',outside,true);
+  const escape=e=>{if(activeMenu){e.preventDefault();e.stopPropagation();dismissMenu(true);}};
+  modal.addEventListener('keydown',e=>{if(e.key==='Escape'&&!e.isComposing)escape(e);},true);
+  modal.addEventListener('cancel',escape);
+  const moved=()=>dismissMenu(true);
+  modal.addEventListener('scroll',moved);list.addEventListener('scroll',moved);
+  globalThis.addEventListener?.('resize',moved);
+ }
  function extensionIcon(entry){
   const frame=el('span','mouse-extension-icon');frame.setAttribute('aria-hidden','true');
   const fallback=()=>{const puzzle=toggle.querySelector('svg');frame.replaceChildren(puzzle?puzzle.cloneNode(true):el('span','',extensionName(entry).slice(0,1)));frame.dataset.fallback='true';};
@@ -39,16 +105,19 @@ globalThis.createMouseExtensionsUI=({N,showDialog,placeTab,currentTab=()=>undefi
  }
  async function run(action,args,focusId){
   if(privateMode())return;if(busy){if(action==='state')statePending=true;return;}
+  dismissMenu();
   busy=true;if(action==='state'){stateError=false;if(!available)render();}install.disabled=true;store.disabled=true;renderStorePage();status.textContent='';status.dataset.result=action==='install-store-page'?'pending':'';status.dataset.detail='';
   try{const state=await N.extensions(action,args);if(privateMode())return;
    if(action==='open-page'||action==='open-store'){if(modal.open)modal.close();await placeTab?.(state);return;}
    entries=Array.isArray(state)?state:Array.isArray(state?.extensions)?state.extensions:[];
    if(action==='install-store-page'){status.dataset.result=state?.result||'install_error';status.textContent=state?.result==='success'?copy().installed:state?.result==='user_cancelled'?copy().cancelled:typeof state?.message==='string'&&state.message?state.message.slice(0,500):copy().error;}
    available=true;stateError=false;render();if(focusId)list.querySelectorAll('.mouse-extension-row').forEach(row=>{if(row.dataset.id===focusId)row.focus()});
+   if(mac&&action==='remove'&&modal.open)(list.querySelector('.mouse-extension-more')||modal.querySelector('[data-close-dialog]'))?.focus();
   }catch(e){if(!privateMode()){if(action==='state'){stateError=true;if(!available)render();}else{status.textContent=copy().error;if(action==='install-store-page'){status.dataset.result='ipc_error';status.dataset.detail=String(e?.message||e).slice(0,1000);}}}}
   finally{busy=false;install.disabled=false;store.disabled=false;renderStorePage();if(statePending){statePending=false;if(!privateMode())void run('state');}}
  }
  function render(){
+  dismissMenu();
   const c=copy();toggle.title=c.title;toggle.setAttribute('aria-label',c.title);pins.setAttribute('aria-label',c.pins);
   $('mouse-extensions-title').textContent=c.title;$('mouse-extensions-note').textContent=c.note;install.textContent=c.install;store.textContent=c.store;
   renderStorePage();
@@ -72,6 +141,7 @@ globalThis.createMouseExtensionsUI=({N,showDialog,placeTab,currentTab=()=>undefi
     const en=document.documentElement.lang==='en',source=entry.source==='chrome-web-store'?'Chrome Web Store':en?'Unpacked extension':'Из папки';
     const state=entry.error?en?'Could not load':'Не загрузилось':entry.enabled?en?'Enabled':'Включено':en?'Disabled':'Выключено';
     meta.append(name,el('span','mouse-extension-detail',[entry.version,source,state].filter(Boolean).join(' · ')));header.append(extensionIcon(entry),meta);row.append(header);
+    cardMenu(header,entry,c);
    }else row.append(el('strong','',entry.name+(entry.version?' · '+entry.version:'')));
    const actions=el('div','mouse-extension-actions');
    if(entry.enabled&&entry.browserAction){const action=button(c.open,()=>void activate(entry,action),'activate');actions.append(action);}
@@ -79,8 +149,11 @@ globalThis.createMouseExtensionsUI=({N,showDialog,placeTab,currentTab=()=>undefi
    if(mac&&entry.optionsPage&&entry.enabled)actions.append(button(document.documentElement.lang==='en'?'Settings':'Настройки',()=>void run('open-page',{id:entry.id,kind:'options'}),'options'));
    actions.append(button(entry.enabled?c.off:c.on,()=>void run('set-enabled',{id:entry.id,value:!entry.enabled},entry.id),'set-enabled'));
    const pin=button(entry.pinned?c.unpin:c.pin,()=>void run('set-pinned',{id:entry.id,value:!entry.pinned},entry.id),'set-pinned');pin.disabled=!entry.enabled;if(mac)pin.setAttribute('aria-pressed',String(entry.pinned));
-   actions.append(pin,button(c.remove,()=>void run('remove',{id:entry.id}),'remove'));row.append(actions);
-   if(entry.source==='chrome-web-store')actions.append(button(c.update,()=>void run('open-store',{id:entry.id}),'open-store'));
+   actions.append(pin);row.append(actions);
+   if(!mac){
+    actions.append(button(c.remove,()=>void run('remove',{id:entry.id}),'remove'));
+    if(entry.source==='chrome-web-store')actions.append(button(c.update,()=>void run('open-store',{id:entry.id}),'open-store'));
+   }
    if(row.dataset.state==='restore-error'){const message=el('p','mouse-extension-restore-error',entry.source==='chrome-web-store'?c.storeError:c.restoreError);message.setAttribute('role','status');row.append(message);}
    list.append(row);
   }
@@ -95,7 +168,7 @@ globalThis.createMouseExtensionsUI=({N,showDialog,placeTab,currentTab=()=>undefi
  storeInstall.onclick=()=>{if(!modal.open||busy||privateMode())return;if(!storePage||storePage.tabId!==currentTab()){void refreshStorePage();return;}if(!storeInstall.disabled)void run('install-store-page',{tabId:currentTab()});};
  N.onExtensions?.(()=>{if(!busy&&!privateMode())void run('state');});
  N.onExtensionTab?.(state=>{if(!privateMode())void placeTab?.(state);});
- modal.addEventListener('close',()=>{clearStorePage();toggle.setAttribute('aria-expanded','false');(opener?.isConnected?opener:toggle).focus();opener=null;});
+ modal.addEventListener('close',()=>{dismissMenu();clearStorePage();toggle.setAttribute('aria-expanded','false');(opener?.isConnected?opener:toggle).focus();opener=null;});
  new MutationObserver(()=>{
   const language=document.documentElement.lang,privateState=privateMode(),wasPrivate=observedPrivate;
   if(language===observedLanguage&&privateState===observedPrivate)return;

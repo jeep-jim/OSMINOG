@@ -344,3 +344,32 @@
   background:none; color:var(--accent); padding:4px 0; flex:none; cursor:pointer;
 }
 #home-access :is(#home-access-plan,#home-access-plan-grant,#home-access-provider-wrap,#home-access-plan-models,#home-access-plan-saved,#home-access-plan-open,#home-access-plan-login,#home-access-plan-logout,#home-access-plan-usage)[hidden]{display:none}
+
+/* Native permission summary, available during pairing, command activity and
+   connected chats. The panel scrolls as a unit, leaving Stop in the header. */
+#home-access :is(#home-access-permissions,#home-access-permissions-list,#home-access-dialog-report,#home-access-end-dialog)[hidden]{display:none}
+#home-access-permissions {
+  border:1px solid var(--line);
+  background:color-mix(in srgb,var(--access-green) 5%,transparent);
+  border-radius:12px; padding:10px 12px; margin:8px 0 4px;
+  color:var(--text); font-size:12px; line-height:1.38;
+}
+#home-access[data-phase=waiting] #home-access-permissions,
+#home-access[data-phase=confirm] #home-access-permissions {background:color-mix(in srgb,var(--accent) 4%,transparent)}
+#home-access-permissions-title {display:block;font-size:12px;font-weight:650;margin-bottom:6px}
+#home-access-permissions-rows>div {
+  display:flex;align-items:baseline;justify-content:space-between;gap:4px 12px;
+  padding:3px 0;overflow-wrap:anywhere;
+}
+#home-access-permissions-rows span {color:var(--muted);font-size:11.5px;flex:none}
+#home-access-permissions-rows strong {text-align:right;font-weight:550;min-width:0}
+#home-access-permissions-list {border-top:1px solid var(--line);margin-top:6px;padding-top:5px}
+#home-access-permissions-list>div {font-size:11px;padding:3px 0;overflow-wrap:anywhere;unicode-bidi:plaintext}
+#home-access-quick #home-access-end-dialog {color:var(--text);border:1px solid var(--line);border-radius:8px;padding:4px 8px}
+#home-access-dialog-report {box-sizing:border-box;width:min(100%,520px);font-size:11px;line-height:1.35;overflow-wrap:anywhere;
+  color:var(--text);font-weight:500;padding:2px var(--access-inset) 6px}
+@container (max-width:285px){
+ #home-access-permissions-rows>div{display:block}
+ #home-access-permissions-rows strong{display:block;text-align:left}
+ #home-access-permissions{padding:8px}
+}

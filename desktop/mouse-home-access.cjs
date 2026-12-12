@@ -195,7 +195,10 @@ function install({electron,win,browser,trusted,available,store,transport=listen,
     const {access,options,room,provider}=active;
     const status=access.status();
     if(['connected','reading'].includes(status.phase))active.lease.start();
-    return {...status,...active.lease.state(),...(active.talk?.active()?{talk:active.talk.status()}:{}),aiId:options.aiId,ids:options.ids,scope:options.scope,room,
+    const talk=active.talk?.status();
+    return {...status,...active.lease.state(),...(talk?{talk}:active.talkNotice?{talkNotice:active.talkNotice}:{}),
+      ...(options.scope==='selected'&&access.selection?{selectedWindows:access.selection()}:{}),
+      aiId:options.aiId,ids:options.ids,scope:options.scope,room,
       roomId:active.source.room,control:options.control,...(provider?{api:true,provider}:{})};
   }
   function emit(data=state()){
@@ -284,16 +287,22 @@ function install({electron,win,browser,trusted,available,store,transport=listen,
         current.path===source.path&&(current.room===source.room||browser.mouseDesktops.bank.followPanel===true);
     };
     if(item.options.control&&!draft&&!api){
-      const finish=(why,sent)=>{
+      const finish=(why,sent,side)=>{
         if(active!==item)return;
         const reason={
+          manual:t('Диалог завершён','Conversation ended'),
           time:t('Время вышло','Time is up'),repeat:t('Повтор ответа','Reply repeated'),
           unsafe:t('Текст требует проверки','Text needs review'),timeout:t('Ответ не получен','No reply'),
           uncertain:t('Отправка не подтверждена','Send unconfirmed'),
           editor:t('Проверьте поля ввода в обоих чатах','Check both message fields'),
           changed:t('Чат изменился','Chat changed')
         }[why]||t('Разговор остановлен','Conversation stopped');
-        off('',false,reason+t(' · отправлено ',' · sent ')+sent);
+        const notice=[side,reason].filter(Boolean).join(' · ')+t(' · отправлено ',' · sent ')+sent;
+        // End only the relay. The original receiver, scope, expiry and consent
+        // must still be valid. Never renew a lease, silently resend or re-pair.
+        if(why==='time'||!valid()||!item.lease.valid()||!item.access.usable())return off('',false,notice);
+        item.talkNotice=notice;
+        emit();
       };
       item.talk=require('./mouse-home-session.cjs').createTalk({browser,source,lease:item.lease,
         signal:item.abort.signal,valid,emit,finish,win,electron,t,io:talkIO});
@@ -331,9 +340,10 @@ function install({electron,win,browser,trusted,available,store,transport=listen,
     // native, never a capability supplied by a website or an incoming job.
     try{
       const extras=item.options.control?require('./mouse-home-extras.cjs').createExtras({browser,win,electron,scope,talk:item.talk,lease:item.lease,signal:item.abort.signal}):null;
-      item.access=draft?require('./mouse-home-web.cjs').createWeb({browser,source,options:item.options,valid,approve,t,extras}):grant({browser,options:item.options,valid,emit,live:true,direct:api,approve,extras,sessionConsent:()=>item.lease.allows('send')});}
+      const indicate=draft?undefined:require('./mouse-home-indicator.cjs').createIndicator({electron,win,browser,signal:item.abort.signal});
+      item.access=draft?require('./mouse-home-web.cjs').createWeb({browser,source,options:item.options,valid,approve,t,extras}):grant({browser,options:item.options,valid,emit,live:true,direct:api,approve,extras,indicate,sessionConsent:()=>item.lease.allows('send')});}
     catch{
-      active=null;
+      active=null;item.abort.abort();
       return {phase:'error',api,draft,error:t('Нет доступных окон. Откройте страницу или обновите выбор.','No eligible windows. Open a page or refresh your selection.')};
     }
     if(api){
@@ -424,6 +434,11 @@ function install({electron,win,browser,trusted,available,store,transport=listen,
       return {error:'Обновите снимок окна.'};
     }
     if(active?.draft&&['setup','enableAPI','enable'].includes(action))off();
+    if(action==='stop-talk'){
+      if(!active?.talk||active.options.aiId!==options.aiId)return {phase:'off'};
+      active.talk.stopConversation();
+      return state();
+    }
     if(action==='disable')return !active||options.aiId===active.options.aiId?off():{phase:'off'};
     if(action==='setup')return signIn(options.locale,options.aiId);
     if(action==='state')return {...(active?.draft?{phase:'off'}:state()),windows:availableWindows(browser,{live:true})};

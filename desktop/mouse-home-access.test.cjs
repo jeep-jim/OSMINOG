@@ -723,3 +723,53 @@ test('77 direct plan uses only declared OpenAI endpoints after a local login and
  assert.equal((await f.call('askAPI',{aiId:'ai',text:'test'})).answer,undefined);
  assert.equal(calls.length,3);
 });
+
+test('78 ending or interrupting only the conversation preserves the exact grant and deadline, never retries',async t=>{
+ for(const reason of ['manual','timeout','editor','unsafe','changed','uncertain','repeat']){
+  const f=await pairedTalk(t);await f.start();
+  const started=f.turns[0],before=f.shell('state');
+  assert.ok(before.talk);
+  if(reason==='manual'){
+   f.shell('stop-talk',{aiId:'wrong'});assert.ok(f.shell('state').talk);
+   f.shell('stop-talk');
+  }else started.finish(reason);
+  await flushTalk();started.answer('Too late');await flushTalk();
+  const after=f.shell('state');
+  assert.equal(after.phase,'connected');assert.equal(after.talk,undefined);
+  assert.equal(after.control,true);assert.equal(after.mode,before.mode);
+  assert.equal(after.scope,before.scope);assert.equal(after.expiresAt,before.expiresAt);
+  assert.match(after.talkNotice,/отправлено 1/);assert.equal(started.signal.aborted,true);
+  assert.equal(f.turns.length,1);
+  assert.equal((await f.job('list_windows')).failed,false);assert.equal((await f.list()).failed,false);
+  f.powerMonitor.emit('lock-screen');
+  assert.equal(f.shell('state').phase,'off');assert.equal((await f.list()).failed,true);
+ }
+});
+test('78 source changes and explicit switch-off still revoke the connection',async t=>{
+ for(const reason of ['navigate','disable']){
+  const f=await pairedTalk(t);await f.start();
+  if(reason==='navigate')f.chat.emit('did-start-navigation',{},'https://chatgpt.com/c/other',true,true);
+  else f.shell('disable');
+  await flushTalk();
+  assert.equal(f.shell('state').phase,'off');assert.equal((await f.list()).failed,true);
+ }
+});
+test('78 only a permitted, targeted operation cues the mascot, never pairing, inventory, stale or foreign requests',async()=>{
+ const {browser,page}=fixture(),seen=[];
+ const access=grant({browser,options:opts,valid:()=>true,emit:()=>{},live:true,indicate:(id,valid)=>{
+  assert.equal(valid(),true);seen.push(id);return true;
+ }});
+ const call=(name,args={},binding=a)=>access.run({name,args,binding});
+ const code=(await call('connect_mouse')).text.match(/\d{6}/)[0];
+ assert.ok(access.confirm(code));
+ await call('list_windows');access.refresh();
+ assert.deepEqual(access.selection().map(x=>x.id),['first']);
+ await call('read_window',{window:'w2'});
+ await call('read_window',{window:'w1'},b);
+ await call('window_controls',{window:'w1'});
+ assert.deepEqual(seen,[]);
+ await call('read_window',{window:'w1'});assert.deepEqual(seen,['first']);
+ page.getURL=()=> 'https://example.org/next';
+ await call('read_window',{window:'w1'});assert.equal(seen.length,1);
+ access.refresh();assert.deepEqual(access.selection(),[]);access.stop();
+});

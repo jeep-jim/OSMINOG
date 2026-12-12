@@ -748,3 +748,69 @@ test('77 new room refreshes models before grant and a rejected grant never opens
  assert.equal(f.calls.at(-1).action,'enableAPI');assert.equal($('api-config').hidden,true);
  assert.equal($('plan-open').hidden,false);assert.equal($('error').textContent,'Choose again');
 });
+
+test('78 permission details reflect the locked native selection and remain inspectable before and after pairing',async()=>{
+ const f=fixture({version:'6.0.78',api:true,configured:true}),$=f.$;
+ await flush();
+ const initialGrant={aiId:'chat',scope:'selected',ids:['alpha'],control:true,mode:'timed',unlimited:true,
+   count:1,total:1,selectedWindows:[{id:'alpha',title:'My post',site:'example.org',roomId:'desk-1',room:'Первая'}]};
+ for(const phase of ['waiting','confirm','connected','reading']){
+  f.hooks.changed({...initialGrant,phase});
+  if($('options').hidden)$('toggle').dispatch('click');
+  const calls=f.calls.length;
+  assert.equal($('permissions').hidden,false);
+  assert.equal($('switch').checked,true);assert.equal($('rights').hidden,true);
+  assert.match($('permissions-title').textContent,/После подключения|Действующие разрешения/);
+  for(const text of ['Выбранные окна','Без ограничения времени','прокрутки','Чтение и управление','1 из 1'])assert.ok($('permissions-rows').textContent.includes(text));
+  assert.match($('permissions-list').textContent,/My post · example.org · Первая/);
+  assert.doesNotMatch($('permissions-list').textContent,/research/);
+  if(phase==='confirm'){$('code').value='234';$('code').dispatch('input');}
+  $('toggle').dispatch('click');$('toggle').dispatch('click');await flush();
+  if(phase==='confirm')assert.equal($('code').value,'234');
+  assert.equal(f.calls.length,calls);assert.equal($('switch').checked,true);
+ }
+ f.hooks.changed({...initialGrant,phase:'connected',selectedWindows:[],count:0});
+ assert.equal($('permissions-list').hidden,true);assert.doesNotMatch($('permissions').textContent,/My post/);
+ f.hooks.changed({phase:'off',aiId:'chat'});
+ assert.equal($('permissions').hidden,true);assert.equal($('permissions-list').textContent,'');
+});
+
+test('78 active summary covers read-only, timer, session and direct API, without toggling any controls',async()=>{
+ for(const mode of ['read','each','session']){
+  const f=fixture({version:'6.0.78',api:true,configured:true}),$=f.$;await flush();
+  f.hooks.changed({phase:'connected',aiId:'chat',scope:'home',mode,control:mode!=='read',minutes:15,count:23,total:25});
+  $('toggle').dispatch('click');await flush();
+  const text=$('permissions-rows').textContent;
+  assert.match(text,/Весь Дом/);assert.match(text,/23 из 25/);
+  assert.match(text,mode==='read'?/Только чтение/:mode==='each'?/На каждое действие/:/Без повторных подтверждений Mouse/);
+  if(mode!=='read')assert.match(text,/15 мин/);
+  assert.equal(f.calls.some(c=>c.action==='disable'||c.action==='enable'),false);
+ }
+ const f=fixture({version:'6.0.78',configured:false,api:true,onCall:async(action,args)=>{
+   if(action==='plan-accounts')return {accounts:[{id:'a',label:'A',signedIn:true,connected:true}]};
+   if(action==='plan-models')return {models:[{id:'model',label:'Model'}]};
+   if(action==='enableAPI')return {phase:'connected',api:true,...args};
+ }});
+ await flush();const $=f.$;
+ $('toggle').dispatch('click');await flush();$('plan-open').dispatch('click');await flush();
+ $('plan-switch').checked=true;$('plan-switch').dispatch('change');await flush();
+ $('toggle').dispatch('click');await flush();
+ assert.equal($('api-chat').hidden,false);assert.equal($('api-key').hidden,true);
+ assert.equal($('permissions').hidden,false);assert.match($('permissions').textContent,/Моя комната/);
+});
+
+test('78 ending the conversation keeps the original grant, Stop still revokes it',async()=>{
+ const grant={phase:'connected',aiId:'chat',scope:'home',control:true,unlimited:true,mode:'session'};
+ const f=fixture({version:'6.0.78',configured:true,api:true,onCall:async action=>{
+  if(action==='stop-talk')return {...grant,talkNotice:'Диалог завершён · отправлено 2'};
+ }});
+ const $=f.$;await flush();
+ f.hooks.changed({...grant,talk:{site:'chat.deepseek.com',sent:2,turn:'source'}});
+ assert.equal($('end-dialog').hidden,false);assert.equal($('stop').textContent,'Отключить всё');
+ $('end-dialog').dispatch('click');await flush();
+ assert.equal(f.calls.at(-1).action,'stop-talk');assert.equal($('switch').checked,true);
+ assert.equal($('end-dialog').hidden,true);assert.equal($('dialog-report').hidden,false);
+ assert.match($('dialog-report').textContent,/отправлено 2/);
+ $('stop').dispatch('click');await flush();assert.equal(f.calls.at(-1).action,'disable');
+ assert.equal($('switch').checked,false);assert.equal($('dialog-report').hidden,true);
+});
