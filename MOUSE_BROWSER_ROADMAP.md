@@ -2,9 +2,9 @@
 
 **13.12. Приоритет Win65.** [Сверка 4f034066](https://github.com/jeep-jim/OSMINOG-Releases/actions/runs/49011729717) → выпуск. До конца сверок сохранить каналы, включая Mac84. Linux после тестов Mac и Windows.
 
-13.12. [Голосовые](docs/desktop/2026-12-13-telegram-voice.md) «Избранное» — формат проверен локально. Отправку добавить.
+13.12. [Голосовые](docs/desktop/2026-12-13-telegram-voice.md) Роли по беседам, голос у аватарок позже. Запись WebK и ответ проверены локально. Далее «Избранное» в Mouse, без отправки клиентам.
 
-**13.12. [Mac84](docs/desktop/2026-12-13-mouse84-ai-switches.md)** Свитчи и ПКМ, «Оркестрация», права. ae5909f5c833692935475f5368928f171288e8b8/49007158547 → 19e0a865491c1713a72884c2ca110ca80c733fc2/49008592015. 83→84 OK, сайт и кнопка. Проверить DeepSeek на Mac.
+**13.12. [Mac84](docs/desktop/2026-12-13-mouse84-ai-switches.md)** Свитчи и ПКМ, «Оркестрация», права. ae5909f5c833692935475f5368928f171288e8b8/49007158547 → 19e0a865491c1713a72884c2ca110ca80c733fc2/49008592015. 83→84 OK, сайт и кнопка. Тест DeepSeek открыт.
 
 **12.12. [Перевод страниц](docs/desktop/2026-12-12-google-page-translation.md)** ПКМ, авто. Google запросил CAPTCHA. [Mac83 c3941f2c опубликован](https://github.com/jeep-jim/OSMINOG-Releases/actions/runs/48993646839). Установки [Win65 bc84f63d](https://github.com/jeep-jim/OSMINOG/actions/runs/48992136132). [Вход в ChatGPT](docs/desktop/2026-12-12-chatgpt-sign-in.md) и [автоответы](docs/desktop/2026-12-12-mac81-windows65-telegram.md).
 
