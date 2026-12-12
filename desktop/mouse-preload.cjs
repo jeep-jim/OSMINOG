@@ -17,6 +17,7 @@ if(process.isMainFrame)contextBridge.exposeInMainWorld('MouseNative',Object.free
  ...(process.platform==='darwin'&&process.argv.includes('--mouse-test')?{testSignedUpgradePage:args=>ipcRenderer.invoke('mouse:test-signed-upgrade-page',args)}:{}),
  extensions:(action,args)=>ipcRenderer.invoke('mouse:extensions',action,args),
  onExtensions:cb=>on('mouse:extensions-changed',cb),onExtensionTab:cb=>on('mouse:extension-tab',cb),
+ translatePage:request=>ipcRenderer.invoke('mouse:translate-page',request),
  contextMenu:args=>ipcRenderer.invoke('mouse:context-menu',args),onContextAction:cb=>on('mouse:context-action',cb),
  settings:(action,args)=>ipcRenderer.invoke('mouse:settings',action,args),onSettings:cb=>on('mouse:settings-state',cb),
  inputLanguage:(action,args)=>ipcRenderer.invoke('mouse:input-language',action,args),onInputLanguage:cb=>on('mouse:input-language-state',cb),onInputSuggestion:cb=>on('mouse:input-suggestion',cb),

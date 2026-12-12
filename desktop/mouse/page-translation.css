@@ -1,0 +1,32 @@
+/* A row in the Mouse shell keeps both the address and the page unobscured. */
+.pane > .page-translation {
+  display:flex; align-items:center; gap:6px; width:100%; min-width:0;
+  box-sizing:border-box; padding:3px 6px 3px 10px; flex:0 0 auto;
+  background:color-mix(in srgb,var(--accent) 7%,var(--bg));
+  border-bottom:1px solid var(--line); color:var(--text);
+  font:500 12px/1.25 system-ui,sans-serif;
+  container-type:inline-size; container-name:translation;
+  -webkit-app-region:no-drag;
+}
+.page-translation-source {
+  flex:1; text-overflow:ellipsis; overflow:hidden; white-space:nowrap;
+}
+.page-translation button.page-translation-action,
+.page-translation button.page-translation-dismiss {
+  appearance:none; border:0; border-radius:7px; margin:0; min-width:0;
+  box-shadow:none; cursor:pointer; font:inherit; height:auto; min-height:26px;
+  white-space:normal; padding:4px 8px; overflow-wrap:anywhere;
+  background:color-mix(in srgb,var(--accent) 11%,transparent); color:var(--text);
+}
+.page-translation button.page-translation-action {
+  color:var(--accent); font-weight:600; margin-inline-start:auto;
+}
+.page-translation button.page-translation-dismiss {
+  flex:0 0 26px; background:transparent; font-size:17px; line-height:1; padding:0;
+}
+.page-translation button:is(:hover,:focus-visible) {background:color-mix(in srgb,var(--accent) 18%,transparent)}
+.page-translation button:focus-visible {outline:2px solid var(--accent);outline-offset:1px}
+@container translation (max-width:270px) {
+  .page-translation-source {display:none}
+  .page-translation button.page-translation-action {flex:1; font-size:11px}
+}

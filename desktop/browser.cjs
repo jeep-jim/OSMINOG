@@ -70,7 +70,7 @@ class BrowserWorkspace{
   this.pageStateTimer=setTimeout(()=>{this.pageStateTimer=null;if(!this.disposed&&!this.win.isDestroyed())this.emit();},delay);
   this.pageStateTimer.unref?.();
  }
- state(){return{activeProvider:this.ai?.id||'',sessions:[...this.providers.values()].filter(t=>t.project===this.project&&!t.ephemeral).map(t=>({id:t.id,title:t.title,favicon:t.favicon||'',url:t.view.webContents.getURL()||t.url,loading:t.loading,session:true,provider:t.provider,error:t.error||'',back:t.view.webContents.navigationHistory.canGoBack(),forward:t.view.webContents.navigationHistory.canGoForward(),contextEnabled:!!t.contextOrigin&&t.contextOrigin===new URL(t.view.webContents.getURL()||t.url).origin})),project:this.project,tabs:[...this.tabs.values()].filter(t=>t.project===this.project).map(t=>({id:t.id,contextEnabled:!!t.contextOrigin&&t.contextOrigin===new URL(t.view.webContents.getURL()||t.url).origin,lane:t.lane||'main',...(t.previewOf?{previewOf:t.previewOf}:{}),url:t.view.webContents.getURL()||t.url,title:t.title||t.url,favicon:t.favicon||'',...siteColorState(t),...(this.mouseRoundedPanes?{audible:t.view.webContents.isCurrentlyAudible?.()===true,muted:t.view.webContents.isAudioMuted?.()===true}:{}),loading:t.loading,error:t.error||'',back:t.view.webContents.navigationHistory.canGoBack(),forward:t.view.webContents.navigationHistory.canGoForward()})),provider:this.provider,contextScope:this.contextScope,contextRevision:this.contextRevision||0}}
+ state(){return{activeProvider:this.ai?.id||'',sessions:[...this.providers.values()].filter(t=>t.project===this.project&&!t.ephemeral).map(t=>({id:t.id,title:t.title,favicon:t.favicon||'',url:t.view.webContents.getURL()||t.url,loading:t.loading,session:true,provider:t.provider,error:t.error||'',back:t.view.webContents.navigationHistory.canGoBack(),forward:t.view.webContents.navigationHistory.canGoForward(),contextEnabled:!!t.contextOrigin&&t.contextOrigin===new URL(t.view.webContents.getURL()||t.url).origin})),project:this.project,tabs:[...this.tabs.values()].filter(t=>t.project===this.project).map(t=>({id:t.id,contextEnabled:!!t.contextOrigin&&t.contextOrigin===new URL(t.view.webContents.getURL()||t.url).origin,lane:t.lane||'main',...(t.previewOf?{previewOf:t.previewOf}:{}),url:t.view.webContents.getURL()||t.url,title:t.title||t.url,favicon:t.favicon||'',...siteColorState(t),...this.mouseTranslation?.snapshot(t),...(this.mouseRoundedPanes?{audible:t.view.webContents.isCurrentlyAudible?.()===true,muted:t.view.webContents.isAudioMuted?.()===true}:{}),loading:t.loading,error:t.error||'',back:t.view.webContents.navigationHistory.canGoBack(),forward:t.view.webContents.navigationHistory.canGoForward()})),provider:this.provider,contextScope:this.contextScope,contextRevision:this.contextRevision||0}}
  make(url,project,ai=false,{background=false,lane,previewOf='',[OPEN_MANAGED_EXTENSION]:managedExtension}={}){
   const view=new WebContentsView({webPreferences:{session:this.session,additionalArguments:this.privateMode?['--mouse-private-page']:[],backgroundThrottling:!background,sandbox:true,contextIsolation:true,nodeIntegration:false,webSecurity:true,allowRunningInsecureContent:false,webviewTag:false,...(this.mouseHtmlFullscreen?{disableHtmlFullscreenWindowResize:true}:{}),...(managedExtension?{}:{preload:path.join(__dirname,'page-pointer-preload.cjs')})}}),wc=view.webContents;
   const t={id:randomUUID(),project,url,title:url,view,loading:true,error:'',visible:false,siteColorEpoch:0,siteColorPending:true,siteColorDocument:'',siteThemeColor:'',siteFaviconOrigin:'',...(managedExtension?{managedExtension}:{}),...(lane==='side'?{lane:'side'}:{}),...(previewOf?{previewOf}:{})};
@@ -102,6 +102,7 @@ class BrowserWorkspace{
   if(!ai)this.tabs.set(t.id,t);
   this.mouseHtmlFullscreen?.track(this,t);
   this.mouseTrackPage?.(wc,t);
+  if(!managedExtension&&!ai)this.mouseTranslation?.attach(t);
   wc.loadURL(url).catch(e=>{t.error=e.message;this.pageStateChanged(t)});return t;
  }
  get(id){const t=this.tabs.get(id)||[...this.providers.values()].find(t=>t.id===id);if(!t||t.project!==this.project)throw Error('Вкладка не принадлежит открытому проекту');if(t.view?.webContents?.isDestroyed?.()){this.mouseSafety?.forget(t);throw Error('Вкладка уже закрыта');}return t}
@@ -243,7 +244,7 @@ class BrowserWorkspace{
    }
    // A native view (or a newly created clip parent) may disagree with the last
    // logical flag. A surface hold must keep every real guest hidden as well.
-   if(show!==!!t.visible||(t.view.getVisible?.()??show)!==show||(t.clipView?.getVisible?.()??show)!==show){t.view.setVisible(show);t.clipView?.setVisible(show);t.visible=show}
+   if(show!==!!t.visible||(t.view.getVisible?.()??show)!==show||(t.clipView?.getVisible?.()??show)!==show){t.view.setVisible(show);t.clipView?.setVisible(show);t.visible=show;if(show)this.mouseTranslation?.schedule(t)}
   }
   this.layoutPages=selected;
   // Native corner chrome is Mouse-only, noninteractive, and never modifies website geometry.

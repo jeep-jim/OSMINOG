@@ -311,7 +311,7 @@ browser.mouseAdBlockExceptions=adBlockExceptions;browser.mouseAdBlockEnabled=()=
  const hideNativePages=overlayGate.hide.bind(overlayGate);overlayGate.hide=()=>{flashService?.setPanelVisible(false);return hideNativePages();};
  ipcMain.handle('mouse:overlay',(e,state)=>{trusted(e);const result=overlayGate.set(state,e.senderFrame);flashService?.setPanelVisible(flashPanelWanted&&!result.blocked&&!privateMode?.current&&!privateMode?.busy);return result;});
  const extensionsAvailable=()=>!privateMode?.current&&!privateMode?.busy&&!win.isDestroyed()&&!exitController?.isClosing();
- const notifyExtensions=()=>{if(!win.isDestroyed()&&!win.webContents.isDestroyed())win.webContents.send('mouse:extensions-changed');};
+ const notifyExtensions=()=>{browser.mouseTranslation?.refresh();if(!win.isDestroyed()&&!win.webContents.isDestroyed())win.webContents.send('mouse:extensions-changed');};
  const extensions=require('./mouse-extensions.cjs').createMouseExtensions({session:browser.session,dialog,win,
   storage:path.join(app.getPath('userData'),'mouse-local-extensions'),isAvailable:extensionsAvailable,onUnload:id=>browser.closeManagedExtension(id),onChanged:notifyExtensions});
  // Register the store preload before restored pages load. Extension background
@@ -319,6 +319,14 @@ browser.mouseAdBlockExceptions=adBlockExceptions;browser.mouseAdBlockEnabled=()=
  const extensionCompat=require('./mouse-extension-compat.cjs').installExtensionCompatibility({browser,win,dialog,isAvailable:extensionsAvailable,onChanged:notifyExtensions,
   onSelect:state=>{if(!win.isDestroyed()&&!win.webContents.isDestroyed())win.webContents.send('mouse:extension-tab',state);}});
  browser.mouseExtensionContextMenu=(wc,params)=>extensionCompat.contextMenu(wc,params);
+ browser.mouseTranslation=require('./mouse-page-translation.cjs').createPageTranslation({
+  browser,extensions,available:()=>extensionsAvailable()&&!accountProfileLocked,
+  locale:()=>desktopService?.preferences?.().locale||startupPreferences.locale||'ru'
+ });
+ ipcMain.handle('mouse:translate-page',(event,request)=>{
+  trusted(event);
+  return browser.mouseTranslation.respond(request);
+ });
  const webStore=require('./mouse-web-store.cjs').installMouseWebStore({app,browser,win,ipcMain,dialog,extensions,isAvailable:extensionsAvailable,onChanged:notifyExtensions});
  app.once('will-quit',()=>{webStore.dispose();extensionCompat.suspend();extensionCompat.dispose();});
  await browser.initNetwork();
@@ -342,6 +350,7 @@ browser.mouseAdBlockExceptions=adBlockExceptions;browser.mouseAdBlockEnabled=()=
  desktopService=await require('./mouse-desktops.cjs').install({win,browser,store,ipcMain,trusted,powerMonitor:require('electron').powerMonitor,screen:require('electron').screen,canCreateRoomWindow:()=>!privateMode?.busy&&!privateMode?.current&&!accountProfileLocked&&!exitController?.isClosing()});
  if(isMac||isWindows)require('./mouse-document-drop.cjs').install({win,ipcMain,trusted,documents:documentService,getBrowser:()=>privateMode?.current?.browser||browser,powerMonitor:require('electron').powerMonitor,isTransition:()=>!!(privateMode?.busy||exitController?.isClosing()||accountProfileLocked||documentPreparation||documentClosing)});
  const extensionRestore=extensions.restore().catch(error=>{log('EXTENSIONS_RESTORE_FAILED '+error.message);});
+ void extensionRestore.then(()=>browser.mouseTranslation?.refresh());
  await extensionRestore;
  app.once('will-quit',()=>documentService.dispose());
  progress=new (require('./mouse-progress.cjs').ProgressStore)({emit:state=>{if(!win.isDestroyed()&&!win.webContents.isDestroyed())win.webContents.send('mouse:progress-state',state);}});

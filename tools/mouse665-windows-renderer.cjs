@@ -59,7 +59,7 @@ function run(){
  // retained pixel checks. No personal session or live message is used here.
  assert.ok(process.env.PLAYWRIGHT_EXECUTABLE && fs.existsSync(process.env.PLAYWRIGHT_EXECUTABLE),'Chromium is required for Home acceptance');
  const tests=['access','access-ui','controls','dialogue','extras','indicator','provider','reader','rooms','session','signin','web']
-  .map(name=>'mouse-home-'+name+'.test.cjs').concat('mouse-ai-address.test.cjs','mouse-microphone.test.cjs','mouse-private.test.cjs');
+  .map(name=>'mouse-home-'+name+'.test.cjs').concat('mouse-page-translation.test.cjs','mouse-translation-language.test.cjs','mouse-translation-ui.test.cjs','mouse-ai-address.test.cjs','mouse-microphone.test.cjs','mouse-private.test.cjs');
  const home=spawnSync(process.execPath,['--test','--test-concurrency=3',...tests],
   {cwd:path.join(tree,'desktop'),env:process.env,stdio:'inherit',timeout:300000});
  if(home.error||home.status!==0)throw home.error||Error('Windows Home contracts failed: '+home.status);

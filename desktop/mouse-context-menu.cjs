@@ -129,6 +129,10 @@ async function install({win,browser,store,library,ipcMain,trusted,notify=()=>{},
   const adBlock=require('./mouse-adblock-exceptions.cjs').contextItem({service:browser.mouseAdBlockExceptions,wc:target.native?.view?.webContents,getEnabled:browser.mouseAdBlockEnabled,locale:p.locale,valid:()=>valid(target),onError:report});if(adBlock&&url)items.splice(1,0,adBlock);
   if(target.native?.view?.webContents&&!target.internal){const wc=target.native.view.webContents;items.splice(1,0,{id:'mouse-context-mute',type:'checkbox',label:en?'Mute tab':'Выключить звук вкладки',checked:wc.isAudioMuted(),click:guarded(target,()=>{wc.setAudioMuted(!wc.isAudioMuted());browser.emit();})});}
   if(tray&&url){const enabled=tray.enabled(url),revision=tray.revision,guard=()=>valid(target)&&isAvailable()===true&&revision===tray.revision;items.splice(2,0,{id:'mouse-context-tray-notifications',type:'checkbox',label:en?'Show notifications in tray':'Показывать уведомления в трее',checked:enabled,enabled:isAvailable()===true,click:guarded(target,()=>{if(!guard())return;return tray.setEnabled(url,!enabled,{guard});})});}
+  if(target.source==='guest'&&target.native&&!target.internal){
+   const translate=browser.mouseTranslation?.contextItem(target.native);
+   if(translate)items.splice(1,0,{...translate,click:guarded(target,translate.click)});
+  }
   if(legacy.length){items.push({type:'separator'});for(const item of legacy)items.push({...item,...(en&&item.label?{label:EN[item.label]||item.label}:{}),...(typeof item.click==='function'?{click:guarded(target,item.click)}:{})});}
   if(linkURL&&canLayout&&!target.internal&&target.source==='guest'){
    const after=items.findIndex(item=>item.label===(en?EN['Открыть ссылку в новой вкладке']:'Открыть ссылку в новой вкладке'));
