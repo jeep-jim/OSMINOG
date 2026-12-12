@@ -2,7 +2,7 @@
 
 **13.12. [Mac85](docs/desktop/2026-12-13-mouse85-voice-home.md)** «Маус, я дома!» локально, микрофон по выбору. ad9189affc5391968026d0dd65e219480e2182cb/49021601403. Сборка, 84→85 и записи прошли. Проверить живую речь. Сохранить Mac84 до завершения независимой проверки Q после Win65/49017721561, затем выпустить Mac85 на сайте и через «Обновить».
 
-**13.12. Приоритет Win65.** [Сверка 4f034066](https://github.com/jeep-jim/OSMINOG-Releases/actions/runs/49011729717) → выпуск. Сверка Q требует неизменные каналы и после публикации до успеха mouse/review65-windows-publication. Linux после тестов Mac и Windows.
+**13.12. [Win65 опубликована](https://github.com/jeep-jim/OSMINOG-Releases/actions/runs/49017721561)** [Проверка 7edff64e](https://github.com/jeep-jim/OSMINOG-Releases/actions/runs/49031403645) требует стабильных каналов до завершения. Linux после тестов Mac и Windows.
 
 13.12. [Голосовые](docs/desktop/2026-12-13-telegram-voice.md) Роли по беседам, голос у аватарок позже. Запись WebK и ответ проверены локально. Далее «Избранное» в Mouse, без отправки клиентам.
 
