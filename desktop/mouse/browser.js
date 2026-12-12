@@ -2,7 +2,7 @@
 (async()=>{
  const N=globalThis.MouseNative,L=globalThis.MouseLayout,$=s=>document.querySelector(s);
  if(!N){document.body.textContent='Mouse Browser: отсутствует локальный модуль';return}
- let accessSwitches,arrangement,chromeControls,addressTools,desktopUI,zoomUI,toneUI,inputLanguageUI,progressUI,documentsUI,settingsUI,flashUI,passwordsUI,contextUI,aiPreviewUI,roomSurfaceUI,roomTabsUI,notebookUI,nativeFullscreen=false,htmlFullscreen=false,aiFocusBusy=false,deskSwitch=Promise.resolve();
+ let arrangement,chromeControls,addressTools,desktopUI,zoomUI,toneUI,inputLanguageUI,progressUI,documentsUI,settingsUI,flashUI,passwordsUI,contextUI,aiPreviewUI,roomSurfaceUI,roomTabsUI,notebookUI,nativeFullscreen=false,htmlFullscreen=false,aiFocusBusy=false,deskSwitch=Promise.resolve();
  const m={mode:'',presetTabs:{},state:{tabs:[]},tabOrder:[],swapDrag:false,tree:L.preset(1),slots:{},pinnedPanes:{},active:'p1',classicTabId:'',focusPane:'',focusAI:false,theme:'light',locale:'ru',settingsOpen:false,settingsWidth:760,appearance:MouseAppearance.read(),controlSettings:{},libraryOpen:false,libraryWidth:380,flashOpen:false,flashWidth:420,aiOpen:false,aiWidth:360,aiPreviewRatio:.5,aiId:'',aiPreviewId:'',aiSites:[],aiSessions:{},drag:null,saveTimer:0,ready:false};
  function createStateReceiver(model){
   let epoch='',revision=0;const pending=new Map();
@@ -131,7 +131,7 @@
   if(boundary===visible.length)insert(plus,boundary);
   for(const [id,node]of existing)if(!wanted.has(id)){node.remove();changed=true;}if(changed)arrangement?.refresh();roomTabsUI?.sync();
  }
- const paneBindings=new WeakMap();let documentBindings=[];
+ const paneBindings=new WeakMap();let documentBindings=[],accessSwitches;
  function syncPaneLabels(){
   const prop=(node,key,value)=>{if(node[key]!==value)node[key]=value;},text=(node,value)=>prop(node,'textContent',value),attribute=(node,key,value)=>{if(node.getAttribute(key)!==value)node.setAttribute(key,value);};
   const t=selected(),input=$('#address-input');prop(input,'readOnly',false);
