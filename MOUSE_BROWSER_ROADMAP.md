@@ -1,45 +1,45 @@
 # Mouse — рабочая сводка
 
-**12.12 KRAT. [Mac77 по кнопке и на сайте](docs/desktop/2026-12-12-mac77-direct-chatgpt.md)** В 13-м окне есть «ChatGPT напрямую» с личным тарифом при разрешении OpenAI. Обычный ChatGPT и настроенный @Mouse сохранены. [Сборка](https://github.com/jeep-jim/OSMINOG/actions/runs/48946017016) · [проверка сайта](https://github.com/jeep-jim/OSMINOG-Releases/actions/runs/48946998453/job/150547205230). Проверить реальный вход и запрос к выбранному окну. Текущий файл канала Mac — `033bd0c2816a03fef441e8af625ee7c9d264ca6a`.
+**12.12 KRAT. [Mac77 по кнопке и на сайте](docs/desktop/2026-12-12-mac77-direct-chatgpt.md)** 13-е окно: «ChatGPT напрямую» с личным тарифом при разрешении OpenAI. Обычный ChatGPT и настроенный @Mouse сохранены. [Сборка](https://github.com/jeep-jim/OSMINOG/actions/runs/48946017016) · [проверка сайта](https://github.com/jeep-jim/OSMINOG-Releases/actions/runs/48946998453/job/150547205230). Проверить реальный вход/запрос к выбранному окну. Blob Mac: `033bd0c2816a03fef441e8af625ee7c9d264ca6a`.
 
-**12.12 KRAT. [Mac76 по кнопке](docs/desktop/2026-12-12-mac76-session-consent.md)** 1f91cb47/48940338029 → 43549532/48941146238. «Без повторных подтверждений Mouse» в 13-м окне. Проверить с личным @Mouse в новой беседе. [Настройки 75](docs/desktop/2026-12-12-mac75-home-switch.md). [Win65](docs/desktop/2026-12-12-win65-home-previews.md) 0f2996b8/48831444113 на проверке. Предыдущий файл Mac76 — 1ae542266c91947b36e3f84b02fe8f3c83bcc275.
+**12.12 KRAT. [Mac76 по кнопке](docs/desktop/2026-12-12-mac76-session-consent.md)** 1f91cb47/48940338029 → 43549532/48941146238. «Без повторных подтверждений Mouse» в 13-м окне. Проверить с личным @Mouse в новой беседе. [Настройки 75](docs/desktop/2026-12-12-mac75-home-switch.md). [Win65](docs/desktop/2026-12-12-win65-home-previews.md) 0f2996b8/48831444113 на проверке. Blob Mac76: 1ae542266c91947b36e3f84b02fe8f3c83bcc275.
 
 [Выпуск](docs/desktop/2026-12-11-link-capture.md) · [иконка](docs/desktop/2026-12-11-macos-system-icon.md) · [Как устроено](docs/desktop/2026-12-11-adblock-disclosure.md) в Mac68.
 
-10.12.2026 KRAT. **Поручение65: сохранять вход/страницы/пароли; исправить fullscreen, вкладки, превью, жесты и Дом; раздельные температуры; убрать счётчик блокнота; граница «+»; свайп — в свою комнату; постоянная кнопка плагинов и Google Переводчик по умолчанию; выпустить Mac→Windows.** [Задача65](docs/desktop/2026-12-08-mouse665-session-vault-fullscreen.md). Windows64 не публиковать.
+10.12.2026 KRAT. **65: сохранять вход/страницы/пароли; исправить fullscreen/вкладки/превью/жесты/Дом; раздельные температуры; без счётчика блокнота; граница «+»; свайп в свою комнату; постоянная кнопка плагинов, Google Переводчик по умолчанию; выпуск Mac→Windows.** [Задача65](docs/desktop/2026-12-08-mouse665-session-vault-fullscreen.md). Windows64 не публиковать.
 
 - [Mac65 опубликован](https://github.com/jeep-jim/OSMINOG-Releases/actions/runs/48516148711). [Аудит сайта](docs/website/2026-11-22-mouse-black-launch.md).
 
-**64.** [Mac: изменения и проверки](docs/desktop/2026-12-07-macos-colors-capture-extensions.md), [audit](docs/desktop/evidence/mouse664-macos-publication.json), [Windows: перенос и история](docs/desktop/2026-12-07-windows64-parity.md).
+**64.** [Mac: изменения/проверки](docs/desktop/2026-12-07-macos-colors-capture-extensions.md), [audit](docs/desktop/evidence/mouse664-macos-publication.json), [Windows: перенос/история](docs/desktop/2026-12-07-windows64-parity.md).
 
 Windows65: [Разбор](docs/desktop/2026-12-10-mouse665-publication-followup.md), [P/R/Q/T](docs/desktop/2026-12-10-windows65-site-accent-release-notes.md).
 
-[Предыдущий Mac63](docs/desktop/2026-12-07-macos-input-correction-stability.md).
+[Mac63](docs/desktop/2026-12-07-macos-input-correction-stability.md).
 
 ## Android68 TEST
 
-**6.0.68 доступна через «Обновить».** [Цвет настроек](docs/desktop/2026-12-11-android68-settings.md), [проверки](docs/desktop/evidence/mouse668-test-update-publication.json). Код 457342092a8aedd74d0f924004e9976ca800dcc2, выпуск 48719596818. На API 36 проверены обе темы и обновление с 6.0.67. Физический телефон не проверен.
+**6.0.68 доступна через «Обновить».** [Цвет настроек](docs/desktop/2026-12-11-android68-settings.md), [проверки](docs/desktop/evidence/mouse668-test-update-publication.json). Код 457342092a8aedd74d0f924004e9976ca800dcc2, выпуск 48719596818. API36: обе темы и upgrade 6.0.67 PASS; физ. телефон не проверен.
 
-## Предыдущий опубликованный релиз60
+## Релиз60
 
-[Задача60 и приёмка](docs/desktop/2026-12-04-mouse660-port-removal-glass-ui.md): Mac/Android6.0.60, code660; fixture661. Source `9641b69d560d044e3833b3259818e9432f78d31a`, [база поиска/глазика — PR241](https://github.com/jeep-jim/OSMINOG/pull/241). Порт удалён с десктопа, показ экрана — с Android; TV и files-only Flash сохранены. Source21, подпись, сайт и сохранение профиля — PASS в CI/AVD. Исходные failures в задаче; физическая приёмка не заявлена.
+[Задача60](docs/desktop/2026-12-04-mouse660-port-removal-glass-ui.md): Mac/Android6.0.60, code660; fixture661. Source `9641b69d560d044e3833b3259818e9432f78d31a`, [база поиска/глазика — PR241](https://github.com/jeep-jim/OSMINOG/pull/241). Удалены desktop Порт, Android показ экрана; TV/files-only Flash сохранены. Source21/подпись/сайт/профиль PASS CI/AVD; failures в задаче, физической приёмки нет.
 
-## Предыдущая публичная база59
+## База59
 
-Mac/Android6.0.59, TV1.0.1. [Хеши, подписи, проверки и исходные failures](docs/desktop/evidence/mouse659-final-publication.json). Старые пакеты и чужие каналы сохранять; CI/AVD не подтверждают физические устройства.
+Mac/Android6.0.59, TV1.0.1. [Хеши/подписи/проверки/failures](docs/desktop/evidence/mouse659-final-publication.json). Сохранять старые пакеты/чужие каналы; CI/AVD ≠ физ. устройства.
 
 ## Сохранённые поручения
 
 [Control, страны, поиск и экономика](docs/desktop/2026-12-04-mouse-control-countries-search.md).
 
 - Сайт: Дом/комнаты/окна; «Свобода действий» / «Freedom of action» опубликованы RU/EN, run48321509403/1 SUCCESS. [Проверка](docs/website/2026-12-09-home-rooms-copy.md); [ранее без $3](docs/desktop/evidence/mouse-free-site-publication.json).
-- Подготовлены 12 вариантов поиска: прежние4 + Baidu/Naver/Seznam/Cốc Cốc/Ecosia/Brave/Yahoo US/Yahoo JP. Новые8 ID локальные, syncv1 сохранён. Android: 11 адаптеров подсказок проверены на fixture; YahooJP — ручной поиск; native preview ещё открыт. Глазик входа/регистрации: пароль скрыт по умолчанию, сохранение курсора, remask в фоне, FLAG_SECURE.
-- Control: вход из Дома desktop/mobile; серверная роль владельца управляет ID1. Права/отзыв устройств/recovery/audit ещё не реализованы; ID1 автоматически не активировать.
+- 12 поисковиков: прежние4 + Baidu/Naver/Seznam/Cốc Cốc/Ecosia/Brave/Yahoo US/Yahoo JP. 8 новых ID локальные, syncv1 сохранён. Android: 11 адаптеров подсказок fixture PASS; YahooJP вручную; native preview открыт. Глазик входа/регистрации: пароль скрыт по умолчанию, курсор сохранён, remask в фоне, FLAG_SECURE.
+- Control: вход из Дома desktop/mobile; серверная роль владельца управляет ID1. Права/отзыв устройств/recovery/audit не готовы; ID1 авто не активировать.
 - Новая вкладка: страна/категории/сайты; личные закладки и выбор поиска сохранять; детали в поручении выше.
-- Экономика: 5 бесплатных/18 максимум, до одной дополнительной комнаты в день; earned/purchased/admin Сыр отдельно, idempotency/day cap; рейтинг earned. Покупка в обход дневного ограничения не решена. Billing/18 комнат пока не работают.
-- Метрики: показывать подтверждённые данные со свежестью; отсутствие — «—».
+- Экономика: 5 бесплатных/18 максимум, до одной дополнительной комнаты в день; earned/purchased/admin Сыр отдельно, idempotency/day cap; рейтинг earned. Покупка сверх дневного лимита не решена; billing/18 комнат не работают.
+- Метрики: подтверждённые данные + свежесть; отсутствие — «—».
 
-Предыдущая проверка сайта 12.12 — Mac76/Win56/Linux42, аудит 13:37 PASS 27/27. [Проверка загрузки Mac](https://github.com/jeep-jim/OSMINOG-Releases/actions/runs/48941146238/job/150528432947). [Аудит](docs/website/2026-11-22-mouse-black-launch.md).
+Сайт 12.12: Mac77/Win56/Linux42, аудит 14:39 PASS 27/27; прямой GET недоступен (DNS). [Журнал](docs/website/2026-11-22-mouse-black-launch.md).
 
 ## Постоянные правила
 
