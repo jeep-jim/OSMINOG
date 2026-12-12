@@ -174,6 +174,142 @@ function pageControls(op) {
   }
   const draftKey='__mouseTelegramDraft';
   const deliveryKey='__mouseTelegramDelivery';
+  // Only the foreground, direct thread is a candidate. Keep Telegram IDs,
+  // the editor and DOM references in this isolated world. Reading the
+  // baseline never reads the text of a single historical message.
+  const watchKey='__mouseTelegramWatch';
+  function bindWatch(){
+    const pin=chat(),url=location.href,doc=document,title=document.title;
+    if(!telegram||url!==op.url||!pin?.title||!matchesDraft(pin,'')||
+       globalThis[watchKey]||globalThis[deliveryKey])return 'editor';
+    const k=/^\/k\/?$/.test(location.pathname);
+    const root=pin.input.closest(k?'.chat':'#MiddleColumn');
+    const name=pin.title.innerText.trim();
+    const numeric=/^[1-9]\d{0,15}$/;
+    const hash=location.hash.slice(1);
+    const peer=pin.input.dataset.peerId||pin.title.querySelector('.peer-title')?.dataset.peerId||hash;
+    if(!root?.contains(pin.title)||!numeric.test(peer)||peer==='777000'||!name||name.length>140||
+       (hash!==peer&&!(k&&/^@\w+$/.test(hash)))||/^(?:избранное|saved messages)$/iu.test(name))return 'changed';
+    const lists=()=>root.querySelectorAll(k?'.bubbles .bubbles-inner:not(.bubbles-remover)':'.MessageList');
+    const [list,other]=lists();
+    if(!list||other)return 'changed';
+    const tail=()=>k?list.closest('.bubbles').classList.contains('scrolled-down'):
+      !list.matches('.is-animating,.type-pinned,.saved-dialog')&&list.scrollHeight-list.scrollTop-list.clientHeight<30;
+    const selector=k?'.bubble[data-mid]:not(.service)':'.Message.message-list-item[data-message-id]';
+    const mid=b=>k?b.dataset.mid:b.dataset.messageId;
+    const out=b=>b.matches(k?'.is-out':'.own');
+    const status=b=>k?(b.matches('.is-outgoing,.is-sending')?'pending':b.matches('.is-error')?'failed':
+      b.matches('.is-read,.is-sent')?'sent':''):b.querySelector('.MessageOutgoingStatus')?.dataset.status;
+    const validId=b=>numeric.test(mid(b))&&Number.isSafeInteger(+mid(b))&&
+      (k?b.dataset.peerId===peer&&b.matches('.is-in')!==out(b):(!b.dataset.chatId||b.dataset.chatId===peer));
+    const rows=()=>[...list.querySelectorAll(selector)];
+    const initial=rows(),last=initial.at(-1);
+    if(!last||!tail()||!validId(last)||!visible(last)||['pending','failed'].includes(status(last))||
+       !k&&!last.classList.contains('last-in-list')||initial.some(b=>b!==last&&+mid(b)>=+mid(last)))return 'changed';
+    let cursor=mid(last),pending=[],blockedWatch=false,dirty=true,dispatched=false;
+    const session=op.watchId;
+    const invalidate=()=>{blockedWatch=true;};
+    const mutate=()=>{dirty=true;};
+    const observer=new MutationObserver(mutate);
+    observer.observe(list,{subtree:true,childList:true,characterData:true,attributes:true,
+      attributeFilter:['data-peer-id','data-mid','data-message-id','class','data-status']});
+    const edit=e=>{
+      if(e.target!==pin.input&&!pin.input.contains(e.target))return;
+      if(globalThis[deliveryKey]?.inserting||e.type==='input'&&!e.isTrusted)return;
+      invalidate();
+    };
+    const events=['beforeinput','input','compositionstart','paste','drop','cut'];
+    for(const event of events)document.addEventListener(event,edit,true);
+    for(const event of ['hashchange','popstate','pagehide'])window.addEventListener(event,invalidate,true);
+    function release(){
+      observer.disconnect();
+      for(const event of events)document.removeEventListener(event,edit,true);
+      for(const event of ['hashchange','popstate','pagehide'])window.removeEventListener(event,invalidate,true);
+      globalThis[deliveryKey]?.discard('watch-ended');
+      pending=[];blockedWatch=true;
+      delete globalThis[watchKey];
+      return true;
+    }
+    const norm=s=>s.replace(/\s+/g,' ').trim();
+    // Extract only the primary text. A quoted reply, timestamp, reaction,
+    // link preview or media caption is never a new request.
+    function plain(b){
+      if(b.matches('.forwarded,.photo,.is-album,.is-grouped,.just-media,.service,.sticker,.was-edited,.is-ephemeral,.is-ephemeral-anchored,.is-protected,.is-guest-chat')||
+         b.querySelector('.attachment,.webpage,.WebPage,.spoiler,.spoiler-text,.is-spoiler,.forwarded-info,.message-forwarded,.time-edited,video,audio,iframe'))return '';
+      const bodies=b.querySelectorAll(k?'.bubble-content .message':'.message-content .text-content');
+      if(bodies.length!==1||!visible(bodies[0]))return '';
+      let text='',nodes=0;
+      function walk(node){
+        if(++nodes>500||text.length>1600)return;
+        if(node.nodeType===Node.TEXT_NODE){text+=node.data.slice(0,1601);return;}
+        if(node.nodeType!==Node.ELEMENT_NODE||node.matches(blocked+',.time,.reply,.reactions,.MessageMeta,.Reactions,.EmbeddedMessage,.code-header,button,script,style,svg,template,textarea,[contenteditable],[role=button]'))return;
+        if(node.tagName==='BR'){text+=' ';return;}
+        const css=getComputedStyle(node);
+        if(css.display==='none'||css.visibility!=='visible'||Number(css.opacity)<0.1||css.contentVisibility==='hidden'||
+           css.clipPath!=='none'||css.clip!=='auto'||/^rgba\(.*,\s*0\)$/.test(css.webkitTextFillColor||css.color))return;
+        if(node.tagName==='IMG'){if(node.matches('.emoji[alt]'))text+=node.alt;return;}
+        if(css.display==='block')text+=' ';
+        for(const child of node.childNodes){walk(child);if(nodes>500||text.length>1600)break;}
+        if(css.display==='block')text+=' ';
+      }
+      walk(bodies[0]);
+      return nodes>500||text.length>1600?'':norm(text);
+    }
+    function step(o){
+      if(o.watchId!==session)return 'changed';
+      if(o.command==='watch-release')return release();
+      if(blockedWatch||document!==doc||location.href!==url||window!==top||Date.now()>=o.until||
+         (document.title!==title&&!(notification.test(title)&&notification.test(document.title)))||
+         !same(pin,chat())||!root.contains(pin.input)||!root.contains(pin.title)||!root.contains(list))return 'changed';
+      const echo=o.command==='watch-echo',poll=o.command==='watch-poll';
+      if(dispatched!==echo)return 'changed';
+      if(poll&&!matchesDraft(pin,''))return 'editor';
+      if(!tail())return echo?'pending':'changed';
+      if(poll&&!dirty&&!pending.length)return {items:[]};
+      const current=rows(),at=current.findIndex(b=>mid(b)===cursor);
+      if(at<0||!validId(current[at])||lists().length!==1)return 'changed';
+      const fresh=current.slice(at+1);
+      if(fresh.length>12||fresh.length<pending.length)return 'changed';
+      let id=cursor;
+      const items=[];
+      for(const b of fresh){
+        if(echo&&out(b)&&status(b)==='pending')return 'pending';
+        if(!validId(b)||+mid(b)<=+id||b.closest(blocked))return 'changed';
+        id=mid(b);
+        if(out(b)){
+          if(!echo||items.length!==pending.length||status(b)==='failed')return 'changed';
+          if(!['sent','succeeded','read'].includes(status(b))||!matchesDraft(pin,''))return 'pending';
+          if(norm(o.value)!==plain(b)||fresh.slice(items.length+1).some(out))return 'changed';
+          // Advance only on the exact, server-confirmed outgoing echo. New
+          // incoming rows after that echo belong to the following turn.
+          cursor=id;pending=[];dirty=true;dispatched=false;
+          return 'sent';
+        }
+        const text=plain(b),prior=pending[items.length];
+        if(!text)return 'unsafe';
+        if(prior&&(prior.id!==id||prior.text!==text))return 'changed';
+        items.push({id,text});
+      }
+      if(echo)return 'pending';
+      if(poll){dirty=false;pending=items;return {items};}
+      if(!pending.length||pending.at(-1).id!==o.through)return 'changed';
+      if(items.length!==pending.length)return 'new';
+      if(o.command==='telegram-commit')dispatched=true;
+      return true;
+    }
+    globalThis[watchKey]={step};
+    return {name};
+  }
+  if(op.command==='watch-bind')return bindWatch();
+  if(op.watchId&&op.command==='watch-prepare'){
+    const status=globalThis[watchKey]?.step(op);
+    if(status!==true)return status;
+    const pin=chat(),item=pin&&describe(pin.input);
+    if(item?.kind!=='type'||!matchesDraft(pin,''))return 'editor';
+    globalThis.__mouseMacControls={token:op.token,doc:document,url:location.href,title:document.title,pin,
+      nodes:[{ref:new WeakRef(pin.input),signature:JSON.stringify(item),editor:true,send:false}]};
+    return true;
+  }
   // A separate, opt-in "write and send" action starts only on an empty
   // composer. Never use an old draft, including one from a previous grant.
   // The renderer holds the original nodes and a one-use nonce. It never
@@ -233,6 +369,7 @@ function pageControls(op) {
       return performance.now()-tx.firstReady>=75?'ready':'pending';
     }
     if(!tx.button||performance.now()-tx.firstReady<75||Date.now()>=op.until)return stop('button');
+    if(op.watchId&&globalThis[watchKey]?.step(op)!==true)return stop('chat');
     stop('consumed');
     button.click();
     return 'clicked';
@@ -319,6 +456,7 @@ function pageControls(op) {
   if (document.activeElement!==node || !valid()) return false;
   if(op.telegramSend){
     if(!entry.editor||!telegram||!state.pin||!op.newDraftId||!matchesDraft(state.pin,''))return false;
+    if(op.watchId&&globalThis[watchKey]?.step(op)!==true)return false;
     globalThis[draftKey]?.clear();
     const tx=stageDelivery(state.pin);
     let ok=false;
@@ -366,8 +504,11 @@ async function invoke(wc, data) {
   try {
     const payload=JSON.stringify({...data,until:Math.min(Date.now()+2500,data.until??Infinity)}).replace(/</g,'\\u003c')
       .replace(/\u2028/g,'\\u2028').replace(/\u2029/g,'\\u2029');
+    // Idle polls call only the isolated, previously bound watcher.
+    const code=['watch-poll','watch-echo','watch-release'].includes(data.command)?
+      'globalThis.__mouseTelegramWatch?.step('+payload+')':SCRIPT+'('+payload+')';
     const result=await Promise.race([
-      wc.executeJavaScriptInIsolatedWorld(WORLD,[{code:SCRIPT+'('+payload+')'}],false),
+      wc.executeJavaScriptInIsolatedWorld(WORLD,[{code}],false),
       new Promise(resolve=>{timeout=setTimeout(()=>resolve(null),3000);})
     ]);
     return result;
@@ -375,6 +516,88 @@ async function invoke(wc, data) {
 }
 
 const NAMES={click:'Кнопка или ссылка',type:'Поле ввода',scroll:'Прокрутка',back:'Назад',forward:'Вперёд',reload:'Обновить',navigate:'Открыть сайт'};
+// Native-only entrypoint. A tool result, Telegram message, or page script
+// cannot create, retarget, or approve a subscription. A failed send is terminal.
+const watching=new WeakMap();
+const safeWatchText=(s,max)=>typeof s==='string'&&!!s.trim()&&s.length<=max&&
+  !UNSAFE.test(s)&&!SECRET.test(s)&&!PROTECTED.test(s)&&
+  !/(?:https?:\/\/|www\.|data:|file:\/\/|@\w+|\b\d{6}\b|\b[A-Za-z0-9_-]{32,}\b)/iu.test(s);
+async function telegramWatch({wc,url},command,{sessionId,until,valid,signal,text,through}={}){
+  if(!wc||typeof sessionId!=='string'||!sessionId||sessionId.length>128)return 'changed';
+  let watch=watching.get(wc);
+  const release=async()=>{
+    if(!watch||watch.id!==sessionId||watching.get(wc)!==watch)return;
+    watching.delete(wc);
+    await invoke(wc,{command:'watch-release',watchId:sessionId}).catch(()=>{});
+  };
+  if(command==='release'){await release();return;}
+  const binding=command==='bind';
+  if(binding){
+    if(watch||!safeURL(url)||!/^https:\/\/web\.telegram\.org\/(?:k|a)\/?(?:\?[^#]*)?#/.test(url)||
+       wc.isDestroyed()||!wc.mainFrame)return 'changed';
+    const frame=wc.mainFrame;
+    watch={id:sessionId,url,frame,pid:frame.processId,route:frame.routingId,until};
+    watching.set(wc,watch);
+  }
+  if(!watch||watch.busy||watch.id!==sessionId||watch.url!==url)return 'changed';
+  const deadline=Math.min(until,watch.until);
+  const alive=()=>watching.get(wc)===watch&&Date.now()<deadline&&!signal?.aborted&&valid()===true&&
+    !wc.isDestroyed()&&!wc.isLoadingMainFrame()&&wc.getURL()===url&&wc.mainFrame===watch.frame&&
+    !watch.frame.detached&&watch.frame.processId===watch.pid&&watch.frame.routingId===watch.route;
+  watch.busy=true;
+  let committed=false,keep=false;
+  try{
+    const job={url,watchId:sessionId,until:deadline};
+    const run=async step=>{
+      if(!alive()||Date.now()>=job.until)throw Error();
+      const result=await invoke(wc,{...job,command:step});
+      if(!alive()||Date.now()>=job.until)throw Error();
+      return result;
+    };
+    if(binding){
+      const result=await run('watch-bind');
+      if(!safeWatchText(result?.name,140))return result==='editor'?'editor':'changed';
+      keep=true;
+      return {name:result.name};
+    }
+    if(command==='poll'){
+      const result=await run('watch-poll');
+      if(!Array.isArray(result?.items))return ['editor','unsafe'].includes(result)?result:'changed';
+      if(result.items.length>12||result.items.some(item=>typeof item?.id!=='string'||!/^[1-9]\d{0,15}$/.test(item.id)||
+        !safeWatchText(item.text,1600)))return 'unsafe';
+      watch.through=result.items.at(-1)?.id;
+      keep=true;
+      return {items:result.items.map(({id,text})=>({id,text}))};
+    }
+    if(command!=='send'||!through||watch.through!==through)return 'changed';
+    if(!safeWatchText(text,800))return 'unsafe';
+    Object.assign(job,{action:'type',index:0,telegramSend:true,value:text,through,
+      until:Math.min(deadline,Date.now()+3600),token:randomBytes(24).toString('hex'),newDraftId:randomBytes(24).toString('hex')});
+    watch.through=undefined;
+    const prepared=await run('watch-prepare');
+    if(prepared==='new'){keep=true;return 'new';}
+    if(prepared!==true||await run('run')!==true)return 'editor';
+    const pause=ms=>require('node:timers/promises').setTimeout(ms,undefined,{signal});
+    let state='pending';
+    for(let i=0;i<15&&state==='pending';i++){
+      await pause(i===0?120:100);
+      state=await run('telegram-review');
+    }
+    if(state!=='ready'||!alive())return 'editor';
+    committed=true;
+    if(await run('telegram-commit')!=='clicked')return 'uncertain';
+    // Poll *only* for the outgoing receipt. Never invoke the button twice.
+    job.until=Math.min(deadline,Date.now()+9000);
+    for(let i=0;i<30;i++){
+      await pause(i?300:100);
+      const echo=await run('watch-echo');
+      if(echo==='sent'){keep=true;return 'sent';}
+      if(echo!=='pending')break;
+    }
+    return 'uncertain';
+  }catch{return committed?'uncertain':'changed';}
+  finally{watch.busy=false;if(!keep)await release();}
+}
 function destination(wc,action,value) {
   if (action==='navigate') return safeURL(value);
   if (action==='reload') return safeURL(wc.getURL());
@@ -555,4 +778,4 @@ function createControls({resolve,approve,extras}) {
   }
   return Object.freeze({list,perform});
 }
-module.exports={createControls,ControlError};
+module.exports={createControls,ControlError,telegramWatch};

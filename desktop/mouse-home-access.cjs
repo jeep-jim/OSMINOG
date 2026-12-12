@@ -197,6 +197,7 @@ function install({electron,win,browser,trusted,available,store,transport=listen,
     if(['connected','reading'].includes(status.phase))active.lease.start();
     const talk=active.talk?.status();
     return {...status,...active.lease.state(),...(talk?{talk}:active.talkNotice?{talkNotice:active.talkNotice}:{}),
+      ...(active.talk&&!talk&&active.lease.allows('send')&&status.phase==='connected'?{telegramWindows:access.telegramWindows()}:{}),
       ...(options.scope==='selected'&&access.selection?{selectedWindows:access.selection()}:{}),
       aiId:options.aiId,ids:options.ids,scope:options.scope,room,
       roomId:active.source.room,control:options.control,...(provider?{api:true,provider}:{})};
@@ -287,10 +288,15 @@ function install({electron,win,browser,trusted,available,store,transport=listen,
         current.path===source.path&&(current.room===source.room||browser.mouseDesktops.bank.followPanel===true);
     };
     if(item.options.control&&!draft&&!api){
-      const finish=(why,sent,side)=>{
+      const finish=(why,sent,side,interrupt=false)=>{
         if(active!==item)return;
         const reason={
           manual:t('Диалог завершён','Conversation ended'),
+          cancelled:t('Автоответы не включены','Auto-replies cancelled'),
+          unavailable:t('Откройте личный чат Telegram на последнем сообщении и очистите поля ввода','Open a Telegram personal chat at its latest message and clear both editors'),
+          stopped:t('Собеседник попросил остановиться','The other person asked to stop'),
+          review:t('Нужен ваш ответ. Проверьте сообщения','Your reply is needed. Check the messages'),
+          limit:t('Слишком много сообщений подряд. Проверьте переписку','Too many messages in quick succession. Check the chat'),
           time:t('Время вышло','Time is up'),repeat:t('Повтор ответа','Reply repeated'),
           unsafe:t('Текст требует проверки','Text needs review'),timeout:t('Ответ не получен','No reply'),
           uncertain:t('Отправка не подтверждена','Send unconfirmed'),
@@ -300,7 +306,7 @@ function install({electron,win,browser,trusted,available,store,transport=listen,
         const notice=[side,reason].filter(Boolean).join(' · ')+t(' · отправлено ',' · sent ')+sent;
         // End only the relay. The original receiver, scope, expiry and consent
         // must still be valid. Never renew a lease, silently resend or re-pair.
-        if(why==='time'||!valid()||!item.lease.valid()||!item.access.usable())return off('',false,notice);
+        if(interrupt||why==='time'||!valid()||!item.lease.valid()||!item.access.usable())return off('',false,notice);
         item.talkNotice=notice;
         emit();
       };
@@ -341,7 +347,8 @@ function install({electron,win,browser,trusted,available,store,transport=listen,
     try{
       const extras=item.options.control?require('./mouse-home-extras.cjs').createExtras({browser,win,electron,scope,talk:item.talk,lease:item.lease,signal:item.abort.signal}):null;
       const indicate=draft?undefined:require('./mouse-home-indicator.cjs').createIndicator({electron,win,browser,signal:item.abort.signal});
-      item.access=draft?require('./mouse-home-web.cjs').createWeb({browser,source,options:item.options,valid,approve,t,extras}):grant({browser,options:item.options,valid,emit,live:true,direct:api,approve,extras,indicate,sessionConsent:()=>item.lease.allows('send')});}
+      item.access=draft?require('./mouse-home-web.cjs').createWeb({browser,source,options:item.options,valid,approve,t,extras}):grant({browser,options:item.options,valid,emit,live:true,direct:api,approve,extras,indicate,
+        localOnly:()=>item.talk?.status()?.telegram===true,sessionConsent:()=>item.lease.allows('send')});}
     catch{
       active=null;item.abort.abort();
       return {phase:'error',api,draft,error:t('Нет доступных окон. Откройте страницу или обновите выбор.','No eligible windows. Open a page or refresh your selection.')};
@@ -434,6 +441,19 @@ function install({electron,win,browser,trusted,available,store,transport=listen,
       return {error:'Обновите снимок окна.'};
     }
     if(active?.draft&&['setup','enableAPI','enable'].includes(action))off();
+    if(action==='start-telegram'){
+      // This is a trusted panel action. No MCP command, AI output or page
+      // can switch on automatic replies or nominate a new recipient.
+      if(!active?.talk||active.options.aiId!==options.aiId||active.talk.active())return state();
+      const item=active;
+      const row=item.access.telegramWindow(options.id);
+      item.talkNotice='';
+      if(!row||!item.talk.startTelegram(row,options.topic??'')){
+        item.talkNotice=item.t('Проверьте чат Telegram, тему и разрешение на управление.','Check the Telegram chat, topic and control consent.');
+        emit();
+      }
+      return state();
+    }
     if(action==='stop-talk'){
       if(!active?.talk||active.options.aiId!==options.aiId)return {phase:'off'};
       active.talk.stopConversation();

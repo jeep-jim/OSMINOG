@@ -773,3 +773,243 @@ test('78 only a permitted, targeted operation cues the mascot, never pairing, in
  await call('read_window',{window:'w1'});assert.equal(seen.length,1);
  access.refresh();assert.deepEqual(access.selection(),[]);access.stop();
 });
+
+// The real local session, reader, paired IPC and stop paths. Only page IO is
+// mocked. Clocks move hours without sleeping or changing other tests.
+async function telegramSession(t,{decide=()=>1,mode='session',control=true,unlimited=true,scope='home',
+    ids,io={},enabled=true,connect=true}={}){
+  const f=fixture(),{browser,bank,page}=f,states=[],dialogs=[],delivered=[],prompts=[],pauses=[],reads=[],releases=[];
+  const tg=browser.tabs.get('first');
+  bank.followPanel=true;
+  const url='https://web.telegram.org/k/#143';
+  page.getURL=()=>url;tg.siteColorDocument=url;
+  page.getTitle=()=>'Telegram Web';
+  const win=Object.assign(new EventEmitter(),{isDestroyed:()=>false,webContents:Object.assign(new EventEmitter(),{
+    isDestroyed:()=>false,send:(_,state)=>states.push(state)})});
+  const powerMonitor=new EventEmitter();
+  let handle,access;
+  const electron={powerMonitor,ipcMain:{handle:(_,fn)=>{handle=fn;},removeHandler(){}},
+    dialog:{showMessageBox:async(_,options)=>{dialogs.push(options);return {response:await decide(f)};}}};
+  const inbox=[];
+  const talkIO={
+    sleep:(ms,_,{signal})=>new Promise(resolve=>{
+      signal.addEventListener('abort',resolve,{once:true});
+      pauses.push(()=>{signal.removeEventListener('abort',resolve);resolve();});
+    }),
+    execute:async(p,cmd)=>p.wc===f.chat&&['ready','check','release'].includes(cmd),
+    exchange:async args=>{
+      prompts.push(args.text);
+      return {answer:'TGREPLY Message '+prompts.length};
+    },
+    telegramWatch:async(p,cmd,opts)=>{
+      assert.equal(p.wc,page);
+      if(cmd==='release'){releases.push(opts.sessionId);return;}
+      assert.ok(opts.valid()&&!opts.signal.aborted);
+      if(cmd==='bind')return {name:'Example'};
+      if(cmd==='poll'){reads.push(cmd);return {items:structuredClone(inbox)};}
+      if(cmd==='send'){
+        assert.equal(opts.through,inbox.at(-1).id);
+        delivered.push(opts.text);inbox.length=0;return 'sent';
+      }
+      throw Error('unexpected command');
+    },...io
+  };
+  const service=install({electron,win,browser,talkIO,trusted:e=>assert.equal(e,win),available:()=>enabled,
+    transport:async(_,signal,x)=>{access=x;await new Promise(r=>signal.addEventListener('abort',r,{once:true}));}});
+  t.after(()=>service.dispose());
+  const shell=(action,opts={})=>handle(win,action,{aiId:'ai',...opts});
+  const job=(name,args={})=>access.run({binding:a,name,args});
+  const start=(id='first',topic='Speak briefly')=>shell('start-telegram',{id,topic});
+  shell('enable',{mode,control,scope,ids,...(unlimited?{unlimited:true}:{minutes:1})});
+  if(connect){
+    const code=(await job('connect_mouse')).text.match(/\d{6}/)[0];
+    assert.equal(shell('confirm',{code}).phase,'connected');
+  }
+  const tick=async()=>{
+    assert.ok(pauses.length,'Expected a sleep in local Telegram watch');
+    pauses.shift()();await flushTalk();
+  };
+  return {...f,start,win,shell,job,pauses,powerMonitor,access,states,dialogs,inbox,prompts,releases,delivered,reads,tick,handle};
+}
+test('81 only the trusted owner can start, with a paired, session-controlled, in-scope private Telegram window',async t=>{
+  for(const opts of [{connect:false},{mode:'each'},{control:false,mode:'each',unlimited:false},{scope:'selected',ids:['second']}]){
+    const f=await telegramSession(t,opts);
+    assert.throws(()=>f.handle({},'start-telegram',{aiId:'ai',id:'first'}));
+    assert.ok(!f.start().talk);assert.equal(f.dialogs.length,0);assert.equal(f.reads.length,0);
+  }
+  const f=await telegramSession(t,{decide:()=>0});
+  assert.deepEqual(f.shell('state').telegramWindows.map(x=>x.id),['first']);
+  assert.ok(!f.start('second').talk);assert.ok(!f.start('first','https://invalid.example').talk);
+  assert.ok(!f.shell('start-telegram',{id:'first',aiId:'another'}).talk);
+  assert.ok((await f.job('start-telegram',{id:'first'})).failed);
+  assert.equal(f.dialogs.length,0);
+  assert.equal(f.start().talk.turn,'confirm');await flushTalk();
+  assert.equal(f.dialogs.length,1);
+  assert.match(f.dialogs[0].detail,/Example/);assert.match(f.dialogs[0].detail,/Speak briefly/);
+  assert.equal(f.dialogs[0].defaultId,0);assert.ok(!f.shell('state').talk);
+  assert.equal(f.prompts.length+f.delivered.length,0);assert.equal(f.releases.length,1);
+});
+test('81 long idle has zero prompts, then burst is one response; Stop prevents a second send',async t=>{
+  const f=await telegramSession(t);
+  const before=Date.now();
+  t.mock.method(Date,'now',()=>before);
+  f.start();await flushTalk();
+  assert.ok(f.access.localOnly());
+  assert.equal(f.shell('state').talk.turn,'waiting');
+  assert.ok((await f.job('list_windows')).failed);
+  assert.ok((await f.job('read_window',{window:'w1'})).failed);
+  f.start();assert.equal(f.dialogs.length,1);
+  for(let round=0;round<16;round++)await f.tick();
+  Date.now.mock.mockImplementation(()=>before+3*3600000);
+  assert.deepEqual(f.prompts,[]);
+  f.inbox.push({id:'141',text:'One'});await f.tick();
+  f.inbox.push({id:'142',text:'Two'});await f.tick();
+  assert.equal(f.prompts.length,0);
+  await f.tick();assert.deepEqual(f.delivered,['Message 1']);
+  assert.match(f.prompts[0],/\["One","Two"\]/);
+  assert.doesNotMatch(f.prompts[0],/Example|web\.telegram|#143/);
+  assert.equal(f.shell('state').talk.sent,1);
+  await f.tick();await f.tick();
+  assert.equal(f.prompts.length,1);
+  f.inbox.push({id:'143',text:'Three'});await f.tick();await f.tick();
+  assert.equal(f.prompts.length,2);
+  assert.equal(f.prompts[0].match(/#[a-z]+/)[0],f.prompts[1].match(/#[a-z]+/)[0]);
+  assert.doesNotMatch(f.prompts[1],/"One"/);
+  assert.equal(f.shell('stop-talk').phase,'connected');await flushTalk();
+  assert.equal(f.releases.length,1);assert.ok(!f.access.localOnly());
+  assert.ok(!(await f.job('list_windows')).failed);
+  assert.equal(f.shell('state').talk,undefined);assert.equal(f.delivered.length,2);
+});
+test('81 no backfill on approval, no private fields, stop requests and late revoked replies never cross',async t=>{
+  for(const which of ['consent','stop','unsafe','lock','switch','approval','navigation','frame','end','late','owner']){
+    const deferred=Promise.withResolvers();
+    const f=await telegramSession(t,{decide:()=>which==='approval'?deferred.promise:1,
+      io:{exchange:()=>deferred.promise}});
+    f.start();
+    if(which==='consent')f.inbox.push({id:'1',text:'Before consent'});
+    await flushTalk();
+    if(which==='approval'){
+      f.shell('stop-talk');deferred.resolve(1);await flushTalk();
+    }else if(which!=='consent'){
+      f.inbox.push({id:'2',text:which==='stop'?'Бро, стоп!':which==='unsafe'?'код подключения 123456':'Question'});
+      await f.tick();
+      if(!['unsafe','stop'].includes(which)){
+        await f.tick();assert.equal(f.shell('state').talk.turn,'source');
+        if(which==='lock')f.powerMonitor.emit('lock-screen');
+        if(which==='switch')f.shell('disable');
+        if(which==='navigation')f.page.emit('did-start-navigation',{},'',true,true);
+        if(which==='frame')f.page.mainFrame.routingId++;
+        if(which==='end')f.shell('stop-talk');
+        if(which==='late')f.chat.emit('destroyed');
+        if(which==='owner')f.page.emit('before-input-event',{},{type:'keyDown',key:'a'});
+        deferred.resolve({answer:'TGREPLY Late result'});await flushTalk();
+      }
+    }
+    assert.ok(!f.shell('state').talk,which);assert.equal(f.delivered.length,0,which);
+    assert.equal(f.releases.length,1,which);
+  }
+});
+test('81 the original finite deadline is not extended, and uncertain writes never retry',async t=>{
+  const before=Date.now();t.mock.method(Date,'now',()=>before);
+  const f=await telegramSession(t,{unlimited:false});
+  const end=f.shell('state').expiresAt;
+  f.start();await flushTalk();
+  assert.equal(f.shell('state').expiresAt,end);
+  Date.now.mock.mockImplementation(()=>end+1);
+  await f.tick();assert.equal(f.shell('state').phase,'off');
+  const sends=[];
+  const x=await telegramSession(t,{io:{telegramWatch:async(p,cmd)=>{
+    if(cmd==='bind')return {name:'Example'};
+    if(cmd==='send'){sends.push(cmd);return 'uncertain';}
+    return {items:x.inbox};
+  }}});
+  x.start();await flushTalk();
+  x.inbox.push({id:'53',text:'Test'});await x.tick();await x.tick();await flushTalk();
+  assert.deepEqual(sends,['send']);assert.match(x.shell('state').talkNotice,/не подтверждена/);assert.equal(x.shell('state').talk,undefined);
+});
+test('81 only one final answer for a follow-up during generation and never relay malformed output',async t=>{
+  for(const reply of ['TGSTOP','TGREPLY token=sensitive','old reply','TGREPLY Answer']){
+    let calls=0;
+    const f=await telegramSession(t,{io:{exchange:async()=>{
+      if(++calls===1)f.inbox.push({id:'14',text:'One more thing'});
+      return {answer:calls===1?'TGREPLY stale':reply};
+    }}});
+    f.start();await flushTalk();
+    f.inbox.push({id:'13',text:'First'});await f.tick();await f.tick();await f.tick();
+    assert.equal(calls,2);
+    assert.deepEqual(f.delivered,reply==='TGREPLY Answer'?['Answer']:[]);
+  }
+});
+
+test('81 Chromium paired pilot transfers only a new inbound text and only the matching final generated reply',
+  {skip:!process.env.PLAYWRIGHT_EXECUTABLE,timeout:45000},async t=>{
+    const {chromium}=require(process.env.PLAYWRIGHT_MODULE||'playwright');
+    const host=await chromium.launch({executablePath:process.env.PLAYWRIGHT_EXECUTABLE,headless:true});
+    t.after(()=>host.close());
+    const f=await telegramSession(t,{io:{sleep:undefined,execute:undefined,exchange:undefined,telegramWatch:undefined}});
+    const errors=[];
+    async function open(wc,world,body){
+      const tab=await host.newPage();
+      await tab.route('**/*',r=>r.fulfill({contentType:'text/html; charset=utf-8',body:'<!doctype html><title>Fixture</title>'+body}));
+      await tab.goto(wc.getURL());
+      const cdp=await tab.context().newCDPSession(tab);
+      const {frameTree}=await cdp.send('Page.getFrameTree');
+      const {executionContextId}=await cdp.send('Page.createIsolatedWorld',{frameId:frameTree.frame.id,worldName:'test-'+world});
+      wc.executeJavaScriptInIsolatedWorld=async(number,[{code}])=>{
+        if(number!==world)errors.push('wrong isolated world');
+        const r=await cdp.send('Runtime.evaluate',{expression:code,contextId:executionContextId,returnByValue:true});
+        if(r.exceptionDetails)errors.push(r.exceptionDetails.exception?.description||r.exceptionDetails.text);
+        return r.result.value;
+      };
+      return tab;
+    }
+    const [tg,gpt]=await Promise.all([
+      open(f.page,1488,'<section class="chat"><div class="topbar"><div class="user-title"><span class="peer-title" data-peer-id="143">Local test</span></div></div>'+
+        '<div class="bubbles scrolled-down"><div class="bubbles-inner"><div class="bubble is-in" data-peer-id="143" data-mid="321">Old inbox</div></div></div>'+
+        '<div class="chat-input-container"><div contenteditable="true" style="min-height:40px" data-peer-id="143" aria-label="Message" class="input-message-input"></div><button class="btn-send send" aria-label="Send">Send</button></div></section>'),
+      open(f.chat,1493,'<main><div data-message-author-role="assistant">Old answer</div></main><div contenteditable="true" id="prompt-textarea" style="min-height:40px"></div><button data-testid="send-button">Send</button>')
+    ]);
+    await Promise.all([tg.evaluate(()=>{
+      const el=document.querySelector('[contenteditable]');
+      window.addText=(id,body,mine=false)=>{
+        const b=document.createElement('div');
+        b.className=mine?'bubble is-out is-sent':'bubble is-in';
+        b.dataset.peerId='143';b.dataset.mid=String(id);
+        b.innerHTML='<div class="bubble-content"><div class="message"></div></div>';
+        b.querySelector('.message').textContent=body;
+        document.querySelector('.bubbles-inner').append(b);
+      };
+      document.querySelector('button').onclick=()=>{window.addText(323,el.innerText,true);el.replaceChildren();};
+    }),gpt.evaluate(()=>{
+      document.querySelector('button').onclick=()=>{
+        const input=document.querySelector('#prompt-textarea');
+        const q=document.createElement('div'),a=document.createElement('div');
+        q.dataset.messageAuthorRole='user';q.textContent=input.textContent;
+        a.dataset.messageAuthorRole='assistant';a.innerHTML='<div class="markdown">TGREPLY Got your question.</div>';
+        input.replaceChildren();document.querySelector('main').append(q,a);
+      };
+    })]);
+    const until=async check=>{
+      const deadline=Date.now()+20000;
+      while(Date.now()<deadline){
+        const status=f.shell('state');
+        if(check(status.talk))return;
+        if(!status.talk)assert.fail('Local fixture stopped: '+JSON.stringify([status,errors]));
+        await new Promise(r=>setTimeout(r,100));
+      }
+      assert.fail('Local fixture timed out: '+JSON.stringify([f.shell('state'),errors]));
+    };
+    try{
+      f.start();
+      await until(r=>r?.turn==='waiting');
+      assert.equal(await gpt.locator('[data-message-author-role=user]').count(),0);
+      await tg.evaluate(()=>window.addText(322,'Are you there?'));
+      await until(r=>r?.sent===1);
+      const prompt=await gpt.locator('[data-message-author-role=user]').allTextContents();
+      assert.equal(prompt.length,1);
+      assert.ok(prompt[0].includes('Are you there?')&&!prompt[0].includes('Old inbox'));
+      assert.deepEqual(await tg.locator('.is-out .message').allTextContents(),['Got your question.']);
+      assert.deepEqual(errors,[]);
+    }finally{f.shell('stop-talk');}
+  });
+

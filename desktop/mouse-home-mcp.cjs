@@ -10,7 +10,7 @@ const roomLabel = name => name.replace(/^Стол (\d+)$/, 'Комната $1');
 const denied = () => failure('У этого разговора нет доступа. Для подключения используйте переключатель Mouse на Mac.');
 const codes = () => String(randomInt(1000000)).padStart(6,'0');
 const timeToPair = 5*60*1000;
-function grant({browser, options, valid, emit, now=Date.now, live=false, direct=false, approve, extras, indicate, sessionConsent=()=>false}) {
+function grant({browser, options, valid, emit, now=Date.now, live=false, direct=false, approve, extras, indicate, sessionConsent=()=>false,localOnly=()=>false}) {
   if(direct&&!live)throw Error('Direct chat requires a live grant');
   let end = now()+timeToPair, phase='waiting', code='', binding='', attempts=0;
   const duration=live?Infinity:30*60*1000;
@@ -29,8 +29,19 @@ function grant({browser, options, valid, emit, now=Date.now, live=false, direct=
   // the document the caller saw. Never recycle one for a different page.
   let sequence=0, total=0, count=0;
   const handles=new Map();
-  let picked=[];
+  let picked=[], telegram=[];
   const selection=()=>picked.map(({id,title,site,room,roomId})=>({id,title,site,room,roomId}));
+  // Local shell only. Build this picker from the actual reader, including
+  // live selected-tab pins, the original room and the private-mode checks.
+  const canWatch=()=>canControl&&!direct&&phase==='connected'&&usable()&&sessionConsent()===true&&!extras?.talking?.();
+  const canPick=row=>row.placed&&row.site==='web.telegram.org';
+  const telegramWindows=()=>canWatch()?telegram.filter(row=>reader.isCurrent(row))
+    .map(({id,title,room,site})=>({id,title,room,site})):[];
+  function telegramWindow(id){
+    if(!canWatch())return;
+    const row=telegram.find(r=>r.id===id);
+    if(row&&reader.isCurrent(row))return row;
+  }
   // This is a one-way visual cue, never a source of permission or page input.
   function notify(row){
     if(!indicate||!permitted()||!reader.isCurrent(row))return false;
@@ -47,6 +58,7 @@ function grant({browser, options, valid, emit, now=Date.now, live=false, direct=
       }
     }
     if(options.scope==='selected')picked=rows;
+    if(canControl&&!direct)telegram=rows.filter(canPick);
     count=rows.length;
     total=reader.total();
     return rows;
@@ -58,11 +70,12 @@ function grant({browser, options, valid, emit, now=Date.now, live=false, direct=
   function refresh(){
     if(!live||!usable()||extras?.talking?.())return;
     const before=count, size=total, labels=picked.length?JSON.stringify(picked):'';
+    const oldTG=JSON.stringify(telegram);
     snapshot();
-    if(count!==before||total!==size||(labels&&labels!==JSON.stringify(picked)))emit();
+    if(count!==before||total!==size||(labels&&labels!==JSON.stringify(picked))||oldTG!==JSON.stringify(telegram))emit();
   }
   const update=next=>{phase=next;emit();};
-  const stop=()=>{end=0;phase='off';code=binding='';handles.clear();picked=[];};
+  const stop=()=>{end=0;phase='off';code=binding='';handles.clear();picked=[];telegram=[];};
   const confirm=input=>{
     if(!usable()||phase!=='confirm')return false;
     if(typeof input!=='string'||!code||input!==code){
@@ -77,7 +90,7 @@ function grant({browser, options, valid, emit, now=Date.now, live=false, direct=
     if(!usable()||typeof caller!=='string'||!/^[A-Za-z0-9+/]{43}=$/.test(caller))return denied();
     // During a native conversation only the two bound chat editors participate.
     // Quoted model output must never be able to inspect or control Home.
-    if(extras?.talking?.())return failure('Идёт разговор двух ИИ. Другие запросы к Дому приостановлены.');
+    if(extras?.talking?.())return failure('Идёт разговор. Другие запросы к Дому приостановлены.');
     if(name==='connect_mouse'&&!direct){
       if(phase==='waiting'){
         binding=caller;code=codes();update('confirm');
@@ -169,6 +182,6 @@ function grant({browser, options, valid, emit, now=Date.now, live=false, direct=
     if(!usable()||signal?.aborted||(reply.eligible&&!reply.eligible()))return failure();
     return {text:reply.text,failed:reply.failed};
   }
-  return Object.freeze({run,confirm,stop,usable,status,refresh,selection,invoke});
+  return Object.freeze({run,confirm,stop,usable,status,refresh,selection,invoke,telegramWindows,telegramWindow,localOnly});
 }
 module.exports={grant};

@@ -547,3 +547,189 @@ test('Mac80 Telegram explicit send survives delayed Tiptap commits, rechecks con
       assert.deepEqual(errors,[],change);
     }
   });
+
+test('Mac81 native Telegram watch cannot escape its lease, document or session, or retry an uncertain commit',async()=>{
+  const {telegramWatch}=require('./mouse-home-controls.cjs');
+  for(const scenario of ['success','expired','changed-frame','revoked','timeout','unknown-echo','changed-url','new','bad-id','unsafe','manual']){
+    const {wc,state}=fixture(),peer={wc,url:state.url='https://web.telegram.org/k/#107'};
+    const controller=new AbortController(),sessionId='watch-'+scenario;
+    const opts={sessionId,until:Infinity,valid:()=>state.valid,signal:controller.signal};
+    const doStep=(command,data)=>telegramWatch(peer,command,{...opts,...data});
+    let clicks=0,checks=0;
+    wc.executeJavaScriptInIsolatedWorld=async (world,[{code}])=>{
+      assert.equal(world,1488);
+      const op=JSON.parse(code.slice(code.lastIndexOf('({"url"')>=0?code.lastIndexOf('({"url"')+1:code.lastIndexOf('({"command"')+1,-1));
+      assert.equal(op.watchId,sessionId);
+      state.scripts.push(op.command);
+      switch(op.command){
+        case 'watch-bind':return {name:'Local fixture'};
+        case 'watch-poll':return {items:[{id:'1',text:scenario==='unsafe'?'пароль: secret':'Когда?'}]};
+        case 'watch-prepare':return scenario==='new'?'new':true;
+        case 'run':
+          if(scenario==='revoked')controller.abort();
+          if(scenario==='changed-frame')wc.mainFrame.routingId++;
+          if(scenario==='changed-url')state.url+='_5';
+          return true;
+        case 'telegram-review':return scenario==='manual'?'text':++checks===1?'pending':'ready';
+        case 'telegram-commit':clicks++;return scenario==='timeout'?null:'clicked';
+        case 'watch-echo':return scenario==='unknown-echo'?'changed':'sent';
+        case 'watch-release':return true;
+        default:throw Error('unexpected step');
+      }
+    };
+    assert.deepEqual(await doStep('bind'),{name:'Local fixture'});
+    assert.equal(await doStep('poll',{sessionId:'other'}),'changed');
+    const observed=await doStep('poll');
+    if(scenario==='unsafe'){assert.equal(observed,'unsafe');continue;}
+    assert.deepEqual(observed,{items:[{id:'1',text:'Когда?'}]});
+    const data={through:scenario==='bad-id'?'2':'1',text:'Сейчас.'};
+    if(scenario==='expired')data.until=1;
+    const outcome=await doStep('send',data);
+    if(scenario==='new')assert.equal(outcome,'new');
+    else if(scenario==='success')assert.equal(outcome,'sent');
+    else if(['timeout','unknown-echo'].includes(scenario))assert.equal(outcome,'uncertain');
+    else assert.ok(['changed','editor'].includes(outcome),scenario);
+    assert.equal(await doStep('send',data),'changed');
+    assert.equal(clicks,['success','timeout','unknown-echo'].includes(scenario)?1:0,scenario);
+    assert.equal(state.scripts.filter(s=>s==='watch-release').length,1,scenario);
+  }
+});
+
+test('Mac81 Chromium direct Telegram K and A wake only on new, visible incoming text and require a positive outgoing receipt',
+  {skip:!process.env.PLAYWRIGHT_EXECUTABLE},async t=>{
+    const {telegramWatch}=require('./mouse-home-controls.cjs');
+    const {chromium}=require(process.env.PLAYWRIGHT_MODULE||'playwright');
+    const host=await chromium.launch({executablePath:process.env.PLAYWRIGHT_EXECUTABLE,headless:true});
+    t.after(()=>host.close());
+    const page=await host.newPage(),cdp=await page.context().newCDPSession(page),errors=[];
+    // All resources are intercepted, no Telegram connection or credentials.
+    await page.route('**/*',r=>r.fulfill({contentType:'text/html; charset=utf-8',body:'<!doctype html><title>Telegram Web</title>'}));
+    page.on('pageerror',error=>errors.push(error.message));
+    async function open(variant='k',mode='success'){
+      const {wc,state}=fixture(),k=variant==='k';
+      const url=state.url='https://web.telegram.org/'+variant+'/#107';
+      await page.goto('about:blank');
+      await page.goto(url);
+      await page.evaluate(({k,mode})=>{
+        const chat=document.createElement('div');
+        document.body.append(chat);
+        chat.className=k?'chat':'middle-column';
+        if(!k)chat.id='MiddleColumn';
+        chat.innerHTML=k?
+          '<div class="topbar"><div class="user-title"><span class="peer-title" data-peer-id="107">Local fixture</span></div></div><div class="bubbles scrolled-down"><div class="bubbles-inner bubbles-remover"></div><div class="bubbles-inner active-thread"></div></div>':
+          '<div data-testid="chat-header-info"><div class="title">Local fixture</div></div><div class="MessageList active-thread"></div>';
+        const composer=document.createElement('div');
+        composer.className=k?'chat-input-container':'Composer';
+        composer.innerHTML='<div aria-label="Message" role="textbox" contenteditable="true" style="min-height:40px" '+
+          (k?'class="input-message-input" data-peer-id="107" data-chat-input-editor="tiptap"':'id="editable-message-text" data-testid="message-input"')+
+          '></div><button aria-label="Send" '+(k?'class="btn-send send"':'class="main-button send" data-testid="composer-main-button"')+'>Send</button>';
+        chat.append(composer);
+        const list=chat.querySelector('.active-thread'),input=composer.firstChild;
+        window.stats={clicks:0,inserts:0};
+        window.add=(id,body,out=false)=>{
+          const b=document.createElement('div');
+          if(k){
+            b.dataset.peerId='107';
+            b.dataset.mid=id;
+            b.className=out?'bubble is-out is-sent':'bubble is-in';
+            b.innerHTML='<div class="bubble-content"><div class="message spoilers-container"></div></div>';
+          }else{
+            list.querySelector('.last-in-list')?.classList.remove('last-in-list');
+            b.dataset.messageId=id;
+            b.className='Message message-list-item last-in-list'+(out?' own':'');
+            b.innerHTML='<div class="message-content"><div class="text-content"></div></div>';
+          }
+          const content=b.firstChild.firstChild;
+          content.textContent=body;
+          content.insertAdjacentHTML('beforeend',k?'<span class="time">10:14</span><span class="reply">Old quote</span>':
+            '<span class="MessageMeta">10:14'+(out?'<span class="MessageOutgoingStatus" data-status="succeeded"></span>':'')+'</span>');
+          list.append(b);return b;
+        };
+        window.add('10','Historical text');
+        window.add('11','Previously sent',true);
+        input.addEventListener('input',e=>{
+          if(!e.isTrusted)return;
+          window.stats.inserts++;
+          if(mode==='arrival')window.add('13','Точнее?');
+          if(mode==='peer')setTimeout(()=>{chat.querySelector('.peer-title').dataset.peerId='208';},40);
+          if(mode==='amend')setTimeout(()=>{list.lastChild.firstChild.firstChild.textContent='Edited question';},40);
+        });
+        composer.querySelector('button').onclick=()=>{
+          window.stats.clicks++;
+          const answer=input.textContent;
+          input.replaceChildren();
+          const bubble=window.add('17',mode==='wrong'?'Different reply':answer,true);
+          if(k){
+            bubble.classList.remove('is-sent');bubble.classList.add('is-sending');
+            setTimeout(()=>{bubble.classList.remove('is-sending');bubble.classList.add('is-sent');},190);
+          }
+          if(mode==='success')window.add('18','Ещё вопрос?');
+        };
+      },{k,mode});
+      const {frameTree}=await cdp.send('Page.getFrameTree');
+      const {executionContextId}=await cdp.send('Page.createIsolatedWorld',{frameId:frameTree.frame.id,worldName:'telegram-watch-fixture'});
+      wc.executeJavaScriptInIsolatedWorld=async(world,[{code}])=>{
+        if(world!==1488)errors.push('unexpected world');
+        const r=await cdp.send('Runtime.evaluate',{expression:code,contextId:executionContextId,returnByValue:true});
+        if(r.exceptionDetails)errors.push(r.exceptionDetails.exception?.description||r.exceptionDetails.text);
+        return r.result.value;
+      };
+      const sessionId='telegram-'+variant+mode;
+      return (command,data={})=>telegramWatch({wc,url},command,{sessionId,until:Infinity,valid:()=>true,...data});
+    }
+    for(const variant of ['k','a']){
+      const watch=await open(variant);
+      assert.deepEqual(await watch('bind'),{name:'Local fixture'});
+      assert.equal(await page.evaluate(()=>typeof window.__mouseTelegramWatch),'undefined');
+      assert.deepEqual(await watch('poll'),{items:[]});
+      await page.evaluate(()=>{
+        document.title='1 notification';
+        const list=document.querySelector('.active-thread');
+        list.firstChild.firstChild.firstChild.textContent='Old edit';
+        list.prepend(window.add('9','Backfill'));
+        if(list.classList.contains('MessageList'))list.lastChild.classList.add('last-in-list');
+      });
+      assert.deepEqual(await watch('poll'),{items:[]});
+      await page.evaluate(()=>{window.add('12','Первый вопрос');});
+      const first={id:'12',text:'Первый вопрос'};
+      assert.deepEqual(await watch('poll'),{items:[first]});
+      await page.evaluate(()=>{window.add('13','Второй вопрос');});
+      assert.equal(await watch('send',{through:'12',text:'Устаревший ответ'}),'new');
+      assert.deepEqual(await page.evaluate(()=>window.stats),{clicks:0,inserts:0});
+      const batch={items:[first,{id:'13',text:'Второй вопрос'}]};
+      assert.deepEqual(await watch('poll'),batch);
+      assert.deepEqual(await watch('poll'),batch);
+      assert.equal(await watch('send',{through:'13',text:'Ответ на оба вопроса'}),'sent');
+      assert.deepEqual(await page.evaluate(()=>window.stats),{clicks:1,inserts:1});
+      assert.deepEqual(await watch('poll'),{items:[{id:'18',text:'Ещё вопрос?'}]});
+      await watch('release');
+      assert.equal(await watch('poll'),'changed');
+    }
+    for(const mode of ['wrong','peer','arrival','amend','draft','out','secret','old-thread','editor','url','edit-and-undo']){
+      const watch=await open('k',mode);
+      if(mode==='draft')await page.evaluate(()=>{document.querySelector('[contenteditable]').textContent='my draft';});
+      if(mode==='old-thread')await page.evaluate(()=>{document.querySelector('.bubbles').classList.remove('scrolled-down');});
+      if(mode==='draft'||mode==='old-thread'){assert.equal(typeof await watch('bind'),'string');continue;}
+      assert.deepEqual(await watch('bind'),{name:'Local fixture'});
+      await page.evaluate(mode=>{
+        window.add('12',mode==='secret'?'Код доступа 234567':'Пример',mode==='out');
+        const e=document.querySelector('[contenteditable]');
+        if(mode==='editor')e.replaceWith(e.cloneNode(true));
+        if(mode==='url')location.hash='#208';
+        if(mode==='edit-and-undo'){
+          e.dispatchEvent(new InputEvent('beforeinput',{bubbles:true,data:'a'}));
+          e.textContent='a';e.textContent='';
+        }
+      },mode);
+      const polled=await watch('poll');
+      if(['wrong','peer','arrival','amend'].includes(mode)){
+        assert.deepEqual(polled,{items:[{id:'12',text:'Пример'}]});
+        const send=()=>watch('send',{through:'12',text:'Ответ'});
+        const result=await send();
+        assert.notEqual(result,'sent',mode);
+        assert.equal(await send(),'changed');
+      }else assert.equal(typeof polled,'string',mode);
+      assert.equal(await page.evaluate(()=>window.stats.clicks),mode==='wrong'?1:0,mode);
+    }
+    assert.deepEqual(errors,[]);
+  });

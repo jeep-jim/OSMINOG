@@ -309,7 +309,7 @@
  text-overflow:ellipsis; overflow:hidden; white-space:nowrap;
 }
 @media (forced-colors:none) {
- #home-access :is(#home-access-api-config,#home-access-snapshot-box) .home-select select {
+ #home-access :is(#home-access-api-config,#home-access-snapshot-box,#home-access-telegram) .home-select select {
   appearance:none; -webkit-appearance:none; padding-inline-start:10px; padding-inline-end:38px;
  }
  #home-access .home-select::after {
@@ -372,4 +372,25 @@
  #home-access-permissions-rows>div{display:block}
  #home-access-permissions-rows strong{display:block;text-align:left}
  #home-access-permissions{padding:8px}
+}
+#home-access #home-access-telegram {
+ display:grid; gap:7px; margin:8px 0; padding:10px 0;
+ border-block:1px solid var(--line); grid-template-columns:minmax(0,1fr);
+}
+#home-access #home-access-telegram[hidden],
+#home-access #home-access-telegram [hidden] {display:none}
+#home-access #home-access-telegram-title {font-size:12px;font-weight:650}
+#home-access #home-access-telegram-note {margin:0;line-height:1.4}
+#home-access-telegram :is(input,select,button) {
+ min-width:0; width:100%; box-sizing:border-box; min-height:30px;
+ padding:6px 9px; font:inherit; color:var(--text); background:var(--bg);
+ border-radius:8px; border:1px solid var(--line); text-overflow:ellipsis;
+}
+#home-access-telegram #home-access-telegram-start {
+ background:color-mix(in srgb,var(--accent) 9%,var(--bg)); color:var(--accent);
+ font-weight:550; white-space:normal; overflow-wrap:anywhere;
+}
+#home-access-telegram :disabled {opacity:.55;cursor:default}
+#home-access-dialog-report[data-telegram=true] {
+ overflow:hidden; text-overflow:ellipsis; white-space:nowrap; unicode-bidi:plaintext;
 }

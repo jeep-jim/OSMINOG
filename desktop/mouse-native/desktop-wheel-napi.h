@@ -35,7 +35,7 @@ static void clearMouseScroll(){
 static void observeMouseScroll(){
  // Mac68 and Mac69 need phase identity only for a classic-to-grid return. Keep
  // AppKit's original responder for the entire stream, including inertia.
- const bool phaseOnly=[@[@"6.0.68", @"6.0.69", @"6.0.70", @"6.0.71", @"6.0.72", @"6.0.73", @"6.0.74", @"6.0.75", @"6.0.76", @"6.0.77", @"6.0.78", @"6.0.79", @"6.0.80"] containsObject:NSBundle.mainBundle.infoDictionary[@"CFBundleShortVersionString"]];
+ const bool phaseOnly=[@[@"6.0.68", @"6.0.69", @"6.0.70", @"6.0.71", @"6.0.72", @"6.0.73", @"6.0.74", @"6.0.75", @"6.0.76", @"6.0.77", @"6.0.78", @"6.0.79", @"6.0.80", @"6.0.81"] containsObject:NSBundle.mainBundle.infoDictionary[@"CFBundleShortVersionString"]];
  clearMouseScroll();mouseScrollMonitor=[NSEvent addLocalMonitorForEventsMatchingMask:NSEventMaskScrollWheel handler:^NSEvent*(NSEvent* event){
   if(!mouseWindow||event.window!=mouseWindow||!NSApp.active||!mouseWindow.keyWindow){clearPassiveScroll();return event;}
   const NSEventPhase phase=event.phase,momentum=event.momentumPhase;
@@ -89,7 +89,7 @@ static napi_value testScroll(napi_env e,napi_callback_info info){
  // disposable CI profile. Other native input probes stay unchanged.
  NSDictionary* env=NSProcessInfo.processInfo.environment;
  NSString* profile=env[@"MOUSE_TEST_PROFILE"];
- const bool modernPhaseWheel=[@[@"6.0.68", @"6.0.69", @"6.0.70", @"6.0.71", @"6.0.72", @"6.0.73", @"6.0.74", @"6.0.75", @"6.0.76", @"6.0.77", @"6.0.78", @"6.0.79", @"6.0.80"] containsObject:NSBundle.mainBundle.infoDictionary[@"CFBundleShortVersionString"]]&&
+ const bool modernPhaseWheel=[@[@"6.0.68", @"6.0.69", @"6.0.70", @"6.0.71", @"6.0.72", @"6.0.73", @"6.0.74", @"6.0.75", @"6.0.76", @"6.0.77", @"6.0.78", @"6.0.79", @"6.0.80", @"6.0.81"] containsObject:NSBundle.mainBundle.infoDictionary[@"CFBundleShortVersionString"]]&&
    [env[@"CI"] isEqualToString:@"true"]&&[env[@"GITHUB_ACTIONS"] isEqualToString:@"true"]&&
    [NSProcessInfo.processInfo.arguments containsObject:@"--mouse-668-gesture-smoke"]&&
    [profile isAbsolutePath]&&[profile.lastPathComponent hasPrefix:@"mouse-gesture-profile."]&&

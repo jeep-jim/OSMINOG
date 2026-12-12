@@ -17,7 +17,7 @@ function thread(input){
     return THREADS.some(([host,re])=>url.hostname===host&&re.test(url.pathname));
   }catch{return false;}
 }
-function chatPage({url,until,kind,text,id,draftId,reply,sessionId,sessionEnd,commit}){
+function chatPage({url,until,kind,text,id,draftId,reply,sessionId,sessionEnd,commit,explicitButton}){
   if(window!==top||location.href!==url||Date.now()>=until||!document.body)return false;
   const key='__mouseHomeReceipt',draftKey='__mouseHomeDraft',sessionKey='__mouseHomeSession';
   const previous=globalThis[key];
@@ -177,7 +177,7 @@ function chatPage({url,until,kind,text,id,draftId,reply,sessionId,sessionEnd,com
     draft.sessionId===sessionId&&draft.input.deref()===input&&value()===text&&hit(input)&&enabled(input)&&fixed();
   if(kind!=='send'||!unchanged()||previous?.id===id)return false;
   const send=find('[data-testid="send-button"],button.send-button,button[aria-label="Send"],button[aria-label^="Send message" i],button[aria-label^="Отправить" i],[role=button][aria-label="Send" i],[role=button][aria-label="Отправить" i]');
-  if(send.length>1||send.length&&(!enabled(send[0])||!hit(send[0])))return false;
+  if(explicitButton&&!send.length||send.length>1||send.length&&(!enabled(send[0])||!hit(send[0])))return false;
   input.focus({preventScroll:true});
   if(document.activeElement!==input||!unchanged()||location.href!==url||Date.now()>=until)return false;
   draft.invalidate();
@@ -198,10 +198,10 @@ async function execute(peer,kind,data){
   }catch{return null;}finally{clearTimeout(timer);}
 }
 const unsafe=s=>typeof s!=='string'||!s.trim()||/\b(?:bearer\s+\S+|sk-[\w-]{16,}|(?:otp|password|passcode|token|secret|api.?key)\s*[:=])|(?:пароль|код (?:входа|доступа|подключения|подтверждения)|токен|ключ API)\s*(?:[:=]|(?:Mouse\s+)?[–—-]?\s*\d{4,8}\b)|(?:\d[ -]?){13,19}|[\p{Cc}\u202a-\u202e\u2066-\u2069]/iu.test(s);
-async function exchange({peer,text,valid,until,signal,sessionId,prepared=false,draftId,reply=true,echo=()=>{},run=execute,sleep=wait}){
+async function exchange({peer,text,valid,until,signal,sessionId,prepared=false,draftId,reply=true,explicitButton=false,echo=()=>{},run=execute,sleep=wait}){
   if(prepared&&!draftId)return 'editor';
   if(sessionId&&(prepared||!reply||unsafe(text)))return 'unsafe';
-  const data={text,until,sessionId,id:randomUUID(),draftId:draftId||randomUUID(),reply};
+  const data={text,until,sessionId,id:randomUUID(),draftId:draftId||randomUUID(),reply,explicitButton};
   const alive=()=>!signal?.aborted&&valid()&&Date.now()<until;
   const doStep=kind=>alive()&&run(peer,kind,data);
   if(!prepared){

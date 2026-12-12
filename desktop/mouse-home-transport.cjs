@@ -45,12 +45,20 @@ async function listen(session,signal,access,origin){
   let retries=0;
   const actions=new Map();
   while(!signal.aborted&&access.usable()){
+    // A Telegram watch belongs to two local editors only. Let an already
+    // outstanding poll finish, but do not keep polling the connector during
+    // a long idle interval, or send chat data via the connector.
+    if(access.localOnly?.()){
+      await delay(1000,undefined,{signal});
+      continue;
+    }
     let request;
     try{
       request=await post(session,origin,'poll',signal);
       retries=0;
     }catch(error){
       if(signal.aborted)return;
+      if(access.localOnly?.()&&error.message!=='auth')continue;
       if(error.message==='auth'||++retries>2)throw error;
       await delay(700*retries,undefined,{signal});
       continue;

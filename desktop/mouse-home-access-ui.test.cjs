@@ -814,3 +814,158 @@ test('78 ending the conversation keeps the original grant, Stop still revokes it
  $('stop').dispatch('click');await flush();assert.equal(f.calls.at(-1).action,'disable');
  assert.equal($('switch').checked,false);assert.equal($('dialog-report').hidden,true);
 });
+
+const tgRow={id:'tg-1',roomId:'desk-1',room:'Дом',title:'<img onerror=alert(1)>',site:'web.telegram.org'};
+const tgGrant={phase:'connected',aiId:'chat',scope:'home',control:true,unlimited:true,mode:'session',telegramWindows:[tgRow]};
+const tgTalk={telegram:true,site:'Telegram · Ольга',turn:'waiting',sent:0};
+function selectTelegram(f,id=tgRow.id){
+ f.$('telegram-window').value=id;
+ f.$('telegram-window').dispatch('change');
+}
+
+test('81 only an active web session can offer Telegram auto-replies, with no implicit peer',async()=>{
+ const f=fixture({version:'6.0.81'}),$=f.$;await flush();
+ const count=f.calls.length;
+ for(const change of [{phase:'waiting'},{phase:'confirm'},{mode:'timed'},{mode:'each'},{control:false},
+    {unlimited:false,expiresAt:Date.now()-1},{telegramWindows:undefined},{talk:{site:'chat.deepseek.com',sent:0,turn:'peer'}}]){
+  f.hooks.changed({...tgGrant,...change});
+  assert.equal($('telegram').hidden,true);assert.equal($('telegram-open').hidden,true);
+  $('telegram-open').dispatch('click');$('telegram-start').dispatch('click');
+ }
+ assert.equal(f.calls.length,count);
+ f.hooks.changed(tgGrant);assert.equal($('telegram-open').hidden,false);
+ $('telegram-open').dispatch('click');assert.equal($('options').hidden,false);
+ const choice=$('telegram-window');
+ assert.equal(choice.value,'');assert.equal($('telegram-start').disabled,true);
+ assert.equal(choice.querySelector('img'),null);assert.match(choice.textContent,/<img/);
+ assert.match($('telegram-note').textContent,/ChatGPT.*новые входящие.*от вашего имени.*окнам/);
+ $('telegram-start').dispatch('click');assert.equal(f.calls.length,count);
+ selectTelegram(f);
+ $('telegram-topic').value='пробная тема';
+ f.hooks.changed({...tgGrant,phase:'reading',telegramWindows:undefined});
+ assert.equal($('telegram-start').disabled,true);$('telegram-start').dispatch('click');
+ f.hooks.changed(tgGrant);
+ assert.equal($('telegram-topic').value,'пробная тема');assert.equal($('telegram-start').disabled,false);
+ for(const title of ['Telegram Web','1 уведомление','2 уведомления','13 уведомлений','1 notification','43 notifications','Telegram Web K']){
+  f.hooks.changed({...tgGrant,telegramWindows:[{...tgRow,title}]});
+  assert.equal(choice.value,tgRow.id);assert.equal($('telegram-topic').value,'пробная тема');
+  assert.match(choice.textContent,/Дом · Telegram Web/);
+ }
+ f.hooks.changed({...tgGrant,telegramWindows:[{...tgRow,roomId:'other'}]});
+ assert.equal(choice.value,'');assert.equal($('telegram-topic').value,'');
+ assert.equal($('telegram-start').disabled,true);
+ f.hooks.changed({...tgGrant,telegramWindows:[{...tgRow,site:'not.telegram.org'}]});
+ assert.equal($('telegram-picker').hidden,true);assert.match($('telegram-note').textContent,/Откройте/);
+ assert.equal(f.calls.length,count);
+ const old=fixture({version:'6.0.80'});await flush();
+ old.hooks.changed(tgGrant);assert.equal(old.$('telegram').hidden,true);
+ const api=fixture({version:'6.0.81',configured:false,api:true});await flush();
+ api.$('toggle').dispatch('click');api.$('api-open').dispatch('click');
+ api.hooks.changed({...tgGrant,api:true,provider:'openai'});
+ assert.equal(api.$('telegram').hidden,true);
+});
+
+test('81 Telegram asks the Mac to confirm a chosen window exactly once, preserves separate Stop and Disconnect',async()=>{
+ let resolve;
+ const f=fixture({version:'6.0.81',onCall:action=>{
+  if(action==='start-telegram')return new Promise(r=>{resolve=r;});
+  if(action==='stop-talk')return {...tgGrant,talkNotice:'Автоответы остановлены · отправлено 3'};
+ }}),$=f.$;await flush();
+ f.hooks.changed({...tgGrant,telegramWindows:[tgRow,{...tgRow,id:'other'}]});
+ $('telegram-open').dispatch('click');selectTelegram(f,'other');
+ const topic=$('telegram-topic'),start=$('telegram-start');
+ topic.value='а'.repeat(241);topic.dispatch('input');start.dispatch('click');
+ assert.equal(start.disabled,true);assert.equal(f.calls.length,1);
+ topic.value='  Отвечай кратко  ';topic.dispatch('input');
+ start.dispatch('click');start.dispatch('click');
+ assert.deepEqual(f.calls.slice(1),[{action:'start-telegram',args:{aiId:'chat',id:'other',topic:'Отвечай кратко'}}]);
+ f.hooks.changed({...tgGrant,talk:{...tgTalk,turn:'confirm'}});
+ assert.match($('status').textContent,/Проверка чата/);assert.equal($('options').hidden,true);
+ assert.equal($('telegram').hidden,true);assert.equal(topic.value,'');
+ assert.equal($('telegram-window').value,'');
+ f.hooks.changed({...tgGrant,talk:tgTalk});
+ resolve(tgGrant);await flush();
+ assert.match($('status').textContent,/Жду сообщения/);
+ assert.equal($('dialog-report').textContent,'Telegram · Ольга');
+ assert.equal($('dialog-report').hidden,false);
+ for(const [turn,label] of [['source','ChatGPT отвечает'],['peer','Отправка'],['waiting','Жду сообщения']]){
+  f.hooks.changed({...tgGrant,talk:{...tgTalk,turn,site:'Telegram · <img>\u202e',sent:3}});
+  assert.equal($('status').textContent,label);assert.equal($('count').textContent,'↑ 3');
+  assert.equal($('dialog-report').textContent,'Telegram · <img>');assert.equal($('dialog-report').querySelector('img'),null);
+  assert.equal($('end-dialog').hidden,false);assert.equal($('stop').hidden,false);
+  assert.equal($('options').hidden,true);assert.equal($('quick').hidden,false);
+ }
+ f.model.locale='en';f.hooks.locale();
+ assert.equal($('status').textContent,'Waiting for messages');
+ assert.equal($('stop').textContent,'Disconnect all');assert.equal($('end-dialog').textContent,'Stop replies');
+ $('end-dialog').dispatch('click');await flush();
+ assert.deepEqual(f.calls.at(-1),{action:'stop-talk',args:{aiId:'chat'}});
+ assert.equal($('switch').checked,true);assert.match($('dialog-report').textContent,/отправлено 3/);
+ $('telegram-open').dispatch('click');assert.equal($('telegram-window').value,'');
+ assert.match($('telegram-title').textContent,/auto-replies/);
+ $('stop').dispatch('click');await flush();
+ assert.equal(f.calls.at(-1).action,'disable');assert.equal($('switch').checked,false);
+ assert.equal($('dialog-report').hidden,true);assert.equal($('telegram').hidden,true);
+});
+
+test('81 Telegram topic never crosses a receiver change and late confirmation cannot restore access',async()=>{
+ let finish;
+ const f=fixture({version:'6.0.81',onCall:action=>{
+  if(action==='start-telegram')return new Promise(r=>{finish=r;});
+ }}),$=f.$;await flush();
+ f.hooks.changed({...tgGrant,unlimited:false,expiresAt:Date.now()+300000});
+ $('telegram-open').dispatch('click');selectTelegram(f);
+ $('telegram-start').dispatch('click');
+ assert.deepEqual(f.calls.at(-1),{action:'start-telegram',args:{aiId:'chat',id:'tg-1',topic:''}});
+ f.tab.url='https://chatgpt.com/c/other';f.ui.sync();await flush();
+ assert.equal(f.calls.filter(c=>c.action==='disable').length,1);
+ finish({...tgGrant,talk:tgTalk});await flush();
+ assert.equal($('switch').checked,false);assert.equal($('end-dialog').hidden,true);
+ assert.equal($('telegram-topic').value,'');assert.equal($('telegram-window').value,'');
+});
+
+test('81 Chromium keeps the active Telegram phase and stop buttons visible in the collapsed shell',
+ {skip:!process.env.PLAYWRIGHT_EXECUTABLE},async t=>{
+ const {chromium}=require(process.env.PLAYWRIGHT_MODULE||'playwright');
+ const host=await chromium.launch({executablePath:process.env.PLAYWRIGHT_EXECUTABLE,headless:true});
+ t.after(()=>host.close());
+ const page=await host.newPage();
+ await page.route('**/*',route=>route.abort());
+ await page.setContent(`<!doctype html>
+  <style>*{box-sizing:border-box} [hidden]{display:none!important} body{margin:0;font:12px sans-serif;--text:#123;--bg:white;--line:#ddd;--accent:blue;--muted:#456}
+  #ai-chat-pane{display:flex;flex-direction:column;height:620px}button{font:inherit}</style>
+  <section id=ai-chat-pane><div id=ai-slot><div class=empty></div></div></section>`);
+ await page.addStyleTag({content:fs.readFileSync(require.resolve('./mouse/home-access.css'),'utf8')});
+ await page.addScriptTag({content:source});
+ await page.evaluate(({url,grant,talk})=>{
+  const tab={id:'chat',lane:'side',url};
+  const model={aiOpen:true,aiId:tab.id,locale:'ru',desktopId:'desk-1',state:{desktops:{items:[]}}};
+  const N={platform:'darwin',version:'6.0.81',onHomeAccess:cb=>window.pushStateForTest=cb,
+   homeAccess:async action=>{
+    if(action==='state')return grant;
+    if(action==='start-telegram')return {...grant,talk};
+    if(action==='stop-talk')return {...grant,talkNotice:'Остановлено'};
+    return {phase:'off'};
+   }};
+  window.createMouseHomeAccess({N,model,selected:()=>tab,layout(){}}).sync();
+ },{url:initial,grant:tgGrant,talk:tgTalk});
+ const node=name=>page.locator('#home-access-'+name);
+ for(const width of [228,460]){
+  await page.setViewportSize({width,height:620});
+  await node('telegram-open').click();
+  assert.equal(await node('telegram-start').isDisabled(),true);
+  assert.equal(await node('options').evaluate(el=>el.scrollWidth<=el.clientWidth+1),true);
+  await node('telegram-window').selectOption(tgRow.id);
+  await node('telegram-topic').fill('Краткие ответы');
+  await node('telegram-start').click();
+  await node('options').waitFor({state:'hidden'});
+  for(const id of ['status','count','dialog-report','end-dialog','stop']){
+   const box=await node(id).boundingBox();
+   assert.ok(box&&box.width>0&&box.x>=0&&box.x+box.width<=width+1&&box.height>0&&box.y+box.height<210,id);
+  }
+  assert.equal(await node('label').evaluate(el=>el.scrollWidth<=el.clientWidth+1),true);
+  await node('end-dialog').click();
+  assert.equal(await node('switch').isChecked(),true);
+ }
+ await node('stop').click();assert.equal(await node('switch').isChecked(),false);
+});
