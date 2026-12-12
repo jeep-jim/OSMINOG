@@ -310,7 +310,7 @@ test('connector login window has standard buttons, no fullscreen and closes or m
 // isolated editors are simulated, and each response is withheld until chosen.
 const flushTalk=()=>new Promise(resolve=>setImmediate(resolve));
 const talkTopic='Чем полезен Mouse?';
-async function pairedTalk(t,{control=true,decide=()=>1,ready=()=>true,unlimited=false}={}){
+async function pairedTalk(t,{control=true,decide=()=>1,ready=()=>true,unlimited=false,store}={}){
  const f=fixture(),{browser,bank,page}=f;
  bank.followPanel=true;
  const peer=browser.tabs.get('first'),url='https://chat.deepseek.com/a/chat/s/target';
@@ -337,10 +337,11 @@ async function pairedTalk(t,{control=true,decide=()=>1,ready=()=>true,unlimited=
   if(world!==1488||code.includes('"command":"run"')){requests.push(world);return false;}
   return code.includes('"command":"list"')?[]:true;
  };
- const service=install({electron,win,browser,talkIO,webAvailable:true,trusted:e=>assert.equal(e,win),available:()=>true,
+ const service=install({electron,win,browser,talkIO,store,webAvailable:true,trusted:e=>assert.equal(e,win),available:()=>true,
   transport:async(_,signal,x)=>{access=x;await new Promise(r=>signal.addEventListener('abort',r));}});
  t.after(()=>{service.dispose();for(const turn of turns)turn.finish('changed');});
- const shell=(op,options={})=>handle(win,op,{aiId:'ai',...options});
+ const shell=(op,options={})=>handle(win,op,op==='set-enabled'?options:{aiId:'ai',...options});
+ if(store)assert.equal((await shell('available')).enabled,true);
  const job=(name,args={})=>access.run({binding:a,name,args});
  assert.equal(shell('enable',{scope:'home',locale:'ru',mode:'timed',control,...(unlimited?{unlimited:true}:{minutes:1})}).phase,'waiting');
  const code=(await job('connect_mouse')).text.match(/\d{6}/)[0];
@@ -502,4 +503,130 @@ test('Home conversation halts instead of forwarding a sensitive answer or loopin
   assert.equal(f.turns.length,2);assert.equal(f.dialogs.length,1);
   assert.ok(f.turns[1].signal.aborted||!f.turns[1].valid());
  }
+});
+
+function homeSettings(t,{data={},get,set,configured=true,createProvider}={}){
+ const f=fixture(),events=[],writes=[],powerMonitor=new EventEmitter();
+ const win=Object.assign(new EventEmitter(),{isDestroyed:()=>false,
+  webContents:Object.assign(new EventEmitter(),{isDestroyed:()=>false,send:(_,state)=>events.push(state)})});
+ const store={get:get|| (async keys=>Object.fromEntries(keys.map(k=>[k,data[k]]))),
+  set:async patch=>{writes.push(patch);await set?.(patch);Object.assign(data,patch);}};
+ let handle;
+ const electron={powerMonitor,ipcMain:{handle:(_,fn)=>{handle=fn;},removeHandler(){}}};
+ const service=install({electron,win,browser:f.browser,store,webAvailable:true,apiAvailable:true,createProvider,
+  trusted:e=>assert.equal(e,win),available:()=>!f.busy,
+  transport:configured?async(_,signal,access)=>{f.access=access;f.signal=signal;await new Promise(r=>signal.addEventListener('abort',r));}:undefined});
+ t.after(()=>service.dispose());
+ return Object.assign(f,{events,writes,powerMonitor,service,call:(action,args)=>handle(win,action,args),
+  toggle:enabled=>handle(win,'set-enabled',{enabled}),untrusted:()=>handle({},'set-enabled',{enabled:false})});
+}
+const readyHome={configured:true,api:true,enabled:true},disabledHome={...readyHome,enabled:false};
+const unavailableHome={configured:false,api:false};
+
+test('Home preference is local, trusted, enabled by default and separate from personal enrollment',async t=>{
+ const data={mouseHomeConnectorOrigin:'https://wrong.chatgpt.site'};
+ const f=homeSettings(t,{data,configured:false});
+ assert.deepEqual(await f.call('available'),{...readyHome,configured:false});
+ assert.throws(f.untrusted);
+ for(const args of [{enabled:1},{enabled:false,aiId:'ai'},{},null])await assert.rejects(f.call('set-enabled',args));
+ assert.deepEqual(f.writes,[]);
+ assert.deepEqual(await f.toggle(false),{...disabledHome,configured:false});
+ assert.deepEqual(f.events.at(-1),{...disabledHome,configured:false});
+ assert.deepEqual(f.writes,[{mouseHomeEnabled:false}]);
+ assert.doesNotMatch(JSON.stringify(f.events),/chatgpt\.site|ConnectorOrigin/);
+ const restored=homeSettings(t,{data});
+ assert.deepEqual(await restored.call('available'),disabledHome);
+ for(const op of ['state','enable','enableAPI','draft-list','draft-prepare','setup','confirm','draft-insert','draft-act','askAPI']){
+  assert.deepEqual(await restored.call(op,opts),{phase:'off'});
+ }
+ assert.equal(restored.access,undefined);
+ assert.deepEqual(await restored.toggle(true),readyHome);
+ assert.deepEqual(restored.events.at(-1),readyHome);
+ assert.equal(restored.call('state').phase,'off');
+ assert.deepEqual(restored.writes,[{mouseHomeEnabled:true}]);
+ assert.equal(data.mouseHomeConnectorOrigin,'https://wrong.chatgpt.site');
+ assert.deepEqual(await homeSettings(t,{data}).call('available'),readyHome);
+});
+
+test('busy shell, private mode and lock hide capabilities until a safe refresh, without restoring old access',async t=>{
+ const f=homeSettings(t);
+ f.busy=true;
+ assert.deepEqual(await f.call('available'),unavailableHome);
+ assert.deepEqual(await f.toggle(true),unavailableHome);
+ await f.service.refreshAvailability();assert.deepEqual(f.events,[]);
+ f.busy=false;await f.service.refreshAvailability();assert.deepEqual(f.events.at(-1),readyHome);
+ assert.equal(f.call('enable',opts).phase,'waiting');
+ f.powerMonitor.emit('lock-screen');assert.ok(f.signal.aborted);
+ assert.deepEqual(await f.call('available'),unavailableHome);
+ f.powerMonitor.emit('unlock-screen');await flushTalk();
+ assert.deepEqual(f.events.at(-1),readyHome);assert.equal(f.call('state').phase,'off');
+ f.browser.privateMode=true;
+ assert.deepEqual(await f.toggle(false),unavailableHome);assert.deepEqual(f.writes,[]);
+});
+
+test('failed profile reads are retryable without revealing data or granting temporary access',async t=>{
+ let fail=true,reads=0;
+ const f=homeSettings(t,{get:async()=>{reads++;if(fail)throw Error('unavailable');return {mouseHomeEnabled:false};}});
+ assert.deepEqual(await f.call('available'),unavailableHome);
+ assert.deepEqual(f.call('enable',opts),{phase:'off'});
+ fail=false;
+ assert.deepEqual(await f.call('available'),disabledHome);assert.equal(reads,2);
+ assert.equal(f.call('enable',opts).phase,'off');
+ assert.equal(f.access,undefined);
+});
+
+test('turning Home off revokes a live session before disk I/O, including when the write fails',async t=>{
+ const slow=Promise.withResolvers();
+ const f=homeSettings(t,{set:()=>slow.promise});
+ await f.call('available');
+ assert.equal(f.call('enable',opts).phase,'waiting');
+ const code=(await f.access.run({name:'connect_mouse',binding:a})).text.match(/\d{6}/)[0];
+ assert.equal(f.call('confirm',{aiId:'ai',code}).phase,'connected');
+ const write=f.toggle(false);assert.equal(f.signal.aborted,true);
+ assert.deepEqual(await f.call('available'),disabledHome);
+ assert.equal((await f.access.run({name:'list_windows',binding:a})).failed,true);
+ slow.reject(Error('do not echo this'));await assert.rejects(write,/Could not save Home preference/);
+ assert.deepEqual(await f.call('available'),disabledHome);
+ assert.equal(f.call('enable',opts).phase,'off');
+});
+
+test('slow earlier enable cannot reverse a later disable',async t=>{
+ const data={mouseHomeEnabled:false},slow=Promise.withResolvers();
+ const f=homeSettings(t,{data,set:patch=>patch.mouseHomeEnabled?slow.promise:undefined});
+ assert.deepEqual(await f.call('available'),disabledHome);
+ const earlier=f.toggle(true),later=f.toggle(false);
+ assert.equal(f.call('enable',opts).phase,'off');
+ slow.resolve();await Promise.all([earlier,later]);
+ assert.deepEqual(f.writes,[{mouseHomeEnabled:true},{mouseHomeEnabled:false}]);
+ assert.equal(data.mouseHomeEnabled,false);
+ assert.ok(!f.events.some(e=>e.enabled===true));
+});
+
+test('Home off aborts API replies, clears drafts and never reuses them after enabling again',async t=>{
+ let provider;
+ const delayed=Promise.withResolvers();
+ const f=homeSettings(t,{createProvider:config=>{provider=config;return {send:()=>delayed.promise};}});
+ await f.call('available');
+ assert.equal(f.call('enableAPI',{...opts,key:'fixture',provider:'openai'}).phase,'connected');
+ const result=f.call('askAPI',{aiId:'ai',text:'Test'});
+ const disabled=f.toggle(false);assert.ok(provider.signal.aborted);
+ delayed.resolve('late reply');assert.equal((await result).answer,undefined);
+ await disabled;await f.toggle(true);
+ const draft=await f.call('draft-prepare',{...opts,receiver:f.chat.getURL()});
+ assert.ok(draft.preview);
+ let inserted=0;f.chat.executeJavaScriptInIsolatedWorld=async()=>{inserted++;return true;};
+ const cursor=f.events.length;
+ await f.toggle(false);assert.ok(f.events.slice(cursor).some(e=>e.draft&&e.clear));
+ await f.toggle(true);
+ assert.ok((await f.call('draft-insert',opts)).error);assert.equal(inserted,0);
+});
+
+test('Home off ends an unlimited conversation and drops its pending answer',async t=>{
+ const f=await pairedTalk(t,{unlimited:true,store:{get:async()=>({}),set:async()=>{}}});
+ await f.start();assert.equal(f.turns.length,1);
+ const stop=f.shell('set-enabled',{enabled:false});
+ assert.ok(f.turns[0].signal.aborted||!f.turns[0].valid());
+ await stop;await f.shell('set-enabled',{enabled:true});
+ f.turns[0].answer('Поздний ответ');await flushTalk();
+ assert.equal(f.turns.length,1);assert.equal(f.shell('state').phase,'off');
 });

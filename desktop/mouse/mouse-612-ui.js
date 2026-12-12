@@ -1,5 +1,5 @@
 'use strict';
-globalThis.createMouseAIPanel=({N,presets,selected,open,safe,model,layout})=>{
+globalThis.createMouseAIPanel=({N,presets,selected,open,safe,model,layout,homeChanged})=>{
  const grid=document.createElement('div');grid.className='ai-preset-grid';grid.setAttribute('aria-label','Выберите ИИ');
  const names={'https://chatgpt.com/':'chatgpt','https://claude.ai/':'claude','https://gemini.google.com/':'gemini','https://chat.deepseek.com/':'deepseek'};
  presets.forEach(site=>{const b=document.createElement('button');b.type='button';b.className='ai-preset-card';b.dataset.aiUrl=site.url;b.title='Открыть '+site.name;const frame=document.createElement('span');frame.className='ai-preset-icon';const image=document.createElement('img');image.src=names[site.url]?'providers/'+names[site.url]+'.png':'globe.svg';image.alt='';image.width=36;image.height=36;const label=document.createElement('span');label.textContent=site.name;frame.append(image);b.append(frame,label);b.onclick=()=>safe(()=>open(site.url));grid.append(b);});
@@ -73,18 +73,61 @@ globalThis.createMouseAIPanel=({N,presets,selected,open,safe,model,layout})=>{
   const b=document.createElement('button');b.type='button';b.dataset.action='ai-'+action;b.title=label;b.setAttribute('aria-label',label);b.textContent=symbol;b.disabled=true;
   b.onclick=()=>safe(()=>{const t=selected();if(t&&t[action])return N.browser(action,{id:t.id});});controls.prepend(b);
  }
- let access;
- if(N.platform==='darwin'&&N.homeAccess&&N.onHomeAccess){
-  const attach=result=>{
-   if(result?.configured!==true&&result?.api!==true)return;
-   if(result.configured===true||model.homeConnectorConfigured!==true)model.homeConnectorConfigured=result.configured===true;
-   if(result.api===true)model.homeAPIAvailable=true;
-   access??=globalThis.createMouseHomeAccess?.({N,model,selected,layout});
-   access?.sync();
-  };
-  N.onHomeAccess(attach);
-  void N.homeAccess('available').then(attach).catch(()=>{});
+ let access,revision=0,retry,attempt=0,discovery,wasOpen=false;
+ const supported=N.platform==='darwin'&&typeof N.homeAccess==='function'&&typeof N.onHomeAccess==='function';
+ function acceptHome(result){
+  if(model.privateMode||!result||typeof result.enabled!=='boolean')return false;
+  clearTimeout(retry);attempt=0;
+  model.homeAccessEnabled=result.enabled;
+  model.homeConnectorConfigured=result.configured===true;
+  model.homeAPIAvailable=result.api===true;
+  if(result.enabled&&!access)access=globalThis.createMouseHomeAccess?.({N,model,selected,layout});
+  access?.sync();homeChanged?.();return true;
  }
- function sync(){access?.sync();syncAddress();const t=selected();document.querySelector('[data-action=ai-back]').disabled=!t?.back;document.querySelector('[data-action=ai-forward]').disabled=!t?.forward;document.querySelector('[data-action=ai-reload]').disabled=!t;}
- sync();return{sync};
+ // 'available' is local metadata. Never replay pairing, a grant, a message or
+ // a key on reload. Ignore late replies overtaken by a newer preference.
+ function refreshHomeAccess(){
+  if(!supported||model.privateMode)return Promise.resolve(false);
+  if(discovery)return discovery;
+  const token=revision;
+  discovery=Promise.resolve().then(()=>N.homeAccess('available')).then(value=>{
+   if(token!==revision)return typeof model.homeAccessEnabled==='boolean';
+   return acceptHome(value);
+  }).catch(()=>false).then(ok=>{
+   if(token===revision&&!ok&&!model.privateMode&&attempt<3){
+    clearTimeout(retry);
+    retry=setTimeout(refreshHomeAccess,[200,700,2200][attempt++]);
+   }
+   return ok;
+  }).finally(()=>{discovery=null;});
+  return discovery;
+ }
+ async function setHomeEnabled(enabled){
+  if(!supported||model.privateMode)return false;
+  if(enabled&&model.homeAccessEnabled===true&&await refreshHomeAccess())return model.homeAccessEnabled===true;
+  const token=++revision;
+  clearTimeout(retry);
+  try{
+   const result=await N.homeAccess('set-enabled',{enabled});
+   if(token===revision&&!acceptHome(result))return false;
+   return model.homeAccessEnabled===enabled;
+  }catch(error){void refreshHomeAccess();throw error;}
+ }
+ if(supported){
+  N.onHomeAccess(value=>{
+   if(typeof value?.enabled==='boolean'){++revision;acceptHome(value);}
+   else if(value?.configured===true)void refreshHomeAccess();
+  });
+  globalThis.addEventListener?.('focus',()=>{if(model.homeAccessEnabled===undefined&&!model.privateMode){attempt=0;void refreshHomeAccess();}});
+  void refreshHomeAccess();
+ }
+ function revealHome(){
+  if(model.privateMode||!model.homeAccessEnabled)return false;
+  return !!access?.reveal?.();
+ }
+ function sync(){
+  if(model.aiOpen&&!wasOpen&&supported&&!model.privateMode){attempt=0;void refreshHomeAccess();}
+  wasOpen=!!model.aiOpen;
+  access?.sync();syncAddress();const t=selected();document.querySelector('[data-action=ai-back]').disabled=!t?.back;document.querySelector('[data-action=ai-forward]').disabled=!t?.forward;document.querySelector('[data-action=ai-reload]').disabled=!t;}
+ sync();return{sync,refreshHomeAccess,setHomeEnabled,revealHome};
 };

@@ -109,7 +109,7 @@
  addressTools=createMouseAddressTools({N,model:m,activateTab:activateDesktopTab,navigate:async(id,url)=>{if(id&&tab(id))await N.browser('navigate',{id,url});else await openPage(url);},layout:requestLayout,hideHints:()=>browsing.hideHints(),status:setStatus});
  createMouseLibraryGlass();
  const home=createMouseStart({N,overlays,navigate:navigateStart,locale:()=>m.locale,status:setStatus,currentTabs:mainTabs,chooseTab:placeHomeTab});
- settingsUI=createMouseSettings({N,model:m,show:(d,options)=>overlays.show(d,options),action,openPage,setTheme,setLocale,setAppearance,changeLayout,applySide,save,zoom:(...args)=>zoomUI?.change(...args),onSidebar:open=>{if(open)roomTabsUI?.close();if(open&&!settingsOverlay.enabled)flashUI?.close(false);m.settingsOpen=open;applySide();},status:setStatus});
+ settingsUI=createMouseSettings({N,model:m,onHomeAccess:configureHome,refreshHomeAccess:()=>aiPanel.refreshHomeAccess(),show:(d,options)=>overlays.show(d,options),action,openPage,setTheme,setLocale,setAppearance,changeLayout,applySide,save,zoom:(...args)=>zoomUI?.change(...args),onSidebar:open=>{if(open)roomTabsUI?.close();if(open&&!settingsOverlay.enabled)flashUI?.close(false);m.settingsOpen=open;applySide();},status:setStatus});
  flashUI=createMouseFlashSidebar({N,model:m,onSidebar:open=>{if(open)roomTabsUI?.close();m.flashOpen=open;applySide();},restore:requestLayout,status:setStatus});
  function setAppearance(changes){const previous=m.appearance,result=MouseAppearance.update(previous,changes,{privateMode:m.privateMode!==false});m.appearance=result.settings;roomSurfaceUI?.sync();if(JSON.stringify(previous.glass)!==JSON.stringify(m.appearance.glass))void glassUI.sync();settingsUI?.sync();toneUI?.sync();void N.appearance?.(MouseAppearance.pageTone(m.appearance,m.theme)).catch(e=>setStatus(e.message));if(previous.paneMode!==m.appearance.paneMode||JSON.stringify(previous.surfaces)!==JSON.stringify(m.appearance.surfaces)||JSON.stringify(previous.tones)!==JSON.stringify(m.appearance.tones)||JSON.stringify(previous.themeTones)!==JSON.stringify(m.appearance.themeTones)){chromeControls?.round();requestLayout();}if(result.persisted===false)setStatus(m.locale==='en'?'The appearance changed for this session, but could not be saved.':'Вид изменён для текущего сеанса, но сохранить настройку не удалось.');if(m.ready)save('appearance');return m.appearance;}
  function controlSettings(value){m.controlSettings=value||{};for(const [key,attribute]of [['showBrandName','showBrandName'],['showFavicons','showFavicons'],['downloadBounce','downloadBounce'],['downloadBadge','downloadBadge']])document.documentElement.dataset[attribute]=String(value?.[key]!==false);settingsUI?.sync();requestLayout();}
@@ -384,7 +384,25 @@
  }
 
  const aiIcons=createMouseAIIcons({N,tabs:()=>m.state.tabs,sessions:()=>m.aiSessions});
- const aiPanel=createMouseAIPanel({N,presets,selected:()=>tab(m.aiId),open:openAI,safe,model:m,layout:requestLayout});
+ const aiPanel=createMouseAIPanel({N,presets,selected:()=>tab(m.aiId),open:openAI,safe,model:m,layout:requestLayout,homeChanged:()=>settingsUI?.syncHomeAccess?.()});
+ async function configureHome(enabled){
+  const unavailable=m.locale==='en'?'Cannot open Home access. Try again.':'Не удалось открыть доступ к Дому. Повторите попытку.';
+  if(m.privateMode||!await aiPanel.setHomeEnabled(enabled))throw Error(unavailable);
+  if(!enabled)return;
+  // Reuse the active chat and its draft. No navigation or access grant.
+  while(m.switching)await deskSwitch;
+  if(m.privateMode||!m.homeAccessEnabled)return;
+  roomTabsUI?.close();if(m.settingsOpen)settingsUI?.close();if(m.flashOpen)flashUI?.close(false);
+  if(m.libraryOpen)browsing.close();
+  if(m.focusPane){restorePane();await N.window('pane-restore');}
+  if(m.classicTabId)await returnToGrid();
+  if(!m.homeAccessEnabled||m.privateMode)return;
+  m.aiOpen=true;renderAISites();applySide();save('ai-panel');
+  if(!aiPanel.revealHome()){
+   $('#ai-select').focus();
+   setStatus(m.locale==='en'?'Choose an AI service at the top of the panel.':'Выберите сервис ИИ вверху панели.');
+  }
+ }
  function syncAIIcon(){
   const picker=$('#ai-select'),live=tab(m.aiId)?.url;
   if(live&&URL.canParse(live)){

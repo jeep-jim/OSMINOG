@@ -501,3 +501,37 @@ test('73 API, draft handoff, read only and older shells never send an unlimited 
   assert.equal('unlimited' in other.calls.at(-1).args,false);
  }
 });
+
+test('profile Home preference restores the actual chat switch above the existing page and clears the previous grant',async()=>{
+ const f=fixture({version:'6.0.75',configured:true,api:true});
+ await flush();f.model.homeAccessEnabled=true;assert.equal(f.ui.reveal(),true);
+ const panel=f.document.querySelector('#home-access'),slot=f.document.querySelector('#ai-slot');
+ const siblings=Array.from(slot.parentElement.children);
+ assert.equal(siblings.indexOf(panel)+1,siblings.indexOf(slot));
+ assert.equal(f.$('head').hidden,false);assert.equal(f.$('switch').disabled,false);assert.equal(f.$('switch').checked,false);
+ assert.equal(f.$('status').textContent,'Показать мой Дом ИИ');assert.equal(f.$('options').hidden,false);
+ assert.equal(f.$('api-open').hidden,true);assert.equal(f.$('snapshot').hidden,true);
+ f.$('control').checked=true;f.$('control').dispatch('change');assert.equal(f.$('unlimited-choice').hidden,false);
+ f.toggle();await flush();assert.equal(f.$('switch').checked,true);
+ f.model.homeAccessEnabled=false;f.ui.sync();await flush();
+ assert.equal(panel.hidden,true);assert.equal(f.ui.reveal(),false);
+ assert.equal(f.calls.at(-1).action,'disable');
+ f.model.homeAccessEnabled=true;f.ui.sync();await flush();assert.equal(f.ui.reveal(),true);
+ assert.equal(panel.hidden,false);assert.equal(f.$('switch').checked,false);assert.equal(f.$('control').checked,false);
+ assert.equal(f.calls.filter(x=>x.action==='enable').length,1);
+});
+test('an ordinary profile can start from Settings without enrollment, automatic reads, a personal endpoint or an API key',async()=>{
+ for(const url of ['',initial,'https://chat.deepseek.com/a/chat/s/test']){
+  const f=fixture({version:'6.0.75',configured:false,api:true,url});
+  f.model.homeAccessEnabled=true;
+  assert.equal(f.ui.reveal(),true);
+  assert.equal(f.$('head').hidden,false);assert.equal(f.$('status').textContent,'Подключить ИИ к Дому');
+  assert.equal(f.$('api-open').hidden,false);assert.equal(f.$('switch').checked,false);
+  assert.equal(f.$('snapshot').hidden,!url);assert.equal(f.$('scopes').hidden,true);
+  assert.deepEqual(f.calls,[]);
+  f.$('api-open').dispatch('click');assert.equal(f.$('api-config').hidden,false);
+  assert.equal(f.$('api-key').value,'');assert.equal(f.$('api-connect').disabled,true);
+  f.$('api-key').value='not-a-secret';f.model.homeAccessEnabled=false;f.ui.sync();
+  assert.equal(f.$('api-key').value,'');assert.deepEqual(f.calls,[]);
+ }
+});

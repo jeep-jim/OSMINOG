@@ -8,7 +8,7 @@ function block(source,start,end){
  assert.ok(i>=0&&j>i,start);
  return source.slice(i,j);
 }
-function fixture(){
+function fixture(home){
  const document={activeElement:null,createElement:()=>new Element(),querySelector:s=>nodes[s]};
  class Element{
   constructor(){this.dataset={};this.value='';this.children=[];}
@@ -46,11 +46,17 @@ function fixture(){
   $:s=>nodes[s],el:(_tag,_cls,text)=>Object.assign(new Element(),{textContent:text}),safe:fn=>pending=Promise.resolve().then(fn),
   presets:[{name:'ChatGPT',url:gpt},{name:'DeepSeek',url:deep}],requestLayout(){},save(){},setStatus(){},applySide(){},
   createMouseAIIcons:()=>({apply(icon,url){icon.url=url;}}),stateReceiver:{refresh:()=>true}});
+ if(home){
+  ctx.settingsUI=null;N.homeAccess=home.request;
+  N.onHomeAccess=fn=>{home.event=fn;};
+  ctx.createMouseHomeAccess=()=>{home.panels++;return {sync:()=>{home.syncs++;},reveal:()=>true};};
+  ctx.setTimeout=fn=>{home.retry=fn;return 1;};ctx.clearTimeout=()=>{home.retry=null;};
+ }
  vm.runInContext(read('mouse/mouse-612-ui.js'),ctx);
  vm.runInContext(block(app,' async function openAI(',' async function showDialog(')+block(app,' N.onMenu(name=>'," $('#address-form').onsubmit")+';renderAISites()',ctx);
  function edit(value){field.focus();field.value=value;field.oninput();}
  function submit(value){edit(value);nodes['#ai-address'].onsubmit({preventDefault(){}});return pending;}
- return{m,tab,calls,writes,field,picker,copy,edit,submit,menu,sync:ctx.syncAIIcon,render:ctx.renderAISites};
+ return{m,tab,calls,writes,field,picker,copy,edit,submit,menu,sync:ctx.syncAIIcon,render:ctx.renderAISites,panel:vm.runInContext('aiPanel',ctx)};
 }
 test('actual URL, copy, Cmd+L, draft during SPA navigation, Escape and room replacement',async()=>{
  const f=fixture(),{field,m,tab}=f;
@@ -92,4 +98,34 @@ test('native address shortcut targets only the visible focused chat, never the l
  vm.runInNewContext(block(native,' const focusAddress=()=>',' Menu.setApplicationMenu(')+';globalThis.activate=focusAddress',ctx);
  ctx.activate();page.previewOf='d';ctx.activate();page.previewOf='';page.visible=false;ctx.activate();
  assert.deepEqual(sent,['shell','ai-address','address','address']);
+});
+
+test('temporary Home startup failure retries discovery only, even when the panel stays open',async()=>{
+ for(const failure of [false,true]){
+  const calls=[];
+  const h={panels:0,syncs:0,request:async name=>{
+   calls.push(name);
+   if(calls.length===1){if(failure)throw Error('IPC not ready');return {configured:false,api:false};}
+   return {enabled:true,api:true,configured:true};
+  }};
+  const f=fixture(h);
+  await new Promise(resolve=>setImmediate(resolve));
+  assert.equal(h.panels,0);assert.equal(typeof h.retry,'function');
+  await h.retry();
+  assert.equal(h.panels,1);assert.equal(f.m.homeAccessEnabled,true);assert.equal(f.m.homeConnectorConfigured,true);
+  assert.equal(f.panel.revealHome(),true);
+  assert.deepEqual(calls,['available','available']);
+ }
+});
+test('availability after incognito wins over an older reply, and a disabled preference stays off',async()=>{
+ let release;
+ const h={panels:0,syncs:0,request:name=>new Promise(resolve=>{assert.equal(name,'available');release=resolve;})};
+ const f=fixture(h);await new Promise(resolve=>setImmediate(resolve));
+ h.event({enabled:true,api:true,configured:true});
+ assert.equal(f.panel.revealHome(),true);
+ h.event({enabled:false,api:true,configured:true});
+ release({enabled:true,api:true,configured:true});
+ await new Promise(resolve=>setImmediate(resolve));
+ assert.equal(f.panel.revealHome(),false);assert.equal(f.m.homeAccessEnabled,false);assert.equal(h.panels,1);
+ h.event({enabled:true,api:true,configured:true});assert.equal(h.panels,1);assert.equal(f.panel.revealHome(),true);
 });

@@ -48,10 +48,23 @@ function install({electron,win,browser,trusted,available,store,transport=listen,
   talkIO,createProvider=args=>require('./mouse-home-provider.cjs').createProvider(args)}){
   const {ipcMain,powerMonitor,BrowserWindow}=electron;
   let active=null,setup=null,loginRequired=null,locked=false,disposed=false,origin='';
-  const key='mouseHomeConnectorOrigin',seen=new WeakSet();
-  const initialized=store?store.get(key).then(values=>{
-    if(!disposed&&!origin)origin=pinnedOrigin(values[key]);
-  }).catch(()=>{}):Promise.resolve();
+  const key='mouseHomeConnectorOrigin',setting='mouseHomeEnabled',seen=new WeakSet();
+  const profile=!!store&&webAvailable;
+  // This preference belongs to the local profile. It grants no permission.
+  // While storage is unavailable, do not treat an unread preference as consent.
+  let initialized=!store,loading=null,enabled=!profile,revision=0,writes=Promise.resolve();
+  function initialize(){
+    if(initialized)return Promise.resolve(true);
+    if(!loading)loading=Promise.resolve().then(()=>store.get(profile?[key,setting]:key)).then(values=>{
+      if(disposed||!values||typeof values!=='object')return false;
+      if(profile)enabled=values[setting]===undefined||values[setting]===true;
+      if(!origin)origin=pinnedOrigin(values[key]);
+      initialized=true;
+      return true;
+    }).catch(()=>false).finally(()=>{loading=null;});
+    return loading;
+  }
+  void initialize();
   const configured=()=>!!origin||transport!==listen;
   // No provider request, list of windows, or read grant follows enrollment.
   // Only a successful top-level visit in the ordinary profile can enroll it.
@@ -61,17 +74,50 @@ function install({electron,win,browser,trusted,available,store,transport=listen,
     wc.on('did-navigate',async(_event,url,status)=>{
       const candidate=!origin&&status>=200&&status<300&&pinnedOrigin(url);
       if(!candidate)return;
-      await initialized;
-      if(origin||!safe()||wc.isDestroyed()||wc.session!==browser.session||tab.lane==='side'||
+      if(!await initialize()||!enabled||origin||!safe()||wc.isDestroyed()||wc.session!==browser.session||tab.lane==='side'||
         browser.tabs.get(tab.id)!==tab||tab.project!==browser.project||wc.getURL()!==url)return;
       origin=candidate;
-      emit({phase:'off',configured:true});
+      emit(profile?capabilities():{phase:'off',configured:true});
       await store.set({[key]:origin}).catch(()=>{});
     });
   }
   for(const tab of browser.tabs.values())if(tab.view?.webContents)track(tab.view.webContents,tab);
   function safe(){
     return !disposed&&!locked&&available()&&!browser.privateMode&&!browser.disposed&&!win.isDestroyed()&&!win.webContents.isDestroyed();
+  }
+  function capabilities(){
+    const ready=safe()&&initialized;
+    return {configured:ready&&configured(),...(apiAvailable||profile?{api:ready&&apiAvailable}:{}),...(profile&&ready?{enabled}:{})};
+  }
+  async function availability(){
+    if(safe()&&!initialized)await initialize();
+    return capabilities();
+  }
+  async function refreshAvailability(){
+    const result=await availability();
+    if(safe()&&initialized&&(!profile||'enabled' in result))emit(capabilities());
+  }
+  async function setEnabled(options){
+    if(!options||typeof options!=='object'||Array.isArray(options)||Object.keys(options).length!==1||
+       !Object.hasOwn(options,'enabled')||typeof options.enabled!=='boolean')throw Error('Invalid Home preference');
+    if(!safe()||(!initialized&&!await initialize())||!safe())return capabilities();
+    const value=options.enabled,id=++revision;
+    if(!value){
+      // Stop the entire operation before waiting on disk, including a pending
+      // send, login window, snapshot, API request or open approval dialog.
+      enabled=false;
+      cancel();
+      emit(capabilities());
+    }
+    // Serialize writes, but never allow an older completion to turn Home on.
+    const write=writes.then(()=>store.set({[setting]:value}));
+    writes=write.catch(()=>{});
+    try{await write;}catch{throw Error('Could not save Home preference');}
+    if(id===revision&&value&&!disposed){
+      enabled=true;
+      if(safe())emit(capabilities());
+    }
+    return capabilities();
   }
   function state(){
     if(!active)return {phase:'off'};
@@ -154,7 +200,7 @@ function install({electron,win,browser,trusted,available,store,transport=listen,
         minutes:draft?10:options.minutes,unlimited:!api&&!draft?options.unlimited:false});
     }catch{return {phase:'error',api,draft,error:t('Укажите от 1 до 60 минут.','Choose 1 to 60 minutes.')};}
     const valid=()=>{
-      if(active!==item||!safe()||!item.lease.valid())return false;
+      if(active!==item||!enabled||!safe()||!item.lease.valid())return false;
       const current=conversation(browser,aiId,api,draft);
       return !!current&&current.tab===source.tab&&current.wc===source.wc&&current.frame===source.frame&&
         current.path===source.path&&(current.room===source.room||browser.mouseDesktops.bank.followPanel===true);
@@ -272,8 +318,10 @@ function install({electron,win,browser,trusted,available,store,transport=listen,
   }
   function request(event,action,options={}){
     trusted(event);
-    if(action==='available')return initialized.then(()=>({configured:safe()&&configured(),...(apiAvailable?{api:safe()}:{})}));
+    if(action==='available')return availability();
+    if(profile&&action==='set-enabled')return setEnabled(options);
     if(!safe()){cancel();return {phase:'off'};}
+    if(!enabled)return {phase:'off'};
     if(action==='microphone')return browser.mouseMicrophone?.settings();
     if(!(webAvailable&&['draft-list','draft-prepare','draft-insert','draft-act','draft-stop'].includes(action))&&!configured()&&!(apiAvailable&&['state','enableAPI','askAPI','disable'].includes(action)))return {phase:'off'};
     if(!options||typeof options!=='object'||Array.isArray(options)||JSON.stringify(options).length>(action==='askAPI'?50000:8192))throw Error('Invalid request');
@@ -305,12 +353,12 @@ function install({electron,win,browser,trusted,available,store,transport=listen,
     return {phase:'off'};
   }
   ipcMain.handle('mouse:home-access',request);
-  const lock=()=>{locked=true;cancel();},unlock=()=>{locked=false;};
+  const lock=()=>{locked=true;cancel();},unlock=()=>{locked=false;void refreshAvailability();};
   const events=[[powerMonitor,'lock-screen',lock],[powerMonitor,'unlock-screen',unlock],[powerMonitor,'suspend',cancel],
     [win.webContents,'render-process-gone',cancel],[win.webContents,'did-start-navigation',(_e,_url,_same,main)=>{if(_e?.isMainFrame??main)cancel();}],
     [win,'closed',cancel]];
   for(const [target,event,fn] of events)target.on(event,fn);
-  return {track,cancel,closeFocusedLogin,dispose(){disposed=true;cancel();ipcMain.removeHandler('mouse:home-access');
+  return {track,cancel,closeFocusedLogin,refreshAvailability,dispose(){disposed=true;cancel();ipcMain.removeHandler('mouse:home-access');
     for(const [target,event,fn] of events)target.removeListener(event,fn);}};
 }
 module.exports={install,conversation,makeLoginWindow};

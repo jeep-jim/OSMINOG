@@ -90,7 +90,7 @@ globalThis.createMouseHomeAccess=({N,model:m,selected,layout})=>{
  const providers=new Map([['openai','OpenAI'],['claude','Claude'],['gemini','Gemini'],['deepseek','DeepSeek'],['alice','Алиса']]);
  const origins=new Map([['https://chatgpt.com','openai'],['https://claude.ai','claude'],['https://gemini.google.com','gemini'],
   ['https://chat.deepseek.com','deepseek'],['https://alice.yandex.ru','alice'],['https://alisa.yandex.ru','alice']]);
- const actions=['6.0.71','6.0.72','6.0.73','6.0.74'].includes(N.version);
+ const actions=['6.0.71','6.0.72','6.0.73','6.0.74','6.0.75'].includes(N.version);
  let clockTimer;
  const minutes=$('minutes'),timed=$('timed'),unlimited=$('unlimited');
  const providerName=id=>id==='alice'?t('Алиса · Yandex Cloud','Alice · Yandex Cloud'):providers.get(id);
@@ -104,7 +104,7 @@ globalThis.createMouseHomeAccess=({N,model:m,selected,layout})=>{
  const granted=()=>['connected','reading'].includes(state.phase);
  const started=()=>granted()||state.phase==='waiting'||state.phase==='confirm';
  let view=null,state={phase:'off'},scope='room',chosen=new Set(),windows=[],expanded=false,busy='',message='',events=0,serial=0;
- const chatSession=()=>['6.0.73','6.0.74'].includes(N.version)&&!api&&view?.web===true&&view.chat;
+ const chatSession=()=>['6.0.73','6.0.74','6.0.75'].includes(N.version)&&!api&&view?.web===true&&view.chat;
  const noLimit=()=>chatSession()&&control.checked&&unlimited.checked;
  const liveUnlimited=()=>chatSession()&&granted()&&state.unlimited===true;
  const liveTalk=()=>chatSession()&&granted()&&state.talk;
@@ -113,9 +113,12 @@ globalThis.createMouseHomeAccess=({N,model:m,selected,layout})=>{
  const snap=$('snapshot'),pick=$('source'),inspect=$('inspect'),attach=$('insert'),act=$('act'),
   allow=$('allow'),preview=$('preview'),result=$('result'),box=$('snapshot-box'),openSnapshot=$('snapshot-toggle');
  let handoff=null,revision=0,working=false;
+ // Every supported provider can open the Home chooser. A personal
+ // connection is still required for the direct ChatGPT switch.
+ const chooser=()=>m.homeAccessEnabled===true&&view?.canAPI&&!view.web&&!api;
  function snapshotUI(){
   const enabled=!!view?.receiver&&!api&&!started()&&!busy;
-  snap.hidden=!enabled||view.web&&!expanded&&!handoff;
+  snap.hidden=!enabled||(view.web||chooser())&&!expanded&&!handoff;
   if(!enabled)return;
   openSnapshot.textContent=handoff?t('Закрыть','Close'):t('Передать текст из окна','Share text from a window');
   openSnapshot.setAttribute('aria-expanded',String(!!handoff));
@@ -189,7 +192,7 @@ globalThis.createMouseHomeAccess=({N,model:m,selected,layout})=>{
  // This is a display check. The main process independently validates the live
  // webContents URL and the connector session before issuing or using a grant.
  function current(){
-  if(m.privateMode||!m.desktopId||!m.aiOpen)return null;
+  if(m.homeAccessEnabled===false||m.privateMode||!m.desktopId||!m.aiOpen)return null;
   const tab=selected();
   const web=m.homeConnectorConfigured!==false,canAPI=m.homeAPIAvailable===true;
   if(!web&&!canAPI)return null;
@@ -200,7 +203,7 @@ globalThis.createMouseHomeAccess=({N,model:m,selected,layout})=>{
   const preferred=origins.get(url.origin),showWeb=web&&preferred==='openai';
   // A connected ChatGPT workspace already has direct window access.
   // Manual snapshots are only for pages without this connector.
-  const receiver=!showWeb&&['6.0.70','6.0.71','6.0.72','6.0.73','6.0.74'].includes(N.version)&&canAPI&&url.href.length<=2048?url.href:'';
+  const receiver=!showWeb&&['6.0.70','6.0.71','6.0.72','6.0.73','6.0.74','6.0.75'].includes(N.version)&&canAPI&&url.href.length<=2048?url.href:'';
   if(url.protocol!=='https:'||!receiver&&(!preferred||!showWeb&&!canAPI)||url.username||url.password)return null;
   const chat=showWeb&&/^\/(?:g\/[^/]+\/)?c\/[\w-]+\/?$/.test(url.pathname);
   return{desk:m.desktopId,key:[base,tab.id,url.origin,url.pathname].join('|'),aiId:tab.id,chat,web:showWeb,canAPI:canAPI&&!!preferred,preferred,receiver};
@@ -229,7 +232,7 @@ globalThis.createMouseHomeAccess=({N,model:m,selected,layout})=>{
   const name=providerName(provider.value);
   panel.dataset.api=String(api);
   $('api-nav').hidden=!api;
-  $('api-open').hidden=!view.canAPI||api||live||!!view.aiId&&view.web||view.web&&!expanded;
+  $('api-open').hidden=!view.canAPI||api||live||!!view.aiId&&view.web||(view.web||chooser())&&!expanded;
   $('api-open').disabled=!!busy;
   $('api-open').textContent=t('Чат через API','API chat');
   $('api-back').textContent=open?t('← Отключить','← Disconnect'):t('← Назад','← Back');
@@ -293,7 +296,7 @@ globalThis.createMouseHomeAccess=({N,model:m,selected,layout})=>{
  const validTime=()=>!actions||!control.checked||noLimit()||isLimit(minutes,60);
  function toolsUI(live){
   const stop=!!(state.expiresAt||liveUnlimited()||liveTalk());
-  const showTools=!api&&!!view.aiId&&(!view.web||expanded)&&!handoff;
+  const showTools=!api&&!!view.aiId&&(!view.web&&!chooser()||expanded)&&!handoff;
   $('quick').hidden=!actions||(!showTools&&!stop);
   if(!actions)return;
   $('rights').hidden=!view.chat||api||!live||stop||!expanded;
@@ -342,7 +345,9 @@ globalThis.createMouseHomeAccess=({N,model:m,selected,layout})=>{
   const enabling=busy==='enable',live=started()||enabling,open=granted(),pairing=state.phase==='confirm',startPage=!view.aiId&&!api;
   const web=!api&&view.web;
   const showHead=web||api&&open;
-  $('head').hidden=!showHead;
+  const setupOnly=chooser();
+  $('head').hidden=!showHead&&!setupOnly;
+  switcher.hidden=setupOnly;
   renderAPI(open,live);snapshotUI();toolsUI(live);
   const local=m.state.desktops?.items?.find(room=>room.id===m.desktopId);
   const name=roomName(live&&state.roomId||m.desktopId,live&&state.room||local?.name);
@@ -360,7 +365,7 @@ globalThis.createMouseHomeAccess=({N,model:m,selected,layout})=>{
   // A collapsed selector must still show when the grant would cover the whole Home.
   const preview=scope==='home'?t('Показать ИИ весь Дом','Share entire Home'):
    t('Показать ИИ ','Share ')+target;
-  const label=!expanded&&phase==='off'&&scope!=='room'?preview:status;
+  const label=setupOnly?t('Подключить ИИ к Дому','Connect AI to Home'):!expanded&&phase==='off'&&scope!=='room'?preview:status;
   // Reserve space for a live count even when a long room name is truncated.
   // Until the user confirms the code these are eligible windows, not a grant.
   const counted=live&&Number.isInteger(state.count)&&Number.isInteger(state.total);
@@ -376,7 +381,7 @@ globalThis.createMouseHomeAccess=({N,model:m,selected,layout})=>{
   toggle.setAttribute('aria-label',toggle.title);
   switcher.setAttribute('aria-label',title);switcher.checked=live;
   switcher.disabled=!showHead||!live&&!validTime()||busy==='disable'||(!live&&(!view.chat||!!busy||scope==='selected'&&!chosen.size));
-  toggle.setAttribute('aria-expanded',String(expanded));options.hidden=(api?open&&!expanded:!web||!expanded);
+  toggle.setAttribute('aria-expanded',String(expanded));options.hidden=(api?open&&!expanded:(!web&&!setupOnly)||!expanded);
   $('all').textContent=t('Весь Дом','Entire Home');
   $('scopes').setAttribute('aria-label',t('Что показать ИИ','What to share with AI'));
   $('room').textContent=t('Текущая комната','Current room');$('room').title=name;
@@ -397,7 +402,7 @@ globalThis.createMouseHomeAccess=({N,model:m,selected,layout})=>{
      t('Ввод, отправка, ссылки, поиск, загрузка, копирование, штрихи и закрытие окна — только после вашего согласия.','Typing, sending, links, search, downloads, copying, strokes and closing a window need approval.')
    ].join(''):control.checked?
    t('Перед каждым действием Mouse спросит разрешение. Вы сможете отказаться.','Mouse will ask before each action. You can decline.'):t('Только чтение','Read only');
-  $('scopes').disabled=locked;$('scopes').hidden=live;
+  $('scopes').disabled=locked;$('scopes').hidden=live||setupOnly;
   for(const radio of radios)radio.checked=radio.value===scope;
   picker.hidden=live||scope!=='selected';
   for(const input of picker.querySelectorAll('input'))input.disabled=locked;
@@ -407,7 +412,11 @@ globalThis.createMouseHomeAccess=({N,model:m,selected,layout})=>{
   confirm.textContent=t('Подтвердить','Confirm');confirm.disabled=!!busy||!/^\d{6}$/.test(code.value);
   const waiting=phase==='waiting';
   $('note').hidden=api&&!live;
-  $('help').textContent=waiting?t('Отправьте в этой беседе сообщение','Send this message in this chat'):
+  $('help').textContent=setupOnly&&view.preferred==='openai'&&view.receiver?
+   t('Для @Mouse откройте личную ссылку коннектора в обычном окне Mouse. Без неё можно передать текст одного окна или открыть чат со своим API-ключом.','To use @Mouse, open your personal connector link in a regular Mouse window. You can also share text from one window or use your own API key.'):
+   setupOnly?
+   (view.receiver?t('Для этой беседы доступна передача текста одного окна. Для работы с комнатами откройте чат через API со своим ключом.','Share text from one window here, or use your own API key for room access.'):
+    t('Выберите ИИ выше или откройте чат через API со своим ключом.','Choose an AI above or open an API chat with your own key.')):waiting?t('Отправьте в этой беседе сообщение','Send this message in this chat'):
    pairing?t('Введите 6 цифр из ответа ChatGPT и подтвердите доступ в течение 5 минут после включения.','Enter the 6 digits from ChatGPT’s reply within 5 minutes of switching on access.'):
    open?(control.checked?t('Назовите окно и действие в этом чате.','Name the window and action in this chat.'):t('Спросите об открытом окне прямо в этом чате.','Ask about an open window here.')):
    !view.chat?t('Откройте беседу в ChatGPT или отправьте первое сообщение. Затем включите доступ.','Open a ChatGPT conversation or send your first message. Then turn on access.'):
@@ -541,7 +550,7 @@ globalThis.createMouseHomeAccess=({N,model:m,selected,layout})=>{
  });
  toggle.addEventListener('click',()=>{
   expanded=!expanded;render();
-  if(expanded&&view&&!started())void request('state');
+  if(expanded&&view&&!started()&&!chooser())void request('state');
  });
  for(const radio of radios)radio.addEventListener('change',()=>{
   if(started()||busy||!radio.checked)return;
@@ -633,5 +642,13 @@ globalThis.createMouseHomeAccess=({N,model:m,selected,layout})=>{
  confirm.addEventListener('click',pair);
  setup.addEventListener('click',()=>{if(!setup.disabled&&!setup.hidden)void request('setup',{locale:m.locale});});
  globalThis.MouseLocale?.onChange?.(()=>{if(view){rebuildPicker();render();}});
- return{sync};
+ function reveal(){
+  sync();
+  if(!view||panel.hidden)return false;
+  if(!api||!granted())expanded=true;
+  render();options.scrollTop=0;
+  if(!api)toggle.focus?.({preventScroll:true});
+  return true;
+ }
+ return{sync,reveal};
 };
