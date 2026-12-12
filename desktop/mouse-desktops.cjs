@@ -334,7 +334,7 @@ async function install({browser,store,ipcMain,trusted,win,powerMonitor,screen,pl
   if(disposed||browser.disposed||win.isDestroyed?.()||win.isVisible?.()===false||previews.locked||canCreateRoomWindow()!==true)throw Error('Создание окна сейчас недоступно');
   if(from!==bank.active||context!==roomContext)throw Error('Комната уже изменилась. Откройте её предпросмотр снова.');
  }
- async function openRoomSlot(event,args){
+ async function openRoomSlot(event,args,home){
   if(typeof args.desk!=='string'||typeof args.from!=='string'||typeof args.key!=='string'||!/^[a-f0-9]{64}$/.test(args.key)||!Number.isInteger(args.position)||args.position<0||args.position>=L.LIMIT)throw Error('Некорректное место окна');
   const context=roomContext;roomCreationAvailable(event,args.from,context);
   const tabs=rawLiveState().tabs,d=bank.items.find(item=>item.id===args.desk);
@@ -343,7 +343,16 @@ async function install({browser,store,ipcMain,trusted,win,powerMonitor,screen,pl
   // The regular Home preview refresh already flushes current-room preferences.
   if(args.preferences){validatePreferences(args.preferences);const p=layout(args.preferences);if(args.preferences.desktopId!==bank.active||!sameLayout(p,bank.current().layout)||JSON.stringify(L.pins(p))!==JSON.stringify(L.pins(bank.current().layout)))throw Error('Раскладка комнаты уже изменилась. Откройте её предпросмотр снова.');}
   const next=clone(d.layout),panes=L.leaves(next.tree),pins=L.pins(next);let pane=panes[args.position];
-  if(pane){
+  if(home){
+   home.check();
+   if(home.outside)pane='';
+   else{
+    const at=home.placement;
+    if(!at||(!at.edge&&next.slots[at.pane]))throw Error('Место окна уже занято');
+    const placed=L.place(next,randomUUID(),at.pane,at.edge);
+    next.tree=placed.tree;pane=placed.active;
+   }
+  }else if(pane){
    if(next.slots[pane])throw Error('Это окно уже занято');
    if(Object.hasOwn(pins,pane))throw Error('Сначала открепите пустое окно');
   }else{
@@ -353,21 +362,22 @@ async function install({browser,store,ipcMain,trusted,win,powerMonitor,screen,pl
    next.tree=L.validate(split.tree);pane=split.id;
   }
   L.assertPins(d.layout,next);
-  // The blank-page service registers its ID synchronously, before awaiting its
+  // The new page registers its ID synchronously, before awaiting its
   // save or emitting state. Place that same ID in the selected room in this hook.
   // Desktop mutations share serial(); ordinary concurrent opens/closes remain
   // live and are retained if this one blank-page transaction has to roll back.
   const before=bank.items.map(item=>({id:item.id,layout:clone(item.layout),history:clone(item.history),members:JSON.stringify(roomMembers(item.id,tabs,bank.members))})),groups=new Map([...bank.historyGroups].map(([id,value])=>[id,clone(value)]));
-  const transaction={id:'',assign(id){if(this.id||tabs.some(tab=>tab.id===id))throw Error('Новое окно уже изменилось');this.id=id;pendingRoomTab=id;next.slots[pane]=id;next.active=pane;next.tabOrder=[...new Set([...next.tabOrder,id])];bank.setLayout(d,next,{reason:'room-window'});}};
+  const transaction={id:'',assign(id){if(this.id||tabs.some(tab=>tab.id===id))throw Error('Новое окно уже изменилось');this.id=id;pendingRoomTab=id;if(pane){next.slots[pane]=id;next.active=pane;}next.tabOrder=[...new Set([...next.tabOrder,id])];bank.setLayout(d,next,{reason:'room-window'});}};
+  const attached=()=>bank.members[transaction.id]===d.id&&(pane?d.layout.slots[pane]===transaction.id:!Object.values(d.layout.slots).includes(transaction.id));
   try{
    let opening;creationDesk=d.id;roomCreation=transaction;
-   try{opening=oldCommand('open',{url:'mouse://start',lane:'main'});}finally{roomCreation=null;creationDesk='';}
+   try{opening=oldCommand('open',{url:home?.url||'mouse://start',lane:'main'});}finally{roomCreation=null;creationDesk='';}
    const opened=await opening;roomCreationAvailable(event,args.from,context);
-   if(!transaction.id||opened?.id!==transaction.id||bank.members[transaction.id]!==d.id||d.layout.slots[pane]!==transaction.id)throw Error('Новое окно уже изменилось');
+   if(!transaction.id||opened?.id!==transaction.id||!attached())throw Error('Новое окно уже изменилось');
    const live=rawLiveState().tabs.find(tab=>tab.id===transaction.id);
-   if(!live?.internal||live.url!=='mouse://start'||live.lane==='side')throw Error('Новое окно уже изменилось');
+   if(!live||live.lane==='side'||(home?live.internal:!live.internal||live.url!=='mouse://start'))throw Error('Новое окно уже изменилось');
    await oldSave();await persist();roomCreationAvailable(event,args.from,context);
-   if(!rawLiveState().tabs.some(tab=>tab.id===transaction.id)||bank.members[transaction.id]!==d.id||d.layout.slots[pane]!==transaction.id)throw Error('Новое окно уже изменилось');
+   if(!rawLiveState().tabs.some(tab=>tab.id===transaction.id)||!attached())throw Error('Новое окно уже изменилось');
    browser.emit();return{state:state(),preferences:bank.preferences(),previews:previews.snapshot(),created:{id:transaction.id,desk:d.id,pane,position:args.position}};
   }catch(error){
    if(transaction.id){
@@ -401,6 +411,18 @@ async function install({browser,store,ipcMain,trusted,win,powerMonitor,screen,pl
  ipcMain.handle('mouse:desktops',async(event,action,args={})=>{
   trusted(event);if(disposed||browser.disposed)throw Error('Рабочее пространство закрыто');
   if(!args||typeof args!=='object'||JSON.stringify(args).length>120000)throw Error('Invalid desktop request');
+  // An AI request can only resume an approved, native operation. Neither URL,
+  // target ID nor side is taken from the shell or a web page.
+  let home;
+  if(action==='home-window'||action==='home-finished'){
+   const pending=browser.mouseDesktops?.homeWindow;
+   if(platform!=='darwin'||browser.privateMode!==false||!pending)throw Error('Управление недоступно');
+   if(action==='home-finished')return pending.finish(args.ticket,args.ok);
+   home=pending.take(args.ticket);
+   args={from:args.from,preferences:args.preferences,id:home.id,desk:home.desk,key:home.key,position:0};
+   action=home.op;
+   if(action==='home-focus')return serial(()=>{home.check();return{state:state(),preferences:bank.preferences()};});
+  }
   if(action==='state')return bank.describe(rawLiveState().tabs);
   if(action==='surfaces')return surfaces.capture(args);
   if(action==='surface-present')return surfaces.present(args);
@@ -416,12 +438,13 @@ async function install({browser,store,ipcMain,trusted,win,powerMonitor,screen,pl
    if(platform!=='darwin'||win.isDestroyed?.()||win.isVisible?.()===false)return{src:'',capturedAt:0,url:''};
    return previews.roomThumbnail(args.id,args.desk);
   }
-  if(action==='open-room-slot'){if(platform!=='darwin')throw Error('Unknown desktop action');return serial(()=>openRoomSlot(event,args));}
+  if(action==='open-room-slot'){if(platform!=='darwin')throw Error('Unknown desktop action');return serial(()=>openRoomSlot(event,args,home));}
   if(!['switch','add','rename','apply-mode','previews','remember-preview','move-tab','detach-preview','close-tab','pin-pane','history-state','undo','redo','restore-layout'].includes(action))throw Error('Unknown desktop action');
   // Validate a mode before accepting any accompanying preferences.
   const mode=action==='apply-mode'?Modes.get(args.mode):null;
   const run=async()=>{
    if(disposed||browser.disposed)throw Error('Рабочее пространство закрыто');
+   home?.check();
    if(args.from&&args.from!==bank.active)throw Error('Рабочий стол уже изменился');
    const tabs=rawLiveState().tabs;
    if(action==='history-state')return bank.historyState(bank.active,true);
@@ -460,7 +483,7 @@ async function install({browser,store,ipcMain,trusted,win,powerMonitor,screen,pl
      await persist();const result={state:state(),preferences:bank.preferences(),previews:previews.snapshot(),moved};browser.emit();return result;
     }
     bank.assertTabUnpinned(args.id);if(args.afterClosePreferences)L.assertPins(bank.current().layout,args.afterClosePreferences);
-    await browser.mouseBeforeDesktopChange?.();bank.assertTabUnpinned(args.id);const closed=await oldCommand('close',{id:args.id});
+    await browser.mouseBeforeDesktopChange?.();home?.check();bank.assertTabUnpinned(args.id);const closed=await oldCommand('close',{id:args.id});
     if(closed?.cancelled){await persist();return{state:state(),preferences:bank.preferences(),previews:previews.snapshot(),cancelled:true};}
     if(args.afterClosePreferences)bank.savePreferences(args.afterClosePreferences,args.history||{},rawLiveState().tabs);
     previews.drop(args.id);await persist();
@@ -481,7 +504,7 @@ async function install({browser,store,ipcMain,trusted,win,powerMonitor,screen,pl
    }
    const id=action==='add'?bank.add(rawLiveState().tabs):args.id;
    if(!bank.items.some(d=>d.id===id))throw Error('Рабочий стол не найден');
-   await browser.mouseBeforeDesktopChange?.();
+   await browser.mouseBeforeDesktopChange?.();home?.check();
    // Switching is a selection operation, not a thumbnail request. Nora owns
    // its captures; the ordinary live path never waits for capturePage or disk.
    oldLayout([]);

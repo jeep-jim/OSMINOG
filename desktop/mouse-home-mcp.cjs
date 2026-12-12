@@ -1,6 +1,6 @@
 'use strict';
 // Reading is the default. Control requires a separate opt-in at connection
-// time plus one trusted, local confirmation per individual user command.
+// time. Local approvals and the timer are enforced by the Mac shell.
 // No native tab, room, profile or device IDs leave the process.
 const {randomInt,randomBytes} = require('node:crypto');
 const {createReader} = require('./mouse-home-reader.cjs');
@@ -10,7 +10,7 @@ const roomLabel = name => name.replace(/^Стол (\d+)$/, 'Комната $1');
 const denied = () => failure('У этого разговора нет доступа. Для подключения используйте переключатель Mouse на Mac.');
 const codes = () => String(randomInt(1000000)).padStart(6,'0');
 const timeToPair = 5*60*1000;
-function grant({browser, options, valid, emit, now=Date.now, live=false, direct=false, approve}) {
+function grant({browser, options, valid, emit, now=Date.now, live=false, direct=false, approve, extras}) {
   if(direct&&!live)throw Error('Direct chat requires a live grant');
   let end = now()+timeToPair, phase='waiting', code='', binding='', attempts=0;
   const duration=live?Infinity:30*60*1000;
@@ -21,7 +21,7 @@ function grant({browser, options, valid, emit, now=Date.now, live=false, direct=
   const controlModule=canControl?require('./mouse-home-controls.cjs'):null;
   let commandSignal=null;
   const permitted=()=>usable()&&phase==='reading'&&!commandSignal?.aborted;
-  const controls=controlModule?.createControls({
+  const controls=controlModule?.createControls({extras,
     resolve:row=>permitted()&&reader.isCurrent(row)?browser.tabs.get(row.id)?.view?.webContents:null,
     approve:async details=>permitted()&&await approve(details,commandSignal)===true&&permitted()
   });

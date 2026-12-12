@@ -325,3 +325,37 @@ test('Mac website flow requires a user choice, a preview and a separate insertio
  f.hooks.changed({phase:'off',draft:true,clear:true});
  assert.equal(f.$('preview').value,'');assert.equal(f.$('snapshot-box').hidden,true);
 });
+
+test('71 keeps rights visible after pairing, no auto-grant, clear stop and time controls',async()=>{
+ const f=fixture({version:'6.0.71',api:true});await flush();
+ const $=f.$;
+ assert.equal($('rights').hidden,false);assert.equal($('control').checked,false);
+ $('rights').dispatch('click');await flush();
+ assert.match($('control-label').textContent,/Разрешить управление комнатами и окнами/);
+ $('control').checked=true;$('control').dispatch('change');
+ $('minutes').value='0';$('minutes').dispatch('input');assert.equal($('switch').disabled,true);
+ $('minutes').value='1';$('timed').checked=true;$('timed').dispatch('change');f.toggle();await flush();
+ assert.equal(f.calls.at(-1).args.minutes,1);assert.equal(f.calls.at(-1).args.mode,'timed');
+ f.hooks.changed({phase:'connected',control:true,aiId:'chat',mode:'timed',minutes:1,expiresAt:Date.now()+60000});
+ assert.equal($('stop').hidden,false);assert.equal($('clock').hidden,false);
+ $('stop').dispatch('click');await flush();assert.equal(f.calls.at(-1).action,'disable');
+ assert.equal($('control').checked,false);
+ $('mic').dispatch('click');assert.equal(f.calls.at(-1).action,'microphone');
+});
+test('71 dialogue asks for topic, peer and limits, independent from Home access',async()=>{
+ const f=fixture({version:'6.0.71',api:true,configured:false,url:'https://chat.deepseek.com/a/chat/s/fake',onCall:action=>{
+   if(action==='dialogue-list')return {windows:[{site:'chatgpt.com',title:'Team',key:'target'}]};
+   if(action==='dialogue-start')return {active:true};
+ }});
+ const $=f.$;await flush();
+ $('talk').dispatch('click');await flush();assert.equal($('begin').disabled,true);
+ $('span').value='1';$('limit').value='2';$('topic').value='Дизайн';$('topic').dispatch('input');
+ $('begin').dispatch('click');await flush();
+ assert.deepEqual(f.calls.at(-1),{action:'dialogue-start',args:{aiId:'chat',key:'target',locale:'ru',topic:'Дизайн',minutes:1,limit:2}});
+ f.hooks.changed({dialogue:true,active:true,aiId:'chat',sent:1,answers:0,expiresAt:Date.now()+50000});
+ assert.equal($('stop').hidden,false);$('stop').dispatch('click');
+ assert.equal(f.calls.at(-1).action,'dialogue-stop');
+ f.hooks.changed({dialogue:true,aiId:'chat',sent:1,answers:1,reason:'stop',elapsed:12000});
+ assert.equal($('stop').hidden,true);assert.match($('report').textContent,/12 с/);
+ assert.ok(f.calls.every(c=>c.action!=='enable'));
+});

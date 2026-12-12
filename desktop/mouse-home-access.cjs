@@ -50,10 +50,14 @@ function install({electron,win,browser,trusted,available,store,transport=listen,
   function safe(){
     return !disposed&&!locked&&available()&&!browser.privateMode&&!browser.disposed&&!win.isDestroyed()&&!win.webContents.isDestroyed();
   }
+  const dialogue=require('./mouse-home-dialogue.cjs').createDialogue({browser,win,electron,safe,emit,
+    side:id=>conversation(browser,id,true)});
   function state(){
     if(!active)return {phase:'off'};
     const {access,options,room,provider}=active;
-    return {...access.status(),aiId:options.aiId,ids:options.ids,scope:options.scope,room,
+    const status=access.status();
+    if(['connected','reading'].includes(status.phase))active.lease.start();
+    return {...status,...active.lease.state(),aiId:options.aiId,ids:options.ids,scope:options.scope,room,
       roomId:active.source.room,control:options.control,...(provider?{api:true,provider}:{})};
   }
   function emit(data=state()){
@@ -63,7 +67,7 @@ function install({electron,win,browser,trusted,available,store,transport=listen,
     const old=active;
     if(!old)return state();
     active=null;
-    old.access.stop();
+    old.lease.stop();old.access.stop();
     old.abort.abort();
     clearInterval(old.watch);
     for(const [event,fn] of old.events)old.source.wc.removeListener(event,fn);
@@ -74,7 +78,7 @@ function install({electron,win,browser,trusted,available,store,transport=listen,
     return next;
   }
   function cancel(){
-    off();
+    dialogue.clear();off();
     if(webAvailable)emit({draft:true,phase:'off',clear:true});
     if(setup&&!setup.isDestroyed())setup.destroy();
     setup=null;
@@ -112,15 +116,25 @@ function install({electron,win,browser,trusted,available,store,transport=listen,
     if(!source)return {phase:'error',error:t('Дождитесь загрузки беседы ChatGPT в окне ИИ.','Wait for the conversation to load in the AI panel.')};
     const item={source,draft,options:{aiId,scope,ids:scope==='selected'?ids:[],control:options.control===true},room:browser.mouseDesktops.bank.current().name,
       provider:api?options.provider:'',abort:new AbortController(),events:[],t};
+    try{
+      item.lease=require('./mouse-home-session.cjs').createSession({control:item.options.control,mode:draft?'each':options.mode,
+        minutes:draft?10:options.minutes});
+    }catch{return {phase:'error',api,draft,error:t('Укажите от 1 до 60 минут.','Choose 1 to 60 minutes.')};}
     const valid=()=>{
-      if(active!==item||!safe())return false;
+      if(active!==item||!safe()||!item.lease.valid())return false;
       const current=conversation(browser,aiId,api,draft);
       return !!current&&current.tab===source.tab&&current.wc===source.wc&&current.frame===source.frame&&
         current.path===source.path&&(current.room===source.room||browser.mouseDesktops.bank.followPanel===true);
     };
     async function approve({site,title,action,target,value},signal){
       if(!valid()||!item.options.control||!electron.dialog||signal?.aborted)return false;
+      if(item.lease.allows(action))return true;
       const labels={
+        open_adjacent:t('Открыть рядом','Open alongside'),open_room:t('Открыть в комнате','Open in room'),
+        switch_room:t('Сменить комнату','Switch room'),focus_window:t('Показать окно','Focus window'),
+        close_window:t('Закрыть окно','Close window'),copy:t('Заменить текст в буфере Mac','Replace Mac clipboard text'),
+        draw:t('Передать штрих редактору','Draw on canvas'),download:t('Скачать файл','Download file'),
+        send:t('Отправить сообщение','Send message'),search:t('Искать в Google','Search Google'),
         click:t('Нажать','Click'),type:t('Ввести текст','Enter text'),scroll:t('Прокрутить','Scroll'),
         navigate:t('Открыть адрес','Open URL'),back:t('Назад','Back'),forward:t('Вперёд','Forward'),reload:t('Обновить','Reload')
       };
@@ -140,7 +154,9 @@ function install({electron,win,browser,trusted,available,store,transport=listen,
     active=item;
     // This service is installed only by the Mac shell. The live policy is
     // native, never a capability supplied by a website or an incoming job.
-    try{item.access=draft?require('./mouse-home-web.cjs').createWeb({browser,source,options:item.options,valid,approve,t}):grant({browser,options:item.options,valid,emit,live:true,direct:api,approve});}
+    try{
+      const extras=item.options.control?require('./mouse-home-extras.cjs').createExtras({browser,win,electron,scope,lease:item.lease,signal:item.abort.signal}):null;
+      item.access=draft?require('./mouse-home-web.cjs').createWeb({browser,source,options:item.options,valid,approve,t,extras}):grant({browser,options:item.options,valid,emit,live:true,direct:api,approve,extras});}
     catch{
       active=null;
       return {phase:'error',api,draft,error:t('Нет доступных окон. Откройте страницу или обновите выбор.','No eligible windows. Open a page or refresh your selection.')};
@@ -168,6 +184,7 @@ function install({electron,win,browser,trusted,available,store,transport=listen,
     let ticks=0;
     item.watch=setInterval(()=>{
       if(active!==item)return;
+      if(!item.lease.valid()){off(t('Время управления истекло. Доступ закрыт.','Control time expired. Access closed.'));return;}
       if(!item.access.usable()){off();return;}
       if(++ticks%2===0){
         try{item.access.refresh();}catch{off();}
@@ -200,8 +217,16 @@ function install({electron,win,browser,trusted,available,store,transport=listen,
   function request(event,action,options={}){
     trusted(event);
     if(action==='available')return initialized.then(()=>({configured:safe()&&configured(),...(apiAvailable?{api:safe()}:{})}));
-    if(!(webAvailable&&['draft-list','draft-prepare','draft-insert','draft-act','draft-stop'].includes(action))&&!configured()&&!(apiAvailable&&['state','enableAPI','askAPI','disable'].includes(action)))return {phase:'off'};
     if(!safe()){cancel();return {phase:'off'};}
+    if(action==='microphone')return browser.mouseMicrophone?.settings();
+    if(webAvailable&&['dialogue-list','dialogue-start','dialogue-stop'].includes(action)){
+      if(action==='dialogue-stop')return dialogue.stop();
+      if(active||!options||typeof options.aiId!=='string'||JSON.stringify(options).length>5000)return {reason:'active'};
+      return action==='dialogue-list'?dialogue.list(options.aiId):dialogue.start(options);
+    }
+    if(dialogue.running()&&!['state','disable'].includes(action))return {phase:'off',error:'Остановите диалог ИИ.'};
+    if(action==='disable')dialogue.clear();
+    if(!(webAvailable&&['draft-list','draft-prepare','draft-insert','draft-act','draft-stop'].includes(action))&&!configured()&&!(apiAvailable&&['state','enableAPI','askAPI','disable'].includes(action)))return {phase:'off'};
     if(!options||typeof options!=='object'||Array.isArray(options)||JSON.stringify(options).length>(action==='askAPI'?50000:8192))throw Error('Invalid request');
     if(active&&!active.access.usable())off();
     if(webAvailable&&action.startsWith('draft-')){

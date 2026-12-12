@@ -15,7 +15,7 @@ function checkFixture(app, win, file) {
   assert.equal(process.platform, 'darwin');
   assert.equal(process.arch, 'arm64');
   assert.equal(app.isPackaged, true);
-  assert.ok(['6.0.68','6.0.69','6.0.70'].includes(app.getVersion()));
+  assert.ok(['6.0.68','6.0.69','6.0.70','6.0.71'].includes(app.getVersion()));
   const profile = process.env.MOUSE_TEST_PROFILE;
   assert.ok(path.isAbsolute(profile));
   assert.equal(path.dirname(profile), path.resolve(process.env.RUNNER_TEMP));

@@ -171,7 +171,7 @@ const SCRIPT='('+pageControls.toString()+')';
 async function invoke(wc, data) {
   let timeout;
   try {
-    const payload=JSON.stringify({...data,until:Date.now()+2500}).replace(/</g,'\\u003c')
+    const payload=JSON.stringify({...data,until:Math.min(Date.now()+2500,data.until??Infinity)}).replace(/</g,'\\u003c')
       .replace(/\u2028/g,'\\u2028').replace(/\u2029/g,'\\u2029');
     const result=await Promise.race([
       wc.executeJavaScriptInIsolatedWorld(WORLD,[{code:SCRIPT+'('+payload+')'}],false),
@@ -193,7 +193,7 @@ function destination(wc,action,value) {
   return null;
 }
 
-function createControls({resolve,approve}) {
+function createControls({resolve,approve,extras}) {
   if (typeof resolve!=='function' || typeof approve!=='function') reject(DENIED);
   const sessions=new WeakMap();
   let sequence=0,busy=false;
@@ -234,6 +234,11 @@ function createControls({resolve,approve}) {
         session.targets.set(name,{index,kind,description});
         lines.push(name+' · '+kind+' · '+description);
       }
+      for (const extra of extras?.list(row,wc)||[]){
+        const name='c'+(++sequence);
+        session.targets.set(name,{...extra,index:-1,extra:true});
+        lines.push(name+' · '+extra.kind+' · '+extra.description);
+      }
       session.ready=true;
       return lines.join('\n') || 'Нет доступных кнопок или полей на экране.';
     });
@@ -254,19 +259,32 @@ function createControls({resolve,approve}) {
         value=value||target;
         if (!['up','down'].includes(value)) reject(DENIED);
       } else if (target || (action!=='navigate' && value)) reject(DENIED);
+      const extra=item?.extra===true;
+      if(extra){
+        value=extras.prepare(wc,item,value,safeURL);
+        if(typeof value!=='string')reject(DENIED);
+      }
       const dest=destination(wc,action,value);
       if (dest==='') reject(DENIED);
-      const op={action,token:session.token,index:item?.index??-1};
+      const op={action,token:session.token,index:item?.index??-1,until:extras?.deadline()};
       if (await invoke(wc,{...op,command:'check'})!==true) reject(UNAVAILABLE);
       current(row,session);
       session.ready=false;
-      const allowed=await approve({site:row.site,title:clean(row.title,140),action,
+      const allowed=await approve({site:row.site,title:clean(row.title,140),action:extra?item.action:action,
         target:item?.description||NAMES[action],value:dest||value});
       if (allowed!==true) reject(CANCELLED);
       current(row,session);
       if (await invoke(wc,{...op,command:'check'})!==true) reject(UNAVAILABLE);
       current(row,session);
       if (destination(wc,action,value)!==dest) reject(UNAVAILABLE);
+      if(extra){
+        const valid=()=>{try{return current(row,session)===wc;}catch{return false;}};
+        try{
+          const result=await extras.perform(row,wc,{action:item.action,target:item.target,value},valid);
+          extras.record();
+          return result;
+        }finally{sessions.delete(wc);}
+      }
       sessions.delete(wc);
       if (action==='navigate') {
         void wc.loadURL(dest).catch(()=>{});
@@ -274,6 +292,8 @@ function createControls({resolve,approve}) {
       else if (action==='forward') wc.navigationHistory.goForward();
       else if (action==='reload') wc.reload();
       else if (await invoke(wc,{...op,command:'run',value})!==true) reject(FAILED);
+      if(action==='type')extras?.typed(wc,value);
+      extras?.record();
       return 'Команда передана странице. Проверьте результат в окне или запросите его заново.';
     });
   }

@@ -382,7 +382,7 @@
  $('#update-install').onclick=()=>safe(async()=>renderUpdate(await N.update('install')));
  $('#update-check').onclick=()=>safe(async()=>renderUpdate(await N.update('check')));$('#update-download').onclick=()=>safe(async()=>renderUpdate(await N.update('download')));$('#update-open').onclick=()=>safe(async()=>renderUpdate(await N.update('open')));N.onUpdate(renderUpdate);
  const globalCaptureSettings=createMouseGlobalCaptureSettings({N,status:setStatus});
- async function switchDesktop(id,add=false,{keepNora=false,keepDrag=false}={}){
+ async function switchDesktop(id,add=false,{keepNora=false,keepDrag=false,homeTicket=''}={}){
 
   while(m.switching)await deskSwitch;if(!add&&id===m.desktopId)return;roomTabsUI?.close();
   const keepOpen=keepNora&&desktopUI?.isOpen===true,oldFocusPane=m.focusPane,oldFocusAI=m.focusAI;
@@ -394,7 +394,7 @@
    if(!keepOpen&&(m.focusPane||m.focusAI)){restorePane();await N.window('pane-restore');}
    const order=m.state.desktops?.items||[],direction=add?1:(order.findIndex(d=>d.id===id)>=order.findIndex(d=>d.id===m.desktopId)?1:-1);
    await MouseDesktopSlide.run({N,workspace:$('#workspace'),model:m,layout:layoutNow,direction,lease,change:async()=>{
-   globalThis.MouseDesktopSlide?.trace?.('switch.select');const result=await N.desktops(add?'add':'switch',{id,from:m.desktopId,preferences:prefs()});globalThis.MouseDesktopSlide?.trace?.('switch.selected');
+   globalThis.MouseDesktopSlide?.trace?.('switch.select');const result=await N.desktops(homeTicket?'home-window':add?'add':'switch',{id,from:m.desktopId,preferences:prefs(),...(homeTicket?{ticket:homeTicket}:{})});globalThis.MouseDesktopSlide?.trace?.('switch.selected');
    const p=result.preferences;if(!stateReceiver.accept(result.state,p.desktopId))return;m.desktopId=p.desktopId;m.viewRequest=(m.viewRequest||0)+1;m.classicTabId='';m.mode=p.mode||'';m.presetTabs=p.presetTabs||{};m.tree=L.validate(p.tree);m.slots=p.slots||{};m.pinnedPanes=L.pins(p);m.active=p.active;m.tabOrder=p.tabOrder||[];m.aiOpen=p.aiOpen===true;m.aiWidth=p.aiWidth||360;m.aiPreviewRatio=L.previewRatio(p.aiPreviewRatio);m.aiId=p.aiId||'';m.aiSessions=p.aiSessions||{};
    // A background swipe keeps the native window and sidebar geometry stable.
    // Keep fullscreen ownership represented in the UI until its normal exit.
@@ -491,7 +491,33 @@
  }
  contextUI=createMouseContextMenu({N,model:m,L,openAdjacent,returnToGrid,showClassic,togglePaneFullscreen,show:(dialog,options)=>overlays.show(dialog,options),flush:()=>globalThis.MouseFlush?.(),activate:activateDesktopTab,setActive,changeLayout,split,pinPane,restoreFocused:async()=>{if(m.focusPane||m.focusAI){restorePane();await N.window('pane-restore');}},status:setStatus});
  chromeControls=createMouseChromeControls({model:m,tab});chromeControls.fullscreen(nativeFullscreen);
- N.onActivateTab?.(value=>safe(async()=>{if(!m.ready||m.switching||value.desk!==m.desktopId)return;const request=m.viewRequest=(m.viewRequest||0)+1,next=await N.browser('state');if(request===m.viewRequest&&stateReceiver.refresh(next,value.desk)&&tab(value.id))await showClassic(value.id);}));
+ async function applyHomeWindow({ticket,from,desk,switchTo,focus}){
+  let ok=false;
+  const ready=()=>m.ready&&!m.privateMode&&!m.switching&&!m.drag&&m.desktopId===from;
+  try{
+   if(!ready())return;
+   await globalThis.MouseFlush();if(!ready())return;
+   if(switchTo){
+    await switchDesktop(desk,false,{homeTicket:ticket});
+    if(m.desktopId!==desk)return;
+   }else{
+    const result=await mutateDesktopTabs('home-window',{ticket});
+    if(!result||result.cancelled||!ready())return;
+    const created=result.created;
+    if(created&&created.desk===m.desktopId){
+     if(!tab(created.id))return;
+     if(created.pane){
+      if(m.slots[created.pane]!==created.id)return;
+      if(m.focusPane||m.focusAI){restorePane();await N.window('pane-restore');}
+      if(m.classicTabId)await returnToGrid();
+     }else if(!await showClassic(created.id,{remember:false}))return;
+    }
+   }
+   if(focus&&(!tab(focus)||!await showClassic(focus,{remember:false})))return;
+   requestLayout();ok=true;
+  }finally{await N.desktops('home-finished',{ticket,ok});}
+ }
+ N.onActivateTab?.(value=>safe(async()=>{if(value.homeWindow&&N.platform==='darwin')return applyHomeWindow(value.homeWindow);if(!m.ready||m.switching||value.desk!==m.desktopId)return;const request=m.viewRequest=(m.viewRequest||0)+1,next=await N.browser('state');if(request===m.viewRequest&&stateReceiver.refresh(next,value.desk)&&tab(value.id))await showClassic(value.id);}));
  function receiveState(state){
   globalThis.MouseDesktopSlide?.trace?.('state.begin');try{
   if(!m.ready){globalThis.MouseDesktopSlide?.trace?.('state.queue');stateReceiver.queue(state);return}if(m.switching||state.desktopId&&m.desktopId!==state.desktopId||!stateReceiver.canAccept(state)){globalThis.MouseDesktopSlide?.trace?.('state.reject');return;}

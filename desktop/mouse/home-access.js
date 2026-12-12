@@ -21,6 +21,26 @@ globalThis.createMouseHomeAccess=({N,model:m,selected,layout})=>{
     <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 6 5 5 5-5"/></svg>
    </button>
   </div>
+  <div id="home-access-quick" hidden>
+   <button id="home-access-rights" type="button"></button>
+   <button id="home-access-talk" type="button"></button>
+   <button id="home-access-mic" type="button"></button>
+   <span id="home-access-clock" hidden></span>
+   <button type="button" id="home-access-stop" hidden></button>
+  </div>
+  <div id="home-access-relay" hidden>
+   <p id="home-access-partner"></p>
+   <select id="home-access-peer"></select>
+   <input type="text" id="home-access-topic" maxlength="400" autocomplete="off">
+   <div class="home-age">
+    <label><span id="home-access-dur"></span><input id="home-access-span" type="number" min="1" max="60" step="1" value="1"></label>
+    <label><span id="home-access-qty"></span><input id="home-access-limit" type="number" min="1" max="30" step="1" value="4"></label>
+   </div>
+   <div id="home-access-speeds"></div>
+   <p id="home-access-rules"></p>
+   <button id="home-access-begin" type="button" class="primary"></button>
+  </div>
+  <p id="home-access-report" hidden role="status"></p>
   <div id="home-access-options" hidden>
    <div id="home-access-api-config" hidden>
     <p id="home-access-billing"></p>
@@ -37,6 +57,10 @@ globalThis.createMouseHomeAccess=({N,model:m,selected,layout})=>{
    </fieldset>
    <div id="home-access-windows" hidden></div>
    <label id="home-access-control-choice"><input id="home-access-control" type="checkbox" autocomplete="off"><span id="home-access-control-label"></span></label>
+   <div id="home-access-lease" hidden>
+    <label><span id="home-access-duration"></span><input id="home-access-minutes" type="number" min="1" max="60" step="1" value="5"></label>
+    <label><input type="checkbox" id="home-access-timed" autocomplete="off"><span id="home-access-routine"></span></label>
+   </div>
    <p id="home-access-note"><span id="home-access-help"></span><strong id="home-access-command" hidden></strong></p>
    <div id="home-access-pair" hidden>
     <input type="text" id="home-access-code" inputmode="numeric" autocomplete="off" spellcheck="false" maxlength="6" placeholder="000000" aria-describedby="home-access-note home-access-disclosure">
@@ -79,6 +103,9 @@ globalThis.createMouseHomeAccess=({N,model:m,selected,layout})=>{
  const providers=new Map([['openai','OpenAI'],['claude','Claude'],['gemini','Gemini'],['deepseek','DeepSeek'],['alice','Алиса']]);
  const origins=new Map([['https://chatgpt.com','openai'],['https://claude.ai','claude'],['https://gemini.google.com','gemini'],
   ['https://chat.deepseek.com','deepseek'],['https://alice.yandex.ru','alice'],['https://alisa.yandex.ru','alice']]);
+ const actions=N.version==='6.0.71';
+ let relay=null,editTalk=false,starting=false,pickerRevision=0,clockTimer;
+ const peer=$('peer'),topic=$('topic'),minutes=$('minutes'),timed=$('timed');
  const providerName=id=>id==='alice'?t('Алиса · Yandex Cloud','Alice · Yandex Cloud'):providers.get(id);
  const choices=new Map();
  for(const id of providers.keys()){
@@ -96,7 +123,7 @@ globalThis.createMouseHomeAccess=({N,model:m,selected,layout})=>{
   allow=$('allow'),preview=$('preview'),result=$('result'),box=$('snapshot-box'),openSnapshot=$('snapshot-toggle');
  let handoff=null,revision=0,working=false;
  function snapshotUI(){
-  const enabled=!!view?.receiver&&!api&&!started()&&!busy;
+  const enabled=!!view?.receiver&&!api&&!started()&&!busy&&!editTalk&&!relay?.active&&!starting;
   snap.hidden=!enabled||view.web&&!expanded&&!handoff;
   if(!enabled)return;
   openSnapshot.textContent=handoff?t('Закрыть снимок','Close snapshot'):t('Показать окно в этом чате','Share a window in this chat');
@@ -180,13 +207,13 @@ globalThis.createMouseHomeAccess=({N,model:m,selected,layout})=>{
   if(tab.lane!=='side'||tab.previewOf||tab.id!==m.aiId||tab.privateMode||tab.internal)return null;
   let url;try{url=new URL(tab.url);}catch{return null;}
   const preferred=origins.get(url.origin),showWeb=web&&preferred==='openai';
-  const receiver=N.version==='6.0.70'&&canAPI&&url.href.length<=2048?url.href:'';
+  const receiver=['6.0.70','6.0.71'].includes(N.version)&&canAPI&&url.href.length<=2048?url.href:'';
   if(url.protocol!=='https:'||!receiver&&(!preferred||!showWeb&&!canAPI)||url.username||url.password)return null;
   const chat=showWeb&&/^\/(?:g\/[^/]+\/)?c\/[\w-]+\/?$/.test(url.pathname);
   return{desk:m.desktopId,key:[base,tab.id,url.origin,url.pathname].join('|'),aiId:tab.id,chat,web:showWeb,canAPI:canAPI&&!!preferred,preferred,receiver};
  }
  function clearLocal(){
-  ++turn;asking=false;replyError='';control.checked=false;
+  ++turn;asking=false;replyError='';control.checked=false;timed.checked=false;minutes.value='5';
   secret.value=folder.value=model.value=draftText.value=code.value='';
   provider.value=view?.preferred||'openai';
   log.replaceChildren();$('api-state').textContent='';
@@ -201,7 +228,7 @@ globalThis.createMouseHomeAccess=({N,model:m,selected,layout})=>{
    (provider.value!=='alice'||/^[a-zA-Z0-9_-]{3,128}$/.test(folder.value.trim()));
  }
  function syncButtons(){
-  connect.disabled=!api||!!busy||started()||scope==='selected'&&!chosen.size||!apiFieldsValid();
+  connect.disabled=!validTime()||!api||!!busy||started()||scope==='selected'&&!chosen.size||!apiFieldsValid();
   send.disabled=!api||!granted()||!!busy||asking||!draftText.value.trim()||draftText.value.length>8000;
  }
  function renderAPI(open,live){
@@ -209,7 +236,7 @@ globalThis.createMouseHomeAccess=({N,model:m,selected,layout})=>{
   const name=providerName(provider.value);
   panel.dataset.api=String(api);
   $('api-nav').hidden=!api;
-  $('api-open').hidden=!view.canAPI||api||live||view.web&&!expanded;
+  $('api-open').hidden=editTalk||relay?.active===true||starting||!view.canAPI||api||live||view.web&&!expanded;
   $('api-open').disabled=!!busy;
   $('api-open').textContent=t('Чат через API','API chat');
   $('api-back').textContent=open?t('← Отключить','← Disconnect'):t('← Назад','← Back');
@@ -233,7 +260,7 @@ globalThis.createMouseHomeAccess=({N,model:m,selected,layout})=>{
   send.setAttribute('aria-label',t('Отправить','Send'));
   send.title=t('Отправить · Enter','Send · Enter');
   $('api-state').textContent=!api||!open?'':asking?t('Ждём ответ…','Waiting for a reply…'):replyError||
-   (control.checked?t('Каждое действие требует подтверждения.','Each action requires your approval.'):t('Только чтение','Read only'));
+   (control.checked&&timed.checked?t('Навигация и прокрутка по таймеру','Timed navigation and scrolling'):control.checked?t('Каждое действие требует подтверждения.','Each action requires your approval.'):t('Только чтение','Read only'));
   syncButtons();
  }
  function rebuildPicker(){
@@ -259,13 +286,73 @@ globalThis.createMouseHomeAccess=({N,model:m,selected,layout})=>{
   }
   if(!windows.length)picker.textContent=t('Нет доступных окон','No available windows');
  }
+ function clock(){
+  const end=relay?.active?relay.expiresAt:state.expiresAt;
+  const left=end?Math.max(0,Math.ceil((end-Date.now())/1000)):0;
+  const el=$('clock');
+  el.hidden=!end;
+  el.textContent=end?Math.floor(left/60)+':'+String(left%60).padStart(2,'0'):'';
+  if(end&&!clockTimer&&globalThis.setInterval)clockTimer=setInterval(clock,500);
+  if(!end&&clockTimer){clearInterval(clockTimer);clockTimer=null;}
+ }
+ const isLimit=(field,max)=>Number.isInteger(+field.value)&&+field.value>=1&&+field.value<=max;
+ const validTime=()=>!actions||!control.checked||isLimit(minutes,60);
+ function resetRelay(){
+  ++pickerRevision;relay=null;editTalk=starting=false;topic.value='';peer.replaceChildren();$('report').textContent='';
+  if(clockTimer){clearInterval(clockTimer);clockTimer=null;}
+ }
+ function showReport(data){
+  const why={
+   changed:t('Окно изменилось или вы начали ввод.','Window changed or typing detected.'),
+   time:t('Время вышло.','Time is up.'),limit:t('Лимит достигнут.','Limit reached.'),
+   stop:t('Диалог остановлен.','Dialogue stopped.'),repeat:t('Ответ повторился.','Repeated answer.'),
+   timeout:t('Ответ не закончен.','Reply incomplete.'),unsafe:t('Длинный или чувствительный ответ не передан.','Long or sensitive reply withheld.'),
+   uncertain:t('Отправка не подтверждена. Проверьте чат. Повтора не будет.','Send unconfirmed. Check chat. No retry.'),
+   editor:t('Проверьте поле ввода, вложения и черновик в обоих чатах.','Check editors, attachments and drafts in both chats.'),
+   active:t('Отключите доступ к Дому и закройте снимок.','Disconnect Home access and close the snapshot.'),
+   invalid:t('Обновите выбор чатов, проверьте тему и лимиты.','Refresh chats, topic and limits.')
+  };
+  const label=data.active?t('Диалог ИИ','AI dialogue'):why[data.reason]||why.changed;
+  $('report').textContent=label+(data.sent!=null?' · '+data.sent+t(' отправлено · ',' sent · ')+data.answers+t(' ответов',' replies')+
+    (data.elapsed!=null?' · '+Math.round(data.elapsed/1000)+t(' с',' s'):''):'');
+ }
+ function buttons(){
+  $('begin').disabled=starting||!peer.value||!topic.value.trim()||!isLimit($('span'),60)||!isLimit($('limit'),30);
+ }
+ function toolsUI(live){
+  const running=relay?.active===true,chat=!!view.aiId&&!!view.preferred,stop=running||!!state.expiresAt;
+  $('quick').hidden=!actions||(!view.aiId&&!api);
+  if(!actions)return;
+  if(running||starting||editTalk)$('head').hidden=true;
+  $('rights').hidden=!!api||!view.chat||stop||starting||editTalk||!!handoff;
+  $('rights').disabled=!!busy;
+  $('rights').textContent=live?t('Отключить и настроить','Disconnect and edit'):t('Управление','Control');
+  $('talk').hidden=!chat||api||running||live||!!handoff;
+  $('talk').disabled=starting||!!busy;
+  $('talk').textContent=editTalk?t('← Назад','← Back'):t('Диалог ИИ','AI dialogue');
+  $('mic').hidden=running||starting||api&&!live;
+  $('mic').textContent=t('Микрофон…','Microphone…');
+  $('stop').hidden=!stop;$('stop').textContent=t('Стоп','Stop');
+  $('relay').hidden=!editTalk||running;
+  $('report').hidden=!$('report').textContent||live;
+  $('duration').textContent=t('Время управления, мин (1–60)','Control time, min (1–60)');
+  $('routine').textContent=t('Прокрутка и навигация без повторных вопросов','Scroll and navigate without repeated prompts');
+  $('lease').hidden=live||!control.checked;
+  $('peer').setAttribute('aria-label',t('Собеседник','Other chat'));
+  $('topic').placeholder=t('О чём поговорить?','What should they discuss?');
+  $('topic').setAttribute('aria-label',$('topic').placeholder);
+  $('dur').textContent=t('Минуты','Minutes');$('qty').textContent=t('Отправки','Sends');
+  $('rules').textContent=t('Сначала получит тему выбранный чат, затем ответы по очереди пойдут в оба чата от вашего имени. До 60 минут и 30 отправок. Доступ к Дому не нужен.','The selected chat goes first. Mouse relays replies to both chats from your accounts. Up to 60 minutes and 30 sends. No Home access needed.');
+  $('begin').textContent=starting?t('Ожидание…','Waiting…'):t('Проверить и начать','Review and start');
+  buttons();clock();
+ }
  function render(){
   if(!view)return;
   const enabling=busy==='enable',live=started()||enabling,open=granted(),pairing=state.phase==='confirm',startPage=!view.aiId&&!api;
   const web=!api&&view.web;
   const showHead=web||api&&open;
   $('head').hidden=!showHead;
-  renderAPI(open,live);snapshotUI();
+  renderAPI(open,live);snapshotUI();toolsUI(live);
   const local=m.state.desktops?.items?.find(room=>room.id===m.desktopId);
   const name=roomName(live&&state.roomId||m.desktopId,live&&state.room||local?.name);
   const title=t('Показать мой Дом ИИ','Show my Home to AI');
@@ -288,7 +375,7 @@ globalThis.createMouseHomeAccess=({N,model:m,selected,layout})=>{
   const counted=live&&Number.isInteger(state.count)&&Number.isInteger(state.total);
   const fraction=counted?state.count+t(' из ',' of ')+state.total:'';
   const available=counted?t('Доступно окон — ','Available windows — ')+fraction:'';
-  $('status').textContent=label;
+  $('status').textContent=actions&&open?(control.checked?t('Управление','Control'):t('Только чтение','Read only')):label;
   $('target').textContent=open?' · '+target:'';
   $('count').hidden=!open||!counted;
   $('count').textContent=open?fraction:'';
@@ -296,8 +383,8 @@ globalThis.createMouseHomeAccess=({N,model:m,selected,layout})=>{
   toggle.title=open?[label,target,available].filter(Boolean).join(' · '):label;
   toggle.setAttribute('aria-label',toggle.title);
   switcher.setAttribute('aria-label',title);switcher.checked=live;
-  switcher.disabled=!showHead||busy==='disable'||(!live&&(!view.chat||!!busy||scope==='selected'&&!chosen.size));
-  toggle.setAttribute('aria-expanded',String(expanded));options.hidden=api?open&&!expanded:!web||!expanded;
+  switcher.disabled=!showHead||!live&&!validTime()||editTalk||!!relay?.active||starting||busy==='disable'||(!live&&(!view.chat||!!busy||scope==='selected'&&!chosen.size));
+  toggle.setAttribute('aria-expanded',String(expanded));options.hidden=editTalk||!!relay?.active||starting||(api?open&&!expanded:!web||!expanded);
   $('all').textContent=t('Весь Дом','Entire Home');
   $('scopes').setAttribute('aria-label',t('Что показать ИИ','What to share with AI'));
   $('room').textContent=t('Текущая комната','Current room');$('room').title=name;
@@ -305,9 +392,14 @@ globalThis.createMouseHomeAccess=({N,model:m,selected,layout})=>{
   const locked=live||!!busy;
   $('control-choice').hidden=live||!view.chat&&!api;
   control.disabled=locked||!view.chat&&!api;
-  $('control-label').textContent=t('Управление с подтверждением','Control with approval');
+  $('control-label').textContent=t('Разрешить управление комнатами и окнами?','Allow control of rooms and windows?');
   $('control-note').hidden=!live&&!control.checked;
-  $('control-note').textContent=control.checked?
+  $('control-note').textContent=actions&&control.checked?[
+    !validTime()?t('Введите от 1 до 60 минут.','Enter 1 to 60 minutes.'):
+     (live&&state.expiresAt? t('Команд за сеанс — ','Commands this session — ')+(state.actions||0)+'. ':t('После подключения — ','Once connected — ')+minutes.value+t(' мин. ',' min. ')),
+    timed.checked?t('Без запроса — прокрутка, назад, вперёд, обновление, показ окна и смена комнаты. ','Without asking — scrolling, history, reload, focusing windows and switching rooms. '):t('Перед каждым действием Mouse спросит разрешение. ','Mouse asks before each action. '),
+    t('Ввод, отправка, ссылки, поиск, загрузка, копирование, штрихи и закрытие окна — только после вашего согласия.','Typing, sending, links, search, downloads, copying, strokes and closing a window need approval.')
+   ].join(''):control.checked?
    t('Перед каждым действием Mouse спросит разрешение. Вы сможете отказаться.','Mouse will ask before each action. You can decline.'):t('Только чтение','Read only');
   $('scopes').disabled=locked;$('scopes').hidden=live;
   for(const radio of radios)radio.checked=radio.value===scope;
@@ -321,7 +413,7 @@ globalThis.createMouseHomeAccess=({N,model:m,selected,layout})=>{
   $('note').hidden=api&&!live;
   $('help').textContent=waiting?t('Отправьте в этой беседе сообщение','Send this message in this chat'):
    pairing?t('Введите 6 цифр из ответа ChatGPT и подтвердите доступ в течение 5 минут после включения.','Enter the 6 digits from ChatGPT’s reply within 5 minutes of switching on access.'):
-   open?t('Чтобы изменить выбор, выключите доступ.','Turn off access to change your selection.'):
+   open?t('Для смены прав отключите доступ. Диалог ИИ запускается отдельно при выключенном доступе.','Disconnect to edit permissions or start AI dialogue separately.'):
    !view.chat?t('Откройте беседу в ChatGPT или отправьте первое сообщение. Затем включите доступ.','Open a ChatGPT conversation or send your first message. Then turn on access.'):
    t('Включите доступ и запросите код у @Mouse в этой беседе.','Turn on access and ask @Mouse for a code in this chat.');
   $('command').hidden=!waiting;
@@ -355,6 +447,7 @@ globalThis.createMouseHomeAccess=({N,model:m,selected,layout})=>{
     api=false;scope='room';chosen.clear();windows=[];picker.replaceChildren();place();expanded=!view.aiId;
    }
   }else if(active&&typeof next.control==='boolean')control.checked=next.control;
+  if(active&&next.minutes){minutes.value=String(next.minutes);timed.checked=next.mode==='timed';}
   state=next;
   if(started()&&next.scope)scope=next.scope;
   if(started()&&scope==='selected'&&Array.isArray(next.ids))chosen=new Set(next.ids);
@@ -415,6 +508,8 @@ globalThis.createMouseHomeAccess=({N,model:m,selected,layout})=>{
    return;
   }
   stopSnapshot();
+  if(previous&&(starting||relay?.active))void N.homeAccess('dialogue-stop',{aiId:previous.aiId}).catch(()=>{});
+  resetRelay();
   if(previous&&(started()||busy==='enable'||busy==='enableAPI')){
    void N.homeAccess('disable',{aiId:previous.aiId}).catch(()=>{});
   }
@@ -432,6 +527,10 @@ globalThis.createMouseHomeAccess=({N,model:m,selected,layout})=>{
   if(view.chat||scope==='selected'&&view.web)void request('state');
  }
  N.onHomeAccess(next=>{
+  if(next?.dialogue){
+   if(!view||next.aiId!==view.aiId)return;
+   starting=false;editTalk=false;relay=next;showReport(next);render();return;
+  }
   if(next?.draft){
    if(next.clear||next.phase==='off'&&handoff?.prepared&&next.aiId===handoff.aiId)stopSnapshot(false);
    return;
@@ -447,7 +546,8 @@ globalThis.createMouseHomeAccess=({N,model:m,selected,layout})=>{
   if(started()||busy||!radio.checked)return;
   scope=radio.value;render();if(scope==='selected')void request('state');
  });
- const accessOptions=()=>({scope,locale:m.locale,ids:scope==='selected'?[...chosen]:[],control:control.checked===true});
+ const accessOptions=()=>({scope,locale:m.locale,ids:scope==='selected'?[...chosen]:[],control:control.checked===true,
+  ...(actions&&control.checked?{minutes:+minutes.value,mode:timed.checked?'timed':'each'}:{})});
  control.addEventListener('change',()=>{if(!busy&&!started())render();});
  $('api-open').addEventListener('click',()=>{
   if(busy||api||started()||!view?.canAPI||current()?.key!==view.key)return;
@@ -468,7 +568,7 @@ globalThis.createMouseHomeAccess=({N,model:m,selected,layout})=>{
  });
  for(const field of [secret,folder,model,draftText])field.addEventListener('input',syncButtons);
  connect.addEventListener('click',()=>{
-  if(!api||!view?.canAPI||busy||started()||current()?.key!==view.key||!apiFieldsValid()||
+  if(!api||!view?.canAPI||busy||!validTime()||started()||current()?.key!==view.key||!apiFieldsValid()||
      scope==='selected'&&!chosen.size)return;
   const args={...accessOptions(),provider:provider.value,key:secret.value.trim(),model:model.value.trim(),
    folder:provider.value==='alice'?folder.value.trim():''};
@@ -505,6 +605,50 @@ globalThis.createMouseHomeAccess=({N,model:m,selected,layout})=>{
   if(api||!view?.chat||current()?.key!==view.key||switcher.disabled){sync();return;}
   expanded=true;void request('enable',accessOptions());
  });
+ if(actions){
+  for(const n of [1,5,10,30]){
+   const b=document.createElement('button');b.type='button';b.textContent=String(n);
+   b.addEventListener('click',()=>{$('span').value=String(n);buttons();});$('speeds').append(b);
+  }
+  minutes.addEventListener('input',render);timed.addEventListener('change',render);
+  for(const field of [peer,topic,$('span'),$('limit')])field.addEventListener('input',buttons);
+  $('mic').addEventListener('click',()=>void N.homeAccess('microphone',{}).catch(()=>{}));
+  $('rights').addEventListener('click',async()=>{
+   if(busy||!view?.chat)return;
+   const owner=view;
+   if(started())await request('disable');
+   if(owner!==view||started())return;
+   expanded=true;render();options.scrollTop=0;control.focus();
+  });
+  $('stop').addEventListener('click',()=>{
+   if(relay?.active)void N.homeAccess('dialogue-stop',{aiId:view.aiId}).catch(()=>{});
+   else void request('disable');
+  });
+  $('talk').addEventListener('click',async()=>{
+   if(!view||started()||starting||relay?.active||busy||handoff)return;
+   if(editTalk){resetRelay();render();return;}
+   resetRelay();editTalk=true;
+   const rev=pickerRevision;
+   $('partner').textContent=t('Ищу открытые чаты…','Looking for open chats…');render();
+   const result=await N.homeAccess('dialogue-list',{aiId:view.aiId}).catch(()=>null);
+   if(rev!==pickerRevision||!editTalk)return;
+   const rows=result?.windows||[];
+   $('partner').textContent=rows.length?providerName(view.preferred)+t(' в 13-м окне ↔',' in the AI panel ↔'):
+    t('Откройте две существующие беседы в этой комнате. Одну в панели ИИ, другую в сетке. Затем снова откройте «Диалог ИИ».','Open two existing chats in this room, one in the AI panel and one in the grid. Then reopen AI dialogue.');
+   for(const row of rows){
+    const o=document.createElement('option');o.value=row.key;o.textContent=row.site+' · '+row.title;peer.append(o);
+   }
+   peer.value=rows[0]?.key||'';peer.hidden=!rows.length;render();
+  });
+  $('begin').addEventListener('click',async()=>{
+   buttons();if($('begin').disabled||!editTalk||started()||!view)return;
+   const rev=pickerRevision;starting=true;render();
+   const data=await N.homeAccess('dialogue-start',{aiId:view.aiId,key:peer.value,locale:m.locale,
+    topic:topic.value.trim(),minutes:+$('span').value,limit:+$('limit').value}).catch(()=>null);
+   if(rev!==pickerRevision||!starting)return;
+   starting=false;if(!data?.active){editTalk=false;showReport(data||{reason:'changed'});}render();
+  });
+ }
  const pair=()=>{
   if(!confirm.disabled&&state.phase==='confirm'&&current()?.key===view?.key){
    const value=code.value;code.value='';void request('confirm',{code:value});
