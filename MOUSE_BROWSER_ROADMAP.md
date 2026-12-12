@@ -1,8 +1,8 @@
 # Mouse — рабочая сводка
 
-**12.12. [Автоответы Telegram](docs/desktop/2026-12-12-mac81-windows65-telegram.md)** Mac81 565360db/48975268851 опубликован, [сайт и кнопка](https://github.com/jeep-jim/OSMINOG-Releases/actions/runs/48976319024) проверены. Только при подтверждении чата. [Win65 f5d1f08c](https://github.com/jeep-jim/OSMINOG/actions/runs/48979098858) прошёл Chromium, начата установка с переносом профиля 6.0.56. Живой диалог после паузы не проверен. [Предыдущая отправка](docs/desktop/2026-12-12-mac80-telegram-send.md).
+**12.12. [Вход в ChatGPT](docs/desktop/2026-12-12-chatgpt-sign-in.md)** В открытой беседе нужен только @Mouse. Отдельный вход по нажатию, автоматический повтор убран. На проверке [Mac82 94bfb01b](https://github.com/jeep-jim/OSMINOG/actions/runs/48989597922) и [Win65 ced76ae2](https://github.com/jeep-jim/OSMINOG/actions/runs/48989708467). Живой вход не проверен. [Mac81, автоответы и история Win65](docs/desktop/2026-12-12-mac81-windows65-telegram.md).
 
-**12.12. [Mac79](docs/desktop/2026-12-12-mac79-telegram.md)** Кнопка/сайт; Telegram: привязка черновика терялась после вставки; исправление Mac80.
+**12.12.** [Mac81](https://github.com/jeep-jim/OSMINOG-Releases/actions/runs/48976319024) опубликован с [отправкой Mac80](docs/desktop/2026-12-12-mac80-telegram-send.md) и [диалогами Mac79](docs/desktop/2026-12-12-mac79-telegram.md).
 
 **12.12. [Mac78](docs/desktop/2026-12-12-mac78-permissions.md)** Кнопка/сайт; права, стоп диалога сохраняет доступ, мышка при первом обращении, расширения ⋮. DeepSeek живой тест открыт.
 
