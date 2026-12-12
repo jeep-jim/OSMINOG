@@ -17,3 +17,9 @@
 ## Публикация для Mac
 
 [Все пять этапов выпуска 6.0.83](https://github.com/jeep-jim/OSMINOG-Releases/actions/runs/48993646839) прошли. [Канал Apple Silicon](https://github.com/jeep-jim/OSMINOG-Releases/commit/49e84c08728a49a2a66bda459adfdee227adaddc) обновлён, blob `2c0eb01715599eb9fa96b9be2ea4113a70b2108c`. [Проверка сайта](https://github.com/jeep-jim/OSMINOG-Releases/actions/runs/48993646839/job/150696382964) подтвердила полную загрузку [DMG](https://mouse.black/downloads/Mouse-Browser-6.0.83-mac-arm64.dmg), 136 375 730 байт, SHA-256 `775e60da3c631652bbf8b6035707b63de0c4c7ccc938920a7adb9bf0eb0e9799`. Сборка подписана ad hoc без нотариального заверения Apple.
+
+## Windows для тестирования
+
+По решению владельца от 12.12 довести Windows до установки, отдельно от дальнейших правок Mac. Linux после успешных тестов обеих систем. Все четыре этапа [сборки Windows](https://github.com/jeep-jim/OSMINOG/actions/runs/48992136132) прошли. Обе среды Windows проверили один EXE. Зафиксированы изменения по Mac 6.0.83 включительно. Более поздние [изменения 6.0.84](2026-12-13-mouse84-ai-switches.md) в этот EXE не входят.
+
+Первая [проверка](https://github.com/jeep-jim/OSMINOG-Releases/actions/runs/49008955969) остановилась по таймауту HEAD на сайте, [вторая](https://github.com/jeep-jim/OSMINOG-Releases/actions/runs/49009370011) обнаружила изменение канала Mac во время проверки. [Повторная сверка того же EXE](https://github.com/jeep-jim/OSMINOG-Releases/actions/runs/49011729717) учитывает новый канал Mac 6.0.84. Для завершения публикации и проверки требуется стабильность остальных каналов.
