@@ -73,3 +73,13 @@
 :root[data-platform=darwin][data-theme=dark]:not([data-private=true]) .favicon.mouse-logo,
 :root[data-platform=darwin][data-theme=dark] :is(.desk-favicon,.desk-chip-favicon)[src="mouse-head.svg"]{filter:invert(1)!important}
 :root[data-platform=darwin][data-theme=dark] .home-page .home-site-icon[data-mouse-site=true] img{filter:brightness(0)!important}
+
+/* Use the search column as the centre line, including incomplete rows. */
+:root[data-private=true] .home-page .home-content > :is(.private-welcome,.home-favorites,.home-open-tabs){width:100%;max-width:760px;margin-inline:auto}
+:root[data-private=true] .home-page :is(.private-welcome,.home-favorites-title){text-align:center}
+:root[data-private=true] .home-page .private-welcome p{margin-inline:auto;text-wrap:balance;overflow-wrap:anywhere}
+:root[data-private=true] .home-page .private-intro{justify-content:center;margin-inline:auto;gap:clamp(6px,4cqw,24px)}
+:root[data-private=true] .home-page .private-intro .private-mascot{width:clamp(26px,16cqw,94px);height:auto;aspect-ratio:94/128;flex:0 0 auto}
+:root[data-private=true] .home-page .private-intro .private-pixel-title{flex:0 1 440px;min-width:0}
+:root[data-private=true] .home-page .favorites-grid{display:flex;flex-wrap:wrap;justify-content:center}
+:root[data-private=true] .home-page .favorites-grid>*{flex:0 1 88px;min-width:0;max-width:100%}

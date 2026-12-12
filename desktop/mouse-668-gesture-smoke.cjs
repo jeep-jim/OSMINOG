@@ -12,7 +12,7 @@ module.exports=async function run({app,win,browser,store,desktopService,privateM
  assert.equal(process.env.CI,'true');assert.equal(process.env.GITHUB_ACTIONS,'true');
  assert.equal(process.platform,'darwin');assert.equal(process.arch,'arm64');
  assert.ok(app.isPackaged&&process.argv.includes('--mouse-668-gesture-smoke'));
- assert.ok(['6.0.68','6.0.69','6.0.70','6.0.71','6.0.72','6.0.73'].includes(app.getVersion()));
+ assert.ok(['6.0.68','6.0.69','6.0.70','6.0.71','6.0.72','6.0.73','6.0.74'].includes(app.getVersion()));
  assert.equal(path.dirname(profile),path.resolve(process.env.RUNNER_TEMP));
  assert.match(path.basename(profile),/^mouse-gesture-profile\.[a-zA-Z0-9]+$/);
  assert.equal(path.resolve(app.getPath('userData')),path.resolve(profile));
@@ -40,7 +40,7 @@ module.exports=async function run({app,win,browser,store,desktopService,privateM
  await until(()=>js('!document.querySelector("#mouse-avatar-picker").open'),'dismiss avatar');
  const available=await js('MouseNative.homeAccess("available")');
  assert.equal(available.configured,false);
- if(['6.0.69','6.0.70','6.0.71','6.0.72','6.0.73'].includes(app.getVersion()))assert.equal(available.api,true);
+ if(['6.0.69','6.0.70','6.0.71','6.0.72','6.0.73','6.0.74'].includes(app.getVersion()))assert.equal(available.api,true);
  assert.equal(await js(`(()=>{
   const control=document.querySelector('#home-access-switch');
   return !control || (control.disabled && !control.checked && !!control.closest('[hidden]') && control.getClientRects().length===0);
@@ -154,7 +154,7 @@ module.exports=async function run({app,win,browser,store,desktopService,privateM
   assert.deepEqual(sent.map(row=>row.source),['trusted-wheel','trusted-wheel','trusted-wheel','nora-wheel']);
   assert.equal(wc.isDestroyed(),false);
   assert.equal(wc.getURL(),url);
-  if(['6.0.70','6.0.71','6.0.72','6.0.73'].includes(app.getVersion())){
+  if(['6.0.70','6.0.71','6.0.72','6.0.73','6.0.74'].includes(app.getVersion())){
    // Local pages in the isolated test profile. Use the same side panel,
    // navigation history and room switch as normal UI actions.
    await js('MouseTest.desktopUI.close({immediate:true}).then(()=>true)');
@@ -190,8 +190,8 @@ module.exports=async function run({app,win,browser,store,desktopService,privateM
     assert.deepEqual(Array.from(await js('[MouseTest.model.aiOpen,MouseTest.model.aiId,MouseTest.model.aiPreviewId]')),[true,sideId,previewId]);
     assert.deepEqual(rooms.map(id=>({...bank.items.find(item=>item.id===id).layout.slots})),before);
    }
-   console.log(app.getVersion()==='6.0.73'?'MOUSE_673_PANEL_OK':app.getVersion()==='6.0.72'?'MOUSE_672_PANEL_OK':app.getVersion()==='6.0.71'?'MOUSE_671_PANEL_OK':'MOUSE_670_PANEL_OK');
-   if(['6.0.71','6.0.72','6.0.73'].includes(app.getVersion())){
+   console.log(app.getVersion()==='6.0.74'?'MOUSE_674_PANEL_OK':app.getVersion()==='6.0.73'?'MOUSE_673_PANEL_OK':app.getVersion()==='6.0.72'?'MOUSE_672_PANEL_OK':app.getVersion()==='6.0.71'?'MOUSE_671_PANEL_OK':'MOUSE_670_PANEL_OK');
+   if(['6.0.71','6.0.72','6.0.73','6.0.74'].includes(app.getVersion())){
     // Inspect status only. The smoke test must never start recording or request access.
     assert.ok(['granted','denied','not-determined','restricted','unknown'].includes(browser.mouseMicrophone?.status?.()));
     // Only the local, disposable page from this fixture can receive the probe.
@@ -226,7 +226,7 @@ module.exports=async function run({app,win,browser,store,desktopService,privateM
     assert.equal(result.answer,await side.executeJavaScript('Array.from(document.querySelectorAll("[data-message-author-role=assistant]")).at(-1).textContent'));
     assert.equal(echoes,1);
     assert.equal(await side.executeJavaScript('document.querySelectorAll("[data-message-author-role=user]").length'),1);
-    if(app.getVersion()==='6.0.73'){
+    if(['6.0.73','6.0.74'].includes(app.getVersion())){
      // The second probe depends on the previous observable answer. The
      // earlier DOM blocks must never acknowledge a new submission.
      assert.equal(await execute(peer,'check',binding),true);
@@ -236,9 +236,105 @@ module.exports=async function run({app,win,browser,store,desktopService,privateM
      assert.deepEqual(Array.from(await side.executeJavaScript('Array.from(document.querySelectorAll("[data-message-author-role=user]"),n=>n.textContent)')),['mouse-probe-71','follow-'+result.answer]);
      assert.equal(await execute(peer,'release',binding),true);
      assert.equal(await execute(peer,'check',binding),false);
-     console.log('MOUSE_673_LOCAL_DIALOGUE_OK');
+     console.log(app.getVersion()==='6.0.74'?'MOUSE_674_LOCAL_DIALOGUE_OK':'MOUSE_673_LOCAL_DIALOGUE_OK');
     }else console.log(app.getVersion()==='6.0.72'?'MOUSE_672_LOCAL_DIALOGUE_OK':'MOUSE_671_LOCAL_DIALOGUE_OK');
    }
+  }
+  if(app.getVersion()==='6.0.74'){
+   shell.send=send;
+   const click=async selector=>{
+    await focus(shell);
+    const point=await target(selector);
+    shell.sendInputEvent({type:'mouseMove',...point});
+    for(const type of ['mouseDown','mouseUp'])shell.sendInputEvent({type,...point,button:'left',clickCount:1});
+   };
+   // Exercise both entry points and both exits on the actual four live pages.
+   // Do not use the renderer's direct view-changing test hooks for these clicks.
+   const group=pages.filter(record=>record.desk===bank.active);
+   assert.equal(group.length,4);
+   const identities=await Promise.all(group.map(record=>fixture.identity(record)));
+   const layout=()=>js('({room:MouseTest.model.desktopId,tree:MouseTest.model.tree,slots:MouseTest.model.slots})');
+   const grid=await layout(),paneFocus=privateMode.paneFocus;
+   const label=await js('MouseTest.model.locale==="en"')?'Windows':'К окнам';
+   const visible=record=>record.page.visible&&record.page.view.getVisible();
+   const restored=()=>until(()=>!win.isFullScreen()&&!paneFocus.active&&!paneFocus.returnState&&group.every(visible)&&
+    js('!MouseTest.model.classicTabId&&!MouseTest.model.focusPane&&document.querySelector("#return-to-grid").hidden&&document.querySelectorAll("#stage .pane").length===4'),'same four-pane grid');
+   await restored();
+   for(const [index,fromTab,byButton] of [[0,true,true],[1,false,true],[2,true,false],[3,false,false]]){
+    const page=group[index],pane=Object.keys(grid.slots).find(id=>grid.slots[id]===page.id);
+    assert.ok(pane);
+    const enter=fromTab?'#tabstrip .tab-item[data-tab="'+page.id+'"] .tab-title':
+     '#stage .pane[data-pane="'+pane+'"] [data-pane-action="fullscreen"]';
+    let entered=false;
+    const didEnter=()=>{entered=true;};
+    win.on('enter-full-screen',didEnter);
+    try{
+     await click(enter);
+     await until(()=>visible(page)&&group.filter(visible).length===1&&
+      js('document.querySelectorAll("#stage .pane").length===1&&!document.querySelector("#return-to-grid").hidden'),'single page via '+enter);
+     // If the presentation used AppKit fullscreen, wait for its animation.
+     await fixture.frame();
+     await until(()=>!paneFocus.active||entered,'single page native transition');
+     assert.equal(await js('document.querySelector("#return-to-grid span").textContent.trim()'),label);
+     assert.equal(await js('MouseTest.model.classicTabId'),page.id);
+     assert.equal(await js(`document.querySelector('#stage .pane [data-pane-action="fullscreen"]').getAttribute("aria-pressed")`),'true');
+     await target('#return-to-grid');
+     await click(byButton?'#return-to-grid':'#stage .pane [data-pane-action="fullscreen"]');
+     await restored();
+    }finally{win.removeListener('enter-full-screen',didEnter);}
+    await fixture.frame();
+    assert.deepEqual(await layout(),grid);
+    assert.equal(bank.active,grid.room);
+    const after=await Promise.all(group.map(record=>fixture.identity(record)));
+    after.forEach((now,i)=>fixture.assertIdentity(identities[i],now));
+   }
+   console.log('MOUSE_674_GRID_OK');
+   // Run last: entering and leaving private mode replace the shell document.
+   const normalRoom=bank.active,normalTabs=Array.from(browser.tabs,([id,t])=>[id,t.view.webContents]);
+   assert.ok(!privateMode.current&&!privateMode.busy);
+   await privateMode.toggle();
+   const session=privateMode.current;
+   assert.ok(session&&!privateMode.busy);
+   assert.equal(session.ses.isPersistent(),false);
+   assert.equal(session.startService.tabs.size,1);
+   const [startId]=session.startService.tabs.keys();
+   assert.deepEqual(session.desktopService.preferences().slots,{p1:startId});
+   assert.equal(await js('document.documentElement.dataset.private'),'true');
+   assert.equal(await js('MouseTest.model.slots.p1'),startId);
+   const measure=()=>{
+    const root=document.querySelector('.pane .home-page');
+    if(!root||document.fonts.status!=='loaded')return null;
+    const find=selector=>root.querySelector(selector);
+    const logo=find('.private-mascot'),title=find('.private-pixel-title img');
+    if(![logo,title].every(img=>img?.complete&&img.naturalWidth))return null;
+    const [description,note]=root.querySelectorAll('.private-welcome > p');
+    const search=find('.home-search'),heading=find('.home-favorites-title'),add=find('.favorite-add .home-site-icon');
+    const box=node=>node.getBoundingClientRect();
+    if(![logo,title,description,note,search,heading,add].every(node=>node&&box(node).width&&box(node).height))return null;
+    const mid=r=>(r.left+r.right)/2;
+    const textCenter=node=>{
+     const range=document.createRange();range.selectNodeContents(node);
+     return mid(range.getBoundingClientRect());
+    };
+    const a=box(logo),b=box(title);
+    return {search:mid(box(search)),brand:(Math.min(a.left,b.left)+Math.max(a.right,b.right))/2,
+     description:textCenter(description),note:textCenter(note),heading:textCenter(heading),add:mid(box(add))};
+   };
+   const centers=await until(()=>js('('+measure.toString()+')()'),'private start layout');
+   for(const [name,x] of Object.entries(centers))assert.ok(Math.abs(x-centers.search)<=2,name+' off center '+JSON.stringify(centers));
+   await click('.pane [data-pane-action="remove"]');
+   await until(()=>!privateMode.current&&!privateMode.busy,'exit private with last pane X');
+   assert.equal(session.store.destroyed,true);
+   assert.equal(session.browser.tabs.size,0);
+   assert.equal(session.startService.tabs.size,0);
+   assert.equal(await js('document.documentElement.dataset.private'),'false');
+   assert.equal(bank.active,normalRoom);
+   for(const [id,contents] of normalTabs){
+    assert.equal(contents.isDestroyed(),false);
+    assert.equal(browser.tabs.get(id)?.view.webContents,contents);
+   }
+   assert.equal(wc.getURL(),url);
+   console.log('MOUSE_674_PRIVATE_OK');
   }
   console.log('MOUSE_668_GESTURES_OK '+JSON.stringify({transitions:sent.length,physicalTrackpadVerified:false}));
  }finally{shell.send=send;server.close();server.closeAllConnections();}

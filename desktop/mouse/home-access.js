@@ -90,7 +90,7 @@ globalThis.createMouseHomeAccess=({N,model:m,selected,layout})=>{
  const providers=new Map([['openai','OpenAI'],['claude','Claude'],['gemini','Gemini'],['deepseek','DeepSeek'],['alice','Алиса']]);
  const origins=new Map([['https://chatgpt.com','openai'],['https://claude.ai','claude'],['https://gemini.google.com','gemini'],
   ['https://chat.deepseek.com','deepseek'],['https://alice.yandex.ru','alice'],['https://alisa.yandex.ru','alice']]);
- const actions=['6.0.71','6.0.72','6.0.73'].includes(N.version);
+ const actions=['6.0.71','6.0.72','6.0.73','6.0.74'].includes(N.version);
  let clockTimer;
  const minutes=$('minutes'),timed=$('timed'),unlimited=$('unlimited');
  const providerName=id=>id==='alice'?t('Алиса · Yandex Cloud','Alice · Yandex Cloud'):providers.get(id);
@@ -104,7 +104,7 @@ globalThis.createMouseHomeAccess=({N,model:m,selected,layout})=>{
  const granted=()=>['connected','reading'].includes(state.phase);
  const started=()=>granted()||state.phase==='waiting'||state.phase==='confirm';
  let view=null,state={phase:'off'},scope='room',chosen=new Set(),windows=[],expanded=false,busy='',message='',events=0,serial=0;
- const chatSession=()=>N.version==='6.0.73'&&!api&&view?.web===true&&view.chat;
+ const chatSession=()=>['6.0.73','6.0.74'].includes(N.version)&&!api&&view?.web===true&&view.chat;
  const noLimit=()=>chatSession()&&control.checked&&unlimited.checked;
  const liveUnlimited=()=>chatSession()&&granted()&&state.unlimited===true;
  const liveTalk=()=>chatSession()&&granted()&&state.talk;
@@ -200,7 +200,7 @@ globalThis.createMouseHomeAccess=({N,model:m,selected,layout})=>{
   const preferred=origins.get(url.origin),showWeb=web&&preferred==='openai';
   // A connected ChatGPT workspace already has direct window access.
   // Manual snapshots are only for pages without this connector.
-  const receiver=!showWeb&&['6.0.70','6.0.71','6.0.72','6.0.73'].includes(N.version)&&canAPI&&url.href.length<=2048?url.href:'';
+  const receiver=!showWeb&&['6.0.70','6.0.71','6.0.72','6.0.73','6.0.74'].includes(N.version)&&canAPI&&url.href.length<=2048?url.href:'';
   if(url.protocol!=='https:'||!receiver&&(!preferred||!showWeb&&!canAPI)||url.username||url.password)return null;
   const chat=showWeb&&/^\/(?:g\/[^/]+\/)?c\/[\w-]+\/?$/.test(url.pathname);
   return{desk:m.desktopId,key:[base,tab.id,url.origin,url.pathname].join('|'),aiId:tab.id,chat,web:showWeb,canAPI:canAPI&&!!preferred,preferred,receiver};
