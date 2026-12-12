@@ -1,6 +1,6 @@
 # Mouse — рабочая сводка
 
-**12.12 KRAT. [Mac74 по кнопке](docs/desktop/2026-12-12-mac74-incognito.md)** 5a1b429d/48931485305 → 16128fce/48932290779. [Дом 73](docs/desktop/2026-12-12-mac73-live-home.md). Единая кнопка «К окнам», центрирование и выход по × в инкогнито. [Win65](docs/desktop/2026-12-12-win65-home-previews.md) 0f2996b8/48831444113 на проверке. Сохранить Mac74 blob d09994bcfdd5fad2f5561eed67efcd56319ff7fa.
+**12.12 KRAT. [Mac75 по кнопке](docs/desktop/2026-12-12-mac75-home-switch.md)** 8d60d867/48936179239 → b93b5669/48936796748. [Окна 74](docs/desktop/2026-12-12-mac74-incognito.md). «Доступ ИИ к Дому» в Общих под рекламой и в Приватности. Тесты пройдены, в том числе после инкогнито. Осталось проверить личный @Mouse. [Win65](docs/desktop/2026-12-12-win65-home-previews.md) 0f2996b8/48831444113 на проверке. Сохранить Mac75 blob 285eac3cb0c99e026ed8c7bb804df89cc3d61a56.
 
 [Выпуск](docs/desktop/2026-12-11-link-capture.md) · [иконка](docs/desktop/2026-12-11-macos-system-icon.md) · [Как устроено](docs/desktop/2026-12-11-adblock-disclosure.md) в Mac68.
 
@@ -37,7 +37,7 @@ Mac/Android6.0.59, TV1.0.1. [Хеши, подписи, проверки и ис�
 - Экономика: 5 бесплатных/18 максимум, до одной дополнительной комнаты в день; earned/purchased/admin Сыр отдельно, idempotency/day cap; рейтинг earned. Покупка в обход дневного ограничения не решена. Billing/18 комнат пока не работают.
 - Метрики: показывать подтверждённые данные со свежестью; отсутствие — «—».
 
-Сайт 12.12 — Mac74/Win56/Linux42. [Проверка Mac и загрузки](https://github.com/jeep-jim/OSMINOG-Releases/actions/runs/48932290779/job/150499895900). [Аудит](docs/website/2026-11-22-mouse-black-launch.md).
+Сайт 12.12 — Mac75/Win56/Linux42. [Проверка Mac и загрузки](https://github.com/jeep-jim/OSMINOG-Releases/actions/runs/48936796748/job/150514483606). [Аудит](docs/website/2026-11-22-mouse-black-launch.md).
 
 ## Постоянные правила
 
