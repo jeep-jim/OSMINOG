@@ -1,14 +1,16 @@
 # Mouse — рабочая сводка
 
+**13.12. [Mac84](docs/desktop/2026-12-13-mouse84-ai-switches.md)** Свитчи сверху и по ПКМ, «Оркестрация», добавление HTTPS, отзыв прав. ae5909f5c833692935475f5368928f171288e8b8/49007158547 → 19e0a865491c1713a72884c2ca110ca80c733fc2/49008592015. Установка и 83→84 проверены. Опубликовано на сайте и по кнопке «Обновить». Проверить «Поручить» в живом DeepSeek на Mac владельца.
+
 **12.12. [Перевод страниц](docs/desktop/2026-12-12-google-page-translation.md)** По ПКМ и при другом языке. Google запросил CAPTCHA. [Mac83 c3941f2c опубликован](https://github.com/jeep-jim/OSMINOG-Releases/actions/runs/48993646839). Дождаться [Win65 bc84f63d](https://github.com/jeep-jim/OSMINOG/actions/runs/48992136132). [Вход в ChatGPT](docs/desktop/2026-12-12-chatgpt-sign-in.md) и [автоответы](docs/desktop/2026-12-12-mac81-windows65-telegram.md).
 
 **12.12.** [Mac81](https://github.com/jeep-jim/OSMINOG-Releases/actions/runs/48976319024) опубликован с [отправкой Mac80](docs/desktop/2026-12-12-mac80-telegram-send.md) и [диалогами Mac79](docs/desktop/2026-12-12-mac79-telegram.md).
 
-**12.12. [Mac78](docs/desktop/2026-12-12-mac78-permissions.md)** Кнопка/сайт; права, стоп диалога сохраняет доступ, мышка при первом обращении, расширения ⋮. DeepSeek живой тест открыт.
+[Mac78](docs/desktop/2026-12-12-mac78-permissions.md) права и расширения.
 
-**12.12. [Mac77](docs/desktop/2026-12-12-mac77-direct-chatgpt.md)** Кнопка/сайт; ChatGPT личный тариф при разрешении OpenAI, чат/@Mouse сохранены; тест входа/окна открыт.
+[Mac77](docs/desktop/2026-12-12-mac77-direct-chatgpt.md) ChatGPT при разрешении OpenAI. @Mouse сохранён.
 
-**12.12. [Mac76 кнопка](docs/desktop/2026-12-12-mac76-session-consent.md)** 1f91cb47/48940338029 → 43549532/48941146238. «Без повторных подтверждений Mouse» в 13-м окне. Тест @Mouse в новой беседе. [Настройки 75](docs/desktop/2026-12-12-mac75-home-switch.md). [Win65](docs/desktop/2026-12-12-win65-home-previews.md) 0f2996b8/48831444113 прошёл обе установки. Blob Mac76: 1ae542266c91947b36e3f84b02fe8f3c83bcc275.
+[Mac76](docs/desktop/2026-12-12-mac76-session-consent.md) сеанс в 13-м окне. [Настройки75](docs/desktop/2026-12-12-mac75-home-switch.md). [Win65](docs/desktop/2026-12-12-win65-home-previews.md) 0f2996b8/48831444113 обе установки.
 
 [Выпуск](docs/desktop/2026-12-11-link-capture.md) · [иконка](docs/desktop/2026-12-11-macos-system-icon.md) · [Как устроено](docs/desktop/2026-12-11-adblock-disclosure.md) в Mac68.
 
@@ -32,7 +34,7 @@ Windows65: [Разбор](docs/desktop/2026-12-10-mouse665-publication-followup.
 
 ## База59
 
-Mac/Android6.0.59, TV1.0.1. [Хеши/подписи/проверки/failures](docs/desktop/evidence/mouse659-final-publication.json). Старые пакеты/чужие каналы сохранять; CI/AVD ≠ физ. тест.
+Mac/Android59, TV1.0.1. [Проверки](docs/desktop/evidence/mouse659-final-publication.json). Предыдущие пакеты и другие каналы сохранять.
 
 ## Поручения
 
@@ -45,7 +47,7 @@ Mac/Android6.0.59, TV1.0.1. [Хеши/подписи/проверки/failures](
 - Экономика: 5 free/18 max, +1 комната/день; earned/purchased/admin Сыр отдельно, idempotency/day cap, рейтинг earned. Покупка сверх cap не решена; billing/18 комнат не работают.
 - Метрики: факты/свежесть; нет данных — «—».
 
-Сайт 12.12 до 22:59:37 KRAT: Mac83/Win56/Linux42 PASS, 27/27; Mac83 полный GET/SHA256 по [аудиту](https://github.com/jeep-jim/OSMINOG-Releases/actions/runs/48993646839/job/150696382964), прямой GET наблюдения DNS-блокирован. [Журнал](docs/website/2026-11-22-mouse-black-launch.md).
+[Mac83 проверка сайта](https://github.com/jeep-jim/OSMINOG-Releases/actions/runs/48993646839/job/150696382964).
 
 ## Правила
 
