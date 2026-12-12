@@ -7,9 +7,16 @@ class PrivateMode {
   await this.win.loadURL(this.entry);
   await this.win.webContents.executeJavaScript(`new Promise((resolve,reject)=>{let n=0;const t=setInterval(()=>{const s=document.documentElement.dataset.mouseReady;if(s==='true'){clearInterval(t);resolve()}else if(s==='error'||++n>200){clearInterval(t);reject(Error('Не удалось открыть режим браузера'))}},50)})`);
  }
- async toggle(){
-  if(this.busy)return;this.busy=true;
-  try{if(this.current)await this.leave();else await this.enter();}
+ // A close can only end the same private workspace, never toggle a new one on.
+ empty(expected){
+  if(!expected||expected!==this.current)return false;
+  const state=expected.browser.state(),rooms=state.desktops?.items;
+  return Array.isArray(state.tabs)&&!state.tabs.length&&Array.isArray(rooms)&&rooms.length>0&&rooms.every(room=>room.count===0);
+ }
+ async toggle(expected){
+  if(this.busy||(expected!==undefined&&!this.empty(expected)))return;
+  this.busy=true;
+  try{if(this.current)await this.leave(expected);else await this.enter();}
   finally{this.busy=false;this.onPrivacySettled?.();}
  }
  async enter(){
@@ -106,9 +113,15 @@ class PrivateMode {
   c.browser.snapshots={};c.browser.restored.clear();c.startService?.tabs.clear();
   c.store.destroy();c.handlers.clear();this.current=null;
  }
- async leave(){
+ async leave(expected){
+  const recheck=()=>{
+   if(expected!==undefined&&!this.empty(expected))throw Object.assign(Error('Приватные окна изменились'),{code:'MOUSE_DOCUMENT_CANCEL'});
+  };
+  recheck();
   await this.prepareDocuments?.();
+  recheck();
   await this.onPrivacyChange?.();
+  recheck();
   const emit=this.current.emit;await this.win.loadURL('about:blank');await this.dispose();this.router.use(null);
   const preferences=(await this.normalStore.get('quadroPreferences')).quadroPreferences||{};
   this.e.nativeTheme.themeSource=preferences.theme==='dark'?'dark':'light';

@@ -47,9 +47,10 @@ function dom(){
  document.body.innerHTML='<main id="workspace"></main><button id="settings-button"></button><dialog id="settings-dialog"><header></header><div class="dialog-content"></div></dialog>';
  return document;
 }
-function fixture({settings={},readState,settingsSet,profile,account,openFlash,settingsReady,show,withoutAdBlock=false,withAvatarPicker=false,appearance=MouseAppearance.DEFAULTS}={}){
+function fixture({home,settings={},readState,settingsSet,profile,account,openFlash,settingsReady,show,withoutAdBlock=false,withAvatarPicker=false,appearance=MouseAppearance.DEFAULTS}={}){
  const document=dom(),model={theme:'dark',locale:'ru',appearance:MouseAppearance.normalize(appearance),tree:MouseLayout.preset(1),aiWidth:300,privateMode:false,controlSettings:{...settings}},calls=[],toneCalls=[],errors=[],stored=new Map(),storage={getItem:key=>stored.get(key)||null,setItem:(key,value)=>stored.set(key,value)};let changed;
  const N={version:'6.0.38',platform:'darwin',zoom:async()=>({factor:1}),update:async()=>({phase:'idle'}),archive:async()=>({enabled:false,count:0}),import:async()=>({bookmarksCount:0,passwords:{available:true,count:0}}),onZoom(){},onUpdate(){},onSettings(){},onLibrary(){},settings:async(action,args)=>{calls.push({action,args:{...args}});if(settingsSet)return settingsSet(action,args);return{...model.controlSettings,...args};}};
+ if(home){model.homeAccessEnabled=home.enabled;N.platform=home.platform||'darwin';N.homeAccess=async()=>{};N.onHomeAccess=()=>{};}
  if(profile)N.profile=profile;if(account){N.account=account;N.onAccount=()=>{};}if(openFlash)N.openFlash=openFlash;if(settingsReady)N.settingsReady=settingsReady;
  if(!withoutAdBlock){N.adBlockState=readState||(async()=>({enabled:false,phase:'off',lists:0,rules:0,updatedAt:null}));N.onAdBlockState=callback=>changed=callback;}
  document.documentElement.dataset.theme=model.theme;N.appearance=async value=>toneCalls.push(JSON.parse(JSON.stringify(value)));
@@ -57,7 +58,7 @@ function fixture({settings={},readState,settingsSet,profile,account,openFlash,se
  // Exercise the shipped controller so synchronization is not reimplemented by
  // the fixture. Native pages and geometry have their own installed-app gate.
  vm.runInContext(fs.readFileSync(path.join(__dirname,'mouse/browser.js'),'utf8').match(/ function setAppearance\(changes\)\{[^\n]+/)[0],context);
- const setAppearance=changes=>context.setAppearance(changes),ui=context.createMouseSettings({N,model,show:show||(async dialog=>dialog.showModal()),action(){},setTheme(){},setLocale(){},setAppearance,changeLayout(){},applySide(){},save(){},zoom(){},onSidebar(){},status:message=>errors.push(message)});context.settingsUI=ui;
+ const setAppearance=changes=>context.setAppearance(changes),ui=context.createMouseSettings({N,model,onHomeAccess:home?.change,refreshHomeAccess:home?.refresh,show:show||(async dialog=>dialog.showModal()),action(){},setTheme(){},setLocale(){},setAppearance,changeLayout(){},applySide(){},save(){},zoom(){},onSidebar(){},status:message=>errors.push(message)});context.settingsUI=ui;
  function quickControls(){const container=document.createElement('div');container.innerHTML=context.MouseToneControls.markup('quick');document.body.append(container);const controls=context.MouseToneControls.create({container,prefix:'quick',model,setAppearance});context.toneUI=controls;return controls;}
  return{ui,model,calls,toneCalls,errors,document,storage,quickControls,click:selector=>{const target=document.querySelector(selector);for(const callback of document.querySelector('#settings-dialog').events.get('click')||[])callback({target});},$:selector=>document.querySelector(selector),emit:state=>changed(state),locale:value=>context.MouseLocale.apply(value)};
 }
@@ -494,4 +495,63 @@ test('Windows640 refuses the retired width, hidden or blocked switches and forei
  for(const renderer of [{platform:'darwin',version:'6.0.64'},{platform:'win32',version:'6.0.63'},{platform:'win32',version:undefined}]){Object.assign(f.context.MouseNative,renderer);await assert.rejects(f.readOverview(),/renderer owner mismatch/);}Object.assign(f.context.MouseNative,f.scope);check(await f.readOverview());
  const legacy=structuredClone(valid);delete legacy.renderer;legacy.sections.find(row=>row.id==='appearance').hidden=true;legacy.adblock.bounds.width=44;
  f.helpers.assertOverview(legacy,true,'darwin','6.0.64');f.helpers.assertOverview(legacy,true,'win32','6.0.56');legacy.adblock.bounds.width=42;assert.throws(()=>f.helpers.assertOverview(legacy,true,'darwin','6.0.64'));
+});
+
+test('Home connection follows ad blocking on Overview and Privacy and is searchable in both languages',async()=>{
+ const f=fixture({home:{platform:'win32',enabled:true,change:async()=>assert.fail('Opening settings must not grant access')}});
+ await f.ui.open();
+ const home=f.$('[data-settings-section=home-access]'),input=f.$('#settings-home-switch'),button=f.$('#settings-home-open');
+ const cards=f.document.querySelectorAll('[data-settings-section]');
+ assert.equal(cards[cards.indexOf(f.$('[data-settings-section=privacy]'))+1],home);
+ assert.equal(home.hidden,false);assert.equal(input.checked,true);assert.equal(input.disabled,false);
+ assert.equal(input.getAttribute('role'),'switch');assert.equal(input.hasAttribute('data-setting'),false);
+ assert.ok(input.closest('.settings-switch-feature'));assert.equal(button.hidden,false);
+ assert.equal(button.textContent,'Открыть подключение');assert.equal(home.querySelector('h3').textContent,'Доступ ИИ к Дому');
+ f.ui.selectPage('privacy');assert.equal(home.hidden,false);f.ui.selectPage('appearance');assert.equal(home.hidden,true);
+ for(const query of ['ИИ','Показать Дом','подключение','13-е окно','ChatGPT','AI Home','connect']){
+  const search=f.$('#settings-search');search.value=query;search.oninput();assert.equal(home.hidden,false,query);
+ }
+ f.model.locale='en';f.ui.sync();assert.equal(button.textContent,'Open connection settings');
+ assert.equal(home.querySelector('h3').textContent,'AI access to Home');assert.match(f.$('#settings-home-hint').textContent,/ends the session/);
+ f.model.locale='ru';f.ui.sync();assert.equal(button.textContent,'Открыть подключение');
+ assert.deepEqual(f.calls,[]);
+});
+
+test('Home changes use the dedicated controller and close settings only when opening the AI panel',async()=>{
+ const calls=[];
+ const f=fixture({settings:{blockAds:true},home:{enabled:false,change:async enabled=>{
+  calls.push([enabled,f.ui.isOpen()]);f.model.homeAccessEnabled=enabled;
+ }}});
+ await f.ui.open();
+ const input=f.$('#settings-home-switch'),button=f.$('#settings-home-open');
+ assert.equal(input.checked,false);assert.equal(button.hidden,true);
+ input.checked=true;await input.onchange();assert.equal(input.checked,true);assert.equal(f.ui.isOpen(),false);
+ await f.ui.open();assert.equal(button.hidden,false);await button.onclick();
+ await f.ui.open();input.checked=false;await input.onchange();
+ assert.equal(input.checked,false);assert.equal(f.ui.isOpen(),true);assert.equal(button.hidden,true);
+ assert.deepEqual(calls,[[true,false],[true,false],[false,true]]);
+ assert.deepEqual(f.calls,[]);assert.equal(f.$('[data-setting=blockAds]').checked,true);
+});
+
+test('Home retries an unknown status without activating access and shows only the current native setting',async()=>{
+ let reads=0;
+ const f=fixture({home:{change:async()=>{throw Error('private endpoint');},refresh:async()=>{if(++reads===2)f.model.homeAccessEnabled=true;}}});
+ await f.ui.open();const input=f.$('#settings-home-switch'),button=f.$('#settings-home-open');
+ assert.equal(reads,1);assert.equal(input.disabled,true);assert.equal(button.hidden,false);assert.equal(button.textContent,'Проверить снова');
+ await button.onclick();assert.equal(reads,2);assert.equal(input.disabled,false);assert.equal(input.checked,true);
+ input.checked=false;await input.onchange();assert.equal(input.checked,true);assert.equal(f.ui.isOpen(),true);
+ assert.equal(f.errors.length,1);assert.doesNotMatch(f.errors[0],/private endpoint/);
+ f.model.homeAccessEnabled=false;f.ui.syncHomeAccess();assert.equal(input.checked,false);
+});
+
+test('private mode and unsupported platforms never expose Home via Settings search or actions',async()=>{
+ const home={enabled:true,change:async()=>assert.fail('No grants from private windows'),refresh:async()=>assert.fail('No private lookup')};
+ for(const options of [{},{home:{...home,platform:'linux'}}]){
+  const f=fixture(options);await f.ui.open();assert.equal(f.$('#settings-home-switch'),null);
+ }
+ const f=fixture({home});f.model.privateMode=true;f.model.homeAccessEnabled=undefined;await f.ui.open();
+ const search=f.$('#settings-search');search.value='ChatGPT';search.oninput();
+ assert.equal(f.$('[data-settings-section=home-access]').hidden,true);
+ const input=f.$('#settings-home-switch'),button=f.$('#settings-home-open');assert.ok(input.disabled&&button.disabled);
+ input.checked=true;await input.onchange();await button.onclick();assert.deepEqual(f.calls,[]);assert.deepEqual(f.errors,[]);
 });

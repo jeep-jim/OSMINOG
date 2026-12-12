@@ -305,7 +305,7 @@ def google_default_case(module, platform='win32'):
     for theme in ('dark', 'light'):
         area = box(128, 260, 28, 28)
         controls = [{'action': action, 'disabled': False, 'rect': box(128+i*80, 320, 76, 30)}
-                    for i, action in enumerate(('activate', 'set-enabled', 'set-pinned', 'remove', 'open-store'))]
+                    for i, action in enumerate(('activate', 'set-enabled', 'set-pinned', 'more'))]
         value['cards'].append({'theme': theme, 'open': True, 'dialog': box(100, 40, 550, 450), 'list': box(114, 160, 520, 280),
                               'row': {'id': ident, 'state': 'enabled', 'rect': box(114, 246, 520, 120),
                                       'name': {'text': source['name'], 'rect': box(170, 260, 390, 20)},
@@ -318,6 +318,12 @@ def google_default_case(module, platform='win32'):
         row = {'source': 'CGEvent' if platform == 'darwin' else 'User32', 'pid': 1234, 'posted': True, 'webContentsId': 2,
                'selector': selector, 'point': {'x': 740, 'y': 560}, 'events': [{'type': 'click', 'trusted': True, 'matches': True}]}
         parent['nativeInputs'].append(row);extension['inputs'].append(row);return row
+    for card in value['cards']:
+        trigger = '.mouse-extension-row[data-id="'+ident+'"] [data-action="more"]'
+        card['menu'] = {'openInput': click(trigger), 'closeInput': click(trigger),
+                        'viewport': box(0, 0, 800, 600), 'rect': box(440, 300, 180, 78),
+                        'controls': [{'action': action, 'disabled': False, 'rect': box(445, 305+i*34, 170, 32)}
+                                     for i, action in enumerate(('open-store', 'remove'))]}
     nodes = [{'id': 'text-input', 'tag': 'INPUT', 'type': 'text'}, {'id': 'help', 'tag': 'A', 'href': 'https://support.google.com/chrome/answer/173424?hl=en'},
              {'id': 'options-link', 'tag': 'A'}, {'id': 'translate-link', 'tag': 'A', 'href': 'https://translate.google.com/?source=gtx'}]
     value['popup'] = {'pid': 1234, 'windowId': 2, 'parentWindowId': 1, 'ownerWebContentsId': 2, 'webContentsId': 10,
@@ -338,6 +344,9 @@ class PackagedGoogleEvidence(unittest.TestCase):
         changes = [lambda v: v['packaged'].update(sha256='0'*64), lambda v: v['signed'].update(installedFilesVerified=1),
                    lambda v: v['resources'][1].update(sha256='0'*64), lambda v: v['session'].update(path='/foreign/extension'),
                    lambda v: v['collectionAfter'][0].update(pinned=False), lambda v: v['registryAfter'][0].update(enabled=1),
+                   lambda v: v['cards'][0]['menu']['controls'].pop(),
+                   lambda v: v['cards'][1]['menu']['controls'][0]['rect'].update(x=10),
+                   lambda v: v['cards'][0]['menu']['openInput'].update(source='DOM'),
                    lambda v: v['cards'][0]['list'].update(height=40), lambda v: v['pin']['pin'].update(id='fixture'),
                    lambda v: v['popup']['dom'].update(id='b'*32), lambda v: v['popup']['dom']['nodes'][1].update(href='https://foreign.example/'), lambda v: v['popup'].update(webContentsId=3),
                    lambda v: v['popup']['openInput'].update(source='DOM'), lambda v: v['popup']['cleanup'].update(windowDestroyed=False),

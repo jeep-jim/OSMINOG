@@ -44,14 +44,15 @@ def overlay_surface(value, theme):
          'settings overlay must use the exact theme color at 50 percent opacity')
 
 
-def base(value, theme, overlay=False):
+def base(value, theme, overlay=False, *, current_windows=False):
     need(value.get('open') is True and value.get('theme') == theme, 'settings theme or open state differs')
     panel, main = P.rectangle(value.get('panel'), 'settings'), P.rectangle(value.get('main'), 'settings content')
     need(main['width'] > 180 and value['main']['scrollWidth'] <= value['main']['clientWidth'] + 1,
          'settings content overflows horizontally')
     need(main['x'] >= panel['x'] and main['y'] >= panel['y'] and main['x'] + main['width'] <= panel['x'] + panel['width'] + 1,
          'settings content is outside its panel')
-    need([row.get('id') for row in value.get('sections', [])] == SECTIONS, 'actual retained controls differ')
+    expected = [SECTIONS[0], 'home-access', *SECTIONS[1:]] if current_windows else SECTIONS
+    need([row.get('id') for row in value.get('sections', [])] == expected, 'actual retained controls differ')
     nav = value.get('navigation', [])
     need([row.get('id') for row in nav] == PAGES and len({row.get('icon', {}).get('tone') for row in nav}) >= 6,
          'ten distinct categorized navigation items and colored icons are required')
@@ -73,9 +74,9 @@ def base(value, theme, overlay=False):
 
 
 def overview(value, theme, overlay=False, *, platform=None, version=None):
-    base(value, theme, overlay)
     current_windows = platform == 'win32' and version == '6.0.65'
-    groups = ['privacy', 'overview-links', 'appearance'] if current_windows else ['privacy', 'overview-links']
+    base(value, theme, overlay, current_windows=current_windows)
+    groups = ['privacy', 'home-access', 'overview-links', 'appearance'] if current_windows else ['privacy', 'overview-links']
     need(value.get('selectedPage') == 'overview' and value.get('query') == '' and visible(value) == groups,
          'opening settings must expose only its overview groups')
     ad = value.get('adblock', {})
@@ -186,19 +187,19 @@ def verify(read, expected_platform=None, expected_arch=None):
         for row in [*sample['navigation'], sample['appearance']]:
             page, state = row['page'], row['readback']
             native_input(row['input'], '#settings-dialog .settings-nav-item[data-settings-page="' + page + '"]', facts)
-            base(state, theme, overlay)
+            base(state, theme, overlay, current_windows=platform=='win32' and facts['version']==VERSION)
             need(state.get('query') == '' and state.get('selectedPage') == page and visible(state)
                  and all(section['hidden'] is (page not in section['pages'].split()) for section in state['sections']), 'category reveals the wrong controls')
         need(sample['appearance']['page'] == 'appearance', 'appearance capture belongs to another category')
         need(len(sample.get('search', [])) == 1, 'required AdBlock search is missing')
         for row, query, expected in [(sample['search'][0], 'AdBlock', ['privacy', 'adblock-subscriptions', 'adblock-exclusions']), (sample['empty'], 'mouse-no-such-setting-640', [])]:
             keyboard(row['input'], query)
-            state = row['readback']; base(state, theme, overlay)
+            state = row['readback']; base(state, theme, overlay, current_windows=platform=='win32' and facts['version']==VERSION)
             need(row.get('query') == query and state.get('query') == query and visible(state) == expected
                  and state.get('clearVisible') is True and state.get('emptyVisible') is (not expected), 'search or empty state differs')
         need(sample['search'][0]['readback']['adblock']['receivesPoint'] is True, 'search did not reveal the actual actionable AdBlock control')
         native_input(sample['clearInput'], '#settings-search-clear', facts)
-        clear = sample['cleared']; base(clear, theme, overlay)
+        clear = sample['cleared']; base(clear, theme, overlay, current_windows=platform=='win32' and facts['version']==VERSION)
         need(clear.get('query') == '' and clear.get('selectedPage') == 'appearance' and clear.get('focused') == 'settings-search'
              and clear.get('emptyVisible') is False, 'clearing search lost its category or keyboard focus')
         native_input(sample['narrowSelection']['input'], '#settings-dialog .settings-nav-item[data-settings-page="overview"]', facts)

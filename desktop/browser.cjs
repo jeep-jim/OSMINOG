@@ -27,9 +27,16 @@ class BrowserWorkspace{
   this.connectionDiagnostics=new (require('./connection-diagnostics.cjs').ConnectionDiagnostics)({channel:id=>{const t=[...this.tabs.values(),...this.providers.values()].find(t=>t.view.webContents.id===id);return t?(t.ephemeral?'service-tab':'user-tab'):'session-or-worker'}});
   if(!options.privateMode)this.connectionDiagnostics.attach(this.session);
   const fullscreenAllowed=wc=>this.mouseHtmlFullscreen?.canEnter(this,[...this.tabs.values(),...this.providers.values()].find(t=>t.view.webContents===wc))===true;
-  this.session.setPermissionCheckHandler((wc,permission)=>permission==='fullscreen'&&fullscreenAllowed(wc));
+  this.session.setPermissionCheckHandler((wc,permission,origin,details)=>{
+   if(permission==='media')return this.mouseMicrophone?.check(wc,origin,details)===true;
+   return permission==='fullscreen'&&fullscreenAllowed(wc);
+  });
   this.session.setPermissionRequestHandler(async(wc,permission,callback,details)=>{
    if(permission==='fullscreen'){callback(fullscreenAllowed(wc));return;}
+   if(permission==='media'&&(this.mouseMicrophone||this.privateMode&&['darwin','win32'].includes(process.platform))){
+    const allowed=this.mouseMicrophone?await this.mouseMicrophone.request(wc,details):false;
+    callback(allowed===true);return;
+   }
    const owned=[...this.tabs.values(),...this.providers.values()].some(t=>!t.managedExtension&&t?.view.webContents===wc);
    if(!owned||!['media','geolocation','notifications','clipboard-read'].includes(permission)){callback(false);return}
    try{const origin=new URL(details.requestingUrl||wc.getURL()).origin;

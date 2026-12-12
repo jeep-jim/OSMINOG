@@ -178,7 +178,7 @@ test('document renderer diagnostics bound script and console retention while kee
 });
 function pendingNativeClose(){
  const text=fsSync.readFileSync(path.join(__dirname,'mouse/browser.js'),'utf8');
- const functions=[text.match(/ const safe=fn=>[^\n]+/)[0],text.match(/ async function showClassic\(id,[^\n]+/)[0],text.match(/ async function rememberClassicPreview\(\)\{[\s\S]*?\n \}/)[0],text.match(/ function returnToGrid\(\)\{[^\n]+/)[0],text.slice(text.indexOf(' async function removePane(id){'),text.indexOf('\n async function activateDesktopTab'))].join('\n');
+ const functions=[text.match(/ const safe=fn=>[^\n]+/)[0],text.match(/ async function showClassic\(id,[^\n]+/)[0],text.match(/ async function rememberClassicPreview\(\)\{[\s\S]*?\n \}/)[0],text.match(/ function returnToGrid\(\)\{[^\n]+/)[0],text.slice(text.indexOf(' async function afterClose(result){'),text.indexOf('\n async function activateDesktopTab'))].join('\n');
  let release,entered,originalResult;const pending=new Promise(resolve=>{release=resolve;}),started=new Promise(resolve=>{entered=resolve;}),records=new Set(['document']),calls=[];
  const model={classicTabId:'document',desktopId:'room',viewRequest:0,focusPane:'',focusAI:false,switching:false,state:{tabs:[{id:'page',lane:'main'},{id:'document',lane:'main'}]}};
  const button={},document={body:{dataset:{viewMode:'classic'}},querySelector:selector=>selector==='close'?button:selector.includes('data-pane=p0')&&model.classicTabId?{getBoundingClientRect:()=>({x:0,y:74,right:1024,bottom:643})}:null,querySelectorAll:()=>model.classicTabId==='document'?[{}]:[]};

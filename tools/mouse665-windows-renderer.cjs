@@ -55,6 +55,14 @@ function run(){
  const source=binding(),output=path.resolve(process.env.MOUSE_WINDOWS_RENDERER_OUTPUT||'mouse65-windows-renderer');
  const head=spawnSync('git',['rev-parse','HEAD'],{cwd:tree,encoding:'utf8'});assert.equal(head.status,0);assert.equal(head.stdout.trim(),source.sha,'CI SHA must name the exact checked-out source');
  assert.ok(!fs.existsSync(output)||fs.readdirSync(output).length===0,'Use a fresh owned renderer evidence directory');fs.mkdirSync(output,{recursive:true});
+ // Exercise the Windows client against isolated pages before running the
+ // retained pixel checks. No personal session or live message is used here.
+ assert.ok(process.env.PLAYWRIGHT_EXECUTABLE && fs.existsSync(process.env.PLAYWRIGHT_EXECUTABLE),'Chromium is required for Home acceptance');
+ const tests=['access','access-ui','controls','dialogue','extras','indicator','provider','reader','rooms','session','signin','web']
+  .map(name=>'mouse-home-'+name+'.test.cjs').concat('mouse-ai-address.test.cjs','mouse-microphone.test.cjs','mouse-private.test.cjs');
+ const home=spawnSync(process.execPath,['--test','--test-concurrency=3',...tests],
+  {cwd:path.join(tree,'desktop'),env:process.env,stdio:'inherit',timeout:300000});
+ if(home.error||home.status!==0)throw home.error||Error('Windows Home contracts failed: '+home.status);
  const report={schema:'mouse65-windows-renderer-run/v1',passed:false,source,rendererPlatform:'win32',actualNative:false,actualInstalledWindows:false,fixtureOnly:true,chromiumSandbox:true,sourceFiles:sourceFiles(),steps:[],members:{}};
  const save=()=>fs.writeFileSync(path.join(output,'windows-renderer.json'),JSON.stringify(report,null,2)+'\n');save();
  try{

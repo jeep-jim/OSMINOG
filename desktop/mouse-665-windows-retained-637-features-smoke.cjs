@@ -179,7 +179,9 @@ module.exports=async ctx=>{
   facts.captures.push(result);await save();assert.ok(attempts.at(-1).accepted,'Actual OS pixels show the current owned guest and requested shell controls');return result;
  }
  async function extensionButton(id,label){
-  const selector='.mouse-extension-row[data-id="'+id+'"] .mouse-extension-actions>button';
+  const row='.mouse-extension-row[data-id="'+id+'"]',remove=label==='Remove from Mouse';
+  if(remove)await click(row+' [data-action="more"]');
+  const selector=row+(remove?' .mouse-extension-menu:popover-open>button':' .mouse-extension-actions>button');
   // The main-process registry can already contain a reinstalled extension
   // while the IPC response has not yet rebuilt its renderer row.
   let index=-1;await fixture.until(async()=>{index=await fixture.js(`[...document.querySelectorAll(${JSON.stringify(selector)})].findIndex(e=>e.textContent===${JSON.stringify(label)})`);return index>=0;},'Extension action '+label);

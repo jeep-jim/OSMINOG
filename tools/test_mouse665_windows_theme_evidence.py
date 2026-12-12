@@ -96,6 +96,8 @@ def settings_overview(groups, *, current=False):
                 'surface-workspace', 'interface', 'scale', 'workspace', 'imports', 'passwords',
                 'adblock-subscriptions', 'adblock-exclusions', 'private-browsing', 'capture', 'downloads',
                 'documents', 'updates', 'about']
+    if current:
+        sections.insert(1, 'home-access')
     pages = ['overview', 'appearance', 'surfaces', 'workspace', 'privacy', 'imports', 'capture', 'downloads', 'documents', 'about']
     value = {'open': True, 'theme': 'light', 'selectedPage': 'overview', 'query': '',
             'panel': {'x': 0, 'y': 0, 'width': 500, 'height': 500},
@@ -317,7 +319,7 @@ class NativeThemeEvidence(unittest.TestCase):
             with self.subTest(mutation=index), self.assertRaises(ValueError): T.verify(lambda name: encode(values[name]))
 
     def test_640_overview_follows_evidence_platform_and_exact_version(self):
-        current = settings_overview(['privacy', 'overview-links', 'appearance'], current=True)
+        current = settings_overview(['privacy', 'home-access', 'overview-links', 'appearance'], current=True)
         legacy = settings_overview(['privacy', 'overview-links'])
         S.overview(current, 'light', True, platform='win32', version='6.0.65')
         with self.assertRaises(ValueError): S.overview(legacy, 'light', True, platform='win32', version='6.0.65')
@@ -329,7 +331,8 @@ class NativeThemeEvidence(unittest.TestCase):
     def test_640_overview_still_requires_exact_groups_visible_native_control_and_no_overflow(self):
         for change in (
             lambda p: p['sections'][0].update(hidden=True),
-            lambda p: p['sections'][3].update(hidden=False),
+            lambda p: p['sections'][1].update(hidden=True),
+            lambda p: p['sections'][4].update(hidden=False),
             lambda p: p['sections'].reverse(),
             lambda p: p['adblock'].update(receivesPoint=False),
             lambda p: p['adblock']['bounds'].update(width=44),
@@ -337,26 +340,26 @@ class NativeThemeEvidence(unittest.TestCase):
             lambda p: p['main'].update(scrollTop=1),
             lambda p: p.update(selectedPage='appearance'),
         ):
-            value = settings_overview(['privacy', 'overview-links', 'appearance'], current=True); change(value)
+            value = settings_overview(['privacy', 'home-access', 'overview-links', 'appearance'], current=True); change(value)
             with self.assertRaises(ValueError): S.overview(value, 'light', True, platform='win32', version='6.0.65')
 
 
     def test_640_current_switch_has_exact_native_geometry_with_one_pixel_tolerance(self):
         for width, height in ((41, 23), (42, 24), (43, 25), (41, 25), (43, 23)):
             with self.subTest(width=width, height=height):
-                value = settings_overview(['privacy', 'overview-links', 'appearance'], current=True)
+                value = settings_overview(['privacy', 'home-access', 'overview-links', 'appearance'], current=True)
                 value['adblock']['bounds'].update(width=width, height=height)
                 S.overview(value, 'light', True, platform='win32', version='6.0.65')
         for width, height in ((40, 24), (44, 24), (42, 22), (42, 26),
                               (40.99, 24), (43.01, 24), (42, 22.99), (42, 25.01)):
             with self.subTest(refused_width=width, refused_height=height):
-                value = settings_overview(['privacy', 'overview-links', 'appearance'], current=True)
+                value = settings_overview(['privacy', 'home-access', 'overview-links', 'appearance'], current=True)
                 value['adblock']['bounds'].update(width=width, height=height)
                 with self.assertRaisesRegex(ValueError, 'real AdBlock switch'):
                     S.overview(value, 'light', True, platform='win32', version='6.0.65')
 
     def test_640_current_switch_requires_actual_renderer_identity_without_legacy_fallback(self):
-        baseline = settings_overview(['privacy', 'overview-links', 'appearance'], current=True)
+        baseline = settings_overview(['privacy', 'home-access', 'overview-links', 'appearance'], current=True)
         S.overview(baseline, 'light', True, platform='win32', version='6.0.65')
         for renderer in (None, {}, {'platform': 'win32'}, {'version': '6.0.65'},
                          {'platform': 'darwin', 'version': '6.0.65'},
@@ -376,7 +379,7 @@ class NativeThemeEvidence(unittest.TestCase):
                         S.overview(value, 'light', True, platform='win32', version='6.0.65')
 
     def test_640_current_switch_keeps_type_visibility_hit_and_containment_guards(self):
-        baseline = settings_overview(['privacy', 'overview-links', 'appearance'], current=True)
+        baseline = settings_overview(['privacy', 'home-access', 'overview-links', 'appearance'], current=True)
         S.overview(baseline, 'light', True, platform='win32', version='6.0.65')
         mutations = (
             lambda p: p['adblock'].pop('tag'),

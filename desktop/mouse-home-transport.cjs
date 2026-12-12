@@ -19,7 +19,8 @@ async function seal(job,reply){
   const keys=await subtle.generateKey({name:'ECDH',namedCurve:'P-256'},false,['deriveKey']);
   const secret=await subtle.deriveKey({name:'ECDH',public:remote},keys.privateKey,{name:'AES-GCM',length:256},false,['encrypt']);
   const iv=randomBytes(12);
-  const body=Buffer.from(JSON.stringify({text:reply.text,failed:reply.failed}));
+  const consent=job.name==='window_controls'&&reply.failed===false&&reply.sessionConsent===true;
+  const body=Buffer.from(JSON.stringify({text:reply.text,failed:reply.failed,...(consent?{sessionConsent:true}:{})}));
   const data=await subtle.encrypt({name:'AES-GCM',iv,additionalData:Buffer.from(job.id)},secret,body);
   return {id:job.id,iv:iv.toString('base64'),data:Buffer.from(data).toString('base64'),
           pub:Buffer.from(await subtle.exportKey('raw',keys.publicKey)).toString('base64')};
@@ -42,13 +43,22 @@ async function listen(session,signal,access,origin){
   if(!origin||pinnedOrigin(origin)!==origin)throw Error('auth');
   if(!(await post(session,origin,'check',signal)).ok)throw Error('auth');
   let retries=0;
+  const actions=new Map();
   while(!signal.aborted&&access.usable()){
+    // A Telegram watch belongs to two local editors only. Let an already
+    // outstanding poll finish, but do not keep polling the connector during
+    // a long idle interval, or send chat data via the connector.
+    if(access.localOnly?.()){
+      await delay(1000,undefined,{signal});
+      continue;
+    }
     let request;
     try{
       request=await post(session,origin,'poll',signal);
       retries=0;
     }catch(error){
       if(signal.aborted)return;
+      if(access.localOnly?.()&&error.message!=='auth')continue;
       if(error.message==='auth'||++retries>2)throw error;
       await delay(700*retries,undefined,{signal});
       continue;
@@ -57,7 +67,18 @@ async function listen(session,signal,access,origin){
     if(!job)continue;
     if(typeof job.id!=='string'||!/^[a-f0-9-]{36}$/.test(job.id)||typeof job.pub!=='string'||job.pub.length!==88)throw Error('server');
     if(!access.usable()||signal.aborted)return;
-    const answer=await access.run(job);
+    let answer;
+    if(job.name==='act_on_window'){
+      const now=Date.now();
+      for(const [id,expires] of actions)if(expires<=now)actions.delete(id);
+      if(!Number.isSafeInteger(job.expires)||job.expires<=now+3000||job.expires>now+60000||actions.has(job.id)){
+        answer={text:'Запрос истёк или уже обработан. Проверьте результат в окне.',failed:true};
+      }else{
+        actions.set(job.id,job.expires);
+        const deadline=AbortSignal.timeout(job.expires-now-2500);
+        answer=await access.run(job,AbortSignal.any([deadline,signal]));
+      }
+    }else answer=await access.run(job);
     if(!access.usable()||signal.aborted)return;
     let envelope=await seal(job,answer);
     if(answer.eligible&&!answer.eligible())envelope=await seal(job,{text:'Окно больше недоступно.',failed:true});

@@ -12,7 +12,10 @@ function extensionReadback(id){
  const row=[...document.querySelectorAll('.mouse-extension-row')].find(node=>node.dataset.id===id),pin=[...document.querySelectorAll('.mouse-extension-pin')].find(node=>node.dataset.id===id);
  const image=node=>{const img=node?.querySelector('img');return img?{complete:img.complete,width:img.naturalWidth,height:img.naturalHeight,src:img.src,rect:rect(img)}:null;};
  const modal=document.querySelector('#mouse-extensions-dialog'),name=row?.querySelector('.mouse-extension-name'),heading=row?.querySelector('.mouse-extension-heading'),actions=row?.querySelector('.mouse-extension-actions');
- return{theme:document.documentElement.dataset.theme,open:modal.open,dialog:rect(modal),list:rect(document.querySelector('#mouse-extensions-list')),row:row?{id:row.dataset.id,state:row.dataset.state,rect:rect(row),heading:rect(heading),name:{text:name?.textContent,rect:rect(name)},detail:row.querySelector('.mouse-extension-detail')?.textContent,image:image(row),actions:rect(actions),controls:[...actions.querySelectorAll('button')].map(button=>({text:button.textContent,action:button.dataset.action||'',disabled:button.disabled,rect:rect(button)}))}:null,pin:pin?{id:pin.dataset.id,rect:rect(pin),title:pin.title,image:image(pin)}:null};
+ const describe=button=>({text:button.textContent,action:button.dataset.action||'',disabled:button.disabled,rect:rect(button)});
+ const menu=row?.querySelector('.mouse-extension-menu:popover-open');
+ const popover=menu?{rect:rect(menu),viewport:{x:0,y:0,width:innerWidth,height:innerHeight},controls:[...menu.querySelectorAll('button')].map(describe)}:null;
+ return{popover,theme:document.documentElement.dataset.theme,open:modal.open,dialog:rect(modal),list:rect(document.querySelector('#mouse-extensions-list')),row:row?{id:row.dataset.id,state:row.dataset.state,rect:rect(row),heading:rect(heading),name:{text:name?.textContent,rect:rect(name)},detail:row.querySelector('.mouse-extension-detail')?.textContent,image:image(row),actions:rect(actions),controls:[...actions.querySelectorAll('button'),row.querySelector('.mouse-extension-more')].map(describe)}:null,pin:pin?{id:pin.dataset.id,rect:rect(pin),title:pin.title,image:image(pin)}:null};
 }
 function assertCard(value,{id,name,icon}){
  assert.equal(value.open,true);assert.ok(value.row,'Installed extension identity exists');assert.equal(value.row.name.text,name);
@@ -131,6 +134,13 @@ module.exports=async function extensions64(ctx){
    const value=await read(id);assertCard(value,{id,name,icon:expectedIcon});output.cards.push(value);
    const actualGoogle=await read(google.id);assertCard(actualGoogle,google.entry);assert.equal(actualGoogle.row.state,'enabled');google.cards.push(actualGoogle);
    output.captures.push(await presentation('mouse-664-extensions-'+theme+'.png',{theme},[value,actualGoogle]));
+   const more='.mouse-extension-row[data-id="'+google.id+'"] [data-action="more"]';
+   const openInput=await input(more);
+   const menu=await until(async()=>(await read(google.id)).popover,'real Google card menu opens');
+   assert.deepEqual(menu.controls.map(b=>b.action),['open-store','remove']);
+   const closeInput=await input(more);
+   await until(async()=>!(await read(google.id)).popover,'real Google card menu closes');
+   actualGoogle.menu={...menu,openInput,closeInput};
   }
   await input(selector('set-pinned'));await until(()=>state()?.pinned,'pin persists');await close();
   await until(async()=>{const value=await read(id);return value.pin?.image?.complete&&value.pin?.image?.width===32;},'toolbar icon decodes');
@@ -157,7 +167,7 @@ module.exports=async function extensions64(ctx){
   await input(selector('set-pinned'));await until(()=>state()?.pinned===false,'unpin persists');await until(async()=>!(await read(id)).pin,'unpin removes toolbar icon');
   await input(selector('set-pinned'));await until(()=>state()?.pinned===true,'repin persists');
   const second=await openedPage();output.secondPage=second.value;assert.notEqual(second.record.id,first.record.id);assert.notEqual(second.value.timeOrigin,first.value.timeOrigin);
-  await open();await input(selector('remove'));await until(()=>!state()&&second.record.webContents.isDestroyed(),'remove closes page and removes active registry');
+  await open();await input(selector('more'));await until(async()=>(await read(id)).popover,'fixture menu opens');await input(selector('remove'));await until(()=>!state()&&second.record.webContents.isDestroyed(),'remove closes page and removes active registry');
   await until(async()=>{const value=await read(id);return!value.row&&!value.pin;},'removed identity leaves no stale UI');output.removed=true;await close();
   google.collectionAfter=extensions.state();assert.deepEqual(google.collectionAfter,google.collectionBefore,'The real default survives the entire unpacked fixture lifecycle unchanged');
   google.registryAfter=JSON.parse(await fs.readFile(path.join(app.getPath('userData'),'mouse-local-extensions','web-store','registry.json'),'utf8'));assert.deepEqual(google.registryAfter,google.registry);

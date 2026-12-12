@@ -79,3 +79,124 @@ for(const platform of ['darwin','win32'])test('private workspace binds its own c
  const rects=[{x:7,y:13,width:201,height:111}];assert.equal(browser.mouseCornerMask(rects),'owned-painted');
  assert.equal(calls.length,1);assert.equal(calls[0].rects,rects);assert.equal(calls[0].owner,browser);assert.notEqual(calls[0].owner,normalBrowser);
 });
+
+const {PrivateMode}=require('./mouse-private.cjs');
+function privateFixture(){
+ const state={tabs:[],desktops:{items:[{count:0},{count:0}]}};
+ const session={browser:{state:()=>state}};
+ const mode=new PrivateMode({});
+ mode.current=session;
+ return {state,mode,session};
+}
+test('automatic exit requires a completed close and no tabs across all rooms',async()=>{
+ const {state,mode,session}=privateFixture();
+ const calls=[];mode.enter=()=>calls.push('enter');mode.leave=expected=>{assert.equal(expected,session);mode.current=null;calls.push('leave');};
+ state.desktops.items[1].count=1;await mode.toggle(session);
+ state.desktops.items[1].count=0;state.tabs.push({id:'start'});await mode.toggle(session);
+ state.tabs=[];await mode.toggle({});assert.deepEqual(calls,[]);
+ await Promise.all([mode.toggle(session),mode.toggle(session)]);
+ await mode.toggle(session);await mode.toggle(null);
+ assert.deepEqual(calls,['leave']);
+ await mode.toggle();assert.deepEqual(calls,['leave','enter']);
+});
+test('new private content while preparing exit keeps the active session',async()=>{
+ for(const step of ['prepareDocuments','onPrivacyChange']){
+  const {state,mode,session}=privateFixture();
+  mode[step]=async()=>{state.desktops.items[0].count=1;};
+  await assert.rejects(mode.toggle(session),{code:'MOUSE_DOCUMENT_CANCEL'});
+  assert.equal(mode.current,session);assert.equal(mode.busy,false);
+ }
+});
+test('private exit request respects cancellation, pins and non-private windows',async()=>{
+ const code=fs.readFileSync(require.resolve('./mouse/browser.js'),'utf8');
+ const source=code.slice(code.indexOf(' async function afterClose('),code.indexOf(' async function removePane('));
+ const m={privateMode:false,pinnedPanes:{}},requests=[];
+ const close=require('node:vm').runInNewContext(source+';closeTab',{m,N:{browser:async(_,args)=>({cancelled:args.id==='cancel'}),leaveEmptyPrivate:()=>requests.push('empty')}});
+ await close('normal');m.privateMode=true;await close('cancel');m.pinnedPanes.p1='tab';await close('other');
+ assert.deepEqual(requests,[]);delete m.pinnedPanes.p1;await close('last');assert.deepEqual(requests,['empty']);
+});
+test('expansion returns to the saved room and preserves Windows native pane fullscreen',async()=>{
+ const code=fs.readFileSync(require.resolve('./mouse/browser.js'),'utf8');
+ const source=code.slice(code.indexOf(' function toggleRoomWindow('),code.indexOf(' async function togglePaneFullscreen('));
+ const calls=[],N={platform:'darwin'},m={slots:{p2:'page'},classicTabId:''};
+ const toggle=require('node:vm').runInNewContext(source+';toggleRoomWindow',{m,N,tab:id=>id==='page',showClassic:id=>{m.classicTabId=id;calls.push('open '+id)},returnClassicWithPreview:()=>calls.push('grid'),togglePaneFullscreen:()=>calls.push('native')});
+ await toggle('p2');await toggle('p0');assert.deepEqual(calls,['open page','grid']);
+ N.platform='win32';m.classicTabId='';calls.length=0;
+ await toggle('p2');m.focusPane='p2';await toggle('p2');
+ m.focusPane='';m.classicTabId='page';await toggle('p0');
+ assert.deepEqual(calls,['native','native','grid']);
+});
+
+test('private start centres its artwork, text and every favourites row on search in wide and narrow panes',
+ {skip:!process.env.PLAYWRIGHT_EXECUTABLE},async t=>{
+ const {chromium}=require(process.env.PLAYWRIGHT_MODULE||'playwright');
+ const host=await chromium.launch({executablePath:process.env.PLAYWRIGHT_EXECUTABLE,headless:true});
+ t.after(()=>host.close());
+ const page=await host.newPage({reducedMotion:'reduce'});
+ const read=file=>fs.readFileSync(require('node:path').join(__dirname,'mouse',file),'utf8');
+ const sheets=['browser.css','start.css','mouse-final.css','mouse-620.css','mouse-621.css','appearance.css'];
+ const css=[...read('index.html').matchAll(/<link rel="stylesheet" href="([^"]+)"/g)]
+  .map(m=>m[1]).filter(file=>sheets.includes(file));
+ assert.deepEqual(css,sheets);
+ await page.setContent('<!doctype html><html lang="ru" data-platform="win32" data-private="true"><body style="display:block"><main style="position:relative;width:100%;height:100%"></main></body></html>');
+ await page.addStyleTag({content:css.map(read).join('\n')});
+ await page.addScriptTag({content:read('start.js')});
+ const svg=file=>'data:image/svg+xml;base64,'+Buffer.from(read(file)).toString('base64');
+ // Mount the same start component used by Mouse. Only native services and remote icons are stubbed.
+ await page.evaluate(async artwork=>{
+  window.MouseIcons={};
+  window.MouseStartIcons={create:()=>({site(){},provider(){},refresh(){}})};
+  window.MouseSearchSuggestions={attach:()=>({sync(){}})};
+  const data={bookmarks:{items:[],total:0},preferences:{background:'plain'},recent:[]};
+  const N={platform:'win32',start:async()=>data,onStart(){},onLibrary(){}};
+  const home=window.createMouseStart({N,locale:()=>'ru',status:message=>{throw Error(message)}});
+  await home.refresh();
+  home.mount(document.querySelector('main'),'p1',true);
+  const images=[document.querySelector('.private-mascot'),document.querySelector('.private-pixel-title img')];
+  await Promise.all(images.map((img,i)=>{img.src=artwork[i];return img.decode()}));
+  window.populate=async count=>{
+   const items=Array.from({length:count},(_,i)=>({id:String(i),url:'https://example.org/'+i,title:'Сайт '+i}));
+   data.bookmarks={items,total:count};
+   await home.refresh();
+  };
+ },[svg('mouse-private.svg'),svg('incognito-title.svg')]);
+ for(const width of [2048,720,320,280]){
+  await page.setViewportSize({width,height:1284});
+  for(const theme of ['dark','light'])for(const count of [0,10]){
+   const result=await page.evaluate(async({theme,count})=>{
+    document.documentElement.dataset.theme=theme;
+    await window.populate(count);
+    const rect=selector=>document.querySelector(selector).getBoundingClientRect();
+    const row=rect('.home-search-row'),logo=rect('.private-mascot'),title=rect('.private-pixel-title img');
+    const center=(row.left+row.right)/2;
+    const offsets=[center-innerWidth/2,(logo.left+title.right)/2-center];
+    const lines=[...document.querySelectorAll('.private-welcome p,.home-favorites-title')];
+    for(const line of lines){
+     const r=line.getBoundingClientRect();
+     offsets.push((r.left+r.right)/2-center);
+    }
+    const rows=new Map();
+    for(const icon of document.querySelectorAll('.favorites-grid .home-site-icon')){
+     const r=icon.getBoundingClientRect(),y=Math.round(r.top);
+     if(!rows.has(y))rows.set(y,[]);
+     rows.get(y).push(r);
+    }
+    for(const group of rows.values())offsets.push((group[0].left+group.at(-1).right)/2-center);
+    const home=document.querySelector('.home-page');
+    return {offsets,rows:rows.size,total:[...rows.values()].flat().length,overflow:home.scrollWidth-home.clientWidth,
+     fits:logo.width>0&&title.width>0&&logo.right<=title.left&&logo.left>=row.left-1&&title.right<=row.right+1,
+     centered:lines.length===3&&lines.every(line=>getComputedStyle(line).textAlign==='center'),
+     add:rect('.favorite-add .home-site-icon').width>0};
+   },{theme,count});
+   const info=JSON.stringify({width,theme,count,...result});
+   assert.ok(result.add&&result.fits&&result.centered&&result.overflow<=1,info);
+   assert.equal(result.total,count+1,info);
+   assert.ok(count?result.rows>1:result.rows===1,info);
+   assert.ok(result.offsets.every(n=>Math.abs(n)<=1.5),info);
+  }
+ }
+ assert.equal(await page.evaluate(()=>{
+  document.documentElement.dataset.private='false';
+  return getComputedStyle(document.querySelector('.private-welcome')).display;
+ }),'none');
+});

@@ -28,7 +28,7 @@ function assertBase(value,overlay=false){
  const blur=value.surface.backdropFilter.match(/blur\(([0-9.]+)px\)/);if(overlay){assert.equal(value.surface.backdropFilter,'none');assert.equal(value.overlay.open,true);assert.equal(value.overlay.backdropFilter,'none');assert.equal(value.overlay.backgroundColor,value.theme==='light'?'rgba(255, 255, 255, 0.5)':'rgba(0, 0, 0, 0.5)');}else assert.ok(blur&&Number(blur[1])>=16);assert.notEqual(value.surface.backgroundColor,value.toolbar.backgroundColor);
 }
 function assertOverview(value,overlay=false,platform,version){
- assertBase(value,overlay);assert.equal(value.selectedPage,'overview');assert.equal(value.query,'');assert.deepEqual(visibleSections(value),platform==='win32'&&version==='6.0.65'?['privacy','overview-links','appearance']:['privacy','overview-links']);
+ assertBase(value,overlay);assert.equal(value.selectedPage,'overview');assert.equal(value.query,'');assert.deepEqual(visibleSections(value),platform==='win32'&&version==='6.0.65'?['privacy','home-access','overview-links','appearance']:['privacy','overview-links']);
  assert.equal(value.adblock.visible,true);assert.equal(value.adblock.receivesPoint,true);
  if(platform==='win32'&&version==='6.0.65'){
   assert.deepEqual(value.renderer,{platform,version},'Current Windows65 settings readback belongs to the actual renderer');

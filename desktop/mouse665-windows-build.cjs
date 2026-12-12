@@ -9,6 +9,7 @@ module.exports={
  files:[...previous.files.filter(file=>file!=='mouse-home-share.cjs'),
   'mouse-html-fullscreen.cjs','mouse-password-device-store.cjs',
   'mouse-gesture-feedback.cjs','mouse-windows-capture-priority.cjs','mouse-665-*.cjs','!mouse-665-*.test.cjs',
-  'mouse-home-access.cjs','mouse-home-reader.cjs','mouse-home-mcp.cjs','mouse-home-transport.cjs'],
+  'mouse-home-access.cjs','mouse-home-reader.cjs','mouse-home-mcp.cjs','mouse-home-transport.cjs',
+  'mouse-home-controls.cjs','mouse-home-provider.cjs','mouse-home-session.cjs','mouse-home-dialogue.cjs','mouse-home-extras.cjs','mouse-home-rooms.cjs','mouse-home-signin.cjs','mouse-home-indicator.cjs','mouse-home-web.cjs','mouse-microphone.cjs'],
  publish:null,
 };

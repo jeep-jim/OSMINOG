@@ -3,26 +3,139 @@ const {grant}=require('./mouse-home-mcp.cjs');
 const {availableWindows}=require('./mouse-home-reader.cjs');
 const {listen,pinnedOrigin}=require('./mouse-home-transport.cjs');
 
-function conversation(browser,aiId) {
+const sideOrigins=new Set(['https://chatgpt.com','https://claude.ai','https://gemini.google.com',
+  'https://chat.deepseek.com','https://alice.yandex.ru','https://alisa.yandex.ru']);
+function conversation(browser,aiId,api=false,draft=false) {
   try{
     const bank=browser.mouseDesktops.bank,room=bank.current(),tab=browser.tabs.get(aiId);
+    if(api&&aiId===''&&room.layout.aiOpen&&!room.layout.aiId)return {room:room.id,path:''};
     if(!tab||tab.project!==browser.project||tab.lane!=='side'||tab.previewOf||tab.error||
        bank.members[aiId]!==room.id||room.layout.aiId!==aiId||!room.layout.aiOpen)return null;
     const wc=tab.view.webContents;
     if(wc.isDestroyed()||wc.session!==browser.session||wc.isLoadingMainFrame())return null;
     const url=new URL(wc.getURL());
-    if(url.origin!=='https://chatgpt.com'||url.username||url.password||
+    if(url.protocol!=='https:'||url.username||url.password||(draft?!require('./mouse-home-web.cjs').eligibleReceiver(url):!sideOrigins.has(url.origin)))return null;
+    if(api||draft)return {wc,tab,path:url.href,room:room.id,frame:wc.mainFrame};
+    if(url.origin!=='https://chatgpt.com'||
        !/^\/(?:g\/[^/]+\/)?c\/[\w-]+\/?$/.test(url.pathname))return null;
     return {wc,tab,path:url.pathname,room:room.id,frame:wc.mainFrame};
   }catch{return null;}
 }
-function install({electron,win,browser,trusted,available,store,transport=listen}){
+function makeLoginWindow({BrowserWindow,screen,win,session}){
+  const area=screen?.getDisplayMatching?.(win.getBounds())?.workAreaSize||{width:800,height:900};
+  const width=Math.max(320,Math.min(540,area.width-48));
+  const height=Math.max(320,Math.min(640,area.height-64));
+  const login=new BrowserWindow({parent:win,modal:false,title:'Mouse · ChatGPT',width,height,
+    frame:true,titleBarStyle:'default',closable:true,minimizable:true,maximizable:false,fullscreen:false,
+    fullscreenable:false,autoHideMenuBar:true,
+    webPreferences:{session,sandbox:true,contextIsolation:true,nodeIntegration:false,webSecurity:true}});
+  login.setWindowButtonVisibility?.(true);
+  login.webContents.setWindowOpenHandler(()=>({action:'deny'}));
+  login.webContents.on('before-input-event',(event,input)=>{
+    if(input.type!=='keyDown'||input.isComposing||input.alt||input.shift||input.control)return;
+    const key=String(input.key).toLowerCase();
+    if(key==='escape'||input.meta&&key==='w'){
+      event.preventDefault();login.destroy();
+    }else if(input.meta&&key==='m'){
+      event.preventDefault();login.minimize();
+    }
+  });
+  login.webContents.on('will-prevent-unload',event=>event.preventDefault());
+  login.webContents.on('enter-html-full-screen',()=>{if(!login.isDestroyed())login.webContents.exitHtmlFullScreen?.();});
+  return login;
+}
+function install({electron,win,browser,trusted,available,store,transport=listen,apiAvailable=false,webAvailable=false,
+  talkIO,accounts,createProvider=args=>require('./mouse-home-provider.cjs').createProvider(args)}){
   const {ipcMain,powerMonitor,BrowserWindow}=electron;
-  let active=null,setup=null,locked=false,disposed=false,origin='';
-  const key='mouseHomeConnectorOrigin',seen=new WeakSet();
-  const initialized=store?store.get(key).then(values=>{
-    if(!disposed&&!origin)origin=pinnedOrigin(values[key]);
-  }).catch(()=>{}):Promise.resolve();
+  let active=null,setup=null,loginRequired=null,locked=false,disposed=false,origin='';
+  const key='mouseHomeConnectorOrigin',setting='mouseHomeEnabled',seen=new WeakSet();
+  const profile=!!store&&webAvailable;
+  // This preference belongs to the local profile. It grants no permission.
+  // While storage is unavailable, do not treat an unread preference as consent.
+  let initialized=!store,loading=null,enabled=!profile,revision=0,writes=Promise.resolve();
+  // These are shell-only IPCs. The renderer receives display names, never
+  // credentials, codes, cookies or OAuth URLs. Login grants no window access.
+  let planAuth=accounts,planJob=null,catalog=null;
+  const resetPlan=()=>{
+    catalog=null;
+    planJob?.abort();
+    planAuth?.cancel();
+  };
+  async function managePlan(action,options){
+    const {aiId,id='',locale}=options||{};
+    const tr=(ru,en)=>locale==='en'?en:ru;
+    const denied={error:tr('Закройте текущий сеанс и повторите.','Close your current session and retry.')};
+    if(!profile||!apiAvailable||typeof id!=='string'||id.length>128||typeof aiId!=='string'||!enabled||!safe())return denied;
+    if(action==='plan-cancel'){resetPlan();return {};}
+    const source=conversation(browser,aiId,true);
+    if(!source)return denied;
+    if(action==='plan-usage'){
+      try{await electron.shell.openExternal('https://chatgpt.com/settings/usage');return {};}catch{return denied;}
+    }
+    if(active||planJob)return denied;
+    const job=planJob=new AbortController();
+    const current=()=>{
+      const next=conversation(browser,aiId,true);
+      return planJob===job&&!job.signal.aborted&&safe()&&enabled&&!active&&next&&next.wc===source.wc&&next.tab===source.tab&&next.frame===source.frame&&next.path===source.path&&next.room===source.room;
+    };
+    try{
+      if(!planAuth)planAuth=require('./mouse-home-signin.cjs').createSignIn({electron,win,valid:()=>safe()&&enabled});
+      catalog=null;
+      if(action==='plan-login'){
+        const data=await planAuth.login(id,job.signal);
+        if(!current())return denied;
+        if(data.welcome)await electron.dialog.showMessageBox(win,{type:'info',title:'Mouse',
+          message:tr('Вы используете свой тариф ChatGPT','You’re using your ChatGPT plan'),
+          detail:tr('Запросы в этом режиме расходуют лимит вашего тарифа. Управлять расходом можно в настройках ChatGPT.',
+            'This chat uses your plan allowance. Manage usage in ChatGPT settings.'),
+          buttons:[tr('Понятно','Got it')],signal:job.signal});
+        if(!current())return denied;
+        const accounts=await planAuth.list();
+        return current()?{id:data.id,accounts}:denied;
+      }
+      if(action==='plan-logout'){
+        await planAuth.logout(id);
+        if(!current())return denied;
+      }
+      if(action==='plan-models'){
+        const token=await planAuth.token(id,job.signal);
+        if(!current())return denied;
+        const models=await require('./mouse-home-provider.cjs').planModels(token,job.signal);
+        if(!current())return denied;
+        catalog={id,aiId,models,source};
+        return {models};
+      }
+      const list=await planAuth.list();
+      return current()?{accounts:list}:denied;
+    }catch(error){
+      if(error?.code==='scope'&&current()){
+        const list=await planAuth.list();
+        return {accounts:list,id:id||list.at(-1)?.id,error:tr('Использование тарифа не разрешено. Войдите снова, чтобы изменить выбор.','Plan usage was not granted. Sign in again to change your choice.')};
+      }
+      if(error?.localLogout)return {accounts:await planAuth.list(),error:tr('Вы вышли на этом компьютере. Проверьте отключение в настройках ChatGPT.','Signed out locally. Check access in ChatGPT settings.')};
+      if(error instanceof require('./mouse-home-provider.cjs').PublicError)return {error:error.message};
+      const message={
+        scope:tr('Войдите ещё раз и разрешите использование тарифа, если эта функция доступна.','Sign in again and allow plan usage if available.'),
+        storage:tr('Защищённое хранилище компьютера недоступно.','Secure storage is unavailable.'),
+        timeout:tr('Время входа истекло. Попробуйте ещё раз.','Sign-in timed out. Please retry.'),
+        denied:tr('Разрешение не получено. Проверьте доступ по тарифу или используйте обычный чат.','Not authorized. Check plan access or use the regular chat.'),
+        cancel:tr('Вход отменён.','Sign-in cancelled.')
+      }[error?.code];
+      return {error:message||tr('Не удалось подключить тариф ChatGPT. Проверьте доступ в OpenAI и повторите вход.','Could not connect your ChatGPT plan. Check eligibility and sign in again.')};
+    }finally{if(planJob===job)planJob=null;}
+  }
+  function initialize(){
+    if(initialized)return Promise.resolve(true);
+    if(!loading)loading=Promise.resolve().then(()=>store.get(profile?[key,setting]:key)).then(values=>{
+      if(disposed||!values||typeof values!=='object')return false;
+      if(profile)enabled=values[setting]===undefined||values[setting]===true;
+      if(!origin)origin=pinnedOrigin(values[key]);
+      initialized=true;
+      return true;
+    }).catch(()=>false).finally(()=>{loading=null;});
+    return loading;
+  }
+  void initialize();
   const configured=()=>!!origin||transport!==listen;
   // No provider request, list of windows, or read grant follows enrollment.
   // Only a successful top-level visit in the ordinary profile can enroll it.
@@ -32,11 +145,10 @@ function install({electron,win,browser,trusted,available,store,transport=listen}
     wc.on('did-navigate',async(_event,url,status)=>{
       const candidate=!origin&&status>=200&&status<300&&pinnedOrigin(url);
       if(!candidate)return;
-      await initialized;
-      if(origin||!safe()||wc.isDestroyed()||wc.session!==browser.session||tab.lane==='side'||
+      if(!await initialize()||!enabled||origin||!safe()||wc.isDestroyed()||wc.session!==browser.session||tab.lane==='side'||
         browser.tabs.get(tab.id)!==tab||tab.project!==browser.project||wc.getURL()!==url)return;
       origin=candidate;
-      emit({phase:'off',configured:true});
+      emit(profile?capabilities():{phase:'off',configured:true});
       await store.set({[key]:origin}).catch(()=>{});
     });
   }
@@ -44,38 +156,95 @@ function install({electron,win,browser,trusted,available,store,transport=listen}
   function safe(){
     return !disposed&&!locked&&available()&&!browser.privateMode&&!browser.disposed&&!win.isDestroyed()&&!win.webContents.isDestroyed();
   }
+  function capabilities(){
+    const ready=safe()&&initialized;
+    return {configured:ready&&configured(),...(apiAvailable||profile?{api:ready&&apiAvailable}:{}),...(profile&&ready?{enabled}:{})};
+  }
+  async function availability(){
+    if(safe()&&!initialized)await initialize();
+    return capabilities();
+  }
+  async function refreshAvailability(){
+    const result=await availability();
+    if(safe()&&initialized&&(!profile||'enabled' in result))emit(capabilities());
+  }
+  async function setEnabled(options){
+    if(!options||typeof options!=='object'||Array.isArray(options)||Object.keys(options).length!==1||
+       !Object.hasOwn(options,'enabled')||typeof options.enabled!=='boolean')throw Error('Invalid Home preference');
+    if(!safe()||(!initialized&&!await initialize())||!safe())return capabilities();
+    const value=options.enabled,id=++revision;
+    if(!value){
+      // Stop the entire operation before waiting on disk, including a pending
+      // send, login window, snapshot, API request or open approval dialog.
+      enabled=false;
+      cancel();
+      emit(capabilities());
+    }
+    // Serialize writes, but never allow an older completion to turn Home on.
+    const write=writes.then(()=>store.set({[setting]:value}));
+    writes=write.catch(()=>{});
+    try{await write;}catch{throw Error('Could not save Home preference');}
+    if(id===revision&&value&&!disposed){
+      enabled=true;
+      if(safe())emit(capabilities());
+    }
+    return capabilities();
+  }
   function state(){
     if(!active)return {phase:'off'};
-    const {access,options,room}=active;
-    return {...access.status(),aiId:options.aiId,ids:options.ids,scope:options.scope,room};
+    const {access,options,room,provider}=active;
+    const status=access.status();
+    if(['connected','reading'].includes(status.phase))active.lease.start();
+    const talk=active.talk?.status();
+    return {...status,...active.lease.state(),...(talk?{talk}:active.talkNotice?{talkNotice:active.talkNotice}:{}),
+      ...(active.talk&&!talk&&active.lease.allows('send')&&status.phase==='connected'?{telegramWindows:access.telegramWindows()}:{}),
+      ...(options.scope==='selected'&&access.selection?{selectedWindows:access.selection()}:{}),
+      aiId:options.aiId,ids:options.ids,scope:options.scope,room,
+      roomId:active.source.room,control:options.control,...(provider?{api:true,provider}:{})};
   }
   function emit(data=state()){
     if(!win.isDestroyed()&&!win.webContents.isDestroyed())win.webContents.send('mouse:home-access-state',data);
   }
-  function off(error){
+  function off(error,needsLogin=false,notice=''){
     const old=active;
     if(!old)return state();
     active=null;
-    old.access.stop();
+    if(needsLogin)loginRequired={id:old.options.aiId,source:old.source};
+    old.lease.stop();old.access.stop();
     old.abort.abort();
     clearInterval(old.watch);
     for(const [event,fn] of old.events)old.source.wc.removeListener(event,fn);
-    const next={aiId:old.options.aiId,phase:error?'error':'off',...(error?{error}:{})};
+    old.client=null;
+    const next={aiId:old.options.aiId,phase:error?'error':'off',...(error?{error}:{}),...(needsLogin?{needsLogin:true}:{}),...(notice?{notice}:{}),
+      ...(old.draft?{draft:true}:{}),...(old.provider?{api:true,provider:old.provider}:{})};
     emit(next);
     return next;
   }
   function cancel(){
-    off();
+    resetPlan();
+    loginRequired=null;off();
+    if(webAvailable)emit({draft:true,phase:'off',clear:true});
+    closeLogin();
+  }
+  function closeLogin(){
     if(setup&&!setup.isDestroyed())setup.destroy();
     setup=null;
   }
-  function signIn(locale){
-    if(active)return state();
-    if(setup&&!setup.isDestroyed()){setup.show();setup.focus();return state();}
-    // This window shares only the site's web session. No Mouse preload or access IPC.
-    const login=setup=new BrowserWindow({parent:win,title:'Mouse · ChatGPT',width:560,height:720,
-      autoHideMenuBar:true,webPreferences:{session:browser.session,sandbox:true,contextIsolation:true,nodeIntegration:false,webSecurity:true}});
-    login.webContents.setWindowOpenHandler(()=>({action:'deny'}));
+  function closeFocusedLogin(){
+    if(!setup||setup.isDestroyed()||!setup.isFocused())return false;
+    closeLogin();return true;
+  }
+  function signIn(locale,aiId){
+    if(active||!origin||!loginRequired||aiId!==loginRequired.id)return state();
+    const current=conversation(browser,aiId);
+    const prev=loginRequired.source;
+    if(!current||current.wc!==prev.wc||current.frame!==prev.frame||current.path!==prev.path)return state();
+    if(setup&&!setup.isDestroyed()){
+      if(setup.isMinimized())setup.restore();
+      setup.show();setup.focus();return state();
+    }
+    // Only a rejected authentication check can expose this trusted-shell action.
+    const login=setup=makeLoginWindow({BrowserWindow,screen:electron.screen,win,session:browser.session});
     login.webContents.on('page-title-updated',event=>event.preventDefault());
     const title=()=>{
       try{login.setTitle('Mouse · '+new URL(login.webContents.getURL()).origin);}catch{}
@@ -91,73 +260,226 @@ function install({electron,win,browser,trusted,available,store,transport=listen}
     });
     return state();
   }
-  function enable(options){
+  function enable(options,api=false,draft=false){
     if(active)return state();
     const {aiId,scope,ids,locale}=options;
     const t=(ru,en)=>locale==='en'?en:ru;
-    const source=conversation(browser,aiId);
+    if(api&&!['chatgpt','openai','gemini','deepseek','claude','alice'].includes(options.provider))return {phase:'off',api:true};
+    const source=conversation(browser,aiId,api,draft);
+    if(draft&&(!source||source.path!==options.receiver))return {draft:true,error:t('Проверьте адрес чата и дождитесь загрузки.','Check the chat address and wait for it to load.')};
+    if(api&&!source)return {phase:'error',api:true,error:t('Откройте панель ИИ и повторите.','Open the AI panel and try again.')};
     if(!source)return {phase:'error',error:t('Дождитесь загрузки беседы ChatGPT в окне ИИ.','Wait for the conversation to load in the AI panel.')};
-    const item={source,options:{aiId,scope,ids:scope==='selected'?ids:[]},room:browser.mouseDesktops.bank.current().name,
-      abort:new AbortController(),events:[],t};
+    const plan=api&&options.provider==='chatgpt';
+    if(plan&&(!catalog||!planAuth||planJob||!profile||!catalog.id||options.account!==catalog.id||aiId!==catalog.aiId||
+        catalog.source.wc!==source.wc||catalog.source.frame!==source.frame||catalog.source.path!==source.path||
+        catalog.source.room!==source.room||!catalog.models.some(m=>m.id===options.model)||options.key||options.folder))
+      return {phase:'error',api:true,error:t('Выберите аккаунт и модель ChatGPT заново.','Choose a ChatGPT account and model again.')};
+    catalog=null;
+    const item={source,draft,options:{aiId,scope,ids:draft||scope==='selected'?ids:[],control:options.control===true},room:browser.mouseDesktops.bank.current().name,
+      provider:api?options.provider:'',abort:new AbortController(),events:[],t};
+    try{
+      item.lease=require('./mouse-home-session.cjs').createSession({control:item.options.control,mode:draft?'each':options.mode,
+        minutes:draft?10:options.minutes,unlimited:!api&&!draft?options.unlimited:false});
+    }catch{return {phase:'error',api,draft,error:t('Укажите от 1 до 60 минут.','Choose 1 to 60 minutes.')};}
     const valid=()=>{
-      if(active!==item||!safe())return false;
-      const current=conversation(browser,aiId);
+      if(active!==item||!enabled||!safe()||!item.lease.valid())return false;
+      const current=conversation(browser,aiId,api,draft);
       return !!current&&current.tab===source.tab&&current.wc===source.wc&&current.frame===source.frame&&
-        current.path===source.path&&current.room===source.room;
+        current.path===source.path&&(current.room===source.room||browser.mouseDesktops.bank.followPanel===true);
     };
-    active=item;
-    try{item.access=grant({browser,options:item.options,valid,emit});}
+    if(item.options.control&&!draft&&!api){
+      const finish=(why,sent,side,interrupt=false)=>{
+        if(active!==item)return;
+        const reason={
+          manual:t('Диалог завершён','Conversation ended'),
+          cancelled:t('Автоответы не включены','Auto-replies cancelled'),
+          unavailable:t('Откройте личный чат Telegram на последнем сообщении и очистите поля ввода','Open a Telegram personal chat at its latest message and clear both editors'),
+          stopped:t('Собеседник попросил остановиться','The other person asked to stop'),
+          review:t('Нужен ваш ответ. Проверьте сообщения','Your reply is needed. Check the messages'),
+          limit:t('Слишком много сообщений подряд. Проверьте переписку','Too many messages in quick succession. Check the chat'),
+          time:t('Время вышло','Time is up'),repeat:t('Повтор ответа','Reply repeated'),
+          unsafe:t('Текст требует проверки','Text needs review'),timeout:t('Ответ не получен','No reply'),
+          uncertain:t('Отправка не подтверждена','Send unconfirmed'),
+          editor:t('Проверьте поля ввода в обоих чатах','Check both message fields'),
+          changed:t('Чат изменился','Chat changed')
+        }[why]||t('Разговор остановлен','Conversation stopped');
+        const notice=[side,reason].filter(Boolean).join(' · ')+t(' · отправлено ',' · sent ')+sent;
+        // End only the relay. The original receiver, scope, expiry and consent
+        // must still be valid. Never renew a lease, silently resend or re-pair.
+        if(interrupt||why==='time'||!valid()||!item.lease.valid()||!item.access.usable())return off('',false,notice);
+        item.talkNotice=notice;
+        emit();
+      };
+      item.talk=require('./mouse-home-session.cjs').createTalk({browser,source,lease:item.lease,
+        signal:item.abort.signal,valid,emit,finish,win,electron,t,io:talkIO});
+    }
+    async function approve({site,title,action,target,value,proposal},signal){
+      if(!valid()||!item.options.control||signal?.aborted)return false;
+      if(item.talk?.active())return false;
+      if(action==='talk')return !!item.talk&&item.talk.confirm(proposal,value,signal);
+      if(item.lease.allows(action))return true;
+      if(!electron.dialog)return false;
+      const labels={
+        open_adjacent:t('Открыть рядом','Open alongside'),open_room:t('Открыть в комнате','Open in room'),
+        switch_room:t('Сменить комнату','Switch room'),focus_window:t('Показать окно','Focus window'),
+        close_window:t('Закрыть окно','Close window'),copy:t('Заменить текст в буфере обмена','Replace clipboard text'),
+        draw:t('Передать штрих редактору','Draw on canvas'),download:t('Скачать файл','Download file'),
+        send:t('Отправить сообщение','Send message'),search:t('Искать в Google','Search Google'),
+        click:t('Нажать','Click'),type:t('Ввести текст','Enter text'),scroll:t('Прокрутить','Scroll'),
+        navigate:t('Открыть адрес','Open URL'),back:t('Назад','Back'),forward:t('Вперёд','Forward'),reload:t('Обновить','Reload')
+      };
+      if(!Object.hasOwn(labels,action))return false;
+      const clean=x=>String(x||'').replace(/[\u0000-\u001f\u007f\u202a-\u202e\u2066-\u2069]/g,' ');
+      const limit=AbortSignal.timeout(api?60000:30000);
+      const stopped=AbortSignal.any([item.abort.signal,limit,...(signal?[signal]:[])]);
+      const details=[clean(site),clean(title).slice(0,150),clean(target).slice(0,180),value&&'«'+clean(value)+'»'].filter(Boolean);
+      const result=await electron.dialog.showMessageBox(win,{type:'question',
+        title:'Mouse',message:t('Разрешить действие ИИ?','Allow this AI action?')+' · '+labels[action],
+        detail:details.join('\n')+'\n\n'+t('Проверьте сайт, получателя и действие. Разрешение действует один раз.',
+          'Check the site, recipient and action. This approval applies once.'),
+        buttons:[t('Отмена','Cancel'),t('Разрешить один раз','Allow once')],defaultId:0,cancelId:0,
+        noLink:true,signal:stopped});
+      return !stopped.aborted&&result.response===1&&valid();
+    }
+    loginRequired=null;active=item;
+    // This service is installed only by the desktop shell. The live policy is
+    // native, never a capability supplied by a website or an incoming job.
+    try{
+      const extras=item.options.control?require('./mouse-home-extras.cjs').createExtras({browser,win,electron,scope,talk:item.talk,lease:item.lease,signal:item.abort.signal}):null;
+      const indicate=draft?undefined:require('./mouse-home-indicator.cjs').createIndicator({electron,win,browser,signal:item.abort.signal});
+      item.access=draft?require('./mouse-home-web.cjs').createWeb({browser,source,options:item.options,valid,approve,t,extras}):grant({browser,options:item.options,valid,emit,live:true,direct:api,approve,extras,indicate,
+        localOnly:()=>item.talk?.status()?.telegram===true,sessionConsent:()=>item.lease.allows('send')});}
     catch{
-      active=null;
-      return {phase:'error',error:t('Нет доступных окон. Откройте страницу или обновите выбор.','No eligible windows. Open a page or refresh your selection.')};
+      active=null;item.abort.abort();
+      return {phase:'error',api,draft,error:t('Нет доступных окон. Откройте страницу или обновите выбор.','No eligible windows. Open a page or refresh your selection.')};
+    }
+    if(api){
+      try{
+        item.client=createProvider({provider:item.provider,
+          ...(plan?{getToken:signal=>planAuth.token(options.account,signal)}:{}),key:options.key,model:options.model,folder:options.folder,
+          control:item.options.control,sessionConsent:item.lease.state().mode==='session',signal:item.abort.signal,invoke:item.access.invoke});
+      }catch{
+        return off(t('Проверьте ключ API, модель и параметры подключения.','Check your API key, model and settings.'));
+      }
     }
     const revoke=()=>{if(active===item)off();};
-    item.events=[['destroyed',revoke],['render-process-gone',revoke],
+    if(source.wc)item.events=[['destroyed',revoke],['render-process-gone',revoke],
       ['did-start-navigation',(_e,url,inPlace,main)=>{
-        if(!main)return;
+        if(!(_e?.isMainFrame??main))return;
         try{
-          const to=new URL(url);
-          if(inPlace&&to.origin==='https://chatgpt.com'&&to.pathname===source.path)return;
+          const to=new URL(_e?.url??url);
+          if((_e?.isSameDocument??inPlace)&&(api||draft?to.href===source.path:
+              to.origin==='https://chatgpt.com'&&to.pathname===source.path))return;
         }catch{}
         revoke();
       }]];
     for(const [event,handler] of item.events)source.wc.on(event,handler);
-    item.watch=setInterval(()=>{if(active===item&&!item.access.usable())off();},500);
+    let ticks=0;
+    item.watch=setInterval(()=>{
+      if(active!==item)return;
+      if(!item.lease.valid()){
+        const talk=item.talk?.status();
+        if(talk)off('',false,t('Время вышло · отправлено ','Time is up · sent ')+talk.sent);
+        else off(t('Время управления истекло. Доступ закрыт.','Control time expired. Access closed.'));
+        return;
+      }
+      if(!item.access.usable()){off();return;}
+      if(++ticks%2===0){
+        try{item.access.refresh();}catch{off();}
+      }
+    },500);
     item.watch.unref?.();
     emit();
+    if(draft)return item.access.run('draft-prepare');
+    if(api)return state();
     void transport(browser.session,item.abort.signal,item.access,origin).then(revoke,error=>{
       if(active!==item)return;
-      off(error.message==='auth'?t('Нажмите «Подключить Mouse» и войдите в ChatGPT.','Select Connect Mouse and sign in to ChatGPT.'):
-         t('Коннектор недоступен. Проверьте вход через «Подключить Mouse» и повторите.','Connector unavailable. Check your sign-in via Connect Mouse and retry.'));
+      const auth=error?.message==='auth';
+      off(auth?t('Для доступа к Дому войдите в коннектор и снова включите доступ.','Sign in to the connector and turn Home access back on.'):
+         t('Коннектор недоступен. Проверьте соединение и повторите.','Connector unavailable. Check your connection and try again.'),auth);
     });
     return state();
   }
+  async function ask(item,text){
+    const failed=()=>({error:item.provider==='chatgpt'?item.t('Нет ответа. Проверьте доступ в ChatGPT.','No response. Check your ChatGPT plan.'):item.t('Ответ не получен. Проверьте подключение и лимит API.','No answer. Check your connection and API quota.')});
+    if(!item.client||item.pending||typeof text!=='string'||!text.trim()||text.length>8000)return failed();
+    item.pending=true;
+    try{
+      const answer=await item.client.send(text);
+      return active===item&&item.access.usable()&&typeof answer==='string'?{answer}:failed();
+    }catch(error){
+      if(active===item&&error instanceof require('./mouse-home-provider.cjs').PublicError)return {error:error.message};
+      return failed();
+    }
+    finally{item.pending=false;}
+  }
   function request(event,action,options={}){
     trusted(event);
-    if(action==='available')return initialized.then(()=>({configured:safe()&&configured()}));
-    if(!configured())return {phase:'off'};
+    if(action==='available')return availability();
+    if(profile&&action==='set-enabled')return setEnabled(options);
     if(!safe()){cancel();return {phase:'off'};}
-    if(!options||typeof options!=='object'||Array.isArray(options)||JSON.stringify(options).length>8192)throw Error('Invalid request');
+    if(!enabled)return {phase:'off'};
+    if(['plan-login','plan-logout','plan-accounts','plan-models','plan-usage','plan-cancel'].includes(action))return managePlan(action,options);
+    if(action==='microphone')return browser.mouseMicrophone?.settings();
+    if(!(webAvailable&&['draft-list','draft-prepare','draft-insert','draft-act','draft-stop'].includes(action))&&!configured()&&!(apiAvailable&&['state','enableAPI','askAPI','disable'].includes(action)))return {phase:'off'};
+    if(!options||typeof options!=='object'||Array.isArray(options)||JSON.stringify(options).length>(action==='askAPI'?50000:8192))throw Error('Invalid request');
     if(active&&!active.access.usable())off();
-    if(action==='disable')return !active||options.aiId===active.options.aiId?off():{phase:'off'};
-    if(action==='setup')return signIn(options.locale);
-    if(action==='state')return {...state(),windows:availableWindows(browser)};
-    if(action==='enable')return enable(options);
-    if(action==='confirm'&&active&&active.options.aiId===options.aiId){
+    if(webAvailable&&action.startsWith('draft-')){
+      if(active&&(!active.draft||options.aiId!==active.options.aiId))return {error:'Закройте предыдущее подключение.'};
+      if(action==='draft-stop'){if(active)off();return {stopped:true};}
+      if(action==='draft-list')return {windows:availableWindows(browser,{live:true})};
+      if(action==='draft-prepare'){
+        if(active)off();
+        if(options.scope==='room'){
+          if(options.control!==false||options.roomId!==browser.mouseDesktops.bank.active)
+            return {error:'Выберите текущую комнату заново.'};
+          return enable({...options,control:false},false,true);
+        }
+        return enable({...options,scope:'selected'},false,true);
+      }
+      if(active&&['draft-insert','draft-act'].includes(action))return active.access.run(action);
+      return {error:'Обновите снимок окна.'};
+    }
+    if(active?.draft&&['setup','enableAPI','enable'].includes(action))off();
+    if(action==='start-telegram'){
+      // This is a trusted panel action. No MCP command, AI output or page
+      // can switch on automatic replies or nominate a new recipient.
+      if(!active?.talk||active.options.aiId!==options.aiId||active.talk.active())return state();
       const item=active;
-      if(item.access.confirm(options.code))return state();
+      const row=item.access.telegramWindow(options.id);
+      item.talkNotice='';
+      if(!row||!item.talk.startTelegram(row,options.topic??'')){
+        item.talkNotice=item.t('Проверьте чат Telegram, тему и разрешение на управление.','Check the Telegram chat, topic and control consent.');
+        emit();
+      }
+      return state();
+    }
+    if(action==='stop-talk'){
+      if(!active?.talk||active.options.aiId!==options.aiId)return {phase:'off'};
+      active.talk.stopConversation();
+      return state();
+    }
+    if(action==='disable')return !active||options.aiId===active.options.aiId?off():{phase:'off'};
+    if(action==='setup')return signIn(options.locale,options.aiId);
+    if(action==='state')return {...(active?.draft?{phase:'off'}:state()),windows:availableWindows(browser,{live:true})};
+    if(apiAvailable&&action==='enableAPI')return enable(options,true);
+    if(apiAvailable&&action==='askAPI'&&active?.client&&active.options.aiId===options.aiId)return ask(active,options.text);
+    if(action==='enable')return enable(options);
+    if(action==='confirm'&&active&&!active.draft&&active.options.aiId===options.aiId){
+      const item=active;
+      if(item.access.confirm(options.code)){closeLogin();return state();}
       const message=item.t('Код не совпал. Возьмите код из текущей беседы.','Code does not match. Use the code from this conversation.');
       return item.access.usable()?{...state(),error:message}:off(message);
     }
     return {phase:'off'};
   }
   ipcMain.handle('mouse:home-access',request);
-  const lock=()=>{locked=true;cancel();},unlock=()=>{locked=false;};
+  const lock=()=>{locked=true;cancel();},unlock=()=>{locked=false;void refreshAvailability();};
   const events=[[powerMonitor,'lock-screen',lock],[powerMonitor,'unlock-screen',unlock],[powerMonitor,'suspend',cancel],
-    [win.webContents,'render-process-gone',cancel],[win.webContents,'did-start-navigation',(_e,_url,_same,main)=>{if(main)cancel();}],
+    [win.webContents,'render-process-gone',cancel],[win.webContents,'did-start-navigation',(_e,_url,_same,main)=>{if(_e?.isMainFrame??main)cancel();}],
     [win,'closed',cancel]];
   for(const [target,event,fn] of events)target.on(event,fn);
-  return {track,cancel,dispose(){disposed=true;cancel();ipcMain.removeHandler('mouse:home-access');
+  return {track,cancel,closeFocusedLogin,refreshAvailability,dispose(){disposed=true;cancel();ipcMain.removeHandler('mouse:home-access');
     for(const [target,event,fn] of events)target.removeListener(event,fn);}};
 }
-module.exports={install,conversation};
+module.exports={install,conversation,makeLoginWindow};

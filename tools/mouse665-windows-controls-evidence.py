@@ -569,9 +569,20 @@ def verify_default_google(value, extension, parent, image):
              and row['actions']['y'] >= row['heading']['y']+row['heading']['height']-1
              and inside(card.get('dialog'), row.get('rect')) and inside(card.get('list'), row.get('rect')), 'Google card identity is clipped, missing or below its controls')
         controls = row.get('controls', [])
-        need({'activate', 'set-enabled', 'set-pinned', 'remove', 'open-store'} <= {button.get('action') for button in controls}
+        need({'activate', 'set-enabled', 'set-pinned', 'more'} <= {button.get('action') for button in controls}
              and all(button.get('disabled') is False and rect(button['rect'])['height'] >= 28 and inside(row['rect'], button['rect']) for button in controls),
              'Google actual card controls missing or clipped')
+        menu = card.get('menu', {})
+        need([button.get('action') for button in menu.get('controls', [])] == ['open-store', 'remove']
+             and inside(menu.get('viewport'), menu.get('rect'))
+             and all(button.get('disabled') is False and rect(button['rect'])['height'] >= 28 and inside(menu['rect'], button['rect'])
+                     for button in menu['controls']), 'Google extension menu actions missing, disabled or clipped')
+        trigger = '.mouse-extension-row[data-id="'+ident+'"] [data-action="more"]'
+        for key in ('openInput', 'closeInput'):
+            event = menu.get(key)
+            need(type(event) is dict and event.get('selector') == trigger and event in extension['inputs'] and event in parent['nativeInputs'],
+                 'Google extension menu requires actual native open and close controls')
+            native_input(event, parent['pid'])
         visible_icon(row.get('image'), capture, 24)
     pin = value.get('pin', {}).get('pin', {})
     need(pin.get('id') == ident and pin.get('title') == source['name'], 'Google pinned action identity missing')
@@ -791,6 +802,9 @@ def verify_extensions(extension, parent, image, load_image=None, presentation_fi
              and re.fullmatch(r'chrome-extension://[a-p]{32}/panel\.html', page.get('url', '')), 'real installed extension action page did not execute trusted input')
     need(extension['firstPage']['timeOrigin'] != extension['secondPage']['timeOrigin'], 'reenabled extension did not open a fresh real page')
     need(sum(row.get('selector') == '#owned-extension-action' for row in parent['nativeInputs']) == 2, 'extension page clicks missing')
+    row_selector = '.mouse-extension-row[data-id="'+extension['id']+'"] [data-action="'
+    actions = [item.get('selector') for item in extension['inputs'] if item.get('selector','').startswith(row_selector)]
+    need(actions[-2:] == [row_selector+'more"]', row_selector+'remove"]'], 'unpacked extension must be removed via its own menu')
     google = verify_default_google(extension.get('defaultGoogle'), extension, parent, image)
     verify_extension_presentation(extension, parent, image, load_image, presentation_files)
     return {'installedFixture': True, 'iconThemes': 2, 'pinnedIcon': True, 'nativeActions': len(extension['inputs']),

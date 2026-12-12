@@ -101,6 +101,11 @@ module.exports=async ctx=>{
  }
  async function focus(wc=win.webContents){app.focus({steal:true});win.show();win.focus();wc.focus();await fixture.until(()=>win.isFocused(),'638 native focus');}
  async function click(selector,record){
+  // The shared store test addresses the final command. On this desktop the
+  // user must first reveal it via the same extension's overflow button.
+  if(!record&&/^\.mouse-extension-row\[data-id="[a-p]{32}"\] \[data-action="remove"\]$/.test(selector)){
+   await click(selector.replace('[data-action="remove"]','[data-action="more"]'));
+  }
   const wc=record?.page.view.webContents||win.webContents,run=record?source=>fixture.pageJS(record,source):js;
   await focus(wc);await run(`document.querySelector(${JSON.stringify(selector)})?.scrollIntoView({block:'nearest',inline:'nearest'});true`);await fixture.frame();
   let target=`(${nativeHitTarget.toString()})(document.querySelector(${JSON.stringify(selector)}),{})`;

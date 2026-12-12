@@ -10,9 +10,9 @@ const {nativeHitTarget}=require('./mouse-smoke-hit-target.cjs');
 const {ownerPage,colorBounds,assertRetained,installInputProbe,downloadReadback,installDownloadProbe,settingsReadback,assertBranding,METER_WIDTH,METER_HEIGHT}=require('./mouse-633-smoke-helpers.cjs');
 const {zoomPresentation,presentationSettled}=require('./mouse-665-windows-retained-637-zoom-smoke.cjs');
 const SETTINGS=['showFavicons','syncWebsiteTheme','desktopGestures','downloadBounce','downloadBadge'];
-const SECTIONS=['privacy','overview-links','appearance','surface-theme','surface-top','surface-bottom','surface-workspace','interface','scale','workspace','imports','passwords','adblock-subscriptions','adblock-exclusions','private-browsing','capture','downloads','documents','updates','about'];
+const SECTIONS=['privacy','home-access','overview-links','appearance','surface-theme','surface-top','surface-bottom','surface-workspace','interface','scale','workspace','imports','passwords','adblock-subscriptions','adblock-exclusions','private-browsing','capture','downloads','documents','updates','about'];
 const clone=value=>structuredClone(value);
-function overviewSections(platform,version){return platform==='win32'&&version==='6.0.65'?['privacy','overview-links','appearance']:['privacy','overview-links'];}
+function overviewSections(platform,version){return platform==='win32'&&version==='6.0.65'?['privacy','home-access','overview-links','appearance']:['privacy','overview-links'];}
 
 function settingsThemeReadback(){
  const m=MouseTest.model,panel=document.querySelector('#settings-dialog'),section=panel?.querySelector('[data-settings-section="appearance"]'),glass=MouseAppearance.glassSettings(m.appearance);

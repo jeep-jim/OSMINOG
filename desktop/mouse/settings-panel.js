@@ -1,6 +1,7 @@
 'use strict';
-globalThis.createMouseSettings=({N,model:m,action,openPage,setTheme,setLocale,setAppearance,changeLayout,applySide,save,zoom,onSidebar,status,show})=>{
+globalThis.createMouseSettings=({N,model:m,action,openPage,setTheme,setLocale,setAppearance,changeLayout,applySide,save,zoom,onSidebar,status,show,onHomeAccess,refreshHomeAccess})=>{
  const d=document.querySelector('#settings-dialog'),body=d.querySelector('.dialog-content');
+ const supportsHome=['darwin','win32'].includes(N.platform)&&typeof N.homeAccess==='function'&&typeof N.onHomeAccess==='function'&&typeof onHomeAccess==='function';
  const adBlockInfoUrls=new Set(['https://creativecommons.org/licenses/by-sa/3.0/','https://creativecommons.org/licenses/by/3.0/','https://support.google.com/youtube/answer/14129599','https://www.youtube.com/static?template=terms']);
  const shapes={
   overview:'<rect x="3" y="3" width="7" height="7" rx="2"></rect><rect x="14" y="3" width="7" height="7" rx="2"></rect><rect x="3" y="14" width="7" height="7" rx="2"></rect><rect x="14" y="14" width="7" height="7" rx="2"></rect>',
@@ -82,6 +83,16 @@ globalThis.createMouseSettings=({N,model:m,action,openPage,setTheme,setLocale,se
       <button type="button" class="settings-exceptions-link" data-settings-page="privacy" data-settings-target="adblock-subscriptions">Списки и лицензии ${svg('chevron')}</button>
      </details>
     </section>
+    ${supportsHome?`
+    <section class="settings-card" data-settings-section="home-access" data-pages="overview privacy" data-mouse-literal-text
+      data-keywords="ИИ Дом Дому показать доступ подключение подключить управление чат 13 13-е окно код ИИ маус ChatGPT GPT DeepSeek Claude Gemini API AI Home connection connect access chat window Mouse" hidden>
+     ${heading('workspace','green','Доступ ИИ к Дому')}
+     <label class="settings-switch settings-switch-feature">
+      <span class="settings-control-copy"><strong id="settings-home-label"></strong><small id="settings-home-hint"></small></span>
+      <input id="settings-home-switch" type="checkbox" role="switch" aria-labelledby="settings-home-label" aria-describedby="settings-home-hint" autocomplete="off" disabled>
+     </label>
+     <button id="settings-home-open" type="button" hidden></button>
+    </section>`:''}
     <section class="settings-overview-links" data-settings-section="overview-links" data-pages="overview" data-settings-searchable="false">
      <h3>Настройте под себя</h3><div class="settings-quick-grid">${quick('appearance','Тема, цвета и масштаб')}${quick('workspace','Комнаты и расположение окон')}${quick('capture','Снимки и горячие клавиши')}${quick('imports','Закладки и пароли')}</div>
      <p class="settings-autosave">${svg('check')}<span>Изменения сохраняются автоматически.</span></p>
@@ -166,6 +177,42 @@ globalThis.createMouseSettings=({N,model:m,action,openPage,setTheme,setLocale,se
  const avatarPicker=globalThis.createMouseAvatarPicker?.({N,model:m,show,status,onChange:value=>{if(m.privateMode)return;profileState=profileValue(value);renderProfile();}});
  if(accountUI)$('#mouse-account-profile-slot').append($('#settings-profile-editor'));
  const profileText=(ru,en)=>m.locale==='en'?en:ru;
+ // This preference controls the panel only. Consent and its lifetime belong to that panel.
+ const homeSection=$('[data-settings-section=home-access]'),homeSwitch=$('#settings-home-switch'),homeOpen=$('#settings-home-open');
+ let homeBusy=false;
+ function syncHomeAccess(){
+  if(!homeSection)return;
+  if(m.privateMode){homeSection.hidden=true;homeSwitch.disabled=homeOpen.disabled=true;homeSwitch.checked=false;return;}
+  const known=typeof m.homeAccessEnabled==='boolean',enabled=m.homeAccessEnabled===true;
+  homeSection.querySelector('h3').textContent=profileText('Доступ ИИ к Дому','AI access to Home');
+  $('#settings-home-label').textContent=profileText('Показывать подключение в окне ИИ','Show connection controls in the AI window');
+  $('#settings-home-hint').textContent=known?
+   profileText('Включите, чтобы открыть 13-е окно и выбрать, что показать ИИ. Выключение завершит сеанс.','Turn on to open window 13 and choose what to share with AI. Turning off ends the session.'):
+   homeBusy?profileText('Проверяем подключение…','Checking connection…'):profileText('Не удалось проверить подключение.','Could not check the connection.');
+  homeSwitch.checked=enabled;homeSwitch.indeterminate=!known;
+  homeSwitch.disabled=homeBusy||!known;
+  homeOpen.hidden=known?!enabled:typeof refreshHomeAccess!=='function';
+  homeOpen.disabled=homeBusy||homeOpen.hidden;
+  homeOpen.textContent=known?profileText('Открыть подключение','Open connection settings'):profileText('Проверить снова','Check again');
+ }
+ async function changeHomeAccess(value){
+  if(!homeSection||!opened||m.privateMode||homeBusy)return;
+  const refresh=value===undefined;
+  if(refresh?typeof refreshHomeAccess!=='function':typeof m.homeAccessEnabled!=='boolean')return;
+  homeBusy=true;syncHomeAccess();
+  try{
+   if(refresh){await refreshHomeAccess();return;}
+   if(value)close();
+   await onHomeAccess(value);
+  }catch{
+   const error=profileText('Не удалось обновить подключение ИИ. Повторите попытку.','Could not update the AI connection. Try again.');
+   if(!m.privateMode){if(opened)message(error,true);status(error);}
+  }finally{homeBusy=false;syncHomeAccess();}
+ }
+ if(homeSection){
+  homeSwitch.onchange=()=>changeHomeAccess(homeSwitch.checked);
+  homeOpen.onclick=()=>changeHomeAccess(m.homeAccessEnabled===true?true:undefined);
+ }
  function profileValue(value){
   if(!value||typeof value!=='object'||Array.isArray(value))return null;
   const name=typeof value.name==='string'?value.name.trim().slice(0,80):'';
@@ -247,7 +294,7 @@ globalThis.createMouseSettings=({N,model:m,action,openPage,setTheme,setLocale,se
   $('#settings-version').textContent=N.version;$('#settings-sidebar-version').textContent='v'+N.version;$('#settings-private-note').hidden=!m.privateMode;$('#settings-blockads-label').textContent=m.controlSettings?.blockAds===true?'Включена':'Выключена';$('[data-settings-section=privacy]').dataset.enabled=String(m.controlSettings?.blockAds===true);if(!lastAdBlockState)$('.settings-status-row').dataset.state=m.controlSettings?.blockAds===true?'unknown':'off';const mod=N.platform==='darwin'?'⌘':'Ctrl+';
   $('#settings-shortcuts').textContent=`${mod}T — новая вкладка · ${mod}L — адрес · ${mod}O — документ · ${mod}W — закрыть вкладку · Esc — закрыть панель.`;
   document.querySelector('#settings-button')?.setAttribute('aria-expanded',String(opened));
-  surfaceSettingsUI?.sync();adBlockExceptionsUI?.sync();adBlockSubscriptionsUI?.sync();syncProfile();accountUI?.sync();globalThis.MouseLocale?.apply(m.locale);
+  syncHomeAccess();surfaceSettingsUI?.sync();adBlockExceptionsUI?.sync();adBlockSubscriptionsUI?.sync();syncProfile();accountUI?.sync();globalThis.MouseLocale?.apply(m.locale);
  }
  function zoomState(s){if(!Number.isFinite(s?.factor))return;$('#settings-scale-value').textContent=Math.round(s.factor*100)+'%';$('#settings-scale').value=Math.round(s.factor*100);}
  function adBlockState(s){
@@ -272,6 +319,7 @@ globalThis.createMouseSettings=({N,model:m,action,openPage,setTheme,setLocale,se
   const query=normalized($('#settings-search').value),terms=query.split(/\s+/).filter(Boolean);let count=0;
   const accountPage=selectedPage==='account'&&!query&&!!accountUI;$('.settings-sections').hidden=accountPage;if(!accountPage&&accountUI?.isOpen())accountUI.close();else if(accountPage&&!accountUI.isOpen())void accountUI.open();
   for(const section of d.querySelectorAll('[data-settings-section]')){
+   if(section===homeSection&&m.privateMode){section.hidden=true;continue;}
    const walk=document.createTreeWalker(section,NodeFilter.SHOW_TEXT),parts=[];let textNode;while((textNode=walk.nextNode()))parts.push(textNode.data);
    const haystack=normalized(parts.join(' ')+' '+(section.dataset.keywords||'')),words=haystack.match(/[\p{L}\p{N}]+/gu)||[];
    const visible=query?section.dataset.settingsSearchable!=='false'&&terms.every(term=>/^[\p{L}\p{N}]+$/u.test(term)?words.some(word=>term.length<=2?word===term:word.startsWith(term)):haystack.includes(term)):section.dataset.pages.split(' ').includes(selectedPage);
@@ -298,7 +346,7 @@ globalThis.createMouseSettings=({N,model:m,action,openPage,setTheme,setLocale,se
   credentialOffset+=result.items.length;$('#settings-password-more').hidden=credentialOffset>=result.total;
   if(!result.total){const p=document.createElement('p');p.className='hint';p.textContent='Сохранённых паролей пока нет.';list.append(p);}
  }
- async function open(){if(opened)return close();opened=true;message('');if(selectedPage==='account'&&!m.privateMode)filter();else selectPage('overview');sync();if(!d.open)d.show();onSidebar(true);document.querySelector('#settings-button')?.setAttribute('aria-expanded','true');$('#settings-search').focus({preventScroll:true});await Promise.allSettled([N.zoom('state').then(zoomState),N.update('state').then(updateState),archiveState(),importState(),refreshAdBlockState(),adBlockExceptionsUI?.refresh(),adBlockSubscriptionsUI?.refresh(),refreshProfile()]);}
+ async function open(){if(opened)return close();opened=true;message('');if(selectedPage==='account'&&!m.privateMode)filter();else selectPage('overview');sync();if(!d.open)d.show();onSidebar(true);document.querySelector('#settings-button')?.setAttribute('aria-expanded','true');$('#settings-search').focus({preventScroll:true});await Promise.allSettled([m.homeAccessEnabled===undefined?changeHomeAccess(undefined):undefined,N.zoom('state').then(zoomState),N.update('state').then(updateState),archiveState(),importState(),refreshAdBlockState(),adBlockExceptionsUI?.refresh(),adBlockSubscriptionsUI?.refresh(),refreshProfile()]);}
  async function openAccount(mode){
   if(m.privateMode||!accountUI||!['login','register'].includes(mode))return false;
   if(!opened)await open();if(!opened||m.privateMode)return false;
@@ -325,5 +373,5 @@ globalThis.createMouseSettings=({N,model:m,action,openPage,setTheme,setLocale,se
  $('#settings-profile-editor').onkeydown=e=>{if(e.key==='Escape'){e.preventDefault();e.stopPropagation();if(!profileBusy)closeProfileEditor(true);}else if(e.key==='Enter'&&e.target===$('#settings-profile-name-input')){e.preventDefault();void editProfile('set',{name:e.target.value});}};
  $('#settings-profile-flash').onclick=()=>run(async()=>{if(m.privateMode||!profileState?.flashAvailable)return;if(typeof N.flashPanel==='function'){close();return action('flash');}if(typeof N.openFlash==='function'){await N.openFlash();close();}});
  N.onZoom(zoomState);N.onUpdate(updateState);N.onSettings?.(sync);N.onAdBlockState?.(s=>{adBlockSerial++;adBlockState(s);});N.onLibrary(()=>{if(opened)void run(archiveState);});
- return{open,close,openAccount,promptAvatar,selectPage,sync,isOpen:()=>opened,filter,account:accountUI,avatarPicker};
+ return{open,close,openAccount,promptAvatar,selectPage,sync,syncHomeAccess,isOpen:()=>opened,filter,account:accountUI,avatarPicker};
 };

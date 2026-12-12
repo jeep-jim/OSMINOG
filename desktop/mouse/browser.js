@@ -33,7 +33,7 @@
  function visibleTree(){return m.classicTabId?{id:'p0'}:m.focusPane?{id:m.focusPane}:m.tree;}
  function selected(){return tab(m.classicTabId||m.slots[m.active]);}
  // The return control can appear under the stationary pointer that opened a tab.
- function syncView(){const classic=!!m.classicTabId;document.body.dataset.viewMode=classic?'classic':'grid';document.documentElement.dataset.viewMode=document.body.dataset.viewMode;const button=$('#return-to-grid'),label=m.locale==='en'?'Return to your saved window arrangement · Escape':'Вернуться к расположению окон · Esc';if(N.platform==='win32'){if(!classic)button.onpointermove=null;else if(button.hidden)button.onpointermove=event=>{if(event.movementX||event.movementY){button.onpointermove=null;button.title=button.getAttribute('aria-label');}};}button.setAttribute('aria-label',label);button.title=N.platform==='win32'&&button.onpointermove?'':label;button.hidden=!classic;button.querySelector('span').textContent=m.locale==='en'?'Windows':'К окнам';void desktopUI?.gesture?.sync();}
+ function syncView(){const classic=!!m.classicTabId;document.body.dataset.viewMode=classic?'classic':'grid';document.documentElement.dataset.viewMode=document.body.dataset.viewMode;const button=$('#return-to-grid'),label=m.locale==='en'?'Return to your saved window arrangement · Escape':'Вернуться к расположению окон · Esc';if(N.platform==='win32'){if(!classic&&!m.focusPane)button.onpointermove=null;else if(button.hidden)button.onpointermove=event=>{if(event.movementX||event.movementY){button.onpointermove=null;button.title=button.getAttribute('aria-label');}};}button.setAttribute('aria-label',label);button.title=N.platform==='win32'&&button.onpointermove?'':label;button.hidden=!classic&&!m.focusPane;button.querySelector('span').textContent=m.locale==='en'?'Windows':'К окнам';void desktopUI?.gesture?.sync();}
  async function showClassic(id,{remember=true}={}){if(m.switching||!tab(id)||tab(id).lane==='side')return false;const request=m.viewRequest=(m.viewRequest||0)+1,desk=m.desktopId,previous=m.classicTabId;if(remember&&id!==previous)await rememberClassicPreview();if(request!==m.viewRequest||desk!==m.desktopId||m.switching||previous!==m.classicTabId||!tab(id))return false;if(m.focusPane||m.focusAI){restorePane();await N.window('pane-restore');}if(request!==m.viewRequest||desk!==m.desktopId||m.switching||!tab(id)||tab(id).lane==='side')return false;m.classicTabId=id;renderTree();applySide();return true;}
  function returnToGrid(){m.viewRequest=(m.viewRequest||0)+1;const focused=m.focusPane==='p0';m.classicTabId='';if(focused)m.focusPane='';const restore=focused?N.window('pane-restore').catch(e=>setStatus(e.message)):Promise.resolve();renderTree();applySide();return restore;}
  async function rememberClassicPreview(){
@@ -115,7 +115,7 @@
  addressTools=createMouseAddressTools({N,model:m,activateTab:activateDesktopTab,navigate:async(id,url)=>{if(id&&tab(id))await N.browser('navigate',{id,url});else await openPage(url);},layout:requestLayout,hideHints:()=>browsing.hideHints(),status:setStatus});
  createMouseLibraryGlass();
  const home=createMouseStart({N,overlays,navigate:navigateStart,locale:()=>m.locale,status:setStatus,currentTabs:mainTabs,chooseTab:placeHomeTab});
- settingsUI=createMouseSettings({N,model:m,show:(d,options)=>overlays.show(d,options),action,openPage,setTheme,setLocale,setAppearance,changeLayout,applySide,save,zoom:(...args)=>zoomUI?.change(...args),onSidebar:open=>{if(open)roomTabsUI?.close();if(open&&!settingsOverlay.enabled)flashUI?.close(false);m.settingsOpen=open;applySide();},status:setStatus});
+ settingsUI=createMouseSettings({N,model:m,onHomeAccess:configureHome,refreshHomeAccess:()=>aiPanel.refreshHomeAccess(),show:(d,options)=>overlays.show(d,options),action,openPage,setTheme,setLocale,setAppearance,changeLayout,applySide,save,zoom:(...args)=>zoomUI?.change(...args),onSidebar:open=>{if(open)roomTabsUI?.close();if(open&&!settingsOverlay.enabled)flashUI?.close(false);m.settingsOpen=open;applySide();},status:setStatus});
  flashUI=createMouseFlashSidebar({N,model:m,onSidebar:open=>{if(open)roomTabsUI?.close();m.flashOpen=open;applySide();},restore:requestLayout,status:setStatus});
  function setAppearance(changes){const previous=m.appearance,result=MouseAppearance.update(previous,changes,{privateMode:m.privateMode!==false});m.appearance=result.settings;roomSurfaceUI?.sync();if(JSON.stringify(previous.glass)!==JSON.stringify(m.appearance.glass))void glassUI.sync();settingsUI?.sync();toneUI?.sync();void N.appearance?.(MouseAppearance.pageTone(m.appearance,m.theme)).catch(e=>setStatus(e.message));if(previous.paneMode!==m.appearance.paneMode||JSON.stringify(previous.surfaces)!==JSON.stringify(m.appearance.surfaces)||JSON.stringify(previous.tones)!==JSON.stringify(m.appearance.tones)||JSON.stringify(previous.themeTones)!==JSON.stringify(m.appearance.themeTones)){chromeControls?.round();requestLayout();}if(result.persisted===false)setStatus(m.locale==='en'?'The appearance changed for this session, but could not be saved.':'Вид изменён для текущего сеанса, но сохранить настройку не удалось.');if(m.ready)save('appearance');return m.appearance;}
  function controlSettings(value){m.controlSettings=value||{};for(const [key,attribute]of [['showBrandName','showBrandName'],['showFavicons','showFavicons'],['downloadBounce','downloadBounce'],['downloadBadge','downloadBadge']])document.documentElement.dataset[attribute]=String(value?.[key]!==false);settingsUI?.sync();requestLayout();}
@@ -128,7 +128,7 @@
   for(const [index,t]of visible.entries()){
    if(index===boundary)insert(plus,index);
    wanted.add(t.id);let box=existing.get(t.id);
-   if(!box){box=el('div','tab-item');box.dataset.tab=t.id;const select=el('button','tab-title'),close=el('button','tab-close','×');close.title='Закрыть вкладку';select.onclick=()=>safe(()=>showClassic(box.dataset.tab));close.onclick=()=>safe(async()=>{return N.browser('close',{id:box.dataset.tab});});const mute=el('button','tab-mute');mute.type='button';mute.dataset.tabMute='';mute.onclick=()=>safe(()=>N.browser('mute',{id:box.dataset.tab,muted:!tab(box.dataset.tab)?.muted}));box.append(close,select,mute);changed=true;}
+   if(!box){box=el('div','tab-item');box.dataset.tab=t.id;const select=el('button','tab-title'),close=el('button','tab-close','×');close.title='Закрыть вкладку';select.onclick=()=>safe(()=>showClassic(box.dataset.tab));close.onclick=()=>safe(async()=>{return closeTab(box.dataset.tab);});const mute=el('button','tab-mute');mute.type='button';mute.dataset.tabMute='';mute.onclick=()=>safe(()=>N.browser('mute',{id:box.dataset.tab,muted:!tab(box.dataset.tab)?.muted}));box.append(close,select,mute);changed=true;}
    box.classList.toggle('active',(m.classicTabId||m.slots[m.active])===t.id);const mute=box.querySelector('[data-tab-mute]');mute.hidden=!t.audible&&!t.muted;mute.title=m.locale==='en'?(t.muted?'Unmute tab':'Mute tab'):(t.muted?'Включить звук вкладки':'Выключить звук вкладки');mute.setAttribute('aria-label',mute.title);mute.setAttribute('aria-pressed',String(!!t.muted));if(mute.dataset.muted!==String(!!t.muted)){mute.dataset.muted=String(!!t.muted);mute.innerHTML=t.muted?'<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M8 4 4 7H2v6h2l4 3V4ZM12 7l6 6m0-6-6 6"/></svg>':'<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M8 4 4 7H2v6h2l4 3V4Zm4 3a5 5 0 0 1 0 6m3-9a9 9 0 0 1 0 12"/></svg>';}const pinned=Object.values(m.pinnedPanes).includes(t.id),close=box.querySelector('.tab-close');close.disabled=pinned;close.title=pinned?'Сначала открепите окно':'Закрыть вкладку';box.dataset.pinned=String(pinned);const select=box.querySelector('.tab-title'),label=(t.documentId&&t.dirty?'● ':'')+(t.title||t.url);if(box.dataset.documentId!==(t.documentId||''))box.dataset.documentId=t.documentId||'';if(select.textContent!==label)select.textContent=label;const hint=displacedTabTitle?.select===select?'':label;if(select.title!==hint)select.title=hint;if(box.title!==label)box.title=label;
    const iconKey=siteIconKey(t);if(box.dataset.iconKey!==iconKey){box.dataset.iconKey=iconKey;box.querySelector('.favicon')?.remove();select.before(favicon(t));}
    box.dataset.roomGroup=placed.has(t.id)?'placed':'outside';
@@ -203,11 +203,18 @@
  }
  async function mutateDesktopTabs(action,args,override){
   while(m.switching)await deskSwitch;m.switching=true;clearTimeout(m.saveTimer);arrangement?.cancel();
+  let closed=null;
   const operation=(async()=>{
-   const previous=JSON.stringify([m.tree,m.slots,m.active,m.classicTabId]),preferences=prefs(),afterClose=typeof override==='function'?override():override,result=await N.desktops(action,{...args,from:m.desktopId,preferences,...(action==='close-tab'&&afterClose?{afterClosePreferences:{...preferences,...afterClose}}:{})});if(!acceptDesktopResult(result))return null;const accepted=JSON.stringify(prefs());reconcile();
+   const previous=JSON.stringify([m.tree,m.slots,m.active,m.classicTabId]),preferences=prefs(),afterClose=typeof override==='function'?override():override,result=await N.desktops(action,{...args,from:m.desktopId,preferences,...(action==='close-tab'&&afterClose?{afterClosePreferences:{...preferences,...afterClose}}:{})});
+   if(action==='close-tab'&&result.closed?.id===args.id)closed=result;
+   if(!acceptDesktopResult(result))return null;
+   const accepted=JSON.stringify(prefs());reconcile();
    if(JSON.stringify(prefs())!==accepted){await N.save(prefs());if(!stateReceiver.accept(await N.browser('state')))return null;result.state=m.state;result.preferences=prefs();}
    if(JSON.stringify([m.tree,m.slots,m.active,m.classicTabId])!==previous)renderTree();else{renderTabs();syncPaneLabels();}renderAISites();applySide();desktopUI?.render(m.state.desktops);return result;
-  })().finally(()=>{m.switching=false;requestLayout();});deskSwitch=operation.catch(()=>{});return operation;
+  })().finally(()=>{m.switching=false;requestLayout();});deskSwitch=operation.catch(()=>{});
+  const result=await operation;
+  if(closed)await afterClose(closed);
+  return result;
  }
  async function moveAIPreview(pane,id=m.aiPreviewId){
   const from=m.desktopId;while(m.switching)await deskSwitch;
@@ -216,12 +223,19 @@
   if(m.focusAI||m.focusPane){restorePane();await N.window('pane-restore');if(m.desktopId!==from||id!==m.aiPreviewId)throw Error('Рабочий стол уже изменился');}
   return mutateDesktopTabs('detach-preview',{id,pane});
  }
+ async function afterClose(result){
+  if(m.privateMode&&result&&!result.cancelled&&!Object.keys(m.pinnedPanes).length)await N.leaveEmptyPrivate();
+  return result;
+ }
+ async function closeTab(id){return afterClose(await N.browser('close',{id}));}
  async function removePane(id){
-  if(id==='p0'){const page=m.classicTabId;if(page)await N.browser('close',{id:page});returnToGrid();return;}
+  if(id==='p0'){const page=m.classicTabId;if(page&&(await closeTab(page))?.cancelled)return;return returnToGrid();}
   const page=m.slots[id];
   const removedLayout=()=>{const tree=L.remove(m.tree,id)||m.tree,slots={...m.slots};delete slots[id];L.assertPins(m,{tree,slots});return{tree,slots,active:L.leaves(tree).includes(m.active)?m.active:L.leaves(tree)[0]};};
   if(page&&tab(page))return mutateDesktopTabs('close-tab',{id:page},removedLayout);
-  while(m.switching)await deskSwitch;Object.assign(m,removedLayout());reconcile();renderTree();save();
+  while(m.switching)await deskSwitch;
+  if(m.privateMode&&L.leaves(m.tree).length===1&&!Object.keys(m.pinnedPanes).length)return N.leaveEmptyPrivate();
+  Object.assign(m,removedLayout());reconcile();renderTree();save();
  }
 
  async function activateDesktopTab({desk,id}){if(desk!==m.desktopId)await switchDesktop(desk);const t=tab(id);if(!t)throw Error('Вкладка уже закрыта');desktopUI?.close();if(t.lane==='side'){m.classicTabId='';m.aiOpen=true;m.aiId=t.previewOf&&tab(t.previewOf)?t.previewOf:id;renderAISites();renderTree();applySide();save();return;}await showClassic(id);}
@@ -253,10 +267,10 @@
   globalThis.MouseDesktopSlide?.trace?.('render.begin');try{
   if(m.drag||m.swapDrag&&!m.renderingDragDesk)return;browsing.hideHints();reconcile();syncView();const stage=$('#stage');paneChromeBounds.disconnect();stage.replaceChildren();
   function build(t,path=''){
-   if(t.id){const pane=$('#pane-template').content.firstElementChild.cloneNode(true);pane.dataset.pane=t.id;pane.dataset.view=t.id==='p0'?'classic':'grid';const pin=el('button','pane-pin');pin.type='button';pin.innerHTML='<svg viewBox="0 0 18 18" aria-hidden="true"><path d="m7 2 6 3M8 2.5 6 7 3.5 8l8 3.5L10 8.5l2-4M7.5 10l-2.5 6"/></svg>';pin.hidden=!Object.hasOwn(m.pinnedPanes,t.id);pin.onclick=()=>safe(()=>pinPane(t.id,false));pane.querySelector('[data-pane-action=fullscreen]').before(pin);pane.classList.toggle('active',t.id==='p0'||t.id===m.active);pane.addEventListener('pointerdown',()=>setActive(t.id));pane.querySelector('.pane-address').onsubmit=e=>{e.preventDefault();safe(async()=>{setActive(t.id);const value=pane.querySelector('input').value.trim();if(!value)return;const item=tab(paneTabId(t.id));if(item)await N.browser('navigate',{id:item.id,url:value});else await openPage(value,t.id);pane.querySelector('input').blur()})};pane.querySelectorAll('[data-pane-action]').forEach(b=>b.onclick=()=>safe(()=>{setActive(t.id);const a=b.dataset.paneAction;if(a==='fullscreen')return togglePaneFullscreen(t.id);if(a==='open')return openPage('mouse://start',t.id);if(a==='split-x'||a==='split-y')return split(a.slice(-1));if(a==='remove')return removePane(t.id);if(a==='bookmark')return browsing.action('bookmark');const item=tab(paneTabId(t.id));if(item)return N.browser(a,{id:item.id})}));browsing.bind(pane.querySelector('input'));addressTools.bind(pane.querySelector('.pane-head'),()=>tab(paneTabId(t.id)));return pane}
+   if(t.id){const pane=$('#pane-template').content.firstElementChild.cloneNode(true);pane.dataset.pane=t.id;pane.dataset.view=t.id==='p0'?'classic':'grid';const pin=el('button','pane-pin');pin.type='button';pin.innerHTML='<svg viewBox="0 0 18 18" aria-hidden="true"><path d="m7 2 6 3M8 2.5 6 7 3.5 8l8 3.5L10 8.5l2-4M7.5 10l-2.5 6"/></svg>';pin.hidden=!Object.hasOwn(m.pinnedPanes,t.id);pin.onclick=()=>safe(()=>pinPane(t.id,false));pane.querySelector('[data-pane-action=fullscreen]').before(pin);pane.classList.toggle('active',t.id==='p0'||t.id===m.active);pane.addEventListener('pointerdown',()=>setActive(t.id));pane.querySelector('.pane-address').onsubmit=e=>{e.preventDefault();safe(async()=>{setActive(t.id);const value=pane.querySelector('input').value.trim();if(!value)return;const item=tab(paneTabId(t.id));if(item)await N.browser('navigate',{id:item.id,url:value});else await openPage(value,t.id);pane.querySelector('input').blur()})};pane.querySelectorAll('[data-pane-action]').forEach(b=>b.onclick=()=>safe(()=>{setActive(t.id);const a=b.dataset.paneAction;if(a==='fullscreen')return toggleRoomWindow(t.id);if(a==='open')return openPage('mouse://start',t.id);if(a==='split-x'||a==='split-y')return split(a.slice(-1));if(a==='remove')return removePane(t.id);if(a==='bookmark')return browsing.action('bookmark');const item=tab(paneTabId(t.id));if(item)return N.browser(a,{id:item.id})}));browsing.bind(pane.querySelector('input'));addressTools.bind(pane.querySelector('.pane-head'),()=>tab(paneTabId(t.id)));return pane}
    const node=el('div','split');node.dataset.axis=t.axis;node.dataset.path=path;const a=el('div','branch'),b=el('div','branch'),d=el('div','divider');a.style.flex=t.ratio+' 1 0%';b.style.flex=(1-t.ratio)+' 1 0%';a.append(build(t.a,path+'a'));b.append(build(t.b,path+'b'));d.dataset.axis=t.axis;d.dataset.path=path;const hit=el('span','divider-hit');hit.setAttribute('aria-hidden','true');d.append(hit);const locked=L.resizeLocked(m,path);d.tabIndex=locked?-1:0;d.dataset.pinned=String(locked);d.setAttribute('aria-disabled',String(locked));if(locked)d.title='Размер закреплённого окна меняется после открепления';d.setAttribute('role','separator');d.setAttribute('aria-orientation',t.axis==='x'?'vertical':'horizontal');d.setAttribute('aria-label',t.axis==='x'?'Ширина соседних окон':'Высота соседних окон');d.setAttribute('aria-valuenow',Math.round(t.ratio*100));d.onpointerdown=e=>beginDrag(e,{kind:'pane',path,node,a,b,axis:t.axis,divider:d});d.ondblclick=()=>{if(m.switching||L.resizeLocked(m,path))return;L.ratio(m.tree,path,.5);renderTree();save()};d.onkeydown=e=>{if(m.switching||L.resizeLocked(m,path))return;if(!['ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].includes(e.key))return;e.preventDefault();L.ratio(m.tree,path,t.ratio+(['ArrowLeft','ArrowUp'].includes(e.key)?-.03:.03));renderTree();stage.querySelector('.divider[data-path="'+path+'"]')?.focus({preventScroll:true});save()};node.append(a,d,b);return node;
   }
-  if(m.focusPane&&m.focusPane!=='p0'&&!L.leaves(m.tree).includes(m.focusPane))m.focusPane='';document.body.classList.toggle('pane-focused',!!m.focusPane);stage.append(build(visibleTree()));for(const pane of stage.querySelectorAll('.pane')){paneChromeBounds.observe(pane);paneChromeBounds.observe(pane.querySelector('.page-slot'));}stage.querySelectorAll('[data-pane-action=fullscreen]').forEach(b=>{MouseWindowIcons.renderFullscreen(b,!!m.focusPane);b.title=m.focusPane?'Вернуть на прежнее место · Esc':'Развернуть окно на весь экран';b.setAttribute('aria-label',b.title);b.setAttribute('aria-pressed',String(!!m.focusPane))});const count=L.leaves(m.tree).length,select=$('#layout-select');if(![...select.options].some(o=>Number(o.value)===count)){const o=el('option','',String(count));o.value=count;select.append(o)}select.value=String(count);syncLayoutControl();renderTabs();arrangement?.refresh();syncPaneLabels();if(settingsUI?.isOpen())settingsUI.sync();snapPaneLayout();requestLayout();
+  if(m.focusPane&&m.focusPane!=='p0'&&!L.leaves(m.tree).includes(m.focusPane))m.focusPane='';document.body.classList.toggle('pane-focused',!!m.focusPane);stage.append(build(visibleTree()));for(const pane of stage.querySelectorAll('.pane')){paneChromeBounds.observe(pane);paneChromeBounds.observe(pane.querySelector('.page-slot'));}stage.querySelectorAll('[data-pane-action=fullscreen]').forEach(b=>{const single=!!(m.classicTabId||m.focusPane);MouseWindowIcons.renderFullscreen(b,single);b.title=single?(m.locale==='en'?'Back to windows · Esc':'К окнам · Esc'):(m.locale==='en'?'Expand window':'Развернуть окно');b.setAttribute('aria-label',b.title);b.setAttribute('aria-pressed',String(single))});const count=L.leaves(m.tree).length,select=$('#layout-select');if(![...select.options].some(o=>Number(o.value)===count)){const o=el('option','',String(count));o.value=count;select.append(o)}select.value=String(count);syncLayoutControl();renderTabs();arrangement?.refresh();syncPaneLabels();if(settingsUI?.isOpen())settingsUI.sync();snapPaneLayout();requestLayout();
   }finally{globalThis.MouseDesktopSlide?.trace?.('render.end');}
  }
  function beginDrag(e,spec){if(e.button!==0||m.switching)return;e.preventDefault();if(spec.kind==='pane'&&L.resizeLocked(m,spec.path)){setStatus('Сначала открепите окно, чтобы изменить его размер.');return;}spec.divider.focus({preventScroll:true});clearTimeout(m.saveTimer);if(m.ready){const snapshot=structuredClone(prefs()),reason=m.saveReason||'layout';safe(()=>N.save(snapshot,{reason}));}resizeHUD.begin();m.drag={...spec,pointer:e.pointerId};spec.divider.classList.add('dragging');spec.divider.setPointerCapture(e.pointerId);document.body.classList.add('resizing');if(spec.kind!=='settings')void N.browser('layout',{panels:[]});}
@@ -323,6 +337,16 @@
  }
 
  function restorePane(){if(!m.focusPane&&!m.focusAI)return;m.focusPane='';m.focusAI=false;renderTree();applySide();}
+ // The Windows pane button owns native fullscreen. In single-tab view the
+ // same arrow and the grid control both restore the saved room and preview.
+ function toggleRoomWindow(id){
+  if(m.focusPane||m.focusAI)return togglePaneFullscreen(id);
+  if(m.classicTabId)return returnClassicWithPreview();
+  if(N.platform==='win32')return togglePaneFullscreen(id);
+  const page=m.slots[id];
+  if(page&&tab(page))return showClassic(page);
+  return togglePaneFullscreen(id);
+ }
  async function togglePaneFullscreen(id){if(m.focusPane||m.focusAI){restorePane();return N.window('pane-restore')}if(m.classicTabId)id='p0';if(id!=='p0'&&!L.leaves(m.tree).includes(id))return;m.focusPane=id;if(id!=='p0')m.active=id;renderTree();applySide();try{await N.window('pane-fullscreen')}catch(e){restorePane();throw e}}
  async function toggleAIFullscreen(){
   if(aiFocusBusy)return;aiFocusBusy=true;
@@ -361,19 +385,69 @@
   if(shown)setStatus('');return result;
  }
  async function navigateStart(value,pane){setActive(pane);const t=tab(paneTabId(pane)),desk=m.desktopId;if(t?.internal){await N.browser('navigate',{id:t.id,url:value});const next=await N.browser('state');if(!stateReceiver.refresh(next,desk)||!tab(t.id))return;renderTree();save();}else await openPage(value,pane);}
- async function openAI(value){
+ async function openAI(value,{fromAddress=false}={}){
+  if(fromAddress&&m.switching)return;
   while(m.switching)await deskSwitch;
-  const u=new URL(/^[a-z][a-z\d+.-]*:/i.test(value)?value:'https://'+value);
-  if(!['https:','http:'].includes(u.protocol)||u.username||u.password)throw Error('Нужен веб-адрес HTTP или HTTPS без пароля');
-  m.viewRequest=(m.viewRequest||0)+1;if(m.classicTabId)await returnToGrid();const url=u.href,desk=m.desktopId;
-  const id=m.aiSessions[url];if(tab(id))m.aiId=id;else{const result=await N.browser('open',{url,lane:'side'}),next=await N.browser('state');if(!stateReceiver.refresh(next,desk)||!tab(result.id))return;m.aiId=result.id;m.aiSessions[url]=result.id;}
+  const invalid=m.locale==='en'?'Enter an HTTP or HTTPS address without credentials.':'Нужен веб-адрес HTTP или HTTPS без логина и пароля';
+  if(!value||/[\x00-\x1f\x7f\\]/.test(value))throw Error(invalid);
+  const explicit=/^[a-z][a-z\d+.-]*:/i.test(value)&&!/^(?:localhost|[\w.-]+\.[\w-]+):\d+([/?#]|$)/i.test(value);
+  let u;
+  try{u=new URL(explicit?value:'https://'+value);}catch{throw Error(invalid);}
+  if(!['https:','http:'].includes(u.protocol)||u.username||u.password||u.href.length>8192)throw Error(invalid);
+  const current=tab(m.aiId);
+  if(fromAddress&&current?.lane==='side'&&!current.previewOf&&URL.canParse(current.url)&&new URL(current.url).origin===u.origin){
+   if(current.url!==u.href)await N.browser('navigate',{id:current.id,url:u.href});
+   return;
+  }
+  // Switching providers preserves the original chat. Never store a pasted
+  // conversation path, query or hash as another service in the picker.
+  const desk=m.desktopId,url=fromAddress?u.origin+'/':u.href;
+  if(m.classicTabId)await returnToGrid();
+  if(m.switching||m.desktopId!==desk)return;
+  const request=m.viewRequest=(m.viewRequest||0)+1;
+  const id=m.aiSessions[url],existing=tab(id);
+  if(existing?.lane==='side'&&!existing.previewOf){
+   if(fromAddress&&existing.url!==u.href)await N.browser('navigate',{id,url:u.href});
+   if(m.switching||m.desktopId!==desk||!tab(id)||request!==m.viewRequest)return;
+   m.aiId=id;
+  }else{
+   const result=await N.browser('open',{url:u.href,lane:'side'}),next=await N.browser('state');
+   if(!stateReceiver.refresh(next,desk)||!tab(result.id)||request!==m.viewRequest)return;
+   m.aiId=result.id;m.aiSessions[url]=result.id;
+  }
   if(![...presets,...m.aiSites].some(s=>s.url===url)){m.aiSites.push({name:u.hostname,url});m.aiSites=m.aiSites.slice(-12)}
   m.aiOpen=true;renderAISites();$('#ai-select').value=url;syncAIIcon();applySide();save('ai-panel');setStatus('')
  }
 
  const aiIcons=createMouseAIIcons({N,tabs:()=>m.state.tabs,sessions:()=>m.aiSessions});
- const aiPanel=createMouseAIPanel({N,presets,selected:()=>tab(m.aiId),open:openAI,safe,model:m,layout:requestLayout});
- function syncAIIcon(){aiIcons.apply($('#ai-provider-icon'),$('#ai-select').value,m.aiId);aiPanel.sync();}
+ const aiPanel=createMouseAIPanel({N,presets,selected:()=>tab(m.aiId),open:openAI,safe,model:m,layout:requestLayout,homeChanged:()=>settingsUI?.syncHomeAccess?.()});
+ async function configureHome(enabled){
+  const unavailable=m.locale==='en'?'Cannot open Home access. Try again.':'Не удалось открыть доступ к Дому. Повторите попытку.';
+  if(m.privateMode||!await aiPanel.setHomeEnabled(enabled))throw Error(unavailable);
+  if(!enabled)return;
+  // Reuse the active chat and its draft. No navigation or access grant.
+  while(m.switching)await deskSwitch;
+  if(m.privateMode||!m.homeAccessEnabled)return;
+  roomTabsUI?.close();if(m.settingsOpen)settingsUI?.close();if(m.flashOpen)flashUI?.close(false);
+  if(m.libraryOpen)browsing.close();
+  if(m.focusPane){restorePane();await N.window('pane-restore');}
+  if(m.classicTabId)await returnToGrid();
+  if(!m.homeAccessEnabled||m.privateMode)return;
+  m.aiOpen=true;renderAISites();applySide();save('ai-panel');
+  if(!aiPanel.revealHome()){
+   $('#ai-select').focus();
+   setStatus(m.locale==='en'?'Choose an AI service at the top of the panel.':'Выберите сервис ИИ вверху панели.');
+  }
+ }
+ function syncAIIcon(){
+  const picker=$('#ai-select'),live=tab(m.aiId)?.url;
+  if(live&&URL.canParse(live)){
+   const origin=new URL(live).origin;
+   const same=value=>URL.canParse(value)&&new URL(value).origin===origin;
+   if(!same(picker.value))picker.value=Array.from(picker.options).find(o=>same(o.value))?.value||'';
+  }
+  aiIcons.apply($('#ai-provider-icon'),picker.value,m.aiId);aiPanel.sync();
+ }
  function renderAISites(){const s=$('#ai-select');s.replaceChildren(el('option','','Выберите сервис…'));s.firstElementChild.value='';for(const site of [...presets,...m.aiSites]){const o=el('option','',site.name);o.value=site.url;s.append(o)}const selectedUrl=Object.keys(m.aiSessions).find(url=>m.aiSessions[url]===m.aiId);s.value=selectedUrl||'';const custom=el('option','','Другой ИИ по ссылке…');custom.value='custom';s.append(custom);syncAIIcon()}
  $('#ai-select').onchange=e=>safe(async()=>{if(e.target.value==='custom'){await showUrl('ai');renderAISites();}else if(e.target.value)await openAI(e.target.value);syncAIIcon();});
  async function showDialog(id){roomTabsUI?.close();browsing.hideHints();await overlays.show($(id))}
@@ -385,7 +459,7 @@
  $('#update-install').onclick=()=>safe(async()=>renderUpdate(await N.update('install')));
  $('#update-check').onclick=()=>safe(async()=>renderUpdate(await N.update('check')));$('#update-download').onclick=()=>safe(async()=>renderUpdate(await N.update('download')));$('#update-open').onclick=()=>safe(async()=>renderUpdate(await N.update('open')));N.onUpdate(renderUpdate);
  const globalCaptureSettings=createMouseGlobalCaptureSettings({N,status:setStatus});
- async function switchDesktop(id,add=false,{keepNora=false,keepDrag=false}={}){
+ async function switchDesktop(id,add=false,{keepNora=false,keepDrag=false,homeTicket=''}={}){
 
   while(m.switching)await deskSwitch;if(!add&&id===m.desktopId)return;roomTabsUI?.close();
   const keepOpen=keepNora&&desktopUI?.isOpen===true,oldFocusPane=m.focusPane,oldFocusAI=m.focusAI;
@@ -397,7 +471,7 @@
    if(!keepOpen&&(m.focusPane||m.focusAI)){restorePane();await N.window('pane-restore');}
    const order=m.state.desktops?.items||[],direction=add?1:(order.findIndex(d=>d.id===id)>=order.findIndex(d=>d.id===m.desktopId)?1:-1);
    await MouseDesktopSlide.run({N,workspace:$('#workspace'),model:m,layout:layoutNow,direction,lease,change:async()=>{
-   globalThis.MouseDesktopSlide?.trace?.('switch.select');const result=await N.desktops(add?'add':'switch',{id,from:m.desktopId,preferences:prefs()});globalThis.MouseDesktopSlide?.trace?.('switch.selected');
+   globalThis.MouseDesktopSlide?.trace?.('switch.select');const result=await N.desktops(homeTicket?'home-window':add?'add':'switch',{id,from:m.desktopId,preferences:prefs(),...(homeTicket?{ticket:homeTicket}:{})});globalThis.MouseDesktopSlide?.trace?.('switch.selected');
    const p=result.preferences;if(!stateReceiver.accept(result.state,p.desktopId))return;m.desktopId=p.desktopId;m.viewRequest=(m.viewRequest||0)+1;m.classicTabId='';m.mode=p.mode||'';m.presetTabs=p.presetTabs||{};m.tree=L.validate(p.tree);m.slots=p.slots||{};m.pinnedPanes=L.pins(p);m.active=p.active;m.tabOrder=p.tabOrder||[];m.aiOpen=p.aiOpen===true;m.aiWidth=p.aiWidth||360;m.aiPreviewRatio=L.previewRatio(p.aiPreviewRatio);m.aiId=p.aiId||'';m.aiSessions=p.aiSessions||{};
    // A background swipe keeps the native window and sidebar geometry stable.
    // Keep fullscreen ownership represented in the UI until its normal exit.
@@ -422,10 +496,14 @@
  async function action(name){
   if(name==='screenshot')return capture.open();
   roomTabsUI?.close();
-  if(name==='return-to-grid')return returnClassicWithPreview();
+  if(name==='return-to-grid')return m.focusPane&&!m.classicTabId?togglePaneFullscreen(m.focusPane):returnClassicWithPreview();
   if(name==='website')return showDialog('#website-dialog');if(name==='open-website'){$('#website-dialog').close();return openPage('https://mouse.black');}if(name==='open-document')return documentsUI.openFile();if(name==='new-desktop')return switchDesktop('',true);if(name==='desktops')return desktopUI.open();if(name.startsWith('zoom-'))return zoomUI.change(name==='zoom-reset'?'reset':name==='zoom-in'?'plus':'minus');if(name==='ai-fullscreen')return toggleAIFullscreen();if(m.focusAI&&['ai','close-ai','history','searches','bookmarks','downloads','captures','flash','reopen','split-x','split-y','remove-pane'].includes(name)){restorePane();await N.window('pane-restore');}if(name==='close-ai-preview'){if(m.aiPreviewId)return mutateDesktopTabs('close-tab',{id:m.aiPreviewId});return;}if(['ai-preview-back','ai-preview-forward','ai-preview-reload'].includes(name)){if(m.aiPreviewId)return N.browser(name.slice(11),{id:m.aiPreviewId});return;}if(name==='ai-back'||name==='ai-forward'){const t=tab(m.aiId),a=name.slice(3);if(t&&t[a])return N.browser(a,{id:t.id});return}if(name==='restore-pane'){restorePane();return}if(name==='pane-fullscreen')return togglePaneFullscreen(m.active);if(name==='privacy'){await globalThis.MouseFlush?.();return N.privacy();}if(['history','searches','bookmarks','downloads','captures','bookmark','reopen'].includes(name))return browsing.action(name);if(name==='start-settings')return home.customize();if(name==='flash'){if(m.focusPane||m.focusAI){restorePane();await N.window('pane-restore');}await desktopUI?.close({immediate:true});await zoomUI?.close();browsing.close();settingsUI.close();return flashUI.open();}if(name==='passwords'){if(m.privateMode)return;if(!settingsUI.isOpen())await action('settings');settingsUI.selectPage('imports');return passwordsUI?.open();}if(name==='settings'){if(!settingsOverlay.enabled&&(m.focusPane||m.focusAI)){restorePane();await N.window('pane-restore');}await desktopUI?.close({immediate:true});await zoomUI?.close();if(!settingsOverlay.enabled)browsing.close();return settingsUI.open();}if(name==='split-y')return split('y');if(name==='remove-pane')return removePane(m.active);if(name==='fullscreen'||name==='quit')return N.window(name);if(['back','forward','reload'].includes(name)){const t=selected();if(t)return N.browser(name,{id:t.id});return}if(name==='new-tab')return openPage('mouse://start');if(name==='split-x')return split('x');if(name==='theme'){const choice=MouseAppearance.themeChoice(m.theme,m.appearance);return setTheme(['darwin','win32'].includes(N.platform)?(choice==='dark'?'light':choice==='light'?'glass':'dark'):(m.theme==='dark'?'light':'dark'));}if(name==='close-ai'){const id=m.aiId;if(id&&tab(id))return mutateDesktopTabs('close-tab',{id},{aiOpen:false});m.aiOpen=false;applySide();save();return;}if(name==='ai'){if(m.classicTabId)returnToGrid();if(m.flashOpen){flashUI.close(false);m.aiOpen=true;applySide();save();return;}if(m.settingsOpen){settingsUI.close();m.aiOpen=true;applySide();save();return;}if(m.libraryOpen&&name==='ai'){browsing.close();m.aiOpen=true}else m.aiOpen=name==='ai'?!m.aiOpen:false;applySide();save();return}if(name==='ai-settings')return showUrl('ai');if(name==='ai-reload'&&tab(m.aiId))return N.browser('reload',{id:m.aiId});if(name==='updates'){await showDialog('#update-dialog');const state=await N.update('state');renderUpdate(state);if(!['downloading','ready','opened','installing','available'].includes(state.phase))renderUpdate(await N.update('check'))}}
  document.querySelectorAll('[data-action]').forEach(b=>b.onclick=event=>{const opening=safe(()=>action(b.dataset.action));if(N.platform==='win32'&&b.id==='new-tab')deferDisplacedTabTitle(event,opening);return opening;});$('#layout-select').onchange=e=>safe(()=>changeLayout(Number(e.target.value)));$('#layout-menu-button').onclick=()=>safe(openLayoutMenu);
- N.onMenu(name=>safe(async()=>{if(name==='address'){const input=document.querySelector('.pane.active .pane-address input');input?.focus();input?.select();return}if(name==='close-tab'){if(notebookUI?.isOpen()&&document.querySelector('#mouse-notebook')?.contains(document.activeElement))return notebookUI.minimize();const t=selected();if(t)await N.browser('close',{id:t.id});return}if(name==='reload'){const t=selected();if(t)await N.browser('reload',{id:t.id});return}return action(name)}));
+ N.onMenu(name=>safe(async()=>{if(name==='address'||name==='ai-address'){
+  const side=!$('#ai-panel').hidden&&(name==='ai-address'||m.focusAI||document.hasFocus()&&$('#ai-chat-pane').contains(document.activeElement));
+  const input=side?$('#ai-address-input'):$('.pane.active .pane-address input');
+  input?.focus();input?.select();return;
+ }if(name==='close-tab'){if(notebookUI?.isOpen()&&document.querySelector('#mouse-notebook')?.contains(document.activeElement))return notebookUI.minimize();const t=selected();if(t)await closeTab(t.id);return}if(name==='reload'){const t=selected();if(t)await N.browser('reload',{id:t.id});return}return action(name)}));
  $('#address-form').onsubmit=e=>{e.preventDefault();safe(async()=>{const value=$('#address-input').value.trim();if(!value)return;const t=selected();if(t)await N.browser('navigate',{id:t.id,url:value});else await openPage(value);$('#address-input').blur()})};
  // A dialog can close before its consumed Escape bubbles to this view handler.
  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&e.defaultPrevented)return;if(e.key==='Escape'&&htmlFullscreen){e.preventDefault();safe(()=>N.window('exit-fullscreen'));return;}if(e.key==='Escape'&&m.classicTabId&&!m.focusPane&&!m.focusAI&&!m.settingsOpen&&!m.libraryOpen&&!m.flashOpen&&!document.querySelector('dialog[open]:not([data-nonmodal])')){e.preventDefault();safe(returnClassicWithPreview);return;}if(e.key==='Escape'&&(m.focusPane||m.focusAI)&&!document.querySelector('dialog[open]:not([data-nonmodal])')){e.preventDefault();restorePane();safe(()=>N.window('pane-restore'));return}if(e.key==='Escape'&&m.settingsOpen&&!document.querySelector('dialog[open]:not([data-nonmodal])')){e.preventDefault();settingsUI.close();return}if(e.key==='Escape'&&m.flashOpen&&!document.querySelector('dialog[open]:not([data-nonmodal])')){e.preventDefault();flashUI.close();return}if(e.key==='Escape'&&m.libraryOpen&&!document.querySelector('dialog[open]:not([data-nonmodal])')){e.preventDefault();browsing.close();return}if(e.key==='Escape'&&!document.querySelector('dialog[open]:not([data-nonmodal])')){e.preventDefault();safe(()=>N.window('exit-fullscreen'))}});
@@ -488,9 +566,35 @@
   }
   return showClassic(result.id,{remember:false});
  }
- contextUI=createMouseContextMenu({N,model:m,L,openAdjacent,returnToGrid,showClassic,togglePaneFullscreen,show:(dialog,options)=>overlays.show(dialog,options),flush:()=>globalThis.MouseFlush?.(),activate:activateDesktopTab,setActive,changeLayout,split,pinPane,restoreFocused:async()=>{if(m.focusPane||m.focusAI){restorePane();await N.window('pane-restore');}},status:setStatus});
+ contextUI=createMouseContextMenu({N,model:m,L,openAdjacent,returnToGrid,showClassic,togglePaneFullscreen:toggleRoomWindow,show:(dialog,options)=>overlays.show(dialog,options),flush:()=>globalThis.MouseFlush?.(),activate:activateDesktopTab,setActive,changeLayout,split,pinPane,restoreFocused:async()=>{if(m.focusPane||m.focusAI){restorePane();await N.window('pane-restore');}},status:setStatus});
  chromeControls=createMouseChromeControls({model:m,tab});chromeControls.fullscreen(nativeFullscreen);
- N.onActivateTab?.(value=>safe(async()=>{if(!m.ready||m.switching||value.desk!==m.desktopId)return;const request=m.viewRequest=(m.viewRequest||0)+1,next=await N.browser('state');if(request===m.viewRequest&&stateReceiver.refresh(next,value.desk)&&tab(value.id))await showClassic(value.id);}));
+ async function applyHomeWindow({ticket,from,desk,switchTo,focus}){
+  let ok=false;
+  const ready=()=>m.ready&&!m.privateMode&&!m.switching&&!m.drag&&m.desktopId===from;
+  try{
+   if(!ready())return;
+   await globalThis.MouseFlush();if(!ready())return;
+   if(switchTo){
+    await switchDesktop(desk,false,{homeTicket:ticket});
+    if(m.desktopId!==desk)return;
+   }else{
+    const result=await mutateDesktopTabs('home-window',{ticket});
+    if(!result||result.cancelled||!ready())return;
+    const created=result.created;
+    if(created&&created.desk===m.desktopId){
+     if(!tab(created.id))return;
+     if(created.pane){
+      if(m.slots[created.pane]!==created.id)return;
+      if(m.focusPane||m.focusAI){restorePane();await N.window('pane-restore');}
+      if(m.classicTabId)await returnToGrid();
+     }else if(!await showClassic(created.id,{remember:false}))return;
+    }
+   }
+   if(focus&&(!tab(focus)||!await showClassic(focus,{remember:false})))return;
+   requestLayout();ok=true;
+  }finally{await N.desktops('home-finished',{ticket,ok});}
+ }
+ N.onActivateTab?.(value=>safe(async()=>{if(value.homeWindow&&['darwin','win32'].includes(N.platform))return applyHomeWindow(value.homeWindow);if(!m.ready||m.switching||value.desk!==m.desktopId)return;const request=m.viewRequest=(m.viewRequest||0)+1,next=await N.browser('state');if(request===m.viewRequest&&stateReceiver.refresh(next,value.desk)&&tab(value.id))await showClassic(value.id);}));
  function receiveState(state){
   globalThis.MouseDesktopSlide?.trace?.('state.begin');try{
   if(!m.ready){globalThis.MouseDesktopSlide?.trace?.('state.queue');stateReceiver.queue(state);return}if(m.switching||state.desktopId&&m.desktopId!==state.desktopId||!stateReceiver.canAccept(state)){globalThis.MouseDesktopSlide?.trace?.('state.reject');return;}
