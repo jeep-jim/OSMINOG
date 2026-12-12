@@ -1,6 +1,6 @@
 # Mouse — рабочая сводка
 
-**12.12 KRAT. [Mac80 по кнопке и на сайте](docs/desktop/2026-12-12-mac80-telegram-send.md)** У коннектора есть отдельная команда отправки в пустом редакторе Telegram Web. Обычный ввод оставляет черновик. [Проверки на Mac](https://github.com/jeep-jim/OSMINOG/actions/runs/48961119954) · [проверка сайта](https://github.com/jeep-jim/OSMINOG-Releases/actions/runs/48962148775/job/150596460358). Файл канала Mac `2224852961d470fbb2ef962967dd221df9d5faf5`. Следующий тест в «Избранном».
+**12.12. [Автоответы Telegram](docs/desktop/2026-12-12-mac81-windows65-telegram.md)** Mac81 565360db/48975268851 опубликован, [сайт и кнопка](https://github.com/jeep-jim/OSMINOG-Releases/actions/runs/48976319024) проверены. Только при подтверждении чата. [Win65 4d4bcf0e](https://github.com/jeep-jim/OSMINOG/actions/runs/48978051967) на проверке с теми же функциями. Живой диалог после паузы не проверен. [Предыдущая отправка](docs/desktop/2026-12-12-mac80-telegram-send.md).
 
 **12.12. [Mac79](docs/desktop/2026-12-12-mac79-telegram.md)** Кнопка/сайт; Telegram: привязка черновика терялась после вставки; исправление Mac80.
 
@@ -8,7 +8,7 @@
 
 **12.12. [Mac77](docs/desktop/2026-12-12-mac77-direct-chatgpt.md)** Кнопка/сайт; ChatGPT личный тариф при разрешении OpenAI, чат/@Mouse сохранены; тест входа/окна открыт.
 
-**12.12. [Mac76 кнопка](docs/desktop/2026-12-12-mac76-session-consent.md)** 1f91cb47/48940338029 → 43549532/48941146238. «Без повторных подтверждений Mouse» в 13-м окне. Тест @Mouse в новой беседе. [Настройки 75](docs/desktop/2026-12-12-mac75-home-switch.md). [Win65](docs/desktop/2026-12-12-win65-home-previews.md) 0f2996b8/48831444113 на проверке. Blob Mac76: 1ae542266c91947b36e3f84b02fe8f3c83bcc275.
+**12.12. [Mac76 кнопка](docs/desktop/2026-12-12-mac76-session-consent.md)** 1f91cb47/48940338029 → 43549532/48941146238. «Без повторных подтверждений Mouse» в 13-м окне. Тест @Mouse в новой беседе. [Настройки 75](docs/desktop/2026-12-12-mac75-home-switch.md). [Win65](docs/desktop/2026-12-12-win65-home-previews.md) 0f2996b8/48831444113 прошёл обе установки. Blob Mac76: 1ae542266c91947b36e3f84b02fe8f3c83bcc275.
 
 [Выпуск](docs/desktop/2026-12-11-link-capture.md) · [иконка](docs/desktop/2026-12-11-macos-system-icon.md) · [Как устроено](docs/desktop/2026-12-11-adblock-disclosure.md) в Mac68.
 
@@ -45,7 +45,7 @@ Mac/Android6.0.59, TV1.0.1. [Хеши/подписи/проверки/failures](
 - Экономика: 5 free/18 max, +1 комната/день; earned/purchased/admin Сыр отдельно, idempotency/day cap, рейтинг earned. Покупка сверх cap не решена; billing/18 комнат не работают.
 - Метрики: факты/свежесть; нет данных — «—».
 
-Сайт 12.12: Mac80/Win56/Linux42, 17:29 PASS 27/27; прямой GET блокирован DNS. Архив подробностей Mac77–79 в журнале. [Журнал](docs/website/2026-11-22-mouse-black-launch.md).
+Сайт 12.12. Проверка Mac81/Win56/Linux42 прошла. [Журнал](docs/website/2026-11-22-mouse-black-launch.md).
 
 ## Правила
 
