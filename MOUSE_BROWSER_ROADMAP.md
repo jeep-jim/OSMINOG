@@ -1,6 +1,8 @@
 # Mouse — рабочая сводка
 
-**12.12 KRAT. [Mac78 по кнопке и на сайте](docs/desktop/2026-12-12-mac78-permissions.md)** 13-е окно: видны права; стоп диалога ИИ сохраняет прежний доступ; мышка при первом обращении; расширения ⋮. [Сборка](https://github.com/jeep-jim/OSMINOG/actions/runs/48950289210) · [проверка сайта](https://github.com/jeep-jim/OSMINOG-Releases/actions/runs/48951185028/job/150561066584). Blob Mac `cd00ef04af7dcf8707477cb2846beb51837b6de3`. Живой тест DeepSeek открыт.
+**12.12 KRAT. [Mac79 по кнопке и на сайте](docs/desktop/2026-12-12-mac79-telegram.md)** Telegram Web сохраняет привязку к неизменённому черновику при обновлении редактора. Проверки в Chromium на тестовых страницах. Реальный чат требует отдельной проверки. [Сборка](https://github.com/jeep-jim/OSMINOG/actions/runs/48957215075) · [проверка сайта](https://github.com/jeep-jim/OSMINOG-Releases/actions/runs/48958152047/job/150583619113). Файл канала Mac `17b414c4ec1585c65ad38ed171e65fbbebaf046e`.
+
+**12.12 KRAT. [Mac78 по кнопке и на сайте](docs/desktop/2026-12-12-mac78-permissions.md)** 13-е окно: видны права; стоп диалога ИИ сохраняет прежний доступ; мышка при первом обращении; расширения ⋮. [Сборка](https://github.com/jeep-jim/OSMINOG/actions/runs/48950289210) · [проверка сайта](https://github.com/jeep-jim/OSMINOG-Releases/actions/runs/48951185028/job/150561066584). Файл Mac78 на момент выпуска `cd00ef04af7dcf8707477cb2846beb51837b6de3`. Живой тест DeepSeek открыт.
 
 **12.12 KRAT. [Mac77 по кнопке и на сайте](docs/desktop/2026-12-12-mac77-direct-chatgpt.md)** 13-е окно: прямой ChatGPT с личным тарифом при разрешении OpenAI; обычный чат/@Mouse сохранены. [Сборка](https://github.com/jeep-jim/OSMINOG/actions/runs/48946017016) · [проверка сайта](https://github.com/jeep-jim/OSMINOG-Releases/actions/runs/48946998453/job/150547205230). Проверить вход/запрос окна. Blob Mac77 `033bd0c2816a03fef441e8af625ee7c9d264ca6a`.
 
