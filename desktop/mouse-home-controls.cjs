@@ -173,6 +173,70 @@ function pageControls(op) {
     return walk(input) && value.replace(/\u00a0/g,' ')===text;
   }
   const draftKey='__mouseTelegramDraft';
+  const deliveryKey='__mouseTelegramDelivery';
+  // A separate, opt-in "write and send" action starts only on an empty
+  // composer. Never use an old draft, including one from a previous grant.
+  // The renderer holds the original nodes and a one-use nonce. It never
+  // schedules a click. The native owner alone can request a final commit.
+  function stageDelivery(pin) {
+    globalThis[deliveryKey]?.discard('replaced');
+    const transaction={id:op.newDraftId,token:op.token,pin,url:location.href,document,
+      inserting:true,button:null,firstReady:0,reason:'',expires:Date.now()+4500};
+    const {input}=pin;
+    const events=['beforeinput','input','compositionstart','paste','drop','cut'];
+    const invalidate=()=>discard('chat');
+    function discard(reason){
+      if(transaction.reason)return;
+      transaction.reason=reason;
+      for(const event of events)document.removeEventListener(event,edit,true);
+      for(const event of ['pagehide','popstate','hashchange'])window.removeEventListener(event,invalidate,true);
+      observer.disconnect();
+      if(globalThis[deliveryKey]===transaction)delete globalThis[deliveryKey];
+      clearTimeout(timer);
+    }
+    const sameText=()=>matchesDraft(pin,op.value);
+    function edit(event){
+      if(transaction.inserting||event.target!==input&&!input.contains(event.target))return;
+      // Tiptap can report several commits. They are not grants. Compare
+      // actual content every time. Beforeinput catches typing even if the
+      // editor later restores the same string.
+      if(event.type==='input'&&!event.isTrusted&&sameText())return;
+      discard('edit');
+    }
+    const observer=new MutationObserver(()=>{
+      if(!transaction.inserting&&!sameText())discard('edit');
+    });
+    observer.observe(input,{subtree:true,childList:true,characterData:true});
+    const timer=setTimeout(()=>discard('timeout'),4500);
+    for(const event of events)document.addEventListener(event,edit,true);
+    for(const event of ['pagehide','popstate','hashchange'])window.addEventListener(event,invalidate,true);
+    transaction.discard=discard;
+    globalThis[deliveryKey]=transaction;
+    return transaction;
+  }
+  if(op.command==='telegram-review'||op.command==='telegram-commit'){
+    const tx=globalThis[deliveryKey];
+    if(!telegram||!tx||tx.id!==op.newDraftId||tx.token!==op.token||tx.reason)return 'invalid';
+    const stop=reason=>{tx.discard(reason);return reason;};
+    if(tx.document!==document||tx.url!==location.href||Date.now()>=tx.expires||!same(tx.pin,chat()))return stop('chat');
+    if(!matchesDraft(tx.pin,op.value))return stop('text');
+    const buttons=[...tx.pin.box.querySelectorAll(mainButton)].filter(n=>
+      n instanceof HTMLElement&&sendMode(n)==='send'&&onlySend(tx.pin,n)&&describe(n)?.kind==='click');
+    if(buttons.length!==1){
+      if(tx.button||op.command==='telegram-commit')return stop('button');
+      return 'pending';
+    }
+    const button=buttons[0];
+    if(tx.button&&tx.button!==button)return stop('button');
+    if(op.command==='telegram-review'){
+      if(!tx.button){tx.button=button;tx.firstReady=performance.now();return 'pending';}
+      return performance.now()-tx.firstReady>=75?'ready':'pending';
+    }
+    if(!tx.button||performance.now()-tx.firstReady<75||Date.now()>=op.until)return stop('button');
+    stop('consumed');
+    button.click();
+    return 'clicked';
+  }
   function prepared(pin) {
     const d=globalThis[draftKey];
     return !!d && d.id===op.draftId && d.url===location.href && same(d.pin,pin) && matchesDraft(pin,op.draftText);
@@ -181,6 +245,7 @@ function pageControls(op) {
   if (op.command==='list') {
     const state={token:op.token,doc:document,url:location.href,title:document.title,pin:chat(),nodes:[]};
     const bound=telegram&&prepared(state.pin);
+    if(bound)globalThis[draftKey].settling=false;
     if (telegram && !bound) globalThis[draftKey]?.clear();
     globalThis[key]=state;
     const rows=[], candidates=document.querySelectorAll(selectors);
@@ -193,7 +258,7 @@ function pageControls(op) {
       if (editor && (node!==state.pin?.input || !matchesDraft(state.pin,''))) continue;
       if (send && (!bound || !onlySend(state.pin,node))) continue;
       state.nodes.push({ref:new WeakRef(node),signature:JSON.stringify(item),editor,send});
-      rows.push(item);
+      rows.push(editor?{...item,telegramEditor:true}:item);
     }
     // Diagnostic contains no draft, URL, chat name or peer ID.
     if(telegram&&op.draftId&&!state.nodes.some(n=>n.send)){
@@ -243,29 +308,37 @@ function pageControls(op) {
   if (document.activeElement!==node || !valid()) return false;
   if (node.isContentEditable) {
     const range=document.createRange(), selection=document.getSelection();
-    range.selectNodeContents(node);
-    range.collapse(false);
+    const paragraph=entry.editor&&node.matches('[data-chat-input-editor="tiptap"]')&&node.querySelector('p');
+    range.selectNodeContents(paragraph||node);
+    range.collapse(!!paragraph);
     selection.removeAllRanges();
     selection.addRange(range);
   } else {
     node.setSelectionRange(2147483647,2147483647);
   }
   if (document.activeElement!==node || !valid()) return false;
+  if(op.telegramSend){
+    if(!entry.editor||!telegram||!state.pin||!op.newDraftId||!matchesDraft(state.pin,''))return false;
+    globalThis[draftKey]?.clear();
+    const tx=stageDelivery(state.pin);
+    let ok=false;
+    try{ok=document.execCommand('insertText',false,op.value)===true;}
+    finally{tx.inserting=false;if(!ok)tx.discard('failed');}
+    return ok;
+  }
   // Plain text only, no key events, no Enter, no submit and no clipboard.
   const ok=document.execCommand('insertText',false,op.value)===true;
   if (ok && entry.editor && op.newDraftId && state.url===location.href && same(state.pin,chat())) {
     globalThis[draftKey]?.clear();
-    // Web K's Tiptap editor consumes the native input and commits it with
-    // one synthetic input in a microtask. This is still the original edit.
+    // Web K may finish one insertion in several synthetic updates.
+    // The next exact draft listing freezes this short settling period.
     // Observe beforeinput at document capture, ahead of Telegram's listeners.
     // Never rebind to a field or text discovered later, even if it looks equal.
-    let committing=/^\/k\/?$/.test(location.pathname)&&node.matches('.input-message-input[data-chat-input-editor="tiptap"]');
+    const isTiptap=/^\/k\/?$/.test(location.pathname)&&node.matches('.input-message-input[data-chat-input-editor="tiptap"]');
     const changed=event=>{
       if(event.target!==node&&!node.contains(event.target))return;
-      if(committing&&event.target===node&&event.type==='input'&&!event.isTrusted&&
-         event.bubbles&&event.cancelable&&!(event instanceof InputEvent)&&
-         state.url===location.href&&same(state.pin,chat())&&matchesDraft(state.pin,op.value)){
-        committing=false;
+      if(isTiptap&&globalThis[draftKey]?.settling&&event.target===node&&event.type==='input'&&!event.isTrusted&&
+         event.bubbles&&state.url===location.href&&matchesDraft(state.pin,op.value)){
         return;
       }
       clear();
@@ -277,8 +350,8 @@ function pageControls(op) {
       window.removeEventListener('hashchange',clear);
       if(globalThis[draftKey]?.clear===clear)delete globalThis[draftKey];
     };
-    globalThis[draftKey]={id:op.newDraftId,pin:state.pin,url:state.url,clear};
-    if(committing)setTimeout(()=>{committing=false;},0);
+    globalThis[draftKey]={id:op.newDraftId,pin:state.pin,url:state.url,clear,settling:true};
+    if(isTiptap)setTimeout(()=>{if(globalThis[draftKey]?.clear===clear)globalThis[draftKey].settling=false;},900);
     document.addEventListener('beforeinput',changed,true);
     document.addEventListener('input',changed,true);
     window.addEventListener('pagehide',clear);
@@ -363,6 +436,12 @@ function createControls({resolve,approve,extras}) {
         const description=label+(href?' → '+new URL(href).hostname:'');
         session.targets.set(name,{index,kind,description});
         lines.push(name+' · '+kind+' · '+description);
+        if(row.site==='web.telegram.org'&&kind==='type'&&item.telegramEditor===true){
+          const route='c'+(++sequence);
+          const label='Mouse · Telegram · Написать и отправить в этот чат';
+          session.targets.set(route,{index,kind,description:label,telegramSend:true});
+          lines.push(route+' · type · '+label);
+        }
       }
       for (const extra of extras?.list(row,wc)||[]){
         const name='c'+(++sequence);
@@ -400,13 +479,55 @@ function createControls({resolve,approve,extras}) {
       if (await invoke(wc,{...op,command:'check'})!==true) reject(UNAVAILABLE);
       current(row,session);
       session.ready=false;
-      const allowed=await approve({site:row.site,title:clean(row.title,140),action:extra?item.action:action,
+      const allowed=await approve({site:row.site,title:clean(row.title,140),action:item?.telegramSend?'send':extra?item.action:action,
         target:item?.description||NAMES[action],value:dest||value,...(extra&&item.proposal?{proposal:item.proposal}:{})});
       if (allowed!==true) reject(CANCELLED);
       current(row,session);
       if (await invoke(wc,{...op,command:'check'})!==true) reject(UNAVAILABLE);
       current(row,session);
       if (destination(wc,action,value)!==dest) reject(UNAVAILABLE);
+      if(item?.telegramSend){
+        // One explicit Send approval. No keyboard fallback, old draft adoption,
+        // queued renderer clicks or automatic retry on an uncertain result.
+        if(action!=='type'||row.site!=='web.telegram.org')reject(DENIED);
+        drafts.delete(wc);
+        const until=Math.min(op.until??Infinity,Date.now()+3600);
+        const job={...op,until,telegramSend:true,value,newDraftId:randomBytes(24).toString('hex')};
+        const fresh=()=>{
+          current(row,session);
+          if(Date.now()>=until)reject('Отправка отменена. Время проверки истекло.');
+        };
+        const verify=async command=>{
+          fresh();
+          const state=await invoke(wc,{...job,command});
+          fresh();
+          return state;
+        };
+        try{
+          if(await verify('run')!==true)reject('Не удалось подтвердить вставку. Проверьте поле Telegram.');
+          let state='pending';
+          for(let i=0;i<15&&state==='pending';i++){
+            await new Promise(resolve=>setTimeout(resolve,i===0?120:100));
+            state=await verify('telegram-review');
+          }
+          const refusal={
+            text:'Текст в редакторе отличается от введённого.',
+            chat:'Получатель, поле или режим чата изменились.',
+            invalid:'Ввод изменён или ожидание прервано.',
+            pending:'Кнопка отправки не готова или неоднозначна.',
+            button:'Кнопка отправки изменилась.'
+          };
+          if(state!=='ready')reject('Отправка отменена. '+(refusal[state]||'Не удалось проверить редактор.'));
+          fresh();
+          const outcome=await invoke(wc,{...job,command:'telegram-commit'}).catch(()=>null);
+          if(outcome!=='clicked'){
+            if(Object.hasOwn(refusal,outcome))reject('Отправка отменена. '+refusal[outcome]);
+            reject('Результат отправки неизвестен. Не повторяйте её. Проверьте историю чата.');
+          }
+          extras?.record();
+          return 'Кнопка отправки Telegram нажата один раз. Проверьте новую реплику в истории чата. Не отправляйте повторно.';
+        }finally{sessions.delete(wc);}
+      }
       if(extra){
         const valid=()=>{try{return current(row,session)===wc;}catch{return false;}};
         try{
