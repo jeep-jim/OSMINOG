@@ -1,6 +1,8 @@
 # Mouse — рабочая сводка
 
-**12.12 KRAT. [Mac76 по кнопке](docs/desktop/2026-12-12-mac76-session-consent.md)** 1f91cb47/48940338029 → 43549532/48941146238. «Без повторных подтверждений Mouse» в 13-м окне. Проверить с личным @Mouse в новой беседе. [Настройки 75](docs/desktop/2026-12-12-mac75-home-switch.md). [Win65](docs/desktop/2026-12-12-win65-home-previews.md) 0f2996b8/48831444113 на проверке. Сохранить Mac76 blob 1ae542266c91947b36e3f84b02fe8f3c83bcc275.
+**12.12 KRAT. [Mac77 по кнопке и на сайте](docs/desktop/2026-12-12-mac77-direct-chatgpt.md)** В 13-м окне есть «ChatGPT напрямую» с личным тарифом при разрешении OpenAI. Обычный ChatGPT и настроенный @Mouse сохранены. [Сборка](https://github.com/jeep-jim/OSMINOG/actions/runs/48946017016) · [проверка сайта](https://github.com/jeep-jim/OSMINOG-Releases/actions/runs/48946998453/job/150547205230). Проверить реальный вход и запрос к выбранному окну. Текущий файл канала Mac — `033bd0c2816a03fef441e8af625ee7c9d264ca6a`.
+
+**12.12 KRAT. [Mac76 по кнопке](docs/desktop/2026-12-12-mac76-session-consent.md)** 1f91cb47/48940338029 → 43549532/48941146238. «Без повторных подтверждений Mouse» в 13-м окне. Проверить с личным @Mouse в новой беседе. [Настройки 75](docs/desktop/2026-12-12-mac75-home-switch.md). [Win65](docs/desktop/2026-12-12-win65-home-previews.md) 0f2996b8/48831444113 на проверке. Предыдущий файл Mac76 — 1ae542266c91947b36e3f84b02fe8f3c83bcc275.
 
 [Выпуск](docs/desktop/2026-12-11-link-capture.md) · [иконка](docs/desktop/2026-12-11-macos-system-icon.md) · [Как устроено](docs/desktop/2026-12-11-adblock-disclosure.md) в Mac68.
 
@@ -37,7 +39,7 @@ Mac/Android6.0.59, TV1.0.1. [Хеши, подписи, проверки и ис�
 - Экономика: 5 бесплатных/18 максимум, до одной дополнительной комнаты в день; earned/purchased/admin Сыр отдельно, idempotency/day cap; рейтинг earned. Покупка в обход дневного ограничения не решена. Billing/18 комнат пока не работают.
 - Метрики: показывать подтверждённые данные со свежестью; отсутствие — «—».
 
-Сайт 12.12 — Mac76/Win56/Linux42, аудит 13:37 PASS 27/27. [Проверка загрузки Mac](https://github.com/jeep-jim/OSMINOG-Releases/actions/runs/48941146238/job/150528432947). [Аудит](docs/website/2026-11-22-mouse-black-launch.md).
+Предыдущая проверка сайта 12.12 — Mac76/Win56/Linux42, аудит 13:37 PASS 27/27. [Проверка загрузки Mac](https://github.com/jeep-jim/OSMINOG-Releases/actions/runs/48941146238/job/150528432947). [Аудит](docs/website/2026-11-22-mouse-black-launch.md).
 
 ## Постоянные правила
 
