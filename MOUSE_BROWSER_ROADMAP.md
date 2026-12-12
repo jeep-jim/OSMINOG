@@ -1,6 +1,6 @@
 # Mouse — рабочая сводка
 
-**12.12 KRAT. [Mac72 по кнопке](docs/desktop/2026-12-12-mac72-simple-home.md)** 565ad29f/48924648201 → 29740cdb/48925692024. После [71](docs/desktop/2026-12-12-mac71-actions.md) убран «Диалог ИИ». Команды в текущем чате через Дом. Вход по необходимости, микрофон под стрелкой. [Win65](docs/desktop/2026-12-12-win65-home-previews.md) 0f2996b8/48831444113 на проверке. Сохранить Mac72 blob 6c22137a650db1b12228ba6c0b48c6b5081660f1.
+**12.12 KRAT. [Mac73 по кнопке](docs/desktop/2026-12-12-mac73-live-home.md)** a6fba583/48928459543 → 17a68834/48929108933. [Дом 72](docs/desktop/2026-12-12-mac72-simple-home.md). Живой разговор по одному согласию, свитч «Без ограничения времени», исходные чаты при смене комнат. [Win65](docs/desktop/2026-12-12-win65-home-previews.md) 0f2996b8/48831444113 на проверке. Сохранить Mac73 blob 52546d4a375904d1727eed1b12449b4e7fcf2938.
 
 [Выпуск](docs/desktop/2026-12-11-link-capture.md) · [иконка](docs/desktop/2026-12-11-macos-system-icon.md) · [Как устроено](docs/desktop/2026-12-11-adblock-disclosure.md) в Mac68.
 
@@ -37,7 +37,7 @@ Mac/Android6.0.59, TV1.0.1. [Хеши, подписи, проверки и ис�
 - Экономика: 5 бесплатных/18 максимум, до одной дополнительной комнаты в день; earned/purchased/admin Сыр отдельно, idempotency/day cap; рейтинг earned. Покупка в обход дневного ограничения не решена. Billing/18 комнат пока не работают.
 - Метрики: показывать подтверждённые данные со свежестью; отсутствие — «—».
 
-Сайт 12.12 10:43 KRAT — Mac72/Win56/Linux42, 27/27; DNS блокирует прямую перепроверку. [Проверка Mac и загрузки](https://github.com/jeep-jim/OSMINOG-Releases/actions/runs/48925692024/job/150478465733). [Аудит](docs/website/2026-11-22-mouse-black-launch.md).
+Сайт 12.12 11:19 KRAT — Mac73/Win56/Linux42. [Проверка Mac и загрузки](https://github.com/jeep-jim/OSMINOG-Releases/actions/runs/48929108933/job/150489470312). [Аудит](docs/website/2026-11-22-mouse-black-launch.md).
 
 ## Постоянные правила
 
