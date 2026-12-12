@@ -1,5 +1,5 @@
 'use strict';
-globalThis.createMouseSettings=({N,model:m,action,openPage,setTheme,setLocale,setAppearance,changeLayout,applySide,save,zoom,onSidebar,status,show,onHomeAccess,refreshHomeAccess})=>{
+globalThis.createMouseSettings=({N,model:m,action,openPage,setTheme,setLocale,setAppearance,changeLayout,applySide,save,zoom,onSidebar,status,show,onHomeAccess,refreshHomeAccess,onOrchestration})=>{
  const d=document.querySelector('#settings-dialog'),body=d.querySelector('.dialog-content');
  const supportsHome=N.platform==='darwin'&&typeof N.homeAccess==='function'&&typeof N.onHomeAccess==='function'&&typeof onHomeAccess==='function';
  const adBlockInfoUrls=new Set(['https://creativecommons.org/licenses/by-sa/3.0/','https://creativecommons.org/licenses/by/3.0/','https://support.google.com/youtube/answer/14129599','https://www.youtube.com/static?template=terms']);
@@ -85,12 +85,13 @@ globalThis.createMouseSettings=({N,model:m,action,openPage,setTheme,setLocale,se
     </section>
     ${supportsHome?`
     <section class="settings-card" data-settings-section="home-access" data-pages="overview privacy" data-mouse-literal-text
-      data-keywords="ИИ Дом Дому показать доступ подключение подключить управление чат 13 13-е окно код ИИ маус ChatGPT GPT DeepSeek Claude Gemini API AI Home connection connect access chat window Mouse" hidden>
+      data-keywords="Оркестрация Orchestration ИИ Дом Дому показать доступ подключение подключить управление чат 13 13-е окно код ИИ маус ChatGPT GPT DeepSeek Claude Gemini API AI Home connection connect access chat window Mouse" hidden>
      ${heading('workspace','green','Доступ ИИ к Дому')}
      <label class="settings-switch settings-switch-feature">
       <span class="settings-control-copy"><strong id="settings-home-label"></strong><small id="settings-home-hint"></small></span>
       <input id="settings-home-switch" type="checkbox" role="switch" aria-labelledby="settings-home-label" aria-describedby="settings-home-hint" autocomplete="off" disabled>
      </label>
+     <button id="settings-orchestration" type="button" hidden></button>
      <button id="settings-home-open" type="button" hidden></button>
     </section>`:''}
     <section class="settings-overview-links" data-settings-section="overview-links" data-pages="overview" data-settings-searchable="false">
@@ -191,6 +192,13 @@ globalThis.createMouseSettings=({N,model:m,action,openPage,setTheme,setLocale,se
    homeBusy?profileText('Проверяем подключение…','Checking connection…'):profileText('Не удалось проверить подключение.','Could not check the connection.');
   homeSwitch.checked=enabled;homeSwitch.indeterminate=!known;
   homeSwitch.disabled=homeBusy||!known;
+  const manager=$('#settings-orchestration');
+  if(manager&&onOrchestration){
+   manager.hidden=!enabled;manager.disabled=homeBusy;
+   manager.textContent=profileText('Оркестрация','Orchestration');
+   manager.onclick=()=>{if(enabled&&!m.privateMode){close();onOrchestration();}};
+   $('#settings-home-hint').textContent=profileText('Свитчи над чатами ИИ и права в «Оркестрации». При выключении все сеансы завершатся.','Show switches above AI chats and permissions in Orchestration. Turning off ends all sessions.');
+  }
   homeOpen.hidden=known?!enabled:typeof refreshHomeAccess!=='function';
   homeOpen.disabled=homeBusy||homeOpen.hidden;
   homeOpen.textContent=known?profileText('Открыть подключение','Open connection settings'):profileText('Проверить снова','Check again');

@@ -12,7 +12,7 @@ module.exports=async function run({app,win,browser,store,desktopService,privateM
  assert.equal(process.env.CI,'true');assert.equal(process.env.GITHUB_ACTIONS,'true');
  assert.equal(process.platform,'darwin');assert.equal(process.arch,'arm64');
  assert.ok(app.isPackaged&&process.argv.includes('--mouse-668-gesture-smoke'));
- assert.ok(['6.0.68','6.0.69','6.0.70','6.0.71','6.0.72','6.0.73','6.0.74','6.0.75','6.0.76','6.0.77','6.0.78','6.0.79','6.0.80','6.0.81','6.0.82','6.0.83'].includes(app.getVersion()));
+ assert.ok(['6.0.68','6.0.69','6.0.70','6.0.71','6.0.72','6.0.73','6.0.74','6.0.75','6.0.76','6.0.77','6.0.78','6.0.79','6.0.80','6.0.81','6.0.82','6.0.83','6.0.84'].includes(app.getVersion()));
  assert.equal(path.dirname(profile),path.resolve(process.env.RUNNER_TEMP));
  assert.match(path.basename(profile),/^mouse-gesture-profile\.[a-zA-Z0-9]+$/);
  assert.equal(path.resolve(app.getPath('userData')),path.resolve(profile));
@@ -40,14 +40,25 @@ module.exports=async function run({app,win,browser,store,desktopService,privateM
  await until(()=>js('!document.querySelector("#mouse-avatar-picker").open'),'dismiss avatar');
  const available=await js('MouseNative.homeAccess("available")');
  assert.equal(available.configured,false);
- if(['6.0.69','6.0.70','6.0.71','6.0.72','6.0.73','6.0.74','6.0.75','6.0.76','6.0.77','6.0.78','6.0.79','6.0.80','6.0.81','6.0.82','6.0.83'].includes(app.getVersion()))assert.equal(available.api,true);
+ if(app.getVersion()==='6.0.84'){
+  // Verify that the packaged shell reaches the registry on its original IPC.
+  // A provider in this fresh guest's list must not confer any window access.
+  const registry=await js('MouseNative.homeAccess("orchestra",{op:"list"})');
+  assert.equal(registry.enabled,true);
+  assert.ok(Array.isArray(registry.providers)&&Array.isArray(registry.chats)&&Array.isArray(registry.windows));
+  assert.ok(registry.providers.some(p=>p.origin==='https://chat.deepseek.com'&&p.name==='DeepSeek'&&
+   p.custom===false&&p.blocked===false));
+  assert.ok(!registry.chats.some(chat=>chat.active||chat.grant));
+  console.log('MOUSE_684_ORCHESTRA_OK');
+ }
+ if(['6.0.69','6.0.70','6.0.71','6.0.72','6.0.73','6.0.74','6.0.75','6.0.76','6.0.77','6.0.78','6.0.79','6.0.80','6.0.81','6.0.82','6.0.83','6.0.84'].includes(app.getVersion()))assert.equal(available.api,true);
  assert.equal(await js(`(()=>{
   const control=document.querySelector('#home-access-switch');
   return !control || (control.disabled && !control.checked && !!control.closest('[hidden]') && control.getClientRects().length===0);
  })()`),true);
  // This guest profile has no owner endpoint and no API key. Use actual
  // settings controls, never a real provider, to exercise local preference IPC.
- if(['6.0.75','6.0.76','6.0.77','6.0.78','6.0.79','6.0.80','6.0.81','6.0.82','6.0.83'].includes(app.getVersion())){
+ if(['6.0.75','6.0.76','6.0.77','6.0.78','6.0.79','6.0.80','6.0.81','6.0.82','6.0.83','6.0.84'].includes(app.getVersion())){
   assert.equal(available.enabled,true);
   const hit=async selector=>{
    await focus(shell);
@@ -70,19 +81,19 @@ module.exports=async function run({app,win,browser,store,desktopService,privateM
   const idle=await js('MouseNative.homeAccess("state",{})');
   assert.equal(idle.phase,'off');
   assert.equal(await js('document.querySelector("#home-access-api-key").value'), '');
-  if(['6.0.76','6.0.77','6.0.78','6.0.79','6.0.80','6.0.81','6.0.82','6.0.83'].includes(app.getVersion())){
+  if(['6.0.76','6.0.77','6.0.78','6.0.79','6.0.80','6.0.81','6.0.82','6.0.83','6.0.84'].includes(app.getVersion())){
    // The provider constructor is local and lazy. No calls to askAPI, no
    // real keys or account. Check the installed renderer -> IPC -> lease
    // and its revocation in this isolated, disposable profile.
    await js('MouseFlush().then(()=>true)');
-   if(['6.0.77','6.0.78','6.0.79','6.0.80','6.0.81','6.0.82','6.0.83'].includes(app.getVersion())){
+   if(['6.0.77','6.0.78','6.0.79','6.0.80','6.0.81','6.0.82','6.0.83','6.0.84'].includes(app.getVersion())){
     await hit('#home-access-plan-open');
     await until(()=>js('document.querySelector("#home-access-plan-login")?.getClientRects().length && document.querySelector("#home-access-plan-working")?.getClientRects().length && /системный браузер|system browser/i.test(document.querySelector("#home-access-plan-working").textContent)'),'show system browser notice before optional ChatGPT sign-in');
     assert.equal(await js('document.querySelector("#home-access-plan-switch").disabled && document.querySelector("#home-access-api-key").hidden && document.querySelector("#home-access-plan-login").textContent.length>0'),true);
     assert.equal((await js('MouseNative.homeAccess("state",{})')).phase,'off');
     await hit('#home-access-api-back');
     await until(()=>js('document.querySelector("#home-access-api-open")?.getClientRects().length'),'return to available chats');
-    console.log(app.getVersion()==='6.0.83'?'MOUSE_683_LOCAL_PLAN_OK':app.getVersion()==='6.0.82'?'MOUSE_682_LOCAL_PLAN_OK':app.getVersion()==='6.0.81'?'MOUSE_681_LOCAL_PLAN_OK':app.getVersion()==='6.0.80'?'MOUSE_680_LOCAL_PLAN_OK':app.getVersion()==='6.0.79'?'MOUSE_679_LOCAL_PLAN_OK':app.getVersion()==='6.0.78'?'MOUSE_678_LOCAL_PLAN_OK':'MOUSE_677_LOCAL_PLAN_OK');
+    console.log(app.getVersion()==='6.0.84'?'MOUSE_684_LOCAL_PLAN_OK':app.getVersion()==='6.0.83'?'MOUSE_683_LOCAL_PLAN_OK':app.getVersion()==='6.0.82'?'MOUSE_682_LOCAL_PLAN_OK':app.getVersion()==='6.0.81'?'MOUSE_681_LOCAL_PLAN_OK':app.getVersion()==='6.0.80'?'MOUSE_680_LOCAL_PLAN_OK':app.getVersion()==='6.0.79'?'MOUSE_679_LOCAL_PLAN_OK':app.getVersion()==='6.0.78'?'MOUSE_678_LOCAL_PLAN_OK':'MOUSE_677_LOCAL_PLAN_OK');
    }
    await hit('#home-access-api-open');
    await until(()=>js('!document.querySelector("#home-access-control").disabled && document.querySelector("#home-access-control").getClientRects().length>0'),'control on fresh API panel');
@@ -100,7 +111,7 @@ module.exports=async function run({app,win,browser,store,desktopService,privateM
     return state.phase==='connected'&&state.api===true&&state.control===true&&state.mode==='session'&&state.expiresAt>Date.now()&&state.actions===0;
    },'installed session grant');
    assert.equal(await js('document.querySelector("#home-access-api-key").value'),'');
-   if(['6.0.78','6.0.79','6.0.80','6.0.81','6.0.82','6.0.83'].includes(app.getVersion())){
+   if(['6.0.78','6.0.79','6.0.80','6.0.81','6.0.82','6.0.83','6.0.84'].includes(app.getVersion())){
     const original=await js('MouseNative.homeAccess("state",{})');
     await hit('#home-access-toggle');
     await until(()=>js('document.querySelector("#home-access-permissions")?.getClientRects().length>0 && document.querySelector("#home-access-permissions-rows")?.children.length>=4 && document.querySelector("#home-access-switch")?.checked'),'inspect a live permission sheet');
@@ -109,17 +120,17 @@ module.exports=async function run({app,win,browser,store,desktopService,privateM
     const after=await js('MouseNative.homeAccess("state",{})');
     assert.equal(after.phase,'connected');assert.equal(after.expiresAt,original.expiresAt);
     assert.equal(after.mode,original.mode);assert.equal(after.scope,original.scope);
-    console.log(app.getVersion()==='6.0.83'?'MOUSE_683_PERMISSIONS_OK':app.getVersion()==='6.0.82'?'MOUSE_682_PERMISSIONS_OK':app.getVersion()==='6.0.81'?'MOUSE_681_PERMISSIONS_OK':app.getVersion()==='6.0.80'?'MOUSE_680_PERMISSIONS_OK':app.getVersion()==='6.0.79'?'MOUSE_679_PERMISSIONS_OK':'MOUSE_678_PERMISSIONS_OK');
+    console.log(app.getVersion()==='6.0.84'?'MOUSE_684_PERMISSIONS_OK':app.getVersion()==='6.0.83'?'MOUSE_683_PERMISSIONS_OK':app.getVersion()==='6.0.82'?'MOUSE_682_PERMISSIONS_OK':app.getVersion()==='6.0.81'?'MOUSE_681_PERMISSIONS_OK':app.getVersion()==='6.0.80'?'MOUSE_680_PERMISSIONS_OK':app.getVersion()==='6.0.79'?'MOUSE_679_PERMISSIONS_OK':'MOUSE_678_PERMISSIONS_OK');
    }
    await hit('#home-access-stop');
    await until(async()=> (await js('MouseNative.homeAccess("state",{})')).phase==='off' &&
     await js('!document.querySelector("#home-access-session").checked && !document.querySelector("#home-access-control").checked'),'session cleared on Stop');
-   console.log(app.getVersion()==='6.0.83'?'MOUSE_683_SESSION_CONSENT_OK':app.getVersion()==='6.0.82'?'MOUSE_682_SESSION_CONSENT_OK':app.getVersion()==='6.0.81'?'MOUSE_681_SESSION_CONSENT_OK':app.getVersion()==='6.0.80'?'MOUSE_680_SESSION_CONSENT_OK':app.getVersion()==='6.0.79'?'MOUSE_679_SESSION_CONSENT_OK':app.getVersion()==='6.0.78'?'MOUSE_678_SESSION_CONSENT_OK':app.getVersion()==='6.0.77'?'MOUSE_677_SESSION_CONSENT_OK':'MOUSE_676_SESSION_CONSENT_OK');
+   console.log(app.getVersion()==='6.0.84'?'MOUSE_684_SESSION_CONSENT_OK':app.getVersion()==='6.0.83'?'MOUSE_683_SESSION_CONSENT_OK':app.getVersion()==='6.0.82'?'MOUSE_682_SESSION_CONSENT_OK':app.getVersion()==='6.0.81'?'MOUSE_681_SESSION_CONSENT_OK':app.getVersion()==='6.0.80'?'MOUSE_680_SESSION_CONSENT_OK':app.getVersion()==='6.0.79'?'MOUSE_679_SESSION_CONSENT_OK':app.getVersion()==='6.0.78'?'MOUSE_678_SESSION_CONSENT_OK':app.getVersion()==='6.0.77'?'MOUSE_677_SESSION_CONSENT_OK':'MOUSE_676_SESSION_CONSENT_OK');
   }
   if(!wasOpen)await js('Promise.resolve(MouseTest.action("ai")).then(()=>true)');
   await js('MouseFlush().then(()=>true)');
  }
- if(['6.0.78','6.0.79','6.0.80','6.0.81','6.0.82','6.0.83'].includes(app.getVersion())){
+ if(['6.0.78','6.0.79','6.0.80','6.0.81','6.0.82','6.0.83','6.0.84'].includes(app.getVersion())){
   // Verify the real non-interactive overlay on a clean test surface. No
   // production sites, external connection, injected controls or live access.
   const electron=require('electron'), abort=new AbortController();
@@ -135,7 +146,7 @@ module.exports=async function run({app,win,browser,store,desktopService,privateM
    assert.equal(cue(subject.id,()=>true),false);
    abort.abort();
    await until(()=>layer.isDestroyed(),'cancel mascot on revoke');
-   console.log(app.getVersion()==='6.0.83'?'MOUSE_683_MASCOT_OK':app.getVersion()==='6.0.82'?'MOUSE_682_MASCOT_OK':app.getVersion()==='6.0.81'?'MOUSE_681_MASCOT_OK':app.getVersion()==='6.0.80'?'MOUSE_680_MASCOT_OK':app.getVersion()==='6.0.79'?'MOUSE_679_MASCOT_OK':'MOUSE_678_MASCOT_OK');
+   console.log(app.getVersion()==='6.0.84'?'MOUSE_684_MASCOT_OK':app.getVersion()==='6.0.83'?'MOUSE_683_MASCOT_OK':app.getVersion()==='6.0.82'?'MOUSE_682_MASCOT_OK':app.getVersion()==='6.0.81'?'MOUSE_681_MASCOT_OK':app.getVersion()==='6.0.80'?'MOUSE_680_MASCOT_OK':app.getVersion()==='6.0.79'?'MOUSE_679_MASCOT_OK':'MOUSE_678_MASCOT_OK');
   }finally{abort.abort();}
  }
  // Exercise two populated grids. Use the same local origin, positioned
@@ -247,7 +258,7 @@ module.exports=async function run({app,win,browser,store,desktopService,privateM
   assert.deepEqual(sent.map(row=>row.source),['trusted-wheel','trusted-wheel','trusted-wheel','nora-wheel']);
   assert.equal(wc.isDestroyed(),false);
   assert.equal(wc.getURL(),url);
-  if(['6.0.70','6.0.71','6.0.72','6.0.73','6.0.74','6.0.75','6.0.76','6.0.77','6.0.78','6.0.79','6.0.80','6.0.81','6.0.82','6.0.83'].includes(app.getVersion())){
+  if(['6.0.70','6.0.71','6.0.72','6.0.73','6.0.74','6.0.75','6.0.76','6.0.77','6.0.78','6.0.79','6.0.80','6.0.81','6.0.82','6.0.83','6.0.84'].includes(app.getVersion())){
    // Local pages in the isolated test profile. Use the same side panel,
    // navigation history and room switch as normal UI actions.
    await js('MouseTest.desktopUI.close({immediate:true}).then(()=>true)');
@@ -283,8 +294,8 @@ module.exports=async function run({app,win,browser,store,desktopService,privateM
     assert.deepEqual(Array.from(await js('[MouseTest.model.aiOpen,MouseTest.model.aiId,MouseTest.model.aiPreviewId]')),[true,sideId,previewId]);
     assert.deepEqual(rooms.map(id=>({...bank.items.find(item=>item.id===id).layout.slots})),before);
    }
-   console.log(app.getVersion()==='6.0.83'?'MOUSE_683_PANEL_OK':app.getVersion()==='6.0.82'?'MOUSE_682_PANEL_OK':app.getVersion()==='6.0.81'?'MOUSE_681_PANEL_OK':app.getVersion()==='6.0.80'?'MOUSE_680_PANEL_OK':app.getVersion()==='6.0.79'?'MOUSE_679_PANEL_OK':app.getVersion()==='6.0.78'?'MOUSE_678_PANEL_OK':app.getVersion()==='6.0.77'?'MOUSE_677_PANEL_OK':app.getVersion()==='6.0.76'?'MOUSE_676_PANEL_OK':app.getVersion()==='6.0.75'?'MOUSE_675_PANEL_OK':app.getVersion()==='6.0.74'?'MOUSE_674_PANEL_OK':app.getVersion()==='6.0.73'?'MOUSE_673_PANEL_OK':app.getVersion()==='6.0.72'?'MOUSE_672_PANEL_OK':app.getVersion()==='6.0.71'?'MOUSE_671_PANEL_OK':'MOUSE_670_PANEL_OK');
-   if(['6.0.71','6.0.72','6.0.73','6.0.74','6.0.75','6.0.76','6.0.77','6.0.78','6.0.79','6.0.80','6.0.81','6.0.82','6.0.83'].includes(app.getVersion())){
+   console.log(app.getVersion()==='6.0.84'?'MOUSE_684_PANEL_OK':app.getVersion()==='6.0.83'?'MOUSE_683_PANEL_OK':app.getVersion()==='6.0.82'?'MOUSE_682_PANEL_OK':app.getVersion()==='6.0.81'?'MOUSE_681_PANEL_OK':app.getVersion()==='6.0.80'?'MOUSE_680_PANEL_OK':app.getVersion()==='6.0.79'?'MOUSE_679_PANEL_OK':app.getVersion()==='6.0.78'?'MOUSE_678_PANEL_OK':app.getVersion()==='6.0.77'?'MOUSE_677_PANEL_OK':app.getVersion()==='6.0.76'?'MOUSE_676_PANEL_OK':app.getVersion()==='6.0.75'?'MOUSE_675_PANEL_OK':app.getVersion()==='6.0.74'?'MOUSE_674_PANEL_OK':app.getVersion()==='6.0.73'?'MOUSE_673_PANEL_OK':app.getVersion()==='6.0.72'?'MOUSE_672_PANEL_OK':app.getVersion()==='6.0.71'?'MOUSE_671_PANEL_OK':'MOUSE_670_PANEL_OK');
+   if(['6.0.71','6.0.72','6.0.73','6.0.74','6.0.75','6.0.76','6.0.77','6.0.78','6.0.79','6.0.80','6.0.81','6.0.82','6.0.83','6.0.84'].includes(app.getVersion())){
     // Inspect status only. The smoke test must never start recording or request access.
     assert.ok(['granted','denied','not-determined','restricted','unknown'].includes(browser.mouseMicrophone?.status?.()));
     // Only the local, disposable page from this fixture can receive the probe.
@@ -319,7 +330,7 @@ module.exports=async function run({app,win,browser,store,desktopService,privateM
     assert.equal(result.answer,await side.executeJavaScript('Array.from(document.querySelectorAll("[data-message-author-role=assistant]")).at(-1).textContent'));
     assert.equal(echoes,1);
     assert.equal(await side.executeJavaScript('document.querySelectorAll("[data-message-author-role=user]").length'),1);
-    if(['6.0.73','6.0.74','6.0.75','6.0.76','6.0.77','6.0.78','6.0.79','6.0.80','6.0.81','6.0.82','6.0.83'].includes(app.getVersion())){
+    if(['6.0.73','6.0.74','6.0.75','6.0.76','6.0.77','6.0.78','6.0.79','6.0.80','6.0.81','6.0.82','6.0.83','6.0.84'].includes(app.getVersion())){
      // The second probe depends on the previous observable answer. The
      // earlier DOM blocks must never acknowledge a new submission.
      assert.equal(await execute(peer,'check',binding),true);
@@ -329,11 +340,11 @@ module.exports=async function run({app,win,browser,store,desktopService,privateM
      assert.deepEqual(Array.from(await side.executeJavaScript('Array.from(document.querySelectorAll("[data-message-author-role=user]"),n=>n.textContent)')),['mouse-probe-71','follow-'+result.answer]);
      assert.equal(await execute(peer,'release',binding),true);
      assert.equal(await execute(peer,'check',binding),false);
-     console.log(app.getVersion()==='6.0.83'?'MOUSE_683_LOCAL_DIALOGUE_OK':app.getVersion()==='6.0.82'?'MOUSE_682_LOCAL_DIALOGUE_OK':app.getVersion()==='6.0.81'?'MOUSE_681_LOCAL_DIALOGUE_OK':app.getVersion()==='6.0.80'?'MOUSE_680_LOCAL_DIALOGUE_OK':app.getVersion()==='6.0.79'?'MOUSE_679_LOCAL_DIALOGUE_OK':app.getVersion()==='6.0.78'?'MOUSE_678_LOCAL_DIALOGUE_OK':app.getVersion()==='6.0.77'?'MOUSE_677_LOCAL_DIALOGUE_OK':app.getVersion()==='6.0.76'?'MOUSE_676_LOCAL_DIALOGUE_OK':app.getVersion()==='6.0.75'?'MOUSE_675_LOCAL_DIALOGUE_OK':app.getVersion()==='6.0.74'?'MOUSE_674_LOCAL_DIALOGUE_OK':'MOUSE_673_LOCAL_DIALOGUE_OK');
+     console.log(app.getVersion()==='6.0.84'?'MOUSE_684_LOCAL_DIALOGUE_OK':app.getVersion()==='6.0.83'?'MOUSE_683_LOCAL_DIALOGUE_OK':app.getVersion()==='6.0.82'?'MOUSE_682_LOCAL_DIALOGUE_OK':app.getVersion()==='6.0.81'?'MOUSE_681_LOCAL_DIALOGUE_OK':app.getVersion()==='6.0.80'?'MOUSE_680_LOCAL_DIALOGUE_OK':app.getVersion()==='6.0.79'?'MOUSE_679_LOCAL_DIALOGUE_OK':app.getVersion()==='6.0.78'?'MOUSE_678_LOCAL_DIALOGUE_OK':app.getVersion()==='6.0.77'?'MOUSE_677_LOCAL_DIALOGUE_OK':app.getVersion()==='6.0.76'?'MOUSE_676_LOCAL_DIALOGUE_OK':app.getVersion()==='6.0.75'?'MOUSE_675_LOCAL_DIALOGUE_OK':app.getVersion()==='6.0.74'?'MOUSE_674_LOCAL_DIALOGUE_OK':'MOUSE_673_LOCAL_DIALOGUE_OK');
     }else console.log(app.getVersion()==='6.0.72'?'MOUSE_672_LOCAL_DIALOGUE_OK':'MOUSE_671_LOCAL_DIALOGUE_OK');
    }
   }
-  if(['6.0.74','6.0.75','6.0.76','6.0.77','6.0.78','6.0.79','6.0.80','6.0.81','6.0.82','6.0.83'].includes(app.getVersion())){
+  if(['6.0.74','6.0.75','6.0.76','6.0.77','6.0.78','6.0.79','6.0.80','6.0.81','6.0.82','6.0.83','6.0.84'].includes(app.getVersion())){
    shell.send=send;
    const click=async selector=>{
     await focus(shell);
@@ -381,7 +392,7 @@ module.exports=async function run({app,win,browser,store,desktopService,privateM
     const after=await Promise.all(group.map(record=>fixture.identity(record)));
     after.forEach((now,i)=>fixture.assertIdentity(identities[i],now));
    }
-   console.log(app.getVersion()==='6.0.83'?'MOUSE_683_GRID_OK':app.getVersion()==='6.0.82'?'MOUSE_682_GRID_OK':app.getVersion()==='6.0.81'?'MOUSE_681_GRID_OK':app.getVersion()==='6.0.80'?'MOUSE_680_GRID_OK':app.getVersion()==='6.0.79'?'MOUSE_679_GRID_OK':app.getVersion()==='6.0.78'?'MOUSE_678_GRID_OK':app.getVersion()==='6.0.77'?'MOUSE_677_GRID_OK':app.getVersion()==='6.0.76'?'MOUSE_676_GRID_OK':app.getVersion()==='6.0.75'?'MOUSE_675_GRID_OK':'MOUSE_674_GRID_OK');
+   console.log(app.getVersion()==='6.0.84'?'MOUSE_684_GRID_OK':app.getVersion()==='6.0.83'?'MOUSE_683_GRID_OK':app.getVersion()==='6.0.82'?'MOUSE_682_GRID_OK':app.getVersion()==='6.0.81'?'MOUSE_681_GRID_OK':app.getVersion()==='6.0.80'?'MOUSE_680_GRID_OK':app.getVersion()==='6.0.79'?'MOUSE_679_GRID_OK':app.getVersion()==='6.0.78'?'MOUSE_678_GRID_OK':app.getVersion()==='6.0.77'?'MOUSE_677_GRID_OK':app.getVersion()==='6.0.76'?'MOUSE_676_GRID_OK':app.getVersion()==='6.0.75'?'MOUSE_675_GRID_OK':'MOUSE_674_GRID_OK');
    // Run last: entering and leaving private mode replace the shell document.
    const normalRoom=bank.active,normalTabs=Array.from(browser.tabs,([id,t])=>[id,t.view.webContents]);
    assert.ok(!privateMode.current&&!privateMode.busy);
@@ -393,7 +404,7 @@ module.exports=async function run({app,win,browser,store,desktopService,privateM
    const [startId]=session.startService.tabs.keys();
    assert.deepEqual(session.desktopService.preferences().slots,{p1:startId});
    assert.equal(await js('document.documentElement.dataset.private'),'true');
-   if(['6.0.75','6.0.76','6.0.77','6.0.78','6.0.79','6.0.80','6.0.81','6.0.82','6.0.83'].includes(app.getVersion())){
+   if(['6.0.75','6.0.76','6.0.77','6.0.78','6.0.79','6.0.80','6.0.81','6.0.82','6.0.83','6.0.84'].includes(app.getVersion())){
     assert.equal(await js('!!document.querySelector("#home-access-switch")?.getClientRects().length'),false);
     assert.equal(await js('MouseTest.model.homeAccessEnabled===true'),false);
    }
@@ -431,13 +442,13 @@ module.exports=async function run({app,win,browser,store,desktopService,privateM
     assert.equal(browser.tabs.get(id)?.view.webContents,contents);
    }
    assert.equal(wc.getURL(),url);
-   console.log(app.getVersion()==='6.0.83'?'MOUSE_683_PRIVATE_OK':app.getVersion()==='6.0.82'?'MOUSE_682_PRIVATE_OK':app.getVersion()==='6.0.81'?'MOUSE_681_PRIVATE_OK':app.getVersion()==='6.0.80'?'MOUSE_680_PRIVATE_OK':app.getVersion()==='6.0.79'?'MOUSE_679_PRIVATE_OK':app.getVersion()==='6.0.78'?'MOUSE_678_PRIVATE_OK':app.getVersion()==='6.0.77'?'MOUSE_677_PRIVATE_OK':app.getVersion()==='6.0.76'?'MOUSE_676_PRIVATE_OK':app.getVersion()==='6.0.75'?'MOUSE_675_PRIVATE_OK':'MOUSE_674_PRIVATE_OK');
-   if(['6.0.75','6.0.76','6.0.77','6.0.78','6.0.79','6.0.80','6.0.81','6.0.82','6.0.83'].includes(app.getVersion())){
+   console.log(app.getVersion()==='6.0.84'?'MOUSE_684_PRIVATE_OK':app.getVersion()==='6.0.83'?'MOUSE_683_PRIVATE_OK':app.getVersion()==='6.0.82'?'MOUSE_682_PRIVATE_OK':app.getVersion()==='6.0.81'?'MOUSE_681_PRIVATE_OK':app.getVersion()==='6.0.80'?'MOUSE_680_PRIVATE_OK':app.getVersion()==='6.0.79'?'MOUSE_679_PRIVATE_OK':app.getVersion()==='6.0.78'?'MOUSE_678_PRIVATE_OK':app.getVersion()==='6.0.77'?'MOUSE_677_PRIVATE_OK':app.getVersion()==='6.0.76'?'MOUSE_676_PRIVATE_OK':app.getVersion()==='6.0.75'?'MOUSE_675_PRIVATE_OK':'MOUSE_674_PRIVATE_OK');
+   if(['6.0.75','6.0.76','6.0.77','6.0.78','6.0.79','6.0.80','6.0.81','6.0.82','6.0.83','6.0.84'].includes(app.getVersion())){
     // The replacement renderer loaded while PrivateMode.busy was true.
     // It must get a fresh availability event, without a manual settings retry.
     await until(()=>js('MouseTest.model.homeAccessEnabled===true&&MouseTest.model.homeAPIAvailable===true'),'Home automatically restored after leaving incognito');
     assert.equal((await js('MouseNative.homeAccess("state",{})')).phase,'off');
-    console.log(app.getVersion()==='6.0.83'?'MOUSE_683_HOME_SWITCH_OK':app.getVersion()==='6.0.82'?'MOUSE_682_HOME_SWITCH_OK':app.getVersion()==='6.0.81'?'MOUSE_681_HOME_SWITCH_OK':app.getVersion()==='6.0.80'?'MOUSE_680_HOME_SWITCH_OK':app.getVersion()==='6.0.79'?'MOUSE_679_HOME_SWITCH_OK':app.getVersion()==='6.0.78'?'MOUSE_678_HOME_SWITCH_OK':app.getVersion()==='6.0.77'?'MOUSE_677_HOME_SWITCH_OK':app.getVersion()==='6.0.76'?'MOUSE_676_HOME_SWITCH_OK':'MOUSE_675_HOME_SWITCH_OK');
+    console.log(app.getVersion()==='6.0.84'?'MOUSE_684_HOME_SWITCH_OK':app.getVersion()==='6.0.83'?'MOUSE_683_HOME_SWITCH_OK':app.getVersion()==='6.0.82'?'MOUSE_682_HOME_SWITCH_OK':app.getVersion()==='6.0.81'?'MOUSE_681_HOME_SWITCH_OK':app.getVersion()==='6.0.80'?'MOUSE_680_HOME_SWITCH_OK':app.getVersion()==='6.0.79'?'MOUSE_679_HOME_SWITCH_OK':app.getVersion()==='6.0.78'?'MOUSE_678_HOME_SWITCH_OK':app.getVersion()==='6.0.77'?'MOUSE_677_HOME_SWITCH_OK':app.getVersion()==='6.0.76'?'MOUSE_676_HOME_SWITCH_OK':'MOUSE_675_HOME_SWITCH_OK');
    }
   }
   console.log('MOUSE_668_GESTURES_OK '+JSON.stringify({transitions:sent.length,physicalTrackpadVerified:false}));

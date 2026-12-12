@@ -178,6 +178,10 @@
     if(row.icon&&row.icon.startsWith('data:image/png;base64,')){
      const image=doc.createElement('img');image.alt='';image.src=row.icon;mark.append(image);
     }
+    if(row.aiSwitch&&checked){
+     mark.textContent='';b.classList.add('mouse-ai-menu-item');
+     arrow.classList.add('mouse-ai-track');
+    }
     title.textContent=row.label;
     if(row.children){arrow.textContent='›';b.setAttribute('aria-haspopup','menu');}
     b.append(mark,title,arrow);dialog.append(b);

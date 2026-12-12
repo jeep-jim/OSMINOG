@@ -50,6 +50,11 @@ function install({electron,win,browser,trusted,available,store,transport=listen,
   let active=null,setup=null,loginRequired=null,locked=false,disposed=false,origin='';
   const key='mouseHomeConnectorOrigin',setting='mouseHomeEnabled',seen=new WeakSet();
   const profile=!!store&&webAvailable;
+  const orchestra=profile?require('./mouse-home-orchestra.cjs').createOrchestra({
+    browser,store,win,electron,ready:()=>safe()&&initialized&&enabled,
+    native:()=>active,off:()=>off(),notify:()=>{if(safe())emit({orchestra:true});}
+  }):null;
+  if(orchestra)browser.mouseAIContextItem=orchestra.contextItem;
   // This preference belongs to the local profile. It grants no permission.
   // While storage is unavailable, do not treat an unread preference as consent.
   let initialized=!store,loading=null,enabled=!profile,revision=0,writes=Promise.resolve();
@@ -143,8 +148,9 @@ function install({electron,win,browser,trusted,available,store,transport=listen,
   }
   function initialize(){
     if(initialized)return Promise.resolve(true);
-    if(!loading)loading=Promise.resolve().then(()=>store.get(profile?[key,setting]:key)).then(values=>{
+    if(!loading)loading=Promise.resolve().then(()=>store.get(profile?[key,setting,'mouseAIOrchestrationV1']:key)).then(values=>{
       if(disposed||!values||typeof values!=='object')return false;
+      orchestra?.restore(values.mouseAIOrchestrationV1);
       if(profile)enabled=values[setting]===undefined||values[setting]===true;
       if(!origin)origin=pinnedOrigin(values[key]);
       initialized=true;
@@ -238,6 +244,7 @@ function install({electron,win,browser,trusted,available,store,transport=listen,
     return next;
   }
   function cancel(){
+    orchestra?.cancel();
     resetPlan();
     loginRequired=null;off();
     if(webAvailable)emit({draft:true,phase:'off',clear:true});
@@ -286,13 +293,17 @@ function install({electron,win,browser,trusted,available,store,transport=listen,
     if(draft&&(!source||source.path!==options.receiver))return {draft:true,error:t('Проверьте адрес чата и дождитесь загрузки.','Check the chat address and wait for it to load.')};
     if(api&&!source)return {phase:'error',api:true,error:t('Откройте панель ИИ и повторите.','Open the AI panel and try again.')};
     if(!source)return {phase:'error',error:t('Дождитесь загрузки беседы ChatGPT в окне ИИ.','Wait for the conversation to load in the AI panel.')};
+    if(orchestra?.denyNative(api?options.provider:'',source)){
+      const error=t('Проверьте запрет или активный сеанс в «Оркестрации».','Review blocked sites and active sessions in Orchestration.');
+      return draft?{draft:true,error}:{phase:'error',api,error};
+    }
     const plan=api&&options.provider==='chatgpt';
     if(plan&&(!catalog||!planAuth||planJob||!profile||!catalog.id||options.account!==catalog.id||aiId!==catalog.aiId||
         catalog.source.wc!==source.wc||catalog.source.frame!==source.frame||catalog.source.path!==source.path||
         catalog.source.room!==source.room||!catalog.models.some(m=>m.id===options.model)||options.key||options.folder))
       return {phase:'error',api:true,error:t('Выберите аккаунт и модель ChatGPT заново.','Choose a ChatGPT account and model again.')};
     catalog=null;
-    const item={source,draft,options:{aiId,scope,ids:draft||scope==='selected'?ids:[],control:options.control===true},room:browser.mouseDesktops.bank.current().name,
+    const item={source,draft,orchestraPin:require('node:crypto').randomUUID(),options:{aiId,scope,ids:draft||scope==='selected'?ids:[],control:options.control===true},room:browser.mouseDesktops.bank.current().name,
       provider:api?options.provider:'',abort:new AbortController(),events:[],t};
     try{
       item.lease=require('./mouse-home-session.cjs').createSession({control:item.options.control,mode:draft?'each':options.mode,
@@ -433,6 +444,10 @@ function install({electron,win,browser,trusted,available,store,transport=listen,
   function request(event,action,options={}){
     trusted(event);
     if(action==='available')return availability();
+    if(orchestra&&action==='orchestra'){
+      if(initialized)return orchestra.request(options);
+      return initialize().then(()=>options?.op==='list'?orchestra.request(options):{error:'Обновите окно доступа.'});
+    }
     if(profile&&action==='set-enabled')return setEnabled(options);
     if(!safe()){cancel();return {phase:'off'};}
     if(!enabled)return {phase:'off'};
@@ -496,7 +511,7 @@ function install({electron,win,browser,trusted,available,store,transport=listen,
     [win.webContents,'render-process-gone',cancel],[win.webContents,'did-start-navigation',(_e,_url,_same,main)=>{if(_e?.isMainFrame??main)cancel();}],
     [win,'closed',cancel]];
   for(const [target,event,fn] of events)target.on(event,fn);
-  return {track,cancel,closeFocusedLogin,refreshAvailability,dispose(){disposed=true;cancel();ipcMain.removeHandler('mouse:home-access');
+  return {track,cancel,closeFocusedLogin,refreshAvailability,dispose(){disposed=true;cancel();if(orchestra)delete browser.mouseAIContextItem;ipcMain.removeHandler('mouse:home-access');
     for(const [target,event,fn] of events)target.removeListener(event,fn);}};
 }
 module.exports={install,conversation,makeLoginWindow};

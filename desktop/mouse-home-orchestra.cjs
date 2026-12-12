@@ -1,0 +1,234 @@
+'use strict';
+// The registry is profile-local. Only site names, HTTPS origins and denials
+// survive restart. Each grant belongs to a specific live document.
+const {randomUUID}=require('node:crypto');
+const {availableWindows}=require('./mouse-home-reader.cjs');
+const {eligibleReceiver}=require('./mouse-home-web.cjs');
+const {createSession}=require('./mouse-home-session.cjs');
+const {grant}=require('./mouse-home-mcp.cjs');
+const {runTask,safeText,exactDestination}=require('./mouse-home-chat-runner.cjs');
+const KEY='mouseAIOrchestrationV1';
+const presets=[
+ ['chatgpt.com','ChatGPT'],['chat.deepseek.com','DeepSeek'],['claude.ai','Claude'],
+ ['gemini.google.com','Gemini'],['alice.yandex.ru','Алиса'],['alisa.yandex.ru','Алиса'],
+ ['chat.qwen.ai','Qwen'],['chat.qwenlm.ai','Qwen'],['copilot.microsoft.com','Copilot'],
+ ['chat.mistral.ai','Le Chat'],['grok.com','Grok'],['www.perplexity.ai','Perplexity'],
+ ['perplexity.ai','Perplexity'],['kimi.com','Kimi'],['www.kimi.com','Kimi'],['poe.com','Poe']
+];
+const providerHost={chatgpt:'chatgpt.com',openai:'chatgpt.com',deepseek:'chat.deepseek.com',
+ claude:'claude.ai',gemini:'gemini.google.com',alice:'alice.yandex.ru'};
+function siteOf(provider,source){
+ try{return provider?'https://'+providerHost[provider]:new URL(source.wc.getURL()).origin;}catch{return '';}
+}
+function originOf(value){
+ try{
+  if(typeof value!=='string'||value.length>2048||/[\s\\\p{Cc}\p{Cf}]/u.test(value)||!/^https:\/\//i.test(value))return '';
+  const u=new URL(value);
+  return !u.username&&!u.password&&!u.hostname.endsWith('.')&&eligibleReceiver(u)?u.origin:'';
+ }catch{return '';}
+}
+const display=(s,n)=>typeof s==='string'?s.replace(/[\p{Cc}\p{Cf}]/gu,' ').trim().slice(0,n):'';
+function createOrchestra({browser,store,win,electron,ready,native=()=>null,off,notify,run=runTask}){
+ const sites=new Map(),grants=new Map(),pins=new WeakMap();
+ let watch,serial=Promise.resolve();
+ function register(origin,name,custom){
+  if(!origin||!name||sites.has(origin)||sites.size>=116)return false;
+  sites.set(origin,{origin,name,custom,blocked:false});return true;
+ }
+ for(const [host,name] of presets)register('https://'+host,name,false);
+ function restore(saved){
+  if(!Array.isArray(saved))return;
+  for(const row of saved.slice(0,116)){
+   const origin=originOf(row?.origin);
+   if(!origin||origin!==row.origin)continue;
+   if(row.custom===true)register(origin,display(row.name,48),true);
+   if(row.blocked===true&&sites.has(origin))sites.get(origin).blocked=true;
+  }
+ }
+ const blocked=origin=>sites.get(origin)?.blocked===true;
+ const nativeSite=item=>siteOf(item.provider,item.source);
+ function matchesNative(item,origin){
+  return nativeSite(item)===origin||(item.provider==='alice'&&origin==='https://alisa.yandex.ru');
+ }
+ function denyNative(provider,source){
+  return blocked(siteOf(provider,source))||provider==='alice'&&blocked('https://alisa.yandex.ru')||
+   !!(source.tab&&grants.has(source.tab.id));
+ }
+ function snapshot(tab){
+  try{
+   if(!ready()||!tab||tab.project!==browser.project||browser.tabs.get(tab.id)!==tab||
+      tab.privateMode||tab.previewOf||tab.ephemeral||tab.internal||tab.provider||tab.error||tab.managedExtension||
+      (tab.lane&&tab.lane!=='main'&&tab.lane!=='side'))return;
+   const {bank,previews}=browser.mouseDesktops,wc=tab.view.webContents;
+   const side=tab.lane==='side',room=bank.items.find(d=>d.id===bank.members[tab.id]);
+   if(!room||previews?.locked||previews?.disposed||!bank.active||wc.isDestroyed()||
+      wc.session!==browser.session||wc.isLoadingMainFrame()||(!side&&tab.siteColorPending))return;
+   if(side&&(room.layout.aiId!==tab.id||!room.layout.aiOpen))return;
+   const url=wc.getURL(),origin=originOf(url),site=sites.get(origin),frame=wc.mainFrame;
+   if(!site||!frame||frame.detached||!Number.isInteger(frame.processId)||!Number.isInteger(frame.routingId)||
+      (!side&&tab.siteColorDocument!==url))return;
+   const old=pins.get(tab),epoch=tab.navigationEpoch;
+   const same=old&&old.wc===wc&&old.frame===frame&&old.url===url&&old.epoch===epoch&&old.site===site&&
+    old.bank===bank&&old.pid===frame.processId&&old.rid===frame.routingId&&old.side===side;
+   if(same)return old;
+   const value={tab,wc,frame,bank,side,url,origin,site,epoch,pid:frame.processId,rid:frame.routingId,pin:randomUUID()};
+   pins.set(tab,value);return value;
+  }catch{return undefined;}
+ }
+ function stop(g){
+  if(!g||grants.get(g.id)!==g)return;
+  grants.delete(g.id);g.controller.abort();g.lease.stop();g.access?.stop();
+  for(const [k,fn] of g.events)g.source.wc.removeListener(k,fn);
+  pins.delete(g.source.tab);
+  if(!grants.size){clearInterval(watch);watch=null;}
+  notify();
+ }
+ function cancel(){
+  for(const g of grants.values())stop(g);
+ }
+ function prune(){
+  for(const g of grants.values())if(!g.valid())stop(g);
+ }
+ function nativeRow(){
+  const item=native();if(!item)return null;
+  const origin=nativeSite(item),id=item.options.aiId||'@native-api';
+  const {mode,expiresAt}=item.lease.state();
+  const bank=browser.mouseDesktops.bank;
+  const site=sites.get(origin),room=bank.items.findIndex(d=>d.id===bank.members[id])+1;
+  return {id,origin,room,side:true,pin:item.orchestraPin,name:site?.name||new URL(origin).host,
+   title:item.provider?'API':item.draft?'Web':'@Mouse',mode:item.options.control?(mode==='session'?'session':'confirm'):'read',
+   scope:item.options.scope,scopeRoom:bank.items.findIndex(d=>d.id===item.source.room)+1,ids:item.options.ids||[],busy:!!item.pending,expiresAt:expiresAt||0,active:true,native:true};
+ }
+ function row(source){
+  const {bank,site,tab,pin,side}=source,id=tab.id,g=grants.get(id);
+  let title=display(source.wc.getTitle(),96);
+  if(!title||title.includes('://'))title=new URL(source.url).host;
+  return {id,origin:site.origin,name:site.name,title,room:bank.items.findIndex(d=>d.id===bank.members[id])+1,
+   side,pin,scopeRoom:bank.items.findIndex(d=>d.id===g?.roomId)+1,active:!!g,mode:g?.mode||'read',scope:g?.scope||'room',ids:g?.ids||[],
+   busy:!!g?.busy,expiresAt:g?.end||0,answer:g?.answer||'',error:g?.error||''};
+ }
+ const empty=()=>({enabled:false,chats:[],providers:[],windows:[]});
+ function list(){
+  if(!ready())return empty();
+  prune();
+  const chats=[],existing=nativeRow(),bank=browser.mouseDesktops.bank;
+  if(existing)chats.push(existing);
+  for(const tab of browser.tabs.values()){
+   if(tab.id===existing?.id)continue;
+   const source=snapshot(tab);
+   if(source)chats.push(row(source));
+  }
+  const windows=availableWindows(browser,{live:true}).map(w=>({...w,room:bank.items.findIndex(d=>d.id===w.roomId)+1}));
+  return {enabled:true,providers:Array.from(sites.values(),p=>({...p})),chats,windows};
+ }
+ function start(source,opt){
+  const {scope,mode,minutes}=opt,ids=scope==='selected'?opt.ids:[],id=source.tab.id;
+  if(scope==='room'&&opt.roomId!==browser.mouseDesktops.bank.active||!['read','confirm','session'].includes(mode)||!['selected','room','home'].includes(scope)||
+     !Number.isInteger(minutes)||minutes<1||minutes>60||!Array.isArray(ids)||ids.includes(id)||ids.length>60||
+     native()?.options.aiId===id||grants.has(id)||blocked(source.origin))throw Error();
+  const control=mode!=='read',t=(ru,en)=>opt.locale==='en'?en:ru;
+  const lease=createSession({control,mode:mode==='session'?'session':'each',minutes});
+  const controller=new AbortController(),signal=controller.signal,clock=performance.now()+minutes*60000;
+  const g={id,mode,scope,source,roomId:browser.mouseDesktops.bank.active,ids:[...ids],controller,lease,end:Date.now()+minutes*60000,events:[],t};
+  const valid=g.valid=()=>grants.get(id)===g&&!signal.aborted&&lease.valid()&&Date.now()<g.end&&performance.now()<clock&&
+    !blocked(source.origin)&&snapshot(source.tab)===source;
+  const approve=g.approve=async({action,site,title,target,value},other)=>{
+   if(!valid()||!control||!g.busy||other?.aborted)return false;
+   if(['navigate','open_room','open_adjacent','download'].includes(action)&&!exactDestination(g.taskText,value))return false;
+   if(lease.allows(action))return true;
+   const stop=AbortSignal.any([signal,...(other?[other]:[]),AbortSignal.timeout(45000)]);
+   const details=[source.origin,site,title,action,target,value].filter(Boolean).map(v=>display(v,810)).join('\n');
+   const result=await electron.dialog.showMessageBox(win,{title:'Mouse',type:'question',message:t('Разрешить действие ИИ?','Allow this AI action?'),
+    detail:details,buttons:[t('Отмена','Cancel'),t('Разрешить один раз','Allow once')],defaultId:0,cancelId:0,noLink:true,signal:stop});
+   return result.response===1&&!stop.aborted&&valid()&&g.busy===true;
+  };
+  grants.set(id,g);
+  try{
+   const extras=control?require('./mouse-home-extras.cjs').createExtras({browser,win,electron,scope,lease,signal}):null;
+   const indicate=require('./mouse-home-indicator.cjs').createIndicator({browser,win,electron,signal});
+   g.access=grant({browser,options:{aiId:id,scope,ids:g.ids,control},valid,live:true,direct:true,emit:()=>{},approve,extras,indicate,
+    sessionConsent:()=>lease.allows('send')});
+   const revoke=()=>stop(g);
+   g.events=[['destroyed',revoke],['render-process-gone',revoke],
+    ['did-start-navigation',(event,url,inPage,main)=>{if(event?.isMainFrame??main)revoke();}]];
+   for(const [name,fn] of g.events)source.wc.on(name,fn);
+   lease.start();
+   if(!watch){watch=setInterval(prune,500);watch.unref?.();}
+  }catch{stop(g);throw Error();}
+ }
+ async function task(g,text){
+  const {source,scope,mode,approve,valid}=g;
+  const signal=AbortSignal.any([g.controller.signal,AbortSignal.timeout(180000)]);
+  g.busy=true;g.taskText=text;g.error=g.answer='';
+  try{
+   const answer=await run({source,signal,valid,mode,scope,text,invoke:g.access.invoke,
+    visit:args=>require('./mouse-home-rooms.cjs').visitRoom({...args,scope,approve,browser,win,valid,signal})});
+   if(valid()&&!signal.aborted)g.answer=answer;
+  }catch{
+   if(valid())g.error=g.t('Задача остановлена. Проверьте чат, поле ввода и результат перед повтором.','Task stopped. Check the chat, editor and outcome before retrying.');
+  }finally{g.taskText='';g.busy=false;if(valid())notify();else stop(g);}
+ }
+ function endAll(origin){
+  for(const g of grants.values())if(!origin||g.source.origin===origin)stop(g);
+  const item=native();if(item&&(!origin||matchesNative(item,origin)))off();
+ }
+ // The shell menu only offers setup. An existing matching grant can be
+ // revoked here immediately; opening the menu can never grant permission.
+ function contextItem(id,en){
+  if(!ready())return;
+  prune();
+  const legacy=nativeRow(),entry=legacy?.id===id?legacy:null,s=snapshot(browser.tabs.get(id));
+  if(!s&&!entry)return;
+  const current=entry||row(s),g=grants.get(id);
+  return {id:'mouse-context-ai-access',type:'checkbox',label:en?'AI connector access':'Доступ коннектора ИИ',
+   checked:current.active,click(){
+    if(!ready())return;
+    if(entry){if(nativeRow()?.pin===entry.pin)off();return;}
+    if(g){stop(g);return;}
+    if(snapshot(s.tab)===s)win.webContents.send('mouse:home-access-state',{orchestra:true,open:id});
+   }};
+ }
+ async function request(opt){
+  if(!ready())return empty();
+  const fail=(ru,en)=>({...list(),error:opt?.locale==='en'?en:ru});
+  const error=()=>fail('Окно или права изменились. Обновите выбор.','Window or permission changed. Review your selection.');
+  if(!opt||typeof opt!=='object'||JSON.stringify(opt).length>16384)return error();
+  const {op,id,pin,origin}=opt;
+  if(op==='list')return list();
+  if(op==='strip'){
+   const result=list();
+   return {enabled:result.enabled,providers:result.providers,chats:result.chats.map(({answer,error,ids,title,...summary})=>summary)};
+  }
+  if(op==='stopAll'){endAll();notify();return list();}
+  if(['add','block','remove'].includes(op)){
+   const p=sites.get(origin);
+   if(op==='add'){
+    const key=originOf(typeof opt.url==='string'?opt.url.trim():''),name=display(opt.name,48);
+    if(!key||!register(key,name||new URL(key).host,true))return fail('Проверьте адрес HTTPS. Возможно, сайт уже добавлен.','Check the HTTPS address. The site may already be listed.');
+   }else if(op==='remove'&&p?.custom){endAll(origin);sites.delete(origin);}
+   else if(op==='block'&&p&&typeof opt.blocked==='boolean'){p.blocked=opt.blocked;if(p.blocked)endAll(origin);}
+   else return error();
+   const values=[...sites.values()].filter(s=>s.custom||s.blocked).map(s=>({...s}));
+   notify();
+   const write=serial.then(()=>store.set({[KEY]:values}));
+   serial=write.catch(()=>{});
+   try{await write;}catch{return fail('Изменение действует до закрытия Mouse. Запись на диск не удалась.','Change applies until Mouse closes. Could not save settings.');}
+   return list();
+  }
+  const original=nativeRow();
+  if(op==='revoke'&&original&&original.id===id&&pin===original.pin){off();return list();}
+  const g=grants.get(id);
+  if(op==='revoke'&&g&&g.source.pin===pin){stop(g);return list();}
+  const s=snapshot(browser.tabs.get(id));
+  if(!s||pin!==s.pin||s.site.blocked)return error();
+  if(op==='grant'){
+   try{start(s,opt);}catch{return error();}
+  }else if(op==='task'&&g&&g.valid()&&!g.busy&&safeText(opt.text,1500)){
+   if([...grants.values()].some(v=>v.busy))return fail('Дождитесь текущей задачи ИИ или остановите её.','Wait for the other AI task or stop it first.');
+   void task(g,opt.text.trim());
+  }else return error();
+  notify();return list();
+ }
+ return {request,restore,contextItem,cancel,denyNative};
+}
+module.exports={createOrchestra,KEY,originOf};
