@@ -9,7 +9,7 @@ from pathlib import Path
 import re
 import subprocess
 
-BASE = 'cb17a703a8ca7c1ec61ea635502ec3306bdb1df1'
+BASE = 'f782112393c8857e2e897012299821c0bdeef41f'
 PREVIOUS = 'cb17a703a8ca7c1ec61ea635502ec3306bdb1df1'
 DMG78_SHA = '751d8fcc70bb94ded7bffc99fe8bb22e37656930fb32d0f500c68ee372e02dfd'
 DMG78_SIZE = 136348181
@@ -53,6 +53,24 @@ TOKENS = re.compile('|'.join(map(re.escape, sorted(PINS, key=len, reverse=True))
 def render(name, original):
     data = TOKENS.sub(lambda match: PINS[match.group()], original)
     if name == 'tools/mouse666-update-button.cjs':
+        # In run 48956321639 the first native pointer did not produce a
+        # trusted event in the published 78 avatar sheet. Before choosing
+        # the final point, require the foreground sheet to stay still.
+        # Keep the single native click and the trusted event mandatory.
+        anchor = "   const observation={};(facts.targetObservations??=[]).push(observation);"
+        if data.count(anchor) != 1:
+            raise ValueError('Native update point selection changed')
+        data = data.replace(anchor, """   if(macOperate&&selector===AVATAR_CANCEL){
+    const stableHit=()=>shell('(()=>{const h='+hitCode+';return document.hasFocus()&&document.querySelector("#mouse-avatar-picker")?.matches(":modal")&&h?.ready===true&&[h.x,h.y,innerWidth,innerHeight];})()');
+    await until(async()=>{
+     const a=await stableHit();
+     if(!a)return false;
+     await sleep(450);
+     const b=await stableHit();
+     return b&&JSON.stringify(a)===JSON.stringify(b)&&await evaluate(client,'__mouse657Button.win.isFocused()');
+    },'published avatar sheet stable and focused before first click');
+   }
+""" + anchor)
         # Source run 48826576722 wrote the full ready PNG but missed the
         # inspector receipt. Bound only that compositor call separately.
         # Input, lifecycle checks and the total 300-second budget stay intact.
