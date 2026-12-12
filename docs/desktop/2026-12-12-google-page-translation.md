@@ -13,3 +13,7 @@
 - [Mac 6.0.83, c3941f2c](https://github.com/jeep-jim/OSMINOG/commit/c3941f2cf62c8f790611815fe828fec11216267e) и [установка с 6.0.82](https://github.com/jeep-jim/OSMINOG/actions/runs/48992113532).
 - [Windows 6.0.65, bc84f63d](https://github.com/jeep-jim/OSMINOG/commit/bc84f63d98a1e0b6ec5458cb792f2a2cfeaf53d3) и [установка с 6.0.56](https://github.com/jeep-jim/OSMINOG/actions/runs/48992136132). Включены [вход в ChatGPT](2026-12-12-chatgpt-sign-in.md) и [автоответы в Telegram](2026-12-12-mac81-windows65-telegram.md).
 - Локально прошли 236 тестов для ветки Mac и 325 для Windows в наборах интерфейса и расширений. Проверены языковые примеры, оба направления перевода, отказы при смене документа и комнаты, отключение и удаление расширения, показ предложения без автоматического перехода. Chromium проверил ширину 168, 228 и 480 пикселей.
+
+## Публикация для Mac
+
+[Все пять этапов выпуска 6.0.83](https://github.com/jeep-jim/OSMINOG-Releases/actions/runs/48993646839) прошли. [Канал Apple Silicon](https://github.com/jeep-jim/OSMINOG-Releases/commit/49e84c08728a49a2a66bda459adfdee227adaddc) обновлён, blob `2c0eb01715599eb9fa96b9be2ea4113a70b2108c`. [Проверка сайта](https://github.com/jeep-jim/OSMINOG-Releases/actions/runs/48993646839/job/150696382964) подтвердила полную загрузку [DMG](https://mouse.black/downloads/Mouse-Browser-6.0.83-mac-arm64.dmg), 136 375 730 байт, SHA-256 `775e60da3c631652bbf8b6035707b63de0c4c7ccc938920a7adb9bf0eb0e9799`. Сборка подписана ad hoc без нотариального заверения Apple.

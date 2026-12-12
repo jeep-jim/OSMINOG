@@ -1,6 +1,6 @@
 # Mouse — рабочая сводка
 
-**12.12. [Перевод страниц](docs/desktop/2026-12-12-google-page-translation.md)** По ПКМ и предложению при другом языке. Проверяются [Mac83 c3941f2c](https://github.com/jeep-jim/OSMINOG/actions/runs/48992113532) и [Win65 bc84f63d](https://github.com/jeep-jim/OSMINOG/actions/runs/48992136132). Google запросил CAPTCHA. [Mac82 94bfb01b, вход в ChatGPT](docs/desktop/2026-12-12-chatgpt-sign-in.md) опубликован, run48990793299. [Автоответы](docs/desktop/2026-12-12-mac81-windows65-telegram.md).
+**12.12. [Перевод страниц](docs/desktop/2026-12-12-google-page-translation.md)** По ПКМ и при другом языке. Google запросил CAPTCHA. [Mac83 c3941f2c опубликован](https://github.com/jeep-jim/OSMINOG-Releases/actions/runs/48993646839). Дождаться [Win65 bc84f63d](https://github.com/jeep-jim/OSMINOG/actions/runs/48992136132). [Вход в ChatGPT](docs/desktop/2026-12-12-chatgpt-sign-in.md) и [автоответы](docs/desktop/2026-12-12-mac81-windows65-telegram.md).
 
 **12.12.** [Mac81](https://github.com/jeep-jim/OSMINOG-Releases/actions/runs/48976319024) опубликован с [отправкой Mac80](docs/desktop/2026-12-12-mac80-telegram-send.md) и [диалогами Mac79](docs/desktop/2026-12-12-mac79-telegram.md).
 
