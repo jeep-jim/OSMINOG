@@ -141,3 +141,26 @@ test('live link menu sends labels only, cannot replay a click or act after navig
  const wrong=present();assert.equal(await f.open({...wrong,command:-1}),false);
  const old=present(),fresh=present();assert.equal(await f.open(old),false);assert.equal(await f.open(fresh),true);assert.equal(copies,2);
 });
+test('Google Translate page command follows Mouse locale, the actual right-clicked page and the signed default',async t=>{
+ const {createPageTranslation}=require('./mouse-page-translation.cjs');
+ for(const platform of ['darwin','win32']){
+  const f=await fixture(t,{platform}),page=f.browser.tabs.get('a'),opens=[];
+  f.descriptors.get('a').url='https://www.example.org/doc?q=hello#paragraph';
+  let enabled=true;
+  f.browser.mouseOpenFrom=(owner,to)=>opens.push({owner,to});
+  f.browser.mouseTranslation=createPageTranslation({browser:f.browser,available:()=>true,locale:()=>f.prefs.locale,
+   extensions:{chromiumId:id=>enabled?id:null}});
+  f.guest('a');
+  const row=f.item('mouse-context-translate');
+  assert.equal(row.label,'Перевести страницу на русский');assert.equal(opens.length,0);
+  page.navigationEpoch++;row.click();assert.equal(opens.length,0);
+  f.prefs.locale='en';f.guest('a');
+  assert.equal(f.item('mouse-context-translate').label,'Translate page to English');
+  f.item('mouse-context-translate').click();await settle();
+  assert.equal(opens.length,1);assert.equal(opens[0].owner,page);
+  const out=new URL(opens[0].to);
+  assert.equal(out.origin,'https://translate.google.com');assert.equal(out.searchParams.get('tl'),'en');
+  assert.equal(out.searchParams.get('u'),'https://www.example.org/doc?q=hello');
+  enabled=false;f.guest('a');assert.ok(!f.item('mouse-context-translate'));
+ }
+});

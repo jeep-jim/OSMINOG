@@ -1,0 +1,68 @@
+'use strict';
+const assert=require('node:assert/strict'),test=require('node:test'),fs=require('node:fs'),path=require('node:path');
+const {samplePage}=require('./mouse-page-translation.cjs');
+const {detectLanguage}=require('./mouse-translation-language.cjs');
+const read=file=>fs.readFileSync(path.join(__dirname,'mouse',file),'utf8');
+const options={skip:!process.env.PLAYWRIGHT_EXECUTABLE};
+async function fixture(t){
+ const {chromium}=require(process.env.PLAYWRIGHT_MODULE||'playwright');
+ const host=await chromium.launch({executablePath:process.env.PLAYWRIGHT_EXECUTABLE,headless:true});
+ t.after(()=>host.close());
+ const page=await host.newPage({viewport:{width:498,height:550}});
+ await page.route('**/*',route=>route.abort());
+ return page;
+}
+test('translation functions ship in the trusted shell, not in a page preload',()=>{
+ const index=read('index.html');assert.match(index,/href="page-translation.css"/);
+ assert.ok(index.indexOf('src="page-translation.js"')>0&&index.indexOf('src="page-translation.js"')<index.indexOf('src="browser.js"'));
+ assert.ok(!fs.readFileSync(path.join(__dirname,'mouse-page-preload.cjs'),'utf8').includes('mouse:translate-page'));
+});
+test('isolated page sampling excludes controls, hidden and marked text and respects no-translate',options,async t=>{
+ const page=await fixture(t);
+ await page.setContent(`<!doctype html><html lang="en-US"><body>
+ <p>We have been looking for the best way to travel from the city to the mountains with our family. This is a short guide to the local train and bus services and how you can use them.</p>
+ <div style="visibility:hidden">hiddenOne</div><div style="display:none">hiddenTwo</div>
+ <form><textarea>secret</textarea><input value="hiddenThree"></form><div contenteditable>secret</div>
+ <code>secret</code><div class="notranslate">secret</div></body></html>`);
+ const result=await page.evaluate(samplePage);
+ assert.equal(result.declared,'en-US');assert.doesNotMatch(result.text,/secret|hidden/);
+ assert.equal(detectLanguage(result.text,result.declared,'ru'),'en');
+ assert.equal(detectLanguage(result.text,result.declared,'en'),'');
+ await page.setContent('<html><body><p>text</p><input type="password"></body></html>');
+ assert.equal(await page.evaluate(samplePage),null);
+ await page.setContent('<html translate="no"><body>text</body></html>');
+ assert.equal(await page.evaluate(samplePage),null);
+});
+test('translation controls reserve space, stay inside narrow panes and never open the service by themselves',options,async t=>{
+ const page=await fixture(t);
+ const html=read('index.html'),pane=html.split('<template id="pane-template">')[1].split('</template>')[0];
+ await page.setContent(`<!doctype html><html lang="ru" data-platform="darwin"><body><main id="stage">${pane}</main></body></html>`);
+ const styles=[...html.matchAll(/<link rel="stylesheet" href="([\w.-]+\.css)"/g)].map(x=>read(x[1]));
+ await page.addStyleTag({content:styles.join('\n')+'\n#stage{position:fixed;inset:0;width:100vw;height:100vh}body{margin:0;display:block}'});
+ await page.addScriptTag({content:read('page-translation.js')});
+ await page.evaluate(()=>{
+  const pane=document.querySelector('.pane');pane.dataset.pane='p0';pane.classList.add('active');
+  const calls=window.calls=[];const api={translatePage:async args=>{calls.push(args);return true;}};
+  window.render=(locale='ru',language='en',token='offer')=>MouseTranslation.sync(pane,
+    {id:'active',translationId:token,translationRu:language,translationEn:language},locale,api,()=>{});
+ });
+ const row=page.locator('.page-translation');
+ for(const [width,locale,language] of [[480,'ru','en'],[228,'en','ru'],[168,'ru','zh']]){
+  await page.setViewportSize({width,height:550});
+  await page.evaluate(([locale,language])=>{render(locale,language);render(locale,language);},[locale,language]);
+  assert.equal(await row.count(),1);
+  const visible=await row.evaluate(r=>{
+   const rect=n=>n.getBoundingClientRect(),a=rect(r),b=rect(r.nextElementSibling);
+   return [a.width,a.height,b.y-a.bottom,...[...r.querySelectorAll('button')].map(btn=>rect(btn).right<=innerWidth+1&&btn.clientWidth+1>=btn.scrollWidth&&rect(btn).height>0)];
+  });
+  assert.ok(visible[0]>0&&visible[1]>0&&visible[2]>=-1&&visible[3]&&visible[4],JSON.stringify({width,visible}));
+ }
+ assert.deepEqual(await page.evaluate(()=>window.calls),[]);
+ await page.locator('.page-translation-dismiss').click();
+ assert.equal(await row.count(),0);
+ await page.evaluate(()=>render('ru','ru'));assert.equal(await row.count(),0);
+ await page.evaluate(()=>render('en','ru','second'));
+ await page.locator('.page-translation-action').click();
+ assert.deepEqual(await page.evaluate(()=>window.calls),[{action:'dismiss',id:'active',token:'offer',target:'ru'},
+  {action:'translate',id:'active',token:'second',target:'en'}]);
+});

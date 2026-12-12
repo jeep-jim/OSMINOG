@@ -1,0 +1,315 @@
+'use strict';
+const test=require('node:test');
+const assert=require('node:assert/strict');
+const {EventEmitter}=require('node:events');
+const fs=require('node:fs/promises'),os=require('node:os'),path=require('node:path'),vm=require('node:vm');
+const {createPageTranslation,publicPage,translateURL}=require('./mouse-page-translation.cjs');
+const {GOOGLE_TRANSLATE}=require('./mouse-extension-defaults.cjs');
+const {createMouseExtensions}=require('./mouse-extensions.cjs');
+
+const PAGE='https://news.example.org/world/story?edition=uk&page=2';
+const ENGLISH='The city has opened a new library for people who live in the area. You can find and read the latest news and information about it on this website. We also have more details about how you can use the new rooms with your family.';
+const RUSSIAN='На этом сайте вы можете узнать последние новости нашего города. Здесь есть информация о том, где можно читать книги и как найти новые статьи. Если вы хотите узнать больше, то сегодня мы также расскажем о том, что будет в нашей библиотеке.';
+
+test('public page addresses are normalized, lose fragments and remain a single Google URL parameter',()=>{
+  assert.equal(publicPage('HTTPS://News.Example.ORG:443/world/./story?edition=uk&page=2#secret'),PAGE);
+  assert.equal(publicPage('http://example.org:80/путь#section'),'http://example.org/%D0%BF%D1%83%D1%82%D1%8C');
+  for(const language of ['ru','en']){
+    const page=PAGE+'&note=a%2Bb%26tl%3Dfr&tl=es';
+    const url=new URL(translateURL(page+'#private-fragment',language));
+    assert.equal(url.origin,'https://translate.google.com');
+    assert.equal(url.pathname,'/translate');
+    assert.equal(url.hash,'');
+    assert.deepEqual([...url.searchParams].sort(),[['hl',language],['sl','auto'],['tl',language],['u',page]]);
+  }
+  for(const target of ['de','en-US','ru&u=evil',null,{},undefined])assert.equal(translateURL(PAGE,target),'');
+});
+
+test('never offer local addresses, credentials, account flows, private services or translation loops',()=>{
+  const forbidden=[null,{},'',42,'/relative','https://example.org/'+'a'.repeat(4096),
+    'file:///Users/me/notes.html','mouse://start','chrome-extension://'+GOOGLE_TRANSLATE.id+'/popup.html',
+    'javascript:void(0)','data:text/plain,text','ftp://public.example.org/',
+    'https://user:pass@example.org/','https://user@example.org/','https://example.org:8443/',
+    ...['localhost','localhost.','host','local.lan','router.home','printer.local','a.b.internal','example.test',
+      '127.0.0.1','127.1','[::1]','[fd00::1]','192.168.1.10','10.0.0.1','169.254.169.254',
+      'chatgpt.com','web.telegram.org','web.whatsapp.com','mail.google.com','docs.google.com','drive.google.com',
+      'accounts.example.org','auth.example.org','translate.google.com','translate.google.co.uk',
+      'original-example-org.translate.goog','translate.googleusercontent.com'].map(host=>'https://'+host+'/'),
+    ...['sign-in','login','oauth2/callback','password/reset','private','checkout','invite/abc','%61ccount','a%2Fauth%2Fb',
+      'story?read=1&access_token=abc','story?api_key=abc','story?%63ode=abc','story?SESSION_ID=abc',
+      'story?password=abc','story?signature=abc','story?state=abc','story?email=abc'].map(s=>'https://example.org/'+s)];
+  for(const input of forbidden){
+    assert.equal(publicPage(input),'',String(input));
+    assert.equal(translateURL(input,'ru'),'',String(input));
+  }
+});
+
+function fixture(t,{extensions,session={}}={}){
+  t.mock.timers.enable({apis:['setTimeout']});
+  const changed=[],opens=[],reads=[],state={locale:'ru',available:true,id:GOOGLE_TRANSLATE.id};
+  const bank={active:'current',members:{}};
+  const browser={session,project:'mouse',tabs:new Map(),privateMode:false,disposed:false,mouseDesktops:{bank},
+    pageStateChanged:tab=>changed.push(tab.id),mouseOpenFrom:(tab,url)=>opens.push({from:tab.id,url})};
+  const service=createPageTranslation({browser,extensions:extensions||{chromiumId:id=>id===GOOGLE_TRANSLATE.id?state.id:null},
+    available:()=>state.available,locale:()=>state.locale,delay:10,late:25});
+  function add(id,raw=PAGE+'#private-fragment'){
+    const wc=Object.assign(new EventEmitter(),{
+      raw,session,mainFrame:{},getURL:()=>wc.raw,isDestroyed:()=>!!wc.dead,isLoadingMainFrame:()=>!!wc.busy,
+      sample:()=>({text:ENGLISH,declared:'en'}),
+      executeJavaScriptInIsolatedWorld:async(world,scripts,gesture)=>{
+        reads.push({id,world,scripts,gesture});
+        return wc.sample(scripts[0].code);
+      }
+    });
+    const tab={id,lane:'main',project:browser.project,navigationEpoch:1,visible:true,loading:false,view:{webContents:wc}};
+    bank.members[id]=bank.active;
+    browser.tabs.set(id,tab);
+    service.attach(tab);
+    return {tab,wc};
+  }
+  async function tick(ms=10){
+    t.mock.timers.tick(ms);
+    await new Promise(resolve=>setImmediate(resolve));
+  }
+  function request(tab,action='translate'){
+    const {translationId:token}=service.snapshot(tab);
+    assert.ok(token,'expected an offer for '+tab.id);
+    return {id:tab.id,token,action,target:state.locale};
+  }
+  return {...add('one'),add,browser,bank,service,state,tick,request,changed,opens,reads};
+}
+
+test('actual packaged extension lifecycle controls translation, independently of pinning',async t=>{
+  const storage=await fs.mkdtemp(path.join(os.tmpdir(),'mouse-page-translation-'));
+  t.after(()=>fs.rm(storage,{recursive:true,force:true}));
+  let loaded,client;
+  const id=GOOGLE_TRANSLATE.id,session={storagePath:path.join(storage,'profile'),extensions:{
+    loadExtension:async folder=>(loaded={id,path:folder}),getExtension:key=>key===id?loaded:null,
+    removeExtension:key=>{assert.equal(key,id);loaded=null;}
+  }};
+  const options={storage,session,request:()=>assert.fail('the bundled extension must work offline'),
+    onChanged:()=>client?.refresh()};
+  const extensions=createMouseExtensions(options),f=fixture(t,{session,extensions});
+  client=f.service;
+  assert.equal(client.contextItem(f.tab),null);
+  const [row]=await extensions.restore();
+  assert.equal(row.id,id);
+  assert.equal(row.enabled,true);
+  client.refresh();await f.tick();
+  const first=f.request(f.tab),menu=client.contextItem(f.tab);
+  await extensions.setPinned(id,false);
+  assert.deepEqual(f.request(f.tab),first);
+  await extensions.setEnabled(id,false);
+  assert.equal(client.contextItem(f.tab),null);
+  assert.deepEqual(client.snapshot(f.tab),{});
+  assert.equal(menu.click(),false);
+  assert.equal(client.respond(first),false);
+  await extensions.setEnabled(id,true);await f.tick();
+  const again=f.request(f.tab),newMenu=client.contextItem(f.tab);
+  assert.notEqual(again.token,first.token);
+  assert.equal(client.respond(first),false);
+  await extensions.remove(id);
+  assert.equal(client.contextItem(f.tab),null);
+  assert.equal(newMenu.click(),false);
+  assert.equal(client.respond(again),false);
+  assert.deepEqual(await createMouseExtensions(options).restore(),[]);
+  assert.deepEqual(f.opens,[]);
+});
+
+test('sampling stays local and isolated, exposes only language codes and a per-document ID',async t=>{
+  const f=fixture(t),network=[];
+  function blocked(){network.push('request');throw Error('network disabled');}
+  t.mock.method(globalThis,'fetch',blocked);
+  for(const type of ['node:http','node:https'])for(const method of ['request','get'])t.mock.method(require(type),method,blocked);
+  f.browser.session.fetch=blocked;
+  f.wc.send=blocked;f.wc.loadURL=blocked;f.wc.executeJavaScript=blocked;
+  f.wc.sample=code=>{
+    const root={},text={data:ENGLISH+' local-sample-only',parentElement:{closest:()=>null,checkVisibility:()=>true}};
+    const nodes=[text];
+    const document={body:root,contentType:'text/html',documentElement:{lang:'en'},querySelector:()=>null,
+      createTreeWalker:()=>({nextNode:()=>nodes.shift()})};
+    return vm.runInNewContext(code,{document,NodeFilter:{SHOW_TEXT:4},fetch:blocked,navigator:{sendBeacon:blocked}});
+  };
+  f.wc.emit('did-stop-loading');f.service.schedule(f.tab);f.service.refresh();
+  assert.equal(f.reads.length,0);
+  await f.tick();
+  assert.equal(f.reads.length,1);
+  assert.ok(f.reads[0].world>0);
+  assert.notEqual(f.reads[0].gesture,true);
+  const ask=f.request(f.tab);
+  assert.deepEqual(f.service.snapshot(f.tab),{translationId:ask.token,translationRu:'en',translationEn:''});
+  assert.deepEqual(f.changed,['one']);
+  assert.equal(f.service.contextItem(f.tab).id,'mouse-context-translate');
+  assert.deepEqual(f.opens,[]);assert.deepEqual(network,[]);
+  assert.equal(f.service.respond(ask),true);
+  assert.equal(f.service.respond(ask),false);
+  assert.deepEqual(f.opens,[{from:'one',url:translateURL(PAGE,'ru')}]);
+  assert.deepEqual(f.service.snapshot(f.tab),{});
+  assert.deepEqual(network,[]);
+});
+
+test('the context menu uses the clicked page and language even without an automatic offer',t=>{
+  const f=fixture(t),second=f.add('two','https://books.example.org/chapter#private');
+  const ru=f.service.contextItem(f.tab);
+  assert.equal(ru.label,'Перевести страницу на русский');
+  f.state.locale='en';
+  assert.equal(ru.click(),false);
+  const en=f.service.contextItem(second.tab);
+  assert.equal(en.label,'Translate page to English');
+  assert.deepEqual(f.opens,[]);
+  assert.equal(en.click(),true);
+  assert.deepEqual(f.opens,[{from:'two',url:translateURL('https://books.example.org/chapter','en')}]);
+  assert.deepEqual(f.reads,[]);
+});
+
+test('a manual translation consumes just that page’s open offer',async t=>{
+  const f=fixture(t),other=f.add('two');
+  f.service.refresh();await f.tick();
+  const first=f.request(f.tab),second=f.request(other.tab);
+  assert.equal(f.service.contextItem(other.tab).click(),true);
+  assert.deepEqual(f.request(f.tab),first);
+  assert.deepEqual(f.service.snapshot(other.tab),{});
+  assert.equal(f.service.respond(second),false);
+  assert.deepEqual(f.opens,[{from:'two',url:translateURL(PAGE,'ru')}]);
+});
+
+test('same-URL tabs keep separate offers, dismiss applies once and only to the intended tab',async t=>{
+  const f=fixture(t),other=f.add('two');
+  f.service.refresh();await f.tick();
+  const first=f.request(f.tab),second=f.request(other.tab);
+  assert.notEqual(first.token,second.token);
+  for(const mutation of [{id:other.tab.id},{id:'gone'},{token:''},{token:second.token},{target:'en'},{action:'open'}]){
+    assert.equal(f.service.respond({...first,...mutation}),false);
+  }
+  assert.equal(f.service.respond({...first,action:'dismiss'}),true);
+  f.service.refresh();await f.tick(100);
+  assert.equal(f.service.respond(first),false);
+  assert.deepEqual(f.service.snapshot(f.tab),{});
+  assert.deepEqual(f.request(other.tab),second);
+  assert.deepEqual(f.opens,[]);
+  assert.equal(f.service.respond(second),true);
+  assert.deepEqual(f.opens,[{from:'two',url:translateURL(PAGE,'ru')}]);
+  assert.equal(f.reads.length,2);
+});
+
+test('a new main document resets dismissal and subframe events do not replace its token',async t=>{
+  const f=fixture(t);
+  f.service.schedule(f.tab);await f.tick();
+  const old=f.request(f.tab);
+  assert.equal(f.service.respond({...old,action:'dismiss'}),true);
+  f.wc.emit('did-start-navigation',{},PAGE,false,true);
+  f.tab.navigationEpoch++;f.wc.emit('did-stop-loading');await f.tick();
+  const current=f.request(f.tab);
+  assert.notEqual(current.token,old.token);
+  f.wc.emit('did-start-navigation',{},PAGE,false,false);
+  f.wc.emit('did-navigate-in-page',{},PAGE,false);
+  assert.deepEqual(f.request(f.tab),current);
+  f.wc.raw=PAGE+'&chapter=2';f.tab.navigationEpoch++;
+  f.wc.emit('did-navigate-in-page',{},f.wc.raw,true);
+  assert.deepEqual(f.service.snapshot(f.tab),{});
+  await f.tick();
+  assert.notEqual(f.request(f.tab).token,current.token);
+  assert.equal(f.service.respond(current),false);
+  assert.deepEqual(f.opens,[]);
+});
+
+test('delayed content is sampled once more and changing the UI locale uses the existing result',async t=>{
+  const f=fixture(t);
+  f.wc.sample=()=>({text:'Loading',declared:'en'});
+  f.service.schedule(f.tab);await f.tick();
+  assert.deepEqual(f.service.snapshot(f.tab),{});
+  f.wc.sample=()=>({text:RUSSIAN,declared:'ru'});
+  await f.tick(25);
+  const ru=f.request(f.tab);
+  assert.equal(f.service.respond(ru),false);
+  f.state.locale='en';
+  assert.equal(f.service.snapshot(f.tab).translationEn,'ru');
+  assert.equal(f.service.respond({...ru,target:'en'}),true);
+  assert.deepEqual(f.opens,[{from:'one',url:translateURL(PAGE,'en')}]);
+  await f.tick(100);
+  assert.equal(f.reads.length,2);
+});
+
+test('no sampling or menu in private mode, ineligible views, other sessions or without the verified extension',async t=>{
+  const f=fixture(t);
+  for(const [index,properties] of [{privateMode:true},{internal:true},{lane:'side'},{previewOf:'ai'},{error:'load failed'},
+    {managedExtension:GOOGLE_TRANSLATE.id},{provider:'chat'},{ephemeral:true},{project:'other'}].entries()){
+    const {tab}=f.add('excluded'+index);
+    Object.assign(tab,properties);
+    assert.equal(f.service.contextItem(tab),null);
+    f.service.schedule(tab);
+  }
+  const foreign=f.add('foreign');foreign.wc.session={};
+  const sensitive=f.add('sensitive','https://news.example.org/private/messages');
+  for(const tab of [foreign.tab,sensitive.tab]){
+    assert.equal(f.service.contextItem(tab),null);
+    f.service.schedule(tab);
+  }
+  await f.tick();
+  assert.deepEqual(f.reads,[]);
+  f.state.id='a'.repeat(32);
+  assert.equal(f.service.contextItem(f.tab),null);f.service.schedule(f.tab);
+  await f.tick();
+  assert.deepEqual(f.reads,[]);
+  f.state.id=GOOGLE_TRANSLATE.id;f.browser.privateMode=true;
+  assert.equal(f.service.contextItem(f.tab),null);f.service.refresh();await f.tick(100);
+  assert.deepEqual(f.reads,[]);assert.deepEqual(f.opens,[]);
+});
+
+test('both menu and offer refuse changed document, visibility, profile, tab or room at click time',async t=>{
+  const mutations={
+    epoch:f=>{f.tab.navigationEpoch++;},frame:f=>{f.wc.mainFrame={};},url:f=>{f.wc.raw=PAGE+'&new=1';},
+    loading:f=>{f.wc.busy=true;},hidden:f=>{f.tab.visible=false;},dead:f=>{f.wc.dead=true;},
+    replacement:f=>{f.browser.tabs.set('one',{...f.tab});},closed:f=>{f.browser.tabs.delete('one');},
+    room:f=>{f.bank.active='next';},moved:f=>{f.bank.members.one=f.bank.active='next';},
+    private:f=>{f.browser.privateMode=true;},blocked:f=>{f.state.available=false;},unloaded:f=>{f.state.id=null;},
+    session:f=>{f.wc.session={};},disposed:f=>{f.browser.disposed=true;},locale:f=>{f.state.locale='en';}
+  };
+  for(const [label,mutate] of Object.entries(mutations))await t.test(label,async child=>{
+    const f=fixture(child);
+    f.service.schedule(f.tab);await f.tick();
+    const menu=f.service.contextItem(f.tab),ask=f.request(f.tab);
+    mutate(f);
+    assert.equal(menu.click(),false);
+    assert.equal(f.service.respond(ask),false);
+    assert.equal(f.service.respond({...ask,action:'dismiss'}),false);
+    assert.deepEqual(f.opens,[]);
+  });
+});
+
+test('hide during sampling discards the result and closing a tab cancels its pending work',async t=>{
+  const f=fixture(t),other=f.add('two');
+  let finish;
+  f.wc.sample=()=>new Promise(resolve=>{finish=resolve;});
+  f.service.refresh();
+  other.wc.emit('destroyed');
+  await f.tick();
+  assert.deepEqual(f.reads.map(r=>r.id),['one']);
+  f.tab.visible=false;
+  finish({text:ENGLISH,declared:'en'});await f.tick();
+  assert.deepEqual(f.changed,[]);
+  assert.deepEqual(f.service.snapshot(f.tab),{});
+  f.tab.visible=true;f.wc.sample=()=>({text:ENGLISH,declared:'en'});
+  f.service.schedule(f.tab);await f.tick();
+  assert.equal(f.service.snapshot(f.tab).translationRu,'en');
+  const offer=f.request(f.tab);
+  f.wc.emit('destroyed');
+  assert.equal(f.service.respond(offer),false);
+  assert.deepEqual(f.opens,[]);
+});
+
+test('an old asynchronous scan cannot overwrite or activate a replacement document',async t=>{
+  const f=fixture(t);
+  let finish;
+  f.wc.sample=()=>new Promise(resolve=>{finish=resolve;});
+  f.service.schedule(f.tab);await f.tick();
+  f.wc.emit('did-start-navigation',{},PAGE,false,true);
+  f.tab.navigationEpoch++;f.wc.mainFrame={};
+  f.wc.sample=()=>({text:ENGLISH,declared:'en'});
+  f.wc.emit('did-stop-loading');await f.tick();
+  const latest=f.service.snapshot(f.tab);
+  assert.equal(latest.translationRu,'en');
+  finish({text:RUSSIAN,declared:'ru'});await f.tick();
+  assert.deepEqual(f.service.snapshot(f.tab),latest);
+  assert.deepEqual(f.changed,['one']);assert.deepEqual(f.opens,[]);
+});
