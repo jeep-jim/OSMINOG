@@ -90,7 +90,7 @@ function deliver(service,win,task,verify){
  return done.finally(()=>{expired=true;clearTimeout(timer);if(service.homeWindow===pending)delete service.homeWindow;});
 }
 
-function createRooms({browser,win,electron,scope}){
+function createRooms({browser,win,electron,scope,lease}){
  return async function rooms(row,{action,target='',value=''}={},valid){
   const service=browser.mouseDesktops,bank=service?.bank,source=bank?.items.find(d=>d.id===row?.roomId);
   const page=browser.tabs.get(row?.id),wc=page?.view?.webContents,epoch=page?.navigationEpoch;
@@ -131,7 +131,9 @@ function createRooms({browser,win,electron,scope}){
    let placement=adjacent?place(d,row.id,edge):place(d),outside=false,side=adjacent&&placement?directions[edge]:'';
    if(!placement){
     verify();
-    const chosen=await alternative(electron,win,bank,scope,d,url,adjacent);
+    // In session mode keep the destination room, the existing grid and
+    // its access boundary. Never silently switch to a different room.
+    const chosen=lease?.allows(action)?{d,outside:true}:await alternative(electron,win,bank,scope,d,url,adjacent);
     verify();
     if(!chosen)return 'Пользователь отменил создание окна. Ничего не открыто.';
     ({d,placement,outside=false}=chosen);

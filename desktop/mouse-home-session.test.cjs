@@ -30,3 +30,22 @@ test('unlimited is explicit, nonpersistent, has no time cutoff, and never grants
  for(const extra of [{minutes:1},{control:false},{unlimited:1},{unlimited:'true'}])assert.throws(()=>createSession({...opts,...extra}));
  const next=createSession({control:true});next.start();assert.ok(Number.isFinite(next.deadline()));
 });
+
+test('session consent is explicit, finite or until Stop, never a blanket grant for future operations',()=>{
+ const ops='scroll back forward reload focus_window switch_room type click send navigate open_room open_adjacent close_window copy search download draw talk'.split(' ');
+ assert.throws(()=>createSession({mode:'session',control:false}));
+ assert.throws(()=>createSession({mode:'everything',control:true}));
+ for(const unlimited of [false,true]){
+  let tick=0;
+  const lease=createSession({control:true,mode:'session',unlimited,...(unlimited?{}:{minutes:1}),steady:()=>tick});
+  assert.ok(ops.every(action=>!lease.allows(action)));
+  lease.start();
+  assert.ok(ops.every(action=>lease.allows(action)));
+  assert.equal(lease.state().mode,'session');
+  for(const action of ['unknown','enable','grant','eval','exec','login',null])assert.equal(lease.allows(action),false);
+  tick=60000;
+  assert.equal(lease.allows('send'),unlimited);
+  lease.stop();lease.start();
+  assert.ok(ops.every(action=>!lease.allows(action)));
+ }
+});

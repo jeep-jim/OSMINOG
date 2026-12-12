@@ -37,7 +37,7 @@
   padding: 3px var(--access-inset);
   gap: 9px;
 }
-#home-access :is(#home-access-switch,#home-access-unlimited) { --mouse-switch-width: 32px; --mouse-switch-height: 18px; }
+#home-access :is(#home-access-switch,#home-access-unlimited,#home-access-session) { --mouse-switch-width: 32px; --mouse-switch-height: 18px; }
 /* Remove the global glass button surface on both themes, including hover. */
 #home-access :is(#home-access-toggle, #home-access-setup, #home-access-api-open, #home-access-api-back) {
   border: 0;
@@ -286,7 +286,7 @@
 }
 #home-access-lease label{font-size:11px}
 #home-access-lease label[hidden]{display:none}
-#home-access-lease #home-access-unlimited-label{
+#home-access-lease :is(#home-access-unlimited-label,#home-access-session-label){
  margin-inline-end:auto;color:var(--text);font-weight:550
 }
 #home-access-lease input[type=number]{

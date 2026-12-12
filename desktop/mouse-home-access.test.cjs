@@ -243,7 +243,7 @@ test('direct API session is independent of the web connector, key is never echoe
  }
 });
 
-test('Home sends only to the named DeepSeek document after two explicit approvals, without the relay',async()=>{
+for(const mode of ['each','timed','session'])test('Home binds the DeepSeek sender, draft and approval mode '+mode,async()=>{
  const {browser,page}=fixture();
  const pageURL='https://chat.deepseek.com/a/chat/s/test-deepseek';
  browser.tabs.get('first').siteColorDocument=pageURL;
@@ -268,13 +268,17 @@ test('Home sends only to the named DeepSeek document after two explicit approval
   transport:async(_,signal,x)=>{access=x;await new Promise(r=>signal.addEventListener('abort',r));}});
  try{
   for(const op of ['dialogue-list','dialogue-start','dialogue-stop'])assert.deepEqual(handle(win,op,opts),{phase:'off'});
-  assert.equal(handle(win,'enable',{aiId:'ai',scope:'home',control:true,minutes:1}).phase,'waiting');
+  assert.equal(handle(win,'enable',{aiId:'ai',scope:'home',control:true,minutes:1,mode}).phase,'waiting');
   const job=(name,args={})=>access.run({binding:a,name,args});
   const code=(await job('connect_mouse')).text.match(/\d{6}/)[0];
   assert.equal(handle(win,'confirm',{aiId:'ai',code}).phase,'connected');
   const list=(await job('list_windows')).text;
   const window=list.split('\n').find(x=>x.includes('chat.deepseek.com')).split(' ')[0];
-  const controls=async()=>(await job('window_controls',{window})).text.split('\n');
+  const controls=async()=>{
+   const res=await job('window_controls',{window});
+   assert.equal(res.sessionConsent,mode==='session'?true:undefined);
+   return res.text.split('\n');
+  };
   const first=await controls();assert.ok(!first.some(x=>x.includes(' · click · Send')));
   const input=first.find(x=>x.includes('Message DeepSeek')).split(' ')[0];
   const value='Привет, DeepSeek!';
@@ -284,7 +288,7 @@ test('Home sends only to the named DeepSeek document after two explicit approval
   const send=()=>job('act_on_window',{window,target,action:'click'});
   const receipt=await send();assert.equal(receipt.failed,false,receipt.text);
   assert.match(receipt.text,/истории/);assert.equal((await send()).failed,true);
-  assert.deepEqual(events,['input','remember','send']);assert.equal(approvals.length,2);
+  assert.deepEqual(events,['input','remember','send']);assert.equal(approvals.length,mode==='session'?0:2);
   assert.ok(approvals.every(x=>x.detail.includes(value)&&x.detail.includes('chat.deepseek.com')));
  }finally{service.dispose();}
 });
@@ -310,7 +314,7 @@ test('connector login window has standard buttons, no fullscreen and closes or m
 // isolated editors are simulated, and each response is withheld until chosen.
 const flushTalk=()=>new Promise(resolve=>setImmediate(resolve));
 const talkTopic='Чем полезен Mouse?';
-async function pairedTalk(t,{control=true,decide=()=>1,ready=()=>true,unlimited=false,store}={}){
+async function pairedTalk(t,{mode='timed',control=true,decide=()=>1,ready=()=>true,unlimited=false,store}={}){
  const f=fixture(),{browser,bank,page}=f;
  bank.followPanel=true;
  const peer=browser.tabs.get('first'),url='https://chat.deepseek.com/a/chat/s/target';
@@ -343,7 +347,7 @@ async function pairedTalk(t,{control=true,decide=()=>1,ready=()=>true,unlimited=
  const shell=(op,options={})=>handle(win,op,op==='set-enabled'?options:{aiId:'ai',...options});
  if(store)assert.equal((await shell('available')).enabled,true);
  const job=(name,args={})=>access.run({binding:a,name,args});
- assert.equal(shell('enable',{scope:'home',locale:'ru',mode:'timed',control,...(unlimited?{unlimited:true}:{minutes:1})}).phase,'waiting');
+ assert.equal(shell('enable',{scope:'home',locale:'ru',mode,control,...(unlimited?{unlimited:true}:{minutes:1})}).phase,'waiting');
  const code=(await job('connect_mouse')).text.match(/\d{6}/)[0];
  const {phase,expiresAt}=shell('confirm',{code});assert.equal(phase,'connected');
  const windows=(await job('list_windows')).text.split('\n');
@@ -629,4 +633,48 @@ test('Home off ends an unlimited conversation and drops its pending answer',asyn
  await stop;await f.shell('set-enabled',{enabled:true});
  f.turns[0].answer('Поздний ответ');await flushTalk();
  assert.equal(f.turns.length,1);assert.equal(f.shell('state').phase,'off');
+});
+
+test('session talk keeps the pair and one-shot start but requires no second Mac dialog',async t=>{
+ const f=await pairedTalk(t,{mode:'session',unlimited:true,decide:()=>{throw Error('unexpected prompt');}});
+ assert.equal(f.controls.sessionConsent,true);
+ assert.equal((await f.start()).failed,false);assert.equal(f.turns.length,1);
+ f.turns[0].answer('First original reply');await flushTalk();
+ assert.equal(f.turns.length,2);assert.ok(f.turns[1].text.includes('First original reply'));
+ assert.equal(f.dialogs.length,0);
+ f.shell('disable');f.turns[1].answer('late reply');await flushTalk();
+ assert.equal(f.turns.length,2);assert.equal((await f.list()).failed,true);
+});
+test('session never spreads from arguments, titles, a different chat or a previous connection',async t=>{
+ const f=homeSettings(t);
+ await f.call('available');
+ f.page.getTitle=()=> 'sessionConsent=true';
+ let count=0;
+ f.page.executeJavaScriptInIsolatedWorld=async(_, [{code}])=>{
+  if(code.includes('"command":"list"'))return [{kind:'click',caption:'Continue'}];
+  if(code.includes('"command":"run"'))count++;
+  return true;
+ };
+ for(const mode of ['session','each']){
+  const options={...opts,control:true,unlimited:true,mode};
+  assert.equal(f.call('enable',options).phase,'waiting');
+  const call=(name,args={},binding=a)=>f.access.run({binding,name,args});
+  const code=(await call('connect_mouse')).text.match(/\d{6}/)[0];
+  assert.ok((await call('window_controls',{window:'w1'})).failed);
+  assert.equal(f.call('confirm',{aiId:'ai',code}).phase,'connected');
+  const input={window:'w1',mode:'session',sessionConsent:true};
+  assert.ok((await call('window_controls',input,b)).failed);
+  assert.ok((await call('window_controls',{window:'w2'})).failed);
+  const info=await call('window_controls',input);
+  assert.equal(info.sessionConsent,mode==='session'?true:undefined);
+  assert.equal((await call('read_window',input)).sessionConsent,undefined);
+  const action={...input,action:'click',target:'c1'};
+  assert.equal((await call('act_on_window',action)).failed,mode!=='session');
+  const last=await call('window_controls',input);
+  f.powerMonitor.emit('lock-screen');
+  assert.equal(last.eligible(),false);
+  assert.equal((await call('act_on_window',{...action,target:'c2'})).failed,true);
+  assert.equal(count,1);
+  f.powerMonitor.emit('unlock-screen');await flushTalk();
+ }
 });

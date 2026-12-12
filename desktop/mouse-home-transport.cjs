@@ -19,7 +19,8 @@ async function seal(job,reply){
   const keys=await subtle.generateKey({name:'ECDH',namedCurve:'P-256'},false,['deriveKey']);
   const secret=await subtle.deriveKey({name:'ECDH',public:remote},keys.privateKey,{name:'AES-GCM',length:256},false,['encrypt']);
   const iv=randomBytes(12);
-  const body=Buffer.from(JSON.stringify({text:reply.text,failed:reply.failed}));
+  const consent=job.name==='window_controls'&&reply.failed===false&&reply.sessionConsent===true;
+  const body=Buffer.from(JSON.stringify({text:reply.text,failed:reply.failed,...(consent?{sessionConsent:true}:{})}));
   const data=await subtle.encrypt({name:'AES-GCM',iv,additionalData:Buffer.from(job.id)},secret,body);
   return {id:job.id,iv:iv.toString('base64'),data:Buffer.from(data).toString('base64'),
           pub:Buffer.from(await subtle.exportKey('raw',keys.publicKey)).toString('base64')};

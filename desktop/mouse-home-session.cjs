@@ -8,7 +8,7 @@ function bounded(value,min,max){
 function createSession({control,minutes,unlimited=false,mode='each',now=Date.now,steady=()=>performance.now()}){
   if(typeof unlimited!=='boolean'||unlimited&&(control!==true||minutes!==undefined))throw RangeError('Ambiguous control duration');
   const duration=control===true?(unlimited?Infinity:bounded(minutes===undefined?5:minutes,1,60)*60000):0;
-  if(!['each','timed'].includes(mode))throw RangeError('Invalid consent mode');
+  if(!['each','timed','session'].includes(mode)||mode==='session'&&control!==true)throw RangeError('Invalid consent mode');
   let end=0,tick=0,stopped=false,actions=0;
   const start=()=>{
     if(!end&&!stopped&&duration){end=now()+duration;tick=steady()+duration;}
@@ -18,14 +18,20 @@ function createSession({control,minutes,unlimited=false,mode='each',now=Date.now
     return !stopped;
   };
   const routine=new Set(['scroll','back','forward','reload','focus_window','switch_room']);
+  // Session consent is an explicit choice in the trusted shell. A longer
+  // duration alone never widens the set of granted operations. New actions
+  // must be reviewed before being added here.
+  const sessionActions=new Set([...routine,'type','click','send','navigate','open_room',
+    'open_adjacent','close_window','copy','search','download','draw','talk']);
   return Object.freeze({start,valid,stop(){stopped=true;},deadline:()=>end||Infinity,
-    allows(action){return !!end&&mode==='timed'&&valid()&&routine.has(action);},
+    allows(action){return !!end&&valid()&&(mode==='timed'&&routine.has(action)||
+      mode==='session'&&sessionActions.has(action));},
     record(){if(end)actions++;},
     state:()=>!duration?{}:unlimited?{mode,unlimited:true,expiresAt:0,actions}:{mode,minutes:duration/60000,expiresAt:end,actions}});
 }
 
 // The model can propose a topic for one already-authorized window. Only the
-// owner can actually start this local exchange, from the native consent sheet.
+// owner authorizes it in the shell, for the session or for one exchange.
 // No page-provided instructions control timing, destinations or tools.
 function createTalk({browser,source,lease,valid,signal,emit,finish,win,electron,t,io={}}){
   const {randomUUID}=require('node:crypto');
@@ -79,6 +85,13 @@ function createTalk({browser,source,lease,valid,signal,emit,finish,win,electron,
     const end=lease.deadline();
     const stop=AbortSignal.any([signal,...(commandSignal?[commandSignal]:[]),
       AbortSignal.timeout(Math.max(0,Math.min(30000,Math.ceil(end-Date.now()))))]);
+    // Retain the single-use proposal, pinned pair, deadline and content
+    // checks even when the user granted this action at session start.
+    if(lease.allows('talk')){
+      if(stop.aborted||!allowed(pair))return false;
+      approved.set(pair,{topic,stop});
+      return true;
+    }
     const duration=lease.state().unlimited?
       t('Без ограничения времени. До «Стоп» или закрытия одного из чатов.','No time limit. Until Stop or either chat closes.'):
       t('До конца таймера управления. Осталось до ','Until the control timer ends. Up to ')+Math.max(0,Math.ceil((end-Date.now())/1000))+t(' с.',' s left.');

@@ -33,7 +33,7 @@ function points(raw){
 function createExtras({browser,win,electron,scope,lease,signal,rooms,talk,send=exchange}){
   const pending=new WeakMap();
   const bank=browser.mouseDesktops.bank;
-  const roomAction=rooms||require('./mouse-home-rooms.cjs').createRooms({browser,win,electron,scope});
+  const roomAction=rooms||require('./mouse-home-rooms.cjs').createRooms({browser,win,electron,scope,lease});
   const deadline=()=>lease.deadline();
   // This only filters the control list exposed to an AI. The user can still
   // click the site's own buttons. Never offer an unguarded Send in parallel.
@@ -68,7 +68,9 @@ function createExtras({browser,win,electron,scope,lease,signal,rooms,talk,send=e
     if(d&&!d.requested)add('send','Отправить только что введённую реплику в этот чат','click');
     const proposal=!d&&talk?.offer(row,wc);
     if(proposal)controls.push({kind:'type',action:'talk',proposal,
-      description:'Mouse · Живой разговор с этим ИИ · предложить владельцу тему. Одно разрешение на автоматический обмен новыми ответами. Введите только тему по просьбе пользователя, без заготовок.'});
+      description:lease.allows('talk')?
+       'Mouse · Живой разговор с этим ИИ · начать автоматический обмен до остановки. Введите только тему по просьбе пользователя.':
+       'Mouse · Живой разговор с этим ИИ · предложить владельцу тему. Одно разрешение на автоматический обмен новыми ответами. Введите только тему по просьбе пользователя, без заготовок.'});
     add('search','Искать в Google в этом окне · запрос');
     if(row.placed)for(const [edge,label] of [['right','справа'],['left','слева'],['top','сверху'],['bottom','снизу']])
       add('open_adjacent','Открыть '+label+' · HTTPS','type',edge);

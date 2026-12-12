@@ -4,7 +4,7 @@ const assert=require('node:assert/strict');
 const {createControls,ControlError}=require('./mouse-home-controls.cjs');
 const URL_PAGE='https://controls.invalid/current';
 
-function fixture() {
+function fixture(extras) {
   const row={site:'controls.invalid',title:'Локальная страница'};
   const state={valid:true,approved:true,url:URL_PAGE,prior:'https://controls.invalid/previous',
     next:'https://controls.invalid/next',runs:[],prompts:[],scripts:[]};
@@ -31,6 +31,7 @@ function fixture() {
     }
   };
   const controls=createControls({
+    extras,
     resolve:r=>state.valid && r===row ? wc : null,
     approve:async input=>{state.prompts.push(input);await state.during?.();return state.approved;}
   });
@@ -166,4 +167,93 @@ test('isolated Chromium controls exclude secrets, stale or covered nodes, and ty
     assert.equal(await page.evaluate(()=>window.enters),0);
     await list();await act({action:'scroll',value:'down'});
     assert.ok(await page.evaluate(()=>scrollY>0));
+  });
+
+test('Telegram notification changes preserve only the exact chat, target and locally typed draft',
+  {skip:!process.env.PLAYWRIGHT_EXECUTABLE},async t=>{
+    const {chromium}=require(process.env.PLAYWRIGHT_MODULE||'playwright');
+    const host=await chromium.launch({executablePath:process.env.PLAYWRIGHT_EXECUTABLE,headless:true});
+    t.after(()=>host.close());
+    const page=await host.newPage();
+    // Local fixture only, every resource is intercepted. No Telegram account.
+    const html=`<!doctype html><title>Telegram Web</title>
+      <div class="topbar"><div class="user-title"><span class="peer-title" data-peer-id="71">Test Recipient</span></div></div>
+      <div class="chat-input">
+        <div class="input-message-input" data-peer-id="71" contenteditable="true" style="min-height:40px" aria-label="Message"></div>
+        <button class="btn-send send" aria-label="Отправить" onclick="window.taps++">Отправить</button>
+      </div>
+      <button onclick="window.taps+=10">Отправить</button>
+      <script>window.taps=0;</script>`;
+    await page.route('**/*',r=>r.fulfill({contentType:'text/html; charset=utf-8',body:html}));
+    const cdp=await page.context().newCDPSession(page);
+    async function open(url='https://web.telegram.org/k/#@test_peer') {
+      await page.goto('about:blank');
+      await page.goto(url);
+      const {frameTree}=await cdp.send('Page.getFrameTree');
+      const {executionContextId}=await cdp.send('Page.createIsolatedWorld',{frameId:frameTree.frame.id,worldName:'telegram-control-fixture'});
+      const f=fixture({
+        list:()=>[{kind:'click',description:'Mouse · Focus',action:'focus_window'}],
+        prepare:()=>'',deadline:()=>Infinity,record(){},typed(){},
+        perform:async(row,wc,op,valid)=>{assert.ok(valid());f.state.runs.push(op.action);return 'ok';}
+      });
+      f.state.url=url;
+      f.row.site=new URL(url).hostname;
+      f.wc.executeJavaScriptInIsolatedWorld=async (world,[{code}])=>{
+        const r=await cdp.send('Runtime.evaluate',{expression:code,contextId:executionContextId,returnByValue:true});
+        assert.equal(r.exceptionDetails,undefined);
+        return r.result.value;
+      };
+      f.target=async caption=>{
+        const rows=await f.list();
+        assert.doesNotMatch(rows,/test_peer|Test Recipient|Привет|private|https:\/\//i);
+        const matches=rows.split('\n').filter(s=>s.endsWith(' · '+caption));
+        assert.equal(matches.length,1,rows);
+        return matches[0].split(' ')[0];
+      };
+      f.type=async()=>f.act({action:'type',target:await f.target('Message'),value:'Привет 😄'});
+      return f;
+    }
+    const f=await open();
+    f.state.during=()=>page.evaluate(()=>{document.title='1 уведомление';});
+    await f.type();
+    assert.equal(await page.locator('[contenteditable]').textContent(),'Привет 😄');
+    f.state.during=()=>page.evaluate(()=>{document.title='Telegram Web';});
+    await f.act({action:'click',target:await f.target('Отправить')});
+    assert.equal(await page.evaluate(()=>window.taps),1);
+    assert.doesNotMatch(await f.list(),/Отправить/);
+    f.state.during=()=>page.evaluate(()=>{document.title='2 уведомления';});
+    await f.act({action:'click',target:await f.target('Mouse · Focus')});
+    assert.deepEqual(f.state.runs,['focus_window']);
+    assert.equal(await page.evaluate(()=>typeof window.__mouseTelegramDraft),'undefined');
+    for (const change of [
+      ()=>{document.title='Different person';},
+      ()=>{location.hash='@another';},
+      ()=>{document.querySelector('.peer-title').textContent='Someone else';},
+      ()=>{document.querySelector('.peer-title').dataset.peerId='72';},
+      ()=>{document.querySelector('[contenteditable]').dataset.peerId='72';},
+      ()=>{document.querySelector('[contenteditable]').textContent='private';},
+      ()=>{document.querySelector('[contenteditable]').dispatchEvent(new Event('input'));},
+      ()=>{const b=document.querySelector('.btn-send');b.replaceWith(b.cloneNode(true));},
+      ()=>{document.body.append(document.querySelector('.btn-send'));}
+    ]) {
+      const a=await open();
+      await a.type();
+      const target=await a.target('Отправить');
+      a.state.during=async()=>{
+        await page.evaluate(()=>{document.title='1 уведомление';});
+        await page.evaluate(change);
+      };
+      await assert.rejects(a.act({action:'click',target}),ControlError);
+      assert.equal(await page.evaluate(()=>window.taps),0);
+    }
+    const b=await open();
+    await b.type();
+    await page.evaluate(()=>{document.querySelector('[contenteditable]').textContent='private';});
+    assert.doesNotMatch(await b.list(),/Отправить|Message|private/);
+    for (const url of ['https://web.telegram.org/k/','https://controls.invalid/k/#@test_peer']) {
+      const a=await open(url);
+      a.state.during=()=>page.evaluate(()=>{document.title='1 notification';});
+      await assert.rejects(a.act({action:'click',target:await a.target('Mouse · Focus')}),ControlError);
+      assert.deepEqual(a.state.runs,[]);
+    }
   });

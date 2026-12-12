@@ -11,7 +11,7 @@ function section(a,b){
 
 // Exercise the real shell dispatch, serial desktop service, history and layout
 // with only the WebContents, shell painting and disk replaced by local doubles.
-async function fixture({scope='home',count=1,occupied=count,pin=false}={}){
+async function fixture({scope='home',count=1,occupied=count,pin=false,lease}={}){
  const noop=()=>{},f={seq:0,handlers:{},saved:{},dialogs:[],received:[],errors:[],allowed:true};
  const b=f.browser={tabs:new Map(),session:{},project:'project',privateMode:false,layout:noop,dispose:noop,
   state(){return {tabs:[...this.tabs.values()].map(({id,lane,url})=>({id,lane,url}))};},
@@ -51,7 +51,7 @@ async function fixture({scope='home',count=1,occupied=count,pin=false}={}){
   '\nstateReceiver.init(m.state,m.desktopId);\n'+section('function acceptDesktopResult(','\n async function moveAIPreview(')+
   section('async function switchDesktop(','\n async function applyMode(')+section('async function applyHomeWindow(','\n N.onActivateTab'),f.view);
  const electron={dialog:{showMessageBox:async(_,dialog)=>{f.dialogs.push(dialog);f.onDialog?.();return {response:f.choose||0};}}};
- const rooms=createRooms({browser:b,win,electron,scope});
+ const rooms=createRooms({browser:b,win,electron,scope,lease});
  f.run=(action,target='',value='',valid=()=>f.allowed)=>rooms(row,{action,target,value},valid);
  return f;
 }
@@ -125,4 +125,14 @@ test('search encodes query, preserves the selected window and never expands perm
  const text='Ярис & Figma #1';assert.match(await f.run('search','',text),/Google/);
  const dest=new URL(f.searched);assert.equal(dest.origin,'https://www.google.com');assert.deepEqual([...dest.searchParams],[['q',text]]);
  assert.equal(f.browser.tabs.size,1);await assert.rejects(f.run('search','',text,()=>false));
+});
+
+test('session consent keeps an overflow tab in its requested room and never asks again or expands scope',async()=>{
+ const lease=require('./mouse-home-session.cjs').createSession({control:true,mode:'session'});
+ lease.start();
+ const f=await fixture({count:12,scope:'selected',lease}),before={...f.model.slots};
+ assert.match(await f.run('open_adjacent','right',url),/за сеткой.*№3.*не предоставлен/);
+ assert.equal(f.dialogs.length,0);assert.deepEqual(f.model.slots,before);
+ assert.equal(f.bank.members.tab13,'desk-3');
+ await assert.rejects(f.run('open_room','1',url));
 });

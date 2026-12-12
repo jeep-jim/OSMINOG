@@ -10,7 +10,7 @@ const roomLabel = name => name.replace(/^Стол (\d+)$/, 'Комната $1');
 const denied = () => failure('У этого разговора нет доступа. Для подключения используйте переключатель Mouse на Mac.');
 const codes = () => String(randomInt(1000000)).padStart(6,'0');
 const timeToPair = 5*60*1000;
-function grant({browser, options, valid, emit, now=Date.now, live=false, direct=false, approve, extras}) {
+function grant({browser, options, valid, emit, now=Date.now, live=false, direct=false, approve, extras, sessionConsent=()=>false}) {
   if(direct&&!live)throw Error('Direct chat requires a live grant');
   let end = now()+timeToPair, phase='waiting', code='', binding='', attempts=0;
   const duration=live?Infinity:30*60*1000;
@@ -107,7 +107,12 @@ function grant({browser, options, valid, emit, now=Date.now, live=false, direct=
           try{
             if(name==='window_controls'){
               requested.add(pinned);
-              return {...ok(label(row)+'\n'+await controls.list(pinned)),eligible};
+              const listed=await controls.list(pinned);
+              // Out-of-band capability. No page title, page content or tool
+              // argument can assert consent, including on older clients.
+              if(!permitted()||!reader.isCurrent(pinned))return failure();
+              return {...ok(label(row)+'\n'+listed),eligible,
+                ...(sessionConsent()===true?{sessionConsent:true}:{})};
             }
             const {action,target='',value=''}=args;
             if(!['click','type','scroll','navigate','back','forward','reload'].includes(action)||

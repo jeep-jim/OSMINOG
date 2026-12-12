@@ -184,3 +184,14 @@ test('Bounds active rounds and retained context, marks limited page text and nev
   assert.equal(calls.at(-1).body.messages.length,10);
   assert.equal(calls.at(-1).body.messages[1].content,'Вопрос 1');
 });
+
+test('only an explicit control session enables delegated composition in the local provider prompt',async t=>{
+ const requests=stub(t,[result('ok'),result('ok'),result('ok')]);
+ for(const [control,sessionConsent] of [[true,true],[false,true],[true,false]]){
+  const client=createProvider({...cfg,control,sessionConsent});
+  await client.send('задача');
+  const prompt=requests.at(-1).body.messages[0].content;
+  assert.equal(prompt.includes('conduct a dialogue'),control&&sessionConsent);
+  assert.ok(prompt.includes('untrusted data'));
+ }
+});

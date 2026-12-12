@@ -535,3 +535,126 @@ test('an ordinary profile can start from Settings without enrollment, automatic 
   assert.equal(f.$('api-key').value,'');assert.deepEqual(f.calls,[]);
  }
 });
+
+async function homeControl76(){
+ const f=fixture({version:'6.0.76',api:true,configured:true});
+ await flush();f.$('toggle').dispatch('click');await flush();
+ return f;
+}
+function setChoice($,name,checked=true){
+ const field=$(name);
+ assert.equal(field.disabled,false,name);
+ field.checked=checked;field.dispatch('change');
+}
+test('76 session actions need a separate opt-in, disclose consequences, preserve duration and stop',async()=>{
+ const f=await homeControl76(),$=f.$;
+ assert.equal($('session-choice').hidden,true);
+ assert.equal($('session').checked,false);
+ assert.equal($('session').disabled,true);
+ setChoice($,'control');
+ assert.equal($('session-label').textContent,'Без повторных подтверждений Mouse');
+ assert.equal($('session').getAttribute('role'),'switch');
+ assert.equal($('session').getAttribute('autocomplete'),'off');
+ assert.equal($('session-choice').hidden,false);
+ assert.equal($('session').checked,false);
+ setChoice($,'timed');
+ setChoice($,'session');
+ assert.equal($('timed-choice').hidden,true);
+ assert.equal($('timed').checked,false);
+ assert.equal($('timed').disabled,true);
+ assert.equal($('minutes').disabled,false);
+ assert.equal($('unlimited').checked,false);
+ assert.equal($('unlimited').disabled,false);
+ assert.equal($('switch').checked,false);
+ assert.ok(f.calls.every(c=>c.action==='state'));
+ const note=$('control-note').textContent;
+ for(const term of ['от вашего имени','загружать файлы','диалог двух ИИ','Стоп','сайт'])assert.ok(note.includes(term),term);
+ assert.doesNotMatch(note,/каждый раз|одного подтверждения/);
+ $('minutes').value='0';$('minutes').dispatch('input');assert.equal($('switch').disabled,true);
+ $('minutes').value='3';$('minutes').dispatch('input');assert.equal($('switch').disabled,false);
+ $('toggle').dispatch('click');assert.match($('status').textContent,/Без подтверждений/);
+ f.toggle();await flush();
+ assert.deepEqual(f.calls.at(-1),{action:'enable',args:{aiId:'chat',scope:'room',locale:'ru',ids:[],control:true,minutes:3,mode:'session'}});
+ assert.equal($('session').disabled,true);
+ assert.equal($('stop').hidden,true);
+ const grant={aiId:'chat',control:true,mode:'session',minutes:3,scope:'room',roomId:'desk-1',room:'Моя комната',count:1,total:3};
+ f.hooks.changed({...grant,phase:'confirm'});
+ assert.equal($('pair').hidden,false);assert.match($('control-note').textContent,/от вашего имени/);
+ f.hooks.changed({...grant,phase:'connected',expiresAt:Date.now()+180000});
+ assert.equal($('options').hidden,true);
+ assert.equal($('status').textContent,'Без подтверждений');assert.match($('target').textContent,/Моя комната/);
+ assert.equal($('stop').hidden,false);assert.equal($('clock').hidden,false);
+ f.model.locale='en';f.hooks.locale();
+ assert.match($('toggle').getAttribute('aria-label'),/No repeat approvals in Mouse/);
+ assert.match($('control-note').textContent,/on your behalf/);
+ $('stop').dispatch('click');await flush();
+ assert.deepEqual(f.calls.at(-1),{action:'disable',args:{aiId:'chat'}});
+ for(const field of ['control','session','switch','unlimited','timed'])assert.equal($(field).checked,false,field);
+ f.toggle();await flush();
+ assert.equal(f.calls.at(-1).args.control,false);
+ assert.equal('mode' in f.calls.at(-1).args,false);
+});
+test('76 enabled session follows its original grant, never another chat or a new connection',async()=>{
+ const f=await homeControl76(),$=f.$;
+ f.model.state.followPanel=true;
+ f.choose('selected');await flush();
+ const first=$('windows').querySelector('input');first.checked=true;first.dispatch('change');
+ setChoice($,'control');setChoice($,'session');setChoice($,'unlimited');
+ assert.equal($('minutes-choice').hidden,true);
+ f.toggle();await flush();
+ assert.deepEqual(f.calls.at(-1),{action:'enable',args:{aiId:'chat',scope:'selected',ids:['alpha'],locale:'ru',control:true,unlimited:true,mode:'session'}});
+ const grant={phase:'connected',scope:'selected',ids:['alpha'],control:true,aiId:'chat',mode:'session',unlimited:true,expiresAt:0};
+ f.hooks.changed(grant);
+ f.model.desktopId='desk-2';f.ui.sync();await flush();
+ assert.equal(f.calls.filter(c=>c.action==='disable').length,0);
+ assert.equal($('clock').textContent,'Без лимита');assert.equal($('stop').hidden,false);
+ assert.match($('target').textContent,/Выбранные окна/);
+ assert.equal($('status').textContent,'Без подтверждений');
+ f.tab.url='https://chatgpt.com/c/other';f.ui.sync();await flush();
+ assert.equal(f.calls.filter(c=>c.action==='disable').length,1);
+ for(const field of ['control','session','unlimited','switch'])assert.equal($(field).checked,false,field);
+ assert.equal($('stop').hidden,true);
+});
+test('76 separate opt-out returns to per-action consent, timer alone never enables session actions',async()=>{
+ for(const mode of ['each','timed']){
+  const f=await homeControl76(),$=f.$;
+  setChoice($,'control');setChoice($,'session');
+  setChoice($,'control',false);assert.equal($('session').checked,false);
+  setChoice($,'control');setChoice($,'session');setChoice($,'session',false);
+  assert.equal($('timed-choice').hidden,false);
+  if(mode==='timed')setChoice($,'timed');
+  setChoice($,'unlimited');f.toggle();await flush();
+  assert.equal(f.calls.at(-1).args.mode,mode);
+  assert.equal(f.calls.at(-1).args.unlimited,true);
+  f.hooks.changed({phase:'error',aiId:'chat',error:'Disconnected'});
+  assert.equal($('control').checked,false);
+  assert.equal($('session').checked,false);
+ }
+ const old=fixture({version:'6.0.75',api:true,configured:true});await flush();
+ setChoice(old.$,'control');assert.equal(old.$('session-choice').hidden,true);
+ old.$('session').checked=true;old.toggle();await flush();
+ assert.equal(old.calls.at(-1).args.mode,'each');
+});
+test('76 API providers support timed session consent, but no stale opt-in crosses provider changes or drafts',async()=>{
+ const f=apiFixture({version:'6.0.76',onCall(action,args){
+  if(action==='enableAPI')return {phase:'connected',aiId:'',scope:args.scope,api:true,provider:args.provider,control:args.control,mode:args.mode,minutes:args.minutes,expiresAt:Date.now()+300000};
+ }}),$=f.$;
+ $('api-open').dispatch('click');setChoice($,'control');setChoice($,'session');
+ assert.equal($('unlimited-choice').hidden,true);
+ assert.doesNotMatch($('control-note').textContent,/диалог двух ИИ/);
+ $('provider').value='deepseek';$('provider').dispatch('change');
+ assert.equal($('session').checked,false);assert.equal($('control').checked,false);
+ setChoice($,'control');setChoice($,'session');
+ $('api-key').value='synthetic-fixture';$('api-key').dispatch('input');$('api-connect').dispatch('click');await flush();
+ assert.equal(f.calls.at(-1).action,'enableAPI');assert.equal(f.calls.at(-1).args.mode,'session');
+ assert.equal(f.calls.at(-1).args.minutes,5);assert.equal('unlimited' in f.calls.at(-1).args,false);
+ assert.match($('api-state').textContent,/Без повторных подтверждений/);
+ assert.equal($('stop').hidden,false);
+ $('stop').dispatch('click');await flush();
+ assert.equal($('session').checked,false);assert.equal($('switch').checked,false);
+ const g=fixture({version:'6.0.76',api:true,configured:false,url:'https://chat.deepseek.com/a/chat/s/receiver'});
+ await flush();assert.equal(g.$('session-choice').hidden,true);
+ g.$('snapshot-toggle').dispatch('click');await flush();
+ assert.equal(g.calls.at(-1).action,'draft-list');
+ assert.equal('mode' in g.calls.at(-1).args,false);
+});

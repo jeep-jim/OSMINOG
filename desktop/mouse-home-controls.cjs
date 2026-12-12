@@ -106,16 +106,64 @@ function pageControls(op) {
     if (!caption || caption.length>320 || protectedField.test(caption+' '+text)) return null;
     return {kind:edit?'type':'click',caption,href:link?.href || '',tag,fieldType:node.type || '',formAction:form?.action||''};
   }
+  // Telegram alternates the page title while there are unread messages.
+  // A title alone is neither a recipient nor a reason to relax other sites.
+  const telegram=location.origin==='https://web.telegram.org' && /^\/(?:k|a)\/?$/.test(location.pathname);
+  const notification=/^(?:Telegram Web(?: [AK])?|\d+ (?:уведомлени(?:е|я|й)|notifications?))$/iu;
+  const compose='.input-message-input[contenteditable],#editable-message-text,[data-testid="message-input"][contenteditable]';
+  const heading='.topbar .user-title,[data-testid="chat-header-info"] .title';
+  function chat() {
+    if (!telegram || !/^#(?:@[\w]+|-?\d+)(?:_\d+)?$/.test(location.hash)) return null;
+    const shown=q=>[...document.querySelectorAll(q)].filter(n=>!n.closest(blocked) &&
+      n.checkVisibility({checkOpacity:true,checkVisibilityCSS:true}) && n.getClientRects().length);
+    const editors=shown(compose).filter(n=>n.isContentEditable && visible(n)), titles=shown(heading).filter(visible);
+    if (editors.length!==1 || titles.length>1) return null;
+    const input=editors[0], title=titles[0], peer=title?.querySelector('.peer-title');
+    const id=input.dataset.peerId, to=peer?.dataset.peerId;
+    if ((!id && !title?.innerText?.trim()) || (id && to && id!==to)) return null;
+    const box=input.closest('.chat-input,.Composer,.middle-column-footer') || input.parentElement;
+    return {input,title,box,identity:JSON.stringify([id,to,peer?.dataset.threadId,title?.innerText])};
+  }
+  const same=(a,b)=>!!a && !!b && a.input===b.input && a.title===b.title && a.box===b.box && a.identity===b.identity;
+  // Only the isolated world compares a Telegram draft. Never return a field
+  // value, a peer ID, the URL fragment or other private content to the client.
+  function matchesDraft({input,box},text) {
+    if (input.querySelector('video,audio,canvas,iframe,object,svg,[data-document-id]')) return false;
+    if ([...box.querySelectorAll('input[type=file]')].some(n=>n.files?.length)) return false;
+    let value='', count=0;
+    function walk(n) {
+      if (++count>512 || value.length>800) return false;
+      if (n.nodeType===Node.TEXT_NODE) value+=n.data;
+      else if (n.nodeName==='IMG') {
+        if (!n.matches('.emoji[alt]') || !n.alt) return false;
+        value+=n.alt;
+      } else if (n.nodeName==='BR') {
+        if (n.nextSibling) return false;
+      } else for (const child of n.childNodes) if (!walk(child)) return false;
+      return true;
+    }
+    return walk(input) && value.replace(/\u00a0/g,' ')===text;
+  }
+  const draftKey='__mouseTelegramDraft';
+  function prepared(pin) {
+    const d=globalThis[draftKey];
+    return !!d && d.id===op.draftId && d.url===location.href && same(d.pin,pin) && matchesDraft(pin,op.draftText);
+  }
   const key='__mouseMacControls';
   if (op.command==='list') {
-    const state={token:op.token,doc:document,url:location.href,title:document.title,nodes:[]};
+    const state={token:op.token,doc:document,url:location.href,title:document.title,pin:chat(),nodes:[]};
+    if (telegram && !prepared(state.pin)) globalThis[draftKey]?.clear();
     globalThis[key]=state;
     const rows=[], candidates=document.querySelectorAll(selectors);
     for (let i=0;i<Math.min(candidates.length,4000)&&rows.length<100;i++) {
       if (i%32===0 && Date.now()>op.until) break;
       const node=candidates[i], item=describe(node);
       if (!item) continue;
-      state.nodes.push({ref:new WeakRef(node),signature:JSON.stringify(item)});
+      const editor=telegram && item.kind==='type' && node.matches(compose);
+      const send=telegram && item.kind==='click' && (node.matches('.btn-send.send') || /^(?:отправить|send)$/iu.test(item.caption));
+      if (editor && (node!==state.pin?.input || !matchesDraft(state.pin,''))) continue;
+      if (send && (!prepared(state.pin) || !state.pin.box.contains(node))) continue;
+      state.nodes.push({ref:new WeakRef(node),signature:JSON.stringify(item),editor,send});
       rows.push(item);
     }
     return rows;
@@ -124,9 +172,13 @@ function pageControls(op) {
   if (!state || state.token!==op.token || state.doc!==document || state.url!==location.href) return false;
   const entry=state.nodes[op.index], node=entry?.ref.deref();
   const valid=()=>{
-    if (Date.now()>op.until || state.doc!==document || state.url!==location.href || state.title!==document.title) return false;
+    if (Date.now()>op.until || state.doc!==document || state.url!==location.href) return false;
+    if (state.pin && !same(state.pin,chat())) return false;
+    if (state.title!==document.title && !(state.pin && notification.test(state.title) && notification.test(document.title))) return false;
     if (op.index===-1) return true;
     if (!entry) return false;
+    if (entry.editor && !matchesDraft(state.pin,'')) return false;
+    if (entry.send && (!prepared(state.pin) || !state.pin.box.contains(node))) return false;
     const item=describe(node);
     return !!item && item.kind===op.action && JSON.stringify(item)===entry.signature;
   };
@@ -149,7 +201,10 @@ function pageControls(op) {
     return true;
   }
   if (!entry) return false;
-  if (op.action==='click') { node.click(); return true; }
+  if (op.action==='click') {
+    if (entry.send) globalThis[draftKey].clear();
+    node.click(); return true;
+  }
   if (op.action!=='type') return false;
   node.focus({preventScroll:true});
   if (document.activeElement!==node || !valid()) return false;
@@ -164,7 +219,19 @@ function pageControls(op) {
   }
   if (document.activeElement!==node || !valid()) return false;
   // Plain text only, no key events, no Enter, no submit and no clipboard.
-  return document.execCommand('insertText',false,op.value)===true;
+  const ok=document.execCommand('insertText',false,op.value)===true;
+  if (ok && entry.editor && op.newDraftId && state.url===location.href && same(state.pin,chat())) {
+    globalThis[draftKey]?.clear();
+    const clear=()=>{
+      node.removeEventListener('input',clear,true);
+      window.removeEventListener('pagehide',clear);
+      delete globalThis[draftKey];
+    };
+    globalThis[draftKey]={id:op.newDraftId,pin:state.pin,url:state.url,clear};
+    node.addEventListener('input',clear,true);
+    window.addEventListener('pagehide',clear);
+  }
+  return ok;
 }
 
 const SCRIPT='('+pageControls.toString()+')';
@@ -195,7 +262,7 @@ function destination(wc,action,value) {
 
 function createControls({resolve,approve,extras}) {
   if (typeof resolve!=='function' || typeof approve!=='function') reject(DENIED);
-  const sessions=new WeakMap();
+  const sessions=new WeakMap(), drafts=new WeakMap();
   let sequence=0,busy=false;
   function current(row,expected) {
     const wc=resolve(row);
@@ -219,7 +286,9 @@ function createControls({resolve,approve,extras}) {
       const session={row,wc,token:randomBytes(24).toString('hex'),url:wc.getURL(),
         process:wc.mainFrame.processId,route:wc.mainFrame.routingId,targets:new Map()};
       sessions.set(wc,session);
-      const rows=await invoke(wc,{command:'list',token:session.token});
+      const draft=drafts.get(wc);
+      if (draft && draft.row!==row) drafts.delete(wc);
+      const rows=await invoke(wc,{command:'list',token:session.token,...drafts.get(wc)?.binding});
       current(row,session);
       if (!Array.isArray(rows)) reject(UNAVAILABLE);
       const lines=[];
@@ -267,7 +336,7 @@ function createControls({resolve,approve,extras}) {
       }
       const dest=destination(wc,action,value);
       if (dest==='') reject(DENIED);
-      const op={action,token:session.token,index:item?.index??-1,until:extras?.deadline()};
+      const op={action,token:session.token,index:item?.index??-1,until:extras?.deadline(),...drafts.get(wc)?.binding};
       if (await invoke(wc,{...op,command:'check'})!==true) reject(UNAVAILABLE);
       current(row,session);
       session.ready=false;
@@ -292,7 +361,12 @@ function createControls({resolve,approve,extras}) {
       } else if (action==='back') wc.navigationHistory.goBack();
       else if (action==='forward') wc.navigationHistory.goForward();
       else if (action==='reload') wc.reload();
-      else if (await invoke(wc,{...op,command:'run',value})!==true) reject(FAILED);
+      else {
+        const newDraftId=action==='type' && row.site==='web.telegram.org'?randomBytes(24).toString('hex'):undefined;
+        if (newDraftId || action==='click') drafts.delete(wc);
+        if (await invoke(wc,{...op,command:'run',value,newDraftId})!==true) reject(FAILED);
+        if (newDraftId) drafts.set(wc,{row,binding:{draftId:newDraftId,draftText:value}});
+      }
       if(action==='type'&&extras&&current(row)===wc)await extras.typed(wc,value);
       extras?.record();
       return 'Команда передана странице. Проверьте результат в окне или запросите его заново.';

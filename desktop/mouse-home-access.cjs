@@ -221,10 +221,11 @@ function install({electron,win,browser,trusted,available,store,transport=listen,
         signal:item.abort.signal,valid,emit,finish,win,electron,t,io:talkIO});
     }
     async function approve({site,title,action,target,value,proposal},signal){
-      if(!valid()||!item.options.control||!electron.dialog||signal?.aborted)return false;
+      if(!valid()||!item.options.control||signal?.aborted)return false;
       if(item.talk?.active())return false;
       if(action==='talk')return !!item.talk&&item.talk.confirm(proposal,value,signal);
       if(item.lease.allows(action))return true;
+      if(!electron.dialog)return false;
       const labels={
         open_adjacent:t('Открыть рядом','Open alongside'),open_room:t('Открыть в комнате','Open in room'),
         switch_room:t('Сменить комнату','Switch room'),focus_window:t('Показать окно','Focus window'),
@@ -252,7 +253,7 @@ function install({electron,win,browser,trusted,available,store,transport=listen,
     // native, never a capability supplied by a website or an incoming job.
     try{
       const extras=item.options.control?require('./mouse-home-extras.cjs').createExtras({browser,win,electron,scope,talk:item.talk,lease:item.lease,signal:item.abort.signal}):null;
-      item.access=draft?require('./mouse-home-web.cjs').createWeb({browser,source,options:item.options,valid,approve,t,extras}):grant({browser,options:item.options,valid,emit,live:true,direct:api,approve,extras});}
+      item.access=draft?require('./mouse-home-web.cjs').createWeb({browser,source,options:item.options,valid,approve,t,extras}):grant({browser,options:item.options,valid,emit,live:true,direct:api,approve,extras,sessionConsent:()=>item.lease.allows('send')});}
     catch{
       active=null;
       return {phase:'error',api,draft,error:t('Нет доступных окон. Откройте страницу или обновите выбор.','No eligible windows. Open a page or refresh your selection.')};
@@ -260,7 +261,7 @@ function install({electron,win,browser,trusted,available,store,transport=listen,
     if(api){
       try{
         item.client=createProvider({provider:item.provider,key:options.key,model:options.model,folder:options.folder,
-          control:item.options.control,signal:item.abort.signal,invoke:item.access.invoke});
+          control:item.options.control,sessionConsent:item.lease.state().mode==='session',signal:item.abort.signal,invoke:item.access.invoke});
       }catch{
         return off(t('Проверьте ключ API, модель и параметры подключения.','Check your API key, model and settings.'));
       }
