@@ -1013,3 +1013,20 @@ test('81 Chromium paired pilot transfers only a new inbound text and only the ma
     }finally{f.shell('stop-talk');}
   });
 
+
+test('82 a retry is a visible result, not a second sign-in, and model failure rereads the account without another login', async t=>{
+ let attempts=0,connected=true;
+ const accounts={cancel(){},list:async()=>[{id:'profile-A',label:'test',connected,signedIn:connected}],
+  login:async(id,signal,valid)=>{assert.ok(valid());attempts++;throw Object.assign(Error('test'),{code:'retry'});},
+  token:async()=>{throw Error('no model service');}};
+ const f=homeSettings(t,{accounts,configured:false}),opts={aiId:'ai',id:'profile-A'};
+ await f.call('available');
+ const retry=await f.call('plan-login',opts);
+ assert.equal(retry.retry,true);assert.match(retry.error,/завершить вход/);
+ const load=await f.call('plan-models',opts);
+ assert.match(load.error,/список моделей/);assert.equal(load.accounts[0].connected,true);
+ connected=false;
+ const expired=await f.call('plan-models',opts);
+ assert.match(expired.error,/подтвердить доступ/);assert.equal(expired.accounts[0].connected,false);
+ assert.equal(attempts,1);assert.equal((await f.call('state',opts)).phase,'off');
+});
