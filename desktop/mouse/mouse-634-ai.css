@@ -20,7 +20,8 @@ html[data-theme=dark] #ai-preview-pane .pane-address input:focus{color:var(--tex
 /* Keep the service picker and its menu available at the minimum pane width. */
 #ai-chat-pane > .ai-controls { container: ai-toolbar / inline-size; }
 #ai-chat-pane .ai-provider { flex: 0 0 116px; margin-right: 2px; }
-#ai-chat-pane .ai-provider #ai-select { text-overflow: ellipsis; }
+#ai-chat-pane .ai-provider #ai-select { text-overflow: ellipsis; padding-inline-end: 32px; }
+#ai-chat-pane .ai-provider::after { right: 14px; pointer-events: none; }
 #ai-address {
  display: flex; align-items: center; flex: 1 1 0; min-width: 0; height: 22px;
  border-radius: 10px; background: var(--bg); -webkit-app-region: no-drag;
@@ -40,9 +41,9 @@ html[data-theme=dark] #ai-preview-pane .pane-address input:focus{color:var(--tex
 #ai-address-copy:is(:hover,:focus-visible) { background: var(--hover); color: var(--text); }
 #ai-address-copy[data-copied=true] { color: #15995f; }
 @container ai-toolbar (max-width: 414px) {
- #ai-chat-pane .ai-provider { flex-basis: 38px; }
+ #ai-chat-pane .ai-provider { flex-basis: 44px; }
  #ai-chat-pane .ai-provider #ai-select { font-size: 0; padding-inline: 0; }
- #ai-chat-pane .ai-provider::after { right: 6px; width: 5px; height: 5px; }
+ #ai-chat-pane .ai-provider::after { right: 10px; width: 5px; height: 5px; }
 }
 @media(forced-colors:active) {
  #ai-address :is(input,button):focus-visible { outline: 2px solid Highlight; outline-offset: -2px; }

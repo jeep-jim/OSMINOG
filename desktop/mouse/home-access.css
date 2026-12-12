@@ -263,9 +263,9 @@
 #home-access-preview { user-select: text; resize: vertical; min-height: 48px; max-height: 25vh; }
 
 /* Keep the time and stop control outside the scrollable permission sheet. */
-#home-access :is(#home-access-quick,#home-access-lease,#home-access-relay,#home-access-report)[hidden],
+#home-access :is(#home-access-quick,#home-access-lease)[hidden],
 #home-access #home-access-quick [hidden]{display:none}
-#home-access-quick,#home-access-relay,#home-access-report{
+#home-access-quick{
  width:min(100%,520px);padding:4px var(--access-inset) 6px;box-sizing:border-box;
 }
 #home-access-quick{
@@ -280,24 +280,40 @@
  color:#fff;background:#b22634;font:inherit;padding:4px 10px;border-radius:8px;box-shadow:none
 }
 #home-access-clock{font-size:13px;font-variant-numeric:tabular-nums;margin-inline-start:auto}
-#home-access-report{margin:0;line-height:1.45;font-size:11px;overflow-wrap:anywhere}
-#home-access-lease,#home-access-relay{
+#home-access-lease{
  border:1px solid var(--line);border-radius:10px;background:color-mix(in srgb,var(--accent) 5%,transparent);
  padding:8px;line-height:1.4
 }
 #home-access-lease label{font-size:11px}
-#home-access-relay{
- display:flex;flex-direction:column;gap:8px;min-height:0;overflow:auto;overscroll-behavior:contain;
- width:min(calc(100% - 16px),500px);margin:0 0 6px;
+#home-access-lease input[type=number]{
+ width:58px;flex:none;margin-inline-start:auto;color:var(--text);background:var(--bg);font:inherit;
+ border:1px solid var(--line);border-radius:7px;padding:6px;min-height:28px
 }
-#home-access-relay>*{flex:none;min-width:0;margin:0}
-#home-access-relay p{font-size:11px;line-height:1.45;overflow-wrap:anywhere}
-#home-access-relay .home-age,#home-access-speeds{display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px}
-#home-access-relay .home-age label{display:flex;gap:5px;align-items:center}
-#home-access-speeds button{flex:1;font:inherit}
-#home-access-relay :is(input,select),#home-access-lease input[type=number]{
- color:var(--text);background:var(--bg);font:inherit;border:1px solid var(--line);border-radius:7px;padding:6px;min-height:28px
-}
-#home-access :is(#home-access-relay,#home-access-lease) input[type=number]{width:55px;flex:none}
-#home-access-lease input[type=number]{margin-inline-start:auto}
 #home-access-control-choice{border-top:1px solid var(--line);padding-top:7px}
+
+
+/* One inset for native pickers and the Home disclosure. The chevron is
+   decorative. The whole field remains a keyboard-accessible native select. */
+#home-access { --home-chevron-inset: 14px; }
+#home-access .home-access-head {
+ padding-inline-end:var(--home-chevron-inset);
+ box-sizing:border-box;
+}
+#home-access .home-select { position:relative; min-width:0; width:100%; }
+#home-access .home-select select {
+ width:100%; min-width:0; box-sizing:border-box;
+ text-overflow:ellipsis; overflow:hidden; white-space:nowrap;
+}
+@media (forced-colors:none) {
+ #home-access :is(#home-access-api-config,#home-access-snapshot-box) .home-select select {
+  appearance:none; -webkit-appearance:none; padding-inline-start:10px; padding-inline-end:38px;
+ }
+ #home-access .home-select::after {
+  content:''; position:absolute; pointer-events:none; inset-inline-end:var(--home-chevron-inset);
+  top:50%; width:7px; height:7px; box-sizing:border-box; color:var(--muted);
+  border-right:1.5px solid currentColor; border-bottom:1.5px solid currentColor;
+  transform:translateY(-70%) rotate(45deg);
+ }
+}
+#home-access #home-access-setup[hidden],#home-access #home-access-snapshot[hidden],
+#home-access #home-access-api-open[hidden],#home-access #home-access-options[hidden]{display:none}

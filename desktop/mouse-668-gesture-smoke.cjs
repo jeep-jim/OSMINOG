@@ -12,7 +12,7 @@ module.exports=async function run({app,win,browser,store,desktopService,privateM
  assert.equal(process.env.CI,'true');assert.equal(process.env.GITHUB_ACTIONS,'true');
  assert.equal(process.platform,'darwin');assert.equal(process.arch,'arm64');
  assert.ok(app.isPackaged&&process.argv.includes('--mouse-668-gesture-smoke'));
- assert.ok(['6.0.68','6.0.69','6.0.70','6.0.71'].includes(app.getVersion()));
+ assert.ok(['6.0.68','6.0.69','6.0.70','6.0.71','6.0.72'].includes(app.getVersion()));
  assert.equal(path.dirname(profile),path.resolve(process.env.RUNNER_TEMP));
  assert.match(path.basename(profile),/^mouse-gesture-profile\.[a-zA-Z0-9]+$/);
  assert.equal(path.resolve(app.getPath('userData')),path.resolve(profile));
@@ -40,7 +40,7 @@ module.exports=async function run({app,win,browser,store,desktopService,privateM
  await until(()=>js('!document.querySelector("#mouse-avatar-picker").open'),'dismiss avatar');
  const available=await js('MouseNative.homeAccess("available")');
  assert.equal(available.configured,false);
- if(['6.0.69','6.0.70','6.0.71'].includes(app.getVersion()))assert.equal(available.api,true);
+ if(['6.0.69','6.0.70','6.0.71','6.0.72'].includes(app.getVersion()))assert.equal(available.api,true);
  assert.equal(await js(`(()=>{
   const control=document.querySelector('#home-access-switch');
   return !control || (control.disabled && !control.checked && !!control.closest('[hidden]') && control.getClientRects().length===0);
@@ -154,7 +154,7 @@ module.exports=async function run({app,win,browser,store,desktopService,privateM
   assert.deepEqual(sent.map(row=>row.source),['trusted-wheel','trusted-wheel','trusted-wheel','nora-wheel']);
   assert.equal(wc.isDestroyed(),false);
   assert.equal(wc.getURL(),url);
-  if(['6.0.70','6.0.71'].includes(app.getVersion())){
+  if(['6.0.70','6.0.71','6.0.72'].includes(app.getVersion())){
    // Local pages in the isolated test profile. Use the same side panel,
    // navigation history and room switch as normal UI actions.
    await js('MouseTest.desktopUI.close({immediate:true}).then(()=>true)');
@@ -190,8 +190,8 @@ module.exports=async function run({app,win,browser,store,desktopService,privateM
     assert.deepEqual(Array.from(await js('[MouseTest.model.aiOpen,MouseTest.model.aiId,MouseTest.model.aiPreviewId]')),[true,sideId,previewId]);
     assert.deepEqual(rooms.map(id=>({...bank.items.find(item=>item.id===id).layout.slots})),before);
    }
-   console.log(app.getVersion()==='6.0.71'?'MOUSE_671_PANEL_OK':'MOUSE_670_PANEL_OK');
-   if(app.getVersion()==='6.0.71'){
+   console.log(app.getVersion()==='6.0.72'?'MOUSE_672_PANEL_OK':app.getVersion()==='6.0.71'?'MOUSE_671_PANEL_OK':'MOUSE_670_PANEL_OK');
+   if(['6.0.71','6.0.72'].includes(app.getVersion())){
     // Inspect status only. The smoke test must never start recording or request access.
     assert.ok(['granted','denied','not-determined','restricted','unknown'].includes(browser.mouseMicrophone?.status?.()));
     // Only the local, disposable page from this fixture can receive the probe.
@@ -220,7 +220,7 @@ module.exports=async function run({app,win,browser,store,desktopService,privateM
     assert.equal(result?.answer,'mouse-reply-71',typeof result==='string'?result:undefined);
     assert.equal(echoes,1);
     assert.equal(await side.executeJavaScript('document.querySelectorAll("[data-message-author-role=user]").length'),1);
-    console.log('MOUSE_671_LOCAL_DIALOGUE_OK');
+    console.log(app.getVersion()==='6.0.72'?'MOUSE_672_LOCAL_DIALOGUE_OK':'MOUSE_671_LOCAL_DIALOGUE_OK');
    }
   }
   console.log('MOUSE_668_GESTURES_OK '+JSON.stringify({transitions:sent.length,physicalTrackpadVerified:false}));

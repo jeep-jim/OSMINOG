@@ -225,6 +225,7 @@ function createControls({resolve,approve,extras}) {
       const lines=[];
       for (const [index,item] of rows.entries()) {
         const {kind,caption,href,formAction}=item;
+        if(extras?.reserved?.(wc,kind,caption))continue;
         if (!['click','type'].includes(kind) || PROTECTED.test(caption) || SECRET.test(caption) ||
             (href && !safeURL(href)) || (formAction && !safeURL(formAction))) continue;
         const label=clean(caption,96);
@@ -292,7 +293,7 @@ function createControls({resolve,approve,extras}) {
       else if (action==='forward') wc.navigationHistory.goForward();
       else if (action==='reload') wc.reload();
       else if (await invoke(wc,{...op,command:'run',value})!==true) reject(FAILED);
-      if(action==='type')extras?.typed(wc,value);
+      if(action==='type'&&extras&&current(row)===wc)await extras.typed(wc,value);
       extras?.record();
       return 'Команда передана странице. Проверьте результат в окне или запросите его заново.';
     });

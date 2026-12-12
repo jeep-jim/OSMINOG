@@ -242,3 +242,66 @@ test('direct API session is independent of the web connector, key is never echoe
   }finally{service.dispose();}
  }
 });
+
+test('Home sends only to the named DeepSeek document after two explicit approvals, without the relay',async()=>{
+ const {browser,page}=fixture();
+ const pageURL='https://chat.deepseek.com/a/chat/s/test-deepseek';
+ browser.tabs.get('first').siteColorDocument=pageURL;
+ page.getURL=()=>pageURL;page.getTitle=()=> 'Test thread';
+ const events=[],approvals=[];
+ page.executeJavaScriptInIsolatedWorld=async(world,[{code}])=>{
+  if(world===1493){
+   if(code.includes('"kind":"remember"')){events.push('remember');return true;}
+   if(code.includes('"kind":"send"')){events.push('send');return true;}
+   if(code.includes('"kind":"poll"'))return {echo:true};
+   throw Error('Unexpected chat command');
+  }
+  if(code.includes('"command":"list"'))return [{kind:'type',caption:'Message DeepSeek'},{kind:'click',caption:'Send'}];
+  if(code.includes('"command":"run"'))events.push('input');
+  return true;
+ };
+ let handle,access;
+ const win=Object.assign(new EventEmitter(),{isDestroyed:()=>false,webContents:Object.assign(new EventEmitter(),{isDestroyed:()=>false,send(){}})});
+ const electron={ipcMain:{handle:(_,fn)=>{handle=fn;},removeHandler(){}},powerMonitor:new EventEmitter(),
+  dialog:{showMessageBox:async(_,question)=>{approvals.push(question);return {response:1};}}};
+ const service=install({browser,win,electron,webAvailable:true,trusted:e=>assert.equal(e,win),available:()=>true,
+  transport:async(_,signal,x)=>{access=x;await new Promise(r=>signal.addEventListener('abort',r));}});
+ try{
+  for(const op of ['dialogue-list','dialogue-start','dialogue-stop'])assert.deepEqual(handle(win,op,opts),{phase:'off'});
+  assert.equal(handle(win,'enable',{aiId:'ai',scope:'home',control:true,minutes:1}).phase,'waiting');
+  const job=(name,args={})=>access.run({binding:a,name,args});
+  const code=(await job('connect_mouse')).text.match(/\d{6}/)[0];
+  assert.equal(handle(win,'confirm',{aiId:'ai',code}).phase,'connected');
+  const list=(await job('list_windows')).text;
+  const window=list.split('\n').find(x=>x.includes('chat.deepseek.com')).split(' ')[0];
+  const controls=async()=>(await job('window_controls',{window})).text.split('\n');
+  const first=await controls();assert.ok(!first.some(x=>x.includes(' · click · Send')));
+  const input=first.find(x=>x.includes('Message DeepSeek')).split(' ')[0];
+  const value='Привет, DeepSeek!';
+  const result=await job('act_on_window',{window,action:'type',target:input,value});
+  assert.equal(result.failed,false,result.text);assert.deepEqual(events,['input','remember']);
+  const target=(await controls()).find(x=>x.includes('Отправить только')).split(' ')[0];
+  const send=()=>job('act_on_window',{window,target,action:'click'});
+  const receipt=await send();assert.equal(receipt.failed,false,receipt.text);
+  assert.match(receipt.text,/истории/);assert.equal((await send()).failed,true);
+  assert.deepEqual(events,['input','remember','send']);assert.equal(approvals.length,2);
+  assert.ok(approvals.every(x=>x.detail.includes(value)&&x.detail.includes('chat.deepseek.com')));
+ }finally{service.dispose();}
+});
+test('connector login window has standard buttons, no fullscreen and closes or minimizes independently',()=>{
+ const {makeLoginWindow}=require('./mouse-home-access.cjs');
+ class Login extends EventEmitter{
+  constructor(config){super();this.config=config;this.webContents=Object.assign(new EventEmitter(),{setWindowOpenHandler(){}});}
+  minimize(){this.min=true;}destroy(){this.closed=true;}
+ }
+ const win={getBounds:()=>({})},session={};
+ for(const key of ['Escape','w','m']){
+  const w=makeLoginWindow({BrowserWindow:Login,win,screen:{getDisplayMatching:()=>({workAreaSize:{width:520,height:620}})},session});
+  assert.ok(w.config.height<620&&w.config.width<520);
+  assert.ok(w.config.frame&&w.config.closable&&w.config.minimizable&&!w.config.modal&&!w.config.fullscreenable);
+  assert.equal(w.config.webPreferences.session,session);assert.equal(w.config.webPreferences.preload,undefined);
+  let intercepted=false;
+  w.webContents.emit('before-input-event',{preventDefault(){intercepted=true;}},{type:'keyDown',meta:key!=='Escape',key});
+  assert.ok(intercepted);assert.ok(key==='m'?w.min&&!w.closed:w.closed&&!w.min);
+ }
+});

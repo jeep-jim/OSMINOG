@@ -21,10 +21,33 @@ function conversation(browser,aiId,api=false,draft=false) {
     return {wc,tab,path:url.pathname,room:room.id,frame:wc.mainFrame};
   }catch{return null;}
 }
+function makeLoginWindow({BrowserWindow,screen,win,session}){
+  const area=screen?.getDisplayMatching?.(win.getBounds())?.workAreaSize||{width:800,height:900};
+  const width=Math.max(320,Math.min(540,area.width-48));
+  const height=Math.max(320,Math.min(640,area.height-64));
+  const login=new BrowserWindow({parent:win,modal:false,title:'Mouse · ChatGPT',width,height,
+    frame:true,titleBarStyle:'default',closable:true,minimizable:true,maximizable:false,fullscreen:false,
+    fullscreenable:false,autoHideMenuBar:true,
+    webPreferences:{session,sandbox:true,contextIsolation:true,nodeIntegration:false,webSecurity:true}});
+  login.setWindowButtonVisibility?.(true);
+  login.webContents.setWindowOpenHandler(()=>({action:'deny'}));
+  login.webContents.on('before-input-event',(event,input)=>{
+    if(input.type!=='keyDown'||input.isComposing||input.alt||input.shift||input.control)return;
+    const key=String(input.key).toLowerCase();
+    if(key==='escape'||input.meta&&key==='w'){
+      event.preventDefault();login.destroy();
+    }else if(input.meta&&key==='m'){
+      event.preventDefault();login.minimize();
+    }
+  });
+  login.webContents.on('will-prevent-unload',event=>event.preventDefault());
+  login.webContents.on('enter-html-full-screen',()=>{if(!login.isDestroyed())login.webContents.exitHtmlFullScreen?.();});
+  return login;
+}
 function install({electron,win,browser,trusted,available,store,transport=listen,apiAvailable=false,webAvailable=false,
   createProvider=args=>require('./mouse-home-provider.cjs').createProvider(args)}){
   const {ipcMain,powerMonitor,BrowserWindow}=electron;
-  let active=null,setup=null,locked=false,disposed=false,origin='';
+  let active=null,setup=null,loginRequired=null,locked=false,disposed=false,origin='';
   const key='mouseHomeConnectorOrigin',seen=new WeakSet();
   const initialized=store?store.get(key).then(values=>{
     if(!disposed&&!origin)origin=pinnedOrigin(values[key]);
@@ -50,8 +73,6 @@ function install({electron,win,browser,trusted,available,store,transport=listen,
   function safe(){
     return !disposed&&!locked&&available()&&!browser.privateMode&&!browser.disposed&&!win.isDestroyed()&&!win.webContents.isDestroyed();
   }
-  const dialogue=require('./mouse-home-dialogue.cjs').createDialogue({browser,win,electron,safe,emit,
-    side:id=>conversation(browser,id,true)});
   function state(){
     if(!active)return {phase:'off'};
     const {access,options,room,provider}=active;
@@ -63,33 +84,45 @@ function install({electron,win,browser,trusted,available,store,transport=listen,
   function emit(data=state()){
     if(!win.isDestroyed()&&!win.webContents.isDestroyed())win.webContents.send('mouse:home-access-state',data);
   }
-  function off(error){
+  function off(error,needsLogin=false){
     const old=active;
     if(!old)return state();
     active=null;
+    if(needsLogin)loginRequired={id:old.options.aiId,source:old.source};
     old.lease.stop();old.access.stop();
     old.abort.abort();
     clearInterval(old.watch);
     for(const [event,fn] of old.events)old.source.wc.removeListener(event,fn);
     old.client=null;
-    const next={aiId:old.options.aiId,phase:error?'error':'off',...(error?{error}:{}),
+    const next={aiId:old.options.aiId,phase:error?'error':'off',...(error?{error}:{}),...(needsLogin?{needsLogin:true}:{}),
       ...(old.draft?{draft:true}:{}),...(old.provider?{api:true,provider:old.provider}:{})};
     emit(next);
     return next;
   }
   function cancel(){
-    dialogue.clear();off();
+    loginRequired=null;off();
     if(webAvailable)emit({draft:true,phase:'off',clear:true});
+    closeLogin();
+  }
+  function closeLogin(){
     if(setup&&!setup.isDestroyed())setup.destroy();
     setup=null;
   }
-  function signIn(locale){
-    if(active)return state();
-    if(setup&&!setup.isDestroyed()){setup.show();setup.focus();return state();}
-    // This window shares only the site's web session. No Mouse preload or access IPC.
-    const login=setup=new BrowserWindow({parent:win,title:'Mouse · ChatGPT',width:560,height:720,
-      autoHideMenuBar:true,webPreferences:{session:browser.session,sandbox:true,contextIsolation:true,nodeIntegration:false,webSecurity:true}});
-    login.webContents.setWindowOpenHandler(()=>({action:'deny'}));
+  function closeFocusedLogin(){
+    if(!setup||setup.isDestroyed()||!setup.isFocused())return false;
+    closeLogin();return true;
+  }
+  function signIn(locale,aiId){
+    if(active||!origin||!loginRequired||aiId!==loginRequired.id)return state();
+    const current=conversation(browser,aiId);
+    const prev=loginRequired.source;
+    if(!current||current.wc!==prev.wc||current.frame!==prev.frame||current.path!==prev.path)return state();
+    if(setup&&!setup.isDestroyed()){
+      if(setup.isMinimized())setup.restore();
+      setup.show();setup.focus();return state();
+    }
+    // Only a rejected authentication check can expose this trusted-shell action.
+    const login=setup=makeLoginWindow({BrowserWindow,screen:electron.screen,win,session:browser.session});
     login.webContents.on('page-title-updated',event=>event.preventDefault());
     const title=()=>{
       try{login.setTitle('Mouse · '+new URL(login.webContents.getURL()).origin);}catch{}
@@ -151,7 +184,7 @@ function install({electron,win,browser,trusted,available,store,transport=listen,
         noLink:true,signal:stopped});
       return !stopped.aborted&&result.response===1&&valid();
     }
-    active=item;
+    loginRequired=null;active=item;
     // This service is installed only by the Mac shell. The live policy is
     // native, never a capability supplied by a website or an incoming job.
     try{
@@ -196,8 +229,9 @@ function install({electron,win,browser,trusted,available,store,transport=listen,
     if(api)return state();
     void transport(browser.session,item.abort.signal,item.access,origin).then(revoke,error=>{
       if(active!==item)return;
-      off(error.message==='auth'?t('Нажмите «Подключить Mouse» и войдите в ChatGPT.','Select Connect Mouse and sign in to ChatGPT.'):
-         t('Коннектор недоступен. Проверьте вход через «Подключить Mouse» и повторите.','Connector unavailable. Check your sign-in via Connect Mouse and retry.'));
+      const auth=error?.message==='auth';
+      off(auth?t('Для доступа к Дому войдите в коннектор и снова включите доступ.','Sign in to the connector and turn Home access back on.'):
+         t('Коннектор недоступен. Проверьте соединение и повторите.','Connector unavailable. Check your connection and try again.'),auth);
     });
     return state();
   }
@@ -219,13 +253,6 @@ function install({electron,win,browser,trusted,available,store,transport=listen,
     if(action==='available')return initialized.then(()=>({configured:safe()&&configured(),...(apiAvailable?{api:safe()}:{})}));
     if(!safe()){cancel();return {phase:'off'};}
     if(action==='microphone')return browser.mouseMicrophone?.settings();
-    if(webAvailable&&['dialogue-list','dialogue-start','dialogue-stop'].includes(action)){
-      if(action==='dialogue-stop')return dialogue.stop();
-      if(active||!options||typeof options.aiId!=='string'||JSON.stringify(options).length>5000)return {reason:'active'};
-      return action==='dialogue-list'?dialogue.list(options.aiId):dialogue.start(options);
-    }
-    if(dialogue.running()&&!['state','disable'].includes(action))return {phase:'off',error:'Остановите диалог ИИ.'};
-    if(action==='disable')dialogue.clear();
     if(!(webAvailable&&['draft-list','draft-prepare','draft-insert','draft-act','draft-stop'].includes(action))&&!configured()&&!(apiAvailable&&['state','enableAPI','askAPI','disable'].includes(action)))return {phase:'off'};
     if(!options||typeof options!=='object'||Array.isArray(options)||JSON.stringify(options).length>(action==='askAPI'?50000:8192))throw Error('Invalid request');
     if(active&&!active.access.usable())off();
@@ -242,14 +269,14 @@ function install({electron,win,browser,trusted,available,store,transport=listen,
     }
     if(active?.draft&&['setup','enableAPI','enable'].includes(action))off();
     if(action==='disable')return !active||options.aiId===active.options.aiId?off():{phase:'off'};
-    if(action==='setup')return signIn(options.locale);
+    if(action==='setup')return signIn(options.locale,options.aiId);
     if(action==='state')return {...(active?.draft?{phase:'off'}:state()),windows:availableWindows(browser,{live:true})};
     if(apiAvailable&&action==='enableAPI')return enable(options,true);
     if(apiAvailable&&action==='askAPI'&&active?.client&&active.options.aiId===options.aiId)return ask(active,options.text);
     if(action==='enable')return enable(options);
     if(action==='confirm'&&active&&!active.draft&&active.options.aiId===options.aiId){
       const item=active;
-      if(item.access.confirm(options.code))return state();
+      if(item.access.confirm(options.code)){closeLogin();return state();}
       const message=item.t('Код не совпал. Возьмите код из текущей беседы.','Code does not match. Use the code from this conversation.');
       return item.access.usable()?{...state(),error:message}:off(message);
     }
@@ -261,7 +288,7 @@ function install({electron,win,browser,trusted,available,store,transport=listen,
     [win.webContents,'render-process-gone',cancel],[win.webContents,'did-start-navigation',(_e,_url,_same,main)=>{if(_e?.isMainFrame??main)cancel();}],
     [win,'closed',cancel]];
   for(const [target,event,fn] of events)target.on(event,fn);
-  return {track,cancel,dispose(){disposed=true;cancel();ipcMain.removeHandler('mouse:home-access');
+  return {track,cancel,closeFocusedLogin,dispose(){disposed=true;cancel();ipcMain.removeHandler('mouse:home-access');
     for(const [target,event,fn] of events)target.removeListener(event,fn);}};
 }
-module.exports={install,conversation};
+module.exports={install,conversation,makeLoginWindow};

@@ -1,5 +1,9 @@
 'use strict';
-const {thread,exchange}=require('./mouse-home-dialogue.cjs');
+const {thread,exchange,execute}=require('./mouse-home-dialogue.cjs');
+const {randomUUID}=require('node:crypto');
+const {ControlError}=require('./mouse-home-controls.cjs');
+const CHANGED='Сообщение не отправлено. Проверьте выбранный чат и текст в поле ввода.';
+const UNKNOWN='Отправка не подтверждена. Не повторяйте её. Проверьте историю чата.';
 // Each row is one labelled Mouse control. Only a handle from a fresh listing
 // can use it. There is no script, shell, arbitrary key or clipboard read.
 function stroke({points,url,until}){
@@ -31,17 +35,37 @@ function createExtras({browser,win,electron,scope,lease,signal,rooms,send=exchan
   const bank=browser.mouseDesktops.bank;
   const roomAction=rooms||require('./mouse-home-rooms.cjs').createRooms({browser,win,electron,scope});
   const deadline=()=>lease.deadline();
-  function typed(wc,value){
-    if(thread(wc.getURL()))pending.set(wc,{url:wc.getURL(),frame:wc.mainFrame,value});
+  // This only filters the control list exposed to an AI. The user can still
+  // click the site's own buttons. Never offer an unguarded Send in parallel.
+  function reserved(wc,kind,caption){
+    return kind==='click'&&thread(wc.getURL())&&/^(?:send|отправить)(?:$|[\s…→])/iu.test(caption.trim());
+  }
+  function current(wc,d){
+    return !!d&&!signal.aborted&&lease.valid()&&!wc.isDestroyed()&&!wc.isLoadingMainFrame()&&
+      wc.getURL()===d.url&&wc.mainFrame===d.frame&&!d.frame.detached&&browser.tabs.get(d.tab.id)===d.tab&&
+      d.tab.view.webContents===wc&&d.tab.navigationEpoch===d.epoch;
+  }
+  async function typed(wc,value){
+    pending.delete(wc);
+    const url=wc.getURL();
+    if(!thread(url)||signal.aborted||!lease.valid())return;
+    const tab=[...browser.tabs.values()].find(t=>t.view?.webContents===wc);
+    if(!tab)return;
+    const d={tab,epoch:tab.navigationEpoch,url,frame:wc.mainFrame,value,draftId:randomUUID()};
+    if(!current(wc,d))return;
+    const ok=await execute({wc,url},'remember',{text:value,draftId:d.draftId,until:deadline()});
+    if(ok===true&&current(wc,d))pending.set(wc,d);
   }
   function draft(wc){
     const d=pending.get(wc);
-    return d&&d.url===wc.getURL()&&d.frame===wc.mainFrame&&d.value;
+    if(current(wc,d))return d;
+    pending.delete(wc);
   }
   function list(row,wc){
     const controls=[];
     const add=(action,label,kind='type',target='')=>controls.push({kind,action,target,description:'Mouse · '+label});
-    if(draft(wc))add('send','Отправить только что введённую реплику в этот чат','click');
+    const d=draft(wc);
+    if(d&&!d.requested)add('send','Отправить только что введённую реплику в этот чат','click');
     add('search','Искать в Google в этом окне · запрос');
     if(row.placed)for(const [edge,label] of [['right','справа'],['left','слева'],['top','сверху'],['bottom','снизу']])
       add('open_adjacent','Открыть '+label+' · HTTPS','type',edge);
@@ -57,7 +81,12 @@ function createExtras({browser,win,electron,scope,lease,signal,rooms,send=exchan
     return controls;
   }
   function prepare(wc,item,value,safeURL){
-    if(item.action==='send')return draft(wc)||null;
+    if(item.action==='send'){
+      const d=draft(wc);
+      if(!d||d.requested)return null;
+      d.requested=true;
+      return d.value;
+    }
     if(['download','open_room','open_adjacent'].includes(item.action))return safeURL(value)||null;
     if(item.action==='draw'&&!points(value))return null;
     return value;
@@ -77,14 +106,19 @@ function createExtras({browser,win,electron,scope,lease,signal,rooms,send=exchan
       return 'Жест передан холсту. Проверьте, как отреагировал редактор.';
     }
     if(action==='send'){
-      if(value!==draft(wc))throw Error();
+      const d=draft(wc);
       pending.delete(wc);
-      const result=await send({peer:{wc,url:wc.getURL()},text:value,valid,until:deadline(),signal,prepared:true,reply:false});
+      if(!d?.requested||value!==d.value)throw new ControlError(CHANGED);
+      let result;
+      try{
+        result=await send({peer:{wc,url:d.url},text:value,draftId:d.draftId,valid:()=>valid()&&current(wc,d),
+          until:deadline(),signal,prepared:true,reply:false});
+      }catch{throw new ControlError(UNKNOWN);}
       if(result==='sent')return 'Реплика появилась в истории чата. Доставка собеседнику отдельно не проверена.';
-      throw Error();
+      throw new ControlError(result==='editor'?CHANGED:UNKNOWN);
     }
     return roomAction(row,{action,target,value},valid);
   }
-  return {list,typed,prepare,perform,deadline,record:lease.record};
+  return {list,typed,reserved,prepare,perform,deadline,record:lease.record};
 }
 module.exports={createExtras,points,stroke};

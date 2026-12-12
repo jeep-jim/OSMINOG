@@ -41,7 +41,7 @@ test('only a conversation in the Mac side panel can request access, even if an u
  const f=fixture({url:''});
  assert.equal(f.$('switch').disabled,true);assert.equal(f.$('switch').checked,false);assert.equal(f.$('options').hidden,false);
  assert.equal(f.document.querySelector('input[value=room]').checked,true);
- f.$('setup').dispatch('click');await flush();assert.deepEqual(f.calls.map(call=>call.action),['setup']);
+ assert.equal(f.$('setup').hidden,true);f.$('setup').dispatch('click');await flush();assert.deepEqual(f.calls,[]);
  f.model.aiId='chat';f.tab.url='https://chatgpt.com/';f.ui.sync();
  assert.equal(f.$('switch').disabled,true);assert.match(f.$('note').textContent,/первое сообщение/);
  f.tab.url=initial;f.ui.sync();await flush();assert.equal(f.$('switch').disabled,false);
@@ -245,13 +245,12 @@ test('API key enters only the trusted enable call, answers stay literal, and dis
  assert.equal(f.$('api-chat').hidden,true);assert.equal(f.$('head').hidden,true);
 });
 
-test('API mode suspends personal ChatGPT controls and never shows late answers after a receiver change',async()=>{
+test('API mode with no connector never shows late answers after a receiver change',async()=>{
  for(const change of [f=>{f.tab.url='https://chatgpt.com/c/another';},f=>{f.model.aiOpen=false;},f=>{f.model.desktopId='desk-2';},
    f=>{f.tab.url='https://chat.deepseek.com/';},f=>{f.model.privateMode=true;}]){
   let finish;
-  const f=apiFixture({url:initial,configured:true,onCall:action=>action==='askAPI'?new Promise(resolve=>{finish=resolve;}):undefined});
-  await flush();assert.equal(f.$('head').hidden,false);
-  f.$('toggle').dispatch('click');await flush();
+  const f=apiFixture({url:initial,configured:false,onCall:action=>action==='askAPI'?new Promise(resolve=>{finish=resolve;}):undefined});
+  await flush();assert.equal(f.$('head').hidden,true);
   f.$('api-open').dispatch('click');
   assert.equal(f.$('head').hidden,true);
   f.$('api-key').value='synthetic-fixture';f.$('api-key').dispatch('input');f.$('api-connect').dispatch('click');
@@ -326,11 +325,11 @@ test('Mac website flow requires a user choice, a preview and a separate insertio
  assert.equal(f.$('preview').value,'');assert.equal(f.$('snapshot-box').hidden,true);
 });
 
-test('71 keeps rights visible after pairing, no auto-grant, clear stop and time controls',async()=>{
- const f=fixture({version:'6.0.71',api:true});await flush();
+test('72 keeps access in one disclosure, no auto-grant, clear stop and time controls',async()=>{
+ const f=fixture({version:'6.0.72',api:true});await flush();
  const $=f.$;
- assert.equal($('rights').hidden,false);assert.equal($('control').checked,false);
- $('rights').dispatch('click');await flush();
+ assert.equal($('quick').hidden,true);assert.equal($('control').checked,false);
+ $('toggle').dispatch('click');await flush();assert.equal($('control-choice').hidden,false);
  assert.match($('control-label').textContent,/Разрешить управление комнатами и окнами/);
  $('control').checked=true;$('control').dispatch('change');
  $('minutes').value='0';$('minutes').dispatch('input');assert.equal($('switch').disabled,true);
@@ -340,22 +339,40 @@ test('71 keeps rights visible after pairing, no auto-grant, clear stop and time 
  assert.equal($('stop').hidden,false);assert.equal($('clock').hidden,false);
  $('stop').dispatch('click');await flush();assert.equal(f.calls.at(-1).action,'disable');
  assert.equal($('control').checked,false);
- $('mic').dispatch('click');assert.equal(f.calls.at(-1).action,'microphone');
+ if($('mic').hidden){$('toggle').dispatch('click');await flush();}
+ assert.equal($('mic').hidden,false);$('mic').dispatch('click');assert.equal(f.calls.at(-1).action,'microphone');
 });
-test('71 dialogue asks for topic, peer and limits, independent from Home access',async()=>{
- const f=fixture({version:'6.0.71',api:true,configured:false,url:'https://chat.deepseek.com/a/chat/s/fake',onCall:action=>{
-   if(action==='dialogue-list')return {windows:[{site:'chatgpt.com',title:'Team',key:'target'}]};
-   if(action==='dialogue-start')return {active:true};
- }});
- const $=f.$;await flush();
- $('talk').dispatch('click');await flush();assert.equal($('begin').disabled,true);
- $('span').value='1';$('limit').value='2';$('topic').value='Дизайн';$('topic').dispatch('input');
- $('begin').dispatch('click');await flush();
- assert.deepEqual(f.calls.at(-1),{action:'dialogue-start',args:{aiId:'chat',key:'target',locale:'ru',topic:'Дизайн',minutes:1,limit:2}});
- f.hooks.changed({dialogue:true,active:true,aiId:'chat',sent:1,answers:0,expiresAt:Date.now()+50000});
- assert.equal($('stop').hidden,false);$('stop').dispatch('click');
- assert.equal(f.calls.at(-1).action,'dialogue-stop');
- f.hooks.changed({dialogue:true,aiId:'chat',sent:1,answers:1,reason:'stop',elapsed:12000});
- assert.equal($('stop').hidden,true);assert.match($('report').textContent,/12 с/);
- assert.ok(f.calls.every(c=>c.action!=='enable'));
+test('72 Home has no peer picker, no setup link after pairing, no manual snapshot or API prompt',async()=>{
+ const f=fixture({version:'6.0.72',api:true,configured:true}),$=f.$;await flush();
+ for(const id of ['peer','topic','talk','begin','relay','report'])assert.equal($(id),null);
+ assert.equal($('head').hidden,false);assert.equal($('quick').hidden,true);
+ $('toggle').dispatch('click');await flush();
+ for(const id of ['snapshot','api-open','setup','rights'])assert.equal($(id).hidden,true,id);
+ $('api-open').dispatch('click');$('snapshot-toggle').dispatch('click');$('setup').dispatch('click');
+ assert.equal($('api-config').hidden,true);
+ assert.ok(f.calls.every(c=>c.action==='state'));
+ f.toggle();await flush();assert.equal(f.calls.at(-1).args.control,false);
+ f.hooks.changed({phase:'connected',aiId:'chat',count:2,total:2,control:false,scope:'room'});
+ assert.equal($('quick').hidden,true);
+ $('toggle').dispatch('click');await flush();assert.equal($('rights').hidden,false);
+ f.toggle();await flush();$('toggle').dispatch('click');await flush();
+ assert.equal($('setup').hidden,true);assert.equal($('snapshot').hidden,true);
+ assert.ok(!f.calls.some(c=>/dialogue-|draft-/.test(c.action)));
+});
+test('login action appears for a failed auth check only, and clears on next attempt',async()=>{
+ const f=fixture({version:'6.0.72',api:true,configured:true});await flush();
+ f.hooks.changed({phase:'error',aiId:'chat',error:'network'});
+ assert.equal(f.$('setup').hidden,true);
+ f.hooks.changed({phase:'error',aiId:'chat',needsLogin:true,error:'sign in'});
+ assert.equal(f.$('setup').hidden,false);f.$('setup').dispatch('click');await flush();
+ assert.equal(f.calls.at(-1).action,'setup');assert.equal(f.$('setup').hidden,true);
+ f.toggle();await flush();assert.equal(f.$('setup').hidden,true);
+});
+test('fallback for a provider without the connector has no peer or preselected window',async()=>{
+ const f=fixture({version:'6.0.72',api:true,configured:true,url:'https://chat.deepseek.com/a/chat/s/fixture',
+  onCall:action=>action==='draft-list'?{windows:[{id:'site',room:'Room',site:'example.test'}]}:undefined});
+ await flush();assert.equal(f.$('talk'),null);assert.equal(f.$('snapshot').hidden,false);
+ f.$('snapshot-toggle').dispatch('click');await flush();
+ assert.equal(f.$('inspect').disabled,true);assert.equal(f.$('source').value,'');
+ assert.deepEqual(f.calls.map(x=>x.action),['draft-list']);
 });

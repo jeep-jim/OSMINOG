@@ -1,9 +1,8 @@
 'use strict';
 const test=require('node:test'),assert=require('node:assert/strict');
-const {EventEmitter}=require('node:events');
-const {thread,createDialogue,exchange}=require('./mouse-home-dialogue.cjs');
-const sleep=async()=>{},tick=()=>new Promise(resolve=>setImmediate(resolve));
-test('private dialogue binds existing HTTPS threads only',()=>{
+const {thread,exchange,execute}=require('./mouse-home-dialogue.cjs');
+const sleep=async()=>{};
+test('sending in Home recognizes existing HTTPS threads only',()=>{
  for(const url of ['http://chatgpt.com/c/1','https://chatgpt.com.attacker.example/c/1','https://x@chatgpt.com/c/id','https://chat.deepseek.com/a/chat','https://claude.ai/login','https://gemini.google.com/app'])assert.equal(thread(url),false);
  for(const url of ['https://chat.deepseek.com/a/chat/s/abc-123','https://chatgpt.com/g/g-abc/c/thread','https://claude.ai/chat/123','https://gemini.google.com/app/ab123'])assert.equal(thread(url),true);
 });
@@ -22,45 +21,13 @@ test('no duplicate send after ambiguous receipt, unchanged draft or expiry',asyn
   assert.equal(result,({'no echo':'uncertain',cancel:'editor','has draft':'editor',busy:'timeout',stale:'changed',secret:'unsafe'})[scenario]);
  }
 });
-function fixture(){
- const session={},room={id:'d',name:'1',layout:{aiId:'a',aiOpen:true,slots:{left:'b'}}};
- const bank={active:'d',items:[room],members:{a:'d',b:'d'}};
- const browser={session,mouseDesktops:{bank},project:'main',privateMode:false,tabs:new Map()};
- function add(id,url){
-  const wc=Object.assign(new EventEmitter(),{getTitle:()=>id,getURL:()=>url,isLoadingMainFrame:()=>false,isDestroyed:()=>false,session,mainFrame:{processId:4,routingId:6}});
-  const tab={id,project:'main',lane:id==='a'?'side':'main',siteColorDocument:url,view:{webContents:wc}};
-  browser.tabs.set(id,tab);
-  return {wc,tab,room:'d',path:url};
- }
- const a=add('a','https://chatgpt.com/c/one'),b=add('b','https://chat.deepseek.com/a/chat/s/two');
- const trace=[],events=[];
- const electron={dialog:{showMessageBox:async()=>({response:1})}};
- const run=async(peer,op,data)=>{
-  if(op==='send')trace.push([peer.wc===a.wc?'a':'b',data.text]);
-  if(op==='poll')return {echo:true,reply:'reply '+trace.length};
-  return true;
- };
- const d=createDialogue({browser,win:{},electron,safe:()=>true,side:()=>a,emit:s=>events.push(s),run,sleep});
- const key=d.list('a').windows[0].key;
- return {d,b,electron,trace,events,start:()=>d.start({key,aiId:'a',topic:'Тема',minutes:1,limit:2})};
-}
-test('only new replies are relayed in turn, with a receipt and a hard message limit',async()=>{
- const f=fixture();await f.start();await tick();
- assert.deepEqual(f.trace.map(x=>x[0]),['b','a']);assert.match(f.trace[1][1],/reply 1/);
- assert.equal(f.events.at(-1).sent,2);assert.equal(f.events.at(-1).reason,'limit');assert.equal(f.d.running(),false);
- assert.equal((await f.start()).reason,'invalid');
-});
-test('refusal, chat switch, manual stop or typing cancel even during approval',async()=>{
- for(const kind of ['deny','switch','stop','type']){
-  const f=fixture();
-  f.electron.dialog.showMessageBox=async()=>{
-   if(kind==='switch')f.b.wc.getURL=()=> 'https://chat.deepseek.com/a/chat/s/other';
-   if(kind==='stop')f.d.stop();
-   if(kind==='type')f.b.wc.emit('before-input-event',{},{type:'keyDown'});
-   return {response:kind==='deny'?0:1};
-  };
-  await f.start();await tick();assert.equal(f.trace.length,0);assert.equal(f.d.running(),false);
- }
+test('a prepared Home send never inserts a second time, requires a draft handle and does not return chat text',async()=>{
+ const steps=[];
+ const run=async(_,op)=>{steps.push(op);return op==='poll'?{echo:true,reply:'never return this'}:true;};
+ const args={prepared:true,reply:false,valid:()=>true,text:'hello',until:Date.now()+5000,run,sleep};
+ assert.equal(await exchange(args),'editor');assert.deepEqual(steps,[]);
+ assert.equal(await exchange({...args,draftId:'fake'}),'sent');assert.deepEqual(steps,['send','poll']);
+ assert.equal(await exchange({...args,draftId:'next',run:async()=>null}),'uncertain');
 });
 test('Chromium isolated chat editors use a labelled send or exactly one Enter and ignore stale answers',
  {skip:!process.env.PLAYWRIGHT_EXECUTABLE},async t=>{
@@ -99,6 +66,29 @@ test('Chromium isolated chat editors use a labelled send or exactly one Enter an
   }};
   const result=await exchange({peer:{wc,url},text:'Привет 😀',valid:()=>true,until:Date.now()+10000,sleep});
   assert.deepEqual(result,{answer:'New reply!'});assert.equal(await page.evaluate(()=>window.count),1);
+  const peer={wc,url},text='Точный текст',until=Date.now()+12000;
+  await page.evaluate(text=>{const input=document.querySelector('textarea');input.focus();input.value=text;},text);
+  const draftId='submitted';
+  assert.equal(await execute(peer,'remember',{until,text,draftId}),true);
+  const command={peer,text,draftId,until,valid:()=>true,prepared:true,reply:false,sleep};
+  assert.equal(await exchange(command),'sent');
+  assert.equal(await exchange(command),'editor');
+  assert.equal(await page.evaluate(()=>window.count),2);
+  for(const mutation of ['whitespace','restore','replace']){
+   await page.evaluate(text=>{const input=document.querySelector('textarea');input.focus();input.value=text;},text);
+   const draftId='draft-'+mutation;
+   assert.equal(await execute(peer,'remember',{until,text,draftId}),true);
+   await page.evaluate(mode=>{
+    const input=document.querySelector('textarea');
+    if(mode==='whitespace')input.value+=' ';
+    if(mode==='restore')input.dispatchEvent(new Event('input'));
+    if(mode==='replace'){
+     const clone=input.cloneNode(true);clone.value=input.value;input.replaceWith(clone);clone.focus();
+    }
+   },mutation);
+   const args={peer,text,draftId,until,valid:()=>true,prepared:true,reply:false,sleep};
+   assert.equal(await exchange(args),'editor');assert.equal(await page.evaluate(()=>window.count),2);
+  }
   await page.close();
  }
 });
