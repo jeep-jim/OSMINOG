@@ -5,6 +5,70 @@ globalThis.createMouseAIPanel=({N,presets,selected,open,safe,model,layout})=>{
  presets.forEach(site=>{const b=document.createElement('button');b.type='button';b.className='ai-preset-card';b.dataset.aiUrl=site.url;b.title='Открыть '+site.name;const frame=document.createElement('span');frame.className='ai-preset-icon';const image=document.createElement('img');image.src=names[site.url]?'providers/'+names[site.url]+'.png':'globe.svg';image.alt='';image.width=36;image.height=36;const label=document.createElement('span');label.textContent=site.name;frame.append(image);b.append(frame,label);b.onclick=()=>safe(()=>open(site.url));grid.append(b);});
  document.querySelector('#ai-slot .empty').prepend(grid);
  const controls=document.querySelector('.ai-controls');
+ // The web view owns the committed URL. Editing must survive unrelated state
+ // events, but no draft or copied indicator may move to another tab or room.
+ const service=controls.querySelector('.ai-provider'),picker=service.querySelector('select');
+ service.insertAdjacentHTML('afterend',`<form id="ai-address" data-mouse-input-correction="off" novalidate>
+  <input id="ai-address-input" inputmode="url" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" dir="ltr">
+  <button type="button" class="pane-address-copy" id="ai-address-copy">
+   <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" aria-hidden="true"><rect x="7" y="7" width="10" height="10" rx="2"/><path d="M12 7V4a1 1 0 0 0-1-1H4a1 1 0 0 0-1 1v7a1 1 0 0 0 1 1h3"/></svg>
+  </button>
+ </form>`);
+ const form=controls.querySelector('#ai-address'),field=form.querySelector('input'),copy=form.querySelector('button');
+ const tr=(ru,en)=>model.locale==='en'?en:ru;
+ let owner='',committed='',editing=false,copiedTimer;
+ function syncAddress(){
+  const page=selected();
+  let url='';
+  try{
+   const u=page?.url&&new URL(page.url);
+   if(u&&['http:','https:'].includes(u.protocol)&&!u.username&&!u.password)url=page.url;
+  }catch{}
+  const key=JSON.stringify([model.desktopId,page?.id]);
+  if(key!==owner||committed!==url){clearTimeout(copiedTimer);delete copy.dataset.copied;}
+  if(key!==owner){owner=key;editing=false;field.blur();}
+  committed=url;
+  if(!editing&&field.value!==url){
+   field.value=url;
+   if(document.activeElement===field)field.select();else field.scrollLeft=0;
+  }
+  const placeholder=tr('Адрес сайта','Web address');
+  if(field.placeholder!==placeholder){
+   field.placeholder=placeholder;
+   field.setAttribute('aria-label',tr('Адрес ИИ-чата','Chat web address'));
+  }
+  const title=picker.selectedOptions[0]?.textContent||tr('Выбор ИИ','Select AI');
+  if(picker.title!==title)picker.title=title;
+  copy.hidden=!url||editing;
+  const label=copy.dataset.copied?tr('Скопировано','Copied'):tr('Скопировать ссылку','Copy link');
+  if(copy.title!==label){copy.title=label;copy.setAttribute('aria-label',label);}
+ }
+ field.onfocus=()=>field.select();
+ field.oninput=()=>{editing=true;copy.hidden=true;};
+ field.onblur=()=>{editing=false;syncAddress();field.scrollLeft=0;};
+ field.onkeydown=event=>{
+  if(event.key==='Escape'&&!event.isComposing){event.preventDefault();event.stopPropagation();field.blur();}
+ };
+ form.onsubmit=event=>{
+  event.preventDefault();
+  const value=field.value.trim(),target=owner;
+  if(!value){field.blur();return;}
+  safe(async()=>{
+   if(model.switching||target!==owner)return;
+   await open(value,{fromAddress:true});
+   if(target===owner&&value===field.value.trim())field.blur();
+  });
+ };
+ copy.onpointerdown=event=>event.preventDefault();
+ copy.onclick=()=>safe(async()=>{
+  const id=selected()?.id,url=committed,source=owner;
+  if(!id||!url||editing||model.switching)return;
+  await N.address('copy',{id,url});
+  if(source!==owner||url!==committed)return;
+  clearTimeout(copiedTimer);copy.dataset.copied='true';syncAddress();
+  copiedTimer=setTimeout(()=>{delete copy.dataset.copied;syncAddress();},1300);
+ });
+ globalThis.MouseLocale?.onChange?.(syncAddress);
  for(const [action,label,symbol] of [['back','Назад в ИИ-чате','‹'],['forward','Вперёд в ИИ-чате','›']].reverse()){
   const b=document.createElement('button');b.type='button';b.dataset.action='ai-'+action;b.title=label;b.setAttribute('aria-label',label);b.textContent=symbol;b.disabled=true;
   b.onclick=()=>safe(()=>{const t=selected();if(t&&t[action])return N.browser(action,{id:t.id});});controls.prepend(b);
@@ -21,6 +85,6 @@ globalThis.createMouseAIPanel=({N,presets,selected,open,safe,model,layout})=>{
   N.onHomeAccess(attach);
   void N.homeAccess('available').then(attach).catch(()=>{});
  }
- function sync(){access?.sync();const t=selected();document.querySelector('[data-action=ai-back]').disabled=!t?.back;document.querySelector('[data-action=ai-forward]').disabled=!t?.forward;document.querySelector('[data-action=ai-reload]').disabled=!t;}
+ function sync(){access?.sync();syncAddress();const t=selected();document.querySelector('[data-action=ai-back]').disabled=!t?.back;document.querySelector('[data-action=ai-forward]').disabled=!t?.forward;document.querySelector('[data-action=ai-reload]').disabled=!t;}
  sync();return{sync};
 };

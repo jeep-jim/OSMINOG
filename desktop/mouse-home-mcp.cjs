@@ -117,7 +117,9 @@ function grant({browser, options, valid, emit, now=Date.now, live=false, direct=
         }
         const page=await reader.read(row.id,row);
         requested.add(page);
-        return {...ok(label(page)+'\n'+(page.text||'Нет доступного текста.')+(page.truncated?'\n[Часть страницы не прочитана]':'')),eligible};
+        if(!page.text)return {...failure(label(page)+'\nMouse не нашёл доступного текста на странице. '+
+          'Проверьте, что нужное сообщение отображается в окне, и повторите чтение.'),eligible};
+        return {...ok(label(page)+'\n'+page.text+(page.truncated?'\n[Часть страницы не прочитана]':'')),eligible};
       }
       if(typeof args.query!=='string'||args.query.length>100||!args.query.trim())return failure();
       const term=args.query.trim().toLowerCase(), excerpts=[];
@@ -127,14 +129,15 @@ function grant({browser, options, valid, emit, now=Date.now, live=false, direct=
         if(!permitted())return denied();
         if(excerpts.length>=16||now()-started>6500){limited=true;break;}
         let page;
-        try{page=await reader.read(row.id,row);}catch{limited=true;continue;}
+        try{page=await reader.read(row.id,row,{search:true});}catch{limited=true;continue;}
+        if(!page.text){limited=true;continue;}
         read++;
         requested.add(page);
         limited ||= page.truncated;
         const offset=page.text.toLowerCase().indexOf(term);
         if(offset>=0)excerpts.push(label(page)+'\n'+page.text.slice(Math.max(0,offset-170),offset+term.length+200));
       }
-      if(!read)return failure();
+      if(!read)return failure('Не удалось прочитать текст ни одного окна. Повторите поиск после загрузки страниц.');
       const summary='Проверено окон: '+read+' из '+rows.length+(limited?'. Поиск неполный.':'.');
       return {...ok(summary+'\n'+(excerpts.join('\n\n')||'В прочитанной части совпадений нет.')),eligible};
     }catch{return failure();}

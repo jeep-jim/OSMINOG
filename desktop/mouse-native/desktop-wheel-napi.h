@@ -35,7 +35,7 @@ static void clearMouseScroll(){
 static void observeMouseScroll(){
  // Mac68 and Mac69 need phase identity only for a classic-to-grid return. Keep
  // AppKit's original responder for the entire stream, including inertia.
- const bool phaseOnly=[@[@"6.0.68", @"6.0.69"] containsObject:NSBundle.mainBundle.infoDictionary[@"CFBundleShortVersionString"]];
+ const bool phaseOnly=[@[@"6.0.68", @"6.0.69", @"6.0.70"] containsObject:NSBundle.mainBundle.infoDictionary[@"CFBundleShortVersionString"]];
  clearMouseScroll();mouseScrollMonitor=[NSEvent addLocalMonitorForEventsMatchingMask:NSEventMaskScrollWheel handler:^NSEvent*(NSEvent* event){
   if(!mouseWindow||event.window!=mouseWindow||!NSApp.active||!mouseWindow.keyWindow){clearPassiveScroll();return event;}
   const NSEventPhase phase=event.phase,momentum=event.momentumPhase;
@@ -89,13 +89,13 @@ static napi_value testScroll(napi_env e,napi_callback_info info){
  // disposable CI profile. Other native input probes stay unchanged.
  NSDictionary* env=NSProcessInfo.processInfo.environment;
  NSString* profile=env[@"MOUSE_TEST_PROFILE"];
- const bool mac68Or69=[@[@"6.0.68", @"6.0.69"] containsObject:NSBundle.mainBundle.infoDictionary[@"CFBundleShortVersionString"]]&&
+ const bool modernPhaseWheel=[@[@"6.0.68", @"6.0.69", @"6.0.70"] containsObject:NSBundle.mainBundle.infoDictionary[@"CFBundleShortVersionString"]]&&
    [env[@"CI"] isEqualToString:@"true"]&&[env[@"GITHUB_ACTIONS"] isEqualToString:@"true"]&&
    [NSProcessInfo.processInfo.arguments containsObject:@"--mouse-668-gesture-smoke"]&&
    [profile isAbsolutePath]&&[profile.lastPathComponent hasPrefix:@"mouse-gesture-profile."]&&
    [profile.stringByDeletingLastPathComponent.stringByStandardizingPath isEqualToString:[env[@"RUNNER_TEMP"] stringByStandardizingPath]];
  const bool mac65=nativeInputProbeAllowed()&&[NSBundle.mainBundle.infoDictionary[@"CFBundleShortVersionString"] isEqualToString:@"6.0.65"];
- if((!mac65&&!mac68Or69)||!NSThread.isMainThread||!NSApp.active||!mouseWindow||!mouseWindow.keyWindow){napi_throw_error(e,nullptr,"Scroll probe requires a focused installed CI owner");return nullptr;}
+ if((!mac65&&!modernPhaseWheel)||!NSThread.isMainThread||!NSApp.active||!mouseWindow||!mouseWindow.keyWindow){napi_throw_error(e,nullptr,"Scroll probe requires a focused installed CI owner");return nullptr;}
  size_t n=6;napi_value args[6];napi_get_cb_info(e,info,&n,args,nullptr,nullptr);double values[4]={};char phase[20]={},momentum[20]={};size_t length=0;
  bool valid=n==6;for(size_t i=0;i<4&&valid;i++)valid=napi_get_value_double(e,args[i],&values[i])==napi_ok&&std::isfinite(values[i]);
  valid=valid&&std::abs(values[2])<=256&&std::abs(values[3])<=256&&napi_get_value_string_utf8(e,args[4],phase,sizeof(phase),&length)==napi_ok&&length>0&&length<sizeof(phase)-1&&napi_get_value_string_utf8(e,args[5],momentum,sizeof(momentum),&length)==napi_ok&&length>0&&length<sizeof(momentum)-1;

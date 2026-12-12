@@ -16,3 +16,34 @@
 html[data-theme=dark] #ai-preview-pane .pane-address input{color:var(--muted)}
 html[data-theme=dark] #ai-preview-pane .pane-address input:focus{color:var(--text)}
 #ai-chat-pane.has-pane-downloads,#ai-preview-pane.has-pane-downloads{border-bottom-left-radius:0;border-bottom-right-radius:0;background:var(--mouse-grid-seam,var(--line))}
+
+/* Keep the service picker and its menu available at the minimum pane width. */
+#ai-chat-pane > .ai-controls { container: ai-toolbar / inline-size; }
+#ai-chat-pane .ai-provider { flex: 0 0 116px; margin-right: 2px; }
+#ai-chat-pane .ai-provider #ai-select { text-overflow: ellipsis; }
+#ai-address {
+ display: flex; align-items: center; flex: 1 1 0; min-width: 0; height: 22px;
+ border-radius: 10px; background: var(--bg); -webkit-app-region: no-drag;
+}
+#ai-address-input {
+ flex: 1 1 0; min-width: 0; height: 22px; padding: 2px 7px;
+ background: transparent; color: var(--muted); font-size: 11px;
+}
+#ai-address-input:focus { color: var(--text); font-size: 12px; }
+#ai-address:focus-within { background: var(--panel); box-shadow: inset 0 0 0 1px var(--accent); }
+#ai-address :is(input,button):focus-visible { outline: 0; }
+#ai-address-copy {
+ display: grid; place-items: center; height: 22px; width: 22px; min-height: 0; padding: 0;
+ background: transparent; color: var(--muted); border-radius: 8px;
+}
+#ai-address-copy svg { width: 14px; height: 14px; }
+#ai-address-copy:is(:hover,:focus-visible) { background: var(--hover); color: var(--text); }
+#ai-address-copy[data-copied=true] { color: #15995f; }
+@container ai-toolbar (max-width: 414px) {
+ #ai-chat-pane .ai-provider { flex-basis: 38px; }
+ #ai-chat-pane .ai-provider #ai-select { font-size: 0; padding-inline: 0; }
+ #ai-chat-pane .ai-provider::after { right: 6px; width: 5px; height: 5px; }
+}
+@media(forced-colors:active) {
+ #ai-address :is(input,button):focus-visible { outline: 2px solid Highlight; outline-offset: -2px; }
+}

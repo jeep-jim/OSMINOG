@@ -48,6 +48,19 @@ globalThis.createMouseHomeAccess=({N,model:m,selected,layout})=>{
    <button type="button" id="home-access-setup"></button>
    <button type="button" class="primary" id="home-access-api-connect" aria-describedby="home-access-billing home-access-disclosure home-access-control-note" disabled hidden></button>
   </div>
+  <section id="home-access-snapshot" hidden>
+   <button type="button" id="home-access-snapshot-toggle" aria-controls="home-access-snapshot-box"></button>
+   <div id="home-access-snapshot-box" hidden>
+    <select id="home-access-source"></select>
+    <label><input type="checkbox" id="home-access-allow" autocomplete="off"><span id="home-access-allow-label"></span></label>
+    <button type="button" id="home-access-inspect"></button>
+    <textarea id="home-access-preview" readonly rows="5" spellcheck="false" autocomplete="off" aria-labelledby="home-access-snapshot-toggle" hidden></textarea>
+    <p id="home-access-notice"></p>
+    <button type="button" id="home-access-insert" class="primary" hidden></button>
+    <button type="button" id="home-access-act" hidden></button>
+    <p id="home-access-result" role="status"></p>
+   </div>
+  </section>
   <button id="home-access-api-open" type="button" hidden></button>
   <div id="home-access-api-chat" hidden>
    <div id="home-access-log" role="log" aria-live="polite"></div>
@@ -77,6 +90,84 @@ globalThis.createMouseHomeAccess=({N,model:m,selected,layout})=>{
  const granted=()=>['connected','reading'].includes(state.phase);
  const started=()=>granted()||state.phase==='waiting'||state.phase==='confirm';
  let view=null,state={phase:'off'},scope='room',chosen=new Set(),windows=[],expanded=false,busy='',message='',events=0,serial=0;
+ // A snapshot uses the selected website's own conversation. Only the native
+ // shell owns the picker, preview and command confirmation.
+ const snap=$('snapshot'),pick=$('source'),inspect=$('inspect'),attach=$('insert'),act=$('act'),
+  allow=$('allow'),preview=$('preview'),result=$('result'),box=$('snapshot-box'),openSnapshot=$('snapshot-toggle');
+ let handoff=null,revision=0,working=false;
+ function snapshotUI(){
+  const enabled=!!view?.receiver&&!api&&!started()&&!busy;
+  snap.hidden=!enabled||view.web&&!expanded&&!handoff;
+  if(!enabled)return;
+  openSnapshot.textContent=handoff?t('Закрыть снимок','Close snapshot'):t('Показать окно в этом чате','Share a window in this chat');
+  openSnapshot.setAttribute('aria-expanded',String(!!handoff));
+  box.hidden=!handoff;
+  if(!handoff)return;
+  pick.setAttribute('aria-label',t('Окно для чтения','Window to read'));
+  $('allow-label').textContent=t('Предложить действие с подтверждением','Suggest an action for approval');
+  inspect.textContent=working?t('Подождите…','Working…'):t('Обновить снимок','Refresh snapshot');
+  attach.textContent=t('Вставить в чат','Insert into chat');
+  act.textContent=t('Проверить команду из ответа','Review proposed action');
+  const has=!!preview.value;
+  inspect.disabled=working||!pick.value;
+  pick.disabled=allow.disabled=working;
+  preview.hidden=!has;attach.hidden=!has||handoff.inserted;attach.disabled=working;
+  act.hidden=!allow.checked||!handoff.inserted||handoff.done;act.disabled=working;
+  $('notice').textContent=has?t('Сайт увидит текст при вставке. Отправляете сообщение вы. Получатель — ','The site sees the draft on insertion. You send it. Destination — ')+handoff.host:
+    t('Выберите окно и проверьте текст перед вставкой.','Select a window and review the text before inserting it.');
+  layout();
+ }
+ function stopSnapshot(notify=true){
+  if(!handoff)return;
+  const prior=handoff;
+  ++revision;working=false;handoff=null;
+  pick.replaceChildren();pick.value='';preview.value=result.textContent='';allow.checked=false;box.hidden=true;
+  if(notify)void N.homeAccess('draft-stop',{aiId:prior.aiId}).catch(()=>{});
+  snapshotUI();layout();
+ }
+ function resetSnapshot(){
+  if(!handoff)return;
+  ++revision;working=false;preview.value=result.textContent='';handoff.inserted=handoff.done=false;
+  if(handoff.prepared)void N.homeAccess('draft-stop',{aiId:handoff.aiId}).catch(()=>{});
+  handoff.prepared=false;snapshotUI();
+ }
+ async function snapshotRequest(action){
+  if(working||!handoff||view?.receiver!==handoff.receiver||current()?.receiver!==handoff.receiver)return;
+  const generation=++revision,owner=handoff;
+  working=true;result.textContent='';snapshotUI();
+  try{
+   const response=await N.homeAccess(action,{aiId:owner.aiId,receiver:owner.receiver,ids:[pick.value],control:allow.checked,locale:m.locale});
+   if(owner!==handoff||generation!==revision)return;
+   if(response?.error){result.textContent=response.error;return;}
+   if(action==='draft-list'){
+    pick.replaceChildren();
+    const option=document.createElement('option');option.value='';
+    option.textContent=response.windows?.length?t('Выберите окно…','Select a window…'):t('Нет доступных окон','No available windows');
+    pick.append(option);
+    for(const row of response.windows||[]){
+     const item=document.createElement('option');item.value=row.id;
+     item.textContent=[roomName(row.roomId,row.room),row.title,row.site].join(' · ');pick.append(item);
+    }
+   }else if(action==='draft-prepare'&&response?.preview){
+    owner.prepared=true;owner.host=response.recipient;preview.value=response.preview;
+   }else if(response?.inserted){
+    owner.inserted=true;
+    result.textContent=allow.checked?t('Отправьте вопрос. Когда появится ответ, покажите блок с командой и нажмите кнопку проверки.','Send your question. When the reply appears, show the command block and select Review.'):
+      t('Снимок в черновике. Добавьте вопрос и отправьте его.','Snapshot inserted. Add your question and send it.');
+   }else if(response?.receipt){owner.done=true;result.textContent=response.receipt;}
+   else result.textContent=t('Обновите список окон.','Refresh the window list.');
+  }catch{if(owner===handoff&&generation===revision)result.textContent=t('Окно недоступно. Повторите выбор.','Window unavailable. Select it again.');}
+  finally{if(owner===handoff&&generation===revision){working=false;snapshotUI();}}
+ }
+ openSnapshot.addEventListener('click',()=>{
+  if(handoff){stopSnapshot();return;}
+  if(!view?.receiver||busy||api||started())return;
+  handoff={aiId:view.aiId,receiver:view.receiver};void snapshotRequest('draft-list');
+ });
+ pick.addEventListener('change',resetSnapshot);allow.addEventListener('change',resetSnapshot);
+ inspect.addEventListener('click',()=>{if(!working&&pick.value){resetSnapshot();void snapshotRequest('draft-prepare');}});
+ attach.addEventListener('click',()=>{if(preview.value&&!handoff?.inserted)void snapshotRequest('draft-insert');});
+ act.addEventListener('click',()=>{if(handoff?.inserted&&allow.checked&&!handoff.done)void snapshotRequest('draft-act');});
  // This is a display check. The main process independently validates the live
  // webContents URL and the connector session before issuing or using a grant.
  function current(){
@@ -89,9 +180,10 @@ globalThis.createMouseHomeAccess=({N,model:m,selected,layout})=>{
   if(tab.lane!=='side'||tab.previewOf||tab.id!==m.aiId||tab.privateMode||tab.internal)return null;
   let url;try{url=new URL(tab.url);}catch{return null;}
   const preferred=origins.get(url.origin),showWeb=web&&preferred==='openai';
-  if(url.protocol!=='https:'||!preferred||!showWeb&&!canAPI||url.username||url.password)return null;
+  const receiver=N.version==='6.0.70'&&canAPI&&url.href.length<=2048?url.href:'';
+  if(url.protocol!=='https:'||!receiver&&(!preferred||!showWeb&&!canAPI)||url.username||url.password)return null;
   const chat=showWeb&&/^\/(?:g\/[^/]+\/)?c\/[\w-]+\/?$/.test(url.pathname);
-  return{desk:m.desktopId,key:[base,tab.id,url.origin,url.pathname].join('|'),aiId:tab.id,chat,web:showWeb,canAPI,preferred};
+  return{desk:m.desktopId,key:[base,tab.id,url.origin,url.pathname].join('|'),aiId:tab.id,chat,web:showWeb,canAPI:canAPI&&!!preferred,preferred,receiver};
  }
  function clearLocal(){
   ++turn;asking=false;replyError='';control.checked=false;
@@ -173,9 +265,9 @@ globalThis.createMouseHomeAccess=({N,model:m,selected,layout})=>{
   const web=!api&&view.web;
   const showHead=web||api&&open;
   $('head').hidden=!showHead;
-  renderAPI(open,live);
+  renderAPI(open,live);snapshotUI();
   const local=m.state.desktops?.items?.find(room=>room.id===m.desktopId);
-  const name=roomName(m.desktopId,live&&state.room||local?.name);
+  const name=roomName(live&&state.roomId||m.desktopId,live&&state.room||local?.name);
   const title=t('Показать мой Дом ИИ','Show my Home to AI');
   const count=chosen.size;
   const nouns={one:'окно',few:'окна',many:'окон'};
@@ -244,7 +336,7 @@ globalThis.createMouseHomeAccess=({N,model:m,selected,layout})=>{
    (api?providerName(provider.value):'ChatGPT')+t(' по запросу читает текст сайтов и ИИ-чатов ',' can request text from sites and AI chats ')+coverage+
     t(', даже после перехода на другой сайт. ', ', even after you visit another site. '),
    t('Приватные окна и защищённые страницы исключены. ','Private windows and protected pages are excluded. '),
-   t('До отключения, смены беседы или комнаты либо блокировки Mac.','Until you disconnect, switch chats or rooms, or lock your Mac.'),
+   t('До отключения, смены беседы или блокировки Mac. При переходе в другую комнату доступ остаётся в выбранных пределах.','Until you disconnect, switch chats or lock your Mac. Switching rooms keeps the original scope.'),
    api?t(' Провайдер может получить до четырёх предыдущих пар вопросов и ответов.',' The provider may receive up to four previous exchanges. '):'',
   ].join(''):'';
   $('error').hidden=!message;$('error').textContent=message;
@@ -288,6 +380,7 @@ globalThis.createMouseHomeAccess=({N,model:m,selected,layout})=>{
  async function request(action,args={}){
   if(!view||busy&&action!=='disable')return;
   if(action==='disable')clearLocal();
+  if(action==='enable'||action==='enableAPI'||action==='setup')stopSnapshot();
   const owner=view,stamp=events,requestId=++serial;busy=action;message='';render();
   try{
    const pending=N.homeAccess(action,{aiId:owner.aiId,...args});
@@ -306,8 +399,22 @@ globalThis.createMouseHomeAccess=({N,model:m,selected,layout})=>{
  }
  function sync(){
   const next=current();
-  if(next?.key===view?.key)return;
+  if(next?.key===view?.key){
+   if(view&&next.receiver!==view.receiver){stopSnapshot();view.receiver=next.receiver;}
+   return;
+  }
   const previous=view;
+  // Keep the same object while a request or pairing is pending. Native state
+  // asserts continuity and the chat identity must remain identical.
+  if(next&&previous&&m.state.followPanel===true&&next.desk!==previous.desk&&
+     next.aiId===previous.aiId&&next.receiver===previous.receiver&&next.key.slice(next.desk.length)===previous.key.slice(previous.desk.length)){
+   Object.assign(previous,next);
+   if(!started()&&!busy&&scope!=='selected')scope='room';
+   render();
+   if(expanded&&!started()&&!busy)void request('state');
+   return;
+  }
+  stopSnapshot();
   if(previous&&(started()||busy==='enable'||busy==='enableAPI')){
    void N.homeAccess('disable',{aiId:previous.aiId}).catch(()=>{});
   }
@@ -325,6 +432,10 @@ globalThis.createMouseHomeAccess=({N,model:m,selected,layout})=>{
   if(view.chat||scope==='selected'&&view.web)void request('state');
  }
  N.onHomeAccess(next=>{
+  if(next?.draft){
+   if(next.clear||next.phase==='off'&&handoff?.prepared&&next.aiId===handoff.aiId)stopSnapshot(false);
+   return;
+  }
   if(!view||!next?.phase||next.aiId!=null&&next.aiId!==view.aiId)return;
   events++;receive(next);
  });
@@ -340,7 +451,7 @@ globalThis.createMouseHomeAccess=({N,model:m,selected,layout})=>{
  control.addEventListener('change',()=>{if(!busy&&!started())render();});
  $('api-open').addEventListener('click',()=>{
   if(busy||api||started()||!view?.canAPI||current()?.key!==view.key)return;
-  clearLocal();api=true;expanded=true;message='';scope='room';chosen.clear();windows=[];picker.replaceChildren();
+  stopSnapshot();clearLocal();api=true;expanded=true;message='';scope='room';chosen.clear();windows=[];picker.replaceChildren();
   place();render();
  });
  $('api-back').addEventListener('click',()=>{

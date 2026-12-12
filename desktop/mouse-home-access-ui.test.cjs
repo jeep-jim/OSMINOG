@@ -5,7 +5,7 @@ const source=fs.readFileSync(require.resolve('./mouse/home-access.js'),'utf8');
 const flush=()=>new Promise(resolve=>setImmediate(resolve));
 const initial='https://chatgpt.com/g/g-foo/c/123e4567-e89b-12d3-a456-426614174000';
 
-function fixture({platform='darwin',privateMode=false,url=initial,onCall,configured,api}={}){
+function fixture({platform='darwin',privateMode=false,url=initial,onCall,configured,api,version}={}){
  const document=createDOM();
  document.body.innerHTML='<section id="ai-chat-pane"><div id="ai-slot"><div class="empty"></div></div></section>';
  const slot=document.querySelector('#ai-slot');
@@ -15,7 +15,7 @@ function fixture({platform='darwin',privateMode=false,url=initial,onCall,configu
  const tab={id:'chat',lane:'side',url};
  const windows=[{id:'alpha',roomId:'desk-1',room:'Моя комната',title:'<img src="https://example.invalid/">',site:'example.org'},{id:'beta',roomId:'desk-2',room:'Работа',title:'Article',site:'research.example.org'}];
  const calls=[],hooks={};
- const N={platform,onHomeAccess:cb=>hooks.changed=cb,homeAccess:async(action,args)=>{
+ const N={platform,version,onHomeAccess:cb=>hooks.changed=cb,homeAccess:async(action,args)=>{
   calls.push({action,args:structuredClone(args)});
   if(onCall){const result=await onCall(action,args);if(result!==undefined)return result;}
   if(action==='state')return{phase:'off',windows};
@@ -289,4 +289,39 @@ test('live availability includes zero, refreshes without granting new scope, and
  assert.equal(f.$('count').hidden,true);
  assert.equal(f.$('count').textContent,'');
  assert.ok(f.calls.every(call=>call.action==='state'));
+});
+
+test('same live receiver preserves a pending code and a connected room across Mac room changes',async()=>{
+ const f=fixture({version:'6.0.70',api:true});await flush();
+ f.model.state.followPanel=true;
+ f.toggle();await flush();
+ const grant={aiId:'chat',scope:'room',roomId:'desk-1',room:'Моя комната',count:2,total:2};
+ f.hooks.changed({...grant,phase:'confirm'});f.$('code').value='012';f.$('code').dispatch('input');
+ f.model.desktopId='desk-2';f.ui.sync();await flush();
+ assert.equal(f.$('code').value,'012');
+ f.hooks.changed({...grant,phase:'connected'});
+ f.model.desktopId='desk-3';f.ui.sync();await flush();
+ assert.equal(f.$('switch').checked,true);assert.match(f.$('target').textContent,/Моя комната/);
+ assert.equal(f.calls.some(c=>c.action==='disable'),false);
+ f.tab.url='https://chatgpt.com/c/replacement';f.ui.sync();await flush();
+ assert.equal(f.$('switch').checked,false);
+ assert.equal(f.calls.filter(c=>c.action==='disable').length,1);
+});
+test('Mac website flow requires a user choice, a preview and a separate insertion, then clears on lock',async()=>{
+ const f=fixture({version:'6.0.70',api:true,configured:false,url:'https://chat.deepseek.com/a/chat/s/receiver',onCall(action){
+  if(action==='draft-list')return{windows:[{id:'page',site:'example.org',title:'Own page',room:'Test'}]};
+  if(action==='draft-prepare')return{preview:'<test>Only this window',recipient:'chat.deepseek.com'};
+  if(action==='draft-insert')return{inserted:true};
+ }});
+ await flush();assert.equal(f.$('snapshot').hidden,false);
+ f.$('snapshot-toggle').dispatch('click');await flush();
+ assert.equal(f.$('inspect').disabled,true);
+ f.$('source').value='page';f.$('source').dispatch('change');f.$('inspect').dispatch('click');await flush();
+ assert.deepEqual(f.calls.map(c=>c.action),['draft-list','draft-prepare']);
+ assert.equal(f.$('preview').value,'<test>Only this window');
+ assert.match(f.$('notice').textContent,/chat.deepseek.com/);
+ f.$('insert').dispatch('click');await flush();assert.equal(f.$('insert').hidden,true);
+ assert.equal(f.$('act').hidden,true);
+ f.hooks.changed({phase:'off',draft:true,clear:true});
+ assert.equal(f.$('preview').value,'');assert.equal(f.$('snapshot-box').hidden,true);
 });

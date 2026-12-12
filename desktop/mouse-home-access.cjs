@@ -5,7 +5,7 @@ const {listen,pinnedOrigin}=require('./mouse-home-transport.cjs');
 
 const sideOrigins=new Set(['https://chatgpt.com','https://claude.ai','https://gemini.google.com',
   'https://chat.deepseek.com','https://alice.yandex.ru','https://alisa.yandex.ru']);
-function conversation(browser,aiId,api=false) {
+function conversation(browser,aiId,api=false,draft=false) {
   try{
     const bank=browser.mouseDesktops.bank,room=bank.current(),tab=browser.tabs.get(aiId);
     if(api&&aiId===''&&room.layout.aiOpen&&!room.layout.aiId)return {room:room.id,path:''};
@@ -14,14 +14,14 @@ function conversation(browser,aiId,api=false) {
     const wc=tab.view.webContents;
     if(wc.isDestroyed()||wc.session!==browser.session||wc.isLoadingMainFrame())return null;
     const url=new URL(wc.getURL());
-    if(url.protocol!=='https:'||url.username||url.password||!sideOrigins.has(url.origin))return null;
-    if(api)return {wc,tab,path:url.href,room:room.id,frame:wc.mainFrame};
+    if(url.protocol!=='https:'||url.username||url.password||(draft?!require('./mouse-home-web.cjs').eligibleReceiver(url):!sideOrigins.has(url.origin)))return null;
+    if(api||draft)return {wc,tab,path:url.href,room:room.id,frame:wc.mainFrame};
     if(url.origin!=='https://chatgpt.com'||
        !/^\/(?:g\/[^/]+\/)?c\/[\w-]+\/?$/.test(url.pathname))return null;
     return {wc,tab,path:url.pathname,room:room.id,frame:wc.mainFrame};
   }catch{return null;}
 }
-function install({electron,win,browser,trusted,available,store,transport=listen,apiAvailable=false,
+function install({electron,win,browser,trusted,available,store,transport=listen,apiAvailable=false,webAvailable=false,
   createProvider=args=>require('./mouse-home-provider.cjs').createProvider(args)}){
   const {ipcMain,powerMonitor,BrowserWindow}=electron;
   let active=null,setup=null,locked=false,disposed=false,origin='';
@@ -54,7 +54,7 @@ function install({electron,win,browser,trusted,available,store,transport=listen,
     if(!active)return {phase:'off'};
     const {access,options,room,provider}=active;
     return {...access.status(),aiId:options.aiId,ids:options.ids,scope:options.scope,room,
-      control:options.control,...(provider?{api:true,provider}:{})};
+      roomId:active.source.room,control:options.control,...(provider?{api:true,provider}:{})};
   }
   function emit(data=state()){
     if(!win.isDestroyed()&&!win.webContents.isDestroyed())win.webContents.send('mouse:home-access-state',data);
@@ -69,12 +69,13 @@ function install({electron,win,browser,trusted,available,store,transport=listen,
     for(const [event,fn] of old.events)old.source.wc.removeListener(event,fn);
     old.client=null;
     const next={aiId:old.options.aiId,phase:error?'error':'off',...(error?{error}:{}),
-      ...(old.provider?{api:true,provider:old.provider}:{})};
+      ...(old.draft?{draft:true}:{}),...(old.provider?{api:true,provider:old.provider}:{})};
     emit(next);
     return next;
   }
   function cancel(){
     off();
+    if(webAvailable)emit({draft:true,phase:'off',clear:true});
     if(setup&&!setup.isDestroyed())setup.destroy();
     setup=null;
   }
@@ -100,21 +101,22 @@ function install({electron,win,browser,trusted,available,store,transport=listen,
     });
     return state();
   }
-  function enable(options,api=false){
+  function enable(options,api=false,draft=false){
     if(active)return state();
     const {aiId,scope,ids,locale}=options;
     const t=(ru,en)=>locale==='en'?en:ru;
     if(api&&!['openai','gemini','deepseek','claude','alice'].includes(options.provider))return {phase:'off',api:true};
-    const source=conversation(browser,aiId,api);
+    const source=conversation(browser,aiId,api,draft);
+    if(draft&&(!source||source.path!==options.receiver))return {draft:true,error:t('Проверьте адрес чата и дождитесь загрузки.','Check the chat address and wait for it to load.')};
     if(api&&!source)return {phase:'error',api:true,error:t('Откройте панель ИИ и повторите.','Open the AI panel and try again.')};
     if(!source)return {phase:'error',error:t('Дождитесь загрузки беседы ChatGPT в окне ИИ.','Wait for the conversation to load in the AI panel.')};
-    const item={source,options:{aiId,scope,ids:scope==='selected'?ids:[],control:options.control===true},room:browser.mouseDesktops.bank.current().name,
+    const item={source,draft,options:{aiId,scope,ids:scope==='selected'?ids:[],control:options.control===true},room:browser.mouseDesktops.bank.current().name,
       provider:api?options.provider:'',abort:new AbortController(),events:[],t};
     const valid=()=>{
       if(active!==item||!safe())return false;
-      const current=conversation(browser,aiId,api);
+      const current=conversation(browser,aiId,api,draft);
       return !!current&&current.tab===source.tab&&current.wc===source.wc&&current.frame===source.frame&&
-        current.path===source.path&&current.room===source.room;
+        current.path===source.path&&(current.room===source.room||browser.mouseDesktops.bank.followPanel===true);
     };
     async function approve({site,title,action,target,value},signal){
       if(!valid()||!item.options.control||!electron.dialog||signal?.aborted)return false;
@@ -138,10 +140,10 @@ function install({electron,win,browser,trusted,available,store,transport=listen,
     active=item;
     // This service is installed only by the Mac shell. The live policy is
     // native, never a capability supplied by a website or an incoming job.
-    try{item.access=grant({browser,options:item.options,valid,emit,live:true,direct:api,approve});}
+    try{item.access=draft?require('./mouse-home-web.cjs').createWeb({browser,source,options:item.options,valid,approve,t}):grant({browser,options:item.options,valid,emit,live:true,direct:api,approve});}
     catch{
       active=null;
-      return {phase:'error',api,error:t('Нет доступных окон. Откройте страницу или обновите выбор.','No eligible windows. Open a page or refresh your selection.')};
+      return {phase:'error',api,draft,error:t('Нет доступных окон. Откройте страницу или обновите выбор.','No eligible windows. Open a page or refresh your selection.')};
     }
     if(api){
       try{
@@ -157,7 +159,7 @@ function install({electron,win,browser,trusted,available,store,transport=listen,
         if(!(_e?.isMainFrame??main))return;
         try{
           const to=new URL(_e?.url??url);
-          if((_e?.isSameDocument??inPlace)&&(api?to.href===source.path:
+          if((_e?.isSameDocument??inPlace)&&(api||draft?to.href===source.path:
               to.origin==='https://chatgpt.com'&&to.pathname===source.path))return;
         }catch{}
         revoke();
@@ -173,6 +175,7 @@ function install({electron,win,browser,trusted,available,store,transport=listen,
     },500);
     item.watch.unref?.();
     emit();
+    if(draft)return item.access.run('draft-prepare');
     if(api)return state();
     void transport(browser.session,item.abort.signal,item.access,origin).then(revoke,error=>{
       if(active!==item)return;
@@ -197,17 +200,29 @@ function install({electron,win,browser,trusted,available,store,transport=listen,
   function request(event,action,options={}){
     trusted(event);
     if(action==='available')return initialized.then(()=>({configured:safe()&&configured(),...(apiAvailable?{api:safe()}:{})}));
-    if(!configured()&&!(apiAvailable&&['state','enableAPI','askAPI','disable'].includes(action)))return {phase:'off'};
+    if(!(webAvailable&&['draft-list','draft-prepare','draft-insert','draft-act','draft-stop'].includes(action))&&!configured()&&!(apiAvailable&&['state','enableAPI','askAPI','disable'].includes(action)))return {phase:'off'};
     if(!safe()){cancel();return {phase:'off'};}
     if(!options||typeof options!=='object'||Array.isArray(options)||JSON.stringify(options).length>(action==='askAPI'?50000:8192))throw Error('Invalid request');
     if(active&&!active.access.usable())off();
+    if(webAvailable&&action.startsWith('draft-')){
+      if(active&&(!active.draft||options.aiId!==active.options.aiId))return {error:'Закройте предыдущее подключение.'};
+      if(action==='draft-stop'){if(active)off();return {stopped:true};}
+      if(action==='draft-list')return {windows:availableWindows(browser,{live:true})};
+      if(action==='draft-prepare'){
+        if(active)off();
+        return enable({...options,scope:'selected'},false,true);
+      }
+      if(active&&['draft-insert','draft-act'].includes(action))return active.access.run(action);
+      return {error:'Обновите снимок окна.'};
+    }
+    if(active?.draft&&['setup','enableAPI','enable'].includes(action))off();
     if(action==='disable')return !active||options.aiId===active.options.aiId?off():{phase:'off'};
     if(action==='setup')return signIn(options.locale);
-    if(action==='state')return {...state(),windows:availableWindows(browser,{live:true})};
+    if(action==='state')return {...(active?.draft?{phase:'off'}:state()),windows:availableWindows(browser,{live:true})};
     if(apiAvailable&&action==='enableAPI')return enable(options,true);
     if(apiAvailable&&action==='askAPI'&&active?.client&&active.options.aiId===options.aiId)return ask(active,options.text);
     if(action==='enable')return enable(options);
-    if(action==='confirm'&&active&&active.options.aiId===options.aiId){
+    if(action==='confirm'&&active&&!active.draft&&active.options.aiId===options.aiId){
       const item=active;
       if(item.access.confirm(options.code))return state();
       const message=item.t('Код не совпал. Возьмите код из текущей беседы.','Code does not match. Use the code from this conversation.');

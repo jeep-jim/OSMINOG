@@ -286,3 +286,117 @@ test('isolated Chromium page returns visible table data without controls, hidden
   assert.equal(long.text.length, 12000);
   assert.equal(long.truncated, true);
 });
+
+test('empty and hydrating pages retry only on the original document and the original live grant', async () => {
+  const f = fixture();
+  navigate(f.tab, 'https://chat.deepseek.com/a/chat/s/conversation');
+  const reader = f.reader('room', [], true);
+  let calls = 0;
+  f.wc.executeJavaScriptInIsolatedWorld = async () => {
+    calls++;
+    if (calls === 1) return {text: 'History', truncated: false, message: null};
+    return {text: 'History\nОтвет получен\nFooter', truncated: false, message: {role: 'markdown', suffix: 6, length: 14}};
+  };
+  const read = await reader.read('car');
+  assert.match(read.text, /блок Markdown\]\nОтвет получен\n\[Конец блока\]\nFooter/);
+  assert.equal(calls, 2);
+  f.wc.executeJavaScriptInIsolatedWorld = async () => { calls++; return {text: '', truncated: false}; };
+  assert.equal((await reader.read('car', read, {search:true})).text, '');
+  assert.equal(calls, 3);
+  for (const change of [() => f.tab.navigationEpoch++, () => { f.grant.active = false; }]) {
+    const before = calls, pending = reader.read('car');
+    await new Promise(resolve => setImmediate(resolve));
+    change();
+    await assert.rejects(pending, /Window unavailable/);
+    assert.equal(calls, before + 1);
+  }
+});
+
+test('empty text is not a successful read or a completed search of all windows', async () => {
+  const f = fixture();
+  const {grant} = require('./mouse-home-mcp.cjs');
+  f.wc.executeJavaScriptInIsolatedWorld = async () => ({text: '', truncated: false});
+  const access = grant({browser:f.browser, options:{scope:'room', aiId:'chat'},
+    live:true, direct:true, valid:() => true, emit:() => {}});
+  const missing = await access.invoke('read_window', {window:'w1'});
+  assert.equal(missing.failed, true);
+  assert.match(missing.text, /не нашёл доступного текста/);
+  const empty = await access.invoke('search_windows', {query:'Visible'});
+  assert.equal(empty.failed, true);
+  f.add('real');
+  const partial = await access.invoke('search_windows', {query:'Visible'});
+  assert.match(partial.text, /1 из 2. Поиск неполный/);
+  assert.match(partial.text, /Visible material/);
+  access.stop();
+});
+
+test('isolated chat reader keeps the latest rendered turn, crosses open slots and rejects private branches',
+    {skip: !process.env.PLAYWRIGHT_EXECUTABLE}, async t => {
+  const {chromium} = require(process.env.PLAYWRIGHT_MODULE || 'playwright');
+  const host = await chromium.launch({executablePath: process.env.PLAYWRIGHT_EXECUTABLE, headless: true});
+  t.after(() => host.close());
+  const page = await host.newPage();
+  await page.route('**/*', r => r.abort());
+  await page.setContent(`<!doctype html><style>
+    body { margin: 0; color: transparent }
+    main { display: contents; overflow: hidden }
+    article { color: black }
+  </style>
+  <main contenteditable="false">
+    <article>Начало ${'давно '.repeat(3000)}</article>
+    <article class="ds-markdown">Предыдущее сообщение</article>
+    <article id="app"><span>побе</span><b>да</b><span slot="unused">private</span></article>
+    <article class="ds-markdown" hidden>private</article>
+    <article class="ds-markdown" style="color:transparent">private</article>
+    <article class="ds-markdown" contenteditable="true"><span contenteditable="false">private</span></article>
+    <article class="ds-markdown" style="height:0;overflow:hidden">private</article>
+    <article class="ds-markdown" aria-hidden="true">private</article>
+    <article class="ds-markdown"><input value="private"><textarea>private</textarea><button>private</button></article>
+    <article>Сервис может ошибаться</article>
+  </main>
+  <script>
+    const shadow = document.getElementById('app').attachShadow({mode:'open'});
+    shadow.innerHTML = '<div class="ds-markdown"><p>Ответ: <slot>private</slot>!</p>' +
+      '<form>private</form><div hidden>private</div><span aria-hidden="true">private</span>' +
+      '<textarea>private</textarea><div role="textbox">private</div></div>';
+    window.getComputedStyle = () => { throw Error('page script called'); };
+  </script>`);
+  await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
+  const cdp = await page.context().newCDPSession(page);
+  const {frameTree} = await cdp.send('Page.getFrameTree');
+  const {executionContextId} = await cdp.send('Page.createIsolatedWorld', {frameId: frameTree.frame.id, worldName: 'reader-live-test'});
+  const f = fixture();
+  f.wc.executeJavaScriptInIsolatedWorld = async (world, [{code}], gesture) => {
+    assert.equal(gesture, false);
+    const result = await cdp.send('Runtime.evaluate', {expression: code, contextId: executionContextId, returnByValue: true});
+    return result.result.value;
+  };
+  navigate(f.tab, 'https://chat.deepseek.com/a/chat/s/conversation');
+  const reader = f.reader('room', [], true);
+  const result = await reader.read('car');
+  assert.equal(result.truncated, true);
+  assert.match(result.text, /Предыдущее сообщение\n\[Последний видимый блок Markdown\]\nОтвет: победа!\n\[Конец блока\]\nСервис может ошибаться$/);
+  assert.doesNotMatch(result.text, /private|Начало/);
+  assert.ok(result.text.length <= 12000);
+  const raw = await reader.read('car', result, {search:true});
+  assert.match(raw.text, /Ответ: победа!/);
+  assert.doesNotMatch(raw.text, /Конец блока|private/);
+  await page.evaluate(() => {
+    document.body.style.cssText='margin:0;height:0;overflow:hidden';
+    document.body.innerHTML='<article style="position:fixed;inset:0" data-message-author-role="assistant">Готово!</article>' +
+      '<div style="height:0;overflow:hidden">private</div>';
+  });
+  for (const site of ['chatgpt.com', 'claude.ai', 'gemini.google.com', 'chat.deepseek.com', 'grok.com', 'alice.yandex.ru']) {
+    navigate(f.tab, 'https://' + site + '/chat/abc');
+    const rendered = await reader.read('car');
+    assert.match(rendered.text, /ответ по разметке чата\]\nГотово!\n\[Конец блока\]/);
+    assert.doesNotMatch(rendered.text, /private/);
+  }
+  await page.evaluate(() => {
+    document.body.style.cssText='';
+    document.body.innerHTML='<article>' + 'ответ '.repeat(3000) + 'последнее слово</article>';
+  });
+  const long = await reader.read('car');
+  assert.ok(long.truncated);
+  assert.match(long.text, /последнее слово$/);
+});

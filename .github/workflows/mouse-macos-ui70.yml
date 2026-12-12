@@ -1,0 +1,183 @@
+name: Mouse 6.0.70 Mac AI panel continuity candidate
+on:
+  push:
+    branches: [mouse/macos70-chat-continuity]
+    paths: ['desktop/**', 'tools/**', '.github/workflows/mouse-macos-ui70.yml']
+env:
+  PYTHONDONTWRITEBYTECODE: "1"
+permissions:
+  contents: read
+concurrency:
+  group: mouse-macos-ui70-${{ github.ref }}-${{ github.sha }}
+  cancel-in-progress: false
+jobs:
+  public-readiness:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with: {persist-credentials: false}
+      - name: Require live identity, rendezvous, avatar and persistent-device services
+        run: |
+          python3 -B -m unittest discover -s infra/mouse-services -p 'test_public_probe65.py'
+          python3 infra/mouse-services/public-probe.py --output "$RUNNER_TEMP/mouse70-public-readiness.json" --require-ready --require-connections --require-avatars --require-persistent-device-sessions --attempts 3
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: mouse70-public-readiness-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/mouse70-public-readiness.json
+          if-no-files-found: error
+          retention-days: 14
+  mac-candidate:
+    needs: public-readiness
+    runs-on: macos-26
+    timeout-minutes: 45
+    defaults:
+      run:
+        working-directory: desktop
+    env:
+      CSC_IDENTITY_AUTO_DISCOVERY: 'false'
+      CSC_FOR_PULL_REQUEST: 'true'
+    steps:
+      - uses: actions/checkout@v4
+        with: {persist-credentials: false}
+      - uses: actions/setup-node@v4
+        with: {node-version: '22'}
+      - name: Install locked desktop dependencies
+        run: |
+          test "$(uname -m)" = arm64
+          npm ci --no-audit --no-fund
+      - name: Retained profiles and input, rooms, neutral tab paint and screenshot tools
+        run: |
+          npm test
+          for file in mouse-home-access.cjs mouse-home-reader.cjs mouse-home-mcp.cjs mouse-home-transport.cjs mouse-home-controls.cjs mouse-home-provider.cjs mouse-home-web.cjs mouse/home-access.js mouse-main.cjs mouse-preload.cjs; do
+            node --check "$file"
+          done
+          node --test mouse-settings-ui.test.cjs mouse-adblock-subscriptions-ui.test.cjs
+          node --test mouse-gesture.test.cjs mouse-desktop-slide.test.cjs mouse-burrow.test.cjs mouse-desktop-previews.test.cjs mouse-workspace-gestures.test.cjs mouse-media-metadata.test.cjs mouse-665-tab-accent.test.cjs mouse-665-site-accent-smoke.test.cjs mouse-665-glass-tabs.test.cjs mouse-665-theme-tones.test.cjs mouse-665-workspace-restore.test.cjs mouse-665-capture-preservation.test.cjs mouse-662-archive-edit.test.cjs mouse-664-capture.test.cjs mouse-capture.test.cjs
+          python3 -B -m unittest discover -s ../tools -p 'test_mouse665_site_accent.py'
+          python3 -B -m unittest discover -s ../tools -p 'test_mouse665_gestures_evidence.py'
+      - name: Check installed account, vault, updater and acceptance contracts
+        working-directory: .
+        run: |
+          python3 -B tools/mouse670-prepare.py
+          node --test tools/mouse670-account-upgrade.test.cjs tools/mouse670-update-button.test.cjs
+          node --test desktop/mouse-macos-system-icon.test.cjs tools/mouse670-system-icon.test.cjs
+          python3 -B -m unittest discover -s tools -p 'test_mouse670_*.py'
+      - name: Check live Home access, provider mocks, consent and the screenshot editor with Chromium
+        env:
+          PLAYWRIGHT_MODULE: ${{ runner.temp }}/mouse70-browser/node_modules/playwright
+          MOUSE_664_CAPTURE_UI_OUTPUT: ${{ runner.temp }}/mouse70-editor
+        run: |
+          npm install --prefix "$RUNNER_TEMP/mouse70-browser" --package-lock=false --ignore-scripts playwright@1.62.1
+          "$RUNNER_TEMP/mouse70-browser/node_modules/.bin/playwright" install chromium
+          export PLAYWRIGHT_EXECUTABLE="$(node -e 'process.stdout.write(require(process.env.PLAYWRIGHT_MODULE).chromium.executablePath())')"
+          test -x "$PLAYWRIGHT_EXECUTABLE"
+          node --test mouse-home-access.test.cjs mouse-home-reader.test.cjs mouse-home-access-ui.test.cjs mouse-home-controls.test.cjs mouse-home-provider.test.cjs mouse-home-web.test.cjs mouse-ai-address.test.cjs
+          node ../tools/mouse664-capture-ui-check.cjs
+      - name: Prepare native runtime and package an unpublished arm64 candidate
+        run: |
+          npm run prepare:runtime
+          node mouse-native-build.cjs
+          node mouse-icon.cjs
+          npx --no-install electron-builder --config mouse670-build.cjs --mac dmg zip --arm64 --publish never
+      - name: Check the mounted DMG, identity, resources, room swipe and live side panel
+        run: |
+          set -euo pipefail
+          build="dist-mouse/Mouse-Browser-6.0.70-mac-arm64.dmg"
+          mount="$RUNNER_TEMP/mouse70-volume"
+          mkdir -p "$mount"
+          hdiutil attach "$build" -readonly -nobrowse -mountpoint "$mount"
+          trap 'hdiutil detach "$mount"' EXIT
+          app="$mount/Mouse Browser.app"
+          codesign --verify --strict --deep "$app"
+          test "$(lipo -archs "$app/Contents/MacOS/Mouse Browser")" = arm64
+          test "$(/usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' "$app/Contents/Info.plist")" = '6.0.70'
+          test "$(/usr/libexec/PlistBuddy -c 'Print :CFBundleIdentifier' "$app/Contents/Info.plist")" = 'com.osminog.desktop.preview'
+          export ASAR="$app/Contents/Resources/app.asar"
+          node <<'JS'
+          const fs=require('node:fs'),assert=require('node:assert/strict'),asar=require('@electron/asar');
+          const archive=process.env.ASAR, metadata=JSON.parse(asar.extractFile(archive,'package.json'));
+          assert.equal(metadata.main,'mouse-main.cjs');
+          assert.equal(metadata.version,'6.0.70');
+          assert(!Object.hasOwn(metadata,'mousePreview'));
+          assert(!asar.listPackage(archive).some(name => /^\/(mouse-home-share|mouse-home-preview|mouse-home-.*\.test\.cjs|mcp-host\.cjs)/.test(name)));
+          const additions = require('./mouse670-build.cjs').files.filter(name => /^mouse-(home-|668-)/.test(name));
+          for(const name of [...additions,'mouse-preload.cjs','mouse/home-access.js','mouse/home-access.css','mouse/mouse-612-ui.js','mouse/mouse-634-ai.css','mouse-desktops.cjs','mouse-main.cjs','mouse-macos-system-icon.cjs','mouse-gesture.cjs','mouse-gesture-feedback.cjs','mouse/desktop-gesture.js','mouse/index.html','mouse/browser.js','mouse/mac-workspace-polish.css','mouse/icon-contrast.js','mouse/capture.js','mouse/capture-editor.css','mouse/capture-eyedropper.svg','mouse-665-workspace-restore.cjs']){
+            assert.deepEqual(asar.extractFile(process.env.ASAR,name),fs.readFileSync(name),name);
+          }
+          JS
+          export MOUSE_TEST_PROFILE="$(mktemp -d "$RUNNER_TEMP/mouse-gesture-profile.XXXXXXXX")"
+          export MAC_EXE="$app/Contents/MacOS/Mouse Browser"
+          python3 - "$build" <<'PY'
+          import hashlib, json, os, pathlib, subprocess, sys
+          result = subprocess.run([os.environ['MAC_EXE'], '--mouse-668-gesture-smoke'],
+                                  stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
+                                  text=True, errors='replace', timeout=180)
+          print(result.stdout, flush=True)
+          result.check_returncode()
+          log = pathlib.Path(os.environ['MOUSE_TEST_PROFILE'], 'mouse-startup.log').read_text()
+          if 'MOUSE_READY 6.0.70' not in log or 'STARTUP_FAILED' in log or 'PRELOAD_ERROR' in log:
+              raise RuntimeError('Gesture fixture startup failed')
+          if 'MOUSE_668_WELCOME_OK' not in result.stdout.splitlines():
+              raise RuntimeError('No first-run gesture fixture confirmation')
+          if not any(line.startswith('MOUSE_668_GESTURES_OK') for line in result.stdout.splitlines()):
+              raise RuntimeError('No packaged gesture acceptance')
+          if 'MOUSE_670_PANEL_OK' not in result.stdout.splitlines():
+              raise RuntimeError('No installed side panel continuity receipt')
+          with open(sys.argv[1], 'rb') as stream:
+              package_hash = hashlib.file_digest(stream, 'sha256').hexdigest()
+          proof = pathlib.Path('mouse70-proof')
+          proof.mkdir()
+          (proof / 'room-swipe.json').write_text(json.dumps({
+              'schema': 1, 'version': '6.0.70', 'source': os.environ['GITHUB_SHA'],
+              'runId': os.environ['GITHUB_RUN_ID'], 'attempt': os.environ['GITHUB_RUN_ATTEMPT'],
+              'packageSha256': package_hash, 'marker': 'MOUSE_668_GESTURES_OK', 'panelMarker': 'MOUSE_670_PANEL_OK',
+              'passed': True, 'physicalUserDeviceVerified': False,
+          }, indent=2) + '\n')
+          PY
+      - name: Verify real published 69 to 70 profile replacement and Settings update
+        run: |
+          set -euo pipefail
+          dmg="$PWD/dist-mouse/Mouse-Browser-6.0.70-mac-arm64.dmg"
+          mkdir -p mouse70-proof/upgrades/mac69
+          cd mouse70-proof/upgrades/mac69
+          python3 "$GITHUB_WORKSPACE/tools/mouse670-upgrade.py" "$dmg" --from-version 6.0.69
+          python3 "$GITHUB_WORKSPACE/tools/mouse670-update-button.py" "$dmg" --from-version 6.0.69
+          python3 "$GITHUB_WORKSPACE/tools/mouse670-upgrade-evidence.py" --directory "$PWD" --platform darwin --previous 6.0.69 --package "$dmg" --output "$PWD/upgrade-acceptance.json"
+      - name: Verify signed-in 69 to 70 with the original base profile, live tabs and encrypted vault
+        run: >-
+          python3 ../tools/mouse670-account-upgrade.py "$PWD/dist-mouse/Mouse-Browser-6.0.70-mac-arm64.dmg"
+          --output "$PWD/mouse70-proof/upgrades/account69" --source-tree "$GITHUB_WORKSPACE"
+          --source "$GITHUB_SHA" --run "$GITHUB_RUN_ID" --attempt "$GITHUB_RUN_ATTEMPT"
+      - name: Check native tools before binding
+        run: python3 -B ../tools/mouse670-prepare.py --verify
+      - name: Bind exact package bytes to both independently checked installed proofs
+        run: >-
+          python3 ../tools/mouse670-install-acceptance.py --bind --package "$PWD/dist-mouse/Mouse-Browser-6.0.70-mac-arm64.dmg"
+          --proof "$PWD/mouse70-proof" --source-tree "$GITHUB_WORKSPACE"
+          --source "$GITHUB_SHA" --run "$GITHUB_RUN_ID" --attempt "$GITHUB_RUN_ATTEMPT"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: mouse70-macos-arm64-verification-${{ github.run_attempt }}
+          path: desktop/mouse70-proof/
+          if-no-files-found: error
+          retention-days: 14
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: mouse70-editor-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/mouse70-editor/
+          if-no-files-found: error
+          retention-days: 14
+      - uses: actions/upload-artifact@v4
+        with:
+          name: mouse70-macos-arm64-candidate-${{ github.run_attempt }}
+          path: |
+            desktop/dist-mouse/Mouse-Browser-6.0.70-mac-arm64.dmg
+            desktop/dist-mouse/Mouse-Browser-6.0.70-mac-arm64.zip
+            desktop/dist-mouse/SHA256SUMS
+            desktop/dist-mouse/mouse-build.json
+          if-no-files-found: error
+          compression-level: 0

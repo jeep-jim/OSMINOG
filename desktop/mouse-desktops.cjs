@@ -234,6 +234,32 @@ class DesktopBank{
   for(const k of ['theme','locale','libraryWidth','settingsWidth','flashWidth','aiSites'])if(p[k]!==undefined)this.global[k]=clone(p[k]);
   return true;
  }
+ // A room switch carries the existing side WebContents and its lower preview.
+ // This is selection, not a grid edit: keep undo/redo branches and all other
+ // tabs, including an older conversation for the same service in the new room.
+ carryPanel(id,tabs){
+  const from=this.current(),to=this.items.find(d=>d.id===id);
+  if(!this.followPanel||!to||from===to||!from.layout.aiOpen)return [];
+  const current=from.layout,other=to.layout,chat=current.aiId;
+  const own=t=>this.members[t.id]===from.id&&t.lane==='side';
+  if(chat&&!tabs.some(t=>t.id===chat&&own(t)&&!t.previewOf))return [];
+  const moved=chat?tabs.filter(t=>own(t)&&(t.id===chat||t.previewOf===chat)).map(t=>t.id):[];
+  const aliases=Object.entries(current.aiSessions).filter(([,tab])=>tab===chat&&chat);
+  this.finishHistoryGroup(from);this.finishHistoryGroup(to);
+  for(const tab of moved)this.members[tab]=id;
+  // Displaced chats remain live in their own room. Restore the previous
+  // service shortcut when the travelling panel leaves, if still available.
+  const parked=this.parkedPanel;
+  if(parked?.desk===from.id&&parked.chat===chat){
+   for(const [url,tab] of parked.aliases)if(this.members[tab]===from.id&&current.aiSessions[url]===chat)current.aiSessions[url]=tab;
+  }
+  this.parkedPanel={desk:id,chat,aliases:aliases.map(([url])=>[url,other.aiSessions[url]]).filter(([,tab])=>tab)};
+  other.aiSessions=Object.fromEntries([...aliases,...Object.entries(other.aiSessions).filter(([url])=>!aliases.some(([key])=>key===url))].slice(0,30));
+  other.aiOpen=true;other.aiId=chat;other.aiWidth=current.aiWidth;other.aiPreviewRatio=L.previewRatio(current.aiPreviewRatio);
+  current.aiOpen=false;current.aiId='';
+  this.reconcile(tabs);
+  return moved;
+ }
  select(id){if(!this.items.some(x=>x.id===id))throw Error('Рабочий стол не найден');this.finishHistoryGroup();this.active=id;return this.preferences();}
  add(tabs=[]){this.sync(tabs);const empty=this.items.filter(d=>!tabs.some(t=>this.members[t.id]===d.id)),desk=empty.find(d=>d.id!==this.active)||empty[0];if(!desk)throw Error('Все пять столов заняты. Освободите один из них.');return desk.id;}
  describe(tabs){this.sync(tabs);return{active:this.active,items:this.items.map(d=>{const own=this.ordered(d.id,tabs),count=own.reduce((n,t)=>n+unread(t.title),0),placed=this.placed(d.id,tabs),paneCount=placed.size;return{id:d.id,name:d.name,mode:d.layout.mode,history:this.historyState(d.id),unread:Math.min(999999,count),count:own.length,paneCount,hiddenCount:own.length-paneCount,tree:clone(d.layout.tree),slots:{...d.layout.slots},aiOpen:d.layout.aiOpen,aiId:d.layout.aiId,...(this.roomSlotKey?{roomSlotKey:this.roomSlotKey(d,tabs)}:{}),tabs:own.map(t=>({id:t.id,title:String(t.title||t.url||'Новая вкладка').slice(0,1000),url:String(t.url||'').slice(0,8192),favicon:String(t.favicon||'').slice(0,200000),internal:!!t.internal,lane:t.lane||'main',...(t.previewOf?{previewOf:t.previewOf}:{}),...(this.trayUnread?{trayUnread:this.trayUnread(t)}:{}),placed:placed.has(t.id)})),panes:Object.fromEntries(Object.entries(d.layout.slots).map(([p,id])=>[p,own.find(t=>t.id===id)?.title||''])),active:d.id===this.active};})};}
@@ -250,6 +276,7 @@ async function install({browser,store,ipcMain,trusted,win,powerMonitor,screen,pl
  }
  rawLiveState();
  if(platform==='darwin'){
+  bank.followPanel=!browser.privateMode;
   bank.roomSlotKey=(d,tabs)=>createHash('sha256').update(JSON.stringify([stateEpoch,roomContext,bank.active,d.id,roomStructure(d.layout),roomMembers(d.id,tabs,bank.members)])).digest('hex');
   bank.trayUnread=tab=>!previews.locked&&!tab.internal&&browser.mouseTrayNotifications?.enabled(tab.url)===true?unread(tab.title):0;
  }
@@ -271,7 +298,7 @@ async function install({browser,store,ipcMain,trusted,win,powerMonitor,screen,pl
   }
   return queue;
  }
- function state(){const raw=rawLiveState();return{...raw,tabs:raw.tabs.filter(t=>bank.members[t.id]===bank.active),desktops:bank.describe(raw.tabs),desktopId:bank.active,layoutHistory:bank.historyState(),snapshot:{epoch:stateEpoch,revision:++stateRevision}};}
+ function state(){const raw=rawLiveState();return{...raw,...(bank.followPanel?{followPanel:true}:{}),tabs:raw.tabs.filter(t=>bank.members[t.id]===bank.active),desktops:bank.describe(raw.tabs),desktopId:bank.active,layoutHistory:bank.historyState(),snapshot:{epoch:stateEpoch,revision:++stateRevision}};}
  browser.state=state;
  const assign=id=>{bank.assign(id,creationDesk||bank.active);roomCreation?.assign(id);};
  browser.mouseAssignDesk=assign;
@@ -457,7 +484,11 @@ async function install({browser,store,ipcMain,trusted,win,powerMonitor,screen,pl
    await browser.mouseBeforeDesktopChange?.();
    // Switching is a selection operation, not a thumbnail request. Nora owns
    // its captures; the ordinary live path never waits for capturePage or disk.
-   oldLayout([]);bank.select(id);roomContext++;void persist();
+   oldLayout([]);
+   if(bank.followPanel&&bank.current().layout.aiOpen){
+    for(const tab of bank.carryPanel(id,rawLiveState().tabs))previews.drop(tab);
+   }
+   bank.select(id);roomContext++;void persist();
    const result={state:state(),preferences:bank.preferences()};browser.emit();return result;
   };
   return serial(run);

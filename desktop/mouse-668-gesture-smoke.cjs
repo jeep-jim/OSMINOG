@@ -12,7 +12,7 @@ module.exports=async function run({app,win,browser,store,desktopService,privateM
  assert.equal(process.env.CI,'true');assert.equal(process.env.GITHUB_ACTIONS,'true');
  assert.equal(process.platform,'darwin');assert.equal(process.arch,'arm64');
  assert.ok(app.isPackaged&&process.argv.includes('--mouse-668-gesture-smoke'));
- assert.ok(['6.0.68','6.0.69'].includes(app.getVersion()));
+ assert.ok(['6.0.68','6.0.69','6.0.70'].includes(app.getVersion()));
  assert.equal(path.dirname(profile),path.resolve(process.env.RUNNER_TEMP));
  assert.match(path.basename(profile),/^mouse-gesture-profile\.[a-zA-Z0-9]+$/);
  assert.equal(path.resolve(app.getPath('userData')),path.resolve(profile));
@@ -40,7 +40,7 @@ module.exports=async function run({app,win,browser,store,desktopService,privateM
  await until(()=>js('!document.querySelector("#mouse-avatar-picker").open'),'dismiss avatar');
  const available=await js('MouseNative.homeAccess("available")');
  assert.equal(available.configured,false);
- if(app.getVersion()==='6.0.69')assert.equal(available.api,true);
+ if(['6.0.69','6.0.70'].includes(app.getVersion()))assert.equal(available.api,true);
  assert.equal(await js(`(()=>{
   const control=document.querySelector('#home-access-switch');
   return !control || (control.disabled && !control.checked && !!control.closest('[hidden]') && control.getClientRects().length===0);
@@ -154,6 +154,44 @@ module.exports=async function run({app,win,browser,store,desktopService,privateM
   assert.deepEqual(sent.map(row=>row.source),['trusted-wheel','trusted-wheel','trusted-wheel','nora-wheel']);
   assert.equal(wc.isDestroyed(),false);
   assert.equal(wc.getURL(),url);
+  if(app.getVersion()==='6.0.70'){
+   // Local pages in the isolated test profile. Use the same side panel,
+   // navigation history and room switch as normal UI actions.
+   await js('MouseTest.desktopUI.close({immediate:true}).then(()=>true)');
+   await fixture.frame();
+   await js('MouseFlush().then(()=>true)');
+   const before=rooms.map(room=>({...bank.items.find(item=>item.id===room).layout.slots}));
+   const sideURL=baseURL+'/page/9/',previewURL=baseURL+'/page/10/';
+   const sideId=await js('MouseTest.openAI('+JSON.stringify(sideURL)+').then(()=>MouseTest.model.aiId)');
+   const sideTab=browser.get(sideId),side=sideTab.view.webContents;
+   await until(()=>sideTab.visible&&side.getURL()===sideURL&&!side.isLoadingMainFrame()&&side.executeJavaScript('!!document.querySelector("#field")'),'first panel page');
+   const marker=await side.executeJavaScript(`(()=>{
+    history.pushState({chat:70},'','#room-proof');
+    document.querySelector('#field').value='draft-70';
+    window.panelIdentity=crypto.randomUUID();
+    return [window.panelIdentity,performance.timeOrigin,history.length];
+   })()`);
+   const {id:previewId}=await js('MouseNative.browser("open",'+JSON.stringify({url:previewURL,lane:'side',previewOf:sideId})+')');
+   const preview=browser.get(previewId).view.webContents;
+   await until(()=>preview.getURL()===previewURL&&!preview.isLoadingMainFrame(),'side preview page');
+   await js('MouseTest.applySide();MouseTest.requestLayout();MouseFlush().then(()=>true)');
+   for(const room of [origin,next]){
+    await fixture.switchDesk(room);
+    await fixture.frame();
+    assert.equal(bank.members[sideId],room);
+    assert.equal(bank.members[previewId],room);
+    assert.equal(browser.get(sideId).view.webContents,side);
+    assert.equal(browser.get(previewId).view.webContents,preview);
+    assert.equal(side.getURL(),sideURL+'#room-proof');
+    assert.equal(preview.getURL(),previewURL);
+    assert.deepEqual(Array.from(await side.executeJavaScript('[window.panelIdentity,performance.timeOrigin,history.length,history.state.chat,document.querySelector("#field").value]')),[...marker,70,'draft-70']);
+    await until(async()=>sideTab.visible&&sideTab.view.getVisible()&&await js('document.querySelector("#ai-address-input")?.value')===sideURL+'#room-proof','live panel address');
+    assert.equal(await js('document.querySelector("#ai-address-input").getBoundingClientRect().width>35'),true);
+    assert.deepEqual(Array.from(await js('[MouseTest.model.aiOpen,MouseTest.model.aiId,MouseTest.model.aiPreviewId]')),[true,sideId,previewId]);
+    assert.deepEqual(rooms.map(id=>({...bank.items.find(item=>item.id===id).layout.slots})),before);
+   }
+   console.log('MOUSE_670_PANEL_OK');
+  }
   console.log('MOUSE_668_GESTURES_OK '+JSON.stringify({transitions:sent.length,physicalTrackpadVerified:false}));
  }finally{shell.send=send;server.close();server.closeAllConnections();}
  app.quit();

@@ -233,3 +233,31 @@
   #home-access .home-access-head, #home-access-options { --access-inset: 8px; }
   #home-access-confirm { padding-inline: 5px; }
 }
+#home-access-snapshot {
+  width: min(100%, 520px);
+  padding: 0 var(--access-inset);
+  overflow: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  flex: 0 1 auto;
+  min-height: 0;
+}
+#home-access #home-access-snapshot-toggle {
+  color: var(--accent);
+  font-weight: 550;
+  text-align: left;
+  padding: 6px 0;
+  border: 0;
+  box-shadow: none;
+  background: none;
+}
+#home-access-snapshot-box { padding: 2px 0 8px; }
+#home-access-snapshot-box > * { display: block; width: 100%; margin: 6px 0; }
+#home-access-snapshot-box :is(select,textarea) {
+  padding: 6px; border-radius: 8px; color: var(--text); background: var(--bg);
+  border: 1px solid var(--line); min-width: 0; font: inherit;
+}
+#home-access-snapshot-box label { display: flex; align-items: center; gap: 6px; }
+#home-access-snapshot-box input { flex: none; accent-color: var(--access-green); }
+#home-access-snapshot-box p { font-size: 11px; line-height: 1.45; overflow-wrap: anywhere; }
+#home-access-preview { user-select: text; resize: vertical; min-height: 48px; max-height: 25vh; }
