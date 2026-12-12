@@ -1,12 +1,12 @@
 # Mouse — рабочая сводка
 
-**12.12 KRAT. [Mac69 доступен по кнопке](docs/desktop/2026-12-11-mac69-live-home.md)** ca65db64/48831514528 → b18bebda/48833499766, 5/5. Обновление с [68](docs/desktop/2026-12-11-mac68-room-swipe.md) дважды. [Win65](docs/desktop/2026-12-12-win65-home-previews.md) 0f2996b8/48831444113 на проверке. Выпустить после проверки с Win56, сохранить Mac69. Устройства владельца не проверены.
+**12.12 KRAT. [Mac70 по кнопке](docs/desktop/2026-12-12-mac70-panel.md)** 93215a07/48905355384 → 04256aec/48906533537. Сохранять 13-е окно, адрес, доступ в исходных пределах, чтение DeepSeek и снимки для веб-чатов. Проверено обновление с [69](docs/desktop/2026-12-11-mac69-live-home.md) дважды. Повторить в живом чате владельца. [Win65](docs/desktop/2026-12-12-win65-home-previews.md) 0f2996b8/48831444113 на проверке. Выпустить после проверки с Win56, сохранить Mac70 (blob 4b59b52b7448f56657eb99ba47cb34423817dbd0). Устройства владельца не проверены.
 
 [Выпуск](docs/desktop/2026-12-11-link-capture.md) · [иконка](docs/desktop/2026-12-11-macos-system-icon.md) · [Как устроено](docs/desktop/2026-12-11-adblock-disclosure.md) в Mac68.
 
 10.12.2026 KRAT. **Поручение65: сохранять вход/страницы/пароли; исправить fullscreen, вкладки, превью, жесты и Дом; раздельные температуры; убрать счётчик блокнота; граница «+»; свайп — в свою комнату; постоянная кнопка плагинов и Google Переводчик по умолчанию; выпустить Mac→Windows.** [Задача65](docs/desktop/2026-12-08-mouse665-session-vault-fullscreen.md). Windows64 не публиковать.
 
-- **Mac65 опубликован.** [DMG arm64](https://mouse.black/downloads/Mouse-Browser-6.0.65-mac-arm64.dmg) · [проверка 3/3](https://github.com/jeep-jim/OSMINOG/actions/runs/48507388767) · [выпуск и сайт 5/5](https://github.com/jeep-jim/OSMINOG-Releases/actions/runs/48516148711). Сайт 17:22 KRAT: 27/27, Win56/Linux42; [audit](docs/website/2026-11-22-mouse-black-launch.md).
+- [Mac65 опубликован](https://github.com/jeep-jim/OSMINOG-Releases/actions/runs/48516148711). [Аудит сайта](docs/website/2026-11-22-mouse-black-launch.md).
 
 **64.** [Mac: изменения и проверки](docs/desktop/2026-12-07-macos-colors-capture-extensions.md), [audit](docs/desktop/evidence/mouse664-macos-publication.json), [Windows: перенос и история](docs/desktop/2026-12-07-windows64-parity.md).
 
@@ -37,7 +37,7 @@ Mac/Android6.0.59, TV1.0.1. [Хеши, подписи, проверки и ис�
 - Экономика: 5 бесплатных/18 максимум, до одной дополнительной комнаты в день; earned/purchased/admin Сыр отдельно, idempotency/day cap; рейтинг earned. Покупка в обход дневного ограничения не решена. Billing/18 комнат пока не работают.
 - Метрики: показывать подтверждённые данные со свежестью; отсутствие — «—».
 
-Сайт 12.12: Mac69/Win56/Linux42, 27/27. [Аудит](docs/website/2026-11-22-mouse-black-launch.md).
+Сайт 12.12: Mac70/Win56/Linux42. [Аудит](docs/website/2026-11-22-mouse-black-launch.md).
 
 ## Постоянные правила
 
