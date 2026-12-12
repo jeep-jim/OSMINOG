@@ -37,7 +37,7 @@
   padding: 3px var(--access-inset);
   gap: 9px;
 }
-#home-access #home-access-switch { --mouse-switch-width: 32px; --mouse-switch-height: 18px; }
+#home-access :is(#home-access-switch,#home-access-unlimited) { --mouse-switch-width: 32px; --mouse-switch-height: 18px; }
 /* Remove the global glass button surface on both themes, including hover. */
 #home-access :is(#home-access-toggle, #home-access-setup, #home-access-api-open, #home-access-api-back) {
   border: 0;
@@ -95,7 +95,7 @@
   cursor: pointer;
 }
 #home-access-options label:hover { color: var(--accent); }
-#home-access-options :is(input[type=checkbox], input[type=radio]) {
+#home-access-options :is(input[type=checkbox]:not([role=switch]), input[type=radio]) {
   flex: none;
   margin: 0 0 0 1px;
   width: 15px;
@@ -105,7 +105,7 @@
   cursor: pointer;
 }
 @media (forced-colors:none) {
-  #home-access-options :is(input[type=checkbox], input[type=radio]) {
+  #home-access-options :is(input[type=checkbox]:not([role=switch]), input[type=radio]) {
     appearance: none;
     background: transparent;
     border: 1.5px solid color-mix(in srgb, var(--muted) 65%, transparent);
@@ -114,11 +114,11 @@
     place-items: center;
   }
   #home-access-options input[type=radio] { border-radius: 50%; }
-  #home-access-options :is(input[type=checkbox], input[type=radio]):checked {
+  #home-access-options :is(input[type=checkbox]:not([role=switch]), input[type=radio]):checked {
     border-color: var(--access-green);
     background: var(--access-green);
   }
-  #home-access-options :is(input[type=checkbox], input[type=radio]):checked::before {
+  #home-access-options :is(input[type=checkbox]:not([role=switch]), input[type=radio]):checked::before {
     content: '';
     width: 7px;
     height: 4px;
@@ -279,12 +279,16 @@
 #home-access-quick #home-access-stop{
  color:#fff;background:#b22634;font:inherit;padding:4px 10px;border-radius:8px;box-shadow:none
 }
-#home-access-clock{font-size:13px;font-variant-numeric:tabular-nums;margin-inline-start:auto}
+#home-access-clock{font-size:13px;font-variant-numeric:tabular-nums;margin-inline-start:auto;white-space:nowrap}
 #home-access-lease{
  border:1px solid var(--line);border-radius:10px;background:color-mix(in srgb,var(--accent) 5%,transparent);
  padding:8px;line-height:1.4
 }
 #home-access-lease label{font-size:11px}
+#home-access-lease label[hidden]{display:none}
+#home-access-lease #home-access-unlimited-label{
+ margin-inline-end:auto;color:var(--text);font-weight:550
+}
 #home-access-lease input[type=number]{
  width:58px;flex:none;margin-inline-start:auto;color:var(--text);background:var(--bg);font:inherit;
  border:1px solid var(--line);border-radius:7px;padding:6px;min-height:28px

@@ -272,7 +272,7 @@ function createControls({resolve,approve,extras}) {
       current(row,session);
       session.ready=false;
       const allowed=await approve({site:row.site,title:clean(row.title,140),action:extra?item.action:action,
-        target:item?.description||NAMES[action],value:dest||value});
+        target:item?.description||NAMES[action],value:dest||value,...(extra&&item.proposal?{proposal:item.proposal}:{})});
       if (allowed!==true) reject(CANCELLED);
       current(row,session);
       if (await invoke(wc,{...op,command:'check'})!==true) reject(UNAVAILABLE);
@@ -281,7 +281,7 @@ function createControls({resolve,approve,extras}) {
       if(extra){
         const valid=()=>{try{return current(row,session)===wc;}catch{return false;}};
         try{
-          const result=await extras.perform(row,wc,{action:item.action,target:item.target,value},valid);
+          const result=await extras.perform(row,wc,{action:item.action,target:item.target,value,...(item.proposal?{proposal:item.proposal}:{})},valid);
           extras.record();
           return result;
         }finally{sessions.delete(wc);}

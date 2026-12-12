@@ -45,7 +45,7 @@ function makeLoginWindow({BrowserWindow,screen,win,session}){
   return login;
 }
 function install({electron,win,browser,trusted,available,store,transport=listen,apiAvailable=false,webAvailable=false,
-  createProvider=args=>require('./mouse-home-provider.cjs').createProvider(args)}){
+  talkIO,createProvider=args=>require('./mouse-home-provider.cjs').createProvider(args)}){
   const {ipcMain,powerMonitor,BrowserWindow}=electron;
   let active=null,setup=null,loginRequired=null,locked=false,disposed=false,origin='';
   const key='mouseHomeConnectorOrigin',seen=new WeakSet();
@@ -78,13 +78,13 @@ function install({electron,win,browser,trusted,available,store,transport=listen,
     const {access,options,room,provider}=active;
     const status=access.status();
     if(['connected','reading'].includes(status.phase))active.lease.start();
-    return {...status,...active.lease.state(),aiId:options.aiId,ids:options.ids,scope:options.scope,room,
+    return {...status,...active.lease.state(),...(active.talk?.active()?{talk:active.talk.status()}:{}),aiId:options.aiId,ids:options.ids,scope:options.scope,room,
       roomId:active.source.room,control:options.control,...(provider?{api:true,provider}:{})};
   }
   function emit(data=state()){
     if(!win.isDestroyed()&&!win.webContents.isDestroyed())win.webContents.send('mouse:home-access-state',data);
   }
-  function off(error,needsLogin=false){
+  function off(error,needsLogin=false,notice=''){
     const old=active;
     if(!old)return state();
     active=null;
@@ -94,7 +94,7 @@ function install({electron,win,browser,trusted,available,store,transport=listen,
     clearInterval(old.watch);
     for(const [event,fn] of old.events)old.source.wc.removeListener(event,fn);
     old.client=null;
-    const next={aiId:old.options.aiId,phase:error?'error':'off',...(error?{error}:{}),...(needsLogin?{needsLogin:true}:{}),
+    const next={aiId:old.options.aiId,phase:error?'error':'off',...(error?{error}:{}),...(needsLogin?{needsLogin:true}:{}),...(notice?{notice}:{}),
       ...(old.draft?{draft:true}:{}),...(old.provider?{api:true,provider:old.provider}:{})};
     emit(next);
     return next;
@@ -151,7 +151,7 @@ function install({electron,win,browser,trusted,available,store,transport=listen,
       provider:api?options.provider:'',abort:new AbortController(),events:[],t};
     try{
       item.lease=require('./mouse-home-session.cjs').createSession({control:item.options.control,mode:draft?'each':options.mode,
-        minutes:draft?10:options.minutes});
+        minutes:draft?10:options.minutes,unlimited:!api&&!draft?options.unlimited:false});
     }catch{return {phase:'error',api,draft,error:t('Укажите от 1 до 60 минут.','Choose 1 to 60 minutes.')};}
     const valid=()=>{
       if(active!==item||!safe()||!item.lease.valid())return false;
@@ -159,8 +159,25 @@ function install({electron,win,browser,trusted,available,store,transport=listen,
       return !!current&&current.tab===source.tab&&current.wc===source.wc&&current.frame===source.frame&&
         current.path===source.path&&(current.room===source.room||browser.mouseDesktops.bank.followPanel===true);
     };
-    async function approve({site,title,action,target,value},signal){
+    if(item.options.control&&!draft&&!api){
+      const finish=(why,sent)=>{
+        if(active!==item)return;
+        const reason={
+          time:t('Время вышло','Time is up'),repeat:t('Повтор ответа','Reply repeated'),
+          unsafe:t('Текст требует проверки','Text needs review'),timeout:t('Ответ не получен','No reply'),
+          uncertain:t('Отправка не подтверждена','Send unconfirmed'),
+          editor:t('Проверьте поля ввода в обоих чатах','Check both message fields'),
+          changed:t('Чат изменился','Chat changed')
+        }[why]||t('Разговор остановлен','Conversation stopped');
+        off('',false,reason+t(' · отправлено ',' · sent ')+sent);
+      };
+      item.talk=require('./mouse-home-session.cjs').createTalk({browser,source,lease:item.lease,
+        signal:item.abort.signal,valid,emit,finish,win,electron,t,io:talkIO});
+    }
+    async function approve({site,title,action,target,value,proposal},signal){
       if(!valid()||!item.options.control||!electron.dialog||signal?.aborted)return false;
+      if(item.talk?.active())return false;
+      if(action==='talk')return !!item.talk&&item.talk.confirm(proposal,value,signal);
       if(item.lease.allows(action))return true;
       const labels={
         open_adjacent:t('Открыть рядом','Open alongside'),open_room:t('Открыть в комнате','Open in room'),
@@ -188,7 +205,7 @@ function install({electron,win,browser,trusted,available,store,transport=listen,
     // This service is installed only by the Mac shell. The live policy is
     // native, never a capability supplied by a website or an incoming job.
     try{
-      const extras=item.options.control?require('./mouse-home-extras.cjs').createExtras({browser,win,electron,scope,lease:item.lease,signal:item.abort.signal}):null;
+      const extras=item.options.control?require('./mouse-home-extras.cjs').createExtras({browser,win,electron,scope,talk:item.talk,lease:item.lease,signal:item.abort.signal}):null;
       item.access=draft?require('./mouse-home-web.cjs').createWeb({browser,source,options:item.options,valid,approve,t,extras}):grant({browser,options:item.options,valid,emit,live:true,direct:api,approve,extras});}
     catch{
       active=null;
@@ -217,7 +234,12 @@ function install({electron,win,browser,trusted,available,store,transport=listen,
     let ticks=0;
     item.watch=setInterval(()=>{
       if(active!==item)return;
-      if(!item.lease.valid()){off(t('Время управления истекло. Доступ закрыт.','Control time expired. Access closed.'));return;}
+      if(!item.lease.valid()){
+        const talk=item.talk?.status();
+        if(talk)off('',false,t('Время вышло · отправлено ','Time is up · sent ')+talk.sent);
+        else off(t('Время управления истекло. Доступ закрыт.','Control time expired. Access closed.'));
+        return;
+      }
       if(!item.access.usable()){off();return;}
       if(++ticks%2===0){
         try{item.access.refresh();}catch{off();}

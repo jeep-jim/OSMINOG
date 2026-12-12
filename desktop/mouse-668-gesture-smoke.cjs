@@ -12,7 +12,7 @@ module.exports=async function run({app,win,browser,store,desktopService,privateM
  assert.equal(process.env.CI,'true');assert.equal(process.env.GITHUB_ACTIONS,'true');
  assert.equal(process.platform,'darwin');assert.equal(process.arch,'arm64');
  assert.ok(app.isPackaged&&process.argv.includes('--mouse-668-gesture-smoke'));
- assert.ok(['6.0.68','6.0.69','6.0.70','6.0.71','6.0.72'].includes(app.getVersion()));
+ assert.ok(['6.0.68','6.0.69','6.0.70','6.0.71','6.0.72','6.0.73'].includes(app.getVersion()));
  assert.equal(path.dirname(profile),path.resolve(process.env.RUNNER_TEMP));
  assert.match(path.basename(profile),/^mouse-gesture-profile\.[a-zA-Z0-9]+$/);
  assert.equal(path.resolve(app.getPath('userData')),path.resolve(profile));
@@ -40,7 +40,7 @@ module.exports=async function run({app,win,browser,store,desktopService,privateM
  await until(()=>js('!document.querySelector("#mouse-avatar-picker").open'),'dismiss avatar');
  const available=await js('MouseNative.homeAccess("available")');
  assert.equal(available.configured,false);
- if(['6.0.69','6.0.70','6.0.71','6.0.72'].includes(app.getVersion()))assert.equal(available.api,true);
+ if(['6.0.69','6.0.70','6.0.71','6.0.72','6.0.73'].includes(app.getVersion()))assert.equal(available.api,true);
  assert.equal(await js(`(()=>{
   const control=document.querySelector('#home-access-switch');
   return !control || (control.disabled && !control.checked && !!control.closest('[hidden]') && control.getClientRects().length===0);
@@ -154,7 +154,7 @@ module.exports=async function run({app,win,browser,store,desktopService,privateM
   assert.deepEqual(sent.map(row=>row.source),['trusted-wheel','trusted-wheel','trusted-wheel','nora-wheel']);
   assert.equal(wc.isDestroyed(),false);
   assert.equal(wc.getURL(),url);
-  if(['6.0.70','6.0.71','6.0.72'].includes(app.getVersion())){
+  if(['6.0.70','6.0.71','6.0.72','6.0.73'].includes(app.getVersion())){
    // Local pages in the isolated test profile. Use the same side panel,
    // navigation history and room switch as normal UI actions.
    await js('MouseTest.desktopUI.close({immediate:true}).then(()=>true)');
@@ -190,8 +190,8 @@ module.exports=async function run({app,win,browser,store,desktopService,privateM
     assert.deepEqual(Array.from(await js('[MouseTest.model.aiOpen,MouseTest.model.aiId,MouseTest.model.aiPreviewId]')),[true,sideId,previewId]);
     assert.deepEqual(rooms.map(id=>({...bank.items.find(item=>item.id===id).layout.slots})),before);
    }
-   console.log(app.getVersion()==='6.0.72'?'MOUSE_672_PANEL_OK':app.getVersion()==='6.0.71'?'MOUSE_671_PANEL_OK':'MOUSE_670_PANEL_OK');
-   if(['6.0.71','6.0.72'].includes(app.getVersion())){
+   console.log(app.getVersion()==='6.0.73'?'MOUSE_673_PANEL_OK':app.getVersion()==='6.0.72'?'MOUSE_672_PANEL_OK':app.getVersion()==='6.0.71'?'MOUSE_671_PANEL_OK':'MOUSE_670_PANEL_OK');
+   if(['6.0.71','6.0.72','6.0.73'].includes(app.getVersion())){
     // Inspect status only. The smoke test must never start recording or request access.
     assert.ok(['granted','denied','not-determined','restricted','unknown'].includes(browser.mouseMicrophone?.status?.()));
     // Only the local, disposable page from this fixture can receive the probe.
@@ -206,7 +206,9 @@ module.exports=async function run({app,win,browser,store,desktopService,privateM
      pane.innerHTML='<textarea id="prompt-textarea" style="width:60px;height:32px"></textarea><button type="button" data-testid="send-button">Send</button><p data-message-author-role="assistant">stale</p>';
      const input=pane.querySelector('textarea');
      pane.querySelector('button').addEventListener('click',()=>{
-      for(const [role,text] of [['user',input.value],['assistant','mouse-reply-71']]){
+      const answer=input.value==='mouse-probe-71'?
+       'mouse-reply-'+Array.from(crypto.getRandomValues(new Uint8Array(14)),x=>String.fromCharCode(97+x%26)).join(''):'received-'+input.value;
+      for(const [role,text] of [['user',input.value],['assistant',answer]]){
        const p=document.createElement('p');p.dataset.messageAuthorRole=role;p.textContent=text;pane.append(p);
       }
       input.value='';
@@ -214,13 +216,28 @@ module.exports=async function run({app,win,browser,store,desktopService,privateM
      document.body.append(pane);return true;
     })()`);
     await until(()=>side.executeJavaScript('document.getElementById("prompt-textarea")?.getBoundingClientRect().height>0'),'local chat layout');
-    const {exchange}=require('./mouse-home-dialogue.cjs');
+    const {exchange,execute}=require('./mouse-home-dialogue.cjs');
+    const sessionId=require('node:crypto').randomUUID();
+    const binding={sessionId,until:Infinity};
+    assert.equal(await execute(peer,'ready',binding),true);
     let echoes=0;
-    const result=await exchange({peer,text:'mouse-probe-71',valid,until:Date.now()+15000,echo:()=>{echoes++;}});
-    assert.equal(result?.answer,'mouse-reply-71',typeof result==='string'?result:undefined);
+    const result=await exchange({peer,sessionId,text:'mouse-probe-71',valid,until:Date.now()+15000,echo:()=>{echoes++;}});
+    assert.match(result?.answer||'',/^mouse-reply-[a-z]{14}$/,typeof result==='string'?result:undefined);
+    assert.equal(result.answer,await side.executeJavaScript('Array.from(document.querySelectorAll("[data-message-author-role=assistant]")).at(-1).textContent'));
     assert.equal(echoes,1);
     assert.equal(await side.executeJavaScript('document.querySelectorAll("[data-message-author-role=user]").length'),1);
-    console.log(app.getVersion()==='6.0.72'?'MOUSE_672_LOCAL_DIALOGUE_OK':'MOUSE_671_LOCAL_DIALOGUE_OK');
+    if(app.getVersion()==='6.0.73'){
+     // The second probe depends on the previous observable answer. The
+     // earlier DOM blocks must never acknowledge a new submission.
+     assert.equal(await execute(peer,'check',binding),true);
+     const second=await exchange({peer,sessionId,text:'follow-'+result.answer,valid,until:Date.now()+15000,echo:()=>{echoes++;}});
+     assert.equal(second?.answer,'received-follow-'+result.answer,typeof second==='string'?second:undefined);
+     assert.equal(echoes,2);
+     assert.deepEqual(Array.from(await side.executeJavaScript('Array.from(document.querySelectorAll("[data-message-author-role=user]"),n=>n.textContent)')),['mouse-probe-71','follow-'+result.answer]);
+     assert.equal(await execute(peer,'release',binding),true);
+     assert.equal(await execute(peer,'check',binding),false);
+     console.log('MOUSE_673_LOCAL_DIALOGUE_OK');
+    }else console.log(app.getVersion()==='6.0.72'?'MOUSE_672_LOCAL_DIALOGUE_OK':'MOUSE_671_LOCAL_DIALOGUE_OK');
    }
   }
   console.log('MOUSE_668_GESTURES_OK '+JSON.stringify({transitions:sent.length,physicalTrackpadVerified:false}));

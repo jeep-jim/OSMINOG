@@ -13,7 +13,7 @@ globalThis.createMouseHomeAccess=({N,model:m,selected,layout})=>{
    <strong id="home-access-api-title"></strong>
   </div>
   <div id="home-access-head" class="home-access-head">
-   <input id="home-access-switch" type="checkbox" role="switch" aria-describedby="home-access-note home-access-disclosure" disabled>
+   <input id="home-access-switch" type="checkbox" role="switch" aria-describedby="home-access-note home-access-control-note home-access-disclosure" disabled>
    <button type="button" id="home-access-toggle" aria-controls="home-access-options" aria-expanded="false">
     <span class="home-access-dot" aria-hidden="true"></span>
     <span id="home-access-label" role="status" aria-live="polite" aria-atomic="true"><span id="home-access-status"></span><span id="home-access-target"></span></span>
@@ -44,7 +44,8 @@ globalThis.createMouseHomeAccess=({N,model:m,selected,layout})=>{
    <div id="home-access-windows" hidden></div>
    <label id="home-access-control-choice"><input id="home-access-control" type="checkbox" autocomplete="off"><span id="home-access-control-label"></span></label>
    <div id="home-access-lease" hidden>
-    <label><span id="home-access-duration"></span><input id="home-access-minutes" type="number" min="1" max="60" step="1" value="5"></label>
+    <label id="home-access-unlimited-choice" hidden><span id="home-access-unlimited-label"></span><input id="home-access-unlimited" type="checkbox" role="switch" autocomplete="off" aria-describedby="home-access-control-note" disabled></label>
+    <label id="home-access-minutes-choice"><span id="home-access-duration"></span><input id="home-access-minutes" type="number" min="1" max="60" step="1" value="5"></label>
     <label><input type="checkbox" id="home-access-timed" autocomplete="off"><span id="home-access-routine"></span></label>
    </div>
    <p id="home-access-note"><span id="home-access-help"></span><strong id="home-access-command" hidden></strong></p>
@@ -89,9 +90,9 @@ globalThis.createMouseHomeAccess=({N,model:m,selected,layout})=>{
  const providers=new Map([['openai','OpenAI'],['claude','Claude'],['gemini','Gemini'],['deepseek','DeepSeek'],['alice','Алиса']]);
  const origins=new Map([['https://chatgpt.com','openai'],['https://claude.ai','claude'],['https://gemini.google.com','gemini'],
   ['https://chat.deepseek.com','deepseek'],['https://alice.yandex.ru','alice'],['https://alisa.yandex.ru','alice']]);
- const actions=['6.0.71','6.0.72'].includes(N.version);
+ const actions=['6.0.71','6.0.72','6.0.73'].includes(N.version);
  let clockTimer;
- const minutes=$('minutes'),timed=$('timed');
+ const minutes=$('minutes'),timed=$('timed'),unlimited=$('unlimited');
  const providerName=id=>id==='alice'?t('Алиса · Yandex Cloud','Alice · Yandex Cloud'):providers.get(id);
  const choices=new Map();
  for(const id of providers.keys()){
@@ -103,6 +104,10 @@ globalThis.createMouseHomeAccess=({N,model:m,selected,layout})=>{
  const granted=()=>['connected','reading'].includes(state.phase);
  const started=()=>granted()||state.phase==='waiting'||state.phase==='confirm';
  let view=null,state={phase:'off'},scope='room',chosen=new Set(),windows=[],expanded=false,busy='',message='',events=0,serial=0;
+ const chatSession=()=>N.version==='6.0.73'&&!api&&view?.web===true&&view.chat;
+ const noLimit=()=>chatSession()&&control.checked&&unlimited.checked;
+ const liveUnlimited=()=>chatSession()&&granted()&&state.unlimited===true;
+ const liveTalk=()=>chatSession()&&granted()&&state.talk;
  // A snapshot uses the selected website's own conversation. Only the native
  // shell owns the picker, preview and command confirmation.
  const snap=$('snapshot'),pick=$('source'),inspect=$('inspect'),attach=$('insert'),act=$('act'),
@@ -195,13 +200,13 @@ globalThis.createMouseHomeAccess=({N,model:m,selected,layout})=>{
   const preferred=origins.get(url.origin),showWeb=web&&preferred==='openai';
   // A connected ChatGPT workspace already has direct window access.
   // Manual snapshots are only for pages without this connector.
-  const receiver=!showWeb&&['6.0.70','6.0.71','6.0.72'].includes(N.version)&&canAPI&&url.href.length<=2048?url.href:'';
+  const receiver=!showWeb&&['6.0.70','6.0.71','6.0.72','6.0.73'].includes(N.version)&&canAPI&&url.href.length<=2048?url.href:'';
   if(url.protocol!=='https:'||!receiver&&(!preferred||!showWeb&&!canAPI)||url.username||url.password)return null;
   const chat=showWeb&&/^\/(?:g\/[^/]+\/)?c\/[\w-]+\/?$/.test(url.pathname);
   return{desk:m.desktopId,key:[base,tab.id,url.origin,url.pathname].join('|'),aiId:tab.id,chat,web:showWeb,canAPI:canAPI&&!!preferred,preferred,receiver};
  }
  function clearLocal(){
-  ++turn;asking=false;replyError='';control.checked=false;timed.checked=false;minutes.value='5';
+  ++turn;asking=false;replyError='';control.checked=false;timed.checked=false;unlimited.checked=false;minutes.value='5';
   secret.value=folder.value=model.value=draftText.value=code.value='';
   provider.value=view?.preferred||'openai';
   log.replaceChildren();$('api-state').textContent='';
@@ -275,18 +280,19 @@ globalThis.createMouseHomeAccess=({N,model:m,selected,layout})=>{
   if(!windows.length)picker.textContent=t('Нет доступных окон','No available windows');
  }
  function clock(){
-  const end=state.expiresAt;
+  const infinite=liveUnlimited();
+  const end=infinite?0:state.expiresAt;
   const left=end?Math.max(0,Math.ceil((end-Date.now())/1000)):0;
   const el=$('clock');
-  el.hidden=!end;
-  el.textContent=end?Math.floor(left/60)+':'+String(left%60).padStart(2,'0'):'';
+  el.hidden=!end&&!infinite;
+  el.textContent=infinite?t('Без лимита','No time limit'):end?Math.floor(left/60)+':'+String(left%60).padStart(2,'0'):'';
   if(end&&!clockTimer&&globalThis.setInterval)clockTimer=setInterval(clock,500);
   if(!end&&clockTimer){clearInterval(clockTimer);clockTimer=null;}
  }
  const isLimit=(field,max)=>Number.isInteger(+field.value)&&+field.value>=1&&+field.value<=max;
- const validTime=()=>!actions||!control.checked||isLimit(minutes,60);
+ const validTime=()=>!actions||!control.checked||noLimit()||isLimit(minutes,60);
  function toolsUI(live){
-  const stop=!!state.expiresAt;
+  const stop=!!(state.expiresAt||liveUnlimited()||liveTalk());
   const showTools=!api&&!!view.aiId&&(!view.web||expanded)&&!handoff;
   $('quick').hidden=!actions||(!showTools&&!stop);
   if(!actions)return;
@@ -296,10 +302,40 @@ globalThis.createMouseHomeAccess=({N,model:m,selected,layout})=>{
   $('mic').hidden=!showTools;
   $('mic').textContent=t('Микрофон…','Microphone…');
   $('stop').hidden=!stop;$('stop').textContent=t('Стоп','Stop');
+  $('unlimited-label').textContent=t('Без ограничения времени','No time limit');
+  $('unlimited-choice').hidden=live||!control.checked||!chatSession();
+  unlimited.disabled=$('unlimited-choice').hidden||!!busy;
+  $('minutes-choice').hidden=minutes.hidden=noLimit();
+  minutes.disabled=live||!!busy||noLimit();
   $('duration').textContent=t('Время управления, мин (1–60)','Control time, min (1–60)');
   $('routine').textContent=t('Прокрутка и навигация без повторных вопросов','Scroll and navigate without repeated prompts');
   $('lease').hidden=live||!control.checked;
   clock();
+ }
+ // Show the actual peer in the existing header. Never turn a title from a
+ // page or a reason for stopping into HTML, a link or a control.
+ function compactStatus(){
+  const clean=value=>typeof value==='string'?value.replace(/[\p{Cc}\p{Cf}]/gu,' ').trim().slice(0,180):'';
+  const talk=liveTalk();
+  if(!talk){
+   const notice=chatSession()&&state.phase==='off'&&!expanded&&clean(state.notice);
+   if(notice){
+    $('status').textContent=notice;
+    toggle.title=notice+' · '+toggle.title;
+   }
+   return;
+  }
+  const site=clean(talk.site);
+  const peer=providers.get(origins.get('https://'+site.toLowerCase()))||site||t('Собеседник','Peer');
+  const turn=talk.turn==='source'?t('Отвечает ChatGPT','ChatGPT is replying'):
+   talk.turn==='peer'?t('Отвечает собеседник','Peer is replying'):t('Ожидание','Waiting');
+  const sent=Number.isSafeInteger(talk.sent)&&talk.sent>=0?talk.sent:0;
+  $('status').textContent=peer+' ↔ ChatGPT';
+  $('target').textContent=' · '+turn;
+  $('count').hidden=false;
+  $('count').textContent='↑ '+sent;
+  $('count').title=t('Отправлено реплик — ','Messages sent — ')+sent;
+  toggle.title=[$('status').textContent,turn,$('count').title].join(' · ');
  }
  function render(){
   if(!view)return;
@@ -336,6 +372,7 @@ globalThis.createMouseHomeAccess=({N,model:m,selected,layout})=>{
   $('count').textContent=open?fraction:'';
   $('count').title=available;
   toggle.title=open?[label,target,available].filter(Boolean).join(' · '):label;
+  compactStatus();
   toggle.setAttribute('aria-label',toggle.title);
   switcher.setAttribute('aria-label',title);switcher.checked=live;
   switcher.disabled=!showHead||!live&&!validTime()||busy==='disable'||(!live&&(!view.chat||!!busy||scope==='selected'&&!chosen.size));
@@ -351,9 +388,13 @@ globalThis.createMouseHomeAccess=({N,model:m,selected,layout})=>{
   $('control-note').hidden=!live&&!control.checked;
   $('control-note').textContent=actions&&control.checked?[
     !validTime()?t('Введите от 1 до 60 минут.','Enter 1 to 60 minutes.'):
+     noLimit()?t('До закрытия чата или остановки. ','Until you close the chat or stop. '):
      (live&&state.expiresAt? t('Команд за сеанс — ','Commands this session — ')+(state.actions||0)+'. ':t('После подключения — ','Once connected — ')+minutes.value+t(' мин. ',' min. ')),
-    timed.checked?t('Без запроса — прокрутка, назад, вперёд, обновление, показ окна и смена комнаты. ','Without asking — scrolling, history, reload, focusing windows and switching rooms. '):t('Перед каждым действием Mouse спросит разрешение. ','Mouse asks before each action. '),
-    t('Ввод, отправка, ссылки, поиск, загрузка, копирование, штрихи и закрытие окна — только после вашего согласия.','Typing, sending, links, search, downloads, copying, strokes and closing a window need approval.')
+    chatSession()?t('По запросу два ИИ могут поговорить. После одного подтверждения Mouse по очереди отправляет новые ответы в оба чата от вашего имени. ','On request, two AIs can talk. After one approval Mouse sends new replies to the two chats in turn on your behalf. '):'',
+    timed.checked?t('Без запроса — прокрутка, назад, вперёд, обновление, показ окна и смена комнаты. ','Without asking — scrolling, history, reload, focusing windows and switching rooms. '):
+     chatSession()?'':t('Перед каждым действием Mouse спросит разрешение. ','Mouse asks before each action. '),
+    chatSession()?t('Для остальных действий Mouse спросит разрешение каждый раз.','Mouse asks before each other action.'):
+     t('Ввод, отправка, ссылки, поиск, загрузка, копирование, штрихи и закрытие окна — только после вашего согласия.','Typing, sending, links, search, downloads, copying, strokes and closing a window need approval.')
    ].join(''):control.checked?
    t('Перед каждым действием Mouse спросит разрешение. Вы сможете отказаться.','Mouse will ask before each action. You can decline.'):t('Только чтение','Read only');
   $('scopes').disabled=locked;$('scopes').hidden=live;
@@ -386,6 +427,11 @@ globalThis.createMouseHomeAccess=({N,model:m,selected,layout})=>{
    t('До отключения, смены беседы или блокировки Mac. При переходе в другую комнату доступ остаётся в выбранных пределах.','Until you disconnect, switch chats or lock your Mac. Switching rooms keeps the original scope.'),
    api?t(' Провайдер может получить до четырёх предыдущих пар вопросов и ответов.',' The provider may receive up to four previous exchanges. '):'',
   ].join(''):'';
+  if(liveTalk()){
+   $('help').textContent=t('Смена комнаты не прервёт разговор. Кнопка «Стоп» завершит его и отключит доступ.','Switching rooms keeps this conversation going. Stop ends the conversation and disconnects access.');
+   $('control-note').textContent=t('Mouse по очереди отправляет новые ответы в эти два чата от вашего имени.','Mouse sends new replies to these two chats in turn on your behalf.');
+   $('disclosure').textContent=t('Доступ к остальным окнам приостановлен.','Access to other windows is paused.');
+  }
   $('error').hidden=!message;$('error').textContent=message;
   setup.hidden=live||!web||state.needsLogin!==true;setup.disabled=!!busy||setup.hidden;
   setup.textContent=t('Войти в коннектор','Sign in to connector');
@@ -402,7 +448,11 @@ globalThis.createMouseHomeAccess=({N,model:m,selected,layout})=>{
     api=false;scope='room';chosen.clear();windows=[];picker.replaceChildren();place();expanded=!view.aiId;
    }
   }else if(active&&typeof next.control==='boolean')control.checked=next.control;
-  if(active&&next.minutes){minutes.value=String(next.minutes);timed.checked=next.mode==='timed';}
+  if(active&&(next.minutes||next.unlimited===true&&chatSession())){
+   unlimited.checked=chatSession()&&next.unlimited===true;
+   if(next.minutes)minutes.value=String(next.minutes);
+   timed.checked=next.mode==='timed';
+  }
   state=next;
   if(started()&&next.scope)scope=next.scope;
   if(started()&&scope==='selected'&&Array.isArray(next.ids))chosen=new Set(next.ids);
@@ -417,6 +467,7 @@ globalThis.createMouseHomeAccess=({N,model:m,selected,layout})=>{
   }
   if(next.phase!==before&&['confirm','waiting'].includes(next.phase)||next.error)expanded=true;
   if(granted()&&before!=='connected'&&before!=='reading')expanded=false;
+  if(chatSession()&&next.phase==='off'&&next.notice&&!next.error)expanded=false;
   message=next.error||'';
   render();
   // A real list query can finish between frames. Give that event one short
@@ -497,8 +548,12 @@ globalThis.createMouseHomeAccess=({N,model:m,selected,layout})=>{
   scope=radio.value;render();if(scope==='selected')void request('state');
  });
  const accessOptions=()=>({scope,locale:m.locale,ids:scope==='selected'?[...chosen]:[],control:control.checked===true,
-  ...(actions&&control.checked?{minutes:+minutes.value,mode:timed.checked?'timed':'each'}:{})});
- control.addEventListener('change',()=>{if(!busy&&!started())render();});
+  ...(actions&&control.checked?{...(noLimit()?{unlimited:true}:{minutes:+minutes.value}),mode:timed.checked?'timed':'each'}:{})});
+ control.addEventListener('change',()=>{
+  if(busy||started())return;
+  if(!control.checked)unlimited.checked=false;
+  render();
+ });
  $('api-open').addEventListener('click',()=>{
   if($('api-open').hidden||busy||api||started()||!view?.canAPI||current()?.key!==view.key)return;
   stopSnapshot();clearLocal();api=true;expanded=true;message='';scope='room';chosen.clear();windows=[];picker.replaceChildren();
@@ -557,6 +612,7 @@ globalThis.createMouseHomeAccess=({N,model:m,selected,layout})=>{
  });
  if(actions){
   minutes.addEventListener('input',render);timed.addEventListener('change',render);
+  unlimited.addEventListener('change',()=>{if(!unlimited.disabled)render();});
   $('mic').addEventListener('click',()=>void N.homeAccess('microphone',{}).catch(()=>{}));
   $('rights').addEventListener('click',async()=>{
    if(busy||!view?.chat||$('rights').hidden)return;

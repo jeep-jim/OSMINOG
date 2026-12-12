@@ -376,3 +376,128 @@ test('fallback for a provider without the connector has no peer or preselected w
  assert.equal(f.$('inspect').disabled,true);assert.equal(f.$('source').value,'');
  assert.deepEqual(f.calls.map(x=>x.action),['draft-list']);
 });
+
+async function homeControl73(){
+ const f=fixture({version:'6.0.73',api:true,configured:true});
+ await flush();f.$('toggle').dispatch('click');await flush();
+ assert.equal(f.$('unlimited-choice').hidden,true);
+ assert.equal(f.$('unlimited').checked,false);
+ f.$('control').checked=true;f.$('control').dispatch('change');
+ return f;
+}
+test('73 only an explicit control grant can remove the time limit. Minutes and navigation remain independent',async()=>{
+ const f=await homeControl73(),$=f.$;
+ assert.equal($('unlimited-choice').hidden,false);
+ assert.equal($('unlimited').getAttribute('role'),'switch');
+ assert.equal($('unlimited').disabled,false);
+ assert.equal($('unlimited-label').textContent,'Без ограничения времени');
+ assert.equal($('minutes').hidden,false);assert.equal($('minutes').value,'5');
+ $('minutes').value='0';$('minutes').dispatch('input');assert.equal($('switch').disabled,true);
+ $('unlimited').checked=true;$('unlimited').dispatch('change');
+ assert.equal($('minutes-choice').hidden,true);assert.equal($('minutes').hidden,true);
+ assert.equal($('minutes').disabled,true);assert.equal($('switch').disabled,false);
+ assert.equal($('timed').checked,false);
+ assert.match($('control-note').textContent,/закрытия чата/);
+ assert.match($('control-note').textContent,/одного подтверждения/);
+ assert.match($('control-note').textContent,/от вашего имени/);
+ assert.doesNotMatch($('control-note').textContent,/0 мин/);
+ $('unlimited').checked=false;$('unlimited').dispatch('change');
+ assert.equal($('minutes-choice').hidden,false);assert.equal($('switch').disabled,true);
+ $('unlimited').checked=true;$('unlimited').dispatch('change');
+ $('control').checked=false;$('control').dispatch('change');
+ assert.equal($('unlimited').checked,false);assert.equal($('unlimited-choice').hidden,true);
+ $('control').checked=true;$('control').dispatch('change');
+ $('minutes').value='8';$('minutes').dispatch('input');
+ f.toggle();await flush();
+ assert.deepEqual(f.calls.at(-1),{action:'enable',args:{aiId:'chat',scope:'room',ids:[],locale:'ru',control:true,minutes:8,mode:'each'}});
+});
+test('73 unlimited pairing and a live exchange follow the same panel. Stop revokes the grant and resets controls',async()=>{
+ const f=await homeControl73(),$=f.$;
+ f.model.state.followPanel=true;
+ $('unlimited').checked=true;$('unlimited').dispatch('change');$('timed').checked=true;$('timed').dispatch('change');
+ f.toggle();await flush();
+ assert.deepEqual(f.calls.at(-1),{action:'enable',args:{aiId:'chat',scope:'room',ids:[],locale:'ru',control:true,unlimited:true,mode:'timed'}});
+ assert.equal($('stop').hidden,true);assert.equal($('unlimited').disabled,true);
+ const grant={aiId:'chat',control:true,mode:'timed',unlimited:true,expiresAt:0,scope:'room',room:'Моя комната',roomId:'desk-1',count:2,total:4};
+ f.hooks.changed({...grant,phase:'confirm'});
+ $('code').value='123';$('code').dispatch('input');
+ f.model.desktopId='desk-2';f.ui.sync();
+ assert.equal($('code').value,'123');assert.equal($('stop').hidden,true);
+ f.hooks.changed({...grant,phase:'connected'});
+ assert.equal($('options').hidden,true);assert.equal($('quick').hidden,false);
+ assert.equal($('clock').textContent,'Без лимита');assert.equal($('clock').hidden,false);
+ assert.equal($('count').textContent,'2 из 4');
+ assert.equal($('stop').hidden,false);assert.equal($('rights').hidden,true);
+ for(const [turn,label] of [['waiting',/Ожидание/],['peer',/собеседник/],['source',/Отвечает ChatGPT/]]){
+  f.hooks.changed({...grant,phase:'reading',talk:{site:'chat.deepseek.com',turn,sent:4}});
+  assert.match($('status').textContent,/DeepSeek/);
+  assert.match($('target').textContent,label);
+  assert.equal($('count').textContent,'↑ 4');
+  assert.match($('toggle').getAttribute('aria-label'),/Отправлено реплик — 4/);
+  assert.match($('disclosure').textContent,/приостановлен/);
+  assert.match($('help').textContent,/не прервёт разговор/);
+  assert.doesNotMatch($('toggle').title,/Доступно окон/);
+  assert.equal($('stop').hidden,false);assert.equal($('clock').textContent,'Без лимита');
+ }
+ f.model.desktopId='desk-3';f.ui.sync();
+ assert.equal(f.calls.some(c=>c.action==='disable'),false);
+ assert.equal($('switch').checked,true);assert.match($('status').textContent,/DeepSeek/);
+ assert.equal($('count').textContent,'↑ 4');
+ f.model.locale='en';f.hooks.locale();assert.equal($('clock').textContent,'No time limit');
+ assert.equal($('stop').textContent,'Stop');
+ $('stop').dispatch('click');await flush();
+ assert.deepEqual(f.calls.at(-1),{action:'disable',args:{aiId:'chat'}});
+ for(const key of ['control','unlimited','timed','switch'])assert.equal($(key).checked,false);
+ assert.equal($('minutes').value,'5');assert.equal($('clock').hidden,true);assert.equal($('stop').hidden,true);
+ f.toggle();await flush();assert.equal(f.calls.at(-1).args.control,false);assert.equal('unlimited' in f.calls.at(-1).args,false);
+});
+test('73 timed conversations keep their deadline. Peer labels and stop notices are plain text in a compact header',async()=>{
+ const f=await homeControl73(),$=f.$;
+ const event={phase:'connected',aiId:'chat',control:true,minutes:5,mode:'each',expiresAt:Date.now()+300000,total:3,count:1};
+ f.hooks.changed({...event,talk:{site:'<img src="x">',sent:0,turn:'waiting'}});
+ assert.equal($('status').querySelector('img'),null);assert.match($('status').textContent,/<img/);
+ assert.match($('clock').textContent,/^[45]:\d{2}$/);assert.equal($('stop').hidden,false);
+ f.hooks.changed(event);assert.equal($('count').textContent,'1 из 3');assert.doesNotMatch($('status').textContent,/<img/);
+ $('toggle').dispatch('click');assert.equal($('options').hidden,false);
+ f.hooks.changed({phase:'off',aiId:'chat',notice:'Чат закрыт <script>test</script>'});
+ assert.equal($('options').hidden,true);assert.equal($('quick').hidden,true);
+ assert.equal($('status').querySelector('script'),null);assert.match($('status').textContent,/Чат закрыт/);
+ assert.match($('toggle').title,/Чат закрыт/);
+ assert.equal($('switch').checked,false);assert.equal($('clock').hidden,true);
+ $('toggle').dispatch('click');await flush();
+ assert.equal($('status').textContent,'Показать мой Дом ИИ');
+});
+test('73 switching chat or closing the panel clears an unlimited session even with room following enabled',async()=>{
+ for(const replace of [f=>{f.tab.url='https://chatgpt.com/c/other';},f=>{f.model.aiOpen=false;}]){
+  const f=await homeControl73(),$=f.$;
+  f.model.state.followPanel=true;
+  $('unlimited').checked=true;$('unlimited').dispatch('change');
+  f.toggle();await flush();assert.equal(f.calls.at(-1).args.mode,'each');
+  f.hooks.changed({phase:'connected',aiId:'chat',unlimited:true,control:true,expiresAt:0,mode:'each'});
+  replace(f);f.ui.sync();await flush();
+  assert.equal(f.calls.filter(c=>c.action==='disable').length,1);
+  assert.equal($('unlimited').checked,false);
+  f.model.aiOpen=true;f.ui.sync();await flush();
+  assert.equal($('control').checked,false);assert.equal($('switch').checked,false);
+  assert.equal($('clock').hidden,true);
+ }
+});
+test('73 API, draft handoff, read only and older shells never send an unlimited request',async()=>{
+ const f=apiFixture({version:'6.0.73'}),$=f.$;
+ $('api-open').dispatch('click');$('control').checked=true;$('control').dispatch('change');
+ assert.equal($('unlimited-choice').hidden,true);assert.equal($('unlimited').disabled,true);
+ $('unlimited').checked=true;
+ $('api-key').value='synthetic-fixture';$('api-key').dispatch('input');$('api-connect').dispatch('click');await flush();
+ assert.equal(f.calls.at(-1).action,'enableAPI');assert.equal(f.calls.at(-1).args.minutes,5);
+ assert.equal('unlimited' in f.calls.at(-1).args,false);
+ const g=fixture({version:'6.0.73',api:true,configured:true,url:'https://chat.deepseek.com/a/chat/s/fixture'});
+ await flush();g.$('unlimited').checked=true;g.$('snapshot-toggle').dispatch('click');await flush();
+ assert.equal(g.calls.at(-1).action,'draft-list');assert.equal('unlimited' in g.calls.at(-1).args,false);
+ for(const version of ['6.0.71','6.0.72','6.0.73']){
+  const other=fixture({version,api:true,configured:true});await flush();
+  other.$('control').checked=version!=='6.0.73';other.$('control').dispatch('change');
+  assert.equal(other.$('unlimited-choice').hidden,true);
+  other.$('unlimited').checked=true;other.toggle();await flush();
+  assert.equal('unlimited' in other.calls.at(-1).args,false);
+ }
+});

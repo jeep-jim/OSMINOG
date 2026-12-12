@@ -15,3 +15,18 @@ test('read-only or manual session grants no automatic actions, invalid durations
     const s=createSession({control});s.start();assert.equal(s.allows('scroll'),false);s.stop();assert.equal(s.valid(),false);
   }
 });
+
+test('unlimited is explicit, nonpersistent, has no time cutoff, and never grants ordinary send',()=>{
+ let wall=7777,steadyTime=813;
+ const opts={minutes:undefined,control:true,mode:'timed',unlimited:true,now:()=>wall,steady:()=>steadyTime};
+ const s=createSession(opts);
+ assert.equal(s.allows('scroll'),false);
+ s.start();wall+=365*86400000;steadyTime+=365*86400000;
+ assert.equal(s.deadline(),Infinity);assert.equal(s.valid(),true);
+ assert.equal(s.allows('scroll'),true);
+ for(const act of ['send','type','talk','click','draw','download','copy'])assert.equal(s.allows(act),false);
+ assert.deepEqual(JSON.parse(JSON.stringify(s.state())),{unlimited:true,expiresAt:0,mode:'timed',actions:0});
+ s.stop();s.start();assert.equal(s.valid(),false);assert.equal(s.allows('scroll'),false);
+ for(const extra of [{minutes:1},{control:false},{unlimited:1},{unlimited:'true'}])assert.throws(()=>createSession({...opts,...extra}));
+ const next=createSession({control:true});next.start();assert.ok(Number.isFinite(next.deadline()));
+});

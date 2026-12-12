@@ -92,3 +92,132 @@ test('Chromium isolated chat editors use a labelled send or exactly one Enter an
   await page.close();
  }
 });
+
+test('session exchange gates each newly stabilised reply and does not return a late replacement',async()=>{
+ const {unsafe}=require('./mouse-home-dialogue.cjs');
+ for(const s of ['Дом', 'Подключить Mouse', 'Промахи в 12 окнах?', 'Да! 😎'])assert.equal(unsafe(s),false);
+ for(const s of ['Код подключения Mouse — 123456', 'пароль: abc', 'token=abcdefg', 'secret=x'])assert.equal(unsafe(s),true);
+ const options={until:Infinity,sessionId:'session',valid:()=>true,text:'Тема',sleep};
+ for(const scenario of ['real','late','interrupt','long','secret','input']){
+  let sent=0,polls=0,finished=0;
+  const run=async(_peer,op,data)=>{
+   if(op==='prepare')return true;
+   if(op==='send'){sent++;return true;}
+   assert.equal(op,'poll');
+   const state={echo:true,busy:++polls<10,reply:polls<10?'partial':'finished'};
+   if(scenario==='interrupt')state.interrupted=true;
+   if(scenario==='long')state.reply='x'.repeat(1601);
+   if(scenario==='secret')state.reply='Код подключения Mouse — 654321';
+   if(data.commit!==undefined){
+    finished++;assert.equal(data.commit,'finished');
+    if(scenario==='late')state.reply='different';
+   }
+   return state;
+  };
+  const result=await exchange({...options,text:scenario==='input'?'token=abc':options.text,run});
+  assert.equal(sent,scenario==='input'?0:1);
+  assert.equal(finished,['real','late'].includes(scenario)?1:0);
+  assert.deepEqual(result,scenario==='real'?{answer:'finished'}:['late','interrupt'].includes(scenario)?'changed':'unsafe');
+ }
+});
+
+test('unlimited exchanges wait through long live generations and fail closed on dropped echoes',async()=>{
+ for(const mode of ['stream','missing','lost','abort','idle']){
+  let polls=0,valid=true;
+  const result=await exchange({sessionId:'active',until:Infinity,valid:()=>valid,text:'Mouse',sleep,
+   run:async(_,op)=>{
+    if(op!=='poll')return true;
+    ++polls;
+    if(polls>500)valid=false;
+    if(mode==='missing'||mode==='lost'&&polls>260)return {echo:false};
+    if(mode==='abort'&&polls>260)valid=false;
+    if(mode==='idle')return {echo:true,busy:false};
+    return {echo:true,busy:polls<300,reply:'final'};
+   }});
+  assert.deepEqual(result,({stream:{answer:'final'},missing:'uncertain',lost:'uncertain',abort:'changed',idle:'timeout'})[mode]);
+ }
+});
+
+test('Chromium exchanges fresh messages between two mocked AI editors, detects out-of-band changes and releases both',
+ {skip:!process.env.PLAYWRIGHT_EXECUTABLE},async t=>{
+ const {chromium}=require(process.env.PLAYWRIGHT_MODULE||'playwright');
+ const host=await chromium.launch({executablePath:process.env.PLAYWRIGHT_EXECUTABLE,headless:true});
+ t.after(()=>host.close());
+ const options={until:Infinity,sessionId:'test-pair'};
+ const peers=[];
+ for(const deep of [true,false]){
+  const page=await host.newPage();
+  const url=deep?'https://chat.deepseek.com/a/chat/s/fixture':'https://chatgpt.com/c/fixture';
+  const html='<main><p data-message-author-role="assistant">Old <span class="ds-file-card">Previous upload</span></p></main>'+
+      '<button data-testid="attachment-button">Attach</button>'+
+      (deep?'<textarea id="chat-input"></textarea>':
+       '<div id="prompt-textarea" contenteditable="true"><p><br></p></div><button data-testid="send-button">Send</button>');
+  await page.route('**/*',route=>route.fulfill({contentType:'text/html',body:html}));
+  await page.goto(url);
+  await page.evaluate(deep=>{
+   const input=document.querySelector(deep?'textarea':'#prompt-textarea');
+   window.sent=[];
+   const submit=()=>{
+    const line=deep?input.value:input.innerText.trim();
+    window.sent.push(line);
+    const list=document.querySelector('main');
+    const user=document.createElement('div'),bot=document.createElement('div');
+    if(deep){
+     user.className=bot.className='ds-message';
+     bot.innerHTML='<aside class="ds-think-content"><div class="ds-markdown">thinking</div></aside><div class="ds-markdown"></div>';
+    }else{
+     user.dataset.messageAuthorRole='user';
+     bot.dataset.messageAuthorRole='assistant';
+     bot.innerHTML='<div class="markdown"></div>';
+    }
+    user.textContent=line;
+    const body=bot.lastElementChild;
+    const strong=document.createElement('strong');strong.textContent=deep?'DS':'GPT';
+    body.append(strong,document.createTextNode('('+line+')'));
+    body.insertAdjacentHTML('beforeend','<button>Copy</button><span aria-hidden="true">Skip</span><span style="opacity:0">Hidden</span>');
+    list.append(user,bot);
+    if(deep)input.value='';else input.innerHTML='<p><br></p>';
+   };
+   if(deep)input.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();submit();}});
+   else document.querySelector('[data-testid=send-button]').onclick=submit;
+  },deep);
+  const cdp=await page.context().newCDPSession(page);
+  const {frameTree}=await cdp.send('Page.getFrameTree');
+  const {executionContextId}=await cdp.send('Page.createIsolatedWorld',{frameId:frameTree.frame.id,worldName:'mouse-dialogue-test'});
+  const wc={executeJavaScriptInIsolatedWorld:async(_,[{code}])=>{
+   const r=await cdp.send('Runtime.evaluate',{expression:code,contextId:executionContextId,returnByValue:true});
+   return r.result.value;
+  }};
+  const peer={wc,url,page};
+  await page.evaluate(()=>document.querySelector('main').insertAdjacentHTML('beforeend','<button data-testid="stop-button">Stop</button>'));
+  assert.equal(await execute(peer,'ready',options),'busy');
+  await page.evaluate(()=>document.querySelector('[data-testid=stop-button]').remove());
+  await page.evaluate(()=>document.querySelector('main').insertAdjacentHTML('beforeend','<span class="ds-file-card">Upload</span>'));
+  assert.equal(await execute(peer,'ready',options),false);
+  await page.evaluate(()=>document.querySelector('main > .ds-file-card').remove());
+  assert.equal(await execute(peer,'ready',options),true);
+  assert.equal(await execute(peer,'ready',{...options,sessionId:'different'}),false);
+  peers.push(peer);
+ }
+ const first='Mouse '+require('node:crypto').randomBytes(4).toString('hex');
+ let text=first;
+ for(const i of [0,1,0]){
+  const peer=peers[i];
+  assert.equal(await execute(peer,'check',options),true);
+  const result=await exchange({...options,peer,text,valid:()=>true,sleep});
+  assert.deepEqual(result,{answer:(i?'GPT':'DS')+'('+text+')'});
+  text=result.answer;
+ }
+ assert.deepEqual(await peers[0].page.evaluate(()=>window.sent),[first,'GPT(DS('+first+'))']);
+ assert.deepEqual(await peers[1].page.evaluate(()=>window.sent),['DS('+first+')']);
+ await peers[0].page.evaluate(()=>document.querySelector('main').insertAdjacentHTML('beforeend','<div class="ds-message">Interruption</div>'));
+ await peers[1].page.evaluate(()=>document.querySelector('#prompt-textarea').textContent='User draft');
+ for(const peer of peers){
+  assert.equal(await execute(peer,'check',options),false);
+  assert.equal(await exchange({...options,peer,text,valid:()=>true,sleep}),'editor');
+  assert.equal(await execute(peer,'release',{...options,sessionId:'different'}),false);
+  assert.equal(await execute(peer,'release',options),true);
+  assert.equal(await execute(peer,'check',options),false);
+ }
+ assert.equal(await peers[1].page.evaluate(()=>document.querySelector('#prompt-textarea').textContent),'User draft');
+});

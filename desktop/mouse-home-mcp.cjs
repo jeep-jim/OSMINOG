@@ -48,7 +48,7 @@ function grant({browser, options, valid, emit, now=Date.now, live=false, direct=
   // While the switch is on, the shell can update numbers without reading a
   // single text node. The transport still gets data only on a paired request.
   function refresh(){
-    if(!live||!usable())return;
+    if(!live||!usable()||extras?.talking?.())return;
     const before=count, size=total;
     snapshot();
     if(count!==before||total!==size)emit();
@@ -67,6 +67,9 @@ function grant({browser, options, valid, emit, now=Date.now, live=false, direct=
   async function run(job,signal) {
     const {name,args={},binding:caller}=job;
     if(!usable()||typeof caller!=='string'||!/^[A-Za-z0-9+/]{43}=$/.test(caller))return denied();
+    // During a native conversation only the two bound chat editors participate.
+    // Quoted model output must never be able to inspect or control Home.
+    if(extras?.talking?.())return failure('Идёт разговор двух ИИ. Другие запросы к Дому приостановлены.');
     if(name==='connect_mouse'&&!direct){
       if(phase==='waiting'){
         binding=caller;code=codes();update('confirm');

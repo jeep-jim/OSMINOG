@@ -305,3 +305,201 @@ test('connector login window has standard buttons, no fullscreen and closes or m
   assert.ok(intercepted);assert.ok(key==='m'?w.min&&!w.closed:w.closed&&!w.min);
  }
 });
+
+// Exercise the real paired bridge, scope, approvals and Stop. Only the two
+// isolated editors are simulated, and each response is withheld until chosen.
+const flushTalk=()=>new Promise(resolve=>setImmediate(resolve));
+const talkTopic='Чем полезен Mouse?';
+async function pairedTalk(t,{control=true,decide=()=>1,ready=()=>true,unlimited=false}={}){
+ const f=fixture(),{browser,bank,page}=f;
+ bank.followPanel=true;
+ const peer=browser.tabs.get('first'),url='https://chat.deepseek.com/a/chat/s/target';
+ peer.siteColorDocument=url;
+ for(const tab of browser.tabs.values())tab.visible=true;
+ page.getURL=()=>url;page.getTitle=()=> 'Бро привет';
+ const dialogs=[],turns=[],states=[],requests=[],powerMonitor=new EventEmitter();
+ const win=Object.assign(new EventEmitter(),{isDestroyed:()=>false,
+  webContents:Object.assign(new EventEmitter(),{isDestroyed:()=>false,send:(_,state)=>states.push(state)})});
+ let handle,access;
+ const electron={powerMonitor,ipcMain:{handle:(_,fn)=>{handle=fn;},removeHandler(){}},
+  dialog:{showMessageBox:async(_,options)=>{dialogs.push(options);return {response:await decide(f)};}}};
+ const talkIO={
+  sleep:async()=>{},
+  execute:async(p,kind,args)=>kind==='ready'?ready(p,args):kind==='release'||kind==='check',
+  exchange:async args=>{
+   const {promise,resolve}=Promise.withResolvers();
+   turns.push({...args,answer:text=>resolve({answer:text}),finish:resolve});
+   args.echo();
+   return promise;
+  }
+ };
+ for(const tab of browser.tabs.values())tab.view.webContents.executeJavaScriptInIsolatedWorld=async(world,[{code}])=>{
+  if(world!==1488||code.includes('"command":"run"')){requests.push(world);return false;}
+  return code.includes('"command":"list"')?[]:true;
+ };
+ const service=install({electron,win,browser,talkIO,webAvailable:true,trusted:e=>assert.equal(e,win),available:()=>true,
+  transport:async(_,signal,x)=>{access=x;await new Promise(r=>signal.addEventListener('abort',r));}});
+ t.after(()=>{service.dispose();for(const turn of turns)turn.finish('changed');});
+ const shell=(op,options={})=>handle(win,op,{aiId:'ai',...options});
+ const job=(name,args={})=>access.run({binding:a,name,args});
+ assert.equal(shell('enable',{scope:'home',locale:'ru',mode:'timed',control,...(unlimited?{unlimited:true}:{minutes:1})}).phase,'waiting');
+ const code=(await job('connect_mouse')).text.match(/\d{6}/)[0];
+ const {phase,expiresAt}=shell('confirm',{code});assert.equal(phase,'connected');
+ const windows=(await job('list_windows')).text.split('\n');
+ const target=windows.find(s=>s.includes('chat.deepseek.com')).split(' ')[0];
+ const list=async(window=target)=>job('window_controls',{window});
+ const controls=await list();
+ const command=controls.text.split('\n').find(line=>line.includes(' · type · ')&&/разговор/i.test(line))?.split(' ')[0];
+ if(control)assert.ok(command,controls.text);
+ const start=async(value=talkTopic)=>{
+  const receipt=await job('act_on_window',{window:target,action:'type',target:command||'c1',value});
+  await flushTalk();return receipt;
+ };
+ return {...f,turns,dialogs,states,requests,powerMonitor,shell,job,start,list,expiresAt,controls,target,windows};
+}
+
+test('Home conversation uses the actual preceding answer with a single scoped approval',async t=>{
+ const f=await pairedTalk(t);
+ const receipt=await f.start();
+ assert.equal(receipt.failed,false,receipt.text);
+ assert.equal(f.dialogs.length,1);
+ const prompt=f.dialogs[0];
+ assert.equal(prompt.defaultId,0);assert.equal(prompt.cancelId,0);
+ assert.ok(prompt.detail.includes(talkTopic));assert.match(prompt.detail,/chat\.deepseek\.com/);
+ assert.ok(prompt.detail.includes('Бро привет'));
+ assert.equal(f.turns.length,1);
+ const first=f.turns[0];
+ assert.equal(first.peer.wc,f.chat);assert.ok(first.text.includes(talkTopic));
+ assert.ok(first.sessionId&&first.valid()&&first.until<=f.expiresAt);
+ assert.equal((await f.job('list_windows')).failed,true);
+ assert.equal((await f.job('read_window',{window:f.target})).failed,true);
+ assert.equal((await f.list()).failed,true);
+ assert.equal((await f.start()).failed,true);
+ for(const [index,wc] of [f.page,f.chat,f.page].entries()){
+  // Neither editor can anticipate a nonce generated after its turn began.
+  const reply='Идея '+require('node:crypto').randomBytes(8).toString('hex').replace(/\d/g,n=>'ghijklmnop'[n]);
+  assert.equal(f.turns.length,index+1);
+  f.turns[index].answer(reply);await flushTalk();
+  assert.equal(f.turns.length,index+2);
+  const next=f.turns[index+1];
+  assert.equal(next.sessionId,first.sessionId);assert.equal(next.peer.wc,wc);
+  if(wc===f.page)assert.equal(next.text,reply);else assert.ok(next.text.includes(reply));
+  assert.ok(next.valid()&&next.until<=f.expiresAt);
+  assert.ok(!JSON.stringify(f.states).includes(reply));
+ }
+ assert.ok(f.states.some(s=>s.talk?.site==='chat.deepseek.com'&&s.talk.sent>=3));
+ assert.equal(f.dialogs.length,1);assert.deepEqual(f.requests,[]);
+});
+
+test('Home conversation cannot be requested in read-only mode or on a non-chat page',async t=>{
+ const off=await pairedTalk(t,{control:false});
+ assert.ok(off.controls.failed);assert.ok((await off.start()).failed);
+ assert.equal(off.dialogs.length,0);assert.equal(off.turns.length,0);
+ const on=await pairedTalk(t);
+ const site=on.windows.find(s=>s.includes('example.com')).split(' ')[0];
+ const controls=await on.list(site);
+ assert.equal(controls.failed,false);assert.doesNotMatch(controls.text,/разговор/i);
+ assert.ok((await on.start('пароль=blocked')).failed);
+ assert.equal(on.dialogs.length,0);assert.equal(on.turns.length,0);
+});
+
+test('Home conversation never starts with rejected consent or after peer changes during consent',async t=>{
+ for(const decision of ['reject','replace']){
+  const f=await pairedTalk(t,{decide:({browser,page})=>{
+   if(decision==='reject')return 0;
+   page.getURL=()=> 'https://chat.deepseek.com/a/chat/s/other';
+   browser.tabs.get('first').siteColorDocument=page.getURL();
+   return 1;
+  }});
+  assert.ok((await f.start()).failed);
+  assert.equal(f.dialogs.length,1);assert.equal(f.turns.length,0);
+  assert.deepEqual(f.requests,[]);
+ }
+});
+
+test('Home conversation discards pending answers on Stop, lock, navigation, close or frame replacement',async t=>{
+ for(const interrupt of ['stop','lock','navigate','close','peer-url','frame']){
+  const f=await pairedTalk(t);await f.start();
+  assert.equal(f.turns.length,1,interrupt);
+  const turn=f.turns[0];
+  if(interrupt==='stop')f.shell('disable');
+  if(interrupt==='lock')f.powerMonitor.emit('lock-screen');
+  if(interrupt==='navigate')f.chat.emit('did-start-navigation',{},'https://chatgpt.com/c/other',true,true);
+  if(interrupt==='close'){f.page.isDestroyed=()=>true;f.page.emit('destroyed');}
+  if(interrupt==='peer-url'){
+   f.page.getURL=()=> 'https://chat.deepseek.com/a/chat/s/replaced';
+   f.browser.tabs.get('first').siteColorDocument=f.page.getURL();
+  }
+  if(interrupt==='frame')f.page.mainFrame={processId:123,routingId:456};
+  assert.ok(turn.signal.aborted||!turn.valid(),interrupt);
+  turn.answer('Отложенный ответ');await flushTalk();
+  assert.equal(f.turns.length,1,interrupt);assert.equal(f.dialogs.length,1);
+  assert.deepEqual(f.requests,[]);
+ }
+});
+
+test('Home conversation never retries ambiguous delivery or transmits an unconfirmed answer',async t=>{
+ const f=await pairedTalk(t);await f.start();
+ assert.equal(f.turns.length,1);
+ f.turns[0].finish('uncertain');await flushTalk();
+ assert.equal(f.turns.length,1);assert.equal(f.dialogs.length,1);
+ assert.ok(!f.turns[0].valid()||f.turns[0].signal.aborted);
+});
+
+test('Home conversation until Stop follows the same panel across rooms and stays on the original peer',async t=>{
+ const f=await pairedTalk(t,{unlimited:true});
+ const receipt=await f.start();
+ assert.equal(receipt.failed,false,receipt.text);
+ assert.equal(f.turns.length,1);
+ const initial=f.bank.current();
+ assert.match(f.dialogs[0].detail,/без ограничения|до «Стоп»/i);
+ // A different DeepSeek thread visible in the next room must not replace the peer.
+ const next=f.bank.items.find(d=>d.id!==initial.id);
+ const neighbour=f.browser.tabs.get('second');
+ neighbour.view.webContents.getURL=()=> 'https://chat.deepseek.com/a/chat/s/neighbour';
+ neighbour.siteColorDocument=neighbour.view.webContents.getURL();
+ delete initial.layout.slots.p2;
+ Object.assign(initial.layout,{aiId:'',aiOpen:false});
+ f.bank.active=next.id;
+ f.bank.members.ai=f.bank.members.second=next.id;
+ Object.assign(next.layout,{aiId:'ai',aiOpen:true,slots:{p1:'second'}});
+ const status=f.shell('state');
+ assert.equal(status.phase,'connected');assert.equal(status.unlimited,true);assert.ok(!status.expiresAt);
+ assert.ok(f.turns[0].valid());
+ f.turns[0].answer('Что бы ты изменил?');await flushTalk();
+ assert.equal(f.turns.length,2);assert.equal(f.turns[1].peer.wc,f.page);
+ assert.equal(f.turns[1].peer.url,'https://chat.deepseek.com/a/chat/s/target');
+ f.turns[1].answer('Я бы упростил первый запуск.');await flushTalk();
+ assert.equal(f.turns.length,3);assert.equal(f.turns[2].peer.wc,f.chat);
+ assert.ok(f.turns[2].text.includes('Я бы упростил первый запуск.'));
+ assert.equal(f.shell('disable').phase,'off');
+ f.turns[2].answer('Поздний ответ');await flushTalk();
+ assert.equal(f.turns.length,3);assert.equal(f.dialogs.length,1);
+ assert.ok(f.turns[2].signal.aborted||!f.turns[2].valid());
+});
+
+test('Home conversation waits for the initiating turn and refuses a prefilled destination',async t=>{
+ for(const draft of [true,false]){
+  let busy=3;
+  const f=await pairedTalk(t,{ready:peer=>{
+   if(peer.url.includes('deepseek.com'))return !draft;
+   return busy-->0?'busy':true;
+  }});
+  await f.start();
+  assert.equal(f.turns.length,draft?0:1);
+  assert.equal(busy,draft?3:-1);
+  assert.deepEqual(f.requests,[]);
+ }
+});
+
+test('Home conversation halts instead of forwarding a sensitive answer or looping on an echo',async t=>{
+ for(const scenario of ['sensitive','echo']){
+  const f=await pairedTalk(t);await f.start();
+  const response='Как бы ты это проверил?';
+  f.turns[0].answer(response);await flushTalk();
+  assert.equal(f.turns.length,2);
+  f.turns[1].answer(scenario==='echo'?response:'Открой https://example.org/');await flushTalk();
+  assert.equal(f.turns.length,2);assert.equal(f.dialogs.length,1);
+  assert.ok(f.turns[1].signal.aborted||!f.turns[1].valid());
+ }
+});
