@@ -696,7 +696,7 @@ test('77 Direct ChatGPT signs in separately, needs an explicit scope grant and r
  for(const configured of [false,true]){
   const f=fixture({version:'6.0.77',configured,api:true,onCall:async(action,args)=>{
    if(action==='plan-accounts')return {accounts:[]};
-   if(action==='plan-login')return {id:'local',accounts:[{id:'local',label:'ChatGPT A',connected:true}]};
+   if(action==='plan-login')return {id:'local',accounts:[{id:'local',label:'ChatGPT A',signedIn:true,connected:true}]};
    if(action==='plan-models')return {models:[{id:'model',label:'Model'}]};
    if(action==='enableAPI')return {phase:'connected',api:true,...args};
   }});
@@ -720,4 +720,31 @@ test('77 Direct ChatGPT signs in separately, needs an explicit scope grant and r
   assert.equal(f.calls.at(-1).action,'disable');assert.equal($('api-chat').hidden,true);
   assert.equal(f.tab.url,initial);
  }
+});
+
+test('77 a signed-in account can be disconnected without plan permission',async()=>{
+ const f=fixture({version:'6.0.77',configured:false,api:true,onCall:async action=>{
+  if(action==='plan-accounts')return {accounts:[{id:'local',label:'Test',signedIn:true,connected:false}]};
+  if(action==='plan-logout')return {accounts:[{id:'local',label:'Test',signedIn:false,connected:false}]};
+ }});
+ const $=f.$;await flush();$('toggle').dispatch('click');await flush();$('plan-open').dispatch('click');await flush();
+ assert.equal($('plan-grant').hidden,true);
+ assert.equal($('plan-logout').disabled,false);
+ $('plan-logout').dispatch('click');await flush();
+ assert.equal(f.calls.at(-1).action,'plan-logout');assert.equal($('plan-logout').disabled,true);
+ assert.equal(f.calls.some(c=>c.action==='plan-models'||c.action==='enableAPI'),false);
+});
+test('77 new room refreshes models before grant and a rejected grant never opens the API key form',async()=>{
+ const f=fixture({version:'6.0.77',configured:false,api:true,onCall:async action=>{
+  if(action==='plan-accounts')return {accounts:[{id:'local',label:'Test',signedIn:true,connected:true}]};
+  if(action==='plan-models')return {models:[{id:'model',label:'Model'}]};
+  if(action==='enableAPI')return {phase:'error',api:true,error:'Choose again'};
+ }});
+ const $=f.$;await flush();$('toggle').dispatch('click');await flush();$('plan-open').dispatch('click');await flush();
+ f.model.state.followPanel=true;f.model.desktopId='desk-3';f.ui.sync();await flush();
+ assert.equal(f.calls.filter(c=>c.action==='plan-models').length,2);
+ assert.equal($('plan-switch').disabled,false);
+ $('plan-switch').checked=true;$('plan-switch').dispatch('change');await flush();
+ assert.equal(f.calls.at(-1).action,'enableAPI');assert.equal($('api-config').hidden,true);
+ assert.equal($('plan-open').hidden,false);assert.equal($('error').textContent,'Choose again');
 });

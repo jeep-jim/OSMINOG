@@ -33,7 +33,7 @@ function errorOf(e,signal){
 }
 function canUse(r){return r.scopes.includes(permission)&&r.scopes.includes('resource.invoke');}
 function account(r){
-  return {id:r.id,label:r.label,connected:!!(canUse(r)&&r.access_token&&
+  return {id:r.id,label:r.label,signedIn:!!(r.id_token||r.access_token||r.refresh_token),connected:!!(canUse(r)&&r.access_token&&
     (r.expires>Date.now()||r.refresh_token))};
 }
 function disconnected(r){

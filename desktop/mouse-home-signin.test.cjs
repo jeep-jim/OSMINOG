@@ -98,7 +98,7 @@ test('registration, loopback state, PKCE, secure store, reauth, multiple profile
   const f=fixture(t);f.badStateFirst=true;
   const a=await f.api.login('');
   assert.equal(a.welcome,true);
-  assert.deepEqual(Object.keys(a).sort(),['connected','id','label','welcome']);
+  assert.deepEqual(Object.keys(a).sort(),['connected','id','label','signedIn','welcome']);
   assert.equal(await f.init().token(a.id),'fake-access-0');
   const file=path.join(f.dir,fs.readdirSync(f.dir)[0]);
   assert.equal(fs.readFileSync(file).includes('fake-access'),false);
@@ -130,10 +130,12 @@ test('OIDC signature, algorithm, subject, nonce, issuer, audience and expiry',as
 test('absence of plan permission, denial, storage failure',async t=>{
   const f=fixture(t);f.scope='openid email';
   await assert.rejects(f.api.login(''),{code:'scope'});
-  const [a]=await f.api.list();assert.equal(a.connected,false);
+  const [a]=await f.api.list();assert.equal(a.connected,false);assert.equal(a.signedIn,true);
   await assert.rejects(f.api.token(a.id),{code:'scope'});
   f.denied=true;await assert.rejects(f.api.login(a.id),{code:'denied'});
   assert.equal(f.p.get('prompt'),'consent');
+  await f.api.logout(a.id);
+  assert.equal((await f.api.list())[0].signedIn,false);
   f.connected=false;await assert.rejects(f.api.login(''),{code:'storage'});
 });
 test('serialized refresh and local logout even on remote failure',async t=>{

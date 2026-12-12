@@ -315,8 +315,8 @@ globalThis.createMouseHomeAccess=({N,model:m,selected,layout})=>{
   $('plan-login').hidden=!!planTask;
   $('plan-login').textContent=ready?t('Войти заново','Sign in again'):t('Продолжить с ChatGPT','Continue with ChatGPT');
   $('plan-logout').hidden=!selected||!!planTask;
-  $('plan-logout').textContent=selected?.connected?t('Выйти на этом Mac','Sign out on this Mac'):t('Вы вышли','Signed out');
-  $('plan-logout').disabled=!selected?.connected;
+  $('plan-logout').textContent=selected?.signedIn?t('Выйти на этом Mac','Sign out on this Mac'):t('Вы вышли','Signed out');
+  $('plan-logout').disabled=!selected?.signedIn;
   $('plan-working').hidden=!planTask;
   $('plan-working').textContent=planTask==='plan-login'?t('Завершите вход в браузере…','Finish signing in using your browser…'):
     planTask==='plan-logout'?t('Выходим…','Signing out…'):t('Проверяем доступ…','Checking access…');
@@ -348,7 +348,7 @@ globalThis.createMouseHomeAccess=({N,model:m,selected,layout})=>{
   render();if(person()?.connected)void planRequest('plan-models');
  });
  $('plan-login').addEventListener('click',()=>{if(!$('plan-login').hidden)void planRequest('plan-login');});
- $('plan-logout').addEventListener('click',()=>{if(person()?.connected&&!$('plan-logout').hidden){resetControl();void planRequest('plan-logout');}});
+ $('plan-logout').addEventListener('click',()=>{if(person()?.signedIn&&!$('plan-logout').hidden){resetControl();void planRequest('plan-logout');}});
  $('plan-usage').addEventListener('click',()=>{if(direct())void N.homeAccess('plan-usage',{aiId:view.aiId}).catch(()=>{});});
  $('plan-switch').addEventListener('change',()=>{
   if(!direct()||!$('plan-switch').checked||$('plan-switch').disabled||!planReady()||started()||busy||
@@ -611,8 +611,9 @@ globalThis.createMouseHomeAccess=({N,model:m,selected,layout})=>{
   if(active&&(busy==='disable'||(api?(!next.api||provider.value!==next.provider):(!view.chat||next.api))))return;
   const before=state.phase;
   if(!active&&(started()||busy==='disable'||busy==='enableAPI'||busy==='enable')){
+   const wasDirect=direct();
    clearLocal();
-   if(api&&!next.error){
+   if(api&&(!next.error||wasDirect)){
     api=false;scope='room';chosen.clear();windows=[];picker.replaceChildren();place();expanded=!view.aiId;
    }
   }else if(active&&typeof next.control==='boolean'){
@@ -684,6 +685,11 @@ globalThis.createMouseHomeAccess=({N,model:m,selected,layout})=>{
    if(!started()&&!busy&&scope!=='selected'){
     scope='room';
     if(session.checked)resetControl();
+   }
+   // A model list authorizes only the source room that requested it.
+   if(direct()&&!started()&&!busy&&!planTask&&person()?.connected){
+    chosen.clear();scope='room';resetControl();
+    void planRequest('plan-models');
    }
    render();
    if(expanded&&!started()&&!busy)void request('state');
