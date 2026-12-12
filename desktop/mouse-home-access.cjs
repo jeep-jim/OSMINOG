@@ -511,7 +511,7 @@ function install({electron,win,browser,trusted,available,store,transport=listen,
     [win.webContents,'render-process-gone',cancel],[win.webContents,'did-start-navigation',(_e,_url,_same,main)=>{if(_e?.isMainFrame??main)cancel();}],
     [win,'closed',cancel]];
   for(const [target,event,fn] of events)target.on(event,fn);
-  return {track,cancel,closeFocusedLogin,refreshAvailability,dispose(){disposed=true;cancel();if(orchestra)delete browser.mouseAIContextItem;ipcMain.removeHandler('mouse:home-access');
+  return {voiceProviders:()=>initialized&&safe()&&orchestra?orchestra.providers():[],track,cancel,closeFocusedLogin,refreshAvailability,dispose(){disposed=true;cancel();if(orchestra)delete browser.mouseAIContextItem;ipcMain.removeHandler('mouse:home-access');
     for(const [target,event,fn] of events)target.removeListener(event,fn);}};
 }
 module.exports={install,conversation,makeLoginWindow};

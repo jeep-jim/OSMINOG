@@ -229,6 +229,6 @@ function createOrchestra({browser,store,win,electron,ready,native=()=>null,off,n
   }else return error();
   notify();return list();
  }
- return {request,restore,contextItem,cancel,denyNative};
+ return {request,restore,contextItem,cancel,denyNative,providers:()=>Array.from(sites.values(),p=>({...p}))};
 }
 module.exports={createOrchestra,KEY,originOf};

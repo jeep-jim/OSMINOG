@@ -1,0 +1,248 @@
+// Separate offline process. The parent owns user consent and the state machine.
+// All recognizer operations and protocol replies run on one serial queue.
+// Microphone audio stays in bounded memory and is never written to disk.
+#import <Foundation/Foundation.h>
+#import <AVFoundation/AVFoundation.h>
+#import <dispatch/dispatch.h>
+#include <limits.h>
+#include <mach-o/dyld.h>
+#include <math.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+#include <unistd.h>
+#include "vosk_api.h"
+
+static const double RATE = 16000.0;
+static VoskModel *model;
+static VoskRecognizer *decoder;
+static NSSet<NSString *> *allowed;
+static AVAudioEngine *engine;
+static id configurationObserver;
+static NSUInteger generation;
+
+static void emit(NSDictionary *line) {
+    NSData *data = [NSJSONSerialization dataWithJSONObject:line options:0 error:NULL];
+    if (!data || fwrite(data.bytes, 1, data.length, stdout) != data.length ||
+        fputc('\n', stdout) == EOF || fflush(stdout) != 0) _exit(1);
+}
+
+static void fail(NSString *code) __attribute__((noreturn));
+static void fail(NSString *code) {
+    emit(@{@"event": @"error", @"code": code});
+    _exit(1);
+}
+
+static NSDictionary *readCommand(void) {
+    char line[131072];
+    if (!fgets(line, sizeof(line), stdin)) return nil;
+    size_t n = strlen(line);
+    if (!n || (line[n - 1] != '\n' && !feof(stdin))) return @{};
+    NSData *data = [NSData dataWithBytes:line length:n];
+    id value = [NSJSONSerialization JSONObjectWithData:data options:0 error:NULL];
+    return [value isKindOfClass:NSDictionary.class] ? value : @{};
+}
+
+static void createDecoder(NSArray *commands) {
+    if (![commands isKindOfClass:NSArray.class] || !commands.count || commands.count > 2048)
+        fail(@"grammar");
+    if (!model) {
+        char binary[PATH_MAX], resolved[PATH_MAX];
+        uint32_t capacity = sizeof(binary);
+        if (_NSGetExecutablePath(binary, &capacity) || !realpath(binary, resolved)) fail(@"model");
+        NSString *dir = [NSString stringWithUTF8String:resolved].stringByDeletingLastPathComponent;
+        if (!dir.length) fail(@"model");
+        model = vosk_model_new([dir stringByAppendingPathComponent:@"model"].fileSystemRepresentation);
+        if (!model) fail(@"model");
+    }
+    // Vosk otherwise drops just the unknown word, turning a multi-word
+    // command into a different phrase. Ignore the entire phrase instead.
+    NSMutableOrderedSet *phrases = [NSMutableOrderedSet orderedSet];
+    for (NSString *s in commands) {
+        if (![s isKindOfClass:NSString.class] || !s.length || s.length > 200) fail(@"grammar");
+        if ([s isEqualToString:@"[unk]"]) continue;
+        BOOL known = YES;
+        for (NSString *word in [s componentsSeparatedByString:@" "]) {
+            if (!word.length || vosk_model_find_word(model, word.UTF8String) < 0) {
+                known = NO;
+                break;
+            }
+        }
+        if (known) [phrases addObject:s];
+    }
+    if (!phrases.count) fail(@"grammar");
+    // Vosk's grammar can still combine parts of different phrases.
+    // Forward complete allow-listed commands only, never partial matches.
+    allowed = [NSSet setWithArray:phrases.array];
+    [phrases addObject:@"[unk]"];
+    NSData *data = [NSJSONSerialization dataWithJSONObject:phrases.array options:0 error:NULL];
+    NSString *grammar = [[NSString alloc] initWithData:data encoding:NSUTF8StringEncoding];
+    if (!grammar.length) fail(@"grammar");
+    decoder = vosk_recognizer_new_grm(model, (float)RATE, grammar.UTF8String);
+    if (!decoder) fail(@"decoder");
+}
+
+static void result(const char *json) {
+    if (!json) fail(@"decode");
+    NSData *data = [NSData dataWithBytes:json length:strlen(json)];
+    id root = [NSJSONSerialization JSONObjectWithData:data options:0 error:NULL];
+    if (![root isKindOfClass:NSDictionary.class]) fail(@"decode");
+    NSString *text = root[@"text"];
+    if (![text isKindOfClass:NSString.class] || !text.length || text.length > 256 ||
+        ![allowed containsObject:text]) return;
+    emit(@{@"event": @"result", @"text": text});
+}
+
+static void consume(const short *samples, int count) {
+    int endpoint = vosk_recognizer_accept_waveform_s(decoder, samples, count);
+    if (endpoint < 0) fail(@"decode");
+    if (endpoint > 0) result(vosk_recognizer_result(decoder));
+}
+
+static void convertBuffer(AVAudioConverter *converter, AVAudioPCMBuffer *source) {
+    double size = ceil(RATE * source.frameLength / source.format.sampleRate) + 256.0;
+    if (size < 1 || size > 64000) fail(@"format");
+    AVAudioPCMBuffer *out = [[AVAudioPCMBuffer alloc] initWithPCMFormat:converter.outputFormat
+                                                        frameCapacity:(AVAudioFrameCount)size];
+    if (!out) fail(@"format");
+    __block BOOL fed = NO;
+    NSError *error = nil;
+    AVAudioConverterOutputStatus status =
+        [converter convertToBuffer:out error:&error withInputFromBlock:
+            ^AVAudioBuffer *(AVAudioPacketCount requested, AVAudioConverterInputStatus *state) {
+                if (fed) {
+                    *state = AVAudioConverterInputStatus_NoDataNow;
+                    return nil;
+                }
+                fed = YES;
+                *state = AVAudioConverterInputStatus_HaveData;
+                return source;
+            }];
+    if (status == AVAudioConverterOutputStatus_Error || error || !out.int16ChannelData)
+        fail(@"conversion");
+    if (out.frameLength) consume(out.int16ChannelData[0], (int)out.frameLength);
+}
+
+static void startInput(NSArray *grammar) {
+    if (engine || decoder) fail(@"state");
+    if ([AVCaptureDevice authorizationStatusForMediaType:AVMediaTypeAudio] != AVAuthorizationStatusAuthorized)
+        fail(@"permission");
+    createDecoder(grammar);
+    engine = [AVAudioEngine new];
+    AVAudioInputNode *input = engine.inputNode;
+    AVAudioFormat *source = [input outputFormatForBus:0];
+    if (!input || !source.channelCount || !(source.sampleRate >= 8000)) fail(@"device");
+    AVAudioFormat *target = [[AVAudioFormat alloc] initWithCommonFormat:AVAudioPCMFormatInt16
+                                                           sampleRate:RATE channels:1 interleaved:NO];
+    AVAudioConverter *converter = [[AVAudioConverter alloc] initFromFormat:source toFormat:target];
+    if (!converter) fail(@"format");
+    NSUInteger epoch = ++generation;
+    dispatch_semaphore_t slots = dispatch_semaphore_create(8);
+    [input installTapOnBus:0 bufferSize:2048 format:source block:^(AVAudioPCMBuffer *buffer, AVAudioTime *time) {
+        @autoreleasepool {
+            if (dispatch_semaphore_wait(slots, DISPATCH_TIME_NOW)) {
+                // Never recognize a clipped command or stall the audio thread.
+                _exit(2);
+            }
+            AVAudioPCMBuffer *copy = [buffer copy];
+            dispatch_async(dispatch_get_main_queue(), ^{
+                @autoreleasepool {
+                    if (epoch == generation && decoder) {
+                        if (!copy) fail(@"buffer");
+                        convertBuffer(converter, copy);
+                    }
+                    dispatch_semaphore_signal(slots);
+                }
+            });
+        }
+    }];
+    NSError *error = nil;
+    [engine prepare];
+    if (![engine startAndReturnError:&error]) fail(@"capture");
+    configurationObserver = [NSNotificationCenter.defaultCenter
+        addObserverForName:AVAudioEngineConfigurationChangeNotification object:engine queue:nil
+        usingBlock:^(NSNotification *note) {
+            dispatch_async(dispatch_get_main_queue(), ^{
+                if (generation == epoch) fail(@"device");
+            });
+        }];
+    emit(@{@"event": @"ready"});
+}
+
+static void pauseInput(void) {
+    ++generation;
+    if (configurationObserver) {
+        [NSNotificationCenter.defaultCenter removeObserver:configurationObserver];
+        configurationObserver = nil;
+    }
+    if (engine) {
+        [engine.inputNode removeTapOnBus:0];
+        [engine stop];
+        engine = nil;
+    }
+    if (decoder) {
+        vosk_recognizer_free(decoder);
+        decoder = NULL;
+        allowed = nil;
+    }
+}
+
+static void dispatchCommand(NSDictionary *command) {
+    NSString *op = command[@"op"];
+    @try {
+        if (!command || [@"stop" isEqual:op]) {
+            pauseInput();
+            _exit(0);
+        } else if ([@"pause" isEqual:op]) {
+            pauseInput();
+            emit(@{@"event": @"paused"});
+        } else if ([@"start" isEqual:op] || [@"resume" isEqual:op]) {
+            startInput(command[@"grammar"]);
+        } else {
+            fail(@"command");
+        }
+    } @catch (NSException *exception) {
+        fail(@"capture");
+    }
+}
+
+static int checkPCM(const char *name) {
+    NSDictionary *start = readCommand();
+    if (![@"start" isEqual:start[@"op"]]) fail(@"command");
+    createDecoder(start[@"grammar"]);
+    FILE *file = fopen(name, "rb");
+    if (!file) fail(@"fixture");
+    emit(@{@"event": @"ready"});
+    short samples[1600];
+    size_t count = 0, n;
+    while ((n = fread(samples, sizeof(short), 1600, file))) {
+        count += n;
+        if (count > 16000 * 300) fail(@"fixture");
+        @autoreleasepool { consume(samples, (int)n); }
+    }
+    if (!count || ferror(file)) fail(@"fixture");
+    fclose(file);
+    result(vosk_recognizer_final_result(decoder));
+    vosk_recognizer_free(decoder);
+    vosk_model_free(model);
+    return 0;
+}
+
+int main(int argc, char **argv) {
+    @autoreleasepool {
+        vosk_set_log_level(-1);
+        if (argc == 3 && !strcmp(argv[1], "--test-pcm")) return checkPCM(argv[2]);
+        if (argc != 1) fail(@"arguments");
+        dispatch_async(dispatch_get_global_queue(QOS_CLASS_USER_INITIATED, 0), ^{
+            for (;;) {
+                @autoreleasepool {
+                    NSDictionary *command = readCommand();
+                    dispatch_sync(dispatch_get_main_queue(), ^{
+                        @autoreleasepool { dispatchCommand(command); }
+                    });
+                }
+            }
+        });
+        dispatch_main();
+    }
+}
