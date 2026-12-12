@@ -37,7 +37,7 @@ Mac/Android6.0.59, TV1.0.1. [Хеши, подписи, проверки и ис�
 - Экономика: 5 бесплатных/18 максимум, до одной дополнительной комнаты в день; earned/purchased/admin Сыр отдельно, idempotency/day cap; рейтинг earned. Покупка в обход дневного ограничения не решена. Billing/18 комнат пока не работают.
 - Метрики: показывать подтверждённые данные со свежестью; отсутствие — «—».
 
-Сайт 12.12 10:43 KRAT — Mac72/Win56/Linux42. [Проверка Mac и загрузки](https://github.com/jeep-jim/OSMINOG-Releases/actions/runs/48925692024/job/150478465733). [Аудит](docs/website/2026-11-22-mouse-black-launch.md).
+Сайт 12.12 10:43 KRAT — Mac72/Win56/Linux42, 27/27; DNS блокирует прямую перепроверку. [Проверка Mac и загрузки](https://github.com/jeep-jim/OSMINOG-Releases/actions/runs/48925692024/job/150478465733). [Аудит](docs/website/2026-11-22-mouse-black-launch.md).
 
 ## Постоянные правила
 
