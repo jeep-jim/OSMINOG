@@ -18,3 +18,7 @@
 - [Mac 6.0.82, исходники 94bfb01b](https://github.com/jeep-jim/OSMINOG/commit/94bfb01b0f909f592e1bd68646dd3541efe16525) и [установка с 6.0.81](https://github.com/jeep-jim/OSMINOG/actions/runs/48989597922).
 - [Windows 6.0.65, исходники ced76ae2](https://github.com/jeep-jim/OSMINOG/commit/ced76ae2810b275c5787c141a9a37aee545ec951) и [установка с 6.0.56](https://github.com/jeep-jim/OSMINOG/actions/runs/48989708467).
 - Локально прошли 214 тестов Mac и 219 тестов Windows по доступу к Дому, подключению, разрешениям и смежным функциям. В Chromium проверены открытая беседа и отдельный вход на тестовых страницах, в том числе при ширине панели 272 пикселя. Вход через Safari с личным аккаунтом и переписка с реальным контактом не проверялись. Конкретную причину повторного входа по экрану установить нельзя.
+
+## Публикация для Mac
+
+[Пять проверок выпуска 6.0.82](https://github.com/jeep-jim/OSMINOG-Releases/actions/runs/48990793299) прошли. [Обновлён канал macOS](https://github.com/jeep-jim/OSMINOG-Releases/commit/36f840ac6a9c634aa8592d018f3f49f731b7008f), blob `f28c8aed0058a82cb1ca2eb9d997e09201de60e8`. [Проверка сайта](https://github.com/jeep-jim/OSMINOG-Releases/actions/runs/48990793299/job/150687607504) подтвердила ссылки и полную загрузку [DMG](https://mouse.black/downloads/Mouse-Browser-6.0.82-mac-arm64.dmg), 136 354 857 байт, SHA-256 `1b62541154b73dce6c8f9079a642646868aac539eff61d8a61b6022182cc4ee2`. В следующую [сборку Windows с переводчиком](2026-12-12-google-page-translation.md) вошли те же исправления входа.
