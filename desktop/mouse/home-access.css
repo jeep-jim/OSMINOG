@@ -321,12 +321,27 @@
 }
 #home-access #home-access-setup[hidden],#home-access #home-access-snapshot[hidden],
 #home-access #home-access-api-open[hidden],#home-access #home-access-options[hidden]{display:none}
-#home-access #home-access-plan-open,#home-access #home-access-plan-login {
-  flex:none; width:min(100% - 24px,330px); min-height:34px;
-  margin:5px auto 2px; border-radius:18px; color:var(--bg,white); background:var(--text);
+#home-access #home-access-plan-open, #home-access #home-access-plan-reload {
+  color:var(--accent); background:none; border:0; box-shadow:none; cursor:pointer;
+  padding:7px var(--access-inset); font:inherit; white-space:normal;
+  width:min(100%,520px); min-height:30px; flex:none;
+}
+#home-access :is(#home-access-plan-open,#home-access-plan-reload):hover {
+  text-decoration:underline; text-underline-offset:3px;
+}
+#home-access #home-access-plan-login {
+  width:100%; min-height:36px; height:auto; padding:7px 10px; white-space:normal;
+  background:#111; color:white; border:1px solid #8887; border-radius:18px;
   cursor:pointer; font-size:13px; font-weight:550;
 }
-#home-access #home-access-plan-login {width:100%;background:#111;color:white;border:1px solid #8887;}
+#home-access #home-access-plan-working, #home-access #home-access-plan-warning {
+  color:var(--text); line-height:1.45; font-size:12px; overflow-wrap:anywhere;
+}
+#home-access #home-access-plan-working[data-ready=true] {
+  border-inline-start:3px solid var(--access-green); padding-inline-start:8px;
+}
+#home-access #home-access-plan-warning { font-weight:600; }
+#home-access #home-access-plan [hidden] {display:none}
 #home-access #home-access-plan {display:grid;gap:7px;min-width:0}
 #home-access #home-access-plan-grant {
   justify-content:space-between; border-top:1px solid var(--line);

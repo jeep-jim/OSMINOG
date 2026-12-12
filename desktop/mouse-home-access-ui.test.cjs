@@ -694,7 +694,7 @@ test('76 API providers support timed session consent, but no stale opt-in crosse
 
 test('77 Direct ChatGPT signs in separately, needs an explicit scope grant and returns to the original web chat',async()=>{
  for(const configured of [false,true]){
-  const f=fixture({version:'6.0.77',configured,api:true,onCall:async(action,args)=>{
+  const f=fixture({version:'6.0.77',url:'https://chatgpt.com/',configured,api:true,onCall:async(action,args)=>{
    if(action==='plan-accounts')return {accounts:[]};
    if(action==='plan-login')return {id:'local',accounts:[{id:'local',label:'ChatGPT A',signedIn:true,connected:true}]};
    if(action==='plan-models')return {models:[{id:'model',label:'Model'}]};
@@ -718,12 +718,12 @@ test('77 Direct ChatGPT signs in separately, needs an explicit scope grant and r
   assert.equal('key' in last.args,false);assert.equal($('api-chat').hidden,false);assert.equal($('switch').checked,true);
   $('api-back').dispatch('click');await flush();
   assert.equal(f.calls.at(-1).action,'disable');assert.equal($('api-chat').hidden,true);
-  assert.equal(f.tab.url,initial);
+  assert.equal(f.tab.url,'https://chatgpt.com/');
  }
 });
 
 test('77 a signed-in account can be disconnected without plan permission',async()=>{
- const f=fixture({version:'6.0.77',configured:false,api:true,onCall:async action=>{
+ const f=fixture({version:'6.0.77',url:'https://chatgpt.com/',configured:false,api:true,onCall:async action=>{
   if(action==='plan-accounts')return {accounts:[{id:'local',label:'Test',signedIn:true,connected:false}]};
   if(action==='plan-logout')return {accounts:[{id:'local',label:'Test',signedIn:false,connected:false}]};
  }});
@@ -735,7 +735,7 @@ test('77 a signed-in account can be disconnected without plan permission',async(
  assert.equal(f.calls.some(c=>c.action==='plan-models'||c.action==='enableAPI'),false);
 });
 test('77 new room refreshes models before grant and a rejected grant never opens the API key form',async()=>{
- const f=fixture({version:'6.0.77',configured:false,api:true,onCall:async action=>{
+ const f=fixture({version:'6.0.77',url:'https://chatgpt.com/',configured:false,api:true,onCall:async action=>{
   if(action==='plan-accounts')return {accounts:[{id:'local',label:'Test',signedIn:true,connected:true}]};
   if(action==='plan-models')return {models:[{id:'model',label:'Model'}]};
   if(action==='enableAPI')return {phase:'error',api:true,error:'Choose again'};
@@ -786,7 +786,7 @@ test('78 active summary covers read-only, timer, session and direct API, without
   if(mode!=='read')assert.match(text,/15 мин/);
   assert.equal(f.calls.some(c=>c.action==='disable'||c.action==='enable'),false);
  }
- const f=fixture({version:'6.0.78',configured:false,api:true,onCall:async(action,args)=>{
+ const f=fixture({version:'6.0.78',url:'https://chatgpt.com/',configured:false,api:true,onCall:async(action,args)=>{
    if(action==='plan-accounts')return {accounts:[{id:'a',label:'A',signedIn:true,connected:true}]};
    if(action==='plan-models')return {models:[{id:'model',label:'Model'}]};
    if(action==='enableAPI')return {phase:'connected',api:true,...args};
@@ -992,4 +992,103 @@ test('the Home bridge is available only to the opted-in desktop shell main frame
   assert.deepEqual(calls,[['mouse:home-access','available',undefined]]);
   unsubscribe();assert.equal(listeners.size,0);
  }
+});
+
+test('82 an existing ChatGPT conversation never offers a separate login or starts it on a hidden click',async()=>{
+ for(const configured of [true,false]){
+  const f=fixture({version:'6.0.65',api:true,configured});
+  await flush();f.$('toggle').dispatch('click');await flush();
+  assert.equal(f.$('plan-open').hidden,true);
+  f.$('plan-open').dispatch('click');f.$('plan-login').dispatch('click');await flush();
+  assert.ok(!f.calls.some(c=>c.action.startsWith('plan-')));
+  assert.equal(f.tab.url,initial);
+  if(configured){
+   assert.match(f.$('help').textContent,/@Mouse дай код подключения/);
+   f.toggle();await flush();assert.equal(f.calls.at(-1).action,'enable');
+   assert.equal(f.$('command').textContent,'@Mouse дай код подключения');
+  }
+ }
+});
+test('82 one explicit login, no duplicate after returning, model retry does not open a browser or grant access',async()=>{
+ let finish,count=0;
+ const f=fixture({version:'6.0.65',url:'',api:true,configured:false,onCall:async action=>{
+  if(action==='plan-accounts')return {accounts:[]};
+  if(action==='plan-login')return new Promise(resolve=>finish=resolve);
+  if(action==='plan-models'&&++count===1)return {accounts:[{id:'a',label:'Local',connected:true,signedIn:true}],id:'a',error:'Model service unavailable'};
+  if(action==='plan-models')return {models:[{id:'m',label:'Model'}]};
+ }});
+ const $=f.$;await flush();assert.equal($('plan-open').hidden,false);
+ $('plan-open').dispatch('click');await flush();
+ assert.equal($('plan-login').hidden,false);assert.match($('plan-working').textContent,/системный браузер/);
+ $('plan-login').dispatch('click');$('plan-login').dispatch('click');await flush();
+ assert.equal($('plan-login').hidden,true);assert.match($('plan-working').textContent,/вернитесь в Mouse/);
+ assert.equal($('plan-usage').hidden,true);
+ f.ui.sync();finish({accounts:[{id:'a',label:'Local',connected:true,signedIn:true}],id:'a'});await flush();
+ assert.equal($('plan-login').hidden,true);assert.equal($('plan-reload').hidden,false);
+ assert.equal($('plan-warning').textContent,'Model service unavailable');
+ assert.equal(count,1);assert.equal($('plan-grant').hidden,true);
+ $('plan-reload').dispatch('click');await flush();$('plan-login').dispatch('click');await flush();
+ assert.equal(count,2);assert.equal(f.calls.filter(c=>c.action==='plan-login').length,1);
+ assert.match($('plan-working').textContent,/Вход выполнен.*Показать мой Дом ИИ/);
+ assert.equal($('plan-login').hidden,true);assert.equal($('plan-reload').hidden,true);
+ assert.equal($('plan-warning').hidden,true);assert.equal($('plan-switch').checked,false);
+ assert.ok(!f.calls.some(c=>c.action==='enableAPI'||c.action==='enable'));
+});
+test('82 an unconfirmed login remains explicit, Back clears a pending retry and old status',async()=>{
+ const f=fixture({version:'6.0.65',url:'',api:true,configured:true,onCall:async action=>{
+  if(action==='plan-accounts')return {accounts:[]};
+  if(action==='plan-login')return {error:'Try again',retry:true};
+ }});
+ const $=f.$;await flush();$('plan-open').dispatch('click');await flush();
+ $('plan-login').dispatch('click');await flush();f.ui.sync();
+ assert.equal($('plan-warning').textContent,'Try again');assert.equal($('plan-warning').hidden,false);
+ assert.equal($('plan-login').hidden,false);assert.equal($('plan-grant').hidden,true);
+ $('api-back').dispatch('click');await flush();
+ assert.equal(f.calls.at(-1).action,'plan-cancel');
+ assert.equal(f.calls.filter(c=>c.action==='plan-login').length,1);
+ assert.equal($('plan-warning').textContent,'');
+});
+
+test('82 Chromium keeps the active chat on the page and isolates the optional plan on the launcher',
+ {skip:!process.env.PLAYWRIGHT_EXECUTABLE},async t=>{
+ const {chromium}=require(process.env.PLAYWRIGHT_MODULE||'playwright');
+ const host=await chromium.launch({executablePath:process.env.PLAYWRIGHT_EXECUTABLE,headless:true});
+ t.after(()=>host.close());
+ const page=await host.newPage({viewport:{width:272,height:610}});
+ await page.route('**/*',route=>route.abort());
+ await page.setContent(`<!doctype html><style>
+  *{box-sizing:border-box} [hidden]{display:none!important}
+  body{margin:0;font:12px sans-serif;--text:#cbd5e1;--bg:#1b2636;--line:#567;--accent:#adcfff;--muted:#abc;background:var(--bg)}
+  #ai-chat-pane{display:flex;flex-direction:column;height:610px}button{font:inherit}
+  </style><section id=ai-chat-pane><div id=ai-slot><div class=empty></div></div></section>`);
+ await page.addStyleTag({content:fs.readFileSync(require.resolve('./mouse/home-access.css'),'utf8')});
+ await page.addScriptTag({content:source});
+ await page.evaluate(url=>{
+  const tab={id:'chat',lane:'side',url},calls=window.planCalls=[];
+  const model={aiOpen:true,aiId:tab.id,locale:'ru',desktopId:'desk-1',homeAPIAvailable:true,homeConnectorConfigured:true,state:{desktops:{items:[]}}};
+  const N={platform:'win32',version:'6.0.65',onHomeAccess:()=>{},homeAccess:async action=>{
+   calls.push(action);
+   if(action==='plan-accounts')return {accounts:[]};
+   if(action==='plan-login')return {id:'profile',accounts:[{id:'profile',label:'Test',connected:true,signedIn:true}]};
+   if(action==='plan-models')return {models:[{id:'m',label:'Model'}]};
+   return {phase:'off',windows:[]};
+  }};
+  const ui=window.createMouseHomeAccess({N,model,selected:()=>model.aiId?tab:null,layout(){}});
+  ui.sync();window.goToLauncher=()=>{model.aiId='';ui.sync();};
+ },initial);
+ const ui=id=>page.locator('#home-access-'+id);
+ await ui('toggle').click();
+ assert.equal(await ui('plan-open').isVisible(),false);
+ assert.match(await ui('help').innerText(),/@Mouse/);
+ await page.evaluate(()=>window.goToLauncher());
+ await ui('plan-open').click();
+ await ui('plan-login').waitFor({state:'visible'});
+ assert.match(await ui('plan-working').innerText(),/системный браузер/);
+ await ui('plan-login').click();
+ await ui('plan-switch').waitFor({state:'visible'});
+ assert.match(await ui('plan-working').innerText(),/Вход выполнен/);
+ assert.equal(await ui('plan-login').isVisible(),false);
+ assert.equal(await ui('plan-switch').isChecked(),false);
+ assert.equal(await ui('options').evaluate(el=>el.scrollWidth<=el.clientWidth+1),true);
+ assert.deepEqual(await page.evaluate(()=>window.planCalls.filter(n=>/^plan-|^enable/.test(n))),['plan-accounts','plan-login','plan-models']);
 });

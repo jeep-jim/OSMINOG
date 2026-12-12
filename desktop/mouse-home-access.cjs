@@ -82,7 +82,7 @@ function install({electron,win,browser,trusted,available,store,transport=listen,
       if(!planAuth)planAuth=require('./mouse-home-signin.cjs').createSignIn({electron,win,valid:()=>safe()&&enabled});
       catalog=null;
       if(action==='plan-login'){
-        const data=await planAuth.login(id,job.signal);
+        const data=await planAuth.login(id,job.signal,current);
         if(!current())return denied;
         if(data.welcome)await electron.dialog.showMessageBox(win,{type:'info',title:'Mouse',
           message:tr('Вы используете свой тариф ChatGPT','You’re using your ChatGPT plan'),
@@ -108,6 +108,23 @@ function install({electron,win,browser,trusted,available,store,transport=listen,
       const list=await planAuth.list();
       return current()?{accounts:list}:denied;
     }catch(error){
+      if(!current())return denied;
+      if(action==='plan-login'&&error?.code==='retry'){
+        return {retry:true,error:tr('Не удалось завершить вход. Чтобы запросить новый код у OpenAI, начните вход ещё раз.',
+          'Sign-in could not finish. Start sign-in again to request a new code from OpenAI.')};
+      }
+      if(action==='plan-models'){
+        // A temporary model outage must not send a signed-in person back to OAuth.
+        // A failed refresh, in contrast, may already have cleared the saved token.
+        let accounts;
+        try{accounts=await planAuth.list();}catch{return {error:tr('Не удалось проверить аккаунт.','Could not check the account.')};}
+        if(!current())return denied;
+        const connected=accounts.some(row=>row.id===id&&row.connected);
+        return {accounts,id,error:connected?
+          (error instanceof require('./mouse-home-provider.cjs').PublicError?error.message:
+           tr('Не удалось получить список моделей.','Could not load models.')):
+          tr('Для этого аккаунта нужно подтвердить доступ к тарифу ChatGPT.','Confirm plan access for this account.')};
+      }
       if(error?.code==='scope'&&current()){
         const list=await planAuth.list();
         return {accounts:list,id:id||list.at(-1)?.id,error:tr('Использование тарифа не разрешено. Войдите снова, чтобы изменить выбор.','Plan usage was not granted. Sign in again to change your choice.')};

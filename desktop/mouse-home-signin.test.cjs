@@ -14,17 +14,21 @@ function sign(claims,alg='RS256'){
   const body=b64({kid:'test',alg})+'.'+b64(claims);
   return body+'.'+crypto.sign('RSA-SHA256',Buffer.from(body),privateKey).toString('base64url');
 }
-function callback(url){
+function callback(url,observe){
   assert.equal(new URL(url).hostname,'127.0.0.1');
   return new Promise((resolve,reject)=>{
-    http.get(url,{agent:false},r=>{r.on('end',()=>resolve(r.statusCode));r.resume();}).on('error',reject);
+    http.get(url,{agent:false},r=>{
+      let text='';
+      r.setEncoding('utf8').on('data',part=>{text+=part;});
+      r.on('end',()=>{observe?.(text);resolve(r.statusCode);}).on('error',reject);
+    }).on('error',reject);
   });
 }
 function fixture(t){
   const dir=fs.mkdtempSync(path.join(os.tmpdir(),'mouse-login-test-'));
   const original=global.fetch, key=crypto.randomBytes(32);
   const f={dir,urls:[],refresh:0,revokes:0,issued:'oaiapp_mock1',connected:true,
-    claims:{},lifetime:3600,visible:true,alg:'RS256',errors:[]};
+    claims:{},lifetime:3600,visible:true,alg:'RS256',errors:[],focuses:0,exchanges:0,code:'fake-code'};
   const safeStorage={
     isEncryptionAvailable:()=>f.connected,
     encryptString:s=>{
@@ -51,12 +55,18 @@ function fixture(t){
       if(f.hold){f.hold();return;}
       if(f.badStateFirst)assert.equal(await callback(dest.href+'?state=wrong&code=fake'),400);
       dest.searchParams.set('state',p.get('state'));
-      if(f.denied)dest.searchParams.set('error','access_denied');
+      if(f.denied){
+        dest.searchParams.set('error','access_denied');
+        dest.searchParams.set('error_description','private detail');
+        if(f.malformed)dest.searchParams.set('code',f.code);
+      }
       else {
-        dest.searchParams.set('code','fake-code');
+        dest.searchParams.set('code',f.code);
         if(p.get('client_id')==='dynamic_agent_client'||f.forceID)dest.searchParams.set('client_id',f.issued);
       }
-      assert.equal(await callback(dest.href),200);
+      f.beforeReturn?.();
+      f.returned=callback(dest.href,text=>{f.text=text;});
+      assert.equal(await f.returned,200);
     }catch(e){f.errors.push(e);throw e;}
   }};
   global.fetch=async (url,options)=>{
@@ -78,13 +88,18 @@ function fixture(t){
       return Response.json({token_type:'Bearer',access_token:'fake-access-1',refresh_token:'fake-refresh-1',expires_in:3600});
     }
     assert.equal(body.get('redirect_uri'),f.p.get('redirect_uri'));
-    assert.equal(body.get('code'),'fake-code');
+    assert.equal(body.get('code'),f.code);
     assert.equal(crypto.createHash('sha256').update(body.get('code_verifier')).digest('base64url'),f.p.get('code_challenge'));
+    f.exchanges++;
+    if(f.loginError)return Response.json({error:f.loginError},{status:400});
     const claims={iss:issuer,sub:'user',aud:f.issued,nonce:f.p.get('nonce'),exp:Math.floor(Date.now()/1000)+60,email:'fake@test.invalid',...f.claims};
     return Response.json({scope:f.scope??f.p.get('scope'),token_type:'Bearer',expires_in:f.lifetime,
       access_token:'fake-access-0',refresh_token:'fake-refresh-0',id_token:sign(claims,f.alg)+(f.invalidSig?'bad':'')});
   };
-  f.init=()=>createSignIn({electron:{safeStorage,shell,app:{getPath:()=>dir}},win:{isDestroyed:()=>false},valid:()=>f.visible});
+  const win={isDestroyed:()=>!!f.destroyed,isVisible:()=>!f.hidden,isMinimized:()=>!!f.minimized,
+    focus(){f.focuses++;if(f.failFocus)throw Error('focus unavailable');}};
+  f.saved=()=>JSON.parse(safeStorage.decryptString(fs.readFileSync(path.join(dir,'mouse-chatgpt-local.bin'))));
+  f.init=()=>createSignIn({electron:{safeStorage,shell,app:{getPath:()=>dir}},win,valid:()=>f.visible});
   f.api=f.init();
   t.after(async()=>{
     f.api.cancel();global.fetch=original;
@@ -117,6 +132,123 @@ test('registration, loopback state, PKCE, secure store, reauth, multiple profile
   f.forceID=true;f.issued='oaiapp_mock1';
   await assert.rejects(f.api.login(b.id),{code:'auth'});
   await assert.rejects(callback(f.dest+'/auth/callback'),{code:'ECONNREFUSED'});
+});
+test('invalid grant waits for an explicit retry with a fresh request and the same issued client',async t=>{
+  const f=fixture(t);f.loginError='invalid_grant';
+  await assert.rejects(f.api.login(''),error=>{
+    assert.deepEqual({...error},{code:'retry'});
+    assert.equal(error.message,'ChatGPT retry');
+    return true;
+  });
+  await f.returned;
+  assert.equal(f.urls.length,1);assert.equal(f.exchanges,1);
+  const first=f.p;
+  assert.deepEqual(f.saved(),{host:first.get('ext_agent_host_id'),profiles:[]});
+  assert.deepEqual(await f.api.list(),[]);
+  await assert.rejects(callback(f.dest+'/auth/callback'),{code:'ECONNREFUSED'});
+  f.loginError=null;f.code='new-code';
+  const result=await f.api.login('');
+  assert.equal(result.connected,true);
+  assert.equal(f.urls.length,2);assert.equal(f.exchanges,2);
+  assert.equal(f.p.get('client_id'),f.issued);
+  assert.equal(f.p.get('ext_agent_host_id'),first.get('ext_agent_host_id'));
+  for(const key of ['state','nonce','code_challenge'])assert.notEqual(f.p.get(key),first.get(key));
+});
+test('a second invalid grant ends the retry and unrelated failures do not arm it',async t=>{
+  const f=fixture(t);f.loginError='invalid_grant';
+  await assert.rejects(f.api.login(''),{code:'retry'});
+  await assert.rejects(f.api.login(''),{code:'auth'});
+  assert.equal(f.urls.length,2);assert.equal(f.p.get('client_id'),f.issued);
+  f.loginError='temporarily_unavailable';
+  await assert.rejects(f.api.login(''),{code:'auth'});
+  assert.equal(f.p.get('client_id'),'dynamic_agent_client');
+  f.loginError=null;
+  await f.api.login('');
+  assert.equal(f.p.get('client_id'),'dynamic_agent_client');assert.equal(f.urls.length,4);
+});
+test('overlapping clicks and a stale room cannot launch or schedule another login',async t=>{
+  const f=fixture(t),ready=new Promise(resolve=>{f.hold=resolve;});
+  const first=f.api.login('');
+  await ready;
+  await assert.rejects(f.api.login(''),{code:'cancel'});
+  assert.equal(f.urls.length,1);
+  f.api.cancel();
+  await assert.rejects(first,{code:'cancel'});
+  f.hold=null;f.loginError='invalid_grant';
+  await assert.rejects(f.api.login('',undefined,()=>false),{code:'cancel'});
+  assert.equal(f.urls.length,1);
+  f.beforeReturn=()=>{f.stale=true;};
+  await assert.rejects(f.api.login('',undefined,()=>!f.stale),{code:'cancel'});
+  assert.equal(f.focuses,0);assert.equal(f.urls.length,2);
+  f.loginError=null;f.beforeReturn=null;
+  await f.api.login('');
+  assert.equal(f.p.get('client_id'),'dynamic_agent_client');
+});
+test('explicit retry for an existing profile keeps the consent request and identity binding',async t=>{
+  const f=fixture(t);f.scope='openid email';
+  await assert.rejects(f.api.login(''),{code:'scope'});
+  const [account]=await f.api.list();
+  f.scope=null;f.loginError='invalid_grant';
+  await assert.rejects(f.api.login(account.id),{code:'retry'});
+  assert.equal(f.urls.length,2);assert.equal(f.p.get('prompt'),'consent');
+  f.loginError=null;
+  const result=await f.api.login(account.id);
+  assert.equal(result.id,account.id);assert.equal(result.connected,true);
+  assert.equal(f.urls.length,3);assert.equal(f.p.get('prompt'),'consent');
+  assert.equal(f.p.get('client_id'),f.issued);assert.ok(f.p.has('id_token_hint'));
+});
+test('cancel, another profile, and logout discard the in-memory retry',async t=>{
+  const f=fixture(t),saved=await f.api.login('');
+  for(const action of ['cancel','switch','logout']){
+    f.issued='oaiapp_mock2';f.loginError='invalid_grant';
+    await assert.rejects(f.api.login(''),{code:'retry'});
+    assert.equal(f.p.get('client_id'),'dynamic_agent_client');
+    f.loginError=null;
+    if(action==='cancel')f.api.cancel();
+    if(action==='switch'){
+      f.issued='oaiapp_mock1';
+      await f.api.login(saved.id);
+      assert.equal(f.p.get('client_id'),f.issued);
+    }
+    if(action==='logout')await f.api.logout(saved.id);
+    f.denied=true;
+    await assert.rejects(f.api.login(''),{code:'denied'});
+    assert.equal(f.p.get('client_id'),'dynamic_agent_client');
+    f.denied=false;
+  }
+});
+test('callback guides the user back to Mouse without claiming success or reflecting parameters',async t=>{
+  const f=fixture(t);f.badStateFirst=true;f.failFocus=true;
+  const a=await f.api.login('');
+  await f.returned;
+  assert.equal(f.focuses,1);assert.equal(a.connected,true);
+  assert.match(f.text,/Вернитесь в Mouse, чтобы завершить вход/);
+  assert.match(f.text,/повторно нажимать .* не нужно/);
+  assert.doesNotMatch(f.text,/успешно|выполнен|вошли/i);
+  for(const value of [f.code,f.issued,f.p.get('state'),f.dest])assert.ok(!f.text.includes(value));
+  f.denied=true;
+  await assert.rejects(f.api.login(a.id),{code:'denied'});
+  await f.returned;
+  assert.equal(f.focuses,2);assert.match(f.text,/отказано/);assert.doesNotMatch(f.text,/private detail/);
+  assert.equal(f.exchanges,1);
+  f.malformed=true;
+  await assert.rejects(f.api.login(a.id),{code:'auth'});
+  await f.returned;
+  assert.equal(f.focuses,2);assert.match(f.text,/Не удалось/);
+  f.denied=false;f.forceID=true;f.issued='wrong_client';
+  await assert.rejects(f.api.login(a.id),{code:'auth'});
+  await f.returned;
+  assert.equal(f.focuses,2);assert.match(f.text,/Не удалось/);
+});
+test('callback never forces focus on a hidden, minimized, stale, locked or destroyed window',async t=>{
+  const f=fixture(t);f.denied=true;
+  for(const reason of ['hidden','minimized','stale','locked','destroyed']){
+    f.beforeReturn=()=>{if(reason==='locked')f.visible=false;else f[reason]=true;};
+    await assert.rejects(f.api.login('',undefined,()=>!f.stale),{code:'denied'});
+    await f.returned;
+    assert.equal(f.focuses,0);
+    f[reason]=false;f.visible=true;
+  }
 });
 test('OIDC signature, algorithm, subject, nonce, issuer, audience and expiry',async t=>{
   const f=fixture(t),a=await f.api.login('');

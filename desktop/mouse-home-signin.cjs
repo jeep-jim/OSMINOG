@@ -152,7 +152,7 @@ async function verifyIdentity(jwt,client,nonce,signal,refresh=false){
   return claims;
 }
 
-function openLogin(shell,host,record,signal){
+function openLogin(shell,host,record,signal,returnToMouse){
   const state=random(), nonce=random(), verifier=random();
   return new Promise((resolve,reject)=>{
     let redirect,finished=false;
@@ -166,13 +166,28 @@ function openLogin(shell,host,record,signal){
           req.headers.host===new URL(redirect).host&&req.url.startsWith('/auth/callback?'));
         const p=new URL(req.url,redirect).searchParams;
         check(p.getAll('state').length===1 && p.get('state')===state);
-        res.writeHead(200,headers).end('Вернитесь в Mouse, чтобы проверить результат входа.');
-        if(p.has('error'))return finish(new SignInError(p.get('error')==='access_denied'?'denied':'auth'));
+        const failed='Не удалось завершить вход. Вернитесь в Mouse, чтобы проверить результат.';
+        if(p.has('error')){
+          if(p.getAll('error').length!==1||!p.get('error')||p.has('code')){
+            res.writeHead(200,headers).end(failed);
+            return finish(new SignInError('auth'));
+          }
+          const denied=p.get('error')==='access_denied';
+          res.writeHead(200,headers).end(denied?'В доступе отказано. Вернитесь в Mouse.':failed);
+          finish(new SignInError(denied?'denied':'auth'));
+          returnToMouse();
+          return;
+        }
         const client=p.get('client_id')??record?.client_id;
         const code=p.get('code');
         if(!issued(client)||record&&record.client_id!==client||p.getAll('client_id').length>1||
-           !opaque(code)||p.getAll('code').length!==1)return finish(new SignInError('auth'));
+           !opaque(code)||p.getAll('code').length!==1){
+          res.writeHead(200,headers).end(failed);
+          return finish(new SignInError('auth'));
+        }
+        res.writeHead(200,headers).end('Вернитесь в Mouse, чтобы завершить вход. Пока Mouse проверяет ответ, повторно нажимать «Продолжить с ChatGPT» не нужно.');
         finish(null,{client,code,verifier,redirect,nonce});
+        returnToMouse();
       }catch{res.writeHead(400,headers).end('Invalid callback');}
     });
     server.maxConnections=12;
@@ -242,9 +257,9 @@ async function revoke(record,signal){
 function createSignIn({electron,win,valid}){
   const store=storage(electron);
   const active=new Set();
-  let loginPending=false;
+  let loginPending=false,retry=null;
   const live=()=>!win?.isDestroyed?.() && valid();
-  function cancel(){for(const controller of active)controller.abort();}
+  function cancel(){retry=null;for(const controller of active)controller.abort();}
   async function run(external,fn){
     const controller=new AbortController();
     active.add(controller);
@@ -260,9 +275,12 @@ function createSignIn({electron,win,valid}){
     check(live(),'cancel');
     return (store.read()?.profiles||[]).map(account);
   }
-  async function login(id='',external){
+  async function login(id='',external,current=()=>true){
     check(!loginPending,'cancel');
     loginPending=true;
+    // Consume the hint once, even if this click chooses a different account.
+    const previous=retry;
+    retry=null;
     try{return await run(external,async(signal,liveNow)=>{
       const state=await store.edit(signal,(state,save)=>{
         if(!state){state={host:'urn:uuid:'+crypto.randomUUID(),profiles:[]};save(state);}
@@ -270,19 +288,30 @@ function createSignIn({electron,win,valid}){
       });
       const existing=state.profiles.find(r=>r.id===id);
       check(id===''||existing);
-      let pending=existing,attempt,body;
-      for(let n=0;n<2;n++){
-        liveNow();
-        attempt=await openLogin(electron.shell,state.host,pending,signal);
-        liveNow();
+      const retrying=previous?.id===id&&previous.host===state.host&&
+        (existing?existing.client_id===previous.client:!state.profiles.some(r=>r.client_id===previous.client));
+      const pending=retrying&&!existing?{client_id:previous.client}:existing;
+      liveNow();
+      check(current(),'cancel');
+      const attempt=await openLogin(electron.shell,state.host,pending,signal,()=>{
+        // Focus is best effort. Never show, restore or activate another room.
         try{
-          body=await request(endpoint,signal,{grant_type:'authorization_code',client_id:attempt.client,
-            code:attempt.code,code_verifier:attempt.verifier,redirect_uri:attempt.redirect,resource});
-          break;
-        }catch(e){
-          if(n||e.terminal!=='invalid_grant')throw e;
-          pending={...existing,client_id:attempt.client};
-        }
+          if(!signal.aborted&&live()&&current()&&win.isVisible?.()!==false&&!win.isMinimized?.())win.focus();
+        }catch{}
+      });
+      liveNow();
+      let body;
+      try{
+        body=await request(endpoint,signal,{grant_type:'authorization_code',client_id:attempt.client,
+          code:attempt.code,code_verifier:attempt.verifier,redirect_uri:attempt.redirect,resource});
+      }catch(e){
+        if(retrying||e.terminal!=='invalid_grant')throw e;
+        liveNow();
+        check(current(),'cancel');
+        // Only the issued client ID and its local binding survive this call.
+        // The next explicit login generates fresh state, nonce and PKCE.
+        retry={id,host:state.host,client:attempt.client};
+        throw new SignInError('retry');
       }
       const claims=await verifyIdentity(body.id_token,attempt.client,attempt.nonce,signal);
       check(!existing||existing.subject===claims.sub);
@@ -336,8 +365,8 @@ function createSignIn({electron,win,valid}){
     }));
   }
   async function logout(id){
-    check(live(),'cancel');
     cancel();
+    check(live(),'cancel');
     return run(null,(signal,liveNow)=>store.edit(signal,async(state,save)=>{
       liveNow();
       const i=state?.profiles.findIndex(r=>r.id===id);
