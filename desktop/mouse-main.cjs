@@ -55,7 +55,7 @@ async function writeAccountPresentation(directory,current){
  await writePrivateJSON(filename,{v:1,name:current.name,avatar:current.avatar,certificate:current.certificate,avatarChoiceVersion:previous?.avatarChoiceVersion===1?1:0});
 }
 let paneFocus;
-let homeAccess;
+let homeAccess,voiceHome;
 let welcomeWindow,onboardingService,passwordVault,passwordManager,localAuth,releaseStartupWindows=null;
 let win,browser,store,exitController,libraryService,overlayGate,startService,globalCapture,privateMode,localCaptures,notebookService,desktopService,pageZoom,imageDrag,progress,progressBridge,documentService,documentPreparation,documentClosing,settingsService,importService,adBlock,adBlockExceptions,workspaceGestures,inputLanguage,flashService,connectionInbox,profileService,accountClient,accountSync,accountKeychain;
 let flashPanelWanted=false,deviceIdentityPromise=null,accountTransitionId=null,accountProfileLocked=false,accountLogoutSync=false,workspaceRestore=null;
@@ -123,7 +123,7 @@ if(ownsProfile)app.whenReady().then(async()=>{
    beforeLogout:async()=>{
     workspaceRestore?.invalidate();
     if(!win)return;
-    await prepareDocuments();await flashService?.pause();connectionInbox?.clear();homeAccess?.cancel();accountProfileLocked=true;passwordManager?.cancel('profile-lock');win?.hide();
+    await prepareDocuments();await flashService?.pause();connectionInbox?.clear();voiceHome?.pause();homeAccess?.cancel();accountProfileLocked=true;passwordManager?.cancel('profile-lock');win?.hide();
     try{await accountSync?.stop();await flushCurrentProfile();}catch(error){accountProfileLocked=false;accountSync?.start();show();await releaseDocumentsUI();throw error;}
     // Publish the final lightweight edits before deleting credentials. The
     // hidden, locked shell cannot issue account operations while this native
@@ -169,7 +169,7 @@ if(ownsProfile)app.whenReady().then(async()=>{
     await startupGate.showStartupGate({electron:require('electron'),account:accountClient,onboarding:onboardingService,onWindow:value=>{welcomeWindow=value;},onReady:async gate=>{
      if(test&&process.argv.includes('--mouse-645-account-smoke')&&initial.blocked)await require(isMac&&app.getVersion()==='6.0.58'?'./mouse-658-account-smoke.cjs':retainedSmoke('./mouse-645-account-smoke.cjs')).recordStartupGuard({app,profileContext,accountState:accountClient.state(),gate,onboarding:onboardingService});
      if(test&&process.argv.includes('--mouse-647-welcome-smoke'))await require('./mouse-647-welcome-smoke.cjs')({app,gate,onboarding:onboardingService,profileContext});
-     if(test&&!initial.blocked)await require((isMac||isWindows)&&app.getVersion()==='6.0.65'?(isWindows?'./mouse-665-windows-welcome-smoke.cjs':'./mouse-665-welcome-smoke.cjs'):(isMac||isWindows)&&app.getVersion()==='6.0.64'?'./mouse-664-welcome-smoke.cjs':isMac&&app.getVersion()==='6.0.63'?'./mouse-663-welcome-smoke.cjs':isMac&&app.getVersion()==='6.0.62'?'./mouse-662-welcome-smoke.cjs':isMac&&app.getVersion()==='6.0.61'?'./mouse-660-welcome-smoke.cjs':isMac&&app.getVersion()==='6.0.59'?'./mouse-659-welcome-smoke.cjs':isMac&&app.getVersion()==='6.0.58'?'./mouse-658-welcome-smoke.cjs':'./mouse-656-welcome-smoke.cjs')({app,gate,onboarding:onboardingService,profileContext});
+     if(test&&!initial.blocked)await require((isMac||isWindows)&&['6.0.65','6.0.85'].includes(app.getVersion())?(isWindows?'./mouse-665-windows-welcome-smoke.cjs':'./mouse-665-welcome-smoke.cjs'):(isMac||isWindows)&&app.getVersion()==='6.0.64'?'./mouse-664-welcome-smoke.cjs':isMac&&app.getVersion()==='6.0.63'?'./mouse-663-welcome-smoke.cjs':isMac&&app.getVersion()==='6.0.62'?'./mouse-662-welcome-smoke.cjs':isMac&&app.getVersion()==='6.0.61'?'./mouse-660-welcome-smoke.cjs':isMac&&app.getVersion()==='6.0.59'?'./mouse-659-welcome-smoke.cjs':isMac&&app.getVersion()==='6.0.58'?'./mouse-658-welcome-smoke.cjs':'./mouse-656-welcome-smoke.cjs')({app,gate,onboarding:onboardingService,profileContext});
     }});
    }
   }
@@ -189,7 +189,7 @@ if(ownsProfile)app.whenReady().then(async()=>{
  // The native module rounds the normal root view, without changing style masks.
  const mainWindow=options=>(isMac||isWindows)?require('./mouse-main-window.cjs').createMainWindow(require('electron'),options):new BrowserWindow(options);
  const initialWindowBounds=isMac?require('./mouse-main-window.cjs').initialMacBounds(require('electron').screen.getPrimaryDisplay().workArea):{width:1440,height:960,minWidth:800,minHeight:600};
- const homeLink=isWindows&&app.getVersion()==='6.0.65'||isMac&&app.getVersion()==='6.0.68';
+ const homeLink=isWindows&&['6.0.65','6.0.85'].includes(app.getVersion())||isMac&&app.getVersion()==='6.0.68';
  win=mainWindow({title:'Mouse',...initialWindowBounds,show:false,backgroundColor:nativeTheme.shouldUseDarkColors?'#10151e':'#f3f5f9',frame:false,fullscreenable:true,roundedCorners:!isMac,icon:path.join(__dirname,'icons/mouse-browser-light.png'),autoHideMenuBar:!isMac,kiosk:false,simpleFullscreen:false,alwaysOnTop:false,webPreferences:{preload:path.join(__dirname,'mouse-preload.cjs'),additionalArguments:[...(homeLink?['--mouse-home-link']:[]),'--mouse-version='+app.getVersion(),...(test?['--mouse-test']:[])],nodeIntegration:false,contextIsolation:true,sandbox:true,webSecurity:true,webviewTag:false}});
  let settingsOverlay=null,chromeMaterial=null;if(isMac||isWindows)settingsOverlay=require('./mouse-settings-overlay.cjs').install({win,ipcMain,trusted,theme:()=>nativeTheme.shouldUseDarkColors?'dark':'light',material:()=>chromeMaterial?.active===true,paintCorners:rects=>isMac?require('./mouse-native-menu.node').paneCorners(rects):require('./mouse-platform.node').paneCorners(win.getNativeWindowHandle(),rects),activeBrowser:()=>privateMode?.current?.browser||browser,passiveWheelOverlay:isMac?value=>require('./mouse-native-menu.node').passiveWheelOverlay(value):undefined});
  if(isMac||isWindows)chromeMaterial=require(isMac?'./mouse-chrome-material.cjs':'./mouse-windows-chrome-material.cjs').install({win,nativeTheme,...(isWindows?{readMaterial:()=>require('./mouse-platform.node').windowMaterialState(win.getNativeWindowHandle())}:{}),backgroundChanged:()=>settingsOverlay.backgroundChanged(),notify:state=>{if(!win.webContents.isDestroyed())win.webContents.send('mouse:material-state',state);},report:log});
@@ -232,10 +232,10 @@ if(ownsProfile)app.whenReady().then(async()=>{
   selectAvatarPreset:async(item)=>{const current=accountClient.snapshot();if(!current){if(profileContext.active!==null)throw Error('Войдите в Mouse ID, чтобы изменить Мауса.');return null;}if(current.accountId!==profileContext.active)throw Error('Сначала завершите вход в Mouse ID.');return accountClient.selectAvatarPreset(item.presetId,{expectedAvatarHash:item.sha256});}});
  if(profileService){
   const accountExport=require('./mouse-account-export.cjs').create({client:accountClient,clipboard:require('electron').clipboard,getDirectory:()=>app.getPath('downloads'),onDownload:event=>{if(!libraryService?.recordNativeDownload(event))throw Error('Загрузки сейчас недоступны.');},isAvailable:()=>!privateMode?.current&&!privateMode?.busy&&!exitController.isClosing()&&!accountProfileLocked});
-  if(app.getVersion()==='6.0.65')workspaceRestore=new (require('./mouse-665-workspace-restore.cjs').MouseWorkspaceRestore)({context:profileContext,account:accountClient,
+  if(['6.0.65','6.0.85'].includes(app.getVersion()))workspaceRestore=new (require('./mouse-665-workspace-restore.cjs').MouseWorkspaceRestore)({context:profileContext,account:accountClient,
    canUse:()=>!privateMode?.current&&!privateMode?.busy&&!win.isDestroyed(),confirm:options=>dialog.showMessageBox(win,options),
    transition:require('./mouse-665-workspace-restore.cjs').createWorkspaceRestoreTransition({exitController,canSwitch:()=>!accountProfileLocked,
-    lock:()=>{homeAccess?.cancel();accountProfileLocked=true;},stop:()=>accountSync?.stop(),relaunch:relaunchAccount,
+    lock:()=>{voiceHome?.pause();homeAccess?.cancel();accountProfileLocked=true;},stop:()=>accountSync?.stop(),relaunch:relaunchAccount,
     resume:async()=>{accountProfileLocked=false;accountSync?.start();show();await releaseDocumentsUI();}})});
   let profileEditing=false;
   ipcMain.handle('mouse:profile',async(event,action,payload={})=>{
@@ -389,12 +389,18 @@ browser.mouseAdBlockExceptions=adBlockExceptions;browser.mouseAdBlockEnabled=()=
  ipcMain.handle('mouse:appearance',(e,value)=>{trusted(e);return (privateMode?.current?.browser||browser).mousePageTone.set(value);});
  ipcMain.handle('mouse:theme',(e,theme,panels)=>{trusted(e);if(chromeMaterial){const state=chromeMaterial.set(theme,panels);updateDock();return state;}if(!['dark','light'].includes(theme))throw Error('Unsupported theme');nativeTheme.themeSource=theme;updateDock();if(settingsOverlay)settingsOverlay.backgroundChanged();else win.setBackgroundColor(theme==='light'?'#f3f5f9':'#10151e');return true});
  ipcMain.handle('mouse:update',async(e,action)=>{trusted(e);if(action==='state')return{...updates.state};if(!['check','download','open','install'].includes(action))throw Error('Unsupported update action');if(action!=='install')return updates.run(action);try{await prepareDocuments();return await updates.run(action);}catch(error){if(error.code==='MOUSE_DOCUMENT_CANCEL')return{...updates.state};throw error;}finally{if(!exitController.isClosing()&&!privateMode?.busy)await releaseDocumentsUI();}});
- privateMode=new (require('./mouse-private.cjs').PrivateMode)({e:require('electron'),win,entry,normalBrowser:browser,normalGate:overlayGate,normalStore:store,cornerMask:settingsOverlay?(rects,owner)=>settingsOverlay.cornerMask(rects,owner):undefined,router:ipcRouter,trusted,globalCapture,paneFocus,test,prepareDocuments,documentService,closeDocumentTab,canCreateRoomWindow:()=>!(isMac||isWindows)||!accountProfileLocked&&!exitController?.isClosing(),attachAdBlockSession:ses=>adBlock.attach(ses),trackAdBlockPage:wc=>adBlock.track(wc),adBlockExceptions,adBlockEnabled:()=>adBlock.enabled,onPrivacySettled:()=>{if(!privateMode?.current)void homeAccess?.refreshAvailability?.();progressBridge.resume();notebookService?.privacySettled();void passwordManager?.changed();if(isMac||isWindows)(privateMode?.current?.browser||browser).emit();},onPrivacyChange:()=>{homeAccess?.cancel();connectionInbox?.clear();passwordManager?.cancel('private');void accountClient?.operation('cancel').catch(()=>{});flashPanelWanted=false;profileService?.cancelPending();inputLanguage?.clear();workspaceGestures?.cancel();extensionCompat.suspend();importService.cancelPending();documentService.clear();progressBridge.clear();localCaptures.privacyChanged();notebookService?.privacyChanged();imageDrag.cancel();clearDesktopPreviewUI();return Promise.all([passwordManager?.flush(),importService.flush(),adBlockExceptions.flush(),adBlock.flush(),profileService?.flush()]);}});
+ privateMode=new (require('./mouse-private.cjs').PrivateMode)({e:require('electron'),win,entry,normalBrowser:browser,normalGate:overlayGate,normalStore:store,cornerMask:settingsOverlay?(rects,owner)=>settingsOverlay.cornerMask(rects,owner):undefined,router:ipcRouter,trusted,globalCapture,paneFocus,test,prepareDocuments,documentService,closeDocumentTab,canCreateRoomWindow:()=>!(isMac||isWindows)||!accountProfileLocked&&!exitController?.isClosing(),attachAdBlockSession:ses=>adBlock.attach(ses),trackAdBlockPage:wc=>adBlock.track(wc),adBlockExceptions,adBlockEnabled:()=>adBlock.enabled,onPrivacySettled:()=>{if(!privateMode?.current)void homeAccess?.refreshAvailability?.();progressBridge.resume();notebookService?.privacySettled();void passwordManager?.changed();if(isMac||isWindows)(privateMode?.current?.browser||browser).emit();},onPrivacyChange:()=>{voiceHome?.pause();homeAccess?.cancel();connectionInbox?.clear();passwordManager?.cancel('private');void accountClient?.operation('cancel').catch(()=>{});flashPanelWanted=false;profileService?.cancelPending();inputLanguage?.clear();workspaceGestures?.cancel();extensionCompat.suspend();importService.cancelPending();documentService.clear();progressBridge.clear();localCaptures.privacyChanged();notebookService?.privacyChanged();imageDrag.cancel();clearDesktopPreviewUI();return Promise.all([passwordManager?.flush(),importService.flush(),adBlockExceptions.flush(),adBlock.flush(),profileService?.flush()]);}});
  if(homeLink){
   homeAccess=require('./mouse-home-access.cjs').install({electron:require('electron'),win,browser,trusted,
    store,apiAvailable:true,webAvailable:true,
    available:()=>!privateMode?.current&&!privateMode?.busy&&!accountProfileLocked&&!exitController?.isClosing()});
   app.once('will-quit',()=>homeAccess.dispose());
+  if(app.getVersion()==='6.0.85')voiceHome=require('./mouse-voice-home.cjs').install({
+   electron:require('electron'),win,browser,show,trusted,
+   available:()=>!privateMode?.current&&!privateMode?.busy&&!accountProfileLocked&&!exitController?.isClosing()&&win.webContents.getURL()===entry,
+   providers:()=>homeAccess.voiceProviders(),
+   accountName:()=>profileService?.value?.name||accountClient?.localIdentity()?.name||''
+  });
  }
  require('./mouse-adblock-exceptions.cjs').install({service:adBlockExceptions,ipcMain,trusted,getBrowser:()=>privateMode?.current?.browser||browser,getEnabled:()=>adBlock.enabled,isAvailable:()=>!privateMode?.busy&&!exitController?.isClosing()});
  ipcMain.handle('mouse:extensions',async(e,action,args={})=>{
@@ -467,9 +473,10 @@ browser.mouseAdBlockExceptions=adBlockExceptions;browser.mouseAdBlockEnabled=()=
   if(process.argv.includes('--mouse-664-windows-documents-smoke'))await require('./mouse-664-windows-documents-smoke.cjs').run({app,win,browser,desktopService,documentService,globalCapture,privateMode});
   if(process.argv.some(flag=>['--mouse-660-connections-smoke','--mouse-660-connections-read'].includes(flag)))await require('./mouse-664-windows-connections-smoke.cjs')({expectedVersion:'6.0.64',app,win,browser,store,desktopService,flashService,libraryService});
  }
- if(test&&isWindows&&app.getVersion()==='6.0.65'){
-  await require('./mouse-665-windows-owner-avatar.cjs').normal({expectedVersion:'6.0.65',app,win,profileService,profileContext});
+ if(test&&isWindows&&['6.0.65','6.0.85'].includes(app.getVersion())){
+  await require('./mouse-665-windows-owner-avatar.cjs').normal({expectedVersion:app.getVersion(),app,win,profileService,profileContext});
   log('MOUSE_665_WINDOWS_AVATAR_STARTUP_COMPLETE '+process.pid);
+  if(app.getVersion()==='6.0.85'&&process.argv.includes('--mouse-685-parity-smoke')&&process.argv.includes('--mouse-windows-smoke')){await require('./mouse-685-windows-parity-smoke.cjs')({app,win,profileContext});return;}
   if(process.argv.some(flag=>['--mouse-660-avatar-smoke','--mouse-660-avatar-read'].includes(flag))){await require('./mouse-665-windows-avatar-smoke.cjs').run({expectedVersion:'6.0.65',app,win,profileService,profileContext});return;}
   if(process.argv.some(flag=>['--mouse-662-notebook-smoke','--mouse-662-notebook-read'].includes(flag)))await require('./mouse-665-windows-notebook-smoke.cjs')({expectedVersion:'6.0.65',app,win,browser,store,desktopService,notebookService,localCaptures,extensions,globalCapture});
   if(process.argv.includes('--mouse-665-windows-documents-smoke'))await require('./mouse-665-windows-documents-smoke.cjs').run({app,win,browser,desktopService,documentService,globalCapture,privateMode});

@@ -1,0 +1,91 @@
+/* Keep listening visible in the shell, outside any service's web contents. */
+:root .toolbar #mouse-voice-indicator {
+ display:flex; align-items:center; flex:none; min-width:0; padding:1px;
+ background:var(--panel); border:1px solid var(--line); border-radius:15px;
+ color:var(--text); -webkit-app-region:no-drag;
+}
+:root .toolbar #mouse-voice-indicator[hidden] { display:none!important }
+:root .toolbar #mouse-voice-indicator button {
+ display:flex; align-items:center; gap:5px; background:transparent; color:inherit; box-shadow:none;
+ height:24px; min-height:0; padding:0 6px; border:0; border-radius:12px;
+ font:500 12px/1 system-ui,sans-serif; white-space:nowrap; cursor:pointer;
+}
+:root .toolbar #mouse-voice-indicator button:last-child { width:24px; padding:0; justify-content:center }
+:root .toolbar #mouse-voice-indicator button:hover { background:var(--hover) }
+:root .toolbar #mouse-voice-indicator button:focus-visible { outline:2px solid var(--accent) }
+#mouse-voice-indicator svg { width:15px; height:15px }
+#mouse-voice-indicator button:first-child svg { color:var(--voice-tint,var(--accent)) }
+#mouse-voice-indicator:is([data-phase=waiting],[data-phase=listening],[data-phase=speaking]) { --voice-tint:#13834c }
+:root[data-theme=dark] #mouse-voice-indicator:is([data-phase=waiting],[data-phase=listening],[data-phase=speaking]) { --voice-tint:#63dea4 }
+#mouse-voice-indicator[data-phase=error] { --voice-tint:#e14b4b }
+@media(max-width:900px) {
+ :root .toolbar #mouse-voice-indicator button span { display:none }
+ #mouse-voice-indicator[data-phase=listening] button:first-child { background:color-mix(in srgb,var(--voice-tint) 25%,transparent) }
+}
+
+#mouse-voice-home {
+ width:min(540px,calc(100vw - 24px)); max-height:calc(100vh - 24px);
+ margin:auto; padding:0; border:1px solid var(--line); border-radius:18px;
+ color:var(--text); background:var(--panel); box-shadow:0 18px 60px #0003;
+ overflow:hidden; line-height:1.45; overflow-wrap:anywhere; -webkit-app-region:no-drag;
+}
+#mouse-voice-home[open] { display:flex; flex-direction:column }
+#mouse-voice-home header { flex:none; display:flex; align-items:center; padding:13px 17px; gap:8px; font-size:16px }
+#mouse-voice-home header svg { width:19px; height:19px; color:var(--accent) }
+#mouse-voice-home header strong { flex:1 }
+#mouse-voice-home .voice-body { overflow:auto; overscroll-behavior:contain; padding:16px 18px 20px }
+#mouse-voice-home :is(h3,p,ul,dl,dd,label) { margin:0 }
+#mouse-voice-home :is(h3,#voice-name-label,.voice-switch strong) { font-size:14px; font-weight:600 }
+#mouse-voice-home :is(p,small,dd) { display:block; color:var(--muted); font-size:12px }
+#mouse-voice-home p { margin-top:6px }
+#mouse-voice-home .voice-intro { padding:13px 15px; border-radius:13px; background:color-mix(in srgb,var(--accent) 8%,var(--panel)) }
+#mouse-voice-home .voice-switch { flex-direction:row; align-items:center; justify-content:space-between; cursor:pointer }
+#mouse-voice-home #voice-phase { color:var(--accent); font-weight:500 }
+#mouse-voice-home #voice-message { color:var(--text) }
+#mouse-voice-home #voice-resume { margin-top:8px }
+#mouse-voice-home #voice-enable {
+ appearance:none; display:flex; align-items:center; flex:none; height:23px; width:39px; min-height:0;
+ background:#808591; border-radius:16px; padding:2px; margin:0; border:0; cursor:pointer;
+}
+#mouse-voice-home #voice-enable::before {
+ content:""; width:19px; height:19px; border-radius:50%; background:#fff; box-shadow:0 1px 3px #0003;
+}
+#mouse-voice-home #voice-enable:checked { background:var(--mouse-switch-on,#26bc76); justify-content:flex-end }
+#mouse-voice-home #voice-enable:disabled { opacity:.55; cursor:default }
+#mouse-voice-home #voice-enable:focus-visible { outline-offset:2px }
+#mouse-voice-home details { margin-top:12px }
+#mouse-voice-home summary { color:var(--accent); cursor:pointer; font-weight:600; width:fit-content }
+#mouse-voice-home dl { display:grid; grid-template-columns:auto 1fr; gap:9px 12px; margin:12px 0 }
+#mouse-voice-home dt { font-weight:600 }
+#mouse-voice-home section+section,#mouse-voice-home details+section {
+ padding-top:14px; margin-top:14px; border-top:1px solid var(--line);
+}
+#mouse-voice-home form { display:flex; flex-direction:column; gap:8px }
+#mouse-voice-home #voice-date-form,#mouse-voice-home #voice-app-form { margin-top:8px }
+#mouse-voice-home .voice-row { display:flex; gap:8px; align-items:center; justify-content:space-between }
+#mouse-voice-home input:not([type=checkbox]) {
+ width:100%; flex:1; min-width:0; padding:6px 8px; height:33px;
+ background:var(--bg); border:1px solid var(--line); border-radius:8px;
+}
+#mouse-voice-home input[type=datetime-local] { flex:none; width:210px; max-width:100% }
+#mouse-voice-home .voice-annual { flex-direction:row; align-items:center; gap:5px; cursor:pointer }
+#mouse-voice-home #voice-annual { width:15px; height:15px; margin:0; accent-color:var(--accent) }
+#mouse-voice-home button { min-height:31px; padding:4px 10px; border-radius:9px }
+#mouse-voice-home #voice-close,#mouse-voice-home li button {
+ display:grid; place-items:center; width:28px; height:28px; min-height:0; padding:0; flex:none;
+ font-size:19px; background:transparent; color:var(--muted); border:none;
+}
+#mouse-voice-home #voice-close:hover,#mouse-voice-home li button:hover { background:var(--hover); color:var(--text) }
+#mouse-voice-home ul { padding:0; list-style:none }
+#mouse-voice-home li { display:flex; align-items:center; justify-content:space-between; gap:8px; padding:6px 0 }
+#mouse-voice-home li+li { border-top:1px solid var(--line) }
+#mouse-voice-home #voice-error {
+ flex:none; max-height:20vh; overflow:auto; padding:10px 18px;
+ color:var(--text); border-top:1px solid var(--line); background:color-mix(in srgb,#fa3030 10%,var(--panel));
+}
+@media(max-width:500px) {
+ #mouse-voice-home #voice-date-form .voice-row:first-child,#mouse-voice-home #voice-app-form .voice-row { flex-direction:column; align-items:stretch }
+ #mouse-voice-home input:not([type=checkbox]) { flex:1 0 auto; width:100% }
+ #mouse-voice-home #voice-name-form input { flex:1 1 auto }
+ #mouse-voice-home dl { grid-template-columns:1fr; gap:4px }
+}

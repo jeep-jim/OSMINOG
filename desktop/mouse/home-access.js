@@ -120,7 +120,7 @@ globalThis.createMouseHomeAccess=({N,model:m,selected,layout})=>{
  const providers=new Map([['openai','OpenAI'],['claude','Claude'],['gemini','Gemini'],['deepseek','DeepSeek'],['alice','Алиса']]);
  const origins=new Map([['https://chatgpt.com','openai'],['https://claude.ai','claude'],['https://gemini.google.com','gemini'],
   ['https://chat.deepseek.com','deepseek'],['https://alice.yandex.ru','alice'],['https://alisa.yandex.ru','alice']]);
- const telegramSupported=(N.platform==='win32'&&N.version==='6.0.65')||N.version==='6.0.81';
+ const telegramSupported=(N.platform==='win32'&&N.version==='6.0.65')||['6.0.81','6.0.82','6.0.83','6.0.84','6.0.85'].includes(N.version);
  const inspectRights=telegramSupported||['6.0.78','6.0.79','6.0.80'].includes(N.version);
  const hasDirect=inspectRights||N.version==='6.0.77';
  if(hasDirect)providers.set('chatgpt','ChatGPT');

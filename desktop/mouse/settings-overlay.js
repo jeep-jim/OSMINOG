@@ -33,7 +33,7 @@ const createMouseSettingsOverlay=({N,model,document:doc=document,onFailure=()=>{
   mark(doc.querySelector('#ai-slot'),model.aiId);mark(doc.querySelector('#ai-preview-slot'),model.aiPreviewId);
  }
  return{enabled:true,sync(panels=[],quickPanel=null){
-  clearNativeSlots();const settingsOpen=model.settingsOpen===true,quickOpen=!!quickPanel,avatarOpen=!!doc.querySelector('#mouse-avatar-picker[data-native-page-overlay]'),desktopOpen=!!doc.querySelector('#desktop-tray[data-native-page-overlay]')||!!doc.querySelector(':is(#mouse-adjacent-link,#mouse-page-menu)[data-native-page-overlay]'),gestureOpen=doc.body.dataset?.desktopGestureHeld==='true',open=settingsOpen||quickOpen||avatarOpen||desktopOpen||gestureOpen;
+  clearNativeSlots();const settingsOpen=model.settingsOpen===true,quickOpen=!!quickPanel,avatarOpen=!!doc.querySelector('#mouse-avatar-picker[data-native-page-overlay]'),desktopOpen=!!doc.querySelector('#desktop-tray[data-native-page-overlay]')||!!doc.querySelector(':is(#mouse-adjacent-link,#mouse-page-menu,#mouse-orchestration)[data-native-page-overlay]'),gestureOpen=doc.body.dataset?.desktopGestureHeld==='true',open=settingsOpen||quickOpen||avatarOpen||desktopOpen||gestureOpen;
   doc.body.classList.toggle('quick-overlay-open',quickOpen);
   doc.body.classList.toggle('avatar-overlay-open',avatarOpen);
   doc.body.classList.toggle('desktop-overlay-open',desktopOpen||gestureOpen);

@@ -159,4 +159,39 @@ function createRooms({browser,win,electron,scope,lease}){
   return message;
  };
 }
-module.exports={createRooms};
+module.exports={visitRoom,createRooms};
+
+// Use the same single-use renderer ticket as a normal room switch. No page
+// handles or titles need to cross into an AI chat for this operation.
+async function visitRoom({browser,win,scope,valid,approve,signal,room,seconds=0}){
+ const service=browser.mouseDesktops,bank=service.bank;
+ if(scope!=='home'||!Number.isSafeInteger(room)||room<1||room>bank.items.length||
+    !Number.isSafeInteger(seconds)||seconds<0||seconds>30)unavailable();
+ const original=bank.items.find(d=>d.id===bank.active),target=bank.items[room-1],epoch=bank.selectionEpoch;
+ if(!original||!target)unavailable();
+ const check=()=>{
+  if(!valid()||signal.aborted||browser.mouseDesktops!==service||service.bank!==bank||browser.privateMode!==false||
+     bank.items[room-1]!==target||!bank.items.includes(original)||service.previews?.locked||service.previews?.disposed)unavailable();
+ };
+ check();
+ if(!await approve({action:'switch_room',site:'Mouse',target:'№'+room+(seconds?' · '+seconds+' s ↩':'')}))unavailable();
+ check();
+ if(bank.active!==original.id||bank.selectionEpoch!==epoch)unavailable();
+ if(original===target)return 'Already in room '+room;
+ async function select(d){
+  const before=bank.selectionEpoch;
+  const ok=await deliver(service,win,{op:'switch',desk:d.id,id:d.id},()=>{
+   check();if(before!==bank.selectionEpoch)unavailable();
+  });
+  check();
+  if(!ok||bank.active!==d.id)unavailable();
+ }
+ await select(target);
+ if(!seconds)return 'Active room '+room;
+ const selected=bank.selectionEpoch;
+ await require('node:timers/promises').setTimeout(seconds*1000,undefined,{signal});
+ check();
+ if(selected!==bank.selectionEpoch||bank.active!==target.id)return 'User switched rooms. Return cancelled.';
+ await select(original);
+ return 'Previewed room '+room+' and returned to the original room.';
+}

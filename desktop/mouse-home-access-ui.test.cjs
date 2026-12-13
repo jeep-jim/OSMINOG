@@ -1092,3 +1092,12 @@ test('82 Chromium keeps the active chat on the page and isolates the optional pl
  assert.equal(await ui('options').evaluate(el=>el.scrollWidth<=el.clientWidth+1),true);
  assert.deepEqual(await page.evaluate(()=>window.planCalls.filter(n=>/^plan-|^enable/.test(n))),['plan-accounts','plan-login','plan-models']);
 });
+
+test('85 keeps direct setup and existing Telegram controls alongside optional voice recognition',async()=>{
+ const fresh=fixture({version:'6.0.85',url:'',api:true,configured:false});
+ await flush();
+ assert.equal(fresh.$('plan-open').hidden,false);
+ const session=fixture({version:'6.0.85'});await flush();
+ session.hooks.changed(tgGrant);
+ assert.equal(session.$('telegram-open').hidden,false);
+});

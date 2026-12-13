@@ -94,9 +94,14 @@ HANDLE openChild(HANDLE parent,const std::wstring& child,ACCESS_MASK access,ULON
  if(status<0){SetLastError(ntError(status));return INVALID_HANDLE_VALUE;}return handle;
 }
 napi_value openRoot(napi_env env,napi_callback_info info){
- size_t count=2;napi_value args[2];napi_get_cb_info(env,info,&count,args,nullptr,nullptr);std::wstring root;bool lockMutations=false;
- if(count<1||count>2||!string(env,args[0],root))return fail(env,"Absolute Windows project root required");
- if(count==2&&napi_get_value_bool(env,args[1],&lockMutations)!=napi_ok)return fail(env,"Windows root mutation lock must be boolean");
+ size_t count=3;napi_value args[3];napi_get_cb_info(env,info,&count,args,nullptr,nullptr);std::wstring root;bool lockMutations=false,localOnly=false;
+ if(count<1||count>3||!string(env,args[0],root))return fail(env,"Absolute Windows project root required");
+ if(count>=2&&napi_get_value_bool(env,args[1],&lockMutations)!=napi_ok)return fail(env,"Windows root mutation lock must be boolean");
+ if(count==3){
+  if(!lockMutations||napi_get_value_bool(env,args[2],&localOnly)!=napi_ok||!localOnly||
+     root.size()<3||!iswalpha(root[0])||root[1]!=L':'||root[2]!=L'\\'||
+     GetDriveTypeW(root.substr(0,3).c_str())!=DRIVE_FIXED)return fail(env,"Local application drive required");
+ }
  if(root.rfind(L"\\\\?\\UNC\\",0)==0)root=L"\\\\"+root.substr(8);
  else if(root.rfind(L"\\\\?\\",0)==0)root=root.substr(4);
  const bool drive=root.size()>=3&&iswalpha(root[0])&&root[1]==L':'&&(root[2]==L'\\'||root[2]==L'/');
@@ -133,9 +138,14 @@ napi_value holdDirectory(napi_env env,napi_callback_info info){
  return fdValue(env,guard);
 }
 napi_value openRead(napi_env env,napi_callback_info info){
- size_t count=2;napi_value args[2];napi_get_cb_info(env,info,&count,args,nullptr,nullptr);HANDLE parent;std::wstring child;
- if(count!=2||!descriptor(env,args[0],parent)||!name(env,args[1],child))return fail(env,"Invalid project file component");
- Handle handle(openChild(parent,child,FILE_READ_DATA|FILE_READ_ATTRIBUTES,kOpen,kReparse|kNonDirectory));
+ size_t count=3;napi_value args[3];napi_get_cb_info(env,info,&count,args,nullptr,nullptr);HANDLE parent;std::wstring child;bool lockImage=false;
+ if((count!=2&&count!=3)||!descriptor(env,args[0],parent)||!name(env,args[1],child))return fail(env,"Invalid project file component");
+ if(count==3&&(napi_get_value_bool(env,args[2],&lockImage)!=napi_ok||!lockImage||child.size()<=4||
+     _wcsicmp(child.c_str()+child.size()-4,L".exe")!=0))return fail(env,"Application image required");
+ // Keep a selected image readable but deny writes, renames and deletes through
+ // CreateProcess. Ordinary archive/profile readers keep their existing sharing.
+ Handle handle(openChild(parent,child,FILE_READ_DATA|FILE_READ_ATTRIBUTES,kOpen,kReparse|kNonDirectory,
+  lockImage?FILE_SHARE_READ:kDirectoryShare,lockImage?(kCaseInsensitive|kDontReparse):kCaseInsensitive));
  if(handle.value==INVALID_HANDLE_VALUE)return fail(env,"Project file cannot be read",GetLastError());
  FileStat stat;if(!statHandle(handle.value,stat)||!regular(stat))return fail(env,"Only ordinary files without symlinks or hardlinks can be read");
  return fdValue(env,handle);

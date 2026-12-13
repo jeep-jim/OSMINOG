@@ -58,6 +58,7 @@ async function install({win,browser,store,library,ipcMain,trusted,notify=()=>{},
    const enabled=available&&row.enabled!==false;
    const result={label:String(row.label||''),enabled};
    if(row.icon?.toDataURL)result.icon=row.icon.toDataURL();
+   if(row.id==='mouse-context-ai-access')result.aiSwitch=true;
    if(row.type==='checkbox'||row.type==='radio')result.checked=!!row.checked;
    if(Array.isArray(row.submenu))result.children=describe(row.submenu,enabled);
    else if(enabled&&typeof row.click==='function'){
@@ -132,6 +133,10 @@ async function install({win,browser,store,library,ipcMain,trusted,notify=()=>{},
   if(target.source==='guest'&&target.native&&!target.internal){
    const translate=browser.mouseTranslation?.contextItem(target.native);
    if(translate)items.splice(1,0,{...translate,click:guarded(target,translate.click)});
+  }
+  if(target.id&&!target.internal&&isAvailable()){
+   const access=browser.mouseAIContextItem?.(target.id,en);
+   if(access)items.splice(1,0,{...access,click:guarded(target,access.click)});
   }
   if(legacy.length){items.push({type:'separator'});for(const item of legacy)items.push({...item,...(en&&item.label?{label:EN[item.label]||item.label}:{}),...(typeof item.click==='function'?{click:guarded(target,item.click)}:{})});}
   if(linkURL&&canLayout&&!target.internal&&target.source==='guest'){
