@@ -101,10 +101,31 @@ async function fixture(host,kind='custom',mode='normal'){
       if(mode==='second-user'){append('user',json);return;}
       if(mode==='missing')return;
       if(mode==='runner'){
-        const mouse=text.match(/"mouse":"([a-f0-9]+)"/)?.[1];
-        const response=window.count===1?{mouse,action:'preview_room',args:{room:2,seconds:5}}:
-          {mouse,action:'done',answer:text.includes('preview completed')?'Показал вторую и вернулся':'missing result'};
-        append('assistant',JSON.stringify(response));
+        const mouse=text.match(/Маус ([a-f0-9]{32}) /)?.[1];
+        append('assistant',window.count===1?'Маус '+mouse+' показать 2 5':
+          text.includes('preview completed')?'Показал вторую и вернулся':'missing result');
+        return;
+      }
+      if(mode==='thinking'){
+        const shell=document.createElement('article');
+        shell.className='ds-message';
+        shell.innerHTML='<div class="ds-think-content">Не передавать рассуждения</div>';
+        list.append(shell);
+        setTimeout(()=>{
+          const echo=shell.previousElementSibling;
+          echo.replaceWith(echo.cloneNode(true));
+          shell.replaceChildren();
+          const output=document.createElement('div');
+          output.className='ds-markdown';
+          output.textContent='Начало ответа';
+          shell.append(output);
+          shell.setAttribute('aria-busy','true');
+          setTimeout(()=>{
+            output.innerHTML='<p>Вижу две комнаты.</p><p>Вторая — почта.</p>';
+            shell.removeAttribute('aria-busy');
+            shell.replaceWith(shell.cloneNode(true));
+          },2500);
+        },650);
         return;
       }
       const p=append('assistant',mode==='wrong-token'?json.replace(/"mouse":"[^"]+"/,'"mouse":"bad"'):json);
@@ -119,10 +140,22 @@ async function fixture(host,kind='custom',mode='normal'){
     if(deep)box.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();send();}});
     else document.querySelector('button').onclick=send;
     if(mode==='draft')box.value='  ';
+    if(mode==='hidden-draft')box.innerHTML='<span hidden>План на день</span>';
+    if(mode==='voice'||mode==='voice-only'){
+      const button=document.querySelector('button');
+      button.removeAttribute('data-testid');
+      button.setAttribute('aria-label','Голос');
+      if(mode==='voice')box.addEventListener('input',()=>setTimeout(()=>{
+        button.setAttribute('aria-label','Отправить');
+      },480));
+    }
     if(mode==='duplicate')document.querySelector('section').append(document.createElement('textarea'));
     if(mode==='attachment')document.querySelector('section').insertAdjacentHTML('afterbegin','<span data-testid="attachment">File</span>');
     if(mode==='edit')box.addEventListener('input',()=>setTimeout(()=>{box.value='user was typing';},35));
   },{deep,gpt,mode,json:answer(id)});
+  return bind(page,address,id);
+}
+async function bind(page,address,id){
   const cdp=await page.context().newCDPSession(page);
   const {frameTree}=await cdp.send('Page.getFrameTree');
   const {executionContextId}=await cdp.send('Page.createIsolatedWorld',{frameId:frameTree.frame.id,worldName:'mouse-chat-adapter-test'});
@@ -194,4 +227,110 @@ test('DeepSeek shares only a fresh authorized list, verifies the echo and ignore
   assert.equal(await page.evaluate(()=>window.count),['draft','attachment'].includes(mode)?0:1);
   await page.close();
  }
+});
+
+test('readable receives only the final DeepSeek reply after pending reasoning and rerendered turns',browserTest,async t=>{
+ const host=await openBrowser(t),{page,request}=await fixture(host,'deep','thinking');
+ const response=await exchange({...request,readable:true,signal:AbortSignal.timeout(12000)});
+ assert.equal(response,'Вижу две комнаты.\nВторая — почта.');
+ assert.equal(await page.evaluate(()=>window.count),1);
+});
+
+test('ChatGPT waits for the send control, preserves multiline text and refuses hidden drafts and voice buttons',browserTest,async t=>{
+ const host=await openBrowser(t);
+ await Promise.all(['voice','voice-only','hidden-draft','wrong-echo','second-user'].map(async mode=>{
+  const {page,request}=await fixture(host,'gpt',mode);
+  const text='Доступные окна\nКомната 3 · Обзор\nКомната 4 · Заметки';
+  const call=exchange({...request,prompt:text,snapshot:true,signal:AbortSignal.timeout(6500)});
+  if(mode==='voice'){
+   assert.equal(await call,true);
+   assert.equal((await page.locator('[data-message-author-role=user]').last().textContent()).replace(/\n+/g,'\n'),text);
+  }else{
+   const code=mode==='hidden-draft'?'DRAFT':mode==='voice-only'?'NO_SEND':'NO_ECHO';
+   await assert.rejects(call,{code});
+  }
+  if(mode==='hidden-draft')assert.equal(await page.locator('#prompt-textarea').textContent(),'План на день');
+  assert.equal(await page.evaluate(()=>window.count),['hidden-draft','voice-only'].includes(mode)?0:1);
+  await page.close();
+ }));
+});
+
+test('Alice sends only through the matching composer, verifies a new echo and waits for a complete reply',browserTest,async t=>{
+ const host=await openBrowser(t);
+ await Promise.all(['normal','wrong-echo','attachment','voice-only'].map(async mode=>{
+  const page=await host.newPage(),address='https://alice.yandex.ru/chat/ordinary/';
+  await page.route('**/*',route=>route.fulfill({contentType:'text/html; charset=utf-8',body:
+   '<button aria-label="Отправить" id="other">↗</button><main data-testid="alice-chat"></main>'+
+   '<div class="AliceInput"><div class="AliceInput-TextareaWrapper"><div aria-hidden="true" data-touch-input-clone="true"></div>'+
+   '<textarea data-testid="inputbase-textarea" class="AliceInput-Textarea" placeholder="Спросите о чём угодно"></textarea></div>'+
+   '<div class="AliceInput-Controls"><button type="button" data-testid="oknyx" aria-label="Алиса, начни слушать">●</button></div></div>'}));
+  await page.goto(address);
+  await page.evaluate(mode=>{
+   window.sent=[];
+   const input=document.querySelector('textarea'),send=document.querySelector('[data-testid=oknyx]');
+   document.querySelector('#other').onclick=()=>window.sent.push('outside');
+   if(mode==='attachment')input.after(Object.assign(document.createElement('span'),{className:'StandaloneRichInput-Attachments',textContent:'photo.png'}));
+   input.oninput=()=>{if(mode!=='voice-only')setTimeout(()=>send.setAttribute('aria-label','Отправить'),410);};
+   send.onclick=()=>{
+    window.sent.push(send.getAttribute('aria-label'));
+    const text=input.value;
+    setTimeout(()=>{
+     input.value='';
+     const append=(role,text)=>{
+      const message=document.createElement('div');
+      message.dataset.testid='alice-chat-message';
+      const row=document.createElement('div');
+      row.dataset.messageRole=role;
+      row.innerHTML='<div class="Message-Date">13 декабря</div><h1>Беседа</h1>';
+      const bubble=document.createElement('div');
+      bubble.className='Message-Body';
+      bubble.textContent=text;
+      row.append(bubble);message.append(row);document.querySelector('main').append(message);
+     };
+     append('user',mode==='wrong-echo'?'Чужое сообщение':text);
+     append('alice','У меня есть список окон.');
+    },530);
+   };
+  },mode);
+  const {request}=await bind(page,address,token());
+  const job=exchange({...request,readable:true,signal:AbortSignal.timeout(7500)});
+  if(mode==='normal')assert.equal(await job,'У меня есть список окон.');
+  else await assert.rejects(job,{code:mode==='wrong-echo'?'NO_ECHO':mode==='voice-only'?'NO_SEND':'DRAFT'});
+  assert.deepEqual(await page.evaluate(()=>window.sent),['normal','wrong-echo'].includes(mode)?['Отправить']:[]);
+  await page.close();
+ }));
+});
+
+test('Google never writes to ordinary search and sends only from a unique labelled AI composer',browserTest,async t=>{
+ const host=await openBrowser(t);
+ await Promise.all(['normal','search','mixed','unlabelled','duplicate','external'].map(async mode=>{
+  const page=await host.newPage();
+  const address='https://www.google.com/search?q=example'+(mode==='search'?'':mode==='mixed'?'&udm=2&udm=50':'&udm=50');
+  await page.route('**/*',route=>route.fulfill({contentType:'text/html; charset=utf-8',body:
+   '<main data-conversation-id="xyz"><form role="search" data-composer><textarea placeholder="Задайте вопрос"></textarea>'+
+   '<button type="button" aria-label="Отправить">→</button></form></main>'}));
+  await page.goto(address);
+  await page.evaluate(mode=>{
+   window.sent=[];
+   const input=document.querySelector('textarea'),button=document.querySelector('button');
+   if(mode==='external')input.form.action='https://other.example/search';
+   if(mode==='unlabelled')input.placeholder='Поиск';
+   if(mode==='duplicate')input.after(input.cloneNode(true));
+   button.onclick=()=>{
+    window.sent.push(input.value);
+    const echo=document.createElement('user-query');
+    echo.textContent=input.value;input.value='';
+    const reply=document.createElement('model-response');
+    reply.textContent='Виден только выбранный список.';
+    document.querySelector('main').append(echo,reply);
+   };
+  },mode);
+  const {request}=await bind(page,address,token());
+  const job=exchange({...request,readable:true,signal:AbortSignal.timeout(6500)});
+  if(mode==='normal')assert.equal(await job,'Виден только выбранный список.');
+  else await assert.rejects(job,{code:['search','mixed'].includes(mode)?'BLOCKED':'NO_INPUT'});
+  assert.deepEqual(await page.evaluate(()=>window.sent),mode==='normal'?[request.prompt]:[]);
+  assert.equal(await page.locator('textarea').first().inputValue(),'');
+  await page.close();
+ }));
 });

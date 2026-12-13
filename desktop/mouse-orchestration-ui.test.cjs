@@ -55,7 +55,7 @@ chromiumTest('per-chat scope, session consent, task, pin change and emergency st
  assert.equal(await page.locator('.orch-sources .orch-crop').textContent(),'Streaming music');
  await grant.click();
  assert.equal(await sw.isChecked(),true);
- assert.deepEqual(await page.evaluate(()=>calls[0]),{op:'grant',locale:'ru',id:'a',pin:'first',mode:'session',scope:'selected',ids:['s'],minutes:5});
+ assert.deepEqual(await page.evaluate(()=>calls[0]),{op:'grant',share:true,locale:'ru',id:'a',pin:'first',mode:'session',scope:'selected',ids:['s'],minutes:5});
  await page.evaluate(()=>{ui.close();return ui.open('a');});
  assert.equal(await page.evaluate(()=>document.activeElement.tagName),'TEXTAREA');
  await page.locator('textarea').fill('draft');
@@ -134,4 +134,13 @@ chromiumTest('86 bundled logos are offline, origin-specific, visible even in a n
   return [el.dataset.brand,im.naturalWidth,el.textContent,el.offsetWidth>0,src.startsWith('data:image/png')];
  })));
  assert.deepEqual(icons,[...map.map(x=>x[1]),'web'].map(n=>[n,64,'',true,true]));
+});
+chromiumTest('grant without sending is distinct from the explicit handoff button',async t=>{
+ const page=await fixture(t);
+ await page.evaluate(()=>ui.open('a'));
+ const only=page.getByRole('button',{name:'Только разрешить'});
+ assert.equal(await only.isEnabled(),false);
+ await page.locator('[name=source]').check();
+ await only.click();
+ assert.deepEqual(await page.evaluate(()=>calls),[{op:'grant',locale:'ru',id:'a',pin:'first',mode:'read',scope:'selected',ids:['s'],minutes:5}]);
 });

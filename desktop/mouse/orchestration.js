@@ -113,12 +113,14 @@ globalThis.createMouseOrchestration=({N,model:m,show,openPage,status,changed})=>
   const auto=check(ack,node('span','',t('Разрешаю Mouse выполнять команды из ответов сайта '+hostname(chat.origin)+' без новых подтверждений, включая отправку сообщений. Поручения ввожу в Mouse.','Allow Mouse to run instructions in replies from '+hostname(chat.origin)+' without further prompts, including sending messages. I enter tasks in Mouse.')));
   const sources=state.windows.filter(w=>w.id!==chat.id);
   const picked=new Set();
-  const grant=button(t('Дать доступ','Grant access'),'action',()=>{
+  const allow=share=>{
    if(!allowed())return;
-   void run('grant',{...key(chat),mode,scope,...(scope==='room'?{roomId}:{}),ids:scope==='selected'?[...picked]:[],minutes:minutes.valueAsNumber});
-  });
+   void run('grant',{...key(chat),...(share?{share:true}:{}),mode,scope,...(scope==='room'?{roomId}:{}),ids:scope==='selected'?[...picked]:[],minutes:minutes.valueAsNumber});
+  };
+  const grant=button(t('Дать доступ и показать окна','Grant access and share windows'),'action',()=>allow(true));
+  const only=button(t('Только разрешить','Grant only'),'',()=>allow(false));
   const allowed=()=>!!minutes.value&&minutes.validity.valid&&(scope!=='selected'||picked.size>0)&&(mode!=='session'||ack.checked);
-  function ready(){controls.hidden=scope!=='selected';auto.hidden=mode!=='session';grant.disabled=!allowed();}
+  function ready(){controls.hidden=scope!=='selected';auto.hidden=mode!=='session';only.disabled=grant.disabled=!allowed();}
   for(const w of sources){
    const box=input('source','checkbox');box.value=w.id;
    box.onchange=()=>{if(box.checked)picked.add(w.id);else picked.delete(w.id);ack.checked=false;ready();};
@@ -130,8 +132,9 @@ globalThis.createMouseOrchestration=({N,model:m,show,openPage,status,changed})=>
   wrap.append(options(t('Права','Permissions'),['read','confirm','session'],modeLabel,mode,value=>{mode=value;ack.checked=false;ready();}),
    options(t('Какие окна показать','Windows to share'),['selected','room','home'],scopeLabel,scope,value=>{scope=value;ack.checked=false;ready();}),
    controls,duration,node('div','note',t('Поручения и результаты, включая текст окон, попадут в эту беседу на ','Tasks and results, including window text, will be sent to this chat on ')+hostname(chat.origin)+'.'),
+   node('div','note',t('«Показать окна» сразу отправит названия и сайты в эту беседу. «Только разрешить» ничего не отправит.','Sharing sends window titles and sites to this conversation now. Grant only sends nothing.')),
    auto,node('div','end'));
-  wrap.lastChild.append(grant);
+  wrap.lastChild.append(only,grant);
   ready();
   return wrap;
  }
@@ -195,7 +198,12 @@ globalThis.createMouseOrchestration=({N,model:m,show,openPage,status,changed})=>
   }
   if(!chat.native){
    const share=button(chat.shared?t('Обновить окна','Refresh windows'):t('Показать окна','Share windows'),'action',()=>run('shareWindows',key(chat)));
-   wrap.append(line(node('span','note',t('В эту беседу попадут названия доступных окон и сайты. Для чтения страниц и действий введите поручение ниже.','Share current window titles and sites in this chat. Use the task below to read or act.')),share));
+   wrap.append(line(node('span','note',t('«Показать окна» передаёт названия и сайты. Чтобы прочитать страницу или выполнить действие, введите поручение ниже.','Share current window titles and sites in this chat. Use the task below to read or act.')),share));
+  }
+  if(chat.scope==='selected'&&chat.ids?.length===1&&names){
+   const windowId=chat.ids[0];
+   const page=button(t('Показать текст','Share text'),'',()=>run('sharePage',{...key(chat),windowId}));
+   wrap.append(line(node('span','note',t('Отправить в этот чат один фрагмент страницы с ','Send this chat one excerpt from ')+names+t(' для краткого пересказа.',' for a summary.')),page));
   }
   const task=node('textarea');
   task.rows=2;task.maxLength=1500;task.spellcheck=false;task.autocomplete='off';
@@ -206,7 +214,7 @@ globalThis.createMouseOrchestration=({N,model:m,show,openPage,status,changed})=>
   });
   send.disabled=true;task.oninput=()=>{send.disabled=!task.value.trim();};
   task.onkeydown=e=>{if(e.key==='Enter'&&(e.metaKey||e.ctrlKey)&&!e.isComposing){e.preventDefault();send.click();}};
-  const end=line(node('span','note',t('Поручение и результаты появятся в чате на ','The task and results will appear in the chat on ')+hostname(chat.origin)+'.'),send);
+  const end=line(node('span','note',t('Поручение, данные окон и шаги появятся в чате на ','The task, window data and steps will appear in the chat on ')+hostname(chat.origin)+'.'),send);
   end.firstChild.classList.add('orch-flex');
   wrap.append(field(t('Поручение','Task'),task),end);
   return wrap;
@@ -272,6 +280,7 @@ globalThis.createMouseOrchestration=({N,model:m,show,openPage,status,changed})=>
     try{
      const u=new URL(p.origin);
      if(u.protocol!=='https:'||u.origin!==p.origin)throw Error();
+     if(u.origin==='https://www.google.com'&&p.name==='Google AI Mode'){u.pathname='/search';u.search='?udm=50';}
      close();await openPage(u.href);
     }catch{status?.(t('Не удалось открыть сайт.','Could not open site.'));}
    });

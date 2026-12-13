@@ -8,15 +8,15 @@ const FLAGS=new Set(['--mouse-665-owner-write','--mouse-665-owner-read','--mouse
  '--mouse-641-workspace-smoke','--mouse-641-workspace-read','--mouse-639-adblock-smoke','--mouse-639-adblock-read','--mouse-638-feedback-smoke','--mouse-638-feedback-restore-read',
  '--mouse-637-features-smoke','--mouse-637-features-restore-read','--mouse-637-smoke','--mouse-636-retained-smoke','--mouse-636-smoke','--mouse-633-smoke','--mouse-631-smoke',
  '--mouse-windows-smoke-write','--mouse-windows-smoke-read','--mouse-windows-update-smoke','--mouse-smoke-write','--mouse-smoke-read','--mouse-private-smoke','--mouse-private-close']);
-function enabled(){return process.env.CI==='true'&&process.platform==='win32'&&path.isAbsolute(process.env.MOUSE_TEST_PROFILE||'')&&(process.argv.some(flag=>FLAGS.has(flag))||process.env.MOUSE_665_NATIVE_WELCOME==='1'||process.env.MOUSE_685_NATIVE_WELCOME==='1'||process.env.MOUSE_686_NATIVE_WELCOME==='1'||process.env.MOUSE_687_NATIVE_WELCOME==='1'||process.env.MOUSE_688_NATIVE_WELCOME==='1');}
+function enabled(){return process.env.CI==='true'&&process.platform==='win32'&&path.isAbsolute(process.env.MOUSE_TEST_PROFILE||'')&&(process.argv.some(flag=>FLAGS.has(flag))||process.env.MOUSE_665_NATIVE_WELCOME==='1'||process.env.MOUSE_685_NATIVE_WELCOME==='1'||process.env.MOUSE_686_NATIVE_WELCOME==='1'||process.env.MOUSE_687_NATIVE_WELCOME==='1'||process.env.MOUSE_688_NATIVE_WELCOME==='1'||process.env.MOUSE_689_NATIVE_WELCOME==='1');}
 module.exports=async function welcome({app,gate,onboarding,profileContext}){
  if(!enabled())return false;
  assert.equal(process.platform,'win32');assert.equal(process.arch,'x64');
  const before=onboarding.state();assert.equal(before.blocked,false,'A fresh-fixture welcome driver cannot choose another user for a locked account');
- assert.equal(app.isPackaged,true);assert.ok(['6.0.65','6.0.85','6.0.86','6.0.87','6.0.88'].includes(app.getVersion()));assert.equal(path.resolve(profileContext.base),path.resolve(process.env.MOUSE_TEST_PROFILE));
+ assert.equal(app.isPackaged,true);assert.ok(['6.0.65','6.0.85','6.0.86','6.0.87','6.0.88','6.0.89'].includes(app.getVersion()));assert.equal(path.resolve(profileContext.base),path.resolve(process.env.MOUSE_TEST_PROFILE));
  assert.equal(gate.webContents.getURL(),pathToFileURL(path.join(__dirname,'mouse/welcome.html')).href);
  const {webContents}=require('electron'),{writePrivateJSON,readPrivateJSON}=require('./mouse-profile-context.cjs');
- const code=app.getVersion()==='6.0.88'?'688':app.getVersion()==='6.0.87'?'687':app.getVersion()==='6.0.86'?'686':app.getVersion()==='6.0.85'?'685':'665',optIn='MOUSE_'+code+'_NATIVE_WELCOME';
+ const code=app.getVersion()==='6.0.89'?'689':app.getVersion()==='6.0.88'?'688':app.getVersion()==='6.0.87'?'687':app.getVersion()==='6.0.86'?'686':app.getVersion()==='6.0.85'?'685':'665',optIn='MOUSE_'+code+'_NATIVE_WELCOME';
  if(!process.argv.some(flag=>FLAGS.has(flag))){
   assert.equal(process.env[optIn],'1');
   const permit=await readPrivateJSON(path.join(profileContext.base,'mouse-'+code+'-native-welcome.json'),4096);

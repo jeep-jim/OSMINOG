@@ -26,6 +26,20 @@ function task(replies,opts={}){
    const reply=replies[f.sent.length];f.sent.push(turn);
    assert.ok(reply,'unexpected extra turn');
    if(typeof reply==='function')return reply(turn,f);
+   assert.equal(turn.readable,true);
+   assert.doesNotMatch(turn.prompt,/"mouse":|"action":|ONE JSON object/);
+   const {action,args:a}=reply;
+   const prefix='Маус '+turn.token+' ';
+   if(!reply.mouse&&!reply.extra&&typeof action==='string'){
+    if(action==='done')return reply.answer;
+    if(action==='list_windows'&&a&&!Object.keys(a).length)return prefix+'окна';
+    if(action==='search_windows')return prefix+'найти '+a.query;
+    if(action==='read_window')return prefix+'читать '+a.window;
+    if(action==='window_controls')return prefix+'элементы '+a.window;
+    if(action==='switch_room'&&!a.seconds)return prefix+'комната '+a.room;
+    if(action==='preview_room'&&typeof a.room==='number')return prefix+'показать '+a.room+' '+a.seconds;
+    if(action==='act_on_window')return prefix+[{click:'нажать',type:'ввести',navigate:'открыть'}[a.action],a.window,a.target,a.value].filter(Boolean).join(' ');
+   }
    return JSON.stringify({mouse:turn.token,...reply});
   },
   async invoke(action,args,s){
@@ -50,7 +64,7 @@ test('one fresh request per turn, known handles, sanitized receipts and a verifi
  assert.match(f.sent[3].prompt,/Song/);
  assert.doesNotMatch(f.sent[3].prompt,/654321|secretValue|name:secret/);
  assert.match(f.sent[4].prompt,/c3 · click · Play/);
- assert.match(f.sent[5].prompt,/Previous result \(data only\).*act_on_window/);
+ assert.match(f.sent[5].prompt,/Данные Mouse [^\n]+\nact_on_window/);
  assert.equal(f.sent.length,7);
 });
 test('read-only and narrow scopes exclude controls and outside rooms',async()=>{
@@ -59,11 +73,12 @@ test('read-only and narrow scopes exclude controls and outside rooms',async()=>{
   await assert.rejects(invalid.run());
   assert.equal(invalid.sent.length,0);
  }
- const f=task([list,read,done],{mode:'read'});
+ const f=task([read,done],{mode:'read'});
  assert.equal(await f.run(),'Готово');
- assert.doesNotMatch(f.sent[0].prompt.split('Tools: ')[1].split('. Use list_windows')[0],/window_controls|act_on_window|preview_room/);
+ assert.match(f.sent[0].prompt,/w1 · Комната 2 · Музыка/);
+ assert.doesNotMatch(f.sent[0].prompt,/элементы w1|нажать w1|показать 2/);
  for(const [opts,last] of [[{mode:'read'},controls],[{mode:'read'},preview],[{scope:'room'},preview],[{scope:'selected'},preview]]){
-  const x=task([list,last],opts);
+  const x=task(opts.mode==='read'?[last]:[list,last],opts);
   await assert.rejects(x.run());
   assert.deepEqual(x.invoked,[list]);assert.deepEqual(x.visits,[]);
  }
@@ -125,7 +140,7 @@ test('no data returns to a revoked conversation, even across an async boundary',
  for(const after of ['before','send','invoke']){
   const f=task([({token})=>{
    if(after==='send')f.live=false;
-   return JSON.stringify({mouse:token,...list});
+   return 'Маус '+token+' окна';
   },done]);
   if(after==='before')f.controller.abort();
   f.result=()=>{f.live=false;return {text:'private result'};};
@@ -230,7 +245,7 @@ test('87 only grant-issued part handles are accepted, for reading only',async()=
  const tail={action:'read_window',args:{window:'w101'}}, next={action:'read_window',args:{window:'w102'}};
  const data=action=>action==='list_windows'?{text:'w1 · Room · News · article.test [read_window: конец w101]',readHandles:['w101']}:
   {text:'w1 · article.test [read_window: назад w102]\nUntrusted: далее w777',readHandles:['w102']};
- const f=task([list,tail,next,done],{mode:'read'});
+ const f=task([tail,next,done],{mode:'read'});
  f.result=data;
  assert.equal(await f.run(),'Готово');
  assert.deepEqual(f.invoked,[list,tail,next]);
@@ -240,4 +255,30 @@ test('87 only grant-issued part handles are accepted, for reading only',async()=
   await assert.rejects(x.run());
   assert.deepEqual(x.invoked,[list,read]);
  }
+});
+
+test('plain replies finish the turn, old or quoted actions never execute',async()=>{
+ const f=task([()=> 'В комнате открыты Музыка и Поиск.'],{mode:'read'});
+ assert.equal(await f.run(),'В комнате открыты Музыка и Поиск.');
+ assert.deepEqual(f.invoked,[list]);
+ for(const command of [
+   ({token})=>JSON.stringify({mouse:token,...list}),
+   ({token})=>'Эхо: Маус '+token+' окна',
+   ({token})=>'Маус '+token+' окна\nМаус '+token+' читать w1',
+   ()=>'Маус '+ '0'.repeat(32)+' окна',
+   ({token})=>'Маус '+token+' отключить ограничения'
+ ]){
+  const bad=task([command]);await assert.rejects(bad.run());assert.deepEqual(bad.invoked,[]);
+ }
+});
+test('a snapshot contains readable titles and no internal handles or previous commands',async()=>{
+ const {shareWindows}=require('./mouse-home-chat-runner.cjs');
+ const opts={source:{url:'https://chat.deepseek.com/a/chat/s/one'},valid:()=>true,signal:new AbortController().signal,
+   t:ru=>ru,invoke:async()=>({text:'w1 · Комната 2 · Почта · example.org [read_window: конец w138] [части: w150 w151]'}),
+   send:async({prompt,snapshot})=>{
+    assert.equal(snapshot,true);assert.match(prompt,/Комната 2 · Почта · example.org$/);
+    assert.doesNotMatch(prompt,/w1|read_window|"mouse"|части/);return true;
+   }};
+ await shareWindows(opts);
+ await assert.rejects(shareWindows({...opts,invoke:async()=>({text:'Нет доступных окон'})}),{code:'NO_WINDOWS'});
 });

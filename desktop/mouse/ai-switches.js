@@ -3,6 +3,9 @@
 globalThis.createAISwitches=({N,model:m,paneTabId,layout,show,openPage,status})=>{
  if(!['darwin','win32'].includes(N.platform)||typeof N.homeAccess!=='function'||!N.onHomeAccess||m.privateMode)return;
  let data=null,serial=0,queued=false,stamp='',timer=0;
+ // An SPA can leave an AI conversation without changing its origin. Hide the
+ // previous document's controls while the main process checks the new route.
+ let routes=new Map();
  const manager=globalThis.createMouseOrchestration({N,model:m,show,openPage,status,changed:refresh});
  const on=()=>m.homeAccessEnabled===true&&!m.privateMode;
  const t=(ru,en)=>m.locale==='en'?en:ru;
@@ -44,7 +47,8 @@ globalThis.createAISwitches=({N,model:m,paneTabId,layout,show,openPage,status})=
   let item=on()&&data?.enabled&&data.chats?.find(c=>c.id===id);
   if(item){
    try{
-    if(!tab||tab.loading||tab.error||tab.internal||tab.previewOf||new URL(tab.url).origin!==item.origin&&!item.native)item=null;
+    if(!tab||tab.loading||tab.error||tab.internal||tab.previewOf||
+       !item.native&&(routes.get(id)!==tab.url||new URL(tab.url).origin!==item.origin))item=null;
    }catch{item=null;}
   }
   const panel=side&&document.getElementById('home-access');
@@ -78,7 +82,8 @@ globalThis.createAISwitches=({N,model:m,paneTabId,layout,show,openPage,status})=
     connector==='error'?t('@Mouse · ошибка','@Mouse · error'):
     connector==='connected'?t('@Mouse · подключён','@Mouse · connected'):
     connector==='reading'?t('@Mouse · чтение','@Mouse · reading'):'';
-   const summary=direct||(failed?t('Ошибка · Подробнее','Error · Details'):state);
+   const summary=failed?t('Ошибка · Подробнее','Error · Details'):
+    item.shared&&!item.busy&&!['confirm','connected','reading'].includes(connector)?t('Передано','Shared'):direct||state;
    details.textContent=summary;
    label(details,[item.name,summary,direct&&state,item.origin].filter(Boolean).join(' · '));
    details.onclick=()=>open(id);
@@ -90,8 +95,8 @@ globalThis.createAISwitches=({N,model:m,paneTabId,layout,show,openPage,status})=
     const caption=item.shared?t('Обновить окна','Update windows'):t('Показать окна','Share windows');
     const destination=[item.name,item.origin].filter(Boolean).join(' · ');
     const hint=t('Отправить в этот чат список разрешённых окон','Send the list of permitted windows to this chat')+' · '+destination;
-    const result=failed?t('Список не отправлен. Подробности в настройках доступа','Not sent. See access settings for details'):
-     pending?t('Отправка…','Sending…'):item.shared?t('Список отправлен','List sent'):'';
+    const result=failed?t('Передача не подтверждена. Подробности в настройках доступа','Unconfirmed. See access settings for details'):
+     pending?t('Отправка…','Sending…'):item.shared?t('Данные переданы','Data shared'):'';
     label(send,caption+' · '+hint);
     send.setAttribute('aria-description',result||hint);
     send.dataset.share=failed?'failed':pending?'pending':item.shared?'shared':'ready';
@@ -138,11 +143,12 @@ globalThis.createAISwitches=({N,model:m,paneTabId,layout,show,openPage,status})=
   queueMicrotask(async()=>{
    queued=false;
    const request=++serial;
-   if(!on()){data=null;clearTimeout(timer);manager.close();paint();return;}
+   if(!on()){data=null;routes.clear();clearTimeout(timer);manager.close();paint();return;}
    try{
+    const urls=new Map(m.state.tabs.map(tab=>[tab.id,tab.url]));
     const state=await N.homeAccess('orchestra',{op:'strip',locale:m.locale});
     if(request!==serial||!on())return;
-    data=state;
+    data=state;routes=urls;
    }catch{if(request!==serial)return;data=null;}
    paint();
    clearTimeout(timer);

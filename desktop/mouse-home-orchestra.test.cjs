@@ -61,6 +61,78 @@ test('HTTPS registration stores only local origin + name and never starts a sess
  assert.equal((await fresh.get('c')).active,false);
  await f.request('remove',{origin:custom});assert.ok(!await f.get('c'));
 });
+test('Google AI Mode appears in ordinary panes only for a definite AI route, separately from Gemini and voice',async t=>{
+ const f=fixture(t);
+ const google='https://www.google.com';
+ assert.equal((await f.request()).providers.find(p=>p.origin===google).name,'Google AI Mode');
+ const yes=[google+'/search?udm=50',google+'/search?q=private-query&udm=50&hl=ru',
+  'https://google.com/aimode','https://www.google.kz/aimode/?hl=ru',
+  'https://www.google.co.uk/search?hl=en&udm=50&q='+'a'.repeat(2150),'https://google.ru/?udm=50'];
+ const no=['/','/search?q=udm%3D50','/search?q=AI+Mode','/search?udm=2','/search?udm=50&udm=2',
+  '/search?udm=50&udm=50','/aimode?udm=7','/search?udm=50&UDM=2','/search?tbm=isch&udm=50',
+  '/search#udm=50','/search?udm=50#login','/url?udm=50','/maps?udm=50','/aimode/auth'].map(path=>google+path);
+ no.push('https://www.google.com.evil.test/search?udm=50','https://evil.google.com/aimode',
+  'https://www.google.fake/aimode','https://www.google.com:8080/aimode','http://google.ru/aimode',
+  'https://user@google.ru/aimode','https://accounts.google.com/aimode');
+ yes.forEach((url,i)=>f.add('ok'+i,url));no.forEach((url,i)=>f.add('no'+i,url));
+ f.add('gemini','https://gemini.google.com/app/example');
+ const state=await f.request('strip');
+ for(const [i,url] of yes.entries()){
+  const chat=state.chats.find(c=>c.id==='ok'+i);
+  assert.equal(chat.name,'Google AI Mode');assert.equal(chat.side,false);assert.equal(chat.active,false);
+  assert.equal(chat.origin,new URL(url).origin);
+  assert.equal(state.providers.filter(p=>p.origin===chat.origin).length,1);
+  assert.equal(f.browser.mouseAIContextItem(chat.id,false).checked,false);
+ }
+ for(const [i,url] of no.entries()){
+  assert.equal(state.chats.some(c=>c.id==='no'+i),false,url);
+  assert.equal(f.browser.mouseAIContextItem('no'+i,false),undefined,url);
+ }
+ assert.equal(state.chats.find(c=>c.id==='gemini').name,'Gemini');
+ assert.equal(JSON.stringify(state.chats).includes('private-query'),false);
+ assert.equal(f.h.voiceProviders().some(p=>p.origin===google),false);
+});
+test('Google SPA entry, exit and a return to the same URL require a fresh grant and a fresh pin',async t=>{
+ const f=fixture(t),search='https://www.google.com/search?q=Mouse',ai=search+'&udm=50';
+ const wc=f.add('g',search),tab=f.browser.tabs.get('g');
+ function navigate(url){
+  wc.emit('did-start-navigation',{isMainFrame:true},url,true,true);
+  tab.navigationEpoch=(tab.navigationEpoch||0)+1;tab.siteColorDocument=url;wc.getURL=()=>url;
+ }
+ assert.equal(await f.get('g'),undefined);
+ navigate(ai);const opt=await f.start('g');
+ assert.equal(f.browser.mouseAIContextItem('g',false).checked,true);
+ navigate(search);assert.equal(await f.get('g'),undefined);
+ assert.ok((await f.request('shareWindows',opt)).error);
+ navigate(ai);
+ const current=await f.get('g');
+ assert.notEqual(current.pin,opt.pin);assert.equal(current.active,false);
+ assert.ok((await f.request('grant',{...opt,mode:'read',scope:'selected',ids:['d'],minutes:5})).error);
+ await f.start('g');
+ // A changed URL invalidates the grant even before the shell delivers its navigation event.
+ wc.getURL=()=>ai+'&q=another';tab.siteColorDocument=wc.getURL();
+ assert.equal((await f.get('g')).active,false);
+});
+test('Google blocking applies across regional origins, and old custom origins cannot authorise web search',async t=>{
+ const origin='https://www.google.ru',other='https://www.google.com';
+ const f=fixture(t,{data:{[KEY]:[{origin,name:'Old Google',custom:true,blocked:false}]}});
+ f.add('reg',origin+'/search?udm=50&q=test');f.add('all',other+'/aimode');f.add('web',origin+'/search?q=test');
+ assert.equal(await f.get('web'),undefined);
+ assert.ok((await f.request('add',{url:origin,name:'Google'})).error);
+ assert.ok((await f.request('add',{url:origin+':8080',name:'Google'})).error);
+ await f.start('reg');await f.start('all');await f.start('a');
+ const after=await f.request('block',{origin,blocked:true});
+ assert.equal(after.error,undefined);assert.equal((await f.get('a')).active,true);
+ for(const id of ['reg','all']){
+  const item=await f.get(id);assert.equal(item.active,false);
+  assert.ok(after.providers.find(p=>p.origin===item.origin).blocked);
+  assert.ok((await f.request('grant',{id,pin:item.pin,mode:'read',scope:'selected',ids:['d'],minutes:5})).error);
+ }
+ assert.deepEqual(f.data[KEY].map(p=>p.origin),[other]);
+ const fresh=fixture(t,{data:f.data});fresh.add('reg',origin+'/aimode');
+ assert.ok((await fresh.request()).providers.find(p=>p.origin===origin).blocked);
+ await fresh.request('block',{origin,blocked:false});await fresh.start('reg');
+});
 test('trusted shell, chat pin and scope are mandatory; stale menu cannot enable or revoke a new document',async t=>{
  const f=fixture(t);
  await f.request();
