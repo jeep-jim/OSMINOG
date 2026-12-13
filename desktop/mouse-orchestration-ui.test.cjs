@@ -118,3 +118,20 @@ chromiumTest('many providers can be filtered while global stop stays available',
  await page.getByText('Отключить всех').click();
  assert.equal(await page.evaluate(()=>data.chats[0].active),false);
 });
+
+chromiumTest('86 bundled logos are offline, origin-specific, visible even in a narrow dark panel',async t=>{
+ const page=await fixture(t);
+ const map=[["https://chatgpt.com","openai"],["https://chat.deepseek.com","deepseek"],["https://claude.ai","claude"],["https://gemini.google.com","gemini"],["https://alice.yandex.ru","alice"],["https://alisa.yandex.ru","alice"],["https://chat.qwen.ai","qwen"],["https://chat.qwenlm.ai","qwen"],["https://copilot.microsoft.com","copilot"],["https://chat.mistral.ai","mistral"],["https://grok.com","grok"],["https://www.perplexity.ai","perplexity"],["https://perplexity.ai","perplexity"],["https://kimi.com","kimi"],["https://www.kimi.com","kimi"],["https://poe.com","poe"]];
+ await page.evaluate(async rows=>{
+  data.providers=rows.map(([origin,name])=>({name,origin}));
+  data.providers.push({name:'ChatGPT',origin:'https://chatgpt.com.example.org',custom:true});
+  data.chats=[];document.documentElement.dataset.theme='dark';await ui.open();
+ },map);
+ await page.setViewportSize({width:390,height:790});
+ const icons=await page.locator('.orch-mark').evaluateAll(list=>Promise.all(list.map(async el=>{
+  const src=getComputedStyle(el).backgroundImage.slice(5,-2);
+  const im=new Image();im.src=src;await im.decode();
+  return [el.dataset.brand,im.naturalWidth,el.textContent,el.offsetWidth>0,src.startsWith('data:image/png')];
+ })));
+ assert.deepEqual(icons,[...map.map(x=>x[1]),'web'].map(n=>[n,64,'',true,true]));
+});

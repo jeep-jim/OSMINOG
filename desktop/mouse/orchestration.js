@@ -135,6 +135,45 @@ globalThis.createMouseOrchestration=({N,model:m,show,openPage,status,changed})=>
   ready();
   return wrap;
  }
+ function connectorForm(chat){
+  const section=node('div','connector'),phase=chat.connector;
+  section.dataset.phase=phase;
+  const current=()=>section.isConnected&&valid()&&!changing&&selected===identity(chat);
+  const note=text=>{
+   const status=node('div','note',text);status.setAttribute('role','status');section.append(status);
+  };
+  if(phase==='confirm'){
+   const code=input('mouse-pair-code');
+   code.maxLength=6;code.minLength=6;code.inputMode='numeric';code.pattern='[0-9]{6}';
+   code.placeholder=t('6 цифр','6 digits');
+   const validCode=()=>/^[0-9]{6}$/.test(code.value);
+   const pair=button(t('Подключить','Connect'),'action',()=>{
+    if(!current()||!validCode())return;
+    const digits=code.value;
+    code.value='';pair.disabled=true;
+    void run('pair',{...key(chat),code:digits});
+   });
+   pair.disabled=true;
+   code.oninput=()=>{pair.disabled=!validCode();};
+   code.onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing){e.preventDefault();pair.click();}};
+   code.id='orch-mouse-pair-code';
+   const caption=node('label','section',t('Код подключения @Mouse из этого чата','@Mouse pairing code from this chat'));
+   caption.htmlFor=code.id;code.classList.add('orch-flex');
+   section.append(caption,line(code,pair));
+  }else if(phase==='error'){
+   note(t('Не удалось подключить @Mouse.','Could not connect @Mouse.'));
+   section.append(button(t('Подключить @Mouse заново','Reconnect @Mouse'),'action',()=>{
+    if(current())void run('reconnect',key(chat));
+   }));
+  }else if(phase==='waiting'){
+   note(t('В этом чате запросите @Mouse дай код подключения','In this chat, ask @Mouse for a pairing code.'));
+  }else if(phase==='busy'){
+   note(t('Сейчас подключается другой чат. Дождитесь своей очереди для @Mouse.','Another chat is pairing with @Mouse. Please wait for your turn.'));
+  }else if(phase==='connected'||phase==='reading'){
+   note(phase==='reading'?t('@Mouse читает окна','@Mouse is reading windows'):t('@Mouse подключён к этому чату','@Mouse is connected to this chat'));
+  }
+  return section;
+ }
  function taskForm(chat){
   const wrap=node('div','form');
   const names=chat.scope==='selected'?state.windows.filter(w=>chat.ids?.includes(w.id)).map(w=>w.site).join(', '):'';
@@ -145,6 +184,7 @@ globalThis.createMouseOrchestration=({N,model:m,show,openPage,status,changed})=>
    wrap.append(node('div','note',t('Задачи для этого подключения задавайте в 13-м окне.','Send tasks for this connection in window 13.')));
    return wrap;
   }
+  if(chat.active&&chat.origin==='https://chatgpt.com'&&chat.connector)wrap.append(connectorForm(chat));
   const result=node('div','answer',chat.busy?t('Выполняется…','Working…'):chat.answer);
   result.setAttribute('role','status');
   if(result.textContent)wrap.append(result);
@@ -152,6 +192,10 @@ globalThis.createMouseOrchestration=({N,model:m,show,openPage,status,changed})=>
   if(chat.busy){
    wrap.append(button(t('Остановить и отключить','Stop and disconnect'),'stop',()=>run('revoke',key(chat))));
    return wrap;
+  }
+  if(!chat.native){
+   const share=button(chat.shared?t('Обновить окна','Refresh windows'):t('Показать окна','Share windows'),'action',()=>run('shareWindows',key(chat)));
+   wrap.append(line(node('span','note',t('В эту беседу попадут названия доступных окон и сайты. Для чтения страниц и действий введите поручение ниже.','Share current window titles and sites in this chat. Use the task below to read or act.')),share));
   }
   const task=node('textarea');
   task.rows=2;task.maxLength=1500;task.spellcheck=false;task.autocomplete='off';
@@ -195,9 +239,29 @@ globalThis.createMouseOrchestration=({N,model:m,show,openPage,status,changed})=>
   }
   return section;
  }
+ // Bind trademarks to exact built-in HTTPS origins. Custom names cannot impersonate them.
+ const brands=new Map([
+  ["https://chatgpt.com","openai"],
+  ["https://chat.deepseek.com","deepseek"],
+  ["https://claude.ai","claude"],
+  ["https://gemini.google.com","gemini"],
+  ["https://alice.yandex.ru","alice"],
+  ["https://alisa.yandex.ru","alice"],
+  ["https://chat.qwen.ai","qwen"],
+  ["https://chat.qwenlm.ai","qwen"],
+  ["https://copilot.microsoft.com","copilot"],
+  ["https://chat.mistral.ai","mistral"],
+  ["https://grok.com","grok"],
+  ["https://www.perplexity.ai","perplexity"],
+  ["https://perplexity.ai","perplexity"],
+  ["https://kimi.com","kimi"],
+  ["https://www.kimi.com","kimi"],
+  ["https://poe.com","poe"]
+ ]);
  function providerRow(p,chats){
   const section=node('section','provider');
-  const glyph=node('span','mark',Array.from(p.name)[0]?.toUpperCase()||'•');
+  const glyph=node('span','mark');
+  glyph.dataset.brand=brands.get(p.origin)||'web';
   glyph.setAttribute('aria-hidden','true');glyph.dataset.active=String(chats.some(chat=>chat.active));
   const title=copy(p.name,hostname(p.origin));
   const header=line(glyph,title);header.classList.add('orch-provider-head');
@@ -261,6 +325,14 @@ globalThis.createMouseOrchestration=({N,model:m,show,openPage,status,changed})=>
    // Live page titles can change every second. Preserve consent inputs, but show fresh titles.
    const fresh=form.querySelectorAll('.orch-sources .orch-crop');
    detail.querySelectorAll('.orch-sources .orch-crop').forEach((label,i)=>label.replaceWith(fresh[i]));
+   // Connector events can arrive while the owner writes a separate web task.
+   // Refresh only the pairing section, and only within the same pinned form.
+   const oldLink=detail.querySelector('.orch-connector'),newLink=form.querySelector('.orch-connector');
+   if(oldLink?.dataset.phase!==newLink?.dataset.phase){
+    if(oldLink&&newLink)oldLink.replaceWith(newLink);
+    else if(oldLink)oldLink.remove();
+    else if(newLink)detail.firstElementChild.after(newLink);
+   }
    form.replaceWith(detail);
   }
   detail=current?.querySelector('.orch-form');detailKey=key;
@@ -268,7 +340,7 @@ globalThis.createMouseOrchestration=({N,model:m,show,openPage,status,changed})=>
   if(active?.isConnected&&d.contains(active))active.focus({preventScroll:true});
   if(reveal&&current){
    current.scrollIntoView({block:'nearest'});
-   (current.querySelector('textarea')||current.querySelector('button'))?.focus({preventScroll:true});
+   (current.querySelector('[name=mouse-pair-code]')||current.querySelector('textarea')||current.querySelector('button'))?.focus({preventScroll:true});
   }
  }
  function unavailable(){

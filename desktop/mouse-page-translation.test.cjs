@@ -3,7 +3,7 @@ const test=require('node:test');
 const assert=require('node:assert/strict');
 const {EventEmitter}=require('node:events');
 const fs=require('node:fs/promises'),os=require('node:os'),path=require('node:path'),vm=require('node:vm');
-const {createPageTranslation,publicPage,translateURL}=require('./mouse-page-translation.cjs');
+const {createPageTranslation,publicPage,requestBatch}=require('./mouse-page-translation.cjs');
 const {GOOGLE_TRANSLATE}=require('./mouse-extension-defaults.cjs');
 const {createMouseExtensions}=require('./mouse-extensions.cjs');
 
@@ -11,18 +11,10 @@ const PAGE='https://news.example.org/world/story?edition=uk&page=2';
 const ENGLISH='The city has opened a new library for people who live in the area. You can find and read the latest news and information about it on this website. We also have more details about how you can use the new rooms with your family.';
 const RUSSIAN='На этом сайте вы можете узнать последние новости нашего города. Здесь есть информация о том, где можно читать книги и как найти новые статьи. Если вы хотите узнать больше, то сегодня мы также расскажем о том, что будет в нашей библиотеке.';
 
-test('public page addresses are normalized, lose fragments and remain a single Google URL parameter',()=>{
+test('public page addresses are normalized and lose fragments',()=>{
   assert.equal(publicPage('HTTPS://News.Example.ORG:443/world/./story?edition=uk&page=2#secret'),PAGE);
   assert.equal(publicPage('http://example.org:80/путь#section'),'http://example.org/%D0%BF%D1%83%D1%82%D1%8C');
-  for(const language of ['ru','en']){
-    const page=PAGE+'&note=a%2Bb%26tl%3Dfr&tl=es';
-    const url=new URL(translateURL(page+'#private-fragment',language));
-    assert.equal(url.origin,'https://translate.google.com');
-    assert.equal(url.pathname,'/translate');
-    assert.equal(url.hash,'');
-    assert.deepEqual([...url.searchParams].sort(),[['hl',language],['sl','auto'],['tl',language],['u',page]]);
-  }
-  for(const target of ['de','en-US','ru&u=evil',null,{},undefined])assert.equal(translateURL(PAGE,target),'');
+
 });
 
 test('never offer local addresses, credentials, account flows, private services or translation loops',()=>{
@@ -40,23 +32,30 @@ test('never offer local addresses, credentials, account flows, private services 
       'story?password=abc','story?signature=abc','story?state=abc','story?email=abc'].map(s=>'https://example.org/'+s)];
   for(const input of forbidden){
     assert.equal(publicPage(input),'',String(input));
-    assert.equal(translateURL(input,'ru'),'',String(input));
+
   }
 });
 
 function fixture(t,{extensions,session={}}={}){
   t.mock.timers.enable({apis:['setTimeout']});
-  const changed=[],opens=[],reads=[],state={locale:'ru',available:true,id:GOOGLE_TRANSLATE.id};
+  const changed=[],opens=[],reads=[],requests=[],operations=[],state={locale:'ru',available:true,id:GOOGLE_TRANSLATE.id};
   const bank={active:'current',members:{}};
   const browser={session,project:'mouse',tabs:new Map(),privateMode:false,disposed:false,mouseDesktops:{bank},
     pageStateChanged:tab=>changed.push(tab.id),mouseOpenFrom:(tab,url)=>opens.push({from:tab.id,url})};
   const service=createPageTranslation({browser,extensions:extensions||{chromiumId:id=>id===GOOGLE_TRANSLATE.id?state.id:null},
-    available:()=>state.available,locale:()=>state.locale,delay:10,late:25});
+    available:()=>state.available,locale:()=>state.locale,delay:10,late:25,
+    translate:async (texts,lang,signal)=>{requests.push({texts,lang,signal});return texts.map(x=>lang+' '+x);}});
   function add(id,raw=PAGE+'#private-fragment'){
     const wc=Object.assign(new EventEmitter(),{
       raw,session,mainFrame:{},getURL:()=>wc.raw,isDestroyed:()=>!!wc.dead,isLoadingMainFrame:()=>!!wc.busy,
       sample:()=>({text:ENGLISH,declared:'en'}),
       executeJavaScriptInIsolatedWorld:async(world,scripts,gesture)=>{
+        if(scripts[0].code.includes('function inlinePage(')){
+          assert.equal(world,1492);
+          const op=JSON.parse(scripts[0].code.split(')({').at(-1).replace(/^/,'{').slice(0,-1));
+          operations.push({...op,tabId:id});
+          return op.kind==='collect'?{texts:['Hello']}:1;
+        }
         reads.push({id,world,scripts,gesture});
         return wc.sample(scripts[0].code);
       }
@@ -76,7 +75,7 @@ function fixture(t,{extensions,session={}}={}){
     assert.ok(token,'expected an offer for '+tab.id);
     return {id:tab.id,token,action,target:state.locale};
   }
-  return {...add('one'),add,browser,bank,service,state,tick,request,changed,opens,reads};
+  return {...add('one'),add,browser,bank,service,state,tick,request,changed,opens,reads,requests,operations};
 }
 
 test('actual packaged extension lifecycle controls translation, independently of pinning',async t=>{
@@ -143,12 +142,15 @@ test('sampling stays local and isolated, exposes only language codes and a per-d
   assert.deepEqual(f.opens,[]);assert.deepEqual(network,[]);
   assert.equal(f.service.respond(ask),true);
   assert.equal(f.service.respond(ask),false);
-  assert.deepEqual(f.opens,[{from:'one',url:translateURL(PAGE,'ru')}]);
-  assert.deepEqual(f.service.snapshot(f.tab),{});
+  assert.deepEqual(f.opens,[]);
+  assert.equal(f.service.snapshot(f.tab).translationStatus,'working');
+  await f.tick(1);assert.equal(f.service.snapshot(f.tab).translationStatus,'done');
+  assert.deepEqual(f.requests[0].texts,['Hello']);assert.equal(f.requests[0].lang,'ru');
+  assert.deepEqual(f.operations.map(o=>o.kind),['collect','apply']);
   assert.deepEqual(network,[]);
 });
 
-test('the context menu uses the clicked page and language even without an automatic offer',t=>{
+test('the context menu uses the clicked page and language even without an automatic offer',async t=>{
   const f=fixture(t),second=f.add('two','https://books.example.org/chapter#private');
   const ru=f.service.contextItem(f.tab);
   assert.equal(ru.label,'Перевести страницу на русский');
@@ -158,7 +160,13 @@ test('the context menu uses the clicked page and language even without an automa
   assert.equal(en.label,'Translate page to English');
   assert.deepEqual(f.opens,[]);
   assert.equal(en.click(),true);
-  assert.deepEqual(f.opens,[{from:'two',url:translateURL('https://books.example.org/chapter','en')}]);
+  await f.tick(1);
+  assert.deepEqual(f.opens,[]);assert.equal(f.requests[0].lang,'en');
+  assert.equal(f.operations[0].tabId,'two');
+  assert.equal(f.service.contextItem(second.tab).label,'Show original');
+  assert.equal(f.service.contextItem(second.tab).click(),true);
+  assert.equal(f.operations.at(-1).kind,'restore');
+  assert.deepEqual(f.service.snapshot(second.tab),{});
   assert.deepEqual(f.reads,[]);
 });
 
@@ -168,9 +176,10 @@ test('a manual translation consumes just that page’s open offer',async t=>{
   const first=f.request(f.tab),second=f.request(other.tab);
   assert.equal(f.service.contextItem(other.tab).click(),true);
   assert.deepEqual(f.request(f.tab),first);
-  assert.deepEqual(f.service.snapshot(other.tab),{});
+  assert.equal(f.service.snapshot(other.tab).translationStatus,'working');
   assert.equal(f.service.respond(second),false);
-  assert.deepEqual(f.opens,[{from:'two',url:translateURL(PAGE,'ru')}]);
+  assert.deepEqual(f.opens,[]);await f.tick(1);
+  assert.equal(f.operations[0].tabId,'two');assert.equal(f.requests[0].lang,'ru');
 });
 
 test('same-URL tabs keep separate offers, dismiss applies once and only to the intended tab',async t=>{
@@ -188,7 +197,8 @@ test('same-URL tabs keep separate offers, dismiss applies once and only to the i
   assert.deepEqual(f.request(other.tab),second);
   assert.deepEqual(f.opens,[]);
   assert.equal(f.service.respond(second),true);
-  assert.deepEqual(f.opens,[{from:'two',url:translateURL(PAGE,'ru')}]);
+  assert.deepEqual(f.opens,[]);await f.tick(1);
+  assert.equal(f.operations[0].tabId,'two');assert.equal(f.requests[0].lang,'ru');
   assert.equal(f.reads.length,2);
 });
 
@@ -225,7 +235,8 @@ test('delayed content is sampled once more and changing the UI locale uses the e
   f.state.locale='en';
   assert.equal(f.service.snapshot(f.tab).translationEn,'ru');
   assert.equal(f.service.respond({...ru,target:'en'}),true);
-  assert.deepEqual(f.opens,[{from:'one',url:translateURL(PAGE,'en')}]);
+  assert.deepEqual(f.opens,[]);await f.tick(1);
+  assert.equal(f.operations[0].tabId,'one');assert.equal(f.requests[0].lang,'en');
   await f.tick(100);
   assert.equal(f.reads.length,2);
 });
@@ -312,4 +323,98 @@ test('an old asynchronous scan cannot overwrite or activate a replacement docume
   finish({text:RUSSIAN,declared:'ru'});await f.tick();
   assert.deepEqual(f.service.snapshot(f.tab),latest);
   assert.deepEqual(f.changed,['one']);assert.deepEqual(f.opens,[]);
+});
+test('a batch contains only visible phrases and target language and rejects misaligned responses',async t=>{
+ const texts=['Hello World','你好'],controller=new AbortController();
+ let response=[['Привет, мир','en'],['Привет','zh-CN']];
+ t.mock.method(globalThis,'fetch',async(url,init)=>{
+  assert.equal(new URL(url).origin,'https://translate.googleapis.com');
+  assert.equal(new URL(url).searchParams.get('tl'),'ru');
+  assert.equal(init.method,'POST');assert.equal(init.credentials,'omit');
+  assert.equal(init.redirect,'error');assert.equal(init.referrerPolicy,'no-referrer');
+  assert.deepEqual([...init.body],texts.map(x=>['q',x]));
+  return Response.json(response);
+ });
+ assert.deepEqual(await requestBatch(texts,'ru',controller.signal),['Привет, мир','Привет']);
+ response.pop();await assert.rejects(requestBatch(texts,'ru',controller.signal),/Incomplete/);
+ response.push(['','en']);await assert.rejects(requestBatch(texts,'ru',controller.signal),/Unexpected/);
+ await assert.rejects(requestBatch(texts,'ru&lang=fr',controller.signal),/Invalid/);
+});
+test('cancel a late reply without affecting the new page or issuing a second request',async t=>{
+ const f=fixture(t);let release;const work=new Promise(resolve=>{release=resolve;});
+ let requests=0;
+ t.mock.method(globalThis,'fetch',async()=>{requests++;await work;return Response.json([['Привет','en']]);});
+ const service=createPageTranslation({browser:f.browser,extensions:{chromiumId:id=>id},available:()=>true,locale:()=>'ru'});
+ service.attach(f.tab);assert.equal(service.contextItem(f.tab).click(),true);await f.tick(1);
+ assert.equal(requests,1);
+ assert.equal(service.contextItem(f.tab).label,'Отменить перевод');
+ f.wc.emit('did-start-navigation',{},PAGE,false,true);f.tab.navigationEpoch++;
+ release();await f.tick(1);
+ assert.equal(requests,1);assert.equal(f.operations.some(o=>o.kind==='apply'),false);
+ assert.deepEqual(service.snapshot(f.tab),{});assert.deepEqual(f.opens,[]);
+});
+test('provider failure leaves an in-pane retry and original text, never a fallback tab',async t=>{
+ const f=fixture(t);let failed=true;
+ const service=createPageTranslation({browser:f.browser,extensions:{chromiumId:id=>id},available:()=>true,locale:()=>'ru',
+  translate:async()=>{if(failed)throw Error('failure');return ['Привет'];}});
+ assert.equal(service.contextItem(f.tab).click(),true);await f.tick(1);
+ assert.equal(service.snapshot(f.tab).translationStatus,'error');
+ assert.equal(f.operations.at(-1).kind,'restore');
+ failed=false;
+ const request=action=>service.respond({id:f.tab.id,token:service.snapshot(f.tab).translationId,target:'ru',action});
+ assert.equal(request('translate'),true);await f.tick(1);
+ assert.equal(service.snapshot(f.tab).translationStatus,'done');
+ assert.equal(request('original'),true);assert.equal(f.operations.at(-1).kind,'restore');
+ assert.deepEqual(f.opens,[]);
+});
+test('native language picker uses an exact list while the default remains tied to the UI locale',async t=>{
+ const f=fixture(t);
+ f.service.refresh();await f.tick();
+ const first=f.request(f.tab,'language');
+ for(const language of ['xx','../fr','zh&tl=fr',null,'','auto','en#',{}]){
+  assert.equal(f.service.respond({...first,language}),false);
+ }
+ assert.equal(f.service.respond({...first,language:'zh-CN'}),true);
+ await f.tick(1);
+ assert.equal(f.requests[0].lang,'zh-CN');
+ assert.equal(f.service.snapshot(f.tab).translationTarget,'zh-CN');
+ assert.equal(f.service.respond({...first,language:'ja'}),false);
+ assert.equal(f.service.respond({...f.request(f.tab,'language'),language:'ja'}),true);
+ await f.tick(1);
+ assert.equal(f.requests[1].lang,'ja');
+ assert.equal(f.service.respond(f.request(f.tab,'refresh')),true);
+ await f.tick(1);assert.equal(f.requests[2].lang,'ja');
+ assert.deepEqual(f.opens,[]);
+});
+
+test('86 static fallback runs the Margelet switch on text only, separated from the source tab',async t=>{
+ const {widgetBatch,allowedWidgetURL}=require('./mouse-page-translation.cjs');
+ assert.equal(allowedWidgetURL('https://cdn.gtranslate.net/widgets/latest/dropdown.js','script','GET'),true);
+ assert.equal(allowedWidgetURL('https://translate-pa.googleapis.com/v1/translateHtml','xhr','POST'),true);
+ for(const bad of ['https://cdn.gtranslate.net.example.org/widgets/latest/dropdown.js','file:///etc/passwd','https://example.org/','https://translate-pa.googleapis.com/v1/other'])
+  for(const type of ['script','xhr','mainFrame'])assert.equal(allowedWidgetURL(bad,type,'GET'),false);
+ const {chromium}=require(process.env.PLAYWRIGHT_MODULE||'playwright');
+ const browser=await chromium.launch({executablePath:process.env.PLAYWRIGHT_EXECUTABLE,headless:true});
+ t.after(()=>browser.close());
+ const page=await browser.newPage();
+ let closed=0;
+ await page.route('**/*',route=>{
+  assert.equal(route.request().url(),'https://cdn.gtranslate.net/widgets/latest/dropdown.js');
+  return route.fulfill({contentType:'application/javascript',body:`window.doGTranslate=(pair)=>{
+   if(pair!=='auto|ru'||document.querySelector('img')||!gtranslateSettings.languages.includes('zh-CN'))throw Error();
+   document.querySelector('p').textContent='Цена';window.__GT={translator:{finished:true}};
+  };`});
+ });
+ const isolated={setPermissionRequestHandler(){},setPermissionCheckHandler(){},on(){},webRequest:{onBeforeRequest(){}}};
+ const runtime={session:{fromPartition:()=>isolated},WebContentsView:class{
+  constructor({webPreferences:w}){
+   assert.ok(w.sandbox&&!w.nodeIntegration&&w.contextIsolation&&w.session===isolated);
+   this.webContents={setWindowOpenHandler(){},on(){},loadURL:url=>page.goto(url),getURL:()=>page.url(),
+    executeJavaScript:s=>page.evaluate(s),isDestroyed:()=>false,close:()=>closed++};
+  }
+ }};
+ const ctrl=new AbortController();
+ const expected=await widgetBatch(['汽车价格','<img src=x>'],'ru',ctrl.signal,runtime);
+ assert.deepEqual(expected,['Цена','<img src=x>']);assert.equal(closed,1);
+ ctrl.abort();await assert.rejects(widgetBatch(['test'],'ru',ctrl.signal,runtime));
 });

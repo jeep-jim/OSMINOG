@@ -22,6 +22,21 @@ globalThis.createAISwitches=({N,model:m,paneTabId,layout,show,openPage,status})=
   }catch{status(t('Проверьте доступ в «Оркестрации».','Check access in Orchestration.'));}
   refresh();
  }
+ const sharing=new Set(),shareErrors=new Set();
+ async function shareWindows(item){
+  const {id,pin}=item;
+  if(!on()||!item.active||item.native||item.busy||sharing.has(pin))return;
+  sharing.add(pin);shareErrors.delete(pin);paint();
+  try{
+   const result=await N.homeAccess('orchestra',{op:'shareWindows',id,pin,locale:m.locale});
+   if(result?.error&&on()){shareErrors.add(pin);status(result.error);}
+  }catch{
+   if(on()){
+    shareErrors.add(pin);
+    status(t('Не удалось отправить список окон. Проверьте доступ в «Оркестрации».','Could not share windows. Check access in Orchestration.'));
+   }
+  }finally{sharing.delete(pin);refresh();}
+ }
  function place(slot,id,side){
   if(!slot)return;
   const old=slot.parentElement.querySelector(':scope > .mouse-ai-strip');
@@ -36,7 +51,10 @@ globalThis.createAISwitches=({N,model:m,paneTabId,layout,show,openPage,status})=
   const existing=on()&&m.aiOpen&&side&&panel&&!panel.hidden&&(panel.dataset.api==='true'||!document.getElementById('home-access-switch')?.hidden);
   const blocked=item&&data.providers.some(p=>p.origin===item.origin&&p.blocked);
   const useOriginal=existing&&!blocked&&(!item?.active||item.native);
-  const key=(!item&&!useOriginal)?'':JSON.stringify([m.locale,id,item?.pin,item?.active,item?.mode,item?.busy,blocked,!!useOriginal]);
+  const share=item?.active&&!item.native&&!blocked;
+  const pending=share&&sharing.has(item.pin);
+  const failed=share&&!pending&&(item.shareFailed||shareErrors.has(item.pin));
+  const key=(!item&&!useOriginal)?'':JSON.stringify([m.locale,id,item?.pin,item?.name,item?.origin,item?.active,item?.mode,item?.busy,item?.connector,blocked,!!useOriginal,share,pending,failed,item?.shared]);
   if((old?.dataset.key||'')===key)return;
   old?.remove();
   if(!key){layout();return;}
@@ -53,12 +71,41 @@ globalThis.createAISwitches=({N,model:m,paneTabId,layout,show,openPage,status})=
    const state=blocked?t('Доступ запрещён','Blocked'):!item.active?t('Доступ к Дому','Home access'):
     item.busy?t('Выполняется…','Working…'):item.mode==='read'?t('Чтение','Read only'):
     item.mode==='confirm'?t('С подтверждением','Ask each time'):t('Без подтверждений','No prompts');
-   details.textContent=state;
-   label(details,item.name+' · '+state+' · '+item.origin);
+   const connector=item.origin==='https://chatgpt.com'&&share&&item.connector;
+   const direct=connector==='confirm'?t('Код @Mouse','@Mouse code'):
+    connector==='waiting'?t('@Mouse · нужен код','@Mouse · code needed'):
+    connector==='busy'?t('@Mouse · очередь','@Mouse · queued'):
+    connector==='error'?t('@Mouse · ошибка','@Mouse · error'):
+    connector==='connected'?t('@Mouse · подключён','@Mouse · connected'):
+    connector==='reading'?t('@Mouse · чтение','@Mouse · reading'):'';
+   const summary=direct||(failed?t('Ошибка · Подробнее','Error · Details'):state);
+   details.textContent=summary;
+   label(details,[item.name,summary,direct&&state,item.origin].filter(Boolean).join(' · '));
    details.onclick=()=>open(id);
    row.append(details);
-   if(item.active&&!item.native){
+   if(share){
     const task=element('button','mouse-ai-task',t('Поручить','Ask'));
+    row.classList.add('mouse-ai-web');
+    const send=element('button','mouse-ai-share');
+    const caption=item.shared?t('Обновить окна','Update windows'):t('Показать окна','Share windows');
+    const destination=[item.name,item.origin].filter(Boolean).join(' · ');
+    const hint=t('Отправить в этот чат список разрешённых окон','Send the list of permitted windows to this chat')+' · '+destination;
+    const result=failed?t('Список не отправлен. Подробности в настройках доступа','Not sent. See access settings for details'):
+     pending?t('Отправка…','Sending…'):item.shared?t('Список отправлен','List sent'):'';
+    label(send,caption+' · '+hint);
+    send.setAttribute('aria-description',result||hint);
+    send.dataset.share=failed?'failed':pending?'pending':item.shared?'shared':'ready';
+    send.disabled=!!blocked||!!item.busy||pending;
+    send.innerHTML='<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="3" width="16" height="14" rx="2"/><path d="M2 7h16M9 7v10"/></svg>';
+    send.append(element('span','',pending?result:caption));
+    send.onclick=()=>{if(row.isConnected&&!send.disabled)void shareWindows(item);};
+    row.append(send);
+    const help=connector?t('Отправить поручение через Mouse отдельно от @Mouse.','Send a task through Mouse independently of @Mouse.'):
+     t('Для команд в Mouse нажмите «Поручить». Сообщения в чате сами по себе команды не запускают.',
+     'Use Ask to run commands in Mouse. Messages in the chat alone do not run commands.');
+    label(task,task.textContent+' · '+help);
+    task.innerHTML='<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" aria-hidden="true"><path d="M2 3l16 7-16 7 3-7zM5 10h8"/></svg>';
+    task.append(element('span','',t('Поручить','Ask')));
     task.onclick=()=>open(id);row.append(task);
    }
   }else{
@@ -71,6 +118,17 @@ globalThis.createAISwitches=({N,model:m,paneTabId,layout,show,openPage,status})=
   slot.before(row);layout();
  }
  function paint(){
+  for(const pin of shareErrors)if(!on()||!data?.chats?.some(c=>c.pin===pin&&c.active))shareErrors.delete(pin);
+  const footer=document.getElementById('ai-toggle');
+  if(footer){
+   const phase=document.getElementById('home-access')?.dataset.phase;
+   const live=on()&&m.aiFolded&&data?.enabled&&data.chats?.some(c=>
+    c.side&&c.active&&c.id===(m.aiId||'@native-api')&&(!c.native||phase==='connected'||phase==='reading'));
+   footer.toggleAttribute('data-home-live',!!live);
+   const hint=live?t('Развернуть ИИ · Доступ к Дому активен','Expand AI · Home access is active'):
+    footer.getAttribute('aria-pressed')==='true'?t('Свернуть ИИ','Collapse AI'):t('Открыть ИИ','Open AI');
+   if(footer.title!==hint)label(footer,hint);
+  }
   for(const pane of document.querySelectorAll('#stage .pane'))place(pane.querySelector('.page-slot'),paneTabId(pane.dataset.pane),false);
   place(document.getElementById('ai-slot'),m.aiOpen?m.aiId:null,true);
  }

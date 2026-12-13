@@ -6,7 +6,7 @@ const {availableWindows}=require('./mouse-home-reader.cjs');
 const {eligibleReceiver}=require('./mouse-home-web.cjs');
 const {createSession}=require('./mouse-home-session.cjs');
 const {grant}=require('./mouse-home-mcp.cjs');
-const {runTask,safeText,exactDestination}=require('./mouse-home-chat-runner.cjs');
+const {runTask,shareWindows,safeText,exactDestination}=require('./mouse-home-chat-runner.cjs');
 const KEY='mouseAIOrchestrationV1';
 const presets=[
  ['chatgpt.com','ChatGPT'],['chat.deepseek.com','DeepSeek'],['claude.ai','Claude'],
@@ -28,7 +28,7 @@ function originOf(value){
  }catch{return '';}
 }
 const display=(s,n)=>typeof s==='string'?s.replace(/[\p{Cc}\p{Cf}]/gu,' ').trim().slice(0,n):'';
-function createOrchestra({browser,store,win,electron,ready,native=()=>null,off,notify,run=runTask}){
+function createOrchestra({browser,store,win,electron,ready,native=()=>null,off,notify,attach,configured,run=runTask}){
  const sites=new Map(),grants=new Map(),pins=new WeakMap();
  let watch,serial=Promise.resolve();
  function register(origin,name,custom){
@@ -77,7 +77,7 @@ function createOrchestra({browser,store,win,electron,ready,native=()=>null,off,n
  }
  function stop(g){
   if(!g||grants.get(g.id)!==g)return;
-  grants.delete(g.id);g.controller.abort();g.lease.stop();g.access?.stop();
+  grants.delete(g.id);g.controller.abort();g.remote?.stop();g.lease.stop();g.access?.stop();
   for(const [k,fn] of g.events)g.source.wc.removeListener(k,fn);
   pins.delete(g.source.tab);
   if(!grants.size){clearInterval(watch);watch=null;}
@@ -87,7 +87,10 @@ function createOrchestra({browser,store,win,electron,ready,native=()=>null,off,n
   for(const g of grants.values())stop(g);
  }
  function prune(){
-  for(const g of grants.values())if(!g.valid())stop(g);
+  for(const g of grants.values()){
+   if(!g.valid())stop(g);
+   else if(g.remote&&!g.remote.usable())g.link?.detach();
+  }
  }
  function nativeRow(){
   const item=native();if(!item)return null;
@@ -105,7 +108,7 @@ function createOrchestra({browser,store,win,electron,ready,native=()=>null,off,n
   if(!title||title.includes('://'))title=new URL(source.url).host;
   return {id,origin:site.origin,name:site.name,title,room:bank.items.findIndex(d=>d.id===bank.members[id])+1,
    side,pin,scopeRoom:bank.items.findIndex(d=>d.id===g?.roomId)+1,active:!!g,mode:g?.mode||'read',scope:g?.scope||'room',ids:g?.ids||[],
-   busy:!!g?.busy,expiresAt:g?.end||0,answer:g?.answer||'',error:g?.error||''};
+   connector:g?.link?.phase(),busy:!!g?.busy||g?.remote?.status().phase==='reading',shared:g?.shared===true,shareFailed:g?.shareFailed===true,expiresAt:g?.end||0,answer:g?.answer||'',error:g?.error||''};
  }
  const empty=()=>({enabled:false,chats:[],providers:[],windows:[]});
  function list(){
@@ -132,15 +135,16 @@ function createOrchestra({browser,store,win,electron,ready,native=()=>null,off,n
   const g={id,mode,scope,source,roomId:browser.mouseDesktops.bank.active,ids:[...ids],controller,lease,end:Date.now()+minutes*60000,events:[],t};
   const valid=g.valid=()=>grants.get(id)===g&&!signal.aborted&&lease.valid()&&Date.now()<g.end&&performance.now()<clock&&
     !blocked(source.origin)&&snapshot(source.tab)===source;
-  const approve=g.approve=async({action,site,title,target,value},other)=>{
-   if(!valid()||!control||!g.busy||other?.aborted)return false;
-   if(['navigate','open_room','open_adjacent','download'].includes(action)&&!exactDestination(g.taskText,value))return false;
+  const approve=g.approve=async({action,site,title,target,value},other,remote=false)=>{
+   const running=()=>remote?g.remote?.status().phase==='reading'&&!g.busy:g.busy===true;
+   if(!valid()||!control||!running()||other?.aborted)return false;
+   if(!remote&&['navigate','open_room','open_adjacent','download'].includes(action)&&!exactDestination(g.taskText,value))return false;
    if(lease.allows(action))return true;
    const stop=AbortSignal.any([signal,...(other?[other]:[]),AbortSignal.timeout(45000)]);
    const details=[source.origin,site,title,action,target,value].filter(Boolean).map(v=>display(v,810)).join('\n');
    const result=await electron.dialog.showMessageBox(win,{title:'Mouse',type:'question',message:t('Разрешить действие ИИ?','Allow this AI action?'),
     detail:details,buttons:[t('Отмена','Cancel'),t('Разрешить один раз','Allow once')],defaultId:0,cancelId:0,noLink:true,signal:stop});
-   return result.response===1&&!stop.aborted&&valid()&&g.busy===true;
+   return result.response===1&&!stop.aborted&&valid()&&running();
   };
   grants.set(id,g);
   try{
@@ -148,6 +152,27 @@ function createOrchestra({browser,store,win,electron,ready,native=()=>null,off,n
    const indicate=require('./mouse-home-indicator.cjs').createIndicator({browser,win,electron,signal});
    g.access=grant({browser,options:{aiId:id,scope,ids:g.ids,control},valid,live:true,direct:true,emit:()=>{},approve,extras,indicate,
     sessionConsent:()=>lease.allows('send')});
+   if(attach&&configured?.()&&source.origin==='https://chatgpt.com'&&
+        /^\/(?:g\/[^/]+\/)?c\/[\w-]+\/?$/.test(new URL(source.url).pathname)){
+    // A web task and a remote call must never share stale controls or
+    // race a second action. The remote grant follows the original scope.
+    g.reconnect=()=>{
+     if(!valid()||source.bank.active!==g.roomId||g.busy)return false;
+     g.link?.detach();g.remote?.stop();
+     let remote;remote=g.remote=grant({browser,options:{aiId:id,scope,ids:g.ids,control},
+      valid:()=>valid()&&(!remote||g.remote===remote),live:true,emit:notify,indicate,
+      extras:control?require('./mouse-home-extras.cjs').createExtras({browser,win,electron,scope,lease,signal}):null,
+      sessionConsent:()=>lease.allows('send'),
+      approve:(request,other)=>approve(request,other,true)});
+     const connection={...remote,run:async(job,cancel)=>{
+      if(g.busy)return {failed:true,text:'Дождитесь окончания задачи в этом окне.'};
+      return remote.run(job,cancel);
+     }};
+     g.link=attach(connection,signal,()=>{remote.stop();if(valid())notify();});
+     return true;
+    };
+    if(!g.reconnect())throw Error();
+   }
    const revoke=()=>stop(g);
    g.events=[['destroyed',revoke],['render-process-gone',revoke],
     ['did-start-navigation',(event,url,inPage,main)=>{if(event?.isMainFrame??main)revoke();}]];
@@ -155,6 +180,22 @@ function createOrchestra({browser,store,win,electron,ready,native=()=>null,off,n
    lease.start();
    if(!watch){watch=setInterval(prune,500);watch.unref?.();}
   }catch{stop(g);throw Error();}
+ }
+ async function sendList(g){
+  const signal=AbortSignal.any([g.controller.signal,AbortSignal.timeout(30000)]);
+  g.busy=true;g.shareFailed=false;g.shared=false;g.error=g.answer='';
+  try{
+   await shareWindows({source:g.source,signal,valid:g.valid,invoke:g.access.invoke,t:g.t});
+   if(g.valid()&&!signal.aborted){
+    g.shared=true;
+    g.answer=g.t('Список появился в этой беседе. Для действий используйте «Поручить».','The list appeared in this chat. Use Ask for actions.');
+   }
+  }catch{
+   if(g.valid()){
+    g.shareFailed=true;
+    g.error=g.t('Не удалось подтвердить передачу. Проверьте чат, свободно ли поле ввода и есть ли доступные окна.','Could not verify delivery. Check the chat for a sent list, a draft or no available windows.');
+   }
+  }finally{g.busy=false;if(g.valid())notify();else stop(g);}
  }
  async function task(g,text){
   const {source,scope,mode,approve,valid}=g;
@@ -223,8 +264,15 @@ function createOrchestra({browser,store,win,electron,ready,native=()=>null,off,n
   if(!s||pin!==s.pin||s.site.blocked)return error();
   if(op==='grant'){
    try{start(s,opt);}catch{return error();}
+  }else if(op==='pair'&&g?.valid()&&g.link?.phase()==='confirm'){
+   if(!g.remote.confirm(opt.code))return fail('Код не совпал. Проверьте код из этой беседы.','Code did not match. Check the code from this chat.');
+  }else if(op==='reconnect'&&g?.valid()&&g.link?.phase()==='error'){
+   try{if(!g.reconnect())return error();}catch{return error();}
+  }else if(op==='shareWindows'&&g&&g.valid()&&!g.busy){
+   if([...grants.values()].some(v=>v.busy||v.remote?.status().phase==='reading'))return fail('Дождитесь текущей задачи ИИ.','Wait for the other AI task.');
+   void sendList(g);
   }else if(op==='task'&&g&&g.valid()&&!g.busy&&safeText(opt.text,1500)){
-   if([...grants.values()].some(v=>v.busy))return fail('Дождитесь текущей задачи ИИ или остановите её.','Wait for the other AI task or stop it first.');
+   if([...grants.values()].some(v=>v.busy||v.remote?.status().phase==='reading'))return fail('Дождитесь текущей задачи ИИ или остановите её.','Wait for the other AI task or stop it first.');
    void task(g,opt.text.trim());
   }else return error();
   notify();return list();

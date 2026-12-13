@@ -96,7 +96,9 @@ function turn({op,url,token,prompt,until}){
     if(!input||!enabled(input)||streaming||answer.closest('[aria-busy=true]')||answer.querySelector('[aria-busy=true]'))return {echo:true};
     const raw=body(answer,4500);
     if(!raw)return {echo:true};
-    const json=raw.replace(/^\x60{3}(?:json)?\s*([\s\S]*?)\s*\x60{3}$/i,'$1');
+    // DeepSeek may show a language line above a single fenced object.
+    // Only accept the entire body, never a JSON fragment from surrounding prose.
+    const json=raw.replace(/^json\s*\n\s*(?=\{)/i,deep?'':'$&').replace(/^\x60{3}(?:json)?\s*([\s\S]*?)\s*\x60{3}$/i,'$1');
     let data;
     try{data=JSON.parse(json);}catch{return {echo:true,malformed:raw.length};}
     if(json.length>4000||data?.mouse!==token||typeof data.action!=='string')return {echo:true,malformed:raw.length};
@@ -169,12 +171,12 @@ function sensitive(value){
 // prompt must contain a fresh hex token. Ask for a single JSON object:
 // {"mouse":"<token>","action":"..."}. Validate its full schema, session,
 // source, scope and target in the native controller before consuming it.
-async function exchange({wc,url,prompt,token,signal,valid}){
+async function exchange({wc,url,prompt,token,signal,valid,snapshot=false}){
   let owner,entered=false;
   try{
     if(typeof url!=='string'||!eligibleReceiver(new URL(url))||typeof valid!=='function'||
       typeof token!=='string'||!/^[a-f0-9]{16,128}$/i.test(token)||
-      typeof prompt!=='string'||prompt.length>24000||!prompt.includes(token)||sensitive(prompt.replaceAll(token,'')))fail(BLOCKED);
+      typeof prompt!=='string'||prompt.length>24000||(!snapshot&&!prompt.includes(token))||sensitive(snapshot?prompt:prompt.replaceAll(token,'')))fail(BLOCKED);
     const frame=wc.mainFrame,end=Date.now()+120000;
     const alive=()=>!signal?.aborted&&Date.now()<end&&valid()&&!wc.isDestroyed()&&!wc.isLoadingMainFrame()&&
       wc.mainFrame===frame&&frame&&!frame.detached&&wc.getURL()===url;
@@ -217,6 +219,9 @@ async function exchange({wc,url,prompt,token,signal,valid}){
           if(echo||i>=26)fail(UNKNOWN);
           continue;
         }
+        // Snapshot mode checks only the exact, fresh owner echo. No answer
+        // can trigger any command or produce an automatic second message.
+        if(snapshot)return true;
         echo=true;
         // A growing partial reply without an explicit streaming marker is
         // still in progress. Do not mistake it for a finished invalid reply.

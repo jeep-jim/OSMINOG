@@ -2,7 +2,7 @@
 globalThis.installMouseVoiceRoute=({N,m,tab,selected,openAI,openPage,activateDesktopTab,switchDesktop})=>{
  const origin=t=>{try{return new URL(t.url).origin;}catch{return '';}};
  const visible=id=>!!id&&!!tab(id)&&!tab(id).previewOf&&!tab(id).internal&&
-  (tab(id).lane==='side'?m.aiOpen&&m.aiId===id:m.classicTabId?m.classicTabId===id:Object.values(m.slots).includes(id));
+  (tab(id).lane==='side'?m.aiOpen&&!m.aiFolded&&m.aiId===id:m.classicTabId?m.classicTabId===id:Object.values(m.slots).includes(id));
  N.onVoiceHomeRequest?.(async q=>{
   const ok=()=>m.ready&&!m.drag&&!m.privateMode&&!m.switching&&Date.now()<q.until&&!document.querySelector('dialog[open]');
   let id='',success=false;

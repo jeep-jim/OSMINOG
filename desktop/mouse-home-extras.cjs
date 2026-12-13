@@ -128,6 +128,6 @@ function createExtras({browser,win,electron,scope,lease,signal,rooms,talk,send=e
     }
     return roomAction(row,{action,target,value},valid);
   }
-  return {list,typed,reserved,prepare,perform,deadline,record:lease.record,talking:()=>!!talk?.active()};
+  return {list,typed,reserved,prepare,perform,deadline,signal,record:lease.record,talking:()=>!!talk?.active()};
 }
 module.exports={createExtras,points,stroke};

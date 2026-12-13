@@ -176,3 +176,22 @@ test('the native runner round-trips a proposal and its simulated receipt through
   assert.equal(result,'Показал вторую и вернулся');
   assert.equal(await page.evaluate(()=>window.count),2);
 });
+
+test('DeepSeek shares only a fresh authorized list, verifies the echo and ignores a stale JSON proposal',browserTest,async t=>{
+ const {shareWindows}=require('./mouse-home-chat-runner.cjs');
+ const host=await openBrowser(t);
+ for(const mode of ['normal','draft','wrong-echo','stale','attachment']){
+  const {page,request}=await fixture(host,'deep',mode);
+  const calls=[];
+  const run=()=>shareWindows({source:request,signal:AbortSignal.timeout(7000),valid:request.valid,t:ru=>ru,
+   invoke:async (name,args)=>{calls.push([name,args]);return {text:'w1 · Комната 3 · Прайс 123456 · example.org'};}});
+  if(mode==='normal'){
+   await run();
+   const sent=await page.locator('.ds-message').nth(2).textContent();
+   assert.match(sent,/Комната 3 · Прайс/);assert.doesNotMatch(sent,/123456|"mouse"|action/);
+  }else await assert.rejects(run());
+  assert.deepEqual(calls,[['list_windows',{}]]);
+  assert.equal(await page.evaluate(()=>window.count),['draft','attachment'].includes(mode)?0:1);
+  await page.close();
+ }
+});

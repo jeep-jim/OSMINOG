@@ -50,9 +50,62 @@ function install({electron,win,browser,trusted,available,store,transport=listen,
   let active=null,setup=null,loginRequired=null,locked=false,disposed=false,origin='';
   const key='mouseHomeConnectorOrigin',setting='mouseHomeEnabled',seen=new WeakSet();
   const profile=!!store&&webAvailable;
+  // One authenticated poller per profile. Each ChatGPT conversation still
+  // needs its own owner-confirmed six-digit handshake and its own reader.
+  const links=new Set();
+  let listening;
+  function nextLink(){
+    const waiting=link=>link.access.usable()&&link.access.status().phase==='waiting';
+    return [...links].find(link=>link.panel&&waiting(link))||[...links].find(waiting);
+  }
+  function attach(access,signal,failed,panel=false){
+    if(!configured()||!safe()||signal.aborted)throw Error('unavailable');
+    const link={access,signal,failed,panel};
+    links.add(link);
+    const detach=()=>{
+      if(!links.delete(link))return;
+      signal.removeEventListener('abort',detach);
+      if(!links.size){
+        const old=listening;listening=null;old?.abort();
+      }
+    };
+    signal.addEventListener('abort',detach,{once:true});
+    if(!listening){
+      const ctrl=listening=new AbortController();
+      const alive=()=>listening===ctrl&&!ctrl.signal.aborted&&safe()&&links.size>0;
+      const localOnly=()=>[...links].some(x=>x.access.localOnly?.());
+      const deny=()=>({failed:true,text:'У этой беседы нет доступа. Запросите код @Mouse и введите его в панели нужного окна.'});
+      const run=async(job,cancel)=>{
+        if(!alive()||localOnly()||cancel?.aborted||typeof job?.binding!=='string'||!/^[A-Za-z0-9+/]{43}=$/.test(job.binding))return deny();
+        let dest=[...links].find(x=>x.binding===job.binding);
+        if(!dest&&job.name==='connect_mouse'){
+          dest=nextLink();
+          if(dest)dest.binding=job.binding;
+        }
+        if(!dest||!dest.access.usable())return deny();
+        const valid=()=>alive()&&links.has(dest)&&dest.access.usable()&&dest.binding===job.binding;
+        const answer=await dest.access.run(job,AbortSignal.any([dest.signal,ctrl.signal,...(cancel?[cancel]:[])]));
+        if(!valid()||!answer)return deny();
+        return {...answer,eligible:()=>valid()&&(!answer.eligible||answer.eligible())};
+      };
+      const end=error=>{
+        if(listening!==ctrl)return;
+        listening=null;ctrl.abort();
+        const lost=[...links];links.clear();
+        for(const entry of lost)entry.failed(error||Error('closed'));
+      };
+      // No poller can outlive its last listener, even on a rapid re-grant.
+      void transport(browser.session,ctrl.signal,{usable:alive,localOnly,run},origin).then(()=>end(),end);
+    }
+    return {detach,phase(){
+      if(!links.has(link)||!access.usable())return 'error';
+      const phase=access.status().phase;
+      return phase==='waiting'&&nextLink()!==link?'busy':phase;
+    }};
+  }
   const orchestra=profile?require('./mouse-home-orchestra.cjs').createOrchestra({
     browser,store,win,electron,ready:()=>safe()&&initialized&&enabled,
-    native:()=>active,off:()=>off(),notify:()=>{if(safe())emit({orchestra:true});}
+    attach,configured:()=>configured(),native:()=>active,off:()=>off(),notify:()=>{if(safe())emit({orchestra:true});}
   }):null;
   if(orchestra)browser.mouseAIContextItem=orchestra.contextItem;
   // This preference belongs to the local profile. It grants no permission.
@@ -321,7 +374,7 @@ function install({electron,win,browser,trusted,available,store,transport=listen,
         const reason={
           manual:t('Диалог завершён','Conversation ended'),
           cancelled:t('Автоответы не включены','Auto-replies cancelled'),
-          unavailable:t('Откройте личный чат Telegram на последнем сообщении и очистите поля ввода','Open a Telegram personal chat at its latest message and clear both editors'),
+          unavailable:t('Откройте личный чат в мессенджере на последнем сообщении и очистите поля ввода','Open a private chat in the messenger at its latest message and clear both editors'),
           stopped:t('Собеседник попросил остановиться','The other person asked to stop'),
           review:t('Нужен ваш ответ. Проверьте сообщения','Your reply is needed. Check the messages'),
           limit:t('Слишком много сообщений подряд. Проверьте переписку','Too many messages in quick succession. Check the chat'),
@@ -350,10 +403,10 @@ function install({electron,win,browser,trusted,available,store,transport=listen,
       const labels={
         open_adjacent:t('Открыть рядом','Open alongside'),open_room:t('Открыть в комнате','Open in room'),
         switch_room:t('Сменить комнату','Switch room'),focus_window:t('Показать окно','Focus window'),
-        close_window:t('Закрыть окно','Close window'),copy:t('Заменить текст в буфере обмена','Replace clipboard text'),
+        close_window:t('Закрыть окно','Close window'),copy:t('Скопировать текст или изображение','Copy text or image'),
         draw:t('Передать штрих редактору','Draw on canvas'),download:t('Скачать файл','Download file'),
-        send:t('Отправить сообщение','Send message'),search:t('Искать в Google','Search Google'),
-        click:t('Нажать','Click'),type:t('Ввести текст','Enter text'),scroll:t('Прокрутить','Scroll'),
+        send:t('Отправить сообщение или изображение','Send a message or image'),search:t('Искать в Google','Search Google'),
+        click:t('Нажать','Click'),type:t('Ввод или вставка','Type or paste'),scroll:t('Прокрутить','Scroll'),
         navigate:t('Открыть адрес','Open URL'),back:t('Назад','Back'),forward:t('Вперёд','Forward'),reload:t('Обновить','Reload')
       };
       if(!Object.hasOwn(labels,action))return false;
@@ -420,12 +473,12 @@ function install({electron,win,browser,trusted,available,store,transport=listen,
     emit();
     if(draft)return item.access.run('draft-prepare');
     if(api)return state();
-    void transport(browser.session,item.abort.signal,item.access,origin).then(revoke,error=>{
+    attach(item.access,item.abort.signal,error=>{
       if(active!==item)return;
       const auth=error?.message==='auth';
       off(auth?t('Для доступа к Дому войдите в коннектор и снова включите доступ.','Sign in to the connector and turn Home access back on.'):
          t('Коннектор недоступен. Проверьте соединение и повторите.','Connector unavailable. Check your connection and try again.'),auth);
-    });
+    },true);
     return state();
   }
   async function ask(item,text){
@@ -481,7 +534,7 @@ function install({electron,win,browser,trusted,available,store,transport=listen,
       const row=item.access.telegramWindow(options.id);
       item.talkNotice='';
       if(!row||!item.talk.startTelegram(row,options.topic??'')){
-        item.talkNotice=item.t('Проверьте чат Telegram, тему и разрешение на управление.','Check the Telegram chat, topic and control consent.');
+        item.talkNotice=item.t('Проверьте окно мессенджера, тему и разрешение на управление.','Check the messenger chat, topic and control consent.');
         emit();
       }
       return state();

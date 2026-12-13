@@ -209,6 +209,9 @@ test('Google Translate page command follows Mouse locale, the actual right-click
   const f=await fixture(t,{platform}),page=f.browser.tabs.get('a'),opens=[];
   f.descriptors.get('a').url='https://www.example.org/doc?q=hello#paragraph';
   let enabled=true;
+  const reads=[];
+  f.browser.pageStateChanged=()=>{};
+  page.view.webContents.executeJavaScriptInIsolatedWorld=async (world,js)=>{reads.push([world,js[0].code]);return {texts:[]};};
   f.browser.mouseOpenFrom=(owner,to)=>opens.push({owner,to});
   f.browser.mouseTranslation=createPageTranslation({browser:f.browser,available:()=>true,locale:()=>f.prefs.locale,
    extensions:{chromiumId:id=>enabled?id:null}});
@@ -219,10 +222,15 @@ test('Google Translate page command follows Mouse locale, the actual right-click
   f.prefs.locale='en';f.guest('a');
   assert.equal(f.item('mouse-context-translate').label,'Translate page to English');
   f.item('mouse-context-translate').click();await settle();
-  assert.equal(opens.length,1);assert.equal(opens[0].owner,page);
-  const out=new URL(opens[0].to);
-  assert.equal(out.origin,'https://translate.google.com');assert.equal(out.searchParams.get('tl'),'en');
-  assert.equal(out.searchParams.get('u'),'https://www.example.org/doc?q=hello');
+  assert.deepEqual(opens,[]);
+  assert.equal(reads[0][0],1492);assert.match(reads[0][1],/collect/);
+  assert.ok(row.icon);assert.equal(row.icon.template,platform==='darwin');
+  const mute=f.item('mouse-context-mute');
+  assert.ok(mute.icon);assert.notDeepEqual(row.icon.data,mute.icon.data);
+  mute.click();await settle();f.guest('a');
+  const unmute=f.item('mouse-context-mute');
+  assert.equal(unmute.checked,true);assert.equal(unmute.label,'Unmute tab');
+  assert.notDeepEqual(mute.icon.data,unmute.icon.data);
   enabled=false;f.guest('a');assert.ok(!f.item('mouse-context-translate'));
  }
 });

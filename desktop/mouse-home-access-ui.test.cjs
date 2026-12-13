@@ -1101,3 +1101,74 @@ test('85 keeps direct setup and existing Telegram controls alongside optional vo
  session.hooks.changed(tgGrant);
  assert.equal(session.$('telegram-open').hidden,false);
 });
+
+test('86 eligible messenger windows require an explicit choice and never carry the topic across sites',async()=>{
+ const f=fixture({version:'6.0.86'}),$=f.$;await flush();
+ const wechat={...tgRow,site:'wx.qq.com',id:'wx',room:'Работа',title:'WeChat'};
+ const rows=[tgRow,wechat,{...tgRow,id:'user',site:'custom.test',title:'<img src=x>'},
+   {...tgRow,id:'chat',site:'chatgpt.com'},{...tgRow,id:'bad',site:'bad.test/invalid'}];
+ f.hooks.changed({...tgGrant,telegramWindows:rows});
+ $('telegram-open').dispatch('click');
+ const pick=$('telegram-window');
+ assert.equal(pick.hidden,true);assert.equal(pick.value,'');
+ assert.match(pick.textContent,/wx\.qq\.com · Работа · WeChat/);
+ assert.match(pick.textContent,/web\.telegram\.org · Дом/);
+ assert.match(pick.textContent,/custom\.test/);assert.doesNotMatch(pick.textContent,/chatgpt|invalid/);
+ assert.equal($('telegram-start').disabled,true);
+ selectTelegram(f,'wx');$('telegram-topic').value='topic';
+ f.hooks.changed({...tgGrant,telegramWindows:[{...wechat,site:'web.whatsapp.com'}]});
+ assert.equal(pick.value,'');assert.equal($('telegram-topic').value,'');
+ assert.equal($('telegram-start').disabled,true);
+ assert.equal(f.calls.some(c=>c.action==='start-telegram'),false);
+});
+
+test('86 messenger dropdown displays local icons, title and room, supports keyboard and pointer, and retains the existing start contract',
+ {skip:!process.env.PLAYWRIGHT_EXECUTABLE},async t=>{
+ const {chromium}=require(process.env.PLAYWRIGHT_MODULE||'playwright');
+ const host=await chromium.launch({executablePath:process.env.PLAYWRIGHT_EXECUTABLE,headless:true});
+ t.after(()=>host.close());
+ const page=await host.newPage({viewport:{width:238,height:710}});
+ const errors=[],requests=[];page.setDefaultTimeout(3000);
+ page.on('pageerror',e=>errors.push(e.message));
+ await page.route('**/*',r=>{requests.push(r.request().url());return r.abort();});
+ await page.setContent(`<!doctype html><style>*{box-sizing:border-box} [hidden]{display:none!important}body{margin:0;font:12px sans-serif;--text:#123;--bg:white;--line:#ddd;--accent:blue;--muted:#456}#ai-chat-pane{display:flex;flex-direction:column;height:695px}</style>
+  <section id=ai-chat-pane><div id=ai-slot><div class=empty></div></div></section>`);
+ await page.addStyleTag({content:fs.readFileSync(require.resolve('./mouse/home-access.css'),'utf8')});
+ await page.addScriptTag({content:source});
+ await page.evaluate(({url,grant})=>{
+  const tab={id:'chat',lane:'side',url};
+  const png='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=';
+  const model={aiOpen:true,aiId:tab.id,locale:'ru',desktopId:'desk-1',state:{desktops:{items:[]},tabs:[
+   {id:'wx',url:'https://wx.qq.com/',favicon:'https://wx.qq.com/favicon.ico'},
+   {id:'other',url:'https://chat.example.org/',favicon:png}]}};
+  window.ops=[];
+  const N={platform:'win32',version:'6.0.86',onHomeAccess:cb=>window.pushForTest=cb,homeAccess:async(action,args)=>{
+   if(action!=='state')ops.push({action,args});return grant;
+  }};
+  window.createMouseHomeAccess({N,model,selected:()=>tab,layout(){}}).sync();
+ },{url:initial,grant:{...tgGrant,telegramWindows:[tgRow,{...tgRow,site:'wx.qq.com',id:'wx',title:'WeChat'},
+  {...tgRow,site:'chat.example.org',id:'other',title:'Long title '.repeat(16)}]}});
+ const node=name=>page.locator('#home-access-'+name);
+ const choose=node('messenger-choose'),list=node('messenger-list');
+ await node('telegram-open').click();
+ assert.equal(await choose.innerText(),'Выберите окно мессенджера…');
+ await choose.click();
+ assert.equal(await list.getByRole('option').count(),3);
+ assert.equal(await list.locator('img').count(),0);
+ assert.equal(await list.locator('[data-brand="web.telegram.org"]').count(),1);
+ assert.equal(await list.locator('[data-brand="wx.qq.com"]').evaluate(el=>el.style.getPropertyValue('--mouse-messenger-tab-icon')),'');
+ assert.match(await list.locator('[data-brand="chat.example.org"]').evaluate(el=>el.style.getPropertyValue('--mouse-messenger-tab-icon')),/data:image\/png/);
+ assert.equal(await node('options').evaluate(el=>el.scrollWidth<=el.clientWidth+1),true);
+ await page.keyboard.press('Escape');
+ assert.equal(await list.isHidden(),true);
+ await choose.press('ArrowDown');await page.keyboard.press('ArrowDown');await page.keyboard.press('Enter');
+ assert.equal(await node('telegram-window').inputValue(),'wx');
+ assert.match(await choose.innerText(),/WeChat.*wx\.qq\.com · Дом/s);
+ await choose.click();await list.getByRole('option').first().click();
+ assert.equal(await node('telegram-window').inputValue(),'tg-1');
+ await choose.click();await list.getByRole('option').nth(1).click();
+ assert.deepEqual(await page.evaluate(()=>ops),[]);
+ await node('telegram-topic').fill('Кратко');await node('telegram-start').click();
+ assert.deepEqual(await page.evaluate(()=>ops),[{action:'start-telegram',args:{aiId:'chat',id:'wx',topic:'Кратко'}}]);
+ assert.deepEqual(errors,[]);assert.deepEqual(requests,[]);
+});

@@ -209,3 +209,19 @@ test('unlisted controls and truncated destinations are rejected even when their 
  await assert.rejects(f.run());
  assert.deepEqual(f.invoked,[list,controls]);
 });
+
+
+test('A DeepSeek share stops on revoke, failed list, other origin, or missing echo',async()=>{
+ const {shareWindows}=require('./mouse-home-chat-runner.cjs');
+ for(const what of ['revoke','fail','other','missing','ok']){
+  const controller=new AbortController(),calls=[];
+  const run=()=>shareWindows({source:{url:what==='other'?'http://chat.deepseek.com.example.org':'https://chat.deepseek.com/a/chat/s/sample'},
+   valid:()=>true,signal:controller.signal,t:(_,en)=>en,invoke:async tool=>{
+    calls.push(tool);
+    if(what==='revoke')controller.abort();
+    return {failed:what==='fail',text:'w1 · Room 1 · User page · example.org'};
+   },send:async req=>{calls.push('share');assert.ok(req.snapshot);return what!=='missing';}});
+  if(what==='ok')await run();else await assert.rejects(run());
+  assert.deepEqual(calls,what==='other'?[]:['ok','missing'].includes(what)?['list_windows','share']:['list_windows']);
+ }
+});

@@ -30,3 +30,27 @@
 :root .mouse-ai-strip .mouse-ai-track:disabled{opacity:.55;cursor:default}
 :root #settings-orchestration {width:100%;margin:6px 0;padding:8px;border-radius:9px;color:var(--accent);font-weight:600}
 @container aiStrip (max-width:265px){:root .mouse-ai-strip button.mouse-ai-task {display:none}}
+#statusbar #ai-toggle[data-home-live]{position:relative}
+#statusbar #ai-toggle[data-home-live]::after{
+ content:"";position:absolute;top:1px;right:1px;width:6px;height:6px;
+ border-radius:50%;background:var(--mouse-switch-on,#26bc76);pointer-events:none;
+}
+
+:root .mouse-ai-web :is(button.mouse-ai-share,button.mouse-ai-task) {
+ display:inline-flex;align-items:center;justify-content:center;gap:4px;
+ color:var(--accent);font-weight:600;flex:none;position:relative;
+}
+.mouse-ai-web :is(.mouse-ai-share,.mouse-ai-task) svg {width:16px;height:16px;display:none}
+:root .mouse-ai-web .mouse-ai-share:disabled{opacity:.55;cursor:default}
+:root .mouse-ai-web .mouse-ai-share[data-share=shared]::after {content:"✓"}
+:root .mouse-ai-web .mouse-ai-share[data-share=failed]::after {content:"!";font-weight:800}
+@container aiStrip (max-width:400px){
+ :root .mouse-ai-web button.mouse-ai-share {width:28px}
+ .mouse-ai-web .mouse-ai-share span {display:none}
+ .mouse-ai-web .mouse-ai-share svg {display:block}
+ :root .mouse-ai-web .mouse-ai-share::after {position:absolute;top:0;right:0;font-size:10px}
+}
+@container aiStrip (max-width:235px){
+ .mouse-ai-web .mouse-ai-task span {display:none}
+ .mouse-ai-web .mouse-ai-task svg {display:block}
+}
